@@ -1,12 +1,11 @@
 # Working on
 
-A courtesy board, not a hard lock. Before you start, `git pull` and read this.
+A courtesy board, not a hard lock. Before you start, click **Fetch origin** (or **Pull origin**) in GitHub Desktop and read this.
 Add a line when you begin, delete it when your branch is merged.
 
 | Who | Branch | Files / area | Started |
 |-----|--------|--------------|---------|
 | (example) Tom | tom/audio-tweaks | src/audio.js | 2026-11-28 |
-| Tom | tom/push-test | WORKING_ON.md only (push test) | 2026-11-28 |
 
 Rules of thumb:
 - Two people in the same file is fine if you touch different parts. Say so in the Area column.
