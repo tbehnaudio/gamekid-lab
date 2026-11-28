@@ -51,12 +51,25 @@ The Journal has ten entries. Two of them (the Finch family and Maycomb) only app
 - `src/gfx.js`: procedural tiles, people, enemy art.
 - `src/data.js`: maps, characters, dialogue, journal, scenes.
 - `src/rules.js`: battle numbers and rules (moves, items, enemies, XP).
-- `src/game.js`: engine, cutscenes, menus, battles, main loop.
+- Engine (knows nothing about the story; loaded in this order from `index.html`):
+  - `src/engine_ui.js`: script runner, fades, toasts, dialogue boxes, list menus, text panels.
+  - `src/engine_world.js`: tiles, collisions, warps, walking feel, talking/examining, click-to-teleport.
+  - `src/engine_menu.js`: the pause menu (goal, journal, bag, save, sound).
+  - `src/engine_battle.js`: wild-encounter roll and the turn-based battle flow.
+  - `src/engine_flow.js`: saving, title flow, new game, continue, chapter card.
+  - `src/engine_draw.js`: world, battle, dialogue and menu drawing.
+  - `src/engine_boot.js`: the frame loop and `G.boot()`. Always the last script.
+- Story (Chapter 1 / Maycomb; swap these to change the story):
+  - `src/story_hooks.js`: save contents, start position, flags, triggers, defeat, hero labels and battle wording. Its header lists every hook the engine calls.
+  - `src/story_rumors.js`: the rumor mill (trace, rewrite, spread) as a battle extra.
+  - `src/story_screens.js`: title screen and chapter-complete card.
+  - `src/data.js`, plus the enemy, kid and rumor tables in `src/rules.js`, and the art in `src/gfx.js`, are also story content.
 - `CHAPTER_GOALS.md`: one goal for each of the 31 chapters, with a play style to test.
 
 ## Using it as a lab
 
 - **New chapter:** add a map and NPCs in `data.js`, a scene function in `G.scenes`, a goal in `G.goalText`, and journal entries.
+- **New story:** keep the `engine_*.js` files and replace `story_*.js`, `data.js` and the story tables in `rules.js`/`gfx.js`. The hook list is at the top of `story_hooks.js`.
 - **New play style:** encounters are started by `G.startBattle`. Swap in your own function (dialogue duel, stealth, puzzle) and keep the same win/lose return value.
 - **Balance:** tune `src/rules.js`. The same module runs headless in Node, so you can simulate many fights without playing.
 
