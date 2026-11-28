@@ -1,0 +1,67 @@
+# Mockingbird Lab (Chapter 1 proof of concept) - v1.3
+
+A small top-down adventure with turn-based encounters, set in Maycomb. You play Scout. About 10 minutes. Everything (art, music, text) is original and generated in code; there are no external assets.
+
+## Run it
+
+Open `index.html` in any modern browser. No install, no server. It is a 160x144 screen drawn on a canvas in a 16-color pastel and jewel-tone palette.
+
+## Controls
+
+| Action | Keys |
+|---|---|
+| Move | Arrow keys or WASD |
+| Confirm / talk | Z, Space or Enter |
+| Cancel / run | X, Backspace or Shift |
+| Menu (Goal, Journal, Bag, Save, Sound) | Esc, M or Tab |
+| Teleport (testing aid) | Click or tap any tile on the screen |
+
+Movement: a tap moves exactly one tile. Pressing a new direction turns Scout in place first; hold to keep walking. Teleporting triggers nothing on arrival (no doors, scenes or scraps).
+
+On touch screens a on-screen pad appears. Progress saves to the browser (use Save in the menu; it also autosaves).
+
+## Dialog styles
+
+People speaking get a light box with a name tag. The narrator is Scout herself, in a dark box with no tag: first person, past tense for story beats, present tense when she looks at things. Pages never break in the middle of a sentence. Backstory lives in things you can examine (family record, photographs, armchair); the Journal fills in as you look around.
+
+## Rumors
+
+Wild rumors in the weeds have a RUMOR option in the fight menu.
+
+- **TRACE IT:** each rumor was started by one of four neighborhood kids, and the way it is worded gives them away. Read the clue under each name and pick the right child. Tracing wins the scrap with bonus XP and adds that child to the Journal. A wrong guess costs a turn.
+- **REWRITE IT:** pick three words to build a rumor of your own. Mostly kind or mostly silly wins the scrap and keeps the rumor (up to two of each). Mostly spooky backfires and the rumor grows. Three different tones just tangles it.
+- **Boss:** kept rumors appear as a RUMOR option against the Radley Dread. A kind rumor takes 10 off its strength; a silly one makes it lose a turn.
+
+If your nerve runs out you wake up inside the Finch house.
+
+## What to do in Chapter 1
+
+1. Talk to Atticus and Calpurnia in the house, then go outside.
+2. Talk to Jem and to Miss Stephanie on the street.
+3. Find Dill. Over three "days," look for trouble in the vacant lot weeds (random scraps with rumors, dogs and hornets). Eat teacakes from your bag to heal.
+4. Go to the Radley gate and take the dare.
+
+The Journal has ten entries. Two of them (the Finch family and Maycomb) only appear if you examine the family record and the town sign.
+
+## Files
+
+- `index.html` loads everything.
+- `src/core.js`: drawing, palette, font, input, saving.
+- `src/audio.js`: reed-organ sound effects and the music sequencer. Tracks are written as bars of chords and melody at the top of the file.
+- `src/gfx.js`: procedural tiles, people, enemy art.
+- `src/data.js`: maps, characters, dialogue, journal, scenes.
+- `src/rules.js`: battle numbers and rules (moves, items, enemies, XP).
+- `src/game.js`: engine, cutscenes, menus, battles, main loop.
+- `CHAPTER_GOALS.md`: one goal for each of the 31 chapters, with a play style to test.
+
+## Using it as a lab
+
+- **New chapter:** add a map and NPCs in `data.js`, a scene function in `G.scenes`, a goal in `G.goalText`, and journal entries.
+- **New play style:** encounters are started by `G.startBattle`. Swap in your own function (dialogue duel, stealth, puzzle) and keep the same win/lose return value.
+- **Balance:** tune `src/rules.js`. The same module runs headless in Node, so you can simulate many fights without playing.
+
+## Version history
+
+- **v1.3**: 16-color pastel/jewel palette; Scout narrates; reed-organ sound effects (softer, quieter dialog blips) and longer 1930s country-flavored music (waltz, two-beat, parlor, chase and minor-key tracks, 16 to 32 bars each); crunch and rustle before Dill steps out of the collards; defeat returns you to the house; rumor tracing and rewriting.
+- **v1.2**: fixed dialog vanishing during black fades; tighter movement; click-to-teleport; shorter dialogue with lore moved into examinable objects; sentence-safe paging; narrator vs. character dialog styles; version label (top-right corner).
+- v1.1 and earlier: first playable Chapter 1.
