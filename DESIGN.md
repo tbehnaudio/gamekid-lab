@@ -86,3 +86,4 @@ Start of every session: pull `main`, then read this file.
 - 2026-11-28: Work by branch and pull request, using GitHub Desktop. See `WORKFLOW.md`.
 - 2026-11-28: Repo made public so branch rules are free. "Protect main" ruleset turned on: pull request required for `main`.
 - 2026-11-28: Approvals set to 0 so either of us can merge our own pull request. Values: ease, speed, modularity.
+- 2026-11-28: Scout's hideout added: a separate room through a door in the Finch house's north wall (computer wall, tool and gear wall, shelves of oddities, a hat she can put on and wear outside). Built as a generic secret hideout in original art, per the no-outside-references rule. Files: `story_room.js`, `gfx_room.js`.

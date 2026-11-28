@@ -152,6 +152,10 @@
       else p.px(9, top + 3, IN);
     }
     if (o.hairStyle === 'bun') p.rect(6, top - 1, 4, 2, hair);
+    if (o.hat) {                                                   // a tall hat with a ruby band
+      p.rect(5, top - 3, 6, 4, IN); p.rect(6, top - 2, 4, 2, TL); p.rect(6, top, 4, 1, RB);
+      p.rect(3, top + 1, 10, 1, IN);
+    }
   }
   const spriteCache = {};
   G.sprite = function (style, dir, f) {
@@ -214,7 +218,8 @@
 
   /* Scout seen from behind for the battle screen (24x24, drawn at 2x) */
   G.scoutBack = function () {
-    if (G._sb) return G._sb;
+    const hat = !!(G.S && G.S.flags && G.S.flags.hat), key = hat ? '_sbh' : '_sb';
+    if (G[key]) return G[key];
     const s = G.makeCanvas(24, 24), p = s.p;
     p.disc(12, 8, 7, IN); p.disc(12, 8, 6, AM);            // hair
     p.rect(4, 8, 2, 4, IN); p.rect(5, 9, 1, 2, PE);        // ears
@@ -226,7 +231,8 @@
     p.rect(9, 16, 1, 4, IN); p.rect(14, 16, 1, 4, IN);     // straps
     p.rect(9, 20, 6, 2, IN); p.rect(10, 21, 4, 1, SA);     // back pocket
     p.rect(7, 22, 4, 2, IN); p.rect(13, 22, 4, 2, IN);     // feet
-    G._sb = s.c; return G._sb;
+    if (hat) { p.rect(7, 1, 10, 4, IN); p.rect(8, 2, 8, 2, TL); p.rect(8, 4, 8, 1, RB); p.rect(4, 5, 16, 2, IN); }
+    G[key] = s.c; return G[key];
   };
 
   /* mockingbird (title screen) */

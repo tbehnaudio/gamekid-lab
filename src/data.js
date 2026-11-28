@@ -14,11 +14,12 @@
     dill:    { id: 'dill', small: true, hair: 7, cloth: 14, hairStyle: 'short' },
     atticus: { id: 'atticus', hair: 1, cloth: 2, vest: 7, legs: 3 },
     cal:     { id: 'cal', skirt: true, apron: true, hair: 3, skin: 15, cloth: 14, hairStyle: 'bun' },
+    scout_hat: { id: 'scout_hat', kid: true, hair: 10, cloth: 12, legs: 12, straps: true, hairStyle: 'short', hat: true },
     steph:   { id: 'steph', skirt: true, hair: 15, cloth: 4, hairStyle: 'long' }
   };
 
   /* ---------------- tile properties ---------------- */
-  G.SOLID = new Set('tpfrwnDRWNMZGcbi#kPTSA'.split(''));
+  G.SOLID = new Set('tpfrwnDRWNMZGcbi#kPTSAYyKXxogHLl'.split(''));
   G.ENCOUNTER = new Set([',']);
 
   /* ---------------- maps ---------------- */
@@ -63,7 +64,7 @@
 
   function buildHouse() {
     const rows = [
-      '##############',
+      '#######B######',
       '#kkkPP__#SSS_#',
       '#____uu_#____#',
       '#____uu_#_TT_#',
@@ -77,7 +78,25 @@
     return { id: 'house', w: 14, h: 10, t: rows.map(r => r.split('')), name: 'FINCH HOUSE', music: 'house' };
   }
 
-  G.buildMaps = function () { return { street: buildStreet(), house: buildHouse() }; };
+  /* Scout's hideout: a bedroom reached through the door in the Finch house's north wall.
+     Back wall = the great computer, west wall = tools and gear, east wall = shelves of oddities. */
+  function buildRoom() {
+    const rows = [
+      '#oYyYYyYYyo#',
+      '#X:KKKKKK:o#',
+      '#x::::::::o#',
+      '#X::::::::o#',
+      '#x::uuuu:H:#',
+      '#X::uuuu:::#',
+      '#::::::::::#',
+      '#:g:::::::L#',
+      '#:::::::::l#',
+      '#####BB#####'
+    ];
+    return { id: 'room', w: 12, h: 10, t: rows.map(r => r.split('')), name: 'THE HIDEOUT', music: 'house' };
+  }
+
+  G.buildMaps = function () { return { street: buildStreet(), house: buildHouse(), room: buildRoom() }; };
 
   /* ---------------- warps ---------------- */
   const needBoth = f => f.atticus && f.cal;
@@ -88,7 +107,12 @@
     street: [{ x: 17, y: 4, to: 'house', tx: 6, ty: 8, dir: 'up', sfx: 'door' }],
     house: [
       { x: 5, y: 9, to: 'street', tx: 17, ty: 5, dir: 'down', sfx: 'door', requires: needBoth, deny: denyMsg },
-      { x: 6, y: 9, to: 'street', tx: 17, ty: 5, dir: 'down', sfx: 'door', requires: needBoth, deny: denyMsg }
+      { x: 6, y: 9, to: 'street', tx: 17, ty: 5, dir: 'down', sfx: 'door', requires: needBoth, deny: denyMsg },
+      { x: 7, y: 0, to: 'room', tx: 6, ty: 8, dir: 'up', sfx: 'door' }
+    ],
+    room: [
+      { x: 5, y: 9, to: 'house', tx: 7, ty: 1, dir: 'down', sfx: 'door' },
+      { x: 6, y: 9, to: 'house', tx: 7, ty: 1, dir: 'down', sfx: 'door' }
     ]
   };
 

@@ -28,7 +28,7 @@
     return {
       v: 1, map: 'house', x: 6, y: 7, dir: 'up',
       level: 1, xp: 0, hp: R.maxHp(1), pp, bag: { teacake: 0 },
-      flags: { atticus: false, cal: false, jem: false, steph: false, dill: false, days: 0, ready: false, done: false },
+      flags: { hat: false, atticus: false, cal: false, jem: false, steph: false, dill: false, days: 0, ready: false, done: false },
       journal: [], rumors: { kind: 0, silly: 0 }, traced: {}
     };
   }
