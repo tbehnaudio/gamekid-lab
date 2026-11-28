@@ -7,9 +7,8 @@ below. `main` is the known-good version. Nobody edits `main` directly.
 Button and menu names below are the ones GitHub Desktop shows. Bold = something you click.
 
 **GitHub enforces the "never edit `main`" rule.** The repo has a ruleset called "Protect main": nobody
-can push straight to `main`, every change needs a pull request with 1 approval from the other person,
-and `main` can't be deleted or force-pushed. The repo owner (Tyler) can bypass the approval, for pull
-requests only, if Tom isn't around.
+can push straight to `main`, every change goes through a pull request, and `main` can't be deleted or
+force-pushed. No approval is needed: you can merge your own pull request. Ease and speed come first.
 
 ## One-time setup (each person)
 
@@ -36,10 +35,9 @@ To play the game: open `index.html` in a browser. No build step.
 7. Send your branch up: click **Publish branch** the first time, **Push origin** after that.
 8. Click **Create Pull Request** (the banner after publishing, or **Branch > Create Pull Request**).
    GitHub opens in your browser. Click **Create pull request** there to confirm.
-9. The other person reviews it: on the pull request page, click **Files changed**, then **Review changes**,
-   choose **Approve**, and click **Submit review**. Then **Merge pull request** and **Confirm merge**.
+9. On the pull request page, glance at **Files changed** (or ask your Claude to), then click
+   **Merge pull request** and **Confirm merge**. You can merge your own; no waiting for the other person.
    GitHub combines edits to different parts of a file by itself. Then click **Delete branch** on the page.
-   (Tyler only, when Tom isn't available: tick **Merge without waiting for requirements to be met**.)
 10. After it merges: back in GitHub Desktop, set **Current Branch** to `main`, click **Fetch origin**
     and **Pull origin**, delete your line in `WORKING_ON.md` (on your next branch), and start the next
     branch fresh.
