@@ -1,0 +1,33 @@
+# For any Claude working in this repo
+
+This is gamekid-lab, shared by Tyler and Tom. Read these before doing anything else:
+
+1. `DESIGN.md`: what we are building and the rules. This is the source of truth.
+2. `WORKFLOW.md`: how we work (branches, GitHub Desktop button names).
+3. `WORKING_ON.md`: who is touching what right now.
+
+Then:
+
+- Pull `main` first (GitHub Desktop: **Fetch origin**, then **Pull origin**). If the files you read are
+  stale, you will give stale advice.
+- Never edit `main`. Work on a branch named `yourname/topic`.
+- Keep the engine free of story. Story goes through `G.story` hooks.
+- Original art, music and text only.
+- If the user decides something that changes the design, update `DESIGN.md` (and its decision log) on the
+  same branch, and say so. If `DESIGN.md` disagrees with what the user just said, tell them and ask which
+  is right; don't quietly pick one.
+- Keep explanations simple. Tyler wants few clicks and plain words.
+
+## When the user says "go" (start of a work session)
+
+Do these yourself, in order. Don't ask the user to do the clicking unless you get stuck.
+
+1. In GitHub Desktop, click **Fetch origin**, then **Pull origin** if it shows. (Shortcut: cmd+shift+t is Fetch.)
+2. Read `DESIGN.md`, `WORKFLOW.md`, `WORKING_ON.md`. Check the decision log for anything new since the last session.
+3. Tell the user, in one or two plain sentences, what's new from the other person.
+4. Ask what they're working on. Check `WORKING_ON.md` for overlap with the other person and warn if there is some.
+5. Make a branch `yourname/topic` from an up-to-date `main` and add their line to `WORKING_ON.md`.
+
+When they say they're done: commit, push, open a pull request, glance at **Files changed** and flag anything risky
+in plain words, then merge it (no approval needed), delete the branch, and remove their `WORKING_ON.md` line.
+Values: ease, speed, modularity. Keep it light.
