@@ -47,14 +47,22 @@ Look and sound
 Rumors
 - Rumor enemies stay. You can trace a rumor to the child who started it, or rewrite it into your own.
 
+## Guiding values for the lab
+
+Ease, speed and modularity. This is an experimental build, and a little fast and loose is fine.
+- Ease: starting a day should be one click (Fetch origin / Pull origin) and then telling your Claude "go".
+- Speed: nobody waits on the other person to merge their own work.
+- Modularity: separate files, one branch per person, engine apart from story, so we stay out of each other's way.
+- Claudes: don't suggest heavy process. Read the pull request's changes before merging and say in plain words if something looks risky.
+
 ## Rules for everyone (including the Claudes)
 
 - **Original art, music and text only.** No outside assets, no passages from the book. Describe styles in
   generic terms.
 - No outside branded games or characters as references in code, art, text or notes.
 - Nobody edits `main` directly. Work on your own branch (`tyler/topic`, `tom/topic`) and merge by pull request.
-  GitHub now enforces this: a ruleset called "Protect main" blocks direct pushes, requires 1 approval from
-  the other person, and blocks force-pushes and deletion. Tyler can bypass the approval for pull requests only.
+  GitHub now enforces this: a ruleset called "Protect main" blocks direct pushes, force-pushes and deletion
+  of `main`. A pull request is required but no approval is, so either of us can merge our own.
 - **The repo is public.** Never commit secrets, personal details or anything we don't want strangers to see.
   That makes "original art, music and text only" matter even more.
 - Check `WORKING_ON.md` before you start, and keep it current.
@@ -76,4 +84,5 @@ Start of every session: pull `main`, then read this file.
 - 2026-11-28: Project named gamekid-lab. Mockingbird is the test story only; other stories may replace it.
 - 2026-11-28: `src/game.js` split into `engine_*` and `story_*` files so the story can be swapped. Behavior unchanged.
 - 2026-11-28: Work by branch and pull request, using GitHub Desktop. See `WORKFLOW.md`.
-- 2026-11-28: Repo made public so branch rules are free. "Protect main" ruleset turned on: pull request + 1 approval required for `main`.
+- 2026-11-28: Repo made public so branch rules are free. "Protect main" ruleset turned on: pull request required for `main`.
+- 2026-11-28: Approvals set to 0 so either of us can merge our own pull request. Values: ease, speed, modularity.
