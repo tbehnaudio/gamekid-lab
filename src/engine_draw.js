@@ -1,0 +1,178 @@
+/* engine_draw.js - ENGINE. Everything drawn each frame: world, battle screen, dialogue and menu
+   boxes, version label, fades. The title screen and chapter card are drawn by the story
+   (G.story.drawTitle / G.story.drawCard in story_screens.js). */
+(function () {
+  'use strict';
+  const G = window.G;
+  const R = G.rules;
+
+  function drawBox(x, y, w, h) {
+    G.rect(x, y, w, h, 3); G.rect(x + 1, y + 1, w - 2, h - 2, 0);
+    G.rect(x + 2, y + 2, w - 4, h - 4, 2); G.rect(x + 3, y + 3, w - 6, h - 6, 0);
+  }
+  function drawLinesRevealed(lines, shown, x, y, step, col) {
+    let n = shown;
+    for (let i = 0; i < lines.length; i++) {
+      if (n <= 0) break;
+      G.text(lines[i].slice(0, n), x, y + i * step, col == null ? 3 : col);
+      n -= lines[i].length;
+    }
+  }
+  function drawBar(x, y, w, frac) {
+    G.rect(x, y, w + 4, 6, 3); G.rect(x + 1, y + 1, w + 2, 4, 1);
+    const fw = Math.max(0, Math.min(w, Math.round(w * frac)));
+    if (fw > 0) G.rect(x + 2, y + 1, fw, 4, frac > 0.5 ? G.C.EM : frac > 0.25 ? G.C.AM : G.C.RB);
+  }
+
+  function drawWorld() {
+    const m = G.map, P = G.player;
+    const px = P.tx * 16 + P.mx * P.prog, py = P.ty * 16 + P.my * P.prog;
+    let cx = Math.round(px + 8 - 80), cy = Math.round(py + 8 - 72);
+    cx = Math.max(0, Math.min(m.w * 16 - G.W, cx)); cy = Math.max(0, Math.min(m.h * 16 - G.H, cy));
+    G.cam = { x: cx, y: cy };
+    G.clear(3);
+    const x0 = Math.floor(cx / 16), y0 = Math.floor(cy / 16);
+    for (let ty = y0; ty <= y0 + 9; ty++) for (let tx = x0; tx <= x0 + 10; tx++) {
+      const t = m.t[ty] && m.t[ty][tx]; if (!t) continue;
+      G.ctx.drawImage(G.tiles[t] || G.tiles['.'], tx * 16 - cx, ty * 16 - cy);
+    }
+    const ents = G.npcs.filter(n => n.map === G.mapId && !n.hidden).concat([P])
+      .sort((a, b) => (a.ty * 16 + a.my * a.prog) - (b.ty * 16 + b.my * b.prog));
+    ents.forEach(e => {
+      const ex = e.tx * 16 + e.mx * e.prog - cx, ey = e.ty * 16 + e.my * e.prog - cy;
+      G.ctx.drawImage(G.sprite(e.style, e.dir, e.moving ? (e.leg ? 1 : 2) : 0), ex, ey);
+    });
+    const fx = G.tpFx;
+    if (fx && fx.t > 0) {
+      const k = (fx.t >> 1) & 1, bx = fx.x * 16 - cx, by = fx.y * 16 - cy;
+      G.rect(bx, by, 16, 1, k ? 3 : 0); G.rect(bx, by + 15, 16, 1, k ? 3 : 0);
+      G.rect(bx, by, 1, 16, k ? 3 : 0); G.rect(bx + 15, by, 1, 16, k ? 3 : 0);
+    }
+  }
+
+  function drawBattle() {
+    const B = G.btl; if (!B) return;
+    const s = G.S;
+    G.rect(0, 0, 160, 96, B.boss ? G.C.AY : G.C.SK);
+    G.rect(0, 56, 160, 40, B.boss ? G.C.PW : G.C.MT);
+    G.rect(0, 56, 160, 2, B.boss ? G.C.IN : G.C.EM);
+    G.rect(82, 53, 76, 3, G.C.EM); G.rect(4, 92, 70, 3, G.C.EM);
+    if (B.boss) { G.rect(82, 53, 76, 3, G.C.IN); G.rect(4, 92, 70, 3, G.C.IN); }
+    // enemy
+    if (!B.edead) {
+      const art = B.eArt || (B.eArt = G.art(B.def.art));
+      const hidden = B.shakeE > 0 && ((B.shakeE >> 1) & 1);
+      const dx = B.shakeE > 0 ? ((B.shakeE & 2) ? 2 : -2) : 0;
+      if (!hidden) G.ctx.drawImage(art, Math.round(121 - art.width / 2) + dx, 53 - art.height);
+    }
+    // hero (back view, 3x)
+    {
+      const dx = B.shakeP > 0 ? ((B.shakeP & 2) ? 2 : -2) : 0;
+      const hidden = B.shakeP > 0 && ((B.shakeP >> 1) & 1);
+      if (!hidden) G.ctx.drawImage(G.story.hero.back(), 0, 0, 24, 24, 20 + dx, 44, 48, 48);
+    }
+    // enemy panel
+    G.rect(2, 2, 80, 28, 3); G.rect(3, 3, 78, 26, 0);
+    G.text(B.def.name, 7, 7, 3);
+    G.text('HP', 7, 19, 3);
+    drawBar(22, 18, 54, B.edisp / B.emax);
+    // player panel
+    const max = R.maxHp(s.level);
+    G.rect(82, 60, 76, 34, 3); G.rect(83, 61, 74, 32, 0);
+    G.text(G.story.hero.name, 87, 65, 3); G.text('Lv' + s.level, 135, 65, 3);
+    drawBar(87, 75, 62, B.pdisp / max);
+    G.text(G.story.hero.hpLabel + ' ' + Math.round(B.pdisp) + '/' + max, 87, 83, 3);
+    // bottom boxes
+    if (B.menu) {
+      drawBox(0, 96, 84, 48); drawBox(84, 96, 76, 48);
+      G.wrap(B.hint, 12).slice(0, 4).forEach((l, i) => G.text(l, 7, 103 + i * 10, 3));
+      B.menu.items.forEach((it, i) => G.text(it, 98, 103 + i * 10, 3));
+      G.text('>', 90, 103 + B.menu.idx * 10, 3);
+    } else {
+      drawBox(0, 96, 160, 48);
+      if (B.lines.length) drawLinesRevealed(B.lines, B.shown, 8, 104, 10);
+      else G.wrap(B.hint, 24).slice(0, 3).forEach((l, i) => G.text(l, 8, 104 + i * 10, 3));
+    }
+  }
+
+  /* two looks: a person speaking gets a light box with a name tag;
+     the narrator gets a dark box with light text and no tag */
+  function drawDialog() {
+    const d = G.dlg; if (!d) return;
+    const arrow = (c) => { if (d.shown >= d.total && ((G.tick >> 4) & 1)) { G.rect(147, 134, 5, 1, c); G.rect(148, 135, 3, 1, c); G.rect(149, 136, 1, 1, c); } };
+    if (d.name) {
+      drawBox(0, 96, 160, 48);
+      const w = G.sanitize(d.name).length * 6 + 8;
+      G.rect(6, 88, w, 10, 3); G.rect(7, 89, w - 2, 9, 0);
+      G.text(d.name, 10, 90, 3);
+      drawLinesRevealed(d.lines, d.shown, 8, 104, 10, 3);
+      arrow(3);
+    } else {
+      G.rect(0, 96, 160, 48, 3); G.rect(2, 98, 156, 44, 2); G.rect(3, 99, 154, 42, 3);
+      drawLinesRevealed(d.lines, d.shown, 8, 104, 10, 0);
+      arrow(0);
+    }
+  }
+
+  function drawVersion() {
+    const sc = G.state.scene, v = G.VERSION, w = v.length * 6;
+    if (sc === 'title' || sc === 'card') { G.text(v, 160 - 8 - w, 7, 2); return; }
+    if (sc === 'intro') { G.text(v, 160 - 4 - w, 3, 2); return; }
+    G.rect(160 - w - 4, 0, w + 4, 11, 0); G.rect(160 - w - 4, 11, w + 4, 1, 3);
+    G.text(v, 160 - w - 2, 2, 2);
+  }
+
+  function drawUI() {
+    drawDialog();
+    const L = G.listUI;
+    if (L) {
+      const h = L.rows * 10 + 8;
+      G.rect(L.x, L.y, L.w, h, 3); G.rect(L.x + 1, L.y + 1, L.w - 2, h - 2, 0);
+      for (let i = 0; i < L.rows; i++) {
+        const k = L.top + i; if (k >= L.items.length) break;
+        G.text(L.items[k], L.x + 12, L.y + 5 + i * 10, 3);
+        if (k === L.idx) G.text('>', L.x + 4, L.y + 5 + i * 10, 3);
+      }
+    }
+    const Pn = G.panelUI;
+    if (Pn) {
+      G.rect(0, 0, 160, 144, 3); G.rect(2, 2, 156, 140, 0);
+      G.text(Pn.title, 8, 7, 3); G.rect(6, 17, 148, 1, 2);
+      for (let i = 0; i < Pn.rows; i++) {
+        const l = Pn.lines[Pn.top + i]; if (l === undefined) break;
+        G.text(l, 8, 22 + i * 10, 3);
+      }
+      if (Pn.top + Pn.rows < Pn.lines.length && ((G.tick >> 4) & 1)) { G.rect(150, 134, 5, 1, 3); G.rect(151, 135, 3, 1, 3); G.rect(152, 136, 1, 1, 3); }
+    }
+    const T = G.toastUI;
+    if (T && G.state.scene !== 'card') {
+      const w = T.text.length * 6 + 8, x = Math.floor((160 - w) / 2);
+      G.rect(x, 3, w, 14, 3); G.rect(x + 1, 4, w - 2, 12, 0); G.text(T.text, x + 4, 7, 3);
+    }
+  }
+
+  function drawFade() {
+    const v = G.fadeV; if (v <= 0) return;
+    for (let col = 0; col < 20; col++) {
+      let t = (v - (col % 5) * 0.05) / 0.8; t = Math.max(0, Math.min(1, t));
+      const h = Math.round(t * 144); if (!h) continue;
+      if (col % 2) G.rect(col * 8, 144 - h, 8, h, 3); else G.rect(col * 8, 0, 8, h, 3);
+    }
+  }
+
+  function draw() {
+    const sc = G.state.scene;
+    if (sc === 'title') G.story.drawTitle();
+    else if (sc === 'world') drawWorld();
+    else if (sc === 'battle') drawBattle();
+    else if (sc === 'card') G.story.drawCard();
+    else G.clear(3);                       // 'intro'
+    drawVersion();
+    drawUI();
+    drawFade();
+    if (G.fadeV > 0) drawDialog();         // dialog stays readable during black fades
+    if (G.flashN > 0) G.rect(0, 0, 160, 144, (G.flashN >> 1) & 1 ? 0 : 3);
+  }
+
+  G.draw = draw;
+})();

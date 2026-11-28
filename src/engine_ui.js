@@ -1,0 +1,116 @@
+/* engine_ui.js - ENGINE. Shared UI state, script runner, fades and toasts, dialogue boxes,
+   list menus and text panels. Nothing in here knows which story is loaded.
+   Story-specific wording comes from G.story (see story_hooks.js) through G.T(). */
+(function () {
+  'use strict';
+  const G = window.G;
+
+  /* the story files fill this in: save data, triggers, wording (see story_hooks.js) */
+  G.story = G.story || {};
+  /* look up a piece of story wording; entries may be strings or functions */
+  G.T = function (key) {
+    const t = G.story.text[key];
+    return typeof t === 'function' ? t.apply(null, Array.prototype.slice.call(arguments, 1)) : t;
+  };
+
+  G.state = { scene: 'title' };
+  G.busy = false;
+  G.fadeV = 0; G.flashN = 0;
+  G.dlg = null; G.listUI = null; G.panelUI = null; G.toastUI = null; G.btl = null;
+  G.stepsSince = 0; G.menuIdx = 0;
+
+  /* ================= script runner ================= */
+  function resetUI() { G.dlg = null; G.listUI = null; G.panelUI = null; G.fadeV = 0; if (G.state.scene === 'battle') { G.btl = null; G.state.scene = 'world'; } }
+  G.runScript = function (fn) {
+    if (G.busy) return false;
+    G.busy = true; G.input.clear();
+    Promise.resolve().then(fn)
+      .catch(e => { console.error('script error', e); resetUI(); })
+      .finally(() => { G.busy = false; G.input.clear(); });
+    return true;
+  };
+
+  /* ================= fades, flash, toast ================= */
+  G.fadeOut = async function () { for (let i = 1; i <= 18; i++) { G.fadeV = i / 18; await G.frame(); } G.fadeV = 1; };
+  G.fadeIn = async function () { for (let i = 17; i >= 0; i--) { G.fadeV = i / 18; await G.frame(); } G.fadeV = 0; };
+  G.flash = function (n) { G.flashN = n; };
+  G.toast = function (text) { G.toastUI = { text: G.sanitize(text), t: 110 }; };
+  G.walkMany = (list) => Promise.all(list.map(([e, p]) => G.walk(e, p)));
+
+  G.unlock = function (id) {
+    const s = G.S;
+    if (s.journal.includes(id)) return false;
+    s.journal.push(id);
+    const e = G.JOURNAL.find(j => j.id === id);
+    if (e) { G.toast('NEW: ' + e.title); }
+    return true;
+  };
+
+  /* ================= dialogue ================= */
+  G.say = async function (text, opts) {
+    opts = opts || {};
+    G.input.clear();
+    const pages = G.paginate(text, 24, 3);
+    for (let pi = 0; pi < pages.length; pi++) {
+      const pg = pages[pi];
+      const total = pg.reduce((a, l) => a + l.length, 0);
+      const d = G.dlg = { lines: pg, name: opts.name || null, shown: 0, total };
+      let acc = 0;
+      while (true) {
+        await G.frame();
+        const b = G.input.pop();
+        if (d.shown < d.total) {
+          acc += 0.9;
+          const ns = Math.min(d.total, Math.floor(acc));
+          if (ns > d.shown && ns % 3 === 0) G.audio.sfx('blip');
+          d.shown = ns;
+          if (b === 'a' || b === 'b') d.shown = d.total;
+        } else if (b === 'a' || b === 'b') { G.audio.sfx('page'); break; }
+      }
+    }
+    if (!opts.keep) G.dlg = null;
+  };
+  G.hideDlg = () => { G.dlg = null; };
+
+  /* list menu: returns chosen index, or -1 if cancelled */
+  G.ask = async function (items, o) {
+    o = o || {};
+    G.input.clear();
+    const ui = G.listUI = {
+      items: items.slice(), idx: o.idx || 0, x: o.x == null ? 84 : o.x, y: o.y == null ? 4 : o.y,
+      w: o.w || 72, rows: o.rows || Math.min(items.length, 8), top: 0
+    };
+    let result;
+    while (true) {
+      if (ui.idx < ui.top) ui.top = ui.idx;
+      if (ui.idx >= ui.top + ui.rows) ui.top = ui.idx - ui.rows + 1;
+      await G.frame();
+      const b = G.input.pop();
+      if (b === 'up') { ui.idx = (ui.idx + ui.items.length - 1) % ui.items.length; G.audio.sfx('move'); }
+      else if (b === 'down') { ui.idx = (ui.idx + 1) % ui.items.length; G.audio.sfx('move'); }
+      else if (b === 'a') { result = ui.idx; G.audio.sfx('select'); break; }
+      else if (b === 'b' && o.cancel !== false) { result = -1; G.audio.sfx('back'); break; }
+    }
+    G.listUI = null;
+    return result;
+  };
+
+  /* full-screen text viewer */
+  G.panel = async function (title, body) {
+    const lines = G.wrap(body, 24);
+    const ui = G.panelUI = { title, lines, top: 0, rows: 11 };
+    G.input.clear();
+    while (true) {
+      await G.frame();
+      const b = G.input.pop();
+      const maxTop = Math.max(0, lines.length - ui.rows);
+      if (b === 'up' && ui.top > 0) ui.top--;
+      else if (b === 'down' && ui.top < maxTop) ui.top++;
+      else if (b === 'a' || b === 'b') {
+        if (b === 'a' && ui.top < maxTop) ui.top = Math.min(maxTop, ui.top + ui.rows - 1);
+        else { G.audio.sfx('back'); break; }
+      }
+    }
+    G.panelUI = null;
+  };
+})();
