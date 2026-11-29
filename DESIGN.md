@@ -15,7 +15,7 @@ with its own page, and they all share the one engine in `src/`. When in doubt, f
 Stories in the lab:
 - **Mockingbird** (`stories/mockingbird/`, `mockingbird.html`): the first test story, *To Kill a
   Mockingbird*, where you play Scout. Tyler's.
-- **Noah's Ark** (`stories/noah/`, design notes only so far): Tom's. The first of a series of Bible-story
+- **Noah's Ark** (`stories/noah/`, `noah.html`): Tom's. The first of a series of Bible-story
   games. Its own purpose and rules are in `stories/noah/DESIGN.md`.
 
 ## Engine and story stay separate

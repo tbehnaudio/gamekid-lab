@@ -37,7 +37,8 @@ Immersive and accurate, but personal, simple and unique.
 - You play Noah. In Genesis he never speaks during the flood story, but this is an adaptation: he has
   dialogue, and a stream of consciousness that works as the narrator (first person, in the narrator
   box).
-- The chapter plan is in `CHAPTER_GOALS.md`.
+- The chapter plan is in `CHAPTER_GOALS.md`. Build chapters 1 and 2 first; keep the rest of the plan for later.
+- Every chapter needs a good fun part of its own.
 
 ## Open questions (not decided yet)
 
@@ -54,3 +55,4 @@ Immersive and accurate, but personal, simple and unique.
 - 2026-11-28: The scripture notice goes somewhere small: a CREDITS entry in the pause menu.
 - 2026-11-28: You play Noah, and he has dialogue and an inner voice. It is a game adaptation: fun,
   big-picture and open, unfolding the story through play.
+- 2026-11-28: Chapter plan approved as a direction. Start with chapters 1 and 2 only. Each chapter should have a fun part.

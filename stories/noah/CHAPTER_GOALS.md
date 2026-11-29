@@ -1,7 +1,11 @@
-# Noah's Ark: chapter plan (DRAFT for Tom to react to)
+# Noah's Ark: chapter plan
 
-You play Noah. Each chapter has one goal, the verses it comes from, and a play style. Nothing is built
-yet. Chapters 2 and 3 are meant to be open: one big area, with the jobs done in any order.
+You play Noah. Each chapter has one goal, the verses it comes from, and a play style. Tom approved this
+as the direction on 2026-11-28: build chapters 1 and 2 first, keep the rest for later, and give every
+chapter a good fun part.
+
+Status: chapter 1 has a first playable version (walk the homestead, meet the family, draw water, carry
+the first sheaf to the altar, hear God speak). Its fun part is still to be chosen. Chapters 2 and 3 are meant to be open: one big area, with the jobs done in any order.
 
 | Ch | Name | Verses | Goal (what Noah is trying to do) | How it plays | Things you use or see |
 |----|------|--------|----------------------------------|--------------|-----------------------|
