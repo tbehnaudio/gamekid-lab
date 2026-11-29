@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<script>/* phones: no pinch zoom here, so a story never opens zoomed in */ document.addEventListener('gesturestart', function (e) { e.preventDefault(); });</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,7 +12,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>gamekid-lab | pick a story</title>
 <style>
-  html, body { margin: 0; min-height: 100%; background: #231f45; color: #fff4e0; font: 16px/1.5 monospace; }
+  html, body { margin: 0; min-height: 100%; background: #231f45; color: #fff4e0; font: 16px/1.5 monospace; touch-action: pan-y; }
   main { max-width: 30em; margin: 0 auto; padding: 2em 1em; }
   h1 { font-size: 1.25em; margin: 0 0 .25em; }
   p { margin: 0 0 1.5em; color: #e6dcf5; }

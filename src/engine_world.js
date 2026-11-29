@@ -1,5 +1,6 @@
 /* engine_world.js - ENGINE. Top-down movement: entities, tiles, collisions, warps, talking to
-   people and examining objects, the "feel" of walking, and the click-to-teleport testing aid.
+   people and examining objects, the "feel" of walking, tap-to-run-there for touch screens, and the
+   click-to-teleport testing aid for a mouse.
    Maps, NPCs, warps and objects come from the story's data file (data.js); the hero's look from
    G.story.hero.style. */
 (function () {
@@ -25,7 +26,7 @@
   function loadMap(id, x, y, dir) {
     G.mapId = id; G.map = G.maps[id];
     const P = G.player;
-    P.tx = x; P.ty = y; P.dir = dir || 'down'; P.moving = false; P.prog = 0; P.mx = 0; P.my = 0;
+    P.tx = x; P.ty = y; P.dir = dir || 'down'; P.moving = false; P.prog = 0; P.mx = 0; P.my = 0; P.speed = 0; G.run = null;
     G.audio.music(G.map.music);
   }
 
@@ -43,10 +44,12 @@
 
   function stepEnt(e) {
     if (!e.moving) return;
-    e.prog += 2;
+    e.prog += e.speed || 2;                              // pixels per frame: 1 strolls, 2 is the usual pace, 4 sprints
     if (e.prog >= 16) {
-      e.tx += e.mx; e.ty += e.my; e.mx = 0; e.my = 0; e.prog = 0; e.moving = false; e.leg ^= 1;
-      if (e === G.player && !e.scripted) { G.mv.chain = true; onPlayerStep(); }
+      e.tx += e.mx; e.ty += e.my; e.mx = 0; e.my = 0; e.prog = 0; e.moving = false;
+      if (e.speed === 4) { e.stride = !e.stride; if (e.stride) e.leg ^= 1; } else e.leg ^= 1;   // a sprint takes long strides
+      e.speed = 0;
+      if (e === G.player && !e.scripted) { G.mv.chain = true; onPlayerStep(); if (G.busy) G.run = null; }
     }
   }
 
@@ -68,6 +71,7 @@
     const w = warpAt(nx, ny);
     if (w && w.requires && !w.requires(F())) { G.runScript(() => G.say(w.deny ? w.deny() : 'Not yet.')); return; }
     P.mx = dx; P.my = dy; P.prog = 0; P.moving = true; G.mv.steps++;
+    P.speed = G.input.speed || 2;                        // a touch stick pushed gently asks for a stroll (see pad.js)
   }
 
   function onPlayerStep() {
@@ -109,13 +113,16 @@
   function updateWorld() {
     const P = G.player, mv = G.mv;
     const d = G.input.heldDir();
+    if (G.run && d) G.run = null;                        // the stick or the keys take over from a run
     const chained = mv.chain; if (!P.moving) mv.chain = false;
     if (d !== mv.dir) { mv.dir = d; mv.t = 0; mv.steps = 0; mv.need = 0; if (d && !P.moving && d !== P.dir && !chained) { P.dir = d; mv.need = TURN_FRAMES; } }
     else if (d) mv.t++;
     if (P.moving) { G.input.keepOnly(['a', 'start']); return; }
     const b = G.input.pop();
+    if (b && G.run) G.run = null;                        // so does any button
     if (b === 'start') { G.runScript(G.openMenu); return; }
     if (b === 'a') { G.runScript(interact); return; }
+    if (G.run) { runStep(); return; }
     if (!d) return;
     if (d !== P.dir) { P.dir = d; if (!chained) { mv.need = Math.max(mv.need, TURN_FRAMES); } }
     if (mv.t < mv.need) return;
@@ -123,14 +130,88 @@
     tryMove(d);
   }
 
-  /* ---- testing aid: click (or tap) the screen to teleport the hero to that tile.
+  /* ---- touch screens: tap a spot and the hero runs there by the shortest way round.
+     It is ordinary walking, only faster: every step still counts (doors, scenes, things to find), and
+     the run stops the moment something happens, or when the player touches the stick or a button.
+     Tap a person or a thing and the hero runs up to it and faces it. ---- */
+  function route(tx, ty) {
+    const P = G.player, W = G.map.w, H = G.map.h;
+    const sx = P.tx + P.mx, sy = P.ty + P.my;            // from the tile the hero is on, or is just arriving at
+    const isStart = (x, y) => x === sx && y === sy, isGoal = (x, y) => x === tx && y === ty;
+    const open = (x, y) => isStart(x, y) || (!solidAt(x, y) && (!warpAt(x, y) || isGoal(x, y)));   // doors only if tapped
+    const steps = Object.keys(DIRS).map(k => [k, DIRS[k][0], DIRS[k][1]]);
+    const blocked = solidAt(tx, ty) && !isStart(tx, ty);
+    const goals = blocked ? steps.map(q => [tx + q[1], ty + q[2]]).filter(g => open(g[0], g[1])) : [[tx, ty]];
+    const dist = new Int16Array(W * H).fill(-1), todo = [];
+    goals.forEach(g => { dist[g[1] * W + g[0]] = 0; todo.push(g); });
+    for (let i = 0; i < todo.length; i++) {              // spread outward from the goal, one step at a time
+      const [x, y] = todo[i];
+      for (const [, dx, dy] of steps) {
+        const nx = x + dx, ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= W || ny >= H || dist[ny * W + nx] >= 0 || !open(nx, ny)) continue;
+        dist[ny * W + nx] = dist[y * W + x] + 1; todo.push([nx, ny]);
+      }
+    }
+    if (dist[sy * W + sx] < 0) return null;              // no way there
+    /* of all the shortest ways, take the one with the fewest turns: T = fewest turns still to come from a
+       tile, given the direction the hero arrives in (tiles are visited nearest-the-goal first) */
+    const T = new Int16Array(W * H * 4);
+    const next = (x, y, n) => { const nx = x + steps[n][1], ny = y + steps[n][2]; return (nx < 0 || ny < 0 || nx >= W || ny >= H) ? -1 : ny * W + nx; };
+    for (const [x, y] of todo) {
+      const here = dist[y * W + x]; if (!here) continue;
+      for (let d = 0; d < 4; d++) {
+        let best = 9999;
+        for (let n = 0; n < 4; n++) { const c = next(x, y, n); if (c >= 0 && dist[c] === here - 1) best = Math.min(best, T[c * 4 + n] + (n !== d ? 1 : 0)); }
+        T[(y * W + x) * 4 + d] = best;
+      }
+    }
+    const path = []; let x = sx, y = sy, d = steps.findIndex(q => q[0] === P.dir), first = true;
+    while (dist[y * W + x] > 0) {
+      let pick = -1, cost = 9999;
+      for (let n = 0; n < 4; n++) {
+        const c = next(x, y, n); if (c < 0 || dist[c] !== dist[y * W + x] - 1) continue;
+        const k = (T[c * 4 + n] + (n !== d && !first ? 1 : 0)) * 2 + (n !== d ? 1 : 0);   // turning on the spot at the start is free
+        if (k < cost) { cost = k; pick = n; }
+      }
+      path.push(steps[pick][0]); d = pick; first = false; x += steps[pick][1]; y += steps[pick][2];
+    }
+    const f = blocked && steps.find(q => x + q[1] === tx && y + q[2] === ty);
+    return { path, face: f ? f[0] : null, tx, ty, n: 0 };
+  }
+  function runStep() {
+    const P = G.player; let r = G.run;
+    if (r.path.length) {
+      const [dx, dy] = DIRS[r.path[0]];
+      if (solidAt(P.tx + dx, P.ty + dy)) {               // someone stepped into the way: look for another way round
+        const n = r.n; r = route(r.tx, r.ty);
+        if (r) r.n = n;
+        G.run = r;
+      }
+    }
+    if (!r || !r.path.length) { if (r && r.face) P.dir = r.face; G.run = null; return; }
+    const dir = r.path.shift(); r.n++;
+    tryMove(dir);
+    if (!P.moving) { G.run = null; return; }             // a locked door said no
+    P.speed = (r.n === 1 || !r.path.length) ? 2 : 4;     // ease in, sprint, ease out
+  }
+  G.goTo = function (tx, ty) {
+    if (G.state.scene !== 'world' || G.busy || !G.map) return false;
+    if (tx < 0 || ty < 0 || tx >= G.map.w || ty >= G.map.h) return false;
+    const r = route(tx, ty);
+    if (!r) { G.audio.sfx('bump'); return false; }
+    G.run = (r.path.length || r.face) ? r : null;
+    G.tpFx = { x: tx, y: ty, t: 14 };
+    return true;
+  };
+
+  /* ---- testing aid (mouse): click the screen to teleport the hero to that tile.
      Free movement only: nothing triggers on arrival (no warps, scenes or scraps). ---- */
   G.teleport = function (tx, ty) {
     const P = G.player;
     if (G.state.scene !== 'world' || G.busy || !G.map) return false;
     if (tx < 0 || ty < 0 || tx >= G.map.w || ty >= G.map.h) return false;
     if (solidAt(tx, ty)) { G.audio.sfx('bump'); return false; }
-    P.tx = tx; P.ty = ty; P.mx = 0; P.my = 0; P.prog = 0; P.moving = false;
+    P.tx = tx; P.ty = ty; P.mx = 0; P.my = 0; P.prog = 0; P.moving = false; G.run = null;
     G.stepsSince = 0; G.mv.steps = 0; G.mv.chain = false;
     G.tpFx = { x: tx, y: ty, t: 14 };
     G.audio.sfx('move');
@@ -143,7 +224,8 @@
       if (!G.cam) return;
       const r = cv.getBoundingClientRect();
       const sx = (e.clientX - r.left) * G.W / r.width, sy = (e.clientY - r.top) * G.H / r.height;
-      G.teleport(Math.floor((sx + G.cam.x) / 16), Math.floor((sy + G.cam.y) / 16));
+      const tx = Math.floor((sx + G.cam.x) / 16), ty = Math.floor((sy + G.cam.y) / 16);
+      if (e.pointerType === 'touch' || e.pointerType === 'pen') G.goTo(tx, ty); else G.teleport(tx, ty);   // a finger runs there; a mouse teleports
     });
   })();
 
