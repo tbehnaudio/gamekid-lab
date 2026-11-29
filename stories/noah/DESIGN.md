@@ -40,6 +40,15 @@ Immersive and accurate, but personal, simple and unique.
 - The chapter plan is in `CHAPTER_GOALS.md`. Build chapters 1 and 2 first; keep the rest of the plan for later.
 - Every chapter needs a good fun part of its own.
 - Family life is a strength: Noah with his wife, his sons and their wives. Lean on it.
+- Chapter 1 quietly teaches what the later chapters use, and foreshadows them:
+  - **Animals:** a ewe is loose. Walk at her and she moves away, so you steer her home or corner her.
+    The same handling comes back when the creatures go into the ark.
+  - **Building:** the pen gate is broken. Fetch rails and fit them one at a time, and watch it go up.
+    A first taste of building the ark.
+  - **Keeping things:** small things found around the land go in the bag and stay there (an olive
+    leaf, a dove's feather, a river stone, a lump of pitch). Each points ahead.
+- Sprites: Noah's people are drawn by the story's own painter (`G.drawRobed` in `story_art.js`) for
+  more detail than the shared one: beards, head coverings, sashes, hems, sandals.
 - Keep it simple. Don't overthink or overdo it. Only include what makes sense for Noah's real character
   as the text gives it; if something has to be forced to fit, leave it out.
 
@@ -60,3 +69,4 @@ Immersive and accurate, but personal, simple and unique.
   big-picture and open, unfolding the story through play.
 - 2026-11-28: Chapter plan approved as a direction. Start with chapters 1 and 2 only. Each chapter should have a fun part.
 - 2026-11-28: Chapter 1 stays as first built (water, the sons, the first sheaf, the altar). Rule added: don't overdo it, and don't force anything that doesn't fit Noah's real character.
+- 2026-11-28: Chapter 1 gains three mechanics that foreshadow the rest: catching a loose ewe (animals), mending the gate rail by rail (building), and keepsakes you find and keep (collecting). Sprites redrawn with more detail.

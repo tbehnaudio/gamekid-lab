@@ -9,20 +9,22 @@
 
   /* ---------------- character looks (long robes for everyone) ---------------- */
   const C = G.C;
+  const robed = (id, o) => Object.assign({ id, draw: G.drawRobed }, o);
   G.STYLES = {
-    noah:    { id: 'noah',    skirt: true, hair: C.LV, cloth: C.SA, vest: C.AM },
-    wife:    { id: 'wife',    skirt: true, hair: C.WN, cloth: C.RO, hairStyle: 'long' },
-    shem:    { id: 'shem',    skirt: true, hair: C.IN, cloth: C.EM },
-    ham:     { id: 'ham',     skirt: true, hair: C.WN, cloth: C.AM },
-    japheth: { id: 'japheth', skirt: true, hair: C.IN, cloth: C.TL },
-    shemw:   { id: 'shemw',   skirt: true, hair: C.IN, cloth: C.RB, hairStyle: 'long' },
-    hamw:    { id: 'hamw',    skirt: true, hair: C.WN, cloth: C.AY, hairStyle: 'bun' },
-    japhw:   { id: 'japhw',   skirt: true, hair: C.IN, cloth: C.PW, hairStyle: 'long' }
+    noah:    robed('noah',    { robe: C.SA, trim: C.AM, hair: C.LV, beard: true }),
+    wife:    robed('wife',    { robe: C.RO, trim: C.RB, hair: C.WN, scarf: C.CR }),
+    shem:    robed('shem',    { robe: C.EM, trim: C.BT, hair: C.IN, beard: true }),
+    ham:     robed('ham',     { robe: C.AM, trim: C.WN, hair: C.WN, beard: true }),
+    japheth: robed('japheth', { robe: C.TL, trim: C.CR, hair: C.IN }),
+    shemw:   robed('shemw',   { robe: C.RB, trim: C.BT, hair: C.IN, scarf: C.BT }),
+    hamw:    robed('hamw',    { robe: C.AY, trim: C.LV, hair: C.WN, scarf: C.LV }),
+    japhw:   robed('japhw',   { robe: C.PW, trim: C.CR, hair: C.IN, scarf: C.SK }),
+    ewe:     { id: 'ewe', draw: G.drawEwe }
   };
   const NAME = { W: 'WIFE', S: 'SHEM', H: 'HAM', J: 'JAPHETH', SW: 'SHEM\'S WIFE', HW: 'HAM\'S WIFE', JW: 'JAPHETH\'S WIFE', N: 'NOAH', G: 'THE LORD' };
 
   /* ---------------- tile properties ---------------- */
-  G.SOLID = new Set('#tTDWfASwL'.split(''));
+  G.SOLID = new Set('#tTDWfASwL12H'.split(''));
   G.ENCOUNTER = new Set();                       // no wild encounters in this chapter
 
   /* ---------------- the homestead ---------------- */
@@ -31,6 +33,14 @@
   function put(m, x, y, ch) { if (m[y] && m[y][x] !== undefined) m[y][x] = ch; }
   function tentAt(m, x, y) { fill(m, x, y, 3, 2, 'T'); put(m, x + 1, y + 1, 'D'); }
 
+  G.GATE = { x: 20, y: 10 };
+  /* things Noah can find and keep. Each quietly points ahead to the rest of the story. */
+  G.KEEPSAKES = [
+    { id: 'leaf',    x: 15, y: 5,  name: 'OLIVE LEAF',    text: 'A fresh green leaf from the old olive tree. I tucked it in my sash.' },
+    { id: 'feather', x: 11, y: 4,  name: 'DOVE FEATHER',  text: 'A dove\'s feather, soft and gray-white. They nest above the hill path.' },
+    { id: 'stone',   x: 12, y: 14, name: 'RIVER STONE',   text: 'A stone from the stream bank, worn smooth by water. It sits well in the hand.' },
+    { id: 'pitch',   x: 23, y: 14, name: 'LUMP OF PITCH', text: 'Black pitch, seeping up near the stream. Sticky, and it keeps water out of anything.' }
+  ];
   function buildHome() {
     const W = 26, H = 18, m = grid(W, H, '.');
     fill(m, 0, 0, W, 1, '#'); fill(m, 0, H - 1, W, 1, '#'); fill(m, 0, 0, 1, H, '#'); fill(m, W - 1, 0, 1, H, '#');
@@ -44,7 +54,8 @@
     fill(m, 18, 4, 6, 4, 'F');                                                          // the grain field
     put(m, 13, 10, 'W');                                                                // the well
     fill(m, 17, 10, 7, 1, 'f'); fill(m, 17, 13, 7, 1, 'f'); fill(m, 17, 10, 1, 4, 'f'); fill(m, 23, 10, 1, 4, 'f');
-    put(m, 20, 13, '.');                                                                // pen gate
+    put(m, G.GATE.x, G.GATE.y, '.');                                                    // the pen gate, north side (its rail is broken)
+    G.KEEPSAKES.forEach(k => put(m, k.x, k.y, 'o'));                                    // small things to find and keep
     put(m, 18, 11, 'S'); put(m, 21, 11, 'S'); put(m, 22, 12, 'S');                      // the flock
     fill(m, 20, 1, 2, 2, 't'); put(m, 3, 9, 't'); put(m, 14, 5, 't');                   // olive trees
     put(m, 23, 2, 'L');                                                                 // cut wood
@@ -100,13 +111,21 @@
   async function hamTalk() {
     const f = F();
     if (!f.ham) {
-      await say('All three here, Father. I counted twice.', { name: NAME.H });
-      await say('The valley men take what they like now. A fence does not slow them.', { name: NAME.H });
-      await say('Count them again tonight. And keep the gate, not a grudge.', { name: NAME.N });
+      if (f.ewe === 2) await say('You brought her back before I had even told you. The gate rail went in the night.', { name: NAME.H });
+      else {
+        await say('All but one, Father. The gate rail snapped in the night, and the old ewe walked out.', { name: NAME.H });
+        await say('Do not chase her. Walk at her and she goes the other way. Steer her through the gate.', { name: NAME.H });
+      }
+      await say('Down the valley, a broken gate means an empty pen by morning. Here it is only a gate.', { name: NAME.H });
+      await say('Then we mend it. Japheth has rails cut.', { name: NAME.N });
       f.ham = true; G.unlock('world');
       await sonsDone();
+    } else if (f.ewe < 2) {
+      await say('Walk toward her and she moves away. Come at her from the side you do not want her to go.', { name: NAME.H });
+    } else if (f.gate < 3) {
+      await say('She is in. Three rails from Japheth\'s stack and that gate will hold.', { name: NAME.H });
     } else {
-      await say('They know your step. Look how they turn.', { name: NAME.H });
+      await say('That will hold. You fit a rail better than any of us.', { name: NAME.H });
     }
   }
   async function japhethTalk() {
@@ -117,6 +136,8 @@
       await say('It hardly matters who starts it any more. Stack it dry, son.', { name: NAME.N });
       f.japheth = true; G.unlock('world');
       await sonsDone();
+    } else if (f.ham && f.gate + f.wood < 3) {
+      await say('For the gate? Take what you need from the stack. I cut them all one length.', { name: NAME.J });
     } else {
       await say('I could build anything out of this. Tell me what, and I will.', { name: NAME.J });
     }
@@ -125,9 +146,9 @@
   async function sonsDone() {
     const f = F();
     if (!(f.shem && f.ham && f.japheth) || f.sheaf) return;
-    if (f.water < 2) return;
+    if (f.water < 2 || f.ewe < 2 || f.gate < 3) return;
     f.sheaf = 1;
-    await say('My sons were at their work, and the day was going.');
+    await say('The water was drawn, the flock was whole, the gate was sound, and the day was going.');
     await say('Shem had tied up the first bundle of grain from the harvest. He put it in my arms.');
     await say('Each year I carry the first of it up the hill, to the altar. It was time.');
     G.autosave();
@@ -146,10 +167,51 @@
     G.unlock('family');
   }
 
+  /* ---------------- the loose ewe: walk at her and she moves away; steer her home or corner her ---------------- */
+  const DN = { '1,0': 'right', '-1,0': 'left', '0,1': 'down', '0,-1': 'up' };
+  function freeFor(x, y) {
+    const m = G.map, P = G.player;
+    if (x < 0 || y < 0 || x >= m.w || y >= m.h || G.SOLID.has(m.t[y][x])) return false;
+    if (P.tx === x && P.ty === y) return false;
+    return !G.npcs.some(n => n.map === G.mapId && !n.hidden && n.tx === x && n.ty === y);
+  }
+  async function eweHome(carried) {
+    const f = F(), e = G.npc('ewe');
+    while (e.moving) await G.frame();
+    if (carried) { await G.fadeOut(); e.tx = G.GATE.x; e.ty = G.GATE.y + 1; e.dir = 'down'; await G.fadeIn(); }
+    else { await G.walk(e, 'd'); e.dir = 'down'; }
+    f.ewe = 2;
+    await say(carried ? 'She had nowhere left to go. I got my arms around her and carried her home.' : 'She trotted in through the gate as if it had been her own idea.');
+    await say('Every creature will go where it is led, if you are patient about it.');
+    if (!f.ham) await say('Ham would know how she got out. He is by the pen.');
+    else await say('Now the gate. Japheth keeps cut rails stacked by the far trees.');
+    G.autosave();
+  }
+  /* called after every step Noah takes */
+  G.eweFlee = function () {
+    const f = F(), e = G.npc('ewe'), P = G.player;
+    if (f.ewe === 2 || e.moving || G.mapId !== 'home') return false;
+    const dx = e.tx - P.tx, dy = e.ty - P.ty;
+    if (Math.abs(dx) + Math.abs(dy) !== 1) return false;
+    for (const [mx, my] of [[dx, dy], [dy, dx], [-dy, -dx]]) {          // straight away from Noah, else sideways
+      const x = e.tx + mx, y = e.ty + my;
+      if (!freeFor(x, y)) continue;
+      e.dir = DN[mx + ',' + my]; e.mx = mx; e.my = my; e.prog = 0; e.moving = true;
+      if (x === G.GATE.x && y === G.GATE.y) { G.runScript(() => eweHome(false)); return true; }
+      return false;
+    }
+    return false;                                                       // cornered: she stands, and Z catches her
+  };
+  async function eweTalk() {
+    if (F().ewe === 2) { await say('The old ewe, back where she belongs. She does not look sorry.'); return; }
+    await eweHome(true);
+  }
+
   G.NPC_DEFS = [
     { id: 'wife',    map: 'home', x: 4,  y: 7,  dir: 'down',  style: 'wife',    talk: wifeTalk },
     { id: 'shem',    map: 'home', x: 17, y: 6,  dir: 'right', style: 'shem',    talk: shemTalk },
-    { id: 'ham',     map: 'home', x: 21, y: 14, dir: 'left',  style: 'ham',     talk: hamTalk },
+    { id: 'ham',     map: 'home', x: 22, y: 9,  dir: 'left',  style: 'ham',     talk: hamTalk },
+    { id: 'ewe',     map: 'home', x: 14, y: 13, dir: 'left',  style: 'ewe',     talk: eweTalk },
     { id: 'japheth', map: 'home', x: 22, y: 3,  dir: 'up',    style: 'japheth', talk: japhethTalk },
     { id: 'shemw',   map: 'home', x: 12, y: 11, dir: 'up',    style: 'shemw',   talk: shemwTalk },
     { id: 'hamw',    map: 'home', x: 4,  y: 13, dir: 'down',  style: 'hamw',    talk: hamwTalk },
@@ -176,6 +238,8 @@
     if (f.water === 0) return 'Draw water from the well, east of the path.';
     if (f.water === 1) return 'Carry the water back to your wife.';
     if (!(f.shem && f.ham && f.japheth)) return 'Visit Shem, Ham and Japheth around the land.';
+    if (f.ewe < 2) return 'A ewe is loose. Walk toward her and she moves away. Steer her through the gate on the north side of the pen.';
+    if (f.gate < 3) return 'Mend the pen gate. Take three rails from the wood stack by the far trees and fit them, from outside the pen.';
     if (!f.done) return 'Carry the first grain of the harvest up the hill to the altar.';
     return 'Chapter 1 is complete. God has spoken. (Genesis 6:13)';
   };
@@ -198,8 +262,33 @@
   O['home:4,6'] = () => say('Our tent. The flap is tied back to let the morning in.');
   O['home:3,12'] = () => say('My sons\' tents. There is always something half mended outside.');
   [[18, 11], [21, 11], [22, 12]].forEach(([x, y]) => { O['home:' + x + ',' + y] = () => say('One of our ewes. She looks at me as if I owe her something.'); });
-  for (let x = 17; x <= 23; x++) [10, 13].forEach(y => { if (!(x === 20 && y === 13)) O['home:' + x + ',' + y] = () => say('The pen. Ham mends this fence more often than he should have to.'); });
-  O['home:23,2'] = () => say('Japheth\'s wood, cut and stacked. He has an eye for a straight trunk.');
+  for (let x = 17; x <= 23; x++) [10, 13].forEach(y => { if (!(x === G.GATE.x && y === G.GATE.y)) O['home:' + x + ',' + y] = () => say('The pen. Ham mends this fence more often than he should have to.'); });
+  /* the wood stack: once Ham has told you about the gate, take rails one at a time */
+  O['home:23,2'] = async () => {
+    const f = F();
+    if (!f.ham || f.gate + f.wood >= 3) { await say('Japheth\'s wood, cut and stacked. He has an eye for a straight trunk.'); return; }
+    f.wood++;
+    G.audio.sfx('bump');
+    await say(['I chose a rail and sighted down it. Straight.', 'A second, the same length as the first.', 'A third. Three rails for three gaps.'][f.gate + f.wood - 1]);
+    G.toast('RAILS ' + f.wood);
+  };
+  /* the gate: a first taste of building. Fit one rail at a time and watch it go up. */
+  O['home:' + G.GATE.x + ',' + G.GATE.y] = async () => {
+    const f = F();
+    if (f.gate === 3) { await say('The gate. Three new rails, pegged tight. It will hold.'); return; }
+    if (G.player.ty > G.GATE.y) { await say('Better to mend it from outside the pen.'); return; }
+    if (f.ewe < 2) { await say('The gate rail is snapped clean through. No use mending it while she is still out.'); return; }
+    if (f.wood <= 0) { await say(f.gate ? 'I need another rail from Japheth\'s stack.' : 'It needs three good rails. Japheth keeps wood stacked by the far trees.'); return; }
+    f.wood--; f.gate++;
+    G.map.t[G.GATE.y][G.GATE.x] = '12H'[f.gate - 1];
+    G.audio.sfx('bump');
+    await say(['I set the bottom rail in its notches and pegged it.', 'The middle rail. I measured it against the gap before I cut.', 'The top rail. Every piece to its place, and it closed true.'][f.gate - 1]);
+    if (f.gate === 3) {
+      await say('It is good work, making a thing exactly as it ought to be.');
+      G.autosave();
+      await sonsDone();
+    }
+  };
   [[20, 1], [21, 1], [20, 2], [21, 2], [3, 9], [14, 5]].forEach(([x, y]) => { O['home:' + x + ',' + y] = () => say('An olive tree. Older than I am, and I am not young.'); });
   for (let x = 1; x <= 24; x++) if (x !== 7) O['home:' + x + ',15'] = () => say('The stream. Past it the road runs down to the valley. I do not go that way without need.').then(() => G.unlock('world'));
 

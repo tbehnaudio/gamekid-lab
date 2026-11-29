@@ -77,7 +77,11 @@
   const spriteCache = {};
   G.sprite = function (style, dir, f) {
     const key = style.id + '|' + dir + '|' + f;
-    if (!spriteCache[key]) { const s = G.makeCanvas(16, 16); paintPerson(s.p, dir, f, style); spriteCache[key] = s.c; }
+    if (!spriteCache[key]) {
+      const s = G.makeCanvas(16, 16);
+      if (style.draw) style.draw(s.p, dir, f, style); else paintPerson(s.p, dir, f, style);   // a story may draw its own sprites (animals, robed figures...)
+      spriteCache[key] = s.c;
+    }
     return spriteCache[key];
   };
 

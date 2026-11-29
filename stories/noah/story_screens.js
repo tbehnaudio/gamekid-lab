@@ -25,7 +25,7 @@
     G.textCenter('COMPLETE', 34, C.SA, 2);
     G.textCenter('Favor', 58, C.SA, 1);
     G.textCenter('Genesis 6:5-13', 70, C.IN, 1);
-    G.textCenter('Journal ' + s.journal.length + '/' + G.JOURNAL.length, 82, C.IN, 1);
+    G.textCenter('Journal ' + s.journal.length + '/' + G.JOURNAL.length + '  Kept ' + s.found.length + '/' + G.KEEPSAKES.length, 82, C.IN, 1);
     G.wrap(G.CH1_TEASER, 24).forEach((l, i) => G.textCenter(l, 96 + i * 10, C.IN, 1));
     if ((G.tick >> 5) & 1) G.textCenter('PRESS A', 124, C.IN, 1);
   };
