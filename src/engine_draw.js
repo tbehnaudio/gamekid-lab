@@ -180,6 +180,24 @@
     }
   }
 
+  /* The color filter (src/filters.js) is applied to the finished frame, so every story keeps the same 16 colors
+     and the story, or the player's TWEAK setting, chooses how they are seen (e.g. black and white). */
+  let filterName = null; const filterCache = new Map();
+  function applyFilter() {
+    const f = G.activeFilter && G.activeFilter();
+    if (!f || !G.ctx.getImageData) return;
+    const img = G.ctx.getImageData(0, 0, G.W, G.H), d = img.data;
+    if (!d || d.length < G.W * G.H * 4) return;
+    if (filterName !== f.name) { filterName = f.name; filterCache.clear(); }
+    for (let i = 0; i < d.length; i += 4) {
+      const k = (d[i] << 16) | (d[i + 1] << 8) | d[i + 2];
+      let o = filterCache.get(k);
+      if (!o) { o = f.pixel(d[i], d[i + 1], d[i + 2]); filterCache.set(k, o); }
+      d[i] = o[0]; d[i + 1] = o[1]; d[i + 2] = o[2];
+    }
+    G.ctx.putImageData(img, 0, 0);
+  }
+
   function draw() {
     const sc = G.state.scene;
     if (sc === 'title') G.story.drawTitle();
@@ -193,6 +211,7 @@
     drawFade();
     if (G.fadeV > 0) drawDialog();         // dialog stays readable during black fades
     if (G.flashN > 0) G.rect(0, 0, 160, 144, (G.flashN >> 1) & 1 ? 0 : 3);
+    applyFilter();
   }
 
   G.draw = draw;

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#231f45">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Dawn Treader | gamekid-lab</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #231f45; overflow: hidden; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center;
+         -webkit-user-select: none; user-select: none; touch-action: none; }
+  canvas#screen { image-rendering: pixelated; image-rendering: crisp-edges; background: #fff4e0; display: block; outline: none; }
+  #pad { display: none; position: relative; width: 100%; max-width: 480px; height: 150px; }
+  @media (pointer: coarse) { #pad { display: block; } }
+  .b { position: absolute; width: 46px; height: 46px; border-radius: 50%; background: #8a82c4; color: #fff4e0;
+       font: bold 15px monospace; display: flex; align-items: center; justify-content: center; }
+  .b:active { background: #e6dcf5; color: #231f45; }
+  #up { left: 52px; top: 6px; } #left { left: 6px; top: 52px; } #right { left: 98px; top: 52px; } #down { left: 52px; top: 98px; }
+  #a { right: 12px; top: 40px; width: 54px; height: 54px; } #b { right: 76px; top: 70px; }
+  #start { left: 50%; margin-left: -23px; top: 104px; width: 46px; height: 26px; border-radius: 13px; font-size: 11px; }
+</style>
+</head>
+<body>
+<canvas id="screen" tabindex="0"></canvas>
+<div id="pad">
+  <div class="b" id="up" data-btn="up">&#9650;</div>
+  <div class="b" id="left" data-btn="left">&#9664;</div>
+  <div class="b" id="right" data-btn="right">&#9654;</div>
+  <div class="b" id="down" data-btn="down">&#9660;</div>
+  <div class="b" id="b" data-btn="b">B</div>
+  <div class="b" id="a" data-btn="a">A</div>
+  <div class="b" id="start" data-btn="start">MENU</div>
+</div>
+<!-- Load order matters. src/ = the shared engine. stories/dawntreader/ = this story.
+     To make a page for another story, copy this file and point the stories/ lines at its folder. -->
+<script src="src/palette.js"></script>
+<script src="src/filters.js"></script>
+<script src="src/rules.js"></script>
+<script src="stories/dawntreader/story_rules.js"></script>
+<script src="src/core.js"></script>
+<script src="src/pad.js"></script>
+<script src="src/audio.js"></script>
+<script src="stories/dawntreader/story_music.js"></script>
+<script src="src/gfx.js"></script>
+<script src="stories/dawntreader/story_art.js"></script>
+<script src="stories/dawntreader/data.js"></script>
+<script src="src/engine_ui.js"></script>
+<script src="src/engine_world.js"></script>
+<script src="src/engine_menu.js"></script>
+<script src="src/engine_battle.js"></script>
+<script src="src/engine_flow.js"></script>
+<script src="src/engine_draw.js"></script>
+<script src="stories/dawntreader/story_hooks.js"></script>
+<script src="stories/dawntreader/story_sailing.js"></script>
+<script src="stories/dawntreader/story_cast.js"></script>
+<script src="stories/dawntreader/story_screens.js"></script>
+<script src="src/engine_boot.js"></script>
+</body>
+</html>

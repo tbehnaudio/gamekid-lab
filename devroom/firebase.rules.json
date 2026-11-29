@@ -1,0 +1,23 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$room": {
+        ".read": true,
+        "players": {
+          "$name": { ".write": true, ".validate": "$name.matches(/^[A-Z0-9_]{1,12}$/)" }
+        },
+        "claims": {
+          "$station": { ".write": true }
+        },
+        "chat": {
+          "$id": {
+            ".write": "!data.exists()",
+            ".validate": "newData.hasChildren(['n', 'm', 't']) && newData.child('m').isString() && newData.child('m').val().length <= 240 && newData.child('n').isString() && newData.child('n').val().length <= 12"
+          }
+        }
+      }
+    }
+  }
+}

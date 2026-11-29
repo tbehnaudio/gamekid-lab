@@ -10,15 +10,17 @@
   async function openMenu() {
     G.audio.sfx('select');
     while (true) {
-      const items = ['GOAL', 'JOURNAL', 'BAG', 'SAVE', 'SOUND ' + (G.audio.isMuted() ? 'OFF' : 'ON'), 'CLOSE'];
-      const i = await G.ask(items, { x: 92, y: 4, w: 64, rows: 6, idx: G.menuIdx });
-      if (i < 0 || i === 5) return;
+      const extra = (G.story.menuExtra && G.story.menuExtra()) || [];      // a story may add entries: [{ label, run }]
+      const items = ['GOAL', 'JOURNAL', 'BAG', 'SAVE', 'SOUND ' + (G.audio.isMuted() ? 'OFF' : 'ON')].concat(extra.map(e => e.label), ['CLOSE']);
+      const i = await G.ask(items, { x: 92, y: 4, w: 64, rows: items.length, idx: G.menuIdx });
+      if (i < 0 || i === items.length - 1) return;
       G.menuIdx = i;
       if (i === 0) await showGoal();
       else if (i === 1) await showJournal();
       else if (i === 2) await showBag();
       else if (i === 3) { const ok = G.saveGame(); await G.say(ok ? 'Game saved.' : 'Saving is not available in this browser.'); }
       else if (i === 4) { G.audio.setMuted(!G.audio.isMuted()); G.audio.init(); }
+      else await extra[i - 5].run();
     }
   }
 

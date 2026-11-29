@@ -80,6 +80,10 @@
       items: items.slice(), idx: o.idx || 0, x: o.x == null ? 84 : o.x, y: o.y == null ? 4 : o.y,
       w: o.w || 72, rows: o.rows || Math.min(items.length, 8), top: 0
     };
+    // grow the box to fit its longest line, and keep it on the screen
+    const longest = items.reduce((m, t) => Math.max(m, String(t).length), 0);
+    ui.w = Math.min(G.W - 4, Math.max(ui.w, longest * 6 + 16));
+    ui.x = Math.max(2, Math.min(ui.x, G.W - 2 - ui.w));
     let result;
     while (true) {
       if (ui.idx < ui.top) ui.top = ui.idx;
