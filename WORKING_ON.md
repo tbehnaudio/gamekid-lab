@@ -14,3 +14,4 @@ Rules of thumb:
 - If you need a file someone has listed, message them first.
 - Keep your branch short-lived. Merge back within a day or two when you can.
 | Tyler | tyler/squirrel-noir | NEW folder stories/squirrel/ + squirrel.html; engine: src/engine_draw.js (color filter), src/engine_ui.js (list width), src/core.js | 2026-11-28 |
+| Tyler | tyler/dawn-treader | NEW folder stories/dawntreader/ + dawntreader.html; small edits: src/engine_menu.js (menuExtra hook), index.html, README, DESIGN | 2026-11-28 |
