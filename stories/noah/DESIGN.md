@@ -28,6 +28,16 @@ Immersive and accurate, but personal, simple and unique.
 - **Learn by doing.** The story is played out through tasks, challenges, quests and adventures the
   character has to do, and by meeting and talking with the characters.
 - **More than text.** Items, events and things in the world carry the story too.
+- **It is a game adaptation.** The aim is a fun, big-picture, open story that unfolds through play. So
+  characters can talk and think aloud even where the text records no words, as long as what they say
+  represents the text.
+
+## Noah's Ark
+
+- You play Noah. In Genesis he never speaks during the flood story, but this is an adaptation: he has
+  dialogue, and a stream of consciousness that works as the narrator (first person, in the narrator
+  box).
+- The chapter plan is in `CHAPTER_GOALS.md`.
 
 ## Open questions (not decided yet)
 
@@ -35,7 +45,6 @@ Immersive and accurate, but personal, simple and unique.
   *how* something happened, but never changes *what* happened.
 - Where the game ends: at the rainbow covenant (Genesis 9:17), or including the vineyard episode
   (9:18 to 29). See `RESEARCH.md`.
-- Who the player is: Noah himself, or someone in his household.
 
 ## Decision log
 
@@ -43,3 +52,5 @@ Immersive and accurate, but personal, simple and unique.
 - 2026-11-28: Quote sources: ESV and NIV, rarely and labelled. *The Message* for context checks only.
 - 2026-11-28: Research draws mainly on Catholic and Baptist traditions. Sermons are context only.
 - 2026-11-28: The scripture notice goes somewhere small: a CREDITS entry in the pause menu.
+- 2026-11-28: You play Noah, and he has dialogue and an inner voice. It is a game adaptation: fun,
+  big-picture and open, unfolding the story through play.
