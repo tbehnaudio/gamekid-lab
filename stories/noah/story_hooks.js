@@ -14,9 +14,10 @@
     return {
       v: 1, map: 'home', x: 6, y: 8, dir: 'left',
       level: 1, xp: 0, hp: R.maxHp(1), pp: {}, bag: {},
-      /* water: 0 not drawn, 1 carrying the jar, 2 delivered. sheaf: 0 none, 1 carrying it */
-      flags: { wife: false, water: 0, shem: false, ham: false, japheth: false, sheaf: 0, done: false },
-      journal: []
+      /* water: 0 not drawn, 1 carrying the jar, 2 delivered. sheaf: 0 none, 1 carrying the first grain.
+         ewe: 0 loose, 2 home. wood: rails in hand. gate: rails fitted (0 to 3). */
+      flags: { wife: false, water: 0, shem: false, ham: false, japheth: false, sheaf: 0, done: false, ewe: 0, wood: 0, gate: 0 },
+      journal: [], found: []
     };
   }
   S.newSave = newSave;
@@ -26,10 +27,29 @@
     G.S.bag = Object.assign({}, raw.bag || {});
     G.S.pp = Object.assign({}, raw.pp || {});
     if (!Array.isArray(G.S.journal)) G.S.journal = [];
+    if (!Array.isArray(G.S.found)) G.S.found = [];
     return G.S;
   };
   S.start = { map: 'home', x: 6, y: 8, dir: 'left' };
-  S.applyFlags = function () { /* nobody moves or hides in Chapter 1 */ };
+  /* put the world back the way the save says it is: the gate, the ewe, and what has been picked up */
+  S.applyFlags = function () {
+    const f = G.S.flags, t = G.maps.home.t, e = G.npc('ewe');
+    t[G.GATE.y][G.GATE.x] = f.gate ? '12H'[f.gate - 1] : '.';
+    if (f.ewe === 2) { e.tx = G.GATE.x; e.ty = G.GATE.y + 1; e.dir = 'down'; }
+    G.KEEPSAKES.forEach(k => { if (G.S.found.includes(k.id)) t[k.y][k.x] = '.'; });
+  };
+
+  /* after every step: pick up a keepsake underfoot, and let the loose ewe react */
+  S.onStep = function () {
+    const P = G.player, k = G.KEEPSAKES.find(q => q.x === P.tx && q.y === P.ty && !G.S.found.includes(q.id));
+    if (G.mapId === 'home' && k) {
+      G.S.found.push(k.id); G.map.t[k.y][k.x] = '.';
+      G.audio.sfx('select'); G.toast('KEPT: ' + k.name);
+      G.runScript(() => G.say(k.text));
+      return true;
+    }
+    return G.eweFlee();
+  };
 
   /* ================= new game narration (Noah's own voice; Genesis 6:5-9) ================= */
   S.intro = async function () {
@@ -41,14 +61,16 @@
   S.afterIntro = async function () {
     await G.say('Move: arrows or WASD. Talk and look: Z or Space.');
     await G.say('Back: X. Menu: Esc or M. Testing: click anywhere to teleport.');
-    await G.say('GOAL: Morning. Find your wife by the tent.');
+    await G.say('Morning. My wife would be up, by our tent.');
   };
 
   /* ================= things Noah is carrying (shown in the BAG) ================= */
   S.carried = function () {
     const f = G.S.flags, out = [];
     if (f.water === 1) out.push({ name: 'WATER JAR', text: 'A clay jar, full and cold from the well.' });
-    if (f.sheaf === 1 && !f.done) out.push({ name: 'FIRST SHEAF', text: 'The first sheaf of this year\'s grain, bound with a twist of straw.' });
+    if (f.wood > 0) out.push({ name: 'RAILS x' + f.wood, text: 'Fence rails from Japheth\'s stack, all cut to one length.' });
+    G.KEEPSAKES.forEach(k => { if (G.S.found.includes(k.id)) out.push({ name: k.name, text: k.text }); });
+    if (f.sheaf === 1 && !f.done) out.push({ name: 'FIRST GRAIN', text: 'The first bundle of this year\'s grain, tied with a twist of straw. It goes to the altar on the hill.' });
     return out;
   };
 

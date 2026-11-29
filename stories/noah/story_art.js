@@ -28,17 +28,10 @@
   TP['w'] = p => { base(p, SK); p.rect(1, 4, 5, 1, CR); p.rect(9, 10, 5, 1, CR); p.rect(5, 13, 3, 1, SA); p.rect(11, 2, 3, 1, SA); };                       // stream
   TP['B'] = p => { base(p, SK); p.rect(0, 2, 16, 12, WN); [1, 5, 9, 13].forEach(x => p.rect(x, 2, 1, 12, IN)); p.rect(0, 2, 16, 1, IN); p.rect(0, 13, 16, 1, IN); };          // plank bridge
   TP['L'] = p => { earth(p); p.rect(1, 9, 14, 5, IN); p.rect(2, 10, 12, 3, WN); p.rect(3, 5, 10, 5, IN); p.rect(4, 6, 8, 3, WN); p.disc(3, 11, 1, PE); p.disc(12, 7, 1, PE); }; // cut logs
+  TP['o'] = p => { earth(p); p.rect(7, 7, 2, 2, CR); p.px(6, 8, LV); p.px(9, 7, LV); p.px(8, 5, CR); p.px(8, 10, CR); };        // something small catching the light
+  const post = p => { earth(p); p.rect(1, 2, 2, 13, WN); p.rect(13, 2, 2, 13, WN); p.px(1, 1, IN); p.px(14, 1, IN); };             // the gateposts
+  TP['1'] = p => { post(p); p.rect(1, 11, 14, 2, WN); p.rect(1, 13, 14, 1, IN); };                                             // one rail up
+  TP['2'] = p => { TP['1'](p); p.rect(1, 7, 14, 2, WN); p.rect(1, 9, 14, 1, IN); };                                            // two
+  TP['H'] = p => { TP['2'](p); p.rect(1, 3, 14, 2, WN); p.rect(1, 5, 14, 1, IN); p.px(3, 4, AM); p.px(12, 8, AM); p.px(3, 12, AM); }; // three, pegged
   G.addTiles(TP);
-
-  /* ================= NOAH, seen from behind (24x24, for the engine's battle screen) ================= */
-  G.noahBack = function () {
-    if (G._nb) return G._nb;
-    const s = G.makeCanvas(24, 24), p = s.p;
-    p.disc(12, 8, 7, IN); p.disc(12, 8, 6, LV);            // gray hair
-    p.rect(10, 14, 4, 2, PE);                              // neck
-    p.rect(3, 15, 18, 9, IN);                              // shoulders and robe
-    p.rect(4, 16, 16, 8, SA);
-    p.rect(11, 16, 2, 8, AM);                              // sash down the back
-    G._nb = s.c; return G._nb;
-  };
 })();
