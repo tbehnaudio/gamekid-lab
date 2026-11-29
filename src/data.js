@@ -18,7 +18,7 @@
   };
 
   /* ---------------- tile properties ---------------- */
-  G.SOLID = new Set('tpfrwnDRWNMZGcbi#kPTSA'.split(''));
+  G.SOLID = new Set('tpfrwnDRWNMZGcbi#kPTSAYyKXxogHLl%12Jj'.split(''));
   G.ENCOUNTER = new Set([',']);
 
   /* ---------------- maps ---------------- */
@@ -63,7 +63,7 @@
 
   function buildHouse() {
     const rows = [
-      '##############',
+      '#######Q######',
       '#kkkPP__#SSS_#',
       '#____uu_#____#',
       '#____uu_#_TT_#',
@@ -77,7 +77,25 @@
     return { id: 'house', w: 14, h: 10, t: rows.map(r => r.split('')), name: 'FINCH HOUSE', music: 'house' };
   }
 
-  G.buildMaps = function () { return { street: buildStreet(), house: buildHouse() }; };
+  /* Scout's batcave: a bedroom reached through the grandfather clock in the Finch house's north wall.
+     Back wall = the great computer under the bat sign, west wall = tools and gear, east wall = oddities. */
+  function buildRoom() {
+    const rows = [
+      '%oYyY12YyYo%',
+      '%X:KKKKKK:o%',
+      '%x::::::::o%',
+      '%X::::::::o%',
+      '%x::uuuu:H:%',
+      '%X::uuuu::J%',
+      '%:::::::::j%',
+      '%:g:::::::L%',
+      '%:::::::::l%',
+      '%%%%%EE%%%%%'
+    ];
+    return { id: 'room', w: 12, h: 10, t: rows.map(r => r.split('')), name: 'THE BATCAVE', music: 'house' };
+  }
+
+  G.buildMaps = function () { return { street: buildStreet(), house: buildHouse(), room: buildRoom() }; };
 
   /* ---------------- warps ---------------- */
   const needBoth = f => f.atticus && f.cal;
@@ -88,7 +106,12 @@
     street: [{ x: 17, y: 4, to: 'house', tx: 6, ty: 8, dir: 'up', sfx: 'door' }],
     house: [
       { x: 5, y: 9, to: 'street', tx: 17, ty: 5, dir: 'down', sfx: 'door', requires: needBoth, deny: denyMsg },
-      { x: 6, y: 9, to: 'street', tx: 17, ty: 5, dir: 'down', sfx: 'door', requires: needBoth, deny: denyMsg }
+      { x: 6, y: 9, to: 'street', tx: 17, ty: 5, dir: 'down', sfx: 'door', requires: needBoth, deny: denyMsg },
+      { x: 7, y: 0, to: 'room', tx: 6, ty: 8, dir: 'up', sfx: 'door' }
+    ],
+    room: [
+      { x: 5, y: 9, to: 'house', tx: 7, ty: 1, dir: 'down', sfx: 'door' },
+      { x: 6, y: 9, to: 'house', tx: 7, ty: 1, dir: 'down', sfx: 'door' }
     ]
   };
 

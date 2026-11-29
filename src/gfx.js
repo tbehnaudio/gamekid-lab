@@ -152,6 +152,19 @@
       else p.px(9, top + 3, IN);
     }
     if (o.hairStyle === 'bun') p.rect(6, top - 1, 4, 2, hair);
+    if (o.hat) {                                                   // construction-paper hats: { kind, color }
+      const c = o.hat.color;
+      if (o.hat.kind === 'crown') {                                // paper crown: a band with three points
+        p.rect(5, top - 1, 6, 2, c); p.rect(5, top - 3, 1, 2, c); p.rect(7, top - 3, 2, 2, c); p.rect(10, top - 3, 1, 2, c);
+        p.rect(4, top - 1, 1, 2, IN); p.rect(11, top - 1, 1, 2, IN);
+      } else if (o.hat.kind === 'cone') {                          // party cone
+        p.rect(7, top - 3, 2, 1, c); p.rect(6, top - 2, 4, 1, c); p.rect(5, top - 1, 6, 2, c);
+        p.rect(4, top - 1, 1, 2, IN); p.rect(11, top - 1, 1, 2, IN); p.px(7, top - 1, G.C.CR);
+      } else {                                                     // dark cap with two pointed ears, amber band, brim
+        p.rect(5, top - 1, 6, 2, c); p.rect(5, top - 3, 2, 2, c); p.rect(9, top - 3, 2, 2, c);
+        p.rect(6, top, 4, 1, AM); p.rect(3, top + 1, 10, 1, IN);
+      }
+    }
   }
   const spriteCache = {};
   G.sprite = function (style, dir, f) {
@@ -214,19 +227,30 @@
 
   /* Scout seen from behind for the battle screen (24x24, drawn at 2x) */
   G.scoutBack = function () {
-    if (G._sb) return G._sb;
+    const L = (G.scoutLook && G.scoutLook()) || {};                  // what Scout is wearing (the story supplies it)
+    const key = [L.hat ? L.hat.kind + L.hat.color : '', L.shirt == null ? '' : L.shirt, L.boots == null ? '' : L.boots].join('|');
+    G._sb = G._sb || {};
+    if (G._sb[key]) return G._sb[key];
     const s = G.makeCanvas(24, 24), p = s.p;
     p.disc(12, 8, 7, IN); p.disc(12, 8, 6, AM);            // hair
     p.rect(4, 8, 2, 4, IN); p.rect(5, 9, 1, 2, PE);        // ears
     p.rect(18, 8, 2, 4, IN); p.rect(18, 9, 1, 2, PE);
     p.rect(10, 14, 4, 2, PE);                              // neck
     p.rect(3, 15, 18, 8, IN);                              // shoulders + body outline
-    p.rect(4, 16, 4, 5, CR); p.rect(16, 16, 4, 5, CR);     // shirt sleeves
+    const sl = L.shirt == null ? CR : L.shirt;
+    p.rect(4, 16, 4, 5, sl); p.rect(16, 16, 4, 5, sl);     // shirt sleeves
     p.rect(8, 16, 8, 6, SA);                               // overalls
     p.rect(9, 16, 1, 4, IN); p.rect(14, 16, 1, 4, IN);     // straps
     p.rect(9, 20, 6, 2, IN); p.rect(10, 21, 4, 1, SA);     // back pocket
-    p.rect(7, 22, 4, 2, IN); p.rect(13, 22, 4, 2, IN);     // feet
-    G._sb = s.c; return G._sb;
+    const bc = L.boots == null ? IN : L.boots;
+    p.rect(7, 22, 4, 2, bc); p.rect(13, 22, 4, 2, bc);     // feet
+    if (L.hat) {
+      const c = L.hat.color, k = L.hat.kind;
+      if (k === 'crown') { p.rect(7, 2, 10, 3, c); p.rect(7, 0, 2, 2, c); p.rect(11, 0, 2, 2, c); p.rect(15, 0, 2, 2, c); }
+      else if (k === 'cone') { p.rect(10, 0, 4, 2, c); p.rect(8, 2, 8, 3, c); }
+      else { p.rect(7, 0, 2, 2, c); p.rect(15, 0, 2, 2, c); p.rect(7, 2, 10, 3, c); p.rect(8, 4, 8, 1, AM); p.rect(4, 5, 16, 2, IN); }
+    }
+    G._sb[key] = s.c; return G._sb[key];
   };
 
   /* mockingbird (title screen) */

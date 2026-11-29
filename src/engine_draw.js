@@ -5,6 +5,7 @@
   'use strict';
   const G = window.G;
   const R = G.rules;
+  G.overlays = G.overlays || [];        // functions the story can add to draw extra screens under the menus
 
   function drawBox(x, y, w, h) {
     G.rect(x, y, w, h, 3); G.rect(x + 1, y + 1, w - 2, h - 2, 0);
@@ -168,6 +169,7 @@
     else if (sc === 'card') G.story.drawCard();
     else G.clear(3);                       // 'intro'
     drawVersion();
+    G.overlays.forEach(f => f());
     drawUI();
     drawFade();
     if (G.fadeV > 0) drawDialog();         // dialog stays readable during black fades

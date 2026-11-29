@@ -44,16 +44,26 @@
 
   async function showBag() {
     const s = G.S;
-    const n = s.bag.teacake || 0;
-    if (n <= 0) { await G.say('The bag is empty.'); return; }
-    const i = await G.ask(['TEACAKE x' + n, 'BACK'], { x: 70, y: 40, w: 86 });
-    if (i !== 0) return;
-    const max = R.maxHp(s.level);
-    if (s.hp >= max) { await G.say(G.T('bagFullMenu')); return; }
-    s.bag.teacake--;
-    const before = s.hp; s.hp = Math.min(max, s.hp + R.ITEMS.teacake.heal);
-    G.audio.sfx('heal');
-    await G.say(G.T('ate', s.hp - before));
+    let idx = 0;
+    while (true) {
+      const n = s.bag.teacake || 0;
+      const extra = (G.story.carried && G.story.carried()) || [];   // inert pocket items from the story: [{ name, text }]
+      const items = (n > 0 ? ['TEACAKE x' + n] : []).concat(extra.map(e => e.name), ['BACK']);
+      if (items.length === 1) { await G.say('The bag is empty.'); return; }
+      const i = await G.ask(items, { x: 70, y: 30, w: 86, rows: Math.min(items.length, 9), idx });
+      if (i < 0 || i === items.length - 1) return;
+      idx = i;
+      if (n > 0 && i === 0) {
+        const max = R.maxHp(s.level);
+        if (s.hp >= max) { await G.say(G.T('bagFullMenu')); return; }
+        s.bag.teacake--;
+        const before = s.hp; s.hp = Math.min(max, s.hp + R.ITEMS.teacake.heal);
+        G.audio.sfx('heal');
+        await G.say(G.T('ate', s.hp - before));
+        return;
+      }
+      await G.say(extra[i - (n > 0 ? 1 : 0)].text);
+    }
   }
 
   G.openMenu = openMenu;
