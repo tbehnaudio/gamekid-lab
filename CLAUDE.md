@@ -16,6 +16,8 @@ Then:
 - If the user decides something that changes the design, update `DESIGN.md` (and its decision log) on the
   same branch, and say so. If `DESIGN.md` disagrees with what the user just said, tell them and ask which
   is right; don't quietly pick one.
+- Restructures (moving, splitting, renaming files) get their own branch and a `WORKING_ON.md` line first. Before starting one,
+  check for open pull requests (yours or the other person's) and get them merged first. See `WORKFLOW.md`.
 - Keep explanations simple. Tyler wants few clicks and plain words.
 
 ## When the user says "go" (start of a work session)
