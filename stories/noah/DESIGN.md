@@ -1,0 +1,62 @@
+# Noah's Ark: design notes
+
+Tom's story. The first of a series of Bible-story games built on the gamekid-lab engine.
+The shared rules for the whole lab are in the top-level `DESIGN.md`. This file holds what is
+particular to Tom's Bible series and to Noah.
+
+## Purpose of the Bible series
+
+Small classic-handheld-style games of Bible stories that you play through to learn the story.
+Immersive and accurate, but personal, simple and unique.
+
+## Rules for every Bible story
+
+- **Accurate.** The play follows the source text directly. Every chapter goal and mechanic points at
+  the verses it comes from. For Noah that is Genesis 6 to 9.
+- **Not a reading of the text.** The dialogue and interactions represent the text in our own words.
+- **Quotes are rare.** A direct scripture quote appears only at the most important moments, for
+  emphasis. Quotes come from the ESV or the NIV, are kept short, and each is labelled. *The Message*
+  is only a casual check on meaning and is never quoted.
+- **Notice.** Any build that quotes the ESV or NIV shows the publishers' copyright notices. Keep the
+  notice small and out of the way but readable: a CREDITS entry in the pause menu. Both publishers
+  allow short quotation with their notice; see their permissions pages for the exact wording. The ESV
+  may not be quoted in anything released under a Creative Commons license.
+- **Meaningful.** Before writing a story's dialogue, research how it is preached and taught, drawing
+  mainly on Catholic and Baptist traditions, to find the context, the meaning and which moments
+  matter most. Note where the two differ. Sermons are for understanding only and are never quoted.
+  The notes and their sources live in the story's folder (`RESEARCH.md`).
+- **Learn by doing.** The story is played out through tasks, challenges, quests and adventures the
+  character has to do, and by meeting and talking with the characters.
+- **More than text.** Items, events and things in the world carry the story too.
+- **It is a game adaptation.** The aim is a fun, big-picture, open story that unfolds through play. So
+  characters can talk and think aloud even where the text records no words, as long as what they say
+  represents the text.
+
+## Noah's Ark
+
+- You play Noah. In Genesis he never speaks during the flood story, but this is an adaptation: he has
+  dialogue, and a stream of consciousness that works as the narrator (first person, in the narrator
+  box).
+- The chapter plan is in `CHAPTER_GOALS.md`. Build chapters 1 and 2 first; keep the rest of the plan for later.
+- Every chapter needs a good fun part of its own.
+- Family life is a strength: Noah with his wife, his sons and their wives. Lean on it.
+- Keep it simple. Don't overthink or overdo it. Only include what makes sense for Noah's real character
+  as the text gives it; if something has to be forced to fit, leave it out.
+
+## Open questions (not decided yet)
+
+- A test for invented quests, suggested by Claude and not yet confirmed by Tom: a quest may fill in
+  *how* something happened, but never changes *what* happened.
+- Where the game ends: at the rainbow covenant (Genesis 9:17), or including the vineyard episode
+  (9:18 to 29). See `RESEARCH.md`.
+
+## Decision log
+
+- 2026-11-28: Bible series started with Noah's Ark. Purpose and rules above set by Tom.
+- 2026-11-28: Quote sources: ESV and NIV, rarely and labelled. *The Message* for context checks only.
+- 2026-11-28: Research draws mainly on Catholic and Baptist traditions. Sermons are context only.
+- 2026-11-28: The scripture notice goes somewhere small: a CREDITS entry in the pause menu.
+- 2026-11-28: You play Noah, and he has dialogue and an inner voice. It is a game adaptation: fun,
+  big-picture and open, unfolding the story through play.
+- 2026-11-28: Chapter plan approved as a direction. Start with chapters 1 and 2 only. Each chapter should have a fun part.
+- 2026-11-28: Chapter 1 stays as first built (water, the sons, the first sheaf, the altar). Rule added: don't overdo it, and don't force anything that doesn't fit Noah's real character.
