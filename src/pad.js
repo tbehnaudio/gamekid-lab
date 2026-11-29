@@ -1,8 +1,12 @@
 /* pad.js - ENGINE. Touch controls for phones and tablets, the same for every story.
    Portrait: the screen sits at the top and the controls below it.
    Landscape: a big screen in the middle with the controls on either side.
-   Movement is a thumb stick (push it any way, slide without lifting); A and B are large and sit where
-   the right thumb rests. The layout is for comfort, not for looking like a handheld.
+   Movement is a thumb stick; A and B are large and sit where the right thumb rests. The layout is for
+   comfort, not for looking like a handheld.
+   The stick is a floating one: it centres itself wherever the thumb comes down, so nothing happens
+   until the thumb actually pushes. A gentle push strolls, a full push goes at the usual pace. It holds
+   its direction and its pace until the thumb clearly means something else, so a wobble does nothing.
+   The page cannot be zoomed by a double tap or a pinch.
    The player can rearrange the controls for their own hands (the gear button): drag to move, pick one and
    use - and + to resize, then DONE. The layout is saved on the device, separately for portrait and
    landscape, and becomes the default from then on.
@@ -39,9 +43,14 @@
     '.gk-c{transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;background:#8a82c4;border:2px solid #231f45}',
     '.gk-round{border-radius:50%}.gk-pill{border-radius:999px;font-size:11px}',
     '.gk-c.on{background:#e6dcf5;color:#231f45}',
-    '.gk-stick{border-radius:50%;background:rgba(138,130,196,.35);border:2px solid #8a82c4}',
-    '.gk-stick i{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23% 0 0 -23%;border-radius:50%;background:#8a82c4;border:2px solid #231f45;box-sizing:border-box}',
-    '.gk-stick.on i{background:#e6dcf5}',
+    '.gk-stick{border-radius:50%;background:rgba(138,130,196,.10);border:2px dashed rgba(138,130,196,.30)}',
+    '.gk-stick u,.gk-stick i{position:absolute;left:50%;top:50%;border-radius:50%;box-sizing:border-box;transition:transform .14s ease-out}',
+    '.gk-stick u{width:76%;height:76%;margin:-38% 0 0 -38%;background:rgba(138,130,196,.35);border:2px solid #8a82c4}',
+    '.gk-stick i{width:40%;height:40%;margin:-20% 0 0 -20%;background:#8a82c4;border:2px solid #231f45}',
+    '.gk-stick.on u,.gk-stick.on i{transition:none}',
+    '.gk-stick.on{background:rgba(138,130,196,.10)}',
+    '.gk-stick.on i{background:#b9b1e0}',
+    '.gk-stick.full i{background:#e6dcf5}',
     '#gk-gear{right:6px;bottom:6px;width:34px;height:34px;border-radius:8px;background:#231f45;border:2px solid #8a82c4;display:flex;align-items:center;justify-content:center;font-size:18px;opacity:.75}',
     '#gk-bar{left:50%;top:8px;transform:translateX(-50%);display:none;gap:6px;background:#231f45;border:2px solid #8a82c4;border-radius:10px;padding:6px;align-items:center;white-space:nowrap;font-size:13px}',
     '#gk-bar b{display:inline-block;padding:8px 10px;border-radius:6px;background:#8a82c4}',
@@ -54,7 +63,7 @@
 
   const pad = document.createElement('div'); pad.id = 'gk-pad';
   pad.innerHTML =
-    '<div class="gk-c gk-stick" data-k="dpad"><i></i></div>' +
+    '<div class="gk-c gk-stick" data-k="dpad"><u></u><i></i></div>' +
     '<div class="gk-c gk-round" data-k="b">B</div><div class="gk-c gk-round" data-k="a">A</div>' +
     '<div class="gk-c gk-pill" data-k="start">MENU</div>' +
     '<div id="gk-gear" title="Arrange the controls">&#9881;</div>' +
@@ -93,33 +102,67 @@
     });
     ['pointerup', 'pointercancel'].forEach(ev => el.addEventListener(ev, e => { e.preventDefault(); el.classList.remove('on'); G.input.release(src); }));
   });
-  /* the thumb stick: push it any way and the hero goes that way; slide to turn without lifting */
+  /* the thumb stick. It floats: its centre is wherever the thumb came down, and it follows a thumb that
+     pushes past its edge, so turning back never needs a long reach.
+     How far the thumb is pushed, 0 (centre) to 1 (edge), decides what happens:
+       under REST  nothing                 REST to FULL  a stroll          over FULL  the usual pace
+     Each line has a second, lower value for letting go again (so a thumb resting right on a line does
+     not flicker), and a new direction has to win clearly over the one already held (TURN). */
   (function () {
-    const el = ctl.dpad, knob = el.querySelector('i');
-    let cur = null, active = false;
-    function set(dir) {
-      if (dir === cur) return;
-      if (cur) G.input.release('t:dpad');
-      cur = dir;
-      if (cur) G.input.press('t:dpad', cur);
+    const el = ctl.dpad, base = el.querySelector('u'), knob = el.querySelector('i');
+    const REACH = 0.6;                                   // how far the knob travels, as a part of the stick's radius
+    const REST = 0.26, REST_OFF = 0.16, FULL = 0.74, FULL_OFF = 0.58, TURN = 1.35;
+    let cur = null, full = false, active = false, ox = 0, oy = 0;
+    function out(dir, isFull) {
+      if (dir !== cur) { if (cur) G.input.release('t:dpad'); cur = dir; if (cur) G.input.press('t:dpad', cur); }
+      full = !!(cur && isFull);
+      G.input.speed = cur ? (full ? 2 : 1) : 0;          // read by the engine when a step starts
+      el.classList.toggle('full', full);
     }
-    function at(e) {
-      const r = el.getBoundingClientRect(), R = r.width / 2;
-      let dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R);
-      const d = Math.hypot(dx, dy), max = R * 0.55;
-      if (d > max) { dx *= max / d; dy *= max / d; }
-      knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-      if (d < R * 0.2) return set(null);                                              // resting in the middle
-      set(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'));
+    const move = (node, x, y) => { node.style.transform = 'translate(' + x + 'px,' + y + 'px)'; };
+    function at(e, first) {
+      const r = el.getBoundingClientRect(), R = r.width / 2, cx = r.left + R, cy = r.top + R, max = R * REACH;
+      if (first) { ox = e.clientX; oy = e.clientY; }
+      let dx = e.clientX - ox, dy = e.clientY - oy, d = Math.hypot(dx, dy);
+      if (d > max) { ox += dx * (1 - max / d); oy += dy * (1 - max / d); }          // the base follows the thumb
+      const far = Math.hypot(ox - cx, oy - cy);
+      if (far > R) { ox = cx + (ox - cx) * R / far; oy = cy + (oy - cy) * R / far; }  // but stays on its patch
+      dx = e.clientX - ox; dy = e.clientY - oy; d = Math.hypot(dx, dy);
+      if (d > max) { dx *= max / d; dy *= max / d; d = max; }
+      move(base, ox - cx, oy - cy); move(knob, ox - cx + dx, oy - cy + dy);
+      const push = d / max;
+      if (push < (cur ? REST_OFF : REST)) return out(null, false);
+      const ax = Math.abs(dx), ay = Math.abs(dy);
+      let side = ax > ay;
+      if (cur === 'left' || cur === 'right') side = ax * TURN > ay;
+      else if (cur) side = ax > ay * TURN;
+      out(side ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'), push >= (full ? FULL_OFF : FULL));
     }
-    function end() { active = false; el.classList.remove('on'); knob.style.transform = ''; set(null); }
+    function end() { active = false; el.classList.remove('on'); base.style.transform = ''; knob.style.transform = ''; out(null, false); }
     el.addEventListener('pointerdown', e => {
       e.preventDefault(); if (editing) return;
       try { el.setPointerCapture(e.pointerId); } catch (x) { /* fine */ }
-      active = true; el.classList.add('on'); at(e);
+      active = true; el.classList.add('on'); at(e, true);
     });
-    el.addEventListener('pointermove', e => { if (active && !editing) at(e); });
+    el.addEventListener('pointermove', e => { if (active && !editing) at(e, false); });
     ['pointerup', 'pointercancel'].forEach(ev => el.addEventListener(ev, e => { e.preventDefault(); end(); }));
+  })();
+
+  /* ---------- no zooming: a double tap or a pinch must never zoom the page (it can get stuck zoomed) ---------- */
+  (function () {
+    const stop = e => e.preventDefault(), hard = { passive: false };
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, stop, hard));   // iPhone pinch
+    document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, hard);       // any two-finger move
+    let lastUp = 0;
+    document.addEventListener('touchend', e => { const now = Date.now(); if (now - lastUp < 400) e.preventDefault(); lastUp = now; }, hard);   // double tap
+    document.addEventListener('dblclick', stop, hard);
+    /* if the page ends up zoomed anyway, ask the browser to lay it out afresh at normal size */
+    const meta = document.querySelector('meta[name=viewport]'), vv = window.visualViewport;
+    const plain = 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no';
+    let flip = false;
+    function unzoom() { if (meta && vv && vv.scale > 1.02) { flip = !flip; meta.setAttribute('content', plain + (flip ? ', viewport-fit=auto' : '')); } }
+    if (vv) vv.addEventListener('resize', unzoom);
+    addEventListener('pageshow', unzoom);
   })();
 
   /* ---------- arranging the controls ---------- */

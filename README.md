@@ -14,11 +14,12 @@ Open `mockingbird.html` in any modern browser (or open `index.html` and pick the
 | Confirm / talk | Z, Space or Enter |
 | Cancel / run | X, Backspace or Shift |
 | Menu (Goal, Journal, Bag, Save, Sound) | Esc, M or Tab |
-| Teleport (testing aid) | Click or tap any tile on the screen |
+| Teleport (testing aid) | Click any tile on the screen with a mouse |
+| Run there (touch screens) | Tap any tile on the screen |
 
-Movement: a tap moves exactly one tile. Pressing a new direction turns Scout in place first; hold to keep walking. Teleporting triggers nothing on arrival (no doors, scenes or scraps).
+Movement: a tap moves exactly one tile. Pressing a new direction turns Scout in place first; hold to keep walking. Teleporting triggers nothing on arrival (no doors, scenes or scraps). Running there on a touch screen is ordinary walking, only faster: the hero takes the shortest way round, every step counts, and the run stops when something happens or you touch the stick or a button.
 
-On a phone or tablet, touch controls appear (a thumb stick, large A and B buttons, MENU): the screen on top and the controls below in portrait, or a big screen with controls at the sides in landscape. Tap the gear to drag the controls where your hands want them and resize them; your layout is saved on that device. Progress saves to the browser (use Save in the menu; it also autosaves).
+On a phone or tablet, touch controls appear (a thumb stick that centres itself under your thumb, where a gentle push strolls and a full push goes at the usual pace; large A and B buttons; MENU): the screen on top and the controls below in portrait, or a big screen with controls at the sides in landscape. Tap the gear to drag the controls where your hands want them and resize them; your layout is saved on that device. Progress saves to the browser (use Save in the menu; it also autosaves).
 
 ## Dialog styles
 
@@ -53,7 +54,7 @@ The Journal has ten entries. Two of them (the Finch family and Maycomb) only app
   - `src/audio.js`: reed-organ sound effects and the music sequencer.
   - `src/gfx.js`: the person painter, and the registries a story adds its tiles and enemy art to.
   - `src/engine_ui.js`: script runner, fades, toasts, dialogue boxes, list menus, text panels.
-  - `src/engine_world.js`: tiles, collisions, warps, walking feel, talking/examining, click-to-teleport.
+  - `src/engine_world.js`: tiles, collisions, warps, walking feel, talking/examining, tap-to-run-there, click-to-teleport.
   - `src/engine_menu.js`: the pause menu (goal, journal, bag, save, sound).
   - `src/engine_battle.js`: wild-encounter roll and the turn-based battle flow.
   - `src/engine_flow.js`: saving, title flow, new game, continue, chapter card.
