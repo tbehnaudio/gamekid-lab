@@ -1,11 +1,11 @@
 /* engine_ui.js - ENGINE. Shared UI state, script runner, fades and toasts, dialogue boxes,
    list menus and text panels. Nothing in here knows which story is loaded.
-   Story-specific wording comes from G.story (see story_hooks.js) through G.T(). */
+   Story-specific wording comes from G.story (see a story's story_hooks.js) through G.T(). */
 (function () {
   'use strict';
   const G = window.G;
 
-  /* the story files fill this in: save data, triggers, wording (see story_hooks.js) */
+  /* the story files fill this in: save data, triggers, wording (see stories/<name>/story_hooks.js) */
   G.story = G.story || {};
   /* look up a piece of story wording; entries may be strings or functions */
   G.T = function (key) {

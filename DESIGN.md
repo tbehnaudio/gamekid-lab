@@ -9,27 +9,38 @@ gamekid-lab is a **laboratory for a game engine**: top-down walking around, with
 now and then. Its job is to let us **test different play styles** (scraps, dialogue duels, stealth,
 puzzles, quiet observation) inside one small engine.
 
-It is not a game about any one story. The current **test story** is *To Kill a Mockingbird*, where you play
-Scout. Later we may swap in other stories and settings. When in doubt, favor the lab over the story.
+It is not a game about any one story. Stories live side by side in `stories/`, each in its own folder
+with its own page, and they all share the one engine in `src/`. When in doubt, favor the lab over the story.
+
+Stories in the lab:
+- **Mockingbird** (`stories/mockingbird/`, `mockingbird.html`): the first test story, *To Kill a
+  Mockingbird*, where you play Scout. Tyler's.
+- A second story, Tom's, is on the way (Noah's Ark). It gets its own folder and page the same way.
 
 ## Engine and story stay separate
 
-- **Engine** (`src/engine_*.js`): movement, dialogue boxes, battles, menus, drawing, saving, audio. It must
-  not name the story (no "Scout", "Maycomb", "Atticus" in engine code).
-- **Story** (`src/story_*.js`, `src/data.js`, the enemy/kid/rumor tables in `src/rules.js`, art in
-  `src/gfx.js`): maps, characters, dialogue, journal, rumors, wording.
-- The engine reaches the story only through `G.story` hooks. The list is at the top of `src/story_hooks.js`.
+- **Engine** (everything in `src/`): movement, dialogue boxes, battles, menus, drawing, saving, audio. It
+  must not name any story (no "Scout", "Maycomb", "Atticus" in engine code).
+- **Story** (everything in `stories/<name>/`): maps, characters, dialogue, journal, wording, plus that
+  story's battle tables (`story_rules.js`), pictures (`story_art.js`) and music (`story_music.js`).
+- The engine reaches the story only through `G.story` hooks and the story's tables. The list is at the top
+  of each story's `story_hooks.js`.
 - If the engine needs a new story-specific thing, add a hook. Don't write the story into the engine.
+- A story never edits another story's folder. A change to `src/` affects every story, so say so in the
+  pull request.
+- Each story saves under its own key (`G.story.saveKey`), so they never overwrite each other.
 
-Known leftovers (the engine still names the story in a few places; clean up on a later branch):
-- The teacake item is hard-coded in `engine_battle.js` and `engine_menu.js` (bag logic and `R.ITEMS.teacake`).
-- `engine_world.js` builds the player with `G.STYLES.scout`.
-- `rules.js` mixes engine rules (moves, XP) with story content (enemies, kids, rumors).
+Known leftovers (small; clean up when they get in the way):
+- The paper hats (crown, cone, eared cap) are drawn inside the shared person painter in `src/gfx.js`.
+- A few sound effects in `src/audio.js` were made for Mockingbird scenes (`shutter`, `crunch`, `rustle`,
+  `slap`). Any story may use them; story-only sounds should move out one day.
+- `G.VERSION` in `src/core.js` is one number shared by every story.
+- The engine expects every story to have music tracks called `title` and `battle`.
 
-## Principles for the current build
+## Principles for the current build (Mockingbird)
 
 Play and structure
-- Each chapter has one goal and a play style to test. See `CHAPTER_GOALS.md`. Only Chapter 1 is built (about 10 minutes).
+- Each chapter has one goal and a play style to test. See `stories/mockingbird/CHAPTER_GOALS.md`. Only Chapter 1 is built (about 10 minutes).
 - The player should learn the whole story by playing it.
 - Click-to-teleport stays in during the testing phase.
 - Every build shows its version number in the corner. Bump it only when we agree on a release.
@@ -98,3 +109,4 @@ Start of every session: pull `main`, then read this file.
 - 2026-11-28: Rule changed by Tyler: outside characters, settings and ideas are allowed in this experimental build (the old "original only, no outside references" rule is dropped). Everything is still drawn and written in code by us, with no imported asset files. Claudes don't raise legal worries.
 - 2026-11-28: Wardrobe added (10 sample construction-paper items) with a mirror screen in the batcave only, and Scout's bag now holds inert pocket items including a GameBoy. Engine got two small generic hooks: `G.story.carried()` for the BAG and `G.overlays` for story-drawn screens. Files: `story_wardrobe.js`.
 - 2026-11-28: Restructure rule: moving, splitting or renaming files goes on its own branch, is announced in `WORKING_ON.md`, and lands only after open pull requests are merged. See `WORKFLOW.md`.
+- 2026-11-28: Restructure by Tom, to make room for a second story (Noah's Ark) next to Mockingbird. Each story now has its own folder under `stories/` and its own page; `index.html` is a story menu and Mockingbird plays from `mockingbird.html`. Story tables, art and music moved out of `src/`; the teacake, Scout sprite, `dread` music and `house` fallback no longer live in engine code, and each story has its own save slot. Mockingbird's behavior is unchanged (checked frame by frame against the previous build, hideout room and Wardrobe included).
