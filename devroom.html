@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#231f45">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Dev Room | gamekid-lab</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #231f45; overflow: hidden; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; -webkit-user-select: none; user-select: none; }
+  canvas#screen { image-rendering: pixelated; image-rendering: crisp-edges; background: #fff4e0; display: block; outline: none; }
+  #dock { box-sizing: border-box; height: 150px; display: flex; flex-direction: column; background: #231f45; color: #fff4e0; font: 12px/1.35 monospace; padding: 4px 0 0; -webkit-user-select: text; user-select: text; }
+  #chatstatus { padding: 2px 4px; background: #8a82c4; color: #231f45; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #chatstatus.online { background: #26996f; color: #fff4e0; } #chatstatus.error { background: #d6453d; color: #fff4e0; } #chatstatus.demo { background: #e8a020; }
+  #chatlog { flex: 1; overflow-y: auto; padding: 2px 4px; word-break: break-word; }
+  .ln i { color: #8a82c4; font-style: normal; margin-right: 6px; } .ln b { color: #f8e3a1; } .ln.mine b { color: #bfe6ee; } .ln.claude b { color: #f3b48e; }
+  #chatform { display: flex; } #chatin { flex: 1; min-width: 0; font: 14px monospace; padding: 5px; border: 0; background: #fff4e0; color: #231f45; }
+  #chatform button { font: bold 13px monospace; border: 0; background: #e8a020; color: #231f45; padding: 0 12px; }
+  @media (pointer: coarse) { #dock { height: 110px; } }
+</style>
+<script>window.G = { reserveH: 154 };</script>
+</head>
+<body>
+<canvas id="screen" tabindex="0"></canvas>
+<div id="dock">
+  <div id="chatstatus">STARTING...</div>
+  <div id="chatlog"></div>
+  <form id="chatform" autocomplete="off"><input id="chatin" maxlength="240" placeholder="say something (Enter to send, Esc to go back to the game)"><button type="submit">SEND</button></form>
+</div>
+<!-- Load order matters. src/ = the shared engine. stories/devroom/ = the clubhouse. src/net_room.js + net_config.js = the shared room. -->
+<script src="src/palette.js"></script>
+<script src="src/filters.js"></script>
+<script src="src/rules.js"></script>
+<script src="stories/devroom/story_rules.js"></script>
+<script src="src/core.js"></script>
+<script src="src/pad.js"></script>
+<script src="src/audio.js"></script>
+<script src="stories/devroom/story_music.js"></script>
+<script src="src/gfx.js"></script>
+<script src="stories/devroom/story_art.js"></script>
+<script src="stories/devroom/data.js"></script>
+<script src="src/engine_ui.js"></script>
+<script src="src/engine_world.js"></script>
+<script src="src/engine_menu.js"></script>
+<script src="src/engine_battle.js"></script>
+<script src="src/engine_flow.js"></script>
+<script src="src/engine_draw.js"></script>
+<script src="stories/devroom/story_hooks.js"></script>
+<script src="stories/devroom/story_screens.js"></script>
+<script src="src/net_room.js"></script>
+<script src="src/net_config.js"></script>
+<script src="stories/devroom/story_net.js"></script>
+<script src="src/engine_boot.js"></script>
+<script>
+  /* keep the chat dock exactly as wide as the screen */
+  (function () { const cv = document.getElementById('screen'), dk = document.getElementById('dock');
+    const sync = () => { dk.style.width = cv.style.width || '320px'; };
+    new MutationObserver(sync).observe(cv, { attributes: true, attributeFilter: ['style'] }); sync(); })();
+</script>
+</body>
+</html>

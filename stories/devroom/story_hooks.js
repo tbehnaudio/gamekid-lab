@@ -1,0 +1,81 @@
+/* story_hooks.js - STORY (Dev Room). What the engine asks the story for, plus other people drawn on screen. */
+(function () {
+  'use strict';
+  const G = window.G;
+  const S = G.story = G.story || {};
+  const C = G.C;
+
+  S.id = 'devroom';
+  S.saveKey = 'devroom-lab-save-v1';
+  S.newSave = () => ({ v: 1, map: 'club', x: G.START.x, y: G.START.y, dir: G.START.dir, level: 1, xp: 0, hp: 1, pp: {}, bag: {}, flags: {}, journal: [], found: [] });
+  S.loadSave = raw => { G.S = Object.assign(S.newSave(), raw); return G.S; };
+  S.start = { map: 'club', x: 10, y: 11, dir: 'up' };
+  S.applyFlags = function () {};
+  S.hero = { name: 'YOU', hpLabel: 'HP', style: G.STYLES.me, back: () => G.makeCanvas(24, 24).c };
+  S.text = { used: n => n, weaken: '', healMove: () => '', took: () => '', bagFull: '', bagFullMenu: '', ate: () => '', runBoss: '', runOk: '', xp: () => '', level: () => '', breath: () => '', lose: '' };
+  S.onDefeat = async function () {};
+
+  /* no title menu and no story: press A on the title and you are in the room */
+  G.titleFlow = async function () {
+    G.state.scene = 'title'; G.audio.music('title'); G.input.clear();
+    while (true) { await G.frame(); const b = G.input.pop(); if (b === 'a' || b === 'start') break; }
+    G.audio.sfx('select');
+    G.S = S.newSave(); G.setupWorld();
+    G.player.style = G.dev.style();
+    await G.fadeOut();
+    G.loadMap('club', G.START.x, G.START.y, G.START.dir);
+    G.state.scene = 'world';
+    await G.fadeIn();
+    G.dev.announce();
+    await G.say('This is the clubhouse. Walk with arrows. Press A at a station.');
+    await G.say('Type in the box under the screen to talk. The log desk shows what was said.');
+  };
+
+  /* after each step: tell the room where you are */
+  S.onStep = function () { const P = G.player; G.dev.room.move(P.tx, P.ty, P.dir); return false; };
+
+  S.menuExtra = () => [{ label: 'WHO IS HERE', run: async () => {
+    const R = G.dev.room;
+    await G.panel('WHO IS HERE', 'Room: ' + (R.demo ? 'demo (this browser only)' : G.dev.code) + '\nConnection: ' + R.status + (R.error ? '\n' + R.error : '') + '\n\nHere now:\n' + (R.onlineNames().join('\n') || 'nobody'));
+  } }];
+
+  /* ================= other people, drawn on top of the world ================= */
+  const ghosts = {}, MAXAGE = 7000;
+  const lastSay = name => { const R = G.dev.room; for (let i = R.chat.length - 1; i >= 0; i--) if (R.chat[i].n === name) return R.chat[i]; return null; };
+  G.overlays.push(function drawPeople() {
+    if (G.state.scene !== 'world' || !G.dev || !G.cam) return;
+    const R = G.dev.room, me = G.dev.name, cam = G.cam, shown = [];
+    R.onlineNames().forEach(n => {
+      if (n === me) return;
+      const p = R.players[n]; if (!p || typeof p.x !== 'number') return;
+      const g = ghosts[n] || (ghosts[n] = { x: p.x * 16, y: p.y * 16 });
+      const tx = p.x * 16, ty = p.y * 16, moving = Math.abs(g.x - tx) + Math.abs(g.y - ty) > 1;
+      g.x += Math.max(-1.5, Math.min(1.5, tx - g.x)); g.y += Math.max(-1.5, Math.min(1.5, ty - g.y));
+      const sx = Math.round(g.x - cam.x), sy = Math.round(g.y - cam.y);
+      if (sx < -16 || sx > 160 || sy < -16 || sy > 144) return;
+      const st = G.styleFromLook(p.look || G.lookFor(n));
+      G.ctx.drawImage(G.sprite(st, p.d || 'down', moving ? (((G.tick >> 3) & 1) ? 1 : 2) : 0), sx, sy);
+      shown.push({ n, sx, sy });
+    });
+    shown.forEach(o => {                                           // name tags, then speech
+      const w = o.n.length * 6 + 3, x = o.sx + 8 - (w >> 1);
+      G.rect(x, o.sy - 9, w, 9, C.IN); G.text(o.n, x + 2, o.sy - 8, C.CR);
+      const s = lastSay(o.n);
+      if (s && R.serverNow() - s.t < MAXAGE) {
+        const lines = G.wrap(s.m, 18).slice(0, 2), bw = Math.max(...lines.map(l => l.length)) * 6 + 4, bx = Math.max(1, Math.min(159 - bw, o.sx + 8 - (bw >> 1))), by = o.sy - 11 - lines.length * 9;
+        G.rect(bx, by, bw, lines.length * 9 + 2, C.IN); G.rect(bx + 1, by + 1, bw - 2, lines.length * 9, C.CR);
+        lines.forEach((l, i) => G.text(l, bx + 2, by + 2 + i * 9, C.IN));
+      }
+    });
+    /* who holds which station: a small flag over it */
+    Object.keys(G.STATIONS).forEach(id => {
+      const w = R.claimOf(id); if (!w) return;
+      const [tx, ty] = G.STATIONS[id].at[0], sx = tx * 16 - cam.x, sy = ty * 16 - cam.y;
+      const label = (w === me ? 'YOU' : w), bw = label.length * 6 + 3;
+      G.rect(sx, sy - 10, bw, 9, w === me ? C.EM : C.AM); G.text(label, sx + 2, sy - 9, C.IN);
+    });
+    /* connection light */
+    const ok = R.status === 'online' || R.status === 'demo';
+    G.rect(150, 2, 8, 8, C.IN); G.rect(151, 3, 6, 6, ok ? C.EM : R.status === 'error' ? C.RB : C.BT);
+  });
+})();

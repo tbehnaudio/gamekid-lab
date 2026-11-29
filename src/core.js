@@ -42,7 +42,7 @@
 
   function fit() {
     const coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
-    const padH = coarse ? 150 : 0;
+    const padH = (coarse ? 150 : 0) + (G.reserveH || 0);     // a page can reserve room under the screen (the Dev Room's chat dock)
     const s = Math.max(1, Math.floor(Math.min(innerWidth / G.W, (innerHeight - padH) / G.H)));
     cv.style.width = (G.W * s) + 'px';
     cv.style.height = (G.H * s) + 'px';
@@ -274,6 +274,7 @@
     }
     function release(src) { down.delete(src); }
     addEventListener('keydown', e => {
+      const tg = e.target; if (tg && /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)) return;     // typing in a page field is not game input
       const k = (e.key || '').toLowerCase();
       const b = map[k];
       if (!b) return;

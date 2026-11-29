@@ -254,6 +254,6 @@
       try { localStorage.setItem('gamekid-lab-muted', muted ? '1' : '0'); } catch (e) { /* ignore */ }
       if (master) master.gain.value = muted ? 0 : 0.55;
     }
-    return { init, sfx, music, stop, setMuted, addTracks, isMuted: () => muted, current: null, _tracks: TRACKS, _build: build };
+    return { init, sfx, tone: (f, d, v) => { if (!ac) init(); note(f, d || 0.5, v || 'flute', 0.05); }, music, stop, setMuted, addTracks, isMuted: () => muted, current: null, _tracks: TRACKS, _build: build };
   })();
 })();
