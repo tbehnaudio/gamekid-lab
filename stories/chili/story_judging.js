@@ -44,7 +44,7 @@
 
     if (f.judge) {
       await say('Now it is your turn, Mother Agnes. Pruitt hands you a spoon and a score card.', 'PRUITT');
-      const v = await G.ask([POT.earl, POT.bern, POT.marge], { x: 20, y: 40, w: 136, rows: 3, cancel: false });
+      const v = await G.ask(['EARL\'S INFERNO', 'BERNADETTE\'S BEANS', 'MARGE\'S MYSTERY'], { x: 20, y: 40, w: 136, rows: 3, cancel: false });
       const pick = ['earl', 'bern', 'marge'][v];
       votes[pick]++;
       await me('The Lord sees every spoon. And so, Mr. Pruitt, do I.');

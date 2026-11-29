@@ -17,7 +17,7 @@
   /* ---------- canvas ---------- */
   const cv = document.getElementById('screen');
   cv.width = G.W; cv.height = G.H;
-  const ctx = cv.getContext('2d');
+  const ctx = cv.getContext('2d', { willReadFrequently: true });   // read back each frame by a story's color filter, if it has one
   ctx.imageSmoothingEnabled = false;
   G.cv = cv; G.ctx = ctx;
 
