@@ -1,6 +1,8 @@
 /* gfx.js - ENGINE. Drawing helpers every story shares: the tile registry, the 16x16 person painter
    and the enemy-art registry. The pictures themselves belong to each story: a story registers its
-   tiles with G.addTiles() and its battle art with G.addArt() (see stories/<name>/story_art.js). */
+   tiles with G.addTiles() and its battle art with G.addArt() (see stories/<name>/story_art.js).
+   Two person painters live here: the plain one every story uses by default, and G.drawDetailed, which a
+   story can choose per character. */
 (function () {
   'use strict';
   const G = window.G;
@@ -74,6 +76,61 @@
       }
     }
   }
+  /* A more detailed person, for any story that wants it. It takes the same options as the plain painter
+     above (hair, skin, cloth, legs, skirt, vest, apron, straps, hairStyle, kid, small) and adds
+     beard: true, scarf: color (a head covering), trim: color (sash, belt and hem) and shoes: color.
+     To switch a character over, add  draw: G.drawDetailed  to its style. Nothing changes until you do.
+     Not yet supported here: hats (o.hat) and the o.paint extras hook. */
+  G.drawDetailed = function (p, dir, f, o) {
+    const small = !!o.small, kid = !!o.kid || small;
+    const top = small ? 4 : (kid ? 3 : 1);                   // same head heights as the plain painter
+    const hair = o.hair == null ? WN : o.hair, skin = o.skin == null ? PE : o.skin, cloth = o.cloth == null ? PW : o.cloth;
+    const legs = o.legs == null ? IN : o.legs, shoe = o.shoes == null ? WN : o.shoes;
+    const trim = o.trim == null ? null : o.trim;               // no sash, belt or hem unless the style asks for one
+    const cover = o.scarf == null ? hair : o.scarf, side = dir === 'left' || dir === 'right', L = dir === 'left';
+    const by = top + 6, long = o.hairStyle === 'long';
+    // feet: both down when standing, one at a time when walking
+    const fx = side ? [6, 9] : [5, 9];
+    if (f !== 2) p.rect(fx[0], 15, 2, 1, shoe);
+    if (f !== 1) p.rect(fx[1], 15, 2, 1, shoe);
+    if (o.skirt) {                                           // a long garment: shoulders, a wider skirt, sash and hem
+      p.rect(4, by, 8, 12 - by, IN); p.rect(5, by, 6, 12 - by, cloth);
+      p.rect(3, 11, 10, 4, IN); p.rect(4, 11, 8, 3, cloth); p.rect(4, 14, 8, 1, trim == null ? cloth : trim);
+      if (trim != null) p.rect(5, 10, 6, 1, trim);
+      if (dir === 'down') { p.px(7, 12, IN); p.px(8, 13, IN); }
+    } else {                                                 // shirt, belt and two legs
+      p.rect(4, by, 8, 15 - by, IN); p.rect(5, by, 6, 12 - by, cloth);
+      p.rect(5, 12, 2, 3, legs); p.rect(9, 12, 2, 3, legs);
+      if (trim != null) p.rect(5, 11, 6, 1, trim);
+    }
+    if (dir === 'down') {
+      if (o.vest) p.rect(7, by, 2, 11 - by, o.vest === true ? CR : o.vest);
+      if (o.straps) { p.rect(6, by, 1, 2, IN); p.rect(9, by, 1, 2, IN); }
+      if (o.apron) p.rect(6, by + 1, 4, Math.max(1, 12 - by), CR);
+    }
+    if (side) p.px(L ? 5 : 10, by + 2, skin); else { p.px(4, by + 2, skin); p.px(11, by + 2, skin); }   // hands
+    // head
+    p.rect(4, top, 8, 7, IN); p.rect(5, top + 1, 6, 5, skin);
+    if (o.hairStyle === 'bun') p.rect(6, top - 1, 4, 2, hair);
+    if (dir === 'up') {
+      p.rect(5, top + 1, 6, 5, cover);
+      if (o.scarf != null || long) p.rect(5, top + 6, 6, 1, cover);
+      return;
+    }
+    p.rect(5, top + 1, 6, 2, cover);
+    if (dir === 'down') {
+      p.px(6, top + 3, IN); p.px(9, top + 3, IN);
+      if (o.scarf != null || long) { p.rect(5, top + 3, 1, 3, cover); p.rect(10, top + 3, 1, 3, cover); }
+      if (o.scarf != null) { p.px(4, top + 6, cover); p.px(11, top + 6, cover); }
+      if (o.beard) { p.rect(5, top + 5, 6, 1, hair); p.px(5, top + 4, hair); p.px(10, top + 4, hair); p.rect(6, top + 6, 4, 1, hair); p.rect(7, top + 7, 2, 1, hair); }
+    } else {
+      p.rect(L ? 8 : 5, top + 1, 3, (o.scarf != null || long) ? 5 : 3, cover);                          // the back of the head
+      p.px(L ? 6 : 9, top + 3, IN);
+      if (o.scarf != null) p.px(L ? 9 : 6, top + 6, cover);
+      if (o.beard) { p.rect(L ? 5 : 9, top + 5, 2, 1, hair); p.px(L ? 5 : 10, top + 4, hair); p.px(L ? 5 : 10, top + 6, hair); }
+    }
+  };
+
   const spriteCache = {};
   G.sprite = function (style, dir, f) {
     const key = style.id + '|' + dir + '|' + f;

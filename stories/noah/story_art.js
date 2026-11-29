@@ -35,38 +35,6 @@
   TP['H'] = p => { TP['2'](p); p.rect(1, 3, 14, 2, WN); p.rect(1, 5, 14, 1, IN); p.px(3, 4, AM); p.px(12, 8, AM); p.px(3, 12, AM); }; // three, pegged
   G.addTiles(TP);
 
-  /* ================= PEOPLE: robed figures with more detail than the shared painter =================
-     o = { robe, trim, hair, skin, beard: true, scarf: color }. Used through the engine's style.draw hook. */
-  G.drawRobed = function (p, dir, f, o) {
-    const skin = o.skin == null ? PE : o.skin, robe = o.robe, trim = o.trim == null ? AM : o.trim, hair = o.hair;
-    const top = o.scarf == null ? hair : o.scarf, side = dir === 'left' || dir === 'right', L = dir === 'left';
-    // sandals: both down when standing, one at a time when walking
-    const fx = side ? [6, 9] : [5, 9];
-    if (f !== 2) p.rect(fx[0], 15, 2, 1, WN);
-    if (f !== 1) p.rect(fx[1], 15, 2, 1, WN);
-    // robe: shoulders, a wider skirt, a sash and a hem
-    p.rect(4, 7, 8, 5, IN); p.rect(5, 7, 6, 5, robe);
-    p.rect(3, 11, 10, 4, IN); p.rect(4, 11, 8, 3, robe); p.rect(4, 14, 8, 1, trim);
-    p.rect(5, 10, 6, 1, trim);
-    if (!side) { p.px(4, 9, skin); p.px(11, 9, skin); if (dir === 'down') { p.px(7, 12, IN); p.px(8, 13, IN); } }       // hands, a fold
-    else p.px(L ? 5 : 10, 9, skin);
-    // head
-    p.rect(4, 1, 8, 7, IN); p.rect(5, 2, 6, 5, skin);
-    if (dir === 'up') { p.rect(5, 2, 6, 5, top); if (o.scarf != null) p.rect(5, 7, 6, 1, top); return; }
-    p.rect(5, 2, 6, 2, top);
-    if (dir === 'down') {
-      p.px(6, 4, IN); p.px(9, 4, IN);
-      if (o.scarf != null) { p.rect(5, 4, 1, 3, top); p.rect(10, 4, 1, 3, top); p.px(4, 7, top); p.px(11, 7, top); }
-      if (o.beard) { p.rect(5, 6, 6, 1, hair); p.px(5, 5, hair); p.px(10, 5, hair); p.rect(6, 7, 4, 1, hair); p.rect(7, 8, 2, 1, hair); }
-    } else {
-      const bx = L ? 8 : 5;                                   // the back of the head
-      p.rect(bx, 2, 3, o.scarf != null ? 5 : 3, top);
-      p.px(L ? 6 : 9, 4, IN);
-      if (o.scarf != null) p.px(L ? 9 : 6, 7, top);
-      if (o.beard) { p.rect(L ? 5 : 9, 6, 2, 1, hair); p.px(L ? 5 : 10, 5, hair); p.px(L ? 5 : 10, 7, hair); }
-    }
-  };
-
   /* ================= THE EWE (16x16) ================= */
   G.drawEwe = function (p, dir, f) {
     const side = dir === 'left' || dir === 'right', L = dir === 'left';
