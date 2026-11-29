@@ -1,6 +1,8 @@
 /* gfx.js - ENGINE. Drawing helpers every story shares: the tile registry, the 16x16 person painter
    and the enemy-art registry. The pictures themselves belong to each story: a story registers its
-   tiles with G.addTiles() and its battle art with G.addArt() (see stories/<name>/story_art.js). */
+   tiles with G.addTiles() and its battle art with G.addArt() (see stories/<name>/story_art.js).
+   Two person painters live here: the plain one every story uses by default, and G.drawDetailed, which a
+   story can choose per character. */
 (function () {
   'use strict';
   const G = window.G;
@@ -75,11 +77,150 @@
     }
     if (o.paint) o.paint(p, dir, f, { top, bodyY, kid, small });   // a story may draw its own extras (habit, mask...)
   }
+  /* A more detailed person, for any story that wants it. It takes the same options as the plain painter
+     above (hair, skin, cloth, legs, skirt, vest, apron, straps, hairStyle, kid, small) and adds
+     beard: true, scarf: color (a head covering), trim: color (sash, belt and hem) and shoes: color.
+     To switch a character over, add  draw: G.drawDetailed  to its style. Nothing changes until you do.
+     Hats (o.hat) work the same as in the plain painter. Not yet supported here: the o.paint extras hook. */
+  G.drawDetailed = function (p, dir, f, o) {
+    const small = !!o.small, kid = !!o.kid || small;
+    const top = small ? 4 : (kid ? 3 : 1);                   // same head heights as the plain painter
+    const hair = o.hair == null ? WN : o.hair, skin = o.skin == null ? PE : o.skin, cloth = o.cloth == null ? PW : o.cloth;
+    const legs = o.legs == null ? IN : o.legs, shoe = o.shoes == null ? WN : o.shoes;
+    const trim = o.trim == null ? null : o.trim;               // no sash, belt or hem unless the style asks for one
+    const cover = o.scarf == null ? hair : o.scarf, side = dir === 'left' || dir === 'right', L = dir === 'left';
+    const by = top + 6, long = o.hairStyle === 'long';
+    // feet: both down when standing, one at a time when walking
+    const fx = side ? [6, 9] : [5, 9];
+    if (f !== 2) p.rect(fx[0], 15, 2, 1, shoe);
+    if (f !== 1) p.rect(fx[1], 15, 2, 1, shoe);
+    if (o.skirt) {                                           // a long garment: shoulders, a wider skirt, sash and hem
+      p.rect(4, by, 8, 12 - by, IN); p.rect(5, by, 6, 12 - by, cloth);
+      p.rect(3, 11, 10, 4, IN); p.rect(4, 11, 8, 3, cloth); p.rect(4, 14, 8, 1, trim == null ? cloth : trim);
+      if (trim != null) p.rect(5, 10, 6, 1, trim);
+      if (dir === 'down') { p.px(7, 12, IN); p.px(8, 13, IN); }
+    } else {                                                 // shirt, belt and two legs
+      p.rect(4, by, 8, 15 - by, IN); p.rect(5, by, 6, 12 - by, cloth);
+      p.rect(5, 12, 2, 3, legs); p.rect(9, 12, 2, 3, legs);
+      if (trim != null) p.rect(5, 11, 6, 1, trim);
+    }
+    if (dir === 'down') {
+      if (o.vest) p.rect(7, by, 2, 11 - by, o.vest === true ? CR : o.vest);
+      if (o.straps) { p.rect(6, by, 1, 2, IN); p.rect(9, by, 1, 2, IN); }
+      if (o.apron) p.rect(6, by + 1, 4, Math.max(1, 12 - by), CR);
+    }
+    if (side) p.px(L ? 5 : 10, by + 2, skin); else { p.px(4, by + 2, skin); p.px(11, by + 2, skin); }   // hands
+    // head
+    p.rect(4, top, 8, 7, IN); p.rect(5, top + 1, 6, 5, skin);
+    if (o.hairStyle === 'bun') p.rect(6, top - 1, 4, 2, hair);
+    if (dir === 'up') {
+      p.rect(5, top + 1, 6, 5, cover);
+      if (o.scarf != null || long) p.rect(5, top + 6, 6, 1, cover);
+    } else if (dir === 'down') {
+      p.rect(5, top + 1, 6, 2, cover);
+      p.px(6, top + 3, IN); p.px(9, top + 3, IN);
+      if (o.scarf != null || long) { p.rect(5, top + 3, 1, 3, cover); p.rect(10, top + 3, 1, 3, cover); }
+      if (o.scarf != null) { p.px(4, top + 6, cover); p.px(11, top + 6, cover); }
+      if (o.beard) { p.rect(5, top + 5, 6, 1, hair); p.px(5, top + 4, hair); p.px(10, top + 4, hair); p.rect(6, top + 6, 4, 1, hair); p.rect(7, top + 7, 2, 1, hair); }
+    } else {
+      p.rect(5, top + 1, 6, 2, cover);
+      p.rect(L ? 8 : 5, top + 1, 3, (o.scarf != null || long) ? 5 : 3, cover);                          // the back of the head
+      p.px(L ? 6 : 9, top + 3, IN);
+      if (o.scarf != null) p.px(L ? 9 : 6, top + 6, cover);
+      if (o.beard) { p.rect(L ? 5 : 9, top + 5, 2, 1, hair); p.px(L ? 5 : 10, top + 4, hair); p.px(L ? 5 : 10, top + 6, hair); }
+    }
+    if (o.hat) {                                             // the same paper hats as the plain painter: { kind, color }
+      const c = o.hat.color;
+      if (o.hat.kind === 'crown') {
+        p.rect(5, top - 1, 6, 2, c); p.rect(5, top - 3, 1, 2, c); p.rect(7, top - 3, 2, 2, c); p.rect(10, top - 3, 1, 2, c);
+        p.rect(4, top - 1, 1, 2, IN); p.rect(11, top - 1, 1, 2, IN);
+      } else if (o.hat.kind === 'cone') {
+        p.rect(7, top - 3, 2, 1, c); p.rect(6, top - 2, 4, 1, c); p.rect(5, top - 1, 6, 2, c);
+        p.rect(4, top - 1, 1, 2, IN); p.rect(11, top - 1, 1, 2, IN); p.px(7, top - 1, G.C.CR);
+      } else {
+        p.rect(5, top - 1, 6, 2, c); p.rect(5, top - 3, 2, 2, c); p.rect(9, top - 3, 2, 2, c);
+        p.rect(6, top, 4, 1, AM); p.rect(3, top + 1, 10, 1, IN);
+      }
+    }
+  };
+
   const spriteCache = {};
   G.sprite = function (style, dir, f) {
     const key = style.id + '|' + dir + '|' + f;
-    if (!spriteCache[key]) { const s = G.makeCanvas(16, 16); paintPerson(s.p, dir, f, style); spriteCache[key] = s.c; }
+    if (!spriteCache[key]) {
+      const s = G.makeCanvas(16, 16);
+      if (style.draw) style.draw(s.p, dir, f, style); else paintPerson(s.p, dir, f, style);   // a story may draw its own sprites (animals, robed figures...)
+      spriteCache[key] = s.c;
+    }
     return spriteCache[key];
+  };
+
+  /* ================= ANIMALS (16x16), for any story =================
+     G.animals.<kind>(p, dir, f, style) paints one. Use  G.animalStyle('squirrel')  as a character's style,
+     or  G.animalStyle('squirrel', { coat: G.C.WN })  for another coat color. f: 0 standing, 1 and 2 walking.
+     Side views are drawn facing left and mirrored for right. */
+  function mirrored(p, flip) {
+    return {
+      rect: (x, y, w, h, c) => p.rect(flip ? 16 - x - w : x, y, w, h, c),
+      px: (x, y, c) => p.px(flip ? 15 - x : x, y, c),
+      disc: (x, y, r, c) => p.disc(flip ? 15 - x : x, y, r, c)
+    };
+  }
+  G.animals = {
+    sheep(p, dir, f, o) {
+      const wool = o.coat == null ? CR : o.coat;
+      if (dir === 'left' || dir === 'right') {
+        const q = mirrored(p, dir === 'right');
+        if (f !== 2) q.rect(6, 13, 1, 3, IN);
+        if (f !== 1) q.rect(11, 13, 1, 3, IN);
+        q.disc(9, 9, 5, IN); q.disc(9, 9, 4, wool);
+        q.px(8, 7, LV); q.px(11, 10, LV); q.px(10, 6, LV); q.px(7, 11, LV);            // curls of wool
+        q.rect(1, 6, 4, 5, IN); q.rect(2, 7, 2, 3, PE); q.px(2, 8, IN);                // head and eye
+        q.px(4, 5, IN); q.px(13, 8, wool);                                             // ear, stub of a tail
+      } else {
+        if (f !== 2) p.rect(5, 13, 1, 3, IN);
+        if (f !== 1) p.rect(10, 13, 1, 3, IN);
+        p.disc(8, 8, 5, IN); p.disc(8, 8, 4, wool);
+        p.px(6, 6, LV); p.px(10, 7, LV); p.px(7, 10, LV);
+        if (dir === 'down') { p.rect(6, 8, 4, 5, IN); p.rect(7, 9, 2, 3, PE); p.px(7, 10, IN); p.px(8, 10, IN); p.px(5, 8, IN); p.px(10, 8, IN); }
+        else p.rect(7, 12, 2, 2, wool);
+      }
+    },
+    squirrel(p, dir, f, o) {
+      const fur = o.coat == null ? AM : o.coat, light = BT, belly = CR;
+      if (dir === 'left' || dir === 'right') {
+        const q = mirrored(p, dir === 'right');
+        // the tail: a tall plume curling up over the back
+        q.disc(12, 5, 4, IN); q.disc(12, 5, 3, fur); q.rect(11, 8, 4, 6, IN); q.rect(12, 8, 2, 5, fur);
+        q.px(13, 3, light); q.px(11, 4, light); q.px(13, 6, light); q.px(13, 9, light); q.px(12, 11, light);
+        // body, sitting up, with a pale chest
+        q.disc(8, 11, 4, IN); q.disc(8, 11, 3, fur); q.rect(6, 10, 2, 4, belly);
+        // a round head with a short snout, one ear, a bright eye
+        q.disc(5, 7, 3, IN); q.disc(5, 7, 2, fur); q.rect(1, 7, 2, 2, IN); q.px(2, 7, fur);
+        q.rect(6, 2, 2, 3, IN); q.px(6, 3, fur);
+        q.px(4, 6, IN); q.px(4, 9, belly); q.px(5, 9, belly);
+        // paws: the front ones reach when walking
+        q.rect(f === 1 ? 3 : 4, f === 1 ? 13 : 12, 2, 1, IN);
+        q.rect(f === 2 ? 8 : 7, 15, 4, 1, IN);
+      } else if (dir === 'down') {
+        p.disc(12, 8, 3, IN); p.disc(12, 8, 2, fur); p.px(13, 7, light); p.px(12, 9, light);     // tail, peeking out behind
+        p.disc(8, 11, 4, IN); p.disc(8, 11, 3, fur); p.rect(7, 10, 2, 4, belly);
+        p.rect(5, 1, 2, 3, IN); p.rect(9, 1, 2, 3, IN); p.px(5, 2, fur); p.px(10, 2, fur);        // ears
+        p.disc(8, 5, 3, IN); p.rect(6, 4, 5, 3, fur); p.rect(7, 6, 3, 2, belly);
+        p.px(6, 5, IN); p.px(10, 5, IN); p.px(8, 6, IN);                                         // eyes, nose
+        p.rect(f === 1 ? 5 : 6, 14, 2, 1, IN); p.rect(f === 2 ? 10 : 9, 14, 2, 1, IN);           // feet
+        p.px(6, 10, IN); p.px(10, 10, IN);                                                       // little hands
+      } else {
+        p.disc(8, 11, 4, IN); p.disc(8, 11, 3, fur);
+        p.rect(5, 2, 2, 3, IN); p.rect(9, 2, 2, 3, IN); p.rect(6, 4, 4, 3, IN); p.rect(6, 4, 4, 2, fur);   // ears and the back of the head
+        p.disc(8, 8, 4, IN); p.disc(8, 8, 3, fur); p.rect(8, 5, 1, 6, light); p.px(7, 7, light); p.px(9, 9, light);   // the tail, seen from behind
+        p.rect(f === 1 ? 5 : 6, 14, 2, 1, IN); p.rect(f === 2 ? 10 : 9, 14, 2, 1, IN);
+      }
+    }
+  };
+  G.animalStyle = function (kind, o) {
+    const coat = o && o.coat != null ? '_' + o.coat : '';
+    return Object.assign({ id: 'animal_' + kind + coat, draw: G.animals[kind] }, o);
   };
 
   /* ================= ENEMY ART ================= */

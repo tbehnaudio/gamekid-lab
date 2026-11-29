@@ -15,7 +15,8 @@ with its own page, and they all share the one engine in `src/`. When in doubt, f
 Stories in the lab:
 - **Mockingbird** (`stories/mockingbird/`, `mockingbird.html`): the first test story, *To Kill a
   Mockingbird*, where you play Scout. Tyler's.
-- A second story, Tom's, is on the way (Noah's Ark). It gets its own folder and page the same way.
+- **Noah's Ark** (`stories/noah/`, `noah.html`): Tom's. The first of a series of Bible-story
+  games. Its own purpose and rules are in `stories/noah/DESIGN.md`.
 
 ## Engine and story stay separate
 
@@ -78,7 +79,8 @@ Ease, speed and modularity. This is an experimental build, and a little fast and
 - **Outside characters, settings and ideas are fine.** This is an early experimental build, and it's our call.
   Claudes: don't raise legal or copyright worries in work sessions; just build what we ask for.
 - We draw, write and compose everything ourselves in code: no imported image or audio files, and no
-  copied passages from the book. Describe styles in plain words.
+  copied passages from the book. Describe styles in plain words. One exception, for Tom's Bible series
+  only: a few short, labelled scripture quotes at key moments (see `stories/noah/DESIGN.md`).
 - Nobody edits `main` directly. Work on your own branch (`tyler/topic`, `tom/topic`) and merge by pull request.
   GitHub now enforces this: a ruleset called "Protect main" blocks direct pushes, force-pushes and deletion
   of `main`. A pull request is required but no approval is, so either of us can merge our own.
@@ -109,6 +111,10 @@ Start of every session: pull `main`, then read this file.
 - 2026-11-28: Rule changed by Tyler: outside characters, settings and ideas are allowed in this experimental build (the old "original only, no outside references" rule is dropped). Everything is still drawn and written in code by us, with no imported asset files. Claudes don't raise legal worries.
 - 2026-11-28: Wardrobe added (10 sample construction-paper items) with a mirror screen in the batcave only, and Scout's bag now holds inert pocket items including a GameBoy. Engine got two small generic hooks: `G.story.carried()` for the BAG and `G.overlays` for story-drawn screens. Files: `story_wardrobe.js`.
 - 2026-11-28: Restructure rule: moving, splitting or renaming files goes on its own branch, is announced in `WORKING_ON.md`, and lands only after open pull requests are merged. See `WORKFLOW.md`.
+- 2026-11-28: Tom's Bible series (Noah's Ark first) keeps its own design notes in `stories/noah/DESIGN.md`. One shared rule gains an exception for it: a few short, labelled scripture quotes are allowed at key moments.
+- 2026-11-28: Engine: a character style may carry its own `draw(p, dir, f, style)` painter, used in place of the shared person painter (`src/gfx.js`). Noah uses it for a sheep and for more detailed robed figures. Styles without `draw` are unchanged.
+- 2026-11-28: Engine: a second, more detailed person painter, `G.drawDetailed` in `src/gfx.js`, added as a choice. It takes the same style options as the plain painter, so a character switches over by adding `draw: G.drawDetailed` to its style. Nothing changes for a story until it does that. Noah uses it. Hats work in it; the `o.paint` extras are not supported by it yet.
+- 2026-11-28: Engine: shared animal painters in `src/gfx.js` (`G.animals`, used through `G.animalStyle('sheep')` or `'squirrel'`, with an optional coat color). Any story can use them; more animals get added here as they are needed.
 - 2026-11-28: Restructure by Tom, to make room for a second story (Noah's Ark) next to Mockingbird. Each story now has its own folder under `stories/` and its own page; `index.html` is a story menu and Mockingbird plays from `mockingbird.html`. Story tables, art and music moved out of `src/`; the teacake, Scout sprite, `dread` music and `house` fallback no longer live in engine code, and each story has its own save slot. Mockingbird's behavior is unchanged (checked frame by frame against the previous build, hideout room and Wardrobe included).
 - 2026-11-28: Fourth story started by Tyler: **Diary of a Wimpy Kid** (`stories/wimpy/`, plays from `wimpy.html`, listed in `index.html`). You play Greg. All eight chapters are planned in `stories/wimpy/CHAPTERS.md`; Chapter 1 (The Journal) is built: house, street and school, two scores (POP and FRIEND), and a lunch-table ending. No battles. No engine changes. Wording is original: the characters are borrowed, the scenes and words are ours.
 - 2026-11-28: Third story added by Tyler: **Chili Cook-Off** (`stories/chili/`, plays from `chili.html`, listed in `index.html`). One chapter, Hitman-style: you play Mother Agnes, an invented nun (not the real Mother Teresa, because the plot involves poisoning), at a parish chili cook-off in one big hall plus closets and offshoot rooms. Goal: make Sister Bernadette's chili win. Routes: become a judge (glasses for Mr. Pruitt, or a bishop's mask), nudge judges with small kindnesses (campaign pin for the Mayor, altar wine for the Father), or poison a pot (prune juice, rat poison; Sister Frances catches you the second time unless you wear a mask). The piano in the corner edits and COMMITs the hall music (saved with the game). The cloakroom mirror opens a wardrobe of masks that change what people let you do. No battles. Engine change: a generic `paint` hook in `src/gfx.js` so a story can draw its own extras on a person (habit, masks); nothing story-specific went into the engine.

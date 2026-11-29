@@ -1,0 +1,158 @@
+# Noah's Ark: research notes (first pass)
+
+Purpose: context and meaning for writing Noah's dialogue and quests. These notes are for understanding
+only. Nothing here is quoted in the game, and everything is in our own words. Sources are listed at the
+end.
+
+How this pass was done: the Genesis text itself, the Catechism of the Catholic Church, Catholic teaching
+articles, C. H. Spurgeon's sermons on Noah (Baptist), and present-day Baptist and other Protestant
+sermons. For most sermons only the summaries and excerpts were read, not the full text. Treat this as a
+first pass to build on.
+
+## 1. The story in order (what the text itself says)
+
+| Verses | What happens |
+|---|---|
+| 6:5-8 | The earth is full of wickedness. God is grieved. Noah finds favor with God. |
+| 6:9-13 | Noah is righteous and walks with God. He has three sons: Shem, Ham, Japheth. The earth is corrupt and full of violence. |
+| 6:14-22 | God gives the plan: an ark of gopher wood, rooms, pitch inside and out, 300 x 50 x 30 cubits, a roof, a door in the side, three decks. Two of every kind. Store food. Noah does all of it. |
+| 7:1-5 | God tells Noah to go in with his household. Seven pairs of each clean animal and of the birds, one pair of each unclean animal. Seven days until the rain. |
+| 7:6-16 | Noah is 600. On the 17th day of the 2nd month the deep bursts and the sky opens. Everyone goes in. God shuts the door. |
+| 7:17-24 | Rain for 40 days and nights. Water covers the mountains. Everything outside dies. The water stays high for 150 days. |
+| 8:1-5 | God remembers Noah. A wind blows and the water falls. The ark rests on the mountains of Ararat. Mountain tops show months later. |
+| 8:6-12 | After 40 days Noah opens the window. A raven goes out. A dove goes out three times, seven days apart: nothing, then an olive leaf, then it does not return. |
+| 8:13-19 | Noah removes the covering and sees dry ground. He still waits. God tells him to come out. Everyone leaves by families. |
+| 8:20-22 | Noah builds an altar and makes an offering. God promises never again, and that seasons will not stop. |
+| 9:1-7 | God blesses Noah and his sons. New rules about food and about the value of human life. |
+| 9:8-17 | God makes a covenant with Noah, his family and every living creature. The rainbow is its sign. |
+| 9:18-29 | Noah plants a vineyard, gets drunk, and is shamed by Ham. He curses Canaan and blesses Shem and Japheth. Noah dies at 950. |
+
+They are in the ark about one year and ten days (7:11 to 8:14), not 40 days.
+
+## 2. What both traditions stress
+
+These are the safest ground for dialogue, because Catholic and Baptist teaching agree on them.
+
+1. **Sin is serious, and it grieves God.** The flood is tied to human wickedness and violence, not to
+   chance or to a quarrel among gods (6:5-7, 6:11-13).
+2. **Noah is singled out.** He finds favor, is righteous, and walks with God (6:8-9).
+3. **Noah obeys completely.** The text says more than once that he did everything God told him
+   (6:22, 7:5, 7:9, 7:16). This is the single most repeated point about him.
+4. **God shuts the door himself.** Noah does not close it (7:16). Both traditions treat this as a
+   moment of both safety and finality.
+5. **God remembers.** The turning point of the whole story is 8:1. Both read it as God acting on his
+   care, and as the start of a new creation: wind over the water, dry land appearing.
+6. **Patience.** Long waits, the raven and the dove, and Noah not leaving until God says so (8:6-16).
+7. **Worship comes first.** Noah's first act on dry ground is an altar, before shelter or food (8:20).
+8. **A promise for everyone.** The covenant is with every living creature, and the rainbow is God's
+   own sign of it (9:8-17).
+9. **The ark is a picture of rescue.** Both see the ark as pointing ahead to salvation in Christ, and
+   both connect the flood with baptism through 1 Peter 3:20-21.
+
+## 3. What Catholic teaching adds
+
+- **Covenant with the nations and with creation.** The Catechism treats the covenant with Noah as God's
+  way of caring for all peoples, in force until the Gospel reaches everyone (CCC 56 to 58, 71). Some
+  Catholic preaching draws out care for creation from the "every living creature" wording.
+- **The flood prefigures Baptism.** The Catechism says the Church sees the ark as a foreshadowing of
+  salvation by Baptism, with eight people saved through water (CCC 1094, 1219). The Easter Vigil
+  blessing of water recalls the flood as an end of sin and a new beginning.
+- **The ark as the Church.** In the Church Fathers the ark is a figure of the Church (CCC 845). Related
+  images: the wood of the ark and the wood of the cross, and the door in its side.
+- **The dove.** The dove returning with the olive leaf is read as a sign linked to the Holy Spirit
+  (CCC 701).
+- **Tone.** Catholic teaching articles lean on God's mercy and faithfulness: God wants to save the human
+  family, and the flood is aimed at evil rather than at creation itself.
+- **Lessons drawn for daily life:** live rightly even when nobody else does; obey God rather than
+  worry about opinion; obey wholeheartedly; God's justice is real, and so is his promise.
+
+## 4. What Baptist preaching adds
+
+- **Grace first.** Much is made of 6:8 coming before 6:9: Noah found favor, and then he is described
+  as righteous. Grace is unearned, and his obedience is the fruit of it.
+- **Faith shown by obedience.** Hebrews 11:7 is nearly always read alongside Genesis: Noah acted on a
+  warning about things he could not yet see.
+- **One door.** The single door is a favorite image: one way in, read as a picture of Christ.
+- **The invitation.** Spurgeon dwells on God saying "come" into the ark (7:1), as though God were
+  already inside, and on the fact that being near the ark was not the same as being in it. He also
+  stresses that the whole household was called.
+- **Shut in.** Spurgeon's sermon on 7:16: the door stood open through the time of warning, then God
+  closed it. Those inside were secure; for those outside it was final.
+- **The dove finds no rest.** Spurgeon preached more than once on 8:9: the dove had nowhere to land
+  and came back, and Noah reached out his hand and took her in.
+- **Noah the preacher.** 2 Peter 2:5 calls him a herald of righteousness, so sermons often picture him
+  warning his neighbors while he builds.
+- **Urgency.** "As in the days of Noah" (Matthew 24:37-39) is used to stress that judgment came on an
+  ordinary day.
+
+## 5. Where the two differ (choices for Tom)
+
+| Topic | Catholic | Baptist | Simple way to stay fair to both |
+|---|---|---|---|
+| Baptism | The flood prefigures Baptism, a sacrament that saves. | Baptism is a sign and public witness; salvation is by grace through faith. | Stay at the level of the text: water, ark, eight people saved. Do not explain what baptism does. |
+| What the ark stands for | The Church. | Christ himself. | Let the ark simply be the place of safety God provides. Do not label it. |
+| Grace and righteousness | Noah's righteousness and God's favor presented together. | Favor comes first; righteousness follows from it. | Show both facts in the order the text gives them (6:8, then 6:9), without commentary. |
+| Main emphasis | Mercy, covenant with all peoples and creation. | Faith, obedience, urgency, one way of rescue. | Both are in the text. Let the story carry them: the door closing, God remembering, the rainbow. |
+
+## 6. Things often said that Genesis does not say
+
+Useful for the "accurate" rule. These are fine as background, but they should not be shown as fact.
+
+- **Neighbors mocking Noah.** Very common in sermons. Not in Genesis.
+- **Noah preaching to crowds.** Comes from 2 Peter 2:5, not from Genesis.
+- **120 years of building.** Some read 6:3 as a countdown. Genesis never says how long building took.
+- **Noah speaking.** Noah says nothing at all in chapters 6 to 8. His first recorded words are in
+  9:25. In the flood story he listens and does. Any lines we give him are ours.
+- **Names of the women.** Noah's wife and his sons' wives are not named.
+- **"Two by two" only.** Clean animals and birds come by sevens (7:2-3).
+- **An olive branch.** The text has a freshly picked olive leaf (8:11).
+- **Mount Ararat.** The text says the mountains of Ararat, a region, not one peak (8:4).
+
+## 7. The moments that carry the most weight
+
+Candidates for the few direct quotes, since both traditions return to these again and again:
+
+- 6:8 Noah finds favor.
+- 6:22 (and 7:5) Noah did all that God commanded.
+- 7:16 God shuts him in.
+- 8:1 God remembered Noah.
+- 8:11 The dove returns with the olive leaf.
+- 8:20 The altar.
+- 8:22 Seedtime and harvest will not cease.
+- 9:13 The bow in the cloud.
+
+## 8. Two things to handle with care
+
+- **The flood kills nearly everything.** Both traditions treat this soberly. For a simple game, the
+  text's own restraint is a good guide: it states it plainly and moves on (7:21-23).
+- **The vineyard episode (9:18-29).** It is the hardest part to present simply, and its curse on Canaan
+  has a long history of being misused. A natural stopping point for the game is the rainbow (9:17).
+  This is Tom's call; it is listed as an open question in `DESIGN.md`.
+
+## Sources
+
+Catholic
+- Catechism of the Catholic Church, 56 to 58 (the covenant with Noah): https://www.vatican.va/archive/ENG0015/__PG.HTM
+- Catechism of the Catholic Church, 1217 to 1219 (prefigurations of Baptism): https://www.vatican.va/archive/ENG0015/__P3I.HTM
+- Catechism concordance for "Noah" (paragraphs 71, 701, 845, 1094): https://www.vatican.va/archive/ENG0015/1/AJ.HTM
+- Loyola Press, "Noah and the Flood": https://www.loyolapress.com/catholic-resources/scripture-and-tradition/scripture/noah-and-the-flood
+- Loyola Press, "Stories of the Old Testament", Noah chapter: https://www.uiw.edu/ministry/_docs/advent-noahandflood-storiesofot.pdf
+- National Shrine of the Immaculate Conception, "What Can We Learn from Noah?": https://www.nationalshrine.org/blog/what-can-we-learn-from-noah/
+- National Catholic Register, "Why Did God Flood the World? The Moral Message of Noah's Story": https://www.ncregister.com/blog/grondelski-ot-and-art-noah-flood
+- Saint Louis University Sunday Web Site, reflection on the rainbow covenant (First Sunday of Lent, Year B): https://liturgy.slu.edu/1LentB021818/theword_hamm.html
+- Study notes on a Catholic Bible-in-a-year podcast, day 4 (Augustine's figures of the ark): https://sites.google.com/view/bible-in-a-year-fr-mike-2021/day-4
+
+Baptist
+- C. H. Spurgeon, "Shut In or Shut Out" (Genesis 7:16): https://www.spurgeon.org/resource-library/sermons/shut-in-or-shut-out/
+- C. H. Spurgeon, "A Family Sermon" (Genesis 7:1, 7): https://www.spurgeon.org/resource-library/sermons/a-family-sermon/
+- C. H. Spurgeon, "The Parable of the Ark" (Genesis 7:15): https://www.spurgeon.org/?p=37055
+- C. H. Spurgeon, "The Weary Dove's Return" (Genesis 8:9): https://www.spurgeon.org/sermons/the-weary-doves-return
+- C. H. Spurgeon, "The Dove's Return to the Ark" (Genesis 8:9): https://ccel.org/ccel/spurgeon/sermons11.xxx.html
+- Baptist Press, "In search of Noah's Ark: the Gospel according to Noah": https://www.baptistpress.com/resource-library/news/in-search-of-noahs-ark-the-gospel-according-to-noah/
+- Jack Graham, "Seeing salvation from the ark": https://jackgraham.org/resource/seeing-salvation-from-the-ark/
+
+Other Protestant sermons and commentary (denomination not checked; used only where they agree with the above)
+- "Grace - Noah" (Genesis 6 to 9): https://sermons.logos.com/sermons/1234281-grace-noah
+- "By Faith Noah" (Hebrews 11:7): https://sermons.logos.com/sermons/1080502-by-faith-noah
+- "God Remembers and Noah Worships" (Genesis 8): https://sermons.logos.com/sermons/916527-god-remembers-and-noah-worships.
+- Enduring Word commentary on Genesis 8: https://enduringword.com/?p=76
