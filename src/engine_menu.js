@@ -1,5 +1,6 @@
 /* engine_menu.js - ENGINE. The pause menu (goal, journal, bag, save, sound) and its screens.
-   Journal entries and the goal text come from the story (data.js); wording from G.story.text. */
+   Journal entries and the goal text come from the story (data.js); wording from G.story.text;
+   bag items from the story's R.ITEMS table and G.story.carried(). */
 (function () {
   'use strict';
   const G = window.G;
@@ -42,27 +43,32 @@
     }
   }
 
+  /* the bag: usable items are defined by the story (R.ITEMS); counts live in the save (G.S.bag) */
+  G.bagItems = () => Object.keys(R.ITEMS).map(k => R.ITEMS[k]).filter(it => (G.S.bag[it.key] || 0) > 0);
+  G.bagLabel = it => it.name + ' x' + G.S.bag[it.key];
+
   async function showBag() {
     const s = G.S;
     let idx = 0;
     while (true) {
-      const n = s.bag.teacake || 0;
+      const have = G.bagItems();                                    // usable items from the story's R.ITEMS table
       const extra = (G.story.carried && G.story.carried()) || [];   // inert pocket items from the story: [{ name, text }]
-      const items = (n > 0 ? ['TEACAKE x' + n] : []).concat(extra.map(e => e.name), ['BACK']);
+      const items = have.map(G.bagLabel).concat(extra.map(e => e.name), ['BACK']);
       if (items.length === 1) { await G.say('The bag is empty.'); return; }
       const i = await G.ask(items, { x: 70, y: 30, w: 86, rows: Math.min(items.length, 9), idx });
       if (i < 0 || i === items.length - 1) return;
       idx = i;
-      if (n > 0 && i === 0) {
+      if (i < have.length) {
+        const it = have[i];
         const max = R.maxHp(s.level);
         if (s.hp >= max) { await G.say(G.T('bagFullMenu')); return; }
-        s.bag.teacake--;
-        const before = s.hp; s.hp = Math.min(max, s.hp + R.ITEMS.teacake.heal);
+        s.bag[it.key]--;
+        const before = s.hp; s.hp = Math.min(max, s.hp + it.heal);
         G.audio.sfx('heal');
-        await G.say(G.T('ate', s.hp - before));
+        await G.say(G.T('ate', s.hp - before, it));
         return;
       }
-      await G.say(extra[i - (n > 0 ? 1 : 0)].text);
+      await G.say(extra[i - have.length].text);
     }
   }
 

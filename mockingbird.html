@@ -30,23 +30,28 @@
   <div class="b" id="a" data-btn="a">A</div>
   <div class="b" id="start" data-btn="start">MENU</div>
 </div>
+<!-- Load order matters. src/ = the shared engine. stories/mockingbird/ = this story.
+     To make a page for another story, copy this file and point the stories/ lines at its folder. -->
 <script src="src/rules.js"></script>
+<script src="stories/mockingbird/story_rules.js"></script>
 <script src="src/core.js"></script>
 <script src="src/audio.js"></script>
+<script src="stories/mockingbird/story_music.js"></script>
 <script src="src/gfx.js"></script>
-<script src="src/gfx_room.js"></script>
-<script src="src/data.js"></script>
+<script src="stories/mockingbird/story_art.js"></script>
+<script src="stories/mockingbird/gfx_room.js"></script>
+<script src="stories/mockingbird/data.js"></script>
 <script src="src/engine_ui.js"></script>
 <script src="src/engine_world.js"></script>
 <script src="src/engine_menu.js"></script>
 <script src="src/engine_battle.js"></script>
 <script src="src/engine_flow.js"></script>
 <script src="src/engine_draw.js"></script>
-<script src="src/story_hooks.js"></script>
-<script src="src/story_wardrobe.js"></script>
-<script src="src/story_room.js"></script>
-<script src="src/story_rumors.js"></script>
-<script src="src/story_screens.js"></script>
+<script src="stories/mockingbird/story_hooks.js"></script>
+<script src="stories/mockingbird/story_wardrobe.js"></script>
+<script src="stories/mockingbird/story_room.js"></script>
+<script src="stories/mockingbird/story_rumors.js"></script>
+<script src="stories/mockingbird/story_screens.js"></script>
 <script src="src/engine_boot.js"></script>
 </body>
 </html>

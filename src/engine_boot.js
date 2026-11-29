@@ -1,5 +1,5 @@
 /* engine_boot.js - ENGINE. The 60 fps update/draw loop and G.boot(). Load this script LAST in
-   index.html: it starts the game as soon as it loads. */
+   a story's page (for example mockingbird.html): it starts the game as soon as it loads. */
 (function () {
   'use strict';
   const G = window.G;

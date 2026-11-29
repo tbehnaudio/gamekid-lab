@@ -42,7 +42,7 @@
     G.S = G.story.loadSave(raw);
     G.setupWorld(); G.story.applyFlags();
     await G.fadeOut();
-    const mapId = G.maps[G.S.map] ? G.S.map : 'house';
+    const mapId = G.maps[G.S.map] ? G.S.map : G.story.start.map;
     G.loadMap(mapId, G.S.x, G.S.y, G.S.dir);
     G.state.scene = 'world';
     await G.fadeIn();

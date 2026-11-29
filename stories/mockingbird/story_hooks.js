@@ -1,6 +1,8 @@
-/* story_hooks.js - STORY (Chapter 1 / Maycomb). What the engine asks the story for.
-   To drop in a different story, replace the story_*.js files (and data.js, rules.js enemies/rumors,
-   gfx.js art) and keep these hook names. The engine calls them if present:
+/* story_hooks.js - STORY (Mockingbird, Chapter 1 / Maycomb). What the engine asks the story for.
+   To make a different story, copy this folder to stories/<name>/, give it its own page (see
+   mockingbird.html) and keep these hook names. The engine calls them if present:
+
+     G.story.id / saveKey             short name of the story, and the browser key its save lives under
 
      G.story.newSave()                fresh save object (start flags, bag, journal...)
      G.story.loadSave(raw)            merge a saved object onto the defaults
@@ -10,19 +12,27 @@
      G.story.onStep()                 called after each step; return true if it started a scene
      G.story.afterWild(result)        after a wild encounter ends ('win' | 'lose' | 'run')
      G.story.onDefeat()               what happens when the hero loses a battle
-     G.story.hero                     { name, hpLabel, back() } labels and battle sprite
+     G.story.hero                     { name, hpLabel, style, back() } labels, walking look, battle sprite
      G.story.carried()                inert pocket items shown in the BAG: [{ name, text }] (story_wardrobe.js)
      (the story may also add drawing functions to G.overlays to show its own screens)
-     G.story.text                     wording the engine needs (see below)
+     G.story.text                     wording the engine needs (see below); 'ate' also gets the item used
      G.story.drawTitle() / drawCard() title screen and chapter-complete card (story_screens.js)
      G.story.battleInit(B, def) / battleStart(ctx) / battleActions(ctx) / battleAction(act, ctx) /
-       afterAction(ctx)               extra battle behaviour (story_rumors.js) */
+       afterAction(ctx)               extra battle behaviour (story_rumors.js)
+
+   The other story files in this folder fill in the rest: story_rules.js (moves, items, enemies; an enemy
+   may set music: '<track>'), story_art.js and gfx_room.js (tiles, enemy art), story_music.js (scores; the
+   engine asks for 'title' and 'battle'), data.js (maps, people, dialogue, journal), story_screens.js
+   (title, card), story_wardrobe.js and story_room.js (the Wardrobe and the hideout room). */
 (function () {
   'use strict';
   const G = window.G;
   const R = G.rules;
   const S = G.story = G.story || {};
   const F = () => G.S.flags;
+
+  S.id = 'mockingbird';
+  S.saveKey = 'mockingbird-lab-save-v1';
 
   /* ================= save data ================= */
   function newSave() {
@@ -111,7 +121,7 @@
   };
 
   /* ================= hero labels and wording ================= */
-  S.hero = { name: 'SCOUT', hpLabel: 'NERVE', back: () => G.scoutBack() };
+  S.hero = { name: 'SCOUT', hpLabel: 'NERVE', style: G.STYLES.scout, back: () => G.scoutBack() };
 
   S.text = {
     used: name => 'SCOUT used ' + name + '!',

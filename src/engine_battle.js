@@ -1,5 +1,6 @@
 /* engine_battle.js - ENGINE. Turn-based encounters: wild-encounter roll, battle screen flow,
-   FIGHT / BAG / RUN, enemy turns, XP and levelling. Numbers live in rules.js.
+   FIGHT / BAG / RUN, enemy turns, XP and levelling. The maths lives in rules.js; the moves, items and
+   enemies come from the story's tables (story_rules.js). An enemy may name its own music (def.music).
    The story plugs in extras through hooks on G.story (battleInit, battleStart, battleActions,
    battleAction, afterAction, afterWild, onDefeat) - the rumor mill is one such extra. */
 (function () {
@@ -38,7 +39,7 @@
     };
     if (G.story.battleInit) G.story.battleInit(B, def);   // story can add its own battle state
     const ctx = { B, s, def, bmsg, bask, animHp };         // handed to the story's battle hooks
-    G.audio.music(def.boss ? 'dread' : 'battle');
+    G.audio.music(def.music || 'battle');
     G.state.scene = 'battle';
     await G.fadeIn();
 
@@ -144,16 +145,18 @@
         acted = await G.story.battleAction(act, ctx);
         if (!acted) continue;
       } else if (act === 'BAG') {
-        const n = s.bag.teacake || 0;
+        const have = G.bagItems();                          // the story's items (R.ITEMS) the hero is carrying
         B.hint = 'Pick an item.';
-        const bi = await bask([n > 0 ? 'TEACAKE x' + n : '(EMPTY)', 'BACK']);
-        if (bi !== 0) continue;
-        if (n <= 0) { await bmsg('Nothing to use.'); continue; }
+        const labels = have.length ? have.map(G.bagLabel) : ['(EMPTY)'];
+        const bi = await bask(labels.concat(['BACK']));
+        if (bi < 0 || bi >= labels.length) continue;
+        if (!have.length) { await bmsg('Nothing to use.'); continue; }
         if (s.hp >= R.maxHp(s.level)) { await bmsg(G.T('bagFull')); continue; }
-        s.bag.teacake--;
-        const before = s.hp; s.hp = Math.min(R.maxHp(s.level), s.hp + R.ITEMS.teacake.heal);
+        const it = have[bi];
+        s.bag[it.key]--;
+        const before = s.hp; s.hp = Math.min(R.maxHp(s.level), s.hp + it.heal);
         G.audio.sfx('heal'); await animHp();
-        await bmsg(G.T('ate', s.hp - before));
+        await bmsg(G.T('ate', s.hp - before, it));
         acted = true;
       } else if (act === 'RUN') {
         if (def.boss) { await bmsg(G.T('runBoss')); continue; }

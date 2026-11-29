@@ -4,7 +4,7 @@ A small top-down adventure with turn-based encounters, set in Maycomb. You play 
 
 ## Run it
 
-Open `index.html` in any modern browser. No install, no server. It is a 160x144 screen drawn on a canvas in a 16-color pastel and jewel-tone palette.
+Open `mockingbird.html` in any modern browser (or open `index.html` and pick the story). No install, no server. It is a 160x144 screen drawn on a canvas in a 16-color pastel and jewel-tone palette.
 
 ## Controls
 
@@ -45,13 +45,13 @@ The Journal has ten entries. Two of them (the Finch family and Maycomb) only app
 
 ## Files
 
-- `index.html` loads everything.
-- `src/core.js`: drawing, palette, font, input, saving.
-- `src/audio.js`: reed-organ sound effects and the music sequencer. Tracks are written as bars of chords and melody at the top of the file.
-- `src/gfx.js`: procedural tiles, people, enemy art.
-- `src/data.js`: maps, characters, dialogue, journal, scenes.
-- `src/rules.js`: battle numbers and rules (moves, items, enemies, XP).
-- Engine (knows nothing about the story; loaded in this order from `index.html`):
+- `index.html`: a short menu of the stories in the lab.
+- `mockingbird.html`: the page for this story. It loads the engine, then the story folder.
+- Engine, in `src/` (knows nothing about any story; shared by every story):
+  - `src/rules.js`: battle maths (XP, health, hit and damage rolls).
+  - `src/core.js`: drawing, palette, font, input, saving.
+  - `src/audio.js`: reed-organ sound effects and the music sequencer.
+  - `src/gfx.js`: the person painter, and the registries a story adds its tiles and enemy art to.
   - `src/engine_ui.js`: script runner, fades, toasts, dialogue boxes, list menus, text panels.
   - `src/engine_world.js`: tiles, collisions, warps, walking feel, talking/examining, click-to-teleport.
   - `src/engine_menu.js`: the pause menu (goal, journal, bag, save, sound).
@@ -59,21 +59,24 @@ The Journal has ten entries. Two of them (the Finch family and Maycomb) only app
   - `src/engine_flow.js`: saving, title flow, new game, continue, chapter card.
   - `src/engine_draw.js`: world, battle, dialogue and menu drawing.
   - `src/engine_boot.js`: the frame loop and `G.boot()`. Always the last script.
-- Story (Chapter 1 / Maycomb; swap these to change the story):
-  - `src/story_hooks.js`: save contents, start position, flags, triggers, defeat, hero labels and battle wording. Its header lists every hook the engine calls.
-  - `src/story_wardrobe.js`: the Wardrobe (clothes Scout owns and wears), the mirror screen, and the pocket items in her bag.
-  - `src/story_room.js`: Scout's hideout room (things to examine) and the hat. Art for it is in `src/gfx_room.js`.
-  - `src/story_rumors.js`: the rumor mill (trace, rewrite, spread) as a battle extra.
-  - `src/story_screens.js`: title screen and chapter-complete card.
-  - `src/data.js`, plus the enemy, kid and rumor tables in `src/rules.js`, and the art in `src/gfx.js`, are also story content.
-- `CHAPTER_GOALS.md`: one goal for each of the 31 chapters, with a play style to test.
+- Story, in `stories/mockingbird/` (Chapter 1 / Maycomb):
+  - `story_hooks.js`: save contents, start position, flags, triggers, defeat, hero labels and battle wording. Its header lists every hook the engine calls.
+  - `story_rules.js`: Scout's moves, bag items, enemies, and the rumor tables.
+  - `story_art.js`: map tiles, enemy art, Scout's battle sprite, the title bird.
+  - `story_music.js`: the music, written as bars of chords and melody.
+  - `data.js`: maps, characters, dialogue, journal, scenes.
+  - `story_wardrobe.js`: the Wardrobe (clothes Scout owns and wears), the mirror screen, and the pocket items in her bag.
+  - `story_room.js`: Scout's hideout room (things to examine) and the hat. Art for it is in `gfx_room.js`.
+  - `story_rumors.js`: the rumor mill (trace, rewrite, spread) as a battle extra.
+  - `story_screens.js`: title screen and chapter-complete card.
+  - `CHAPTER_GOALS.md`: one goal for each of the 31 chapters, with a play style to test.
 
 ## Using it as a lab
 
-- **New chapter:** add a map and NPCs in `data.js`, a scene function in `G.scenes`, a goal in `G.goalText`, and journal entries.
-- **New story:** keep the `engine_*.js` files and replace `story_*.js`, `data.js` and the story tables in `rules.js`/`gfx.js`. The hook list is at the top of `story_hooks.js`.
+- **New chapter:** add a map and NPCs in the story's `data.js`, a scene function in `G.scenes`, a goal in `G.goalText`, and journal entries.
+- **New story:** copy `stories/mockingbird/` to `stories/<name>/` and `mockingbird.html` to `<name>.html`, point the page at the new folder, give the story its own `saveKey` in `story_hooks.js`, and add a line to `index.html`. Leave `src/` alone. The hook list is at the top of `story_hooks.js`.
 - **New play style:** encounters are started by `G.startBattle`. Swap in your own function (dialogue duel, stealth, puzzle) and keep the same win/lose return value.
-- **Balance:** tune `src/rules.js`. The same module runs headless in Node, so you can simulate many fights without playing.
+- **Balance:** tune the story's `story_rules.js` (and the shared maths in `src/rules.js`). Both load headless in Node, in that order (`src/rules.js` first), so you can simulate many fights without playing.
 
 ## Version history
 

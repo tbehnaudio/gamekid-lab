@@ -315,12 +315,13 @@
   })();
 
   /* ---------- saving ---------- */
+  /* every story saves under its own key (G.story.saveKey), so two stories never overwrite each other */
   G.store = (function () {
-    const KEY = 'mockingbird-lab-save-v1';
+    const key = () => (G.story && G.story.saveKey) || 'gamekid-lab-save-v1';
     return {
-      read() { try { const s = localStorage.getItem(KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; } },
-      write(obj) { try { localStorage.setItem(KEY, JSON.stringify(obj)); return true; } catch (e) { return false; } },
-      clear() { try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } }
+      read() { try { const s = localStorage.getItem(key()); return s ? JSON.parse(s) : null; } catch (e) { return null; } },
+      write(obj) { try { localStorage.setItem(key(), JSON.stringify(obj)); return true; } catch (e) { return false; } },
+      clear() { try { localStorage.removeItem(key()); } catch (e) { /* ignore */ } }
     };
   })();
 })();

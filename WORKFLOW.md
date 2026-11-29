@@ -17,7 +17,8 @@ force-pushed. No approval is needed: you can merge your own pull request. Ease a
    choose a local path that is NOT inside iCloud Drive, then click **Clone**.
 3. Check your name and email under **GitHub Desktop > Settings > Git**.
 
-To play the game: open `index.html` in a browser. No build step.
+To play: open `index.html` in a browser and pick a story, or open the story's own page
+(for example `mockingbird.html`). No build step.
 
 ## Every work session
 
@@ -28,7 +29,7 @@ To play the game: open `index.html` in a browser. No build step.
 4. Click **Current Branch**, then **New Branch**. Name it `yourname/short-topic`
    (for example `tyler/rumor-tweaks`), base it on `main`, and click **Create Branch**.
 5. Edit your files, then test in the browser. Bump the version in `src/core.js`
-   (`G.VERSION`) and `index.html` only when we agree on a release, not per branch.
+   (`G.VERSION`) and the story's page (for example `mockingbird.html`) only when we agree on a release, not per branch.
 6. Save a checkpoint (do this often): the changed files show in the left list, type a short
    **Summary** (required), then click **Commit to yourname/short-topic**.
    The blue button must name YOUR branch. If it says **Commit to main**, stop and make a branch first.

@@ -1,6 +1,7 @@
 /* engine_world.js - ENGINE. Top-down movement: entities, tiles, collisions, warps, talking to
    people and examining objects, the "feel" of walking, and the click-to-teleport testing aid.
-   Maps, NPCs, warps and objects come from the story's data file (data.js). */
+   Maps, NPCs, warps and objects come from the story's data file (data.js); the hero's look from
+   G.story.hero.style. */
 (function () {
   'use strict';
   const G = window.G;
@@ -16,7 +17,7 @@
     G.maps = G.buildMaps();
     G.npcs = G.NPC_DEFS.map(d => Object.assign(makeEnt(d.x, d.y, d.dir, G.STYLES[d.style]),
       { id: d.id, map: d.map, hidden: !!d.hidden, talk: d.talk }));
-    G.player = makeEnt(0, 0, 'down', G.STYLES.scout);
+    G.player = makeEnt(0, 0, 'down', G.story.hero.style);
   }
   G.npc = id => G.npcs.find(n => n.id === id);
 

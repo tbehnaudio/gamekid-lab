@@ -1,5 +1,5 @@
 /* gfx_room.js - STORY art for Scout's hideout room. Original tiles, same 16-color palette.
-   Adds to G.tiles after gfx.js has built the base set. */
+   Adds to G.tiles after story_art.js has built the base set. */
 (function () {
   'use strict';
   const G = window.G;
