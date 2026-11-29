@@ -44,6 +44,13 @@ Look and sound
 - Audio: smooth, comforting, old home-organ tones, not bright or blippy. Longer, developed music
   drawing on 1930s country-western radio harmony.
 
+Wardrobe and bag
+- Every piece of clothing Scout collects goes into the Wardrobe (hats, shirts, boots; sample set is colored
+  construction paper, a kid's costumes). The tall mirror in the batcave is the only way to open it for now;
+  it may move into the ESC menu later (`G.story.openMirror()` is the entry point).
+- Scout carries a few inert pocket items a five-year-old would (string, a marble, an acorn, a crayon, a GameBoy).
+  They do nothing yet. The GameBoy may get a use later.
+
 Rumors
 - Rumor enemies stay. You can trace a rumor to the child who started it, or rewrite it into your own.
 
@@ -89,3 +96,4 @@ Start of every session: pull `main`, then read this file.
 - 2026-11-28: Scout's hideout added: a separate room through a door in the Finch house's north wall (computer wall, tool and gear wall, shelves of oddities, a hat she can put on and wear outside). Files: `story_room.js`, `gfx_room.js`.
 - 2026-11-28: Scout's room made a literal batcave at Tyler's request: entered through a grandfather clock in the house, bat sign on the great computer, utility belt, grappling hook, bat boomerang, giant coin, a dark eared hat to wear outside, cave-rock walls.
 - 2026-11-28: Rule changed by Tyler: outside characters, settings and ideas are allowed in this experimental build (the old "original only, no outside references" rule is dropped). Everything is still drawn and written in code by us, with no imported asset files. Claudes don't raise legal worries.
+- 2026-11-28: Wardrobe added (10 sample construction-paper items) with a mirror screen in the batcave only, and Scout's bag now holds inert pocket items including a GameBoy. Engine got two small generic hooks: `G.story.carried()` for the BAG and `G.overlays` for story-drawn screens. Files: `story_wardrobe.js`.

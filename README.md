@@ -61,6 +61,7 @@ The Journal has ten entries. Two of them (the Finch family and Maycomb) only app
   - `src/engine_boot.js`: the frame loop and `G.boot()`. Always the last script.
 - Story (Chapter 1 / Maycomb; swap these to change the story):
   - `src/story_hooks.js`: save contents, start position, flags, triggers, defeat, hero labels and battle wording. Its header lists every hook the engine calls.
+  - `src/story_wardrobe.js`: the Wardrobe (clothes Scout owns and wears), the mirror screen, and the pocket items in her bag.
   - `src/story_room.js`: Scout's hideout room (things to examine) and the hat. Art for it is in `src/gfx_room.js`.
   - `src/story_rumors.js`: the rumor mill (trace, rewrite, spread) as a battle extra.
   - `src/story_screens.js`: title screen and chapter-complete card.

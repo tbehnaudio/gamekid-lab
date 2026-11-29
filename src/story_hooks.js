@@ -11,6 +11,8 @@
      G.story.afterWild(result)        after a wild encounter ends ('win' | 'lose' | 'run')
      G.story.onDefeat()               what happens when the hero loses a battle
      G.story.hero                     { name, hpLabel, back() } labels and battle sprite
+     G.story.carried()                inert pocket items shown in the BAG: [{ name, text }] (story_wardrobe.js)
+     (the story may also add drawing functions to G.overlays to show its own screens)
      G.story.text                     wording the engine needs (see below)
      G.story.drawTitle() / drawCard() title screen and chapter-complete card (story_screens.js)
      G.story.battleInit(B, def) / battleStart(ctx) / battleActions(ctx) / battleAction(act, ctx) /
@@ -28,7 +30,7 @@
     return {
       v: 1, map: 'house', x: 6, y: 7, dir: 'up',
       level: 1, xp: 0, hp: R.maxHp(1), pp, bag: { teacake: 0 },
-      flags: { hat: false, atticus: false, cal: false, jem: false, steph: false, dill: false, days: 0, ready: false, done: false },
+      flags: { atticus: false, cal: false, jem: false, steph: false, dill: false, days: 0, ready: false, done: false },
       journal: [], rumors: { kind: 0, silly: 0 }, traced: {}
     };
   }

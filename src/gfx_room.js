@@ -87,6 +87,14 @@
     p.rect(3, 0, 2, 2, IN); p.rect(7, 0, 2, 2, IN); p.rect(3, 2, 6, 2, IN); p.rect(4, 3, 4, 1, AM); // dark eared hat
     p.rect(9, 3, 5, 3, IN); p.rect(10, 4, 3, 1, RB);                                                // little round hat
   };
+  TP['J'] = p => {                       // tall standing mirror, top half
+    floor(p); p.rect(2, 2, 12, 14, WN); p.rect(3, 3, 10, 13, IN); p.rect(4, 4, 8, 12, SK);
+    p.rect(5, 5, 1, 3, CR); p.rect(6, 8, 1, 2, CR); p.rect(10, 10, 1, 4, LV);
+  };
+  TP['j'] = p => {                       // mirror, bottom half with feet
+    floor(p); p.rect(2, 0, 12, 12, WN); p.rect(3, 0, 10, 11, IN); p.rect(4, 0, 8, 10, SK);
+    p.rect(5, 1, 1, 3, CR); p.rect(10, 4, 1, 4, LV); p.rect(2, 12, 3, 3, WN); p.rect(11, 12, 3, 3, WN);
+  };
   TP['L'] = p => {                       // bed, head end
     floor(p); p.rect(0, 2, 16, 14, IN); p.rect(0, 0, 16, 3, WN);
     p.rect(1, 3, 14, 13, CR); p.rect(2, 4, 12, 5, LV);

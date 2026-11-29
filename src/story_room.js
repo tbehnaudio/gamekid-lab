@@ -1,34 +1,34 @@
-/* story_room.js - STORY. Scout's batcave (map 'room'): things to examine, and the hat.
-   The hat is a story flag (flags.hat). The engine knows nothing about it: this file only
-   swaps the player's look (G.STYLES) and wraps the applyFlags hook so a saved game keeps it. */
+/* story_room.js - STORY. Scout's batcave (map 'room'): things to examine, the hat stand and the mirror.
+   What Scout wears lives in story_wardrobe.js; the engine knows nothing about it. */
 (function () {
   'use strict';
   const G = window.G;
   const S = G.story;
   const O = G.OBJECTS;
-  const F = () => G.S.flags;
   const say = t => G.say(t);
 
-  const look = () => { G.player.style = G.STYLES[F().hat ? 'scout_hat' : 'scout']; };
-  const baseApply = S.applyFlags;
-  S.applyFlags = function () { baseApply(); look(); };
+  const W = S.wardrobe;
 
-  /* the hat stand */
+  /* the hat stand: a shortcut to the dark eared hat (the mirror reaches the whole wardrobe) */
   O['room:9,4'] = async () => {
-    if (!F().hat) {
+    const worn = W.worn('hat');
+    if (!worn || worn.id !== 'ears') {
       await say('A stand crowded with hats. One is dark, with two pointed ears, and exactly my size.');
       if (await G.ask(['PUT HAT ON', 'LEAVE IT'], { y: 40, w: 72 }) === 0) {
-        F().hat = true; look();
+        W.wear('hat', 'ears');
         await say('It fits. Now I am ready for anything that happens after dark.');
       }
     } else {
       await say('I am wearing the dark hat with the pointed ears. It feels good up here.');
       if (await G.ask(['HAT OFF', 'KEEP IT ON'], { y: 40, w: 72 }) === 0) {
-        F().hat = false; look();
+        W.wear('hat', null);
         await say('I hang it back on the stand where it lives.');
       }
     }
   };
+
+  /* the tall mirror: opens the wardrobe (this is the only way in, for now) */
+  O['room:10,5'] = O['room:10,6'] = () => S.openMirror();
 
   /* the great computer (back wall) and its console */
   const screens = [

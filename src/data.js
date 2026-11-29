@@ -14,12 +14,11 @@
     dill:    { id: 'dill', small: true, hair: 7, cloth: 14, hairStyle: 'short' },
     atticus: { id: 'atticus', hair: 1, cloth: 2, vest: 7, legs: 3 },
     cal:     { id: 'cal', skirt: true, apron: true, hair: 3, skin: 15, cloth: 14, hairStyle: 'bun' },
-    scout_hat: { id: 'scout_hat', kid: true, hair: 10, cloth: 12, legs: 12, straps: true, hairStyle: 'short', hat: true },
     steph:   { id: 'steph', skirt: true, hair: 15, cloth: 4, hairStyle: 'long' }
   };
 
   /* ---------------- tile properties ---------------- */
-  G.SOLID = new Set('tpfrwnDRWNMZGcbi#kPTSAYyKXxogHLl%12'.split(''));
+  G.SOLID = new Set('tpfrwnDRWNMZGcbi#kPTSAYyKXxogHLl%12Jj'.split(''));
   G.ENCOUNTER = new Set([',']);
 
   /* ---------------- maps ---------------- */
@@ -87,8 +86,8 @@
       '%x::::::::o%',
       '%X::::::::o%',
       '%x::uuuu:H:%',
-      '%X::uuuu:::%',
-      '%::::::::::%',
+      '%X::uuuu::J%',
+      '%:::::::::j%',
       '%:g:::::::L%',
       '%:::::::::l%',
       '%%%%%EE%%%%%'
