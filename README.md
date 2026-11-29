@@ -18,7 +18,7 @@ Open `mockingbird.html` in any modern browser (or open `index.html` and pick the
 
 Movement: a tap moves exactly one tile. Pressing a new direction turns Scout in place first; hold to keep walking. Teleporting triggers nothing on arrival (no doors, scenes or scraps).
 
-On a phone or tablet, touch controls appear: the screen on top and the controls below in portrait, or a big screen with controls at the sides in landscape. Tap the gear to drag the controls where your hands want them and resize them; your layout is saved on that device. Progress saves to the browser (use Save in the menu; it also autosaves).
+On a phone or tablet, touch controls appear (a thumb stick, large A and B buttons, MENU): the screen on top and the controls below in portrait, or a big screen with controls at the sides in landscape. Tap the gear to drag the controls where your hands want them and resize them; your layout is saved on that device. Progress saves to the browser (use Save in the menu; it also autosaves).
 
 ## Dialog styles
 

@@ -1,6 +1,8 @@
 /* pad.js - ENGINE. Touch controls for phones and tablets, the same for every story.
-   Portrait: the screen sits at the top and the controls below it, like a handheld.
+   Portrait: the screen sits at the top and the controls below it.
    Landscape: a big screen in the middle with the controls on either side.
+   Movement is a thumb stick (push it any way, slide without lifting); A and B are large and sit where
+   the right thumb rests. The layout is for comfort, not for looking like a handheld.
    The player can rearrange the controls for their own hands (the gear button): drag to move, pick one and
    use - and + to resize, then DONE. The layout is saved on the device, separately for portrait and
    landscape, and becomes the default from then on.
@@ -12,15 +14,15 @@
   const coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
   if (!coarse && !/[?&]pad=1\b/.test(location.search)) return;
 
-  const KEY = 'gamekid-lab-pad-v1';
+  const KEY = 'gamekid-lab-pad-v2';
   const cv = document.getElementById('screen');
   const old = document.getElementById('pad'); if (old) old.remove();          // the page's plain built-in pad
 
   /* where each control sits: x, y = its centre as a fraction of the screen's width and height;
      s = its size as a fraction of the screen's shorter side */
   const DEFAULTS = {
-    portrait:  { dpad: { x: 0.25, y: 0.74, s: 0.42 }, a: { x: 0.85, y: 0.69, s: 0.20 }, b: { x: 0.64, y: 0.78, s: 0.20 }, start: { x: 0.50, y: 0.93, s: 0.15 } },
-    landscape: { dpad: { x: 0.12, y: 0.60, s: 0.40 }, a: { x: 0.93, y: 0.50, s: 0.20 }, b: { x: 0.83, y: 0.74, s: 0.20 }, start: { x: 0.90, y: 0.14, s: 0.13 } }
+    portrait:  { dpad: { x: 0.25, y: 0.79, s: 0.44 }, a: { x: 0.79, y: 0.76, s: 0.29 }, b: { x: 0.60, y: 0.90, s: 0.23 }, start: { x: 0.50, y: 0.52, s: 0.15 } },
+    landscape: { dpad: { x: 0.12, y: 0.60, s: 0.44 }, a: { x: 0.89, y: 0.50, s: 0.28 }, b: { x: 0.815, y: 0.84, s: 0.22 }, start: { x: 0.94, y: 0.10, s: 0.13 } }
   };
   const clone = o => JSON.parse(JSON.stringify(o));
   let layouts = clone(DEFAULTS);
@@ -37,14 +39,9 @@
     '.gk-c{transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;background:#8a82c4;border:2px solid #231f45}',
     '.gk-round{border-radius:50%}.gk-pill{border-radius:999px;font-size:11px}',
     '.gk-c.on{background:#e6dcf5;color:#231f45}',
-    '.gk-dpad{background:none;border:none}',
-    '.gk-dpad i{position:absolute;background:#8a82c4;border:2px solid #231f45;display:flex;align-items:center;justify-content:center;font-style:normal}',
-    '.gk-dpad i.on{background:#e6dcf5;color:#231f45}',
-    '.gk-dpad .u{left:33.3%;top:0;width:33.4%;height:36%;border-radius:8px 8px 0 0}',
-    '.gk-dpad .d{left:33.3%;bottom:0;width:33.4%;height:36%;border-radius:0 0 8px 8px}',
-    '.gk-dpad .l{left:0;top:33.3%;width:36%;height:33.4%;border-radius:8px 0 0 8px}',
-    '.gk-dpad .r{right:0;top:33.3%;width:36%;height:33.4%;border-radius:0 8px 8px 0}',
-    '.gk-dpad .m{left:33.3%;top:33.3%;width:33.4%;height:33.4%;background:#8a82c4;border:none;position:absolute}',
+    '.gk-stick{border-radius:50%;background:rgba(138,130,196,.35);border:2px solid #8a82c4}',
+    '.gk-stick i{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23% 0 0 -23%;border-radius:50%;background:#8a82c4;border:2px solid #231f45;box-sizing:border-box}',
+    '.gk-stick.on i{background:#e6dcf5}',
     '#gk-gear{right:6px;bottom:6px;width:34px;height:34px;border-radius:8px;background:#231f45;border:2px solid #8a82c4;display:flex;align-items:center;justify-content:center;font-size:18px;opacity:.75}',
     '#gk-bar{left:50%;top:8px;transform:translateX(-50%);display:none;gap:6px;background:#231f45;border:2px solid #8a82c4;border-radius:10px;padding:6px;align-items:center;white-space:nowrap;font-size:13px}',
     '#gk-bar b{display:inline-block;padding:8px 10px;border-radius:6px;background:#8a82c4}',
@@ -57,7 +54,7 @@
 
   const pad = document.createElement('div'); pad.id = 'gk-pad';
   pad.innerHTML =
-    '<div class="gk-c gk-dpad" data-k="dpad"><i class="u">&#9650;</i><i class="l">&#9664;</i><i class="m"></i><i class="r">&#9654;</i><i class="d">&#9660;</i></div>' +
+    '<div class="gk-c gk-stick" data-k="dpad"><i></i></div>' +
     '<div class="gk-c gk-round" data-k="b">B</div><div class="gk-c gk-round" data-k="a">A</div>' +
     '<div class="gk-c gk-pill" data-k="start">MENU</div>' +
     '<div id="gk-gear" title="Arrange the controls">&#9881;</div>' +
@@ -96,24 +93,33 @@
     });
     ['pointerup', 'pointercancel'].forEach(ev => el.addEventListener(ev, e => { e.preventDefault(); el.classList.remove('on'); G.input.release(src); }));
   });
-  /* the direction pad is one surface: slide a thumb around it to change direction without lifting */
+  /* the thumb stick: push it any way and the hero goes that way; slide to turn without lifting */
   (function () {
-    const el = ctl.dpad, arms = { up: el.querySelector('.u'), down: el.querySelector('.d'), left: el.querySelector('.l'), right: el.querySelector('.r') };
-    let cur = null;
+    const el = ctl.dpad, knob = el.querySelector('i');
+    let cur = null, active = false;
     function set(dir) {
       if (dir === cur) return;
-      if (cur) { G.input.release('t:dpad'); arms[cur].classList.remove('on'); }
+      if (cur) G.input.release('t:dpad');
       cur = dir;
-      if (cur) { G.input.press('t:dpad', cur); arms[cur].classList.add('on'); }
+      if (cur) G.input.press('t:dpad', cur);
     }
     function at(e) {
-      const r = el.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
-      if (Math.hypot(dx, dy) < r.width * 0.12) return set(null);                       // a small dead spot in the middle
+      const r = el.getBoundingClientRect(), R = r.width / 2;
+      let dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R);
+      const d = Math.hypot(dx, dy), max = R * 0.55;
+      if (d > max) { dx *= max / d; dy *= max / d; }
+      knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      if (d < R * 0.2) return set(null);                                              // resting in the middle
       set(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'));
     }
-    el.addEventListener('pointerdown', e => { e.preventDefault(); if (editing) return; try { el.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } at(e); });
-    el.addEventListener('pointermove', e => { if (!editing && (cur !== null || e.buttons)) at(e); });
-    ['pointerup', 'pointercancel'].forEach(ev => el.addEventListener(ev, e => { e.preventDefault(); set(null); }));
+    function end() { active = false; el.classList.remove('on'); knob.style.transform = ''; set(null); }
+    el.addEventListener('pointerdown', e => {
+      e.preventDefault(); if (editing) return;
+      try { el.setPointerCapture(e.pointerId); } catch (x) { /* fine */ }
+      active = true; el.classList.add('on'); at(e);
+    });
+    el.addEventListener('pointermove', e => { if (active && !editing) at(e); });
+    ['pointerup', 'pointercancel'].forEach(ev => el.addEventListener(ev, e => { e.preventDefault(); end(); }));
   })();
 
   /* ---------- arranging the controls ---------- */
