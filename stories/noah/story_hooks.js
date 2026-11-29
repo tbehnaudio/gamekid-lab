@@ -41,14 +41,14 @@
   S.afterIntro = async function () {
     await G.say('Move: arrows or WASD. Talk and look: Z or Space.');
     await G.say('Back: X. Menu: Esc or M. Testing: click anywhere to teleport.');
-    await G.say('GOAL: Morning. Find your wife by the tent.');
+    await G.say('Morning. My wife would be up, by our tent.');
   };
 
   /* ================= things Noah is carrying (shown in the BAG) ================= */
   S.carried = function () {
     const f = G.S.flags, out = [];
     if (f.water === 1) out.push({ name: 'WATER JAR', text: 'A clay jar, full and cold from the well.' });
-    if (f.sheaf === 1 && !f.done) out.push({ name: 'FIRST SHEAF', text: 'The first sheaf of this year\'s grain, bound with a twist of straw.' });
+    if (f.sheaf === 1 && !f.done) out.push({ name: 'FIRST GRAIN', text: 'The first bundle of this year\'s grain, tied with a twist of straw. It goes to the altar on the hill.' });
     return out;
   };
 
