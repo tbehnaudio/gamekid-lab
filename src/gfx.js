@@ -73,6 +73,7 @@
         p.rect(6, top, 4, 1, AM); p.rect(3, top + 1, 10, 1, IN);
       }
     }
+    if (o.paint) o.paint(p, dir, f, { top, bodyY, kid, small });   // a story may draw its own extras (habit, mask...)
   }
   const spriteCache = {};
   G.sprite = function (style, dir, f) {

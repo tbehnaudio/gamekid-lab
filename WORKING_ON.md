@@ -7,6 +7,7 @@ Add a line when you begin, delete it when your branch is merged.
 |-----|--------|--------------|---------|
 | (example) Tom | tom/audio-tweaks | src/audio.js | 2026-11-28 |
 | Tyler | tyler/wimpy-kid | NEW folder stories/wimpy/ + wimpy.html; small edits to index.html, README, DESIGN | 2026-11-28 |
+| Tyler | tyler/chili-story | NEW folder stories/chili/ + chili.html; tiny edits: src/gfx.js (paint hook), index.html, README | 2026-11-28 |
 
 Rules of thumb:
 - Two people in the same file is fine if you touch different parts. Say so in the Area column.
