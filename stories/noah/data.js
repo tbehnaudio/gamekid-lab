@@ -37,10 +37,10 @@
   G.GATE = { x: 20, y: 10 };
   /* things Noah can find and keep. Each quietly points ahead to the rest of the story. */
   G.KEEPSAKES = [
-    { id: 'leaf',    x: 15, y: 5,  name: 'OLIVE LEAF',    text: 'A fresh green leaf from the old olive tree. I tucked it in my sash.' },
-    { id: 'feather', x: 11, y: 4,  name: 'DOVE FEATHER',  text: 'A dove\'s feather, soft and gray-white. They nest above the hill path.' },
-    { id: 'stone',   x: 12, y: 14, name: 'RIVER STONE',   text: 'A stone from the stream bank, worn smooth by water. It sits well in the hand.' },
-    { id: 'pitch',   x: 23, y: 14, name: 'LUMP OF PITCH', text: 'Black pitch, seeping up near the stream. Sticky, and it keeps water out of anything.' }
+    { id: 'leaf',    x: 15, y: 5,  name: 'OLIVE LEAF',    text: 'A green leaf from the old olive tree.' },
+    { id: 'feather', x: 11, y: 4,  name: 'DOVE FEATHER',  text: 'A dove\'s feather, soft and gray-white.' },
+    { id: 'stone',   x: 12, y: 14, name: 'RIVER STONE',   text: 'A stream stone, worn smooth by water.' },
+    { id: 'pitch',   x: 23, y: 14, name: 'LUMP OF PITCH', text: 'Black pitch. Sticky, and it keeps water out.' }
   ];
   function buildHome() {
     const W = 26, H = 18, m = grid(W, H, '.');
@@ -74,73 +74,73 @@
     const f = F();
     if (!f.wife) {
       await say('You were up before the sun again.', { name: NAME.W });
-      await say('I walk better before the day gets loud.', { name: NAME.N });
-      await say('The jar is empty. Would you draw water from the well?', { name: NAME.W });
+      await say('The quiet is good for walking.', { name: NAME.N });
+      await say('The jar is empty. Would you fill it?', { name: NAME.W });
       f.wife = true; G.unlock('family');
-      await say('The well is east of the path. I took up the jar.');
+      await say('I took the jar to the well.');
     } else if (f.water === 0) {
-      await say('The well is just east of the path. Mind the rope, it is fraying.', { name: NAME.W });
+      await say('The well is east of the path.', { name: NAME.W });
     } else if (f.water === 1) {
-      await say('Thank you. Set it here in the shade.', { name: NAME.W });
+      await say('Thank you. Set it in the shade.', { name: NAME.W });
       f.water = 2;
       if (f.shem && f.ham && f.japheth) { await sonsDone(); return; }
-      await say('The boys are at their work. Go and see them. They listen to you.', { name: NAME.W });
-      await say('Shem would be in the field, Ham at the pen, Japheth by the far trees.');
+      await say('Go see the boys. They listen to you.', { name: NAME.W });
+      await say('Shem is in the field. Ham is at the pen. Japheth is by the trees.');
       G.autosave();
     } else if (!f.done) {
-      await say('Five hundred years and more, and you still walk up that hill every evening.', { name: NAME.W });
+      await say('Every evening, up that hill.', { name: NAME.W });
       await say('It is where I hear best.', { name: NAME.N });
     } else {
-      await say('You look as if the ground moved under you. Sit. Tell me all of it.', { name: NAME.W });
+      await say('You look shaken. Sit. Tell me.', { name: NAME.W });
     }
   }
 
   async function shemTalk() {
     const f = F();
     if (!f.shem) {
-      await say('Father. The grain is ready, what is left of it.', { name: NAME.S });
-      await say('Men came in the night and stripped the far rows. Nobody will speak against them.', { name: NAME.S });
-      await say('Then we will cut what is ours, and take nothing that is not.', { name: NAME.N });
+      await say('The grain is ready. What is left of it.', { name: NAME.S });
+      await say('Men stripped the far rows last night. No one stops them.', { name: NAME.S });
+      await say('We cut what is ours. Nothing more.', { name: NAME.N });
       f.shem = true; G.unlock('world');
       await sonsDone();
     } else if (f.sheaf === 1) {
-      await say('The first grain is yours to carry up. It always has been.', { name: NAME.S });
+      await say('The first grain is yours to carry.', { name: NAME.S });
     } else {
-      await say('I will have this field in before the heat.', { name: NAME.S });
+      await say('I will finish before the heat.', { name: NAME.S });
     }
   }
   async function hamTalk() {
     const f = F();
     if (!f.ham) {
-      if (f.ewe === 2) await say('You brought her back before I had even told you. The gate rail went in the night.', { name: NAME.H });
+      if (f.ewe === 2) await say('You already caught her! The gate rail broke last night.', { name: NAME.H });
       else {
-        await say('All but one, Father. The gate rail snapped in the night, and the old ewe walked out.', { name: NAME.H });
-        await say('Do not chase her. Walk at her and she goes the other way. Steer her through the gate.', { name: NAME.H });
+        await say('All but one. The gate broke and the old ewe got out.', { name: NAME.H });
+        await say('Walk at her and she moves away. Steer her to the gate.', { name: NAME.H });
       }
-      await say('Down the valley, a broken gate means an empty pen by morning. Here it is only a gate.', { name: NAME.H });
+      await say('In the valley she would be stolen by now.', { name: NAME.H });
       await say('Then we mend it. Japheth has rails cut.', { name: NAME.N });
       f.ham = true; G.unlock('world');
       await sonsDone();
     } else if (f.ewe < 2) {
-      await say('Walk toward her and she moves away. Come at her from the side you do not want her to go.', { name: NAME.H });
+      await say('She moves away from you. Come at her from the far side.', { name: NAME.H });
     } else if (f.gate < 3) {
-      await say('She is in. Three rails from Japheth\'s stack and that gate will hold.', { name: NAME.H });
+      await say('She is in. Now three rails from Japheth.', { name: NAME.H });
     } else {
-      await say('That will hold. You fit a rail better than any of us.', { name: NAME.H });
+      await say('That will hold. Good work.', { name: NAME.H });
     }
   }
   async function japhethTalk() {
     const f = F();
     if (!f.japheth) {
-      await say('Good straight wood today. I kept to the trees coming home.', { name: NAME.J });
-      await say('There was fighting on the road again. I did not see who started it.', { name: NAME.J });
-      await say('It hardly matters who starts it any more. Stack it dry, son.', { name: NAME.N });
+      await say('Good straight wood today.', { name: NAME.J });
+      await say('There was fighting on the road again.', { name: NAME.J });
+      await say('There always is now. Stack it dry, son.', { name: NAME.N });
       f.japheth = true; G.unlock('world');
       await sonsDone();
     } else if (f.ham && f.gate + f.wood < 3) {
-      await say('For the gate? Take what you need from the stack. I cut them all one length.', { name: NAME.J });
+      await say('For the gate? Take three from the stack.', { name: NAME.J });
     } else {
-      await say('I could build anything out of this. Tell me what, and I will.', { name: NAME.J });
+      await say('I could build anything with this.', { name: NAME.J });
     }
   }
   /* when all three sons have been seen, Shem hands over the first grain of the harvest */
@@ -149,22 +149,22 @@
     if (!(f.shem && f.ham && f.japheth) || f.sheaf) return;
     if (f.water < 2 || f.ewe < 2 || f.gate < 3) return;
     f.sheaf = 1;
-    await say('The water was drawn, the flock was whole, the gate was sound, and the day was going.');
-    await say('Shem had tied up the first bundle of grain from the harvest. He put it in my arms.');
-    await say('Each year I carry the first of it up the hill, to the altar. It was time.');
+    await say('The day\'s work was done.');
+    await say('Shem handed me the first grain of the harvest.');
+    await say('It goes to the altar on the hill.');
     G.autosave();
   }
 
   async function shemwTalk() {
-    await say('The water is sweet today. Some days it tastes of ash from the valley.', { name: NAME.SW });
+    await say('The water is sweet today. Some days it tastes of ash.', { name: NAME.SW });
     G.unlock('family');
   }
   async function hamwTalk() {
-    await say('I am keeping the little fire in. It is the only quiet one for a day\'s walk.', { name: NAME.HW });
+    await say('Ours is the only quiet fire for miles.', { name: NAME.HW });
     G.unlock('family');
   }
   async function japhwTalk() {
-    await say('My mother\'s house stopped singing years ago. I came here and found it again.', { name: NAME.JW });
+    await say('No one sings in the valley now. Here we still do.', { name: NAME.JW });
     G.unlock('family');
   }
 
@@ -182,10 +182,10 @@
     if (carried) { await G.fadeOut(); e.tx = G.GATE.x; e.ty = G.GATE.y + 1; e.dir = 'down'; await G.fadeIn(); }
     else { await G.walk(e, 'd'); e.dir = 'down'; }
     f.ewe = 2;
-    await say(carried ? 'She had nowhere left to go. I got my arms around her and carried her home.' : 'She trotted in through the gate as if it had been her own idea.');
-    await say('Every creature will go where it is led, if you are patient about it.');
-    if (!f.ham) await say('Ham would know how she got out. He is by the pen.');
-    else await say('Now the gate. Japheth keeps cut rails stacked by the far trees.');
+    await say(carried ? 'Cornered. I carried her home.' : 'She trotted in as if it were her idea.');
+    await say('A creature goes where it is led, with patience.');
+    if (!f.ham) await say('Ham will know how she got out.');
+    else await say('Now the gate. Japheth has rails by the far trees.');
     G.autosave();
   }
   /* called after every step Noah takes */
@@ -204,7 +204,7 @@
     return false;                                                       // cornered: she stands, and Z catches her
   };
   async function eweTalk() {
-    if (F().ewe === 2) { await say('The old ewe, back where she belongs. She does not look sorry.'); return; }
+    if (F().ewe === 2) { await say('The old ewe. She does not look sorry.'); return; }
     await eweHome(true);
   }
 
@@ -213,8 +213,8 @@
     { id: 'shem',    map: 'home', x: 17, y: 6,  dir: 'right', style: 'shem',    talk: shemTalk },
     { id: 'ham',     map: 'home', x: 22, y: 9,  dir: 'left',  style: 'ham',     talk: hamTalk },
     { id: 'ewe',     map: 'home', x: 14, y: 13, dir: 'left',  style: 'ewe',     talk: eweTalk },
-    { id: 'japheth', map: 'home', x: 22, y: 3,  dir: 'up',    style: 'japheth', talk: japhethTalk },
-    { id: 'shemw',   map: 'home', x: 12, y: 11, dir: 'up',    style: 'shemw',   talk: shemwTalk },
+    { id: 'japheth', map: 'home', x: 22, y: 3,  dir: 'down',  style: 'japheth', talk: japhethTalk },
+    { id: 'shemw',   map: 'home', x: 12, y: 11, dir: 'right', style: 'shemw',   talk: shemwTalk },
     { id: 'hamw',    map: 'home', x: 4,  y: 13, dir: 'down',  style: 'hamw',    talk: hamwTalk },
     { id: 'japhw',   map: 'home', x: 15, y: 6,  dir: 'left',  style: 'japhw',   talk: japhwTalk }
   ];
@@ -250,48 +250,48 @@
   const O = G.OBJECTS = {};
   O['home:13,10'] = async () => {
     const f = F();
-    if (!f.wife) { await say('The well. My father\'s father dug it. The rope is fraying.'); return; }
+    if (!f.wife) { await say('The well. My grandfather dug it.'); return; }
     if (f.water === 0) {
       G.audio.sfx('rustle');
-      await say('I let the jar down and drew it up heavy. Cold, and clear to the bottom.');
+      await say('I drew the jar up full. Cold and clear.');
       f.water = 1;
-      await say('She would be waiting on it. I started back to the tent.');
+      await say('Back to the tent with it.');
     } else {
       await say('The well. It has never once run dry.');
     }
   };
-  O['home:4,6'] = () => say('Our tent. The flap is tied back to let the morning in.');
-  O['home:3,12'] = () => say('My sons\' tents. There is always something half mended outside.');
-  [[18, 11], [21, 11], [22, 12]].forEach(([x, y]) => { O['home:' + x + ',' + y] = () => say('One of our ewes. She looks at me as if I owe her something.'); });
-  for (let x = 17; x <= 23; x++) [10, 13].forEach(y => { if (!(x === G.GATE.x && y === G.GATE.y)) O['home:' + x + ',' + y] = () => say('The pen. Ham mends this fence more often than he should have to.'); });
+  O['home:4,6'] = () => say('Our tent, open to the morning.');
+  O['home:3,12'] = () => say('My sons\' tents.');
+  [[18, 11], [21, 11], [22, 12]].forEach(([x, y]) => { O['home:' + x + ',' + y] = () => say('One of our ewes.'); });
+  for (let x = 17; x <= 23; x++) [10, 13].forEach(y => { if (!(x === G.GATE.x && y === G.GATE.y)) O['home:' + x + ',' + y] = () => say('The pen. Ham keeps it mended.'); });
   /* the wood stack: once Ham has told you about the gate, take rails one at a time */
   O['home:23,2'] = async () => {
     const f = F();
-    if (!f.ham || f.gate + f.wood >= 3) { await say('Japheth\'s wood, cut and stacked. He has an eye for a straight trunk.'); return; }
+    if (!f.ham || f.gate + f.wood >= 3) { await say('Japheth\'s wood, cut and stacked.'); return; }
     f.wood++;
     G.audio.sfx('bump');
-    await say(['I chose a rail and sighted down it. Straight.', 'A second, the same length as the first.', 'A third. Three rails for three gaps.'][f.gate + f.wood - 1]);
+    await say(['One rail. Straight.', 'A second, the same length.', 'A third. That is enough.'][f.gate + f.wood - 1]);
     G.toast('RAILS ' + f.wood);
   };
   /* the gate: a first taste of building. Fit one rail at a time and watch it go up. */
   O['home:' + G.GATE.x + ',' + G.GATE.y] = async () => {
     const f = F();
-    if (f.gate === 3) { await say('The gate. Three new rails, pegged tight. It will hold.'); return; }
+    if (f.gate === 3) { await say('The gate. It will hold.'); return; }
     if (G.player.ty > G.GATE.y) { await say('Better to mend it from outside the pen.'); return; }
-    if (f.ewe < 2) { await say('The gate rail is snapped clean through. No use mending it while she is still out.'); return; }
-    if (f.wood <= 0) { await say(f.gate ? 'I need another rail from Japheth\'s stack.' : 'It needs three good rails. Japheth keeps wood stacked by the far trees.'); return; }
+    if (f.ewe < 2) { await say('The rail is snapped. First, the ewe.'); return; }
+    if (f.wood <= 0) { await say(f.gate ? 'I need another rail from Japheth\'s stack.' : 'It needs three rails. Japheth has wood by the far trees.'); return; }
     f.wood--; f.gate++;
     G.map.t[G.GATE.y][G.GATE.x] = '12H'[f.gate - 1];
     G.audio.sfx('bump');
-    await say(['I set the bottom rail in its notches and pegged it.', 'The middle rail. I measured it against the gap before I cut.', 'The top rail. Every piece to its place, and it closed true.'][f.gate - 1]);
+    await say(['The bottom rail, pegged.', 'The middle rail. Measured, then cut.', 'The top rail. It closed true.'][f.gate - 1]);
     if (f.gate === 3) {
-      await say('It is good work, making a thing exactly as it ought to be.');
+      await say('A thing made exactly as it should be. Good.');
       G.autosave();
       await sonsDone();
     }
   };
-  [[20, 1], [21, 1], [20, 2], [21, 2], [3, 9], [14, 5]].forEach(([x, y]) => { O['home:' + x + ',' + y] = () => say('An olive tree. Older than I am, and I am not young.'); });
-  for (let x = 1; x <= 24; x++) if (x !== 7) O['home:' + x + ',15'] = () => say('The stream. Past it the road runs down to the valley. I do not go that way without need.').then(() => G.unlock('world'));
+  [[20, 1], [21, 1], [20, 2], [21, 2], [3, 9], [14, 5]].forEach(([x, y]) => { O['home:' + x + ',' + y] = () => say('An olive tree. Older than I am.'); });
+  for (let x = 1; x <= 24; x++) if (x !== 7) O['home:' + x + ',15'] = () => say('The stream. Past it, the road to the valley.').then(() => G.unlock('world'));
 
   /* the altar: before the grain it is a place to look at; with the grain it is the end of the chapter */
   O['home:10,1'] = async () => {
@@ -299,7 +299,7 @@
     if (f.done) { await say('The altar. I can still hear it.'); return; }
     if (!f.sheaf) {
       await say('The altar. Unhewn stones, stacked by hand.');
-      await say('I come up here most evenings. I do not always have words.');
+      await say('I come here most evenings.');
       G.unlock('walk');
       return;
     }
@@ -312,19 +312,19 @@
      replace these lines later (see DESIGN.md: quotes are rare, and this is one of the key moments). */
   G.scenes.word = async function () {
     const f = F();
-    await say('I laid the first grain of the harvest on the stones.');
-    await say('Down the valley there was smoke again. There is always smoke now.');
+    await say('I laid the first grain on the stones.');
+    await say('Smoke in the valley again.');
     G.unlock('walk');
     await G.fadeOut();
     G.audio.stop();
     await G.wait(40);
     await G.fadeIn();
     await say('Then God spoke to me.');
-    await say('I have seen it all. The earth is filled with violence because of them.', { name: NAME.G });
+    await say('The earth is filled with violence.', { name: NAME.G });
     await say('I am going to bring it to an end.', { name: NAME.G });
     await say('Make yourself an ark.', { name: NAME.G });
-    await say('I did not answer. I do not think I could have.');
-    await say('I only knew that I would do it.');
+    await say('I did not answer.');
+    await say('I only knew I would do it.');
     f.done = true;
     G.unlock('word'); G.unlock('noah');
     G.autosave();

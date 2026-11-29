@@ -1,0 +1,12 @@
+{
+  "name": "gamekid-lab",
+  "short_name": "gamekid",
+  "description": "One engine, several stories.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#231f45",
+  "theme_color": "#231f45",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

@@ -34,4 +34,26 @@
   TP['2'] = p => { TP['1'](p); p.rect(1, 7, 14, 2, WN); p.rect(1, 9, 14, 1, IN); };                                            // two
   TP['H'] = p => { TP['2'](p); p.rect(1, 3, 14, 2, WN); p.rect(1, 5, 14, 1, IN); p.px(3, 4, AM); p.px(12, 8, AM); p.px(3, 12, AM); }; // three, pegged
   G.addTiles(TP);
+
+  /* ================= ITEMS (8x8 icons) ================= */
+  G.defineItems({
+    jar:     { name: 'WATER JAR',     icon: p => { p.rect(2, 0, 4, 1, IN); p.rect(3, 1, 2, 1, WN); p.rect(1, 2, 6, 6, IN); p.rect(2, 3, 4, 4, AM); p.rect(2, 3, 4, 1, SK); p.px(2, 5, PE); } },
+    rail:    { name: 'RAIL',          icon: p => { p.rect(0, 2, 8, 4, IN); p.rect(0, 3, 8, 2, WN); p.rect(1, 3, 3, 1, AM); p.px(6, 4, AM); } },
+    grain:   { name: 'FIRST GRAIN',   icon: p => { [1, 3, 5].forEach(x => { p.rect(x, 1, 1, 6, AM); p.rect(x, 0, 2, 2, BT); }); p.rect(0, 5, 7, 1, WN); p.rect(2, 6, 3, 2, AM); } },
+    leaf:    { name: 'OLIVE LEAF',    hold: false, icon: p => { p.rect(2, 1, 4, 5, EM); p.rect(1, 2, 6, 3, EM); p.rect(3, 2, 1, 4, MT); p.px(3, 6, WN); p.px(3, 7, WN); } },
+    feather: { name: 'DOVE FEATHER',  hold: false, icon: p => { p.rect(3, 0, 3, 5, CR); p.rect(2, 1, 1, 4, LV); p.rect(6, 1, 1, 3, LV); p.rect(4, 1, 1, 6, LV); p.px(4, 7, IN); } },
+    stone:   { name: 'RIVER STONE',   hold: false, icon: p => { p.disc(4, 4, 3, IN); p.disc(4, 4, 2, LV); p.px(3, 3, CR); } },
+    pitch:   { name: 'LUMP OF PITCH', hold: false, icon: p => { p.disc(4, 4, 3, IN); p.px(3, 3, AY); p.px(5, 5, AY); p.px(4, 2, PW); } }
+  });
+
+  /* ================= NOAH, seen from behind (24x24, for the engine's battle screen) ================= */
+  G.noahBack = function () {
+    if (G._nb) return G._nb;
+    const c = G.makeCanvas(24, 24), p = c.p;
+    p.disc(12, 8, 7, IN); p.disc(12, 8, 6, LV);            // gray hair
+    p.rect(10, 14, 4, 2, PE);                              // neck
+    p.rect(3, 15, 18, 9, IN); p.rect(4, 16, 16, 8, SA);    // shoulders and robe
+    p.rect(11, 16, 2, 8, AM);                              // sash down the back
+    G._nb = c.c; return G._nb;
+  };
 })();

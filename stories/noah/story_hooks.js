@@ -54,24 +54,33 @@
   /* ================= new game narration (Noah's own voice; Genesis 6:5-9) ================= */
   S.intro = async function () {
     await G.say('The world I was born into had gone wrong.');
-    await G.say('It was not one great evil. It was every heart, bent a little further each year.');
-    await G.say('I had a wife, three sons and their wives, a field, and a flock.');
-    await G.say('And I walked with God. It was the one thing I knew how to do.');
+    await G.say('Every heart bent a little further each year.');
+    await G.say('I had my family, a field and a flock.');
+    await G.say('And I walked with God.');
   };
   S.afterIntro = async function () {
     await G.say('Move: arrows or WASD. Talk and look: Z or Space.');
     await G.say('Back: X. Menu: Esc or M. Testing: click anywhere to teleport.');
-    await G.say('Morning. My wife would be up, by our tent.');
+    await G.say('Morning. My wife is by our tent.');
   };
 
   /* ================= things Noah is carrying (shown in the BAG) ================= */
+  S.hud = true;                                     // show carried items as icons in the corner
   S.carried = function () {
     const f = G.S.flags, out = [];
-    if (f.water === 1) out.push({ name: 'WATER JAR', text: 'A clay jar, full and cold from the well.' });
-    if (f.wood > 0) out.push({ name: 'RAILS x' + f.wood, text: 'Fence rails from Japheth\'s stack, all cut to one length.' });
-    G.KEEPSAKES.forEach(k => { if (G.S.found.includes(k.id)) out.push({ name: k.name, text: k.text }); });
-    if (f.sheaf === 1 && !f.done) out.push({ name: 'FIRST GRAIN', text: 'The first bundle of this year\'s grain, tied with a twist of straw. It goes to the altar on the hill.' });
+    if (f.water === 1) out.push({ item: 'jar', name: 'WATER JAR', text: 'A clay jar of cold well water.' });
+    if (f.wood > 0) out.push({ item: 'rail', count: f.wood, name: 'RAILS x' + f.wood, text: 'Fence rails, all cut to one length.' });
+    if (f.sheaf === 1 && !f.done) out.push({ item: 'grain', name: 'FIRST GRAIN', text: 'The first grain of the harvest, for the altar.' });
+    G.KEEPSAKES.forEach(k => { if (G.S.found.includes(k.id)) out.push({ item: k.id, name: k.name, text: k.text }); });
     return out;
+  };
+  /* what Noah has in his hands right now; the engine draws it on him. Others hold things too. */
+  S.holding = function () {
+    const f = G.S.flags;
+    G.npc('wife').holding = f.water === 2 ? 'jar' : null;
+    G.npc('japheth').holding = 'rail';
+    G.npc('shem').holding = f.sheaf ? null : 'grain';
+    return f.water === 1 ? 'jar' : f.wood > 0 ? 'rail' : (f.sheaf === 1 && !f.done) ? 'grain' : null;
   };
 
   /* ================= not used in Chapter 1, but the engine may ask ================= */

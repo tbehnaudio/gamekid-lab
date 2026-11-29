@@ -155,6 +155,28 @@
     return spriteCache[key];
   };
 
+  /* ================= ITEMS: one shared list, for any story =================
+     G.defineItems({ jar: { name: 'WATER JAR', icon: p => {...}, hold: true } })
+       name  what the player reads
+       icon  paints the item on an 8x8 canvas (same painter as tiles: p.rect, p.px, p.disc)
+       hold  true (the default) if it shows in a character's hands when held
+     Anything with an id in G.items can be: listed by a story's carried() as { item: id, count },
+     shown in the corner of the screen as an icon, and held by any character (entity.holding = id).
+     Items are plain data on purpose: a save, another story, or one day a server can name them by id. */
+  G.items = {};
+  G.defineItems = function (defs) {
+    Object.keys(defs).forEach(id => { G.items[id] = Object.assign({ id, name: id.toUpperCase(), hold: true }, defs[id]); });
+  };
+  const iconCache = {};
+  G.itemIcon = function (id) {
+    if (!iconCache[id]) {
+      const s = G.makeCanvas(8, 8), it = G.items[id];
+      if (it && it.icon) it.icon(s.p); else { s.p.rect(1, 1, 6, 6, IN); s.p.rect(2, 2, 4, 4, CR); }
+      iconCache[id] = s.c;
+    }
+    return iconCache[id];
+  };
+
   /* ================= ANIMALS (16x16), for any story =================
      G.animals.<kind>(p, dir, f, style) paints one. Use  G.animalStyle('squirrel')  as a character's style,
      or  G.animalStyle('squirrel', { coat: G.C.WN })  for another coat color. f: 0 standing, 1 and 2 walking.
