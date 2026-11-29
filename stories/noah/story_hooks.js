@@ -65,13 +65,22 @@
   };
 
   /* ================= things Noah is carrying (shown in the BAG) ================= */
+  S.hud = true;                                     // show carried items as icons in the corner
   S.carried = function () {
     const f = G.S.flags, out = [];
-    if (f.water === 1) out.push({ name: 'WATER JAR', text: 'A clay jar of cold well water.' });
-    if (f.wood > 0) out.push({ name: 'RAILS x' + f.wood, text: 'Fence rails, all cut to one length.' });
-    G.KEEPSAKES.forEach(k => { if (G.S.found.includes(k.id)) out.push({ name: k.name, text: k.text }); });
-    if (f.sheaf === 1 && !f.done) out.push({ name: 'FIRST GRAIN', text: 'The first grain of the harvest, for the altar.' });
+    if (f.water === 1) out.push({ item: 'jar', name: 'WATER JAR', text: 'A clay jar of cold well water.' });
+    if (f.wood > 0) out.push({ item: 'rail', count: f.wood, name: 'RAILS x' + f.wood, text: 'Fence rails, all cut to one length.' });
+    if (f.sheaf === 1 && !f.done) out.push({ item: 'grain', name: 'FIRST GRAIN', text: 'The first grain of the harvest, for the altar.' });
+    G.KEEPSAKES.forEach(k => { if (G.S.found.includes(k.id)) out.push({ item: k.id, name: k.name, text: k.text }); });
     return out;
+  };
+  /* what Noah has in his hands right now; the engine draws it on him. Others hold things too. */
+  S.holding = function () {
+    const f = G.S.flags;
+    G.npc('wife').holding = f.water === 2 ? 'jar' : null;
+    G.npc('japheth').holding = 'rail';
+    G.npc('shem').holding = f.sheaf ? null : 'grain';
+    return f.water === 1 ? 'jar' : f.wood > 0 ? 'rail' : (f.sheaf === 1 && !f.done) ? 'grain' : null;
   };
 
   /* ================= not used in Chapter 1, but the engine may ask ================= */
