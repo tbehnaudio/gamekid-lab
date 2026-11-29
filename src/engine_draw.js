@@ -27,6 +27,7 @@
 
   function drawWorld() {
     const m = G.map, P = G.player;
+    if (G.story.holding) P.holding = G.story.holding();        // the story says what the hero has in hand (an item id, or nothing)
     const px = P.tx * 16 + P.mx * P.prog, py = P.ty * 16 + P.my * P.prog;
     let cx = Math.round(px + 8 - 80), cy = Math.round(py + 8 - 72);
     cx = Math.max(0, Math.min(m.w * 16 - G.W, cx)); cy = Math.max(0, Math.min(m.h * 16 - G.H, cy));
@@ -42,12 +43,30 @@
     ents.forEach(e => {
       const ex = e.tx * 16 + e.mx * e.prog - cx, ey = e.ty * 16 + e.my * e.prog - cy;
       G.ctx.drawImage(G.sprite(e.style, e.dir, e.moving ? (e.leg ? 1 : 2) : 0), ex, ey);
+      /* whatever this character holds is drawn in its hands (hidden when its back is turned) */
+      const held = e.holding && G.items[e.holding];
+      if (held && held.hold !== false && e.dir !== 'up') {
+        const low = (e.style.kid || e.style.small) ? 2 : 0;
+        const hx = e.dir === 'left' ? ex - 1 : e.dir === 'right' ? ex + 9 : ex + 4;
+        G.ctx.drawImage(G.itemIcon(e.holding), hx, ey + 6 + low);
+      }
     });
     const fx = G.tpFx;
     if (fx && fx.t > 0) {
       const k = (fx.t >> 1) & 1, bx = fx.x * 16 - cx, by = fx.y * 16 - cy;
       G.rect(bx, by, 16, 1, k ? 3 : 0); G.rect(bx, by + 15, 16, 1, k ? 3 : 0);
       G.rect(bx, by, 1, 16, k ? 3 : 0); G.rect(bx + 15, by, 1, 16, k ? 3 : 0);
+    }
+    /* carried items as icons in the corner, for stories that turn it on (G.story.hud = true) */
+    if (G.story.hud && G.story.carried) {
+      let hx = 2;
+      G.story.carried().forEach(c => {
+        if (!c.item || !G.items[c.item]) return;
+        G.rect(hx, 2, 12, 12, 3); G.rect(hx + 1, 3, 10, 10, 0);
+        G.ctx.drawImage(G.itemIcon(c.item), hx + 2, 4);
+        hx += 13;
+        if (c.count > 1) { const t = 'x' + c.count; G.rect(hx - 1, 5, t.length * 6 + 2, 9, 0); G.text(t, hx, 6, 3); hx += t.length * 6 + 3; }
+      });
     }
   }
 
