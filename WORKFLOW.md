@@ -55,6 +55,15 @@ GitHub will say "This branch has conflicts." Nothing is lost. In GitHub Desktop:
 
 Or ask Claude to sort it out with you.
 
+## Restructures (moving, splitting or renaming files)
+
+These are the one thing that makes merges painful, so they get special handling:
+1. Put it on its own branch. Don't mix it with new features.
+2. Before you start, add a line to `WORKING_ON.md` saying it's a restructure, and tell the other person.
+3. Everyone merges their open pull requests first. Then the restructure goes in quickly.
+4. Once it's merged, everyone clicks **Fetch origin** and **Branch > Update from main**.
+5. In the same branch, update the file paths in `DESIGN.md` and `README.md`.
+
 ## Habits that keep merges easy
 
 - Small branches, merged quickly.
