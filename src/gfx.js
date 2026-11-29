@@ -75,6 +75,7 @@
         p.rect(6, top, 4, 1, AM); p.rect(3, top + 1, 10, 1, IN);
       }
     }
+    if (o.paint) o.paint(p, dir, f, { top, bodyY, kid, small });   // a story may draw its own extras (habit, mask...)
   }
   /* A more detailed person, for any story that wants it. It takes the same options as the plain painter
      above (hair, skin, cloth, legs, skirt, vest, apron, straps, hairStyle, kid, small) and adds
