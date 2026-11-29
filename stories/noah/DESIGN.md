@@ -39,6 +39,8 @@ Immersive and accurate, but personal, simple and unique.
   box).
 - The chapter plan is in `CHAPTER_GOALS.md`. Build chapters 1 and 2 first; keep the rest of the plan for later.
 - Every chapter needs a good fun part of its own.
+- Keep it simple. Don't overthink or overdo it. Only include what makes sense for Noah's real character
+  as the text gives it; if something has to be forced to fit, leave it out.
 
 ## Open questions (not decided yet)
 
@@ -56,3 +58,4 @@ Immersive and accurate, but personal, simple and unique.
 - 2026-11-28: You play Noah, and he has dialogue and an inner voice. It is a game adaptation: fun,
   big-picture and open, unfolding the story through play.
 - 2026-11-28: Chapter plan approved as a direction. Start with chapters 1 and 2 only. Each chapter should have a fun part.
+- 2026-11-28: Chapter 1 stays as first built (water, the sons, the first sheaf, the altar). Rule added: don't overdo it, and don't force anything that doesn't fit Noah's real character.
