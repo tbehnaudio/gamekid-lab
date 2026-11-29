@@ -1,5 +1,5 @@
 /* story_hooks.js - STORY (Squirrel Noir). What the engine asks the story for, plus this story's COLOR FILTER:
-   G.story.filter turns the finished frame into high-contrast black and white. Rain is drawn in normal colors
+   S.defaultFilter makes the frame soft black and white (src/filters.js). Rain is drawn in normal colors
    under the filter. (Hook names: see stories/mockingbird/story_hooks.js. The rest: data.js, story_cast.js,
    story_art.js, story_music.js, story_screens.js, story_rules.js, CHAPTERS.md.) */
 (function () {
@@ -13,17 +13,8 @@
   S.saveKey = 'squirrel-lab-save-v1';
   R.maxHp = () => 10;
 
-  /* ---- the filter: gray, with the contrast pushed hard ---- */
-  S.filter = {
-    name: 'noir',
-    pixel(r, g, b) {
-      const l = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-      const t = Math.max(0, Math.min(1, (l - 0.12) / 0.85));          // stretch the palette's range to 0..1
-      const v = 0.45 * t + 0.55 * (t * t * (3 - 2 * t));              // then an S-curve: deep shadows, bright highlights
-      const c = Math.round(v * 255);
-      return [c, c, c];
-    }
-  };
+  /* ---- the look: black and white by default. The player can change it with TWEAK on the menu page. ---- */
+  S.defaultFilter = 'noir';
 
   /* ---- rain, over the world and the title ---- */
   G.overlays.push(function drawRain() {

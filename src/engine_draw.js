@@ -161,11 +161,11 @@
     }
   }
 
-  /* A story may set G.story.filter = { name, pixel(r, g, b) -> [r, g, b] }. It is applied to the finished frame,
-     so every story keeps the same 16 colors and a story chooses how they are seen (e.g. black and white). */
+  /* The color filter (src/filters.js) is applied to the finished frame, so every story keeps the same 16 colors
+     and the story, or the player's TWEAK setting, chooses how they are seen (e.g. black and white). */
   let filterName = null; const filterCache = new Map();
   function applyFilter() {
-    const f = G.story.filter;
+    const f = G.activeFilter && G.activeFilter();
     if (!f || !G.ctx.getImageData) return;
     const img = G.ctx.getImageData(0, 0, G.W, G.H), d = img.data;
     if (!d || d.length < G.W * G.H * 4) return;
