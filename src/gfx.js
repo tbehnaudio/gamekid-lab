@@ -80,7 +80,7 @@
      above (hair, skin, cloth, legs, skirt, vest, apron, straps, hairStyle, kid, small) and adds
      beard: true, scarf: color (a head covering), trim: color (sash, belt and hem) and shoes: color.
      To switch a character over, add  draw: G.drawDetailed  to its style. Nothing changes until you do.
-     Not yet supported here: hats (o.hat) and the o.paint extras hook. */
+     Hats (o.hat) work the same as in the plain painter. Not yet supported here: the o.paint extras hook. */
   G.drawDetailed = function (p, dir, f, o) {
     const small = !!o.small, kid = !!o.kid || small;
     const top = small ? 4 : (kid ? 3 : 1);                   // same head heights as the plain painter
@@ -115,19 +115,31 @@
     if (dir === 'up') {
       p.rect(5, top + 1, 6, 5, cover);
       if (o.scarf != null || long) p.rect(5, top + 6, 6, 1, cover);
-      return;
-    }
-    p.rect(5, top + 1, 6, 2, cover);
-    if (dir === 'down') {
+    } else if (dir === 'down') {
+      p.rect(5, top + 1, 6, 2, cover);
       p.px(6, top + 3, IN); p.px(9, top + 3, IN);
       if (o.scarf != null || long) { p.rect(5, top + 3, 1, 3, cover); p.rect(10, top + 3, 1, 3, cover); }
       if (o.scarf != null) { p.px(4, top + 6, cover); p.px(11, top + 6, cover); }
       if (o.beard) { p.rect(5, top + 5, 6, 1, hair); p.px(5, top + 4, hair); p.px(10, top + 4, hair); p.rect(6, top + 6, 4, 1, hair); p.rect(7, top + 7, 2, 1, hair); }
     } else {
+      p.rect(5, top + 1, 6, 2, cover);
       p.rect(L ? 8 : 5, top + 1, 3, (o.scarf != null || long) ? 5 : 3, cover);                          // the back of the head
       p.px(L ? 6 : 9, top + 3, IN);
       if (o.scarf != null) p.px(L ? 9 : 6, top + 6, cover);
       if (o.beard) { p.rect(L ? 5 : 9, top + 5, 2, 1, hair); p.px(L ? 5 : 10, top + 4, hair); p.px(L ? 5 : 10, top + 6, hair); }
+    }
+    if (o.hat) {                                             // the same paper hats as the plain painter: { kind, color }
+      const c = o.hat.color;
+      if (o.hat.kind === 'crown') {
+        p.rect(5, top - 1, 6, 2, c); p.rect(5, top - 3, 1, 2, c); p.rect(7, top - 3, 2, 2, c); p.rect(10, top - 3, 1, 2, c);
+        p.rect(4, top - 1, 1, 2, IN); p.rect(11, top - 1, 1, 2, IN);
+      } else if (o.hat.kind === 'cone') {
+        p.rect(7, top - 3, 2, 1, c); p.rect(6, top - 2, 4, 1, c); p.rect(5, top - 1, 6, 2, c);
+        p.rect(4, top - 1, 1, 2, IN); p.rect(11, top - 1, 1, 2, IN); p.px(7, top - 1, G.C.CR);
+      } else {
+        p.rect(5, top - 1, 6, 2, c); p.rect(5, top - 3, 2, 2, c); p.rect(9, top - 3, 2, 2, c);
+        p.rect(6, top, 4, 1, AM); p.rect(3, top + 1, 10, 1, IN);
+      }
     }
   };
 
