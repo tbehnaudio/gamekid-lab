@@ -34,36 +34,4 @@
   TP['2'] = p => { TP['1'](p); p.rect(1, 7, 14, 2, WN); p.rect(1, 9, 14, 1, IN); };                                            // two
   TP['H'] = p => { TP['2'](p); p.rect(1, 3, 14, 2, WN); p.rect(1, 5, 14, 1, IN); p.px(3, 4, AM); p.px(12, 8, AM); p.px(3, 12, AM); }; // three, pegged
   G.addTiles(TP);
-
-  /* ================= THE EWE (16x16) ================= */
-  G.drawEwe = function (p, dir, f) {
-    const side = dir === 'left' || dir === 'right', L = dir === 'left';
-    if (side) {
-      if (f !== 2) p.rect(L ? 6 : 9, 13, 1, 3, IN);
-      if (f !== 1) p.rect(L ? 11 : 4, 13, 1, 3, IN);
-      p.disc(L ? 9 : 6, 9, 5, IN); p.disc(L ? 9 : 6, 9, 4, CR);
-      p.px(L ? 8 : 7, 7, LV); p.px(L ? 11 : 4, 10, LV); p.px(L ? 10 : 5, 6, LV);                 // curls of wool
-      p.rect(L ? 1 : 11, 6, 4, 5, IN); p.rect(L ? 2 : 12, 7, 2, 3, PE); p.px(L ? 2 : 13, 8, IN);  // head and eye
-      p.px(L ? 4 : 11, 5, IN);                                                                   // ear
-    } else {
-      if (f !== 2) p.rect(5, 13, 1, 3, IN);
-      if (f !== 1) p.rect(10, 13, 1, 3, IN);
-      p.disc(8, 8, 5, IN); p.disc(8, 8, 4, CR);
-      p.px(6, 6, LV); p.px(10, 7, LV); p.px(7, 10, LV);
-      if (dir === 'down') { p.rect(6, 8, 4, 5, IN); p.rect(7, 9, 2, 3, PE); p.px(7, 10, IN); p.px(8, 10, IN); p.px(5, 8, IN); p.px(10, 8, IN); }
-      else p.rect(7, 12, 2, 2, CR);                                                              // tail
-    }
-  };
-
-  /* ================= NOAH, seen from behind (24x24, for the engine's battle screen) ================= */
-  G.noahBack = function () {
-    if (G._nb) return G._nb;
-    const s = G.makeCanvas(24, 24), p = s.p;
-    p.disc(12, 8, 7, IN); p.disc(12, 8, 6, LV);            // gray hair
-    p.rect(10, 14, 4, 2, PE);                              // neck
-    p.rect(3, 15, 18, 9, IN);                              // shoulders and robe
-    p.rect(4, 16, 16, 8, SA);
-    p.rect(11, 16, 2, 8, AM);                              // sash down the back
-    G._nb = s.c; return G._nb;
-  };
 })();

@@ -154,6 +154,74 @@
     return spriteCache[key];
   };
 
+  /* ================= ANIMALS (16x16), for any story =================
+     G.animals.<kind>(p, dir, f, style) paints one. Use  G.animalStyle('squirrel')  as a character's style,
+     or  G.animalStyle('squirrel', { coat: G.C.WN })  for another coat color. f: 0 standing, 1 and 2 walking.
+     Side views are drawn facing left and mirrored for right. */
+  function mirrored(p, flip) {
+    return {
+      rect: (x, y, w, h, c) => p.rect(flip ? 16 - x - w : x, y, w, h, c),
+      px: (x, y, c) => p.px(flip ? 15 - x : x, y, c),
+      disc: (x, y, r, c) => p.disc(flip ? 15 - x : x, y, r, c)
+    };
+  }
+  G.animals = {
+    sheep(p, dir, f, o) {
+      const wool = o.coat == null ? CR : o.coat;
+      if (dir === 'left' || dir === 'right') {
+        const q = mirrored(p, dir === 'right');
+        if (f !== 2) q.rect(6, 13, 1, 3, IN);
+        if (f !== 1) q.rect(11, 13, 1, 3, IN);
+        q.disc(9, 9, 5, IN); q.disc(9, 9, 4, wool);
+        q.px(8, 7, LV); q.px(11, 10, LV); q.px(10, 6, LV); q.px(7, 11, LV);            // curls of wool
+        q.rect(1, 6, 4, 5, IN); q.rect(2, 7, 2, 3, PE); q.px(2, 8, IN);                // head and eye
+        q.px(4, 5, IN); q.px(13, 8, wool);                                             // ear, stub of a tail
+      } else {
+        if (f !== 2) p.rect(5, 13, 1, 3, IN);
+        if (f !== 1) p.rect(10, 13, 1, 3, IN);
+        p.disc(8, 8, 5, IN); p.disc(8, 8, 4, wool);
+        p.px(6, 6, LV); p.px(10, 7, LV); p.px(7, 10, LV);
+        if (dir === 'down') { p.rect(6, 8, 4, 5, IN); p.rect(7, 9, 2, 3, PE); p.px(7, 10, IN); p.px(8, 10, IN); p.px(5, 8, IN); p.px(10, 8, IN); }
+        else p.rect(7, 12, 2, 2, wool);
+      }
+    },
+    squirrel(p, dir, f, o) {
+      const fur = o.coat == null ? AM : o.coat, light = BT, belly = CR;
+      if (dir === 'left' || dir === 'right') {
+        const q = mirrored(p, dir === 'right');
+        // the tail: a tall plume curling up over the back
+        q.disc(12, 5, 4, IN); q.disc(12, 5, 3, fur); q.rect(11, 8, 4, 6, IN); q.rect(12, 8, 2, 5, fur);
+        q.px(13, 3, light); q.px(11, 4, light); q.px(13, 6, light); q.px(13, 9, light); q.px(12, 11, light);
+        // body, sitting up, with a pale chest
+        q.disc(8, 11, 4, IN); q.disc(8, 11, 3, fur); q.rect(6, 10, 2, 4, belly);
+        // a round head with a short snout, one ear, a bright eye
+        q.disc(5, 7, 3, IN); q.disc(5, 7, 2, fur); q.rect(1, 7, 2, 2, IN); q.px(2, 7, fur);
+        q.rect(6, 2, 2, 3, IN); q.px(6, 3, fur);
+        q.px(4, 6, IN); q.px(4, 9, belly); q.px(5, 9, belly);
+        // paws: the front ones reach when walking
+        q.rect(f === 1 ? 3 : 4, f === 1 ? 13 : 12, 2, 1, IN);
+        q.rect(f === 2 ? 8 : 7, 15, 4, 1, IN);
+      } else if (dir === 'down') {
+        p.disc(12, 8, 3, IN); p.disc(12, 8, 2, fur); p.px(13, 7, light); p.px(12, 9, light);     // tail, peeking out behind
+        p.disc(8, 11, 4, IN); p.disc(8, 11, 3, fur); p.rect(7, 10, 2, 4, belly);
+        p.rect(5, 1, 2, 3, IN); p.rect(9, 1, 2, 3, IN); p.px(5, 2, fur); p.px(10, 2, fur);        // ears
+        p.disc(8, 5, 3, IN); p.rect(6, 4, 5, 3, fur); p.rect(7, 6, 3, 2, belly);
+        p.px(6, 5, IN); p.px(10, 5, IN); p.px(8, 6, IN);                                         // eyes, nose
+        p.rect(f === 1 ? 5 : 6, 14, 2, 1, IN); p.rect(f === 2 ? 10 : 9, 14, 2, 1, IN);           // feet
+        p.px(6, 10, IN); p.px(10, 10, IN);                                                       // little hands
+      } else {
+        p.disc(8, 11, 4, IN); p.disc(8, 11, 3, fur);
+        p.rect(5, 2, 2, 3, IN); p.rect(9, 2, 2, 3, IN); p.rect(6, 4, 4, 3, IN); p.rect(6, 4, 4, 2, fur);   // ears and the back of the head
+        p.disc(8, 8, 4, IN); p.disc(8, 8, 3, fur); p.rect(8, 5, 1, 6, light); p.px(7, 7, light); p.px(9, 9, light);   // the tail, seen from behind
+        p.rect(f === 1 ? 5 : 6, 14, 2, 1, IN); p.rect(f === 2 ? 10 : 9, 14, 2, 1, IN);
+      }
+    }
+  };
+  G.animalStyle = function (kind, o) {
+    const coat = o && o.coat != null ? '_' + o.coat : '';
+    return Object.assign({ id: 'animal_' + kind + coat, draw: G.animals[kind] }, o);
+  };
+
   /* ================= ENEMY ART ================= */
   /* arts: { name: [width, height, function (painter) {...}] }. Drawn the first time it is asked for. */
   const ARTS = {};

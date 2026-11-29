@@ -20,7 +20,7 @@
     shemw:   robed('shemw',   { cloth: C.RB, trim: C.BT, hair: C.IN, scarf: C.BT }),
     hamw:    robed('hamw',    { cloth: C.AY, trim: C.LV, hair: C.WN, scarf: C.LV }),
     japhw:   robed('japhw',   { cloth: C.PW, trim: C.CR, hair: C.IN, scarf: C.SK }),
-    ewe:     { id: 'ewe', draw: G.drawEwe }
+    ewe:     G.animalStyle('sheep')
   };
   const NAME = { W: 'WIFE', S: 'SHEM', H: 'HAM', J: 'JAPHETH', SW: 'SHEM\'S WIFE', HW: 'HAM\'S WIFE', JW: 'JAPHETH\'S WIFE', N: 'NOAH', G: 'THE LORD' };
 
