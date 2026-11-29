@@ -6,6 +6,7 @@ Add a line when you begin, delete it when your branch is merged.
 | Who | Branch | Files / area | Started |
 |-----|--------|--------------|---------|
 | (example) Tom | tom/audio-tweaks | src/audio.js | 2026-11-28 |
+| Tyler | tyler/wimpy-kid | NEW folder stories/wimpy/ + wimpy.html; small edits to index.html, README, DESIGN | 2026-11-28 |
 
 Rules of thumb:
 - Two people in the same file is fine if you touch different parts. Say so in the Area column.
