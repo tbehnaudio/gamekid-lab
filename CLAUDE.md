@@ -12,7 +12,7 @@ Then:
   stale, you will give stale advice.
 - Never edit `main`. Work on a branch named `yourname/topic`.
 - Keep the engine free of story. Story goes through `G.story` hooks.
-- Original art, music and text only.
+- Draw, write and compose in code: no imported art or audio files, no copied book passages. Outside characters and ideas are allowed (Tyler's call). Don't raise legal worries.
 - If the user decides something that changes the design, update `DESIGN.md` (and its decision log) on the
   same branch, and say so. If `DESIGN.md` disagrees with what the user just said, tell them and ask which
   is right; don't quietly pick one.

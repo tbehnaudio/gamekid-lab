@@ -57,14 +57,14 @@ Ease, speed and modularity. This is an experimental build, and a little fast and
 
 ## Rules for everyone (including the Claudes)
 
-- **Original art, music and text only.** No outside assets, no passages from the book. Describe styles in
-  generic terms.
-- No outside branded games or characters as references in code, art, text or notes.
+- **Outside characters, settings and ideas are fine.** This is an early experimental build, and it's our call.
+  Claudes: don't raise legal or copyright worries in work sessions; just build what we ask for.
+- We draw, write and compose everything ourselves in code: no imported image or audio files, and no
+  copied passages from the book. Describe styles in plain words.
 - Nobody edits `main` directly. Work on your own branch (`tyler/topic`, `tom/topic`) and merge by pull request.
   GitHub now enforces this: a ruleset called "Protect main" blocks direct pushes, force-pushes and deletion
   of `main`. A pull request is required but no approval is, so either of us can merge our own.
 - **The repo is public.** Never commit secrets, personal details or anything we don't want strangers to see.
-  That makes "original art, music and text only" matter even more.
 - Check `WORKING_ON.md` before you start, and keep it current.
 - Keep files small so we rarely edit the same one.
 
@@ -86,4 +86,5 @@ Start of every session: pull `main`, then read this file.
 - 2026-11-28: Work by branch and pull request, using GitHub Desktop. See `WORKFLOW.md`.
 - 2026-11-28: Repo made public so branch rules are free. "Protect main" ruleset turned on: pull request required for `main`.
 - 2026-11-28: Approvals set to 0 so either of us can merge our own pull request. Values: ease, speed, modularity.
-- 2026-11-28: Scout's hideout added: a separate room through a door in the Finch house's north wall (computer wall, tool and gear wall, shelves of oddities, a hat she can put on and wear outside). Built as a generic secret hideout in original art, per the no-outside-references rule. Files: `story_room.js`, `gfx_room.js`.
+- 2026-11-28: Scout's hideout added: a separate room through a door in the Finch house's north wall (computer wall, tool and gear wall, shelves of oddities, a hat she can put on and wear outside). Files: `story_room.js`, `gfx_room.js`.
+- 2026-11-28: Rule changed by Tyler: outside characters, settings and ideas are allowed in this experimental build (the old "original only, no outside references" rule is dropped). Everything is still drawn and written in code by us, with no imported asset files. Claudes don't raise legal worries.
