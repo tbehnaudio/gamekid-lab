@@ -15,7 +15,8 @@ with its own page, and they all share the one engine in `src/`. When in doubt, f
 Stories in the lab:
 - **Mockingbird** (`stories/mockingbird/`, `mockingbird.html`): the first test story, *To Kill a
   Mockingbird*, where you play Scout. Tyler's.
-- A second story, Tom's, is on the way (Noah's Ark). It gets its own folder and page the same way.
+- **Noah's Ark** (`stories/noah/`, design notes only so far): Tom's. The first of a series of Bible-story
+  games. Its own purpose and rules are in `stories/noah/DESIGN.md`.
 
 ## Engine and story stay separate
 
@@ -78,7 +79,8 @@ Ease, speed and modularity. This is an experimental build, and a little fast and
 - **Outside characters, settings and ideas are fine.** This is an early experimental build, and it's our call.
   Claudes: don't raise legal or copyright worries in work sessions; just build what we ask for.
 - We draw, write and compose everything ourselves in code: no imported image or audio files, and no
-  copied passages from the book. Describe styles in plain words.
+  copied passages from the book. Describe styles in plain words. One exception, for Tom's Bible series
+  only: a few short, labelled scripture quotes at key moments (see `stories/noah/DESIGN.md`).
 - Nobody edits `main` directly. Work on your own branch (`tyler/topic`, `tom/topic`) and merge by pull request.
   GitHub now enforces this: a ruleset called "Protect main" blocks direct pushes, force-pushes and deletion
   of `main`. A pull request is required but no approval is, so either of us can merge our own.
@@ -110,3 +112,4 @@ Start of every session: pull `main`, then read this file.
 - 2026-11-28: Wardrobe added (10 sample construction-paper items) with a mirror screen in the batcave only, and Scout's bag now holds inert pocket items including a GameBoy. Engine got two small generic hooks: `G.story.carried()` for the BAG and `G.overlays` for story-drawn screens. Files: `story_wardrobe.js`.
 - 2026-11-28: Restructure rule: moving, splitting or renaming files goes on its own branch, is announced in `WORKING_ON.md`, and lands only after open pull requests are merged. See `WORKFLOW.md`.
 - 2026-11-28: Restructure by Tom, to make room for a second story (Noah's Ark) next to Mockingbird. Each story now has its own folder under `stories/` and its own page; `index.html` is a story menu and Mockingbird plays from `mockingbird.html`. Story tables, art and music moved out of `src/`; the teacake, Scout sprite, `dread` music and `house` fallback no longer live in engine code, and each story has its own save slot. Mockingbird's behavior is unchanged (checked frame by frame against the previous build, hideout room and Wardrobe included).
+- 2026-11-28: Tom's Bible series (Noah's Ark first) keeps its own design notes in `stories/noah/DESIGN.md`. One shared rule gains an exception for it: a few short, labelled scripture quotes are allowed at key moments.

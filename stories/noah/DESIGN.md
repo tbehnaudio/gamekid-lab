@@ -1,0 +1,45 @@
+# Noah's Ark: design notes
+
+Tom's story. The first of a series of Bible-story games built on the gamekid-lab engine.
+The shared rules for the whole lab are in the top-level `DESIGN.md`. This file holds what is
+particular to Tom's Bible series and to Noah.
+
+## Purpose of the Bible series
+
+Small classic-handheld-style games of Bible stories that you play through to learn the story.
+Immersive and accurate, but personal, simple and unique.
+
+## Rules for every Bible story
+
+- **Accurate.** The play follows the source text directly. Every chapter goal and mechanic points at
+  the verses it comes from. For Noah that is Genesis 6 to 9.
+- **Not a reading of the text.** The dialogue and interactions represent the text in our own words.
+- **Quotes are rare.** A direct scripture quote appears only at the most important moments, for
+  emphasis. Quotes come from the ESV or the NIV, are kept short, and each is labelled. *The Message*
+  is only a casual check on meaning and is never quoted.
+- **Notice.** Any build that quotes the ESV or NIV shows the publishers' copyright notices. Keep the
+  notice small and out of the way but readable: a CREDITS entry in the pause menu. Both publishers
+  allow short quotation with their notice; see their permissions pages for the exact wording. The ESV
+  may not be quoted in anything released under a Creative Commons license.
+- **Meaningful.** Before writing a story's dialogue, research how it is preached and taught, drawing
+  mainly on Catholic and Baptist traditions, to find the context, the meaning and which moments
+  matter most. Note where the two differ. Sermons are for understanding only and are never quoted.
+  The notes and their sources live in the story's folder (`RESEARCH.md`).
+- **Learn by doing.** The story is played out through tasks, challenges, quests and adventures the
+  character has to do, and by meeting and talking with the characters.
+- **More than text.** Items, events and things in the world carry the story too.
+
+## Open questions (not decided yet)
+
+- A test for invented quests, suggested by Claude and not yet confirmed by Tom: a quest may fill in
+  *how* something happened, but never changes *what* happened.
+- Where the game ends: at the rainbow covenant (Genesis 9:17), or including the vineyard episode
+  (9:18 to 29). See `RESEARCH.md`.
+- Who the player is: Noah himself, or someone in his household.
+
+## Decision log
+
+- 2026-11-28: Bible series started with Noah's Ark. Purpose and rules above set by Tom.
+- 2026-11-28: Quote sources: ESV and NIV, rarely and labelled. *The Message* for context checks only.
+- 2026-11-28: Research draws mainly on Catholic and Baptist traditions. Sermons are context only.
+- 2026-11-28: The scripture notice goes somewhere small: a CREDITS entry in the pause menu.
