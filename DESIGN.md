@@ -18,6 +18,27 @@ Stories in the lab:
 - **Noah's Ark** (`stories/noah/`, `noah.html`): Tom's. The first of a series of Bible-story
   games. Its own purpose and rules are in `stories/noah/DESIGN.md`.
 
+## Where this is heading (Tom, 2026-11-29)
+
+Part of the vision for this shared project: a world people play in together, in the spirit of the big
+shared-world games (build-your-own worlds, life sims, open online cities, block-building servers), but
+8-bit. The aim is to be the go-to 8-bit online world: items, powers, player-versus-player, skins and more.
+
+Nobody is building the online part yet. It means we build today's pieces so they will not have to be
+thrown away later:
+
+- **Characters are data.** A character is a set of layers (body, hair, outfit, hat, held item) described
+  by plain values, never by one-off drawing code. A skin is just different values.
+- **Items are data.** One shared item list: each item has an id, a name, an icon, and says whether it
+  can be held in the hand, used, stacked or kept.
+- **What a character holds shows on the character.** If Noah carries a jar, the sprite carries a jar.
+- **Things in the world have ids** and their state lives in the save, not in the code, so a save (and
+  one day a server) can describe the whole world.
+- **Rules are separate from drawing.** The maths in `src/rules.js` already runs without a screen. Keep
+  new systems that way.
+- **The sprite system should be the most capable 8-bit character system we can make.** Prefer adding to
+  the shared system in `src/` over private copies in a story.
+
 ## Engine and story stay separate
 
 - **Engine** (everything in `src/`): movement, dialogue boxes, battles, menus, drawing, saving, audio. It
@@ -88,6 +109,15 @@ Ease, speed and modularity. This is an experimental build, and a little fast and
 - Check `WORKING_ON.md` before you start, and keep it current.
 - Keep files small so we rarely edit the same one.
 
+## Writing and showing people (all stories)
+
+- **A sentence never breaks across two dialogue boxes.** A box holds 3 lines of 24 characters, so every
+  sentence must fit in one box. Check with `node tools/check_dialogue.js stories/<name>`.
+- **Dialogue is as brief as it can be.** Short sentences, few of them.
+- **Characters face sideways or toward the player by default.** Facing away needs a reason.
+- **Some characters should move a little** (pace, turn, wander a few steps). Not built yet; design
+  characters and maps so this can be added without rework.
+
 ## Changing this file
 
 When Tyler and Tom decide something that changes the project (a principle, a rule, the engine/story line):
@@ -115,4 +145,5 @@ Start of every session: pull `main`, then read this file.
 - 2026-11-28: Engine: a character style may carry its own `draw(p, dir, f, style)` painter, used in place of the shared person painter (`src/gfx.js`). Noah uses it for a sheep and for more detailed robed figures. Styles without `draw` are unchanged.
 - 2026-11-28: Engine: a second, more detailed person painter, `G.drawDetailed` in `src/gfx.js`, added as a choice. It takes the same style options as the plain painter, so a character switches over by adding `draw: G.drawDetailed` to its style. Nothing changes for a story until it does that. Noah uses it. Hats work in it; the `o.paint` extras are not supported by it yet.
 - 2026-11-28: Engine: shared animal painters in `src/gfx.js` (`G.animals`, used through `G.animalStyle('sheep')` or `'squirrel'`, with an optional coat color). Any story can use them; more animals get added here as they are needed.
+- 2026-11-29: Tom set out where the project is heading (an 8-bit shared online world) and what that asks of today's work: characters and items as data, held items shown on the sprite, state in the save. Also new rules for every story: no sentence split across dialogue boxes (checker in `tools/`), brief dialogue, characters facing sideways or forward by default, and room for characters that move a little.
 - 2026-11-28: Restructure by Tom, to make room for a second story (Noah's Ark) next to Mockingbird. Each story now has its own folder under `stories/` and its own page; `index.html` is a story menu and Mockingbird plays from `mockingbird.html`. Story tables, art and music moved out of `src/`; the teacake, Scout sprite, `dread` music and `house` fallback no longer live in engine code, and each story has its own save slot. Mockingbird's behavior is unchanged (checked frame by frame against the previous build, hideout room and Wardrobe included).

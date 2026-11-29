@@ -70,3 +70,5 @@ Immersive and accurate, but personal, simple and unique.
 - 2026-11-28: Chapter plan approved as a direction. Start with chapters 1 and 2 only. Each chapter should have a fun part.
 - 2026-11-28: Chapter 1 stays as first built (water, the sons, the first sheaf, the altar). Rule added: don't overdo it, and don't force anything that doesn't fit Noah's real character.
 - 2026-11-28: Chapter 1 gains three mechanics that foreshadow the rest: catching a loose ewe (animals), mending the gate rail by rail (building), and keepsakes you find and keep (collecting). Sprites redrawn with more detail.
+- 2026-11-29: Title screen redrawn: a flat horizon and a wooden ark. Dialogue tightened; every sentence now fits one box. Characters face forward or sideways.
+- 2026-11-29: Wanted next for Noah: start chapter 2; make catching the ewe more fun and the building more satisfying; show carried things with an icon (wood, water) and in Noah's hands.
