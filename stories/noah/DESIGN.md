@@ -39,6 +39,7 @@ Immersive and accurate, but personal, simple and unique.
   box).
 - The chapter plan is in `CHAPTER_GOALS.md`. Build chapters 1 and 2 first; keep the rest of the plan for later.
 - Every chapter needs a good fun part of its own.
+- Family life is a strength: Noah with his wife, his sons and their wives. Lean on it.
 - Keep it simple. Don't overthink or overdo it. Only include what makes sense for Noah's real character
   as the text gives it; if something has to be forced to fit, leave it out.
 
