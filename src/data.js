@@ -19,7 +19,7 @@
   };
 
   /* ---------------- tile properties ---------------- */
-  G.SOLID = new Set('tpfrwnDRWNMZGcbi#kPTSAYyKXxogHLl'.split(''));
+  G.SOLID = new Set('tpfrwnDRWNMZGcbi#kPTSAYyKXxogHLl%12'.split(''));
   G.ENCOUNTER = new Set([',']);
 
   /* ---------------- maps ---------------- */
@@ -64,7 +64,7 @@
 
   function buildHouse() {
     const rows = [
-      '#######B######',
+      '#######Q######',
       '#kkkPP__#SSS_#',
       '#____uu_#____#',
       '#____uu_#_TT_#',
@@ -78,22 +78,22 @@
     return { id: 'house', w: 14, h: 10, t: rows.map(r => r.split('')), name: 'FINCH HOUSE', music: 'house' };
   }
 
-  /* Scout's hideout: a bedroom reached through the door in the Finch house's north wall.
-     Back wall = the great computer, west wall = tools and gear, east wall = shelves of oddities. */
+  /* Scout's batcave: a bedroom reached through the grandfather clock in the Finch house's north wall.
+     Back wall = the great computer under the bat sign, west wall = tools and gear, east wall = oddities. */
   function buildRoom() {
     const rows = [
-      '#oYyYYyYYyo#',
-      '#X:KKKKKK:o#',
-      '#x::::::::o#',
-      '#X::::::::o#',
-      '#x::uuuu:H:#',
-      '#X::uuuu:::#',
-      '#::::::::::#',
-      '#:g:::::::L#',
-      '#:::::::::l#',
-      '#####BB#####'
+      '%oYyY12YyYo%',
+      '%X:KKKKKK:o%',
+      '%x::::::::o%',
+      '%X::::::::o%',
+      '%x::uuuu:H:%',
+      '%X::uuuu:::%',
+      '%::::::::::%',
+      '%:g:::::::L%',
+      '%:::::::::l%',
+      '%%%%%EE%%%%%'
     ];
-    return { id: 'room', w: 12, h: 10, t: rows.map(r => r.split('')), name: 'THE HIDEOUT', music: 'house' };
+    return { id: 'room', w: 12, h: 10, t: rows.map(r => r.split('')), name: 'THE BATCAVE', music: 'house' };
   }
 
   G.buildMaps = function () { return { street: buildStreet(), house: buildHouse(), room: buildRoom() }; };

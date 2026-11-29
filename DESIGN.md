@@ -87,4 +87,5 @@ Start of every session: pull `main`, then read this file.
 - 2026-11-28: Repo made public so branch rules are free. "Protect main" ruleset turned on: pull request required for `main`.
 - 2026-11-28: Approvals set to 0 so either of us can merge our own pull request. Values: ease, speed, modularity.
 - 2026-11-28: Scout's hideout added: a separate room through a door in the Finch house's north wall (computer wall, tool and gear wall, shelves of oddities, a hat she can put on and wear outside). Files: `story_room.js`, `gfx_room.js`.
+- 2026-11-28: Scout's room made a literal batcave at Tyler's request: entered through a grandfather clock in the house, bat sign on the great computer, utility belt, grappling hook, bat boomerang, giant coin, a dark eared hat to wear outside, cave-rock walls.
 - 2026-11-28: Rule changed by Tyler: outside characters, settings and ideas are allowed in this experimental build (the old "original only, no outside references" rule is dropped). Everything is still drawn and written in code by us, with no imported asset files. Claudes don't raise legal worries.
