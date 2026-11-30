@@ -6,7 +6,7 @@
   const C = G.C;
 
   G.overlays = G.overlays || [];
-  G.SOLID = new Set('#VKEPNDSYOT'.split(''));
+  G.SOLID = new Set('#VKEPNDSYOTM'.split(''));
   G.ENCOUNTER = new Set();
   const W = 22, H = 14;
   function buildClub() {
@@ -17,7 +17,8 @@
     [2, 8, 13, 19].forEach(x => { m[1][x] = 'K'; });
     m[1][10] = 'N';                                    // notice board: who is working where
     fill(7, 5, 8, 4, 'r');                             // the rug
-    m[3][3] = 'E';                                     // the easel: build a look
+    m[3][3] = 'E';                                     // the easel: the sprite painter
+    m[1][7] = 'M';                                     // the mirror: build a look
     m[3][17] = 'P'; m[3][18] = 'P';                    // the piano
     m[6][10] = 'T';                                    // the Connect Four table
     m[9][10] = 'D';                                    // the log desk: the chat
@@ -35,7 +36,7 @@
 
   /* ---- stations ---- */
   const STATIONS = {
-    sprites: { name: 'THE EASEL', job: 'drawing looks and sprites', at: [[3, 3]] },
+    sprites: { name: 'THE EASEL', job: 'drawing sprites', at: [[3, 3]] },
     piano:   { name: 'THE PIANO', job: 'music',         at: [[17, 3], [18, 3]] }
   };
   G.STATIONS = STATIONS;
@@ -57,15 +58,11 @@
       else { await room().claim(id).catch(() => {}); G.toast('YOU HOLD ' + st.name); }
     }
   }
-  STATIONS.sprites.at.forEach(([x, y]) => { G.OBJECTS['club:' + x + ',' + y] = () => station('sprites', easel); });
+  STATIONS.sprites.at.forEach(([x, y]) => { G.OBJECTS['club:' + x + ',' + y] = () => station('sprites', () => G.editor.run()); });
+  G.OBJECTS['club:7,1'] = lookMaker;                          // the mirror is personal, so no "working here" sign
   STATIONS.piano.at.forEach(([x, y]) => { G.OBJECTS['club:' + x + ',' + y] = () => station('piano', playPiano); });
 
-  /* ---- the easel: change how you look, or open the painter to draw any picture in the game ---- */
-  async function easel() {
-    const i = await G.ask(['MY LOOK', 'SPRITE PAINTER', 'BACK'], { x: 40, y: 60, w: 90 });
-    if (i === 0) await lookMaker(); else if (i === 1) await G.editor.run();
-  }
-  /* ---- the look maker: change how you look; everyone sees it at once ---- */
+  /* ---- the mirror (on the north wall): change how you look; everyone sees it at once ---- */
   const nameOf = c => (G.LOOK_COLORS.find(q => q[1] === c) || ['?'])[0];
   /* LEFT and RIGHT flip a line back and forward ({A} goes forward too). The box under the list shows you from
      the front, the side and the back while you choose, so you see each change before you keep it. */

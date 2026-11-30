@@ -1,5 +1,5 @@
 /* editor.js - STORY (Dev Room). The painter: a pixel editor for any picture in the game.
-   Open it from the easel. It lists every tile, person, animal, item and battle picture of every story, lets you
+   Open it from the easel in the clubhouse. It lists every tile, person, animal, item and battle picture of every story, lets you
    draw them 16 colors + clear, and SAVE puts them in the shared room so everyone sees them at once.
    tools/pull_sprites.js then copies them into art/drawn.js in the repo. Format and names: DESIGN.md, "Hand-drawn sprites".
    Keys: arrows move, {A} paints, {B} next color, {MENU} menu. Mouse or finger: tap or drag on the grid, tap a color. */
