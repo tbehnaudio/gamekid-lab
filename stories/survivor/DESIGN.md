@@ -93,6 +93,12 @@ reveal. Then the next round.
 
 ## Discord: only in the background (Tom, 2026-11-30)
 
+**Decided: Discord is the way to go**, because these players already have accounts.
+- The 8-bit game stays fully immersive and self-contained, with its own screens for everything.
+- Text runs through Discord behind the scenes.
+- Voice also uses Discord, in a more background way. It does not have to live inside the game's own
+  screens as long as it feels seamless to the player.
+
 Tom's rule: **the player never leaves the 8-bit game.** Your menu, your chats, your chat rooms and who is
 chatting with you are all inside the game. Discord, if used, is plumbing behind it, tied to your account.
 
@@ -135,3 +141,5 @@ works as a piece by itself.
   chats included, is inside the 8-bit game (Tom).
 - 2026-11-30: Discord is not a barrier for this crowd: they all have accounts and are at home in it.
   It is not a factor in the design (Tom, correcting an earlier note).
+- 2026-11-30: Discord is the way to go for text (for sure) and voice (in the background, as long as it
+  feels seamless). The game keeps its own screens for everything (Tom).
