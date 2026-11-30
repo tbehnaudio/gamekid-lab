@@ -36,16 +36,16 @@
   G.SOLID = new Set('#tbBOmPwvWrHfMF'.split(''));
   G.ENCOUNTER = new Set();
 
-  /* The hero with the backpack on: the same person (buff and all) with the pack drawn on top. All of it shows from
-     behind, its side from the side, only the straps from the front. It is a style of its own so the engine's sprite
-     store keeps both looks. (Kept apart from the styles above on purpose; it can become a named add-on later.) */
-  function withPack(p, dir, f, o) {
-    (G.STYLES.you.draw || G.drawDetailed)(p, dir, f, o);
-    if (dir === 'up') { p.rect(4, 7, 8, 7, C.IN); p.rect(5, 8, 6, 5, C.AM); p.rect(5, 8, 6, 1, C.BT); p.rect(6, 10, 4, 2, C.WN); p.px(7, 10, C.BT); p.px(8, 10, C.BT); }
-    else if (dir === 'down') { p.rect(6, 7, 1, 3, C.WN); p.rect(9, 7, 1, 3, C.WN); p.px(3, 8, C.IN); p.px(12, 8, C.IN); p.rect(3, 9, 1, 2, C.AM); p.rect(12, 9, 1, 2, C.AM); p.px(3, 11, C.IN); p.px(12, 11, C.IN); }
-    else { const x = dir === 'left' ? 11 : 2, in1 = dir === 'left' ? x : x + 1; p.rect(x, 7, 3, 7, C.IN); p.rect(in1, 8, 2, 5, C.AM); p.rect(in1, 8, 2, 1, C.BT); p.rect(dir === 'left' ? 9 : 6, 7, 1, 2, C.WN); }
-  }
-  G.STYLES.you_pack = Object.assign({}, G.STYLES.you, { id: 'you_pack', draw: withPack });
+  /* The backpack, worn: a named add-on on the shared person template, so anyone can wear one. All of it shows from
+     behind, its side from the side, only the straps from the front. The hero with it on is a style of its own
+     (you_pack) so the sprite store keeps both looks. */
+  G.addAddon('backpack', function (p, dir, f, m) {
+    const y = m.bodyY;                                           // the shoulders
+    if (dir === 'up') { p.rect(4, y, 8, 7, C.IN); p.rect(5, y + 1, 6, 5, C.AM); p.rect(5, y + 1, 6, 1, C.BT); p.rect(6, y + 3, 4, 2, C.WN); p.rect(7, y + 3, 2, 1, C.BT); }
+    else if (dir === 'down') { p.rect(6, y, 1, 3, C.WN); p.rect(9, y, 1, 3, C.WN); [3, 12].forEach(x => { p.px(x, y + 1, C.IN); p.rect(x, y + 2, 1, 2, C.AM); p.px(x, y + 4, C.IN); }); }
+    else { const x = dir === 'left' ? 11 : 2, inner = dir === 'left' ? x : x + 1; p.rect(x, y, 3, 7, C.IN); p.rect(inner, y + 1, 2, 5, C.AM); p.rect(inner, y + 1, 2, 1, C.BT); p.rect(dir === 'left' ? 9 : 6, y, 1, 2, C.WN); }
+  });
+  G.STYLES.you_pack = Object.assign({}, G.STYLES.you, { id: 'you_pack', addons: G.STYLES.you.addons.concat(['backpack']) });
   const ROOM = { camp: 'camp', jungle: 'the jungle', clearing: 'the clearing', beach: 'the beach' };
 
   /* ---------------- the four rooms ---------------- */
