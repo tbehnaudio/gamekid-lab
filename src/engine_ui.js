@@ -80,6 +80,8 @@
          o.side(idx, dir)   LEFT (dir -1) or RIGHT (dir +1) was pressed on line idx. Use it to flip that line's
                             value back or forward. Return a new list of lines to show the change.
          o.preview(idx, box) called every frame after the list is drawn, to draw a picture of line idx. */
+    const fit = t => String(t).slice(0, Math.floor((G.W - 20) / 6));   // a line longer than the screen is cut, never clipped by the box edge
+    items = items.map(fit);
     const ui = G.listUI = {
       items: items.slice(), idx: o.idx || 0, x: o.x == null ? 84 : o.x, y: o.y == null ? 4 : o.y,
       w: o.w || 72, rows: o.rows || Math.min(items.length, 8), top: 0, preview: o.preview || null
@@ -99,7 +101,7 @@
       else if ((b === 'left' || b === 'right') && o.side) {
         const next = o.side(ui.idx, b === 'left' ? -1 : 1);
         if (Array.isArray(next)) {
-          ui.items = next.slice();
+          ui.items = next.map(fit);
           const wide = ui.items.reduce((m, t) => Math.max(m, String(t).length), 0) * 6 + 16;      // a longer value may need a wider box
           if (wide > ui.w) { ui.w = Math.min(G.W - 4, wide); ui.x = Math.max(2, Math.min(ui.x, G.W - 2 - ui.w)); }
         }

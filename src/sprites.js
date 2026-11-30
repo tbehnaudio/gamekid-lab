@@ -25,7 +25,7 @@
   G.STORY_PAGES = [
     ['devroom', 'devroom.html', 'DEV ROOM'], ['mockingbird', 'mockingbird.html', 'MOCKINGBIRD'], ['wimpy', 'wimpy.html', 'WIMPY'],
     ['chili', 'chili.html', 'CHILI'], ['squirrel', 'squirrel.html', 'SQUIRREL'], ['dawntreader', 'dawntreader.html', 'DAWN TREADER'],
-    ['noah', 'noah.html', 'NOAH']
+    ['noah', 'noah.html', 'NOAH'], ['survivor', 'survivor.html', 'SURVIVOR']
   ];
   G.DIRS = ['down', 'up', 'left', 'right'];
 
