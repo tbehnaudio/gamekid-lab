@@ -41,7 +41,7 @@
   const isLinked = e => e.cells.some(c => K(c) !== c.key);
   const isDirty = e => e.cells.some(c => dirty.has(K(c)));
   const usedBy = k => Object.keys(G.DRAWN).filter(x => G.DRAWN[x] === '@' + k).length;
-  const nice = k => String(k).replace(/^(lib|person|tile|item|art)\//, '').replace(/\/(down|up|left|right)\/\d$/, '');
+  const nice = k => String(k).replace(/^(lib|person|tile|item|art)\//, '').replace(/(\/(run|idle|sit|hit))?\/(down|up|left|right)\/\d$/, '');
 
   /* ---------------- other pages' pictures: load each page quietly in a hidden frame, only to list its pictures ---------------- */
   function loadCat(i) {

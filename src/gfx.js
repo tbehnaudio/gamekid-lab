@@ -24,14 +24,24 @@
   /* ================= PEOPLE (16x16) ================= */
   /* The person painter is now the PERSON template in src/templates.js (one look: the detailed one). */
   let spriteCache = {};
-  G.rawSprite = function (style, dir, f) {
+  G.rawSprite = function (style, dir, f, pose) {
     const s = G.makeCanvas(16, 16);
-    if (style.draw) style.draw(s.p, dir, f, style); else G.drawPerson(s.p, dir, f, style);   // a story may draw its own sprites (animals, robed figures...)
+    if (style.draw) style.draw(s.p, dir, f, style); else G.drawPerson(s.p, dir, f, style, pose);   // a story may draw its own sprites (animals, robed figures...)
     return s.c;
   };
-  G.sprite = function (style, dir, f) {
-    const key = style.id + '|' + dir + '|' + f;
-    if (!spriteCache[key]) spriteCache[key] = drawnCanvas('person/' + style.id + '/' + dir + '/' + f) || G.rawSprite(style, dir, f);
+  /* The picture of a person. pose is 'walk' (the default; frames 0-2), or run, idle, sit, hit (src/templates.js).
+     A style with its own draw() knows only walking. A hand-drawn picture of the pose wins; failing that, run and idle
+     borrow the hand-drawn walking picture of the same direction (so a hand-drawn character does not turn back into
+     the code version when it runs); sit and hit come from the template. */
+  G.sprite = function (style, dir, f, pose) {
+    pose = pose && pose !== 'walk' && !style.draw ? pose : 'walk';
+    const key = style.id + '|' + dir + '|' + f + (pose === 'walk' ? '' : '|' + pose);
+    if (!spriteCache[key]) {
+      const at = pose === 'walk' ? '' : pose + '/', base = 'person/' + style.id + '/';
+      spriteCache[key] = drawnCanvas(base + at + dir + '/' + f)
+        || (pose === 'run' || pose === 'idle' ? drawnCanvas(base + dir + '/' + (pose === 'idle' ? 0 : f)) : null)
+        || G.rawSprite(style, dir, f, pose);
+    }
     return spriteCache[key];
   };
 
