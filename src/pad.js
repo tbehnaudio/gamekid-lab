@@ -112,9 +112,13 @@
     const el = ctl.dpad, base = el.querySelector('u'), knob = el.querySelector('i');
     const REACH = 0.6;                                   // how far the knob travels, as a part of the stick's radius
     const REST = 0.26, REST_OFF = 0.16, FULL = 0.74, FULL_OFF = 0.58, TURN = 1.35;
-    let cur = null, full = false, active = false, ox = 0, oy = 0;
-    function out(dir, isFull) {
+    const SLANT_KEEP = 0.14;                             // eight-way stories: extra angle (about 8 degrees) a held slice keeps on each side
+    let cur = null, cur2 = null, sector = -1, full = false, active = false, ox = 0, oy = 0;
+    function out(dir, isFull, dir2) {
+      dir2 = dir2 || null;
       if (dir !== cur) { if (cur) G.input.release('t:dpad'); cur = dir; if (cur) G.input.press('t:dpad', cur); }
+      if (dir2 !== cur2) { if (cur2) G.input.release('t:dpad2'); cur2 = dir2; if (cur2) G.input.press('t:dpad2', cur2); }   // the second half of a slant
+      if (!cur) sector = -1;
       full = !!(cur && isFull);
       G.input.speed = cur ? (full ? 2 : 1) : 0;          // read by the engine when a step starts
       el.classList.toggle('full', full);
@@ -132,6 +136,18 @@
       move(base, ox - cx, oy - cy); move(knob, ox - cx + dx, oy - cy + dy);
       const push = d / max;
       if (push < (cur ? REST_OFF : REST)) return out(null, false);
+      if (G.story && G.story.diagonal) {                 // a story that walks eight ways: eight slices of 45 degrees
+        const A = Math.PI / 4, ang = Math.atan2(dy, dx);
+        let sec = ((Math.round(ang / A) % 8) + 8) % 8;   // 0 right, 1 down-right, 2 down ... 7 up-right
+        if (sector >= 0 && sec !== sector) {             // the slice already held keeps a little extra on each side
+          let off = Math.abs(ang - sector * A) % (2 * Math.PI); if (off > Math.PI) off = 2 * Math.PI - off;
+          if (off < A / 2 + SLANT_KEEP) sec = sector;
+        }
+        sector = sec;
+        const lr = (sec === 7 || sec <= 1) ? 'right' : (sec >= 3 && sec <= 5) ? 'left' : null;
+        const ud = (sec >= 1 && sec <= 3) ? 'down' : (sec >= 5) ? 'up' : null;
+        return out(lr || ud, push >= (full ? FULL_OFF : FULL), lr ? ud : null);
+      }
       const ax = Math.abs(dx), ay = Math.abs(dy);
       let side = ax > ay;
       if (cur === 'left' || cur === 'right') side = ax * TURN > ay;

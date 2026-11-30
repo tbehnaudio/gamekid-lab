@@ -21,6 +21,27 @@
   };
   G.tileChars = () => Object.keys(tilePaint);
 
+  /* Angled edges. G.angleTile('s', 'w', 'se') makes a tile that is ground 's' with its south-east half, cut corner
+     to corner, painted as 'w', and returns its map id ('s~w~se') to put in a map. corner is 'ne', 'nw', 'se' or 'sw'.
+     edge (optional) is a color for a one-dot line along the cut (foam on a shore, a dark rim on a thicket).
+     It is built from the two tiles as they look now, so a hand-drawn tile carries over. Whether it blocks the way
+     is the story's choice (add the id to G.SOLID). */
+  G.angleTile = function (a, b, corner, edge) {
+    const id = a + '~' + b + '~' + corner;
+    if (G.tiles[id]) return id;
+    const s = G.makeCanvas(16, 16), A = G.tiles[a] || G.tiles['.'], B = G.tiles[b] || G.tiles['.'];
+    s.x.drawImage(A, 0, 0);
+    for (let y = 0; y < 16; y++) {
+      const cut = (corner === 'ne' || corner === 'sw') ? y : 15 - y;          // where the cut crosses this row
+      const right = corner === 'ne' || corner === 'se';
+      const x0 = right ? cut + 1 : 0, w = right ? 15 - cut : cut;
+      if (w > 0) s.x.drawImage(B, x0, y, w, 1, x0, y, w, 1);
+      if (edge != null) s.p.px(cut, y, edge);
+    }
+    G.tiles[id] = s.c;
+    return id;
+  };
+
   /* ================= PEOPLE (16x16) ================= */
   /* The person painter is now the PERSON template in src/templates.js (one look: the detailed one). */
   let spriteCache = {};

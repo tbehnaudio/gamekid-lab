@@ -299,6 +299,7 @@
       mode() { return mode; },
       held(b) { for (const v of down.values()) if (v === b) return true; return false; },
       heldDir() { let d = null; for (const v of down.values()) if (DIRS.includes(v)) d = v; return d; },
+      heldDirs() { const l = []; for (const v of down.values()) if (DIRS.includes(v) && !l.includes(v)) l.push(v); return l; },   // every direction held, oldest first (for stories that walk eight ways)
       pop() { return queue.shift() || null; },
       clear() { queue = []; },
       keepOnly(btns) { queue = queue.filter(b => btns.includes(b)); }

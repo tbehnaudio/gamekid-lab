@@ -15,9 +15,9 @@
       v: 1, map: 'camp', x: 10, y: 10, dir: 'up',
       level: 1, xp: 0, hp: R.maxHp(1), pp: {}, bag: {},
       /* mail: tree mail read. opening: the gap in the bushes is open. idol: 0 hidden, 1 on the ground, 2 in
-         the backpack. packAt: null while you wear the backpack, else where it lies { map, x, y, under }.
-         nuts: coconuts taken from each palm. */
-      flags: { mail: false, opening: false, idol: 0, idolAt: null, packAt: null, coconut: 0, bamboo: 0, nuts: {} },
+         the backpack. packAt: null while you wear the backpack, else where it lies { map, x, y }.
+         nuts: coconuts shaken from each palm. ground: what lies on the ground, [{ map, x, y, item }]. */
+      flags: { mail: false, opening: false, idol: 0, idolAt: null, packAt: null, coconut: 0, bamboo: 0, nuts: {}, ground: [] },
       journal: [], found: []
     };
   }
@@ -33,7 +33,8 @@
   };
   S.start = { map: 'camp', x: 10, y: 10, dir: 'up' };
   S.applyFlags = function () { G.syncIsland(); };
-  S.onStep = function () { return false; };
+  S.diagonal = true;                                // walk eight ways: two arrow keys, or the stick at 45 degrees (the engine's switch)
+  S.onStep = function () { return G.islandStep(); };   // walking over a thing on the ground collects it
 
   /* ================= how it opens ================= */
   S.intro = async function () {
@@ -42,16 +43,16 @@
   };
   S.afterIntro = async function () {
     await G.say('Move with the {MOVE}, or click or tap where you want to go.');
+    await G.say('You can walk on a slant here. Push two ways at once.');
     await G.say('Look and use: {A}. Back: {B}. Menu: {MENU}.');
     await G.say('This is camp. The host is by the flag.');
   };
 
   /* ================= the backpack ================= */
-  S.hud = true;                                     // the backpack shows in the corner while you wear it
+  S.hud = true;                                     // the backpack shows in the corner while you wear it (and on your back: see withBuff in data.js)
   S.carried = function () {
     return G.S.flags.packAt ? [] : [{ item: 'pack', name: 'BACKPACK', text: G.packInside() }];
   };
-  S.holding = function () { return G.S.flags.packAt ? null : 'pack'; };   // drawn in the hero's hands
   S.menuExtra = () => [{ label: 'BACKPACK', run: G.packMenu }];
 
   /* ================= not used in this sketch, but the engine may ask ================= */

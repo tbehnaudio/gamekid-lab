@@ -21,7 +21,7 @@
     G.rect(0, 0, 160, 2, C.IN); G.rect(0, 142, 160, 2, C.IN); G.rect(0, 0, 2, 144, C.IN); G.rect(158, 0, 2, 144, C.IN);
     G.textBig('SURVIVOR', 9, 15, C.IN, 3); G.textBig('SURVIVOR', 8, 14, C.CR, 3);
     G.textCenter('TEST ISLAND', 40, C.IN, 1);
-    G.textCenter('SKETCH 1: THE IDOL HUNT', 108, C.CR, 1);
+    G.textCenter('SKETCH 2: THE IDOL HUNT', 108, C.CR, 1);
     if (!G.listUI && ((G.tick >> 5) & 1)) G.textCenter('PRESS {A}', 120, C.CR, 1);
     G.textCenter('ONE PLAYER. A TEST.', 132, C.SK, 1);
   };
