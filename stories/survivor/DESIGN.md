@@ -269,7 +269,24 @@ pieces it wants.
 
 ## Map size and scale (open, Tom 2026-11-30)
 
-To be thought through: how big the maps are and at what scale.
+To be thought through: how big the maps are, at what scale, and how everyone moves around on them. Tom
+pointed at how other online worlds (Club Penguin and the like) solve the movement problem.
+
+Tom on feel: the movement we have is good and simple, but it could be more fluid, the way a real 8-bit
+online world might be. We are looking for a style that gives our games a pleasant, weighty little
+feeling.
+
+*(Claude's notes)*
+- How those worlds do it: the world is a set of **rooms**, not one endless map. You click where to go
+  and your character walks there. Doors and edges link the rooms. Only the people in your room are
+  shown. Each player sends "I am going there", not every step, and everyone else's screen plays the walk.
+- That fits this game: the rooms are the set pieces (camp, beach, parts of the jungle, the challenge
+  field, tribal council). Walking between them should take real time, because slipping away to search
+  is supposed to cost time and be noticed.
+- What makes movement feel weighty, cheapest first: a camera that follows softly instead of being locked
+  to the hero; a shadow and a small bob; easing into and out of a walk; footsteps; more walk frames;
+  then free movement off the grid. These belong to the whole lab, not only this game, and are best
+  tried side by side before choosing.
 
 *(Claude's notes)*
 - A phone shows about 10 tiles across at today's size, so a full cast does not fit in one normal view.
@@ -282,6 +299,9 @@ To be thought through: how big the maps are and at what scale.
 - Each player's own local time.
 - The host's time.
 - Fixed (always day).
+- **Follow the stage of the game** (Tom): after tribal council it is night for everybody, whatever their
+  time zone. In the end the sky can simply show where the round is.
+- Whichever is chosen, the crew sets the timescale of the days and nights.
 
 *(Claude's note: night-time mechanics only make sense when everyone shares one sky, so they are offered
 only with the island clock or the host's time.)*
@@ -367,3 +387,6 @@ works as a piece by itself.
   real day, shared by everyone, so night-time mechanics become possible (Tom). Not settled.
 - 2026-11-30: Day and night is a setting each crew chooses for their season (island clock, own local
   time, host's time, or fixed), not one fixed rule (Tom).
+- 2026-11-30: Day and night may simply follow the stage of the game (night after tribal council), and
+  the crew sets the timescale. Movement should become more fluid and weighty; map size and how people
+  move around are still open (Tom).
