@@ -86,6 +86,24 @@ reveal. Then the next round.
 **Production control room**
 - A back door with a very simple screen and very simple choices.
 - Run each step of the round, hide the idols, score challenges, do the reveals in the host's role.
+- **It looks like a normal phone app, not 8-bit** (Tom): ordinary switches and lists, in the plain style
+  people know from their phones, because it has to be easy, quick and intuitive for the crew. It is a
+  production mode that gives a little extra control, and it is wired straight into the 8-bit game.
+- **The 8-bit map is part of it.** Production sees the real map and uses it to hide things: idols,
+  advantages.
+- **Give a player an item** and it appears in their backpack.
+
+**Hiding things, and how they are found (Tom)**
+- Items can be hidden on land or **in the water**.
+- There are fish in the water and players can fish.
+- A hidden item can be caught on the line, like a fish.
+- **How it is found is a rule set that can be different every time.** Tom's examples: cast near the
+  item and leave the line for more than 5 seconds, then it attaches and you reel it in; or cast right
+  on it and pull in straight away. Players may catch on, and that is the point.
+- *(Claude's note: so every hidden item is three choices: what it is, where it is, and the rule for
+  finding it. Fishing is one rule among several, such as walking over a spot, searching it, or digging.
+  Production picks the rule and its numbers. The check must happen on the server, so a hidden item's
+  place is never sent to a player's device.)*
 
 **Record and broadcast**
 - Production crews are used to going live and posting to their page. Give them simple capture, save and
@@ -251,3 +269,6 @@ works as a piece by itself.
   advantages, Shot in the Dark) so production has each rule ready. First rulebook list drafted; Tom to
   correct. Camp life added: collect bamboo and coconuts, craft a cot or shelter, comfort rewards you
   can use at camp (Tom).
+- 2026-11-30: The production screens are a normal phone-app style, not 8-bit, with the 8-bit map built
+  in for hiding items. Giving an item puts it in the player's backpack. Items can be hidden in water
+  and caught by fishing, and the finding rule can change each time (Tom).
