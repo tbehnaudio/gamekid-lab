@@ -1,6 +1,6 @@
 /* story_art.js - STORY (Dawn Treader). Tiles (sea, shore, ship deck, two islands), the ship you steer,
    the mouse Reepicheep, the serpent, character looks and the title picture. Everyone who walks upright is
-   drawn with the engine's detailed person painter (G.drawDetailed in src/gfx.js). */
+   drawn with the engine's detailed person painter (the person template, src/templates.js). */
 (function () {
   'use strict';
   const G = window.G;
@@ -97,7 +97,7 @@
 
   /* ---- characters ---- */
   const C = G.C;
-  const person = (id, o) => Object.assign({ id, draw: G.drawDetailed }, o);
+  const person = (id, o) => Object.assign({ id }, o);
   G.STYLES = {
     lucy:      person('lucy',      { kid: true, skirt: true, cloth: C.EM, trim: C.BT, hair: C.WN, hairStyle: 'long', shoes: C.RO }),
     edmund:    person('edmund',    { kid: true, cloth: C.RB, legs: C.IN, trim: C.AM, hair: C.IN }),

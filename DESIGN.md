@@ -74,6 +74,7 @@ write a link or a short pointer instead.
 | The pause menu (ESC / MENU) | `src/engine_menu.js` (`HEAD` and `TAIL`) | "The pause menu" just below |
 | Button names in text (`{A}`, `{B}`, `{MENU}`, `{MOVE}`) | `src/core.js` (`G.btn`) | `README.md` |
 | Walk and run speed, Hold B to run | `src/engine_world.js` (`WALK`, `G.PACE_UNITS`) | "Walking and running" |
+| Templates (the person template's parts, add-ons) | `src/templates.js` | "Templates: the plan" and "Templates: what exists" |
 | Hand-drawn pictures (names, text format, what replaces what) | `src/sprites.js`, data in `art/drawn.js` | "Hand-drawn sprites" |
 | The sprite painter (the editor) | `stories/devroom/editor.js` | "Hand-drawn sprites" |
 | Color filters | `src/filters.js` | "Decision log", 2026-11-28 |
@@ -114,7 +115,7 @@ code painter is back. Nothing changes for a picture nobody has drawn.
 - **Names.** `tile/<story>/<map character>`, `person/<style id>/<down|up|left|right>/<0|1|2>` (frame 0 stands, 1 and 2 walk), `item/<id>`, `art/<name>`, and `lib/<name>` for a shared picture. A person or animal is twelve pictures. People and animals are looked up by their style `id`.
 - **Shared pictures (links).** A picture's value can be a link instead of rows: `"@lib/grass"` means "use that one". Edit the shared picture and every picture linked to it changes, in every story. Opening a linked picture in the painter edits the shared one (the title bar says `=GRASS`). The painter's SHARED PICTURE menu makes a shared picture from this one, links to an existing one, or unlinks (keeping a copy); MENU > FIND TWINS scans every story for identical or nearly identical pictures and offers them for sharing one group at a time. The SHARED LIBRARY tab lists them. Today grass, stove, fridge, counter and framed picture are shared between Wimpy Kid, Chili Cook-Off and Noah.
 - **Assigning a character.** `assign/<style id>` with the value `"@person/<other style id>"` makes one character wear another's pictures, all twelve, live: Scout can look like Greg, and redrawing Greg changes Scout too. Looks only: the name, dialogue and rules stay the story's. Battle or portrait pictures drawn by a story's own code are not covered. Assigning writes the other character's pictures out as data (so any page can show them), then the one assignment record. Undo it with BACK TO ITS OWN in the painter.
-- **Where it lives.** `src/sprites.js` holds the format and the store (`G.DRAWN`, `G.setDrawn`, `G.catalog`); `src/gfx.js` asks the store before it paints; the data is `art/drawn.js`, one picture a line in sorted order so two people's changes merge. Every story page loads `src/sprites.js` and then `art/drawn.js` right after `src/gfx.js`.
+- **Where it lives.** `src/sprites.js` holds the format and the store (`G.DRAWN`, `G.setDrawn`, `G.catalog`); `src/gfx.js` asks the store before it paints; the data is `art/drawn.js`, one picture a line in sorted order so two people's changes merge. Every story page loads `src/gfx.js`, then `src/templates.js`, then `src/sprites.js`, then `art/drawn.js`.
 - **The painter** (`stories/devroom/editor.js`). A list of every tile, person, animal, item and battle picture of every story (it loads each page quietly in a hidden frame with `?catalog=1` to list what that page can draw). A picture that is painted by code opens as its current look, so you tweak it. A picture with no art yet opens blank. 16 colors plus clear; pen, fill and pick tools; undo; flip; copy from another frame. Keyboard, mouse and touch all work.
 - **Saving.** SAVE puts the picture in the shared room (`room.putSprite`, the database's `sprites` node), so everyone in the Dev Room sees it at once. It is not in the repo until someone runs `node tools/pull_sprites.js` and commits `art/drawn.js` (Claude does this on request). "USE CODE VERSION FOR GOOD" in the painter's menu removes a picture; the tool then removes it from the file too.
 - **Open questions.** Pictures drawn in the room before they are committed live only in the database; anyone can overwrite them (last save wins). Story code that draws extras on top of a person (`o.paint`) is not affected, because the whole sprite is replaced.
@@ -135,12 +136,19 @@ merging and stopping after each one.
 
 **Stages** (each one merged and checked before the next starts)
 0. (Done 2026-11-30.) Small fixes: shorten painter menu labels that cut off on a phone; add Survivor to the painter's story list and make `tools/check_sprites.js` fail when a story page is missing from it.
-1. Template core and the person template. Pixel-compare every existing picture before and after; show the before and after sheet for the detailed look; add-ons.
+1. (Done 2026-11-30.) Template core and the person template. Pixel-compare every existing picture before and after; show the before and after sheet for the detailed look; add-ons.
 2. Poses for people (run, idle, sit, hit) and automatic pose choice in the engine; the story override.
 3. The painter's Templates screen: edit a template's numbers and colors, preview every design, pick a pose; poses appear in the sprite list.
 4. Patches: hand edits saved as changes over template output, with a way to clear a patch.
 5. Sizes and footprints: pictures that are not 16x16, how the map places and blocks them. Proved with a test car template that no story ships.
 6. Buildings and furniture, then nature, as templates. Vehicles and animals when needed.
+
+**Templates: what exists** (stage 1)
+- `src/templates.js` holds the template registry (`G.TEMPLATES`, `G.defineTemplate`) and the **person** template: 16x16, four directions, three walking frames, one look (the detailed one). Its named **parts** (head height by size, shoulders, waist, belt, feet, legs, skirt size, hair depth) are one table at the top of the template; change a number and every person changes.
+- A **design** is a character style (`G.STYLES` in a story). Fields: `hair skin cloth legs shoes trim hairStyle beard scarf skirt vest straps apron kid small hat addons`. A style with its own `draw` still bypasses the template (animals, ships).
+- **Add-ons** are named extras drawn on top: `G.addAddon('name', function (p, dir, f, ctx, args) {...})`, worn with `addons: ['name', ['name', args]]` on a style. Built in: `hat` (crown, cone, cap). Story add-ons: `squirrel` (ears, tail, coat, fedora), `habit` and `mask` (Chili), `buff` (Survivor). `ctx` gives `top`, `bodyY`, `kid`, `small`, `side` and `parts`. The old one-off `paint` function on a style still works.
+- `G.drawDetailed` is kept as another name for the template, so nothing old breaks; stories no longer need `draw: G.drawDetailed`.
+- Checked: Dev Room, Dawn Treader, Noah and Survivor come out pixel for pixel the same as before (every character, direction and frame). Mockingbird, Wimpy, Chili and Squirrel changed on purpose (hands, shoulders, feet, a wider skirt); the before and after sheets were approved first.
 
 **Known risks** (so they are not a surprise)
 - Stage 1 changes how four stories' people look (the detailed look). Mitigated by the before and after sheet and your approval.
@@ -162,7 +170,7 @@ merging and stopping after each one.
 - Each story saves under its own key (`G.story.saveKey`), so they never overwrite each other.
 
 Known leftovers (small; clean up when they get in the way):
-- The paper hats (crown, cone, eared cap) are drawn inside the shared person painter in `src/gfx.js`.
+- The paper hats (crown, cone, eared cap) are the `hat` add-on in `src/templates.js`; they could move into a story's own add-on file if a story wants different hats.
 - A few sound effects in `src/audio.js` were made for Mockingbird scenes (`shutter`, `crunch`, `rustle`,
   `slap`). Any story may use them; story-only sounds should move out one day.
 - `G.VERSION` in `src/core.js` is one number shared by every story.
@@ -282,3 +290,4 @@ Start of every session: pull `main`, then read this file.
 - 2026-11-30: Tyler asked for **shared art** and a **character assigner** in the painter. (1) A shared library: a picture can link to `lib/<name>`, so one edit changes every use, across stories; five identical pictures were linked now, and FIND TWINS in the painter offers near-twins for approval one by one. (2) Character assignment: `assign/<style id>` makes one character wear another's pictures live (Greg in Scout's place). Chosen with Tyler: link by name, follow live, save in the repo for everyone (same path as drawings), looks only. Format and tools updated (`src/sprites.js`, `stories/devroom/editor.js`, `tools/pull_sprites.js`, `tools/check_sprites.js`). No database rule change: links and assignments are records in the existing `sprites` node.
 - 2026-11-30: Tyler asked for **templates** behind code-painted pictures (one edit to a person or car template changes every design). Roadmap decided over three rounds of questions and written up in "Templates: the plan". Nothing built yet.
 - 2026-11-30: Templates stage 0 (Tyler). Painter menu lines are shortened so none clip on a phone, and `G.ask` (`src/engine_ui.js`) now cuts any line that is too long for the screen instead of letting the box edge hide it. Survivor is in the painter's story list, and `tools/check_sprites.js` fails when a story page is missing from `G.STORY_PAGES`.
+- 2026-11-30: Templates stage 1 (Tyler). The person painters in `src/gfx.js` became one **person template** in the new `src/templates.js` (loaded after `src/gfx.js` on every page). The detailed look is now the only look, so Mockingbird, Wimpy, Chili and Squirrel people gained hands, shoulders and wider skirts. Story extras became named **add-ons** (`squirrel`, `habit`, `mask`, `buff`, built-in `hat`). Pixel-compared against the old painters: unchanged for the four stories that already used the detailed look. See "Templates: what exists".

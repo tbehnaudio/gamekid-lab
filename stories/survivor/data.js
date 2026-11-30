@@ -16,16 +16,15 @@
   G.overlays = G.overlays || [];
 
   /* ---------------- how people look ---------------- */
-  /* the hero wears a buff: a band of the tribe's color round the head, drawn over the shared detailed painter */
-  function withBuff(p, dir, f, o) {
-    G.drawDetailed(p, dir, f, o);
-    p.rect(5, 3, 6, 1, o.buff);
-    if (dir === 'left') p.px(11, 4, o.buff); else if (dir === 'right') p.px(4, 4, o.buff); else if (dir === 'up') p.rect(7, 4, 2, 1, o.buff);
-  }
+  /* the hero wears a buff: a band of the tribe's color round the head, an add-on on the shared person template */
+  G.addAddon('buff', function (p, dir, f, m, color) {
+    p.rect(5, 3, 6, 1, color);
+    if (dir === 'left') p.px(11, 4, color); else if (dir === 'right') p.px(4, 4, color); else if (dir === 'up') p.rect(7, 4, 2, 1, color);
+  });
   G.STYLES = {
-    you:  { id: 'you',  draw: withBuff, cloth: C.SK, hair: C.WN, legs: C.IN, buff: C.RB },
-    host: { id: 'host', draw: G.drawDetailed, cloth: C.SA, hair: C.WN, legs: C.AM, trim: C.WN },
-    crew: { id: 'crew', draw: G.drawDetailed, cloth: C.AY, hair: C.IN, legs: C.IN }
+    you:  { id: 'you',  cloth: C.SK, hair: C.WN, legs: C.IN, addons: [['buff', C.RB]] },
+    host: { id: 'host', cloth: C.SA, hair: C.WN, legs: C.AM, trim: C.WN },
+    crew: { id: 'crew', cloth: C.AY, hair: C.IN, legs: C.IN }
   };
 
   /* ---------------- tiles ---------------- */

@@ -2,7 +2,7 @@
    Run:  node tools/check_sprites.js
    Checks: art/drawn.js loads; links and assignments end at real pictures with no loops; every name has a known shape and every picture is rows of "." and 0-9 a-f of equal
    length; the file is sorted (so two people's changes merge cleanly); and every page that loads the engine's
-   gfx.js also loads src/sprites.js and art/drawn.js, in that order. */
+   gfx.js also loads src/templates.js, src/sprites.js and art/drawn.js, in that order. */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
 let bad = 0; const say = m => { console.log(m); bad++; };
@@ -40,8 +40,8 @@ fs.readdirSync(root).filter(f => f.endsWith('.html')).forEach(f => {
   const h = fs.readFileSync(path.join(root, f), 'utf8'), g = h.indexOf('src/gfx.js');
   if (g < 0) return;
   if (!(G_PAGES.some(p => p[1] === f))) say(f + ' is a story page but is missing from G.STORY_PAGES in src/sprites.js (the painter list).');
-  const s = h.indexOf('src/sprites.js'), a = h.indexOf('art/drawn.js');
-  if (s < g || a < s) say(f + ' must load src/gfx.js, then src/sprites.js, then art/drawn.js.');
+  const t = h.indexOf('src/templates.js'), s = h.indexOf('src/sprites.js'), a = h.indexOf('art/drawn.js');
+  if (t < g || s < t || a < s) say(f + ' must load src/gfx.js, then src/templates.js, then src/sprites.js, then art/drawn.js.');
 });
 console.log(bad ? 'SPRITE CHECK FAILED' : 'Sprite check passed (' + keys.length + ' hand-drawn pictures)');
 process.exit(bad ? 1 : 0);
