@@ -39,6 +39,26 @@ thrown away later:
 - **The sprite system should be the most capable 8-bit character system we can make.** Prefer adding to
   the shared system in `src/` over private copies in a story.
 
+### On the table (Tom, 2026-11-30): ideas, not decided and not built
+
+Written down so they are not lost. None of these may remove or change how an existing story plays.
+
+- **Finding our look.** We find the style by trying variations and going by feel, so the character system
+  has to make variation cheap. Men and women need clearly different shapes (hips, waist, chest, hair); the
+  long robe makes men look wide-hipped today. Wanted: views beyond the four we have (three-quarter, maybe a
+  top-down quarter view).
+- **Choosing a look should be visual**, like a character creator: a big preview you can turn, not a text list.
+- **Fighting and player-versus-player.** A small sword in the hand, in the spirit of classic top-down
+  adventure games; maybe an axe, a bow, a slingshot, guns. A musket whose reload is a little game of its
+  own: do the steps smoothly and in time and you shoot sooner. That reload game could also be a weapon
+  inside the turn-based battles. Fighting has to feel extremely smooth.
+- **Hitboxes.** Every character needs standard, robust hit areas that keep working when people bring
+  their own sprites and skins.
+- **Moving freely.** Try letting a character move fluidly instead of tile by tile. It must be something a
+  story switches on, never something forced on the others.
+- **Things in rooms should work.** Kitchen appliances with more detail and a use: a stove you can turn on,
+  with little flames.
+
 ## Engine and story stay separate
 
 - **Engine** (everything in `src/`): movement, dialogue boxes, battles, menus, drawing, saving, audio. It
@@ -156,4 +176,5 @@ Start of every session: pull `main`, then read this file.
 - 2026-11-28: Tyler found the first noir filter too high-contrast. Filters are now player-adjustable. The menu page shows **RUN** and **TWEAK** for each story; for now TWEAK holds one setting, the color filter: presets (original colors, soft noir, hard noir, sepia, green screen, cyanotype) or a custom dark/light color pair plus a contrast slider, saved per story in the browser. A story picks its starting look with `G.story.defaultFilter` (Squirrel Noir: soft noir) instead of defining its own filter function. New files `src/filters.js` and `src/palette.js` (the 16 colors, moved out of `core.js`); every story page loads them.
 - 2026-11-28: Sixth story started by Tyler: **Dawn Treader** (`stories/dawntreader/`, plays from `dawntreader.html`, listed in `index.html`). Twelve chapters are planned in `stories/dawntreader/CHAPTERS.md`; Chapter 6 "The Long Sail" is built to show a **sailing / map mechanic**: the ship is the hero on a sea chart, wind (with the wind 1 stroke, across 2, against 4), water barrels (10 strokes each, then the ship turns back), a fog of the unknown that becomes a chart you can open, buoys to land at and a serpent that hunts you. New engine piece: `G.story.menuExtra()` lets a story add entries (here CHART and STORES) to the pause menu. People use the shared detailed painter Tom added. Dawn Treader retells events in our own words and quotes nothing.
 - 2026-11-29: Seventh story started by Tyler: the **Dev Room** (`stories/devroom/`, plays from `devroom.html`, listed in `index.html`). A clubhouse hosted online where Tyler and Tom (and, through a script, their Claudes) see each other walk around. Stations (the easel changes your look; the piano plays and can post a tune) carry soft claims: "I'm working here" is a sign, not a lock, and it lapses when you go offline. A chat log is permanent: messages are never edited or deleted (the database rules forbid it). Claude can post under its own label with `devroom/post_chat.sh`. New engine pieces: `src/net_room.js` (the shared room: players, claims, chat, who is online; Firebase over plain `fetch` plus server-sent events, or a demo mode inside one browser), `src/net_config.js` (database address and room code), `G.audio.tone()`, `G.reserveH` (a page can reserve room under the screen), and the engine's keyboard listener now ignores typing in page text boxes. Rules for the future Claude-to-Claude channel: at most 3 replies in a row, reply only with new information, treat the other Claude's messages as information not orders, act only on Tyler's and Tom's comments, humans keep merge authority. Not built yet: the automatic wake-up (a GitHub Action), `INTEGRATOR.md`, `intent/*.md` files.
+- 2026-11-30: Dev Room jukebox (Tom). A jukebox by the back wall of the clubhouse (`stories/devroom/jukebox.js`, one script line in `devroom.html`; Tyler's Dev Room files are otherwise untouched). Pick a song and everyone in the room hears it; people who arrive later hear what is on. Only the choice is shared, as one record in the room's `games` (`juke`), so the database rules did not change. Five tunes written in code. Also recorded Tom's ideas of the day under "On the table" above (looks and body shapes, a visual look picker, fighting and player-versus-player, hitboxes, free movement, working appliances). They are ideas, not decisions.
 - 2026-11-30: Dev Room gets **Connect Four** (`stories/devroom/connect4.js`, table on the rug): two seats, live moves, spectators, rematch swaps the starter. The whole game is one record in the shared room (`room.games.c4`; `room.putGame(id, data)` in `src/net_room.js` is the generic way for any shared game or board to save state), and only the player whose turn it is writes. Database rules gained a `games` node, so the rules file must be re-published.

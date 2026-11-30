@@ -6,7 +6,6 @@ Add a line when you begin, delete it when your branch is merged.
 | Who | Branch | Files / area | Started |
 |-----|--------|--------------|---------|
 | (example) Tom | tom/audio-tweaks | src/audio.js | 2026-11-28 |
-| Tom | tom/jukebox | stories/devroom/jukebox.js (new), one tile in stories/devroom/data.js, one line in devroom.html | 2026-11-30 |
 
 Rules of thumb:
 - Two people in the same file is fine if you touch different parts. Say so in the Area column.
