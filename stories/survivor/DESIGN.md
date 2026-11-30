@@ -275,7 +275,18 @@ To be thought through: how big the maps are and at what scale.
 - A phone shows about 10 tiles across at today's size, so a full cast does not fit in one normal view.
 - Size maps by time, not tiles: how long should it take to cross camp, or to search the jungle?
 
-## Day and night (Tom, 2026-11-30): leaning, not decided
+## Day and night (Tom, 2026-11-30): a setting the crew chooses
+
+**Decided: it is a season setting.** The crew picks how day and night work for their game. The choices:
+- The island's own clock (cycle length and how much of it is night).
+- Each player's own local time.
+- The host's time.
+- Fixed (always day).
+
+*(Claude's note: night-time mechanics only make sense when everyone shares one sky, so they are offered
+only with the island clock or the host's time.)*
+
+How the options came up:
 
 - Players are spread over many time zones: across the US, and sometimes Canada, Australia, New Zealand
   or South Africa.
@@ -354,3 +365,5 @@ works as a piece by itself.
   because the cast is spread across the world. Not settled.
 - 2026-11-30: Day and night, new favorite: the island keeps its own clock with two or three nights per
   real day, shared by everyone, so night-time mechanics become possible (Tom). Not settled.
+- 2026-11-30: Day and night is a setting each crew chooses for their season (island clock, own local
+  time, host's time, or fixed), not one fixed rule (Tom).
