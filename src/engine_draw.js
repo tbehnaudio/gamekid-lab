@@ -28,7 +28,7 @@
   function drawWorld() {
     const m = G.map, P = G.player;
     if (G.story.holding) P.holding = G.story.holding();        // the story says what the hero has in hand (an item id, or nothing)
-    const px = P.tx * 16 + P.mx * P.prog, py = P.ty * 16 + P.my * P.prog;
+    const px = P.tx * 16 + P.mx * Math.round(P.prog), py = P.ty * 16 + P.my * Math.round(P.prog);
     let cx = Math.round(px + 8 - 80), cy = Math.round(py + 8 - 72);
     cx = Math.max(0, Math.min(m.w * 16 - G.W, cx)); cy = Math.max(0, Math.min(m.h * 16 - G.H, cy));
     G.cam = { x: cx, y: cy };
@@ -39,9 +39,9 @@
       G.ctx.drawImage(G.tiles[t] || G.tiles['.'], tx * 16 - cx, ty * 16 - cy);
     }
     const ents = G.npcs.filter(n => n.map === G.mapId && !n.hidden).concat([P])
-      .sort((a, b) => (a.ty * 16 + a.my * a.prog) - (b.ty * 16 + b.my * b.prog));
+      .sort((a, b) => (a.ty * 16 + a.my * Math.round(a.prog)) - (b.ty * 16 + b.my * Math.round(b.prog)));
     ents.forEach(e => {
-      const ex = e.tx * 16 + e.mx * e.prog - cx, ey = e.ty * 16 + e.my * e.prog - cy;
+      const ex = e.tx * 16 + e.mx * Math.round(e.prog) - cx, ey = e.ty * 16 + e.my * Math.round(e.prog) - cy;
       G.ctx.drawImage(G.sprite(e.style, e.dir, e.moving ? (e.leg ? 1 : 2) : 0), ex, ey);
       /* whatever this character holds is drawn in its hands (hidden when its back is turned) */
       const held = e.holding && G.items[e.holding];

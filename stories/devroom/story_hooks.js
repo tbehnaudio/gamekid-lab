@@ -64,7 +64,7 @@
       const p = R.players[n]; if (!p || typeof p.x !== 'number') return;
       const g = ghosts[n] || (ghosts[n] = { x: p.x * 16, y: p.y * 16 });
       const tx = p.x * 16, ty = p.y * 16, moving = Math.abs(g.x - tx) + Math.abs(g.y - ty) > 1;
-      g.x += Math.max(-1.5, Math.min(1.5, tx - g.x)); g.y += Math.max(-1.5, Math.min(1.5, ty - g.y));
+      g.x += Math.max(-3.4, Math.min(3.4, tx - g.x)); g.y += Math.max(-3.4, Math.min(3.4, ty - g.y));
       const sx = Math.round(g.x - cam.x), sy = Math.round(g.y - cam.y);
       if (sx < -16 || sx > 160 || sy < -16 || sy > 144) return;
       const st = G.styleFromLook(p.look || G.lookFor(n));

@@ -69,6 +69,7 @@ write a link or a short pointer instead.
 |-------|-----------|--------------|
 | The pause menu (ESC / MENU) | `src/engine_menu.js` (`HEAD` and `TAIL`) | "The pause menu" just below |
 | Button names in text (`{A}`, `{B}`, `{MENU}`, `{MOVE}`) | `src/core.js` (`G.btn`) | `README.md` |
+| Walk and run speed, Hold B to run | `src/engine_world.js` (`WALK`, `G.PACE_UNITS`) | "Walking and running" |
 | Color filters | `src/filters.js` | "Decision log", 2026-11-28 |
 | The 16 colors | `src/palette.js` | `README.md` |
 | What a story may hook into | top of each `story_hooks.js` | "Engine and story stay separate" |
@@ -88,6 +89,14 @@ entries; it only adds its own in the middle.
 <!-- menu:end -->
 
 To change the menu for all stories: edit `HEAD` or `TAIL` in `src/engine_menu.js`, edit the two lines above, and run `node tools/check_menu.js`.
+
+## Walking and running
+
+Defined once, in `src/engine_world.js` (`WALK` and `G.PACE_UNITS`); everything else links here.
+
+- A tile is 16 dots. **Walk** is 1.6 dots a frame, ten frames a tile (80% of the earlier pace). **Stroll** (a gentle touch-stick push) is half the walk. **Run** is twice the walk, five frames a tile.
+- **Hold B to run**, on a keyboard (X, or the B key) and on a touch screen (the B button), as in classic Mario or Zelda. Release B and you are walking again at the next tile. Click or tap to travel uses the same run pace.
+- Change `WALK` and stroll and run follow. Everyone moves at these paces: the hero, other people, and the Dev Room's remote sprites.
 
 ## Engine and story stay separate
 
@@ -213,3 +222,4 @@ Start of every session: pull `main`, then read this file.
 - 2026-11-30: Capture (Tom), so either of us can show a chat or an AI exactly what happened. New engine file `src/capture.js`, loaded by every story page after `src/pad.js`. **PIC** (key C or the button) copies a picture of the game screen to the clipboard, four times life size. **CLIP** (key V or the button) copies the last 2.4 seconds as one picture: 36 small frames in reading order, each stamped with its time, the hero's tile, pace, and whether a run or a scene was going. It always remembers the last few seconds, so you press it after the thing happens. It only reads the screen and changes nothing in the game. Where a browser will not copy by itself (a phone on plain Wi-Fi), the picture is shown on the page to press and hold. A real video file was not built on purpose: a sheet of frames is something a chat can read, and a video file is not.
 - 2026-11-30: Dev Room gets **Connect Four** (`stories/devroom/connect4.js`, table on the rug): two seats, live moves, spectators, rematch swaps the starter. The whole game is one record in the shared room (`room.games.c4`; `room.putGame(id, data)` in `src/net_room.js` is the generic way for any shared game or board to save state), and only the player whose turn it is writes. Database rules gained a `games` node, so the rules file must be re-published.
 - 2026-11-30: Tyler asked for a **Story Menu** entry in the pause menu of every story, and for docs that point at each other so one tweak cascades. (1) The pause menu is now one table in `src/engine_menu.js` (`HEAD` entries, the story's own `menuExtra()` entries, `TAIL` entries, then CLOSE). `STORY MENU` is a tail entry: it asks to confirm, saves, and returns to `index.html`. Every story gets it with no per-story change. (2) New section "Single sources of truth" in this file lists where each shared thing is defined; other docs link to it instead of copying lists. `tools/check_menu.js` fails when the menu in code and the menu described here disagree. (3) Dev Room: a CHAT entry in its menu to read and write messages on a phone, and the chat dock is hidden on a phone held sideways (it fell off the screen).
+- 2026-11-30: Tyler asked for **Hold B to Run** and a slower walk. The walk is now 80% of its old speed (ten frames a tile instead of eight) and the run is twice the new walk (five frames a tile). B held on a keyboard or touch screen runs; click-to-run uses the same pace. Speeds live in one place (`WALK` in `src/engine_world.js`; see "Walking and running"). Walking everywhere is now a fifth slower, scripted walks included, so scenes that wait on walking take a little longer.
