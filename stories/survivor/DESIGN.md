@@ -12,8 +12,8 @@ crew runs the show from inside it too.
 
 Tom has played several of these games and works production crew on others. Today they are run on a
 patchwork: Discord or Facebook for chat, Zoom for tribal councils and some challenges, Facebook Live to
-submit a challenge, puzzle websites, Messenger for the vote. It works, but tools like Discord can scare
-off someone who just wants to play. This puts it all in one friendly place.
+submit a challenge, puzzle websites, Messenger for the vote. This puts it all in one place. The people
+who play these games all have Discord accounts and are comfortable with it.
 
 It must stay **faithful to how the show works at its core**, and also fit how an ordinary online
 reality game group already plays (the flavor of cups, ping-pong balls and going live should survive).
@@ -105,8 +105,6 @@ What that means *(Claude's notes, from checking Discord's developer pages)*:
   for a game that is a web page like ours. No web version was found. Choices to weigh later: a one-tap
   "join voice" that runs the Discord app in the background; a voice service made for web pages; or
   wrapping the game as an installed app one day.
-- Discord also has a way for people with no Discord account to take part, but it belongs to that same
-  installed-game kit.
 
 ## What we already have to build on
 
@@ -135,3 +133,5 @@ works as a piece by itself.
   menu (Tom, correcting Claude's first summary).
 - 2026-11-30: If Discord is used, it stays in the background. Everything the player sees and does,
   chats included, is inside the 8-bit game (Tom).
+- 2026-11-30: Discord is not a barrier for this crowd: they all have accounts and are at home in it.
+  It is not a factor in the design (Tom, correcting an earlier note).
