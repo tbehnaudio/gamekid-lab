@@ -127,6 +127,7 @@
   function drawDialog() {
     const d = G.dlg; if (!d) return;
     const arrow = (c) => { if (d.shown >= d.total && ((G.tick >> 4) & 1)) { G.rect(147, 134, 5, 1, c); G.rect(148, 135, 3, 1, c); G.rect(149, 136, 1, 1, c); } };
+    let nameEnd = 0;
     if (d.name) {
       drawBox(0, 96, 160, 48);
       const w = G.sanitize(d.name).length * 6 + 8;
@@ -134,10 +135,18 @@
       G.text(d.name, 10, 90, 3);
       drawLinesRevealed(d.lines, d.shown, 8, 104, 10, 3);
       arrow(3);
+      nameEnd = 6 + w;
     } else {
       G.rect(0, 96, 160, 48, 3); G.rect(2, 98, 156, 44, 2); G.rect(3, 99, 154, 42, 3);
       drawLinesRevealed(d.lines, d.shown, 8, 104, 10, 0);
       arrow(0);
+    }
+    if (d.ref) {                                           // where the line comes from: a quiet tab on the top right corner
+      const r = G.sanitize(d.ref), w = r.length * 6 + 8, x = 154 - w;
+      if (x >= nameEnd + 2) {
+        G.rect(x, 88, w, 10, d.name ? 3 : 2); G.rect(x + 1, 89, w - 2, 9, d.name ? 0 : 3);
+        G.text(r, x + 4, 90, 2);
+      } else G.text(r, 143 - r.length * 6, 133, 2);        // no room beside a long name: tuck it in the bottom corner
     }
   }
 

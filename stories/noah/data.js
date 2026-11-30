@@ -1,6 +1,11 @@
 /* data.js - STORY (Noah's Ark), Chapter 1 "Favor" (Genesis 6:5-13): map, people, dialogue, journal, goals.
    All wording is ours. It represents the text; it does not quote it. Verse references are given so
-   every beat can be checked against its source. */
+   every beat can be checked against its source.
+
+   Many lines carry a `ref`: the scripture the line grew out of, shown small in the corner of the speech box.
+   Best is Noah's own story (Genesis 5 to 9). Next best is another place in the Bible where the same thing
+   happens (a stolen flock, a field seized, a house kept quiet). A good line with no scripture behind it
+   has no ref, and that is fine. The full list, with what each verse says, is in RESEARCH.md. */
 (function () {
   'use strict';
   const G = window.G;
@@ -37,10 +42,10 @@
   G.GATE = { x: 20, y: 10 };
   /* things Noah can find and keep. Each quietly points ahead to the rest of the story. */
   G.KEEPSAKES = [
-    { id: 'leaf',    x: 15, y: 5,  name: 'OLIVE LEAF',    text: 'A green leaf from the old olive tree.' },
-    { id: 'feather', x: 11, y: 4,  name: 'DOVE FEATHER',  text: 'A dove\'s feather, soft and gray-white.' },
-    { id: 'stone',   x: 12, y: 14, name: 'RIVER STONE',   text: 'A stream stone, worn smooth by water.' },
-    { id: 'pitch',   x: 23, y: 14, name: 'LUMP OF PITCH', text: 'Black pitch. Sticky, and it keeps water out.' }
+    { id: 'leaf',    x: 15, y: 5,  name: 'OLIVE LEAF',    text: 'A green leaf from the old olive tree.', ref: 'GEN 8:11' },
+    { id: 'feather', x: 11, y: 4,  name: 'DOVE FEATHER',  text: 'A dove\'s feather, soft and gray-white.', ref: 'GEN 8:8' },
+    { id: 'stone',   x: 12, y: 14, name: 'RIVER STONE',   text: 'A stream stone, worn smooth by water.', ref: 'JOB 14:19' },
+    { id: 'pitch',   x: 23, y: 14, name: 'LUMP OF PITCH', text: 'Black pitch. Sticky, and it keeps water out.', ref: 'GEN 6:14' }
   ];
   function buildHome() {
     const W = 26, H = 18, m = grid(W, H, '.');
@@ -73,10 +78,10 @@
   async function wifeTalk() {
     const f = F();
     if (!f.wife) {
-      await say('You were up before the sun again.', { name: NAME.W });
-      await say('The quiet is good for walking.', { name: NAME.N });
+      await say('You were up before the sun again.', { name: NAME.W, ref: 'PS 5:3' });
+      await say('The quiet is good for walking.', { name: NAME.N, ref: 'GEN 6:9' });
       await say('The jar is empty. Would you fill it?', { name: NAME.W });
-      f.wife = true; G.unlock('family');
+      f.wife = true; G.unlock('family'); G.unlock('refs');
       await say('I took the jar to the well.');
     } else if (f.water === 0) {
       await say('The well is east of the path.', { name: NAME.W });
@@ -84,14 +89,14 @@
       await say('Thank you. Set it in the shade.', { name: NAME.W });
       f.water = 2;
       if (f.shem && f.ham && f.japheth) { await sonsDone(); return; }
-      await say('Go see the boys. They listen to you.', { name: NAME.W });
-      await say('Shem is in the field. Ham is at the pen. Japheth is by the trees.');
+      await say('Go see the boys. They listen to you.', { name: NAME.W, ref: 'PROV 1:8' });
+      await say('Shem is in the field. Ham is at the pen. Japheth is by the trees.', { ref: 'GEN 6:10' });
       G.autosave();
     } else if (!f.done) {
-      await say('Every evening, up that hill.', { name: NAME.W });
-      await say('It is where I hear best.', { name: NAME.N });
+      await say('Every evening, up that hill.', { name: NAME.W, ref: 'GEN 4:26' });
+      await say('It is where I hear best.', { name: NAME.N, ref: 'PS 46:10' });
     } else {
-      await say('You look shaken. Sit. Tell me.', { name: NAME.W });
+      await say('You look shaken. Sit. Tell me.', { name: NAME.W, ref: 'DAN 10:8' });
     }
   }
 
@@ -99,14 +104,14 @@
     const f = F();
     if (!f.shem) {
       await say('The grain is ready. What is left of it.', { name: NAME.S });
-      await say('Men stripped the far rows last night. No one stops them.', { name: NAME.S });
-      await say('We cut what is ours. Nothing more.', { name: NAME.N });
+      await say('Men stripped the far rows last night. No one stops them.', { name: NAME.S, ref: 'MIC 2:2' });
+      await say('We cut what is ours. Nothing more.', { name: NAME.N, ref: 'PROV 16:8' });
       f.shem = true; G.unlock('world');
       await sonsDone();
     } else if (f.sheaf === 1) {
-      await say('The first grain is yours to carry.', { name: NAME.S });
+      await say('The first grain is yours to carry.', { name: NAME.S, ref: 'PROV 3:9' });
     } else {
-      await say('I will finish before the heat.', { name: NAME.S });
+      await say('I will finish before the heat.', { name: NAME.S, ref: 'PROV 10:5' });
     }
   }
   async function hamTalk() {
@@ -114,10 +119,10 @@
     if (!f.ham) {
       if (f.ewe === 2) await say('You already caught her! The gate rail broke last night.', { name: NAME.H });
       else {
-        await say('All but one. The gate broke and the old ewe got out.', { name: NAME.H });
+        await say('All but one. The gate broke and the old ewe got out.', { name: NAME.H, ref: 'LUKE 15:4' });
         await say('Walk at her and she moves away. Steer her to the gate.', { name: NAME.H });
       }
-      await say('In the valley she would be stolen by now.', { name: NAME.H });
+      await say('In the valley she would be stolen by now.', { name: NAME.H, ref: 'JOB 24:2' });
       await say('Then we mend it. Japheth has rails cut.', { name: NAME.N });
       f.ham = true; G.unlock('world');
       await sonsDone();
@@ -132,15 +137,15 @@
   async function japhethTalk() {
     const f = F();
     if (!f.japheth) {
-      await say('Good straight wood today.', { name: NAME.J });
-      await say('There was fighting on the road again.', { name: NAME.J });
-      await say('There always is now. Stack it dry, son.', { name: NAME.N });
+      await say('Good straight wood today.', { name: NAME.J, ref: 'GEN 6:14' });
+      await say('There was fighting on the road again.', { name: NAME.J, ref: 'GEN 6:11' });
+      await say('There always is now. Stack it dry, son.', { name: NAME.N, ref: 'GEN 6:12' });
       f.japheth = true; G.unlock('world');
       await sonsDone();
     } else if (f.ham && f.gate + f.wood < 3) {
       await say('For the gate? Take three from the stack.', { name: NAME.J });
     } else {
-      await say('I could build anything with this.', { name: NAME.J });
+      await say('I could build anything with this.', { name: NAME.J, ref: 'GEN 6:15' });
     }
   }
   /* when all three sons have been seen, Shem hands over the first grain of the harvest */
@@ -150,21 +155,22 @@
     if (f.water < 2 || f.ewe < 2 || f.gate < 3) return;
     f.sheaf = 1;
     await say('The day\'s work was done.');
-    await say('Shem handed me the first grain of the harvest.');
-    await say('It goes to the altar on the hill.');
+    await say('Shem handed me the first grain of the harvest.', { ref: 'GEN 4:4' });
+    await say('It goes to the altar on the hill.', { ref: 'GEN 8:20' });
     G.autosave();
   }
 
   async function shemwTalk() {
-    await say('The water is sweet today. Some days it tastes of ash.', { name: NAME.SW });
+    await say('The water is sweet today. Some days it tastes of ash.', { name: NAME.SW, ref: 'EX 15:25' });
+    await say('I will not walk to the valley alone.', { name: NAME.SW, ref: 'PS 55:9' });
     G.unlock('family');
   }
   async function hamwTalk() {
-    await say('Ours is the only quiet fire for miles.', { name: NAME.HW });
+    await say('Ours is the only quiet fire for miles.', { name: NAME.HW, ref: 'PROV 17:1' });
     G.unlock('family');
   }
   async function japhwTalk() {
-    await say('No one sings in the valley now. Here we still do.', { name: NAME.JW });
+    await say('No one sings in the valley now. Here we still do.', { name: NAME.JW, ref: 'ISA 24:8' });
     G.unlock('family');
   }
 
@@ -182,8 +188,8 @@
     if (carried) { await G.fadeOut(); e.tx = G.GATE.x; e.ty = G.GATE.y + 1; e.dir = 'down'; await G.fadeIn(); }
     else { await G.walk(e, 'd'); e.dir = 'down'; }
     f.ewe = 2;
-    await say(carried ? 'Cornered. I carried her home.' : 'She trotted in as if it were her idea.');
-    await say('A creature goes where it is led, with patience.');
+    await say(carried ? 'Cornered. I carried her home.' : 'She trotted in as if it were her idea.', carried ? { ref: 'LUKE 15:5' } : undefined);
+    await say('A creature goes where it is led, with patience.', { ref: 'GEN 6:20' });
     if (!f.ham) await say('Ham will know how she got out.');
     else await say('Now the gate. Japheth has rails by the far trees.');
     G.autosave();
@@ -223,6 +229,10 @@
   G.JOURNAL = [
     { id: 'noah', title: 'Noah',
       text: 'In a time when almost nobody did right, Noah did. He found favor with God. He was honest and blameless among the people of his day, and he walked with God.\n(Genesis 6:8-9)' },
+    { id: 'name', title: 'The name Noah',
+      text: 'Lamech, his father, named him Noah. It sounds like the Hebrew word for rest. The ground was cursed and the work was heavy. Lamech hoped this son would bring relief. Relief did come, though not as Lamech pictured it.\n(Genesis 5:29)' },
+    { id: 'refs', title: 'The verse in the corner',
+      text: 'The small words on the corner of a speech box name a verse. That verse is where the line came from. Many are from Noah\'s own story. Others are from elsewhere in the Bible. There the same thing happens to someone else. A flock stolen. A field seized. A house kept quiet. Look them up.' },
     { id: 'family', title: 'The household',
       text: 'Noah had three sons: Shem, Ham and Japheth. With Noah\'s wife and the sons\' three wives, the household was eight people. The Bible does not give the women\'s names.\n(Genesis 6:10, 7:13)' },
     { id: 'world', title: 'A world gone wrong',
@@ -250,20 +260,20 @@
   const O = G.OBJECTS = {};
   O['home:13,10'] = async () => {
     const f = F();
-    if (!f.wife) { await say('The well. My grandfather dug it.'); return; }
+    if (!f.wife) { await say('The well. My grandfather dug it.', { ref: 'GEN 5:25' }); return; }
     if (f.water === 0) {
       G.audio.sfx('rustle');
-      await say('I drew the jar up full. Cold and clear.');
+      await say('I drew the jar up full. Cold and clear.', { ref: 'PROV 25:25' });
       f.water = 1;
       await say('Back to the tent with it.');
     } else {
-      await say('The well. It has never once run dry.');
+      await say('The well. It has never once run dry.', { ref: 'ISA 58:11' });
     }
   };
-  O['home:4,6'] = () => say('Our tent, open to the morning.');
-  O['home:3,12'] = () => say('My sons\' tents.');
-  [[18, 11], [21, 11], [22, 12]].forEach(([x, y]) => { O['home:' + x + ',' + y] = () => say('One of our ewes.'); });
-  for (let x = 17; x <= 23; x++) [10, 13].forEach(y => { if (!(x === G.GATE.x && y === G.GATE.y)) O['home:' + x + ',' + y] = () => say('The pen. Ham keeps it mended.'); });
+  O['home:4,6'] = () => say('Our tent, open to the morning.', { ref: 'GEN 4:20' });
+  O['home:3,12'] = () => say('My sons\' tents.', { ref: 'GEN 9:27' });
+  [[18, 11], [21, 11], [22, 12]].forEach(([x, y]) => { O['home:' + x + ',' + y] = () => say('One of our ewes.', { ref: 'GEN 4:2' }); });
+  for (let x = 17; x <= 23; x++) [10, 13].forEach(y => { if (!(x === G.GATE.x && y === G.GATE.y)) O['home:' + x + ',' + y] = () => say('The pen. Ham keeps it mended.', { ref: 'PROV 27:23' }); });
   /* the wood stack: once Ham has told you about the gate, take rails one at a time */
   O['home:23,2'] = async () => {
     const f = F();
@@ -285,21 +295,21 @@
     G.audio.sfx('bump');
     await say(['The bottom rail, pegged.', 'The middle rail. Measured, then cut.', 'The top rail. It closed true.'][f.gate - 1]);
     if (f.gate === 3) {
-      await say('A thing made exactly as it should be. Good.');
+      await say('A thing made exactly as it should be. Good.', { ref: 'GEN 6:22' });
       G.autosave();
       await sonsDone();
     }
   };
-  [[20, 1], [21, 1], [20, 2], [21, 2], [3, 9], [14, 5]].forEach(([x, y]) => { O['home:' + x + ',' + y] = () => say('An olive tree. Older than I am.'); });
-  for (let x = 1; x <= 24; x++) if (x !== 7) O['home:' + x + ',15'] = () => say('The stream. Past it, the road to the valley.').then(() => G.unlock('world'));
+  [[20, 1], [21, 1], [20, 2], [21, 2], [3, 9], [14, 5]].forEach(([x, y]) => { O['home:' + x + ',' + y] = () => say('An olive tree. Older than I am.', { ref: 'GEN 8:11' }); });
+  for (let x = 1; x <= 24; x++) if (x !== 7) O['home:' + x + ',15'] = () => say('The stream. Past it, the road to the valley.', { ref: 'GEN 13:13' }).then(() => G.unlock('world'));
 
   /* the altar: before the grain it is a place to look at; with the grain it is the end of the chapter */
   O['home:10,1'] = async () => {
     const f = F();
     if (f.done) { await say('The altar. I can still hear it.'); return; }
     if (!f.sheaf) {
-      await say('The altar. Unhewn stones, stacked by hand.');
-      await say('I come here most evenings.');
+      await say('The altar. Unhewn stones, stacked by hand.', { ref: 'EX 20:25' });
+      await say('I come here most evenings.', { ref: 'PS 141:2' });
       G.unlock('walk');
       return;
     }
@@ -312,19 +322,19 @@
      replace these lines later (see DESIGN.md: quotes are rare, and this is one of the key moments). */
   G.scenes.word = async function () {
     const f = F();
-    await say('I laid the first grain on the stones.');
-    await say('Smoke in the valley again.');
+    await say('I laid the first grain on the stones.', { ref: 'PROV 3:9' });
+    await say('Smoke in the valley again.', { ref: 'GEN 19:28' });
     G.unlock('walk');
     await G.fadeOut();
     G.audio.stop();
     await G.wait(40);
     await G.fadeIn();
-    await say('Then God spoke to me.');
-    await say('The earth is filled with violence.', { name: NAME.G });
-    await say('I am going to bring it to an end.', { name: NAME.G });
-    await say('Make yourself an ark.', { name: NAME.G });
-    await say('I did not answer.');
-    await say('I only knew I would do it.');
+    await say('Then God spoke to me.', { ref: 'GEN 6:13' });
+    await say('The earth is filled with violence.', { name: NAME.G, ref: 'GEN 6:13' });
+    await say('I am going to bring it to an end.', { name: NAME.G, ref: 'GEN 6:13' });
+    await say('Make yourself an ark.', { name: NAME.G, ref: 'GEN 6:14' });
+    await say('I did not answer.', { ref: 'HAB 2:20' });
+    await say('I only knew I would do it.', { ref: 'HEB 11:7' });
     f.done = true;
     G.unlock('word'); G.unlock('noah');
     G.autosave();

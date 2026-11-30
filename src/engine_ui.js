@@ -54,7 +54,7 @@
     for (let pi = 0; pi < pages.length; pi++) {
       const pg = pages[pi];
       const total = pg.reduce((a, l) => a + l.length, 0);
-      const d = G.dlg = { lines: pg, name: opts.name || null, shown: 0, total };
+      const d = G.dlg = { lines: pg, name: opts.name || null, ref: opts.ref || null, shown: 0, total };   // ref: a short source note (a verse, say) shown small in the corner
       let acc = 0;
       while (true) {
         await G.frame();

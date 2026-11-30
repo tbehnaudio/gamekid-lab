@@ -45,7 +45,7 @@
     if (G.mapId === 'home' && k) {
       G.S.found.push(k.id); G.map.t[k.y][k.x] = '.';
       G.audio.sfx('select'); G.toast('KEPT: ' + k.name);
-      G.runScript(() => G.say(k.text));
+      G.runScript(() => G.say(k.text, { ref: k.ref }));
       return true;
     }
     return G.eweFlee();
@@ -53,14 +53,17 @@
 
   /* ================= new game narration (Noah's own voice; Genesis 6:5-9) ================= */
   S.intro = async function () {
-    await G.say('The world I was born into had gone wrong.');
-    await G.say('Every heart bent a little further each year.');
-    await G.say('I had my family, a field and a flock.');
-    await G.say('And I walked with God.');
+    await G.say('The world I was born into had gone wrong.', { ref: 'GEN 6:11' });
+    await G.say('Every heart bent a little further each year.', { ref: 'GEN 6:5' });
+    await G.say('My father named me Noah. It sounds like rest.', { ref: 'GEN 5:29' });
+    await G.say('He hoped I would bring some.', { ref: 'GEN 5:29' });
+    await G.say('I had my family, a field and a flock.', { ref: 'GEN 6:10' });
+    await G.say('And I walked with God.', { ref: 'GEN 6:9' });
   };
   S.afterIntro = async function () {
     await G.say('Move with the {MOVE}, or click or tap where you want to go.');
     await G.say('Talk and look: {A}. Back: {B}. Menu: {MENU}.');
+    G.unlock('name');
     await G.say('Morning. My wife is by our tent.');
   };
 
