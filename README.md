@@ -19,7 +19,7 @@ Open `mockingbird.html` in any modern browser (or open `index.html` and pick the
 | Copy a picture of the screen | C, or the PIC button |
 | Copy the last 2.4 seconds as one picture | V, or the CLIP button |
 
-Movement: a tap moves exactly one tile. Pressing a new direction turns Scout in place first; hold to keep walking. Teleporting triggers nothing on arrival (no doors, scenes or scraps). Running there is ordinary walking, only faster: the hero takes the shortest way round, every step counts, and the run stops when something happens or you touch the stick or a button.
+Movement: a tap moves exactly one tile. Pressing a new direction turns Scout in place first; hold to keep walking. Teleporting triggers nothing on arrival (no doors, scenes or scraps). Running there is ordinary walking, only faster: the hero takes the shortest way round, every step counts, and the run stops when something happens or you touch the stick or a button. Hold B to run (see DESIGN.md, "Walking and running").
 
 On a phone or tablet, touch controls appear (a thumb stick that centres itself under your thumb, where a gentle push strolls and a full push goes at the usual pace; large A and B buttons; MENU): the screen on top and the controls below in portrait, or a big screen with controls at the sides in landscape. Tap the gear to drag the controls where your hands want them and resize them; your layout is saved on that device. Progress saves to the browser (use Save in the menu; it also autosaves).
 
@@ -62,7 +62,7 @@ The Journal has ten entries. Two of them (the Finch family and Maycomb) only app
   - `src/engine_ui.js`: script runner, fades, toasts, dialogue boxes, list menus, text panels.
   - `src/capture.js`: copy a picture of the screen, or of the last few seconds, to the clipboard.
   - `src/engine_world.js`: tiles, collisions, warps, walking feel, talking/examining, click-or-tap-to-run-there, shift+click teleport.
-  - `src/engine_menu.js`: the pause menu (goal, journal, bag, save, sound).
+  - `src/engine_menu.js`: the pause menu (the entries are listed in `DESIGN.md`, "The pause menu").
   - `src/engine_battle.js`: wild-encounter roll and the turn-based battle flow.
   - `src/engine_flow.js`: saving, title flow, new game, continue, chapter card.
   - `src/engine_draw.js`: world, battle, dialogue and menu drawing.
@@ -97,4 +97,4 @@ The Journal has ten entries. Two of them (the Finch family and Maycomb) only app
 
 - **Color filters and TWEAK:** `src/filters.js` holds the filter presets and the saved per-story choice; `src/palette.js` holds the 16 colors. On the menu page (`index.html`) each story has RUN and TWEAK. TWEAK picks a preset or a custom dark/light color pair with a contrast slider, saved in the browser. Any story can be tweaked; a story's own starting look is `G.story.defaultFilter`.
 - Story, in `stories/dawntreader/` (Dawn Treader, Chapter 6 "The Long Sail"; plays from `dawntreader.html`): the voyage east, twelve chapters planned in `CHAPTERS.md`. `story_sailing.js` is the **sea chart** mechanic (steer a ship on open water with wind, a water supply, fog of the unknown, a chart screen, buoys to land at, and a hunting serpent); copy it for any story that sails. People use Tom's detailed painter (`G.drawDetailed`); Reepicheep and the serpent are drawn in `story_art.js`. Stories can add entries to the pause menu with `G.story.menuExtra()`.
-- Dev Room, in `stories/devroom/` (plays from `devroom.html`): a clubhouse two or more people walk around in at once. Everyone sees the others' sprites, name tags and speech; stations (the easel for your look, the piano) carry a polite "I'm working here" sign; a chat log is kept for good. The shared layer is `src/net_room.js` (plain web requests to a free Firebase Realtime Database, or demo mode with no database). Setup steps and the posting script for Claude are in `devroom/README.md`.
+- Dev Room, in `stories/devroom/` (plays from `devroom.html`): a clubhouse two or more people walk around in at once. Everyone sees the others' sprites, name tags and speech; stations (the easel for your look, the piano) carry a polite "I'm working here" sign; a chat log is kept for good. The shared layer is `src/net_room.js` (plain web requests to a free Firebase Realtime Database, or demo mode with no database). The easel also opens a pixel painter for any picture in the game; its drawings are text in `art/drawn.js` (see DESIGN.md, "Hand-drawn sprites"). Setup steps and the posting script for Claude are in `devroom/README.md`.

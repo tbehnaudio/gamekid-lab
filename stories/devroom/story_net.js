@@ -48,7 +48,7 @@
     stEl.textContent = (R.status === 'demo' ? 'DEMO (this browser only)' : R.status === 'online' ? 'ONLINE' : R.status === 'error' ? 'NO CONNECTION: ' + R.error : 'CONNECTING...') + '  |  you: ' + name + '  |  here: ' + (names.join(', ') || 'nobody');
     stEl.className = R.status;
   }
-  dev.room = G.createRoom({ dbUrl: cfg.dbUrl, room: cfg.room, name, onChat: addLine, onChange: refresh });
+  dev.room = G.createRoom({ dbUrl: cfg.dbUrl, room: cfg.room, name, onChat: addLine, onChange: () => { refresh(); if (G.syncSprites) G.syncSprites(); } });
   refresh(); setInterval(refresh, 2000);
 
   const form = $('chatform'), input = $('chatin');

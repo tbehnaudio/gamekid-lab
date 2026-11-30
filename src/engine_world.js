@@ -42,15 +42,22 @@
   }
   const warpAt = (x, y) => (G.WARPS[G.mapId] || []).find(w => w.x === x && w.y === y);
 
+  /* fifths of a dot per frame. WALK is 80% of the old usual pace (2 dots a frame is now 1.6: ten frames a tile);
+     RUN is twice the walk (3.2 dots a frame: five frames a tile). Change WALK and the others follow. */
+  const WALK = 8;
+  G.PACE_UNITS = { 1: WALK / 2, 2: WALK, 3: WALK * 2, 4: WALK * 2 };
+
   function stepEnt(e) {
     if (!e.moving) return;
-    /* pace: 1 strolls (16 frames a tile), 2 is the usual pace (8), 3 is a run (6), 4 sprints (4).
-       A run moves 3, 3, 2 dots and repeats, so a tile is still exactly 16 dots and nothing judders. */
+    /* pace (the one place speeds are defined; see DESIGN.md, "Walking and running"). A tile is 16 dots. Progress is
+       counted in fifths of a dot so every pace lands exactly on the tile edge with no drift:
+       1 stroll (a gentle stick push), 2 walk, 3 run (hold B; also click-to-run), 4 sprint (kept as a name; same as a run). */
     const sp = e.speed || 2;
-    e.prog += sp === 3 ? ((e.beat = (e.beat || 0) + 1) % 3 === 0 ? 2 : 3) : sp;
-    if (e.prog >= 16) {
+    const u = Math.round(e.prog * 5) + (G.PACE_UNITS[sp] || G.PACE_UNITS[2]);
+    e.prog = u / 5;
+    if (u >= 80) {
       e.tx += e.mx; e.ty += e.my; e.mx = 0; e.my = 0; e.prog = 0; e.moving = false; e.beat = 0;
-      if (e.speed === 4) { e.stride = !e.stride; if (e.stride) e.leg ^= 1; } else e.leg ^= 1;   // a sprint takes long strides
+      if (e.speed >= 3) { e.stride = !e.stride; if (e.stride) e.leg ^= 1; } else e.leg ^= 1;   // a run takes long strides
       e.speed = 0;
       if (e === G.player && !e.scripted) { G.mv.chain = true; onPlayerStep(); if (G.busy) G.run = null; }
     }
@@ -74,7 +81,7 @@
     const w = warpAt(nx, ny);
     if (w && w.requires && !w.requires(F())) { G.runScript(() => G.say(w.deny ? w.deny() : 'Not yet.')); return; }
     P.mx = dx; P.my = dy; P.prog = 0; P.moving = true; G.mv.steps++;
-    P.speed = G.input.speed || 2;                        // a touch stick pushed gently asks for a stroll (see pad.js)
+    P.speed = G.input.held('b') ? 3 : (G.input.speed || 2);   // hold B to run; a touch stick pushed gently asks for a stroll (see pad.js)
   }
 
   function onPlayerStep() {
@@ -134,7 +141,7 @@
   }
 
   /* ---- click or tap a spot and the hero runs there by the shortest way round (mouse and touch alike).
-     It is ordinary walking at a run (a third faster than the usual pace): every step still counts (doors, scenes, things to find), and
+     It is ordinary walking at the run pace (twice the walk): every step still counts (doors, scenes, things to find), and
      the run stops the moment something happens, or when the player touches the stick or a button.
      Tap a person or a thing and the hero runs up to it and faces it. ---- */
   function route(tx, ty) {
@@ -224,7 +231,7 @@
     const cv = document.getElementById('screen');
     cv.style.cursor = 'crosshair';
     cv.addEventListener('pointerdown', e => {
-      if (!G.cam) return;
+      if (!G.cam || G.pointerGrab) return;                       // a full-screen tool (the Dev Room painter) uses the pointer itself
       const r = cv.getBoundingClientRect();
       const sx = (e.clientX - r.left) * G.W / r.width, sy = (e.clientY - r.top) * G.H / r.height;
       const tx = Math.floor((sx + G.cam.x) / 16), ty = Math.floor((sy + G.cam.y) / 16);

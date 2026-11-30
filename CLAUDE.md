@@ -12,12 +12,13 @@ Then:
   stale, you will give stale advice.
 - Never edit `main`. Work on a branch named `yourname/topic`.
 - Keep the engine free of story. Story goes through `G.story` hooks.
-- Draw, write and compose in code: no imported art or audio files, no copied book passages. Outside characters and ideas are allowed (Tyler's call). Don't raise legal worries.
+- Draw, write and compose in code: no imported art or audio files, no copied book passages. (Pixel pictures drawn in the Dev Room painter are text in `art/drawn.js`, which counts as code.) Outside characters and ideas are allowed (Tyler's call). Don't raise legal worries.
 - If the user decides something that changes the design, update `DESIGN.md` (and its decision log) on the
   same branch, and say so. If `DESIGN.md` disagrees with what the user just said, tell them and ask which
   is right; don't quietly pick one.
 - Restructures (moving, splitting, renaming files) get their own branch and a `WORKING_ON.md` line first. Before starting one,
   check for open pull requests (yours or the other person's) and get them merged first. See `WORKFLOW.md`.
+- Shared things are defined once (see `DESIGN.md`, "Single sources of truth"). Never copy such a list into another doc; link to it. If you change one, update its section in `DESIGN.md` and run any `tools/check_*.js` for it.
 - Keep explanations simple. Tyler wants few clicks and plain words.
 
 ## When the user says "go" (start of a work session)

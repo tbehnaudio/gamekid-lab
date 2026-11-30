@@ -34,10 +34,24 @@
   /* after each step: tell the room where you are */
   S.onStep = function () { const P = G.player; G.dev.room.move(P.tx, P.ty, P.dir); return false; };
 
-  S.menuExtra = () => [{ label: 'WHO IS HERE', run: async () => {
-    const R = G.dev.room;
-    await G.panel('WHO IS HERE', 'Room: ' + (R.demo ? 'demo (this browser only)' : G.dev.code) + '\nConnection: ' + R.status + (R.error ? '\n' + R.error : '') + '\n\nHere now:\n' + (R.onlineNames().join('\n') || 'nobody'));
-  } }];
+  S.menuExtra = () => [
+    { label: 'CHAT', run: async () => {                       // read and write the log without the box under the screen (works on a phone)
+      const R = G.dev.room;
+      while (true) {
+        const last = R.chat.slice(-12).map(m => m.n + ': ' + m.m);
+        const i = await G.ask(['READ THE LOG', 'WRITE', 'BACK'], { x: 40, y: 50, w: 100 });
+        if (i === 0) await G.panel('THE LOG', last.length ? last.join('\n') : 'Nothing written yet.');
+        else if (i === 1) {
+          const t = typeof prompt === 'function' ? prompt('Say something (' + G.dev.name + ')', '') : '';
+          if (t && t.trim()) { await R.say(t).catch(() => {}); G.toast('SENT'); }
+        } else return;
+      }
+    } },
+    { label: 'WHO IS HERE', run: async () => {
+      const R = G.dev.room;
+      await G.panel('WHO IS HERE', 'Room: ' + (R.demo ? 'demo (this browser only)' : G.dev.code) + '\nConnection: ' + R.status + (R.error ? '\n' + R.error : '') + '\n\nHere now:\n' + (R.onlineNames().join('\n') || 'nobody'));
+    } }
+  ];
 
   /* ================= other people, drawn on top of the world ================= */
   const ghosts = {}, MAXAGE = 7000;
@@ -50,7 +64,7 @@
       const p = R.players[n]; if (!p || typeof p.x !== 'number') return;
       const g = ghosts[n] || (ghosts[n] = { x: p.x * 16, y: p.y * 16 });
       const tx = p.x * 16, ty = p.y * 16, moving = Math.abs(g.x - tx) + Math.abs(g.y - ty) > 1;
-      g.x += Math.max(-1.5, Math.min(1.5, tx - g.x)); g.y += Math.max(-1.5, Math.min(1.5, ty - g.y));
+      g.x += Math.max(-3.4, Math.min(3.4, tx - g.x)); g.y += Math.max(-3.4, Math.min(3.4, ty - g.y));
       const sx = Math.round(g.x - cam.x), sy = Math.round(g.y - cam.y);
       if (sx < -16 || sx > 160 || sy < -16 || sy > 144) return;
       const st = G.styleFromLook(p.look || G.lookFor(n));

@@ -14,6 +14,7 @@
      room.move(x, y, dir)   say where you stand          room.setLook({...})   how you look
      room.claim('piano')    "I am working here"           room.release('piano')
      room.putGame('c4', {...})     write a shared game's state; everyone reads it from room.games.c4
+     room.putSprite(key, rows)     share a hand-drawn picture (see src/sprites.js); everyone reads it from room.sprites
      room.say('hello')      add to the chat log           room.online('TOM')    is Tom here right now?
      room.players / room.claims / room.chat / room.status ('connecting' | 'online' | 'demo' | 'error') / room.error */
 (function () {
@@ -23,6 +24,7 @@
   const SV = { '.sv': 'timestamp' };           // "the server's clock", filled in by the database when it stores the value
   const BEAT_MS = 6000, STALE_MS = 20000;      // a heartbeat every 6 s; nobody heard from for 20 s counts as gone
   const CHAT_LOAD = 60, CHAT_KEEP = 300;
+  const spriteId = key => String(key).replace(/[^A-Za-z0-9_-]/g, c => '~' + c.charCodeAt(0).toString(16).padStart(2, '0'));   // a database key may not hold . / # $ [ ]
   const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   /* ---- the little data tree each side keeps a copy of ---- */
@@ -106,7 +108,7 @@
   /* ---- DEMO backend: this browser only; tabs talk through BroadcastChannel ---- */
   function demoBackend(room) {
     const KEY = 'devroom-demo-chat-' + room;
-    const tree = { players: {}, claims: {}, chat: {}, games: {} };
+    const tree = { players: {}, claims: {}, chat: {}, games: {}, sprites: {} };
     try { (JSON.parse(localStorage.getItem(KEY)) || []).slice(-CHAT_KEEP).forEach(m => { tree.chat[m.key] = m.v; }); } catch (e) { /* no storage */ }
     const subs = []; let ch = null;
     const B = { onStatus() {}, onPeerHello() {} };
@@ -158,9 +160,9 @@
     const name = G.cleanName(cfg.name);
     const demo = !cfg.dbUrl;
     const B = demo ? demoBackend(cfg.room || 'demo') : firebaseBackend(cfg.dbUrl, cfg.room || 'room');
-    const R = { name, demo, status: demo ? 'demo' : 'connecting', error: '', players: {}, claims: {}, games: {}, chat: [], offset: demo ? 0 : null };
+    const R = { name, demo, status: demo ? 'demo' : 'connecting', error: '', players: {}, claims: {}, games: {}, sprites: {}, chat: [], offset: demo ? 0 : null };
     const seen = new Set();
-    let playersRoot = {}, claimsRoot = {}, gamesRoot = {}, chatRoot = {}, lastSent = '', lastSend = 0, beatTimer = null, ready = { chat: false };
+    let playersRoot = {}, claimsRoot = {}, gamesRoot = {}, spritesRoot = {}, chatRoot = {}, lastSent = '', lastSend = 0, beatTimer = null, ready = { chat: false };
 
     const changed = () => { try { cfg.onChange && cfg.onChange(); } catch (e) { console.error(e); } };
     B.onStatus = (s, err) => { if (R.status !== s || R.error !== err) { R.status = demo ? 'demo' : s; R.error = err || ''; changed(); } };
@@ -187,6 +189,7 @@
     });
     B.sub('claims', '', (ev, d) => { claimsRoot = apply(claimsRoot, ev, d); R.claims = claimsRoot; changed(); });
     B.sub('games', '', (ev, d) => { gamesRoot = apply(gamesRoot, ev, d); R.games = gamesRoot; changed(); });
+    B.sub('sprites', '', (ev, d) => { spritesRoot = apply(spritesRoot, ev, d); R.sprites = spritesRoot; changed(); });
     B.sub('chat', '?orderBy=%22%24key%22&limitToLast=' + CHAT_LOAD, (ev, d) => {
       chatRoot = apply(chatRoot, ev, d);
       const history = !ready.chat; ready.chat = true;
@@ -217,6 +220,8 @@
     R.release = (station, opts) => send('DELETE', 'claims/' + station, undefined, opts);
     R.releaseMine = opts => Object.keys(R.claims).filter(s => R.claims[s] && R.claims[s].by === name).forEach(s => R.release(s, opts).catch(() => {}));
     R.putGame = (id, data) => send('PUT', 'games/' + id, Object.assign({ t: SV }, data));      // a shared game board: whole state in, last write wins
+    /* a hand-drawn picture (src/sprites.js): its name, and its rows as text. Empty text means "put it back to the code painter". */
+    R.putSprite = (key, rows) => send('PUT', 'sprites/' + spriteId(key), { k: key, d: rows || '', by: name, t: SV });
     R.say = function (text, kind) {
       const m = String(text || '').trim().slice(0, 240);
       if (!m) return Promise.resolve(false);

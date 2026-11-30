@@ -21,6 +21,7 @@
   #chatform { display: flex; } #chatin { flex: 1; min-width: 0; font: 14px monospace; padding: 5px; border: 0; background: #fff4e0; color: #231f45; }
   #chatform button { font: bold 13px monospace; border: 0; background: #e8a020; color: #231f45; padding: 0 12px; }
   @media (pointer: coarse) { #dock { height: 110px; } }
+  @media (pointer: coarse) and (orientation: landscape) { #dock { display: none; } }   /* held sideways the dock falls off the screen: use MENU > CHAT instead */
 </style>
 <script>window.G = { reserveH: 154 };</script>
 </head>
@@ -42,6 +43,8 @@
 <script src="src/audio.js"></script>
 <script src="stories/devroom/story_music.js"></script>
 <script src="src/gfx.js"></script>
+<script src="src/sprites.js"></script>
+<script src="art/drawn.js"></script>
 <script src="stories/devroom/story_art.js"></script>
 <script src="stories/devroom/data.js"></script>
 <script src="src/engine_ui.js"></script>
@@ -51,6 +54,7 @@
 <script src="src/engine_flow.js"></script>
 <script src="src/engine_draw.js"></script>
 <script src="stories/devroom/connect4.js"></script>
+<script src="stories/devroom/editor.js"></script>
 <script src="stories/devroom/jukebox.js"></script>
 <script src="stories/devroom/story_hooks.js"></script>
 <script src="stories/devroom/story_screens.js"></script>

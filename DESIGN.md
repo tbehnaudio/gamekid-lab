@@ -63,6 +63,60 @@ Written down so they are not lost. None of these may remove or change how an exi
 - **Things in rooms should work.** Kitchen appliances with more detail and a use: a stove you can turn on,
   with little flames.
 
+## Single sources of truth (link, don't copy)
+
+Some things are defined once, in one place. Every other file **links here** instead of restating them, so a change
+made in the one place reaches everywhere. If you catch yourself typing out one of these lists in another file,
+write a link or a short pointer instead.
+
+| Thing | Defined in | Described in |
+|-------|-----------|--------------|
+| The pause menu (ESC / MENU) | `src/engine_menu.js` (`HEAD` and `TAIL`) | "The pause menu" just below |
+| Button names in text (`{A}`, `{B}`, `{MENU}`, `{MOVE}`) | `src/core.js` (`G.btn`) | `README.md` |
+| Walk and run speed, Hold B to run | `src/engine_world.js` (`WALK`, `G.PACE_UNITS`) | "Walking and running" |
+| Hand-drawn pictures (names, text format, what replaces what) | `src/sprites.js`, data in `art/drawn.js` | "Hand-drawn sprites" |
+| The sprite painter (the editor) | `stories/devroom/editor.js` | "Hand-drawn sprites" |
+| Color filters | `src/filters.js` | "Decision log", 2026-11-28 |
+| The 16 colors | `src/palette.js` | `README.md` |
+| What a story may hook into | top of each `story_hooks.js` | "Engine and story stay separate" |
+| Who is touching what | `WORKING_ON.md` | `WORKFLOW.md` |
+
+`tools/check_menu.js` checks that the menu list in code and the list below say the same thing. `tools/check_sprites.js` checks `art/drawn.js` and that every page loads it.
+
+## The pause menu
+
+One menu for every story, defined once in `src/engine_menu.js`. Order: the **top entries**, then anything the story
+adds with `G.story.menuExtra()`, then the **bottom entries**, then CLOSE. A story never redefines the universal
+entries; it only adds its own in the middle.
+
+<!-- menu:start -->
+- Top entries: `goal`, `journal`, `bag`, `save`, `sound`.
+- Bottom entries: `story-menu` (asks "STAY HERE / STORY MENU", saves the game, then goes to `index.html`, the page that lists the stories).
+<!-- menu:end -->
+
+To change the menu for all stories: edit `HEAD` or `TAIL` in `src/engine_menu.js`, edit the two lines above, and run `node tools/check_menu.js`.
+
+## Walking and running
+
+Defined once, in `src/engine_world.js` (`WALK` and `G.PACE_UNITS`); everything else links here.
+
+- A tile is 16 dots. **Walk** is 1.6 dots a frame, ten frames a tile (80% of the earlier pace). **Stroll** (a gentle touch-stick push) is half the walk. **Run** is twice the walk, five frames a tile.
+- **Hold B to run**, on a keyboard (X, or the B key) and on a touch screen (the B button), as in classic Mario or Zelda. Release B and you are walking again at the next tile. Click or tap to travel uses the same run pace.
+- Change `WALK` and stroll and run follow. Everyone moves at these paces: the hero, other people, and the Dev Room's remote sprites.
+
+## Hand-drawn sprites
+Every picture in the game is still painted by code. A picture can also be **drawn by hand** in the Dev Room painter
+(the easel, then SPRITE PAINTER). Hand-drawn pictures are plain text, so this keeps the rule of no image or audio files.
+When a hand-drawn picture exists the game uses it **instead of the code painter, in every story**. Delete it and the
+code painter is back. Nothing changes for a picture nobody has drawn.
+
+- **Format.** Rows joined with `/`, one character a pixel: `.` is clear, `0` to `9` and `a` to `f` are the 16 colors in `src/palette.js`. The size is the length of the rows (16x16 for tiles and people, 8x8 for item icons, any size for battle art).
+- **Names.** `tile/<story>/<map character>`, `person/<style id>/<down|up|left|right>/<0|1|2>` (frame 0 stands, 1 and 2 walk), `item/<id>`, `art/<name>`. A person or animal is twelve pictures. People and animals are looked up by their style `id`.
+- **Where it lives.** `src/sprites.js` holds the format and the store (`G.DRAWN`, `G.setDrawn`, `G.catalog`); `src/gfx.js` asks the store before it paints; the data is `art/drawn.js`, one picture a line in sorted order so two people's changes merge. Every story page loads `src/sprites.js` and then `art/drawn.js` right after `src/gfx.js`.
+- **The painter** (`stories/devroom/editor.js`). A list of every tile, person, animal, item and battle picture of every story (it loads each page quietly in a hidden frame with `?catalog=1` to list what that page can draw). A picture that is painted by code opens as its current look, so you tweak it. A picture with no art yet opens blank. 16 colors plus clear; pen, fill and pick tools; undo; flip; copy from another frame. Keyboard, mouse and touch all work.
+- **Saving.** SAVE puts the picture in the shared room (`room.putSprite`, the database's `sprites` node), so everyone in the Dev Room sees it at once. It is not in the repo until someone runs `node tools/pull_sprites.js` and commits `art/drawn.js` (Claude does this on request). "USE CODE VERSION FOR GOOD" in the painter's menu removes a picture; the tool then removes it from the file too.
+- **Open questions.** Pictures drawn in the room before they are committed live only in the database; anyone can overwrite them (last save wins). Story code that draws extras on top of a person (`o.paint`) is not affected, because the whole sprite is replaced.
+
 ## Engine and story stay separate
 
 - **Engine** (everything in `src/`): movement, dialogue boxes, battles, menus, drawing, saving, audio. It
@@ -188,3 +242,6 @@ Start of every session: pull `main`, then read this file.
 - 2026-11-30: Tom put Noah's Ark on a slight pause and laid out a new concept: a management system for a Survivor-style online reality game, run inside our 8-bit world (cast on one side, production crew on the other). It is a concept only and nothing is built. It lives in `stories/survivor/DESIGN.md`. It leans on what the lab is already growing (avatars, items, the online room, capture) and adds one big need the lab does not have yet: real secrets, which the open online room cannot keep.
 - 2026-11-30: Survivor: Test Island, sketch 1 (Tom). A new story, `stories/survivor/` and `survivor.html`, listed in the menu. Top-down, one player, four rooms. It tries two ideas from the vision for real: finding takes effort (three shakes of the same bush or tree, never a bump), and the backpack is a thing in the world that you carry, set down and must keep track of. No engine changes. One thing worth knowing: its `G.OBJECTS` answers from whatever tile is there now, so things that appear, move or change (the gap, the fallen idol, the backpack on the ground) need no fixed list. Also, Noah's opening lines now name the real controls.
 - 2026-11-30: Dev Room gets **Connect Four** (`stories/devroom/connect4.js`, table on the rug): two seats, live moves, spectators, rematch swaps the starter. The whole game is one record in the shared room (`room.games.c4`; `room.putGame(id, data)` in `src/net_room.js` is the generic way for any shared game or board to save state), and only the player whose turn it is writes. Database rules gained a `games` node, so the rules file must be re-published.
+- 2026-11-30: Tyler asked for a **Story Menu** entry in the pause menu of every story, and for docs that point at each other so one tweak cascades. (1) The pause menu is now one table in `src/engine_menu.js` (`HEAD` entries, the story's own `menuExtra()` entries, `TAIL` entries, then CLOSE). `STORY MENU` is a tail entry: it asks to confirm, saves, and returns to `index.html`. Every story gets it with no per-story change. (2) New section "Single sources of truth" in this file lists where each shared thing is defined; other docs link to it instead of copying lists. `tools/check_menu.js` fails when the menu in code and the menu described here disagree. (3) Dev Room: a CHAT entry in its menu to read and write messages on a phone, and the chat dock is hidden on a phone held sideways (it fell off the screen).
+- 2026-11-30: Tyler asked for **Hold B to Run** and a slower walk. The walk is now 80% of its old speed (ten frames a tile instead of eight) and the run is twice the new walk (five frames a tile). B held on a keyboard or touch screen runs; click-to-run uses the same pace. Speeds live in one place (`WALK` in `src/engine_world.js`; see "Walking and running"). Walking everywhere is now a fifth slower, scripted walks included, so scenes that wait on walking take a little longer.
+- 2026-11-30: Tyler asked for a **pixel painter** in the Dev Room to review and edit any visual in the game. Built: hand-drawn pictures as text in `art/drawn.js` that replace the code-painted ones in every story (new engine file `src/sprites.js`, small hooks in `src/gfx.js`, one script line pair in every story page), the painter itself (`stories/devroom/editor.js`, opened from the easel), saving to the shared room (`room.putSprite`, a new `sprites` node, so the database rules file must be re-published), and `tools/pull_sprites.js` to copy saved pictures into the repo. Decided with Tyler: saving goes to the shared room and Claude commits (no token in the browser); the list covers everything (tiles, people, animals, items, battle art); a code-painted picture opens as its current look; a drawn picture applies in every story. See "Hand-drawn sprites".
