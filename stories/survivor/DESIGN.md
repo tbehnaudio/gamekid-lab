@@ -284,7 +284,20 @@ To be thought through: how big the maps are and at what scale.
 - The other option he weighed: everyone follows the host's time. His worry: someone on the other side of
   the world would find it is night every single time they log on.
 
-*(Claude's suggestion, not confirmed)*
+**Tom's third option, and the current favorite: the island has its own clock.**
+- Day and night run by themselves, with two or three nights in every real day.
+- Everyone shares the same sky, and wherever you live you get both day and night sooner or later.
+- It lets mechanics rely on nighttime, which would be fun.
+
+*(Claude's notes on the third option)*
+- If a cycle fits evenly into 24 hours (8 hours, 12 hours), someone who logs on at the same time every
+  day always arrives at the same point in the cycle. Pick a length that does not fit evenly, such as 7
+  hours. Then the same real-world hour lands 3 hours further along each day, and over a week a player
+  sees every part of it.
+- Show the island's clock in the game ("night in 40 minutes") so players can plan around it.
+- Production can still set the light for the big moments.
+
+*(Claude's earlier suggestion for the own-local-time option, not confirmed)*
 - Your own sky while you roam, as Tom prefers. It is only a look, and it never changes what you can do.
 - Production sets the light for the big moments, so everyone and the recording match: tribal council
   at night with the torches, challenges in daylight.
@@ -339,3 +352,5 @@ works as a piece by itself.
   size and scale still to be thought through (Tom).
 - 2026-11-30: Day and night: Tom leans toward each player's sky following their own local time,
   because the cast is spread across the world. Not settled.
+- 2026-11-30: Day and night, new favorite: the island keeps its own clock with two or three nights per
+  real day, shared by everyone, so night-time mechanics become possible (Tom). Not settled.
