@@ -6,7 +6,7 @@
   const C = G.C;
 
   G.overlays = G.overlays || [];
-  G.SOLID = new Set('#VKEPNDSYO'.split(''));
+  G.SOLID = new Set('#VKEPNDSYOT'.split(''));
   G.ENCOUNTER = new Set();
   const W = 22, H = 14;
   function buildClub() {
@@ -19,6 +19,7 @@
     fill(7, 5, 8, 4, 'r');                             // the rug
     m[3][3] = 'E';                                     // the easel: build a look
     m[3][17] = 'P'; m[3][18] = 'P';                    // the piano
+    m[6][10] = 'T';                                    // the Connect Four table
     m[9][10] = 'D';                                    // the log desk: the chat
     m[9][2] = 'S'; m[9][3] = 'S'; m[9][18] = 'S'; m[9][19] = 'S';
     m[12][1] = 'Y'; m[12][20] = 'Y'; m[2][20] = 'Y';

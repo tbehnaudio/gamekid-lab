@@ -18,6 +18,7 @@
   TP.D = p => { floor(p); p.rect(0, 5, 16, 6, IN); p.rect(0, 6, 16, 4, WN); p.rect(1, 11, 2, 5, WN); p.rect(13, 11, 2, 5, WN); p.rect(2, 4, 6, 4, LV); p.rect(2, 4, 6, 1, IN); p.rect(10, 3, 1, 6, CR); p.px(11, 3, CR); p.px(12, 4, CR); };   // the log desk
   TP.S = p => { floor(p); p.rect(0, 2, 16, 12, IN); p.rect(1, 3, 14, 6, RB); p.rect(1, 9, 14, 4, CR); p.rect(0, 3, 2, 10, RB); p.rect(14, 3, 2, 10, RB); p.rect(7, 3, 1, 6, IN); };    // sofa
   TP.Y = p => { floor(p); p.rect(5, 10, 6, 6, IN); p.rect(6, 11, 4, 5, AM); p.disc(8, 6, 5, EM); p.disc(6, 5, 3, TL); p.disc(10, 7, 3, MT); };    // plant
+  TP.T = p => { floor(p); p.rect(1, 4, 14, 9, WN); p.rect(2, 5, 12, 7, SA); [[4, 7], [8, 7], [12, 7], [4, 10], [8, 10], [12, 10]].forEach(([x, y], i) => p.rect(x - 1, y - 1, 3, 3, i % 3 === 0 ? RB : i % 3 === 1 ? BT : IN)); p.rect(2, 13, 2, 3, IN); p.rect(12, 13, 2, 3, IN); };   // the Connect Four table
   TP.O = p => { wall(p); p.rect(3, 0, 10, 16, IN); p.rect(4, 1, 8, 15, WN); p.rect(7, 1, 2, 15, IN); p.px(10, 9, AM); };    // the door out (does nothing yet)
   G.addTiles(TP);
 
