@@ -275,6 +275,22 @@ To be thought through: how big the maps are and at what scale.
 - A phone shows about 10 tiles across at today's size, so a full cast does not fit in one normal view.
 - Size maps by time, not tiles: how long should it take to cross camp, or to search the jungle?
 
+## Day and night (Tom, 2026-11-30): leaning, not decided
+
+- Players are spread over many time zones: across the US, and sometimes Canada, Australia, New Zealand
+  or South Africa.
+- Tom's first choice: **the sky follows your own local time.** Each player has their own view, so it can
+  be night for you and day for someone standing next to you.
+- The other option he weighed: everyone follows the host's time. His worry: someone on the other side of
+  the world would find it is night every single time they log on.
+
+*(Claude's suggestion, not confirmed)*
+- Your own sky while you roam, as Tom prefers. It is only a look, and it never changes what you can do.
+- Production sets the light for the big moments, so everyone and the recording match: tribal council
+  at night with the torches, challenges in daylight.
+- Anything in the rules that depends on time uses the season's own clock (Day 1, Day 2), never the sky.
+- Night is dim, not dark, so nobody is worse off for playing at night.
+
 ## What we already have to build on
 
 Avatars and looks, maps, items that can be held, the online room, chat, shared games (Connect Four,
@@ -321,3 +337,5 @@ works as a piece by itself.
 - 2026-11-30: When the host speaks, everyone is gathered in a wider, more cinematic view, moving is
   off, and sprites walk themselves smoothly to their spots; never a snap. The call is on Discord. Map
   size and scale still to be thought through (Tom).
+- 2026-11-30: Day and night: Tom leans toward each player's sky following their own local time,
+  because the cast is spread across the world. Not settled.
