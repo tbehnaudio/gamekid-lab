@@ -59,6 +59,36 @@ Written down so they are not lost. None of these may remove or change how an exi
 - **Things in rooms should work.** Kitchen appliances with more detail and a use: a stove you can turn on,
   with little flames.
 
+## Single sources of truth (link, don't copy)
+
+Some things are defined once, in one place. Every other file **links here** instead of restating them, so a change
+made in the one place reaches everywhere. If you catch yourself typing out one of these lists in another file,
+write a link or a short pointer instead.
+
+| Thing | Defined in | Described in |
+|-------|-----------|--------------|
+| The pause menu (ESC / MENU) | `src/engine_menu.js` (`HEAD` and `TAIL`) | "The pause menu" just below |
+| Button names in text (`{A}`, `{B}`, `{MENU}`, `{MOVE}`) | `src/core.js` (`G.btn`) | `README.md` |
+| Color filters | `src/filters.js` | "Decision log", 2026-11-28 |
+| The 16 colors | `src/palette.js` | `README.md` |
+| What a story may hook into | top of each `story_hooks.js` | "Engine and story stay separate" |
+| Who is touching what | `WORKING_ON.md` | `WORKFLOW.md` |
+
+`tools/check_menu.js` checks that the menu list in code and the list below say the same thing.
+
+## The pause menu
+
+One menu for every story, defined once in `src/engine_menu.js`. Order: the **top entries**, then anything the story
+adds with `G.story.menuExtra()`, then the **bottom entries**, then CLOSE. A story never redefines the universal
+entries; it only adds its own in the middle.
+
+<!-- menu:start -->
+- Top entries: `goal`, `journal`, `bag`, `save`, `sound`.
+- Bottom entries: `story-menu` (asks "STAY HERE / STORY MENU", saves the game, then goes to `index.html`, the page that lists the stories).
+<!-- menu:end -->
+
+To change the menu for all stories: edit `HEAD` or `TAIL` in `src/engine_menu.js`, edit the two lines above, and run `node tools/check_menu.js`.
+
 ## Engine and story stay separate
 
 - **Engine** (everything in `src/`): movement, dialogue boxes, battles, menus, drawing, saving, audio. It
@@ -182,3 +212,4 @@ Start of every session: pull `main`, then read this file.
 - 2026-11-30: Run pace (Tom: the click run looked like a pop). A click or tap run now goes at a run, not a sprint: 6 frames a tile, a third faster than the usual pace, starting and arriving at a walk, so the hero is always seen moving. The flash on the destination is gone for runs (it read as a teleport); the corner marks stay. `entity.speed` 3 is the new pace (it moves 3, 3, 2 dots and repeats, so a tile is still exactly 16 dots). Shift+click teleport still flashes.
 - 2026-11-30: Capture (Tom), so either of us can show a chat or an AI exactly what happened. New engine file `src/capture.js`, loaded by every story page after `src/pad.js`. **PIC** (key C or the button) copies a picture of the game screen to the clipboard, four times life size. **CLIP** (key V or the button) copies the last 2.4 seconds as one picture: 36 small frames in reading order, each stamped with its time, the hero's tile, pace, and whether a run or a scene was going. It always remembers the last few seconds, so you press it after the thing happens. It only reads the screen and changes nothing in the game. Where a browser will not copy by itself (a phone on plain Wi-Fi), the picture is shown on the page to press and hold. A real video file was not built on purpose: a sheet of frames is something a chat can read, and a video file is not.
 - 2026-11-30: Dev Room gets **Connect Four** (`stories/devroom/connect4.js`, table on the rug): two seats, live moves, spectators, rematch swaps the starter. The whole game is one record in the shared room (`room.games.c4`; `room.putGame(id, data)` in `src/net_room.js` is the generic way for any shared game or board to save state), and only the player whose turn it is writes. Database rules gained a `games` node, so the rules file must be re-published.
+- 2026-11-30: Tyler asked for a **Story Menu** entry in the pause menu of every story, and for docs that point at each other so one tweak cascades. (1) The pause menu is now one table in `src/engine_menu.js` (`HEAD` entries, the story's own `menuExtra()` entries, `TAIL` entries, then CLOSE). `STORY MENU` is a tail entry: it asks to confirm, saves, and returns to `index.html`. Every story gets it with no per-story change. (2) New section "Single sources of truth" in this file lists where each shared thing is defined; other docs link to it instead of copying lists. `tools/check_menu.js` fails when the menu in code and the menu described here disagree. (3) Dev Room: a CHAT entry in its menu to read and write messages on a phone, and the chat dock is hidden on a phone held sideways (it fell off the screen).

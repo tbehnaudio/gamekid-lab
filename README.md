@@ -62,7 +62,7 @@ The Journal has ten entries. Two of them (the Finch family and Maycomb) only app
   - `src/engine_ui.js`: script runner, fades, toasts, dialogue boxes, list menus, text panels.
   - `src/capture.js`: copy a picture of the screen, or of the last few seconds, to the clipboard.
   - `src/engine_world.js`: tiles, collisions, warps, walking feel, talking/examining, click-or-tap-to-run-there, shift+click teleport.
-  - `src/engine_menu.js`: the pause menu (goal, journal, bag, save, sound).
+  - `src/engine_menu.js`: the pause menu (the entries are listed in `DESIGN.md`, "The pause menu").
   - `src/engine_battle.js`: wild-encounter roll and the turn-based battle flow.
   - `src/engine_flow.js`: saving, title flow, new game, continue, chapter card.
   - `src/engine_draw.js`: world, battle, dialogue and menu drawing.

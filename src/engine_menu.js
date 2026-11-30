@@ -1,4 +1,4 @@
-/* engine_menu.js - ENGINE. The pause menu (goal, journal, bag, save, sound) and its screens.
+/* engine_menu.js - ENGINE. The pause menu and its screens (the list of entries is defined below and described in DESIGN.md, "The pause menu").
    Journal entries and the goal text come from the story (data.js); wording from G.story.text;
    bag items from the story's R.ITEMS table and G.story.carried(). */
 (function () {
@@ -6,21 +6,41 @@
   const G = window.G;
   const R = G.rules;
 
-  /* ================= pause menu ================= */
+  /* ================= pause menu =================
+     ONE definition for every story. The menu is: HEAD entries, then whatever the story adds with G.story.menuExtra(),
+     then TAIL entries, then CLOSE. To add or rename a universal entry, change HEAD or TAIL here and the matching line
+     in DESIGN.md, section "The pause menu" (tools/check_menu.js fails if the two disagree). Nothing else lists them. */
+  const HEAD = [
+    { id: 'goal',    label: () => 'GOAL',    run: () => showGoal() },
+    { id: 'journal', label: () => 'JOURNAL', run: () => showJournal() },
+    { id: 'bag',     label: () => 'BAG',     run: () => showBag() },
+    { id: 'save',    label: () => 'SAVE',    run: async () => { const ok = G.saveGame(); await G.say(ok ? 'Game saved.' : 'Saving is not available in this browser.'); } },
+    { id: 'sound',   label: () => 'SOUND ' + (G.audio.isMuted() ? 'OFF' : 'ON'), run: async () => { G.audio.setMuted(!G.audio.isMuted()); G.audio.init(); } }
+  ];
+  const TAIL = [
+    { id: 'story-menu', label: () => 'STORY MENU', run: () => leaveToStoryMenu() }
+  ];
+  G.MENU_IDS = HEAD.concat(TAIL).map(e => e.id);
+
+  /* back to the page that lists the stories; the game is saved first so nothing is lost */
+  async function leaveToStoryMenu() {
+    const i = await G.ask(['STAY HERE', 'STORY MENU'], { x: 60, y: 60, w: 84 });
+    if (i !== 1) return;
+    try { G.saveGame(); } catch (e) { /* no storage: nothing to save */ }
+    if (typeof location !== 'undefined') location.href = G.HOME || 'index.html';
+    else G.leftToStoryMenu = true;                                      // (headless tests have no page to leave)
+  }
+
   async function openMenu() {
     G.audio.sfx('select');
     while (true) {
       const extra = (G.story.menuExtra && G.story.menuExtra()) || [];      // a story may add entries: [{ label, run }]
-      const items = ['GOAL', 'JOURNAL', 'BAG', 'SAVE', 'SOUND ' + (G.audio.isMuted() ? 'OFF' : 'ON')].concat(extra.map(e => e.label), ['CLOSE']);
+      const all = HEAD.map(e => ({ label: e.label(), run: e.run })).concat(extra, TAIL.map(e => ({ label: e.label(), run: e.run })));
+      const items = all.map(e => e.label).concat(['CLOSE']);
       const i = await G.ask(items, { x: 92, y: 4, w: 64, rows: items.length, idx: G.menuIdx });
       if (i < 0 || i === items.length - 1) return;
       G.menuIdx = i;
-      if (i === 0) await showGoal();
-      else if (i === 1) await showJournal();
-      else if (i === 2) await showBag();
-      else if (i === 3) { const ok = G.saveGame(); await G.say(ok ? 'Game saved.' : 'Saving is not available in this browser.'); }
-      else if (i === 4) { G.audio.setMuted(!G.audio.isMuted()); G.audio.init(); }
-      else await extra[i - 5].run();
+      await all[i].run();
     }
   }
 
