@@ -36,6 +36,6 @@ sail, with wind and a water supply) in chapters 4, 6, 8 and 10.
 ## Cast and look
 
 Lucy, Edmund and Eustace, King Caspian, Captain Drinian, the sailor Rynelf, and the mouse Reepicheep. Everyone
-who walks is drawn with the shared detailed person painter (`G.drawDetailed`: beards, crowns, scarves, sashes)
+who walks is drawn with the shared person template (`src/templates.js`: beards, crowns, scarves, sashes)
 that Tom added to the engine. Reepicheep and the serpent are drawn by this story (a new `mouse` painter is
 registered in `G.animals`).
