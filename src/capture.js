@@ -51,7 +51,7 @@
     x.fillStyle = '#231f45'; x.fillRect(0, 0, c.width, c.height);
     x.font = 'bold 13px monospace'; x.textBaseline = 'top'; x.fillStyle = '#fff4e0';
     const endT = fr.length ? fr[fr.length - 1].n.t : 0, span = fr.length ? ((endT - fr[0].n.t) / 1000).toFixed(1) : '0';
-    x.fillText((G.story && G.story.id ? G.story.id : 'game') + ' | last ' + span + ' s | ' + fr.length + ' frames, oldest first, read left to right | ' +
+    x.fillText((G.story && G.story.id ? G.story.id : 'game') + ' ' + (G.VERSION || '') + ' | last ' + span + ' s | ' + fr.length + ' frames, oldest first, read left to right | ' +
       (G.input && G.input.mode ? G.input.mode() : '') + ' | ' + new Date().toLocaleTimeString(), 4, 4);
     fr.forEach((f, i) => {
       const px = GAP + (i % COLS) * (fw + GAP), py = TOP + Math.floor(i / COLS) * (fh + GAP);

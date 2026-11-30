@@ -59,8 +59,8 @@
     await G.say('And I walked with God.');
   };
   S.afterIntro = async function () {
-    await G.say('Move: arrows or WASD. Talk and look: Z or Space.');
-    await G.say('Back: X. Menu: Esc or M. Testing: click anywhere to teleport.');
+    await G.say('Move with the {MOVE}, or click or tap where you want to go.');
+    await G.say('Talk and look: {A}. Back: {B}. Menu: {MENU}.');
     await G.say('Morning. My wife is by our tent.');
   };
 

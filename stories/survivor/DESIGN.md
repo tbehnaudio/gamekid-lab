@@ -1,0 +1,459 @@
+# Survivor-style online reality game: the concept (Tom)
+
+**Status: a vision, plus one small playable sketch.** Tom is talking the idea through and this page keeps
+it on record. Tom's own points are written plainly. Anything marked *(Claude's note)* is a suggestion he
+has not confirmed. What is actually built is listed under "What is built" just below; everything else on
+this page is vision.
+
+## What is built: sketch 1, "the idol hunt" (2026-11-30)
+
+`survivor.html`, listed in the menu as **Survivor: Test Island**. It is a test area, top-down, one player.
+
+In it:
+- Four rooms: camp, the jungle, a hidden clearing, the beach. You walk between them.
+- Tree mail with a clue.
+- A secret way: one bush in a row is not like the others. Three shakes and it parts.
+- An idol up an old tree: three shakes and it drops. Nothing is found by bumping into it, and the three
+  shakes have to be on the same thing, one after another.
+- The backpack as a thing in the world: you carry it (it shows in your hands), set it down from the
+  menu, pick it up again. What you find only goes in if it is with you.
+- A taste of camp life: shake a palm for a coconut, pull bamboo.
+- A host and a crew member at camp who say what this is.
+
+Not in it: other players, the production screens, Discord, chat, voice, tribal council, challenges,
+swimming, the rocks, day and night, crafting. Those are all still vision.
+
+## Three ways of seeing the world (Tom, 2026-11-30)
+
+1. **Top-down**, the classic 8-bit look. People love it.
+2. **Side-scrolling**, like a platformer where you run, jump and collect.
+3. **A three-quarter view from above and to one side**, like the old city-building and zoo-building games.
+
+Which one is used depends on what an area or a challenge needs.
+
+**Decided: start and sketch everything in top-down.** Keep the three-quarter view in mind for later. Tom
+thinks it could be very good for exploring, for looking for idols, for making the backpack feel like a
+little object you keep with you, and for walking up to a bush and shaking it.
+
+**Decided: build it as a test area first**, and list it in the menu with its title and a short
+description so Tyler can click in and look around.
+
+## What it is
+
+A game management system for an **online reality game** in the style of Survivor, built on our 8-bit
+world. You and your friends run a whole season in it: the cast plays inside the game, and the production
+crew runs the show from inside it too.
+
+Tom has played several of these games and works production crew on others. Today they are run on a
+patchwork: Discord or Facebook for chat, Zoom for tribal councils and some challenges, Facebook Live to
+submit a challenge, puzzle websites, Messenger for the vote. This puts it all in one place. The people
+who play these games all have Discord accounts and are comfortable with it.
+
+It must stay **faithful to how the show works at its core**, and also fit how an ordinary online
+reality game group already plays (the flavor of cups, ping-pong balls and going live should survive).
+
+It is about **story**. The production crew's job is to put on a show.
+
+## Two sides
+
+- **Cast:** drop in, run your avatar around, talk, make alliances, compete, vote.
+- **Production:** run the season with very simple controls, see everything, do the reveals, record it
+  and go live for the fans.
+
+## One round
+
+Camp life, then tree mail, then the challenge, then the scramble, then tribal council, then the vote
+reveal. Then the next round.
+
+## The parts
+
+**Season**
+- Cast, tribes, buffs, swaps, the merge, the jury, the schedule.
+
+**Places (set pieces)**
+- Open maps, not one endless world: a big camp map, the jungle around it, the challenge field, tribal
+  council, the journey.
+- Each place should give the feeling of the show. The challenge field gets the wide shot from above
+  with everything laid out in the middle. Tribal council has the torches.
+
+**People**
+- Everyone has an 8-bit avatar.
+- Buffs are worn on the body: around the head, or around the chest.
+
+**The backpack**
+- A **storage container, not a menu.** It holds your items: your idol if you have one, your buff, your
+  canteen.
+- It is a thing in the world that you must keep track of, as on the show. Leave it somewhere and
+  someone might go in it.
+- So whatever else a player needs to reach (chats, their own information) must live somewhere other
+  than the backpack. *(Claude's note: where is not decided.)*
+
+**Talk**
+- **Confessional:** your private chat with production. Ask questions, be given your advantages, keep
+  track of everything. Tree mail clues are solved by sending the answer here.
+- **Alliance chats:** players make their own, name them, and can be in several at once.
+- **Rule:** a production person is in every chat room, because it is all about the story.
+- **Voice:** some kind of voice communication is needed.
+
+**Secrets and items**
+- Hidden immunity idols. In our world they are hidden out in the jungle and you go and search for them
+  with your avatar. (Today they are sometimes hidden inside a post.)
+- Tree mail, which may hold something random that turns out to be a clue.
+- Advantages, given through the confessional.
+
+**Challenges**
+- This is where 8-bit shines: side-scrolling platformers and obstacle courses with a strength part, an
+  endurance part and a puzzle part, like the show.
+- Kinds: endurance, skill, strength, brain (puzzles).
+- **Do not design the challenges now.** They are invented season by season. What is wanted now is the
+  plumbing that lets a challenge be plugged in.
+- Keep room for the real-world kind too (stack cups, toss ping-pong balls, balance on one foot),
+  submitted for production to review.
+
+**Tribal council**
+- Each player privately gets a parchment. They can write on it, type on it, or put a sticker or a
+  little drawing on it, like the show.
+- Production reads the votes in an order that builds suspense, so the last vote read is the one that
+  decides it. The order depends on the count and how the vote split: a suspense algorithm.
+- Idols get played here.
+
+**Production control room**
+- A back door with a very simple screen and very simple choices.
+- Run each step of the round, hide the idols, score challenges, do the reveals in the host's role.
+- **It looks like a normal phone app, not 8-bit** (Tom): ordinary switches and lists, in the plain style
+  people know from their phones, because it has to be easy, quick and intuitive for the crew. It is a
+  production mode that gives a little extra control, and it is wired straight into the 8-bit game.
+- **The 8-bit map is part of it.** Production sees the real map and uses it to hide things: idols,
+  advantages.
+- **Give a player an item** and it appears in their backpack.
+
+**Hiding things, and how they are found (Tom)**
+- Items can be hidden on land or **in the water**.
+- There are fish in the water and players can fish.
+- A hidden item can be caught on the line, like a fish.
+- **How it is found is a rule set that can be different every time.** Tom's examples: cast near the
+  item and leave the line for more than 5 seconds, then it attaches and you reel it in; or cast right
+  on it and pull in straight away. Players may catch on, and that is the point.
+- *(Claude's note: so every hidden item is three choices: what it is, where it is, and the rule for
+  finding it. Fishing is one rule among several. Production picks the rule and its numbers. The check must happen on the server, so a hidden item's
+  place is never sent to a player's device.)*
+
+**Record and broadcast**
+- Production crews are used to going live and posting to their page. Give them simple capture, save and
+  go live, so tribal council and challenges can be posted for fans.
+
+## Discord: only in the background (Tom, 2026-11-30)
+
+**Decided: Discord is the way to go**, because these players already have accounts.
+- The 8-bit game stays fully immersive and self-contained, with its own screens for everything.
+- Text runs through Discord behind the scenes.
+- Voice also uses Discord, in a more background way. It does not have to live inside the game's own
+  screens as long as it feels seamless to the player.
+
+Tom's rule: **the player never leaves the 8-bit game.** Your menu, your chats, your chat rooms and who is
+chatting with you are all inside the game. Discord, if used, is plumbing behind it, tied to your account.
+
+What that means *(Claude's notes, from checking Discord's developer pages)*:
+- **Text: yes.** Our own server can pass messages between the game and Discord channels, and a bot can
+  make the channels and set who sees each one. The player only ever sees the game's own chat screens.
+  A side benefit: production could work from the Discord app if they like, since the same messages are
+  in both places.
+- **Voice: the open problem.** Discord's kit for voice inside a game is made for installed games, not
+  for a game that is a web page like ours. No web version was found. Choices to weigh later: a one-tap
+  "join voice" that runs the Discord app in the background; a voice service made for web pages; or
+  wrapping the game as an installed app one day.
+
+## Production runs it from Discord (Tom, 2026-11-30)
+
+- The host and production crew run the game from the Discord server, with quick, easy admin access to
+  follow every chat. That is an important part of their job, and every player knows it.
+- **The rule, which players accept:** production may be in any chat, and at least one production person
+  **must** be in it. That includes a one-on-one chat and a private one-on-one call. The game is a show
+  for fans to follow, like the real one.
+- The players still get a seamless experience inside the 8-bit game.
+
+## Notifications, missed calls and messages (Tom, 2026-11-30)
+
+What Tom wants:
+- A notification when something is waiting for you: a missed call, a message.
+- You then go into the 8-bit game to read the message or listen to the voice recording.
+- From there you reply in the game's message system, or call back. If they do not answer you leave a
+  voice message; if they do, you are in a call, with Discord behind it.
+
+How *(Claude's notes)*:
+- **Discord sends the notification.** A bot messages the player ("you have a message waiting"), the
+  Discord app on their phone does the buzzing, and the note links into the game. Simplest and reliable.
+- A web game can also send its own phone notifications once it is saved to the home screen and has a
+  proper web address. Possible later; not needed first.
+- Voice messages: the game can record from the microphone and play back. Storing them through Discord
+  means production can hear them too, which fits the rule above.
+- Calls: the system can refuse to start a call until a production person has joined.
+
+## The rulebook: what has to be encoded (drafted 2026-11-30)
+
+Tom asked for the real categories from the show, so production has each rule ready to use. This is a
+first list *(drafted by Claude from the show's formats; Tom to correct)*. Each season switches on the
+pieces it wants.
+
+**Challenges, by what is at stake**
+- Reward challenge.
+- Immunity challenge: tribe against tribe before the merge (the losing tribe goes to tribal council),
+  individual after it (the winner cannot be voted out).
+- Combined reward and immunity.
+- The auction: bid on covered items; an advantage can be among them.
+- Journey: a few players are sent away to a task or a gamble, often risking their vote for an advantage.
+- Final immunity, then fire-making at the final four.
+
+**Challenges, by how they are played**
+- Tribe against tribe, individual, or picked teams. Sit-outs when tribes are uneven.
+- Obstacle course ending in a puzzle (the classic shape).
+- Endurance (last one standing), skill and aim, strength, memory and knowledge, puzzle only.
+- For online reality games: live on a call; submit by a deadline; real-world tasks (cups, ping-pong
+  balls, balance) reviewed and scored by production.
+
+**Rewards**
+- Comfort: hammock, tent, blankets, tarp. Tom: these decorate your camp and can be used. You can go in
+  the tent.
+- Food: a feast or a picnic.
+- Survival tools: flint, fishing gear.
+- A trip, where the winner picks who comes along.
+- Letters from home.
+- An edge in the game: an advantage in the next challenge, or a clue.
+
+**Camp life (Tom's idea)**
+- Collect things on the island: bamboo, coconuts.
+- With enough bamboo, craft a cot or a shelter. Find something to eat.
+- Camp upgrades won as rewards are seen at camp and can be used.
+
+**Idols**
+- Hidden immunity idol: played at tribal council after the vote and before the votes are read. Votes
+  against the protected player do not count. It can be played for someone else. It stops working at a
+  set point late in the game.
+- Clues to idols. Fake idols. Idols in parts that must be joined.
+- Beware: taking it costs you your vote until a condition is met.
+- Idol nullifier: cancels an idol if you correctly guess who it will be played for.
+
+**Advantages**
+- Extra vote. Steal a vote. Block a vote.
+- Safety without power: leave tribal council before the vote; safe, but no vote.
+- Knowledge is power: ask one player whether they hold an idol or advantage; if they do, you take it.
+- Bank your vote: skip voting now for an extra vote later.
+- Amulet: shared by several players; it grows stronger as holders leave the game.
+- Advantage menu: choose one from a short list.
+- An advantage in a challenge.
+- Every one needs the same facts recorded: who holds it, when it expires, whether it can be given
+  away, and who knows about it.
+
+**Shot in the Dark**
+- Every player gets one at the start. One use only.
+- Give up your vote at tribal council for a one-in-six chance of being safe that night.
+- You must have a vote to give up. First vote only, not a revote. It stops working late in the game
+  (final seven on the show).
+
+**Tribal council**
+- Order: talk, vote, idols and advantages played, votes read.
+- Ties: revote, then deadlock, then drawing rocks.
+- Lost votes are tracked per player.
+- The jury starts at the merge. Final tribal council: the jury votes for the winner.
+
+**Season shape**
+- Tribes, swaps, the merge, the jury, the finale. Optional twists per season.
+
+**For production**
+- A rulebook of switches for the season.
+- A ledger of who holds what, with expiry.
+- One tap to apply a rule; the system does the counting.
+
+## Finding must take effort (Tom, 2026-11-30)
+
+- **It can never be as easy as running into the item.** Otherwise someone just runs around the whole map.
+- Finding needs **resistance**: somewhat time-consuming and a bit annoying, but always very possible.
+- Tom's examples: walk around the thing; a rustling when you come up to something; a pick-up action; a
+  shake action in front of a tree, where it takes, say, 3 shakes to get the item out.
+- Think of standard escape-room kinds of things to do.
+- We will come up with all sorts of these over time. **This is theory and vision only. Not a request to
+  build any of it.**
+
+*(Claude's notes)*
+- Escape-room families to draw on: search inside or under things; repeat an action (shake, dig, pull);
+  need the right tool; do steps in the right order; a code or lock opened by a clue found elsewhere;
+  notice something that looks slightly off; wait and be patient; a clue that leads to a place.
+- Effort also means being seen. Shaking a tree takes time and other players can watch, as on the show
+  where searching gets you noticed.
+
+## Gatherings: when the host speaks (Tom, 2026-11-30)
+
+- At certain times everyone must be together because the host is talking to them.
+- The view then shows everybody at once, in a more cinematic third-person, three-quarter view: all the
+  little people gathered round, the host in the host's spot.
+- **Moving is switched off** while the host talks.
+- **Nobody ever snaps into place.** If people were walking about freely while waiting, then when the host
+  starts, the computer takes over each sprite and walks it smoothly to its spot. Then everyone is
+  listening.
+- The call itself is on Discord, heard through the phone's speaker. All of this is on the phone view.
+
+*(Claude's notes)*
+- This is one mode with four steps: free to roam, called in (sprites walk themselves to their marks),
+  locked with the wide view, released. Production starts and ends it.
+- Each set piece needs marks: one for the host, and a place for each tribe or each player.
+- We already have the parts: sprites that walk a path by themselves, and a way to lock the controls.
+- A truly different camera angle means drawing everything again from that angle. The usual trick is a
+  separate "stage" picture for these moments, painted once per set piece, with the sprites placed on
+  it. Wide framing of the normal map is the cheaper first version.
+
+## Map size and scale (open, Tom 2026-11-30)
+
+To be thought through: how big the maps are, at what scale, and how everyone moves around on them. Tom
+pointed at how other online worlds (Club Penguin and the like) solve the movement problem.
+
+Tom on feel: the movement we have is good and simple, but it could be more fluid, the way a real 8-bit
+online world might be. We are looking for a style that gives our games a pleasant, weighty little
+feeling.
+
+*(Claude's notes)*
+- How those worlds do it: the world is a set of **rooms**, not one endless map. You click where to go
+  and your character walks there. Doors and edges link the rooms. Only the people in your room are
+  shown. Each player sends "I am going there", not every step, and everyone else's screen plays the walk.
+- That fits this game: the rooms are the set pieces (camp, beach, parts of the jungle, the challenge
+  field, tribal council). Walking between them should take real time, because slipping away to search
+  is supposed to cost time and be noticed.
+- What makes movement feel weighty, cheapest first: a camera that follows softly instead of being locked
+  to the hero; a shadow and a small bob; easing into and out of a walk; footsteps; more walk frames;
+  then free movement off the grid. These belong to the whole lab, not only this game, and are best
+  tried side by side before choosing.
+
+*(Claude's notes)*
+- A phone shows about 10 tiles across at today's size, so a full cast does not fit in one normal view.
+- Size maps by time, not tiles: how long should it take to cross camp, or to search the jungle?
+
+## Day and night (Tom, 2026-11-30): a setting the crew chooses
+
+**Decided: it is a season setting.** The crew picks how day and night work for their game. The choices:
+- The island's own clock (cycle length and how much of it is night).
+- Each player's own local time.
+- The host's time.
+- Fixed (always day).
+- **Follow the stage of the game** (Tom): after tribal council it is night for everybody, whatever their
+  time zone. In the end the sky can simply show where the round is.
+- Whichever is chosen, the crew sets the timescale of the days and nights.
+
+*(Claude's note: night-time mechanics only make sense when everyone shares one sky, so they are offered
+only with the island clock or the host's time.)*
+
+How the options came up:
+
+- Players are spread over many time zones: across the US, and sometimes Canada, Australia, New Zealand
+  or South Africa.
+- Tom's first choice: **the sky follows your own local time.** Each player has their own view, so it can
+  be night for you and day for someone standing next to you.
+- The other option he weighed: everyone follows the host's time. His worry: someone on the other side of
+  the world would find it is night every single time they log on.
+
+**Tom's third option, and the current favorite: the island has its own clock.**
+- Day and night run by themselves, with two or three nights in every real day.
+- Everyone shares the same sky, and wherever you live you get both day and night sooner or later.
+- It lets mechanics rely on nighttime, which would be fun.
+
+*(Claude's notes on the third option)*
+- If a cycle fits evenly into 24 hours (8 hours, 12 hours), someone who logs on at the same time every
+  day always arrives at the same point in the cycle. Pick a length that does not fit evenly, such as 7
+  hours. Then the same real-world hour lands 3 hours further along each day, and over a week a player
+  sees every part of it.
+- Show the island's clock in the game ("night in 40 minutes") so players can plan around it.
+- Production can still set the light for the big moments.
+
+*(Claude's earlier suggestion for the own-local-time option, not confirmed)*
+- Your own sky while you roam, as Tom prefers. It is only a look, and it never changes what you can do.
+- Production sets the light for the big moments, so everyone and the recording match: tribal council
+  at night with the torches, challenges in daylight.
+- Anything in the rules that depends on time uses the season's own clock (Day 1, Day 2), never the sky.
+- Night is dim, not dark, so nobody is worse off for playing at night.
+
+## Rooms and exploring (Tom, 2026-11-30)
+
+- The world is rooms. The camp is a room. The jungle near camp is a room. The beach is its own room,
+  and the main beach is probably one really giant room to explore.
+- There can be several of each, such as 3 rooms of jungle and 3 of beach.
+- **Secret rooms.** Find an opening between the bushes and it leads to another little clearing: "oh man,
+  I just found another area." That is another room of jungle.
+- **The rocks.** Walk all the way down the beach to the rocks and explore each chunk. At the right
+  chunk, press jump and you are up on the rocks. Puzzle your way across, jumping at the right spots,
+  and come out on the far side at another little beach with a cove. Maybe there is a canoe there with a
+  clue. That is another room.
+- **Swimming.** You can swim out a little way from the beach.
+- **Diving.** Press a dive button and you go under, into a side-scrolling 8-bit view where you swim side
+  to side, as if swimming along the coast.
+- **A detail Tom would love:** if someone is under the water and another player is fishing, the diver
+  sees the line come down into the water with a little hook on it.
+
+*(Claude's notes)*
+- The line and hook cost almost nothing to draw. The game already has to know who cast where, for the
+  finding rules. The underwater view only draws a line at that place.
+- The real work is the underwater view itself: a second kind of view, with its own art and movement.
+  The same side view would also serve the platformer challenges, so it is built once and used twice.
+- A secret entrance is the same idea as a hidden item: what it is, where it is, and how it is found.
+- Seeing a hook from below also tells the diver where someone is fishing, which is information, and
+  information is story.
+
+## What we already have to build on
+
+Avatars and looks, maps, items that can be held, the online room, chat, shared games (Connect Four,
+the jukebox), and screen capture. Smooth movement and things in the world you can use are being built
+for the lab anyway.
+
+## The hard new parts *(Claude's notes)*
+
+- **Real secrets.** The online room today is open: anyone with the room code can read everything in
+  it. Votes, idols, private chats and a searched backpack need a server that enforces who sees what.
+- **Slow play.** A round runs over days and across time zones. It cannot only work when everyone is
+  online at once.
+- **Voice.** Plug in an existing voice service rather than build one.
+- **A story log:** who did what and when, for the narrative, the edit and the jury.
+
+## Where to start *(Claude's suggestion, not confirmed)*
+
+Tribal council: the parchment, the vote and the suspense reveal. It is the heart of the show and it
+works as a piece by itself.
+
+## Decision log
+
+- 2026-11-30: Tom laid out the concept. Concept only; nothing to build yet.
+- 2026-11-30: The backpack is a storage container you carry and must keep track of, not the player's
+  menu (Tom, correcting Claude's first summary).
+- 2026-11-30: If Discord is used, it stays in the background. Everything the player sees and does,
+  chats included, is inside the 8-bit game (Tom).
+- 2026-11-30: Discord is not a barrier for this crowd: they all have accounts and are at home in it.
+  It is not a factor in the design (Tom, correcting an earlier note).
+- 2026-11-30: Discord is the way to go for text (for sure) and voice (in the background, as long as it
+  feels seamless). The game keeps its own screens for everything (Tom).
+- 2026-11-30: Production runs the game from the Discord server and can follow every chat. At least one
+  production person must be in every chat and on every call, one-on-one included. Players want
+  notifications for missed calls and messages, then read, listen and reply inside the game (Tom).
+- 2026-11-30: Tom asked for the show's real categories to be encoded (challenge kinds, rewards, idols,
+  advantages, Shot in the Dark) so production has each rule ready. First rulebook list drafted; Tom to
+  correct. Camp life added: collect bamboo and coconuts, craft a cot or shelter, comfort rewards you
+  can use at camp (Tom).
+- 2026-11-30: The production screens are a normal phone-app style, not 8-bit, with the 8-bit map built
+  in for hiding items. Giving an item puts it in the player's backpack. Items can be hidden in water
+  and caught by fishing, and the finding rule can change each time (Tom).
+- 2026-11-30: Finding a hidden item must take effort and time (shake a tree three times, and the
+  like); never just walking into it. Escape-room style mechanics are the direction. Vision only (Tom).
+- 2026-11-30: When the host speaks, everyone is gathered in a wider, more cinematic view, moving is
+  off, and sprites walk themselves smoothly to their spots; never a snap. The call is on Discord. Map
+  size and scale still to be thought through (Tom).
+- 2026-11-30: Day and night: Tom leans toward each player's sky following their own local time,
+  because the cast is spread across the world. Not settled.
+- 2026-11-30: Day and night, new favorite: the island keeps its own clock with two or three nights per
+  real day, shared by everyone, so night-time mechanics become possible (Tom). Not settled.
+- 2026-11-30: Day and night is a setting each crew chooses for their season (island clock, own local
+  time, host's time, or fixed), not one fixed rule (Tom).
+- 2026-11-30: Day and night may simply follow the stage of the game (night after tribal council), and
+  the crew sets the timescale. Movement should become more fluid and weighty; map size and how people
+  move around are still open (Tom).
+- 2026-11-30: The world is rooms (camp, several jungle and beach rooms), with secret rooms to discover,
+  a jumping route over the rocks to a hidden cove, swimming, and diving into a side-scrolling
+  underwater view where a diver can see another player's fishing line (Tom). Vision only.
+- 2026-11-30: Three views are wanted in the end (top-down, side-scrolling, three-quarter). Start in
+  top-down. Build it as a test area, listed in the menu for Tyler to explore (Tom).
+- 2026-11-30: Sketch 1 built: four rooms, tree mail, the secret gap, the idol in the tree, the backpack
+  as a thing in the world. One player.

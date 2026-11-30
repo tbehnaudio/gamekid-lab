@@ -141,13 +141,8 @@
     }
   }
 
-  function drawVersion() {
-    const sc = G.state.scene, v = G.VERSION, w = v.length * 6;
-    if (sc === 'title' || sc === 'card') { G.text(v, 160 - 8 - w, 7, 2); return; }
-    if (sc === 'intro') { G.text(v, 160 - 4 - w, 3, 2); return; }
-    G.rect(160 - w - 4, 0, w + 4, 11, 0); G.rect(160 - w - 4, 11, w + 4, 1, 3);
-    G.text(v, 160 - w - 2, 2, 2);
-  }
+  /* No version number is drawn on any game screen (decided 2026-11-30). The version still lives in G.VERSION
+     (src/core.js) and is stamped on CLIP captures, where it helps when something looks wrong. */
 
   function drawUI() {
     drawDialog();
@@ -213,7 +208,7 @@
     else if (sc === 'battle') drawBattle();
     else if (sc === 'card') G.story.drawCard();
     else G.clear(3);                       // 'intro'
-    drawVersion();
+    
     G.overlays.forEach(f => f());
     drawUI();
     drawFade();
