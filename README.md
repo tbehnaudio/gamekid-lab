@@ -10,7 +10,7 @@ Open `mockingbird.html` in any modern browser (or open `index.html` and pick the
 
 | Action | Keys |
 |---|---|
-| Move | Arrow keys or WASD |
+| Move | Arrow keys or WASD (two together walk on a slant, in a story that turns that on) |
 | Confirm / talk | Z, Space or Enter |
 | Cancel / run | X, B, Backspace or Shift |
 | Menu (Goal, Journal, Bag, Save, Sound) | Esc, M or Tab |

@@ -28,23 +28,23 @@
     [[6, 2, 4, 3], [3, 4, 4, 1], [9, 4, 4, 1], [1, 6, 2, 1], [13, 6, 2, 1], [1, 8, 1, 1], [14, 8, 1, 1]].forEach(([x, y, w, h]) => p.rect(x, y, w, h, EM));
     p.px(7, 3, MT); p.px(4, 4, MT); p.px(11, 4, MT);
     p.rect(6, 6, 2, 2, WN); p.rect(9, 6, 2, 2, WN); p.px(6, 6, AM); p.px(9, 6, AM); };
-  TP['e'] = p => { base(p, PE); p.rect(0, 12, 16, 4, SK); p.rect(0, 11, 16, 1, CR); p.px(4, 5, AM); p.px(11, 8, AM); };                                // wet sand at the water's edge
+  TP['e'] = p => { base(p, PE); [[4, 5], [11, 8], [2, 12], [13, 2]].forEach(([x, y]) => p.px(x, y, AM)); p.rect(7, 11, 2, 1, BT); };                   // wet sand at the water's edge
+  TP['v'] = p => { TP['w'](p); p.rect(0, 0, 16, 1, CR); p.rect(3, 1, 4, 1, CR); p.rect(11, 1, 3, 1, CR); };                                            // shallow sea with foam along its top: where a level shore meets the water
   TP['w'] = p => { base(p, SK); p.rect(2, 4, 5, 1, CR); p.rect(10, 10, 4, 1, CR); p.rect(8, 2, 3, 1, SA); p.rect(1, 13, 3, 1, SA); };                  // shallow sea
   TP['W'] = p => { base(p, SA); p.rect(3, 5, 4, 1, SK); p.rect(10, 11, 4, 1, SK); };                                                                   // deep sea
   TP['r'] = p => { sand(p); p.disc(5, 6, 5, IN); p.disc(5, 6, 4, LV); p.disc(11, 11, 4, IN); p.disc(11, 11, 3, PW); p.px(4, 4, CR); p.px(10, 10, LV); };   // rocks
   TP['H'] = p => { base(p, AM); [0, 5, 10, 15].forEach(x => p.rect(x, 0, 1, 16, WN)); p.rect(0, 0, 16, 4, EM); p.rect(0, 4, 16, 1, IN); [2, 7, 12].forEach(x => p.rect(x, 1, 2, 2, MT)); };   // the shelter: bamboo under palm thatch
-  TP['f'] = p => { sand(p); p.disc(8, 10, 6, IN); p.disc(8, 10, 5, LV); p.disc(8, 10, 3, IN); p.rect(6, 5, 4, 6, RB); p.rect(7, 3, 2, 6, AM); p.px(7, 7, BT); p.px(8, 6, BT); };   // the fire
+  TP['f'] = p => { TP['p'](p); p.disc(8, 10, 6, IN); p.disc(8, 10, 5, LV); p.disc(8, 10, 3, IN); p.rect(6, 5, 4, 6, RB); p.rect(7, 3, 2, 6, AM); p.px(7, 7, BT); p.px(8, 6, BT); };   // the fire
   TP['M'] = p => { sand(p); p.rect(7, 8, 2, 8, WN); p.rect(3, 2, 10, 7, IN); p.rect(4, 3, 8, 5, AM); p.rect(6, 5, 4, 2, IN); p.rect(13, 2, 2, 3, RB); };   // tree mail
   TP['F'] = p => { sand(p); p.rect(4, 1, 1, 15, IN); p.rect(5, 1, 9, 7, IN); p.rect(5, 2, 8, 5, RB); p.rect(7, 3, 4, 3, BT); };                          // the tribe flag
-  const pack = (p, x, y) => { p.rect(x + 1, y, 6, 1, IN); p.rect(x, y + 1, 8, 7, IN); p.rect(x + 1, y + 2, 6, 5, SA); p.rect(x + 2, y + 4, 4, 2, SK); p.rect(x + 3, y + 1, 2, 1, WN); };
-  TP['k'] = p => { sand(p); p.rect(4, 12, 9, 1, PE); pack(p, 4, 4); };                                                                                  // the backpack, set down on sand
-  TP['K'] = p => { grass(p); p.rect(4, 12, 9, 1, EM); pack(p, 4, 4); };                                                                                 // the backpack, set down on grass
-  TP['i'] = p => { grass(p); p.rect(6, 5, 5, 8, IN); p.rect(7, 6, 3, 6, BT); p.px(8, 7, RB); p.rect(7, 10, 3, 1, AM); p.px(8, 4, IN); p.px(8, 3, WN); };   // the idol, lying where it fell
+  /* Things lying on the ground (the backpack, a coconut, the idol) are not tiles of their own: data.js lays the
+     item's icon over whatever ground it is on. */
   G.addTiles(TP);
+  const pack = (p, x, y) => { p.rect(x + 1, y, 6, 1, IN); p.rect(x, y + 1, 8, 7, IN); p.rect(x + 1, y + 2, 6, 5, AM); p.rect(x + 1, y + 2, 6, 1, BT); p.rect(x + 2, y + 4, 4, 2, WN); p.rect(x + 3, y + 4, 2, 1, BT); };   // canvas, with a pocket
 
   /* ================= ITEMS (8x8 icons) ================= */
   G.defineItems({
-    pack:    { name: 'BACKPACK', icon: p => pack(p, 0, 0) },
+    pack:    { name: 'BACKPACK', hold: false, icon: p => pack(p, 0, 0) },
     idol:    { name: 'HIDDEN IDOL', hold: false, icon: p => { p.rect(2, 0, 4, 8, IN); p.rect(3, 1, 2, 6, BT); p.px(3, 2, RB); p.rect(3, 5, 2, 1, AM); } },
     coconut: { name: 'COCONUT', hold: false, icon: p => { p.disc(4, 4, 3, IN); p.disc(4, 4, 2, WN); p.px(3, 3, AM); p.px(5, 3, IN); } },
     bamboo:  { name: 'BAMBOO', hold: false, icon: p => { p.rect(1, 0, 2, 8, MT); p.rect(4, 0, 2, 8, MT); p.rect(1, 3, 2, 1, EM); p.rect(4, 5, 2, 1, EM); p.px(6, 1, EM); } }

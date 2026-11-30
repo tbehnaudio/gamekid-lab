@@ -15,13 +15,54 @@ In it:
 - A secret way: one bush in a row is not like the others. Three shakes and it parts.
 - An idol up an old tree: three shakes and it drops. Nothing is found by bumping into it, and the three
   shakes have to be on the same thing, one after another.
-- The backpack as a thing in the world: you carry it (it shows in your hands), set it down from the
+- The backpack as a thing in the world: you carry it (on your back, since sketch 2), set it down from the
   menu, pick it up again. What you find only goes in if it is with you.
 - A taste of camp life: shake a palm for a coconut, pull bamboo.
 - A host and a crew member at camp who say what this is.
 
 Not in it: other players, the production screens, Discord, chat, voice, tribal council, challenges,
 swimming, the rocks, day and night, crafting. Those are all still vision.
+
+## Added in sketch 2 (2026-11-30): angles, the pack on your back, things that fall
+
+Tom asked for four things after walking round sketch 1.
+
+- **Angles in the look.** Trails fork and run on a slant, the shore cuts across the beach as a bay, the
+  corners of every room are cut, the rocks have cut corners. It is done with tiles cut corner to corner,
+  half one ground and half another (`G.angleTile`, a shared helper any story can use). Half jungle and
+  half rock block the way. Half shallow water you can wade into.
+- **Walking on a slant.** Two arrow keys at once, or the stick at 45 degrees. Eight ways in all. It is
+  still tile by tile, so everything in the world still works by tiles. See "How people move" below.
+- **The backpack is on your back.** You see all of it from behind, its side from the side, the straps
+  from the front. Set it down and it is off your back and on the ground.
+- **Things fall to the ground.** A coconut shaken loose drops out of the palm, bounces once and lies on
+  the sand near the tree. So does a bamboo cane, and so does the idol. Walk over a thing to collect it
+  (or face it and press the button). It goes into the backpack only if the backpack is with you;
+  otherwise it stays where it lies. What lies on the ground is kept in the save.
+
+## How people move (Tom asked what is standard, 2026-11-30)
+
+What games like this do, simplest first:
+
+1. **Tile by tile, four ways.** The classic monster-collecting look. What every other story in the lab
+   does. Simple, exact, a little stiff.
+2. **Tile by tile, eight ways.** The old tile-based online worlds work like this: you step to any of the
+   eight tiles round you, a slanted step takes a little longer, and you may not cut a corner. Everything
+   in the world stays on tiles, so hiding, finding and placing things stay simple. **This is what sketch 2
+   has.**
+3. **Free movement, eight ways from the keys and any angle from a stick.** The 16-bit adventure games
+   and the modern farming and life games work like this. People glide freely; the world (trees, bushes,
+   things on the ground) still sits on tiles; you act on the tile in front of you. This gives the
+   weighty, fluid feel Tom is after, and it is the usual choice for a phone stick.
+4. **Click or tap where to go**, on top of any of the above. The room-based online worlds lean on this.
+   We already have it.
+
+*(Claude's recommendation)* For the finished game: number 3 for people, with the world still on tiles,
+plus number 4. It is the best fit for an online world played on phones. It is also the big one: bumping
+into things has to be worked out by each character's body instead of by its tile, and that touches
+doors, talking, the other stories' pace and Tyler's planned work on sizes and footprints. So it should be
+tried in a test yard of its own, not slipped into this sketch. Number 2 gives slants today at almost no
+risk, and nothing built on it is thrown away.
 
 ## Three ways of seeing the world (Tom, 2026-11-30)
 
@@ -457,3 +498,6 @@ works as a piece by itself.
   top-down. Build it as a test area, listed in the menu for Tyler to explore (Tom).
 - 2026-11-30: Sketch 1 built: four rooms, tree mail, the secret gap, the idol in the tree, the backpack
   as a thing in the world. One player.
+- 2026-11-30: Sketch 2 (Tom): angles in the look, walking on a slant (eight ways, tile by tile), the
+  backpack on the player's back, and things fall to the ground and are collected by walking over them.
+  Free movement at any angle is recommended for later and is not built.

@@ -53,9 +53,12 @@
        counted in fifths of a dot so every pace lands exactly on the tile edge with no drift:
        1 stroll (a gentle stick push), 2 walk, 3 run (hold B; also click-to-run), 4 sprint (kept as a name; same as a run). */
     const sp = e.speed || 2;
-    const u = Math.round(e.prog * 5) + (G.PACE_UNITS[sp] || G.PACE_UNITS[2]);
-    e.prog = u / 5;
-    if (u >= 80) {
+    /* a diagonal step (only in a story that walks eight ways) is 1.4 tiles long, so it takes 1.4 times as many
+       frames: the hero covers ground at the same speed in every direction */
+    const diag = e.mx && e.my, per = diag ? 7 : 5;
+    const u = Math.round(e.prog * per) + (G.PACE_UNITS[sp] || G.PACE_UNITS[2]);
+    e.prog = u / per;
+    if (u >= 16 * per) {
       e.tx += e.mx; e.ty += e.my; e.mx = 0; e.my = 0; e.prog = 0; e.moving = false; e.beat = 0;
       if (e.speed >= 3) { e.stride = !e.stride; if (e.stride) e.leg ^= 1; } else e.leg ^= 1;   // a run takes long strides
       e.speed = 0;
@@ -74,14 +77,38 @@
     }
   };
 
-  function tryMove(dir) {
+  /* also: a second direction held at the same time, in a story that walks eight ways (G.story.diagonal).
+     The hero then steps corner to corner, but never cuts a corner: both tiles beside the way must be clear.
+     Pushed at a wall on a slant, the hero slides along it. */
+  function tryMove(dir, also) {
     const P = G.player; P.dir = dir;
-    const [dx, dy] = DIRS[dir], nx = P.tx + dx, ny = P.ty + dy;
+    let [dx, dy] = DIRS[dir];
+    if (also) {
+      const [ax, ay] = DIRS[also];
+      const ahead = solidAt(P.tx + dx, P.ty + dy), beside = solidAt(P.tx + ax, P.ty + ay);
+      if (!ahead && !beside && !solidAt(P.tx + dx + ax, P.ty + dy + ay)) { dx += ax; dy += ay; }
+      else if (ahead && !beside) { P.dir = also; dx = ax; dy = ay; }
+    }
+    const nx = P.tx + dx, ny = P.ty + dy;
     if (solidAt(nx, ny)) return;
     const w = warpAt(nx, ny);
     if (w && w.requires && !w.requires(F())) { G.runScript(() => G.say(w.deny ? w.deny() : 'Not yet.')); return; }
     P.mx = dx; P.my = dy; P.prog = 0; P.moving = true; G.mv.steps++;
     P.speed = G.input.held('b') ? 3 : (G.input.speed || 2);   // hold B to run; a touch stick pushed gently asks for a stroll (see pad.js)
+  }
+
+  /* Eight-way stories. Two keys are never pressed in the very same instant: if the second one arrives just after a
+     straight step has begun, that step turns into a slanted one, so "both at once" always walks on a slant. */
+  const BEND = 3.3;                                      // dots into the step: two frames at a walk
+  function bend(dir, also) {
+    const P = G.player;
+    if ((P.mx !== 0) === (P.my !== 0) || P.prog > BEND) return;
+    const held = [dir, also], along = held.find(k => DIRS[k][0] === P.mx && DIRS[k][1] === P.my);
+    const across = held.find(k => (DIRS[k][0] !== 0) !== (P.mx !== 0));
+    if (!along || !across) return;
+    const [ax, ay] = DIRS[across], nx = P.tx + P.mx + ax, ny = P.ty + P.my + ay;
+    if (solidAt(nx, ny) || solidAt(P.tx + ax, P.ty + ay) || warpAt(nx, ny)) return;
+    P.mx += ax; P.my += ay;
   }
 
   function onPlayerStep() {
@@ -122,12 +149,17 @@
   G.mv = { dir: null, t: 0, steps: 0, chain: false, need: 0 };
   function updateWorld() {
     const P = G.player, mv = G.mv;
-    const d = G.input.heldDir();
+    let d = G.input.heldDir(), also = null;
+    if (d && G.story.diagonal) {                         // a story that walks eight ways: is a second direction held too?
+      const side = G.input.heldDirs().filter(k => (k === 'up' || k === 'down') !== (d === 'up' || d === 'down'));
+      also = side.length ? side[side.length - 1] : null;
+      if (also && P.dir === also) { also = d; d = P.dir; }   // keep facing the way the hero already faces
+    }
     if (G.run && d) G.run = null;                        // the stick or the keys take over from a run
     const chained = mv.chain; if (!P.moving) mv.chain = false;
     if (d !== mv.dir) { mv.dir = d; mv.t = 0; mv.steps = 0; mv.need = 0; if (d && !P.moving && d !== P.dir && !chained) { P.dir = d; mv.need = TURN_FRAMES; } }
     else if (d) mv.t++;
-    if (P.moving) { G.input.keepOnly(['a', 'start']); return; }
+    if (P.moving) { if (also && !G.run && !P.scripted) bend(d, also); G.input.keepOnly(['a', 'start']); return; }
     const b = G.input.pop();
     if (b && G.run) G.run = null;                        // so does any button
     if (b === 'start') { G.runScript(G.openMenu); return; }
@@ -137,7 +169,7 @@
     if (d !== P.dir) { P.dir = d; if (!chained) { mv.need = Math.max(mv.need, TURN_FRAMES); } }
     if (mv.t < mv.need) return;
     if (mv.steps >= 1 && mv.t < RUN_FRAMES) return;
-    tryMove(d);
+    tryMove(d, also);
   }
 
   /* ---- click or tap a spot and the hero runs there by the shortest way round (mouse and touch alike).
@@ -188,26 +220,71 @@
     const f = blocked && steps.find(q => x + q[1] === tx && y + q[2] === ty);
     return { path, face: f ? f[0] : null, tx, ty, n: 0 };
   }
+  /* The same for a story that walks eight ways (G.story.diagonal). A corner-to-corner step counts 1.4 steps and
+     never cuts a corner. Of the shortest ways it keeps going the way it is going, so the run has few turns.
+     A corner-to-corner step is written 'up+left': the first word is the way the hero faces. */
+  const WAYS8 = [['up', 0, -1], ['down', 0, 1], ['left', -1, 0], ['right', 1, 0],
+    ['up+left', -1, -1], ['up+right', 1, -1], ['down+left', -1, 1], ['down+right', 1, 1]];
+  function route8(tx, ty) {
+    const P = G.player, W = G.map.w, H = G.map.h;
+    const sx = P.tx + P.mx, sy = P.ty + P.my;
+    const isStart = (x, y) => x === sx && y === sy, isGoal = (x, y) => x === tx && y === ty;
+    const inside = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
+    const open = (x, y) => inside(x, y) && (isStart(x, y) || (!solidAt(x, y) && (!warpAt(x, y) || isGoal(x, y))));
+    const clear = (x, y) => isStart(x, y) || !solidAt(x, y);                    // the two tiles beside a corner-to-corner step
+    const can = (x, y, q) => open(x + q[1], y + q[2]) && (!q[1] || !q[2] || (clear(x + q[1], y) && clear(x, y + q[2])));
+    const blocked = solidAt(tx, ty) && !isStart(tx, ty);
+    const goals = blocked ? WAYS8.slice(0, 4).map(q => [tx + q[1], ty + q[2]]).filter(g => open(g[0], g[1])) : [[tx, ty]];
+    const cost = new Int32Array(W * H).fill(-1), todo = [];
+    goals.forEach(g => { cost[g[1] * W + g[0]] = 0; todo.push(g); });
+    while (todo.length) {                                // spread outward from the goal, nearest first (straight 5, corner to corner 7)
+      let k = 0; for (let i = 1; i < todo.length; i++) if (cost[todo[i][1] * W + todo[i][0]] < cost[todo[k][1] * W + todo[k][0]]) k = i;
+      const [x, y] = todo.splice(k, 1)[0], here = cost[y * W + x];
+      for (const q of WAYS8) {
+        const nx = x - q[1], ny = y - q[2];              // the tile a step q would have come from
+        if (!inside(nx, ny) || !open(nx, ny) || !can(nx, ny, q)) continue;
+        const c = here + (q[1] && q[2] ? 7 : 5), was = cost[ny * W + nx];
+        if (was >= 0 && was <= c) continue;
+        if (was < 0) todo.push([nx, ny]);
+        cost[ny * W + nx] = c;
+      }
+    }
+    if (cost[sy * W + sx] < 0) return null;
+    const path = []; let x = sx, y = sy, last = null, face = P.dir;
+    while (cost[y * W + x] > 0) {
+      const here = cost[y * W + x];
+      const ok = WAYS8.filter(q => can(x, y, q) && cost[(y + q[2]) * W + x + q[1]] === here - (q[1] && q[2] ? 7 : 5));
+      const q = ok.find(o => o === last) || ok.find(o => o[1] && o[2]) || ok[0];
+      if (!q) return null;
+      let parts = q[0].split('+');
+      if (parts.length > 1) parts = parts.includes(face) ? [face, parts.find(k => k !== face)] : [parts[1], parts[0]];   // on a slant, keep facing the same way if it is one of the two; else face sideways
+      face = parts[0]; path.push(parts.join('+')); last = q; x += q[1]; y += q[2];
+    }
+    const f = blocked && WAYS8.slice(0, 4).find(o => x + o[1] === tx && y + o[2] === ty);
+    return { path, face: f ? f[0] : null, tx, ty, n: 0 };
+  }
+  const findWay = (tx, ty) => (G.story.diagonal ? route8 : route)(tx, ty);
   function runStep() {
     const P = G.player; let r = G.run;
     if (r.path.length) {
-      const [dx, dy] = DIRS[r.path[0]];
-      if (solidAt(P.tx + dx, P.ty + dy)) {               // someone stepped into the way: look for another way round
-        const n = r.n; r = route(r.tx, r.ty);
+      const [d0, a0] = r.path[0].split('+'), ax = a0 ? DIRS[a0][0] : 0, ay = a0 ? DIRS[a0][1] : 0;
+      const dx = DIRS[d0][0] + ax, dy = DIRS[d0][1] + ay;
+      if (solidAt(P.tx + dx, P.ty + dy) || (a0 && (solidAt(P.tx + dx, P.ty) || solidAt(P.tx, P.ty + dy)))) {   // someone stepped into the way: look for another way round
+        const n = r.n; r = findWay(r.tx, r.ty);
         if (r) r.n = n;
         G.run = r;
       }
     }
     if (!r || !r.path.length) { if (r && r.face) P.dir = r.face; G.run = null; return; }
-    const dir = r.path.shift(); r.n++;
-    tryMove(dir);
+    const [dir, also] = r.path.shift().split('+'); r.n++;
+    tryMove(dir, also);
     if (!P.moving) { G.run = null; return; }             // a locked door said no
     P.speed = (r.n === 1 || !r.path.length) ? 2 : 3;     // start at a walk, run, slow to a walk to arrive: always seen moving, never a pop
   }
   G.goTo = function (tx, ty) {
     if (G.state.scene !== 'world' || G.busy || !G.map) return false;
     if (tx < 0 || ty < 0 || tx >= G.map.w || ty >= G.map.h) return false;
-    const r = route(tx, ty);
+    const r = findWay(tx, ty);
     if (!r) { G.audio.sfx('bump'); return false; }
     G.run = (r.path.length || r.face) ? r : null;         // no flash here: the corner marks show where the run is heading
     if (G.run) G.audio.sfx('move');
