@@ -51,6 +51,13 @@
         G.ctx.drawImage(G.itemIcon(e.holding), hx, ey + 6 + low);
       }
     });
+    if (G.run) {                                         // where a run is heading: four corner marks until the hero arrives
+      const bx = G.run.tx * 16 - cx, by = G.run.ty * 16 - cy, o = (G.tick >> 3) & 1;
+      const lo = o, hi = 15 - o;                         // the marks breathe in and out by one dot
+      [[lo, lo, 1, 1], [hi, lo, -1, 1], [lo, hi, 1, -1], [hi, hi, -1, -1]].forEach(([x, y, sx, sy]) => {
+        G.rect(bx + (sx > 0 ? x : x - 2), by + y, 3, 1, 3); G.rect(bx + x, by + (sy > 0 ? y : y - 2), 1, 3, 3);
+      });
+    }
     const fx = G.tpFx;
     if (fx && fx.t > 0) {
       const k = (fx.t >> 1) & 1, bx = fx.x * 16 - cx, by = fx.y * 16 - cy;

@@ -1,6 +1,6 @@
 /* engine_world.js - ENGINE. Top-down movement: entities, tiles, collisions, warps, talking to
-   people and examining objects, the "feel" of walking, tap-to-run-there for touch screens, and the
-   click-to-teleport testing aid for a mouse.
+   people and examining objects, the "feel" of walking, click-or-tap-to-run-there, and the
+   SHIFT+click teleport testing aid.
    Maps, NPCs, warps and objects come from the story's data file (data.js); the hero's look from
    G.story.hero.style. */
 (function () {
@@ -130,7 +130,7 @@
     tryMove(d);
   }
 
-  /* ---- touch screens: tap a spot and the hero runs there by the shortest way round.
+  /* ---- click or tap a spot and the hero runs there by the shortest way round (mouse and touch alike).
      It is ordinary walking, only faster: every step still counts (doors, scenes, things to find), and
      the run stops the moment something happens, or when the player touches the stick or a button.
      Tap a person or a thing and the hero runs up to it and faces it. ---- */
@@ -204,7 +204,7 @@
     return true;
   };
 
-  /* ---- testing aid (mouse): click the screen to teleport the hero to that tile.
+  /* ---- testing aid: SHIFT+click (or ALT+click) the screen to teleport the hero to that tile.
      Free movement only: nothing triggers on arrival (no warps, scenes or scraps). ---- */
   G.teleport = function (tx, ty) {
     const P = G.player;
@@ -225,7 +225,7 @@
       const r = cv.getBoundingClientRect();
       const sx = (e.clientX - r.left) * G.W / r.width, sy = (e.clientY - r.top) * G.H / r.height;
       const tx = Math.floor((sx + G.cam.x) / 16), ty = Math.floor((sy + G.cam.y) / 16);
-      if (e.pointerType === 'touch' || e.pointerType === 'pen') G.goTo(tx, ty); else G.teleport(tx, ty);   // a finger runs there; a mouse teleports
+      if (e.shiftKey || e.altKey) G.teleport(tx, ty); else G.goTo(tx, ty);   // a click or a tap runs there; SHIFT+click teleports (testing aid)
     });
   })();
 
