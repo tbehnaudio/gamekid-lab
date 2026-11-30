@@ -119,6 +119,35 @@ code painter is back. Nothing changes for a picture nobody has drawn.
 - **Saving.** SAVE puts the picture in the shared room (`room.putSprite`, the database's `sprites` node), so everyone in the Dev Room sees it at once. It is not in the repo until someone runs `node tools/pull_sprites.js` and commits `art/drawn.js` (Claude does this on request). "USE CODE VERSION FOR GOOD" in the painter's menu removes a picture; the tool then removes it from the file too.
 - **Open questions.** Pictures drawn in the room before they are committed live only in the database; anyone can overwrite them (last save wins). Story code that draws extras on top of a person (`o.paint`) is not affected, because the whole sprite is replaced.
 
+## Templates: the plan (decided with Tyler, 2026-11-30; not built yet)
+Goal: code-painted things come from **templates**, so one edit to a template changes every design made from it
+(all people share one body plan; future race cars share one car). Nothing here is built yet; build it in the stages below,
+merging and stopping after each one.
+
+**Decisions**
+- A **template** is a recipe with named parts and sizes (head, torso, legs, hair, hat...). A **design** is a template plus its own values (Scout = person, these colors, this hair). Today's `G.STYLES` entries become designs.
+- Templates are editable **both ways**: numbers and colors in the painter with a live preview of every design that uses it, and the code underneath, which Claude edits on request.
+- **Hand edits are patches on top.** Editing a picture that comes from a template saves only the pixels you changed; template edits still flow through everywhere else. (Today's full-replacement drawings stay valid.)
+- **People first.** The plain and the detailed person painters become one template, and **the detailed look is the only look** (so Mockingbird, Wimpy Kid, Chili and Squirrel gain hands and shoulders; a before and after sheet is shown and approved before it merges).
+- **Add-ons.** Story code drawn on top of a person (Squirrel tails, the nun's habit, masks, Survivor's buff) becomes reusable named add-ons any character can wear.
+- **Any size, any pose from the start.** A template declares its picture size, its poses, and its **footprint** (how many tiles it covers, which spot is its feet, which tiles it blocks). People get **walk, run, idle, sit, hit** (run shows while B is held). The engine picks the pose automatically (walk or run by speed, idle when still); a story can force one (`sit here`).
+- After people, the next families are **buildings and furniture**, then **nature** (trees, bushes, water and grass variants). Vehicles and animals follow when a story needs them.
+
+**Stages** (each one merged and checked before the next starts)
+0. Small fixes: shorten painter menu labels that cut off on a phone; add Survivor to the painter's story list and make `tools/check_sprites.js` fail when a story page is missing from it.
+1. Template core and the person template. Pixel-compare every existing picture before and after; show the before and after sheet for the detailed look; add-ons.
+2. Poses for people (run, idle, sit, hit) and automatic pose choice in the engine; the story override.
+3. The painter's Templates screen: edit a template's numbers and colors, preview every design, pick a pose; poses appear in the sprite list.
+4. Patches: hand edits saved as changes over template output, with a way to clear a patch.
+5. Sizes and footprints: pictures that are not 16x16, how the map places and blocks them. Proved with a test car template that no story ships.
+6. Buildings and furniture, then nature, as templates. Vehicles and animals when needed.
+
+**Known risks** (so they are not a surprise)
+- Stage 1 changes how four stories' people look (the detailed look). Mitigated by the before and after sheet and your approval.
+- Stage 5 touches how things are placed and blocked on the map, the riskiest engine change. It gets its own test with a car and a giant.
+- A patch stores pixel positions. If a template's shape later changes a lot, an old patch can land in the wrong place. Plan: patches record which template version they were made on, and the painter warns when it has moved on.
+- Five poses per person is a lot of pictures to hand-draw. The template makes all of them; hand edits only touch the ones you change.
+
 ## Engine and story stay separate
 
 - **Engine** (everything in `src/`): movement, dialogue boxes, battles, menus, drawing, saving, audio. It
@@ -251,3 +280,4 @@ Start of every session: pull `main`, then read this file.
 - 2026-11-30: Tyler asked for a **pixel painter** in the Dev Room to review and edit any visual in the game. Built: hand-drawn pictures as text in `art/drawn.js` that replace the code-painted ones in every story (new engine file `src/sprites.js`, small hooks in `src/gfx.js`, one script line pair in every story page), the painter itself (`stories/devroom/editor.js`, opened from the easel), saving to the shared room (`room.putSprite`, a new `sprites` node, so the database rules file must be re-published), and `tools/pull_sprites.js` to copy saved pictures into the repo. Decided with Tyler: saving goes to the shared room and Claude commits (no token in the browser); the list covers everything (tiles, people, animals, items, battle art); a code-painted picture opens as its current look; a drawn picture applies in every story. See "Hand-drawn sprites".
 - 2026-11-30: Dev Room: **the mirror changes your look, the easel is only the sprite painter.** Tyler wanted "my look" to work like the mirrors in Mockingbird and Chili. A mirror tile (`M`) now hangs on the north wall (`club:7,1`) and opens the look maker; the easel opens the painter straight away (still with its "working here" sign). Nothing else changed.
 - 2026-11-30: Tyler asked for **shared art** and a **character assigner** in the painter. (1) A shared library: a picture can link to `lib/<name>`, so one edit changes every use, across stories; five identical pictures were linked now, and FIND TWINS in the painter offers near-twins for approval one by one. (2) Character assignment: `assign/<style id>` makes one character wear another's pictures live (Greg in Scout's place). Chosen with Tyler: link by name, follow live, save in the repo for everyone (same path as drawings), looks only. Format and tools updated (`src/sprites.js`, `stories/devroom/editor.js`, `tools/pull_sprites.js`, `tools/check_sprites.js`). No database rule change: links and assignments are records in the existing `sprites` node.
+- 2026-11-30: Tyler asked for **templates** behind code-painted pictures (one edit to a person or car template changes every design). Roadmap decided over three rounds of questions and written up in "Templates: the plan". Nothing built yet.
