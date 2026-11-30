@@ -101,8 +101,7 @@ reveal. Then the next round.
   item and leave the line for more than 5 seconds, then it attaches and you reel it in; or cast right
   on it and pull in straight away. Players may catch on, and that is the point.
 - *(Claude's note: so every hidden item is three choices: what it is, where it is, and the rule for
-  finding it. Fishing is one rule among several, such as walking over a spot, searching it, or digging.
-  Production picks the rule and its numbers. The check must happen on the server, so a hidden item's
+  finding it. Fishing is one rule among several. Production picks the rule and its numbers. The check must happen on the server, so a hidden item's
   place is never sent to a player's device.)*
 
 **Record and broadcast**
@@ -231,6 +230,23 @@ pieces it wants.
 - A ledger of who holds what, with expiry.
 - One tap to apply a rule; the system does the counting.
 
+## Finding must take effort (Tom, 2026-11-30)
+
+- **It can never be as easy as running into the item.** Otherwise someone just runs around the whole map.
+- Finding needs **resistance**: somewhat time-consuming and a bit annoying, but always very possible.
+- Tom's examples: walk around the thing; a rustling when you come up to something; a pick-up action; a
+  shake action in front of a tree, where it takes, say, 3 shakes to get the item out.
+- Think of standard escape-room kinds of things to do.
+- We will come up with all sorts of these over time. **This is theory and vision only. Not a request to
+  build any of it.**
+
+*(Claude's notes)*
+- Escape-room families to draw on: search inside or under things; repeat an action (shake, dig, pull);
+  need the right tool; do steps in the right order; a code or lock opened by a clue found elsewhere;
+  notice something that looks slightly off; wait and be patient; a clue that leads to a place.
+- Effort also means being seen. Shaking a tree takes time and other players can watch, as on the show
+  where searching gets you noticed.
+
 ## What we already have to build on
 
 Avatars and looks, maps, items that can be held, the online room, chat, shared games (Connect Four,
@@ -272,3 +288,5 @@ works as a piece by itself.
 - 2026-11-30: The production screens are a normal phone-app style, not 8-bit, with the 8-bit map built
   in for hiding items. Giving an item puts it in the player's backpack. Items can be hidden in water
   and caught by fishing, and the finding rule can change each time (Tom).
+- 2026-11-30: Finding a hidden item must take effort and time (shake a tree three times, and the
+  like); never just walking into it. Escape-room style mechanics are the direction. Vision only (Tom).
