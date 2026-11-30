@@ -1,8 +1,42 @@
 # Survivor-style online reality game: the concept (Tom)
 
-**Status: concept only.** Nothing here is built. Tom is talking the idea through; this page keeps it on
-record. Tom's own points are written plainly. Anything marked *(Claude's note)* is a suggestion he has
-not confirmed.
+**Status: a vision, plus one small playable sketch.** Tom is talking the idea through and this page keeps
+it on record. Tom's own points are written plainly. Anything marked *(Claude's note)* is a suggestion he
+has not confirmed. What is actually built is listed under "What is built" just below; everything else on
+this page is vision.
+
+## What is built: sketch 1, "the idol hunt" (2026-11-30)
+
+`survivor.html`, listed in the menu as **Survivor: Test Island**. It is a test area, top-down, one player.
+
+In it:
+- Four rooms: camp, the jungle, a hidden clearing, the beach. You walk between them.
+- Tree mail with a clue.
+- A secret way: one bush in a row is not like the others. Three shakes and it parts.
+- An idol up an old tree: three shakes and it drops. Nothing is found by bumping into it, and the three
+  shakes have to be on the same thing, one after another.
+- The backpack as a thing in the world: you carry it (it shows in your hands), set it down from the
+  menu, pick it up again. What you find only goes in if it is with you.
+- A taste of camp life: shake a palm for a coconut, pull bamboo.
+- A host and a crew member at camp who say what this is.
+
+Not in it: other players, the production screens, Discord, chat, voice, tribal council, challenges,
+swimming, the rocks, day and night, crafting. Those are all still vision.
+
+## Three ways of seeing the world (Tom, 2026-11-30)
+
+1. **Top-down**, the classic 8-bit look. People love it.
+2. **Side-scrolling**, like a platformer where you run, jump and collect.
+3. **A three-quarter view from above and to one side**, like the old city-building and zoo-building games.
+
+Which one is used depends on what an area or a challenge needs.
+
+**Decided: start and sketch everything in top-down.** Keep the three-quarter view in mind for later. Tom
+thinks it could be very good for exploring, for looking for idols, for making the backpack feel like a
+little object you keep with you, and for walking up to a bush and shaking it.
+
+**Decided: build it as a test area first**, and list it in the menu with its title and a short
+description so Tyler can click in and look around.
 
 ## What it is
 
@@ -419,3 +453,7 @@ works as a piece by itself.
 - 2026-11-30: The world is rooms (camp, several jungle and beach rooms), with secret rooms to discover,
   a jumping route over the rocks to a hidden cove, swimming, and diving into a side-scrolling
   underwater view where a diver can see another player's fishing line (Tom). Vision only.
+- 2026-11-30: Three views are wanted in the end (top-down, side-scrolling, three-quarter). Start in
+  top-down. Build it as a test area, listed in the menu for Tyler to explore (Tom).
+- 2026-11-30: Sketch 1 built: four rooms, tree mail, the secret gap, the idol in the tree, the backpack
+  as a thing in the world. One player.

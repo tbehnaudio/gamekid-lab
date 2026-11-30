@@ -17,10 +17,10 @@ Stories in the lab:
   Mockingbird*, where you play Scout. Tyler's.
 - **Noah's Ark** (`stories/noah/`, `noah.html`): Tom's. The first of a series of Bible-story
   games. Its own purpose and rules are in `stories/noah/DESIGN.md`.
-
-Concepts on record, not built:
-- **Survivor-style online reality game** (Tom): a season runner where the cast plays and the production
-  crew runs the show, all inside the 8-bit world. See `stories/survivor/DESIGN.md`.
+- **Survivor: Test Island** (`stories/survivor/`, `survivor.html`): Tom's. A first playable sketch of a
+  much bigger idea: a season runner for a Survivor-style online reality game, where the cast plays and
+  the production crew runs the show, all inside the 8-bit world. The vision, and what is and is not
+  built, are in `stories/survivor/DESIGN.md`.
 
 ## Where this is heading (Tom, 2026-11-29)
 
@@ -186,4 +186,5 @@ Start of every session: pull `main`, then read this file.
 - 2026-11-30: Run pace (Tom: the click run looked like a pop). A click or tap run now goes at a run, not a sprint: 6 frames a tile, a third faster than the usual pace, starting and arriving at a walk, so the hero is always seen moving. The flash on the destination is gone for runs (it read as a teleport); the corner marks stay. `entity.speed` 3 is the new pace (it moves 3, 3, 2 dots and repeats, so a tile is still exactly 16 dots). Shift+click teleport still flashes.
 - 2026-11-30: Capture (Tom), so either of us can show a chat or an AI exactly what happened. New engine file `src/capture.js`, loaded by every story page after `src/pad.js`. **PIC** (key C or the button) copies a picture of the game screen to the clipboard, four times life size. **CLIP** (key V or the button) copies the last 2.4 seconds as one picture: 36 small frames in reading order, each stamped with its time, the hero's tile, pace, and whether a run or a scene was going. It always remembers the last few seconds, so you press it after the thing happens. It only reads the screen and changes nothing in the game. Where a browser will not copy by itself (a phone on plain Wi-Fi), the picture is shown on the page to press and hold. A real video file was not built on purpose: a sheet of frames is something a chat can read, and a video file is not.
 - 2026-11-30: Tom put Noah's Ark on a slight pause and laid out a new concept: a management system for a Survivor-style online reality game, run inside our 8-bit world (cast on one side, production crew on the other). It is a concept only and nothing is built. It lives in `stories/survivor/DESIGN.md`. It leans on what the lab is already growing (avatars, items, the online room, capture) and adds one big need the lab does not have yet: real secrets, which the open online room cannot keep.
+- 2026-11-30: Survivor: Test Island, sketch 1 (Tom). A new story, `stories/survivor/` and `survivor.html`, listed in the menu. Top-down, one player, four rooms. It tries two ideas from the vision for real: finding takes effort (three shakes of the same bush or tree, never a bump), and the backpack is a thing in the world that you carry, set down and must keep track of. No engine changes. One thing worth knowing: its `G.OBJECTS` answers from whatever tile is there now, so things that appear, move or change (the gap, the fallen idol, the backpack on the ground) need no fixed list. Also, Noah's opening lines now name the real controls.
 - 2026-11-30: Dev Room gets **Connect Four** (`stories/devroom/connect4.js`, table on the rug): two seats, live moves, spectators, rematch swaps the starter. The whole game is one record in the shared room (`room.games.c4`; `room.putGame(id, data)` in `src/net_room.js` is the generic way for any shared game or board to save state), and only the player whose turn it is writes. Database rules gained a `games` node, so the rules file must be re-published.
