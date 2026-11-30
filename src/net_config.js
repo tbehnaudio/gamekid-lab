@@ -5,5 +5,5 @@
 (function () {
   'use strict';
   const G = window.G = window.G || {};
-  G.NET = { dbUrl: '', room: 'change-me-to-something-long-and-odd' };
+  G.NET = { dbUrl: 'https://gamekid-f5173-default-rtdb.firebaseio.com', room: 'walrus-lantern-3a1f6ecd' };
 })();
