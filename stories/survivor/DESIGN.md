@@ -138,6 +138,81 @@ How *(Claude's notes)*:
   means production can hear them too, which fits the rule above.
 - Calls: the system can refuse to start a call until a production person has joined.
 
+## The rulebook: what has to be encoded (drafted 2026-11-30)
+
+Tom asked for the real categories from the show, so production has each rule ready to use. This is a
+first list *(drafted by Claude from the show's formats; Tom to correct)*. Each season switches on the
+pieces it wants.
+
+**Challenges, by what is at stake**
+- Reward challenge.
+- Immunity challenge: tribe against tribe before the merge (the losing tribe goes to tribal council),
+  individual after it (the winner cannot be voted out).
+- Combined reward and immunity.
+- The auction: bid on covered items; an advantage can be among them.
+- Journey: a few players are sent away to a task or a gamble, often risking their vote for an advantage.
+- Final immunity, then fire-making at the final four.
+
+**Challenges, by how they are played**
+- Tribe against tribe, individual, or picked teams. Sit-outs when tribes are uneven.
+- Obstacle course ending in a puzzle (the classic shape).
+- Endurance (last one standing), skill and aim, strength, memory and knowledge, puzzle only.
+- For online reality games: live on a call; submit by a deadline; real-world tasks (cups, ping-pong
+  balls, balance) reviewed and scored by production.
+
+**Rewards**
+- Comfort: hammock, tent, blankets, tarp. Tom: these decorate your camp and can be used. You can go in
+  the tent.
+- Food: a feast or a picnic.
+- Survival tools: flint, fishing gear.
+- A trip, where the winner picks who comes along.
+- Letters from home.
+- An edge in the game: an advantage in the next challenge, or a clue.
+
+**Camp life (Tom's idea)**
+- Collect things on the island: bamboo, coconuts.
+- With enough bamboo, craft a cot or a shelter. Find something to eat.
+- Camp upgrades won as rewards are seen at camp and can be used.
+
+**Idols**
+- Hidden immunity idol: played at tribal council after the vote and before the votes are read. Votes
+  against the protected player do not count. It can be played for someone else. It stops working at a
+  set point late in the game.
+- Clues to idols. Fake idols. Idols in parts that must be joined.
+- Beware: taking it costs you your vote until a condition is met.
+- Idol nullifier: cancels an idol if you correctly guess who it will be played for.
+
+**Advantages**
+- Extra vote. Steal a vote. Block a vote.
+- Safety without power: leave tribal council before the vote; safe, but no vote.
+- Knowledge is power: ask one player whether they hold an idol or advantage; if they do, you take it.
+- Bank your vote: skip voting now for an extra vote later.
+- Amulet: shared by several players; it grows stronger as holders leave the game.
+- Advantage menu: choose one from a short list.
+- An advantage in a challenge.
+- Every one needs the same facts recorded: who holds it, when it expires, whether it can be given
+  away, and who knows about it.
+
+**Shot in the Dark**
+- Every player gets one at the start. One use only.
+- Give up your vote at tribal council for a one-in-six chance of being safe that night.
+- You must have a vote to give up. First vote only, not a revote. It stops working late in the game
+  (final seven on the show).
+
+**Tribal council**
+- Order: talk, vote, idols and advantages played, votes read.
+- Ties: revote, then deadlock, then drawing rocks.
+- Lost votes are tracked per player.
+- The jury starts at the merge. Final tribal council: the jury votes for the winner.
+
+**Season shape**
+- Tribes, swaps, the merge, the jury, the finale. Optional twists per season.
+
+**For production**
+- A rulebook of switches for the season.
+- A ledger of who holds what, with expiry.
+- One tap to apply a rule; the system does the counting.
+
 ## What we already have to build on
 
 Avatars and looks, maps, items that can be held, the online room, chat, shared games (Connect Four,
@@ -172,3 +247,7 @@ works as a piece by itself.
 - 2026-11-30: Production runs the game from the Discord server and can follow every chat. At least one
   production person must be in every chat and on every call, one-on-one included. Players want
   notifications for missed calls and messages, then read, listen and reply inside the game (Tom).
+- 2026-11-30: Tom asked for the show's real categories to be encoded (challenge kinds, rewards, idols,
+  advantages, Shot in the Dark) so production has each rule ready. First rulebook list drafted; Tom to
+  correct. Camp life added: collect bamboo and coconuts, craft a cot or shelter, comfort rewards you
+  can use at camp (Tom).
