@@ -1,0 +1,55 @@
+/* tools/pull_sprites.js - copies hand-drawn pictures from the shared room into the repo (art/drawn.js).
+   The Dev Room painter saves to the online room so everyone sees a picture at once. This makes it permanent:
+   run it, then commit art/drawn.js. A picture the painter put "back to the code version" is removed from the file.
+   Run:    node tools/pull_sprites.js            fetch from the room named in src/net_config.js, update art/drawn.js
+           node tools/pull_sprites.js --dry      show what would change, write nothing
+           node tools/pull_sprites.js --from f.json   use a saved copy of the room's "sprites" node instead of the network
+   Format and names: DESIGN.md, "Hand-drawn sprites". */
+const fs = require('fs'), path = require('path'), vm = require('vm'), https = require('https');
+const root = path.join(__dirname, '..');
+const OUT = path.join(root, 'art', 'drawn.js');
+const args = process.argv.slice(2), dry = args.includes('--dry'), from = args.includes('--from') ? args[args.indexOf('--from') + 1] : null;
+
+const KEY = /^(tile\/[a-z0-9_]+\/.|person\/[A-Za-z0-9_|,.-]+\/(down|up|left|right)\/[0-2]|item\/[A-Za-z0-9_-]+|art\/[A-Za-z0-9_-]+)$/;
+function validRows(r) { if (typeof r !== 'string' || !r) return false; const a = r.split('/'); return a.length <= 128 && a.every(x => x.length === a[0].length && x.length <= 128 && /^[.0-9a-f]+$/.test(x)); }
+
+function readDrawn() {
+  const w = {}; w.window = w;
+  vm.runInNewContext(fs.readFileSync(OUT, 'utf8'), w);
+  return Object.assign({}, w.G.DRAWN);
+}
+function writeDrawn(d) {
+  const lines = Object.keys(d).sort().map(k => '  ' + JSON.stringify(k) + ': ' + JSON.stringify(d[k]));
+  const head = fs.readFileSync(OUT, 'utf8').split('Object.assign(')[0];
+  fs.writeFileSync(OUT, head + 'Object.assign((window.G = window.G || {}).DRAWN = window.G.DRAWN || {}, {\n' + lines.join(',\n') + (lines.length ? '\n' : '') + '});\n');
+}
+function get(url) {
+  return new Promise((res, rej) => https.get(url, r => { let b = ''; r.on('data', c => { b += c; }); r.on('end', () => (r.statusCode === 200 ? res(b) : rej(new Error('HTTP ' + r.statusCode + ' ' + b.slice(0, 120))))); }).on('error', rej));
+}
+async function roomSprites() {
+  if (from) return JSON.parse(fs.readFileSync(from, 'utf8')) || {};
+  const cfg = fs.readFileSync(path.join(root, 'src', 'net_config.js'), 'utf8');
+  const dbUrl = (cfg.match(/dbUrl:\s*'([^']*)'/) || [])[1], room = (cfg.match(/room:\s*'([^']*)'/) || [])[1];
+  if (!dbUrl || !room) throw new Error('src/net_config.js has no dbUrl and room.');
+  return JSON.parse(await get(dbUrl.replace(/\/+$/, '') + '/rooms/' + encodeURIComponent(room) + '/sprites.json')) || {};
+}
+
+(async () => {
+  const have = readDrawn(), want = Object.assign({}, have), report = { added: [], changed: [], removed: [], skipped: [] };
+  const node = await roomSprites();
+  Object.keys(node).forEach(id => {
+    const s = node[id]; if (!s || typeof s.k !== 'string') return;
+    if (!KEY.test(s.k)) { report.skipped.push(s.k + ' (odd name)'); return; }
+    const d = typeof s.d === 'string' ? s.d : '';
+    if (!d) { if (s.k in want) { delete want[s.k]; report.removed.push(s.k); } return; }
+    if (!validRows(d)) { report.skipped.push(s.k + ' (bad rows)'); return; }
+    if (!(s.k in want)) report.added.push(s.k); else if (want[s.k] !== d) report.changed.push(s.k);
+    want[s.k] = d;
+  });
+  const n = report.added.length + report.changed.length + report.removed.length;
+  ['added', 'changed', 'removed', 'skipped'].forEach(k => { if (report[k].length) console.log(k.toUpperCase() + ' (' + report[k].length + '): ' + report[k].join(', ')); });
+  if (!n) { console.log('art/drawn.js is already up to date (' + Object.keys(have).length + ' pictures).'); return; }
+  if (dry) { console.log('Dry run: nothing written.'); return; }
+  writeDrawn(want);
+  console.log('Wrote art/drawn.js (' + Object.keys(want).length + ' pictures). Commit it.');
+})().catch(e => { console.log('Could not read the room: ' + e.message); process.exit(1); });

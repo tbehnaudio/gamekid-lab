@@ -35,7 +35,7 @@
 
   /* ---- stations ---- */
   const STATIONS = {
-    sprites: { name: 'THE EASEL', job: 'drawing looks', at: [[3, 3]] },
+    sprites: { name: 'THE EASEL', job: 'drawing looks and sprites', at: [[3, 3]] },
     piano:   { name: 'THE PIANO', job: 'music',         at: [[17, 3], [18, 3]] }
   };
   G.STATIONS = STATIONS;
@@ -57,10 +57,15 @@
       else { await room().claim(id).catch(() => {}); G.toast('YOU HOLD ' + st.name); }
     }
   }
-  STATIONS.sprites.at.forEach(([x, y]) => { G.OBJECTS['club:' + x + ',' + y] = () => station('sprites', lookMaker); });
+  STATIONS.sprites.at.forEach(([x, y]) => { G.OBJECTS['club:' + x + ',' + y] = () => station('sprites', easel); });
   STATIONS.piano.at.forEach(([x, y]) => { G.OBJECTS['club:' + x + ',' + y] = () => station('piano', playPiano); });
 
-  /* ---- the easel: change how you look; everyone sees it at once ---- */
+  /* ---- the easel: change how you look, or open the painter to draw any picture in the game ---- */
+  async function easel() {
+    const i = await G.ask(['MY LOOK', 'SPRITE PAINTER', 'BACK'], { x: 40, y: 60, w: 90 });
+    if (i === 0) await lookMaker(); else if (i === 1) await G.editor.run();
+  }
+  /* ---- the look maker: change how you look; everyone sees it at once ---- */
   const nameOf = c => (G.LOOK_COLORS.find(q => q[1] === c) || ['?'])[0];
   /* LEFT and RIGHT flip a line back and forward ({A} goes forward too). The box under the list shows you from
      the front, the side and the back while you choose, so you see each change before you keep it. */

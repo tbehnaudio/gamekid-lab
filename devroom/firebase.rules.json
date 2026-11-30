@@ -14,6 +14,12 @@
         "games": {
           "$game": { ".write": true }
         },
+        "sprites": {
+          "$id": {
+            ".write": true,
+            ".validate": "newData.hasChildren(['k', 'd']) && newData.child('k').isString() && newData.child('k').val().length <= 120 && newData.child('d').isString() && newData.child('d').val().length <= 20000"
+          }
+        },
         "chat": {
           "$id": {
             ".write": "!data.exists()",

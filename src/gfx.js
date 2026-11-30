@@ -11,11 +11,16 @@
   /* ================= TILES (16x16) ================= */
   /* painters: { mapChar: function (painter) {...} }. Each is drawn once onto its own small canvas. */
   G.tiles = {};
+  const tilePaint = {};
+  G.storyId = () => (G.story && G.story.id) || '';
+  /* A hand-drawn picture (src/sprites.js, art/drawn.js) replaces the code painter when there is one. */
+  const drawnCanvas = key => { const r = G.drawnRows && G.drawnRows(key); return r ? G.drawnCanvas(r) : null; };
+  G.rawTile = ch => { const s = G.makeCanvas(16, 16); tilePaint[ch](s.p); return s.c; };
+  function renderTile(ch) { G.tiles[ch] = drawnCanvas('tile/' + G.storyId() + '/' + ch) || G.rawTile(ch); }
   G.addTiles = function (painters) {
-    Object.keys(painters).forEach(ch => {
-      const s = G.makeCanvas(16, 16); painters[ch](s.p); G.tiles[ch] = s.c;
-    });
+    Object.keys(painters).forEach(ch => { tilePaint[ch] = painters[ch]; renderTile(ch); });
   };
+  G.tileChars = () => Object.keys(tilePaint);
 
   /* ================= PEOPLE (16x16) ================= */
   function paintPerson(p, dir, f, o) {
@@ -144,14 +149,15 @@
     }
   };
 
-  const spriteCache = {};
+  let spriteCache = {};
+  G.rawSprite = function (style, dir, f) {
+    const s = G.makeCanvas(16, 16);
+    if (style.draw) style.draw(s.p, dir, f, style); else paintPerson(s.p, dir, f, style);   // a story may draw its own sprites (animals, robed figures...)
+    return s.c;
+  };
   G.sprite = function (style, dir, f) {
     const key = style.id + '|' + dir + '|' + f;
-    if (!spriteCache[key]) {
-      const s = G.makeCanvas(16, 16);
-      if (style.draw) style.draw(s.p, dir, f, style); else paintPerson(s.p, dir, f, style);   // a story may draw its own sprites (animals, robed figures...)
-      spriteCache[key] = s.c;
-    }
+    if (!spriteCache[key]) spriteCache[key] = drawnCanvas('person/' + style.id + '/' + dir + '/' + f) || G.rawSprite(style, dir, f);
     return spriteCache[key];
   };
 
@@ -167,13 +173,14 @@
   G.defineItems = function (defs) {
     Object.keys(defs).forEach(id => { G.items[id] = Object.assign({ id, name: id.toUpperCase(), hold: true }, defs[id]); });
   };
-  const iconCache = {};
+  let iconCache = {};
+  G.rawIcon = function (id) {
+    const s = G.makeCanvas(8, 8), it = G.items[id];
+    if (it && it.icon) it.icon(s.p); else { s.p.rect(1, 1, 6, 6, IN); s.p.rect(2, 2, 4, 4, CR); }
+    return s.c;
+  };
   G.itemIcon = function (id) {
-    if (!iconCache[id]) {
-      const s = G.makeCanvas(8, 8), it = G.items[id];
-      if (it && it.icon) it.icon(s.p); else { s.p.rect(1, 1, 6, 6, IN); s.p.rect(2, 2, 4, 4, CR); }
-      iconCache[id] = s.c;
-    }
+    if (!iconCache[id]) iconCache[id] = drawnCanvas('item/' + id) || G.rawIcon(id);
     return iconCache[id];
   };
 
@@ -249,9 +256,17 @@
   /* arts: { name: [width, height, function (painter) {...}] }. Drawn the first time it is asked for. */
   const ARTS = {};
   G.addArt = function (arts) { Object.assign(ARTS, arts); };
-  const artCache = {};
+  let artCache = {};
+  G.artList = () => Object.keys(ARTS).map(n => ({ name: n, w: ARTS[n][0], h: ARTS[n][1] }));
+  G.rawArt = function (name) { const a = ARTS[name]; const s = G.makeCanvas(a[0], a[1]); a[2](s.p); return s.c; };
   G.art = function (name) {
-    if (!artCache[name]) { const a = ARTS[name]; const s = G.makeCanvas(a[0], a[1]); a[2](s.p); artCache[name] = s.c; }
+    if (!artCache[name]) artCache[name] = drawnCanvas('art/' + name) || G.rawArt(name);
     return artCache[name];
+  };
+
+  /* After a hand-drawn picture changes (G.setDrawn in src/sprites.js), forget what was painted so it is made again. */
+  G.forgetPainted = function () {
+    spriteCache = {}; iconCache = {}; artCache = {};
+    Object.keys(tilePaint).forEach(renderTile);
   };
 })();
