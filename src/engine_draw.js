@@ -42,7 +42,8 @@
       .sort((a, b) => (a.ty * 16 + a.my * Math.round(a.prog)) - (b.ty * 16 + b.my * Math.round(b.prog)));
     ents.forEach(e => {
       const ex = e.tx * 16 + e.mx * Math.round(e.prog) - cx, ey = e.ty * 16 + e.my * Math.round(e.prog) - cy;
-      G.ctx.drawImage(G.sprite(e.style, e.dir, e.moving ? (e.leg ? 1 : 2) : 0), ex, ey);
+      const ps = G.poseOf(e);                                  // which pose and frame to show (src/templates.js)
+      G.ctx.drawImage(G.sprite(e.style, e.dir, ps.f, ps.pose), ex, ey);
       /* whatever this character holds is drawn in its hands (hidden when its back is turned) */
       const held = e.holding && G.items[e.holding];
       if (held && held.hold !== false && e.dir !== 'up') {

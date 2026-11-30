@@ -6,8 +6,8 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
 let bad = 0; const say = m => { console.log(m); bad++; };
-const KEY = /^(tile\/[a-z0-9_]+\/.|person\/[A-Za-z0-9_|,.-]+\/(down|up|left|right)\/[0-2]|item\/[A-Za-z0-9_-]+|art\/[A-Za-z0-9_-]+|lib\/[a-z0-9_-]+|assign\/[A-Za-z0-9_|,.-]+)$/;
-const PICKEY = '(tile\\/[a-z0-9_]+\\/.|person\\/[A-Za-z0-9_|,.-]+\\/(down|up|left|right)\\/[0-2]|item\\/[A-Za-z0-9_-]+|art\\/[A-Za-z0-9_-]+|lib\\/[a-z0-9_-]+)';
+const KEY = /^(tile\/[a-z0-9_]+\/.|person\/[A-Za-z0-9_|,.-]+(\/(run|idle|sit|hit))?\/(down|up|left|right)\/[0-2]|item\/[A-Za-z0-9_-]+|art\/[A-Za-z0-9_-]+|lib\/[a-z0-9_-]+|assign\/[A-Za-z0-9_|,.-]+)$/;
+const PICKEY = '(tile\\/[a-z0-9_]+\\/.|person\\/[A-Za-z0-9_|,.-]+(\\/(run|idle|sit|hit))?\\/(down|up|left|right)\\/[0-2]|item\\/[A-Za-z0-9_-]+|art\\/[A-Za-z0-9_-]+|lib\\/[a-z0-9_-]+)';
 const LINK = new RegExp('^@' + PICKEY + '$'), ASSIGN = /^@person\/[A-Za-z0-9_|,.-]+$/;
 const validLink = (k, v) => typeof v === 'string' && (/^assign\//.test(k) ? ASSIGN.test(v) : LINK.test(v));
 const src = fs.readFileSync(path.join(root, 'art', 'drawn.js'), 'utf8'), w = {}; w.window = w;
@@ -22,7 +22,7 @@ keys.forEach(k => {
   else if (!/^[.0-9a-f/]+$/.test(v) || !r.every(x => x.length === r[0].length)) say('Bad rows for ' + k);
 });
 // every link must end at real rows, with no loop; every assignment must name a character that has pictures
-const hop = k => { const m = /^person\/([^/]+)\/(down|up|left|right)\/([0-2])$/.exec(k); if (m && D['assign/' + m[1]]) return 'person/' + D['assign/' + m[1]].slice(8) + '/' + m[2] + '/' + m[3]; const v = D[k]; return v && v.charAt(0) === '@' ? v.slice(1) : null; };
+const hop = k => { const m = /^person\/([^/]+?)(\/(?:run|idle|sit|hit))?\/(down|up|left|right)\/([0-2])$/.exec(k); if (m && D['assign/' + m[1]]) return 'person/' + D['assign/' + m[1]].slice(8) + (m[2] || '') + '/' + m[3] + '/' + m[4]; const v = D[k]; return v && v.charAt(0) === '@' ? v.slice(1) : null; };
 keys.forEach(k => {
   if (/^assign\//.test(k)) {
     ['down', 'up', 'left', 'right'].forEach(d => [0, 1, 2].forEach(f => {
