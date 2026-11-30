@@ -16,10 +16,14 @@ Open `mockingbird.html` in any modern browser (or open `index.html` and pick the
 | Menu (Goal, Journal, Bag, Save, Sound) | Esc, M or Tab |
 | Run there | Click or tap any tile on the screen |
 | Teleport (testing aid) | Shift+click any tile on the screen |
+| Copy a picture of the screen | C, or the PIC button |
+| Copy the last 2.4 seconds as one picture | V, or the CLIP button |
 
 Movement: a tap moves exactly one tile. Pressing a new direction turns Scout in place first; hold to keep walking. Teleporting triggers nothing on arrival (no doors, scenes or scraps). Running there is ordinary walking, only faster: the hero takes the shortest way round, every step counts, and the run stops when something happens or you touch the stick or a button.
 
 On a phone or tablet, touch controls appear (a thumb stick that centres itself under your thumb, where a gentle push strolls and a full push goes at the usual pace; large A and B buttons; MENU): the screen on top and the controls below in portrait, or a big screen with controls at the sides in landscape. Tap the gear to drag the controls where your hands want them and resize them; your layout is saved on that device. Progress saves to the browser (use Save in the menu; it also autosaves).
+
+Capture (`src/capture.js`): PIC copies the screen to the clipboard at four times life size. CLIP copies the last 2.4 seconds as one sheet of 36 small frames, oldest first, each stamped with its time, the hero's tile and pace. It looks backward, so do the thing and then press it. Paste either into a chat to show what happened. Where the browser will not copy by itself (a phone opened over plain Wi-Fi), the picture is shown on the page to press and hold.
 
 Button names in text: write `{A}`, `{B}`, `{MENU}` or `{MOVE}` in anything a story shows, and the player sees the name that fits how they are playing (A, B, MENU, STICK on a touch screen; Z, X, ESC, ARROWS on a keyboard).
 
@@ -56,6 +60,7 @@ The Journal has ten entries. Two of them (the Finch family and Maycomb) only app
   - `src/audio.js`: reed-organ sound effects and the music sequencer.
   - `src/gfx.js`: the person painter, and the registries a story adds its tiles and enemy art to.
   - `src/engine_ui.js`: script runner, fades, toasts, dialogue boxes, list menus, text panels.
+  - `src/capture.js`: copy a picture of the screen, or of the last few seconds, to the clipboard.
   - `src/engine_world.js`: tiles, collisions, warps, walking feel, talking/examining, click-or-tap-to-run-there, shift+click teleport.
   - `src/engine_menu.js`: the pause menu (goal, journal, bag, save, sound).
   - `src/engine_battle.js`: wild-encounter roll and the turn-based battle flow.
