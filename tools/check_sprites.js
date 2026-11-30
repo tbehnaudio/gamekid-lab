@@ -35,9 +35,11 @@ keys.forEach(k => {
   if (n >= 9) say('Link loop at ' + k); else if (D[k].charAt(0) === '@' && !(D[at] && D[at].charAt(0) !== '@')) say('Link ends nowhere: ' + k + ' -> ' + at);
 });
 if (keys.join('\n') !== keys.slice().sort().join('\n')) say('art/drawn.js is not in sorted order (run node tools/pull_sprites.js to tidy it).');
+const G_PAGES = (fs.readFileSync(path.join(root, 'src', 'sprites.js'), 'utf8').match(/\['[a-z]+', '[a-z]+\.html'/g) || []).map(m => m.match(/'([^']+)'/g).map(x => x.slice(1, -1)));
 fs.readdirSync(root).filter(f => f.endsWith('.html')).forEach(f => {
   const h = fs.readFileSync(path.join(root, f), 'utf8'), g = h.indexOf('src/gfx.js');
   if (g < 0) return;
+  if (!(G_PAGES.some(p => p[1] === f))) say(f + ' is a story page but is missing from G.STORY_PAGES in src/sprites.js (the painter list).');
   const s = h.indexOf('src/sprites.js'), a = h.indexOf('art/drawn.js');
   if (s < g || a < s) say(f + ' must load src/gfx.js, then src/sprites.js, then art/drawn.js.');
 });

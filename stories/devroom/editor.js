@@ -255,7 +255,7 @@
     if (b < 0) return;
     const src = chars[b];
     if (G.DRAWN['assign/' + src.id] === '@person/' + target.id) { G.toast(src.label + ' WEARS ' + target.label + ' ALREADY'); return; }
-    const ok = await G.ask(['ASSIGN ' + src.label + ' TO ' + target.label, 'CANCEL'], { x: 8, y: 50, w: 144 });
+    const ok = await G.ask(['ASSIGN ' + src.label.slice(0, 8) + ' TO ' + target.label.slice(0, 8), 'CANCEL'], { x: 8, y: 50, w: 144 });
     if (ok !== 0) return;
     src.cells.forEach(c => { const k = K(c); if (!G.drawnRows(k)) put(k, rowsOf(G.canvasToGrid(c.raw()))); });   // the pictures must exist as data, so any page can show them
     put('assign/' + target.id, '@person/' + src.id);
@@ -264,7 +264,7 @@
   async function assignMenu(target) {
     const cur = G.DRAWN['assign/' + target.id];
     if (!cur) { await assignFlow(target); return; }
-    const i = await G.ask(['WEARS ' + nice(cur).toUpperCase(), 'BACK TO ITS OWN', 'PICK ANOTHER...', 'BACK'], { x: 14, y: 40, w: 140 });
+    const i = await G.ask(['WEARS ' + nice(cur).toUpperCase().slice(0, 14), 'BACK TO ITS OWN', 'PICK ANOTHER...', 'BACK'], { x: 14, y: 40, w: 140 });
     if (i === 1) { put('assign/' + target.id, ''); settle(); G.toast('BACK TO ITS OWN LOOK'); }
     else if (i === 2) await assignFlow(target);
   }
@@ -322,8 +322,8 @@
   async function menu() {
     while (true) {
       const rows = [['tool', 'TOOL: ' + tool], ['copy', 'COPY FROM...'], ['clear', 'CLEAR ALL'], ['reset', 'RESET TO CODE'], ['share', 'SHARED PICTURE...']];
-      if (isPerson(entry)) rows.push(['assign', G.DRAWN['assign/' + entry.id] ? 'WEARS ' + nice(G.DRAWN['assign/' + entry.id]).toUpperCase() + '...' : 'ASSIGN CHARACTER...']);
-      rows.push(['nocode', 'USE CODE VERSION FOR GOOD'], ['save', 'SAVE ALL CHANGES'], ['list', 'BACK TO LIST'], ['close', 'CLOSE MENU']);
+      if (isPerson(entry)) rows.push(['assign', G.DRAWN['assign/' + entry.id] ? 'WEARS ' + nice(G.DRAWN['assign/' + entry.id]).toUpperCase().slice(0, 11) + '...' : 'ASSIGN CHARACTER...']);
+      rows.push(['nocode', 'USE CODE FOR GOOD'], ['save', 'SAVE ALL CHANGES'], ['list', 'BACK TO LIST'], ['close', 'CLOSE MENU']);
       const i = await G.ask(rows.map(r => r[1]), { x: 20, y: 8, w: 134, rows: Math.min(rows.length, 10) });
       const id = i < 0 ? 'close' : rows[i][0];
       if (id === 'tool') { tool = tool === 'PEN' ? 'FILL' : tool === 'FILL' ? 'PICK' : 'PEN'; continue; }
@@ -338,7 +338,7 @@
       else if (id === 'reset') { snapshot(); grid = work[K(cell)] = G.canvasToGrid(cell.raw()); touch(K(cell)); G.toast('RESET (SAVE TO KEEP IT)'); }
       else if (id === 'share') { await shareMenu(); continue; }
       else if (id === 'assign') { await assignMenu(entry); continue; }
-      else if (id === 'nocode') { const ok = await G.ask(['YES, DROP THE DRAWN ONE', 'NO'], { x: 20, y: 40, w: 130 }); if (ok === 0) removeOwn(); }
+      else if (id === 'nocode') { const ok = await G.ask(['YES, DROP DRAWN ONE', 'NO'], { x: 20, y: 40, w: 130 }); if (ok === 0) removeOwn(); }
       else if (id === 'save') save();
       else if (id === 'list') view = 'browse';
       return;
@@ -359,7 +359,7 @@
   /* ---------------- the frame loop ---------------- */
   async function leave() {
     if (dirty.size) {
-      const i = await G.ask(['SAVE AND LEAVE', 'LEAVE, KEEP EDITS UNSAVED', 'STAY'], { x: 20, y: 50, w: 130 });
+      const i = await G.ask(['SAVE AND LEAVE', 'LEAVE, KEEP UNSAVED', 'STAY'], { x: 20, y: 50, w: 130 });
       if (i === 0) save(); else if (i !== 1) return false;
     }
     return true;
