@@ -44,9 +44,12 @@
 
   function stepEnt(e) {
     if (!e.moving) return;
-    e.prog += e.speed || 2;                              // pixels per frame: 1 strolls, 2 is the usual pace, 4 sprints
+    /* pace: 1 strolls (16 frames a tile), 2 is the usual pace (8), 3 is a run (6), 4 sprints (4).
+       A run moves 3, 3, 2 dots and repeats, so a tile is still exactly 16 dots and nothing judders. */
+    const sp = e.speed || 2;
+    e.prog += sp === 3 ? ((e.beat = (e.beat || 0) + 1) % 3 === 0 ? 2 : 3) : sp;
     if (e.prog >= 16) {
-      e.tx += e.mx; e.ty += e.my; e.mx = 0; e.my = 0; e.prog = 0; e.moving = false;
+      e.tx += e.mx; e.ty += e.my; e.mx = 0; e.my = 0; e.prog = 0; e.moving = false; e.beat = 0;
       if (e.speed === 4) { e.stride = !e.stride; if (e.stride) e.leg ^= 1; } else e.leg ^= 1;   // a sprint takes long strides
       e.speed = 0;
       if (e === G.player && !e.scripted) { G.mv.chain = true; onPlayerStep(); if (G.busy) G.run = null; }
@@ -131,7 +134,7 @@
   }
 
   /* ---- click or tap a spot and the hero runs there by the shortest way round (mouse and touch alike).
-     It is ordinary walking, only faster: every step still counts (doors, scenes, things to find), and
+     It is ordinary walking at a run (a third faster than the usual pace): every step still counts (doors, scenes, things to find), and
      the run stops the moment something happens, or when the player touches the stick or a button.
      Tap a person or a thing and the hero runs up to it and faces it. ---- */
   function route(tx, ty) {
@@ -192,15 +195,15 @@
     const dir = r.path.shift(); r.n++;
     tryMove(dir);
     if (!P.moving) { G.run = null; return; }             // a locked door said no
-    P.speed = (r.n === 1 || !r.path.length) ? 2 : 4;     // ease in, sprint, ease out
+    P.speed = (r.n === 1 || !r.path.length) ? 2 : 3;     // start at a walk, run, slow to a walk to arrive: always seen moving, never a pop
   }
   G.goTo = function (tx, ty) {
     if (G.state.scene !== 'world' || G.busy || !G.map) return false;
     if (tx < 0 || ty < 0 || tx >= G.map.w || ty >= G.map.h) return false;
     const r = route(tx, ty);
     if (!r) { G.audio.sfx('bump'); return false; }
-    G.run = (r.path.length || r.face) ? r : null;
-    G.tpFx = { x: tx, y: ty, t: 14 };
+    G.run = (r.path.length || r.face) ? r : null;         // no flash here: the corner marks show where the run is heading
+    if (G.run) G.audio.sfx('move');
     return true;
   };
 
