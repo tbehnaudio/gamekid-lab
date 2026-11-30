@@ -12,7 +12,7 @@ Open `mockingbird.html` in any modern browser (or open `index.html` and pick the
 |---|---|
 | Move | Arrow keys or WASD |
 | Confirm / talk | Z, Space or Enter |
-| Cancel / run | X, Backspace or Shift |
+| Cancel / run | X, B, Backspace or Shift |
 | Menu (Goal, Journal, Bag, Save, Sound) | Esc, M or Tab |
 | Teleport (testing aid) | Click any tile on the screen with a mouse |
 | Run there (touch screens) | Tap any tile on the screen |
@@ -20,6 +20,8 @@ Open `mockingbird.html` in any modern browser (or open `index.html` and pick the
 Movement: a tap moves exactly one tile. Pressing a new direction turns Scout in place first; hold to keep walking. Teleporting triggers nothing on arrival (no doors, scenes or scraps). Running there on a touch screen is ordinary walking, only faster: the hero takes the shortest way round, every step counts, and the run stops when something happens or you touch the stick or a button.
 
 On a phone or tablet, touch controls appear (a thumb stick that centres itself under your thumb, where a gentle push strolls and a full push goes at the usual pace; large A and B buttons; MENU): the screen on top and the controls below in portrait, or a big screen with controls at the sides in landscape. Tap the gear to drag the controls where your hands want them and resize them; your layout is saved on that device. Progress saves to the browser (use Save in the menu; it also autosaves).
+
+Button names in text: write `{A}`, `{B}`, `{MENU}` or `{MOVE}` in anything a story shows, and the player sees the name that fits how they are playing (A, B, MENU, STICK on a touch screen; Z, X, ESC, ARROWS on a keyboard).
 
 ## Dialog styles
 

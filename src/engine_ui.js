@@ -76,9 +76,13 @@
   G.ask = async function (items, o) {
     o = o || {};
     G.input.clear();
+    /* Two extras a list may use (both optional):
+         o.side(idx, dir)   LEFT (dir -1) or RIGHT (dir +1) was pressed on line idx. Use it to flip that line's
+                            value back or forward. Return a new list of lines to show the change.
+         o.preview(idx, box) called every frame after the list is drawn, to draw a picture of line idx. */
     const ui = G.listUI = {
       items: items.slice(), idx: o.idx || 0, x: o.x == null ? 84 : o.x, y: o.y == null ? 4 : o.y,
-      w: o.w || 72, rows: o.rows || Math.min(items.length, 8), top: 0
+      w: o.w || 72, rows: o.rows || Math.min(items.length, 8), top: 0, preview: o.preview || null
     };
     // grow the box to fit its longest line, and keep it on the screen
     const longest = items.reduce((m, t) => Math.max(m, String(t).length), 0);
@@ -92,6 +96,15 @@
       const b = G.input.pop();
       if (b === 'up') { ui.idx = (ui.idx + ui.items.length - 1) % ui.items.length; G.audio.sfx('move'); }
       else if (b === 'down') { ui.idx = (ui.idx + 1) % ui.items.length; G.audio.sfx('move'); }
+      else if ((b === 'left' || b === 'right') && o.side) {
+        const next = o.side(ui.idx, b === 'left' ? -1 : 1);
+        if (Array.isArray(next)) {
+          ui.items = next.slice();
+          const wide = ui.items.reduce((m, t) => Math.max(m, String(t).length), 0) * 6 + 16;      // a longer value may need a wider box
+          if (wide > ui.w) { ui.w = Math.min(G.W - 4, wide); ui.x = Math.max(2, Math.min(ui.x, G.W - 2 - ui.w)); }
+        }
+        G.audio.sfx('move');
+      }
       else if (b === 'a') { result = ui.idx; G.audio.sfx('select'); break; }
       else if (b === 'b' && o.cancel !== false) { result = -1; G.audio.sfx('back'); break; }
     }

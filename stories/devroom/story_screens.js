@@ -17,7 +17,7 @@
     const who = R ? R.onlineNames().length : 0;
     G.textCenter(!R ? 'STARTING...' : R.status === 'demo' ? 'DEMO: ONLY THIS BROWSER' : R.status === 'online' ? 'ONLINE: ' + who + ' HERE' : R.status === 'error' ? 'NO CONNECTION' : 'CONNECTING...', 108, R && R.status === 'online' ? C.MT : R && R.status === 'error' ? C.RO : C.BT, 1);
     G.textCenter('YOU ARE ' + (G.dev ? G.dev.name : '?'), 118, C.CR, 1);
-    if (((G.tick >> 5) & 1)) G.textCenter('PRESS A', 130, C.CR, 1);
+    if (((G.tick >> 5) & 1)) G.textCenter('PRESS {A}', 130, C.CR, 1);
   };
   S.drawCard = function () { G.clear(3); };
 })();

@@ -62,28 +62,39 @@
 
   /* ---- the easel: change how you look; everyone sees it at once ---- */
   const nameOf = c => (G.LOOK_COLORS.find(q => q[1] === c) || ['?'])[0];
-  const step = (list, cur) => list[(list.indexOf(cur) + 1) % list.length];
+  /* LEFT and RIGHT flip a line back and forward ({A} goes forward too). The box under the list shows you from
+     the front, the side and the back while you choose, so you see each change before you keep it. */
+  const step = (list, cur, dir) => list[(list.indexOf(cur) + (dir || 1) + list.length) % list.length];
   async function lookMaker() {
     const look = JSON.parse(JSON.stringify(G.dev.look));
-    const cols = G.LOOK_COLORS.map(q => q[1]);
+    const cols = G.LOOK_COLORS.map(q => q[1]), HATS = [null, 'crown', 'cone', 'party'], DONE = 8;
+    const lines = () => ['HAIR: ' + nameOf(look.hair), 'HAIR STYLE: ' + look.hairStyle.toUpperCase(), 'CLOTHES: ' + nameOf(look.cloth), 'TRIM: ' + nameOf(look.trim),
+      'HAT: ' + (look.hat ? look.hat.kind.toUpperCase() : 'NONE'), 'HAT TINT: ' + (look.hat ? nameOf(look.hat.color) : '-'),
+      'BEARD: ' + (look.beard ? 'YES' : 'NO'), 'LONG ROBE: ' + (look.skirt ? 'YES' : 'NO'), 'DONE'];
+    function change(i, dir) {
+      if (i === 0) look.hair = step(cols, look.hair, dir);
+      else if (i === 1) look.hairStyle = step(G.LOOK_HAIRSTYLES, look.hairStyle, dir);
+      else if (i === 2) look.cloth = step(cols, look.cloth, dir);
+      else if (i === 3) look.trim = step(cols, look.trim, dir);
+      else if (i === 4) { const k = step(HATS, look.hat ? look.hat.kind : null, dir); look.hat = k ? { kind: k, color: look.hat ? look.hat.color : C.BT } : null; }
+      else if (i === 5) { if (look.hat) look.hat.color = step(cols, look.hat.color, dir); }
+      else if (i === 6) look.beard = !look.beard;
+      else if (i === 7) look.skirt = !look.skirt;
+      else return;
+      G.dev.setLook(look);                                  // you, and everyone in the room, see the change at once
+    }
+    function preview(i, box) {                              // under the list: front, side and back, twice the size
+      const x = box.x, y = box.y + box.rows * 10 + 10, st = G.styleFromLook(look), f = ((G.tick >> 4) & 1) ? 1 : 2;
+      G.rect(x, y, 106, 36, C.IN); G.rect(x + 1, y + 1, 104, 34, C.CR);
+      const was = G.ctx.imageSmoothingEnabled; G.ctx.imageSmoothingEnabled = false;
+      ['down', 'right', 'up'].forEach((d, k) => G.ctx.drawImage(G.sprite(st, d, k === 0 ? 0 : f), x + 3 + k * 34, y + 2, 32, 32));
+      G.ctx.imageSmoothingEnabled = was;
+    }
     let idx = 0;
     while (true) {
-      const items = ['HAIR: ' + nameOf(look.hair), 'HAIR STYLE: ' + look.hairStyle.toUpperCase(), 'CLOTHES: ' + nameOf(look.cloth), 'TRIM: ' + nameOf(look.trim),
-        'HAT: ' + (look.hat ? look.hat.kind.toUpperCase() : 'NONE'), 'BEARD: ' + (look.beard ? 'YES' : 'NO'), 'LONG ROBE: ' + (look.skirt ? 'YES' : 'NO'), 'DONE'];
-      idx = await G.ask(items, { x: 4, y: 4, w: 100, rows: 8, idx, cancel: false });
-      if (idx === 7) break;
-      if (idx === 0) look.hair = step(cols, look.hair);
-      else if (idx === 1) look.hairStyle = step(G.LOOK_HAIRSTYLES, look.hairStyle);
-      else if (idx === 2) look.cloth = step(cols, look.cloth);
-      else if (idx === 3) look.trim = step(cols, look.trim);
-      else if (idx === 4) {
-        const kinds = [null, 'crown', 'cone', 'party'], cur = look.hat ? look.hat.kind : null, k = step(kinds, cur);
-        look.hat = k ? { kind: k, color: look.hat ? look.hat.color : C.BT } : null;
-        if (look.hat && cur === k) look.hat.color = step(cols, look.hat.color);
-      }
-      else if (idx === 5) look.beard = !look.beard;
-      else if (idx === 6) look.skirt = !look.skirt;
-      G.dev.setLook(look);                                  // you see the change at once
+      idx = await G.ask(lines(), { x: 2, y: 2, w: 118, rows: 9, idx, cancel: false, preview, side: (i, dir) => { change(i, dir); return lines(); } });
+      if (idx === DONE) break;
+      change(idx, 1);
     }
     G.dev.setLook(look); G.toast('LOOK SAVED');
   }
@@ -113,7 +124,7 @@
   G.overlays.push(function drawPiano() {
     const st = pianoOn; if (!st || G.state.scene !== 'world') return;
     G.rect(0, 84, 160, 60, C.IN); G.rect(2, 86, 156, 56, C.WN);
-    G.textCenter('PIANO   A=PLAY  UP=CLEAR  B=LEAVE', 90, C.CR, 1);
+    G.textCenter('PIANO  {A}=PLAY  UP=CLEAR  {B}=LEAVE', 90, C.CR, 1);
     for (let i = 0; i < 8; i++) { G.rect(10 + i * 18, 100, 17, 36, i === st.idx ? C.BT : C.CR); G.text(KEYS[i][0], 15 + i * 18, 126, C.IN); }
     G.text(st.played.slice(-12).join(' '), 10, 138, C.LV);
   });
@@ -124,7 +135,7 @@
     const names = R.onlineNames(); lines.push(names.length ? names.join(', ') : 'nobody else');
     lines.push('', 'WORKING AT:');
     Object.keys(STATIONS).forEach(id => { const w = R.claimOf(id); lines.push(STATIONS[id].name + ': ' + (w || 'free')); });
-    lines.push('', 'Stations are polite signs. Stand at one, press A, pick WORK HERE.');
+    lines.push('', 'Stations are polite signs. Stand at one, press {A}, pick WORK HERE.');
     await G.panel('NOTICE BOARD', lines.join('\n'));
   };
   G.OBJECTS['club:10,9'] = async () => {

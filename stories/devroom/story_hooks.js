@@ -27,7 +27,7 @@
     G.state.scene = 'world';
     await G.fadeIn();
     G.dev.announce();
-    await G.say('This is the clubhouse. Walk with arrows. Press A at a station.');
+    await G.say('This is the clubhouse. Walk with the {MOVE}. Press {A} at a station.');
     await G.say('Type in the box under the screen to talk. The log desk shows what was said.');
   };
 

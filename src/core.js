@@ -158,8 +158,16 @@
   })();
   G.fontSheets = sheets;
 
+  /* Button names in text. A story writes {A}, {B}, {MENU} or {MOVE} in any text it shows, and the player
+     sees the name that fits how they are playing right now: on a touch screen the buttons are called
+     A, B, MENU and STICK; on a keyboard they are the keys Z, X, ESC and ARROWS. It follows whichever
+     was used last, so it is right on a laptop with a touch screen too. G.btn('a') gives one name. */
+  const BTN = { touch: { A: 'A', B: 'B', MENU: 'MENU', MOVE: 'STICK' }, keys: { A: 'Z', B: 'X', MENU: 'ESC', MOVE: 'ARROWS' } };
+  G.btn = name => { const m = BTN[G.input && G.input.mode ? G.input.mode() : 'keys']; return m[String(name).toUpperCase()] || String(name); };
   G.sanitize = function (s) {
-    return String(s)
+    s = String(s);
+    if (s.indexOf('{') >= 0) s = s.replace(/\{(A|B|MENU|MOVE)\}/g, (m, k) => G.btn(k));
+    return s
       .replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
       .replace(/[–—]/g, '-').replace(/…/g, '...');
   };
@@ -260,13 +268,15 @@
       arrowup: 'up', arrowdown: 'down', arrowleft: 'left', arrowright: 'right',
       w: 'up', s: 'down', a: 'left', d: 'right',
       z: 'a', ' ': 'a', enter: 'a',
-      x: 'b', backspace: 'b', shift: 'b',
+      x: 'b', b: 'b', backspace: 'b', shift: 'b',      // the B key is B too: screens say "B", so B must work
       escape: 'start', m: 'start', tab: 'start'
     };
     const DIRS = ['up', 'down', 'left', 'right'];
     const down = new Map();
     let queue = [];
+    let mode = (window.matchMedia && matchMedia('(pointer: coarse)').matches) ? 'touch' : 'keys';   // how this person is playing
     function press(src, btn) {
+      mode = src.charAt(0) === 'k' ? 'keys' : 'touch';
       if (down.has(src)) return;
       down.set(src, btn);
       queue.push(btn); if (queue.length > 10) queue.shift();
@@ -286,6 +296,7 @@
     addEventListener('blur', () => down.clear());
     return {
       press, release,
+      mode() { return mode; },
       held(b) { for (const v of down.values()) if (v === b) return true; return false; },
       heldDir() { let d = null; for (const v of down.values()) if (DIRS.includes(v)) d = v; return d; },
       pop() { return queue.shift() || null; },

@@ -26,8 +26,8 @@ The Dev Room is `devroom.html`. Until you finish the steps below it runs in **de
 4. Type something in the box under the screen and press Enter. Tyler should see it at once.
 
 ## Using it
-- Arrow keys or WASD to walk, Z or Space for A, X for B, Esc or M for the menu.
-- The easel changes how you look, and everyone sees it. The piano plays notes; it can post the tune to the chat.
+- Arrow keys or WASD to walk, Z or Space for A, X or B for B, Esc or M for the menu. The screens name the keys you are using: Z and X on a keyboard, A and B on a phone.
+- The easel changes how you look, and everyone sees it. Left and right flip each line back and forward, and a box under the list shows you from the front, side and back as you choose. The piano plays notes; it can post the tune to the chat.
 - At a station press A and choose **WORK HERE**. A small flag with your name shows over it, and the notice board lists who is where. It is a polite sign, not a lock, and it lapses a few seconds after you close the page.
 - The table on the rug is **Connect Four**. Stand next to it, press A, SIT DOWN (first seat is red, second is yellow). Left/right choose a column, A drops a chip, B leaves the screen but keeps your seat. Others can WATCH. NEW GAME swaps who starts. A seat whose owner has gone offline can be taken.
 - The **jukebox** by the back wall plays a song for everyone in the room. Stand at it, press A, pick a song or TURN IT OFF. People who walk in later hear what is on. Songs live in `stories/devroom/jukebox.js`; add a score there and it joins the list. It uses the shared `games` record, so the database rules did not change.
