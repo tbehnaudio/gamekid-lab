@@ -247,6 +247,34 @@ pieces it wants.
 - Effort also means being seen. Shaking a tree takes time and other players can watch, as on the show
   where searching gets you noticed.
 
+## Gatherings: when the host speaks (Tom, 2026-11-30)
+
+- At certain times everyone must be together because the host is talking to them.
+- The view then shows everybody at once, in a more cinematic third-person, three-quarter view: all the
+  little people gathered round, the host in the host's spot.
+- **Moving is switched off** while the host talks.
+- **Nobody ever snaps into place.** If people were walking about freely while waiting, then when the host
+  starts, the computer takes over each sprite and walks it smoothly to its spot. Then everyone is
+  listening.
+- The call itself is on Discord, heard through the phone's speaker. All of this is on the phone view.
+
+*(Claude's notes)*
+- This is one mode with four steps: free to roam, called in (sprites walk themselves to their marks),
+  locked with the wide view, released. Production starts and ends it.
+- Each set piece needs marks: one for the host, and a place for each tribe or each player.
+- We already have the parts: sprites that walk a path by themselves, and a way to lock the controls.
+- A truly different camera angle means drawing everything again from that angle. The usual trick is a
+  separate "stage" picture for these moments, painted once per set piece, with the sprites placed on
+  it. Wide framing of the normal map is the cheaper first version.
+
+## Map size and scale (open, Tom 2026-11-30)
+
+To be thought through: how big the maps are and at what scale.
+
+*(Claude's notes)*
+- A phone shows about 10 tiles across at today's size, so a full cast does not fit in one normal view.
+- Size maps by time, not tiles: how long should it take to cross camp, or to search the jungle?
+
 ## What we already have to build on
 
 Avatars and looks, maps, items that can be held, the online room, chat, shared games (Connect Four,
@@ -290,3 +318,6 @@ works as a piece by itself.
   and caught by fishing, and the finding rule can change each time (Tom).
 - 2026-11-30: Finding a hidden item must take effort and time (shake a tree three times, and the
   like); never just walking into it. Escape-room style mechanics are the direction. Vision only (Tom).
+- 2026-11-30: When the host speaks, everyone is gathered in a wider, more cinematic view, moving is
+  off, and sprites walk themselves smoothly to their spots; never a snap. The call is on Discord. Map
+  size and scale still to be thought through (Tom).
