@@ -123,10 +123,10 @@
     else if (st.win) msg = (st[st.win] === me ? 'YOU WIN!' : nameOf(st, st.win) + ' WINS.');
     else if (!st.a || !st.b) msg = 'WAITING FOR A SECOND PLAYER';
     else if (!mine) msg = 'WATCHING. ' + nameOf(st, st.turn) + ' TO MOVE';
-    else if (st.turn === mine) msg = 'YOUR TURN: LEFT/RIGHT, A DROPS';
+    else if (st.turn === mine) msg = 'YOUR TURN: LEFT/RIGHT, {A} DROPS';
     else msg = 'WAITING FOR ' + nameOf(st, st.turn);
     G.textCenter(msg, 124, st && st.win ? C.MT : C.CR, 1);
-    G.textCenter('B = LEAVE (KEEPS YOUR SEAT)', 134, C.PW, 1);
+    G.textCenter('{B} = LEAVE (KEEPS YOUR SEAT)', 134, C.PW, 1);
   });
 
   G.OBJECTS['club:10,6'] = table;

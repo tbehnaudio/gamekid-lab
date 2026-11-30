@@ -24,7 +24,7 @@
     G.textBig('NOAH', 45, 9, C.IN, 3); G.textBig('NOAH', 44, 8, C.SA, 3);
     G.textCenter('AND THE ARK', 40, C.IN, 1);
     G.textCenter('CHAPTER 1: FAVOR', 106, C.IN, 1);
-    if (!G.listUI && ((G.tick >> 5) & 1)) G.textCenter('PRESS A', 118, C.IN, 1);
+    if (!G.listUI && ((G.tick >> 5) & 1)) G.textCenter('PRESS {A}', 118, C.IN, 1);
     G.textCenter('Z/SPACE=A  X=B  ESC=MENU', 131, C.IN, 1);
   };
 
@@ -37,6 +37,6 @@
     G.textCenter('Genesis 6:5-13', 70, C.IN, 1);
     G.textCenter('Journal ' + s.journal.length + '/' + G.JOURNAL.length + '  Kept ' + s.found.length + '/' + G.KEEPSAKES.length, 82, C.IN, 1);
     G.wrap(G.CH1_TEASER, 24).forEach((l, i) => G.textCenter(l, 96 + i * 10, C.IN, 1));
-    if ((G.tick >> 5) & 1) G.textCenter('PRESS A', 124, C.IN, 1);
+    if ((G.tick >> 5) & 1) G.textCenter('PRESS {A}', 124, C.IN, 1);
   };
 })();

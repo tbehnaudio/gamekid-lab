@@ -153,6 +153,7 @@
         G.text(L.items[k], L.x + 12, L.y + 5 + i * 10, 3);
         if (k === L.idx) G.text('>', L.x + 4, L.y + 5 + i * 10, 3);
       }
+      if (L.preview) L.preview(L.idx, L);
     }
     const Pn = G.panelUI;
     if (Pn) {
