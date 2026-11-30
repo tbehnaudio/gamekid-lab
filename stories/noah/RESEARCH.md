@@ -129,6 +129,74 @@ Candidates for the few direct quotes, since both traditions return to these agai
   has a long history of being misused. A natural stopping point for the game is the rainbow (9:17).
   This is Tom's call; it is listed as an open question in `DESIGN.md`.
 
+## 9. Scripture behind the dialogue (Chapter 1)
+
+Each line of dialogue may carry a small reference in the corner of its box. It names the scripture the
+line grew out of. The game never quotes these; the line is our own wording. What each verse says is
+given here in our own words so anyone can check the match, and then look the verse up.
+
+**From Noah's own story and the chapters around it**
+
+| Reference | What it says | Where the game uses it |
+|---|---|---|
+| Gen 4:2 | Abel kept sheep; Cain worked the ground. | "One of our ewes." |
+| Gen 4:4 | Abel brought the first and best of his flock, and God looked on it with favor. | Shem hands over the first grain. |
+| Gen 4:20 | Jabal was the father of those who live in tents and keep livestock. | "Our tent, open to the morning." |
+| Gen 4:26 | In those days people began to call on the name of the LORD. | His wife: "Every evening, up that hill." |
+| Gen 5:25 | Methuselah became the father of Lamech (who was Noah's father). | "The well. My grandfather dug it." Genesis says nothing of a well; the reference only points at who the grandfather was. |
+| Gen 5:29 | Lamech named him Noah, hoping this son would bring relief from the hard toil of cursed ground. The name sounds like the Hebrew for rest. | The opening lines about his name. |
+| Gen 6:5 | Human wickedness was great; every thought of the heart leaned to evil all the time. | "Every heart bent a little further each year." |
+| Gen 6:9 | Noah was righteous and blameless in his time, and he walked with God. | "And I walked with God." / "The quiet is good for walking." |
+| Gen 6:10 | Noah had three sons: Shem, Ham and Japheth. | Lines that name the three sons. |
+| Gen 6:11 | The earth was ruined in God's sight and full of violence. | Japheth: fighting on the road. |
+| Gen 6:12 | All people had corrupted their way on the earth. | "There always is now." |
+| Gen 6:13 | God told Noah he would put an end to all people, because of the violence. | God's words on the hill. |
+| Gen 6:14 | Make an ark of wood, with rooms, and coat it with pitch. | "Make yourself an ark." Also Japheth's straight wood, and the lump of pitch. |
+| Gen 6:15 | This is how to build it: the measurements. | Japheth: "I could build anything with this." |
+| Gen 6:20 | Two of every kind will come to you to be kept alive. | The ewe: "A creature goes where it is led." |
+| Gen 6:22 | Noah did everything exactly as God commanded him. | The mended gate: "A thing made exactly as it should be." |
+| Gen 8:8 | Noah sent out a dove. | The dove's feather. |
+| Gen 8:11 | The dove came back with a fresh olive leaf. | The olive trees and the olive leaf. |
+| Gen 8:20 | After the flood Noah built an altar. | "It goes to the altar on the hill." |
+| Gen 9:27 | Noah's later blessing speaks of living in the tents of Shem. | "My sons' tents." |
+| Heb 11:7 | By faith Noah, warned of things not yet seen, built an ark in reverent fear. | "I only knew I would do it." |
+
+**From elsewhere in the Bible, where the same thing happens**
+
+| Reference | What it says | Where the game uses it |
+|---|---|---|
+| Gen 13:13 | The men of Sodom were wicked, great sinners. | The road to the valley. |
+| Gen 19:28 | Smoke rose from the land like smoke from a furnace. | "Smoke in the valley again." |
+| Ex 15:25 | Bitter water was made sweet. | Shem's wife on the well water. |
+| Ex 20:25 | An altar of stone is to be built of stones that have not been cut. | "Unhewn stones, stacked by hand." |
+| Job 14:19 | Water wears away stones. | The river stone. |
+| Job 24:2 | Wicked men move boundary stones and carry off flocks. | Ham: "In the valley she would be stolen by now." |
+| Ps 5:3 | In the morning you hear my voice. | His wife: "You were up before the sun again." |
+| Ps 46:10 | Be still, and know that I am God. | "It is where I hear best." |
+| Ps 55:9 | I see violence and strife in the city. | Shem's wife: "I will not walk to the valley alone." |
+| Ps 141:2 | Let my prayer be like the evening offering. | "I come here most evenings." |
+| Prov 1:8 | Listen, my son, to your father's teaching. | His wife: "They listen to you." |
+| Prov 3:9 | Honor the LORD with the first of all your crops. | The first grain. |
+| Prov 10:5 | A wise son gathers in summer. | Shem: "I will finish before the heat." |
+| Prov 16:8 | Better a little with what is right than much gained with wrong. | "We cut what is ours. Nothing more." |
+| Prov 17:1 | Better a dry crust with quiet than a feast with strife. | Ham's wife: "Ours is the only quiet fire for miles." |
+| Prov 25:25 | Like cold water to someone thirsty. | "Cold and clear." |
+| Prov 27:23 | Know well how your flocks are doing. | "The pen. Ham keeps it mended." |
+| Isa 24:8 | The tambourines and the harp have fallen silent. | Japheth's wife: "No one sings in the valley now." |
+| Isa 58:11 | Like a spring whose waters never fail. | "It has never once run dry." |
+| Dan 10:8 | After the vision no strength was left in him and his face changed. | His wife: "You look shaken." |
+| Mic 2:2 | They want fields, and they seize them. | Shem: men stripped the far rows. |
+| Hab 2:20 | Let all the earth be silent before him. | "I did not answer." |
+| Luke 15:4 | He leaves the ninety-nine and goes after the one that is lost. | Ham: "All but one." |
+| Luke 15:5 | When he finds it he carries it home on his shoulders. | "Cornered. I carried her home." |
+
+**Lines with no reference, on purpose:** everyday talk and the small jokes ("She trotted in as if it were
+her idea." "She does not look sorry."), and plain directions about what to do next.
+
+One thing learned on the way: commentators note that Lamech's hope in Genesis 5:29 came true in a way he
+did not picture. Relief came, but through a new beginning after the flood. The journal entry "The name
+Noah" leans on that.
+
 ## Sources
 
 Catholic
@@ -156,3 +224,5 @@ Other Protestant sermons and commentary (denomination not checked; used only whe
 - "By Faith Noah" (Hebrews 11:7): https://sermons.logos.com/sermons/1080502-by-faith-noah
 - "God Remembers and Noah Worships" (Genesis 8): https://sermons.logos.com/sermons/916527-god-remembers-and-noah-worships.
 - Enduring Word commentary on Genesis 8: https://enduringword.com/?p=76
+- NET Bible notes on Genesis 5:29 (the name Noah and the Hebrew for rest and comfort): https://biblia.com/bible/gs-netbible/Ge5.29
+- Job 24:2 and Isaiah 24:8 checked against public-domain translations: https://ebible.org/study/content/texts/eng-kjv/JB24.html and https://ebible.org/englee/ISA24.htm

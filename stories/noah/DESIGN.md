@@ -32,6 +32,17 @@ Immersive and accurate, but personal, simple and unique.
   characters can talk and think aloud even where the text records no words, as long as what they say
   represents the text.
 
+### A verse in the corner (experiment, 2026-11-30)
+
+- A line of dialogue may show a small reference in the corner of its box: the scripture that line grew
+  out of.
+- Best: Noah's own story. Next: another place in the Bible where the same thing happens (wickedness and
+  its trouble, fear, a stolen flock, a seized field). Context is the point, so the closer to the story
+  the better.
+- A good line, a funny line or a line that fits the moment needs no scripture behind it. Do not force one.
+- The game still does not quote. The reference is an invitation to look it up.
+- Every reference, with what the verse says and where it is used, is listed in `RESEARCH.md`, section 9.
+
 ## Noah's Ark
 
 - You play Noah. In Genesis he never speaks during the flood story, but this is an adaptation: he has
@@ -73,3 +84,4 @@ Immersive and accurate, but personal, simple and unique.
 - 2026-11-29: Title screen redrawn: a flat horizon and a wooden ark. Dialogue tightened; every sentence now fits one box. Characters face forward or sideways.
 - 2026-11-29: Wanted next for Noah: start chapter 2; make catching the ewe more fun and the building more satisfying; show carried things with an icon (wood, water) and in Noah's hands.
 - 2026-11-29: Carried things now show as icons in the corner, and in the hands of whoever holds them (Noah's jar, rails and grain; Shem's grain; Japheth's rail).
+- 2026-11-30: Experiment: a scripture reference in the corner of the speech box for the lines that have one (Tom). 55 lines in Chapter 1 now carry one, drawn from 45 different verses: 21 from Genesis 4 to 9 and Hebrews 11, and 24 from elsewhere in the Bible. Three new lines (Noah on his name, and Shem's wife on the valley) and two journal notes ("The name Noah", "The verse in the corner"). Lines with no scripture behind them are left without one.
