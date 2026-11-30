@@ -91,6 +91,23 @@ reveal. Then the next round.
 - Production crews are used to going live and posting to their page. Give them simple capture, save and
   go live, so tribal council and challenges can be posted for fans.
 
+## Discord (Tom's question, 2026-11-30): not decided
+
+Tom asked whether the game could be tied into Discord, so a player has the Discord app on their phone,
+the game as a shortcut on the home screen, and Discord carries the voice and the text.
+
+It is possible, two ways *(Claude's notes)*:
+- **Beside Discord.** The game is its own page. Players sign in with their Discord account. A bot in the
+  season's Discord server makes the channels (tribe chat, alliance chats with production in each,
+  confessionals) and sets who can see them. Voice and text stay in Discord; the game links to them.
+- **Inside Discord.** The same web game also runs inside Discord as an "Activity", started from a voice
+  channel, so voice is already on.
+
+What Discord would give us: accounts, voice, text, and private channels with real permissions.
+What stays ours: the world, the backpack, idols, votes, challenges, the control room.
+The tension: Tom said Discord can scare off people who just want to play, and both ways need a Discord
+account.
+
 ## What we already have to build on
 
 Avatars and looks, maps, items that can be held, the online room, chat, shared games (Connect Four,
