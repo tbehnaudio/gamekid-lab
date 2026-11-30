@@ -25,6 +25,8 @@
   }
 
   G.boot = function () {
+    if (G.refreshDrawn) G.refreshDrawn();                    // hand-drawn pictures (art/drawn.js) now know which story this is
+    if (/[?&]catalog=1/.test(location.search)) return;       // the Dev Room painter loads a page this way only to list its pictures
     requestAnimationFrame(t => { last = t; loop(t); });
     G.runScript(G.titleFlow);
   };

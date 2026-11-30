@@ -231,7 +231,7 @@
     const cv = document.getElementById('screen');
     cv.style.cursor = 'crosshair';
     cv.addEventListener('pointerdown', e => {
-      if (!G.cam) return;
+      if (!G.cam || G.pointerGrab) return;                       // a full-screen tool (the Dev Room painter) uses the pointer itself
       const r = cv.getBoundingClientRect();
       const sx = (e.clientX - r.left) * G.W / r.width, sy = (e.clientY - r.top) * G.H / r.height;
       const tx = Math.floor((sx + G.cam.x) / 16), ty = Math.floor((sy + G.cam.y) / 16);

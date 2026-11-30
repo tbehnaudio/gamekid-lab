@@ -1,0 +1,88 @@
+/* sprites.js - ENGINE. Hand-drawn pictures: the text format, the store, and a list of everything that can be drawn.
+   Every picture in the game is painted by code (src/gfx.js and each story's story_art.js). A picture can ALSO be
+   drawn by hand in the Dev Room painter. Hand-drawn pictures are plain text kept in art/drawn.js, and when one
+   exists the game uses it instead of the code painter. Same size, same palette, no image files.
+
+   The text format: rows joined with "/", one character per pixel.
+     "."  clear (see through)      "0" to "9" and "a" to "f"  a color from the 16 in src/palette.js
+   so a 16x16 picture is 16 rows of 16 characters. The size is simply the length of the rows.
+
+   Names (keys) of pictures. DESIGN.md, "Hand-drawn sprites", is the one place that explains them.
+     tile/<story>/<map character>     person/<style id>/<dir>/<frame>     item/<id>     art/<name> */
+(function () {
+  'use strict';
+  const G = window.G;
+  const HEX = '0123456789abcdef';
+
+  G.DRAWN = G.DRAWN || {};
+
+  /* The pages of the game, for the painter's list. (index.html shows the same list as cards.) */
+  G.STORY_PAGES = [
+    ['devroom', 'devroom.html', 'DEV ROOM'], ['mockingbird', 'mockingbird.html', 'MOCKINGBIRD'], ['wimpy', 'wimpy.html', 'WIMPY'],
+    ['chili', 'chili.html', 'CHILI'], ['squirrel', 'squirrel.html', 'SQUIRREL'], ['dawntreader', 'dawntreader.html', 'DAWN TREADER'],
+    ['noah', 'noah.html', 'NOAH']
+  ];
+  G.DIRS = ['down', 'up', 'left', 'right'];
+
+  /* ---------- text <-> grid <-> canvas ---------- */
+  G.drawnRows = key => G.DRAWN[key] || null;
+  G.rowsToGrid = function (rows) {
+    return String(rows).split('/').map(r => Array.from(r).map(ch => { const i = HEX.indexOf(ch); return i < 0 ? -1 : i; }));
+  };
+  G.gridToRows = grid => grid.map(r => r.map(c => c < 0 ? '.' : HEX[c]).join('')).join('/');
+  G.gridSize = grid => ({ w: grid[0] ? grid[0].length : 0, h: grid.length });
+  G.blankGrid = (w, h) => Array.from({ length: h }, () => Array(w).fill(-1));
+  G.drawnCanvas = function (rows) {
+    const grid = G.rowsToGrid(rows), s = G.makeCanvas(grid[0].length, grid.length);
+    grid.forEach((r, y) => r.forEach((c, x) => { if (c >= 0) s.p.px(x, y, c); }));
+    return s.c;
+  };
+  /* a canvas painted from the 16 colors goes back to numbers (the nearest color; clear stays clear) */
+  let rgb = null;
+  G.canvasToGrid = function (cv) {
+    if (!rgb) rgb = G.PAL.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
+    const w = cv.width, h = cv.height, d = cv.getContext('2d').getImageData(0, 0, w, h).data, grid = G.blankGrid(w, h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const o = (y * w + x) * 4;
+      if (d[o + 3] < 128) continue;
+      let best = 0, bd = 1e9;
+      for (let i = 0; i < 16; i++) { const e = (d[o] - rgb[i][0]) ** 2 + (d[o + 1] - rgb[i][1]) ** 2 + (d[o + 2] - rgb[i][2]) ** 2; if (e < bd) { bd = e; best = i; } }
+      grid[y][x] = best;
+    }
+    return grid;
+  };
+  G.validRows = function (rows) {
+    if (typeof rows !== 'string' || !rows) return false;
+    const r = rows.split('/');
+    return r.length >= 1 && r.length <= 128 && r.every(x => x.length === r[0].length && x.length <= 128 && /^[.0-9a-f]+$/.test(x));
+  };
+
+  /* ---------- the store ---------- */
+  /* G.setDrawn(key, rows)  use this picture from now on.  G.setDrawn(key, null) goes back to the code painter. */
+  G.setDrawn = function (key, rows) {
+    if (rows && G.validRows(rows)) G.DRAWN[key] = rows; else delete G.DRAWN[key];
+    G.forgetPainted();
+  };
+  G.refreshDrawn = function () { G.forgetPainted(); };     // after the page has loaded, so tiles can find their story's name
+
+  /* ---------- a list of everything this page can draw ---------- */
+  /* One entry per thing (a tile, a person, an item...). A person has 12 cells: 4 directions x 3 frames.
+     cell.key is the picture's name, cell.raw() paints the CODE version (never the hand-drawn one). */
+  G.catalog = function () {
+    const out = [], story = G.storyId();
+    G.tileChars().forEach(ch => out.push({ group: 'TILES', id: ch, label: 'TILE ' + ch, cells: [{ key: 'tile/' + story + '/' + ch, w: 16, h: 16, label: '', raw: () => G.rawTile(ch) }] }));
+    const seen = {};
+    const styles = Object.assign({}, G.STYLES || {});
+    if (G.story && G.story.hero && G.story.hero.style) styles.hero = G.story.hero.style;
+    Object.keys(styles).forEach(name => {
+      const st = styles[name]; if (!st || !st.id || seen[st.id]) return; seen[st.id] = 1;
+      const cells = [];
+      G.DIRS.forEach(d => [0, 1, 2].forEach(f => cells.push({ key: 'person/' + st.id + '/' + d + '/' + f, w: 16, h: 16, label: d.toUpperCase() + ' ' + f, raw: () => G.rawSprite(st, d, f) })));
+      out.push({ group: /^animal_/.test(st.id) ? 'ANIMALS' : 'PEOPLE', id: st.id, label: String(name).toUpperCase(), cells });
+    });
+    Object.keys(G.items || {}).forEach(id => out.push({ group: 'ITEMS', id, label: G.items[id].name || id.toUpperCase(), cells: [{ key: 'item/' + id, w: 8, h: 8, label: '', raw: () => G.rawIcon(id) }] }));
+    G.artList().forEach(a => out.push({ group: 'ART', id: a.name, label: a.name.toUpperCase(), cells: [{ key: 'art/' + a.name, w: a.w, h: a.h, label: a.w + 'X' + a.h, raw: () => G.rawArt(a.name) }] }));
+    return out;
+  };
+  G.GROUPS = ['TILES', 'PEOPLE', 'ANIMALS', 'ITEMS', 'ART'];
+})();
