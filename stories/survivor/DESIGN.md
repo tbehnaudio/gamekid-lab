@@ -91,22 +91,22 @@ reveal. Then the next round.
 - Production crews are used to going live and posting to their page. Give them simple capture, save and
   go live, so tribal council and challenges can be posted for fans.
 
-## Discord (Tom's question, 2026-11-30): not decided
+## Discord: only in the background (Tom, 2026-11-30)
 
-Tom asked whether the game could be tied into Discord, so a player has the Discord app on their phone,
-the game as a shortcut on the home screen, and Discord carries the voice and the text.
+Tom's rule: **the player never leaves the 8-bit game.** Your menu, your chats, your chat rooms and who is
+chatting with you are all inside the game. Discord, if used, is plumbing behind it, tied to your account.
 
-It is possible, two ways *(Claude's notes)*:
-- **Beside Discord.** The game is its own page. Players sign in with their Discord account. A bot in the
-  season's Discord server makes the channels (tribe chat, alliance chats with production in each,
-  confessionals) and sets who can see them. Voice and text stay in Discord; the game links to them.
-- **Inside Discord.** The same web game also runs inside Discord as an "Activity", started from a voice
-  channel, so voice is already on.
-
-What Discord would give us: accounts, voice, text, and private channels with real permissions.
-What stays ours: the world, the backpack, idols, votes, challenges, the control room.
-The tension: Tom said Discord can scare off people who just want to play, and both ways need a Discord
-account.
+What that means *(Claude's notes, from checking Discord's developer pages)*:
+- **Text: yes.** Our own server can pass messages between the game and Discord channels, and a bot can
+  make the channels and set who sees each one. The player only ever sees the game's own chat screens.
+  A side benefit: production could work from the Discord app if they like, since the same messages are
+  in both places.
+- **Voice: the open problem.** Discord's kit for voice inside a game is made for installed games, not
+  for a game that is a web page like ours. No web version was found. Choices to weigh later: a one-tap
+  "join voice" that runs the Discord app in the background; a voice service made for web pages; or
+  wrapping the game as an installed app one day.
+- Discord also has a way for people with no Discord account to take part, but it belongs to that same
+  installed-game kit.
 
 ## What we already have to build on
 
@@ -133,3 +133,5 @@ works as a piece by itself.
 - 2026-11-30: Tom laid out the concept. Concept only; nothing to build yet.
 - 2026-11-30: The backpack is a storage container you carry and must keep track of, not the player's
   menu (Tom, correcting Claude's first summary).
+- 2026-11-30: If Discord is used, it stays in the background. Everything the player sees and does,
+  chats included, is inside the 8-bit game (Tom).
