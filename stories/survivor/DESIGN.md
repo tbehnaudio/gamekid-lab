@@ -112,6 +112,32 @@ What that means *(Claude's notes, from checking Discord's developer pages)*:
   "join voice" that runs the Discord app in the background; a voice service made for web pages; or
   wrapping the game as an installed app one day.
 
+## Production runs it from Discord (Tom, 2026-11-30)
+
+- The host and production crew run the game from the Discord server, with quick, easy admin access to
+  follow every chat. That is an important part of their job, and every player knows it.
+- **The rule, which players accept:** production may be in any chat, and at least one production person
+  **must** be in it. That includes a one-on-one chat and a private one-on-one call. The game is a show
+  for fans to follow, like the real one.
+- The players still get a seamless experience inside the 8-bit game.
+
+## Notifications, missed calls and messages (Tom, 2026-11-30)
+
+What Tom wants:
+- A notification when something is waiting for you: a missed call, a message.
+- You then go into the 8-bit game to read the message or listen to the voice recording.
+- From there you reply in the game's message system, or call back. If they do not answer you leave a
+  voice message; if they do, you are in a call, with Discord behind it.
+
+How *(Claude's notes)*:
+- **Discord sends the notification.** A bot messages the player ("you have a message waiting"), the
+  Discord app on their phone does the buzzing, and the note links into the game. Simplest and reliable.
+- A web game can also send its own phone notifications once it is saved to the home screen and has a
+  proper web address. Possible later; not needed first.
+- Voice messages: the game can record from the microphone and play back. Storing them through Discord
+  means production can hear them too, which fits the rule above.
+- Calls: the system can refuse to start a call until a production person has joined.
+
 ## What we already have to build on
 
 Avatars and looks, maps, items that can be held, the online room, chat, shared games (Connect Four,
@@ -143,3 +169,6 @@ works as a piece by itself.
   It is not a factor in the design (Tom, correcting an earlier note).
 - 2026-11-30: Discord is the way to go for text (for sure) and voice (in the background, as long as it
   feels seamless). The game keeps its own screens for everything (Tom).
+- 2026-11-30: Production runs the game from the Discord server and can follow every chat. At least one
+  production person must be in every chat and on every call, one-on-one included. Players want
+  notifications for missed calls and messages, then read, listen and reply inside the game (Tom).
