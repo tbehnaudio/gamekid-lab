@@ -21,6 +21,7 @@
   #chatform { display: flex; } #chatin { flex: 1; min-width: 0; font: 14px monospace; padding: 5px; border: 0; background: #fff4e0; color: #231f45; }
   #chatform button { font: bold 13px monospace; border: 0; background: #e8a020; color: #231f45; padding: 0 12px; }
   @media (pointer: coarse) { #dock { height: 110px; } }
+  @media (pointer: coarse) and (orientation: landscape) { #dock { display: none; } }   /* held sideways the dock falls off the screen: use MENU > CHAT instead */
 </style>
 <script>window.G = { reserveH: 154 };</script>
 </head>
