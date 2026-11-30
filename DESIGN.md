@@ -106,7 +106,7 @@ Defined once, in `src/engine_world.js` (`WALK` and `G.PACE_UNITS`); everything e
 
 ## Hand-drawn sprites
 Every picture in the game is still painted by code. A picture can also be **drawn by hand** in the Dev Room painter
-(the easel, then SPRITE PAINTER). Hand-drawn pictures are plain text, so this keeps the rule of no image or audio files.
+(the easel in the clubhouse). Hand-drawn pictures are plain text, so this keeps the rule of no image or audio files.
 When a hand-drawn picture exists the game uses it **instead of the code painter, in every story**. Delete it and the
 code painter is back. Nothing changes for a picture nobody has drawn.
 
@@ -247,3 +247,4 @@ Start of every session: pull `main`, then read this file.
 - 2026-11-30: The version label is gone from every game screen (Tom: there should never be a version showing like that). This replaces the earlier rule that every build shows its version in the corner. `G.VERSION` stays in `src/core.js` and is stamped on CLIP captures, where it is useful. Every story's frames change by exactly that label; nothing else changes.
 - 2026-11-30: A line of dialogue can name its source. `G.say(text, { ref: 'GEN 6:11' })` shows a small quiet tab on the top right corner of the box (or tucked in the bottom corner when a long speaker name leaves no room). Any story may use it for any kind of source note. Noah uses it for the scripture behind each line (see `stories/noah/DESIGN.md`). Boxes without a `ref` are drawn exactly as before.
 - 2026-11-30: Tyler asked for a **pixel painter** in the Dev Room to review and edit any visual in the game. Built: hand-drawn pictures as text in `art/drawn.js` that replace the code-painted ones in every story (new engine file `src/sprites.js`, small hooks in `src/gfx.js`, one script line pair in every story page), the painter itself (`stories/devroom/editor.js`, opened from the easel), saving to the shared room (`room.putSprite`, a new `sprites` node, so the database rules file must be re-published), and `tools/pull_sprites.js` to copy saved pictures into the repo. Decided with Tyler: saving goes to the shared room and Claude commits (no token in the browser); the list covers everything (tiles, people, animals, items, battle art); a code-painted picture opens as its current look; a drawn picture applies in every story. See "Hand-drawn sprites".
+- 2026-11-30: Dev Room: **the mirror changes your look, the easel is only the sprite painter.** Tyler wanted "my look" to work like the mirrors in Mockingbird and Chili. A mirror tile (`M`) now hangs on the north wall (`club:7,1`) and opens the look maker; the easel opens the painter straight away (still with its "working here" sign). Nothing else changed.
