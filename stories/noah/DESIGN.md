@@ -58,7 +58,7 @@ Immersive and accurate, but personal, simple and unique.
     A first taste of building the ark.
   - **Keeping things:** small things found around the land go in the bag and stay there (an olive
     leaf, a dove's feather, a river stone, a lump of pitch). Each points ahead.
-- Sprites: Noah's people use the engine's detailed painter (`G.drawDetailed` in `src/gfx.js`): beards,
+- Sprites: Noah's people use the engine's person template (`src/templates.js`): beards,
   head coverings, sashes, hems, sandals. The ewe is the engine's shared sheep (`G.animalStyle('sheep')`).
 - Keep it simple. Don't overthink or overdo it. Only include what makes sense for Noah's real character
   as the text gives it; if something has to be forced to fit, leave it out.

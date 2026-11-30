@@ -1,5 +1,5 @@
 /* story_art.js - STORY (Squirrel Noir). Tiles for the office and Main Street (a branch), the squirrels
-   (ears, tail, coat and fedora, drawn through the engine's person "paint" hook) and the title picture.
+   (ears, tail, coat and fedora, drawn as the 'squirrel' add-on on the engine's person template) and the title picture.
    Everything is drawn in the normal 16 colors; the black-and-white look is the story's color filter. */
 (function () {
   'use strict';
@@ -33,22 +33,20 @@
   G.ENCOUNTER = new Set();
 
   /* ---- squirrels: ears and a big tail, plus an optional coat and fedora ---- */
-  G.squirrelPaint = function (o) {
-    return function (p, dir, f, m) {
-      const top = m.top, by = m.bodyY, fur = o.fur, tail = o.tail || fur;
+  G.addAddon('squirrel', function (p, dir, f, m, o) {
+      const top = m.top, by = m.bodyY + 1, fur = o.fur, tail = o.tail || fur;
       if (dir === 'right') { p.rect(2, by - 2, 3, 8, tail); p.rect(1, by - 4, 2, 3, tail); }       // tail curls up behind
       else { p.rect(11, by - 2, 3, 8, tail); p.rect(13, by - 4, 2, 3, tail); }
       p.rect(5, top - 1, 2, 2, fur); p.rect(9, top - 1, 2, 2, fur);                               // ears
       if (o.coat) { p.rect(4, by, 8, 5, o.coat); p.rect(4, by + 3, 8, 1, IN); if (dir === 'down') { p.rect(7, by, 2, 4, CR); p.px(8, by + 3, AM); } }   // trench coat, belt, lapel
       if (o.hat) { p.rect(3, top + 1, 10, 1, IN); p.rect(5, top - 2, 6, 3, IN); p.rect(5, top, 6, 1, o.band == null ? RB : o.band); }   // fedora: brim, crown, band
-    };
-  };
+  });
   G.STYLES = {
-    sadie:    { id: 'sadie', hair: 15, skin: 15, cloth: 7, legs: 3, paint: G.squirrelPaint({ fur: 15, coat: 7, hat: true, band: RB }) },
-    chestnut: { id: 'chestnut', hair: 3, skin: 15, cloth: 0, legs: 3, vest: 9, paint: G.squirrelPaint({ fur: 15, tail: 10 }) },
-    filbert:  { id: 'filbert', kid: true, hair: 7, skin: 10, cloth: 12, legs: 3, paint: G.squirrelPaint({ fur: 10 }) },
-    violet:   { id: 'violet', skirt: true, hair: 10, skin: 8, cloth: 13, paint: G.squirrelPaint({ fur: 8, tail: 7 }) },
-    hickory:  { id: 'hickory', hair: 3, skin: 14, cloth: 12, legs: 3, paint: G.squirrelPaint({ fur: 14, coat: 12, hat: true, band: BT }) }
+    sadie:    { id: 'sadie', hair: 15, skin: 15, cloth: 7, legs: 3, addons: [['squirrel', { fur: 15, coat: 7, hat: true, band: RB }]] },
+    chestnut: { id: 'chestnut', hair: 3, skin: 15, cloth: 0, legs: 3, vest: 9, addons: [['squirrel', { fur: 15, tail: 10 }]] },
+    filbert:  { id: 'filbert', kid: true, hair: 7, skin: 10, cloth: 12, legs: 3, addons: [['squirrel', { fur: 10 }]] },
+    violet:   { id: 'violet', skirt: true, hair: 10, skin: 8, cloth: 13, addons: [['squirrel', { fur: 8, tail: 7 }]] },
+    hickory:  { id: 'hickory', hair: 3, skin: 14, cloth: 12, legs: 3, addons: [['squirrel', { fur: 14, coat: 12, hat: true, band: BT }]] }
   };
 
   /* ---- title picture: the moon, a branch, one squirrel in a fedora ---- */

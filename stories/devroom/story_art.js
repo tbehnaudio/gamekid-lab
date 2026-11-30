@@ -43,7 +43,7 @@
   /* turn a plain look (numbers and words, safe to send over the net) into a style the painter understands */
   G.styleFromLook = function (look) {
     const l = look || {}, hat = l.hat && l.hat.kind ? { kind: l.hat.kind, color: l.hat.color == null ? BT : l.hat.color } : null;
-    const s = { draw: G.drawDetailed, hair: l.hair, hairStyle: l.hairStyle, cloth: l.cloth, trim: l.trim, beard: !!l.beard, skirt: !!l.skirt, hat };
+    const s = { hair: l.hair, hairStyle: l.hairStyle, cloth: l.cloth, trim: l.trim, beard: !!l.beard, skirt: !!l.skirt, hat };
     s.id = 'dev|' + [l.hair, l.hairStyle, l.cloth, l.trim, +!!l.beard, +!!l.skirt, hat ? hat.kind + hat.color : '-'].join(',');
     return s;
   };

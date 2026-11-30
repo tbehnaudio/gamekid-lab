@@ -15,7 +15,7 @@
   /* ---------------- character looks (long robes for everyone) ---------------- */
   const C = G.C;
   /* long robes, drawn with the engine's detailed painter (src/gfx.js) */
-  const robed = (id, o) => Object.assign({ id, draw: G.drawDetailed, skirt: true }, o);
+  const robed = (id, o) => Object.assign({ id, skirt: true }, o);
   G.STYLES = {
     noah:    robed('noah',    { cloth: C.SA, trim: C.AM, hair: C.LV, beard: true }),
     wife:    robed('wife',    { cloth: C.RO, trim: C.RB, hair: C.WN, scarf: C.CR }),
