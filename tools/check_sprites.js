@@ -1,20 +1,38 @@
 /* tools/check_sprites.js - keeps hand-drawn pictures (art/drawn.js) sound.
    Run:  node tools/check_sprites.js
-   Checks: art/drawn.js loads; every name has a known shape and every picture is rows of "." and 0-9 a-f of equal
+   Checks: art/drawn.js loads; links and assignments end at real pictures with no loops; every name has a known shape and every picture is rows of "." and 0-9 a-f of equal
    length; the file is sorted (so two people's changes merge cleanly); and every page that loads the engine's
    gfx.js also loads src/sprites.js and art/drawn.js, in that order. */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
 let bad = 0; const say = m => { console.log(m); bad++; };
-const KEY = /^(tile\/[a-z0-9_]+\/.|person\/[A-Za-z0-9_|,.-]+\/(down|up|left|right)\/[0-2]|item\/[A-Za-z0-9_-]+|art\/[A-Za-z0-9_-]+)$/;
+const KEY = /^(tile\/[a-z0-9_]+\/.|person\/[A-Za-z0-9_|,.-]+\/(down|up|left|right)\/[0-2]|item\/[A-Za-z0-9_-]+|art\/[A-Za-z0-9_-]+|lib\/[a-z0-9_-]+|assign\/[A-Za-z0-9_|,.-]+)$/;
+const PICKEY = '(tile\\/[a-z0-9_]+\\/.|person\\/[A-Za-z0-9_|,.-]+\\/(down|up|left|right)\\/[0-2]|item\\/[A-Za-z0-9_-]+|art\\/[A-Za-z0-9_-]+|lib\\/[a-z0-9_-]+)';
+const LINK = new RegExp('^@' + PICKEY + '$'), ASSIGN = /^@person\/[A-Za-z0-9_|,.-]+$/;
+const validLink = (k, v) => typeof v === 'string' && (/^assign\//.test(k) ? ASSIGN.test(v) : LINK.test(v));
 const src = fs.readFileSync(path.join(root, 'art', 'drawn.js'), 'utf8'), w = {}; w.window = w;
 let D = {};
 try { vm.runInNewContext(src, w); D = w.G.DRAWN; } catch (e) { say('art/drawn.js does not load: ' + e.message); }
 const keys = Object.keys(D);
 keys.forEach(k => {
   if (!KEY.test(k)) say('Odd picture name: ' + k);
-  const r = String(D[k]).split('/');
-  if (!/^[.0-9a-f/]+$/.test(D[k]) || !r.every(x => x.length === r[0].length)) say('Bad rows for ' + k);
+  const v = String(D[k]), r = v.split('/');
+  if (v.charAt(0) === '@') { if (!validLink(k, v)) say('Bad link for ' + k + ': ' + v); }
+  else if (/^assign\//.test(k)) say('An assignment must be a link: ' + k);
+  else if (!/^[.0-9a-f/]+$/.test(v) || !r.every(x => x.length === r[0].length)) say('Bad rows for ' + k);
+});
+// every link must end at real rows, with no loop; every assignment must name a character that has pictures
+const hop = k => { const m = /^person\/([^/]+)\/(down|up|left|right)\/([0-2])$/.exec(k); if (m && D['assign/' + m[1]]) return 'person/' + D['assign/' + m[1]].slice(8) + '/' + m[2] + '/' + m[3]; const v = D[k]; return v && v.charAt(0) === '@' ? v.slice(1) : null; };
+keys.forEach(k => {
+  if (/^assign\//.test(k)) {
+    ['down', 'up', 'left', 'right'].forEach(d => [0, 1, 2].forEach(f => {
+      let at = 'person/' + D[k].slice(8) + '/' + d + '/' + f, n = 0; while (hop(at) && n++ < 9) at = hop(at);
+      if (!(D[at] && D[at].charAt(0) !== '@')) say(k + ' wears a character with no picture at ' + at);
+    }));
+    return;
+  }
+  let at = k, n = 0; while (hop(at) && n++ < 9) at = hop(at);
+  if (n >= 9) say('Link loop at ' + k); else if (D[k].charAt(0) === '@' && !(D[at] && D[at].charAt(0) !== '@')) say('Link ends nowhere: ' + k + ' -> ' + at);
 });
 if (keys.join('\n') !== keys.slice().sort().join('\n')) say('art/drawn.js is not in sorted order (run node tools/pull_sprites.js to tidy it).');
 fs.readdirSync(root).filter(f => f.endsWith('.html')).forEach(f => {

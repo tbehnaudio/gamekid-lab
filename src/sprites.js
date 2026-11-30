@@ -8,7 +8,12 @@
    so a 16x16 picture is 16 rows of 16 characters. The size is simply the length of the rows.
 
    Names (keys) of pictures. DESIGN.md, "Hand-drawn sprites", is the one place that explains them.
-     tile/<story>/<map character>     person/<style id>/<dir>/<frame>     item/<id>     art/<name> */
+     tile/<story>/<map character>     person/<style id>/<dir>/<frame>     item/<id>     art/<name>
+     lib/<name>   a shared picture. Two things can share it by LINKING to it.
+   A picture's value is either its rows, or a LINK: "@" and another picture's name, which means "use that one".
+   Editing the linked-to picture changes everything that links to it.
+     assign/<style id>   value "@person/<other style id>": this character wears the other character's pictures
+   (all twelve, live: redraw the other and this one changes too). */
 (function () {
   'use strict';
   const G = window.G;
@@ -25,7 +30,22 @@
   G.DIRS = ['down', 'up', 'left', 'right'];
 
   /* ---------- text <-> grid <-> canvas ---------- */
-  G.drawnRows = key => G.DRAWN[key] || null;
+  /* ---------- links and assignments ---------- */
+  const PICKEY = '(tile\\/[a-z0-9_]+\\/.|person\\/[A-Za-z0-9_|,.-]+\\/(down|up|left|right)\\/[0-2]|item\\/[A-Za-z0-9_-]+|art\\/[A-Za-z0-9_-]+|lib\\/[a-z0-9_-]+)';
+  const LINK = new RegExp('^@' + PICKEY + '$'), ASSIGN = /^@person\/[A-Za-z0-9_|,.-]+$/;
+  G.validLink = (key, v) => typeof v === 'string' && (/^assign\//.test(key) ? ASSIGN.test(v) : LINK.test(v));
+  G.validPic = (key, v) => G.validRows(v) || G.validLink(key, v);
+  /* one step along a link: where does this picture's value come from? (null when it is its own rows) */
+  function hop(k) {
+    const m = /^person\/([^/]+)\/(down|up|left|right)\/([0-2])$/.exec(k);
+    if (m) { const a = G.DRAWN['assign/' + m[1]]; if (a && a.charAt(0) === '@') return 'person/' + a.slice(8) + '/' + m[2] + '/' + m[3]; }
+    const v = G.DRAWN[k];
+    return v && v.charAt(0) === '@' ? v.slice(1) : null;
+  }
+  /* the name of the picture that really holds the pixels (itself if it is not linked) */
+  G.resolveKey = function (key) { let k = key; for (let i = 0; i < 8; i++) { const n = hop(k); if (!n) return k; k = n; } return k; };
+  G.linkOf = key => hop(key);
+  G.drawnRows = function (key) { const v = G.DRAWN[G.resolveKey(key)]; return v && v.charAt(0) !== '@' ? v : null; };
   G.rowsToGrid = function (rows) {
     return String(rows).split('/').map(r => Array.from(r).map(ch => { const i = HEX.indexOf(ch); return i < 0 ? -1 : i; }));
   };
@@ -58,9 +78,9 @@
   };
 
   /* ---------- the store ---------- */
-  /* G.setDrawn(key, rows)  use this picture from now on.  G.setDrawn(key, null) goes back to the code painter. */
+  /* G.setDrawn(key, rows)  use this picture from now on (rows, or a link like "@lib/grass").  G.setDrawn(key, null) goes back to the code painter. */
   G.setDrawn = function (key, rows) {
-    if (rows && G.validRows(rows)) G.DRAWN[key] = rows; else delete G.DRAWN[key];
+    if (rows && G.validPic(key, rows)) G.DRAWN[key] = rows; else delete G.DRAWN[key];
     G.forgetPainted();
   };
   G.refreshDrawn = function () { G.forgetPainted(); };     // after the page has loaded, so tiles can find their story's name

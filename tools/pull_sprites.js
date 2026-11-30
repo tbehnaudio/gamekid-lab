@@ -1,4 +1,4 @@
-/* tools/pull_sprites.js - copies hand-drawn pictures from the shared room into the repo (art/drawn.js).
+/* tools/pull_sprites.js - copies hand-drawn pictures, shared-picture links and character assignments from the shared room into the repo (art/drawn.js).
    The Dev Room painter saves to the online room so everyone sees a picture at once. This makes it permanent:
    run it, then commit art/drawn.js. A picture the painter put "back to the code version" is removed from the file.
    Run:    node tools/pull_sprites.js            fetch from the room named in src/net_config.js, update art/drawn.js
@@ -10,7 +10,10 @@ const root = path.join(__dirname, '..');
 const OUT = path.join(root, 'art', 'drawn.js');
 const args = process.argv.slice(2), dry = args.includes('--dry'), from = args.includes('--from') ? args[args.indexOf('--from') + 1] : null;
 
-const KEY = /^(tile\/[a-z0-9_]+\/.|person\/[A-Za-z0-9_|,.-]+\/(down|up|left|right)\/[0-2]|item\/[A-Za-z0-9_-]+|art\/[A-Za-z0-9_-]+)$/;
+const KEY = /^(tile\/[a-z0-9_]+\/.|person\/[A-Za-z0-9_|,.-]+\/(down|up|left|right)\/[0-2]|item\/[A-Za-z0-9_-]+|art\/[A-Za-z0-9_-]+|lib\/[a-z0-9_-]+|assign\/[A-Za-z0-9_|,.-]+)$/;
+const PICKEY = '(tile\\/[a-z0-9_]+\\/.|person\\/[A-Za-z0-9_|,.-]+\\/(down|up|left|right)\\/[0-2]|item\\/[A-Za-z0-9_-]+|art\\/[A-Za-z0-9_-]+|lib\\/[a-z0-9_-]+)';
+const LINK = new RegExp('^@' + PICKEY + '$'), ASSIGN = /^@person\/[A-Za-z0-9_|,.-]+$/;
+const validLink = (k, v) => typeof v === 'string' && (/^assign\//.test(k) ? ASSIGN.test(v) : LINK.test(v));
 function validRows(r) { if (typeof r !== 'string' || !r) return false; const a = r.split('/'); return a.length <= 128 && a.every(x => x.length === a[0].length && x.length <= 128 && /^[.0-9a-f]+$/.test(x)); }
 
 function readDrawn() {
@@ -42,7 +45,7 @@ async function roomSprites() {
     if (!KEY.test(s.k)) { report.skipped.push(s.k + ' (odd name)'); return; }
     const d = typeof s.d === 'string' ? s.d : '';
     if (!d) { if (s.k in want) { delete want[s.k]; report.removed.push(s.k); } return; }
-    if (!validRows(d)) { report.skipped.push(s.k + ' (bad rows)'); return; }
+    if (!validRows(d) && !validLink(s.k, d)) { report.skipped.push(s.k + ' (bad rows or link)'); return; }
     if (!(s.k in want)) report.added.push(s.k); else if (want[s.k] !== d) report.changed.push(s.k);
     want[s.k] = d;
   });
