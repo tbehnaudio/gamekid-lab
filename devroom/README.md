@@ -17,6 +17,8 @@ The Dev Room is `devroom.html`. Until you finish the steps below it runs in **de
 8. Edit `src/net_config.js`: put the address in `dbUrl` and the code in `room`. Commit it on a branch like any other change and merge it. (Or just tell Claude the address and code and ask it to do this.)
 9. Open `devroom.html`. The first time it asks who you are: type `TYLER`. The bar under the screen should turn green and say ONLINE.
 
+> If you add the `games` part of `firebase.rules.json` later than the rest, paste the whole file again in the Rules tab and Publish, or the game table cannot save moves.
+
 ## Steps for Tom (once Tyler has merged step 8)
 1. Fetch origin and Pull origin so you have the new `src/net_config.js`.
 2. Open `devroom.html` from your copy. When it asks who you are, type `TOM`. (Or open `devroom.html?as=TOM`.)
@@ -27,6 +29,7 @@ The Dev Room is `devroom.html`. Until you finish the steps below it runs in **de
 - Arrow keys or WASD to walk, Z or Space for A, X for B, Esc or M for the menu.
 - The easel changes how you look, and everyone sees it. The piano plays notes; it can post the tune to the chat.
 - At a station press A and choose **WORK HERE**. A small flag with your name shows over it, and the notice board lists who is where. It is a polite sign, not a lock, and it lapses a few seconds after you close the page.
+- The table on the rug is **Connect Four**. Stand next to it, press A, SIT DOWN (first seat is red, second is yellow). Left/right choose a column, A drops a chip, B leaves the screen but keeps your seat. Others can WATCH. NEW GAME swaps who starts. A seat whose owner has gone offline can be taken.
 - The log desk shows the last messages inside the game. The box under the screen is where you type. Esc in that box returns to the game.
 - Chat is permanent: the rules do not let anyone edit or delete a message.
 - On a phone the chat box is small; reading the log at the desk works fine.

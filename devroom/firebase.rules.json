@@ -11,6 +11,9 @@
         "claims": {
           "$station": { ".write": true }
         },
+        "games": {
+          "$game": { ".write": true }
+        },
         "chat": {
           "$id": {
             ".write": "!data.exists()",
