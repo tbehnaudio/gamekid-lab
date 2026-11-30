@@ -2,6 +2,8 @@
    Open it from the easel in the clubhouse. It lists every tile, person, animal, item and battle picture of every story, lets you
    draw them 16 colors + clear, and SAVE puts them in the shared room so everyone sees them at once.
    tools/pull_sprites.js then copies them into art/drawn.js in the repo. Format and names: DESIGN.md, "Hand-drawn sprites".
+   Pictures can be LINKED to a shared picture (lib/<name>): edit one and everything linked to it changes. A character can be
+   ASSIGNED another character's pictures (Greg plays Scout). Both are plain text records, saved the same way as drawings.
    Keys: arrows move, {A} paints, {B} next color, {MENU} menu. Mouse or finger: tap or drag on the grid, tap a color. */
 (function () {
   'use strict';
@@ -12,27 +14,39 @@
   const work = {}, base = {}, thumbs = {}, pending = {};      // key -> grid being edited / its rows when opened or last saved / small picture / rows just sent
   let dirty = new Set();
   const stories = G.STORY_PAGES.map(s => ({ id: s[0], page: s[1], name: s[2], cat: null, busy: false, err: '' }));
+  stories.push({ id: 'shared', page: null, name: 'SHARED LIBRARY', dynamic: true, cat: null, busy: false, err: '' });
+  const sharedCat = () => Object.keys(G.DRAWN).filter(k => /^lib\//.test(k)).sort().map(k => {          // the shared pictures: one list, made fresh each time
+    const rows = G.drawnRows(k) || '.', g = G.rowsToGrid(rows);
+    return { group: 'SHARED', id: k, label: nice(k).toUpperCase(), cells: [{ key: k, w: g[0].length, h: g.length, label: '', raw: () => G.drawnCanvas(rows) }] };
+  });
+  const catOf = s => s.dynamic ? sharedCat() : s.cat;
   let view = 'browse', si = 0, gi = 0, focus = 2, sel = 0, page = 0;
   let entry = null, ci = 0, grid = null, cell = null, cx = 0, cy = 0, color = 0, tool = 'PEN', undo = [], rep = { dir: null, t: 0 }, stroke = false;
   let layout = null, modalOn = false;
 
   const rowsOf = g => G.gridToRows(g);
+  const K = c => G.resolveKey(c.key);                          // the picture that really holds the pixels (a linked picture holds none of its own)
   function ensure(c) {
-    if (!work[c.key]) { const d = G.drawnRows(c.key); work[c.key] = d ? G.rowsToGrid(d) : G.canvasToGrid(c.raw()); base[c.key] = rowsOf(work[c.key]); }
-    return work[c.key];
+    const k = K(c);
+    if (!work[k]) { const d = G.drawnRows(k); work[k] = d ? G.rowsToGrid(d) : G.canvasToGrid(c.raw()); base[k] = rowsOf(work[k]); }
+    return work[k];
   }
   function touch(key) { delete thumbs[key]; if (work[key] && rowsOf(work[key]) !== base[key]) dirty.add(key); else dirty.delete(key); }
   function pic(c) {                                           // a small canvas of how this cell looks right now
-    if (!thumbs[c.key]) thumbs[c.key] = work[c.key] ? G.drawnCanvas(rowsOf(work[c.key])) : (G.drawnRows(c.key) ? G.drawnCanvas(G.drawnRows(c.key)) : c.raw());
-    return thumbs[c.key];
+    const k = K(c);
+    if (!thumbs[k]) thumbs[k] = work[k] ? G.drawnCanvas(rowsOf(work[k])) : (G.drawnRows(k) ? G.drawnCanvas(G.drawnRows(k)) : c.raw());
+    return thumbs[k];
   }
   const isDrawn = e => e.cells.some(c => G.DRAWN[c.key]);
-  const isDirty = e => e.cells.some(c => dirty.has(c.key));
+  const isLinked = e => e.cells.some(c => K(c) !== c.key);
+  const isDirty = e => e.cells.some(c => dirty.has(K(c)));
+  const usedBy = k => Object.keys(G.DRAWN).filter(x => G.DRAWN[x] === '@' + k).length;
+  const nice = k => String(k).replace(/^(lib|person|tile|item|art)\//, '').replace(/\/(down|up|left|right)\/\d$/, '');
 
   /* ---------------- other pages' pictures: load each page quietly in a hidden frame, only to list its pictures ---------------- */
   function loadCat(i) {
     const s = stories[i];
-    if (s.cat || s.busy) return;
+    if (s.dynamic || s.cat || s.busy) return;
     if (s.id === (G.story && G.story.id)) { s.cat = G.catalog(); return; }
     s.busy = true;
     const f = document.createElement('iframe');
@@ -42,7 +56,7 @@
     setTimeout(() => fail('TOOK TOO LONG'), 12000);
     f.src = s.page + '?catalog=1'; document.body.appendChild(f);          // kept for the whole visit: the pictures are painted by that page's own code
   }
-  const list = () => { const c = stories[si].cat; return c ? c.filter(e => e.group === G.GROUPS[gi]) : []; };
+  const list = () => { const s = stories[si], c = catOf(s); return c ? (s.dynamic ? c : c.filter(e => e.group === G.GROUPS[gi])) : []; };
 
   /* ---------------- drawing the screen ---------------- */
   const checker = (x, y, w, h, s) => { for (let j = 0; j < h; j += s) for (let i = 0; i < w; i += s) G.rect(x + i, y + j, Math.min(s, w - i), Math.min(s, h - j), ((i + j) / s) & 1 ? C.LV : C.CR); };
@@ -57,11 +71,11 @@
   function drawBrowse() {
     const s = stories[si], items = list();
     G.rect(0, 0, 160, 144, C.LV);
-    G.rect(0, 0, 160, 11, C.IN); G.text('PAINTER', 3, 2, C.CR); G.text(dirty.size ? dirty.size + ' UNSAVED' : G.dev.room.status === 'demo' ? 'DEMO ROOM' : '', 160 - 6 * 10 - 3, 2, dirty.size ? C.AM : C.PW);
+    G.rect(0, 0, 160, 11, C.IN); G.text('PAINTER', 3, 2, C.CR); G.text(dirty.size ? dirty.size + ' UNSAVED' : G.dev.room.status === 'demo' ? 'DEMO ROOM' : '', 56, 2, dirty.size ? C.AM : C.PW); G.text('MENU', 133, 2, C.AM);
     arrows(s.name, 4, 13, 152, focus === 0);
-    arrows(G.GROUPS[gi] + (s.cat ? ' ' + items.length : ''), 4, 24, 152, focus === 1);
-    if (!s.cat) { G.textCenter(s.err ? s.err : 'LOADING...', 70, C.IN); return; }
-    if (!items.length) { G.textCenter('NOTHING HERE', 70, C.PW); return; }
+    arrows(s.dynamic ? 'SHARED PICTURES ' + items.length : G.GROUPS[gi] + (s.cat ? ' ' + items.length : ''), 4, 24, 152, focus === 1);
+    if (!catOf(s)) { G.textCenter(s.err ? s.err : 'LOADING...', 70, C.IN); return; }
+    if (!items.length) { G.textCenter(s.dynamic ? 'NOTHING SHARED YET' : 'NOTHING HERE', 70, C.PW); if (s.dynamic) G.textCenter('MENU > FIND TWINS', 82, C.PW); return; }
     const per = COLS * ROWS, pages = Math.ceil(items.length / per);
     page = Math.floor(sel / per);
     for (let k = 0; k < per; k++) {
@@ -69,7 +83,7 @@
       const e = items[i], x = PX + (k % COLS) * PITCH, y = PY + Math.floor(k / COLS) * PITCH;
       G.rect(x - 1, y - 1, 18, 18, focus === 2 && i === sel ? C.AM : C.PW); G.rect(x, y, 16, 16, C.CR);
       fitBlit(pic(e.cells[0]), x, y, 16);
-      if (isDirty(e)) G.rect(x + 13, y, 3, 3, C.RB); else if (isDrawn(e)) G.rect(x + 13, y, 3, 3, C.EM);
+      if (isDirty(e)) G.rect(x + 13, y, 3, 3, C.RB); else if (isLinked(e)) G.rect(x + 13, y, 3, 3, C.SA); else if (isDrawn(e)) G.rect(x + 13, y, 3, 3, C.EM);
     }
     const e = items[Math.min(sel, items.length - 1)];
     G.rect(0, 132, 160, 12, C.IN); G.text(e.label.slice(0, 18), 3, 134, C.CR);
@@ -84,8 +98,8 @@
   function drawDraw() {
     G.rect(0, 0, 160, 144, C.LV);
     G.rect(0, 0, 160, 11, C.IN);
-    const name = (entry.label + (cell.label ? ' ' + cell.label : '')).slice(0, 24);
-    G.text(name, 3, 2, C.CR); if (dirty.has(cell.key)) G.text('*', 154, 2, C.AM);
+    const same = K(cell) === cell.key, name = (entry.label + (cell.label ? ' ' + cell.label : '') + (same ? '' : ' =' + nice(K(cell)).toUpperCase()) + (/^lib\//.test(cell.key) ? ' x' + usedBy(cell.key) : '')).slice(0, 25);
+    G.text(name, 3, 2, same ? C.CR : C.BT); if (dirty.has(K(cell))) G.text('*', 154, 2, C.AM);
     const gb = layout = gridBox(), cs = gb.cs;
     G.rect(gb.x - 1, gb.y - 1, gb.w * cs + 2, gb.h * cs + 2, C.IN);
     for (let y = 0; y < gb.h; y++) for (let x = 0; x < gb.w; x++) {
@@ -111,7 +125,7 @@
     if (entry.cells.length > 1) entry.cells.forEach((c, i) => {
       const x = 2 + i * 13, y = 111;
       G.rect(x - 1, y - 1, 14, 14, i === ci ? C.AM : C.PW); G.rect(x, y, 12, 12, C.CR); fitBlit(pic(c), x, y, 12);
-      if (dirty.has(c.key)) G.rect(x + 10, y, 2, 2, C.RB);
+      if (dirty.has(K(c))) G.rect(x + 10, y, 2, 2, C.RB);
     });
     BUTTONS.forEach((b, i) => {
       const x = 2 + i * 31, label = b === 'TOOL' ? tool : b;
@@ -128,7 +142,7 @@
   const snapshot = () => { undo.push(JSON.stringify(grid)); if (undo.length > 60) undo.shift(); };
   function setPx(x, y, c) {
     if (x < 0 || y < 0 || y >= grid.length || x >= grid[0].length || grid[y][x] === c) return;
-    grid[y][x] = c; touch(cell.key);
+    grid[y][x] = c; touch(K(cell));
   }
   function fill(x, y, c) {
     const from = grid[y][x]; if (from === c) return;
@@ -138,7 +152,7 @@
       if (i < 0 || j < 0 || j >= grid.length || i >= grid[0].length || grid[j][i] !== from) continue;
       grid[j][i] = c; todo.push([i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]);
     }
-    touch(cell.key);
+    touch(K(cell));
   }
   function useTool(x, y, dragging) {
     if (tool === 'PEN') setPx(x, y, color);
@@ -147,26 +161,30 @@
     else { color = grid[y][x]; tool = 'PEN'; }
   }
   function begin() { snapshot(); stroke = true; }
-  function doUndo() { if (!undo.length) { G.toast('NOTHING TO UNDO'); return; } grid = work[cell.key] = JSON.parse(undo.pop()); touch(cell.key); }
-  function flip() { snapshot(); grid.forEach(r => r.reverse()); touch(cell.key); G.toast('FLIPPED'); }
+  function doUndo() { if (!undo.length) { G.toast('NOTHING TO UNDO'); return; } grid = work[K(cell)] = JSON.parse(undo.pop()); touch(K(cell)); }
+  function flip() { snapshot(); grid.forEach(r => r.reverse()); touch(K(cell)); G.toast('FLIPPED'); }
   function setCell(i) { ci = i; cell = entry.cells[i]; grid = ensure(cell); cx = Math.min(cx, grid[0].length - 1); cy = Math.min(cy, grid.length - 1); undo = []; }
   const nextColor = d => { color = ((color + 1 + d + 17) % 17) - 1; };       // -1 (clear), then 0..15
 
   /* ---------------- saving: to the shared room; tools/pull_sprites.js copies from there into the repo ---------------- */
+  function put(k, v) {                                         // one record: its rows, a link, or '' for "back to the code painter"
+    G.setDrawn(k, v || null); pending[k] = { rows: v || '', at: Date.now() };
+    G.dev.room.putSprite(k, v || '').catch(() => G.toast('NOT SAVED: NO CONNECTION'));
+  }
   function save() {
     const keys = Array.from(dirty);
     if (!keys.length) { G.toast('NOTHING NEW TO SAVE'); return; }
-    keys.forEach(k => {
-      const rows = rowsOf(work[k]); G.setDrawn(k, rows); base[k] = rows; dirty.delete(k); delete thumbs[k];
-      pending[k] = { rows, at: Date.now() };
-      G.dev.room.putSprite(k, rows).catch(() => G.toast('NOT SAVED: NO CONNECTION'));
-    });
+    keys.forEach(k => { const rows = rowsOf(work[k]); put(k, rows); base[k] = rows; dirty.delete(k); delete thumbs[k]; });
     G.toast('SAVED ' + keys.length + ' (EVERYONE SEES IT)');
   }
-  function removeSaved() {
-    const k = cell.key;
-    G.setDrawn(k, null); pending[k] = { rows: '', at: Date.now() }; G.dev.room.putSprite(k, '').catch(() => {});
-    delete work[k]; delete base[k]; delete thumbs[k]; dirty.delete(k); setCell(ci); G.toast('BACK TO THE CODE VERSION');
+  /* after links or assignments change, what a cell resolves to may have changed: forget what we held and look again */
+  function settle() {
+    Object.keys(thumbs).forEach(k => delete thumbs[k]);
+    Object.keys(work).forEach(k => { if (!dirty.has(k)) { delete work[k]; delete base[k]; } });
+    if (view === 'draw' && entry) { setCell(ci); }
+  }
+  function removeOwn() {                                       // this picture's own record (drawing or link) goes; the code painter is back
+    put(cell.key, ''); settle(); G.toast('BACK TO THE CODE VERSION');
   }
   /* pictures other people saved arrive through the room: use them, except ones we just sent that have not come back yet */
   G.syncSprites = function () {
@@ -177,33 +195,165 @@
       const d = typeof s.d === 'string' ? s.d : '', p = pending[s.k];
       if (p) { if (p.rows === d || Date.now() - p.at > 20000) delete pending[s.k]; else return; }
       if ((G.DRAWN[s.k] || '') === d) return;
-      if (d && !G.validRows(d)) return;
+      if (d && !G.validPic(s.k, d)) return;
       if (d) G.DRAWN[s.k] = d; else delete G.DRAWN[s.k];
-      delete thumbs[s.k]; if (!dirty.has(s.k) && !(view === 'draw' && cell && cell.key === s.k)) { delete work[s.k]; delete base[s.k]; }
       any = true;
     });
-    if (any) G.forgetPainted();
+    if (any) { G.forgetPainted(); if (E.on) settle(); }
   };
 
-  /* ---------------- the menu ---------------- */
+  /* ---------------- the menus ---------------- */
+  const isPerson = e => e && (e.group === 'PEOPLE' || e.group === 'ANIMALS');
+  const sizeOf = c => ({ w: c.w, h: c.h });
+  async function waitCat(i) {                                 // load a page's list (quietly) and wait for it
+    loadCat(i); const s = stories[i];
+    for (let n = 0; n < 900 && !catOf(s) && !s.err; n++) await G.frame();
+    return !!catOf(s);
+  }
+  const cleanName = t => String(t || '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30);
+  function askName(def) {
+    const t = typeof prompt === 'function' ? prompt('Name for the shared picture (letters, numbers, - and _)', def) : def;
+    return cleanName(t);
+  }
+  const freeName = n => { let m = n, i = 2; while (G.DRAWN['lib/' + m]) m = n + '-' + (i++); return m; };
+
+  /* SHARED PICTURES: a picture can point at a shared one ("lib/grass"). Edit the shared one and everything that points at it changes. */
+  async function shareMenu() {
+    const lib = Object.keys(G.DRAWN).filter(k => /^lib\//.test(k) && G.DRAWN[k].charAt(0) !== '@').sort();
+    const rows = [['new', 'MAKE SHARED FROM THIS']];
+    const fit = lib.filter(k => { const g = G.rowsToGrid(G.DRAWN[k]); return g[0].length === cell.w && g.length === cell.h && k !== cell.key; });
+    if (fit.length) rows.push(['link', 'LINK TO A SHARED ONE...']);
+    if (String(G.DRAWN[cell.key] || '').charAt(0) === '@') rows.push(['unlink', 'UNLINK (KEEP A COPY)']);
+    rows.push(['back', 'BACK']);
+    const i = await G.ask(rows.map(r => r[1]), { x: 20, y: 30, w: 130 });
+    const id = i < 0 ? 'back' : rows[i][0];
+    if (id === 'new') {
+      const n = askName(cleanName(entry.label + '-' + (cell.label || ''))); if (!n) return;
+      const name = freeName(n), rowsNow = rowsOf(grid), old = K(cell);
+      put('lib/' + name, rowsNow); put(cell.key, '@lib/' + name);
+      dirty.delete(old); delete work[old]; delete base[old];
+      settle(); G.toast('SHARED AS ' + name.toUpperCase());
+    } else if (id === 'link') {
+      if (dirty.has(K(cell))) { G.toast('SAVE YOUR EDITS FIRST'); return; }
+      const j = await G.ask(fit.map(k => nice(k).toUpperCase() + ' (x' + usedBy(k) + ')'), { x: 20, y: 14, w: 130, rows: 8 });
+      if (j >= 0) { put(cell.key, '@' + fit[j]); settle(); G.toast('LINKED TO ' + nice(fit[j]).toUpperCase()); }
+    } else if (id === 'unlink') {
+      put(cell.key, G.drawnRows(cell.key) || rowsOf(grid)); settle(); G.toast('UNLINKED: THIS IS YOUR OWN COPY');
+    }
+  }
+
+  /* ASSIGN A CHARACTER: Scout wears Greg's pictures (all twelve, live). It is one record, assign/<style id>. */
+  async function assignFlow(target) {
+    const real = stories.map((s, i) => i).filter(i => !stories[i].dynamic);
+    const a = await G.ask(real.map(i => stories[i].name).concat('CANCEL'), { x: 20, y: 12, w: 130, rows: 8 });
+    if (a < 0 || a >= real.length) return;
+    G.toast('LOADING...');
+    if (!await waitCat(real[a])) { G.toast('COULD NOT LIST ' + stories[real[a]].name); return; }
+    const chars = catOf(stories[real[a]]).filter(e => isPerson(e) && e.id !== target.id);
+    if (!chars.length) { G.toast('NO CHARACTERS THERE'); return; }
+    const b = await G.ask(chars.map(e => e.label), { x: 20, y: 12, w: 130, rows: 8 });
+    if (b < 0) return;
+    const src = chars[b];
+    if (G.DRAWN['assign/' + src.id] === '@person/' + target.id) { G.toast(src.label + ' WEARS ' + target.label + ' ALREADY'); return; }
+    const ok = await G.ask(['ASSIGN ' + src.label + ' TO ' + target.label, 'CANCEL'], { x: 8, y: 50, w: 144 });
+    if (ok !== 0) return;
+    src.cells.forEach(c => { const k = K(c); if (!G.drawnRows(k)) put(k, rowsOf(G.canvasToGrid(c.raw()))); });   // the pictures must exist as data, so any page can show them
+    put('assign/' + target.id, '@person/' + src.id);
+    settle(); G.toast(target.label + ' NOW LOOKS LIKE ' + src.label);
+  }
+  async function assignMenu(target) {
+    const cur = G.DRAWN['assign/' + target.id];
+    if (!cur) { await assignFlow(target); return; }
+    const i = await G.ask(['WEARS ' + nice(cur).toUpperCase(), 'BACK TO ITS OWN', 'PICK ANOTHER...', 'BACK'], { x: 14, y: 40, w: 140 });
+    if (i === 1) { put('assign/' + target.id, ''); settle(); G.toast('BACK TO ITS OWN LOOK'); }
+    else if (i === 2) await assignFlow(target);
+  }
+
+  /* FIND TWINS: pictures that are the same, or nearly, across every story, offered for sharing one by one */
+  async function findTwins() {
+    G.toast('LOADING EVERY STORY...');
+    const real = stories.map((s, i) => i).filter(i => !stories[i].dynamic);
+    for (const i of real) await waitCat(i);
+    const cur = c => { const k = K(c); return work[k] ? rowsOf(work[k]) : (G.drawnRows(k) || rowsOf(G.canvasToGrid(c.raw()))); };
+    const exact = new Map();
+    real.forEach(i => (catOf(stories[i]) || []).forEach(e => {
+      if (e.group !== 'TILES' && e.group !== 'ITEMS' && e.group !== 'ART') return;
+      const c = e.cells[0]; if (K(c) !== c.key) return;
+      const rows = cur(c); if (!/[0-9a-f]/.test(rows)) return;
+      const id = c.w + 'x' + c.h + ':' + rows;
+      if (!exact.has(id)) exact.set(id, { rows, w: c.w, h: c.h, members: [] });
+      exact.get(id).members.push({ story: stories[i].name, e, c });
+    }));
+    const diff = (a, b) => { let d = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) d++; return d; };
+    const clusters = [];
+    exact.forEach(g => {
+      const thr = Math.max(2, Math.round(g.w * g.h * 0.06));
+      const hit = clusters.find(cl => cl.w === g.w && cl.h === g.h && diff(cl.reps[0].rows.replace(/\//g, ''), g.rows.replace(/\//g, '')) <= thr);
+      if (hit) { hit.reps.push(g); hit.worst = Math.max(hit.worst, diff(hit.reps[0].rows.replace(/\//g, ''), g.rows.replace(/\//g, ''))); } else clusters.push({ w: g.w, h: g.h, reps: [g], worst: 0 });
+    });
+    const todo = clusters.filter(cl => cl.reps.reduce((n, g) => n + g.members.length, 0) > 1).sort((a, b) => b.reps.reduce((n, g) => n + g.members.length, 0) - a.reps.reduce((n, g) => n + g.members.length, 0));
+    if (!todo.length) { G.toast('NO TWINS FOUND'); return; }
+    let made = 0;
+    for (let n = 0; n < todo.length; n++) {
+      const cl = todo[n], shown = cl.reps.slice(0, 5), total = cl.reps.reduce((x, g) => x + g.members.length, 0);
+      const first = g => g.members[0];
+      const items = shown.map((g, i) => 'LINK ALL, KEEP #' + (i + 1)).concat(['SKIP', 'STOP']);
+      const pics = shown.map(g => G.drawnCanvas(g.rows));
+      const preview = (idx, box) => {
+        const y = box.y + box.rows * 10 + 10; G.rect(2, y, 156, 52, C.IN); G.rect(3, y + 1, 154, 50, C.CR);
+        shown.forEach((g, i) => { const x = 6 + i * 30; G.rect(x - 1, y + 2, 26, 26, idx === i ? C.AM : C.PW); G.rect(x, y + 3, 24, 24, C.CR); fitBlit(pics[i], x, y + 3, 24); G.text(String(i + 1), x + 9, y + 29, C.IN); });
+        const g = shown[Math.min(idx, shown.length - 1)], m = first(g);
+        G.text((m.story + ' ' + m.e.label).slice(0, 25), 6, y + 39, C.IN);
+        G.text((cl.worst ? 'DIFFER BY UP TO ' + cl.worst + ' PX' : 'IDENTICAL') + ' x' + total + '  ' + (n + 1) + '/' + todo.length, 6, y + 20 + 30, C.PW);
+      };
+      const i = await G.ask(items, { x: 40, y: 2, w: 118, rows: items.length, preview });
+      if (i < 0 || i === items.length - 1) break;
+      if (i === items.length - 2) continue;
+      const keep = shown[i], m = first(keep);
+      const name = askName(cleanName(m.story + '-' + m.e.label)); if (!name) continue;
+      const lib = freeName(name);
+      put('lib/' + lib, keep.rows);
+      cl.reps.forEach(g => g.members.forEach(x => { const old = K(x.c); put(x.c.key, '@lib/' + lib); dirty.delete(old); delete work[old]; delete base[old]; }));
+      made++; G.toast('SHARED ' + total + ' AS ' + lib.toUpperCase());
+    }
+    settle(); if (made) G.toast(made + ' SHARED GROUP' + (made > 1 ? 'S' : ''));
+  }
+
   async function menu() {
     while (true) {
-      const i = await G.ask(['TOOL: ' + tool, 'COPY FROM...', 'CLEAR ALL', 'RESET TO CODE', 'USE CODE VERSION FOR GOOD', 'SAVE ALL CHANGES', 'BACK TO LIST', 'CLOSE MENU'], { x: 30, y: 14, w: 120 });
-      if (i === 0) { tool = tool === 'PEN' ? 'FILL' : tool === 'FILL' ? 'PICK' : 'PEN'; continue; }
-      if (i === 1) {
+      const rows = [['tool', 'TOOL: ' + tool], ['copy', 'COPY FROM...'], ['clear', 'CLEAR ALL'], ['reset', 'RESET TO CODE'], ['share', 'SHARED PICTURE...']];
+      if (isPerson(entry)) rows.push(['assign', G.DRAWN['assign/' + entry.id] ? 'WEARS ' + nice(G.DRAWN['assign/' + entry.id]).toUpperCase() + '...' : 'ASSIGN CHARACTER...']);
+      rows.push(['nocode', 'USE CODE VERSION FOR GOOD'], ['save', 'SAVE ALL CHANGES'], ['list', 'BACK TO LIST'], ['close', 'CLOSE MENU']);
+      const i = await G.ask(rows.map(r => r[1]), { x: 20, y: 8, w: 134, rows: Math.min(rows.length, 10) });
+      const id = i < 0 ? 'close' : rows[i][0];
+      if (id === 'tool') { tool = tool === 'PEN' ? 'FILL' : tool === 'FILL' ? 'PICK' : 'PEN'; continue; }
+      if (id === 'copy') {
         const labels = entry.cells.map((c, n) => (c.label || 'THIS') + (n === ci ? ' (HERE)' : ''));
         const j = entry.cells.length > 1 ? await G.ask(labels, { x: 30, y: 14, w: 100, rows: 8 }) : -1;
         if (j >= 0 && j !== ci) {
           const src = ensure(entry.cells[j]);
-          if (src.length === grid.length && src[0].length === grid[0].length) { snapshot(); grid = work[cell.key] = JSON.parse(JSON.stringify(src)); touch(cell.key); G.toast('COPIED'); }
+          if (src.length === grid.length && src[0].length === grid[0].length) { snapshot(); grid = work[K(cell)] = JSON.parse(JSON.stringify(src)); touch(K(cell)); G.toast('COPIED'); }
         }
-      } else if (i === 2) { snapshot(); grid = work[cell.key] = G.blankGrid(grid[0].length, grid.length); touch(cell.key); }
-      else if (i === 3) { snapshot(); grid = work[cell.key] = G.canvasToGrid(cell.raw()); touch(cell.key); G.toast('RESET (SAVE TO KEEP IT)'); }
-      else if (i === 4) { const ok = await G.ask(['YES, REMOVE THE DRAWN ONE', 'NO'], { x: 20, y: 40, w: 130 }); if (ok === 0) removeSaved(); }
-      else if (i === 5) save();
-      else if (i === 6) { view = 'browse'; }
+      } else if (id === 'clear') { snapshot(); grid = work[K(cell)] = G.blankGrid(grid[0].length, grid.length); touch(K(cell)); }
+      else if (id === 'reset') { snapshot(); grid = work[K(cell)] = G.canvasToGrid(cell.raw()); touch(K(cell)); G.toast('RESET (SAVE TO KEEP IT)'); }
+      else if (id === 'share') { await shareMenu(); continue; }
+      else if (id === 'assign') { await assignMenu(entry); continue; }
+      else if (id === 'nocode') { const ok = await G.ask(['YES, DROP THE DRAWN ONE', 'NO'], { x: 20, y: 40, w: 130 }); if (ok === 0) removeOwn(); }
+      else if (id === 'save') save();
+      else if (id === 'list') view = 'browse';
       return;
     }
+  }
+  async function browseMenu() {
+    const items = list(), e = items[Math.min(sel, items.length - 1)], who = focus === 2 && isPerson(e);
+    const rows = [['twins', 'FIND TWINS (SHARE ART)']];
+    if (who) rows.push(['assign', (G.DRAWN['assign/' + e.id] ? 'WEARS ' + nice(G.DRAWN['assign/' + e.id]).toUpperCase() + '...' : 'ASSIGN ' + e.label.slice(0, 10) + '...')]);
+    rows.push(['leave', 'LEAVE PAINTER'], ['back', 'BACK']);
+    const i = await G.ask(rows.map(r => r[1]), { x: 20, y: 30, w: 130 });
+    const id = i < 0 ? 'back' : rows[i][0];
+    if (id === 'twins') await findTwins();
+    else if (id === 'assign') await assignMenu(e);
+    else if (id === 'leave') { if (await leave()) E.on = false; }
   }
 
   /* ---------------- the frame loop ---------------- */
@@ -223,7 +373,7 @@
     else if (b === 'left' || b === 'right') {
       const d = b === 'left' ? -1 : 1;
       if (focus === 0) { si = (si + stories.length + d) % stories.length; sel = 0; loadCat(si); }
-      else if (focus === 1) { gi = (gi + G.GROUPS.length + d) % G.GROUPS.length; sel = 0; }
+      else if (focus === 1) { if (!stories[si].dynamic) gi = (gi + G.GROUPS.length + d) % G.GROUPS.length; sel = 0; }
       else if (items.length) sel = Math.max(0, Math.min(items.length - 1, sel + d));
     }
     else if (b === 'a' && focus === 2 && items.length) open(items[sel]);
@@ -236,7 +386,8 @@
       if (modalOn) continue;
       const b = G.input.pop();
       if (view === 'browse') {
-        if (b === 'b' || b === 'start') { let ok = false; await modal(async () => { ok = await leave(); }); if (ok) break; continue; }
+        if (b === 'b') { let ok = false; await modal(async () => { ok = await leave(); }); if (ok) break; continue; }
+        if (b === 'start') { await modal(browseMenu); continue; }
         if (b) browseKey(b);
         continue;
       }
@@ -266,6 +417,7 @@
       if (inside(x, y, 4, 13, 152, 10)) { focus = 0; browseKey(x < 80 ? 'left' : 'right'); }
       else if (inside(x, y, 4, 24, 152, 10)) { focus = 1; browseKey(x < 80 ? 'left' : 'right'); }
       else if (inside(x, y, 0, 0, 50, 11)) modal(async () => { if (await leave()) E.on = false; });
+      else if (inside(x, y, 128, 0, 32, 11)) modal(browseMenu);
       else {
         const k = Math.floor((x - PX) / PITCH) + Math.floor((y - PY) / PITCH) * COLS, i = page * COLS * ROWS + k;
         if (x >= PX && y >= PY && (x - PX) / PITCH < COLS && k < COLS * ROWS && i < items.length) { focus = 2; sel = i; open(items[i]); }
