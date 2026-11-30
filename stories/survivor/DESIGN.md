@@ -335,6 +335,32 @@ How the options came up:
 - Anything in the rules that depends on time uses the season's own clock (Day 1, Day 2), never the sky.
 - Night is dim, not dark, so nobody is worse off for playing at night.
 
+## Rooms and exploring (Tom, 2026-11-30)
+
+- The world is rooms. The camp is a room. The jungle near camp is a room. The beach is its own room,
+  and the main beach is probably one really giant room to explore.
+- There can be several of each, such as 3 rooms of jungle and 3 of beach.
+- **Secret rooms.** Find an opening between the bushes and it leads to another little clearing: "oh man,
+  I just found another area." That is another room of jungle.
+- **The rocks.** Walk all the way down the beach to the rocks and explore each chunk. At the right
+  chunk, press jump and you are up on the rocks. Puzzle your way across, jumping at the right spots,
+  and come out on the far side at another little beach with a cove. Maybe there is a canoe there with a
+  clue. That is another room.
+- **Swimming.** You can swim out a little way from the beach.
+- **Diving.** Press a dive button and you go under, into a side-scrolling 8-bit view where you swim side
+  to side, as if swimming along the coast.
+- **A detail Tom would love:** if someone is under the water and another player is fishing, the diver
+  sees the line come down into the water with a little hook on it.
+
+*(Claude's notes)*
+- The line and hook cost almost nothing to draw. The game already has to know who cast where, for the
+  finding rules. The underwater view only draws a line at that place.
+- The real work is the underwater view itself: a second kind of view, with its own art and movement.
+  The same side view would also serve the platformer challenges, so it is built once and used twice.
+- A secret entrance is the same idea as a hidden item: what it is, where it is, and how it is found.
+- Seeing a hook from below also tells the diver where someone is fishing, which is information, and
+  information is story.
+
 ## What we already have to build on
 
 Avatars and looks, maps, items that can be held, the online room, chat, shared games (Connect Four,
@@ -390,3 +416,6 @@ works as a piece by itself.
 - 2026-11-30: Day and night may simply follow the stage of the game (night after tribal council), and
   the crew sets the timescale. Movement should become more fluid and weighty; map size and how people
   move around are still open (Tom).
+- 2026-11-30: The world is rooms (camp, several jungle and beach rooms), with secret rooms to discover,
+  a jumping route over the rocks to a hidden cove, swimming, and diving into a side-scrolling
+  underwater view where a diver can see another player's fishing line (Tom). Vision only.
