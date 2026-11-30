@@ -11,4 +11,3 @@ Rules of thumb:
 - Two people in the same file is fine if you touch different parts. Say so in the Area column.
 - If you need a file someone has listed, message them first.
 - Keep your branch short-lived. Merge back within a day or two when you can.
-| Tyler | tyler/connect-four | stories/devroom/ (new connect4.js, data.js), src/net_room.js (shared games), devroom/ rules | 2026-11-30 |
