@@ -1,7 +1,7 @@
 /* storyed.js - STORY (Dev Room). The STORY EDITOR: the story desk in the clubhouse. For each story it edits what is not a picture:
-   its NAME and DESCRIPTION (shown on the menu page) and its COLOR LOOK (the filter laid over the game). Next to come: a dialog editor
-   and a prompt box for Claude. Each setting is one record in the shared store, like a drawing: story/<id>/name, /desc, /filter
-   (format: src/sprites.js G.validStory; saved by the room, made permanent by tools/pull_sprites.js into art/drawn.js).
+   its NAME and DESCRIPTION (shown on the menu page), its COLOR LOOK (the filter laid over the game), and NOTES FOR CLAUDE (the prompt
+   box). Next to come: a dialog editor. Each setting is one record in the shared store, like a drawing: story/<id>/name, /desc, /filter,
+   /note/<stamp> (format: src/sprites.js G.validStory; saved by the room, made permanent by tools/pull_sprites.js into art/drawn.js).
    Clearing a setting puts the story back to what its own code and the menu page say. */
 (function () {
   'use strict';
@@ -59,19 +59,49 @@
     else { put(id, 'filter', ''); G.toast('BACK TO THE CODE DEFAULT'); }
   }
 
+  /* ---------- notes for Claude (the prompt box) ----------
+     A note is one record story/<id>/note/<stamp> = 'o|BY|text' (open) or 'd|BY|text|reply' (Claude has done it and wrote back).
+     Claude reads the open ones at "go" with  node tools/notes.js  and closes them with  node tools/notes.js done <key> "what I did". */
+  const noteKeys = id => Object.keys(G.DRAWN).filter(k => k.indexOf('story/' + id + '/note/') === 0).sort();
+  const noteOf = k => { const a = String(G.DRAWN[k]).split('|'); return { open: a[0] === 'o', by: a[1], text: a[2], reply: a[3] || '' }; };
+  const noteCount = id => { const n = noteKeys(id).map(k => noteOf(k)), o = n.filter(x => x.open).length; return n.length ? o + ' OPEN' + (n.length > o ? ' ' + (n.length - o) + ' DONE' : '') : 'NONE YET'; };
+  const stamp = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 4);
+  async function notesMenu(s) {
+    const id = s[0]; let idx = 0;
+    while (true) {
+      const ks = noteKeys(id), rows = ['NEW NOTE...'].concat(ks.map(k => { const n = noteOf(k); return (n.open ? '* ' : '- ') + n.text; }), 'BACK');
+      const i = await G.ask(rows, { x: 4, y: 8, w: 152, idx: Math.min(idx, rows.length - 1), rows: 9 });
+      if (i < 0 || i === rows.length - 1) return;
+      idx = i;
+      if (i === 0) {
+        const t = typeof prompt === 'function' ? prompt('A note to Claude about ' + nameOf(s) + ' (what to change or build)', '') : null;
+        const v = fixed(t).replace(/\|/g, '/').slice(0, 600);
+        if (!v) continue;
+        E().api.put('story/' + id + '/note/' + stamp(), 'o|' + G.cleanName(G.dev && G.dev.name) + '|' + v);
+        G.toast('NOTE SAVED. CLAUDE READS IT AT GO');
+      } else {
+        const k = ks[i - 1], n = noteOf(k);
+        await G.say((n.open ? 'OPEN, from ' + n.by + ': ' : 'DONE. Note from ' + n.by + ': ') + n.text + (n.open ? '' : ' CLAUDE: ' + (n.reply || 'done.')));
+        const j = await G.ask(['DELETE THIS NOTE', 'KEEP IT'], { x: 40, y: 60, w: 110 });
+        if (j === 0) { E().api.put(k, ''); G.toast('NOTE DELETED'); }
+      }
+    }
+  }
+
   /* ---------- one story ---------- */
   const nameOf = s => get(s[0], 'name') || s[2];
   async function storyMenu(s) {
     let idx = 0;
     while (true) {
       const id = s[0], desc = get(id, 'desc');
-      const rows = ['NAME: ' + nameOf(s), 'ABOUT: ' + (desc || '(NONE YET)'), 'LOOK: ' + label(get(id, 'filter')), 'BACK'];
+      const rows = ['NAME: ' + nameOf(s), 'ABOUT: ' + (desc || '(NONE YET)'), 'LOOK: ' + label(get(id, 'filter')), 'NOTES: ' + noteCount(id), 'BACK'];
       const i = await G.ask(rows, { x: 4, y: 12, w: 152, idx });
-      if (i < 0 || i === 3) return;
+      if (i < 0 || i === 4) return;
       idx = i;
       if (i === 0) await editText(id, 'name', 'Story name (shown on the menu page, up to 40 letters)', 40);
       else if (i === 1) await editText(id, 'desc', 'A short description for the menu page (empty puts back the one written in the page)', 800);
-      else await colorLook(id);
+      else if (i === 2) await colorLook(id);
+      else await notesMenu(s);
     }
   }
 

@@ -44,8 +44,9 @@
   G.validPatch = (key, v) => /^person\//.test(key) && typeof v === 'string' && v.length <= 8000 && PATCH.test(v);
   G.isPatch = v => typeof v === 'string' && v.charAt(0) === '+';
   /* STORY SETTINGS live in the same store under story/<id>/name, /desc and /filter (the Story Editor in the Dev Room writes them).
-     name: up to 40 plain characters. desc: up to 1200. filter: none, noir, hard, sepia, green, cyan, or custom:#shadow,#light,contrast. */
-  G.validStory = (k, v) => { const f = (/^story\/[a-z0-9_]+\/(name|desc|filter)$/.exec(k) || [])[1]; return typeof v === 'string' && (f === 'name' ? /^[^<>\x00-\x1f\x7f-\uffff]{1,40}$/.test(v) : f === 'desc' ? /^[^<>\x00-\x1f\x7f-\uffff]{1,1200}$/.test(v) : f === 'filter' ? /^(none|noir|hard|sepia|green|cyan|custom:#[0-9a-f]{6},#[0-9a-f]{6},(0|1|0?\.\d{1,2}))$/.test(v) : false); };
+     name: up to 40 plain characters. desc: up to 1200. filter: none, noir, hard, sepia, green, cyan, or custom:#shadow,#light,contrast.
+     story/<id>/note/<stamp>: a note to Claude, 'o|BY|text' (open) or 'd|BY|text|reply' (done); Story Editor, "NOTES FOR CLAUDE". */
+  G.validStory = (k, v) => { const m = /^story\/[a-z0-9_]+\/(name|desc|filter|note\/[a-z0-9]{8,12})$/.exec(k); if (!m || typeof v !== 'string') return false; const f = m[1].split('/')[0]; if (f === 'note') return /^(o\|[A-Z0-9_]{1,12}\|[^<>|\x00-\x1f\x7f-￿]{1,600}|d\|[A-Z0-9_]{1,12}\|[^<>|\x00-\x1f\x7f-￿]{1,600}\|[^<>|\x00-\x1f\x7f-￿]{0,600})$/.test(v); return f === 'name' ? /^[^<>\x00-\x1f\x7f-\uffff]{1,40}$/.test(v) : f === 'desc' ? /^[^<>\x00-\x1f\x7f-\uffff]{1,1200}$/.test(v) : /^(none|noir|hard|sepia|green|cyan|custom:#[0-9a-f]{6},#[0-9a-f]{6},(0|1|0?\.\d{1,2}))$/.test(v); };
   G.validPic = (key, v) => /^story\//.test(key) ? G.validStory(key, v) : /^template\//.test(key) ? /^-?\d{1,3}$/.test(v) : (G.validRows(v) || G.validLink(key, v) || G.validPatch(key, v));
   /* one step along a link: where does this picture's value come from? (null when it is its own rows) */
   function hop(k) {
