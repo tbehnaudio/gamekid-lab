@@ -21,9 +21,9 @@
          stakes: corners staked (the first is Japheth's). measured: the four corners close true. */
       flags: { wife: false, water: 0, shem: false, ham: false, japheth: false, sheaf: 0, done: false, ewe: 0, wood: 0, gate: 0,
                ch2: 0, cord: false, stakes: 1, measured: false,
-               /* the wood. edge: sharp blows left. felled: trees down. timber: trunks at the stack. ox: 0 grazing, 1 following, 2 yoked, 3 wandered back to the river (once), 4 being driven east again. */
+               /* the wood. edge: sharp blows left. felled: trees down. timber: trunks at the stack. ox: 0 grazing, 1 following, 2 yoked, 3 wandered back to the river (once). feed: Noah has the barley they follow. */
                axe: false, edge: 0, honed: false, dullSaid: false, felled: 0, timber: 0, needOx: false, ox: 0, oxStop: 0, wooded: false,
-               trough: 0,                           // the oxen's new trough: 1 told to build it, 2 hollowed and set, 3 filled
+               feed: false, trough: 0,                           // the oxen's new trough: 1 told to build it, 2 hollowed and set, 3 filled
                /* the homestead (homestead.js). as: who you play. pen: 0 not begun, 1 build the wall, 2 fetch the goats, 3 they follow,
                   4 they hopped it (she lays thorns), 5 done. sides: wall sides up (bits). food: 0, 1 her bread by hand, 2 the family bakes. */
                as: 'noah', sp: null, pen: 0, sides: 0, pstone: false, helpers: false, heap: 0, thorn: false, thorned: 0,
@@ -99,6 +99,7 @@
     if (f.wood > 0) out.push({ item: 'rail', count: f.wood, name: 'RAILS x' + f.wood, text: 'Gate rails, all cut to one length.' });
     if (f.sheaf === 1 && !f.done) out.push({ item: 'grain', name: 'FIRST GRAIN', text: 'The first grain of the harvest, for the altar.' });
     if (f.axe && !f.wooded) out.push({ item: 'axe', name: f.edge > 0 ? 'AXE (SHARP)' : 'AXE (DULL)', text: 'A bronze axe. A sharp one fells a tree in half the blows.', ref: 'GEN 4:22' });
+    if (f.feed) out.push({ item: 'basket', name: 'BARLEY', text: 'Grain for the oxen. They follow it while it is in your hand.' });
     if (f.table === 1) out.push({ item: 'offcuts', name: 'SHORT PLANKS', text: 'Ends of gopher plank, too short for the ark.' });
     if ((f.cord && !f.measured) || f.ark === 3) out.push({ item: 'cord', name: 'MEASURING CORD', text: 'A knotted cord. One step pays out ten cubits.' });
     G.KEEPSAKES.forEach(k => { if (G.S.found.includes(k.id)) out.push({ item: k.id, name: k.name, text: k.text }); });
@@ -111,6 +112,7 @@
     G.npc('japheth').holding = f.ch2 ? (f.measured ? null : 'cord') : 'rail';
     G.npc('shem').holding = f.sheaf ? null : 'grain';
     if (f.cord && !f.measured && G.mapId === 'ground') return G.homeHolding('cord');
+    if (f.feed && f.ox === 1 && G.mapId === 'ground') return G.homeHolding('basket');     // held out for the oxen to follow
     if (f.axe && !f.wooded && G.mapId === 'ground') return G.homeHolding('axe');
     if (f.ark === 3 && G.mapId === 'ground') return G.homeHolding('cord');
     if (f.table === 1 && G.mapId !== 'ground') return G.homeHolding('offcuts');
