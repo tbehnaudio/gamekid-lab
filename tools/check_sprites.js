@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
 let bad = 0; const say = m => { console.log(m); bad++; };
-const KEY = /^(tile\/[a-z0-9_]+\/.|person\/[A-Za-z0-9_|,.-]+(\/(run|idle|sit|hit))?\/(down|up|left|right)\/[0-2]|item\/[A-Za-z0-9_-]+|art\/[A-Za-z0-9_-]+|lib\/[a-z0-9_-]+|assign\/[A-Za-z0-9_|,.-]+)$/;
+const KEY = /^(tile\/[a-z0-9_]+\/.|person\/[A-Za-z0-9_|,.-]+(\/(run|idle|sit|hit))?\/(down|up|left|right)\/[0-2]|item\/[A-Za-z0-9_-]+|art\/[A-Za-z0-9_-]+|lib\/[a-z0-9_-]+|assign\/[A-Za-z0-9_|,.-]+|template\/[a-z]+\/[A-Za-z0-9_.]+)$/;
 const PICKEY = '(tile\\/[a-z0-9_]+\\/.|person\\/[A-Za-z0-9_|,.-]+(\\/(run|idle|sit|hit))?\\/(down|up|left|right)\\/[0-2]|item\\/[A-Za-z0-9_-]+|art\\/[A-Za-z0-9_-]+|lib\\/[a-z0-9_-]+)';
 const LINK = new RegExp('^@' + PICKEY + '$'), ASSIGN = /^@person\/[A-Za-z0-9_|,.-]+$/;
 const validLink = (k, v) => typeof v === 'string' && (/^assign\//.test(k) ? ASSIGN.test(v) : LINK.test(v));
@@ -18,6 +18,7 @@ keys.forEach(k => {
   if (!KEY.test(k)) say('Odd picture name: ' + k);
   const v = String(D[k]), r = v.split('/');
   if (v.charAt(0) === '@') { if (!validLink(k, v)) say('Bad link for ' + k + ': ' + v); }
+  else if (/^template\//.test(k)) { if (!/^-?\d{1,3}$/.test(v)) say('A template number must be a whole number: ' + k); }
   else if (/^assign\//.test(k)) say('An assignment must be a link: ' + k);
   else if (!/^[.0-9a-f/]+$/.test(v) || !r.every(x => x.length === r[0].length)) say('Bad rows for ' + k);
 });

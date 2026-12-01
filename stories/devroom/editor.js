@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   const G = window.G, C = G.C;
-  const E = G.editor = { on: false };
+  const E = G.editor = { on: false, sub: false };        // sub: a screen of its own (tune.js) is open on top
 
   /* ---------------- what we are working on ---------------- */
   const work = {}, base = {}, thumbs = {}, pending = {};      // key -> grid being edited / its rows when opened or last saved / small picture / rows just sent
@@ -47,12 +47,12 @@
   function loadCat(i) {
     const s = stories[i];
     if (s.dynamic || s.cat || s.busy) return;
-    if (s.id === (G.story && G.story.id)) { s.cat = G.catalog(); return; }
+    if (s.id === (G.story && G.story.id)) { s.cat = G.catalog(); s.win = window; return; }
     s.busy = true;
     const f = document.createElement('iframe');
     f.style.cssText = 'position:fixed;left:-9999px;top:0;width:320px;height:288px;border:0;visibility:hidden';
     const fail = why => { if (!s.cat) { s.err = why; s.busy = false; } };
-    f.onload = () => { try { s.cat = f.contentWindow.G.catalog(); s.busy = false; } catch (e) { fail('CANNOT LIST'); } };
+    f.onload = () => { try { s.win = f.contentWindow; s.cat = f.contentWindow.G.catalog(); s.busy = false; } catch (e) { fail('CANNOT LIST'); } };
     setTimeout(() => fail('TOOK TOO LONG'), 12000);
     f.src = s.page + '?catalog=1'; document.body.appendChild(f);          // kept for the whole visit: the pictures are painted by that page's own code
   }
@@ -199,7 +199,7 @@
       if (d) G.DRAWN[s.k] = d; else delete G.DRAWN[s.k];
       any = true;
     });
-    if (any) { G.forgetPainted(); if (E.on) settle(); }
+    if (any) { G.forgetPainted(); if (E.on) settle(); if (E.tuneRefresh) E.tuneRefresh(); }
   };
 
   /* ---------------- the menus ---------------- */
@@ -346,12 +346,13 @@
   }
   async function browseMenu() {
     const items = list(), e = items[Math.min(sel, items.length - 1)], who = focus === 2 && isPerson(e);
-    const rows = [['twins', 'FIND TWINS (SHARE ART)']];
+    const rows = [['twins', 'FIND TWINS (SHARE ART)'], ['tune', 'TEMPLATES...']];
     if (who) rows.push(['assign', (G.DRAWN['assign/' + e.id] ? 'WEARS ' + nice(G.DRAWN['assign/' + e.id]).toUpperCase() + '...' : 'ASSIGN ' + e.label.slice(0, 10) + '...')]);
     rows.push(['leave', 'LEAVE PAINTER'], ['back', 'BACK']);
     const i = await G.ask(rows.map(r => r[1]), { x: 20, y: 30, w: 130 });
     const id = i < 0 ? 'back' : rows[i][0];
     if (id === 'twins') await findTwins();
+    else if (id === 'tune') await E.tune();
     else if (id === 'assign') await assignMenu(e);
     else if (id === 'leave') { if (await leave()) E.on = false; }
   }
@@ -437,16 +438,16 @@
       else if (b === 'MENU') modal(menu);
     } else if (inside(x, y, 0, 0, 160, 11)) { view = 'browse'; }
   }
-  function onDown(e) { if (!E.on || G.listUI) return; e.preventDefault(); const [x, y] = at(e); try { G.cv.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } tap(x, y); }
+  function onDown(e) { if (!E.on || E.sub || G.listUI) return; e.preventDefault(); const [x, y] = at(e); try { G.cv.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ } tap(x, y); }
   function onMove(e) {
-    if (!E.on || !dragging || view !== 'draw' || G.listUI) return;
+    if (!E.on || E.sub || !dragging || view !== 'draw' || G.listUI) return;
     const [x, y] = at(e), gb = layout;
     if (!inside(x, y, gb.x, gb.y, gb.w * gb.cs, gb.h * gb.cs)) return;
     cx = Math.floor((x - gb.x) / gb.cs); cy = Math.floor((y - gb.y) / gb.cs); if (tool === 'PEN') useTool(cx, cy, true);
   }
   const onUp = () => { dragging = false; };
   const onKey = e => {                                                                                  // extra keys: [ and ] pick colors, E is clear, U undoes, V flips
-    if (!E.on || view !== 'draw' || G.listUI || e.metaKey || e.ctrlKey) return;
+    if (!E.on || E.sub || view !== 'draw' || G.listUI || e.metaKey || e.ctrlKey) return;
     const k = e.key;
     if (k === '[') nextColor(-1); else if (k === ']') nextColor(1);
     else if (k === 'e' || k === 'E') color = -1; else if (k === 'u' || k === 'U') doUndo(); else if (k === 'v' || k === 'V') flip();
@@ -466,5 +467,6 @@
       G.input.clear();
     }
   };
+  E.api = { stories, catOf, loadCat, waitCat, put };                   // for the Templates screen (tune.js)
   E.state = () => ({ view, si, gi, sel, focus, tool, color, cx, cy, entry: entry && entry.id, ci, dirty: dirty.size, cat: stories.map(s => !!s.cat) });
 })();
