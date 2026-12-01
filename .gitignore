@@ -12,3 +12,7 @@ node_modules/
 *.log
 screenshots/
 tmp/
+
+# Tom's archive of the Survivor set research (pictures and all). Kept on his Mac, not on GitHub.
+survivor_set_archive/
+survivor_set_archive*.tar.gz

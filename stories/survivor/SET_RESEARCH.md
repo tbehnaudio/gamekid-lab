@@ -582,6 +582,114 @@ Boat trips, centre to centre, in tiles: Mana to Tavua 6,509; Mana to Monuriki 10
 - Build order that fits: one camp first (Tavua north-east: beach, pier, bush, camera camp), then Mana's
   south-east end, then boats.
 
+## 14. Heights (2026-12-01)
+
+Tom asked for the land heights of all six islands and the sandbank, and the sea floor near shore where any
+data exists. The result is `set_heights.json`: a grid of heights in metres, one number for every 12 m square,
+on the same origin and scale as `set_world.json`. There is a picture of each island in the archive
+(`pictures/heights/`), with a contour line every 10 m.
+
+### Where the numbers come from
+- **SRTM** (NASA's radar survey from the Space Shuttle, a height about every 30 m). Read two ways: through the
+  open Mapzen terrain tiles (the full grid), and through the OpenTopoData service (spot checks). The two agree
+  to about 1 m, as they should: it is the same survey.
+- **ASTER** (a separate satellite survey, also about every 30 m), through OpenTopoData. This is the real second
+  source. Checked at 8 points on every island, 48 in all.
+- **Published peaks** (Wikipedia): Monuriki 178 m "in the south-east", Yanuya 104 m, Mana 70 m. Nothing published
+  was found for Tavua, Monu or Yadua.
+- **OpenStreetMap:** no peaks with heights. It has lookouts: three on Mana (one exactly on our highest point), one
+  on Monuriki.
+- **The sea:** GEBCO 2020 and ETOPO1, two world sea-floor models, at 81 points across the set.
+
+### How far to trust it
+| Island | Our peak | SRTM | ASTER | Published | Gap between the two surveys | Mean height | Steep (25° or more) | Cliff (40° or more) |
+|---|---|---|---|---|---|---|---|---|
+| Mana | 70 m | 51 m | 37 m | 70 | 8.1 m | 11.4 m | 3.1% | 0.1% |
+| Tavua | 144 m | 143 m | 125 m | none found | 8.0 m | 46.1 m | 24.9% | 0.1% |
+| Yanuya | 104 m | 95 m | 94 m | 104 | 5.0 m | 25.9 m | 25.2% | 5.8% |
+| Monuriki | 178 m | 139 m | 133 m | 178 | 12.6 m | 57.9 m | 69.2% | 23.0% |
+| Monu | 197 m | 200 m | 199 m | none found | 9.1 m | 70.7 m | 53.5% | 11.4% |
+| Yadua | 61 m | 60 m | 45 m | none found | 7.8 m | 25.9 m | 30.3% | 2.1% |
+
+- **Shape of the hills: good.** Two independent surveys put the ridges and peaks in the same places.
+- **Any one height: good to about 10 m.** That is the typical gap between the two surveys. Both measure the
+  top of the trees, not the ground, so forest reads a few metres high.
+- **Sharp tops read low.** A 30 m survey rounds off a crag. Monuriki's model peak is 142 m against a published
+  178 m; Mana's is 52 m against 70 m. **Our call:** where a published peak is higher, the top of the island is
+  lifted to it and the lower slopes are left alone. Monu, Tavua and Yadua have no published figure, so their
+  tops are probably a little low too.
+- **Cliffs are under-counted** for the same reason. The red patches in the pictures are where the model shows
+  40° or steeper. Real sea cliffs (Monuriki's north shore, Yanuya's north shore) are sharper than this shows.
+- **The shore is pinned to sea level by us.** The surveys smear land into the sea. A beach is set at 1.5 to 3 m.
+- **Monuriki's published peak is "in the south-east"; the model's top is nearer the middle.** Not settled.
+- **The sandbank:** no data. Our call: about a metre out of the water.
+
+### What the heights say about the zones
+| Zone | Lowest to highest | Mean | Mean slope |
+|---|---|---|---|
+| Tavua: North-east beach camp | 2 to 43 m | 7 m | 9° |
+| Tavua: North-east beach camp: camera camp | 3 to 7 m | 4 m | 2° |
+| Tavua: North-east beach camp: boat landing | 2 to 2 m | 2 m | 6° |
+| Tavua: South-east beach camp | 2 to 36 m | 8 m | 12° |
+| Tavua: South-east beach camp: camera camp | 15 to 78 m | 50 m | 22° |
+| Tavua: South-east beach camp: boat landing | 2 to 2 m | 2 m | 5° |
+| Tavua: South beach camp | 2 to 33 m | 9 m | 10° |
+| Tavua: South beach: clearing in the forest | 37 to 66 m | 51 m | 23° |
+| Tavua: The bush between the camps | 6 to 121 m | 65 m | 21° |
+| Tavua: West shore settlement | 2 to 7 m | 3 m | 1° |
+| Monuriki: South-west beach camp | 2 to 70 m | 24 m | 24° |
+| Monuriki: South-west beach camp: camera camp | 47 to 163 m | 109 m | 38° |
+| Monuriki: South-west beach camp: boat landing | 13 to 30 m | 22 m | 32° |
+| Monuriki: East sand point | 2 to 41 m | 8 m | 13° |
+| Monu: Long east beach | 2 to 65 m | 23 m | 31° |
+| Monu: South-west beach camp | 2 to 59 m | 20 m | 29° |
+| Monu: North-east beach | 2 to 36 m | 13 m | 23° |
+| Yanuya: West beach | 2 to 43 m | 11 m | 12° |
+| Yadua: Yadua (Nautanivono) | 2 to 61 m | 26 m | 21° |
+| Yadua: Yadua: the sand triangle | 2 to 9 m | 3 m | 12° |
+| Mana: The sandbank east of Mana | 0 to 1 m | 1 m | 0° |
+| Mana: Tribal Council (west end) | 2 to 9 m | 7 m | 4° |
+| Mana: The oval (south-east end) | 3 to 5 m | 4 m | 2° |
+| Mana: Challenge pad A | 4 to 7 m | 6 m | 4° |
+| Mana: Challenge pad B | 4 to 6 m | 5 m | 3° |
+| Mana: Challenge pad C | 2 to 5 m | 4 m | 4° |
+| Mana: Challenge field | 2 to 21 m | 7 m | 4° |
+| Mana: Cross Viewpoint hill | 10 to 70 m | 40 m | 20° |
+| Mana: Challenge beach | 2 to 28 m | 8 m | 10° |
+| Mana: Butterfly Reef | 0 to 0 m | 0 m | 0° |
+| Mana: North point set | 2 to 26 m | 14 m | 13° |
+| Mana: North pier | 2 to 2 m | 2 m | 4° |
+| Mana: Challenge beach pier | 2 to 2 m | 2 m | 10° |
+| Mana: Resort: base camp | 2 to 32 m | 9 m | 5° |
+| Mana: Village | 2 to 19 m | 6 m | 5° |
+| Mana: Airstrip: production yard | 4 to 8 m | 6 m | 2° |
+| Mana: Beach challenge (north shore, west end) | 2 to 6 m | 3 m | 5° |
+| Mana: The Sanctuary | 2 to 8 m | 4 m | 6° |
+| Mana: Mountain challenge view | 13 to 23 m | 20 m | 10° |
+| Mana: Helipad | 2 to 11 m | 5 m | 16° |
+
+Worth knowing:
+- **Mana is nearly flat** (mean 11.4 m) except Cross Viewpoint hill. That is why the challenges are there.
+- **Monuriki and Monu are steep all over** (69.2% and 53.5% steep). Their camps are a strip of beach under a wall of hill.
+- **Tavua** has a spine of hills to about 144 m with the three camp beaches round its foot. The bush between
+  the north-east and south-east camps climbs to about 120 m: a real wall.
+- **Our guessed camera camp on Monuriki sits on a steep hillside.** It should move down to the flat behind the
+  beach when that camp is built. The Tavua south clearing is at about 50 m up, on a slope: more likely a
+  lookout or a relay than a camp.
+
+### The sea
+- GEBCO puts the floor between the islands at about 40 m (deepest 88 m); ETOPO1 says about 19 m (deepest 62 m).
+  They disagree by tens of metres and neither can see a reef. Treat as rough: **a shallow shelf, 20 to 90 m.**
+- Nothing open gives depths on the reef flats or in the lagoons. **Our call:** reef flat half a metre, lagoon
+  1 to 4 m, a drop to about 10 m at the reef edge, then the shelf. The reef flat shapes are the traced ones in
+  `set_outlines.json`.
+
+### Not done
+- No nautical chart was read (the charts for these waters are not open data). That is the one source that
+  would give real depths.
+- No photos or visitor accounts were used for cliffs. The pictures in the archive show them, but nobody has
+  measured one.
+
 ## Sources
 
 - OpenStreetMap (shorelines, beaches, reef, rock, buildings, tracks; read 2026-12-01). Data is by OpenStreetMap contributors and must be credited where used.
@@ -620,3 +728,6 @@ Boat trips, centre to centre, in tiles: Mana to Tavua 6,509; Mana to Monuriki 10
 - TVLine, the Dream Team: https://www.tvline.com/2165273/survivor-50-dream-team-challenge-testing-producing-john-kirhoffer/
 - OpenStreetMap (shorelines, beaches, piers, paths): https://www.openstreetmap.org/ (c) OpenStreetMap contributors
 - Google Maps, place pins and satellite picture (looked at 2026-12-01): https://www.google.com/maps/search/Survivor/@-17.645,177.085,13z
+- Mapzen terrain tiles (open data on AWS; SRTM for this area): https://registry.opendata.aws/terrain-tiles/
+- OpenTopoData (SRTM 30 m, ASTER 30 m, GEBCO 2020, ETOPO1): https://www.opentopodata.org/
+- Wikipedia, Monuriki (178 m) and Yanuya (104 m): https://en.wikipedia.org/wiki/Monuriki , https://en.wikipedia.org/wiki/Yanuya

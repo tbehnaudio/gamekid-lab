@@ -315,10 +315,42 @@ demo is untouched. The real set keeps its own save.
 cut scenes, other players. You cannot swim, so the sea is crossed with the BOAT menu.
 
 **Where it comes from, in order.** Change the first; run the tools; never edit the later ones by hand.
-1. Research and zones: `SET_RESEARCH.md`, `set_zones.json`, `set_outlines.json`.
+1. Research, zones and heights: `SET_RESEARCH.md`, `set_zones.json`, `set_outlines.json`, `set_heights.json`. The
+   tools that make them are in `tools/survivor_set/` (Python).
 2. The same in tiles: `set_world.json`.
 3. The chart the game reads: `set_chart.js`, drawn by `node tools/survivor_set_chart.js` (it has `--check`).
 4. `world.js` grows the chart into tiles, as it does for the test island.
+
+## Tom's idea: a true isometric version (2026-12-01; an idea, not a decision)
+
+Tom's words, in short:
+- The top-down three-quarter 8-bit game **stays the first version**.
+- With this map and this level of detail, a **true isometric open-world version** could be a second version or
+  a later season.
+- **All the plumbing stays the same and is ported over:** the schedule builder, the zones, the host and crew
+  tools, hiding idols and advantages.
+- Isometric could make **idol hunting more immersive**. With platforms and height, **the mini-games could happen
+  in the real locations in the world** instead of in separate little worlds.
+
+Why the map data was archived first: everything about the set is kept in real metres and longitude and
+latitude (`set_outlines.json`, `set_zones.json`, `set_heights.json`), not in the tiles of one way of drawing. So
+a top-down game and an isometric game can both be built from it. The full archive, with every picture and
+tool, is the folder `survivor_set_archive` in Tom's gamekid-lab folder on his Mac (not on GitHub: the
+satellite pictures are other people's, and the repo keeps no image files).
+
+*(Claude's notes, nothing decided)*
+- **Carries over as it is:** the base truth (shorelines, zones, heights); the schedule; the games list; the
+  crew's hidden things and their notes; the phone host view; the player-to-host messages; saving.
+- **Has to be rebuilt:** how the world is drawn (every tile needs an isometric picture, and slopes and cliffs
+  need pieces of their own); how the hero moves (up and down slopes, jumping if there is platforming);
+  collision (it becomes 3D: you can be under a ledge); how things are hidden (behind and under, not just on).
+  The engine's present ISO view only tilts a flat map. It has no height. It proves the plumbing, not the world.
+- **What the heights make possible:** lookouts you can really see from; a camp under a wall of hill, as on
+  Monuriki; idols hidden up a crag or under a ledge; challenge courses that use the ground.
+- **Risks:** art is the big one, many times the tile pictures of the flat game, all drawn in code. Height data
+  is good to about 10 m and rounds off cliffs, so anything a player climbs must be shaped by hand. A phone
+  screen shows less in isometric. Two games to keep in step if they share plumbing but not a world.
+- **Open question for Tom:** is the isometric game a separate second game, or a second view of this one?
 
 ## Art pass: real shapes (2026-11-30)
 
@@ -905,3 +937,7 @@ works as a piece by itself.
   are mostly mini-games in their own separate worlds. Idol hunting is in the camp area. He wants the whole
   set blocked out to explore himself; players will see a curated part. All the water is real, with the true
   gaps. Built on branch `tom/survivor-set-world` as `survivor.html?set=1`. See "The real set, blocked out".
+- 2026-12-01: Tom: the map work is the base truth; archive all of it in a folder on his Mac (done:
+  `survivor_set_archive` in the gamekid-lab folder, kept out of GitHub). Heights researched for all six
+  islands (`set_heights.json`, `SET_RESEARCH.md` section 14). His isometric idea is written up as an idea, not
+  a decision ("Tom's idea: a true isometric version").
