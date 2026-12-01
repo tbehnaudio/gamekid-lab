@@ -104,9 +104,18 @@
     }
   }
 
+  /* THE ORDER OF THE MORNING (Tom): the day is a story, so its tasks wait for their turn. First his wife, then the water, and
+     only when she sends him does Noah go to his sons; the loose ewe and the broken gate are theirs to tell him about. Come
+     at a task early and Noah notices it and wonders, but leaves it. Looking at things and finding keepsakes is free at any time. */
+  const sent = f => f.water >= 2;                         // his wife has sent him to see the boys
+  async function notYet(name, early, busy) {
+    await say(F().wife ? busy : early, { name });
+  }
   async function shemTalk() {
     const f = F();
-    if (!f.shem) {
+    if (!sent(f)) {
+      await notYet(NAME.S, 'Morning, Father. Mother was asking for you.', 'The water first, Father. Then I have news of the field.');
+    } else if (!f.shem) {
       await say('The grain is ready. What is left of it.', { name: NAME.S });
       await say('Men stripped the far rows last night. No one stops them.', { name: NAME.S, ref: 'MIC 2:2' });
       await say('We cut what is ours. Nothing more.', { name: NAME.N, ref: 'PROV 16:8' });
@@ -120,7 +129,9 @@
   }
   async function hamTalk() {
     const f = F();
-    if (!f.ham) {
+    if (!sent(f)) {
+      await notYet(NAME.H, 'Father. Mother wants you at the tent.', 'Take Mother her water. Then I must show you the pen.');
+    } else if (!f.ham) {
       if (f.ewe === 2) await say('You already caught her! The gate rail broke last night.', { name: NAME.H });
       else {
         await say('All but one. The gate broke and the old ewe got out.', { name: NAME.H, ref: 'LUKE 15:4' });
@@ -140,7 +151,9 @@
   }
   async function japhethTalk() {
     const f = F();
-    if (!f.japheth) {
+    if (!sent(f)) {
+      await notYet(NAME.J, 'Mother is looking for you, Father.', 'She is waiting on that jar, Father.');
+    } else if (!f.japheth) {
       await say('Good straight wood today.', { name: NAME.J, ref: 'GEN 6:14' });
       await say('There was fighting on the road again.', { name: NAME.J, ref: 'GEN 6:11' });
       await say('There always is now. Stack it dry, son.', { name: NAME.N, ref: 'GEN 6:12' });
@@ -204,6 +217,12 @@
     if (f.ewe === 2 || e.moving || G.mapId !== 'home') return false;
     const dx = e.tx - P.tx, dy = e.ty - P.ty;
     if (Math.abs(dx) + Math.abs(dy) !== 1) return false;
+    if (!sent(f)) return false;                                         // not her turn yet: she only looks at him (eweTalk has his words)
+    if (!f.ham && !f.eweSeen) {                                         // the first time he comes at her, before Ham has told him
+      f.eweSeen = true;
+      G.runScript(async () => { await say('The old ewe, loose. How did she get out?'); await say('Ham keeps the flock. But first, get her home.'); G.eweFlee(); });   // then she moves off, as she will every time
+      return true;
+    }
     for (const [mx, my] of [[dx, dy], [dy, dx], [-dy, -dx]]) {          // straight away from Noah, else sideways
       const x = e.tx + mx, y = e.ty + my;
       if (!freeFor(x, y)) continue;
@@ -214,7 +233,13 @@
     return false;                                                       // cornered: she stands, and Z catches her
   };
   async function eweTalk() {
-    if (F().ewe === 2) { await say('The old ewe. She does not look sorry.'); return; }
+    const f = F();
+    if (f.ewe === 2) { await say('The old ewe. She does not look sorry.'); return; }
+    if (!sent(f)) {
+      await say('The old ewe, outside the pen. How did she get out?');
+      await say(f.wife ? 'The water first. Then I will see to her.' : 'She can wait. The morning comes first.');
+      return;
+    }
     await eweHome(true);
   }
 
@@ -326,6 +351,11 @@
   O['home:' + G.GATE.x + ',' + G.GATE.y] = async () => {
     const f = F();
     if (f.gate === 3) { await say('The gate. It will hold.'); return; }
+    if (!sent(f)) {
+      await say('The gate rail, snapped clean through. When did that happen?');
+      await say(f.wife ? 'The water first. Then Ham can tell me.' : 'Ham will know. The morning comes first.');
+      return;
+    }
     if (G.player.ty > G.GATE.y) { await say('Better to mend it from outside the pen.'); return; }
     if (f.ewe < 2) { await say('The rail is snapped. First, the ewe.'); return; }
     if (f.wood <= 0) { await say(f.gate ? 'I need another rail from Japheth\'s stack.' : 'It needs three rails. Japheth has wood by the far trees.'); return; }

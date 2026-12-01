@@ -1689,6 +1689,23 @@
    "sprites": [
     "tile:("
    ]
+  },
+  "data.js:eweTalk|!sent(f)": {
+   "name": "EWE",
+   "event": "TOO EARLY",
+   "chapter": 0,
+   "sprites": [
+    "ewe",
+    "noah"
+   ]
+  },
+  "data.js:obj:home item|!sent(f)": {
+   "name": "PEN GATE",
+   "event": "TOO EARLY",
+   "chapter": 0,
+   "sprites": [
+    "noah"
+   ]
   }
  }
 }

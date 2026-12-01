@@ -19,7 +19,7 @@
          ewe: 0 loose, 2 home. wood: rails in hand. gate: rails fitted (0 to 3). */
       /* Chapter 2 (ch2.js). ch2: 0 not begun, 1 the family knows. cord: Japheth has handed over the cord.
          stakes: corners staked (the first is Japheth's). measured: the four corners close true. */
-      flags: { wife: false, water: 0, shem: false, ham: false, japheth: false, sheaf: 0, done: false, ewe: 0, wood: 0, gate: 0,
+      flags: { wife: false, water: 0, shem: false, ham: false, japheth: false, sheaf: 0, done: false, ewe: 0, eweSeen: false, wood: 0, gate: 0,
                ch2: 0, cord: false, stakes: 1, measured: false,
                /* the wood. edge: sharp blows left. felled: trees down. timber: trunks at the stack. ox: 0 grazing, 1 following, 2 yoked, 3 wandered back to the river (once). feed: Noah has the barley they follow. */
                axe: false, edge: 0, honed: false, dullSaid: false, felled: 0, timber: 0, needOx: false, ox: 0, oxStop: 0, wooded: false,
