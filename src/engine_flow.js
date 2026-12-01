@@ -18,7 +18,7 @@
     G.audio.sfx('select');
     const has = !!G.store.read();
     const items = has ? ['CONTINUE', 'NEW GAME'] : ['NEW GAME'];
-    const i = await G.ask(items, { x: 44, y: 96, w: 72, cancel: false });
+    const i = await G.ask(items, { ui: 'title', cancel: false });
     if (items[i] === 'CONTINUE') await loadGame(); else await newGame();
   }
 

@@ -62,7 +62,7 @@
       while (true) {
         const cur = S.mask();
         const items = ['NO MASK' + (cur ? '' : '*')].concat(MASKS.map(m => m.name + (cur === m.id ? '*' : '')), ['DONE']);
-        const i = await G.ask(items, { x: 62, y: 4, w: 96, rows: items.length, idx });
+        const i = await G.ask(items, { ui: 'ch13', rows: items.length, idx });
         if (i < 0 || i === items.length - 1) break;
         idx = i;
         S.wearMask(i === 0 ? null : MASKS[i - 1].id);

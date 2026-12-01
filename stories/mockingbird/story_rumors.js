@@ -44,7 +44,7 @@
       const slot = R.TWIST[k];
       const opts = slot.opts.slice().sort(() => Math.random() - 0.5);
       B.lines = []; B.menu = null; B.wide = true; B.hint = slot.label;
-      const i = await G.ask(opts.map(o => o.w.toUpperCase()), { x: 2, y: 52, w: 156, rows: 3 });
+      const i = await G.ask(opts.map(o => o.w.toUpperCase()), { ui: 'mb4', rows: 3 });
       if (i < 0) return false;
       picks.push(opts[i]);
     }

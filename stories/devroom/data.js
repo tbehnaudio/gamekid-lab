@@ -50,7 +50,7 @@
     items.push('BACK');
     if (who && who !== me) await say(who + ' is working here (' + st.job + '). It is only a sign; you can still go ahead.');
     else await say(st.name + (who === me ? '. You hold this one.' : '. Nobody has it.'));
-    const i = await G.ask(items, { x: 60, y: 60, w: 80 });
+    const i = await G.ask(items, { ui: 'dr2' });
     if (i === 0) await use();
     else if (i === 1) {
       if (who === me) { await room().release(id).catch(() => {}); G.toast('LEFT ' + st.name); }
@@ -120,7 +120,7 @@
     }
     let idx = 0;
     while (true) {
-      idx = await G.ask(lines(), { x: 2, y: 2, w: 118, rows: 9, idx, cancel: false, preview, side: (i, dir) => { change(i, dir); return lines(); } });
+      idx = await G.ask(lines(), { ui: 'dr3', rows: 9, idx, cancel: false, preview, side: (i, dir) => { change(i, dir); return lines(); } });
       if (idx === DONE) break;
       change(idx, 1);
     }
@@ -145,7 +145,7 @@
     const tune = st.played.join(' ');
     pianoOn = null;
     if (tune.length > 4) {
-      const i = await G.ask(['POST TUNE TO LOG', 'KEEP IT PRIVATE'], { x: 40, y: 60, w: 100 });
+      const i = await G.ask(['POST TUNE TO LOG', 'KEEP IT PRIVATE'], { ui: 'dr4' });
       if (i === 0) { room().say('played: ' + tune); G.toast('POSTED'); }
     }
   }

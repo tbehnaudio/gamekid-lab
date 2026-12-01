@@ -71,7 +71,7 @@
     await say('The water beside the ship heaves up, green and shining. A coil as thick as the mast slides across the deck rail.');
     await say('"Hard to starboard!" That was Drinian. Nobody was sure which way starboard was.', 'DRINIAN');
     let i;
-    do { i = await G.ask(['CUT AT THE COILS', 'ROW HARD AWAY'], { x: 54, y: 64, w: 96, rows: 2, cancel: false }); } while (i < 0);
+    do { i = await G.ask(['CUT AT THE COILS', 'ROW HARD AWAY'], { ui: 'dt3', rows: 2, cancel: false }); } while (i < 0);
     if (i === 0) {
       await say('Caspian and Edmund hacked at the coil. Reepicheep ran up it, sword out, shouting something about honor. The serpent thought better of the whole business.');
       f.water = Math.max(0, f.water - 2);
@@ -91,7 +91,7 @@
   async function landing(isle) {
     const f = F(), P = G.player;
     f.ship = { x: P.tx, y: P.ty };
-    const i = await G.ask(['LAND', 'SAIL ON'], { x: 84, y: 60, w: 72, rows: 2, cancel: false });
+    const i = await G.ask(['LAND', 'SAIL ON'], { ui: 'dt4', rows: 2, cancel: false });
     if (i !== 0) return;
     await G.fadeOut();
     P.style = S.hero.style;
