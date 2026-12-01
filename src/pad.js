@@ -20,16 +20,26 @@
   const coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
   if (!coarse && !/[?&]pad=1\b/.test(location.search)) return;
 
-  const KEY = 'gamekid-lab-pad-v2';
+  const KEY = 'gamekid-lab-pad-v3';      // v3: places are measured inside the free space (below the screen, or beside it), so nothing can land on anything else
   const cv = document.getElementById('screen');
   const old = document.getElementById('pad'); if (old) old.remove();          // the page's plain built-in pad
 
-  /* where each control sits: x, y = its centre as a fraction of the screen's width and height;
-     s = its size as a fraction of the screen's shorter side */
+  /* where each control sits. Nothing is placed on the whole window: everything goes in the FREE SPACE the screen leaves.
+       upright:   one space, below the screen (less a strip down the right edge kept for the CLIP, PIC and gear buttons)
+       sideways:  two spaces, left of the screen ('l') and right of it ('r')
+     x, y = the centre, as a fraction of its space's width and height. s = the size, as a fraction of the space's unit
+     (about its width). The spots were worked out so that every control, every well and every piece seen through the clear
+     case has room of its own: no two overlap, at any window size (tools check this). */
   const DEFAULTS = {
-    portrait:  { dpad: { x: 0.25, y: 0.79, s: 0.44 }, a: { x: 0.79, y: 0.76, s: 0.29 }, b: { x: 0.60, y: 0.90, s: 0.23 }, start: { x: 0.50, y: 0.52, s: 0.15 } },
-    landscape: { dpad: { x: 0.12, y: 0.60, s: 0.44 }, a: { x: 0.89, y: 0.50, s: 0.28 }, b: { x: 0.815, y: 0.84, s: 0.22 }, start: { x: 0.94, y: 0.10, s: 0.13 } }
+    portrait:  { dpad: { x: 0.265, y: 0.585, s: 0.44 }, a: { x: 0.805, y: 0.44, s: 0.29 }, b: { x: 0.60, y: 0.79, s: 0.23 }, start: { x: 0.50, y: 0.07, s: 0.15 } },
+    landscape: { dpad: { p: 'l', x: 0.5, y: 0.605, s: 0.88 }, a: { p: 'r', x: 0.60, y: 0.447, s: 0.62 }, b: { p: 'r', x: 0.34, y: 0.79, s: 0.49 }, start: { p: 'r', x: 0.735, y: 0.058, s: 0.29 } }
   };
+  /* the pieces seen through the clear case: the board with its chip, the speaker, four screw posts (s 0 = a post, a fixed small size) */
+  const INSIDE = {
+    portrait:  [{ c: 'gk-board', x: 0.10, y: 0.09, s: 0.15 }, { c: 'gk-spk', x: 0.90, y: 0.10, s: 0.15 }, { c: 'gk-post', x: 0.34, y: 0.10 }, { c: 'gk-post', x: 0.70, y: 0.10 }, { c: 'gk-post', x: 0.52, y: 0.30 }, { c: 'gk-post', x: 0.05, y: 0.93 }],
+    landscape: [{ c: 'gk-board', p: 'l', x: 0.30, y: 0.16, s: 0.33 }, { c: 'gk-spk', p: 'r', x: 0.235, y: 0.13, s: 0.33 }, { c: 'gk-post', p: 'l', x: 0.76, y: 0.16 }, { c: 'gk-post', p: 'l', x: 0.12, y: 0.93 }, { c: 'gk-post', p: 'r', x: 0.88, y: 0.24 }, { c: 'gk-post', p: 'l', x: 0.88, y: 0.93 }]
+  };
+  const WELL = { dpad: 1.06, a: 1.22, b: 1.22 };       // how much bigger than its control a well is
   const clone = o => JSON.parse(JSON.stringify(o));
   let layouts = clone(DEFAULTS);
   try {
@@ -125,31 +135,32 @@
   const mode = () => (innerWidth > innerHeight ? 'landscape' : 'portrait');
 
   /* ---------- layout: place the screen and the controls ---------- */
+  let spaces = {};                                     // the free spaces as they are now: { one } upright, { l, r } sideways
+  const spaceOf = q => spaces[q.p || 'one'] || spaces.one || spaces.r;
   function layout() {
-    const W = innerWidth, H = innerHeight, m = mode(), short = Math.min(W, H);
+    const W = innerWidth, H = innerHeight, m = mode();
     let w, h;
     if (m === 'portrait') { w = W; h = w * G.H / G.W; if (h > H * 0.56) { h = H * 0.56; w = h * G.W / G.H; } }
     else { h = H; w = h * G.W / G.H; if (w > W * 0.62) { w = W * 0.62; h = w * G.H / G.W; } }
     cv.style.width = Math.floor(w) + 'px'; cv.style.height = Math.floor(h) + 'px';
     document.body.style.justifyContent = m === 'portrait' ? 'flex-start' : 'center';
+    if (m === 'portrait') { const y0 = Math.floor(h) + 12, sw = W - 46, sh = Math.max(60, H - y0); spaces = { one: { x: 0, y: y0, w: sw, h: sh, u: Math.min(sw, sh / 0.86) } }; }
+    else { const pw = Math.max(60, (W - Math.floor(w)) / 2 - 10); const u = Math.min(pw, H * 0.447, (pw - 50) / 0.62); spaces = { l: { x: 0, y: 0, w: pw, h: H, u }, r: { x: W - pw, y: 0, w: pw, h: H, u, strip: { x: W - 48, y: H - 136 } } }; }   // strip: the corner the CLIP, PIC and gear buttons keep
+    const put = (el, q, wide, tall, reach) => {
+      const sp = spaceOf(q), r = (reach || wide) / 2; let x = sp.x + q.x * sp.w; const y = sp.y + q.y * sp.h;
+      if (sp.strip && y + r > sp.strip.y && x + r > sp.strip.x) x = sp.strip.x - r - 2;      // keep clear of the corner buttons
+      el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.width = wide + 'px'; el.style.height = tall + 'px';
+    };
     Object.keys(ctl).forEach(k => {
-      const p = layouts[m][k], el = ctl[k], size = Math.round(p.s * short);
-      el.style.left = (p.x * W) + 'px'; el.style.top = (p.y * H) + 'px';
-      el.style.width = size + 'px'; el.style.height = (k === 'start' ? Math.round(size * 0.5) : size) + 'px';
+      const q = layouts[m][k], el = ctl[k], size = Math.round(q.s * spaceOf(q).u);
+      const ws = WELL[k] ? Math.round(size * WELL[k]) : 0;
+      put(el, q, size, k === 'start' ? Math.round(size * 0.5) : size, ws);
       if (k === 'a' || k === 'b') el.style.fontSize = Math.round(size * 0.4) + 'px';
-      /* upright: nothing may sit on top of the game's screen. On a short window (a phone with its browser bars showing, or the
-         game inside another page) a control that would cover the screen is moved down to just below it. */
       const well = inside.querySelector('[data-w=' + k + ']');            // the pale well seen through the clear case, round this control
-      if (well) { const ws = Math.round(size * (k === 'dpad' ? 1.12 : 1.42)); well.style.width = well.style.height = ws + 'px'; well.style.left = el.style.left; well.style.top = el.style.top; well._k = k; }
-      if (m === 'portrait') { const hh = k === 'start' ? Math.round(size * 0.5) : size, top = p.y * H - hh / 2, floor = Math.floor(h) + 8; if (top < floor) el.style.top = Math.min(H - hh / 2 - 2, floor + hh / 2) + 'px'; }
+      if (well) put(well, q, ws, ws);
     });
-    inside.querySelectorAll('.gk-well').forEach(wl => { const el = ctl[wl._k]; if (el) wl.style.top = el.style.top; });   // a control moved down off the screen takes its well with it
-    /* the board with its chip, the speaker and four screw posts, in the gaps the controls leave */
-    const place = (el, x, y, w, hh) => { el.style.left = (x * W) + 'px'; el.style.top = (y * H) + 'px'; if (w) { el.style.width = Math.round(w * short) + 'px'; el.style.height = Math.round((hh || w) * short) + 'px'; } };
-    const posts = inside.querySelectorAll('.gk-post'), P = m === 'portrait';
-    place(inside.querySelector('.gk-board'), P ? 0.15 : 0.085, P ? 0.955 : 0.19, 0.2, 0.17);
-    place(inside.querySelector('.gk-spk'), P ? 0.88 : 0.935, P ? 0.6 : 0.3, 0.2);
-    [[P ? 0.52 : 0.035, P ? 0.66 : 0.9], [P ? 0.47 : 0.2, P ? 0.97 : 0.93], [P ? 0.08 : 0.79, P ? 0.585 : 0.3], [P ? 0.93 : 0.97, P ? 0.72 : 0.72]].forEach((q, i) => place(posts[i], q[0], q[1]));
+    const bits = inside.querySelectorAll('.gk-board,.gk-spk,.gk-post');
+    INSIDE[m].forEach((q, i) => { const sz = q.s ? Math.round(q.s * spaceOf(q).u) : 16; put(bits[i], q, sz, q.c === 'gk-board' ? Math.round(sz * 0.85) : sz); });
   }
   addEventListener('resize', layout);                 // runs after core.js has sized the screen, so this wins
   addEventListener('orientationchange', () => setTimeout(layout, 60));
@@ -268,8 +279,9 @@
     el.addEventListener('pointermove', e => {
       if (!editing || !drag) return;
       const p = layouts[mode()][k];
-      p.x = Math.max(0.04, Math.min(0.96, drag.px + (e.clientX - drag.x) / innerWidth));
-      p.y = Math.max(0.04, Math.min(0.96, drag.py + (e.clientY - drag.y) / innerHeight));
+      const sp = spaceOf(p);                              // it moves inside its own free space, so it cannot be dragged onto the screen
+      p.x = Math.max(0.04, Math.min(0.96, drag.px + (e.clientX - drag.x) / sp.w));
+      p.y = Math.max(0.04, Math.min(0.96, drag.py + (e.clientY - drag.y) / sp.h));
       layout();
     });
     ['pointerup', 'pointercancel'].forEach(ev => el.addEventListener(ev, () => { drag = null; }));
@@ -281,7 +293,7 @@
     if (act === 'done') return setEditing(false);
     if (act === 'case') return setCase(CASES[(CASES.indexOf(caseNow) + 1) % CASES.length]);
     if (act === 'reset') layouts[m] = clone(DEFAULTS[m]);
-    else if (selected) { const p = layouts[m][selected]; p.s = Math.max(0.08, Math.min(0.7, p.s * (act === 'bigger' ? 1.1 : 1 / 1.1))); }
+    else if (selected) { const p = layouts[m][selected]; p.s = Math.max(0.08, Math.min(1, p.s * (act === 'bigger' ? 1.1 : 1 / 1.1))); }
     layout();
   });
 
