@@ -77,7 +77,7 @@
     }
     seen = true;
     if (!playing) return;
-    const at = G.findTile('J') || AT, sx = at.x * 16 - G.cam.x, sy = at.y * 16 - G.cam.y;
+    const at = (G.findTile && G.findTile('J')) || AT, sx = at.x * 16 - G.cam.x, sy = at.y * 16 - G.cam.y;
     if (sx < -16 || sx > 160 || sy < -24 || sy > 144) return;
     const t = G.tick >> 3, glow = [MT, BT, RO, SK];
     for (let k = 0; k < 7; k++) { G.rect(sx + 3, sy + 7 + k, 1, 1, glow[(t + k) & 3]); G.rect(sx + 13, sy + 7 + k, 1, 1, glow[(t + k + 2) & 3]); }

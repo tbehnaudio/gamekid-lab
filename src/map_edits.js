@@ -17,7 +17,7 @@
   const DIRS = ['down', 'up', 'left', 'right'];
   /* the fields of a design that may be saved: the person fields and the world-template fields. No code (draw, paint, addons) ever goes in the library. */
   G.DESIGN_FIELDS = ['template', 'kind', 'variant', 'w', 'h', 'door', 'wall', 'roof', 'trim', 'wood', 'top', 'cloth', 'leaf', 'light', 'bloom', 'stone', 'water',
-    'hair', 'skin', 'legs', 'shoes', 'hairStyle', 'beard', 'scarf', 'skirt', 'robe', 'vest', 'straps', 'apron', 'kid', 'small', 'hat', 'buff', 'roundHead', 'neckNotch'];
+    'hair', 'skin', 'legs', 'shoes', 'hairStyle', 'beard', 'scarf', 'skirt', 'robe', 'vest', 'straps', 'apron', 'kid', 'small', 'hat', 'buff', 'roundHead', 'neckNotch', 'pic', 'solid'];
   const val = v => v === 'true' ? true : v === 'false' ? false : /^-?\d+$/.test(v) ? parseInt(v, 10) : v;
 
   /* ---- library designs ---- */
@@ -35,6 +35,17 @@
     G.DESIGN_FIELDS.forEach(k => { const v = st[k]; if (v != null && v !== false && typeof v !== 'object' && typeof v !== 'function') out.push(k + '=' + v); });
     return out.length ? out.join(';') : null;
   };
+
+  /* ---- props: a shared picture (lib/<name>) standing in a map as a thing. design/<id> = "template=prop;pic=<name>;solid=true|false".
+     Its feet tile is the bottom-left tile of the picture; solid blocks the bottom row of tiles, otherwise people walk through it. ---- */
+  const propGrid = o => { const r = o && o.pic && G.drawnRows('lib/' + o.pic); return r ? G.rowsToGrid(r) : null; };
+  if (G.defineTemplate) G.defineTemplate('prop', {
+    id: 'prop', version: 1,
+    size: o => { const g = propGrid(o); return g ? [g[0].length, g.length] : [16, 16]; },
+    foot: o => { const g = propGrid(o), w = g ? g[0].length : 16, h = g ? g.length : 16; return { origin: [0, Math.max(0, h - 16)], blocks: o.solid ? Array.from({ length: Math.ceil(w / 16) }, (_, i) => [i, 0]) : [] }; },
+    dirs: ['down', 'up', 'left', 'right'], frames: 1, poses: { walk: [0] }, kinds: [], parts: {}, labels: {},
+    draw(p, dir, f, o) { const g = propGrid(o); if (g) g.forEach((r, y) => r.forEach((c, x) => { if (c >= 0) p.px(x, y, c); })); }
+  });
 
   /* ---- tiles from shared pictures ---- */
   const libTile = id => {                                      // "@lib/name" or "@lib/name!": make the tile from the shared picture (16x16 only)
