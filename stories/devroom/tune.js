@@ -7,8 +7,8 @@
 (function () {
   'use strict';
   const G = window.G, C = G.C, E = G.editor;
-  const POSES = ['walk', 'run', 'idle', 'sit', 'hit'], FACES = ['down', 'left', 'up', 'right'];
-  const SEQ = { walk: [1, 0, 2, 0], run: [1, 2], idle: [0, 0, 0, 0, 0, 1], sit: [0], hit: [0, 1] };   // the frames each pose plays, in order
+  const POSES = ['walk', 'run', 'idle', 'sit', 'hit', 'kick'], FACES = ['down', 'left', 'up', 'right'];
+  const SEQ = { walk: [1, 0, 2, 0], run: [1, 2], idle: [0, 0, 0, 0, 0, 1], sit: [0], hit: [0, 1], kick: [0, 1] };   // the frames each pose plays, in order
   const ROWS = 7, ROW = 9, LX = 2, LY = 13, BUTTONS = ['POSE', 'FACE', 'WHO', 'SAVE', 'MENU'];
 
   let tid = 'person', parts = [], sel = 0, top = 0, focus = 0, pose = 'walk', face = 'down', si = 0, di = 0;
@@ -53,7 +53,7 @@
     if (!cache.has(k)) { const w = s.win && s.win.G ? s.win.G : G; cache.set(k, w.rawSprite(e.style, tid === 'person' ? face : 'down', tid === 'person' ? f : 0, tid === 'person' ? pose : 'walk')); }
     return cache.get(k);
   }
-  const frameNow = () => { const q = SEQ[pose], step = pose === 'run' || pose === 'hit' ? 3 : 4; return q[(G.tick >> step) % q.length]; };
+  const frameNow = () => { const q = SEQ[pose], step = pose === 'run' || pose === 'hit' || pose === 'kick' ? 3 : 4; return q[(G.tick >> step) % q.length]; };
 
   function arrows(label, x, y, w, on) {
     G.rect(x, y, w, 10, on ? C.AM : C.PW); G.text('<', x + 2, y + 1, C.IN); G.text('>', x + w - 8, y + 1, C.IN);

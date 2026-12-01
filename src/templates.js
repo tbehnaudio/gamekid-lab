@@ -81,8 +81,9 @@
     },
     /* poses: which frames each has. walk is the original (0 standing, 1 and 2 the two steps); run is walk at speed,
        drawn leaning, arms pumping and a wider stride; idle is standing (frame 1 blinks); sit is seated; hit swings a
-       fist (frame 0 winds up, frame 1 strikes). The first draft of run, sit and hit: refine them here or by hand. */
-    poses: { walk: [0, 1, 2], run: [1, 2], idle: [0, 1], sit: [0], hit: [0, 1] },
+       fist (frame 0 winds up, frame 1 strikes); kick lifts a knee (frame 0), then the leg shoots out (frame 1).
+       The first draft of run, sit, hit and kick: refine them here or by hand. */
+    poses: { walk: [0, 1, 2], run: [1, 2], idle: [0, 1], sit: [0], hit: [0, 1], kick: [0, 1] },
     labels: {                                                  // the names the painter's Templates screen shows (short: they must fit a phone)
       'headTop.adult': 'ADULT TOP', 'headTop.kid': 'KID TOP', 'headTop.small': 'SMALL TOP', headToBody: 'HEAD>BODY',
       torsoX: 'TORSO X', torsoW: 'TORSO W', waistRow: 'WAIST', beltRow: 'BELT', footRow: 'FEET ROW',
@@ -93,7 +94,7 @@
       pose = pose || 'walk';
       const P = G.partsOf('person');
       const small = !!o.small, kid = !!o.kid || small;
-      const sit = pose === 'sit', run = pose === 'run', hit = pose === 'hit', blink = pose === 'idle' && f === 1;
+      const sit = pose === 'sit', run = pose === 'run', hit = pose === 'hit', kick = pose === 'kick', blink = pose === 'idle' && f === 1;
       let top = small ? P.headTop.small : (kid ? P.headTop.kid : P.headTop.adult);
       if (sit) top += small ? 1 : (kid ? 2 : 3);                 // seated: the head comes down
       const hair = o.hair == null ? WN : o.hair, skin = o.skin == null ? PE : o.skin, cloth = o.cloth == null ? PW : o.cloth;
@@ -106,7 +107,8 @@
       const wr = sit ? P.waistRow + 1 : P.waistRow, belt = sit ? P.beltRow + 1 : P.beltRow;
       const skTop = sit ? P.skirtTop + 1 : P.skirtTop, skH = sit ? P.skirtH - 1 : P.skirtH;
       // running leans the body a dot toward where it is heading; everything above the legs shifts with it
-      const ox = run && side ? (L ? -1 : 1) : 0;
+      // kicking leans it a dot the other way, back from the leg that is out
+      const ox = side ? (run ? (L ? -1 : 1) : (kick && f === 1 ? (L ? 1 : -1) : 0)) : 0;
       const bp = ox ? { rect: (x, y, w, h, c) => p.rect(x + ox, y, w, h, c), px: (x, y, c) => p.px(x + ox, y, c) } : p;
       // feet: both down when standing, one at a time when walking
       const fx = side ? P.legXSide : P.legX;
@@ -118,6 +120,8 @@
         if (!o.skirt) { p.rect(lx, wr, 2, fr - wr - lift, legs); p.rect(rx, wr, 2, fr - wr - (f === 2 ? 1 : 0), legs); }
         if (f !== 2) p.rect(lx, fr, 2, 1, shoe); else p.rect(lx, fr - 1, 2, 1, shoe);
         if (f !== 1) p.rect(rx, fr, 2, 1, shoe); else p.rect(rx, fr - 1, 2, 1, shoe);
+      } else if (kick) {                                       // one foot stays down; the kicking leg is drawn further on, over the body
+        p.rect(side ? (L ? fx[1] : fx[0]) : fx[0], fr, 2, 1, shoe);
       } else {
         if (f !== 2) p.rect(fx[0], fr, 2, 1, shoe);
         if (f !== 1) p.rect(fx[1], fr, 2, 1, shoe);
@@ -130,13 +134,24 @@
         if (dir === 'down') { bp.px(7, wr, IN); bp.px(8, wr + 1, IN); }
       } else {                                                 // shirt, belt and two legs
         bp.rect(tx, by, tw, (sit ? wr + 1 : fr) - by, IN); bp.rect(tx + 1, by, tw - 2, wr - by, cloth);
-        if (!sit && !run) { p.rect(P.legX[0], wr, 2, fr - wr, legs); p.rect(P.legX[1], wr, 2, fr - wr, legs); }
+        if (!sit && !run && !kick) { p.rect(P.legX[0], wr, 2, fr - wr, legs); p.rect(P.legX[1], wr, 2, fr - wr, legs); }
         if (trim != null) bp.rect(5, belt, 6, 1, trim);
       }
       if (dir === 'down') {
         if (o.vest) bp.rect(7, by, 2, 11 - by, o.vest === true ? CR : o.vest);
         if (o.straps) { bp.rect(6, by, 1, 2, IN); bp.rect(9, by, 1, 2, IN); }
         if (o.apron) bp.rect(6, by + 1, 4, Math.max(1, 12 - by), CR);
+      }
+      if (kick) {                                              // the standing leg, then the kicking one: knee up (frame 0), then straight out (frame 1)
+        const stand = side ? (L ? fx[1] : fx[0]) : fx[0], kx = side ? (L ? fx[0] : fx[1]) : fx[1];
+        if (!o.skirt) p.rect(stand, wr, 2, fr - wr, legs);
+        if (side && f === 1) {                                 // out to the side we face: the leg and foot reach past the body
+          const x0 = L ? 0 : kx, lx = L ? 3 : kx, sx = L ? 1 : kx + 4;
+          p.rect(x0, wr, kx + 2 - x0 + (L ? 0 : 5), 3, IN); p.rect(L ? 0 : 12, wr - 1, 4, 1, IN);
+          p.rect(lx, wr, L ? kx + 2 - 3 : 4, 2, o.skirt ? cloth : legs); p.rect(sx, wr, 2, 2, shoe);
+        } else if (side) { p.rect(L ? kx - 1 : kx, wr, 3, 2, o.skirt ? cloth : legs); p.rect(L ? kx + 1 : kx - 1, wr + 2, 2, 1, shoe); }   // the knee up, the foot tucked under
+        else if (f === 0 || dir === 'up') { if (!o.skirt) p.rect(kx, wr, 2, 1, legs); p.rect(kx, wr + 1, 2, 1, shoe); }                    // lifted (and from behind, the kick goes away from us)
+        else { p.rect(kx - 2, wr, 6, 3, IN); p.rect(kx - 1, wr, 4, 2, shoe); }                                                             // from the front: the sole of the foot, coming at us
       }
       // hands: hanging at the sides; pumping when running; a fist swinging when hitting
       if (hit) {
@@ -182,7 +197,7 @@
     }
   });
   /* The pose to show for something standing in the world: { pose, f }. The engine calls this for every character.
-     A story can force a pose by setting  entity.pose  ('run' 'idle' 'sit' 'hit'; set it back to null to let the engine choose),
+     A story can force a pose by setting  entity.pose  ('run' 'idle' 'sit' 'hit' 'kick'; set it back to null to let the engine choose),
      and may set  entity.poseFrame  to hold one frame. Automatic: moving at a run (hold B) shows run, moving otherwise shows
      walk, standing still shows idle (a slow blink, out of step from one character to the next). Styles with their own
      draw() only ever show walking. */
@@ -196,7 +211,7 @@
     let f;
     if (e.poseFrame != null) f = e.poseFrame;
     else if (pose === 'walk' || pose === 'run') f = walkF || (pose === 'run' ? 1 : 0);
-    else if (pose === 'hit') f = (G.tick >> 3) & 1;
+    else if (pose === 'hit' || pose === 'kick') f = (G.tick >> 3) & 1;
     else if (pose === 'sit') f = 0;
     else f = ((G.tick + ((e.tx || 0) * 37 + (e.ty || 0) * 91)) % 200) < 6 ? 1 : 0;     // idle: a blink every few seconds
     return { pose, f };
