@@ -217,6 +217,7 @@
     try {
       while (res === undefined) {
         await G.frame(); const b = G.input.pop(), n = cur().length;
+        if (V) V.gridName = sources[si].name;
         if (pick != null) { res = { source: si, item: cur()[pick], at: { si, sel } }; break; }
         if (b === 'b') res = null;
         else if (b === 'a') { if (focus === 0) focus = 1; else if (n) res = { source: si, item: cur()[sel], at: { si, sel } }; }
@@ -258,7 +259,14 @@
       const ppl = cat.filter(e => e.group === 'PEOPLE' && e.style && G.designRecord(e.style)).map(e => mk(s, e));
       if (ppl.length) who.push({ name: 'PEOPLE: ' + s.name.slice(0, 14), items: ppl });
     }
-    out.push({ name: 'FURNITURE, HOUSES, PLANTS', items: world }, { name: 'LIBRARY', items: lib }, ...who);
+    /* pictures: the shared ones (painter's lib/), and every story's tiles and items, which become shared pictures the moment you use one */
+    const pics = Object.keys(G.DRAWN).filter(k => /^lib\//.test(k) && G.drawnRows(k) && k.length - 4 <= 16).sort()
+      .map(k => ({ kind: 'pic', name: k.slice(4), label: k.slice(4).toUpperCase(), pic: () => G.drawnCanvas(G.DRAWN[k]) }));
+    const raws = (s, grp) => (E.api.catOf(s) || []).filter(e => e.group === grp && e.cells && e.cells[0] && e.cells[0].raw)
+      .map(e => ({ kind: 'raw', story: s, label: (e.label || e.id), pic: () => { try { return e.cells[0].raw(); } catch (x) { return G.makeCanvas(8, 8).c; } } }));
+    const tiles = stories().map(s => ({ name: 'TILES: ' + s.name.slice(0, 14), items: raws(s, 'TILES') })).filter(x => x.items.length);
+    const things = []; stories().forEach(s => raws(s, 'ITEMS').forEach(i => { i.label = i.label + ' (' + s.name.slice(0, 8) + ')'; things.push(i); }));
+    out.push({ name: 'FURNITURE, HOUSES, PLANTS', items: world }, { name: 'LIBRARY', items: lib }, { name: 'SHARED PICTURES', items: pics }, ...who, ...tiles, { name: 'ITEMS: ALL STORIES', items: things });
     return out;
   }
   async function chooseThing() {
@@ -266,6 +274,20 @@
     const src = await thingSources(), r = await grid('CHOOSE A THING', src, V.thingAt);
     if (!r) return; V.thingAt = r.at;
     let it = r.item;
+    if (it.kind === 'pic' || it.kind === 'raw') {                // a picture becomes a prop: shared picture first (if it only lives in a story), then a library design pointing at it
+      let name = it.name;
+      if (it.kind === 'raw') {
+        const g = G.canvasToGrid(it.pic()); if (!g.some(r => r.some(c => c >= 0))) { G.toast('THAT PICTURE IS EMPTY'); return; }
+        const rows = G.gridToRows(g); let h = 2166136261; for (const ch of rows) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+        name = (it.story.id || 'story').replace(/[^a-z0-9]/g, '').slice(0, 6) + '-' + (h >>> 0).toString(16).slice(0, 6);
+        if (G.drawnRows('lib/' + name) !== rows) { if (G.drawnRows('lib/' + name)) { G.toast('NAME TAKEN'); return; } E.api.put('lib/' + name, rows); G.toast('ADDED TO THE LIBRARY: ' + name.toUpperCase()); }
+      }
+      V.hide = true; const j = await G.boxMenu(['WALK THROUGH IT', 'IT BLOCKS THE WAY', '-', 'BACK'], { title: it.label.slice(0, 22) }); V.hide = false;
+      if (j !== 0 && j !== 1) return;
+      const did = name + (j ? '-b' : '-w'); if (!G.DRAWN['design/' + did]) E.api.put('design/' + did, 'template=prop;pic=' + name + ';solid=' + (j ? 'true' : 'false'));
+      const st = G.libStyle(did); if (!st) { G.toast('THAT PICTURE CANNOT BE USED'); return; }
+      V.thing = { libId: did, style: st, label: it.label.replace(/ \(.*/, '').slice(0, 9) }; return;
+    }
     if (!it.libId) {                                             // lives only in a story: publish to the library, then use that
       const rec = G.designRecord(it.style);
       let id = G.libDesignIds().find(k => G.DRAWN['design/' + k] === rec);
@@ -379,7 +401,7 @@
   }
 
   G.mapTable = {
-    state: () => V && { thing: V.thing && V.thing.libId, brush: V.brush, id: V.id, mode: V.mode, cur: V.cur, carry: V.carry, ed: V.ed, dirty: V.dirty },
+    state: () => V && { grid: V.gridName, thing: V.thing && V.thing.libId, brush: V.brush, id: V.id, mode: V.mode, cur: V.cur, carry: V.carry, ed: V.ed, dirty: V.dirty },
     async run() {
       const list = stories();
       while (true) {
