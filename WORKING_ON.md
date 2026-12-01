@@ -6,7 +6,6 @@ Add a line when you begin, delete it when your branch is merged.
 | Who | Branch | Files / area | Started |
 |-----|--------|--------------|---------|
 | (example) Tom | tom/audio-tweaks | src/audio.js | 2026-11-28 |
-| Tom | tom/noah-keepsakes | stories/noah (keepsakes as items; clay bank; three-quarter hearth, ovens and tents) | 2026-12-01 |
 
 Rules of thumb:
 - Two people in the same file is fine if you touch different parts. Say so in the Area column.
