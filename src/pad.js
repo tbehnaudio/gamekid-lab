@@ -4,7 +4,7 @@
    Movement LOOKS like a plain cross D-pad, the kind on an old handheld, and the buttons look and move like real
    ones: they sit proud of the case and sink when pressed. Underneath, the D-pad is still a thumb stick, so press
    and hold works as before; a faint ghost of the stick shows under the thumb only while it is down. The cross
-   is one piece and tips toward whatever is pressed (nothing lights up): up, down, left, right, or two at once on a slant (in a story that walks eight ways).
+   is one flat piece that rocks toward whatever is pressed (shown with light and its edge, never bent): up, down, left, right, or two at once on a slant (in a story that walks eight ways).
    The stick is a floating one: it centres itself wherever the thumb comes down, so nothing happens
    until the thumb actually pushes. A gentle push strolls, a full push goes at the usual pace. It holds
    its direction and its pace until the thumb clearly means something else, so a wobble does nothing.
@@ -78,28 +78,44 @@
     '.gk-round{border-radius:50%}',
     '.gk-pill{border-radius:999px;font-size:11px;background:linear-gradient(#4a4a51,#3a3a40 55%,#2c2c31);box-shadow:0 4px 0 #1a1a1e,0 6px 4px rgba(60,80,0,.4),inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 0 rgba(0,0,0,.25)}',
     '.gk-pill.on{transform:translate(-50%,calc(-50% + 3px));box-shadow:0 1px 0 #1a1a1e,inset 0 1px 0 rgba(255,255,255,.1)}',
-    /* the D-pad: ONE piece, a cross, like a real handheld's. Nothing lights up: the whole piece tips toward what is pressed,
-       and the side that goes down falls into shade. */
-    '.gk-stick{border-radius:50%}',
+    /* the D-pad: ONE flat piece, a cross, that ROCKS on its middle like a real one. It is never bent or tipped in fake 3D
+       (that looked wrong). The rock is shown the way it looks from straight above: the pad slides 2 dots toward the side
+       pressed; that side goes into shade and its edge gets thinner (it went down); the opposite side catches the light and
+       its edge gets thicker (it came up). A soft click on each press. The numbers were tuned in a little test lab (Tom). */
+    '.gk-stick{border-radius:50%;--nx:0px;--ny:0px}',
     '.gk-stick>*{pointer-events:none}',
-    '.gk-tip{position:absolute;left:8%;top:8%;width:84%;height:84%;' +
-      'filter:drop-shadow(0 6px 0 #1a1a1e) drop-shadow(0 5px 5px rgba(60,80,0,.5));' +
-      'transform:perspective(220px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .07s ease-out}',
-    '.gk-cross{position:absolute;left:0;top:0;width:100%;height:100%;background:linear-gradient(#4f4f57,#3a3a40 55%,#303036);' +
-      'clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%)}',
+    '.gk-stick.d-left{--nx:-2px}.gk-stick.d-right{--nx:2px}.gk-stick.d-up{--ny:-2px}.gk-stick.d-down{--ny:2px}',
+    '.gk-dish{position:absolute;left:0;top:1.5%;width:100%;height:100%;border-radius:50%;background:rgba(0,0,0,.10);' +                // a shallow round dish in the case
+      'box-shadow:inset 0 3px 3px rgba(0,0,0,.28),inset 0 -2px 2px rgba(255,255,255,.35),0 1px 0 rgba(255,255,255,.35)}',
+    'html.gk-clear .gk-dish{display:none}',                                                                                           // the clear case shows a well there instead
+    '.gk-tip{position:absolute;left:10%;top:10%;width:80%;height:80%}',
+    '.gk-x{clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%)}',
+    '.gk-soft{position:absolute;left:0;top:6px;width:100%;height:100%;background:rgba(0,0,0,.35);filter:blur(5px)}',
+    /* the pad\'s edge, in pieces, so one side can stand taller than the other: --h is how many dots of edge show */
+    '.gk-lip{position:absolute;background:#0e0e10;--h:5px;transform:translate(var(--nx),calc(var(--ny) + var(--h)));transition:transform .045s ease-out}',
+    '.gk-lip[data-d=left]{left:0;top:33%;width:33%;height:34%}.gk-lip[data-d=right]{right:0;top:33%;width:33%;height:34%}',
+    '.gk-lip[data-d=down]{left:33%;top:67%;width:34%;height:33%}.gk-lip[data-d=mid]{left:33%;top:0;width:34%;height:67%}',
+    '.gk-stick.d-left .gk-lip[data-d=left],.gk-stick.d-right .gk-lip[data-d=right],.gk-stick.d-down .gk-lip[data-d=down]{--h:2px}',
+    '.gk-stick.d-right .gk-lip[data-d=left],.gk-stick.d-left .gk-lip[data-d=right],.gk-stick.d-up .gk-lip[data-d=down]{--h:7px}',
+    '.gk-stick.d-up .gk-lip[data-d=mid],.gk-stick.d-down .gk-lip[data-d=mid],.gk-stick.d-left .gk-lip[data-d=mid],.gk-stick.d-right .gk-lip[data-d=mid]{--h:3px}',
+    '.gk-cross{position:absolute;left:0;top:0;width:100%;height:100%;background:linear-gradient(#4f4f57,#3a3a40 55%,#303036);transform:translate(var(--nx),var(--ny));transition:transform .045s ease-out}',
     '.gk-cross em{position:absolute;left:41%;top:41%;width:18%;height:18%;border-radius:50%;background:#2c2c31;box-shadow:inset 0 2px 0 rgba(0,0,0,.45)}',
     '.gk-cross b{position:absolute;border:6px solid transparent;opacity:.75}',
     '.gk-cross b[data-d=up]{left:50%;top:9%;margin-left:-6px;border-bottom-color:#17171a;border-top:0}',
     '.gk-cross b[data-d=down]{left:50%;bottom:9%;margin-left:-6px;border-top-color:#17171a;border-bottom:0}',
     '.gk-cross b[data-d=left]{top:50%;left:9%;margin-top:-6px;border-right-color:#17171a;border-left:0}',
     '.gk-cross b[data-d=right]{top:50%;right:9%;margin-top:-6px;border-left-color:#17171a;border-right:0}',
-    '.gk-cross s{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity .07s}',                      // the shade on the side that is down
-    '.gk-stick.d-up{--rx:15deg}.gk-stick.d-down{--rx:-15deg}.gk-stick.d-left{--ry:-15deg}.gk-stick.d-right{--ry:15deg}',
+    '.gk-cross s,.gk-cross q{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity .045s}',              // s: shade on the side that is down. q: light on the side that is up
     '.gk-stick.d-up s[data-d=up],.gk-stick.d-down s[data-d=down],.gk-stick.d-left s[data-d=left],.gk-stick.d-right s[data-d=right]{opacity:1}',
-    's[data-d=up]{background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,0) 45%)}',
-    's[data-d=down]{background:linear-gradient(0deg,rgba(0,0,0,.42),rgba(0,0,0,0) 45%)}',
-    's[data-d=left]{background:linear-gradient(90deg,rgba(0,0,0,.42),rgba(0,0,0,0) 45%)}',
-    's[data-d=right]{background:linear-gradient(270deg,rgba(0,0,0,.42),rgba(0,0,0,0) 45%)}',
+    '.gk-stick.d-up q[data-d=down],.gk-stick.d-down q[data-d=up],.gk-stick.d-left q[data-d=right],.gk-stick.d-right q[data-d=left]{opacity:1}',
+    's[data-d=up]{background:linear-gradient(rgba(0,0,0,.3),rgba(0,0,0,0) 46%)}',
+    's[data-d=down]{background:linear-gradient(0deg,rgba(0,0,0,.3),rgba(0,0,0,0) 46%)}',
+    's[data-d=left]{background:linear-gradient(90deg,rgba(0,0,0,.3),rgba(0,0,0,0) 46%)}',
+    's[data-d=right]{background:linear-gradient(270deg,rgba(0,0,0,.3),rgba(0,0,0,0) 46%)}',
+    'q[data-d=up]{background:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,0) 30%)}',
+    'q[data-d=down]{background:linear-gradient(0deg,rgba(255,255,255,.22),rgba(255,255,255,0) 30%)}',
+    'q[data-d=left]{background:linear-gradient(90deg,rgba(255,255,255,.22),rgba(255,255,255,0) 30%)}',
+    'q[data-d=right]{background:linear-gradient(270deg,rgba(255,255,255,.22),rgba(255,255,255,0) 30%)}',
     /* the ghost of the thumb stick: nothing until the thumb is down, then a faint ring and knob under it */
     '.gk-stick u,.gk-stick i{position:absolute;left:50%;top:50%;border-radius:50%;box-sizing:border-box;opacity:0;transition:opacity .12s}',
     '.gk-stick u{width:76%;height:76%;margin:-38% 0 0 -38%;border:2px dashed #2b2b33}',
@@ -128,7 +144,10 @@
   pad.innerHTML =
     '<div id="gk-in"><div class="gk-well" data-w="dpad"></div><div class="gk-well" data-w="a"></div><div class="gk-well" data-w="b"></div>' +
     '<div class="gk-board"></div><div class="gk-spk"></div><div class="gk-post"></div><div class="gk-post"></div><div class="gk-post"></div><div class="gk-post"></div></div>' +
-    '<div class="gk-c gk-stick" data-k="dpad"><div class="gk-tip"><div class="gk-cross"><s data-d="up"></s><s data-d="down"></s><s data-d="left"></s><s data-d="right"></s><b data-d="up"></b><b data-d="down"></b><b data-d="left"></b><b data-d="right"></b><em></em></div></div><u></u><i></i></div>' +
+    '<div class="gk-c gk-stick" data-k="dpad"><div class="gk-dish"></div><div class="gk-tip"><div class="gk-soft gk-x"></div>' +
+      '<div class="gk-lip" data-d="left"></div><div class="gk-lip" data-d="right"></div><div class="gk-lip" data-d="down"></div><div class="gk-lip" data-d="mid"></div>' +
+      '<div class="gk-cross gk-x"><s data-d="up"></s><s data-d="down"></s><s data-d="left"></s><s data-d="right"></s><q data-d="up"></q><q data-d="down"></q><q data-d="left"></q><q data-d="right"></q>' +
+      '<b data-d="up"></b><b data-d="down"></b><b data-d="left"></b><b data-d="right"></b><em></em></div></div><u></u><i></i></div>' +
     '<div class="gk-c gk-btn gk-round" data-k="b">B</div><div class="gk-c gk-btn gk-round" data-k="a">A</div>' +
     '<div class="gk-c gk-btn gk-pill" data-k="start">MENU</div>' +
     '<div id="gk-gear" title="Arrange the controls">&#9881;</div>' +
@@ -207,6 +226,19 @@
   /* ---------- playing: buttons ---------- */
   let editing = false, selected = null;
   const tick = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* no buzzer: fine */ } };   // a tiny buzz on a press, where the phone has one
+  /* a short soft click, like a rubber dome going down: many phones will not buzz for a web page, so the ear gets the press.
+     It obeys the game's own sound setting (SOUND in the menu). */
+  let clickAc = null;
+  const click = strong => {
+    try {
+      if (G.audio && G.audio.isMuted && G.audio.isMuted()) return;
+      clickAc = clickAc || new (window.AudioContext || window.webkitAudioContext)();
+      const t = clickAc.currentTime, o = clickAc.createOscillator(), g = clickAc.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(strong ? 190 : 150, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.04);
+      g.gain.setValueAtTime(0.2, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+      o.connect(g); g.connect(clickAc.destination); o.start(t); o.stop(t + 0.06);
+    } catch (e) { /* no sound here: fine */ }
+  };
   ['a', 'b', 'start'].forEach(k => {
     const el = ctl[k], src = 't:' + k;
     el.addEventListener('pointerdown', e => {
@@ -233,7 +265,7 @@
       const changed = dir !== cur || dir2 !== cur2;
       if (dir !== cur) { if (cur) G.input.release('t:dpad'); cur = dir; if (cur) G.input.press('t:dpad', cur); }
       if (dir2 !== cur2) { if (cur2) G.input.release('t:dpad2'); cur2 = dir2; if (cur2) G.input.press('t:dpad2', cur2); }   // the second half of a slant
-      if (changed) { ['up', 'down', 'left', 'right'].forEach(d => el.classList.toggle('d-' + d, cur === d || cur2 === d)); if (cur) tick(6); }   // the cross rocks toward what is pressed
+      if (changed) { ['up', 'down', 'left', 'right'].forEach(d => el.classList.toggle('d-' + d, cur === d || cur2 === d)); if (cur) { tick(6); click(!!cur2); } }   // the cross rocks toward what is pressed
       if (!cur) sector = -1;
       full = !!(cur && isFull);
       G.input.speed = cur ? (full ? 2 : 1) : 0;          // read by the engine when a step starts
