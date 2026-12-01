@@ -290,6 +290,43 @@ Same rule as section 9: the line is our wording, and the reference names where i
 
 Lines with no reference, on purpose: the trader's scoffing (tradition, see 10b), and the family's own reactions.
 
+### 10d. Fill-ins for the wood (Chapter 2, slice 2)
+
+Genesis 6:14 says "gopher wood" and nothing about how it was cut or moved. Tom's rule (2026-12-01): fill such
+gaps from expert sources, mark them, put no verse on them, and never contradict the text.
+
+| In the game | Tag | Basis |
+|---|---|---|
+| Gopher wood, cut from tall straight trees | Text (the wood); fill-in (what the tree looks like) | Gen 6:14. The tree is unknown. |
+| A bronze axe | Text nearby | Gen 4:22: Tubal-cain made tools of bronze and iron, before the flood. |
+| A flat whetstone, sharpened by hand strokes | Fill-in | Hand sharpening stones are found at Bronze Age sites in the land (for example a slate one from Beth Shean, Penn Museum 29-107-705). A turning grindstone wheel is much later, so the game does not use one. |
+| A pair of oxen to drag the trunks | Fill-in | Oxen were the heavy haulers of the ancient Near East (Biblical Archaeology Society, "An Ode to Oxen" and "Biblical Bestiary: Cattle"). Genesis names no work animals for the ark. |
+| A drag sled | Fill-in | Loads were dragged on sledges before and alongside wheeled carts. |
+| Trunks stacked to season | Fill-in | Common woodworking practice; the text gives no timing. |
+| A dove flies out of a felled tree | Adaptation | A small nod ahead to Gen 8:8. Not an event in the text. |
+| The oxen stop to graze | Adaptation | Humour only. |
+
+Work animals (oxen) are Noah's own. They are not the animals of the ark, which come to Noah (Gen 6:20) in Chapter 3.
+
+Build order for the rest of the chapter (fill-in): verses 14 to 16 list what the ark must have, not the order of
+work. Ancient plank-built hulls were begun from the bottom, the planks joined edge to edge, frames added inside,
+and seams sealed with pitch near the end. So: measure, timber, bottom and hull, decks, rooms, roof, door, pitch,
+then food (6:21, which is text). The ship finds this rests on are Mediterranean and later than Noah's setting.
+
+### 10e. Seven or seven pairs (Gen 7:2-3), checked 2026-12-01 for Chapter 3
+
+The Hebrew says "seven seven". King James and New King James: "by sevens" (seven of each). Douay-Rheims: "seven and
+seven". ESV and most modern Bibles: "seven pairs", with "seven of each kind" in the ESV footnote. The same doubling
+is used for the unclean ("two two"), which nobody reads as two pairs; against that, the verse adds "a male and his mate".
+**Decision (Tom):** the game says "by sevens" in its own words and shows seven. The other reading is noted here.
+
+Sources: [Ark Encounter, "Seven or Fourteen?"](https://arkencounter.com/blog/2014/05/25/noah-and-the-animals-part-3-seven-or-fourteen);
+[UBS translation commentary on Genesis 7:2](https://tips.translation.bible/?p=23272);
+[Douay-Rheims, Genesis 7:2](https://www.biblestudytools.com/rhe/genesis/7-2.html);
+[Biblical Archaeology Society, "An Ode to Oxen"](https://www.biblicalarchaeology.org/daily/biblical-topics/ode-to-oxen/);
+[Penn Museum, sharpening stone from Beth Shean](https://collections.penn.museum/collections/object/55375);
+[ancient hull-first building](https://ancient-greece.org/?p=16378).
+
 ## Sources
 
 Catholic

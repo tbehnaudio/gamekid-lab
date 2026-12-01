@@ -19,7 +19,7 @@ rail by rail, find four keepsakes, carry the first grain to the altar, hear God 
 
 ## Chapter 2 build plan (2026-12-01, agreed by Tom; built in slices)
 
-Built so far: the opening (telling the family), the building ground, and the measuring job. Onlookers are in, lightly (Tom). Fun comes first: a job that tests as dull is cut or merged.
+Built so far: the opening (telling the family), the building ground, the measuring job, and the wood (axe, whetstone, felling, the oxen). The order of the remaining jobs follows `RESEARCH.md`, 10d: bottom and hull, decks, rooms, roof, door, pitch, food. Onlookers are in, lightly (Tom). Fun comes first: a job that tests as dull is cut or merged.
 
 Made with the method in `DESIGN.md`: research first (`RESEARCH.md`, section 10), then the plan, then the build.
 
@@ -61,7 +61,7 @@ Then the first of the creatures appears at the edge of the field: Chapter 3.
 - The animals come to Noah, as the text says (6:20, 7:9). He does not go out and catch them.
 - The fun is the chaos once they arrive: wrangling them to the right rooms, and one going missing
   (a snake in the wood pile; a lost elephant, and his wife asking how anyone loses an elephant).
-- Clean animals come by sevens, the others by pairs (7:2-3). Make a list of animals and sort it.
+- Clean animals come by sevens, the others by pairs (7:2-3). Tom: show seven of each, not seven pairs (`RESEARCH.md`, 10e). Make a list of animals and sort it.
 - To research first: "seven" or "seven pairs" (translations differ); which animals count as clean
   (Genesis gives no list; Leviticus 11 and Deuteronomy 14 do, later); which animals fit the region.
 

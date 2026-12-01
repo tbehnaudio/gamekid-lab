@@ -20,7 +20,10 @@
       /* Chapter 2 (ch2.js). ch2: 0 not begun, 1 the family knows. cord: Japheth has handed over the cord.
          stakes: corners staked (the first is Japheth's). measured: the four corners close true. */
       flags: { wife: false, water: 0, shem: false, ham: false, japheth: false, sheaf: 0, done: false, ewe: 0, wood: 0, gate: 0,
-               ch2: 0, cord: false, stakes: 1, measured: false },
+               ch2: 0, cord: false, stakes: 1, measured: false,
+               /* the wood. edge: sharp blows left. felled: trees down. timber: trunks at the stack. ox: 0 grazing, 1 following, 2 yoked. */
+               axe: false, edge: 0, honed: false, dullSaid: false, felled: 0, timber: 0, needOx: false, ox: 0, oxStop: 0, wooded: false },
+      trees: {},                                    // gopher trees felled: 'x,y' -> 'l' (a trunk lying) or 'u' (a stump)
       journal: [], found: []
     };
   }
@@ -32,6 +35,7 @@
     G.S.pp = Object.assign({}, raw.pp || {});
     if (!Array.isArray(G.S.journal)) G.S.journal = [];
     if (!Array.isArray(G.S.found)) G.S.found = [];
+    G.S.trees = Object.assign({}, raw.trees || {});
     return G.S;
   };
   S.start = { map: 'home', x: 6, y: 8, dir: 'left' };
@@ -53,7 +57,7 @@
       G.runScript(() => G.say(k.text, { ref: k.ref }));
       return true;
     }
-    G.ch2Step();                                    // Chapter 2: the measuring cord (ch2.js)
+    if (G.ch2Step()) return true;                   // Chapter 2: the measuring cord, the oxen (ch2.js)
     return G.eweFlee();
   };
 
@@ -80,6 +84,7 @@
     if (f.water === 1) out.push({ item: 'jar', name: 'WATER JAR', text: 'A clay jar of cold well water.' });
     if (f.wood > 0) out.push({ item: 'rail', count: f.wood, name: 'RAILS x' + f.wood, text: 'Fence rails, all cut to one length.' });
     if (f.sheaf === 1 && !f.done) out.push({ item: 'grain', name: 'FIRST GRAIN', text: 'The first grain of the harvest, for the altar.' });
+    if (f.axe && !f.wooded) out.push({ item: 'axe', name: f.edge > 0 ? 'AXE (SHARP)' : 'AXE (DULL)', text: 'A bronze axe. A sharp one fells a tree in half the blows.', ref: 'GEN 4:22' });
     if (f.cord && !f.measured) out.push({ item: 'cord', name: 'MEASURING CORD', text: 'A knotted cord. One step pays out ten cubits.' });
     G.KEEPSAKES.forEach(k => { if (G.S.found.includes(k.id)) out.push({ item: k.id, name: k.name, text: k.text }); });
     return out;
@@ -91,6 +96,7 @@
     G.npc('japheth').holding = f.ch2 ? (f.measured ? null : 'cord') : 'rail';
     G.npc('shem').holding = f.sheaf ? null : 'grain';
     if (f.cord && !f.measured && G.mapId === 'ground') return 'cord';
+    if (f.axe && !f.wooded && G.mapId === 'ground') return 'axe';
     return f.water === 1 ? 'jar' : f.wood > 0 ? 'rail' : (f.sheaf === 1 && !f.done) ? 'grain' : null;
   };
 

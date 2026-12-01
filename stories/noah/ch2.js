@@ -1,11 +1,14 @@
 /* ch2.js - STORY (Noah's Ark), Chapter 2 "The Plan" (Genesis 6:14-16, 6:22). Loads after data.js.
-   First slice: Noah tells the family, the building ground opens east of the field, and the ark is measured out.
+   Slice 1: Noah tells the family, the building ground opens east of the field, and the ark is measured out.
+   Slice 2: the wood. A dull axe and a whetstone, felling gopher trees, and a pair of oxen to drag the timber.
 
    The idea of the whole chapter: build the ark exactly as told. So a job only counts when it matches the plan.
    Here that means the measuring cord: 300 cubits long, 50 wide (6:15). One step is 10 cubits.
 
    All wording is ours. People who pass on the road are tradition and adaptation, not Genesis (RESEARCH.md, 10b),
-   so their scoffing carries no verse. Research for this chapter: RESEARCH.md, section 10. */
+   so their scoffing carries no verse. Genesis does not say how the wood was cut or moved: the whetstone, the oxen
+   and the drag sled are fill-ins from what is known of the ancient world (RESEARCH.md, 10d), and carry no verse either.
+   Research for this chapter: RESEARCH.md, section 10. */
 (function () {
   'use strict';
   const G = window.G, C = G.C;
@@ -15,6 +18,7 @@
 
   /* ---------------- looks ---------------- */
   G.STYLES.trader = { id: 'trader', robe: true, cloth: C.WN, trim: C.BT, hair: C.IN, beard: true };
+  G.STYLES.ox = G.animalStyle('ox');
   G.STYLES.reveler = { id: 'reveler', skirt: true, cloth: C.BT, trim: C.RO, hair: C.WN, scarf: C.RO };
 
   /* ---------------- the building ground ---------------- */
@@ -23,7 +27,10 @@
   const HOLD = [{ x: 4, y: 4, dir: 'right' }, { x: 36, y: 4, dir: 'left' }, { x: 36, y: 9, dir: 'left' }, { x: 4, y: 9, dir: 'right' }];   // where Japheth holds the cord end
   const NEED = [0, 300, 50, 300];                       // cubits from the stake before
   const EXIT = { x: 25, y: 8 };                         // the gap in the east rocks of Noah's land
-  G.CH2 = { STAKES, NEED };
+  /* the wood yard at the east end, by the grove */
+  const WHET = { x: 36, y: 7 }, STACK = [{ x: 36, y: 10 }, { x: 37, y: 10 }], HITCH = [{ x: 38, y: 9 }, { x: 39, y: 9 }];
+  const TIMBER = 6;                                     // trunks for this part of the work
+  G.CH2 = { STAKES, NEED, TIMBER };
 
   function buildGround() {
     const W = 42, H = 14, m = Array.from({ length: H }, () => Array(W).fill('g'));
@@ -35,12 +42,13 @@
     fill(1, 12, W - 2, 1, 'w');                                            // the river
     fill(38, 3, 3, 5, 'Y'); m[5][38] = 'g'; m[7][39] = 'g';                // the gopher grove (for the next job)
     m[10][39] = 'k'; m[10][40] = 'k'; m[11][40] = 'k';                     // the pitch seep by the river
+    m[WHET.y][WHET.x] = 'q';                                               // the whetstone, by the grove
     m[STAKES[0].y][STAKES[0].x] = 'i';                                     // Japheth has driven the first stake
     return { id: 'ground', w: W, h: H, t: m, name: 'THE BUILDING GROUND', music: 'home' };
   }
   const baseMaps = G.buildMaps;
   G.buildMaps = function () { return Object.assign(baseMaps(), { ground: buildGround() }); };
-  ['Y', 'k'].forEach(ch => G.SOLID.add(ch));
+  ['Y', 'y', 'k', 'q', 'l', 'm', 'M'].forEach(ch => G.SOLID.add(ch));
   const open = f => f.ch2 >= 1;
   G.WARPS.home.push({ x: EXIT.x, y: EXIT.y, to: 'ground', tx: 1, ty: 6, dir: 'right', sfx: 'move', requires: open });
   G.WARPS.ground = [{ x: 0, y: 6, to: 'home', tx: EXIT.x - 1, ty: EXIT.y, dir: 'left', sfx: 'move' }];
@@ -55,7 +63,22 @@
       j.tx = h.x; j.ty = h.y; j.dir = h.dir;
     }
     STAKES.forEach((s, i) => { g[s.y][s.x] = i < Math.max(1, f.stakes) ? 'i' : ','; });
+    /* the wood: who is at the grove, the trees felled so far, the stack, the oxen */
+    const shem = G.npc('shem'), ham = G.npc('ham'), o1 = G.npc('ox1'), o2 = G.npc('ox2');
+    if (f.measured) {
+      shem.map = 'ground'; shem.tx = 36; shem.ty = 6; shem.dir = 'down';
+      ham.map = 'ground'; ham.tx = 8; ham.ty = 11; ham.dir = 'right';
+    }
+    Object.keys(G.S.trees).forEach(k => { const [x, y] = k.split(',').map(Number); g[y][x] = G.S.trees[k]; });
+    stackTiles();
+    if (f.ox === 2) { [o1, o2].forEach((o, i) => { o.tx = HITCH[i].x; o.ty = HITCH[i].y; o.dir = 'left'; }); }
   };
+  /* the stack grows as trunks come in */
+  function stackTiles() {
+    const g = G.maps.ground.t, n = F().timber;
+    g[STACK[0].y][STACK[0].x] = n >= 3 ? 'M' : n >= 1 ? 'm' : ',';
+    g[STACK[1].y][STACK[1].x] = n >= 6 ? 'M' : n >= 4 ? 'm' : ',';
+  }
 
   /* ---------------- the measuring cord ---------------- */
   /* how far Noah is from the last stake, and whether the cord runs straight (along a row or a column) */
@@ -67,10 +90,16 @@
   const measuring = () => G.S && G.mapId === 'ground' && F().cord && F().stakes < 4;
 
   /* after each step with the cord: a knot runs through Noah's hand every 50 cubits */
+  let last = null;                                                         // where Noah stood before this step
   G.ch2Step = function () {
-    if (!measuring()) return;
-    const c = cord();
-    if (c.straight && c.cubits && c.cubits % 50 === 0) G.audio.sfx(c.cubits === c.need ? 'select' : 'move');
+    const P = G.player, was = last;
+    last = { map: G.mapId, x: P.tx, y: P.ty };
+    if (G.mapId !== 'ground' || !G.S) return false;
+    if (measuring()) {
+      const c = cord();
+      if (c.straight && c.cubits && c.cubits % 50 === 0) G.audio.sfx(c.cubits === c.need ? 'select' : 'move');
+    }
+    return oxenFollow(was);
   };
 
   async function driveStake() {
@@ -128,7 +157,7 @@
   G.TILE_OBJECTS = G.TILE_OBJECTS || {};
   G.TILE_OBJECTS[','] = driveStake;
   G.TILE_OBJECTS['i'] = driveStake;
-  G.TILE_OBJECTS['Y'] = () => say('Gopher trees. Tall and straight.', { ref: 'GEN 6:14' });
+  G.TILE_OBJECTS['Y'] = () => chopTree();
   G.TILE_OBJECTS['k'] = () => say('Pitch, seeping black out of the bank.', { ref: 'GEN 6:14' });
 
   /* the cord on screen: a line from the last stake to Noah, and the count in the corner */
@@ -157,7 +186,251 @@
     G.text(s, 6, 132, C.IN);
   });
 
+  /* ---------------- the wood: axe, whetstone, trees, oxen ---------------- */
+  /* A sharp axe fells a tree in two blows, a dull one in four. Six blows and the edge is gone.
+     Nothing stops Noah working with a dull axe: sharpening is quicker, never a wall. */
+  const chops = {};                                                        // blows landed on each standing tree
+  let prompt = null;                                                       // words shown while a small job waits for {A}
+  const facing = () => { const P = G.player, d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[P.dir]; return { x: P.tx + d[0], y: P.ty + d[1] }; };
+  async function pressA() { G.input.clear(); while (true) { await G.frame(); const b = G.input.pop(); if (b === 'a') return true; if (b === 'b') return false; } }
+
+  async function whetstone() {
+    const f = F();
+    if (!f.axe) {
+      await say('A flat whetstone, worn hollow in the middle.');
+      return;
+    }
+    if (f.edge >= 6) {
+      await say('The edge is keen already.');
+      return;
+    }
+    for (let i = 1; i <= 3; i++) {
+      prompt = 'STROKE ' + i + ' OF 3: {A}';
+      if (!await pressA()) { prompt = null; return; }
+      G.audio.sfx('rustle'); prompt = 'SHHK!'; await G.wait(10);
+    }
+    prompt = null;
+    f.edge = 6;
+    G.audio.sfx('heal');
+    if (!f.honed) {
+      f.honed = true;
+      await say('Three slow strokes, and the edge came back bright.');
+      await say('A sharp axe does the work in half the blows.');
+    } else {
+      G.toast('AXE SHARP');
+    }
+  }
+
+  async function chopTree() {
+    const f = F(), t = facing(), k = t.x + ',' + t.y;
+    if (!f.axe) {
+      await say('Gopher trees. Tall and straight.', { ref: 'GEN 6:14' });
+      return;
+    }
+    if (f.timber >= TIMBER) {
+      await say('Enough felled for now. The rest can stand.');
+      return;
+    }
+    const sharp = f.edge > 0;
+    chops[k] = (chops[k] || 0) + (sharp ? 2 : 1);
+    G.audio.sfx('bump');
+    if (sharp && --f.edge === 0) G.toast('THE AXE IS DULL');
+    if (chops[k] < 4) {
+      G.map.t[t.y][t.x] = 'y'; await G.wait(5); G.map.t[t.y][t.x] = 'Y';      // the tree shudders
+      if (!sharp && !f.dullSaid) {
+        f.dullSaid = true;
+        await say('The axe bounced. Dull as a river stone.');
+        await say('The whetstone is right by Shem.');
+      }
+      return;
+    }
+    /* down it comes */
+    delete chops[k];
+    G.map.t[t.y][t.x] = 'y'; await G.wait(8);
+    G.audio.sfx('slap');
+    G.map.t[t.y][t.x] = 'l'; G.S.trees[k] = 'l';
+    f.felled++;
+    if (f.felled === 1) {
+      await say('It came down slow, then all at once.');
+      await say('One trunk, as long as six men.');
+    } else if (f.felled === 2) {
+      await say('A dove burst out of the branches and was gone.', { ref: 'GEN 8:8' });
+    } else if (f.felled === 4) {
+      await say('Straight grain. This will plank well.', { name: NAME.S });
+    }
+    if (f.ox === 2) await dragLog(t.x, t.y);
+    G.autosave();
+  }
+
+  /* a felled trunk: the oxen drag it to the stack. Without them it does not move. */
+  async function dragLog(x, y) {
+    const f = F();
+    G.audio.sfx('move');
+    G.map.t[y][x] = 'u'; G.S.trees[x + ',' + y] = 'u';
+    f.timber++;
+    stackTiles();
+    G.toast('TIMBER ' + f.timber + ' OF ' + TIMBER);
+    if (f.timber === 1) {
+      await say('The oxen leaned, and the trunk slid to the stack.');
+    }
+    if (f.timber >= TIMBER) await G.scenes.timber();
+  }
+  async function logLook() {
+    const f = F(), t = facing();
+    if (f.ox === 2) {
+      await dragLog(t.x, t.y);
+      G.autosave();
+      return;
+    }
+    if (!f.needOx) {
+      await say('I got my arms around one end and heaved.');
+      await say('It did not so much as rock.');
+      f.needOx = true;
+      await say('This would go easier with a pair of oxen.');
+      await say('Ham has ours grazing by the river, at the west end.', { name: NAME.S });
+      G.autosave();
+    } else {
+      await say('It is not going anywhere without the oxen.');
+    }
+  }
+  G.TILE_OBJECTS['l'] = logLook;
+  G.TILE_OBJECTS['u'] = () => say('A stump. The rings are too many to count.');
+  G.TILE_OBJECTS['q'] = whetstone;
+  G.TILE_OBJECTS['m'] = () => say('Gopher trunks, stacked to season.');
+  G.TILE_OBJECTS['M'] = () => say('The stack is taller than I am.');
+
+  /* the oxen walk behind Noah: the nearer one steps to where he just stood, the other to where the first one stood */
+  const OXEN = ['ox1', 'ox2'];
+  const dist = (a, x, y) => Math.abs(a.tx - x) + Math.abs(a.ty - y);
+  const settle = e => { if (e.moving) { e.tx += e.mx; e.ty += e.my; e.moving = false; e.prog = 0; } };      // finish the step it was on
+  /* one step toward a tile, the long way first, round anything in the way */
+  function stepToward(e, x, y) {
+    const dx = Math.sign(x - e.tx), dy = Math.sign(y - e.ty), P = G.player;
+    const tries = Math.abs(x - e.tx) >= Math.abs(y - e.ty) ? [[dx, 0], [0, dy]] : [[0, dy], [dx, 0]];
+    for (const [mx, my] of tries) {
+      if (!mx && !my) continue;
+      const nx = e.tx + mx, ny = e.ty + my, t = G.map.t[ny] && G.map.t[ny][nx];
+      if (t == null || G.SOLID.has(t) || (P.tx === nx && P.ty === ny)) continue;
+      if (G.npcs.some(n => n !== e && n.map === G.mapId && !n.hidden && n.tx === nx && n.ty === ny)) continue;
+      e.dir = mx > 0 ? 'right' : mx < 0 ? 'left' : my > 0 ? 'down' : 'up';
+      e.mx = mx; e.my = my; e.prog = 0; e.moving = true; e.speed = G.player.speed || 2;
+      return true;
+    }
+    return false;
+  }
+  function oxenFollow(was) {
+    const f = F(), P = G.player;
+    if (f.ox !== 1 || !was || was.map !== 'ground') return false;
+    if (f.oxStop === 1) return false;                                       // they have stopped to graze
+    const o = OXEN.map(id => G.npc(id));
+    o.forEach(settle);
+    const lead = dist(o[0], was.x, was.y) <= dist(o[1], was.x, was.y) ? 0 : 1, d = dist(o[lead], was.x, was.y);
+    if (d > 6) return false;                                                // left behind: they wait until Noah comes back for them
+    const from = { x: o[lead].tx, y: o[lead].ty }, other = o[1 - lead];
+    if (d > 0) stepToward(o[lead], was.x, was.y);
+    if (dist(other, from.x, from.y) > 0) stepToward(other, from.x, from.y);
+    if (!f.oxStop && P.tx >= 20 && d <= 2) { f.oxStop = 1; G.runScript(oxenStop); return true; }
+    if (P.tx >= 34 && d <= 3) { G.runScript(() => G.scenes.hitch()); return true; }
+    return false;
+  }
+  async function oxenStop() {
+    await say('Halfway there, both oxen stopped dead.');
+    await say('Good grass. They saw no reason to hurry.');
+  }
+  async function oxTalk() {
+    const f = F();
+    if (f.ox === 2) {
+      await say('Yoked and patient. They work harder than I do.');
+      return;
+    }
+    if (f.ox === 0) {
+      await say('One of our oxen. He looked at me and kept chewing.');
+      return;
+    }
+    if (f.oxStop === 1) {
+      f.oxStop = 2;
+      G.audio.sfx('select');
+      await say('A handful of grain from my belt.');
+      await say('Hup! Come on, you.', { name: NAME.N });
+      await say('They came. They always do, for grain.');
+      return;
+    }
+    await say('Slow and steady, right behind me.');
+  }
+  async function hamGround() {
+    const f = F();
+    if (f.ox === 2) {
+      await say('They pull well for you. Mind their water.', { name: NAME.H });
+    } else if (f.ox === 1) {
+      await say('Walk on. They follow.', { name: NAME.H });
+    } else if (!f.needOx) {
+      await say('The oxen like it here by the water.', { name: NAME.H });
+      await say('I saw the stakes. Father, it is enormous.', { name: NAME.H });
+    } else {
+      await say('The timber? Take them both.', { name: NAME.H });
+      await say('They know you. Just walk, and do not rush them.', { name: NAME.H });
+      f.ox = 1;
+      await say('The oxen fell in behind me.');
+      G.autosave();
+    }
+  }
+  async function shemGround() {
+    const f = F();
+    if (!f.axe) {
+      await say('Every axe we own, Father. This one is yours.', { name: NAME.S });
+      f.axe = true;
+      G.audio.sfx('select'); G.toast('GOT: AXE');
+      await say('The wood first. Gopher wood, as I was told.', { name: NAME.N, ref: 'GEN 6:14' });
+      await say('It needs an edge. The whetstone is right here.', { name: NAME.S });
+      G.autosave();
+    } else if (f.timber >= TIMBER) {
+      await say('We will keep felling. You have the plan to keep.', { name: NAME.S });
+    } else if (f.needOx && f.ox < 2) {
+      await say('Ham has the oxen by the river, at the west end.', { name: NAME.S });
+    } else {
+      await say('Face a tree and swing. I will trim the branches.', { name: NAME.S });
+    }
+  }
+
+  /* the small prompt for jobs that wait on {A} */
+  G.overlays = G.overlays || [];
+  G.overlays.push(function () {
+    if (!prompt || G.state.scene !== 'world') return;
+    const s = prompt.replace('{A}', 'PRESS A');
+    G.rect(2, 129, s.length * 6 + 7, 13, C.IN); G.rect(3, 130, s.length * 6 + 5, 11, C.CR);
+    G.text(s, 6, 132, C.IN);
+  });
+
   /* ---------------- scenes ---------------- */
+  async function hitchScene() {
+    const f = F();
+    await G.fadeOut();
+    OXEN.forEach((id, i) => { const o = G.npc(id); o.moving = false; o.prog = 0; o.tx = HITCH[i].x; o.ty = HITCH[i].y; o.dir = 'left'; });
+    f.ox = 2;
+    G.loadMap('ground', 37, 8, 'down');
+    await G.fadeIn();
+    await say('Shem yoked them to a drag sled.');
+    await say('Now fell them, Father. These two will do the carrying.', { name: NAME.S });
+    G.autosave();
+  }
+  G.scenes.hitch = hitchScene;
+  async function timberScene() {
+    const f = F();
+    await say('Six trunks, stacked and drying.');
+    await say('That is the floor of one corner. Maybe.', { name: NAME.S });
+    await say('Then we had better love this work.', { name: NAME.N });
+    await G.fadeOut();
+    await G.wait(30);
+    await G.fadeIn();
+    await say('My sons took the axes. I kept the plan.');
+    await say('The stack grew all that season.');
+    f.wooded = true;
+    G.unlock('gaps');
+    G.autosave();
+    await say('Next, the bottom of the ark.', { ref: 'GEN 6:16' });
+  }
+  G.scenes.timber = timberScene;
+
   /* Noah tells the family. Genesis records no words of Noah's; this is the game giving him some (DESIGN.md). */
   async function tableScene() {
     const f = F(), P = G.player;
@@ -246,7 +519,7 @@
       await say('I am sharpening every axe we own.', { name: NAME.S });
       await say('Good. The wood comes after the measure.', { name: NAME.N, ref: 'GEN 6:14' });
     } else {
-      await say('The axes are ready when you are.', { name: NAME.S });
+      await shemGround();
     }
   }
   async function hamCh2() {
@@ -255,7 +528,7 @@
       await say('Fifty cubits wide. I paced it out in the pen.', { name: NAME.H });
       await say('The pen is not even close.', { name: NAME.H });
     } else {
-      await say('I saw the stakes. Father, it is enormous.', { name: NAME.H });
+      await hamGround();
     }
   }
   async function shemwCh2() {
@@ -298,6 +571,8 @@
     };
   });
   G.NPC_DEFS.push(
+    { id: 'ox1',     map: 'ground', x: 9,  y: 11, dir: 'left', style: 'ox', talk: oxTalk },
+    { id: 'ox2',     map: 'ground', x: 10, y: 11, dir: 'left', style: 'ox', talk: oxTalk },
     { id: 'trader',  map: 'ground', x: 12, y: 1, dir: 'down', style: 'trader',  talk: traderTalk },
     { id: 'reveler', map: 'ground', x: 27, y: 1, dir: 'down', style: 'reveler', talk: revelerTalk }
   );
@@ -307,7 +582,9 @@
     { id: 'plan', title: 'The plan',
       text: 'God gave Noah the plan in detail. An ark of gopher wood. Rooms inside. Pitch inside and out. 300 cubits long, 50 wide, 30 high. A roof. A door in the side. Three decks.\n(Genesis 6:14-16)' },
     { id: 'cubit', title: 'Cubits',
-      text: 'A cubit is a forearm: elbow to fingertip, about a foot and a half. So the ark was about 450 feet long, 75 wide and 45 high. It was a great chest, not a ship. It had no sail and nothing to steer it.\n(Genesis 6:15)' }
+      text: 'A cubit is a forearm: elbow to fingertip, about a foot and a half. So the ark was about 450 feet long, 75 wide and 45 high. It was a great chest, not a ship. It had no sail and nothing to steer it.\n(Genesis 6:15)' },
+    { id: 'gaps', title: 'Filling the gaps',
+      text: 'Genesis says what the ark was made of and how big it was. It does not say how Noah cut the wood or moved it. The whetstone, the oxen and the drag sled in this game come from what is known of the ancient world. The game adds them to tell the story, and never puts a verse on them.\n(Genesis 6:14)' }
   );
 
   /* ---------------- goals ---------------- */
@@ -319,6 +596,12 @@
     if (f.stakes === 1) return 'Measure the length. Walk 300 cubits east from the first stake and drive a stake. One step is 10 cubits.';
     if (f.stakes === 2) return 'Measure the width. 50 cubits south, square to the long side.';
     if (f.stakes === 3) return 'Measure the far side. 300 cubits back west.';
-    return 'The ark is measured out: 300 cubits by 50. Next comes the wood. (More of Chapter 2 is on the way.)';
+    if (!f.axe) return 'The ark is measured out. Now the wood. Shem is by the gopher grove at the east end.';
+    if (f.wooded) return 'The timber is stacked and seasoning. Next comes the bottom of the ark. (More of Chapter 2 is on the way.)';
+    if (!f.felled) return 'Fell a gopher tree: face it and swing. A sharp axe works faster. The whetstone is by the grove.';
+    if (!f.needOx) return 'A trunk is down. Get it to the stack.';
+    if (f.ox === 0) return 'The trunk is too heavy. Ham has the oxen by the river, at the west end.';
+    if (f.ox === 1) return 'Lead the oxen east to the grove. They follow where you walk.';
+    return 'Fell gopher trees. The oxen drag each trunk to the stack. Timber: ' + f.timber + ' of ' + G.CH2.TIMBER + '.';
   };
 })();
