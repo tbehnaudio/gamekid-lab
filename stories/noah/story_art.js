@@ -22,7 +22,7 @@
   TP['D'] = p => { tent(p); p.rect(4, 2, 8, 14, IN); p.rect(5, 3, 6, 13, WN); p.rect(5, 3, 2, 13, AM); };                 // tent door, flap tied back
   TP['W'] = p => { earth(p); p.disc(8, 9, 6, IN); p.disc(8, 9, 5, LV); p.disc(8, 9, 3, SA); p.rect(2, 1, 2, 9, WN); p.rect(12, 1, 2, 9, WN); p.rect(2, 1, 12, 2, WN); p.rect(7, 3, 1, 4, IN); }; // well
   TP['F'] = p => { base(p, BT); for (let x = 1; x < 16; x += 3) { p.rect(x, 3, 1, 12, AM); p.rect(x, 1, 1, 3, PE); p.px(x + 1, 2, AM); } };                // ripe grain
-  TP['f'] = p => TP['v'](p);                                           // the sheep pen: a fold of loose field stones (drawn below, with the goat pen). Its gate is wood.
+  /* 'f', the sheep pen wall, is drawn further down with the goat pen: one thin stone wall that joins up (G.noahWall) */
   TP['A'] = p => { base(p, MT); p.rect(2, 8, 12, 7, IN); p.rect(3, 9, 12 - 2, 5, LV); p.rect(4, 5, 8, 4, IN); p.rect(5, 6, 6, 2, PW); p.px(6, 11, PW); p.px(10, 12, PW); }; // altar of stones
   TP['S'] = p => { earth(p); p.disc(8, 9, 5, IN); p.disc(8, 9, 4, CR); p.rect(11, 6, 4, 4, IN); p.rect(12, 7, 2, 2, PE); p.rect(5, 13, 1, 3, IN); p.rect(10, 13, 1, 3, IN); };   // sheep
   TP['w'] = p => { base(p, SK); p.rect(1, 4, 5, 1, CR); p.rect(9, 10, 5, 1, CR); p.rect(5, 13, 3, 1, SA); p.rect(11, 2, 3, 1, SA); };                       // stream
@@ -50,12 +50,61 @@
 
   /* Chapter 2: the homestead (homestead.js). Light from the top left: a light, a middle and a dark on each surface. */
   const rock = (p, x, y, w, h) => { p.rect(x, y, w, h, IN); p.rect(x + 1, y + 1, w - 2, h - 2, LV); p.rect(x + 1, y + 1, w - 3, 1, CR); p.rect(x + w - 2, y + h - 2, 1, 1, PW); if (w > 4) p.rect(x + 2, y + h - 2, w - 3, 1, PW); };
-  TP['c'] = p => { earth(p); p.rect(0, 9, 16, 5, WN); p.rect(0, 10, 16, 3, AM); rock(p, 1, 8, 5, 4); rock(p, 9, 9, 6, 4); };                 // the line of the wall, dug, with its first stones
-  TP['v'] = p => { earth(p); p.rect(0, 2, 16, 13, IN); rock(p, 0, 2, 6, 5); rock(p, 5, 2, 5, 4); rock(p, 9, 2, 7, 5); rock(p, 0, 6, 4, 5); rock(p, 3, 6, 7, 4); rock(p, 9, 6, 7, 5); rock(p, 0, 10, 7, 5); rock(p, 6, 10, 5, 5); rock(p, 10, 10, 6, 5); p.rect(0, 15, 16, 1, WN); };   // a dry stone wall, waist high
-  TP['V'] = p => { TP['v'](p); p.rect(0, 0, 16, 5, IN); p.rect(1, 1, 5, 3, WN); p.rect(7, 0, 4, 3, WN); p.rect(11, 1, 4, 3, WN); p.rect(2, 1, 2, 1, MT); p.rect(8, 1, 2, 1, EM); p.rect(12, 2, 2, 1, MT); [[0, 0], [5, 0], [6, 4], [10, 4], [15, 0], [3, 4], [13, 4]].forEach(([x, y]) => p.px(x, y, CR)); };   // thorn brush laid along the top, points out
-  TP['G'] = p => { earth(p); p.rect(1, 2, 2, 13, IN); p.rect(13, 2, 2, 13, IN); p.rect(1, 3, 1, 11, WN); p.rect(13, 3, 1, 11, WN); [4, 7, 10].forEach((y, i) => { p.rect(0, y, 16, 2, IN); p.rect(0, y, 16, 1, i % 2 ? AM : BT); }); p.rect(6, 3, 1, 10, WN); p.rect(9, 3, 1, 10, WN); };   // a hurdle of woven sticks, wedged in the gap
   TP['z'] = p => { earth(p); rock(p, 1, 9, 6, 5); rock(p, 6, 10, 6, 5); rock(p, 10, 8, 5, 5); rock(p, 3, 5, 6, 5); rock(p, 8, 4, 5, 5); rock(p, 6, 1, 5, 4); };   // field stones, heaped
   TP['x'] = p => { earth(p); p.disc(5, 10, 5, IN); p.disc(11, 9, 5, IN); p.disc(8, 5, 4, IN); p.disc(5, 10, 4, TL); p.disc(11, 9, 4, TL); p.disc(8, 5, 3, TL); p.rect(3, 8, 3, 2, EM); p.rect(9, 6, 3, 2, EM); p.rect(7, 3, 2, 2, EM); p.rect(6, 12, 3, 2, WN); p.rect(12, 11, 2, 2, WN); [[1, 6], [4, 4], [12, 3], [15, 7], [9, 14], [2, 13]].forEach(([x, y]) => p.px(x, y, CR)); };   // a thorn thicket
+
+  /* ---- the pen walls: one thin wall of field stones that joins its neighbours, so a pen reads as one unbroken line ----
+     A wall tile is drawn from which sides it joins (1 north, 2 east, 4 south, 8 west) and what it is:
+     'foot' the line of a wall, dug and begun; 'wall' stone; 'thorn' stone with thorn brush along the top.
+     Each shape has its own map character. homestead.js picks the right one for every wall tile (dress()).
+     The run is seamless: nothing is drawn across a joined edge, and the stones and barbs repeat every tile. */
+  const WALL_MASKS = [3, 5, 6, 9, 10, 11, 12, 14], WALL_STYLES = ['foot', 'wall', 'thorn'], WALL_POOL = '03456789adesCINPXZ$%&*+-';
+  function wallTile(p, mask, style) {
+    earth(p);
+    const A = 5, B = 10;                                                       // the wall is six dots thick, through the middle of the tile
+    const arms = [[A, A, B, B]];
+    if (mask & 1) arms.push([A, 0, B, A]); if (mask & 4) arms.push([A, B, B, 15]);
+    if (mask & 8) arms.push([0, A, A, B]); if (mask & 2) arms.push([B, A, 15, B]);
+    const U = (x, y) => arms.some(r => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]);
+    /* off the tile's edge the wall goes on if this tile joins that way, so no outline is drawn across a join */
+    const on = (x, y) => (x < 0 || x > 15 || y < 0 || y > 15) ? U(Math.max(0, Math.min(15, x)), Math.max(0, Math.min(15, y))) : U(x, y);
+    const edge = (x, y) => !on(x - 1, y) || !on(x + 1, y) || !on(x, y - 1) || !on(x, y + 1);
+    const along = (x, y) => (x < A || x > B) ? x : y;                           // how far along the run this dot is
+    if (style === 'foot') {                                                    // a shallow trench with the first stones set in it
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (U(x, y) && !edge(x, y)) p.px(x, y, (along(x, y) % 8 < 3) ? LV : AM);
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (U(x, y) && !edge(x, y) && along(x, y) % 8 === 3) p.px(x, y, WN);
+      return;
+    }
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      if (!U(x, y)) { if (x < 16 && y < 16 && (on(x - 1, y) || on(x, y - 1)) && !on(x, y)) p.px(x, y, AM); continue; }   // its shadow, down and to the right
+      if (edge(x, y)) { p.px(x, y, IN); continue; }
+      const lit = edge(x - 1, y) || edge(x, y - 1), dark = edge(x + 1, y) || edge(x, y + 1);
+      const k = along(x, y), row = (x < A || x > B) ? y : x, joint = (row <= 7 ? k % 8 === 2 : k % 8 === 6);             // joints between stones, staggered
+      p.px(x, y, joint ? PW : lit && !dark ? CR : dark && !lit ? PW : LV);
+    }
+    if (style !== 'thorn') return;
+    /* thorn brush laid along the top: a dark tangle down the middle, barbs out over both edges */
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      if (!U(x, y) || edge(x, y)) continue;
+      const mid = !edge(x - 1, y) && !edge(x + 1, y) && !edge(x, y - 1) && !edge(x, y + 1), k = along(x, y);
+      if (mid) p.px(x, y, k % 4 === 1 ? EM : k % 4 === 3 ? WN : TL);
+      else if (k % 4 === 0) p.px(x, y, WN);                                    // a branch reaching for the edge
+    }
+    const barb = (x, y, dx, dy) => { p.px(x, y, WN); p.px(x + dx, y + dy, CR); };
+    arms.slice(1).forEach(r => {
+      const horiz = r[1] === A && r[3] === B;
+      if (horiz) for (let x = r[0]; x <= r[2]; x++) { if (x % 4 === 0) barb(x, A, 0, -1); if (x % 4 === 2) barb(x, B, 0, 1); }
+      else for (let y = r[1]; y <= r[3]; y++) { if (y % 4 === 0) barb(A, y, -1, 0); if (y % 4 === 2) barb(B, y, 1, 0); }
+    });
+  }
+  WALL_STYLES.forEach((st, si) => WALL_MASKS.forEach((m, mi) => { TP[WALL_POOL[si * 8 + mi]] = p => wallTile(p, m, st); }));
+  G.noahWall = {
+    chars: WALL_POOL.split(''),
+    ch: (mask, style) => WALL_POOL[WALL_STYLES.indexOf(style) * 8 + Math.max(0, WALL_MASKS.indexOf(mask) < 0 ? 4 : WALL_MASKS.indexOf(mask))],
+    info: ch => { const i = typeof ch === 'string' && ch.length === 1 ? WALL_POOL.indexOf(ch) : -1; return i < 0 ? null : { mask: WALL_MASKS[i % 8], style: WALL_STYLES[i >> 3] }; }
+  };
+  TP['f'] = p => wallTile(p, 10, 'wall'); TP['v'] = TP['f']; TP['c'] = p => wallTile(p, 10, 'foot'); TP['V'] = p => wallTile(p, 10, 'thorn');   // the plain forms, before dress() joins them up
+  TP['G'] = p => { earth(p); p.rect(0, 4, 16, 8, IN); p.rect(0, 5, 16, 2, BT); p.rect(0, 7, 16, 2, AM); p.rect(0, 9, 16, 2, BT); [3, 8, 12].forEach(x => p.rect(x, 4, 1, 8, WN)); p.rect(0, 3, 2, 10, IN); p.rect(14, 3, 2, 10, IN); p.rect(0, 4, 1, 8, WN); p.rect(14, 4, 1, 8, WN); p.rect(0, 12, 16, 1, AM); };   // a hurdle of woven sticks, wedged in the gap
   const pot = (p, x, top) => { p.rect(x + 1, 3, 5, 2, IN); p.rect(x, 5, 7, 10, IN); p.rect(x + 1, 6, 5, 8, PE); p.rect(x + 1, 6, 2, 6, BT); p.rect(x + 4, 8, 2, 6, AM); p.rect(x + 2, 3, 3, 2, top); };
   TP['j'] = p => { earth(p); pot(p, 1, IN); pot(p, 8, IN); };                                                                           // store jars, empty
   TP['n'] = p => { earth(p); pot(p, 1, CR); p.rect(2, 2, 5, 2, IN); p.rect(3, 2, 3, 1, CR); pot(p, 8, IN); };                              // one sealed with a clay lid

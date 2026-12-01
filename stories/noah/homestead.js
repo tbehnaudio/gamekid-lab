@@ -48,7 +48,7 @@
   const QUERN = { x: 5, y: 12 }, TROUGH = { x: 6, y: 12 }, OVEN = { x: 8, y: 12 };
   const AT_WORK = { shemw: [4, 12, 'right'], hamw: [7, 12, 'left'], japhw: [9, 12, 'left'] };   // the daughters-in-law, once they take over
   const FULL = 12, CAP = 8, PACE = 80;                    // jars to fill; how far the bread gets for now; steps per load once the family bakes
-  ['c', 'v', 'V', 'G', 'z', 'x', 'b', 'j', 'n', 'J', 'E', 'Q', 'K', 'O', 'U'].forEach(ch => G.SOLID.add(ch));
+  ['c', 'v', 'V', 'G', 'z', 'x', 'b', 'j', 'n', 'J', 'E', 'Q', 'K', 'O', 'U'].concat(G.noahWall.chars).forEach(ch => G.SOLID.add(ch));
 
   const sideOf = (x, y) => SIDES.findIndex(s => s.some(q => q[0] === x && q[1] === y));
   const built = i => !!(F().sides & (1 << i));
@@ -64,6 +64,21 @@
     const n = F().stores, t = G.maps.home.t;
     JARS.forEach((q, i) => { const k = Math.max(0, Math.min(4, n - i * 4)); t[q[1]][q[0]] = k >= 4 ? 'J' : k >= 2 ? 'n' : 'j'; });
   }
+  /* the walls are drawn thin and joined up (story_art.js, G.noahWall): give every wall tile on Noah's land the picture
+     for the sides it joins. penTiles() and the map say what a tile is ('f' 'v' stone, 'c' begun, 'V' thorned); this only picks its shape. */
+  const STYLE = { f: 'wall', v: 'wall', c: 'foot', V: 'thorn' };
+  function dress() {
+    const f = F(), t = G.maps.home.t, W = G.noahWall;
+    const style = (x, y) => { const ch = t[y] && t[y][x], i = W.info(ch); return i ? i.style : STYLE[ch] || null; };
+    const joins = (x, y) => !!style(x, y) || '12HG'.indexOf(t[y] && t[y][x]) >= 0 || (x === G.GATE.x && y === G.GATE.y) || (f.pen >= 1 && x === GAP.x && y === GAP.y);
+    const todo = [];
+    for (let y = 0; y < t.length; y++) for (let x = 0; x < t[y].length; x++) {
+      const st = style(x, y);
+      if (st) todo.push([x, y, W.ch((joins(x, y - 1) ? 1 : 0) | (joins(x + 1, y) ? 2 : 0) | (joins(x, y + 1) ? 4 : 0) | (joins(x - 1, y) ? 8 : 0), st)]);
+    }
+    todo.forEach(q => { t[q[1]][q[0]] = q[2]; });
+  }
+  const inGoatPen = (x, y) => sideOf(x, y) >= 0 || SHARED.some(q => q[0] === x && q[1] === y);
   const place = (id, x, y, dir) => { const e = G.npc(id); e.map = 'home'; e.tx = x; e.ty = y; e.dir = dir; e.moving = false; e.prog = 0; e.mx = 0; e.my = 0; };
 
   /* who you are playing: the hero wears one look, the one left standing wears the other */
@@ -85,7 +100,7 @@
       t[HEAP.y][HEAP.x] = 'z'; THICKET.forEach(q => { t[q[1]][q[0]] = 'x'; });
       jarTiles();
     }
-    penTiles();
+    penTiles(); dress();
     if (f.helpers && f.pen < 4) place('hamw', 18, 9, 'left');
     if (f.food === 2) Object.keys(AT_WORK).forEach(id => place(id, AT_WORK[id][0], AT_WORK[id][1], AT_WORK[id][2]));
     if (f.sp) place('wife', f.sp[0], f.sp[1], f.sp[2]);
@@ -138,6 +153,10 @@
   /* A on any part of the pen with stones in hand: the side you face goes up, or the next one still open */
   async function layStones() {
     const f = F(), t = facing();
+    if (!inGoatPen(t.x, t.y)) {
+      await say('The sheep pen. Stone, and older than my sons.');
+      return;
+    }
     if (her()) return wallAsHer();
     if (f.pen >= 5) {
       await say('Stone below, thorns on top. It holds.');
@@ -155,7 +174,7 @@
     if (i < 0 || built(i)) i = ALL.find(k => !built(k));
     f.sides |= 1 << i; f.pstone = false;
     G.audio.sfx('bump'); await G.wait(8); G.audio.sfx('bump'); await G.wait(8); G.audio.sfx('bump');
-    penTiles();
+    penTiles(); dress();
     const n = ALL.filter(built).length;
     if (n === 1) {
       await say('Big stones low, small ones wedged between.');
@@ -229,7 +248,7 @@
     const f = F(), g = GOATS.map(id => G.npc(id));
     await G.fadeOut();
     g.forEach((e, i) => { settle(e); place(GOATS[i], INSIDE[i][0], INSIDE[i][1], 'down'); });
-    f.pen = 4; penTiles();
+    f.pen = 4; penTiles(); dress();
     place('hamw', 4, 13, 'down');
     G.loadMap('home', 13, 12, 'right');
     await G.fadeIn();
@@ -316,7 +335,7 @@
     }
     f.thorn = false; f.thorned++;
     G.audio.sfx('rustle');
-    penTiles();
+    penTiles(); dress();
     if (f.thorned < 2) {
       await say('Thorns along the west and north, points out.');
       await say('One more armful will finish it.');
@@ -559,9 +578,7 @@
   });
 
   G.TILE_OBJECTS['z'] = heap;
-  G.TILE_OBJECTS['c'] = layStones;
-  G.TILE_OBJECTS['v'] = layStones;
-  G.TILE_OBJECTS['V'] = layStones;
+  ['c', 'v', 'V', 'f'].concat(G.noahWall.chars).forEach(ch => { G.TILE_OBJECTS[ch] = layStones; });   // every shape of wall
   async function hurdle() {
     if (her()) {
       await say('A hurdle of sticks. That part he got right.');
@@ -604,7 +621,7 @@
       await say('Build them a pen. Stone, with one gap for a gate.', { name: NAME.W });
       await say('Fair. A pen for three goats, before an ark for the world.');
       await G.fadeOut();
-      f.pen = 1; penTiles();
+      f.pen = 1; penTiles(); dress();
       await G.fadeIn();
       await say('I scratched its lines against the sheep pen wall.');
       await say('The field stones are heaped just north of it.');

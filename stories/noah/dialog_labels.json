@@ -1092,6 +1092,11 @@
    "sprites": [
     "tile:q"
    ]
+  },
+  "homestead.js:layStones|!inGoatPen(t.x, t.y)": {
+   "name": "SHEEP PEN",
+   "event": "LOOK",
+   "chapter": 1
   }
  }
 }
