@@ -9,6 +9,7 @@ Add a line when you begin, delete it when your branch is merged.
 | Tom | tom/survivor-demo | all of Survivor: the schedule, the cleaned island, the phone view (three branches in one, for the demo) | 2026-12-01 |
 | Tom | tom/survivor-set-world | Survivor: the real set blocked out (`survivor.html?set=1`, `set_chart.js`, small changes in `world.js` and `story_hooks.js`). Built on top of tom/survivor-demo | 2026-12-01 |
 | Tom | tom/survivor-iso-test | Survivor: a true isometric test piece, its own page (`survivor_iso.html`) and folder (`stories/survivor/iso/`). No engine files. Built on top of tom/survivor-set-world | 2026-12-01 |
+| Tom | tom/survivor-scale | Survivor: the game scale. A scale file, a hand-made layer and a build tool (`set_scale.json`, `set_handmade.json`, `set_game.json`, `tools/survivor_set/`); the real set (`set_chart.js`) and the isometric piece rebuilt from them. No engine files. Built on top of tom/survivor-iso-test | 2026-12-01 |
 
 Rules of thumb:
 - Two people in the same file is fine if you touch different parts. Say so in the Area column.

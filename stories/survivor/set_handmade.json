@@ -1,0 +1,45 @@
+{
+ "READ ME": "THE HAND-MADE LAYER. Things we placed by hand that are not in the base truth: made-up trails, rocks, shaped cliffs, ramps, and where the boat sets you down. EVERYTHING in this file is OUR CALL. Nothing here uses tile numbers. Each thing is pinned to a zone, a real place or a peak, so a rebuild or a change of scale keeps it in the right spot. Pins:  {zone, side}  side is centre, north, south, east, west or shore.  {peak: island}  the highest point.  {real: [lon, lat]}  a real spot on an island.  Add  nudge: [east, south]  in paces (tiles) to shift a pin a little. After a change run:  tools/survivor_set/rebuild_game.sh",
+
+ "boat_landings": [
+  { "zone": "tavua_ne_camp", "name": "TAVUA NE CAMP", "sea": [1, -1] },
+  { "zone": "tavua_se_camp", "name": "TAVUA SE CAMP", "sea": [1, 1] },
+  { "zone": "tavua_s_camp", "name": "TAVUA SOUTH CAMP", "sea": [0, 1] },
+  { "zone": "monuriki_camp", "name": "MONURIKI CAMP", "sea": [-1, 1] },
+  { "zone": "monuriki_point", "name": "MONURIKI POINT", "sea": [1, 0] },
+  { "zone": "monu_sw_camp", "name": "MONU SW CAMP", "sea": [-1, 0] },
+  { "zone": "monu_east", "name": "MONU LONG BEACH", "sea": [1, 0] },
+  { "zone": "yanuya_west", "name": "YANUYA (EXILE)", "sea": [-1, 1] },
+  { "zone": "yadua_spit", "name": "YADUA", "sea": [-1, 1] },
+  { "zone": "mana_beach", "name": "MANA CHALLENGES", "sea": [-1, 1] },
+  { "zone": "mana_tribal_west", "name": "MANA TRIBAL", "sea": [-1, 0] },
+  { "zone": "mana_tribal", "name": "MANA OVAL", "sea": [1, 0] },
+  { "zone": "mana_sanctuary", "name": "MANA SANCTUARY", "sea": [0, -1] }
+ ],
+
+ "trails": [
+  { "id": "tavua_ne_to_crew", "island": "tavua", "style": "path", "from": { "zone": "tavua_ne_camp", "side": "centre" }, "to": { "zone": "tavua_ne_crew", "side": "centre" }, "why": "The crew walk in to film. No path is mapped; one must exist." },
+  { "id": "tavua_ne_lookout", "island": "tavua", "style": "switchback", "from": { "zone": "tavua_ne_camp", "side": "centre" }, "to": { "real": [177.09674, -17.61831] }, "why": "A climb onto the grass hill behind the camp, for a view and an idol spot. Made up." },
+  { "id": "tavua_se_to_crew", "island": "tavua", "style": "path", "from": { "zone": "tavua_se_camp", "side": "centre" }, "to": { "zone": "tavua_se_crew", "side": "centre" }, "why": "The crew walk in to film. Made up." },
+  { "id": "tavua_s_to_clearing", "island": "tavua", "style": "path", "from": { "zone": "tavua_s_camp", "side": "centre" }, "to": { "zone": "tavua_s_clearing", "side": "centre" }, "why": "The clearing in the forest behind the south camp is seen in the pictures; the path to it is not." },
+  { "id": "tavua_summit", "island": "tavua", "style": "switchback", "from": { "zone": "tavua_bush", "side": "centre" }, "to": { "peak": "tavua" }, "why": "A way to the top of the island from the bush between the camps. Made up." },
+  { "id": "monuriki_camp_to_hike", "island": "monuriki", "style": "path", "from": { "zone": "monuriki_camp", "side": "centre" }, "to": { "real": [177.03575, -17.60944] }, "why": "Joins the camp beach to the west end of the real hike trail." },
+  { "id": "monuriki_camp_to_crew", "island": "monuriki", "style": "switchback", "from": { "zone": "monuriki_camp", "side": "centre" }, "to": { "zone": "monuriki_crew", "side": "centre" }, "why": "Our guess for the camera camp sits on a steep hillside; this gets the crew up to it." },
+  { "id": "monuriki_summit", "island": "monuriki", "style": "switchback", "from": { "real": [177.03656, -17.60942] }, "to": { "peak": "monuriki" }, "why": "From the real hike trail on up to the top. Made up." },
+  { "id": "monu_sw_to_east", "island": "monu", "style": "switchback", "from": { "zone": "monu_sw_camp", "side": "centre" }, "to": { "zone": "monu_east", "side": "centre" }, "why": "Monu has no mapped paths at all. This crosses the island between its two main beaches." },
+  { "id": "monu_east_to_ne", "island": "monu", "style": "path", "from": { "zone": "monu_east", "side": "north" }, "to": { "zone": "monu_ne", "side": "centre" }, "why": "Along the shore from the long beach to the north-east beach. Made up." },
+  { "id": "monu_summit", "island": "monu", "style": "switchback", "from": { "zone": "monu_sw_camp", "side": "centre" }, "to": { "peak": "monu" }, "why": "A switchback to the top of the steepest island on the set. Made up." },
+  { "id": "yadua_spiral", "island": "yadua", "style": "spiral", "from": { "zone": "yadua_spit", "side": "centre" }, "to": { "peak": "yadua" }, "why": "A spiral up the one hill of the small island. Made up." },
+  { "id": "yanuya_beach_to_track", "island": "yanuya", "style": "path", "from": { "zone": "yanuya_west", "side": "centre" }, "to": { "real": [177.06125, -17.59455] }, "why": "Joins the exile beach to the start of the one real track on the island." },
+  { "id": "mana_tribal_west_link", "island": "mana", "style": "path", "from": { "zone": "mana_tribal_west", "side": "centre" }, "to": { "real": [177.09462, -17.67074] }, "why": "From the Tribal Council set to the nearest real track." },
+  { "id": "mana_oval_link", "island": "mana", "style": "path", "from": { "real": [177.11566, -17.67871] }, "to": { "zone": "mana_pier_se", "side": "shore" }, "why": "The seen trail to the oval stops short in the picture; this carries it west to the challenge pier." },
+  { "id": "mana_mountain_link", "island": "mana", "style": "switchback", "from": { "real": [177.09793, -17.67678] }, "to": { "zone": "mana_mountain", "side": "centre" }, "why": "From the end of a real track up to the mountain challenge view." }
+ ],
+
+ "things": [
+  { "id": "tavua_ne_rocks_north", "type": "rocks", "at": { "zone": "tavua_ne_camp", "side": "north" }, "count": 9, "spread": 7, "why": "A rocky point to mark the north end of the camp beach." },
+  { "id": "tavua_ne_rocks_south", "type": "rocks", "at": { "zone": "tavua_ne_camp", "side": "south" }, "count": 9, "spread": 7, "why": "A rocky point to mark the south end of the camp beach." },
+  { "id": "tavua_ne_lookout_top", "type": "ledge", "island": "tavua", "at": { "real": [177.09674, -17.61831] }, "size": 5, "why": "A flat ledge at the top of the made-up lookout trail." },
+  { "id": "tavua_ne_cliff", "type": "cliff", "at": { "zone": "tavua_ne_camp", "side": "west", "nudge": [-6, 0] }, "size": 10, "rise": 3, "why": "A short rock face behind the camp trees, so there is something to walk round and, later, to hop down." }
+ ]
+}

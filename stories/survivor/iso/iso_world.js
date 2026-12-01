@@ -5,7 +5,7 @@
 
    What was chosen, and why (checked against how isometric pixel games are usually built):
    - TILE: a diamond twice as wide as it is high, 32 by 16 dots. Its edges draw as clean two-dot steps, which is
-     why nearly every pixel isometric game uses it. One tile is one metre, as in the base truth.
+     why nearly every pixel isometric game uses it. The piece is at game scale (set_scale.json), not one tile to one metre.
    - HEIGHT: stepped ground. One step is half a metre and 8 dots, so height is at true scale, not stretched.
      Every tile has a whole number of steps. No ramp tiles: a gentle hill is a step every few tiles, a steep one
      a step every tile. (Ramps need a picture for every way a slope can face; steps need two side pictures.)
@@ -29,8 +29,9 @@
   const kind = new Array(N), lev = new Uint8Array(N * N), obj = new Array(N * N).fill(null);
   P.rows.forEach((r, j) => { kind[j] = r.replace(/(\D)(\d+)/g, (m, c, n) => c.repeat(+n)); });
   const HG = P.high.map(r => { const a = []; for (let k = 0; k < r.length; k += 2) a.push(parseInt(r.substr(k, 2), 36) / 8); return a; }), HN = HG.length;
-  function metres(i, j) {                         // height at a tile, from the 4 m grid
-    const u = Math.max(0, Math.min(HN - 1.001, (i - 2) / 4)), v = Math.max(0, Math.min(HN - 1.001, (j - 2) / 4)), x = Math.floor(u), y = Math.floor(v), fx = u - x, fy = v - y;
+  const HC = P.hcell || 4;                        // tiles to one square of the height grid
+  function metres(i, j) {                         // height at a tile (in tiles: one step is half a tile), from the height grid
+    const u = Math.max(0, Math.min(HN - 1.001, (i - HC / 2) / HC)), v = Math.max(0, Math.min(HN - 1.001, (j - HC / 2) / HC)), x = Math.floor(u), y = Math.floor(v), fx = u - x, fy = v - y;
     const a = HG[y][x], b = HG[y][x + 1], c = HG[y + 1][x], d = HG[y + 1][x + 1];
     return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
   }
@@ -54,6 +55,7 @@
     return null;
   }
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) obj[j * N + i] = plant(i, j);
+  (P.rocks || []).forEach(q => { if (q[0] >= 0 && q[1] >= 0 && q[0] < N && q[1] < N) obj[q[1] * N + q[0]] = 'rock'; });      // rocks placed by hand (set_handmade.json)
   (function flag() { for (let r = 3; r < 30; r++) { const i = START.i - r, j = START.j - r; if (K(i, j) === 'c') { obj[j * N + i] = 'flag'; for (let b = -2; b <= 2; b++) for (let c = -2; c <= 2; c++) if (b || c) obj[(j + b) * N + i + c] = null; return; } } })();   // the tribe's flag, just inside the trees behind the beach
   const O = (i, j) => (i < 0 || j < 0 || i >= N || j >= N) ? null : obj[j * N + i];
 
@@ -149,7 +151,7 @@
   function hud() {
     const z = place(); if (z === zoneNext) zoneFor++; else { zoneNext = z; zoneFor = 0; }
     if (zoneFor > 12 && z !== zoneNow) { zoneNow = z; elZone.textContent = z; elZone.classList.remove('show'); void elZone.offsetWidth; elZone.classList.add('show'); }
-    elInfo.textContent = (L(Math.floor(H.x), Math.floor(H.y)) / 2).toFixed(1) + ' M UP' + (H.covered ? '  (BEHIND)' : '');
+    elInfo.textContent = L(Math.floor(H.x), Math.floor(H.y)) + ' STEPS UP' + (H.covered ? '  (BEHIND)' : '');
   }
 
   /* ---------------- keys, and a stick wherever a thumb lands ---------------- */

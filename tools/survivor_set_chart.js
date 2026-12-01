@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 /* survivor_set_chart.js - draws stories/survivor/set_chart.js: the chart of THE REAL SET (the Mamanuca islands the
-   show films on), at game scale, with real sea between the islands. Reads stories/survivor/set_world.json (every
-   island and zone in tiles; one tile is one metre). One square of the chart is K tiles.
+   show films on), at GAME scale. Reads stories/survivor/set_game.json: the game world that
+   tools/survivor_set/build_game.py builds from the base truth and the scale file (set_scale.json). It holds no scale
+   number of its own. One square of the chart is K tiles (set_scale.json, detail, chart_square_tiles).
      node tools/survivor_set_chart.js          write the chart
      node tools/survivor_set_chart.js --check  say whether the file is up to date */
 'use strict';
 const fs = require('fs'), path = require('path');
 const DIR = path.join(__dirname, '..', 'stories', 'survivor');
-const W = JSON.parse(fs.readFileSync(path.join(DIR, 'set_world.json'), 'utf8'));
-const K = 12;                                           // tiles (metres) to one square of the chart
+const W = JSON.parse(fs.readFileSync(path.join(DIR, 'set_game.json'), 'utf8'));
+const K = W.scale.detail.chart_square_tiles;            // tiles to one square of the chart
 const CW = Math.ceil(W.size[0] / K), CH = Math.ceil(W.size[1] / K);
 
 const inside = (p, x, y) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const a = p[i], b = p[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
@@ -23,8 +24,11 @@ isl.forEach(I => { for (let cy = Math.floor(I.b[1] / K); cy <= Math.ceil(I.b[3] 
 const deep = (cx, cy, r) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (!(land[cy + j] && land[cy + j][cx + i])) return false; return true; };
 
 /* 2. the country inside each island, in broad strokes from the satellite pictures (SET_RESEARCH.md) */
-const lon = cx => W.origin[0] + (cx * K + K / 2) / 106100, lat = cy => W.origin[1] - (cy * K + K / 2) / 110600;
+/* the real place under a square: back through the island's frame (its game middle, its real middle, its size) */
+let FR = null;
+const lon = cx => W.base_origin[0] + (FR.base_centre[0] + (cx * K + K / 2 - FR.game_centre[0]) / FR.size) / 106100, lat = cy => W.base_origin[1] - (FR.base_centre[1] + (cy * K + K / 2 - FR.game_centre[1]) / FR.size) / 110600;
 function country(k, cx, cy) {
+  FR = W.islands[k].frame;
   const far = deep(cx, cy, 6), very = deep(cx, cy, 14);
   if (k === 'tavua') return !far ? '.' : (lat(cy) < -17.6175 && lon(cx) < 177.0965) ? 'j' : 'd';        // forest in the south, grass hills north and east
   if (k === 'mana') return lon(cx) > 177.1087 ? (far ? 'd' : '.') : '.';                                  // the open grass of the east end
@@ -62,22 +66,25 @@ for (let cy = 0; cy < CH; cy++) {
   }
   chart.push(row); zone.push(zr);
 }
+/* trails, real and ours: a track through whatever country they cross (and the one real jetty, out over the water) */
+const put = (cx, cy) => { if (cy < 0 || cx < 0 || cy >= CH || cx >= CW) return; const c = chart[cy][cx]; if ('.jdh~'.includes(c) && (c !== '~' || land_near(cx, cy))) chart[cy] = chart[cy].slice(0, cx) + 'T' + chart[cy].slice(cx + 1); };
+const land_near = (cx, cy) => { for (let j = -8; j <= 8; j++) for (let i = -8; i <= 8; i++) if (land[cy + j] && land[cy + j][cx + i]) return true; return false; };
+W.trails.forEach(t => { for (let n = 0; n < t.points.length - 1; n++) { const a = t.points[n], b = t.points[n + 1], steps = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (K / 3))); for (let s = 0; s <= steps; s++) put(Math.floor((a[0] + (b[0] - a[0]) * s / steps) / K), Math.floor((a[1] + (b[1] - a[1]) * s / steps) / K)); } });
 /* a pier is one square wide on the map; here it is three, so it stands clear of the water */
 for (let cy = 1; cy < CH - 1; cy++) { let row = chart[cy]; for (let cx = 1; cx < CW - 1; cx++) if (row[cx] === '~' && (chart[cy - 1][cx] === 'r' || chart[cy + 1][cx] === 'r' || row[cx - 1] === 'r' || row[cx + 1] === 'r')) row = row.slice(0, cx) + 'R' + row.slice(cx + 1); chart[cy] = row; }
-for (let cy = 0; cy < CH; cy++) chart[cy] = chart[cy].replace(/R/g, 'r');
+for (let cy = 0; cy < CH; cy++) chart[cy] = chart[cy].replace(/[RT]/g, 'r');
 const rle = s => s.replace(/(.)\1*/g, (m, c) => c + m.length);
 /* where the boat sets you down on each beach: a spot a little inland, and which way the sea is */
-const land_at = (id, dx, dy, name) => { const z = W.zones.find(q => q.id === id), b = box(z.shape); return { name, x: Math.round((b[0] + b[2]) / 2), y: Math.round((b[1] + b[3]) / 2), dx, dy }; };
-const BOAT = [['tavua_ne_camp', 1, -1, 'TAVUA NE CAMP'], ['tavua_se_camp', 1, 1, 'TAVUA SE CAMP'], ['tavua_s_camp', 0, 1, 'TAVUA SOUTH CAMP'], ['monuriki_camp', -1, 1, 'MONURIKI CAMP'], ['monuriki_point', 1, 0, 'MONURIKI POINT'], ['monu_sw_camp', -1, 0, 'MONU SW CAMP'], ['monu_east', 1, 0, 'MONU LONG BEACH'], ['yanuya_west', -1, 1, 'YANUYA (EXILE)'], ['yadua_spit', -1, 1, 'YADUA'], ['mana_beach', -1, 1, 'MANA CHALLENGES'], ['mana_tribal_west', -1, 0, 'MANA TRIBAL'], ['mana_tribal', 1, 0, 'MANA OVAL'], ['mana_sanctuary', 0, -1, 'MANA SANCTUARY']].map(a => land_at(a[0], a[1], a[2], a[3]));
+const BOAT = W.boat.map(b => ({ name: b.name, x: b.x, y: b.y, dx: b.dx, dy: b.dy }));          // from the hand-made layer (set_handmade.json)
 const ISLES = isl.map(I => ({ name: I.k.toUpperCase(), box: I.b.map(Math.round) }));
-const out = `/* set_chart.js - STORY (Survivor). The chart of THE REAL SET: the Mamanuca islands the show films on, at game
-   scale, with the real sea between them. One tile is one metre; one square of this chart is ${K} tiles. The chart is
+const out = `/* set_chart.js - STORY (Survivor). The chart of THE REAL SET: the Mamanuca islands the show films on, at GAME
+   scale (not one tile to one metre: see set_scale.json). One square of this chart is ${K} tiles. The chart is
    ${CW} squares by ${CH}, so it is kept squeezed (a letter and how many times it repeats) and opened out when the page loads.
    It is only used when the page is opened with ?set=1; otherwise the test island (island_chart.js) is the world.
-   DO NOT EDIT BY HAND: it is drawn by tools/survivor_set_chart.js from set_world.json. Shorelines of Mana, Tavua,
+   DO NOT EDIT BY HAND: it is drawn by tools/survivor_set_chart.js from set_game.json (run tools/survivor_set/rebuild_game.sh). Shorelines of Mana, Tavua,
    Yadua and Monu are from OpenStreetMap: (c) OpenStreetMap contributors.
      ~ sea   . open lowland   j forest   d grassland   h rocky hill   a bare ground (a built pad, the airstrip, sand)
-     f a set (Tribal Council, the Sanctuary)   v buildings   r a pier   x a gate
+     f a set (Tribal Council, the Sanctuary)   v buildings   r a pier or a trail   x a gate
    zones: the same squares, one letter for the zone a square is in (- for none); names says what each letter is. */
 (function () {
   'use strict';

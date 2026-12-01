@@ -33,6 +33,7 @@
     c: [0, 1, 2].map(v => top(C.MT, C.EM, 0.16, C.BT, 0.05, v, blades(C.EM))),                     // the camp's woods: grass and leaf litter
     f: [0, 1, 2].map(v => top(C.EM, C.TL, 0.2, C.MT, 0.08, v)),                                    // forest floor
     r: [0, 1].map(v => top(C.LV, C.PW, 0.2, C.CR, 0.08, v)),                                       // rock
+    t: [0, 1].map(v => top(C.PE, C.AM, 0.14, C.WN, 0.03, v)),                                      // a trail: trodden earth
     w: [0, 1].map(v => top(C.SK, C.CR, 0.07, C.TL, 0.03, v)),                                      // shallows (two frames)
     l: [0, 1].map(v => top(C.TL, C.SK, 0.1, C.SA, 0.05, v)),                                       // reef flat
     W: [0, 1].map(v => top(C.SA, C.SK, 0.035, C.TL, 0.05, v)),                                     // deep sea

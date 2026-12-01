@@ -690,6 +690,54 @@ Worth knowing:
 - No photos or visitor accounts were used for cliffs. The pictures in the archive show them, but nobody has
   measured one.
 
+## 15. Trails: what is real and what we made up (2026-12-01)
+
+Real trails are base truth, in `set_trails.json`. Made-up trails are in `set_handmade.json`. The game draws both;
+`set_game.json` marks each one `real: true` or `false`.
+
+### Real
+
+| Island | What OpenStreetMap holds (read 2026-12-01) | Seen in our close pictures |
+|---|---|---|
+| Mana | 33 roads, tracks and footpaths, 10.1 km in all. Nearly all on the resort and village side, west of the fence. Three paths (791 m) run on east of the fence, into the closed side toward the hill. | A worn trail running east to the oval set (`g_mana_se_436.jpg`). The track up the hill to the Cross Viewpoint (`g_mana_hill_436.jpg`). Both placed by eye, good to about 15 m. |
+| Tavua | 2 paths along the north-west shore (504 m) and 4 village lanes on the west side. Nothing near any camp. | None. The camps are under trees. |
+| Yanuya | 1 track, 475 m. | Not looked for. |
+| Monuriki | 1 path named "hike trail", 358 m, toward the east point. A second, "Beach track" (456 m, a closed loop at the east point), came back with only one corner and is **not drawn**. | Not looked for. |
+| Monu | **None mapped.** | Not looked for. |
+| Yadua | **None mapped.** | Not looked for. |
+
+Also mapped: four viewpoints on Mana (Lookout Point, Tuilawa Lookout, the Cross Viewpoint and one unnamed) and
+one on Monuriki. One of Mana's mapped footways (99 m, south shore) runs out over the water: it is a jetty.
+
+Trust: `mapped` for OpenStreetMap, `seen` for the two from pictures. A mapped path is a volunteer's drawing, not a
+survey. Paths under forest are the least likely to be mapped, so "none mapped" does not mean none exist.
+
+### Made up (our call, all 16)
+
+| Island | Trail | Why |
+|---|---|---|
+| Tavua | North-east camp to its camera camp | The crew must walk in; no path is mapped |
+| Tavua | North-east camp up to a lookout (switchback) | A view and an idol spot behind the camp |
+| Tavua | South-east camp to its camera camp | As above |
+| Tavua | South camp to the forest clearing | The clearing is seen; the path is not |
+| Tavua | The bush to the top of the island (switchback) | A way to the summit |
+| Monuriki | Camp beach to the real hike trail | Joins the two |
+| Monuriki | Camp to the camera camp (switchback) | Our guess for that camp is on a steep hillside |
+| Monuriki | Hike trail on to the top (switchback) | A way to the summit |
+| Monu | South-west camp to the long beach (switchback) | Crosses an island with no paths |
+| Monu | Long beach to the north-east beach | Along the shore |
+| Monu | South-west camp to the top (switchback) | The steepest island on the set |
+| Yadua | The sand triangle to the top (spiral) | A spiral up the one hill |
+| Yanuya | Exile beach to the real track | Joins the two |
+| Mana | Tribal Council set to the nearest real track | Joins the two |
+| Mana | The seen oval trail on west to the challenge pier | The picture shows only part of it |
+| Mana | End of a real track up to the mountain challenge view (switchback) | Joins the two |
+
+### Not done
+- No satellite picture was searched for trails on Tavua, Monu, Monuriki, Yanuya or Yadua beyond what was already
+  in the archive. A pass with close pictures of each camp might find real crew paths to replace ours.
+- Monuriki's "Beach track" should be read again.
+
 ## Sources
 
 - OpenStreetMap (shorelines, beaches, reef, rock, buildings, tracks; read 2026-12-01). Data is by OpenStreetMap contributors and must be credited where used.

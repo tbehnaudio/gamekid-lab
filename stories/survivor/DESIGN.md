@@ -293,10 +293,12 @@ The choice is kept in the save. The crew map stays a plan from above.
 - **Idol hunting happens in the player's area, where the camp is.**
 - Tom wants the **whole set blocked out so he can explore all of it**. When real players are there the island
   will be more curated: they see less of it.
-- **All the water is real, with the true gaps between the islands.** Nothing is squeezed.
+- ~~All the water is real, with the true gaps between the islands. Nothing is squeezed.~~ **Replaced by Tom,
+  2026-12-01:** the sea shrinks too. See "The game scale" below. The true gaps stay in the base truth.
 
-**Scale:** one tile is one metre (Claude proposed it; Tom went ahead on it). The whole set is 12,520 by 12,608
-tiles. Mana is 2,572 tiles long, about the size of the test island.
+**Scale:** ~~one tile is one metre~~ **Replaced by Tom, 2026-12-01: the game world is not one to one any more.**
+See "The game scale" below. One tile to one metre is now only the base truth (`set_world.json`: 12,520 by 12,608
+tiles, Mana 2,572 tiles long). The game is built from it by the scale file.
 
 **How to see it:** open `survivor.html?set=1`. Without `?set=1` the game is the test island as before, so the
 demo is untouched. The real set keeps its own save.
@@ -315,11 +317,89 @@ demo is untouched. The real set keeps its own save.
 cut scenes, other players. You cannot swim, so the sea is crossed with the BOAT menu.
 
 **Where it comes from, in order.** Change the first; run the tools; never edit the later ones by hand.
-1. Research, zones and heights: `SET_RESEARCH.md`, `set_zones.json`, `set_outlines.json`, `set_heights.json`. The
-   tools that make them are in `tools/survivor_set/` (Python).
-2. The same in tiles: `set_world.json`.
-3. The chart the game reads: `set_chart.js`, drawn by `node tools/survivor_set_chart.js` (it has `--check`).
-4. `world.js` grows the chart into tiles, as it does for the test island.
+1. **Base truth** (real, one tile to one metre): `SET_RESEARCH.md`, `set_zones.json`, `set_outlines.json`,
+   `set_heights.json`, `set_trails.json`, and the same in tiles, `set_world.json`. The tools that make them are in
+   `tools/survivor_set/` (Python).
+2. **The scale file** `set_scale.json` and **the hand-made layer** `set_handmade.json` (both ours to change).
+3. **The game world** `set_game.json`, built from 1 and 2 by `tools/survivor_set/build_game.py`.
+4. The chart the top-down game reads, `set_chart.js`, and the isometric piece, `iso/iso_patch.js`: both drawn
+   from `set_game.json`.
+5. `world.js` grows the chart into tiles, as it does for the test island.
+
+One command does steps 3 and 4 and runs the checks: `tools/survivor_set/rebuild_game.sh`. See "The game scale".
+
+## The game scale (Tom, 2026-12-01)
+
+**Tom's decisions, in his words:**
+1. The game world is NOT one to one any more. It is a game. Shrink the islands so the world is still big for a
+   Game Boy screen, with plenty to explore, but not the endless real-island feeling.
+2. Keep each island's real shape, and keep everything located where it really is.
+3. Zones (camps, Tribal Council, challenge areas, twist beaches) stay somewhat in proportion but become bigger
+   relative to the island, so they are not tiny dots far apart.
+4. Each island gets its own scale. Small islands like Yadua should shrink little or not at all.
+5. The sea shrinks roughly in proportion too, but keep a good amount of ocean between islands so each one sits
+   clearly on its own when the map is zoomed out. This REPLACES the earlier rule that all the water is real with
+   the true gaps.
+6. Starting point: Mana at about half, roughly three and a half minutes to walk across. Tom is not sure of the
+   number. He wants to walk it and then adjust, so scale must be easy to change.
+7. Heights: take liberties. Hills and mountains can be shorter, softer or reshaped. Priority is function,
+   smoothness and workability. Players must be able to get where they need to go.
+8. Trails: use the real trails where maps show them. Where there are none, make them (a switchback or a spiral
+   up a hill), marked as our call.
+9. The base truth stays accurate and untouched by any of this. If new research updates it, there must be a
+   clean pipeline so the game maps, top-down and isometric, update to match.
+10. Every liberty is marked, so we always know what is real and what is our call.
+
+**What these replace or change** *(Claude's check against earlier decisions)*:
+- "One tile is one metre" (this file, the real set). Now true of the base truth only.
+- "All the water is real, with the true gaps." Replaced by decision 5.
+- "Paced so that distance takes real time" (sketch 4, and the decision log of 2026-11-30). Softened: the world is
+  still big and walking still costs time, but an island is no longer a real-time walk. The reason behind the old
+  line still stands: slipping away to search should cost time and be noticed. Tom to judge by walking it.
+- The camp walk limit (95 m into the trees) and the no-boat line (1 nautical mile) were real distances. In the
+  game they shrink with the island and the sea. The real numbers stay in `set_zones.json`.
+- The isometric test used true heights. It now uses the game's hills.
+- `set_chart.js` used to be drawn from `set_world.json`. It is now drawn from `set_game.json`.
+
+**How it is done** *(Claude's choices, checked against how open-world games shrink real places: keep the
+landmarks and their order, shrink the empty ground between them, let hills stand in for mountains)*:
+- Each island shrinks evenly about its own middle, so its shape is kept.
+- A set (camp, Tribal Council, challenge area, twist beach, pier) shrinks less than its island, about its own
+  real spot. It never grows past its real size. It stays on the ground: where the sea or a neighbour is in the
+  way, it grows along what is free. The big grounds (the closed side, base camp, villages, bush) keep true
+  proportion, so the fence stays where it really is.
+- The islands move closer together, then any two that end up too close are pushed apart.
+- Hills shrink with the island, are lowered by a "hills" number and blurred. Heights are in tiles; one step is
+  half a tile.
+- Trails: real ones keep their real line. Ours are routed by the easiest way on foot, so a steep hill makes a
+  switchback. Every trail is cut into the hill so it is never too steep to walk.
+- Things sized for a person have a floor in tiles: beach width, paths, piers, a camp clearing.
+
+**The numbers** are in one place only: `stories/survivor/set_scale.json`. It is written to be read and changed by
+hand. Nothing else holds a scale number. *(Single source of truth: do not copy the numbers here.)*
+
+**The hand-made layer** is `stories/survivor/set_handmade.json`: our trails, rocks, a ledge, a cliff, and where
+the boat sets you down. Each is pinned to a zone, a real spot or a peak, never to tile numbers, so a rebuild or a
+change of scale keeps it in the right place. Everything in it is our call.
+
+**What is real and what is ours.** `set_game.json` says so for every part: `liberties` lists what the build
+changes; every trail has `real: true` or `false`; every zone says how much bigger it is than true proportion and
+how much of its goal it reached; `crowded` lists zones that could not grow fully. Real trails and what we made
+up are also listed in `SET_RESEARCH.md`, section 15.
+
+**The checks**, run by script on every rebuild (the build fails if one does):
+- No two zones that are apart in real life overlap. No zone that is on land in real life falls in the sea.
+- Every zone can be reached on foot from a landing on its island, two ways: over flat ground (the top-down
+  game), and with hills where each step is at most one level up or down (the isometric rule).
+- The walk time across each island is written out.
+
+**To change the scale:** edit a number in `set_scale.json`, run `tools/survivor_set/rebuild_game.sh`, open
+`survivor.html?set=1` and `survivor_iso.html`. To see pictures: `python3 tools/survivor_set/game_view.py <folder>`.
+
+**Not built / known soft spots:**
+- The top-down game draws trails as tracks, but not the rocks, ledge or cliff, and it has no hills.
+- Monuriki is small, so at one and a half times the sets cover about two thirds of it.
+- One footway OpenStreetMap maps on Mana's south shore is a jetty over the water.
 
 ## Tom's idea: a true isometric version (2026-12-01; an idea, not a decision)
 
@@ -1021,3 +1101,11 @@ works as a piece by itself.
   folder, no shared engine changes without Tyler) is recorded under "Tom's idea: a true isometric version",
   with two places where it meets things already decided. A first test piece is on branch
   `tom/survivor-iso-test` as `survivor_iso.html`.
+- 2026-12-01: **Tom: the game world is not one to one any more.** Ten decisions on scale, recorded in his words
+  under "The game scale". They replace "one tile is one metre" and "all the water is real, with the true
+  gaps", and soften "paced so that distance takes real time". The base truth stays one to one and untouched.
+  New: `set_scale.json` (the only place for scale numbers), `set_handmade.json` (things we place, pinned to
+  zones and landmarks), `set_trails.json` (real trails, base truth), `set_game.json` (the game world, built),
+  `tools/survivor_set/build_game.py` and `rebuild_game.sh`. The top-down set and the isometric test are both
+  drawn from `set_game.json`. Starting numbers are Claude's proposal for Tom to walk and adjust. Branch
+  `tom/survivor-scale`.
