@@ -87,8 +87,8 @@ Tom gave a small pixel map of a real island in Fiji as the **core inspiration fo
 he is after: an open world in the style of the big online games, with the feeling of scale of a city
 sandbox game, made for exploring, paced so that distance takes real time. It is still built from rooms.
 
-- **The chart.** His picture is in the repo as text, one character a square (`island_chart.js`): sea, land,
-  roads, wetland, villages, flower meadows, sand flats, the standing stone in the middle. No image file.
+- **The chart.** His picture is in the repo as text, one character a square (`island_chart.js`). No image
+  file. It was cleaned on 2026-12-01: see "The chart, cleaned" below.
 - **The island is grown from the chart** (`world.js`). Every square of the chart becomes 24 by 24 tiles of
   country. The shore follows the chart's coastline, with a wide beach, wet sand, shallows and deep water, and
   it runs on a slant where it turns. Roads become tracks you can follow. Inland there is open grass, trees,
@@ -127,6 +127,10 @@ there is one that grows in Fiji:
 - From general knowledge, not checked the same way: coconut palms (on these shores since before anyone
   wrote it down), tree ferns (balabala), beach morning glory (the pink and purple flower patches), and
   sedge in the marshes.
+- Added 2026-12-01 for the dry west, checked by web search: **nokonoko** (the beach she-oak, Casuarina
+  equisetifolia; sources list Fiji in its native range and give nokonoko as its Fijian name) and the tall
+  reed of the grassland (Pacific Island silvergrass, Miscanthus floridulus, native to the Pacific islands).
+  The reed is called gasau in the code. *(That Fijian name is from memory, not checked.)*
 - Not used on purpose: tagimoucia, Fiji's famous flower, because it grows wild only on other islands of
   the group, not on one shaped like this.
 
@@ -136,6 +140,53 @@ the coast cannot be reached. Huts cannot be entered. The pretend players stay in
 *(Claude's notes)* This settles "Map size and scale" below in favour of a big open island. The natural
 next steps: camp should sit on the island itself, not in a separate set of rooms; and set pieces (tribal
 council, a challenge field) can be hand-made rooms placed on the chart.
+
+## The chart, cleaned (Tom, 2026-12-01)
+
+Tom: the chart came from a screenshot of a web map, so it carried that map's leftovers (label text and
+shading turned into odd roads, "wetland" and bars of built ground). He asked for an artistic pass: keep
+the island, look up its real lie of the land, and take creative liberty with the plants there are.
+
+The island is **Viti Levu**, Fiji's main island. What the chart now holds:
+
+- **The coastline is still Tom's**, tidied: no stray specks, no sea shut inside the land, no one-square
+  spikes. Three real small islands near it are drawn whole instead of as specks (Beqa to the south, Ovalau
+  to the east, one of the Mamanucas to the west). You cannot walk to them yet.
+- **Highlands down the middle**, running north to south. They catch the rain, so the island has two sides:
+  **rainforest to the east and south-east**, **dry grassland to the west** (the Fijians call it talasiga,
+  "sunburnt land"). Open lowland runs all round the coast.
+- **Four rivers** rise in the middle and run out to the sea: the Rewa (east), the Sigatoka (south-west),
+  the Ba (north-west) and the Navua (south). A river is too deep to cross except where a track goes over
+  it or a bar of wet sand lies across.
+- **Mangrove deltas** where the Rewa and the Ba meet the sea, and smaller ones at Nadi bay and the Navua.
+- **The dunes** at the mouth of the Sigatoka. **A lake** high in the hills (Monasavu).
+- **One road right round the coast**, a few squares in from the shore, as the real one runs; a track over
+  the top past the lake; a track up the Sigatoka valley.
+- **Villages where the real towns are** (twelve of them, one in the hills), with lanes and grass between
+  the houses. Flower meadows in four valleys. The standing stone is on the high track.
+- **Camp is where it was**: the signpost on the south shore.
+
+New ground and plants, all in code: a crag (bare rock, blocks the way), the tall reed of the dry west (you
+walk through it), and the nokonoko tree. Parts of the island are named as you cross into them: THE
+HIGHLANDS, THE RAINFOREST, THE SUNBURNT LAND, THE MANGROVES, THE DUNES, THE LAKE, and the coasts (THE CORAL
+COAST and THE SUN COAST are what those shores are really called).
+
+**How to change it.** `tools/survivor_chart.js` draws the chart from its own coastline and short lists of
+rivers, towns and tracks. Change a list, run `node tools/survivor_chart.js`, and the island follows. Do not
+edit `island_chart.js` by hand. `world.js` grows the country from the chart.
+
+**Checked.** Walking out from the camp gate reaches 92.6% of all open ground, every village, the stone,
+the lake, the dunes and every meadow. What it does not reach is the three small islands and some pockets
+shut in by thick jungle. Neighbouring rooms agree tile for tile. Both views.
+
+**Not real geography, on purpose:** the scale, exactly where each track runs, the size of the lake and the
+dunes, and the names of nothing but the coasts. It is an island like Viti Levu, not a map of it.
+
+**Where it was looked up** (2026-12-01): Britannica, "Fiji: Land" and "Viti Levu" (rivers rise in the
+central mountains; the range splits a wet south-east from a dry north-west; plains in the west, north-west
+and south-east); Wikipedia, "Viti Levu", "Mount Tomanivi", "Fiji tropical dry forests" (talasiga); SPREP,
+Fiji country chapter (mangroves at the mouths of the Ba, Rewa and Nadi rivers); FAO forestry notes on Fiji
+(casuarina stands, the Sigatoka coast); Rough Guides, East Viti Levu (the road past Monasavu and Tomanivi).
 
 ## Two views: top-down and iso (2026-11-30)
 
@@ -686,3 +737,10 @@ works as a piece by itself.
   not stop the feet, things that shimmy when hit, things on the ground as obstacles until picked up, facing
   the side on a slant, and stopping at things you can use. See "Added in sketch 5". No automatic turning,
   and no "nothing to hit" messages: both were tried and taken out.
+- 2026-12-01: **The chart of the big island was cleaned** (Tom: it was a screenshot of a web map turned
+  into pixels, with that map's leftovers in it). The coastline is kept and tidied; inside it the island is
+  laid out from the real Viti Levu: highlands, a dry west, a wet east, four rivers, mangrove deltas, dunes,
+  a lake, a road round the coast, villages where the towns are. Three new tiles (crag, reed, nokonoko).
+  A tool draws the chart: `tools/survivor_chart.js`. Camp has not moved. Things the crew had placed out on
+  the old island may now sit in a river or a rock: it is a mock-up, so they were not moved. See "The chart,
+  cleaned".
