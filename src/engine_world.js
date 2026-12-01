@@ -151,7 +151,13 @@
   function updateWorld() {
     const P = G.player, mv = G.mv;
     let d = G.input.heldDir(), also = null;
-    if (d && G.story.diagonal) {                         // a story that walks eight ways: is a second direction held too?
+    if (d && G.isIso && G.isIso()) {
+      /* the iso view is the map turned 45 degrees: straight up the screen is a corner-to-corner step on the map,
+         and a slant on the screen (two keys) is a straight step. So the keys and the stick always mean the screen. */
+      const held = G.input.heldDirs(), v = held.filter(k => k === 'up' || k === 'down').pop(), h = held.filter(k => k === 'left' || k === 'right').pop();
+      if (v && h) d = v === 'up' ? (h === 'right' ? 'up' : 'left') : (h === 'right' ? 'right' : 'down');
+      else { const t = { up: ['up', 'left'], right: ['right', 'up'], down: ['down', 'right'], left: ['left', 'down'] }[v || h]; d = t[0]; also = t[1]; if (P.dir === also) { also = t[0]; d = t[1]; } }
+    } else if (d && G.story.diagonal) {                  // a story that walks eight ways: is a second direction held too?
       const side = G.input.heldDirs().filter(k => (k === 'up' || k === 'down') !== (d === 'up' || d === 'down'));
       also = side.length ? side[side.length - 1] : null;
       if (also && P.dir === also) { also = d; d = P.dir; }   // keep facing the way the hero already faces
@@ -264,7 +270,7 @@
     const f = blocked && WAYS8.slice(0, 4).find(o => x + o[1] === tx && y + o[2] === ty);
     return { path, face: f ? f[0] : null, tx, ty, n: 0 };
   }
-  const findWay = (tx, ty) => (G.story.diagonal ? route8 : route)(tx, ty);
+  const findWay = (tx, ty) => (G.story.diagonal || (G.isIso && G.isIso()) ? route8 : route)(tx, ty);
   function runStep() {
     const P = G.player; let r = G.run;
     if (r.path.length) {
@@ -312,7 +318,7 @@
       if (!G.cam || G.pointerGrab) return;                       // a full-screen tool (the Dev Room painter) uses the pointer itself
       const r = cv.getBoundingClientRect();
       const sx = (e.clientX - r.left) * G.W / r.width, sy = (e.clientY - r.top) * G.H / r.height;
-      const tx = Math.floor((sx + G.cam.x) / 16), ty = Math.floor((sy + G.cam.y) / 16);
+      const at = G.pickTile(sx, sy), tx = at.x, ty = at.y;        // which tile is under the pointer, in whichever view is showing (engine_draw.js)
       if (e.shiftKey || e.altKey) G.teleport(tx, ty); else G.goTo(tx, ty);   // a click or a tap runs there; SHIFT+click teleports (testing aid)
     });
   })();

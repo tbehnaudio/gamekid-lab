@@ -36,6 +36,9 @@
   /* ---------------- tiles ---------------- */
   G.SOLID = new Set('#tbBOmPwvWrHfMFXSLRKDVA'.split('').concat(['vs', 'vw', 've']));
   G.ENCOUNTER = new Set();
+  /* for the iso view (src/engine_draw.js): which tiles are things standing on some ground, and which are blocks with height */
+  G.STANDING = { t: 'g', b: 'g', B: 'g', O: 'g', m: 'g', A: 'g', P: 's', V: 's', M: 's', F: 's', S: 's', r: 's', f: 'p', X: 'p', D: 'w' };
+  G.BLOCKS = { '#': { h: 13, side: 'leaves' }, H: { h: 14, side: 'bamboo', top: 'thatch' } };   // thick jungle: a wall of leaves. The shelter: bamboo walls under palm thatch
 
   /* The backpack, worn: a named add-on on the shared person template, so anyone can wear one. All of it shows from
      behind, its side from the side, only the straps from the front. The hero with it on is a style of its own
@@ -188,6 +191,7 @@
       G.tiles[id] = t.c;
     }
     if (item === 'pack' || KIND[item]) G.SOLID.add(id);
+    if (item !== 'mat') G.STANDING[id] = base;                                   // in the iso view it stands on its ground (the mat lies flat)
     return id;
   }
   const lyingAt = (map, x, y) => {
@@ -226,7 +230,12 @@
     if (f.packAt) layAt(f.packAt, 'pack');
     if (f.matAt) lay('camp', f.matAt.x, f.matAt.y, 'mat');
     crew.things.forEach(c => { if (KIND[c.kind]) layAt(c, c.kind); });   // what the crew has placed, in the hand-made rooms or out on the island
+    G.setView(f.view === 'iso' ? 'iso' : 'top');                    // the view this player chose (MENU > VIEW)
     wear();
+  };
+  G.flipView = function () {                                      // top-down or iso: the same island either way
+    const f = F(); f.view = G.isIso() ? 'top' : 'iso'; G.setView(f.view);
+    G.audio.sfx('select'); G.toast(f.view === 'iso' ? 'ISO VIEW' : 'TOP-DOWN VIEW');
   };
 
   /* ---------------- the production crew's hand ---------------- */
@@ -293,7 +302,7 @@
     const spot = landing(x, y);
     if (!spot) return null;
     const AIR = 16, BOUNCE = 10;
-    fall = { map: G.mapId, item, x0: x * 16 + 4, y0: y * 16, x1: spot[0] * 16 + 4, y1: spot[1] * 16 + 5, t0: G.tick, air: AIR, bounce: BOUNCE };
+    fall = { map: G.mapId, item, from: [x, y], to: spot, t0: G.tick, air: AIR, bounce: BOUNCE };
     await G.wait(AIR); G.audio.sfx('bump');
     await G.wait(BOUNCE);
     fall = null;
@@ -303,11 +312,12 @@
   }
   G.overlays.push(function drawFall() {
     if (!fall || fall.map !== G.mapId || G.state.scene !== 'world' || !G.cam) return;
-    const k = G.tick - fall.t0;
+    const k = G.tick - fall.t0, a = G.at(fall.from[0], fall.from[1]), b = G.at(fall.to[0], fall.to[1]);       // from the tree to the ground, in either view
+    const x0 = a.x + 4, y0 = a.y, x1 = b.x + 4, y1 = b.y + 5;
     let x, y;
-    if (k < fall.air) { const u = k / fall.air; x = fall.x0 + (fall.x1 - fall.x0) * u; y = fall.y0 + (fall.y1 - fall.y0) * u * u - Math.sin(u * Math.PI) * 5; }   // out and down, faster as it falls
-    else { const u = Math.min(1, (k - fall.air) / fall.bounce); x = fall.x1; y = fall.y1 - Math.sin(u * Math.PI) * 4; }                                       // one small bounce
-    G.ctx.drawImage(G.itemIcon(fall.item), Math.round(x - G.cam.x), Math.round(y - G.cam.y));
+    if (k < fall.air) { const u = k / fall.air; x = x0 + (x1 - x0) * u; y = y0 + (y1 - y0) * u * u - Math.sin(u * Math.PI) * 5; }   // out and down, faster as it falls
+    else { const u = Math.min(1, (k - fall.air) / fall.bounce); x = x1; y = y1 - Math.sin(u * Math.PI) * 4; }                       // one small bounce
+    G.ctx.drawImage(G.itemIcon(fall.item), Math.round(x), Math.round(y));
   });
 
   /* collecting: walk over a thing (or face it and press the button). It goes into the backpack, if the backpack is
@@ -356,7 +366,7 @@
   }
   G.overlays.push(function drawRustle() {                         // leaves fly out of whatever is being shaken
     if (!fx || fx.map !== G.mapId || G.state.scene !== 'world' || !G.cam || G.tick >= fx.until) return;
-    const k = 16 - (fx.until - G.tick), sx = fx.x * 16 - G.cam.x + 8, sy = fx.y * 16 - G.cam.y + 7;
+    const k = 16 - (fx.until - G.tick), at = G.at(fx.x, fx.y), sx = at.x + 8, sy = at.y + 7;     // G.at: the right spot on the screen in either view
     [[-1, -1], [1, -1], [-1, 0.4], [1, 0.5], [0, -1.3]].forEach(([dx, dy], i) => {
       G.rect(Math.round(sx + dx * (3 + k * 0.6) + ((k + i) & 1)), Math.round(sy + dy * (3 + k * 0.5) + k * 0.15), 2, 1, i % 2 ? C.EM : C.MT);
     });

@@ -7,7 +7,7 @@
    - Nothing is stored: any tile of the island is worked out from its place alone (the chart round it, plus a
      little steady randomness), so the same spot always looks the same.
    - It is still made of rooms, as the engine wants. But the rooms OVERLAP: each is a 32 by 32 block with an
-     8 tile border that it shares with its neighbours. When you step out of a block the game moves you to the
+     10 tile border that it shares with its neighbours. When you step out of a block the game moves you to the
      next room at the very same spot, and because the border is wider than half the screen, the picture on the
      screen does not change at all. You never see a room change. It feels like one open world.
    - Things on the ground and the backpack are remembered by their place on the whole island, so they are
@@ -20,7 +20,7 @@
   const G = window.G, C = G.C, I = G.ISLAND, CHART = G.ISLAND_CHART;
   const CW = CHART[0].length, CH = CHART.length;
   const K = 24;                                   // tiles to one square of the chart: the scale of the island
-  const CS = 32, MG = 8, RS = CS + MG * 2;        // a room is a CS block plus a border of MG tiles shared with its neighbours
+  const CS = 32, MG = 10, RS = CS + MG * 2;       // a room is a CS block plus a border of MG tiles shared with its neighbours (wide enough for the iso view too)
   const F = () => G.S.flags;
 
   /* ---------------- steady randomness: the same answer for the same place, every time ---------------- */
@@ -178,7 +178,11 @@
   I.sync = function () {                          // a new or loaded game: build the rooms needed right now
     if (!GATE) GATE = findGate();
     const e = entry(); ensure(e.cx, e.cy);
-    const m = /^w(-?\d+)_(-?\d+)$/.exec((G.S && G.S.map) || ''); if (m) ensure(+m[1], +m[2]);
+    const m = /^w(-?\d+)_(-?\d+)$/.exec((G.S && G.S.map) || '');
+    if (m) {
+      const at = G.S.flags && G.S.flags.worldAt;                  // the saved place in whole-island tiles: right whatever size the rooms are
+      if (at) { const r = roomFor(at.x, at.y); ensure(r.cx, r.cy); G.S.map = r.id; G.S.x = r.x; G.S.y = r.y; } else ensure(+m[1], +m[2]);
+    }
     zone = null;
   };
 
@@ -192,8 +196,9 @@
     return ZONES[cy < 40 ? 0 : cy < 78 ? 1 : 2][cx < 50 ? 0 : cx < 95 ? 1 : 2];
   }
   I.step = function () {
-    const r = G.map && G.map.world; if (!r) { zone = null; return; }
+    const r = G.map && G.map.world; if (!r) { zone = null; F().worldAt = null; return; }
     const P = G.player, gx = r.x0 + P.tx, gy = r.y0 + P.ty, to = roomFor(gx, gy);
+    F().worldAt = { x: gx, y: gy };
     if (to.cx !== r.cx || to.cy !== r.cy) {
       ensure(to.cx, to.cy);
       const run = G.run, dx = to.x - P.tx, dy = to.y - P.ty;
