@@ -32,8 +32,8 @@
 
   const tileAt = (x, y) => (x < 0 || y < 0 || x >= G.map.w || y >= G.map.h) ? null : G.map.t[y][x];
   function npcAt(x, y) {
-    return G.npcs.find(n => n.map === G.mapId && !n.hidden &&
-      ((n.tx === x && n.ty === y) || (n.moving && n.tx + n.mx === x && n.ty + n.my === y)));
+    return G.npcs.find(n => n.map === G.mapId && !n.hidden && G.footOf(n.style).blocks.some(b =>      // b: a tile the picture blocks (a person: only its own)
+      (n.tx + b[0] === x && n.ty + b[1] === y) || (n.moving && n.tx + n.mx + b[0] === x && n.ty + n.my + b[1] === y)));
   }
   function solidAt(x, y) {
     const t = tileAt(x, y);

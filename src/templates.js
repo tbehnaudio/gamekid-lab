@@ -181,6 +181,8 @@
   G.poseOf = function (e) {
     const walkF = e.moving ? (e.leg ? 1 : 2) : 0;
     if (e.style.draw) return { pose: 'walk', f: walkF };
+    const T = G.templateOf(e.style);
+    if (T.id !== 'person') return { pose: 'walk', f: Math.min(walkF, (T.frames || 1) - 1) };   // another template: walking frames only for now
     let pose = e.pose;
     if (!pose) pose = e.moving ? (e.speed >= 3 ? 'run' : 'walk') : 'idle';
     let f;
@@ -190,6 +192,18 @@
     else if (pose === 'sit') f = 0;
     else f = ((G.tick + ((e.tx || 0) * 37 + (e.ty || 0) * 91)) % 200) < 6 ? 1 : 0;     // idle: a blink every few seconds
     return { pose, f };
+  };
+  /* ---------- sizes and footprints (stage 5) ----------
+     A template declares  size: [pixelsWide, pixelsHigh]  (any size; people are 16x16)  and, optionally,
+       foot: { origin: [ox, oy], blocks: [[dx, dy], ...] }
+     An entity stands on a TILE (its tx, ty: the "feet" tile). origin is the pixel in the picture where that tile's top-left
+     corner sits, so the picture is drawn at (tx*16 - ox, ty*16 - oy). blocks are the tiles, relative to the feet tile, that
+     nobody can walk into. Default: origin [0,0], blocks [[0,0]], which is exactly how a person has always worked.
+     A design picks its template with  template: 'car'  (no template means 'person'). */
+  G.templateOf = style => G.TEMPLATES[(style && style.template) || 'person'] || person;
+  G.footOf = style => {
+    const T = G.templateOf(style), f = T.foot || {};
+    return { ox: (f.origin || [0, 0])[0], oy: (f.origin || [0, 0])[1], blocks: f.blocks || [[0, 0]] };
   };
   G.drawPerson = (p, dir, f, o, pose) => person.draw(p, dir, f, o, pose);
   G.drawDetailed = G.drawPerson;                              // the old name, kept so nothing breaks

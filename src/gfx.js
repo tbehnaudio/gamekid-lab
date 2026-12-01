@@ -46,8 +46,11 @@
   /* The person painter is now the PERSON template in src/templates.js (one look: the detailed one). */
   let spriteCache = {};
   G.rawSprite = function (style, dir, f, pose) {
-    const s = G.makeCanvas(16, 16);
-    if (style.draw) style.draw(s.p, dir, f, style); else G.drawPerson(s.p, dir, f, style, pose);   // a story may draw its own sprites (animals, robed figures...)
+    const T = G.templateOf ? G.templateOf(style) : null, sz = T && T.size || [16, 16];
+    const s = G.makeCanvas(sz[0], sz[1]);
+    if (style.draw) style.draw(s.p, dir, f, style);
+    else if (T && T.id !== 'person') T.draw(s.p, dir, f, style, pose);
+    else G.drawPerson(s.p, dir, f, style, pose);   // a story may draw its own sprites (animals, robed figures...)
     return s.c;
   };
   /* The picture of a person. pose is 'walk' (the default; frames 0-2), or run, idle, sit, hit (src/templates.js).
