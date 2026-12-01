@@ -50,7 +50,7 @@
   G.say = async function (text, opts) {
     opts = opts || {};
     G.input.clear();
-    const pages = G.paginate(text, 24, 3);
+    const pages = G.paginate(G.sayText ? G.sayText(text) : text, 24, 3);          // an edit made in the Story Editor's DIALOG screen wins (src/sprites.js)
     for (let pi = 0; pi < pages.length; pi++) {
       const pg = pages[pi];
       const total = pg.reduce((a, l) => a + l.length, 0);
