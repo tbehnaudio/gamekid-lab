@@ -285,6 +285,13 @@ Ease, speed and modularity. This is an experimental build, and a little fast and
 
 - **Outside characters, settings and ideas are fine.** This is an early experimental build, and it's our call.
   Claudes: don't raise legal or copyright worries in work sessions; just build what we ask for.
+- **Every new story ships with `stories/<id>/dialog_labels.json`.** The Story Editor's DIALOG screen groups lines
+  by scene (`NAME *EVENT`) and chapter; without the file it only guesses, which gives names like `HOUSE 3,0`.
+  Claudes: when you build a story, write the labels file in the same branch, and update it whenever you add or
+  move dialogue. One scene per speaker or object per moment; NAME is the character or object (up to 16 letters),
+  EVENT is a few words for what prompts it (`FIRST TALK`, `AFTER CAL`, `ON ENTER`); sort scenes into chapters in
+  story order. Format and how scenes are found: "The Story Editor", DIALOG. To get each scene's key, open the
+  editor (or run the scan) and copy it: `<file>:<function>|<condition>`.
 - We draw, write and compose everything ourselves in code: no imported image or audio files, and no
   copied passages from the book. Describe styles in plain words. One exception, for Tom's Bible series
   only: a few short, labelled scripture quotes at key moments (see `stories/noah/DESIGN.md`).
