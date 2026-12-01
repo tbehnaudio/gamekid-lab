@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#f2f2f7">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>Survivor: Crew View (mock-up) | gamekid-lab</title>
-<!-- The host and production crew's view of Survivor: Test Island. A MOCK-UP: it shows how running the island could
-     look and feel. It is a plain phone-app page on purpose (not 8-bit), with the real 8-bit map inside it.
-     It borrows the island's maps and pictures from survivor.html (loaded quietly below, the way the Dev Room
-     painter does), so it always shows the island as the game draws it. All the logic is in
-     stories/survivor/crew.js. What is real and what is pretend is listed in stories/survivor/DESIGN.md. -->
+<title>Survivor: Game and Crew View (mock-up) | gamekid-lab</title>
+<!-- Survivor: Test Island, the game and the host and production crew's view, on ONE page. A MOCK-UP: it shows how
+     running the island could look and feel. The game plays on the left (it is survivor.html, in a frame). The
+     crew's side is a plain phone-app page on purpose (not 8-bit), with the real 8-bit map inside it: it takes
+     the island's maps and pictures from the game in the frame, so it always shows the island as the game draws
+     it. All the logic is in stories/survivor/crew.js. What is real and what is pretend is listed in
+     stories/survivor/DESIGN.md. -->
 <style>
   :root { --bg: #f2f2f7; --card: #fff; --ink: #1c1c1e; --soft: #6b6b70; --line: #d9d9de; --blue: #0a66d8; --blue-soft: #e4effc; --green: #1f8a4c; --red: #c9302c; --amber: #a86400; }
   * { box-sizing: border-box; }
@@ -25,28 +26,37 @@
   .pill { font-size: 12px; padding: 4px 9px; border-radius: 999px; background: #ececf0; color: var(--soft); white-space: nowrap; }
   .pill::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #a0a0a6; margin-right: 6px; vertical-align: 0; }
   .pill.on { background: #e3f4ea; color: var(--green); } .pill.on::before { background: var(--green); }
-  header a.open { font-size: 13px; color: var(--blue); text-decoration: none; white-space: nowrap; }
-  main { flex: 1; min-height: 0; display: flex; }
+  #show { margin: 0; width: 210px; flex: none; }
+  main { flex: 1; min-height: 0; display: flex; position: relative; }
+  /* the game: the player's side. It keeps running when it is out of sight, so the crew map stays live. */
+  #gamewrap { width: clamp(330px, 31vw, 470px); flex: none; display: flex; flex-direction: column; background: #231f45; border-right: 1px solid #000; }
+  #gamewrap iframe { flex: 1; min-height: 0; width: 100%; border: 0; display: block; background: #231f45; }
+  .side { font-size: 12px; font-weight: 600; letter-spacing: .02em; padding: 5px 10px; flex: none; }
+  #gamewrap .side { background: #17142f; color: #c9c4ea; }
+  main[data-show=game] #gamewrap { width: auto; flex: 1; border-right: 0; }
+  main[data-show=game] #mapwrap, main[data-show=game] #panel { display: none; }
+  main[data-show=crew] #gamewrap { position: absolute; left: -200vw; top: 0; height: 100%; }
   #mapwrap { position: relative; flex: 1; min-width: 0; min-height: 0; background: #1d5c57; overflow: hidden; }
   #map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
   #map.drag { cursor: grabbing; } #map.aim { cursor: crosshair; }
   .float { position: absolute; display: flex; gap: 6px; }
   .float button, .chip { border: 0; background: var(--card); border-radius: 10px; min-height: 36px; padding: 0 12px; box-shadow: 0 1px 4px rgba(0, 0, 0, .28); font-size: 14px; }
-  #rooms { top: 10px; left: 10px; right: 10px; flex-wrap: wrap; }
+  #rooms { top: 36px; left: 10px; right: 10px; flex-wrap: wrap; }
   #zoom { right: 10px; bottom: 14px; flex-direction: column; gap: 0; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 4px rgba(0, 0, 0, .28); }
   #zoom button { box-shadow: none; border-radius: 0; width: 44px; height: 44px; padding: 0; font-size: 22px; border-bottom: 1px solid var(--line); }
   #zoom button:last-child { border-bottom: 0; font-size: 13px; }
   #layers { left: 10px; bottom: 14px; flex-wrap: wrap; max-width: calc(100% - 70px); }
   #layers label { display: flex; align-items: center; gap: 6px; background: var(--card); border-radius: 10px; min-height: 36px; padding: 0 10px; box-shadow: 0 1px 4px rgba(0, 0, 0, .28); font-size: 13px; cursor: pointer; }
   #layers input { accent-color: var(--blue); width: 16px; height: 16px; margin: 0; }
-  #armed { top: 56px; left: 50%; transform: translateX(-50%); background: var(--blue); color: #fff; border-radius: 12px; padding: 8px 8px 8px 14px; align-items: center; gap: 10px; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); max-width: calc(100% - 20px); font-size: 14px; }
+  #armed { top: 82px; left: 50%; transform: translateX(-50%); background: var(--blue); color: #fff; border-radius: 12px; padding: 8px 8px 8px 14px; align-items: center; gap: 10px; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); max-width: calc(100% - 20px); font-size: 14px; }
   #armed button { background: rgba(255, 255, 255, .22); color: #fff; box-shadow: none; min-height: 32px; }
-  #toast { left: 50%; top: 56px; transform: translateX(-50%); background: rgba(28, 28, 30, .92); color: #fff; border-radius: 10px; padding: 8px 14px; font-size: 14px; max-width: calc(100% - 20px); pointer-events: none; text-align: center; }
+  #toast { left: 50%; top: 82px; transform: translateX(-50%); background: rgba(28, 28, 30, .92); color: #fff; border-radius: 10px; padding: 8px 14px; font-size: 14px; max-width: calc(100% - 20px); pointer-events: none; text-align: center; }
   #wait { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; padding: 24px; text-align: center; }
   [hidden] { display: none !important; }
 
   #panel { width: 340px; flex: none; background: var(--bg); border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
   .tabs { display: flex; margin: 10px 12px 0; background: #e3e3e8; border-radius: 9px; padding: 2px; flex: none; }
+  #mapwrap .side { position: absolute; top: 0; left: 0; right: 0; background: rgba(255, 255, 255, .92); color: var(--soft); z-index: 1; }
   .tabs button { flex: 1; border: 0; background: none; border-radius: 7px; min-height: 32px; font-size: 14px; }
   .tabs button.on { background: var(--card); box-shadow: 0 1px 2px rgba(0, 0, 0, .15); font-weight: 600; }
   .tab { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; -webkit-overflow-scrolling: touch; }
@@ -86,13 +96,18 @@
   #card .x { position: absolute; top: 6px; right: 6px; border: 0; background: none; width: 36px; height: 36px; font-size: 20px; color: var(--soft); }
   #card h3 { margin: 0 30px 2px 0; font-size: 16px; } #card p { margin: 0 0 10px; color: var(--soft); font-size: 13px; }
   .note { font-size: 12px; color: var(--soft); margin: 14px 4px 0; }
+  .guide { margin-bottom: 14px; border: 1px solid #b9d4f6; background: var(--blue-soft); }
+  .guide ol { margin: 6px 0 10px; padding-left: 20px; } .guide li { margin: 4px 0; }
 
   @media (max-width: 760px) {
     main { flex-direction: column; }
     #panel { width: auto; height: 44%; border-left: 0; border-top: 1px solid var(--line); }
-    header h1 small, header a.open span, header a.back span { display: none; }
+    header h1 small, header a.back span, #show [data-show=both] { display: none; }
+    #show { width: 132px; }
+    main[data-show=both] #gamewrap { position: absolute; left: -200vw; top: 0; height: 100%; width: 100vw; }
+    main[data-show=crew] #gamewrap { width: 100vw; }
     #armed { left: 10px; right: 10px; transform: none; max-width: none; justify-content: space-between; }
-    #toast { top: 104px; }
+    #toast { top: 130px; }
     /* on a phone the card for a selected thing is a sheet over the panel, so the map stays in view */
     #card { position: fixed; left: 0; right: 0; bottom: 0; max-width: none; height: 44%; overflow-y: auto; border-radius: 16px 16px 0 0; box-shadow: 0 -4px 16px rgba(0, 0, 0, .3); padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); z-index: 5; }
   }
@@ -101,12 +116,17 @@
 <body>
 <header>
   <a class="back" href="index.html">&lsaquo;<span> Lab</span></a>
-  <h1>Test Island<small>Crew view &middot; mock-up</small></h1>
-  <span id="live" class="pill">Game not open</span>
-  <a class="open" href="survivor.html" target="survivor-game">Open the game<span> in a new tab</span></a>
+  <h1>Test Island<small>Game and crew view &middot; mock-up</small></h1>
+  <span id="live" class="pill">Game not started</span>
+  <nav class="tabs" id="show" aria-label="What to show"><button type="button" data-show="both">Both</button><button type="button" data-show="game">Game</button><button type="button" data-show="crew">Crew</button></nav>
 </header>
-<main>
+<main data-show="both">
+  <section id="gamewrap" aria-label="The game">
+    <div class="side">THE GAME &middot; what a player sees</div>
+    <iframe id="game" src="survivor.html" title="Survivor: Test Island, the game"></iframe>
+  </section>
   <section id="mapwrap" aria-label="Map of the island">
+    <div class="side">CREW VIEW &middot; what the host and production see</div>
     <canvas id="map"></canvas>
     <div id="wait">Loading the island...</div>
     <div id="rooms" class="float"></div>
@@ -121,13 +141,12 @@
     <div id="toast" class="float" hidden></div>
   </section>
   <aside id="panel">
-    <nav class="tabs"><button type="button" data-tab="place" class="on">Place</button><button type="button" data-tab="hidden">Hidden</button><button type="button" data-tab="cast">Cast</button></nav>
+    <nav class="tabs" id="tabs"><button type="button" data-tab="place" class="on">Place</button><button type="button" data-tab="hidden">Hidden</button><button type="button" data-tab="cast">Cast</button></nav>
     <div class="tab" id="tab-place"></div>
     <div class="tab" id="tab-hidden" hidden></div>
     <div class="tab" id="tab-cast" hidden></div>
   </aside>
 </main>
-<iframe id="game" src="survivor.html?catalog=1" hidden title="The island's maps and pictures"></iframe>
 <script src="stories/survivor/crew.js"></script>
 </body>
 </html>

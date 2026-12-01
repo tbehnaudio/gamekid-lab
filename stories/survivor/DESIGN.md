@@ -42,9 +42,16 @@ Tom asked for four things after walking round sketch 1.
 
 ## Added in sketch 3 (2026-11-30): the crew view mock-up, and sleeping mats
 
-**The crew view** (`survivor_crew.html`, the CREW VIEW button on the menu page; code in `crew.js`). Tom asked
+**The crew view** (`survivor_crew.html`, the GAME + CREW button on the menu page; code in `crew.js`). Tom asked
 for a mock-up of the host and production side. It is a plain phone-app page, not 8-bit, with the real 8-bit
 map inside it, as decided earlier.
+
+**One page, both sides (Tom, 2026-11-30).** The page shows the game and the crew view together, because it
+is the demo for somebody Tom wants as host: he has to see, from the host's seat, that the system is good.
+The game plays on the left, the crew's map and controls are on the right, and a switch at the top shows
+Both, only the Game, or only the Crew side (the Crew side alone is how a host would really use it). On a
+phone it shows one side at a time. The keyboard always plays the game. A short "Try it in a minute" card
+walks a first-time host through hiding an idol and finding it.
 
 - **One map of the whole island.** The four rooms are laid out as one island. Drag to move, pinch or use
   the wheel to zoom, `+`, `-` and `All` buttons, and a button for each room. The page itself never zooms.
@@ -62,8 +69,9 @@ game straight away, can be shaken out there, falls to the ground and is collecte
 was found. The real player's place, steps, set-down backpack and mat show live.
 
 What is pretend: MAYA, DEV and LU walk about by themselves so the map has people on it. And there is no
-server yet, so the two pages only talk **inside one browser on one computer** (two tabs or two windows).
-The crew's list is not kept secret from the player's device, as it must be in the real game.
+server yet, so the game and the crew view only talk **inside one browser on one computer** (on the one
+page, or in two tabs). The crew's list is not kept secret from the player's device, as it must be in the
+real game.
 
 *(Claude's note)* The next step that makes it real across devices (play on a phone, watch on a laptop) is
 to carry the same messages through the shared room the Dev Room already uses. That needs Tyler's say, as
@@ -538,3 +546,5 @@ works as a piece by itself.
   a catalog of things to place, prizes hidden inside them, a list of what is hidden, everybody's place and
   movement, the mats), wired to the game inside one browser. Sleeping mats: laid where you like in camp,
   and you wake on yours. Crossing devices needs a server and is not built.
+- 2026-11-30: The game and the crew view go on one page (Tom): it is the demo to win over a host, so it
+  must show the whole system from the host's seat with one link. The game alone is still `survivor.html`.

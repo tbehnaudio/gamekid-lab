@@ -1,12 +1,12 @@
-/* crew.js - STORY (Survivor test island). The host and production crew's view: a MOCK-UP (survivor_crew.html).
+/* crew.js - STORY (Survivor test island). The game and the host and production crew's view on one page: a
+   MOCK-UP (survivor_crew.html). The game plays in a frame on the left; this file is the crew's side.
 
    What it shows: one map of the whole island that you drag, pinch and zoom like a phone map; a catalog of things
    to place (a bush, a rock...) with something hidden inside (an idol, an advantage, a note); where every player
    is and how they move; and where each sleeping mat lies.
 
-   What is real: the map and pictures are the game's own (borrowed from survivor.html, loaded quietly by the
-   page). What you place here appears in the game, and can be shaken out and collected there. The hero of a game
-   that is open in another tab of the same browser shows here, live.
+   What is real: the map and pictures are the game's own (taken from the game in the frame). What you place
+   here appears in the game, and can be shaken out and collected there. The game's hero shows here, live.
    What is pretend: MAYA, DEV and LU walk about by themselves so the map has people on it. There is no server
    yet, so the two pages only talk inside one browser (browser storage plus a message channel). */
 (function () {
@@ -283,7 +283,9 @@
   function draw() {
     requestAnimationFrame(draw);
     if (!base) return;
-    tick++; resize(); movePeople();
+    tick++; movePeople();
+    if (wrap.clientWidth < 4) return;                            // only the game is showing
+    resize();
     if (fly) { fly.t += 1 / 20; const k = Math.min(1, fly.t), e = 1 - Math.pow(1 - k, 3); ['s', 'x', 'y'].forEach(a => { view[a] = fly.from[a] + (fly.to[a] - fly.from[a]) * e; }); if (k >= 1) { fly = null; clamp(); } }
     if (follow) { const p = person(follow); if (p && p.seen) { view.x += (W / 2 - (p.px + 8) * view.s - view.x) * 0.15; view.y += (H / 2 - (p.py + 8) * view.s - view.y) * 0.15; } }
     const s = view.s, X = wx => Math.round(view.x + wx * s), Y = wy => Math.round(view.y + wy * s);
@@ -329,12 +331,40 @@
     /* the names of the rooms, while the map is small */
     if (s < 2.2) { ctx.font = '600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'; ctx.textAlign = 'left';
       ROOMS.forEach(r => { const tx = X((r.ox + 1) * T) + 4, ty = Y((r.oy + 1) * T) - 2; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillText(r.name, tx + 1, ty + 1); ctx.fillStyle = '#fff'; ctx.fillText(r.name, tx, ty); }); }
-    if (!(tick % 30)) { const pill = $('#live'), on = live(), you2 = person('YOU'); pill.className = 'pill' + (on ? ' on' : ''); pill.textContent = on ? 'Game live' : (you2 && you2.seen ? 'Game paused' : 'Game not open'); if (tab === 'cast' && !(tick % 60)) renderPanel(); }
+    if (!(tick % 30)) { const pill = $('#live'), on = live(), you2 = person('YOU'); pill.className = 'pill' + (on ? ' on' : ''); pill.textContent = on ? 'Game live' : 'Game not started'; if (tab === 'cast' && !(tick % 60)) renderPanel(); }
   }
 
   /* ---------------- the side panel ---------------- */
-  function setTab(t) { tab = t; document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.getAttribute('data-tab') === t)); ['place', 'hidden', 'cast'].forEach(k => { $('#tab-' + k).hidden = k !== t; }); renderPanel(); }
-  $('.tabs').addEventListener('click', e => { const t = e.target.getAttribute('data-tab'); if (t) setTab(t); });
+  function setTab(t) { tab = t; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.getAttribute('data-tab') === t)); ['place', 'hidden', 'cast'].forEach(k => { $('#tab-' + k).hidden = k !== t; }); renderPanel(); }
+  $('#tabs').addEventListener('click', e => { const t = e.target.getAttribute('data-tab'); if (t) setTab(t); });
+
+  /* ---------------- one page, two sides: show both, or only the game, or only the crew view ---------------- */
+  const narrow = () => matchMedia('(max-width: 760px)').matches;
+  function show(what) {
+    if (what === 'both' && narrow()) what = 'game';              // a phone shows one side at a time
+    $('main').setAttribute('data-show', what);
+    document.querySelectorAll('#show button').forEach(b => b.classList.toggle('on', b.getAttribute('data-show') === what));
+    if (what !== 'crew') { try { $('#game').contentWindow.focus(); } catch (e) { /* fine */ } }
+  }
+  $('#show').addEventListener('click', e => { const w = e.target.getAttribute('data-show'); if (w) show(w); });
+  addEventListener('resize', () => { if (narrow() && $('main').getAttribute('data-show') === 'both') show('game'); });
+  show('both');
+  /* the keyboard always plays the game, wherever you last clicked (except while typing a note) */
+  ['keydown', 'keyup'].forEach(type => addEventListener(type, e => {
+    const tg = e.target, win = $('#game').contentWindow;
+    if ((tg && /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)) || e.metaKey || e.ctrlKey || e.altKey || !win) return;
+    if (/^(Arrow|Escape$| $|Enter$|Tab$|Backspace$)/.test(e.key) || /^[zxbmwasd]$/i.test(e.key)) e.preventDefault();
+    try { win.dispatchEvent(new win.KeyboardEvent(type, { key: e.key, repeat: e.repeat, bubbles: true })); } catch (x) { /* fine */ }
+  }));
+
+  /* a first-time guide: the quickest way to see the two sides work together */
+  let guide = true; try { guide = !localStorage.getItem('survivor-crew-guide-done'); } catch (e) { /* fine */ }
+  function guideCard() {
+    const c = make('div', 'card guide', '<b>Try it in a minute</b><ol><li>Pick <b>Bush</b> below, choose <b>Idol</b>, and tap a clear spot at camp on the map.</li><li>In the game, walk up to that bush and press Z (or A) until it gives.</li><li>Walk over the idol. The <b>Hidden</b> tab now says who found it.</li></ol>');
+    const b = make('button', 'btn quiet small', 'Got it'); b.type = 'button';
+    b.addEventListener('click', () => { guide = false; try { localStorage.setItem('survivor-crew-guide-done', '1'); } catch (e) { /* fine */ } renderPanel(); });
+    c.appendChild(b); return c;
+  }
 
   /* the "what is inside" controls, used in the Place tab and on a selected thing's card */
   function insideControls(state, onChange) {
@@ -358,6 +388,7 @@
     if (!G) return;
     if (tab === 'place') {
       const el = $('#tab-place'); el.innerHTML = '';
+      if (guide) el.appendChild(guideCard());
       el.appendChild(make('h2', '', '1. Pick something to place'));
       const grid = make('div', 'grid');
       KINDS.forEach(([id, name]) => { const b = make('button', 'pick' + (pick.kind === id ? ' on' : '')); b.type = 'button'; b.appendChild(thumb(id, null, id === 'mound' || id === 'log' ? 's' : 'g')); b.appendChild(document.createTextNode(name)); b.addEventListener('click', () => { pick.kind = id; arm({ kind: id }); renderPanel(); }); grid.appendChild(b); });
@@ -409,7 +440,7 @@
       matsList().forEach(m => { const b = make('button', 'item'); b.type = 'button'; b.appendChild(thumb('mat', null, 's')); b.appendChild(make('div', 'grow', '<div class="t">' + esc(m.who) + '’s mat</div><div class="s">Camp. ' + esc(m.who) + ' wakes here.</div>')); b.addEventListener('click', () => { sel = { who: m.who, mat: true }; showSpot(m.map, m.x, m.y); renderCard(); }); mats.appendChild(b); });
       if (!mats.children.length) mats.appendChild(make('div', 'empty', 'No mats laid yet.'));
       el.appendChild(mats);
-      el.appendChild(make('p', 'note', 'YOU is the real player. It is live while the game is open in another tab of this same browser. MAYA, DEV and LU are pretend: they walk by themselves so you can see how the map shows people. Each player lays their own mat in camp from the game menu.'));
+      el.appendChild(make('p', 'note', 'YOU is the real player: the game on this page. MAYA, DEV and LU are pretend: they walk by themselves so you can see how the map shows people. Each player lays their own mat in camp from the game menu.'));
     }
   }
 
@@ -431,7 +462,7 @@
     if (sel.who) {
       const p = person(sel.who);
       card.appendChild(make('h3', '', esc(sel.mat ? p.who + '’s sleeping mat' : p.who)));
-      card.appendChild(make('p', '', esc(sel.mat ? 'In camp. ' + p.who + ' wakes here when they come back to the game.' : (p.real ? (live() ? 'The real player, live. ' : 'The real player. The game is not open right now. ') : 'A pretend player. ') + 'In the ' + room(p.map).name.toLowerCase() + '.')));
+      card.appendChild(make('p', '', esc(sel.mat ? 'In camp. ' + p.who + ' wakes here when they come back to the game.' : (p.real ? (live() ? 'The real player, live. ' : 'The real player. The game has not started. ') : 'A pretend player. ') + 'In the ' + room(p.map).name.toLowerCase() + '.')));
       return;
     }
     let c = sel.thing ? thing(sel.thing) : thingAt(sel.spot[0], sel.spot[1], sel.spot[2]);
@@ -464,6 +495,7 @@
   function start() {
     try { G = $('#game').contentWindow.G; } catch (e) { G = null; }
     if (!G || !G.buildMaps || !G.ISLAND_ART) { $('#wait').innerHTML = 'The island could not be loaded.<br>Open this page from the lab’s web address (the one that starts with http), not as a file.'; return; }
+    show($('main').getAttribute('data-show'));                    // give the game the keyboard
     maps = G.buildMaps();
     buildBase(); setupPeople();
     const chips = $('#rooms');
