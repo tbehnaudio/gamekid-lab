@@ -851,3 +851,6 @@ works as a piece by itself.
   Nothing of the world has been rebuilt yet.
 - 2026-12-01: Tom asked for the zones of the sets and arenas to be blocked out on the real islands. They are
   in `set_zones.json` (see `SET_RESEARCH.md`, section 9). Sizes and edges are working numbers, not decisions.
+- 2026-12-01: Tom asked for every site to be checked again, with its edge and size. Pass 2 is in
+  `SET_RESEARCH.md`, section 10. Four shorelines now come from OpenStreetMap, so the game must show the
+  credit "(c) OpenStreetMap contributors" wherever those shapes are used.
