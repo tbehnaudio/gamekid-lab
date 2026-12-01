@@ -350,7 +350,47 @@ satellite pictures are other people's, and the repo keeps no image files).
 - **Risks:** art is the big one, many times the tile pictures of the flat game, all drawn in code. Height data
   is good to about 10 m and rounds off cliffs, so anything a player climbs must be shaped by hand. A phone
   screen shows less in isometric. Two games to keep in step if they share plumbing but not a world.
-- **Open question for Tom:** is the isometric game a separate second game, or a second view of this one?
+- The question put to Tom was: is the isometric game a separate second game, or a second view of this one?
+  His answer and the plan follow.
+
+### Tom's answer (2026-12-01)
+- Functionally it is all about the same game. **Ideally it is one engine**, robust enough to keep a catalog of
+  items that work for an isometric game or a top-down three-quarter game, so that isometric is a **new alternate
+  version** of his Survivor game.
+- If the isometric world truly turns out so different that it has to be its own game, he will accept that. That
+  is **the fallback, not the plan**.
+- Tyler is also building on this engine (the 8-bit MMO concept). An isometric map view **must not mess up, slow
+  down or bloat anything Tyler is doing**.
+
+### The plan (agreed with Tom, 2026-12-01)
+1. Isometric is an **add-on that is off by default**, not a rewrite.
+2. It lives in **Survivor's own folder** as its own piece. Tyler's games never load it.
+3. If isometric ever needs a change to a **shared engine file, stop and flag it for Tyler first.** Do not make
+   that change.
+4. **One catalog:** each item is described once, with a top-down drawing and an isometric drawing. The plumbing
+   (schedule, zones, host and crew tools, hidden idols) does not care which view is showing.
+5. The top-down game never carries the isometric art, and the other way round.
+6. The real unknown is **height**: slopes, cliffs, walking behind things.
+
+### Where this meets what was already decided *(Claude's check; for Tom and Tyler to settle)*
+- **The engine already has an iso view.** The lab's `DESIGN.md`, "Two views: top-down and iso": any story can
+  turn a map 45 degrees, stand tall things on it, and walk behind them. It is off unless a story asks. It turns
+  square tiles into diamonds by itself, so it needs no second drawing. What it does not have is **ground with
+  height**: its world is flat, with blocks standing on it. So Tom's idea is not a new view so much as **height
+  added to a view the engine has**. That is a shared-engine change, which point 3 says goes to Tyler first.
+- **"One catalog" is close to Tyler's library goal** (`DESIGN.md`, "The library goal"): things drawn once in a
+  shared library that every story draws from. A catalog with two drawings for each item would belong in that
+  library, not in Survivor's folder. Points 2 and 4 pull against each other here; it wants Tyler's view.
+- Nothing above is changed by the test below. The test touches no engine file.
+
+### The isometric test (2026-12-01)
+A first small piece, to learn what true isometric with real height costs: **the Tavua north-east camp beach
+and the ground behind it**, 400 m by 400 m, from the base truth (shoreline, zones, heights).
+- Its own page: `survivor_iso.html`. Its own code and art: `stories/survivor/iso/`. It loads `src/palette.js`
+  for the lab's 16 colours and nothing else from the engine. The game, `?set=1` and every other story are unchanged.
+- What was chosen, and why, is at the top of `stories/survivor/iso/iso_world.js`.
+- What it cost and what it showed is recorded under "What the isometric test showed" once it is built.
+
 
 ## Art pass: real shapes (2026-11-30)
 
@@ -941,3 +981,8 @@ works as a piece by itself.
   `survivor_set_archive` in the gamekid-lab folder, kept out of GitHub). Heights researched for all six
   islands (`set_heights.json`, `SET_RESEARCH.md` section 14). His isometric idea is written up as an idea, not
   a decision ("Tom's idea: a true isometric version").
+- 2026-12-01: Tom's answer on isometric: ideally one engine and an alternate version of Survivor; its own
+  game only as a fallback; it must not disturb Tyler's work. The plan (add-on, off by default, in Survivor's
+  folder, no shared engine changes without Tyler) is recorded under "Tom's idea: a true isometric version",
+  with two places where it meets things already decided. A first test piece is on branch
+  `tom/survivor-iso-test` as `survivor_iso.html`.
