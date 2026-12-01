@@ -27,8 +27,9 @@
   G.boot = function () {
     if (G.refreshDrawn) G.refreshDrawn();                    // hand-drawn pictures (art/drawn.js) now know which story this is
     if (/[?&]catalog=1/.test(location.search)) return;       // the Dev Room painter loads a page this way only to list its pictures
-    requestAnimationFrame(t => { last = t; loop(t); });
-    G.runScript(G.titleFlow);
+    const go = () => { requestAnimationFrame(t => { last = t; loop(t); }); G.runScript(G.titleFlow); };
+    /* the Dev Room's unsaved work (src/live_records.js) is laid over the committed pictures first; this waits for it a second at most */
+    if (G.liveRecords) G.liveRecords().then(go, go); else go();
   };
   G.boot();
 })();
