@@ -69,17 +69,43 @@
   </ul>
 </main>
 <script src="src/palette.js"></script>
+<script src="src/net_config.js"></script>
 <script src="art/drawn.js"></script>
 <script>
-/* The name and description on each card come from the Story Editor (story/<id>/name and /desc in art/drawn.js);
-   the words written here are only the fallback. textContent, never HTML, so a setting cannot inject markup. */
+/* The name and description on each card come from the Story Editor (story/<id>/name and /desc); the words written here are only the fallback.
+   art/drawn.js holds the saved ones. Changes made at the Story Desk in the Dev Room are not in that file until the pull script runs after the
+   session, so the shared room's records are laid over it here too (the same idea as src/live_records.js, which the story pages use). Offline, or if
+   the room is slow, the saved text just stays. textContent, never HTML, so a setting cannot inject markup. */
 (function () {
   var D = (window.G && G.DRAWN) || {};
+  var cards = {};
   document.querySelectorAll('.card').forEach(function (card) {
-    var id = card.dataset.story, n = D['story/' + id + '/name'], d = D['story/' + id + '/desc'];
-    if (n) card.querySelector('b').textContent = n;
-    if (d) card.querySelector('span').textContent = d;
+    var b = card.querySelector('b'), sp = card.querySelector('span');
+    cards[card.dataset.story] = { b: b, sp: sp, n0: b.textContent, d0: sp.textContent };
   });
+  function show(get) {
+    Object.keys(cards).forEach(function (id) {
+      var c = cards[id], n = get('story/' + id + '/name'), d = get('story/' + id + '/desc');
+      c.b.textContent = n || c.n0; c.sp.textContent = d || c.d0;
+    });
+  }
+  show(function (k) { return D[k]; });
+  var N = (window.G && G.NET) || {};
+  if (!N.dbUrl || !N.room || !window.fetch) return;
+  var ctl = null; try { ctl = new AbortController(); } catch (e) { ctl = null; }
+  var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 3000);
+  fetch(N.dbUrl.replace(/\/+$/, '') + '/rooms/' + encodeURIComponent(N.room) + '/sprites.json', ctl ? { signal: ctl.signal } : {}).then(function (r) { return r.ok ? r.json() : null; }).then(function (tree) {
+    clearTimeout(timer); if (!tree) return;
+    var live = {};
+    Object.keys(tree).forEach(function (id) {
+      var r = tree[id]; if (!r || typeof r.k !== 'string') return;
+      var m = /^story\/[a-z0-9_]+\/(name|desc)$/.exec(r.k); if (!m) return;
+      var d = typeof r.d === 'string' ? r.d : '';
+      if (d && (/[<>\x00-\x1f]/.test(d) || d.length > (m[1] === 'name' ? 40 : 1200))) return;
+      live[r.k] = d;                                    // an empty one means "put the page text back"
+    });
+    show(function (k) { return k in live ? live[k] : D[k]; });
+  }).catch(function () { clearTimeout(timer); });
 })();
 </script>
 </body>
