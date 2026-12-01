@@ -55,14 +55,14 @@
     const f = G.S.flags, t = G.maps.home.t, e = G.npc('ewe');
     t[G.GATE.y][G.GATE.x] = f.gate ? '12H'[f.gate - 1] : '.';
     if (f.ewe === 2) { e.tx = G.GATE.x; e.ty = G.GATE.y + 1; e.dir = 'down'; }
-    G.KEEPSAKES.forEach(k => { if (G.S.found.includes(k.id)) t[k.y][k.x] = '.'; });
+    G.npcs.forEach(n => { const k = G.keepsakeOf(n); if (k) n.hidden = n.hidden || G.S.found.includes(k.id); });   // a keepsake already kept is gone from the ground
     G.ch2Apply();                                   // Chapter 2: the way east, Japheth, the stakes (ch2.js)
   };
 
   /* Noah walks eight ways, the way Survivor: Test Island does (the engine's switch, src/engine_world.js): on a slant he faces
      the side, and pushed at a plain wall he slides along it. Pushed on a slant at someone to talk to, or at a thing
      to use, he stops facing it instead (keep pushing and he goes on past).
-     Noah has no hand and leg buttons: he picks a keepsake up by walking onto it (S.onStep below), and what he holds is
+     Noah has no hand and leg buttons: he picks a keepsake up by facing it and pressing {A} (data.js), and what he holds is
      what he carries (S.carried, S.holding). */
   S.diagonal = true;
   /* Something to use is anyone to talk to, and anything pressing {A} would act on (the engine's own answer, G.objectAt: by spot
@@ -72,15 +72,8 @@
   S.interactiveAt = (x, y) => G.npcs.some(n => n.map === G.mapId && !n.hidden && n.tx === x && n.ty === y)
     || (!!G.objectAt(x, y) && !WALLS.has(G.map.t[y] && G.map.t[y][x]));
 
-  /* after every step: pick up a keepsake underfoot, and let the loose ewe react */
+  /* after every step: Chapter 2's cord and followers, and the loose ewe. (Keepsakes are picked up with {A}: data.js.) */
   S.onStep = function () {
-    const P = G.player, k = G.KEEPSAKES.find(q => q.x === P.tx && q.y === P.ty && !G.S.found.includes(q.id));
-    if (G.mapId === 'home' && k) {
-      G.S.found.push(k.id); G.map.t[k.y][k.x] = '.';
-      G.audio.sfx('select'); G.toast('KEPT: ' + k.name);
-      G.runScript(() => G.say(k.text, { ref: k.ref }));
-      return true;
-    }
     if (G.ch2Step()) return true;                   // Chapter 2: the measuring cord, the oxen (ch2.js)
     return G.eweFlee();
   };

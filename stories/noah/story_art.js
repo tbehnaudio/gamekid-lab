@@ -228,6 +228,17 @@
     bread:   { name: 'FLAT BREAD', icon: p => { p.rect(1, 1, 6, 6, IN); p.rect(0, 2, 8, 4, IN); p.rect(1, 2, 6, 4, BT); p.rect(2, 1, 4, 1, BT); p.rect(2, 6, 4, 1, AM); p.px(2, 3, AM); p.px(5, 2, AM); p.px(4, 4, WN); } }
   });
 
+  /* the keepsakes lie on the ground as themselves: the item's own small picture, the size it is in the hand, with a shadow
+     under it and a glint beside it so the eye finds it (data.js, G.KEEPSAKES) */
+  const lying = id => p => {
+    earth(p);
+    p.rect(4, 14, 9, 1, AM);
+    const at = { rect: (x, y, w, h, c) => p.rect(x + 4, y + 6, w, h, c), px: (x, y, c) => p.px(x + 4, y + 6, c), disc: (x, y, r, c) => p.disc(x + 4, y + 6, r, c) };
+    G.items[id].icon(at);
+    p.px(13, 4, CR); p.px(12, 5, CR); p.px(14, 5, CR); p.px(13, 6, CR); p.px(13, 5, LV);          // the glint
+  };
+  G.addTiles({ '{': lying('leaf'), '}': lying('feather'), ')': lying('stone'), '<': lying('pitch') });
+
   /* ================= NOAH, seen from behind (24x24, for the engine's battle screen) ================= */
   G.noahBack = function () {
     if (G._nb) return G._nb;
