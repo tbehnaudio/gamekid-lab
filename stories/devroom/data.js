@@ -72,6 +72,12 @@
   G.TILE_OBJECTS.M = lookMaker;                                // the mirror is personal, so no "working here" sign
   /* two-tile pieces move as one (the Map Table lifts them together). Each is rows of tile characters. */
   G.TILE_PIECES = [['PP'], ['Zz'], ['SS']];
+  /* belt and braces: even if a phone is still holding an older copy of the engine file, a spot's action is looked up by the tile that is there now */
+  G.OBJECTS = new Proxy(G.OBJECTS, { get(t, k) {
+    if (k in t || typeof k !== 'string') return t[k];
+    const m = /^(\w+):(\d+),(\d+)$/.exec(k), mp = m && G.maps && G.maps[m[1]], row = mp && mp.t[+m[3]];
+    return row ? G.TILE_OBJECTS[row[+m[2]]] : undefined;
+  } });
   G.TILE_MOVABLE = 'Y';                                        // plain furniture with no action (the plants) can be moved too
 
   /* ---- the mirror (on the north wall): change how you look; everyone sees it at once ---- */
