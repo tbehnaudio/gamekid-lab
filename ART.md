@@ -6,6 +6,9 @@ Tyler: change anything here you disagree with. Tom marks which examples look rig
 
 Everything is still drawn in code, in the 16 colors (`src/palette.js`).
 
+**New 2026-12-01 (Tom, for Tyler too):** round things have a method now. Rules 11 to 14 below, and the builder
+`G.LIB.round`. Worth a pass through any story's wells, barrels, pots and stumps.
+
 ## The rules
 
 1. **Shape first.** A thing must be known by its outline alone, at game size. A palm, a tree fern and a
