@@ -1,0 +1,78 @@
+/* map_edits.js - ENGINE. Map edits and library designs: changes made at the Dev Room's Map Table, laid over a story's own maps when the
+   story starts. Nothing here is story-specific, and nothing in a story's files is ever rewritten: the edits are records (src/sprites.js,
+   the same shared store as drawings), so taking them away puts the story back exactly as its code made it.
+
+   RECORDS
+     map/<story>/<map>/row/<y>      "x:tile;x:tile"   tiles painted on row y. A tile is a map id of the story ("g", "Hb0") or a shared
+                                                      picture "@lib/<name>" ("@lib/<name>!" when it blocks the way).
+     map/<story>/<map>/obj/<id>     "x|y|dir"         the story's character or thing <id> stands here now; or "hide" (it is not in the map)
+     map/<story>/<map>/add/<stamp>  "design|x|y|dir"  a thing added from the library: a library design standing at x, y
+     design/<id>                    "key=value;..."   a LIBRARY DESIGN: a template plus its own values (a person, a house, a tree).
+                                                      Library things are not part of any story (DESIGN.md, "The library goal").
+   x, y of a thing is its feet tile, like every NPC (src/templates.js, "sizes and footprints").
+   G.applyMapEdits() runs at the start of a story (src/engine_world.js, setupWorld). G.libStyle(id) is a library design as a style. */
+(function () {
+  'use strict';
+  const G = window.G;
+  const DIRS = ['down', 'up', 'left', 'right'];
+  /* the fields of a design that may be saved: the person fields and the world-template fields. No code (draw, paint, addons) ever goes in the library. */
+  G.DESIGN_FIELDS = ['template', 'kind', 'variant', 'w', 'h', 'door', 'wall', 'roof', 'trim', 'wood', 'top', 'cloth', 'leaf', 'light', 'bloom', 'stone', 'water',
+    'hair', 'skin', 'legs', 'shoes', 'hairStyle', 'beard', 'scarf', 'skirt', 'vest', 'straps', 'apron', 'kid', 'small', 'hat'];
+  const val = v => v === 'true' ? true : v === 'false' ? false : /^-?\d+$/.test(v) ? parseInt(v, 10) : v;
+
+  /* ---- library designs ---- */
+  G.libDesignIds = () => Object.keys(G.DRAWN).filter(k => /^design\//.test(k)).map(k => k.slice(7)).sort();
+  G.libStyle = id => {
+    const r = G.DRAWN['design/' + id]; if (typeof r !== 'string') return null;
+    const st = { id: 'lib_' + id.replace(/-/g, '_'), libId: id };
+    r.split(';').forEach(p => { const i = p.indexOf('='); if (i > 0 && G.DESIGN_FIELDS.indexOf(p.slice(0, i)) >= 0) st[p.slice(0, i)] = val(p.slice(i + 1)); });
+    return st;
+  };
+  /* a style written as a library design record, or null when it cannot be published (it has its own drawing code or an add-on) */
+  G.designRecord = st => {
+    if (!st || st.draw || st.paint || (st.addons && st.addons.length) || /^animal_/.test(st.id || '')) return null;
+    const out = [];
+    G.DESIGN_FIELDS.forEach(k => { const v = st[k]; if (v != null && v !== false && typeof v !== 'object' && typeof v !== 'function') out.push(k + '=' + v); });
+    return out.length ? out.join(';') : null;
+  };
+
+  /* ---- tiles from shared pictures ---- */
+  const libTile = id => {                                      // "@lib/name" or "@lib/name!": make the tile from the shared picture (16x16 only)
+    const solid = /!$/.test(id), name = id.slice(1).replace(/!$/, ''), rows = G.drawnRows(name);
+    if (!rows) return false;
+    const g = G.rowsToGrid(rows); if (g.length !== 16 || g[0].length !== 16) return false;
+    G.tiles[id] = G.drawnCanvas(rows);
+    if (solid && G.SOLID) G.SOLID.add(id);
+    return true;
+  };
+  G.libTile = libTile;
+  const was = G.forgetPainted;
+  G.forgetPainted = function () { was(); Object.keys(G.tiles).filter(k => k.charAt(0) === '@').forEach(libTile); };
+
+  /* ---- applying the edits ---- */
+  G.applyMapEdits = function () {
+    const sid = G.storyId(), pre = 'map/' + sid + '/', D = G.DRAWN || {};
+    const keys = Object.keys(D).filter(k => k.indexOf(pre) === 0).sort();
+    keys.forEach(k => {
+      const m = /^map\/[a-z0-9_]+\/([a-z0-9_]+)\/row\/(\d+)$/.exec(k), map = m && G.maps[m[1]], row = map && map.t[+m[2]];
+      if (!row) return;
+      D[k].split(';').forEach(p => {
+        const i = p.indexOf(':'), x = +p.slice(0, i), id = p.slice(i + 1);
+        if (x < 0 || x >= row.length) return;
+        if (id.charAt(0) === '@' && !G.tiles[id] && !libTile(id)) return;       // the shared picture is gone: leave the story's own tile
+        row[x] = id;
+      });
+    });
+    keys.forEach(k => {
+      const m = /^map\/[a-z0-9_]+\/([a-z0-9_]+)\/obj\/([A-Za-z0-9_-]+)$/.exec(k); if (!m) return;
+      const n = G.npcs.find(e => e.id === m[2] && e.map === m[1]); if (!n) return;
+      if (D[k] === 'hide') { n.hidden = true; return; }
+      const a = D[k].split('|'); n.tx = +a[0]; n.ty = +a[1]; n.dir = a[2];
+    });
+    keys.forEach(k => {
+      const m = /^map\/[a-z0-9_]+\/([a-z0-9_]+)\/add\/([a-z0-9]+)$/.exec(k); if (!m || !G.maps[m[1]]) return;
+      const a = D[k].split('|'), st = G.libStyle(a[0]); if (!st) return;
+      G.npcs.push({ tx: +a[1], ty: +a[2], dir: a[3], style: st, mx: 0, my: 0, prog: 0, moving: false, leg: 0, scripted: false, id: 'add_' + m[2], map: m[1], hidden: false, talk: undefined });
+    });
+  };
+})();

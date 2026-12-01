@@ -19,6 +19,7 @@
     G.npcs = G.NPC_DEFS.map(d => Object.assign(makeEnt(d.x, d.y, d.dir, G.STYLES[d.style]),
       { id: d.id, map: d.map, hidden: !!d.hidden, talk: d.talk }));
     G.player = makeEnt(0, 0, 'down', G.story.hero.style);
+    if (G.applyMapEdits) G.applyMapEdits();                      // changes made at the Map Table, laid over the story's own maps (src/map_edits.js)
   }
   G.npc = id => G.npcs.find(n => n.id === id);
 
