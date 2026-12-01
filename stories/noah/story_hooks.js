@@ -28,7 +28,11 @@
                   4 they hopped it (she lays thorns), 5 done. sides: wall sides up (bits). food: 0, 1 her bread by hand, 2 the family bakes. */
                as: 'noah', sp: null, pen: 0, sides: 0, pstone: false, helpers: false, heap: 0, thorn: false, thorned: 0,
                food: 0, hand: '', brand: false, stores: 0, baked: 0, fsteps: 0, said: {},
-               store: 0 },                          // the store tent: 1 her jars are full, 2 she has patched the cloth, 4 it stands
+               store: 0,                            // the store tent: 1 her jars are full, 2 she has patched the cloth, 4 it stands
+               /* the ark going up (ark.js). ark: 0 to 7, see ark.js. bottom: sections laid (of 6). posts: corners up (bits). door: its column. */
+               ark: 0, bottom: 0, asteps: 0, posts: 0, door: 0,
+               table: 0,                            // her table: 1 Noah has the short planks, 2 it stands in the tent
+               oven2: 0 },                          // the second oven: 1 wanted, 2 shaped in wet clay, 3 fired and in use
       trees: {},                                    // gopher trees felled: 'x,y' -> 'l' (a trunk lying) or 'u' (a stump)
       journal: [], found: []
     };
@@ -95,7 +99,8 @@
     if (f.wood > 0) out.push({ item: 'rail', count: f.wood, name: 'RAILS x' + f.wood, text: 'Gate rails, all cut to one length.' });
     if (f.sheaf === 1 && !f.done) out.push({ item: 'grain', name: 'FIRST GRAIN', text: 'The first grain of the harvest, for the altar.' });
     if (f.axe && !f.wooded) out.push({ item: 'axe', name: f.edge > 0 ? 'AXE (SHARP)' : 'AXE (DULL)', text: 'A bronze axe. A sharp one fells a tree in half the blows.', ref: 'GEN 4:22' });
-    if (f.cord && !f.measured) out.push({ item: 'cord', name: 'MEASURING CORD', text: 'A knotted cord. One step pays out ten cubits.' });
+    if (f.table === 1) out.push({ item: 'offcuts', name: 'SHORT PLANKS', text: 'Ends of gopher plank, too short for the ark.' });
+    if ((f.cord && !f.measured) || f.ark === 3) out.push({ item: 'cord', name: 'MEASURING CORD', text: 'A knotted cord. One step pays out ten cubits.' });
     G.KEEPSAKES.forEach(k => { if (G.S.found.includes(k.id)) out.push({ item: k.id, name: k.name, text: k.text }); });
     return G.homeCarried(out);                      // the homestead: stones for the pen; and her own things when you play Noah's wife (homestead.js)
   };
@@ -107,6 +112,8 @@
     G.npc('shem').holding = f.sheaf ? null : 'grain';
     if (f.cord && !f.measured && G.mapId === 'ground') return G.homeHolding('cord');
     if (f.axe && !f.wooded && G.mapId === 'ground') return G.homeHolding('axe');
+    if (f.ark === 3 && G.mapId === 'ground') return G.homeHolding('cord');
+    if (f.table === 1 && G.mapId !== 'ground') return G.homeHolding('offcuts');
     return G.homeHolding(f.water === 1 ? 'jar' : f.wood > 0 ? 'rail' : (f.sheaf === 1 && !f.done) ? 'grain' : null);   // homestead.js has the last word
   };
 

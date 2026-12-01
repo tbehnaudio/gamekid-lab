@@ -800,7 +800,7 @@
    "event": "ARMS FULL",
    "chapter": 1
   },
-  "homestead.js:thicket|first('cut')": {
+  "homestead.js:thicket|": {
    "name": "THICKET",
    "event": "FIRST CUT",
    "chapter": 1
@@ -835,7 +835,7 @@
    "event": "HANDS FULL",
    "chapter": 1
   },
-  "homestead.js:basket|first('grain')": {
+  "homestead.js:basket|": {
    "name": "BASKETS",
    "event": "FIRST GRAIN",
    "chapter": 1
@@ -860,7 +860,7 @@
    "event": "ALREADY GROUND",
    "chapter": 1
   },
-  "homestead.js:quern|first('grind')": {
+  "homestead.js:quern|": {
    "name": "GRINDING STONE",
    "event": "FIRST GRIND",
    "chapter": 1
@@ -885,7 +885,7 @@
    "event": "ALREADY KNEADED",
    "chapter": 1
   },
-  "homestead.js:trough|first('knead')": {
+  "homestead.js:trough|": {
    "name": "TROUGH",
    "event": "FIRST KNEAD",
    "chapter": 1
@@ -895,12 +895,12 @@
    "event": "AS NOAH",
    "chapter": 1
   },
-  "homestead.js:hearth|f.hand !== 'dough' || f.brand": {
+  "homestead.js:hearth|!want || f.brand": {
    "name": "HEARTH",
    "event": "LOOK",
    "chapter": 1
   },
-  "homestead.js:hearth|first('brand')": {
+  "homestead.js:hearth|": {
    "name": "HEARTH",
    "event": "FIRST LIGHT",
    "chapter": 1
@@ -930,7 +930,7 @@
    "event": "COLD",
    "chapter": 1
   },
-  "homestead.js:oven|first('fire')": {
+  "homestead.js:oven|": {
    "name": "OVEN",
    "event": "FIRST FIRE",
    "chapter": 1
@@ -943,11 +943,6 @@
   "homestead.js:oven|t < FLAMES": {
    "name": "OVEN",
    "event": "TOO SOON",
-   "chapter": 1
-  },
-  "homestead.js:oven|first('dark')": {
-   "name": "OVEN",
-   "event": "FIRST DARK LOAF",
    "chapter": 1
   },
   "homestead.js:oven|t < GLOW": {
@@ -1098,7 +1093,7 @@
    "event": "FOUR FULL",
    "chapter": 1
   },
-  "homestead.js:putAway|first('keep')": {
+  "homestead.js:putAway|": {
    "name": "STORE JARS",
    "event": "FIRST LOAD",
    "chapter": 1
@@ -1153,11 +1148,6 @@
    "event": "LOOK",
    "chapter": 1
   },
-  "homestead.js:storeDoor|f.stores >= FULL": {
-   "name": "STORE TENT",
-   "event": "TWELVE STORED",
-   "chapter": 1
-  },
   "homestead.js:bed|her()": {
    "name": "BED",
    "event": "AS HER",
@@ -1182,6 +1172,456 @@
    "name": "WIFE",
    "event": "NEEDS THE POLES",
    "chapter": 1
+  },
+  "ark.js:shemArk|!f.ark": {
+   "name": "SHEM",
+   "event": "THE BOTTOM BEGINS",
+   "chapter": 1,
+   "sprites": [
+    "shem",
+    "noah"
+   ]
+  },
+  "ark.js:shemArk|f.ark === 1": {
+   "name": "SHEM",
+   "event": "LAYING BY HAND",
+   "chapter": 1,
+   "sprites": [
+    "shem"
+   ]
+  },
+  "ark.js:shemArk|f.ark === 2": {
+   "name": "SHEM",
+   "event": "SONS LAYING",
+   "chapter": 1,
+   "sprites": [
+    "shem"
+   ]
+  },
+  "ark.js:shemArk|f.ark === 3": {
+   "name": "SHEM",
+   "event": "WALK THE CORD",
+   "chapter": 1,
+   "sprites": [
+    "shem"
+   ]
+  },
+  "ark.js:shemArk|f.ark === 4": {
+   "name": "SHEM",
+   "event": "ONE PLANK OVER",
+   "chapter": 1,
+   "sprites": [
+    "shem"
+   ]
+  },
+  "ark.js:shemArk|f.ark === 5": {
+   "name": "SHEM",
+   "event": "CORNER POSTS",
+   "chapter": 1,
+   "sprites": [
+    "shem"
+   ]
+  },
+  "ark.js:shemArk|f.ark === 6": {
+   "name": "SHEM",
+   "event": "WHERE THE DOOR GOES",
+   "chapter": 1,
+   "sprites": [
+    "shem"
+   ]
+  },
+  "ark.js:shemArk|ELSE": {
+   "name": "SHEM",
+   "event": "SIDES UP",
+   "chapter": 1,
+   "sprites": [
+    "shem"
+   ]
+  },
+  "ark.js:hamArk|f.ark === 1": {
+   "name": "HAM",
+   "event": "LAYING BY HAND",
+   "chapter": 1,
+   "sprites": [
+    "ham"
+   ]
+  },
+  "ark.js:hamArk|f.ark === 2": {
+   "name": "HAM",
+   "event": "SONS LAYING",
+   "chapter": 1,
+   "sprites": [
+    "ham"
+   ]
+  },
+  "ark.js:hamArk|f.ark === 3": {
+   "name": "HAM",
+   "event": "WALK THE CORD",
+   "chapter": 1,
+   "sprites": [
+    "ham"
+   ]
+  },
+  "ark.js:hamArk|f.ark === 5": {
+   "name": "HAM",
+   "event": "CORNER POSTS",
+   "chapter": 1,
+   "sprites": [
+    "ham"
+   ]
+  },
+  "ark.js:hamArk|f.ark === 6": {
+   "name": "HAM",
+   "event": "WHERE THE DOOR GOES",
+   "chapter": 1,
+   "sprites": [
+    "ham"
+   ]
+  },
+  "ark.js:hamArk|ELSE": {
+   "name": "HAM",
+   "event": "SIDES UP",
+   "chapter": 1,
+   "sprites": [
+    "ham"
+   ]
+  },
+  "ark.js:japhethArk|f.ark <= 2": {
+   "name": "JAPHETH",
+   "event": "BOTTOM BEING LAID",
+   "chapter": 1,
+   "sprites": [
+    "japheth"
+   ]
+  },
+  "ark.js:japhethArk|f.ark === 3": {
+   "name": "JAPHETH",
+   "event": "WALK THE CORD",
+   "chapter": 1,
+   "sprites": [
+    "japheth"
+   ]
+  },
+  "ark.js:japhethArk|f.ark === 4": {
+   "name": "JAPHETH",
+   "event": "ONE PLANK OVER",
+   "chapter": 1,
+   "sprites": [
+    "japheth"
+   ]
+  },
+  "ark.js:japhethArk|f.ark === 5": {
+   "name": "JAPHETH",
+   "event": "CORNER POSTS",
+   "chapter": 1,
+   "sprites": [
+    "japheth"
+   ]
+  },
+  "ark.js:japhethArk|f.ark === 6": {
+   "name": "JAPHETH",
+   "event": "WHERE THE DOOR GOES",
+   "chapter": 1,
+   "sprites": [
+    "japheth",
+    "noah"
+   ]
+  },
+  "ark.js:japhethArk|ELSE": {
+   "name": "JAPHETH",
+   "event": "SIDES UP",
+   "chapter": 1,
+   "sprites": [
+    "japheth"
+   ]
+  },
+  "ark.js:layBottom|!f.bottom": {
+   "name": "ARK BOTTOM",
+   "event": "WRONG END",
+   "chapter": 1,
+   "sprites": [
+    "tile:,"
+   ]
+  },
+  "ark.js:layBottom|ELSE": {
+   "name": "ARK BOTTOM",
+   "event": "NOT NEXT TO LAST",
+   "chapter": 1,
+   "sprites": [
+    "tile:,"
+   ]
+  },
+  "ark.js:layBottom|!f.said.mallet": {
+   "name": "ARK BOTTOM",
+   "event": "HOW TO PEG",
+   "chapter": 1,
+   "sprites": [
+    "tile:aF"
+   ]
+  },
+  "ark.js:layBottom|f.bottom === 1": {
+   "name": "ARK BOTTOM",
+   "event": "FIRST SECTION",
+   "chapter": 1,
+   "sprites": [
+    "noah",
+    "tile:aF"
+   ]
+  },
+  "ark.js:malletsScene|": {
+   "name": "ARK BOTTOM",
+   "event": "SONS TAKE OVER",
+   "chapter": 1,
+   "sprites": [
+    "shem",
+    "ham",
+    "noah"
+   ]
+  },
+  "ark.js:cordScene|": {
+   "name": "ARK BOTTOM",
+   "event": "CORD RUNS OUT",
+   "chapter": 1,
+   "sprites": [
+    "noah",
+    "japheth",
+    "tile:aX"
+   ]
+  },
+  "ark.js:trim|f.ark !== 4": {
+   "name": "EXTRA PLANK",
+   "event": "NOT WALKED YET",
+   "chapter": 1,
+   "sprites": [
+    "tile:aX"
+   ]
+  },
+  "ark.js:trim|": {
+   "name": "EXTRA PLANK",
+   "event": "TRIMMED TRUE",
+   "chapter": 1,
+   "sprites": [
+    "japheth",
+    "ham",
+    "shem",
+    "tile:aF"
+   ]
+  },
+  "ark.js:post|n === 1": {
+   "name": "CORNER POST",
+   "event": "FIRST POST",
+   "chapter": 1,
+   "sprites": [
+    "tile:aP"
+   ]
+  },
+  "ark.js:post|n === 4": {
+   "name": "CORNER POST",
+   "event": "ALL FOUR",
+   "chapter": 1,
+   "sprites": [
+    "noah",
+    "japheth",
+    "tile:aP"
+   ]
+  },
+  "ark.js:postLook|F().ark >= 7": {
+   "name": "CORNER POST",
+   "event": "LOOK SIDES UP",
+   "chapter": 1,
+   "sprites": [
+    "tile:aP"
+   ]
+  },
+  "ark.js:postLook|ELSE": {
+   "name": "CORNER POST",
+   "event": "LOOK",
+   "chapter": 1,
+   "sprites": [
+    "tile:aP"
+   ]
+  },
+  "ark.js:door|": {
+   "name": "ARK DOOR",
+   "event": "CHOOSE THE PLACE",
+   "chapter": 1,
+   "sprites": [
+    "tile:aG"
+   ]
+  },
+  "ark.js:sidesScene|": {
+   "name": "ARK SIDES",
+   "event": "LOWER DECK STANDS",
+   "chapter": 1,
+   "sprites": [
+    "noah",
+    "ham",
+    "shem",
+    "tile:aN"
+   ]
+  },
+  "ark.js:wallLook|": {
+   "name": "ARK SIDES",
+   "event": "LOOK",
+   "chapter": 1,
+   "sprites": [
+    "tile:aN"
+   ]
+  },
+  "ark.js:ground|f.ark === 5": {
+   "name": "ARK GROUND",
+   "event": "POSTS FIRST",
+   "chapter": 1,
+   "sprites": [
+    "tile:,"
+   ]
+  },
+  "ark.js:ground|f.ark === 6": {
+   "name": "ARK GROUND",
+   "event": "DOOR NOT HERE",
+   "chapter": 1,
+   "sprites": [
+    "tile:,"
+   ]
+  },
+  "ark.js:ground|inside(t.x, t.y)": {
+   "name": "ARK GROUND",
+   "event": "NOT LAID YET",
+   "chapter": 1,
+   "sprites": [
+    "tile:,"
+   ]
+  },
+  "homestead.js:oven|second": {
+   "name": "SECOND OVEN",
+   "event": "AS NOAH",
+   "chapter": 1,
+   "sprites": [
+    "tile:O"
+   ]
+  },
+  "homestead.js:clay|!her()": {
+   "name": "CLAY BANK",
+   "event": "AS NOAH",
+   "chapter": 1,
+   "sprites": [
+    "tile:("
+   ]
+  },
+  "homestead.js:clay|f.oven2 !== 1": {
+   "name": "CLAY BANK",
+   "event": "LOOK",
+   "chapter": 1,
+   "sprites": [
+    "tile:("
+   ]
+  },
+  "homestead.js:clay|f.hand": {
+   "name": "CLAY BANK",
+   "event": "HANDS FULL",
+   "chapter": 1,
+   "sprites": [
+    "tile:("
+   ]
+  },
+  "homestead.js:clay|": {
+   "name": "CLAY BANK",
+   "event": "DUG",
+   "chapter": 1,
+   "sprites": [
+    "tile:("
+   ]
+  },
+  "homestead.js:shapeOven|": {
+   "name": "SECOND OVEN",
+   "event": "SHAPED",
+   "chapter": 1,
+   "sprites": [
+    "tile:O"
+   ]
+  },
+  "homestead.js:fireOven|f.hand": {
+   "name": "SECOND OVEN",
+   "event": "HANDS FULL",
+   "chapter": 1,
+   "sprites": [
+    "tile:O"
+   ]
+  },
+  "homestead.js:fireOven|!f.brand": {
+   "name": "SECOND OVEN",
+   "event": "NEEDS A LIGHT",
+   "chapter": 1,
+   "sprites": [
+    "tile:O"
+   ]
+  },
+  "homestead.js:fireOven|": {
+   "name": "SECOND OVEN",
+   "event": "FIRED",
+   "chapter": 1,
+   "sprites": [
+    "japhw",
+    "tile:U"
+   ]
+  },
+  "homestead.js:table|her()": {
+   "name": "TABLE",
+   "event": "AS HER",
+   "chapter": 1,
+   "sprites": [
+    "tile:!"
+   ]
+  },
+  "homestead.js:table|ELSE": {
+   "name": "TABLE",
+   "event": "AS NOAH",
+   "chapter": 1,
+   "sprites": [
+    "tile:!"
+   ]
+  },
+  "homestead.js:tableScene|": {
+   "name": "WIFE",
+   "event": "NOAH BUILDS TABLE",
+   "chapter": 1,
+   "sprites": [
+    "noah",
+    "wife",
+    "tile:!"
+   ]
+  },
+  "homestead.js:japhwHome|her() && f.food === 2 && !f.oven2": {
+   "name": "JAPHETH'S WIFE",
+   "event": "WANTS SECOND OVEN",
+   "chapter": 1,
+   "sprites": [
+    "japhw"
+   ]
+  },
+  "homestead.js:japhwHome|her() && f.oven2 === 1": {
+   "name": "JAPHETH'S WIFE",
+   "event": "WHERE THE CLAY IS",
+   "chapter": 1,
+   "sprites": [
+    "japhw"
+   ]
+  },
+  "homestead.js:japhwHome|her() && f.oven2 === 2": {
+   "name": "JAPHETH'S WIFE",
+   "event": "NEEDS FIRING",
+   "chapter": 1,
+   "sprites": [
+    "japhw"
+   ]
+  },
+  "homestead.js:japhwHome|f.oven2 >= 3": {
+   "name": "JAPHETH'S WIFE",
+   "event": "TWO OVENS",
+   "chapter": 1,
+   "sprites": [
+    "japhw"
+   ]
   }
  }
 }

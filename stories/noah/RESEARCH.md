@@ -394,6 +394,37 @@ Sources: [PBS, "Lawrence of Arabia: Shelter"](https://www.pbs.org/lawrenceofarab
 [World History Encyclopedia, the four-room house](https://www.worldhistory.org/audioplayer/en/1-13292/);
 [Aramco World, "The Black Tent"](https://archive.aramcoworld.com/issue/196603/the.black.tent.htm).
 
+### 10h. The bottom, the corner posts, the door's place and the sides (Chapter 2, checked 2026-12-01)
+
+Genesis gives what the ark must have (6:14-16), not how it was put together. Everything about method here is a fill-in.
+One reading to note: 6:16 names "lower, second and third decks", so the bottom planking is the floor of the lower deck.
+The game counts it that way: bottom plus sides is the lower deck, and two more decks are raised above it.
+
+| In the game | Tag | Basis |
+|---|---|---|
+| The bottom is laid first, plank joined to plank edge to edge, and pegged | Fill-in | Early plank hulls were built shell first: the shell of planks came before any framing, and the planks were held edge to edge by pegged mortise-and-tenon joints. The Uluburun ship (Late Bronze Age) was built this way (Bass, "Anchors and Hulls"; Wikipedia, "Uluburun shipwreck" and "Ancient shipbuilding techniques"). These are Mediterranean ships, later than Noah's setting. |
+| Six sections of 50 cubits | Adaptation | Only a way to split 300 cubits (6:15) into jobs. |
+| Noah lays two sections, then his sons lay the rest while he keeps the cord | Adaptation | The text names eight people and no other workers. Who did which job is not in it. |
+| The bottom is found one plank too long and trimmed back to 300 | Adaptation | A small event, not in the text. It plays out 6:22: he did all that he was told, and no more. |
+| Four corner posts | Fill-in | The word for the ark means a chest or box (section 10), and a box has corners. No ship find stands behind this one. |
+| The player chooses where along the south side the door goes | Adaptation | 6:16 says only "in its side". Which side, and where along it, is not given. The game always puts it in a long side. |
+| The sides stand "as high as the lower deck" | Text (three decks) / fill-in (no height per deck is given, so the game states none) | Gen 6:15-16. |
+
+Sources: [Bass, "Anchors and Hulls" (2006)](https://www.ancientportsantiques.com/wp-content/uploads/Documents/ETUDESarchivees/Navires/Anchors/Anchors&Hulls-Bass2006.pdf);
+[Wikipedia, "Uluburun shipwreck"](https://en.wikipedia.com/wiki/Uluburun);
+[Wikipedia, "Ancient shipbuilding techniques"](https://Www.Wikipedia.org/wiki/Ancient_shipbuilding_techniques).
+
+### 10i. A second oven, and a table (homestead, checked 2026-12-01)
+
+| In the game | Tag | Basis |
+|---|---|---|
+| She digs clay at the stream and shapes a second oven beside the first | Fill-in | Clay bread ovens stood outdoors in the courtyard, and digs find them in groups: at Tell Arbid in Syria each large oven had at least one round one beside it (Polish Archaeology in the Mediterranean 18, "Tell Arbid"). |
+| A new clay oven is fired empty before it bakes | Fill-in | Oven walls were smoothed and fired hard so they hold heat. Read in a popular article only; not checked against a dig report. |
+| Two ovens make the bread come faster | Adaptation | Tom's homestead rule: build more and the work goes faster. |
+| Noah builds her a low table from the ark's short ends | Adaptation | No source was checked for tables in a tent of this time; meals may as likely have been set on a mat. It is here because she asked for one, and it brings Noah home. |
+
+Sources: [Tell Arbid report, PAM 18](https://digi.ub.uni-heidelberg.de/diglit/pam18/0570).
+
 ## Sources
 
 Catholic

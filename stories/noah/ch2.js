@@ -172,8 +172,10 @@
       const n = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) >> 1;
       for (let i = 0; i <= n; i++) { const x = Math.round(a.x + (b.x - a.x) * i / (n || 1)), y = Math.round(a.y + (b.y - a.y) * i / (n || 1)); if (x >= 0 && x < 160 && y >= 0 && y < 144) G.rect(x, y, 1, 1, col); }
     };
-    for (let i = 1; i < Math.min(f.stakes, 4); i++) line(at(STAKES[i - 1].x, STAKES[i - 1].y), at(STAKES[i].x, STAKES[i].y), C.CR);
-    if (f.stakes >= 4) line(at(STAKES[3].x, STAKES[3].y), at(STAKES[0].x, STAKES[0].y), C.CR);
+    if (!(f.ark >= 5)) {                                                     // the cord comes up once the corner posts stand (ark.js)
+      for (let i = 1; i < Math.min(f.stakes, 4); i++) line(at(STAKES[i - 1].x, STAKES[i - 1].y), at(STAKES[i].x, STAKES[i].y), C.CR);
+      if (f.stakes >= 4) line(at(STAKES[3].x, STAKES[3].y), at(STAKES[0].x, STAKES[0].y), C.CR);
+    }
     if (!measuring()) return;
     const c = cord(), P = G.player;
     const px = P.tx * 16 + (P.moving ? P.mx * P.prog : 0) - G.cam.x + 8, py = P.ty * 16 + (P.moving ? P.my * P.prog : 0) - G.cam.y + 10;

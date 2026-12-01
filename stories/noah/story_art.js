@@ -125,7 +125,7 @@
   TP['O'] = p => oven(p, WN);                                                                                                           // the clay oven, cold: fed and filled from the top
   TP['U'] = p => { oven(p, RB); p.rect(7, 3, 2, 2, BT); p.px(8, 1, LV); p.px(7, 0, LV); };                                                 // and with a fire in it
   /* the homestead grows: clay at the stream bank for a second oven, and the table he builds her from the ark's short ends */
-  TP['('] = p => { earth(p); p.rect(1, 6, 14, 9, IN); p.rect(2, 7, 12, 7, RB); p.rect(2, 7, 12, 2, AM); p.rect(4, 10, 5, 3, WN); p.rect(5, 10, 3, 1, IN); p.px(11, 9, PE); p.px(3, 12, PE); p.rect(10, 12, 3, 1, WN); };   // a bank of red clay, dug into
+  TP['('] = p => { earth(p); p.disc(6, 10, 5, IN); p.disc(11, 11, 4, IN); p.disc(6, 10, 4, RB); p.disc(11, 11, 3, RB); p.rect(3, 7, 4, 1, AM); p.rect(10, 9, 2, 1, AM); p.rect(6, 11, 4, 3, IN); p.rect(7, 12, 3, 2, WN); p.px(3, 12, PE); p.px(13, 12, PE); p.rect(1, 15, 14, 1, AM); };   // a bank of red clay, with a scoop dug out of it
   TP['!'] = p => { TP['_'](p); p.rect(1, 3, 14, 8, IN); p.rect(2, 4, 12, 6, AM); p.rect(2, 4, 12, 1, BT); p.rect(2, 6, 12, 1, WN); p.rect(2, 8, 12, 1, WN); p.px(3, 5, PE); p.px(12, 5, PE); p.px(3, 9, PE); p.px(12, 9, PE); p.rect(2, 11, 2, 4, IN); p.rect(12, 11, 2, 4, IN); p.rect(4, 11, 8, 1, WN); };   // a low table of gopher planks, pegged
 
   /* ---- Chapter 2: the ark going up on the building ground (ch2.js). These tiles have names, not single letters. ----
@@ -134,7 +134,7 @@
   const planks = (p, wood, seam) => { base(p, wood); [3, 7, 11, 15].forEach(y => p.rect(0, y, 16, 1, seam)); };
   TP['aF'] = p => { planks(p, AM, WN); p.rect(5, 0, 1, 3, WN); p.rect(12, 8, 1, 3, WN); p.px(2, 5, PE); p.px(9, 1, PE); p.px(14, 13, PE); p.px(6, 9, PE); p.rect(0, 0, 16, 1, BT); };   // the bottom: planks edge to edge, pegged
   TP['aX'] = p => { TP['aF'](p); p.rect(0, 0, 1, 16, CR); p.rect(2, 0, 1, 16, CR); for (let y = 1; y < 16; y += 4) p.px(1, y, CR); p.rect(13, 1, 3, 2, PE); p.rect(14, 9, 2, 2, PE); };          // one plank too many: a chalk line where the cord ended
-  const face = (p, y, h) => { p.rect(0, y, 16, h, IN); for (let j = y + 1; j < y + h - 1; j += 3) { p.rect(0, j, 16, 2, WN); p.rect(0, j, 16, 1, AM); } p.px(4, y + 2, PE); p.px(11, y + 5, PE); };
+  const face = (p, y, h) => { p.rect(0, y, 16, h, IN); for (let j = y + 1; j < y + h - 1; j += 3) { p.rect(0, j, 16, 2, PE); p.rect(0, j + 1, 16, 1, BT); p.rect(0, j + 2, 16, 1, AM); } p.px(4, y + 2, WN); p.px(11, y + 5, WN); p.px(7, y + 8, WN); };
   TP['aN'] = p => { TP[','](p); p.rect(0, 0, 16, 5, IN); p.rect(0, 1, 16, 3, PE); p.rect(0, 1, 16, 1, CR); face(p, 5, 11); };                         // a side across the view: its top, then its planked face
   TP['aW'] = p => { TP[','](p); p.rect(4, 0, 8, 16, IN); p.rect(5, 0, 6, 16, PE); p.rect(5, 0, 1, 16, CR); p.rect(10, 0, 1, 16, AM); [3, 11].forEach(y => p.rect(5, y, 6, 1, WN)); p.rect(12, 0, 2, 16, AM); };   // an end wall running away: its top only
   TP['aP'] = p => { TP[','](p); p.rect(2, 0, 12, 6, IN); p.rect(3, 1, 10, 4, PE); p.rect(3, 1, 10, 1, CR); p.rect(2, 6, 12, 10, IN); p.rect(3, 6, 10, 9, WN); p.rect(3, 6, 3, 9, AM); p.rect(10, 6, 3, 9, IN); p.rect(11, 6, 1, 9, WN); p.px(7, 9, PE); p.px(7, 12, PE); };   // a corner post

@@ -26,3 +26,8 @@ or changed like any other line. This file is the spare pile.
 - Noah: "It is an ark, not a boat." Her: "It floats, dear."
 - Noah: "I can not build and gather both." Her: "No. You can barely build and pen."
 - Her, at a scorched loaf: "He likes them dark. So he says."
+- At the table he builds her. Her: "Short planks. After the ark, I said." Noah: "These are the ark. The ends too short to use."
+- Her: "It does not wobble." Noah: "I measured it twice." Her: "This time it shows."  *(calls back to quip 2)*
+- Ham: "That last plank was Shem's." Shem: "It was not."  (Ask Shem, and it was Ham's.)
+- Ham: "It looks like a box, Father." Noah: "It is a chest. It only has to float."
+- Japheth: "It echoes when I shout. I have tested this a good deal."

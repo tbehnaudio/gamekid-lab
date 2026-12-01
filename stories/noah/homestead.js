@@ -51,9 +51,11 @@
   const HEARTH = { x: 3, y: 7 }, OVEN = { x: 2, y: 7 };   // outside, by the door
   const SITE = { x: 8, y: 6 };                            // where the store tent goes up, east of Noah's tent: its door, once it stands
   const AT_WORK = { shemw: [8, 2, 'down', 'tent'], hamw: [8, 6, 'up', 'tent'], japhw: [1, 7, 'right', 'home'] };   // the daughters-in-law, once they take over
-  const FULL = 12, ROOM = 4, PACE = 80;                   // loads to store; how many fit in her side of the tent; steps per load once the family bakes
+  const OVEN2 = { x: 1, y: 8 }, CLAY = { x: 9, y: 14 };   // the second oven she builds, and the clay bank by the stream it comes from
+  const TABLE = { x: 6, y: 3 };                           // inside the tent, her side: the table Noah builds from the ark's short ends
+  const FULL = 12, ROOM = 4, PACE = 80, FAST = 45;        // loads to store; how many fit in her side of the tent; steps per load once the family bakes, and with two ovens
   const cap = () => F().store >= 4 ? FULL : ROOM;         // more only fits once the store tent stands
-  ['c', 'v', 'V', 'G', 'z', 'x', 'b', 'j', 'n', 'J', 'E', 'Q', 'K', 'O', 'U', '=', '~', '?', '[', '>'].concat(G.noahWall.chars).forEach(ch => G.SOLID.add(ch));
+  ['(', '!', 'c', 'v', 'V', 'G', 'z', 'x', 'b', 'j', 'n', 'J', 'E', 'Q', 'K', 'O', 'U', '=', '~', '?', '[', '>'].concat(G.noahWall.chars).forEach(ch => G.SOLID.add(ch));
 
   /* the inside of Noah's tent: his side on the left, hers on the right, a curtain of goat hair between */
   function buildTent() {
@@ -74,6 +76,7 @@
     t[DOOR.y][DOOR.x] = '^';                                                 // an open door you walk through
     t[HEARTH.y][HEARTH.x] = 'E'; t[OVEN.y][OVEN.x] = 'O';
     t[HEAP.y][HEAP.x] = 'z'; THICKET.forEach(q => { t[q[1]][q[0]] = 'x'; });
+    t[CLAY.y][CLAY.x] = '(';
     return Object.assign(maps, { tent: buildTent() });
   };
   G.WARPS.home.push({ x: DOOR.x, y: DOOR.y, to: 'tent', tx: IN.x, ty: IN.y, dir: 'up', sfx: 'move' });
@@ -84,6 +87,8 @@
     for (let x = SITE.x - 1; x <= SITE.x + 1; x++) for (let y = SITE.y - 1; y <= SITE.y; y++) t[y][x] = up ? 'T' : '.';
     t[SITE.y][SITE.x] = up ? '>' : f.store >= 2 ? '[' : '.';
     G.maps.tent.t[CLOTH.y][CLOTH.x] = f.store >= 2 ? '_' : '?';
+    G.maps.tent.t[TABLE.y][TABLE.x] = f.table >= 2 ? '!' : '_';
+    t[OVEN2.y][OVEN2.x] = f.oven2 >= 2 ? 'O' : '.';
   }
 
   const sideOf = (x, y) => SIDES.findIndex(s => s.some(q => q[0] === x && q[1] === y));
@@ -493,7 +498,8 @@
       await say('The hearth. I have never once seen it cold.');
       return;
     }
-    if (f.hand !== 'dough' || f.brand) {
+    const want = f.hand === 'dough' || (f.oven2 === 2 && !f.hand);            // dough to bake, or a new oven to fire
+    if (!want || f.brand) {
       await say('The hearth. Embers under the ash, day and night.');
       return;
     }
@@ -506,9 +512,21 @@
   let bake = null;                                                          // while baking: { t: 0 to 1 } (0 just lit, 1 burned out)
   const FLAMES = 0.4, GLOW = 0.76, BURN = 300;                              // where the glow starts and ends; frames a fire lasts
   async function oven() {
-    const f = F();
+    const f = F(), o = facing(), second = o.x === OVEN2.x && o.y === OVEN2.y;
     if (!her()) {
+      if (second) {
+        await say('A second oven. She built it in a morning.');
+        return;
+      }
       await say('Her oven. The best smell on our land comes out of it.');
+      return;
+    }
+    if (f.hand === 'clay') {
+      await shapeOven();
+      return;
+    }
+    if (second && f.oven2 === 2) {
+      await fireOven();
       return;
     }
     if (!f.food) {
@@ -528,7 +546,7 @@
       return;
     }
     f.brand = false;
-    G.map.t[OVEN.y][OVEN.x] = 'U';
+    G.map.t[o.y][o.x] = 'U';
     G.audio.sfx('heal');
     if (first('fire')) await say('Flames first. Wait for them to die to a glow.');
     bake = { t: 0 }; prompt('AT THE GLOW: {A}');
@@ -542,7 +560,7 @@
     }
     const t = bake.t;
     bake = null; prompt(null);
-    G.map.t[OVEN.y][OVEN.x] = 'O';
+    G.map.t[o.y][o.x] = 'O';
     if (!pressed) {
       G.audio.sfx('back');
       await say('I waited too long. Nothing but ash.');
@@ -559,6 +577,82 @@
     } else {
       await say('A little late. Pale, but baked through.');
     }
+  }
+  /* a second oven (Tom's plan: build more, and the work goes faster). She digs clay, shapes it beside the first, and fires it empty. */
+  async function clay() {
+    const f = F();
+    if (!her()) {
+      await say('Red clay in the stream bank. Her oven came out of it.');
+      return;
+    }
+    if (f.oven2 !== 1) {
+      await say('The clay bank. My oven came out of it.');
+      return;
+    }
+    if (f.hand) {
+      await say('I have an armful already.');
+      return;
+    }
+    if (!await work('DIG', 'SHLUP!', 'rustle')) return;
+    f.hand = 'clay';
+    G.toast('WET CLAY');
+    await say('Cold, heavy and red. Back to my oven with it.');
+  }
+  async function shapeOven() {
+    const f = F();
+    if (!await work('SHAPE', 'PAT!', 'rustle')) return;
+    await G.fadeOut();
+    f.hand = ''; f.oven2 = 2; storeTiles();
+    await G.fadeIn();
+    await say('A dome of wet clay, a sister to the first.');
+    await say('It must be fired hard before it bakes.');
+    await say('A light from the hearth, and empty hands.');
+    G.autosave();
+  }
+  async function fireOven() {
+    const f = F();
+    if (f.hand) {
+      await say('Not yet. It is fired empty first.');
+      return;
+    }
+    if (!f.brand) {
+      await say('Wet clay yet. It wants a light from the hearth.');
+      return;
+    }
+    f.brand = false;
+    G.map.t[OVEN2.y][OVEN2.x] = 'U';
+    G.audio.sfx('heal');
+    await G.wait(50);
+    G.map.t[OVEN2.y][OVEN2.x] = 'O';
+    f.oven2 = 3;
+    G.toast('TWO OVENS');
+    await say('It fired hard, and rang when I knocked.');
+    await say('Two ovens! Now we wait on the dough instead.', { name: NAME.JW });
+    G.autosave();
+  }
+  async function table() {
+    if (her()) {
+      await say('My table. Level, and smelling of gopher wood.');
+    } else {
+      await say('Her table. Ark wood, every peg.');
+    }
+  }
+  /* Noah comes home with the ark's short ends (ark.js) and builds the table she asked for */
+  async function tableScene() {
+    const f = F();
+    await say('I brought you something.', { name: NAME.N });
+    await say('Short planks. After the ark, I said.', { name: NAME.W });
+    await say('These are the ark. The ends too short to use.', { name: NAME.N });
+    await say('Then build it before I change my mind.', { name: NAME.W });
+    for (let i = 1; i <= 2; i++) if (!await G.CH2.strike('PEG ' + i + ' OF 2')) return;
+    await G.fadeOut();
+    f.table = 2; storeTiles();
+    await G.fadeIn();
+    await say('Four legs and a top, set on her side of the tent.');
+    await say('It does not wobble.', { name: NAME.W });
+    await say('I measured it twice.', { name: NAME.N });
+    await say('This time it shows.', { name: NAME.W });
+    G.autosave();
   }
   /* a load of bread put by, in her jars or in the store tent */
   async function putAway() {
@@ -696,7 +790,7 @@
   function familyBakes() {
     const f = F();
     if (f.food !== 2 || f.stores >= cap()) return;
-    if (++f.fsteps < PACE) return;
+    if (++f.fsteps < (f.oven2 >= 3 ? FAST : PACE)) return;
     f.fsteps = 0; f.stores++;
     if (f.stores >= ROOM && !f.store) f.store = 1;                          // her jars are full: time for a store tent
     jarTiles();
@@ -731,6 +825,8 @@
   G.TILE_OBJECTS['K'] = trough;
   G.TILE_OBJECTS['E'] = hearth;
   G.TILE_OBJECTS['O'] = oven;
+  G.TILE_OBJECTS['('] = clay;
+  G.TILE_OBJECTS['!'] = table;
   G.TILE_OBJECTS['j'] = jars;
   G.TILE_OBJECTS['n'] = jars;
   G.TILE_OBJECTS['J'] = jars;
@@ -757,6 +853,10 @@
   async function wifeAtHome() {
     const f = F();
     if (!f.measured) return false;
+    if (f.table === 1) {
+      await tableScene();
+      return true;
+    }
     if (!f.pen) {
       await say('Staked out already? Good. Now, your goats.', { name: NAME.W });
       await say('They were in my herbs again this morning.', { name: NAME.W });
@@ -825,7 +925,19 @@
   }
   async function japhwHome() {
     const f = F();
-    if (f.food === 2) {
+    if (her() && f.food === 2 && !f.oven2) {
+      await say('One oven, Mother, and three of us.', { name: NAME.JW });
+      await say('We wait on it more than we bake.', { name: NAME.JW });
+      f.oven2 = 1;
+      await say('Then it shall have a sister. There is clay at the stream.');
+      G.autosave();
+    } else if (her() && f.oven2 === 1) {
+      await say('The clay bank is south of the path, by the stream.', { name: NAME.JW });
+    } else if (her() && f.oven2 === 2) {
+      await say('It wants firing, Mother. A light from the hearth.', { name: NAME.JW });
+    } else if (f.oven2 >= 3) {
+      await say('Two ovens, and never a cold one.', { name: NAME.JW });
+    } else if (f.food === 2) {
       await say('Wait for the glow, then slap. I burned only two.', { name: NAME.JW });
     } else if (her()) {
       await say('Thorns on a wall. I would not have thought of it.', { name: NAME.JW });
@@ -883,6 +995,7 @@
 
   /* ---------------- goals ---------------- */
   function homeGoal(f) {
+    if (f.table === 1) return 'Take the short planks to your wife.';
     if (!f.pen) return 'Your wife wants a word, by the tent.';
     if (f.pen === 1 && (f.pstone || f.helpers)) return 'Stack the goat pen wall, on the west side of the sheep pen.';
     if (f.pen === 1) return 'Build the goat pen onto the west side of the sheep pen. Carry stones from the heap just north of it.';
@@ -899,6 +1012,10 @@
       if (f.pen === 4) return 'Cut thorn brush at the thicket by the stream, just south of the sheep pen. The goat pen needs two armfuls.';
       if (f.store === 1) return 'The jars in the tent are full. Patch the old tent cloth by the bed, to make a store tent.';
       if (f.store === 2) return 'The cloth is patched. The frame is Noah\'s work: talk to him to play as him, then set the poles east of the tent.';
+      if (f.oven2 === 1 && f.hand === 'clay') return 'Take the clay to your oven and shape a second one beside it.';
+      if (f.oven2 === 1) return 'Dig clay for a second oven. The bank is by the stream, south of the path.';
+      if (f.oven2 === 2) return 'Fire the new oven. Take a light from the hearth to it, with empty hands.';
+      if (f.food === 2 && !f.oven2) return 'The family keeps the bread coming, and the jars fill while you play. Stores: ' + f.stores + ' of ' + FULL + '. Japheth\'s wife wants a word, at the oven.';
       if (f.food === 2) return 'The family keeps the bread coming, and the jars fill while you play. Stores: ' + f.stores + ' of ' + FULL + '. Bake a load yourself to hurry them. Talk to Noah to play as him.';
       if (f.brand) return 'Light the oven. When the flames die to a glow, slap the loaves on.';
       if (f.hand === 'basket') return 'Grind the grain on the grinding stone.';
