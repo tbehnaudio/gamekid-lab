@@ -201,8 +201,10 @@
      nobody can walk into. Default: origin [0,0], blocks [[0,0]], which is exactly how a person has always worked.
      A design picks its template with  template: 'car'  (no template means 'person'). */
   G.templateOf = style => G.TEMPLATES[(style && style.template) || 'person'] || person;
+  /* size and foot may each be a function of the design, for templates whose pictures vary (a house of any width) */
+  G.sizeOf = style => { const T = G.templateOf(style); return (typeof T.size === 'function' ? T.size(style) : T.size) || [16, 16]; };
   G.footOf = style => {
-    const T = G.templateOf(style), f = T.foot || {};
+    const T = G.templateOf(style), f = (typeof T.foot === 'function' ? T.foot(style) : T.foot) || {};
     return { ox: (f.origin || [0, 0])[0], oy: (f.origin || [0, 0])[1], blocks: f.blocks || [[0, 0]] };
   };
   G.drawPerson = (p, dir, f, o, pose) => person.draw(p, dir, f, o, pose);

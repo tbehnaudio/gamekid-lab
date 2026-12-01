@@ -146,7 +146,7 @@ merging and stopping after each one.
 3. (Done 2026-11-30.) The painter's Templates screen: edit a template's numbers and colors, preview every design, pick a pose; poses appear in the sprite list.
 4. (Done 2026-11-30.) Patches: hand edits saved as changes over template output, with a way to clear a patch.
 5. (Done 2026-11-30.) Sizes and footprints: pictures that are not 16x16, how the map places and blocks them. Proved with a test car template that no story ships.
-6. Buildings and furniture, then nature, as templates. Vehicles and animals when needed.
+6. (Done 2026-11-30.) Buildings and furniture, then nature, as templates, shown in a Dev Room yard. Vehicles and animals when needed. Still to do for these: poses, the painter's Templates screen, hand patches.
 
 **Templates: what exists** (stage 1)
 - `src/templates.js` holds the template registry (`G.TEMPLATES`, `G.defineTemplate`) and the **person** template: 16x16, four directions, three walking frames, one look (the detailed one). Its named **parts** (head height by size, shoulders, waist, belt, feet, legs, skirt size, hair depth) are one table at the top of the template; change a number and every person changes.
@@ -154,6 +154,15 @@ merging and stopping after each one.
 - **Add-ons** are named extras drawn on top: `G.addAddon('name', function (p, dir, f, ctx, args) {...})`, worn with `addons: ['name', ['name', args]]` on a style. Built in: `hat` (crown, cone, cap). Story add-ons: `squirrel` (ears, tail, coat, fedora), `habit` and `mask` (Chili), `buff` and `backpack` (Survivor). `ctx` gives `top`, `bodyY`, `kid`, `small`, `side` and `parts`. The old one-off `paint` function on a style still works.
 - `G.drawDetailed` is kept as another name for the template, so nothing old breaks; stories no longer need `draw: G.drawDetailed`.
 - Checked: Dev Room, Dawn Treader, Noah and Survivor come out pixel for pixel the same as before (every character, direction and frame). Mockingbird, Wimpy, Chili and Squirrel changed on purpose (hands, shoulders, feet, a wider skirt); the before and after sheets were approved first.
+
+**World templates** (stage 6)
+- `src/template_props.js` (load it after `src/templates.js`; only the Dev Room does so far) defines three templates, all using stage 5's sizes and footprints. A design is a style with a `template` name and its own values; it is placed like a character (an entry in the story's NPC list with no `talk`), and `x, y` is its **feet tile**, the bottom-left tile it covers.
+  - **furniture**: `kind` is `table`, `chair`, `bed` or `shelf` (the kind sets its size and the tiles it blocks); `wood`, `top`, `cloth` are palette colors.
+  - **building**: `w`, `h` in tiles, `wall`, `roof`, `trim`, and `door` (which tile from the left). Everything is blocked except the door tile, so a story puts a warp or an object there.
+  - **plant** (nature): `kind` is `tree` (only the trunk blocks; you can walk behind the canopy), `bush`, `rock`, `flowers` (walk through) or `pond` (2x2); `variant` 0-3 changes the shape; `leaf`, `light`, `bloom`, `stone`, `water` are colors.
+- The template's own numbers (`parts`) are plain code for now. Size and footprint may be functions of the design (`G.sizeOf`, `G.footOf`), which is how one building template makes houses of any width.
+- **The yard**: walk out the Dev Room's door (`stories/devroom/yard.js`) to see a house, a shop, a table with chairs, a bed, a shelf, trees, bushes, a rock, flowers and a pond. Change a design there to try a new look.
+- Not done yet for these templates: poses (they show one picture), the Templates screen, hand patches, and listing in the painter (the painter skips them; `G.catalog` ignores styles whose template is not `person`).
 
 **Sizes and footprints** (stage 5)
 - A template declares `size: [w, h]` in dots (any size; people stay 16x16) and, optionally, `foot: { origin: [ox, oy], blocks: [[dx, dy], ...] }`. An entity still stands on one **feet tile** (`tx`, `ty`). `origin` is the dot in the picture where that tile's top-left corner sits, so the picture is drawn at `(tx*16 - ox, ty*16 - oy)` (a tall picture rises above its feet). `blocks` are the tiles, relative to the feet tile, that nobody can walk into or talk through; the default is `[[0,0]]`, which is how people always worked.
@@ -331,3 +340,4 @@ Start of every session: pull `main`, then read this file.
 - 2026-11-30: Templates stage 4 (Tyler). Hand edits to template-drawn people are saved as **patches** (changed pixels plus the template version and tuning fingerprint) instead of full pictures; stale patches are flagged and can be refitted or cleared. Assignments flatten patches. See "Patches".
 - 2026-11-30: Templates stage 5 (Tyler). A template may declare a picture `size` and a `foot` (origin dot and blocked tiles); the engine draws and blocks accordingly. Proven with a test car (`src/template_car.js`) that no story loads. See "Sizes and footprints".
 - 2026-11-30: Run pace and clickable menus (Tyler). Run is now 5/3 of the walk (six frames a tile, was five): Tyler asked for about 1.6 times, and six frames is the nearest whole number. All list menus can be tapped, dragged to scroll, and wheel-scrolled. See "Walking and running" and "The pause menu".
+- 2026-11-30: Templates stage 6 (Tyler). New world templates `furniture`, `building` and `plant` (`src/template_props.js`), shown in a Dev Room yard behind the clubhouse door (the door now opens). Template size and footprint may be functions of the design. See "World templates".

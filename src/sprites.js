@@ -129,6 +129,7 @@
     if (G.story && G.story.hero && G.story.hero.style) styles.hero = G.story.hero.style;
     Object.keys(styles).forEach(name => {
       const st = styles[name]; if (!st || !st.id || seen[st.id]) return; seen[st.id] = 1;
+      if (st.template && st.template !== 'person') return;                  // world templates (furniture, buildings, nature) are not painter pictures yet
       const cells = [];
       G.DIRS.forEach(d => [0, 1, 2].forEach(f => cells.push({ key: 'person/' + st.id + '/' + d + '/' + f, w: 16, h: 16, label: d.toUpperCase() + ' ' + f, tpl: !st.draw && !/^animal_/.test(st.id) ? 'person' : null, raw: () => G.rawSprite(st, d, f) })));
       out.push({ group: /^animal_/.test(st.id) ? 'ANIMALS' : 'PEOPLE', id: st.id, label: String(name).toUpperCase(), cells, style: st });
