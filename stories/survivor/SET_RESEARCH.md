@@ -84,6 +84,49 @@ the browser on Tom's Mac; 3 to 6 m to a dot) and their shores traced. The outlin
 - Depths beyond the reef flat. The pictures show reef flat, lagoon and deep water; there are no numbers.
 - Sharper pictures. The picture server refused anything finer than about 3 m to a dot.
 
+### Cross-checked against OpenStreetMap (2026-12-01)
+
+Tom asked for a second source on the real beach footprint and on what is water. OpenStreetMap has all six
+islands mapped by hand from sharper pictures than ours: shoreline, beaches, reef, bare rock, buildings,
+tracks, the runway. Its data was read through the browser on Tom's Mac.
+
+| Island | Our trace | OpenStreetMap shoreline | Difference in area |
+|---|---|---|---|
+| Monuriki | 0.42 sq km, 1.14 by 0.60 km | 0.426 sq km, 1.19 by 0.65 km (191 points) | 1% |
+| Mana | 1.19 sq km, 2.56 by 1.32 km | 1.209 sq km, 2.57 by 1.37 km (264 points) | 2% |
+| Tavua | 1.80 sq km, 1.70 by 1.86 km | 1.872 sq km, 1.79 by 1.95 km (440 points) | 4% |
+| Monu | 0.76 sq km, 1.09 by 1.17 km | 0.725 sq km, 1.09 by 1.31 km (183 points) | 5% |
+| Yanuya | 0.94 sq km | 0.968 sq km (501 points) | 3% |
+| Yadua | 0.11 sq km | 0.124 sq km (119 points) | 11% (a tiny island: about 30 m of shore) |
+
+The centres agree to within about 10 m on Monuriki, Mana and Tavua. **Two traces made separately agree, so
+the shapes are right.** OpenStreetMap's are finer (three to ten times as many points), so they should
+become the game's shorelines, with our own trace as the check. Using them means crediting
+"OpenStreetMap contributors" where the map is shown.
+
+**What is beach, and what is water**
+- OpenStreetMap's shoreline is the high-water line. Sand above it is beach and is land. The reef flat is
+  below it and is water, even though much of it shows dry in a picture taken at low tide.
+- **Beaches, as mapped:** Monuriki has ten patches of beach, about 4.7 hectares in all. Mana has seven,
+  about 7 hectares, three of them named: **Sunset Beach** (the west lobe's south-west shore), **North
+  Beach** and **South Beach**. Monu has eleven patches, about 5 hectares. Yanuya has two small ones.
+  **Tavua and Yadua have no beach mapped at all**, though the pictures plainly show sand on both; that is a
+  gap in OpenStreetMap, and our own trace of the sand is the only source there.
+- **Reef, as mapped:** round Mana about 4.6 sq km (nearly four times the island); round Monuriki 0.6 sq km;
+  round Monu 0.4 sq km. None is mapped round Tavua, where the pictures show a wide flat to the west and
+  south-west.
+- **Bare rock** is mapped at six places each on Monuriki and Monu: the headlands and the islets.
+- For the game this gives three kinds of shore water: **reef flat** (ankle to waist, walkable at low tide),
+  **lagoon** inside it (Mana's south side), and **deep water** beyond the reef edge.
+
+**Other things OpenStreetMap has that the game can use**
+- On Monuriki: a "hike trail" over the island, a "beach track" along the east point, and a shelter at the
+  east point. That shelter is the visitors' landing, which confirms that the east sand point is the film's
+  beach and the tourists' beach, and so that the camp is on the other, south-west, beach.
+- On Mana: the runway, a helipad, seven piers, about 850 buildings with the resort's huts named one by one,
+  the school, the church, two backpacker resorts on the south shore, sports pitches, tracks and footpaths.
+- A grassland and three scrub areas are mapped; these help with the lie of the land.
+
 ## 3. Checking Tom's map: the no-boat line
 
 - **Official, 2026:** ships keep at least 1 nautical mile off Tavua (east), Yanuya (west), Monuriki, Monu,
@@ -212,6 +255,8 @@ Looked at a satellite picture of the island (Esri World Imagery, about 3 m to a 
 5. The Tavua centre point, which sits about 560 m from the published one.
 
 ## Sources
+
+- OpenStreetMap (shorelines, beaches, reef, rock, buildings, tracks; read 2026-12-01). Data is by OpenStreetMap contributors and must be credited where used.
 
 - Esri World Imagery (satellite picture of Monuriki, looked at 2026-12-01)
 - 24 Hours Layover, visiting Monuriki: https://24hourslayover.com/monuriki-island-fiji-tom-hanks-castaway-movie/
