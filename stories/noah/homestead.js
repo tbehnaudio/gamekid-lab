@@ -1,7 +1,8 @@
 /* homestead.js - STORY (Noah's Ark), Chapter 2: the homestead and Noah's wife. Loads after ch2.js.
    The plan is in CHAPTER_GOALS.md, "The homestead and Noah's wife".
 
-   1. The pen for Noah's own goats: a low stone wall with one gap. The goats hop straight over it.
+   1. The pen for Noah's own goats, built onto the west wall of the stone sheep pen: a low wall with one gap.
+      The goats hop straight over it. (A fold divided for sheep and goats, the goats' side higher: RESEARCH.md, 10f.)
    2. You play Noah's wife: she lays thorn brush along the wall, and it holds.
    3. Noah tells her what God said about food (Genesis 6:21). She takes it on.
    4. Her loop: grind, knead, bake, store. After two loads by hand her daughters-in-law keep it going,
@@ -30,17 +31,18 @@
   G.STYLES.goat3 = G.animalStyle('goat', { coat: C.LV });
 
   /* ---------------- where things are, on Noah's land ---------------- */
-  /* the goat pen: four tiles square, south of the well, the gap on the north side */
-  const GAP = { x: 15, y: 11 };
+  /* the goat pen: built onto the west wall of the sheep pen, which is its fourth side. The gap is on the north. */
+  const GAP = { x: 16, y: 10 };
   const SIDES = [
-    [[13, 11], [13, 12], [13, 13], [13, 14]],             // west
-    [[14, 11]],                                           // north, beside the gap
-    [[16, 11], [16, 12], [16, 13], [16, 14]],             // east
-    [[14, 14], [15, 14]]                                  // south
+    [[14, 10], [14, 11], [14, 12], [14, 13]],             // west
+    [[15, 10]],                                           // north, beside the gap
+    [[15, 13], [16, 13]]                                  // south
   ];
-  const INSIDE = [[14, 12], [15, 12], [14, 13]];          // where the three goats stand
+  const SHARED = [[17, 10], [17, 11], [17, 12], [17, 13]];  // the sheep pen's west wall: the goats' east side
+  const ALL = [0, 1, 2];
+  const INSIDE = [[15, 11], [16, 11], [15, 12]];          // where the three goats stand
   const TIED = [[4, 14], [5, 14], [6, 14]];               // tied by the sons' tent
-  const HEAP = { x: 15, y: 9 }, THICKET = [[18, 14], [19, 14]];
+  const HEAP = { x: 17, y: 9 }, THICKET = [[18, 14], [19, 14]];
   /* her kitchen yard, below the path */
   const BASKET = { x: 5, y: 10 }, JARS = [[6, 10], [7, 10], [8, 10]], HEARTH = { x: 9, y: 10 };
   const QUERN = { x: 5, y: 12 }, TROUGH = { x: 6, y: 12 }, OVEN = { x: 8, y: 12 };
@@ -50,12 +52,13 @@
 
   const sideOf = (x, y) => SIDES.findIndex(s => s.some(q => q[0] === x && q[1] === y));
   const built = i => !!(F().sides & (1 << i));
-  const thorny = i => F().thorned >= (i < 2 ? 1 : 2);     // the first armful covers west and north, the second east and south
+  const thorny = i => F().thorned >= (i < 2 ? 1 : 2);     // the first armful covers west and north, the second the south and the shared wall
   function penTiles() {
     const f = F(), t = G.maps.home.t;
     if (!f.pen) return;
     SIDES.forEach((s, i) => s.forEach(q => { t[q[1]][q[0]] = built(i) ? (thorny(i) ? 'V' : 'v') : 'c'; }));
     t[GAP.y][GAP.x] = f.pen >= 4 ? 'G' : '.';
+    if (f.thorned >= 2) SHARED.forEach(q => { t[q[1]][q[0]] = 'V'; });
   }
   function jarTiles() {
     const n = F().stores, t = G.maps.home.t;
@@ -83,7 +86,7 @@
       jarTiles();
     }
     penTiles();
-    if (f.helpers && f.pen < 4) place('hamw', 16, 9, 'left');
+    if (f.helpers && f.pen < 4) place('hamw', 18, 9, 'left');
     if (f.food === 2) Object.keys(AT_WORK).forEach(id => place(id, AT_WORK[id][0], AT_WORK[id][1], AT_WORK[id][2]));
     if (f.sp) place('wife', f.sp[0], f.sp[1], f.sp[2]);
     applyAs();
@@ -141,7 +144,7 @@
       return;
     }
     if (f.pen !== 1) {
-      await say('Waist high, four sides, one gap. A very good wall.');
+      await say('Waist high, one gap. A very good wall.');
       return;
     }
     if (!f.pstone && !f.helpers) {
@@ -149,24 +152,23 @@
       return;
     }
     let i = sideOf(t.x, t.y);
-    if (i < 0 || built(i)) i = [0, 1, 2, 3].find(k => !built(k));
+    if (i < 0 || built(i)) i = ALL.find(k => !built(k));
     f.sides |= 1 << i; f.pstone = false;
     G.audio.sfx('bump'); await G.wait(8); G.audio.sfx('bump'); await G.wait(8); G.audio.sfx('bump');
     penTiles();
-    const n = [0, 1, 2, 3].filter(built).length;
+    const n = ALL.filter(built).length;
     if (n === 1) {
       await say('Big stones low, small ones wedged between.');
     } else if (n === 2) {
       await say('A second side. My back counted every stone.');
       await say('You stack, Father. We will carry.', { name: NAME.HW });
       f.helpers = true;
-      place('hamw', 16, 9, 'left');
+      place('hamw', 18, 9, 'left');
       await say('Ham\'s wife and Shem\'s wife took over the heap.');
-    } else if (n === 3) {
-      await say('They handed, I stacked. It went twice as fast.');
     } else {
       f.pen = 2;
-      await say('Waist high, four sides, one gap.');
+      await say('They handed, I stacked. It went twice as fast.');
+      await say('Waist high, one gap, the sheep for neighbours.');
       await say('A very good wall.', { name: NAME.N });
       await say('The goats are tied by our tent. Good luck.', { name: NAME.HW });
     }
@@ -207,8 +209,8 @@
     if (d > 0) stepToward(g[0], was.x, was.y);
     if (dist(g[1], old[0].x, old[0].y) > 0) stepToward(g[1], old[0].x, old[0].y);
     if (dist(g[2], old[1].x, old[1].y) > 0) stepToward(g[2], old[1].x, old[1].y);
-    const atGap = P.tx === GAP.x && (P.ty === GAP.y || P.ty === GAP.y - 1), inPen = P.tx >= 14 && P.tx <= 15 && P.ty >= 12 && P.ty <= 13;
-    if ((atGap || inPen) && d <= 3) { G.runScript(hopScene); return true; }
+    const atGap = P.tx === GAP.x && (P.ty === GAP.y || P.ty === GAP.y - 1), inPen = P.tx >= 15 && P.tx <= 16 && P.ty >= 11 && P.ty <= 12;
+    if (atGap || inPen) { G.runScript(hopScene); return true; }                // near enough: the fade brings the stragglers in
     return false;
   }
   /* a scripted trot along a path like "uull", at a run */
@@ -229,7 +231,7 @@
     g.forEach((e, i) => { settle(e); place(GOATS[i], INSIDE[i][0], INSIDE[i][1], 'down'); });
     f.pen = 4; penTiles();
     place('hamw', 4, 13, 'down');
-    G.loadMap('home', 12, 12, 'right');
+    G.loadMap('home', 13, 12, 'right');
     await G.fadeIn();
     await say('In they went, meek as lambs.');
     await say('I wedged a hurdle of sticks into the gap.');
@@ -238,11 +240,11 @@
     g[0].dir = 'up';
     await say('The brown one looked at the wall. Then at me.');
     G.audio.sfx('slap');
-    const runs = [trot(g[0], rep('u', 3) + rep('l', 7) + 'dd')];
+    const runs = [trot(g[0], 'uu' + rep('l', 8) + 'dd')];
     await G.wait(24); G.audio.sfx('slap');
-    runs.push(trot(g[1], rep('u', 3) + rep('l', 9) + 'dd'));
+    runs.push(trot(g[1], 'uu' + rep('l', 10) + 'dd'));
     await G.wait(24); G.audio.sfx('slap');
-    runs.push(trot(g[2], rep('u', 4) + rep('l', 9) + 'dd'));
+    runs.push(trot(g[2], 'uuu' + rep('l', 10) + 'dd'));
     await say('Then she simply went over it. The others followed.');
     await say('They are heading for the hearth, Father.', { name: NAME.SW });
     await say('Of course they are.', { name: NAME.N });
@@ -261,7 +263,7 @@
     await say('Three goats, nose deep in my grain.');
     G.audio.sfx('bump');
     await say('Out! Out of it! Shoo!', { name: NAME.W });
-    const back = [trot(g[0], 'uu' + rep('r', 7) + 'ddd'), trot(g[1], 'uu' + rep('r', 9) + 'ddd'), trot(g[2], 'uu' + rep('r', 9) + 'dddd')];
+    const back = [trot(g[0], 'uu' + rep('r', 8) + 'dd'), trot(g[1], 'uu' + rep('r', 10) + 'dd'), trot(g[2], 'uu' + rep('r', 10) + 'ddd')];
     await say('They went back the way they came. Over his wall.');
     G.player.dir = 'right';
     await say('I measured it twice.', { name: NAME.N });
@@ -269,11 +271,11 @@
     await say('Stone will hold a sheep. A goat wants thorns on top.', { name: NAME.W });
     await say('Go and stand in your gap. I will fetch the brush.', { name: NAME.W });
     await Promise.all(back);
-    await trot(G.npc('wife'), 'ruu' + rep('r', 4) + 'dr');
+    await trot(G.npc('wife'), 'ruu' + rep('r', 6));
     g.forEach((e, i) => place(GOATS[i], INSIDE[i][0], INSIDE[i][1], 'down'));
     place('wife', GAP.x, GAP.y - 1, 'down');
     f.sp = [GAP.x, GAP.y - 1, 'down'];
-    await say('The thorn thicket is past the sheep pen, by the stream.');
+    await say('The thorn thicket is behind the sheep pen, by the stream.');
     G.autosave();
   }
 
@@ -316,7 +318,7 @@
     G.audio.sfx('rustle');
     penTiles();
     if (f.thorned < 2) {
-      await say('Thorns along two sides, points out.');
+      await say('Thorns along the west and north, points out.');
       await say('One more armful will finish it.');
       G.autosave();
       return;
@@ -604,8 +606,8 @@
       await G.fadeOut();
       f.pen = 1; penTiles();
       await G.fadeIn();
-      await say('I scratched its lines in the dirt, south of the well.');
-      await say('The field stones are heaped by the path.');
+      await say('I scratched its lines against the sheep pen wall.');
+      await say('The field stones are heaped just north of it.');
       G.autosave();
     } else if (f.pen === 1) {
       await say('Stone. Waist high. One gap. Off you go.', { name: NAME.W });
@@ -718,8 +720,8 @@
   /* ---------------- goals ---------------- */
   function homeGoal(f) {
     if (!f.pen) return 'Your wife wants a word, by the tent.';
-    if (f.pen === 1 && (f.pstone || f.helpers)) return 'Stack the goat pen wall, south of the well.';
-    if (f.pen === 1) return 'Build the goat pen south of the well. Carry stones from the heap by the path.';
+    if (f.pen === 1 && (f.pstone || f.helpers)) return 'Stack the goat pen wall, on the west side of the sheep pen.';
+    if (f.pen === 1) return 'Build the goat pen onto the west side of the sheep pen. Carry stones from the heap just north of it.';
     if (f.pen === 2) return 'The wall is up. The goats are tied by the sons\' tent.';
     if (f.pen === 3) return 'Lead the goats to the gap in the pen wall. They follow where you walk.';
     return 'Stores: ' + f.stores + ' of ' + FULL + '. Talk to your wife to play as her.';
@@ -728,7 +730,7 @@
   G.goalText = function (f) {
     if (f.as === 'wife') {
       if (f.pen === 4 && f.thorn) return 'Lay the thorn brush along the goat pen wall.';
-      if (f.pen === 4) return 'Cut thorn brush at the thicket by the stream, past the sheep pen. The goat pen needs two armfuls.';
+      if (f.pen === 4) return 'Cut thorn brush at the thicket by the stream, just south of the sheep pen. The goat pen needs two armfuls.';
       if (f.food === 2) return 'The family keeps the bread coming, and the jars fill while you play. Stores: ' + f.stores + ' of ' + FULL + '. Bake a load yourself to hurry them. Talk to Noah to play as him.';
       if (f.brand) return 'Light the oven. When the flames die to a glow, slap the loaves on.';
       if (f.hand === 'basket') return 'Grind the grain on the grinding stone.';

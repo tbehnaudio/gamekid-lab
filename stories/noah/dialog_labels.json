@@ -745,11 +745,6 @@
    "event": "SECOND SIDE",
    "chapter": 1
   },
-  "homestead.js:layStones|n === 3": {
-   "name": "GOAT PEN",
-   "event": "THIRD SIDE",
-   "chapter": 1
-  },
   "homestead.js:layStones|ELSE": {
    "name": "GOAT PEN",
    "event": "WALL DONE",

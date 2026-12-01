@@ -93,7 +93,7 @@ door and roof are fixed by the text.
 up is the measure of the chapter.
 
 **The pen for Noah's goats** (fill-in; `RESEARCH.md` to follow):
-1. Gather field stones and stack a low wall with one gap for a gate.
+1. Gather field stones and stack a low wall with one gap for a gate. It is built onto the west wall of the sheep pen, which is stone too (Tom, 2026-12-01); the sheep pen's wooden gate is the one mended in Chapter 1.
 2. Put the goats in. They hop straight over.
 3. Cut to the hearth: the goats are in her grain. She shoos them back.
 4. The quip (see `QUIPS.md`), then you play as her: cut thorn brush and lay it along the wall.

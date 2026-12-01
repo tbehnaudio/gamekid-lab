@@ -339,6 +339,8 @@ animals. It does not say who gathered it, how, or what it was. Noah's wife is in
 | Noah's wife takes the food on | Fill-in | The text gives the command to Noah and names no one else. Daily grinding and baking was the work of the women of a household in the ancient Near East (Penn Museum; Shafer-Elliott). |
 | She is unnamed | Text | Genesis never names her. Emzara (Jubilees) and Naamah (rabbinic) are later tradition. |
 | Noah's own goats, and a pen for them | Fill-in | Goats and sheep were the common flock. These are not the animals of the ark. |
+| The sheep pen is stone, with a wooden gate (the one mended in Chapter 1) | Fill-in | Same sources as the next row. Tom, 2026-12-01: the pen was drawn as a rail fence; it is now a stone fold and only its gate is wood. |
+| The goat pen is built onto the sheep pen, sharing a wall | Fill-in | A permanent fold was divided: goats are surer-footed and were given the higher-walled part, sheep the lower (James Fleming, interview). So the goats hopping a sheep-height wall, and her thorns, fit the practice. |
 | A low wall of loose field stones with one gap | Fill-in | Folds were enclosures of loosely stacked stones with a single doorway (Freeman, *Manners and Customs of the Bible*; Num 32:16 speaks of building folds). Stones cleared from a ploughed field are the usual supply. |
 | Thorn brush laid along the top of the wall | Fill-in | Described for stone folds of the region: a wall "protected on the top by a layer of thorns" (Freeman). |
 | A hurdle of sticks in the gap | Fill-in | A removable gate; the sources speak of a guarded doorway. |
@@ -365,6 +367,7 @@ picture available of a household of the kind Genesis describes, not evidence abo
 The pen, the thorns, the grinding stone, the oven and the couple's teasing carry no verse.
 
 Sources: [Freeman, *Manners and Customs of the Bible*, "The Sheep Fold" (as given at Bible History)](https://bible-history.com/sketches/ancient-sheep-fold);
+[James Fleming on folds for sheep and goats (interview, Christ in Prophecy)](https://christinprophecyblog.org/?p=1136);
 [Penn Museum, "Bread" (Canaan and Ancient Israel)](https://penn.museum/sites/canaan/Bread.html);
 [Shafer-Elliott, "Biblical Bread: Baking Like the Ancient Israelites", Biblical Archaeology Society](https://www.biblicalarchaeology.org/daily/ancient-cultures/daily-life-and-practice/biblical-bread-baking-like-the-ancient-israelites/);
 [BibleGateway, *Encyclopedia of the Bible*, "Cooking"](https://mobi.biblegateway.com/resources/encyclopedia-of-the-bible/Cooking);

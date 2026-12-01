@@ -88,7 +88,7 @@
   S.carried = function () {
     const f = G.S.flags, out = [];
     if (f.water === 1) out.push({ item: 'jar', name: 'WATER JAR', text: 'A clay jar of cold well water.' });
-    if (f.wood > 0) out.push({ item: 'rail', count: f.wood, name: 'RAILS x' + f.wood, text: 'Fence rails, all cut to one length.' });
+    if (f.wood > 0) out.push({ item: 'rail', count: f.wood, name: 'RAILS x' + f.wood, text: 'Gate rails, all cut to one length.' });
     if (f.sheaf === 1 && !f.done) out.push({ item: 'grain', name: 'FIRST GRAIN', text: 'The first grain of the harvest, for the altar.' });
     if (f.axe && !f.wooded) out.push({ item: 'axe', name: f.edge > 0 ? 'AXE (SHARP)' : 'AXE (DULL)', text: 'A bronze axe. A sharp one fells a tree in half the blows.', ref: 'GEN 4:22' });
     if (f.cord && !f.measured) out.push({ item: 'cord', name: 'MEASURING CORD', text: 'A knotted cord. One step pays out ten cubits.' });
