@@ -857,3 +857,7 @@ works as a piece by itself.
 - 2026-12-01: Pass 3 (Google Maps pins and its sharper picture) is `SET_RESEARCH.md`, section 11. It changes
   the set: Tribal Council has a site at Mana's west end as well as the south-east end; the Sanctuary is on
   Mana's north beach; Tavua has a third camp beach (south); Monu has a camp beach (south-west).
+- 2026-12-01: Tom: his set map was only a first research pass, so keep fixing it; fill blanks with creative
+  liberty; boundaries are best guesses. Every open item now has an answer (`SET_RESEARCH.md`, section 12),
+  each marked `call` in `set_zones.json` so a choice is never mistaken for a fact. The challenge field moved
+  to the flat ground at Mana's south-east end.

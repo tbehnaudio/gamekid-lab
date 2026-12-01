@@ -1,13 +1,15 @@
 {
-"note": "Zones for the sets and arenas on the real islands. Longitude, latitude. See SET_RESEARCH.md sections 9 and 10. trust says how sure we are that the thing is here: official > mapped > reported > fan-located > worked out > best guess > not checked. edge says how the outline was drawn. Shapes from OpenStreetMap: (c) OpenStreetMap contributors.",
+"note": "Zones for the sets and arenas on the real islands. Longitude, latitude. See SET_RESEARCH.md sections 9 and 10. trust says how sure we are that the thing is here: official > seen > mapped > reported > fan-located > worked out > best guess > not checked. edge says how the outline was drawn. call marks a choice we made where the evidence runs out (Tom, 2026-12-01: fill the blanks with creative liberty). Shapes from OpenStreetMap: (c) OpenStreetMap contributors.",
+"rules": {
 "camp_depth_m": 95,
+"camp_walk": "A player may walk the whole beach between its two ends, and 95 m into the trees. Past that is off limits. Our call: no real number is published.",
+"travel": "Every trip between islands is by boat, from the landing. Real.",
+"no_boat_line_nm": 1
+},
 "not_placed": [
-"Exile (Survivor 50 and 51 both had one; where is not said)",
-"The journey islands of the last few seasons",
-"Where on each camp beach the shelter stood (pictures are too soft to show it)",
-"The fence line on Mana",
-"How far from camp a player may really walk",
-"Sizes of the Tribal Council clearing and of each challenge arena"
+"Where on each camp beach the shelter stood: place it by eye when the camp is built",
+"Which real beach Exile and the journeys use: we chose (see call)",
+"The real fence line on Mana and the real walking limit: we chose"
 ],
 "sources": {
 "gmaps": "Google Maps: its place pins and its satellite picture, looked at 2026-12-01",
@@ -193,6 +195,7 @@
 "fame10",
 "realityblurred"
 ],
+"call": "Our call. Put in the woods behind the pier.",
 "at": [
 177.09525,
 -17.61703
@@ -325,6 +328,7 @@
 "msaf2026",
 "atlas"
 ],
+"call": "Our call: the third tribe's beach when Tavua holds two tribes on its east side, and the merge camp.",
 "at": [
 177.09682,
 -17.62271
@@ -420,6 +424,7 @@
 "fame10",
 "realityblurred"
 ],
+"call": "Our call. Put in the woods behind the pier.",
 "at": [
 177.09652,
 -17.62101
@@ -555,6 +560,7 @@
 "gmaps",
 "atlas"
 ],
+"call": "Our call: Kalo's beach in Survivor 50. The pin and the thick forest fit; the guide's words (\"south-east\") fit the next beach round.",
 "at": [
 177.09079,
 -17.6238
@@ -680,6 +686,7 @@
 "sources": [
 "gmaps"
 ],
+"call": "Our call: the camera camp for the south beach.",
 "at": [
 177.08916,
 -17.62137
@@ -737,6 +744,7 @@
 "sources": [
 "atlas"
 ],
+"call": "Our call on the shape.",
 "at": [
 177.0962,
 -17.61905
@@ -1114,6 +1122,7 @@
 "fame10",
 "realityblurred"
 ],
+"call": "Our call. Put on the flat ground behind the west corner.",
 "at": [
 177.03239,
 -17.60991
@@ -1211,6 +1220,7 @@
 "sources": [
 "osm"
 ],
+"call": "Our call. The east end of the beach, where the reef flat is narrowest.",
 "at": [
 177.0339,
 -17.61164
@@ -1409,6 +1419,7 @@
 "atlas",
 "purplerock"
 ],
+"call": "Our call: the one-off challenge beach away from Mana.",
 "at": [
 177.04567,
 -17.59603
@@ -1531,6 +1542,7 @@
 "gmaps",
 "purplerock"
 ],
+"call": "Our call: a spare camp, used after a swap.",
 "at": [
 177.03892,
 -17.59797
@@ -1636,6 +1648,7 @@
 "sources": [
 "purplerock"
 ],
+"call": "Our call: the twist island (Island of the Idols, or a shrine to find).",
 "at": [
 177.04396,
 -17.59172
@@ -1714,6 +1727,7 @@
 "msaf2023",
 "msaf2026"
 ],
+"call": "Our call: Exile. It is officially closed for the shoot, nobody says what for, and it is out of sight of every camp.",
 "at": [
 177.05358,
 -17.59014
@@ -1880,6 +1894,7 @@
 "wikiEoE",
 "tvinsider"
 ],
+"call": "Our call: Edge of Extinction is here. Two fan sources against one press line; a bare rock with one beach suits it.",
 "at": [
 177.12701,
 -17.62786
@@ -2044,78 +2059,95 @@
 {
 "id": "yadua_spit",
 "island": "yadua",
-"name": "Yadua: the sand spit",
+"name": "Yadua: the sand triangle",
 "kind": "marooning",
-"trust": "reported",
+"trust": "seen",
 "why": "A location guide says Survivor 50's landing and several games were on a white triangle of sand on Yadua. Its map pin is this Yadua. Another report has the first scene at Monuriki. Not settled.",
-"edge": "Seen in the picture at the south-west corner. Drawn as a 75 m circle on the shore.",
+"edge": "Seen in Google's picture: a white triangle of sand about 200 m by 145 m at the south-west corner.",
 "play": "A second marooning beach.",
 "sources": [
 "atlas",
 "aol50"
 ],
+"call": "Our call: the season's opening beach. The location guide's pin and its \"white triangle\" both match this sand.",
 "at": [
-177.12594,
--17.62949
+177.1262,
+-17.62989
 ],
 "size_m": [
-115,
-148
+190,
+152
 ],
-"area_m2": 12029,
-"perimeter_m": 439,
+"area_m2": 16445,
+"perimeter_m": 652,
 "shape": [
 [
-177.12641,
--17.62964
+177.12707,
+-17.63002
 ],
 [
-177.12629,
--17.62998
+177.12637,
+-17.63046
 ],
 [
-177.12601,
--17.63021
+177.12621,
+-17.63049
 ],
 [
-177.1259,
--17.63019
+177.12593,
+-17.63044
 ],
 [
-177.12561,
--17.63027
+177.1256,
+-17.63053
+],
+[
+177.12548,
+-17.63051
 ],
 [
 177.1254,
--17.63021
+-17.63038
 ],
 [
-177.12532,
--17.6301
+177.1253,
+-17.63
 ],
 [
-177.12532,
--17.62999
+177.12535,
+-17.62972
 ],
 [
-177.12562,
--17.62914
+177.12553,
+-17.62943
 ],
 [
-177.1255,
--17.62895
+177.12575,
+-17.62926
 ],
 [
-177.12584,
--17.62893
+177.12604,
+-17.62915
 ],
 [
-177.12613,
--17.62906
+177.12581,
+-17.62981
 ],
 [
-177.12635,
--17.62934
+177.12616,
+-17.62984
+],
+[
+177.12685,
+-17.62941
+],
+[
+177.12705,
+-17.62972
+],
+[
+177.12709,
+-17.62994
 ]
 ]
 },
@@ -2133,6 +2165,7 @@
 "pocketguide",
 "osm"
 ],
+"call": "Our call: where a journey ends. Players from each tribe meet on the sand with nothing around them.",
 "at": [
 177.13267,
 -17.67269
@@ -2221,6 +2254,7 @@
 "tripforum",
 "osm"
 ],
+"call": "Our call on the line: straight across the island's neck, through the two points where mapped paths cross it.",
 "at": [
 177.11276,
 -17.67612
@@ -2483,6 +2517,7 @@
 "gmaps",
 "liebke2"
 ],
+"call": "Our call: this is THE Tribal Council. It is the only site where a set is seen standing.",
 "at": [
 177.09482,
 -17.67235
@@ -2563,91 +2598,64 @@
 {
 "id": "mana_tribal",
 "island": "mana",
-"name": "Round clearing (south-east end)",
+"name": "The oval (south-east end)",
 "kind": "tribal",
-"trust": "mapped",
-"why": "A round bare clearing about 55 m across, beside the east beach. Google's pin calls it \"Survivor Challenge\"; a location guide says it is the Survivor 50 Tribal Council. A local guide (2019) said Tribal moved between the tips of this end.",
-"edge": "Seen in Google's picture. Drawn as a 42 m circle.",
+"trust": "seen",
+"why": "An oval bare clearing, 40 m by 62 m, with rows of small fittings, beside the east beach. Google's pin calls it \"Survivor Challenge\"; a location guide says it is the Survivor 50 Tribal Council. A local guide (2019) said Tribal moved between the tips of this end.",
+"edge": "Measured from Google's close picture, plus a few metres.",
 "play": "A second Tribal, the final Tribal, or a challenge ring.",
 "sources": [
 "gmaps",
 "atlas",
 "purplerock"
 ],
+"call": "Our call: the final Tribal Council, and the fire-making ring. (A location guide says Survivor 50 held Tribal here.)",
 "at": [
-177.11722,
--17.67879
+177.11724,
+-17.67865
 ],
 "size_m": [
-84,
-84
+47,
+69
 ],
-"area_m2": 5400,
-"perimeter_m": 262,
+"area_m2": 2389,
+"perimeter_m": 183,
 "shape": [
 [
-177.11762,
--17.67881
+177.11746,
+-17.67875
 ],
 [
-177.11758,
--17.67896
+177.11736,
+-17.67899
 ],
 [
-177.11748,
--17.67908
-],
-[
-177.11735,
--17.67915
-],
-[
-177.11719,
--17.67917
-],
-[
-177.11704,
--17.67913
-],
-[
-177.11692,
+177.11726,
 -17.67904
 ],
 [
-177.11685,
--17.67891
+177.11714,
+-17.67902
 ],
 [
-177.11682,
--17.67877
+177.11701,
+-17.67881
 ],
 [
-177.11686,
--17.67862
+177.11706,
+-17.67852
 ],
 [
-177.11696,
--17.6785
+177.11719,
+-17.67842
 ],
 [
-177.11709,
--17.67843
+177.11732,
+-17.67844
 ],
 [
-177.11725,
--17.67841
-],
-[
-177.1174,
--17.67845
-],
-[
-177.11752,
--17.67854
-],
-[
-177.11759,
--17.67867
+177.11742,
+-17.67855
 ]
 ]
 },
@@ -2657,38 +2665,38 @@
 "name": "Challenge pad A",
 "kind": "arena",
 "trust": "seen",
-"why": "A built rectangle about 35 m by 65 m at the south-east end, seen in Google's picture.",
-"edge": "Seen. Drawn 47 m by 71 m.",
+"why": "A built pad with rows of fittings, 33 m by 73 m, seen in Google's close picture.",
+"edge": "Measured from the picture.",
 "play": "A challenge arena.",
 "sources": [
 "gmaps"
 ],
 "at": [
-177.11582,
--17.68034
+177.11592,
+-17.68036
 ],
 "size_m": [
-47,
-71
+58,
+80
 ],
-"area_m2": 3304,
-"perimeter_m": 235,
+"area_m2": 2409,
+"perimeter_m": 212,
 "shape": [
 [
-177.1156,
--17.68066
+177.11593,
+-17.68072
 ],
 [
-177.1156,
--17.68002
+177.11619,
+-17.68011
 ],
 [
-177.11604,
--17.68002
+177.1159,
+-17.68
 ],
 [
-177.11604,
--17.68066
+177.11564,
+-17.68061
 ]
 ]
 },
@@ -2698,38 +2706,38 @@
 "name": "Challenge pad B",
 "kind": "arena",
 "trust": "seen",
-"why": "A built rectangle about 35 m by 65 m at the south-east end, seen in Google's picture.",
-"edge": "Seen. Drawn 47 m by 71 m.",
+"why": "A built pad with rows of fittings, 25 m by 62 m, seen in Google's close picture.",
+"edge": "Measured from the picture.",
 "play": "A challenge arena.",
 "sources": [
 "gmaps"
 ],
 "at": [
 177.11743,
--17.68038
+-17.68039
 ],
 "size_m": [
-47,
-71
+29,
+64
 ],
-"area_m2": 3304,
-"perimeter_m": 235,
+"area_m2": 1550,
+"perimeter_m": 174,
 "shape": [
 [
-177.11721,
--17.6807
+177.11757,
+-17.68066
 ],
 [
-177.11721,
--17.68006
+177.11753,
+-17.6801
 ],
 [
-177.11765,
--17.68006
+177.11729,
+-17.68012
 ],
 [
-177.11765,
--17.6807
+177.11733,
+-17.68068
 ]
 ]
 },
@@ -2739,102 +2747,142 @@
 "name": "Challenge pad C",
 "kind": "arena",
 "trust": "seen",
-"why": "A built rectangle about 35 m by 65 m at the south-east end, seen in Google's picture. Google's \"Survivor Mamanuca Challenge Arena\" pin is 40 m away.",
-"edge": "Seen. Drawn 47 m by 71 m.",
+"why": "A built pad with rows of fittings, 50 m by 40 m, seen in Google's close picture. Google's \"Survivor Mamanuca Challenge Arena\" pin is on it.",
+"edge": "Measured from the picture.",
 "play": "A challenge arena.",
 "sources": [
 "gmaps"
 ],
 "at": [
-177.11438,
--17.67928
+177.1144,
+-17.67934
 ],
 "size_m": [
-47,
-71
+64,
+61
 ],
-"area_m2": 3265,
-"perimeter_m": 233,
+"area_m2": 2000,
+"perimeter_m": 180,
 "shape": [
 [
-177.11416,
--17.67897
+177.1147,
+-17.67936
 ],
 [
-177.1146,
--17.67897
+177.11448,
+-17.67906
 ],
 [
-177.1146,
--17.67961
+177.11409,
+-17.67932
 ],
 [
-177.11416,
--17.67959
+177.11431,
+-17.67962
 ]
 ]
 },
 {
 "id": "mana_field",
 "island": "mana",
-"name": "The grass hill (challenge field?)",
+"name": "Challenge field",
 "kind": "arena",
-"trust": "fan-located",
-"why": "A field with two dug-out hollows beside the challenge beach (local guide). The mapped path from the village ends in this field. Visitors found mown, cleared arenas with a platform. Google's picture shows open grass on a hill here (Cross Viewpoint), with tracks but no hollows; the built pads are further south-east.",
-"edge": "A box of open ground from the picture, about 360 m by 270 m. The real arenas are cleared patches inside it.",
-"play": "Land challenges.",
+"trust": "seen",
+"why": "The flat mown ground at the south-east end, ringed by trees along the shore. The three built pads and the oval sit in it, and a trail runs in from the west. This, not the hill, is the field beside the challenge beach.",
+"edge": "Traced from Google's close picture: about 330 m by 335 m.",
+"play": "Land challenges. Each pad is one arena.",
 "sources": [
+"gmaps",
 "purplerock",
-"liebke5",
-"osm",
+"liebke5"
+],
+"at": [
+177.11638,
+-17.67963
+],
+"size_m": [
+342,
+334
+],
+"area_m2": 81896,
+"perimeter_m": 1090,
+"shape": [
+[
+177.1169,
+-17.67839
+],
+[
+177.11772,
+-17.67904
+],
+[
+177.11786,
+-17.6799
+],
+[
+177.11779,
+-17.68082
+],
+[
+177.11717,
+-17.68141
+],
+[
+177.11628,
+-17.68141
+],
+[
+177.11594,
+-17.68082
+],
+[
+177.11511,
+-17.6799
+],
+[
+177.11477,
+-17.67937
+],
+[
+177.11464,
+-17.67891
+],
+[
+177.11511,
+-17.67845
+]
+]
+},
+{
+"id": "mana_hill",
+"island": "mana",
+"name": "Cross Viewpoint hill",
+"kind": "wild",
+"trust": "seen",
+"why": "Open grass and scrub on a hill, with a track to a lookout. The first map had the challenge field here; the close picture shows no flat ground or hollows.",
+"edge": "A box on the hill. No real edge.",
+"play": "A hill climb, a lookout, or a place to hide something.",
+"sources": [
 "gmaps"
 ],
 "at": [
-177.1139,
--17.67714
+177.11375,
+-17.67722
 ],
 "size_m": [
-361,
-276
+329,
+232
 ],
-"area_m2": 70161,
-"perimeter_m": 1179,
+"area_m2": 68199,
+"perimeter_m": 1051,
 "shape": [
 [
-177.11481,
--17.6782
-],
-[
-177.11451,
--17.67787
-],
-[
-177.11422,
--17.67767
-],
-[
-177.11389,
--17.67753
-],
-[
-177.11354,
--17.67745
-],
-[
-177.11318,
--17.67744
-],
-[
-177.11282,
--17.6775
-],
-[
-177.11249,
--17.67762
+177.1153,
+-17.6778
 ],
 [
 177.1122,
--17.67779
+-17.6778
 ],
 [
 177.1122,
@@ -2849,12 +2897,8 @@
 -17.67584
 ],
 [
-177.1156,
--17.67684
-],
-[
-177.1156,
--17.6782
+177.1153,
+-17.67665
 ]
 ]
 },
@@ -2989,6 +3033,7 @@
 "sources": [
 "purplerock"
 ],
+"call": "Our call on the size. One source names it.",
 "at": [
 177.116,
 -17.6727
@@ -3127,88 +3172,6 @@
 [
 177.11787,
 -17.67246
-]
-]
-},
-{
-"id": "mana_north",
-"island": "mana",
-"name": "North point",
-"kind": "arena",
-"trust": "not checked",
-"why": "On Tom's map as a set point. A forum post says some filming is at the northern end, overlooked by houses on the hill. One tour firm says Mana has ten challenge sites, most on the east side.",
-"edge": "A 90 m circle. Soft.",
-"play": "A spare arena.",
-"sources": [
-"tripforum",
-"vuda"
-],
-"at": [
-177.10924,
--17.67099
-],
-"size_m": [
-128,
-145
-],
-"area_m2": 10535,
-"perimeter_m": 452,
-"shape": [
-[
-177.10957,
--17.67148
-],
-[
-177.10927,
--17.6716
-],
-[
-177.10899,
--17.67161
-],
-[
-177.10872,
--17.67153
-],
-[
-177.10849,
--17.67136
-],
-[
-177.10868,
--17.67128
-],
-[
-177.10881,
--17.67116
-],
-[
-177.10891,
--17.67061
-],
-[
-177.10883,
--17.6703
-],
-[
-177.10927,
--17.67043
-],
-[
-177.10944,
--17.67067
-],
-[
-177.1096,
--17.67071
-],
-[
-177.10969,
--17.67082
-],
-[
-177.10959,
--17.67119
 ]
 ]
 },

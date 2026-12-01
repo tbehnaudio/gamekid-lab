@@ -267,36 +267,36 @@ Trust, strongest first: **official** (Fiji's maritime authority closes that isla
 | Island | Zone | Kind | Trust | Size | Sq m | Edge |
 |---|---|---|---|---|---|---|
 | Tavua | North-east beach camp | camp | official | 531 x 474 m | 73,544 | 1,613 m |
-| Tavua | North-east beach camp: camera camp | crew | best guess | 186 x 173 m | 15,568 | 549 m |
+| Tavua | North-east beach camp: camera camp | crew | best guess + our call | 186 x 173 m | 15,568 | 549 m |
 | Tavua | North-east beach camp: boat landing | landing | mapped | 93 x 135 m | 2,726 | 336 m |
-| Tavua | South-east beach camp | camp | official | 348 x 487 m | 55,037 | 1,247 m |
-| Tavua | South-east beach camp: camera camp | crew | best guess | 195 x 228 m | 25,590 | 646 m |
+| Tavua | South-east beach camp | camp | official + our call | 348 x 487 m | 55,037 | 1,247 m |
+| Tavua | South-east beach camp: camera camp | crew | best guess + our call | 195 x 228 m | 25,590 | 646 m |
 | Tavua | South-east beach camp: boat landing | landing | mapped | 96 x 65 m | 1,862 | 240 m |
-| Tavua | South beach camp | camp | mapped | 623 x 338 m | 69,437 | 1,527 m |
-| Tavua | South beach: clearing in the forest | crew | seen | 76 x 76 m | 4,084 | 233 m |
-| Tavua | The bush between the camps | wild | reported | 430 x 372 m | 109,671 | 1,337 m |
+| Tavua | South beach camp | camp | mapped + our call | 623 x 338 m | 69,437 | 1,527 m |
+| Tavua | South beach: clearing in the forest | crew | seen + our call | 76 x 76 m | 4,084 | 233 m |
+| Tavua | The bush between the camps | wild | reported + our call | 430 x 372 m | 109,671 | 1,337 m |
 | Tavua | West shore settlement | local | mapped | 285 x 409 m | 103,711 | 1,295 m |
 | Monuriki | South-west beach camp | camp | fan-located | 545 x 369 m | 80,825 | 1,529 m |
-| Monuriki | South-west beach camp: camera camp | crew | best guess | 228 x 195 m | 32,848 | 671 m |
-| Monuriki | South-west beach camp: boat landing | landing | best guess | 40 x 40 m | 1,131 | 122 m |
+| Monuriki | South-west beach camp: camera camp | crew | best guess + our call | 228 x 195 m | 32,848 | 671 m |
+| Monuriki | South-west beach camp: boat landing | landing | best guess + our call | 40 x 40 m | 1,131 | 122 m |
 | Monuriki | East sand point | marooning | fan-located | 349 x 309 m | 41,417 | 1,274 m |
-| Monu | Long east beach | twist | official | 177 x 708 m | 55,950 | 1,516 m |
-| Monu | South-west beach camp | camp | mapped | 270 x 449 m | 39,449 | 1,102 m |
-| Monu | North-east beach | twist | fan-located | 213 x 199 m | 14,862 | 615 m |
-| Yanuya | West beach | twist | official | 956 x 713 m | 131,899 | 2,516 m |
-| Yadua | Yadua (Nautanivono) | twist | official | 355 x 513 m | 124,316 | 1,478 m |
-| Yadua | Yadua: the sand spit | marooning | reported | 115 x 148 m | 12,029 | 439 m |
-| Mana | The sandbank east of Mana | twist | worked out | 128 x 140 m | 6,699 | 424 m |
-| Mana | The closed east side | closed | reported | 994 x 1326 m | 476,587 | 3,856 m |
-| Mana | Tribal Council (west end) | tribal | seen | 110 x 110 m | 9,261 | 343 m |
-| Mana | Round clearing (south-east end) | tribal | mapped | 84 x 84 m | 5,400 | 262 m |
-| Mana | Challenge pad A | arena | seen | 47 x 71 m | 3,304 | 235 m |
-| Mana | Challenge pad B | arena | seen | 47 x 71 m | 3,304 | 235 m |
-| Mana | Challenge pad C | arena | seen | 47 x 71 m | 3,265 | 233 m |
-| Mana | The grass hill (challenge field?) | arena | fan-located | 361 x 276 m | 70,161 | 1,179 m |
+| Monu | Long east beach | twist | official + our call | 177 x 708 m | 55,950 | 1,516 m |
+| Monu | South-west beach camp | camp | mapped + our call | 270 x 449 m | 39,449 | 1,102 m |
+| Monu | North-east beach | twist | fan-located + our call | 213 x 199 m | 14,862 | 615 m |
+| Yanuya | West beach | twist | official + our call | 956 x 713 m | 131,899 | 2,516 m |
+| Yadua | Yadua (Nautanivono) | twist | official + our call | 355 x 513 m | 124,316 | 1,478 m |
+| Yadua | Yadua: the sand triangle | marooning | seen + our call | 190 x 152 m | 16,445 | 652 m |
+| Mana | The sandbank east of Mana | twist | worked out + our call | 128 x 140 m | 6,699 | 424 m |
+| Mana | The closed east side | closed | reported + our call | 994 x 1326 m | 476,587 | 3,856 m |
+| Mana | Tribal Council (west end) | tribal | seen + our call | 110 x 110 m | 9,261 | 343 m |
+| Mana | The oval (south-east end) | tribal | seen + our call | 47 x 69 m | 2,389 | 183 m |
+| Mana | Challenge pad A | arena | seen | 58 x 80 m | 2,409 | 212 m |
+| Mana | Challenge pad B | arena | seen | 29 x 64 m | 1,550 | 174 m |
+| Mana | Challenge pad C | arena | seen | 64 x 61 m | 2,000 | 180 m |
+| Mana | Challenge field | arena | seen | 342 x 334 m | 81,896 | 1,090 m |
+| Mana | Cross Viewpoint hill | wild | seen | 329 x 232 m | 68,199 | 1,051 m |
 | Mana | Challenge beach | arena | mapped | 358 x 321 m | 59,314 | 1,183 m |
-| Mana | Butterfly Reef | arena | fan-located | 399 x 399 m | 124,858 | 1,255 m |
-| Mana | North point | arena | not checked | 128 x 145 m | 10,535 | 452 m |
+| Mana | Butterfly Reef | arena | fan-located + our call | 399 x 399 m | 124,858 | 1,255 m |
 | Mana | North pier | landing | mapped | 110 x 156 m | 3,209 | 390 m |
 | Mana | Challenge beach pier | landing | mapped | 67 x 106 m | 2,021 | 258 m |
 | Mana | Resort: base camp | base | reported | 679 x 413 m | 225,621 | 2,205 m |
@@ -329,7 +329,7 @@ How the outlines were drawn:
 - **Challenge pads:** three built rectangles of about 35 m by 65 m, seen at Mana's south-east end.
 - **Twist beaches:** the mapped or seen beach plus 35 to 75 m behind.
 
-Not placed, because nothing says where: exile (Survivor 50 and 51 both had one; where is not said); the journey islands of the last few seasons; where the Sanctuary is; where on each camp beach the shelter stood (pictures are too soft to show it); the fence line on Mana; how far from camp a player may really walk; sizes of the Tribal Council clearing and of each challenge arena.
+Where the evidence runs out we made a call (section 12). Those zones say so in the table and in the file.
 
 ## 10. Pass 2: every site checked again (2026-12-01)
 
@@ -445,6 +445,56 @@ A pin is only as good as whoever added it. Where the picture shows something at 
 - Camera camps (except the Tavua south clearing, which may be one), the fence line, how far a tribe may walk.
 - Exile and the journey islands. Yanuya's west beach and the sandbank are candidates with no source.
 - Not yet looked at in the sharp picture: Monuriki's east point, Monu's east beach, Yadua, Yanuya's west beach.
+
+## 12. The calls we made (2026-12-01)
+
+Tom: the first map was only a first pass, so keep fixing it; fill the blanks with creative liberty; the
+boundaries will need best guesses. So every open item now has an answer. Each is marked `call` in
+`set_zones.json`, so nobody later mistakes a choice for a fact. Change any of them freely.
+
+### Fixed on evidence
+- **The challenge field.** The first map put it on the hill, which the close picture shows is a grassy slope
+  with a lookout track. The real field is the flat mown ground at Mana's south-east end, about 330 m by
+  335 m, ringed by trees. The three built pads (33 by 73 m, 25 by 62 m, 50 by 40 m) and the oval (40 by
+  62 m) sit in it, and a trail runs in from the west. The hill stays on the map as Cross Viewpoint hill.
+- **Yadua's opening beach.** The close picture shows a white triangle of sand, about 200 m by 145 m, at the
+  islet's south-west corner. That matches the location guide's words and its pin.
+- **Monuriki's east point** is also a white triangle of sand, with two tour shelters. No change to its zone.
+- **North point on Mana** is dropped. Nothing supports it.
+
+### Chosen
+| Zone | The call |
+|---|---|
+| Tavua: North-east beach camp: camera camp | Our call. Put in the woods behind the pier. |
+| Tavua: South-east beach camp | Our call: the third tribe's beach when Tavua holds two tribes on its east side, and the merge camp. |
+| Tavua: South-east beach camp: camera camp | Our call. Put in the woods behind the pier. |
+| Tavua: South beach camp | Our call: Kalo's beach in Survivor 50. The pin and the thick forest fit; the guide's words ("south-east") fit the next beach round. |
+| Tavua: South beach: clearing in the forest | Our call: the camera camp for the south beach. |
+| Tavua: The bush between the camps | Our call on the shape. |
+| Monuriki: South-west beach camp: camera camp | Our call. Put on the flat ground behind the west corner. |
+| Monuriki: South-west beach camp: boat landing | Our call. The east end of the beach, where the reef flat is narrowest. |
+| Monu: Long east beach | Our call: the one-off challenge beach away from Mana. |
+| Monu: South-west beach camp | Our call: a spare camp, used after a swap. |
+| Monu: North-east beach | Our call: the twist island (Island of the Idols, or a shrine to find). |
+| Yanuya: West beach | Our call: Exile. It is officially closed for the shoot, nobody says what for, and it is out of sight of every camp. |
+| Yadua: Yadua (Nautanivono) | Our call: Edge of Extinction is here. Two fan sources against one press line; a bare rock with one beach suits it. |
+| Yadua: Yadua: the sand triangle | Our call: the season's opening beach. The location guide's pin and its "white triangle" both match this sand. |
+| Mana: The sandbank east of Mana | Our call: where a journey ends. Players from each tribe meet on the sand with nothing around them. |
+| Mana: The closed east side | Our call on the line: straight across the island's neck, through the two points where mapped paths cross it. |
+| Mana: Tribal Council (west end) | Our call: this is THE Tribal Council. It is the only site where a set is seen standing. |
+| Mana: The oval (south-east end) | Our call: the final Tribal Council, and the fire-making ring. (A location guide says Survivor 50 held Tribal here.) |
+| Mana: Butterfly Reef | Our call on the size. One source names it. |
+
+### The rules we chose
+- **How far a tribe may walk:** the whole beach between its two ends, and 95 m into the trees.
+- **The closed line on Mana:** straight across the neck, with a gate where each mapped path crosses it.
+- **No-boat line:** 1 nautical mile (real, 2025 and 2026).
+
+### What is still honestly unknown
+- Where on each camp beach the shelter stood: place it by eye when the camp is built
+- Which real beach Exile and the journeys use: we chose (see call)
+- The real fence line on Mana and the real walking limit: we chose
+- Not looked at in the close picture: Monu's east beach and Yanuya's west beach.
 
 ## Sources
 
