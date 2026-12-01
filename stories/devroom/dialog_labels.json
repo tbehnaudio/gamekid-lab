@@ -1,0 +1,10 @@
+{
+  "chapters": ["CLUBHOUSE"],
+  "scenes": {
+    "story_hooks.js:file:story_hooks|": { "name": "ON ENTER", "event": "STORY STARTS", "chapter": 0 },
+    "data.js:obj:club item|": { "name": "FURNITURE", "event": "EXAMINE", "chapter": 0 },
+    "data.js:obj:club 10,13|": { "name": "DOOR", "event": "EXAMINE", "chapter": 0 },
+    "jukebox.js:jukebox|": { "name": "JUKEBOX", "event": "EXAMINE", "chapter": 0 },
+    "data.js:playPiano|tune.length > 4": { "name": "PIANO", "event": "TUNE PLAYED", "chapter": 0 }
+  }
+}
