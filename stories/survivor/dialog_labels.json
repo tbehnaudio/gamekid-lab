@@ -1,0 +1,137 @@
+{
+ "chapters": [
+  "CHAPTER 1"
+ ],
+ "scenes": {
+  "data.js:reveal|": {
+   "name": "STUCK ITEM",
+   "event": "CLEAR GROUND",
+   "chapter": 0,
+   "sprites": [
+    "you"
+   ]
+  },
+  "data.js:collect|f.packAt": {
+   "name": "IDOL",
+   "event": "NO BACKPACK",
+   "chapter": 0,
+   "sprites": [
+    "you"
+   ]
+  },
+  "data.js:collect|l.item === 'idol'": {
+   "name": "IDOL",
+   "event": "FOUND",
+   "chapter": 0,
+   "sprites": [
+    "you"
+   ]
+  },
+  "data.js:collect|l.item === 'note'": {
+   "name": "NOTE",
+   "event": "FOUND",
+   "chapter": 0,
+   "sprites": [
+    "you"
+   ]
+  },
+  "data.js:setDown|": {
+   "name": "SET DOWN",
+   "event": "NO ROOM",
+   "chapter": 0,
+   "sprites": [
+    "you"
+   ]
+  },
+  "data.js:file:data|": {
+   "name": "CAMP ITEMS",
+   "event": "BACKPACK, MAT",
+   "chapter": 0,
+   "sprites": [
+    "you"
+   ]
+  },
+  "data.js:B|": {
+   "name": "BRANCHES",
+   "chapter": 0
+  },
+  "data.js:O|": {
+   "name": "HIGH TREE",
+   "chapter": 0
+  },
+  "data.js:P|": {
+   "name": "COCONUT PALM",
+   "chapter": 0
+  },
+  "data.js:m|": {
+   "name": "SUGAR CANE",
+   "chapter": 0
+  },
+  "data.js:M|": {
+   "name": "BUSH ROW",
+   "chapter": 0
+  },
+  "data.js:f|": {
+   "name": "FIRE",
+   "chapter": 0
+  },
+  "data.js:F|": {
+   "name": "TRIBE FLAG",
+   "chapter": 0
+  },
+  "data.js:t|": {
+   "name": "DAKUA TREE",
+   "chapter": 0
+  },
+  "data.js:D|": {
+   "name": "MANGROVE",
+   "chapter": 0
+  },
+  "data.js:V|": {
+   "name": "SCREW PINE",
+   "chapter": 0
+  },
+  "data.js:A|": {
+   "name": "TREE FERN",
+   "chapter": 0
+  },
+  "data.js:w|": {
+   "name": "SEA",
+   "chapter": 0
+  },
+  "data.js:L|": {
+   "name": "LAGOON",
+   "chapter": 0
+  },
+  "data.js:R|": {
+   "name": "REEF",
+   "chapter": 0
+  },
+  "data.js:X|": {
+   "name": "CARVED STONE",
+   "chapter": 0
+  },
+  "data.js:S|": {
+   "name": "CAMP SIGN",
+   "chapter": 0
+  },
+  "data.js:hostTalk|": {
+   "name": "HOST",
+   "event": "TALK",
+   "chapter": 0
+  },
+  "data.js:crewTalk|": {
+   "name": "CREW",
+   "event": "TALK",
+   "chapter": 0
+  },
+  "story_hooks.js:file:story_hooks|": {
+   "name": "OPENING",
+   "event": "DAY 1",
+   "chapter": 0,
+   "sprites": [
+    "you"
+   ]
+  }
+ }
+}

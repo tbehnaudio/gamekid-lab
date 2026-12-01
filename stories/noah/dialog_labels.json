@@ -1,0 +1,190 @@
+{
+ "chapters": [
+  "CHAPTER 1"
+ ],
+ "scenes": {
+  "data.js:wifeTalk|!f.wife": {
+   "name": "WIFE",
+   "event": "FIRST TALK",
+   "chapter": 0
+  },
+  "data.js:wifeTalk|f.water === 0": {
+   "name": "WIFE",
+   "event": "WELL DIRECTIONS",
+   "chapter": 0
+  },
+  "data.js:wifeTalk|f.water === 1": {
+   "name": "WIFE",
+   "event": "WATER BROUGHT",
+   "chapter": 0
+  },
+  "data.js:wifeTalk|!f.done": {
+   "name": "WIFE",
+   "event": "EVENING HILL",
+   "chapter": 0
+  },
+  "data.js:wifeTalk|ELSE": {
+   "name": "WIFE",
+   "event": "AFTER ALTAR",
+   "chapter": 0
+  },
+  "data.js:shemTalk|!f.shem": {
+   "name": "SHEM",
+   "event": "FIRST TALK",
+   "chapter": 0
+  },
+  "data.js:shemTalk|f.sheaf === 1": {
+   "name": "SHEM",
+   "event": "FIRST GRAIN",
+   "chapter": 0
+  },
+  "data.js:shemTalk|ELSE": {
+   "name": "SHEM",
+   "event": "WORKING",
+   "chapter": 0
+  },
+  "data.js:hamTalk|!f.ham": {
+   "name": "HAM",
+   "event": "FIRST TALK",
+   "chapter": 0
+  },
+  "data.js:hamTalk|f.ewe < 2": {
+   "name": "HAM",
+   "event": "EWE FLEES",
+   "chapter": 0
+  },
+  "data.js:hamTalk|f.gate < 3": {
+   "name": "HAM",
+   "event": "MEND GATE",
+   "chapter": 0
+  },
+  "data.js:hamTalk|ELSE": {
+   "name": "HAM",
+   "event": "GATE FIXED",
+   "chapter": 0
+  },
+  "data.js:japhethTalk|!f.japheth": {
+   "name": "JAPHETH",
+   "event": "FIRST TALK",
+   "chapter": 0
+  },
+  "data.js:japhethTalk|f.ham && f.gate + f.wood < 3": {
+   "name": "JAPHETH",
+   "event": "WOOD FOR GATE",
+   "chapter": 0
+  },
+  "data.js:japhethTalk|ELSE": {
+   "name": "JAPHETH",
+   "event": "WORKING",
+   "chapter": 0
+  },
+  "data.js:sonsDone|": {
+   "name": "DAY ENDS",
+   "event": "NARRATION",
+   "chapter": 0,
+   "sprites": [
+    "shem"
+   ]
+  },
+  "data.js:shemwTalk|": {
+   "name": "SHEMS WIFE",
+   "event": "TALK",
+   "chapter": 0,
+   "sprites": [
+    "shemw"
+   ]
+  },
+  "data.js:hamwTalk|": {
+   "name": "HAMS WIFE",
+   "event": "TALK",
+   "chapter": 0,
+   "sprites": [
+    "hamw"
+   ]
+  },
+  "data.js:japhwTalk|": {
+   "name": "JAPHETHS WIFE",
+   "event": "TALK",
+   "chapter": 0,
+   "sprites": [
+    "japhw"
+   ]
+  },
+  "data.js:eweHome|": {
+   "name": "EWE",
+   "event": "CAUGHT",
+   "chapter": 0
+  },
+  "data.js:eweTalk|": {
+   "name": "EWE",
+   "event": "TALK",
+   "chapter": 0
+  },
+  "data.js:obj:home 13,10|": {
+   "name": "WELL",
+   "event": "FIRST LOOK",
+   "chapter": 0
+  },
+  "data.js:obj:home 13,10|f.water === 0": {
+   "name": "WELL",
+   "event": "DRAW WATER",
+   "chapter": 0
+  },
+  "data.js:obj:home 13,10|ELSE": {
+   "name": "WELL",
+   "event": "AFTER",
+   "chapter": 0
+  },
+  "data.js:obj:home 4,6|": {
+   "name": "NOAHS TENT",
+   "chapter": 0
+  },
+  "data.js:obj:home 3,12|": {
+   "name": "SONS TENTS",
+   "chapter": 0
+  },
+  "data.js:obj:home item|": {
+   "name": "EWE AND PEN",
+   "chapter": 0
+  },
+  "data.js:obj:home 23,2|": {
+   "name": "WOOD STACK",
+   "chapter": 0
+  },
+  "data.js:obj:home item|f.gate === 3": {
+   "name": "GATE",
+   "event": "BUILT",
+   "chapter": 0,
+   "sprites": [
+    "ham"
+   ]
+  },
+  "data.js:obj:home 10,1|": {
+   "name": "ALTAR",
+   "event": "AFTER GRAIN",
+   "chapter": 0
+  },
+  "data.js:obj:home 10,1|!f.sheaf": {
+   "name": "ALTAR",
+   "event": "BEFORE GRAIN",
+   "chapter": 0
+  },
+  "data.js:file:data|": {
+   "name": "ALTAR SCENE",
+   "event": "THE DAY",
+   "chapter": 0,
+   "sprites": [
+    "shem",
+    "wife"
+   ]
+  },
+  "story_hooks.js:file:story_hooks|": {
+   "name": "OPENING",
+   "event": "NARRATION",
+   "chapter": 0,
+   "sprites": [
+    "noah"
+   ]
+  }
+ }
+}

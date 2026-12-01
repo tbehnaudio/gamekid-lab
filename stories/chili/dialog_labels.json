@@ -1,0 +1,174 @@
+{
+ "chapters": [
+  "CHAPTER 1"
+ ],
+ "scenes": {
+  "story_hooks.js:file:story_hooks|": {
+   "name": "OPENING",
+   "event": "NARRATION",
+   "chapter": 0,
+   "sprites": [
+    "agnes"
+   ]
+  },
+  "story_items.js:obj:kitchen 2,1|": {
+   "name": "STOVE",
+   "chapter": 0
+  },
+  "story_items.js:obj:kitchen 5,1|": {
+   "name": "CUTTING BOARDS",
+   "chapter": 0
+  },
+  "story_items.js:obj:kitchen 7,1|": {
+   "name": "FRIDGE",
+   "chapter": 0
+  },
+  "story_items.js:obj:sacristy 2,1|": {
+   "name": "VESTMENTS",
+   "chapter": 0
+  },
+  "story_items.js:obj:hall 4,9|": {
+   "name": "EARL COUNTER",
+   "chapter": 0
+  },
+  "story_items.js:obj:hall 10,9|": {
+   "name": "BERN COUNTER",
+   "chapter": 0
+  },
+  "story_items.js:obj:hall 16,9|": {
+   "name": "MARGE COUNTER",
+   "chapter": 0
+  },
+  "story_items.js:obj:hall item|": {
+   "name": "HALL TABLES",
+   "chapter": 0,
+   "sprites": [
+    "tile:hall:6,12",
+    "tile:hall:7,5"
+   ]
+  },
+  "story_items.js:caught|": {
+   "name": "FRANCES",
+   "event": "CAUGHT",
+   "chapter": 0
+  },
+  "story_items.js:watched|": {
+   "name": "FRANCES",
+   "event": "WATCHING",
+   "chapter": 0
+  },
+  "story_items.js:potMenu|": {
+   "name": "POT",
+   "event": "ADD TO POT",
+   "chapter": 0,
+   "sprites": [
+    "earl"
+   ]
+  },
+  "story_items.js:obj:hall 3,9|": {
+   "name": "EARL POT",
+   "event": "HANDS OFF",
+   "chapter": 0
+  },
+  "story_items.js:obj:hall 9,9|": {
+   "name": "BERN POT",
+   "event": "NOT A GRAIN",
+   "chapter": 0
+  },
+  "story_cast.js:file:story_cast|": {
+   "name": "HALL CHATTER",
+   "event": "ALL TALK",
+   "chapter": 0,
+   "sprites": [
+    "earl",
+    "bern",
+    "mayor",
+    "father"
+   ]
+  },
+  "story_cast.js:file:story_cast|!f.pruitt": {
+   "name": "PRUITT",
+   "event": "FIRST TALK",
+   "chapter": 0
+  },
+  "story_cast.js:askJudge|": {
+   "name": "PRUITT",
+   "event": "ASK TO JUDGE",
+   "chapter": 0
+  },
+  "story_cast.js:askJudge|mask() === 'bishop'": {
+   "name": "PRUITT",
+   "event": "BISHOP MASK",
+   "chapter": 0
+  },
+  "story_cast.js:askJudge|opts[i] === 'QUOTE SCRIPTURE'": {
+   "name": "PRUITT",
+   "event": "SCRIPTURE",
+   "chapter": 0
+  },
+  "story_cast.js:askJudge|opts[i] === 'OFFER A BLESSING'": {
+   "name": "PRUITT",
+   "event": "BLESSING",
+   "chapter": 0
+  },
+  "story_cast.js:askJudge|ELSE": {
+   "name": "PRUITT",
+   "event": "GLASSES",
+   "chapter": 0
+  },
+  "story_cast.js:startJudging|": {
+   "name": "PRUITT",
+   "event": "START JUDGING",
+   "chapter": 0
+  },
+  "story_cast.js:file:story_cast|mask() === 'doctor'": {
+   "name": "EARL",
+   "event": "DOCTOR MASK",
+   "chapter": 0
+  },
+  "story_cast.js:file:story_cast|i === 0": {
+   "name": "CHOICE REPLIES",
+   "event": "OFFER ITEMS",
+   "chapter": 0,
+   "sprites": [
+    "earl",
+    "mayor",
+    "father"
+   ]
+  },
+  "story_cast.js:file:story_cast|i === 1": {
+   "name": "EARL",
+   "event": "PRAISE CHILI",
+   "chapter": 0
+  },
+  "story_judging.js:file:story_judging|": {
+   "name": "JUDGING",
+   "event": "FINALE",
+   "chapter": 0,
+   "sprites": [
+    "pruitt"
+   ]
+  },
+  "story_judging.js:file:story_judging|f.judge": {
+   "name": "PRUITT",
+   "event": "YOUR TURN",
+   "chapter": 0
+  },
+  "story_piano.js:menu|": {
+   "name": "PIANO",
+   "event": "MENU",
+   "chapter": 0,
+   "sprites": [
+    "tile:hall:1,1"
+   ]
+  },
+  "story_piano.js:openPiano|": {
+   "name": "PIANO",
+   "event": "EXAMINE",
+   "chapter": 0,
+   "sprites": [
+    "tile:hall:1,1"
+   ]
+  }
+ }
+}

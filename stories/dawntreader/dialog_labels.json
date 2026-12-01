@@ -1,0 +1,174 @@
+{
+ "chapters": [
+  "CHAPTER 1"
+ ],
+ "scenes": {
+  "story_hooks.js:file:story_hooks|": {
+   "name": "OPENING",
+   "event": "NARRATION",
+   "chapter": 0,
+   "sprites": [
+    "lucy"
+   ]
+  },
+  "story_sailing.js:serpentScene|": {
+   "name": "SERPENT",
+   "event": "APPEARS",
+   "chapter": 0
+  },
+  "story_sailing.js:serpentScene|i === 0": {
+   "name": "SERPENT",
+   "event": "FIGHT",
+   "chapter": 0
+  },
+  "story_sailing.js:serpentScene|ELSE": {
+   "name": "SERPENT",
+   "event": "ROW AWAY",
+   "chapter": 0
+  },
+  "story_sailing.js:embark|": {
+   "name": "EMBARK",
+   "event": "BACK TO SHIP",
+   "chapter": 0,
+   "sprites": [
+    "drinian"
+   ]
+  },
+  "story_sailing.js:thirst|": {
+   "name": "THIRST",
+   "event": "NO WATER",
+   "chapter": 0,
+   "sprites": [
+    "drinian"
+   ]
+  },
+  "story_cast.js:drinian|!f.briefed": {
+   "name": "DRINIAN",
+   "event": "CHART LESSON",
+   "chapter": 0
+  },
+  "story_cast.js:drinian|": {
+   "name": "DRINIAN",
+   "event": "AT THE HELM",
+   "chapter": 0
+  },
+  "story_cast.js:rynelf|": {
+   "name": "RYNELF",
+   "event": "TALK",
+   "chapter": 0
+  },
+  "story_cast.js:caspian|": {
+   "name": "CASPIAN",
+   "event": "TALK",
+   "chapter": 0
+  },
+  "story_cast.js:reep|": {
+   "name": "REEP",
+   "event": "TALK",
+   "chapter": 0
+  },
+  "story_cast.js:edmund|": {
+   "name": "EDMUND",
+   "event": "TALK",
+   "chapter": 0
+  },
+  "story_cast.js:eustace|": {
+   "name": "EUSTACE",
+   "event": "TALK",
+   "chapter": 0
+  },
+  "story_cast.js:obj:deck 4,3|": {
+   "name": "SHIPS WHEEL",
+   "chapter": 0
+  },
+  "story_cast.js:obj:deck 8,3|": {
+   "name": "MAST",
+   "chapter": 0
+  },
+  "story_cast.js:obj:deck 2,1|": {
+   "name": "CABIN",
+   "chapter": 0
+  },
+  "story_cast.js:obj:deck 7,5|": {
+   "name": "WATER BARREL",
+   "chapter": 0
+  },
+  "story_cast.js:goldwaterLanding|": {
+   "name": "GOLDWATER",
+   "event": "LANDING",
+   "chapter": 0,
+   "sprites": [
+    "caspian",
+    "edmund",
+    "reep"
+   ]
+  },
+  "story_cast.js:pool|": {
+   "name": "POOL",
+   "chapter": 0,
+   "sprites": [
+    "tile:deathwater:4,2"
+   ]
+  },
+  "story_cast.js:statue|": {
+   "name": "STATUE",
+   "chapter": 0,
+   "sprites": [
+    "tile:deathwater:5,3"
+   ]
+  },
+  "story_cast.js:dwcaspian|": {
+   "name": "DW CASPIAN",
+   "event": "GOLD CLAIM",
+   "chapter": 0
+  },
+  "story_cast.js:dwedmund|": {
+   "name": "DW EDMUND",
+   "event": "GOLD WATER",
+   "chapter": 0
+  },
+  "story_cast.js:dwreep|": {
+   "name": "DW REEP",
+   "event": "GOLD WATER",
+   "chapter": 0
+  },
+  "story_cast.js:voicesLanding|": {
+   "name": "VOICES",
+   "event": "LANDING",
+   "chapter": 0,
+   "sprites": [
+    "voice1",
+    "voice2",
+    "voice3"
+   ]
+  },
+  "story_cast.js:voice1|": {
+   "name": "VOICE ONE",
+   "event": "TALK",
+   "chapter": 0,
+   "sprites": [
+    "voice1"
+   ]
+  },
+  "story_cast.js:voice2|": {
+   "name": "VOICE TWO",
+   "event": "TALK",
+   "chapter": 0,
+   "sprites": [
+    "voice2"
+   ]
+  },
+  "story_cast.js:voice3|": {
+   "name": "VOICE THREE",
+   "event": "TALK",
+   "chapter": 0,
+   "sprites": [
+    "voice3"
+   ]
+  },
+  "story_cast.js:obj:voices 5,4|": {
+   "name": "FOOTPRINTS",
+   "chapter": 0
+  }
+ }
+}

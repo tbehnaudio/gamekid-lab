@@ -1,0 +1,81 @@
+{
+ "chapters": [
+  "CHAPTER 1"
+ ],
+ "scenes": {
+  "story_hooks.js:file:story_hooks|": {
+   "name": "OPENING",
+   "event": "NARRATION",
+   "chapter": 0,
+   "sprites": [
+    "sadie"
+   ]
+  },
+  "story_cast.js:obj:office 3,2|": {
+   "name": "DESK",
+   "chapter": 0
+  },
+  "story_cast.js:obj:office 1,1|": {
+   "name": "FILING CABINET",
+   "chapter": 0
+  },
+  "story_cast.js:obj:office 7,1|": {
+   "name": "COAT TREE",
+   "chapter": 0
+  },
+  "story_cast.js:obj:office 7,0|": {
+   "name": "OFFICE WINDOW",
+   "chapter": 0
+  },
+  "story_cast.js:obj:street 8,2|": {
+   "name": "HOLLOW LOG",
+   "chapter": 0
+  },
+  "story_cast.js:obj:street 19,2|": {
+   "name": "FILBERTS PAWN",
+   "chapter": 0
+  },
+  "story_cast.js:obj:street 30,2|": {
+   "name": "STARLIGHT",
+   "chapter": 0
+  },
+  "story_cast.js:obj:street 25,3|": {
+   "name": "LAMPPOST",
+   "chapter": 0
+  },
+  "story_cast.js:obj:street 34,4|": {
+   "name": "CRATE",
+   "chapter": 0
+  },
+  "story_cast.js:talkTo|": {
+   "name": "SUSPECTS",
+   "event": "ASKED BEFORE",
+   "chapter": 0,
+   "sprites": [
+    "chestnut",
+    "filbert",
+    "violet",
+    "hickory"
+   ]
+  },
+  "story_cast.js:talkTo|ELSE": {
+   "name": "SUSPECTS",
+   "event": "LIE DETECTED",
+   "chapter": 0,
+   "sprites": [
+    "chestnut",
+    "filbert",
+    "violet",
+    "hickory"
+   ]
+  },
+  "story_cast.js:file:story_cast|": {
+   "name": "OFFICE",
+   "event": "WRAP UP",
+   "chapter": 0,
+   "sprites": [
+    "sadie"
+   ]
+  }
+ }
+}

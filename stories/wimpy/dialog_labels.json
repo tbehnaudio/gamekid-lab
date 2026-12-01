@@ -1,0 +1,93 @@
+{
+ "chapters": [
+  "CHAPTER 1"
+ ],
+ "scenes": {
+  "story_hooks.js:file:story_hooks|": {
+   "name": "OPENING",
+   "event": "NARRATION",
+   "chapter": 0,
+   "sprites": [
+    "greg"
+   ]
+  },
+  "story_cast.js:file:story_cast|": {
+   "name": "HOME AND SCHOOL",
+   "event": "ALL TALK",
+   "chapter": 0,
+   "sprites": [
+    "mom",
+    "rowley",
+    "fregley",
+    "manny"
+   ]
+  },
+  "story_cast.js:file:story_cast|i === 0": {
+   "name": "RODRICK",
+   "event": "ASK ADVICE",
+   "chapter": 0,
+   "sprites": [
+    "rodrick"
+   ]
+  },
+  "story_cast.js:file:story_cast|i === 1": {
+   "name": "RODRICKS BAND",
+   "event": "BAND NAME",
+   "chapter": 0,
+   "sprites": [
+    "rodrick"
+   ]
+  },
+  "story_cast.js:obj:house 5,1|": {
+   "name": "DESK",
+   "chapter": 0
+  },
+  "story_cast.js:obj:house 3,0|": {
+   "name": "MIRROR",
+   "event": "HAIR GEL",
+   "chapter": 0
+  },
+  "story_cast.js:obj:house 2,2|": {
+   "name": "BED",
+   "chapter": 0
+  },
+  "story_cast.js:obj:house 11,3|": {
+   "name": "KITCHEN TABLE",
+   "chapter": 0
+  },
+  "story_cast.js:obj:house 8,1|": {
+   "name": "KITCHEN COUNTER",
+   "chapter": 0
+  },
+  "story_cast.js:file:story_cast|ELSE": {
+   "name": "GREG",
+   "event": "WALK TO SCHOOL",
+   "chapter": 0,
+   "sprites": [
+    "rowley"
+   ]
+  },
+  "story_cast.js:obj:street 12,4|": {
+   "name": "SCHOOL SIGN",
+   "chapter": 0
+  },
+  "story_cast.js:sit|kind === 'cool' && f.pop < 4": {
+   "name": "CAFETERIA",
+   "event": "SEAT TAKEN",
+   "chapter": 0,
+   "sprites": [
+    "norton",
+    "gomez",
+    "bryce",
+    "chirag"
+   ]
+  },
+  "story_cast.js:obj:school item|": {
+   "name": "LOCKER, LUNCH",
+   "chapter": 0,
+   "sprites": [
+    "tile:school:1,1"
+   ]
+  }
+ }
+}
