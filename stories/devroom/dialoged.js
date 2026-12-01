@@ -108,7 +108,7 @@
     G.rect(0, BAR, 160, 13, C.IN);
     let x = 3; T.btnRects = [];
     T.buttons.forEach((b, i) => {
-      const w = b.length * 6 + 8, on = i === T.focus;
+      const w = b.length * 6 + 8, on = T.bar && i === T.focus;
       G.rect(x, BAR + 2, w, 10, on ? C.AM : C.PW); G.text(b, x + 4, BAR + 3, on ? C.IN : C.CR);
       T.btnRects.push([x, BAR + 2, w, 10]); x += w + 4;
     });
@@ -164,7 +164,7 @@
      Arrow keys move the caret (Up and Down by line, PageUp and PageDown by page); the <PG and PG> buttons and a tap on the text do the same on a phone. */
   G.typeText = async function (o) {
     const el = field(); el.value = o.text || ''; el.maxLength = o.max || 600;
-    T = { title: o.title || 'TYPE', text: el.value, caret: 0, dialog: !!o.dialog, max: o.max || 600, hint: o.hint || '', edit: true, scroll: 0, buttons: ['SAVE', 'CANCEL'].concat(o.dialog ? ['<PG', 'PG>'] : []), focus: 0, pick: -1, note: 'TAP TEXT' };
+    T = { title: o.title || 'TYPE', text: el.value, caret: 0, dialog: !!o.dialog, max: o.max || 600, hint: o.hint || '', edit: true, scroll: 0, buttons: ['SAVE', 'CANCEL'].concat(o.dialog ? ['<PG', 'PG>'] : []), focus: 0, pick: -1, bar: false };
     const t = T; let result = undefined;
     const sync = () => { t.text = el.value; t.caret = el.selectionStart == null ? el.value.length : el.selectionStart; };
     const onKey = e => {
@@ -178,6 +178,20 @@
     G.input.clear();
     while (result === undefined) {
       await G.frame(); sync();
+      /* the phone pad and any gamepad: keys typed into the field never reach G.input, so what arrives here is the D-pad and its buttons.
+         The D-pad moves the caret; down past the last line (or A / B) steps onto the button bar; there LEFT/RIGHT choose, A presses, UP / B go back to the text. */
+      for (let b; (b = G.input.pop()); ) {
+        if (t.bar) {
+          if (b === 'left') t.focus = (t.focus + t.buttons.length - 1) % t.buttons.length;
+          else if (b === 'right') t.focus = (t.focus + 1) % t.buttons.length;
+          else if (b === 'a') t.pick = t.focus;
+          else if (b === 'up' || b === 'b') { t.bar = false; el.focus(); }
+        } else if (b === 'up' || b === 'down') {
+          const L = layout(el.value, t.dialog), c = locate(el.value, L.flat, el.selectionStart);
+          if (b === 'down' && c.k >= L.flat.length - 1) t.bar = true; else moveCaret(el, t, b === 'up' ? -1 : 1, false);
+        } else if (b === 'left' || b === 'right') { const q = Math.max(0, Math.min(el.value.length, el.selectionStart + (b === 'left' ? -1 : 1))); el.setSelectionRange(q, q); t.caret = q; }
+        else t.bar = true;                                           // A, B, START
+      }
       if (t.pick === 0) result = el.value; else if (t.pick === 1) result = null;
       else if (t.pick === 2 || t.pick === 3) { el.focus(); moveCaret(el, t, t.pick === 2 ? -1 : 1, true); }
       t.pick = -1;
@@ -220,7 +234,7 @@
     G.rect(2, y0, 156, 131 - y0, 3); G.rect(3, y0 + 1, 154, 129 - y0, 2);
     if (!st || st.blank) return;
     const cells = st.cells || [];
-    if (!cells.length) { G.text('NO SPRITE FOUND', 8, y0 + 8, C.PW); G.text('SET ONE IN THE LABELS FILE', 8, y0 + 17, C.PW); return; }
+    if (!cells.length) { G.text('NO SPRITE FOUND', 8, y0 + 8, C.PW); G.text('OPEN IT: SPRITES ROW', 8, y0 + 17, C.PW); return; }
     cells.slice(0, 4).forEach((c, k) => {
       const cx = 5 + k * 37, box = 32;
       G.rect(cx, y0 + 2, box, box, 0);
@@ -252,7 +266,7 @@
 
   /* G.pageView({ title, text, buttons, note }) -> the index of the button chosen. Shows the text in dialogue pages with the page counter. */
   G.pageView = async function (o) {
-    T = { title: o.title || 'LINE', text: o.text, dialog: true, edit: false, scroll: 0, buttons: o.buttons, focus: 0, pick: -1, note: o.note || '' };
+    T = { title: o.title || 'LINE', text: o.text, dialog: true, edit: false, scroll: 0, buttons: o.buttons, focus: 0, pick: -1, bar: true, note: o.note || '' };
     const t = T; G.input.clear(); let result = -1;
     while (result < 0) {
       await G.frame();
@@ -334,7 +348,7 @@
         if (!sc) {
           const lab = (labels.scenes || {})[sk] || {}, npc = talkOf[fname], ed = get(sid, 'dlabel/' + G.lineId(sk));
           const mine = ed ? ed.split('|') : null;
-          sc = { key: sk, hash: G.lineId(sk), fn: fname, lines: [], chapter: lab.chapter || 0, labeled: !!(mine || lab.name != null), explicit: [].concat(lab.sprites || lab.sprite || []),
+          sc = { key: sk, hash: G.lineId(sk), fn: fname, lines: [], chapter: lab.chapter || 0, labeled: !!(mine || lab.name != null), explicit: (mine && mine[2] ? mine[2].split('+') : [].concat(lab.sprites || lab.sprite || [])), custom: !!(mine && mine[2]),
             name: (mine && mine[0]) || lab.name || (npc ? npc.toUpperCase() : pretty(fname.replace(/^file:/, '').replace(/^story_/, ''))),
             event: mine ? mine[1] : (lab.event != null ? lab.event : (cond ? brief(cond) : npc ? 'TALK' : '')) };
           by.set(sk, sc); scenes.push(sc);
@@ -342,7 +356,7 @@
         sc.lines.push({ id, text });
       }
     });
-    return (cache[sid] = { scenes, talkOf, chapters: labels.chapters && labels.chapters.length ? labels.chapters : ['CHAPTER 1'] });
+    return (cache[sid] = { scenes, talkOf, labelsFile: labels.scenes || {}, chapters: labels.chapters && labels.chapters.length ? labels.chapters : ['CHAPTER 1'] });
   }
   /* ---- who a scene is about: the story's own page gives the characters and tiles (the painter loads it the same way) ---- */
   const frameOf = async sid => {
@@ -367,6 +381,7 @@
       else if ((m = /^tile:(.+)$/.exec(t))) add(fw.tiles && fw.tiles[m[1]], '');
       else add(person(String(t).toLowerCase()), String(t).toUpperCase().replace(/^NPC:|^STYLE:/, ''), String(t));
     });
+    if (sc.custom) return { cells: cells.filter(c => c.pic), words };                  // picked by hand: nothing else is guessed
     const o = /^obj:(\w+) (\d+),(\d+)$/.exec(sc.fn);
     if (o) { const d = defs.find(x => x.map === o[1] && x.x === +o[2] && x.y === +o[3]); add(d ? person(d.id) : tileAt(o[1], +o[2], +o[3]), d ? d.id.toUpperCase() : ''); }
     const npc = data.talkOf && data.talkOf[sc.fn]; if (npc) add(person(npc), npc.toUpperCase(), npc);
@@ -374,6 +389,41 @@
     return { cells: cells.filter(c => c.pic), words };
   }
   /* the list shows the speakers' names as initials: ATTICUS AFTER GOAL -> A. AFTER GOAL, SCOUT AND CAL SUPPER -> S. + C. SUPPER */
+  /* everything that can be picked: people (the story's characters and looks) and tiles, as { token, label, pic } */
+  function candidates(fw) {
+    const people = [], tiles = [], seen = new Set();
+    (fw.NPC_DEFS || []).forEach(d => { if (!seen.has(d.id)) { seen.add(d.id); people.push(d.id); } });
+    Object.keys(fw.STYLES || {}).forEach(id => { if (!seen.has(id)) { seen.add(id); people.push(id); } });
+    const pic = id => { const d = (fw.NPC_DEFS || []).find(x => x.id === id), st = d ? fw.STYLES[d.style] : fw.STYLES[id]; try { return st ? fw.sprite(st, 'down', 0) : null; } catch (e) { return null; } };
+    Object.keys(fw.tiles || {}).forEach(ch => { if (fw.tiles[ch] && fw.tiles[ch].width) tiles.push({ token: 'tile:' + ch, label: 'TILE ' + ch, pic: fw.tiles[ch] }); });
+    return { people: people.map(id => ({ token: id, label: id.toUpperCase(), pic: pic(id) })).filter(c => c.pic), tiles };
+  }
+  /* the scene's SPRITES row: add a person or a tile, take one away, or go back to automatic */
+  async function spritePicker(sid, data, sc, fw) {
+    const cand = candidates(fw);
+    const cellOf = c => ({ pic: c.pic, label: c.label.replace(/^TILE /, '') });
+    const keep = () => { sc.labeled = true; put(sid, 'dlabel/' + sc.hash, sc.name + '|' + sc.event + '|' + (sc.custom ? sc.explicit.join('+') : '')); };
+    const save = () => { sc.custom = sc.explicit.length > 0; sc.subj = subjectsOf(fw, data, sc); keep(); };
+    const pickFrom = async (title, list) => {
+      if (!list.length) { G.toast('NOTHING TO PICK'); return null; }
+      const i = await G.boxMenu(list.map(c => c.label).concat('-', 'BACK'), { title, hint: 'A: ADD   B: BACK', strip: n => (list[n] ? { cells: [cellOf(list[n])], more: 0 } : { blank: true }) });
+      return i >= 0 && list[i] ? list[i] : null;
+    };
+    let idx = 0;
+    while (true) {
+      const have = sc.explicit.map(t => 'REMOVE ' + t.replace(/^tile:/, 'TILE ').toUpperCase());
+      const rows = ['ADD PERSON', 'ADD TILE'].concat(have, sc.custom ? ['USE AUTOMATIC'] : [], '-', 'BACK');
+      const i = await G.boxMenu(rows, { title: 'SPRITES: ' + sc.name, idx, hint: sc.custom ? 'PICKED BY HAND' : 'AUTOMATIC',
+        strip: () => ({ cells: sc.subj ? sc.subj.cells : [], more: sc.subj ? Math.max(0, sc.subj.cells.length - 4) : 0 }) });
+      if (i < 0 || i === rows.length - 1) return;
+      idx = i;
+      if (i === 0 || i === 1) {
+        const c = await pickFrom(i ? 'PICK A TILE' : 'PICK A PERSON', i ? cand.tiles : cand.people);
+        if (c) { if (!sc.custom) sc.explicit = []; if (sc.explicit.indexOf(c.token) < 0) sc.explicit.push(c.token); save(); G.toast('ADDED'); }
+      } else if (i < 2 + have.length) { sc.explicit.splice(i - 2, 1); save(); G.toast('REMOVED'); }
+      else { sc.explicit = [].concat((data.labelsFile[sc.key] || {}).sprites || []); sc.custom = false; sc.subj = subjectsOf(fw, data, sc); keep(); G.toast('AUTOMATIC'); }
+    }
+  }
   function shortName(sc) {
     const w = sc.subj ? sc.subj.words : null; if (!w || !w.size) return sc.name;
     const parts = sc.name.split(' ').filter(t => !/^(AND|&|\+)$/i.test(t));
@@ -406,20 +456,21 @@
     }
   }
   async function sceneScreen(s, data, sc) {
-    const sid = s[0]; let idx = 2, find = '';
+    const sid = s[0]; let idx = 3, find = ''; const fw = await frameOf(sid);
     while (true) {
       const lines = sc.lines.filter(l => !find || (editedText(sid, l) || l.text).toLowerCase().indexOf(find) >= 0);
-      const rows = ['NAME\t' + sc.name, 'EVENT\t' + (sc.event || '(NONE)')].concat(lines.map(l => { const e = editedText(sid, l); return (e ? '* ' : '') + (e || l.text); }), '-', 'BACK');
+      const rows = ['NAME\t' + sc.name, 'EVENT\t' + (sc.event || '(NONE)'), 'SPRITES\t' + (sc.subj ? sc.subj.cells.length : 0) + (sc.custom ? ' HAND' : '')].concat(lines.map(l => { const e = editedText(sid, l); return (e ? '* ' : '') + (e || l.text); }), '-', 'BACK');
       const i = await G.boxMenu(rows, { title: sc.name + (sc.event ? ' *' + sc.event : ''), idx: Math.min(idx, rows.length - 1) });
       if (i < 0 || i === rows.length - 1) return;
       idx = i;
-      if (i < 2) {
+      if (i === 2) { if (fw) await spritePicker(sid, data, sc, fw); else G.toast('STORY NOT LOADED'); }
+      else if (i < 2) {
         const t = await G.typeText({ title: i ? 'EVENT' : 'NAME', text: i ? sc.event : sc.name, max: 16, hint: i ? 'WHEN IT HAPPENS' : 'WHO OR WHAT SPEAKS' });
         if (t == null) continue;
         if (i) sc.event = t; else sc.name = t || sc.name;
-        put(sid, 'dlabel/' + sc.hash, sc.name + '|' + sc.event);
-        G.toast('RENAMED');
-      } else await lineScreen(sid, sc, lines[i - 2]);
+        put(sid, 'dlabel/' + sc.hash, sc.name + '|' + sc.event + (sc.custom ? '|' + sc.explicit.join('+') : ''));
+        sc.labeled = true; G.toast('RENAMED');
+      } else await lineScreen(sid, sc, lines[i - 3]);
     }
   }
 
