@@ -4,7 +4,7 @@
    Movement LOOKS like a plain cross D-pad, the kind on an old handheld, and the buttons look and move like real
    ones: they sit proud of the case and sink when pressed. Underneath, the D-pad is still a thumb stick, so press
    and hold works as before; a faint ghost of the stick shows under the thumb only while it is down. The cross
-   rocks toward whatever is pressed: up, down, left, right, or two at once on a slant (in a story that walks eight ways).
+   is one piece and tips toward whatever is pressed (nothing lights up): up, down, left, right, or two at once on a slant (in a story that walks eight ways).
    The stick is a floating one: it centres itself wherever the thumb comes down, so nothing happens
    until the thumb actually pushes. A gentle push strolls, a full push goes at the usual pace. It holds
    its direction and its pace until the thumb clearly means something else, so a wobble does nothing.
@@ -50,25 +50,28 @@
     '.gk-round{border-radius:50%}',
     '.gk-pill{border-radius:999px;font-size:11px;background:linear-gradient(#a59ed6,#8a82c4 55%,#716aa8);box-shadow:0 4px 0 #15122b,0 5px 4px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(35,31,69,.25)}',
     '.gk-pill.on{transform:translate(-50%,calc(-50% + 3px));box-shadow:0 1px 0 #15122b,inset 0 1px 0 rgba(255,255,255,.2)}',
-    /* the D-pad: a cross of four arms and a hub. It rocks toward what is pressed, and the pressed arms light. */
+    /* the D-pad: ONE piece, a cross, like a real handheld's. Nothing lights up: the whole piece tips toward what is pressed,
+       and the side that goes down falls into shade. */
     '.gk-stick{border-radius:50%}',
     '.gk-stick>*{pointer-events:none}',
-    '.gk-cross{position:absolute;left:8%;top:8%;width:84%;height:84%;filter:drop-shadow(0 6px 0 #15122b) drop-shadow(0 3px 5px rgba(0,0,0,.4));' +
-      'transform:perspective(240px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .06s ease-out}',
-    '.gk-cross b,.gk-cross em{position:absolute;box-sizing:border-box;background:linear-gradient(#a59ed6,#8a82c4 60%,#7972b4);border:2px solid #231f45}',
-    '.gk-cross b[data-d=up]{left:33%;top:0;width:34%;height:35%;border-bottom:0;border-radius:18% 18% 0 0}',
-    '.gk-cross b[data-d=down]{left:33%;bottom:0;width:34%;height:35%;border-top:0;border-radius:0 0 18% 18%}',
-    '.gk-cross b[data-d=left]{left:0;top:33%;width:35%;height:34%;border-right:0;border-radius:18% 0 0 18%}',
-    '.gk-cross b[data-d=right]{right:0;top:33%;width:35%;height:34%;border-left:0;border-radius:0 18% 18% 0}',
-    '.gk-cross em{left:33%;top:33%;width:34%;height:34%;border:0;background:radial-gradient(circle,#716aa8 0,#716aa8 28%,#8a82c4 32%)}',
-    '.gk-cross b::after{content:"";position:absolute;left:50%;top:50%;border:6px solid transparent;opacity:.45}',
-    '.gk-cross b[data-d=up]::after{margin:-10px 0 0 -6px;border-bottom-color:#231f45;border-top:0}',
-    '.gk-cross b[data-d=down]::after{margin:2px 0 0 -6px;border-top-color:#231f45;border-bottom:0}',
-    '.gk-cross b[data-d=left]::after{margin:-6px 0 0 -10px;border-right-color:#231f45;border-left:0}',
-    '.gk-cross b[data-d=right]::after{margin:-6px 0 0 2px;border-left-color:#231f45;border-right:0}',
-    '.gk-stick.d-up{--rx:8deg}.gk-stick.d-down{--rx:-8deg}.gk-stick.d-left{--ry:-8deg}.gk-stick.d-right{--ry:8deg}',
-    '.gk-stick.d-up b[data-d=up],.gk-stick.d-down b[data-d=down],.gk-stick.d-left b[data-d=left],.gk-stick.d-right b[data-d=right]{background:linear-gradient(#e6dcf5,#cfc6ee)}',
-    '.gk-stick.full.d-up b[data-d=up],.gk-stick.full.d-down b[data-d=down],.gk-stick.full.d-left b[data-d=left],.gk-stick.full.d-right b[data-d=right]{background:#fff4e0}',
+    '.gk-tip{position:absolute;left:8%;top:8%;width:84%;height:84%;' +
+      'filter:drop-shadow(2px 0 0 #231f45) drop-shadow(-2px 0 0 #231f45) drop-shadow(0 2px 0 #231f45) drop-shadow(0 -2px 0 #231f45) drop-shadow(0 6px 0 #15122b) drop-shadow(0 4px 5px rgba(0,0,0,.4));' +
+      'transform:perspective(220px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .07s ease-out}',
+    '.gk-cross{position:absolute;left:0;top:0;width:100%;height:100%;background:linear-gradient(#a59ed6,#8a82c4 55%,#7972b4);' +
+      'clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%)}',
+    '.gk-cross em{position:absolute;left:41%;top:41%;width:18%;height:18%;border-radius:50%;background:#716aa8;box-shadow:inset 0 2px 0 rgba(35,31,69,.35)}',
+    '.gk-cross b{position:absolute;border:6px solid transparent;opacity:.4}',
+    '.gk-cross b[data-d=up]{left:50%;top:9%;margin-left:-6px;border-bottom-color:#231f45;border-top:0}',
+    '.gk-cross b[data-d=down]{left:50%;bottom:9%;margin-left:-6px;border-top-color:#231f45;border-bottom:0}',
+    '.gk-cross b[data-d=left]{top:50%;left:9%;margin-top:-6px;border-right-color:#231f45;border-left:0}',
+    '.gk-cross b[data-d=right]{top:50%;right:9%;margin-top:-6px;border-left-color:#231f45;border-right:0}',
+    '.gk-cross s{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity .07s}',                      // the shade on the side that is down
+    '.gk-stick.d-up{--rx:15deg}.gk-stick.d-down{--rx:-15deg}.gk-stick.d-left{--ry:-15deg}.gk-stick.d-right{--ry:15deg}',
+    '.gk-stick.d-up s[data-d=up],.gk-stick.d-down s[data-d=down],.gk-stick.d-left s[data-d=left],.gk-stick.d-right s[data-d=right]{opacity:1}',
+    's[data-d=up]{background:linear-gradient(rgba(35,31,69,.38),rgba(35,31,69,0) 45%)}',
+    's[data-d=down]{background:linear-gradient(0deg,rgba(35,31,69,.38),rgba(35,31,69,0) 45%)}',
+    's[data-d=left]{background:linear-gradient(90deg,rgba(35,31,69,.38),rgba(35,31,69,0) 45%)}',
+    's[data-d=right]{background:linear-gradient(270deg,rgba(35,31,69,.38),rgba(35,31,69,0) 45%)}',
     /* the ghost of the thumb stick: nothing until the thumb is down, then a faint ring and knob under it */
     '.gk-stick u,.gk-stick i{position:absolute;left:50%;top:50%;border-radius:50%;box-sizing:border-box;opacity:0;transition:opacity .12s}',
     '.gk-stick u{width:76%;height:76%;margin:-38% 0 0 -38%;border:2px dashed #fff4e0}',
@@ -86,7 +89,7 @@
 
   const pad = document.createElement('div'); pad.id = 'gk-pad';
   pad.innerHTML =
-    '<div class="gk-c gk-stick" data-k="dpad"><div class="gk-cross"><b data-d="up"></b><b data-d="down"></b><b data-d="left"></b><b data-d="right"></b><em></em></div><u></u><i></i></div>' +
+    '<div class="gk-c gk-stick" data-k="dpad"><div class="gk-tip"><div class="gk-cross"><s data-d="up"></s><s data-d="down"></s><s data-d="left"></s><s data-d="right"></s><b data-d="up"></b><b data-d="down"></b><b data-d="left"></b><b data-d="right"></b><em></em></div></div><u></u><i></i></div>' +
     '<div class="gk-c gk-btn gk-round" data-k="b">B</div><div class="gk-c gk-btn gk-round" data-k="a">A</div>' +
     '<div class="gk-c gk-btn gk-pill" data-k="start">MENU</div>' +
     '<div id="gk-gear" title="Arrange the controls">&#9881;</div>' +
@@ -108,6 +111,9 @@
       el.style.left = (p.x * W) + 'px'; el.style.top = (p.y * H) + 'px';
       el.style.width = size + 'px'; el.style.height = (k === 'start' ? Math.round(size * 0.5) : size) + 'px';
       if (k === 'a' || k === 'b') el.style.fontSize = Math.round(size * 0.4) + 'px';
+      /* upright: nothing may sit on top of the game's screen. On a short window (a phone with its browser bars showing, or the
+         game inside another page) a control that would cover the screen is moved down to just below it. */
+      if (m === 'portrait') { const hh = k === 'start' ? Math.round(size * 0.5) : size, top = p.y * H - hh / 2, floor = Math.floor(h) + 8; if (top < floor) el.style.top = Math.min(H - hh / 2 - 2, floor + hh / 2) + 'px'; }
     });
   }
   addEventListener('resize', layout);                 // runs after core.js has sized the screen, so this wins
