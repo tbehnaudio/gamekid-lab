@@ -1,0 +1,2043 @@
+{
+"note": "Zones for the sets and arenas on the real islands. Longitude, latitude. Blocked out by hand over satellite pictures and clipped to set_outlines.json; see SET_RESEARCH.md section 9. trust: mapped > reported > fan-located > best guess > rumour > not checked.",
+"not_placed": [
+"Exile (Survivor 50 had one; where is not said)",
+"The journey islands of the last few seasons",
+"Where the Sanctuary was in the last few seasons",
+"Where on each camp beach the shelter stood (pictures are too soft to show it)"
+],
+"zones": [
+{
+"id": "tavua_ne_camp",
+"island": "tavua",
+"name": "North-east beach camp",
+"kind": "camp",
+"trust": "fan-located",
+"why": "Survivor 50: Cila. The curved beach on the north-east shore.",
+"play": "Tribe lives here. Shelter, fire, well, tree mail. The edge of this patch is as far as a player may walk.",
+"at": [
+177.09595,
+-17.61633
+],
+"size_m": [
+472,
+317
+],
+"area_m2": 47018,
+"shape": [
+[
+177.0993,
+-17.61703
+],
+[
+177.09897,
+-17.61749
+],
+[
+177.09865,
+-17.61778
+],
+[
+177.09713,
+-17.6175
+],
+[
+177.09685,
+-17.61741
+],
+[
+177.09559,
+-17.6167
+],
+[
+177.09484,
+-17.61601
+],
+[
+177.09492,
+-17.61541
+],
+[
+177.09513,
+-17.61492
+],
+[
+177.0952,
+-17.61513
+],
+[
+177.0961,
+-17.616
+],
+[
+177.0973,
+-17.61666
+]
+]
+},
+{
+"id": "tavua_ne_crew",
+"island": "tavua",
+"name": "North-east beach camp: camera camp",
+"kind": "crew",
+"trust": "best guess",
+"why": "Reported that the crew patch is down a path the tribe may not take. Nobody has published where. Put behind the beach.",
+"play": "Off limits to players. A sign on the path.",
+"at": [
+177.09538,
+-17.61711
+],
+"size_m": [
+227,
+198
+],
+"area_m2": 22375,
+"shape": [
+[
+177.09461,
+-17.61612
+],
+[
+177.09468,
+-17.61605
+],
+[
+177.09477,
+-17.61607
+],
+[
+177.09553,
+-17.61678
+],
+[
+177.09663,
+-17.61739
+],
+[
+177.09665,
+-17.61753
+],
+[
+177.0963,
+-17.61775
+],
+[
+177.09588,
+-17.61784
+],
+[
+177.09546,
+-17.6178
+],
+[
+177.09502,
+-17.61759
+],
+[
+177.09473,
+-17.6173
+],
+[
+177.09455,
+-17.61692
+],
+[
+177.09451,
+-17.61651
+]
+]
+},
+{
+"id": "tavua_ne_landing",
+"island": "tavua",
+"name": "North-east beach camp: boat landing",
+"kind": "landing",
+"trust": "mapped",
+"why": "OpenStreetMap has a pier here.",
+"play": "The boat to challenges and Tribal leaves from here.",
+"at": [
+177.0971,
+-17.61593
+],
+"size_m": [
+44,
+44
+],
+"area_m2": 1369,
+"shape": [
+[
+177.09731,
+-17.616
+],
+[
+177.09725,
+-17.61614
+],
+[
+177.0971,
+-17.6162
+],
+[
+177.09695,
+-17.61614
+],
+[
+177.09689,
+-17.616
+],
+[
+177.09695,
+-17.61586
+],
+[
+177.0971,
+-17.6158
+],
+[
+177.09725,
+-17.61586
+]
+]
+},
+{
+"id": "tavua_se_camp",
+"island": "tavua",
+"name": "South-east beach camp",
+"kind": "camp",
+"trust": "fan-located",
+"why": "Survivor 50: Kalo. The long beach on the south-east shore.",
+"play": "Tribe lives here. Shelter, fire, well, tree mail. The edge of this patch is as far as a player may walk.",
+"at": [
+177.09798,
+-17.62065
+],
+"size_m": [
+359,
+525
+],
+"area_m2": 53197,
+"shape": [
+[
+177.09664,
+-17.62324
+],
+[
+177.09607,
+-17.62258
+],
+[
+177.09686,
+-17.6217
+],
+[
+177.09828,
+-17.61924
+],
+[
+177.09856,
+-17.61849
+],
+[
+177.09945,
+-17.61865
+],
+[
+177.0991,
+-17.6196
+],
+[
+177.0976,
+-17.62219
+]
+]
+},
+{
+"id": "tavua_se_crew",
+"island": "tavua",
+"name": "South-east beach camp: camera camp",
+"kind": "crew",
+"trust": "best guess",
+"why": "Reported that the crew patch is down a path the tribe may not take. Nobody has published where. Put behind the beach.",
+"play": "Off limits to players. A sign on the path.",
+"at": [
+177.09634,
+-17.62121
+],
+"size_m": [
+240,
+292
+],
+"area_m2": 35767,
+"shape": [
+[
+177.09547,
+-17.62144
+],
+[
+177.09582,
+-17.62098
+],
+[
+177.09653,
+-17.61978
+],
+[
+177.09711,
+-17.61971
+],
+[
+177.09741,
+-17.61976
+],
+[
+177.09772,
+-17.61989
+],
+[
+177.09773,
+-17.62001
+],
+[
+177.09679,
+-17.62163
+],
+[
+177.09615,
+-17.62235
+],
+[
+177.09601,
+-17.62235
+],
+[
+177.09576,
+-17.6221
+],
+[
+177.09557,
+-17.62178
+]
+]
+},
+{
+"id": "tavua_se_landing",
+"island": "tavua",
+"name": "South-east beach camp: boat landing",
+"kind": "landing",
+"trust": "mapped",
+"why": "OpenStreetMap has a pier here.",
+"play": "The boat to challenges and Tribal leaves from here.",
+"at": [
+177.0982,
+-17.62193
+],
+"size_m": [
+44,
+44
+],
+"area_m2": 1369,
+"shape": [
+[
+177.09841,
+-17.622
+],
+[
+177.09835,
+-17.62214
+],
+[
+177.0982,
+-17.6222
+],
+[
+177.09805,
+-17.62214
+],
+[
+177.09799,
+-17.622
+],
+[
+177.09805,
+-17.62186
+],
+[
+177.0982,
+-17.6218
+],
+[
+177.09835,
+-17.62186
+]
+]
+},
+{
+"id": "tavua_village",
+"island": "tavua",
+"name": "West shore settlement",
+"kind": "local",
+"trust": "mapped",
+"why": "115 buildings on the map. Not part of the show.",
+"play": "Not in play. A wall of bush, or left off.",
+"at": [
+177.0874,
+-17.61522
+],
+"size_m": [
+340,
+442
+],
+"area_m2": 140568,
+"shape": [
+[
+177.089,
+-17.6124
+],
+[
+177.089,
+-17.6164
+],
+[
+177.0858,
+-17.6164
+],
+[
+177.0858,
+-17.61403
+],
+[
+177.0862,
+-17.61326
+],
+[
+177.08695,
+-17.6124
+]
+]
+},
+{
+"id": "tavua_bush",
+"island": "tavua",
+"name": "The bush between the camps",
+"kind": "wild",
+"trust": "reported",
+"why": "Reported: thick jungle keeps the two tribes apart.",
+"play": "Too thick to cross. A good place to hide things at its edge.",
+"at": [
+177.0962,
+-17.61899
+],
+"size_m": [
+418,
+354
+],
+"area_m2": 102033,
+"shape": [
+[
+177.09703,
+-17.61748
+],
+[
+177.09775,
+-17.61762
+],
+[
+177.09807,
+-17.61819
+],
+[
+177.09816,
+-17.61855
+],
+[
+177.09816,
+-17.61905
+],
+[
+177.09807,
+-17.61941
+],
+[
+177.09791,
+-17.61975
+],
+[
+177.09781,
+-17.6199
+],
+[
+177.09721,
+-17.61969
+],
+[
+177.09659,
+-17.61973
+],
+[
+177.0963,
+-17.61984
+],
+[
+177.09596,
+-17.62006
+],
+[
+177.09574,
+-17.62028
+],
+[
+177.09555,
+-17.62059
+],
+[
+177.09521,
+-17.62044
+],
+[
+177.09489,
+-17.62023
+],
+[
+177.09463,
+-17.61996
+],
+[
+177.09442,
+-17.61964
+],
+[
+177.09429,
+-17.61929
+],
+[
+177.09422,
+-17.61892
+],
+[
+177.09424,
+-17.61855
+],
+[
+177.09433,
+-17.61819
+],
+[
+177.09449,
+-17.61785
+],
+[
+177.09482,
+-17.61744
+],
+[
+177.0953,
+-17.61777
+],
+[
+177.0958,
+-17.61787
+],
+[
+177.09638,
+-17.61774
+],
+[
+177.09683,
+-17.61739
+]
+]
+},
+{
+"id": "monuriki_camp",
+"island": "monuriki",
+"name": "South-west beach camp",
+"kind": "camp",
+"trust": "fan-located",
+"why": "Survivor 50: Vatu. Season 39: Lairo. Season 38: Manu. The long beach facing the reef flat.",
+"play": "Tribe lives here. Shelter, fire, well, tree mail. The edge of this patch is as far as a player may walk.",
+"at": [
+177.03071,
+-17.61048
+],
+"size_m": [
+455,
+308
+],
+"area_m2": 49102,
+"shape": [
+[
+177.03397,
+-17.61112
+],
+[
+177.03389,
+-17.61164
+],
+[
+177.03376,
+-17.61198
+],
+[
+177.03359,
+-17.6119
+],
+[
+177.03262,
+-17.6119
+],
+[
+177.03184,
+-17.6117
+],
+[
+177.03047,
+-17.61084
+],
+[
+177.02968,
+-17.61068
+],
+[
+177.03007,
+-17.61029
+],
+[
+177.03029,
+-17.60981
+],
+[
+177.0302,
+-17.6097
+],
+[
+177.03048,
+-17.60945
+],
+[
+177.03093,
+-17.6092
+],
+[
+177.03108,
+-17.60941
+],
+[
+177.03117,
+-17.60965
+],
+[
+177.03118,
+-17.60991
+],
+[
+177.03109,
+-17.6102
+],
+[
+177.03221,
+-17.61091
+],
+[
+177.03274,
+-17.61104
+],
+[
+177.03375,
+-17.61106
+]
+]
+},
+{
+"id": "monuriki_crew",
+"island": "monuriki",
+"name": "South-west beach camp: camera camp",
+"kind": "crew",
+"trust": "best guess",
+"why": "Reported that the crew patch is down a path the tribe may not take. Nobody has published where. Put behind the beach.",
+"play": "Off limits to players. A sign on the path.",
+"at": [
+177.03232,
+-17.60998
+],
+"size_m": [
+231,
+230
+],
+"area_m2": 39276,
+"shape": [
+[
+177.03128,
+-17.60973
+],
+[
+177.03121,
+-17.60936
+],
+[
+177.03142,
+-17.60914
+],
+[
+177.03189,
+-17.6089
+],
+[
+177.03235,
+-17.60887
+],
+[
+177.03279,
+-17.60901
+],
+[
+177.0331,
+-17.60925
+],
+[
+177.0333,
+-17.60957
+],
+[
+177.03326,
+-17.60975
+],
+[
+177.03338,
+-17.60989
+],
+[
+177.03339,
+-17.61008
+],
+[
+177.03324,
+-17.61057
+],
+[
+177.03285,
+-17.61095
+],
+[
+177.03224,
+-17.61082
+],
+[
+177.03125,
+-17.61019
+]
+]
+},
+{
+"id": "monuriki_landing",
+"island": "monuriki",
+"name": "South-west beach camp: boat landing",
+"kind": "landing",
+"trust": "best guess",
+"why": "No pier is mapped. Put where the reef flat is narrowest.",
+"play": "The boat to challenges and Tribal leaves from here.",
+"at": [
+177.0339,
+-17.61163
+],
+"size_m": [
+44,
+44
+],
+"area_m2": 1369,
+"shape": [
+[
+177.03411,
+-17.6117
+],
+[
+177.03405,
+-17.61184
+],
+[
+177.0339,
+-17.6119
+],
+[
+177.03375,
+-17.61184
+],
+[
+177.03369,
+-17.6117
+],
+[
+177.03375,
+-17.61156
+],
+[
+177.0339,
+-17.6115
+],
+[
+177.03405,
+-17.61156
+]
+]
+},
+{
+"id": "monuriki_point",
+"island": "monuriki",
+"name": "East sand point",
+"kind": "marooning",
+"trust": "fan-located",
+"why": "The film beach. Season 33 marooning, and the walk with torches. Tours land here; two shelters are mapped.",
+"play": "Opening scene. Torch walk cut scene.",
+"at": [
+177.03862,
+-17.60899
+],
+"size_m": [
+335,
+257
+],
+"area_m2": 43416,
+"shape": [
+[
+177.03778,
+-17.61016
+],
+[
+177.03738,
+-17.60961
+],
+[
+177.03726,
+-17.60921
+],
+[
+177.03725,
+-17.60904
+],
+[
+177.0373,
+-17.60902
+],
+[
+177.03725,
+-17.60897
+],
+[
+177.03738,
+-17.60839
+],
+[
+177.03753,
+-17.60812
+],
+[
+177.03778,
+-17.60784
+],
+[
+177.03825,
+-17.60826
+],
+[
+177.03981,
+-17.60885
+],
+[
+177.04041,
+-17.60939
+],
+[
+177.04028,
+-17.60949
+],
+[
+177.03931,
+-17.60946
+],
+[
+177.03872,
+-17.60986
+],
+[
+177.03788,
+-17.61005
+]
+]
+},
+{
+"id": "monu_east",
+"island": "monu",
+"name": "Long east beach",
+"kind": "twist",
+"trust": "rumour",
+"why": "Rumour: Ghost Island was on Monu. A fan thinks Island of the Idols was too. Nobody has landed to check.",
+"play": "A journey or twist island.",
+"at": [
+177.04583,
+-17.59587
+],
+"size_m": [
+232,
+634
+],
+"area_m2": 55061,
+"shape": [
+[
+177.04617,
+-17.59798
+],
+[
+177.04543,
+-17.59789
+],
+[
+177.04548,
+-17.59755
+],
+[
+177.04529,
+-17.5973
+],
+[
+177.04521,
+-17.59703
+],
+[
+177.0457,
+-17.59475
+],
+[
+177.04555,
+-17.59373
+],
+[
+177.04535,
+-17.59336
+],
+[
+177.04427,
+-17.59266
+],
+[
+177.04499,
+-17.59225
+],
+[
+177.04569,
+-17.59271
+],
+[
+177.04583,
+-17.59267
+],
+[
+177.04614,
+-17.59297
+],
+[
+177.04607,
+-17.59314
+],
+[
+177.04628,
+-17.59349
+],
+[
+177.04646,
+-17.59478
+],
+[
+177.04596,
+-17.59697
+],
+[
+177.04628,
+-17.59735
+]
+]
+},
+{
+"id": "yadua",
+"island": "yadua",
+"name": "Yadua (Nautanivono)",
+"kind": "twist",
+"trust": "fan-located",
+"why": "Edge of Extinction, seasons 38 and 40: two sources agree. Also a marooning and challenge beach on Tom's map.",
+"play": "Edge of Extinction, or Exile.",
+"at": [
+177.12714,
+-17.62808
+],
+"size_m": [
+346,
+504
+],
+"area_m2": 106565,
+"shape": [
+[
+177.12595,
+-17.63038
+],
+[
+177.12561,
+-17.63038
+],
+[
+177.12544,
+-17.63015
+],
+[
+177.1257,
+-17.62944
+],
+[
+177.1255,
+-17.62899
+],
+[
+177.12561,
+-17.6289
+],
+[
+177.12582,
+-17.62907
+],
+[
+177.12602,
+-17.62888
+],
+[
+177.1257,
+-17.62863
+],
+[
+177.12584,
+-17.62836
+],
+[
+177.12578,
+-17.628
+],
+[
+177.12611,
+-17.62759
+],
+[
+177.1263,
+-17.62769
+],
+[
+177.12628,
+-17.6275
+],
+[
+177.12647,
+-17.62735
+],
+[
+177.12615,
+-17.62682
+],
+[
+177.12615,
+-17.62654
+],
+[
+177.12622,
+-17.62648
+],
+[
+177.1264,
+-17.62673
+],
+[
+177.12683,
+-17.62639
+],
+[
+177.12716,
+-17.62587
+],
+[
+177.12763,
+-17.62592
+],
+[
+177.12782,
+-17.62582
+],
+[
+177.12825,
+-17.62642
+],
+[
+177.12814,
+-17.62652
+],
+[
+177.12821,
+-17.62663
+],
+[
+177.12838,
+-17.62657
+],
+[
+177.12834,
+-17.62638
+],
+[
+177.12854,
+-17.62647
+],
+[
+177.1283,
+-17.62692
+],
+[
+177.12854,
+-17.62702
+],
+[
+177.12843,
+-17.62803
+],
+[
+177.12854,
+-17.62813
+],
+[
+177.12846,
+-17.62836
+],
+[
+177.1287,
+-17.62856
+],
+[
+177.1287,
+-17.62883
+],
+[
+177.12826,
+-17.62928
+],
+[
+177.12763,
+-17.6296
+],
+[
+177.12679,
+-17.6298
+],
+[
+177.12635,
+-17.62973
+],
+[
+177.12644,
+-17.63004
+]
+]
+},
+{
+"id": "mana_closed",
+"island": "mana",
+"name": "The closed east side",
+"kind": "closed",
+"trust": "reported",
+"why": "Reported: the east end holds the challenge areas and Tribal, and is shut while the show shoots. The line is from Tom's map.",
+"play": "Players only come here by boat, for a challenge or Tribal.",
+"at": [
+177.11259,
+-17.67595
+],
+"size_m": [
+1005,
+1265
+],
+"area_m2": 473422,
+"shape": [
+[
+177.1103,
+-17.6747
+],
+[
+177.1087,
+-17.6747
+],
+[
+177.1087,
+-17.67089
+],
+[
+177.10913,
+-17.67054
+],
+[
+177.10957,
+-17.67109
+],
+[
+177.10974,
+-17.67191
+],
+[
+177.11076,
+-17.67289
+],
+[
+177.11161,
+-17.67338
+],
+[
+177.11722,
+-17.67779
+],
+[
+177.1179,
+-17.67877
+],
+[
+177.11817,
+-17.67992
+],
+[
+177.1179,
+-17.68106
+],
+[
+177.11739,
+-17.68172
+],
+[
+177.11647,
+-17.68198
+],
+[
+177.11586,
+-17.68172
+],
+[
+177.11501,
+-17.68057
+],
+[
+177.11144,
+-17.67812
+],
+[
+177.1103,
+-17.67721
+]
+]
+},
+{
+"id": "mana_tribal",
+"island": "mana",
+"name": "Tribal Council (south-east tip)",
+"kind": "tribal",
+"trust": "fan-located",
+"why": "A local guide: built at one tip one year, the other point the next. The picture shows cleared plots here.",
+"play": "Tribal Council.",
+"at": [
+177.1166,
+-17.6808
+],
+"size_m": [
+210,
+210
+],
+"area_m2": 33753,
+"shape": [
+[
+177.11759,
+-17.68086
+],
+[
+177.11749,
+-17.68122
+],
+[
+177.11725,
+-17.68151
+],
+[
+177.11692,
+-17.6817
+],
+[
+177.11654,
+-17.68175
+],
+[
+177.11616,
+-17.68165
+],
+[
+177.11586,
+-17.68143
+],
+[
+177.11566,
+-17.68111
+],
+[
+177.11561,
+-17.68074
+],
+[
+177.11571,
+-17.68038
+],
+[
+177.11595,
+-17.68009
+],
+[
+177.11628,
+-17.6799
+],
+[
+177.11666,
+-17.67985
+],
+[
+177.11704,
+-17.67995
+],
+[
+177.11734,
+-17.68017
+],
+[
+177.11754,
+-17.68049
+]
+]
+},
+{
+"id": "mana_tribal_alt",
+"island": "mana",
+"name": "Tribal Council (east point, other years)",
+"kind": "tribal",
+"trust": "fan-located",
+"why": "The other point, from the same guide. Spot is from Tom's map.",
+"play": "Spare set: a second Tribal, or the final Tribal.",
+"at": [
+177.11642,
+-17.67765
+],
+"size_m": [
+161,
+152
+],
+"area_m2": 13864,
+"shape": [
+[
+177.11727,
+-17.6779
+],
+[
+177.11702,
+-17.6781
+],
+[
+177.11671,
+-17.67821
+],
+[
+177.11638,
+-17.67819
+],
+[
+177.11608,
+-17.67805
+],
+[
+177.11587,
+-17.67781
+],
+[
+177.11576,
+-17.67751
+],
+[
+177.11578,
+-17.67719
+],
+[
+177.11593,
+-17.6769
+],
+[
+177.116,
+-17.67683
+],
+[
+177.11722,
+-17.67779
+]
+]
+},
+{
+"id": "mana_field",
+"island": "mana",
+"name": "Challenge field",
+"kind": "arena",
+"trust": "fan-located",
+"why": "A field with two dug-out hollows, beside the challenge beach. The picture shows open grass with bare ground here.",
+"play": "Land challenges.",
+"at": [
+177.11347,
+-17.67637
+],
+"size_m": [
+361,
+276
+],
+"area_m2": 68996,
+"shape": [
+[
+177.11481,
+-17.6782
+],
+[
+177.11451,
+-17.67787
+],
+[
+177.11422,
+-17.67767
+],
+[
+177.11354,
+-17.67745
+],
+[
+177.11282,
+-17.6775
+],
+[
+177.1122,
+-17.67779
+],
+[
+177.1122,
+-17.6757
+],
+[
+177.11389,
+-17.6757
+],
+[
+177.1156,
+-17.67704
+],
+[
+177.1156,
+-17.6782
+]
+]
+},
+{
+"id": "mana_beach",
+"island": "mana",
+"name": "Challenge beach",
+"kind": "arena",
+"trust": "fan-located",
+"why": "Many beach challenges were on one beach beside the field. A pier is mapped on it.",
+"play": "Beach and shallow-water challenges. Tribes land at the pier.",
+"at": [
+177.11279,
+-17.67921
+],
+"size_m": [
+355,
+321
+],
+"area_m2": 58154,
+"shape": [
+[
+177.11491,
+-17.67984
+],
+[
+177.11461,
+-17.6803
+],
+[
+177.11436,
+-17.68053
+],
+[
+177.11397,
+-17.68075
+],
+[
+177.11363,
+-17.68084
+],
+[
+177.11157,
+-17.67943
+],
+[
+177.11157,
+-17.67898
+],
+[
+177.11174,
+-17.67846
+],
+[
+177.11215,
+-17.67794
+]
+]
+},
+{
+"id": "mana_reef",
+"island": "mana",
+"name": "Butterfly Reef",
+"kind": "arena",
+"trust": "fan-located",
+"why": "Off the north-east shore; took many shallow-water challenges.",
+"play": "Water challenges.",
+"at": [
+177.116,
+-17.6727
+],
+"size_m": [
+399,
+399
+],
+"area_m2": 122459,
+"shape": [
+[
+177.11788,
+-17.67282
+],
+[
+177.11769,
+-17.6735
+],
+[
+177.11724,
+-17.67406
+],
+[
+177.11661,
+-17.67441
+],
+[
+177.11588,
+-17.6745
+],
+[
+177.11517,
+-17.67432
+],
+[
+177.11458,
+-17.67389
+],
+[
+177.11422,
+-17.67328
+],
+[
+177.11412,
+-17.67258
+],
+[
+177.11431,
+-17.6719
+],
+[
+177.11476,
+-17.67134
+],
+[
+177.11539,
+-17.67099
+],
+[
+177.11612,
+-17.6709
+],
+[
+177.11683,
+-17.67108
+],
+[
+177.11742,
+-17.67151
+],
+[
+177.11778,
+-17.67212
+]
+]
+},
+{
+"id": "mana_pier_n",
+"island": "mana",
+"name": "North pier",
+"kind": "landing",
+"trust": "mapped",
+"why": "OpenStreetMap has a pier here, inside the closed side.",
+"play": "Crew boats.",
+"at": [
+177.11044,
+-17.672
+],
+"size_m": [
+120,
+167
+],
+"area_m2": 4871,
+"shape": [
+[
+177.10987,
+-17.67258
+],
+[
+177.11085,
+-17.67125
+],
+[
+177.11095,
+-17.67126
+],
+[
+177.111,
+-17.67143
+],
+[
+177.11009,
+-17.67272
+],
+[
+177.10993,
+-17.67275
+],
+[
+177.10986,
+-17.67268
+]
+]
+},
+{
+"id": "mana_base",
+"island": "mana",
+"name": "Resort: crew base",
+"kind": "base",
+"trust": "reported",
+"why": "176 buildings on the map. The crew lives and works out of the resort.",
+"play": "Not in play. Could be the host's home screen.",
+"at": [
+177.105,
+-17.67335
+],
+"size_m": [
+679,
+415
+],
+"area_m2": 234527,
+"shape": [
+[
+177.1082,
+-17.6749
+],
+[
+177.10417,
+-17.6749
+],
+[
+177.10396,
+-17.67485
+],
+[
+177.10226,
+-17.67479
+],
+[
+177.1018,
+-17.67488
+],
+[
+177.1018,
+-17.67115
+],
+[
+177.10209,
+-17.67158
+],
+[
+177.10362,
+-17.67191
+],
+[
+177.106,
+-17.67184
+],
+[
+177.10787,
+-17.67158
+],
+[
+177.1082,
+-17.67131
+]
+]
+},
+{
+"id": "mana_village",
+"island": "mana",
+"name": "Village",
+"kind": "local",
+"trust": "mapped",
+"why": "137 buildings on the map. Not part of the show.",
+"play": "Not in play.",
+"at": [
+177.10946,
+-17.67616
+],
+"size_m": [
+424,
+235
+],
+"area_m2": 48651,
+"shape": [
+[
+177.1102,
+-17.675
+],
+[
+177.1102,
+-17.67713
+],
+[
+177.1094,
+-17.67649
+],
+[
+177.10804,
+-17.67583
+],
+[
+177.1062,
+-17.67539
+],
+[
+177.1062,
+-17.675
+]
+]
+},
+{
+"id": "mana_airstrip",
+"island": "mana",
+"name": "Airstrip",
+"kind": "base",
+"trust": "mapped",
+"why": "Mana Island Airport, on the map.",
+"play": "Not in play.",
+"at": [
+177.09837,
+-17.67266
+],
+"size_m": [
+433,
+479
+],
+"area_m2": 27046,
+"shape": [
+[
+177.10035,
+-17.6745
+],
+[
+177.10041,
+-17.67464
+],
+[
+177.10034,
+-17.67478
+],
+[
+177.10019,
+-17.67483
+],
+[
+177.10005,
+-17.67476
+],
+[
+177.09638,
+-17.67083
+],
+[
+177.09632,
+-17.67069
+],
+[
+177.09639,
+-17.67055
+],
+[
+177.09654,
+-17.6705
+],
+[
+177.09668,
+-17.67057
+]
+]
+},
+{
+"id": "mana_stations",
+"island": "mana",
+"name": "Endurance stations (north-west shore)",
+"kind": "arena",
+"trust": "not checked",
+"why": "On Tom's map. Research has not found a source yet.",
+"play": "Endurance challenges, if it holds up.",
+"at": [
+177.09831,
+-17.67085
+],
+"size_m": [
+224,
+119
+],
+"area_m2": 13624,
+"shape": [
+[
+177.09948,
+-17.67094
+],
+[
+177.09919,
+-17.67126
+],
+[
+177.09886,
+-17.67143
+],
+[
+177.09762,
+-17.67108
+],
+[
+177.09743,
+-17.67075
+],
+[
+177.09737,
+-17.67035
+]
+]
+},
+{
+"id": "mana_sanctuary",
+"island": "mana",
+"name": "The Sanctuary",
+"kind": "reward",
+"trust": "not checked",
+"why": "On Tom's map. Research has not found a source yet.",
+"play": "Reward meals.",
+"at": [
+177.09763,
+-17.67551
+],
+"size_m": [
+233,
+199
+],
+"area_m2": 37559,
+"shape": [
+[
+177.0962,
+-17.6742
+],
+[
+177.0984,
+-17.6742
+],
+[
+177.0984,
+-17.676
+],
+[
+177.09706,
+-17.676
+],
+[
+177.09665,
+-17.67501
+],
+[
+177.0962,
+-17.67452
+]
+]
+},
+{
+"id": "mana_guard_1",
+"island": "mana",
+"name": "Guard hut",
+"kind": "guard",
+"trust": "best guess",
+"why": "Reported: guard huts stand around the closed side. Exact spots are not published; put on the line.",
+"play": "The edge of the world for anyone on foot.",
+"at": [
+177.1089,
+-17.67116
+],
+"size_m": [
+28,
+28
+],
+"area_m2": 554,
+"shape": [
+[
+177.10903,
+-17.6712
+],
+[
+177.10899,
+-17.67129
+],
+[
+177.1089,
+-17.67133
+],
+[
+177.10881,
+-17.67129
+],
+[
+177.10877,
+-17.6712
+],
+[
+177.10881,
+-17.67111
+],
+[
+177.1089,
+-17.67107
+],
+[
+177.10899,
+-17.67111
+]
+]
+},
+{
+"id": "mana_guard_2",
+"island": "mana",
+"name": "Guard hut",
+"kind": "guard",
+"trust": "best guess",
+"why": "Reported: guard huts stand around the closed side. Exact spots are not published; put on the line.",
+"play": "The edge of the world for anyone on foot.",
+"at": [
+177.109,
+-17.67446
+],
+"size_m": [
+28,
+28
+],
+"area_m2": 554,
+"shape": [
+[
+177.10913,
+-17.6745
+],
+[
+177.10909,
+-17.67459
+],
+[
+177.109,
+-17.67463
+],
+[
+177.10891,
+-17.67459
+],
+[
+177.10887,
+-17.6745
+],
+[
+177.10891,
+-17.67441
+],
+[
+177.109,
+-17.67437
+],
+[
+177.10909,
+-17.67441
+]
+]
+},
+{
+"id": "mana_guard_3",
+"island": "mana",
+"name": "Guard hut",
+"kind": "guard",
+"trust": "best guess",
+"why": "Reported: guard huts stand around the closed side. Exact spots are not published; put on the line.",
+"play": "The edge of the world for anyone on foot.",
+"at": [
+177.1104,
+-17.67766
+],
+"size_m": [
+28,
+28
+],
+"area_m2": 554,
+"shape": [
+[
+177.11053,
+-17.6777
+],
+[
+177.11049,
+-17.67779
+],
+[
+177.1104,
+-17.67783
+],
+[
+177.11031,
+-17.67779
+],
+[
+177.11027,
+-17.6777
+],
+[
+177.11031,
+-17.67761
+],
+[
+177.1104,
+-17.67757
+],
+[
+177.11049,
+-17.67761
+]
+]
+}
+]
+}

@@ -249,10 +249,65 @@ Looked at a satellite picture of the island (Esri World Imagery, about 3 m to a 
 ## 8. Next for pass 2
 
 1. Monuriki: done (see section 4). Redraw its outline to the picture.
-2. Outlines: done for six islands (section 2). Next: heights, and the smaller pieces inside each island.
+2. Outlines: done for six islands (section 2). Zones: blocked out (section 9). Next: heights.
 3. Cast and crew posts on social media, and Reddit's location threads: camp by camp, season by season.
 4. Where Exile, the journey islands and the Sanctuary were in the last few seasons.
 5. The Tavua centre point, which sits about 560 m from the published one.
+
+## 9. The zones, blocked out (2026-12-01)
+
+Every set and arena now has a patch of ground: `set_zones.json` (29 zones, longitude and latitude,
+clipped to the shorelines in `set_outlines.json`). Each one carries what it is, how far to trust it, why it is
+there, and what it is for in the game. This table is a reading copy; the file is the one to change.
+
+| Island | Zone | Kind | Trust | Size |
+|---|---|---|---|---|
+| Tavua | North-east beach camp | camp | fan-located | 472 x 317 m |
+| Tavua | North-east beach camp: camera camp | crew | best guess | 227 x 198 m |
+| Tavua | North-east beach camp: boat landing | landing | mapped | 44 x 44 m |
+| Tavua | South-east beach camp | camp | fan-located | 359 x 525 m |
+| Tavua | South-east beach camp: camera camp | crew | best guess | 240 x 292 m |
+| Tavua | South-east beach camp: boat landing | landing | mapped | 44 x 44 m |
+| Tavua | West shore settlement | local | mapped | 340 x 442 m |
+| Tavua | The bush between the camps | wild | reported | 418 x 354 m |
+| Monuriki | South-west beach camp | camp | fan-located | 455 x 308 m |
+| Monuriki | South-west beach camp: camera camp | crew | best guess | 231 x 230 m |
+| Monuriki | South-west beach camp: boat landing | landing | best guess | 44 x 44 m |
+| Monuriki | East sand point | marooning | fan-located | 335 x 257 m |
+| Monu | Long east beach | twist | rumour | 232 x 634 m |
+| Yadua | Yadua (Nautanivono) | twist | fan-located | 346 x 504 m |
+| Mana | The closed east side | closed | reported | 1005 x 1265 m |
+| Mana | Tribal Council (south-east tip) | tribal | fan-located | 210 x 210 m |
+| Mana | Tribal Council (east point, other years) | tribal | fan-located | 161 x 152 m |
+| Mana | Challenge field | arena | fan-located | 361 x 276 m |
+| Mana | Challenge beach | arena | fan-located | 355 x 321 m |
+| Mana | Butterfly Reef | arena | fan-located | 399 x 399 m |
+| Mana | North pier | landing | mapped | 120 x 167 m |
+| Mana | Resort: crew base | base | reported | 679 x 415 m |
+| Mana | Village | local | mapped | 424 x 235 m |
+| Mana | Airstrip | base | mapped | 433 x 479 m |
+| Mana | Endurance stations (north-west shore) | arena | not checked | 224 x 119 m |
+| Mana | The Sanctuary | reward | not checked | 233 x 199 m |
+| Mana | Guard hut | guard | best guess | 28 x 28 m |
+| Mana | Guard hut | guard | best guess | 28 x 28 m |
+| Mana | Guard hut | guard | best guess | 28 x 28 m |
+
+How the patches were drawn:
+- **Camps:** the stretch of beach, and the ground up to 95 m behind it. A real distance for how far a tribe
+  may walk has never been published, so 95 m is a working number.
+- **Camera camps:** behind each camp, 105 to 230 m in from the shore. Best guess. All that is reported is
+  that it is down a path the tribe may not take.
+- **Boat landings:** OpenStreetMap has a pier on both Tavua camp beaches and on Mana's challenge beach. That
+  fits boats coming in there, but nobody has said so. Monuriki has no pier on the map; its landing is a guess.
+- **Mana's east end:** the picture shows open grass with bare ground where Tom's map has the challenge
+  field, and cleared plots at the south-east tip where it has Tribal Council. So those two hold up.
+- **Guard huts:** reported to exist. Put on the closed line, where it meets each shore and in the middle.
+
+Not placed, because nothing says where: exile (Survivor 50 had one; where is not said); the journey islands of the last few seasons; where the Sanctuary was in the last few seasons; where on each camp beach the shelter stood (pictures are too soft to show it).
+
+Known soft spots: the Yadua shoreline sits a little east of the picture; the endurance stations and the
+Sanctuary are from Tom's map with no source yet; the camp patches on Tavua are drawn on a shoreline traced
+by eye, so their edges are good to about 20 m.
 
 ## Sources
 

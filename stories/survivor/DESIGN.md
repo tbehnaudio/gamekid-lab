@@ -271,6 +271,9 @@ What it tells us that the game does not do yet *(Claude's notes, nothing decided
   LIMITS sign with the crew's camera camp behind it. The tribe's area is a beach between two rocky points.
 Tom then said the game should follow this map and be as accurate as it can be, and asked for research to
 fill its blanks. That research, with every source and how far to trust it, is in `SET_RESEARCH.md`.
+The real shorelines are in `set_outlines.json`, and the patch of ground for each set and arena (camps, camera
+camps, boat landings, Tribal Council, challenge field, beach and reef, the twist islands) is in
+`set_zones.json`, each with how far to trust it. Those two files are the one place for them.
 Tom chose to link it for now (2026-12-01). Rebuilding camp from it, or making these islands the world, are
 open.
 
@@ -846,3 +849,5 @@ works as a piece by itself.
 - 2026-12-01: Tom: the game is to use the real set (his set map) instead, as accurately as it can, with the
   schedule, pacing and cut scenes using the real islands and places. Research goes in `SET_RESEARCH.md`.
   Nothing of the world has been rebuilt yet.
+- 2026-12-01: Tom asked for the zones of the sets and arenas to be blocked out on the real islands. They are
+  in `set_zones.json` (see `SET_RESEARCH.md`, section 9). Sizes and edges are working numbers, not decisions.
