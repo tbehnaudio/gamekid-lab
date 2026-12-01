@@ -59,7 +59,8 @@ The Journal has ten entries. Two of them (the Finch family and Maycomb) only app
   - `src/core.js`: drawing, palette, font, input, saving.
   - `src/audio.js`: reed-organ sound effects and the music sequencer.
   - `src/gfx.js`: the registries a story adds its tiles and enemy art to, and the picture lookup for people.
-  - `src/templates.js`: templates (recipes with named parts). The person template, and add-ons any character can wear.
+  - `src/templates.js`: templates (recipes with named parts). The person template, add-ons any character can wear, sizes and footprints.
+  - `src/template_car.js`: a test car template (not loaded by any story): the example for new templates.
   - `src/engine_ui.js`: script runner, fades, toasts, dialogue boxes, list menus, text panels.
   - `src/capture.js`: copy a picture of the screen, or of the last few seconds, to the clipboard.
   - `src/engine_world.js`: tiles, collisions, warps, walking feel, talking/examining, click-or-tap-to-run-there, shift+click teleport.
