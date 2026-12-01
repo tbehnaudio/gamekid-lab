@@ -381,7 +381,8 @@
       else if ((m = /^tile:(.+)$/.exec(t))) add(fw.tiles && fw.tiles[m[1]], '');
       else add(person(String(t).toLowerCase()), String(t).toUpperCase().replace(/^NPC:|^STYLE:/, ''), String(t));
     });
-    if (sc.custom) return { cells: cells.filter(c => c.pic), words };                  // picked by hand: nothing else is guessed
+    if (!sc.custom && !sc.explicit.length && /^.$/.test(sc.fn) && fw.tiles && fw.tiles[sc.fn]) add(fw.tiles[sc.fn], '');           // a tile letter's own examine text
+    if (sc.custom || sc.explicit.length) return { cells: cells.filter(c => c.pic), words };   // picked by hand or listed in the labels file: nothing else is guessed
     const o = /^obj:(\w+) (\d+),(\d+)$/.exec(sc.fn);
     if (o) { const d = defs.find(x => x.map === o[1] && x.x === +o[2] && x.y === +o[3]); add(d ? person(d.id) : tileAt(o[1], +o[2], +o[3]), d ? d.id.toUpperCase() : ''); }
     const npc = data.talkOf && data.talkOf[sc.fn]; if (npc) add(person(npc), npc.toUpperCase(), npc);
