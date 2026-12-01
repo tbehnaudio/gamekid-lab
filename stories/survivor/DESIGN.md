@@ -586,6 +586,88 @@ All of this is on the **Live** tab. All of it is simulated on one device.
 - Without the host page open, the game shows no other players: the host page is what moves them.
 - The rule switches still change nothing in play.
 
+### The schedule runs the show: calendar, timeline, Tribal Council (job 5, Tom, 2026-12-01)
+
+**Tom's decisions, in his words:**
+1. **Calendar view in Setup.** The host builds the schedule day by day on a calendar and puts what goes on each
+   day. It is a new view on the schedule builder that already exists, not a rebuild.
+2. **Today's timeline in the Control room.** The schedule feeds it. Today's event shows its steps in the correct
+   order as a nice clear visual timeline: what is done, what is now, what is next. He presses each step in turn.
+   Each press puts everybody where they need to be (at camp, at the challenge, at Tribal Council). Example week:
+   challenge Monday, free play Tuesday, Tribal Council Friday. He must be able to click through it very fluidly.
+3. **Every event type has its proper order of steps, as the show runs it.** Claude's research decides, not Tom's
+   memory. Each list is kept in one place, one line a step.
+4. **The call is audio only.** Everyone is in the game as their avatar, no faces: the point is being immersed. A
+   step can start the group call for everyone. The Video call button is removed.
+5. **Tribal Council steps**, each started by the host, in the show's order.
+6. **Voting.** He gets a list of the players and taps them in any order he likes. Each tap has the computer walk
+   that player to the voting booth. In the booth the player writes a name on the parchment with a finger, in a
+   pixelated pen, so it stays in theme.
+7. **Reading the votes.** The computer puts the parchments in the standard suspense order for the show: keep the
+   top two tied as long as possible, the deciding vote last. The order is given to him ready. He presses to
+   reveal each one.
+
+**Claude's two proposals, both built (Tom to say if they work):**
+- The player also picks the name from a list after writing it, so the count is certain. A computer cannot count
+  handwriting. The host still sees the real parchment, pen strokes and all.
+- Reading stops at the vote that makes the result certain, as on the show. The rule: stop when the leader has more
+  than anyone else could reach even if every unread vote went to them.
+
+**What was checked against earlier decisions:**
+- **Fits:** "Gatherings" (walked, never snapped, locked). "The rulebook", Tribal council: "Order: talk, vote,
+  idols and advantages played, votes read". "Discord: only in the background": the player never leaves the game.
+- **Changes:** the mock had a Video call button; removed. `schedule.js` said "nothing in the game runs from the
+  schedule yet"; the Control room now plays each day from it.
+- **A conflict, flagged:** the rulebook says ties go "revote, then deadlock, then drawing rocks". A tie is detected
+  and said plainly, but **the revote is not built**.
+- **Not a conflict, but noted:** the schedule builder puts a whole round on one day when a season is short (a
+  three-day season has several rounds a day). Tom's example week (challenge Monday, Tribal Friday) needs a longer
+  season or events moved by hand on the calendar; both already work.
+
+**Built:**
+- **Calendar** (Setup, Schedule tab): a month grid, one cell a day, with a dot for a challenge, Tribal Council or
+  a twist. Tap a day and its events are under the calendar, to change, move, add or remove, as before.
+- **Today** (Control room, top of the Live tab): the day, its events, and the picked event's steps as a timeline
+  with a tick on what is done, a ring on what is now, grey for what is next. One button: Go. A gather step waits
+  until everyone is standing, then moves on by itself.
+- **The lists** are in `stories/survivor/events.js`, one line a step. All fifteen kinds of event the schedule can
+  hold have one. Challenges and Tribal Council are played in full; the others play their gather, call, cut scenes
+  and release, and their unbuilt parts are steps the host ticks himself.
+- **The voting booth:** the host taps Send beside a name; that player is walked round the back to the booth. A
+  player the computer plays votes and walks back. The player on this device gets a sheet of parchment on his
+  screen and writes with a finger in chunky dots; {A} when done, {B} wipes it; then he picks the name from a list.
+- **The read-out:** each press holds the next parchment up on every held player's screen, with its name. The
+  host's list fills in as he goes.
+- **A swap** deals everyone into new tribes and sends them home to new camps.
+
+### The order of steps, and where each comes from
+
+The lists themselves are in `events.js` (single source: do not copy them here). What they rest on:
+
+| Event | What the order rests on | Source |
+|---|---|---|
+| Tribal Council | Torches are lit at a tribe's first visit; the host questions the tribe; they vote one at a time; the host tallies; **before the votes are read he asks whether anyone wants to play a hidden immunity idol**; the votes are read; the torch is snuffed; the rest go back to camp | Survivor Wiki, "Tribal Council"; Entertainment Weekly interview with the host on tallying (via AOL) |
+| Reading order | The host takes the votes aside and **puts them in order himself**, for drama, before reading | The same interview; CinemaBlend's report of it; Survivor Wiki |
+| Challenges | Tree mail announces it; the host tells them what they are playing for; a bigger tribe sits players out, and nobody sits out twice running; "Survivors ready? Go!"; after immunity the losers go back to camp and then to Tribal Council | Wikipedia, "Survivor (franchise)"; Game Shows Wiki; We Got This Covered, "How does Survivor work?" |
+| Tribe swap | "Drop your buffs, we are switching tribes"; old buff down, new one on | Survivor Wiki, "Tribe Switch" |
+| Fire-making | The final immunity winner takes one player to the end; the other two make fire for the last place | CinemaBlend, on the final-four fire-making challenge |
+| Final Tribal Council | Opening statements, then each juror speaks or asks, then closing statements, then the jury votes; the host does not question anyone | 703 ORG Network Wiki, "Final Tribal Council" (an online-game wiki describing the same format) |
+| Merge, journey, auction | **Not looked up this pass.** Written from Claude's general knowledge of the show, and marked "Our call" where a step is ours | none: to be checked |
+
+**Our calls inside the lists** *(Claude)*: "Start the group call" is ours (the show has no call). The exact words
+of each host line are ours, modelled on the show's. Where the show does something off camera (the tally), the step
+is instant. Unanimous votes: the show's reading order for those is not documented in what was read; ours reads
+until the result is certain.
+
+**Not built / known gaps:**
+- A tie is called but there is no revote, no rocks.
+- Idols, the Shot in the Dark and advantages cannot be played at the vote yet. The idol step is the host's line only.
+- The jury, the merge into one tribe, the journey, the auction, fire-making and the jury's vote are steps the host
+  ticks by hand.
+- A voted-out player is marked but stays in the cast and at camp.
+- "Today" does not follow the real date: the host steps through the days with two arrows.
+- The computer's players vote at random between two names, so results are noise, not strategy.
+
 **Security, a note from Tom to Claude (not for the host's screen):** the real game must be fair. Players must not
 be able to hack it or game the system. How the real game would do it *(Claude's note; none of it exists yet)*:
 - The server decides everything. A phone only asks ("I shake this bush") and is told what happened.
@@ -1325,3 +1407,8 @@ works as a piece by itself.
   with the host speaking; cut scenes on his word; RECORD (the player screen on this device, no sound); mock calls
   and chats. Between islands a gather uses a short dark boat cut instead of a ride (Claude's proposal). New file
   `cast.js`. No engine files. Branch `tom/survivor-host-loop`.
+- 2026-12-01: **Tom: the schedule runs the show** (job 5). A calendar in Setup; today's timeline in the Control
+  room, one press a step; every kind of event has its order of steps from research into the show (`events.js`,
+  sources under "The order of steps"); calls are sound only; Tribal Council with the voting booth, a parchment
+  written by finger, and the votes read in suspense order. Claude's two proposals built: pick the name from a
+  list as well, and stop reading when the result is certain. Flagged: ties have no revote yet.

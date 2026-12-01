@@ -183,6 +183,7 @@
     chan.onmessage = e => {
       const d = e.data || {};
       if (d.t === 'pos') hear(d);
+      else if (d.t === 'voted') { if (tc && tc.at === d.by) { castVote(d.by, d.for, d.ink); hostCmd({ cmd: 'walk', path: tc.back, face: 'up' }); } }   // the player on this device has written a name in the booth
       else if (d.t === 'crew') { const sea = crew.season; crew = (d.crew && Array.isArray(d.crew.things)) ? d.crew : read(); if (sea) crew.season = sea; if (!(tab === 'cast' && !sea.begun)) renderPanel(); renderCard(); }   // the season is the host's: the game never changes it
     };
     setInterval(() => chan.postMessage({ t: 'hello' }), 2000);
@@ -241,16 +242,16 @@
     const S = crew.season, P = PLACES[pickPlace], b = G.ISLAND_SET.boat.find(q => q.name === P[0]);
     const tribes = S.tribes.map((t, i) => i).filter(i => pickWho === 'all' || pickWho === i), rows = Math.max(...tribes.map(i => Math.ceil(people.filter(p => p.cast && p.cast.tribe === i).length / 2)));
     const w = tribes.length * 3 - 1,                             // each tribe stands two abreast, a gap between tribes: close enough that a player at the back still sees the host
-       at = b && clearGround(b.x, b.y, w + 2, rows + 9);
+       at = b && clearGround(b.x, b.y, w + 5, rows + 9);
     if (!at) return say('No clear ground there.');
     const list = [];
     tribes.forEach((ti, k) => people.filter(p => p.cast && p.cast.tribe === ti).forEach((p, m) => { const mark = { x: at.x + 1 + k * 3 + m % 2, y: at.y + 2 + Math.floor(m / 2) }; list.push({ p, mark, land: { x: mark.x, y: mark.y + 6 } }); p.hold = true; }));
     const from = list.reduce((a, o) => [a[0] + o.p.x / list.length, a[1] + o.p.y / list.length], [0, 0]);
-    gath = { place: P, phase: 'called', t: 0, list, host: { x: at.x + 1 + (w >> 1), y: at.y }, from, to: [at.x + 1 + (w >> 1), at.y + rows + 8], who: pickWho === 'all' ? 'Everyone' : S.tribes[pickWho].name };
+    gath = { place: P, phase: 'called', t: 0, list, host: { x: at.x + 1 + (w >> 1), y: at.y }, booth: { x: at.x + w + 3, y: at.y + 1 }, aisle: at.y + 2 + rows, from, to: [at.x + 1 + (w >> 1), at.y + rows + 8], who: pickWho === 'all' ? 'Everyone' : S.tribes[pickWho].name };
     said = []; renderPanel(); say(gath.who + (pickWho === 'all' ? ' are' : ' is') + ' called to ' + P[1] + '.');
   }
   function releaseGather() { if (gath && gath.phase === 'locked') { gath.phase = 'leaving'; gath.t = 0; const me = gath.list.find(o => o.p.real); if (me) hostCmd({ cmd: 'walk', path: 'dddddd', face: 'down' }); renderPanel(); } }
-  function dropGather() { if (!gath) return; gath.list.forEach(o => { const p = o.p; p.hold = false; p.away = false; if (!p.real) { p.x = p.home.x; p.y = p.home.y; snap(p); } }); const h = people.findIndex(p => p.host); if (h >= 0) people.splice(h, 1); hostCmd({ cmd: 'free' }); gath = null; }
+  function dropGather() { if (!gath) return; gath.list.forEach(o => { const p = o.p; p.hold = false; p.away = false; if (!p.real) { p.x = p.home.x; p.y = p.home.y; snap(p); } }); const h = people.findIndex(p => p.host); if (h >= 0) people.splice(h, 1); hostCmd({ cmd: 'free' }); gath = null; tc = null; if (crew.run) crew.run.wait = null; }
   function stepGather() {
     const g = gath; if (!g) return; g.t++;
     const sims = g.list.filter(o => !o.p.real), me = g.list.find(o => o.p.real);
@@ -265,13 +266,13 @@
       follow = null; flyTo((g.host.x + 0.5) * T, (g.host.y + 5) * T, Math.min(2.2, W / (15 * T))); renderPanel();
     } else if (g.phase === 'walking') {                          // walked in by the computer, a tile at a time
       let moving = false; sims.forEach(o => { const p = o.p; if (p.y > o.mark.y) { moving = true; if (!p.moving) { p.y--; p.dir = 'up'; p.pace = 2; } } else if (p.moving) moving = true; });
-      if (!moving && g.t > 80) { g.phase = 'locked'; g.t = 0; renderPanel(); say('Everyone is in place.'); }
+      if (!moving && g.t > 80) { g.phase = 'locked'; g.t = 0; if (run().wait === 'gather') { run().wait = null; run().step++; quiet(); } renderPanel(); say('Everyone is in place.'); }
     } else if (g.phase === 'leaving') {
       let moving = false; sims.forEach(o => { const p = o.p; if (p.y < o.land.y) { moving = true; if (!p.moving) { p.y++; p.dir = 'down'; p.pace = 2; } } else if (p.moving) moving = true; });
       if (!moving && g.t > 80) { g.phase = 'boatback'; g.t = 0; sims.forEach(o => { o.p.away = true; }); const h = people.findIndex(p => p.host); if (h >= 0) people.splice(h, 1); if (me) hostCmd({ cmd: 'boat', text: 'THE BOAT TAKES YOU BACK TO CAMP', to: me.p.home }); seeBoat(); renderPanel(); }
     } else if (g.phase === 'boatback' && g.t > 170) {
       sims.forEach(o => { const p = o.p; p.away = false; p.hold = false; p.x = p.home.x; p.y = p.home.y; p.trail = []; snap(p); }); if (me) { me.p.hold = false; hostCmd({ cmd: 'free' }); }
-      const c = g.from; gath = null; flyTo(c[0] * T, c[1] * T, Math.min(1.2, view.s * 3)); renderPanel(); say('Everyone is back at camp.');
+      const c = g.from; gath = null; tc = null; if (run().wait === 'release') { run().wait = null; run().step++; quiet(); } flyTo(c[0] * T, c[1] * T, Math.min(1.2, view.s * 3)); renderPanel(); say('Everyone is back at camp.');
     }
   }
   function seeBoat() { const g = gath, dx = Math.abs(g.from[0] - g.to[0]), dy = Math.abs(g.from[1] - g.to[1]); follow = null; flyTo((g.from[0] + g.to[0]) / 2 * T, (g.from[1] + g.to[1]) / 2 * T, Math.min(W / ((dx + 500) * T), H / ((dy + 500) * T))); }   // pull back so the whole crossing shows
@@ -297,15 +298,134 @@
     r.start(500); rec = me; renderPanel();
   }
   const CUTS = [['COME ON IN', ''], ['TREE MAIL', 'SOMETHING WAITS AT CAMP'], ['TRIBAL COUNCIL', 'ONE OF YOU GOES HOME']];
+
+  /* ---------------- today's timeline: the schedule, played one press a step (the lists: events.js) ---------------- */
+  const EV = window.SURVIVOR_EVENTS || null, ORD = ['FIRST', 'SECOND', 'THIRD', 'FOURTH', 'FIFTH', 'SIXTH', 'SEVENTH', 'EIGHTH', 'NINTH', 'TENTH', 'ELEVENTH', 'TWELFTH'];
+  let tc = null;                                                // a vote in progress: { votes, at, order, read, hot }
+  const run = () => crew.run || (crew.run = { day: 1, ev: null, step: 0, wait: null });
+  const dayOf = n => crew.schedule ? crew.schedule.days.find(d => d.n === n) : null;
+  const eventNow = () => { const d = dayOf(run().day); return d ? d.events.find(e => e.id === run().ev) || null : null; };
+  function advance() { const r = run(); r.step++; r.wait = null; quiet(); renderPanel(); }
+  function pickEvent(e) { const r = run(); if (r.wait) return; r.ev = e ? e.id : null; r.step = 0; tc = null; quiet(); renderPanel(); }
+  /* someone the host page walks follows a route, a tile at a time */
+  function routeFrom(x, y, path) { const out = []; for (const ch of path) { if (ch === 'u') y--; else if (ch === 'd') y++; else if (ch === 'l') x--; else x++; out.push([x, y, { u: 'up', d: 'down', l: 'left', r: 'right' }[ch]]); } return out; }
+  function stepRoutes() { people.forEach(p => { if (!p.route || p.moving) return; if (p.route.length) { const q = p.route.shift(); p.x = q[0]; p.y = q[1]; p.dir = q[2]; p.pace = 2; } else { p.route = null; if (p.then) { const f = p.then; p.then = null; f(); } } }); }
+  function fire(step) {                                          // the host presses the step that is now
+    const r = run(), act = step[1], arg = step[2] || '';
+    if (r.wait) return;
+    if (act === 'cut') { const a = arg.split('|'); hostCmd({ cmd: 'cut', title: a[0], sub: a[1] || '' }); return advance(); }
+    if (act === 'gather') { if (gath) return say('They are already gathered. Release them first.'); pickPlace = arg === 'tribal' ? 1 : 0; if (arg !== 'tribal') pickWho = 'all'; startGather(); if (gath) { r.wait = 'gather'; renderPanel(); } return; }
+    if (act === 'call') { const to = gath ? gath.who : 'Everyone'; mock = mock.filter(m => !(m.kind === 'audio' && m.to === to)); mock.unshift({ kind: 'audio', name: 'Group call', to }); return advance(); }
+    if (act === 'say') { hostCmd({ cmd: 'say', text: arg }); said.push(arg); if (said.length > 3) said.shift(); return advance(); }
+    if (act === 'vote') { if (!gath || gath.phase !== 'locked') return say('Gather them first.'); const names = gath.list.map(o => o.p.who), hot = names.slice().sort(() => Math.random() - 0.5).slice(0, 2); tc = { votes: [], at: null, order: null, read: 0, hot }; r.wait = 'vote'; return renderPanel(); }
+    if (act === 'tally') { if (!tc || !tc.votes.length) return say('Nobody has voted yet.'); tc.order = EV.readingOrder(tc.votes); tc.read = 0; return advance(); }
+    if (act === 'read') { if (!tc || !tc.order) return say('Tally the votes first.'); r.wait = 'read'; return renderPanel(); }
+    if (act === 'out') { const o = tc && tc.order; if (o && o.out) { hostCmd({ cmd: 'cut', title: 'THE TRIBE HAS SPOKEN', sub: o.out }); const c = crew.season.cast.find(q => q.name === o.out); if (c) c.out = true; say(o.out + ' is voted out.'); } else hostCmd({ cmd: 'cut', title: 'THE TRIBE HAS SPOKEN', sub: '' }); return advance(); }
+    if (act === 'swap') { reTribe(); return advance(); }
+    if (act === 'release') { if (!gath) return advance(); if (gath.phase !== 'locked') return; r.wait = 'release'; return releaseGather(); }
+    advance();                                                   // a note: the host does it himself
+  }
+  function reTribe() {                                           // a swap: everyone is dealt into new tribes, and goes home to a new camp
+    const S = crew.season; SEA.shuffle(S); const spots = {};
+    people.forEach(p => { if (!p.cast) return; const tr = S.tribes[p.cast.tribe]; p.tribe = tr; p.style = G.survivorLook(p.cast.look, tr.color, true, false); p.bare = G.survivorLook(p.cast.look, tr.color, false, false);
+      const list = spots[p.cast.tribe] || (spots[p.cast.tribe] = campSpots(tr.camp, 12)); p.home = list.shift() || p.home; });
+    lastCast = ''; sendJoin(); fillMe(); quiet(); say('New tribes. Everyone has a new buff.');
+  }
+  /* the vote: one at a time to the booth, in whatever order the host taps them */
+  function sendToBooth(o) {
+    const g = gath; if (!tc || tc.at || !g || tc.votes.some(v => v.by === o.p.who)) return;
+    tc.at = o.p.who; const m = o.mark, path = 'd'.repeat(g.aisle - m.y) + 'r'.repeat(g.booth.x - m.x) + 'u'.repeat(g.aisle - g.booth.y);
+    const back = [...path].reverse().map(c => ({ u: 'd', d: 'u', l: 'r', r: 'l' }[c])).join(''), others = g.list.filter(q => q !== o).map(q => q.p.who);
+    tc.back = back;
+    if (o.p.real) { hostCmd({ cmd: 'walk', path, face: 'up' }); hostCmd({ cmd: 'booth', by: o.p.who, names: others }); }
+    else {
+      o.p.route = routeFrom(m.x, m.y, path);
+      o.p.then = () => setTimeout(() => { if (!tc) return; const k = Math.random(), pick = (k < 0.72 ? tc.hot[0] : k < 0.94 ? tc.hot[1] : others[Math.floor(Math.random() * others.length)]); castVote(o.p.who, pick === o.p.who ? tc.hot.find(n => n !== o.p.who) || others[0] : pick, null); o.p.route = routeFrom(g.booth.x, g.booth.y, back); o.p.then = () => { o.p.dir = 'up'; }; }, 1300);
+    }
+    renderPanel();
+  }
+  function castVote(by, name, ink) { if (!tc) return; tc.votes.push({ by, for: name, ink: ink || null }); tc.at = null; renderPanel(); }
+  function readNext() {
+    const o = tc && tc.order; if (!o || tc.read >= o.order.length) return;
+    const v = o.order[tc.read++]; hostCmd({ cmd: 'vote', title: (ORD[tc.read - 1] || 'NEXT') + ' VOTE', name: v.for, ink: v.ink });
+    if (tc.read >= o.order.length) { run().wait = null; run().step++; quiet(); }
+    renderPanel();
+  }
+  function parch(v, w) {                                         // a parchment, as the host sees it: the player's own pen strokes, or (for the ones this page plays) the name
+    const c = document.createElement('canvas'); c.width = 68; c.height = 36; const x = c.getContext('2d'); x.fillStyle = G.PAL[G.C.BT]; x.fillRect(0, 0, 68, 36); x.fillStyle = G.PAL[G.C.AM]; x.fillRect(0, 0, 68, 1); x.fillRect(0, 35, 68, 1);
+    x.fillStyle = G.PAL[G.C.IN];
+    if (v.ink && v.ink.length) v.ink.forEach(n => x.fillRect(n % 68, Math.floor(n / 68), 1, 1));
+    else { x.font = 'bold 13px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.save(); x.translate(34, 19); x.rotate(((v.by || '').length % 5 - 2) * 0.04); x.fillText(v.for, 0, 0, 62); x.restore(); }
+    c.style.cssText = 'width:' + w + 'px;height:' + Math.round(w * 36 / 68) + 'px;image-rendering:pixelated;border-radius:4px;flex:none'; return c;
+  }
+  function renderToday(el) {
+    const s = crew.schedule, r = run(); if (!s || !EV) return;
+    if (!dayOf(r.day)) r.day = 1;
+    const day = dayOf(r.day), card = make('div', 'card'), head = make('div', 'row');
+    const nav = (t, d) => { const b = make('button', 'btn quiet small', t); b.type = 'button'; b.disabled = !!r.wait || !dayOf(r.day + d); b.addEventListener('click', () => { r.day += d; r.ev = null; r.step = 0; tc = null; quiet(); renderPanel(); }); return b; };
+    head.appendChild(nav('‹', -1)); head.appendChild(make('b', 'grow', esc(SCH.dayName(s, r.day)))).style.textAlign = 'center'; head.appendChild(nav('›', 1)); card.appendChild(head);
+    if (!day.events.length) card.appendChild(make('p', 'hint', 'Nothing is scheduled today. Free play.'));
+    const ev = eventNow();
+    const chips = make('div', 'seg'); chips.style.marginTop = '10px';
+    day.events.forEach(e => { const b = make('button', ev === e ? 'on' : '', esc(SCH.time12(e.t)) + ' · ' + esc(SCH.kind(e.kind).name)); b.type = 'button'; b.addEventListener('click', () => pickEvent(ev === e ? null : e)); chips.appendChild(b); });
+    card.appendChild(chips);
+    if (ev) {
+      const steps = EV.stepsOf(ev.kind), tl = make('div', 'tl');
+      steps.forEach((st, i) => {
+        const state = i < r.step ? 'done' : i === r.step ? 'now' : 'next', row = make('div', 'tlrow ' + state);
+        row.appendChild(make('i', '', state === 'done' ? '✓' : ''));
+        const body = make('div', 'grow'); body.appendChild(make('div', 't', esc(st[0]) + (st[3] ? ' <span class="tag">Our call</span>' : '')));
+        if (state === 'now') {
+          if (st[1] === 'note') body.appendChild(make('div', 's', esc(st[2] || '')));
+          if (st[1] === 'say') body.appendChild(make('div', 's', '“' + esc(st[2]) + '”'));
+          if (st[1] === 'gather' && st[2] === 'tribal' && !r.wait) { const f = make('div', 'field', '<span>Which tribe</span>'); f.appendChild(segOf([['all', 'Everyone']].concat(crew.season.tribes.map((t, k) => [k, t.name])), () => pickWho, v => { pickWho = v; })); body.appendChild(f); }
+          if (r.wait === 'gather' || r.wait === 'release') body.appendChild(make('div', 's', gath ? { called: 'Called. Going to the boat.', boat: 'On the boat.', walking: 'Walking to their marks.', locked: 'In place.', leaving: 'Walking back to the boat.', boatback: 'On the boat back to camp.' }[gath.phase] : ''));
+          else if (r.wait === 'vote') body.appendChild(voteList());
+          else if (r.wait === 'read') body.appendChild(readOut());
+          else { const b = make('button', 'btn', st[1] === 'note' ? 'Done' : 'Go'); b.type = 'button'; b.id = 'stepgo'; b.style.cssText = 'margin-top:8px;min-height:46px;width:100%;font-size:16px'; b.addEventListener('click', () => fire(st)); body.appendChild(b); }
+        }
+        row.appendChild(body); tl.appendChild(row);
+      });
+      if (r.step >= steps.length) tl.appendChild(make('div', 'tlrow done', '<i>✓</i><div class="grow"><div class="t">Done.</div></div>'));
+      else if (tc && tc.order && r.step > steps.findIndex(q => q[1] === 'read') && steps.some(q => q[1] === 'read')) card.appendChild(resultLine());
+      card.appendChild(tl);
+    }
+    el.appendChild(make('h2', '', 'Today')); el.appendChild(card);
+  }
+  function voteList() {                                          // who has voted, and a button for each who has not: tap them in any order
+    const box = make('div', ''), g = gath; box.appendChild(make('div', 's', tc.at ? tc.at + ' is at the voting booth.' : 'Tap a player to send them to the booth.'));
+    const list = make('div', 'list'); list.style.marginTop = '8px';
+    g.list.forEach(o => {
+      const v = tc.votes.find(q => q.by === o.p.who), row = make('div', 'item'); row.appendChild(face(o.p)); row.appendChild(make('div', 'grow', '<div class="t">' + esc(o.p.who) + '</div>'));
+      if (v) row.appendChild(make('span', 'tag found', 'Voted'));
+      else if (tc.at === o.p.who) row.appendChild(make('span', 'tag wait', 'At the booth'));
+      else { const b = make('button', 'btn small', 'Send'); b.type = 'button'; b.disabled = !!tc.at; b.className = 'btn small send' + (tc.at ? ' quiet' : ''); b.addEventListener('click', () => sendToBooth(o)); row.appendChild(b); }
+      list.appendChild(row);
+    });
+    box.appendChild(list);
+    const done = make('button', 'btn' + (tc.votes.length === g.list.length ? '' : ' quiet'), tc.votes.length === g.list.length ? 'Everyone has voted' : 'Close the voting (' + tc.votes.length + ' of ' + g.list.length + ')'); done.type = 'button'; done.id = 'votedone'; done.disabled = !!tc.at || !tc.votes.length; done.style.cssText = 'margin-top:10px;width:100%;min-height:44px';
+    done.addEventListener('click', advance); box.appendChild(done); return box;
+  }
+  function readOut() {                                           // the votes, in the order they will be read; one press reveals the next
+    const box = make('div', ''), o = tc.order, list = make('div', 'list'); list.style.marginTop = '8px';
+    o.order.forEach((v, i) => { const row = make('div', 'item'); if (i < tc.read) { row.appendChild(parch(v, 96)); row.appendChild(make('div', 'grow', '<div class="t">' + esc(v.for) + '</div><div class="s">' + ORD[i].charAt(0) + ORD[i].slice(1).toLowerCase() + ' vote</div>')); } else row.appendChild(make('div', 'grow s', (ORD[i] || '').charAt(0) + (ORD[i] || '').slice(1).toLowerCase() + ' vote: not read yet')); list.appendChild(row); });
+    box.appendChild(list);
+    if (o.unread) box.appendChild(make('div', 's', o.unread + ' left unread: the result is certain before them.')).style.marginTop = '6px';
+    const b = make('button', 'btn', 'Read the next vote'); b.type = 'button'; b.id = 'readnext'; b.style.cssText = 'margin-top:10px;width:100%;min-height:46px;font-size:16px'; b.addEventListener('click', readNext); box.appendChild(b);
+    return box;
+  }
+  function resultLine() { const o = tc.order, n = {}; o.order.slice(0, tc.read).forEach(v => { n[v.for] = (n[v.for] || 0) + 1; }); const p = make('p', ''); p.innerHTML = (o.out ? '<b>' + esc(o.out) + '</b> is voted out. ' : '<b>A tie:</b> ' + esc(o.tie.join(' and ')) + '. A revote is not built yet. ') + esc(Object.keys(n).sort((a, b) => n[b] - n[a]).map(k => k + ' ' + n[k]).join(', ')); return p; }
+
   function renderLive() {
     const el = $('#tab-live'), S = crew.season; el.innerHTML = '';
     const bigBtn = (label, cls, fn) => { const b = make('button', 'btn ' + (cls || ''), label); b.type = 'button'; b.style.cssText = 'width:100%;min-height:52px;font-size:17px;margin-top:10px'; b.addEventListener('click', fn); return b; };
-    /* gather */
+    renderToday(el);
+    /* gather, by hand: the same thing the timeline does, whenever he wants it */
     const gc = make('div', 'card');
     if (!gath) {
       gc.appendChild(make('div', 'field', '<span>Who</span>')).appendChild(segOf([['all', 'Everyone']].concat(S.tribes.map((t, i) => [i, t.name])), () => pickWho, v => { pickWho = v; }));
       gc.appendChild(make('div', 'field', '<span>Where</span>')).appendChild(segOf(PLACES.map((p, i) => [i, p[1]]), () => pickPlace, v => { pickPlace = v; }));
-      const gb = bigBtn('Gather', '', startGather); gb.id = 'gather'; gc.appendChild(gb);
+      const gb = bigBtn('Gather', 'quiet', startGather); gb.id = 'gather'; gc.appendChild(gb);
     } else {
       const words = { called: 'Called. They are going to the boat.', boat: 'On the boat.', walking: 'Walking to their marks.', locked: 'In place. They cannot move.', leaving: 'Walking back to the boat.', boatback: 'On the boat back to camp.' }[gath.phase];
       gc.appendChild(make('p', '', '<b>' + esc(gath.who) + ' → ' + esc(gath.place[1]) + '</b><br>' + words));
@@ -314,10 +434,10 @@
         const send = () => { const t = i.value.trim(); if (!t) return; hostCmd({ cmd: 'say', text: t }); said.push(t); if (said.length > 3) said.shift(); renderPanel(); };
         b.addEventListener('click', send); i.addEventListener('keydown', e => { if (e.key === 'Enter') send(); }); r.appendChild(i); r.appendChild(b); gc.appendChild(r);
         said.forEach(t => gc.appendChild(make('p', 'hint', '“' + esc(t) + '”')));
-        const rb = bigBtn('Release', 'warn', releaseGather); rb.id = 'release'; gc.appendChild(rb);
+        if (!run().wait) { const rb = bigBtn('Release', 'warn', releaseGather); rb.id = 'release'; gc.appendChild(rb); }
       }
     }
-    el.appendChild(make('h2', '', 'Gather')); el.appendChild(gc);
+    el.appendChild(make('h2', '', gath ? 'Gathered' : 'Gather by hand')); el.appendChild(gc);
     /* cut scene */
     el.appendChild(make('h2', '', 'Cut scene'));
     const cc = make('div', 'card'), cs = make('div', 'seg'); CUTS.forEach(c => { const b = make('button', '', c[0].charAt(0) + c[0].slice(1).toLowerCase()); b.type = 'button'; b.addEventListener('click', () => { hostCmd({ cmd: 'cut', title: c[0], sub: c[1] }); say('Playing for everyone: ' + c[0].toLowerCase() + '.'); }); cs.appendChild(b); }); cc.appendChild(cs); el.appendChild(cc);
@@ -328,18 +448,17 @@
     if (clip && !rec) { const a = make('a', 'btn quiet small', 'Save the video (' + clip.secs + ' s)'); a.href = clip.url; a.download = 'survivor-clip.' + clip.ext; a.id = 'clip'; a.style.cssText = 'display:flex;align-items:center;justify-content:center;margin-top:10px;text-decoration:none'; rc.appendChild(a); }
     rc.appendChild(make('p', 'hint', 'The player screen on this device. No sound.'));
     el.appendChild(rc);
-    /* calls and chats: what the buttons would do, once Discord is behind them */
+    /* calls and chats: sound only (Tom: everyone is in the game as their avatar; no faces). What the buttons would do, once Discord is behind them */
     const h = make('h2', '', 'Calls and chats '); h.appendChild(make('span', 'tag', 'Mock')); el.appendChild(h);
     const dc = make('div', 'card'), ts = make('select', 'camp'), who = sel && sel.who && person(sel.who) && person(sel.who).cast ? sel.who : null;
     ['Everyone'].concat(S.tribes.map(t => t.name), who ? [who, 'Confessional: ' + who] : []).forEach(n => { const o = make('option'); o.value = o.textContent = n; ts.appendChild(o); });
     if (![...ts.options].some(o => o.value === mockTo)) mockTo = 'Everyone'; ts.value = mockTo; ts.id = 'mockto'; ts.addEventListener('change', () => { mockTo = ts.value; });
     dc.appendChild(line('With', ts));
-    const br = make('div', 'seg'); br.style.marginTop = '10px'; [['Video call', 'video'], ['Audio call', 'audio'], ['Chat', 'chat']].forEach(k => { const b = make('button', '', k[0]); b.type = 'button'; b.addEventListener('click', () => { mock = mock.filter(m => !(m.to === mockTo && m.kind === k[1])); mock.unshift({ kind: k[1], name: k[0], to: mockTo }); if (mock.length > 4) mock.pop(); renderPanel(); }); br.appendChild(b); }); dc.appendChild(br);
-    if (!who) dc.appendChild(make('p', 'hint', 'Tap a player on the map to call them, or to open their confessional.'));
+    const br = make('div', 'seg'); br.style.marginTop = '10px'; [['Call', 'audio'], ['Chat', 'chat']].forEach(k => { const b = make('button', '', k[0]); b.type = 'button'; b.addEventListener('click', () => { mock = mock.filter(m => !(m.to === mockTo && m.kind === k[1])); mock.unshift({ kind: k[1], name: k[1] === 'audio' ? (/^Conf|^[A-Z]+$/.test(mockTo) && mockTo !== 'Everyone' && !S.tribes.some(t => t.name === mockTo) ? 'Call' : 'Group call') : 'Chat', to: mockTo }); if (mock.length > 4) mock.pop(); renderPanel(); }); br.appendChild(b); }); dc.appendChild(br);
+    dc.appendChild(make('p', 'hint', 'Sound only: everyone is in the game as their avatar.' + (who ? '' : ' Tap a player on the map to call them, or to open their confessional.')));
     el.appendChild(dc);
     if (mock.length) { const list = make('div', 'list'); list.style.marginTop = '10px'; mock.forEach(m => { const row = make('div', 'item'); row.appendChild(make('div', 'grow', '<div class="t">' + esc(m.name) + ' · ' + esc(m.to) + '</div><div class="s">Production is in it.</div>')); const x = make('button', 'btn warn small', 'End'); x.type = 'button'; x.addEventListener('click', () => { mock = mock.filter(o => o !== m); renderPanel(); }); row.appendChild(x); list.appendChild(row); }); el.appendChild(list); }
   }
-
 
   /* ---------------- pictures ---------------- */
   const pics = {};
@@ -515,7 +634,7 @@
   function draw() {
     requestAnimationFrame(draw);
     if (!base) return;
-    tick++; movePeople(); stepGather(); if (!(tick % 12)) tellCast();
+    tick++; movePeople(); stepGather(); stepRoutes(); if (!(tick % 12)) tellCast();
     if (wrap.clientWidth < 4) return;                            // only the game is showing
     resize();
     if (fly) { fly.t += 1 / 20; const k = Math.min(1, fly.t), e = 1 - Math.pow(1 - k, 3); ['s', 'x', 'y'].forEach(a => { view[a] = fly.from[a] + (fly.to[a] - fly.from[a]) * e; }); if (k >= 1) { fly = null; clamp(); } }
@@ -579,7 +698,7 @@
     /* the names of the rooms, while the map is small */
     if (s < 2.2 && mode === 'camp') { ctx.font = '600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'; ctx.textAlign = 'left';
       ROOMS.forEach(r => { const tx = X((r.ox + 1) * T) + 4, ty = Y((r.oy + 1) * T) - 2; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillText(r.name, tx + 1, ty + 1); ctx.fillStyle = '#fff'; ctx.fillText(r.name, tx, ty); }); }
-    if (!(tick % 30)) { const pill = $('#live'), on = live(), you2 = person('YOU'); pill.className = 'pill' + (on ? ' on' : ''); pill.textContent = on ? 'Game live' : 'Game not started'; const dot = $('#dot'); dot.className = on ? 'on' : ''; dot.title = pill.textContent; if (((tab === 'cast' && inRoom()) || (tab === 'live' && (rec || gath))) && !(tick % 60) && !(document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName))) renderPanel(); }
+    if (!(tick % 30)) { const pill = $('#live'), on = live(), you2 = person('YOU'); pill.className = 'pill' + (on ? ' on' : ''); pill.textContent = on ? 'Game live' : 'Game not started'; const dot = $('#dot'); dot.className = on ? 'on' : ''; dot.title = pill.textContent; if (((tab === 'cast' && inRoom()) || (tab === 'live' && (rec || (gath && !run().wait)))) && !(tick % 60) && !(document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName))) renderPanel(); }
   }
 
   /* the big island, like a phone map: the chart when you are far out, the real tiles as you come in close.
@@ -873,7 +992,7 @@
   /* ---------------- the Schedule tab: the season, laid out for the host, his to shift (rules: schedule.js) ---------------- */
   const SCH = window.SURVIVOR_SCHEDULE;
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-  let setup = null, showSetup = false, showPlayers = false, showDrop = false, openEv = null, drop = null;
+  let calDay = 1, setup = null, showSetup = false, showPlayers = false, showDrop = false, openEv = null, drop = null;
   const quiet = () => { try { localStorage.setItem(KEY, JSON.stringify(crew)); } catch (e) { /* fine */ } if (chan) chan.postMessage({ t: 'crew', crew }); };   // keep a change without redrawing (while typing)
   function stepper(get, put, min, max) {
     const st = make('div', 'step'), minus = make('button', '', '&minus;'), n = make('b', '', String(get())), plus = make('button', '', '+'); minus.type = plus.type = 'button';
@@ -965,7 +1084,17 @@
       el.appendChild(make('p', 'note', 'No surprises: a swap, a merge or an auction only says "Everyone to the beach", a journey looks like tree mail, and nobody sees how many are left.'));
       return;
     }
-    s.days.forEach(day => {
+    /* the calendar: every day of the season at a glance; tap a day to see and change what is on it */
+    if (!s.days.some(d => d.n === calDay)) calDay = 1;
+    { const cal = make('div', 'card cal'), first = SCH.dateOf(s, 1); cal.style.marginTop = '10px';
+      const mark = d => { const ks = d.events.map(e => e.kind), o = []; if (ks.some(k => ['reward', 'immunity', 'both', 'finalimm'].includes(k))) o.push('c'); if (ks.some(k => ['tribal', 'finaltc', 'fire', 'votes'].includes(k))) o.push('t'); if (ks.some(k => ['swap', 'merge', 'journey', 'auction'].includes(k))) o.push('w'); return o; };
+      const cell = d => { const b = make('button', 'day' + (d.n === calDay ? ' on' : '')); b.type = 'button'; const dt = SCH.dateOf(s, d.n); b.appendChild(make('b', '', dt ? String(dt.getDate()) : String(d.n))); b.appendChild(make('small', '', 'Day ' + d.n)); const m = make('span', 'dots'); mark(d).forEach(k => m.appendChild(make('i', k))); b.appendChild(m); b.addEventListener('click', () => { calDay = d.n; openEv = null; renderPanel(); }); return b; };
+      const grid = make('div', 'calgrid');
+      if (first) { ['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach(w => grid.appendChild(make('span', 'wd', w))); for (let i = 0; i < first.getDay(); i++) grid.appendChild(make('span', '')); }
+      s.days.forEach(d => grid.appendChild(cell(d))); cal.appendChild(grid);
+      cal.appendChild(make('p', 'hint', '<i class="k c"></i> challenge &nbsp; <i class="k t"></i> Tribal Council &nbsp; <i class="k w"></i> a twist'));
+      el.appendChild(cal); }
+    s.days.filter(day => day.n === calDay).forEach(day => {
       el.appendChild(make('h2', '', esc(SCH.dayName(s, day.n))));
       const list = make('div', 'list');
       day.events.forEach(e => {
@@ -986,7 +1115,7 @@
     });
     const r = make('div', 'row'); r.style.marginTop = '16px';
     const w = make('button', 'btn warn small', 'Clear the schedule'); w.type = 'button'; w.addEventListener('click', () => { crew.schedule = null; setup = null; showSetup = false; save(); }); r.appendChild(w); el.appendChild(r);
-    el.appendChild(make('p', 'note', 'A mock-up: the schedule is yours to set and the players\' to read. Nothing in the game runs from it yet.'));
+    el.appendChild(make('p', 'note', 'The Control room plays each day from this schedule, one step at a time.'));
   }
 
   /* ---------------- the Games tab: what there is to play (the one list: games.js) ---------------- */

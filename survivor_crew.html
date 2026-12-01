@@ -108,6 +108,15 @@
   .field small { font-weight: 400; }
   input[type=date], input[type=time] { border: 1px solid var(--line); border-radius: 9px; min-height: 38px; padding: 0 8px; background: var(--card); min-width: 0; }
   #me { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 9px; min-height: 34px; padding: 0 6px; font-size: 13px; max-width: 128px; flex: none; }
+  .tl { margin-top: 12px; } .tlrow { display: flex; gap: 10px; padding: 7px 0; align-items: flex-start; }
+  .tlrow > i { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line); font-style: normal; font-size: 12px; line-height: 16px; text-align: center; color: #fff; margin-top: 1px; }
+  .tlrow.done > i { background: var(--green); border-color: var(--green); } .tlrow.done .t { color: var(--soft); }
+  .tlrow.now > i { border-color: var(--blue); box-shadow: inset 0 0 0 4px var(--blue); } .tlrow.now .t { font-weight: 700; }
+  .tlrow.next .t { color: var(--soft); } .tlrow .s { color: var(--soft); font-size: 13px; margin-top: 2px; }
+  .calgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; } .calgrid .wd { text-align: center; font-size: 11px; color: var(--soft); font-weight: 600; }
+  .calgrid .day { border: 1px solid var(--line); background: var(--card); border-radius: 8px; min-height: 54px; padding: 3px 0; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  .calgrid .day.on { border-color: var(--blue); background: var(--blue-soft); } .calgrid .day small { font-size: 9px; color: var(--soft); }
+  .dots { display: flex; gap: 2px; height: 7px; } .dots i, i.k { display: inline-block; width: 7px; height: 7px; border-radius: 50%; } i.c { background: var(--blue); } i.t { background: var(--red); } i.w { background: var(--amber); }
   #gear { flex: none; padding: 0 10px; } .tabs button[hidden] { display: none; } .sayline { border: 1px solid var(--line); border-radius: 8px; min-height: 36px; padding: 0 8px; font-size: 14px; min-width: 0; background: var(--card); color: var(--ink); }
   .ledger .item { align-items: flex-start; gap: 8px; padding: 8px 10px; } .ledger .item canvas { margin-top: 2px; }
   .ledger input, .tname { border: 1px solid var(--line); border-radius: 8px; min-height: 32px; padding: 0 8px; font-size: 14px; width: 100%; min-width: 0; background: var(--card); color: var(--ink); }
@@ -210,7 +219,8 @@
 </nav>
 <script src="stories/survivor/schedule.js"></script>
 <script src="stories/survivor/season.js"></script>
+<script src="stories/survivor/events.js"></script>
 <script src="stories/survivor/games.js"></script>
-<script src="stories/survivor/crew.js?v=11"></script>
+<script src="stories/survivor/crew.js?v=12"></script>
 </body>
 </html>

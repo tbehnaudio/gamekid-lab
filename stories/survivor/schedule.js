@@ -5,7 +5,8 @@
    and the host then shifts anything by hand (the crew page, crew.js). Players see the same schedule with the
    surprises hidden: forPlayers() (the game's menu, SCHEDULE).
 
-   A MOCK-UP: nothing in the game runs from the schedule yet. It is what the host sets and what players read.
+   It is what the host sets and what players read. The host's Control room plays each day from it, one step at a
+   time (the order of steps for each kind of event: events.js).
 
    Where the pattern comes from (the show, both its long and its short seasons; stories/survivor/DESIGN.md, "The
    schedule"). These inform the choices and the defaults. They are not offered as "eras":

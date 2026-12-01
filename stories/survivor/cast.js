@@ -8,7 +8,10 @@
    Messages (BroadcastChannel 'survivor-island', all from the host page):
      { t: 'cast', list: [{ id, name, tribe, look, buff, x, y, dir }] }     where everyone else is, in whole-set tiles
      { t: 'host', cmd: 'boat', text, to: {x, y} }   { t: 'host', cmd: 'walk', path: 'uuu', face }
-     { t: 'host', cmd: 'say', text }   { t: 'host', cmd: 'cut', title, sub }   { t: 'host', cmd: 'free' } */
+     { t: 'host', cmd: 'say', text }   { t: 'host', cmd: 'cut', title, sub }   { t: 'host', cmd: 'free' }
+     { t: 'host', cmd: 'booth', by, names }   the voting booth: write a name on the parchment with a finger, then say who it is
+     { t: 'host', cmd: 'vote', title, name, ink }   a vote is read out: its parchment, held up for everyone
+   and one this page sends back:  { t: 'voted', by, for, ink }   (ink: the pen strokes, as cell numbers on a 68 by 36 sheet) */
 (function () {
   'use strict';
   const G = window.G, C = G.C;
@@ -58,8 +61,39 @@
         if (d.face) G.player.dir = d.face;
       } else if (d.cmd === 'say') await G.say(d.text, { name: 'THE HOST' });
       else if (d.cmd === 'cut') { cut = { title: d.title, sub: d.sub || '', t: 0 }; await G.wait(210); cut = null; }
+      else if (d.cmd === 'booth') await booth(d);
+      else if (d.cmd === 'vote') { shown = { title: d.title, name: d.name, ink: d.ink || null }; await G.wait(190); shown = null; }
     }
     held = false;
+  }
+  /* THE VOTING BOOTH. A sheet of parchment fills the screen. A finger (or the mouse) is the pen: it leaves chunky
+     dots, two screen dots square, so a name is writable and still looks like the game. {A} when done, {B} wipes it.
+     Handwriting cannot be counted by a computer, so he then picks the same name from a list: that is the vote
+     that counts, and the parchment is what the host holds up. */
+  const PX = 12, PY = 34, PW = 68, PH = 36;       // where the sheet's writing area is on the screen, and its size in pen dots
+  let pen = null, shown = null, last = null;
+  async function booth(d) {
+    pen = { ink: new Set(), writing: true }; G.pointerGrab = true; G.input.clear();
+    for (;;) { await G.frame(); const b = G.input.pop(); if (b === 'a') break; if (b === 'b') pen.ink.clear(); }
+    pen.writing = false; let i = -1;
+    while (i < 0) i = await G.ask(d.names, { ui: 'journal', rows: Math.min(d.names.length, 8) });
+    const ink = [...pen.ink]; pen = null; G.pointerGrab = false; last = null;
+    if (chan) chan.postMessage({ t: 'voted', by: d.by, for: d.names[i], ink });
+  }
+  function dot(e) {
+    const r = G.cv.getBoundingClientRect(), x = Math.floor(((e.clientX - r.left) * G.W / r.width - PX) / 2), y = Math.floor(((e.clientY - r.top) * G.H / r.height - PY) / 2);
+    const put = (a, b) => { if (a >= 0 && b >= 0 && a < PW && b < PH) pen.ink.add(a + b * PW); };
+    if (last) { const n = Math.max(Math.abs(x - last[0]), Math.abs(y - last[1]), 1); for (let k = 0; k <= n; k++) put(Math.round(last[0] + (x - last[0]) * k / n), Math.round(last[1] + (y - last[1]) * k / n)); } else put(x, y);
+    last = [x, y];
+  }
+  G.cv.addEventListener('pointerdown', e => { if (!pen || !pen.writing) return; e.preventDefault(); e.stopPropagation(); last = null; dot(e); try { G.cv.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } }, true);
+  G.cv.addEventListener('pointermove', e => { if (pen && pen.writing && last && (e.buttons || e.pointerType === 'touch')) { e.preventDefault(); dot(e); } }, true);
+  ['pointerup', 'pointercancel'].forEach(k => G.cv.addEventListener(k, () => { last = null; }, true));
+  if (G.cv.style) G.cv.style.touchAction = 'none';
+  function sheet(x, y, ink, name) {                // a parchment, PW by PH pen dots, drawn at x, y
+    G.rect(x - 6, y - 6, PW * 2 + 12, PH * 2 + 12, C.AM); G.rect(x - 4, y - 4, PW * 2 + 8, PH * 2 + 8, C.BT); G.rect(x - 4, y + PH * 2 + 2, PW * 2 + 8, 2, C.PE);
+    if (ink && ink.length) ink.forEach(n => G.rect(x + (n % PW) * 2, y + Math.floor(n / PW) * 2, 2, 2, C.IN));
+    else if (name) G.textCenter(name, y + PH - 8, C.IN, 2);
   }
   function command(d) {
     if (!G.S || G.state.scene !== 'world') return;
@@ -79,6 +113,8 @@
   G.overlays.push(function castAndHost() {
     syncCast();
     if (dark) { G.rect(0, 0, 160, 144, C.IN); G.rect(52, 80, 56, 1, C.SA); G.rect(60, 84, 40, 1, C.SA); G.textCenter(dark, 62, C.CR, 1); }
+    if (pen) { G.rect(0, 0, 160, 144, C.IN); G.textCenter('WRITE A NAME', 10, C.CR, 1); sheet(PX, PY, [...pen.ink], null); G.textCenter(G.btn('A') + ' DONE    ' + G.btn('B') + ' WIPE', 126, C.SK, 1); }
+    if (shown) { G.rect(0, 0, 160, 144, C.IN); G.textCenter(shown.title, 10, C.BT, 1); sheet(PX, PY, shown.ink, shown.name); G.textCenter(shown.name, 124, C.CR, 1); }
     if (cut) {                                     // a cut scene: black bars close in, the words stand, the bars open
       cut.t++; const k = Math.min(1, cut.t / 20, (210 - cut.t) / 20), h = Math.round(46 * Math.max(0, k));
       G.rect(0, 0, 160, h, C.IN); G.rect(0, 144 - h, 160, h, C.IN);
