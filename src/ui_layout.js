@@ -23,6 +23,11 @@
   UI.def = (id, o) => { if (!DEFS[id]) ORDER.push(id); DEFS[id] = Object.assign({ id, label: id.toUpperCase(), group: 'OTHER', x: 0, y: 0, w: 160, h: 48, move: false, style: true }, o); };
   UI.groups = () => ORDER.reduce((a, id) => { const g = DEFS[id].group; if (a.indexOf(g) < 0) a.push(g); return a; }, []);
 
+  /* which group of story lists belongs to which story (the Menu Editor shows a story its own lists and the engine's boxes, never another story's) */
+  UI.STORY_GROUP = { chili: 'CHILI MENUS', dawntreader: 'DAWN MENUS', devroom: 'DEV ROOM MENUS', mockingbird: 'MOCKING MENUS', noah: 'NOAH MENUS', squirrel: 'SQUIRREL MENUS', survivor: 'SURVIVOR MENUS', wimpy: 'WIMPY MENUS' };
+  UI.groupsFor = sid => UI.groups().filter(g => !/ MENUS$/.test(g) || g === UI.STORY_GROUP[sid]);
+  UI.boxesFor = sid => ORDER.filter(id => UI.groupsFor(sid).indexOf(DEFS[id].group) >= 0);
+
   const num = v => (v == null || v === '-' || v === '' ? null : +v);
   UI.parse = v => { if (!v || typeof v !== 'string') return null; const p = v.split(','); if (p.length < 4) return null; const r = {}; UI.FIELDS.forEach((k, i) => { r[k] = num(p[i]); }); return r; };
   UI.format = r => { const last = r.edge != null ? 6 : r.fill != null ? 5 : 4; return UI.FIELDS.slice(0, last).map(k => (r[k] == null ? '-' : Math.round(r[k]))).join(','); };
