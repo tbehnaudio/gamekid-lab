@@ -120,6 +120,8 @@
     return { cs, x: 2 + ((96 - w * cs) >> 1), y: 12 + ((96 - h * cs) >> 1), w, h };
   }
   const BUTTONS = ['UNDO', 'FLIP', 'SAVE', 'TOOL', 'MENU'];
+  /* the D-pad's reach: it paints in the grid, and from the grid's edges it steps out to the colors (right), the pictures strip and the buttons (down), and the title bar (up) */
+  let zone = 'grid', bi = 0;
   function drawDraw() {
     G.rect(0, 0, 160, 144, C.LV);
     G.rect(0, 0, 160, 11, C.IN);
@@ -127,6 +129,7 @@
     const pv = cell.tpl && same && G.patchOf(cell.key), stale = pv && G.patchStale(pv, cell.tpl);
     G.text(pv ? name.slice(0, 17) : name, 3, 2, same ? C.CR : C.BT); if (pv) G.text(stale ? '!PATCH' : '+PATCH', 112, 2, stale ? C.AM : C.PW);
     if (dirty.has(K(cell))) G.text('*', 154, 2, C.AM);
+    if (zone === 'top') G.rect(0, 10, 160, 1, C.AM);
     const gb = layout = gridBox(), cs = gb.cs;
     G.rect(gb.x - 1, gb.y - 1, gb.w * cs + 2, gb.h * cs + 2, C.IN);
     for (let y = 0; y < gb.h; y++) for (let x = 0; x < gb.w; x++) {
@@ -135,14 +138,15 @@
     }
     const blink = (G.tick >> 3) & 1, kx = gb.x + cx * cs, ky = gb.y + cy * cs, k = cs > 3 ? cs - 1 : cs;
     const ring = blink ? C.IN : C.CR;
-    G.rect(kx - 1, ky - 1, k + 2, 1, ring); G.rect(kx - 1, ky + k, k + 2, 1, ring); G.rect(kx - 1, ky, 1, k, ring); G.rect(kx + k, ky, 1, k, ring);
+    if (zone === 'grid') { G.rect(kx - 1, ky - 1, k + 2, 1, ring); G.rect(kx - 1, ky + k, k + 2, 1, ring); G.rect(kx - 1, ky, 1, k, ring); G.rect(kx + k, ky, 1, k, ring); }
     // colors
     for (let i = 0; i < 16; i++) {
       const x = 106 + (i % 4) * 13, y = 12 + (i >> 2) * 13;
       if (color === i) { G.rect(x - 1, y - 1, 14, 14, C.IN); G.rect(x, y, 12, 12, C.CR); G.rect(x + 2, y + 2, 8, 8, i); }       // the chosen color sits in a frame
       else { G.rect(x, y, 12, 12, C.IN); G.rect(x + 1, y + 1, 10, 10, i); }
     }
-    G.rect(106, 65, 51, 12, color < 0 ? C.AM : C.IN); checker(107, 66, 49, 10, 5); G.text('CLEAR', 121, 67, C.IN);
+    if (zone === 'pal' && color >= 0 && blink) { const x = 106 + (color % 4) * 13 - 2, y = 12 + (color >> 2) * 13 - 2; G.rect(x, y, 16, 1, C.AM); G.rect(x, y + 15, 16, 1, C.AM); G.rect(x, y, 1, 16, C.AM); G.rect(x + 15, y, 1, 16, C.AM); }
+    G.rect(106, 65, 51, 12, color < 0 ? (zone === 'pal' && !blink ? C.IN : C.AM) : C.IN); checker(107, 66, 49, 10, 5); G.text('CLEAR', 121, 67, C.IN);
     // preview
     G.rect(106, 80, 51, 28, C.CR); G.rect(130, 80, 27, 28, C.IN);
     const pc = G.drawnCanvas(rowsOf(grid)), sw = Math.min(pc.width, 22), sh = Math.min(pc.height, 26);
@@ -151,12 +155,13 @@
     // the other pictures of this one (a person has twelve)
     if (entry.cells.length > 1) entry.cells.forEach((c, i) => {
       const x = 2 + i * 13, y = 111;
-      G.rect(x - 1, y - 1, 14, 14, i === ci ? C.AM : C.PW); G.rect(x, y, 12, 12, C.CR); fitBlit(pic(c), x, y, 12);
+      G.rect(x - 1, y - 1, 14, 14, i === ci ? (zone === 'cells' && !blink ? C.IN : C.AM) : C.PW); G.rect(x, y, 12, 12, C.CR); fitBlit(pic(c), x, y, 12);
       if (dirty.has(K(c))) G.rect(x + 10, y, 2, 2, C.RB);
     });
     BUTTONS.forEach((b, i) => {
       const x = 2 + i * 31, label = b === 'TOOL' ? tool : b;
-      G.rect(x, 128, 30, 13, C.IN); G.rect(x + 1, 129, 28, 11, b === 'SAVE' && dirty.size ? C.AM : C.RO);
+      const on = zone === 'bar' && i === bi;
+      G.rect(x, 128, 30, 13, on ? C.AM : C.IN); G.rect(x + 1, 129, 28, 11, on ? C.AM : b === 'SAVE' && dirty.size ? C.AM : C.RO);
       G.text(label, x + ((30 - label.length * 6) >> 1), 131, C.IN);
     });
   }
@@ -408,7 +413,7 @@
   }
   let hinted = false;
   function open(e) {
-    entry = e; cx = 0; cy = 0; setCell(0); view = 'draw';
+    entry = e; cx = 0; cy = 0; setCell(0); view = 'draw'; zone = 'grid'; bi = 0;
     const pv = cell.tpl && G.patchOf(cell.key);
     if (pv && G.patchStale(pv, cell.tpl)) G.toast('TEMPLATE CHANGED SINCE THE PATCH');
     else if (!hinted) { hinted = true; G.toast('{A} PAINT {B} COLOR {MENU} MENU'); }
@@ -427,6 +432,35 @@
     else if (b === 'a' && focus < 2) browseKey('right');
   }
   async function modal(fn) { modalOn = true; try { await fn(); } finally { modalOn = false; G.input.clear(); } }     // a list or question is open: the loop waits
+  /* a button press while the D-pad is out of the grid */
+  async function pressButton(b) {
+    if (b === 'UNDO') doUndo(); else if (b === 'FLIP') flip(); else if (b === 'SAVE') save();
+    else if (b === 'TOOL') tool = tool === 'PEN' ? 'FILL' : tool === 'FILL' ? 'PICK' : 'PEN';
+    else if (b === 'MENU') await modal(menu);
+  }
+  async function zoneKey(b) {
+    if (!b) return;
+    const many = entry.cells.length > 1;
+    if (zone === 'top') { if (b === 'down') zone = 'grid'; else if (b === 'a') { view = 'browse'; zone = 'grid'; } else if (b === 'b') zone = 'grid'; }
+    else if (zone === 'pal') {
+      if (b === 'b') zone = 'grid';
+      else if (b === 'a') zone = 'grid';
+      else if (color < 0) { if (b === 'up') color = 12; else if (b === 'left') zone = 'grid'; }
+      else if (b === 'left') { if (color % 4) color--; else zone = 'grid'; }
+      else if (b === 'right') { if (color % 4 < 3) color++; }
+      else if (b === 'up') { if (color >= 4) color -= 4; }
+      else if (b === 'down') { if (color < 12) color += 4; else color = -1; }
+    }
+    else if (zone === 'cells') {
+      if (b === 'left' && ci > 0) setCell(ci - 1); else if (b === 'right' && ci < entry.cells.length - 1) setCell(ci + 1);
+      else if (b === 'up' || b === 'b' || b === 'a') zone = 'grid'; else if (b === 'down') zone = 'bar';
+    }
+    else if (zone === 'bar') {
+      if (b === 'left') bi = (bi + BUTTONS.length - 1) % BUTTONS.length; else if (b === 'right') bi = (bi + 1) % BUTTONS.length;
+      else if (b === 'a') await pressButton(BUTTONS[bi]);
+      else if (b === 'up') zone = many ? 'cells' : 'grid'; else if (b === 'b') zone = 'grid';
+    }
+  }
   async function loop() {
     while (E.on) {
       await G.frame();
@@ -439,6 +473,10 @@
         continue;
       }
       if (b === 'start') { await modal(menu); continue; }
+      if (zone !== 'grid') { stroke = false; await zoneKey(b); continue; }
+      if (b === 'down' && cy >= grid.length - 1) { zone = entry.cells.length > 1 ? 'cells' : 'bar'; continue; }
+      if (b === 'up' && cy <= 0) { zone = 'top'; continue; }
+      if (b === 'right' && cx >= grid[0].length - 1) { zone = 'pal'; if (color < 0) color = 0; continue; }
       const d = G.input.heldDir();
       if (d) {
         if (rep.dir !== d) { rep.dir = d; rep.t = 0; } else rep.t++;
@@ -471,6 +509,7 @@
       }
       return;
     }
+    zone = 'grid';
     const gb = layout;
     if (inside(x, y, gb.x, gb.y, gb.w * gb.cs, gb.h * gb.cs)) {
       cx = Math.floor((x - gb.x) / gb.cs); cy = Math.floor((y - gb.y) / gb.cs); begin(); useTool(cx, cy, false); dragging = true;
