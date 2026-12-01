@@ -107,12 +107,51 @@
         }
         G.audio.sfx('move');
       }
+      else if (ui.pick != null) { result = ui.idx = ui.pick; ui.pick = null; G.audio.sfx('select'); break; }      // a tap on a line (see the pointer code below)
       else if (b === 'a') { result = ui.idx; G.audio.sfx('select'); break; }
       else if (b === 'b' && o.cancel !== false) { result = -1; G.audio.sfx('back'); break; }
     }
     G.listUI = null;
     return result;
   };
+
+  /* Tapping or clicking a line of an open list picks it, so a long menu can be reached with a thumb instead of walking down it.
+     Dragging up or down in the list scrolls it (the mouse wheel too). Tapping anywhere else does nothing while a list is open
+     (it never reaches click-to-run or the painter underneath). Runs in the capture phase so it sees the pointer first. */
+  (function () {
+    const cv = document.getElementById('screen'); if (!cv) return;
+    const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * G.W / r.width, (e.clientY - r.top) * G.H / r.height]; };
+    const rowAt = (L, x, y) => {
+      if (x < L.x || x > L.x + L.w || y < L.y + 1 || y > L.y + L.rows * 10 + 7) return -1;
+      const k = L.top + Math.floor((y - L.y - 5) / 10);
+      return k < L.top || k >= L.items.length || k >= L.top + L.rows ? -1 : k;
+    };
+    const scroll = (L, top) => {
+      L.top = Math.max(0, Math.min(Math.max(0, L.items.length - L.rows), top));
+      L.idx = Math.max(L.top, Math.min(L.top + L.rows - 1, L.idx));          // keep the highlighted line on the screen
+    };
+    let drag = null;
+    cv.addEventListener('pointerdown', e => {
+      const L = G.listUI; if (!L) return;
+      e.stopImmediatePropagation(); e.preventDefault();
+      const [x, y] = at(e);
+      drag = { y, top: L.top, row: rowAt(L, x, y), moved: false, id: e.pointerId };
+      if (drag.row >= 0) L.idx = drag.row;                                     // the line lights up under the finger
+    }, true);
+    cv.addEventListener('pointermove', e => {
+      const L = G.listUI; if (!L || !drag || drag.id !== e.pointerId) return;
+      const dy = at(e)[1] - drag.y;
+      if (!drag.moved && Math.abs(dy) < 5) return;
+      drag.moved = true; scroll(L, drag.top - Math.round(dy / 10));
+    }, true);
+    const up = e => {
+      const L = G.listUI, d = drag; drag = null;
+      if (!L || !d || d.id !== e.pointerId) return;
+      if (!d.moved && d.row >= 0) L.pick = d.row;
+    };
+    cv.addEventListener('pointerup', up, true); cv.addEventListener('pointercancel', () => { drag = null; }, true);
+    cv.addEventListener('wheel', e => { const L = G.listUI; if (!L) return; e.preventDefault(); scroll(L, L.top + (e.deltaY > 0 ? 1 : -1)); }, { passive: false });
+  })();
 
   /* full-screen text viewer */
   G.panel = async function (title, body) {
