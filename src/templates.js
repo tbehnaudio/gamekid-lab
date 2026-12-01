@@ -10,6 +10,7 @@
      scarf (a head covering color), skirt (a long garment), vest, straps, apron, kid, small,
      hat: { kind: 'crown' | 'cone' | 'cap', color },
      buff: color   (a band of cloth round the head, the kind a Survivor tribe wears),
+     roundHead, neckNotch: true or false (the box look, below; left out, the story or the template decides),
      addons: [ 'name', ['name', args], ... ]   extras drawn on top, in order (see G.addAddon below).
    A style may still carry its own  draw(p, dir, f, style)  to bypass the template (animals, ships). */
 (function () {
@@ -77,23 +78,26 @@
       legX: [5, 9],                              // left edge of each leg (and of each foot, seen from the front or back)
       legXSide: [6, 9],                          // the same, seen from the side
       skirtX: 3, skirtW: 10, skirtTop: 11, skirtH: 4,   // a long garment: where the wider skirt starts and how big it is
-      hairRows: 2                                // how deep the hair sits on the forehead
+      hairRows: 2,                               // how deep the hair sits on the forehead
+      headRound: 0,                              // 1: the two top corners of the head come off, so the head reads as round
+      neckNotch: 0                               // 1: a one-dot notch each side where the head meets the shoulders
     },
     /* poses: which frames each has. walk is the original (0 standing, 1 and 2 the two steps); run is walk at speed,
        drawn leaning, arms pumping and a wider stride; idle is standing (frame 1 blinks); sit is seated; hit swings a
-       fist (frame 0 winds up, frame 1 strikes). The first draft of run, sit and hit: refine them here or by hand. */
-    poses: { walk: [0, 1, 2], run: [1, 2], idle: [0, 1], sit: [0], hit: [0, 1] },
+       fist (frame 0 winds up, frame 1 strikes); kick lifts a knee (frame 0), then the leg shoots out (frame 1).
+       The first draft of run, sit, hit and kick: refine them here or by hand. */
+    poses: { walk: [0, 1, 2], run: [1, 2], idle: [0, 1], sit: [0], hit: [0, 1], kick: [0, 1] },
     labels: {                                                  // the names the painter's Templates screen shows (short: they must fit a phone)
       'headTop.adult': 'ADULT TOP', 'headTop.kid': 'KID TOP', 'headTop.small': 'SMALL TOP', headToBody: 'HEAD>BODY',
       torsoX: 'TORSO X', torsoW: 'TORSO W', waistRow: 'WAIST', beltRow: 'BELT', footRow: 'FEET ROW',
       'legX.0': 'LEG X 1', 'legX.1': 'LEG X 2', 'legXSide.0': 'SIDE X 1', 'legXSide.1': 'SIDE X 2',
-      skirtX: 'SKIRT X', skirtW: 'SKIRT W', skirtTop: 'SKIRT TOP', skirtH: 'SKIRT H', hairRows: 'HAIR ROWS'
+      skirtX: 'SKIRT X', skirtW: 'SKIRT W', skirtTop: 'SKIRT TOP', skirtH: 'SKIRT H', hairRows: 'HAIR ROWS', headRound: 'ROUND HEAD', neckNotch: 'NECK NOTCH'
     },
     draw(p, dir, f, o, pose) {
       pose = pose || 'walk';
       const P = G.partsOf('person');
       const small = !!o.small, kid = !!o.kid || small;
-      const sit = pose === 'sit', run = pose === 'run', hit = pose === 'hit', blink = pose === 'idle' && f === 1;
+      const sit = pose === 'sit', run = pose === 'run', hit = pose === 'hit', kick = pose === 'kick', blink = pose === 'idle' && f === 1;
       let top = small ? P.headTop.small : (kid ? P.headTop.kid : P.headTop.adult);
       if (sit) top += small ? 1 : (kid ? 2 : 3);                 // seated: the head comes down
       const hair = o.hair == null ? WN : o.hair, skin = o.skin == null ? PE : o.skin, cloth = o.cloth == null ? PW : o.cloth;
@@ -103,11 +107,18 @@
       const eye = blink ? skin : IN;
       const by = top + P.headToBody, long = o.hairStyle === 'long';
       const tx = P.torsoX, tw = P.torsoW, fr = P.footRow;
+      /* the box look. Each switch comes from the design (roundHead: true, neckNotch: true on a style), or else the story
+         (G.story.boxLook = { roundHead, neckNotch }), or else the template's own number above. A library design standing in a
+         story's map names neither, so it takes the look of the story it stands in. */
+      const want = k => { const s = G.story && G.story.boxLook; return !!(o[k] != null ? o[k] : (s && s[k] != null ? s[k] : P[k === 'roundHead' ? 'headRound' : k])); };
+      const rh = want('roundHead'), nk = want('neckNotch');
       const wr = sit ? P.waistRow + 1 : P.waistRow, belt = sit ? P.beltRow + 1 : P.beltRow;
       const skTop = sit ? P.skirtTop + 1 : P.skirtTop, skH = sit ? P.skirtH - 1 : P.skirtH;
       // running leans the body a dot toward where it is heading; everything above the legs shifts with it
-      const ox = run && side ? (L ? -1 : 1) : 0;
+      // kicking leans it a dot the other way, back from the leg that is out
+      const ox = side ? (run ? (L ? -1 : 1) : (kick && f === 1 ? (L ? 1 : -1) : 0)) : 0;
       const bp = ox ? { rect: (x, y, w, h, c) => p.rect(x + ox, y, w, h, c), px: (x, y, c) => p.px(x + ox, y, c) } : p;
+      const torsoInk = h => { if (nk) { bp.rect(tx + 1, by, tw - 2, 1, IN); bp.rect(tx, by + 1, tw, h - 1, IN); } else bp.rect(tx, by, tw, h, IN); };   // the body's outline; with a neck, its top row is a dot narrower each side
       // feet: both down when standing, one at a time when walking
       const fx = side ? P.legXSide : P.legX;
       if (sit) {                                               // knees toward us, feet apart (front), or out in front (side)
@@ -118,25 +129,35 @@
         if (!o.skirt) { p.rect(lx, wr, 2, fr - wr - lift, legs); p.rect(rx, wr, 2, fr - wr - (f === 2 ? 1 : 0), legs); }
         if (f !== 2) p.rect(lx, fr, 2, 1, shoe); else p.rect(lx, fr - 1, 2, 1, shoe);
         if (f !== 1) p.rect(rx, fr, 2, 1, shoe); else p.rect(rx, fr - 1, 2, 1, shoe);
+      } else if (kick) {                                       // one foot stays down; the kicking leg is drawn further on, over the body
+        p.rect(side ? (L ? fx[1] : fx[0]) : fx[0], fr, 2, 1, shoe);
       } else {
         if (f !== 2) p.rect(fx[0], fr, 2, 1, shoe);
         if (f !== 1) p.rect(fx[1], fr, 2, 1, shoe);
       }
       if (o.skirt) {                                           // a long garment: shoulders, a wider skirt, sash and hem
-        bp.rect(tx, by, tw, wr - by, IN); bp.rect(tx + 1, by, tw - 2, wr - by, cloth);
+        torsoInk(wr - by); bp.rect(tx + 1, by, tw - 2, wr - by, cloth);
         bp.rect(P.skirtX, skTop, P.skirtW, skH, IN); bp.rect(P.skirtX + 1, skTop, P.skirtW - 2, skH - 1, cloth);
         bp.rect(P.skirtX + 1, skTop + skH - 1, P.skirtW - 2, 1, trim == null ? cloth : trim);
         if (trim != null) bp.rect(5, skTop - 1, 6, 1, trim);
         if (dir === 'down') { bp.px(7, wr, IN); bp.px(8, wr + 1, IN); }
       } else {                                                 // shirt, belt and two legs
-        bp.rect(tx, by, tw, (sit ? wr + 1 : fr) - by, IN); bp.rect(tx + 1, by, tw - 2, wr - by, cloth);
-        if (!sit && !run) { p.rect(P.legX[0], wr, 2, fr - wr, legs); p.rect(P.legX[1], wr, 2, fr - wr, legs); }
+        torsoInk((sit ? wr + 1 : fr) - by); bp.rect(tx + 1, by, tw - 2, wr - by, cloth);
+        if (!sit && !run && !kick) { p.rect(P.legX[0], wr, 2, fr - wr, legs); p.rect(P.legX[1], wr, 2, fr - wr, legs); }
         if (trim != null) bp.rect(5, belt, 6, 1, trim);
       }
       if (dir === 'down') {
         if (o.vest) bp.rect(7, by, 2, 11 - by, o.vest === true ? CR : o.vest);
         if (o.straps) { bp.rect(6, by, 1, 2, IN); bp.rect(9, by, 1, 2, IN); }
         if (o.apron) bp.rect(6, by + 1, 4, Math.max(1, 12 - by), CR);
+      }
+      if (kick) {                                              // the standing leg, then the kicking one, thin like the punching arm: knee up (frame 0), then straight out (frame 1)
+        const stand = side ? (L ? fx[1] : fx[0]) : fx[0], kx = side ? (L ? fx[0] : fx[1]) : fx[1];
+        if (!o.skirt) p.rect(stand, wr, 2, fr - wr, legs);
+        if (side && f === 1) { p.rect(L ? 1 : 11, wr, 4, 1, o.skirt ? cloth : legs); p.rect(L ? 0 : 15, wr - 1, 1, 2, shoe); }             // out to the side we face: a line for the leg, the foot at its end
+        else if (side) { if (!o.skirt) p.rect(kx, wr, 2, 1, legs); p.rect(L ? kx - 1 : kx + 1, wr + 1, 2, 1, shoe); }                      // the knee up, the foot tucked under
+        else if (f === 0 || dir === 'up') { if (!o.skirt) p.rect(kx, wr, 2, 1, legs); p.rect(kx, wr + 1, 2, 1, shoe); }                    // lifted (and from behind, the kick goes away from us)
+        else p.rect(kx, wr, 2, 2, shoe);                                                                                                   // from the front: the foot, coming at us
       }
       // hands: hanging at the sides; pumping when running; a fist swinging when hitting
       if (hit) {
@@ -152,7 +173,8 @@
         if (side) bp.px(L ? 5 : 10, by + 2, skin); else { bp.px(4, by + 2, skin); bp.px(11, by + 2, skin); }
       } else if (side) bp.px(L ? 5 : 10, by + 2, skin); else { bp.px(4, by + 2, skin); bp.px(11, by + 2, skin); }   // hands
       // head
-      bp.rect(4, top, 8, 7, IN); bp.rect(5, top + 1, 6, 5, skin);
+      if (rh || nk) { bp.rect(rh ? 5 : 4, top, rh ? 6 : 8, 1, IN); bp.rect(4, top + 1, 8, 5, IN); bp.rect(nk ? 5 : 4, top + 6, nk ? 6 : 8, 1, IN); } else bp.rect(4, top, 8, 7, IN);
+      bp.rect(5, top + 1, 6, 5, skin);
       if (o.hairStyle === 'bun') bp.rect(6, top - 1, 4, 2, hair);
       if (dir === 'up') {
         bp.rect(5, top + 1, 6, 5, cover);
@@ -161,7 +183,7 @@
         bp.rect(5, top + 1, 6, P.hairRows, cover);
         bp.px(6, top + 3, eye); bp.px(9, top + 3, eye);
         if (o.scarf != null || long) { bp.rect(5, top + 3, 1, 3, cover); bp.rect(10, top + 3, 1, 3, cover); }
-        if (o.scarf != null) { bp.px(4, top + 6, cover); bp.px(11, top + 6, cover); }
+        if (o.scarf != null && !nk) { bp.px(4, top + 6, cover); bp.px(11, top + 6, cover); }
         if (o.beard) { bp.rect(5, top + 5, 6, 1, hair); bp.px(5, top + 4, hair); bp.px(10, top + 4, hair); bp.rect(6, top + 6, 4, 1, hair); bp.rect(7, top + 7, 2, 1, hair); }
       } else {
         bp.rect(5, top + 1, 6, P.hairRows, cover);
@@ -170,6 +192,7 @@
         if (o.scarf != null) bp.px(L ? 9 : 6, top + 6, cover);
         if (o.beard) { bp.rect(L ? 5 : 9, top + 5, 2, 1, hair); bp.px(L ? 5 : 10, top + 4, hair); bp.px(L ? 5 : 10, top + 6, hair); }
       }
+      if (rh) { bp.px(5, top + 1, IN); bp.px(10, top + 1, IN); }                                           // the outline steps in at the two top corners
       // add-ons, in order: the buff and the hat first, then the style's own list, then a one-off  paint  function if a style has one
       const m = { top, bodyY: by, kid, small, side, pose, parts: P };
       if (o.buff != null) G.ADDONS.buff(bp, dir, f, m, o.buff);
@@ -182,7 +205,7 @@
     }
   });
   /* The pose to show for something standing in the world: { pose, f }. The engine calls this for every character.
-     A story can force a pose by setting  entity.pose  ('run' 'idle' 'sit' 'hit'; set it back to null to let the engine choose),
+     A story can force a pose by setting  entity.pose  ('run' 'idle' 'sit' 'hit' 'kick'; set it back to null to let the engine choose),
      and may set  entity.poseFrame  to hold one frame. Automatic: moving at a run (hold B) shows run, moving otherwise shows
      walk, standing still shows idle (a slow blink, out of step from one character to the next). Styles with their own
      draw() only ever show walking. */
@@ -196,7 +219,7 @@
     let f;
     if (e.poseFrame != null) f = e.poseFrame;
     else if (pose === 'walk' || pose === 'run') f = walkF || (pose === 'run' ? 1 : 0);
-    else if (pose === 'hit') f = (G.tick >> 3) & 1;
+    else if (pose === 'hit' || pose === 'kick') f = (G.tick >> 3) & 1;
     else if (pose === 'sit') f = 0;
     else f = ((G.tick + ((e.tx || 0) * 37 + (e.ty || 0) * 91)) % 200) < 6 ? 1 : 0;     // idle: a blink every few seconds
     return { pose, f };

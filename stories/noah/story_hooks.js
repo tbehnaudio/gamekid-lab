@@ -6,6 +6,7 @@
   const R = G.rules;
   const S = G.story = G.story || {};
 
+  S.boxLook = { roundHead: true, neckNotch: true };   // how people are drawn here: a rounder head and a neck (src/templates.js, "the box look")
   S.id = 'noah';
   S.saveKey = 'noah-ark-save-v1';
 
