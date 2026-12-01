@@ -499,14 +499,6 @@
     "tile:l"
    ]
   },
-  "ch2.js:logLook|ELSE": {
-   "name": "TRUNK",
-   "event": "NEEDS OXEN",
-   "chapter": 1,
-   "sprites": [
-    "tile:l"
-   ]
-  },
   "ch2.js:TILE_OBJECTS['u']|": {
    "name": "STUMP",
    "event": "LOOK",
@@ -531,15 +523,6 @@
     "tile:M"
    ]
   },
-  "ch2.js:oxenStop|": {
-   "name": "OXEN",
-   "event": "STOP TO GRAZE",
-   "chapter": 1,
-   "sprites": [
-    "ox1",
-    "ox2"
-   ]
-  },
   "ch2.js:oxTalk|f.ox === 2": {
    "name": "OXEN",
    "event": "YOKED",
@@ -553,15 +536,6 @@
    "event": "GRAZING",
    "chapter": 1,
    "sprites": [
-    "ox1"
-   ]
-  },
-  "ch2.js:oxTalk|f.oxStop === 1": {
-   "name": "OXEN",
-   "event": "GRAIN TRICK",
-   "chapter": 1,
-   "sprites": [
-    "noah",
     "ox1"
    ]
   },
@@ -658,6 +632,75 @@
     "noah",
     "shem",
     "tile:M"
+   ]
+  },
+  "ch2.js:logLook|f.trough === 1": {
+   "name": "TRUNK",
+   "event": "HOLLOWED",
+   "chapter": 1,
+   "sprites": [
+    "noah",
+    "shem",
+    "tile:r"
+   ]
+  },
+  "ch2.js:logLook|": {
+   "name": "TRUNK",
+   "event": "NEEDS OXEN",
+   "chapter": 1,
+   "sprites": [
+    "tile:l"
+   ]
+  },
+  "ch2.js:troughLook|t.x === TROUGH.x && f.trough === 2": {
+   "name": "TROUGH",
+   "event": "FILLED",
+   "chapter": 1,
+   "sprites": [
+    "noah",
+    "tile:R"
+   ]
+  },
+  "ch2.js:troughLook|t.x === TROUGH.x": {
+   "name": "TROUGH",
+   "event": "NEW ONE",
+   "chapter": 1,
+   "sprites": [
+    "tile:R"
+   ]
+  },
+  "ch2.js:troughLook|ELSE": {
+   "name": "TROUGH",
+   "event": "BY THE RIVER",
+   "chapter": 1,
+   "sprites": [
+    "tile:R",
+    "ox1"
+   ]
+  },
+  "ch2.js:hamGround|f.trough < 3": {
+   "name": "HAM",
+   "event": "TROUGH FIRST",
+   "chapter": 1,
+   "sprites": [
+    "ham",
+    "ox1"
+   ]
+  },
+  "ch2.js:shemGround|f.trough === 1": {
+   "name": "SHEM",
+   "event": "HOLLOW IT",
+   "chapter": 1,
+   "sprites": [
+    "shem"
+   ]
+  },
+  "ch2.js:shemGround|f.trough === 2": {
+   "name": "SHEM",
+   "event": "FILL IT",
+   "chapter": 1,
+   "sprites": [
+    "shem"
    ]
   }
  }

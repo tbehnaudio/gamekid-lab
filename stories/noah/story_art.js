@@ -42,6 +42,8 @@
   TP['u'] = p => { grass(p); p.rect(5, 9, 6, 5, IN); p.rect(6, 10, 4, 3, WN); p.rect(6, 9, 4, 2, PE); p.px(7, 10, AM); p.px(8, 9, AM); p.px(4, 13, IN); p.px(11, 13, IN); };                     // a stump
   TP['l'] = p => { TP['u'](p); p.rect(0, 3, 16, 6, IN); p.rect(0, 4, 15, 4, WN); p.rect(1, 4, 12, 1, AM); p.disc(13, 6, 2, PE); p.px(13, 6, AM); p.px(4, 6, IN); p.px(8, 7, IN); p.px(2, 2, EM); p.px(6, 2, EM); };   // the trunk lying where it fell
   TP['q'] = p => { TP[','](p); p.rect(2, 8, 12, 6, IN); p.rect(3, 9, 10, 4, LV); p.rect(4, 9, 8, 1, CR); p.rect(5, 10, 6, 1, PW); p.px(12, 12, PW); p.rect(1, 14, 14, 1, AM); };                 // the whetstone, hollowed with use
+  TP['r'] = p => { grass(p); p.rect(1, 6, 14, 7, IN); p.rect(2, 7, 12, 5, WN); p.rect(3, 8, 10, 3, IN); p.rect(3, 10, 10, 1, AM); p.rect(2, 13, 2, 2, IN); p.rect(12, 13, 2, 2, IN); p.px(2, 7, PE); };   // a trunk hollowed into a trough, empty
+  TP['R'] = p => { TP['r'](p); p.rect(3, 8, 10, 3, BT); p.px(4, 8, CR); p.px(8, 9, AM); p.px(11, 8, CR); p.px(6, 7, BT); p.px(10, 7, BT); };   // and full of feed
   const logs = (p, rows) => { TP[','](p); rows.forEach(([y, n]) => { for (let i = 0; i < n; i++) { const x = 1 + i * 5 + (4 - n) * 2; p.disc(x + 2, y, 2, IN); p.disc(x + 2, y, 1, PE); p.px(x + 2, y, AM); } }); p.rect(1, 15, 14, 1, AM); };
   TP['m'] = p => logs(p, [[12, 3], [8, 2]]);                                                                                                // a few trunks, end on
   TP['M'] = p => logs(p, [[12, 3], [8, 3], [4, 2]]);                                                                                         // a full stack
