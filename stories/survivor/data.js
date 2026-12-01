@@ -8,8 +8,9 @@
        (three shakes of a bush, three pulls of bamboo) before it gives anything up.
      - THE BACKPACK IS A THING IN THE WORLD, not a menu. You wear it on your back. What you find goes in it
        only if it is with you.
-     - THINGS FALL TO THE GROUND. A coconut shaken loose drops, bounces and lies there. Walk over it to
-       collect it.
+     - THINGS FALL TO THE GROUND. A coconut shaken loose drops, bounces and lies there, and it is in the way
+       until you pick it up: face it and reach for it (A2, or A). Picking up by walking into a thing is kept
+       as a switch for each kind of thing (WALK_OVER below); nothing uses it right now.
      - ANGLES. The island is not all square corners: trails, the shore and the edge of the jungle run on
        a slant, and you can walk on a slant too (two arrow keys, or the stick at 45 degrees). */
 (function () {
@@ -173,11 +174,14 @@
   /* ---------------- things lying on the ground ---------------- */
   /* A thing on the ground is part of the map: its tile is the ground it lies on plus the thing ('s+coconut').
      The picture is put together the first time it is needed. Where things lie is kept in the save (flags.ground),
-     so the world can be put back exactly. Only the backpack blocks the way; the rest you walk over. */
+     so the world can be put back exactly. They block the way until picked up, except the sleeping mat and any kind in WALK_OVER. */
   const SHADE = { s: C.PE, g: C.EM, p: C.AM, e: C.AM };
   /* big things the production crew can place, to hide something in: the word you see while you work at one */
   const KIND = { bush: 'RUSTLE', fern: 'RUSTLE', rock: 'HEAVE', log: 'ROLL', mound: 'DIG' };
   G.ISLAND_KINDS = KIND;
+  /* The kinds of thing that are picked up by WALKING INTO them (they lie flat; stepping on one collects it, as every small thing
+     used to). The mechanic is kept whole; Survivor uses it for nothing right now. Put a kind here, e.g. ['coconut'], to use it. */
+  const WALK_OVER = [];
   function lying(base, item) {
     const id = base + '+' + item;
     if (!G.tiles[id]) {
@@ -187,7 +191,7 @@
       else { t.p.rect(4, 13, 8, 1, SHADE[base] == null ? C.IN : SHADE[base]); t.x.drawImage(G.itemIcon(item), 4, 5); }   // a small thing and its shadow
       G.tiles[id] = t.c;
     }
-    if (item === 'pack' || KIND[item]) G.SOLID.add(id);
+    if (item !== 'mat' && WALK_OVER.indexOf(item) < 0) G.SOLID.add(id);          // a thing on the ground blocks the way until it is picked up, unless its kind is picked up by walking into it
     if (item !== 'mat') G.STANDING[id] = base;                                   // in the iso view it stands on its ground (the mat lies flat)
     return id;
   }
@@ -205,7 +209,7 @@
   const ISLAND = G.ISLAND = {
     where: (map, x, y) => ({ map, x, y }),
     rooms: p => (G.maps[p.map] ? [[p.map, p.x, p.y]] : []),
-    PLAIN, half, lay, way,
+    PLAIN, half, lay, way, walkOver: WALK_OVER,
     kinds: KIND, things: () => crew.things                       // what the crew has placed (world.js lays it in new rooms)
   };
   const layAt = (p, item) => ISLAND.rooms(p).forEach(r => lay(r[0], r[1], r[2], item));
@@ -317,7 +321,7 @@
     G.ctx.drawImage(G.itemIcon(fall.item), Math.round(x), Math.round(y));
   });
 
-  /* collecting: walk over a thing (or face it and press the button). It goes into the backpack, if the backpack is
+  /* collecting: face a thing and reach for it or press the button (or, for a kind in WALK_OVER, walk over it). It goes into the backpack, if the backpack is
      with you. Returns a little scene to play, or nothing. */
   const WORD = { coconut: 'COCONUT', bamboo: 'BAMBOO', idol: 'IDOL', advantage: 'ADVANTAGE', note: 'NOTE' };
   function collect(x, y, walked) {

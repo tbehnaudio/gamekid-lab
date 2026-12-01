@@ -5,13 +5,20 @@
    ones: they sit proud of the case and sink when pressed. Underneath, the D-pad is still a thumb stick, so press
    and hold works as before; a faint ghost of the stick shows under the thumb only while it is down. The cross
    is one flat piece that rocks toward whatever is pressed (shown with light and its edge, never bent): up, down, left, right, or two at once on a slant (in a story that walks eight ways).
-   The stick is a floating one: it centres itself wherever the thumb comes down, so nothing happens
-   until the thumb actually pushes. A gentle push strolls, a full push goes at the usual pace. It holds
+   The stick is a floating one: put the thumb down on the hub in the middle and it centres itself there, so nothing happens
+   until the thumb actually pushes. Put the thumb down on an ARM of the cross and it presses that way at once, like a real D-pad:
+   a quick tap turns the hero, the next tap steps one tile (search for TAP). In a story that walks eight ways the four straight
+   ways are wider slices than the four slants, so a thumb a little off straight still walks straight (WIDE). A gentle push strolls, a full push goes at the usual pace. It holds
    its direction and its pace until the thumb clearly means something else, so a wobble does nothing.
    The page cannot be zoomed by a double tap or a pinch.
    The player can rearrange the controls for their own hands (the gear button): drag to move, pick one and
    use - and + to resize, then DONE. The layout is saved on the device, separately for portrait and
    landscape, and becomes the default from then on. POS (in the same bar) puts the CLIP, PIC and gear buttons on the right, left or bottom; saved on the device.
+   TWO MORE BUTTONS, A2 and B2, for a story that wants them. Its page says so before this file loads:
+       <script>window.GK_BUTTONS = ['a', 'b', 'a2', 'b2'];</script>
+   A2 sits under A and B2 under B, at the same angle, and a thumb can ROLL from a button to its neighbour without lifting
+   (search for FOUR). They send the buttons 'a2' and 'b2' through G.input like any other; what they do is the story's business.
+   A page that does not ask gets A and B exactly as before.
    To use it, a story's page loads this file after core.js. On a computer nothing changes, unless the
    address ends in ?pad=1 (handy for testing). */
 (function () {
@@ -20,7 +27,8 @@
   const coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
   if (!coarse && !/[?&]pad=1\b/.test(location.search)) return;
 
-  const KEY = 'gamekid-lab-pad-v3';      // v3: places are measured inside the free space (below the screen, or beside it), so nothing can land on anything else
+  const FOUR = Array.isArray(window.GK_BUTTONS) && window.GK_BUTTONS.indexOf('a2') >= 0 && window.GK_BUTTONS.indexOf('b2') >= 0;   // this page wants A2 and B2
+  const KEY = FOUR ? 'gamekid-lab-pad-v3-four' : 'gamekid-lab-pad-v3';      // v3: places are measured inside the free space (below the screen, or beside it), so nothing can land on anything else
   const cv = document.getElementById('screen');
   const old = document.getElementById('pad'); if (old) old.remove();          // the page's plain built-in pad
 
@@ -39,7 +47,13 @@
     portrait:  [{ c: 'gk-board', x: 0.10, y: 0.09, s: 0.15 }, { c: 'gk-spk', x: 0.90, y: 0.10, s: 0.15 }, { c: 'gk-post', x: 0.34, y: 0.10 }, { c: 'gk-post', x: 0.70, y: 0.10 }, { c: 'gk-post', x: 0.52, y: 0.30 }, { c: 'gk-post', x: 0.05, y: 0.93 }],
     landscape: [{ c: 'gk-board', p: 'l', x: 0.30, y: 0.16, s: 0.33 }, { c: 'gk-spk', p: 'r', x: 0.235, y: 0.13, s: 0.33 }, { c: 'gk-post', p: 'l', x: 0.76, y: 0.16 }, { c: 'gk-post', p: 'l', x: 0.12, y: 0.93 }, { c: 'gk-post', p: 'r', x: 0.88, y: 0.24 }, { c: 'gk-post', p: 'l', x: 0.88, y: 0.93 }]
   };
-  const WELL = { dpad: 1.06, a: 1.22, b: 1.22 };       // how much bigger than its control a well is
+  /* FOUR: A and B are smaller and sit higher, and A2 sits straight under A, B2 straight under B (under: its partner;
+     drop: how far below, as a part of the space's unit, the same for both), so the lower pair lies at the same angle as the upper pair. Dragged in the arrange bar, a button gets a place of its own like any other. */
+  if (FOUR) {
+    DEFAULTS.portrait = { dpad: { x: 0.265, y: 0.585, s: 0.44 }, a: { x: 0.84, y: 0.33, s: 0.20 }, b: { x: 0.62, y: 0.49, s: 0.18 }, a2: { under: 'a', drop: 0.285, s: 0.20 }, b2: { under: 'b', drop: 0.285, s: 0.18 }, start: { x: 0.50, y: 0.07, s: 0.15 } };
+    DEFAULTS.landscape = { dpad: { p: 'l', x: 0.5, y: 0.605, s: 0.88 }, a: { p: 'r', x: 0.60, y: 0.24, s: 0.42 }, b: { p: 'r', x: 0.24, y: 0.365, s: 0.38 }, a2: { under: 'a', drop: 0.505, s: 0.42 }, b2: { under: 'b', drop: 0.505, s: 0.38 }, start: { p: 'r', x: 0.735, y: 0.058, s: 0.29 } };
+  }
+  const WELL = { dpad: 1.06, a: 1.22, b: 1.22, a2: 1.22, b2: 1.22 };       // how much bigger than its control a well is
   const clone = o => JSON.parse(JSON.stringify(o));
   let layouts = clone(DEFAULTS);
   try {
@@ -82,14 +96,15 @@
        (that looked wrong). The rock is shown the way it looks from straight above: the pad slides 2 dots toward the side
        pressed; that side goes into shade and its edge gets thinner (it went down); the opposite side catches the light and
        its edge gets thicker (it came up). A soft click on each press. The numbers were tuned in a little test lab (Tom). */
-    '.gk-stick{border-radius:50%;--nx:0px;--ny:0px}',
+    '.gk-stick{border-radius:50%;--nx:0px;--ny:0px;--gr:7px}',
     '.gk-stick>*{pointer-events:none}',
     '.gk-stick.d-left{--nx:-2px}.gk-stick.d-right{--nx:2px}.gk-stick.d-up{--ny:-2px}.gk-stick.d-down{--ny:2px}',
     '.gk-dish{position:absolute;left:0;top:1.5%;width:100%;height:100%;border-radius:50%;background:rgba(0,0,0,.10);' +                // a shallow round dish in the case
       'box-shadow:inset 0 3px 3px rgba(0,0,0,.28),inset 0 -2px 2px rgba(255,255,255,.35),0 1px 0 rgba(255,255,255,.35)}',
     'html.gk-clear .gk-dish{display:none}',                                                                                           // the clear case shows a well there instead
     '.gk-tip{position:absolute;left:10%;top:10%;width:80%;height:80%}',
-    '.gk-x{clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%)}',
+    '.gk-x{clip-path:polygon(33% calc(0% + var(--gr)*1.000),calc(33% + var(--gr)*0.076) calc(0% + var(--gr)*0.617),calc(33% + var(--gr)*0.293) calc(0% + var(--gr)*0.293),calc(33% + var(--gr)*0.617) calc(0% + var(--gr)*0.076),calc(33% + var(--gr)*1.000) 0,calc(67% - var(--gr)*1.000) 0,calc(67% - var(--gr)*0.617) calc(0% + var(--gr)*0.076),calc(67% - var(--gr)*0.293) calc(0% + var(--gr)*0.293),calc(67% - var(--gr)*0.076) calc(0% + var(--gr)*0.617),67% calc(0% + var(--gr)*1.000),67% 33%,calc(100% - var(--gr)*1.000) 33%,calc(100% - var(--gr)*0.617) calc(33% + var(--gr)*0.076),calc(100% - var(--gr)*0.293) calc(33% + var(--gr)*0.293),calc(100% - var(--gr)*0.076) calc(33% + var(--gr)*0.617),100% calc(33% + var(--gr)*1.000),100% calc(67% - var(--gr)*1.000),calc(100% - var(--gr)*0.076) calc(67% - var(--gr)*0.617),calc(100% - var(--gr)*0.293) calc(67% - var(--gr)*0.293),calc(100% - var(--gr)*0.617) calc(67% - var(--gr)*0.076),calc(100% - var(--gr)*1.000) 67%,67% 67%,67% calc(100% - var(--gr)*1.000),calc(67% - var(--gr)*0.076) calc(100% - var(--gr)*0.617),calc(67% - var(--gr)*0.293) calc(100% - var(--gr)*0.293),calc(67% - var(--gr)*0.617) calc(100% - var(--gr)*0.076),calc(67% - var(--gr)*1.000) 100%,calc(33% + var(--gr)*1.000) 100%,calc(33% + var(--gr)*0.617) calc(100% - var(--gr)*0.076),calc(33% + var(--gr)*0.293) calc(100% - var(--gr)*0.293),calc(33% + var(--gr)*0.076) calc(100% - var(--gr)*0.617),33% calc(100% - var(--gr)*1.000),33% 67%,calc(0% + var(--gr)*1.000) 67%,calc(0% + var(--gr)*0.617) calc(67% - var(--gr)*0.076),calc(0% + var(--gr)*0.293) calc(67% - var(--gr)*0.293),calc(0% + var(--gr)*0.076) calc(67% - var(--gr)*0.617),0 calc(67% - var(--gr)*1.000),0 calc(33% + var(--gr)*1.000),calc(0% + var(--gr)*0.076) calc(33% + var(--gr)*0.617),calc(0% + var(--gr)*0.293) calc(33% + var(--gr)*0.293),calc(0% + var(--gr)*0.617) calc(33% + var(--gr)*0.076),calc(0% + var(--gr)*1.000) 33%,33% 33%)}',   // ROUND: the cross with its eight outer corners rounded
+    '.gk-lip[data-d=left]{border-radius:var(--gr) 0 0 var(--gr)}.gk-lip[data-d=right]{border-radius:0 var(--gr) var(--gr) 0}.gk-lip[data-d=down]{border-radius:0 0 var(--gr) var(--gr)}.gk-lip[data-d=mid]{border-radius:var(--gr) var(--gr) 0 0}',   // ROUND: the edge under it, to match
     '.gk-soft{position:absolute;left:0;top:6px;width:100%;height:100%;background:rgba(0,0,0,.35);filter:blur(5px)}',
     /* the pad\'s edge, in pieces, so one side can stand taller than the other: --h is how many dots of edge show */
     '.gk-lip{position:absolute;background:#0e0e10;--h:5px;transform:translate(var(--nx),calc(var(--ny) + var(--h)));transition:transform .045s ease-out}',
@@ -121,6 +136,10 @@
     '.gk-stick u{width:76%;height:76%;margin:-38% 0 0 -38%;border:2px dashed #2b2b33}',
     '.gk-stick i{width:36%;height:36%;margin:-18% 0 0 -18%;background:#f4f7e4;border:2px solid #2b2b33}',
     '.gk-stick.on u{opacity:.45}.gk-stick.on i{opacity:.45}',
+    /* FOUR: the roll strips between two neighbouring buttons. A thumb on a strip has both buttons. They are there but NOT DRAWN:
+       what shows the roll is the second cap sinking, exactly as if it had been pressed. */
+    '.gk-roll{border-radius:999px;background:transparent;transform-origin:50% 50%}',
+    '#gk-pad.edit .gk-roll{pointer-events:none}',
     '#gk-gear{right:6px;bottom:6px;width:34px;height:34px;border-radius:8px;background:#3a3a40;border:2px solid #1a1a1e;display:flex;align-items:center;justify-content:center;font-size:18px;opacity:.8;color:#b4d335}',
     /* where the CLIP, PIC and gear buttons sit (the POS button): right (default), left, or bottom */
     'html[data-gk-tools=left] #gk-gear{right:auto;left:6px}',
@@ -142,13 +161,15 @@
 
   const pad = document.createElement('div'); pad.id = 'gk-pad';
   pad.innerHTML =
-    '<div id="gk-in"><div class="gk-well" data-w="dpad"></div><div class="gk-well" data-w="a"></div><div class="gk-well" data-w="b"></div>' +
+    '<div id="gk-in"><div class="gk-well" data-w="dpad"></div><div class="gk-well" data-w="a"></div><div class="gk-well" data-w="b"></div>' + (FOUR ? '<div class="gk-well" data-w="a2"></div><div class="gk-well" data-w="b2"></div>' : '') +
     '<div class="gk-board"></div><div class="gk-spk"></div><div class="gk-post"></div><div class="gk-post"></div><div class="gk-post"></div><div class="gk-post"></div></div>' +
     '<div class="gk-c gk-stick" data-k="dpad"><div class="gk-dish"></div><div class="gk-tip"><div class="gk-soft gk-x"></div>' +
       '<div class="gk-lip" data-d="left"></div><div class="gk-lip" data-d="right"></div><div class="gk-lip" data-d="down"></div><div class="gk-lip" data-d="mid"></div>' +
       '<div class="gk-cross gk-x"><s data-d="up"></s><s data-d="down"></s><s data-d="left"></s><s data-d="right"></s><q data-d="up"></q><q data-d="down"></q><q data-d="left"></q><q data-d="right"></q>' +
       '<b data-d="up"></b><b data-d="down"></b><b data-d="left"></b><b data-d="right"></b><em></em></div></div><u></u><i></i></div>' +
+    (FOUR ? '<div class="gk-roll" data-r="a,b"></div><div class="gk-roll" data-r="a2,b2"></div><div class="gk-roll" data-r="a,a2"></div><div class="gk-roll" data-r="b,b2"></div>' : '') +
     '<div class="gk-c gk-btn gk-round" data-k="b">B</div><div class="gk-c gk-btn gk-round" data-k="a">A</div>' +
+    (FOUR ? '<div class="gk-c gk-btn gk-round" data-k="b2">B2</div><div class="gk-c gk-btn gk-round" data-k="a2">A2</div>' : '') +
     '<div class="gk-c gk-btn gk-pill" data-k="start">MENU</div>' +
     '<div id="gk-gear" title="Arrange the controls">&#9881;</div>' +
     '<div id="gk-bar"><span>Drag to move</span><b data-do="smaller">&minus;</b><b data-do="bigger">+</b><b data-do="pos">POS</b><b data-do="case">CASE</b><b data-do="reset">RESET</b><b data-do="done">DONE</b></div>';
@@ -162,6 +183,10 @@
   setCase(caseNow);
   const inside = document.getElementById('gk-in');
   const mode = () => (innerWidth > innerHeight ? 'landscape' : 'portrait');
+  let layRolls = null;                                 // FOUR: places the roll strips; set further down, called at the end of every layout
+  /* FOUR: where a control really is. One that sits under a partner takes the partner's column and a spot just below it. */
+  const placeOf = (m, k) => { const q = layouts[m][k]; if (!q.under) return q; const pq = layouts[m][q.under], sp = spaceOf(pq); return { p: pq.p, x: pq.x, y: pq.y + q.drop * sp.u / sp.h, s: q.s }; };
+  const settle = (m, k) => { const q = layouts[m][k]; if (q.under) layouts[m][k] = placeOf(m, k); };   // about to be dragged: give it a place of its own
 
   /* ---------- layout: place the screen and the controls ---------- */
   const POS_KEY = 'gamekid-lab-tools-pos', POSES = ['right', 'left', 'bottom'];
@@ -195,10 +220,12 @@
       el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.width = wide + 'px'; el.style.height = tall + 'px';
     };
     Object.keys(ctl).forEach(k => {
-      const q = layouts[m][k], el = ctl[k], size = Math.round(q.s * spaceOf(q).u);
+      const q = placeOf(m, k), el = ctl[k], size = Math.round(q.s * spaceOf(q).u);
       const ws = WELL[k] ? Math.round(size * WELL[k]) : 0;
       put(el, q, size, k === 'start' ? Math.round(size * 0.5) : size, ws);
       if (k === 'a' || k === 'b') el.style.fontSize = Math.round(size * 0.4) + 'px';
+      if (k === 'a2' || k === 'b2') el.style.fontSize = Math.round(size * 0.32) + 'px';
+      if (k === 'dpad') el.style.setProperty('--gr', Math.max(3, Math.round(size * 0.058)) + 'px');   // ROUND: the corner radius follows the D-pad's size
       const well = inside.querySelector('[data-w=' + k + ']');            // the pale well seen through the clear case, round this control
       if (well) put(well, q, ws, ws);
     });
@@ -215,6 +242,7 @@
     const solid = [box(cv, false, 9), box(ctl.start), box(document.getElementById('gk-gear'))];
     inside.querySelectorAll('.gk-well').forEach(el => solid.push(box(el, true)));
     const cap = document.getElementById('gk-cap'); if (cap) Array.prototype.forEach.call(cap.children, c => { const b = box(c); if (b.w) solid.push(b); });
+    if (layRolls) layRolls();
     bits.forEach(el => { el.style.visibility = ''; const me = box(el, !el.classList.contains('gk-board')); const off = me.x < 0 || me.y < 0 || me.x + me.w > W || me.y + me.h > H; if (off || solid.some(o => touch(me, o))) el.style.visibility = 'hidden'; else solid.push(me); });
   }
   addEventListener('resize', layout);                 // runs after core.js has sized the screen, so this wins
@@ -239,7 +267,7 @@
       o.connect(g); g.connect(clickAc.destination); o.start(t); o.stop(t + 0.06);
     } catch (e) { /* no sound here: fine */ }
   };
-  ['a', 'b', 'start'].forEach(k => {
+  (FOUR ? ['start'] : ['a', 'b', 'start']).forEach(k => {
     const el = ctl[k], src = 't:' + k;
     el.addEventListener('pointerdown', e => {
       e.preventDefault(); if (editing) return;
@@ -248,6 +276,71 @@
     });
     ['pointerup', 'pointercancel'].forEach(ev => el.addEventListener(ev, e => { e.preventDefault(); el.classList.remove('on'); G.input.release(src); }));
   });
+
+  /* FOUR: A, B, A2 and B2, and the ROLL between neighbours (A-B, A2-B2, A-A2, B-B2).
+     A touch screen sees a thumb as one point, so a real handheld's "side of the thumb on both buttons" is made two ways:
+       the strip between two neighbours counts as BOTH of them; and
+       a thumb that starts on a button KEEPS that button until it lifts (the latch), while the neighbour is down only while the thumb
+       is on it or on the strip. So one thumb can hold B2 and tap A2, and roll back, without ever letting go of B2.
+     A small buzz and a soft click say the roll has engaged. What the buttons send is the ordinary G.input.press and release. */
+  if (FOUR) (function () {
+    const KS = ['a', 'b', 'a2', 'b2'], ROLLS = [['a', 'b'], ['a2', 'b2'], ['a', 'a2'], ['b', 'b2']];
+    const rollEl = ROLLS.map(r => pad.querySelector('[data-r="' + r.join(',') + '"]'));
+    let geo = null;
+    layRolls = function () {
+      geo = {};
+      KS.forEach(k => { const el = ctl[k]; geo[k] = { x: parseFloat(el.style.left), y: parseFloat(el.style.top), r: parseFloat(el.style.width) / 2 }; });   // the centre, as laid out (a pressed cap sinks, its place does not)
+      ROLLS.forEach((r, i) => {
+        const A = geo[r[0]], B = geo[r[1]], dx = A.x - B.x, dy = A.y - B.y, len = Math.hypot(dx, dy), half = Math.min(A.r, B.r) * 0.5, el = rollEl[i];
+        el.style.left = (A.x + B.x) / 2 + 'px'; el.style.top = (A.y + B.y) / 2 + 'px'; el.style.width = len + 'px'; el.style.height = half * 2 + 'px';
+        el.style.transform = 'translate(-50%,-50%) rotate(' + Math.atan2(dy, dx) + 'rad)';
+        el.style.display = len > A.r + B.r + 2 ? '' : 'none';                                  // nothing to roll across when the two buttons touch
+        geo[r.join(',')] = half;
+      });
+    };
+    /* which buttons a point is on: a button, or (on a strip) the two it joins */
+    function zoneAt(x, y) {
+      const on = KS.filter(k => Math.hypot(x - geo[k].x, y - geo[k].y) <= geo[k].r + 2);
+      if (on.length) return on;
+      let best = [], bd = 1e9;
+      ROLLS.forEach(r => {
+        const A = geo[r[0]], B = geo[r[1]], vx = A.x - B.x, vy = A.y - B.y, t = Math.max(0, Math.min(1, ((x - B.x) * vx + (y - B.y) * vy) / (vx * vx + vy * vy)));
+        const d = Math.hypot(x - (B.x + vx * t), y - (B.y + vy * t));
+        if (d <= geo[r.join(',')] + 3 && d < bd) { bd = d; best = r; }
+      });
+      return best;
+    }
+    const ptrs = new Map(), down = {}; let rolled = false;        // pointerId -> { anchor, over }: lists of buttons
+    function sync() {
+      const want = {}, lit = ROLLS.map(() => false); let any = false;
+      ptrs.forEach(p => {
+        const mine = KS.filter(k => p.anchor.indexOf(k) >= 0 || p.over.indexOf(k) >= 0);
+        mine.forEach(k => { want[k] = true; });
+        ROLLS.forEach((r, i) => { if (mine.indexOf(r[0]) >= 0 && mine.indexOf(r[1]) >= 0) { lit[i] = true; any = true; } });
+      });
+      KS.forEach(k => {
+        if (want[k] && !down[k]) { G.input.press('t:' + k, k); tick(8); }
+        if (!want[k] && down[k]) G.input.release('t:' + k);
+        down[k] = !!want[k]; ctl[k].classList.toggle('on', !!want[k]);
+      });
+      if (any && !rolled) { tick(16); click(true); }               // the roll engaged: one thumb now has two buttons
+      rolled = any; rollEl.forEach((el, i) => el.classList.toggle('on', lit[i]));
+    }
+    const wire = (el, own) => {
+      el.addEventListener('pointerdown', e => {
+        if (editing) return; e.preventDefault();
+        try { el.setPointerCapture(e.pointerId); } catch (x) { /* fine */ }
+        const z = zoneAt(e.clientX, e.clientY);
+        ptrs.set(e.pointerId, { anchor: z.length ? z : own, over: [] }); sync();
+      });
+      el.addEventListener('pointermove', e => { const p = ptrs.get(e.pointerId); if (!p || editing) return; const z = zoneAt(e.clientX, e.clientY); if (z.join() !== p.over.join()) { p.over = z; sync(); } });
+      ['pointerup', 'pointercancel'].forEach(ev => el.addEventListener(ev, e => { e.preventDefault(); if (ptrs.delete(e.pointerId)) sync(); }));
+    };
+    KS.forEach(k => wire(ctl[k], [k]));
+    ROLLS.forEach((r, i) => wire(rollEl[i], r));
+    layRolls();
+    G.padFour = { geo: () => geo, zoneAt, rolls: ROLLS };            // for checks
+  })();
   /* the thumb stick. It floats: its centre is wherever the thumb came down, and it follows a thumb that
      pushes past its edge, so turning back never needs a long reach.
      How far the thumb is pushed, 0 (centre) to 1 (edge), decides what happens:
@@ -260,6 +353,9 @@
     const REST = 0.26, REST_OFF = 0.16, FULL = 0.74, FULL_OFF = 0.58, TURN = 1.35;
     const SLANT_KEEP = 0.14;                             // eight-way stories: extra angle (about 8 degrees) a held slice keeps on each side
     let cur = null, cur2 = null, sector = -1, full = false, active = false, ox = 0, oy = 0;
+    /* TAP: a thumb that comes down on an ARM of the cross presses that way at once, at the usual pace, like a real D-pad (a quick tap turns
+       the hero, or steps one tile). Coming down on the hub in the middle, it is the floating stick as before. */
+    const TAP_HUB = 0.2; let digital = false;
     function out(dir, isFull, dir2) {
       dir2 = dir2 || null;
       const changed = dir !== cur || dir2 !== cur2;
@@ -274,7 +370,7 @@
     const move = (node, x, y) => { node.style.transform = 'translate(' + x + 'px,' + y + 'px)'; };   // the ghost follows the thumb
     function at(e, first) {
       const r = el.getBoundingClientRect(), R = r.width / 2, cx = r.left + R, cy = r.top + R, max = R * REACH;
-      if (first) { ox = e.clientX; oy = e.clientY; }
+      if (first) { ox = e.clientX; oy = e.clientY; digital = Math.hypot(ox - cx, oy - cy) > R * TAP_HUB; if (digital) { ox = cx; oy = cy; } }   // TAP: on an arm, the push is measured from the middle of the pad
       let dx = e.clientX - ox, dy = e.clientY - oy, d = Math.hypot(dx, dy);
       if (d > max) { ox += dx * (1 - max / d); oy += dy * (1 - max / d); }          // the base follows the thumb
       const far = Math.hypot(ox - cx, oy - cy);
@@ -286,21 +382,22 @@
       if (push < (cur ? REST_OFF : REST)) return out(null, false);
       if ((G.story && G.story.diagonal) || (G.isIso && G.isIso())) {   // a story that walks eight ways, or the iso view: eight slices of 45 degrees
         const A = Math.PI / 4, ang = Math.atan2(dy, dx);
-        let sec = ((Math.round(ang / A) % 8) + 8) % 8;   // 0 right, 1 down-right, 2 down ... 7 up-right
+        const HALF_C = Math.PI / 6, q = Math.round(ang / (2 * A)), offC = ang - q * 2 * A;   // WIDE: a straight way reaches 30 degrees to each side; a slant is what is left between two of them
+        let sec = (((Math.abs(offC) <= HALF_C ? q * 2 : q * 2 + (offC > 0 ? 1 : -1)) % 8) + 8) % 8;   // 0 right, 1 down-right, 2 down ... 7 up-right
         if (sector >= 0 && sec !== sector) {             // the slice already held keeps a little extra on each side
           let off = Math.abs(ang - sector * A) % (2 * Math.PI); if (off > Math.PI) off = 2 * Math.PI - off;
-          if (off < A / 2 + SLANT_KEEP) sec = sector;
+          if (off < (sector % 2 ? A - HALF_C : HALF_C) + SLANT_KEEP) sec = sector;
         }
         sector = sec;
         const lr = (sec === 7 || sec <= 1) ? 'right' : (sec >= 3 && sec <= 5) ? 'left' : null;
         const ud = (sec >= 1 && sec <= 3) ? 'down' : (sec >= 5) ? 'up' : null;
-        return out(lr || ud, push >= (full ? FULL_OFF : FULL), lr ? ud : null);
+        return out(lr || ud, digital || push >= (full ? FULL_OFF : FULL), lr ? ud : null);
       }
       const ax = Math.abs(dx), ay = Math.abs(dy);
       let side = ax > ay;
       if (cur === 'left' || cur === 'right') side = ax * TURN > ay;
       else if (cur) side = ax > ay * TURN;
-      out(side ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'), push >= (full ? FULL_OFF : FULL));
+      out(side ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'), digital || push >= (full ? FULL_OFF : FULL));
     }
     function end() { active = false; el.classList.remove('on'); base.style.transform = ''; knob.style.transform = ''; out(null, false); }
     el.addEventListener('pointerdown', e => {
@@ -344,6 +441,7 @@
       if (!editing) return;
       e.preventDefault(); select(k);
       try { el.setPointerCapture(e.pointerId); } catch (x) { /* fine */ }
+      settle(mode(), k);
       const p = layouts[mode()][k]; drag = { x: e.clientX, y: e.clientY, px: p.x, py: p.y };
     });
     el.addEventListener('pointermove', e => {

@@ -93,15 +93,30 @@
 
   /* also: a second direction held at the same time, in a story that walks eight ways (G.story.diagonal).
      The hero then steps corner to corner, but never cuts a corner: both tiles beside the way must be clear.
-     Pushed at a wall on a slant, the hero slides along it. */
+     Pushed at a plain barrier on a slant (a wall, the sea), the hero slides along it at once, so he never catches on it.
+     SNAP: pushed on a slant at something he can USE, he stops, facing it; keep pushing for a moment and he walks on past.
+     A story says what can be used with  G.story.interactiveAt(x, y)  (true or false for a tile of the map he is on).
+     It must answer by the KIND of thing, never by what is hidden in it, or stopping would give a hiding place away.
+     A story without that hook slides everywhere, as before. */
+  const SNAP_HOLD = 16, snap = { dir: null, also: null, n: 0, last: 0, on: false };   // SNAP: frames of pushing (about a quarter of a second) before he walks on past a thing he snapped to
   function tryMove(dir, also) {
     const P = G.player; P.dir = dir;
     let [dx, dy] = DIRS[dir];
     if (also) {
       const [ax, ay] = DIRS[also];
       const ahead = solidAt(P.tx + dx, P.ty + dy), beside = solidAt(P.tx + ax, P.ty + ay);
+      /* SNAP: is one of the two things in the way something to USE (a story says which, by G.story.interactiveAt)? */
+      const use = G.story.interactiveAt, useA = !!(ahead && use && use(P.tx + dx, P.ty + dy)), useB = !!(beside && use && use(P.tx + ax, P.ty + ay));
       if (!ahead && !beside && !solidAt(P.tx + dx + ax, P.ty + dy + ay)) { dx += ax; dy += ay; }
-      else if (ahead && !beside) { P.dir = also; dx = ax; dy = ay; }
+      else if (useA || useB) {                           // something to use: he stops, FACING it. Keep pushing for a moment and he goes on past it
+        if (!useA) P.dir = also;                         // it is the one above or below him
+        if (snap.dir !== dir || snap.also !== also || G.tick - snap.last > 20) { snap.dir = dir; snap.also = also; snap.n = 0; snap.on = false; }
+        snap.last = G.tick;
+        if (!snap.on) { if (++snap.n < SNAP_HOLD) return; snap.on = true; }
+        if (ahead && beside) return;                     // nowhere to go
+        if (ahead) { P.dir = also; dx = ax; dy = ay; } else P.dir = dir;      // on, the free way
+      }
+      else if (ahead && !beside) { P.dir = also; dx = ax; dy = ay; }   // a plain barrier: he slides along it at once, so he never catches on it
     }
     const nx = P.tx + dx, ny = P.ty + dy;
     if (solidAt(nx, ny)) return;
@@ -176,7 +191,7 @@
     } else if (d && G.story.diagonal) {                  // a story that walks eight ways: is a second direction held too?
       const side = G.input.heldDirs().filter(k => (k === 'up' || k === 'down') !== (d === 'up' || d === 'down'));
       also = side.length ? side[side.length - 1] : null;
-      if (also && P.dir === also) { also = d; d = P.dir; }   // keep facing the way the hero already faces
+      if (also && (d === 'up' || d === 'down')) { const v = d; d = also; also = v; }   // FACE: on a slant he faces the side he is going to; his front or back shows only going straight down or up
     }
     if (G.run && d) G.run = null;                        // the stick or the keys take over from a run
     const chained = mv.chain; if (!P.moving) mv.chain = false;
@@ -299,7 +314,8 @@
       }
     }
     if (!r || !r.path.length) { if (r && r.face) P.dir = r.face; G.run = null; return; }
-    const [dir, also] = r.path.shift().split('+'); r.n++;
+    let [dir, also] = r.path.shift().split('+'); r.n++;
+    if (also && (dir === 'up' || dir === 'down')) { const v = dir; dir = also; also = v; }   // FACE: the same on a tapped run
     tryMove(dir, also);
     if (!P.moving) { G.run = null; return; }             // a locked door said no
     P.speed = (r.n === 1 || !r.path.length) ? 2 : 3;     // start at a walk, run, slow to a walk to arrive: always seen moving, never a pop

@@ -39,7 +39,7 @@
   S.applyFlags = function () { G.syncIsland(); };
   S.boxLook = { roundHead: true, neckNotch: true };   // how people are drawn here: a rounder head and a neck (src/templates.js, "the box look")
   S.diagonal = true;                                // walk eight ways: two arrow keys, or the stick at 45 degrees (the engine's switch)
-  S.onStep = function () { return G.islandStep(); };   // walking over a thing on the ground collects it
+  S.onStep = function () { return G.islandStep(); };   // out on the big island, move on to the next room; and a thing of a walk-over kind is collected by stepping on it (data.js, WALK_OVER: none right now)
 
   /* ================= how it opens ================= */
   S.intro = async function () {
