@@ -1499,25 +1499,9 @@
     "tile:("
    ]
   },
-  "homestead.js:clay|f.oven2 !== 1": {
-   "name": "CLAY BANK",
-   "event": "LOOK",
-   "chapter": 1,
-   "sprites": [
-    "tile:("
-   ]
-  },
   "homestead.js:clay|f.hand": {
    "name": "CLAY BANK",
    "event": "HANDS FULL",
-   "chapter": 1,
-   "sprites": [
-    "tile:("
-   ]
-  },
-  "homestead.js:clay|": {
-   "name": "CLAY BANK",
-   "event": "DUG",
    "chapter": 1,
    "sprites": [
     "tile:("
@@ -1656,6 +1640,54 @@
    "chapter": 1,
    "sprites": [
     "shem"
+   ]
+  },
+  "homestead.js:quern|f.hand === 'clay'": {
+   "name": "GRINDING STONE",
+   "event": "CLAY ON HANDS",
+   "chapter": 1,
+   "sprites": [
+    "tile:Q"
+   ]
+  },
+  "homestead.js:trough|f.hand === 'clay'": {
+   "name": "KNEADING TROUGH",
+   "event": "CLAY ON HANDS",
+   "chapter": 1,
+   "sprites": [
+    "tile:K"
+   ]
+  },
+  "homestead.js:oven|f.hand === 'clay'": {
+   "name": "OVEN",
+   "event": "NO NEED OF CLAY",
+   "chapter": 1,
+   "sprites": [
+    "tile:O"
+   ]
+  },
+  "homestead.js:clay|f.hand === 'clay'": {
+   "name": "CLAY BANK",
+   "event": "PUT BACK",
+   "chapter": 1,
+   "sprites": [
+    "tile:("
+   ]
+  },
+  "homestead.js:clay|f.oven2 === 1": {
+   "name": "CLAY BANK",
+   "event": "DUG FOR OVEN",
+   "chapter": 1,
+   "sprites": [
+    "tile:("
+   ]
+  },
+  "homestead.js:clay|first('clay')": {
+   "name": "CLAY BANK",
+   "event": "DUG",
+   "chapter": 1,
+   "sprites": [
+    "tile:("
    ]
   }
  }

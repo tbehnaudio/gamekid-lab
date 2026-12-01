@@ -51,7 +51,7 @@
   const HEARTH = { x: 3, y: 7 }, OVEN = { x: 2, y: 7 };   // outside, by the door
   const SITE = { x: 8, y: 6 };                            // where the store tent goes up, east of Noah's tent: its door, once it stands
   const AT_WORK = { shemw: [8, 2, 'down', 'tent'], hamw: [8, 6, 'up', 'tent'], japhw: [1, 7, 'right', 'home'] };   // the daughters-in-law, once they take over
-  const OVEN2 = { x: 1, y: 8 }, CLAY = { x: 9, y: 14 };   // the second oven she builds, and the clay bank by the stream it comes from
+  const OVEN2 = { x: 1, y: 8 }, CLAY = [[8, 14], [9, 14], [10, 14]];   // the second oven she builds; and the clay bank it comes from: a stretch of the stream's own bank
   const TABLE = { x: 6, y: 3 };                           // inside the tent, her side: the table Noah builds from the ark's short ends
   const FULL = 12, ROOM = 4, PACE = 80, FAST = 45;        // loads to store; how many fit in her side of the tent; steps per load once the family bakes, and with two ovens
   const cap = () => F().store >= 4 ? FULL : ROOM;         // more only fits once the store tent stands
@@ -74,9 +74,8 @@
   G.buildMaps = function () {
     const maps = landMaps(), t = maps.home.t;
     t[DOOR.y][DOOR.x] = '^';                                                 // an open door you walk through
-    t[HEARTH.y][HEARTH.x] = 'E'; t[OVEN.y][OVEN.x] = 'O';
     t[HEAP.y][HEAP.x] = 'z'; THICKET.forEach(q => { t[q[1]][q[0]] = 'x'; });
-    t[CLAY.y][CLAY.x] = '(';
+    CLAY.forEach(q => { t[q[1]][q[0]] = '('; });
     return Object.assign(maps, { tent: buildTent() });
   };
   G.WARPS.home.push({ x: DOOR.x, y: DOOR.y, to: 'tent', tx: IN.x, ty: IN.y, dir: 'up', sfx: 'move' });
@@ -88,7 +87,9 @@
     t[SITE.y][SITE.x] = up ? '>' : f.store >= 2 ? '[' : '.';
     G.maps.tent.t[CLOTH.y][CLOTH.x] = f.store >= 2 ? '_' : '?';
     G.maps.tent.t[TABLE.y][TABLE.x] = f.table >= 2 ? '!' : '_';
-    t[OVEN2.y][OVEN2.x] = f.oven2 >= 2 ? 'O' : '.';
+    const o2 = G.npc('oven2'), st = G.npc('tent3');                             // the second oven and the store tent stand as things, once built
+    o2.hidden = !(f.oven2 >= 2); o2.style = G.STYLES.oven; G.npc('oven1').style = G.STYLES.oven;
+    st.hidden = !up;
   }
 
   const sideOf = (x, y) => SIDES.findIndex(s => s.some(q => q[0] === x && q[1] === y));
@@ -460,6 +461,10 @@
       await say('It wants grain. The baskets are just there.');
       return;
     }
+    if (f.hand === 'clay') {
+      await say('Clay on the grinding stone? Never.');
+      return;
+    }
     if (f.hand !== 'basket') {
       await say('This load is ground already.');
       return;
@@ -477,6 +482,10 @@
     }
     if (f.hand === 'basket') {
       await say('Whole grain will not knead. Grind it first.');
+      return;
+    }
+    if (f.hand === 'clay') {
+      await say('Not with clay on my hands.');
       return;
     }
     if (!f.hand) {
@@ -511,8 +520,8 @@
      Every bake makes bread. Too soon is dark, too late is pale. Only a fire left to go right out needs lighting again. */
   let bake = null;                                                          // while baking: { t: 0 to 1 } (0 just lit, 1 burned out)
   const FLAMES = 0.4, GLOW = 0.76, BURN = 300;                              // where the glow starts and ends; frames a fire lasts
-  async function oven() {
-    const f = F(), o = facing(), second = o.x === OVEN2.x && o.y === OVEN2.y;
+  async function oven(which) {
+    const f = F(), second = which === 'oven2', me = G.npc(which || 'oven1');
     if (!her()) {
       if (second) {
         await say('A second oven. She built it in a morning.');
@@ -521,8 +530,12 @@
       await say('Her oven. The best smell on our land comes out of it.');
       return;
     }
-    if (f.hand === 'clay') {
+    if (f.hand === 'clay' && f.oven2 === 1) {
       await shapeOven();
+      return;
+    }
+    if (f.hand === 'clay') {
+      await say('It has no need of clay. Not today.');
       return;
     }
     if (second && f.oven2 === 2) {
@@ -546,7 +559,7 @@
       return;
     }
     f.brand = false;
-    G.map.t[o.y][o.x] = 'U';
+    me.style = G.STYLES.ovenLit;
     G.audio.sfx('heal');
     if (first('fire')) await say('Flames first. Wait for them to die to a glow.');
     bake = { t: 0 }; prompt('AT THE GLOW: {A}');
@@ -560,7 +573,7 @@
     }
     const t = bake.t;
     bake = null; prompt(null);
-    G.map.t[o.y][o.x] = 'O';
+    me.style = G.STYLES.oven;
     if (!pressed) {
       G.audio.sfx('back');
       await say('I waited too long. Nothing but ash.');
@@ -585,18 +598,25 @@
       await say('Red clay in the stream bank. Her oven came out of it.');
       return;
     }
-    if (f.oven2 !== 1) {
-      await say('The clay bank. My oven came out of it.');
+    /* the bank is ground she can dig whenever her hands are free; what she does not need goes back into it */
+    if (f.hand === 'clay') {
+      f.hand = '';
+      G.audio.sfx('rustle');
+      await say('I pressed it back into the bank.');
       return;
     }
     if (f.hand) {
-      await say('I have an armful already.');
+      await say('My hands are full. The bank will keep.');
       return;
     }
     if (!await work('DIG', 'SHLUP!', 'rustle')) return;
     f.hand = 'clay';
     G.toast('WET CLAY');
-    await say('Cold, heavy and red. Back to my oven with it.');
+    if (f.oven2 === 1) {
+      await say('Cold, heavy and red. Back to my oven with it.');
+    } else if (first('clay')) {
+      await say('Cold, heavy and red. The bank never runs out.');
+    }
   }
   async function shapeOven() {
     const f = F();
@@ -620,10 +640,10 @@
       return;
     }
     f.brand = false;
-    G.map.t[OVEN2.y][OVEN2.x] = 'U';
+    G.npc('oven2').style = G.STYLES.ovenLit;
     G.audio.sfx('heal');
     await G.wait(50);
-    G.map.t[OVEN2.y][OVEN2.x] = 'O';
+    G.npc('oven2').style = G.STYLES.oven;
     f.oven2 = 3;
     G.toast('TWO OVENS');
     await say('It fired hard, and rang when I knocked.');
@@ -958,6 +978,10 @@
     else if (HOME_TALK[d.id]) d.talk = async () => { if (!await HOME_TALK[d.id]()) await old(); };
   });
   G.NPC_DEFS.push(
+    { id: 'hearth', map: 'home', x: HEARTH.x, y: HEARTH.y, dir: 'down', style: 'hearth', talk: hearth },
+    { id: 'oven1',  map: 'home', x: OVEN.x,   y: OVEN.y,   dir: 'down', style: 'oven', talk: () => oven('oven1') },
+    { id: 'oven2',  map: 'home', x: OVEN2.x,  y: OVEN2.y,  dir: 'down', style: 'oven', talk: () => oven('oven2'), hidden: true },
+    { id: 'tent3',  map: 'home', x: SITE.x - 1, y: SITE.y, dir: 'down', style: 'tent', hidden: true },                 // the store tent
     { id: 'goat1', map: 'home', x: TIED[0][0], y: TIED[0][1], dir: 'right', style: 'goat1', talk: goatTalk, hidden: true },
     { id: 'goat2', map: 'home', x: TIED[1][0], y: TIED[1][1], dir: 'right', style: 'goat2', talk: goatTalk, hidden: true },
     { id: 'goat3', map: 'home', x: TIED[2][0], y: TIED[2][1], dir: 'right', style: 'goat3', talk: goatTalk, hidden: true }

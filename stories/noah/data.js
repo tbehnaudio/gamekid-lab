@@ -245,7 +245,15 @@
   }
   G.TILE_OBJECTS = G.TILE_OBJECTS || {};
   G.KEEPSAKES.forEach(k => { G.TILE_OBJECTS[k.tile] = keep; });
+  /* things that stand taller than a tile (story_art.js): the hearth, the ovens, and each tent as one picture over its six tiles */
+  Object.assign(G.STYLES, {
+    hearth: { id: 'hearth', template: 'noahtall', kind: 'hearth' },
+    oven: { id: 'oven', template: 'noahtall', kind: 'oven' }, ovenLit: { id: 'ovenLit', template: 'noahtall', kind: 'oven', lit: true },
+    tent: { id: 'tent', template: 'noahtent' }
+  });
   G.NPC_DEFS = [
+    { id: 'tent1', map: 'home', x: 3, y: 6,  dir: 'down', style: 'tent' },                           // Noah's tent: the feet tile is its bottom-left
+    { id: 'tent2', map: 'home', x: 2, y: 12, dir: 'down', style: 'tent' },                           // the sons' tent
     { id: 'wife',    map: 'home', x: 5,  y: 7,  dir: 'down',  style: 'wife',    talk: wifeTalk },   // beside the tent door, not in it: you can walk in (homestead.js)
     { id: 'shem',    map: 'home', x: 17, y: 6,  dir: 'right', style: 'shem',    talk: shemTalk },
     { id: 'ham',     map: 'home', x: 22, y: 9,  dir: 'left',  style: 'ham',     talk: hamTalk },

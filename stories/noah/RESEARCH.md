@@ -386,6 +386,7 @@ here is a fill-in from tents and houses far later than Noah.
 | The baking fire and oven are just outside the door | Fill-in | Cooking is done on a hearth in the women's part or just outside it; in settled houses ovens and hearths stood in the open courtyard (World History Encyclopedia, four-room house). |
 | Her four jars fill, so a second tent is pitched for stores | Fill-in | A large household had several tents (Gen 31:33 names five in Jacob's camp). |
 | She patches the old cloth with goat hair | Fill-in | Tent cloth is woven of goat hair (Wight). |
+| From outside a tent is long, low and dark, its roof sagging between a row of poles, its front open | Fill-in | The "house of hair": strips of black or dark brown goat-hair cloth sewn edge to edge, stretched over poles and held by ropes, the long front left open by day (Wight; Aramco World, "The Black Tent"). The game's first tents were pale striped boxes; redrawn 2026-12-01. |
 | Noah sets the poles | Adaptation | A reason for Noah to come home (Tom). Among the Bedouin pitching the tent is women's work (Aramco World, "The Black Tent"), so here she does the cloth and he only the frame. |
 
 Sources: [PBS, "Lawrence of Arabia: Shelter"](https://www.pbs.org/lawrenceofarabia/revolt/shelter.html);
