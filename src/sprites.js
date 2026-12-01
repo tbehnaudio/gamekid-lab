@@ -8,6 +8,7 @@
    so a 16x16 picture is 16 rows of 16 characters. The size is simply the length of the rows.
 
    Names (keys) of pictures. DESIGN.md, "Hand-drawn sprites", is the one place that explains them.
+     thing/<style id>   the one picture of a world design (furniture, building, nature); rows or a PATCH like a person's
      person/<style id>/...   may also hold a PATCH instead of rows: see G.validPatch below
      template/<template id>/<part>   a number that tunes a template (see src/templates.js)
      tile/<story>/<map character>     person/<style id>/<dir>/<frame>     person/<style id>/<pose>/<dir>/<frame> (pose: run idle sit hit; plain = walk)     item/<id>     art/<name>
@@ -41,7 +42,7 @@
      result with those pixels set, so a template edit still shows everywhere else. The version and signature say what the template
      looked like when the patch was made, so the painter can warn when it has moved on. */
   const PATCH = /^\+[0-9a-z]{1,6}\.[0-9a-z]{1,8}\|((\d{1,3},\d{1,3},[0-9a-f.])(;\d{1,3},\d{1,3},[0-9a-f.])*)?$/;
-  G.validPatch = (key, v) => /^person\//.test(key) && typeof v === 'string' && v.length <= 8000 && PATCH.test(v);
+  G.validPatch = (key, v) => /^(person|thing)\//.test(key) && typeof v === 'string' && v.length <= 8000 && PATCH.test(v);
   G.isPatch = v => typeof v === 'string' && v.charAt(0) === '+';
   /* STORY SETTINGS live in the same store under story/<id>/name, /desc and /filter (the Story Editor in the Dev Room writes them).
      name: up to 40 plain characters. desc: up to 1200. filter: none, noir, hard, sepia, green, cyan, or custom:#shadow,#light,contrast.
@@ -139,7 +140,11 @@
     if (G.story && G.story.hero && G.story.hero.style) styles.hero = G.story.hero.style;
     Object.keys(styles).forEach(name => {
       const st = styles[name]; if (!st || !st.id || seen[st.id]) return; seen[st.id] = 1;
-      if (st.template && st.template !== 'person') return;                  // world templates (furniture, buildings, nature) are not painter pictures yet
+      if (st.template && st.template !== 'person') {                       // a world design (furniture, building, nature): one picture of any size
+        const sz = G.sizeOf(st);
+        out.push({ group: 'WORLD', id: st.id, label: String(name).toUpperCase(), cells: [{ key: 'thing/' + st.id, w: sz[0], h: sz[1], label: sz[0] + 'X' + sz[1], tpl: st.template, raw: () => G.rawSprite(st, 'down', 0) }], style: st });
+        return;
+      }
       const cells = [];
       G.DIRS.forEach(d => [0, 1, 2].forEach(f => cells.push({ key: 'person/' + st.id + '/' + d + '/' + f, w: 16, h: 16, label: d.toUpperCase() + ' ' + f, tpl: !st.draw && !/^animal_/.test(st.id) ? 'person' : null, raw: () => G.rawSprite(st, d, f) })));
       out.push({ group: /^animal_/.test(st.id) ? 'ANIMALS' : 'PEOPLE', id: st.id, label: String(name).toUpperCase(), cells, style: st });
@@ -156,5 +161,5 @@
     G.artList().forEach(a => out.push({ group: 'ART', id: a.name, label: a.name.toUpperCase(), cells: [{ key: 'art/' + a.name, w: a.w, h: a.h, label: a.w + 'X' + a.h, raw: () => G.rawArt(a.name) }] }));
     return out;
   };
-  G.GROUPS = ['TILES', 'PEOPLE', 'POSES', 'ANIMALS', 'ITEMS', 'ART'];
+  G.GROUPS = ['TILES', 'PEOPLE', 'POSES', 'ANIMALS', 'WORLD', 'ITEMS', 'ART'];
 })();

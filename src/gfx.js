@@ -99,6 +99,15 @@
      borrow the hand-drawn walking picture of the same direction (so a hand-drawn character does not turn back into
      the code version when it runs); sit and hit come from the template. */
   G.sprite = function (style, dir, f, pose) {
+    const TT = G.templateOf ? G.templateOf(style) : null;
+    if (TT && TT.id !== 'person' && !style.draw) {                      // a world design: one picture, hand-drawn rows or a patch on the template's own
+      const wk = style.id + '|thing';
+      if (!spriteCache[wk]) {
+        const own = 'thing/' + style.id, pv = G.patchOf ? G.patchOf(own) : null;
+        spriteCache[wk] = pv ? G.applyPatch(G.rawSprite(style, 'down', 0), pv) : (drawnCanvas(own) || G.rawSprite(style, 'down', 0));
+      }
+      return spriteCache[wk];
+    }
     pose = pose && pose !== 'walk' && !style.draw ? pose : 'walk';
     const key = style.id + '|' + dir + '|' + f + (pose === 'walk' ? '' : '|' + pose);
     if (!spriteCache[key]) {
