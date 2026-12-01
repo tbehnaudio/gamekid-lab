@@ -138,7 +138,8 @@
   /* the case: 'lime' (solid) or 'clear' (see-through purple). The player picks it with CASE in the arrange bar; it is kept on the device. */
   const CASES = ['lime', 'clear'], CASE_KEY = 'gamekid-lab-case';
   let caseNow = 'lime'; try { const c = localStorage.getItem(CASE_KEY); if (CASES.indexOf(c) >= 0) caseNow = c; } catch (e) { /* keep lime */ }
-  const setCase = c => { caseNow = c; document.documentElement.classList.toggle('gk-clear', c === 'clear'); try { localStorage.setItem(CASE_KEY, c); } catch (e) { /* fine */ } };
+  let laidOut = false;
+  const setCase = c => { caseNow = c; document.documentElement.classList.toggle('gk-clear', c === 'clear'); try { localStorage.setItem(CASE_KEY, c); } catch (e) { /* fine */ } if (laidOut) layout(); };   // lay out again: the pieces inside only take up room in the clear case
   setCase(caseNow);
   const inside = document.getElementById('gk-in');
   const mode = () => (innerWidth > innerHeight ? 'landscape' : 'portrait');
@@ -156,20 +157,22 @@
     else { h = H; w = h * G.W / G.H; if (w > W * 0.62) { w = W * 0.62; h = w * G.H / G.W; } }
     cv.style.width = Math.floor(w) + 'px'; cv.style.height = Math.floor(h) + 'px';
     document.body.style.justifyContent = m === 'portrait' ? 'flex-start' : 'center';
-    root.setAttribute('data-gk-tools', toolsPos); root.setAttribute('data-gk-mode', m);
+    let tp = toolsPos;                                 // where the corner buttons really go this time
     if (m === 'portrait') {                          // the CLIP, PIC and gear buttons keep a strip: down the right edge, down the left edge, or along the bottom
       const y0 = Math.floor(h) + 12, bot = toolsPos === 'bottom' ? 44 : 0, sw = toolsPos === 'bottom' ? W : W - 46, sh = Math.max(60, H - y0 - bot);
       spaces = { one: { x: toolsPos === 'left' ? 46 : 0, y: y0, w: sw, h: sh, u: Math.min(sw, sh / 0.86) } };
     } else {
       const pw = Math.max(60, (W - Math.floor(w)) / 2 - 10); const u = Math.min(pw, H * 0.447, (pw - 50) / 0.62);
-      const strip = toolsPos === 'left' ? { x0: 0, x1: 48, y0: H - 136, y1: H, dir: 'l' } : toolsPos === 'bottom' ? { x0: W - 132, x1: W, y0: H - 48, y1: H, dir: 'b' } : { x0: W - 48, x1: W, y0: H - 136, y1: H, dir: 'r' };
+      if (toolsPos === 'bottom' && pw < 140) tp = 'right';                                      // sideways on a small phone there is no room beside the screen for a row of buttons: they go down the right edge
+      const strip = tp === 'left' ? { x0: 0, x1: 48, y0: H - 136, y1: H, dir: 'l' } : tp === 'bottom' ? { x0: W - 132, x1: W, y0: H - 48, y1: H, dir: 'b' } : { x0: W - 48, x1: W, y0: H - 136, y1: H, dir: 'r' };
       spaces = { l: { x: 0, y: 0, w: pw, h: H, u }, r: { x: W - pw, y: 0, w: pw, h: H, u } };
-      spaces[toolsPos === 'left' ? 'l' : 'r'].strip = strip;
+      spaces[tp === 'left' ? 'l' : 'r'].strip = strip;
     }
+    root.setAttribute('data-gk-tools', tp); root.setAttribute('data-gk-mode', m);
     const put = (el, q, wide, tall, reach) => {
       const sp = spaceOf(q), r = (reach || wide) / 2; let x = sp.x + q.x * sp.w, y = sp.y + q.y * sp.h;
       const st = sp.strip;                                                                      // keep clear of the corner buttons
-      if (st && x + r > st.x0 && x - r < st.x1 && y + r > st.y0 && y - r < st.y1) { if (st.dir === 'r') x = st.x0 - r - 2; else if (st.dir === 'l') x = st.x1 + r + 2; else y = st.y0 - r - 2; }
+      if (st && x + r > st.x0 && x - r < st.x1 && y + r > st.y0 && y - r < st.y1) { if (st.dir === 'r') x = st.x0 - r - 2; else if (st.dir === 'l' && st.x1 + 2 * r + 2 <= sp.x + sp.w) x = st.x1 + r + 2; else y = st.y0 - r - 2; }   // sideways out of the way if there is room, or else up above them
       el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.width = wide + 'px'; el.style.height = tall + 'px';
     };
     Object.keys(ctl).forEach(k => {
@@ -182,9 +185,23 @@
     });
     const bits = inside.querySelectorAll('.gk-board,.gk-spk,.gk-post');
     INSIDE[m].forEach((q, i) => { const sz = q.s ? Math.round(q.s * spaceOf(q).u) : 16; put(bits[i], q, sz, q.c === 'gk-board' ? Math.round(sz * 0.85) : sz); });
+    /* everything gets space: a piece seen through the case is only decoration, so if it would touch a control, a corner button
+       or the screen (the corner buttons were moved, or the window is an odd shape), it is left out rather than squeezed in. */
+    const box = (el, round, grow) => { const b = el.getBoundingClientRect(), g = grow || 0; return { x: b.left - g, y: b.top - g, w: b.width + 2 * g, h: b.height + 2 * g, round: !!round }; };
+    const touch = (a, b) => {
+      if (a.round && b.round) return Math.hypot(a.x + a.w / 2 - b.x - b.w / 2, a.y + a.h / 2 - b.y - b.h / 2) < a.w / 2 + b.w / 2;
+      if (a.round !== b.round) { const c = a.round ? a : b, q = a.round ? b : a, cx = c.x + c.w / 2, cy = c.y + c.h / 2; return Math.hypot(cx - Math.min(Math.max(cx, q.x), q.x + q.w), cy - Math.min(Math.max(cy, q.y), q.y + q.h)) < c.w / 2; }
+      return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+    };
+    const solid = [box(cv, false, 9), box(ctl.start), box(document.getElementById('gk-gear'))];
+    inside.querySelectorAll('.gk-well').forEach(el => solid.push(box(el, true)));
+    const cap = document.getElementById('gk-cap'); if (cap) Array.prototype.forEach.call(cap.children, c => { const b = box(c); if (b.w) solid.push(b); });
+    bits.forEach(el => { el.style.visibility = ''; const me = box(el, !el.classList.contains('gk-board')); const off = me.x < 0 || me.y < 0 || me.x + me.w > W || me.y + me.h > H; if (off || solid.some(o => touch(me, o))) el.style.visibility = 'hidden'; else solid.push(me); });
   }
   addEventListener('resize', layout);                 // runs after core.js has sized the screen, so this wins
   addEventListener('orientationchange', () => setTimeout(layout, 60));
+  addEventListener('load', layout);
+  laidOut = true;                   // once more when every script is in: the CLIP and PIC buttons are made after this file runs
   layout();
 
   /* ---------- playing: buttons ---------- */
