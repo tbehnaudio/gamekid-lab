@@ -158,30 +158,20 @@
      A test (Tom, 2026-12-01): props drawn the way the people are, from the front and a little above, so you see the top and
      the front face and the thing stands taller than its tile. 16 wide, 24 high; it stands on the bottom 16 and blocks one tile.
      Only the well so far. The furniture lift (src/map_edits.js) makes the 'W' tile an object; data.js gives that object this look. */
-  /* the hearth: a low ring of stones with the fire bed in it, seen from the front and a little above. The embers always glow. */
+  /* Round things are built with the shared round-shape builder (G.LIB.round, src/tile_library.js): the stone or clay is wrapped
+     round the front and the top is an oval, so they all sit in the same three-quarter view. Each adds only its own details. */
+  /* the hearth: a low ring of field stones with the fire bed in it. The embers always glow. */
   function hearthPic(p) {
-    const stone = (x, y, w, h) => {                                                          // one rounded field stone
-      p.rect(x + 1, y, w - 2, h, IN); p.rect(x, y + 1, w, h - 2, IN);
-      p.rect(x + 1, y + 1, w - 2, h - 2, LV); p.rect(x + 1, y + 1, w - 3, 1, CR); p.rect(x + 2, y + h - 2, w - 3, 1, PW);
-    };
     p.rect(2, 22, 13, 1, AM);
-    [[3, 10, 4, 4], [6, 9, 4, 4], [9, 10, 4, 4]].forEach(q => stone(...q));                    // the far side of the ring, smaller
-    p.rect(3, 13, 10, 5, IN); p.rect(4, 13, 8, 4, WN);                                        // the bed of ash inside the ring
-    p.rect(5, 14, 2, 1, RB); p.rect(8, 15, 3, 1, RB); p.px(6, 15, BT); p.px(9, 14, BT); p.px(10, 16, AM); p.px(5, 16, RB); p.px(7, 16, BT);   // embers
-    [[0, 12, 4, 5], [12, 12, 4, 5]].forEach(q => stone(...q));                                // the two sides
-    [[1, 16, 5, 5], [5, 17, 6, 5], [10, 16, 5, 5]].forEach(q => stone(...q));                  // the near side, nearest and biggest
-    p.px(7, 7, LV); p.px(8, 5, LV); p.px(7, 3, CR); p.px(9, 1, LV);                            // a thread of smoke
+    L.round(p, { x: 0, y: 12, w: 16, h: 4, material: 'cobble', rim: 3, inside: WN });
+    p.rect(5, 15, 2, 1, RB); p.rect(8, 15, 3, 1, RB); p.px(6, 16, BT); p.px(9, 16, RB); p.px(7, 15, BT); p.px(10, 15, AM);   // embers in the ash
+    p.px(7, 10, LV); p.px(8, 8, LV); p.px(7, 6, CR); p.px(9, 4, LV); p.px(8, 2, CR);            // a thread of smoke
   }
   /* the oven: a clay dome open at the top, fed and filled from above, with a small stoke hole at the foot (a tannur; RESEARCH.md, 10f) */
   function ovenPic(p, lit) {
     p.rect(2, 22, 13, 2, AM);
-    p.rect(4, 3, 8, 1, IN); p.rect(3, 4, 10, 4, IN); p.rect(2, 7, 12, 4, IN); p.rect(1, 11, 14, 11, IN); p.rect(2, 22, 12, 1, IN);    // the dome, cut off flat at the top: a wide mouth
-    p.rect(4, 7, 8, 1, PE); p.rect(3, 8, 10, 3, PE); p.rect(2, 11, 12, 10, PE);
-    p.rect(3, 8, 3, 3, BT); p.rect(2, 11, 3, 8, BT); p.rect(11, 9, 2, 2, AM); p.rect(11, 11, 3, 10, AM); p.rect(3, 20, 10, 1, AM);   // light from the left, shade on the right
-    p.rect(5, 13, 5, 1, AM); p.px(7, 16, AM); p.px(4, 18, AM);                                // hand marks in the clay
-    /* the open top, seen from a little above: a ring of clay round a dark hole, not a lid */
-    p.rect(4, 6, 8, 1, CR); p.px(4, 5, BT); p.px(11, 5, BT);                                  // the near lip of the mouth, catching the light
-    p.rect(5, 4, 6, 2, IN); p.rect(6, 5, 4, 1, lit ? RB : WN); if (lit) { p.rect(5, 4, 6, 1, RB); p.px(7, 5, BT); p.px(8, 5, CR); }
+    L.round(p, { x: 1, y: 4, w: 14, h: 15, material: 'clay', rim: 2, top: 0.62, bulge: 1, inside: lit ? RB : WN, light: c => c === PE ? BT : c });
+    if (lit) { p.px(7, 6, BT); p.px(8, 6, CR); }
     p.rect(6, 17, 4, 5, IN); p.rect(7, 18, 2, 4, lit ? RB : WN); if (lit) p.px(7, 20, BT);    // the stoke hole at the foot
     if (lit) { p.rect(6, 1, 1, 3, RB); p.rect(8, 0, 2, 4, RB); p.px(8, 2, BT); p.px(9, 3, BT); p.px(10, 2, AM); p.px(5, 3, AM); }   // flames out of the top
   }
@@ -222,16 +212,10 @@
       if (o.kind === 'hearth') return hearthPic(p);
       if (o.kind === 'oven') return ovenPic(p, o.lit);
       p.rect(3, 22, 12, 2, AM);                                                              // its shadow on the ground
-      p.rect(1, 12, 14, 10, IN); p.rect(2, 22, 12, 1, IN);                                    // the stone drum, front face
-      p.rect(2, 13, 12, 9, LV); p.rect(2, 13, 2, 9, CR); p.rect(12, 13, 2, 9, PW);
-      p.rect(2, 16, 12, 1, PW); p.rect(2, 19, 12, 1, PW);                                     // courses of stone
-      [[6, 13], [10, 13], [4, 17], [8, 17], [12, 17], [6, 20], [10, 20]].forEach(q => p.rect(q[0], q[1], 1, 3, PW));
-      p.rect(2, 7, 12, 1, IN); p.rect(1, 8, 14, 5, IN);                                       // the rim, seen from above
-      p.rect(2, 8, 12, 4, CR); p.rect(2, 11, 12, 1, LV);
-      p.rect(4, 9, 8, 2, IN); p.rect(5, 10, 6, 1, SA); p.px(6, 10, CR);                       // dark inside, a glint of water
-      p.rect(1, 1, 3, 8, IN); p.rect(2, 2, 1, 7, WN); p.rect(12, 1, 3, 8, IN); p.rect(13, 2, 1, 7, WN);   // two posts
+      L.round(p, { x: 1, y: 9, w: 14, h: 8, material: 'cobble', rim: 3, inside: SA });        // the stone drum, water down in it
+      p.rect(1, 1, 3, 11, IN); p.rect(2, 2, 1, 10, WN); p.rect(12, 1, 3, 11, IN); p.rect(13, 2, 1, 10, WN);   // two posts
       p.rect(0, 0, 16, 3, IN); p.rect(1, 1, 14, 1, WN); p.px(3, 1, AM); p.px(11, 1, AM);        // the beam across
-      p.rect(8, 3, 1, 4, CR); p.rect(7, 6, 3, 3, IN); p.px(8, 7, AM);                          // the rope and the bucket
+      p.rect(8, 3, 1, 2, CR); p.rect(7, 5, 3, 3, IN); p.px(8, 6, AM);                          // the rope and the bucket, drawn up clear of the rim
     }
   });
 

@@ -81,6 +81,10 @@
   /* branches: sticks and poles laid side by side, of uneven thickness, lashed across with cord now and then */
   G.MATERIALS.branches = (u, v) => { const x = mod(u, 4), stick = Math.floor(u / 4); return mod(v + (stick & 1) * 4, 9) === 8 ? BT : (x === 3 ? WN : (noiseAt(stick, Math.floor(v / 5), 10) < 0.12 ? WN : (x === 0 ? PE : AM))); };
   G.noiseAt = noiseAt;
+  /* cobble: small field stones for a small round thing (a well, a fire ring): courses three dots high, soft joints, a light upper edge */
+  G.MATERIALS.cobble = (u, v) => { const row = Math.floor(v / 3), w = 4 + (row & 1), x = mod(u + row * 2, w); return x === w - 1 ? PW : (mod(v, 3) === 0 ? CR : (mod(v, 3) === 2 && noiseAt(Math.floor((u + row * 2) / w), row, 12) < 0.5 ? PW : LV)); };
+  /* clay: a smooth hand-shaped surface, a few darker hand marks and a faint band */
+  G.MATERIALS.clay = (u, v) => { const n = noiseAt(Math.floor(u / 2), Math.floor(v / 2), 11); return n < 0.07 ? AM : (mod(v, 7) === 6 && n < 0.5 ? AM : PE); };
   G.addMaterial = (name, fn) => { G.MATERIALS[name] = fn; };
 
   /* ================= PEOPLE (16x16) ================= */
