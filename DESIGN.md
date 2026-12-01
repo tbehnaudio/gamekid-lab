@@ -87,6 +87,7 @@ write a link or a short pointer instead.
 | Button names in text (`{A}`, `{B}`, `{MENU}`, `{MOVE}`) | `src/core.js` (`G.btn`) | `README.md` |
 | Walk and run speed, Hold B to run | `src/engine_world.js` (`WALK`, `G.PACE_UNITS`) | "Walking and running" |
 | The two views, top-down and iso | `src/engine_draw.js` ("THE ISO VIEW") | "Two views: top-down and iso" |
+| Things: holding, wearing, containers, blocking, breaking | `src/things.js` | "Things: one place each" |
 | How we draw (the art rules) | `ART.md` | "Two views: top-down and iso" links to it |
 | Templates (the person template's parts, add-ons) | `src/templates.js` | "Templates: the plan" and "Templates: what exists" |
 | Hand-drawn pictures (names, text format, what replaces what) | `src/sprites.js`, data in `art/drawn.js` | "Hand-drawn sprites" |
@@ -149,6 +150,34 @@ Defined once, in `src/engine_draw.js` ("THE ISO VIEW"); everything else links he
 - **Keys and stick mean the screen.** The iso view is the map turned 45 degrees: up the screen is a corner-to-corner step on the map, and two keys together go along a diamond's edge. Click or tap lands on the tile whose diamond is under it.
 - **For story code that draws on the world:** `G.at(tx, ty)` gives the spot on the screen for a 16 by 16 picture standing on that tile, in whichever view is showing; `G.pickTile(sx, sy)` gives the tile under a point. Use these instead of `tx * 16 - G.cam.x`.
 - Not done yet: diagonal facings for people (they show front, back or side), buildings you can see into or that are not rectangles, and a skeleton for characters. Things from the prop templates with a footprint bigger than one tile have not been tried in iso.
+
+## Things: one place each (proposal by Tom, 2026-11-30; the core is built, no story uses it yet)
+
+Defined once, in `src/things.js`; everything else links here. Tyler: this is a proposal, say what you would change.
+
+Why: holding, wearing, lying on the ground, blocking and "press A on it" were each done a different way in each
+story. Tom wants grabbing, holding, wearing and collisions to work the same way everywhere, with room for
+breakable things.
+
+- **The one rule.** Every thing is in exactly one place, and the only way anything changes is a **move** from one
+  place to another. So a thing can never be in two places or vanish by accident.
+- **Four kinds of place:** on a tile; in a character's hands; worn on a character (slots: head, neck, back, body,
+  feet); inside another thing (a backpack, a crate).
+- **Every move is checked the same way:** is the tile clear, are the hands free, does it fit that slot, is the
+  slot free, is there room inside. Grab, drop, wear, take off, stash and take out are all a move plus "is it in reach".
+- **Reach** is the tile you face, or the one you stand on.
+- **Collisions are one question:** `G.things.blocked(map, x, y)`. A solid thing blocks its tile; walking and
+  finding the way already ask it (one line in `src/engine_world.js`).
+- **A kind of thing is plain facts** a story writes: `carry`, `solid`, `wear` (slot or slots), `holds`, `size`,
+  `tough`, `breaksInto`. Options: how many hands, how many loose things a tile holds, the list of slots.
+- **Hitting and breaking.** A story's rules say what a verb does: `{ verb: 'hit', tool: 'axe', target: 'crate', damage: 4 }`.
+  The most exact rule wins. At zero a thing breaks: it leaves its pieces, and what was inside falls out.
+- **Saving** is a plain list of things and where each is.
+- **Opt-in.** A story switches it on by loading `src/things.js` on its page. A story that does not load it plays
+  frame for frame as before. It is pure rules (no drawing), so `node tools/check_things.js` tests it, including
+  4000 random moves after which every thing must still be in exactly one place.
+- **Not done yet:** drawing things from this list (held in the hands, worn as add-ons, lying on tiles); a menu
+  to wear and stash; moving Survivor's pack, buff, coconut, idol and mat onto it; the same list on the crew map.
 
 ## Hand-drawn sprites
 Every picture in the game is still painted by code. A picture can also be **drawn by hand** in the Dev Room painter
@@ -405,3 +434,4 @@ Start of every session: pull `main`, then read this file.
 - 2026-11-30: **Art pass and roofs** (Tom): after a research pass on pixel-art technique, the working rules are written down in `ART.md` (shape first, one light from the top left, three tones, clusters not specks, roofs hang over walls) with a must-look check. Engine, opt-in: a block entry with a roof is drawn as a **building** in iso (overhanging eaves, a hipped roof, shadow under the eaves, ragged leaf tips, ridge pole, stone footing, door; `whole: true` makes touching tiles one building). New materials: woven, straw, fronds, dryfronds, branches. Stories that do not use these draw as before. See "Two views".
 - 2026-11-30: The **buff** is a shared piece of clothing (Tom): it moved from Survivor's own code into `src/templates.js` beside the paper hats, so any story's character can wear one in any color (`buff: color`). The picture is the same dot for dot; no story changes how it looks. Scout's Wardrobe mirror in Mockingbird is not changed. See "Templates: what exists".
 - 2026-11-30: **Library goal** (Tyler). Stories reference one shared library; the library never references a story and stories never reference each other, so any story can be deleted without breaking another. Cast and behavior stay in the story, looks live in the library. Placing a thing from another story publishes it to the library first. Tools (painter, Templates screen, Map Table) edit the library. See "The library goal".
+- 2026-11-30: **Things** (Tom): one consistent system for grabbing, holding, wearing, containers, collisions and breaking, as a library file any story may switch on (`src/things.js`). Every thing is in exactly one place and only ever moves. Core and tests built; no story uses it yet. A proposal: see "Things: one place each".
