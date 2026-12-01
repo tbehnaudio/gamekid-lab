@@ -204,7 +204,7 @@
   async function door(x) {
     const f = F();
     await say('The door here?');
-    if (await G.ask(['THE DOOR GOES HERE', 'NOT HERE']) !== 0) return;
+    if (await G.ask(['THE DOOR GOES HERE', 'NOT HERE'], { ui: 'no3' }) !== 0) return;
     f.door = x;
     await G.scenes.sides();
   }
