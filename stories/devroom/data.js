@@ -6,7 +6,7 @@
   const C = G.C;
 
   G.overlays = G.overlays || [];
-  G.SOLID = new Set('#VKEPNDSYOTMWZz'.split(''));
+  G.SOLID = new Set('#VKEPNDSYOTMWZzBb'.split(''));
   G.ENCOUNTER = new Set();
   const W = 22, H = 14;
   function buildClub() {
@@ -15,6 +15,7 @@
     fill(0, 0, W, 1, '#'); fill(0, 1, W, 1, '#'); fill(0, H - 1, W, 1, '#'); fill(0, 0, 1, H, '#'); fill(W - 1, 0, 1, H, '#');
     [5, 15].forEach(x => { m[1][x] = 'V'; });
     [2, 8, 13, 19].forEach(x => { m[1][x] = 'K'; });
+    m[1][11] = 'B'; m[1][12] = 'b';                    // the whiteboard (Menu Editor), a wall piece two tiles wide
     m[1][10] = 'N';                                    // notice board: who is working where
     fill(7, 5, 8, 4, 'r');                             // the rug
     // furniture (easel, desks, piano, map table, tables, sofas, plants, jukebox) stands on the map as OBJECTS, listed in G.NPC_DEFS below
@@ -35,8 +36,8 @@
     piano:   { name: 'THE PIANO', job: 'music',         obj: 'piano' },
     stories: { name: 'STORY DESK', job: 'editing stories', obj: 'storydesk' },
     maps:    { name: 'MAP TABLE', job: 'editing maps', obj: 'maptable' },
-    menus:   { name: 'WHITEBOARD', job: 'editing menus', obj: 'menuboard' }
-    // a station belongs to its object (G.NPC_DEFS below), not to a spot: move it on the Map Table and the station goes with it
+    menus:   { name: 'WHITEBOARD', job: 'editing menus', tile: [11, 1] }
+    // a station belongs to its object (G.NPC_DEFS below), not to a spot (the whiteboard is the exception: a wall tile, `tile: [x, y]`): move it on the Map Table and the station goes with it
   };
   G.STATIONS = STATIONS;
   const room = () => G.dev.room;
@@ -50,7 +51,7 @@
     items.push('BACK');
     if (who && who !== me) await say(who + ' is working here (' + st.job + '). It is only a sign; you can still go ahead.');
     else await say(st.name + (who === me ? '. You hold this one.' : '. Nobody has it.'));
-    const i = await G.ask(items, { x: 60, y: 60, w: 80 });
+    const i = await G.ask(items, { ui: 'dr2' });
     if (i === 0) await use();
     else if (i === 1) {
       if (who === me) { await room().release(id).catch(() => {}); G.toast('LEFT ' + st.name); }
@@ -59,13 +60,13 @@
   }
   /* wall-mounted things stay tiles; what each does is listed by tile character (src/engine_world.js, G.TILE_OBJECTS) */
   G.TILE_OBJECTS = G.TILE_OBJECTS || {};
+  G.TILE_OBJECTS.B = G.TILE_OBJECTS.b = () => station('menus', () => G.menuEditor.run());   // the whiteboard: a wall piece, so it is a tile like the notice board
   G.TILE_OBJECTS.M = lookMaker;                                // the mirror is personal, so no "working here" sign
   /* the furniture: designs (looks drawn from the tile art, story_art.js, template 'tilepic') and the objects that stand in the clubhouse */
   Object.assign(G.STYLES, {
     easel:    { id: 'easel',    template: 'tilepic', tiles: 'E' },
     storydesk:{ id: 'storydesk',template: 'tilepic', tiles: 'W' },
     maptable: { id: 'maptable', template: 'tilepic', tiles: 'Zz' },
-    menuboard:{ id: 'menuboard',template: 'tilepic', tiles: 'Bb' },
     piano:    { id: 'piano',    template: 'tilepic', tiles: 'PP' },
     logdesk:  { id: 'logdesk',  template: 'tilepic', tiles: 'D' },
     c4table:  { id: 'c4table',  template: 'tilepic', tiles: 'T' },
@@ -76,7 +77,6 @@
   furniture('easel', 'easel', 3, 3, () => station('sprites', () => G.editor.run()));
   furniture('storydesk', 'storydesk', 3, 6, () => station('stories', () => G.storyEditor.run()));
   furniture('maptable', 'maptable', 17, 6, () => station('maps', () => G.mapTable.run()));
-  furniture('menuboard', 'menuboard', 12, 3, () => station('menus', () => G.menuEditor.run()));
   furniture('piano', 'piano', 17, 3, () => station('piano', playPiano));
   furniture('sofa1', 'sofa', 2, 9, () => say('A sofa. Somebody has left a dent in it.'));
   furniture('sofa2', 'sofa', 18, 9, () => say('A sofa. Somebody has left a dent in it.'));
@@ -120,7 +120,7 @@
     }
     let idx = 0;
     while (true) {
-      idx = await G.ask(lines(), { x: 2, y: 2, w: 118, rows: 9, idx, cancel: false, preview, side: (i, dir) => { change(i, dir); return lines(); } });
+      idx = await G.ask(lines(), { ui: 'dr3', rows: 9, idx, cancel: false, preview, side: (i, dir) => { change(i, dir); return lines(); } });
       if (idx === DONE) break;
       change(idx, 1);
     }
@@ -145,7 +145,7 @@
     const tune = st.played.join(' ');
     pianoOn = null;
     if (tune.length > 4) {
-      const i = await G.ask(['POST TUNE TO LOG', 'KEEP IT PRIVATE'], { x: 40, y: 60, w: 100 });
+      const i = await G.ask(['POST TUNE TO LOG', 'KEEP IT PRIVATE'], { ui: 'dr4' });
       if (i === 0) { room().say('played: ' + tune); G.toast('POSTED'); }
     }
   }

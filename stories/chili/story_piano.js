@@ -65,7 +65,7 @@
   async function menu() {
     while (true) {
       const feel = FEELS.find(f => f[0] === draft.style)[1];
-      const i = await G.ask(['LISTEN', 'TEMPO ' + draft.bpm, 'FEEL ' + feel, 'COMMIT', 'UNDO ALL', 'LEAVE'], { x: 70, y: 36, w: 86, rows: 6 });
+      const i = await G.ask(['LISTEN', 'TEMPO ' + draft.bpm, 'FEEL ' + feel, 'COMMIT', 'UNDO ALL', 'LEAVE'], { ui: 'ch10', rows: 6 });
       if (i < 0) return false;
       if (i === 0) { G.audio.addTracks({ draft: G.songToTrack(draft) }); G.audio.stop(0.05); G.audio.music('draft'); }
       else if (i === 1) draft.bpm = TEMPOS[(TEMPOS.indexOf(draft.bpm) + 1) % TEMPOS.length] || TEMPOS[0];
@@ -74,7 +74,7 @@
       else if (i === 4) draft = clone(G.S.music);
       else if (i === 5) {
         if (!same(draft, G.S.music)) {
-          const k = await G.ask(['COMMIT', 'DISCARD', 'KEEP EDITING'], { x: 70, y: 36, w: 86, rows: 3 });
+          const k = await G.ask(['COMMIT', 'DISCARD', 'KEEP EDITING'], { ui: 'ch11', rows: 3 });
           if (k < 0 || k === 2) continue;
           if (k === 0) commit();
         }
@@ -108,7 +108,7 @@
         } else if (b === 'a') {
           if (mel) { cur.edit = !cur.edit; G.audio.sfx('select'); }
           else {
-            const k = await G.ask(CHORDS, { x: 100, y: 30, w: 56, rows: 7, idx: Math.max(0, CHORDS.indexOf(draft.chords[cur.bar])) });
+            const k = await G.ask(CHORDS, { ui: 'ch12', rows: 7, idx: Math.max(0, CHORDS.indexOf(draft.chords[cur.bar])) });
             if (k >= 0) draft.chords[cur.bar] = CHORDS[k];
           }
         } else if (b === 'b' || b === 'start') {

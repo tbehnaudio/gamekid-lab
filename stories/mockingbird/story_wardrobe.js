@@ -105,7 +105,7 @@
     while (true) {
       const list = W.inSlot(slot), cur = W.worn(slot);
       const items = ['NONE' + (cur ? '' : '*')].concat(list.map(i => i.name + (cur && cur.id === i.id ? '*' : '')), ['BACK']);
-      const i = await G.ask(items, { x: 62, y: 4, w: 96, rows: Math.min(items.length, 9), idx });
+      const i = await G.ask(items, { ui: 'mb5', rows: Math.min(items.length, 9), idx });
       if (i < 0 || i === items.length - 1) return;
       idx = i;
       W.wear(slot, i === 0 ? null : list[i - 1].id);
@@ -116,7 +116,7 @@
     try {
       let idx = 0;
       while (true) {
-        const i = await G.ask(['HAT', 'SHIRT', 'BOOTS', 'DONE'], { x: 62, y: 4, w: 96, rows: 4, idx });
+        const i = await G.ask(['HAT', 'SHIRT', 'BOOTS', 'DONE'], { ui: 'mb6', rows: 4, idx });
         if (i < 0 || i === 3) break;
         idx = i;
         await pickSlot(SLOTS[i]);

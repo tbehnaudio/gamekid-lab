@@ -399,6 +399,7 @@
 
   /* G.previewUI(id): draws the real box(es) of box id's screen with sample words, for the Menu Editor's live preview. Nothing in the game changes. */
   const SAMPLE_LISTS = { pause: ['GOAL', 'JOURNAL', 'BAG', 'SAVE', 'SOUND ON', 'STORY MENU', 'CLOSE'], journal: ['FIRST DAY', 'THE FENCE', 'A NEW FRIEND', 'BACK'], bag: ['APPLE x2', 'SPOON', 'BACK'], askleave: ['STAY HERE', 'STORY MENU'] };
+  G.SAMPLE_LISTS = SAMPLE_LISTS;
   G.previewUI = function (id) {
     const def = G.UI.DEFS[id]; if (!def) return;
     const keep = { dlg: G.dlg, listUI: G.listUI, panelUI: G.panelUI, toastUI: G.toastUI, btl: G.btl };
@@ -408,8 +409,8 @@
         const menu = id === 'bmenu' || id === 'bchoices';
         G.btl = { boss: false, def: { name: 'RAT' }, edead: true, edisp: 30, emax: 40, pdisp: 24, shakeE: 0, shakeP: 0, hint: 'A RAT SQUEAKS AT YOU.', lines: menu ? [] : ['THE RAT APPEARS!', 'IT LOOKS HUNGRY.'], shown: 99, menu: menu ? { items: ['FIGHT', 'BAG', 'RUN'], idx: 0 } : null };
         try { drawBattle(); } catch (e) { /* a story with no hero picture: the boxes still show */ }
-      } else if (SAMPLE_LISTS[id]) {
-        G.listUI = G.listBox(SAMPLE_LISTS[id], { ui: id, idx: 0 }).ui; drawUI();
+      } else if (SAMPLE_LISTS[id] || def.sample || /MENUS?$/.test(def.group) && def.id !== 'toast') {
+        G.listUI = G.listBox(SAMPLE_LISTS[id] || def.sample || ['ONE', 'TWO', 'THREE'], { ui: id, idx: 0 }).ui; drawUI();
       } else if (id === 'panel') {
         const g = G.UI.panelGrid(); G.panelUI = { title: 'GOAL', lines: G.wrap('Say hello to everyone, then find the thing that was lost. Talk to people and look around; the journal keeps what you learn.', g.cols), top: 0, rows: g.rows }; drawUI();
       } else {

@@ -881,7 +881,7 @@
     } else {
       await say('The bread is in hand. How is the boat?', { name: NAME.W });
       await say('It is an ark.', { name: NAME.N });
-      if (await G.ask(['PLAY AS HER', 'STAY AS NOAH']) === 0) await swap();
+      if (await G.ask(['PLAY AS HER', 'STAY AS NOAH'], { ui: 'no1' }) === 0) await swap();
     }
     return true;
   }
@@ -894,7 +894,7 @@
     }
     await say('It is an ark, not a boat.', { name: NAME.N });
     await say('It floats, dear.', { name: NAME.W });
-    if (await G.ask(['PLAY AS NOAH', 'STAY AS HER']) === 0) await swap();
+    if (await G.ask(['PLAY AS NOAH', 'STAY AS HER'], { ui: 'no2' }) === 0) await swap();
   }
   /* the daughters-in-law, once the homestead is under way. False: nothing new, use their chapter 2 lines. */
   async function shemwHome() {

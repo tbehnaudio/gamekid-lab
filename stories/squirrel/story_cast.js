@@ -41,7 +41,7 @@
     const q = G.SQUIRRELS[key], f = F();
     if (f.clue[key] === 'true') { await say('I told you what I know, Burrow. Do not push your luck.', q.name); return; }
     if (!f.clue[key]) await say(q.greet, q.name);
-    const i = await G.ask(['SWEET', 'TOUGH', 'STRAIGHT', 'LEAVE'], { x: 84, y: 4, w: 72, rows: 4 });
+    const i = await G.ask(['SWEET', 'TOUGH', 'STRAIGHT', 'LEAVE'], { ui: 'sq1', rows: 4 });
     if (i < 0 || i === 3) return;
     const a = ['SWEET', 'TOUGH', 'STRAIGHT'][i];
     await say(APPROACH[a]);

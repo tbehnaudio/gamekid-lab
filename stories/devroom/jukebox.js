@@ -55,7 +55,7 @@
     const items = SONGS.map(s => (on === s[0] ? '> ' : '  ') + s[1]);
     items.push(on ? '  TURN IT OFF' : '  LEAVE IT OFF');
     const start = on ? SONGS.findIndex(s => s[0] === on) : 0;
-    const i = await G.ask(items, { x: 30, y: 30, w: 110, rows: items.length, idx: Math.max(0, start) });
+    const i = await G.ask(items, { ui: 'dr5', rows: items.length, idx: Math.max(0, start) });
     if (i < 0 || i == null) return;
     const song = i < SONGS.length ? SONGS[i][0] : '';
     if (song === (on || '')) return;

@@ -106,11 +106,11 @@
     const f = F(), pot = POTS[key];
     while (true) {
       const poisons = G.S.inv.filter(id => ITEMS[id] && ITEMS[id].poison);
-      const i = await G.ask(['LOOK', 'ADD SOMETHING', 'LEAVE'], { x: 84, y: 4, w: 72, rows: 3 });
+      const i = await G.ask(['LOOK', 'ADD SOMETHING', 'LEAVE'], { ui: 'ch7', rows: 3 });
       if (i < 0 || i === 2) return;
       if (i === 0) { await say(pot.look); if (f.poison[key]) await say('It does not look any different. That is the worrying part.'); continue; }
       if (!poisons.length) { await say('Agnes has nothing but a prayer to add. She says it anyway.'); continue; }
-      const k = await G.ask(poisons.map(id => ITEMS[id].name).concat(['NEVERMIND']), { x: 60, y: 4, w: 96, rows: Math.min(poisons.length + 1, 5) });
+      const k = await G.ask(poisons.map(id => ITEMS[id].name).concat(['NEVERMIND']), { ui: 'ch8', rows: Math.min(poisons.length + 1, 5) });
       if (k < 0 || k === poisons.length) continue;
       const id = poisons[k];
       if (await watched()) return;

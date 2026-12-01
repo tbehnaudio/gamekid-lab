@@ -392,14 +392,14 @@
     G.audio.sfx('move'); G.toast('BACKPACK SET DOWN'); G.unlock('pack');
   }
   async function pickUp(x, y) {
-    const i = await G.ask(['PICK IT UP', 'LOOK INSIDE', 'LEAVE IT'], { x: 50, y: 50, w: 90 });
+    const i = await G.ask(['PICK IT UP', 'LOOK INSIDE', 'LEAVE IT'], { ui: 'su1' });
     if (i === 0) { liftAt(F().packAt); F().packAt = null; wear(); G.audio.sfx('select'); G.toast('BACKPACK ON'); }
     else if (i === 1) await lookInside();
   }
   G.packMenu = async function () {
     const f = F();
     if (f.packAt) return say('Your backpack is not with you. You left it in ' + ROOM[f.packAt.map] + '.');
-    const i = await G.ask(['LOOK INSIDE', 'SET IT DOWN', 'BACK'], { x: 50, y: 50, w: 90 });
+    const i = await G.ask(['LOOK INSIDE', 'SET IT DOWN', 'BACK'], { ui: 'su2' });
     if (i === 0) await lookInside(); else if (i === 1) await setDown();
   };
 
@@ -408,7 +408,7 @@
      (With more players, it is where your character appears when you join.) */
   G.matMenu = async function () {
     const f = F();
-    const i = await G.ask([f.matAt ? 'MOVE IT HERE' : 'LAY IT HERE', 'WHAT IS IT FOR?', 'BACK'], { x: 40, y: 50, w: 112 });
+    const i = await G.ask([f.matAt ? 'MOVE IT HERE' : 'LAY IT HERE', 'WHAT IS IT FOR?', 'BACK'], { ui: 'su3' });
     if (i === 1) { await say('Your sleeping mat. Lay it where you like in camp.'); await say('When you come back to the game, you wake on it.'); return; }
     if (i !== 0) return;
     if (G.mapId !== 'camp') return say('Your mat belongs in camp. Lay it there.');

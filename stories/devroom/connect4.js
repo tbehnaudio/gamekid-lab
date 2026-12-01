@@ -56,7 +56,7 @@
     items.push('BACK');
     const head = !st ? 'An empty Connect Four board.' : 'Connect Four. ' + (st.a || 'empty') + ' (red) vs ' + (st.b || 'empty') + ' (yellow).' + (st.win ? ' Finished.' : '');
     await G.say(head);
-    const i = await G.ask(items, { x: 60, y: 54, w: 84 });
+    const i = await G.ask(items, { ui: 'dr1' });
     const pick = items[i];
     if (pick === 'SIT DOWN') {
       st = state() || L.fresh('a');

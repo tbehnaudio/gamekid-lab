@@ -10,7 +10,8 @@
    all, then the built-in place here. Clearing a record puts that box back. Saved by the room, made permanent by tools/pull_sprites.js.
 
    BOX IDS (letters and digits, at most 12): dialog dname hud toast | pause journal bag askleave | benemy bplayer bmenu bchoices bmsg | panel
-   A story's own lists may join them: pass { ui: 'myid' } to G.ask and add G.UI.def('myid', {...}) in the story. */
+   A story's own lists (ch1, wi3, dr5 ...) are registered at the bottom with MENU(): pass { ui: 'id' } to G.ask. A NEW list = one MENU line here and the id in the call;
+   its x, y and w live here, not in the call. */
 (function () {
   'use strict';
   const G = window.G;
@@ -62,4 +63,48 @@
   UI.def('bchoices', { label: 'BATTLE MOVES', group: BATTLE, x: 84, y: 96, w: 76, h: 48 });
   UI.def('bmsg',     { label: 'BATTLE TEXT', group: BATTLE, x: 0, y: 96, w: 160, h: 48 });
   UI.def('panel',    { label: 'TEXT PAGE', group: TEXT, x: 0, y: 0, w: 160, h: 144 });
+
+  /* ---- the boxes a story's own lists use. G.ask(items, { ui: id }) takes its place, width and colours from here (one place, so the Menu Editor sees every story's lists). ---- */
+  const MENU = (id, group, label, x, y, w, h, sample) => UI.def(id, { label, group, x, y, w, h, sample });
+  MENU('title', 'TITLE SCREEN', 'TITLE MENU', 44, 96, 72, 38, ['CONTINUE', 'NEW GAME']);
+  MENU('ch1', 'CHILI MENUS', 'ASK TO JUDGE', 70, 4, 86, 38, ['ASK TO JUDGE', 'START JUDGING', 'LEAVE']);
+  MENU('ch2', 'CHILI MENUS', 'CAST CHOICES', 60, 4, 96, 38, ['LOOK', 'ADD SOMETHING', 'LEAVE']);
+  MENU('ch3', 'CHILI MENUS', 'BEGIN THE TAS', 56, 4, 100, 28, ['BEGIN THE TASTING', 'NOT YET']);
+  MENU('ch4', 'CHILI MENUS', 'SAY PRUITT WA', 56, 4, 100, 38, ['SAY PRUITT WANTS HIM', 'PRAISE HIS CHILI', 'LEAVE']);
+  MENU('ch5', 'CHILI MENUS', 'RETURN HIS PI', 70, 4, 86, 28, ['RETURN HIS PIN', 'LEAVE']);
+  MENU('ch6', 'CHILI MENUS', 'OFFER THE WIN', 70, 4, 86, 28, ['OFFER THE WINE', 'LEAVE']);
+  MENU('ch7', 'CHILI MENUS', 'LOOK', 84, 4, 72, 38, ['LOOK', 'ADD SOMETHING', 'LEAVE']);
+  MENU('ch8', 'CHILI MENUS', 'POISON LIST', 60, 4, 96, 38, ['SALT', 'PEPPER', 'NEVERMIND']);
+  MENU('ch9', 'CHILI MENUS', 'CHILI VOTE', 20, 40, 136, 38, ["EARL'S INFERNO", "BERNADETTE'S BEANS", "MARGE'S MYSTERY"]);
+  MENU('ch10', 'CHILI MENUS', 'PIANO MENU', 70, 36, 86, 68, ['LISTEN', 'TEMPO 96', 'FEEL STRAIGHT', 'COMMIT', 'UNDO ALL', 'LEAVE']);
+  MENU('ch11', 'CHILI MENUS', 'PIANO COMMIT', 70, 36, 86, 38, ['COMMIT', 'DISCARD', 'KEEP EDITING']);
+  MENU('ch12', 'CHILI MENUS', 'CHORD LIST', 100, 30, 56, 78, ['C', 'F', 'G', 'AM', 'DM', 'EM', 'BACK']);
+  MENU('ch13', 'CHILI MENUS', 'WARDROBE', 62, 4, 96, 38, ['HAT', 'SHIRT', 'BOOTS', 'DONE']);
+  MENU('dt1', 'DAWN MENUS', 'TAKE THE HELM', 70, 70, 86, 28, ['TAKE THE HELM', 'NOT YET']);
+  MENU('dt2', 'DAWN MENUS', 'ISLAND ASK', 54, 62, 100, 38, ['STOP THIS', 'IT IS ONLY GOLD', 'WHOSE ISLAND?']);
+  MENU('dt3', 'DAWN MENUS', 'CUT AT THE CO', 54, 64, 96, 28, ['CUT AT THE COILS', 'ROW HARD AWAY']);
+  MENU('dt4', 'DAWN MENUS', 'LAND', 84, 60, 72, 28, ['LAND', 'SAIL ON']);
+  MENU('dr1', 'DEV ROOM MENUS', 'CONNECT 4', 60, 54, 84, 38, ['PLAY', 'RESET', 'LEAVE']);
+  MENU('dr2', 'DEV ROOM MENUS', 'STATION ASK', 60, 60, 80, 38, ['USE IT', 'BACK']);
+  MENU('dr3', 'DEV ROOM MENUS', 'TUNE LIST', 2, 2, 118, 98, ['TEMPO', 'FEEL', 'KEY', 'BACK']);
+  MENU('dr4', 'DEV ROOM MENUS', 'POST TUNE TO ', 40, 60, 100, 28, ['POST TUNE TO LOG', 'KEEP IT PRIVATE']);
+  MENU('dr5', 'DEV ROOM MENUS', 'JUKEBOX', 30, 30, 110, 38, ['TRACK ONE', 'TRACK TWO', 'TRACK THREE', 'STOP']);
+  MENU('dr6', 'DEV ROOM MENUS', 'READ THE LOG', 40, 50, 100, 38, ['READ THE LOG', 'WRITE', 'BACK']);
+  MENU('mb1', 'MOCKING MENUS', 'STAND WITH JE', 84, 60, 74, 28, ['STAND WITH JEM', 'NOT YET']);
+  MENU('mb2', 'MOCKING MENUS', 'PUT HAT ON', 84, 40, 72, 28, ['PUT HAT ON', 'LEAVE IT']);
+  MENU('mb3', 'MOCKING MENUS', 'HAT OFF', 84, 40, 72, 28, ['HAT OFF', 'KEEP IT ON']);
+  MENU('mb4', 'MOCKING MENUS', 'RUMOR LIST', 2, 52, 156, 38, ['WHAT SHE SAID', 'WHAT HE SAID', 'BACK']);
+  MENU('mb5', 'MOCKING MENUS', 'WARDROBE', 62, 4, 96, 38, ['HAT', 'SHIRT', 'BOOTS', 'DONE']);
+  MENU('mb6', 'MOCKING MENUS', 'WARDROBE PART', 62, 4, 96, 48, ['HAT', 'SHIRT', 'BOOTS', 'DONE']);
+  MENU('no1', 'NOAH MENUS', 'PLAY AS HER', 84, 4, 72, 28, ['PLAY AS HER', 'STAY AS NOAH']);
+  MENU('no2', 'NOAH MENUS', 'PLAY AS NOAH', 84, 4, 72, 28, ['PLAY AS NOAH', 'STAY AS HER']);
+  MENU('sq1', 'SQUIRREL MENUS', 'SWEET', 84, 4, 72, 48, ['SWEET', 'TOUGH', 'STRAIGHT', 'LEAVE']);
+  MENU('su1', 'SURVIVOR MENUS', 'PICK IT UP', 50, 50, 90, 38, ['PICK IT UP', 'LOOK INSIDE', 'LEAVE IT']);
+  MENU('su2', 'SURVIVOR MENUS', 'LOOK INSIDE', 50, 50, 90, 38, ['LOOK INSIDE', 'SET IT DOWN', 'BACK']);
+  MENU('su3', 'SURVIVOR MENUS', 'MAT ASK', 40, 50, 112, 38, ['LAY IT HERE', 'WHAT IS IT FOR?', 'BACK']);
+  MENU('wi1', 'WIMPY MENUS', 'ASK FOR ADVIC', 60, 4, 96, 38, ['ASK FOR ADVICE', 'ASK ABOUT HIS BAND', 'LEAVE']);
+  MENU('wi2', 'WIMPY MENUS', 'PLAY WITH HIM', 60, 4, 96, 28, ['PLAY WITH HIM', 'SHOO HIM AWAY']);
+  MENU('wi3', 'WIMPY MENUS', 'WALK WITH HIM', 60, 4, 96, 28, ['WALK WITH HIM', 'RUN AHEAD']);
+  MENU('wi4', 'WIMPY MENUS', 'SAY HI', 60, 4, 96, 28, ['SAY HI', 'DODGE HIM']);
+  MENU('wi5', 'WIMPY MENUS', 'SIT HERE', 70, 40, 86, 28, ['SIT HERE', 'NOT YET']);
 })();
