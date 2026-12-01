@@ -239,7 +239,7 @@
     const n = G.npcs.find(e => e.map === G.mapId && !e.hidden && e.tx === P.tx + d[0] && e.ty === P.ty + d[1] && G.keepsakeOf(e)), k = G.keepsakeOf(n);
     if (!k || G.S.found.includes(k.id)) return;
     G.S.found.push(k.id); n.hidden = true;
-    G.audio.sfx('select'); G.toast('KEPT: ' + k.name);
+    G.audio.sfx('select'); G.toast('YOU FOUND ' + (/^[AEIOU]/.test(k.name) ? 'AN ' : 'A ') + k.name);
     await say(k.text, { ref: k.ref });
     G.autosave();
   }
