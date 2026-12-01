@@ -20,7 +20,9 @@
   const cur = p => { const n = parseInt(G.DRAWN[p.key], 10); return isNaN(n) ? p.def : n; };
 
   /* the designs of a story that are made from the template: the painter's list, minus animals, ships and anything with its own painter */
-  const designs = s => (E.api.catOf(s) || []).filter(e => e.group === 'PEOPLE' && e.style && !e.style.draw);
+  const designs = s => (E.api.catOf(s) || []).filter(e => tid === 'person' ? e.group === 'PEOPLE' && e.style && !e.style.draw : e.group === 'WORLD' && e.style && e.style.template === tid);
+  const templates = () => Object.keys(G.TEMPLATES).filter(id => G.TEMPLATES[id].parts && Object.keys(G.TEMPLATES[id].parts).length).sort((x, y) => (x === 'person' ? -1 : y === 'person' ? 1 : 0));
+  const picSize = (c, box) => { const k = Math.min(box / c.width, box / c.height), n = k >= 1 ? Math.floor(k) : k; return [Math.round(c.width * n), Math.round(c.height * n)]; };
   const stories = () => E.api.stories.filter(s => !s.dynamic && !s.all);
 
   /* the painter keeps each story's page in a hidden frame; their copy of the numbers must follow ours */
@@ -47,8 +49,8 @@
   }
 
   function sprite(s, e, f) {                                  // the template's own picture (never a hand-drawn one) of this design right now
-    const k = s.id + '|' + e.id + '|' + pose + '|' + face + '|' + f;
-    if (!cache.has(k)) { const w = s.win && s.win.G ? s.win.G : G; cache.set(k, w.rawSprite(e.style, face, f, pose)); }
+    const k = tid + '|' + s.id + '|' + e.id + '|' + pose + '|' + face + '|' + f;
+    if (!cache.has(k)) { const w = s.win && s.win.G ? s.win.G : G; cache.set(k, w.rawSprite(e.style, tid === 'person' ? face : 'down', tid === 'person' ? f : 0, tid === 'person' ? pose : 'walk')); }
     return cache.get(k);
   }
   const frameNow = () => { const q = SEQ[pose], step = pose === 'run' || pose === 'hit' ? 3 : 4; return q[(G.tick >> step) % q.length]; };
@@ -61,8 +63,8 @@
   function draw() {
     const ss = stories(), s = ss[si], list = s ? designs(s) : [], e = list[Math.min(di, list.length - 1)];
     G.rect(0, 0, 160, 144, C.LV);
-    G.rect(0, 0, 160, 11, C.IN); G.text(tid.toUpperCase(), 3, 2, C.CR);
-    G.text(unsaved.size ? unsaved.size + ' UNSAVED' : 'TEMPLATE', 50, 2, unsaved.size ? C.AM : C.PW); G.text('BACK', 126, 2, C.AM);
+    G.rect(0, 0, 160, 11, C.IN); G.text(tid.toUpperCase(), 3, 2, C.CR); G.text('<>', 3 + tid.length * 6 + 3, 2, C.PW);
+    G.text(unsaved.size ? unsaved.size + ' UNSAVED' : '', 84, 2, unsaved.size ? C.AM : C.PW); G.text('BACK', 126, 2, C.AM);
     // the numbers
     for (let r = 0; r < ROWS; r++) {
       const i = top + r; if (i >= parts.length) break;
@@ -74,19 +76,19 @@
     if (parts.length > ROWS) { const h = Math.max(6, Math.round(ROWS * ROW * ROWS / parts.length)), y0 = LY + Math.round((ROWS * ROW - h) * top / (parts.length - ROWS)); G.rect(87, LY, 2, ROWS * ROW, C.PW); G.rect(87, y0, 2, h, C.IN); }
     // the picture, big, and its name
     G.rect(90, 13, 68, 63, C.IN); checker(91, 14, 66, 61, 4);
-    if (e) blit(sprite(s, e, frameNow()), 100, 15, 48, 48);
-    G.rect(91, 64, 66, 11, C.IN); G.text((pose + ' ' + face).toUpperCase(), 93, 66, C.CR);
+    if (e) { const c = sprite(s, e, frameNow()), z = tid === 'person' ? [48, 48] : picSize(c, 48); blit(c, 124 - (z[0] >> 1), 15 + ((48 - z[1]) >> 1), z[0], z[1]); }
+    G.rect(91, 64, 66, 11, C.IN); G.text((tid === 'person' ? pose + ' ' + face : (e ? G.sizeOf(e.style).join('X') + ' DOTS' : 'ONE PICTURE')).toUpperCase(), 93, 66, C.CR);
     // the designs
     arrows(s ? s.name : '', 4, 80, 152, focus === 1);
     if (!s || !E.api.catOf(s)) G.textCenter(s && s.err ? s.err : 'LOADING...', 100, C.IN);
-    else if (!list.length) G.textCenter('NO PEOPLE HERE', 100, C.PW);
+    else if (!list.length) G.textCenter(tid === 'person' ? 'NO PEOPLE HERE' : 'NONE HERE: TRY ANOTHER STORY', 100, C.PW);
     else {
       const per = 8, pg = Math.floor(di / per);
       for (let k = 0; k < per; k++) {
         const i = pg * per + k; if (i >= list.length) break;
         const x = 4 + k * 19, y = 93;
         G.rect(x - 1, y - 1, 18, 18, focus === 2 && i === di ? C.AM : C.PW); G.rect(x, y, 16, 16, C.CR);
-        G.ctx.drawImage(sprite(s, list[i], frameNow()), x, y);
+        const c = sprite(s, list[i], frameNow()), z = picSize(c, 16); blit(c, x + ((16 - z[0]) >> 1), y + ((16 - z[1]) >> 1), z[0], z[1]);
       }
       if (e) { G.text(e.label.slice(0, 16), 4, 113, C.IN); G.text((di + 1) + '/' + list.length, 118, 113, C.PW); }
     }
@@ -99,6 +101,11 @@
 
   const nextPose = d => { pose = POSES[(POSES.indexOf(pose) + d + POSES.length) % POSES.length]; cache.clear(); };
   const nextFace = d => { face = FACES[(FACES.indexOf(face) + d + FACES.length) % FACES.length]; cache.clear(); };
+    function nextTemplate(d) {
+    const ts = templates(); tid = ts[(ts.indexOf(tid) + d + ts.length) % ts.length];
+    parts = G.partList(tid); sel = 0; top = 0; di = 0; cache.clear();
+    const ss = stories(), has = ss.findIndex(s => designs(s).length); if (has >= 0 && !designs(ss[si]).length) si = has;     // jump to a story that has some
+  }
   const nextDesign = d => { const s = stories()[si], n = s ? designs(s).length : 0; if (n) di = (di + d + n) % n; };
   function nextStory(d) { const ss = stories(); si = (si + d + ss.length) % ss.length; di = 0; E.api.loadCat(E.api.stories.indexOf(ss[si])); cache.clear(); }
   function pick(i) { sel = Math.max(0, Math.min(parts.length - 1, i)); if (sel < top) top = sel; if (sel >= top + ROWS) top = sel - ROWS + 1; }
@@ -116,10 +123,10 @@
 
   let back = false;
   async function menu() {
-    const rows = [['pose', 'NEXT POSE'], ['face', 'TURN AROUND'], ['part', 'RESET THIS NUMBER'], ['all', 'RESET ALL NUMBERS'], ['save', 'SAVE'], ['back', 'BACK TO LIST'], ['close', 'CLOSE MENU']];
+    const rows = [['tpl', 'NEXT TEMPLATE'], ['pose', 'NEXT POSE'], ['face', 'TURN AROUND'], ['part', 'RESET THIS NUMBER'], ['all', 'RESET ALL NUMBERS'], ['save', 'SAVE'], ['back', 'BACK TO LIST'], ['close', 'CLOSE MENU']];
     const i = await G.ask(rows.map(r => r[1]), { x: 20, y: 20, w: 130 });
     const id = i < 0 ? 'close' : rows[i][0];
-    if (id === 'pose') nextPose(1); else if (id === 'face') nextFace(1);
+    if (id === 'tpl') nextTemplate(1); else if (id === 'pose') nextPose(1); else if (id === 'face') nextFace(1);
     else if (id === 'part') setPart(parts[sel], parts[sel].def);
     else if (id === 'all') { parts.forEach(p => { if (G.DRAWN[p.key] != null) { G.setDrawn(p.key, null); unsaved.add(p.key); } }); push(); G.toast('BACK TO THE CODE NUMBERS'); }
     else if (id === 'save') save();
@@ -137,7 +144,8 @@
   const at = ev => { const r = G.cv.getBoundingClientRect(); return [(ev.clientX - r.left) * G.W / r.width, (ev.clientY - r.top) * G.H / r.height]; };
   async function tap(x, y) {
     const s = stories()[si], list = s ? designs(s) : [];
-    if (inside(x, y, 120, 0, 32, 11)) { busy = true; try { await leave(); } finally { busy = false; } }
+    if (inside(x, y, 0, 0, 3 + tid.length * 6 + 18, 11)) nextTemplate(1);
+    else if (inside(x, y, 120, 0, 32, 11)) { busy = true; try { await leave(); } finally { busy = false; } }
     else if (inside(x, y, LX, LY, 84, ROWS * ROW)) {
       const i = top + Math.floor((y - LY) / ROW); if (i >= parts.length) return;
       focus = 0; pick(i);

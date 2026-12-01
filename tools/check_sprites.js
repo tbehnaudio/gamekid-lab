@@ -6,11 +6,11 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
 let bad = 0; const say = m => { console.log(m); bad++; };
-const KEY = /^(story\/[a-z0-9_]+\/(name|desc|filter|note\/[a-z0-9]{8,12}|say\/[a-z0-9]{1,8}|dlabel\/[a-z0-9]{1,8})|tile\/[a-z0-9_]+\/.|person\/[A-Za-z0-9_|,.-]+(\/(run|idle|sit|hit))?\/(down|up|left|right)\/[0-2]|item\/[A-Za-z0-9_-]+|art\/[A-Za-z0-9_-]+|lib\/[a-z0-9_-]+|assign\/[A-Za-z0-9_|,.-]+|template\/[a-z]+\/[A-Za-z0-9_.]+)$/;
+const KEY = /^(story\/[a-z0-9_]+\/(name|desc|filter|note\/[a-z0-9]{8,12}|say\/[a-z0-9]{1,8}|dlabel\/[a-z0-9]{1,8})|tile\/[a-z0-9_]+\/.|person\/[A-Za-z0-9_|,.-]+(\/(run|idle|sit|hit))?\/(down|up|left|right)\/[0-2]|thing\/[A-Za-z0-9_-]+|item\/[A-Za-z0-9_-]+|art\/[A-Za-z0-9_-]+|lib\/[a-z0-9_-]+|assign\/[A-Za-z0-9_|,.-]+|template\/[a-z]+\/[A-Za-z0-9_.]+)$/;
 const PICKEY = '(tile\\/[a-z0-9_]+\\/.|person\\/[A-Za-z0-9_|,.-]+(\\/(run|idle|sit|hit))?\\/(down|up|left|right)\\/[0-2]|item\\/[A-Za-z0-9_-]+|art\\/[A-Za-z0-9_-]+|lib\\/[a-z0-9_-]+)';
 const LINK = new RegExp('^@' + PICKEY + '$'), ASSIGN = /^@person\/[A-Za-z0-9_|,.-]+$/;
 const validLink = (k, v) => typeof v === 'string' && (/^assign\//.test(k) ? ASSIGN.test(v) : LINK.test(v));
-const validPatch = (k, v) => /^person\//.test(k) && typeof v === 'string' && v.length <= 8000 && /^\+[0-9a-z]{1,6}\.[0-9a-z]{1,8}\|((\d{1,3},\d{1,3},[0-9a-f.])(;\d{1,3},\d{1,3},[0-9a-f.])*)?$/.test(v);
+const validPatch = (k, v) => /^(person|thing)\//.test(k) && typeof v === 'string' && v.length <= 8000 && /^\+[0-9a-z]{1,6}\.[0-9a-z]{1,8}\|((\d{1,3},\d{1,3},[0-9a-f.])(;\d{1,3},\d{1,3},[0-9a-f.])*)?$/.test(v);
 const validStory = (k, v) => { const m = /^story\/[a-z0-9_]+\/(name|desc|filter|note\/[a-z0-9]{8,12}|say\/[a-z0-9]{1,8}|dlabel\/[a-z0-9]{1,8})$/.exec(k); if (!m || typeof v !== 'string') return false; const f = m[1].split('/')[0]; if (f === 'dlabel') return /^[^<>|\x00-\x1f\x7f-\uffff]{0,16}\|[^<>|\x00-\x1f\x7f-\uffff]{0,16}$/.test(v); if (f === 'say') return /^[^<>\x00-\x1f\x7f-\uffff]{1,600}$/.test(v); if (f === 'note') return /^(o\|[A-Z0-9_]{1,12}\|[^<>|\x00-\x1f\x7f-￿]{1,600}|d\|[A-Z0-9_]{1,12}\|[^<>|\x00-\x1f\x7f-￿]{1,600}\|[^<>|\x00-\x1f\x7f-￿]{0,600})$/.test(v); return f === 'name' ? /^[^<>\x00-\x1f\x7f-\uffff]{1,40}$/.test(v) : f === 'desc' ? /^[^<>\x00-\x1f\x7f-\uffff]{1,1200}$/.test(v) : /^(none|noir|hard|sepia|green|cyan|custom:#[0-9a-f]{6},#[0-9a-f]{6},(0|1|0?\.\d{1,2}))$/.test(v); };
 const src = fs.readFileSync(path.join(root, 'art', 'drawn.js'), 'utf8'), w = {}; w.window = w;
 let D = {};

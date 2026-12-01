@@ -36,9 +36,10 @@
     dirs: ['down', 'up', 'left', 'right'], frames: 1, poses: { walk: [0] },
     kinds: Object.keys(FURN),
     parts: { legH: 5 },
+    labels: { legH: 'LEGS' },
     draw(p, dir, f, o) {
       const k = fk(o), W = k.w * 16, H = k.h * 16 + k.rise, wood = col(o.wood, WN), top = col(o.top, AM), cloth = col(o.cloth, SA);
-      const legH = G.TEMPLATES.furniture.parts.legH;
+      const legH = G.partsOf('furniture').legH;
       if (o.kind === 'chair') {
         p.rect(3, 0, 10, 9, IN); p.rect(4, 1, 8, 7, wood);                       // the back
         p.rect(2, 9, 12, 5, IN); p.rect(3, 10, 10, 3, cloth);                    // the seat
@@ -71,9 +72,10 @@
       return { origin: [0, (h - 1) * 16], blocks: blocksOf(w, h, [d + ',0']) };
     },
     dirs: ['down', 'up', 'left', 'right'], frames: 1, poses: { walk: [0] },
-    parts: { roofH: 20, eave: 2 },
+    parts: { roofH: 20 },
+    labels: { roofH: 'ROOF' },
     draw(p, dir, f, o) {
-      const P = G.TEMPLATES.building.parts, w = col(o.w, 3), h = col(o.h, 3), W = w * 16, H = h * 16;
+      const P = G.partsOf('building'), w = col(o.w, 3), h = col(o.h, 3), W = w * 16, H = h * 16;
       const wall = col(o.wall, PE), roof = col(o.roof, RB), trim = col(o.trim, AM), d = o.door == null ? Math.floor(w / 2) : o.door;
       p.rect(0, P.roofH - 4, W, H - P.roofH + 4, IN); p.rect(1, P.roofH - 3, W - 2, H - P.roofH + 3, wall);   // the wall
       p.rect(0, 2, W, P.roofH - 4, IN); p.rect(1, 3, W - 2, P.roofH - 6, roof);                                 // the roof band
@@ -105,22 +107,24 @@
     foot: o => ({ origin: nk(o).origin, blocks: nk(o).blocks }),
     dirs: ['down', 'up', 'left', 'right'], frames: 1, poses: { walk: [0] },
     kinds: Object.keys(NAT),
+    parts: { canopy: 10, trunk: 8, bush: 6, rock: 6, pond: 15 },
+    labels: { canopy: 'TREE TOP', trunk: 'TRUNK', bush: 'BUSH SIZE', rock: 'ROCK SIZE', pond: 'POND SIZE' },
     draw(p, dir, f, o) {
-      const v = (o.variant || 0) % 4, leaf = col(o.leaf, EM), light = col(o.light, MT), bloom = col(o.bloom, RB);
+      const Q = G.partsOf('plant'), v = (o.variant || 0) % 4, leaf = col(o.leaf, EM), light = col(o.light, MT), bloom = col(o.bloom, RB);
       if (o.kind === 'bush') {
-        p.disc(8, 10, 6, IN); p.disc(8, 10, 5, leaf); p.disc(5 + v % 2, 8, 3, leaf); p.disc(11, 8 + v % 2, 3, leaf);
+        p.disc(8, 10, Q.bush, IN); p.disc(8, 10, Q.bush - 1, leaf); p.disc(5 + v % 2, 8, 3, leaf); p.disc(11, 8 + v % 2, 3, leaf);
         [[5, 8], [10, 7], [8, 11], [12, 10]].forEach(([x, y], i) => p.px(x, y, i % 2 ? light : (v > 1 ? bloom : light)));
       } else if (o.kind === 'rock') {
-        p.disc(8, 10, 6, IN); p.disc(8, 10, 5, col(o.stone, PW)); p.disc(6, 8, 2, LV); p.px(11, 12 - v % 2, IN); p.px(5, 12, IN); if (v > 1) p.rect(9, 7, 3, 1, LV);
+        p.disc(8, 10, Q.rock, IN); p.disc(8, 10, Q.rock - 1, col(o.stone, PW)); p.disc(6, 8, 2, LV); p.px(11, 12 - v % 2, IN); p.px(5, 12, IN); if (v > 1) p.rect(9, 7, 3, 1, LV);
       } else if (o.kind === 'flowers') {
         for (let i = 0; i < 5; i++) { const x = 2 + ((i * 5 + v * 3) % 12), y = 4 + ((i * 7 + v) % 9); p.px(x, y + 1, leaf); p.px(x, y + 2, leaf); p.px(x, y, [bloom, BT, RO, SK][(i + v) % 4]); p.px(x - 1, y, [bloom, BT, RO, SK][(i + v) % 4]); }
       } else if (o.kind === 'pond') {
-        p.disc(16, 18, 15, IN); p.disc(16, 18, 14, col(o.water, SA)); p.disc(16, 18, 11, col(o.water, SA));
+        p.disc(16, 18, Q.pond, IN); p.disc(16, 18, Q.pond - 1, col(o.water, SA)); p.disc(16, 18, Q.pond - 4, col(o.water, SA));
         p.rect(8, 14, 6, 1, SK); p.rect(17, 22, 5, 1, SK); p.rect(12, 10 + v % 2, 4, 1, SK);        // glints
         p.disc(24, 24, 3, IN); p.disc(24, 24, 2, leaf);                                             // a lily pad
       } else {                                                                   // tree: trunk on the feet tile, canopy rising above it
-        p.rect(12, 20, 8, 12, IN); p.rect(13, 20, 6, 12, WN); p.rect(13, 20, 1, 12, AM);
-        const r = 10 + v % 2;
+        { const tx = 16 - (Q.trunk >> 1); p.rect(tx, 20, Q.trunk, 12, IN); p.rect(tx + 1, 20, Q.trunk - 2, 12, WN); p.rect(tx + 1, 20, 1, 12, AM); }
+        const r = Q.canopy + v % 2;
         p.disc(16, 11, r, IN); p.disc(16, 11, r - 1, leaf); p.disc(11, 14, 6, leaf); p.disc(21, 14, 6, leaf);
         p.disc(12 + v, 8, 3, light); p.disc(20, 10, 2, light); if (v > 1) [[10, 12], [20, 16], [15, 7]].forEach(([x, y]) => p.px(x, y, bloom));
       }
