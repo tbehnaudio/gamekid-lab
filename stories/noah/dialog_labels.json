@@ -1624,7 +1624,7 @@
   },
   "ch2.js:hamGround|f.ox === 3": {
    "name": "HAM",
-   "event": "THE SECRET",
+   "event": "THE SECRET, GOES FOR GRAIN",
    "chapter": 1,
    "sprites": [
     "ham",
@@ -1656,6 +1656,22 @@
     "noah",
     "shem",
     "ox1"
+   ]
+  },
+  "ch2.js:oxTalk|f.ox === 4": {
+   "name": "OX",
+   "event": "WILL NOT BE LED",
+   "chapter": 1,
+   "sprites": [
+    "ox1"
+   ]
+  },
+  "ch2.js:hamGround|f.ox === 2 && (f.trough === 1 || f.trough === 2)": {
+   "name": "HAM",
+   "event": "HOLDING THE GRAIN",
+   "chapter": 1,
+   "sprites": [
+    "ham"
    ]
   }
  }

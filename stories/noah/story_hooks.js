@@ -21,7 +21,7 @@
          stakes: corners staked (the first is Japheth's). measured: the four corners close true. */
       flags: { wife: false, water: 0, shem: false, ham: false, japheth: false, sheaf: 0, done: false, ewe: 0, wood: 0, gate: 0,
                ch2: 0, cord: false, stakes: 1, measured: false,
-               /* the wood. edge: sharp blows left. felled: trees down. timber: trunks at the stack. ox: 0 grazing, 1 following, 2 yoked, 3 wandered back to the river (once). */
+               /* the wood. edge: sharp blows left. felled: trees down. timber: trunks at the stack. ox: 0 grazing, 1 following, 2 yoked, 3 wandered back to the river (once), 4 being driven east again. */
                axe: false, edge: 0, honed: false, dullSaid: false, felled: 0, timber: 0, needOx: false, ox: 0, oxStop: 0, wooded: false,
                trough: 0,                           // the oxen's new trough: 1 told to build it, 2 hollowed and set, 3 filled
                /* the homestead (homestead.js). as: who you play. pen: 0 not begun, 1 build the wall, 2 fetch the goats, 3 they follow,
