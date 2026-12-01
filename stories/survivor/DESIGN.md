@@ -144,6 +144,38 @@ It is the engine's new iso view (shared `DESIGN.md`, "Two views"). Survivor tell
 stand up (trees, palms, bushes, the signpost, mangroves) and which are blocks (thick jungle, the shelter).
 The choice is kept in the save. The crew map stays a plan from above.
 
+## Art pass: real shapes (2026-11-30)
+
+Tom asked for a research pass, then: draw the plants from the real Fiji plants, and give huts roofs that
+overhang. The drawing rules are in the shared `ART.md`. This is what each thing should look like.
+The style sheet (`survivor_style.html`) shows before and after in both views; Tom marks what looks right.
+
+| Thing | Shape to draw | Checked |
+|---|---|---|
+| Vau, beach hibiscus (the bush) | Low and wide, branches hanging down. Big heart-shaped leaves. Yellow flower with a dark red heart: the one bush with a flower | web search |
+| Bitu, the island bamboo | A clump. Thin dark upright canes with long gaps between joints, leaning out and arching. Narrow pointed leaves from the upper joints | web search |
+| Dakua, Fiji kauri | Very big tree. Thick pale trunk with patchy shedding bark, broad crown | web search |
+| Balabala, tree fern | Slim trunk, pale scales where the fronds start, long arching frond stalks: an umbrella. The common tall tree fern of the lowlands and open ground ([Te Papa](https://collections.tepapa.govt.nz/topic/4068)) | Te Papa |
+| Vadra, pandanus | Stilt roots, a fountain of long leaves, a fruit like a pineapple going orange. Not redrawn this pass | web search |
+| Mangrove | Low wide crown on arching roots in the shallows | general knowledge |
+| Coconut palm | Leaning trunk, drooping fronds, nuts under the crown. Redrawn last pass | general knowledge |
+
+**Huts.** A hut is one building over 3 tiles by 2 (`G.SURVIVOR_HUTS` in `story_art.js` says what each is made of,
+once, for both views).
+
+- **The camp shelter:** bamboo walls, a roof of whole palm fronds gone yellow in the sun, their tips hanging ragged
+  over the eaves. (Green fronds were tried first: in iso the roof vanished against the jungle behind it.)
+- **A village house, a bure:** woven reed walls on a stone footing, a steep four-sided roof of dried thatch,
+  the ridge pole out past the thatch at both ends. Real bure are a timber frame with a steep thatched roof and
+  walls of reed or woven bamboo ([Far and Away](https://farandawayadventures.com/island-architecture-a-study-of-fiji-samoa-and-vanuatu/)),
+  on a raised base.
+- **One thing we bend:** real bure keep their eaves narrow, because wide ones tear off in a cyclone
+  ([Shelter Cluster](https://s3.eu-west-1.amazonaws.com/sheltercluster.org/public/docs/fji_local_housing_coping_strategies_poster_def_0.pdf),
+  [Massey University study](https://www.scimex.org/newsfeed/traditional-knowledge-key-to-building-cyclone-resistant-homes-in-fiji)).
+  Ours overhang by 3 dots so the roof reads as a roof at this size. Tom's call.
+
+Not done: you cannot go into a hut. `stories/survivor/art_before.js` keeps the old drawings for the style sheet only.
+
 ## How people move (Tom asked what is standard, 2026-11-30)
 
 What games like this do, simplest first:
@@ -615,3 +647,7 @@ works as a piece by itself.
   is ever seen. The crew view does not cover it yet.
 - 2026-11-30: The game and the crew view go on one page (Tom): it is the demo to win over a host, so it
   must show the whole system from the host's seat with one link. The game alone is still `survivor.html`.
+- 2026-11-30: Art pass (Tom): plants redrawn from the real Fiji plants, huts become whole buildings with
+  overhanging roofs in both views (shelter: dried palm fronds on bamboo; village: dried thatch on woven walls).
+  Tom added: roofs of palm fronds and branches too, with leaf tips over the eaves. A style sheet page shows
+  before and after so he can mark what looks right. See "Art pass: real shapes".

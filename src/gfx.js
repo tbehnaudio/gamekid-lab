@@ -44,7 +44,7 @@
 
   /* ================= MATERIALS: what a surface is made of =================
      A material says what color each dot of a flat surface is: G.MATERIALS.brick(u, v) with u across (0 to 15,
-     and it repeats) and v down. They are used for the sides and tops of blocks in the iso view (engine_draw.js),
+     and it repeats) and v down. They are used for the walls and roofs of blocks and buildings in the iso view (engine_draw.js),
      and any story may use them or add its own with G.addMaterial('name', (u, v) => color).
      Light comes from the top left: the engine darkens a whole face that is in shade with G.SHADE (each of the
      16 colors has a darker partner), so a material is drawn once, as if lit. */
@@ -69,6 +69,18 @@
     /* earth: packed soil with stones in it */
     earth: (u, v) => { const n = noiseAt(u, v, 8); return v === 0 ? AM : (n < 0.08 ? LV : n < 0.2 ? IN : WN); }
   };
+  /* woven: a wall of split bamboo or reed, woven over and under */
+  G.MATERIALS.woven = (u, v) => { const a = mod(u, 4), b = mod(v, 4), over = (Math.floor(u / 4) + Math.floor(v / 4)) & 1; return over ? (b === 3 ? WN : (b === 0 ? BT : AM)) : (a === 3 ? WN : (a === 0 ? BT : PE)); };
+  /* straw: thatch that has dried in the sun. Layers of grass or leaf, each ending in a ragged darker fringe */
+  G.MATERIALS.straw = (u, v) => { const k = mod(v, 5), row = Math.floor(v / 5); return k === 4 ? (noiseAt(Math.floor(u / 2), row, 8) < 0.4 ? WN : AM) : (k === 3 && noiseAt(Math.floor(u / 2), row, 9) < 0.35 ? AM : (k < 3 && k > 0 && mod(u + row * 3, 7) === 0 ? AM : BT)); };
+  /* fronds: big palm leaves laid in rows like scales, each row half a leaf along from the last. A leaf is 8 dots wide with
+     a pale rib down it and a pointed tip; under the tips the row below lies in shadow */
+  const frondsOf = (body, rib, edge, gap, deep) => (u, v) => { const row = Math.floor(v / 6), k = mod(v, 6), x = mod(u + (row & 1) * 4, 8), g = [0, 0, 0, 1, 2, 3][k]; return (x < g || x >= 8 - g) ? (k === 5 ? deep : gap) : (x === 3 && k < 5 ? rib : (x === 7 - g && k < 3 ? edge : body)); };
+  G.MATERIALS.fronds = frondsOf(EM, MT, TL, TL, IN);        // green, fresh cut
+  G.MATERIALS.dryfronds = frondsOf(BT, PE, AM, AM, WN);     // the same leaves gone yellow in the sun
+  /* branches: sticks and poles laid side by side, of uneven thickness, lashed across with cord now and then */
+  G.MATERIALS.branches = (u, v) => { const x = mod(u, 4), stick = Math.floor(u / 4); return mod(v + (stick & 1) * 4, 9) === 8 ? BT : (x === 3 ? WN : (noiseAt(stick, Math.floor(v / 5), 10) < 0.12 ? WN : (x === 0 ? PE : AM))); };
+  G.noiseAt = noiseAt;
   G.addMaterial = (name, fn) => { G.MATERIALS[name] = fn; };
 
   /* ================= PEOPLE (16x16) ================= */
