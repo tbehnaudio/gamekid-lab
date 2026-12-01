@@ -102,34 +102,71 @@
   .guide { margin-bottom: 14px; border: 1px solid #b9d4f6; background: var(--blue-soft); }
   .guide ol { margin: 6px 0 10px; padding-left: 20px; } .guide li { margin: 4px 0; }
 
+  select, textarea { font: inherit; color: inherit; width: 100%; border: 1px solid var(--line); border-radius: 9px; background: var(--card); padding: 8px 10px; }
+  select { min-height: 38px; } textarea { min-height: 76px; resize: none; display: block; }
+  .field { margin-top: 12px; } .field > span { display: block; font-size: 12px; font-weight: 600; color: var(--soft); margin: 0 2px 4px; }
+  .field small { font-weight: 400; }
+  #grip, #bar { display: none; }
+
+  /* ---- a phone: one side at a time, each the whole screen, and one switch that never moves ---- */
+  @media (max-width: 760px), (max-height: 520px) {
+    header, #gamewrap .side, #mapwrap .side { display: none; }
+    body { height: 100dvh; }
+    #bar { display: flex; flex: none; align-items: center; gap: 10px; background: #1c1c1e; padding: 6px max(12px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+    #bar .back { color: #a9a9b2; text-decoration: none; font-size: 24px; line-height: 1; width: 32px; height: 36px; display: flex; align-items: center; justify-content: center; }
+    #bar .two { flex: 1; display: flex; background: #38383c; border-radius: 10px; padding: 2px; max-width: 420px; margin: 0 auto; }
+    #bar .two button { flex: 1; border: 0; background: none; color: #d6d6dc; border-radius: 8px; min-height: 36px; font-size: 15px; font-weight: 500; }
+    #bar .two button.on { background: #fff; color: #1c1c1e; font-weight: 600; }
+    #dot { width: 10px; height: 10px; border-radius: 50%; background: #6b6b70; margin: 0 11px; flex: none; }
+    #dot.on { background: #34c759; }
+    main[data-show=game] #gamewrap { border-right: 0; }
+    main[data-show=both] #gamewrap, main[data-show=crew] #gamewrap { position: absolute; left: -200vw; top: 0; height: 100%; width: 100vw; }
+    #rooms { top: calc(10px + env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); }
+    #armed { top: calc(100px + env(safe-area-inset-top)); left: 10px; right: 10px; transform: none; max-width: none; justify-content: space-between; }
+    #toast { top: calc(168px + env(safe-area-inset-top)); }
+  }
+  /* held upright: the map is the screen, and the panel is a sheet you pull up over it, like a phone map */
   @media (max-width: 760px) {
     main { flex-direction: column; }
-    #panel { width: auto; height: 44%; border-left: 0; border-top: 1px solid var(--line); }
-    header h1 small, header a.back span, #show [data-show=both] { display: none; }
-    #show { width: 132px; }
-    main[data-show=both] #gamewrap { position: absolute; left: -200vw; top: 0; height: 100%; width: 100vw; }
-    main[data-show=crew] #gamewrap { width: 100vw; }
-    #armed { left: 10px; right: 10px; transform: none; max-width: none; justify-content: space-between; }
-    #toast { top: 130px; }
-    /* on a phone the card for a selected thing is a sheet over the panel, so the map stays in view */
-    #card { position: fixed; left: 0; right: 0; bottom: 0; max-width: none; height: 44%; overflow-y: auto; border-radius: 16px 16px 0 0; box-shadow: 0 -4px 16px rgba(0, 0, 0, .3); padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); z-index: 5; }
+    #panel { width: auto; height: 46%; border-left: 0; border-radius: 16px 16px 0 0; margin-top: -14px; z-index: 2; box-shadow: 0 -3px 14px rgba(0, 0, 0, .28); overflow: hidden; }
+    #grip { display: flex; flex: none; width: 100%; height: 24px; border: 0; background: none; align-items: center; justify-content: center; touch-action: none; cursor: grab; }
+    #grip i { width: 40px; height: 5px; border-radius: 3px; background: #c4c4cc; }
+    #panel .tabs { margin-top: 0; }
+    #layers, #zoom { bottom: 26px; }
+    #mapwrap.tiny .float { display: none; }
+    /* the card for a selected thing is a sheet over the panel, so the map stays in view */
+    #card { position: fixed; left: 0; right: 0; bottom: calc(48px + env(safe-area-inset-bottom)); max-width: none; height: 46%; overflow-y: auto; border-radius: 16px 16px 0 0; box-shadow: 0 -4px 16px rgba(0, 0, 0, .3); padding: 14px; z-index: 5; }
+    /* while typing, the sheet sits in the top half, clear of the phone's keyboard */
+    body.typing #panel { position: fixed; left: 0; right: 0; top: env(safe-area-inset-top); height: 54dvh !important; margin: 0; border-radius: 0 0 16px 16px; z-index: 6; }
+    body.typing #card { top: env(safe-area-inset-top); bottom: auto; height: 54dvh; border-radius: 0 0 16px 16px; z-index: 7; }
+  }
+  /* held sideways: the switch is a rail down the left, the map and the panel sit side by side */
+  @media (max-height: 520px) and (min-width: 761px) {
+    body { flex-direction: row; }
+    #bar { order: -1; flex-direction: column; padding: 8px 6px 8px max(6px, env(safe-area-inset-left)); gap: 8px; }
+    #bar .two { flex-direction: column; flex: 1; max-width: none; margin: 0; width: 52px; }
+    #bar .two button { font-size: 13px; }
+    #dot { margin: 6px 0; }
+    #panel { width: 300px; }
+    #rooms { top: 10px; }
+    #armed, #toast { top: 58px; }
   }
 </style>
 </head>
 <body>
 <header>
   <a class="back" href="index.html">&lsaquo;<span> Lab</span></a>
-  <h1>Test Island<small>Game and crew view &middot; mock-up</small></h1>
+  <h1>Test Island<small>Player and host view &middot; mock-up</small></h1>
   <span id="live" class="pill">Game not started</span>
-  <nav class="tabs" id="show" aria-label="What to show"><button type="button" data-show="both">Both</button><button type="button" data-show="game">Game</button><button type="button" data-show="crew">Crew</button></nav>
+  <nav class="tabs" id="show" aria-label="What to show"><button type="button" data-show="both">Both</button><button type="button" data-show="game">Player</button><button type="button" data-show="crew">Host</button></nav>
 </header>
 <main data-show="both">
   <section id="gamewrap" aria-label="The game">
-    <div class="side">THE GAME &middot; what a player sees<span id="go">Host: put the player at <button type="button" data-go="camp">Camp</button><button type="button" data-go="island">Big island</button></span></div>
+    <div class="side">PLAYER VIEW &middot; what a player sees<span id="go">Host: put the player at <button type="button" data-go="camp">Camp</button><button type="button" data-go="island">Big island</button></span></div>
     <iframe id="game" src="survivor.html" title="Survivor: Test Island, the game"></iframe>
   </section>
   <section id="mapwrap" aria-label="Map of the island">
-    <div class="side">CREW VIEW &middot; what the host and production see</div>
+    <div class="side">HOST VIEW &middot; what the host and production see</div>
     <canvas id="map"></canvas>
     <div id="wait">Loading the island...</div>
     <div id="rooms" class="float"></div>
@@ -144,12 +181,19 @@
     <div id="toast" class="float" hidden></div>
   </section>
   <aside id="panel">
+    <button type="button" id="grip" aria-label="Make the panel bigger or smaller"><i></i></button>
     <nav class="tabs" id="tabs"><button type="button" data-tab="place" class="on">Place</button><button type="button" data-tab="hidden">Hidden</button><button type="button" data-tab="cast">Cast</button></nav>
     <div class="tab" id="tab-place"></div>
     <div class="tab" id="tab-hidden" hidden></div>
     <div class="tab" id="tab-cast" hidden></div>
   </aside>
 </main>
-<script src="stories/survivor/crew.js"></script>
+<!-- a phone shows one side at a time, the whole screen each: this bar is the switch, always in the same place -->
+<nav id="bar" aria-label="Player or host">
+  <a class="back" href="index.html" aria-label="Back to the lab">&lsaquo;</a>
+  <div class="two"><button type="button" data-show="game">Player</button><button type="button" data-show="crew">Host</button></div>
+  <span id="dot" title="Game not started"></span>
+</nav>
+<script src="stories/survivor/crew.js?v=2"></script>
 </body>
 </html>

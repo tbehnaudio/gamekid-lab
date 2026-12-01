@@ -268,14 +268,14 @@
     if (!chan) return;
     const P = G.player, f = F();
     const out = G.map.world ? { x: G.map.world.x0 + P.tx + P.mx, y: G.map.world.y0 + P.ty + P.my } : null;   // out on the big island: the place in whole-island tiles
-    const msg = { t: 'pos', who: 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt };
+    const msg = { t: 'pos', who: 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, has: (f.finds || []).map(n => n.name) };
     const key = JSON.stringify(msg); if (key === lastSent) return;
     lastSent = key; msg.at = Date.now(); chan.postMessage(msg);
     try { localStorage.setItem('survivor-presence', JSON.stringify(msg)); } catch (e) { /* fine */ }
   });
   /* something the crew hid comes out: it falls to the ground like anything else */
   async function reveal(c, x, y) {
-    const spot = await drop(c.holds.type, x, y, { crew: c.id, text: c.holds.text || '' });
+    const spot = await drop(c.holds.type, x, y, { crew: c.id, text: c.holds.text || '', name: c.holds.name || '' });
     if (!spot) return say('Something is stuck in there. Clear the ground round it first.');
     c.found = 'YOU'; crewSave();
     await say('Something drops out!');
@@ -323,6 +323,9 @@
 
   /* collecting: face a thing and reach for it or press the button (or, for a kind in WALK_OVER, walk over it). It goes into the backpack, if the backpack is
      with you. Returns a little scene to play, or nothing. */
+  /* an idol or an advantage the crew gave a name and words to: what the finder reads, and what the backpack remembers */
+  const keep = (f, g, item) => { f.finds = (f.finds || []).concat([{ item, name: g.name, text: g.text || '' }]); };
+  const parchment = g => G.panel(g.name, g.text || 'Nothing more is written on it.');
   const WORD = { coconut: 'COCONUT', bamboo: 'BAMBOO', idol: 'IDOL', advantage: 'ADVANTAGE', note: 'NOTE' };
   function collect(x, y, walked) {
     const f = F(), l = lyingAt(G.mapId, x, y);
@@ -338,13 +341,19 @@
     if (l.item === 'idol') {
       if (g.crew) f.moreIdols = (f.moreIdols || 0) + 1; else { f.idol = 2; f.idolAt = null; }
       G.audio.sfx('win');
-      return async () => { await say('A hidden immunity idol.'); await say('You push it deep into your backpack.'); G.unlock('idol'); G.autosave(); };
+      if (g.name) keep(f, g, 'idol');                             // the crew named it and said what it does: the finder reads that
+      return async () => { if (g.name) { await say('An idol!'); await parchment(g); } else await say('A hidden immunity idol.'); await say('You push it deep into your backpack.'); G.unlock('idol'); G.autosave(); };
     }
     if (l.item === 'note') {
       f.notes = (f.notes || []).concat([g.text || '']); G.audio.sfx('select');
       return async () => { await say('A note. It says:'); await say(g.text || 'Nothing. It is blank.', { name: 'NOTE' }); G.autosave(); };
     }
-    f[l.item] = (f[l.item] || 0) + 1; G.audio.sfx(l.item === 'advantage' ? 'win' : 'select'); G.toast(WORD[l.item] + ' +1');
+    f[l.item] = (f[l.item] || 0) + 1; G.audio.sfx(l.item === 'advantage' ? 'win' : 'select');
+    if (l.item === 'advantage' && g.name) {
+      keep(f, g, 'advantage');
+      return async () => { await say('An advantage!'); await parchment(g); await say('You push it deep into your backpack.'); G.autosave(); };
+    }
+    G.toast(WORD[l.item] + ' +1');
     return null;
   }
   G.islandStep = function () {
@@ -378,6 +387,7 @@
     const f = F(), l = [], idols = (f.idol === 2 ? 1 : 0) + (f.moreIdols || 0);
     if (idols === 1) l.push('A hidden immunity idol'); else if (idols) l.push('Hidden immunity idols: ' + idols);
     if (f.advantage) l.push('Advantages: ' + f.advantage);
+    (f.finds || []).forEach(n => l.push('\n' + n.name + '\n' + (n.text || '')));        // each named one, and what it does
     if (f.notes && f.notes.length) l.push('Notes: ' + f.notes.length);
     if (f.coconut) l.push('Coconuts: ' + f.coconut);
     if (f.bamboo) l.push('Bamboo: ' + f.bamboo);
