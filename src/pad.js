@@ -11,7 +11,7 @@
    The page cannot be zoomed by a double tap or a pinch.
    The player can rearrange the controls for their own hands (the gear button): drag to move, pick one and
    use - and + to resize, then DONE. The layout is saved on the device, separately for portrait and
-   landscape, and becomes the default from then on.
+   landscape, and becomes the default from then on. POS (in the same bar) puts the CLIP, PIC and gear buttons on the right, left or bottom; saved on the device.
    To use it, a story's page loads this file after core.js. On a computer nothing changes, unless the
    address ends in ?pad=1 (handy for testing). */
 (function () {
@@ -106,6 +106,15 @@
     '.gk-stick i{width:36%;height:36%;margin:-18% 0 0 -18%;background:#f4f7e4;border:2px solid #2b2b33}',
     '.gk-stick.on u{opacity:.45}.gk-stick.on i{opacity:.45}',
     '#gk-gear{right:6px;bottom:6px;width:34px;height:34px;border-radius:8px;background:#3a3a40;border:2px solid #1a1a1e;display:flex;align-items:center;justify-content:center;font-size:18px;opacity:.8;color:#b4d335}',
+    /* where the CLIP, PIC and gear buttons sit (the POS button): right (default), left, or bottom */
+    'html[data-gk-tools=left] #gk-gear{right:auto;left:6px}',
+    'html[data-gk-tools=left] #gk-cap{right:auto!important;left:10px!important}',
+    'html[data-gk-tools=bottom] #gk-cap{right:auto!important;left:calc(50% - 57px)!important;bottom:6px!important;flex-direction:row-reverse!important}',
+    'html[data-gk-tools=bottom] #gk-gear{right:auto;left:calc(50% + 23px)}',
+    'html[data-gk-tools=bottom][data-gk-mode=landscape] #gk-cap{left:auto!important;right:46px!important}',
+    'html[data-gk-tools=bottom][data-gk-mode=landscape] #gk-gear{left:auto;right:6px}',
+    '#gk-bar{flex-wrap:wrap;justify-content:center;max-width:94vw}',
+    '#gk-bar span{flex-basis:100%;text-align:center}',
     '#gk-bar{left:50%;top:8px;transform:translateX(-50%);display:none;gap:6px;background:#2b2b33;border:2px solid #1a1a1e;color:#f4f7e4;border-radius:10px;padding:6px;align-items:center;white-space:nowrap;font-size:13px}',
     '#gk-bar b{display:inline-block;padding:8px 10px;border-radius:6px;background:#55555c}',
     '#gk-bar span{padding:0 4px;font-weight:normal;font-size:11px}',
@@ -123,7 +132,7 @@
     '<div class="gk-c gk-btn gk-round" data-k="b">B</div><div class="gk-c gk-btn gk-round" data-k="a">A</div>' +
     '<div class="gk-c gk-btn gk-pill" data-k="start">MENU</div>' +
     '<div id="gk-gear" title="Arrange the controls">&#9881;</div>' +
-    '<div id="gk-bar"><span>Drag to move</span><b data-do="smaller">&minus;</b><b data-do="bigger">+</b><b data-do="case">CASE</b><b data-do="reset">RESET</b><b data-do="done">DONE</b></div>';
+    '<div id="gk-bar"><span>Drag to move</span><b data-do="smaller">&minus;</b><b data-do="bigger">+</b><b data-do="pos">POS</b><b data-do="case">CASE</b><b data-do="reset">RESET</b><b data-do="done">DONE</b></div>';
   document.body.appendChild(pad);
   const ctl = {}; pad.querySelectorAll('[data-k]').forEach(el => { ctl[el.getAttribute('data-k')] = el; });
   /* the case: 'lime' (solid) or 'clear' (see-through purple). The player picks it with CASE in the arrange bar; it is kept on the device. */
@@ -135,6 +144,9 @@
   const mode = () => (innerWidth > innerHeight ? 'landscape' : 'portrait');
 
   /* ---------- layout: place the screen and the controls ---------- */
+  const POS_KEY = 'gamekid-lab-tools-pos', POSES = ['right', 'left', 'bottom'];
+  let toolsPos = 'right'; try { const q = localStorage.getItem(POS_KEY); if (POSES.indexOf(q) >= 0) toolsPos = q; } catch (e) { /* keep right */ }
+  const root = document.documentElement;
   let spaces = {};                                     // the free spaces as they are now: { one } upright, { l, r } sideways
   const spaceOf = q => spaces[q.p || 'one'] || spaces.one || spaces.r;
   function layout() {
@@ -144,11 +156,20 @@
     else { h = H; w = h * G.W / G.H; if (w > W * 0.62) { w = W * 0.62; h = w * G.H / G.W; } }
     cv.style.width = Math.floor(w) + 'px'; cv.style.height = Math.floor(h) + 'px';
     document.body.style.justifyContent = m === 'portrait' ? 'flex-start' : 'center';
-    if (m === 'portrait') { const y0 = Math.floor(h) + 12, sw = W - 46, sh = Math.max(60, H - y0); spaces = { one: { x: 0, y: y0, w: sw, h: sh, u: Math.min(sw, sh / 0.86) } }; }
-    else { const pw = Math.max(60, (W - Math.floor(w)) / 2 - 10); const u = Math.min(pw, H * 0.447, (pw - 50) / 0.62); spaces = { l: { x: 0, y: 0, w: pw, h: H, u }, r: { x: W - pw, y: 0, w: pw, h: H, u, strip: { x: W - 48, y: H - 136 } } }; }   // strip: the corner the CLIP, PIC and gear buttons keep
+    root.setAttribute('data-gk-tools', toolsPos); root.setAttribute('data-gk-mode', m);
+    if (m === 'portrait') {                          // the CLIP, PIC and gear buttons keep a strip: down the right edge, down the left edge, or along the bottom
+      const y0 = Math.floor(h) + 12, bot = toolsPos === 'bottom' ? 44 : 0, sw = toolsPos === 'bottom' ? W : W - 46, sh = Math.max(60, H - y0 - bot);
+      spaces = { one: { x: toolsPos === 'left' ? 46 : 0, y: y0, w: sw, h: sh, u: Math.min(sw, sh / 0.86) } };
+    } else {
+      const pw = Math.max(60, (W - Math.floor(w)) / 2 - 10); const u = Math.min(pw, H * 0.447, (pw - 50) / 0.62);
+      const strip = toolsPos === 'left' ? { x0: 0, x1: 48, y0: H - 136, y1: H, dir: 'l' } : toolsPos === 'bottom' ? { x0: W - 132, x1: W, y0: H - 48, y1: H, dir: 'b' } : { x0: W - 48, x1: W, y0: H - 136, y1: H, dir: 'r' };
+      spaces = { l: { x: 0, y: 0, w: pw, h: H, u }, r: { x: W - pw, y: 0, w: pw, h: H, u } };
+      spaces[toolsPos === 'left' ? 'l' : 'r'].strip = strip;
+    }
     const put = (el, q, wide, tall, reach) => {
-      const sp = spaceOf(q), r = (reach || wide) / 2; let x = sp.x + q.x * sp.w; const y = sp.y + q.y * sp.h;
-      if (sp.strip && y + r > sp.strip.y && x + r > sp.strip.x) x = sp.strip.x - r - 2;      // keep clear of the corner buttons
+      const sp = spaceOf(q), r = (reach || wide) / 2; let x = sp.x + q.x * sp.w, y = sp.y + q.y * sp.h;
+      const st = sp.strip;                                                                      // keep clear of the corner buttons
+      if (st && x + r > st.x0 && x - r < st.x1 && y + r > st.y0 && y - r < st.y1) { if (st.dir === 'r') x = st.x0 - r - 2; else if (st.dir === 'l') x = st.x1 + r + 2; else y = st.y0 - r - 2; }
       el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.width = wide + 'px'; el.style.height = tall + 'px';
     };
     Object.keys(ctl).forEach(k => {
@@ -291,11 +312,13 @@
     e.preventDefault();
     const m = mode();
     if (act === 'done') return setEditing(false);
+    if (act === 'pos') { toolsPos = POSES[(POSES.indexOf(toolsPos) + 1) % POSES.length]; try { localStorage.setItem(POS_KEY, toolsPos); } catch (e) { /* fine */ } e.target.textContent = 'POS: ' + toolsPos.toUpperCase(); layout(); return; }
     if (act === 'case') return setCase(CASES[(CASES.indexOf(caseNow) + 1) % CASES.length]);
     if (act === 'reset') layouts[m] = clone(DEFAULTS[m]);
     else if (selected) { const p = layouts[m][selected]; p.s = Math.max(0.08, Math.min(1, p.s * (act === 'bigger' ? 1.1 : 1 / 1.1))); }
     layout();
   });
 
+  document.querySelector('#gk-bar [data-do=pos]').textContent = 'POS: ' + toolsPos.toUpperCase();
   G.pad = { layouts: () => clone(layouts), editing: () => editing, layout, setCase, caseNow: () => caseNow };
 })();
