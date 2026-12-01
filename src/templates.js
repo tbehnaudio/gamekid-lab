@@ -56,66 +56,119 @@
       skirtX: 3, skirtW: 10, skirtTop: 11, skirtH: 4,   // a long garment: where the wider skirt starts and how big it is
       hairRows: 2                                // how deep the hair sits on the forehead
     },
-    draw(p, dir, f, o) {
+    /* poses: which frames each has. walk is the original (0 standing, 1 and 2 the two steps); run is walk at speed,
+       drawn leaning, arms pumping and a wider stride; idle is standing (frame 1 blinks); sit is seated; hit swings a
+       fist (frame 0 winds up, frame 1 strikes). The first draft of run, sit and hit: refine them here or by hand. */
+    poses: { walk: [0, 1, 2], run: [1, 2], idle: [0, 1], sit: [0], hit: [0, 1] },
+    draw(p, dir, f, o, pose) {
+      pose = pose || 'walk';
       const P = person.parts;
       const small = !!o.small, kid = !!o.kid || small;
-      const top = small ? P.headTop.small : (kid ? P.headTop.kid : P.headTop.adult);
+      const sit = pose === 'sit', run = pose === 'run', hit = pose === 'hit', blink = pose === 'idle' && f === 1;
+      let top = small ? P.headTop.small : (kid ? P.headTop.kid : P.headTop.adult);
+      if (sit) top += small ? 1 : (kid ? 2 : 3);                 // seated: the head comes down
       const hair = o.hair == null ? WN : o.hair, skin = o.skin == null ? PE : o.skin, cloth = o.cloth == null ? PW : o.cloth;
       const legs = o.legs == null ? IN : o.legs, shoe = o.shoes == null ? WN : o.shoes;
       const trim = o.trim == null ? null : o.trim;               // no sash, belt or hem unless the style asks for one
       const cover = o.scarf == null ? hair : o.scarf, side = dir === 'left' || dir === 'right', L = dir === 'left';
+      const eye = blink ? skin : IN;
       const by = top + P.headToBody, long = o.hairStyle === 'long';
-      const tx = P.torsoX, tw = P.torsoW, wr = P.waistRow, fr = P.footRow;
+      const tx = P.torsoX, tw = P.torsoW, fr = P.footRow;
+      const wr = sit ? P.waistRow + 1 : P.waistRow, belt = sit ? P.beltRow + 1 : P.beltRow;
+      const skTop = sit ? P.skirtTop + 1 : P.skirtTop, skH = sit ? P.skirtH - 1 : P.skirtH;
+      // running leans the body a dot toward where it is heading; everything above the legs shifts with it
+      const ox = run && side ? (L ? -1 : 1) : 0;
+      const bp = ox ? { rect: (x, y, w, h, c) => p.rect(x + ox, y, w, h, c), px: (x, y, c) => p.px(x + ox, y, c) } : p;
       // feet: both down when standing, one at a time when walking
       const fx = side ? P.legXSide : P.legX;
-      if (f !== 2) p.rect(fx[0], fr, 2, 1, shoe);
-      if (f !== 1) p.rect(fx[1], fr, 2, 1, shoe);
+      if (sit) {                                               // knees toward us, feet apart (front), or out in front (side)
+        if (side) { p.rect(L ? 2 : 9, wr, 5, 2, legs); p.rect(L ? 2 : 13, fr, 1, 1, shoe); p.rect(L ? 2 : 13, fr - 1, 1, 1, shoe); }
+        else { p.rect(P.legX[0] - 1, wr, 3, 2, legs); p.rect(P.legX[1], wr, 3, 2, legs); p.rect(P.legX[0] - 1, fr, 2, 1, shoe); p.rect(P.legX[1] + 1, fr, 2, 1, shoe); }
+      } else if (run) {                                        // a longer stride: the lifted foot is shorter, the planted one reaches out
+        const lift = f === 1 ? 1 : 0, lx = side ? (f === 1 ? fx[0] - 1 : fx[0]) : fx[0] - 1, rx = side ? (f === 2 ? fx[1] + 1 : fx[1]) : fx[1] + 1;
+        if (!o.skirt) { p.rect(lx, wr, 2, fr - wr - lift, legs); p.rect(rx, wr, 2, fr - wr - (f === 2 ? 1 : 0), legs); }
+        if (f !== 2) p.rect(lx, fr, 2, 1, shoe); else p.rect(lx, fr - 1, 2, 1, shoe);
+        if (f !== 1) p.rect(rx, fr, 2, 1, shoe); else p.rect(rx, fr - 1, 2, 1, shoe);
+      } else {
+        if (f !== 2) p.rect(fx[0], fr, 2, 1, shoe);
+        if (f !== 1) p.rect(fx[1], fr, 2, 1, shoe);
+      }
       if (o.skirt) {                                           // a long garment: shoulders, a wider skirt, sash and hem
-        p.rect(tx, by, tw, wr - by, IN); p.rect(tx + 1, by, tw - 2, wr - by, cloth);
-        p.rect(P.skirtX, P.skirtTop, P.skirtW, P.skirtH, IN); p.rect(P.skirtX + 1, P.skirtTop, P.skirtW - 2, P.skirtH - 1, cloth);
-        p.rect(P.skirtX + 1, P.skirtTop + P.skirtH - 1, P.skirtW - 2, 1, trim == null ? cloth : trim);
-        if (trim != null) p.rect(5, P.skirtTop - 1, 6, 1, trim);
-        if (dir === 'down') { p.px(7, wr, IN); p.px(8, wr + 1, IN); }
+        bp.rect(tx, by, tw, wr - by, IN); bp.rect(tx + 1, by, tw - 2, wr - by, cloth);
+        bp.rect(P.skirtX, skTop, P.skirtW, skH, IN); bp.rect(P.skirtX + 1, skTop, P.skirtW - 2, skH - 1, cloth);
+        bp.rect(P.skirtX + 1, skTop + skH - 1, P.skirtW - 2, 1, trim == null ? cloth : trim);
+        if (trim != null) bp.rect(5, skTop - 1, 6, 1, trim);
+        if (dir === 'down') { bp.px(7, wr, IN); bp.px(8, wr + 1, IN); }
       } else {                                                 // shirt, belt and two legs
-        p.rect(tx, by, tw, fr - by, IN); p.rect(tx + 1, by, tw - 2, wr - by, cloth);
-        p.rect(P.legX[0], wr, 2, fr - wr, legs); p.rect(P.legX[1], wr, 2, fr - wr, legs);
-        if (trim != null) p.rect(5, P.beltRow, 6, 1, trim);
+        bp.rect(tx, by, tw, (sit ? wr + 1 : fr) - by, IN); bp.rect(tx + 1, by, tw - 2, wr - by, cloth);
+        if (!sit && !run) { p.rect(P.legX[0], wr, 2, fr - wr, legs); p.rect(P.legX[1], wr, 2, fr - wr, legs); }
+        if (trim != null) bp.rect(5, belt, 6, 1, trim);
       }
       if (dir === 'down') {
-        if (o.vest) p.rect(7, by, 2, 11 - by, o.vest === true ? CR : o.vest);
-        if (o.straps) { p.rect(6, by, 1, 2, IN); p.rect(9, by, 1, 2, IN); }
-        if (o.apron) p.rect(6, by + 1, 4, Math.max(1, 12 - by), CR);
+        if (o.vest) bp.rect(7, by, 2, 11 - by, o.vest === true ? CR : o.vest);
+        if (o.straps) { bp.rect(6, by, 1, 2, IN); bp.rect(9, by, 1, 2, IN); }
+        if (o.apron) bp.rect(6, by + 1, 4, Math.max(1, 12 - by), CR);
       }
-      if (side) p.px(L ? 5 : 10, by + 2, skin); else { p.px(4, by + 2, skin); p.px(11, by + 2, skin); }   // hands
+      // hands: hanging at the sides; pumping when running; a fist swinging when hitting
+      if (hit) {
+        if (side) {
+          if (f === 0) { bp.px(L ? 10 : 5, by + 1, skin); bp.px(L ? 10 : 5, by + 2, skin); }                  // pulled back
+          else { bp.rect(L ? 1 : 11, by + 2, 3, 1, cloth); bp.px(L ? 0 : 14, by + 2, skin); }
+        } else if (f === 0) { bp.px(4, by + 2, skin); bp.rect(11, by - 1, 1, 2, skin); bp.px(12, by - 1, skin); }
+        else { bp.px(4, by + 2, skin); bp.rect(11, by + 1, 2, 2, skin); bp.px(12, by + 3, skin); }
+      } else if (run) {
+        if (side) { const fw = L ? 3 : 12, bk = L ? 12 : 3; p.px(f === 1 ? fw : bk, by + (f === 1 ? 1 : 3), skin); }
+        else { p.px(3, by + (f === 1 ? 1 : 3), skin); p.px(12, by + (f === 1 ? 3 : 1), skin); }
+      } else if (sit) {
+        if (side) bp.px(L ? 5 : 10, by + 2, skin); else { bp.px(4, by + 2, skin); bp.px(11, by + 2, skin); }
+      } else if (side) bp.px(L ? 5 : 10, by + 2, skin); else { bp.px(4, by + 2, skin); bp.px(11, by + 2, skin); }   // hands
       // head
-      p.rect(4, top, 8, 7, IN); p.rect(5, top + 1, 6, 5, skin);
-      if (o.hairStyle === 'bun') p.rect(6, top - 1, 4, 2, hair);
+      bp.rect(4, top, 8, 7, IN); bp.rect(5, top + 1, 6, 5, skin);
+      if (o.hairStyle === 'bun') bp.rect(6, top - 1, 4, 2, hair);
       if (dir === 'up') {
-        p.rect(5, top + 1, 6, 5, cover);
-        if (o.scarf != null || long) p.rect(5, top + 6, 6, 1, cover);
+        bp.rect(5, top + 1, 6, 5, cover);
+        if (o.scarf != null || long) bp.rect(5, top + 6, 6, 1, cover);
       } else if (dir === 'down') {
-        p.rect(5, top + 1, 6, P.hairRows, cover);
-        p.px(6, top + 3, IN); p.px(9, top + 3, IN);
-        if (o.scarf != null || long) { p.rect(5, top + 3, 1, 3, cover); p.rect(10, top + 3, 1, 3, cover); }
-        if (o.scarf != null) { p.px(4, top + 6, cover); p.px(11, top + 6, cover); }
-        if (o.beard) { p.rect(5, top + 5, 6, 1, hair); p.px(5, top + 4, hair); p.px(10, top + 4, hair); p.rect(6, top + 6, 4, 1, hair); p.rect(7, top + 7, 2, 1, hair); }
+        bp.rect(5, top + 1, 6, P.hairRows, cover);
+        bp.px(6, top + 3, eye); bp.px(9, top + 3, eye);
+        if (o.scarf != null || long) { bp.rect(5, top + 3, 1, 3, cover); bp.rect(10, top + 3, 1, 3, cover); }
+        if (o.scarf != null) { bp.px(4, top + 6, cover); bp.px(11, top + 6, cover); }
+        if (o.beard) { bp.rect(5, top + 5, 6, 1, hair); bp.px(5, top + 4, hair); bp.px(10, top + 4, hair); bp.rect(6, top + 6, 4, 1, hair); bp.rect(7, top + 7, 2, 1, hair); }
       } else {
-        p.rect(5, top + 1, 6, P.hairRows, cover);
-        p.rect(L ? 8 : 5, top + 1, 3, (o.scarf != null || long) ? 5 : 3, cover);                          // the back of the head
-        p.px(L ? 6 : 9, top + 3, IN);
-        if (o.scarf != null) p.px(L ? 9 : 6, top + 6, cover);
-        if (o.beard) { p.rect(L ? 5 : 9, top + 5, 2, 1, hair); p.px(L ? 5 : 10, top + 4, hair); p.px(L ? 5 : 10, top + 6, hair); }
+        bp.rect(5, top + 1, 6, P.hairRows, cover);
+        bp.rect(L ? 8 : 5, top + 1, 3, (o.scarf != null || long) ? 5 : 3, cover);                          // the back of the head
+        bp.px(L ? 6 : 9, top + 3, eye);
+        if (o.scarf != null) bp.px(L ? 9 : 6, top + 6, cover);
+        if (o.beard) { bp.rect(L ? 5 : 9, top + 5, 2, 1, hair); bp.px(L ? 5 : 10, top + 4, hair); bp.px(L ? 5 : 10, top + 6, hair); }
       }
       // add-ons, in order: the hat first, then the style's own list, then a one-off  paint  function if a style has one
-      const m = { top, bodyY: by, kid, small, side, parts: P };
-      if (o.hat) G.ADDONS.hat(p, dir, f, m, o.hat);
+      const m = { top, bodyY: by, kid, small, side, pose, parts: P };
+      if (o.hat) G.ADDONS.hat(bp, dir, f, m, o.hat);
       (o.addons || []).forEach(a => {
         const name = Array.isArray(a) ? a[0] : a, fn = G.ADDONS[name];
-        if (fn) fn(p, dir, f, m, Array.isArray(a) ? a[1] : undefined);
+        if (fn) fn(bp, dir, f, m, Array.isArray(a) ? a[1] : undefined);
       });
-      if (o.paint) o.paint(p, dir, f, m);
+      if (o.paint) o.paint(bp, dir, f, m);
     }
   });
-  G.drawPerson = (p, dir, f, o) => person.draw(p, dir, f, o);
+  /* The pose to show for something standing in the world: { pose, f }. The engine calls this for every character.
+     A story can force a pose by setting  entity.pose  ('run' 'idle' 'sit' 'hit'; set it back to null to let the engine choose),
+     and may set  entity.poseFrame  to hold one frame. Automatic: moving at a run (hold B) shows run, moving otherwise shows
+     walk, standing still shows idle (a slow blink, out of step from one character to the next). Styles with their own
+     draw() only ever show walking. */
+  G.poseOf = function (e) {
+    const walkF = e.moving ? (e.leg ? 1 : 2) : 0;
+    if (e.style.draw) return { pose: 'walk', f: walkF };
+    let pose = e.pose;
+    if (!pose) pose = e.moving ? (e.speed >= 3 ? 'run' : 'walk') : 'idle';
+    let f;
+    if (e.poseFrame != null) f = e.poseFrame;
+    else if (pose === 'walk' || pose === 'run') f = walkF || (pose === 'run' ? 1 : 0);
+    else if (pose === 'hit') f = (G.tick >> 3) & 1;
+    else if (pose === 'sit') f = 0;
+    else f = ((G.tick + ((e.tx || 0) * 37 + (e.ty || 0) * 91)) % 200) < 6 ? 1 : 0;     // idle: a blink every few seconds
+    return { pose, f };
+  };
+  G.drawPerson = (p, dir, f, o, pose) => person.draw(p, dir, f, o, pose);
   G.drawDetailed = G.drawPerson;                              // the old name, kept so nothing breaks
 })();

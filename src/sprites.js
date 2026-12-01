@@ -8,7 +8,7 @@
    so a 16x16 picture is 16 rows of 16 characters. The size is simply the length of the rows.
 
    Names (keys) of pictures. DESIGN.md, "Hand-drawn sprites", is the one place that explains them.
-     tile/<story>/<map character>     person/<style id>/<dir>/<frame>     item/<id>     art/<name>
+     tile/<story>/<map character>     person/<style id>/<dir>/<frame>     person/<style id>/<pose>/<dir>/<frame> (pose: run idle sit hit; plain = walk)     item/<id>     art/<name>
      lib/<name>   a shared picture. Two things can share it by LINKING to it.
    A picture's value is either its rows, or a LINK: "@" and another picture's name, which means "use that one".
    Editing the linked-to picture changes everything that links to it.
@@ -31,14 +31,14 @@
 
   /* ---------- text <-> grid <-> canvas ---------- */
   /* ---------- links and assignments ---------- */
-  const PICKEY = '(tile\\/[a-z0-9_]+\\/.|person\\/[A-Za-z0-9_|,.-]+\\/(down|up|left|right)\\/[0-2]|item\\/[A-Za-z0-9_-]+|art\\/[A-Za-z0-9_-]+|lib\\/[a-z0-9_-]+)';
+  const PICKEY = '(tile\\/[a-z0-9_]+\\/.|person\\/[A-Za-z0-9_|,.-]+(\\/(run|idle|sit|hit))?\\/(down|up|left|right)\\/[0-2]|item\\/[A-Za-z0-9_-]+|art\\/[A-Za-z0-9_-]+|lib\\/[a-z0-9_-]+)';
   const LINK = new RegExp('^@' + PICKEY + '$'), ASSIGN = /^@person\/[A-Za-z0-9_|,.-]+$/;
   G.validLink = (key, v) => typeof v === 'string' && (/^assign\//.test(key) ? ASSIGN.test(v) : LINK.test(v));
   G.validPic = (key, v) => G.validRows(v) || G.validLink(key, v);
   /* one step along a link: where does this picture's value come from? (null when it is its own rows) */
   function hop(k) {
-    const m = /^person\/([^/]+)\/(down|up|left|right)\/([0-2])$/.exec(k);
-    if (m) { const a = G.DRAWN['assign/' + m[1]]; if (a && a.charAt(0) === '@') return 'person/' + a.slice(8) + '/' + m[2] + '/' + m[3]; }
+    const m = /^person\/([^/]+?)(\/(?:run|idle|sit|hit))?\/(down|up|left|right)\/([0-2])$/.exec(k);
+    if (m) { const a = G.DRAWN['assign/' + m[1]]; if (a && a.charAt(0) === '@') return 'person/' + a.slice(8) + (m[2] || '') + '/' + m[3] + '/' + m[4]; }
     const v = G.DRAWN[k];
     return v && v.charAt(0) === '@' ? v.slice(1) : null;
   }
