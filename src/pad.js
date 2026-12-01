@@ -41,7 +41,23 @@
   css.textContent = [
     /* the look: a lime case with charcoal controls and a dark frame round the screen, after a classic handheld */
     'html,body{overscroll-behavior:none;-webkit-touch-callout:none;background:#b4d335}',
-    'canvas#screen{box-shadow:0 0 0 7px #2b2b33,0 0 0 9px #8fae22;border-radius:2px}',
+    'canvas#screen{box-shadow:0 0 0 7px #2b2b33,0 0 0 9px #8fae22;border-radius:2px;position:relative;z-index:1}',
+    /* the second case: see-through purple. Faintly, through the plastic: a pale well round the D-pad and each button, screw posts,
+       a green board with a chip, and the speaker. All of it sits behind the controls and never takes a touch. */
+    'html.gk-clear,html.gk-clear body{background:#c9b5ea}',
+    'html.gk-clear body{box-shadow:inset 0 0 46px 6px #9a72d2}',
+    'html.gk-clear canvas#screen{box-shadow:0 0 0 7px #2b2b33,0 0 0 9px #8e63c9}',
+    '#gk-in{display:none;left:0;top:0;width:100%;height:100%;pointer-events:none!important;opacity:.5}',
+    'html.gk-clear #gk-in{display:block}',
+    '#gk-in>*{position:absolute;transform:translate(-50%,-50%);box-sizing:border-box}',
+    '.gk-well{border-radius:50%;background:radial-gradient(circle,rgba(150,196,222,.75) 0,rgba(150,196,222,.55) 62%,rgba(126,84,190,.7) 66%,rgba(126,84,190,.7) 72%,rgba(126,84,190,0) 74%)}',
+    '.gk-post{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,#c9b5ea 0,#c9b5ea 30%,#8e63c9 36%,#8e63c9 70%,rgba(142,99,201,0) 74%)}',
+    '.gk-board{border-radius:5px;border:2px solid #2f8f84;background:#49a58c;' +
+      'background-image:repeating-linear-gradient(90deg,rgba(20,70,60,.55) 0 2px,transparent 2px 7px),repeating-linear-gradient(0deg,rgba(230,215,150,.5) 0 1px,transparent 1px 9px)}',
+    '.gk-board::after{content:"";position:absolute;left:30%;top:30%;width:40%;height:40%;background:#2b2b33;border:2px solid #b9b9c2;box-shadow:0 0 0 2px #49a58c}',   // the chip
+    '.gk-spk{border-radius:50%;border:3px solid #8e63c9;background:radial-gradient(circle,#e9a24a 0,#e9a24a 16%,#c98a52 18%,#d9c7b8 34%,rgba(255,255,255,0) 36%),' +
+      'radial-gradient(circle,#6f4fa8 0,#6f4fa8 28%,rgba(0,0,0,0) 32%) 0 0/11px 11px}',
+    '.gk-wire{height:2px;background:#8e63c9;transform-origin:0 50%}',
     '#gk-pad{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:5;font:bold 16px monospace;color:#8a8a94}',
     '#gk-pad>*{position:absolute;pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;box-sizing:border-box}',
     '.gk-c{transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center}',
@@ -91,13 +107,21 @@
 
   const pad = document.createElement('div'); pad.id = 'gk-pad';
   pad.innerHTML =
+    '<div id="gk-in"><div class="gk-well" data-w="dpad"></div><div class="gk-well" data-w="a"></div><div class="gk-well" data-w="b"></div>' +
+    '<div class="gk-board"></div><div class="gk-spk"></div><div class="gk-post"></div><div class="gk-post"></div><div class="gk-post"></div><div class="gk-post"></div></div>' +
     '<div class="gk-c gk-stick" data-k="dpad"><div class="gk-tip"><div class="gk-cross"><s data-d="up"></s><s data-d="down"></s><s data-d="left"></s><s data-d="right"></s><b data-d="up"></b><b data-d="down"></b><b data-d="left"></b><b data-d="right"></b><em></em></div></div><u></u><i></i></div>' +
     '<div class="gk-c gk-btn gk-round" data-k="b">B</div><div class="gk-c gk-btn gk-round" data-k="a">A</div>' +
     '<div class="gk-c gk-btn gk-pill" data-k="start">MENU</div>' +
     '<div id="gk-gear" title="Arrange the controls">&#9881;</div>' +
-    '<div id="gk-bar"><span>Drag to move</span><b data-do="smaller">&minus;</b><b data-do="bigger">+</b><b data-do="reset">RESET</b><b data-do="done">DONE</b></div>';
+    '<div id="gk-bar"><span>Drag to move</span><b data-do="smaller">&minus;</b><b data-do="bigger">+</b><b data-do="case">CASE</b><b data-do="reset">RESET</b><b data-do="done">DONE</b></div>';
   document.body.appendChild(pad);
   const ctl = {}; pad.querySelectorAll('[data-k]').forEach(el => { ctl[el.getAttribute('data-k')] = el; });
+  /* the case: 'lime' (solid) or 'clear' (see-through purple). The player picks it with CASE in the arrange bar; it is kept on the device. */
+  const CASES = ['lime', 'clear'], CASE_KEY = 'gamekid-lab-case';
+  let caseNow = 'lime'; try { const c = localStorage.getItem(CASE_KEY); if (CASES.indexOf(c) >= 0) caseNow = c; } catch (e) { /* keep lime */ }
+  const setCase = c => { caseNow = c; document.documentElement.classList.toggle('gk-clear', c === 'clear'); try { localStorage.setItem(CASE_KEY, c); } catch (e) { /* fine */ } };
+  setCase(caseNow);
+  const inside = document.getElementById('gk-in');
   const mode = () => (innerWidth > innerHeight ? 'landscape' : 'portrait');
 
   /* ---------- layout: place the screen and the controls ---------- */
@@ -115,8 +139,17 @@
       if (k === 'a' || k === 'b') el.style.fontSize = Math.round(size * 0.4) + 'px';
       /* upright: nothing may sit on top of the game's screen. On a short window (a phone with its browser bars showing, or the
          game inside another page) a control that would cover the screen is moved down to just below it. */
+      const well = inside.querySelector('[data-w=' + k + ']');            // the pale well seen through the clear case, round this control
+      if (well) { const ws = Math.round(size * (k === 'dpad' ? 1.12 : 1.42)); well.style.width = well.style.height = ws + 'px'; well.style.left = el.style.left; well.style.top = el.style.top; well._k = k; }
       if (m === 'portrait') { const hh = k === 'start' ? Math.round(size * 0.5) : size, top = p.y * H - hh / 2, floor = Math.floor(h) + 8; if (top < floor) el.style.top = Math.min(H - hh / 2 - 2, floor + hh / 2) + 'px'; }
     });
+    inside.querySelectorAll('.gk-well').forEach(wl => { const el = ctl[wl._k]; if (el) wl.style.top = el.style.top; });   // a control moved down off the screen takes its well with it
+    /* the board with its chip, the speaker and four screw posts, in the gaps the controls leave */
+    const place = (el, x, y, w, hh) => { el.style.left = (x * W) + 'px'; el.style.top = (y * H) + 'px'; if (w) { el.style.width = Math.round(w * short) + 'px'; el.style.height = Math.round((hh || w) * short) + 'px'; } };
+    const posts = inside.querySelectorAll('.gk-post'), P = m === 'portrait';
+    place(inside.querySelector('.gk-board'), P ? 0.15 : 0.085, P ? 0.955 : 0.19, 0.2, 0.17);
+    place(inside.querySelector('.gk-spk'), P ? 0.88 : 0.935, P ? 0.6 : 0.3, 0.2);
+    [[P ? 0.52 : 0.035, P ? 0.66 : 0.9], [P ? 0.47 : 0.2, P ? 0.97 : 0.93], [P ? 0.08 : 0.79, P ? 0.585 : 0.3], [P ? 0.93 : 0.97, P ? 0.72 : 0.72]].forEach((q, i) => place(posts[i], q[0], q[1]));
   }
   addEventListener('resize', layout);                 // runs after core.js has sized the screen, so this wins
   addEventListener('orientationchange', () => setTimeout(layout, 60));
@@ -246,10 +279,11 @@
     e.preventDefault();
     const m = mode();
     if (act === 'done') return setEditing(false);
+    if (act === 'case') return setCase(CASES[(CASES.indexOf(caseNow) + 1) % CASES.length]);
     if (act === 'reset') layouts[m] = clone(DEFAULTS[m]);
     else if (selected) { const p = layouts[m][selected]; p.s = Math.max(0.08, Math.min(0.7, p.s * (act === 'bigger' ? 1.1 : 1 / 1.1))); }
     layout();
   });
 
-  G.pad = { layouts: () => clone(layouts), editing: () => editing, layout };
+  G.pad = { layouts: () => clone(layouts), editing: () => editing, layout, setCase, caseNow: () => caseNow };
 })();
