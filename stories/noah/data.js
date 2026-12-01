@@ -225,7 +225,7 @@
     { map: 'home', tiles: 't', floor: '.' }
   ];
   G.NPC_DEFS = [
-    { id: 'wife',    map: 'home', x: 4,  y: 7,  dir: 'down',  style: 'wife',    talk: wifeTalk },
+    { id: 'wife',    map: 'home', x: 5,  y: 7,  dir: 'down',  style: 'wife',    talk: wifeTalk },   // beside the tent door, not in it: you can walk in (homestead.js)
     { id: 'shem',    map: 'home', x: 17, y: 6,  dir: 'right', style: 'shem',    talk: shemTalk },
     { id: 'ham',     map: 'home', x: 22, y: 9,  dir: 'left',  style: 'ham',     talk: hamTalk },
     { id: 'ewe',     map: 'home', x: 14, y: 13, dir: 'left',  style: 'ewe',     talk: eweTalk },
