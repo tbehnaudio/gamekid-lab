@@ -6,7 +6,7 @@
    HOW IT WORKS   The story's page is loaded quietly (the painter already does this), its own code builds its maps, and this screen draws
    them with that page's own tiles and sprites. Changes are collected in memory (UNDO steps back) and written when you SAVE.
    MODES (tap the word at the top, or MENU)
-     MOVE    A on a character or thing picks it up, move the cursor, A puts it down, B puts it back.
+     MOVE    A on a character, a thing, or a piece of furniture drawn into the map (a desk, the piano) picks it up, move the cursor, A puts it down, B puts it back.
      PAINT   A paints the brush tile under the cursor. B chooses the brush: the story's own tiles and the shared pictures (16x16).
      ADD     A puts the brush thing at the cursor. B chooses it from the library (design records) and from every story's characters and
              things. Choosing one that only lives in a story first publishes it to the library, then uses that (DESIGN.md, "The library goal").
@@ -64,20 +64,22 @@
       const x = V.cam.x + i, y = V.cam.y + j;
       if (x < V.map.w && y < V.map.h) G.ctx.drawImage(tilePic(tileId(x, y)), i * 16, TOP + j * 16);
     }
-    const ts = things(); if (V.carry) { const c = ts.find(t => t.kind === V.carry.kind && t.id === V.carry.id); if (c) { c.x = V.cur.x; c.y = V.cur.y; c.dir = V.carry.dir; } }
+    const ts = things(); if (V.carry && V.carry.kind !== 'tile') { const c = ts.find(t => t.kind === V.carry.kind && t.id === V.carry.id); if (c) { c.x = V.cur.x; c.y = V.cur.y; c.dir = V.carry.dir; } }
     ts.sort((a, b) => a.y - b.y).forEach(t => {
       const f = footOf(t), pic = picOf(t), ex = t.x * 16 - f.ox - cx, ey = TOP + t.y * 16 - f.oy - cy;
       if (ex + pic.width < 0 || ey + pic.height < TOP || ex > 160 || ey > 144) return;
       if (V.carry && t.kind === V.carry.kind && t.id === V.carry.id) G.ctx.globalAlpha = 0.75;
       G.ctx.drawImage(pic, ex, ey); G.ctx.globalAlpha = 1;
     });
-    const held = V.carry ? ts.find(t => t.kind === V.carry.kind && t.id === V.carry.id) : (V.mode === 'ADD' && V.thing ? { kind: 'ghost', id: 'g', style: V.thing.style, x: V.cur.x, y: V.cur.y, dir: 'down', fw: false } : null);
+    const tc = V.carry && V.carry.kind === 'tile' ? V.carry : null;
+    if (tc) { const bad = tileProblem(); tc.cells.forEach(([dx, dy, ch]) => { const sx = (V.cur.x + dx - V.cam.x) * 16, sy = TOP + (V.cur.y + dy - V.cam.y) * 16; G.ctx.globalAlpha = 0.8; G.ctx.drawImage(tilePic(ch), sx, sy); G.ctx.globalAlpha = 1; outline(sx, sy, 16, 16, bad ? C.RB : C.EM); }); V.warn = bad; }
+    const held = tc ? null : V.carry ? ts.find(t => t.kind === V.carry.kind && t.id === V.carry.id) : (V.mode === 'ADD' && V.thing ? { kind: 'ghost', id: 'g', style: V.thing.style, x: V.cur.x, y: V.cur.y, dir: 'down', fw: false } : null);
     if (held) {
       const bad = problem(held);
       tilesOf(held).forEach(([x, y]) => { const sx = (x - V.cam.x) * 16, sy = TOP + (y - V.cam.y) * 16; outline(sx, sy, 16, 16, bad ? C.RB : C.EM); });
       if (V.mode === 'ADD' && !V.carry) { const f = footOf(held), pic = picOf(held); G.ctx.globalAlpha = 0.6; G.ctx.drawImage(pic, held.x * 16 - f.ox - cx, TOP + held.y * 16 - f.oy - cy); G.ctx.globalAlpha = 1; }
       V.warn = bad;
-    } else V.warn = '';
+    } else if (!tc) V.warn = '';
     if (V.mode === 'PAINT' && V.brush) { const sx = (V.cur.x - V.cam.x) * 16, sy = TOP + (V.cur.y - V.cam.y) * 16; G.ctx.globalAlpha = 0.6; G.ctx.drawImage(tilePic(V.brush), sx, sy); G.ctx.globalAlpha = 1; }
     const sx = (V.cur.x - V.cam.x) * 16, sy = TOP + (V.cur.y - V.cam.y) * 16;
     if ((G.tick >> 3) & 1) outline(sx, sy, 16, 16, C.AM);
@@ -92,20 +94,50 @@
 
   /* ---------- the changes ---------- */
   const snap = () => { V.undo.push(copy(V.ed)); if (V.undo.length > 40) V.undo.shift(); V.dirty = true; };
-  function paintAt(x, y) {
-    if (!V.brush || x < 0 || y < 0 || x >= V.map.w || y >= V.map.h) return;
-    if (tileId(x, y) === V.brush) return;
+  function setTile(x, y, ch) {
+    if (x < 0 || y < 0 || x >= V.map.w || y >= V.map.h || tileId(x, y) === ch) return;
     const row = V.ed.rows[y] = V.ed.rows[y] || {};
-    if (V.brush === V.map.t[y][x]) delete row[x]; else row[x] = V.brush;
+    if (ch === V.map.t[y][x]) delete row[x]; else row[x] = ch;
     if (!Object.keys(row).length) delete V.ed.rows[y];
   }
+  const paintAt = (x, y) => { if (V.brush) setTile(x, y, V.brush); };
+  /* a piece of furniture that is drawn into the map as tiles: one tile, or the story's two-tile pieces (fw.TILE_PIECES) together */
+  function pieceAt(x, y) {
+    const id = tileId(x, y); if (id.charAt(0) === '@') return null;
+    const pieces = V.fw.TILE_PIECES || [];
+    for (const rows of pieces) for (let r = 0; r < rows.length; r++) for (let c = 0; c < rows[r].length; c++) {
+      if (rows[r][c] !== id) continue;
+      const ax = x - c, ay = y - r; let ok = true; const cells = [];
+      for (let j = 0; j < rows.length && ok; j++) for (let i = 0; i < rows[j].length; i++) { if (tileId(ax + i, ay + j) !== rows[j][i]) { ok = false; break; } cells.push([ax + i - x, ay + j - y, rows[j][i]]); }
+      if (ok) return cells;
+    }
+    return (V.fw.TILE_OBJECTS && V.fw.TILE_OBJECTS[id]) || (V.fw.TILE_MOVABLE || '').indexOf(id) >= 0 ? [[0, 0, id]] : null;
+  }
+  /* what is under a lifted piece: the most common tile around it */
+  function floorFor(x, y, cells) {
+    const own = new Set(cells.map(c => (x + c[0]) + ',' + (y + c[1]))), n = {};
+    cells.forEach(c => { for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+      const tx = x + c[0] + i, ty = y + c[1] + j; if (own.has(tx + ',' + ty) || tx < 0 || ty < 0 || tx >= V.map.w || ty >= V.map.h) continue;
+      const t = tileId(tx, ty); if (V.fw.TILE_OBJECTS && V.fw.TILE_OBJECTS[t]) continue; n[t] = (n[t] || 0) + 1;
+    } });
+    return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || V.map.t[y][x];
+  }
+  function tileProblem() {
+    const c = V.carry; let bad = '';
+    c.cells.forEach(([dx, dy]) => { const x = V.cur.x + dx, y = V.cur.y + dy; if (x < 0 || y < 0 || x >= V.map.w || y >= V.map.h) bad = 'OUTSIDE'; else if (!bad && (solidTile(tileId(x, y)) || (V.fw.TILE_OBJECTS && V.fw.TILE_OBJECTS[tileId(x, y)]))) bad = 'COVERS'; });
+    return bad;
+  }
+  function putBack() { if (V.carry && V.carry.kind === 'tile' && V.undo.length) V.ed = V.undo.pop(); V.carry = null; }
   async function act() {
     if (V.busy) return; V.busy = true; try { await act1(); } finally { if (V) V.busy = false; }
   }
   async function act1() {
     const { x, y } = V.cur;
     if (V.mode === 'MOVE') {
-      if (V.carry) {
+      if (V.carry && V.carry.kind === 'tile') {
+        const bad = tileProblem(); if (bad === 'OUTSIDE') { G.toast('OUTSIDE THE MAP'); return; }
+        V.carry.cells.forEach(([dx, dy, ch]) => setTile(x + dx, y + dy, ch)); V.dirty = true; V.carry = null; G.toast(bad ? 'PUT DOWN. NOTE: IT COVERS SOMETHING' : 'PUT DOWN');
+      } else if (V.carry) {
         const t = things().find(q => q.kind === V.carry.kind && q.id === V.carry.id); if (!t) { V.carry = null; return; }
         t.x = x; t.y = y; t.dir = V.carry.dir;
         if (problem(t) === 'OUTSIDE') { G.toast('OUTSIDE THE MAP'); return; }
@@ -113,7 +145,12 @@
         if (t.kind === 'def') V.ed.obj[t.id] = { x, y, dir: t.dir }; else { V.ed.add[t.id].x = x; V.ed.add[t.id].y = y; V.ed.add[t.id].dir = t.dir; }
         const p = problem(t); V.carry = null; G.toast(p ? 'PUT DOWN. NOTE: ' + p : 'PUT DOWN');
       } else {
-        const t = thingAt(x, y); if (!t) { G.toast('NOTHING HERE TO PICK UP'); return; }
+        const t = thingAt(x, y);
+        if (!t) {
+          const cells = pieceAt(x, y); if (!cells) { G.toast('NOTHING HERE TO PICK UP'); return; }
+          snap(); const fl = floorFor(x, y, cells); cells.forEach(([dx, dy]) => setTile(x + dx, y + dy, fl));
+          V.carry = { kind: 'tile', cells, dir: 'down', name: cells[0][2] === cells[cells.length - 1][2] || cells.length === 1 ? 'TILE ' + cells[0][2] : 'PIECE' }; return;
+        }
         V.carry = { kind: t.kind, id: t.id, dir: t.dir, name: t.style.id.replace(/^lib_/, '').toUpperCase(), from: { x: t.x, y: t.y } }; V.cur.x = t.x; V.cur.y = t.y;
       }
     } else if (V.mode === 'PAINT') {
@@ -133,12 +170,13 @@
     if (V.busy) return true; V.busy = true; try { return await cancel1(); } finally { if (V) V.busy = false; }
   }
   async function cancel1() {
-    if (V.carry) { V.carry = null; G.toast('PUT BACK'); return true; }
+    if (V.carry) { if (V.carry.kind === 'tile') putBack(); else V.carry = null; G.toast('PUT BACK'); return true; }
     if (V.mode === 'PAINT') { await chooseBrush(); return true; }
     if (V.mode === 'ADD') { await chooseThing(); return true; }
     return false;
   }
   function turn() {
+    if (V.carry && V.carry.kind === 'tile') return;
     if (V.carry) { V.carry.dir = DIRS[(DIRS.indexOf(V.carry.dir) + 1) % 4]; return; }
     const t = thingAt(V.cur.x, V.cur.y); if (!t) { G.toast('NOTHING HERE TO TURN'); return; }
     snap(); const d = DIRS[(DIRS.indexOf(t.dir) + 1) % 4];
@@ -212,12 +250,15 @@
   /* things: the library first, then every story's own people and things (using one publishes it to the library) */
   async function thingSources() {
     const lib = G.libDesignIds().map(id => ({ id, label: id.toUpperCase() + ' (LIBRARY)', libId: id, pic: () => { const st = G.libStyle(id); return G.sprite(st, 'down', 0); } }));
-    const out = [{ name: 'LIBRARY', items: lib }];
+    const mk = (s, e) => ({ id: e.style.id, label: e.label || e.id, story: s, style: e.style, pic: () => s.win.G.sprite(e.style, 'down', 0) });
+    const world = [], out = [], who = [];
     for (const s of stories()) {
       const cat = E.api.catOf(s) || []; if (!cat.length) continue;
-      const items = cat.filter(e => (e.group === 'PEOPLE' || e.group === 'WORLD') && e.style && G.designRecord(e.style)).map(e => ({ id: e.style.id, label: e.label || e.id, story: s, style: e.style, pic: () => s.win.G.sprite(e.style, 'down', 0) }));
-      if (items.length) out.push({ name: s.name.slice(0, 20), items });
+      cat.filter(e => e.group === 'WORLD' && e.style && G.designRecord(e.style)).forEach(e => world.push(mk(s, e)));
+      const ppl = cat.filter(e => e.group === 'PEOPLE' && e.style && G.designRecord(e.style)).map(e => mk(s, e));
+      if (ppl.length) who.push({ name: 'PEOPLE: ' + s.name.slice(0, 14), items: ppl });
     }
+    out.push({ name: 'FURNITURE, HOUSES, PLANTS', items: world }, { name: 'LIBRARY', items: lib }, ...who);
     return out;
   }
   async function chooseThing() {
@@ -238,6 +279,7 @@
   /* ---------- saving ---------- */
   const rowVal = row => Object.keys(row).map(Number).sort((a, b) => a - b).map(x => x + ':' + row[x]).join(';');
   function save() {
+    if (V.carry && V.carry.kind === 'tile') putBack();
     const P = 'map/' + V.s.id + '/' + V.id + '/'; let n = 0;
     const set = (k, v) => { if ((G.DRAWN[k] || '') !== v) { E.api.put(k, v); n++; } };
     for (let y = 0; y < V.map.h; y++) set(P + 'row/' + y, V.ed.rows[y] ? rowVal(V.ed.rows[y]) : '');
@@ -259,6 +301,7 @@
 
   /* ---------- the menu ---------- */
   async function menu() {
+    if (V.carry && V.carry.kind === 'tile') putBack();
     V.hide = true;
     try {
       while (true) {
@@ -266,7 +309,7 @@
         const rows = ['MODE: ' + V.mode, 'TURN THIS THING', 'UNDO' + (V.undo.length ? '' : ' (NOTHING YET)'), 'SAVE', hid.length ? 'BRING BACK TAKEN THINGS' : null, 'CLEAR MY CHANGES', '-', 'LEAVE THE TABLE', 'KEEP WORKING'].filter(Boolean);
         const i = await G.boxMenu(rows, { title: V.s.name.slice(0, 12) + ' ' + V.id.toUpperCase().slice(0, 12) });
         const t = i < 0 ? 'KEEP WORKING' : rows[i];
-        if (t.indexOf('MODE') === 0) { V.mode = MODES[(MODES.indexOf(V.mode) + 1) % 4]; V.carry = null; continue; }
+        if (t.indexOf('MODE') === 0) { if (V.carry) putBack(); V.mode = MODES[(MODES.indexOf(V.mode) + 1) % 4]; continue; }
         V.hide = false;
         if (t === 'TURN THIS THING') turn();
         else if (t.indexOf('UNDO') === 0 && V.undo.length) V.ed = V.undo.pop();
@@ -293,7 +336,7 @@
   const onDown = e => {
     if (!V || V.hide) return; e.stopImmediatePropagation(); e.preventDefault();
     const [x, y] = at(e);
-    if (y < TOP) { if (x > 110) V.wantMenu = true; else { V.mode = MODES[(MODES.indexOf(V.mode) + 1) % 4]; V.carry = null; } return; }
+    if (y < TOP) { if (x > 110) V.wantMenu = true; else { if (V.carry) { G.toast('PUT IT DOWN FIRST (B PUTS IT BACK)'); return; } V.mode = MODES[(MODES.indexOf(V.mode) + 1) % 4]; } return; }
     const t = tileFromXY(x, y); if (t.x >= V.map.w || t.y >= V.map.h || t.x < 0 || t.y < 0) return;
     V.cur.x = t.x; V.cur.y = t.y; dragging = V.mode === 'PAINT' && !!V.brush; if (dragging) V.snapped = false; act();
   };

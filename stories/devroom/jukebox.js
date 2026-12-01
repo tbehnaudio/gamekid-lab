@@ -61,7 +61,7 @@
     if (song === (on || '')) return;
     await room().putGame(ID, { song, by: G.dev.name }).catch(() => G.toast('COULD NOT REACH THE ROOM'));
   }
-  G.OBJECTS['club:' + AT.x + ',' + AT.y] = jukebox;
+  G.TILE_OBJECTS = G.TILE_OBJECTS || {}; G.TILE_OBJECTS.J = jukebox;
 
   /* ---- follow the room: play what the room says is on, and light the machine up while it plays.
      Drawn first, so the Connect Four board, the piano and people are painted over it, never under it. ---- */
@@ -77,7 +77,7 @@
     }
     seen = true;
     if (!playing) return;
-    const sx = AT.x * 16 - G.cam.x, sy = AT.y * 16 - G.cam.y;
+    const at = G.findTile('J') || AT, sx = at.x * 16 - G.cam.x, sy = at.y * 16 - G.cam.y;
     if (sx < -16 || sx > 160 || sy < -24 || sy > 144) return;
     const t = G.tick >> 3, glow = [MT, BT, RO, SK];
     for (let k = 0; k < 7; k++) { G.rect(sx + 3, sy + 7 + k, 1, 1, glow[(t + k) & 3]); G.rect(sx + 13, sy + 7 + k, 1, 1, glow[(t + k + 2) & 3]); }

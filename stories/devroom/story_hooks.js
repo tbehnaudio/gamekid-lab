@@ -84,7 +84,8 @@
     /* who holds which station: a small flag over it */
     Object.keys(G.STATIONS).forEach(id => {
       const w = R.claimOf(id); if (!w) return;
-      const [tx, ty] = G.STATIONS[id].at[0], sx = tx * 16 - cam.x, sy = ty * 16 - cam.y;
+      const at = G.findTile(G.STATIONS[id].tile); if (!at) return;
+      const sx = at.x * 16 - cam.x, sy = at.y * 16 - cam.y;
       const label = (w === me ? 'YOU' : w), bw = label.length * 6 + 3;
       G.rect(sx, sy - 10, bw, 9, w === me ? C.EM : C.AM); G.text(label, sx + 2, sy - 9, C.IN);
     });
