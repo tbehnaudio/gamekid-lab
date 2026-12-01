@@ -37,6 +37,53 @@ Measured from the outlines in Tom's page and compared with published figures.
 | Tavua, centre | 17°37'03"S 177°05'31"E | 17°37'04"S 177°05'12"E (Wikipedia) | About 560 m east of the published point. Check |
 | Yadua, area | 0.09 sq km | 0.132 (list) | Small. Tom's map already calls its shape approximate |
 
+### Redrawn from satellite pictures (2026-12-01)
+
+Tom asked for the outlines to be made as accurate as reasonably possible, with the reef and the lie of the
+land, from real data. The six set islands were looked at in satellite pictures (Esri World Imagery, through
+the browser on Tom's Mac; 3 to 6 m to a dot) and their shores traced. The outlines are in
+`set_outlines.json` (longitude, latitude), and Tom's set map now uses them.
+
+| Island | Traced | Published | How it was traced | Good to about |
+|---|---|---|---|---|
+| Monuriki | 0.42 sq km, 1.14 km by 0.60 km | 0.4 sq km, 1.15 by 0.6 km | by colour (plants, then beach and rock beside them) | 10 m |
+| Yadua | 0.11 sq km | 0.132 | by colour | 10 m |
+| Monu | 0.76 sq km, 1.17 km north to south | 0.755 sq km, 1.37 km | by colour | 20 m. The published length counts the rocks off the north tip |
+| Yanuya | 0.94 sq km | 1.65 | by colour | 20 m. The published area does not fit the picture; its Wikipedia page also has the wrong position |
+| Mana | 1.19 sq km, 2.6 km long | 1.27 or 1.75 | by eye, 49 points | 30 m |
+| Tavua | 1.80 sq km | 1.94 | by eye, 45 points | 30 m |
+
+- **Reef flats** (the shallow shelf round an island) are traced for Monuriki, Mana, Tavua and Monu. Mana's
+  runs off the edge of the picture to the west and south, so its outer edge there is a straight cut.
+- The colour rules could not tell Mana's and Tavua's pale reef from their beaches, which is why those two
+  were done by eye.
+- Positions were checked against a second map (Esri's topographic map): Tavua's and Mana's centres agree
+  to within about 50 m. The Wikipedia point for Tavua is just a rough one.
+
+**What the pictures show that was not in the map before**
+- **Mana is a long curved island**, north-west to south-east, with a lagoon on its south side. The old
+  outline was a block.
+- **Mana's airstrip runs north-west to south-east** across the west lobe, not west to east.
+- **Mana's east end is mostly open grass fields**, with a few small pale rectangles in them. That fits the
+  challenge field. The village is on the south shore of the middle; a jetty stands just west of it.
+- The spots on Tom's map for Tribal Council (the south-east tip), the earlier Tribal point (the east
+  beach), the challenge fields, the challenge beach and the reef all land in sensible places on the real
+  shape. None had to move.
+- **Tavua's two east beaches are closer than the map said**: a curved beach facing north-east and a long
+  one facing south-east, with the east point between them. About 600 m centre to centre, not 1.1 km. The
+  north-east camp was sitting on the rocky headland north of its beach; it is moved onto the beach.
+- **Tavua has a settlement on its west shore**: forty or more buildings in rows. Not identified. It is on
+  the side the no-boat notice leaves open.
+- **Tavua's interior is not all jungle**: large open grassy slopes with a ridge down the middle, forest
+  mostly in the south and west.
+- **Monu** is heart-shaped with one long beach down its east side and a short one on the south.
+
+**Not done yet**
+- Heights. Published peaks: Monuriki 178 m (south-east), Yanuya 104 m, Mana 70 m. Ridges can be read off a
+  shaded-relief map island by island; that is the next pass.
+- Depths beyond the reef flat. The pictures show reef flat, lagoon and deep water; there are no numbers.
+- Sharper pictures. The picture server refused anything finer than about 3 m to a dot.
+
 ## 3. Checking Tom's map: the no-boat line
 
 - **Official, 2026:** ships keep at least 1 nautical mile off Tavua (east), Yanuya (west), Monuriki, Monu,
@@ -159,7 +206,7 @@ Looked at a satellite picture of the island (Esri World Imagery, about 3 m to a 
 ## 8. Next for pass 2
 
 1. Monuriki: done (see section 4). Redraw its outline to the picture.
-2. New outlines for Monuriki and Mana from a shoreline source.
+2. Outlines: done for six islands (section 2). Next: heights, and the smaller pieces inside each island.
 3. Cast and crew posts on social media, and Reddit's location threads: camp by camp, season by season.
 4. Where Exile, the journey islands and the Sanctuary were in the last few seasons.
 5. The Tavua centre point, which sits about 560 m from the published one.
