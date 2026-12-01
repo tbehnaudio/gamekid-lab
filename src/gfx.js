@@ -46,7 +46,7 @@
   /* The person painter is now the PERSON template in src/templates.js (one look: the detailed one). */
   let spriteCache = {};
   G.rawSprite = function (style, dir, f, pose) {
-    const T = G.templateOf ? G.templateOf(style) : null, sz = T && T.size || [16, 16];
+    const T = G.templateOf ? G.templateOf(style) : null, sz = (G.sizeOf && G.sizeOf(style)) || [16, 16];
     const s = G.makeCanvas(sz[0], sz[1]);
     if (style.draw) style.draw(s.p, dir, f, style);
     else if (T && T.id !== 'person') T.draw(s.p, dir, f, style, pose);
