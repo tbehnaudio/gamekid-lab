@@ -9,6 +9,7 @@
      hair, skin, cloth, legs, shoes, trim (sash, belt and hem), hairStyle ('short' 'long' 'bun'), beard,
      scarf (a head covering color), skirt (a long garment), vest, straps, apron, kid, small,
      hat: { kind: 'crown' | 'cone' | 'cap', color },
+     buff: color   (a band of cloth round the head, the kind a Survivor tribe wears),
      addons: [ 'name', ['name', args], ... ]   extras drawn on top, in order (see G.addAddon below).
    A style may still carry its own  draw(p, dir, f, style)  to bypass the template (animals, ships). */
 (function () {
@@ -22,7 +23,7 @@
   /* ---------- add-ons: named extras any design can wear ----------
      G.addAddon('name', function (p, dir, f, ctx, args) {...})
      ctx: top (row of the top of the head), bodyY (row of the shoulders), kid, small, side, parts (the template's numbers).
-     A story registers its own add-ons in its art file; the 'hat' add-on lives here because several stories use it. */
+     A story registers its own add-ons in its art file. The shared clothes live here, for any story's characters: 'hat' and 'buff'. */
   G.ADDONS = {};
   G.addAddon = (name, fn) => { G.ADDONS[name] = fn; };
 
@@ -38,6 +39,12 @@
       p.rect(5, top - 1, 6, 2, c); p.rect(5, top - 3, 2, 2, c); p.rect(9, top - 3, 2, 2, c);
       p.rect(6, top, 4, 1, AM); p.rect(3, top + 1, 10, 1, IN);
     }
+  });
+
+  G.addAddon('buff', function (p, dir, f, m, color) {        // a buff: a band of cloth round the head, in any of the 16 colors. Worn as  buff: color  or  addons: [['buff', color]]
+    const y = m.top + 2;                                       // measured from the top of the head, so it follows every pose
+    p.rect(5, y, 6, 1, color);
+    if (dir === 'left') p.px(11, y + 1, color); else if (dir === 'right') p.px(4, y + 1, color); else if (dir === 'up') p.rect(7, y + 1, 2, 1, color);   // the knot and tail, at the back
   });
 
   /* ---------- tuning: change a template's numbers without editing code ----------
@@ -163,8 +170,9 @@
         if (o.scarf != null) bp.px(L ? 9 : 6, top + 6, cover);
         if (o.beard) { bp.rect(L ? 5 : 9, top + 5, 2, 1, hair); bp.px(L ? 5 : 10, top + 4, hair); bp.px(L ? 5 : 10, top + 6, hair); }
       }
-      // add-ons, in order: the hat first, then the style's own list, then a one-off  paint  function if a style has one
+      // add-ons, in order: the buff and the hat first, then the style's own list, then a one-off  paint  function if a style has one
       const m = { top, bodyY: by, kid, small, side, pose, parts: P };
+      if (o.buff != null) G.ADDONS.buff(bp, dir, f, m, o.buff);
       if (o.hat) G.ADDONS.hat(bp, dir, f, m, o.hat);
       (o.addons || []).forEach(a => {
         const name = Array.isArray(a) ? a[0] : a, fn = G.ADDONS[name];
