@@ -17,15 +17,8 @@
     [2, 8, 13, 19].forEach(x => { m[1][x] = 'K'; });
     m[1][10] = 'N';                                    // notice board: who is working where
     fill(7, 5, 8, 4, 'r');                             // the rug
-    m[6][3] = 'W';                                     // the story desk: the Story Editor
-    m[6][17] = 'Z'; m[6][18] = 'z';                    // the map table (two tiles wide): the Map Table
-    m[3][3] = 'E';                                     // the easel: the sprite painter
+    // furniture (easel, desks, piano, map table, tables, sofas, plants, jukebox) stands on the map as OBJECTS, listed in G.NPC_DEFS below
     m[1][7] = 'M';                                     // the mirror: build a look
-    m[3][17] = 'P'; m[3][18] = 'P';                    // the piano
-    m[6][10] = 'T';                                    // the Connect Four table
-    m[9][10] = 'D';                                    // the log desk: the chat
-    m[9][2] = 'S'; m[9][3] = 'S'; m[9][18] = 'S'; m[9][19] = 'S';
-    m[12][1] = 'Y'; m[12][20] = 'Y'; m[2][20] = 'Y';
     m[H - 1][10] = 'O';
     return { id: 'club', w: W, h: H, t: m, name: 'THE CLUBHOUSE', music: 'club' };
   }
@@ -38,11 +31,11 @@
 
   /* ---- stations ---- */
   const STATIONS = {
-    sprites: { name: 'THE EASEL', job: 'drawing sprites', tile: 'E' },
-    piano:   { name: 'THE PIANO', job: 'music',         tile: 'P' },
-    stories: { name: 'STORY DESK', job: 'editing stories', tile: 'W' },
-    maps:    { name: 'MAP TABLE', job: 'editing maps', tile: 'Z' }
-    // a station belongs to its TILE, not to a spot: move the tile on the Map Table and the station goes with it
+    sprites: { name: 'THE EASEL', job: 'drawing sprites', obj: 'easel' },
+    piano:   { name: 'THE PIANO', job: 'music',         obj: 'piano' },
+    stories: { name: 'STORY DESK', job: 'editing stories', obj: 'storydesk' },
+    maps:    { name: 'MAP TABLE', job: 'editing maps', obj: 'maptable' }
+    // a station belongs to its object (G.NPC_DEFS below), not to a spot: move it on the Map Table and the station goes with it
   };
   G.STATIONS = STATIONS;
   const room = () => G.dev.room;
@@ -63,22 +56,34 @@
       else { await room().claim(id).catch(() => {}); G.toast('YOU HOLD ' + st.name); }
     }
   }
-  /* what each furniture tile does, by tile character (src/engine_world.js, G.TILE_OBJECTS). The Map Table can move any of these. */
+  /* wall-mounted things stay tiles; what each does is listed by tile character (src/engine_world.js, G.TILE_OBJECTS) */
   G.TILE_OBJECTS = G.TILE_OBJECTS || {};
-  G.TILE_OBJECTS.E = () => station('sprites', () => G.editor.run());
-  G.TILE_OBJECTS.W = () => station('stories', () => G.storyEditor.run());
-  G.TILE_OBJECTS.Z = G.TILE_OBJECTS.z = () => station('maps', () => G.mapTable.run());
-  G.TILE_OBJECTS.P = () => station('piano', playPiano);
   G.TILE_OBJECTS.M = lookMaker;                                // the mirror is personal, so no "working here" sign
-  /* two-tile pieces move as one (the Map Table lifts them together). Each is rows of tile characters. */
-  G.TILE_PIECES = [['PP'], ['Zz'], ['SS']];
+  /* the furniture: designs (looks drawn from the tile art, story_art.js, template 'tilepic') and the objects that stand in the clubhouse */
+  Object.assign(G.STYLES, {
+    easel:    { id: 'easel',    template: 'tilepic', tiles: 'E' },
+    storydesk:{ id: 'storydesk',template: 'tilepic', tiles: 'W' },
+    maptable: { id: 'maptable', template: 'tilepic', tiles: 'Zz' },
+    piano:    { id: 'piano',    template: 'tilepic', tiles: 'PP' },
+    logdesk:  { id: 'logdesk',  template: 'tilepic', tiles: 'D' },
+    c4table:  { id: 'c4table',  template: 'tilepic', tiles: 'T' },
+    sofa:     { id: 'sofa',     template: 'tilepic', tiles: 'SS' },
+    plant:    { id: 'plant',    template: 'tilepic', tiles: 'Y' }
+  });
+  const furniture = (id, style, x, y, talk) => G.NPC_DEFS.push({ id, map: 'club', x, y, dir: 'down', style, talk });
+  furniture('easel', 'easel', 3, 3, () => station('sprites', () => G.editor.run()));
+  furniture('storydesk', 'storydesk', 3, 6, () => station('stories', () => G.storyEditor.run()));
+  furniture('maptable', 'maptable', 17, 6, () => station('maps', () => G.mapTable.run()));
+  furniture('piano', 'piano', 17, 3, () => station('piano', playPiano));
+  furniture('sofa1', 'sofa', 2, 9, () => say('A sofa. Somebody has left a dent in it.'));
+  furniture('sofa2', 'sofa', 18, 9, () => say('A sofa. Somebody has left a dent in it.'));
+  [[1, 12], [20, 12], [20, 2]].forEach(([x, y], i) => furniture('plant' + (i + 1), 'plant', x, y));
   /* belt and braces: even if a phone is still holding an older copy of the engine file, a spot's action is looked up by the tile that is there now */
   G.OBJECTS = new Proxy(G.OBJECTS, { get(t, k) {
     if (k in t || typeof k !== 'string') return t[k];
     const m = /^(\w+):(\d+),(\d+)$/.exec(k), mp = m && G.maps && G.maps[m[1]], row = mp && mp.t[+m[3]];
     return row ? G.TILE_OBJECTS[row[+m[2]]] : undefined;
   } });
-  G.TILE_MOVABLE = 'Y';                                        // plain furniture with no action (the plants) can be moved too
 
   /* ---- the mirror (on the north wall): change how you look; everyone sees it at once ---- */
   const nameOf = c => (G.LOOK_COLORS.find(q => q[1] === c) || ['?'])[0];
@@ -158,12 +163,11 @@
     lines.push('', 'Stations are polite signs. Stand at one, press {A}, pick WORK HERE.');
     await G.panel('NOTICE BOARD', lines.join('\n'));
   };
-  G.TILE_OBJECTS.D = async () => {
+  furniture('logdesk', 'logdesk', 10, 9, async () => {
     const R = room(), last = R.chat.slice(-14).map(m => m.n + ': ' + m.m);
     G.dev.focusChat();
     await G.panel('THE LOG', last.length ? last.join('\n') : 'Nothing written yet. Type in the box under the screen and press ENTER.');
-  };
-  G.TILE_OBJECTS.S = () => say('A sofa. Somebody has left a dent in it.');
+  });
   G.TILE_OBJECTS.O = () => say('The door out. Nothing out there yet.');
   G.TILE_OBJECTS.V = () => say('Rain, or just somebody else\'s weather.');
   G.TILE_OBJECTS.K = () => say('Books about games. Half of them are blank so far.');

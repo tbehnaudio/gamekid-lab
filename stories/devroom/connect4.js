@@ -129,5 +129,5 @@
     G.textCenter('{B} = LEAVE (KEEPS YOUR SEAT)', 134, C.PW, 1);
   });
 
-  G.TILE_OBJECTS = G.TILE_OBJECTS || {}; G.TILE_OBJECTS.T = table;
+  G.NPC_DEFS.push({ id: 'c4table', map: 'club', x: 10, y: 6, dir: 'down', style: 'c4table', talk: table });
 })();
