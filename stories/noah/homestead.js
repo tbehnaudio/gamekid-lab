@@ -50,7 +50,7 @@
   const BASKET = { x: 6, y: 1 }, JARS = [[7, 1], [8, 1]], QUERN = { x: 8, y: 3 }, TROUGH = { x: 8, y: 5 }, CLOTH = { x: 3, y: 1 };   // inside
   const HEARTH = { x: 3, y: 7 }, OVEN = { x: 2, y: 7 };   // outside, by the door
   const SITE = { x: 8, y: 6 };                            // where the store tent goes up, east of Noah's tent: its door, once it stands
-  const AT_WORK = { shemw: [8, 2, 'down', 'tent'], hamw: [8, 6, 'up', 'tent'], japhw: [1, 7, 'right', 'home'] };   // the daughters-in-law, once they take over
+  const AT_WORK = { shemw: [8, 2, 'down', 'tent'], hamw: [8, 6, 'up', 'tent'], japhw: [1, 9, 'right', 'home'] };   // the daughters-in-law, once they take over. Japheth's wife stands in FRONT of the ovens: behind one, its top hides her legs and she seems to sit on it
   const OVEN2 = { x: 1, y: 8 }, CLAY = [[8, 14], [9, 14], [10, 14]];   // the second oven she builds; and the clay bank it comes from: a stretch of the stream's own bank
   const TABLE = { x: 6, y: 3 };                           // inside the tent, her side: the table Noah builds from the ark's short ends
   const FULL = 12, ROOM = 4, PACE = 80, FAST = 45;        // loads to store; how many fit in her side of the tent; steps per load once the family bakes, and with two ovens
