@@ -10,6 +10,7 @@
      scarf (a head covering color), skirt (a long garment), vest, straps, apron, kid, small,
      hat: { kind: 'crown' | 'cone' | 'cap', color },
      buff: color   (a band of cloth round the head, the kind a Survivor tribe wears),
+     roundHead, neckNotch: true or false (the box look, below; left out, the story or the template decides),
      addons: [ 'name', ['name', args], ... ]   extras drawn on top, in order (see G.addAddon below).
    A style may still carry its own  draw(p, dir, f, style)  to bypass the template (animals, ships). */
 (function () {
@@ -106,9 +107,10 @@
       const eye = blink ? skin : IN;
       const by = top + P.headToBody, long = o.hairStyle === 'long';
       const tx = P.torsoX, tw = P.torsoW, fr = P.footRow;
-      /* the box look. Each switch comes from the design (boxLook: { roundHead, neckNotch }), or else the story
-         (G.story.boxLook), or else the template's own number above. */
-      const want = k => { const d = o.boxLook, s = G.story && G.story.boxLook; return !!(d && d[k] != null ? d[k] : (s && s[k] != null ? s[k] : P[k === 'roundHead' ? 'headRound' : k])); };
+      /* the box look. Each switch comes from the design (roundHead: true, neckNotch: true on a style), or else the story
+         (G.story.boxLook = { roundHead, neckNotch }), or else the template's own number above. A library design standing in a
+         story's map names neither, so it takes the look of the story it stands in. */
+      const want = k => { const s = G.story && G.story.boxLook; return !!(o[k] != null ? o[k] : (s && s[k] != null ? s[k] : P[k === 'roundHead' ? 'headRound' : k])); };
       const rh = want('roundHead'), nk = want('neckNotch');
       const wr = sit ? P.waistRow + 1 : P.waistRow, belt = sit ? P.beltRow + 1 : P.beltRow;
       const skTop = sit ? P.skirtTop + 1 : P.skirtTop, skH = sit ? P.skirtH - 1 : P.skirtH;
