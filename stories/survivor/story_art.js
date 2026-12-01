@@ -37,6 +37,11 @@
   TP['f'] = p => { TP['p'](p); p.disc(8, 10, 6, IN); p.disc(8, 10, 5, LV); p.disc(8, 10, 3, IN); p.rect(6, 5, 4, 6, RB); p.rect(7, 3, 2, 6, AM); p.px(7, 7, BT); p.px(8, 6, BT); };   // the fire
   TP['M'] = p => { sand(p); p.rect(7, 8, 2, 8, WN); p.rect(3, 2, 10, 7, IN); p.rect(4, 3, 8, 5, AM); p.rect(6, 5, 4, 2, IN); p.rect(13, 2, 2, 3, RB); };   // tree mail
   TP['F'] = p => { sand(p); p.rect(4, 1, 1, 15, IN); p.rect(5, 1, 9, 7, IN); p.rect(5, 2, 8, 5, RB); p.rect(7, 3, 4, 3, BT); };                          // the tribe flag
+  /* out on the big island (world.js) */
+  TP['q'] = p => { base(p, MT); [[1, 3], [9, 6], [5, 12], [12, 13]].forEach(([x, y]) => p.rect(x, y, 3, 1, TL)); [[4, 2], [13, 4], [2, 9], [10, 10], [7, 14]].forEach(([x, y]) => { p.rect(x, y, 1, 3, EM); p.px(x + 1, y + 1, EM); }); p.rect(6, 7, 2, 1, SK); };   // marsh: wet ground, reeds, a glint of water
+  TP['y'] = p => { grass(p); [[3, 2, RO], [10, 4, AY], [6, 8, CR], [13, 10, RO], [2, 12, AY], [9, 13, RO]].forEach(([x, y, c]) => { p.px(x, y, c); p.px(x + 1, y, c); p.px(x, y + 1, c); p.px(x + 1, y + 1, IN === c ? c : BT); }); };   // a meadow in flower
+  TP['X'] = p => { TP['p'](p); p.rect(4, 13, 9, 2, AM); p.rect(5, 1, 6, 13, IN); p.rect(6, 2, 4, 11, LV); p.rect(6, 2, 1, 11, CR); p.rect(7, 4, 2, 1, PW); p.rect(7, 7, 2, 2, PW); p.px(8, 11, PW); };   // the standing stone
+  TP['S'] = p => { sand(p); p.rect(7, 8, 2, 8, WN); p.rect(2, 2, 12, 7, IN); p.rect(3, 3, 10, 5, BT); p.rect(4, 5, 6, 1, WN); p.rect(10, 4, 1, 3, WN); p.px(11, 5, WN); };   // a signpost: an arrow
   /* Things lying on the ground (the backpack, a coconut, the idol) are not tiles of their own: data.js lays the
      item's icon over whatever ground it is on. */
   G.addTiles(TP);
