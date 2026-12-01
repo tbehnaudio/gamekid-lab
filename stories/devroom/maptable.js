@@ -266,7 +266,10 @@
       .map(e => ({ kind: 'raw', story: s, label: (e.label || e.id), pic: () => { try { return e.cells[0].raw(); } catch (x) { return G.makeCanvas(8, 8).c; } } }));
     const tiles = stories().map(s => ({ name: 'TILES: ' + s.name.slice(0, 14), items: raws(s, 'TILES') })).filter(x => x.items.length);
     const things = []; stories().forEach(s => raws(s, 'ITEMS').forEach(i => { i.label = i.label + ' (' + s.name.slice(0, 8) + ')'; things.push(i); }));
-    out.push({ name: 'FURNITURE, HOUSES, PLANTS', items: world }, { name: 'LIBRARY', items: lib }, { name: 'SHARED PICTURES', items: pics }, ...who, ...tiles, { name: 'ITEMS: ALL STORIES', items: things });
+    /* furniture drawn from tile art (the Dev Room's easel, piano...) has no recipe the library could store, so only its LOOK can be shared: a picture prop with no action */
+    const looks = []; stories().forEach(s => (E.api.catOf(s) || []).filter(e => e.group === 'WORLD' && e.style && e.style.template === 'tilepic' && e.cells && e.cells[0] && e.cells[0].raw)
+      .forEach(e => looks.push({ kind: 'raw', story: s, label: e.label || e.id, pic: () => { try { return e.cells[0].raw(); } catch (x) { return G.makeCanvas(16, 16).c; } } })));
+    out.push({ name: 'FURNITURE, HOUSES, PLANTS', items: world }, { name: 'FURNITURE LOOKS (NO ACTION)', items: looks }, { name: 'LIBRARY', items: lib }, { name: 'SHARED PICTURES', items: pics }, ...who, ...tiles, { name: 'ITEMS: ALL STORIES', items: things });
     return out;
   }
   async function chooseThing() {
