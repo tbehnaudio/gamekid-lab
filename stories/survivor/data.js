@@ -31,11 +31,11 @@
 
   /* ---------------- tiles ---------------- */
   const HUT = [0, 1, 2, 3, 4, 5].map(k => 'H' + k), BURE = [0, 1, 2, 3, 4, 5].map(k => 'Hb' + k);   // the six tiles of the shelter, and of a village house (story_art.js)
-  G.SOLID = new Set('#tbBOmPwvWrHfMFXSLRKDVA'.split('').concat(['vs', 'vw', 've'], HUT, BURE));
+  G.SOLID = new Set('#tbBOmPwvWrHfMFXSLRKDVANC'.split('').concat(['vs', 'vw', 've'], HUT, BURE));
   G.ENCOUNTER = new Set();
   /* for the iso view (src/engine_draw.js): which tiles are things standing on some ground, and which are blocks with height */
-  G.STANDING = { t: 'g', b: 'g', B: 'g', O: 'g', m: 'g', A: 'g', P: 's', V: 's', M: 's', F: 's', S: 's', r: 's', f: 'p', X: 'p', D: 'w' };
-  G.BLOCKS = { '#': { h: 13, side: 'leaves' }, H: G.SURVIVOR_HUTS.shelter };                       // thick jungle: a wall of leaves. Huts are buildings: what they are made of is in story_art.js
+  G.STANDING = { t: 'g', b: 'g', B: 'g', O: 'g', m: 'g', A: 'g', P: 's', V: 's', M: 's', F: 's', S: 's', r: 's', f: 'p', X: 'p', D: 'w', N: 'g' };
+  G.BLOCKS = { '#': { h: 13, side: 'leaves' }, C: { h: 15, side: 'rock' }, H: G.SURVIVOR_HUTS.shelter };                       // thick jungle: a wall of leaves. Huts are buildings: what they are made of is in story_art.js
   HUT.forEach(id => { G.BLOCKS[id] = G.SURVIVOR_HUTS.shelter; }); BURE.forEach(id => { G.BLOCKS[id] = G.SURVIVOR_HUTS.bure; });
 
   /* The backpack, worn: a named add-on on the shared person template, so anyone can wear one. All of it shows from
@@ -58,7 +58,7 @@
 
   /* ---- angles: a tile cut corner to corner, half one ground and half another (G.angleTile in src/gfx.js) ---- */
   const RIM = { '#': C.IN, w: C.CR, L: C.SK, W: C.TL, r: C.IN };          // the line drawn along a cut into this ground
-  const PLAIN = 'sgpeqy';                                        // open ground (q marsh and y flower meadow are out on the big island)
+  const PLAIN = 'sgpeqyG';                                       // open ground (q marsh, y flower meadow and G reeds are out on the big island)
   function half(m, x, y, b, corner) {                            // the tile keeps its ground; the half nearest that corner becomes b
     const a = m[y] && m[y][x];
     if (typeof a !== 'string' || a.length !== 1 || a === b) return;

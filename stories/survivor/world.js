@@ -1,5 +1,7 @@
 /* world.js - STORY (Survivor test island). THE BIG ISLAND: open country to explore, grown from the chart in
-   island_chart.js (a small pixel map of a real island in Fiji that Tom chose as the inspiration).
+   island_chart.js (the coastline is Tom's small pixel map of Viti Levu, Fiji; what is inside it follows the real
+   island: highlands down the middle, dry grassland to the west, rainforest to the east, four rivers, mangrove
+   deltas, a road round the coast. tools/survivor_chart.js draws the chart).
 
    How it works
    - The chart is 140 squares by 116. Every square becomes K by K tiles, so the island is thousands of tiles
@@ -43,28 +45,44 @@
     const a = kinds.includes(sq(x0, y0)) ? 1 : 0, b = kinds.includes(sq(x0 + 1, y0)) ? 1 : 0, c = kinds.includes(sq(x0, y0 + 1)) ? 1 : 0, d = kinds.includes(sq(x0 + 1, y0 + 1)) ? 1 : 0;
     return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
   }
-  const LAND = '.rwvfakx', ROAD = 'rvkx';
-  const isRoad = (cx, cy) => ROAD.includes(sq(cx, cy));
+  const LAND = '.jdhulrwvfakx', ROAD = 'rvkx';
+  const isRoad = (cx, cy) => ROAD.includes(sq(cx, cy)), isRiver = (cx, cy) => sq(cx, cy) === 'u' || MOUTH.has(cx + cy * 1000);
+  const MOUTH = new Set();                        // the square of sea a river runs out into, so the river crosses the beach
+  CHART.forEach((row, cy) => { for (let cx = 0; cx < CW; cx++) { if (row[cx] !== 'u') continue; let m = null; for (let j = -1; j <= 1 && !m; j++) for (let i = -1; i <= 1; i++) if (sq(cx + i, cy + j) === '~' && (!i || !j)) { m = cx + i + (cy + j) * 1000; break; } if (m != null) MOUTH.add(m); } });
   function segDist(px, py, ax, ay, bx, by) {
     const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)));
     return Math.hypot(px - ax - dx * t, py - ay - dy * t);
   }
-  /* how far a tile is from the nearest track, in tiles. Tracks join the middles of neighbouring road squares. */
-  function trackDist(gx, gy) {
-    const u = (gx + 0.5) / K + (noise(gx / 11, gy / 11, 21) - 0.5) * 0.3, v = (gy + 0.5) / K + (noise(gx / 11, gy / 11, 22) - 0.5) * 0.3;
+  /* how far a tile is from the nearest line of squares of one kind (a track, a river), in tiles. The line joins
+     the middles of neighbouring squares, and wanders a little so it is never ruled. */
+  function lineDist(gx, gy, is, seed, wander) {
+    const u = (gx + 0.5) / K + (noise(gx / 11, gy / 11, seed) - 0.5) * wander, v = (gy + 0.5) / K + (noise(gx / 11, gy / 11, seed + 1) - 0.5) * wander;
     const cx = Math.floor(u), cy = Math.floor(v); let best = 9;
     for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
-      const ax = cx + i, ay = cy + j; if (!isRoad(ax, ay)) continue;
+      const ax = cx + i, ay = cy + j; if (!is(ax, ay)) continue;
       const px = ax + 0.5, py = ay + 0.5; let linked = false;
       for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) {
-        if ((!ox && !oy) || !isRoad(ax + ox, ay + oy)) continue;
-        if (ox && oy && (isRoad(ax + ox, ay) || isRoad(ax, ay + oy))) continue;     // a corner already joined the long way round
+        if ((!ox && !oy) || !is(ax + ox, ay + oy)) continue;
+        if (ox && oy && (is(ax + ox, ay) || is(ax, ay + oy))) continue;     // a corner already joined the long way round
         linked = true; best = Math.min(best, segDist(u, v, px, py, px + ox / 2, py + oy / 2));
       }
       if (!linked) best = Math.min(best, Math.hypot(u - px, v - py));
     }
     return best * K;
   }
+  const trackDist = (gx, gy) => lineDist(gx, gy, isRoad, 21, 0.3);
+  const riverDist = (gx, gy) => lineDist(gx, gy, isRiver, 44, 0.55);
+  /* the kind of country a square belongs to: . open lowland, j rainforest, d dry grassland, h highlands. A square
+     that holds a track, a river or a village takes the country of the squares round it. */
+  const BIOME = '.jdh', biomes = new Map();
+  function biomeSq(cx, cy) {
+    const c = sq(cx, cy); if (BIOME.includes(c)) return c; if (c === '~') return '.';
+    const key = cx + cy * 1000; let b = biomes.get(key);
+    if (!b) { const n = { '.': 0, j: 0, d: 0, h: 0 }; for (let r = 1; r <= 3 && !b; r++) { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const q = sq(cx + i, cy + j); if (q !== '.' && BIOME.includes(q)) n[q]++; } b = Object.keys(n).sort((p, q) => n[q] - n[p])[0]; if (!n[b]) b = null; } b = b || '.'; biomes.set(key, b); }
+    return b;
+  }
+  /* ...and for a tile: the same, with the border between two kinds of country bent so it is never a straight line */
+  function biome(gx, gy) { return biomeSq(Math.floor(gx / K + (noise(gx / 29, gy / 29, 51) - 0.5) * 1.5), Math.floor(gy / K + (noise(gx / 29, gy / 29, 52) - 0.5) * 1.5)); }
 
   /* ---------------- the one place the hand-made rooms and the big island meet ---------------- */
   /* West along the hand-made beach you come out on the island's south shore, at a signpost. */
@@ -92,35 +110,71 @@
     if (land < 0.13) return 'W';
     if (land < 0.17) return noise(gx / 4, gy / 4, 14) > 0.42 ? 'K' : 'W';       // breakers along the outer edge of the reef
     if (land < 0.36) return noise(gx / 4, gy / 4, 13) > 0.7 ? 'R' : 'L';        // the lagoon, with reef in patches
-    if (land >= 0.43 && land < 0.57 && noise(gx / 16, gy / 16, 15) > 0.64) return 'D';   // mangroves hold some stretches of shore
+    const delta = amount(gx, gy, 'w');                                           // a river's delta: mangroves crowd the shore
+    if (land >= 0.43 && land < 0.57 && (noise(gx / 16, gy / 16, 15) > 0.64 || (delta > 0.2 && hash(gx, gy, 16) < 0.75))) return 'D';
     if (land < 0.50) return 'w';
+    const h = hash(gx, gy, 9), track = trackDist(gx, gy), river = riverDist(gx, gy);
+    /* a river: deep down the middle, shallows at the banks. A track crosses it dry; here and there a bar of wet
+       sand lets you over. It runs right out through the beach to the sea. */
+    if (river < 2.7 && track >= 1.5) return noise(gx / 7, gy / 7, 41) > 0.8 ? 'e' : (river < 1.2 ? 'L' : 'w');
     if (land < 0.54) return 'e';
-    const h = hash(gx, gy, 9);
     if (land < 0.80) {                            // the beach: a wide strip of sand, palms, a few rocks
+      if (track < 1.5 && river < 2.7) return 'p';
       if (noise(gx / 5, gy / 5, 7) > 0.8 && h < 0.5) return 'r';
       return h > 0.965 ? 'P' : h > 0.953 ? 'V' : 's';                           // coconut palms and pandanus
     }
-    const cx = Math.floor(gx / K), cy = Math.floor(gy / K), here = sq(cx, cy), track = trackDist(gx, gy);
+    const cx = Math.floor(gx / K), cy = Math.floor(gy / K), here = sq(cx, cy);
     if (here === 'x') { const ox = gx - cx * K - (K >> 1), oy = gy - cy * K - (K >> 1), d = Math.hypot(ox, oy); if (!ox && !oy) return 'X'; if (d < 6) return (d > 4.4 && d < 5.4 && h < 0.6) ? 'r' : 'p'; }
     if (amount(gx, gy, 'v') > 0.42) {             // a village: huts in rows on worn ground
       const lx = ((gx % 7) + 7) % 7, ly = ((gy % 6) + 6) % 6;
-      if (lx >= 1 && lx <= 3 && ly >= 1 && ly <= 2 && hash(Math.floor(gx / 7), Math.floor(gy / 6), 31) < 0.6) {    // a house: 3 tiles by 2, and only where all six fit
+      if (lx >= 1 && lx <= 3 && ly >= 1 && ly <= 2 && hash(Math.floor(gx / 7), Math.floor(gy / 6), 31) < 0.8) {    // a house: 3 tiles by 2, and only where all six fit
         const hx = gx - (lx - 1), hy = gy - (ly - 1); let room = true;
-        for (let j = 0; j < 2 && room; j++) for (let i = 0; i < 3; i++) if (trackDist(hx + i, hy + j) <= 2.5 || amount(hx + i, hy + j, 'v') <= 0.42 || sq(Math.floor((hx + i) / K), Math.floor((hy + j) / K)) === 'x') { room = false; break; }
+        for (let j = 0; j < 2 && room; j++) for (let i = 0; i < 3; i++) if (trackDist(hx + i, hy + j) <= 2.5 || riverDist(hx + i, hy + j) < 3.5 || amount(hx + i, hy + j, 'v') <= 0.42 || sq(Math.floor((hx + i) / K), Math.floor((hy + j) / K)) === 'x') { room = false; break; }
         if (room) return 'Hb' + ((ly - 1) * 3 + (lx - 1));
       }
-      return 'p';
+      if (track < 1.5 || ly === 3 || ly === 4 || (lx === 5 && hash(Math.floor(gx / 7), Math.floor(gy / 12), 36) < 0.5)) return 'p';   // lanes in front of the houses, and a few between them
+      return h < 0.04 ? 'b' : (h < 0.07 ? 't' : 'g');                              // grass and a little shade between the rows
     }
     if (track < 1.5) return 'p';
-    if (amount(gx, gy, 'a') > 0.5) return 's';
-    if (amount(gx, gy, 'w') > 0.5) return (noise(gx / 5, gy / 5, 3) > 0.7 && track > 3) ? 'w' : (h < 0.05 ? 'b' : 'q');
+    if (river < 3.7 && h < 0.45) return 'q';                                        // reeds along the bank
+    const lake = amount(gx, gy, 'l') + (noise(gx / 6, gy / 6, 42) - 0.5) * 0.3;     // the lake in the hills
+    if (lake > 0.5) return lake > 0.66 ? 'L' : 'w';
+    if (lake > 0.42) return h < 0.5 ? 'q' : 'g';
+    if (amount(gx, gy, 'a') > 0.5) return h < 0.035 ? 'V' : (h < 0.05 ? 'r' : 's');  // dunes: bare sand, pandanus, a few rocks
+    if (delta > 0.5) { const pond = noise(gx / 5, gy / 5, 3); return (pond > 0.7 && track > 3) ? 'w' : (pond > 0.62 && track > 3 && h < 0.6) ? 'D' : (h < 0.05 ? 'b' : 'q'); }   // the delta: marsh, ponds, mangroves at their edges
     if (amount(gx, gy, 'f') > 0.5) return h < 0.03 ? 'b' : 'y';
-    if (track > 3 && noise(gx / 8, gy / 8, 4) + (noise(gx / 3, gy / 3, 5) - 0.5) * 0.2 > 0.68) return '#';
-    if (h < 0.06) return 't';
-    if (h < 0.10) return 'b';
-    if (h < 0.118) return 'A';
-    if (h < 0.4 && noise(gx / 10, gy / 10, 6) > 0.78) return 'm';
-    return 'g';
+    const thick = noise(gx / 8, gy / 8, 4) + (noise(gx / 3, gy / 3, 5) - 0.5) * 0.2, clump = noise(gx / 10, gy / 10, 6);
+    switch (biome(gx, gy)) {
+      case 'd':                                   // the dry west (talasiga, "sunburnt land"): open grass, wide stands of reed, casuarinas alone and in groves
+        if (track > 3 && noise(gx / 6, gy / 6, 32) > 0.8 && h < 0.3) return 'N';
+        if (h < 0.018) return 'N';
+        if (h < 0.03) return 'b';
+        return (noise(gx / 9, gy / 9, 31) + (noise(gx / 3, gy / 3, 35) - 0.5) * 0.25 > 0.55 && h < 0.8) ? 'G' : 'g';
+      case 'h': {                                 // the highlands: ridges of bare rock with ways through, forest in the folds, tree ferns
+        const ridge = Math.abs(noise(gx / 13, gy / 13, 33) - 0.5);
+        if (track > 3 && ridge < 0.036 && noise(gx / 5, gy / 5, 34) < 0.68) return 'C';
+        if (track > 3 && thick > 0.7) return '#';
+        if (h < 0.07) return 't';
+        if (h < 0.12) return 'A';
+        if (h < 0.14) return 'b';
+        if (h < 0.4 && clump > 0.76) return 'm';
+        return 'g';
+      }
+      case 'j':                                   // the wet east: rainforest. Thick jungle in great masses, glades between, bamboo and tree ferns
+        if (track > 3 && thick > 0.57) return '#';
+        if (h < 0.09) return 't';
+        if (h < 0.135) return 'A';
+        if (h < 0.165) return 'b';
+        if (h < 0.5 && clump > 0.7) return 'm';
+        return 'g';
+      default:                                    // the open lowland round the coast
+        if (track > 3 && thick > 0.68) return '#';
+        if (h < 0.06) return 't';
+        if (h < 0.10) return 'b';
+        if (h < 0.118) return 'A';
+        if (h < 0.4 && clump > 0.78) return 'm';
+        return 'g';
+    }
   }
 
   /* ---------------- rooms cut from the island ---------------- */
@@ -135,7 +189,7 @@
     for (let y = 0; y < RS; y++) { const row = []; for (let x = 0; x < RS; x++) row.push(at(x, y)); m.push(row); }
     /* the shore, and the edge of the thick jungle, run on a slant wherever they turn a corner; a level shore gets a line of foam */
     for (let y = 0; y < RS; y++) for (let x = 0; x < RS; x++) {
-      const a = at(x, y); if (!'LwesgqyR'.includes(a)) continue;
+      const a = at(x, y); if (!'LwesgqyRG'.includes(a)) continue;
       const n = at(x, y - 1), s = at(x, y + 1), w = at(x - 1, y), e = at(x + 1, y), ra = rank(a);
       const cut = a === 'R' ? null : [['ne', n, e, s, w], ['nw', n, w, s, e], ['se', s, e, n, w], ['sw', s, w, n, e]].find(q => q[1] === q[2] && 'WLwes#'.includes(q[1]) && rank(q[1]) < ra && q[3] !== q[1] && q[4] !== q[1]);
       if (cut) I.half(m, x, y, cut[1], cut[0]);
@@ -193,12 +247,16 @@
   /* after every step out there: if the hero has left the middle block of this room, carry on in the next room,
      at the same spot. The screen does not change, so nobody sees it happen. */
   let zone = null;
-  const ZONES = [['NORTH-WEST SHORE', 'THE NORTH COAST', 'THE NORTH CAPE'], ['WEST BAY', 'THE HIGHLANDS', 'THE EAST COAST'], ['SOUTH-WEST POINT', 'THE SOUTH SHORE', 'THE SOUTH-EAST REEF']];
+  const ZONE = { h: 'THE HIGHLANDS', j: 'THE RAINFOREST', d: 'THE SUNBURNT LAND' };       // talasiga, the dry grassland of the west, means sunburnt land
   function zoneOf(gx, gy) {
-    const cx = gx / K, cy = gy / K, mid = CHART.findIndex(r => r.includes('x'));
-    if (mid >= 0 && Math.hypot(cx - CHART[mid].indexOf('x'), cy - mid) < 7) return 'THE HEART OF THE ISLAND';
-    return ZONES[cy < 40 ? 0 : cy < 78 ? 1 : 2][cx < 50 ? 0 : cx < 95 ? 1 : 2];
+    const cx = Math.floor(gx / K), cy = Math.floor(gy / K), mid = CHART.findIndex(r => r.includes('x'));
+    if (mid >= 0 && Math.hypot(cx - CHART[mid].indexOf('x'), cy - mid) < 4) return 'THE HEART OF THE ISLAND';
+    const c = sq(cx, cy); if (c === 'w') return 'THE MANGROVES'; if (c === 'a') return 'THE DUNES'; if (c === 'l') return 'THE LAKE';
+    const b = biomeSq(cx, cy); if (ZONE[b]) return ZONE[b];
+    const dx = cx - CW / 2, dy = (cy - CH / 2) * 1.2;                               // the coast, by its side of the island
+    return Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'WEST BAY' : 'THE EAST COAST') : (dy < 0 ? 'THE SUN COAST' : 'THE CORAL COAST');
   }
+  let zoneNext = null, zoneFor = 0;                // a new name must hold for a few steps, so walking a border does not flicker
   I.step = function () {
     const r = G.map && G.map.world; if (!r) { zone = null; F().worldAt = null; return; }
     const P = G.player, gx = r.x0 + P.tx, gy = r.y0 + P.ty, to = roomFor(gx, gy);
@@ -209,7 +267,8 @@
       G.loadMap(to.id, to.x, to.y, P.dir);
       if (run) { run.tx += dx; run.ty += dy; G.run = run; }     // a run to a tapped spot carries on
     }
-    const z = zoneOf(gx, gy);
+    let z = zoneOf(gx, gy);
+    if (zone !== null && z !== zone) { if (z === zoneNext) zoneFor++; else { zoneNext = z; zoneFor = 1; } if (zoneFor < 5) z = zone; } else { zoneNext = null; zoneFor = 0; }
     if (z !== zone) { if (zone !== null || !F().seenIsland) { G.toast(z); } zone = z; if (!F().seenIsland) { F().seenIsland = true; G.unlock('island'); } }
   };
   G.islandPlace = function () {                   // where the hero is, in whole-island tiles (the camp counts as the signpost)
@@ -219,6 +278,7 @@
   G.islandScale = { K, CS, MG, across: CW * K, down: CH * K };
   G.islandRoomAt = (gx, gy) => { const r = roomFor(gx, gy); ensure(r.cx, r.cy); return r; };   // the room and tile for a place (tools and tests)
   G.islandGate = () => GATE;
+  G.islandGround = ground;                         // any one tile, by its place on the whole island (tools and tests)
   G.islandMake = make;                             // one room of the island, by block number, for the crew's map
   G.islandChart = CHART;
   /* the host moves the player without the walk: out to the island's shore by the signpost, or back to camp */
@@ -245,7 +305,7 @@
 
   /* ---------------- ISLAND MAP: the chart, and where you are on it ---------------- */
   let mapOn = false, chartPic = null;
-  const INK = { '~': C.SK, '.': C.MT, r: C.PE, w: C.TL, v: C.WN, f: C.RO, a: C.BT, k: C.PE, x: C.IN };
+  const INK = { '~': C.SA, '.': C.MT, j: C.EM, d: C.BT, h: C.LV, u: C.SK, l: C.SK, r: C.PE, w: C.TL, v: C.WN, f: C.RO, a: C.CR, k: C.PE, x: C.IN };
   G.overlays.push(function drawIslandMap() {
     if (!mapOn) return;
     if (!chartPic) { const c = G.makeCanvas(CW, CH); CHART.forEach((row, y) => { for (let x = 0; x < CW; x++) c.p.px(x, y, INK[row[x]] == null ? C.MT : INK[row[x]]); }); chartPic = c.c; }

@@ -74,7 +74,7 @@
   const holdOf = state => !state.holds ? null : PRESETS[state.holds]
     ? { type: state.holds, kind: state.preset || OWN, name: (state.name || '').trim().slice(0, NAME_MAX), text: (state.text || '').trim().slice(0, TEXT_MAX) }
     : { type: state.holds, text: state.holds === 'note' ? (state.text || '').trim() : '' };
-  const OPEN = 'sgpeqy';
+  const OPEN = 'sgpeqyG';
 
   /* ---------------- two maps: the camp area (the hand-made rooms), and the whole big island ---------------- */
   let mode = 'camp';
@@ -425,7 +425,7 @@
   /* the big island, like a phone map: the chart when you are far out, the real tiles as you come in close.
      Tiles are worked out a few rooms a frame and kept, so new ground fills in as you look at it. */
   let chartPic = null; const cache = new Map();
-  const INK = { '~': '#2866a8', '.': '#c8ebc0', r: '#f3b48e', w: '#1c8a94', v: '#7a4e32', f: '#f9c9d4', a: '#f8e3a1', k: '#f3b48e', x: '#231f45' };
+  const INK = { '~': '#2866a8', '.': '#c8ebc0', j: '#259b6c', d: '#dcd98f', h: '#b7a8c9', u: '#8ad3ee', l: '#8ad3ee', r: '#f3b48e', w: '#1c8a94', v: '#7a4e32', f: '#f9c9d4', a: '#f8e3a1', k: '#f3b48e', x: '#231f45' };
   function drawIsland(s, X, Y) {
     const S = G.islandScale, CH = G.islandChart;
     if (!chartPic) { chartPic = document.createElement('canvas'); chartPic.width = CH[0].length; chartPic.height = CH.length; const c = chartPic.getContext('2d'); CH.forEach((row, y) => { for (let x = 0; x < row.length; x++) { c.fillStyle = INK[row[x]] || '#c8ebc0'; c.fillRect(x, y, 1, 1); } }); }
