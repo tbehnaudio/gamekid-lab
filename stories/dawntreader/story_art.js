@@ -18,7 +18,7 @@
   TP.H = p => { TP['~'](p); p.rect(5, 4, 6, 1, CR); p.rect(4, 5, 8, 7, RB); p.rect(4, 7, 8, 2, CR); p.rect(6, 12, 4, 1, IN); p.rect(7, 1, 2, 3, IN); };   // a harbor buoy
 
   /* ---- the deck ---- */
-  TP._ = p => { base(p, PE); p.rect(0, 5, 16, 1, WN); p.rect(0, 11, 16, 1, WN); p.rect(4, 0, 1, 5, WN); p.rect(11, 6, 1, 5, WN); p.rect(8, 12, 1, 4, WN); p.px(2, 2, AM); p.px(13, 8, AM); };
+  TP._ = p => { if (G.bare) return; base(p, PE); p.rect(0, 5, 16, 1, WN); p.rect(0, 11, 16, 1, WN); p.rect(4, 0, 1, 5, WN); p.rect(11, 6, 1, 5, WN); p.rect(8, 12, 1, 4, WN); p.px(2, 2, AM); p.px(13, 8, AM); };
   TP['#'] = p => { base(p, IN); p.rect(0, 2, 16, 6, WN); p.rect(0, 2, 16, 1, PE); p.rect(2, 8, 2, 8, WN); p.rect(11, 8, 2, 8, WN); };   // the rail
   TP.M = p => { TP._(p); p.rect(0, 3, 16, 2, IN); p.rect(1, 5, 14, 6, AY); p.rect(1, 5, 14, 1, CR); p.rect(7, 5, 2, 6, AM); p.rect(6, 0, 4, 16, IN); p.rect(7, 0, 2, 16, WN); p.px(8, 0, RB); };   // the mast, its boom and the sail
   TP.K = p => { TP._(p); p.rect(6, 11, 4, 5, IN); p.rect(7, 11, 2, 5, WN); p.disc(8, 7, 6, IN); p.disc(8, 7, 5, PE); p.disc(8, 7, 2, IN); p.rect(8, 1, 1, 12, IN); p.rect(2, 7, 12, 1, IN); p.px(8, 0, AM); p.px(8, 13, AM); p.px(1, 7, AM); p.px(14, 7, AM); };   // the wheel

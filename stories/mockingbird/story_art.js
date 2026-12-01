@@ -10,7 +10,7 @@
   const TP = {};
   const base = (p, c) => p.rect(0, 0, 16, 16, c);
   function grass(p) { base(p, MT); [[3, 4], [11, 2], [7, 9], [13, 12], [2, 13], [9, 14]].forEach(([x, y]) => p.rect(x, y, 2, 1, EM)); }
-  function floor(p) { base(p, BT); p.rect(0, 7, 16, 1, PE); p.rect(0, 15, 16, 1, PE); p.rect(5, 0, 1, 7, PE); p.rect(11, 8, 1, 7, PE); }
+  function floor(p) { if (G.bare) return; base(p, BT); p.rect(0, 7, 16, 1, PE); p.rect(0, 15, 16, 1, PE); p.rect(5, 0, 1, 7, PE); p.rect(11, 8, 1, 7, PE); }
   function wallBase(p) { base(p, BT); [3, 7, 11, 15].forEach(y => p.rect(0, y, 16, 1, PE)); }
   function rwallBase(p) { base(p, PW); [0, 4, 8, 12].forEach(x => p.rect(x, 0, 1, 16, IN)); p.rect(5, 6, 2, 1, LV); p.rect(10, 11, 2, 1, LV); }
   function iwall(p) { base(p, SK); p.rect(0, 0, 16, 2, SA); for (let x = 2; x < 16; x += 4) p.rect(x, 3, 1, 9, CR); p.rect(0, 13, 16, 3, WN); }

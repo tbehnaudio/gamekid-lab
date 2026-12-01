@@ -130,4 +130,25 @@
       }
     }
   });
+
+  /* ---------------- TILEPIC: a picture drawn from the story's own tile art, standing as an object ----------------
+     { template: 'tilepic', tiles: 'Zz', floor: '_' }: tiles is one character per 16x16 square, left to right; '/' starts the next row down
+     ('J/j' is a two-tall mirror). The entry's x, y is the feet tile (bottom-left), as for every other thing. `floor` is the story's floor character:
+     the floor under the furniture is left out (G.bare, read by the story's tile art) so the object sits on any ground. Used for the furniture
+     lifted out of the maps (G.FURNITURE, src/map_edits.js) and by the Dev Room. It is drawn from the code art, so painting a tile does not change it;
+     the object has a look of its own in the painter (group WORLD). */
+  const tpRows = o => String(o.tiles || 'f').split('/');
+  G.defineTemplate('tilepic', {
+    id: 'tilepic', version: 1,
+    size: o => { const r = tpRows(o); return [16 * r[0].length, 16 * r.length]; },
+    foot: o => { const r = tpRows(o), w = r[0].length, h = r.length, b = []; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) b.push([i, j - (h - 1)]); return { origin: [0, 16 * (h - 1)], blocks: b }; },
+    dirs: ['down', 'up', 'left', 'right'], frames: 1, poses: { walk: [0] }, kinds: [], parts: {}, labels: {},
+    draw(p, dir, f, o) {
+      let bare = true;
+      if (o.floor) { const g = G.canvasToGrid(G.rawTile(o.floor)); bare = g[0][0] + 1; }     // the floor's colour (+1 so that colour 0 still counts)
+      G.bare = bare;
+      try { tpRows(o).forEach((row, j) => row.split('').forEach((ch, i) => { const g = G.canvasToGrid(G.rawTile(ch)); g.forEach((r, y) => r.forEach((c, x) => { if (c >= 0) p.px(i * 16 + x, j * 16 + y, c); })); })); }
+      finally { G.bare = false; }
+    }
+  });
 })();

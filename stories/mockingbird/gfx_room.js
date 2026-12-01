@@ -7,7 +7,7 @@
   const TP = {};
   const base = (p, c) => p.rect(0, 0, 16, 16, c);
   /* the hideout's own floor: dusky periwinkle flagstones */
-  function floor(p) { base(p, PW); p.rect(0, 7, 16, 1, IN); p.rect(0, 15, 16, 1, IN); p.rect(5, 0, 1, 7, IN); p.rect(11, 8, 1, 7, IN); p.px(2, 3, LV); p.px(8, 11, LV); p.px(13, 4, LV); }
+  function floor(p) { if (G.bare) return; base(p, PW); p.rect(0, 7, 16, 1, IN); p.rect(0, 15, 16, 1, IN); p.rect(5, 0, 1, 7, IN); p.rect(11, 8, 1, 7, IN); p.px(2, 3, LV); p.px(8, 11, LV); p.px(13, 4, LV); }
   function iwall(p) { base(p, SK); p.rect(0, 0, 16, 2, SA); for (let x = 2; x < 16; x += 4) p.rect(x, 3, 1, 9, CR); p.rect(0, 13, 16, 3, WN); }
 
   TP[':'] = floor;                       // plain hideout floor
@@ -103,5 +103,5 @@
     floor(p); p.rect(0, 0, 16, 13, IN); p.rect(1, 0, 14, 12, AY); p.rect(1, 4, 14, 2, RO); p.rect(0, 13, 16, 3, WN);
   };
 
-  Object.keys(TP).forEach(ch => { const s = G.makeCanvas(16, 16); TP[ch](s.p); G.tiles[ch] = s.c; });
+  G.addTiles(TP);                        // (also puts them in the painter's tile list, and lets furniture lifted off the map redraw them: src/map_edits.js)
 })();

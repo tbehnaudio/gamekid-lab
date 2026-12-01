@@ -31,6 +31,12 @@
     street: [{ x: 2, y: 2, to: 'office', tx: 4, ty: 5, dir: 'up', sfx: 'door', requires: f => f.note, deny: () => 'I have a note to read first.' }]
   };
   const go = k => () => G.talk[k]();
+  /* free-standing furniture drawn as tiles: it becomes objects when the story starts, so the Map Table can move it (src/map_edits.js, G.liftFurniture). Street fronts and the window stay tiles. */
+  G.FURNITURE = [
+    { map: 'office', tiles: 'DD', floor: '_' },
+    { map: 'office', tiles: 'F', floor: '_' },
+    { map: 'office', tiles: 'C', floor: '_' }
+  ];
   G.NPC_DEFS = [
     { id: 'chestnut', map: 'street', x: 8,  y: 3, dir: 'up',   style: 'chestnut', talk: go('chestnut') },
     { id: 'filbert',  map: 'street', x: 19, y: 3, dir: 'up',   style: 'filbert',  talk: go('filbert') },
