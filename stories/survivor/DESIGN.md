@@ -389,7 +389,42 @@ and the ground behind it**, 400 m by 400 m, from the base truth (shoreline, zone
 - Its own page: `survivor_iso.html`. Its own code and art: `stories/survivor/iso/`. It loads `src/palette.js`
   for the lab's 16 colours and nothing else from the engine. The game, `?set=1` and every other story are unchanged.
 - What was chosen, and why, is at the top of `stories/survivor/iso/iso_world.js`.
-- What it cost and what it showed is recorded under "What the isometric test showed" once it is built.
+- The patch is cut from the base truth by `tools/survivor_set/iso_patch.py`.
+
+### What the isometric test showed (2026-12-01)
+**What is there:** you can walk the beach, wade at the water's edge, walk out on the pier, go up through the
+camp's trees into the forest and onto the hill, and pass behind trees. The ground rises in half-metre steps
+from the real heights, to 35 m in this piece. The name of the zone shows as you enter it, and your height.
+
+**What it cost:**
+- **45 drawings:** 23 ground tops (10 kinds of ground, two or three look-alikes each), 6 step sides, 10 things
+  that stand (niu, vadra, vutu, nokonoko, balabala, a bush, a rock, a grass tuft, the flag, a pier post), and
+  the player in 6 poses.
+- **About 450 lines of new code** in four files, plus an 84-line tool that cuts the patch.
+- **No engine file was changed.** It draws a frame in under a millisecond on a desktop.
+
+**What was hard, or is not right yet:**
+- **Stepped ground reads as terraces.** Real slopes become bands of little ledges. It is honest to the data and
+  it is the usual isometric look, but a smooth dune or hillside wants ramp tiles, which is a drawing for every
+  way a slope can face.
+- **You cannot yet walk behind a rise here.** The view looks uphill, so higher ground is always behind you. The
+  drawing order handles it (it is the same rule that hides you behind a tree), but this piece has no place to
+  show it. It needs a ridge, or a way to turn the view.
+- **One fixed view.** You cannot turn the camera. Turning it needs every thing drawn from four sides.
+- **The player has three views, not the eight a diagonal world wants.**
+- **Cliffs are rare in this data** because the heights are smooth. Real crags must be shaped by hand.
+- The pier comes out wide and ragged, because a thin line on a slant does not fit square metres well.
+
+**What it says about one engine or two** *(Claude's read)*:
+- The **world** is a different thing from the engine's maps: ground with height, drawn in diagonal rows,
+  against flat rooms of square tiles. That part cannot be a switch on the present engine without changing how
+  the engine holds a map.
+- The **plumbing** does not care. Zones, the schedule, the host's map, hidden things and saving all work on
+  places and names, and this test used the same zones and the same base truth.
+- So the honest shape is: **one game's worth of plumbing, two worlds.** Either the isometric world stays a
+  Survivor-only piece beside the engine (as here), or the engine's own iso view is taught about height, which is
+  a change for Tyler to agree to.
+
 
 
 ## Art pass: real shapes (2026-11-30)

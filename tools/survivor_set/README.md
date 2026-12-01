@@ -11,6 +11,7 @@ Run them in this folder, in this order. Each writes its result here; copy the re
 | 2 | `python3 finalize.py` | step 1 | `set_zones.json` (final, with boundaries), `set_world.json`, `world_preview.png` |
 | 3 | `python3 heights.py` | `dem/dem_raw.json` | `set_heights.json`, `heights_<island>.png` |
 | 4 | `node ../survivor_set_chart.js` (from the repo) | `stories/survivor/set_world.json` | `stories/survivor/set_chart.js` |
+| 5 | `python3 iso_patch.py` | `stories/survivor/set_heights.json`, the zones | `stories/survivor/iso/iso_patch.js` (the piece the isometric test walks) |
 
 Not runnable from the repo alone, because they need pictures the repo does not keep (see the archive):
 - `trace.py` traced shorelines from satellite pictures (result: `set_outlines_traced.json`).

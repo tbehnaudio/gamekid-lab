@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Survivor: the isometric test</title>
+<!-- A TEST. One small piece of the real set (Tavua's north-east camp beach) in true isometric, with real height.
+     Its own page: the game (survivor.html), the real set (?set=1) and every other story do not load any of this.
+     It loads src/palette.js for the lab's 16 colours and nothing else from the engine.
+     See stories/survivor/DESIGN.md, "Tom's idea: a true isometric version". -->
+<style>
+  html, body { margin: 0; height: 100%; background: #231f45; color: #fff4e0; font: 12px/1.3 ui-monospace, Menlo, monospace; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; }
+  #wrap { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; }
+  #screen { position: relative; margin-top: env(safe-area-inset-top); }
+  #iso { display: block; image-rendering: pixelated; image-rendering: crisp-edges; background: #231f45; }
+  #zone { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); background: #231f45; color: #fff4e0; border: 2px solid #fff4e0; padding: 3px 8px; white-space: nowrap; opacity: 0; letter-spacing: 1px; }
+  #zone.show { animation: toast 3.2s ease-out forwards; }
+  @keyframes toast { 0% { opacity: 0; } 8% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+  #info { position: absolute; left: 6px; bottom: 6px; background: #231f45cc; padding: 2px 6px; letter-spacing: 1px; }
+  #tag { position: absolute; right: 6px; bottom: 6px; background: #231f45cc; padding: 2px 6px; color: #bfe6ee; }
+  #pad { flex: 1; width: 100%; position: relative; display: flex; align-items: center; justify-content: center; color: #8a82c4; text-align: center; }
+  #ring { display: none; position: fixed; width: 96px; height: 96px; margin: -48px 0 0 -48px; border: 2px solid #8a82c4; border-radius: 50%; pointer-events: none; }
+  #knob { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; border-radius: 50%; background: #e6dcf5; transform: translate(-50%, -50%); }
+  #back { position: fixed; left: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); color: #bfe6ee; text-decoration: none; border: 1px solid #8a82c4; padding: 4px 8px; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="screen">
+    <canvas id="iso"></canvas>
+    <div id="zone"></div>
+    <div id="info"></div>
+    <div id="tag">ISO TEST: TAVUA NE</div>
+  </div>
+  <div id="pad">
+    <div>Put a thumb anywhere down here and drag.<br>Drag far to run. Keys: arrows, shift to run.</div>
+    <div id="ring"><div id="knob"></div></div>
+  </div>
+</div>
+<a id="back" href="survivor.html">&lsaquo; the game</a>
+<script src="src/palette.js"></script>
+<script src="stories/survivor/iso/iso_patch.js"></script>
+<script src="stories/survivor/iso/iso_art.js"></script>
+<script src="stories/survivor/iso/iso_world.js"></script>
+<script>
+  /* fit the screen: as big as the window allows, and at most 62% of its height so a thumb has room below */
+  (function () {
+    const c = document.getElementById('iso');
+    function fit() { const s = Math.max(1, Math.min(innerWidth / 240, innerHeight * (innerWidth > innerHeight ? 0.98 : 0.62) / 216)); c.style.width = Math.floor(240 * s) + 'px'; c.style.height = Math.floor(216 * s) + 'px'; }
+    addEventListener('resize', fit); fit();
+  })();
+</script>
+</body>
+</html>
