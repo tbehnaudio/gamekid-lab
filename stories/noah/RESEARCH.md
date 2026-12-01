@@ -301,7 +301,7 @@ gaps from expert sources, mark them, put no verse on them, and never contradict 
 | A bronze axe | Text nearby | Gen 4:22: Tubal-cain made tools of bronze and iron, before the flood. |
 | A flat whetstone, sharpened by hand strokes | Fill-in | Hand sharpening stones are found at Bronze Age sites in the land (for example a slate one from Beth Shean, Penn Museum 29-107-705). A turning grindstone wheel is much later, so the game does not use one. |
 | A pair of oxen to drag the trunks | Fill-in | Oxen were the heavy haulers of the ancient Near East (Biblical Archaeology Society, "An Ode to Oxen" and "Biblical Bestiary: Cattle"). Genesis names no work animals for the ark. |
-| A feeding trough hollowed from a trunk; oxen stay near their feed | Fill-in | Working oxen need good feed and water close by (Goulder, on draught animals in Mesopotamia). The trick is told by Shem. |
+| A feeding trough hollowed from a trunk; oxen stay near their feed | Fill-in | Working oxen need good feed and water close by (Goulder, on draught animals in Mesopotamia). The trick is told by Ham, after the oxen have wandered back to the river once. |
 | A drag sled | Fill-in | Loads were dragged on sledges before and alongside wheeled carts. |
 | Trunks stacked to season | Fill-in | Common woodworking practice; the text gives no timing. |
 | A dove flies out of a felled tree | Adaptation | A small nod ahead to Gen 8:8. Not an event in the text. |

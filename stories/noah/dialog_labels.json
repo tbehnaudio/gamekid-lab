@@ -606,7 +606,7 @@
     "shem"
    ]
   },
-  "ch2.js:hitchScene|": {
+  "ch2.js:hitchScene|ELSE": {
    "name": "OXEN",
    "event": "YOKED TO SLED",
    "chapter": 1,
@@ -626,7 +626,7 @@
     "tile:M"
    ]
   },
-  "ch2.js:logLook|f.trough === 1": {
+  "ch2.js:logLook|f.trough === 1 && f.ox === 2": {
    "name": "TRUNK",
    "event": "HOLLOWED",
    "chapter": 1,
@@ -667,15 +667,6 @@
    "chapter": 1,
    "sprites": [
     "tile:R",
-    "ox1"
-   ]
-  },
-  "ch2.js:hamGround|f.trough < 3": {
-   "name": "HAM",
-   "event": "TROUGH FIRST",
-   "chapter": 1,
-   "sprites": [
-    "ham",
     "ox1"
    ]
   },
@@ -1621,6 +1612,50 @@
    "chapter": 1,
    "sprites": [
     "japhw"
+   ]
+  },
+  "ch2.js:logLook|f.trough === 2": {
+   "name": "TRUNK",
+   "event": "TROUGH FIRST",
+   "chapter": 1,
+   "sprites": [
+    "tile:l"
+   ]
+  },
+  "ch2.js:hamGround|f.ox === 3": {
+   "name": "HAM",
+   "event": "THE SECRET",
+   "chapter": 1,
+   "sprites": [
+    "ham",
+    "ox1"
+   ]
+  },
+  "ch2.js:shemGround|f.ox === 3 || (f.ox === 1 && f.trough)": {
+   "name": "SHEM",
+   "event": "OXEN WANDERED",
+   "chapter": 1,
+   "sprites": [
+    "shem"
+   ]
+  },
+  "ch2.js:hitchScene|f.trough": {
+   "name": "OXEN",
+   "event": "YOKED AGAIN",
+   "chapter": 1,
+   "sprites": [
+    "shem",
+    "ox1"
+   ]
+  },
+  "ch2.js:wanderScene|": {
+   "name": "OXEN",
+   "event": "THEY WANDER OFF",
+   "chapter": 1,
+   "sprites": [
+    "noah",
+    "shem",
+    "ox1"
    ]
   }
  }
