@@ -93,9 +93,8 @@
   async function storyMenu(s) {
     let idx = 0;
     while (true) {
-      const id = s[0], desc = get(id, 'desc');
-      const ec = G.dialogEditor.editCount(id);
-      const rows = ['NAME\t' + nameOf(s), 'ABOUT\t' + (desc || '(NONE YET)'), 'COLOR LOOK\t' + label(get(id, 'filter')), 'CLAUDE REQUESTS\t' + noteCount(id), 'DIALOG\t' + (ec ? ec + ' EDITED' : ''), '-', 'BACK'];
+      const id = s[0];
+      const rows = ['NAME', 'ABOUT', 'COLOR LOOK', 'CLAUDE REQUESTS', 'DIALOG', '-', 'BACK'];
       const i = await G.boxMenu(rows, { title: nameOf(s), idx });
       if (i < 0 || i === 6) return;
       idx = i;
