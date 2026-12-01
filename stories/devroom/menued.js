@@ -3,12 +3,14 @@
    (story/<id>/ui/<box id>, format and meaning: src/ui_layout.js); the engine reads them every frame, so a change shows at once, in the
    story you are playing too. TARGET picks who the change is for: ALL STORIES (the shared default) or one story (its own, over the default).
 
-   WHAT YOU SEE   A picker along the top (< NAME >) steps through the screens: WORLD, PAUSE MENU, BATTLE, TEXT SCREEN (the engine's), then one for each story's own lists (CHILI MENUS ...). The board draws that screen at four fifths size,
-   each box as an outline with its name. The amber one is selected: it has a red corner to drag for size. The bottom buttons:
+   THE LISTS (like the dialog editor): a bar at the top picks the story (LEFT/RIGHT; ALL STORIES is the shared default), then that story's boxes in a
+   scrolling list (yellow = changed from the built-in). A opens one on the BOARD; B comes back to the list. PAUSE MENU ROWS is in the list too.
+   THE BOARD   A picker along the top (< NAME >) steps through that story's screens: WORLD, PAUSE MENU, BATTLE, TEXT SCREEN, TITLE SCREEN, and its own lists.
+   Each box is drawn as an outline with its words as bars; the amber one is selected and has a red corner to drag for size. The bottom buttons:
        MOVE / SIZE   what the arrow keys and the D-pad do to the selected box (a drag with a finger or mouse does both: inside moves, the red corner sizes)
        NEXT          the next box on this screen (A does the same)
-       LIVE          the real boxes with sample words, full size. WIRE comes back (A does too).
-       MORE (B)      the long menu: pick a box, screen, target, step, colours, the pause menu's rows, reset, leave.
+       LIVE          the real boxes with sample words, full size. WIRE comes back (A or B does too).
+       MORE (START)  the long menu: pick a box, screen, step, colours, the pause menu's rows, reset, back to the list.
    WHAT CAN CHANGE   place and size of every box (lists keep growing to fit their words until you size them), fill and edge colour, and the pause
    menu's rows (reorder, hide, rename). Text inside a box follows it (the dialogue box fits as many letters and lines as its size allows). */
 (function () {
@@ -21,8 +23,9 @@
 
   let W = null;                                             // the editor on screen now
   const sidName = id => id === UI.SHARED ? 'ALL STORIES' : ((G.STORY_PAGES.find(p => p[0] === id) || [])[2] || id).toUpperCase();
-  const targets = () => [UI.SHARED].concat(G.STORY_PAGES.map(p => p[0]).filter(id => id !== 'devroom'));
-  const groupIds = () => UI.ORDER.filter(id => UI.DEFS[id].group === UI.groups()[W.g]);
+  const targets = () => [UI.SHARED].concat(G.STORY_PAGES.map(p => p[0]));
+  const gnames = () => UI.groupsFor(W.target);                 // the screens this target has: the engine's, and its own lists
+  const groupIds = () => UI.ORDER.filter(id => UI.DEFS[id].group === gnames()[W.g]);
   /* a list that was never sized by hand is as tall as its lines and as wide as its longest one (what the game does), so the sketch shows that, not the nominal box */
   const items = id => (G.SAMPLE_LISTS && G.SAMPLE_LISTS[id]) || UI.DEFS[id].sample || (/MENUS?$/.test(UI.DEFS[id].group) && id !== 'toast' ? ['ONE', 'TWO', 'THREE'] : null);
   function geo(id) {
@@ -77,7 +80,7 @@
       if (on && !d.move) G.rect(r.x + r.w - 5, r.y + r.h - 5, 5, 5, C.RB);
     });
     /* the screen picker: < NAME > (tap the arrows, or the name for the next one) */
-    const gs = UI.groups(), gname = gs[W.g];
+    const gs = gnames(), gname = gs[W.g];
     G.rect(0, 0, 160, 11, C.IN); G.rect(1, 1, 14, 10, C.PW); G.rect(145, 1, 14, 10, C.PW); G.text('<', 5, 2, C.CR); G.text('>', 149, 2, C.CR);
     G.rect(17, 1, 126, 10, C.AM); G.text(gname.slice(0, 20), 17 + Math.floor((126 - Math.min(20, gname.length) * 6) / 2), 2, C.IN);
     W.tabRects = [[1, 1, 14, 10], [17, 1, 126, 10], [145, 1, 14, 10]];
@@ -87,7 +90,6 @@
     G.rect(OX, 121, Math.round(160 * K), 8, C.IN); G.text(((W.target === UI.SHARED ? 'ALL' : W.target.slice(0, 5).toUpperCase()) + ' ' + d.label + ' ' + g.x + ',' + g.y + (d.move ? '' : ' ' + g.w + 'x' + g.h)).slice(0, 21), OX + 2, 121, C.CR);
     let bx = 2; W.btnRects = [];
     W.btns().forEach((b, i) => { const w = b.length * 6 + 6, on = i === W.focus; G.rect(bx, 131, w, 11, on ? C.AM : C.PW); G.text(b, bx + 3, 133, on ? C.IN : C.CR); W.btnRects.push([bx, 131, w, 11]); bx += w + 3; });
-    G.text('B: MORE', 160 - 7 * 6 - 3, 133, C.AM);
   }
   G.overlays.push(drawBoard);
 
@@ -106,7 +108,6 @@
       if (tb >= 0) { W.act = 'tab' + tb; return; }
       const bb = (W.btnRects || []).findIndex(b => x >= b[0] && x <= b[0] + b[2] && y >= b[1] && y <= b[1] + b[3]);
       if (bb >= 0) { W.focus = bb; W.act = 'btn' + bb; return; }
-      if (x > 160 - 50 && y >= 131) { W.act = 'more'; return; }
       const sr = rect(W.sel), corner = !UI.DEFS[W.sel].move && x >= sr.x + sr.w - 9 && x <= sr.x + sr.w + 3 && y >= sr.y + sr.h - 9 && y <= sr.y + sr.h + 3;
       const id = corner ? W.sel : hit(x, y);
       if (id) { W.sel = id; const g = geo(id); drag = { id, x, y, mode: corner ? 'size' : 'move', gx: g.x, gy: g.y, gw: g.w, gh: g.h }; }
@@ -133,33 +134,32 @@
   async function more() {
     W.busy = true; let idx = 0;
     const STEPS = [1, 4, 8];
+    const set = (id, f) => { const r = UI.read(W.target, id); return r && r[f] != null; };
     try {
       while (true) {
-        const d = UI.DEFS[W.sel], g = geo(W.sel), ids = groupIds(), groups = UI.groups();
-        const rows = ['BOX\t' + d.label, 'SCREEN\t' + groups[W.g], 'TARGET\t' + sidName(W.target), 'STEP\t' + W.step + ' PX',
-          d.style ? 'FILL COLOUR\t' + (UI.read(W.target, W.sel) && UI.read(W.target, W.sel).fill != null ? COLOR_NAMES[g.fill] : 'BUILT-IN') : '-', d.style ? 'EDGE COLOUR\t' + (UI.read(W.target, W.sel) && UI.read(W.target, W.sel).edge != null ? COLOR_NAMES[g.edge] : 'BUILT-IN') : '-',
-          'PAUSE MENU ROWS', 'RESET THIS BOX', 'RESET EVERY BOX HERE', '-', 'BACK TO THE BOARD', 'LEAVE'].filter(r => r !== '-' || true);
+        const d = UI.DEFS[W.sel], g = geo(W.sel), ids = groupIds(), groups = gnames();
+        const rows = ['BOX\t' + d.label, 'SCREEN\t' + groups[W.g], 'STEP\t' + W.step + ' PX',
+          d.style ? 'FILL COLOUR\t' + (set(W.sel, 'fill') ? COLOR_NAMES[g.fill] : 'BUILT-IN') : '-', d.style ? 'EDGE COLOUR\t' + (set(W.sel, 'edge') ? COLOR_NAMES[g.edge] : 'BUILT-IN') : '-',
+          'PAUSE MENU ROWS', 'RESET THIS BOX', 'RESET EVERY BOX HERE', '-', 'BACK TO THE BOARD', 'BACK TO THE LIST'];
         const i = await G.boxMenu(rows, {
-          title: 'MENU EDITOR', idx, hint: 'LEFT/RIGHT CHANGES A VALUE',
+          title: 'MENU EDITOR: ' + sidName(W.target).slice(0, 12), idx, hint: 'LEFT/RIGHT CHANGES A VALUE',
           side: (n, dir) => {
             if (n === 0) { const k = (ids.indexOf(W.sel) + ids.length + dir) % ids.length; W.sel = ids[k]; }
             else if (n === 1) { W.g = (W.g + groups.length + dir) % groups.length; W.sel = groupIds()[0]; }
-            else if (n === 2) { flush(); const t = targets(); W.target = t[(t.indexOf(W.target) + t.length + dir) % t.length]; }
-            else if (n === 3) W.step = STEPS[(STEPS.indexOf(W.step) + STEPS.length + dir) % STEPS.length];
+            else if (n === 2) W.step = STEPS[(STEPS.indexOf(W.step) + STEPS.length + dir) % STEPS.length];
             else return undefined;
-            const d2 = UI.DEFS[W.sel], g2 = geo(W.sel), ids2 = groupIds();
-            return ['BOX\t' + d2.label, 'SCREEN\t' + groups[W.g], 'TARGET\t' + sidName(W.target), 'STEP\t' + W.step + ' PX'].concat(rows.slice(4));
+            return ['BOX\t' + UI.DEFS[W.sel].label, 'SCREEN\t' + groups[W.g], 'STEP\t' + W.step + ' PX'].concat(rows.slice(3));
           } });
-        if (i < 0 || i === rows.length - 2) return;
+        if (i < 0 || i === 9) return;
         idx = i;
-        if (i === rows.length - 1) { W.leave = true; return; }
-        if (i === 4 || i === 5) {
+        if (i === 10) { W.leave = true; return; }
+        if (i === 3 || i === 4) {
           if (!UI.DEFS[W.sel].style) continue;
-          const c = await pickColor(i === 4 ? 'FILL COLOUR' : 'EDGE COLOUR', i === 4 ? geo(W.sel).fill : geo(W.sel).edge);
-          if (c !== undefined) { const r = recOf(W.sel); r[i === 4 ? 'fill' : 'edge'] = c; if (r.x == null && r.w == null) { r.x = geo(W.sel).x; r.y = geo(W.sel).y; } G.setDrawn(keyOf(W.sel), UI.format(r)); W.dirty.add(W.sel); flush(); }
-        } else if (i === 6) await pauseRows();
-        else if (i === 7) { reset(W.sel); G.toast('BOX BACK TO ' + (W.target === UI.SHARED ? 'THE BUILT-IN PLACE' : 'THE SHARED ONE')); }
-        else if (i === 8) { groupIds().forEach(reset); G.toast('THIS SCREEN BACK'); }
+          const c = await pickColor(i === 3 ? 'FILL COLOUR' : 'EDGE COLOUR', i === 3 ? geo(W.sel).fill : geo(W.sel).edge);
+          if (c !== undefined) { const r = recOf(W.sel); r[i === 3 ? 'fill' : 'edge'] = c; if (r.x == null && r.w == null) { r.x = geo(W.sel).x; r.y = geo(W.sel).y; } G.setDrawn(keyOf(W.sel), UI.format(r)); W.dirty.add(W.sel); flush(); }
+        } else if (i === 5) await pauseRows();
+        else if (i === 6) { reset(W.sel); G.toast('BOX BACK TO ' + (W.target === UI.SHARED ? 'THE BUILT-IN PLACE' : 'THE SHARED ONE')); }
+        else if (i === 7) { groupIds().forEach(reset); G.toast('THIS SCREEN BACK'); }
       }
     } finally { W.busy = false; G.input.clear(); }
   }
@@ -194,13 +194,9 @@
     }
   }
 
-  /* ---- the board itself ---- */
-  async function run(start) {
-    const groups = UI.groups();
-    W = { g: 0, sel: UI.ORDER[0], target: UI.SHARED, mode: 'move', step: 1, live: false, busy: false, focus: 0, dirty: new Set(), idle: 0, act: null, leave: false, tabRects: [], btnRects: [],
-      btns: () => [W.mode === 'move' ? 'MOVE' : 'SIZE', 'NEXT', 'LIVE'] };
-    if (start && UI.DEFS[start]) { W.sel = start; W.g = groups.indexOf(UI.DEFS[start].group); }
-    W.sel = groupIds().indexOf(W.sel) >= 0 ? W.sel : groupIds()[0];
+  /* ---- the board: one box's screen, drawn as a wireframe or as the real thing ---- */
+  async function board(sel) {
+    W.g = Math.max(0, gnames().indexOf(UI.DEFS[sel].group)); W.sel = sel; W.mode = 'move'; W.live = false; W.leave = false; W.focus = 0; W.act = null; W.busy = false;
     G.input.clear();
     const press = name => {
       if (name === 'MOVE' || name === 'SIZE') { if (!UI.DEFS[W.sel].move) W.mode = W.mode === 'move' ? 'size' : 'move'; else G.toast('THIS ONE ONLY MOVES'); }
@@ -215,14 +211,42 @@
           const d = UI.DEFS[W.sel], s = W.step, dx = b === 'left' ? -s : b === 'right' ? s : 0, dy = b === 'up' ? -s : b === 'down' ? s : 0;
           if (dx || dy) { const g = geo(W.sel); if (W.mode === 'size' && !d.move) change(W.sel, { w: g.w + dx, h: g.h + dy }); else change(W.sel, { x: g.x + dx, y: g.y + dy }); }
           else if (b === 'a') act = W.live ? 'wire' : 'next';
-          else if (b === 'b' || b === 'start') act = W.live ? 'wire' : 'more';
+          else if (b === 'b') { if (W.live) act = 'wire'; else W.leave = true; }          // B: back to the list
+          else if (b === 'start') act = W.live ? 'wire' : 'more';
         }
         if (act === 'wire') W.live = false;
         else if (act === 'next') press('NEXT');
         else if (act === 'more') await more();
-        else if (act && act.indexOf('tab') === 0) { const n = UI.groups().length, k = +act.slice(3); W.g = (W.g + n + (k === 0 ? -1 : 1)) % n; W.sel = groupIds()[0]; W.mode = 'move'; }
-        else if (act && act.indexOf('btn') === 0) press(W.btns()[+act.slice(3)]);
+        else if (act && act.indexOf('tab') === 0) { const n = gnames().length, k = +act.slice(3); W.g = (W.g + n + (k === 0 ? -1 : 1)) % n; W.sel = groupIds()[0]; W.mode = 'move'; }
+        else if (act && act.indexOf('btn') === 0) { const nm = W.btns()[+act.slice(3)]; if (nm === 'MORE') await more(); else press(nm); }
         if (W.idle > 0 && --W.idle === 0) flush();
+      }
+    } finally { flush(); }
+  }
+
+  /* ---- the lists, like the dialog editor's: a story bar (LEFT/RIGHT, or A for the next), then that story's boxes; A opens one on the board ---- */
+  const SCREEN = { WORLD: 'WORLD', 'PAUSE MENU': 'PAUSE', BATTLE: 'BATTLE', 'TEXT SCREEN': 'TEXT', 'TITLE SCREEN': 'TITLE' };
+  async function run(start) {
+    W = { g: 0, sel: UI.ORDER[0], target: UI.SHARED, mode: 'move', step: 1, live: false, busy: true, focus: 0, dirty: new Set(), idle: 0, act: null, leave: false, tabRects: [], btnRects: [],
+      btns: () => [W.mode === 'move' ? 'MOVE' : 'SIZE', 'NEXT', 'LIVE', 'MORE'] };
+    const T = targets(); let idx = 1;
+    const rowsFor = () => {
+      const ids = UI.boxesFor(W.target);
+      return { ids, rows: ['< ' + sidName(W.target).slice(0, 19) + ' >'].concat(ids.map(id => UI.DEFS[id].label + '\t' + (SCREEN[UI.DEFS[id].group] || 'LISTS')), '-', 'PAUSE MENU ROWS', '-', 'BACK') };
+    };
+    try {
+      if (start && UI.DEFS[start]) { W.busy = false; await board(start); }
+      while (true) {
+        W.busy = true;
+        const { ids, rows } = rowsFor();
+        const i = await G.boxMenu(rows, { title: 'MENU EDITOR', idx, hint: 'L/R: STORY  YELLOW: SET',
+          tint: n => { const id = ids[n - 1]; return id && UI.read(W.target, id) ? C.BT : null; },
+          side: (n, dir) => { if (n === 0) { flush(); W.target = T[(T.indexOf(W.target) + T.length + dir) % T.length]; idx = 1; return rowsFor().rows; } } });
+        if (i < 0 || i === rows.length - 1) return;
+        idx = i;
+        if (i === 0) { flush(); W.target = T[(T.indexOf(W.target) + 1) % T.length]; idx = 1; }
+        else if (rows[i] === 'PAUSE MENU ROWS') await pauseRows();
+        else if (ids[i - 1]) await board(ids[i - 1]);
       }
     } finally { flush(); W = null; G.input.clear(); }
   }
