@@ -308,12 +308,12 @@ How the outlines were drawn:
   `set_outlines.json`, with the mapped beaches. Credit line the game must carry: (c) OpenStreetMap contributors.
 - **Camps:** the real beach, end to end, plus 95 m of ground behind it. The beach is solid; the 95 m is
   a working number, because nobody has published how far a tribe may walk.
-  - Tavua north-east: the curved beach is 472 m long. Tavua south-east: 720 m. The two are about 250 m apart
+  - Tavua north-east: the curved beach is 472 m long. Tavua south-east: 720 m. The two are about 300 m apart
     round the east point.
   - Monuriki south-west: the mapped beach is 436 m by 227 m (13,700 sq m of sand), between two mapped rock points.
 - **Camera camps:** a guess, behind each camp.
-- **Boat landings:** the mapped piers, drawn as they are (Tavua north-east 130 m, Tavua south-east 95 m,
-  Mana challenge beach 103 m, Mana north 157 m). Monuriki has none on the map.
+- **Boat landings:** the mapped piers, drawn as they are (Tavua north-east 142 m, Tavua south-east 94 m,
+  Mana challenge beach 103 m, Mana north 169 m). Monuriki has none on the map.
 - **Tribal Council:** a 110 m circle round the Google pin and the two cleared plots (see section 10).
 - **Twist beaches:** the mapped or seen beach plus 35 to 75 m behind.
 
