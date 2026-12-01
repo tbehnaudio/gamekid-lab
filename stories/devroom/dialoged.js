@@ -318,7 +318,7 @@
 
   async function scan(s) {
     if (cache[s[0]]) return cache[s[0]];
-    const sid = s[0], html = await getText(s[1]), re = new RegExp('<script[^>]+src="(stories/' + sid + '/[^"]+\\.js)"', 'g'), srcs = [];
+    const sid = s[0], html = await getText(s[1]), re = new RegExp('<script[^>]+src="(stories/' + sid + '/[^"?]+\\.js)(?:\\?[^"]*)?"', 'g'), srcs = [];
     let m; while ((m = re.exec(html))) srcs.push(m[1]);
     const files = await Promise.all(srcs.map(async src => ({ file: src.split('/').pop(), js: await getText(src) })));
     let labels = { chapters: ['CHAPTER 1'], scenes: {} };

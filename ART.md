@@ -6,6 +6,9 @@ Tyler: change anything here you disagree with. Tom marks which examples look rig
 
 Everything is still drawn in code, in the 16 colors (`src/palette.js`).
 
+**New 2026-12-01 (Tom, for Tyler too):** round things have a method now. Rules 11 to 14 below, and the builder
+`G.LIB.round`. Worth a pass through any story's wells, barrels, pots and stumps.
+
 ## The rules
 
 1. **Shape first.** A thing must be known by its outline alone, at game size. A palm, a tree fern and a
@@ -28,6 +31,22 @@ Everything is still drawn in code, in the 16 colors (`src/palette.js`).
 9. **Tiles that repeat must not show a seam or a grid.** Vary the sizes a little and wrap the drawing round the edges.
 10. **Roofs hang over walls.** A roof is wider than the walls under it, the wall just under the eaves is in
     shadow, and thatch ends in ragged leaf tips, not a ruled line.
+11. **Things that stand are drawn in three-quarter view** (Tom, 2026-12-01): from the front and a little above, so a
+    thing shows its **top and its front** and may stand taller than its tile. It is not iso: the game still plays
+    top-down on squares. Tom's sketch of a well is the model: a flat ring on top round a dark hole, and courses of
+    stone that curve round the front. The well, hearth and ovens in Noah are the first done this way
+    (`noahtall` in `stories/noah/story_art.js`).
+12. **A round thing is built, not hand-dotted.** Use `G.LIB.round` (`src/tile_library.js`): it wraps any material
+    round the front, makes the top an oval, narrows the stones toward the edges, lights the left and shades the
+    right. Then add only what is that thing's own (a rope and bucket, a stoke hole, embers). Small round things
+    want a small material: `cobble` and `clay` were added for them (`src/gfx.js`). It needs room: below about
+    twelve dots wide it turns a thing into a thin tube, so the smallest things (a store jar seven dots wide) are
+    still set by hand, to the same rules. If a shape cannot be built
+    this way, add the shape to the library, do not draw round a problem in one story.
+13. **The top is lighter than the side, and needs no line between them.** On a small thing an ink line there eats
+    the top. Ink goes round the outside only.
+14. **Nobody stands still right behind a tall thing.** Its top would cover their legs and they would seem to sit on
+    it. Walking behind one is right, and is what gives the depth. People who stand and work go in front or beside.
 
 ## The must-look check
 

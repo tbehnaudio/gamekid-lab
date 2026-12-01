@@ -41,12 +41,15 @@
   function tentAt(m, x, y) { fill(m, x, y, 3, 2, 'T'); put(m, x + 1, y + 1, 'D'); }
 
   G.GATE = { x: 20, y: 10 };
-  /* things Noah can find and keep. Each quietly points ahead to the rest of the story. */
+  /* things Noah can find and keep. Each quietly points ahead to the rest of the story.
+     Each is an item lying on the ground: you see it, walk up to it and pick it up with {A} (Tom). x, y is only where it lies at
+     the start. It has its own map character, so the furniture lift (G.FURNITURE, below) makes it an object and the Map Table can
+     move it; picking up goes by which thing you are facing, never by where it was first put. */
   G.KEEPSAKES = [
-    { id: 'leaf',    x: 15, y: 5,  name: 'OLIVE LEAF',    text: 'A green leaf from the old olive tree.', ref: 'GEN 8:11' },
-    { id: 'feather', x: 11, y: 4,  name: 'DOVE FEATHER',  text: 'A dove\'s feather, soft and gray-white.', ref: 'GEN 8:8' },
-    { id: 'stone',   x: 12, y: 14, name: 'RIVER STONE',   text: 'A stream stone, worn smooth by water.', ref: 'JOB 14:19' },
-    { id: 'pitch',   x: 23, y: 14, name: 'LUMP OF PITCH', text: 'Black pitch. Sticky, and it keeps water out.', ref: 'GEN 6:14' }
+    { id: 'leaf',    tile: '{', x: 15, y: 5,  name: 'OLIVE LEAF',    text: 'A green leaf from the old olive tree.', ref: 'GEN 8:11' },
+    { id: 'feather', tile: '}', x: 11, y: 4,  name: 'DOVE FEATHER',  text: 'A dove\'s feather, soft and gray-white.', ref: 'GEN 8:8' },
+    { id: 'stone',   tile: ')', x: 12, y: 14, name: 'RIVER STONE',   text: 'A stream stone, worn smooth by water.', ref: 'JOB 14:19' },
+    { id: 'pitch',   tile: '<', x: 23, y: 14, name: 'LUMP OF PITCH', text: 'Black pitch. Sticky, and it keeps water out.', ref: 'GEN 6:14' }
   ];
   function buildHome() {
     const W = 26, H = 18, m = grid(W, H, '.');
@@ -62,7 +65,7 @@
     put(m, 13, 10, 'W');                                                                // the well
     fill(m, 17, 10, 7, 1, 'f'); fill(m, 17, 13, 7, 1, 'f'); fill(m, 17, 10, 1, 4, 'f'); fill(m, 23, 10, 1, 4, 'f');
     put(m, G.GATE.x, G.GATE.y, '.');                                                    // the pen gate, north side (its rail is broken)
-    G.KEEPSAKES.forEach(k => put(m, k.x, k.y, 'o'));                                    // small things to find and keep
+    G.KEEPSAKES.forEach(k => put(m, k.x, k.y, k.tile));                                    // small things to find and keep
     put(m, 18, 11, 'S'); put(m, 21, 11, 'S'); put(m, 22, 12, 'S');                      // the flock
     fill(m, 20, 1, 2, 2, 't'); put(m, 3, 9, 't'); put(m, 14, 5, 't');                   // olive trees
     put(m, 23, 2, 'L');                                                                 // cut wood
@@ -218,6 +221,7 @@
   /* free-standing furniture drawn as tiles: it becomes objects when the story starts, so the Map Table can move it (src/map_edits.js, G.liftFurniture). Ground, fences and stones stay tiles. */
   G.FURNITURE = [
     { map: 'home', tiles: 'W', floor: '.' },
+    { map: 'home', tiles: '{', floor: '.' }, { map: 'home', tiles: '}', floor: '.' }, { map: 'home', tiles: ')', floor: '.' }, { map: 'home', tiles: '<', floor: '.' },   // the keepsakes
     { map: 'home', tiles: 'S', floor: '.' },
     { map: 'home', tiles: 'L', floor: '.' },
     { map: 'home', tiles: 'D', floor: '.' },
@@ -228,7 +232,28 @@
      tiles and floor (src/map_edits.js), and uses a look that already exists: so the well's is made here, under that name. */
   const furId = (tiles, floor) => 'fur_' + [...tiles].map(c => c === '/' ? '-' : c.charCodeAt(0).toString(36)).join('') + '_' + floor.charCodeAt(0).toString(36);
   G.STYLES[furId('W', '.')] = { id: furId('W', '.'), template: 'noahtall', kind: 'well', tiles: 'W', floor: '.' };
+  /* picking a keepsake up: face it and press {A}. Which one it is comes from the thing itself, so it works wherever it has been moved to. */
+  G.keepsakeOf = n => (n && n.style && G.KEEPSAKES.find(k => k.tile === n.style.tiles)) || null;
+  async function keep() {
+    const P = G.player, d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[P.dir];
+    const n = G.npcs.find(e => e.map === G.mapId && !e.hidden && e.tx === P.tx + d[0] && e.ty === P.ty + d[1] && G.keepsakeOf(e)), k = G.keepsakeOf(n);
+    if (!k || G.S.found.includes(k.id)) return;
+    G.S.found.push(k.id); n.hidden = true;
+    G.audio.sfx('select'); G.toast('YOU FOUND ' + (/^[AEIOU]/.test(k.name) ? 'AN ' : 'A ') + k.name);
+    await say(k.text, { ref: k.ref });
+    G.autosave();
+  }
+  G.TILE_OBJECTS = G.TILE_OBJECTS || {};
+  G.KEEPSAKES.forEach(k => { G.TILE_OBJECTS[k.tile] = keep; });
+  /* things that stand taller than a tile (story_art.js): the hearth, the ovens, and each tent as one picture over its six tiles */
+  Object.assign(G.STYLES, {
+    hearth: { id: 'hearth', template: 'noahtall', kind: 'hearth' },
+    oven: { id: 'oven', template: 'noahtall', kind: 'oven' }, ovenLit: { id: 'ovenLit', template: 'noahtall', kind: 'oven', lit: true },
+    tent: { id: 'tent', template: 'noahtent' }
+  });
   G.NPC_DEFS = [
+    { id: 'tent1', map: 'home', x: 3, y: 6,  dir: 'down', style: 'tent' },                           // Noah's tent: the feet tile is its bottom-left
+    { id: 'tent2', map: 'home', x: 2, y: 12, dir: 'down', style: 'tent' },                           // the sons' tent
     { id: 'wife',    map: 'home', x: 5,  y: 7,  dir: 'down',  style: 'wife',    talk: wifeTalk },   // beside the tent door, not in it: you can walk in (homestead.js)
     { id: 'shem',    map: 'home', x: 17, y: 6,  dir: 'right', style: 'shem',    talk: shemTalk },
     { id: 'ham',     map: 'home', x: 22, y: 9,  dir: 'left',  style: 'ham',     talk: hamTalk },

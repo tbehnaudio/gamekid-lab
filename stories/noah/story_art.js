@@ -10,7 +10,9 @@
   const L = G.LIB, base = L.base;                                          // the shared library of forms (src/tile_library.js)
   const earth = L.sand;                                          // ground that is bare earth
   const grass = L.grass;
-  function tent(p) { base(p, PE); for (let x = 1; x < 16; x += 5) p.rect(x, 0, 1, 16, AM); p.rect(0, 0, 16, 1, WN); p.rect(0, 15, 16, 1, WN); }
+  /* tent cloth: dark goat hair, woven in long strips and sewn edge to edge (RESEARCH.md, 10g). The outside of a tent is one
+     picture standing over these tiles (the 'noahtent' template, below); this tile is also the cloth wall seen from inside. */
+  function tent(p) { base(p, WN); [3, 7, 11, 15].forEach(y => p.rect(0, y, 16, 1, IN)); p.rect(0, 5, 16, 1, AM); p.rect(0, 13, 16, 1, AM); p.px(4, 1, AM); p.px(11, 9, AM); }
 
   TP['.'] = earth;
   TP['g'] = grass;
@@ -19,7 +21,7 @@
   TP['#'] = p => { base(p, WN); p.disc(5, 6, 4, AY); p.disc(11, 10, 4, AY); p.rect(3, 5, 3, 1, LV); p.rect(10, 9, 2, 1, LV); }; // rock
   TP['t'] = L.tree(earth);                                             // olive tree
   TP['T'] = tent;
-  TP['D'] = p => { tent(p); p.rect(4, 2, 8, 14, IN); p.rect(5, 3, 6, 13, WN); p.rect(5, 3, 2, 13, AM); };                 // tent door, flap tied back
+  TP['D'] = p => { earth(p); p.rect(0, 0, 16, 13, IN); p.rect(2, 1, 12, 3, WN); p.rect(0, 11, 16, 5, PE); p.rect(0, 11, 16, 1, AM); p.rect(3, 13, 2, 1, AM); p.rect(9, 14, 3, 1, AM); p.rect(0, 0, 4, 12, WN); p.rect(0, 0, 1, 16, IN); p.rect(3, 0, 1, 12, IN); p.rect(1, 4, 2, 1, PE); p.rect(1, 8, 2, 1, PE); };   // a tent's open front: dark inside, a mat at the sill, the flap tied back
   TP['W'] = p => { earth(p); p.disc(8, 9, 6, IN); p.disc(8, 9, 5, LV); p.disc(8, 9, 3, SA); p.rect(2, 1, 2, 9, WN); p.rect(12, 1, 2, 9, WN); p.rect(2, 1, 12, 2, WN); p.rect(7, 3, 1, 4, IN); }; // well
   TP['F'] = p => { base(p, BT); for (let x = 1; x < 16; x += 3) { p.rect(x, 3, 1, 12, AM); p.rect(x, 1, 1, 3, PE); p.px(x + 1, 2, AM); } };                // ripe grain
   /* 'f', the sheep pen wall, is drawn further down with the goat pen: one thin stone wall that joins up (G.noahWall) */
@@ -39,7 +41,9 @@
   TP['Y'] = p => { grass(p); p.rect(7, 9, 2, 7, IN); p.rect(7, 10, 1, 6, WN); [[8, 0, 1], [7, 1, 3], [6, 3, 5], [5, 5, 7], [4, 7, 9], [3, 9, 11]].forEach(([x, y, w]) => { p.rect(x - 1, y, w + 2, 2, IN); p.rect(x, y, w, 2, EM); p.px(x + 1, y, MT); }); };   // a gopher tree: tall and straight
   TP['k'] = p => { grass(p); p.disc(8, 9, 6, IN); p.disc(7, 8, 3, WN); p.px(5, 7, PW); p.px(9, 10, PW); p.rect(10, 5, 2, 1, AY); };   // the pitch seep
   TP['y'] = p => { grass(p); p.rect(8, 9, 2, 7, IN); p.rect(8, 10, 1, 6, WN); [[9, 0, 1], [8, 1, 3], [7, 3, 5], [6, 5, 7], [5, 7, 9], [4, 9, 11]].forEach(([x, y, w]) => { p.rect(x - 1, y, Math.min(w + 2, 17 - x), 2, IN); p.rect(x, y, Math.min(w, 16 - x), 2, EM); p.px(x + 1, y, MT); }); };   // the same tree, shuddering under the axe
-  TP['u'] = p => { grass(p); p.rect(5, 9, 6, 5, IN); p.rect(6, 10, 4, 3, WN); p.rect(6, 9, 4, 2, PE); p.px(7, 10, AM); p.px(8, 9, AM); p.px(4, 13, IN); p.px(11, 13, IN); };                     // a stump
+  /* a stump: a short round of trunk, bark round the side, pale cut wood on top with a ring or two (built with L.round, like every round thing here) */
+  const bark = (u, v) => (u % 3 === 2 ? IN : WN);
+  TP['u'] = p => { grass(p); p.rect(4, 14, 9, 1, EM); L.round(p, { x: 4, y: 7, w: 8, h: 4, material: bark, cap: PE }); p.rect(7, 9, 2, 1, AM); p.px(6, 8, AM); p.px(9, 9, AM); };
   TP['l'] = p => { TP['u'](p); p.rect(0, 3, 16, 6, IN); p.rect(0, 4, 15, 4, WN); p.rect(1, 4, 12, 1, AM); p.disc(13, 6, 2, PE); p.px(13, 6, AM); p.px(4, 6, IN); p.px(8, 7, IN); p.px(2, 2, EM); p.px(6, 2, EM); };   // the trunk lying where it fell
   TP['q'] = p => { TP[','](p); p.rect(2, 8, 12, 6, IN); p.rect(3, 9, 10, 4, LV); p.rect(4, 9, 8, 1, CR); p.rect(5, 10, 6, 1, PW); p.px(12, 12, PW); p.rect(1, 14, 14, 1, AM); };                 // the whetstone, hollowed with use
   TP['r'] = p => { grass(p); p.rect(1, 6, 14, 7, IN); p.rect(2, 7, 12, 5, WN); p.rect(3, 8, 10, 3, IN); p.rect(3, 10, 10, 1, AM); p.rect(2, 13, 2, 2, IN); p.rect(12, 13, 2, 2, IN); p.px(2, 7, PE); };   // a trunk hollowed into a trough, empty
@@ -105,14 +109,29 @@
   };
   TP['f'] = p => wallTile(p, 10, 'wall'); TP['v'] = TP['f']; TP['c'] = p => wallTile(p, 10, 'foot'); TP['V'] = p => wallTile(p, 10, 'thorn');   // the plain forms, before dress() joins them up
   TP['G'] = p => { earth(p); p.rect(0, 4, 16, 8, IN); p.rect(0, 5, 16, 2, BT); p.rect(0, 7, 16, 2, AM); p.rect(0, 9, 16, 2, BT); [3, 8, 12].forEach(x => p.rect(x, 4, 1, 8, WN)); p.rect(0, 3, 2, 10, IN); p.rect(14, 3, 2, 10, IN); p.rect(0, 4, 1, 8, WN); p.rect(14, 4, 1, 8, WN); p.rect(0, 12, 16, 1, AM); };   // a hurdle of woven sticks, wedged in the gap
-  const pot = (p, x, top) => { p.rect(x + 1, 3, 5, 2, IN); p.rect(x, 5, 7, 10, IN); p.rect(x + 1, 6, 5, 8, PE); p.rect(x + 1, 6, 2, 6, BT); p.rect(x + 4, 8, 2, 6, AM); p.rect(x + 2, 3, 3, 2, top); };
-  TP['j'] = p => { earth(p); pot(p, 1, IN); pot(p, 8, IN); };                                                                           // store jars, empty
-  TP['n'] = p => { earth(p); pot(p, 1, CR); p.rect(2, 2, 5, 2, IN); p.rect(3, 2, 3, 1, CR); pot(p, 8, IN); };                              // one sealed with a clay lid
-  TP['J'] = p => { TP['n'](p); pot(p, 8, CR); p.rect(9, 2, 5, 2, IN); p.rect(10, 2, 3, 1, CR); };                                         // both sealed
-  TP['b'] = p => { earth(p); p.rect(1, 6, 8, 9, IN); p.rect(2, 7, 6, 7, AM); p.rect(2, 9, 6, 1, WN); p.rect(2, 12, 6, 1, WN); p.rect(2, 6, 6, 2, BT); p.rect(9, 9, 6, 6, IN); p.rect(10, 10, 4, 4, AM); p.rect(10, 9, 4, 2, BT); p.px(4, 6, CR); p.px(12, 9, CR); };   // baskets of grain
+  /* Store jars and baskets are round things, but only seven dots wide: too small for the builder (L.round wants about twelve
+     dots or more, ART.md 12), so they are set by hand to the same rules: an oval mouth seen from a little above, light on the
+     left, shade on the right. A jar is open and dark when empty and has a pale clay lid when sealed. They stand on the mats. */
+  const pot = (p, x, sealed) => {
+    p.rect(x + 2, 3, 3, 1, IN); p.rect(x + 1, 4, 5, 2, IN); p.rect(x + 2, 4, 3, 1, sealed ? CR : WN); if (sealed) p.px(x + 3, 3, CR);   // the mouth: an oval, dark or lidded
+    p.rect(x + 1, 6, 5, 1, IN); p.rect(x + 2, 6, 3, 1, BT);                                    // the neck
+    p.rect(x, 7, 7, 7, IN); p.rect(x + 1, 14, 5, 1, IN); p.rect(x + 1, 7, 5, 7, PE);           // the belly
+    p.rect(x + 1, 8, 1, 4, BT); p.rect(x + 2, 7, 1, 2, BT); p.rect(x + 5, 8, 1, 5, AM); p.rect(x + 2, 13, 4, 1, AM);
+  };
+  const mats = p => TP['_'](p);
+  TP['j'] = p => { mats(p); pot(p, 1, false); pot(p, 8, false); };                                                                    // store jars, empty
+  TP['n'] = p => { mats(p); pot(p, 1, true); pot(p, 8, false); };                                                                     // one sealed with a clay lid
+  TP['J'] = p => { mats(p); pot(p, 1, true); pot(p, 8, true); };                                                                      // both sealed
+  const basketAt = (p, x, y, w, h) => {
+    p.rect(x + 1, y, w - 2, 1, IN); p.rect(x, y + 1, w, 2, IN); p.rect(x + 1, y + 1, w - 2, 1, BT); p.px(x + 2, y + 1, CR);                 // the mouth: an oval heaped with grain
+    p.rect(x, y + 3, w, h - 4, IN); p.rect(x + 1, y + h - 1, w - 2, 1, IN); p.rect(x + 1, y + 3, w - 2, h - 4, AM);
+    for (let r = y + 4; r < y + h - 1; r += 2) p.rect(x + 1, r, w - 2, 1, WN);                 // the weave
+    p.rect(x + 1, y + 3, 1, h - 4, BT); p.rect(x + w - 2, y + 3, 1, h - 4, WN);
+  };
+  TP['b'] = p => { mats(p); basketAt(p, 1, 5, 8, 10); basketAt(p, 9, 8, 6, 7); };                                                    // baskets of grain
   TP['E'] = p => { earth(p); p.disc(8, 9, 6, IN); p.disc(8, 9, 5, LV); p.disc(8, 9, 3, IN); p.rect(6, 8, 5, 3, PW); p.rect(7, 8, 2, 2, RB); p.rect(9, 9, 1, 2, AM); p.px(7, 8, BT); p.rect(4, 5, 3, 2, CR); p.rect(10, 12, 2, 1, PW); };   // the hearth: a ring of stones, embers under ash
-  TP['Q'] = p => { earth(p); p.rect(1, 6, 14, 8, IN); p.rect(2, 7, 12, 6, LV); p.rect(2, 7, 11, 1, CR); p.rect(3, 12, 11, 1, PW); p.rect(4, 3, 8, 5, IN); p.rect(5, 4, 6, 3, PW); p.rect(5, 4, 5, 1, LV); p.rect(4, 9, 7, 2, CR); p.px(12, 10, CR); };   // the grinding stone: a saddle stone and the hand stone that rides it
-  TP['K'] = p => { earth(p); p.rect(0, 5, 16, 9, IN); p.rect(1, 6, 14, 7, WN); p.rect(1, 6, 14, 1, AM); p.rect(3, 7, 10, 5, IN); p.rect(4, 8, 8, 3, CR); p.rect(4, 10, 8, 1, PE); p.rect(2, 14, 2, 1, IN); p.rect(12, 14, 2, 1, IN); };   // the kneading trough, dough in it
+  TP['Q'] = p => { mats(p); p.rect(1, 6, 14, 8, IN); p.rect(2, 7, 12, 6, LV); p.rect(2, 7, 11, 1, CR); p.rect(3, 12, 11, 1, PW); p.rect(4, 3, 8, 5, IN); p.rect(5, 4, 6, 3, PW); p.rect(5, 4, 5, 1, LV); p.rect(4, 9, 7, 2, CR); p.px(12, 10, CR); };   // the grinding stone: a saddle stone and the hand stone that rides it
+  TP['K'] = p => { mats(p); p.rect(0, 5, 16, 9, IN); p.rect(1, 6, 14, 7, WN); p.rect(1, 6, 14, 1, AM); p.rect(3, 7, 10, 5, IN); p.rect(4, 8, 8, 3, CR); p.rect(4, 10, 8, 1, PE); p.rect(2, 14, 2, 1, IN); p.rect(12, 14, 2, 1, IN); };   // the kneading trough, dough in it
   /* the tent you walk into */
   TP['^'] = p => TP['D'](p);                                                                                                              // Noah's tent door, open: walk through it
   TP['_'] = p => { base(p, PE); for (let y = 3; y < 16; y += 4) p.rect(0, y, 16, 1, AM); p.rect(3, 1, 2, 1, BT); p.rect(11, 9, 2, 1, BT); p.rect(7, 5, 2, 1, BT); };   // woven mats on the floor
@@ -120,12 +139,23 @@
   TP['~'] = p => { TP['_'](p); p.rect(1, 2, 14, 13, IN); p.rect(2, 3, 12, 11, CR); p.rect(2, 7, 12, 7, RB); p.rect(2, 7, 12, 1, RO); p.rect(4, 4, 8, 2, LV); p.rect(3, 12, 10, 1, WN); };   // the bed: fleeces and a blanket
   TP['?'] = p => { TP['_'](p); p.rect(2, 6, 12, 8, IN); p.rect(3, 7, 10, 6, WN); p.rect(3, 7, 10, 1, AM); p.rect(3, 10, 10, 1, IN); p.rect(5, 8, 2, 1, PE); p.rect(10, 11, 2, 1, PE); p.px(8, 12, PE); };   // the old tent cloth, folded, holes showing
   TP['['] = p => { earth(p); [[2, 3], [12, 3], [7, 11]].forEach(([x, y]) => { p.rect(x, y, 3, 3, IN); p.px(x + 1, y + 1, WN); }); p.rect(4, 4, 8, 1, CR); p.rect(4, 5, 1, 1, CR); p.rect(5, 6, 1, 2, CR); p.rect(6, 8, 1, 2, CR); p.rect(11, 5, 1, 2, CR); p.rect(10, 7, 1, 2, CR); p.rect(9, 9, 1, 2, CR); };   // the store tent's site: three pole holes and a cord
-  TP['>'] = p => { TP['D'](p); p.rect(6, 9, 5, 7, IN); p.rect(7, 10, 3, 5, PE); p.rect(7, 10, 1, 4, BT); p.rect(7, 8, 3, 2, CR); };          // the store tent's door, a sealed jar just inside
+  TP['>'] = p => { TP['D'](p); p.rect(5, 6, 6, 9, IN); p.rect(6, 7, 4, 7, PE); p.rect(6, 7, 1, 6, BT); p.rect(6, 5, 4, 2, CR); p.rect(5, 5, 6, 1, IN); };          // the store tent's door, a sealed jar just inside
   const oven = (p, mouth) => { earth(p); p.disc(8, 9, 7, IN); p.disc(8, 9, 6, PE); p.rect(3, 5, 5, 3, BT); p.rect(9, 11, 4, 3, AM); p.rect(5, 2, 6, 4, IN); p.rect(6, 3, 4, 2, mouth); p.rect(2, 15, 12, 1, WN); };
   TP['O'] = p => oven(p, WN);                                                                                                           // the clay oven, cold: fed and filled from the top
   TP['U'] = p => { oven(p, RB); p.rect(7, 3, 2, 2, BT); p.px(8, 1, LV); p.px(7, 0, LV); };                                                 // and with a fire in it
   /* the homestead grows: clay at the stream bank for a second oven, and the table he builds her from the ark's short ends */
-  TP['('] = p => { earth(p); p.disc(6, 10, 5, IN); p.disc(11, 11, 4, IN); p.disc(6, 10, 4, RB); p.disc(11, 11, 3, RB); p.rect(3, 7, 4, 1, AM); p.rect(10, 9, 2, 1, AM); p.rect(6, 11, 4, 3, IN); p.rect(7, 12, 3, 2, WN); p.px(3, 12, PE); p.px(13, 12, PE); p.rect(1, 15, 14, 1, AM); };   // a bank of red clay, with a scoop dug out of it
+  /* the clay bank: a stretch of the stream's own bank, where the earth is cut away and red clay shows. It is terrain, not a thing:
+     it joins its neighbours left and right with no outline, so three in a row read as one bank. You dig from it as often as you like. */
+  TP['('] = p => {
+    earth(p);
+    p.rect(0, 5, 16, 11, AM);                                                   // the cut face of the bank
+    [[0, 4, 3], [5, 4, 4], [11, 4, 5]].forEach(q => p.rect(q[0], q[1], q[2], 1, PE));  // the lip, where the turf breaks
+    p.rect(0, 5, 16, 1, PE);
+    p.rect(0, 8, 7, 2, RB); p.rect(9, 9, 7, 2, RB); p.rect(2, 12, 6, 2, RB); p.rect(11, 13, 5, 1, RB);   // bands of red clay
+    p.rect(0, 11, 16, 1, WN); p.rect(5, 9, 5, 3, IN); p.rect(6, 10, 4, 2, WN); p.px(6, 9, RB);            // a seam, and a scoop dug out
+    p.px(13, 7, PE); p.px(2, 10, PE); p.px(12, 14, PE);
+    p.rect(0, 15, 16, 1, SK); p.rect(3, 15, 3, 1, CR); p.rect(10, 15, 2, 1, CR);   // wet at the foot, where the stream laps it
+  };
   TP['!'] = p => { TP['_'](p); p.rect(1, 3, 14, 8, IN); p.rect(2, 4, 12, 6, AM); p.rect(2, 4, 12, 1, BT); p.rect(2, 6, 12, 1, WN); p.rect(2, 8, 12, 1, WN); p.px(3, 5, PE); p.px(12, 5, PE); p.px(3, 9, PE); p.px(12, 9, PE); p.rect(2, 11, 2, 4, IN); p.rect(12, 11, 2, 4, IN); p.rect(4, 11, 8, 1, WN); };   // a low table of gopher planks, pegged
 
   /* ---- Chapter 2: the ark going up on the building ground (ch2.js). These tiles have names, not single letters. ----
@@ -145,21 +175,64 @@
      A test (Tom, 2026-12-01): props drawn the way the people are, from the front and a little above, so you see the top and
      the front face and the thing stands taller than its tile. 16 wide, 24 high; it stands on the bottom 16 and blocks one tile.
      Only the well so far. The furniture lift (src/map_edits.js) makes the 'W' tile an object; data.js gives that object this look. */
+  /* Round things are built with the shared round-shape builder (G.LIB.round, src/tile_library.js): the stone or clay is wrapped
+     round the front and the top is an oval, so they all sit in the same three-quarter view. Each adds only its own details. */
+  /* the hearth: a low ring of field stones with the fire bed in it. The embers always glow. */
+  function hearthPic(p) {
+    p.rect(2, 22, 13, 1, AM);
+    L.round(p, { x: 0, y: 12, w: 16, h: 4, material: 'cobble', rim: 3, inside: WN });
+    p.rect(5, 15, 2, 1, RB); p.rect(8, 15, 3, 1, RB); p.px(6, 16, BT); p.px(9, 16, RB); p.px(7, 15, BT); p.px(10, 15, AM);   // embers in the ash
+    p.px(7, 10, LV); p.px(8, 8, LV); p.px(7, 6, CR); p.px(9, 4, LV); p.px(8, 2, CR);            // a thread of smoke
+  }
+  /* the oven: a clay dome open at the top, fed and filled from above, with a small stoke hole at the foot (a tannur; RESEARCH.md, 10f) */
+  function ovenPic(p, lit) {
+    p.rect(2, 22, 13, 2, AM);
+    L.round(p, { x: 1, y: 4, w: 14, h: 15, material: 'clay', rim: 2, top: 0.62, bulge: 1, inside: lit ? RB : WN, light: c => c === PE ? BT : c });
+    if (lit) { p.px(7, 6, BT); p.px(8, 6, CR); }
+    p.rect(6, 17, 4, 5, IN); p.rect(7, 18, 2, 4, lit ? RB : WN); if (lit) p.px(7, 20, BT);    // the stoke hole at the foot
+    if (lit) { p.rect(6, 1, 1, 3, RB); p.rect(8, 0, 2, 4, RB); p.px(8, 2, BT); p.px(9, 3, BT); p.px(10, 2, AM); p.px(5, 3, AM); }   // flames out of the top
+  }
+  /* A TENT, from outside: one picture three tiles wide, standing over its six tiles (which still do the blocking, and the door
+     tile shows through the gap left for it). Long, low and dark: goat-hair cloth in sewn strips over a row of poles, the roof
+     sagging between them, held by ropes. The style of the herders' tents of the region (RESEARCH.md, 10g); nothing about
+     Noah's own dwelling before the flood is in Genesis. 48 wide, 40 high: 8 dots of roof rise above the back row. */
+  G.defineTemplate('noahtent', {
+    id: 'noahtent', version: 1, size: [48, 40], foot: { origin: [0, 24], blocks: [] },
+    dirs: ['down', 'up', 'left', 'right'], frames: 1, poses: { walk: [0] }, kinds: [], parts: {}, labels: {},
+    draw(p) {
+      const top = x => 3 + Math.round(3 * Math.abs(Math.sin((x - 8) * Math.PI / 16)));       // the back edge: up at each pole, sagging between
+      for (let x = 1; x < 47; x++) {
+        const t = top(x);
+        p.rect(x, t, 1, 23 - t, WN);
+        [8, 13, 18].forEach(y => p.px(x, y + (t >> 1) - 1, IN));                              // the seams between strips, following the sag
+        p.px(x, 11 + (t >> 1), AM); p.px(x, t, IN);
+      }
+      for (let x = 0; x < 48; x += 3) p.px(x, 16 + (top(x) >> 1), AM);
+      p.rect(0, 5, 1, 19, IN); p.rect(47, 5, 1, 19, IN);
+      [8, 24, 40].forEach(x => { p.rect(x - 1, 0, 3, 4, IN); p.rect(x, 0, 1, 4, PE); });      // the poles, through the cloth
+      p.rect(0, 23, 48, 2, IN); for (let x = 2; x < 48; x += 4) p.px(x, 24, PE);               // the front edge of the roof, stitched
+      /* the front wall, with the middle left open for the door tile underneath */
+      [[0, 16], [32, 16]].forEach(q => {
+        p.rect(q[0], 25, q[1], 15, IN); p.rect(q[0] + 1, 25, q[1] - 2, 14, WN);
+        [5, 10].forEach(d => { p.rect(q[0] + d, 27, 1, 10, AM); p.rect(q[0] + d + 1, 28, 1, 10, IN); });    // two soft folds in the hanging cloth
+        for (let x = q[0] + 2; x < q[0] + q[1] - 1; x += 3) p.px(x, 38, IN);                    // the hem, uneven on the ground
+      });
+      [1, 46].forEach(x => { p.rect(x, 25, 1, 15, PE); });                                    // corner poles
+      p.px(0, 39, CR); p.px(47, 39, CR);
+    }
+  });
+
   G.defineTemplate('noahtall', {
     id: 'noahtall', version: 1, size: [16, 24], foot: { origin: [0, 8], blocks: [[0, 0]] },
-    dirs: ['down', 'up', 'left', 'right'], frames: 1, poses: { walk: [0] }, kinds: ['well'], parts: {}, labels: {},
-    draw(p) {
+    dirs: ['down', 'up', 'left', 'right'], frames: 1, poses: { walk: [0] }, kinds: ['well', 'hearth', 'oven'], parts: {}, labels: {},
+    draw(p, dir, f, o) {
+      if (o.kind === 'hearth') return hearthPic(p);
+      if (o.kind === 'oven') return ovenPic(p, o.lit);
       p.rect(3, 22, 12, 2, AM);                                                              // its shadow on the ground
-      p.rect(1, 12, 14, 10, IN); p.rect(2, 22, 12, 1, IN);                                    // the stone drum, front face
-      p.rect(2, 13, 12, 9, LV); p.rect(2, 13, 2, 9, CR); p.rect(12, 13, 2, 9, PW);
-      p.rect(2, 16, 12, 1, PW); p.rect(2, 19, 12, 1, PW);                                     // courses of stone
-      [[6, 13], [10, 13], [4, 17], [8, 17], [12, 17], [6, 20], [10, 20]].forEach(q => p.rect(q[0], q[1], 1, 3, PW));
-      p.rect(2, 7, 12, 1, IN); p.rect(1, 8, 14, 5, IN);                                       // the rim, seen from above
-      p.rect(2, 8, 12, 4, CR); p.rect(2, 11, 12, 1, LV);
-      p.rect(4, 9, 8, 2, IN); p.rect(5, 10, 6, 1, SA); p.px(6, 10, CR);                       // dark inside, a glint of water
-      p.rect(1, 1, 3, 8, IN); p.rect(2, 2, 1, 7, WN); p.rect(12, 1, 3, 8, IN); p.rect(13, 2, 1, 7, WN);   // two posts
+      L.round(p, { x: 1, y: 9, w: 14, h: 8, material: 'cobble', rim: 3, inside: SA });        // the stone drum, water down in it
+      p.rect(1, 1, 3, 11, IN); p.rect(2, 2, 1, 10, WN); p.rect(12, 1, 3, 11, IN); p.rect(13, 2, 1, 10, WN);   // two posts
       p.rect(0, 0, 16, 3, IN); p.rect(1, 1, 14, 1, WN); p.px(3, 1, AM); p.px(11, 1, AM);        // the beam across
-      p.rect(8, 3, 1, 4, CR); p.rect(7, 6, 3, 3, IN); p.px(8, 7, AM);                          // the rope and the bucket
+      p.rect(8, 3, 1, 2, CR); p.rect(7, 5, 3, 3, IN); p.px(8, 6, AM);                          // the rope and the bucket, drawn up clear of the rim
     }
   });
 
@@ -227,6 +300,17 @@
     offcuts: { name: 'SHORT PLANKS', icon: p => { p.rect(0, 1, 8, 3, IN); p.rect(0, 2, 7, 1, AM); p.rect(1, 4, 7, 3, IN); p.rect(2, 5, 6, 1, BT); p.px(1, 2, PE); p.px(6, 5, PE); } },
     bread:   { name: 'FLAT BREAD', icon: p => { p.rect(1, 1, 6, 6, IN); p.rect(0, 2, 8, 4, IN); p.rect(1, 2, 6, 4, BT); p.rect(2, 1, 4, 1, BT); p.rect(2, 6, 4, 1, AM); p.px(2, 3, AM); p.px(5, 2, AM); p.px(4, 4, WN); } }
   });
+
+  /* the keepsakes lie on the ground as themselves: the item's own small picture, the size it is in the hand, with a shadow
+     under it and a glint beside it so the eye finds it (data.js, G.KEEPSAKES) */
+  const lying = id => p => {
+    earth(p);
+    p.rect(4, 14, 9, 1, AM);
+    const at = { rect: (x, y, w, h, c) => p.rect(x + 4, y + 6, w, h, c), px: (x, y, c) => p.px(x + 4, y + 6, c), disc: (x, y, r, c) => p.disc(x + 4, y + 6, r, c) };
+    G.items[id].icon(at);
+    p.px(13, 4, CR); p.px(12, 5, CR); p.px(14, 5, CR); p.px(13, 6, CR); p.px(13, 5, LV);          // the glint
+  };
+  G.addTiles({ '{': lying('leaf'), '}': lying('feather'), ')': lying('stone'), '<': lying('pitch') });
 
   /* ================= NOAH, seen from behind (24x24, for the engine's battle screen) ================= */
   G.noahBack = function () {

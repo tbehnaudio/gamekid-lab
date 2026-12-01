@@ -81,6 +81,18 @@
   /* branches: sticks and poles laid side by side, of uneven thickness, lashed across with cord now and then */
   G.MATERIALS.branches = (u, v) => { const x = mod(u, 4), stick = Math.floor(u / 4); return mod(v + (stick & 1) * 4, 9) === 8 ? BT : (x === 3 ? WN : (noiseAt(stick, Math.floor(v / 5), 10) < 0.12 ? WN : (x === 0 ? PE : AM))); };
   G.noiseAt = noiseAt;
+  /* cobble: small field stones for a small round thing (a well, a fire ring): courses three dots high, soft joints, a light upper edge */
+  G.MATERIALS.cobble = (u, v) => { const row = Math.floor(v / 3), w = 4 + (row & 1), x = mod(u + row * 2, w); return x === w - 1 ? PW : (mod(v, 3) === 0 ? CR : (mod(v, 3) === 2 && noiseAt(Math.floor((u + row * 2) / w), row, 12) < 0.5 ? PW : LV)); };
+  /* boulders: round stones set in a wall, each a separate lump with its own light and shade, darker fill between them */
+  G.MATERIALS.boulders = (u, v) => {
+    const row = Math.floor(v / 6), uu = u + (row & 1) * 4, col = Math.floor(uu / 7), j = noiseAt(col, row, 13);
+    const dx = mod(uu, 7) - 3 - (j - 0.5), dy = mod(v, 6) - 2.5, rx = 2.7 + j * 0.5, d = (dx * dx) / (rx * rx) + (dy * dy) / 5.5;
+    if (d > 1) return LV;                                   // the wall between the stones
+    if (d > 0.55) return PW;                                // each stone's own edge
+    return dy > 0.6 && dx > -0.5 ? LV : CR;                 // lit, with a little shade low on the right
+  };
+  /* clay: a smooth hand-shaped surface, a few darker hand marks and a faint band */
+  G.MATERIALS.clay = (u, v) => { const n = noiseAt(Math.floor(u / 2), Math.floor(v / 2), 11); return n < 0.07 ? AM : (mod(v, 7) === 6 && n < 0.5 ? AM : PE); };
   G.addMaterial = (name, fn) => { G.MATERIALS[name] = fn; };
 
   /* ================= PEOPLE (16x16) ================= */
