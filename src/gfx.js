@@ -58,10 +58,15 @@
     pose = pose && pose !== 'walk' && !style.draw ? pose : 'walk';
     const key = style.id + '|' + dir + '|' + f + (pose === 'walk' ? '' : '|' + pose);
     if (!spriteCache[key]) {
-      const at = pose === 'walk' ? '' : pose + '/', base = 'person/' + style.id + '/';
-      spriteCache[key] = drawnCanvas(base + at + dir + '/' + f)
-        || (pose === 'run' || pose === 'idle' ? drawnCanvas(base + dir + '/' + (pose === 'idle' ? 0 : f)) : null)
-        || G.rawSprite(style, dir, f, pose);
+      const at = pose === 'walk' ? '' : pose + '/', base = 'person/' + style.id + '/', own = base + at + dir + '/' + f;
+      const worn = !!(G.DRAWN && G.DRAWN['assign/' + style.id]);                // a character wearing another's pictures has no patches of its own
+      const patch = k => (!worn && G.patchOf) ? G.patchOf(k) : null;
+      const onTemplate = v => G.applyPatch(G.rawSprite(style, dir, f, pose), v);
+      let c = null, v = patch(own);
+      if (v) c = onTemplate(v);
+      else c = drawnCanvas(own) || (pose === 'run' || pose === 'idle' ? drawnCanvas(base + dir + '/' + (pose === 'idle' ? 0 : f)) : null);
+      if (!c && pose === 'idle' && (v = patch(base + dir + '/0'))) c = onTemplate(v);      // idle stands like walk frame 0, so it wears that frame's patch
+      spriteCache[key] = c || G.rawSprite(style, dir, f, pose);
     }
     return spriteCache[key];
   };

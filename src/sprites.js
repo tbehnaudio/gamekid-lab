@@ -8,6 +8,7 @@
    so a 16x16 picture is 16 rows of 16 characters. The size is simply the length of the rows.
 
    Names (keys) of pictures. DESIGN.md, "Hand-drawn sprites", is the one place that explains them.
+     person/<style id>/...   may also hold a PATCH instead of rows: see G.validPatch below
      template/<template id>/<part>   a number that tunes a template (see src/templates.js)
      tile/<story>/<map character>     person/<style id>/<dir>/<frame>     person/<style id>/<pose>/<dir>/<frame> (pose: run idle sit hit; plain = walk)     item/<id>     art/<name>
      lib/<name>   a shared picture. Two things can share it by LINKING to it.
@@ -35,7 +36,14 @@
   const PICKEY = '(tile\\/[a-z0-9_]+\\/.|person\\/[A-Za-z0-9_|,.-]+(\\/(run|idle|sit|hit))?\\/(down|up|left|right)\\/[0-2]|item\\/[A-Za-z0-9_-]+|art\\/[A-Za-z0-9_-]+|lib\\/[a-z0-9_-]+)';
   const LINK = new RegExp('^@' + PICKEY + '$'), ASSIGN = /^@person\/[A-Za-z0-9_|,.-]+$/;
   G.validLink = (key, v) => typeof v === 'string' && (/^assign\//.test(key) ? ASSIGN.test(v) : LINK.test(v));
-  G.validPic = (key, v) => /^template\//.test(key) ? /^-?\d{1,3}$/.test(v) : (G.validRows(v) || G.validLink(key, v));
+  /* A PATCH is a hand edit on top of a template-drawn picture: only the pixels that differ from the template's own picture.
+     "+<template version>.<tuning signature>|x,y,c;x,y,c"  (c is a color 0-9 a-f, or . for clear). The picture is the template's
+     result with those pixels set, so a template edit still shows everywhere else. The version and signature say what the template
+     looked like when the patch was made, so the painter can warn when it has moved on. */
+  const PATCH = /^\+[0-9a-z]{1,6}\.[0-9a-z]{1,8}\|((\d{1,3},\d{1,3},[0-9a-f.])(;\d{1,3},\d{1,3},[0-9a-f.])*)?$/;
+  G.validPatch = (key, v) => /^person\//.test(key) && typeof v === 'string' && v.length <= 8000 && PATCH.test(v);
+  G.isPatch = v => typeof v === 'string' && v.charAt(0) === '+';
+  G.validPic = (key, v) => /^template\//.test(key) ? /^-?\d{1,3}$/.test(v) : (G.validRows(v) || G.validLink(key, v) || G.validPatch(key, v));
   /* one step along a link: where does this picture's value come from? (null when it is its own rows) */
   function hop(k) {
     const m = /^person\/([^/]+?)(\/(?:run|idle|sit|hit))?\/(down|up|left|right)\/([0-2])$/.exec(k);
@@ -46,7 +54,31 @@
   /* the name of the picture that really holds the pixels (itself if it is not linked) */
   G.resolveKey = function (key) { let k = key; for (let i = 0; i < 8; i++) { const n = hop(k); if (!n) return k; k = n; } return k; };
   G.linkOf = key => hop(key);
-  G.drawnRows = function (key) { const v = G.DRAWN[G.resolveKey(key)]; return v && v.charAt(0) !== '@' ? v : null; };
+  G.drawnRows = function (key) { const v = G.DRAWN[G.resolveKey(key)]; return v && v.charAt(0) !== '@' && v.charAt(0) !== '+' ? v : null; };   // rows only: a patch is not rows
+  G.patchOf = key => { const v = G.DRAWN[key]; return G.isPatch(v) ? v : null; };
+  G.parsePatch = v => { const m = /^\+([0-9a-z]+)\.([0-9a-z]+)\|(.*)$/.exec(v); return m ? { ver: m[1], sig: m[2], list: m[3] ? m[3].split(';').map(s => { const a = s.split(','); return [+a[0], +a[1], a[2]]; }) : [] } : null; };
+  /* a short fingerprint of the template's tuning numbers (template/<id>/...): '0' when nothing is tuned */
+  G.tuneSig = id => {
+    const ks = Object.keys(G.DRAWN).filter(k => k.indexOf('template/' + id + '/') === 0).sort();
+    if (!ks.length) return '0';
+    let h = 7; ks.forEach(k => { const s = k + '=' + G.DRAWN[k] + ';'; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; });
+    return h.toString(36);
+  };
+  const tver = id => String((G.TEMPLATES && G.TEMPLATES[id] && G.TEMPLATES[id].version) || 1);
+  G.patchHead = id => '+' + tver(id) + '.' + G.tuneSig(id) + '|';
+  G.patchStale = (v, id) => { const p = G.parsePatch(v); return !p || p.ver + '.' + p.sig !== tver(id) + '.' + G.tuneSig(id); };
+  /* the patch between a template's own picture and an edited one ('' when they are the same) */
+  G.makePatch = (baseGrid, grid, id) => {
+    const out = []; grid.forEach((r, y) => r.forEach((c, x) => { if (c !== baseGrid[y][x]) out.push(x + ',' + y + ',' + (c < 0 ? '.' : HEX[c])); }));
+    return out.length ? G.patchHead(id) + out.join(';') : '';
+  };
+  /* a copy of a canvas with a patch's pixels set */
+  G.applyPatch = (cv, v) => {
+    const p = G.parsePatch(v); if (!p) return cv;
+    const s = G.makeCanvas(cv.width, cv.height); s.x.drawImage(cv, 0, 0);
+    p.list.forEach(([x, y, c]) => { if (x >= cv.width || y >= cv.height) return; s.x.clearRect(x, y, 1, 1); if (c !== '.') s.p.px(x, y, HEX.indexOf(c)); });
+    return s.c;
+  };
   G.rowsToGrid = function (rows) {
     return String(rows).split('/').map(r => Array.from(r).map(ch => { const i = HEX.indexOf(ch); return i < 0 ? -1 : i; }));
   };
@@ -98,13 +130,13 @@
     Object.keys(styles).forEach(name => {
       const st = styles[name]; if (!st || !st.id || seen[st.id]) return; seen[st.id] = 1;
       const cells = [];
-      G.DIRS.forEach(d => [0, 1, 2].forEach(f => cells.push({ key: 'person/' + st.id + '/' + d + '/' + f, w: 16, h: 16, label: d.toUpperCase() + ' ' + f, raw: () => G.rawSprite(st, d, f) })));
+      G.DIRS.forEach(d => [0, 1, 2].forEach(f => cells.push({ key: 'person/' + st.id + '/' + d + '/' + f, w: 16, h: 16, label: d.toUpperCase() + ' ' + f, tpl: !st.draw && !/^animal_/.test(st.id) ? 'person' : null, raw: () => G.rawSprite(st, d, f) })));
       out.push({ group: /^animal_/.test(st.id) ? 'ANIMALS' : 'PEOPLE', id: st.id, label: String(name).toUpperCase(), cells, style: st });
       if (!st.draw && !/^animal_/.test(st.id) && G.TEMPLATES && G.TEMPLATES.person) {           // the other poses of a person made from the template, one entry each
         const poses = G.TEMPLATES.person.poses;
         Object.keys(poses).filter(po => po !== 'walk').forEach(po => {
           const pc = [];
-          G.DIRS.forEach(d => poses[po].forEach(f => pc.push({ key: 'person/' + st.id + '/' + po + '/' + d + '/' + f, w: 16, h: 16, label: d.toUpperCase() + ' ' + f, raw: () => G.rawSprite(st, d, f, po) })));
+          G.DIRS.forEach(d => poses[po].forEach(f => pc.push({ key: 'person/' + st.id + '/' + po + '/' + d + '/' + f, w: 16, h: 16, label: d.toUpperCase() + ' ' + f, tpl: 'person', raw: () => G.rawSprite(st, d, f, po) })));
           out.push({ group: 'POSES', id: st.id + '|' + po, label: String(name).toUpperCase() + ' ' + po.toUpperCase(), cells: pc, style: st });
         });
       }

@@ -25,17 +25,23 @@
   let entry = null, ci = 0, grid = null, cell = null, cx = 0, cy = 0, color = 0, tool = 'PEN', undo = [], rep = { dir: null, t: 0 }, stroke = false;
   let layout = null, modalOn = false;
 
+  const cellOf = {};                                          // key -> the cell it belongs to (to know whether it saves as a patch)
   const rowsOf = g => G.gridToRows(g);
   const K = c => G.resolveKey(c.key);                          // the picture that really holds the pixels (a linked picture holds none of its own)
   function ensure(c) {
     const k = K(c);
-    if (!work[k]) { const d = G.drawnRows(k); work[k] = d ? G.rowsToGrid(d) : G.canvasToGrid(c.raw()); base[k] = rowsOf(work[k]); }
+    if (!work[k]) { const d = G.drawnRows(k); work[k] = d ? G.rowsToGrid(d) : G.canvasToGrid(curCanvas(c)); base[k] = rowsOf(work[k]); }
+    if (c.key === k) cellOf[k] = c;
     return work[k];
   }
+  /* what a cell looks like with no unsaved edits: its own picture, or the template's picture with its patch on top, or the code version */
+  const curCanvas = c => { const pv = c.tpl && c.key === K(c) && G.patchOf(c.key); return pv ? G.applyPatch(c.raw(), pv) : c.raw(); };
+  /* a template-drawn cell saves as a PATCH (only the pixels that differ from the template) unless it already holds a full drawing */
+  const savesAsPatch = c => !!c.tpl && c.key === K(c) && !(G.DRAWN[c.key] && !G.isPatch(G.DRAWN[c.key]));
   function touch(key) { delete thumbs[key]; if (work[key] && rowsOf(work[key]) !== base[key]) dirty.add(key); else dirty.delete(key); }
   function pic(c) {                                           // a small canvas of how this cell looks right now
     const k = K(c);
-    if (!thumbs[k]) thumbs[k] = work[k] ? G.drawnCanvas(rowsOf(work[k])) : (G.drawnRows(k) ? G.drawnCanvas(G.drawnRows(k)) : c.raw());
+    if (!thumbs[k]) thumbs[k] = work[k] ? G.drawnCanvas(rowsOf(work[k])) : (G.drawnRows(k) ? G.drawnCanvas(G.drawnRows(k)) : curCanvas(c));
     return thumbs[k];
   }
   const isDrawn = e => e.cells.some(c => G.DRAWN[c.key]);
@@ -100,7 +106,9 @@
     G.rect(0, 0, 160, 144, C.LV);
     G.rect(0, 0, 160, 11, C.IN);
     const same = K(cell) === cell.key, name = (entry.label + (cell.label ? ' ' + cell.label : '') + (same ? '' : ' =' + nice(K(cell)).toUpperCase()) + (/^lib\//.test(cell.key) ? ' x' + usedBy(cell.key) : '')).slice(0, 25);
-    G.text(name, 3, 2, same ? C.CR : C.BT); if (dirty.has(K(cell))) G.text('*', 154, 2, C.AM);
+    const pv = cell.tpl && same && G.patchOf(cell.key), stale = pv && G.patchStale(pv, cell.tpl);
+    G.text(pv ? name.slice(0, 17) : name, 3, 2, same ? C.CR : C.BT); if (pv) G.text(stale ? '!PATCH' : '+PATCH', 112, 2, stale ? C.AM : C.PW);
+    if (dirty.has(K(cell))) G.text('*', 154, 2, C.AM);
     const gb = layout = gridBox(), cs = gb.cs;
     G.rect(gb.x - 1, gb.y - 1, gb.w * cs + 2, gb.h * cs + 2, C.IN);
     for (let y = 0; y < gb.h; y++) for (let x = 0; x < gb.w; x++) {
@@ -175,7 +183,11 @@
   function save() {
     const keys = Array.from(dirty);
     if (!keys.length) { G.toast('NOTHING NEW TO SAVE'); return; }
-    keys.forEach(k => { const rows = rowsOf(work[k]); put(k, rows); base[k] = rows; dirty.delete(k); delete thumbs[k]; });
+    keys.forEach(k => {
+      const rows = rowsOf(work[k]), c = cellOf[k];
+      put(k, c && savesAsPatch(c) ? G.makePatch(G.canvasToGrid(c.raw()), work[k], c.tpl) : rows);          // a patch is '' when nothing differs from the template
+      base[k] = rows; dirty.delete(k); delete thumbs[k];
+    });
     G.toast('SAVED ' + keys.length + ' (EVERYONE SEES IT)');
   }
   /* after links or assignments change, what a cell resolves to may have changed: forget what we held and look again */
@@ -258,7 +270,7 @@
     if (G.DRAWN['assign/' + src.id] === '@person/' + target.id) { G.toast(src.label + ' WEARS ' + target.label + ' ALREADY'); return; }
     const ok = await G.ask(['ASSIGN ' + src.label.slice(0, 8) + ' TO ' + target.label.slice(0, 8), 'CANCEL'], { x: 8, y: 50, w: 144 });
     if (ok !== 0) return;
-    src.cells.forEach(c => { const k = K(c); if (!G.drawnRows(k)) put(k, rowsOf(G.canvasToGrid(c.raw()))); });   // the pictures must exist as data, so any page can show them
+    src.cells.forEach(c => { const k = K(c); if (!G.drawnRows(k)) put(k, rowsOf(G.canvasToGrid(curCanvas(c)))); });   // the pictures must exist as data, so any page can show them
     put('assign/' + target.id, '@person/' + src.id);
     settle(); G.toast(target.label + ' NOW LOOKS LIKE ' + src.label);
   }
@@ -324,7 +336,12 @@
     while (true) {
       const rows = [['tool', 'TOOL: ' + tool], ['copy', 'COPY FROM...'], ['clear', 'CLEAR ALL'], ['reset', 'RESET TO CODE'], ['share', 'SHARED PICTURE...']];
       if (isPerson(entry)) rows.push(['assign', G.DRAWN['assign/' + entry.id] ? 'WEARS ' + nice(G.DRAWN['assign/' + entry.id]).toUpperCase().slice(0, 11) + '...' : 'ASSIGN CHARACTER...']);
-      rows.push(['nocode', 'USE CODE FOR GOOD'], ['save', 'SAVE ALL CHANGES'], ['list', 'BACK TO LIST'], ['close', 'CLOSE MENU']);
+      const rec = G.DRAWN[cell.key], isP = cell.tpl && G.isPatch(rec);
+      if (cell.tpl && K(cell) === cell.key) {
+        if (isP && G.patchStale(rec, cell.tpl)) rows.push(['refit', 'REFIT PATCH']);
+        if (rec && !isP) rows.push(['topatch', 'MAKE IT A PATCH']);
+      }
+      rows.push(['nocode', isP ? 'CLEAR PATCH' : 'USE CODE FOR GOOD'], ['save', 'SAVE ALL CHANGES'], ['list', 'BACK TO LIST'], ['close', 'CLOSE MENU']);
       const i = await G.ask(rows.map(r => r[1]), { x: 20, y: 8, w: 134, rows: Math.min(rows.length, 10) });
       const id = i < 0 ? 'close' : rows[i][0];
       if (id === 'tool') { tool = tool === 'PEN' ? 'FILL' : tool === 'FILL' ? 'PICK' : 'PEN'; continue; }
@@ -339,6 +356,11 @@
       else if (id === 'reset') { snapshot(); grid = work[K(cell)] = G.canvasToGrid(cell.raw()); touch(K(cell)); G.toast('RESET (SAVE TO KEEP IT)'); }
       else if (id === 'share') { await shareMenu(); continue; }
       else if (id === 'assign') { await assignMenu(entry); continue; }
+      else if (id === 'refit' || id === 'topatch') {
+        const k = K(cell); dirty.delete(k);
+        const pv = G.makePatch(G.canvasToGrid(cell.raw()), grid, cell.tpl);
+        put(cell.key, pv); settle(); G.toast(pv ? (id === 'refit' ? 'PATCH REFITTED' : 'NOW A PATCH') : 'SAME AS THE TEMPLATE');
+      }
       else if (id === 'nocode') { const ok = await G.ask(['YES, DROP DRAWN ONE', 'NO'], { x: 20, y: 40, w: 130 }); if (ok === 0) removeOwn(); }
       else if (id === 'save') save();
       else if (id === 'list') view = 'browse';
@@ -367,7 +389,12 @@
     return true;
   }
   let hinted = false;
-  function open(e) { entry = e; cx = 0; cy = 0; setCell(0); view = 'draw'; if (!hinted) { hinted = true; G.toast('{A} PAINT {B} COLOR {MENU} MENU'); } }
+  function open(e) {
+    entry = e; cx = 0; cy = 0; setCell(0); view = 'draw';
+    const pv = cell.tpl && G.patchOf(cell.key);
+    if (pv && G.patchStale(pv, cell.tpl)) G.toast('TEMPLATE CHANGED SINCE THE PATCH');
+    else if (!hinted) { hinted = true; G.toast('{A} PAINT {B} COLOR {MENU} MENU'); }
+  }
   function browseKey(b) {
     const items = list(), per = COLS * ROWS;
     if (b === 'up') { if (focus === 2) { if (sel >= COLS) sel -= COLS; else focus = 1; } else if (focus === 1) focus = 0; }
