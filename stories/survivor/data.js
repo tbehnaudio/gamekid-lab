@@ -38,7 +38,7 @@
   G.ENCOUNTER = new Set();
   /* for the iso view (src/engine_draw.js): which tiles are things standing on some ground, and which are blocks with height */
   G.STANDING = { t: 'g', b: 'g', B: 'g', O: 'g', m: 'g', A: 'g', P: 's', V: 's', M: 's', F: 's', S: 's', r: 's', f: 'p', X: 'p', D: 'w' };
-  G.BLOCKS = { '#': 12, H: 14 };
+  G.BLOCKS = { '#': { h: 13, side: 'leaves' }, H: { h: 14, side: 'bamboo', top: 'thatch' } };   // thick jungle: a wall of leaves. The shelter: bamboo walls under palm thatch
 
   /* The backpack, worn: a named add-on on the shared person template, so anyone can wear one. All of it shows from
      behind, its side from the side, only the straps from the front. The hero with it on is a style of its own

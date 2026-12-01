@@ -42,6 +42,35 @@
     return id;
   };
 
+  /* ================= MATERIALS: what a surface is made of =================
+     A material says what color each dot of a flat surface is: G.MATERIALS.brick(u, v) with u across (0 to 15,
+     and it repeats) and v down. They are used for the sides and tops of blocks in the iso view (engine_draw.js),
+     and any story may use them or add its own with G.addMaterial('name', (u, v) => color).
+     Light comes from the top left: the engine darkens a whole face that is in shade with G.SHADE (each of the
+     16 colors has a darker partner), so a material is drawn once, as if lit. */
+  G.SHADE = [LV, PW, IN, IN, RB, TL, EM, AM, AM, AY, WN, TL, IN, IN, IN, IN];
+  const mod = (n, m) => ((n % m) + m) % m;
+  const noiseAt = (u, v, s) => { let h = (Math.imul(u | 0, 374761393) + Math.imul(v | 0, 668265263) + Math.imul(s | 0, 1442695041)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  G.MATERIALS = {
+    /* brick: courses four dots high, every other course shifted half a brick, pale mortar */
+    brick: (u, v) => { const row = Math.floor(v / 4), x = mod(u + (row & 1) * 4, 8); return mod(v, 4) === 3 || x === 7 ? CR : (noiseAt(Math.floor((u + (row & 1) * 4) / 8), row, 1) < 0.25 ? RB : PE); },
+    /* stone: big uneven blocks with dark joints and a light upper edge */
+    stone: (u, v) => { const row = Math.floor(v / 5), w = 5 + (row % 3), x = mod(u + row * 3, w); return mod(v, 5) === 4 || x === w - 1 ? IN : (mod(v, 5) === 0 ? CR : (noiseAt(Math.floor((u + row * 3) / w), row, 2) < 0.4 ? PW : LV)); },
+    /* planks: upright boards four dots wide, a dark gap between, a knot here and there */
+    planks: (u, v) => { const x = mod(u, 4); return x === 3 ? IN : (noiseAt(Math.floor(u / 4), Math.floor(v / 3), 3) < 0.12 ? WN : (x === 0 ? BT : AM)); },
+    /* bamboo: round canes side by side, a highlight down each, a joint every few dots */
+    bamboo: (u, v) => { const x = mod(u, 3), cane = Math.floor(u / 3); return mod(v + cane * 2, 6) === 5 ? WN : (x === 0 ? BT : x === 1 ? AM : WN); },
+    /* thatch: layers of palm fronds, each layer ending in a ragged dark fringe */
+    thatch: (u, v) => { const k = mod(v, 5); return k === 4 ? (noiseAt(u, Math.floor(v / 5), 4) < 0.5 ? IN : EM) : (mod(u + Math.floor(v / 5) * 2, 4) === 0 ? MT : (k === 0 ? MT : EM)); },
+    /* leaves: the wall of a thicket. Clumps of leaf, dark gaps between, a few pale leaves catching the light, trunks low down */
+    leaves: (u, v, h) => { if (h && v >= h - 4 && mod(u, 7) === 3) return WN; const n = noiseAt(Math.floor((u + (Math.floor(v / 3) & 1) * 2) / 3), Math.floor(v / 3), 5), f = noiseAt(u, v, 6); return n < 0.22 ? IN : (f < 0.1 ? MT : (n < 0.6 ? EM : TL)); },
+    /* rock: a rough face, light on top, cracks and shadows lower down */
+    rock: (u, v) => { const n = noiseAt(Math.floor(u / 2), Math.floor(v / 2), 7); return v === 0 ? CR : (n < 0.18 ? IN : n < 0.55 ? PW : LV); },
+    /* earth: packed soil with stones in it */
+    earth: (u, v) => { const n = noiseAt(u, v, 8); return v === 0 ? AM : (n < 0.08 ? LV : n < 0.2 ? IN : WN); }
+  };
+  G.addMaterial = (name, fn) => { G.MATERIALS[name] = fn; };
+
   /* ================= PEOPLE (16x16) ================= */
   /* The person painter is now the PERSON template in src/templates.js (one look: the detailed one). */
   let spriteCache = {};

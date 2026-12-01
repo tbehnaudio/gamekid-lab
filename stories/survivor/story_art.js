@@ -22,12 +22,17 @@
   TP['o'] = p => { base(p, PE); p.disc(0, 4, 4, EM); p.disc(0, 12, 4, EM); p.disc(15, 4, 4, EM); p.disc(15, 12, 4, EM); p.px(7, 6, AM); p.px(9, 11, AM); };   // a gap pushed through the bushes
   TP['O'] = p => { grass(p); p.rect(6, 8, 5, 8, WN); p.rect(7, 8, 1, 8, AM); p.disc(8, 5, 7, IN); p.disc(8, 5, 6, TL); p.disc(6, 4, 3, EM); p.disc(11, 6, 2, EM); p.px(4, 7, AM); p.px(12, 3, AM); };   // the old tree
   TP['m'] = p => { grass(p); [3, 7, 11].forEach((x, i) => { p.rect(x, 1 + i, 2, 15 - i, IN); p.rect(x, 1 + i, 1, 15 - i, MT); [4, 9, 13].forEach(y => p.rect(x, y, 2, 1, EM)); p.rect(x + 2, 3 + i * 2, 3, 1, EM); }); };   // bamboo
-  TP['P'] = p => { sand(p); p.rect(5, 14, 7, 1, PE);                                                                                                  // a palm with coconuts
-    p.rect(7, 7, 3, 9, IN); p.rect(8, 7, 1, 9, WN); p.px(8, 9, AM); p.px(8, 12, AM);                                                                    // trunk
-    [[5, 1, 6, 5], [2, 3, 5, 3], [9, 3, 5, 3], [0, 5, 3, 3], [13, 5, 3, 3], [1, 8, 2, 2], [13, 8, 2, 2]].forEach(([x, y, w, h]) => p.rect(x, y, w, h, IN));   // fronds, outlined
-    [[6, 2, 4, 3], [3, 4, 4, 1], [9, 4, 4, 1], [1, 6, 2, 1], [13, 6, 2, 1], [1, 8, 1, 1], [14, 8, 1, 1]].forEach(([x, y, w, h]) => p.rect(x, y, w, h, EM));
-    p.px(7, 3, MT); p.px(4, 4, MT); p.px(11, 4, MT);
-    p.rect(6, 6, 2, 2, WN); p.rect(9, 6, 2, 2, WN); p.px(6, 6, AM); p.px(9, 6, AM); };
+  TP['P'] = p => { sand(p); p.rect(5, 15, 7, 1, PE);                                                                                                  // a coconut palm: a leaning trunk, fronds arching out and drooping, nuts under the crown
+    [[8, 5], [8, 6], [8, 7], [9, 8], [9, 9], [9, 10], [8, 11], [8, 12], [7, 13], [7, 14]].forEach(([x, y], i) => { p.rect(x, y, 2, 1, WN); p.px(x, y, AM); if (i % 3 === 2) p.px(x + 1, y, IN); });   // trunk, with ring marks
+    const frond = (pts, tip) => { pts.forEach(([x, y], i) => { p.px(x, y, i < 2 ? MT : EM); p.px(x, y + 1, i === pts.length - 1 ? TL : EM); }); p.px(tip[0], tip[1], IN); };
+    frond([[7, 3], [6, 2], [5, 2], [4, 2], [3, 3], [2, 4], [1, 5], [1, 6]], [1, 8]);                 // out to the left, drooping
+    frond([[9, 3], [10, 2], [11, 2], [12, 2], [13, 3], [14, 4], [15, 5], [15, 6]], [15, 8]);         // out to the right, drooping
+    frond([[7, 2], [6, 1], [5, 0], [4, 0], [3, 0]], [2, 1]);                                         // up and left
+    frond([[9, 2], [10, 1], [11, 0], [12, 0], [13, 0]], [14, 1]);                                    // up and right
+    frond([[6, 4], [5, 5], [4, 6], [4, 7], [3, 8]], [3, 10]);                                        // low on the left
+    frond([[10, 4], [11, 5], [12, 6], [12, 7], [13, 8]], [13, 10]);                                  // low on the right
+    p.rect(8, 0, 1, 3, EM); p.px(8, 0, MT); p.rect(7, 3, 3, 2, IN); p.px(8, 3, EM);                   // the top frond, and the heart of the crown
+    p.rect(6, 5, 2, 2, WN); p.px(6, 5, AM); p.rect(10, 5, 2, 2, WN); p.px(10, 5, AM); p.px(9, 6, IN); };   // coconuts
   TP['e'] = p => { base(p, PE); [[4, 5], [11, 8], [2, 12], [13, 2]].forEach(([x, y]) => p.px(x, y, AM)); p.rect(7, 11, 2, 1, BT); };                   // wet sand at the water's edge
   /* THE SEA. From the shore out: foam, clear shallows, a teal lagoon with reef in it, a line of breakers, deep water.
      Every sea tile has two pictures (WAVE 0 and 1) and the game flips between them, so the water moves a little. */

@@ -91,7 +91,8 @@
      What a story may add, so the iso view has depth (both are optional; without them every tile lies flat):
        G.STANDING = { t: 'g', P: 's' }   tile 't' is a thing that stands up (a tree) on ground 'g'. The engine lays
                                          the ground as a diamond and stands the thing on it, cut out of its picture.
-       G.BLOCKS   = { '#': 10 }          tile '#' is a solid block 10 dots high (a wall, thick jungle).
+       G.BLOCKS   = { '#': 10 }          tile '#' is a solid block 10 dots high (a wall, thick jungle). Or say what
+                                         it is made of: { h: 14, side: 'bamboo', top: 'thatch' } (materials: src/gfx.js).
      People and tall things are drawn from the back of the view to the front, so you walk behind a tree.
 
      For story code that draws on the world:  G.at(tx, ty)  is where a 16 by 16 picture standing on that tile goes
@@ -127,21 +128,34 @@
     for (let i = 0; i < a.length; i += 4) if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2]) { o[i] = a[i]; o[i + 1] = a[i + 1]; o[i + 2] = a[i + 2]; o[i + 3] = 255; }
     s.x.putImageData(out, 0, 0); CUT.set(src, { base, c: s.c }); return s.c;
   }
-  function block(src, h) {                                 // a tile raised into a block: its picture on top, two shaded sides below
-    let m = BLK.get(src); if (m && m.h === h) return m.c;
-    const top = diamond(src), s = G.makeCanvas(32, 16 + h), t = dots(top), out = s.x.createImageData(32, 16 + h), o = out.data;
-    const ink = G.PAL[3], ir = parseInt(ink.substr(1, 2), 16), ig = parseInt(ink.substr(3, 2), 16), ib = parseInt(ink.substr(5, 2), 16);
+  /* a tile raised into a block. spec is a height, or { h, side, top }: side and top name a material (src/gfx.js,
+     G.MATERIALS: brick, stone, planks, bamboo, thatch, leaves, rock, earth). Without a material the sides take the
+     color of the block's own edge. The left side is lit; the right side is in shade (G.SHADE). */
+  let PALRGB = null;
+  function block(src, spec) {
+    const h = typeof spec === 'number' ? spec : spec.h, side = spec.side && G.MATERIALS[spec.side], topM = spec.top && G.MATERIALS[spec.top];
+    let m = BLK.get(src); if (m && m.spec === spec) return m.c;
+    if (!PALRGB) PALRGB = G.PAL.map(c => [parseInt(c.substr(1, 2), 16), parseInt(c.substr(3, 2), 16), parseInt(c.substr(5, 2), 16)]);
+    const near = (r, g, b) => { let best = 0, d = 1e9; PALRGB.forEach((q, i) => { const e = (q[0] - r) * (q[0] - r) + (q[1] - g) * (q[1] - g) + (q[2] - b) * (q[2] - b); if (e < d) { d = e; best = i; } }); return best; };
+    let topPic = src;
+    if (topM) { const t = G.makeCanvas(16, 16); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) t.p.px(x, y, topM(x, y, 16)); topPic = t.c; }
+    const top = topM ? diamondOf(topPic) : diamond(src), s = G.makeCanvas(32, 16 + h), t = dots(top), out = s.x.createImageData(32, 16 + h), o = out.data;
+    const put = (j, c) => { const q = PALRGB[c]; o[j] = q[0]; o[j + 1] = q[1]; o[j + 2] = q[2]; o[j + 3] = 255; };
     for (let dx = 0; dx < 32; dx++) {
       const edge = dx < 16 ? 8 + Math.floor(dx / 2) : 15 - Math.floor((dx - 16) / 2);       // the lowest dot of the top in this column
-      const k = (edge * 32 + dx) * 4;
+      const k = (edge * 32 + dx) * 4, own = near(t[k], t[k + 1], t[k + 2]), lit = dx < 16, u = lit ? dx : dx - 16;
       for (let y = 0; y <= edge; y++) { const i = (y * 32 + dx) * 4; if (t[i + 3]) { o[i] = t[i]; o[i + 1] = t[i + 1]; o[i + 2] = t[i + 2]; o[i + 3] = 255; } }
-      for (let y = edge + 1; y <= edge + h; y++) {                                             // the side: the edge color, darkened with a weave of ink (more on the right)
-        const j = (y * 32 + dx) * 4, dark = dx < 16 ? ((dx + y) % 3 === 0) : ((dx + y) % 2 === 0), last = y === edge + h;
-        o[j] = dark || last ? ir : t[k]; o[j + 1] = dark || last ? ig : t[k + 1]; o[j + 2] = dark || last ? ib : t[k + 2]; o[j + 3] = t[k + 3] ? 255 : 0;
+      for (let v = 0; v < h; v++) {                                                            // the side, one column of it
+        let c = side ? side(u, v, h) : own;
+        if (!lit) c = G.SHADE[c];
+        if (v === h - 1 || (dx === 0 || dx === 31) ) c = 3;                                    // a dark line where it meets the ground, and at the outer corners
+        put(((edge + 1 + v) * 32 + dx) * 4, c);
       }
     }
-    s.x.putImageData(out, 0, 0); BLK.set(src, { h, c: s.c }); return s.c;
+    for (let v = 0; v < h; v++) { put(((16 + v) * 32 + 15) * 4, 3); }                           // the near corner, where the two sides meet
+    s.x.putImageData(out, 0, 0); BLK.set(src, { spec, c: s.c }); return s.c;
   }
+  const diamondOf = c => diamond(c);
   function drawWorldIso() {
     const m = G.map, P = G.player, ctx = G.ctx;
     if (G.story.holding) P.holding = G.story.holding();
@@ -155,7 +169,7 @@
       const sx = isoX(tx, ty) - cx, sy = isoY(tx, ty) - cy;
       if (sx < -34 || sx > 194 || sy < -30 || sy > 176) continue;
       const pic = G.tiles[t] || G.tiles['.'], h = BLOCK[t], base = STAND[t] != null && G.tiles[STAND[t]];
-      if (h) tall.push({ d: tx + ty, k: 0, draw: () => ctx.drawImage(block(pic, h), sx - 16, sy - h) });
+      if (h) { const bh = typeof h === 'number' ? h : h.h; tall.push({ d: tx + ty, k: 0, draw: () => ctx.drawImage(block(pic, h), sx - 16, sy - bh) }); }
       else {
         ctx.drawImage(diamond(base || pic), sx - 16, sy);
         if (base) tall.push({ d: tx + ty, k: 1, draw: () => ctx.drawImage(cutout(pic, base), sx - 8, sy - 4) });
