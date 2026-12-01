@@ -254,6 +254,24 @@ Jonathan Edwards on Genesis 6:22 ([text](https://ccel.org/e/edwards/sermons/mann
 Baptist sermons on 6:13-22 read for emphasis only, not quoted ([Gold Country Baptist](https://sermons.logos.com/sermons/94220-34-moses-noah-ark-jesus),
 [The Duty of Noah](https://sermons.logos.com/sermons/363314-the-duty-of-noah)).
 
+### 10b. The mocking crowd, and why nobody else boarded (checked 2026-12-01, Tom asked)
+
+- **No Bible text shows anyone mocking Noah.** Not Genesis, and not the New Testament passages that look back
+  (Matthew 24:37-39, Luke 17:26-27, Hebrews 11:7, 1 Peter 3:20, 2 Peter 2:5).
+- **Where the mockery comes from:** Jewish tradition written down later. The Talmud (Sanhedrin 108a-b) has Noah
+  rebuking his generation and being treated with contempt, with people asking the old man why he is building.
+  Sermons and children's Bibles carry it on.
+- **Why nobody else boarded, by the text:** God names who enters (6:18, 7:1: Noah and his household, because Noah
+  is found righteous). The text records no invitation to others and no refusal. Jesus' picture is of people
+  carrying on with ordinary life, unaware until the flood came (Matthew 24:38-39). 1 Peter 3:20 calls them
+  disobedient while God waited patiently as the ark was built. God shuts the door (7:16).
+- **So:** "they did not believe him and laughed" is a fair reading between the lines, not a statement of the text.
+- **Decision (Tom):** onlookers are in Chapter 2, lightly, as adaptation. Their lines carry no verse reference.
+
+Sources: [Sanhedrin 108b, English](https://relrace.univ-lemans.fr/items/show/113);
+[Jewish Encyclopedia, Noah](https://www.jewishencyclopedia.com/articles/11571);
+[cross references for Genesis 7:7](https://bible.knowing-jesus.com/Genesis/7/7/cross-references/type/nasb).
+
 ## Sources
 
 Catholic

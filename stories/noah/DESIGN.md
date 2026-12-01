@@ -88,3 +88,4 @@ Immersive and accurate, but personal, simple and unique.
 - 2026-11-30: People here are drawn with a rounder head and a neck (Tom): `S.boxLook` in `story_hooks.js`; the switches are in the shared person template.
 - 2026-11-30: The men wear a straight, angular robe; the women keep the full one (Tom). `robe` and `robed` in `data.js`.
 - 2026-12-01: Chapter 2 begun with the method (Tom): research first (`RESEARCH.md`, section 10: what Genesis 6:14-16 and 6:22 say, and how they are taught), then a build plan (`CHAPTER_GOALS.md`, "Chapter 2 build plan"), waiting for Tom's yes before any of it is built.
+- 2026-12-01: Chapter 2 has onlookers who question and scoff, lightly (Tom). This is tradition, not Genesis, so their lines carry no verse reference (`RESEARCH.md`, 10b). Fun comes first in the chapter: every job is hands-on, and a dull job gets cut or merged.
