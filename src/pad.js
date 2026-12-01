@@ -172,7 +172,7 @@
     (FOUR ? '<div class="gk-c gk-btn gk-round" data-k="b2">B2</div><div class="gk-c gk-btn gk-round" data-k="a2">A2</div>' : '') +
     '<div class="gk-c gk-btn gk-pill" data-k="start">MENU</div>' +
     '<div id="gk-gear" title="Arrange the controls">&#9881;</div>' +
-    '<div id="gk-bar"><span>Drag to move</span><b data-do="smaller">&minus;</b><b data-do="bigger">+</b><b data-do="pos">POS</b><b data-do="case">CASE</b><b data-do="reset">RESET</b><b data-do="done">DONE</b></div>';
+    '<div id="gk-bar"><span>Drag to move</span><b data-do="smaller">&minus;</b><b data-do="bigger">+</b><b data-do="pos">POS</b><b data-do="top">TOP</b><b data-do="case">CASE</b><b data-do="reset">RESET</b><b data-do="done">DONE</b></div>';
   document.body.appendChild(pad);
   const ctl = {}; pad.querySelectorAll('[data-k]').forEach(el => { ctl[el.getAttribute('data-k')] = el; });
   /* the case: 'lime' (solid) or 'clear' (see-through purple). The player picks it with CASE in the arrange bar; it is kept on the device. */
@@ -192,18 +192,29 @@
   const POS_KEY = 'gamekid-lab-tools-pos', POSES = ['right', 'left', 'bottom'];
   let toolsPos = 'right'; try { const q = localStorage.getItem(POS_KEY); if (POSES.indexOf(q) >= 0) toolsPos = q; } catch (e) { /* keep right */ }
   const root = document.documentElement;
+  /* THE TOP GAP (upright only). A phone's top edge is not all usable: the clock and the camera sit there, and an iPhone also
+     blurs a band of whatever is drawn just under them. So the screen starts a little way down, and nothing of the game is
+     under that band. The gap is the phone's own safe-area inset plus a size the player picks with TOP in the arrange bar
+     (kept on the device). On an iPhone it starts at 36 dots, which clears the blur; elsewhere at none. */
+  const TOP_KEY = 'gamekid-lab-top-gap', TOPS = [0, 20, 36, 52];
+  const iPhone = /iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  let topGap = iPhone ? 36 : 0; try { const q = localStorage.getItem(TOP_KEY); if (q != null && TOPS.indexOf(+q) >= 0) topGap = +q; } catch (e) { /* keep the default */ }
+  const probe = document.createElement('div'); probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px)';
+  document.body.appendChild(probe);
+  const safeTop = () => parseFloat(getComputedStyle(probe).paddingTop) || 0;
   let spaces = {};                                     // the free spaces as they are now: { one } upright, { l, r } sideways
   const spaceOf = q => spaces[q.p || 'one'] || spaces.one || spaces.r;
   function layout() {
     const W = innerWidth, H = innerHeight, m = mode();
     let w, h;
-    if (m === 'portrait') { w = W; h = w * G.H / G.W; if (h > H * 0.56) { h = H * 0.56; w = h * G.W / G.H; } }
+    const gap = m === 'portrait' ? Math.round(topGap + safeTop()) : 0;                 // room left above the screen (see THE TOP GAP)
+    if (m === 'portrait') { w = W; h = w * G.H / G.W; if (h > (H - gap) * 0.56) { h = (H - gap) * 0.56; w = h * G.W / G.H; } }
     else { h = H; w = h * G.W / G.H; if (w > W * 0.62) { w = W * 0.62; h = w * G.H / G.W; } }
-    cv.style.width = Math.floor(w) + 'px'; cv.style.height = Math.floor(h) + 'px';
+    cv.style.width = Math.floor(w) + 'px'; cv.style.height = Math.floor(h) + 'px'; cv.style.marginTop = gap + 'px';
     document.body.style.justifyContent = m === 'portrait' ? 'flex-start' : 'center';
     let tp = toolsPos;                                 // where the corner buttons really go this time
     if (m === 'portrait') {                          // the CLIP, PIC and gear buttons keep a strip: down the right edge, down the left edge, or along the bottom
-      const y0 = Math.floor(h) + 12, bot = toolsPos === 'bottom' ? 44 : 0, sw = toolsPos === 'bottom' ? W : W - 46, sh = Math.max(60, H - y0 - bot);
+      const y0 = gap + Math.floor(h) + 12, bot = toolsPos === 'bottom' ? 44 : 0, sw = toolsPos === 'bottom' ? W : W - 46, sh = Math.max(60, H - y0 - bot);
       spaces = { one: { x: toolsPos === 'left' ? 46 : 0, y: y0, w: sw, h: sh, u: Math.min(sw, sh / 0.86) } };
     } else {
       const pw = Math.max(60, (W - Math.floor(w)) / 2 - 10); const u = Math.min(pw, H * 0.447, (pw - 50) / 0.62);
@@ -459,6 +470,7 @@
     e.preventDefault();
     const m = mode();
     if (act === 'done') return setEditing(false);
+    if (act === 'top') { topGap = TOPS[(TOPS.indexOf(topGap) + 1) % TOPS.length]; try { localStorage.setItem(TOP_KEY, String(topGap)); } catch (e) { /* fine */ } e.target.textContent = 'TOP: ' + topGap; layout(); return; }
     if (act === 'pos') { toolsPos = POSES[(POSES.indexOf(toolsPos) + 1) % POSES.length]; try { localStorage.setItem(POS_KEY, toolsPos); } catch (e) { /* fine */ } e.target.textContent = 'POS: ' + toolsPos.toUpperCase(); layout(); return; }
     if (act === 'case') return setCase(CASES[(CASES.indexOf(caseNow) + 1) % CASES.length]);
     if (act === 'reset') layouts[m] = clone(DEFAULTS[m]);
@@ -467,5 +479,6 @@
   });
 
   document.querySelector('#gk-bar [data-do=pos]').textContent = 'POS: ' + toolsPos.toUpperCase();
+  document.querySelector('#gk-bar [data-do=top]').textContent = 'TOP: ' + topGap;
   G.pad = { layouts: () => clone(layouts), editing: () => editing, layout, setCase, caseNow: () => caseNow };
 })();
