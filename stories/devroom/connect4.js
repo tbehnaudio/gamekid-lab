@@ -129,5 +129,5 @@
     G.textCenter('{B} = LEAVE (KEEPS YOUR SEAT)', 134, C.PW, 1);
   });
 
-  G.OBJECTS['club:10,6'] = table;
+  G.TILE_OBJECTS = G.TILE_OBJECTS || {}; G.TILE_OBJECTS.T = table;
 })();

@@ -144,11 +144,14 @@
     const P = G.player, [dx, dy] = DIRS[P.dir], x = P.tx + dx, y = P.ty + dy;
     const n = npcAt(x, y);
     if (n && n.talk) { n.dir = OPP[P.dir]; G.audio.sfx('select'); await n.talk(); return; }
-    const o = G.OBJECTS[G.mapId + ':' + x + ',' + y];
+    /* a thing that happens at a spot (G.OBJECTS) or, for things that belong to a TILE and travel with it when the Map Table moves it, by tile (G.TILE_OBJECTS) */
+    const o = G.OBJECTS[G.mapId + ':' + x + ',' + y] || (G.TILE_OBJECTS && G.TILE_OBJECTS[G.map.t[y] && G.map.t[y][x]]);
     if (o) { G.audio.sfx('select'); await o(); }
   }
 
 
+  /* where is this tile on the current map? (first match, or null) */
+  G.findTile = (ch, id) => { const m = id ? G.maps[id] : G.map; if (m) for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (m.t[y][x] === ch) return { x, y }; return null; };
   G.setupWorld = setupWorld;
   G.loadMap = loadMap;
   G.stepEnt = stepEnt;

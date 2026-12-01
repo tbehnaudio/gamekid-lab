@@ -38,10 +38,11 @@
 
   /* ---- stations ---- */
   const STATIONS = {
-    sprites: { name: 'THE EASEL', job: 'drawing sprites', at: [[3, 3]] },
-    piano:   { name: 'THE PIANO', job: 'music',         at: [[17, 3], [18, 3]] },
-    stories: { name: 'STORY DESK', job: 'editing stories', at: [[3, 6]] },
-    maps:    { name: 'MAP TABLE', job: 'editing maps', at: [[17, 6], [18, 6]] }
+    sprites: { name: 'THE EASEL', job: 'drawing sprites', tile: 'E' },
+    piano:   { name: 'THE PIANO', job: 'music',         tile: 'P' },
+    stories: { name: 'STORY DESK', job: 'editing stories', tile: 'W' },
+    maps:    { name: 'MAP TABLE', job: 'editing maps', tile: 'Z' }
+    // a station belongs to its TILE, not to a spot: move the tile on the Map Table and the station goes with it
   };
   G.STATIONS = STATIONS;
   const room = () => G.dev.room;
@@ -62,11 +63,16 @@
       else { await room().claim(id).catch(() => {}); G.toast('YOU HOLD ' + st.name); }
     }
   }
-  STATIONS.sprites.at.forEach(([x, y]) => { G.OBJECTS['club:' + x + ',' + y] = () => station('sprites', () => G.editor.run()); });
-  G.OBJECTS['club:7,1'] = lookMaker;                          // the mirror is personal, so no "working here" sign
-  STATIONS.stories.at.forEach(([x, y]) => { G.OBJECTS['club:' + x + ',' + y] = () => station('stories', () => G.storyEditor.run()); });
-  STATIONS.maps.at.forEach(([x, y]) => { G.OBJECTS['club:' + x + ',' + y] = () => station('maps', () => G.mapTable.run()); });
-  STATIONS.piano.at.forEach(([x, y]) => { G.OBJECTS['club:' + x + ',' + y] = () => station('piano', playPiano); });
+  /* what each furniture tile does, by tile character (src/engine_world.js, G.TILE_OBJECTS). The Map Table can move any of these. */
+  G.TILE_OBJECTS = G.TILE_OBJECTS || {};
+  G.TILE_OBJECTS.E = () => station('sprites', () => G.editor.run());
+  G.TILE_OBJECTS.W = () => station('stories', () => G.storyEditor.run());
+  G.TILE_OBJECTS.Z = G.TILE_OBJECTS.z = () => station('maps', () => G.mapTable.run());
+  G.TILE_OBJECTS.P = () => station('piano', playPiano);
+  G.TILE_OBJECTS.M = lookMaker;                                // the mirror is personal, so no "working here" sign
+  /* two-tile pieces move as one (the Map Table lifts them together). Each is rows of tile characters. */
+  G.TILE_PIECES = [['PP'], ['Zz'], ['SS']];
+  G.TILE_MOVABLE = 'Y';                                        // plain furniture with no action (the plants) can be moved too
 
   /* ---- the mirror (on the north wall): change how you look; everyone sees it at once ---- */
   const nameOf = c => (G.LOOK_COLORS.find(q => q[1] === c) || ['?'])[0];
@@ -138,7 +144,7 @@
   });
 
   /* ---- notice board and log desk ---- */
-  G.OBJECTS['club:10,1'] = async () => {
+  G.TILE_OBJECTS.N = async () => {
     const R = room(), lines = ['IN THE ROOM NOW:'];
     const names = R.onlineNames(); lines.push(names.length ? names.join(', ') : 'nobody else');
     lines.push('', 'WORKING AT:');
@@ -146,13 +152,13 @@
     lines.push('', 'Stations are polite signs. Stand at one, press {A}, pick WORK HERE.');
     await G.panel('NOTICE BOARD', lines.join('\n'));
   };
-  G.OBJECTS['club:10,9'] = async () => {
+  G.TILE_OBJECTS.D = async () => {
     const R = room(), last = R.chat.slice(-14).map(m => m.n + ': ' + m.m);
     G.dev.focusChat();
     await G.panel('THE LOG', last.length ? last.join('\n') : 'Nothing written yet. Type in the box under the screen and press ENTER.');
   };
-  [[2, 9], [3, 9], [18, 9], [19, 9]].forEach(([x, y]) => { G.OBJECTS['club:' + x + ',' + y] = () => say('A sofa. Somebody has left a dent in it.'); });
-  G.OBJECTS['club:10,13'] = () => say('The door out. Nothing out there yet.');
-  [[5, 1], [15, 1]].forEach(([x, y]) => { G.OBJECTS['club:' + x + ',' + y] = () => say('Rain, or just somebody else\'s weather.'); });
-  [2, 8, 13, 19].forEach(x => { G.OBJECTS['club:' + x + ',1'] = () => say('Books about games. Half of them are blank so far.'); });
+  G.TILE_OBJECTS.S = () => say('A sofa. Somebody has left a dent in it.');
+  G.TILE_OBJECTS.O = () => say('The door out. Nothing out there yet.');
+  G.TILE_OBJECTS.V = () => say('Rain, or just somebody else\'s weather.');
+  G.TILE_OBJECTS.K = () => say('Books about games. Half of them are blank so far.');
 })();
