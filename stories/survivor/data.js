@@ -258,7 +258,7 @@
      server, the two pages talk inside one browser: the crew's list is kept in the browser's storage, and a
      message tells the other page to look again. The game tells the crew view where the hero is. */
   const CREW_KEY = 'survivor-crew-v1';
-  let crew = { things: [] }, lastSent = '';
+  let crew = { things: [] }, lastSent = '', joining = null;
   const chan = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('survivor-island') : null;
   function crewLoad() {
     try { const c = JSON.parse(localStorage.getItem(CREW_KEY) || 'null'); crew = (c && Array.isArray(c.things)) ? c : { things: [] }; } catch (e) { crew = { things: [] }; }
@@ -274,11 +274,17 @@
       if (G.maps && G.S) G.syncIsland();
     }
     else if (d.t === 'hello') lastSent = '';                     // a crew view has just opened: tell it where the hero is
-    else if (d.t === 'goto' && ISLAND.go) ISLAND.go(d.to);       // the host moves the player: to camp, or out to the big island
+    else if (d.t === 'goto' && ISLAND.go) ISLAND.go(d.to);
+    else if (d.t === 'join') joining = { me: d.me || null };     // the host began a season, or the player picked who to be: step in as them (done when the game is free)       // the host moves the player: to camp, or out to the big island
   };
   G.overlays.push(function tellCrew() {                          // draws nothing: it reports the hero's place whenever it changes
     if (G.state.scene !== 'world' || !G.player || !G.map || !G.S) return;
     if (G.wokeOnMat) { G.wokeOnMat = false; G.toast('YOU WAKE ON YOUR MAT'); }
+    if (joining && !G.busy && !G.dlg) {                          // become a cast member: their look and buff, set down at their tribe's camp
+      const me = joining.me, was = F().me; joining = null; F().me = me ? { id: me.id, name: me.name, tribe: me.tribe, look: me.look, buff: me.buff } : null;
+      if (me && me.at && ISLAND.go && (!was || was.id !== me.id || was.tribe !== me.tribe)) ISLAND.go(me.at, 'YOU ARE ' + me.name + ' OF ' + me.tribe);
+      wear(); lastSent = ''; if (G.autosave) G.autosave();
+    }
     if (!chan) return;
     const P = G.player, f = F();
     const out = G.map.world ? { x: G.map.world.x0 + P.tx + P.mx, y: G.map.world.y0 + P.ty + P.my } : null;   // out on the big island: the place in whole-island tiles
@@ -301,7 +307,18 @@
     await say('Something drops out!');
   }
   const search = (x, y, word, nothing) => { const c = crewAt(G.mapId, x, y); return work(x, y, hidden(c) ? (c.need || 3) : 3, word, () => hidden(c) ? reveal(c, x, y) : nothing()); };
-  function wear() { if (G.player) G.player.style = G.STYLES[(F().packAt ? 'you' : 'you_pack') + (F().boat ? '_boat' : '')]; }
+  /* A cast member's look (season.js): the shared person, in their own hair, skin and shirt, with their tribe's buff.
+     Each look is a style of its own, so the sprite store keeps them apart. The host page uses this too. */
+  G.survivorLook = function (look, buff, pack, boat) {
+    const id = 'cast_' + [look.hair, look.hairStyle, look.skin, look.cloth, buff, pack ? 1 : 0, boat ? 1 : 0].join('_');
+    if (!G.STYLES[id]) G.STYLES[id] = Object.assign({}, G.STYLES.you, { id, hair: look.hair, hairStyle: look.hairStyle, skin: look.skin, cloth: look.cloth, addons: [['buff', buff]].concat(pack ? ['backpack'] : [], boat ? ['boat'] : []) });
+    return G.STYLES[id];
+  };
+  function wear() {                                              // the hero's look: who he is this season (if the host has begun one), his backpack, the boat
+    if (!G.player) return;
+    const f = F(), me = f.me;
+    G.player.style = me ? G.survivorLook(me.look, me.buff, !f.packAt, !!f.boat) : G.STYLES[(f.packAt ? 'you' : 'you_pack') + (f.boat ? '_boat' : '')];
+  }
   G.survivorWear = wear;                                         // world.js calls this when he gets into or out of the boat   // the backpack shows on your back while you have it
 
   /* a thing drops from x,y (a tree, say), falls to clear ground close by, bounces and lies there */

@@ -483,6 +483,58 @@ inside out: water is open, everything else is shut. The boat is an add-on drawn 
 Tavua to Mana 3:27. Tavua to Yadua 1:54. Tavua to Yanuya 1:39. Tavua to Monuriki 3:13. Mana to Yadua 3:10.
 Monuriki to Monu 0:29. Monu to Yanuya 0:29. Mana to Monuriki 6:10. (From `set_game.json`, sea gaps.)
 
+## The host demo loop (Tom, 2026-12-01)
+
+**What Tom asked for:** the host sets up a season on his phone (rules, cast, tribes, schedule), presses one button,
+and every player appears at their tribe's camp. He sees them all. We join as one of them on the Player side.
+There is no server yet: this is **workflow and loop simulation**, all on one device.
+
+**Tom's rules for it:**
+- The host must feel like an actual host running the show, in control.
+- **Keep it simple. Strip things down.** If something does not help the host run the show, leave it off his screen.
+- Simulated things get one small quiet label. Never imply a real server or a real Discord call exists.
+- **Rules: only the most common choices, five to ten.** No "all rules" list. The full rulebook stays in this file.
+  If the host asks "what about this?", the answer is that we can add anything.
+- The boat is fine as it is: it is for Tom and the host in demo mode.
+
+**Built (jobs 1 to 3):**
+- **The Season tab** is the first thing on the host page. Three steps, then one button.
+  1. **Rules.** Eight choices, each one line: hidden immunity idols, advantages, Shot in the Dark, tribe swap,
+     journeys, auction, fire-making at the final four, how many reach the end. *(Claude picked them: they are the
+     ones that change how a season plays. The list is in `season.js`; one more rule is one more line there.)*
+  2. **Cast and tribes.** The ledger: for each player an avatar (tap to change the look), the player name, the
+     real name, a Discord name, and the tribe. 18 players in three tribes to start; both numbers change. Each tribe
+     has a name, a buff color and a camp beach on the real set. Shuffle deals everyone out evenly.
+  3. **Schedule.** The builder that was already there. If the host skips it, BEGIN lays one out.
+- **BEGIN** keeps the season on this device. Every cast member stands at their tribe's camp beach in their buff
+  and moves about a little. Far out, the host's map shows one badge for each tribe; close in, every player. Tap a
+  player: avatar, player name, real name, Discord name, tribe, what they hold.
+- **Join:** a picker beside the Player and Host buttons says which cast member the Player side is. The game's hero
+  takes their look and buff and is set down at their camp. The host sees them among the others.
+- The sample cast is made-up people, so the screens are never empty. The host types over any of it.
+
+**Changes to what was there:**
+- The Cast tab became the Season tab. The three pretend players (Maya, Dev, Lu, in the old camp rooms) are only
+  shown before a season begins.
+- Five rules used to be asked on the schedule step (swap, journeys, auction, fire-making, how many reach the end).
+  They are now asked once, on the Rules step, and the schedule follows them.
+- Earlier decision: "production runs it from Discord". Now the host will run calls from our own screen and
+  Discord stays the plumbing behind it. A small shift, noted here; the Discord controls are job 4.
+
+**Not built yet (jobs 4 and on):** gather and release, cut scenes on the host's word, record, the Discord controls.
+In the Player's own view he does not yet see the other players at his camp; they are on the host's map only.
+Nothing a rule switch says is enforced by the game yet: the switches are recorded, not played.
+
+**Security, a note from Tom to Claude (not for the host's screen):** the real game must be fair. Players must not
+be able to hack it or game the system. How the real game would do it *(Claude's note; none of it exists yet)*:
+- The server decides everything. A phone only asks ("I shake this bush") and is told what happened.
+- A hidden thing is never sent to a phone until that player has found it. Other players' places are sent only
+  when that player could see them.
+- Votes, idols and advantages are checked and counted on the server, and every action is written to a log the
+  host can read.
+- Today the opposite is true: everything is kept in the browser on one device, where anyone could change it.
+  That is fine for a demo and must not ship.
+
 ## Tom's idea: a true isometric version (2026-12-01; an idea, not a decision)
 
 Tom's words, in short:
@@ -1200,3 +1252,8 @@ works as a piece by itself.
   conflicts with "every trip is by boat, from the landing" and with boundaries that say "reached only by boat";
   suggested fit is free boat for Tom and the host, production's boat for real players (not built). A proposal
   for hills in top-down is written down, not built. Branch `tom/survivor-main-set`.
+- 2026-12-01: **The host demo loop, jobs 1 to 3** (see "The host demo loop"). A Season tab on the host page: eight
+  rules, the cast ledger and tribes, the schedule, then BEGIN. The cast stands at its camps on the real set; the
+  Player side joins as one of them. All simulated on one device, with one quiet label. Tom: keep it simple; only
+  the most common rules on screen; security is a design note, not a screen. New file `season.js`. Branch
+  `tom/survivor-host-loop`.

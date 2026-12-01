@@ -20,7 +20,7 @@
          nuts: coconuts shaken from each palm. ground: what lies on the ground, [{ map, x, y, item }].
          matAt: where your sleeping mat lies in camp { x, y }, or null. advantage, moreIdols, notes: what you
          have found that the crew hid. */
-      flags: { mail: false, opening: false, idol: 0, idolAt: null, packAt: null, coconut: 0, bamboo: 0, nuts: {}, ground: [], matAt: null, advantage: 0, moreIdols: 0, notes: [], finds: [], seenIsland: false, view: 'top', worldAt: null, boat: false },
+      flags: { mail: false, opening: false, idol: 0, idolAt: null, packAt: null, coconut: 0, bamboo: 0, nuts: {}, ground: [], matAt: null, advantage: 0, moreIdols: 0, notes: [], finds: [], seenIsland: false, view: 'top', worldAt: null, boat: false, me: null },
       journal: [], found: []
     };
     if (on) save.flags.worldAt = on.at;

@@ -310,6 +310,7 @@
   G.islandGate = () => GATE;
   G.islandZone = zoneOf;                           // the name of the place at a tile (tools and tests)
   G.islandEntry = () => { if (!GATE) GATE = findGate(); const e = entry(); return { map: e.id, x: e.x, y: e.y, at: { x: GATE.x - 1, y: GATE.y } }; };   // where a game on the real set begins
+  G.islandBeach = name => { const b = SET && SET.boat.find(q => q.name === name); return b ? beachNear(b) : null; };   // the sand of a named beach on the real set (where a tribe's camp is)
   G.islandGround = ground;                         // any one tile, by its place on the whole island (tools and tests)
   G.islandMake = make;                             // one room of the island, by block number, for the crew's map
   G.islandChart = CHART;
@@ -331,7 +332,8 @@
        - the boat is an add-on drawn round the hero (data.js), like the backpack.
        - it goes at a run. Faster would need a change in the engine's pace table (see DESIGN.md, "The boat").
      The MENU's BOAT is still there as the fast way. */
-  const FOOT = G.SOLID, SEA = new Set(['W', 'L', 'K', 'w', 'v', 'vs', 'vw', 've']);     // deep sea, lagoon, breakers, shallows, foam
+  const FOOT = G.SOLID; G.FOOT_SOLID = FOOT;        // what blocks someone on foot, whatever the hero is doing (the host page walks the cast by it)
+  const SEA = new Set(['W', 'L', 'K', 'w', 'v', 'vs', 'vw', 've']);     // deep sea, lagoon, breakers, shallows, foam
   const wet = t => SEA.has(t) || (typeof t === 'string' && t.indexOf('~') > 0 && (q => SEA.has(q[0]) && SEA.has(q[1]))(t.split('~')));   // a tile cut corner to corner is water if both halves are
   const AFLOAT = { has: t => !wet(t), add: t => FOOT.add(t), delete: t => FOOT.delete(t), forEach: f => FOOT.forEach(f) };
   let pace = null;
