@@ -246,11 +246,13 @@
     if (m === 'island' && quiet) { const p = person('YOU'); flyTo(p.px + 8, p.py + 8, 2, true); } else fitAll(true);
     renderChips(); renderCard(); renderPanel();
   }
+  const SET_MAP = 'https://claude.ai/artifact/EX7G4Gjqz9hkWK52RL6iMB';   // Tom's own page: the real filming islands, camps, Mana HQ and a camp layout, with sources
   function renderChips() {
     const chips = $('#rooms'); chips.innerHTML = '';
     const add = (label, fn, on) => { const b = make('button', on ? 'on' : '', label); b.type = 'button'; b.addEventListener('click', fn); chips.appendChild(b); };
     if (mode === 'camp') { ROOMS.forEach(r => add(r.name, () => { follow = null; fitRoom(r.id); })); add('Big island \u203a', () => { follow = null; setMode('island'); }, true); }
     else { add('\u2039 Camp area', () => { follow = null; setMode('camp'); }, true); add('Whole island', () => { follow = null; fitAll(); }); add('Camp gate', () => { follow = null; const g = G.islandGate(); flyTo(g.x * T, g.y * T, 2); }); }
+    add('Set map \u2197', () => { window.open(SET_MAP, '_blank', 'noopener'); });   // Tom's map of the show's real set in Fiji: reference for the host
   }
   function fitRoom(id) { const r = room(id), m = maps[id]; flyTo((r.ox + m.w / 2) * T, (r.oy + m.h / 2) * T, Math.min(W / ((m.w + 2) * T), H / ((m.h + 2) * T))); }
   function showSpot(map, x, y) { setMode(map === 'world' ? 'island' : 'camp'); const q = wpx(map, x, y); flyTo(q[0] + 8, q[1] + 8, closeUp()); }

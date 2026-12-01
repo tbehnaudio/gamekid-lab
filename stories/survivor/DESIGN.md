@@ -255,6 +255,23 @@ and south-east); Wikipedia, "Viti Levu", "Mount Tomanivi", "Fiji tropical dry fo
 Fiji country chapter (mangroves at the mouths of the Ba, Rewa and Nadi rivers); FAO forestry notes on Fiji
 (casuarina stands, the Sigatoka coast); Rough Guides, East Viti Levu (the road past Monasavu and Tomanivi).
 
+## Tom's set map: the show's real set (2026-12-01)
+
+Tom made a page, "Survivor: Fiji Set Map", from his own research: the real filming islands (Mana, Tavua,
+Monuriki, Monu, Yadua and their neighbours), where the camps, challenge sites and Tribal Council are, how
+big everything is, a typical camp layout, and the sources. The host side links to it (**Set map** on the
+map's row of buttons). It is his page on claude.ai, so it opens for him; **anyone else needs him to share it.**
+
+What it tells us that the game does not do yet *(Claude's notes, nothing decided)*:
+- The show's set is the **small Mamanuca islands**, not the big island the game has. The game's big island
+  is Viti Levu, the mainland, about 30 km east of the set on Tom's map.
+- Mana is the hub (challenge field, challenge beach, reef, Tribal Council, crew). Camps are on other
+  islands: two on Tavua with jungle between them, one on Monuriki. Every trip is by boat.
+- A camp has fixed pieces: the well, tree mail, the shelter and fire, a med box, a boat landing, and an OFF
+  LIMITS sign with the crew's camera camp behind it. The tribe's area is a beach between two rocky points.
+Tom chose to link it for now (2026-12-01). Rebuilding camp from it, or making these islands the world, are
+open.
+
 ## Two views: top-down and iso (2026-11-30)
 
 `MENU > VIEW` flips the whole game between top-down and iso while you play, camp rooms and big island alike.
@@ -822,3 +839,5 @@ works as a piece by itself.
   cleaned".
 - 2026-12-01: A **Games** tab on the host side lists the challenges on offer, and a challenge in the
   schedule can be given a game (Tom). The list in `games.js` is a starter drafted by Claude, not a decision.
+- 2026-12-01: The host side links to Tom's set map of the show's real filming islands (Tom chose: link it for
+  now). It shows the set is the small Mamanuca islands, not Viti Levu. See "Tom's set map".
