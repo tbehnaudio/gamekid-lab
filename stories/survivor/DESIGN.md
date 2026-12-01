@@ -135,6 +135,14 @@ and what players read.
   fire-making looks like a tribal council; nobody sees how many are left. The host can set any single event
   to shown, hinted or hidden.
 
+**The games (Tom, 2026-12-01: the host needs a way to see the games there are to play).** The host side has
+a **Games** tab: every challenge on offer, with its kind (endurance, race, puzzle, memory, skill, quiz, luck,
+duel), who plays, how long, where it fits, and whether it is built. On a challenge in the Schedule tab the
+host chooses **Which game**; players are never told. The one list is `games.js`. **It is a starter list
+drafted by Claude from the kinds of challenge the show keeps coming back to, plus Tom's cups game and the
+lab's own four-in-a-row. None is built for the island. Tom is planning the real games** and this list is
+his to replace.
+
 **Still to decide or build** *(Claude's notes)*: times are in the host's clock, and a cast spread over the
 world needs each player's own time; the schedule should drive the game (open the challenge, call tribal,
 turn the sky to night, which is one of the day-and-night settings above); notices to players when it
@@ -754,3 +762,5 @@ works as a piece by itself.
   with no spoilers in the game menu. Long and short seasons of the show inform the options, they are not
   options themselves (Tom: "No old or new. Just use that to inform our options"). A mock-up: nothing runs
   from it yet. See "The schedule".
+- 2026-12-01: A **Games** tab on the host side lists the challenges on offer, and a challenge in the
+  schedule can be given a game (Tom). The list in `games.js` is a starter drafted by Claude, not a decision.
