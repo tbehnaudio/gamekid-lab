@@ -21,12 +21,7 @@
   G.overlays = G.overlays || [];
 
   /* ---------------- how people look ---------------- */
-  /* the hero wears a buff: a band of the tribe's color round the head, an add-on on the shared person template */
-  G.addAddon('buff', function (p, dir, f, m, color) {
-    const y = m.top + 2;                                         // measured from the top of the head, so it follows every pose
-    p.rect(5, y, 6, 1, color);
-    if (dir === 'left') p.px(11, y + 1, color); else if (dir === 'right') p.px(4, y + 1, color); else if (dir === 'up') p.rect(7, y + 1, 2, 1, color);
-  });
+  /* the hero wears a buff: a band of the tribe's color round the head. The buff is one of the shared clothes now (src/templates.js) */
   G.STYLES = {
     you:  { id: 'you',  cloth: C.SK, hair: C.WN, legs: C.IN, addons: [['buff', C.RB]] },
     host: { id: 'host', cloth: C.SA, hair: C.WN, legs: C.AM, trim: C.WN },
