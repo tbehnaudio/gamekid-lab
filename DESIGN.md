@@ -87,6 +87,8 @@ write a link or a short pointer instead.
 
 ## The pause menu
 
+**Clickable menus.** Every list menu (`G.ask`, `src/engine_ui.js`, including the painter's) can be tapped or clicked: tap a line to pick it. Drag up or down inside the list (or use the mouse wheel) to scroll a long one; small arrows on the right edge show there is more. Tapping outside the list does nothing while it is open. The D pad and keys work as before.
+
 One menu for every story, defined once in `src/engine_menu.js`. Order: the **top entries**, then anything the story
 adds with `G.story.menuExtra()`, then the **bottom entries**, then CLOSE. A story never redefines the universal
 entries; it only adds its own in the middle.
@@ -102,7 +104,7 @@ To change the menu for all stories: edit `HEAD` or `TAIL` in `src/engine_menu.js
 
 Defined once, in `src/engine_world.js` (`WALK` and `G.PACE_UNITS`); everything else links here.
 
-- A tile is 16 dots. **Walk** is 1.6 dots a frame, ten frames a tile (80% of the earlier pace). **Stroll** (a gentle touch-stick push) is half the walk. **Run** is twice the walk, five frames a tile.
+- A tile is 16 dots. **Walk** is 1.6 dots a frame, ten frames a tile (80% of the earlier pace). **Stroll** (a gentle touch-stick push) is half the walk. **Run** is 5/3 of the walk, six frames a tile (it was twice the walk; Tyler asked for about 1.6 times, and six frames is the nearest whole number of frames).
 - **Hold B to run**, on a keyboard (X, or the B key) and on a touch screen (the B button), as in classic Mario or Zelda. Release B and you are walking again at the next tile. Click or tap to travel uses the same run pace.
 - Change `WALK` and stroll and run follow. Everyone moves at these paces: the hero, other people, and the Dev Room's remote sprites.
 - **Eight ways is a switch a story turns on** (`G.story.diagonal = true`; only Survivor: Test Island has it on). Two arrow keys together, or the touch stick at 45 degrees, walk corner to corner. It is still tile by tile, so doors, scenes and things to find work as before. A slanted step is 1.4 tiles long and takes 1.4 times as many frames (14 at a walk, 7 at a run), so the pace over the ground is the same in every direction. The hero never cuts a corner (both tiles beside the way must be clear) and slides along a wall when pushed at it on a slant. A second key that lands up to two frames late still makes the first step a slant. Click or tap to travel takes slants too. Sprites still face four ways; on a slant the hero keeps facing the way he already faced. A story without the switch plays exactly as before.
@@ -328,3 +330,4 @@ Start of every session: pull `main`, then read this file.
 - 2026-11-30: Templates stage 3 (Tyler). The painter gained a **Templates screen** (MENU, TEMPLATES...; new file `stories/devroom/tune.js`) to change the person template's numbers with a live preview of every design in every story and every pose. Numbers are saved as `template/person/<part>` records, the same way as pictures (no new room node, so no rules to re-publish), and `tools/pull_sprites.js` and `tools/check_sprites.js` know them. The sprite list has a new **POSES** group so run, idle, sit and hit can be drawn by hand. Colors are not edited there yet.
 - 2026-11-30: Templates stage 4 (Tyler). Hand edits to template-drawn people are saved as **patches** (changed pixels plus the template version and tuning fingerprint) instead of full pictures; stale patches are flagged and can be refitted or cleared. Assignments flatten patches. See "Patches".
 - 2026-11-30: Templates stage 5 (Tyler). A template may declare a picture `size` and a `foot` (origin dot and blocked tiles); the engine draws and blocks accordingly. Proven with a test car (`src/template_car.js`) that no story loads. See "Sizes and footprints".
+- 2026-11-30: Run pace and clickable menus (Tyler). Run is now 5/3 of the walk (six frames a tile, was five): Tyler asked for about 1.6 times, and six frames is the nearest whole number. All list menus can be tapped, dragged to scroll, and wheel-scrolled. See "Walking and running" and "The pause menu".

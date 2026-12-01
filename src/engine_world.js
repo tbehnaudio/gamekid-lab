@@ -42,21 +42,22 @@
   }
   const warpAt = (x, y) => (G.WARPS[G.mapId] || []).find(w => w.x === x && w.y === y);
 
-  /* fifths of a dot per frame. WALK is 80% of the old usual pace (2 dots a frame is now 1.6: ten frames a tile);
-     RUN is twice the walk (3.2 dots a frame: five frames a tile). Change WALK and the others follow. */
-  const WALK = 8;
-  G.PACE_UNITS = { 1: WALK / 2, 2: WALK, 3: WALK * 2, 4: WALK * 2 };
+  /* fifteenths of a dot per frame (a tile is 240 of them). WALK is 1.6 dots a frame: ten frames a tile.
+     RUN is 5/3 of the walk: six frames a tile (the nearest whole number of frames to 1.6 times the walk; it was twice,
+     five frames). Change WALK and the others follow, but keep RUN a number that divides 240 (a tile) or it will not land on the tile edge. */
+  const WALK = 24;
+  G.PACE_UNITS = { 1: WALK / 2, 2: WALK, 3: WALK * 5 / 3, 4: WALK * 5 / 3 };
 
   function stepEnt(e) {
     if (!e.moving) return;
     /* pace (the one place speeds are defined; see DESIGN.md, "Walking and running"). A tile is 16 dots. Progress is
-       counted in fifths of a dot so every pace lands exactly on the tile edge with no drift:
+       counted in fifteenths of a dot (twenty-firsts on a diagonal) so every pace lands exactly on the tile edge with no drift:
        1 stroll (a gentle stick push), 2 walk, 3 run (hold B; also click-to-run), 4 sprint (kept as a name; same as a run). */
     const sp = e.speed || 2;
     /* a diagonal step (only in a story that walks eight ways) is 1.4 tiles long, so it takes 1.4 times as many
        frames: the hero covers ground at the same speed in every direction */
-    const diag = e.mx && e.my, per = diag ? 7 : 5;
-    const u = Math.round(e.prog * per) + (G.PACE_UNITS[sp] || G.PACE_UNITS[2]);
+    const diag = e.mx && e.my, per = diag ? 21 : 15;
+    const u = Math.round(e.prog * per) + (diag && sp >= 3 ? 42 : (G.PACE_UNITS[sp] || G.PACE_UNITS[2]));   // 42: a diagonal run is eight frames a corner
     e.prog = u / per;
     if (u >= 16 * per) {
       e.tx += e.mx; e.ty += e.my; e.mx = 0; e.my = 0; e.prog = 0; e.moving = false; e.beat = 0;

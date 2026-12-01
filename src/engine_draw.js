@@ -165,6 +165,10 @@
         G.text(L.items[k], L.x + 12, L.y + 5 + i * 10, 3);
         if (k === L.idx) G.text('>', L.x + 4, L.y + 5 + i * 10, 3);
       }
+      if (L.items.length > L.rows) {                                           // more lines than fit: small arrows show which way to scroll
+        if (L.top > 0) { G.rect(L.x + L.w - 8, L.y + 3, 3, 1, 3); G.rect(L.x + L.w - 7, L.y + 2, 1, 1, 3); }
+        if (L.top + L.rows < L.items.length) { G.rect(L.x + L.w - 8, L.y + h - 4, 3, 1, 3); G.rect(L.x + L.w - 7, L.y + h - 3, 1, 1, 3); }
+      }
       if (L.preview) L.preview(L.idx, L);
     }
     const Pn = G.panelUI;
