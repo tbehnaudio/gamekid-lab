@@ -19,7 +19,7 @@
          nuts: coconuts shaken from each palm. ground: what lies on the ground, [{ map, x, y, item }].
          matAt: where your sleeping mat lies in camp { x, y }, or null. advantage, moreIdols, notes: what you
          have found that the crew hid. */
-      flags: { mail: false, opening: false, idol: 0, idolAt: null, packAt: null, coconut: 0, bamboo: 0, nuts: {}, ground: [], matAt: null, advantage: 0, moreIdols: 0, notes: [], seenIsland: false },
+      flags: { mail: false, opening: false, idol: 0, idolAt: null, packAt: null, coconut: 0, bamboo: 0, nuts: {}, ground: [], matAt: null, advantage: 0, moreIdols: 0, notes: [], seenIsland: false, view: 'top', worldAt: null },
       journal: [], found: []
     };
   }
@@ -57,7 +57,7 @@
   S.carried = function () {
     return G.S.flags.packAt ? [] : [{ item: 'pack', name: 'BACKPACK', text: G.packInside() }];
   };
-  S.menuExtra = () => [{ label: 'ISLAND MAP', run: G.islandMap }, { label: 'BACKPACK', run: G.packMenu }, { label: 'SLEEPING MAT', run: G.matMenu }];
+  S.menuExtra = () => [{ label: G.isIso() ? 'VIEW: TOP-DOWN' : 'VIEW: ISO', run: G.flipView }, { label: 'ISLAND MAP', run: G.islandMap }, { label: 'BACKPACK', run: G.packMenu }, { label: 'SLEEPING MAT', run: G.matMenu }];
 
   /* ================= not used in this sketch, but the engine may ask ================= */
   S.onDefeat = async function () {};

@@ -15,6 +15,7 @@ Open `mockingbird.html` in any modern browser (or open `index.html` and pick the
 | Cancel / run | X, B, Backspace or Shift |
 | Menu (Goal, Journal, Bag, Save, Sound) | Esc, M or Tab |
 | Run there | Click or tap any tile on the screen |
+| Top-down or iso | A story may offer it (Survivor: MENU > VIEW). See DESIGN.md, "Two views" |
 | Teleport (testing aid) | Shift+click any tile on the screen |
 | Copy a picture of the screen | C, or the PIC button |
 | Copy the last 2.4 seconds as one picture | V, or the CLIP button |

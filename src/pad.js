@@ -136,7 +136,7 @@
       move(base, ox - cx, oy - cy); move(knob, ox - cx + dx, oy - cy + dy);
       const push = d / max;
       if (push < (cur ? REST_OFF : REST)) return out(null, false);
-      if (G.story && G.story.diagonal) {                 // a story that walks eight ways: eight slices of 45 degrees
+      if ((G.story && G.story.diagonal) || (G.isIso && G.isIso())) {   // a story that walks eight ways, or the iso view: eight slices of 45 degrees
         const A = Math.PI / 4, ang = Math.atan2(dy, dx);
         let sec = ((Math.round(ang / A) % 8) + 8) % 8;   // 0 right, 1 down-right, 2 down ... 7 up-right
         if (sector >= 0 && sec !== sector) {             // the slice already held keeps a little extra on each side

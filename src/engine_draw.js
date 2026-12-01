@@ -65,7 +65,10 @@
       G.rect(bx, by, 16, 1, k ? 3 : 0); G.rect(bx, by + 15, 16, 1, k ? 3 : 0);
       G.rect(bx, by, 1, 16, k ? 3 : 0); G.rect(bx + 15, by, 1, 16, k ? 3 : 0);
     }
-    /* carried items as icons in the corner, for stories that turn it on (G.story.hud = true) */
+    drawHud();
+  }
+  /* carried items as icons in the corner, for stories that turn it on (G.story.hud = true) */
+  function drawHud() {
     if (G.story.hud && G.story.carried) {
       let hx = 2;
       G.story.carried().forEach(c => {
@@ -76,6 +79,105 @@
         if (c.count > 1) { const t = 'x' + c.count; G.rect(hx - 1, 5, t.length * 6 + 2, 9, 0); G.text(t, hx, 6, 3); hx += t.length * 6 + 3; }
       });
     }
+  }
+
+  /* ================= THE ISO VIEW =================
+     The same world drawn as diamonds, seen from a corner. Nothing about the rules changes: the map, the tiles,
+     steps, doors, finding the way and saves are exactly the same. Only the drawing, and which way the keys point.
+
+     Turning it on: a story sets  G.story.view = 'iso'  (or one map sets  view: 'iso'), and anything may flip it
+     while playing with  G.setView('iso')  or  G.setView('top'). With none of these the game is top-down as ever.
+
+     What a story may add, so the iso view has depth (both are optional; without them every tile lies flat):
+       G.STANDING = { t: 'g', P: 's' }   tile 't' is a thing that stands up (a tree) on ground 'g'. The engine lays
+                                         the ground as a diamond and stands the thing on it, cut out of its picture.
+       G.BLOCKS   = { '#': 10 }          tile '#' is a solid block 10 dots high (a wall, thick jungle).
+     People and tall things are drawn from the back of the view to the front, so you walk behind a tree.
+
+     For story code that draws on the world:  G.at(tx, ty)  is where a 16 by 16 picture standing on that tile goes
+     on the screen, in whichever view is showing, and  G.pickTile(sx, sy)  is the tile under a point on the screen. */
+  const HW = 16, HH = 8;                                   // half a diamond: 32 dots wide, 16 high
+  G.isIso = () => ((G.map && G.map.view) || G.view || (G.story && G.story.view)) === 'iso';
+  G.setView = v => { G.view = v; };
+  const isoX = (tx, ty) => (tx - ty) * HW, isoY = (tx, ty) => (tx + ty) * HH;      // the top corner of a tile's diamond
+  G.at = (tx, ty) => G.isIso()
+    ? { x: isoX(tx + 0.5, ty + 0.5) - G.cam.x - 8, y: isoY(tx + 0.5, ty + 0.5) - G.cam.y - 12 }
+    : { x: tx * 16 - G.cam.x, y: ty * 16 - G.cam.y };
+  G.pickTile = (sx, sy) => {
+    if (!G.isIso()) return { x: Math.floor((sx + G.cam.x) / 16), y: Math.floor((sy + G.cam.y) / 16) };
+    const a = (sx + G.cam.x) / HW, b = (sy + G.cam.y) / HH;
+    return { x: Math.floor((a + b) / 2), y: Math.floor((b - a) / 2) };
+  };
+  /* pictures for the iso view are made from the ordinary ones the first time they are needed, and kept */
+  const DIA = new WeakMap(), CUT = new WeakMap(), BLK = new WeakMap();
+  const dots = c => c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+  function diamond(src) {                                  // a square tile laid down as a diamond
+    let d = DIA.get(src); if (d) return d;
+    const s = G.makeCanvas(32, 16), a = dots(src), out = s.x.createImageData(32, 16), o = out.data;
+    for (let dy = 0; dy < 16; dy++) for (let dx = 0; dx < 32; dx++) {
+      const u = (dx + 0.5 - 16) / 2, v = dy + 0.5, x = Math.floor(u + v), y = Math.floor(v - u);
+      if (x < 0 || y < 0 || x > 15 || y > 15) continue;
+      const i = (y * 16 + x) * 4, j = (dy * 32 + dx) * 4; o[j] = a[i]; o[j + 1] = a[i + 1]; o[j + 2] = a[i + 2]; o[j + 3] = a[i + 3];
+    }
+    s.x.putImageData(out, 0, 0); DIA.set(src, s.c); return s.c;
+  }
+  function cutout(src, base) {                             // a standing thing, cut out of its tile: whatever differs from the bare ground
+    let m = CUT.get(src); if (m && m.base === base) return m.c;
+    const s = G.makeCanvas(16, 16), a = dots(src), b = dots(base), out = s.x.createImageData(16, 16), o = out.data;
+    for (let i = 0; i < a.length; i += 4) if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2]) { o[i] = a[i]; o[i + 1] = a[i + 1]; o[i + 2] = a[i + 2]; o[i + 3] = 255; }
+    s.x.putImageData(out, 0, 0); CUT.set(src, { base, c: s.c }); return s.c;
+  }
+  function block(src, h) {                                 // a tile raised into a block: its picture on top, two shaded sides below
+    let m = BLK.get(src); if (m && m.h === h) return m.c;
+    const top = diamond(src), s = G.makeCanvas(32, 16 + h), t = dots(top), out = s.x.createImageData(32, 16 + h), o = out.data;
+    const ink = G.PAL[3], ir = parseInt(ink.substr(1, 2), 16), ig = parseInt(ink.substr(3, 2), 16), ib = parseInt(ink.substr(5, 2), 16);
+    for (let dx = 0; dx < 32; dx++) {
+      const edge = dx < 16 ? 8 + Math.floor(dx / 2) : 15 - Math.floor((dx - 16) / 2);       // the lowest dot of the top in this column
+      const k = (edge * 32 + dx) * 4;
+      for (let y = 0; y <= edge; y++) { const i = (y * 32 + dx) * 4; if (t[i + 3]) { o[i] = t[i]; o[i + 1] = t[i + 1]; o[i + 2] = t[i + 2]; o[i + 3] = 255; } }
+      for (let y = edge + 1; y <= edge + h; y++) {                                             // the side: the edge color, darkened with a weave of ink (more on the right)
+        const j = (y * 32 + dx) * 4, dark = dx < 16 ? ((dx + y) % 3 === 0) : ((dx + y) % 2 === 0), last = y === edge + h;
+        o[j] = dark || last ? ir : t[k]; o[j + 1] = dark || last ? ig : t[k + 1]; o[j + 2] = dark || last ? ib : t[k + 2]; o[j + 3] = t[k + 3] ? 255 : 0;
+      }
+    }
+    s.x.putImageData(out, 0, 0); BLK.set(src, { h, c: s.c }); return s.c;
+  }
+  function drawWorldIso() {
+    const m = G.map, P = G.player, ctx = G.ctx;
+    if (G.story.holding) P.holding = G.story.holding();
+    const fx = e => e.tx + e.mx * Math.round(e.prog) / 16, fy = e => e.ty + e.my * Math.round(e.prog) / 16;
+    const cx = Math.round(isoX(fx(P) + 0.5, fy(P) + 0.5) - 80), cy = Math.round(isoY(fx(P) + 0.5, fy(P) + 0.5) - 78);
+    G.cam = { x: cx, y: cy, iso: true };
+    G.clear(3);
+    const tall = [], R = 11, STAND = G.STANDING || {}, BLOCK = G.BLOCKS || {};
+    for (let ty = P.ty - R; ty <= P.ty + R; ty++) for (let tx = P.tx - R; tx <= P.tx + R; tx++) {
+      const t = m.t[ty] && m.t[ty][tx]; if (!t) continue;
+      const sx = isoX(tx, ty) - cx, sy = isoY(tx, ty) - cy;
+      if (sx < -34 || sx > 194 || sy < -30 || sy > 176) continue;
+      const pic = G.tiles[t] || G.tiles['.'], h = BLOCK[t], base = STAND[t] != null && G.tiles[STAND[t]];
+      if (h) tall.push({ d: tx + ty, k: 0, draw: () => ctx.drawImage(block(pic, h), sx - 16, sy - h) });
+      else {
+        ctx.drawImage(diamond(base || pic), sx - 16, sy);
+        if (base) tall.push({ d: tx + ty, k: 1, draw: () => ctx.drawImage(cutout(pic, base), sx - 8, sy - 4) });
+      }
+    }
+    G.npcs.filter(n => n.map === G.mapId && !n.hidden).concat([P]).forEach(e => {
+      const x = fx(e), y = fy(e), ex = isoX(x + 0.5, y + 0.5) - cx - 8, ey = isoY(x + 0.5, y + 0.5) - cy - 12;
+      tall.push({ d: x + y + 0.5, k: 2, draw: () => {
+        const ps = G.poseOf(e), ft = G.footOf(e.style);
+        ctx.drawImage(G.sprite(e.style, e.dir, ps.f, ps.pose), ex - ft.ox, ey - ft.oy);
+        const held = e.holding && G.items[e.holding];
+        if (held && held.hold !== false && e.dir !== 'up') ctx.drawImage(G.itemIcon(e.holding), e.dir === 'left' ? ex - 1 : e.dir === 'right' ? ex + 9 : ex + 4, ey + 6 + ((e.style.kid || e.style.small) ? 2 : 0));
+      } });
+    });
+    tall.sort((a, b) => a.d - b.d || a.k - b.k).forEach(q => q.draw());
+    const mark = (tx, ty, c) => {                          // the four corners of a tile's diamond
+      const sx = isoX(tx, ty) - cx, sy = isoY(tx, ty) - cy;
+      G.rect(sx - 1, sy, 2, 2, c); G.rect(sx - 1, sy + 14, 2, 2, c); G.rect(sx - 16, sy + 7, 3, 2, c); G.rect(sx + 13, sy + 7, 3, 2, c);
+    };
+    if (G.run && ((G.tick >> 3) & 1)) mark(G.run.tx, G.run.ty, 3); else if (G.run) mark(G.run.tx, G.run.ty, 0);
+    const f = G.tpFx; if (f && f.t > 0) mark(f.x, f.y, (f.t >> 1) & 1 ? 3 : 0);
+    drawHud();
   }
 
   function drawBattle() {
@@ -218,7 +320,7 @@
   function draw() {
     const sc = G.state.scene;
     if (sc === 'title') G.story.drawTitle();
-    else if (sc === 'world') drawWorld();
+    else if (sc === 'world') { if (G.isIso()) drawWorldIso(); else drawWorld(); }
     else if (sc === 'battle') drawBattle();
     else if (sc === 'card') G.story.drawCard();
     else G.clear(3);                       // 'intro'

@@ -137,6 +137,13 @@ the coast cannot be reached. Huts cannot be entered. The pretend players stay in
 next steps: camp should sit on the island itself, not in a separate set of rooms; and set pieces (tribal
 council, a challenge field) can be hand-made rooms placed on the chart.
 
+## Two views: top-down and iso (2026-11-30)
+
+`MENU > VIEW` flips the whole game between top-down and iso while you play, camp rooms and big island alike.
+It is the engine's new iso view (shared `DESIGN.md`, "Two views"). Survivor tells the engine which tiles
+stand up (trees, palms, bushes, the signpost, mangroves) and which are blocks (thick jungle, the shelter).
+The choice is kept in the save. The crew map stays a plan from above.
+
 ## How people move (Tom asked what is standard, 2026-11-30)
 
 What games like this do, simplest first:
