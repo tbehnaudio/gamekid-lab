@@ -224,6 +224,10 @@
     { map: 'home', tiles: 'tt/tt', floor: '.' },
     { map: 'home', tiles: 't', floor: '.' }
   ];
+  /* the well is drawn taller than its tile (story_art.js, 'noahtall'). The furniture lift names an object's look after its
+     tiles and floor (src/map_edits.js), and uses a look that already exists: so the well's is made here, under that name. */
+  const furId = (tiles, floor) => 'fur_' + [...tiles].map(c => c === '/' ? '-' : c.charCodeAt(0).toString(36)).join('') + '_' + floor.charCodeAt(0).toString(36);
+  G.STYLES[furId('W', '.')] = { id: furId('W', '.'), template: 'noahtall', kind: 'well', tiles: 'W', floor: '.' };
   G.NPC_DEFS = [
     { id: 'wife',    map: 'home', x: 5,  y: 7,  dir: 'down',  style: 'wife',    talk: wifeTalk },   // beside the tent door, not in it: you can walk in (homestead.js)
     { id: 'shem',    map: 'home', x: 17, y: 6,  dir: 'right', style: 'shem',    talk: shemTalk },
