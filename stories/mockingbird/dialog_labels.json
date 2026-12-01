@@ -1,0 +1,226 @@
+{
+ "chapters": [
+  "CHAPTER 1"
+ ],
+ "scenes": {
+  "data.js:atticusTalk|!f.atticus": {
+   "name": "ATTICUS",
+   "event": "FIRST TALK",
+   "chapter": 0
+  },
+  "data.js:atticusTalk|!f.cal": {
+   "name": "ATTICUS",
+   "event": "SEND TO CAL",
+   "chapter": 0
+  },
+  "data.js:atticusTalk|!f.dill": {
+   "name": "ATTICUS",
+   "event": "BEFORE DILL",
+   "chapter": 0
+  },
+  "data.js:atticusTalk|!f.done": {
+   "name": "ATTICUS",
+   "event": "DILL ARRIVED",
+   "chapter": 0
+  },
+  "data.js:atticusTalk|ELSE": {
+   "name": "ATTICUS",
+   "event": "AFTER DARE",
+   "chapter": 0
+  },
+  "data.js:calTalk|!f.cal": {
+   "name": "CAL",
+   "event": "FIRST TALK",
+   "chapter": 0
+  },
+  "data.js:calTalk|s.hp < max || ppLow": {
+   "name": "CAL",
+   "event": "REST AND WATER",
+   "chapter": 0
+  },
+  "data.js:calTalk|ELSE": {
+   "name": "CAL",
+   "event": "GO PLAY",
+   "chapter": 0
+  },
+  "data.js:jemTalk|!f.jem": {
+   "name": "JEM",
+   "event": "FIRST TALK",
+   "chapter": 0
+  },
+  "data.js:jemTalk|!f.steph": {
+   "name": "JEM",
+   "event": "SEE STEPHANIE",
+   "chapter": 0
+  },
+  "data.js:jemTalk|!f.dill": {
+   "name": "JEM",
+   "event": "FIND DILL",
+   "chapter": 0
+  },
+  "data.js:jemTalk|f.days < 3": {
+   "name": "JEM",
+   "event": "WAIT 3 DAYS",
+   "chapter": 0
+  },
+  "data.js:jemTalk|!f.done": {
+   "name": "JEM",
+   "event": "RADLEY GATE",
+   "chapter": 0
+  },
+  "data.js:jemTalk|ELSE": {
+   "name": "JEM",
+   "event": "TOUCHED IT",
+   "chapter": 0
+  },
+  "data.js:stephTalk|!f.steph": {
+   "name": "STEPH",
+   "event": "FIRST TALK",
+   "chapter": 0
+  },
+  "data.js:stephTalk|!f.dill": {
+   "name": "STEPH",
+   "event": "FIND DILL",
+   "chapter": 0
+  },
+  "data.js:stephTalk|!f.done": {
+   "name": "STEPH",
+   "event": "BEFORE DARE",
+   "chapter": 0
+  },
+  "data.js:stephTalk|ELSE": {
+   "name": "STEPH",
+   "event": "AFTER DARE",
+   "chapter": 0
+  },
+  "data.js:dillTalk|": {
+   "name": "DILL",
+   "event": "DAILY TALK",
+   "chapter": 0
+  },
+  "data.js:obj:house 1,1|": {
+   "name": "LAW BOOKS",
+   "chapter": 0
+  },
+  "data.js:obj:house 2,1|": {
+   "name": "FAMILY RECORD",
+   "chapter": 0
+  },
+  "data.js:obj:house 3,1|": {
+   "name": "BOOKSHELF",
+   "chapter": 0
+  },
+  "data.js:mom|": {
+   "name": "MOM PHOTO",
+   "chapter": 0,
+   "sprites": [
+    "tile:house:4,1"
+   ]
+  },
+  "data.js:obj:house item|": {
+   "name": "KITCHEN",
+   "chapter": 0,
+   "sprites": [
+    "tile:house:10,1"
+   ]
+  },
+  "data.js:obj:house 11,3|": {
+   "name": "KITCHEN TABLE",
+   "chapter": 0
+  },
+  "data.js:obj:house 1,6|": {
+   "name": "ARMCHAIR",
+   "chapter": 0
+  },
+  "data.js:obj:street 22,5|": {
+   "name": "MAYCOMB SIGN",
+   "chapter": 0
+  },
+  "data.js:obj:street 6,4|": {
+   "name": "DUBOSE HOUSE",
+   "chapter": 0
+  },
+  "data.js:obj:street item|": {
+   "name": "RADLEY FENCE",
+   "chapter": 0,
+   "sprites": [
+    "tile:street:38,6"
+   ]
+  },
+  "data.js:file:data|": {
+   "name": "RADLEY GATE",
+   "event": "DARE STORY",
+   "chapter": 0,
+   "sprites": [
+    "jem",
+    "dill",
+    "scout"
+   ]
+  },
+  "story_hooks.js:file:story_hooks|": {
+   "name": "OPENING",
+   "event": "NARRATION",
+   "chapter": 0,
+   "sprites": [
+    "scout"
+   ]
+  },
+  "story_hooks.js:file:story_hooks|res === 'win' && f.dill && f.days < 3": {
+   "name": "DARE DAYS",
+   "event": "DAY COUNT",
+   "chapter": 0,
+   "sprites": [
+    "jem",
+    "dill"
+   ]
+  },
+  "story_room.js:obj:room 9,4|!worn || worn.id !== 'ears'": {
+   "name": "HAT STAND",
+   "event": "LOOK",
+   "chapter": 0
+  },
+  "story_room.js:obj:room 9,4|await G.ask(['PUT HAT ON', 'LEAVE IT'], { y: 40, w: 72 }) === 0": {
+   "name": "HAT STAND",
+   "event": "PUT ON",
+   "chapter": 0
+  },
+  "story_room.js:obj:room 9,4|ELSE": {
+   "name": "HAT STAND",
+   "event": "WORN",
+   "chapter": 0
+  },
+  "story_room.js:obj:room 9,4|await G.ask(['HAT OFF', 'KEEP IT ON'], { y: 40, w: 72 }) === 0": {
+   "name": "HAT STAND",
+   "event": "TAKE OFF",
+   "chapter": 0
+  },
+  "story_room.js:obj:room 1,2|": {
+   "name": "BAT GEAR",
+   "chapter": 0
+  },
+  "story_room.js:obj:room 1,4|": {
+   "name": "FAKE WEAPONS",
+   "chapter": 0
+  },
+  "story_room.js:obj:room 10,1|": {
+   "name": "GRIN CARD",
+   "chapter": 0
+  },
+  "story_room.js:obj:room 10,2|": {
+   "name": "HANDLESS WATCH",
+   "chapter": 0
+  },
+  "story_room.js:obj:room 10,3|": {
+   "name": "WARM CRYSTAL",
+   "chapter": 0
+  },
+  "story_room.js:obj:room 2,7|": {
+   "name": "GIANT COIN",
+   "chapter": 0
+  },
+  "story_room.js:obj:room 10,8|": {
+   "name": "BED",
+   "chapter": 0
+  }
+ }
+}
