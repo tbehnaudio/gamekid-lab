@@ -156,12 +156,15 @@
     await G.fadeIn();
   }
 
+  /* What pressing {A} at a tile of this map would do, or nothing: a thing that happens at a spot (G.OBJECTS) or, for things that
+     belong to a TILE and travel with it when the Map Table moves it, by tile (G.TILE_OBJECTS). The one place that decides it,
+     so a story's G.story.interactiveAt (the slant rule above) can ask the same question the {A} button does. */
+  G.objectAt = (x, y) => G.OBJECTS[G.mapId + ':' + x + ',' + y] || (G.TILE_OBJECTS && G.TILE_OBJECTS[G.map.t[y] && G.map.t[y][x]]) || null;
   async function interact() {
     const P = G.player, [dx, dy] = DIRS[P.dir], x = P.tx + dx, y = P.ty + dy;
     const n = npcAt(x, y);
     if (n && n.talk) { n.dir = OPP[P.dir]; G.audio.sfx('select'); await n.talk(); return; }
-    /* a thing that happens at a spot (G.OBJECTS) or, for things that belong to a TILE and travel with it when the Map Table moves it, by tile (G.TILE_OBJECTS) */
-    const o = G.OBJECTS[G.mapId + ':' + x + ',' + y] || (G.TILE_OBJECTS && G.TILE_OBJECTS[G.map.t[y] && G.map.t[y][x]]);
+    const o = G.objectAt(x, y);
     if (o) { G.audio.sfx('select'); await o(); }
   }
 

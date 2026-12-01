@@ -60,12 +60,17 @@
   };
 
   /* Noah walks eight ways, the way Survivor: Test Island does (the engine's switch, src/engine_world.js): on a slant he faces
-     the side, and pushed at a plain wall he slides along it. Pushed on a slant at someone to talk to, or at a spot with
-     something to look at, he stops facing it instead (keep pushing and he goes on past).
+     the side, and pushed at a plain wall he slides along it. Pushed on a slant at someone to talk to, or at a thing
+     to use, he stops facing it instead (keep pushing and he goes on past).
      Noah has no hand and leg buttons: he picks a keepsake up by walking onto it (S.onStep below), and what he holds is
      what he carries (S.carried, S.holding). */
   S.diagonal = true;
-  S.interactiveAt = (x, y) => G.npcs.some(n => n.map === G.mapId && !n.hidden && n.tx === x && n.ty === y) || !!G.OBJECTS[G.mapId + ':' + x + ',' + y];
+  /* Something to use is anyone to talk to, and anything pressing {A} would act on (the engine's own answer, G.objectAt: by spot
+     or by tile, so a thing added later is covered without touching this). Walls are the exception: a pen wall or a side of the
+     ark has words when you look at it, but it is a barrier, and he slides along it. */
+  const WALLS = new Set(['f', 'v', 'c', 'V', 'aN', 'aW'].concat(G.noahWall.chars));
+  S.interactiveAt = (x, y) => G.npcs.some(n => n.map === G.mapId && !n.hidden && n.tx === x && n.ty === y)
+    || (!!G.objectAt(x, y) && !WALLS.has(G.map.t[y] && G.map.t[y][x]));
 
   /* after every step: pick up a keepsake underfoot, and let the loose ewe react */
   S.onStep = function () {
