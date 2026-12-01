@@ -2,6 +2,7 @@
    Open it from the easel in the clubhouse. It lists every tile, person, animal, item and battle picture of every story, lets you
    draw them 16 colors + clear, and SAVE puts them in the shared room so everyone sees them at once.
    tools/pull_sprites.js then copies them into art/drawn.js in the repo. Format and names: DESIGN.md, "Hand-drawn sprites".
+   MENU > TEMPLATES... opens the Templates screen (tune.js): change a template's numbers and watch every design follow.
    Pictures can be LINKED to a shared picture (lib/<name>): edit one and everything linked to it changes. A character can be
    ASSIGNED another character's pictures (Greg plays Scout). Both are plain text records, saved the same way as drawings.
    Keys: arrows move, {A} paints, {B} next color, {MENU} menu. Mouse or finger: tap or drag on the grid, tap a color. */
