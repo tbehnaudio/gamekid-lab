@@ -1,6 +1,7 @@
 {
  "chapters": [
-  "CHAPTER 1"
+  "CHAPTER 1",
+  "CHAPTER 2"
  ],
  "scenes": {
   "data.js:wifeTalk|!f.wife": {
@@ -184,6 +185,479 @@
    "chapter": 0,
    "sprites": [
     "noah"
+   ]
+  },
+  "ch2.js:tableScene|": {
+   "name": "TELLING THEM",
+   "event": "THE PLAN",
+   "chapter": 1,
+   "sprites": [
+    "noah",
+    "wife",
+    "shem",
+    "ham"
+   ]
+  },
+  "ch2.js:measuredScene|": {
+   "name": "MEASURED",
+   "event": "IT CLOSES",
+   "chapter": 1,
+   "sprites": [
+    "noah",
+    "japheth",
+    "tile:i"
+   ]
+  },
+  "ch2.js:driveStake|f.stakes >= 4": {
+   "name": "GROUND",
+   "event": "ALL STAKED",
+   "chapter": 1,
+   "sprites": [
+    "tile:i"
+   ]
+  },
+  "ch2.js:driveStake|!f.cord": {
+   "name": "STAKE",
+   "event": "NO CORD YET",
+   "chapter": 1,
+   "sprites": [
+    "tile:i"
+   ]
+  },
+  "ch2.js:driveStake|!c.cubits": {
+   "name": "STAKE",
+   "event": "AT LAST STAKE",
+   "chapter": 1,
+   "sprites": [
+    "tile:i"
+   ]
+  },
+  "ch2.js:driveStake|!c.straight": {
+   "name": "STAKE",
+   "event": "CROOKED",
+   "chapter": 1,
+   "sprites": [
+    "tile:i"
+   ]
+  },
+  "ch2.js:driveStake|c.cubits < c.need": {
+   "name": "STAKE",
+   "event": "TOO SHORT",
+   "chapter": 1,
+   "sprites": [
+    "tile:i"
+   ]
+  },
+  "ch2.js:driveStake|c.cubits > c.need || P.tx !== t.x || P.ty !== t.y": {
+   "name": "STAKE",
+   "event": "TOO FAR",
+   "chapter": 1,
+   "sprites": [
+    "tile:i"
+   ]
+  },
+  "ch2.js:driveStake|f.stakes === 2": {
+   "name": "STAKE",
+   "event": "LENGTH 300",
+   "chapter": 1,
+   "sprites": [
+    "noah",
+    "japheth",
+    "tile:i"
+   ]
+  },
+  "ch2.js:driveStake|f.stakes === 3": {
+   "name": "STAKE",
+   "event": "WIDTH 50",
+   "chapter": 1,
+   "sprites": [
+    "noah",
+    "japheth",
+    "tile:i"
+   ]
+  },
+  "ch2.js:TILE_OBJECTS['k']|": {
+   "name": "PITCH SEEP",
+   "event": "LOOK",
+   "chapter": 1,
+   "sprites": [
+    "tile:k"
+   ]
+  },
+  "ch2.js:japhethGround|!f.cord": {
+   "name": "JAPHETH",
+   "event": "TAKES CORD",
+   "chapter": 1,
+   "sprites": [
+    "japheth"
+   ]
+  },
+  "ch2.js:japhethGround|f.stakes === 1": {
+   "name": "JAPHETH",
+   "event": "LENGTH HINT",
+   "chapter": 1,
+   "sprites": [
+    "japheth"
+   ]
+  },
+  "ch2.js:japhethGround|f.stakes === 2": {
+   "name": "JAPHETH",
+   "event": "WIDTH HINT",
+   "chapter": 1,
+   "sprites": [
+    "japheth"
+   ]
+  },
+  "ch2.js:japhethGround|f.stakes === 3": {
+   "name": "JAPHETH",
+   "event": "FAR SIDE HINT",
+   "chapter": 1,
+   "sprites": [
+    "japheth"
+   ]
+  },
+  "ch2.js:japhethGround|ELSE": {
+   "name": "JAPHETH",
+   "event": "AFTER MEASURE",
+   "chapter": 1,
+   "sprites": [
+    "japheth"
+   ]
+  },
+  "ch2.js:wifeCh2|!f.measured": {
+   "name": "WIFE",
+   "event": "GO EAST",
+   "chapter": 1,
+   "sprites": [
+    "wife"
+   ]
+  },
+  "ch2.js:wifeCh2|ELSE": {
+   "name": "WIFE",
+   "event": "AFTER MEASURE",
+   "chapter": 1,
+   "sprites": [
+    "wife"
+   ]
+  },
+  "ch2.js:shemCh2|!f.measured": {
+   "name": "SHEM",
+   "event": "AXES",
+   "chapter": 1,
+   "sprites": [
+    "shem"
+   ]
+  },
+  "ch2.js:hamCh2|!f.measured": {
+   "name": "HAM",
+   "event": "PACED IT",
+   "chapter": 1,
+   "sprites": [
+    "ham"
+   ]
+  },
+  "ch2.js:shemwCh2|": {
+   "name": "SHEM'S WIFE",
+   "event": "THE WORD ARK",
+   "chapter": 1,
+   "sprites": [
+    "shemw"
+   ]
+  },
+  "ch2.js:hamwCh2|": {
+   "name": "HAM'S WIFE",
+   "event": "BREAD FOR 8",
+   "chapter": 1,
+   "sprites": [
+    "hamw"
+   ]
+  },
+  "ch2.js:japhwCh2|": {
+   "name": "JAPHETH'S WIFE",
+   "event": "NESTS",
+   "chapter": 1,
+   "sprites": [
+    "japhw"
+   ]
+  },
+  "ch2.js:traderTalk|!f.measured": {
+   "name": "TRADER",
+   "event": "SCOFFS",
+   "chapter": 1,
+   "sprites": [
+    "trader"
+   ]
+  },
+  "ch2.js:traderTalk|ELSE": {
+   "name": "TRADER",
+   "event": "AFTER MEASURE",
+   "chapter": 1,
+   "sprites": [
+    "trader"
+   ]
+  },
+  "ch2.js:revelerTalk|": {
+   "name": "TRAVELLER",
+   "event": "WEDDING FEAST",
+   "chapter": 1,
+   "sprites": [
+    "reveler"
+   ]
+  },
+  "ch2.js:whetstone|!f.axe": {
+   "name": "WHETSTONE",
+   "event": "LOOK",
+   "chapter": 1,
+   "sprites": [
+    "tile:q"
+   ]
+  },
+  "ch2.js:whetstone|f.edge >= 6": {
+   "name": "WHETSTONE",
+   "event": "ALREADY SHARP",
+   "chapter": 1,
+   "sprites": [
+    "tile:q"
+   ]
+  },
+  "ch2.js:whetstone|!f.honed": {
+   "name": "WHETSTONE",
+   "event": "FIRST SHARPEN",
+   "chapter": 1,
+   "sprites": [
+    "noah",
+    "tile:q"
+   ]
+  },
+  "ch2.js:chopTree|!f.axe": {
+   "name": "GOPHER TREE",
+   "event": "LOOK",
+   "chapter": 1,
+   "sprites": [
+    "tile:Y"
+   ]
+  },
+  "ch2.js:chopTree|f.timber >= TIMBER": {
+   "name": "GOPHER TREE",
+   "event": "ENOUGH FELLED",
+   "chapter": 1,
+   "sprites": [
+    "tile:Y"
+   ]
+  },
+  "ch2.js:chopTree|!sharp && !f.dullSaid": {
+   "name": "GOPHER TREE",
+   "event": "DULL AXE",
+   "chapter": 1,
+   "sprites": [
+    "noah",
+    "tile:Y"
+   ]
+  },
+  "ch2.js:chopTree|f.felled === 1": {
+   "name": "GOPHER TREE",
+   "event": "FIRST ONE DOWN",
+   "chapter": 1,
+   "sprites": [
+    "noah",
+    "tile:l"
+   ]
+  },
+  "ch2.js:chopTree|f.felled === 2": {
+   "name": "GOPHER TREE",
+   "event": "A DOVE",
+   "chapter": 1,
+   "sprites": [
+    "tile:Y"
+   ]
+  },
+  "ch2.js:chopTree|f.felled === 4": {
+   "name": "SHEM",
+   "event": "GOOD GRAIN",
+   "chapter": 1,
+   "sprites": [
+    "shem",
+    "tile:l"
+   ]
+  },
+  "ch2.js:dragLog|f.timber === 1": {
+   "name": "OXEN",
+   "event": "FIRST DRAG",
+   "chapter": 1,
+   "sprites": [
+    "ox1",
+    "tile:l"
+   ]
+  },
+  "ch2.js:logLook|!f.needOx": {
+   "name": "TRUNK",
+   "event": "TOO HEAVY",
+   "chapter": 1,
+   "sprites": [
+    "noah",
+    "shem",
+    "tile:l"
+   ]
+  },
+  "ch2.js:logLook|ELSE": {
+   "name": "TRUNK",
+   "event": "NEEDS OXEN",
+   "chapter": 1,
+   "sprites": [
+    "tile:l"
+   ]
+  },
+  "ch2.js:TILE_OBJECTS['u']|": {
+   "name": "STUMP",
+   "event": "LOOK",
+   "chapter": 1,
+   "sprites": [
+    "tile:u"
+   ]
+  },
+  "ch2.js:TILE_OBJECTS['m']|": {
+   "name": "TIMBER STACK",
+   "event": "SMALL",
+   "chapter": 1,
+   "sprites": [
+    "tile:m"
+   ]
+  },
+  "ch2.js:TILE_OBJECTS['M']|": {
+   "name": "TIMBER STACK",
+   "event": "FULL",
+   "chapter": 1,
+   "sprites": [
+    "tile:M"
+   ]
+  },
+  "ch2.js:oxenStop|": {
+   "name": "OXEN",
+   "event": "STOP TO GRAZE",
+   "chapter": 1,
+   "sprites": [
+    "ox1",
+    "ox2"
+   ]
+  },
+  "ch2.js:oxTalk|f.ox === 2": {
+   "name": "OXEN",
+   "event": "YOKED",
+   "chapter": 1,
+   "sprites": [
+    "ox1"
+   ]
+  },
+  "ch2.js:oxTalk|f.ox === 0": {
+   "name": "OXEN",
+   "event": "GRAZING",
+   "chapter": 1,
+   "sprites": [
+    "ox1"
+   ]
+  },
+  "ch2.js:oxTalk|f.oxStop === 1": {
+   "name": "OXEN",
+   "event": "GRAIN TRICK",
+   "chapter": 1,
+   "sprites": [
+    "noah",
+    "ox1"
+   ]
+  },
+  "ch2.js:oxTalk|": {
+   "name": "OXEN",
+   "event": "FOLLOWING",
+   "chapter": 1,
+   "sprites": [
+    "ox1"
+   ]
+  },
+  "ch2.js:hamGround|f.ox === 2": {
+   "name": "HAM",
+   "event": "OXEN YOKED",
+   "chapter": 1,
+   "sprites": [
+    "ham"
+   ]
+  },
+  "ch2.js:hamGround|f.ox === 1": {
+   "name": "HAM",
+   "event": "WALK ON",
+   "chapter": 1,
+   "sprites": [
+    "ham"
+   ]
+  },
+  "ch2.js:hamGround|!f.needOx": {
+   "name": "HAM",
+   "event": "BY THE RIVER",
+   "chapter": 1,
+   "sprites": [
+    "ham",
+    "ox1"
+   ]
+  },
+  "ch2.js:hamGround|ELSE": {
+   "name": "HAM",
+   "event": "GIVES OXEN",
+   "chapter": 1,
+   "sprites": [
+    "ham",
+    "ox1",
+    "ox2"
+   ]
+  },
+  "ch2.js:shemGround|!f.axe": {
+   "name": "SHEM",
+   "event": "GIVES AXE",
+   "chapter": 1,
+   "sprites": [
+    "shem"
+   ]
+  },
+  "ch2.js:shemGround|f.timber >= TIMBER": {
+   "name": "SHEM",
+   "event": "AFTER TIMBER",
+   "chapter": 1,
+   "sprites": [
+    "shem"
+   ]
+  },
+  "ch2.js:shemGround|f.needOx && f.ox < 2": {
+   "name": "SHEM",
+   "event": "OXEN HINT",
+   "chapter": 1,
+   "sprites": [
+    "shem"
+   ]
+  },
+  "ch2.js:shemGround|ELSE": {
+   "name": "SHEM",
+   "event": "SWING",
+   "chapter": 1,
+   "sprites": [
+    "shem"
+   ]
+  },
+  "ch2.js:hitchScene|": {
+   "name": "OXEN",
+   "event": "YOKED TO SLED",
+   "chapter": 1,
+   "sprites": [
+    "shem",
+    "ox1",
+    "ox2"
+   ]
+  },
+  "ch2.js:timberScene|": {
+   "name": "TIMBER",
+   "event": "SIX STACKED",
+   "chapter": 1,
+   "sprites": [
+    "noah",
+    "shem",
+    "tile:M"
    ]
   }
  }

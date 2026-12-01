@@ -33,12 +33,46 @@
   TP['1'] = p => { post(p); p.rect(1, 11, 14, 2, WN); p.rect(1, 13, 14, 1, IN); };                                             // one rail up
   TP['2'] = p => { TP['1'](p); p.rect(1, 7, 14, 2, WN); p.rect(1, 9, 14, 1, IN); };                                            // two
   TP['H'] = p => { TP['2'](p); p.rect(1, 3, 14, 2, WN); p.rect(1, 5, 14, 1, IN); p.px(3, 4, AM); p.px(12, 8, AM); p.px(3, 12, AM); }; // three, pegged
+  /* Chapter 2: the building ground */
+  TP[','] = p => { base(p, PE); p.px(3, 4, AM); p.px(11, 2, AM); p.px(7, 10, AM); p.px(13, 13, AM); p.px(1, 13, CR); p.px(9, 6, CR); };      // levelled ground, raked flat
+  TP['i'] = p => { TP[','](p); p.rect(6, 12, 5, 2, AM); p.rect(7, 4, 3, 9, IN); p.rect(8, 5, 1, 8, WN); p.rect(6, 3, 5, 2, IN); p.rect(7, 3, 3, 1, PE); p.px(10, 7, CR); p.px(11, 8, CR); };   // a stake, with the cord tied on
+  TP['Y'] = p => { grass(p); p.rect(7, 9, 2, 7, IN); p.rect(7, 10, 1, 6, WN); [[8, 0, 1], [7, 1, 3], [6, 3, 5], [5, 5, 7], [4, 7, 9], [3, 9, 11]].forEach(([x, y, w]) => { p.rect(x - 1, y, w + 2, 2, IN); p.rect(x, y, w, 2, EM); p.px(x + 1, y, MT); }); };   // a gopher tree: tall and straight
+  TP['k'] = p => { grass(p); p.disc(8, 9, 6, IN); p.disc(7, 8, 3, WN); p.px(5, 7, PW); p.px(9, 10, PW); p.rect(10, 5, 2, 1, AY); };   // the pitch seep
+  TP['y'] = p => { grass(p); p.rect(8, 9, 2, 7, IN); p.rect(8, 10, 1, 6, WN); [[9, 0, 1], [8, 1, 3], [7, 3, 5], [6, 5, 7], [5, 7, 9], [4, 9, 11]].forEach(([x, y, w]) => { p.rect(x - 1, y, Math.min(w + 2, 17 - x), 2, IN); p.rect(x, y, Math.min(w, 16 - x), 2, EM); p.px(x + 1, y, MT); }); };   // the same tree, shuddering under the axe
+  TP['u'] = p => { grass(p); p.rect(5, 9, 6, 5, IN); p.rect(6, 10, 4, 3, WN); p.rect(6, 9, 4, 2, PE); p.px(7, 10, AM); p.px(8, 9, AM); p.px(4, 13, IN); p.px(11, 13, IN); };                     // a stump
+  TP['l'] = p => { TP['u'](p); p.rect(0, 3, 16, 6, IN); p.rect(0, 4, 15, 4, WN); p.rect(1, 4, 12, 1, AM); p.disc(13, 6, 2, PE); p.px(13, 6, AM); p.px(4, 6, IN); p.px(8, 7, IN); p.px(2, 2, EM); p.px(6, 2, EM); };   // the trunk lying where it fell
+  TP['q'] = p => { TP[','](p); p.rect(2, 8, 12, 6, IN); p.rect(3, 9, 10, 4, LV); p.rect(4, 9, 8, 1, CR); p.rect(5, 10, 6, 1, PW); p.px(12, 12, PW); p.rect(1, 14, 14, 1, AM); };                 // the whetstone, hollowed with use
+  const logs = (p, rows) => { TP[','](p); rows.forEach(([y, n]) => { for (let i = 0; i < n; i++) { const x = 1 + i * 5 + (4 - n) * 2; p.disc(x + 2, y, 2, IN); p.disc(x + 2, y, 1, PE); p.px(x + 2, y, AM); } }); p.rect(1, 15, 14, 1, AM); };
+  TP['m'] = p => logs(p, [[12, 3], [8, 2]]);                                                                                                // a few trunks, end on
+  TP['M'] = p => logs(p, [[12, 3], [8, 3], [4, 2]]);                                                                                         // a full stack
   G.addTiles(TP);
+
+  /* ================= THE OX (16x16), added to the engine's animals for this story ================= */
+  G.animals.ox = function (p, dir, f, o) {
+    const hide = o.coat == null ? AM : o.coat;
+    if (dir === 'left' || dir === 'right') {
+      const flip = dir === 'right', X = (x, w) => flip ? 16 - x - w : x, r = (x, y, w, h, c) => p.rect(X(x, w), y, w, h, c);
+      r(5, 12, 2, 4, IN); r(12, 12, 2, 4, IN);                                    // legs
+      if (f === 1) r(4, 14, 2, 2, IN); if (f === 2) r(13, 14, 2, 2, IN);
+      r(4, 5, 12, 8, IN); r(5, 6, 10, 6, hide); r(5, 6, 10, 1, BT); r(8, 9, 3, 2, WN);   // the body, a patch on the flank
+      r(0, 5, 5, 6, IN); r(1, 6, 3, 4, hide); r(0, 9, 2, 2, PE); r(2, 7, 1, 1, IN);      // head, muzzle, eye
+      r(1, 3, 1, 2, CR); r(4, 3, 1, 2, CR);                                              // horns
+      r(15, 6, 1, 5, IN);                                                               // tail
+    } else {
+      p.rect(4, 12, 2, 4, IN); p.rect(10, 12, 2, 4, IN);
+      if (f === 1) p.rect(4, 15, 3, 1, IN); if (f === 2) p.rect(9, 15, 3, 1, IN);
+      p.rect(3, 4, 10, 9, IN); p.rect(4, 5, 8, 7, hide); p.rect(4, 5, 8, 1, BT);
+      if (dir === 'down') { p.rect(5, 7, 6, 6, IN); p.rect(6, 8, 4, 4, hide); p.rect(6, 11, 4, 1, PE); p.px(6, 9, IN); p.px(9, 9, IN); p.rect(3, 5, 2, 2, CR); p.rect(11, 5, 2, 2, CR); }
+      else { p.rect(7, 4, 2, 6, WN); p.rect(3, 3, 2, 2, CR); p.rect(11, 3, 2, 2, CR); p.rect(7, 11, 2, 3, IN); }
+    }
+  };
 
   /* ================= ITEMS (8x8 icons) ================= */
   G.defineItems({
     jar:     { name: 'WATER JAR',     icon: p => { p.rect(2, 0, 4, 1, IN); p.rect(3, 1, 2, 1, WN); p.rect(1, 2, 6, 6, IN); p.rect(2, 3, 4, 4, AM); p.rect(2, 3, 4, 1, SK); p.px(2, 5, PE); } },
     rail:    { name: 'RAIL',          icon: p => { p.rect(0, 2, 8, 4, IN); p.rect(0, 3, 8, 2, WN); p.rect(1, 3, 3, 1, AM); p.px(6, 4, AM); } },
+    axe:     { name: 'AXE', icon: p => { p.rect(3, 1, 1, 7, IN); p.rect(4, 1, 1, 7, WN); p.rect(5, 0, 3, 4, IN); p.rect(5, 1, 2, 2, LV); p.px(7, 1, CR); p.px(7, 2, CR); p.rect(1, 1, 2, 2, IN); } },
+    cord:    { name: 'MEASURING CORD', icon: p => { p.disc(4, 4, 3, IN); p.disc(4, 4, 2, PE); p.px(4, 4, IN); p.rect(6, 5, 2, 1, IN); p.px(7, 6, IN); p.px(3, 2, CR); p.px(5, 6, AM); } },
     grain:   { name: 'FIRST GRAIN',   icon: p => { [1, 3, 5].forEach(x => { p.rect(x, 1, 1, 6, AM); p.rect(x, 0, 2, 2, BT); }); p.rect(0, 5, 7, 1, WN); p.rect(2, 6, 3, 2, AM); } },
     leaf:    { name: 'OLIVE LEAF',    hold: false, icon: p => { p.rect(2, 1, 4, 5, EM); p.rect(1, 2, 6, 3, EM); p.rect(3, 2, 1, 4, MT); p.px(3, 6, WN); p.px(3, 7, WN); } },
     feather: { name: 'DOVE FEATHER',  hold: false, icon: p => { p.rect(3, 0, 3, 5, CR); p.rect(2, 1, 1, 4, LV); p.rect(6, 1, 1, 3, LV); p.rect(4, 1, 1, 6, LV); p.px(4, 7, IN); } },
