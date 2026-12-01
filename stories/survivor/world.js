@@ -21,7 +21,8 @@
   'use strict';
   const G = window.G, C = G.C, I = G.ISLAND, CHART = G.ISLAND_CHART;
   const CW = CHART[0].length, CH = CHART.length;
-  const K = 24;                                   // tiles to one square of the chart: the scale of the island
+  const SET = G.ISLAND_SET || null;               // the real set (set_chart.js, the page opened with ?set=1): a different chart at a different scale
+  const K = SET ? SET.k : 24;                     // tiles to one square of the chart: the scale of the island
   const CS = 32, MG = 10, RS = CS + MG * 2;       // a room is a CS block plus a border of MG tiles shared with its neighbours (wide enough for the iso view too)
   const F = () => G.S.flags;
 
@@ -87,8 +88,25 @@
   /* ---------------- the one place the hand-made rooms and the big island meet ---------------- */
   /* West along the hand-made beach you come out on the island's south shore, at a signpost. */
   let GATE = null;
-  function shoreValue(gx, gy) { return amount(gx, gy, LAND) + (noise(gx / 6, gy / 6, 1) - 0.5) * 0.2 + (noise(gx / 19, gy / 19, 2) - 0.5) * 0.26; }
+  /* how far inland a tile is: under 0.5 is water, 0.54 to 0.8 is beach, above that is country. On the real set a
+     square is only 12 tiles, so the shore is read from the squares a little further off too: that makes the beach
+     and the lagoon as wide as real ones (about ten metres of sand) instead of three tiles. */
+  function landAmount(gx, gy) {
+    if (!SET) return amount(gx, gy, LAND);
+    const d = K * 0.9;
+    return amount(gx, gy, LAND) * 0.4 + (amount(gx - d, gy - d, LAND) + amount(gx + d, gy - d, LAND) + amount(gx - d, gy + d, LAND) + amount(gx + d, gy + d, LAND)) * 0.15;
+  }
+  function shoreValue(gx, gy) { return landAmount(gx, gy) + (noise(gx / 6, gy / 6, 1) - 0.5) * 0.2 + (noise(gx / 19, gy / 19, 2) - 0.5) * 0.26; }
+  /* the real set: a walkable spot of sand on a beach, found by walking from a point inland toward the sea */
+  function beachNear(p) {
+    const n = Math.hypot(p.dx, p.dy) || 1; let last = null;
+    for (let i = -80; i < 500; i++) { const x = Math.round(p.x + i * p.dx / n), y = Math.round(p.y + i * p.dy / n), a = shoreValue(x, y); if (a >= 0.6 && a < 0.76 && ground0(x, y) === 's') last = { x, y }; if (last && a < 0.5) break; }
+    if (last) return last;
+    for (let r = 1; r < 200; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i += (Math.abs(j) === r ? 1 : 2 * r)) if (ground0(p.x + i, p.y + j) === 's') return { x: p.x + i, y: p.y + j };   // no sand that way: the nearest sand
+    return { x: p.x, y: p.y };
+  }
   function findGate() {
+    if (SET) return beachNear(SET.boat[0]);
     const k = CHART.findIndex(r => r.includes('k')), kx = k < 0 ? 85 : CHART[k].indexOf('k');
     const gx = kx * K + (K >> 1);
     for (let gy = (k < 0 ? 91 : k) * K; gy < CH * K; gy++) { const a = shoreValue(gx, gy), b = shoreValue(gx, gy + 2); if (a < 0.72 && a >= 0.62 && b >= 0.56) return { x: gx, y: gy }; }
@@ -104,11 +122,11 @@
   const isGate = (gx, gy) => (gx === GATE.x + 2) && (gy === GATE.y || gy === GATE.y + 1);
 
   /* ---------------- what is at any tile of the island ---------------- */
-  function ground(gx, gy) {
-    const sp = special(gx, gy); if (sp) return sp;
+  function ground(gx, gy) { const sp = special(gx, gy); return sp || ground0(gx, gy); }
+  function ground0(gx, gy) {
     const land = shoreValue(gx, gy);
     if (land < 0.13) return 'W';
-    if (land < 0.17) return noise(gx / 4, gy / 4, 14) > 0.42 ? 'K' : 'W';       // breakers along the outer edge of the reef
+    if (land < 0.17) return (noise(gx / 4, gy / 4, 14) > 0.42 && (!SET || landAmount(gx, gy) > 0.02)) ? 'K' : 'W';       // breakers along the outer edge of the reef (on the real set, only near land: most of that world is open sea)
     if (land < 0.36) return noise(gx / 4, gy / 4, 13) > 0.7 ? 'R' : 'L';        // the lagoon, with reef in patches
     const delta = amount(gx, gy, 'w');                                           // a river's delta: mangroves crowd the shore
     if (land >= 0.43 && land < 0.57 && (noise(gx / 16, gy / 16, 15) > 0.64 || (delta > 0.2 && hash(gx, gy, 16) < 0.75))) return 'D';
@@ -195,7 +213,7 @@
       if (cut) I.half(m, x, y, cut[1], cut[0]);
       else if (a === 'w') { const side = n === 'e' ? 'v' : s === 'e' ? 'vs' : w === 'e' ? 'vw' : e === 'e' ? 've' : null; if (side) m[y][x] = side; }   // foam where the shallows meet the wet sand
     }
-    return { id: idOf(cx, cy), w: RS, h: RS, t: m, name: 'THE ISLAND', music: 'island', world: { cx, cy, x0, y0 } };
+    return { id: idOf(cx, cy), w: RS, h: RS, t: m, name: SET ? SET.name : 'THE ISLAND', music: 'island', world: { cx, cy, x0, y0 } };
   }
   function build(cx, cy) {
     const room = make(cx, cy), id = room.id, x0 = room.world.x0, y0 = room.world.y0;
@@ -249,6 +267,11 @@
   let zone = null;
   const ZONE = { h: 'THE HIGHLANDS', j: 'THE RAINFOREST', d: 'THE SUNBURNT LAND' };       // talasiga, the dry grassland of the west, means sunburnt land
   function zoneOf(gx, gy) {
+    if (SET) {                                    // the real set: the zone a square is in, else the island, else the sea
+      const row = SET.zoneRows[Math.floor(gy / K)], z = row && SET.names[row[Math.floor(gx / K)]]; if (z) return z;
+      const isle = SET.isles.find(i => gx >= i.box[0] - 60 && gy >= i.box[1] - 60 && gx <= i.box[2] + 60 && gy <= i.box[3] + 60);
+      return isle ? isle.name : 'THE OPEN SEA';
+    }
     const cx = Math.floor(gx / K), cy = Math.floor(gy / K), mid = CHART.findIndex(r => r.includes('x'));
     if (mid >= 0 && Math.hypot(cx - CHART[mid].indexOf('x'), cy - mid) < 4) return 'THE HEART OF THE ISLAND';
     const c = sq(cx, cy); if (c === 'w') return 'THE MANGROVES'; if (c === 'a') return 'THE DUNES'; if (c === 'l') return 'THE LAKE';
@@ -278,16 +301,29 @@
   G.islandScale = { K, CS, MG, across: CW * K, down: CH * K };
   G.islandRoomAt = (gx, gy) => { const r = roomFor(gx, gy); ensure(r.cx, r.cy); return r; };   // the room and tile for a place (tools and tests)
   G.islandGate = () => GATE;
+  G.islandZone = zoneOf;                           // the name of the place at a tile (tools and tests)
+  G.islandEntry = () => { if (!GATE) GATE = findGate(); const e = entry(); return { map: e.id, x: e.x, y: e.y, at: { x: GATE.x - 1, y: GATE.y } }; };   // where a game on the real set begins
   G.islandGround = ground;                         // any one tile, by its place on the whole island (tools and tests)
   G.islandMake = make;                             // one room of the island, by block number, for the crew's map
   G.islandChart = CHART;
   /* the host moves the player without the walk: out to the island's shore by the signpost, or back to camp */
-  I.go = function (to) {
+  I.go = function (to, say) {
     if (G.state.scene !== 'world' || G.busy || !G.map) return;
     if (to === 'island') { const e = entry(); ensure(e.cx, e.cy); G.loadMap(e.id, e.x, e.y, 'left'); zone = null; I.step(); }
     else if (to && typeof to === 'object') { const r = roomFor(to.x, to.y); ensure(r.cx, r.cy); if (!G.SOLID.has(G.maps[r.id].t[r.y][r.x])) { G.loadMap(r.id, r.x, r.y, 'down'); zone = null; I.step(); } }
     else G.loadMap('camp', 10, 10, 'down');
-    G.audio.sfx('move'); G.toast(to === 'camp' ? 'THE HOST BRINGS YOU TO CAMP' : 'THE HOST MOVES YOU');
+    G.audio.sfx('move'); G.toast(say || (to === 'camp' ? 'THE HOST BRINGS YOU TO CAMP' : 'THE HOST MOVES YOU'));
+  };
+
+  /* the real set: the boat. Pick a beach and be set down on it. (A stand-in for the boat ride.) */
+  G.setBoat = async function () {
+    if (!SET) return;
+    const i = await G.ask(SET.boat.map(b => b.name), { ui: 'journal', rows: Math.min(SET.boat.length, 10) });
+    if (i < 0) return;
+    const b = beachNear(SET.boat[i]); let at = b;
+    const free = p => { const r = roomFor(p.x, p.y); ensure(r.cx, r.cy); return !G.SOLID.has(G.maps[r.id].t[r.y][r.x]); };
+    for (let r = 0; r < 12 && !free(at); r++) for (let j = -r; j <= r && !free(at); j++) for (let k = -r; k <= r; k++) { const p = { x: b.x + k, y: b.y + j }; if (free(p)) { at = p; break; } }   // the sand right there may be a rock or a slant: the nearest clear tile
+    I.go(at); G.toast(zoneOf(at.x, at.y));
   };
 
   /* the hand-made beach gets a way out at its west end */
@@ -305,15 +341,16 @@
 
   /* ---------------- ISLAND MAP: the chart, and where you are on it ---------------- */
   let mapOn = false, chartPic = null;
+  const ST = Math.max(1, Math.ceil(CW / 140), Math.ceil(CH / 114)), MW = Math.ceil(CW / ST), MH = Math.ceil(CH / ST);   // squares of the chart to one dot of the map
   const INK = { '~': C.SA, '.': C.MT, j: C.EM, d: C.BT, h: C.LV, u: C.SK, l: C.SK, r: C.PE, w: C.TL, v: C.WN, f: C.RO, a: C.CR, k: C.PE, x: C.IN };
   G.overlays.push(function drawIslandMap() {
     if (!mapOn) return;
-    if (!chartPic) { const c = G.makeCanvas(CW, CH); CHART.forEach((row, y) => { for (let x = 0; x < CW; x++) c.p.px(x, y, INK[row[x]] == null ? C.MT : INK[row[x]]); }); chartPic = c.c; }
-    G.rect(0, 0, 160, 144, C.IN); G.rect(9, 17, CW + 2, CH + 2, C.CR);
+    if (!chartPic) { const c = G.makeCanvas(MW, MH); for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { let ink = null; for (let j = 0; j < ST && ink == null; j++) for (let i = 0; i < ST; i++) { const q = sq(x * ST + i, y * ST + j); if (q !== '~') { ink = INK[q] == null ? C.MT : INK[q]; break; } } c.p.px(x, y, ink == null ? C.SA : ink); } chartPic = c.c; }   // a big chart is shrunk: a dot is land if any square under it is
+    G.rect(0, 0, 160, 144, C.IN); G.rect(9, 17, MW + 2, MH + 2, C.CR);
     G.ctx.drawImage(chartPic, 10, 18);
-    G.text('THE ISLAND', 10, 5, C.CR); G.text(G.btn('B') + ' BACK', 160 - 10 - (G.btn('B').length + 5) * 6, 5, C.SK);
-    const at = G.islandPlace(), mx = 10 + Math.floor(at.x / K), my = 18 + Math.floor(at.y / K), on = (G.tick >> 3) & 1;
-    const gx = 10 + Math.floor(GATE.x / K), gy = 18 + Math.floor(GATE.y / K);
+    G.text(SET ? SET.name : 'THE ISLAND', 10, 5, C.CR); G.text(G.btn('B') + ' BACK', 160 - 10 - (G.btn('B').length + 5) * 6, 5, C.SK);
+    const at = G.islandPlace(), mx = 10 + Math.floor(at.x / K / ST), my = 18 + Math.floor(at.y / K / ST), on = (G.tick >> 3) & 1;
+    const gx = 10 + Math.floor(GATE.x / K / ST), gy = 18 + Math.floor(GATE.y / K / ST);
     G.rect(gx - 1, gy - 1, 3, 3, C.RB);                                               // camp
     G.rect(mx - 2, my - 2, 5, 5, on ? C.IN : C.CR); G.rect(mx - 1, my - 1, 3, 3, on ? C.CR : C.RB);   // you
     G.text(at.out ? zoneOf(at.x, at.y) : 'AT CAMP', 10, 136, C.CR);

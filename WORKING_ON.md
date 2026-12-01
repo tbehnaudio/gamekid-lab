@@ -7,6 +7,7 @@ Add a line when you begin, delete it when your branch is merged.
 |-----|--------|--------------|---------|
 | (example) Tom | tom/audio-tweaks | src/audio.js | 2026-11-28 |
 | Tom | tom/survivor-demo | all of Survivor: the schedule, the cleaned island, the phone view (three branches in one, for the demo) | 2026-12-01 |
+| Tom | tom/survivor-set-world | Survivor: the real set blocked out (`survivor.html?set=1`, `set_chart.js`, small changes in `world.js` and `story_hooks.js`). Built on top of tom/survivor-demo | 2026-12-01 |
 
 Rules of thumb:
 - Two people in the same file is fine if you touch different parts. Say so in the Area column.

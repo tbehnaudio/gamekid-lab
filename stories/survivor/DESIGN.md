@@ -284,6 +284,42 @@ It is the engine's new iso view (shared `DESIGN.md`, "Two views"). Survivor tell
 stand up (trees, palms, bushes, the signpost, mangroves) and which are blocks (thick jungle, the shelter).
 The choice is kept in the save. The crew map stays a plan from above.
 
+## The real set, blocked out (Tom, 2026-12-01)
+
+**What the open world is for (Tom):**
+- The open world is the **sets**: for exploring, and as the stage for **cut-scene animations**.
+- **Challenges are mostly little mini-games in their own separate worlds.** They do not need to happen on the
+  open map.
+- **Idol hunting happens in the player's area, where the camp is.**
+- Tom wants the **whole set blocked out so he can explore all of it**. When real players are there the island
+  will be more curated: they see less of it.
+- **All the water is real, with the true gaps between the islands.** Nothing is squeezed.
+
+**Scale:** one tile is one metre (Claude proposed it; Tom went ahead on it). The whole set is 12,520 by 12,608
+tiles. Mana is 2,572 tiles long, about the size of the test island.
+
+**How to see it:** open `survivor.html?set=1`. Without `?set=1` the game is the test island as before, so the
+demo is untouched. The real set keeps its own save.
+
+**What is there now:**
+- Six islands in their real shapes and places: Mana, Tavua, Monuriki, Monu, Yanuya, Yadua, and the sandbank.
+- Beach, lagoon and sea round each. Inside: forest, grass, rocky hill, in broad strokes from the pictures.
+- Every zone from `set_zones.json` is on the ground, and its name shows as you walk into it.
+  Buildings stand where the resort and the villages are. Built pads and the airstrip are bare ground. Tribal
+  Council and the Sanctuary are flower meadow for now. Piers are spits with a track.
+- You begin on the beach at Tavua's north-east camp. The signpost there leads to the hand-made camp rooms.
+- **MENU, then BOAT:** pick any of 13 beaches and be set down on it. This is a stand-in for the boat ride.
+- **MENU, then SET MAP:** the whole set, and where you are.
+
+**Not built:** the sets themselves, fences and signs (a boundary is only a name so far), boats on the water,
+cut scenes, other players. You cannot swim, so the sea is crossed with the BOAT menu.
+
+**Where it comes from, in order.** Change the first; run the tools; never edit the later ones by hand.
+1. Research and zones: `SET_RESEARCH.md`, `set_zones.json`, `set_outlines.json`.
+2. The same in tiles: `set_world.json`.
+3. The chart the game reads: `set_chart.js`, drawn by `node tools/survivor_set_chart.js` (it has `--check`).
+4. `world.js` grows the chart into tiles, as it does for the test island.
+
 ## Art pass: real shapes (2026-11-30)
 
 Tom asked for a research pass, then: draw the plants from the real Fiji plants, and give huts roofs that
@@ -865,3 +901,7 @@ works as a piece by itself.
   scale it for an open-world 8-bit game. Done: `set_zones.json` is final best guess, every zone has a
   `boundary`. Scale proposed by Claude, **not yet confirmed by Tom**: one tile is one metre; the whole set in
   tiles is `set_world.json` (`SET_RESEARCH.md`, section 13). How the sea between islands is crossed is open.
+- 2026-12-01: Tom on what the open world is: the sets, for exploring and for cut-scene animations. Challenges
+  are mostly mini-games in their own separate worlds. Idol hunting is in the camp area. He wants the whole
+  set blocked out to explore himself; players will see a curated part. All the water is real, with the true
+  gaps. Built on branch `tom/survivor-set-world` as `survivor.html?set=1`. See "The real set, blocked out".
