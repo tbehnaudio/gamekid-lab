@@ -81,6 +81,27 @@ it is his database.
 you face, anywhere in camp, and moves it later. When you come back to the game you wake on it. With more
 players it is where your character appears when you join.
 
+**On a phone: Player and Host, the whole screen each (Tom, 2026-12-01).** The host must be able to run it
+from his phone and flip between the two sides without a computer. On a phone the page has no header and no
+labels: one bar, always in the same place (along the bottom when the phone is upright, down the left when
+it is sideways), with two buttons, **Player** and **Host**, and a dot that is green while the game is live.
+- **Player** is the game alone, on its little console, exactly as a player sees it. The game keeps running
+  while the host looks at the other side.
+- **Host** is the map as the screen, like a phone map, with the panel as a sheet over it: drag the grip, or
+  tap it, for small, half or tall. Sideways, the map and the panel sit side by side.
+- While the host types, the sheet moves to the top half so the phone's keyboard does not cover it.
+  *(Tested in a phone-size browser only. Not yet tried on a real phone.)*
+- The Cast tab has **Put the player somewhere** (at camp, on the big island), because a phone has no strip
+  above the game. It also lists what the real player holds.
+On a computer the switch reads Both, Player, Host.
+
+**An idol or an advantage has a type, a name and words (Tom, 2026-12-01).** When the host hides one, he
+picks its type from a list taken from "The rulebook" below (extra vote, steal a vote, idol nullifier and so
+on), which fills in a name and what it does. He can change both, or pick **My own** and type them. The
+player who finds it reads the name and the words on a parchment in the game, and the backpack keeps them.
+The Hidden tab and the Cast tab show the name. A note still has one line of text. The list is in `crew.js`
+(`PRESETS`). *(Claude chose that the finder reads the words; Tom to confirm.)*
+
 ## Added in sketch 4 (2026-11-30): the big island
 
 Tom gave a small pixel map of a real island in Fiji as the **core inspiration for the map**, and said what
@@ -737,6 +758,10 @@ works as a piece by itself.
   not stop the feet, things that shimmy when hit, things on the ground as obstacles until picked up, facing
   the side on a slant, and stopping at things you can use. See "Added in sketch 5". No automatic turning,
   and no "nothing to hit" messages: both were tried and taken out.
+- 2026-12-01: The demo page works on a phone as two whole-screen sides, **Player** and **Host**, with one
+  switch that never moves; the host side is a map with a pull-up sheet (Tom: the host needs to switch back
+  and forth on his phone). An idol or an advantage now has a type, a name and words that say what it does,
+  picked from the rulebook list or typed by the host; the finder reads them (Tom). See "Added in sketch 3".
 - 2026-12-01: **The chart of the big island was cleaned** (Tom: it was a screenshot of a web map turned
   into pixels, with that map's leftovers in it). The coastline is kept and tidied; inside it the island is
   laid out from the real Viti Levu: highlands, a dry west, a wet east, four rivers, mangrove deltas, dunes,

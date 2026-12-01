@@ -35,6 +35,14 @@
     "you"
    ]
   },
+  "data.js:collect|l.item === 'advantage' && g.name": {
+   "name": "ADVANTAGE",
+   "event": "FOUND",
+   "chapter": 0,
+   "sprites": [
+    "you"
+   ]
+  },
   "data.js:setDown|": {
    "name": "SET DOWN",
    "event": "NO ROOM",

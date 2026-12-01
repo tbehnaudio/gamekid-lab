@@ -7,6 +7,7 @@ Add a line when you begin, delete it when your branch is merged.
 |-----|--------|--------------|---------|
 | (example) Tom | tom/audio-tweaks | src/audio.js | 2026-11-28 |
 | Tom | tom/survivor-island-clean | stories/survivor/ (island_chart.js, world.js, story_art.js), tools/survivor_chart.js | 2026-12-01 |
+| Tom | tom/survivor-host-phone | survivor_crew.html, stories/survivor/ (crew.js, data.js) | 2026-12-01 |
 
 Rules of thumb:
 - Two people in the same file is fine if you touch different parts. Say so in the Area column.
