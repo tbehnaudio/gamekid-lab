@@ -22,6 +22,8 @@
   TP.T = p => { floor(p); p.rect(1, 4, 14, 9, WN); p.rect(2, 5, 12, 7, SA); [[4, 7], [8, 7], [12, 7], [4, 10], [8, 10], [12, 10]].forEach(([x, y], i) => p.rect(x - 1, y - 1, 3, 3, i % 3 === 0 ? RB : i % 3 === 1 ? BT : IN)); p.rect(2, 13, 2, 3, IN); p.rect(12, 13, 2, 3, IN); };   // the Connect Four table
   TP.W = p => { floor(p); p.rect(0, 6, 16, 8, IN); p.rect(1, 7, 14, 6, WN); p.rect(1, 13, 2, 3, WN); p.rect(13, 13, 2, 3, WN); p.rect(3, 3, 10, 6, IN); p.rect(4, 4, 4, 4, CR); p.rect(8, 4, 4, 4, BT); p.rect(7, 4, 2, 4, IN); p.rect(5, 5, 2, 1, IN); p.rect(9, 5, 2, 1, IN); p.rect(10, 9, 3, 1, RB); };    // the story desk: an open book
   TP.O = p => { wall(p); p.rect(3, 0, 10, 16, IN); p.rect(4, 1, 8, 15, WN); p.rect(7, 1, 2, 15, IN); p.px(10, 9, AM); };    // the door out (does nothing yet)
+  TP.Z = p => { floor(p); p.rect(0, 4, 16, 9, IN); p.rect(1, 5, 15, 7, CR); p.disc(9, 8, 3, PE); p.disc(8, 8, 2, MT); p.rect(3, 6, 3, 1, LV); p.rect(1, 13, 2, 3, WN); };    // the map table, left half: a big map on a table
+  TP.z = p => { floor(p); p.rect(0, 4, 16, 9, IN); p.rect(0, 5, 15, 7, CR); p.rect(3, 7, 4, 3, SA); p.px(11, 8, RB); p.px(10, 7, RB); p.px(12, 9, RB); p.px(10, 9, RB); p.px(12, 7, RB); p.rect(13, 13, 2, 3, WN); };    // right half
   G.addTiles(TP);
 
   /* ================= LOOKS: what a person wears. Everybody has one; the Look Maker changes it ================= */
