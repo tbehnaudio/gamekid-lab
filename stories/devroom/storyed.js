@@ -1,0 +1,88 @@
+/* storyed.js - STORY (Dev Room). The STORY EDITOR: the story desk in the clubhouse. For each story it edits what is not a picture:
+   its NAME and DESCRIPTION (shown on the menu page) and its COLOR LOOK (the filter laid over the game). Next to come: a dialog editor
+   and a prompt box for Claude. Each setting is one record in the shared store, like a drawing: story/<id>/name, /desc, /filter
+   (format: src/sprites.js G.validStory; saved by the room, made permanent by tools/pull_sprites.js into art/drawn.js).
+   Clearing a setting puts the story back to what its own code and the menu page say. */
+(function () {
+  'use strict';
+  const G = window.G, C = G.C;
+  const E = () => G.editor;
+  const key = (id, f) => 'story/' + id + '/' + f;
+  const get = (id, f) => G.DRAWN[key(id, f)];
+  const put = (id, f, v) => { E().api.put(key(id, f), v || ''); };
+  const fixed = s => String(s || '').replace(/[<>]/g, '').replace(/[^\x20-\x7e]/g, '').replace(/\s+/g, ' ').trim();
+
+  async function editText(id, f, ask, max) {
+    const t = typeof prompt === 'function' ? prompt(ask, get(id, f) || '') : null;
+    if (t == null) return;
+    const v = fixed(t).slice(0, max);
+    if (!v && f === 'name') { G.toast('A NAME CAN NOT BE EMPTY'); return; }
+    put(id, f, v); G.toast(v ? 'SAVED' : 'CLEARED: BACK TO THE CODE TEXT');
+  }
+
+  /* ---------- the color look ---------- */
+  const label = v => !v ? 'CODE DEFAULT' : v === 'none' ? 'ORIGINAL COLORS' : /^custom:/.test(v) ? 'CUSTOM' : (G.FILTERS[v] || { label: v }).label;
+  function swatches(spec) {                                                  // the 16 game colors as they would look, drawn under the list
+    const f = G.makeFilter(spec);
+    G.PAL.forEach((h, i) => {
+      let c = [1, 3, 5].map(j => parseInt(h.substr(j, 2), 16)); if (f) c = f.pixel(c[0], c[1], c[2]);
+      G.ctx.fillStyle = 'rgb(' + c.join(',') + ')'; G.ctx.fillRect(16 + i * 8, 120, 8, 12);
+    });
+  }
+  const hex = v => /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : null;
+  const num = c => c <= 0 ? '0' : c >= 1 ? '1' : c.toFixed(2).replace(/0$/, '');
+  async function customLook(id) {
+    const cur = /^custom:(#[0-9a-f]{6}),(#[0-9a-f]{6}),([0-9.]+)$/.exec(get(id, 'filter') || '');
+    const L = cur ? { sh: cur[1], li: cur[2], co: +cur[3] } : { sh: G.FILTERS.noir.shadow, li: G.FILTERS.noir.light, co: G.FILTERS.noir.contrast };
+    let idx = 0;
+    while (true) {
+      const rows = () => ['SHADOW: ' + L.sh, 'LIGHT: ' + L.li, 'CONTRAST: ' + Math.round(L.co * 100) + '%  < >', 'SAVE THIS LOOK', 'BACK'];
+      const i = await G.ask(rows(), { x: 6, y: 20, w: 148, idx, preview: () => swatches({ shadow: L.sh, light: L.li, contrast: L.co }),
+        side: (n, d) => { if (n === 2) { L.co = Math.max(0, Math.min(1, Math.round((L.co + d * 0.05) * 100) / 100)); return rows(); } } });
+      if (i < 0 || i === 4) return;
+      idx = i;
+      if (i === 0 || i === 1) {
+        const t = hex(prompt('Color as #rrggbb (the ' + (i ? 'light' : 'dark') + ' end)', i ? L.li : L.sh));
+        if (t) { if (i) L.li = t; else L.sh = t; } else G.toast('USE THE FORM #RRGGBB');
+      } else if (i === 3) { put(id, 'filter', 'custom:' + L.sh + ',' + L.li + ',' + num(L.co)); G.toast('SAVED'); return; }
+    }
+  }
+  async function colorLook(id) {
+    const names = Object.keys(G.FILTERS), items = names.map(k => G.FILTERS[k].label).concat('CUSTOM...', 'BACK TO CODE DEFAULT', 'BACK');
+    const now = get(id, 'filter');
+    let idx = !now ? names.length + 1 : /^custom:/.test(now) ? names.length : Math.max(0, names.indexOf(now));
+    const i = await G.ask(items, { x: 6, y: 4, w: 148, idx, rows: 9,
+      preview: n => { if (n < names.length) swatches(G.FILTERS[names[n]].shadow ? G.FILTERS[names[n]] : null); else if (n === names.length) swatches(G.filterSpec(now)); } });
+    if (i < 0 || i === items.length - 1) return;
+    if (i < names.length) { put(id, 'filter', names[i]); G.toast('SAVED: ' + G.FILTERS[names[i]].label); }
+    else if (i === names.length) await customLook(id);
+    else { put(id, 'filter', ''); G.toast('BACK TO THE CODE DEFAULT'); }
+  }
+
+  /* ---------- one story ---------- */
+  const nameOf = s => get(s[0], 'name') || s[2];
+  async function storyMenu(s) {
+    let idx = 0;
+    while (true) {
+      const id = s[0], desc = get(id, 'desc');
+      const rows = ['NAME: ' + nameOf(s), 'ABOUT: ' + (desc || '(NONE YET)'), 'LOOK: ' + label(get(id, 'filter')), 'BACK'];
+      const i = await G.ask(rows, { x: 4, y: 12, w: 152, idx });
+      if (i < 0 || i === 3) return;
+      idx = i;
+      if (i === 0) await editText(id, 'name', 'Story name (shown on the menu page, up to 40 letters)', 40);
+      else if (i === 1) await editText(id, 'desc', 'A short description for the menu page (empty puts back the one written in the page)', 800);
+      else await colorLook(id);
+    }
+  }
+
+  G.storyEditor = {
+    async run() {
+      let idx = 0;
+      while (true) {
+        const pages = G.STORY_PAGES, i = await G.ask(pages.map(nameOf).concat('BACK'), { x: 4, y: 8, w: 152, idx, rows: 9 });
+        if (i < 0 || i === pages.length) return;
+        idx = i; await storyMenu(pages[i]);
+      }
+    }
+  };
+})();

@@ -198,7 +198,7 @@
   }
 
   /* The color filter (src/filters.js) is applied to the finished frame, so every story keeps the same 16 colors
-     and the story, or the player's TWEAK setting, chooses how they are seen (e.g. black and white). */
+     and the story (its default in code, or its setting from the Story Editor) chooses how they are seen (e.g. black and white). */
   let filterName = null; const filterCache = new Map();
   function applyFilter() {
     const f = G.activeFilter && G.activeFilter();

@@ -6,7 +6,7 @@
   const C = G.C;
 
   G.overlays = G.overlays || [];
-  G.SOLID = new Set('#VKEPNDSYOTM'.split(''));
+  G.SOLID = new Set('#VKEPNDSYOTMW'.split(''));
   G.ENCOUNTER = new Set();
   const W = 22, H = 14;
   function buildClub() {
@@ -17,6 +17,7 @@
     [2, 8, 13, 19].forEach(x => { m[1][x] = 'K'; });
     m[1][10] = 'N';                                    // notice board: who is working where
     fill(7, 5, 8, 4, 'r');                             // the rug
+    m[6][3] = 'W';                                     // the story desk: the Story Editor
     m[3][3] = 'E';                                     // the easel: the sprite painter
     m[1][7] = 'M';                                     // the mirror: build a look
     m[3][17] = 'P'; m[3][18] = 'P';                    // the piano
@@ -37,7 +38,8 @@
   /* ---- stations ---- */
   const STATIONS = {
     sprites: { name: 'THE EASEL', job: 'drawing sprites', at: [[3, 3]] },
-    piano:   { name: 'THE PIANO', job: 'music',         at: [[17, 3], [18, 3]] }
+    piano:   { name: 'THE PIANO', job: 'music',         at: [[17, 3], [18, 3]] },
+    stories: { name: 'STORY DESK', job: 'editing stories', at: [[3, 6]] }
   };
   G.STATIONS = STATIONS;
   const room = () => G.dev.room;
@@ -60,6 +62,7 @@
   }
   STATIONS.sprites.at.forEach(([x, y]) => { G.OBJECTS['club:' + x + ',' + y] = () => station('sprites', () => G.editor.run()); });
   G.OBJECTS['club:7,1'] = lookMaker;                          // the mirror is personal, so no "working here" sign
+  STATIONS.stories.at.forEach(([x, y]) => { G.OBJECTS['club:' + x + ',' + y] = () => station('stories', () => G.storyEditor.run()); });
   STATIONS.piano.at.forEach(([x, y]) => { G.OBJECTS['club:' + x + ',' + y] = () => station('piano', playPiano); });
 
   /* ---- the mirror (on the north wall): change how you look; everyone sees it at once ---- */

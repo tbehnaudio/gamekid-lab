@@ -1,7 +1,7 @@
 # Squirrel Noir: the plan
 
 **Look:** the shared 16 colors draw everything, then the story's **color filter** turns the frame into a high-contrast black-and-white
-film (`G.story.defaultFilter` in `story_hooks.js`, adjustable with TWEAK on the menu page; the engine applies it to the finished frame). Rain, lamplight and shadows are drawn
+film (`G.story.defaultFilter` in `story_hooks.js`, adjustable in the Dev Room's Story Editor; the engine applies it to the finished frame). Rain, lamplight and shadows are drawn
 in normal colors and filtered with everything else.
 
 **Setting:** Oakridge, a city built along the branches of one enormous oak. "Main Street" is the thick lower branch. The whole town
