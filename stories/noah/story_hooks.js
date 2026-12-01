@@ -78,6 +78,9 @@
     await G.say('Morning. My wife is by our tent.');
   };
 
+  /* ================= extra lines in the pause menu ================= */
+  S.menuExtra = () => G.devMapEntry();              // builders only: the Dev Room's Map Table, on the map you are standing in (src/map_edits.js)
+
   /* ================= things Noah is carrying (shown in the BAG) ================= */
   S.hud = true;                                     // show carried items as icons in the corner
   S.carried = function () {
