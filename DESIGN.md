@@ -23,6 +23,17 @@ Stories in the lab:
   built, are in `stories/survivor/DESIGN.md`. It has a second page, `survivor_crew.html`: a mock-up of the
   host and production crew's view.
 
+## The library goal (Tyler, 2026-11-30)
+
+Stories should become **dense networks of references into one shared library**, not containers that hold their own characters, buildings and items in code. The sprite painter, the Templates screen and the Map Table are all tools for editing that library, which every story draws from.
+
+- **The rule:** a story references the library; the library never references a story; stories never reference each other. You should be able to delete a whole story and break no other.
+- **What lives in the library:** character models, building and furniture models, nature, items, tiles, and add-ons (extras drawn on a model). Each is plain data: a template plus its own values, or a picture. Library things have stable ids.
+- **What stays in the story:** the cast and its behavior. A story says "this person wears model X, is called Atticus, and says these lines" (dialogue, rules, maps, events, names). The look is the library's; the role is the story's.
+- **Placing something that only exists in another story** first publishes it to the library (one step, shown to the user), then references the library entry. Placed things are **linked**: change the library entry and every story using it changes, until a story makes its own copy.
+- **Where we are now (honest list).** Already in the library: shared pictures (`lib/...`), template numbers, hand-drawn art. Still inside stories: designs (`G.STYLES`), tiles, and several add-ons (squirrel, habit, mask, buff, backpack). Moving those over is done in steps; the Map Table is the first tool to use library designs and tiles from day one. Nothing needs to be rewritten at once.
+- **For Tom's stories:** nothing you have built is thrown away; library things are added beside it and a story adopts them when it suits you. Anything the Map Table changes is saved as records on top of a story, never written into its files.
+
 ## Where this is heading (Tom, 2026-11-29)
 
 Part of the vision for this shared project: a world people play in together, in the spirit of the big
@@ -393,3 +404,4 @@ Start of every session: pull `main`, then read this file.
 - 2026-11-30: Templates stage 7 (Tyler). World templates (furniture, building, plant) are now in the painter (group WORLD, key `thing/<style id>`, hand rows or patches) and on the Templates screen (tap the name at the top-left to switch template; each has a few tunable numbers). Their pictures are unchanged until a number or patch changes them. See "World templates".
 - 2026-11-30: **Art pass and roofs** (Tom): after a research pass on pixel-art technique, the working rules are written down in `ART.md` (shape first, one light from the top left, three tones, clusters not specks, roofs hang over walls) with a must-look check. Engine, opt-in: a block entry with a roof is drawn as a **building** in iso (overhanging eaves, a hipped roof, shadow under the eaves, ragged leaf tips, ridge pole, stone footing, door; `whole: true` makes touching tiles one building). New materials: woven, straw, fronds, dryfronds, branches. Stories that do not use these draw as before. See "Two views".
 - 2026-11-30: The **buff** is a shared piece of clothing (Tom): it moved from Survivor's own code into `src/templates.js` beside the paper hats, so any story's character can wear one in any color (`buff: color`). The picture is the same dot for dot; no story changes how it looks. Scout's Wardrobe mirror in Mockingbird is not changed. See "Templates: what exists".
+- 2026-11-30: **Library goal** (Tyler). Stories reference one shared library; the library never references a story and stories never reference each other, so any story can be deleted without breaking another. Cast and behavior stay in the story, looks live in the library. Placing a thing from another story publishes it to the library first. Tools (painter, Templates screen, Map Table) edit the library. See "The library goal".
