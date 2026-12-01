@@ -62,6 +62,8 @@ Then the first of the creatures appears at the edge of the field: Chapter 3.
 - The fun is the chaos once they arrive: wrangling them to the right rooms, and one going missing
   (a snake in the wood pile; a lost elephant, and his wife asking how anyone loses an elephant).
 - Clean animals come by sevens, the others by pairs (7:2-3). Tom: show seven of each, not seven pairs (`RESEARCH.md`, 10e). Make a list of animals and sort it.
+- The map as a herding maze: a fleeing animal runs straight until something turns it, so walls and objects steer it. Small spaces, each checked by script to be solvable, always a quick way out, under a minute each. Animals could move by different rules.
+- Nests that suit the animal (a perch, straw, a scratching post), and stalls in the ark used during the build. Careful: the ark's animals board only when God says (7:1-9); animals stabled earlier are Noah's own.
 - To research first: "seven" or "seven pairs" (translations differ); which animals count as clean
   (Genesis gives no list; Leviticus 11 and Deuteronomy 14 do, later); which animals fit the region.
 

@@ -22,7 +22,8 @@
       flags: { wife: false, water: 0, shem: false, ham: false, japheth: false, sheaf: 0, done: false, ewe: 0, wood: 0, gate: 0,
                ch2: 0, cord: false, stakes: 1, measured: false,
                /* the wood. edge: sharp blows left. felled: trees down. timber: trunks at the stack. ox: 0 grazing, 1 following, 2 yoked. */
-               axe: false, edge: 0, honed: false, dullSaid: false, felled: 0, timber: 0, needOx: false, ox: 0, oxStop: 0, wooded: false },
+               axe: false, edge: 0, honed: false, dullSaid: false, felled: 0, timber: 0, needOx: false, ox: 0, oxStop: 0, wooded: false,
+               trough: 0 },                         // the oxen's new trough: 1 told to build it, 2 hollowed and set, 3 filled
       trees: {},                                    // gopher trees felled: 'x,y' -> 'l' (a trunk lying) or 'u' (a stump)
       journal: [], found: []
     };
