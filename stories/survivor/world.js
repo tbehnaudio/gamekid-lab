@@ -104,7 +104,11 @@
     if (here === 'x') { const ox = gx - cx * K - (K >> 1), oy = gy - cy * K - (K >> 1), d = Math.hypot(ox, oy); if (!ox && !oy) return 'X'; if (d < 6) return (d > 4.4 && d < 5.4 && h < 0.6) ? 'r' : 'p'; }
     if (amount(gx, gy, 'v') > 0.42) {             // a village: huts in rows on worn ground
       const lx = ((gx % 7) + 7) % 7, ly = ((gy % 6) + 6) % 6;
-      if (track > 2.5 && lx >= 1 && lx <= 3 && ly >= 1 && ly <= 2 && hash(Math.floor(gx / 7), Math.floor(gy / 6), 31) < 0.6) return 'H';
+      if (lx >= 1 && lx <= 3 && ly >= 1 && ly <= 2 && hash(Math.floor(gx / 7), Math.floor(gy / 6), 31) < 0.6) {    // a house: 3 tiles by 2, and only where all six fit
+        const hx = gx - (lx - 1), hy = gy - (ly - 1); let room = true;
+        for (let j = 0; j < 2 && room; j++) for (let i = 0; i < 3; i++) if (trackDist(hx + i, hy + j) <= 2.5 || amount(hx + i, hy + j, 'v') <= 0.42 || sq(Math.floor((hx + i) / K), Math.floor((hy + j) / K)) === 'x') { room = false; break; }
+        if (room) return 'Hb' + ((ly - 1) * 3 + (lx - 1));
+      }
       return 'p';
     }
     if (track < 1.5) return 'p';
