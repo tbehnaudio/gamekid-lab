@@ -7,7 +7,7 @@
   const S = G.story = G.story || {};
 
   S.id = 'survivor';
-  S.saveKey = G.ISLAND_SET ? 'survivor-set-save-v1' : 'survivor-island-save-v1';   // the real set (?set=1) keeps its own save
+  S.saveKey = G.ISLAND_SET ? 'survivor-set-save-v1' : 'survivor-island-save-v1';   // the real set (the main world) and the old test island (?set=0) each keep their own save
 
   /* ================= save data ================= */
   function newSave() {
@@ -20,7 +20,7 @@
          nuts: coconuts shaken from each palm. ground: what lies on the ground, [{ map, x, y, item }].
          matAt: where your sleeping mat lies in camp { x, y }, or null. advantage, moreIdols, notes: what you
          have found that the crew hid. */
-      flags: { mail: false, opening: false, idol: 0, idolAt: null, packAt: null, coconut: 0, bamboo: 0, nuts: {}, ground: [], matAt: null, advantage: 0, moreIdols: 0, notes: [], finds: [], seenIsland: false, view: 'top', worldAt: null },
+      flags: { mail: false, opening: false, idol: 0, idolAt: null, packAt: null, coconut: 0, bamboo: 0, nuts: {}, ground: [], matAt: null, advantage: 0, moreIdols: 0, notes: [], finds: [], seenIsland: false, view: 'top', worldAt: null, boat: false },
       journal: [], found: []
     };
     if (on) save.flags.worldAt = on.at;
@@ -53,7 +53,7 @@
     await G.say('Move with the {MOVE}, or click or tap where you want to go.');
     await G.say('You can walk on a slant here. Push two ways at once.');
     await G.say('Look and use: {A}. Back: {B}. Menu: {MENU}.');
-    if (G.ISLAND_SET) { await G.say('This is the real set, blocked out.'); await G.say('You are on Tavua. The MENU has a BOAT to every beach.'); return; }
+    if (G.ISLAND_SET) { await G.say('This is the real set, blocked out.'); await G.say('You are on Tavua. Face the sea and press {A} to take a boat.'); await G.say('Or the MENU has a BOAT to every beach.'); return; }
     await G.say('This is camp. The host is by the flag.');
   };
 

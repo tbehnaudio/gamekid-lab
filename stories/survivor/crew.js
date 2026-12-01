@@ -80,7 +80,8 @@
   let mode = 'camp';
   const mapW = () => (mode === 'island' ? G.islandScale.across : WW) * T, mapH = () => (mode === 'island' ? G.islandScale.down : WH) * T;
   const inMode = map => (map === 'world') === (mode === 'island');
-  const nameOf = map => map === 'world' ? 'Big island' : room(map).name;
+  const big = () => (G && G.ISLAND_SET) ? 'the set' : 'the big island', Big = () => (G && G.ISLAND_SET) ? 'The set' : 'Big island';   // what the open world is called: the real set, or the old test island
+  const nameOf = map => map === 'world' ? Big() : room(map).name;
   const made = new Map();                                       // rooms of the big island worked out so far (for looking up a tile)
   function islandRoom(cx, cy) {
     const k = cx + ',' + cy; let r = made.get(k);
@@ -250,8 +251,8 @@
   function renderChips() {
     const chips = $('#rooms'); chips.innerHTML = '';
     const add = (label, fn, on) => { const b = make('button', on ? 'on' : '', label); b.type = 'button'; b.addEventListener('click', fn); chips.appendChild(b); };
-    if (mode === 'camp') { ROOMS.forEach(r => add(r.name, () => { follow = null; fitRoom(r.id); })); add('Big island \u203a', () => { follow = null; setMode('island'); }, true); }
-    else { add('\u2039 Camp area', () => { follow = null; setMode('camp'); }, true); add('Whole island', () => { follow = null; fitAll(); }); add('Camp gate', () => { follow = null; const g = G.islandGate(); flyTo(g.x * T, g.y * T, 2); }); }
+    if (mode === 'camp') { ROOMS.forEach(r => add(r.name, () => { follow = null; fitRoom(r.id); })); add(Big() + ' \u203a', () => { follow = null; setMode('island'); }, true); }
+    else { add('\u2039 Camp area', () => { follow = null; setMode('camp'); }, true); add(G.ISLAND_SET ? 'Whole set' : 'Whole island', () => { follow = null; fitAll(); }); add('Camp gate', () => { follow = null; const g = G.islandGate(); flyTo(g.x * T, g.y * T, 2); }); }
     add('Set map \u2197', () => { window.open(SET_MAP, '_blank', 'noopener'); });   // Tom's map of the show's real set in Fiji: reference for the host
   }
   function fitRoom(id) { const r = room(id), m = maps[id]; flyTo((r.ox + m.w / 2) * T, (r.oy + m.h / 2) * T, Math.min(W / ((m.w + 2) * T), H / ((m.h + 2) * T))); }
@@ -321,7 +322,7 @@
       else {
         const c = { id: 't' + Date.now().toString(36) + Math.floor(Math.random() * 99), map: r.map, x: r.x, y: r.y, kind: armed.kind, holds: holdOf(pick), need: pick.need, found: null };
         crew.things.push(c); sel = { thing: c.id };
-        say(cap(kindName(c.kind)) + ' placed ' + (c.map === 'world' ? 'on the big island' : 'in the ' + room(c.map).name.toLowerCase()) + (c.holds ? '. It hides ' + aHold(c.holds) + '.' : '. Nothing inside yet.'));
+        say(cap(kindName(c.kind)) + ' placed ' + (c.map === 'world' ? 'on ' + big() : 'in the ' + room(c.map).name.toLowerCase()) + (c.holds ? '. It hides ' + aHold(c.holds) + '.' : '. Nothing inside yet.'));
       }
       disarm(); save(); return;
     }
@@ -345,7 +346,7 @@
     if (!live()) return say('Start the game first, on the Player side.');
     if (chan) chan.postMessage({ t: 'goto', to });
     follow = 'YOU'; if (to !== 'camp') setMode('island', true); else setMode('camp');
-    say(to === 'camp' ? 'The player is back at camp.' : 'The player is out on the big island.'); renderPanel();
+    say(to === 'camp' ? 'The player is back at camp.' : 'The player is out on ' + big() + '.'); renderPanel();
   }
   $('#go').addEventListener('click', e => { const to = e.target.getAttribute('data-go'); if (to) sendPlayer(to); });
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -553,7 +554,7 @@
       const card = make('div', 'card'); card.appendChild(insideControls(pick, full => { if (armed && armed.kind) arm(armed); if (full) renderPanel(); })); el.appendChild(card);
       el.appendChild(make('h2', '', '3. Tap the map'));
       el.appendChild(make('p', 'hint', pick.kind ? 'Tap a clear spot on the map to put the ' + kindName(pick.kind) + ' there.' : 'Pick a thing above first. Or tap a bush that is already on the map to hide something in it.'));
-      el.appendChild(make('p', 'hint', mode === 'island' ? 'You are on the big island map. Zoom in until you can see the ground, then place.' : 'It works on the big island too. Press Big island on the map.'));
+      el.appendChild(make('p', 'hint', mode === 'island' ? 'You are on the map of ' + big() + '. Zoom in until you can see the ground, then place.' : 'It works on ' + big() + ' too. Press ' + Big() + ' on the map.'));
       el.appendChild(make('p', 'note', 'Players find a hidden thing by standing at it and shaking it the number of times you set. It falls out onto the ground, and they face it and pick it up.'));
     } else if (tab === 'hidden') {
       const el = $('#tab-hidden'); el.innerHTML = '';
@@ -596,9 +597,9 @@
       el.appendChild(list);
       el.appendChild(make('h2', '', 'Put the player somewhere (host)'));
       const go = make('div', 'card'), gr = make('div', 'row');
-      [['camp', 'At camp'], ['island', 'On the big island']].forEach(([to, label]) => { const b = make('button', 'btn quiet small grow', label); b.type = 'button'; b.addEventListener('click', () => sendPlayer(to)); gr.appendChild(b); });
+      [['camp', 'At camp'], ['island', 'On ' + big()]].forEach(([to, label]) => { const b = make('button', 'btn quiet small grow', label); b.type = 'button'; b.addEventListener('click', () => sendPlayer(to)); gr.appendChild(b); });
       go.appendChild(gr); el.appendChild(go);
-      el.appendChild(make('p', 'hint', 'Or zoom in on the big island, tap a clear spot, and move the player there.'));
+      el.appendChild(make('p', 'hint', 'Or zoom in on ' + big() + ', tap a clear spot, and move the player there.'));
       el.appendChild(make('h2', '', 'Sleeping mats'));
       const mats = make('div', 'list');
       matsList().forEach(m => { const b = make('button', 'item'); b.type = 'button'; b.appendChild(thumb('mat', null, 's')); b.appendChild(make('div', 'grow', '<div class="t">' + esc(m.who) + '’s mat</div><div class="s">Camp. ' + esc(m.who) + ' wakes here.</div>')); b.addEventListener('click', () => { sel = { who: m.who, mat: true }; showSpot(m.map, m.x, m.y); renderCard(); }); mats.appendChild(b); });
@@ -766,7 +767,7 @@
     card.innerHTML = ''; card.hidden = false;
     const x = make('button', 'x', '&times;'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.addEventListener('click', () => { sel = null; renderCard(); renderPanel(); }); card.appendChild(x);
     if (sel.place) {
-      card.appendChild(make('h3', '', 'A spot on the big island'));
+      card.appendChild(make('h3', '', 'A spot on ' + big()));
       card.appendChild(make('p', '', 'As host you can put the player here, without the walk.'));
       const b = make('button', 'btn small', 'Move the player here'); b.type = 'button';
       b.addEventListener('click', () => { const at = sel.place; sel = null; renderCard(); sendPlayer({ x: at[0], y: at[1] }); }); card.appendChild(b);
@@ -811,6 +812,7 @@
     if (!G || !G.buildMaps || !G.ISLAND_ART) { $('#wait').innerHTML = 'The island could not be loaded.<br>Open this page from the lab’s web address (the one that starts with http), not as a file.'; return; }
     show($('main').getAttribute('data-show'));                    // give the game the keyboard
     maps = G.buildMaps();
+    { const bi = $('#go [data-go=island]'); if (bi) bi.textContent = Big(); }
     buildBase(); setupPeople();
     renderChips();
     $('#wait').hidden = true;

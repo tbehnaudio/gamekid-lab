@@ -48,6 +48,20 @@
     else { const x = dir === 'left' ? 11 : 2, inner = dir === 'left' ? x : x + 1; p.rect(x, y, 3, 7, C.IN); p.rect(inner, y + 1, 2, 5, C.AM); p.rect(inner, y + 1, 2, 1, C.BT); p.rect(dir === 'left' ? 9 : 6, y, 1, 2, C.WN); }
   });
   G.STYLES.you_pack = Object.assign({}, G.STYLES.you, { id: 'you_pack', addons: G.STYLES.you.addons.concat(['backpack']) });
+  /* The boat (the real set: world.js, "the boat you ride"). A small open boat drawn round the person, who sits in
+     it: an add-on like the backpack, so anyone can be put in one. Hull in the tribe's wood, a pale rim, a dark keel line. */
+  G.addAddon('boat', function (p, dir, f, m) {
+    const y = m.bodyY + 4, bob = f ? 1 : 0;                      // the hull covers him from the waist down; it rocks a dot as he moves
+    if (dir === 'left' || dir === 'right') {
+      p.rect(1, y + bob, 14, 5, C.IN); p.rect(2, y + bob, 12, 4, C.AM); p.rect(1, y + bob, 14, 1, C.BT); p.rect(3, y + 3 + bob, 10, 1, C.WN);
+      const bow = dir === 'left' ? 0 : 15; p.rect(bow, y + bob, 1, 2, C.IN); p.px(dir === 'left' ? 1 : 14, y + 4 + bob, C.SK);
+      p.rect(dir === 'left' ? 13 : 2, y - 2 + bob, 1, 3, C.WN);                                   // the tiller at the stern
+    } else {
+      p.rect(3, y + bob, 10, 6, C.IN); p.rect(4, y + bob, 8, 5, C.AM); p.rect(3, y + bob, 10, 1, C.BT); p.rect(5, y + 4 + bob, 6, 1, C.WN);
+      if (dir === 'down') { p.rect(6, y + 6 + bob, 4, 1, C.IN); p.px(4, y + 5 + bob, C.SK); p.px(11, y + 5 + bob, C.SK); } else p.rect(6, y - 1 + bob, 4, 1, C.IN);   // the bow
+    }
+  });
+  ['you', 'you_pack'].forEach(k => { G.STYLES[k + '_boat'] = Object.assign({}, G.STYLES[k], { id: k + '_boat', addons: G.STYLES[k].addons.concat(['boat']) }); });
   const ROOM = { camp: 'camp', jungle: 'the jungle', clearing: 'the clearing', beach: 'the beach', world: 'a spot out on the island' };
 
   /* ---------------- the four rooms ---------------- */
@@ -287,7 +301,8 @@
     await say('Something drops out!');
   }
   const search = (x, y, word, nothing) => { const c = crewAt(G.mapId, x, y); return work(x, y, hidden(c) ? (c.need || 3) : 3, word, () => hidden(c) ? reveal(c, x, y) : nothing()); };
-  function wear() { if (G.player) G.player.style = F().packAt ? G.STYLES.you : G.STYLES.you_pack; }   // the backpack shows on your back while you have it
+  function wear() { if (G.player) G.player.style = G.STYLES[(F().packAt ? 'you' : 'you_pack') + (F().boat ? '_boat' : '')]; }
+  G.survivorWear = wear;                                         // world.js calls this when he gets into or out of the boat   // the backpack shows on your back while you have it
 
   /* a thing drops from x,y (a tree, say), falls to clear ground close by, bounces and lies there */
   let fall = null;
@@ -501,6 +516,7 @@
     if (l && KIND[l.item]) return () => search(x, y, KIND[l.item], () => say('Nothing in there.'));         // something the crew placed
     if (l && l.item === 'mat') return () => say('Your sleeping mat. You wake here.');
     if (l) return async () => { const scene = collect(x, y, false); if (scene) await scene(); };            // a small thing lying on the ground
+    if (G.boat && row) { const b = G.boat.use(x, y, row[x]); if (b) return b; }                              // the real set: get into the boat from the shore, or out of it onto land (world.js)
     const fn = row && USE[row[x]];
     return fn ? () => fn(x, y) : undefined;
   } });

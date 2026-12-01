@@ -300,8 +300,9 @@ The choice is kept in the save. The crew map stays a plan from above.
 See "The game scale" below. One tile to one metre is now only the base truth (`set_world.json`: 12,520 by 12,608
 tiles, Mana 2,572 tiles long). The game is built from it by the scale file.
 
-**How to see it:** open `survivor.html?set=1`. Without `?set=1` the game is the test island as before, so the
-demo is untouched. The real set keeps its own save.
+**How to see it:** open `survivor.html`. ~~Only with `?set=1`.~~ **Changed by Tom, 2026-12-01: the real set is the
+world the game opens on.** The old test island is still there at `survivor.html?set=0`. Each keeps its own save.
+See "The real set is the main world" below.
 
 **What is there now:**
 - Six islands in their real shapes and places: Mana, Tavua, Monuriki, Monu, Yanuya, Yadua, and the sandbank.
@@ -314,7 +315,8 @@ demo is untouched. The real set keeps its own save.
 - **MENU, then SET MAP:** the whole set, and where you are.
 
 **Not built:** the sets themselves, fences and signs (a boundary is only a name so far), boats on the water,
-cut scenes, other players. You cannot swim, so the sea is crossed with the BOAT menu.
+cut scenes, other players. You cannot swim. The sea is crossed in the boat you ride, or with the BOAT menu
+(see "The boat" below).
 
 **Where it comes from, in order.** Change the first; run the tools; never edit the later ones by hand.
 1. **Base truth** (real, one tile to one metre): `SET_RESEARCH.md`, `set_zones.json`, `set_outlines.json`,
@@ -400,6 +402,86 @@ up are also listed in `SET_RESEARCH.md`, section 15.
 - The top-down game draws trails as tracks, but not the rocks, ledge or cliff, and it has no hills.
 - Monuriki is small, so at one and a half times the sets cover about two thirds of it.
 - One footway OpenStreetMap maps on Mana's south shore is a jetty over the water.
+
+## The real set is the main world (Tom, 2026-12-01)
+
+**Tom's belief, checked in the code:** the old test island (the Fiji pixel map world) was barely attached, so
+swapping it for the real island cluster changes nothing that matters. **He was right.** The world code, the host
+and crew map, hiding things, "put the player somewhere", the camp gate, the menus and the set map all read
+whichever chart they are given. Nothing needed real work.
+
+**Decided (Tom):** the top-down 8-bit game is the game being pitched. The isometric version is a side project in
+parallel. Top-down comes first.
+
+**Built:**
+- `survivor.html` opens on the real set. `survivor.html?set=0` gives the old test island (and
+  `survivor_crew.html?set=0` gives it to both sides). Nothing was deleted.
+- The host page says "the set" instead of "the big island". The title says FIJI: THE SET.
+- The things placed by hand (`set_handmade.json`) now show in top-down: rocks, the crag (a rock face you cannot
+  cross) and the ledge (a patch of trodden ground with rocks at its rim).
+- The hand-made camp rooms (torch, jungle, beach) stay attached at the signpost on Tavua's north-east camp beach.
+
+**Shelved with the test island (kept behind the switch):** its four rivers, the lake, mangrove deltas, dunes, the
+coast track, the standing stone, and the cleanup of that chart. The code that draws rivers, mangroves and
+villages is in `world.js` and works on any chart; villages are already used on Mana and Tavua. The standing stone
+and the lake have no real counterpart on the set.
+
+**Saves:** a game saved on the test island does not carry over. The real set starts fresh.
+
+### Hills in top-down: a proposal, NOT built *(Claude's; Tom to decide)*
+
+The scaled world knows how high every tile is. Top-down shows none of it. Three ways to show it without touching
+the engine, cheapest first:
+1. **Ledge lines.** Where the ground rises steeply, draw a line of rock-face tiles along the slope, the way old
+   handheld adventure games draw a cliff edge. Trails pass through. Cost: small. The crag tile exists. The chart
+   needs the height grid (about 90 KB more). One rule in `world.js`.
+2. **Blocked steep ground.** The same lines also block the way, so a hill has to be climbed by its trail. Cost:
+   small on top of 1, but it changes where you can walk, so the on-foot check must run on the top-down rules too.
+3. **Shading by height.** Lighter grass up high, darker in hollows. Cost: medium. It needs new tile pictures for
+   each ground at two or three heights, and the art rules say three tones only, so it risks looking muddy.
+
+Recommended: 1 first, as lines you can still step over, then decide on 2 after walking it.
+
+## The boat (Tom, 2026-12-01)
+
+**Tom asked for:** a boat to get into at a pier or beach and ride along the coast and between islands, top-down
+first. Keep the BOAT menu as the fast way.
+
+**What was built (the simplest good version, Claude's choices):**
+- **Get in:** stand at the water's edge, on any beach or pier, face the water, press {A}.
+- **Steer:** exactly like walking, eight ways. No new buttons.
+- **Speed:** a run (ten tiles a second), without holding {B}.
+- **What blocks it:** land, coral (steer round it), and the edge of the world.
+- **Get out:** face sand, a pier or any ground you could stand on, press {A}. Facing rock or trees it says there
+  is no place to land.
+- **The BOAT menu** is unchanged and sets you down on foot, even if you were riding.
+- A game saved in the boat comes back in the boat. The host moving the player puts him on foot.
+
+**How, with no engine change:** what blocks the way is the story's own list. In the boat that list is turned
+inside out: water is open, everything else is shut. The boat is an add-on drawn round the hero, like the backpack.
+
+**Limits, said plainly:**
+- **Faster than a run needs the engine.** The engine's pace table has a fixed number for a diagonal run, so a
+  faster boat would go slower on the slant than straight. That is one line in a shared file, so it goes to Tyler
+  first. Not done.
+- **The no-boat line does not stop this boat.** In real life it keeps outside boats away from the set; the
+  show's own boats cross it freely. Here the boat stops at the edge of the world, which is past the line.
+- There is no boat to see at a pier before you get in. One is always "there". No wake, no sound of its own.
+- Shallows count as water, so the boat comes right up to the sand.
+
+**Where a free boat meets what was already decided** *(Claude's check; Tom to settle)*:
+- `set_zones.json` says, as a real rule of the show: "Every trip between islands is by boat, from the landing."
+  Riding fits the first half. It breaks "from the landing": you can push off from any shore.
+- Twist beaches and marooning beaches have the boundary "reached only by boat". A free boat lets anyone reach
+  them at any time.
+- A camp's boundary is "sea in front". A free boat makes the sea a way out of camp.
+- Tom's concept line: the open world is for exploring, and the island is "more curated when actual players are
+  there". So the fit is: **the free boat is for Tom and the host exploring; for real players the boat should be
+  production's**, called at a landing and taken where the schedule says. That second part is not built.
+
+**How long trips take at this scale**, shore to shore at boat speed:
+Tavua to Mana 3:27. Tavua to Yadua 1:54. Tavua to Yanuya 1:39. Tavua to Monuriki 3:13. Mana to Yadua 3:10.
+Monuriki to Monu 0:29. Monu to Yanuya 0:29. Mana to Monuriki 6:10. (From `set_game.json`, sea gaps.)
 
 ## Tom's idea: a true isometric version (2026-12-01; an idea, not a decision)
 
@@ -1109,3 +1191,12 @@ works as a piece by itself.
   `tools/survivor_set/build_game.py` and `rebuild_game.sh`. The top-down set and the isometric test are both
   drawn from `set_game.json`. Starting numbers are Claude's proposal for Tom to walk and adjust. Branch
   `tom/survivor-scale`.
+- 2026-12-01: **Tom: the real set is the main world.** His belief that the test island was barely attached was
+  checked in the code and held. `survivor.html` now opens on the real set; `?set=0` gives the old test island.
+  Top-down is the game being pitched; isometric is a side project. The host view works on the real set with
+  only its words changed. Placed rocks, the crag and the ledge show in top-down.
+- 2026-12-01: **The boat you ride** (top-down, the real set). Face the water and press {A}; steer like walking;
+  face land and press {A} to get out. No engine change. The BOAT menu stays. Flagged for Tom: a free boat
+  conflicts with "every trip is by boat, from the landing" and with boundaries that say "reached only by boat";
+  suggested fit is free boat for Tom and the host, production's boat for real players (not built). A proposal
+  for hills in top-down is written down, not built. Branch `tom/survivor-main-set`.

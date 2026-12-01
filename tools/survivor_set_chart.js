@@ -76,11 +76,20 @@ for (let cy = 0; cy < CH; cy++) chart[cy] = chart[cy].replace(/[RT]/g, 'r');
 const rle = s => s.replace(/(.)\1*/g, (m, c) => c + m.length);
 /* where the boat sets you down on each beach: a spot a little inland, and which way the sea is */
 const BOAT = W.boat.map(b => ({ name: b.name, x: b.x, y: b.y, dx: b.dx, dy: b.dy }));          // from the hand-made layer (set_handmade.json)
+/* things placed by hand (set_handmade.json, through set_game.json): each becomes a few marked tiles.
+   r a rock   C a crag (a rock face you cannot cross)   p bare trodden ground */
+const MARKS = [], mark = (x, y, c) => MARKS.push([Math.round(x), Math.round(y), c]);
+(W.things || []).forEach(t => {
+  const [x, y] = t.at;
+  if (t.type === 'rocks') t.rocks.forEach(q => mark(q[0], q[1], 'r'));
+  else if (t.type === 'cliff') { const ax = -t.faces[1], ay = t.faces[0]; for (let a = -t.size / 2; a <= t.size / 2; a += 0.5) for (let d = 0; d < 2; d++) mark(x + ax * a - t.faces[0] * d, y + ay * a - t.faces[1] * d, 'C'); }
+  else if (t.type === 'ledge') { for (let j = -t.size; j <= t.size; j++) for (let i = -t.size; i <= t.size; i++) { const d = Math.hypot(i, j); if (d <= t.size - 1) mark(x + i, y + j, 'p'); else if (d <= t.size && (i + j * 3) % 4 === 0) mark(x + i, y + j, 'r'); } }
+});
 const ISLES = isl.map(I => ({ name: I.k.toUpperCase(), box: I.b.map(Math.round) }));
 const out = `/* set_chart.js - STORY (Survivor). The chart of THE REAL SET: the Mamanuca islands the show films on, at GAME
    scale (not one tile to one metre: see set_scale.json). One square of this chart is ${K} tiles. The chart is
    ${CW} squares by ${CH}, so it is kept squeezed (a letter and how many times it repeats) and opened out when the page loads.
-   It is only used when the page is opened with ?set=1; otherwise the test island (island_chart.js) is the world.
+   It is the world the game opens on. Open the page with ?set=0 for the old test island (island_chart.js).
    DO NOT EDIT BY HAND: it is drawn by tools/survivor_set_chart.js from set_game.json (run tools/survivor_set/rebuild_game.sh). Shorelines of Mana, Tavua,
    Yadua and Monu are from OpenStreetMap: (c) OpenStreetMap contributors.
      ~ sea   . open lowland   j forest   d grassland   h rocky hill   a bare ground (a built pad, the airstrip, sand)
@@ -89,13 +98,14 @@ const out = `/* set_chart.js - STORY (Survivor). The chart of THE REAL SET: the 
 (function () {
   'use strict';
   const G = window.G;
-  let on = false; try { on = /[?&]set=1\\b/.test(location.search); } catch (e) { on = false; }
+  let on = true; try { on = !/[?&]set=0\\b/.test(location.search); } catch (e) { on = true; }      // the real set is the world the game opens on; ?set=0 gives the old test island
   const open = rows => rows.map(r => r.replace(/(\\D)(\\d+)/g, (m, c, n) => c.repeat(+n)));
   const SET = {
     id: 'mamanuca', name: 'THE SET', k: ${K}, across: ${W.size[0]}, down: ${W.size[1]},
     names: ${JSON.stringify(names)},
     boat: ${JSON.stringify(BOAT)},
     isles: ${JSON.stringify(ISLES)},
+    marks: ${JSON.stringify(MARKS)},
     chart: () => open(CHART), zones: () => open(ZONES)
   };
   const CHART = ${JSON.stringify(chart.map(rle))};

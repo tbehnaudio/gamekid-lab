@@ -164,14 +164,15 @@
 <body>
 <header>
   <a class="back" href="index.html">&lsaquo;<span> Lab</span></a>
-  <h1>Test Island<small>Player and host view &middot; mock-up</small></h1>
+  <h1>Survivor<small>Player and host view &middot; mock-up</small></h1>
   <span id="live" class="pill">Game not started</span>
   <nav class="tabs" id="show" aria-label="What to show"><button type="button" data-show="both">Both</button><button type="button" data-show="game">Player</button><button type="button" data-show="crew">Host</button></nav>
 </header>
 <main data-show="both">
   <section id="gamewrap" aria-label="The game">
     <div class="side">PLAYER VIEW &middot; what a player sees<span id="go">Host: put the player at <button type="button" data-go="camp">Camp</button><button type="button" data-go="island">Big island</button></span></div>
-    <iframe id="game" src="survivor.html" title="Survivor: Test Island, the game"></iframe>
+    <iframe id="game" src="survivor.html" title="Survivor, the game"></iframe>
+    <script>if (/[?&]set=0\b/.test(location.search)) document.getElementById('game').src = 'survivor.html?set=0';   /* the old test island, for both sides */</script>
   </section>
   <section id="mapwrap" aria-label="Map of the island">
     <div class="side">HOST VIEW &middot; what the host and production see</div>
@@ -206,6 +207,6 @@
 </nav>
 <script src="stories/survivor/schedule.js"></script>
 <script src="stories/survivor/games.js"></script>
-<script src="stories/survivor/crew.js?v=8"></script>
+<script src="stories/survivor/crew.js?v=9"></script>
 </body>
 </html>

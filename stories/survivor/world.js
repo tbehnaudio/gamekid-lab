@@ -122,7 +122,12 @@
   const isGate = (gx, gy) => (gx === GATE.x + 2) && (gy === GATE.y || gy === GATE.y + 1);
 
   /* ---------------- what is at any tile of the island ---------------- */
-  function ground(gx, gy) { const sp = special(gx, gy); return sp || ground0(gx, gy); }
+  const MARK = new Map(); if (SET && SET.marks) SET.marks.forEach(m => MARK.set(m[0] + m[1] * 65536, m[2]));   // things placed by hand on the real set (set_handmade.json): rocks, a crag, a ledge
+  function ground(gx, gy) {
+    const sp = special(gx, gy); if (sp) return sp;
+    const g = ground0(gx, gy), m = MARK.size ? MARK.get(gx + gy * 65536) : null;
+    return (m && !'WKLR'.includes(g)) ? m : g;
+  }
   function ground0(gx, gy) {
     const land = shoreValue(gx, gy);
     if (land < 0.13) return 'W';
@@ -252,6 +257,7 @@
     return Object.keys(G.maps).map(k => G.maps[k]).filter(r => r.world && p.x >= r.world.x0 && p.y >= r.world.y0 && p.x < r.world.x0 + RS && p.y < r.world.y0 + RS).map(r => [r.id, p.x - r.world.x0, p.y - r.world.y0]);
   };
   I.sync = function () {                          // a new or loaded game: build the rooms needed right now
+    fitBoat();
     if (!GATE) GATE = findGate();
     const e = entry(); ensure(e.cx, e.cy);
     const m = /^w(-?\d+)_(-?\d+)$/.exec((G.S && G.S.map) || '');
@@ -281,6 +287,7 @@
   }
   let zoneNext = null, zoneFor = 0;                // a new name must hold for a few steps, so walking a border does not flicker
   I.step = function () {
+    fitBoat();
     const r = G.map && G.map.world; if (!r) { zone = null; F().worldAt = null; return; }
     const P = G.player, gx = r.x0 + P.tx, gy = r.y0 + P.ty, to = roomFor(gx, gy);
     F().worldAt = { x: gx, y: gy };
@@ -309,17 +316,51 @@
   /* the host moves the player without the walk: out to the island's shore by the signpost, or back to camp */
   I.go = function (to, say) {
     if (G.state.scene !== 'world' || G.busy || !G.map) return;
+    if (F().boat) { F().boat = false; fitBoat(); }              // moved by the host, or by the BOAT menu: he is set down on foot
     if (to === 'island') { const e = entry(); ensure(e.cx, e.cy); G.loadMap(e.id, e.x, e.y, 'left'); zone = null; I.step(); }
     else if (to && typeof to === 'object') { const r = roomFor(to.x, to.y); ensure(r.cx, r.cy); if (!G.SOLID.has(G.maps[r.id].t[r.y][r.x])) { G.loadMap(r.id, r.x, r.y, 'down'); zone = null; I.step(); } }
     else G.loadMap('camp', 10, 10, 'down');
     G.audio.sfx('move'); G.toast(say || (to === 'camp' ? 'THE HOST BRINGS YOU TO CAMP' : 'THE HOST MOVES YOU'));
   };
 
-  /* the real set: the boat. Pick a beach and be set down on it. (A stand-in for the boat ride.) */
+  /* ---------------- the real set: the boat you ride ----------------
+     Face the water from any shore or pier and press {A}: you are in the boat. Steer it like walking. Face land and
+     press {A}: you step out. It is all done here, with no engine change:
+       - what blocks the way is the story's own list (G.SOLID). In the boat the list is turned inside out: water is
+         open, everything else is shut. Coral (R) still blocks, so a reef has to be steered round.
+       - the boat is an add-on drawn round the hero (data.js), like the backpack.
+       - it goes at a run. Faster would need a change in the engine's pace table (see DESIGN.md, "The boat").
+     The MENU's BOAT is still there as the fast way. */
+  const FOOT = G.SOLID, SEA = new Set(['W', 'L', 'K', 'w', 'v', 'vs', 'vw', 've']);     // deep sea, lagoon, breakers, shallows, foam
+  const wet = t => SEA.has(t) || (typeof t === 'string' && t.indexOf('~') > 0 && (q => SEA.has(q[0]) && SEA.has(q[1]))(t.split('~')));   // a tile cut corner to corner is water if both halves are
+  const AFLOAT = { has: t => !wet(t), add: t => FOOT.add(t), delete: t => FOOT.delete(t), forEach: f => FOOT.forEach(f) };
+  let pace = null;
+  const setDown = (x, y) => { const P = G.player; P.tx = x; P.ty = y; P.mx = 0; P.my = 0; P.prog = 0; P.moving = false; G.run = null; };
+  function fitBoat() {                             // make the rules match the save: in the boat, or on foot
+    if (F().boat && (!SET || (G.map && !G.map.world))) F().boat = false;      // only ever out on the set
+    const on = !!F().boat;
+    if ((G.SOLID === AFLOAT) === on) return;
+    G.SOLID = on ? AFLOAT : FOOT;
+    if (on) { pace = G.PACE_UNITS[2]; G.PACE_UNITS[2] = G.PACE_UNITS[3]; } else if (pace) { G.PACE_UNITS[2] = pace; pace = null; }   // the boat goes at a run without holding {B}
+    if (G.survivorWear) G.survivorWear();
+  }
+  G.boat = {
+    aboard: () => !!F().boat,
+    use(x, y, t) {                                 // what {A} does at the tile he faces
+      if (!SET || !G.map || !G.map.world) return null;
+      if (!F().boat) return wet(t) ? () => { F().boat = true; fitBoat(); setDown(x, y); G.audio.sfx('move'); G.toast('IN THE BOAT. FACE LAND AND PRESS ' + G.btn('A') + ' TO GET OUT'); I.step(); } : null;
+      if (wet(t)) return null;
+      if (FOOT.has(t)) return () => G.say(t === 'R' ? 'Coral. Steer round it.' : 'No place to land here. Try the sand or a pier.');
+      return () => { F().boat = false; fitBoat(); setDown(x, y); G.audio.sfx('door'); zone = null; I.step(); G.autosave && G.autosave(); };
+    }
+  };
+
+  /* the real set: the BOAT in the menu. Pick a beach and be set down on it: the fast way. */
   G.setBoat = async function () {
     if (!SET) return;
     const i = await G.ask(SET.boat.map(b => b.name), { ui: 'journal', rows: Math.min(SET.boat.length, 10) });
     if (i < 0) return;
+    if (F().boat) { F().boat = false; fitBoat(); }               // out of the boat you were riding: the menu sets you down on foot
     const b = beachNear(SET.boat[i]); let at = b;
     const free = p => { const r = roomFor(p.x, p.y); ensure(r.cx, r.cy); return !G.SOLID.has(G.maps[r.id].t[r.y][r.x]); };
     for (let r = 0; r < 12 && !free(at); r++) for (let j = -r; j <= r && !free(at); j++) for (let k = -r; k <= r; k++) { const p = { x: b.x + k, y: b.y + j }; if (free(p)) { at = p; break; } }   // the sand right there may be a rock or a slant: the nearest clear tile

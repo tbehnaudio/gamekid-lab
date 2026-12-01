@@ -20,7 +20,7 @@
     G.rect(30, 74, 1, 8, C.IN); G.rect(29, 71, 3, 3, C.RB); G.px(30, 70, C.BT);                       // a torch
     G.rect(0, 0, 160, 2, C.IN); G.rect(0, 142, 160, 2, C.IN); G.rect(0, 0, 2, 144, C.IN); G.rect(158, 0, 2, 144, C.IN);
     G.textBig('SURVIVOR', 9, 15, C.IN, 3); G.textBig('SURVIVOR', 8, 14, C.CR, 3);
-    G.textCenter('TEST ISLAND', 40, C.IN, 1);
+    G.textCenter(G.ISLAND_SET ? 'FIJI: THE SET' : 'TEST ISLAND', 40, C.IN, 1);
     G.textCenter('SKETCH 2: THE IDOL HUNT', 108, C.CR, 1);
     if (!G.listUI && ((G.tick >> 5) & 1)) G.textCenter('PRESS {A}', 120, C.CR, 1);
     G.textCenter('ONE PLAYER. A TEST.', 132, C.SK, 1);
@@ -30,7 +30,7 @@
     const C = G.C;
     G.rect(0, 0, 160, 144, C.IN); G.rect(4, 4, 152, 136, C.CR);
     G.textCenter('SURVIVOR', 30, C.SA, 2);
-    G.textCenter('TEST ISLAND', 56, C.IN, 1);
+    G.textCenter(G.ISLAND_SET ? 'FIJI: THE SET' : 'TEST ISLAND', 56, C.IN, 1);
     if ((G.tick >> 5) & 1) G.textCenter('PRESS {A}', 120, C.IN, 1);
   };
 })();
