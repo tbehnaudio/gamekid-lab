@@ -3176,6 +3176,85 @@
 ]
 },
 {
+"id": "mana_north",
+"island": "mana",
+"name": "North point set",
+"kind": "arena",
+"trust": "mapped",
+"why": "The first map placed a \"Survivor set\" point here from a published coordinate, and quotes a sailor who hiked in and found a ring-shaped clearing and a field cut from the scrub. Not rechecked in this research.",
+"edge": "A 60 m circle on the point.",
+"play": "A spare arena.",
+"sources": [],
+"at": [
+177.10908,
+-17.67232
+],
+"size_m": [
+120,
+120
+],
+"area_m2": 10738,
+"perimeter_m": 372,
+"shape": [
+[
+177.10965,
+-17.67236
+],
+[
+177.1096,
+-17.67256
+],
+[
+177.10946,
+-17.67273
+],
+[
+177.10927,
+-17.67283
+],
+[
+177.10905,
+-17.67286
+],
+[
+177.10884,
+-17.67281
+],
+[
+177.10866,
+-17.67268
+],
+[
+177.10855,
+-17.67249
+],
+[
+177.10853,
+-17.67228
+],
+[
+177.10858,
+-17.67208
+],
+[
+177.10872,
+-17.67191
+],
+[
+177.10891,
+-17.67181
+],
+[
+177.10913,
+-17.67178
+],
+[
+177.10941,
+-17.67188
+]
+]
+},
+{
 "id": "mana_pier_n",
 "island": "mana",
 "name": "North pier",

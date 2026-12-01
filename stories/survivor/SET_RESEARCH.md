@@ -256,7 +256,7 @@ Looked at a satellite picture of the island (Esri World Imagery, about 3 m to a 
 
 ## 9. The zones, blocked out (2026-12-01, redone after passes 2 and 3)
 
-Every set and arena has a patch of ground: `set_zones.json` (43 zones, longitude and latitude). Each one
+Every set and arena has a patch of ground: `set_zones.json` (44 zones, longitude and latitude). Each one
 carries what it is, how sure we are that it is there (`trust`), how its outline was drawn (`edge`), why, its
 sources, and what it is for in the game. This table is a reading copy; the file is the one to change.
 
@@ -297,6 +297,7 @@ Trust, strongest first: **official** (Fiji's maritime authority closes that isla
 | Mana | Cross Viewpoint hill | wild | seen | 329 x 232 m | 68,199 | 1,051 m |
 | Mana | Challenge beach | arena | mapped | 358 x 321 m | 59,314 | 1,183 m |
 | Mana | Butterfly Reef | arena | fan-located + our call | 399 x 399 m | 124,858 | 1,255 m |
+| Mana | North point set | arena | mapped | 120 x 120 m | 10,738 | 372 m |
 | Mana | North pier | landing | mapped | 110 x 156 m | 3,209 | 390 m |
 | Mana | Challenge beach pier | landing | mapped | 67 x 106 m | 2,021 | 258 m |
 | Mana | Resort: base camp | base | reported | 679 x 413 m | 225,621 | 2,205 m |
@@ -460,7 +461,11 @@ boundaries will need best guesses. So every open item now has an answer. Each is
 - **Yadua's opening beach.** The close picture shows a white triangle of sand, about 200 m by 145 m, at the
   islet's south-west corner. That matches the location guide's words and its pin.
 - **Monuriki's east point** is also a white triangle of sand, with two tour shelters. No change to its zone.
-- **North point on Mana** is dropped. Nothing supports it.
+- **North point on Mana** stays. This research found nothing for it, but the first map cites a published
+  coordinate and a sailor who hiked to a ring-shaped clearing there. Marked as not rechecked.
+- **The set map itself is updated** (the artifact): Tribal Council at the west end, the oval, the challenge
+  field, the Sanctuary, the north beach challenge, the mountain view, Tavua's south camp, Monu's south-west
+  camp, and the four mapped shorelines. Not yet looked at on a screen after the change.
 
 ### Chosen
 | Zone | The call |
