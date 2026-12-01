@@ -27,7 +27,8 @@
                /* the homestead (homestead.js). as: who you play. pen: 0 not begun, 1 build the wall, 2 fetch the goats, 3 they follow,
                   4 they hopped it (she lays thorns), 5 done. sides: wall sides up (bits). food: 0, 1 her bread by hand, 2 the family bakes. */
                as: 'noah', sp: null, pen: 0, sides: 0, pstone: false, helpers: false, heap: 0, thorn: false, thorned: 0,
-               food: 0, hand: '', brand: false, stores: 0, baked: 0, fsteps: 0, said: {} },
+               food: 0, hand: '', brand: false, stores: 0, baked: 0, fsteps: 0, said: {},
+               store: 0 },                          // the store tent: 1 her jars are full, 2 she has patched the cloth, 4 it stands
       trees: {},                                    // gopher trees felled: 'x,y' -> 'l' (a trunk lying) or 'u' (a stump)
       journal: [], found: []
     };

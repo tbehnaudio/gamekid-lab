@@ -373,6 +373,27 @@ Sources: [Freeman, *Manners and Customs of the Bible*, "The Sheep Fold" (as give
 [BibleGateway, *Encyclopedia of the Bible*, "Cooking"](https://mobi.biblegateway.com/resources/encyclopedia-of-the-bible/Cooking);
 [Lavash (dried and stored)](https://en.wikipedia.org/wiki/Lavash).
 
+### 10g. The tent, the kitchen and the store tent (checked 2026-12-01, Tom asked)
+
+Genesis does not say what Noah lived in before the flood; a tent is first named for him after it (Gen 9:21). The game's
+tent rests on Gen 4:20 (Jabal, father of those who live in tents and keep livestock, before the flood). Everything
+here is a fill-in from tents and houses far later than Noah.
+
+| In the game | Tag | Basis |
+|---|---|---|
+| The tent is one room split by a curtain: his side, her side | Fill-in | The Bedouin tent is divided by a woven curtain into a men's and guests' side and a women's side (PBS, "Shelter"; Wight, *Manners and Customs of Bible Lands*). Wight reads Gen 18:10 this way: Sarah listens from her own part of the tent. |
+| Grinding, kneading and the store jars are on her side | Fill-in | The women's section is the kitchen and the storeroom (Chatty and Young, eHRAF "Bedouin"). |
+| The baking fire and oven are just outside the door | Fill-in | Cooking is done on a hearth in the women's part or just outside it; in settled houses ovens and hearths stood in the open courtyard (World History Encyclopedia, four-room house). |
+| Her four jars fill, so a second tent is pitched for stores | Fill-in | A large household had several tents (Gen 31:33 names five in Jacob's camp). |
+| She patches the old cloth with goat hair | Fill-in | Tent cloth is woven of goat hair (Wight). |
+| Noah sets the poles | Adaptation | A reason for Noah to come home (Tom). Among the Bedouin pitching the tent is women's work (Aramco World, "The Black Tent"), so here she does the cloth and he only the frame. |
+
+Sources: [PBS, "Lawrence of Arabia: Shelter"](https://www.pbs.org/lawrenceofarabia/revolt/shelter.html);
+[Wight, *Manners and Customs of Bible Lands*, ch. 1](https://www.swartzentrover.com/cotor/E-Books/christ/Wight/Manners/MACOBL_01.htm);
+[Chatty and Young, "Bedouin", eHRAF World Cultures](https://ehrafworldcultures.yale.edu/cultures/mj04/summary);
+[World History Encyclopedia, the four-room house](https://www.worldhistory.org/audioplayer/en/1-13292/);
+[Aramco World, "The Black Tent"](https://archive.aramcoworld.com/issue/196603/the.black.tent.htm).
+
 ## Sources
 
 Catholic

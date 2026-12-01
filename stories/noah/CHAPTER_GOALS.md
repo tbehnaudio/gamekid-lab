@@ -73,9 +73,16 @@ Then the first of the creatures appears at the edge of the field: Chapter 3.
 **Built (2026-12-01):** the goat pen, the goats hopping it, the switch to Noah's wife, her thorns, the 6:21 talk, her
 loop (grind, knead, bake, store), the daughters-in-law taking over after two loads, and swapping by talking. It
 opens once the ark is measured: talk to her by the tent. Fill-ins and sources: `RESEARCH.md`, 10f.
-**Not built yet:** a second oven or grinding stone to go faster; more kinds of food than bread; the last four
-jars (the family stops at 8 of 12 for now, so the stores cannot finish before the ark does); her own tasks
-beyond the kitchen yard; a few animals arriving early.
+**Also built (2026-12-01, later):** you walk into Noah's tent. Inside, a curtain splits it: the bed on his side; the
+baskets, grinding stone, kneading trough and four store jars on hers. The hearth and oven are just outside the door.
+When the four jars are full there is no room: she patches the old tent cloth, Noah comes home to set three poles,
+and the store tent goes up beside theirs. The other eight loads go there. `RESEARCH.md`, 10g.
+**Not built yet:** a second oven or grinding stone to go faster; more kinds of food than bread; her own tasks
+beyond the kitchen; the table she asks for; a few animals arriving early.
+
+**Ways to bring Noah home** (Tom, 2026-12-01; use them one at a time, lightly): something there needs building (a
+tent frame: used; a table for her: teased); a job needs two, so he fetches a son, and while he is back she mentions
+something; he finds he needs a new tool, which opens a new small building job.
 
 **The idea in one line:** while Noah builds the ark, the homestead grows around it and works for you.
 

@@ -43,12 +43,48 @@
   const INSIDE = [[15, 11], [16, 11], [15, 12]];          // where the three goats stand
   const TIED = [[4, 14], [5, 14], [6, 14]];               // tied by the sons' tent
   const HEAP = { x: 17, y: 9 }, THICKET = [[18, 14], [19, 14]];
-  /* her kitchen yard, below the path */
-  const BASKET = { x: 5, y: 10 }, JARS = [[6, 10], [7, 10], [8, 10]], HEARTH = { x: 9, y: 10 };
-  const QUERN = { x: 5, y: 12 }, TROUGH = { x: 6, y: 12 }, OVEN = { x: 8, y: 12 };
-  const AT_WORK = { shemw: [4, 12, 'right'], hamw: [7, 12, 'left'], japhw: [9, 12, 'left'] };   // the daughters-in-law, once they take over
-  const FULL = 12, CAP = 8, PACE = 80;                    // jars to fill; how far the bread gets for now; steps per load once the family bakes
-  ['c', 'v', 'V', 'G', 'z', 'x', 'b', 'j', 'n', 'J', 'E', 'Q', 'K', 'O', 'U'].concat(G.noahWall.chars).forEach(ch => G.SOLID.add(ch));
+  /* Her kitchen is her side of the tent, and just outside its door (RESEARCH.md, 10g): a tent is divided by a curtain, the
+     women's side is kitchen and storeroom, and the fire for baking is outside. You walk into the tent through its door. */
+  const DOOR = { x: 4, y: 6 };                            // Noah's tent door on the land; inside, you come in at IN and leave by OUT
+  const IN = { x: 4, y: 6 }, OUT = { x: 4, y: 7 };
+  const BASKET = { x: 6, y: 1 }, JARS = [[7, 1], [8, 1]], QUERN = { x: 8, y: 3 }, TROUGH = { x: 8, y: 5 }, CLOTH = { x: 3, y: 1 };   // inside
+  const HEARTH = { x: 3, y: 7 }, OVEN = { x: 2, y: 7 };   // outside, by the door
+  const SITE = { x: 8, y: 6 };                            // where the store tent goes up, east of Noah's tent: its door, once it stands
+  const AT_WORK = { shemw: [8, 2, 'down', 'tent'], hamw: [8, 6, 'up', 'tent'], japhw: [1, 7, 'right', 'home'] };   // the daughters-in-law, once they take over
+  const FULL = 12, ROOM = 4, PACE = 80;                   // loads to store; how many fit in her side of the tent; steps per load once the family bakes
+  const cap = () => F().store >= 4 ? FULL : ROOM;         // more only fits once the store tent stands
+  ['c', 'v', 'V', 'G', 'z', 'x', 'b', 'j', 'n', 'J', 'E', 'Q', 'K', 'O', 'U', '=', '~', '?', '[', '>'].concat(G.noahWall.chars).forEach(ch => G.SOLID.add(ch));
+
+  /* the inside of Noah's tent: his side on the left, hers on the right, a curtain of goat hair between */
+  function buildTent() {
+    const W = 10, H = 8, m = Array.from({ length: H }, () => Array(W).fill('_'));
+    for (let x = 0; x < W; x++) { m[0][x] = 'T'; m[H - 1][x] = 'T'; }
+    for (let y = 0; y < H; y++) { m[y][0] = 'T'; m[y][W - 1] = 'T'; }
+    m[OUT.y][OUT.x] = '^';                                                   // the way out
+    for (let y = 1; y <= 3; y++) m[y][5] = '=';                              // the curtain; open at the door end
+    m[1][1] = '~'; m[1][2] = '~';                                            // the bed
+    m[CLOTH.y][CLOTH.x] = '?';                                               // the old tent cloth, folded away
+    m[BASKET.y][BASKET.x] = 'b'; JARS.forEach(q => { m[q[1]][q[0]] = 'j'; });
+    m[QUERN.y][QUERN.x] = 'Q'; m[TROUGH.y][TROUGH.x] = 'K';
+    return { id: 'tent', w: W, h: H, t: m, name: 'NOAH\'S TENT', music: 'home' };
+  }
+  const landMaps = G.buildMaps;
+  G.buildMaps = function () {
+    const maps = landMaps(), t = maps.home.t;
+    t[DOOR.y][DOOR.x] = '^';                                                 // an open door you walk through
+    t[HEARTH.y][HEARTH.x] = 'E'; t[OVEN.y][OVEN.x] = 'O';
+    t[HEAP.y][HEAP.x] = 'z'; THICKET.forEach(q => { t[q[1]][q[0]] = 'x'; });
+    return Object.assign(maps, { tent: buildTent() });
+  };
+  G.WARPS.home.push({ x: DOOR.x, y: DOOR.y, to: 'tent', tx: IN.x, ty: IN.y, dir: 'up', sfx: 'move' });
+  G.WARPS.tent = [{ x: OUT.x, y: OUT.y, to: 'home', tx: DOOR.x, ty: DOOR.y + 1, dir: 'down', sfx: 'move' }];
+  /* the store tent: a marked site, then a tent with a door you store through */
+  function storeTiles() {
+    const f = F(), t = G.maps.home.t, up = f.store >= 4;
+    for (let x = SITE.x - 1; x <= SITE.x + 1; x++) for (let y = SITE.y - 1; y <= SITE.y; y++) t[y][x] = up ? 'T' : '.';
+    t[SITE.y][SITE.x] = up ? '>' : f.store >= 2 ? '[' : '.';
+    G.maps.tent.t[CLOTH.y][CLOTH.x] = f.store >= 2 ? '_' : '?';
+  }
 
   const sideOf = (x, y) => SIDES.findIndex(s => s.some(q => q[0] === x && q[1] === y));
   const built = i => !!(F().sides & (1 << i));
@@ -61,8 +97,8 @@
     if (f.thorned >= 2) SHARED.forEach(q => { t[q[1]][q[0]] = 'V'; });
   }
   function jarTiles() {
-    const n = F().stores, t = G.maps.home.t;
-    JARS.forEach((q, i) => { const k = Math.max(0, Math.min(4, n - i * 4)); t[q[1]][q[0]] = k >= 4 ? 'J' : k >= 2 ? 'n' : 'j'; });
+    const n = F().stores, t = G.maps.tent.t;              // two jars a tile: four in her side of the tent
+    JARS.forEach((q, i) => { const k = Math.max(0, Math.min(2, n - i * 2)); t[q[1]][q[0]] = k >= 2 ? 'J' : k >= 1 ? 'n' : 'j'; });
   }
   /* the walls are drawn thin and joined up (story_art.js, G.noahWall): give every wall tile on Noah's land the picture
      for the sides it joins. penTiles() and the map say what a tile is ('f' 'v' stone, 'c' begun, 'V' thorned); this only picks its shape. */
@@ -79,7 +115,7 @@
     todo.forEach(q => { t[q[1]][q[0]] = q[2]; });
   }
   const inGoatPen = (x, y) => sideOf(x, y) >= 0 || SHARED.some(q => q[0] === x && q[1] === y);
-  const place = (id, x, y, dir) => { const e = G.npc(id); e.map = 'home'; e.tx = x; e.ty = y; e.dir = dir; e.moving = false; e.prog = 0; e.mx = 0; e.my = 0; };
+  const place = (id, x, y, dir, map) => { const e = G.npc(id); e.map = map || 'home'; e.tx = x; e.ty = y; e.dir = dir; e.moving = false; e.prog = 0; e.mx = 0; e.my = 0; };
 
   /* who you are playing: the hero wears one look, the one left standing wears the other */
   function applyAs() {
@@ -95,15 +131,11 @@
     baseApply();
     const f = F(), t = G.maps.home.t;
     GOATS.forEach((id, i) => { const g = G.npc(id), q = f.pen >= 4 ? INSIDE[i] : TIED[i]; g.hidden = !f.ch2; place(id, q[0], q[1], f.pen >= 4 ? 'down' : 'right'); });
-    if (f.ch2 >= 1) {
-      t[BASKET.y][BASKET.x] = 'b'; t[HEARTH.y][HEARTH.x] = 'E'; t[QUERN.y][QUERN.x] = 'Q'; t[TROUGH.y][TROUGH.x] = 'K'; t[OVEN.y][OVEN.x] = 'O';
-      t[HEAP.y][HEAP.x] = 'z'; THICKET.forEach(q => { t[q[1]][q[0]] = 'x'; });
-      jarTiles();
-    }
+    jarTiles(); storeTiles();
     penTiles(); dress();
     if (f.helpers && f.pen < 4) place('hamw', 18, 9, 'left');
-    if (f.food === 2) Object.keys(AT_WORK).forEach(id => place(id, AT_WORK[id][0], AT_WORK[id][1], AT_WORK[id][2]));
-    if (f.sp) place('wife', f.sp[0], f.sp[1], f.sp[2]);
+    if (f.food === 2) Object.keys(AT_WORK).forEach(id => place(id, AT_WORK[id][0], AT_WORK[id][1], AT_WORK[id][2], AT_WORK[id][3]));
+    if (f.sp) place('wife', f.sp[0], f.sp[1], f.sp[2], f.sp[3]);
     applyAs();
   };
 
@@ -259,41 +291,44 @@
     g[0].dir = 'up';
     await say('The brown one looked at the wall. Then at me.');
     G.audio.sfx('slap');
-    const runs = [trot(g[0], 'uu' + rep('l', 8) + 'dd')];
+    const runs = [trot(g[0], 'uu' + rep('l', 9))];
     await G.wait(24); G.audio.sfx('slap');
-    runs.push(trot(g[1], 'uu' + rep('l', 10) + 'dd'));
+    runs.push(trot(g[1], 'uu' + rep('l', 9)));
     await G.wait(24); G.audio.sfx('slap');
-    runs.push(trot(g[2], 'uuu' + rep('l', 10) + 'dd'));
+    runs.push(trot(g[2], 'uuu' + rep('l', 8)));
     await say('Then she simply went over it. The others followed.');
-    await say('They are heading for the hearth, Father.', { name: NAME.SW });
+    await say('They are heading for your tent, Father.', { name: NAME.SW });
     await say('Of course they are.', { name: NAME.N });
     await Promise.all(runs);
     await G.fadeOut();
     /* the cut: now you are her */
     f.as = 'wife';
-    g.forEach((e, i) => place(GOATS[i], 7 - i, 11, 'up'));
-    place('wife', 9, 11, 'left');
+    g.forEach((e, i) => place(GOATS[i], 6 + i, 2, 'up', 'tent'));
+    G.npc('wife').hidden = true;
     applyAs();
-    G.loadMap('home', 8, 11, 'left');
+    G.loadMap('tent', 6, 5, 'up');
     await G.wait(20);
     await G.fadeIn();
     G.toast('YOU ARE NOAH\'S WIFE');
     await say('I heard the jars rattle before I saw them.');
-    await say('Three goats, nose deep in my grain.');
+    await say('Three goats. In my tent. Nose deep in my grain.');
     G.audio.sfx('bump');
     await say('Out! Out of it! Shoo!', { name: NAME.W });
-    const back = [trot(g[0], 'uu' + rep('r', 8) + 'dd'), trot(g[1], 'uu' + rep('r', 10) + 'dd'), trot(g[2], 'uu' + rep('r', 10) + 'ddd')];
-    await say('They went back the way they came. Over his wall.');
-    G.player.dir = 'right';
+    const back = [trot(g[0], 'dd' + 'll' + 'ddd'), trot(g[1], 'dd' + 'lll' + 'ddd'), trot(g[2], 'dd' + 'llll' + 'ddd')];
+    await say('Out the door, and back over his wall.');
+    await Promise.all(back);
+    g.forEach((e, i) => place(GOATS[i], INSIDE[i][0], INSIDE[i][1], 'down'));
+    const noah = G.npc('wife');
+    place('wife', IN.x, IN.y, 'up', 'tent'); noah.hidden = false;
+    await trot(noah, 'u'); noah.dir = 'right';
+    G.player.dir = 'left';
     await say('I measured it twice.', { name: NAME.N });
     await say('Did you measure the goat?', { name: NAME.W });
     await say('Stone will hold a sheep. A goat wants thorns on top.', { name: NAME.W });
     await say('Go and stand in your gap. I will fetch the brush.', { name: NAME.W });
-    await Promise.all(back);
-    await trot(G.npc('wife'), 'ruu' + rep('r', 6));
-    g.forEach((e, i) => place(GOATS[i], INSIDE[i][0], INSIDE[i][1], 'down'));
+    await trot(noah, 'dd');
     place('wife', GAP.x, GAP.y - 1, 'down');
-    f.sp = [GAP.x, GAP.y - 1, 'down'];
+    f.sp = [GAP.x, GAP.y - 1, 'down', 'home'];
     await say('The thorn thicket is behind the sheep pen, by the stream.');
     G.autosave();
   }
@@ -390,8 +425,12 @@
       await say('Baskets of barley, from the last harvest.');
       return;
     }
-    if (f.stores >= CAP) {
-      await say('Enough for now. The last jars wait for the harvest.');
+    if (f.stores >= FULL) {
+      await say('Twelve loads put by. Bread enough, for now.');
+      return;
+    }
+    if (f.stores >= cap() && f.hand !== 'bread') {
+      await say('No more grain until there is somewhere to put the bread.');
       return;
     }
     if (f.hand) {
@@ -521,26 +560,124 @@
       await say('A little late. Pale, but baked through.');
     }
   }
+  /* a load of bread put by, in her jars or in the store tent */
+  async function putAway() {
+    const f = F();
+    f.hand = ''; f.stores++; f.baked++;
+    jarTiles();
+    G.audio.sfx('heal'); G.toast('STORES ' + f.stores + ' OF ' + FULL);
+    if (first('keep')) await say('Baked hard and dried, it keeps for months.');
+    if (f.food === 1 && f.baked >= 2) await takeOver();
+    if (f.stores >= ROOM && f.store < 1) await noRoom();
+    G.autosave();
+  }
   async function jars() {
     const f = F();
     if (!her()) {
       await say('Her store jars. I am not to touch them.');
       return;
     }
-    if (f.hand !== 'bread' && f.stores >= CAP) {
-      await say('Eight loads sealed. The rest wait for the harvest.');
+    if (f.stores >= ROOM && f.store < 4) {
+      await noRoom();
       return;
     }
     if (f.hand !== 'bread') {
-      await say('The store jars. Twelve loads will fill them.');
+      await say('The store jars. Four is all that fits in here.');
       return;
     }
-    f.hand = ''; f.stores++; f.baked++;
-    jarTiles();
-    G.audio.sfx('heal'); G.toast('STORES ' + f.stores + ' OF ' + FULL);
-    if (first('keep')) await say('Baked hard and dried, it keeps for months.');
-    if (f.food === 1 && f.baked >= 2) await takeOver();
+    if (f.stores >= ROOM) {
+      await say('These four are full. The rest goes in the store tent.');
+      return;
+    }
+    await putAway();
+  }
+  /* four jars is all her side of the tent holds. So: a store tent. She patches the old cloth; the frame is Noah's work. */
+  async function noRoom() {
+    const f = F();
+    if (first('noroom')) {
+      await say('Four jars, sealed. And nowhere to stand a fifth.');
+      await say('Food for every beast will not fit beside our bed.');
+      await say('It wants a tent of its own.');
+    }
+    if (f.store < 2) {
+      f.store = 1;
+      await say('The old tent cloth is by the bed. Holes and all.');
+    } else {
+      await say('The cloth is patched. It only wants a frame.');
+    }
     G.autosave();
+  }
+  async function oldCloth() {
+    const f = F();
+    if (!her()) {
+      await say('The old tent. I always meant to mend it.');
+      return;
+    }
+    if (f.store !== 1) {
+      await say('Our first tent, folded away. More hole than cloth.');
+      return;
+    }
+    if (!await work('PATCH', 'STITCH!', 'rustle')) return;
+    f.store = 2; storeTiles();
+    G.toast('TENT CLOTH PATCHED');
+    await say('Goat hair, spun and woven tight. The goats owed me that.');
+    await say('Now it wants a frame. That is his kind of work.');
+    G.autosave();
+  }
+  /* Noah comes home to set the poles. While he is there, she mentions the next thing. */
+  async function storeSite() {
+    const f = F();
+    if (her()) {
+      await say('Here, beside ours. It only wants its poles.');
+      return;
+    }
+    for (let i = 1; i <= 3; i++) {
+      prompt('SET POLE ' + i + ' OF 3: {A}');
+      if (!await pressA()) { prompt(null); return; }
+      G.audio.sfx('bump'); prompt('THUD!'); await G.wait(10);
+    }
+    prompt(null);
+    await say('Three poles, set deep and braced.');
+    await G.fadeOut();
+    f.store = 4; storeTiles();
+    await G.fadeIn();
+    await say('And over it goes.', { name: NAME.W });
+    await say('She threw the patched cloth across. I pegged it down.');
+    await say('While you are home. I want a table.', { name: NAME.W });
+    await say('A table.', { name: NAME.N });
+    await say('After the ark, if you must.', { name: NAME.W });
+    G.unlock('tents');
+    G.autosave();
+  }
+  async function storeDoor() {
+    const f = F();
+    if (!her()) {
+      await say('The store tent. It smells of bread already.');
+      return;
+    }
+    if (f.hand !== 'bread') {
+      await say('The store tent. Room for everything, at last.');
+      return;
+    }
+    if (f.stores >= FULL) {
+      await say('Twelve loads put by. Bread enough, for now.');
+      return;
+    }
+    await putAway();
+  }
+  async function bed() {
+    if (her()) {
+      await say('Our bed. He sleeps like a felled tree.');
+    } else {
+      await say('Our bed. Fleeces, and her cold feet.');
+    }
+  }
+  async function curtain() {
+    if (her()) {
+      await say('The curtain. My side is this one. Mostly.');
+    } else {
+      await say('The curtain. Her side is past it.');
+    }
   }
   /* twice by hand is enough: the daughters-in-law keep the bread coming */
   async function takeOver() {
@@ -550,17 +687,18 @@
     await say('Eight mouths, and every beast. We had all better bake.', { name: NAME.HW });
     await G.fadeOut();
     f.food = 2;
-    Object.keys(AT_WORK).forEach(id => place(id, AT_WORK[id][0], AT_WORK[id][1], AT_WORK[id][2]));
+    Object.keys(AT_WORK).forEach(id => place(id, AT_WORK[id][0], AT_WORK[id][1], AT_WORK[id][2], AT_WORK[id][3]));
     await G.fadeIn();
     await say('So I let them. After that the stones never stopped.');
     await say('The jars fill while we work. A hand from me hurries them.');
   }
-  /* the bread comes in while you play, as either of them: one load every PACE steps, up to CAP for now */
+  /* the bread comes in while you play, as either of them: one load every PACE steps, until there is no room for more */
   function familyBakes() {
     const f = F();
-    if (f.food !== 2 || f.stores >= CAP) return;
+    if (f.food !== 2 || f.stores >= cap()) return;
     if (++f.fsteps < PACE) return;
     f.fsteps = 0; f.stores++;
+    if (f.stores >= ROOM && !f.store) f.store = 1;                          // her jars are full: time for a store tent
     jarTiles();
     G.toast('STORES ' + f.stores + ' OF ' + FULL);
   }
@@ -596,6 +734,11 @@
   G.TILE_OBJECTS['j'] = jars;
   G.TILE_OBJECTS['n'] = jars;
   G.TILE_OBJECTS['J'] = jars;
+  G.TILE_OBJECTS['?'] = oldCloth;
+  G.TILE_OBJECTS['['] = storeSite;
+  G.TILE_OBJECTS['>'] = storeDoor;
+  G.TILE_OBJECTS['~'] = bed;
+  G.TILE_OBJECTS['='] = curtain;
 
   /* ---------------- swapping: one talks to the other ---------------- */
   async function swap() {
@@ -603,8 +746,8 @@
     const a = { x: P.tx, y: P.ty, d: P.dir }, b = { x: o.tx, y: o.ty, d: o.dir };
     f.as = her() ? 'noah' : 'wife';
     P.tx = b.x; P.ty = b.y; P.dir = b.d;
-    place('wife', a.x, a.y, a.d);
-    f.sp = [a.x, a.y, a.d];
+    place('wife', a.x, a.y, a.d, G.mapId);
+    f.sp = [a.x, a.y, a.d, G.mapId];
     applyAs();
     G.audio.sfx('heal');
     G.toast(her() ? 'YOU ARE NOAH\'S WIFE' : 'YOU ARE NOAH');
@@ -632,6 +775,9 @@
       await say('Fetch your goats, then. They are by the sons\' tent.', { name: NAME.W });
     } else if (f.pen === 3) {
       await say('Go on. Put them in your very good pen.', { name: NAME.W });
+    } else if (f.store === 2) {
+      await say('The cloth is patched. I need three poles set.', { name: NAME.W });
+      await say('Just east of our tent. It is marked.', { name: NAME.W });
     } else {
       await say('The bread is in hand. How is the boat?', { name: NAME.W });
       await say('It is an ark.', { name: NAME.N });
@@ -708,7 +854,6 @@
   /* the things on Noah's land were written in his voice. When you are her, she has her own few words, or none. */
   const HER_LOOK = {
     'home:13,10': () => say('The well. Cold and sweet, even in summer.'),
-    'home:4,6': () => say('Our tent. I know his snoring by heart.'),
     'home:10,1': () => say('His altar. He comes down from it quieter.')
   };
   Object.keys(G.OBJECTS).filter(k => k.indexOf('home:') === 0).forEach(k => {
@@ -730,6 +875,8 @@
 
   /* ---------------- journal ---------------- */
   G.JOURNAL.push(
+    { id: 'tents', title: 'Tents',
+      text: 'Genesis does not say what Noah lived in before the flood. This game gives him a tent, as the herders of Genesis had. The tents known from the region are split by a curtain: one side for the men and guests, one for the women, the cooking and the stores. The cloth is woven from goat hair.\n(Genesis 4:20)' },
     { id: 'stores', title: 'Food for the ark',
       text: 'God told Noah to take every kind of food that is eaten and store it up, for his family and for the animals. Genesis does not say who gathered it or how. In this game Noah\'s wife takes it on. Her grinding stone, her clay oven and the stone pen with thorns on top come from what is known of daily life in the ancient world.\n(Genesis 6:21)' }
   );
@@ -741,6 +888,8 @@
     if (f.pen === 1) return 'Build the goat pen onto the west side of the sheep pen. Carry stones from the heap just north of it.';
     if (f.pen === 2) return 'The wall is up. The goats are tied by the sons\' tent.';
     if (f.pen === 3) return 'Lead the goats to the gap in the pen wall. They follow where you walk.';
+    if (f.store === 1) return 'Her jars are full. Talk to your wife to play as her.';
+    if (f.store === 2) return 'Set the poles for the store tent, just east of your tent.';
     return 'Stores: ' + f.stores + ' of ' + FULL + '. Talk to your wife to play as her.';
   }
   const baseGoal = G.goalText;
@@ -748,13 +897,16 @@
     if (f.as === 'wife') {
       if (f.pen === 4 && f.thorn) return 'Lay the thorn brush along the goat pen wall.';
       if (f.pen === 4) return 'Cut thorn brush at the thicket by the stream, just south of the sheep pen. The goat pen needs two armfuls.';
+      if (f.store === 1) return 'The jars in the tent are full. Patch the old tent cloth by the bed, to make a store tent.';
+      if (f.store === 2) return 'The cloth is patched. The frame is Noah\'s work: talk to him to play as him, then set the poles east of the tent.';
       if (f.food === 2) return 'The family keeps the bread coming, and the jars fill while you play. Stores: ' + f.stores + ' of ' + FULL + '. Bake a load yourself to hurry them. Talk to Noah to play as him.';
       if (f.brand) return 'Light the oven. When the flames die to a glow, slap the loaves on.';
       if (f.hand === 'basket') return 'Grind the grain on the grinding stone.';
       if (f.hand === 'flour') return 'Knead the flour in the trough.';
-      if (f.hand === 'dough') return 'Take a light from the hearth to the oven.';
-      if (f.hand === 'bread') return 'Store the bread in the jars.';
-      return 'Bread for the ark: take grain from the baskets, grind, knead, bake, store. Stores: ' + f.stores + ' of ' + FULL + '.';
+      if (f.hand === 'dough') return 'Go out the tent door. Take a light from the hearth to the oven beside it.';
+      if (f.hand === 'bread' && f.store >= 4) return 'Store the bread in the store tent, east of yours.';
+      if (f.hand === 'bread') return 'Store the bread in the jars, in the tent.';
+      return 'Bread for the ark. In the tent: grain from the baskets, grind, knead. Outside the door: a light from the hearth, bake. Then store it in the jars. Stores: ' + f.stores + ' of ' + FULL + '.';
     }
     const main = baseGoal(f);
     return f.measured ? main + '\n\nAT HOME: ' + homeGoal(f) : main;

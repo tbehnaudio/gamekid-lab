@@ -830,11 +830,6 @@
    "event": "LOOK",
    "chapter": 1
   },
-  "homestead.js:basket|f.stores >= CAP": {
-   "name": "BASKETS",
-   "event": "ENOUGH FOR NOW",
-   "chapter": 1
-  },
   "homestead.js:basket|f.hand": {
    "name": "BASKETS",
    "event": "HANDS FULL",
@@ -970,19 +965,9 @@
    "event": "AS NOAH",
    "chapter": 1
   },
-  "homestead.js:jars|f.hand !== 'bread' && f.stores >= CAP": {
-   "name": "STORE JARS",
-   "event": "EIGHT SEALED",
-   "chapter": 1
-  },
   "homestead.js:jars|f.hand !== 'bread'": {
    "name": "STORE JARS",
    "event": "LOOK",
-   "chapter": 1
-  },
-  "homestead.js:jars|first('keep')": {
-   "name": "STORE JARS",
-   "event": "FIRST LOAD",
    "chapter": 1
   },
   "homestead.js:takeOver|": {
@@ -1082,7 +1067,7 @@
   },
   "homestead.js:file:homestead|": {
    "name": "HER LAND",
-   "event": "WELL, TENT, ALTAR",
+   "event": "WELL, ALTAR",
    "chapter": 1
   },
   "ch2.js:whetstone|f.edge >= EDGE": {
@@ -1096,6 +1081,106 @@
   "homestead.js:layStones|!inGoatPen(t.x, t.y)": {
    "name": "SHEEP PEN",
    "event": "LOOK",
+   "chapter": 1
+  },
+  "homestead.js:basket|f.stores >= FULL": {
+   "name": "BASKETS",
+   "event": "TWELVE STORED",
+   "chapter": 1
+  },
+  "homestead.js:basket|f.stores >= cap() && f.hand !== 'bread'": {
+   "name": "BASKETS",
+   "event": "NO ROOM YET",
+   "chapter": 1
+  },
+  "homestead.js:jars|f.stores >= ROOM": {
+   "name": "STORE JARS",
+   "event": "FOUR FULL",
+   "chapter": 1
+  },
+  "homestead.js:putAway|first('keep')": {
+   "name": "STORE JARS",
+   "event": "FIRST LOAD",
+   "chapter": 1
+  },
+  "homestead.js:noRoom|first('noroom')": {
+   "name": "STORE JARS",
+   "event": "NO ROOM",
+   "chapter": 1
+  },
+  "homestead.js:noRoom|f.store < 2": {
+   "name": "STORE JARS",
+   "event": "OLD CLOTH",
+   "chapter": 1
+  },
+  "homestead.js:noRoom|ELSE": {
+   "name": "STORE JARS",
+   "event": "WANTS A FRAME",
+   "chapter": 1
+  },
+  "homestead.js:oldCloth|!her()": {
+   "name": "OLD TENT CLOTH",
+   "event": "AS NOAH",
+   "chapter": 1
+  },
+  "homestead.js:oldCloth|f.store !== 1": {
+   "name": "OLD TENT CLOTH",
+   "event": "LOOK",
+   "chapter": 1
+  },
+  "homestead.js:oldCloth|": {
+   "name": "OLD TENT CLOTH",
+   "event": "PATCHED",
+   "chapter": 1
+  },
+  "homestead.js:storeSite|her()": {
+   "name": "STORE TENT SITE",
+   "event": "AS HER",
+   "chapter": 1
+  },
+  "homestead.js:storeSite|": {
+   "name": "STORE TENT",
+   "event": "POLES AND CLOTH",
+   "chapter": 1
+  },
+  "homestead.js:storeDoor|!her()": {
+   "name": "STORE TENT",
+   "event": "AS NOAH",
+   "chapter": 1
+  },
+  "homestead.js:storeDoor|f.hand !== 'bread'": {
+   "name": "STORE TENT",
+   "event": "LOOK",
+   "chapter": 1
+  },
+  "homestead.js:storeDoor|f.stores >= FULL": {
+   "name": "STORE TENT",
+   "event": "TWELVE STORED",
+   "chapter": 1
+  },
+  "homestead.js:bed|her()": {
+   "name": "BED",
+   "event": "AS HER",
+   "chapter": 1
+  },
+  "homestead.js:bed|ELSE": {
+   "name": "BED",
+   "event": "AS NOAH",
+   "chapter": 1
+  },
+  "homestead.js:curtain|her()": {
+   "name": "CURTAIN",
+   "event": "AS HER",
+   "chapter": 1
+  },
+  "homestead.js:curtain|ELSE": {
+   "name": "CURTAIN",
+   "event": "AS NOAH",
+   "chapter": 1
+  },
+  "homestead.js:wifeAtHome|f.store === 2": {
+   "name": "WIFE",
+   "event": "NEEDS THE POLES",
    "chapter": 1
   }
  }
