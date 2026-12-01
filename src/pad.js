@@ -39,51 +39,53 @@
 
   const css = document.createElement('style');
   css.textContent = [
-    'html,body{overscroll-behavior:none;-webkit-touch-callout:none}',
-    '#gk-pad{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:5;font:bold 16px monospace;color:#fff4e0}',
+    /* the look: a lime case with charcoal controls and a dark frame round the screen, after a classic handheld */
+    'html,body{overscroll-behavior:none;-webkit-touch-callout:none;background:#b4d335}',
+    'canvas#screen{box-shadow:0 0 0 7px #2b2b33,0 0 0 9px #8fae22;border-radius:2px}',
+    '#gk-pad{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:5;font:bold 16px monospace;color:#8a8a94}',
     '#gk-pad>*{position:absolute;pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;box-sizing:border-box}',
     '.gk-c{transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center}',
     /* A, B and MENU: a cap standing on a dark lip. Pressed, the cap sinks onto the lip. */
-    '.gk-btn{background:radial-gradient(circle at 34% 28%,#ef6a61 0,#d6453d 58%,#b8362f 100%);border:2px solid #231f45;text-shadow:0 1px 0 rgba(35,31,69,.6);' +
-      'box-shadow:0 6px 0 #15122b,0 8px 6px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -4px 0 rgba(35,31,69,.28);transition:transform .05s,box-shadow .05s}',
-    '.gk-btn.on{transform:translate(-50%,calc(-50% + 5px));box-shadow:0 1px 0 #15122b,0 2px 2px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.2),inset 0 -2px 0 rgba(35,31,69,.28)}',
+    '.gk-btn{background:radial-gradient(circle at 34% 28%,#5a5a62 0,#3a3a40 58%,#2c2c31 100%);border:2px solid #1a1a1e;text-shadow:0 -1px 0 rgba(0,0,0,.6);' +
+      'box-shadow:0 6px 0 #1a1a1e,0 9px 6px rgba(60,80,0,.45),inset 0 2px 0 rgba(255,255,255,.16),inset 0 -4px 0 rgba(0,0,0,.28);transition:transform .05s,box-shadow .05s}',
+    '.gk-btn.on{transform:translate(-50%,calc(-50% + 5px));box-shadow:0 1px 0 #1a1a1e,0 2px 2px rgba(60,80,0,.45),inset 0 2px 0 rgba(255,255,255,.1),inset 0 -2px 0 rgba(0,0,0,.28)}',
     '.gk-round{border-radius:50%}',
-    '.gk-pill{border-radius:999px;font-size:11px;background:linear-gradient(#a59ed6,#8a82c4 55%,#716aa8);box-shadow:0 4px 0 #15122b,0 5px 4px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(35,31,69,.25)}',
-    '.gk-pill.on{transform:translate(-50%,calc(-50% + 3px));box-shadow:0 1px 0 #15122b,inset 0 1px 0 rgba(255,255,255,.2)}',
+    '.gk-pill{border-radius:999px;font-size:11px;background:linear-gradient(#4a4a51,#3a3a40 55%,#2c2c31);box-shadow:0 4px 0 #1a1a1e,0 6px 4px rgba(60,80,0,.4),inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 0 rgba(0,0,0,.25)}',
+    '.gk-pill.on{transform:translate(-50%,calc(-50% + 3px));box-shadow:0 1px 0 #1a1a1e,inset 0 1px 0 rgba(255,255,255,.1)}',
     /* the D-pad: ONE piece, a cross, like a real handheld's. Nothing lights up: the whole piece tips toward what is pressed,
        and the side that goes down falls into shade. */
     '.gk-stick{border-radius:50%}',
     '.gk-stick>*{pointer-events:none}',
     '.gk-tip{position:absolute;left:8%;top:8%;width:84%;height:84%;' +
-      'filter:drop-shadow(2px 0 0 #231f45) drop-shadow(-2px 0 0 #231f45) drop-shadow(0 2px 0 #231f45) drop-shadow(0 -2px 0 #231f45) drop-shadow(0 6px 0 #15122b) drop-shadow(0 4px 5px rgba(0,0,0,.4));' +
+      'filter:drop-shadow(0 6px 0 #1a1a1e) drop-shadow(0 5px 5px rgba(60,80,0,.5));' +
       'transform:perspective(220px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .07s ease-out}',
-    '.gk-cross{position:absolute;left:0;top:0;width:100%;height:100%;background:linear-gradient(#a59ed6,#8a82c4 55%,#7972b4);' +
+    '.gk-cross{position:absolute;left:0;top:0;width:100%;height:100%;background:linear-gradient(#4f4f57,#3a3a40 55%,#303036);' +
       'clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%)}',
-    '.gk-cross em{position:absolute;left:41%;top:41%;width:18%;height:18%;border-radius:50%;background:#716aa8;box-shadow:inset 0 2px 0 rgba(35,31,69,.35)}',
-    '.gk-cross b{position:absolute;border:6px solid transparent;opacity:.4}',
-    '.gk-cross b[data-d=up]{left:50%;top:9%;margin-left:-6px;border-bottom-color:#231f45;border-top:0}',
-    '.gk-cross b[data-d=down]{left:50%;bottom:9%;margin-left:-6px;border-top-color:#231f45;border-bottom:0}',
-    '.gk-cross b[data-d=left]{top:50%;left:9%;margin-top:-6px;border-right-color:#231f45;border-left:0}',
-    '.gk-cross b[data-d=right]{top:50%;right:9%;margin-top:-6px;border-left-color:#231f45;border-right:0}',
+    '.gk-cross em{position:absolute;left:41%;top:41%;width:18%;height:18%;border-radius:50%;background:#2c2c31;box-shadow:inset 0 2px 0 rgba(0,0,0,.45)}',
+    '.gk-cross b{position:absolute;border:6px solid transparent;opacity:.75}',
+    '.gk-cross b[data-d=up]{left:50%;top:9%;margin-left:-6px;border-bottom-color:#17171a;border-top:0}',
+    '.gk-cross b[data-d=down]{left:50%;bottom:9%;margin-left:-6px;border-top-color:#17171a;border-bottom:0}',
+    '.gk-cross b[data-d=left]{top:50%;left:9%;margin-top:-6px;border-right-color:#17171a;border-left:0}',
+    '.gk-cross b[data-d=right]{top:50%;right:9%;margin-top:-6px;border-left-color:#17171a;border-right:0}',
     '.gk-cross s{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity .07s}',                      // the shade on the side that is down
     '.gk-stick.d-up{--rx:15deg}.gk-stick.d-down{--rx:-15deg}.gk-stick.d-left{--ry:-15deg}.gk-stick.d-right{--ry:15deg}',
     '.gk-stick.d-up s[data-d=up],.gk-stick.d-down s[data-d=down],.gk-stick.d-left s[data-d=left],.gk-stick.d-right s[data-d=right]{opacity:1}',
-    's[data-d=up]{background:linear-gradient(rgba(35,31,69,.38),rgba(35,31,69,0) 45%)}',
-    's[data-d=down]{background:linear-gradient(0deg,rgba(35,31,69,.38),rgba(35,31,69,0) 45%)}',
-    's[data-d=left]{background:linear-gradient(90deg,rgba(35,31,69,.38),rgba(35,31,69,0) 45%)}',
-    's[data-d=right]{background:linear-gradient(270deg,rgba(35,31,69,.38),rgba(35,31,69,0) 45%)}',
+    's[data-d=up]{background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,0) 45%)}',
+    's[data-d=down]{background:linear-gradient(0deg,rgba(0,0,0,.42),rgba(0,0,0,0) 45%)}',
+    's[data-d=left]{background:linear-gradient(90deg,rgba(0,0,0,.42),rgba(0,0,0,0) 45%)}',
+    's[data-d=right]{background:linear-gradient(270deg,rgba(0,0,0,.42),rgba(0,0,0,0) 45%)}',
     /* the ghost of the thumb stick: nothing until the thumb is down, then a faint ring and knob under it */
     '.gk-stick u,.gk-stick i{position:absolute;left:50%;top:50%;border-radius:50%;box-sizing:border-box;opacity:0;transition:opacity .12s}',
-    '.gk-stick u{width:76%;height:76%;margin:-38% 0 0 -38%;border:2px dashed #fff4e0}',
-    '.gk-stick i{width:36%;height:36%;margin:-18% 0 0 -18%;background:#fff4e0;border:2px solid #231f45}',
-    '.gk-stick.on u{opacity:.28}.gk-stick.on i{opacity:.4}',
-    '#gk-gear{right:6px;bottom:6px;width:34px;height:34px;border-radius:8px;background:#231f45;border:2px solid #8a82c4;display:flex;align-items:center;justify-content:center;font-size:18px;opacity:.75}',
-    '#gk-bar{left:50%;top:8px;transform:translateX(-50%);display:none;gap:6px;background:#231f45;border:2px solid #8a82c4;border-radius:10px;padding:6px;align-items:center;white-space:nowrap;font-size:13px}',
-    '#gk-bar b{display:inline-block;padding:8px 10px;border-radius:6px;background:#8a82c4}',
+    '.gk-stick u{width:76%;height:76%;margin:-38% 0 0 -38%;border:2px dashed #2b2b33}',
+    '.gk-stick i{width:36%;height:36%;margin:-18% 0 0 -18%;background:#f4f7e4;border:2px solid #2b2b33}',
+    '.gk-stick.on u{opacity:.45}.gk-stick.on i{opacity:.45}',
+    '#gk-gear{right:6px;bottom:6px;width:34px;height:34px;border-radius:8px;background:#3a3a40;border:2px solid #1a1a1e;display:flex;align-items:center;justify-content:center;font-size:18px;opacity:.8;color:#b4d335}',
+    '#gk-bar{left:50%;top:8px;transform:translateX(-50%);display:none;gap:6px;background:#2b2b33;border:2px solid #1a1a1e;color:#f4f7e4;border-radius:10px;padding:6px;align-items:center;white-space:nowrap;font-size:13px}',
+    '#gk-bar b{display:inline-block;padding:8px 10px;border-radius:6px;background:#55555c}',
     '#gk-bar span{padding:0 4px;font-weight:normal;font-size:11px}',
     '#gk-pad.edit #gk-bar{display:flex}',
-    '#gk-pad.edit .gk-c{outline:2px dashed #f8e3a1;outline-offset:3px}',
-    '#gk-pad.edit .gk-c.sel{outline:3px solid #f8e3a1}'
+    '#gk-pad.edit .gk-c{outline:2px dashed #2b2b33;outline-offset:3px}',
+    '#gk-pad.edit .gk-c.sel{outline:3px solid #d6453d}'
   ].join('\n');
   document.head.appendChild(css);
 
