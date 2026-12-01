@@ -59,6 +59,14 @@
     G.ch2Apply();                                   // Chapter 2: the way east, Japheth, the stakes (ch2.js)
   };
 
+  /* Noah walks eight ways, the way Survivor: Test Island does (the engine's switch, src/engine_world.js): on a slant he faces
+     the side, and pushed at a plain wall he slides along it. Pushed on a slant at someone to talk to, or at a spot with
+     something to look at, he stops facing it instead (keep pushing and he goes on past).
+     Noah has no hand and leg buttons: he picks a keepsake up by walking onto it (S.onStep below), and what he holds is
+     what he carries (S.carried, S.holding). */
+  S.diagonal = true;
+  S.interactiveAt = (x, y) => G.npcs.some(n => n.map === G.mapId && !n.hidden && n.tx === x && n.ty === y) || !!G.OBJECTS[G.mapId + ':' + x + ',' + y];
+
   /* after every step: pick up a keepsake underfoot, and let the loose ewe react */
   S.onStep = function () {
     const P = G.player, k = G.KEEPSAKES.find(q => q.x === P.tx && q.y === P.ty && !G.S.found.includes(q.id));
