@@ -1,8 +1,10 @@
 /* pad.js - ENGINE. Touch controls for phones and tablets, the same for every story.
    Portrait: the screen sits at the top and the controls below it.
    Landscape: a big screen in the middle with the controls on either side.
-   Movement is a thumb stick; A and B are large and sit where the right thumb rests. The layout is for
-   comfort, not for looking like a handheld.
+   Movement LOOKS like a plain cross D-pad, the kind on an old handheld, and the buttons look and move like real
+   ones: they sit proud of the case and sink when pressed. Underneath, the D-pad is still a thumb stick, so press
+   and hold works as before; a faint ghost of the stick shows under the thumb only while it is down. The cross
+   rocks toward whatever is pressed: up, down, left, right, or two at once on a slant (in a story that walks eight ways).
    The stick is a floating one: it centres itself wherever the thumb comes down, so nothing happens
    until the thumb actually pushes. A gentle push strolls, a full push goes at the usual pace. It holds
    its direction and its pace until the thumb clearly means something else, so a wobble does nothing.
@@ -40,17 +42,38 @@
     'html,body{overscroll-behavior:none;-webkit-touch-callout:none}',
     '#gk-pad{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:5;font:bold 16px monospace;color:#fff4e0}',
     '#gk-pad>*{position:absolute;pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;box-sizing:border-box}',
-    '.gk-c{transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;background:#8a82c4;border:2px solid #231f45}',
-    '.gk-round{border-radius:50%}.gk-pill{border-radius:999px;font-size:11px}',
-    '.gk-c.on{background:#e6dcf5;color:#231f45}',
-    '.gk-stick{border-radius:50%;background:rgba(138,130,196,.10);border:2px dashed rgba(138,130,196,.30)}',
-    '.gk-stick u,.gk-stick i{position:absolute;left:50%;top:50%;border-radius:50%;box-sizing:border-box;transition:transform .14s ease-out}',
-    '.gk-stick u{width:76%;height:76%;margin:-38% 0 0 -38%;background:rgba(138,130,196,.35);border:2px solid #8a82c4}',
-    '.gk-stick i{width:40%;height:40%;margin:-20% 0 0 -20%;background:#8a82c4;border:2px solid #231f45}',
-    '.gk-stick.on u,.gk-stick.on i{transition:none}',
-    '.gk-stick.on{background:rgba(138,130,196,.10)}',
-    '.gk-stick.on i{background:#b9b1e0}',
-    '.gk-stick.full i{background:#e6dcf5}',
+    '.gk-c{transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center}',
+    /* A, B and MENU: a cap standing on a dark lip. Pressed, the cap sinks onto the lip. */
+    '.gk-btn{background:radial-gradient(circle at 34% 28%,#ef6a61 0,#d6453d 58%,#b8362f 100%);border:2px solid #231f45;text-shadow:0 1px 0 rgba(35,31,69,.6);' +
+      'box-shadow:0 6px 0 #15122b,0 8px 6px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -4px 0 rgba(35,31,69,.28);transition:transform .05s,box-shadow .05s}',
+    '.gk-btn.on{transform:translate(-50%,calc(-50% + 5px));box-shadow:0 1px 0 #15122b,0 2px 2px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.2),inset 0 -2px 0 rgba(35,31,69,.28)}',
+    '.gk-round{border-radius:50%}',
+    '.gk-pill{border-radius:999px;font-size:11px;background:linear-gradient(#a59ed6,#8a82c4 55%,#716aa8);box-shadow:0 4px 0 #15122b,0 5px 4px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(35,31,69,.25)}',
+    '.gk-pill.on{transform:translate(-50%,calc(-50% + 3px));box-shadow:0 1px 0 #15122b,inset 0 1px 0 rgba(255,255,255,.2)}',
+    /* the D-pad: a cross of four arms and a hub. It rocks toward what is pressed, and the pressed arms light. */
+    '.gk-stick{border-radius:50%}',
+    '.gk-stick>*{pointer-events:none}',
+    '.gk-cross{position:absolute;left:8%;top:8%;width:84%;height:84%;filter:drop-shadow(0 6px 0 #15122b) drop-shadow(0 3px 5px rgba(0,0,0,.4));' +
+      'transform:perspective(240px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .06s ease-out}',
+    '.gk-cross b,.gk-cross em{position:absolute;box-sizing:border-box;background:linear-gradient(#a59ed6,#8a82c4 60%,#7972b4);border:2px solid #231f45}',
+    '.gk-cross b[data-d=up]{left:33%;top:0;width:34%;height:35%;border-bottom:0;border-radius:18% 18% 0 0}',
+    '.gk-cross b[data-d=down]{left:33%;bottom:0;width:34%;height:35%;border-top:0;border-radius:0 0 18% 18%}',
+    '.gk-cross b[data-d=left]{left:0;top:33%;width:35%;height:34%;border-right:0;border-radius:18% 0 0 18%}',
+    '.gk-cross b[data-d=right]{right:0;top:33%;width:35%;height:34%;border-left:0;border-radius:0 18% 18% 0}',
+    '.gk-cross em{left:33%;top:33%;width:34%;height:34%;border:0;background:radial-gradient(circle,#716aa8 0,#716aa8 28%,#8a82c4 32%)}',
+    '.gk-cross b::after{content:"";position:absolute;left:50%;top:50%;border:6px solid transparent;opacity:.45}',
+    '.gk-cross b[data-d=up]::after{margin:-10px 0 0 -6px;border-bottom-color:#231f45;border-top:0}',
+    '.gk-cross b[data-d=down]::after{margin:2px 0 0 -6px;border-top-color:#231f45;border-bottom:0}',
+    '.gk-cross b[data-d=left]::after{margin:-6px 0 0 -10px;border-right-color:#231f45;border-left:0}',
+    '.gk-cross b[data-d=right]::after{margin:-6px 0 0 2px;border-left-color:#231f45;border-right:0}',
+    '.gk-stick.d-up{--rx:8deg}.gk-stick.d-down{--rx:-8deg}.gk-stick.d-left{--ry:-8deg}.gk-stick.d-right{--ry:8deg}',
+    '.gk-stick.d-up b[data-d=up],.gk-stick.d-down b[data-d=down],.gk-stick.d-left b[data-d=left],.gk-stick.d-right b[data-d=right]{background:linear-gradient(#e6dcf5,#cfc6ee)}',
+    '.gk-stick.full.d-up b[data-d=up],.gk-stick.full.d-down b[data-d=down],.gk-stick.full.d-left b[data-d=left],.gk-stick.full.d-right b[data-d=right]{background:#fff4e0}',
+    /* the ghost of the thumb stick: nothing until the thumb is down, then a faint ring and knob under it */
+    '.gk-stick u,.gk-stick i{position:absolute;left:50%;top:50%;border-radius:50%;box-sizing:border-box;opacity:0;transition:opacity .12s}',
+    '.gk-stick u{width:76%;height:76%;margin:-38% 0 0 -38%;border:2px dashed #fff4e0}',
+    '.gk-stick i{width:36%;height:36%;margin:-18% 0 0 -18%;background:#fff4e0;border:2px solid #231f45}',
+    '.gk-stick.on u{opacity:.28}.gk-stick.on i{opacity:.4}',
     '#gk-gear{right:6px;bottom:6px;width:34px;height:34px;border-radius:8px;background:#231f45;border:2px solid #8a82c4;display:flex;align-items:center;justify-content:center;font-size:18px;opacity:.75}',
     '#gk-bar{left:50%;top:8px;transform:translateX(-50%);display:none;gap:6px;background:#231f45;border:2px solid #8a82c4;border-radius:10px;padding:6px;align-items:center;white-space:nowrap;font-size:13px}',
     '#gk-bar b{display:inline-block;padding:8px 10px;border-radius:6px;background:#8a82c4}',
@@ -63,9 +86,9 @@
 
   const pad = document.createElement('div'); pad.id = 'gk-pad';
   pad.innerHTML =
-    '<div class="gk-c gk-stick" data-k="dpad"><u></u><i></i></div>' +
-    '<div class="gk-c gk-round" data-k="b">B</div><div class="gk-c gk-round" data-k="a">A</div>' +
-    '<div class="gk-c gk-pill" data-k="start">MENU</div>' +
+    '<div class="gk-c gk-stick" data-k="dpad"><div class="gk-cross"><b data-d="up"></b><b data-d="down"></b><b data-d="left"></b><b data-d="right"></b><em></em></div><u></u><i></i></div>' +
+    '<div class="gk-c gk-btn gk-round" data-k="b">B</div><div class="gk-c gk-btn gk-round" data-k="a">A</div>' +
+    '<div class="gk-c gk-btn gk-pill" data-k="start">MENU</div>' +
     '<div id="gk-gear" title="Arrange the controls">&#9881;</div>' +
     '<div id="gk-bar"><span>Drag to move</span><b data-do="smaller">&minus;</b><b data-do="bigger">+</b><b data-do="reset">RESET</b><b data-do="done">DONE</b></div>';
   document.body.appendChild(pad);
@@ -93,12 +116,13 @@
 
   /* ---------- playing: buttons ---------- */
   let editing = false, selected = null;
+  const tick = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* no buzzer: fine */ } };   // a tiny buzz on a press, where the phone has one
   ['a', 'b', 'start'].forEach(k => {
     const el = ctl[k], src = 't:' + k;
     el.addEventListener('pointerdown', e => {
       e.preventDefault(); if (editing) return;
       try { el.setPointerCapture(e.pointerId); } catch (x) { /* fine */ }
-      el.classList.add('on'); G.input.press(src, k);
+      el.classList.add('on'); tick(8); G.input.press(src, k);
     });
     ['pointerup', 'pointercancel'].forEach(ev => el.addEventListener(ev, e => { e.preventDefault(); el.classList.remove('on'); G.input.release(src); }));
   });
@@ -116,14 +140,16 @@
     let cur = null, cur2 = null, sector = -1, full = false, active = false, ox = 0, oy = 0;
     function out(dir, isFull, dir2) {
       dir2 = dir2 || null;
+      const changed = dir !== cur || dir2 !== cur2;
       if (dir !== cur) { if (cur) G.input.release('t:dpad'); cur = dir; if (cur) G.input.press('t:dpad', cur); }
       if (dir2 !== cur2) { if (cur2) G.input.release('t:dpad2'); cur2 = dir2; if (cur2) G.input.press('t:dpad2', cur2); }   // the second half of a slant
+      if (changed) { ['up', 'down', 'left', 'right'].forEach(d => el.classList.toggle('d-' + d, cur === d || cur2 === d)); if (cur) tick(6); }   // the cross rocks toward what is pressed
       if (!cur) sector = -1;
       full = !!(cur && isFull);
       G.input.speed = cur ? (full ? 2 : 1) : 0;          // read by the engine when a step starts
       el.classList.toggle('full', full);
     }
-    const move = (node, x, y) => { node.style.transform = 'translate(' + x + 'px,' + y + 'px)'; };
+    const move = (node, x, y) => { node.style.transform = 'translate(' + x + 'px,' + y + 'px)'; };   // the ghost follows the thumb
     function at(e, first) {
       const r = el.getBoundingClientRect(), R = r.width / 2, cx = r.left + R, cy = r.top + R, max = R * REACH;
       if (first) { ox = e.clientX; oy = e.clientY; }
