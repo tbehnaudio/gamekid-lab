@@ -15,13 +15,14 @@
   /* ---------------- character looks (long robes for everyone) ---------------- */
   const C = G.C;
   /* long robes, drawn with the engine's detailed painter (src/gfx.js) */
-  const robed = (id, o) => Object.assign({ id, skirt: true }, o);
+  const robed = (id, o) => Object.assign({ id, skirt: true }, o);                 // the women: a full robe with a waist
+  const robe = (id, o) => Object.assign({ id, robe: true }, o);                    // the men: a straight, angular robe with a belt
   G.STYLES = {
-    noah:    robed('noah',    { cloth: C.SA, trim: C.AM, hair: C.LV, beard: true }),
+    noah:    robe('noah',    { cloth: C.SA, trim: C.AM, hair: C.LV, beard: true }),
     wife:    robed('wife',    { cloth: C.RO, trim: C.RB, hair: C.WN, scarf: C.CR }),
-    shem:    robed('shem',    { cloth: C.EM, trim: C.BT, hair: C.IN, beard: true }),
-    ham:     robed('ham',     { cloth: C.AM, trim: C.WN, hair: C.WN, beard: true }),
-    japheth: robed('japheth', { cloth: C.TL, trim: C.CR, hair: C.IN }),
+    shem:    robe('shem',    { cloth: C.EM, trim: C.BT, hair: C.IN, beard: true }),
+    ham:     robe('ham',     { cloth: C.AM, trim: C.WN, hair: C.WN, beard: true }),
+    japheth: robe('japheth', { cloth: C.TL, trim: C.CR, hair: C.IN }),
     shemw:   robed('shemw',   { cloth: C.RB, trim: C.BT, hair: C.IN, scarf: C.BT }),
     hamw:    robed('hamw',    { cloth: C.AY, trim: C.LV, hair: C.WN, scarf: C.LV }),
     japhw:   robed('japhw',   { cloth: C.PW, trim: C.CR, hair: C.IN, scarf: C.SK }),

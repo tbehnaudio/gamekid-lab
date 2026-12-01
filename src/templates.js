@@ -7,7 +7,7 @@
 
    A person design is a character style (G.STYLES in a story). It may set:
      hair, skin, cloth, legs, shoes, trim (sash, belt and hem), hairStyle ('short' 'long' 'bun'), beard,
-     scarf (a head covering color), skirt (a long garment), vest, straps, apron, kid, small,
+     scarf (a head covering color), skirt (a dress or skirt: full, with a waist), robe (a man's robe: straight and angular), vest, straps, apron, kid, small,
      hat: { kind: 'crown' | 'cone' | 'cap', color },
      buff: color   (a band of cloth round the head, the kind a Survivor tribe wears),
      roundHead, neckNotch: true or false (the box look, below; left out, the story or the template decides),
@@ -97,6 +97,7 @@
       pose = pose || 'walk';
       const P = G.partsOf('person');
       const small = !!o.small, kid = !!o.kid || small;
+      const gown = o.skirt || o.robe;                           // a long garment: a skirt or dress (full, with a waist), or a robe (straight and angular)
       const sit = pose === 'sit', run = pose === 'run', hit = pose === 'hit', kick = pose === 'kick', blink = pose === 'idle' && f === 1;
       let top = small ? P.headTop.small : (kid ? P.headTop.kid : P.headTop.adult);
       if (sit) top += small ? 1 : (kid ? 2 : 3);                 // seated: the head comes down
@@ -126,7 +127,7 @@
         else { p.rect(P.legX[0] - 1, wr, 3, 2, legs); p.rect(P.legX[1], wr, 3, 2, legs); p.rect(P.legX[0] - 1, fr, 2, 1, shoe); p.rect(P.legX[1] + 1, fr, 2, 1, shoe); }
       } else if (run) {                                        // a longer stride: the lifted foot is shorter, the planted one reaches out
         const lift = f === 1 ? 1 : 0, lx = side ? (f === 1 ? fx[0] - 1 : fx[0]) : fx[0] - 1, rx = side ? (f === 2 ? fx[1] + 1 : fx[1]) : fx[1] + 1;
-        if (!o.skirt) { p.rect(lx, wr, 2, fr - wr - lift, legs); p.rect(rx, wr, 2, fr - wr - (f === 2 ? 1 : 0), legs); }
+        if (!gown) { p.rect(lx, wr, 2, fr - wr - lift, legs); p.rect(rx, wr, 2, fr - wr - (f === 2 ? 1 : 0), legs); }
         if (f !== 2) p.rect(lx, fr, 2, 1, shoe); else p.rect(lx, fr - 1, 2, 1, shoe);
         if (f !== 1) p.rect(rx, fr, 2, 1, shoe); else p.rect(rx, fr - 1, 2, 1, shoe);
       } else if (kick) {                                       // one foot stays down; the kicking leg is drawn further on, over the body
@@ -135,11 +136,19 @@
         if (f !== 2) p.rect(fx[0], fr, 2, 1, shoe);
         if (f !== 1) p.rect(fx[1], fr, 2, 1, shoe);
       }
-      if (o.skirt) {                                           // a long garment: shoulders, a wider skirt, sash and hem
+      if (gown) {                                           // a long garment: shoulders, a wider skirt, sash and hem
         torsoInk(wr - by); bp.rect(tx + 1, by, tw - 2, wr - by, cloth);
-        bp.rect(P.skirtX, skTop, P.skirtW, skH, IN); bp.rect(P.skirtX + 1, skTop, P.skirtW - 2, skH - 1, cloth);
-        bp.rect(P.skirtX + 1, skTop + skH - 1, P.skirtW - 2, 1, trim == null ? cloth : trim);
-        if (trim != null) bp.rect(5, skTop - 1, 6, 1, trim);
+        if (o.robe) {                                          // a robe: straight sides from the shoulders down, stepping out one dot only at the hem; a belt, no waist
+          const hem = skTop + skH - 1;
+          bp.rect(tx, wr, tw, hem - wr, IN); bp.rect(tx + 1, wr, tw - 2, hem - wr, cloth);
+          bp.rect(P.skirtX, hem - 1, P.skirtW, 2, IN); bp.rect(P.skirtX + 1, hem - 1, P.skirtW - 2, 1, cloth); bp.rect(tx + 1, hem - 2, tw - 2, 1, cloth);
+          bp.rect(P.skirtX + 1, hem, P.skirtW - 2, 1, trim == null ? cloth : trim);
+          if (trim != null) bp.rect(tx + 1, belt, tw - 2, 1, trim);
+        } else {
+          bp.rect(P.skirtX, skTop, P.skirtW, skH, IN); bp.rect(P.skirtX + 1, skTop, P.skirtW - 2, skH - 1, cloth);
+          bp.rect(P.skirtX + 1, skTop + skH - 1, P.skirtW - 2, 1, trim == null ? cloth : trim);
+          if (trim != null) bp.rect(5, skTop - 1, 6, 1, trim);
+        }
         if (dir === 'down') { bp.px(7, wr, IN); bp.px(8, wr + 1, IN); }
       } else {                                                 // shirt, belt and two legs
         torsoInk((sit ? wr + 1 : fr) - by); bp.rect(tx + 1, by, tw - 2, wr - by, cloth);
@@ -153,10 +162,10 @@
       }
       if (kick) {                                              // the standing leg, then the kicking one, thin like the punching arm: knee up (frame 0), then straight out (frame 1)
         const stand = side ? (L ? fx[1] : fx[0]) : fx[0], kx = side ? (L ? fx[0] : fx[1]) : fx[1];
-        if (!o.skirt) p.rect(stand, wr, 2, fr - wr, legs);
-        if (side && f === 1) { p.rect(L ? 1 : 11, wr, 4, 1, o.skirt ? cloth : legs); p.rect(L ? 0 : 15, wr - 1, 1, 2, shoe); }             // out to the side we face: a line for the leg, the foot at its end
-        else if (side) { if (!o.skirt) p.rect(kx, wr, 2, 1, legs); p.rect(L ? kx - 1 : kx + 1, wr + 1, 2, 1, shoe); }                      // the knee up, the foot tucked under
-        else if (f === 0 || dir === 'up') { if (!o.skirt) p.rect(kx, wr, 2, 1, legs); p.rect(kx, wr + 1, 2, 1, shoe); }                    // lifted (and from behind, the kick goes away from us)
+        if (!gown) p.rect(stand, wr, 2, fr - wr, legs);
+        if (side && f === 1) { p.rect(L ? 3 : 11, wr, 2, 1, gown ? cloth : legs); p.rect(L ? 2 : 13, wr - 1, 1, 2, shoe); }             // out to the side we face, but only a little: stubby legs kick close to the body
+        else if (side) { if (!gown) p.rect(kx, wr, 2, 1, legs); p.rect(L ? kx - 1 : kx + 1, wr + 1, 2, 1, shoe); }                      // the knee up, the foot tucked under
+        else if (f === 0 || dir === 'up') { if (!gown) p.rect(kx, wr, 2, 1, legs); p.rect(kx, wr + 1, 2, 1, shoe); }                    // lifted (and from behind, the kick goes away from us)
         else p.rect(kx, wr, 2, 2, shoe);                                                                                                   // from the front: the foot, coming at us
       }
       // hands: hanging at the sides; pumping when running; a fist swinging when hitting

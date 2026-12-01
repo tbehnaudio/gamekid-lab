@@ -86,3 +86,4 @@ Immersive and accurate, but personal, simple and unique.
 - 2026-11-29: Carried things now show as icons in the corner, and in the hands of whoever holds them (Noah's jar, rails and grain; Shem's grain; Japheth's rail).
 - 2026-11-30: Experiment: a scripture reference in the corner of the speech box for the lines that have one (Tom). 55 lines in Chapter 1 now carry one, drawn from 45 different verses: 21 from Genesis 4 to 9 and Hebrews 11, and 24 from elsewhere in the Bible. Three new lines (Noah on his name, and Shem's wife on the valley) and two journal notes ("The name Noah", "The verse in the corner"). Lines with no scripture behind them are left without one.
 - 2026-11-30: People here are drawn with a rounder head and a neck (Tom): `S.boxLook` in `story_hooks.js`; the switches are in the shared person template.
+- 2026-11-30: The men wear a straight, angular robe; the women keep the full one (Tom). `robe` and `robed` in `data.js`.
