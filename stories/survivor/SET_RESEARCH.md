@@ -56,15 +56,30 @@ Measured from the outlines in Tom's page and compared with published figures.
 ### Which tribes lived where
 - **Reported/fan-located, Survivor 50:** Kalo on Tavua's south-east shore, Cila on Tavua's north-east beach,
   thick jungle between them; Vatu on Monuriki. (Atlas of Wonders) This agrees with Tom's map.
-- **To settle:** the same article puts Vatu on the side of Monuriki *opposite* the beach where the film was
-  shot and tours land. Tom's map has the camp on the west beach. A fan who circled the island puts tribes on
-  the west beach and the marooning on the east. Which beach is the film's? One look at a satellite picture
-  settles it. Until then the camp's side is "probably west".
+- That article puts Vatu on the side of Monuriki opposite the film's beach. Settled below: the camp side
+  is the long south-west beach.
 - **Reported:** in season 38 the Manu tribe lived on Monuriki. (Wikipedia, "Survivor: Edge of Extinction")
 - **Fan-located, 2019:** the west beach of Monuriki was home to Lairo (season 39) and to tribes before it;
   the east beach is where tribes are filmed walking with torches, and was the season 33 marooning.
   (Purple Rock Podcast)
 - Tribe names taken from the real islands: Tavua, Mana (season 34); Malolo, Yanuya (season 36).
+
+### Monuriki, settled from a satellite picture (2026-12-01)
+Looked at a satellite picture of the island (Esri World Imagery, about 3 m to a dot, date not given).
+- **Seen:** the island is long from west to east: about 1.15 km to the tip of the sand point, and about
+  0.6 km from north to south. That matches the published size. **Tom's outline (0.97 km by 0.74 km) is the
+  wrong shape: it should be longer west to east and thinner.**
+- **Seen:** there are two real beaches. A **long beach on the south-west shore**, about 600 m, facing a wide
+  reef flat. And a **sand point at the east end** with water on both sides and a small rock islet just
+  off it. There are small pockets of sand on the north and west. The north shore is mostly rock.
+- **Worked out, not seen:** the east sand point is the film's beach and where tours land. A travel writer
+  describes the visitors' beach as having two sides, one rough and one calm, which only the point has.
+  A visitor's review says the show was filming "on the other side" while tourists were on the film beach.
+- **So:** camps are on the long south-west beach; the marooning and the torch walk are at the east point.
+  Three sources agree with this (Tom's map, the fan's boat survey, the Survivor 50 location guide), and the
+  picture shows the two beaches they describe. Call it **fan-located, good**. The picture is not sharp
+  enough to show a shelter or a path, so the exact spot on the beach is still a best guess.
+- "West beach" in older notes means this south-west beach.
 
 ### Ghost Island and Island of the Idols
 - **Rumour:** Ghost Island was on Monu. **A fan's opinion:** Island of the Idols was most likely on Monu
@@ -143,13 +158,17 @@ Measured from the outlines in Tom's page and compared with published figures.
 
 ## 8. Next for pass 2
 
-1. Monuriki: which beach is the film's, and so which side the camp is on.
+1. Monuriki: done (see section 4). Redraw its outline to the picture.
 2. New outlines for Monuriki and Mana from a shoreline source.
 3. Cast and crew posts on social media, and Reddit's location threads: camp by camp, season by season.
 4. Where Exile, the journey islands and the Sanctuary were in the last few seasons.
 5. The Tavua centre point, which sits about 560 m from the published one.
 
 ## Sources
+
+- Esri World Imagery (satellite picture of Monuriki, looked at 2026-12-01)
+- 24 Hours Layover, visiting Monuriki: https://24hourslayover.com/monuriki-island-fiji-tom-hanks-castaway-movie/
+- Tripadvisor, visitor reviews of Monuriki: https://www.tripadvisor.ca/Attraction_Review-g294332-d11997132-Reviews-Monuriki-Mamanuca_Islands.html
 
 - Fiji Times, 2026 exclusion notice: https://www.fijitimes.com.fj/msaf-declares-marine-exclusion-zone-in-mamanuca-for-survivor-filming/
 - Fiji Times, 2024 exclusion notice: https://www.fijitimes.com.fj/exclusion-zones-declared-for-us-survivor-series/
