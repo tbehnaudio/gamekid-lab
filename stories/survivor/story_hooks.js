@@ -58,7 +58,7 @@
   S.carried = function () {
     return G.S.flags.packAt ? [] : [{ item: 'pack', name: 'BACKPACK', text: G.packInside() }];
   };
-  S.menuExtra = () => [{ label: G.isIso() ? 'VIEW: TOP-DOWN' : 'VIEW: ISO', run: G.flipView }, { label: 'ISLAND MAP', run: G.islandMap }, { label: 'BACKPACK', run: G.packMenu }, { label: 'SLEEPING MAT', run: G.matMenu }];
+  S.menuExtra = () => [{ label: G.isIso() ? 'VIEW: TOP-DOWN' : 'VIEW: ISO', run: G.flipView }, { label: 'ISLAND MAP', run: G.islandMap }, { label: 'SCHEDULE', run: G.syllabus }, { label: 'BACKPACK', run: G.packMenu }, { label: 'SLEEPING MAT', run: G.matMenu }];
 
   /* ================= not used in this sketch, but the engine may ask ================= */
   S.onDefeat = async function () {};

@@ -102,6 +102,44 @@ player who finds it reads the name and the words on a parchment in the game, and
 The Hidden tab and the Cast tab show the name. A note still has one line of text. The list is in `crew.js`
 (`PRESETS`). *(Claude chose that the finder reads the words; Tom to confirm.)*
 
+## The schedule (Tom, 2026-12-01)
+
+Tom: the show's real rules, order of events and pacing should be baked in, so the host can lay out a season
+simply and have it play out as he wants. Which day is the challenge, which day is the journey. ORGs often
+run for one weekend, so he picks the number of days. The show's long and short seasons **inform the
+choices and the defaults; they are not offered as "eras"**. He must be able to change it on the fly, because
+people drop out and plans change. Players get a schedule too, with no spoilers, because real people have
+real calendars.
+
+**Built as a mock-up** (the **Schedule** tab on the host side; rules in `schedule.js`, checked by
+`node tools/check_survivor_schedule.js`). Nothing in the game runs from it yet: it is what the host sets
+and what players read.
+
+- **The host says:** how many real days, how many players, how many reach the end (2 or 3), the start
+  date, the hours of play, how a round's challenges go (reward and immunity in one, one of each, or
+  immunity only), and whether the season has journeys, a tribe swap, an auction, fire-making at four.
+- **It lays out the whole season**, paced the way the show paces one. A round ends in a tribal council and
+  one player goes, so there is one round for each player who does not reach the end. In a round: tree mail,
+  the challenge or challenges, time at camp, tribal council. The swap comes about a third of the way to the
+  merge; the merge comes with about six in ten of the cast left, and the jury starts there; journeys fall
+  in early rounds and one after the merge; an auction comes the round after the merge. The last day ends
+  with the final immunity challenge, fire-making or a last vote, the final tribal council and the votes.
+- **Rounds are spread over the days.** A weekend packs several rounds into a day; two weeks gives about one
+  a day; more days than rounds leaves quiet camp days between. It warns when a day is too fast.
+- **Then it is his to shift.** Tap any event: change what it is (from the full list of real events), its
+  time, its day, his own note, and how players see it. Add or remove events on any day.
+- **Someone dropped.** Say how many are left and from which day: the days before stay exactly as they are,
+  and the rest is laid out again for who is left. A swap, merge or auction already done is not planned twice.
+- **What players see** (SCHEDULE in the game's menu): the same days and times with the surprises left out.
+  A swap, a merge or an auction says only "Everyone to the beach"; a journey looks like tree mail;
+  fire-making looks like a tribal council; nobody sees how many are left. The host can set any single event
+  to shown, hinted or hidden.
+
+**Still to decide or build** *(Claude's notes)*: times are in the host's clock, and a cast spread over the
+world needs each player's own time; the schedule should drive the game (open the challenge, call tribal,
+turn the sky to night, which is one of the day-and-night settings above); notices to players when it
+changes; a double tribal, a rock draw, or a returning player are done by hand for now.
+
 ## Added in sketch 4 (2026-11-30): the big island
 
 Tom gave a small pixel map of a real island in Fiji as the **core inspiration for the map**, and said what
@@ -711,3 +749,8 @@ works as a piece by itself.
   switch that never moves; the host side is a map with a pull-up sheet (Tom: the host needs to switch back
   and forth on his phone). An idol or an advantage now has a type, a name and words that say what it does,
   picked from the rulebook list or typed by the host; the finder reads them (Tom). See "Added in sketch 3".
+- 2026-12-01: **The schedule** (Tom): the host lays out a season by number of real days, players and the
+  show's pieces, and shifts it by hand; "someone dropped" lays the rest out again; players get a schedule
+  with no spoilers in the game menu. Long and short seasons of the show inform the options, they are not
+  options themselves (Tom: "No old or new. Just use that to inform our options"). A mock-up: nothing runs
+  from it yet. See "The schedule".

@@ -106,6 +106,13 @@
   select { min-height: 38px; } textarea { min-height: 76px; resize: none; display: block; }
   .field { margin-top: 12px; } .field > span { display: block; font-size: 12px; font-weight: 600; color: var(--soft); margin: 0 2px 4px; }
   .field small { font-weight: 400; }
+  input[type=date], input[type=time] { border: 1px solid var(--line); border-radius: 9px; min-height: 38px; padding: 0 8px; background: var(--card); min-width: 0; }
+  .sw { display: flex; align-items: center; gap: 10px; min-height: 38px; cursor: pointer; } .sw input { width: 20px; height: 20px; margin: 0; accent-color: var(--blue); } .sw span { flex: 1; }
+  .item .when { font-weight: 600; width: 62px; flex: none; font-variant-numeric: tabular-nums; }
+  .edit { padding: 2px 12px 12px; border-bottom: 1px solid var(--line); background: var(--blue-soft); }
+  .warnbox { background: #fff1d6; color: var(--amber); border-radius: 10px; padding: 8px 10px; font-size: 13px; margin-top: 8px; }
+  .syl { white-space: pre-wrap; font-size: 14px; line-height: 1.5; margin: 0; }
+  #tabs button { font-size: 13px; padding: 0 2px; }
   #grip, #bar { display: none; }
 
   /* ---- a phone: one side at a time, each the whole screen, and one switch that never moves ---- */
@@ -182,10 +189,11 @@
   </section>
   <aside id="panel">
     <button type="button" id="grip" aria-label="Make the panel bigger or smaller"><i></i></button>
-    <nav class="tabs" id="tabs"><button type="button" data-tab="place" class="on">Place</button><button type="button" data-tab="hidden">Hidden</button><button type="button" data-tab="cast">Cast</button></nav>
+    <nav class="tabs" id="tabs"><button type="button" data-tab="place" class="on">Place</button><button type="button" data-tab="hidden">Hidden</button><button type="button" data-tab="cast">Cast</button><button type="button" data-tab="schedule">Schedule</button></nav>
     <div class="tab" id="tab-place"></div>
     <div class="tab" id="tab-hidden" hidden></div>
     <div class="tab" id="tab-cast" hidden></div>
+    <div class="tab" id="tab-schedule" hidden></div>
   </aside>
 </main>
 <!-- a phone shows one side at a time, the whole screen each: this bar is the switch, always in the same place -->
@@ -194,6 +202,7 @@
   <div class="two"><button type="button" data-show="game">Player</button><button type="button" data-show="crew">Host</button></div>
   <span id="dot" title="Game not started"></span>
 </nav>
-<script src="stories/survivor/crew.js?v=2"></script>
+<script src="stories/survivor/schedule.js"></script>
+<script src="stories/survivor/crew.js?v=4"></script>
 </body>
 </html>

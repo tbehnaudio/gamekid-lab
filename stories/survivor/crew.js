@@ -450,7 +450,7 @@
   }
 
   /* ---------------- the side panel ---------------- */
-  function setTab(t) { tab = t; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.getAttribute('data-tab') === t)); ['place', 'hidden', 'cast'].forEach(k => { $('#tab-' + k).hidden = k !== t; }); renderPanel(); }
+  function setTab(t) { tab = t; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.getAttribute('data-tab') === t)); ['place', 'hidden', 'cast', 'schedule'].forEach(k => { $('#tab-' + k).hidden = k !== t; }); renderPanel(); }
   $('#tabs').addEventListener('click', e => { const t = e.target.getAttribute('data-tab'); if (t) setTab(t); });
 
   /* ---------------- one page, two sides: show both, or only the game, or only the crew view ---------------- */
@@ -572,7 +572,8 @@
       const w = make('button', 'btn warn small', wipe ? 'Tap again to remove everything' : 'Remove everything'); w.type = 'button';
       w.addEventListener('click', () => { if (!wipe) { wipe = true; renderPanel(); setTimeout(() => { wipe = false; renderPanel(); }, 3000); return; } wipe = false; crew.things = []; sel = null; save(); say('Everything removed.'); });
       r.appendChild(w); el.appendChild(r);
-    } else {
+    } else if (tab === 'schedule') renderSchedule();
+    else {
       const el = $('#tab-cast'); el.innerHTML = '';
       el.appendChild(make('h2', '', 'Who is on the island'));
       const list = make('div', 'list');
@@ -602,6 +603,116 @@
       el.appendChild(mats);
       el.appendChild(make('p', 'note', 'YOU is the real player: the game on this page. MAYA, DEV and LU are pretend: they walk by themselves so you can see how the map shows people. Each player lays their own mat in camp from the game menu.'));
     }
+  }
+
+  /* ---------------- the Schedule tab: the season, laid out for the host, his to shift (rules: schedule.js) ---------------- */
+  const SCH = window.SURVIVOR_SCHEDULE;
+  const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  let setup = null, showSetup = false, showPlayers = false, showDrop = false, openEv = null, drop = null;
+  const quiet = () => { try { localStorage.setItem(KEY, JSON.stringify(crew)); } catch (e) { /* fine */ } if (chan) chan.postMessage({ t: 'crew', crew }); };   // keep a change without redrawing (while typing)
+  function stepper(get, put, min, max) {
+    const st = make('div', 'step'), minus = make('button', '', '&minus;'), n = make('b', '', String(get())), plus = make('button', '', '+'); minus.type = plus.type = 'button';
+    minus.addEventListener('click', () => { put(Math.max(min, get() - 1)); renderPanel(); }); plus.addEventListener('click', () => { put(Math.min(max, get() + 1)); renderPanel(); });
+    st.appendChild(minus); st.appendChild(n); st.appendChild(plus); return st;
+  }
+  const line = (label, el) => { const r = make('div', 'row'); r.appendChild(make('span', 'grow', label)); r.appendChild(el); return r; };
+  function segOf(options, get, put) { const seg = make('div', 'seg'); options.forEach(([v, name]) => { const b = make('button', get() === v ? 'on' : '', name); b.type = 'button'; b.addEventListener('click', () => { put(v); renderPanel(); }); seg.appendChild(b); }); return seg; }
+  function setupCard() {
+    const c = make('div', 'card'), S = setup;
+    c.appendChild(line('How many days', stepper(() => S.days, v => { S.days = v; }, 1, 39)));
+    const quick = segOf([[2, 'A weekend'], [3, 'A long weekend'], [7, 'A week'], [14, 'Two weeks']], () => S.days, v => { S.days = v; }); quick.style.marginTop = '8px'; c.appendChild(quick);
+    c.appendChild(line('How many players', stepper(() => S.players, v => { S.players = v; }, 4, 24)));
+    c.appendChild(line('How many reach the end', segOf([[2, '2'], [3, '3']], () => S.end, v => { S.end = v; })));
+    const date = make('input'); date.type = 'date'; date.value = S.start || ''; date.addEventListener('change', () => { S.start = date.value; }); c.appendChild(line('It starts on', date));
+    const hrs = make('div', 'row'), a = make('input'), b = make('input'); a.type = b.type = 'time'; a.value = S.from; b.value = S.to; a.step = b.step = 300;
+    a.addEventListener('change', () => { S.from = a.value || S.from; }); b.addEventListener('change', () => { S.to = b.value || S.to; }); hrs.style.gap = '6px'; hrs.appendChild(a); hrs.appendChild(document.createTextNode('to')); hrs.appendChild(b);
+    c.appendChild(line('Play between', hrs));
+    const f = make('div', 'field'); f.appendChild(make('span', '', 'Challenges in a round')); f.appendChild(segOf([['both', 'Reward + immunity in one'], ['separate', 'One of each'], ['immunity', 'Immunity only']], () => S.challenges, v => { S.challenges = v; })); c.appendChild(f);
+    const g = make('div', 'field'); g.appendChild(make('span', '', 'This season has'));
+    [['journeys', 'Journeys'], ['swap', 'A tribe swap'], ['auction', 'An auction'], ['fire', 'Fire-making at the final four']].forEach(([k, name]) => { const l = make('label', 'sw'), i = make('input'); i.type = 'checkbox'; i.checked = !!S[k]; i.addEventListener('change', () => { S[k] = i.checked; }); l.appendChild(make('span', '', name)); l.appendChild(i); g.appendChild(l); });
+    c.appendChild(g);
+    const go = make('button', 'btn', crew.schedule ? 'Build it again' : 'Build the schedule'); go.type = 'button'; go.style.marginTop = '12px'; go.style.width = '100%';
+    go.addEventListener('click', () => { crew.schedule = SCH.build(S); showSetup = false; openEv = null; save(); say('The season is laid out. Shift anything you like.'); });
+    c.appendChild(go);
+    if (crew.schedule && crew.schedule.edited) c.appendChild(make('p', 'hint', 'Building again replaces the changes you made by hand.'));
+    return c;
+  }
+  const SEE = [['name', 'Shown'], ['vague', 'Hinted'], ['no', 'Hidden']];
+  function eventEditor(s, day, e) {
+    const box = make('div', 'edit'), touch = () => { s.edited = true; };
+    const field = (label, el) => { const f = make('label', 'field'); f.appendChild(make('span', '', label)); f.appendChild(el); box.appendChild(f); return el; };
+    const kinds = make('select'); SCH.KINDS.forEach(k => { const o = make('option'); o.value = k.id; o.textContent = k.name; kinds.appendChild(o); }); kinds.value = e.kind;
+    kinds.addEventListener('change', () => { const K = SCH.kind(kinds.value); e.kind = K.id; e.title = K.name; e.see = K.see; touch(); save(); });
+    field('What happens', kinds);
+    const title = make('input'); title.type = 'text'; title.maxLength = 60; title.value = e.title || ''; title.addEventListener('input', () => { e.title = title.value; touch(); quiet(); }); field('Your note for it <small>(only the crew sees what is in brackets)</small>', title);
+    const r = make('div', 'row'); r.style.marginTop = '12px'; r.style.gap = '8px';
+    const t = make('input'); t.type = 'time'; t.step = 300; t.value = e.t; t.style.flex = 'none'; t.style.minWidth = '128px'; t.addEventListener('change', () => { if (!t.value) return; e.t = t.value; day.events.sort((p, q) => p.t < q.t ? -1 : p.t > q.t ? 1 : 0); touch(); save(); });
+    const dsel = make('select'); s.days.forEach(d => { const o = make('option'); o.value = d.n; o.textContent = SCH.dayName(s, d.n); dsel.appendChild(o); }); dsel.value = day.n;
+    dsel.addEventListener('change', () => { const to = s.days.find(d => d.n === +dsel.value); if (!to || to === day) return; day.events = day.events.filter(o => o !== e); to.events.push(e); to.events.sort((p, q) => p.t < q.t ? -1 : p.t > q.t ? 1 : 0); touch(); save(); say('Moved to ' + SCH.dayName(s, to.n) + '.'); });
+    r.appendChild(t); r.appendChild(dsel); box.appendChild(r);
+    const f = make('div', 'field'); f.appendChild(make('span', '', 'Players see it as')); f.appendChild(segOf(SEE, () => e.see || SCH.kind(e.kind).see, v => { e.see = v; touch(); quiet(); })); box.appendChild(f);
+    const pv = SCH.forPlayers({ set: s.set, days: [{ n: day.n, events: [e] }] })[0].events[0];
+    box.appendChild(make('p', 'hint', pv ? 'In their schedule: ' + esc(SCH.time12(pv.t) + ' ' + pv.text) : 'It is not in their schedule at all.'));
+    const rm = make('button', 'btn warn small', 'Remove'); rm.type = 'button'; rm.style.marginTop = '10px'; rm.addEventListener('click', () => { day.events = day.events.filter(o => o !== e); openEv = null; touch(); save(); }); box.appendChild(rm);
+    return box;
+  }
+  function renderSchedule() {
+    const el = $('#tab-schedule'); el.innerHTML = '';
+    if (!SCH) { el.appendChild(make('div', 'empty', 'The schedule could not be loaded.')); return; }
+    const s = crew.schedule;
+    if (!setup) setup = Object.assign({}, SCH.DEFAULTS, { start: today() }, s ? s.set : {});
+    if (!s) {
+      el.appendChild(make('h2', '', 'Lay out a season'));
+      el.appendChild(make('p', 'hint', 'Say how long it runs and who plays. It lays out every day the way a season is paced. Then you shift whatever you like.'));
+      const c = setupCard(); c.style.marginTop = '10px'; el.appendChild(c); return;
+    }
+    const info = SCH.sum(s), top = make('div', 'card');
+    top.appendChild(make('div', 't', '<b>' + esc(info.text) + '</b>'));
+    if (s.shape.now) top.appendChild(make('p', 'hint', 'Laid out again from Day ' + s.shape.from + ' for ' + s.shape.now + ' players.'));
+    if (info.warn) top.appendChild(make('div', 'warnbox', esc(info.warn)));
+    const acts = make('div', 'row'); acts.style.marginTop = '10px'; acts.style.flexWrap = 'wrap'; acts.style.gap = '8px';
+    [['Setup', () => { showSetup = !showSetup; showDrop = false; }, showSetup], ['Someone dropped', () => { showDrop = !showDrop; showSetup = false; drop = { left: Math.max(s.set.end + 1, s.set.players - 1), from: 1 }; }, showDrop], ['What players see', () => { showPlayers = !showPlayers; }, showPlayers]]
+      .forEach(([name, fn, on]) => { const b = make('button', 'btn small ' + (on ? '' : 'quiet'), name); b.type = 'button'; b.addEventListener('click', () => { fn(); renderPanel(); }); acts.appendChild(b); });
+    top.appendChild(acts); el.appendChild(top);
+    if (showSetup) { const c = setupCard(); c.style.marginTop = '10px'; el.appendChild(c); }
+    if (showDrop) {                                             // changes on the fly: keep what is done, lay out the rest again
+      const c = make('div', 'card'); c.style.marginTop = '10px';
+      c.appendChild(make('p', 'hint', 'Somebody dropped out, or the plan changed. Days before the one you pick stay exactly as they are. The rest is laid out again for who is left.'));
+      c.appendChild(line('Players left now', stepper(() => drop.left, v => { drop.left = v; }, s.set.end + 1, 24)));
+      c.appendChild(line('Lay out again from day', stepper(() => drop.from, v => { drop.from = v; }, 1, s.set.days)));
+      const go = make('button', 'btn', 'Lay out the rest again'); go.type = 'button'; go.style.marginTop = '12px'; go.style.width = '100%';
+      go.addEventListener('click', () => { crew.schedule = SCH.rebuildFrom(s, drop.from, drop.left); showDrop = false; openEv = null; save(); say('Done. Day ' + drop.from + ' onward is laid out for ' + drop.left + ' players.'); });
+      c.appendChild(go); el.appendChild(c);
+    }
+    if (showPlayers) {
+      el.appendChild(make('h2', '', 'What players see (SCHEDULE in the game menu)'));
+      const c = make('div', 'card'), pre = make('p', 'syl');
+      pre.textContent = SCH.forPlayers(s).map(d => d.name + '\n' + (d.events.length ? d.events.map(e => '  ' + SCH.time12(e.t) + '  ' + e.text).join('\n') : '  Nothing posted')).join('\n\n');
+      c.appendChild(pre); el.appendChild(c);
+      el.appendChild(make('p', 'note', 'No surprises: a swap, a merge or an auction only says "Everyone to the beach", a journey looks like tree mail, and nobody sees how many are left.'));
+      return;
+    }
+    s.days.forEach(day => {
+      el.appendChild(make('h2', '', esc(SCH.dayName(s, day.n))));
+      const list = make('div', 'list');
+      day.events.forEach(e => {
+        const b = make('button', 'item' + (openEv === e.id ? ' sel' : '')); b.type = 'button';
+        b.appendChild(make('span', 'when', esc(SCH.time12(e.t))));
+        b.appendChild(make('div', 'grow', '<div class="t">' + esc(e.title || SCH.kind(e.kind).name) + '</div>'));
+        const see = e.see || SCH.kind(e.kind).see; b.appendChild(make('span', 'tag' + (see === 'name' ? ' found' : see === 'vague' ? ' wait' : ''), (SEE.find(q => q[0] === see) || SEE[0])[1]));
+        b.addEventListener('click', () => { openEv = openEv === e.id ? null : e.id; renderPanel(); });
+        list.appendChild(b);
+        if (openEv === e.id) list.appendChild(eventEditor(s, day, e));
+      });
+      if (!day.events.length) list.appendChild(make('div', 'empty', 'Nothing on this day.'));
+      el.appendChild(list);
+      const add = make('button', 'btn quiet small', '+ Add to ' + 'Day ' + day.n); add.type = 'button'; add.style.marginTop = '8px';
+      add.addEventListener('click', () => { const last = day.events[day.events.length - 1], K = SCH.kind('other'), e = { id: 'x' + Date.now().toString(36), t: SCH.clock(last ? SCH.mins(last.t) + 30 : SCH.mins(s.set.from)), kind: K.id, title: K.name, see: K.see, round: 0 }; day.events.push(e); s.edited = true; openEv = e.id; save(); });
+      el.appendChild(add);
+    });
+    const r = make('div', 'row'); r.style.marginTop = '16px';
+    const w = make('button', 'btn warn small', 'Clear the schedule'); w.type = 'button'; w.addEventListener('click', () => { crew.schedule = null; setup = null; showSetup = false; save(); }); r.appendChild(w); el.appendChild(r);
+    el.appendChild(make('p', 'note', 'A mock-up: the schedule is yours to set and the players\' to read. Nothing in the game runs from it yet.'));
   }
 
   /* keep the selected spot in sight: if the card would cover it, slide the map up a little */

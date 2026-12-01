@@ -273,6 +273,12 @@
     lastSent = key; msg.at = Date.now(); chan.postMessage(msg);
     try { localStorage.setItem('survivor-presence', JSON.stringify(msg)); } catch (e) { /* fine */ }
   });
+  /* SCHEDULE in the menu: the season as the host has laid it out, with the surprises left out (schedule.js) */
+  G.syllabus = async function () {
+    const S = window.SURVIVOR_SCHEDULE, days = S ? S.forPlayers(crew.schedule) : [];
+    if (!days.length) return say('No schedule is posted yet.');
+    await G.panel('SCHEDULE', days.map(d => d.name.replace(' \u00b7 ', ', ') + '\n' + (d.events.length ? d.events.map(e => S.time12(e.t) + ' ' + e.text).join('\n') : 'Nothing posted')).join('\n\n'));
+  };
   /* something the crew hid comes out: it falls to the ground like anything else */
   async function reveal(c, x, y) {
     const spot = await drop(c.holds.type, x, y, { crew: c.id, text: c.holds.text || '', name: c.holds.name || '' });
