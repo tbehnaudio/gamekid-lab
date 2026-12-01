@@ -333,7 +333,7 @@
       G.audio.sfx('rustle');
       G.map.t[TROUGH.y][TROUGH.x] = 'R';
       f.trough = 3;
-      await say('Barley chaff from Shem\'s sack, to the brim.');
+      await say('Barley grain from Shem\'s sack, to the brim.');
       await say('Shem let go of the yoke. They did not move a step.');
       await say('Now they have a place up here.');
       G.autosave();
@@ -681,7 +681,7 @@
     if (f.ox === 0) return 'The trunk is too heavy. Ham has the oxen by the river, at the west end.';
     if (f.ox === 1) return 'Lead the oxen east to the grove. They follow where you walk.';
     if (f.trough === 1) return 'An ox stays where its feed is. Hollow a fallen trunk into a trough, with the axe.';
-    if (f.trough === 2) return 'Fill the new trough. It is on the grass below the grove.';
+    if (f.trough === 2) return 'Fill the new trough with grain. It is on the grass below the grove.';
     return 'Fell gopher trees. The oxen drag each trunk to the stack. Timber: ' + f.timber + ' of ' + G.CH2.TIMBER + '.';
   };
 })();
