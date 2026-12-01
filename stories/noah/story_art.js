@@ -124,7 +124,44 @@
   const oven = (p, mouth) => { earth(p); p.disc(8, 9, 7, IN); p.disc(8, 9, 6, PE); p.rect(3, 5, 5, 3, BT); p.rect(9, 11, 4, 3, AM); p.rect(5, 2, 6, 4, IN); p.rect(6, 3, 4, 2, mouth); p.rect(2, 15, 12, 1, WN); };
   TP['O'] = p => oven(p, WN);                                                                                                           // the clay oven, cold: fed and filled from the top
   TP['U'] = p => { oven(p, RB); p.rect(7, 3, 2, 2, BT); p.px(8, 1, LV); p.px(7, 0, LV); };                                                 // and with a fire in it
+  /* the homestead grows: clay at the stream bank for a second oven, and the table he builds her from the ark's short ends */
+  TP['('] = p => { earth(p); p.disc(6, 10, 5, IN); p.disc(11, 11, 4, IN); p.disc(6, 10, 4, RB); p.disc(11, 11, 3, RB); p.rect(3, 7, 4, 1, AM); p.rect(10, 9, 2, 1, AM); p.rect(6, 11, 4, 3, IN); p.rect(7, 12, 3, 2, WN); p.px(3, 12, PE); p.px(13, 12, PE); p.rect(1, 15, 14, 1, AM); };   // a bank of red clay, with a scoop dug out of it
+  TP['!'] = p => { TP['_'](p); p.rect(1, 3, 14, 8, IN); p.rect(2, 4, 12, 6, AM); p.rect(2, 4, 12, 1, BT); p.rect(2, 6, 12, 1, WN); p.rect(2, 8, 12, 1, WN); p.px(3, 5, PE); p.px(12, 5, PE); p.px(3, 9, PE); p.px(12, 9, PE); p.rect(2, 11, 2, 4, IN); p.rect(12, 11, 2, 4, IN); p.rect(4, 11, 8, 1, WN); };   // a low table of gopher planks, pegged
+
+  /* ---- Chapter 2: the ark going up on the building ground (ch2.js). These tiles have names, not single letters. ----
+     Seen like everything else here: from the south and a little above. So a wall across the view shows its top and its
+     face; a wall running away from you shows its top only. Planks run the length of the ark. */
+  const planks = (p, wood, seam) => { base(p, wood); [3, 7, 11, 15].forEach(y => p.rect(0, y, 16, 1, seam)); };
+  TP['aF'] = p => { planks(p, AM, WN); p.rect(5, 0, 1, 3, WN); p.rect(12, 8, 1, 3, WN); p.px(2, 5, PE); p.px(9, 1, PE); p.px(14, 13, PE); p.px(6, 9, PE); p.rect(0, 0, 16, 1, BT); };   // the bottom: planks edge to edge, pegged
+  TP['aX'] = p => { TP['aF'](p); p.rect(0, 0, 1, 16, CR); p.rect(2, 0, 1, 16, CR); for (let y = 1; y < 16; y += 4) p.px(1, y, CR); p.rect(13, 1, 3, 2, PE); p.rect(14, 9, 2, 2, PE); };          // one plank too many: a chalk line where the cord ended
+  const face = (p, y, h) => { p.rect(0, y, 16, h, IN); for (let j = y + 1; j < y + h - 1; j += 3) { p.rect(0, j, 16, 2, PE); p.rect(0, j + 1, 16, 1, BT); p.rect(0, j + 2, 16, 1, AM); } p.px(4, y + 2, WN); p.px(11, y + 5, WN); p.px(7, y + 8, WN); };
+  TP['aN'] = p => { TP[','](p); p.rect(0, 0, 16, 5, IN); p.rect(0, 1, 16, 3, PE); p.rect(0, 1, 16, 1, CR); face(p, 5, 11); };                         // a side across the view: its top, then its planked face
+  TP['aW'] = p => { TP[','](p); p.rect(4, 0, 8, 16, IN); p.rect(5, 0, 6, 16, PE); p.rect(5, 0, 1, 16, CR); p.rect(10, 0, 1, 16, AM); [3, 11].forEach(y => p.rect(5, y, 6, 1, WN)); p.rect(12, 0, 2, 16, AM); };   // an end wall running away: its top only
+  TP['aP'] = p => { TP[','](p); p.rect(2, 0, 12, 6, IN); p.rect(3, 1, 10, 4, PE); p.rect(3, 1, 10, 1, CR); p.rect(2, 6, 12, 10, IN); p.rect(3, 6, 10, 9, WN); p.rect(3, 6, 3, 9, AM); p.rect(10, 6, 3, 9, IN); p.rect(11, 6, 1, 9, WN); p.px(7, 9, PE); p.px(7, 12, PE); };   // a corner post
+  TP['aG'] = p => { TP['aF'](p); p.rect(0, 0, 2, 16, IN); p.rect(14, 0, 2, 16, IN); p.rect(0, 0, 1, 16, WN); p.rect(15, 0, 1, 16, WN); p.rect(2, 13, 12, 3, IN); p.rect(2, 14, 12, 1, PE); };   // the gap left for the door, with its sill
   G.addTiles(TP);
+
+  /* ================= THINGS TALLER THAN A TILE =================
+     A test (Tom, 2026-12-01): props drawn the way the people are, from the front and a little above, so you see the top and
+     the front face and the thing stands taller than its tile. 16 wide, 24 high; it stands on the bottom 16 and blocks one tile.
+     Only the well so far. The furniture lift (src/map_edits.js) makes the 'W' tile an object; data.js gives that object this look. */
+  G.defineTemplate('noahtall', {
+    id: 'noahtall', version: 1, size: [16, 24], foot: { origin: [0, 8], blocks: [[0, 0]] },
+    dirs: ['down', 'up', 'left', 'right'], frames: 1, poses: { walk: [0] }, kinds: ['well'], parts: {}, labels: {},
+    draw(p) {
+      p.rect(3, 22, 12, 2, AM);                                                              // its shadow on the ground
+      p.rect(1, 12, 14, 10, IN); p.rect(2, 22, 12, 1, IN);                                    // the stone drum, front face
+      p.rect(2, 13, 12, 9, LV); p.rect(2, 13, 2, 9, CR); p.rect(12, 13, 2, 9, PW);
+      p.rect(2, 16, 12, 1, PW); p.rect(2, 19, 12, 1, PW);                                     // courses of stone
+      [[6, 13], [10, 13], [4, 17], [8, 17], [12, 17], [6, 20], [10, 20]].forEach(q => p.rect(q[0], q[1], 1, 3, PW));
+      p.rect(2, 7, 12, 1, IN); p.rect(1, 8, 14, 5, IN);                                       // the rim, seen from above
+      p.rect(2, 8, 12, 4, CR); p.rect(2, 11, 12, 1, LV);
+      p.rect(4, 9, 8, 2, IN); p.rect(5, 10, 6, 1, SA); p.px(6, 10, CR);                       // dark inside, a glint of water
+      p.rect(1, 1, 3, 8, IN); p.rect(2, 2, 1, 7, WN); p.rect(12, 1, 3, 8, IN); p.rect(13, 2, 1, 7, WN);   // two posts
+      p.rect(0, 0, 16, 3, IN); p.rect(1, 1, 14, 1, WN); p.px(3, 1, AM); p.px(11, 1, AM);        // the beam across
+      p.rect(8, 3, 1, 4, CR); p.rect(7, 6, 3, 3, IN); p.px(8, 7, AM);                          // the rope and the bucket
+    }
+  });
 
   /* ================= THE OX (16x16), added to the engine's animals for this story ================= */
   G.animals.ox = function (p, dir, f, o) {
@@ -186,6 +223,8 @@
     flour:   { name: 'FLOUR', icon: p => { p.rect(0, 4, 8, 4, IN); p.rect(1, 5, 6, 2, AM); p.rect(1, 2, 6, 3, IN); p.rect(2, 2, 4, 3, CR); p.px(3, 1, CR); p.px(4, 1, CR); } },
     dough:   { name: 'DOUGH', icon: p => { p.rect(1, 2, 6, 5, IN); p.rect(0, 3, 8, 3, IN); p.rect(1, 3, 6, 3, CR); p.rect(2, 2, 4, 1, CR); p.rect(2, 6, 4, 1, PE); p.px(2, 3, 0); } },
     brand:   { name: 'A LIGHT FROM THE HEARTH', icon: p => { p.rect(3, 3, 2, 5, IN); p.rect(3, 4, 1, 4, WN); p.rect(2, 0, 4, 4, RB); p.rect(3, 1, 2, 2, BT); p.px(3, 0, AM); } },
+    clay:    { name: 'WET CLAY', icon: p => { p.rect(1, 2, 6, 6, IN); p.rect(0, 4, 8, 3, IN); p.rect(1, 4, 6, 3, RB); p.rect(2, 3, 4, 1, RB); p.rect(2, 3, 3, 1, AM); p.px(5, 6, WN); } },
+    offcuts: { name: 'SHORT PLANKS', icon: p => { p.rect(0, 1, 8, 3, IN); p.rect(0, 2, 7, 1, AM); p.rect(1, 4, 7, 3, IN); p.rect(2, 5, 6, 1, BT); p.px(1, 2, PE); p.px(6, 5, PE); } },
     bread:   { name: 'FLAT BREAD', icon: p => { p.rect(1, 1, 6, 6, IN); p.rect(0, 2, 8, 4, IN); p.rect(1, 2, 6, 4, BT); p.rect(2, 1, 4, 1, BT); p.rect(2, 6, 4, 1, AM); p.px(2, 3, AM); p.px(5, 2, AM); p.px(4, 4, WN); } }
   });
 

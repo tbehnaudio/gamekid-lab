@@ -30,6 +30,7 @@
   /* the wood yard at the east end, by the grove */
   const WHET = { x: 36, y: 7 }, STACK = [{ x: 36, y: 10 }, { x: 37, y: 10 }], HITCH = [{ x: 38, y: 9 }, { x: 39, y: 9 }];
   const TROUGH = { x: 38, y: 10 }, RIVER_TROUGH = { x: 11, y: 11 };     // where the oxen feed: the new trough by the grove, the old one by the river
+  const AWAY = [{ x: 9, y: 10 }, { x: 10, y: 10 }];      // where the oxen stand once they have wandered back: on open ground beside their old trough
   const TIMBER = 6;                                     // trunks for this part of the work
   G.CH2 = { STAKES, NEED, TIMBER };                     // homestead.js adds the helpers it shares further down
 
@@ -75,6 +76,7 @@
     stackTiles();
     if (f.trough >= 2) g[TROUGH.y][TROUGH.x] = f.trough === 2 ? 'r' : 'R';
     if (f.ox === 2) { [o1, o2].forEach((o, i) => { o.tx = HITCH[i].x; o.ty = HITCH[i].y; o.dir = 'left'; }); }
+    if (f.ox === 3) { [o1, o2].forEach((o, i) => { o.tx = AWAY[i].x; o.ty = AWAY[i].y; o.dir = 'left'; o.moving = false; o.prog = 0; }); }   // wandered back to their feed
   };
   /* the stack grows as trunks come in */
   function stackTiles() {
@@ -172,8 +174,10 @@
       const n = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) >> 1;
       for (let i = 0; i <= n; i++) { const x = Math.round(a.x + (b.x - a.x) * i / (n || 1)), y = Math.round(a.y + (b.y - a.y) * i / (n || 1)); if (x >= 0 && x < 160 && y >= 0 && y < 144) G.rect(x, y, 1, 1, col); }
     };
-    for (let i = 1; i < Math.min(f.stakes, 4); i++) line(at(STAKES[i - 1].x, STAKES[i - 1].y), at(STAKES[i].x, STAKES[i].y), C.CR);
-    if (f.stakes >= 4) line(at(STAKES[3].x, STAKES[3].y), at(STAKES[0].x, STAKES[0].y), C.CR);
+    if (!(f.ark >= 5)) {                                                     // the cord comes up once the corner posts stand (ark.js)
+      for (let i = 1; i < Math.min(f.stakes, 4); i++) line(at(STAKES[i - 1].x, STAKES[i - 1].y), at(STAKES[i].x, STAKES[i].y), C.CR);
+      if (f.stakes >= 4) line(at(STAKES[3].x, STAKES[3].y), at(STAKES[0].x, STAKES[0].y), C.CR);
+    }
     if (!measuring()) return;
     const c = cord(), P = G.player;
     const px = P.tx * 16 + (P.moving ? P.mx * P.prog : 0) - G.cam.x + 8, py = P.ty * 16 + (P.moving ? P.my * P.prog : 0) - G.cam.y + 10;
@@ -262,7 +266,8 @@
     } else if (f.felled === 4) {
       await say('Straight grain. This will plank well.', { name: NAME.S });
     }
-    if (f.ox === 2) await dragLog(t.x, t.y);
+    if (f.ox === 2 && !f.trough && f.timber >= 1) await G.scenes.wander();
+    else if (hauling()) await dragLog(t.x, t.y);
     G.autosave();
   }
 
@@ -279,9 +284,11 @@
     }
     if (f.timber >= TIMBER) await G.scenes.timber();
   }
+  /* the oxen haul once they are yoked, but not while Shem is holding them for the trough to be made */
+  const hauling = () => { const f = F(); return f.ox === 2 && (!f.trough || f.trough >= 3); };
   async function logLook() {
     const f = F(), t = facing();
-    if (f.ox === 2) {
+    if (hauling()) {
       await dragLog(t.x, t.y);
       G.autosave();
       return;
@@ -292,14 +299,10 @@
       f.needOx = true;
       await say('This would go easier with a pair of oxen.');
       await say('Ham has ours down by the river.', { name: NAME.S });
-      await say('But they will not stay up here, Father.', { name: NAME.S });
-      await say('An ox walks back to where its feed is. Every time.', { name: NAME.S });
-      await say('Build them a trough here first. That trunk will do.', { name: NAME.S });
-      f.trough = 1;
       G.autosave();
       return;
     }
-    if (f.trough === 1) {
+    if (f.trough === 1 && f.ox === 2) {
       /* Noah makes the trough himself: three cuts to hollow the trunk */
       for (let i = 1; i <= 3; i++) {
         prompt = 'HOLLOW ' + i + ' OF 3: {A}';
@@ -318,6 +321,10 @@
       G.autosave();
       return;
     }
+    if (f.trough === 2) {
+      await say('The trough first. Shem can not hold them all day.');
+      return;
+    }
     await say('It is not going anywhere without the oxen.');
   }
   /* the troughs: an ox stays near the one that has feed in it */
@@ -327,7 +334,9 @@
       G.audio.sfx('rustle');
       G.map.t[TROUGH.y][TROUGH.x] = 'R';
       f.trough = 3;
-      await say('Barley chaff from Shem\'s sack, to the brim.');
+      f.feed = false;
+      await say('I tipped my grain in, every last measure of it.');
+      await say('Shem let go of the yoke. They did not move a step.');
       await say('Now they have a place up here.');
       G.autosave();
       return;
@@ -395,18 +404,26 @@
     if (f.ox === 2) {
       await say('They pull well for you. Mind their water.', { name: NAME.H });
     } else if (f.ox === 1) {
-      await say('Walk on. They follow.', { name: NAME.H });
+      await say('Hold the grain out and walk. They follow it.', { name: NAME.H });
     } else if (!f.needOx) {
       await say('The oxen like it here by the water.', { name: NAME.H });
       await say('I saw the stakes. Father, it is enormous.', { name: NAME.H });
-    } else if (f.trough < 3) {
-      await say('Take them now and they will only walk back here.', { name: NAME.H });
-      await say('Give them a full trough by the grove first.', { name: NAME.H });
+    } else if (f.ox === 3) {
+      await say('They walked in a while ago. They always do.', { name: NAME.H });
+      await say('It was the grain they followed, Father. Not you.', { name: NAME.H });
+      await say('An ox walks to where its feed is. Every time.', { name: NAME.H });
+      await say('So give them a trough up there, and put that grain in it.', { name: NAME.H });
+      await say('A fallen trunk, hollowed out. That is all it takes.', { name: NAME.H });
+      f.trough = 1; f.ox = 1;
+      await say('I held the grain out again. They fell in behind me.');
+      G.autosave();
     } else {
-      await say('A trough by the grove? Then take them both.', { name: NAME.H });
-      await say('They know you. Just walk, and do not rush them.', { name: NAME.H });
-      f.ox = 1;
-      await say('The oxen fell in behind me.');
+      await say('Trunks to drag? Then take them both.', { name: NAME.H });
+      await say('They are too big to push, and too stubborn to pull.', { name: NAME.H });
+      await say('Take this barley. Hold it out, and they follow it.', { name: NAME.H });
+      f.ox = 1; f.feed = true;
+      G.audio.sfx('select'); G.toast('GOT: BARLEY');
+      await say('The oxen fell in behind the grain.');
       G.autosave();
     }
   }
@@ -421,8 +438,10 @@
       G.autosave();
     } else if (f.timber >= TIMBER) {
       await say('We will keep felling. You have the plan to keep.', { name: NAME.S });
+    } else if (f.ox === 3 || (f.ox === 1 && f.trough)) {
+      await say('They went back to the river. Ham will have them.', { name: NAME.S });
     } else if (f.trough === 1) {
-      await say('Hollow that trunk for a trough. They stay where the feed is.', { name: NAME.S });
+      await say('Hollow that trunk for a trough. I have the oxen.', { name: NAME.S });
     } else if (f.trough === 2) {
       await say('Fill the trough. It is on the grass below the grove.', { name: NAME.S });
     } else if (f.needOx && f.ox < 2) {
@@ -452,12 +471,33 @@
     f.ox = 2;
     G.loadMap('ground', 37, 8, 'down');
     await G.fadeIn();
-    await say('They walked past me, straight to the trough.');
-    await say('Shem yoked them to a drag sled while they ate.');
-    await say('Now fell them, Father. These two will do the carrying.', { name: NAME.S });
+    if (f.trough) {
+      await say('Shem caught the yoke as they came, and held on.');
+      await say('I have them, Father. You make the trough.', { name: NAME.S });
+    } else {
+      await say('Shem had a drag sled waiting by the grove.');
+      await say('He yoked them to it before they could think.');
+      await say('I put the grain away and took up the axe.');
+      await say('Now fell them, Father. These two will do the carrying.', { name: NAME.S });
+    }
     G.autosave();
   }
   G.scenes.hitch = hitchScene;
+  /* The first time only (Tom). Oxen are too big to push: they follow grain, and only while it is in Noah's hand. When he works
+     his hands hold the axe, so nothing keeps them, and they walk back to the river. He fetches them, and Ham tells him the
+     secret: an ox stays where its feed is. So the grain he has carried all along goes into a trough by the grove, and they
+     never stray again. The game teaches the rule by letting it happen once. */
+  async function wanderScene() {
+    const f = F(), o = OXEN.map(id => G.npc(id));
+    await say('I turned to call the oxen. The sled stood empty.');
+    await say('My hands had held the axe, not the grain.');
+    for (let k = 0; k < 4; k++) { o.forEach(e => { e.dir = 'left'; e.tx--; }); G.audio.sfx('move'); await G.wait(12); }
+    await say('There they went, down the whole length of the ground.');
+    f.ox = 3;
+    o.forEach((e, i) => { e.tx = AWAY[i].x; e.ty = AWAY[i].y; e.dir = 'left'; });
+    await say('Back to Ham, Father. Straight as a cord.', { name: NAME.S });
+  }
+  G.scenes.wander = wanderScene;
   async function timberScene() {
     const f = F();
     await say('Six trunks, stacked and drying.');
@@ -644,10 +684,11 @@
     if (f.wooded) return 'The timber is stacked and seasoning. Next comes the bottom of the ark. (More of Chapter 2 is on the way.)';
     if (!f.felled) return 'Fell a gopher tree: face it and swing. A sharp axe works faster. The whetstone is by the grove.';
     if (!f.needOx) return 'A trunk is down. Try to move it.';
-    if (f.trough === 1) return 'The oxen will not stay without a trough. Hollow the fallen trunk with the axe.';
-    if (f.trough === 2) return 'Fill the new trough. It is on the grass below the grove.';
-    if (f.ox === 0) return 'The trough is full. Ham has the oxen by the river, at the west end.';
-    if (f.ox === 1) return 'Lead the oxen east to the grove. They follow where you walk.';
+    if (f.ox === 3) return 'The oxen have walked back to the river. Go and fetch them from Ham, at the west end.';
+    if (f.ox === 0) return 'The trunk is too heavy. Ham has the oxen by the river, at the west end.';
+    if (f.ox === 1) return 'Lead the oxen east to the grove. They follow the grain in your hand.';
+    if (f.trough === 1) return 'An ox stays where its feed is. Hollow a fallen trunk into a trough, with the axe.';
+    if (f.trough === 2) return 'Fill the new trough with your grain. It is on the grass below the grove.';
     return 'Fell gopher trees. The oxen drag each trunk to the stack. Timber: ' + f.timber + ' of ' + G.CH2.TIMBER + '.';
   };
 })();

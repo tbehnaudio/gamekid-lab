@@ -19,7 +19,7 @@ rail by rail, find four keepsakes, carry the first grain to the altar, hear God 
 
 ## Chapter 2 build plan (2026-12-01, agreed by Tom; built in slices)
 
-Built so far: the opening (telling the family), the building ground, the measuring job, and the wood (axe, whetstone, felling, the oxen). The order of the remaining jobs follows `RESEARCH.md`, 10d: bottom and hull, decks, rooms, roof, door, pitch, food. Onlookers are in, lightly (Tom). Fun comes first: a job that tests as dull is cut or merged.
+Built so far: the opening (telling the family), the building ground, the measuring job, the wood (axe, whetstone, felling, the oxen), and the start of the ark in `ark.js`: the bottom, the corner posts, the place for the door, and the sides as high as the lower deck. The bottom is the lower deck's floor (Gen 6:16), so what is left is: the second and third decks, rooms, roof, the door itself, pitch, food. The order follows `RESEARCH.md`, 10d. Onlookers are in, lightly (Tom). Fun comes first: a job that tests as dull is cut or merged.
 
 Made with the method in `DESIGN.md`: research first (`RESEARCH.md`, section 10), then the plan, then the build.
 
@@ -77,11 +77,13 @@ opens once the ark is measured: talk to her by the tent. Fill-ins and sources: `
 baskets, grinding stone, kneading trough and four store jars on hers. The hearth and oven are just outside the door.
 When the four jars are full there is no room: she patches the old tent cloth, Noah comes home to set three poles,
 and the store tent goes up beside theirs. The other eight loads go there. `RESEARCH.md`, 10g.
-**Not built yet:** a second oven or grinding stone to go faster; more kinds of food than bread; her own tasks
-beyond the kitchen; the table she asks for; a few animals arriving early.
+**Also built (2026-12-01, with the ark's bottom):** a second oven (she digs clay at the stream, shapes it, fires it; the
+family then stores a load every 45 steps, not 80), and her table (Noah pegs it from the ark's short ends). `RESEARCH.md`, 10i.
+**Not built yet:** a second grinding stone; more kinds of food than bread; her own tasks beyond the kitchen; a few
+animals arriving early.
 
 **Ways to bring Noah home** (Tom, 2026-12-01; use them one at a time, lightly): something there needs building (a
-tent frame: used; a table for her: teased); a job needs two, so he fetches a son, and while he is back she mentions
+tent frame: used; a table for her: used); a job needs two, so he fetches a son, and while he is back she mentions
 something; he finds he needs a new tool, which opens a new small building job.
 
 **The idea in one line:** while Noah builds the ark, the homestead grows around it and works for you.
