@@ -1,8 +1,10 @@
 /* dialoged.js - STORY (Dev Room). The DIALOG EDITOR (opened from the Story Editor, story desk) and the typing screen it shares.
 
    WHAT YOU SEE   DIALOG shows a bar to step through stories (< >), a bar to step through chapters (< >), FIND, then the SCENES of
-   that chapter, each named  NAME *EVENT  (ATTICUS *CAL: Atticus, when Cal has been talked to). A scene opens to its lines; a line opens
-   to its pages, with an amber arrow where each page break falls and a page counter on top. NAME and EVENT can be renamed.
+   that chapter, each named  NAME *EVENT  (ATTICUS *CAL: Atticus, when Cal has been talked to). A scene opens straight into its whole
+   conversation: every line as a dialogue box in order, a named speaker in a tinted box with a name tag, the narrator in the dark box (as in
+   the game). Up/Down pick a line, EDIT types it (amber arrow = page break), ORIG shows the original, UNDO restores it, INFO opens
+   NAME / EVENT / SPRITES. The speaker is read from the code: say('..', 'NAME'), say('..', { name: X }), or a helper like me('..').
    TYPING        Edits are typed in the game itself (G.typeText): a real keyboard types into a hidden field, so a phone uses its own native
    keyboard. The text is laid out live in the real dialogue box shape (24 letters across, 3 lines a page).
 
@@ -118,6 +120,7 @@
 
   /* ---- the pointer: nothing reaches the game or the painter underneath while one of these screens is up ---- */
   let M = null;                                              // the boxed menu on screen right now (G.boxMenu)
+  let V = null;                                              // the conversation view on screen right now (conversation())
   let down = null;
   const toGame = e => { const cv = document.getElementById('screen'), r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * G.W / r.width, (e.clientY - r.top) * G.H / r.height]; };
   const ROW = 10, MTOP = 15, MROWS = 11, SROWS = 7;               // SROWS: rows left when the sprite strip is showing
@@ -125,18 +128,19 @@
   const rowAtY = (m, y) => { let yy = MTOP + 2; for (let j = m.top; j < m.items.length; j++) { const h = m.items[j] === '-' ? 6 : ROW; if (y >= yy && y < yy + h) return m.items[j] === '-' ? -1 : j; yy += h; if (yy > MTOP + MROWS * ROW) break; } return -1; };
   (function () {
     const cv = document.getElementById('screen'); if (!cv) return;
-    const grab = e => { if (!T && !M) return false; e.stopImmediatePropagation(); e.preventDefault(); return true; };
+    const grab = e => { if (!T && !M && !V) return false; e.stopImmediatePropagation(); e.preventDefault(); return true; };
     cv.addEventListener('pointerdown', e => { if (!grab(e)) return; const [x, y] = toGame(e); down = { x, y, top: M ? M.top : 0, moved: false }; }, true);
     cv.addEventListener('pointermove', e => {
       if (!down || !M) return; const [, y] = toGame(e);
       if (Math.abs(y - down.y) > 4) down.moved = true;
       if (down.moved) M.top = Math.max(0, Math.min(Math.max(0, M.items.length - M.rows), down.top - Math.round((y - down.y) / ROW)));
     }, true);
-    cv.addEventListener('wheel', e => { if (!M) return; e.preventDefault(); M.top = Math.max(0, Math.min(Math.max(0, M.items.length - M.rows), M.top + (e.deltaY > 0 ? 1 : -1))); }, { capture: true, passive: false });
+    cv.addEventListener('wheel', e => { if (V && !T && !M) { e.preventDefault(); V.step(e.deltaY > 0 ? 1 : -1); return; } if (!M) return; e.preventDefault(); M.top = Math.max(0, Math.min(Math.max(0, M.items.length - M.rows), M.top + (e.deltaY > 0 ? 1 : -1))); }, { capture: true, passive: false });
     const up = e => {
       if (!grab(e)) { down = null; return; }
       const [x, y] = toGame(e), d = down; down = null; if (!d) return;
       if (M) { if (!d.moved) { const i = rowAtY(M, y); if (i >= 0 && y < MTOP + M.rows * ROW + 2) { M.idx = i; M.pick = i; } } return; }
+      if (!T) { if (d.moved) return; const hb = V.btnRects.findIndex(b => x >= b[0] && x <= b[0] + b[2] && y >= b[1] && y <= b[1] + b[3]); if (hb >= 0) { V.focus = hb; V.pick = hb; return; } const li = V.lineAt(y); if (li >= 0) { if (li === V.sel) V.pick = 0; else V.select(li); } return; }
       const hit = (T.btnRects || []).findIndex(b => x >= b[0] && x <= b[0] + b[2] && y >= b[1] && y <= b[1] + b[3]);
       if (hit >= 0) { T.focus = hit; T.pick = hit; return; }
       if (T.edit && inp) {
@@ -147,7 +151,7 @@
     };
     cv.addEventListener('pointerup', up, true);
     cv.addEventListener('pointercancel', () => { down = null; }, true);
-    cv.addEventListener('click', e => { if (T && T.edit && inp) { inp.focus(); } if (T || M) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+    cv.addEventListener('click', e => { if (T && T.edit && inp) { inp.focus(); } if (T || M || V) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   })();
 
   /* move the caret a line (dir +-1) or a page (dir +-3 means a page) in the laid-out text */
@@ -322,6 +326,21 @@
     const talkOf = {};
     const skip = /^(editor|tune|storyed|dialoged|connect4)\.js$/;                      // the Dev Room's own tools are not story dialogue
     for (let k = files.length - 1; k >= 0; k--) if (skip.test(files[k].file)) files.splice(k, 1);
+    const consts = {}, wraps = {};                                                  // NAME = { A: 'ATTICUS' } and const me = t => say(t, 'AGNES'): how a line's speaker is spelled
+    files.forEach(f => {
+      let q; const rc = /\b(\w+)\s*=\s*\{([^{}]*)\}/g;
+      while ((q = rc.exec(f.js))) { const o = {}, rk = /\b(\w+)\s*:\s*(['"])((?:\\.|(?!\2)[^\\\n])*)\2/g; let k; while ((k = rk.exec(q[2]))) o[k[1]] = k[3]; if (Object.keys(o).length) consts[q[1]] = Object.assign(consts[q[1]] || {}, o); }
+      const rw = /\b(?:const|let)\s+(\w+)\s*=\s*\(?\s*\w+\s*\)?\s*=>\s*(?:G\.)?say\(\s*\w+\s*,\s*(?:\{\s*name:\s*)?(['"])([^'"\n]+)\2/g;
+      while ((q = rw.exec(f.js))) wraps[q[1]] = q[3];
+    });
+    const speakerRe = new RegExp('\\b(' + ['say'].concat(Object.keys(wraps)).join('|') + ')\\(\\s*(?:\\w+\\s*\\?\\s*)?([\'"])((?:\\\\.|(?!\\2)[^\\\\\\n])*)\\2', 'g');
+    const whoOf = (fn, tail) => {                                                    // who says it: the wrapper's name, a second argument 'NAME', or { name: X }
+      if (wraps[fn]) return wraps[fn].toUpperCase();
+      const m = /^\s*,\s*(?:\{[^}]*?\bname:\s*([^,}]+?)\s*[,}]|(['"])([^'"]+)\2\s*\))/.exec(tail); if (!m) return '';
+      if (m[3]) return m[3].toUpperCase();
+      const e = m[1].trim(), lit = /^['"]([^'"]+)['"]$/.exec(e), ref = /^(\w+)\.(\w+)$/.exec(e);
+      return lit ? lit[1].toUpperCase() : ref && consts[ref[1]] && consts[ref[1]][ref[2]] ? consts[ref[1]][ref[2]].toUpperCase() : '';
+    };
     files.forEach(f => { const r = /\bid:\s*'(\w+)'[^\n]*?\btalk:\s*(\w+)/g; let q; while ((q = r.exec(f.js))) talkOf[q[2]] = q[1]; });
     const scenes = [], by = new Map(), seen = new Set();
     files.forEach(f => {
@@ -332,9 +351,10 @@
         const c = /^\s*(?:\}\s*else\s+)?if\s*\((.*)\)\s*\{\s*$/.exec(ln);
         if (c) ifs.push({ cond: c[1], a: i, b: blockEnd(lines, i) }); else if (/^\s*\}\s*else\s*\{\s*$/.test(ln)) ifs.push({ cond: 'ELSE', a: i, b: blockEnd(lines, i) });
       });
-      const rs = /\bsay\(\s*(?:\w+\s*\?\s*)?(['"])((?:\\.|(?!\1)[^\\\n])*)\1/g; let q;
+      const rs = speakerRe; rs.lastIndex = 0; let q;
       while ((q = rs.exec(f.js))) {
-        const text = clean(q[2].replace(/\\(.)/g, (a, c) => c === 'n' ? ' ' : c)), id = G.lineId(text); if (!text || seen.has(id)) continue; seen.add(id);
+        const who = whoOf(q[1], f.js.slice(rs.lastIndex, rs.lastIndex + 120).split('\n')[0]).replace(/\\(.)/g, '$1');
+        const text = clean(q[3].replace(/\\(.)/g, (a, c) => c === 'n' ? ' ' : c)), id = G.lineId(text); if (!text || seen.has(id)) continue; seen.add(id);
         const L = f.js.slice(0, q.index).split('\n').length - 1, line = lines[L];
         let fn = null;
         fns.forEach(b => { if (b.a <= L && L <= b.b && (!fn || b.b - b.a < fn.b - fn.a)) fn = b; });
@@ -353,7 +373,7 @@
             event: mine ? mine[1] : (lab.event != null ? lab.event : (cond ? brief(cond) : npc ? 'TALK' : '')) };
           by.set(sk, sc); scenes.push(sc);
         }
-        sc.lines.push({ id, text });
+        sc.lines.push({ id, text, who });
       }
     });
     return (cache[sid] = { scenes, talkOf, labelsFile: labels.scenes || {}, chapters: labels.chapters && labels.chapters.length ? labels.chapters : ['CHAPTER 1'] });
@@ -439,40 +459,105 @@
   const editCount = sid => Object.keys(G.DRAWN).filter(k => k.indexOf('story/' + sid + '/say/') === 0).length;
 
   /* ================= the screens ================= */
-  async function lineScreen(sid, sc, l) {
-    let showOrig = false;
-    while (true) {
-      const now = editedText(sid, l), shown = showOrig ? l.text : (now || l.text);
-      const btns = ['EDIT'].concat(now ? [showOrig ? 'MINE' : 'ORIGINAL', 'REVERT'] : [], 'BACK');
-      const i = await G.pageView({ title: sc.name, text: shown, buttons: btns, note: now ? (showOrig ? 'ORIGINAL' : 'EDITED') : '' });
-      const b = btns[i];
-      if (b === 'BACK') return;
-      if (b === 'ORIGINAL' || b === 'MINE') { showOrig = !showOrig; continue; }
-      if (b === 'REVERT') { put(sid, 'say/' + l.id, ''); G.toast('BACK TO THE ORIGINAL'); showOrig = false; continue; }
-      const t = await G.typeText({ title: 'EDIT LINE', text: now || l.text, max: 600, dialog: true });
-      if (t == null) continue;
-      if (!t || t === l.text) { put(sid, 'say/' + l.id, ''); G.toast('BACK TO THE ORIGINAL'); }
-      else { put(sid, 'say/' + l.id, t); { const n = G.paginate(t, 24, 3).length; G.toast(n + (n === 1 ? ' PAGE. SAVED' : ' PAGES. SAVED')); } }
-      showOrig = false;
+  /* ---- the conversation view: a scene's whole conversation as dialogue boxes, one colour per speaker ----
+     Up/Down pick a line, Left/Right pick a button, A presses it. EDIT types the line, INFO opens NAME / EVENT / SPRITES. */
+  const TINTS = [C.RO, C.SK, C.MT, C.BT, C.PE, C.LV];
+  const tintsFor = lines => {
+    const out = {}, used = new Set();
+    lines.forEach(l => { if (!l.who || out[l.who] != null) return; let k = 0; for (const ch of l.who) k += ch.charCodeAt(0); k %= TINTS.length; for (let n = 0; n < TINTS.length && used.has(k); n++) k = (k + 1) % TINTS.length; used.add(k); out[l.who] = TINTS[k]; });
+    return out;
+  };
+    const drawConversation = () => {
+    if (!V || T || M) return;
+    G.rect(0, 0, 160, 144, C.LV);
+    G.rect(0, 0, 160, 11, C.IN); G.text(V.title.slice(0, 20), 3, 2, C.CR);
+    const cnt = (V.sel + 1) + '/' + V.lines.length; G.text(cnt, 145 - cnt.length * 6, 2, C.AM);
+    V.pages.forEach(pg => { pg.y = null; });
+    let y = 13;
+    for (let p = V.top; p < V.pages.length && y < BAR; p++) {
+      const pg = V.pages[p], on = pg.li === V.sel, tint = pg.who ? V.tints[pg.who] : null;
+      if (pg.first && pg.who) { const w = pg.who.length * 6 + 8; G.rect(6, y, w, 9, 3); G.rect(7, y + 1, w - 2, 8, tint); G.text(pg.who, 10, y + 1, 3); y += 9; }
+      pg.y = y;
+      G.rect(0, y, 160, 38, on ? C.AM : 3);
+      if (tint != null) { G.rect(2, y + 2, 156, 34, 3); G.rect(3, y + 3, 154, 32, tint); } else { G.rect(2, y + 2, 156, 34, 2); G.rect(3, y + 3, 154, 32, 3); }
+      pg.lines.forEach((ln, i) => G.text(ln, 8, y + 5 + i * 10, tint != null ? 3 : 0));
+      if (pg.more) arrowAt(147, y + 31, tint != null ? 3 : C.AM);
+      if (pg.edited && pg.first) G.rect(154, y + 4, 3, 3, tint != null ? C.RB : C.AM);
+      y += 41;
     }
-  }
-  async function sceneScreen(s, data, sc) {
-    const sid = s[0]; let idx = 3, find = ''; const fw = await frameOf(sid);
+    if (V.top > 0) { G.rect(154, 13, 1, 1, C.AM); G.rect(153, 14, 3, 1, C.AM); G.rect(152, 15, 5, 1, C.AM); }
+    G.rect(0, BAR, 160, 13, C.IN);
+    let x = 1; V.btnRects = [];
+    V.btns.forEach((bt, i) => { const w = bt.length * 6 + 6, on = i === V.focus; G.rect(x, BAR + 2, w, 10, on ? C.AM : C.PW); G.text(bt, x + 3, BAR + 3, on ? C.IN : C.CR); V.btnRects.push([x, BAR + 2, w, 10]); x += w + 2; });
+  };
+  G.overlays.push(drawConversation);
+
+  async function infoScreen(sid, data, sc, fw) {
+    let idx = 0;
     while (true) {
-      const lines = sc.lines.filter(l => !find || (editedText(sid, l) || l.text).toLowerCase().indexOf(find) >= 0);
-      const rows = ['NAME\t' + sc.name, 'EVENT\t' + (sc.event || '(NONE)'), 'SPRITES\t' + (sc.subj ? sc.subj.cells.length : 0) + (sc.custom ? ' HAND' : '')].concat(lines.map(l => { const e = editedText(sid, l); return (e ? '* ' : '') + (e || l.text); }), '-', 'BACK');
-      const i = await G.boxMenu(rows, { title: sc.name + (sc.event ? ' *' + sc.event : ''), idx: Math.min(idx, rows.length - 1) });
-      if (i < 0 || i === rows.length - 1) return;
+      const rows = ['NAME\t' + sc.name, 'EVENT\t' + (sc.event || '(NONE)'), 'SPRITES\t' + (sc.subj ? sc.subj.cells.length : 0) + (sc.custom ? ' HAND' : ''), '-', 'BACK'];
+      const i = await G.boxMenu(rows, { title: sc.name + (sc.event ? ' *' + sc.event : ''), idx, strip: () => ({ cells: sc.subj ? sc.subj.cells : [], more: sc.subj ? Math.max(0, sc.subj.cells.length - 4) : 0 }) });
+      if (i < 0 || i === 4) return;
       idx = i;
       if (i === 2) { if (fw) await spritePicker(sid, data, sc, fw); else G.toast('STORY NOT LOADED'); }
-      else if (i < 2) {
+      else {
         const t = await G.typeText({ title: i ? 'EVENT' : 'NAME', text: i ? sc.event : sc.name, max: 16, hint: i ? 'WHEN IT HAPPENS' : 'WHO OR WHAT SPEAKS' });
         if (t == null) continue;
         if (i) sc.event = t; else sc.name = t || sc.name;
         put(sid, 'dlabel/' + sc.hash, sc.name + '|' + sc.event + (sc.custom ? '|' + sc.explicit.join('+') : ''));
         sc.labeled = true; G.toast('RENAMED');
-      } else await lineScreen(sid, sc, lines[i - 3]);
+      }
     }
+  }
+  async function conversation(s, data, sc, find) {
+    const sid = s[0], fw = await frameOf(sid), lines = sc.lines, orig = new Set();
+    const v = V = { sc, lines, tints: tintsFor(lines), pages: [], sel: 0, top: 0, focus: 0, pick: -1, btns: [], btnRects: [], title: '' };
+    const shown = l => (orig.has(l.id) ? l.text : (editedText(sid, l) || l.text));
+    const rebuild = () => {
+      v.title = sc.name + (sc.event ? ' *' + sc.event : '');
+      v.pages = [];
+      lines.forEach((l, li) => { const pgs = G.paginate(shown(l), 24, 3), ed = !!editedText(sid, l); pgs.forEach((ln, k) => v.pages.push({ li, first: k === 0, who: l.who, lines: ln, more: k < pgs.length - 1, edited: ed })); });
+      const l = lines[v.sel], ed = l && editedText(sid, l);
+      v.btns = ['EDIT'].concat(ed ? [orig.has(l.id) ? 'MINE' : 'ORIG', 'UNDO'] : [], 'INFO', 'BACK');
+      v.focus = Math.min(v.focus, v.btns.length - 1);
+    };
+    const firstPage = li => v.pages.findIndex(p => p.li === li);
+    const reveal = () => {                                    // scroll so the chosen line's first box is on the screen
+      let p = firstPage(v.sel); if (p < 0) return;
+      if (p < v.top) v.top = p;
+      for (;;) { let y = 13; for (let k = v.top; k <= p; k++) { if (v.pages[k].first && v.pages[k].who) y += 9; if (k < p) y += 41; } if (y + 38 <= BAR || v.top >= p) break; v.top++; }
+    };
+    v.select = li => { v.sel = Math.max(0, Math.min(lines.length - 1, li)); rebuild(); reveal(); };
+    v.step = d => v.select(v.sel + d);
+    v.lineAt = y => { for (let p = v.top; p < v.pages.length; p++) { const pg = v.pages[p]; if (pg.y != null && y >= pg.y && y < pg.y + 38) return pg.li; } return -1; };
+    if (find) { const k = lines.findIndex(l => shown(l).toLowerCase().indexOf(find) >= 0); if (k > 0) v.sel = k; }
+    rebuild(); reveal(); G.input.clear();
+    while (true) {
+      await G.frame();
+      const b = G.input.pop(); let pick = -1;
+      if (v.pick >= 0) { pick = v.pick; v.pick = -1; }
+      else if (b === 'a') pick = v.focus;
+      else if (b === 'b') pick = v.btns.length - 1;
+      else if (b === 'left') v.focus = (v.focus + v.btns.length - 1) % v.btns.length;
+      else if (b === 'right') v.focus = (v.focus + 1) % v.btns.length;
+      else if (b === 'up') v.step(-1);
+      else if (b === 'down') v.step(1);
+      if (pick < 0) continue;
+      const btn = v.btns[pick], l = lines[v.sel];
+      if (btn === 'BACK') break;
+      if (btn === 'INFO') { await infoScreen(sid, data, sc, fw); rebuild(); }
+      else if (btn === 'ORIG' || btn === 'MINE') { if (orig.has(l.id)) orig.delete(l.id); else orig.add(l.id); rebuild(); }
+      else if (btn === 'UNDO') { put(sid, 'say/' + l.id, ''); orig.delete(l.id); G.toast('BACK TO THE ORIGINAL'); rebuild(); }
+      else if (btn === 'EDIT') {
+        const now = editedText(sid, l), t = await G.typeText({ title: (l.who || 'EDIT LINE').slice(0, 14), text: now || l.text, max: 600, dialog: true });
+        if (t != null) {
+          if (!t || t === l.text) { put(sid, 'say/' + l.id, ''); G.toast('BACK TO THE ORIGINAL'); }
+          else { put(sid, 'say/' + l.id, t); const n = G.paginate(t, 24, 3).length; G.toast(n + (n === 1 ? ' PAGE. SAVED' : ' PAGES. SAVED')); }
+          orig.delete(l.id); rebuild(); reveal();
+        }
+      }
+    }
+    V = null; G.input.clear();
   }
 
   G.dialogEditor = {
@@ -507,7 +592,7 @@
         if (i === 0) { si = (si + 1) % pages.length; ch = 0; }
         else if (i === 1) { ch = (ch + 1) % d.chapters.length; }
         else if (i === 2) { const t = await G.typeText({ title: 'FIND WORDS', text: find, max: 30, hint: 'WORDS INSIDE THE DIALOGUE' }); if (t != null) { find = t.toLowerCase(); idx = 3; } }
-        else if (scenes[i - 3]) await sceneScreen(pages[si], d, scenes[i - 3]);
+        else if (scenes[i - 3]) await conversation(pages[si], d, scenes[i - 3], find);
       }
     }
   };
