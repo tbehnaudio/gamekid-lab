@@ -31,7 +31,7 @@
   const WHET = { x: 36, y: 7 }, STACK = [{ x: 36, y: 10 }, { x: 37, y: 10 }], HITCH = [{ x: 38, y: 9 }, { x: 39, y: 9 }];
   const TROUGH = { x: 38, y: 10 }, RIVER_TROUGH = { x: 11, y: 11 };     // where the oxen feed: the new trough by the grove, the old one by the river
   const TIMBER = 6;                                     // trunks for this part of the work
-  G.CH2 = { STAKES, NEED, TIMBER };
+  G.CH2 = { STAKES, NEED, TIMBER };                     // homestead.js adds the helpers it shares further down
 
   function buildGround() {
     const W = 42, H = 14, m = Array.from({ length: H }, () => Array(W).fill('g'));
@@ -431,6 +431,9 @@
       await say('Face a tree and swing. I will trim the branches.', { name: NAME.S });
     }
   }
+
+  /* shared with homestead.js: the same small-job prompt, the same way of following */
+  Object.assign(G.CH2, { pressA, facing, stepToward, settle, dist, prompt: s => { prompt = s; } });
 
   /* the small prompt for jobs that wait on {A} */
   G.overlays = G.overlays || [];
