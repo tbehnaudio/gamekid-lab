@@ -359,15 +359,22 @@
   const OXEN = ['ox1', 'ox2'];
   const dist = (a, x, y) => Math.abs(a.tx - x) + Math.abs(a.ty - y);
   const settle = e => { if (e.moving) { e.tx += e.mx; e.ty += e.my; e.moving = false; e.prog = 0; } };      // finish the step it was on
-  /* one step toward a tile, the long way first, round anything in the way */
+  /* one step toward a tile, the long way first, round anything in the way.
+     Noah walks eight ways (story_hooks.js, S.diagonal), so a follower steps corner to corner too when the tile is off on a slant:
+     otherwise it would fall a tile behind for every slanted step he takes. Like him it never cuts a corner. */
   function stepToward(e, x, y) {
     const dx = Math.sign(x - e.tx), dy = Math.sign(y - e.ty), P = G.player;
+    const open = (nx, ny) => {
+      const t = G.map.t[ny] && G.map.t[ny][nx];
+      if (t == null || G.SOLID.has(t) || (P.tx === nx && P.ty === ny)) return false;
+      return !G.npcs.some(n => n !== e && n.map === G.mapId && !n.hidden && n.tx === nx && n.ty === ny);
+    };
     const tries = Math.abs(x - e.tx) >= Math.abs(y - e.ty) ? [[dx, 0], [0, dy]] : [[0, dy], [dx, 0]];
+    if (dx && dy && G.story.diagonal) tries.unshift([dx, dy]);
     for (const [mx, my] of tries) {
       if (!mx && !my) continue;
-      const nx = e.tx + mx, ny = e.ty + my, t = G.map.t[ny] && G.map.t[ny][nx];
-      if (t == null || G.SOLID.has(t) || (P.tx === nx && P.ty === ny)) continue;
-      if (G.npcs.some(n => n !== e && n.map === G.mapId && !n.hidden && n.tx === nx && n.ty === ny)) continue;
+      if (!open(e.tx + mx, e.ty + my)) continue;
+      if (mx && my && !(open(e.tx + mx, e.ty) && open(e.tx, e.ty + my))) continue;
       e.dir = mx > 0 ? 'right' : mx < 0 ? 'left' : my > 0 ? 'down' : 'up';
       e.mx = mx; e.my = my; e.prog = 0; e.moving = true; e.speed = G.player.speed || 2;
       return true;

@@ -26,7 +26,7 @@ On a phone or tablet, touch controls appear (a thumb stick that centres itself u
 
 Capture (`src/capture.js`): PIC copies the screen to the clipboard at four times life size. CLIP copies the last 2.4 seconds as one sheet of 36 small frames, oldest first, each stamped with its time, the hero's tile and pace. It looks backward, so do the thing and then press it. Paste either into a chat to show what happened. Where the browser will not copy by itself (a phone opened over plain Wi-Fi), the picture is shown on the page to press and hold.
 
-Button names in text: write `{A}`, `{B}`, `{MENU}` or `{MOVE}` in anything a story shows, and the player sees the name that fits how they are playing (A, B, MENU, STICK on a touch screen; Z, X, ESC, ARROWS on a keyboard).
+Button names in text: write `{A}`, `{B}`, `{MENU}` or `{MOVE}` in anything a story shows, and the player sees the name that fits how they are playing (A, B, MENU, STICK on a touch screen; Z, X, ESC, ARROWS on a keyboard). A story with the two extra phone buttons (`src/pad.js`) may also write `{A2}` and `{B2}` (A2, B2 on a touch screen; Q, E on a keyboard).
 
 ## Dialog styles
 

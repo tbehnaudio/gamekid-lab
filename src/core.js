@@ -161,12 +161,13 @@
   /* Button names in text. A story writes {A}, {B}, {MENU} or {MOVE} in any text it shows, and the player
      sees the name that fits how they are playing right now: on a touch screen the buttons are called
      A, B, MENU and STICK; on a keyboard they are the keys Z, X, ESC and ARROWS. It follows whichever
-     was used last, so it is right on a laptop with a touch screen too. G.btn('a') gives one name. */
-  const BTN = { touch: { A: 'A', B: 'B', MENU: 'MENU', MOVE: 'STICK' }, keys: { A: 'Z', B: 'X', MENU: 'ESC', MOVE: 'ARROWS' } };
+     was used last, so it is right on a laptop with a touch screen too. G.btn('a') gives one name.
+     {A2} and {B2} name the two extra buttons of a story that has them (src/pad.js): A2 and B2 on a touch screen, Q and E on a keyboard. */
+  const BTN = { touch: { A: 'A', B: 'B', A2: 'A2', B2: 'B2', MENU: 'MENU', MOVE: 'STICK' }, keys: { A: 'Z', B: 'X', A2: 'Q', B2: 'E', MENU: 'ESC', MOVE: 'ARROWS' } };
   G.btn = name => { const m = BTN[G.input && G.input.mode ? G.input.mode() : 'keys']; return m[String(name).toUpperCase()] || String(name); };
   G.sanitize = function (s) {
     s = String(s);
-    if (s.indexOf('{') >= 0) s = s.replace(/\{(A|B|MENU|MOVE)\}/g, (m, k) => G.btn(k));
+    if (s.indexOf('{') >= 0) s = s.replace(/\{(A2|B2|A|B|MENU|MOVE)\}/g, (m, k) => G.btn(k));
     return s
       .replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
       .replace(/[–—]/g, '-').replace(/…/g, '...');

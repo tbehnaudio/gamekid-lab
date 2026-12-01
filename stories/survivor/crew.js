@@ -482,7 +482,7 @@
       el.appendChild(make('h2', '', '3. Tap the map'));
       el.appendChild(make('p', 'hint', pick.kind ? 'Tap a clear spot on the map to put the ' + kindName(pick.kind) + ' there.' : 'Pick a thing above first. Or tap a bush that is already on the map to hide something in it.'));
       el.appendChild(make('p', 'hint', mode === 'island' ? 'You are on the big island map. Zoom in until you can see the ground, then place.' : 'It works on the big island too. Press Big island on the map.'));
-      el.appendChild(make('p', 'note', 'Players find a hidden thing by standing at it and shaking it the number of times you set. It falls out onto the ground and they walk over it to collect it.'));
+      el.appendChild(make('p', 'note', 'Players find a hidden thing by standing at it and shaking it the number of times you set. It falls out onto the ground, and they face it and pick it up.'));
     } else if (tab === 'hidden') {
       const el = $('#tab-hidden'); el.innerHTML = '';
       el.appendChild(make('h2', '', 'Everything the crew has placed'));

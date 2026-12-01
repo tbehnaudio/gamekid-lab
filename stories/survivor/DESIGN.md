@@ -36,8 +36,8 @@ Tom asked for four things after walking round sketch 1.
 - **The backpack is on your back.** You see all of it from behind, its side from the side, the straps
   from the front. Set it down and it is off your back and on the ground.
 - **Things fall to the ground.** A coconut shaken loose drops out of the palm, bounces once and lies on
-  the sand near the tree. So does a bamboo cane, and so does the idol. Walk over a thing to collect it
-  (or face it and press the button). It goes into the backpack only if the backpack is with you;
+  the sand near the tree. So does a bamboo cane, and so does the idol. *(Changed in sketch 5: a thing on the
+  ground is in the way until you face it and pick it up. It was: walk over a thing to collect it.)* It goes into the backpack only if the backpack is with you;
   otherwise it stays where it lies. What lies on the ground is kept in the save.
 
 ## Added in sketch 3 (2026-11-30): the crew view mock-up, and sleeping mats
@@ -175,6 +175,36 @@ once, for both views).
   Ours overhang by 3 dots so the roof reads as a roof at this size. Tom's call.
 
 Not done: you cannot go into a hut. `stories/survivor/art_before.js` keeps the old drawings for the style sheet only.
+
+## Added in sketch 5 (2026-12-01): hands and legs
+
+Tom tried a new way to touch the world, on his phone, in this story. The idea: the sprite's own moves are how you
+act on things. A kick or a punch IS the shake. No new mechanic is invented for each case.
+
+- **Two more buttons.** A stays look, talk, use. B stays hold to run. **A2 is the hands**: tap to hit, hold to
+  reach out, let go to grab. **B2 is the legs**: tap to kick, hold to crouch (you can still walk, slowly).
+  A2 sits under A, B2 under B. One thumb can roll from one to the next: hold B2 to crouch, roll onto A2, use
+  your hands. (The buttons are in `src/pad.js`; what they do here is `moves.js`.)
+- **Nothing stops the feet.** You hit, reach and kick while standing, walking or running. Kicking on the move
+  is a trial; it may become standing-only.
+- **What you hit answers.** It shimmies. Plants, big trees and loose things answer a hit or a kick. A rock
+  answers a kick only. A hit or kick on a palm or a bush is the story's own shake, so three still do it.
+  A swing at nothing says nothing: no message.
+- **Things on the ground are in the way until picked up.** Face it and reach (A2), or press A. Walking into
+  one stops you beside it. This replaces "walk over it to collect it". Picking up by walking in is kept as a
+  switch for each kind of thing (`WALK_OVER` in `data.js`); nothing uses it now.
+- **Facing.** On a slant you face the side you are going to. Front and back show only going straight down
+  or up.
+- **Walking up to a thing.** A thumb a little off straight still walks straight. Pushed on a slant at a
+  thing you can use, you stop facing it; plain barriers still slide. Standing, a hit, kick or grab turns
+  you to such a thing if it is right beside or behind you. You never turn by yourself (tried, and taken out).
+- **A rule that must hold:** which things stop you or turn you goes by the **kind** of thing, never by what
+  is hidden in it. Every tree and every bush answers alike. Otherwise the game would point at the idol.
+
+Not real yet (stand-ins in `moves.js`): the reach and crouch pictures; things carried in the hands (a grab
+goes into the backpack, as before); what a hit does to another player (not decided); a jump for the rock
+route to the cove; a way to move a thing you cannot pick up out of your way (kick or push it).
+Open: the game still says SHAKE. and RUSTLE. as you work at a plant; with the shimmy it may not need to.
 
 ## How people move (Tom asked what is standard, 2026-11-30)
 
@@ -652,3 +682,7 @@ works as a piece by itself.
   Tom added: roofs of palm fronds and branches too, with leaf tips over the eaves. A style sheet page shows
   before and after so he can mark what looks right. See "Art pass: real shapes".
 - 2026-11-30: People here are drawn with a rounder head and a neck (Tom): `S.boxLook` in `story_hooks.js`; the switches are in the shared person template.
+- 2026-12-01: Sketch 5, hands and legs (Tom, tried on his phone in the real page): A2 and B2, moves that do
+  not stop the feet, things that shimmy when hit, things on the ground as obstacles until picked up, facing
+  the side on a slant, and stopping at things you can use. See "Added in sketch 5". No automatic turning,
+  and no "nothing to hit" messages: both were tried and taken out.
