@@ -136,7 +136,7 @@
     '.gk-stick u{width:76%;height:76%;margin:-38% 0 0 -38%;border:2px dashed #2b2b33}',
     '.gk-stick i{width:36%;height:36%;margin:-18% 0 0 -18%;background:#f4f7e4;border:2px solid #2b2b33}',
     '.gk-stick.on u{opacity:.45}.gk-stick.on i{opacity:.45}',
-    /* FOUR: the roll strips between two neighbouring buttons. A thumb on a strip has both buttons. They are there but NOT DRAWN:
+    /* the roll strips between two neighbouring buttons (A and B on every page; all four pairs on a FOUR page). A thumb on a strip has both buttons. They are there but NOT DRAWN:
        what shows the roll is the second cap sinking, exactly as if it had been pressed. */
     '.gk-roll{border-radius:999px;background:transparent;transform-origin:50% 50%}',
     '#gk-pad.edit .gk-roll{pointer-events:none}',
@@ -167,7 +167,7 @@
       '<div class="gk-lip" data-d="left"></div><div class="gk-lip" data-d="right"></div><div class="gk-lip" data-d="down"></div><div class="gk-lip" data-d="mid"></div>' +
       '<div class="gk-cross gk-x"><s data-d="up"></s><s data-d="down"></s><s data-d="left"></s><s data-d="right"></s><q data-d="up"></q><q data-d="down"></q><q data-d="left"></q><q data-d="right"></q>' +
       '<b data-d="up"></b><b data-d="down"></b><b data-d="left"></b><b data-d="right"></b><em></em></div></div><u></u><i></i></div>' +
-    (FOUR ? '<div class="gk-roll" data-r="a,b"></div><div class="gk-roll" data-r="a2,b2"></div><div class="gk-roll" data-r="a,a2"></div><div class="gk-roll" data-r="b,b2"></div>' : '') +
+    '<div class="gk-roll" data-r="a,b"></div>' + (FOUR ? '<div class="gk-roll" data-r="a2,b2"></div><div class="gk-roll" data-r="a,a2"></div><div class="gk-roll" data-r="b,b2"></div>' : '') +
     '<div class="gk-c gk-btn gk-round" data-k="b">B</div><div class="gk-c gk-btn gk-round" data-k="a">A</div>' +
     (FOUR ? '<div class="gk-c gk-btn gk-round" data-k="b2">B2</div><div class="gk-c gk-btn gk-round" data-k="a2">A2</div>' : '') +
     '<div class="gk-c gk-btn gk-pill" data-k="start">MENU</div>' +
@@ -183,7 +183,7 @@
   setCase(caseNow);
   const inside = document.getElementById('gk-in');
   const mode = () => (innerWidth > innerHeight ? 'landscape' : 'portrait');
-  let layRolls = null;                                 // FOUR: places the roll strips; set further down, called at the end of every layout
+  let layRolls = null;                                 // places the roll strips; set further down, called at the end of every layout
   /* FOUR: where a control really is. One that sits under a partner takes the partner's column and a spot just below it. */
   const placeOf = (m, k) => { const q = layouts[m][k]; if (!q.under) return q; const pq = layouts[m][q.under], sp = spaceOf(pq); return { p: pq.p, x: pq.x, y: pq.y + q.drop * sp.u / sp.h, s: q.s }; };
   const settle = (m, k) => { const q = layouts[m][k]; if (q.under) layouts[m][k] = placeOf(m, k); };   // about to be dragged: give it a place of its own
@@ -278,7 +278,7 @@
       o.connect(g); g.connect(clickAc.destination); o.start(t); o.stop(t + 0.06);
     } catch (e) { /* no sound here: fine */ }
   };
-  (FOUR ? ['start'] : ['a', 'b', 'start']).forEach(k => {
+  ['start'].forEach(k => {                             // MENU is a plain button. A and B (and A2, B2) are wired with the roll, just below
     const el = ctl[k], src = 't:' + k;
     el.addEventListener('pointerdown', e => {
       e.preventDefault(); if (editing) return;
@@ -288,14 +288,15 @@
     ['pointerup', 'pointercancel'].forEach(ev => el.addEventListener(ev, e => { e.preventDefault(); el.classList.remove('on'); G.input.release(src); }));
   });
 
-  /* FOUR: A, B, A2 and B2, and the ROLL between neighbours (A-B, A2-B2, A-A2, B-B2).
+  /* THE ROLL is part of the base controls (Tom, 2026-12-01): every page has it between A and B, whether or not the story maps
+     anything to holding both. A page with FOUR buttons has it between every pair of neighbours (A-B, A2-B2, A-A2, B-B2).
      A touch screen sees a thumb as one point, so a real handheld's "side of the thumb on both buttons" is made two ways:
        the strip between two neighbours counts as BOTH of them; and
        a thumb that starts on a button KEEPS that button until it lifts (the latch), while the neighbour is down only while the thumb
        is on it or on the strip. So one thumb can hold B2 and tap A2, and roll back, without ever letting go of B2.
      A small buzz and a soft click say the roll has engaged. What the buttons send is the ordinary G.input.press and release. */
-  if (FOUR) (function () {
-    const KS = ['a', 'b', 'a2', 'b2'], ROLLS = [['a', 'b'], ['a2', 'b2'], ['a', 'a2'], ['b', 'b2']];
+  (function () {
+    const KS = FOUR ? ['a', 'b', 'a2', 'b2'] : ['a', 'b'], ROLLS = FOUR ? [['a', 'b'], ['a2', 'b2'], ['a', 'a2'], ['b', 'b2']] : [['a', 'b']];
     const rollEl = ROLLS.map(r => pad.querySelector('[data-r="' + r.join(',') + '"]'));
     let geo = null;
     layRolls = function () {
