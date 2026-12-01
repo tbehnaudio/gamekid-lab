@@ -4,7 +4,7 @@
    Movement LOOKS like a plain cross D-pad, the kind on an old handheld, and the buttons look and move like real
    ones: they sit proud of the case and sink when pressed. Underneath, the D-pad is still a thumb stick, so press
    and hold works as before; a faint ghost of the stick shows under the thumb only while it is down. The cross
-   rocks toward whatever is pressed: up, down, left, right, or two at once on a slant (in a story that walks eight ways).
+   is one piece and tips toward whatever is pressed (nothing lights up): up, down, left, right, or two at once on a slant (in a story that walks eight ways).
    The stick is a floating one: it centres itself wherever the thumb comes down, so nothing happens
    until the thumb actually pushes. A gentle push strolls, a full push goes at the usual pace. It holds
    its direction and its pace until the thumb clearly means something else, so a wobble does nothing.
@@ -20,16 +20,26 @@
   const coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
   if (!coarse && !/[?&]pad=1\b/.test(location.search)) return;
 
-  const KEY = 'gamekid-lab-pad-v2';
+  const KEY = 'gamekid-lab-pad-v3';      // v3: places are measured inside the free space (below the screen, or beside it), so nothing can land on anything else
   const cv = document.getElementById('screen');
   const old = document.getElementById('pad'); if (old) old.remove();          // the page's plain built-in pad
 
-  /* where each control sits: x, y = its centre as a fraction of the screen's width and height;
-     s = its size as a fraction of the screen's shorter side */
+  /* where each control sits. Nothing is placed on the whole window: everything goes in the FREE SPACE the screen leaves.
+       upright:   one space, below the screen (less a strip down the right edge kept for the CLIP, PIC and gear buttons)
+       sideways:  two spaces, left of the screen ('l') and right of it ('r')
+     x, y = the centre, as a fraction of its space's width and height. s = the size, as a fraction of the space's unit
+     (about its width). The spots were worked out so that every control, every well and every piece seen through the clear
+     case has room of its own: no two overlap, at any window size (tools check this). */
   const DEFAULTS = {
-    portrait:  { dpad: { x: 0.25, y: 0.79, s: 0.44 }, a: { x: 0.79, y: 0.76, s: 0.29 }, b: { x: 0.60, y: 0.90, s: 0.23 }, start: { x: 0.50, y: 0.52, s: 0.15 } },
-    landscape: { dpad: { x: 0.12, y: 0.60, s: 0.44 }, a: { x: 0.89, y: 0.50, s: 0.28 }, b: { x: 0.815, y: 0.84, s: 0.22 }, start: { x: 0.94, y: 0.10, s: 0.13 } }
+    portrait:  { dpad: { x: 0.265, y: 0.585, s: 0.44 }, a: { x: 0.805, y: 0.44, s: 0.29 }, b: { x: 0.60, y: 0.79, s: 0.23 }, start: { x: 0.50, y: 0.07, s: 0.15 } },
+    landscape: { dpad: { p: 'l', x: 0.5, y: 0.605, s: 0.88 }, a: { p: 'r', x: 0.60, y: 0.447, s: 0.62 }, b: { p: 'r', x: 0.34, y: 0.79, s: 0.49 }, start: { p: 'r', x: 0.735, y: 0.058, s: 0.29 } }
   };
+  /* the pieces seen through the clear case: the board with its chip, the speaker, four screw posts (s 0 = a post, a fixed small size) */
+  const INSIDE = {
+    portrait:  [{ c: 'gk-board', x: 0.10, y: 0.09, s: 0.15 }, { c: 'gk-spk', x: 0.90, y: 0.10, s: 0.15 }, { c: 'gk-post', x: 0.34, y: 0.10 }, { c: 'gk-post', x: 0.70, y: 0.10 }, { c: 'gk-post', x: 0.52, y: 0.30 }, { c: 'gk-post', x: 0.05, y: 0.93 }],
+    landscape: [{ c: 'gk-board', p: 'l', x: 0.30, y: 0.16, s: 0.33 }, { c: 'gk-spk', p: 'r', x: 0.235, y: 0.13, s: 0.33 }, { c: 'gk-post', p: 'l', x: 0.76, y: 0.16 }, { c: 'gk-post', p: 'l', x: 0.12, y: 0.93 }, { c: 'gk-post', p: 'r', x: 0.88, y: 0.24 }, { c: 'gk-post', p: 'l', x: 0.88, y: 0.93 }]
+  };
+  const WELL = { dpad: 1.06, a: 1.22, b: 1.22 };       // how much bigger than its control a well is
   const clone = o => JSON.parse(JSON.stringify(o));
   let layouts = clone(DEFAULTS);
   try {
@@ -39,76 +49,118 @@
 
   const css = document.createElement('style');
   css.textContent = [
-    'html,body{overscroll-behavior:none;-webkit-touch-callout:none}',
-    '#gk-pad{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:5;font:bold 16px monospace;color:#fff4e0}',
+    /* the look: a lime case with charcoal controls and a dark frame round the screen, after a classic handheld */
+    'html,body{overscroll-behavior:none;-webkit-touch-callout:none;background:#b4d335}',
+    'canvas#screen{box-shadow:0 0 0 7px #2b2b33,0 0 0 9px #8fae22;border-radius:2px;position:relative;z-index:1}',
+    /* the second case: see-through purple. Faintly, through the plastic: a pale well round the D-pad and each button, screw posts,
+       a green board with a chip, and the speaker. All of it sits behind the controls and never takes a touch. */
+    'html.gk-clear,html.gk-clear body{background:#c9b5ea}',
+    'html.gk-clear body{box-shadow:inset 0 0 46px 6px #9a72d2}',
+    'html.gk-clear canvas#screen{box-shadow:0 0 0 7px #2b2b33,0 0 0 9px #8e63c9}',
+    '#gk-in{display:none;left:0;top:0;width:100%;height:100%;pointer-events:none!important;opacity:.5}',
+    'html.gk-clear #gk-in{display:block}',
+    '#gk-in>*{position:absolute;transform:translate(-50%,-50%);box-sizing:border-box}',
+    '.gk-well{border-radius:50%;background:radial-gradient(circle,rgba(150,196,222,.75) 0,rgba(150,196,222,.55) 62%,rgba(126,84,190,.7) 66%,rgba(126,84,190,.7) 72%,rgba(126,84,190,0) 74%)}',
+    '.gk-post{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,#c9b5ea 0,#c9b5ea 30%,#8e63c9 36%,#8e63c9 70%,rgba(142,99,201,0) 74%)}',
+    '.gk-board{border-radius:5px;border:2px solid #2f8f84;background:#49a58c;' +
+      'background-image:repeating-linear-gradient(90deg,rgba(20,70,60,.55) 0 2px,transparent 2px 7px),repeating-linear-gradient(0deg,rgba(230,215,150,.5) 0 1px,transparent 1px 9px)}',
+    '.gk-board::after{content:"";position:absolute;left:30%;top:30%;width:40%;height:40%;background:#2b2b33;border:2px solid #b9b9c2;box-shadow:0 0 0 2px #49a58c}',   // the chip
+    '.gk-spk{border-radius:50%;border:3px solid #8e63c9;background:radial-gradient(circle,#e9a24a 0,#e9a24a 16%,#c98a52 18%,#d9c7b8 34%,rgba(255,255,255,0) 36%),' +
+      'radial-gradient(circle,#6f4fa8 0,#6f4fa8 28%,rgba(0,0,0,0) 32%) 0 0/11px 11px}',
+    '.gk-wire{height:2px;background:#8e63c9;transform-origin:0 50%}',
+    '#gk-pad{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:5;font:bold 16px monospace;color:#8a8a94}',
     '#gk-pad>*{position:absolute;pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;box-sizing:border-box}',
     '.gk-c{transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center}',
     /* A, B and MENU: a cap standing on a dark lip. Pressed, the cap sinks onto the lip. */
-    '.gk-btn{background:radial-gradient(circle at 34% 28%,#ef6a61 0,#d6453d 58%,#b8362f 100%);border:2px solid #231f45;text-shadow:0 1px 0 rgba(35,31,69,.6);' +
-      'box-shadow:0 6px 0 #15122b,0 8px 6px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -4px 0 rgba(35,31,69,.28);transition:transform .05s,box-shadow .05s}',
-    '.gk-btn.on{transform:translate(-50%,calc(-50% + 5px));box-shadow:0 1px 0 #15122b,0 2px 2px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.2),inset 0 -2px 0 rgba(35,31,69,.28)}',
+    '.gk-btn{background:radial-gradient(circle at 34% 28%,#5a5a62 0,#3a3a40 58%,#2c2c31 100%);border:2px solid #1a1a1e;text-shadow:0 -1px 0 rgba(0,0,0,.6);' +
+      'box-shadow:0 6px 0 #1a1a1e,0 9px 6px rgba(60,80,0,.45),inset 0 2px 0 rgba(255,255,255,.16),inset 0 -4px 0 rgba(0,0,0,.28);transition:transform .05s,box-shadow .05s}',
+    '.gk-btn.on{transform:translate(-50%,calc(-50% + 5px));box-shadow:0 1px 0 #1a1a1e,0 2px 2px rgba(60,80,0,.45),inset 0 2px 0 rgba(255,255,255,.1),inset 0 -2px 0 rgba(0,0,0,.28)}',
     '.gk-round{border-radius:50%}',
-    '.gk-pill{border-radius:999px;font-size:11px;background:linear-gradient(#a59ed6,#8a82c4 55%,#716aa8);box-shadow:0 4px 0 #15122b,0 5px 4px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(35,31,69,.25)}',
-    '.gk-pill.on{transform:translate(-50%,calc(-50% + 3px));box-shadow:0 1px 0 #15122b,inset 0 1px 0 rgba(255,255,255,.2)}',
-    /* the D-pad: a cross of four arms and a hub. It rocks toward what is pressed, and the pressed arms light. */
+    '.gk-pill{border-radius:999px;font-size:11px;background:linear-gradient(#4a4a51,#3a3a40 55%,#2c2c31);box-shadow:0 4px 0 #1a1a1e,0 6px 4px rgba(60,80,0,.4),inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 0 rgba(0,0,0,.25)}',
+    '.gk-pill.on{transform:translate(-50%,calc(-50% + 3px));box-shadow:0 1px 0 #1a1a1e,inset 0 1px 0 rgba(255,255,255,.1)}',
+    /* the D-pad: ONE piece, a cross, like a real handheld's. Nothing lights up: the whole piece tips toward what is pressed,
+       and the side that goes down falls into shade. */
     '.gk-stick{border-radius:50%}',
     '.gk-stick>*{pointer-events:none}',
-    '.gk-cross{position:absolute;left:8%;top:8%;width:84%;height:84%;filter:drop-shadow(0 6px 0 #15122b) drop-shadow(0 3px 5px rgba(0,0,0,.4));' +
-      'transform:perspective(240px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .06s ease-out}',
-    '.gk-cross b,.gk-cross em{position:absolute;box-sizing:border-box;background:linear-gradient(#a59ed6,#8a82c4 60%,#7972b4);border:2px solid #231f45}',
-    '.gk-cross b[data-d=up]{left:33%;top:0;width:34%;height:35%;border-bottom:0;border-radius:18% 18% 0 0}',
-    '.gk-cross b[data-d=down]{left:33%;bottom:0;width:34%;height:35%;border-top:0;border-radius:0 0 18% 18%}',
-    '.gk-cross b[data-d=left]{left:0;top:33%;width:35%;height:34%;border-right:0;border-radius:18% 0 0 18%}',
-    '.gk-cross b[data-d=right]{right:0;top:33%;width:35%;height:34%;border-left:0;border-radius:0 18% 18% 0}',
-    '.gk-cross em{left:33%;top:33%;width:34%;height:34%;border:0;background:radial-gradient(circle,#716aa8 0,#716aa8 28%,#8a82c4 32%)}',
-    '.gk-cross b::after{content:"";position:absolute;left:50%;top:50%;border:6px solid transparent;opacity:.45}',
-    '.gk-cross b[data-d=up]::after{margin:-10px 0 0 -6px;border-bottom-color:#231f45;border-top:0}',
-    '.gk-cross b[data-d=down]::after{margin:2px 0 0 -6px;border-top-color:#231f45;border-bottom:0}',
-    '.gk-cross b[data-d=left]::after{margin:-6px 0 0 -10px;border-right-color:#231f45;border-left:0}',
-    '.gk-cross b[data-d=right]::after{margin:-6px 0 0 2px;border-left-color:#231f45;border-right:0}',
-    '.gk-stick.d-up{--rx:8deg}.gk-stick.d-down{--rx:-8deg}.gk-stick.d-left{--ry:-8deg}.gk-stick.d-right{--ry:8deg}',
-    '.gk-stick.d-up b[data-d=up],.gk-stick.d-down b[data-d=down],.gk-stick.d-left b[data-d=left],.gk-stick.d-right b[data-d=right]{background:linear-gradient(#e6dcf5,#cfc6ee)}',
-    '.gk-stick.full.d-up b[data-d=up],.gk-stick.full.d-down b[data-d=down],.gk-stick.full.d-left b[data-d=left],.gk-stick.full.d-right b[data-d=right]{background:#fff4e0}',
+    '.gk-tip{position:absolute;left:8%;top:8%;width:84%;height:84%;' +
+      'filter:drop-shadow(0 6px 0 #1a1a1e) drop-shadow(0 5px 5px rgba(60,80,0,.5));' +
+      'transform:perspective(220px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .07s ease-out}',
+    '.gk-cross{position:absolute;left:0;top:0;width:100%;height:100%;background:linear-gradient(#4f4f57,#3a3a40 55%,#303036);' +
+      'clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%)}',
+    '.gk-cross em{position:absolute;left:41%;top:41%;width:18%;height:18%;border-radius:50%;background:#2c2c31;box-shadow:inset 0 2px 0 rgba(0,0,0,.45)}',
+    '.gk-cross b{position:absolute;border:6px solid transparent;opacity:.75}',
+    '.gk-cross b[data-d=up]{left:50%;top:9%;margin-left:-6px;border-bottom-color:#17171a;border-top:0}',
+    '.gk-cross b[data-d=down]{left:50%;bottom:9%;margin-left:-6px;border-top-color:#17171a;border-bottom:0}',
+    '.gk-cross b[data-d=left]{top:50%;left:9%;margin-top:-6px;border-right-color:#17171a;border-left:0}',
+    '.gk-cross b[data-d=right]{top:50%;right:9%;margin-top:-6px;border-left-color:#17171a;border-right:0}',
+    '.gk-cross s{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity .07s}',                      // the shade on the side that is down
+    '.gk-stick.d-up{--rx:15deg}.gk-stick.d-down{--rx:-15deg}.gk-stick.d-left{--ry:-15deg}.gk-stick.d-right{--ry:15deg}',
+    '.gk-stick.d-up s[data-d=up],.gk-stick.d-down s[data-d=down],.gk-stick.d-left s[data-d=left],.gk-stick.d-right s[data-d=right]{opacity:1}',
+    's[data-d=up]{background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,0) 45%)}',
+    's[data-d=down]{background:linear-gradient(0deg,rgba(0,0,0,.42),rgba(0,0,0,0) 45%)}',
+    's[data-d=left]{background:linear-gradient(90deg,rgba(0,0,0,.42),rgba(0,0,0,0) 45%)}',
+    's[data-d=right]{background:linear-gradient(270deg,rgba(0,0,0,.42),rgba(0,0,0,0) 45%)}',
     /* the ghost of the thumb stick: nothing until the thumb is down, then a faint ring and knob under it */
     '.gk-stick u,.gk-stick i{position:absolute;left:50%;top:50%;border-radius:50%;box-sizing:border-box;opacity:0;transition:opacity .12s}',
-    '.gk-stick u{width:76%;height:76%;margin:-38% 0 0 -38%;border:2px dashed #fff4e0}',
-    '.gk-stick i{width:36%;height:36%;margin:-18% 0 0 -18%;background:#fff4e0;border:2px solid #231f45}',
-    '.gk-stick.on u{opacity:.28}.gk-stick.on i{opacity:.4}',
-    '#gk-gear{right:6px;bottom:6px;width:34px;height:34px;border-radius:8px;background:#231f45;border:2px solid #8a82c4;display:flex;align-items:center;justify-content:center;font-size:18px;opacity:.75}',
-    '#gk-bar{left:50%;top:8px;transform:translateX(-50%);display:none;gap:6px;background:#231f45;border:2px solid #8a82c4;border-radius:10px;padding:6px;align-items:center;white-space:nowrap;font-size:13px}',
-    '#gk-bar b{display:inline-block;padding:8px 10px;border-radius:6px;background:#8a82c4}',
+    '.gk-stick u{width:76%;height:76%;margin:-38% 0 0 -38%;border:2px dashed #2b2b33}',
+    '.gk-stick i{width:36%;height:36%;margin:-18% 0 0 -18%;background:#f4f7e4;border:2px solid #2b2b33}',
+    '.gk-stick.on u{opacity:.45}.gk-stick.on i{opacity:.45}',
+    '#gk-gear{right:6px;bottom:6px;width:34px;height:34px;border-radius:8px;background:#3a3a40;border:2px solid #1a1a1e;display:flex;align-items:center;justify-content:center;font-size:18px;opacity:.8;color:#b4d335}',
+    '#gk-bar{left:50%;top:8px;transform:translateX(-50%);display:none;gap:6px;background:#2b2b33;border:2px solid #1a1a1e;color:#f4f7e4;border-radius:10px;padding:6px;align-items:center;white-space:nowrap;font-size:13px}',
+    '#gk-bar b{display:inline-block;padding:8px 10px;border-radius:6px;background:#55555c}',
     '#gk-bar span{padding:0 4px;font-weight:normal;font-size:11px}',
     '#gk-pad.edit #gk-bar{display:flex}',
-    '#gk-pad.edit .gk-c{outline:2px dashed #f8e3a1;outline-offset:3px}',
-    '#gk-pad.edit .gk-c.sel{outline:3px solid #f8e3a1}'
+    '#gk-pad.edit .gk-c{outline:2px dashed #2b2b33;outline-offset:3px}',
+    '#gk-pad.edit .gk-c.sel{outline:3px solid #d6453d}'
   ].join('\n');
   document.head.appendChild(css);
 
   const pad = document.createElement('div'); pad.id = 'gk-pad';
   pad.innerHTML =
-    '<div class="gk-c gk-stick" data-k="dpad"><div class="gk-cross"><b data-d="up"></b><b data-d="down"></b><b data-d="left"></b><b data-d="right"></b><em></em></div><u></u><i></i></div>' +
+    '<div id="gk-in"><div class="gk-well" data-w="dpad"></div><div class="gk-well" data-w="a"></div><div class="gk-well" data-w="b"></div>' +
+    '<div class="gk-board"></div><div class="gk-spk"></div><div class="gk-post"></div><div class="gk-post"></div><div class="gk-post"></div><div class="gk-post"></div></div>' +
+    '<div class="gk-c gk-stick" data-k="dpad"><div class="gk-tip"><div class="gk-cross"><s data-d="up"></s><s data-d="down"></s><s data-d="left"></s><s data-d="right"></s><b data-d="up"></b><b data-d="down"></b><b data-d="left"></b><b data-d="right"></b><em></em></div></div><u></u><i></i></div>' +
     '<div class="gk-c gk-btn gk-round" data-k="b">B</div><div class="gk-c gk-btn gk-round" data-k="a">A</div>' +
     '<div class="gk-c gk-btn gk-pill" data-k="start">MENU</div>' +
     '<div id="gk-gear" title="Arrange the controls">&#9881;</div>' +
-    '<div id="gk-bar"><span>Drag to move</span><b data-do="smaller">&minus;</b><b data-do="bigger">+</b><b data-do="reset">RESET</b><b data-do="done">DONE</b></div>';
+    '<div id="gk-bar"><span>Drag to move</span><b data-do="smaller">&minus;</b><b data-do="bigger">+</b><b data-do="case">CASE</b><b data-do="reset">RESET</b><b data-do="done">DONE</b></div>';
   document.body.appendChild(pad);
   const ctl = {}; pad.querySelectorAll('[data-k]').forEach(el => { ctl[el.getAttribute('data-k')] = el; });
+  /* the case: 'lime' (solid) or 'clear' (see-through purple). The player picks it with CASE in the arrange bar; it is kept on the device. */
+  const CASES = ['lime', 'clear'], CASE_KEY = 'gamekid-lab-case';
+  let caseNow = 'lime'; try { const c = localStorage.getItem(CASE_KEY); if (CASES.indexOf(c) >= 0) caseNow = c; } catch (e) { /* keep lime */ }
+  const setCase = c => { caseNow = c; document.documentElement.classList.toggle('gk-clear', c === 'clear'); try { localStorage.setItem(CASE_KEY, c); } catch (e) { /* fine */ } };
+  setCase(caseNow);
+  const inside = document.getElementById('gk-in');
   const mode = () => (innerWidth > innerHeight ? 'landscape' : 'portrait');
 
   /* ---------- layout: place the screen and the controls ---------- */
+  let spaces = {};                                     // the free spaces as they are now: { one } upright, { l, r } sideways
+  const spaceOf = q => spaces[q.p || 'one'] || spaces.one || spaces.r;
   function layout() {
-    const W = innerWidth, H = innerHeight, m = mode(), short = Math.min(W, H);
+    const W = innerWidth, H = innerHeight, m = mode();
     let w, h;
     if (m === 'portrait') { w = W; h = w * G.H / G.W; if (h > H * 0.56) { h = H * 0.56; w = h * G.W / G.H; } }
     else { h = H; w = h * G.W / G.H; if (w > W * 0.62) { w = W * 0.62; h = w * G.H / G.W; } }
     cv.style.width = Math.floor(w) + 'px'; cv.style.height = Math.floor(h) + 'px';
     document.body.style.justifyContent = m === 'portrait' ? 'flex-start' : 'center';
+    if (m === 'portrait') { const y0 = Math.floor(h) + 12, sw = W - 46, sh = Math.max(60, H - y0); spaces = { one: { x: 0, y: y0, w: sw, h: sh, u: Math.min(sw, sh / 0.86) } }; }
+    else { const pw = Math.max(60, (W - Math.floor(w)) / 2 - 10); const u = Math.min(pw, H * 0.447, (pw - 50) / 0.62); spaces = { l: { x: 0, y: 0, w: pw, h: H, u }, r: { x: W - pw, y: 0, w: pw, h: H, u, strip: { x: W - 48, y: H - 136 } } }; }   // strip: the corner the CLIP, PIC and gear buttons keep
+    const put = (el, q, wide, tall, reach) => {
+      const sp = spaceOf(q), r = (reach || wide) / 2; let x = sp.x + q.x * sp.w; const y = sp.y + q.y * sp.h;
+      if (sp.strip && y + r > sp.strip.y && x + r > sp.strip.x) x = sp.strip.x - r - 2;      // keep clear of the corner buttons
+      el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.width = wide + 'px'; el.style.height = tall + 'px';
+    };
     Object.keys(ctl).forEach(k => {
-      const p = layouts[m][k], el = ctl[k], size = Math.round(p.s * short);
-      el.style.left = (p.x * W) + 'px'; el.style.top = (p.y * H) + 'px';
-      el.style.width = size + 'px'; el.style.height = (k === 'start' ? Math.round(size * 0.5) : size) + 'px';
+      const q = layouts[m][k], el = ctl[k], size = Math.round(q.s * spaceOf(q).u);
+      const ws = WELL[k] ? Math.round(size * WELL[k]) : 0;
+      put(el, q, size, k === 'start' ? Math.round(size * 0.5) : size, ws);
       if (k === 'a' || k === 'b') el.style.fontSize = Math.round(size * 0.4) + 'px';
+      const well = inside.querySelector('[data-w=' + k + ']');            // the pale well seen through the clear case, round this control
+      if (well) put(well, q, ws, ws);
     });
+    const bits = inside.querySelectorAll('.gk-board,.gk-spk,.gk-post');
+    INSIDE[m].forEach((q, i) => { const sz = q.s ? Math.round(q.s * spaceOf(q).u) : 16; put(bits[i], q, sz, q.c === 'gk-board' ? Math.round(sz * 0.85) : sz); });
   }
   addEventListener('resize', layout);                 // runs after core.js has sized the screen, so this wins
   addEventListener('orientationchange', () => setTimeout(layout, 60));
@@ -227,8 +279,9 @@
     el.addEventListener('pointermove', e => {
       if (!editing || !drag) return;
       const p = layouts[mode()][k];
-      p.x = Math.max(0.04, Math.min(0.96, drag.px + (e.clientX - drag.x) / innerWidth));
-      p.y = Math.max(0.04, Math.min(0.96, drag.py + (e.clientY - drag.y) / innerHeight));
+      const sp = spaceOf(p);                              // it moves inside its own free space, so it cannot be dragged onto the screen
+      p.x = Math.max(0.04, Math.min(0.96, drag.px + (e.clientX - drag.x) / sp.w));
+      p.y = Math.max(0.04, Math.min(0.96, drag.py + (e.clientY - drag.y) / sp.h));
       layout();
     });
     ['pointerup', 'pointercancel'].forEach(ev => el.addEventListener(ev, () => { drag = null; }));
@@ -238,10 +291,11 @@
     e.preventDefault();
     const m = mode();
     if (act === 'done') return setEditing(false);
+    if (act === 'case') return setCase(CASES[(CASES.indexOf(caseNow) + 1) % CASES.length]);
     if (act === 'reset') layouts[m] = clone(DEFAULTS[m]);
-    else if (selected) { const p = layouts[m][selected]; p.s = Math.max(0.08, Math.min(0.7, p.s * (act === 'bigger' ? 1.1 : 1 / 1.1))); }
+    else if (selected) { const p = layouts[m][selected]; p.s = Math.max(0.08, Math.min(1, p.s * (act === 'bigger' ? 1.1 : 1 / 1.1))); }
     layout();
   });
 
-  G.pad = { layouts: () => clone(layouts), editing: () => editing, layout };
+  G.pad = { layouts: () => clone(layouts), editing: () => editing, layout, setCase, caseNow: () => caseNow };
 })();
