@@ -68,7 +68,14 @@ Then the first of the creatures appears at the edge of the field: Chapter 3.
 - To research first: "seven" or "seven pairs" (translations differ); which animals count as clean
   (Genesis gives no list; Leviticus 11 and Deuteronomy 14 do, later); which animals fit the region.
 
-## The homestead and Noah's wife (2026-12-01, Tom; to build in chapter 2)
+## The homestead and Noah's wife (2026-12-01, Tom; first slice built in `homestead.js`)
+
+**Built (2026-12-01):** the goat pen, the goats hopping it, the switch to Noah's wife, her thorns, the 6:21 talk, her
+loop (grind, knead, bake, store), the daughters-in-law taking over after two loads, and swapping by talking. It
+opens once the ark is measured: talk to her by the tent. Fill-ins and sources: `RESEARCH.md`, 10f.
+**Not built yet:** a second oven or grinding stone to go faster; more kinds of food than bread; the last four
+jars (the family stops at 8 of 12 for now, so the stores cannot finish before the ark does); her own tasks
+beyond the kitchen yard; a few animals arriving early.
 
 **The idea in one line:** while Noah builds the ark, the homestead grows around it and works for you.
 

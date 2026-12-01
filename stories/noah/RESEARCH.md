@@ -327,6 +327,49 @@ Sources: [Ark Encounter, "Seven or Fourteen?"](https://arkencounter.com/blog/201
 [Penn Museum, sharpening stone from Beth Shean](https://collections.penn.museum/collections/object/55375);
 [ancient hull-first building](https://ancient-greece.org/?p=16378).
 
+### 10f. Fill-ins for the homestead and Noah's wife (Chapter 2, checked 2026-12-01)
+
+Genesis 6:21 tells Noah to take every kind of food that is eaten and store it, for his household and for the
+animals. It does not say who gathered it, how, or what it was. Noah's wife is in the story (6:18, 7:7, 7:13, 8:16,
+8:18) but is never named and never speaks. Everything below except 6:21 itself is a fill-in.
+
+| In the game | Tag | Basis |
+|---|---|---|
+| Food gathered and stored for the family and the animals | Text | Gen 6:21. |
+| Noah's wife takes the food on | Fill-in | The text gives the command to Noah and names no one else. Daily grinding and baking was the work of the women of a household in the ancient Near East (Penn Museum; Shafer-Elliott). |
+| She is unnamed | Text | Genesis never names her. Emzara (Jubilees) and Naamah (rabbinic) are later tradition. |
+| Noah's own goats, and a pen for them | Fill-in | Goats and sheep were the common flock. These are not the animals of the ark. |
+| A low wall of loose field stones with one gap | Fill-in | Folds were enclosures of loosely stacked stones with a single doorway (Freeman, *Manners and Customs of the Bible*; Num 32:16 speaks of building folds). Stones cleared from a ploughed field are the usual supply. |
+| Thorn brush laid along the top of the wall | Fill-in | Described for stone folds of the region: a wall "protected on the top by a layer of thorns" (Freeman). |
+| A hurdle of sticks in the gap | Fill-in | A removable gate; the sources speak of a guarded doorway. |
+| Goats hop a waist-high wall | Adaptation | The joke of the scene. Goats climb; that much is plain husbandry. |
+| A saddle grinding stone, worked kneeling, back and forth | Fill-in | The quern and hand stone are standard finds in Bronze and Iron Age houses; the turning hand mill is much later (Penn Museum, "Bread"; BibleGateway, *Encyclopedia of the Bible*, "Cooking"). |
+| A wooden kneading trough; flour, water, salt | Fill-in | Kneading troughs are named in Ex 8:3 and 12:34. Gen 18:6 has Sarah knead and bake in a hurry. |
+| A clay oven: fire inside, let it burn down, slap flat loaves on the hot inner wall | Fill-in | The *tannur*. A team at Tell Halif built one and baked this way (Shafer-Elliott, Biblical Archaeology Society). |
+| A hearth whose embers are kept, and a light carried from it | Fill-in (Tom's idea) | Keeping a fire in is ordinary practice before matches. The game has no ember upkeep. |
+| Thin bread baked hard and dried keeps for months | Fill-in | Still done in the region: lavash is dried, stacked and kept for months, then wetted to eat. |
+| The daughters-in-law take the baking over | Adaptation | Gives the homestead its rule: do a job by hand a few times, then the family keeps it going. |
+
+All of these are from long after any date for Noah, and from Canaan, Israel and their neighbours. They are the best
+picture available of a household of the kind Genesis describes, not evidence about Noah's own.
+
+**Scripture behind the dialogue (homestead):**
+
+| Line | Ref | What the verse says |
+|---|---|---|
+| "The boat will have a roof." | Gen 6:16 | The ark is to have a roof, finished to a cubit above. |
+| "We are to gather food. Every kind, and store it." / "For us, and for every creature that comes." | Gen 6:21 | Take every kind of food that is eaten and store it, as food for you and for them. |
+| "Food for eight, and for beasts I had never seen." | Prov 31:15 | The capable wife rises while it is still night and provides food for her household. |
+| "Flour, water, a pinch of salt. Then the heel of my hand." | Gen 18:6 | Abraham asks Sarah to knead fine flour quickly and make cakes. |
+
+The pen, the thorns, the grinding stone, the oven and the couple's teasing carry no verse.
+
+Sources: [Freeman, *Manners and Customs of the Bible*, "The Sheep Fold" (as given at Bible History)](https://bible-history.com/sketches/ancient-sheep-fold);
+[Penn Museum, "Bread" (Canaan and Ancient Israel)](https://penn.museum/sites/canaan/Bread.html);
+[Shafer-Elliott, "Biblical Bread: Baking Like the Ancient Israelites", Biblical Archaeology Society](https://www.biblicalarchaeology.org/daily/ancient-cultures/daily-life-and-practice/biblical-bread-baking-like-the-ancient-israelites/);
+[BibleGateway, *Encyclopedia of the Bible*, "Cooking"](https://mobi.biblegateway.com/resources/encyclopedia-of-the-bible/Cooking);
+[Lavash (dried and stored)](https://en.wikipedia.org/wiki/Lavash).
+
 ## Sources
 
 Catholic

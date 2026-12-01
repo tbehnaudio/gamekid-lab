@@ -47,6 +47,26 @@
   const logs = (p, rows) => { TP[','](p); rows.forEach(([y, n]) => { for (let i = 0; i < n; i++) { const x = 1 + i * 5 + (4 - n) * 2; p.disc(x + 2, y, 2, IN); p.disc(x + 2, y, 1, PE); p.px(x + 2, y, AM); } }); p.rect(1, 15, 14, 1, AM); };
   TP['m'] = p => logs(p, [[12, 3], [8, 2]]);                                                                                                // a few trunks, end on
   TP['M'] = p => logs(p, [[12, 3], [8, 3], [4, 2]]);                                                                                         // a full stack
+
+  /* Chapter 2: the homestead (homestead.js). Light from the top left: a light, a middle and a dark on each surface. */
+  const rock = (p, x, y, w, h) => { p.rect(x, y, w, h, IN); p.rect(x + 1, y + 1, w - 2, h - 2, LV); p.rect(x + 1, y + 1, w - 3, 1, CR); p.rect(x + w - 2, y + h - 2, 1, 1, PW); if (w > 4) p.rect(x + 2, y + h - 2, w - 3, 1, PW); };
+  TP['c'] = p => { earth(p); p.rect(0, 9, 16, 5, WN); p.rect(0, 10, 16, 3, AM); rock(p, 1, 8, 5, 4); rock(p, 9, 9, 6, 4); };                 // the line of the wall, dug, with its first stones
+  TP['v'] = p => { earth(p); p.rect(0, 2, 16, 13, IN); rock(p, 0, 2, 6, 5); rock(p, 5, 2, 5, 4); rock(p, 9, 2, 7, 5); rock(p, 0, 6, 4, 5); rock(p, 3, 6, 7, 4); rock(p, 9, 6, 7, 5); rock(p, 0, 10, 7, 5); rock(p, 6, 10, 5, 5); rock(p, 10, 10, 6, 5); p.rect(0, 15, 16, 1, WN); };   // a dry stone wall, waist high
+  TP['V'] = p => { TP['v'](p); p.rect(0, 0, 16, 5, IN); p.rect(1, 1, 5, 3, WN); p.rect(7, 0, 4, 3, WN); p.rect(11, 1, 4, 3, WN); p.rect(2, 1, 2, 1, MT); p.rect(8, 1, 2, 1, EM); p.rect(12, 2, 2, 1, MT); [[0, 0], [5, 0], [6, 4], [10, 4], [15, 0], [3, 4], [13, 4]].forEach(([x, y]) => p.px(x, y, CR)); };   // thorn brush laid along the top, points out
+  TP['G'] = p => { earth(p); p.rect(1, 2, 2, 13, IN); p.rect(13, 2, 2, 13, IN); p.rect(1, 3, 1, 11, WN); p.rect(13, 3, 1, 11, WN); [4, 7, 10].forEach((y, i) => { p.rect(0, y, 16, 2, IN); p.rect(0, y, 16, 1, i % 2 ? AM : BT); }); p.rect(6, 3, 1, 10, WN); p.rect(9, 3, 1, 10, WN); };   // a hurdle of woven sticks, wedged in the gap
+  TP['z'] = p => { earth(p); rock(p, 1, 9, 6, 5); rock(p, 6, 10, 6, 5); rock(p, 10, 8, 5, 5); rock(p, 3, 5, 6, 5); rock(p, 8, 4, 5, 5); rock(p, 6, 1, 5, 4); };   // field stones, heaped
+  TP['x'] = p => { earth(p); p.disc(5, 10, 5, IN); p.disc(11, 9, 5, IN); p.disc(8, 5, 4, IN); p.disc(5, 10, 4, TL); p.disc(11, 9, 4, TL); p.disc(8, 5, 3, TL); p.rect(3, 8, 3, 2, EM); p.rect(9, 6, 3, 2, EM); p.rect(7, 3, 2, 2, EM); p.rect(6, 12, 3, 2, WN); p.rect(12, 11, 2, 2, WN); [[1, 6], [4, 4], [12, 3], [15, 7], [9, 14], [2, 13]].forEach(([x, y]) => p.px(x, y, CR)); };   // a thorn thicket
+  const pot = (p, x, top) => { p.rect(x + 1, 3, 5, 2, IN); p.rect(x, 5, 7, 10, IN); p.rect(x + 1, 6, 5, 8, PE); p.rect(x + 1, 6, 2, 6, BT); p.rect(x + 4, 8, 2, 6, AM); p.rect(x + 2, 3, 3, 2, top); };
+  TP['j'] = p => { earth(p); pot(p, 1, IN); pot(p, 8, IN); };                                                                           // store jars, empty
+  TP['n'] = p => { earth(p); pot(p, 1, CR); p.rect(2, 2, 5, 2, IN); p.rect(3, 2, 3, 1, CR); pot(p, 8, IN); };                              // one sealed with a clay lid
+  TP['J'] = p => { TP['n'](p); pot(p, 8, CR); p.rect(9, 2, 5, 2, IN); p.rect(10, 2, 3, 1, CR); };                                         // both sealed
+  TP['b'] = p => { earth(p); p.rect(1, 6, 8, 9, IN); p.rect(2, 7, 6, 7, AM); p.rect(2, 9, 6, 1, WN); p.rect(2, 12, 6, 1, WN); p.rect(2, 6, 6, 2, BT); p.rect(9, 9, 6, 6, IN); p.rect(10, 10, 4, 4, AM); p.rect(10, 9, 4, 2, BT); p.px(4, 6, CR); p.px(12, 9, CR); };   // baskets of grain
+  TP['E'] = p => { earth(p); p.disc(8, 9, 6, IN); p.disc(8, 9, 5, LV); p.disc(8, 9, 3, IN); p.rect(6, 8, 5, 3, PW); p.rect(7, 8, 2, 2, RB); p.rect(9, 9, 1, 2, AM); p.px(7, 8, BT); p.rect(4, 5, 3, 2, CR); p.rect(10, 12, 2, 1, PW); };   // the hearth: a ring of stones, embers under ash
+  TP['Q'] = p => { earth(p); p.rect(1, 6, 14, 8, IN); p.rect(2, 7, 12, 6, LV); p.rect(2, 7, 11, 1, CR); p.rect(3, 12, 11, 1, PW); p.rect(4, 3, 8, 5, IN); p.rect(5, 4, 6, 3, PW); p.rect(5, 4, 5, 1, LV); p.rect(4, 9, 7, 2, CR); p.px(12, 10, CR); };   // the grinding stone: a saddle stone and the hand stone that rides it
+  TP['K'] = p => { earth(p); p.rect(0, 5, 16, 9, IN); p.rect(1, 6, 14, 7, WN); p.rect(1, 6, 14, 1, AM); p.rect(3, 7, 10, 5, IN); p.rect(4, 8, 8, 3, CR); p.rect(4, 10, 8, 1, PE); p.rect(2, 14, 2, 1, IN); p.rect(12, 14, 2, 1, IN); };   // the kneading trough, dough in it
+  const oven = (p, mouth) => { earth(p); p.disc(8, 9, 7, IN); p.disc(8, 9, 6, PE); p.rect(3, 5, 5, 3, BT); p.rect(9, 11, 4, 3, AM); p.rect(5, 2, 6, 4, IN); p.rect(6, 3, 4, 2, mouth); p.rect(2, 15, 12, 1, WN); };
+  TP['O'] = p => oven(p, WN);                                                                                                           // the clay oven, cold: fed and filled from the top
+  TP['U'] = p => { oven(p, RB); p.rect(7, 3, 2, 2, BT); p.px(8, 1, LV); p.px(7, 0, LV); };                                                 // and with a fire in it
   G.addTiles(TP);
 
   /* ================= THE OX (16x16), added to the engine's animals for this story ================= */
@@ -69,6 +89,28 @@
     }
   };
 
+
+  /* ================= THE GOAT (16x16): lean, horns swept back, a beard, a tail that stands up ================= */
+  G.animals.goat = function (p, dir, f, o) {
+    const coat = o.coat == null ? WN : o.coat, pale = coat === CR ? LV : CR;
+    if (dir === 'left' || dir === 'right') {
+      const flip = dir === 'right', r = (x, y, w, h, c) => p.rect(flip ? 16 - x - w : x, y, w, h, c);
+      r(5, 11, 1, 5, IN); r(7, 11, 1, 4, IN); r(11, 11, 1, 4, IN); r(13, 11, 1, 5, IN);          // four thin legs
+      if (f === 1) r(4, 15, 2, 1, IN); if (f === 2) r(13, 15, 2, 1, IN);
+      r(4, 6, 11, 6, IN); r(5, 7, 9, 4, coat); r(5, 7, 9, 1, pale);                               // the body
+      r(1, 4, 5, 5, IN); r(2, 5, 3, 3, coat); r(1, 7, 2, 2, IN); r(2, 7, 1, 1, PE); r(3, 5, 1, 1, IN);   // head, muzzle, eye
+      r(2, 9, 1, 2, pale);                                                                      // the beard
+      r(4, 1, 1, 3, IN); r(5, 2, 2, 1, IN); r(6, 3, 1, 1, IN);                                    // a horn, swept back
+      r(14, 4, 1, 3, IN);                                                                       // the tail, straight up
+    } else {
+      p.rect(5, 11, 1, 5, IN); p.rect(10, 11, 1, 5, IN);
+      if (f === 1) p.rect(5, 15, 2, 1, IN); if (f === 2) p.rect(9, 15, 2, 1, IN);
+      p.rect(4, 5, 8, 8, IN); p.rect(5, 6, 6, 6, coat); p.rect(5, 6, 6, 1, pale);
+      if (dir === 'down') { p.rect(5, 3, 6, 7, IN); p.rect(6, 4, 4, 5, coat); p.rect(7, 8, 2, 1, PE); p.px(6, 6, IN); p.px(9, 6, IN); p.rect(7, 10, 2, 2, pale); p.rect(4, 1, 1, 3, IN); p.rect(11, 1, 1, 3, IN); p.px(5, 1, IN); p.px(10, 1, IN); }
+      else { p.rect(4, 2, 1, 3, IN); p.rect(11, 2, 1, 3, IN); p.rect(7, 3, 2, 3, IN); }
+    }
+  };
+
   /* ================= ITEMS (8x8 icons) ================= */
   G.defineItems({
     jar:     { name: 'WATER JAR',     icon: p => { p.rect(2, 0, 4, 1, IN); p.rect(3, 1, 2, 1, WN); p.rect(1, 2, 6, 6, IN); p.rect(2, 3, 4, 4, AM); p.rect(2, 3, 4, 1, SK); p.px(2, 5, PE); } },
@@ -79,7 +121,15 @@
     leaf:    { name: 'OLIVE LEAF',    hold: false, icon: p => { p.rect(2, 1, 4, 5, EM); p.rect(1, 2, 6, 3, EM); p.rect(3, 2, 1, 4, MT); p.px(3, 6, WN); p.px(3, 7, WN); } },
     feather: { name: 'DOVE FEATHER',  hold: false, icon: p => { p.rect(3, 0, 3, 5, CR); p.rect(2, 1, 1, 4, LV); p.rect(6, 1, 1, 3, LV); p.rect(4, 1, 1, 6, LV); p.px(4, 7, IN); } },
     stone:   { name: 'RIVER STONE',   hold: false, icon: p => { p.disc(4, 4, 3, IN); p.disc(4, 4, 2, LV); p.px(3, 3, CR); } },
-    pitch:   { name: 'LUMP OF PITCH', hold: false, icon: p => { p.disc(4, 4, 3, IN); p.px(3, 3, AY); p.px(5, 5, AY); p.px(4, 2, PW); } }
+    pitch:   { name: 'LUMP OF PITCH', hold: false, icon: p => { p.disc(4, 4, 3, IN); p.px(3, 3, AY); p.px(5, 5, AY); p.px(4, 2, PW); } },
+    /* the homestead */
+    stones:  { name: 'FIELD STONES', icon: p => { p.rect(0, 3, 5, 5, IN); p.rect(1, 4, 3, 3, LV); p.rect(4, 2, 4, 4, IN); p.rect(5, 3, 2, 2, LV); p.px(1, 4, CR); p.px(5, 3, CR); p.rect(3, 6, 4, 2, IN); p.rect(4, 6, 2, 1, PW); } },
+    brush:   { name: 'THORN BRUSH', icon: p => { p.rect(1, 2, 6, 5, IN); p.rect(2, 3, 4, 3, TL); p.rect(3, 3, 2, 1, EM); p.px(0, 1, CR); p.px(7, 2, CR); p.px(0, 6, CR); p.px(6, 7, CR); p.px(3, 0, CR); p.rect(3, 6, 2, 2, WN); } },
+    basket:  { name: 'BASKET OF GRAIN', icon: p => { p.rect(0, 2, 8, 6, IN); p.rect(1, 3, 6, 4, AM); p.rect(1, 5, 6, 1, WN); p.rect(1, 2, 6, 2, BT); p.px(3, 2, CR); } },
+    flour:   { name: 'FLOUR', icon: p => { p.rect(0, 4, 8, 4, IN); p.rect(1, 5, 6, 2, AM); p.rect(1, 2, 6, 3, IN); p.rect(2, 2, 4, 3, CR); p.px(3, 1, CR); p.px(4, 1, CR); } },
+    dough:   { name: 'DOUGH', icon: p => { p.rect(1, 2, 6, 5, IN); p.rect(0, 3, 8, 3, IN); p.rect(1, 3, 6, 3, CR); p.rect(2, 2, 4, 1, CR); p.rect(2, 6, 4, 1, PE); p.px(2, 3, 0); } },
+    brand:   { name: 'A LIGHT FROM THE HEARTH', icon: p => { p.rect(3, 3, 2, 5, IN); p.rect(3, 4, 1, 4, WN); p.rect(2, 0, 4, 4, RB); p.rect(3, 1, 2, 2, BT); p.px(3, 0, AM); } },
+    bread:   { name: 'FLAT BREAD', icon: p => { p.rect(1, 1, 6, 6, IN); p.rect(0, 2, 8, 4, IN); p.rect(1, 2, 6, 4, BT); p.rect(2, 1, 4, 1, BT); p.rect(2, 6, 4, 1, AM); p.px(2, 3, AM); p.px(5, 2, AM); p.px(4, 4, WN); } }
   });
 
   /* ================= NOAH, seen from behind (24x24, for the engine's battle screen) ================= */

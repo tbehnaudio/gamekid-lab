@@ -23,7 +23,11 @@
                ch2: 0, cord: false, stakes: 1, measured: false,
                /* the wood. edge: sharp blows left. felled: trees down. timber: trunks at the stack. ox: 0 grazing, 1 following, 2 yoked. */
                axe: false, edge: 0, honed: false, dullSaid: false, felled: 0, timber: 0, needOx: false, ox: 0, oxStop: 0, wooded: false,
-               trough: 0 },                         // the oxen's new trough: 1 told to build it, 2 hollowed and set, 3 filled
+               trough: 0,                           // the oxen's new trough: 1 told to build it, 2 hollowed and set, 3 filled
+               /* the homestead (homestead.js). as: who you play. pen: 0 not begun, 1 build the wall, 2 fetch the goats, 3 they follow,
+                  4 they hopped it (she lays thorns), 5 done. sides: wall sides up (bits). food: 0, 1 her bread by hand, 2 the family bakes. */
+               as: 'noah', sp: null, pen: 0, sides: 0, pstone: false, helpers: false, heap: 0, thorn: false, thorned: 0,
+               food: 0, hand: '', brand: false, stores: 0, baked: 0, fsteps: 0, said: {} },
       trees: {},                                    // gopher trees felled: 'x,y' -> 'l' (a trunk lying) or 'u' (a stump)
       journal: [], found: []
     };
@@ -37,6 +41,7 @@
     if (!Array.isArray(G.S.journal)) G.S.journal = [];
     if (!Array.isArray(G.S.found)) G.S.found = [];
     G.S.trees = Object.assign({}, raw.trees || {});
+    G.S.flags.said = Object.assign({}, (raw.flags || {}).said || {});
     return G.S;
   };
   S.start = { map: 'home', x: 6, y: 8, dir: 'left' };
@@ -88,7 +93,7 @@
     if (f.axe && !f.wooded) out.push({ item: 'axe', name: f.edge > 0 ? 'AXE (SHARP)' : 'AXE (DULL)', text: 'A bronze axe. A sharp one fells a tree in half the blows.', ref: 'GEN 4:22' });
     if (f.cord && !f.measured) out.push({ item: 'cord', name: 'MEASURING CORD', text: 'A knotted cord. One step pays out ten cubits.' });
     G.KEEPSAKES.forEach(k => { if (G.S.found.includes(k.id)) out.push({ item: k.id, name: k.name, text: k.text }); });
-    return out;
+    return G.homeCarried(out);                      // the homestead: stones for the pen; and her own things when you play Noah's wife (homestead.js)
   };
   /* what Noah has in his hands right now; the engine draws it on him. Others hold things too. */
   S.holding = function () {
@@ -96,9 +101,9 @@
     G.npc('wife').holding = f.water === 2 ? 'jar' : null;
     G.npc('japheth').holding = f.ch2 ? (f.measured ? null : 'cord') : 'rail';
     G.npc('shem').holding = f.sheaf ? null : 'grain';
-    if (f.cord && !f.measured && G.mapId === 'ground') return 'cord';
-    if (f.axe && !f.wooded && G.mapId === 'ground') return 'axe';
-    return f.water === 1 ? 'jar' : f.wood > 0 ? 'rail' : (f.sheaf === 1 && !f.done) ? 'grain' : null;
+    if (f.cord && !f.measured && G.mapId === 'ground') return G.homeHolding('cord');
+    if (f.axe && !f.wooded && G.mapId === 'ground') return G.homeHolding('axe');
+    return G.homeHolding(f.water === 1 ? 'jar' : f.wood > 0 ? 'rail' : (f.sheaf === 1 && !f.done) ? 'grain' : null);   // homestead.js has the last word
   };
 
   /* ================= not used in Chapter 1, but the engine may ask ================= */

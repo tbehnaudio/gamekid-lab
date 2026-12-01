@@ -412,14 +412,6 @@
     "tile:q"
    ]
   },
-  "ch2.js:whetstone|f.edge >= 6": {
-   "name": "WHETSTONE",
-   "event": "ALREADY SHARP",
-   "chapter": 1,
-   "sprites": [
-    "tile:q"
-   ]
-  },
   "ch2.js:whetstone|!f.honed": {
    "name": "WHETSTONE",
    "event": "FIRST SHARPEN",
@@ -701,6 +693,409 @@
    "chapter": 1,
    "sprites": [
     "shem"
+   ]
+  },
+  "homestead.js:heap|her()": {
+   "name": "STONE HEAP",
+   "event": "AS HER",
+   "chapter": 1
+  },
+  "homestead.js:heap|f.pen !== 1 || f.helpers": {
+   "name": "STONE HEAP",
+   "event": "LOOK",
+   "chapter": 1
+  },
+  "homestead.js:heap|f.pstone": {
+   "name": "STONE HEAP",
+   "event": "ARMS FULL",
+   "chapter": 1
+  },
+  "homestead.js:heap|f.heap === 1": {
+   "name": "STONE HEAP",
+   "event": "FIRST ARMFUL",
+   "chapter": 1
+  },
+  "homestead.js:heap|f.heap === 2": {
+   "name": "STONE HEAP",
+   "event": "SECOND ARMFUL",
+   "chapter": 1
+  },
+  "homestead.js:layStones|f.pen >= 5": {
+   "name": "GOAT PEN",
+   "event": "THORNED",
+   "chapter": 1
+  },
+  "homestead.js:layStones|f.pen !== 1": {
+   "name": "GOAT PEN",
+   "event": "WALL UP",
+   "chapter": 1
+  },
+  "homestead.js:layStones|!f.pstone && !f.helpers": {
+   "name": "GOAT PEN",
+   "event": "NO STONES",
+   "chapter": 1
+  },
+  "homestead.js:layStones|n === 1": {
+   "name": "GOAT PEN",
+   "event": "FIRST SIDE",
+   "chapter": 1
+  },
+  "homestead.js:layStones|n === 2": {
+   "name": "GOAT PEN",
+   "event": "SECOND SIDE",
+   "chapter": 1
+  },
+  "homestead.js:layStones|n === 3": {
+   "name": "GOAT PEN",
+   "event": "THIRD SIDE",
+   "chapter": 1
+  },
+  "homestead.js:layStones|ELSE": {
+   "name": "GOAT PEN",
+   "event": "WALL DONE",
+   "chapter": 1
+  },
+  "homestead.js:goatTalk|her() && f.pen >= 5": {
+   "name": "GOAT",
+   "event": "AS HER, THORNED",
+   "chapter": 1
+  },
+  "homestead.js:goatTalk|her()": {
+   "name": "GOAT",
+   "event": "AS HER",
+   "chapter": 1
+  },
+  "homestead.js:goatTalk|f.pen < 2": {
+   "name": "GOAT",
+   "event": "TIED",
+   "chapter": 1
+  },
+  "homestead.js:goatTalk|f.pen === 2": {
+   "name": "GOAT",
+   "event": "UNTIE",
+   "chapter": 1
+  },
+  "homestead.js:goatTalk|f.pen === 3": {
+   "name": "GOAT",
+   "event": "FOLLOWING",
+   "chapter": 1
+  },
+  "homestead.js:goatTalk|ELSE": {
+   "name": "GOAT",
+   "event": "IN THE PEN",
+   "chapter": 1
+  },
+  "homestead.js:hopScene|": {
+   "name": "GOATS HOP",
+   "event": "INTO THE PEN",
+   "chapter": 1
+  },
+  "homestead.js:thicket|!her()": {
+   "name": "THICKET",
+   "event": "AS NOAH",
+   "chapter": 1
+  },
+  "homestead.js:thicket|f.pen !== 4": {
+   "name": "THICKET",
+   "event": "LOOK",
+   "chapter": 1
+  },
+  "homestead.js:thicket|f.thorn": {
+   "name": "THICKET",
+   "event": "ARMS FULL",
+   "chapter": 1
+  },
+  "homestead.js:thicket|first('cut')": {
+   "name": "THICKET",
+   "event": "FIRST CUT",
+   "chapter": 1
+  },
+  "homestead.js:wallAsHer|f.pen !== 4": {
+   "name": "GOAT PEN",
+   "event": "AS HER",
+   "chapter": 1
+  },
+  "homestead.js:wallAsHer|!f.thorn": {
+   "name": "GOAT PEN",
+   "event": "NO THORNS",
+   "chapter": 1
+  },
+  "homestead.js:wallAsHer|f.thorned < 2": {
+   "name": "GOAT PEN",
+   "event": "FIRST THORNS",
+   "chapter": 1
+  },
+  "homestead.js:thornScene|": {
+   "name": "THORNS HOLD",
+   "event": "FOOD IS HERS",
+   "chapter": 1
+  },
+  "homestead.js:basket|!her() || !f.food": {
+   "name": "BASKETS",
+   "event": "LOOK",
+   "chapter": 1
+  },
+  "homestead.js:basket|f.stores >= CAP": {
+   "name": "BASKETS",
+   "event": "ENOUGH FOR NOW",
+   "chapter": 1
+  },
+  "homestead.js:basket|f.hand": {
+   "name": "BASKETS",
+   "event": "HANDS FULL",
+   "chapter": 1
+  },
+  "homestead.js:basket|first('grain')": {
+   "name": "BASKETS",
+   "event": "FIRST GRAIN",
+   "chapter": 1
+  },
+  "homestead.js:quern|!her()": {
+   "name": "GRINDING STONE",
+   "event": "AS NOAH",
+   "chapter": 1
+  },
+  "homestead.js:quern|!f.food": {
+   "name": "GRINDING STONE",
+   "event": "LOOK",
+   "chapter": 1
+  },
+  "homestead.js:quern|!f.hand": {
+   "name": "GRINDING STONE",
+   "event": "NO GRAIN",
+   "chapter": 1
+  },
+  "homestead.js:quern|f.hand !== 'basket'": {
+   "name": "GRINDING STONE",
+   "event": "ALREADY GROUND",
+   "chapter": 1
+  },
+  "homestead.js:quern|first('grind')": {
+   "name": "GRINDING STONE",
+   "event": "FIRST GRIND",
+   "chapter": 1
+  },
+  "homestead.js:trough|!her() || !f.food": {
+   "name": "TROUGH",
+   "event": "LOOK",
+   "chapter": 1
+  },
+  "homestead.js:trough|f.hand === 'basket'": {
+   "name": "TROUGH",
+   "event": "WHOLE GRAIN",
+   "chapter": 1
+  },
+  "homestead.js:trough|!f.hand": {
+   "name": "TROUGH",
+   "event": "NOTHING YET",
+   "chapter": 1
+  },
+  "homestead.js:trough|f.hand !== 'flour'": {
+   "name": "TROUGH",
+   "event": "ALREADY KNEADED",
+   "chapter": 1
+  },
+  "homestead.js:trough|first('knead')": {
+   "name": "TROUGH",
+   "event": "FIRST KNEAD",
+   "chapter": 1
+  },
+  "homestead.js:hearth|!her()": {
+   "name": "HEARTH",
+   "event": "AS NOAH",
+   "chapter": 1
+  },
+  "homestead.js:hearth|f.hand !== 'dough' || f.brand": {
+   "name": "HEARTH",
+   "event": "LOOK",
+   "chapter": 1
+  },
+  "homestead.js:hearth|first('brand')": {
+   "name": "HEARTH",
+   "event": "FIRST LIGHT",
+   "chapter": 1
+  },
+  "homestead.js:oven|!her()": {
+   "name": "OVEN",
+   "event": "AS NOAH",
+   "chapter": 1
+  },
+  "homestead.js:oven|!f.food": {
+   "name": "OVEN",
+   "event": "LOOK",
+   "chapter": 1
+  },
+  "homestead.js:oven|f.hand === 'bread'": {
+   "name": "OVEN",
+   "event": "ALREADY BAKED",
+   "chapter": 1
+  },
+  "homestead.js:oven|f.hand !== 'dough'": {
+   "name": "OVEN",
+   "event": "NO DOUGH",
+   "chapter": 1
+  },
+  "homestead.js:oven|!f.brand": {
+   "name": "OVEN",
+   "event": "COLD",
+   "chapter": 1
+  },
+  "homestead.js:oven|first('fire')": {
+   "name": "OVEN",
+   "event": "FIRST FIRE",
+   "chapter": 1
+  },
+  "homestead.js:oven|!pressed": {
+   "name": "OVEN",
+   "event": "FIRE WENT OUT",
+   "chapter": 1
+  },
+  "homestead.js:oven|t < FLAMES": {
+   "name": "OVEN",
+   "event": "TOO SOON",
+   "chapter": 1
+  },
+  "homestead.js:oven|first('dark')": {
+   "name": "OVEN",
+   "event": "FIRST DARK LOAF",
+   "chapter": 1
+  },
+  "homestead.js:oven|t < GLOW": {
+   "name": "OVEN",
+   "event": "AT THE GLOW",
+   "chapter": 1
+  },
+  "homestead.js:oven|ELSE": {
+   "name": "OVEN",
+   "event": "A LITTLE LATE",
+   "chapter": 1
+  },
+  "homestead.js:jars|!her()": {
+   "name": "STORE JARS",
+   "event": "AS NOAH",
+   "chapter": 1
+  },
+  "homestead.js:jars|f.hand !== 'bread' && f.stores >= CAP": {
+   "name": "STORE JARS",
+   "event": "EIGHT SEALED",
+   "chapter": 1
+  },
+  "homestead.js:jars|f.hand !== 'bread'": {
+   "name": "STORE JARS",
+   "event": "LOOK",
+   "chapter": 1
+  },
+  "homestead.js:jars|first('keep')": {
+   "name": "STORE JARS",
+   "event": "FIRST LOAD",
+   "chapter": 1
+  },
+  "homestead.js:takeOver|": {
+   "name": "DAUGHTERS-IN-LAW",
+   "event": "TAKE OVER",
+   "chapter": 1
+  },
+  "homestead.js:hurdle|her()": {
+   "name": "HURDLE",
+   "event": "AS HER",
+   "chapter": 1
+  },
+  "homestead.js:hurdle|ELSE": {
+   "name": "HURDLE",
+   "event": "AS NOAH",
+   "chapter": 1
+  },
+  "homestead.js:wifeAtHome|!f.pen": {
+   "name": "WIFE",
+   "event": "THE GOATS",
+   "chapter": 1
+  },
+  "homestead.js:wifeAtHome|f.pen === 1": {
+   "name": "WIFE",
+   "event": "WALL NOT UP",
+   "chapter": 1
+  },
+  "homestead.js:wifeAtHome|f.pen === 2": {
+   "name": "WIFE",
+   "event": "FETCH THE GOATS",
+   "chapter": 1
+  },
+  "homestead.js:wifeAtHome|f.pen === 3": {
+   "name": "WIFE",
+   "event": "GOATS FOLLOWING",
+   "chapter": 1
+  },
+  "homestead.js:wifeAtHome|ELSE": {
+   "name": "WIFE",
+   "event": "SWAP TO HER",
+   "chapter": 1
+  },
+  "homestead.js:noahAtHome|f.pen === 4": {
+   "name": "NOAH",
+   "event": "IN THE GAP",
+   "chapter": 1
+  },
+  "homestead.js:noahAtHome|": {
+   "name": "NOAH",
+   "event": "SWAP TO HIM",
+   "chapter": 1
+  },
+  "homestead.js:shemwHome|f.food === 2": {
+   "name": "SHEM'S WIFE",
+   "event": "GRINDING",
+   "chapter": 1
+  },
+  "homestead.js:shemwHome|f.pen >= 4": {
+   "name": "SHEM'S WIFE",
+   "event": "AFTER THE HOP",
+   "chapter": 1
+  },
+  "homestead.js:hamwHome|f.food === 2": {
+   "name": "HAM'S WIFE",
+   "event": "KNEADING",
+   "chapter": 1
+  },
+  "homestead.js:hamwHome|f.pen >= 4": {
+   "name": "HAM'S WIFE",
+   "event": "AFTER THE HOP",
+   "chapter": 1
+  },
+  "homestead.js:hamwHome|f.helpers": {
+   "name": "HAM'S WIFE",
+   "event": "CARRYING STONES",
+   "chapter": 1
+  },
+  "homestead.js:hamwHome|f.pen === 2 || f.pen === 3": {
+   "name": "HAM'S WIFE",
+   "event": "GOATS TIED",
+   "chapter": 1
+  },
+  "homestead.js:japhwHome|f.food === 2": {
+   "name": "JAPHETH'S WIFE",
+   "event": "BAKING",
+   "chapter": 1
+  },
+  "homestead.js:japhwHome|her()": {
+   "name": "JAPHETH'S WIFE",
+   "event": "AS HER",
+   "chapter": 1
+  },
+  "homestead.js:eweAsHer|": {
+   "name": "EWE",
+   "event": "AS HER",
+   "chapter": 1
+  },
+  "homestead.js:file:homestead|": {
+   "name": "HER LAND",
+   "event": "WELL, TENT, ALTAR",
+   "chapter": 1
+  },
+  "ch2.js:whetstone|f.edge >= EDGE": {
+   "name": "WHETSTONE",
+   "event": "ALREADY SHARP",
+   "chapter": 1,
+   "sprites": [
+    "tile:q"
    ]
   }
  }
