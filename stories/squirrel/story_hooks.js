@@ -13,7 +13,7 @@
   S.saveKey = 'squirrel-lab-save-v1';
   R.maxHp = () => 10;
 
-  /* ---- the look: black and white by default. The player can change it with TWEAK on the menu page. ---- */
+  /* ---- the look: black and white by default. It can be changed in the Dev Room's Story Editor. ---- */
   S.defaultFilter = 'noir';
 
   /* ---- rain, over the world and the title ---- */

@@ -43,7 +43,10 @@
   const PATCH = /^\+[0-9a-z]{1,6}\.[0-9a-z]{1,8}\|((\d{1,3},\d{1,3},[0-9a-f.])(;\d{1,3},\d{1,3},[0-9a-f.])*)?$/;
   G.validPatch = (key, v) => /^person\//.test(key) && typeof v === 'string' && v.length <= 8000 && PATCH.test(v);
   G.isPatch = v => typeof v === 'string' && v.charAt(0) === '+';
-  G.validPic = (key, v) => /^template\//.test(key) ? /^-?\d{1,3}$/.test(v) : (G.validRows(v) || G.validLink(key, v) || G.validPatch(key, v));
+  /* STORY SETTINGS live in the same store under story/<id>/name, /desc and /filter (the Story Editor in the Dev Room writes them).
+     name: up to 40 plain characters. desc: up to 1200. filter: none, noir, hard, sepia, green, cyan, or custom:#shadow,#light,contrast. */
+  G.validStory = (k, v) => { const f = (/^story\/[a-z0-9_]+\/(name|desc|filter)$/.exec(k) || [])[1]; return typeof v === 'string' && (f === 'name' ? /^[^<>\x00-\x1f\x7f-\uffff]{1,40}$/.test(v) : f === 'desc' ? /^[^<>\x00-\x1f\x7f-\uffff]{1,1200}$/.test(v) : f === 'filter' ? /^(none|noir|hard|sepia|green|cyan|custom:#[0-9a-f]{6},#[0-9a-f]{6},(0|1|0?\.\d{1,2}))$/.test(v) : false); };
+  G.validPic = (key, v) => /^story\//.test(key) ? G.validStory(key, v) : /^template\//.test(key) ? /^-?\d{1,3}$/.test(v) : (G.validRows(v) || G.validLink(key, v) || G.validPatch(key, v));
   /* one step along a link: where does this picture's value come from? (null when it is its own rows) */
   function hop(k) {
     const m = /^person\/([^/]+?)(\/(?:run|idle|sit|hit))?\/(down|up|left|right)\/([0-2])$/.exec(k);

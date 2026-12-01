@@ -78,12 +78,21 @@ write a link or a short pointer instead.
 | Templates (the person template's parts, add-ons) | `src/templates.js` | "Templates: the plan" and "Templates: what exists" |
 | Hand-drawn pictures (names, text format, what replaces what) | `src/sprites.js`, data in `art/drawn.js` | "Hand-drawn sprites" |
 | The sprite painter (the editor) and its Templates screen | `stories/devroom/editor.js`, `stories/devroom/tune.js` | "Hand-drawn sprites", "Templates: what exists" |
-| Color filters | `src/filters.js` | "Decision log", 2026-11-28 |
+| Color filters (the presets and how a story's setting picks one) | `src/filters.js` | "The Story Editor" |
+| Story name, description and color look | records `story/<id>/name`, `/desc`, `/filter` in `art/drawn.js`; editor `stories/devroom/storyed.js`; format `G.validStory` in `src/sprites.js` | "The Story Editor" |
 | The 16 colors | `src/palette.js` | `README.md` |
 | What a story may hook into | top of each `story_hooks.js` | "Engine and story stay separate" |
 | Who is touching what | `WORKING_ON.md` | `WORKFLOW.md` |
 
 `tools/check_menu.js` checks that the menu list in code and the list below say the same thing. `tools/check_sprites.js` checks `art/drawn.js` (links end at real pictures, no loops) and that every page loads it.
+
+## The Story Editor
+
+Where: the **story desk** in the Dev Room clubhouse (an open book on a desk; claim it like any station). `stories/devroom/storyed.js`. Pick a story, then:
+- **NAME**: shown on the menu page (up to 40 plain characters). **ABOUT**: the description on the menu page (up to 1200). Clearing either puts back the words written in `index.html`.
+- **LOOK**: the color filter laid over the finished game: original colors, a preset, or **custom** (shadow color, light color, contrast, with a live strip of the 16 colors). **BACK TO CODE DEFAULT** removes the setting, and the story's own `G.story.defaultFilter` applies again. This **replaces** the old TWEAK button: a look is the story's, for everyone, not a per-phone choice.
+- Saved like a drawing: each setting is one record `story/<id>/name`, `/desc` or `/filter` in the shared store (it appears everywhere at once), and `node tools/pull_sprites.js` makes it permanent in `art/drawn.js`. The menu page and every story read `art/drawn.js`.
+- Planned next, in this order (asked and agreed with Tyler, 2026-11-30): a **prompt box** (a note to Claude, saved in the shared room per story and read at "go", marked done with a note) and a **dialog editor** (edits saved as **overrides**: a line is changed by a saved record the story checks first, and clearing it brings the code's original back; the code is never rewritten from the editor).
 
 ## The pause menu
 
@@ -344,3 +353,4 @@ Start of every session: pull `main`, then read this file.
 - 2026-11-30: Run pace and clickable menus (Tyler). Run is now 5/3 of the walk (six frames a tile, was five): Tyler asked for about 1.6 times, and six frames is the nearest whole number. All list menus can be tapped, dragged to scroll, and wheel-scrolled. See "Walking and running" and "The pause menu".
 - 2026-11-30: Templates stage 6 (Tyler). New world templates `furniture`, `building` and `plant` (`src/template_props.js`), shown in a Dev Room yard behind the clubhouse door (the door now opens). Template size and footprint may be functions of the design. See "World templates".
 - 2026-11-30: Painter **ALL STORIES** header (Tyler): one list of every story's pictures, split by the same type filter as a story. See "The story bar".
+- 2026-11-30: **Story Editor** (Tyler). New Dev Room tool, the story desk: edit each story's name, description and color look. The look replaces TWEAK on the menu page (shared per story, not per phone); name and description now come from `art/drawn.js` on the menu page. Settings are `story/<id>/...` records in the same shared store as drawings. Planned next: a prompt box (saved in the room, read at "go") and a dialog editor (saved overrides). See "The Story Editor".
