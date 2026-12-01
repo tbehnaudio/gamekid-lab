@@ -399,6 +399,7 @@
 
   /* G.previewUI(id): draws the real box(es) of box id's screen with sample words, for the Menu Editor's live preview. Nothing in the game changes. */
   const SAMPLE_LISTS = { pause: ['GOAL', 'JOURNAL', 'BAG', 'SAVE', 'SOUND ON', 'STORY MENU', 'CLOSE'], journal: ['FIRST DAY', 'THE FENCE', 'A NEW FRIEND', 'BACK'], bag: ['APPLE x2', 'SPOON', 'BACK'], askleave: ['STAY HERE', 'STORY MENU'] };
+  G.SAMPLE_LISTS = SAMPLE_LISTS;
   G.previewUI = function (id) {
     const def = G.UI.DEFS[id]; if (!def) return;
     const keep = { dlg: G.dlg, listUI: G.listUI, panelUI: G.panelUI, toastUI: G.toastUI, btl: G.btl };

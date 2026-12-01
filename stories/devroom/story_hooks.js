@@ -93,7 +93,8 @@
     /* who holds which station: a small flag over it */
     Object.keys(G.STATIONS).forEach(id => {
       const w = R.claimOf(id); if (!w) return;
-      const ob = G.npcs && G.npcs.find(e => e.id === G.STATIONS[id].obj); if (!ob || ob.hidden || ob.map !== G.mapId) return;
+      const st = G.STATIONS[id], ob = st.tile ? { tx: st.tile[0], ty: st.tile[1] } : G.npcs && G.npcs.find(e => e.id === st.obj);
+      if (!ob || ob.hidden || (!st.tile && ob.map !== G.mapId)) return;
       const sx = ob.tx * 16 - cam.x, sy = ob.ty * 16 - cam.y;
       const label = (w === me ? 'YOU' : w), bw = label.length * 6 + 3;
       G.rect(sx, sy - 10, bw, 9, w === me ? C.EM : C.AM); G.text(label, sx + 2, sy - 9, C.IN);

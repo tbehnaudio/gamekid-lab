@@ -66,7 +66,7 @@
 
   /* ---- the boxes a story's own lists use. G.ask(items, { ui: id }) takes its place, width and colours from here (one place, so the Menu Editor sees every story's lists). ---- */
   const MENU = (id, group, label, x, y, w, h, sample) => UI.def(id, { label, group, x, y, w, h, sample });
-  MENU('title', 'WORLD', 'TITLE MENU', 44, 96, 72, 38, ['CONTINUE', 'NEW GAME']);
+  MENU('title', 'TITLE SCREEN', 'TITLE MENU', 44, 96, 72, 38, ['CONTINUE', 'NEW GAME']);
   MENU('ch1', 'CHILI MENUS', 'ASK TO JUDGE', 70, 4, 86, 38, ['ASK TO JUDGE', 'START JUDGING', 'LEAVE']);
   MENU('ch2', 'CHILI MENUS', 'CAST CHOICES', 60, 4, 96, 38, ['LOOK', 'ADD SOMETHING', 'LEAVE']);
   MENU('ch3', 'CHILI MENUS', 'BEGIN THE TAS', 56, 4, 100, 28, ['BEGIN THE TASTING', 'NOT YET']);
