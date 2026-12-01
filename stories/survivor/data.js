@@ -34,7 +34,7 @@
   };
 
   /* ---------------- tiles ---------------- */
-  G.SOLID = new Set('#tbBOmPwvWrHfMFXS'.split(''));
+  G.SOLID = new Set('#tbBOmPwvWrHfMFXSLRKDVA'.split('').concat(['vs', 'vw', 've']));
   G.ENCOUNTER = new Set();
 
   /* The backpack, worn: a named add-on on the shared person template, so anyone can wear one. All of it shows from
@@ -56,7 +56,7 @@
   function ring(m, w, h) { fill(m, 0, 0, w, 1, '#'); fill(m, 0, h - 1, w, 1, '#'); fill(m, 0, 0, 1, h, '#'); fill(m, w - 1, 0, 1, h, '#'); }
 
   /* ---- angles: a tile cut corner to corner, half one ground and half another (G.angleTile in src/gfx.js) ---- */
-  const RIM = { '#': C.IN, w: C.CR, W: C.SK, r: C.IN };          // the line drawn along a cut into this ground
+  const RIM = { '#': C.IN, w: C.CR, L: C.SK, W: C.TL, r: C.IN };          // the line drawn along a cut into this ground
   const PLAIN = 'sgpeqy';                                        // open ground (q marsh and y flower meadow are out on the big island)
   function half(m, x, y, b, corner) {                            // the tile keeps its ground; the half nearest that corner becomes b
     const a = m[y] && m[y][x];
@@ -204,7 +204,8 @@
   const ISLAND = G.ISLAND = {
     where: (map, x, y) => ({ map, x, y }),
     rooms: p => (G.maps[p.map] ? [[p.map, p.x, p.y]] : []),
-    PLAIN, half, lay, way
+    PLAIN, half, lay, way,
+    kinds: KIND, things: () => crew.things                       // what the crew has placed (world.js lays it in new rooms)
   };
   const layAt = (p, item) => ISLAND.rooms(p).forEach(r => lay(r[0], r[1], r[2], item));
   const liftAt = p => ISLAND.rooms(p).forEach(r => lift(r[0], r[1], r[2]));
@@ -224,7 +225,7 @@
     if (f.packAt && f.packAt.map !== 'world' && !(M[f.packAt.map] && PLAIN.includes(M[f.packAt.map].t[f.packAt.y][f.packAt.x]))) f.packAt = null;
     if (f.packAt) layAt(f.packAt, 'pack');
     if (f.matAt) lay('camp', f.matAt.x, f.matAt.y, 'mat');
-    crew.things.forEach(c => { if (KIND[c.kind] && M[c.map] && M[c.map].t[c.y]) lay(c.map, c.x, c.y, c.kind); });   // what the crew has placed
+    crew.things.forEach(c => { if (KIND[c.kind]) layAt(c, c.kind); });   // what the crew has placed, in the hand-made rooms or out on the island
     wear();
   };
 
@@ -239,7 +240,7 @@
     try { const c = JSON.parse(localStorage.getItem(CREW_KEY) || 'null'); crew = (c && Array.isArray(c.things)) ? c : { things: [] }; } catch (e) { crew = { things: [] }; }
   }
   function crewSave() { try { localStorage.setItem(CREW_KEY, JSON.stringify(crew)); } catch (e) { /* no storage: nothing to share */ } if (chan) chan.postMessage({ t: 'crew', crew }); }
-  const crewAt = (map, x, y) => crew.things.find(c => c.map === map && c.x === x && c.y === y);
+  const crewAt = (map, x, y) => { const p = ISLAND.where(map, x, y); return crew.things.find(c => same(c, p)); };
   const hidden = c => c && c.holds && !c.found;
   crewLoad();
   if (chan) chan.onmessage = e => {
@@ -249,13 +250,15 @@
       if (G.maps && G.S) G.syncIsland();
     }
     else if (d.t === 'hello') lastSent = '';                     // a crew view has just opened: tell it where the hero is
+    else if (d.t === 'goto' && ISLAND.go) ISLAND.go(d.to);       // the host moves the player: to camp, or out to the big island
   };
   G.overlays.push(function tellCrew() {                          // draws nothing: it reports the hero's place whenever it changes
     if (G.state.scene !== 'world' || !G.player || !G.map || !G.S) return;
     if (G.wokeOnMat) { G.wokeOnMat = false; G.toast('YOU WAKE ON YOUR MAT'); }
     if (!chan) return;
     const P = G.player, f = F();
-    const msg = { t: 'pos', who: 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt };
+    const out = G.map.world ? { x: G.map.world.x0 + P.tx + P.mx, y: G.map.world.y0 + P.ty + P.my } : null;   // out on the big island: the place in whole-island tiles
+    const msg = { t: 'pos', who: 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt };
     const key = JSON.stringify(msg); if (key === lastSent) return;
     lastSent = key; msg.at = Date.now(); chan.postMessage(msg);
     try { localStorage.setItem('survivor-presence', JSON.stringify(msg)); } catch (e) { /* fine */ }
@@ -414,7 +417,7 @@
 
   /* ---------------- what each kind of thing does when you face it and press the button ---------------- */
   const USE = {
-    b: (x, y) => search(x, y, 'RUSTLE', () => say(['Just leaves.', 'A lizard runs out. Nothing else.', 'Leaves, and one annoyed beetle.'][(x + y) % 3])),   // the crew may have hidden something in any bush
+    b: (x, y) => search(x, y, 'RUSTLE', () => say(['Just leaves. It is a vau, the beach hibiscus.', 'A lizard runs out. Nothing else.', 'Leaves, and one annoyed beetle.'][(x + y) % 3])),   // the crew may have hidden something in any bush
     B: (x, y) => work(x, y, 3, 'RUSTLE', async () => {
       F().opening = true; G.syncIsland(); G.audio.sfx('door');
       await say('The branches give way. There is a gap!');
@@ -448,9 +451,14 @@
     H: () => say(G.map.world ? 'A hut. Nobody is home.' : 'The shelter. Bamboo and palm. With more bamboo you could build a cot. Not built yet.'),
     f: () => say('The fire. Somebody has to keep it going.'),
     F: () => say('The tribe flag.'),
-    t: () => say('A tall tree. Too thick to shake.'),
+    t: () => say('A dakua, the Fiji kauri. Too thick to shake.'),
+    D: () => say('Mangrove: dogo and tiri, with their roots in the sea.'),
+    V: () => say('A vadra, the screw pine. Its leaves are woven into mats.'),
+    A: () => say('A balabala. A tree fern, taller than you.'),
     w: () => say('The sea. Swimming and diving are not built yet.'),
     v: () => say('The sea. Swimming and diving are not built yet.'),
+    L: () => say('The lagoon. Too deep to wade. Swimming is not built yet.'),
+    R: () => say('Reef. Coral, just under the water.'),
     W: () => say('The sea. Swimming and diving are not built yet.'),
     r: () => say(G.map.world ? 'Rock. Warm from the sun.' : 'The rocks. There may be a way across. Not built yet.'),
     X: async () => { await say('An old carved stone, taller than you.'); await say('This is the middle of the island.'); G.unlock('stone'); },
@@ -494,7 +502,7 @@
     { id: 'gap', title: 'The gap', text: 'A secret way through the bushes into a room of jungle nobody told you about. The island is made of rooms, and some of them have to be found.' },
     { id: 'tree', title: 'The old tree', text: 'It took three shakes. Finding is meant to take effort and time, and to be seen by anyone standing near. Nothing is ever found by bumping into it.' },
     { id: 'idol', title: 'The idol', text: 'A hidden immunity idol. In the real game production hides it on the map and chooses the rule for finding it, and the rule can be different every time.' },
-    { id: 'island', title: 'The island', text: 'West along the beach the shore opens out and you can simply keep walking. The whole island is there, drawn from a chart of a real one. It takes minutes to cross and much longer to walk round. ISLAND MAP in the menu shows where you are.' },
+    { id: 'island', title: 'The island', text: 'West along the beach the shore opens out and you can simply keep walking. The whole island is there, drawn from a chart of a real one. It takes minutes to cross and much longer to walk round. ISLAND MAP in the menu shows where you are. The plants are the island\'s own: coconut palms and vadra on the sand, vau bushes, mangroves in the shallows, bitu bamboo, tree ferns and the great dakua inland.' },
     { id: 'stone', title: 'The standing stone', text: 'The middle of the island. In the real game, places like this are where production can hide things, start a challenge, or call everybody together.' },
     { id: 'mat', title: 'The sleeping mat', text: 'Yours, laid where you chose in camp. You wake on it when you come back. In the real game it is where your character appears when you join, and the crew can see every mat.' },
     { id: 'pack', title: 'The backpack', text: 'It is a thing in the world, not a menu. You wear it on your back. Set it down and it stays there. What you find only goes in if it is with you. In the real game somebody else could look inside.' }

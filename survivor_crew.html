@@ -32,7 +32,10 @@
   #gamewrap { width: clamp(330px, 31vw, 470px); flex: none; display: flex; flex-direction: column; background: #231f45; border-right: 1px solid #000; }
   #gamewrap iframe { flex: 1; min-height: 0; width: 100%; border: 0; display: block; background: #231f45; }
   .side { font-size: 12px; font-weight: 600; letter-spacing: .02em; padding: 5px 10px; flex: none; }
-  #gamewrap .side { background: #17142f; color: #c9c4ea; }
+  #gamewrap .side { background: #17142f; color: #c9c4ea; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  #go { font-weight: 400; display: flex; align-items: center; gap: 6px; }
+  #go button { border: 1px solid #5b55a0; background: #2f2a5e; color: #fff; border-radius: 8px; min-height: 28px; padding: 0 10px; font-size: 12px; }
+  #rooms button.on { background: var(--blue); color: #fff; }
   main[data-show=game] #gamewrap { width: auto; flex: 1; border-right: 0; }
   main[data-show=game] #mapwrap, main[data-show=game] #panel { display: none; }
   main[data-show=crew] #gamewrap { position: absolute; left: -200vw; top: 0; height: 100%; }
@@ -122,7 +125,7 @@
 </header>
 <main data-show="both">
   <section id="gamewrap" aria-label="The game">
-    <div class="side">THE GAME &middot; what a player sees</div>
+    <div class="side">THE GAME &middot; what a player sees<span id="go">Host: put the player at <button type="button" data-go="camp">Camp</button><button type="button" data-go="island">Big island</button></span></div>
     <iframe id="game" src="survivor.html" title="Survivor: Test Island, the game"></iframe>
   </section>
   <section id="mapwrap" aria-label="Map of the island">

@@ -89,13 +89,16 @@
   function ground(gx, gy) {
     const sp = special(gx, gy); if (sp) return sp;
     const land = shoreValue(gx, gy);
-    if (land < 0.30) return 'W';
+    if (land < 0.13) return 'W';
+    if (land < 0.17) return noise(gx / 4, gy / 4, 14) > 0.42 ? 'K' : 'W';       // breakers along the outer edge of the reef
+    if (land < 0.36) return noise(gx / 4, gy / 4, 13) > 0.7 ? 'R' : 'L';        // the lagoon, with reef in patches
+    if (land >= 0.43 && land < 0.57 && noise(gx / 16, gy / 16, 15) > 0.64) return 'D';   // mangroves hold some stretches of shore
     if (land < 0.50) return 'w';
     if (land < 0.54) return 'e';
     const h = hash(gx, gy, 9);
     if (land < 0.80) {                            // the beach: a wide strip of sand, palms, a few rocks
       if (noise(gx / 5, gy / 5, 7) > 0.8 && h < 0.5) return 'r';
-      return h > 0.965 ? 'P' : 's';
+      return h > 0.965 ? 'P' : h > 0.953 ? 'V' : 's';                           // coconut palms and pandanus
     }
     const cx = Math.floor(gx / K), cy = Math.floor(gy / K), here = sq(cx, cy), track = trackDist(gx, gy);
     if (here === 'x') { const ox = gx - cx * K - (K >> 1), oy = gy - cy * K - (K >> 1), d = Math.hypot(ox, oy); if (!ox && !oy) return 'X'; if (d < 6) return (d > 4.4 && d < 5.4 && h < 0.6) ? 'r' : 'p'; }
@@ -111,28 +114,33 @@
     if (track > 3 && noise(gx / 8, gy / 8, 4) + (noise(gx / 3, gy / 3, 5) - 0.5) * 0.2 > 0.68) return '#';
     if (h < 0.06) return 't';
     if (h < 0.10) return 'b';
+    if (h < 0.118) return 'A';
     if (h < 0.4 && noise(gx / 10, gy / 10, 6) > 0.78) return 'm';
     return 'g';
   }
 
   /* ---------------- rooms cut from the island ---------------- */
   const idOf = (cx, cy) => 'w' + cx + '_' + cy;
-  const RANK = { W: 0, w: 1, e: 2, s: 3, '#': 3.5 };          // which ground cuts into which on a slant: sea into shore, shore into grass, thick jungle into open grass
+  const RANK = { W: 0, K: 0, L: 0.5, R: 0.5, w: 1, e: 2, s: 3, '#': 3.5 };          // which ground cuts into which on a slant: sea into shore, shore into grass, thick jungle into open grass
   const rank = t => (RANK[t] == null ? 4 : RANK[t]);
-  function build(cx, cy) {
+  /* work out one room of the island. It is not put in the game here, so the crew view can use it for its map too. */
+  function make(cx, cy) {
     const x0 = cx * CS - MG, y0 = cy * CS - MG, raw = [];
     for (let y = -1; y <= RS; y++) { const row = []; for (let x = -1; x <= RS; x++) row.push(ground(x0 + x, y0 + y)); raw.push(row); }
     const at = (x, y) => raw[y + 1][x + 1], m = [];
     for (let y = 0; y < RS; y++) { const row = []; for (let x = 0; x < RS; x++) row.push(at(x, y)); m.push(row); }
     /* the shore, and the edge of the thick jungle, run on a slant wherever they turn a corner; a level shore gets a line of foam */
     for (let y = 0; y < RS; y++) for (let x = 0; x < RS; x++) {
-      const a = at(x, y); if (!'wesgqy'.includes(a)) continue;
+      const a = at(x, y); if (!'LwesgqyR'.includes(a)) continue;
       const n = at(x, y - 1), s = at(x, y + 1), w = at(x - 1, y), e = at(x + 1, y), ra = rank(a);
-      const cut = [['ne', n, e, s, w], ['nw', n, w, s, e], ['se', s, e, n, w], ['sw', s, w, n, e]].find(q => q[1] === q[2] && rank(q[1]) < ra && q[3] !== q[1] && q[4] !== q[1]);
+      const cut = a === 'R' ? null : [['ne', n, e, s, w], ['nw', n, w, s, e], ['se', s, e, n, w], ['sw', s, w, n, e]].find(q => q[1] === q[2] && 'WLwes#'.includes(q[1]) && rank(q[1]) < ra && q[3] !== q[1] && q[4] !== q[1]);
       if (cut) I.half(m, x, y, cut[1], cut[0]);
-      else if (a === 'w' && n === 'e') m[y][x] = 'v';
+      else if (a === 'w') { const side = n === 'e' ? 'v' : s === 'e' ? 'vs' : w === 'e' ? 'vw' : e === 'e' ? 've' : null; if (side) m[y][x] = side; }   // foam where the shallows meet the wet sand
     }
-    const id = idOf(cx, cy), room = { id, w: RS, h: RS, t: m, name: 'THE ISLAND', music: 'island', world: { cx, cy, x0, y0 } };
+    return { id: idOf(cx, cy), w: RS, h: RS, t: m, name: 'THE ISLAND', music: 'island', world: { cx, cy, x0, y0 } };
+  }
+  function build(cx, cy) {
+    const room = make(cx, cy), id = room.id, x0 = room.world.x0, y0 = room.world.y0;
     G.maps[id] = room;
     const ways = [];
     for (let y = 0; y < RS; y++) for (let x = 0; x < RS; x++) if (isGate(x0 + x, y0 + y)) ways.push(I.way(x, y, 'beach', 1, 5 + (y0 + y - GATE.y), 'right'));
@@ -143,6 +151,7 @@
       (f.ground || []).forEach(g => { if (g.map === 'world') put(room, g.x, g.y, g.item); });
       if (f.packAt && f.packAt.map === 'world') put(room, f.packAt.x, f.packAt.y, 'pack');
     }
+    I.things().forEach(c => { if (c.map === 'world' && I.kinds[c.kind]) put(room, c.x, c.y, c.kind); });   // what the crew has placed out here
     return room;
   }
   function put(room, gx, gy, item) { const x = gx - room.world.x0, y = gy - room.world.y0; if (x >= 0 && y >= 0 && x < RS && y < RS) I.lay(room.id, x, y, item); }
@@ -201,6 +210,16 @@
   G.islandScale = { K, CS, MG, across: CW * K, down: CH * K };
   G.islandRoomAt = (gx, gy) => { const r = roomFor(gx, gy); ensure(r.cx, r.cy); return r; };   // the room and tile for a place (tools and tests)
   G.islandGate = () => GATE;
+  G.islandMake = make;                             // one room of the island, by block number, for the crew's map
+  G.islandChart = CHART;
+  /* the host moves the player without the walk: out to the island's shore by the signpost, or back to camp */
+  I.go = function (to) {
+    if (G.state.scene !== 'world' || G.busy || !G.map) return;
+    if (to === 'island') { const e = entry(); ensure(e.cx, e.cy); G.loadMap(e.id, e.x, e.y, 'left'); zone = null; I.step(); }
+    else if (to && typeof to === 'object') { const r = roomFor(to.x, to.y); ensure(r.cx, r.cy); if (!G.SOLID.has(G.maps[r.id].t[r.y][r.x])) { G.loadMap(r.id, r.x, r.y, 'down'); zone = null; I.step(); } }
+    else G.loadMap('camp', 10, 10, 'down');
+    G.audio.sfx('move'); G.toast(to === 'camp' ? 'THE HOST BRINGS YOU TO CAMP' : 'THE HOST MOVES YOU');
+  };
 
   /* the hand-made beach gets a way out at its west end */
   const buildWas = G.buildMaps;
