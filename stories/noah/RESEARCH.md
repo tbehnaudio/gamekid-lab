@@ -266,11 +266,29 @@ Baptist sermons on 6:13-22 read for emphasis only, not quoted ([Gold Country Bap
   carrying on with ordinary life, unaware until the flood came (Matthew 24:38-39). 1 Peter 3:20 calls them
   disobedient while God waited patiently as the ark was built. God shuts the door (7:16).
 - **So:** "they did not believe him and laughed" is a fair reading between the lines, not a statement of the text.
-- **Decision (Tom):** onlookers are in Chapter 2, lightly, as adaptation. Their lines carry no verse reference.
+- **Decision (Tom):** onlookers are in Chapter 2, lightly, as adaptation. Scoffing lines carry no verse reference.
+  The traveller hurrying to a wedding does carry one (Matt 24:38), because that picture is in the text.
 
 Sources: [Sanhedrin 108b, English](https://relrace.univ-lemans.fr/items/show/113);
 [Jewish Encyclopedia, Noah](https://www.jewishencyclopedia.com/articles/11571);
 [cross references for Genesis 7:7](https://bible.knowing-jesus.com/Genesis/7/7/cross-references/type/nasb).
+
+### 10c. Scripture behind the dialogue (Chapter 2, first slice)
+
+Same rule as section 9: the line is our wording, and the reference names where it grew from.
+
+| Reference | What it says | Where the game uses it |
+|---|---|---|
+| Gen 6:14 | Make an ark of gopher wood, with rooms, and cover it inside and out with pitch. | Noah at the table ("a great chest of wood", "rooms like nests", "pitch inside and out"); the gopher trees; the pitch seep; "Next, the wood." |
+| Gen 6:15 | The size: 300 cubits long, 50 wide, 30 high. | The sizes at the table; every stake of the measuring job. |
+| Gen 6:16 | A roof, a door in the side, three decks. | "Three decks. A roof. One door, in its side." |
+| Gen 6:17 | God will bring a flood of waters on the earth. | "God is going to end the violence. With a flood." |
+| Gen 6:18 | Noah, his sons, his wife and his sons' wives will come into the ark. | "All of us. You. Our sons. Their wives." |
+| Gen 6:22 | Noah did all that God commanded him. | "He gave the sizes. That is enough to start."; "Not a cubit more than I was told."; "It closed true."; "Exactly as told." |
+| Gen 7:13 | Eight people enter the ark. | Ham's wife: "bread for eight." |
+| Matt 24:38 | Before the flood people were eating, drinking and marrying, up to the day Noah went in. | The traveller on her way to a wedding feast. |
+
+Lines with no reference, on purpose: the trader's scoffing (tradition, see 10b), and the family's own reactions.
 
 ## Sources
 

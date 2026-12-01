@@ -264,7 +264,7 @@
     if (!f.done) return 'Carry the first grain of the harvest up the hill to the altar.';
     return 'Chapter 1 is complete. God has spoken. (Genesis 6:13)';
   };
-  G.CH1_TEASER = 'Next, Chapter 2: The Plan. Build the ark.';
+  G.CH1_TEASER = 'Next, Chapter 2: The Plan. Tell your family.';
 
   /* ---------------- things to look at ---------------- */
   const O = G.OBJECTS = {};
@@ -349,6 +349,6 @@
     G.unlock('word'); G.unlock('noah');
     G.autosave();
     await G.showChapterCard();
-    await say('To be continued in Chapter 2: The Plan.');
+    await say('My wife was waiting by the tent.');
   };
 })();

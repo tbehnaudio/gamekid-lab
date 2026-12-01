@@ -17,7 +17,9 @@ rail by rail, find four keepsakes, carry the first grain to the altar, hear God 
 | 6 | The window | 8:6-14 | Find out whether the earth is ready, and wait. | A patience puzzle. Open the window, send the raven, send the dove three times with seven days between. Noah can see dry ground and still must not leave. | Window, raven, dove, olive leaf, the covering |
 | 7 | Dry ground | 8:15-22, 9:1-17 | Come out, give thanks, and receive the promise. | A closing walk. Lead the families out, set the creatures free, gather stones and build the altar, then look up. | Altar stones, the open land, the rainbow |
 
-## Chapter 2 build plan (proposed 2026-12-01, waiting for Tom's yes)
+## Chapter 2 build plan (2026-12-01, agreed by Tom; built in slices)
+
+Built so far: the opening (telling the family), the building ground, and the measuring job. Onlookers are in, lightly (Tom). Fun comes first: a job that tests as dull is cut or merged.
 
 Made with the method in `DESIGN.md`: research first (`RESEARCH.md`, section 10), then the plan, then the build.
 

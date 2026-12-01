@@ -17,7 +17,10 @@
       level: 1, xp: 0, hp: R.maxHp(1), pp: {}, bag: {},
       /* water: 0 not drawn, 1 carrying the jar, 2 delivered. sheaf: 0 none, 1 carrying the first grain.
          ewe: 0 loose, 2 home. wood: rails in hand. gate: rails fitted (0 to 3). */
-      flags: { wife: false, water: 0, shem: false, ham: false, japheth: false, sheaf: 0, done: false, ewe: 0, wood: 0, gate: 0 },
+      /* Chapter 2 (ch2.js). ch2: 0 not begun, 1 the family knows. cord: Japheth has handed over the cord.
+         stakes: corners staked (the first is Japheth's). measured: the four corners close true. */
+      flags: { wife: false, water: 0, shem: false, ham: false, japheth: false, sheaf: 0, done: false, ewe: 0, wood: 0, gate: 0,
+               ch2: 0, cord: false, stakes: 1, measured: false },
       journal: [], found: []
     };
   }
@@ -38,6 +41,7 @@
     t[G.GATE.y][G.GATE.x] = f.gate ? '12H'[f.gate - 1] : '.';
     if (f.ewe === 2) { e.tx = G.GATE.x; e.ty = G.GATE.y + 1; e.dir = 'down'; }
     G.KEEPSAKES.forEach(k => { if (G.S.found.includes(k.id)) t[k.y][k.x] = '.'; });
+    G.ch2Apply();                                   // Chapter 2: the way east, Japheth, the stakes (ch2.js)
   };
 
   /* after every step: pick up a keepsake underfoot, and let the loose ewe react */
@@ -49,6 +53,7 @@
       G.runScript(() => G.say(k.text, { ref: k.ref }));
       return true;
     }
+    G.ch2Step();                                    // Chapter 2: the measuring cord (ch2.js)
     return G.eweFlee();
   };
 
@@ -75,6 +80,7 @@
     if (f.water === 1) out.push({ item: 'jar', name: 'WATER JAR', text: 'A clay jar of cold well water.' });
     if (f.wood > 0) out.push({ item: 'rail', count: f.wood, name: 'RAILS x' + f.wood, text: 'Fence rails, all cut to one length.' });
     if (f.sheaf === 1 && !f.done) out.push({ item: 'grain', name: 'FIRST GRAIN', text: 'The first grain of the harvest, for the altar.' });
+    if (f.cord && !f.measured) out.push({ item: 'cord', name: 'MEASURING CORD', text: 'A knotted cord. One step pays out ten cubits.' });
     G.KEEPSAKES.forEach(k => { if (G.S.found.includes(k.id)) out.push({ item: k.id, name: k.name, text: k.text }); });
     return out;
   };
@@ -82,8 +88,9 @@
   S.holding = function () {
     const f = G.S.flags;
     G.npc('wife').holding = f.water === 2 ? 'jar' : null;
-    G.npc('japheth').holding = 'rail';
+    G.npc('japheth').holding = f.ch2 ? (f.measured ? null : 'cord') : 'rail';
     G.npc('shem').holding = f.sheaf ? null : 'grain';
+    if (f.cord && !f.measured && G.mapId === 'ground') return 'cord';
     return f.water === 1 ? 'jar' : f.wood > 0 ? 'rail' : (f.sheaf === 1 && !f.done) ? 'grain' : null;
   };
 

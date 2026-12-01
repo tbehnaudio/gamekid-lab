@@ -1,6 +1,7 @@
 {
  "chapters": [
-  "CHAPTER 1"
+  "CHAPTER 1",
+  "CHAPTER 2"
  ],
  "scenes": {
   "data.js:wifeTalk|!f.wife": {
@@ -184,6 +185,247 @@
    "chapter": 0,
    "sprites": [
     "noah"
+   ]
+  },
+  "ch2.js:tableScene|": {
+   "name": "TELLING THEM",
+   "event": "THE PLAN",
+   "chapter": 1,
+   "sprites": [
+    "noah",
+    "wife",
+    "shem",
+    "ham"
+   ]
+  },
+  "ch2.js:measuredScene|": {
+   "name": "MEASURED",
+   "event": "IT CLOSES",
+   "chapter": 1,
+   "sprites": [
+    "noah",
+    "japheth",
+    "tile:i"
+   ]
+  },
+  "ch2.js:driveStake|f.stakes >= 4": {
+   "name": "GROUND",
+   "event": "ALL STAKED",
+   "chapter": 1,
+   "sprites": [
+    "tile:i"
+   ]
+  },
+  "ch2.js:driveStake|!f.cord": {
+   "name": "STAKE",
+   "event": "NO CORD YET",
+   "chapter": 1,
+   "sprites": [
+    "tile:i"
+   ]
+  },
+  "ch2.js:driveStake|!c.cubits": {
+   "name": "STAKE",
+   "event": "AT LAST STAKE",
+   "chapter": 1,
+   "sprites": [
+    "tile:i"
+   ]
+  },
+  "ch2.js:driveStake|!c.straight": {
+   "name": "STAKE",
+   "event": "CROOKED",
+   "chapter": 1,
+   "sprites": [
+    "tile:i"
+   ]
+  },
+  "ch2.js:driveStake|c.cubits < c.need": {
+   "name": "STAKE",
+   "event": "TOO SHORT",
+   "chapter": 1,
+   "sprites": [
+    "tile:i"
+   ]
+  },
+  "ch2.js:driveStake|c.cubits > c.need || P.tx !== t.x || P.ty !== t.y": {
+   "name": "STAKE",
+   "event": "TOO FAR",
+   "chapter": 1,
+   "sprites": [
+    "tile:i"
+   ]
+  },
+  "ch2.js:driveStake|f.stakes === 2": {
+   "name": "STAKE",
+   "event": "LENGTH 300",
+   "chapter": 1,
+   "sprites": [
+    "noah",
+    "japheth",
+    "tile:i"
+   ]
+  },
+  "ch2.js:driveStake|f.stakes === 3": {
+   "name": "STAKE",
+   "event": "WIDTH 50",
+   "chapter": 1,
+   "sprites": [
+    "noah",
+    "japheth",
+    "tile:i"
+   ]
+  },
+  "ch2.js:TILE_OBJECTS['Y']|": {
+   "name": "GOPHER TREE",
+   "event": "LOOK",
+   "chapter": 1,
+   "sprites": [
+    "tile:Y"
+   ]
+  },
+  "ch2.js:TILE_OBJECTS['k']|": {
+   "name": "PITCH SEEP",
+   "event": "LOOK",
+   "chapter": 1,
+   "sprites": [
+    "tile:k"
+   ]
+  },
+  "ch2.js:japhethGround|!f.cord": {
+   "name": "JAPHETH",
+   "event": "TAKES CORD",
+   "chapter": 1,
+   "sprites": [
+    "japheth"
+   ]
+  },
+  "ch2.js:japhethGround|f.stakes === 1": {
+   "name": "JAPHETH",
+   "event": "LENGTH HINT",
+   "chapter": 1,
+   "sprites": [
+    "japheth"
+   ]
+  },
+  "ch2.js:japhethGround|f.stakes === 2": {
+   "name": "JAPHETH",
+   "event": "WIDTH HINT",
+   "chapter": 1,
+   "sprites": [
+    "japheth"
+   ]
+  },
+  "ch2.js:japhethGround|f.stakes === 3": {
+   "name": "JAPHETH",
+   "event": "FAR SIDE HINT",
+   "chapter": 1,
+   "sprites": [
+    "japheth"
+   ]
+  },
+  "ch2.js:japhethGround|ELSE": {
+   "name": "JAPHETH",
+   "event": "AFTER MEASURE",
+   "chapter": 1,
+   "sprites": [
+    "japheth"
+   ]
+  },
+  "ch2.js:wifeCh2|!f.measured": {
+   "name": "WIFE",
+   "event": "GO EAST",
+   "chapter": 1,
+   "sprites": [
+    "wife"
+   ]
+  },
+  "ch2.js:wifeCh2|ELSE": {
+   "name": "WIFE",
+   "event": "AFTER MEASURE",
+   "chapter": 1,
+   "sprites": [
+    "wife"
+   ]
+  },
+  "ch2.js:shemCh2|!f.measured": {
+   "name": "SHEM",
+   "event": "AXES",
+   "chapter": 1,
+   "sprites": [
+    "shem"
+   ]
+  },
+  "ch2.js:shemCh2|ELSE": {
+   "name": "SHEM",
+   "event": "AFTER MEASURE",
+   "chapter": 1,
+   "sprites": [
+    "shem"
+   ]
+  },
+  "ch2.js:hamCh2|!f.measured": {
+   "name": "HAM",
+   "event": "PACED IT",
+   "chapter": 1,
+   "sprites": [
+    "ham"
+   ]
+  },
+  "ch2.js:hamCh2|ELSE": {
+   "name": "HAM",
+   "event": "AFTER MEASURE",
+   "chapter": 1,
+   "sprites": [
+    "ham"
+   ]
+  },
+  "ch2.js:shemwCh2|": {
+   "name": "SHEM'S WIFE",
+   "event": "THE WORD ARK",
+   "chapter": 1,
+   "sprites": [
+    "shemw"
+   ]
+  },
+  "ch2.js:hamwCh2|": {
+   "name": "HAM'S WIFE",
+   "event": "BREAD FOR 8",
+   "chapter": 1,
+   "sprites": [
+    "hamw"
+   ]
+  },
+  "ch2.js:japhwCh2|": {
+   "name": "JAPHETH'S WIFE",
+   "event": "NESTS",
+   "chapter": 1,
+   "sprites": [
+    "japhw"
+   ]
+  },
+  "ch2.js:traderTalk|!f.measured": {
+   "name": "TRADER",
+   "event": "SCOFFS",
+   "chapter": 1,
+   "sprites": [
+    "trader"
+   ]
+  },
+  "ch2.js:traderTalk|ELSE": {
+   "name": "TRADER",
+   "event": "AFTER MEASURE",
+   "chapter": 1,
+   "sprites": [
+    "trader"
+   ]
+  },
+  "ch2.js:revelerTalk|": {
+   "name": "TRAVELLER",
+   "event": "WEDDING FEAST",
+   "chapter": 1,
+   "sprites": [
+    "reveler"
    ]
   }
  }
