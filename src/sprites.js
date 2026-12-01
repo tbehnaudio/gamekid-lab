@@ -8,6 +8,7 @@
    so a 16x16 picture is 16 rows of 16 characters. The size is simply the length of the rows.
 
    Names (keys) of pictures. DESIGN.md, "Hand-drawn sprites", is the one place that explains them.
+     template/<template id>/<part>   a number that tunes a template (see src/templates.js)
      tile/<story>/<map character>     person/<style id>/<dir>/<frame>     person/<style id>/<pose>/<dir>/<frame> (pose: run idle sit hit; plain = walk)     item/<id>     art/<name>
      lib/<name>   a shared picture. Two things can share it by LINKING to it.
    A picture's value is either its rows, or a LINK: "@" and another picture's name, which means "use that one".
@@ -34,7 +35,7 @@
   const PICKEY = '(tile\\/[a-z0-9_]+\\/.|person\\/[A-Za-z0-9_|,.-]+(\\/(run|idle|sit|hit))?\\/(down|up|left|right)\\/[0-2]|item\\/[A-Za-z0-9_-]+|art\\/[A-Za-z0-9_-]+|lib\\/[a-z0-9_-]+)';
   const LINK = new RegExp('^@' + PICKEY + '$'), ASSIGN = /^@person\/[A-Za-z0-9_|,.-]+$/;
   G.validLink = (key, v) => typeof v === 'string' && (/^assign\//.test(key) ? ASSIGN.test(v) : LINK.test(v));
-  G.validPic = (key, v) => G.validRows(v) || G.validLink(key, v);
+  G.validPic = (key, v) => /^template\//.test(key) ? /^-?\d{1,3}$/.test(v) : (G.validRows(v) || G.validLink(key, v));
   /* one step along a link: where does this picture's value come from? (null when it is its own rows) */
   function hop(k) {
     const m = /^person\/([^/]+?)(\/(?:run|idle|sit|hit))?\/(down|up|left|right)\/([0-2])$/.exec(k);
@@ -98,11 +99,19 @@
       const st = styles[name]; if (!st || !st.id || seen[st.id]) return; seen[st.id] = 1;
       const cells = [];
       G.DIRS.forEach(d => [0, 1, 2].forEach(f => cells.push({ key: 'person/' + st.id + '/' + d + '/' + f, w: 16, h: 16, label: d.toUpperCase() + ' ' + f, raw: () => G.rawSprite(st, d, f) })));
-      out.push({ group: /^animal_/.test(st.id) ? 'ANIMALS' : 'PEOPLE', id: st.id, label: String(name).toUpperCase(), cells });
+      out.push({ group: /^animal_/.test(st.id) ? 'ANIMALS' : 'PEOPLE', id: st.id, label: String(name).toUpperCase(), cells, style: st });
+      if (!st.draw && !/^animal_/.test(st.id) && G.TEMPLATES && G.TEMPLATES.person) {           // the other poses of a person made from the template, one entry each
+        const poses = G.TEMPLATES.person.poses;
+        Object.keys(poses).filter(po => po !== 'walk').forEach(po => {
+          const pc = [];
+          G.DIRS.forEach(d => poses[po].forEach(f => pc.push({ key: 'person/' + st.id + '/' + po + '/' + d + '/' + f, w: 16, h: 16, label: d.toUpperCase() + ' ' + f, raw: () => G.rawSprite(st, d, f, po) })));
+          out.push({ group: 'POSES', id: st.id + '|' + po, label: String(name).toUpperCase() + ' ' + po.toUpperCase(), cells: pc, style: st });
+        });
+      }
     });
     Object.keys(G.items || {}).forEach(id => out.push({ group: 'ITEMS', id, label: G.items[id].name || id.toUpperCase(), cells: [{ key: 'item/' + id, w: 8, h: 8, label: '', raw: () => G.rawIcon(id) }] }));
     G.artList().forEach(a => out.push({ group: 'ART', id: a.name, label: a.name.toUpperCase(), cells: [{ key: 'art/' + a.name, w: a.w, h: a.h, label: a.w + 'X' + a.h, raw: () => G.rawArt(a.name) }] }));
     return out;
   };
-  G.GROUPS = ['TILES', 'PEOPLE', 'ANIMALS', 'ITEMS', 'ART'];
+  G.GROUPS = ['TILES', 'PEOPLE', 'POSES', 'ANIMALS', 'ITEMS', 'ART'];
 })();

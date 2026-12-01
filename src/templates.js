@@ -40,6 +40,21 @@
     }
   });
 
+  /* ---------- tuning: change a template's numbers without editing code ----------
+     Every number in a template's  parts  can be overridden by a record  template/<id>/<part>  (for example
+     template/person/headTop.adult) holding a whole number. The records live beside the hand-drawn pictures (G.DRAWN, art/drawn.js),
+     are made in the painter's Templates screen and are saved and shared exactly like pictures. No record means the number in the code. */
+  const flat = (o, pre, out) => { Object.keys(o).forEach(k => { const v = o[k], at = pre ? pre + '.' + k : k; if (v && typeof v === 'object') flat(v, at, out); else out.push({ path: at, def: v }); }); return out; };
+  G.partList = id => { const t = G.TEMPLATES[id]; return flat(t.parts, '', []).map(x => ({ path: x.path, def: x.def, key: 'template/' + id + '/' + x.path, label: (t.labels && t.labels[x.path]) || x.path.toUpperCase() })); };
+  G.partsOf = id => {                                         // the template's numbers as they are right now: the code's, with any tuning on top
+    const out = JSON.parse(JSON.stringify(G.TEMPLATES[id].parts)), D = G.DRAWN || {};
+    G.partList(id).forEach(x => {
+      const n = parseInt(D[x.key], 10); if (isNaN(n)) return;
+      const ks = x.path.split('.'); let o = out; ks.slice(0, -1).forEach(k => { o = o[k]; }); o[ks[ks.length - 1]] = n;
+    });
+    return out;
+  };
+
   /* ================= PERSON ================= */
   const person = G.defineTemplate('person', {
     id: 'person', size: [16, 16], dirs: ['down', 'up', 'left', 'right'], frames: 3,
@@ -60,9 +75,15 @@
        drawn leaning, arms pumping and a wider stride; idle is standing (frame 1 blinks); sit is seated; hit swings a
        fist (frame 0 winds up, frame 1 strikes). The first draft of run, sit and hit: refine them here or by hand. */
     poses: { walk: [0, 1, 2], run: [1, 2], idle: [0, 1], sit: [0], hit: [0, 1] },
+    labels: {                                                  // the names the painter's Templates screen shows (short: they must fit a phone)
+      'headTop.adult': 'ADULT TOP', 'headTop.kid': 'KID TOP', 'headTop.small': 'SMALL TOP', headToBody: 'HEAD>BODY',
+      torsoX: 'TORSO X', torsoW: 'TORSO W', waistRow: 'WAIST', beltRow: 'BELT', footRow: 'FEET ROW',
+      'legX.0': 'LEG X 1', 'legX.1': 'LEG X 2', 'legXSide.0': 'SIDE X 1', 'legXSide.1': 'SIDE X 2',
+      skirtX: 'SKIRT X', skirtW: 'SKIRT W', skirtTop: 'SKIRT TOP', skirtH: 'SKIRT H', hairRows: 'HAIR ROWS'
+    },
     draw(p, dir, f, o, pose) {
       pose = pose || 'walk';
-      const P = person.parts;
+      const P = G.partsOf('person');
       const small = !!o.small, kid = !!o.kid || small;
       const sit = pose === 'sit', run = pose === 'run', hit = pose === 'hit', blink = pose === 'idle' && f === 1;
       let top = small ? P.headTop.small : (kid ? P.headTop.kid : P.headTop.adult);

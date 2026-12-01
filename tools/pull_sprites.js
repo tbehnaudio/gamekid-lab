@@ -10,7 +10,7 @@ const root = path.join(__dirname, '..');
 const OUT = path.join(root, 'art', 'drawn.js');
 const args = process.argv.slice(2), dry = args.includes('--dry'), from = args.includes('--from') ? args[args.indexOf('--from') + 1] : null;
 
-const KEY = /^(tile\/[a-z0-9_]+\/.|person\/[A-Za-z0-9_|,.-]+(\/(run|idle|sit|hit))?\/(down|up|left|right)\/[0-2]|item\/[A-Za-z0-9_-]+|art\/[A-Za-z0-9_-]+|lib\/[a-z0-9_-]+|assign\/[A-Za-z0-9_|,.-]+)$/;
+const KEY = /^(tile\/[a-z0-9_]+\/.|person\/[A-Za-z0-9_|,.-]+(\/(run|idle|sit|hit))?\/(down|up|left|right)\/[0-2]|item\/[A-Za-z0-9_-]+|art\/[A-Za-z0-9_-]+|lib\/[a-z0-9_-]+|assign\/[A-Za-z0-9_|,.-]+|template\/[a-z]+\/[A-Za-z0-9_.]+)$/;
 const PICKEY = '(tile\\/[a-z0-9_]+\\/.|person\\/[A-Za-z0-9_|,.-]+(\\/(run|idle|sit|hit))?\\/(down|up|left|right)\\/[0-2]|item\\/[A-Za-z0-9_-]+|art\\/[A-Za-z0-9_-]+|lib\\/[a-z0-9_-]+)';
 const LINK = new RegExp('^@' + PICKEY + '$'), ASSIGN = /^@person\/[A-Za-z0-9_|,.-]+$/;
 const validLink = (k, v) => typeof v === 'string' && (/^assign\//.test(k) ? ASSIGN.test(v) : LINK.test(v));
@@ -45,7 +45,7 @@ async function roomSprites() {
     if (!KEY.test(s.k)) { report.skipped.push(s.k + ' (odd name)'); return; }
     const d = typeof s.d === 'string' ? s.d : '';
     if (!d) { if (s.k in want) { delete want[s.k]; report.removed.push(s.k); } return; }
-    if (!validRows(d) && !validLink(s.k, d)) { report.skipped.push(s.k + ' (bad rows or link)'); return; }
+    if (/^template\//.test(s.k) ? !/^-?\d{1,3}$/.test(d) : (!validRows(d) && !validLink(s.k, d))) { report.skipped.push(s.k + ' (bad rows or link)'); return; }
     if (!(s.k in want)) report.added.push(s.k); else if (want[s.k] !== d) report.changed.push(s.k);
     want[s.k] = d;
   });
