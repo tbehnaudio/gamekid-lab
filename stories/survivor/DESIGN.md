@@ -861,3 +861,7 @@ works as a piece by itself.
   liberty; boundaries are best guesses. Every open item now has an answer (`SET_RESEARCH.md`, section 12),
   each marked `call` in `set_zones.json` so a choice is never mistaken for a fact. The challenge field moved
   to the flat ground at Mana's south-east end.
+- 2026-12-01: Tom: call the set our best guess and finalize the zones, block them off with boundaries, then
+  scale it for an open-world 8-bit game. Done: `set_zones.json` is final best guess, every zone has a
+  `boundary`. Scale proposed by Claude, **not yet confirmed by Tom**: one tile is one metre; the whole set in
+  tiles is `set_world.json` (`SET_RESEARCH.md`, section 13). How the sea between islands is crossed is open.

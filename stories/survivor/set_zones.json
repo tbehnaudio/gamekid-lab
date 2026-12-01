@@ -1,5 +1,6 @@
 {
-"note": "Zones for the sets and arenas on the real islands. Longitude, latitude. See SET_RESEARCH.md sections 9 and 10. trust says how sure we are that the thing is here: official > seen > mapped > reported > fan-located > worked out > best guess > not checked. edge says how the outline was drawn. call marks a choice we made where the evidence runs out (Tom, 2026-12-01: fill the blanks with creative liberty). Shapes from OpenStreetMap: (c) OpenStreetMap contributors.",
+"status": "FINAL BEST GUESS, 2026-12-01 (Tom: call it our best guess and finalize). Change by editing the research tools, not by hand.",
+"note": "Zones for the sets and arenas on the real islands. Longitude, latitude. See SET_RESEARCH.md sections 9 to 13. trust: official > seen > mapped > reported > fan-located > worked out > best guess > not checked. edge: how the outline was drawn. call: a choice we made where the evidence runs out. boundary: what marks the edge in the game. Shapes from OpenStreetMap: (c) OpenStreetMap contributors.",
 "rules": {
 "camp_depth_m": 95,
 "camp_walk": "A player may walk the whole beach between its two ends, and 95 m into the trees. Past that is off limits. Our call: no real number is published.",
@@ -7,9 +8,7 @@
 "no_boat_line_nm": 1
 },
 "not_placed": [
-"Where on each camp beach the shelter stood: place it by eye when the camp is built",
-"Which real beach Exile and the journeys use: we chose (see call)",
-"The real fence line on Mana and the real walking limit: we chose"
+"Where on each camp beach the shelter stood: place it by eye when the camp is built"
 ],
 "sources": {
 "gmaps": "Google Maps: its place pins and its satellite picture, looked at 2026-12-01",
@@ -37,6 +36,410 @@
 "fame10": "Fame10",
 "realityblurred": "Reality Blurred, camera camps"
 },
+"no_boat_line": [
+[
+[
+177.01238,
+-17.60856
+],
+[
+177.01364,
+-17.60214
+],
+[
+177.01518,
+-17.5993
+],
+[
+177.01865,
+-17.59518
+],
+[
+177.01892,
+-17.59028
+],
+[
+177.02015,
+-17.58642
+],
+[
+177.02408,
+-17.58089
+],
+[
+177.02835,
+-17.57797
+],
+[
+177.03436,
+-17.57614
+],
+[
+177.03828,
+-17.57193
+],
+[
+177.04265,
+-17.56949
+],
+[
+177.04836,
+-17.56812
+],
+[
+177.05567,
+-17.56854
+],
+[
+177.06479,
+-17.57219
+],
+[
+177.06958,
+-17.57605
+],
+[
+177.07399,
+-17.57779
+],
+[
+177.07721,
+-17.57995
+],
+[
+177.08128,
+-17.585
+],
+[
+177.08432,
+-17.593
+],
+[
+177.08942,
+-17.59141
+],
+[
+177.09358,
+-17.59114
+],
+[
+177.09857,
+-17.59195
+],
+[
+177.10319,
+-17.59413
+],
+[
+177.108,
+-17.59882
+],
+[
+177.11124,
+-17.60439
+],
+[
+177.11456,
+-17.60803
+],
+[
+177.11654,
+-17.61208
+],
+[
+177.12278,
+-17.60931
+],
+[
+177.12799,
+-17.60874
+],
+[
+177.13311,
+-17.60956
+],
+[
+177.13761,
+-17.61163
+],
+[
+177.1425,
+-17.61633
+],
+[
+177.14512,
+-17.62157
+],
+[
+177.14624,
+-17.62828
+],
+[
+177.14594,
+-17.63184
+],
+[
+177.14425,
+-17.63661
+],
+[
+177.14116,
+-17.64067
+],
+[
+177.13543,
+-17.64456
+],
+[
+177.12963,
+-17.6465
+],
+[
+177.12327,
+-17.64671
+],
+[
+177.11711,
+-17.64478
+],
+[
+177.11211,
+-17.64082
+],
+[
+177.10906,
+-17.63564
+],
+[
+177.10534,
+-17.63859
+],
+[
+177.09977,
+-17.64111
+],
+[
+177.09415,
+-17.64222
+],
+[
+177.08976,
+-17.64199
+],
+[
+177.08487,
+-17.64059
+],
+[
+177.078,
+-17.63701
+],
+[
+177.07341,
+-17.63381
+],
+[
+177.06981,
+-17.63054
+],
+[
+177.06788,
+-17.62785
+],
+[
+177.06606,
+-17.62321
+],
+[
+177.06568,
+-17.61914
+],
+[
+177.06073,
+-17.61814
+],
+[
+177.0564,
+-17.61607
+],
+[
+177.05383,
+-17.62009
+],
+[
+177.05133,
+-17.62245
+],
+[
+177.045,
+-17.62684
+],
+[
+177.0417,
+-17.62821
+],
+[
+177.03772,
+-17.62906
+],
+[
+177.0342,
+-17.62906
+],
+[
+177.02811,
+-17.62808
+],
+[
+177.02388,
+-17.6266
+],
+[
+177.01855,
+-17.62358
+],
+[
+177.01517,
+-17.61998
+],
+[
+177.01258,
+-17.61405
+]
+],
+[
+[
+177.10303,
+-17.6935
+],
+[
+177.09583,
+-17.69393
+],
+[
+177.09241,
+-17.69322
+],
+[
+177.08801,
+-17.69124
+],
+[
+177.0826,
+-17.68611
+],
+[
+177.07766,
+-17.67818
+],
+[
+177.07662,
+-17.67454
+],
+[
+177.07639,
+-17.67083
+],
+[
+177.07686,
+-17.66717
+],
+[
+177.07817,
+-17.6637
+],
+[
+177.08216,
+-17.65828
+],
+[
+177.08835,
+-17.65441
+],
+[
+177.09518,
+-17.65314
+],
+[
+177.10386,
+-17.65426
+],
+[
+177.11069,
+-17.65365
+],
+[
+177.11599,
+-17.65498
+],
+[
+177.12031,
+-17.65746
+],
+[
+177.13002,
+-17.66617
+],
+[
+177.13215,
+-17.6687
+],
+[
+177.13437,
+-17.67298
+],
+[
+177.13552,
+-17.67905
+],
+[
+177.13484,
+-17.68483
+],
+[
+177.13129,
+-17.6918
+],
+[
+177.12749,
+-17.69554
+],
+[
+177.12107,
+-17.69849
+],
+[
+177.11515,
+-17.69901
+],
+[
+177.10902,
+-17.69759
+],
+[
+177.10597,
+-17.69596
+]
+]
+],
+"mana_fence": [
+[
+177.1089,
+-17.6712
+],
+[
+177.1093,
+-17.6743
+],
+[
+177.1103,
+-17.6767
+],
+[
+177.1104,
+-17.6777
+]
+],
 "zones": [
 {
 "id": "tavua_ne_camp",
@@ -52,6 +455,7 @@
 "msaf2026",
 "atlas"
 ],
+"boundary": "Rocky point or headland at each end of the beach. Thick bush behind. An OFF LIMITS sign on the crew path. Sea in front.",
 "at": [
 177.09543,
 -17.61585
@@ -196,6 +600,7 @@
 "realityblurred"
 ],
 "call": "Our call. Put in the woods behind the pier.",
+"boundary": "Hidden in bush. OFF LIMITS sign. Players cannot enter.",
 "at": [
 177.09525,
 -17.61703
@@ -277,6 +682,7 @@
 "sources": [
 "osm"
 ],
+"boundary": "The pier or the boat mark. Stepping on it calls the boat.",
 "at": [
 177.09705,
 -17.61603
@@ -329,6 +735,7 @@
 "atlas"
 ],
 "call": "Our call: the third tribe's beach when Tavua holds two tribes on its east side, and the merge camp.",
+"boundary": "Rocky point or headland at each end of the beach. Thick bush behind. An OFF LIMITS sign on the crew path. Sea in front.",
 "at": [
 177.09682,
 -17.62271
@@ -425,6 +832,7 @@
 "realityblurred"
 ],
 "call": "Our call. Put in the woods behind the pier.",
+"boundary": "Hidden in bush. OFF LIMITS sign. Players cannot enter.",
 "at": [
 177.09652,
 -17.62101
@@ -510,6 +918,7 @@
 "sources": [
 "osm"
 ],
+"boundary": "The pier or the boat mark. Stepping on it calls the boat.",
 "at": [
 177.09818,
 -17.62197
@@ -561,6 +970,7 @@
 "atlas"
 ],
 "call": "Our call: Kalo's beach in Survivor 50. The pin and the thick forest fit; the guide's words (\"south-east\") fit the next beach round.",
+"boundary": "Rocky point or headland at each end of the beach. Thick bush behind. An OFF LIMITS sign on the crew path. Sea in front.",
 "at": [
 177.09079,
 -17.6238
@@ -687,6 +1097,7 @@
 "gmaps"
 ],
 "call": "Our call: the camera camp for the south beach.",
+"boundary": "Hidden in bush. OFF LIMITS sign. Players cannot enter.",
 "at": [
 177.08916,
 -17.62137
@@ -745,6 +1156,7 @@
 "atlas"
 ],
 "call": "Our call on the shape.",
+"boundary": "Bush too thick to cross.",
 "at": [
 177.0962,
 -17.61905
@@ -879,6 +1291,7 @@
 "osm",
 "msaf2026"
 ],
+"boundary": "Village fence. Not in play.",
 "at": [
 177.08736,
 -17.61462
@@ -951,6 +1364,7 @@
 "wiki38",
 "msaf2026"
 ],
+"boundary": "Rocky point or headland at each end of the beach. Thick bush behind. An OFF LIMITS sign on the crew path. Sea in front.",
 "at": [
 177.03086,
 -17.61057
@@ -1123,6 +1537,7 @@
 "realityblurred"
 ],
 "call": "Our call. Put on the flat ground behind the west corner.",
+"boundary": "Hidden in bush. OFF LIMITS sign. Players cannot enter.",
 "at": [
 177.03239,
 -17.60991
@@ -1221,6 +1636,7 @@
 "osm"
 ],
 "call": "Our call. The east end of the beach, where the reef flat is narrowest.",
+"boundary": "The pier or the boat mark. Stepping on it calls the boat.",
 "at": [
 177.0339,
 -17.61164
@@ -1280,6 +1696,7 @@
 "aol50",
 "osm"
 ],
+"boundary": "Headlands and sea. Reached only by boat.",
 "at": [
 177.03921,
 -17.60904
@@ -1412,7 +1829,7 @@
 "kind": "twist",
 "trust": "official",
 "why": "The 2024 maritime notice closes Monu's east side. A location guide pins Survivor 50's day-four game on this beach. Rumour: Ghost Island was on Monu.",
-"edge": "Shore from the map; ends seen in the picture; 70 m deep is a working number.",
+"edge": "Shore from the map. Google's close picture shows about 610 m of plain beach, nothing built. 70 m deep is our call.",
 "play": "A journey or twist island. A one-off challenge beach.",
 "sources": [
 "msaf2024",
@@ -1420,6 +1837,7 @@
 "purplerock"
 ],
 "call": "Our call: the one-off challenge beach away from Mana.",
+"boundary": "Sea all round, or headlands at each end of the beach. Reached only by boat.",
 "at": [
 177.04567,
 -17.59603
@@ -1543,6 +1961,7 @@
 "purplerock"
 ],
 "call": "Our call: a spare camp, used after a swap.",
+"boundary": "Rocky point or headland at each end of the beach. Thick bush behind. An OFF LIMITS sign on the crew path. Sea in front.",
 "at": [
 177.03892,
 -17.59797
@@ -1649,6 +2068,7 @@
 "purplerock"
 ],
 "call": "Our call: the twist island (Island of the Idols, or a shrine to find).",
+"boundary": "Sea all round, or headlands at each end of the beach. Reached only by boat.",
 "at": [
 177.04396,
 -17.59172
@@ -1721,13 +2141,14 @@
 "kind": "twist",
 "trust": "official",
 "why": "The 2026 notice closes Yanuya's west side; the 2023 one named Yanuya. What is filmed here is not said. The rest of the island is a village of 188 buildings.",
-"edge": "Beach seen in the picture, about 950 m long; 75 m deep is a working number.",
+"edge": "Google's close picture shows about 1 km of beach with open grass behind, nothing built. 75 m deep is our call.",
 "play": "Open. A spare beach: Exile, a journey, or a third camp.",
 "sources": [
 "msaf2023",
 "msaf2026"
 ],
 "call": "Our call: Exile. It is officially closed for the shoot, nobody says what for, and it is out of sight of every camp.",
+"boundary": "Sea all round, or headlands at each end of the beach. Reached only by boat.",
 "at": [
 177.05358,
 -17.59014
@@ -1895,6 +2316,7 @@
 "tvinsider"
 ],
 "call": "Our call: Edge of Extinction is here. Two fan sources against one press line; a bare rock with one beach suits it.",
+"boundary": "Sea all round, or headlands at each end of the beach. Reached only by boat.",
 "at": [
 177.12701,
 -17.62786
@@ -2070,6 +2492,7 @@
 "aol50"
 ],
 "call": "Our call: the season's opening beach. The location guide's pin and its \"white triangle\" both match this sand.",
+"boundary": "Headlands and sea. Reached only by boat.",
 "at": [
 177.1262,
 -17.62989
@@ -2166,6 +2589,7 @@
 "osm"
 ],
 "call": "Our call: where a journey ends. Players from each tribe meet on the sand with nothing around them.",
+"boundary": "Sea all round, or headlands at each end of the beach. Reached only by boat.",
 "at": [
 177.13267,
 -17.67269
@@ -2255,6 +2679,7 @@
 "osm"
 ],
 "call": "Our call on the line: straight across the island's neck, through the two points where mapped paths cross it.",
+"boundary": "A fence from shore to shore, with gates and guard huts.",
 "at": [
 177.11276,
 -17.67612
@@ -2518,6 +2943,7 @@
 "liebke2"
 ],
 "call": "Our call: this is THE Tribal Council. It is the only site where a set is seen standing.",
+"boundary": "A walled set. One way in, from its landing. Open only on a Tribal night.",
 "at": [
 177.09482,
 -17.67235
@@ -2610,6 +3036,7 @@
 "purplerock"
 ],
 "call": "Our call: the final Tribal Council, and the fire-making ring. (A location guide says Survivor 50 held Tribal here.)",
+"boundary": "A walled set. One way in, from its landing. Open only on a Tribal night.",
 "at": [
 177.11724,
 -17.67865
@@ -2671,6 +3098,7 @@
 "sources": [
 "gmaps"
 ],
+"boundary": "Rope line and flags. Open only when a challenge is on.",
 "at": [
 177.11592,
 -17.68036
@@ -2712,6 +3140,7 @@
 "sources": [
 "gmaps"
 ],
+"boundary": "Rope line and flags. Open only when a challenge is on.",
 "at": [
 177.11743,
 -17.68039
@@ -2753,6 +3182,7 @@
 "sources": [
 "gmaps"
 ],
+"boundary": "Rope line and flags. Open only when a challenge is on.",
 "at": [
 177.1144,
 -17.67934
@@ -2796,6 +3226,7 @@
 "purplerock",
 "liebke5"
 ],
+"boundary": "Rope line and flags. Open only when a challenge is on.",
 "at": [
 177.11638,
 -17.67963
@@ -2865,6 +3296,7 @@
 "sources": [
 "gmaps"
 ],
+"boundary": "Bush too thick to cross.",
 "at": [
 177.11375,
 -17.67722
@@ -2916,6 +3348,7 @@
 "liebke2",
 "osm"
 ],
+"boundary": "Rope line and flags. Open only when a challenge is on.",
 "at": [
 177.1129,
 -17.67928
@@ -3034,6 +3467,7 @@
 "purplerock"
 ],
 "call": "Our call on the size. One source names it.",
+"boundary": "Rope line and flags. Open only when a challenge is on.",
 "at": [
 177.116,
 -17.6727
@@ -3185,6 +3619,7 @@
 "edge": "A 60 m circle on the point.",
 "play": "A spare arena.",
 "sources": [],
+"boundary": "Rope line and flags. Open only when a challenge is on.",
 "at": [
 177.10908,
 -17.67232
@@ -3266,6 +3701,7 @@
 "sources": [
 "osm"
 ],
+"boundary": "The pier or the boat mark. Stepping on it calls the boat.",
 "at": [
 177.11043,
 -17.672
@@ -3315,6 +3751,7 @@
 "sources": [
 "osm"
 ],
+"boundary": "The pier or the boat mark. Stepping on it calls the boat.",
 "at": [
 177.11302,
 -17.67945
@@ -3367,6 +3804,7 @@
 "tvinsider",
 "osm"
 ],
+"boundary": "Resort fence. Not in play.",
 "at": [
 177.105,
 -17.67341
@@ -3449,6 +3887,7 @@
 "osm",
 "purplerock"
 ],
+"boundary": "Village fence. Not in play.",
 "at": [
 177.10955,
 -17.67619
@@ -3504,6 +3943,7 @@
 "dailydot",
 "liebke2"
 ],
+"boundary": "Resort fence. Not in play.",
 "at": [
 177.09837,
 -17.67266
@@ -3569,6 +4009,7 @@
 "sources": [
 "gmaps"
 ],
+"boundary": "Rope line and flags. Open only when a challenge is on.",
 "at": [
 177.09665,
 -17.67046
@@ -3626,6 +4067,7 @@
 "sources": [
 "gmaps"
 ],
+"boundary": "A fenced garden. Open only to reward winners.",
 "at": [
 177.09778,
 -17.67075
@@ -3699,6 +4141,7 @@
 "sources": [
 "gmaps"
 ],
+"boundary": "Rope line and flags. Open only when a challenge is on.",
 "at": [
 177.09743,
 -17.67523
@@ -3788,6 +4231,7 @@
 "sources": [
 "gmaps"
 ],
+"boundary": "The pier or the boat mark. Stepping on it calls the boat.",
 "at": [
 177.11492,
 -17.67612
@@ -3847,6 +4291,7 @@
 "liebke5",
 "osm"
 ],
+"boundary": "A hut and a gate.",
 "at": [
 177.1089,
 -17.67116
@@ -3906,6 +4351,7 @@
 "liebke5",
 "osm"
 ],
+"boundary": "A hut and a gate.",
 "at": [
 177.1093,
 -17.67426
@@ -3965,6 +4411,7 @@
 "liebke5",
 "osm"
 ],
+"boundary": "A hut and a gate.",
 "at": [
 177.1103,
 -17.67666

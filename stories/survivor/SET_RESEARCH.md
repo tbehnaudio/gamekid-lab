@@ -499,7 +499,88 @@ boundaries will need best guesses. So every open item now has an answer. Each is
 - Where on each camp beach the shelter stood: place it by eye when the camp is built
 - Which real beach Exile and the journeys use: we chose (see call)
 - The real fence line on Mana and the real walking limit: we chose
-- Not looked at in the close picture: Monu's east beach and Yanuya's west beach.
+
+## 13. Final best guess, boundaries, and game scale (2026-12-01)
+
+Tom: look at the last open ends, call this our best guess, finalize the zones, block them off with
+boundaries, then scale it for an open-world 8-bit game ("8-bit GTA on a Survivor island").
+
+### Last open ends
+- **Monu's east beach** in Google's close picture: about 610 m of plain beach under grassy hills. Nothing built.
+- **Yanuya's west beach:** about 1 km of beach with open grass behind. Nothing built.
+- Neither changes a zone. With that, every site has been looked at in the sharpest picture we can get.
+
+### Final
+`set_zones.json` is now marked **final best guess**: 44 zones. Nothing in it is waiting on more research.
+What is evidence and what is our call is recorded on each zone, so it can be reopened if a better source turns up.
+
+### Boundaries
+Every zone now carries a `boundary`: what marks its edge in the game.
+| Kind | Its edge in the game |
+|---|---|
+| Camp | Rocky point or headland at each end of the beach. Thick bush behind. An OFF LIMITS sign on the crew path. Sea in front. |
+| Camera camp | Hidden in bush. OFF LIMITS sign. Players cannot enter. |
+| Boat landing | The pier or the boat mark. Stepping on it calls the boat. |
+| Tribal Council | A walled set. One way in, from its landing. Open only on a Tribal night. |
+| Arena | Rope line and flags. Open only when a challenge is on. |
+| Sanctuary | A fenced garden. Open only to reward winners. |
+| Twist beaches | Sea all round, or headlands at each end. Reached only by boat. |
+| Resort, village | Fenced. Not in play. |
+| Mana's closed side | A fence from shore to shore with gates and guard huts (`mana_fence` in the file). |
+| The whole set | The no-boat line, 1 nautical mile off every island in use (`no_boat_line` in the file). The edge of the world. |
+
+### Scale: one tile is one metre *(Claude's proposal; Tom to confirm)*
+Why this number:
+- The hero is one tile wide. A person is about half a metre to a metre wide. So one tile to a metre is the
+  natural reading, and it is what top-down city games of that style used.
+- It makes the biggest island (Mana, 2,572 tiles) almost exactly the size of the test island we already
+  have (about 2,950 tiles), which Tom has walked and liked. The engine is already proven at that size.
+- Real sizes then need no sums: a 142 m pier is 142 tiles, a 33 by 73 m pad is 33 by 73 tiles.
+- The screen shows 10 by 9 tiles, so about 10 m by 9 m of ground. A camp beach is about 47 screens long.
+- The hero walks at about 6.15 tiles a second and runs at about 10.25. That is four times a real walking pace, so
+  distance still costs time, but a quarter of what it would on the real island.
+
+Other choices looked at: 2 m to a tile halves every walk but makes a shelter one and a half tiles and a pad
+16 tiles wide, too small to play in. Half a metre to a tile makes Mana a 14-minute walk.
+
+All of it in tiles is in `set_world.json` (the whole world is 12,520 by 12,608 tiles; x runs east, y runs
+south). It holds each island's outline, each zone's outline, the fence and the no-boat line.
+
+| Island | Tiles | Walk across | Run across | Walk round the shore |
+|---|---|---|---|---|
+| Mana | 2,572 x 1,371 | 6:58 | 4:11 | 20 min |
+| Tavua | 1,793 x 1,948 | 5:17 | 3:10 | 18 min |
+| Monuriki | 1,139 x 591 | 3:05 | 1:51 | 8 min |
+| Monu | 1,094 x 1,307 | 3:33 | 2:08 | 11 min |
+| Yanuya | 2,032 x 1,957 | 5:30 | 3:18 | 19 min |
+| Yadua | 356 x 513 | 1:23 | 0:50 | 4 min |
+
+| Zone | Tiles | Walk across |
+|---|---|---|
+| North-east beach camp (Tavua) | 531 x 474 | 1:26 |
+| South-east beach camp (Tavua) | 348 x 487 | 1:19 |
+| South beach camp (Tavua) | 623 x 338 | 1:41 |
+| South-west beach camp (Monuriki) | 544 x 369 | 1:28 |
+| South-west beach camp (Monu) | 270 x 449 | 1:13 |
+| Tribal Council (west end) (Mana) | 109 x 110 | 0:18 |
+| The oval (south-east end) (Mana) | 47 x 69 | 0:11 |
+| Challenge field (Mana) | 341 x 334 | 0:55 |
+| Challenge pad A (Mana) | 58 x 80 | 0:13 |
+| Challenge beach (Mana) | 358 x 321 | 0:58 |
+| The Sanctuary (Mana) | 89 x 85 | 0:14 |
+| Yadua: the sand triangle (Yadua) | 190 x 151 | 0:31 |
+| The sandbank east of Mana (Mana) | 128 x 140 | 0:23 |
+
+Boat trips, centre to centre, in tiles: Mana to Tavua 6,509; Mana to Monuriki 10,487; Tavua to Monuriki
+6,157; Tavua to Yadua 3,915; Monu to Monuriki 1,681.
+
+*(Claude's notes, nothing decided)*
+- **The sea is most of the world.** At this scale Mana to Tavua is 6.5 km of water. A boat the player
+  drives at, say, 40 tiles a second makes that under three minutes. Or the sea can be squeezed (islands
+  true size, gaps halved), or crossed in a cut scene. This is the next choice.
+- The world is worked out, not stored, so its size costs nothing. Only the sets need hand-made rooms.
+- Build order that fits: one camp first (Tavua north-east: beach, pier, bush, camera camp), then Mana's
+  south-east end, then boats.
 
 ## Sources
 
