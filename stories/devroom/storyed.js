@@ -69,8 +69,8 @@
   async function notesMenu(s) {
     const id = s[0]; let idx = 0;
     while (true) {
-      const ks = noteKeys(id), rows = ['NEW NOTE...'].concat(ks.map(k => { const n = noteOf(k); return (n.open ? '* ' : '- ') + n.text; }), 'BACK');
-      const i = await G.ask(rows, { x: 4, y: 8, w: 152, idx: Math.min(idx, rows.length - 1), rows: 9 });
+      const ks = noteKeys(id), rows = ['NEW REQUEST...'].concat(ks.map(k => { const n = noteOf(k); return (n.open ? '* ' : '- ') + n.text; }), '-', 'BACK');
+      const i = await G.boxMenu(rows, { title: 'CLAUDE REQUESTS', idx: Math.min(idx, rows.length - 1) });
       if (i < 0 || i === rows.length - 1) return;
       idx = i;
       if (i === 0) {
@@ -94,9 +94,10 @@
     let idx = 0;
     while (true) {
       const id = s[0], desc = get(id, 'desc');
-      const rows = ['NAME: ' + nameOf(s), 'ABOUT: ' + (desc || '(NONE YET)'), 'LOOK: ' + label(get(id, 'filter')), 'NOTES: ' + noteCount(id), 'DIALOG' + (G.dialogEditor.editCount(id) ? ' (' + G.dialogEditor.editCount(id) + ' EDITED)' : ''), 'BACK'];
-      const i = await G.ask(rows, { x: 4, y: 12, w: 152, idx });
-      if (i < 0 || i === 5) return;
+      const ec = G.dialogEditor.editCount(id);
+      const rows = ['NAME\t' + nameOf(s), 'ABOUT\t' + (desc || '(NONE YET)'), 'COLOR LOOK\t' + label(get(id, 'filter')), 'CLAUDE REQUESTS\t' + noteCount(id), 'DIALOG\t' + (ec ? ec + ' EDITED' : ''), '-', 'BACK'];
+      const i = await G.boxMenu(rows, { title: nameOf(s), idx });
+      if (i < 0 || i === 6) return;
       idx = i;
       if (i === 0) await editText(id, 'name', 'SHOWN ON THE MENU PAGE', 40);
       else if (i === 1) await editText(id, 'desc', 'EMPTY PUTS BACK THE PAGE TEXT', 1200);
@@ -110,8 +111,8 @@
     async run() {
       let idx = 0;
       while (true) {
-        const pages = G.STORY_PAGES, i = await G.ask(pages.map(nameOf).concat('BACK'), { x: 4, y: 8, w: 152, idx, rows: 9 });
-        if (i < 0 || i === pages.length) return;
+        const pages = G.STORY_PAGES, i = await G.boxMenu(pages.map(nameOf).concat('-', 'BACK'), { title: 'STORY EDITOR', idx });
+        if (i < 0 || i === pages.length + 1) return;
         idx = i; await storyMenu(pages[i]);
       }
     }

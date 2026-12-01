@@ -56,14 +56,26 @@
     }
     return last || { k: 0, col: 0 };
   };
+  /* where each laid-out line starts inside the text */
+  const starts = (text, flat) => { const out = []; let pos = 0; flat.forEach(f => { while (text[pos] === ' ' || text[pos] === '\n') pos++; out.push(pos); pos += f.ln.length; }); return out; };
   const arrowAt = (x, y, c) => { G.rect(x, y, 5, 1, c); G.rect(x + 1, y + 1, 3, 1, c); G.rect(x + 2, y + 2, 1, 1, c); };   // the box's own "more" arrow
-  const BAR = 131;                                           // the buttons live under this line
+  const BAR = 131;
+  /* which laid-out line and column a tap at (x, y) means, or null */
+  const hitText = (x, y) => {
+    if (!T || !T.L) return null;
+    let k = -1;
+    if (T.dialog) { for (let p = T.scroll; p < Math.min(T.L.pages.length, T.scroll + 3); p++) { const by = 13 + (p - T.scroll) * 39; if (y >= by && y < by + 36) { const li = Math.max(0, Math.min(2, Math.floor((y - by - 6) / 10))); k = T.L.flat.findIndex(f => f.pi === p && f.li === li); if (k < 0) k = T.L.flat.reduce((m, f, i) => f.pi === p ? i : m, -1); } } }
+    else if (y >= 15 && y < 127) k = Math.min(T.L.flat.length - 1, T.scroll + Math.max(0, Math.floor((y - 20) / 10)));
+    if (k < 0) return null;
+    return { k, col: Math.max(0, Math.min(T.L.flat[k].ln.length, Math.round((x - 8) / 6))) };
+  };                                           // the buttons live under this line
 
   function drawScreen() {
     if (!T) return;
     G.rect(0, 0, 160, 144, C.LV);
     G.rect(0, 0, 160, 11, C.IN); G.text(T.title.slice(0, 14), 3, 2, C.CR);
     const L = layout(T.text, T.dialog), n = L.pages.length;
+    T.L = L; T.starts = starts(T.text, L.flat);
     if (T.dialog) { const s = 'PAGES ' + n; G.text(s, 145 - s.length * 6, 2, C.AM); }
     else if (T.max) { const s = T.text.length + '/' + T.max; G.text(s, 157 - s.length * 6, 2, T.text.length >= T.max ? C.AM : C.PW); }
     const caret = T.edit ? locate(T.text, L.flat, T.caret) : null;
@@ -104,38 +116,120 @@
   }
   G.overlays.push(drawScreen);
 
-  /* the pointer: a tap on a button picks it; a tap anywhere else (re)opens the keyboard. Nothing reaches the game or the painter underneath. */
+  /* ---- the pointer: nothing reaches the game or the painter underneath while one of these screens is up ---- */
+  let M = null;                                              // the boxed menu on screen right now (G.boxMenu)
+  let down = null;
+  const toGame = e => { const cv = document.getElementById('screen'), r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * G.W / r.width, (e.clientY - r.top) * G.H / r.height]; };
+  const ROW = 10, MTOP = 15, MROWS = 11;
+  const rowTop = (m, i) => { let y = MTOP + 2; for (let j = m.top; j < i; j++) y += m.items[j] === '-' ? 6 : ROW; return y; };
+  const rowAtY = (m, y) => { let yy = MTOP + 2; for (let j = m.top; j < m.items.length; j++) { const h = m.items[j] === '-' ? 6 : ROW; if (y >= yy && y < yy + h) return m.items[j] === '-' ? -1 : j; yy += h; if (yy > MTOP + MROWS * ROW) break; } return -1; };
   (function () {
     const cv = document.getElementById('screen'); if (!cv) return;
-    cv.addEventListener('pointerdown', e => {
-      if (!T) return;
-      e.stopImmediatePropagation(); e.preventDefault();
-      const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * G.W / r.width, y = (e.clientY - r.top) * G.H / r.height;
+    const grab = e => { if (!T && !M) return false; e.stopImmediatePropagation(); e.preventDefault(); return true; };
+    cv.addEventListener('pointerdown', e => { if (!grab(e)) return; const [x, y] = toGame(e); down = { x, y, top: M ? M.top : 0, moved: false }; }, true);
+    cv.addEventListener('pointermove', e => {
+      if (!down || !M) return; const [, y] = toGame(e);
+      if (Math.abs(y - down.y) > 4) down.moved = true;
+      if (down.moved) M.top = Math.max(0, Math.min(Math.max(0, M.items.length - MROWS), down.top - Math.round((y - down.y) / ROW)));
+    }, true);
+    cv.addEventListener('wheel', e => { if (!M) return; e.preventDefault(); M.top = Math.max(0, Math.min(Math.max(0, M.items.length - MROWS), M.top + (e.deltaY > 0 ? 1 : -1))); }, { capture: true, passive: false });
+    const up = e => {
+      if (!grab(e)) { down = null; return; }
+      const [x, y] = toGame(e), d = down; down = null; if (!d) return;
+      if (M) { if (!d.moved) { const i = rowAtY(M, y); if (i >= 0 && y < 130) { M.idx = i; M.pick = i; } } return; }
       const hit = (T.btnRects || []).findIndex(b => x >= b[0] && x <= b[0] + b[2] && y >= b[1] && y <= b[1] + b[3]);
       if (hit >= 0) { T.focus = hit; T.pick = hit; return; }
-      if (T.edit && inp) inp.focus();
-      if (!T.edit && T.dialog) { if (y < 70) T.scroll = Math.max(0, T.scroll - 1); else T.scroll++; }
-    }, true);
+      if (T.edit && inp) {
+        inp.focus();                                           // inside the tap itself, so a phone raises its keyboard
+        const h = hitText(x, y);
+        if (h) { const p = T.starts[h.k] + h.col; inp.setSelectionRange(p, p); T.caret = p; }
+      } else if (T.dialog) { if (y < 70) T.scroll = Math.max(0, T.scroll - 1); else T.scroll++; }
+    };
+    cv.addEventListener('pointerup', up, true);
+    cv.addEventListener('pointercancel', () => { down = null; }, true);
+    cv.addEventListener('click', e => { if (T && T.edit && inp) { inp.focus(); } if (T || M) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   })();
 
-  /* G.typeText({ title, text, max, dialog, hint }) -> the new text, or null if cancelled. Enter saves, Escape cancels. */
+  /* move the caret a line (dir +-1) or a page (dir +-3 means a page) in the laid-out text */
+  const moveCaret = (el, t, dir, page) => {
+    const L = layout(el.value, t.dialog), st = starts(el.value, L.flat), c = locate(el.value, L.flat, el.selectionStart), cur = L.flat[c.k];
+    let k = c.k;
+    if (page) { const want = Math.max(0, Math.min(L.pages.length - 1, cur.pi + dir)); k = L.flat.findIndex(f => f.pi === want); }
+    else k = Math.max(0, Math.min(L.flat.length - 1, c.k + dir));
+    const p = st[k] + Math.min(c.col, L.flat[k].ln.length);
+    el.setSelectionRange(p, p); t.caret = p;
+  };
+
+  /* G.typeText({ title, text, max, dialog, hint }) -> the new text, or null if cancelled. Enter saves, Escape cancels.
+     Arrow keys move the caret (Up and Down by line, PageUp and PageDown by page); the <PG and PG> buttons and a tap on the text do the same on a phone. */
   G.typeText = async function (o) {
     const el = field(); el.value = o.text || ''; el.maxLength = o.max || 600;
-    T = { title: o.title || 'TYPE', text: el.value, caret: el.value.length, dialog: !!o.dialog, max: o.max || 600, hint: o.hint || '', edit: true, scroll: 0, buttons: ['SAVE', 'CANCEL'], focus: 0, pick: -1, note: '' };
+    T = { title: o.title || 'TYPE', text: el.value, caret: 0, dialog: !!o.dialog, max: o.max || 600, hint: o.hint || '', edit: true, scroll: 0, buttons: ['SAVE', 'CANCEL'].concat(o.dialog ? ['<PG', 'PG>'] : []), focus: 0, pick: -1, note: 'TAP TEXT' };
     const t = T; let result = undefined;
     const sync = () => { t.text = el.value; t.caret = el.selectionStart == null ? el.value.length : el.selectionStart; };
-    const onKey = e => { if (e.key === 'Enter') { e.preventDefault(); result = el.value; } else if (e.key === 'Escape') { e.preventDefault(); result = null; } };
+    const onKey = e => {
+      if (e.key === 'Enter') { e.preventDefault(); result = el.value; }
+      else if (e.key === 'Escape') { e.preventDefault(); result = null; }
+      else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); moveCaret(el, t, e.key === 'ArrowUp' ? -1 : 1, false); }
+      else if (e.key === 'PageUp' || e.key === 'PageDown') { e.preventDefault(); moveCaret(el, t, e.key === 'PageUp' ? -1 : 1, true); }
+    };
     el.style.pointerEvents = 'auto'; el.addEventListener('input', sync); el.addEventListener('keydown', onKey); el.addEventListener('keyup', sync); el.addEventListener('click', sync); el.addEventListener('select', sync);
-    el.focus(); el.setSelectionRange(el.value.length, el.value.length);
+    el.focus(); el.setSelectionRange(0, 0);
     G.input.clear();
     while (result === undefined) {
       await G.frame(); sync();
       if (t.pick === 0) result = el.value; else if (t.pick === 1) result = null;
+      else if (t.pick === 2 || t.pick === 3) { el.focus(); moveCaret(el, t, t.pick === 2 ? -1 : 1, true); }
       t.pick = -1;
     }
     el.removeEventListener('input', sync); el.removeEventListener('keydown', onKey); el.removeEventListener('keyup', sync); el.removeEventListener('click', sync); el.removeEventListener('select', sync);
     el.blur(); el.style.pointerEvents = 'none'; T = null; G.input.clear();
     return result === null ? null : clean(result);
+  };
+
+  /* ---- the boxed menu: the line editor's look (dark box on lavender, title bar, amber cursor) for any list ----
+     G.boxMenu(items, { title, idx, side }) -> the index picked, or -1 for B / Escape.
+       items:  strings. '-' is a gap (not selectable). 'LABEL\tvalue' shows a quiet value at the right.
+       side(idx, dir): LEFT / RIGHT on a row; return a new items array to redraw (the story and chapter bars use it). */
+  const drawMenu = () => {
+    if (!M) return;
+    G.rect(0, 0, 160, 144, C.LV);
+    G.rect(0, 0, 160, 11, C.IN); G.text(M.title.slice(0, 26), 3, 2, C.CR);
+    G.rect(0, MTOP, 160, MROWS * ROW + 4, 3); G.rect(2, MTOP + 2, 156, MROWS * ROW, 2); G.rect(3, MTOP + 3, 154, MROWS * ROW - 2, 3);
+    if (M.idx < M.top) M.top = M.idx; else { let used = 0; for (let j = M.top; j <= M.idx; j++) used++; if (used > MROWS) M.top = M.idx - MROWS + 1; }
+    let y = MTOP + 2;
+    for (let i = M.top; i < M.items.length && y < MTOP + MROWS * ROW; i++) {
+      const it = M.items[i];
+      if (it === '-') { G.rect(10, y + 2, 140, 1, C.PW); y += 6; continue; }
+      const on = i === M.idx, parts = String(it).split('\t'), lab = parts[0], val = parts[1] || '';
+      if (on) { G.rect(4, y + 1, 1, 7, C.AM); G.rect(5, y + 2, 1, 5, C.AM); G.rect(6, y + 3, 1, 3, C.AM); }
+      G.text(lab.slice(0, 24), 10, y, on ? C.AM : C.CR);
+      if (val) { const room = Math.max(0, 24 - lab.length - 2); const v = val.slice(0, room); G.text(v, 150 - v.length * 6, y, on ? C.AM : C.PW); }
+      y += ROW;
+    }
+    if (M.top > 0) { G.rect(154, MTOP + 4, 1, 1, C.AM); G.rect(153, MTOP + 5, 3, 1, C.AM); G.rect(152, MTOP + 6, 5, 1, C.AM); }
+    if (rowAtY(M, MTOP + MROWS * ROW - 1) >= 0 && M.items.slice(M.top).length > MROWS) arrowAt(152, MTOP + MROWS * ROW - 4, C.AM);
+    if (M.hint) G.text(M.hint.slice(0, 26), 3, 133, C.IN);
+  };
+  G.overlays.push(drawMenu);
+  G.boxMenu = async function (items, o) {
+    o = o || {};
+    const first = i => { while (i < items.length && items[i] === '-') i++; return i; };
+    const m = M = { items: items.slice(), idx: first(o.idx || 0), top: 0, title: o.title || '', pick: null, hint: o.hint || '' };
+    G.input.clear(); let result;
+    const step = d => { let i = m.idx; do { i = (i + d + m.items.length) % m.items.length; } while (m.items[i] === '-'); m.idx = i; };
+    while (result === undefined) {
+      await G.frame();
+      const b = G.input.pop();
+      if (m.pick != null) { result = m.idx = m.pick; }
+      else if (b === 'up') step(-1);
+      else if (b === 'down') step(1);
+      else if ((b === 'left' || b === 'right') && o.side) { const nx = o.side(m.idx, b === 'left' ? -1 : 1); if (Array.isArray(nx)) m.items = nx; }
+      else if (b === 'a') result = m.idx;
+      else if (b === 'b' && o.cancel !== false) result = -1;
+    }
+    M = null; G.input.clear();
+    return result;
   };
 
   /* G.pageView({ title, text, buttons, note }) -> the index of the button chosen. Shows the text in dialogue pages with the page counter. */
@@ -258,8 +352,8 @@
     const sid = s[0]; let idx = 2, find = '';
     while (true) {
       const lines = sc.lines.filter(l => !find || (editedText(sid, l) || l.text).toLowerCase().indexOf(find) >= 0);
-      const rows = ['NAME: ' + sc.name, 'EVENT: ' + (sc.event || '(NONE)')].concat(lines.map(l => { const e = editedText(sid, l); return (e ? '* ' : '') + (e || l.text); }), 'BACK');
-      const i = await G.ask(rows, { x: 4, y: 8, w: 152, idx: Math.min(idx, rows.length - 1), rows: 9 });
+      const rows = ['NAME\t' + sc.name, 'EVENT\t' + (sc.event || '(NONE)')].concat(lines.map(l => { const e = editedText(sid, l); return (e ? '* ' : '') + (e || l.text); }), '-', 'BACK');
+      const i = await G.boxMenu(rows, { title: sc.name + (sc.event ? ' *' + sc.event : ''), idx: Math.min(idx, rows.length - 1) });
       if (i < 0 || i === rows.length - 1) return;
       idx = i;
       if (i < 2) {
@@ -286,10 +380,10 @@
       const rows = () => {
         const { d, scenes } = view();
         return ['< ' + nameOf(pages[si]).slice(0, 19) + ' >', '< ' + String(d.chapters[ch] || 'CHAPTER').slice(0, 19) + ' >', 'FIND: ' + (find || 'ALL')]
-          .concat(scenes.length ? scenes.map(label) : [d.failed ? '(CANNOT READ THIS STORY)' : '(NO DIALOGUE HERE)'], 'BACK');
+          .concat(scenes.length ? scenes.map(label) : [d.failed ? '(CANNOT READ THIS STORY)' : '(NO DIALOGUE HERE)'], '-', 'BACK');
       };
       while (true) {
-        const i = await G.ask(rows(), { x: 4, y: 8, w: 152, idx, rows: 9,
+        const i = await G.boxMenu(rows(), { title: 'DIALOG', idx, hint: 'LEFT/RIGHT: STORY, CHAPTER',
           side: (n, dir) => {
             if (n === 0) { si = (si + pages.length + dir) % pages.length; ch = 0; idx = 0; return rows(); }
             if (n === 1) { const k = datas[si].chapters.length; ch = (ch + k + dir) % k; return rows(); }
