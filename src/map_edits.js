@@ -30,7 +30,7 @@
   };
   /* a style written as a library design record, or null when it cannot be published (it has its own drawing code or an add-on) */
   G.designRecord = st => {
-    if (!st || st.draw || st.paint || (st.addons && st.addons.length) || /^animal_/.test(st.id || '')) return null;
+    if (!st || st.draw || st.paint || (st.addons && st.addons.length) || /^animal_/.test(st.id || '') || (st.template && !/^(person|furniture|building|plant|prop)$/.test(st.template))) return null;
     const out = [];
     G.DESIGN_FIELDS.forEach(k => { const v = st[k]; if (v != null && v !== false && typeof v !== 'object' && typeof v !== 'function') out.push(k + '=' + v); });
     return out.length ? out.join(';') : null;
@@ -70,7 +70,7 @@
       D[k].split(';').forEach(p => {
         const i = p.indexOf(':'), x = +p.slice(0, i), id = p.slice(i + 1);
         if (x < 0 || x >= row.length) return;
-        if (id.charAt(0) === '@' && !G.tiles[id] && !libTile(id)) return;       // the shared picture is gone: leave the story's own tile
+        if (id.charAt(0) === '@' ? (!G.tiles[id] && !libTile(id)) : !G.tiles[id]) return;       // the picture is gone (a shared one deleted, or a tile the story no longer has): leave the story's own tile
         row[x] = id;
       });
     });

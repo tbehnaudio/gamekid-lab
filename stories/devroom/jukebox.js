@@ -34,7 +34,7 @@
   /* ---- the machine: its tile, where it stands, and what happens at it ---- */
   const { IN, RB, BT, SK, AM, CR, PE, MT, RO, WN } = C;
   G.addTiles({ J: p => {
-    p.rect(0, 0, 16, 16, PE); [0, 8].forEach(y => p.rect(0, y, 16, 1, AM));          // floor behind it
+    if (!G.bare) { p.rect(0, 0, 16, 16, PE); [0, 8].forEach(y => p.rect(0, y, 16, 1, AM)); }          // floor behind it (left out when it stands as an object)
     p.disc(8, 6, 6, IN); p.rect(2, 6, 13, 10, IN);                                    // outline: round top, square body
     p.disc(8, 6, 5, RB); p.rect(3, 6, 11, 9, RB);
     p.rect(5, 3, 7, 4, IN); p.rect(6, 4, 5, 2, BT);                                   // the little window with the record
@@ -44,7 +44,7 @@
   } });
   G.SOLID.add('J');
   const baseMaps = G.buildMaps;
-  G.buildMaps = function () { const m = baseMaps(); m.club.t[AT.y][AT.x] = 'J'; return m; };
+  G.STYLES.juke = { id: 'juke', template: 'tilepic', tiles: 'J' };
 
   const room = () => G.dev.room;
   const now = () => { const g = room() && room().games[ID]; return g && typeof g.song === 'string' && (g.song === '' || nameOf(g.song)) ? g : null; };
@@ -61,7 +61,7 @@
     if (song === (on || '')) return;
     await room().putGame(ID, { song, by: G.dev.name }).catch(() => G.toast('COULD NOT REACH THE ROOM'));
   }
-  G.TILE_OBJECTS = G.TILE_OBJECTS || {}; G.TILE_OBJECTS.J = jukebox;
+  G.NPC_DEFS.push({ id: 'jukebox', map: 'club', x: AT.x, y: AT.y, dir: 'down', style: 'juke', talk: jukebox });
 
   /* ---- follow the room: play what the room says is on, and light the machine up while it plays.
      Drawn first, so the Connect Four board, the piano and people are painted over it, never under it. ---- */
@@ -77,7 +77,8 @@
     }
     seen = true;
     if (!playing) return;
-    const at = (G.findTile && G.findTile('J')) || AT, sx = at.x * 16 - G.cam.x, sy = at.y * 16 - G.cam.y;
+    const jb = G.npcs && G.npcs.find(e => e.id === 'jukebox'); if (!jb || jb.hidden) return;
+    const sx = jb.tx * 16 - G.cam.x, sy = jb.ty * 16 - G.cam.y;
     if (sx < -16 || sx > 160 || sy < -24 || sy > 144) return;
     const t = G.tick >> 3, glow = [MT, BT, RO, SK];
     for (let k = 0; k < 7; k++) { G.rect(sx + 3, sy + 7 + k, 1, 1, glow[(t + k) & 3]); G.rect(sx + 13, sy + 7 + k, 1, 1, glow[(t + k + 2) & 3]); }

@@ -84,8 +84,8 @@
     /* who holds which station: a small flag over it */
     Object.keys(G.STATIONS).forEach(id => {
       const w = R.claimOf(id); if (!w) return;
-      const at = G.findTile && G.findTile(G.STATIONS[id].tile); if (!at) return;
-      const sx = at.x * 16 - cam.x, sy = at.y * 16 - cam.y;
+      const ob = G.npcs && G.npcs.find(e => e.id === G.STATIONS[id].obj); if (!ob || ob.hidden || ob.map !== G.mapId) return;
+      const sx = ob.tx * 16 - cam.x, sy = ob.ty * 16 - cam.y;
       const label = (w === me ? 'YOU' : w), bw = label.length * 6 + 3;
       G.rect(sx, sy - 10, bw, 9, w === me ? C.EM : C.AM); G.text(label, sx + 2, sy - 9, C.IN);
     });
