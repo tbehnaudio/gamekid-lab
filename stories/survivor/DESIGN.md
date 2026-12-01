@@ -40,6 +40,39 @@ Tom asked for four things after walking round sketch 1.
   (or face it and press the button). It goes into the backpack only if the backpack is with you;
   otherwise it stays where it lies. What lies on the ground is kept in the save.
 
+## Added in sketch 3 (2026-11-30): the crew view mock-up, and sleeping mats
+
+**The crew view** (`survivor_crew.html`, the CREW VIEW button on the menu page; code in `crew.js`). Tom asked
+for a mock-up of the host and production side. It is a plain phone-app page, not 8-bit, with the real 8-bit
+map inside it, as decided earlier.
+
+- **One map of the whole island.** The four rooms are laid out as one island. Drag to move, pinch or use
+  the wheel to zoom, `+`, `-` and `All` buttons, and a button for each room. The page itself never zooms.
+- **A catalog to place from**: bush, fern, rock, log, sand mound. Pick one, tap the map, it is there.
+- **Hide something inside**: an idol, an advantage, a note (the crew types what it says) or a coconut, and
+  how many shakes it takes to find. You can also tap a bush that is already part of the map and hide
+  something in that.
+- **A list of everything placed**, saying what is hidden where and whether it has been found, and by whom.
+- **Where everybody is.** Each player shows on the map with a name and a short trail of where they have
+  just been. Tap `Follow` and the map stays on them.
+- **Sleeping mats** show on the map and in a list.
+
+What is real in the mock-up: the map and pictures are the game's own. What the crew places appears in the
+game straight away, can be shaken out there, falls to the ground and is collected. The crew view sees it
+was found. The real player's place, steps, set-down backpack and mat show live.
+
+What is pretend: MAYA, DEV and LU walk about by themselves so the map has people on it. And there is no
+server yet, so the two pages only talk **inside one browser on one computer** (two tabs or two windows).
+The crew's list is not kept secret from the player's device, as it must be in the real game.
+
+*(Claude's note)* The next step that makes it real across devices (play on a phone, watch on a laptop) is
+to carry the same messages through the shared room the Dev Room already uses. That needs Tyler's say, as
+it is his database.
+
+**Sleeping mats** (in the game). Every player has a mat. `MENU > SLEEPING MAT` lays it on the clear spot
+you face, anywhere in camp, and moves it later. When you come back to the game you wake on it. With more
+players it is where your character appears when you join.
+
 ## How people move (Tom asked what is standard, 2026-11-30)
 
 What games like this do, simplest first:
@@ -501,3 +534,7 @@ works as a piece by itself.
 - 2026-11-30: Sketch 2 (Tom): angles in the look, walking on a slant (eight ways, tile by tile), the
   backpack on the player's back, and things fall to the ground and are collected by walking over them.
   Free movement at any angle is recommended for later and is not built.
+- 2026-11-30: Sketch 3 (Tom): a mock-up of the host and production view (one zoomable map of the island,
+  a catalog of things to place, prizes hidden inside them, a list of what is hidden, everybody's place and
+  movement, the mats), wired to the game inside one browser. Sleeping mats: laid where you like in camp,
+  and you wake on yours. Crossing devices needs a server and is not built.

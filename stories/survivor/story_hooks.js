@@ -16,8 +16,10 @@
       level: 1, xp: 0, hp: R.maxHp(1), pp: {}, bag: {},
       /* mail: tree mail read. opening: the gap in the bushes is open. idol: 0 hidden, 1 on the ground, 2 in
          the backpack. packAt: null while you wear the backpack, else where it lies { map, x, y }.
-         nuts: coconuts shaken from each palm. ground: what lies on the ground, [{ map, x, y, item }]. */
-      flags: { mail: false, opening: false, idol: 0, idolAt: null, packAt: null, coconut: 0, bamboo: 0, nuts: {}, ground: [] },
+         nuts: coconuts shaken from each palm. ground: what lies on the ground, [{ map, x, y, item }].
+         matAt: where your sleeping mat lies in camp { x, y }, or null. advantage, moreIdols, notes: what you
+         have found that the crew hid. */
+      flags: { mail: false, opening: false, idol: 0, idolAt: null, packAt: null, coconut: 0, bamboo: 0, nuts: {}, ground: [], matAt: null, advantage: 0, moreIdols: 0, notes: [] },
       journal: [], found: []
     };
   }
@@ -29,6 +31,8 @@
     G.S.pp = Object.assign({}, raw.pp || {});
     if (!Array.isArray(G.S.journal)) G.S.journal = [];
     if (!Array.isArray(G.S.found)) G.S.found = [];
+    const mat = G.S.flags.matAt;
+    if (mat) { G.S.map = 'camp'; G.S.x = mat.x; G.S.y = mat.y; G.S.dir = 'down'; G.wokeOnMat = true; }   // you wake on your sleeping mat
     return G.S;
   };
   S.start = { map: 'camp', x: 10, y: 10, dir: 'up' };
@@ -53,7 +57,7 @@
   S.carried = function () {
     return G.S.flags.packAt ? [] : [{ item: 'pack', name: 'BACKPACK', text: G.packInside() }];
   };
-  S.menuExtra = () => [{ label: 'BACKPACK', run: G.packMenu }];
+  S.menuExtra = () => [{ label: 'BACKPACK', run: G.packMenu }, { label: 'SLEEPING MAT', run: G.matMenu }];
 
   /* ================= not used in this sketch, but the engine may ask ================= */
   S.onDefeat = async function () {};
