@@ -26,7 +26,7 @@ Then:
 Do these yourself, in order. Don't ask the user to do the clicking unless you get stuck.
 
 1. In GitHub Desktop, click **Fetch origin**, then **Pull origin** if it shows. (Shortcut: cmd+shift+t is Fetch.)
-2. Read `DESIGN.md`, `WORKFLOW.md`, `WORKING_ON.md`. Check the decision log for anything new since the last session.
+2. Read `DESIGN.md`, `WORKFLOW.md`, `WORKING_ON.md`. Check the decision log for anything new since the last session. Then read the open notes Tyler or Tom left in the Story Editor: run `node tools/notes.js` on their computer (it needs the network; the cloud workspace may be blocked). Mention any in your one or two sentences, and when you finish one, close it with `node tools/notes.js done <key> "what you did"`.
 3. Tell the user, in one or two plain sentences, what's new from the other person.
 4. Ask what they're working on. Check `WORKING_ON.md` for overlap with the other person and warn if there is some.
 5. Make a branch `yourname/topic` from an up-to-date `main` and add their line to `WORKING_ON.md`.
