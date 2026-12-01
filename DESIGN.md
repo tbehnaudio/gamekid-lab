@@ -152,7 +152,14 @@ Defined once, in `src/engine_draw.js` ("THE ISO VIEW"); everything else links he
 - **For story code that draws on the world:** `G.at(tx, ty)` gives the spot on the screen for a 16 by 16 picture standing on that tile, in whichever view is showing; `G.pickTile(sx, sy)` gives the tile under a point. Use these instead of `tx * 16 - G.cam.x`.
 - Not done yet: diagonal facings for people (they show front, back or side), buildings you can see into or that are not rectangles, and a skeleton for characters. Things from the prop templates with a footprint bigger than one tile have not been tried in iso.
 
-<<<<<<< HEAD
+## The Map Table (Tyler, 2026-11-30)
+
+Where: the **map table** in the Dev Room clubhouse (a big map on a table, two tiles wide, right side; claim it like any station). `stories/devroom/maptable.js`. Pick a story, pick one of its maps, and look down on it. Nothing in the story's files changes: the story builds its own map from code (Tom's generated ones too), and then `src/map_edits.js` lays the saved edits on top (`setupWorld` calls `G.applyMapEdits`). Delete the records and the story is exactly as its code made it.
+- **Modes** (tap the word at the top-left, or MENU): **MOVE** (A picks up a character or thing, A puts it down, B puts it back; red box on a bad spot: outside, wall, or something in the way. It is a warning, not a lock), **PAINT** (B chooses the brush: the story's own tiles, or shared 16x16 `lib/` pictures, which can be set to block the way), **ADD** (B chooses from the library or any story's people and things), **REMOVE** (a story's own thing is hidden, an added one is deleted). MENU: turn a thing, undo, save, bring back taken things, clear my changes, leave.
+- **Records** (shared in the room at once, made permanent by `tools/pull_sprites.js`, checked by `tools/check_sprites.js`): `map/<story>/<map>/row/<y>` = `x:tile;x:tile` (a story tile id, or `@lib/<name>`, `@lib/<name>!` if it blocks); `map/<story>/<map>/obj/<id>` = `x|y|dir` (a move) or `hide`; `map/<story>/<map>/add/<stamp>` = `design|x|y|dir`.
+- **Added things are linked to the library, never to another story** (see "The library goal"). A thing that only lives in one story is first **published** as `design/<id>` (its look: template and look numbers, whitelisted in `G.DESIGN_FIELDS`), and the map then points at that. Things with add-ons, custom drawing code or animals cannot be published yet. Cast and behavior stay in the story; library designs are looks only (no dialogue, they just stand there).
+- **Edits show when the story starts**, not live. Examine objects (`G.OBJECTS['map:x,y']`) belong to coordinates and do not move with a moved thing.
+- Not built yet: showing the library designs a story uses inside the painter under that story; library-only tiles for stories that are not yet loaded from code.
 ## Things: one place each (proposal by Tom, 2026-11-30; the core is built, no story uses it yet)
 
 Defined once, in `src/things.js`; everything else links here. Tyler: this is a proposal, say what you would change.
@@ -181,16 +188,6 @@ breakable things.
 - **Beside the Map Table (Tyler's).** They do not overlap, and they should meet. The Map Table places **looks**: library designs that stand in a map and block by their footprint. This file tracks **stuff that changes while you play**: what is carried, worn, packed or broken. Today they already agree on what blocks: a tile painted to block, and anything the Map Table adds, stops a thing being put down there. The natural next step, to agree with Tyler: a kind of thing may name a library design as its look, and the Map Table's ADD can then place a crate or a coconut the same way it places a house.
 - **Not done yet:** drawing things from this list (held in the hands, worn as add-ons, lying on tiles); a menu
   to wear and stash; moving Survivor's pack, buff, coconut, idol and mat onto it; the same list on the crew map.
-=======
-## The Map Table (Tyler, 2026-11-30)
-
-Where: the **map table** in the Dev Room clubhouse (a big map on a table, two tiles wide, right side; claim it like any station). `stories/devroom/maptable.js`. Pick a story, pick one of its maps, and look down on it. Nothing in the story's files changes: the story builds its own map from code (Tom's generated ones too), and then `src/map_edits.js` lays the saved edits on top (`setupWorld` calls `G.applyMapEdits`). Delete the records and the story is exactly as its code made it.
-- **Modes** (tap the word at the top-left, or MENU): **MOVE** (A picks up a character or thing, A puts it down, B puts it back; red box on a bad spot: outside, wall, or something in the way. It is a warning, not a lock), **PAINT** (B chooses the brush: the story's own tiles, or shared 16x16 `lib/` pictures, which can be set to block the way), **ADD** (B chooses from the library or any story's people and things), **REMOVE** (a story's own thing is hidden, an added one is deleted). MENU: turn a thing, undo, save, bring back taken things, clear my changes, leave.
-- **Records** (shared in the room at once, made permanent by `tools/pull_sprites.js`, checked by `tools/check_sprites.js`): `map/<story>/<map>/row/<y>` = `x:tile;x:tile` (a story tile id, or `@lib/<name>`, `@lib/<name>!` if it blocks); `map/<story>/<map>/obj/<id>` = `x|y|dir` (a move) or `hide`; `map/<story>/<map>/add/<stamp>` = `design|x|y|dir`.
-- **Added things are linked to the library, never to another story** (see "The library goal"). A thing that only lives in one story is first **published** as `design/<id>` (its look: template and look numbers, whitelisted in `G.DESIGN_FIELDS`), and the map then points at that. Things with add-ons, custom drawing code or animals cannot be published yet. Cast and behavior stay in the story; library designs are looks only (no dialogue, they just stand there).
-- **Edits show when the story starts**, not live. Examine objects (`G.OBJECTS['map:x,y']`) belong to coordinates and do not move with a moved thing.
-- Not built yet: showing the library designs a story uses inside the painter under that story; library-only tiles for stories that are not yet loaded from code.
->>>>>>> origin/main
 
 ## Hand-drawn sprites
 Every picture in the game is still painted by code. A picture can also be **drawn by hand** in the Dev Room painter
