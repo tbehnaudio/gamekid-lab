@@ -15,12 +15,26 @@
   const work = {}, base = {}, thumbs = {}, pending = {};      // key -> grid being edited / its rows when opened or last saved / small picture / rows just sent
   let dirty = new Set();
   const stories = G.STORY_PAGES.map(s => ({ id: s[0], page: s[1], name: s[2], cat: null, busy: false, err: '' }));
+  stories.push({ id: 'all', page: null, name: 'ALL STORIES', all: true, cat: null, busy: false, err: '' });          // every story's pictures in one list
   stories.push({ id: 'shared', page: null, name: 'SHARED LIBRARY', dynamic: true, cat: null, busy: false, err: '' });
+  const isReal = s => !s.dynamic && !s.all;
   const sharedCat = () => Object.keys(G.DRAWN).filter(k => /^lib\//.test(k)).sort().map(k => {          // the shared pictures: one list, made fresh each time
     const rows = G.drawnRows(k) || '.', g = G.rowsToGrid(rows);
     return { group: 'SHARED', id: k, label: nice(k).toUpperCase(), cells: [{ key: k, w: g[0].length, h: g.length, label: '', raw: () => G.drawnCanvas(rows) }] };
   });
-  const catOf = s => s.dynamic ? sharedCat() : s.cat;
+  /* ALL STORIES: the pictures of every story that has loaded, in story order, a picture that several stories share (same name) once */
+  let allMemo = { key: '', list: [] };
+  const allCat = () => {
+    const have = stories.filter(s => isReal(s) && s.cat), key = have.map(s => s.id + s.cat.length).join();
+    if (allMemo.key !== key) {
+      const seen = new Set(), out = [];
+      have.forEach(s => s.cat.forEach(e => { const k = e.cells[0].key; if (seen.has(k)) return; seen.add(k); e._story = s.name; out.push(e); }));
+      allMemo = { key, list: out };
+    }
+    return allMemo.list;
+  };
+  const allLoading = () => stories.filter(s => isReal(s) && !s.cat && !s.err).length;           // stories still loading (a failed one is not waited for)
+  const catOf = s => s.dynamic ? sharedCat() : s.all ? allCat() : s.cat;
   let view = 'browse', si = 0, gi = 0, focus = 2, sel = 0, page = 0;
   let entry = null, ci = 0, grid = null, cell = null, cx = 0, cy = 0, color = 0, tool = 'PEN', undo = [], rep = { dir: null, t: 0 }, stroke = false;
   let layout = null, modalOn = false;
@@ -53,6 +67,7 @@
   /* ---------------- other pages' pictures: load each page quietly in a hidden frame, only to list its pictures ---------------- */
   function loadCat(i) {
     const s = stories[i];
+    if (s.all) { stories.forEach((t, k) => { if (isReal(t)) loadCat(k); }); return; }
     if (s.dynamic || s.cat || s.busy) return;
     if (s.id === (G.story && G.story.id)) { s.cat = G.catalog(); s.win = window; return; }
     s.busy = true;
@@ -63,7 +78,7 @@
     setTimeout(() => fail('TOOK TOO LONG'), 12000);
     f.src = s.page + '?catalog=1'; document.body.appendChild(f);          // kept for the whole visit: the pictures are painted by that page's own code
   }
-  const list = () => { const s = stories[si], c = catOf(s); return c ? (s.dynamic ? c : c.filter(e => e.group === G.GROUPS[gi])) : []; };
+  const list = () => { const s = stories[si], c = catOf(s); return c ? (s.dynamic ? c : c.filter(e => e.group === G.GROUPS[gi])) : []; };      // the sub filter (tiles, people, items...) applies to a story and to ALL
 
   /* ---------------- drawing the screen ---------------- */
   const checker = (x, y, w, h, s) => { for (let j = 0; j < h; j += s) for (let i = 0; i < w; i += s) G.rect(x + i, y + j, Math.min(s, w - i), Math.min(s, h - j), ((i + j) / s) & 1 ? C.LV : C.CR); };
@@ -79,10 +94,11 @@
     const s = stories[si], items = list();
     G.rect(0, 0, 160, 144, C.LV);
     G.rect(0, 0, 160, 11, C.IN); G.text('PAINTER', 3, 2, C.CR); G.text(dirty.size ? dirty.size + ' UNSAVED' : G.dev.room.status === 'demo' ? 'DEMO ROOM' : '', 56, 2, dirty.size ? C.AM : C.PW); G.text('MENU', 133, 2, C.AM);
-    arrows(s.name, 4, 13, 152, focus === 0);
-    arrows(s.dynamic ? 'SHARED PICTURES ' + items.length : G.GROUPS[gi] + (s.cat ? ' ' + items.length : ''), 4, 24, 152, focus === 1);
+    const ld = s.all ? allLoading() : 0;
+    arrows(s.all && ld ? 'ALL STORIES ' + (stories.filter(isReal).length - ld) + '/' + stories.filter(isReal).length : s.name, 4, 13, 152, focus === 0);
+    arrows(s.dynamic ? 'SHARED PICTURES ' + items.length : G.GROUPS[gi] + (s.cat || s.all ? ' ' + items.length : ''), 4, 24, 152, focus === 1);
     if (!catOf(s)) { G.textCenter(s.err ? s.err : 'LOADING...', 70, C.IN); return; }
-    if (!items.length) { G.textCenter(s.dynamic ? 'NOTHING SHARED YET' : 'NOTHING HERE', 70, C.PW); if (s.dynamic) G.textCenter('MENU > FIND TWINS', 82, C.PW); return; }
+    if (!items.length) { G.textCenter(s.dynamic ? 'NOTHING SHARED YET' : ld ? 'LOADING...' : 'NOTHING HERE', 70, C.PW); if (s.dynamic) G.textCenter('MENU > FIND TWINS', 82, C.PW); return; }
     const per = COLS * ROWS, pages = Math.ceil(items.length / per);
     page = Math.floor(sel / per);
     for (let k = 0; k < per; k++) {
@@ -93,7 +109,9 @@
       if (isDirty(e)) G.rect(x + 13, y, 3, 3, C.RB); else if (isLinked(e)) G.rect(x + 13, y, 3, 3, C.SA); else if (isDrawn(e)) G.rect(x + 13, y, 3, 3, C.EM);
     }
     const e = items[Math.min(sel, items.length - 1)];
-    G.rect(0, 132, 160, 12, C.IN); G.text(e.label.slice(0, 18), 3, 134, C.CR);
+    G.rect(0, 132, 160, 12, C.IN);
+    if (s.all && e._story) { const l = e.label.slice(0, 10); G.text(l, 3, 134, C.CR); G.text(e._story.slice(0, 11), 3 + l.length * 6 + 6, 134, C.PW); }
+    else G.text(e.label.slice(0, 18), 3, 134, C.CR);
     if (pages > 1) G.text((page + 1) + '/' + pages, 160 - 6 * (String(pages).length * 2 + 1) - 3, 134, C.PW);
   }
 
@@ -257,7 +275,7 @@
 
   /* ASSIGN A CHARACTER: Scout wears Greg's pictures (all twelve, live). It is one record, assign/<style id>. */
   async function assignFlow(target) {
-    const real = stories.map((s, i) => i).filter(i => !stories[i].dynamic);
+    const real = stories.map((s, i) => i).filter(i => isReal(stories[i]));
     const a = await G.ask(real.map(i => stories[i].name).concat('CANCEL'), { x: 20, y: 12, w: 130, rows: 8 });
     if (a < 0 || a >= real.length) return;
     G.toast('LOADING...');
@@ -285,7 +303,7 @@
   /* FIND TWINS: pictures that are the same, or nearly, across every story, offered for sharing one by one */
   async function findTwins() {
     G.toast('LOADING EVERY STORY...');
-    const real = stories.map((s, i) => i).filter(i => !stories[i].dynamic);
+    const real = stories.map((s, i) => i).filter(i => isReal(stories[i]));
     for (const i of real) await waitCat(i);
     const cur = c => { const k = K(c); return work[k] ? rowsOf(work[k]) : (G.drawnRows(k) || rowsOf(G.canvasToGrid(c.raw()))); };
     const exact = new Map();

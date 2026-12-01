@@ -21,7 +21,7 @@
 
   /* the designs of a story that are made from the template: the painter's list, minus animals, ships and anything with its own painter */
   const designs = s => (E.api.catOf(s) || []).filter(e => e.group === 'PEOPLE' && e.style && !e.style.draw);
-  const stories = () => E.api.stories.filter(s => !s.dynamic);
+  const stories = () => E.api.stories.filter(s => !s.dynamic && !s.all);
 
   /* the painter keeps each story's page in a hidden frame; their copy of the numbers must follow ours */
   function push() {
