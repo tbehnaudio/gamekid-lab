@@ -17,8 +17,11 @@
 
   /* no title menu and no story: press A on the title and you are in the room */
   G.titleFlow = async function () {
+    /* devroom.html?table=noah:home:6,8&back=noah.html : a story sent us here for its map (G.devMapEntry, src/map_edits.js).
+       Skip the title, open the Map Table on that map, and go back to the story when it is left. */
+    const want = (location.search.match(/[?&]table=([^&]+)/) || [])[1], back = decodeURIComponent((location.search.match(/[?&]back=([^&]+)/) || [])[1] || '');
     G.state.scene = 'title'; G.audio.music('title'); G.input.clear();
-    while (true) { await G.frame(); const b = G.input.pop(); if (b === 'a' || b === 'start') break; }
+    while (!want) { await G.frame(); const b = G.input.pop(); if (b === 'a' || b === 'start') break; }
     G.audio.sfx('select');
     G.S = S.newSave(); G.setupWorld();
     G.player.style = G.dev.style();
@@ -27,6 +30,12 @@
     G.state.scene = 'world';
     await G.fadeIn();
     G.dev.announce();
+    if (want) {
+      const q = decodeURIComponent(want).split(':');
+      await G.mapTable.open(q[0], q[1], q[2] ? { x: +q[2].split(',')[0], y: +q[2].split(',')[1] } : null);
+      if (/^[a-z0-9_]+\.html$/.test(back)) { location.href = back; await new Promise(() => {}); }   // only ever back to one of our own pages
+      return;
+    }
     await G.say('This is the clubhouse. Walk with the {MOVE}. Press {A} at a station.');
     await G.say('Type in the box under the screen to talk. The log desk shows what was said.');
   };

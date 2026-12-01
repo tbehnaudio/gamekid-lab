@@ -405,6 +405,19 @@
 
   G.mapTable = {
     state: () => V && { grid: V.gridName, thing: V.thing && V.thing.libId, brush: V.brush, id: V.id, mode: V.mode, cur: V.cur, carry: V.carry, ed: V.ed, dirty: V.dirty },
+    /* straight to one map of one story, with no lists to pick from (a story's pause menu comes in this way: G.devMapEntry, src/map_edits.js) */
+    async open(storyId, mapId, at) {
+      const s = stories().find(q => q.id === storyId), idx = E.api.stories.indexOf(s);
+      if (!s) { G.toast('NO SUCH STORY'); return false; }
+      G.toast('LOADING ' + s.name);
+      if (!(await E.api.waitCat(idx)) || !s.win || !s.win.G) { G.toast('CANNOT READ THAT STORY'); return false; }
+      let maps; try { maps = s.win.G.buildMaps(); } catch (e) { G.toast('CANNOT BUILD ITS MAPS'); return false; }
+      const done = edit(s, maps[mapId] ? mapId : Object.keys(maps)[0]);
+      await G.frame();
+      if (V && at && maps[mapId]) { V.cur.x = Math.max(0, Math.min(V.map.w - 1, at.x | 0)); V.cur.y = Math.max(0, Math.min(V.map.h - 1, at.y | 0)); }   // start where the hero stood
+      await done;
+      return true;
+    },
     async run() {
       const list = stories();
       while (true) {

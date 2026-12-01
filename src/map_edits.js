@@ -87,6 +87,20 @@
   };
 
   /* ---- applying the edits ---- */
+  /* A way to the Map Table from inside any story, for the people who build it (anyone who has a name in the Dev Room on this
+     device). A story adds it to its pause menu:  S.menuExtra = () => G.devMapEntry();  (or joins it to its own extras).
+     It saves the game, opens the Dev Room's Map Table straight on the map you are standing in, and comes back when you leave it. */
+  G.devMapEntry = function () {
+    let who = ''; try { who = localStorage.getItem('devroom-name') || ''; } catch (e) { who = ''; }
+    if (!who || who === 'GUEST' || !G.story || !G.story.id || G.story.id === 'devroom') return [];
+    return [{ label: 'MAP TABLE (DEV)', run: async () => {
+      if (G.saveGame) G.saveGame();
+      const page = (location.pathname.split('/').pop() || 'index.html');
+      location.href = 'devroom.html?table=' + encodeURIComponent(G.story.id + ':' + G.mapId + ':' + G.player.tx + ',' + G.player.ty) + '&back=' + encodeURIComponent(page);
+      await new Promise(() => {});                              // the page is leaving
+    } }];
+  };
+
   G.applyMapEdits = function () {
     const sid = G.storyId(), pre = 'map/' + sid + '/', D = G.DRAWN || {};
     const keys = Object.keys(D).filter(k => k.indexOf(pre) === 0).sort();
