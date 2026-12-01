@@ -269,6 +269,8 @@ What it tells us that the game does not do yet *(Claude's notes, nothing decided
   islands: two on Tavua with jungle between them, one on Monuriki. Every trip is by boat.
 - A camp has fixed pieces: the well, tree mail, the shelter and fire, a med box, a boat landing, and an OFF
   LIMITS sign with the crew's camera camp behind it. The tribe's area is a beach between two rocky points.
+Tom then said the game should follow this map and be as accurate as it can be, and asked for research to
+fill its blanks. That research, with every source and how far to trust it, is in `SET_RESEARCH.md`.
 Tom chose to link it for now (2026-12-01). Rebuilding camp from it, or making these islands the world, are
 open.
 
@@ -841,3 +843,6 @@ works as a piece by itself.
   schedule can be given a game (Tom). The list in `games.js` is a starter drafted by Claude, not a decision.
 - 2026-12-01: The host side links to Tom's set map of the show's real filming islands (Tom chose: link it for
   now). It shows the set is the small Mamanuca islands, not Viti Levu. See "Tom's set map".
+- 2026-12-01: Tom: the game is to use the real set (his set map) instead, as accurately as it can, with the
+  schedule, pacing and cut scenes using the real islands and places. Research goes in `SET_RESEARCH.md`.
+  Nothing of the world has been rebuilt yet.

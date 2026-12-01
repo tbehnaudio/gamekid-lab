@@ -1,0 +1,168 @@
+# The real set: research notes (Survivor in Fiji)
+
+Tom asked (2026-12-01) for the game to follow the show's real set, and for the blanks in his set map to be
+filled from research: articles, archives, fan surveys, cast and crew accounts, rumours. This file is where
+that goes. Tom's own map is the starting point: https://claude.ai/artifact/EX7G4Gjqz9hkWK52RL6iMB
+
+**How to read it.** Every line says where it came from and how far to trust it:
+
+- **Official**: a government notice or the show itself.
+- **Reported**: a named journalist or cast or crew member who was there.
+- **Fan-located**: a fan or wiki worked it out from footage, satellite pictures or a visit.
+- **Rumour**: said, not shown.
+
+Everything here is in my own words. Nothing is copied from the sources. Pass 1 was done on 2026-12-01.
+
+## 1. What pass 1 did not reach (so nobody thinks it was covered)
+
+- **Posts by cast and crew on social media** (X, Instagram, TikTok, Reddit threads). The search tool did not
+  surface them. This is the biggest gap, and where the best camp-by-camp detail is likely to be.
+- **Podcast episodes** as audio. Only what was written about them.
+- **Satellite pictures** themselves. Only what articles say they show.
+- One of Tom's sources (Surviving Tribal) would not load; a copy of the same article on Yahoo was used.
+
+## 2. Checking Tom's map: the island outlines
+
+Measured from the outlines in Tom's page and compared with published figures.
+
+| Island | Tom's outline | Published | Verdict |
+|---|---|---|---|
+| Mana, centre | 17°40'29"S 177°06'25"E | 17°40'23"S 177°06'28"E (Wikipedia) | About 200 m apart. Good |
+| Mana, area | 1.59 sq km | 1.75 (Wikipedia), 1.27 (a list of Fiji's islands) | Sources disagree. Fix the outline from a shoreline source, not from a number |
+| Monuriki, size | 0.97 km by 0.74 km | 1.15 km by 0.6 km (Wikipedia) | **Too short and too fat, by about 15%.** Fix first: a camp sits on it |
+| Monuriki, centre | 17°36'38"S 177°02'07"E | 17°36'32"S 177°02'02"E | About 230 m apart |
+| Monu, north to south | 1.38 km | 1.37 km (Wikipedia) | Good |
+| Monu, area | 0.88 sq km | 0.755 (list) | A little large |
+| Tavua, area | 2.09 sq km | 1.942 (list) | A little large |
+| Tavua, centre | 17°37'03"S 177°05'31"E | 17°37'04"S 177°05'12"E (Wikipedia) | About 560 m east of the published point. Check |
+| Yadua, area | 0.09 sq km | 0.132 (list) | Small. Tom's map already calls its shape approximate |
+
+## 3. Checking Tom's map: the no-boat line
+
+- **Official, 2026:** ships keep at least 1 nautical mile off Tavua (east), Yanuya (west), Monuriki, Monu,
+  Yadua and Mana, 15 April to 3 July, all day. This matches Tom's map. (Fiji Times, 2026 notice)
+- **Official, 2024:** the distance was 1.5 nautical miles, 11 May to 25 July, and it named Monu's east side
+  and Tavua's north-east to south-east side. **So the distance changes by year.** (Fiji Times, 2024 notice)
+
+## 4. Blanks filled
+
+### Edge of Extinction was on Yadua
+- **Fan-located, two sources agree:** the Edge of Extinction beach, in both seasons that had one (38 and
+  40), was on Yadua (Nautanivono), the privately leased islet east of Tavua. (Survivor Wiki, "Edge of
+  Extinction (twist)"; Wikipedia, "Nautanivono")
+- Tom's map left the Edge of Extinction out as too weak and has Yadua as a marooning and challenge beach.
+  Both can be true in different years. Worth adding to the map as fan-located.
+
+### Which tribes lived where
+- **Reported/fan-located, Survivor 50:** Kalo on Tavua's south-east shore, Cila on Tavua's north-east beach,
+  thick jungle between them; Vatu on Monuriki. (Atlas of Wonders) This agrees with Tom's map.
+- **To settle:** the same article puts Vatu on the side of Monuriki *opposite* the beach where the film was
+  shot and tours land. Tom's map has the camp on the west beach. A fan who circled the island puts tribes on
+  the west beach and the marooning on the east. Which beach is the film's? One look at a satellite picture
+  settles it. Until then the camp's side is "probably west".
+- **Reported:** in season 38 the Manu tribe lived on Monuriki. (Wikipedia, "Survivor: Edge of Extinction")
+- **Fan-located, 2019:** the west beach of Monuriki was home to Lairo (season 39) and to tribes before it;
+  the east beach is where tribes are filmed walking with torches, and was the season 33 marooning.
+  (Purple Rock Podcast)
+- Tribe names taken from the real islands: Tavua, Mana (season 34); Malolo, Yanuya (season 36).
+
+### Ghost Island and Island of the Idols
+- **Rumour:** Ghost Island was on Monu. **A fan's opinion:** Island of the Idols was most likely on Monu
+  too, perhaps its north-east beach. He could not land to look. (Purple Rock Podcast)
+- Still weak. Tom was right to leave them off. Keep as rumour.
+
+### Exile
+- **Reported, Survivor 50:** there was an Exile; a player came back from it to the Monuriki camp on day 2.
+  Where it was is not said. (Parade, via Yahoo) **Open.**
+
+### Mana
+- **Reported:** the challenge areas and Tribal Council are at the east end of Mana. The resort runs buggy
+  tours of the sites out of season; access is shut roughly April to July. (Fiji Pocket Guide)
+- **Fan-located, 2019, from a local guide:** Tribal Council was built at one tip of the island one year and
+  the other point the next. Many beach challenges were on one beach beside a field with two dug-out
+  hollows. Butterfly Reef, off the north-east, took many shallow-water challenges. Guard huts stand around
+  the closed side. Everything is taken down after each shoot, and villagers reuse the materials.
+  (Purple Rock Podcast) This agrees with Tom's map.
+
+## 5. How a day and a night really run (for the schedule, the pacing and the cut scenes)
+
+### The day
+- **Reported, the host:** his day starts about 6 am and ends about 10:30 pm, when Tribal Council is over. A
+  challenge is filmed in the morning, or rehearsed with stand-ins. By about 1 pm it is lunch. The afternoon
+  goes on approving idols, notes and hiding places. A season is 26 days. (Business Insider, via AOL)
+- **Reported, a three-time player:** tribes go to sleep soon after dark and wake at sunrise. After a Tribal
+  Council they are lucky to be settled by midnight, so they are worse off at the next day's challenge.
+  (Insider, via Yahoo)
+
+### Getting anywhere
+- **Reported, Survivor 50:** each camp is a fair boat ride from the others. A boat fetches each tribe for
+  every challenge, journey and Tribal Council. Nobody may talk on the way, because no camera is running.
+  (People, via Yahoo)
+- **Reported, a three-time player (not only Fiji):** the trip to a challenge feels like an hour at least.
+  The walk in is filmed more than once. The crew call "lockdown", which means silence. (EntertainmentNow)
+
+### A challenge
+- **Reported, Survivor 50:** before a challenge the host walks each tribe through the course and takes
+  questions. The first immunity challenge took about 30 to 40 minutes. Nothing is done twice.
+  (People, via Yahoo)
+
+### A Tribal Council night
+- **Reported:** Tribal Council is on a different island from the camps. Two to three hours pass between
+  picking up torches at camp and sitting down. (Surviving Tribal, via Yahoo)
+- **Reported, a three-time player:** the tribe walks about 100 yards down its beach for the camera, several
+  times. The trip to the set takes well over half an hour. There are medical checks and microphones, in
+  silence, and then a wait for full darkness. Seats are assigned from a drawing. The voting booth is about
+  20 yards from the seats. Counting the votes takes about 15 minutes. (Insider, via Yahoo)
+- **Reported, Survivor 50:** the talk at the first Tribal Council lasted just under an hour before the
+  vote. (People, via Yahoo)
+- The ride home is about 30 minutes, again in silence. (Surviving Tribal, via Yahoo)
+
+### What this means for the game *(Claude's notes, nothing decided)*
+- The real order of a Tribal night is a ready-made cut scene: torches, the walk down the beach, the boat,
+  the wait for dark, assigned seats, the walk to the booth, the count, the snuff, the boat home.
+- Real lengths are far too long for a weekend game. Keep the order and the places; shrink the time.
+- "After Tribal you sleep late and are tired tomorrow" is a real rule the game could use.
+- A challenge has a walk-through first. That is a natural place to teach the controls.
+
+## 6. A camp
+
+- **Reported, Survivor 50:** a camp has nothing built in. The crew's rest and kit area is down a path the
+  tribe may not take. The tribe is given medical supplies, things to wash with, sunscreen, bug spray and a
+  guide to the plants and animals. (People, via Yahoo)
+- **Reported, older seasons:** how far a tribe may walk is limited, so that nobody meets the crew, another
+  tribe or a challenge being built. (Fame10; Reality Blurred on camera camps)
+- This agrees with the camp layout in Tom's map. Nobody has published a distance.
+
+## 7. The sets
+
+- **Reported:** the Survivor 50 Tribal Council set was a white temple with stone pieces, a tall obelisk in
+  the middle as the voting booth, and fifty phoenix marks. The season 49 set was a shipwreck about 75 feet
+  long. So the set is rebuilt to a new idea every season. (Parade and People, via Yahoo)
+- **Reported:** catering makes about 100,000 meals a year for the crew and sends them out to the beaches.
+  (Business Insider, via AOL)
+
+## 8. Next for pass 2
+
+1. Monuriki: which beach is the film's, and so which side the camp is on.
+2. New outlines for Monuriki and Mana from a shoreline source.
+3. Cast and crew posts on social media, and Reddit's location threads: camp by camp, season by season.
+4. Where Exile, the journey islands and the Sanctuary were in the last few seasons.
+5. The Tavua centre point, which sits about 560 m from the published one.
+
+## Sources
+
+- Fiji Times, 2026 exclusion notice: https://www.fijitimes.com.fj/msaf-declares-marine-exclusion-zone-in-mamanuca-for-survivor-filming/
+- Fiji Times, 2024 exclusion notice: https://www.fijitimes.com.fj/exclusion-zones-declared-for-us-survivor-series/
+- Purple Rock Podcast, a fan's trip round the islands (2019): https://www.purplerockpodcast.com/searching-for-giant-rob-sandra-heads-a-trip-to-the-survivor-islands/
+- Atlas of Wonders, Survivor 50 locations: https://www.atlasofwonders.com/2026/03/where-was-survivor-filmed.html
+- Survivor Wiki, "Edge of Extinction (twist)": https://survivor.fandom.com/wiki/Edge_of_Extinction_(twist)
+- Wikipedia: Nautanivono, Mana Island (Fiji), Monuriki, Monu Island, Tavua Island, Survivor: Edge of Extinction, List of islands of Fiji
+- Fiji Pocket Guide, Survivor locations: https://fijipocketguide.com/6-survivor-locations-in-fiji-you-cant-miss/
+- People, eight things learned on set (Survivor 50), via Yahoo: https://ca.news.yahoo.com/8-behind-scenes-secrets-survivor-160000846.html
+- Parade, at the Survivor 50 premiere, via Yahoo: https://www.yahoo.com/entertainment/tv/articles/survivor-50-premiere-fiji-cameras-040500765.html
+- Business Insider, the host's day, via AOL: https://www.aol.com/articles/im-survivor-host-jeff-probst-164705396.html
+- Insider, a three-time player on Tribal Council, via Yahoo: https://www.yahoo.com/entertainment/played-survivor-3-times-8-204350404.html
+- Surviving Tribal, the unseen rules of Tribal Council, via Yahoo: https://www.yahoo.com/entertainment/tv/articles/unseen-rules-tribal-council-long-161400348.html
+- EntertainmentNow, a player on getting to challenges: https://entertainmentnow.com/survivor/andrea-boehlke-explains-challenge-distance-time/
+- Reality Blurred, camera camps: https://www.realityblurred.com/realitytv/podcast/survivor-camera-camps-andy-dehnarts-reality-blurred-episode-204/
+- Fame10, behind the scenes: https://www.fame10.com/entertainment/survivor-15-behind-the-scenes-secrets/
