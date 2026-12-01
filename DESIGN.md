@@ -87,6 +87,7 @@ write a link or a short pointer instead.
 | Button names in text (`{A}`, `{B}`, `{MENU}`, `{MOVE}`) | `src/core.js` (`G.btn`) | `README.md` |
 | Walk and run speed, Hold B to run | `src/engine_world.js` (`WALK`, `G.PACE_UNITS`) | "Walking and running" |
 | The two views, top-down and iso | `src/engine_draw.js` ("THE ISO VIEW") | "Two views: top-down and iso" |
+| Things: holding, wearing, containers, blocking, breaking | `src/things.js` | "Things: one place each" |
 | How we draw (the art rules) | `ART.md` | "Two views: top-down and iso" links to it |
 | Templates (the person template's parts, add-ons) | `src/templates.js` | "Templates: the plan" and "Templates: what exists" |
 | Hand-drawn pictures (names, text format, what replaces what) | `src/sprites.js`, data in `art/drawn.js` | "Hand-drawn sprites" |
@@ -159,6 +160,34 @@ Where: the **map table** in the Dev Room clubhouse (a big map on a table, two ti
 - **Added things are linked to the library, never to another story** (see "The library goal"). A thing that only lives in one story is first **published** as `design/<id>` (its look: template and look numbers, whitelisted in `G.DESIGN_FIELDS`), and the map then points at that. Things with add-ons, custom drawing code or animals cannot be published yet. Cast and behavior stay in the story; library designs are looks only (no dialogue, they just stand there).
 - **Edits show when the story starts**, not live. Examine objects (`G.OBJECTS['map:x,y']`) belong to coordinates and do not move with a moved thing.
 - Not built yet: showing the library designs a story uses inside the painter under that story; library-only tiles for stories that are not yet loaded from code.
+## Things: one place each (proposal by Tom, 2026-11-30; the core is built, no story uses it yet)
+
+Defined once, in `src/things.js`; everything else links here. Tyler: this is a proposal, say what you would change.
+
+Why: holding, wearing, lying on the ground, blocking and "press A on it" were each done a different way in each
+story. Tom wants grabbing, holding, wearing and collisions to work the same way everywhere, with room for
+breakable things.
+
+- **The one rule.** Every thing is in exactly one place, and the only way anything changes is a **move** from one
+  place to another. So a thing can never be in two places or vanish by accident.
+- **Four kinds of place:** on a tile; in a character's hands; worn on a character (slots: head, neck, back, body,
+  feet); inside another thing (a backpack, a crate).
+- **Every move is checked the same way:** is the tile clear, are the hands free, does it fit that slot, is the
+  slot free, is there room inside. Grab, drop, wear, take off, stash and take out are all a move plus "is it in reach".
+- **Reach** is the tile you face, or the one you stand on.
+- **Collisions are one question:** `G.things.blocked(map, x, y)`. A solid thing blocks its tile; walking and
+  finding the way already ask it (one line in `src/engine_world.js`).
+- **A kind of thing is plain facts** a story writes: `carry`, `solid`, `wear` (slot or slots), `holds`, `size`,
+  `tough`, `breaksInto`. Options: how many hands, how many loose things a tile holds, the list of slots.
+- **Hitting and breaking.** A story's rules say what a verb does: `{ verb: 'hit', tool: 'axe', target: 'crate', damage: 4 }`.
+  The most exact rule wins. At zero a thing breaks: it leaves its pieces, and what was inside falls out.
+- **Saving** is a plain list of things and where each is.
+- **Opt-in.** A story switches it on by loading `src/things.js` on its page. A story that does not load it plays
+  frame for frame as before. It is pure rules (no drawing), so `node tools/check_things.js` tests it, including
+  4000 random moves after which every thing must still be in exactly one place.
+- **Beside the Map Table (Tyler's).** They do not overlap, and they should meet. The Map Table places **looks**: library designs that stand in a map and block by their footprint. This file tracks **stuff that changes while you play**: what is carried, worn, packed or broken. Today they already agree on what blocks: a tile painted to block, and anything the Map Table adds, stops a thing being put down there. The natural next step, to agree with Tyler: a kind of thing may name a library design as its look, and the Map Table's ADD can then place a crate or a coconut the same way it places a house.
+- **Not done yet:** drawing things from this list (held in the hands, worn as add-ons, lying on tiles); a menu
+  to wear and stash; moving Survivor's pack, buff, coconut, idol and mat onto it; the same list on the crew map.
 
 ## Hand-drawn sprites
 Every picture in the game is still painted by code. A picture can also be **drawn by hand** in the Dev Room painter
@@ -419,3 +448,4 @@ Start of every session: pull `main`, then read this file.
 - 2026-11-30: **Library goal** (Tyler). Stories reference one shared library; the library never references a story and stories never reference each other, so any story can be deleted without breaking another. Cast and behavior stay in the story, looks live in the library. Placing a thing from another story publishes it to the library first. Tools (painter, Templates screen, Map Table) edit the library. See "The library goal".
 - 2026-11-30: The box person can **kick** (Tom): a sixth pose on the person template, `kick` (frame 0 lifts a knee, frame 1 the leg shoots out as a thin line with the foot at its end, the same style as the punching arm). A story shows it with `entity.pose = 'kick'`. It is in the painter's pose list and the Templates screen like the others. No existing picture changed. First draft: refine it in the template or by hand.
 - 2026-11-30: **A rounder head and a neck for box people** (Tom, after seeing them side by side): two switches on the person template, off by default, on for Noah and Survivor. Every other story's pictures are the same dot for dot. They are also two numbers on the painter's Templates screen. `buff`, `roundHead` and `neckNotch` were added to the fields a library design may keep (`G.DESIGN_FIELDS`, `src/map_edits.js`), so a published person does not lose them. See "Templates: what exists".
+- 2026-11-30: **Things** (Tom): one consistent system for grabbing, holding, wearing, containers, collisions and breaking, as a library file any story may switch on (`src/things.js`). Every thing is in exactly one place and only ever moves. Core and tests built; no story uses it yet. A proposal: see "Things: one place each".

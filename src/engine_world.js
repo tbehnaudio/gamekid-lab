@@ -39,7 +39,18 @@
   function solidAt(x, y) {
     const t = tileAt(x, y);
     if (t === null || G.SOLID.has(t)) return true;
+    if (G.things && G.things.blocked(G.mapId, x, y)) return true;      // a solid thing stands there (src/things.js, only if the story's page loads it)
     return !!npcAt(x, y);
+  }
+  /* the things system, if this page loads it: tell it what the ground is, who stands where, and where a character is.
+     A character is named 'player' or by an NPC's id. */
+  if (G.things) {
+    const who = id => id === 'player' ? G.player : (G.npcs || []).find(n => n.id === id);
+    G.things.ground = (map, x, y) => { const m = G.maps && G.maps[map], t = m && m.t[y] && m.t[y][x]; return t == null ? null : (G.SOLID.has(t) ? 'solid' : 'open'); };
+    /* anyone or anything that blocks the tile counts: a person, or a thing with a footprint (a house, a table, something added at the Map Table) */
+    G.things.personAt = (map, x, y) => { const P = G.player; if (P && G.mapId === map && P.tx === x && P.ty === y) return 'player';
+      const n = (G.npcs || []).find(q => q.map === map && !q.hidden && G.footOf(q.style).blocks.some(b => q.tx + b[0] === x && q.ty + b[1] === y)); return n ? n.id : null; };
+    G.things.locate = id => { const e = who(id); return e ? { map: id === 'player' ? G.mapId : e.map, x: e.tx, y: e.ty, dir: e.dir } : null; };
   }
   const warpAt = (x, y) => (G.WARPS[G.mapId] || []).find(w => w.x === x && w.y === y);
 
