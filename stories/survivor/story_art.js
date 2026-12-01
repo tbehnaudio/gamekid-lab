@@ -42,10 +42,25 @@
   G.addTiles(TP);
   const pack = (p, x, y) => { p.rect(x + 1, y, 6, 1, IN); p.rect(x, y + 1, 8, 7, IN); p.rect(x + 1, y + 2, 6, 5, AM); p.rect(x + 1, y + 2, 6, 1, BT); p.rect(x + 2, y + 4, 4, 2, WN); p.rect(x + 3, y + 4, 2, 1, BT); };   // canvas, with a pocket
 
+  /* ================= BIG THINGS (16x16, drawn over whatever ground they stand on) =================
+     The sleeping mat, and what the production crew can place to hide something in (see the crew view). */
+  G.ISLAND_ART = {
+    bush: bush,
+    fern: p => { [[8, 5, 12], [5, 7, 13], [11, 7, 13], [3, 10, 14], [13, 10, 14]].forEach(([x, y, to]) => p.rect(x, y, 1, to - y, IN));
+      [[8, 6, 12], [5, 8, 13], [11, 8, 13], [3, 11, 14], [13, 11, 14]].forEach(([x, y, to]) => { p.rect(x - 1, y, 1, to - y - 1, EM); p.rect(x + 1, y, 1, to - y - 1, EM); });
+      p.rect(6, 12, 5, 2, IN); p.rect(7, 12, 3, 1, MT); p.px(8, 5, MT); p.px(5, 7, MT); p.px(11, 7, MT); },
+    rock: p => { p.disc(7, 9, 5, IN); p.disc(7, 9, 4, LV); p.disc(12, 12, 3, IN); p.disc(12, 12, 2, PW); p.px(5, 7, CR); p.px(6, 7, CR); p.px(11, 11, LV); p.rect(4, 13, 6, 1, PW); },
+    log: p => { p.rect(1, 7, 14, 7, IN); p.rect(2, 8, 12, 5, WN); p.rect(2, 8, 12, 1, AM); p.rect(11, 8, 3, 5, PE); p.rect(12, 9, 1, 3, AM); p.px(5, 10, IN); p.px(8, 11, IN); p.px(4, 12, AM); },
+    mound: p => { p.rect(5, 8, 6, 1, AM); p.rect(3, 9, 10, 1, AM); p.rect(2, 10, 12, 4, AM); p.rect(5, 9, 6, 1, BT); p.rect(3, 10, 10, 3, BT); p.px(6, 10, CR); p.px(9, 11, PE); p.px(5, 12, PE); p.px(11, 12, PE); },
+    mat: p => { p.rect(2, 1, 12, 14, IN); p.rect(3, 2, 10, 12, AM); [4, 7, 10].forEach(y => p.rect(3, y + 1, 10, 1, WN)); p.rect(4, 2, 8, 3, CR); p.rect(4, 4, 8, 1, LV); }
+  };
+
   /* ================= ITEMS (8x8 icons) ================= */
   G.defineItems({
     pack:    { name: 'BACKPACK', hold: false, icon: p => pack(p, 0, 0) },
     idol:    { name: 'HIDDEN IDOL', hold: false, icon: p => { p.rect(2, 0, 4, 8, IN); p.rect(3, 1, 2, 6, BT); p.px(3, 2, RB); p.rect(3, 5, 2, 1, AM); } },
+    advantage: { name: 'ADVANTAGE', hold: false, icon: p => { p.rect(1, 1, 6, 6, IN); p.rect(2, 2, 4, 4, CR); p.rect(3, 3, 2, 1, IN); p.px(4, 5, RB); p.px(3, 5, RB); } },
+    note:    { name: 'NOTE', hold: false, icon: p => { p.rect(1, 0, 6, 8, IN); p.rect(2, 1, 4, 6, BT); p.rect(3, 2, 2, 1, WN); p.rect(3, 4, 2, 1, WN); } },
     coconut: { name: 'COCONUT', hold: false, icon: p => { p.disc(4, 4, 3, IN); p.disc(4, 4, 2, WN); p.px(3, 3, AM); p.px(5, 3, IN); } },
     bamboo:  { name: 'BAMBOO', hold: false, icon: p => { p.rect(1, 0, 2, 8, MT); p.rect(4, 0, 2, 8, MT); p.rect(1, 3, 2, 1, EM); p.rect(4, 5, 2, 1, EM); p.px(6, 1, EM); } }
   });

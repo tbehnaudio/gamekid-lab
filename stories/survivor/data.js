@@ -174,16 +174,19 @@
      The picture is put together the first time it is needed. Where things lie is kept in the save (flags.ground),
      so the world can be put back exactly. Only the backpack blocks the way; the rest you walk over. */
   const SHADE = { s: C.PE, g: C.EM, p: C.AM, e: C.AM };
+  /* big things the production crew can place, to hide something in: the word you see while you work at one */
+  const KIND = { bush: 'RUSTLE', fern: 'RUSTLE', rock: 'HEAVE', log: 'ROLL', mound: 'DIG' };
+  G.ISLAND_KINDS = KIND;
   function lying(base, item) {
     const id = base + '+' + item;
     if (!G.tiles[id]) {
-      const t = G.makeCanvas(16, 16);
+      const t = G.makeCanvas(16, 16), big = G.ISLAND_ART[item];
       t.x.drawImage(G.tiles[base], 0, 0);
-      t.p.rect(4, 13, 8, 1, SHADE[base] == null ? C.IN : SHADE[base]);          // a little shadow
-      t.x.drawImage(G.itemIcon(item), 4, 5);
+      if (big) big(t.p);                                                         // a whole-tile picture (a plant, a rock, the sleeping mat)
+      else { t.p.rect(4, 13, 8, 1, SHADE[base] == null ? C.IN : SHADE[base]); t.x.drawImage(G.itemIcon(item), 4, 5); }   // a small thing and its shadow
       G.tiles[id] = t.c;
     }
-    if (item === 'pack') G.SOLID.add(id);
+    if (item === 'pack' || KIND[item]) G.SOLID.add(id);
     return id;
   }
   const lyingAt = (map, x, y) => {
@@ -204,8 +207,51 @@
     f.ground = f.ground.filter(g => M[g.map] && M[g.map].t[g.y] && PLAIN.includes(M[g.map].t[g.y][g.x]));
     f.ground.forEach(g => lay(g.map, g.x, g.y, g.item));
     if (f.packAt && M[f.packAt.map]) { const t = M[f.packAt.map].t, a = f.packAt; if (PLAIN.includes(t[a.y][a.x])) t[a.y][a.x] = lying(t[a.y][a.x], 'pack'); else f.packAt = null; }
+    if (f.matAt) lay('camp', f.matAt.x, f.matAt.y, 'mat');
+    crew.things.forEach(c => { if (KIND[c.kind] && M[c.map] && M[c.map].t[c.y]) lay(c.map, c.x, c.y, c.kind); });   // what the crew has placed
     wear();
   };
+
+  /* ---------------- the production crew's hand ---------------- */
+  /* The crew view (survivor_crew.html) places things on the island and hides things in them. Until there is a
+     server, the two pages talk inside one browser: the crew's list is kept in the browser's storage, and a
+     message tells the other page to look again. The game tells the crew view where the hero is. */
+  const CREW_KEY = 'survivor-crew-v1';
+  let crew = { things: [] }, lastSent = '';
+  const chan = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('survivor-island') : null;
+  function crewLoad() {
+    try { const c = JSON.parse(localStorage.getItem(CREW_KEY) || 'null'); crew = (c && Array.isArray(c.things)) ? c : { things: [] }; } catch (e) { crew = { things: [] }; }
+  }
+  function crewSave() { try { localStorage.setItem(CREW_KEY, JSON.stringify(crew)); } catch (e) { /* no storage: nothing to share */ } if (chan) chan.postMessage({ t: 'crew', crew }); }
+  const crewAt = (map, x, y) => crew.things.find(c => c.map === map && c.x === x && c.y === y);
+  const hidden = c => c && c.holds && !c.found;
+  crewLoad();
+  if (chan) chan.onmessage = e => {
+    const d = e.data || {};
+    if (d.t === 'crew') {                                        // the list travels in the message: storage can lag behind it
+      if (d.crew && Array.isArray(d.crew.things)) crew = d.crew; else crewLoad();
+      if (G.maps && G.S) G.syncIsland();
+    }
+    else if (d.t === 'hello') lastSent = '';                     // a crew view has just opened: tell it where the hero is
+  };
+  G.overlays.push(function tellCrew() {                          // draws nothing: it reports the hero's place whenever it changes
+    if (G.state.scene !== 'world' || !G.player || !G.map || !G.S) return;
+    if (G.wokeOnMat) { G.wokeOnMat = false; G.toast('YOU WAKE ON YOUR MAT'); }
+    if (!chan) return;
+    const P = G.player, f = F();
+    const msg = { t: 'pos', who: 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt };
+    const key = JSON.stringify(msg); if (key === lastSent) return;
+    lastSent = key; msg.at = Date.now(); chan.postMessage(msg);
+    try { localStorage.setItem('survivor-presence', JSON.stringify(msg)); } catch (e) { /* fine */ }
+  });
+  /* something the crew hid comes out: it falls to the ground like anything else */
+  async function reveal(c, x, y) {
+    const spot = await drop(c.holds.type, x, y, { crew: c.id, text: c.holds.text || '' });
+    if (!spot) return say('Something is stuck in there. Clear the ground round it first.');
+    c.found = 'YOU'; crewSave();
+    await say('Something drops out!');
+  }
+  const search = (x, y, word, nothing) => { const c = crewAt(G.mapId, x, y); return work(x, y, hidden(c) ? (c.need || 3) : 3, word, () => hidden(c) ? reveal(c, x, y) : nothing()); };
   function wear() { if (G.player) G.player.style = F().packAt ? G.STYLES.you : G.STYLES.you_pack; }   // the backpack shows on your back while you have it
 
   /* a thing drops from x,y (a tree, say), falls to clear ground close by, bounces and lies there */
@@ -224,7 +270,7 @@
     }
     return null;
   }
-  async function drop(item, x, y) {
+  async function drop(item, x, y, more) {
     const spot = landing(x, y);
     if (!spot) return null;
     const AIR = 16, BOUNCE = 10;
@@ -232,7 +278,7 @@
     await G.wait(AIR); G.audio.sfx('bump');
     await G.wait(BOUNCE);
     fall = null;
-    F().ground.push({ map: G.mapId, x: spot[0], y: spot[1], item });
+    F().ground.push(Object.assign({ map: G.mapId, x: spot[0], y: spot[1], item }, more || {}));
     lay(G.mapId, spot[0], spot[1], item);
     return spot;
   }
@@ -247,22 +293,28 @@
 
   /* collecting: walk over a thing (or face it and press the button). It goes into the backpack, if the backpack is
      with you. Returns a little scene to play, or nothing. */
-  const WORD = { coconut: 'COCONUT', bamboo: 'BAMBOO', idol: 'IDOL' };
+  const WORD = { coconut: 'COCONUT', bamboo: 'BAMBOO', idol: 'IDOL', advantage: 'ADVANTAGE', note: 'NOTE' };
   function collect(x, y, walked) {
     const f = F(), l = lyingAt(G.mapId, x, y);
-    if (!l || l.item === 'pack') return null;
+    if (!l || !WORD[l.item]) return null;                        // the backpack, the mat and the crew's plants are not picked up this way
     if (f.packAt) {
       if (l.item === 'idol' && !walked) return () => say('An idol! But your backpack is not with you. You cover it with leaves again.');
       G.toast('NO BACKPACK. IT STAYS.'); return null;
     }
     if (l.item === 'bamboo' && f.bamboo >= 6) { G.toast('NO ROOM FOR MORE BAMBOO'); return null; }
+    const g = f.ground.find(o => o.map === G.mapId && o.x === x && o.y === y) || {};
     lift(G.mapId, x, y);
-    f.ground = f.ground.filter(g => !(g.map === G.mapId && g.x === x && g.y === y));
+    f.ground = f.ground.filter(o => o !== g && !(o.map === G.mapId && o.x === x && o.y === y));
     if (l.item === 'idol') {
-      f.idol = 2; f.idolAt = null; G.audio.sfx('win');
+      if (g.crew) f.moreIdols = (f.moreIdols || 0) + 1; else { f.idol = 2; f.idolAt = null; }
+      G.audio.sfx('win');
       return async () => { await say('A hidden immunity idol.'); await say('You push it deep into your backpack.'); G.unlock('idol'); G.autosave(); };
     }
-    f[l.item]++; G.audio.sfx('select'); G.toast(WORD[l.item] + ' +1');
+    if (l.item === 'note') {
+      f.notes = (f.notes || []).concat([g.text || '']); G.audio.sfx('select');
+      return async () => { await say('A note. It says:'); await say(g.text || 'Nothing. It is blank.', { name: 'NOTE' }); G.autosave(); };
+    }
+    f[l.item] = (f[l.item] || 0) + 1; G.audio.sfx(l.item === 'advantage' ? 'win' : 'select'); G.toast(WORD[l.item] + ' +1');
     return null;
   }
   G.islandStep = function () { const P = G.player, scene = collect(P.tx, P.ty, true); if (scene) G.runScript(scene); return !!scene; };
@@ -290,8 +342,10 @@
 
   /* ---------------- the backpack: a thing in the world ---------------- */
   function inside() {
-    const f = F(), l = [];
-    if (f.idol === 2) l.push('A hidden immunity idol');
+    const f = F(), l = [], idols = (f.idol === 2 ? 1 : 0) + (f.moreIdols || 0);
+    if (idols === 1) l.push('A hidden immunity idol'); else if (idols) l.push('Hidden immunity idols: ' + idols);
+    if (f.advantage) l.push('Advantages: ' + f.advantage);
+    if (f.notes && f.notes.length) l.push('Notes: ' + f.notes.length);
     if (f.coconut) l.push('Coconuts: ' + f.coconut);
     if (f.bamboo) l.push('Bamboo: ' + f.bamboo);
     return l.length ? l.join('\n') : 'Empty, apart from sand.';
@@ -320,9 +374,28 @@
     if (i === 0) await lookInside(); else if (i === 1) await setDown();
   };
 
+  /* ---------------- the sleeping mat: where you wake ---------------- */
+  /* Every player has a mat. You lay it where you like in camp, and when you come back to the game you wake on it.
+     (With more players, it is where your character appears when you join.) */
+  G.matMenu = async function () {
+    const f = F();
+    const i = await G.ask([f.matAt ? 'MOVE IT HERE' : 'LAY IT HERE', 'WHAT IS IT FOR?', 'BACK'], { x: 40, y: 50, w: 112 });
+    if (i === 1) { await say('Your sleeping mat. Lay it where you like in camp.'); await say('When you come back to the game, you wake on it.'); return; }
+    if (i !== 0) return;
+    if (G.mapId !== 'camp') return say('Your mat belongs in camp. Lay it there.');
+    const P = G.player, d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[P.dir], x = P.tx + d[0], y = P.ty + d[1];
+    const ch = G.map.t[y] && G.map.t[y][x];
+    const clear = typeof ch === 'string' && PLAIN.includes(ch) && !G.npcs.some(n => n.map === G.mapId && n.tx === x && n.ty === y) &&
+      !(G.WARPS[G.mapId] || []).some(w => w.x === x && w.y === y);
+    if (!clear) return say('No room there. Face a clear spot and try again.');
+    if (f.matAt) { const l = lyingAt('camp', f.matAt.x, f.matAt.y); if (l && l.item === 'mat') lift('camp', f.matAt.x, f.matAt.y); }
+    f.matAt = { x, y }; lay('camp', x, y, 'mat');
+    G.audio.sfx('move'); G.toast('MAT LAID. YOU WAKE HERE.'); G.unlock('mat'); G.autosave();
+  };
+
   /* ---------------- what each kind of thing does when you face it and press the button ---------------- */
   const USE = {
-    b: (x, y) => work(x, y, 3, 'RUSTLE', () => say(['Just leaves.', 'A lizard runs out. Nothing else.', 'Leaves, and one annoyed beetle.'][(x + y) % 3])),
+    b: (x, y) => search(x, y, 'RUSTLE', () => say(['Just leaves.', 'A lizard runs out. Nothing else.', 'Leaves, and one annoyed beetle.'][(x + y) % 3])),   // the crew may have hidden something in any bush
     B: (x, y) => work(x, y, 3, 'RUSTLE', async () => {
       F().opening = true; G.syncIsland(); G.audio.sfx('door');
       await say('The branches give way. There is a gap!');
@@ -367,7 +440,10 @@
     const m = typeof key === 'string' && /^(\w+):(-?\d+),(-?\d+)$/.exec(key);
     if (!m || !G.maps || !G.maps[m[1]]) return undefined;
     const x = +m[2], y = +m[3], row = G.maps[m[1]].t[y], l = lyingAt(m[1], x, y);
-    if (l) return l.item === 'pack' ? () => pickUp(x, y) : async () => { const scene = collect(x, y, false); if (scene) await scene(); };   // a thing lying on the ground
+    if (l && l.item === 'pack') return () => pickUp(x, y);
+    if (l && KIND[l.item]) return () => search(x, y, KIND[l.item], () => say('Nothing in there.'));         // something the crew placed
+    if (l && l.item === 'mat') return () => say('Your sleeping mat. You wake here.');
+    if (l) return async () => { const scene = collect(x, y, false); if (scene) await scene(); };            // a small thing lying on the ground
     const fn = row && USE[row[x]];
     return fn ? () => fn(x, y) : undefined;
   } });
@@ -379,6 +455,7 @@
     await say('Welcome to the test island.', o);
     await say('This is a sketch of a bigger game. One player, for now.', o);
     await say(f.mail ? 'Tree mail gave you a clue. Go and use it.' : 'Tree mail is by the shelter. Read it.', o);
+    if (!f.matAt) await say('And lay your sleeping mat somewhere in camp. It is in the menu.', o);
   }
   async function crewTalk() {
     const o = { name: 'CREW' };
@@ -396,6 +473,7 @@
     { id: 'gap', title: 'The gap', text: 'A secret way through the bushes into a room of jungle nobody told you about. The island is made of rooms, and some of them have to be found.' },
     { id: 'tree', title: 'The old tree', text: 'It took three shakes. Finding is meant to take effort and time, and to be seen by anyone standing near. Nothing is ever found by bumping into it.' },
     { id: 'idol', title: 'The idol', text: 'A hidden immunity idol. In the real game production hides it on the map and chooses the rule for finding it, and the rule can be different every time.' },
+    { id: 'mat', title: 'The sleeping mat', text: 'Yours, laid where you chose in camp. You wake on it when you come back. In the real game it is where your character appears when you join, and the crew can see every mat.' },
     { id: 'pack', title: 'The backpack', text: 'It is a thing in the world, not a menu. You wear it on your back. Set it down and it stays there. What you find only goes in if it is with you. In the real game somebody else could look inside.' }
   ];
   G.goalText = function (f) {
