@@ -84,7 +84,7 @@
         const py = Math.round(yc + d * Math.sqrt(1 - xn * xn)), u = (Math.asin(xn) / Math.PI + 0.5) * arc;
         let c = mat(Math.floor(u), Math.floor(t * h), h);
         const side = (px + 0.5 - cx) / R;
-        if (side > 0.45) c = G.SHADE[c]; else if (side < -0.35 && o.light) c = o.light(c);
+        if (side > 0.45) { const d = G.SHADE[c]; if (d !== IN || c === IN) c = d; } else if (side < -0.35 && o.light) c = o.light(c);   // shade the right side, but never turn a pale joint to ink: that reads as holes
         put(px, py, c);
       }
     }
@@ -96,6 +96,7 @@
       const ix = rim ? (px + 0.5 - cx) / Math.max(0.5, rT - rim) : 9, iy = rim ? (py + 0.5 - cy) / Math.max(0.5, dT - rim * dT / rT) : 9;
       if (ix * ix + iy * iy <= 1) c = (o.inside != null && iy > 0.1) ? o.inside : IN;      // the hole, and what is down in it
       else if (o.cap != null) c = o.cap;
+      else if (!rim) c = mat(Math.floor(arc / 2), 0, h);                                      // a solid top: one flat lit colour
       else { const a = Math.atan2(ey, ex), u = (a / (2 * Math.PI) + 0.5) * 2 * arc, m = mat(Math.floor(u), 1, h), lit = mat(Math.floor(u), 0, h); c = m === IN ? G.SHADE[lit] : lit; }   // the wall's top: the material's lit colour, a darker dot at each joint
       put(px, py, c);
     }
