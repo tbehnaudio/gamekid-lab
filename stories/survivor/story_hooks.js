@@ -37,6 +37,7 @@
   };
   S.start = { map: 'camp', x: 10, y: 10, dir: 'up' };
   S.applyFlags = function () { G.syncIsland(); };
+  S.boxLook = { roundHead: true, neckNotch: true };   // how people are drawn here: a rounder head and a neck (src/templates.js, "the box look")
   S.diagonal = true;                                // walk eight ways: two arrow keys, or the stick at 45 degrees (the engine's switch)
   S.onStep = function () { return G.islandStep(); };   // walking over a thing on the ground collects it
 

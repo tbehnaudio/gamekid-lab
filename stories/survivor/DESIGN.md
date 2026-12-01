@@ -651,3 +651,4 @@ works as a piece by itself.
   overhanging roofs in both views (shelter: dried palm fronds on bamboo; village: dried thatch on woven walls).
   Tom added: roofs of palm fronds and branches too, with leaf tips over the eaves. A style sheet page shows
   before and after so he can mark what looks right. See "Art pass: real shapes".
+- 2026-11-30: People here are drawn with a rounder head and a neck (Tom): `S.boxLook` in `story_hooks.js`; the switches are in the shared person template.

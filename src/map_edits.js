@@ -17,7 +17,7 @@
   const DIRS = ['down', 'up', 'left', 'right'];
   /* the fields of a design that may be saved: the person fields and the world-template fields. No code (draw, paint, addons) ever goes in the library. */
   G.DESIGN_FIELDS = ['template', 'kind', 'variant', 'w', 'h', 'door', 'wall', 'roof', 'trim', 'wood', 'top', 'cloth', 'leaf', 'light', 'bloom', 'stone', 'water',
-    'hair', 'skin', 'legs', 'shoes', 'hairStyle', 'beard', 'scarf', 'skirt', 'vest', 'straps', 'apron', 'kid', 'small', 'hat'];
+    'hair', 'skin', 'legs', 'shoes', 'hairStyle', 'beard', 'scarf', 'skirt', 'vest', 'straps', 'apron', 'kid', 'small', 'hat', 'buff', 'roundHead', 'neckNotch'];
   const val = v => v === 'true' ? true : v === 'false' ? false : /^-?\d+$/.test(v) ? parseInt(v, 10) : v;
 
   /* ---- library designs ---- */
