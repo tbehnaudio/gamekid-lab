@@ -56,6 +56,15 @@ pass on screen between jobs, with no number.
 **How it ends.** The last job done, the family stands back. One short labelled quote: Genesis 6:22.
 Then the first of the creatures appears at the edge of the field: Chapter 3.
 
+## Chapter 3 ideas from Tom (2026-12-01, not built, not yet researched)
+
+- The animals come to Noah, as the text says (6:20, 7:9). He does not go out and catch them.
+- The fun is the chaos once they arrive: wrangling them to the right rooms, and one going missing
+  (a snake in the wood pile; a lost elephant, and his wife asking how anyone loses an elephant).
+- Clean animals come by sevens, the others by pairs (7:2-3). Make a list of animals and sort it.
+- To research first: "seven" or "seven pairs" (translations differ); which animals count as clean
+  (Genesis gives no list; Leviticus 11 and Deuteronomy 14 do, later); which animals fit the region.
+
 ## Play styles in this plan
 
 Gather, build, measure, sort, tend, wait, release, and a closing walk. Every one of them is something the
