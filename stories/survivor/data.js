@@ -34,11 +34,13 @@
   };
 
   /* ---------------- tiles ---------------- */
-  G.SOLID = new Set('#tbBOmPwvWrHfMFXSLRKDVA'.split('').concat(['vs', 'vw', 've']));
+  const HUT = [0, 1, 2, 3, 4, 5].map(k => 'H' + k), BURE = [0, 1, 2, 3, 4, 5].map(k => 'Hb' + k);   // the six tiles of the shelter, and of a village house (story_art.js)
+  G.SOLID = new Set('#tbBOmPwvWrHfMFXSLRKDVA'.split('').concat(['vs', 'vw', 've'], HUT, BURE));
   G.ENCOUNTER = new Set();
   /* for the iso view (src/engine_draw.js): which tiles are things standing on some ground, and which are blocks with height */
   G.STANDING = { t: 'g', b: 'g', B: 'g', O: 'g', m: 'g', A: 'g', P: 's', V: 's', M: 's', F: 's', S: 's', r: 's', f: 'p', X: 'p', D: 'w' };
-  G.BLOCKS = { '#': { h: 13, side: 'leaves' }, H: { h: 14, side: 'bamboo', top: 'thatch' } };   // thick jungle: a wall of leaves. The shelter: bamboo walls under palm thatch
+  G.BLOCKS = { '#': { h: 13, side: 'leaves' }, H: G.SURVIVOR_HUTS.shelter };                       // thick jungle: a wall of leaves. Huts are buildings: what they are made of is in story_art.js
+  HUT.forEach(id => { G.BLOCKS[id] = G.SURVIVOR_HUTS.shelter; }); BURE.forEach(id => { G.BLOCKS[id] = G.SURVIVOR_HUTS.bure; });
 
   /* The backpack, worn: a named add-on on the shared person template, so anyone can wear one. All of it shows from
      behind, its side from the side, only the straps from the front. The hero with it on is a style of its own
@@ -113,7 +115,7 @@
     half(m, 8, 8, 's', 'sw'); half(m, 11, 8, 's', 'se');
     slantTrail(m, 6, 4, 2, 1);                                   // a trail on a slant from the fire up to tree mail
     slantTrail(m, 13, 4, 2, -1);                                 // and one up to the host by the flag
-    fill(m, 3, 2, 3, 2, 'H');                                    // the shelter
+    HUT.forEach((id, k) => put(m, 3 + k % 3, 2 + Math.floor(k / 3), id));   // the shelter: one hut over 3 tiles by 2
     put(m, 6, 3, 'M');                                           // tree mail
     put(m, 10, 7, 'f');                                          // the fire
     put(m, 14, 3, 'F');                                          // the tribe flag
@@ -458,7 +460,7 @@
       await say('Shake it three times and see.', o);
       if (!F().mail) { F().mail = true; G.unlock('mail'); }
     },
-    H: () => say(G.map.world ? 'A hut. Nobody is home.' : 'The shelter. Bamboo and palm. With more bamboo you could build a cot. Not built yet.'),
+    H: () => say(G.map.world ? 'A bure, a village house. Nobody is home.' : 'The shelter. Bamboo and palm. With more bamboo you could build a cot. Not built yet.'),
     f: () => say('The fire. Somebody has to keep it going.'),
     F: () => say('The tribe flag.'),
     t: () => say('A dakua, the Fiji kauri. Too thick to shake.'),
@@ -474,6 +476,7 @@
     X: async () => { await say('An old carved stone, taller than you.'); await say('This is the middle of the island.'); G.unlock('stone'); },
     S: () => say('A sign: CAMP. The track runs east along the shore.')
   };
+  HUT.concat(BURE).forEach(id => { USE[id] = USE.H; });
   /* the engine asks for 'room:x,y'; answer from whatever tile is there now (tiles change as you play) */
   G.OBJECTS = new Proxy({}, { get(own, key) {
     const m = typeof key === 'string' && /^(\w+):(-?\d+),(-?\d+)$/.exec(key);

@@ -10,18 +10,46 @@
   const base = (p, c) => p.rect(0, 0, 16, 16, c);
   function sand(p) { base(p, BT); [[2, 3], [9, 1], [13, 8], [5, 12], [11, 14]].forEach(([x, y]) => p.px(x, y, PE)); p.rect(6, 6, 2, 1, PE); }
   function grass(p) { base(p, MT); [[3, 4], [11, 2], [7, 9], [13, 12], [2, 13]].forEach(([x, y]) => p.rect(x, y, 2, 1, EM)); }
-  function bush(p) { p.disc(8, 9, 6, IN); p.disc(8, 9, 5, EM); p.disc(6, 7, 2, MT); p.px(10, 10, TL); p.px(7, 11, TL); p.px(11, 7, TL); }
+  /* A MASS OF LEAVES, drawn the way the art guide says (ART.md). lobes are [x, y, radius], back ones first.
+     Every lobe: an ink outline, a body of mid green, shade low on its right (the light is at the top left),
+     and one pale cluster of three dots high on its left. No lone dots. */
+  function mass(p, lobes, c) {
+    c = c || {}; const mid = c.mid == null ? EM : c.mid, dark = c.dark == null ? TL : c.dark, light = c.light == null ? MT : c.light;
+    lobes.forEach(([x, y, r]) => p.disc(x, y, r + 1, IN));
+    lobes.forEach(([x, y, r]) => {
+      p.disc(x, y, r, dark); p.disc(x - 1, y - 1, r - 1, mid);
+      const k = Math.ceil(r / 2); p.rect(x - k, y - k, 2, 1, light); p.px(x - k, y - k + 1, light);
+    });
+  }
+  const heart = (p, x, y, c) => { p.px(x, y, c); p.px(x + 2, y, c); p.rect(x, y + 1, 3, 1, c); p.px(x + 1, y + 2, c); };   // a heart-shaped leaf, point down
+  /* vau, the beach hibiscus: a low wide shrub whose branches hang down, with big heart-shaped leaves */
+  function bush(p) { mass(p, [[8, 7, 4], [4, 10, 3], [11, 10, 3], [8, 11, 3]]); heart(p, 6, 4, MT); heart(p, 9, 8, MT); }
 
   TP['s'] = sand;
   TP['g'] = grass;
   TP['p'] = p => { base(p, PE); [[3, 2], [10, 5], [6, 10], [13, 13], [1, 14]].forEach(([x, y]) => p.px(x, y, AM)); };          // worn path
-  TP['#'] = p => { base(p, TL); p.disc(4, 5, 5, EM); p.disc(12, 4, 4, EM); p.disc(8, 12, 5, EM); p.px(3, 4, MT); p.px(12, 3, MT); p.px(7, 11, MT); p.px(13, 12, IN); p.px(2, 12, IN); };   // thick jungle
-  TP['t'] = p => { grass(p); p.rect(7, 9, 3, 7, WN); p.disc(8, 6, 6, IN); p.disc(8, 6, 5, EM); p.px(5, 5, MT); p.px(10, 4, MT); p.px(8, 8, TL); };       // a jungle tree
+  TP['#'] = p => { base(p, TL);                                                                                                                      // thick jungle: crowns of different sizes packed together, seen from above. It repeats with no seam
+    [[3, 4, 3], [11, 3, 4], [5, 12, 4], [13, 11, 2], [14, 15, 2]].forEach(([cx, cy, r]) => [-16, 0, 16].forEach(dx => [-16, 0, 16].forEach(dy => {
+      const x = cx + dx, y = cy + dy; p.disc(x + 1, y + 1, r, IN); p.disc(x, y, r, EM); p.rect(x - r + 1, y - r + 1, 2, 1, MT); if (r > 2) p.px(x - r + 1, y - r + 2, MT); }))); };
+  TP['t'] = p => { grass(p); p.rect(5, 9, 6, 7, IN); p.rect(6, 9, 4, 7, PE); p.rect(9, 9, 1, 7, WN); p.rect(7, 11, 1, 2, WN); p.rect(8, 14, 1, 1, WN); p.rect(6, 10, 1, 2, BT); p.px(4, 15, IN); p.px(11, 15, IN);   // a dakua: a thick pale trunk with patchy bark, a broad crown
+    mass(p, [[8, 4, 3], [4, 6, 3], [11, 6, 3]]); };
   TP['b'] = p => { grass(p); bush(p); };                                                                                                              // a bush
-  TP['B'] = p => { grass(p); bush(p); p.px(9, 5, CR); p.px(10, 5, RO); p.px(9, 6, RO); };                                                             // the bush that is not like the others: one small flower
+  TP['B'] = p => { grass(p); bush(p); p.px(11, 3, BT); p.px(10, 4, BT); p.px(12, 4, BT); p.px(11, 5, BT); p.px(11, 4, RB); };                          // the bush that is not like the others: one yellow flower with a red heart
   TP['o'] = p => { base(p, PE); p.disc(0, 4, 4, EM); p.disc(0, 12, 4, EM); p.disc(15, 4, 4, EM); p.disc(15, 12, 4, EM); p.px(7, 6, AM); p.px(9, 11, AM); };   // a gap pushed through the bushes
-  TP['O'] = p => { grass(p); p.rect(6, 8, 5, 8, WN); p.rect(7, 8, 1, 8, AM); p.disc(8, 5, 7, IN); p.disc(8, 5, 6, TL); p.disc(6, 4, 3, EM); p.disc(11, 6, 2, EM); p.px(4, 7, AM); p.px(12, 3, AM); };   // the old tree
-  TP['m'] = p => { grass(p); [3, 7, 11].forEach((x, i) => { p.rect(x, 1 + i, 2, 15 - i, IN); p.rect(x, 1 + i, 1, 15 - i, MT); [4, 9, 13].forEach(y => p.rect(x, y, 2, 1, EM)); p.rect(x + 2, 3 + i * 2, 3, 1, EM); }); };   // bamboo
+  TP['O'] = p => { grass(p); p.rect(5, 8, 6, 8, IN); p.rect(6, 8, 4, 8, WN); p.rect(6, 8, 1, 8, AM); p.rect(8, 11, 1, 3, IN); p.px(4, 15, IN); p.px(11, 15, IN);   // the old tree: a thick trunk that forks, dark crowns
+    p.rect(3, 6, 3, 3, IN); p.rect(4, 6, 2, 2, WN); p.rect(10, 6, 3, 3, IN); p.rect(10, 6, 2, 2, WN);
+    mass(p, [[8, 3, 2], [11, 4, 3], [4, 4, 3]], { mid: TL, dark: TL, light: EM }); p.rect(10, 5, 2, 1, EM); p.rect(3, 5, 2, 1, EM); };
+  TP['m'] = p => { grass(p);                                                                                                                         // bitu, the island bamboo: a clump of thin jointed canes. The outer ones lean and arch over; narrow leaves droop from the tips and joints
+    const up = (x, y0, y1) => { p.rect(x, y0, 1, y1 - y0 + 1, EM); p.rect(x + 1, y0, 1, y1 - y0 + 1, IN); };                                       // a cane: lit on the left, ink on the shaded side
+    const arch = pts => pts.forEach(([x, y]) => { p.px(x, y, EM); p.px(x, y + 1, IN); });
+    const leaf = pts => pts.forEach(([x, y], i) => p.px(x, y, i === pts.length - 1 ? TL : EM));
+    up(4, 7, 15); arch([[3, 5], [2, 4], [1, 3]]); p.px(3, 6, EM); p.px(4, 6, IN);
+    up(7, 1, 15);
+    up(11, 7, 15); arch([[12, 5], [13, 4], [14, 3]]); p.px(12, 6, EM); p.px(13, 6, IN);
+    [[4, 12], [4, 9], [7, 12], [7, 8], [7, 4], [11, 12], [11, 9]].forEach(([x, y]) => p.rect(x, y, 2, 1, TL));                                       // the joints
+    leaf([[0, 3], [0, 4], [0, 5]]); leaf([[2, 6], [2, 7], [1, 8]]); leaf([[6, 0], [5, 1], [5, 2]]); leaf([[9, 0], [9, 1], [10, 2]]); leaf([[15, 3], [15, 4], [15, 5]]); leaf([[14, 6], [14, 7], [15, 8]]);
+    leaf([[9, 5], [10, 6], [10, 7]]); leaf([[3, 10], [2, 11], [2, 12]]); leaf([[13, 10], [14, 11], [14, 12]]);
+    p.rect(3, 15, 11, 1, IN); };
   TP['P'] = p => { sand(p); p.rect(5, 15, 7, 1, PE);                                                                                                  // a coconut palm: a leaning trunk, fronds arching out and drooping, nuts under the crown
     [[8, 5], [8, 6], [8, 7], [9, 8], [9, 9], [9, 10], [8, 11], [8, 12], [7, 13], [7, 14]].forEach(([x, y], i) => { p.rect(x, y, 2, 1, WN); p.px(x, y, AM); if (i % 3 === 2) p.px(x + 1, y, IN); });   // trunk, with ring marks
     const frond = (pts, tip) => { pts.forEach(([x, y], i) => { p.px(x, y, i < 2 ? MT : EM); p.px(x, y + 1, i === pts.length - 1 ? TL : EM); }); p.px(tip[0], tip[1], IN); };
@@ -52,7 +80,39 @@
   TP['K'] = p => { base(p, SA); const y = WAVE ? 6 : 4; p.rect(1, y, 9, 1, CR); p.rect(3, y + 1, 10, 1, SK); p.rect(8, y + 7, 7, 1, CR); p.rect(6, y + 8, 8, 1, SK); p.px(0, y + 1, CR); p.px(15, y + 7, SK); };   // breakers: the swell folding over the outer reef
   TP['W'] = p => { base(p, SA); rip(p, 3, 5, 4, SK); rip(p, 10, 11, 4, SK); p.px(1, 13, TL); p.px(13, 2, TL); p.px(7, 8, TL); };                       // deep sea
   TP['r'] = p => { sand(p); p.disc(5, 6, 5, IN); p.disc(5, 6, 4, LV); p.disc(11, 11, 4, IN); p.disc(11, 11, 3, PW); p.px(4, 4, CR); p.px(10, 10, LV); };   // rocks
-  TP['H'] = p => { base(p, AM); [0, 5, 10, 15].forEach(x => p.rect(x, 0, 1, 16, WN)); p.rect(0, 0, 16, 4, EM); p.rect(0, 4, 16, 1, IN); [2, 7, 12].forEach(x => p.rect(x, 1, 2, 2, MT)); };   // the shelter: bamboo under palm thatch
+  /* HUTS. One hut covers 3 tiles by 2. What each kind is made of is said once, here: the iso view builds the hut from it
+     (src/engine_draw.js, BUILDINGS) and hut() below paints the same hut as seen from the front for the top-down view. */
+  G.SURVIVOR_HUTS = {
+    shelter: { h: 17, side: 'bamboo', top: 'dryfronds', over: 3, rise: 13, fringe: 3, door: true, whole: true },                 // the tribe's shelter: bamboo walls, a roof of whole palm fronds gone yellow in the sun
+    bure:    { h: 19, side: 'woven', top: 'straw', over: 3, rise: 16, base: 3, fringe: 2, pole: true, door: true, whole: true }   // a village house (a bure): woven reed walls on a stone footing, a steep roof of dried thatch
+  };
+  /* the hut from the front and a little above, 48 x 32: a steep roof with four slopes that overhangs the walls, leaf tips hanging
+     ragged over the eaves, the wall in shadow under them. part 0-5 says which of the six tiles to paint. */
+  function hut(p, S, part, ground) {
+    ground(p);
+    const M = G.MATERIALS, SH = G.SHADE, roof = M[S.top], wall = M[S.side], ox = (part % 3) * 16, oy = Math.floor(part / 3) * 16;
+    const px = (x, y, c) => p.px(x - ox, y - oy, c);
+    const inside = (x, y, poly) => { let hit = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) hit = !hit; } return hit; };
+    const fill = (poly, color) => { for (let y = 0; y < 32; y++) for (let x = 0; x < 48; x++) if (inside(x + 0.5, y + 0.5, poly)) px(x, y, color(x, y)); };
+    const line = (a, b, c) => { const n = Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]), 1); for (let k = 0; k <= n; k++) px(Math.round(a[0] + (b[0] - a[0]) * k / n), Math.round(a[1] + (b[1] - a[1]) * k / n), c); };
+    const bot = S.base ? 28 : 30;
+    for (let y = 20; y < bot; y++) for (let x = 4; x <= 43; x++) { let c = wall(x - 4, y - 20, 10); if (y < 23) c = SH[c]; px(x, y, (x === 4 || x === 43) ? IN : c); }   // the wall, dark under the eaves
+    if (S.base) for (let y = 28; y < 30; y++) for (let x = 3; x <= 44; x++) px(x, y, M.stone(x, y - 28 + 1));                                                         // the stone footing
+    for (let x = 3; x <= 44; x++) px(x, 30, IN);
+    for (let y = 24; y < 30; y++) for (let x = 20; x <= 27; x++) px(x, y, (x === 20 || x === 27 || y === 24) ? WN : IN);                                              // the doorway
+    const rW = [13, 2], rE = [34, 2], sw = [0, 18], se = [47, 18], nw = [3, 7], ne = [44, 7], tone = SH[roof(1, 1)];
+    fill([nw, sw, rW], (x, y) => roof(y, 4 - x)); fill([[0, 19], [48, 19], [35, 2], [13, 2]], (x, y) => roof(x, y - 14)); fill([[48, 19], [45, 7], [35, 2]], (x, y) => SH[roof(y, x - 43)]);
+    line(rW, sw, tone); line(rE, se, SH[tone]);                                                                                                                       // the hips
+    line(nw, rW, IN); line([13, 1], [34, 1], IN); line(rE, ne, IN); line(nw, sw, IN); line(ne, se, IN); line([14, 2], [33, 2], (S.top === 'fronds' || S.top === 'thatch') ? MT : CR);          // the outline, and the ridge catching the light
+    for (let x = 0; x < 48; x++) {                                                                                                                                    // the eaves: leaf tips of uneven length, dark underneath
+      const n = S.fringe ? Math.floor(G.noiseAt(Math.floor(x / 2), 3, 11) * (S.fringe + 1)) : 0;
+      for (let k = 0; k < n; k++) px(x, 19 + k, roof(x, k)); px(x, 19 + n, IN);
+    }
+    if (S.pole) { px(9, 1, IN); p.rect(10 - ox, 1 - oy, 3, 1, WN); p.rect(35 - ox, 1 - oy, 3, 1, WN); px(38, 1, IN); p.rect(10 - ox, 2 - oy, 3, 1, IN); p.rect(35 - ox, 2 - oy, 3, 1, IN); }   // the ridge pole, out past the thatch
+  }
+  G.SURVIVOR_HUT_PAINT = hut;                                                                                                                                        // the style sheet page paints trial huts with it
+  for (let k = 0; k < 6; k++) { TP['H' + k] = p => hut(p, G.SURVIVOR_HUTS.shelter, k, sand); TP['Hb' + k] = p => hut(p, G.SURVIVOR_HUTS.bure, k, TP['p']); }
+  TP['H'] = TP['H4'];                                                                                                                                                 // a hut tile on its own (not used by the maps)
   TP['f'] = p => { TP['p'](p); p.disc(8, 10, 6, IN); p.disc(8, 10, 5, LV); p.disc(8, 10, 3, IN); p.rect(6, 5, 4, 6, RB); p.rect(7, 3, 2, 6, AM); p.px(7, 7, BT); p.px(8, 6, BT); };   // the fire
   TP['M'] = p => { sand(p); p.rect(7, 8, 2, 8, WN); p.rect(3, 2, 10, 7, IN); p.rect(4, 3, 8, 5, AM); p.rect(6, 5, 4, 2, IN); p.rect(13, 2, 2, 3, RB); };   // tree mail
   TP['F'] = p => { sand(p); p.rect(4, 1, 1, 15, IN); p.rect(5, 1, 9, 7, IN); p.rect(5, 2, 8, 5, RB); p.rect(7, 3, 4, 3, BT); };                          // the tribe flag
@@ -60,13 +120,19 @@
   TP['q'] = p => { base(p, MT); [[1, 3], [9, 6], [5, 12], [12, 13]].forEach(([x, y]) => p.rect(x, y, 3, 1, TL)); [[4, 2], [13, 4], [2, 9], [10, 10], [7, 14]].forEach(([x, y]) => { p.rect(x, y, 1, 3, EM); p.px(x + 1, y + 1, EM); }); p.rect(6, 7, 2, 1, SK); };   // marsh: wet ground, reeds, a glint of water
   TP['y'] = p => { grass(p); [[1, 5, 6], [8, 2, 5], [5, 11, 7], [11, 13, 4]].forEach(([x, y, w]) => p.rect(x, y, w, 1, EM)); [[3, 3, RO], [11, 4, AY], [6, 9, RO], [13, 11, RO], [2, 13, AY]].forEach(([x, y, c]) => { p.rect(x, y, 2, 2, c); p.px(x, y, CR); }); };   // beach morning glory: runners over the ground, pink and purple trumpets
   /* the island's own plants (all native to Fiji; the list and where it was checked is in DESIGN.md) */
-  TP['D'] = p => { TP['w'](p); [[3, 9, 5], [6, 10, 5], [9, 10, 5], [12, 9, 5]].forEach(([x, y, h]) => p.rect(x, y, 1, h, WN)); p.rect(4, 12, 2, 1, WN); p.rect(10, 12, 2, 1, WN); p.disc(8, 6, 6, IN); p.disc(8, 6, 5, EM); p.disc(6, 5, 2, TL); p.px(10, 4, MT); p.px(11, 7, TL); p.px(5, 8, MT); };   // mangrove (dogo, tiri): arching roots standing in the shallows
+  TP['D'] = p => { TP['w'](p);                                                                                                                       // mangrove (dogo, tiri): a low wide crown on arching roots that stand in the shallows
+    [[5, 10, 14], [8, 10, 15], [10, 10, 14]].forEach(([x, y0, y1]) => p.rect(x, y0, 1, y1 - y0 + 1, WN));                                            // roots straight down
+    [[3, 10], [2, 11], [1, 12], [1, 13], [12, 10], [13, 11], [14, 12], [14, 13], [6, 12], [7, 13], [11, 12]].forEach(([x, y]) => p.px(x, y, WN));    // and roots arching out
+    [[1, 14], [5, 15], [14, 14], [10, 15]].forEach(([x, y]) => p.rect(x, y, 1, 1, TL)); p.rect(2, 15, 2, 1, CR); p.rect(12, 15, 2, 1, CR);           // their reflections, and a ripple
+    mass(p, [[8, 4, 3], [4, 6, 3], [11, 6, 3]]); };
   TP['V'] = p => { sand(p); p.rect(7, 8, 2, 6, WN); p.px(6, 13, WN); p.px(5, 14, WN); p.px(9, 13, WN); p.px(10, 14, WN); p.rect(7, 14, 1, 2, WN);            // pandanus (vadra, the screw pine): stilt roots, a crown of sword leaves, an orange fruit
     [[8, 1, 1, 7], [2, 4, 6, 1], [9, 4, 6, 1], [3, 1, 1, 1], [4, 2, 1, 1], [5, 3, 2, 1], [12, 1, 1, 1], [11, 2, 1, 1], [9, 3, 2, 1], [3, 7, 1, 1], [4, 6, 1, 1], [5, 5, 2, 1], [12, 7, 1, 1], [11, 6, 1, 1], [9, 5, 2, 1]].forEach(([x, y, w, h]) => p.rect(x, y, w, h, EM));
     p.px(8, 1, IN); p.px(2, 4, IN); p.px(14, 4, IN); p.px(3, 1, IN); p.px(12, 1, IN); p.rect(9, 8, 2, 2, AM); p.px(9, 8, BT); };
-  TP['A'] = p => { grass(p); p.rect(7, 7, 2, 9, IN); p.rect(8, 8, 1, 8, WN);                                                                              // tree fern (balabala): a slim dark trunk under an umbrella of fronds
-    [[1, 5, 6, 1], [9, 5, 6, 1], [2, 3, 5, 1], [9, 3, 5, 1], [4, 1, 3, 1], [9, 1, 3, 1], [0, 7, 3, 1], [13, 7, 3, 1], [7, 2, 2, 5]].forEach(([x, y, w, h]) => p.rect(x, y, w, h, EM));
-    [[1, 6], [14, 6], [2, 4], [13, 4], [4, 2], [11, 2], [0, 8], [15, 8]].forEach(([x, y]) => p.px(x, y, IN)); p.px(5, 5, MT); p.px(10, 3, MT); p.px(8, 3, MT); };
+  TP['A'] = p => { grass(p); p.rect(7, 7, 1, 9, WN); p.rect(8, 7, 1, 9, IN); p.px(6, 15, IN);                                                            // tree fern (balabala): a slim dark trunk, pale scales at the crown, long fronds arching out like an umbrella
+    const frond = pts => pts.forEach(([x, y], i) => { p.px(x, y, i < 3 ? MT : EM); p.px(x, y + 1, i < 3 ? EM : TL); if (i % 2 && i > 2) p.px(x, y + 2, EM); });   // lit along the top, shaded and lacy underneath
+    frond([[7, 4], [7, 3], [6, 2], [5, 1], [4, 0], [3, 0], [2, 1]]); frond([[8, 4], [8, 3], [9, 2], [10, 1], [11, 0], [12, 0], [13, 1]]);
+    frond([[6, 5], [5, 4], [4, 3], [3, 3], [2, 3], [1, 4], [0, 5], [0, 6]]); frond([[9, 5], [10, 4], [11, 3], [12, 3], [13, 3], [14, 4], [15, 5], [15, 6]]);
+    frond([[6, 6], [5, 6], [4, 6], [3, 7], [2, 8], [1, 9]]); frond([[9, 6], [10, 6], [11, 6], [12, 7], [13, 8], [14, 9]]); p.rect(7, 6, 2, 1, BT); };
   TP['X'] = p => { TP['p'](p); p.rect(4, 13, 9, 2, AM); p.rect(5, 1, 6, 13, IN); p.rect(6, 2, 4, 11, LV); p.rect(6, 2, 1, 11, CR); p.rect(7, 4, 2, 1, PW); p.rect(7, 7, 2, 2, PW); p.px(8, 11, PW); };   // the standing stone
   TP['S'] = p => { sand(p); p.rect(7, 8, 2, 8, WN); p.rect(2, 2, 12, 7, IN); p.rect(3, 3, 10, 5, BT); p.rect(4, 5, 6, 1, WN); p.rect(10, 4, 1, 3, WN); p.px(11, 5, WN); };   // a signpost: an arrow
   /* Things lying on the ground (the backpack, a coconut, the idol) are not tiles of their own: data.js lays the
@@ -89,9 +155,12 @@
      The sleeping mat, and what the production crew can place to hide something in (see the crew view). */
   G.ISLAND_ART = {
     bush: bush,
-    fern: p => { [[8, 5, 12], [5, 7, 13], [11, 7, 13], [3, 10, 14], [13, 10, 14]].forEach(([x, y, to]) => p.rect(x, y, 1, to - y, IN));
-      [[8, 6, 12], [5, 8, 13], [11, 8, 13], [3, 11, 14], [13, 11, 14]].forEach(([x, y, to]) => { p.rect(x - 1, y, 1, to - y - 1, EM); p.rect(x + 1, y, 1, to - y - 1, EM); });
-      p.rect(6, 12, 5, 2, IN); p.rect(7, 12, 3, 1, MT); p.px(8, 5, MT); p.px(5, 7, MT); p.px(11, 7, MT); },
+    fern: p => {                                                                                                                                      // a ground fern: five fronds arching out from one middle, each lit on top, shaded and toothed underneath
+      const frond = (pts, up) => pts.forEach(([x, y], i) => { const last = i === pts.length - 1; p.px(x, y, i < 2 ? EM : (up ? EM : MT));
+        if (up) { p.px(x + 1, y, TL); if (i % 2 && !last) { p.px(x - 1, y, MT); p.px(x + 2, y, EM); } } else { p.px(x, y + 1, last ? TL : EM); if (i % 2 && !last) p.px(x, y + 2, TL); } });
+      frond([[6, 12], [5, 11], [4, 10], [3, 10], [2, 11], [1, 12]]); frond([[10, 12], [11, 11], [12, 10], [13, 10], [14, 11], [15, 12]]);
+      frond([[6, 10], [5, 9], [5, 8], [4, 7], [3, 6], [3, 5]], true); frond([[10, 10], [10, 9], [11, 8], [11, 7], [12, 6], [12, 5]], true); frond([[8, 11], [8, 10], [8, 9], [8, 8], [8, 7], [8, 6], [8, 5], [8, 4]], true);
+      p.rect(6, 13, 6, 1, IN); p.rect(7, 12, 4, 1, TL); },
     rock: p => { p.disc(7, 9, 5, IN); p.disc(7, 9, 4, LV); p.disc(12, 12, 3, IN); p.disc(12, 12, 2, PW); p.px(5, 7, CR); p.px(6, 7, CR); p.px(11, 11, LV); p.rect(4, 13, 6, 1, PW); },
     log: p => { p.rect(1, 7, 14, 7, IN); p.rect(2, 8, 12, 5, WN); p.rect(2, 8, 12, 1, AM); p.rect(11, 8, 3, 5, PE); p.rect(12, 9, 1, 3, AM); p.px(5, 10, IN); p.px(8, 11, IN); p.px(4, 12, AM); },
     mound: p => { p.rect(5, 8, 6, 1, AM); p.rect(3, 9, 10, 1, AM); p.rect(2, 10, 12, 4, AM); p.rect(5, 9, 6, 1, BT); p.rect(3, 10, 10, 3, BT); p.px(6, 10, CR); p.px(9, 11, PE); p.px(5, 12, PE); p.px(11, 12, PE); },

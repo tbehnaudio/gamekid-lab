@@ -129,7 +129,7 @@
     s.x.putImageData(out, 0, 0); CUT.set(src, { base, c: s.c }); return s.c;
   }
   /* a tile raised into a block. spec is a height, or { h, side, top }: side and top name a material (src/gfx.js,
-     G.MATERIALS: brick, stone, planks, bamboo, thatch, leaves, rock, earth). Without a material the sides take the
+     G.MATERIALS: brick, stone, planks, bamboo, woven, thatch, straw, fronds, dryfronds, branches, leaves, rock, earth). For a roof, see BUILDINGS below. Without a material the sides take the
      color of the block's own edge. The left side is lit; the right side is in shade (G.SHADE). */
   let PALRGB = null;
   function block(src, spec) {
@@ -156,6 +156,84 @@
     s.x.putImageData(out, 0, 0); BLK.set(src, { spec, c: s.c }); return s.c;
   }
   const diamondOf = c => diamond(c);
+  /* BUILDINGS. A block kind with a roof is drawn as a building: walls standing on its tiles and a roof over them.
+       { h, side, over: 3 }             a flat roof that overhangs the walls by 3 dots all round
+       { h, side, over: 3, rise: 14 }   a hipped roof: four slopes rising 14 dots to a ridge (a steep thatched roof)
+       top: 'straw'                     what the roof is made of (a material; thatch if not said)
+       base: 3                          the lowest 3 rows of the walls are stone (a house on a rock footing)
+       door: true                       a doorway in the middle of the lit wall
+       fringe: 3                        ragged eaves: leaf tips hang up to 3 dots over the edge of the roof
+       pole: true                       the ridge pole sticks out at both ends of the roof
+       whole: true                      touching tiles with this same entry are ONE building (a rectangle): a 3 x 2 hut is one hut, not six
+     Under the eaves the wall is in shadow. Light is from the top left: the left wall and roof slope are lit, the right ones in shade.
+     The picture is cut into upright strips, one for each tile along the two near walls, so people sort in front of it or behind it. */
+  const BLD = new Map();
+  const specOf = t => (G.BLOCKS || {})[t];
+  const hasRoof = S => S && typeof S === 'object' && (S.over || S.rise || S.whole);
+  function footprint(m, tx, ty, S) {                        // the rectangle of tiles this building stands on
+    if (!S.whole) return { x: tx, y: ty, w: 1, d: 1 };
+    const is = (x, y) => m.t[y] && specOf(m.t[y][x]) === S;
+    let x = tx, y = ty, w = 1, d = 1;
+    while (is(x - 1, ty)) x--; while (is(x, y - 1)) y--;
+    while (is(x + w, y)) w++; while (is(x, y + d)) d++;
+    return { x, y, w, d };
+  }
+  function building(S, w, d) {
+    let per = BLD.get(S); if (!per) BLD.set(S, per = {}); const key = w + 'x' + d; if (per[key]) return per[key];
+    const h = S.h, rise = S.rise || 0, o = S.over || 0, e = o / 12, SH = G.SHADE, IN = 3;
+    const side = (S.side && G.MATERIALS[S.side]) || (() => G.C.PE), roofM = G.MATERIALS[S.top] || G.MATERIALS.thatch;
+    const X = (i, j) => (i - j) * 16, Y = (i, j, z) => (i + j) * 8 - z;
+    const z0 = rise ? h - 1 : h, zr = h + rise;                                    // how high the eaves are, and the ridge
+    const A = [X(-e, -e), Y(-e, -e, z0)], B = [X(w + e, -e), Y(w + e, -e, z0)], C = [X(w + e, d + e), Y(w + e, d + e, z0)], D = [X(-e, d + e), Y(-e, d + e, z0)];
+    const r1 = w >= d ? [d / 2, d / 2] : [w / 2, w / 2], r2 = w >= d ? [w - d / 2, d / 2] : [w / 2, d - w / 2];
+    const R1 = [X(r1[0], r1[1]), Y(r1[0], r1[1], zr)], R2 = [X(r2[0], r2[1]), Y(r2[0], r2[1], zr)];
+    const nw = R1, ne = w >= d ? R2 : R1, sw = w >= d ? R1 : R2, se = R2;
+    const minX = Math.floor(D[0]) - 1, maxX = Math.ceil(B[0]) + 1, minY = Math.floor(Math.min(A[1], R1[1], R2[1])) - 1, maxY = (w + d) * 8 + 1;
+    const cv = G.makeCanvas(maxX - minX + 1, maxY - minY + 1), px = (x, y, c) => cv.p.px(Math.round(x) - minX, Math.round(y) - minY, c);
+    /* the two near walls */
+    for (let x = -16 * d; x < 16 * w; x++) {
+      const lit = x < 16 * (w - d), u = lit ? x + 16 * d : x - 16 * (w - d), yb = lit ? 8 * d + Math.floor(u / 2) : 8 * (w + d) - 1 - Math.floor(u / 2);
+      for (let v = 0; v < h; v++) {
+        let c = (S.base && v >= h - S.base) ? G.MATERIALS.stone(u, v - (h - S.base)) : side(u, v, h);
+        if (S.door && lit) { const du = u - (8 * w - 4), top = h - Math.min(10, h - 3) - (S.base || 0), bot = h - (S.base || 0); if (du >= 0 && du < 8 && v >= top && v < bot) c = (du === 0 || du === 7 || v === top) ? G.C.WN : IN; }
+        if (o && v < 2) c = SH[c];                                                 // the shadow under the eaves
+        if (!lit) c = SH[c];
+        if (v === h - 1 || x === -16 * d || x === 16 * w - 1 || x === 16 * (w - d) - 1) c = IN;   // dark lines at the ground and at the corners
+        px(x, yb - h + 1 + v, c);
+      }
+    }
+    /* the roof */
+    const inside = (x, y, poly) => { let hit = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) hit = !hit; } return hit; };
+    const fill = (poly, color) => {
+      const xs = poly.map(q => q[0]), ys = poly.map(q => q[1]);
+      for (let y = Math.floor(Math.min(...ys)); y <= Math.ceil(Math.max(...ys)); y++) for (let x = Math.floor(Math.min(...xs)); x <= Math.ceil(Math.max(...xs)); x++) if (inside(x + 0.5, y + 0.5, poly)) px(x, y, color(x, y));
+    };
+    const line = (a, b, c) => { const n = Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]), 1); for (let k = 0; k <= n; k++) px(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n, c); };
+    const south = (x, y) => roofM(x, 4 - Math.round(D[1] + (x - D[0]) / 2 - y));   // layers lie along the eaves: count them up from the eave line
+    const east = (x, y) => SH[roofM(x, 4 - Math.round(C[1] - (x - C[0]) / 2 - y))];
+    if (rise) {
+      fill([A, B, ne, nw], (x, y) => SH[roofM(x, y)]); fill([D, A, nw, sw], (x, y) => roofM(x, y));       // the two far slopes (a sliver of each shows unless the roof is very steep)
+      line(D, A, IN); line(A, B, IN); line(A, nw, IN);
+      fill([C, D, sw, se], south); fill([B, C, se, ne], east);                                           // the two near slopes
+      line(sw, se, G.C.CR); line(D, sw, IN); line(C, se, IN); line(B, ne, IN);                             // the ridge catches the light; the hips are dark
+    } else fill([A, B, C, D], (x, y) => roofM(x + 2 * y, y));
+    if (S.fringe && rise) {                                                        // ragged eaves: leaf tips of uneven length hang over the edge, dark underneath
+      for (let x = Math.ceil(D[0]); x <= Math.floor(B[0]); x++) {
+        const lit = x < C[0], ey = Math.round(lit ? D[1] + (x - D[0]) / 2 : C[1] - (x - C[0]) / 2), n = Math.floor(G.noiseAt(Math.floor(x / 2), w * 7 + d, 11) * (S.fringe + 1));
+        for (let k = -1; k <= n; k++) px(x, ey + k, lit ? roofM(x, 1 + k) : SH[roofM(x, 1 + k)]);
+        px(x, ey + n + 1, IN);
+      }
+    } else if (o || rise) { line(D, C, IN); line(C, B, IN); if (!rise) { line(D, A, IN); line(A, B, IN); } }   // the edge of the roof
+    if (S.pole && rise) {                                                          // the ridge pole, out past the thatch at each end
+      const dx = w >= d ? 1 : -1;                                                  // the ridge runs down to the right (a wide building) or down to the left (a deep one)
+      [[R1, [R1[0] - 5 * dx, R1[1] - 2]], [R2, [R2[0] + 5 * dx, R2[1] + 2]]].forEach(([a, b]) => { line([a[0], a[1] + 1], [b[0], b[1] + 1], IN); line(a, b, G.C.WN); px(b[0], b[1], IN); });
+    }
+    return per[key] = { c: cv.c, ax: -minX, ay: -minY };
+  }
+
+  /* for tools that show art outside the game (a style sheet): how a tile's picture looks in the iso view */
+  G.isoArt = { diamond, cutout, block, building };
+
   function drawWorldIso() {
     const m = G.map, P = G.player, ctx = G.ctx;
     if (G.story.holding) P.holding = G.story.holding();
@@ -167,9 +245,16 @@
     for (let ty = P.ty - R; ty <= P.ty + R; ty++) for (let tx = P.tx - R; tx <= P.tx + R; tx++) {
       const t = m.t[ty] && m.t[ty][tx]; if (!t) continue;
       const sx = isoX(tx, ty) - cx, sy = isoY(tx, ty) - cy;
-      if (sx < -34 || sx > 194 || sy < -30 || sy > 176) continue;
+      if (sx < -34 || sx > 194 || sy < -30 || sy > 196) continue;
       const pic = G.tiles[t] || G.tiles['.'], h = BLOCK[t], base = STAND[t] != null && G.tiles[STAND[t]];
-      if (h) { const bh = typeof h === 'number' ? h : h.h; tall.push({ d: tx + ty, k: 0, draw: () => ctx.drawImage(block(pic, h), sx - 16, sy - bh) }); }
+      if (hasRoof(h)) {                                     // a building: this tile draws its own upright strip of it
+        const F = footprint(m, tx, ty, h), south = ty === F.y + F.d - 1, east = tx === F.x + F.w - 1;
+        if (south || east) tall.push({ d: tx + ty, k: 0, draw: () => {
+          const b = building(h, F.w, F.d), bx = isoX(F.x, F.y) - cx - b.ax, by = isoY(F.x, F.y) - cy - b.ay;
+          const x0 = south && tx === F.x ? bx : sx - (south ? 16 : 0), x1 = east && ty === F.y ? bx + b.c.width : sx + (east ? 16 : 0);
+          ctx.drawImage(b.c, x0 - bx, 0, x1 - x0, b.c.height, x0, by, x1 - x0, b.c.height);
+        } });
+      } else if (h) { const bh = typeof h === 'number' ? h : h.h; tall.push({ d: tx + ty, k: 0, draw: () => ctx.drawImage(block(pic, h), sx - 16, sy - bh) }); }
       else {
         ctx.drawImage(diamond(base || pic), sx - 16, sy);
         if (base) tall.push({ d: tx + ty, k: 1, draw: () => ctx.drawImage(cutout(pic, base), sx - 8, sy - 4) });
