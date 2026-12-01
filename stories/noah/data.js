@@ -324,7 +324,11 @@
   const O = G.OBJECTS = {};
   O['home:13,10'] = async () => {
     const f = F();
-    if (!f.wife) { await say('The well. My grandfather dug it.', { ref: 'GEN 5:25' }); return; }
+    if (!f.wife) {                                                      // too early: he has nothing to draw with, and says so
+      await say('The well. My grandfather dug it.', { ref: 'GEN 5:25' });
+      await say('And here I stand with no jar.');
+      return;
+    }
     if (f.water === 0) {
       G.audio.sfx('rustle');
       await say('I drew the jar up full. Cold and clear.', { ref: 'PROV 25:25' });
@@ -341,7 +345,12 @@
   /* the wood stack: once Ham has told you about the gate, take rails one at a time */
   O['home:23,2'] = async () => {
     const f = F();
-    if (!f.ham || f.gate + f.wood >= 3) { await say('Japheth\'s wood, cut and stacked.'); return; }
+    if (!f.ham) {                                                       // too early: he sees what they are, not yet what for
+      await say('Japheth\'s wood, cut and stacked.');
+      await say('Rails, by the length of them. What is he mending?');
+      return;
+    }
+    if (f.gate + f.wood >= 3) { await say('Japheth\'s wood, cut and stacked.'); return; }
     f.wood++;
     G.audio.sfx('bump');
     await say(['One rail. Straight.', 'A second, the same length.', 'A third. That is enough.'][f.gate + f.wood - 1]);
@@ -379,6 +388,7 @@
     if (!f.sheaf) {
       await say('The altar. Unhewn stones, stacked by hand.', { ref: 'EX 20:25' });
       await say('I come here most evenings.', { ref: 'PS 141:2' });
+      await say('But never with empty hands.', { ref: 'EX 23:15' });   // too early: what is missing is the offering
       G.unlock('walk');
       return;
     }
