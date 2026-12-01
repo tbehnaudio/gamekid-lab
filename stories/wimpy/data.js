@@ -61,6 +61,14 @@
   };
 
   const go = k => () => G.talk[k]();
+  /* free-standing furniture drawn as tiles: it becomes objects when the story starts, so the Map Table can move it (src/map_edits.js, G.liftFurniture). Lockers, counters and wall hangings stay tiles. */
+  G.FURNITURE = [
+    { map: 'house', tiles: 'bb/bb', floor: '_' },
+    { map: 'house', tiles: 'T/T', floor: '_' },
+    { map: 'house', tiles: 'DD', floor: '_' },
+    { map: 'house', tiles: 'kk', floor: '_' },
+    { map: 'school', tiles: 'uU', floor: '_' }
+  ];
   G.NPC_DEFS = [
     { id: 'mom',     map: 'house',  x: 9,  y: 3, dir: 'right', style: 'mom',     talk: go('mom') },
     { id: 'rodrick', map: 'house',  x: 3,  y: 6, dir: 'up',    style: 'rodrick', talk: go('rodrick') },

@@ -26,19 +26,7 @@
   TP.z = p => { floor(p); p.rect(0, 4, 16, 9, IN); p.rect(0, 5, 15, 7, CR); p.rect(3, 7, 4, 3, SA); p.px(11, 8, RB); p.px(10, 7, RB); p.px(12, 9, RB); p.px(10, 9, RB); p.px(12, 7, RB); p.rect(13, 13, 2, 3, WN); };    // right half
   G.addTiles(TP);
   /* furniture objects: the clubhouse furniture drawn from the tile art above, but standing on the map as objects (so the Map Table can place,
-     move, turn and add them like any other thing, and each carries its own action). The floor is left out so they sit on any ground.
-     tiles: one character per 16x16 square, left to right ('Zz' is the two-wide map table). */
-  G.defineTemplate('tilepic', {
-    id: 'tilepic', version: 1,
-    size: o => [16 * String(o.tiles || 'f').length, 16],
-    foot: o => ({ origin: [0, 0], blocks: String(o.tiles || 'f').split('').map((c, i) => [i, 0]) }),
-    dirs: ['down', 'up', 'left', 'right'], frames: 1, poses: { walk: [0] }, kinds: [], parts: {}, labels: {},
-    draw(p, dir, f, o) {
-      G.bare = true;
-      try { String(o.tiles || 'f').split('').forEach((ch, i) => { const g = G.canvasToGrid(G.rawTile(ch)); g.forEach((r, y) => r.forEach((c, x) => { if (c >= 0) p.px(i * 16 + x, y, c); })); }); }
-      finally { G.bare = false; }
-    }
-  });
+     move, turn and add them like any other thing, and each carries its own action). Their look comes from the engine's 'tilepic' template (src/template_props.js). */
 
   /* ================= LOOKS: what a person wears. Everybody has one; the Look Maker changes it ================= */
   const hex = i => G.PAL[i];

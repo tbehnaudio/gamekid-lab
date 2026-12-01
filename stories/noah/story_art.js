@@ -8,7 +8,7 @@
   /* ================= TILES (16x16) ================= */
   const TP = {};
   const base = (p, c) => p.rect(0, 0, 16, 16, c);
-  function earth(p) { base(p, BT); [[2, 3], [9, 1], [13, 8], [5, 12], [11, 14]].forEach(([x, y]) => p.px(x, y, PE)); p.rect(6, 6, 2, 1, PE); }
+  function earth(p) { if (G.bare) return; base(p, BT); [[2, 3], [9, 1], [13, 8], [5, 12], [11, 14]].forEach(([x, y]) => p.px(x, y, PE)); p.rect(6, 6, 2, 1, PE); }
   function grass(p) { base(p, MT); [[3, 4], [11, 2], [7, 9], [13, 12], [2, 13]].forEach(([x, y]) => p.rect(x, y, 2, 1, EM)); }
   function tent(p) { base(p, PE); for (let x = 1; x < 16; x += 5) p.rect(x, 0, 1, 16, AM); p.rect(0, 0, 16, 1, WN); p.rect(0, 15, 16, 1, WN); }
 

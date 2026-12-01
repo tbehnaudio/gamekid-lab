@@ -5,7 +5,7 @@
   const G = window.G;
   const { CR, LV, PW, IN, RO, SK, MT, BT, PE, RB, AM, EM, SA, AY, TL, WN } = G.C;
   const TP = {};
-  const base = (p, c) => p.rect(0, 0, 16, 16, c);
+  const base = (p, c) => { if (G.bare === c + 1) return; p.rect(0, 0, 16, 16, c); };     // G.bare: leave the floor out of a piece of furniture lifted off the map (src/map_edits.js)
 
   TP._ = p => { base(p, PE); [0, 8].forEach(y => p.rect(0, y, 16, 1, AM)); p.rect(5, 0, 1, 8, AM); p.rect(11, 8, 1, 8, AM); };
   TP['#'] = p => { base(p, SK); p.rect(0, 0, 16, 2, SA); p.rect(0, 9, 16, 7, WN); p.rect(0, 9, 16, 1, PE); [3, 8, 13].forEach(x => p.rect(x, 12, 1, 3, AM)); };

@@ -61,6 +61,13 @@
   G.WARPS = { deck: [], sea: [], deathwater: [], voices: [] };
 
   const go = k => () => G.talk[k]();
+  /* free-standing furniture drawn as tiles: it becomes objects when the story starts, so the Map Table can move it (src/map_edits.js, G.liftFurniture). The sea and the shore stay tiles. */
+  G.FURNITURE = [
+    { map: 'deck', tiles: 'K', floor: '_' },
+    { map: 'deck', tiles: 'M', floor: '_' },
+    { map: 'deck', tiles: 'TT', floor: '_' },
+    { map: 'deck', tiles: 'b', floor: '_' }
+  ];
   G.NPC_DEFS = [
     { id: 'drinian',   map: 'deck', x: 3,  y: 3, dir: 'right', style: 'drinian',    talk: go('drinian') },
     { id: 'rynelf',    map: 'deck', x: 10, y: 2, dir: 'left',  style: 'rynelf',     talk: go('rynelf') },

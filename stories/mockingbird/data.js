@@ -116,6 +116,21 @@
   };
 
   /* ---------------- people ---------------- */
+  /* free-standing furniture drawn as tiles: it becomes objects when the story starts, so the Map Table can move it (src/map_edits.js, G.liftFurniture). Wall shelves, windows and the mirror-wall stay tiles. */
+  G.FURNITURE = [
+    { map: 'house', tiles: 'TT', floor: '_' },
+    { map: 'house', tiles: 'T', floor: '_' },
+    { map: 'house', tiles: 'A', floor: '_' },
+    { map: 'house', tiles: 'SSS', floor: '_' },
+    { map: 'room', tiles: 'J/j', floor: ':' },
+    { map: 'room', tiles: 'L/l', floor: ':' },
+    { map: 'room', tiles: 'KKKKKK', floor: ':' },
+    { map: 'room', tiles: 'X', floor: ':' },
+    { map: 'room', tiles: 'x', floor: ':' },
+    { map: 'room', tiles: 'o', floor: ':' },
+    { map: 'room', tiles: 'g', floor: ':' },
+    { map: 'room', tiles: 'H', floor: ':' }
+  ];
   G.NPC_DEFS = [
     { id: 'atticus', map: 'house',  x: 3,  y: 3,  dir: 'down', style: 'atticus', talk: atticusTalk },
     { id: 'cal',     map: 'house',  x: 10, y: 2,  dir: 'up',   style: 'cal',     talk: calTalk },

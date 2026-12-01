@@ -66,6 +66,26 @@
 
   /* ---------------- people ---------------- */
   const T = G.talk, go = k => () => T[k]();
+  /* free-standing furniture drawn as tiles: it becomes objects when the story starts, so the Map Table can move it (src/map_edits.js, G.liftFurniture). Wall-hung things stay tiles. */
+  G.FURNITURE = [
+    { map: 'hall', tiles: 'FF', floor: '_' },
+    { map: 'hall', tiles: 'JJJJJJ', floor: '_' },
+    { map: 'hall', tiles: 'kK', floor: '_' },
+    { map: 'hall', tiles: 'T', floor: '_' },
+    { map: 'hall', tiles: '1', floor: '_' },
+    { map: 'hall', tiles: '2', floor: '_' },
+    { map: 'hall', tiles: '3', floor: '_' },
+    { map: 'kitchen', tiles: 'oo', floor: '_' },
+    { map: 'kitchen', tiles: 'TTT', floor: '_' },
+    { map: 'kitchen', tiles: 'RR', floor: '_' },
+    { map: 'sacristy', tiles: 'cc', floor: '_' },
+    { map: 'sacristy', tiles: 'h', floor: '_' },
+    { map: 'sacristy', tiles: 's', floor: '_' },
+    { map: 'cloak', tiles: 'ww', floor: '_' },
+    { map: 'cloak', tiles: 'y', floor: '_' },
+    { map: 'janitor', tiles: 's', floor: '_' },
+    { map: 'janitor', tiles: 'B', floor: '_' }
+  ];
   G.NPC_DEFS = [
     { id: 'pruitt',  map: 'hall', x: 9,  y: 3,  dir: 'down',  style: 'pruitt',  talk: go('pruitt') },
     { id: 'earl',    map: 'hall', x: 3,  y: 10, dir: 'up',    style: 'earl',    talk: go('earl') },

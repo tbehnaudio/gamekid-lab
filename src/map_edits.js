@@ -60,6 +60,32 @@
   const was = G.forgetPainted;
   G.forgetPainted = function () { was(); Object.keys(G.tiles).filter(k => k.charAt(0) === '@').forEach(libTile); };
 
+  /* ---- furniture lifted out of the maps ----
+     A story lists the free-standing furniture it draws as tiles: G.FURNITURE = [{ map: 'house', tiles: 'TT', floor: '_' }, ...]. When the story starts,
+     every place where that pattern of tiles appears (tiles: one character per tile, '/' for the next row down; list longer patterns first) becomes an
+     object (template 'tilepic', src/template_props.js) standing on the story's floor character, so the Map Table can move, turn and remove it like any
+     other thing. Its action is whatever the story gave the spot it stood on (G.OBJECTS['map:x,y']) or, failing that, its tile (G.TILE_OBJECTS); the
+     object's id is fixed by where it started, so saved moves find it again. Wall-hung things (shelves, windows, mirrors) stay tiles. */
+  G.liftFurniture = function () {
+    (G.FURNITURE || []).forEach(spec => {
+      const map = G.maps[spec.map]; if (!map || !spec.tiles) return;
+      const rows = spec.tiles.split('/'), h = rows.length, w = rows[0].length;
+      const code = [...spec.tiles].map(c => c === '/' ? '-' : c.charCodeAt(0).toString(36)).join('');
+      const sid = 'fur_' + code + '_' + (spec.floor ? spec.floor.charCodeAt(0).toString(36) : '');
+      if (!G.STYLES[sid]) G.STYLES[sid] = { id: sid, template: 'tilepic', tiles: spec.tiles, floor: spec.floor };
+      for (let y = 0; y + h <= map.h; y++) for (let x = 0; x + w <= map.w; x++) {
+        let ok = true;
+        for (let j = 0; j < h && ok; j++) for (let i = 0; i < w; i++) if (map.t[y + j][x + i] !== rows[j][i]) { ok = false; break; }
+        if (!ok) continue;
+        let talk;
+        for (let j = 0; j < h && !talk; j++) for (let i = 0; i < w && !talk; i++) talk = (G.OBJECTS || {})[spec.map + ':' + (x + i) + ',' + (y + j)] || (G.TILE_OBJECTS || {})[rows[j][i]];
+        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) map.t[y + j][x + i] = spec.floor || '_';
+        G.npcs.push({ tx: x, ty: y + h - 1, dir: 'down', style: G.STYLES[sid], mx: 0, my: 0, prog: 0, moving: false, leg: 0, scripted: false,
+          id: 'f_' + spec.map + '_' + x + '_' + y, map: spec.map, hidden: false, talk });
+      }
+    });
+  };
+
   /* ---- applying the edits ---- */
   G.applyMapEdits = function () {
     const sid = G.storyId(), pre = 'map/' + sid + '/', D = G.DRAWN || {};

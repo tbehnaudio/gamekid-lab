@@ -215,6 +215,15 @@
     await eweHome(true);
   }
 
+  /* free-standing furniture drawn as tiles: it becomes objects when the story starts, so the Map Table can move it (src/map_edits.js, G.liftFurniture). Ground, fences and stones stay tiles. */
+  G.FURNITURE = [
+    { map: 'home', tiles: 'W', floor: '.' },
+    { map: 'home', tiles: 'S', floor: '.' },
+    { map: 'home', tiles: 'L', floor: '.' },
+    { map: 'home', tiles: 'D', floor: '.' },
+    { map: 'home', tiles: 'tt/tt', floor: '.' },
+    { map: 'home', tiles: 't', floor: '.' }
+  ];
   G.NPC_DEFS = [
     { id: 'wife',    map: 'home', x: 4,  y: 7,  dir: 'down',  style: 'wife',    talk: wifeTalk },
     { id: 'shem',    map: 'home', x: 17, y: 6,  dir: 'right', style: 'shem',    talk: shemTalk },

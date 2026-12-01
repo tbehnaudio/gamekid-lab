@@ -6,7 +6,7 @@
   const G = window.G;
   const { CR, LV, PW, IN, RO, SK, MT, BT, PE, RB, AM, EM, SA, AY, TL, WN } = G.C;
   const TP = {};
-  const base = (p, c) => p.rect(0, 0, 16, 16, c);
+  const base = (p, c) => { if (G.bare === c + 1) return; p.rect(0, 0, 16, 16, c); };     // G.bare: leave the floor out of a piece of furniture lifted off the map (src/map_edits.js)
 
   /* ---- Main Street, a branch ---- */
   TP.a = p => { base(p, IN); p.px(3, 4, PW); p.px(11, 9, PW); p.px(7, 13, PW); };                          // night air
