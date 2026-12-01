@@ -34,7 +34,7 @@
   };
 
   /* ---------------- tiles ---------------- */
-  G.SOLID = new Set('#tbBOmPwvWrHfMF'.split(''));
+  G.SOLID = new Set('#tbBOmPwvWrHfMFXS'.split(''));
   G.ENCOUNTER = new Set();
 
   /* The backpack, worn: a named add-on on the shared person template, so anyone can wear one. All of it shows from
@@ -47,7 +47,7 @@
     else { const x = dir === 'left' ? 11 : 2, inner = dir === 'left' ? x : x + 1; p.rect(x, y, 3, 7, C.IN); p.rect(inner, y + 1, 2, 5, C.AM); p.rect(inner, y + 1, 2, 1, C.BT); p.rect(dir === 'left' ? 9 : 6, y, 1, 2, C.WN); }
   });
   G.STYLES.you_pack = Object.assign({}, G.STYLES.you, { id: 'you_pack', addons: G.STYLES.you.addons.concat(['backpack']) });
-  const ROOM = { camp: 'camp', jungle: 'the jungle', clearing: 'the clearing', beach: 'the beach' };
+  const ROOM = { camp: 'camp', jungle: 'the jungle', clearing: 'the clearing', beach: 'the beach', world: 'a spot out on the island' };
 
   /* ---------------- the four rooms ---------------- */
   function grid(w, h, ch) { return Array.from({ length: h }, () => Array(w).fill(ch)); }
@@ -57,7 +57,7 @@
 
   /* ---- angles: a tile cut corner to corner, half one ground and half another (G.angleTile in src/gfx.js) ---- */
   const RIM = { '#': C.IN, w: C.CR, W: C.SK, r: C.IN };          // the line drawn along a cut into this ground
-  const PLAIN = 'sgpe';                                          // open ground
+  const PLAIN = 'sgpeqy';                                        // open ground (q marsh and y flower meadow are out on the big island)
   function half(m, x, y, b, corner) {                            // the tile keeps its ground; the half nearest that corner becomes b
     const a = m[y] && m[y][x];
     if (typeof a !== 'string' || a.length !== 1 || a === b) return;
@@ -197,17 +197,32 @@
   function lay(map, x, y, item) { const t = G.maps[map].t; if (PLAIN.includes(t[y][x])) t[y][x] = lying(t[y][x], item); }
   function lift(map, x, y) { const l = lyingAt(map, x, y); if (l) G.maps[map].t[y][x] = l.base; return l; }
 
+  /* A place is { map, x, y }. In the hand-made rooms that is simply the room and the tile. The big island
+     (world.js) is one huge map shown as many overlapping rooms, so out there a place is { map: 'world', x, y }
+     in whole-island tiles, and the same place can be in several rooms at once. world.js swaps in its own
+     where() and rooms(), and adds step() and sync(). */
+  const ISLAND = G.ISLAND = {
+    where: (map, x, y) => ({ map, x, y }),
+    rooms: p => (G.maps[p.map] ? [[p.map, p.x, p.y]] : []),
+    PLAIN, half, lay, way
+  };
+  const layAt = (p, item) => ISLAND.rooms(p).forEach(r => lay(r[0], r[1], r[2], item));
+  const liftAt = p => ISLAND.rooms(p).forEach(r => lift(r[0], r[1], r[2]));
+  const same = (a, b) => a.map === b.map && a.x === b.x && a.y === b.y;
+
   /* put the world the way the save says it is: the gap, what lies on the ground, the backpack worn or set down */
   G.syncIsland = function () {
     const f = F(), M = G.maps;
+    if (ISLAND.sync) ISLAND.sync();                               // the big island builds the rooms it needs right now
     M.jungle.t[GAP.y][GAP.x] = f.opening ? 'o' : 'B';
     G.WARPS.jungle = WAYS.jungle.concat(f.opening ? [way(GAP.x, GAP.y, 'clearing', 1, 4, 'right')] : []);
     if (!Array.isArray(f.ground)) f.ground = [];
     if (f.idol === 1 && f.idolAt && !f.ground.some(g => g.item === 'idol')) f.ground.push({ map: 'clearing', x: f.idolAt[0], y: f.idolAt[1], item: 'idol' });   // a save from before things lay on the ground
     Object.keys(M).forEach(id => M[id].t.forEach((row, y) => row.forEach((t, x) => { if (lyingAt(id, x, y)) lift(id, x, y); })));
-    f.ground = f.ground.filter(g => M[g.map] && M[g.map].t[g.y] && PLAIN.includes(M[g.map].t[g.y][g.x]));
-    f.ground.forEach(g => lay(g.map, g.x, g.y, g.item));
-    if (f.packAt && M[f.packAt.map]) { const t = M[f.packAt.map].t, a = f.packAt; if (PLAIN.includes(t[a.y][a.x])) t[a.y][a.x] = lying(t[a.y][a.x], 'pack'); else f.packAt = null; }
+    f.ground = f.ground.filter(g => g.map === 'world' || (M[g.map] && M[g.map].t[g.y] && PLAIN.includes(M[g.map].t[g.y][g.x])));
+    f.ground.forEach(g => layAt(g, g.item));
+    if (f.packAt && f.packAt.map !== 'world' && !(M[f.packAt.map] && PLAIN.includes(M[f.packAt.map].t[f.packAt.y][f.packAt.x]))) f.packAt = null;
+    if (f.packAt) layAt(f.packAt, 'pack');
     if (f.matAt) lay('camp', f.matAt.x, f.matAt.y, 'mat');
     crew.things.forEach(c => { if (KIND[c.kind] && M[c.map] && M[c.map].t[c.y]) lay(c.map, c.x, c.y, c.kind); });   // what the crew has placed
     wear();
@@ -279,8 +294,8 @@
     await G.wait(AIR); G.audio.sfx('bump');
     await G.wait(BOUNCE);
     fall = null;
-    F().ground.push(Object.assign({ map: G.mapId, x: spot[0], y: spot[1], item }, more || {}));
-    lay(G.mapId, spot[0], spot[1], item);
+    const rec = Object.assign(ISLAND.where(G.mapId, spot[0], spot[1]), { item }, more || {});
+    F().ground.push(rec); layAt(rec, item);
     return spot;
   }
   G.overlays.push(function drawFall() {
@@ -303,9 +318,9 @@
       G.toast('NO BACKPACK. IT STAYS.'); return null;
     }
     if (l.item === 'bamboo' && f.bamboo >= 6) { G.toast('NO ROOM FOR MORE BAMBOO'); return null; }
-    const g = f.ground.find(o => o.map === G.mapId && o.x === x && o.y === y) || {};
-    lift(G.mapId, x, y);
-    f.ground = f.ground.filter(o => o !== g && !(o.map === G.mapId && o.x === x && o.y === y));
+    const here = ISLAND.where(G.mapId, x, y), g = f.ground.find(o => same(o, here)) || {};
+    liftAt(here);
+    f.ground = f.ground.filter(o => !same(o, here));
     if (l.item === 'idol') {
       if (g.crew) f.moreIdols = (f.moreIdols || 0) + 1; else { f.idol = 2; f.idolAt = null; }
       G.audio.sfx('win');
@@ -318,7 +333,10 @@
     f[l.item] = (f[l.item] || 0) + 1; G.audio.sfx(l.item === 'advantage' ? 'win' : 'select'); G.toast(WORD[l.item] + ' +1');
     return null;
   }
-  G.islandStep = function () { const P = G.player, scene = collect(P.tx, P.ty, true); if (scene) G.runScript(scene); return !!scene; };
+  G.islandStep = function () {
+    if (ISLAND.step) ISLAND.step();                               // out on the big island: move on to the next room without a seam
+    const P = G.player, scene = collect(P.tx, P.ty, true); if (scene) G.runScript(scene); return !!scene;
+  };
 
   /* ---------------- finding takes effort: stand at a thing and work at it ---------------- */
   let lastKey = null, count = 0, fx = null;
@@ -359,13 +377,13 @@
     const clear = typeof ch === 'string' && PLAIN.includes(ch) && !G.npcs.some(n => n.map === G.mapId && n.tx === x && n.ty === y) &&
       !(G.WARPS[G.mapId] || []).some(w => w.x === x && w.y === y);
     if (!clear) return say('No room there. Face a clear spot and try again.');
-    F().packAt = { map: G.mapId, x, y };
-    lay(G.mapId, x, y, 'pack'); wear();
+    F().packAt = ISLAND.where(G.mapId, x, y);
+    layAt(F().packAt, 'pack'); wear();
     G.audio.sfx('move'); G.toast('BACKPACK SET DOWN'); G.unlock('pack');
   }
   async function pickUp(x, y) {
     const i = await G.ask(['PICK IT UP', 'LOOK INSIDE', 'LEAVE IT'], { x: 50, y: 50, w: 90 });
-    if (i === 0) { lift(G.mapId, x, y); F().packAt = null; wear(); G.audio.sfx('select'); G.toast('BACKPACK ON'); }
+    if (i === 0) { liftAt(F().packAt); F().packAt = null; wear(); G.audio.sfx('select'); G.toast('BACKPACK ON'); }
     else if (i === 1) await lookInside();
   }
   G.packMenu = async function () {
@@ -412,7 +430,7 @@
       G.unlock('tree'); G.autosave();
     }),
     P: (x, y) => work(x, y, 3, 'SHAKE', async () => {
-      const f = F(), key = G.mapId + ':' + x + ',' + y;
+      const f = F(), at = ISLAND.where(G.mapId, x, y), key = at.map + ':' + at.x + ',' + at.y;
       if ((f.nuts[key] || 0) >= 2) return say('No more coconuts on this palm.');
       if (!await drop('coconut', x, y)) return say('Nothing falls. Pick up what is lying round the palm first.');
       f.nuts[key] = (f.nuts[key] || 0) + 1;
@@ -427,14 +445,16 @@
       await say('Shake it three times and see.', o);
       if (!F().mail) { F().mail = true; G.unlock('mail'); }
     },
-    H: () => say('The shelter. Bamboo and palm. With more bamboo you could build a cot. Not built yet.'),
+    H: () => say(G.map.world ? 'A hut. Nobody is home.' : 'The shelter. Bamboo and palm. With more bamboo you could build a cot. Not built yet.'),
     f: () => say('The fire. Somebody has to keep it going.'),
     F: () => say('The tribe flag.'),
     t: () => say('A tall tree. Too thick to shake.'),
     w: () => say('The sea. Swimming and diving are not built yet.'),
     v: () => say('The sea. Swimming and diving are not built yet.'),
     W: () => say('The sea. Swimming and diving are not built yet.'),
-    r: () => say('The rocks. There may be a way across. Not built yet.')
+    r: () => say(G.map.world ? 'Rock. Warm from the sun.' : 'The rocks. There may be a way across. Not built yet.'),
+    X: async () => { await say('An old carved stone, taller than you.'); await say('This is the middle of the island.'); G.unlock('stone'); },
+    S: () => say('A sign: CAMP. The track runs east along the shore.')
   };
   /* the engine asks for 'room:x,y'; answer from whatever tile is there now (tiles change as you play) */
   G.OBJECTS = new Proxy({}, { get(own, key) {
@@ -474,6 +494,8 @@
     { id: 'gap', title: 'The gap', text: 'A secret way through the bushes into a room of jungle nobody told you about. The island is made of rooms, and some of them have to be found.' },
     { id: 'tree', title: 'The old tree', text: 'It took three shakes. Finding is meant to take effort and time, and to be seen by anyone standing near. Nothing is ever found by bumping into it.' },
     { id: 'idol', title: 'The idol', text: 'A hidden immunity idol. In the real game production hides it on the map and chooses the rule for finding it, and the rule can be different every time.' },
+    { id: 'island', title: 'The island', text: 'West along the beach the shore opens out and you can simply keep walking. The whole island is there, drawn from a chart of a real one. It takes minutes to cross and much longer to walk round. ISLAND MAP in the menu shows where you are.' },
+    { id: 'stone', title: 'The standing stone', text: 'The middle of the island. In the real game, places like this are where production can hide things, start a challenge, or call everybody together.' },
     { id: 'mat', title: 'The sleeping mat', text: 'Yours, laid where you chose in camp. You wake on it when you come back. In the real game it is where your character appears when you join, and the crew can see every mat.' },
     { id: 'pack', title: 'The backpack', text: 'It is a thing in the world, not a menu. You wear it on your back. Set it down and it stays there. What you find only goes in if it is with you. In the real game somebody else could look inside.' }
   ];
@@ -482,6 +504,6 @@
     if (!f.opening) return 'Tree mail spoke of a row of bushes north of camp, and one that is not like the others.';
     if (f.idol === 0) return 'A hidden clearing. Something may be up in the old tree.';
     if (f.idol === 1) return 'Pick up what fell out of the tree. You need your backpack with you.';
-    return 'You hold the idol. Try setting your backpack down from the menu and walking off. Shake a palm on the beach: the coconut falls, and you walk over it to collect it.';
+    return 'You hold the idol. The whole island is open now: walk west along the beach and keep going. ISLAND MAP in the menu shows where you are.';
   };
 })();
