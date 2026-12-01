@@ -106,14 +106,36 @@ sandbox game, made for exploring, paced so that distance takes real time. It is 
 - Palms out there give coconuts, bamboo gives canes, and the backpack can be set down anywhere. All of it
   is remembered by its place on the whole island.
 
-Not built yet: the crew view does not reach the big island (it still shows the four hand-made rooms; a
-player out there is listed as "out on the big island"). No other players out there. No swimming, so the
-small islands off the coast cannot be reached. Huts cannot be entered. Nothing is hidden out there yet.
+**The host's side of the big island (Tom, 2026-11-30: "there needs to be a way to go there as the host").**
+- Two buttons over the game, "Host: put the player at Camp / Big island", move the player without the walk.
+- The crew map has a second map, **Big island**: the whole island like a phone map. Far out it shows the
+  chart; as you zoom in, the real ground fills in, down to single tiles.
+- The player shows on it, live, wherever he is out there, and Follow keeps the map on him.
+- The host can place things and hide prizes anywhere on the island (zoom in first), and can tap a clear
+  spot and choose "Move the player here".
+
+**The sea (Tom: "make the water around the coast look better").** From the sand out: a line of foam, clear
+shallows, a teal lagoon too deep to wade with coral reef in patches, a line of breakers along the outer
+edge, then deep water. The sea tiles have two pictures each and the game flips between them, so the water
+moves a little.
+
+**Plants (Tom: "make sure the wild plant life is native to the island region").** Every wild plant out
+there is one that grows in Fiji:
+- Checked against sources on 2026-11-30: **vau** (beach hibiscus, the bushes), **vadra** (pandanus, on the
+  sand), **mangroves** (dogo and tiri, standing in the shallows along some shores), **bitu** (Fiji's own
+  bamboo), **dakua** (the Fiji kauri, the tall inland tree).
+- From general knowledge, not checked the same way: coconut palms (on these shores since before anyone
+  wrote it down), tree ferns (balabala), beach morning glory (the pink and purple flower patches), and
+  sedge in the marshes.
+- Not used on purpose: tagimoucia, Fiji's famous flower, because it grows wild only on other islands of
+  the group, not on one shaped like this.
+
+Not built yet: no other players out there. No swimming, so the lagoon, the reef and the small islands off
+the coast cannot be reached. Huts cannot be entered. The pretend players stay in the camp rooms.
 
 *(Claude's notes)* This settles "Map size and scale" below in favour of a big open island. The natural
-next steps: the crew's map should become this chart, zoomable down to the tiles, so production can hide
-things anywhere; camp should sit on the island itself, not in a separate set of rooms; and set pieces
-(tribal council, a challenge field) can be hand-made rooms placed on the chart.
+next steps: camp should sit on the island itself, not in a separate set of rooms; and set pieces (tribal
+council, a challenge field) can be hand-made rooms placed on the chart.
 
 ## How people move (Tom asked what is standard, 2026-11-30)
 

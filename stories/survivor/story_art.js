@@ -29,9 +29,23 @@
     p.px(7, 3, MT); p.px(4, 4, MT); p.px(11, 4, MT);
     p.rect(6, 6, 2, 2, WN); p.rect(9, 6, 2, 2, WN); p.px(6, 6, AM); p.px(9, 6, AM); };
   TP['e'] = p => { base(p, PE); [[4, 5], [11, 8], [2, 12], [13, 2]].forEach(([x, y]) => p.px(x, y, AM)); p.rect(7, 11, 2, 1, BT); };                   // wet sand at the water's edge
-  TP['v'] = p => { TP['w'](p); p.rect(0, 0, 16, 1, CR); p.rect(3, 1, 4, 1, CR); p.rect(11, 1, 3, 1, CR); };                                            // shallow sea with foam along its top: where a level shore meets the water
-  TP['w'] = p => { base(p, SK); p.rect(2, 4, 5, 1, CR); p.rect(10, 10, 4, 1, CR); p.rect(8, 2, 3, 1, SA); p.rect(1, 13, 3, 1, SA); };                  // shallow sea
-  TP['W'] = p => { base(p, SA); p.rect(3, 5, 4, 1, SK); p.rect(10, 11, 4, 1, SK); };                                                                   // deep sea
+  /* THE SEA. From the shore out: foam, clear shallows, a teal lagoon with reef in it, a line of breakers, deep water.
+     Every sea tile has two pictures (WAVE 0 and 1) and the game flips between them, so the water moves a little. */
+  let WAVE = 0;
+  const rip = (p, x, y, w, c) => p.rect((x + WAVE * 3) & 15, y, Math.min(w, 16 - ((x + WAVE * 3) & 15)), 1, c);   // a ripple: it slides along between the two pictures
+  TP['w'] = p => { base(p, SK); rip(p, 2, 4, 5, CR); rip(p, 10, 10, 4, CR); rip(p, 7, 13, 2, CR); p.px(12, 3, TL); p.px(4, 9, TL); };                  // shallows: pale and clear, sand showing through
+  const foam = (p, side) => {                                                                                                                         // shallows with foam along one side: where the water meets the sand
+    TP['w'](p); const f = WAVE ? [2, 9] : [5, 12];
+    if (side === 'n') { p.rect(0, 0, 16, 1, CR); f.forEach(x => p.rect(x, 1, 3, 1, CR)); }
+    if (side === 's') { p.rect(0, 15, 16, 1, CR); f.forEach(x => p.rect(x, 14, 3, 1, CR)); }
+    if (side === 'w') { p.rect(0, 0, 1, 16, CR); f.forEach(y => p.rect(1, y, 1, 3, CR)); }
+    if (side === 'e') { p.rect(15, 0, 1, 16, CR); f.forEach(y => p.rect(14, y, 1, 3, CR)); }
+  };
+  TP['v'] = p => foam(p, 'n'); TP['vs'] = p => foam(p, 's'); TP['vw'] = p => foam(p, 'w'); TP['ve'] = p => foam(p, 'e');
+  TP['L'] = p => { base(p, TL); rip(p, 1, 3, 4, SK); rip(p, 9, 8, 5, SK); rip(p, 4, 13, 3, SK); p.px(13, 2, SA); p.px(6, 6, SA); p.px(11, 12, SA); };  // the lagoon: teal, deeper than you can stand in
+  TP['R'] = p => { TP['L'](p); p.disc(5, 6, 3, SA); p.disc(5, 6, 2, PW); p.px(4, 5, RO); p.px(6, 6, LV); p.px(5, 7, PE); p.disc(11, 11, 2, SA); p.px(11, 11, RO); p.px(10, 10, LV); p.px(12, 12, PE); p.px(12, 4, PW); };   // reef: coral heads under the water
+  TP['K'] = p => { base(p, SA); const y = WAVE ? 6 : 4; p.rect(1, y, 9, 1, CR); p.rect(3, y + 1, 10, 1, SK); p.rect(8, y + 7, 7, 1, CR); p.rect(6, y + 8, 8, 1, SK); p.px(0, y + 1, CR); p.px(15, y + 7, SK); };   // breakers: the swell folding over the outer reef
+  TP['W'] = p => { base(p, SA); rip(p, 3, 5, 4, SK); rip(p, 10, 11, 4, SK); p.px(1, 13, TL); p.px(13, 2, TL); p.px(7, 8, TL); };                       // deep sea
   TP['r'] = p => { sand(p); p.disc(5, 6, 5, IN); p.disc(5, 6, 4, LV); p.disc(11, 11, 4, IN); p.disc(11, 11, 3, PW); p.px(4, 4, CR); p.px(10, 10, LV); };   // rocks
   TP['H'] = p => { base(p, AM); [0, 5, 10, 15].forEach(x => p.rect(x, 0, 1, 16, WN)); p.rect(0, 0, 16, 4, EM); p.rect(0, 4, 16, 1, IN); [2, 7, 12].forEach(x => p.rect(x, 1, 2, 2, MT)); };   // the shelter: bamboo under palm thatch
   TP['f'] = p => { TP['p'](p); p.disc(8, 10, 6, IN); p.disc(8, 10, 5, LV); p.disc(8, 10, 3, IN); p.rect(6, 5, 4, 6, RB); p.rect(7, 3, 2, 6, AM); p.px(7, 7, BT); p.px(8, 6, BT); };   // the fire
@@ -39,12 +53,31 @@
   TP['F'] = p => { sand(p); p.rect(4, 1, 1, 15, IN); p.rect(5, 1, 9, 7, IN); p.rect(5, 2, 8, 5, RB); p.rect(7, 3, 4, 3, BT); };                          // the tribe flag
   /* out on the big island (world.js) */
   TP['q'] = p => { base(p, MT); [[1, 3], [9, 6], [5, 12], [12, 13]].forEach(([x, y]) => p.rect(x, y, 3, 1, TL)); [[4, 2], [13, 4], [2, 9], [10, 10], [7, 14]].forEach(([x, y]) => { p.rect(x, y, 1, 3, EM); p.px(x + 1, y + 1, EM); }); p.rect(6, 7, 2, 1, SK); };   // marsh: wet ground, reeds, a glint of water
-  TP['y'] = p => { grass(p); [[3, 2, RO], [10, 4, AY], [6, 8, CR], [13, 10, RO], [2, 12, AY], [9, 13, RO]].forEach(([x, y, c]) => { p.px(x, y, c); p.px(x + 1, y, c); p.px(x, y + 1, c); p.px(x + 1, y + 1, IN === c ? c : BT); }); };   // a meadow in flower
+  TP['y'] = p => { grass(p); [[1, 5, 6], [8, 2, 5], [5, 11, 7], [11, 13, 4]].forEach(([x, y, w]) => p.rect(x, y, w, 1, EM)); [[3, 3, RO], [11, 4, AY], [6, 9, RO], [13, 11, RO], [2, 13, AY]].forEach(([x, y, c]) => { p.rect(x, y, 2, 2, c); p.px(x, y, CR); }); };   // beach morning glory: runners over the ground, pink and purple trumpets
+  /* the island's own plants (all native to Fiji; the list and where it was checked is in DESIGN.md) */
+  TP['D'] = p => { TP['w'](p); [[3, 9, 5], [6, 10, 5], [9, 10, 5], [12, 9, 5]].forEach(([x, y, h]) => p.rect(x, y, 1, h, WN)); p.rect(4, 12, 2, 1, WN); p.rect(10, 12, 2, 1, WN); p.disc(8, 6, 6, IN); p.disc(8, 6, 5, EM); p.disc(6, 5, 2, TL); p.px(10, 4, MT); p.px(11, 7, TL); p.px(5, 8, MT); };   // mangrove (dogo, tiri): arching roots standing in the shallows
+  TP['V'] = p => { sand(p); p.rect(7, 8, 2, 6, WN); p.px(6, 13, WN); p.px(5, 14, WN); p.px(9, 13, WN); p.px(10, 14, WN); p.rect(7, 14, 1, 2, WN);            // pandanus (vadra, the screw pine): stilt roots, a crown of sword leaves, an orange fruit
+    [[8, 1, 1, 7], [2, 4, 6, 1], [9, 4, 6, 1], [3, 1, 1, 1], [4, 2, 1, 1], [5, 3, 2, 1], [12, 1, 1, 1], [11, 2, 1, 1], [9, 3, 2, 1], [3, 7, 1, 1], [4, 6, 1, 1], [5, 5, 2, 1], [12, 7, 1, 1], [11, 6, 1, 1], [9, 5, 2, 1]].forEach(([x, y, w, h]) => p.rect(x, y, w, h, EM));
+    p.px(8, 1, IN); p.px(2, 4, IN); p.px(14, 4, IN); p.px(3, 1, IN); p.px(12, 1, IN); p.rect(9, 8, 2, 2, AM); p.px(9, 8, BT); };
+  TP['A'] = p => { grass(p); p.rect(7, 7, 2, 9, IN); p.rect(8, 8, 1, 8, WN);                                                                              // tree fern (balabala): a slim dark trunk under an umbrella of fronds
+    [[1, 5, 6, 1], [9, 5, 6, 1], [2, 3, 5, 1], [9, 3, 5, 1], [4, 1, 3, 1], [9, 1, 3, 1], [0, 7, 3, 1], [13, 7, 3, 1], [7, 2, 2, 5]].forEach(([x, y, w, h]) => p.rect(x, y, w, h, EM));
+    [[1, 6], [14, 6], [2, 4], [13, 4], [4, 2], [11, 2], [0, 8], [15, 8]].forEach(([x, y]) => p.px(x, y, IN)); p.px(5, 5, MT); p.px(10, 3, MT); p.px(8, 3, MT); };
   TP['X'] = p => { TP['p'](p); p.rect(4, 13, 9, 2, AM); p.rect(5, 1, 6, 13, IN); p.rect(6, 2, 4, 11, LV); p.rect(6, 2, 1, 11, CR); p.rect(7, 4, 2, 1, PW); p.rect(7, 7, 2, 2, PW); p.px(8, 11, PW); };   // the standing stone
   TP['S'] = p => { sand(p); p.rect(7, 8, 2, 8, WN); p.rect(2, 2, 12, 7, IN); p.rect(3, 3, 10, 5, BT); p.rect(4, 5, 6, 1, WN); p.rect(10, 4, 1, 3, WN); p.px(11, 5, WN); };   // a signpost: an arrow
   /* Things lying on the ground (the backpack, a coconut, the idol) are not tiles of their own: data.js lays the
      item's icon over whatever ground it is on. */
   G.addTiles(TP);
+  /* the sea moves: now and then swap each sea tile for its second picture. A tile somebody has drawn by hand is left alone. */
+  G.overlays = G.overlays || [];
+  (function () {
+    const SEA = ['w', 'v', 'vs', 'vw', 've', 'L', 'R', 'K', 'W']; let pics = null, shown = 0;
+    G.overlays.push(function moveTheSea() {
+      if (G.state.scene !== 'world' || !G.map) return;
+      if (!pics) { pics = {}; SEA.forEach(ch => { if (G.drawnRows && G.drawnRows('tile/' + G.storyId() + '/' + ch)) return; WAVE = 1; const b = G.rawTile(ch); WAVE = 0; pics[ch] = [G.tiles[ch], b]; }); }
+      const now = (G.tick >> 5) & 1; if (now === shown) return;
+      shown = now; Object.keys(pics).forEach(ch => { G.tiles[ch] = pics[ch][now]; });
+    });
+  })();
   const pack = (p, x, y) => { p.rect(x + 1, y, 6, 1, IN); p.rect(x, y + 1, 8, 7, IN); p.rect(x + 1, y + 2, 6, 5, AM); p.rect(x + 1, y + 2, 6, 1, BT); p.rect(x + 2, y + 4, 4, 2, WN); p.rect(x + 3, y + 4, 2, 1, BT); };   // canvas, with a pocket
 
   /* ================= BIG THINGS (16x16, drawn over whatever ground they stand on) =================
