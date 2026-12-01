@@ -19,6 +19,7 @@
     G.npcs = G.NPC_DEFS.map(d => Object.assign(makeEnt(d.x, d.y, d.dir, G.STYLES[d.style]),
       { id: d.id, map: d.map, hidden: !!d.hidden, talk: d.talk }));
     G.player = makeEnt(0, 0, 'down', G.story.hero.style);
+    if (G.applyMapEdits) G.applyMapEdits();                      // changes made at the Map Table, laid over the story's own maps (src/map_edits.js)
   }
   G.npc = id => G.npcs.find(n => n.id === id);
 
@@ -46,7 +47,9 @@
   if (G.things) {
     const who = id => id === 'player' ? G.player : (G.npcs || []).find(n => n.id === id);
     G.things.ground = (map, x, y) => { const m = G.maps && G.maps[map], t = m && m.t[y] && m.t[y][x]; return t == null ? null : (G.SOLID.has(t) ? 'solid' : 'open'); };
-    G.things.personAt = (map, x, y) => { const P = G.player; if (P && G.mapId === map && P.tx === x && P.ty === y) return 'player'; const n = (G.npcs || []).find(q => q.map === map && !q.hidden && q.tx === x && q.ty === y); return n ? n.id : null; };
+    /* anyone or anything that blocks the tile counts: a person, or a thing with a footprint (a house, a table, something added at the Map Table) */
+    G.things.personAt = (map, x, y) => { const P = G.player; if (P && G.mapId === map && P.tx === x && P.ty === y) return 'player';
+      const n = (G.npcs || []).find(q => q.map === map && !q.hidden && G.footOf(q.style).blocks.some(b => q.tx + b[0] === x && q.ty + b[1] === y)); return n ? n.id : null; };
     G.things.locate = id => { const e = who(id); return e ? { map: id === 'player' ? G.mapId : e.map, x: e.tx, y: e.ty, dir: e.dir } : null; };
   }
   const warpAt = (x, y) => (G.WARPS[G.mapId] || []).find(w => w.x === x && w.y === y);
