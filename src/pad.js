@@ -50,8 +50,8 @@
   const css = document.createElement('style');
   css.textContent = [
     /* the look: a lime case with charcoal controls and a dark frame round the screen, after a classic handheld */
-    'html,body{overscroll-behavior:none;-webkit-touch-callout:none;background:#b4d335}',
-    'canvas#screen{box-shadow:0 0 0 7px #2b2b33,0 0 0 9px #8fae22;border-radius:2px;position:relative;z-index:1}',
+    'html,body{overscroll-behavior:none;-webkit-touch-callout:none;background:#9cb83c}',
+    'canvas#screen{box-shadow:0 0 0 7px #2b2b33,0 0 0 9px #7c962a;border-radius:2px;position:relative;z-index:1}',
     /* the second case: see-through purple. Faintly, through the plastic: a pale well round the D-pad and each button, screw posts,
        a green board with a chip, and the speaker. All of it sits behind the controls and never takes a touch. */
     'html.gk-clear,html.gk-clear body{background:#c9b5ea}',
