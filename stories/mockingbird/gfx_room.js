@@ -5,7 +5,7 @@
   const G = window.G;
   const { CR, LV, PW, IN, RO, SK, MT, BT, PE, RB, AM, EM, SA, AY, TL, WN } = G.C;
   const TP = {};
-  const base = (p, c) => p.rect(0, 0, 16, 16, c);
+  const base = G.LIB.base;                                          // the shared library (src/tile_library.js)
   /* the hideout's own floor: dusky periwinkle flagstones */
   function floor(p) { if (G.bare) return; base(p, PW); p.rect(0, 7, 16, 1, IN); p.rect(0, 15, 16, 1, IN); p.rect(5, 0, 1, 7, IN); p.rect(11, 8, 1, 7, IN); p.px(2, 3, LV); p.px(8, 11, LV); p.px(13, 4, LV); }
   function iwall(p) { base(p, SK); p.rect(0, 0, 16, 2, SA); for (let x = 2; x < 16; x += 4) p.rect(x, 3, 1, 9, CR); p.rect(0, 13, 16, 3, WN); }

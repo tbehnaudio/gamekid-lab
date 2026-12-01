@@ -6,7 +6,7 @@
   const G = window.G;
   const { CR, LV, PW, IN, RO, SK, MT, BT, PE, RB, AM, EM, SA, AY, TL, WN } = G.C;
   const TP = {};
-  const base = (p, c) => p.rect(0, 0, 16, 16, c);
+  const L = G.LIB, base = L.base;                                          // the shared library of forms (src/tile_library.js)
 
   /* ---- the open sea and what is in it ---- */
   TP['~'] = p => { base(p, SA); p.px(2, 3, SK); p.px(3, 3, SK); p.px(10, 7, SK); p.px(11, 7, SK); p.px(5, 12, SK); p.px(6, 12, SK); p.px(13, 14, SK); };

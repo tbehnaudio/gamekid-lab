@@ -8,8 +8,8 @@
 
   /* ================= TILES (16x16) ================= */
   const TP = {};
-  const base = (p, c) => p.rect(0, 0, 16, 16, c);
-  function grass(p) { base(p, MT); [[3, 4], [11, 2], [7, 9], [13, 12], [2, 13], [9, 14]].forEach(([x, y]) => p.rect(x, y, 2, 1, EM)); }
+  const L = G.LIB, base = L.base;                                          // the shared library of forms (src/tile_library.js)
+  const grass = L.grass;
   function floor(p) { if (G.bare) return; base(p, BT); p.rect(0, 7, 16, 1, PE); p.rect(0, 15, 16, 1, PE); p.rect(5, 0, 1, 7, PE); p.rect(11, 8, 1, 7, PE); }
   function wallBase(p) { base(p, BT); [3, 7, 11, 15].forEach(y => p.rect(0, y, 16, 1, PE)); }
   function rwallBase(p) { base(p, PW); [0, 4, 8, 12].forEach(x => p.rect(x, 0, 1, 16, IN)); p.rect(5, 6, 2, 1, LV); p.rect(10, 11, 2, 1, LV); }
@@ -27,7 +27,7 @@
   };
   TP['='] = p => { base(p, BT); [[2, 3], [9, 1], [13, 7], [5, 12], [11, 14], [1, 9]].forEach(([x, y]) => p.px(x, y, AM)); p.rect(6, 6, 2, 1, PE); p.rect(12, 11, 2, 1, PE); };
   TP['-'] = p => { base(p, CR); p.rect(0, 0, 16, 1, LV); p.rect(0, 15, 16, 1, LV); p.rect(8, 1, 1, 14, LV); };
-  TP['t'] = p => { grass(p); p.rect(7, 11, 3, 5, WN); p.disc(8, 6, 6, TL); p.disc(8, 6, 5, EM); p.rect(5, 3, 2, 1, MT); p.rect(10, 5, 1, 2, MT); };
+  TP['t'] = L.tree(grass);
   TP['p'] = p => { TP['t'](p); [[5, 7], [10, 3], [11, 8], [7, 9]].forEach(([x, y]) => p.px(x, y, BT)); };
   TP['f'] = p => {
     grass(p);
@@ -84,7 +84,7 @@
     [[4, 4], [11, 4], [4, 11], [11, 11]].forEach(([cx, cy]) => { p.disc(cx, cy, 3, TL); p.disc(cx, cy, 2, EM); p.px(cx, cy, MT); });
   };
   TP['b'] = p => { base(p, MT); p.disc(8, 9, 6, TL); p.disc(8, 9, 5, EM); p.rect(5, 6, 2, 1, MT); p.rect(9, 8, 2, 1, MT); };
-  TP['i'] = p => { grass(p); p.rect(7, 9, 2, 7, WN); p.rect(2, 2, 12, 8, WN); p.rect(3, 3, 10, 6, CR); p.rect(4, 4, 8, 1, PW); p.rect(4, 6, 6, 1, PW); };
+  TP['i'] = L.sign(grass);
 
   /* interior */
   TP['_'] = floor;

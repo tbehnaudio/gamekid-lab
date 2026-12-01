@@ -7,9 +7,9 @@
 
   /* ================= TILES (16x16) ================= */
   const TP = {};
-  const base = (p, c) => p.rect(0, 0, 16, 16, c);
-  function sand(p) { base(p, BT); [[2, 3], [9, 1], [13, 8], [5, 12], [11, 14]].forEach(([x, y]) => p.px(x, y, PE)); p.rect(6, 6, 2, 1, PE); }
-  function grass(p) { base(p, MT); [[3, 4], [11, 2], [7, 9], [13, 12], [2, 13]].forEach(([x, y]) => p.rect(x, y, 2, 1, EM)); }
+  const L = G.LIB, base = L.base;                                          // the shared library of forms (src/tile_library.js)
+  const sand = L.sand;
+  const grass = L.grass;
   /* A MASS OF LEAVES, drawn the way the art guide says (ART.md). lobes are [x, y, radius], back ones first.
      Every lobe: an ink outline, a body of mid green, shade low on its right (the light is at the top left),
      and one pale cluster of three dots high on its left. No lone dots. */
@@ -27,7 +27,7 @@
 
   TP['s'] = sand;
   TP['g'] = grass;
-  TP['p'] = p => { base(p, PE); [[3, 2], [10, 5], [6, 10], [13, 13], [1, 14]].forEach(([x, y]) => p.px(x, y, AM)); };          // worn path
+  TP['p'] = L.path;                                                      // worn path
   TP['#'] = p => { base(p, TL);                                                                                                                      // thick jungle: crowns of different sizes packed together, seen from above. It repeats with no seam
     [[3, 4, 3], [11, 3, 4], [5, 12, 4], [13, 11, 2], [14, 15, 2]].forEach(([cx, cy, r]) => [-16, 0, 16].forEach(dx => [-16, 0, 16].forEach(dy => {
       const x = cx + dx, y = cy + dy; p.disc(x + 1, y + 1, r, IN); p.disc(x, y, r, EM); p.rect(x - r + 1, y - r + 1, 2, 1, MT); if (r > 2) p.px(x - r + 1, y - r + 2, MT); }))); };
