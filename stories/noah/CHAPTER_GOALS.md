@@ -17,6 +17,43 @@ rail by rail, find four keepsakes, carry the first grain to the altar, hear God 
 | 6 | The window | 8:6-14 | Find out whether the earth is ready, and wait. | A patience puzzle. Open the window, send the raven, send the dove three times with seven days between. Noah can see dry ground and still must not leave. | Window, raven, dove, olive leaf, the covering |
 | 7 | Dry ground | 8:15-22, 9:1-17 | Come out, give thanks, and receive the promise. | A closing walk. Lead the families out, set the creatures free, gather stones and build the altar, then look up. | Altar stones, the open land, the rainbow |
 
+## Chapter 2 build plan (proposed 2026-12-01, waiting for Tom's yes)
+
+Made with the method in `DESIGN.md`: research first (`RESEARCH.md`, section 10), then the plan, then the build.
+
+**The idea in one line:** build the ark exactly as told, with your family, and watch it rise.
+
+**How it opens.** The morning after God spoke. Noah tells the family at the table. Each answers in character.
+Then the work is open: do the jobs in any order that makes sense.
+
+**The place.** One big open area east of home: the building ground (flat, staked out), a grove of tall
+gopher trees, a black pitch seep by the river, and the path home.
+
+**The jobs** (each one is a clause of Genesis 6:14-16):
+
+| Job | Verse | What you do | Who helps |
+|---|---|---|---|
+| Measure it out | 6:15 | Pace the ground with the measuring cord and drive four stakes: 300 long, 50 wide. It only counts when the count is exact. | Japheth holds the cord |
+| Cut gopher wood | 6:14 | Fell trees with the axe and carry the timber to the ground. | Ham |
+| Raise three decks | 6:16 | Fit timbers one at a time, like the gate in Chapter 1: lower, second, third. The ark grows on screen. | Shem |
+| Make the rooms | 6:14 | Set the partitions on each deck. The word is "nests". | The wives |
+| Boil the pitch | 6:14 | Dig pitch at the seep, boil it in the pot, coat the ark inside, then outside. | Noah's wife keeps the fire |
+| Set the door | 6:16 | One door, in the side. | Everyone lifts |
+| Finish the roof | 6:16 | Close the roof, leaving the opening one cubit high. | Shem |
+
+**The fun part.** The ark itself. It starts as four stakes and ends as a three-deck ark that fills the
+screen, and every piece of it went up by your hand. The measuring cord is the toy: anything can be checked
+against the plan, and Noah says whether it is right.
+
+**What it uses that we just built:** carrying and holding (the things system), the iso view for the rising
+ark, roofs and materials (planks, pitch), the box people's robes.
+
+**What it leaves out on purpose:** a mocking crowd and a count of years (the text gives neither). Seasons
+pass on screen between jobs, with no number.
+
+**How it ends.** The last job done, the family stands back. One short labelled quote: Genesis 6:22.
+Then the first of the creatures appears at the edge of the field: Chapter 3.
+
 ## Play styles in this plan
 
 Gather, build, measure, sort, tend, wait, release, and a closing walk. Every one of them is something the

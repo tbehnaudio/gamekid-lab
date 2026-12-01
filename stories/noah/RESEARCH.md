@@ -197,6 +197,63 @@ One thing learned on the way: commentators note that Lamech's hope in Genesis 5:
 did not picture. Relief came, but through a new beginning after the flood. The journal entry "The name
 Noah" leans on that.
 
+## 10. Chapter 2, "The plan": what the build verses say (Genesis 6:14-16, 6:22)
+
+Researched 2026-12-01, before any Chapter 2 dialogue was written (the rule in `DESIGN.md`).
+
+**What the text gives, and only this:**
+
+| Verse | The instruction | Notes for the game |
+|---|---|---|
+| 6:14 | An ark of gopher wood. | "Gopher" appears only here and nobody knows the tree. Some translations say cypress. The game says "gopher wood" and draws a tall straight tree. |
+| 6:14 | Make rooms in it. | The Hebrew word is "nests": many small cells, in three tiers. Good for the game: the rooms are nests. |
+| 6:14 | Cover it inside and out with pitch. | Natural bitumen (tar). Inside AND out: two coats, two jobs. |
+| 6:15 | 300 cubits long, 50 wide, 30 high. | A cubit is about 18 inches: roughly 450 by 75 by 45 feet. A long box, six times as long as wide. |
+| 6:16 | A roof, finished "to a cubit above". | Translations differ: a roof, a window, or an opening one cubit high all round under the roof. The game builds the roof and leaves the one-cubit opening, which fits all three. |
+| 6:16 | The door in its side. | One door. In the side, an odd place for a boat's door. |
+| 6:16 | Lower, second and third decks. | Three decks. |
+| 6:22 | Noah did all that God commanded him. | The point of the chapter. Said again at 7:5. |
+
+The word for "ark" is the same word used for the basket the baby Moses floats in (Exodus 2:3). It is a
+chest, not a ship: no sail, no rudder, no bow. It is not steered.
+
+**What the text does not give** (so the game does not assert it): how long the building took (the "120
+years" of 6:3 is often used, but the text does not say it is the building time); neighbours mocking;
+hired workers; any words spoken by Noah. See section 6.
+
+**How it is taught.**
+
+- *Both traditions:* the weight falls on 6:22. Noah is given exact sizes and an exact plan, and he does all
+  of it. Hebrews 11:7 reads the building itself as the act of faith: he builds for a danger nobody can see yet.
+- *Catholic (Augustine, City of God 15.26):* the ark is a figure of the Church, saved through wood, as the
+  cross is wood. The proportions (300 : 50 : 30) are those of a human body lying down, so the ark figures the
+  body of Christ. The door in the side figures the wound in Christ's side, through which those who come to
+  him enter. See also section 3 (CCC 845, 1219: the ark and baptism).
+- *Baptist:* obedience without arguing or delay; "one door", one way in (often joined to John 10:9); and
+  the pitch: the Hebrew word for it (kopher) is from the same root as the word for atonement (to cover),
+  so the covering that keeps the water out is preached as a picture of being covered. Jonathan Edwards
+  preached 6:22 as thorough obedience: he not only began, he went through with it.
+- *Where they differ:* mostly emphasis. Catholic teaching reads the ark as the Church and baptism; Baptist
+  preaching reads it as Christ himself, the one refuge. The game shows the thing itself (wood, door, pitch,
+  three decks, exact measure) and lets the verse in the corner invite the reader further.
+
+**What this means for Chapter 2.**
+
+1. The fun and the meaning are the same thing: build it *exactly*. A job only counts when it matches the plan.
+2. Every job in the chapter is a clause of 6:14-16: wood, rooms, pitch inside, pitch outside, the three
+   sizes, three decks, the door in the side, the roof to a cubit.
+3. The family builds together. The text names eight people and gives no other workers.
+4. No mocking crowd and no count of years. Seasons may pass on screen without a number.
+5. One short quote, labelled, at the end: 6:22.
+
+Sources for this section: Genesis 6:14-16 in ESV, NIV, NKJV, KJV side by side
+([biblia.com](https://biblia.com/bible/nkjv/genesis/6/14-16), [esv.org](https://www.esv.org/verses/Genesis%206%3A14%E2%80%9316/));
+word notes ([Bible Hub commentaries on 6:14](https://mail.biblehub.com/commentaries/genesis/6-14.htm));
+Augustine, *City of God* 15.26 ([text](https://st-takla.org/books/en/ecf/102/1020447.html));
+Jonathan Edwards on Genesis 6:22 ([text](https://ccel.org/e/edwards/sermons/manner.html));
+Baptist sermons on 6:13-22 read for emphasis only, not quoted ([Gold Country Baptist](https://sermons.logos.com/sermons/94220-34-moses-noah-ark-jesus),
+[The Duty of Noah](https://sermons.logos.com/sermons/363314-the-duty-of-noah)).
+
 ## Sources
 
 Catholic
