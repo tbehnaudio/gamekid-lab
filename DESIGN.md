@@ -96,6 +96,7 @@ write a link or a short pointer instead.
 | Color filters (the presets and how a story's setting picks one) | `src/filters.js` | "The Story Editor" |
 | Story name, description, color look, dialogue edits and scene names | records `story/<id>/name`, `/desc`, `/filter`, `/say/..`, `/dlabel/..` in `art/drawn.js`; editor `stories/devroom/storyed.js`; format `G.validStory` in `src/sprites.js` | "The Story Editor" |
 | Map edits (the Map Table's records: `map/<story>/<map>/row|obj|add/..`, and library designs `design/<id>`) | `src/map_edits.js` (applied after a story builds its maps), format `G.validMap` in `src/sprites.js`, editor `stories/devroom/maptable.js` | "The Map Table" |
+| Where every menu, panel and box sits, its size and colors; the pause menu's rows (records `story/<id>/ui/..`) | `src/ui_layout.js` (`G.UI`), `G.MENU_DEFAULTS` in `src/engine_menu.js` | "The Menu Editor" |
 | The 16 colors | `src/palette.js` | `README.md` |
 | What a story may hook into | top of each `story_hooks.js` | "Engine and story stay separate" |
 | Who is touching what | `WORKING_ON.md` | `WORKFLOW.md` |
@@ -193,6 +194,16 @@ breakable things.
 - **Beside the Map Table (Tyler's).** They do not overlap, and they should meet. The Map Table places **looks**: library designs that stand in a map and block by their footprint. This file tracks **stuff that changes while you play**: what is carried, worn, packed or broken. Today they already agree on what blocks: a tile painted to block, and anything the Map Table adds, stops a thing being put down there. The natural next step, to agree with Tyler: a kind of thing may name a library design as its look, and the Map Table's ADD can then place a crate or a coconut the same way it places a house.
 - **Not done yet:** drawing things from this list (held in the hands, worn as add-ons, lying on tiles); a menu
   to wear and stash; moving Survivor's pack, buff, coconut, idol and mat onto it; the same list on the crew map.
+
+## The Menu Editor (Tyler, 2026-11-30)
+
+Where: the **whiteboard** in the Dev Room clubhouse (a station, `stories/devroom/menued.js`). It is a box-based wireframe of everything the engine draws on screen, so Tyler can reshape in-game menus from the game itself.
+- **Screens (tabs):** WORLD (dialogue box, name tag, item counter, toast), PAUSE MENU (pause list, journal, bag, leave question), BATTLE (enemy, player, menu, choices, message), TEXT SCREEN (the full panel). Box ids and built-in places: `src/ui_layout.js`.
+- **Using it:** drag a box to move it; drag its red corner to size it. D-pad moves or sizes (the MOVE/SIZE button swaps; MORE sets the step 1, 4 or 8 px). NEXT picks the next box. LIVE shows the real box with sample words at full size; tap WIRE (or A) to come back. MORE (B) is the long menu: box, screen, target, step, fill and edge colour, the pause menu's rows, reset a box or a screen, leave.
+- **Target:** ALL STORIES (the shared default) or one story. Lookup order is that story's record, then `all`, then the built-in place. Changes show at once (the engine reads them every frame) and are shared in the room.
+- **Records:** `story/<id>/ui/<box>` = `x,y,w,h[,fill[,edge]]` (`-` leaves a field alone; colors are palette numbers 0-15). `story/<id>/ui/menurows` = e.g. `bag,!save,sound:SFX`: a `!` hides a row, `id:LABEL` renames it, listed rows take the order given, CLOSE stays last. The validators for the `ui` family live in the same three places as the other records (`src/sprites.js`, `tools/check_sprites.js`, `tools/pull_sprites.js`); `pull_sprites` makes them permanent.
+- **Text follows the box.** The dialogue box paginates to however many letters and lines fit its size; lists cut text to fit once sized by hand, and grow to fit until then.
+- Not yet: the Dev Room's dialogue editor still lays lines out at 24x3 whatever the dialogue box size; a story's own special ask boxes keep their own place until they are given a box id.
 
 ## Hand-drawn sprites
 Every picture in the game is still painted by code. A picture can also be **drawn by hand** in the Dev Room painter
@@ -475,3 +486,4 @@ Start of every session: pull `main`, then read this file.
 - 2026-11-30: Phone controls take the colors of a classic lime handheld (Tom, from a photo): a lime case, charcoal D-pad and buttons, a dark frame round the screen. Only the phone controls and the page around them; the game's 16 colors are untouched.
 - 2026-11-30: A second case for the phone controls (Tom, from a photo): **see-through purple**, with the electronics showing faintly through it (a pale well round the D-pad and each button, screw posts, a green board with a chip, the speaker). It is drawn in code and sits behind the controls. The player picks the case with CASE in the arrange bar (the gear); lime is the default and the choice is kept on the device.
 - 2026-11-30: **Nothing overlaps on the phone controls** (Tom: "No overlap. Everything gets space"). Controls are no longer placed on the whole window: each goes in the free space the screen leaves (below it when upright, beside it when sideways), away from the corner the CLIP, PIC and gear buttons keep. Every control, well and piece seen through the clear case has room of its own at every window size tried (17 sizes, both pages). Arranged layouts saved before this start again from the new default.
+- 2026-11-30: **Menu Editor** (Tyler): a whiteboard station in the Dev Room to move, resize, recolor, reorder and rename the engine's menus and boxes, per story with a shared default, wireframe and live preview. New `src/ui_layout.js` (`G.UI`) and record family `story/<id>/ui/..`; the engine now reads every box's place from it. See "The Menu Editor".

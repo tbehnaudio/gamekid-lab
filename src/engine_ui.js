@@ -72,20 +72,15 @@
   };
   G.hideDlg = () => { G.dlg = null; };
 
-  /* list menu: returns chosen index, or -1 if cancelled */
-  G.ask = async function (items, o) {
+  /* the state of a list box (place, size, colours, lines) before anybody moves in it; G.ask runs it, the Menu Editor's preview just draws it */
+  G.listBox = function (items, o) {
     o = o || {};
-    G.input.clear();
-    /* Two extras a list may use (both optional):
-         o.side(idx, dir)   LEFT (dir -1) or RIGHT (dir +1) was pressed on line idx. Use it to flip that line's
-                            value back or forward. Return a new list of lines to show the change.
-         o.preview(idx, box) called every frame after the list is drawn, to draw a picture of line idx. */
     /* o.ui names a box in G.UI (src/ui_layout.js): its place, width, height and colours come from there, so the Menu Editor can change them.
        A width or height somebody set is kept as it is (text is cut to fit); otherwise the box grows to fit its lines. */
     const ur = o.ui && G.UI.get(o.ui), hand = ur ? ur.ov : {};
     const fit = t => String(t).slice(0, Math.floor(((hand.w != null ? hand.w : G.W) - (hand.w != null ? 16 : 20)) / 6));   // a line longer than the box (or the screen) is cut, never clipped by the edge
     items = items.map(fit);
-    const ui = G.listUI = {
+    const ui = {
       items: items.slice(), idx: o.idx || 0, x: ur ? ur.x : o.x == null ? 84 : o.x, y: ur ? ur.y : o.y == null ? 4 : o.y,
       w: ur ? ur.w : o.w || 72, rows: hand.h != null ? Math.max(1, Math.floor((ur.h - 8) / 10)) : o.rows || (ur && ur.rows) || Math.min(items.length, 8), top: 0, preview: o.preview || null,
       fill: ur ? ur.fill : null, edge: ur ? ur.edge : null, hand: hand.w != null
@@ -94,6 +89,18 @@
     const longest = items.reduce((m, t) => Math.max(m, String(t).length), 0);
     ui.w = Math.min(G.W - 4, ui.hand ? ui.w : Math.max(ui.w, longest * 6 + 16));
     ui.x = Math.max(2, Math.min(ui.x, G.W - 2 - ui.w));
+    return { ui, fit, hand: ui.hand };
+  };
+
+  /* list menu: returns chosen index, or -1 if cancelled */
+  G.ask = async function (items, o) {
+    o = o || {};
+    G.input.clear();
+    /* Two extras a list may use (both optional):
+         o.side(idx, dir)   LEFT (dir -1) or RIGHT (dir +1) was pressed on line idx. Use it to flip that line's
+                            value back or forward. Return a new list of lines to show the change.
+         o.preview(idx, box) called every frame after the list is drawn, to draw a picture of line idx. */
+    const made = G.listBox(items, o), ui = G.listUI = made.ui, fit = made.fit; items = ui.items;
     let result;
     while (true) {
       if (ui.idx < ui.top) ui.top = ui.idx;

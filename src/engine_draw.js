@@ -397,6 +397,30 @@
     }
   }
 
+  /* G.previewUI(id): draws the real box(es) of box id's screen with sample words, for the Menu Editor's live preview. Nothing in the game changes. */
+  const SAMPLE_LISTS = { pause: ['GOAL', 'JOURNAL', 'BAG', 'SAVE', 'SOUND ON', 'STORY MENU', 'CLOSE'], journal: ['FIRST DAY', 'THE FENCE', 'A NEW FRIEND', 'BACK'], bag: ['APPLE x2', 'SPOON', 'BACK'], askleave: ['STAY HERE', 'STORY MENU'] };
+  G.previewUI = function (id) {
+    const def = G.UI.DEFS[id]; if (!def) return;
+    const keep = { dlg: G.dlg, listUI: G.listUI, panelUI: G.panelUI, toastUI: G.toastUI, btl: G.btl };
+    G.dlg = G.listUI = G.panelUI = G.toastUI = G.btl = null;
+    try {
+      if (def.group === 'BATTLE') {
+        const menu = id === 'bmenu' || id === 'bchoices';
+        G.btl = { boss: false, def: { name: 'RAT' }, edead: true, edisp: 30, emax: 40, pdisp: 24, shakeE: 0, shakeP: 0, hint: 'A RAT SQUEAKS AT YOU.', lines: menu ? [] : ['THE RAT APPEARS!', 'IT LOOKS HUNGRY.'], shown: 99, menu: menu ? { items: ['FIGHT', 'BAG', 'RUN'], idx: 0 } : null };
+        try { drawBattle(); } catch (e) { /* a story with no hero picture: the boxes still show */ }
+      } else if (SAMPLE_LISTS[id]) {
+        G.listUI = G.listBox(SAMPLE_LISTS[id], { ui: id, idx: 0 }).ui; drawUI();
+      } else if (id === 'panel') {
+        const g = G.UI.panelGrid(); G.panelUI = { title: 'GOAL', lines: G.wrap('Say hello to everyone, then find the thing that was lost. Talk to people and look around; the journal keeps what you learn.', g.cols), top: 0, rows: g.rows }; drawUI();
+      } else {
+        const g = G.UI.dialogGrid(); G.dlg = { lines: G.paginate('Good morning. This is how the box reads in the game.', g.cols, g.rows)[0], name: 'SCOUT', ref: 'A NOTE', shown: 999, total: 999 };
+        G.toastUI = { text: 'NEW: JOURNAL' };
+        const u = UI('hud'); [0, 1].forEach(i => { G.rect(u.x + i * 13, u.y, 12, 12, 3); G.rect(u.x + i * 13 + 1, u.y + 1, 10, 10, 0); G.rect(u.x + i * 13 + 4, u.y + 4, 4, 4, G.C.RB); });
+        drawUI();
+      }
+    } finally { G.dlg = keep.dlg; G.listUI = keep.listUI; G.panelUI = keep.panelUI; G.toastUI = keep.toastUI; G.btl = keep.btl; }
+  };
+
   function drawFade() {
     const v = G.fadeV; if (v <= 0) return;
     for (let col = 0; col < 20; col++) {
