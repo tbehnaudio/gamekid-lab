@@ -370,6 +370,9 @@
     const TAP_HUB = 0.2; let digital = false;
     function out(dir, isFull, dir2) {
       dir2 = dir2 || null;
+      /* In a menu or a scene (G.busy) the stick is one press per push: once it has pressed a way, a thumb that drifts, overshoots or rocks back on the
+         way home does not press another way until it has come back to the middle. (Walking, which is not busy, still turns freely.) */
+      if (G.busy) { if (cur && dir && dir !== cur) return; dir2 = null; }
       const changed = dir !== cur || dir2 !== cur2;
       if (dir !== cur) { if (cur) G.input.release('t:dpad'); cur = dir; if (cur) G.input.press('t:dpad', cur); }
       if (dir2 !== cur2) { if (cur2) G.input.release('t:dpad2'); cur2 = dir2; if (cur2) G.input.press('t:dpad2', cur2); }   // the second half of a slant
