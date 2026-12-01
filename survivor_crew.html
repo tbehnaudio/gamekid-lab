@@ -108,6 +108,7 @@
   .field small { font-weight: 400; }
   input[type=date], input[type=time] { border: 1px solid var(--line); border-radius: 9px; min-height: 38px; padding: 0 8px; background: var(--card); min-width: 0; }
   #me { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 9px; min-height: 34px; padding: 0 6px; font-size: 13px; max-width: 128px; flex: none; }
+  #gear { flex: none; padding: 0 10px; } .tabs button[hidden] { display: none; } .sayline { border: 1px solid var(--line); border-radius: 8px; min-height: 36px; padding: 0 8px; font-size: 14px; min-width: 0; background: var(--card); color: var(--ink); }
   .ledger .item { align-items: flex-start; gap: 8px; padding: 8px 10px; } .ledger .item canvas { margin-top: 2px; }
   .ledger input, .tname { border: 1px solid var(--line); border-radius: 8px; min-height: 32px; padding: 0 8px; font-size: 14px; width: 100%; min-width: 0; background: var(--card); color: var(--ink); }
   .ledger input.pname { font-weight: 600; margin-bottom: 6px; } .tname { width: 96px; flex: none; font-weight: 700; }
@@ -185,18 +186,14 @@
     <div id="wait">Loading the island...</div>
     <div id="rooms" class="float"></div>
     <div id="armed" class="float" hidden><span></span><button type="button">Cancel</button></div>
-    <div id="layers" class="float">
-      <label><input type="checkbox" data-layer="people" checked>People</label>
-      <label><input type="checkbox" data-layer="hidden" checked>Hidden things</label>
-      <label><input type="checkbox" data-layer="mats" checked>Mats</label>
-    </div>
     <div id="zoom" class="float"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">&minus;</button><button type="button" data-z="fit">All</button></div>
     <div id="card" hidden></div>
     <div id="toast" class="float" hidden></div>
   </section>
   <aside id="panel">
     <button type="button" id="grip" aria-label="Make the panel bigger or smaller"><i></i></button>
-    <nav class="tabs" id="tabs"><button type="button" data-tab="cast" class="on">Season</button><button type="button" data-tab="place">Place</button><button type="button" data-tab="hidden">Hidden</button><button type="button" data-tab="schedule">Schedule</button><button type="button" data-tab="games">Games</button></nav>
+    <nav class="tabs" id="tabs"><button type="button" data-tab="live" hidden>Live</button><button type="button" data-tab="cast" class="on">Season</button><button type="button" data-tab="place">Place</button><button type="button" data-tab="hidden">Hidden</button><button type="button" data-tab="schedule">Schedule</button><button type="button" data-tab="games">Games</button><button type="button" id="gear" hidden aria-label="Setup">&#9881;</button></nav>
+    <div class="tab" id="tab-live" hidden></div>
     <div class="tab" id="tab-place" hidden></div>
     <div class="tab" id="tab-hidden" hidden></div>
     <div class="tab" id="tab-cast"></div>
@@ -214,6 +211,6 @@
 <script src="stories/survivor/schedule.js"></script>
 <script src="stories/survivor/season.js"></script>
 <script src="stories/survivor/games.js"></script>
-<script src="stories/survivor/crew.js?v=10"></script>
+<script src="stories/survivor/crew.js?v=11"></script>
 </body>
 </html>

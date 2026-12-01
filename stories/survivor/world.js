@@ -314,6 +314,7 @@
   G.islandGround = ground;                         // any one tile, by its place on the whole island (tools and tests)
   G.islandMake = make;                             // one room of the island, by block number, for the crew's map
   G.islandChart = CHART;
+  I.put = function (to) { if (F().boat) { F().boat = false; fitBoat(); } const r = roomFor(to.x, to.y); ensure(r.cx, r.cy); G.loadMap(r.id, r.x, r.y, 'down'); zone = null; F().worldAt = { x: to.x, y: to.y }; };   // set him down at a place on the set, from inside a scene (cast.js: the boat cut)
   /* the host moves the player without the walk: out to the island's shore by the signpost, or back to camp */
   I.go = function (to, say) {
     if (G.state.scene !== 'world' || G.busy || !G.map) return;

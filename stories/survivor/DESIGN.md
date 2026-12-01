@@ -521,9 +521,70 @@ There is no server yet: this is **workflow and loop simulation**, all on one dev
 - Earlier decision: "production runs it from Discord". Now the host will run calls from our own screen and
   Discord stays the plumbing behind it. A small shift, noted here; the Discord controls are job 4.
 
-**Not built yet (jobs 4 and on):** gather and release, cut scenes on the host's word, record, the Discord controls.
-In the Player's own view he does not yet see the other players at his camp; they are on the host's map only.
-Nothing a rule switch says is enforced by the game yet: the switches are recorded, not played.
+**Job 4 (the live controls) is below.** Nothing a rule switch says is enforced by the game yet: the switches are
+recorded, not played.
+
+### Two modes: Setup and the Control room (Tom, 2026-12-01)
+
+**Tom's decision, in his words:** the host needs an area for running an event in the game, and that is different
+from when he is setting up the rules for the game. One is a control station for him to manage the game, like the
+Truman Show, where he is the master game runner and can see everything. That is his user interface and the game he
+is playing, as the host. The other is the administrative stuff: start the room, start the server, adjust something.
+
+1. **Setup** is the administrative side. Rules, cast and tribes, schedule, the Games list (choosing and setting up
+   challenges), begin and end the season.
+2. **The Control room** is the host's own game. Mostly map, a few big clear buttons.
+
+**Flow:** before a season begins he sees Setup. When he presses BEGIN he lands in the Control room and stays
+there. Setup goes behind a small gear, for adjusting things. Hiding idols and advantages lives in the Control room.
+
+**The Games tab stays** (in Setup): it is where he chooses and sets up the challenges. *(Claude had listed it as
+something to cut. Tom: no, that is a category for him to manage the game.)*
+
+**Cut from his screen** (Tom): the "Set map" button, the three map checkboxes, the "Try it in a minute" card. None
+was needed.
+
+**Built:**
+- Setup has three tabs: Season, Schedule, Games. The Control room has three: **Live**, **Cast**, **Hide**, and
+  the gear. Hide has the hiding tools with the list of what is hidden under them.
+- After a season has begun, Setup shows the rules (still his to change) and End the season.
+
+### The host's live controls (job 4, 2026-12-01)
+
+All of this is on the **Live** tab. All of it is simulated on one device.
+
+- **The cast in the Player's own view.** The other players who are in the room you are in stand there as people
+  you can walk up to. The host page tells the game where each one is; they walk a step at a time.
+- **GATHER.** Pick who (everyone, or one tribe) and where (the challenge area on Mana, or Tribal Council), press
+  Gather. The four steps Tom decided for gatherings: called; brought in; standing locked; released.
+  - Nobody snaps. Each player is set down a few steps from their mark and **walked to it by the computer**.
+  - They stand tribe by tribe, two abreast, facing the host, who stands in the host's spot in front.
+  - The Player on this device is taken too. While he is held the stick does nothing.
+  - **Say**: the host types a line and it reaches every held player as the host speaking.
+  - **Release** walks them back and returns them to camp.
+- **Between islands** *(Claude's choice; Tom asked for a proposal)*: nobody waits through a boat ride. The player's
+  screen goes dark for a moment with one line ("THE BOAT TAKES YOU TO THE CHALLENGE"), and he is set down a few
+  steps from his mark. On the host's map the view pulls back and a boat crosses from the camps to the place, so
+  he sees them travel. It takes about three seconds each way. The real travel times (about three and a half
+  minutes from Tavua to Mana) would stall a show; the real show cuts the ride out too.
+- **CUT SCENE.** Three for now: Come on in, Tree mail, Tribal Council. Black bars close in on every player's
+  screen, the words stand for three seconds, the bars open. The host chooses the moment.
+- **RECORD.** Start and stop. **What it records:** the Player's game screen on this device, as a video file he
+  can save. **What it cannot:** sound, the calls, the host's own map, or any other player's screen. *(The
+  engine's `capture.js` takes pictures only, so this uses the browser's own recorder on the game's screen.)* A
+  real recording of a whole show needs the server to do it.
+- **CALLS AND CHATS (mock).** Pick who it is with: everyone, a tribe, the player he has tapped, or that player's
+  confessional. Then Video call, Audio call or Chat. It lists what is open and says production is in it. Nothing
+  is called and nothing is sent: it shows what the buttons would do with Discord behind them.
+
+**Not built / known gaps:**
+- If the Player has a message box or a menu open at the moment he is gathered, the command is missed and he
+  stays where he is. A server would wait and try again.
+- The wide "cinematic" view of a gathering (Tom, "Gatherings") is not built: the Player sees it in the normal view.
+- A gathering picks the nearest clear ground to the place. It does not use the real set pieces, which are not
+  drawn yet.
+- Without the host page open, the game shows no other players: the host page is what moves them.
+- The rule switches still change nothing in play.
 
 **Security, a note from Tom to Claude (not for the host's screen):** the real game must be fair. Players must not
 be able to hack it or game the system. How the real game would do it *(Claude's note; none of it exists yet)*:
@@ -1257,3 +1318,10 @@ works as a piece by itself.
   Player side joins as one of them. All simulated on one device, with one quiet label. Tom: keep it simple; only
   the most common rules on screen; security is a design note, not a screen. New file `season.js`. Branch
   `tom/survivor-host-loop`.
+- 2026-12-01: **Tom: the host page has two modes.** Setup (the administrative side) and the Control room (the
+  host's own game, "like the Truman Show"). BEGIN lands him in the Control room; Setup is behind a gear. The
+  Games tab stays, in Setup. Cut: the Set map button, the map checkboxes, the guide card.
+- 2026-12-01: **The host's live controls** (job 4): the cast shows in the Player's own view; GATHER and RELEASE
+  with the host speaking; cut scenes on his word; RECORD (the player screen on this device, no sound); mock calls
+  and chats. Between islands a gather uses a short dark boat cut instead of a ride (Claude's proposal). New file
+  `cast.js`. No engine files. Branch `tom/survivor-host-loop`.
