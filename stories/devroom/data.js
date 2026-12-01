@@ -34,7 +34,8 @@
     sprites: { name: 'THE EASEL', job: 'drawing sprites', obj: 'easel' },
     piano:   { name: 'THE PIANO', job: 'music',         obj: 'piano' },
     stories: { name: 'STORY DESK', job: 'editing stories', obj: 'storydesk' },
-    maps:    { name: 'MAP TABLE', job: 'editing maps', obj: 'maptable' }
+    maps:    { name: 'MAP TABLE', job: 'editing maps', obj: 'maptable' },
+    menus:   { name: 'WHITEBOARD', job: 'editing menus', obj: 'menuboard' }
     // a station belongs to its object (G.NPC_DEFS below), not to a spot: move it on the Map Table and the station goes with it
   };
   G.STATIONS = STATIONS;
@@ -64,6 +65,7 @@
     easel:    { id: 'easel',    template: 'tilepic', tiles: 'E' },
     storydesk:{ id: 'storydesk',template: 'tilepic', tiles: 'W' },
     maptable: { id: 'maptable', template: 'tilepic', tiles: 'Zz' },
+    menuboard:{ id: 'menuboard',template: 'tilepic', tiles: 'Bb' },
     piano:    { id: 'piano',    template: 'tilepic', tiles: 'PP' },
     logdesk:  { id: 'logdesk',  template: 'tilepic', tiles: 'D' },
     c4table:  { id: 'c4table',  template: 'tilepic', tiles: 'T' },
@@ -74,6 +76,7 @@
   furniture('easel', 'easel', 3, 3, () => station('sprites', () => G.editor.run()));
   furniture('storydesk', 'storydesk', 3, 6, () => station('stories', () => G.storyEditor.run()));
   furniture('maptable', 'maptable', 17, 6, () => station('maps', () => G.mapTable.run()));
+  furniture('menuboard', 'menuboard', 12, 3, () => station('menus', () => G.menuEditor.run()));
   furniture('piano', 'piano', 17, 3, () => station('piano', playPiano));
   furniture('sofa1', 'sofa', 2, 9, () => say('A sofa. Somebody has left a dent in it.'));
   furniture('sofa2', 'sofa', 18, 9, () => say('A sofa. Somebody has left a dent in it.'));

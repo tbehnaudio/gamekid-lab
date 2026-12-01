@@ -21,23 +21,37 @@
     { id: 'story-menu', label: () => 'STORY MENU', run: () => leaveToStoryMenu() }
   ];
   G.MENU_IDS = HEAD.concat(TAIL).map(e => e.id);
+  G.MENU_DEFAULTS = HEAD.concat(TAIL).map(e => ({ id: e.id, label: e.label() }));       // for the Menu Editor (labels as they read now)
 
   /* back to the page that lists the stories; the game is saved first so nothing is lost */
   async function leaveToStoryMenu() {
-    const i = await G.ask(['STAY HERE', 'STORY MENU'], { x: 60, y: 60, w: 84 });
+    const i = await G.ask(['STAY HERE', 'STORY MENU'], { ui: 'askleave' });
     if (i !== 1) return;
     try { G.saveGame(); } catch (e) { /* no storage: nothing to save */ }
     if (typeof location !== 'undefined') location.href = G.HOME || 'index.html';
     else G.leftToStoryMenu = true;                                      // (headless tests have no page to leave)
   }
 
+  /* The Menu Editor may reorder, hide or rename the pause menu's rows (record story/<id>/ui/menurows, or story/all/..., see src/ui_layout.js):
+     'bag,!save,sound:SFX' = bag first, no SAVE, SOUND called SFX. Rows it does not list stay where they are; CLOSE is always last. */
+  G.menuRowsRecord = () => { const D = G.DRAWN || {}, sid = G.storyId ? G.storyId() : ''; return D['story/' + sid + '/ui/menurows'] || D['story/all/ui/menurows'] || ''; };
+  G.parseMenuRows = rec => String(rec || '').split(',').filter(Boolean).map(t => { const h = t[0] === '!', q = (h ? t.slice(1) : t).split(':'); return { id: q[0], hidden: h, label: q.slice(1).join(':') }; });
+  G.applyMenuRows = (entries, rec) => {              // entries: [{ id, label, run }] in the built-in order
+    const rules = G.parseMenuRows(rec); if (!rules.length) return entries;
+    const slots = [], listed = [];
+    entries.forEach((e, i) => { if (rules.some(r => r.id === e.id)) { slots.push(i); } });
+    rules.forEach(r => { const e = entries.find(x => x.id === r.id); if (e && listed.indexOf(e) < 0) listed.push(e); });
+    const out = entries.slice(); slots.forEach((at, k) => { out[at] = listed[k]; });
+    return out.map(e => { const r = rules.find(x => x.id === e.id); return r && r.label ? Object.assign({}, e, { label: r.label.toUpperCase() }) : e; }).filter(e => { const r = rules.find(x => x.id === e.id); return !(r && r.hidden); });
+  };
+
   async function openMenu() {
     G.audio.sfx('select');
     while (true) {
       const extra = (G.story.menuExtra && G.story.menuExtra()) || [];      // a story may add entries: [{ label, run }]
-      const all = HEAD.map(e => ({ label: e.label(), run: e.run })).concat(extra, TAIL.map(e => ({ label: e.label(), run: e.run })));
+      const all = G.applyMenuRows(HEAD.map(e => ({ id: e.id, label: e.label(), run: e.run })).concat(extra.map((e, k) => { const o = Object.assign({}, e); o.id = 'x' + k; return o; }), TAIL.map(e => ({ id: e.id, label: e.label(), run: e.run }))), G.menuRowsRecord());
       const items = all.map(e => e.label).concat(['CLOSE']);
-      const i = await G.ask(items, { x: 92, y: 4, w: 64, rows: items.length, idx: G.menuIdx });
+      const i = await G.ask(items, { ui: 'pause', rows: items.length, idx: G.menuIdx });
       if (i < 0 || i === items.length - 1) return;
       G.menuIdx = i;
       await all[i].run();
@@ -58,7 +72,7 @@
       const entries = G.JOURNAL.filter(j => s.journal.includes(j.id));
       if (!entries.length) { await G.say('The journal is empty. Talk to people and look around.'); return; }
       const items = entries.map(e => e.title).concat(['BACK']);
-      const i = await G.ask(items, { x: 16, y: 6, w: 128, rows: Math.min(items.length, 10), idx });
+      const i = await G.ask(items, { ui: 'journal', rows: Math.min(items.length, 10), idx });
       if (i < 0 || i === items.length - 1) return;
       idx = i;
       await G.panel(entries[i].title.toUpperCase(), entries[i].text);
@@ -77,7 +91,7 @@
       const extra = (G.story.carried && G.story.carried()) || [];   // inert pocket items from the story: [{ name, text }]
       const items = have.map(G.bagLabel).concat(extra.map(e => e.name), ['BACK']);
       if (items.length === 1) { await G.say('The bag is empty.'); return; }
-      const i = await G.ask(items, { x: 70, y: 30, w: 86, rows: Math.min(items.length, 9), idx });
+      const i = await G.ask(items, { ui: 'bag', rows: Math.min(items.length, 9), idx });
       if (i < 0 || i === items.length - 1) return;
       idx = i;
       if (i < have.length) {

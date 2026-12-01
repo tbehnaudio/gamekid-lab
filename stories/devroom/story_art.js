@@ -24,6 +24,8 @@
   TP.O = p => { wall(p); p.rect(3, 0, 10, 16, IN); p.rect(4, 1, 8, 15, WN); p.rect(7, 1, 2, 15, IN); p.px(10, 9, AM); };    // the door out (does nothing yet)
   TP.Z = p => { floor(p); p.rect(0, 4, 16, 9, IN); p.rect(1, 5, 15, 7, CR); p.disc(9, 8, 3, PE); p.disc(8, 8, 2, MT); p.rect(3, 6, 3, 1, LV); p.rect(1, 13, 2, 3, WN); };    // the map table, left half: a big map on a table
   TP.z = p => { floor(p); p.rect(0, 4, 16, 9, IN); p.rect(0, 5, 15, 7, CR); p.rect(3, 7, 4, 3, SA); p.px(11, 8, RB); p.px(10, 7, RB); p.px(12, 9, RB); p.px(10, 9, RB); p.px(12, 7, RB); p.rect(13, 13, 2, 3, WN); };    // right half
+  TP.B = p => { floor(p); p.rect(2, 13, 2, 3, WN); p.rect(0, 2, 16, 11, IN); p.rect(1, 3, 15, 9, CR); p.rect(3, 5, 9, 1, SA); p.rect(3, 9, 9, 1, SA); p.rect(3, 5, 1, 5, SA); p.rect(11, 5, 1, 5, SA); p.rect(5, 6, 3, 2, RB); };      // the whiteboard, left half: a box drawn on it
+  TP.b = p => { floor(p); p.rect(12, 13, 2, 3, WN); p.rect(0, 2, 16, 11, IN); p.rect(0, 3, 15, 9, CR); p.rect(2, 5, 7, 4, SA); p.rect(3, 6, 5, 2, LV); p.rect(9, 8, 2, 2, AM); p.rect(2, 12, 12, 1, PW); };            // right half: another box, a handle, the marker tray
   G.addTiles(TP);
   /* furniture objects: the clubhouse furniture drawn from the tile art above, but standing on the map as objects (so the Map Table can place,
      move, turn and add them like any other thing, and each carries its own action). Their look comes from the engine's 'tilepic' template (src/template_props.js). */
