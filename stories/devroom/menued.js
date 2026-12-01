@@ -3,7 +3,7 @@
    (story/<id>/ui/<box id>, format and meaning: src/ui_layout.js); the engine reads them every frame, so a change shows at once, in the
    story you are playing too. TARGET picks who the change is for: ALL STORIES (the shared default) or one story (its own, over the default).
 
-   WHAT YOU SEE   Tabs along the top: WORLD, PAUSE MENU, BATTLE, TEXT SCREEN (the engine's screens). The board draws that screen at four fifths size,
+   WHAT YOU SEE   A picker along the top (< NAME >) steps through the screens: WORLD, PAUSE MENU, BATTLE, TEXT SCREEN (the engine's), then one for each story's own lists (CHILI MENUS ...). The board draws that screen at four fifths size,
    each box as an outline with its name. The amber one is selected: it has a red corner to drag for size. The bottom buttons:
        MOVE / SIZE   what the arrow keys and the D-pad do to the selected box (a drag with a finger or mouse does both: inside moves, the red corner sizes)
        NEXT          the next box on this screen (A does the same)
@@ -64,9 +64,11 @@
       G.text(d.label.slice(0, Math.max(0, Math.floor((r.w - 4) / 6))), r.x + 3, r.y + 3, d.style ? UI.ink(g.fill) : C.IN);
       if (on && !d.move) G.rect(r.x + r.w - 5, r.y + r.h - 5, 5, 5, C.RB);
     });
-    /* the tabs */
-    G.rect(0, 0, 160, 11, C.IN); let x = 2; W.tabRects = [];
-    UI.groups().forEach((gname, i) => { const t = gname.split(' ')[0], w = t.length * 6 + 6, on = i === W.g; G.rect(x, 1, w, 10, on ? C.AM : C.PW); G.text(t, x + 3, 2, on ? C.IN : C.CR); W.tabRects.push([x, 1, w, 10]); x += w + 2; });
+    /* the screen picker: < NAME > (tap the arrows, or the name for the next one) */
+    const gs = UI.groups(), gname = gs[W.g];
+    G.rect(0, 0, 160, 11, C.IN); G.rect(1, 1, 14, 10, C.PW); G.rect(145, 1, 14, 10, C.PW); G.text('<', 5, 2, C.CR); G.text('>', 149, 2, C.CR);
+    G.rect(17, 1, 126, 10, C.AM); G.text(gname.slice(0, 20), 17 + Math.floor((126 - Math.min(20, gname.length) * 6) / 2), 2, C.IN);
+    W.tabRects = [[1, 1, 14, 10], [17, 1, 126, 10], [145, 1, 14, 10]];
     /* the readout and the buttons */
     const g = geo(W.sel), d = UI.DEFS[W.sel];
     G.rect(0, 129, 160, 15, C.IN);
@@ -206,7 +208,7 @@
         if (act === 'wire') W.live = false;
         else if (act === 'next') press('NEXT');
         else if (act === 'more') await more();
-        else if (act && act.indexOf('tab') === 0) { W.g = +act.slice(3); W.sel = groupIds()[0]; W.mode = 'move'; }
+        else if (act && act.indexOf('tab') === 0) { const n = UI.groups().length, k = +act.slice(3); W.g = (W.g + n + (k === 0 ? -1 : 1)) % n; W.sel = groupIds()[0]; W.mode = 'move'; }
         else if (act && act.indexOf('btn') === 0) press(W.btns()[+act.slice(3)]);
         if (W.idle > 0 && --W.idle === 0) flush();
       }

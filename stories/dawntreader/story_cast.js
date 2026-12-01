@@ -39,7 +39,7 @@
     const f = F();
     if (!f.briefed) { await say('The great wheel. Captain Drinian has one hand on it and one eye on me.'); await say('"A word first, Majesty," he said, without turning round.', 'DRINIAN'); return; }
     if (f.sea) { await say('The wheel is where I left it. The ship is, for now, somewhere else.'); return; }
-    const i = await G.ask(['TAKE THE HELM', 'NOT YET'], { x: 70, y: 70, w: 86, rows: 2, cancel: false });
+    const i = await G.ask(['TAKE THE HELM', 'NOT YET'], { ui: 'dt1', rows: 2, cancel: false });
     if (i === 0) { await say('Drinian stepped aside. The wood was warm from his hands, and a good deal bigger than I had expected.'); await G.takeHelm(); }
   };
   O['deck:8,3'] = () => say('The mast. The sail above it is purple, with a gold dragon where a plainer ship would have a patch.');
@@ -80,7 +80,7 @@
     await say('The crown is not you, Caspian. And we found it together, so you cannot just claim it.', 'EDMUND');
     await say('I am the king, Edmund.', 'CASPIAN');
     await say('The voices got louder and uglier. I could feel a hot, hungry thing in the air, as if the pool were listening.');
-    const i = await G.ask(['STOP THIS', 'IT IS ONLY GOLD', 'WHOSE ISLAND IS IT?'], { x: 54, y: 62, w: 100, rows: 3, cancel: false });
+    const i = await G.ask(['STOP THIS', 'IT IS ONLY GOLD', 'WHOSE ISLAND IS IT?'], { ui: 'dt2', rows: 3, cancel: false });
     if (i === 0) await lucy('Stop! Both of you. Listen to how you sound!');
     else if (i === 1) await lucy('It is only gold. There is so much of it. Is it worth this?');
     else await lucy('Whose island is it? Because it does not seem to belong to either of you.');

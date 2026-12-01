@@ -14,13 +14,13 @@
     const worn = W.worn('hat');
     if (!worn || worn.id !== 'ears') {
       await say('A stand crowded with hats. One is dark, with two pointed ears, and exactly my size.');
-      if (await G.ask(['PUT HAT ON', 'LEAVE IT'], { y: 40, w: 72 }) === 0) {
+      if (await G.ask(['PUT HAT ON', 'LEAVE IT'], { ui: 'mb2' }) === 0) {
         W.wear('hat', 'ears');
         await say('It fits. Now I am ready for anything that happens after dark.');
       }
     } else {
       await say('I am wearing the dark hat with the pointed ears. It feels good up here.');
-      if (await G.ask(['HAT OFF', 'KEEP IT ON'], { y: 40, w: 72 }) === 0) {
+      if (await G.ask(['HAT OFF', 'KEEP IT ON'], { ui: 'mb3' }) === 0) {
         W.wear('hat', null);
         await say('I hang it back on the stand where it lives.');
       }

@@ -48,7 +48,7 @@
       const R = G.dev.room;
       while (true) {
         const last = R.chat.slice(-12).map(m => m.n + ': ' + m.m);
-        const i = await G.ask(['READ THE LOG', 'WRITE', 'BACK'], { x: 40, y: 50, w: 100 });
+        const i = await G.ask(['READ THE LOG', 'WRITE', 'BACK'], { ui: 'dr6' });
         if (i === 0) await G.panel('THE LOG', last.length ? last.join('\n') : 'Nothing written yet.');
         else if (i === 1) {
           const t = typeof prompt === 'function' ? prompt('Say something (' + G.dev.name + ')', '') : '';

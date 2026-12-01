@@ -25,7 +25,7 @@
 
   T.rodrick = async function () {
     const f = F();
-    const i = await G.ask(['ASK FOR ADVICE', 'ASK ABOUT HIS BAND', 'LEAVE'], { x: 60, y: 4, w: 96, rows: 3 });
+    const i = await G.ask(['ASK FOR ADVICE', 'ASK ABOUT HIS BAND', 'LEAVE'], { ui: 'wi1', rows: 3 });
     if (i === 0) {
       if (f.advice) { await say('I already told you. Walk like you were invited. Now go away.', 'RODRICK'); return; }
       await say('Fine. Two rules. One: walk like somebody invited you. Two: never carry your lunch where anyone can see it.', 'RODRICK');
@@ -39,7 +39,7 @@
   };
 
   T.manny = async function () {
-    const i = await G.ask(['PLAY WITH HIM', 'SHOO HIM AWAY'], { x: 60, y: 4, w: 96, rows: 2 });
+    const i = await G.ask(['PLAY WITH HIM', 'SHOO HIM AWAY'], { ui: 'wi2', rows: 2 });
     if (i === 0) await say('Yay! You be the monster and I will be the police! You are under arrest!', 'MANNY');
     else if (i === 1) await say('Mom! Greg said a bad word! He said "shoo!"', 'MANNY');
   };
@@ -66,7 +66,7 @@
     await say('Greg! Greg! I made up a new game for the walk! We pretend the sidewalk is lava!', 'ROWLEY');
     await say('Rowley is wearing a cape. Nobody asked about the cape.');
     G.unlock('rowley');
-    const i = await G.ask(['WALK WITH HIM', 'RUN AHEAD'], { x: 60, y: 4, w: 96, rows: 2, cancel: false });
+    const i = await G.ask(['WALK WITH HIM', 'RUN AHEAD'], { ui: 'wi3', rows: 2, cancel: false });
     if (i === 0) {
       await greg('Okay. But we are not playing lava. I will just walk.');
       await say('Best day ever! I will take the cape off at the corner. Probably.', 'ROWLEY');
@@ -82,7 +82,7 @@
   T.fregley = async function () {
     const f = F();
     if (f.fregley) { await say('Fregley is staring at a spot on the sidewalk. The spot is staring back.'); return; }
-    const i = await G.ask(['SAY HI', 'DODGE HIM'], { x: 60, y: 4, w: 96, rows: 2, cancel: false });
+    const i = await G.ask(['SAY HI', 'DODGE HIM'], { ui: 'wi4', rows: 2, cancel: false });
     f.fregley = true; G.unlock('fregley');
     if (i === 0) {
       await greg('Hey, Fregley.');
@@ -112,7 +112,7 @@
   async function sit(kind) {
     const f = F();
     const names = { cool: 'THE COOL TABLE', nerd: 'THE TABLE BY THE TRASH CANS', best: 'ROWLEY\'S TABLE' };
-    const i = await G.ask(['SIT HERE', 'NOT YET'], { x: 70, y: 40, w: 86, rows: 2 });
+    const i = await G.ask(['SIT HERE', 'NOT YET'], { ui: 'wi5', rows: 2 });
     if (i !== 0) return;
     if (kind === 'cool' && f.pop < 4) {
       await say('That seat is taken, Heffley.', 'BRYCE');

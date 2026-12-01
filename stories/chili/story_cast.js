@@ -23,7 +23,7 @@
       return;
     }
     while (true) {
-      const i = await G.ask(['ASK TO JUDGE', 'START JUDGING', 'LEAVE'], { x: 70, y: 4, w: 86, rows: 3 });
+      const i = await G.ask(['ASK TO JUDGE', 'START JUDGING', 'LEAVE'], { ui: 'ch1', rows: 3 });
       if (i < 0 || i === 2) return;
       if (i === 0) await askJudge(); else if (await startJudging()) return;
     }
@@ -41,7 +41,7 @@
     const opts = ['QUOTE SCRIPTURE', 'OFFER A BLESSING'];
     if (S.has('glasses')) opts.push('RETURN GLASSES');
     opts.push('NEVERMIND');
-    const i = await G.ask(opts, { x: 60, y: 4, w: 96, rows: opts.length });
+    const i = await G.ask(opts, { ui: 'ch2', rows: opts.length });
     if (i < 0 || opts[i] === 'NEVERMIND') return;
     if (opts[i] === 'QUOTE SCRIPTURE') {
       await me('"To everything there is a season, Mr. Pruitt. A time to stir, and a time to taste."');
@@ -60,7 +60,7 @@
   }
 
   async function startJudging() {
-    const i = await G.ask(['BEGIN THE TASTING', 'NOT YET'], { x: 56, y: 4, w: 100, rows: 2 });
+    const i = await G.ask(['BEGIN THE TASTING', 'NOT YET'], { ui: 'ch3', rows: 2 });
     if (i !== 0) return false;
     await say('Ladies and gentlemen! Judges! Take your spoons!', 'PRUITT');
     await G.scenes.judging();
@@ -80,7 +80,7 @@
       f.earlGone = true; G.unlock('earl'); S.applyFlags(); return;
     }
     if (mask() === 'bandit') { await say('Nice bandana, Sister! I would offer you a taste, but it would kill you. Literally.', 'EARL'); return; }
-    const i = await G.ask(['SAY PRUITT WANTS HIM', 'PRAISE HIS CHILI', 'LEAVE'], { x: 56, y: 4, w: 100, rows: 3 });
+    const i = await G.ask(['SAY PRUITT WANTS HIM', 'PRAISE HIS CHILI', 'LEAVE'], { ui: 'ch4', rows: 3 });
     if (i === 0) {
       await me('Mr. Earl, your cousin was asking after you, and the Lord was asking after your patience.');
       await say('News from a nun? Ha! Hollis would send an official. Nice try, Sister.', 'EARL');
@@ -104,7 +104,7 @@
     const f = F();
     if (f.done) { await say('Politics and chili. Never trust either.', 'MAYOR'); return; }
     if (S.has('pin') && !f.pin) {
-      const i = await G.ask(['RETURN HIS PIN', 'LEAVE'], { x: 70, y: 4, w: 86, rows: 2 });
+      const i = await G.ask(['RETURN HIS PIN', 'LEAVE'], { ui: 'ch5', rows: 2 });
       if (i === 0) {
         S.drop('pin'); f.pin = true;
         await say('My pin! Sister, you saved me! I cannot campaign without it!', 'MAYOR');
@@ -125,7 +125,7 @@
     const f = F();
     if (f.done) { await say('Bless this mess, bless this hall.', 'FATHER'); return; }
     if (S.has('wine') && !f.wine) {
-      const i = await G.ask(['OFFER THE WINE', 'LEAVE'], { x: 70, y: 4, w: 86, rows: 2 });
+      const i = await G.ask(['OFFER THE WINE', 'LEAVE'], { ui: 'ch6', rows: 2 });
       if (i === 0) {
         S.drop('wine'); f.wine = true;
         await say('Altar wine! Lord, You provide even at a cook-off! A small glass for the nerves.', 'FATHER');

@@ -378,7 +378,7 @@
     await say('Go on, Jem! Touch it, or you\'re scared!', { name: NAME.D });
     await say('I\'m not scared. I\'m... planning.', { name: NAME.J });
     await say('Jem\'s knees were shaking. Maybe my nerve could steady his.');
-    const pick = await G.ask(['STAND WITH JEM', 'NOT YET'], { x: 84, y: 60, w: 74, keep: true });
+    const pick = await G.ask(['STAND WITH JEM', 'NOT YET'], { ui: 'mb1', keep: true });
     G.hideDlg();
     if (pick !== 0) { await say('I stepped back. Jem breathed out. "Soon," he muttered.'); return; }
     await say('I took a deep breath and faced the house.');
