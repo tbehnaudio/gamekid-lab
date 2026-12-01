@@ -41,7 +41,9 @@
   TP['Y'] = p => { grass(p); p.rect(7, 9, 2, 7, IN); p.rect(7, 10, 1, 6, WN); [[8, 0, 1], [7, 1, 3], [6, 3, 5], [5, 5, 7], [4, 7, 9], [3, 9, 11]].forEach(([x, y, w]) => { p.rect(x - 1, y, w + 2, 2, IN); p.rect(x, y, w, 2, EM); p.px(x + 1, y, MT); }); };   // a gopher tree: tall and straight
   TP['k'] = p => { grass(p); p.disc(8, 9, 6, IN); p.disc(7, 8, 3, WN); p.px(5, 7, PW); p.px(9, 10, PW); p.rect(10, 5, 2, 1, AY); };   // the pitch seep
   TP['y'] = p => { grass(p); p.rect(8, 9, 2, 7, IN); p.rect(8, 10, 1, 6, WN); [[9, 0, 1], [8, 1, 3], [7, 3, 5], [6, 5, 7], [5, 7, 9], [4, 9, 11]].forEach(([x, y, w]) => { p.rect(x - 1, y, Math.min(w + 2, 17 - x), 2, IN); p.rect(x, y, Math.min(w, 16 - x), 2, EM); p.px(x + 1, y, MT); }); };   // the same tree, shuddering under the axe
-  TP['u'] = p => { grass(p); p.rect(5, 9, 6, 5, IN); p.rect(6, 10, 4, 3, WN); p.rect(6, 9, 4, 2, PE); p.px(7, 10, AM); p.px(8, 9, AM); p.px(4, 13, IN); p.px(11, 13, IN); };                     // a stump
+  /* a stump: a short round of trunk, bark round the side, pale cut wood on top with a ring or two (built with L.round, like every round thing here) */
+  const bark = (u, v) => (u % 3 === 2 ? IN : WN);
+  TP['u'] = p => { grass(p); p.rect(4, 14, 9, 1, EM); L.round(p, { x: 4, y: 7, w: 8, h: 4, material: bark, cap: PE }); p.rect(7, 9, 2, 1, AM); p.px(6, 8, AM); p.px(9, 9, AM); };
   TP['l'] = p => { TP['u'](p); p.rect(0, 3, 16, 6, IN); p.rect(0, 4, 15, 4, WN); p.rect(1, 4, 12, 1, AM); p.disc(13, 6, 2, PE); p.px(13, 6, AM); p.px(4, 6, IN); p.px(8, 7, IN); p.px(2, 2, EM); p.px(6, 2, EM); };   // the trunk lying where it fell
   TP['q'] = p => { TP[','](p); p.rect(2, 8, 12, 6, IN); p.rect(3, 9, 10, 4, LV); p.rect(4, 9, 8, 1, CR); p.rect(5, 10, 6, 1, PW); p.px(12, 12, PW); p.rect(1, 14, 14, 1, AM); };                 // the whetstone, hollowed with use
   TP['r'] = p => { grass(p); p.rect(1, 6, 14, 7, IN); p.rect(2, 7, 12, 5, WN); p.rect(3, 8, 10, 3, IN); p.rect(3, 10, 10, 1, AM); p.rect(2, 13, 2, 2, IN); p.rect(12, 13, 2, 2, IN); p.px(2, 7, PE); };   // a trunk hollowed into a trough, empty
@@ -107,14 +109,29 @@
   };
   TP['f'] = p => wallTile(p, 10, 'wall'); TP['v'] = TP['f']; TP['c'] = p => wallTile(p, 10, 'foot'); TP['V'] = p => wallTile(p, 10, 'thorn');   // the plain forms, before dress() joins them up
   TP['G'] = p => { earth(p); p.rect(0, 4, 16, 8, IN); p.rect(0, 5, 16, 2, BT); p.rect(0, 7, 16, 2, AM); p.rect(0, 9, 16, 2, BT); [3, 8, 12].forEach(x => p.rect(x, 4, 1, 8, WN)); p.rect(0, 3, 2, 10, IN); p.rect(14, 3, 2, 10, IN); p.rect(0, 4, 1, 8, WN); p.rect(14, 4, 1, 8, WN); p.rect(0, 12, 16, 1, AM); };   // a hurdle of woven sticks, wedged in the gap
-  const pot = (p, x, top) => { p.rect(x + 1, 3, 5, 2, IN); p.rect(x, 5, 7, 10, IN); p.rect(x + 1, 6, 5, 8, PE); p.rect(x + 1, 6, 2, 6, BT); p.rect(x + 4, 8, 2, 6, AM); p.rect(x + 2, 3, 3, 2, top); };
-  TP['j'] = p => { earth(p); pot(p, 1, IN); pot(p, 8, IN); };                                                                           // store jars, empty
-  TP['n'] = p => { earth(p); pot(p, 1, CR); p.rect(2, 2, 5, 2, IN); p.rect(3, 2, 3, 1, CR); pot(p, 8, IN); };                              // one sealed with a clay lid
-  TP['J'] = p => { TP['n'](p); pot(p, 8, CR); p.rect(9, 2, 5, 2, IN); p.rect(10, 2, 3, 1, CR); };                                         // both sealed
-  TP['b'] = p => { earth(p); p.rect(1, 6, 8, 9, IN); p.rect(2, 7, 6, 7, AM); p.rect(2, 9, 6, 1, WN); p.rect(2, 12, 6, 1, WN); p.rect(2, 6, 6, 2, BT); p.rect(9, 9, 6, 6, IN); p.rect(10, 10, 4, 4, AM); p.rect(10, 9, 4, 2, BT); p.px(4, 6, CR); p.px(12, 9, CR); };   // baskets of grain
+  /* Store jars and baskets are round things, but only seven dots wide: too small for the builder (L.round wants about twelve
+     dots or more, ART.md 12), so they are set by hand to the same rules: an oval mouth seen from a little above, light on the
+     left, shade on the right. A jar is open and dark when empty and has a pale clay lid when sealed. They stand on the mats. */
+  const pot = (p, x, sealed) => {
+    p.rect(x + 2, 3, 3, 1, IN); p.rect(x + 1, 4, 5, 2, IN); p.rect(x + 2, 4, 3, 1, sealed ? CR : WN); if (sealed) p.px(x + 3, 3, CR);   // the mouth: an oval, dark or lidded
+    p.rect(x + 1, 6, 5, 1, IN); p.rect(x + 2, 6, 3, 1, BT);                                    // the neck
+    p.rect(x, 7, 7, 7, IN); p.rect(x + 1, 14, 5, 1, IN); p.rect(x + 1, 7, 5, 7, PE);           // the belly
+    p.rect(x + 1, 8, 1, 4, BT); p.rect(x + 2, 7, 1, 2, BT); p.rect(x + 5, 8, 1, 5, AM); p.rect(x + 2, 13, 4, 1, AM);
+  };
+  const mats = p => TP['_'](p);
+  TP['j'] = p => { mats(p); pot(p, 1, false); pot(p, 8, false); };                                                                    // store jars, empty
+  TP['n'] = p => { mats(p); pot(p, 1, true); pot(p, 8, false); };                                                                     // one sealed with a clay lid
+  TP['J'] = p => { mats(p); pot(p, 1, true); pot(p, 8, true); };                                                                      // both sealed
+  const basketAt = (p, x, y, w, h) => {
+    p.rect(x + 1, y, w - 2, 1, IN); p.rect(x, y + 1, w, 2, IN); p.rect(x + 1, y + 1, w - 2, 1, BT); p.px(x + 2, y + 1, CR);                 // the mouth: an oval heaped with grain
+    p.rect(x, y + 3, w, h - 4, IN); p.rect(x + 1, y + h - 1, w - 2, 1, IN); p.rect(x + 1, y + 3, w - 2, h - 4, AM);
+    for (let r = y + 4; r < y + h - 1; r += 2) p.rect(x + 1, r, w - 2, 1, WN);                 // the weave
+    p.rect(x + 1, y + 3, 1, h - 4, BT); p.rect(x + w - 2, y + 3, 1, h - 4, WN);
+  };
+  TP['b'] = p => { mats(p); basketAt(p, 1, 5, 8, 10); basketAt(p, 9, 8, 6, 7); };                                                    // baskets of grain
   TP['E'] = p => { earth(p); p.disc(8, 9, 6, IN); p.disc(8, 9, 5, LV); p.disc(8, 9, 3, IN); p.rect(6, 8, 5, 3, PW); p.rect(7, 8, 2, 2, RB); p.rect(9, 9, 1, 2, AM); p.px(7, 8, BT); p.rect(4, 5, 3, 2, CR); p.rect(10, 12, 2, 1, PW); };   // the hearth: a ring of stones, embers under ash
-  TP['Q'] = p => { earth(p); p.rect(1, 6, 14, 8, IN); p.rect(2, 7, 12, 6, LV); p.rect(2, 7, 11, 1, CR); p.rect(3, 12, 11, 1, PW); p.rect(4, 3, 8, 5, IN); p.rect(5, 4, 6, 3, PW); p.rect(5, 4, 5, 1, LV); p.rect(4, 9, 7, 2, CR); p.px(12, 10, CR); };   // the grinding stone: a saddle stone and the hand stone that rides it
-  TP['K'] = p => { earth(p); p.rect(0, 5, 16, 9, IN); p.rect(1, 6, 14, 7, WN); p.rect(1, 6, 14, 1, AM); p.rect(3, 7, 10, 5, IN); p.rect(4, 8, 8, 3, CR); p.rect(4, 10, 8, 1, PE); p.rect(2, 14, 2, 1, IN); p.rect(12, 14, 2, 1, IN); };   // the kneading trough, dough in it
+  TP['Q'] = p => { mats(p); p.rect(1, 6, 14, 8, IN); p.rect(2, 7, 12, 6, LV); p.rect(2, 7, 11, 1, CR); p.rect(3, 12, 11, 1, PW); p.rect(4, 3, 8, 5, IN); p.rect(5, 4, 6, 3, PW); p.rect(5, 4, 5, 1, LV); p.rect(4, 9, 7, 2, CR); p.px(12, 10, CR); };   // the grinding stone: a saddle stone and the hand stone that rides it
+  TP['K'] = p => { mats(p); p.rect(0, 5, 16, 9, IN); p.rect(1, 6, 14, 7, WN); p.rect(1, 6, 14, 1, AM); p.rect(3, 7, 10, 5, IN); p.rect(4, 8, 8, 3, CR); p.rect(4, 10, 8, 1, PE); p.rect(2, 14, 2, 1, IN); p.rect(12, 14, 2, 1, IN); };   // the kneading trough, dough in it
   /* the tent you walk into */
   TP['^'] = p => TP['D'](p);                                                                                                              // Noah's tent door, open: walk through it
   TP['_'] = p => { base(p, PE); for (let y = 3; y < 16; y += 4) p.rect(0, y, 16, 1, AM); p.rect(3, 1, 2, 1, BT); p.rect(11, 9, 2, 1, BT); p.rect(7, 5, 2, 1, BT); };   // woven mats on the floor

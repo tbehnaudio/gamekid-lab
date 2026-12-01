@@ -36,7 +36,9 @@ Everything is still drawn in code, in the 16 colors (`src/palette.js`).
 12. **A round thing is built, not hand-dotted.** Use `G.LIB.round` (`src/tile_library.js`): it wraps any material
     round the front, makes the top an oval, narrows the stones toward the edges, lights the left and shades the
     right. Then add only what is that thing's own (a rope and bucket, a stoke hole, embers). Small round things
-    want a small material: `cobble` and `clay` were added for them (`src/gfx.js`). If a shape cannot be built
+    want a small material: `cobble` and `clay` were added for them (`src/gfx.js`). It needs room: below about
+    twelve dots wide it turns a thing into a thin tube, so the smallest things (a store jar seven dots wide) are
+    still set by hand, to the same rules. If a shape cannot be built
     this way, add the shape to the library, do not draw round a problem in one story.
 13. **The top is lighter than the side, and needs no line between them.** On a small thing an ink line there eats
     the top. Ink goes round the outside only.
