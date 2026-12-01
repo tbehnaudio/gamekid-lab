@@ -50,7 +50,7 @@
   G.say = async function (text, opts) {
     opts = opts || {};
     G.input.clear();
-    const pages = G.paginate(G.sayText ? G.sayText(text) : text, 24, 3);          // an edit made in the Story Editor's DIALOG screen wins (src/sprites.js)
+    const grid = G.UI.dialogGrid(), pages = G.paginate(G.sayText ? G.sayText(text) : text, grid.cols, grid.rows);          // an edit made in the Story Editor's DIALOG screen wins (src/sprites.js)
     for (let pi = 0; pi < pages.length; pi++) {
       const pg = pages[pi];
       const total = pg.reduce((a, l) => a + l.length, 0);
@@ -80,15 +80,19 @@
          o.side(idx, dir)   LEFT (dir -1) or RIGHT (dir +1) was pressed on line idx. Use it to flip that line's
                             value back or forward. Return a new list of lines to show the change.
          o.preview(idx, box) called every frame after the list is drawn, to draw a picture of line idx. */
-    const fit = t => String(t).slice(0, Math.floor((G.W - 20) / 6));   // a line longer than the screen is cut, never clipped by the box edge
+    /* o.ui names a box in G.UI (src/ui_layout.js): its place, width, height and colours come from there, so the Menu Editor can change them.
+       A width or height somebody set is kept as it is (text is cut to fit); otherwise the box grows to fit its lines. */
+    const ur = o.ui && G.UI.get(o.ui), hand = ur ? ur.ov : {};
+    const fit = t => String(t).slice(0, Math.floor(((hand.w != null ? hand.w : G.W) - (hand.w != null ? 16 : 20)) / 6));   // a line longer than the box (or the screen) is cut, never clipped by the edge
     items = items.map(fit);
     const ui = G.listUI = {
-      items: items.slice(), idx: o.idx || 0, x: o.x == null ? 84 : o.x, y: o.y == null ? 4 : o.y,
-      w: o.w || 72, rows: o.rows || Math.min(items.length, 8), top: 0, preview: o.preview || null
+      items: items.slice(), idx: o.idx || 0, x: ur ? ur.x : o.x == null ? 84 : o.x, y: ur ? ur.y : o.y == null ? 4 : o.y,
+      w: ur ? ur.w : o.w || 72, rows: hand.h != null ? Math.max(1, Math.floor((ur.h - 8) / 10)) : o.rows || (ur && ur.rows) || Math.min(items.length, 8), top: 0, preview: o.preview || null,
+      fill: ur ? ur.fill : null, edge: ur ? ur.edge : null, hand: hand.w != null
     };
     // grow the box to fit its longest line, and keep it on the screen
     const longest = items.reduce((m, t) => Math.max(m, String(t).length), 0);
-    ui.w = Math.min(G.W - 4, Math.max(ui.w, longest * 6 + 16));
+    ui.w = Math.min(G.W - 4, ui.hand ? ui.w : Math.max(ui.w, longest * 6 + 16));
     ui.x = Math.max(2, Math.min(ui.x, G.W - 2 - ui.w));
     let result;
     while (true) {
@@ -103,7 +107,7 @@
         if (Array.isArray(next)) {
           ui.items = next.map(fit);
           const wide = ui.items.reduce((m, t) => Math.max(m, String(t).length), 0) * 6 + 16;      // a longer value may need a wider box
-          if (wide > ui.w) { ui.w = Math.min(G.W - 4, wide); ui.x = Math.max(2, Math.min(ui.x, G.W - 2 - ui.w)); }
+          if (wide > ui.w && !ui.hand) { ui.w = Math.min(G.W - 4, wide); ui.x = Math.max(2, Math.min(ui.x, G.W - 2 - ui.w)); }
         }
         G.audio.sfx('move');
       }
@@ -155,8 +159,8 @@
 
   /* full-screen text viewer */
   G.panel = async function (title, body) {
-    const lines = G.wrap(body, 24);
-    const ui = G.panelUI = { title, lines, top: 0, rows: 11 };
+    const grid = G.UI.panelGrid(), lines = G.wrap(body, grid.cols);
+    const ui = G.panelUI = { title, lines, top: 0, rows: grid.rows };
     G.input.clear();
     while (true) {
       await G.frame();

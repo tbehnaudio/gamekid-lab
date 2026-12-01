@@ -7,10 +7,14 @@
   const R = G.rules;
   G.overlays = G.overlays || [];        // functions the story can add to draw extra screens under the menus
 
-  function drawBox(x, y, w, h) {
-    G.rect(x, y, w, h, 3); G.rect(x + 1, y + 1, w - 2, h - 2, 0);
-    G.rect(x + 2, y + 2, w - 4, h - 4, 2); G.rect(x + 3, y + 3, w - 6, h - 6, 0);
+  /* every box takes its place and colours from G.UI (src/ui_layout.js), so the Menu Editor can move and restyle it */
+  const UI = id => G.UI.get(id);
+  function drawBox(x, y, w, h, fill, edge) {
+    fill = fill == null ? 0 : fill; edge = edge == null ? 3 : edge;
+    G.rect(x, y, w, h, edge); G.rect(x + 1, y + 1, w - 2, h - 2, fill);
+    G.rect(x + 2, y + 2, w - 4, h - 4, edge === 3 ? 2 : edge); G.rect(x + 3, y + 3, w - 6, h - 6, fill);
   }
+  const drawPlain = (r) => { G.rect(r.x, r.y, r.w, r.h, r.edge); G.rect(r.x + 1, r.y + 1, r.w - 2, r.h - 2, r.fill); };
   function drawLinesRevealed(lines, shown, x, y, step, col) {
     let n = shown;
     for (let i = 0; i < lines.length; i++) {
@@ -70,13 +74,13 @@
   /* carried items as icons in the corner, for stories that turn it on (G.story.hud = true) */
   function drawHud() {
     if (G.story.hud && G.story.carried) {
-      let hx = 2;
+      const u = UI('hud'); let hx = u.x;
       G.story.carried().forEach(c => {
         if (!c.item || !G.items[c.item]) return;
-        G.rect(hx, 2, 12, 12, 3); G.rect(hx + 1, 3, 10, 10, 0);
-        G.ctx.drawImage(G.itemIcon(c.item), hx + 2, 4);
+        G.rect(hx, u.y, 12, 12, 3); G.rect(hx + 1, u.y + 1, 10, 10, 0);
+        G.ctx.drawImage(G.itemIcon(c.item), hx + 2, u.y + 2);
         hx += 13;
-        if (c.count > 1) { const t = 'x' + c.count; G.rect(hx - 1, 5, t.length * 6 + 2, 9, 0); G.text(t, hx, 6, 3); hx += t.length * 6 + 3; }
+        if (c.count > 1) { const t = 'x' + c.count; G.rect(hx - 1, u.y + 3, t.length * 6 + 2, 9, 0); G.text(t, hx, u.y + 4, 3); hx += t.length * 6 + 3; }
       });
     }
   }
@@ -301,26 +305,28 @@
       if (!hidden) G.ctx.drawImage(G.story.hero.back(), 0, 0, 24, 24, 20 + dx, 44, 48, 48);
     }
     // enemy panel
-    G.rect(2, 2, 80, 28, 3); G.rect(3, 3, 78, 26, 0);
-    G.text(B.def.name, 7, 7, 3);
-    G.text('HP', 7, 19, 3);
-    drawBar(22, 18, 54, B.edisp / B.emax);
+    { const r = UI('benemy'), ink = G.UI.ink(r.fill); drawPlain(r);
+      G.text(B.def.name, r.x + 5, r.y + 5, ink);
+      G.text('HP', r.x + 5, r.y + 17, ink);
+      drawBar(r.x + 20, r.y + 16, Math.max(8, r.w - 26), B.edisp / B.emax); }
     // player panel
     const max = R.maxHp(s.level);
-    G.rect(82, 60, 76, 34, 3); G.rect(83, 61, 74, 32, 0);
-    G.text(G.story.hero.name, 87, 65, 3); G.text('Lv' + s.level, 135, 65, 3);
-    drawBar(87, 75, 62, B.pdisp / max);
-    G.text(G.story.hero.hpLabel + ' ' + Math.round(B.pdisp) + '/' + max, 87, 83, 3);
+    { const r = UI('bplayer'), ink = G.UI.ink(r.fill); drawPlain(r);
+      G.text(G.story.hero.name, r.x + 5, r.y + 5, ink); G.text('Lv' + s.level, r.x + r.w - 23, r.y + 5, ink);
+      drawBar(r.x + 5, r.y + 15, Math.max(8, r.w - 14), B.pdisp / max);
+      G.text(G.story.hero.hpLabel + ' ' + Math.round(B.pdisp) + '/' + max, r.x + 5, r.y + 23, ink); }
     // bottom boxes
     if (B.menu) {
-      drawBox(0, 96, 84, 48); drawBox(84, 96, 76, 48);
-      G.wrap(B.hint, 12).slice(0, 4).forEach((l, i) => G.text(l, 7, 103 + i * 10, 3));
-      B.menu.items.forEach((it, i) => G.text(it, 98, 103 + i * 10, 3));
-      G.text('>', 90, 103 + B.menu.idx * 10, 3);
+      const h = UI('bmenu'), c = UI('bchoices'), hi = G.UI.ink(h.fill), ci = G.UI.ink(c.fill);
+      drawBox(h.x, h.y, h.w, h.h, h.fill, h.edge); drawBox(c.x, c.y, c.w, c.h, c.fill, c.edge);
+      G.wrap(B.hint, Math.max(4, Math.floor((h.w - 12) / 6))).slice(0, Math.max(1, Math.floor((h.h - 8) / 10))).forEach((l, i) => G.text(l, h.x + 7, h.y + 7 + i * 10, hi));
+      B.menu.items.forEach((it, i) => G.text(it, c.x + 14, c.y + 7 + i * 10, ci));
+      G.text('>', c.x + 6, c.y + 7 + B.menu.idx * 10, ci);
     } else {
-      drawBox(0, 96, 160, 48);
-      if (B.lines.length) drawLinesRevealed(B.lines, B.shown, 8, 104, 10);
-      else G.wrap(B.hint, 24).slice(0, 3).forEach((l, i) => G.text(l, 8, 104 + i * 10, 3));
+      const m = UI('bmsg'), ink = G.UI.ink(m.fill);
+      drawBox(m.x, m.y, m.w, m.h, m.fill, m.edge);
+      if (B.lines.length) drawLinesRevealed(B.lines, B.shown, m.x + 8, m.y + 8, 10, ink);
+      else G.wrap(B.hint, Math.max(4, Math.floor((m.w - 16) / 6))).slice(0, Math.max(1, Math.floor((m.h - 18) / 10))).forEach((l, i) => G.text(l, m.x + 8, m.y + 8 + i * 10, ink));
     }
   }
 
@@ -328,27 +334,28 @@
      the narrator gets a dark box with light text and no tag */
   function drawDialog() {
     const d = G.dlg; if (!d) return;
-    const arrow = (c) => { if (d.shown >= d.total && ((G.tick >> 4) & 1)) { G.rect(147, 134, 5, 1, c); G.rect(148, 135, 3, 1, c); G.rect(149, 136, 1, 1, c); } };
+    const r = UI('dialog'), tag = UI('dname'), ink = G.UI.ink(r.fill);
+    const arrow = (c) => { if (d.shown >= d.total && ((G.tick >> 4) & 1)) { const ax = r.x + r.w - 13, ay = r.y + r.h - 10; G.rect(ax, ay, 5, 1, c); G.rect(ax + 1, ay + 1, 3, 1, c); G.rect(ax + 2, ay + 2, 1, 1, c); } };
     let nameEnd = 0;
     if (d.name) {
-      drawBox(0, 96, 160, 48);
+      drawBox(r.x, r.y, r.w, r.h, r.fill, r.edge);
       const w = G.sanitize(d.name).length * 6 + 8;
-      G.rect(6, 88, w, 10, 3); G.rect(7, 89, w - 2, 9, 0);
-      G.text(d.name, 10, 90, 3);
-      drawLinesRevealed(d.lines, d.shown, 8, 104, 10, 3);
-      arrow(3);
-      nameEnd = 6 + w;
+      G.rect(tag.x, tag.y, w, 10, tag.edge); G.rect(tag.x + 1, tag.y + 1, w - 2, 9, tag.fill);
+      G.text(d.name, tag.x + 4, tag.y + 2, G.UI.ink(tag.fill));
+      drawLinesRevealed(d.lines, d.shown, r.x + 8, r.y + 8, 10, ink);
+      arrow(ink);
+      nameEnd = tag.x + w;
     } else {
-      G.rect(0, 96, 160, 48, 3); G.rect(2, 98, 156, 44, 2); G.rect(3, 99, 154, 42, 3);
-      drawLinesRevealed(d.lines, d.shown, 8, 104, 10, 0);
+      G.rect(r.x, r.y, r.w, r.h, 3); G.rect(r.x + 2, r.y + 2, r.w - 4, r.h - 4, 2); G.rect(r.x + 3, r.y + 3, r.w - 6, r.h - 6, 3);
+      drawLinesRevealed(d.lines, d.shown, r.x + 8, r.y + 8, 10, 0);
       arrow(0);
     }
     if (d.ref) {                                           // where the line comes from: a quiet tab on the top right corner
-      const r = G.sanitize(d.ref), w = r.length * 6 + 8, x = 154 - w;
+      const q = G.sanitize(d.ref), w = q.length * 6 + 8, x = r.x + r.w - 6 - w;
       if (x >= nameEnd + 2) {
-        G.rect(x, 88, w, 10, d.name ? 3 : 2); G.rect(x + 1, 89, w - 2, 9, d.name ? 0 : 3);
-        G.text(r, x + 4, 90, 2);
-      } else G.text(r, 143 - r.length * 6, 133, 2);        // no room beside a long name: tuck it in the bottom corner
+        G.rect(x, r.y - 8, w, 10, d.name ? 3 : 2); G.rect(x + 1, r.y - 7, w - 2, 9, d.name ? 0 : 3);
+        G.text(q, x + 4, r.y - 6, 2);
+      } else G.text(q, r.x + r.w - 17 - q.length * 6, r.y + r.h - 11, 2);        // no room beside a long name: tuck it in the bottom corner
     }
   }
 
@@ -359,33 +366,34 @@
     drawDialog();
     const L = G.listUI;
     if (L) {
-      const h = L.rows * 10 + 8;
-      G.rect(L.x, L.y, L.w, h, 3); G.rect(L.x + 1, L.y + 1, L.w - 2, h - 2, 0);
+      const h = L.rows * 10 + 8, fill = L.fill == null ? 0 : L.fill, edge = L.edge == null ? 3 : L.edge, ink = G.UI.ink(fill);
+      G.rect(L.x, L.y, L.w, h, edge); G.rect(L.x + 1, L.y + 1, L.w - 2, h - 2, fill);
       for (let i = 0; i < L.rows; i++) {
         const k = L.top + i; if (k >= L.items.length) break;
-        G.text(L.items[k], L.x + 12, L.y + 5 + i * 10, 3);
-        if (k === L.idx) G.text('>', L.x + 4, L.y + 5 + i * 10, 3);
+        G.text(L.items[k], L.x + 12, L.y + 5 + i * 10, ink);
+        if (k === L.idx) G.text('>', L.x + 4, L.y + 5 + i * 10, ink);
       }
       if (L.items.length > L.rows) {                                           // more lines than fit: small arrows show which way to scroll
-        if (L.top > 0) { G.rect(L.x + L.w - 8, L.y + 3, 3, 1, 3); G.rect(L.x + L.w - 7, L.y + 2, 1, 1, 3); }
-        if (L.top + L.rows < L.items.length) { G.rect(L.x + L.w - 8, L.y + h - 4, 3, 1, 3); G.rect(L.x + L.w - 7, L.y + h - 3, 1, 1, 3); }
+        if (L.top > 0) { G.rect(L.x + L.w - 8, L.y + 3, 3, 1, ink); G.rect(L.x + L.w - 7, L.y + 2, 1, 1, ink); }
+        if (L.top + L.rows < L.items.length) { G.rect(L.x + L.w - 8, L.y + h - 4, 3, 1, ink); G.rect(L.x + L.w - 7, L.y + h - 3, 1, 1, ink); }
       }
       if (L.preview) L.preview(L.idx, L);
     }
     const Pn = G.panelUI;
     if (Pn) {
-      G.rect(0, 0, 160, 144, 3); G.rect(2, 2, 156, 140, 0);
-      G.text(Pn.title, 8, 7, 3); G.rect(6, 17, 148, 1, 2);
+      const r = UI('panel'), ink = G.UI.ink(r.fill);
+      G.rect(r.x, r.y, r.w, r.h, r.edge); G.rect(r.x + 2, r.y + 2, r.w - 4, r.h - 4, r.fill);
+      G.text(Pn.title, r.x + 8, r.y + 7, ink); G.rect(r.x + 6, r.y + 17, r.w - 12, 1, 2);
       for (let i = 0; i < Pn.rows; i++) {
         const l = Pn.lines[Pn.top + i]; if (l === undefined) break;
-        G.text(l, 8, 22 + i * 10, 3);
+        G.text(l, r.x + 8, r.y + 22 + i * 10, ink);
       }
-      if (Pn.top + Pn.rows < Pn.lines.length && ((G.tick >> 4) & 1)) { G.rect(150, 134, 5, 1, 3); G.rect(151, 135, 3, 1, 3); G.rect(152, 136, 1, 1, 3); }
+      if (Pn.top + Pn.rows < Pn.lines.length && ((G.tick >> 4) & 1)) { const ax = r.x + r.w - 10, ay = r.y + r.h - 10; G.rect(ax, ay, 5, 1, ink); G.rect(ax + 1, ay + 1, 3, 1, ink); G.rect(ax + 2, ay + 2, 1, 1, ink); }
     }
     const T = G.toastUI;
     if (T && G.state.scene !== 'card') {
-      const w = T.text.length * 6 + 8, x = Math.floor((160 - w) / 2);
-      G.rect(x, 3, w, 14, 3); G.rect(x + 1, 4, w - 2, 12, 0); G.text(T.text, x + 4, 7, 3);
+      const u = UI('toast'), w = T.text.length * 6 + 8, x = u.ov.x != null ? u.ov.x : Math.floor((160 - w) / 2), y = u.ov.y != null ? u.ov.y : 3;
+      G.rect(x, y, w, 14, u.edge); G.rect(x + 1, y + 1, w - 2, 12, u.fill); G.text(T.text, x + 4, y + 4, G.UI.ink(u.fill));
     }
   }
 
