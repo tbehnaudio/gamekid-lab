@@ -23,7 +23,15 @@
   const sidName = id => id === UI.SHARED ? 'ALL STORIES' : ((G.STORY_PAGES.find(p => p[0] === id) || [])[2] || id).toUpperCase();
   const targets = () => [UI.SHARED].concat(G.STORY_PAGES.map(p => p[0]).filter(id => id !== 'devroom'));
   const groupIds = () => UI.ORDER.filter(id => UI.DEFS[id].group === UI.groups()[W.g]);
-  const geo = id => UI.get(id, W.target);                    // a box as it is for the target, live
+  /* a list that was never sized by hand is as tall as its lines and as wide as its longest one (what the game does), so the sketch shows that, not the nominal box */
+  const items = id => (G.SAMPLE_LISTS && G.SAMPLE_LISTS[id]) || UI.DEFS[id].sample || (/MENUS?$/.test(UI.DEFS[id].group) && id !== 'toast' ? ['ONE', 'TWO', 'THREE'] : null);
+  function geo(id) {
+    const g = UI.get(id, W.target), it = items(id); if (!it) return g;
+    const o = Object.assign({}, g), rows = Math.max(1, it.length), longest = it.reduce((m, t) => Math.max(m, t.length), 0);
+    if (g.ov.h == null) o.h = Math.min(rows, g.rows || rows) * 10 + 8;
+    if (g.ov.w == null) o.w = Math.min(G.W - 4, Math.max(g.w, longest * 6 + 16));
+    o.x = Math.max(2, Math.min(o.x, G.W - 2 - o.w)); return o;
+  }
   const keyOf = id => UI.recordKey(W.target, id);
   const scale = () => (W.live ? 1 : K), ox = () => (W.live ? 0 : OX), oy = () => (W.live ? 0 : OY);
 
@@ -61,7 +69,11 @@
       const r = rect(id), on = id === W.sel, d = UI.DEFS[id], g = geo(id);
       if (d.style) { G.rect(r.x, r.y, r.w, r.h, g.edge); G.rect(r.x + 1, r.y + 1, r.w - 2, r.h - 2, g.fill); }
       line(r.x, r.y, r.w, r.h, on ? C.AM : C.IN); if (on) line(r.x + 1, r.y + 1, r.w - 2, r.h - 2, C.AM);
-      G.text(d.label.slice(0, Math.max(0, Math.floor((r.w - 4) / 6))), r.x + 3, r.y + 3, d.style ? UI.ink(g.fill) : C.IN);
+      const ink = d.style ? UI.ink(g.fill) : C.IN, it = items(id);
+      if (it) it.forEach((t, i) => { if (8 + i * 8 + 6 <= r.h) G.rect(r.x + 5, r.y + 4 + i * 8, Math.min(r.w - 8, Math.round(t.length * 4.8)), 2, ink); });          // the words, as bars
+      else if (id === 'dialog' || id === 'panel') { const gr = id === 'dialog' ? UI.dialogGrid() : UI.panelGrid(); for (let i = 0; i < Math.min(gr.rows, 8); i++) G.rect(r.x + 6, r.y + (id === 'dialog' ? 8 : 16) + i * 8, Math.round((r.w - 12) * (i % 3 === 2 ? 0.6 : 0.95)), 2, ink); }
+      const tag = d.label.slice(0, 14), ty = r.y >= OY + 8 ? r.y - 8 : r.y + r.h + 1;                        // the name rides on a tag outside the box, so it never covers the words
+      G.rect(r.x, ty, tag.length * 6 + 2, 8, on ? C.AM : C.PW); G.text(tag, r.x + 1, ty + 1, on ? C.IN : C.CR);
       if (on && !d.move) G.rect(r.x + r.w - 5, r.y + r.h - 5, 5, 5, C.RB);
     });
     /* the screen picker: < NAME > (tap the arrows, or the name for the next one) */
