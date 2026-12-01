@@ -21,5 +21,9 @@ for (let players = 4; players <= 24; players++) for (let days = 1; days <= 39; d
   if (/swap|merge|auction|journey|left|jury|fire/i.test(seen)) bad.push(tag + ': players can see a surprise: ' + (seen.match(/.{0,20}(swap|merge|auction|journey|left|jury|fire).{0,10}/i) || [''])[0]);
   if (days >= 2 && players - 1 > end) { const r = S.rebuildFrom(s, 2, players - 1); if (JSON.stringify(r.days[0]) !== JSON.stringify(s.days[0])) bad.push(tag + ': laying out again changed day 1'); if (r.days.length !== days) bad.push(tag + ': laying out again changed the number of days'); }
 }
+/* the list of games: every one is whole, and what players see never names a game */
+const GM = require('../stories/survivor/games.js'), ids = new Set();
+GM.GAMES.forEach(g => { if (ids.has(g.id)) bad.push('game ' + g.id + ' is listed twice'); ids.add(g.id); ['name', 'kind', 'who', 'how', 'status'].forEach(k => { if (!g[k]) bad.push('game ' + g.id + ' has no ' + k); }); if (!(g.mins > 0) || !g.use.length) bad.push('game ' + g.id + ' has no length or no use'); });
+{ const s = S.build({ players: 12, days: 3 }); s.days.forEach(d => d.events.forEach(e => { const f = GM.fits(e.kind); if (f.length) e.game = f[0].id; })); const seen = JSON.stringify(S.forPlayers(s)); GM.GAMES.forEach(g => { if (seen.includes(g.name)) bad.push('players can see which game is planned: ' + g.name); }); }
 if (bad.length) { console.log('Survivor schedule check FAILED (' + bad.length + '):\n  ' + bad.slice(0, 12).join('\n  ')); process.exit(1); }
 console.log('Survivor schedule check passed (' + n + ' seasons)');

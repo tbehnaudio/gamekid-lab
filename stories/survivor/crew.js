@@ -450,7 +450,7 @@
   }
 
   /* ---------------- the side panel ---------------- */
-  function setTab(t) { tab = t; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.getAttribute('data-tab') === t)); ['place', 'hidden', 'cast', 'schedule'].forEach(k => { $('#tab-' + k).hidden = k !== t; }); renderPanel(); }
+  function setTab(t) { tab = t; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.getAttribute('data-tab') === t)); ['place', 'hidden', 'cast', 'schedule', 'games'].forEach(k => { $('#tab-' + k).hidden = k !== t; }); renderPanel(); }
   $('#tabs').addEventListener('click', e => { const t = e.target.getAttribute('data-tab'); if (t) setTab(t); });
 
   /* ---------------- one page, two sides: show both, or only the game, or only the crew view ---------------- */
@@ -573,6 +573,7 @@
       w.addEventListener('click', () => { if (!wipe) { wipe = true; renderPanel(); setTimeout(() => { wipe = false; renderPanel(); }, 3000); return; } wipe = false; crew.things = []; sel = null; save(); say('Everything removed.'); });
       r.appendChild(w); el.appendChild(r);
     } else if (tab === 'schedule') renderSchedule();
+    else if (tab === 'games') renderGames();
     else {
       const el = $('#tab-cast'); el.innerHTML = '';
       el.appendChild(make('h2', '', 'Who is on the island'));
@@ -644,6 +645,13 @@
     const kinds = make('select'); SCH.KINDS.forEach(k => { const o = make('option'); o.value = k.id; o.textContent = k.name; kinds.appendChild(o); }); kinds.value = e.kind;
     kinds.addEventListener('change', () => { const K = SCH.kind(kinds.value); e.kind = K.id; e.title = K.name; e.see = K.see; touch(); save(); });
     field('What happens', kinds);
+    const fit = GMS ? GMS.fits(e.kind) : [];
+    if (fit.length) {                                           // a challenge: which game is it? (the Games tab has the list)
+      const gsel = make('select'), none = make('option'); none.value = ''; none.textContent = 'Not chosen yet'; gsel.appendChild(none);
+      fit.forEach(g => { const o = make('option'); o.value = g.id; o.textContent = g.name + ' (' + g.kind.toLowerCase() + ', ' + g.mins + ' min)'; gsel.appendChild(o); }); gsel.value = e.game || '';
+      gsel.addEventListener('change', () => { e.game = gsel.value || undefined; touch(); save(); });
+      field('Which game <small>(players are not told)</small>', gsel);
+    }
     const title = make('input'); title.type = 'text'; title.maxLength = 60; title.value = e.title || ''; title.addEventListener('input', () => { e.title = title.value; touch(); quiet(); }); field('Your note for it <small>(only the crew sees what is in brackets)</small>', title);
     const r = make('div', 'row'); r.style.marginTop = '12px'; r.style.gap = '8px';
     const t = make('input'); t.type = 'time'; t.step = 300; t.value = e.t; t.style.flex = 'none'; t.style.minWidth = '128px'; t.addEventListener('change', () => { if (!t.value) return; e.t = t.value; day.events.sort((p, q) => p.t < q.t ? -1 : p.t > q.t ? 1 : 0); touch(); save(); });
@@ -698,7 +706,8 @@
       day.events.forEach(e => {
         const b = make('button', 'item' + (openEv === e.id ? ' sel' : '')); b.type = 'button';
         b.appendChild(make('span', 'when', esc(SCH.time12(e.t))));
-        b.appendChild(make('div', 'grow', '<div class="t">' + esc(e.title || SCH.kind(e.kind).name) + '</div>'));
+        const gm = GMS && e.game ? GMS.game(e.game) : null;
+        b.appendChild(make('div', 'grow', '<div class="t">' + esc(e.title || SCH.kind(e.kind).name) + '</div>' + (gm ? '<div class="s">' + esc(gm.name) + '</div>' : '')));
         const see = e.see || SCH.kind(e.kind).see; b.appendChild(make('span', 'tag' + (see === 'name' ? ' found' : see === 'vague' ? ' wait' : ''), (SEE.find(q => q[0] === see) || SEE[0])[1]));
         b.addEventListener('click', () => { openEv = openEv === e.id ? null : e.id; renderPanel(); });
         list.appendChild(b);
@@ -713,6 +722,30 @@
     const r = make('div', 'row'); r.style.marginTop = '16px';
     const w = make('button', 'btn warn small', 'Clear the schedule'); w.type = 'button'; w.addEventListener('click', () => { crew.schedule = null; setup = null; showSetup = false; save(); }); r.appendChild(w); el.appendChild(r);
     el.appendChild(make('p', 'note', 'A mock-up: the schedule is yours to set and the players\' to read. Nothing in the game runs from it yet.'));
+  }
+
+  /* ---------------- the Games tab: what there is to play (the one list: games.js) ---------------- */
+  const GMS = window.SURVIVOR_GAMES;
+  let gameKind = '';
+  function renderGames() {
+    const el = $('#tab-games'); el.innerHTML = '';
+    if (!GMS) { el.appendChild(make('div', 'empty', 'The list of games could not be loaded.')); return; }
+    el.appendChild(make('h2', '', 'Games to pick from'));
+    const kinds = [['', 'All']].concat([...new Set(GMS.GAMES.map(g => g.kind))].map(k => [k, k]));
+    const seg = segOf(kinds, () => gameKind, v => { gameKind = v; }); seg.style.marginBottom = '10px'; el.appendChild(seg);
+    const used = {}; if (crew.schedule) crew.schedule.days.forEach(d => d.events.forEach(e => { if (e.game) used[e.game] = (used[e.game] || 0) + 1; }));
+    GMS.GAMES.filter(g => !gameKind || g.kind === gameKind).forEach(g => {
+      const c = make('div', 'card game');
+      c.appendChild(make('div', 't', esc(g.name)));
+      const tags = make('div', 'tags');
+      [[g.kind, ''], [g.who, ''], ['about ' + g.mins + ' min', ''], [g.status === 'lab' ? 'Runs in the lab today' : 'Idea, not built', g.status === 'lab' ? ' found' : ' wait']].forEach(([t, cls]) => tags.appendChild(make('span', 'tag' + cls, esc(t))));
+      if (used[g.id]) tags.appendChild(make('span', 'tag live', 'In the schedule ' + used[g.id] + (used[g.id] === 1 ? ' time' : ' times')));
+      c.appendChild(tags);
+      c.appendChild(make('p', '', esc(g.how)));
+      c.appendChild(make('p', 'hint', 'Fits: ' + esc(g.use.map(u => ({ immunity: 'immunity', reward: 'reward', journey: 'a journey', final: 'the end game' }[u])).join(', ')) + '.'));
+      el.appendChild(c);
+    });
+    el.appendChild(make('p', 'note', 'A starter list, drawn from the kinds of challenge the show keeps coming back to. None is built for the island yet; one already runs elsewhere in the lab. Tom is planning the real games. To put a game on a day, open a challenge in the Schedule tab and choose it under "Which game".'));
   }
 
   /* keep the selected spot in sight: if the card would cover it, slide the map up a little */
