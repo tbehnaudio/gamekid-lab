@@ -1,0 +1,53 @@
+/* tile_library.js - ENGINE. The shared library of forms every story builds its world from: a table, a door, a tree, grass, a sign, a fence...
+   Each form is drawn ONCE here. A story picks the forms it wants and gives each its own colours, in its own story_art.js:
+
+       const L = G.LIB;
+       TP.T = L.table();                        // a table on the default floor
+       TP.t = L.tree(grass, { leaf: EM });      // a tree standing on that story's ground, with its own leaf colour
+       TP.g = L.grass;                          // plain forms (no options) are painters already
+
+   A form with options is a function that returns a painter; a form without is a painter. Options are only colours and which ground a
+   thing stands on, never a different drawing: if two stories need a different drawing, that is a new form here, not a copy in a story.
+   A hand-drawn picture (the Dev Room painter, art/drawn.js) still replaces a form's code for that one tile in that one story.
+
+   WHAT IS HERE (and the list in DESIGN.md, "The shared library"; add a form here, then the list):
+     ground:   grass  sand  path
+     rooms:    table  mat  stove  fridge  door  mirror
+     outdoors: tree  fence  sign
+   base(p, colour) is the floor under a form. It is skipped when the form is being lifted off a map as an object (G.bare, src/map_edits.js). */
+(function () {
+  'use strict';
+  const G = window.G;
+  const { CR, LV, PW, IN, RO, SK, MT, BT, PE, RB, AM, EM, SA, AY, TL, WN } = G.C;
+  const L = G.LIB = {};
+
+  const base = L.base = (p, c) => { if (G.bare === c + 1) return; p.rect(0, 0, 16, 16, c); };
+  /* a ground is a painter, or a colour (a plain floor) */
+  const lay = (p, g) => { if (typeof g === 'function') g(p); else base(p, g == null ? PE : g); };
+  const floor = o => (o && o.floor != null ? o.floor : PE);
+
+  /* ---- ground ---- */
+  L.grass = p => { base(p, MT); [[3, 4], [11, 2], [7, 9], [13, 12], [2, 13]].forEach(([x, y]) => p.rect(x, y, 2, 1, EM)); };
+  L.sand = p => { base(p, BT); [[2, 3], [9, 1], [13, 8], [5, 12], [11, 14]].forEach(([x, y]) => p.px(x, y, PE)); p.rect(6, 6, 2, 1, PE); };
+  L.path = p => { base(p, PE); [[3, 2], [10, 5], [6, 10], [13, 13], [1, 14]].forEach(([x, y]) => p.px(x, y, AM)); };
+
+  /* ---- rooms: o.floor is the colour under it (the floor of the room it stands in) ---- */
+  L.table = o => p => { base(p, floor(o)); p.rect(0, 3, 16, 11, IN); p.rect(0, 4, 16, 9, SK); p.rect(0, 4, 16, 2, CR); p.rect(1, 13, 2, 3, IN); p.rect(13, 13, 2, 3, IN); };
+  L.mat = o => p => { base(p, floor(o)); p.rect(1, 4, 14, 8, IN); p.rect(2, 5, 12, 6, RO); p.rect(5, 7, 6, 2, CR); };
+  L.stove = o => p => { base(p, floor(o)); p.rect(0, 1, 16, 14, IN); p.rect(1, 2, 14, 12, LV); p.rect(3, 4, 4, 4, IN); p.rect(9, 4, 4, 4, IN); p.rect(5, 10, 6, 2, AM); };
+  L.fridge = o => p => { base(p, floor(o)); p.rect(2, 0, 12, 16, IN); p.rect(3, 1, 10, 14, CR); p.rect(3, 7, 10, 1, IN); p.rect(11, 3, 1, 3, IN); p.rect(11, 9, 1, 4, IN); };
+  /* a door in a wall: o.wall is the wall colour (default SK), o.panel the colour of its two glass panes */
+  L.door = o => p => { base(p, o && o.wall != null ? o.wall : SK); p.rect(2, 0, 12, 16, IN); p.rect(3, 1, 10, 15, WN); p.rect(4, 2, 3, 5, o && o.panel != null ? o.panel : PE); p.rect(9, 2, 3, 5, o && o.panel != null ? o.panel : PE); p.rect(10, 9, 2, 2, AM); };
+  L.mirror = o => p => { base(p, o && o.wall != null ? o.wall : SK); p.rect(2, 0, 12, 16, IN); p.rect(3, 1, 10, 14, AM); p.rect(4, 2, 8, 12, LV); p.rect(5, 3, 2, 4, CR); p.rect(9, 9, 2, 3, CR); };
+
+  /* ---- outdoors: the first argument is the ground it stands on (a painter such as L.grass, or a colour) ---- */
+  /* a round tree. o: leaf (EM), rim (TL), hi (MT, the glints), trunk (WN) */
+  L.tree = (ground, o) => { o = o || {}; const rim = o.rim != null ? o.rim : TL, leaf = o.leaf != null ? o.leaf : EM, hi = o.hi != null ? o.hi : MT;
+    return p => { lay(p, ground); p.rect(7, 10, 3, 6, o.trunk != null ? o.trunk : WN); p.disc(8, 6, 6, rim); p.disc(8, 6, 5, leaf); p.rect(5, 3, 2, 1, hi); p.rect(10, 5, 1, 2, hi); }; };
+  /* a fence of two rails and three posts. o: wood (WN) */
+  L.fence = (ground, o) => { const wood = o && o.wood != null ? o.wood : WN;
+    return p => { lay(p, ground); p.rect(0, 6, 16, 2, wood); p.rect(0, 11, 16, 2, wood); [1, 7, 13].forEach(x => p.rect(x, 4, 2, 11, wood)); }; };
+  /* a signboard on a post. o: frame (WN), face (CR), lines (PW) */
+  L.sign = (ground, o) => { o = o || {}; const fr = o.frame != null ? o.frame : WN, face = o.face != null ? o.face : CR, ln = o.lines != null ? o.lines : PW;
+    return p => { lay(p, ground); p.rect(7, 9, 2, 7, fr); p.rect(2, 2, 12, 8, fr); p.rect(3, 3, 10, 6, face); p.rect(4, 4, 8, 1, ln); p.rect(4, 6, 6, 1, ln); }; };
+})();

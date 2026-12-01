@@ -4,7 +4,7 @@
   const G = window.G;
   const { CR, LV, PW, IN, RO, SK, MT, BT, PE, RB, AM, EM, SA, AY, TL, WN } = G.C;
   const TP = {};
-  const base = (p, c) => p.rect(0, 0, 16, 16, c);
+  const L = G.LIB, base = L.base;                                          // the shared library of forms (src/tile_library.js)
   const floor = p => { if (G.bare) return; base(p, PE); [0, 8].forEach(y => p.rect(0, y, 16, 1, AM)); [4, 12].forEach(x => p.rect(x, 0, 1, 8, AM)); [0, 8].forEach(x => p.rect(x, 8, 1, 8, AM)); };
   const wall = p => { base(p, WN); [3, 7, 11].forEach(y => p.rect(0, y, 16, 1, IN)); p.rect(0, 15, 16, 1, IN); p.rect(2, 1, 3, 1, AM); p.rect(9, 5, 3, 1, AM); p.rect(5, 9, 3, 1, AM); };
   TP.f = floor;

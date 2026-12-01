@@ -7,22 +7,22 @@
 
   /* ================= TILES (16x16) ================= */
   const TP = {};
-  const base = (p, c) => p.rect(0, 0, 16, 16, c);
-  function earth(p) { if (G.bare) return; base(p, BT); [[2, 3], [9, 1], [13, 8], [5, 12], [11, 14]].forEach(([x, y]) => p.px(x, y, PE)); p.rect(6, 6, 2, 1, PE); }
-  function grass(p) { base(p, MT); [[3, 4], [11, 2], [7, 9], [13, 12], [2, 13]].forEach(([x, y]) => p.rect(x, y, 2, 1, EM)); }
+  const L = G.LIB, base = L.base;                                          // the shared library of forms (src/tile_library.js)
+  const earth = L.sand;                                          // ground that is bare earth
+  const grass = L.grass;
   function tent(p) { base(p, PE); for (let x = 1; x < 16; x += 5) p.rect(x, 0, 1, 16, AM); p.rect(0, 0, 16, 1, WN); p.rect(0, 15, 16, 1, WN); }
 
   TP['.'] = earth;
   TP['g'] = grass;
   TP['h'] = p => { base(p, MT); p.rect(0, 5, 16, 1, EM); p.rect(0, 12, 16, 1, EM); p.px(4, 2, CR); p.px(11, 9, CR); };   // hillside
-  TP['p'] = p => { base(p, PE); [[3, 2], [10, 5], [6, 10], [13, 13], [1, 14]].forEach(([x, y]) => p.px(x, y, AM)); };      // worn path
+  TP['p'] = L.path;                                                    // worn path
   TP['#'] = p => { base(p, WN); p.disc(5, 6, 4, AY); p.disc(11, 10, 4, AY); p.rect(3, 5, 3, 1, LV); p.rect(10, 9, 2, 1, LV); }; // rock
-  TP['t'] = p => { earth(p); p.rect(7, 10, 3, 6, WN); p.disc(8, 6, 6, TL); p.disc(8, 6, 5, EM); p.px(5, 5, MT); p.px(10, 4, MT); p.px(8, 8, IN); p.px(11, 7, IN); }; // olive tree
+  TP['t'] = L.tree(earth);                                             // olive tree
   TP['T'] = tent;
   TP['D'] = p => { tent(p); p.rect(4, 2, 8, 14, IN); p.rect(5, 3, 6, 13, WN); p.rect(5, 3, 2, 13, AM); };                 // tent door, flap tied back
   TP['W'] = p => { earth(p); p.disc(8, 9, 6, IN); p.disc(8, 9, 5, LV); p.disc(8, 9, 3, SA); p.rect(2, 1, 2, 9, WN); p.rect(12, 1, 2, 9, WN); p.rect(2, 1, 12, 2, WN); p.rect(7, 3, 1, 4, IN); }; // well
   TP['F'] = p => { base(p, BT); for (let x = 1; x < 16; x += 3) { p.rect(x, 3, 1, 12, AM); p.rect(x, 1, 1, 3, PE); p.px(x + 1, 2, AM); } };                // ripe grain
-  TP['f'] = p => { earth(p); p.rect(0, 6, 16, 2, WN); p.rect(0, 11, 16, 2, WN); p.rect(2, 3, 2, 12, WN); p.rect(12, 3, 2, 12, WN); };                       // pen fence
+  TP['f'] = L.fence(earth);                                            // pen fence
   TP['A'] = p => { base(p, MT); p.rect(2, 8, 12, 7, IN); p.rect(3, 9, 12 - 2, 5, LV); p.rect(4, 5, 8, 4, IN); p.rect(5, 6, 6, 2, PW); p.px(6, 11, PW); p.px(10, 12, PW); }; // altar of stones
   TP['S'] = p => { earth(p); p.disc(8, 9, 5, IN); p.disc(8, 9, 4, CR); p.rect(11, 6, 4, 4, IN); p.rect(12, 7, 2, 2, PE); p.rect(5, 13, 1, 3, IN); p.rect(10, 13, 1, 3, IN); };   // sheep
   TP['w'] = p => { base(p, SK); p.rect(1, 4, 5, 1, CR); p.rect(9, 10, 5, 1, CR); p.rect(5, 13, 3, 1, SA); p.rect(11, 2, 3, 1, SA); };                       // stream
