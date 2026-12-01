@@ -13,7 +13,7 @@
   const fixed = s => String(s || '').replace(/[<>]/g, '').replace(/[^\x20-\x7e]/g, '').replace(/\s+/g, ' ').trim();
 
   async function editText(id, f, ask, max) {
-    const t = typeof prompt === 'function' ? prompt(ask, get(id, f) || '') : null;
+    const t = await G.typeText({ title: f === 'name' ? 'STORY NAME' : 'ABOUT', text: get(id, f) || '', max, hint: ask });      // typed in the game itself (src: dialoged.js)
     if (t == null) return;
     const v = fixed(t).slice(0, max);
     if (!v && f === 'name') { G.toast('A NAME CAN NOT BE EMPTY'); return; }
@@ -42,7 +42,7 @@
       if (i < 0 || i === 4) return;
       idx = i;
       if (i === 0 || i === 1) {
-        const t = hex(prompt('Color as #rrggbb (the ' + (i ? 'light' : 'dark') + ' end)', i ? L.li : L.sh));
+        const t = hex(await G.typeText({ title: i ? 'LIGHT COLOR' : 'SHADOW COLOR', text: i ? L.li : L.sh, max: 7, hint: '#RRGGBB' }));
         if (t) { if (i) L.li = t; else L.sh = t; } else G.toast('USE THE FORM #RRGGBB');
       } else if (i === 3) { put(id, 'filter', 'custom:' + L.sh + ',' + L.li + ',' + num(L.co)); G.toast('SAVED'); return; }
     }
@@ -69,12 +69,12 @@
   async function notesMenu(s) {
     const id = s[0]; let idx = 0;
     while (true) {
-      const ks = noteKeys(id), rows = ['NEW NOTE...'].concat(ks.map(k => { const n = noteOf(k); return (n.open ? '* ' : '- ') + n.text; }), 'BACK');
-      const i = await G.ask(rows, { x: 4, y: 8, w: 152, idx: Math.min(idx, rows.length - 1), rows: 9 });
+      const ks = noteKeys(id), rows = ['NEW REQUEST...'].concat(ks.map(k => { const n = noteOf(k); return (n.open ? '* ' : '- ') + n.text; }), '-', 'BACK');
+      const i = await G.boxMenu(rows, { title: 'CLAUDE REQUESTS', idx: Math.min(idx, rows.length - 1) });
       if (i < 0 || i === rows.length - 1) return;
       idx = i;
       if (i === 0) {
-        const t = typeof prompt === 'function' ? prompt('A note to Claude about ' + nameOf(s) + ' (what to change or build)', '') : null;
+        const t = await G.typeText({ title: 'NOTE TO CLAUDE', text: '', max: 600, hint: 'WHAT TO CHANGE OR BUILD' });
         const v = fixed(t).replace(/\|/g, '/').slice(0, 600);
         if (!v) continue;
         E().api.put('story/' + id + '/note/' + stamp(), 'o|' + G.cleanName(G.dev && G.dev.name) + '|' + v);
@@ -88,73 +88,22 @@
     }
   }
 
-  /* ---------- dialogue ----------
-     The lines of a story are found by reading its own files: the page lists its scripts, and every say('...') with the words written
-     right there counts as a line (so a story file needs no changes, and the list can never be out of date). An edit is the record
-     story/<id>/say/<G.lineId(original)>; G.say checks for it first. Lines built from pieces at run time are not listed. */
-  const linesCache = {};
-  async function storyLines(s) {
-    if (linesCache[s[0]]) return linesCache[s[0]];
-    const html = await (await fetch(s[1])).text(), re = new RegExp('<script[^>]+src="(stories/' + s[0] + '/[^"]+\\.js)"', 'g'), srcs = [];
-    let m; while ((m = re.exec(html))) srcs.push(m[1]);
-    const seen = new Set(), out = [];
-    for (const src of srcs) {
-      const js = await (await fetch(src)).text(), r = /\bsay\(\s*(?:\w+\s*\?\s*)?(['"])((?:\\.|(?!\1)[^\\\n])*)\1/g;
-      let q; while ((q = r.exec(js))) {
-        const text = fixed(q[2].replace(/\\(.)/g, (a, c) => c === 'n' ? ' ' : c)), id = G.lineId(text);
-        if (text && !seen.has(id)) { seen.add(id); out.push({ id, text }); }
-      }
-    }
-    return (linesCache[s[0]] = out);
-  }
-  const sayKey = (sid, l) => 'say/' + l.id;
-  const edited = (sid, l) => get(sid, sayKey(sid, l));
-  const editCount = sid => Object.keys(G.DRAWN).filter(k => k.indexOf('story/' + sid + '/say/') === 0).length;
-  async function dialogMenu(s) {
-    const sid = s[0]; let lines;
-    G.toast('READING ' + nameOf(s).toUpperCase().slice(0, 14));
-    try { lines = await storyLines(s); } catch (e) { G.toast('COULD NOT READ THE STORY FILES'); return; }
-    let find = '', idx = 0;
-    while (true) {
-      const shown = lines.filter(l => !find || (edited(sid, l) || l.text).toLowerCase().indexOf(find) >= 0);
-      const rows = ['FIND: ' + (find || 'ALL ' + lines.length + ' LINES')].concat(shown.map(l => (edited(sid, l) ? '* ' : '') + (edited(sid, l) || l.text)), 'BACK');
-      const i = await G.ask(rows, { x: 4, y: 8, w: 152, idx: Math.min(idx, rows.length - 1), rows: 9 });
-      if (i < 0 || i === rows.length - 1) return;
-      if (i === 0) { const t = typeof prompt === 'function' ? prompt('Show only lines with these words (empty shows all)', find) : null; if (t != null) { find = fixed(t).toLowerCase(); idx = 0; } continue; }
-      idx = i; const l = shown[i - 1];
-      while (true) {
-        const now = edited(sid, l);
-        await G.panel('LINE', (now ? 'NOW SAYS: ' + now + '  ORIGINAL: ' : 'ORIGINAL: ') + l.text);
-        const j = await G.ask(now ? ['EDIT THIS LINE', 'PUT BACK THE ORIGINAL', 'BACK'] : ['EDIT THIS LINE', 'BACK'], { x: 20, y: 60, w: 130 });
-        if (j === 0) {
-          const t = typeof prompt === 'function' ? prompt('What it says now (an edit is saved for everyone; empty puts back the original)', now || l.text) : null;
-          if (t == null) continue;
-          const v = fixed(t).slice(0, 600);
-          if (!v || v === l.text) { put(sid, sayKey(sid, l), ''); G.toast('BACK TO THE ORIGINAL'); }
-          else { put(sid, sayKey(sid, l), v); G.toast(v.split(/[.!?]\s/).some(x => x.length > 72) ? 'SAVED. A SENTENCE MAY NOT FIT ONE BOX' : 'SAVED'); }
-          continue;
-        }
-        if (now && j === 1) { put(sid, sayKey(sid, l), ''); G.toast('BACK TO THE ORIGINAL'); continue; }
-        break;
-      }
-    }
-  }
-
   /* ---------- one story ---------- */
   const nameOf = s => get(s[0], 'name') || s[2];
   async function storyMenu(s) {
     let idx = 0;
     while (true) {
       const id = s[0], desc = get(id, 'desc');
-      const rows = ['NAME: ' + nameOf(s), 'ABOUT: ' + (desc || '(NONE YET)'), 'LOOK: ' + label(get(id, 'filter')), 'NOTES: ' + noteCount(id), 'DIALOG: ' + (editCount(id) ? editCount(id) + ' EDITED' : 'EDIT LINES'), 'BACK'];
-      const i = await G.ask(rows, { x: 4, y: 12, w: 152, idx });
-      if (i < 0 || i === 5) return;
+      const ec = G.dialogEditor.editCount(id);
+      const rows = ['NAME\t' + nameOf(s), 'ABOUT\t' + (desc || '(NONE YET)'), 'COLOR LOOK\t' + label(get(id, 'filter')), 'CLAUDE REQUESTS\t' + noteCount(id), 'DIALOG\t' + (ec ? ec + ' EDITED' : ''), '-', 'BACK'];
+      const i = await G.boxMenu(rows, { title: nameOf(s), idx });
+      if (i < 0 || i === 6) return;
       idx = i;
-      if (i === 0) await editText(id, 'name', 'Story name (shown on the menu page, up to 40 letters)', 40);
-      else if (i === 1) await editText(id, 'desc', 'A short description for the menu page (empty puts back the one written in the page)', 800);
+      if (i === 0) await editText(id, 'name', 'SHOWN ON THE MENU PAGE', 40);
+      else if (i === 1) await editText(id, 'desc', 'EMPTY PUTS BACK THE PAGE TEXT', 1200);
       else if (i === 2) await colorLook(id);
       else if (i === 3) await notesMenu(s);
-      else await dialogMenu(s);
+      else await G.dialogEditor.run(id);
     }
   }
 
@@ -162,8 +111,8 @@
     async run() {
       let idx = 0;
       while (true) {
-        const pages = G.STORY_PAGES, i = await G.ask(pages.map(nameOf).concat('BACK'), { x: 4, y: 8, w: 152, idx, rows: 9 });
-        if (i < 0 || i === pages.length) return;
+        const pages = G.STORY_PAGES, i = await G.boxMenu(pages.map(nameOf).concat('-', 'BACK'), { title: 'STORY EDITOR', idx });
+        if (i < 0 || i === pages.length + 1) return;
         idx = i; await storyMenu(pages[i]);
       }
     }

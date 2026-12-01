@@ -45,13 +45,14 @@
   G.isPatch = v => typeof v === 'string' && v.charAt(0) === '+';
   /* STORY SETTINGS live in the same store under story/<id>/name, /desc and /filter (the Story Editor in the Dev Room writes them).
      name: up to 40 plain characters. desc: up to 1200. filter: none, noir, hard, sepia, green, cyan, or custom:#shadow,#light,contrast.
+     story/<id>/dlabel/<scene id>: a renamed dialogue scene, 'NAME|EVENT' (Dialog editor).
      story/<id>/say/<line id>: replacement words for one line of dialogue (up to 600 characters), see G.lineId.
      story/<id>/note/<stamp>: a note to Claude, 'o|BY|text' (open) or 'd|BY|text|reply' (done); Story Editor, "NOTES FOR CLAUDE". */
   /* DIALOGUE EDITS: story/<id>/say/<line id> = the words to say instead. The line id is G.lineId(original text), so a story file needs no
      changes: G.say looks its text up here first (src/engine_ui.js). The Story Editor's DIALOG screen lists a story's lines and writes these. */
   G.lineId = t => { let h = 2166136261; const s = String(t).replace(/\s+/g, ' ').trim(); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); };
   G.sayText = t => { const v = G.DRAWN && G.story && G.DRAWN['story/' + G.story.id + '/say/' + G.lineId(t)]; return v || t; };
-  G.validStory = (k, v) => { const m = /^story\/[a-z0-9_]+\/(name|desc|filter|note\/[a-z0-9]{8,12}|say\/[a-z0-9]{1,8})$/.exec(k); if (!m || typeof v !== 'string') return false; const f = m[1].split('/')[0]; if (f === 'say') return /^[^<>\x00-\x1f\x7f-\uffff]{1,600}$/.test(v); if (f === 'note') return /^(o\|[A-Z0-9_]{1,12}\|[^<>|\x00-\x1f\x7f-￿]{1,600}|d\|[A-Z0-9_]{1,12}\|[^<>|\x00-\x1f\x7f-￿]{1,600}\|[^<>|\x00-\x1f\x7f-￿]{0,600})$/.test(v); return f === 'name' ? /^[^<>\x00-\x1f\x7f-\uffff]{1,40}$/.test(v) : f === 'desc' ? /^[^<>\x00-\x1f\x7f-\uffff]{1,1200}$/.test(v) : /^(none|noir|hard|sepia|green|cyan|custom:#[0-9a-f]{6},#[0-9a-f]{6},(0|1|0?\.\d{1,2}))$/.test(v); };
+  G.validStory = (k, v) => { const m = /^story\/[a-z0-9_]+\/(name|desc|filter|note\/[a-z0-9]{8,12}|say\/[a-z0-9]{1,8}|dlabel\/[a-z0-9]{1,8})$/.exec(k); if (!m || typeof v !== 'string') return false; const f = m[1].split('/')[0]; if (f === 'dlabel') return /^[^<>|\x00-\x1f\x7f-\uffff]{0,16}\|[^<>|\x00-\x1f\x7f-\uffff]{0,16}$/.test(v); if (f === 'say') return /^[^<>\x00-\x1f\x7f-\uffff]{1,600}$/.test(v); if (f === 'note') return /^(o\|[A-Z0-9_]{1,12}\|[^<>|\x00-\x1f\x7f-￿]{1,600}|d\|[A-Z0-9_]{1,12}\|[^<>|\x00-\x1f\x7f-￿]{1,600}\|[^<>|\x00-\x1f\x7f-￿]{0,600})$/.test(v); return f === 'name' ? /^[^<>\x00-\x1f\x7f-\uffff]{1,40}$/.test(v) : f === 'desc' ? /^[^<>\x00-\x1f\x7f-\uffff]{1,1200}$/.test(v) : /^(none|noir|hard|sepia|green|cyan|custom:#[0-9a-f]{6},#[0-9a-f]{6},(0|1|0?\.\d{1,2}))$/.test(v); };
   G.validPic = (key, v) => /^story\//.test(key) ? G.validStory(key, v) : /^template\//.test(key) ? /^-?\d{1,3}$/.test(v) : (G.validRows(v) || G.validLink(key, v) || G.validPatch(key, v));
   /* one step along a link: where does this picture's value come from? (null when it is its own rows) */
   function hop(k) {

@@ -19,6 +19,7 @@ Then:
 - Restructures (moving, splitting, renaming files) get their own branch and a `WORKING_ON.md` line first. Before starting one,
   check for open pull requests (yours or the other person's) and get them merged first. See `WORKFLOW.md`.
 - Shared things are defined once (see `DESIGN.md`, "Single sources of truth"). Never copy such a list into another doc; link to it. If you change one, update its section in `DESIGN.md` and run any `tools/check_*.js` for it.
+- Every new story ships with `stories/<id>/dialog_labels.json` (scene names, events, chapters). Rule and format: `DESIGN.md`, "Rules for everyone" and "The Story Editor". Update it when you add or move dialogue.
 - Keep explanations simple. Tyler wants few clicks and plain words.
 
 ## When the user says "go" (start of a work session)
