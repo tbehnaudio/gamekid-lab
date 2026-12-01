@@ -10,6 +10,7 @@ const KEY = /^(tile\/[a-z0-9_]+\/.|person\/[A-Za-z0-9_|,.-]+(\/(run|idle|sit|hit
 const PICKEY = '(tile\\/[a-z0-9_]+\\/.|person\\/[A-Za-z0-9_|,.-]+(\\/(run|idle|sit|hit))?\\/(down|up|left|right)\\/[0-2]|item\\/[A-Za-z0-9_-]+|art\\/[A-Za-z0-9_-]+|lib\\/[a-z0-9_-]+)';
 const LINK = new RegExp('^@' + PICKEY + '$'), ASSIGN = /^@person\/[A-Za-z0-9_|,.-]+$/;
 const validLink = (k, v) => typeof v === 'string' && (/^assign\//.test(k) ? ASSIGN.test(v) : LINK.test(v));
+const validPatch = (k, v) => /^person\//.test(k) && typeof v === 'string' && v.length <= 8000 && /^\+[0-9a-z]{1,6}\.[0-9a-z]{1,8}\|((\d{1,3},\d{1,3},[0-9a-f.])(;\d{1,3},\d{1,3},[0-9a-f.])*)?$/.test(v);
 const src = fs.readFileSync(path.join(root, 'art', 'drawn.js'), 'utf8'), w = {}; w.window = w;
 let D = {};
 try { vm.runInNewContext(src, w); D = w.G.DRAWN; } catch (e) { say('art/drawn.js does not load: ' + e.message); }
@@ -17,7 +18,8 @@ const keys = Object.keys(D);
 keys.forEach(k => {
   if (!KEY.test(k)) say('Odd picture name: ' + k);
   const v = String(D[k]), r = v.split('/');
-  if (v.charAt(0) === '@') { if (!validLink(k, v)) say('Bad link for ' + k + ': ' + v); }
+  if (v.charAt(0) === '+') { if (!validPatch(k, v)) say('Bad patch for ' + k); }
+  else if (v.charAt(0) === '@') { if (!validLink(k, v)) say('Bad link for ' + k + ': ' + v); }
   else if (/^template\//.test(k)) { if (!/^-?\d{1,3}$/.test(v)) say('A template number must be a whole number: ' + k); }
   else if (/^assign\//.test(k)) say('An assignment must be a link: ' + k);
   else if (!/^[.0-9a-f/]+$/.test(v) || !r.every(x => x.length === r[0].length)) say('Bad rows for ' + k);
@@ -28,12 +30,12 @@ keys.forEach(k => {
   if (/^assign\//.test(k)) {
     ['down', 'up', 'left', 'right'].forEach(d => [0, 1, 2].forEach(f => {
       let at = 'person/' + D[k].slice(8) + '/' + d + '/' + f, n = 0; while (hop(at) && n++ < 9) at = hop(at);
-      if (!(D[at] && D[at].charAt(0) !== '@')) say(k + ' wears a character with no picture at ' + at);
+      if (!(D[at] && !/^[@+]/.test(D[at]))) say(k + ' wears a character with no picture at ' + at);
     }));
     return;
   }
   let at = k, n = 0; while (hop(at) && n++ < 9) at = hop(at);
-  if (n >= 9) say('Link loop at ' + k); else if (D[k].charAt(0) === '@' && !(D[at] && D[at].charAt(0) !== '@')) say('Link ends nowhere: ' + k + ' -> ' + at);
+  if (n >= 9) say('Link loop at ' + k); else if (D[k].charAt(0) === '@' && !(D[at] && !/^[@+]/.test(D[at]))) say('Link ends nowhere: ' + k + ' -> ' + at);
 });
 if (keys.join('\n') !== keys.slice().sort().join('\n')) say('art/drawn.js is not in sorted order (run node tools/pull_sprites.js to tidy it).');
 const G_PAGES = (fs.readFileSync(path.join(root, 'src', 'sprites.js'), 'utf8').match(/\['[a-z]+', '[a-z]+\.html'/g) || []).map(m => m.match(/'([^']+)'/g).map(x => x.slice(1, -1)));

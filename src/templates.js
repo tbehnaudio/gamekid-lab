@@ -57,7 +57,8 @@
 
   /* ================= PERSON ================= */
   const person = G.defineTemplate('person', {
-    id: 'person', size: [16, 16], dirs: ['down', 'up', 'left', 'right'], frames: 3,
+    id: 'person', version: 1, size: [16, 16],   // version: bump it when the template's SHAPE changes in code (old patches are then flagged)
+    dirs: ['down', 'up', 'left', 'right'], frames: 3,
     /* the named parts: change a number here and every person changes */
     parts: {
       headTop: { adult: 1, kid: 3, small: 4 },   // row where the head starts, by size of person
