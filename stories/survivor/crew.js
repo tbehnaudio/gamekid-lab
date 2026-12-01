@@ -82,7 +82,9 @@
   const wpx = (map, x, y) => { const r = room(map); return [(r.ox + x) * T, (r.oy + y) * T]; };
   function snap(p) { const q = wpx(p.map, p.x, p.y); p.px = q[0]; p.py = q[1]; p.moving = false; }
   function hear(m, old) {                                       // the game says where its hero is
-    const p = person('YOU'); if (!p || !maps[m.map]) return;
+    const p = person('YOU'); if (!p) return;
+    if (!maps[m.map]) { if (!old) heard = Date.now(); if (p.seen || !p.out) { p.seen = false; p.out = true; renderPanel(); } return; }   // out on the big island: this map does not reach that far yet
+    p.out = false;
     const moved = !p.seen || p.map !== m.map || p.x !== m.x || p.y !== m.y;
     if (p.seen && moved) p.trail.push([p.map, p.x, p.y]);
     if (p.trail.length > 14) p.trail.shift();
@@ -119,7 +121,7 @@
     p.trail.push([p.map, p.x, p.y]); if (p.trail.length > 14) p.trail.shift();
     p.x += q[0]; p.y += q[1]; p.dir = q[2]; p.last = q; p.pace = 2;
     const w = (G.WARPS[p.map] || []).find(o => o.x === p.x && o.y === p.y);
-    if (w) p.door = w;
+    if (w && maps[w.to]) p.door = w; else if (w) { const back = p.trail.pop(); if (back) { p.x = back[1]; p.y = back[2]; } p.last = null; }   // the pretend players stay in the hand-made rooms
     p.wait = Math.random() < 0.7 ? 0 : 40 + Math.random() * 160;
   }
   function movePeople() {
@@ -424,7 +426,7 @@
       people.forEach(p => {
         const row = make('div', 'item' + (sel && sel.who === p.who ? ' sel' : ''));
         row.appendChild(face(p));
-        const where = !p.seen ? 'Not in the game yet' : room(p.map).name + (p.real ? (p.pack ? '' : ' · backpack set down') : '');
+        const where = p.out ? 'Out on the big island (off this map)' : !p.seen ? 'Not in the game yet' : room(p.map).name + (p.real ? (p.pack ? '' : ' · backpack set down') : '');
         row.appendChild(make('div', 'grow', '<div class="t">' + esc(p.who) + '</div><div class="s">' + esc(where) + '</div>'));
         row.appendChild(make('span', 'tag' + (p.real && live() ? ' live' : ''), p.real ? (live() ? 'Live' : p.seen ? 'Last seen' : 'Away') : 'Pretend'));
         if (p.seen) {

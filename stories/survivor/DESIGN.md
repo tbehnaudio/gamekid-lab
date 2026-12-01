@@ -81,6 +81,40 @@ it is his database.
 you face, anywhere in camp, and moves it later. When you come back to the game you wake on it. With more
 players it is where your character appears when you join.
 
+## Added in sketch 4 (2026-11-30): the big island
+
+Tom gave a small pixel map of a real island in Fiji as the **core inspiration for the map**, and said what
+he is after: an open world in the style of the big online games, with the feeling of scale of a city
+sandbox game, made for exploring, paced so that distance takes real time. It is still built from rooms.
+
+- **The chart.** His picture is in the repo as text, one character a square (`island_chart.js`): sea, land,
+  roads, wetland, villages, flower meadows, sand flats, the standing stone in the middle. No image file.
+- **The island is grown from the chart** (`world.js`). Every square of the chart becomes 24 by 24 tiles of
+  country. The shore follows the chart's coastline, with a wide beach, wet sand, shallows and deep water, and
+  it runs on a slant where it turns. Roads become tracks you can follow. Inland there is open grass, trees,
+  bushes, bamboo, thick jungle you must go round, marsh with ponds, meadows, and villages of huts.
+- **Nothing is stored.** Any tile is worked out from where it is, so the same place always looks the same.
+- **No room changes to see.** The rooms overlap by more than half a screen. When you leave the middle of one,
+  the game carries on in the next at the same spot, and the screen does not change. It plays as one open
+  world. A test checks that the view is tile for tile the same at every change.
+- **How big.** About 2,950 tiles from west to east: roughly eight minutes at a walk, five at a run, and
+  about half an hour to walk right round the shore. One number in `world.js` (`K`) sets this.
+- **Getting there.** Walk west along the hand-made beach. You come out on the south shore by a signpost;
+  the track beside it leads back to camp.
+- **ISLAND MAP** in the menu shows the chart, where camp is and where you are. Parts of the island have
+  names that show as you cross into them.
+- Palms out there give coconuts, bamboo gives canes, and the backpack can be set down anywhere. All of it
+  is remembered by its place on the whole island.
+
+Not built yet: the crew view does not reach the big island (it still shows the four hand-made rooms; a
+player out there is listed as "out on the big island"). No other players out there. No swimming, so the
+small islands off the coast cannot be reached. Huts cannot be entered. Nothing is hidden out there yet.
+
+*(Claude's notes)* This settles "Map size and scale" below in favour of a big open island. The natural
+next steps: the crew's map should become this chart, zoomable down to the tiles, so production can hide
+things anywhere; camp should sit on the island itself, not in a separate set of rooms; and set pieces
+(tribal council, a challenge field) can be hand-made rooms placed on the chart.
+
 ## How people move (Tom asked what is standard, 2026-11-30)
 
 What games like this do, simplest first:
@@ -546,5 +580,9 @@ works as a piece by itself.
   a catalog of things to place, prizes hidden inside them, a list of what is hidden, everybody's place and
   movement, the mats), wired to the game inside one browser. Sleeping mats: laid where you like in camp,
   and you wake on yours. Crossing devices needs a server and is not built.
+- 2026-11-30: Sketch 4 (Tom): a pixel map of a real island in Fiji is the core inspiration for the map. The
+  world is open, big and made for exploring, paced so that distance takes real time, and still built from
+  rooms. Built as a chart in text plus an island grown from it, in overlapping rooms so that no room change
+  is ever seen. The crew view does not cover it yet.
 - 2026-11-30: The game and the crew view go on one page (Tom): it is the demo to win over a host, so it
   must show the whole system from the host's seat with one link. The game alone is still `survivor.html`.
