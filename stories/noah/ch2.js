@@ -190,8 +190,9 @@
   });
 
   /* ---------------- the wood: axe, whetstone, trees, oxen ---------------- */
-  /* A sharp axe fells a tree in two blows, a dull one in four. Six blows and the edge is gone.
+  /* A sharp axe fells a tree in two blows, a dull one in four. The edge lasts EDGE blows: five trees (Tom).
      Nothing stops Noah working with a dull axe: sharpening is quicker, never a wall. */
+  const EDGE = 10;                                                         // sharp blows per whetting
   const chops = {};                                                        // blows landed on each standing tree
   let prompt = null;                                                       // words shown while a small job waits for {A}
   const facing = () => { const P = G.player, d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[P.dir]; return { x: P.tx + d[0], y: P.ty + d[1] }; };
@@ -203,7 +204,7 @@
       await say('A flat whetstone, worn hollow in the middle.');
       return;
     }
-    if (f.edge >= 6) {
+    if (f.edge >= EDGE) {
       await say('The edge is keen already.');
       return;
     }
@@ -213,7 +214,7 @@
       G.audio.sfx('rustle'); prompt = 'SHHK!'; await G.wait(10);
     }
     prompt = null;
-    f.edge = 6;
+    f.edge = EDGE;
     G.audio.sfx('heal');
     if (!f.honed) {
       f.honed = true;
