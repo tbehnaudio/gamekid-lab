@@ -120,7 +120,7 @@
   let M = null;                                              // the boxed menu on screen right now (G.boxMenu)
   let down = null;
   const toGame = e => { const cv = document.getElementById('screen'), r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * G.W / r.width, (e.clientY - r.top) * G.H / r.height]; };
-  const ROW = 10, MTOP = 15, MROWS = 11;
+  const ROW = 10, MTOP = 15, MROWS = 11, SROWS = 7;               // SROWS: rows left when the sprite strip is showing
   const rowTop = (m, i) => { let y = MTOP + 2; for (let j = m.top; j < i; j++) y += m.items[j] === '-' ? 6 : ROW; return y; };
   const rowAtY = (m, y) => { let yy = MTOP + 2; for (let j = m.top; j < m.items.length; j++) { const h = m.items[j] === '-' ? 6 : ROW; if (y >= yy && y < yy + h) return m.items[j] === '-' ? -1 : j; yy += h; if (yy > MTOP + MROWS * ROW) break; } return -1; };
   (function () {
@@ -130,13 +130,13 @@
     cv.addEventListener('pointermove', e => {
       if (!down || !M) return; const [, y] = toGame(e);
       if (Math.abs(y - down.y) > 4) down.moved = true;
-      if (down.moved) M.top = Math.max(0, Math.min(Math.max(0, M.items.length - MROWS), down.top - Math.round((y - down.y) / ROW)));
+      if (down.moved) M.top = Math.max(0, Math.min(Math.max(0, M.items.length - M.rows), down.top - Math.round((y - down.y) / ROW)));
     }, true);
-    cv.addEventListener('wheel', e => { if (!M) return; e.preventDefault(); M.top = Math.max(0, Math.min(Math.max(0, M.items.length - MROWS), M.top + (e.deltaY > 0 ? 1 : -1))); }, { capture: true, passive: false });
+    cv.addEventListener('wheel', e => { if (!M) return; e.preventDefault(); M.top = Math.max(0, Math.min(Math.max(0, M.items.length - M.rows), M.top + (e.deltaY > 0 ? 1 : -1))); }, { capture: true, passive: false });
     const up = e => {
       if (!grab(e)) { down = null; return; }
       const [x, y] = toGame(e), d = down; down = null; if (!d) return;
-      if (M) { if (!d.moved) { const i = rowAtY(M, y); if (i >= 0 && y < 130) { M.idx = i; M.pick = i; } } return; }
+      if (M) { if (!d.moved) { const i = rowAtY(M, y); if (i >= 0 && y < MTOP + M.rows * ROW + 2) { M.idx = i; M.pick = i; } } return; }
       const hit = (T.btnRects || []).findIndex(b => x >= b[0] && x <= b[0] + b[2] && y >= b[1] && y <= b[1] + b[3]);
       if (hit >= 0) { T.focus = hit; T.pick = hit; return; }
       if (T.edit && inp) {
@@ -195,27 +195,45 @@
     if (!M) return;
     G.rect(0, 0, 160, 144, C.LV);
     G.rect(0, 0, 160, 11, C.IN); G.text(M.title.slice(0, 26), 3, 2, C.CR);
-    G.rect(0, MTOP, 160, MROWS * ROW + 4, 3); G.rect(2, MTOP + 2, 156, MROWS * ROW, 2); G.rect(3, MTOP + 3, 154, MROWS * ROW - 2, 3);
-    if (M.idx < M.top) M.top = M.idx; else { let used = 0; for (let j = M.top; j <= M.idx; j++) used++; if (used > MROWS) M.top = M.idx - MROWS + 1; }
+    const R = M.rows;
+    G.rect(0, MTOP, 160, R * ROW + 4, 3); G.rect(2, MTOP + 2, 156, R * ROW, 2); G.rect(3, MTOP + 3, 154, R * ROW - 2, 3);
+    if (M.idx < M.top) M.top = M.idx; else { let used = 0; for (let j = M.top; j <= M.idx; j++) used++; if (used > R) M.top = M.idx - R + 1; }
     let y = MTOP + 2;
-    for (let i = M.top; i < M.items.length && y < MTOP + MROWS * ROW; i++) {
+    for (let i = M.top; i < M.items.length && y < MTOP + R * ROW; i++) {
       const it = M.items[i];
       if (it === '-') { G.rect(10, y + 2, 140, 1, C.PW); y += 6; continue; }
       const on = i === M.idx, parts = String(it).split('\t'), lab = parts[0], val = parts[1] || '';
+      const tint = M.tint && M.tint(i);
+      if (tint) G.rect(8, y, 146, ROW - 1, tint);
       if (on) { G.rect(4, y + 1, 1, 7, C.AM); G.rect(5, y + 2, 1, 5, C.AM); G.rect(6, y + 3, 1, 3, C.AM); }
-      G.text(lab.slice(0, 24), 10, y, on ? C.AM : C.CR);
+      G.text(lab.slice(0, 24), 10, y, tint ? (on ? C.RB : C.IN) : on ? C.AM : C.CR);
       if (val) { const room = Math.max(0, 24 - lab.length - 2); const v = val.slice(0, room); G.text(v, 150 - v.length * 6, y, on ? C.AM : C.PW); }
       y += ROW;
     }
     if (M.top > 0) { G.rect(154, MTOP + 4, 1, 1, C.AM); G.rect(153, MTOP + 5, 3, 1, C.AM); G.rect(152, MTOP + 6, 5, 1, C.AM); }
-    if (rowAtY(M, MTOP + MROWS * ROW - 1) >= 0 && M.items.slice(M.top).length > MROWS) arrowAt(152, MTOP + MROWS * ROW - 4, C.AM);
+    if (rowAtY(M, MTOP + R * ROW - 1) >= 0 && M.items.slice(M.top).length > R) arrowAt(152, MTOP + R * ROW - 4, C.AM);
+    if (M.strip) drawStrip(M.strip(M.idx), MTOP + R * ROW + 3);
     if (M.hint) G.text(M.hint.slice(0, 26), 3, 133, C.IN);
+  };
+  /* the sprite strip under the list: who this scene is about. cells: [{ pic (canvas), label }], more: extra speakers not shown, none: text when there is nothing to show */
+  const drawStrip = (st, y0) => {
+    G.rect(2, y0, 156, 131 - y0, 3); G.rect(3, y0 + 1, 154, 129 - y0, 2);
+    if (!st || st.blank) return;
+    const cells = st.cells || [];
+    if (!cells.length) { G.text('NO SPRITE FOUND', 8, y0 + 8, C.PW); G.text('SET ONE IN THE LABELS FILE', 8, y0 + 17, C.PW); return; }
+    cells.slice(0, 4).forEach((c, k) => {
+      const cx = 5 + k * 37, box = 32;
+      G.rect(cx, y0 + 2, box, box, 0);
+      if (c.pic) { const z = Math.min(box / c.pic.width, box / c.pic.height), n = z >= 2 ? 2 : z >= 1 ? 1 : z, w = Math.max(1, Math.round(c.pic.width * n)), h = Math.max(1, Math.round(c.pic.height * n)); const was = G.ctx.imageSmoothingEnabled; G.ctx.imageSmoothingEnabled = false; G.ctx.drawImage(c.pic, cx + ((box - w) >> 1), y0 + 2 + ((box - h) >> 1), w, h); G.ctx.imageSmoothingEnabled = was; }
+      if (c.label) G.text(c.label.slice(0, 6), cx + 16 - Math.min(6, c.label.length) * 3, y0 + 2 + box + 1, C.CR);
+    });
+    if (st.more > 0) G.text('+' + st.more, 150 - String(st.more).length * 6, y0 + 14, C.AM);
   };
   G.overlays.push(drawMenu);
   G.boxMenu = async function (items, o) {
     o = o || {};
     const first = i => { while (i < items.length && items[i] === '-') i++; return i; };
-    const m = M = { items: items.slice(), idx: first(o.idx || 0), top: 0, title: o.title || '', pick: null, hint: o.hint || '' };
+    const m = M = { items: items.slice(), idx: first(o.idx || 0), top: 0, title: o.title || '', pick: null, hint: o.hint || '', strip: o.strip || null, tint: o.tint || null, rows: o.strip ? SROWS : MROWS };
     G.input.clear(); let result;
     const step = d => { let i = m.idx; do { i = (i + d + m.items.length) % m.items.length; } while (m.items[i] === '-'); m.idx = i; };
     while (result === undefined) {
@@ -316,7 +334,7 @@
         if (!sc) {
           const lab = (labels.scenes || {})[sk] || {}, npc = talkOf[fname], ed = get(sid, 'dlabel/' + G.lineId(sk));
           const mine = ed ? ed.split('|') : null;
-          sc = { key: sk, hash: G.lineId(sk), fn: fname, lines: [], chapter: lab.chapter || 0,
+          sc = { key: sk, hash: G.lineId(sk), fn: fname, lines: [], chapter: lab.chapter || 0, labeled: !!(mine || lab.name != null), explicit: [].concat(lab.sprites || lab.sprite || []),
             name: (mine && mine[0]) || lab.name || (npc ? npc.toUpperCase() : pretty(fname.replace(/^file:/, '').replace(/^story_/, ''))),
             event: mine ? mine[1] : (lab.event != null ? lab.event : (cond ? brief(cond) : npc ? 'TALK' : '')) };
           by.set(sk, sc); scenes.push(sc);
@@ -324,9 +342,48 @@
         sc.lines.push({ id, text });
       }
     });
-    return (cache[sid] = { scenes, chapters: labels.chapters && labels.chapters.length ? labels.chapters : ['CHAPTER 1'] });
+    return (cache[sid] = { scenes, talkOf, chapters: labels.chapters && labels.chapters.length ? labels.chapters : ['CHAPTER 1'] });
+  }
+  /* ---- who a scene is about: the story's own page gives the characters and tiles (the painter loads it the same way) ---- */
+  const frameOf = async sid => {
+    const api = E().api, st = api && api.stories.find(x => x.id === sid); if (!st) return null;
+    try { if (!(await api.waitCat(api.stories.indexOf(st))) || !st.win || !st.win.G) return null; } catch (e) { return null; }
+    return st.win.G;
+  };
+  /* -> { cells: [{ pic, label }], words: [the words of the scene's name that are speakers] } */
+  function subjectsOf(fw, data, sc) {
+    const cells = [], words = new Set(), seen = new Set();
+    const defs = fw.NPC_DEFS || [], sty = fw.STYLES || {};
+    const person = id => {
+      const d = defs.find(x => x.id === id), st = d ? sty[d.style] : sty[id]; if (!st) return null;
+      try { return fw.sprite(st, 'down', 0); } catch (e) { return null; }
+    };
+    const add = (pic, label, word) => { const k = (label || '') + (label ? '' : cells.length); if (seen.has(k)) return; seen.add(k); cells.push({ pic, label: label || '' }); if (word) words.add(word.toUpperCase()); };
+    let maps = null; try { maps = fw.buildMaps(); } catch (e) { /* no maps: no object pictures */ }
+    const tileAt = (map, x, y) => { const ch = maps && maps[map] && maps[map].t[y] && maps[map].t[y][x]; return ch != null && fw.tiles ? fw.tiles[ch] : null; };
+    sc.explicit.forEach(t => {                                  // dialog_labels.json "sprites": ["atticus", "tile:house:1,1", "tile:h"]
+      let m;
+      if ((m = /^tile:(\w+):(\d+),(\d+)$/.exec(t))) add(tileAt(m[1], +m[2], +m[3]), '');
+      else if ((m = /^tile:(.+)$/.exec(t))) add(fw.tiles && fw.tiles[m[1]], '');
+      else add(person(String(t).toLowerCase()), String(t).toUpperCase().replace(/^NPC:|^STYLE:/, ''), String(t));
+    });
+    const o = /^obj:(\w+) (\d+),(\d+)$/.exec(sc.fn);
+    if (o) { const d = defs.find(x => x.map === o[1] && x.x === +o[2] && x.y === +o[3]); add(d ? person(d.id) : tileAt(o[1], +o[2], +o[3]), d ? d.id.toUpperCase() : ''); }
+    const npc = data.talkOf && data.talkOf[sc.fn]; if (npc) add(person(npc), npc.toUpperCase(), npc);
+    String(sc.name).split(/[^A-Za-z]+/).forEach(w => { if (w.length > 1 && (defs.some(d => d.id === w.toLowerCase()) || sty[w.toLowerCase()])) add(person(w.toLowerCase()), w.toUpperCase(), w); });
+    return { cells: cells.filter(c => c.pic), words };
+  }
+  /* the list shows the speakers' names as initials: ATTICUS AFTER GOAL -> A. AFTER GOAL, SCOUT AND CAL SUPPER -> S. + C. SUPPER */
+  function shortName(sc) {
+    const w = sc.subj ? sc.subj.words : null; if (!w || !w.size) return sc.name;
+    const parts = sc.name.split(' ').filter(t => !/^(AND|&|\+)$/i.test(t));
+    if (parts.length < 2 || parts.every(t => /^([A-Za-z]+)('S)?$/.test(t) && w.has(/^([A-Za-z]+)/.exec(t)[1].toUpperCase())) && parts.length === 1) return sc.name;      // a name on its own stays whole
+    const out = sc.name.split(' ').map(t => { const m = /^([A-Za-z]+)('S)?$/.exec(t); return m && w.has(m[1].toUpperCase()) ? m[1][0].toUpperCase() + '.' + (m[2] || '') : t; });
+    for (let i = 1; i < out.length - 1; i++) if (/^(AND|&)$/i.test(out[i]) && /\.$/.test(out[i - 1]) && /^[A-Z]\./.test(out[i + 1])) out[i] = '+';
+    return out.join(' ');
   }
   const label = sc => sc.name + (sc.event ? ' *' + sc.event : '');
+  const listLabel = sc => (sc.labeled ? '' : '? ') + shortName(sc) + (sc.event ? ' *' + sc.event : '');
   const editedText = (sid, l) => get(sid, 'say/' + l.id);
   const editCount = sid => Object.keys(G.DRAWN).filter(k => k.indexOf('story/' + sid + '/say/') === 0).length;
 
@@ -372,6 +429,7 @@
       const pages = G.STORY_PAGES; let si = Math.max(0, pages.findIndex(p => p[0] === start)), ch = 0, find = '', idx = 3;
       G.toast('READING THE STORIES');
       const datas = await Promise.all(pages.map(p => scan(p).catch(() => ({ scenes: [], chapters: ['CHAPTER 1'], failed: true }))));
+      await Promise.all(pages.map(async (p, k) => { const fw = await frameOf(p[0]); datas[k].scenes.forEach(sc => { try { sc.subj = fw ? subjectsOf(fw, datas[k], sc) : null; } catch (e) { sc.subj = null; } }); }));
       const nameOf = p => get(p[0], 'name') || p[2];
       const view = () => {
         const d = datas[si], scenes = d.scenes.filter(sc => sc.chapter === ch && (!find || sc.lines.some(l => (editedText(pages[si][0], l) || l.text).toLowerCase().indexOf(find) >= 0)));
@@ -380,10 +438,13 @@
       const rows = () => {
         const { d, scenes } = view();
         return ['< ' + nameOf(pages[si]).slice(0, 19) + ' >', '< ' + String(d.chapters[ch] || 'CHAPTER').slice(0, 19) + ' >', 'FIND: ' + (find || 'ALL')]
-          .concat(scenes.length ? scenes.map(label) : [d.failed ? '(CANNOT READ THIS STORY)' : '(NO DIALOGUE HERE)'], '-', 'BACK');
+          .concat(scenes.length ? scenes.map(listLabel) : [d.failed ? '(CANNOT READ THIS STORY)' : '(NO DIALOGUE HERE)'], '-', 'BACK');
       };
       while (true) {
+        const sceneAt = n => { const sc = view().scenes[n - 3]; return sc || null; };
         const i = await G.boxMenu(rows(), { title: 'DIALOG', idx, hint: 'LEFT/RIGHT: STORY, CHAPTER',
+          strip: n => { const sc = sceneAt(n); return sc ? { cells: sc.subj ? sc.subj.cells : [], more: sc.subj ? Math.max(0, sc.subj.cells.length - 4) : 0 } : { blank: true }; },
+          tint: n => { const sc = sceneAt(n); return sc && !sc.labeled ? C.RO : null; },
           side: (n, dir) => {
             if (n === 0) { si = (si + pages.length + dir) % pages.length; ch = 0; idx = 0; return rows(); }
             if (n === 1) { const k = datas[si].chapters.length; ch = (ch + k + dir) % k; return rows(); }
