@@ -4,13 +4,13 @@
 "not_placed": [
 "Exile (Survivor 50 and 51 both had one; where is not said)",
 "The journey islands of the last few seasons",
-"Where the Sanctuary is",
 "Where on each camp beach the shelter stood (pictures are too soft to show it)",
 "The fence line on Mana",
 "How far from camp a player may really walk",
 "Sizes of the Tribal Council clearing and of each challenge arena"
 ],
 "sources": {
+"gmaps": "Google Maps: its place pins and its satellite picture, looked at 2026-12-01",
 "msaf2023": "Fiji Times, maritime notice 2023",
 "msaf2024": "Fiji Times, maritime notice 2024",
 "msaf2025": "Fiji Times, maritime notice 2025",
@@ -42,7 +42,7 @@
 "name": "North-east beach camp",
 "kind": "camp",
 "trust": "official",
-"why": "The maritime notices close Tavua's north-east to south-east side for the shoot. Survivor 50: Cila was on the north-east beach.",
+"why": "The maritime notices close Tavua's north-east to south-east side for the shoot. A location guide pins Survivor 50's Cila camp on this beach, at the foot of the mapped pier. Google's picture shows the pier line and woods behind the beach.",
 "edge": "Shore: OpenStreetMap. Ends of the beach: seen in the picture; the curved beach is 472 m long. Depth behind the beach (95 m): a working number.",
 "play": "Tribe lives here. Shelter, fire, well, tree mail. The edge of this patch is as far as a player may walk.",
 "sources": [
@@ -317,8 +317,8 @@
 "name": "South-east beach camp",
 "kind": "camp",
 "trust": "official",
-"why": "Same notices. Survivor 50: Kalo was on the south-east shore.",
-"edge": "Shore: OpenStreetMap. Ends of the beach: seen in the picture; the beach is 720 m long. Depth behind the beach (95 m): a working number.",
+"why": "Same notices. Google Maps has a \"Survivor Camp Area\" pin here. The picture shows the only woods on this shore right behind the pin, and a pier line in the water.",
+"edge": "Shore: OpenStreetMap. Ends of the beach: the wooded stretch, 378 m of a 720 m beach, seen in Google's picture. Depth behind the beach (95 m): a working number.",
 "play": "Tribe lives here. Shelter, fire, well, tree mail. The edge of this patch is as far as a player may walk.",
 "sources": [
 "msaf2024",
@@ -326,107 +326,83 @@
 "atlas"
 ],
 "at": [
-177.09828,
--17.62054
+177.09682,
+-17.62271
 ],
 "size_m": [
-477,
-770
+348,
+487
 ],
-"area_m2": 89254,
-"perimeter_m": 1867,
+"area_m2": 55037,
+"perimeter_m": 1247,
 "shape": [
 [
-177.10014,
--17.61836
+177.09865,
+-17.62089
 ],
 [
-177.10001,
--17.61895
+177.09778,
+-17.62209
 ],
 [
-177.09964,
--17.61952
+177.09675,
+-17.62383
 ],
 [
-177.09777,
--17.6221
+177.09666,
+-17.62388
 ],
 [
-177.09665,
--17.62399
-],
-[
-177.09656,
--17.62404
-],
-[
-177.09646,
--17.62402
+177.09657,
+-17.62386
 ],
 [
 177.09626,
 -17.62426
 ],
 [
-177.09608,
--17.62439
+177.09605,
+-17.6244
 ],
 [
-177.09586,
--17.62448
-],
-[
-177.0957,
--17.62423
-],
-[
-177.09565,
--17.62398
-],
-[
-177.09567,
--17.62373
+177.09584,
+-17.62414
 ],
 [
 177.09576,
--17.62349
+-17.6239
 ],
 [
-177.09692,
--17.62155
+177.09575,
+-17.62365
 ],
 [
-177.09908,
--17.61853
+177.09586,
+-17.62333
 ],
 [
-177.09916,
--17.61811
+177.09689,
+-17.62159
 ],
 [
-177.09939,
--17.61789
+177.09784,
+-17.62029
 ],
 [
-177.09951,
--17.61766
+177.09819,
+-17.62005
 ],
 [
-177.09979,
--17.61754
+177.09863,
+-17.62
 ],
 [
-177.09997,
--17.61751
+177.09903,
+-17.62015
 ],
 [
-177.10001,
--17.61824
-],
-[
-177.1001,
--17.61828
+177.0986,
+-17.62075
 ]
 ]
 },
@@ -452,7 +428,7 @@
 195,
 228
 ],
-"area_m2": 25591,
+"area_m2": 25590,
 "perimeter_m": 646,
 "shape": [
 [
@@ -563,6 +539,189 @@
 [
 177.09784,
 -17.62168
+]
+]
+},
+{
+"id": "tavua_s_camp",
+"island": "tavua",
+"name": "South beach camp",
+"kind": "camp",
+"trust": "mapped",
+"why": "Google Maps has a \"Survivor Camp Area 3\" pin here, and the location guide uses that pin for Survivor 50's Kalo camp (its words say \"south-eastern shore\"). Thick forest behind, as described. Not on the side the maritime notices name.",
+"edge": "Shore: OpenStreetMap. Ends of the beach: seen in Google's picture; 482 m of a beach about 880 m long. Depth behind the beach (95 m): a working number.",
+"play": "Tribe lives here. Shelter, fire, well, tree mail. The edge of this patch is as far as a player may walk.",
+"sources": [
+"gmaps",
+"atlas"
+],
+"at": [
+177.09079,
+-17.6238
+],
+"size_m": [
+623,
+338
+],
+"area_m2": 69437,
+"perimeter_m": 1527,
+"shape": [
+[
+177.09195,
+-17.62482
+],
+[
+177.09129,
+-17.62449
+],
+[
+177.09011,
+-17.62402
+],
+[
+177.08803,
+-17.62332
+],
+[
+177.08796,
+-17.62326
+],
+[
+177.08796,
+-17.62316
+],
+[
+177.08765,
+-17.62306
+],
+[
+177.08728,
+-17.62282
+],
+[
+177.08747,
+-17.62257
+],
+[
+177.08769,
+-17.62243
+],
+[
+177.08794,
+-17.62236
+],
+[
+177.08821,
+-17.62235
+],
+[
+177.0905,
+-17.62311
+],
+[
+177.0917,
+-17.62359
+],
+[
+177.09268,
+-17.6241
+],
+[
+177.09292,
+-17.62432
+],
+[
+177.09307,
+-17.62453
+],
+[
+177.09315,
+-17.62485
+],
+[
+177.09312,
+-17.6251
+],
+[
+177.09297,
+-17.6254
+],
+[
+177.0926,
+-17.62532
+],
+[
+177.09223,
+-17.62541
+],
+[
+177.09213,
+-17.62534
+],
+[
+177.09231,
+-17.625
+],
+[
+177.0922,
+-17.625
+]
+]
+},
+{
+"id": "tavua_s_clearing",
+"island": "tavua",
+"name": "South beach: clearing in the forest",
+"kind": "crew",
+"trust": "seen",
+"why": "A cut clearing about 58 m by 44 m in the forest, 130 m behind the south beach. What it is for is not known; a camera camp or a helicopter pad would fit.",
+"edge": "Seen in Google's picture. Drawn as a 38 m circle.",
+"play": "Off limits to players.",
+"sources": [
+"gmaps"
+],
+"at": [
+177.08916,
+-17.62137
+],
+"size_m": [
+76,
+76
+],
+"area_m2": 4084,
+"perimeter_m": 233,
+"shape": [
+[
+177.08952,
+-17.62149
+],
+[
+177.08941,
+-17.62173
+],
+[
+177.08916,
+-17.62183
+],
+[
+177.08891,
+-17.62173
+],
+[
+177.0888,
+-17.62149
+],
+[
+177.08891,
+-17.62125
+],
+[
+177.08916,
+-17.62115
+],
+[
+177.08941,
+-17.62125
 ]
 ]
 },
@@ -775,7 +934,7 @@
 "name": "South-west beach camp",
 "kind": "camp",
 "trust": "fan-located",
-"why": "Survivor 50: Vatu. Season 39: Lairo. Season 38: Manu. The long beach facing the reef flat, between two mapped rock points.",
+"why": "Survivor 50: Vatu (a location guide pins it at the west corner of this beach). Season 39: Lairo. Season 38: Manu. The long beach facing the reef flat, between two mapped rock points.",
 "edge": "Shore: satellite trace. Ends of the beach: mapped beach, 436 m by 227 m, 13,700 sq m of sand. Depth behind the beach (95 m): a working number.",
 "play": "Tribe lives here. Shelter, fire, well, tree mail. The edge of this patch is as far as a player may walk.",
 "sources": [
@@ -1242,7 +1401,7 @@
 "name": "Long east beach",
 "kind": "twist",
 "trust": "official",
-"why": "The 2024 maritime notice closes Monu's east side. Survivor 50 played a game on Monu, on the side facing Yanuya. Rumour: Ghost Island was on Monu.",
+"why": "The 2024 maritime notice closes Monu's east side. A location guide pins Survivor 50's day-four game on this beach. Rumour: Ghost Island was on Monu.",
 "edge": "Shore from the map; ends seen in the picture; 70 m deep is a working number.",
 "play": "A journey or twist island. A one-off challenge beach.",
 "sources": [
@@ -1356,6 +1515,112 @@
 [
 177.04489,
 -17.59722
+]
+]
+},
+{
+"id": "monu_sw_camp",
+"island": "monu",
+"name": "South-west beach camp",
+"kind": "camp",
+"trust": "mapped",
+"why": "Google Maps has a \"Survivor Camp Area 2\" pin here. A fan who circled Monu thought its southern beaches could be camps. Which seasons is not known.",
+"edge": "Shore: OpenStreetMap. Ends of the beach: seen in Google's picture, about 355 m, steep forest behind. Depth behind the beach (70 m): a working number.",
+"play": "Tribe lives here. Shelter, fire, well, tree mail. The edge of this patch is as far as a player may walk.",
+"sources": [
+"gmaps",
+"purplerock"
+],
+"at": [
+177.03892,
+-17.59797
+],
+"size_m": [
+270,
+449
+],
+"area_m2": 39449,
+"perimeter_m": 1102,
+"shape": [
+[
+177.03894,
+-17.59902
+],
+[
+177.03827,
+-17.59753
+],
+[
+177.03749,
+-17.59621
+],
+[
+177.03748,
+-17.59613
+],
+[
+177.03752,
+-17.59606
+],
+[
+177.03717,
+-17.59568
+],
+[
+177.03736,
+-17.59557
+],
+[
+177.03761,
+-17.59552
+],
+[
+177.03786,
+-17.59557
+],
+[
+177.03807,
+-17.59571
+],
+[
+177.03828,
+-17.59597
+],
+[
+177.03897,
+-17.59718
+],
+[
+177.03958,
+-17.59842
+],
+[
+177.03972,
+-17.59898
+],
+[
+177.03969,
+-17.59916
+],
+[
+177.0396,
+-17.59933
+],
+[
+177.03941,
+-17.5995
+],
+[
+177.03916,
+-17.59959
+],
+[
+177.03896,
+-17.59934
+],
+[
+177.03903,
+-17.59908
 ]
 ]
 },
@@ -1782,7 +2047,7 @@
 "name": "Yadua: the sand spit",
 "kind": "marooning",
 "trust": "reported",
-"why": "A location guide says Survivor 50's landing and several games were on a white triangle of sand on Yadua. Another report has the first scene at Monuriki. Not settled.",
+"why": "A location guide says Survivor 50's landing and several games were on a white triangle of sand on Yadua. Its map pin is this Yadua. Another report has the first scene at Monuriki. Not settled.",
 "edge": "Seen in the picture at the south-west corner. Drawn as a 75 m circle on the shore.",
 "play": "A second marooning beach.",
 "sources": [
@@ -1947,7 +2212,7 @@
 "name": "The closed east side",
 "kind": "closed",
 "trust": "reported",
-"why": "Shut to everyone while the show shoots (a local guide). A visitor found a padlocked gate and barbed wire across the path in. The mapped open grassland (37 hectares) starts within about 100 m of this line.",
+"why": "Shut to everyone while the show shoots (a local guide). The west end has sets too, and the resort is booked out, so in practice the whole island is the show's. A visitor found a padlocked gate and barbed wire across the path in. The mapped open grassland (37 hectares) starts within about 100 m of this line.",
 "edge": "The line is from Tom's map. The real fence line is not published.",
 "play": "Players only come here by boat, for a challenge or Tribal.",
 "sources": [
@@ -2206,181 +2471,323 @@
 ]
 },
 {
-"id": "mana_tribal",
+"id": "mana_tribal_west",
 "island": "mana",
-"name": "Tribal Council (south-east end)",
+"name": "Tribal Council (west end)",
 "kind": "tribal",
-"trust": "mapped",
-"why": "Google Maps has a \"Survivor Tribal Council\" pin; three hotel distances to it put the pin on the east shore here, give or take 150 m. A guide says it is a round clearing near the sea; the picture shows two cleared plots inside this circle. A local guide (2019) said the tip. The press tent was a two-minute walk away.",
-"edge": "A 110 m circle round the pin and the two cleared plots. The clearing itself is smaller; no size is published.",
+"trust": "seen",
+"why": "Google Maps has \"Survivor Tribal Council\" and \"Survivor Tribal Set\" pins here. Google's picture shows a structure in the trees with curved boardwalks running up from the beach, just north of the chapel. A visitor found the clearing by the church.",
+"edge": "The structure and its walkways cover about 70 m by 85 m in the picture. Drawn as a 55 m circle.",
 "play": "Tribal Council.",
 "sources": [
-"tripcom",
-"atlas",
-"purplerock",
-"tvinsider",
+"gmaps",
 "liebke2"
 ],
 "at": [
-177.11722,
--17.67954
+177.09482,
+-17.67235
 ],
 "size_m": [
-201,
-220
+110,
+110
 ],
-"area_m2": 35297,
-"perimeter_m": 677,
+"area_m2": 9261,
+"perimeter_m": 343,
 "shape": [
 [
-177.11808,
--17.68026
+177.09534,
+-17.67238
 ],
 [
-177.11776,
--17.68049
+177.09528,
+-17.67257
 ],
 [
-177.11737,
--17.68059
+177.09516,
+-17.67272
 ],
 [
-177.11697,
--17.68054
+177.09499,
+-17.67282
 ],
 [
-177.11662,
--17.68035
+177.09479,
+-17.67285
 ],
 [
-177.11637,
--17.68004
+177.09459,
+-17.6728
 ],
 [
-177.11627,
--17.67967
+177.09443,
+-17.67268
 ],
 [
-177.11632,
--17.67928
+177.09433,
+-17.67251
 ],
 [
-177.11652,
--17.67894
+177.0943,
+-17.67232
 ],
 [
-177.11684,
--17.67871
+177.09436,
+-17.67213
 ],
 [
-177.11723,
--17.67861
+177.09448,
+-17.67198
 ],
 [
-177.11763,
--17.67866
+177.09465,
+-17.67188
 ],
 [
-177.11798,
--17.67885
+177.09485,
+-17.67185
 ],
 [
-177.11812,
--17.67899
+177.09505,
+-17.6719
 ],
 [
-177.11816,
--17.67941
+177.09521,
+-17.67202
+],
+[
+177.09531,
+-17.67219
 ]
 ]
 },
 {
-"id": "mana_tribal_alt",
+"id": "mana_tribal",
 "island": "mana",
-"name": "Tribal Council (east point, other years)",
+"name": "Round clearing (south-east end)",
 "kind": "tribal",
-"trust": "fan-located",
-"why": "A local guide (2019): built at one tip one year and the other point the next. The spot is from Tom's map.",
-"edge": "A 90 m circle. Soft.",
-"play": "Spare set: a second Tribal, or the final Tribal.",
+"trust": "mapped",
+"why": "A round bare clearing about 55 m across, beside the east beach. Google's pin calls it \"Survivor Challenge\"; a location guide says it is the Survivor 50 Tribal Council. A local guide (2019) said Tribal moved between the tips of this end.",
+"edge": "Seen in Google's picture. Drawn as a 42 m circle.",
+"play": "A second Tribal, the final Tribal, or a challenge ring.",
 "sources": [
+"gmaps",
+"atlas",
 "purplerock"
 ],
 "at": [
-177.11643,
--17.67747
+177.11722,
+-17.67879
 ],
 "size_m": [
-172,
-166
+84,
+84
 ],
-"area_m2": 17330,
-"perimeter_m": 507,
+"area_m2": 5400,
+"perimeter_m": 262,
 "shape": [
 [
-177.11738,
--17.67772
+177.11762,
+-17.67881
 ],
 [
-177.11716,
--17.67801
+177.11758,
+-17.67896
 ],
 [
-177.11687,
--17.67817
+177.11748,
+-17.67908
 ],
 [
-177.11654,
--17.67821
+177.11735,
+-17.67915
 ],
 [
-177.11622,
--17.67813
+177.11719,
+-17.67917
 ],
 [
-177.11596,
--17.67794
+177.11704,
+-17.67913
 ],
 [
-177.1158,
--17.67766
+177.11692,
+-17.67904
 ],
 [
-177.11575,
--17.67735
+177.11685,
+-17.67891
 ],
 [
-177.11584,
--17.67704
+177.11682,
+-17.67877
 ],
 [
-177.11596,
--17.67686
+177.11686,
+-17.67862
 ],
 [
-177.11616,
--17.67671
+177.11696,
+-17.6785
+],
+[
+177.11709,
+-17.67843
 ],
 [
 177.11725,
--17.67759
+-17.67841
+],
+[
+177.1174,
+-17.67845
+],
+[
+177.11752,
+-17.67854
+],
+[
+177.11759,
+-17.67867
+]
+]
+},
+{
+"id": "mana_pad_a",
+"island": "mana",
+"name": "Challenge pad A",
+"kind": "arena",
+"trust": "seen",
+"why": "A built rectangle about 35 m by 65 m at the south-east end, seen in Google's picture.",
+"edge": "Seen. Drawn 47 m by 71 m.",
+"play": "A challenge arena.",
+"sources": [
+"gmaps"
+],
+"at": [
+177.11582,
+-17.68034
+],
+"size_m": [
+47,
+71
+],
+"area_m2": 3304,
+"perimeter_m": 235,
+"shape": [
+[
+177.1156,
+-17.68066
+],
+[
+177.1156,
+-17.68002
+],
+[
+177.11604,
+-17.68002
+],
+[
+177.11604,
+-17.68066
+]
+]
+},
+{
+"id": "mana_pad_b",
+"island": "mana",
+"name": "Challenge pad B",
+"kind": "arena",
+"trust": "seen",
+"why": "A built rectangle about 35 m by 65 m at the south-east end, seen in Google's picture.",
+"edge": "Seen. Drawn 47 m by 71 m.",
+"play": "A challenge arena.",
+"sources": [
+"gmaps"
+],
+"at": [
+177.11743,
+-17.68038
+],
+"size_m": [
+47,
+71
+],
+"area_m2": 3304,
+"perimeter_m": 235,
+"shape": [
+[
+177.11721,
+-17.6807
+],
+[
+177.11721,
+-17.68006
+],
+[
+177.11765,
+-17.68006
+],
+[
+177.11765,
+-17.6807
+]
+]
+},
+{
+"id": "mana_pad_c",
+"island": "mana",
+"name": "Challenge pad C",
+"kind": "arena",
+"trust": "seen",
+"why": "A built rectangle about 35 m by 65 m at the south-east end, seen in Google's picture. Google's \"Survivor Mamanuca Challenge Arena\" pin is 40 m away.",
+"edge": "Seen. Drawn 47 m by 71 m.",
+"play": "A challenge arena.",
+"sources": [
+"gmaps"
+],
+"at": [
+177.11438,
+-17.67928
+],
+"size_m": [
+47,
+71
+],
+"area_m2": 3265,
+"perimeter_m": 233,
+"shape": [
+[
+177.11416,
+-17.67897
+],
+[
+177.1146,
+-17.67897
+],
+[
+177.1146,
+-17.67961
+],
+[
+177.11416,
+-17.67959
 ]
 ]
 },
 {
 "id": "mana_field",
 "island": "mana",
-"name": "Challenge field",
+"name": "The grass hill (challenge field?)",
 "kind": "arena",
 "trust": "fan-located",
-"why": "A field with two dug-out hollows beside the challenge beach (local guide). The mapped path from the village ends in this field. Visitors found mown, cleared arenas with a platform. Google's \"Challenge Arena\" pin is 0.89 km from one hostel, which fits here.",
+"why": "A field with two dug-out hollows beside the challenge beach (local guide). The mapped path from the village ends in this field. Visitors found mown, cleared arenas with a platform. Google's picture shows open grass on a hill here (Cross Viewpoint), with tracks but no hollows; the built pads are further south-east.",
 "edge": "A box of open ground from the picture, about 360 m by 270 m. The real arenas are cleared patches inside it.",
 "play": "Land challenges.",
 "sources": [
 "purplerock",
 "liebke5",
 "osm",
-"tripcom"
+"gmaps"
 ],
 "at": [
 177.1139,
@@ -2456,8 +2863,8 @@
 "island": "mana",
 "name": "Challenge beach",
 "kind": "arena",
-"trust": "fan-located",
-"why": "Many beach challenges were on one beach beside the field. A pier and a path down to it are mapped. A visitor found a big cleared patch by the water.",
+"trust": "mapped",
+"why": "Many beach challenges were on one beach beside the field. A pier and a path down to it are mapped. A visitor found a big cleared patch by the water. Google's \"Challenge Arena\" pin is on it, and its picture shows a dock with boats.",
 "edge": "The mapped beach and the scrub behind it, within 185 m of the pier, and 90 m of water.",
 "play": "Beach and shallow-water challenges. Tribes land at the pier.",
 "sources": [
@@ -3046,8 +3453,8 @@
 "island": "mana",
 "name": "Airstrip: production yard",
 "kind": "base",
-"trust": "reported",
-"why": "Mapped runway, 575 m. Fans saw it full of production vehicles on Google Maps; a visitor saw barrels under old challenge platforms beside it.",
+"trust": "seen",
+"why": "Mapped runway, 575 m. Google's picture shows the south half lined with big sheds, tents and containers. A visitor saw barrels under old challenge platforms beside it.",
 "edge": "Mapped runway, drawn 44 m wide.",
 "play": "Not in play.",
 "sources": [
@@ -3109,53 +3516,59 @@
 ]
 },
 {
-"id": "mana_stations",
+"id": "mana_beach_nw",
 "island": "mana",
-"name": "Endurance stations (north-west shore)",
+"name": "Beach challenge (north shore, west end)",
 "kind": "arena",
-"trust": "not checked",
-"why": "On Tom's map. Two passes of research found no source.",
-"edge": "Soft.",
-"play": "Endurance challenges, if it holds up.",
-"sources": [],
+"trust": "mapped",
+"why": "Google Maps has a \"Survivor Beach Challenge\" pin here. Tom's map had endurance stations on this shore.",
+"edge": "A 65 m circle on the beach. Soft.",
+"play": "Beach challenges.",
+"sources": [
+"gmaps"
+],
 "at": [
-177.09816,
--17.67089
+177.09665,
+-17.67046
 ],
 "size_m": [
-218,
-122
+130,
+88
 ],
-"area_m2": 12426,
-"perimeter_m": 530,
+"area_m2": 7279,
+"perimeter_m": 352,
 "shape": [
 [
-177.09942,
--17.67103
+177.09726,
+-17.67034
 ],
 [
-177.09907,
--17.67134
+177.09718,
+-17.67066
 ],
 [
-177.09859,
--17.67148
+177.09702,
+-17.67084
 ],
 [
-177.0977,
--17.67117
+177.09653,
+-17.67066
 ],
 [
-177.09746,
--17.67082
+177.09608,
+-17.67058
 ],
 [
-177.09737,
--17.67038
+177.09604,
+-17.67033
 ],
 [
-177.09902,
--17.67096
+177.09614,
+-17.67004
+],
+[
+177.09668,
+-17.67014
 ]
 ]
 },
@@ -3164,57 +3577,217 @@
 "island": "mana",
 "name": "The Sanctuary",
 "kind": "reward",
-"trust": "not checked",
-"why": "On Tom's map. Two passes of research found no source for where it is.",
-"edge": "Soft.",
+"trust": "mapped",
+"why": "Google Maps has a \"Survivor Sanctuary\" pin here, on the north beach by the top of the airstrip. (Tom's map had it at the south-west tip, where Google has the mountain view instead.)",
+"edge": "A 45 m circle. No size is published.",
 "play": "Reward meals.",
-"sources": [],
+"sources": [
+"gmaps"
+],
 "at": [
-177.09745,
--17.67493
+177.09778,
+-17.67075
 ],
 "size_m": [
-233,
-199
+90,
+85
 ],
-"area_m2": 39392,
-"perimeter_m": 840,
+"area_m2": 5603,
+"perimeter_m": 274,
 "shape": [
 [
-177.0962,
--17.6742
+177.0982,
+-17.67078
 ],
 [
-177.0984,
--17.6742
+177.09816,
+-17.67093
 ],
 [
-177.0984,
--17.676
+177.09806,
+-17.67106
 ],
 [
-177.09678,
--17.676
+177.09792,
+-17.67114
 ],
 [
-177.09664,
--17.67574
+177.09775,
+-17.67116
 ],
 [
-177.09672,
--17.67556
+177.09759,
+-17.67111
 ],
 [
-177.09684,
--17.6755
+177.09746,
+-17.67102
 ],
 [
-177.09681,
--17.67529
+177.09738,
+-17.67088
 ],
 [
-177.0962,
--17.67458
+177.09736,
+-17.67072
+],
+[
+177.09743,
+-17.67052
+],
+[
+177.0976,
+-17.67038
+],
+[
+177.09817,
+-17.67058
+]
+]
+},
+{
+"id": "mana_mountain",
+"island": "mana",
+"name": "Mountain challenge view",
+"kind": "arena",
+"trust": "mapped",
+"why": "Google Maps has a \"Survivor Mountain Challenge View\" pin on the south-west hill.",
+"edge": "A 50 m circle. Soft.",
+"play": "A hilltop challenge or a lookout.",
+"sources": [
+"gmaps"
+],
+"at": [
+177.09743,
+-17.67523
+],
+"size_m": [
+100,
+100
+],
+"area_m2": 7654,
+"perimeter_m": 312,
+"shape": [
+[
+177.0979,
+-17.67526
+],
+[
+177.09785,
+-17.67543
+],
+[
+177.09774,
+-17.67557
+],
+[
+177.09758,
+-17.67566
+],
+[
+177.0974,
+-17.67568
+],
+[
+177.09722,
+-17.67564
+],
+[
+177.09708,
+-17.67553
+],
+[
+177.09698,
+-17.67538
+],
+[
+177.09696,
+-17.6752
+],
+[
+177.09701,
+-17.67503
+],
+[
+177.09712,
+-17.67489
+],
+[
+177.09728,
+-17.6748
+],
+[
+177.09746,
+-17.67478
+],
+[
+177.09764,
+-17.67482
+],
+[
+177.09778,
+-17.67493
+],
+[
+177.09788,
+-17.67508
+]
+]
+},
+{
+"id": "mana_helipad",
+"island": "mana",
+"name": "Helipad",
+"kind": "landing",
+"trust": "mapped",
+"why": "Google Maps has \"Mana Island Helipad\" on the east shore, inside the closed side.",
+"edge": "A point.",
+"play": "Where a reward flight leaves from.",
+"sources": [
+"gmaps"
+],
+"at": [
+177.11492,
+-17.67612
+],
+"size_m": [
+44,
+44
+],
+"area_m2": 1369,
+"perimeter_m": 135,
+"shape": [
+[
+177.11513,
+-17.67613
+],
+[
+177.11506,
+-17.67627
+],
+[
+177.11491,
+-17.67632
+],
+[
+177.11476,
+-17.67625
+],
+[
+177.11471,
+-17.67611
+],
+[
+177.11478,
+-17.67597
+],
+[
+177.11493,
+-17.67592
+],
+[
+177.11508,
+-17.67599
 ]
 ]
 },

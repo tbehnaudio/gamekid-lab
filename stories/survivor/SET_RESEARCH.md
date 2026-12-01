@@ -254,14 +254,14 @@ Looked at a satellite picture of the island (Esri World Imagery, about 3 m to a 
 4. Where Exile, the journey islands and the Sanctuary were in the last few seasons.
 5. The Tavua centre point, which sits about 560 m from the published one.
 
-## 9. The zones, blocked out (2026-12-01, redone after pass 2)
+## 9. The zones, blocked out (2026-12-01, redone after passes 2 and 3)
 
-Every set and arena has a patch of ground: `set_zones.json` (35 zones, longitude and latitude). Each one
+Every set and arena has a patch of ground: `set_zones.json` (43 zones, longitude and latitude). Each one
 carries what it is, how sure we are that it is there (`trust`), how its outline was drawn (`edge`), why, its
 sources, and what it is for in the game. This table is a reading copy; the file is the one to change.
 
 Trust, strongest first: **official** (Fiji's maritime authority closes that island or side for the shoot),
-**mapped** (on OpenStreetMap, or a Google Maps pin), **reported** (press), **fan-located**, **worked out**,
+**seen** (the thing itself shows in a satellite picture), **mapped** (on OpenStreetMap, or a Google Maps pin), **reported** (press), **fan-located**, **worked out**,
 **best guess**, **not checked**.
 
 | Island | Zone | Kind | Trust | Size | Sq m | Edge |
@@ -269,9 +269,11 @@ Trust, strongest first: **official** (Fiji's maritime authority closes that isla
 | Tavua | North-east beach camp | camp | official | 531 x 474 m | 73,544 | 1,613 m |
 | Tavua | North-east beach camp: camera camp | crew | best guess | 186 x 173 m | 15,568 | 549 m |
 | Tavua | North-east beach camp: boat landing | landing | mapped | 93 x 135 m | 2,726 | 336 m |
-| Tavua | South-east beach camp | camp | official | 477 x 770 m | 89,254 | 1,867 m |
-| Tavua | South-east beach camp: camera camp | crew | best guess | 195 x 228 m | 25,591 | 646 m |
+| Tavua | South-east beach camp | camp | official | 348 x 487 m | 55,037 | 1,247 m |
+| Tavua | South-east beach camp: camera camp | crew | best guess | 195 x 228 m | 25,590 | 646 m |
 | Tavua | South-east beach camp: boat landing | landing | mapped | 96 x 65 m | 1,862 | 240 m |
+| Tavua | South beach camp | camp | mapped | 623 x 338 m | 69,437 | 1,527 m |
+| Tavua | South beach: clearing in the forest | crew | seen | 76 x 76 m | 4,084 | 233 m |
 | Tavua | The bush between the camps | wild | reported | 430 x 372 m | 109,671 | 1,337 m |
 | Tavua | West shore settlement | local | mapped | 285 x 409 m | 103,711 | 1,295 m |
 | Monuriki | South-west beach camp | camp | fan-located | 545 x 369 m | 80,825 | 1,529 m |
@@ -279,25 +281,31 @@ Trust, strongest first: **official** (Fiji's maritime authority closes that isla
 | Monuriki | South-west beach camp: boat landing | landing | best guess | 40 x 40 m | 1,131 | 122 m |
 | Monuriki | East sand point | marooning | fan-located | 349 x 309 m | 41,417 | 1,274 m |
 | Monu | Long east beach | twist | official | 177 x 708 m | 55,950 | 1,516 m |
+| Monu | South-west beach camp | camp | mapped | 270 x 449 m | 39,449 | 1,102 m |
 | Monu | North-east beach | twist | fan-located | 213 x 199 m | 14,862 | 615 m |
 | Yanuya | West beach | twist | official | 956 x 713 m | 131,899 | 2,516 m |
 | Yadua | Yadua (Nautanivono) | twist | official | 355 x 513 m | 124,316 | 1,478 m |
 | Yadua | Yadua: the sand spit | marooning | reported | 115 x 148 m | 12,029 | 439 m |
 | Mana | The sandbank east of Mana | twist | worked out | 128 x 140 m | 6,699 | 424 m |
 | Mana | The closed east side | closed | reported | 994 x 1326 m | 476,587 | 3,856 m |
-| Mana | Tribal Council (south-east end) | tribal | mapped | 201 x 220 m | 35,297 | 677 m |
-| Mana | Tribal Council (east point, other years) | tribal | fan-located | 172 x 166 m | 17,330 | 507 m |
-| Mana | Challenge field | arena | fan-located | 361 x 276 m | 70,161 | 1,179 m |
-| Mana | Challenge beach | arena | fan-located | 358 x 321 m | 59,314 | 1,183 m |
+| Mana | Tribal Council (west end) | tribal | seen | 110 x 110 m | 9,261 | 343 m |
+| Mana | Round clearing (south-east end) | tribal | mapped | 84 x 84 m | 5,400 | 262 m |
+| Mana | Challenge pad A | arena | seen | 47 x 71 m | 3,304 | 235 m |
+| Mana | Challenge pad B | arena | seen | 47 x 71 m | 3,304 | 235 m |
+| Mana | Challenge pad C | arena | seen | 47 x 71 m | 3,265 | 233 m |
+| Mana | The grass hill (challenge field?) | arena | fan-located | 361 x 276 m | 70,161 | 1,179 m |
+| Mana | Challenge beach | arena | mapped | 358 x 321 m | 59,314 | 1,183 m |
 | Mana | Butterfly Reef | arena | fan-located | 399 x 399 m | 124,858 | 1,255 m |
 | Mana | North point | arena | not checked | 128 x 145 m | 10,535 | 452 m |
 | Mana | North pier | landing | mapped | 110 x 156 m | 3,209 | 390 m |
 | Mana | Challenge beach pier | landing | mapped | 67 x 106 m | 2,021 | 258 m |
 | Mana | Resort: base camp | base | reported | 679 x 413 m | 225,621 | 2,205 m |
 | Mana | Village | local | mapped | 424 x 215 m | 44,984 | 1,139 m |
-| Mana | Airstrip: production yard | base | reported | 433 x 479 m | 27,046 | 1,302 m |
-| Mana | Endurance stations (north-west shore) | arena | not checked | 218 x 122 m | 12,426 | 530 m |
-| Mana | The Sanctuary | reward | not checked | 233 x 199 m | 39,392 | 840 m |
+| Mana | Airstrip: production yard | base | seen | 433 x 479 m | 27,046 | 1,302 m |
+| Mana | Beach challenge (north shore, west end) | arena | mapped | 130 x 88 m | 7,279 | 352 m |
+| Mana | The Sanctuary | reward | mapped | 90 x 85 m | 5,603 | 274 m |
+| Mana | Mountain challenge view | arena | mapped | 100 x 100 m | 7,654 | 312 m |
+| Mana | Helipad | landing | mapped | 44 x 44 m | 1,369 | 135 m |
 | Mana | Gate or guard hut | guard | worked out | 28 x 28 m | 554 | 86 m |
 | Mana | Gate or guard hut | guard | worked out | 28 x 28 m | 554 | 86 m |
 | Mana | Gate or guard hut | guard | worked out | 28 x 28 m | 554 | 86 m |
@@ -308,13 +316,17 @@ How the outlines were drawn:
   `set_outlines.json`, with the mapped beaches. Credit line the game must carry: (c) OpenStreetMap contributors.
 - **Camps:** the real beach, end to end, plus 95 m of ground behind it. The beach is solid; the 95 m is
   a working number, because nobody has published how far a tribe may walk.
-  - Tavua north-east: the curved beach is 472 m long. Tavua south-east: 720 m. The two are about 300 m apart
-    round the east point.
+  - Tavua north-east: the curved beach is 472 m long. Tavua south-east: the beach is 720 m, but only 378 m of
+    it has woods behind, and the pin and the pier are there, so that stretch is the camp. The two beaches are
+    about 300 m apart round the east point. Tavua south: 485 m round the pin, on a beach about 880 m long.
+  - Monu south-west: about 355 m of beach, steep forest behind, so only 70 m deep.
   - Monuriki south-west: the mapped beach is 436 m by 227 m (13,700 sq m of sand), between two mapped rock points.
 - **Camera camps:** a guess, behind each camp.
 - **Boat landings:** the mapped piers, drawn as they are (Tavua north-east 142 m, Tavua south-east 94 m,
   Mana challenge beach 103 m, Mana north 169 m). Monuriki has none on the map.
-- **Tribal Council:** a 110 m circle round the Google pin and the two cleared plots (see section 10).
+- **Tribal Council:** see section 11. West end: the set and its walkways cover about 70 m by 85 m in the
+  picture. South-east end: a round clearing about 55 m across.
+- **Challenge pads:** three built rectangles of about 35 m by 65 m, seen at Mana's south-east end.
 - **Twist beaches:** the mapped or seen beach plus 35 to 75 m behind.
 
 Not placed, because nothing says where: exile (Survivor 50 and 51 both had one; where is not said); the journey islands of the last few seasons; where the Sanctuary is; where on each camp beach the shelter stood (pictures are too soft to show it); the fence line on Mana; how far from camp a player may really walk; sizes of the Tribal Council clearing and of each challenge arena.
@@ -349,7 +361,7 @@ What that settles:
 | Tavua, south-east camp | fan-located | **official** | Same. Survivor 50: Kalo. Beach measured: 720 m. Pier mapped. |
 | Monuriki, south-west camp | fan-located | fan-located, firmer | Beach now from the map (436 m by 227 m), with the rock points at each end. |
 | Monuriki, east point | fan-located | fan-located, firmer | Beach from the map (305 m by 246 m). A reporter says Survivor 50's first scene and challenge were shot at this island. |
-| Mana, Tribal Council | fan-located | **mapped** | Google Maps has a pin. Moved about 150 m north of the tip, onto the cleared plots. See below. |
+| Mana, Tribal Council | fan-located | see section 11 | Two sites now: a set seen at the west end, and a round clearing at the south-east end. |
 | Mana, challenge field | fan-located | fan-located, firmer | The mapped path from the village ends in it. Visitors describe mown arenas with a platform. |
 | Mana, challenge beach | fan-located | fan-located, firmer | Beach, scrub behind it and the pier are all on the map. |
 | Mana, closed side | reported | reported, firmer | A visitor met a padlocked gate and barbed wire. Mapped grassland starts within about 100 m of Tom's line. |
@@ -364,16 +376,10 @@ What that settles:
 | Endurance stations, Sanctuary | not checked | not checked | Looked again; found nothing. They rest on Tom's map alone. |
 | Camera camps, Monuriki landing | best guess | no change | Nothing published. |
 
-### Tribal Council: where the pin is
-Google Maps has places called "Survivor Tribal Council" and "Survivor Mamanuca Challenge Arena". The map
-itself would not open here, but hotel listings print the distance to each pin: Tribal Council is 0.76 km from
-Tadrai, 1.22 km from Ratu Kini, and 1.63 km from Mana Island Resort. Three distances fix one spot: about
-177.1179 E, 17.6794 S, on the east shore near the south-east end. The hotel spots are from the map, so call
-it good to about 150 m. The satellite picture shows two cleared plots within 100 m of that spot. A location
-guide calls the Tribal Council site a round clearing near the sea. A reporter says the press tent was a
-two-minute walk from the set. So the zone is now a 110 m circle there. The 2019 local guide said "the tip",
-which is 150 m further south; both fit inside "the south-east end".
-The Challenge Arena pin is 0.89 km from Ratu Kini, which fits the challenge field.
+### Tribal Council: a wrong turn, put right in section 11
+This pass worked out the Tribal Council pin from distances printed on hotel listings and put it at the
+south-east end. **That was wrong.** The listings disagree with each other, and when the map itself opened
+(section 11) the "Survivor Tribal Council" pin turned out to be at the west end of Mana. Use section 11.
 
 ### Conflicts left open
 - **Edge of Extinction:** fan sources say Yadua. A reporter on the Survivor 50 set calls Monuriki "the set of
@@ -387,10 +393,58 @@ The Challenge Arena pin is 0.89 km from Ratu Kini, which fits the challenge fiel
 The Tribal Council clearing, each arena, the fence line, and how far a tribe may walk. The zone sizes for
 those are ours.
 
-### Could not do this pass
-- The location guide gives a Google Maps link for each Survivor 50 camp and for Tribal Council. Opening them
-  needs Tom's OK (he was away). They would give exact pins.
-- Google's own satellite picture is said to show the sets standing. It would not load earlier.
+## 11. Pass 3: Google Maps opened (2026-12-01)
+
+With Tom's OK the location guide's map links were opened on his Mac, and so was Google Maps itself. Two new
+kinds of evidence: **pins** that people have added to Google Maps, and **Google's satellite picture**, which
+is far sharper than the one used before (about 0.4 m to a dot close in) and shows built things.
+A pin is only as good as whoever added it. Where the picture shows something at the pin, trust it more.
+
+### The pins
+| Pin on Google Maps | Where | What the picture shows there | Our zone |
+|---|---|---|---|
+| Survivor Tribal Council (25 reviews) and Survivor Tribal Set | Mana, west end, 177.0948 E 17.6723 S | A structure in the trees with curved boardwalks up from the beach, just north of the chapel | **New: Tribal Council (west end)** |
+| Survivor Challenge | Mana, south-east end, 177.1171 E 17.6787 S | A round bare clearing about 55 m across by the east beach | Round clearing. The location guide calls this the Survivor 50 Tribal Council |
+| Survivor Mamanuca Challenge Arena (12 reviews) | Mana, south shore of the east end, 177.1146 E 17.6794 S | A built rectangle, the challenge beach, a dock with boats | Challenge beach and pad C |
+| Survivor Sanctuary | Mana, north beach at the top of the airstrip, 177.0978 E 17.6707 S | Beach and trees | **Sanctuary moved here** from the south-west tip |
+| Survivor Beach Challenge | Mana, north beach, west end, 177.0967 E 17.6704 S | Beach | Replaces "endurance stations" |
+| Survivor Mountain Challenge View | Mana, south-west hill, 177.0974 E 17.6752 S | Hill | New zone. This is where Tom's map had the Sanctuary |
+| Survivor Camp Area | Tavua, south-east beach, 177.0972 E 17.6224 S | The only woods on that shore, and a pier line in the water | South-east camp: confirmed, and tightened to the wooded 378 m |
+| Survivor Camp Area 3 | Tavua, **south** beach, 177.0903 E 17.6237 S | Thick forest behind a long beach; a cut clearing 58 m by 44 m in the forest 130 m back | **New: South beach camp**, and the clearing |
+| Survivor Camp Area 2 | Monu, south-west beach, 177.0389 E 17.5979 S | 355 m of beach under steep forest | **New: Monu south-west camp** |
+| Mana Island Helipad | Mana, east shore | | New zone |
+
+### The location guide's own pins (Survivor 50)
+- **Cila camp:** 177.0968 E 17.6166 S. That is the foot of the mapped pier on Tavua's north-east beach. Our
+  zone was already there.
+- **Kalo camp:** the guide links "Survivor Camp Area 3", on Tavua's **south** beach, though its words say
+  "south-eastern shore". So Kalo was on the south beach or the south-east beach. Both are now zones. The
+  maritime notices name the north-east to south-east side, which favours the south-east beach; the pin and
+  the "dense jungle" favour the south beach. **Open.**
+- **Vatu camp:** 177.0300 E 17.6106 S. The west corner of Monuriki's south-west beach. Inside our zone.
+- **Day-four game on Monu:** 177.0461 E 17.5946 S. The middle of the long east beach. Inside our zone.
+- **Landing beach on Yadua:** 177.1269 E 17.6284 S. This is the Yadua east of Tavua, so the guide's "25 miles
+  north" is a slip.
+- **Tribal Council:** the guide links "Survivor Challenge", the round clearing at Mana's south-east end.
+
+### What the sharper picture settles
+- **Tribal Council has a set standing at Mana's west end**, by the chapel, about 70 m by 85 m with its
+  walkways. A visitor who followed the Google pin found the clearing "near the church". This is the best-
+  evidenced Tribal Council site. The south-east clearing is a second site (or another year's).
+- **The airstrip is the production yard.** Its south half is lined with sheds, tents and containers.
+- **Mana's south-east end has three built pads** of about 35 m by 65 m, and a dock with boats on the
+  challenge beach.
+- **The "challenge field" is a grassy hill** (Cross Viewpoint) with tracks. No hollows show. It stays as a
+  zone, marked as doubtful.
+- **Tavua's north-east beach** runs 485 m in this picture (472 m on the map), with the pier line in the middle.
+
+### Still open after three passes
+- Which Tavua beach Kalo was on (south or south-east).
+- Which Tribal Council site is this year's; whether the two are used in turn.
+- Edge of Extinction: Yadua or Monuriki.
+- Camera camps (except the Tavua south clearing, which may be one), the fence line, how far a tribe may walk.
+- Exile and the journey islands. Yanuya's west beach and the sandbank are candidates with no source.
+- Not yet looked at in the sharp picture: Monuriki's east point, Monu's east beach, Yadua, Yanuya's west beach.
 
 ## Sources
 
@@ -429,3 +483,4 @@ those are ours.
 - Survivor Castaways, the Mamanuca guide: https://survivorcastaways.com/features/survivor-filming-locations/
 - TVLine, the Dream Team: https://www.tvline.com/2165273/survivor-50-dream-team-challenge-testing-producing-john-kirhoffer/
 - OpenStreetMap (shorelines, beaches, piers, paths): https://www.openstreetmap.org/ (c) OpenStreetMap contributors
+- Google Maps, place pins and satellite picture (looked at 2026-12-01): https://www.google.com/maps/search/Survivor/@-17.645,177.085,13z

@@ -854,3 +854,6 @@ works as a piece by itself.
 - 2026-12-01: Tom asked for every site to be checked again, with its edge and size. Pass 2 is in
   `SET_RESEARCH.md`, section 10. Four shorelines now come from OpenStreetMap, so the game must show the
   credit "(c) OpenStreetMap contributors" wherever those shapes are used.
+- 2026-12-01: Pass 3 (Google Maps pins and its sharper picture) is `SET_RESEARCH.md`, section 11. It changes
+  the set: Tribal Council has a site at Mana's west end as well as the south-east end; the Sanctuary is on
+  Mana's north beach; Tavua has a third camp beach (south); Monu has a camp beach (south-west).
