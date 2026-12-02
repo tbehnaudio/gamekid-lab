@@ -1363,7 +1363,7 @@
      after special food. The numbers come from the game (data.js, BELLY); only the real players have one. */
   function bellyBar(p) {                                        // p.belly is the step he is on: 0, 0.5 ... 2 (full), up to 3 (all the green). It is also his points an hour
     const lvl = Math.max(0, p.belly || 0), box = make('div', 'bellywrap'), NAME = { 0: 'empty', 0.5: 'half low', 1: 'low', 1.5: 'half high', 2: 'full', 2.5: 'full, half green', 3: 'full, all the green' };
-    let cells = ''; for (let k = 0; k < 6; k++) { if (k >= 4 && lvl * 2 <= k) break; cells += '<i class="' + (lvl * 2 > k ? (k >= 4 ? 'g' : 'on') : '') + (k === 2 ? ' gap' : '') + '"></i>'; }
+    let cells = ''; [26, 23, 18, 15, 12, 9].forEach((h, k) => { const n = 5 - k; if (n >= 4 && lvl * 2 <= 4) return; cells += '<i class="' + (lvl * 2 > n ? (n >= 4 ? 'g' : 'on') : '') + '" style="height:' + h + 'px"></i>'; });   // the wedge, as on the player's screen: tall on the left, the tail on the right
     box.appendChild(make('div', 'bellycells', cells));
     box.appendChild(make('p', 'hint', 'Belly: ' + (NAME[lvl] || lvl) + ' \u00b7 earning ' + lvl + ' an hour \u00b7 food score ' + (p.fed || 0).toFixed(1)));
     return box;
