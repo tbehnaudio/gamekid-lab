@@ -1669,6 +1669,9 @@ can make them smart items or he can put a timer on them maybe etc."
 - **Every item we make goes in the host's catalogue**, sorted by category: **food**, **comfort**, **gear** (fishing
   gear is his example). It grows from the Items catalogue that is already built (idol, advantage, note, coconut,
   and the hiding places).
+- **Advantages is the official name of the category for idols, advantages and notes** (Tom, 2026-12-02:
+  "Secrets should be advantages. That's the official category."). So the categories are food, comfort, gear and
+  advantages, plus the hiding places.
 - **Per item, the host chooses how it behaves** when he puts it out: a **smart item** (see "Tools and smart
   items": it has a home and comes back to it), or **on a timer** (his "maybe": floated, not decided; what the timer
   does is open).
