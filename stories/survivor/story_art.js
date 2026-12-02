@@ -195,6 +195,19 @@
     rack: p => { p.rect(3, 14, 10, 1, PE); p.rect(2, 3, 2, 12, IN); p.rect(12, 3, 2, 12, IN); p.rect(2, 4, 1, 10, WN); p.rect(12, 4, 1, 10, WN); p.rect(1, 3, 14, 2, IN); p.rect(2, 3, 12, 1, AM); },
     mat: p => { p.rect(2, 1, 12, 14, IN); p.rect(3, 2, 10, 12, AM); [4, 7, 10].forEach(y => p.rect(3, y + 1, 10, 1, WN)); p.rect(4, 2, 8, 3, CR); p.rect(4, 4, 8, 1, LV); }
   };
+  /* the fire pit (Tom: "stone could be used to make a little fire pit"): a ring of stones; sticks laid in it; flames; and the
+     pot sitting on top. One picture for each state, put together from those four parts. */
+  (() => {
+    const ring = p => { p.rect(3, 14, 10, 1, PE); p.rect(2, 9, 12, 5, IN); p.rect(3, 8, 10, 1, IN); p.rect(4, 10, 8, 3, WN);
+      [[2, 10], [2, 12], [4, 13], [7, 13], [10, 13], [12, 12], [12, 10], [4, 8], [7, 8], [10, 8]].forEach(q => { p.rect(q[0], q[1], 2, 1, LV); p.px(q[0], q[1], CR); }); };
+    const wood = p => { p.rect(4, 11, 8, 1, AM); p.rect(5, 10, 6, 1, PE); p.px(4, 11, IN); p.px(11, 11, IN); p.px(6, 12, AM); p.px(9, 12, AM); };
+    const flame = p => { p.rect(5, 7, 6, 5, RB); p.rect(6, 5, 4, 2, RB); p.px(7, 4, RB); p.px(9, 3, RB); p.rect(6, 8, 4, 4, AM); p.rect(7, 6, 2, 2, AM); p.rect(7, 9, 2, 3, BT); p.px(8, 8, BT); p.px(5, 6, AM); p.px(10, 6, AM); };
+    const pot = p => { p.rect(6, 1, 4, 1, IN); p.px(5, 2, IN); p.px(10, 2, IN); p.rect(3, 3, 10, 1, IN); p.rect(4, 4, 8, 5, IN); p.rect(5, 4, 6, 4, PW); p.px(5, 4, LV); p.px(5, 5, LV); p.px(5, 6, LV); };
+    [['', []], ['_w', [wood]], ['_lit', [wood, flame]]].forEach(([n, parts]) => {
+      G.ISLAND_ART['firepit' + n] = p => { ring(p); parts.forEach(d => d(p)); };
+      G.ISLAND_ART['firepit' + n + '_pot'] = p => { ring(p); parts.forEach(d => d(p)); pot(p); };
+    });
+  })();
 
   /* ================= ITEMS (8x8 icons) ================= */
   G.defineItems({
@@ -203,6 +216,7 @@
     advantage: { name: 'ADVANTAGE', hold: false, icon: p => { p.rect(1, 1, 6, 6, IN); p.rect(2, 2, 4, 4, CR); p.rect(3, 3, 2, 1, IN); p.px(4, 5, RB); p.px(3, 5, RB); } },
     note:    { name: 'NOTE', hold: false, icon: p => { p.rect(1, 0, 6, 8, IN); p.rect(2, 1, 4, 6, BT); p.rect(3, 2, 2, 1, WN); p.rect(3, 4, 2, 1, WN); } },
     coconut: { name: 'COCONUT', hold: false, icon: p => { p.disc(4, 4, 3, IN); p.disc(4, 4, 2, WN); p.px(3, 3, AM); p.px(5, 3, IN); } },
+    wood:    { name: 'FIREWOOD', hold: false, icon: p => { p.rect(0, 2, 8, 2, IN); p.rect(1, 2, 6, 1, AM); p.rect(0, 5, 8, 2, IN); p.rect(1, 5, 6, 1, PE); p.px(7, 2, WN); p.px(0, 5, WN); p.px(3, 4, IN); p.px(5, 4, IN); } },
     bamboo:  { name: 'BAMBOO', hold: false, icon: p => { p.rect(1, 0, 2, 8, MT); p.rect(4, 0, 2, 8, MT); p.rect(1, 3, 2, 1, EM); p.rect(4, 5, 2, 1, EM); p.px(6, 1, EM); } },
     /* the host's catalogue (Tom, 2026-12-02): food, comfort, gear. Pictures and names only for now: they can be hidden, found and carried. */
     fish:    { name: 'FISH', hold: false, icon: p => { p.rect(0, 3, 6, 2, IN); p.rect(1, 2, 4, 4, IN); p.rect(1, 3, 4, 2, SK); p.rect(2, 4, 2, 1, CR); p.px(1, 3, IN); p.rect(6, 3, 1, 2, IN); p.px(6, 2, IN); p.px(7, 1, IN); p.px(6, 5, IN); p.px(7, 6, IN); } },

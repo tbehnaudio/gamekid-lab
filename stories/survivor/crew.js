@@ -20,6 +20,7 @@
 
   /* ---------------- what can be placed, and what can be hidden inside ---------------- */
   const KINDS = [['bush', 'Bush'], ['fern', 'Fern'], ['rock', 'Rock'], ['log', 'Log'], ['mound', 'Sand mound']];
+  const CAMP = [['firepit', 'Fire pit']];                       // things a camp has: placed the same way, but nothing is hidden in them
   /* THE CATALOGUE BY CATEGORY (Tom, 2026-12-02): "Host gets a catalog of all the items we create. Categories of
      items. Food, comfort, gear." and "Secrets should be advantages. That's the official category." A new item is
      one line here, a picture in story_art.js and a word in data.js (WORD, PILE). */
@@ -28,11 +29,13 @@
     ['Food, ready to eat', [['coconut_o', 'Open coconut'], ['fish_c', 'Cooked fish'], ['snail_c', 'Cooked snail'], ['cassava_c', 'Cooked cassava'], ['chicken_c', 'Cooked chicken'], ['egg_c', 'Cooked egg']]],
     ['Comfort', [['blanket', 'Blanket'], ['pillow', 'Pillow'], ['tarp', 'Tarp']]],
     ['Gear', [['machete', 'Machete'], ['pot', 'Pot'], ['flint', 'Flint'], ['fishgear', 'Fishing spear']]],
+    ['Materials', [['wood', 'Firewood'], ['bamboo', 'Bamboo']]],
     ['Advantages', [['idol', 'Idol'], ['advantage', 'Advantage'], ['note', 'Note']]]
   ];
   const HOLDS = [['', 'Nothing']].concat(...CATS.map(c => c[1]));
+  const isCamp = k => CAMP.some(q => q[0] === k);
   const catOf = id => (CATS.find(c => c[1].some(q => q[0] === id)) || CATS[CATS.length - 1]);
-  const kindName = k => k === 'spot' ? 'bush' : (KINDS.find(q => q[0] === k) || ['', k])[1].toLowerCase();
+  const kindName = k => k === 'spot' ? 'bush' : (KINDS.concat(CAMP).find(q => q[0] === k) || ['', k])[1].toLowerCase();
   const typeName = h => (HOLDS.find(q => q[0] === (h ? h.type : '')) || HOLDS[0])[1];
   const holdName = h => (h && h.name) || typeName(h);
   /* An idol or an advantage has a type, a name and words that say what it does. The host picks a type from the
@@ -300,7 +303,7 @@
      the server, so it keeps the watch: every player's game says "still here" every few seconds. */
   const GRACE = 30000, lastAlive = {};
   function watchRacks() {
-    let any = false; crew.things.forEach(c => { if (c.kind !== 'rack' || !c.held) return; const seen = Math.max(lastAlive[c.held] || 0, c.since || 0); if (Date.now() - seen > GRACE) { say(cap(typeName(c.holds)) + ' went home: ' + c.held + ' left the game.'); c.held = null; any = true; } });
+    let any = false; crew.things.forEach(c => { if (c.kind !== 'rack' || !c.held || c.held === 'THE FIRE') return; const seen = Math.max(lastAlive[c.held] || 0, c.since || 0); if (Date.now() - seen > GRACE) { say(cap(typeName(c.holds)) + ' went home: ' + c.held + ' left the game.'); c.held = null; any = true; } });
     if (any) { save(); renderCard(); renderPanel(); }
   }
   let giveTo = null;                                            // sending an item to one player: it goes into their backpack (Tom, 2026-12-02: "only sending items to a player via their pack")
@@ -702,9 +705,9 @@
       const no = canPlace(r); if (no) return say(no);
       if (armed.move) { const c = thing(armed.move); if (c) { c.map = r.map; c.x = r.x; c.y = r.y; sel = { thing: c.id }; say('Moved.'); } }
       else {
-        const c = { id: 't' + Date.now().toString(36) + Math.floor(Math.random() * 99), map: r.map, x: r.x, y: r.y, kind: pick.smart && pick.holds ? 'rack' : armed.kind, holds: holdOf(pick), need: pick.need, found: null }; if (c.kind === 'rack') { c.smart = true; c.held = null; }
+        const c = { id: 't' + Date.now().toString(36) + Math.floor(Math.random() * 99), map: r.map, x: r.x, y: r.y, kind: pick.smart && pick.holds && !isCamp(armed.kind) ? 'rack' : armed.kind, holds: isCamp(armed.kind) ? null : holdOf(pick), need: pick.need, found: null }; if (c.kind === 'rack') { c.smart = true; c.held = null; }
         crew.things.push(c); sel = null;                            // no card after a drop: the map stays clear for the next one. Tap the thing to see its card
-        say(c.kind === 'rack' ? cap(typeName(c.holds)) + ' on its rack. That is its home.' : cap(kindName(c.kind)) + ' placed ' + 'on ' + big() + (c.holds ? '. It hides ' + aHold(c.holds) + '.' : '. Nothing inside yet.'));
+        say(isCamp(c.kind) ? cap(kindName(c.kind)) + ' placed. It is cold: it needs firewood and a light.' : c.kind === 'rack' ? cap(typeName(c.holds)) + ' on its rack. That is its home.' : cap(kindName(c.kind)) + ' placed ' + 'on ' + big() + (c.holds ? '. It hides ' + aHold(c.holds) + '.' : '. Nothing inside yet.'));
       }
       disarm(); save(); return;
     }
@@ -761,7 +764,7 @@
     /* sleeping mats */
     if (layers.mats) matsList().forEach(m => tile(bigPic('mat'), m.map, m.x, m.y));
     /* what the crew has placed */
-    crew.things.forEach(c => { if (c.kind !== 'spot' && inMode(c.map)) tile(bigPic(c.kind === 'rack' && G.ISLAND.lays ? G.ISLAND.lays(c) : c.kind), c.map, c.x, c.y); });
+    crew.things.forEach(c => { if (c.kind !== 'spot' && inMode(c.map)) tile(bigPic((c.kind === 'rack' || isCamp(c.kind)) && G.ISLAND.lays ? G.ISLAND.lays(c) : c.kind), c.map, c.x, c.y); });
     /* a backpack the player has set down */
     const you = person('YOU');
     if (you && you.seen && you.packAt && inMode(you.packAt.map) && (you.packAt.map === 'world' || maps[you.packAt.map])) { const q = wpx(you.packAt.map, you.packAt.x, you.packAt.y); ctx.drawImage(G.itemIcon('pack'), X(q[0] + 4), Y(q[1] + 5), Math.ceil(8 * s), Math.ceil(8 * s)); }
@@ -1039,6 +1042,10 @@
       KINDS.forEach(([id, name]) => grid.appendChild(tile(thumb(id, null, id === 'mound' || id === 'log' ? 's' : 'g'), name, pick.kind === id, () => { pick.kind = id; if (armed) { arm({ kind: id }); renderPanel(); } else { setHold(pick, ''); pickUp(); } })));
       el.appendChild(grid);
       el.appendChild(make('p', 'hint', armed && armed.kind ? 'Now tap the map: ' + (pick.holds ? typeName({ type: pick.holds }) + ' in a ' : 'an empty ') + kindName(pick.kind) + '.' : 'Tap an item to hide it in a ' + kindName(pick.kind || 'bush') + ', or tap a hiding place to put it out empty. Then tap the map.'));
+      el.appendChild(make('h2', '', 'Camp'));
+      const camp = make('div', 'catalog');
+      CAMP.forEach(([id, name]) => camp.appendChild(tile(thumb(id + '_lit', null, 's'), name, pick.kind === id, () => { pick.kind = id; setHold(pick, ''); if (armed) { arm({ kind: id }); renderPanel(); } else pickUp(); })));
+      el.appendChild(camp);
       el.appendChild(make('h2', '', 'Details'));
       const card = make('div', 'card'); card.appendChild(insideControls(pick, full => { if (armed && armed.kind) arm(armed); if (full) renderPanel(); }));
       if (pick.holds) {                                          // SMART ITEM (Tom: "the host can make ANY item a smart item, even a coconut"): it lives on a rack where he puts it, in plain sight, and comes home
@@ -1415,9 +1422,24 @@
     const map = c ? c.map : sel.spot[0], isSpot = !c || c.kind === 'spot';
     const h0 = (c && c.holds) || {};
     const state = { holds: h0.type || '', preset: h0.kind || '', name: h0.name || '', text: h0.text || '', need: c ? c.need || 3 : 3 };
+    if (c && isCamp(c.kind)) {                                   // the fire: how it stands, and the host's hand on it
+      const now = Date.now(), lit = c.until > now, hrs = lit ? (c.until - now) / 3600000 : 0, FR = G.SURVIVOR_FIRE || { hours: 8 }, potOn = !!c.pot && (c.pot.loose || crew.things.some(q => q.id === c.pot.rack && q.held === 'THE FIRE'));
+      const leftOf = q => Math.max(0, q.need - Math.max(0, Math.min(now, c.until || 0) - q.t));
+      card.appendChild(make('h3', '', 'Fire pit ' + (lit ? '<span class="tag found">Burning</span>' : '<span class="tag wait">Cold</span>')));
+      card.appendChild(make('p', '', esc(nameOf(map) + '. ' + (lit ? (hrs >= 1 ? 'About ' + Math.round(hrs) + (Math.round(hrs) === 1 ? ' hour' : ' hours') : 'Under an hour') + ' of wood left.' : c.wood ? 'Sticks waiting in it: ' + c.wood + '.' : 'No wood in it.'))));
+      card.appendChild(make('p', '', potOn ? 'The pot is on it' + ((c.food || []).length ? ': ' + esc(c.food.map(q => typeName({ type: q.id }) + (leftOf(q) <= 0 ? ' (done)' : ' (' + Math.ceil(leftOf(q) / 60000) + ' min' + (lit ? '' : ', waiting') + ')') + (q.by ? ' from ' + q.by : '')).join(', ')) + '.' : ', empty.') : 'No pot on it.'));
+      card.appendChild(make('p', 'hint', 'A full fire burns ' + FR.hours + ' hours. Players feed it sticks and light it with the flint, or by rubbing sticks.'));
+      const row = make('div', 'row'); row.style.gap = '8px'; row.style.flexWrap = 'wrap';
+      const b1 = make('button', 'btn small', lit ? 'Fill it up' : 'Light it, full'); b1.type = 'button'; b1.addEventListener('click', () => { (c.food || []).forEach(q => { q.need = leftOf(q); q.t = Date.now(); }); c.until = Date.now() + FR.hours * 3600000; c.wood = 0; save(); say('The fire burns. ' + FR.hours + ' hours of wood.'); renderCard(); }); row.appendChild(b1);
+      if (lit) { const b2 = make('button', 'btn quiet small', 'Put it out'); b2.type = 'button'; b2.addEventListener('click', () => { (c.food || []).forEach(q => { q.need = leftOf(q); q.t = Date.now(); }); c.until = 0; save(); say('The fire is out.'); renderCard(); }); row.appendChild(b2); }
+      if ((c.food || []).some(q => leftOf(q) > 0)) { const b3 = make('button', 'btn quiet small', 'Finish the cooking'); b3.type = 'button'; b3.addEventListener('click', () => { c.food.forEach(q => { q.need = 0; q.t = Date.now(); }); save(); say('Everything in the pot is done.'); renderCard(); }); row.appendChild(b3); }
+      const mv = make('button', 'btn quiet small', 'Move'); mv.type = 'button'; mv.addEventListener('click', () => { arm({ move: c.id }); if (sheetOn()) { setSheet(0); resize(); } }); row.appendChild(mv);
+      const rm = make('button', 'btn warn small', 'Remove'); rm.type = 'button'; rm.addEventListener('click', () => { crew.things.forEach(q => { if (c.pot && q.id === c.pot.rack && q.held === 'THE FIRE') q.held = null; }); crew.things = crew.things.filter(q => q !== c); sel = null; save(); renderCard(); renderPanel(); }); row.appendChild(rm);
+      card.appendChild(row); return;
+    }
     if (c && c.kind === 'rack') {                                // a smart item: where it is, who has it, and a way to call it home
       card.appendChild(make('h3', '', esc(cap(typeName(c.holds))) + ' <span class="tag">Smart item</span>'));
-      card.appendChild(make('p', '', c.held ? 'Held by <b>' + esc(c.held) + '</b>. Its home is this rack.' : 'At home on its rack.'));
+      card.appendChild(make('p', '', c.held === 'THE FIRE' ? 'On a fire. Its home is this rack.' : c.held ? 'Held by <b>' + esc(c.held) + '</b>. Its home is this rack.' : 'At home on its rack.'));
       card.appendChild(make('p', 'hint', 'It can never be lost. If its holder leaves the game it comes home after ' + GRACE / 1000 + ' seconds.'));
       const row = make('div', 'row'); row.style.gap = '8px';
       if (c.held) { const b = make('button', 'btn small', 'Call it home'); b.type = 'button'; b.addEventListener('click', () => { c.held = null; save(); say(cap(typeName(c.holds)) + ' is back on its rack.'); renderCard(); }); row.appendChild(b); }
