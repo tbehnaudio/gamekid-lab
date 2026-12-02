@@ -100,7 +100,15 @@
     flowers: { size: [16, 16], origin: [0, 0],  blocks: [] },
     pond:    { size: [32, 32], origin: [0, 16], blocks: blocksOf(2, 2) }
   };
-  const nk = o => NAT[o.kind] || NAT.tree;
+  /* a pond can be any size: { kind: 'pond', w: 5, h: 3 } is five tiles wide and three tall, an oval (the tiles at the corners that hold no water stay open to walk on).
+     Without w and h it is the old 2 x 2 round one. */
+  const pondTiles = o => [Math.max(2, Math.min(12, o.w | 0 || 2)), Math.max(2, Math.min(8, o.h | 0 || 2))];
+  const pondOpen = (w, h) => { const out = []; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const dx = ((i + .5) / w - .5) * 2, dy = ((j + .5) / h - .5) * 2; if (dx * dx + dy * dy > 1) out.push(i + ',' + (j - (h - 1))); } return out; };
+  G.pondOpen = pondOpen;
+  const nk = o => {
+    if (o.kind === 'pond' && (o.w || o.h)) { const [w, h] = pondTiles(o); return { size: [w * 16, h * 16], origin: [0, (h - 1) * 16], blocks: blocksOf(w, h, pondOpen(w, h)) }; }
+    return NAT[o.kind] || NAT.tree;
+  };
   G.defineTemplate('plant', {
     id: 'plant', version: 1,
     size: o => nk(o).size,
@@ -118,6 +126,14 @@
         p.disc(8, 10, Q.rock, IN); p.disc(8, 10, Q.rock - 1, col(o.stone, PW)); p.disc(6, 8, 2, LV); p.px(11, 12 - v % 2, IN); p.px(5, 12, IN); if (v > 1) p.rect(9, 7, 3, 1, LV);
       } else if (o.kind === 'flowers') {
         for (let i = 0; i < 5; i++) { const x = 2 + ((i * 5 + v * 3) % 12), y = 4 + ((i * 7 + v) % 9); p.px(x, y + 1, leaf); p.px(x, y + 2, leaf); p.px(x, y, [bloom, BT, RO, SK][(i + v) % 4]); p.px(x - 1, y, [bloom, BT, RO, SK][(i + v) % 4]); }
+      } else if (o.kind === 'pond' && (o.w || o.h)) {
+        const [tw, th] = pondTiles(o), W = tw * 16, H = th * 16, water = col(o.water, SA), cx = W / 2, cy = H / 2;
+        const half = (y, rx, ry) => { const dy = (y + .5 - cy) / ry; if (Math.abs(dy) >= 1) return 0; return Math.max(0, Math.sqrt(1 - dy * dy) * rx * (1 + .05 * Math.sin(y * .7 + v * 1.9 + tw))); };
+        const oval = (rx, ry, c) => { for (let y = 0; y < H; y++) { const h = Math.round(half(y, rx, ry)); if (h > 0) p.rect(Math.round(cx - h), y, h * 2, 1, c); } };
+        oval(W / 2 - 1, H / 2 - 1, IN); oval(W / 2 - 2.2, H / 2 - 2.2, water);                    // the bank line, then the water
+        oval(W / 2 - 8, H / 2 - 7, col(o.deep, TL));                                              // a deeper middle
+        for (let i = 0; i < Math.max(3, tw * th / 2 | 0); i++) { const gx = 7 + ((i * 23 + v * 5) % Math.max(1, W - 24)), gy = 6 + ((i * 13 + v * 3) % Math.max(1, H - 14)); if (half(gy, W / 2 - 3, H / 2 - 3) > Math.abs(gx - cx) + 3) p.rect(gx, gy, 4 + i % 3, 1, SK); }   // glints
+        [[W * .72, H * .66], [W * .3, H * .3]].forEach(([x, y]) => { x |= 0; y |= 0; if (half(y, W / 2 - 4, H / 2 - 4) > Math.abs(x - cx) + 4) { p.disc(x, y, 3, IN); p.disc(x, y, 2, leaf); } });   // lily pads
       } else if (o.kind === 'pond') {
         p.disc(16, 18, Q.pond, IN); p.disc(16, 18, Q.pond - 1, col(o.water, SA)); p.disc(16, 18, Q.pond - 4, col(o.water, SA));
         p.rect(8, 14, 6, 1, SK); p.rect(17, 22, 5, 1, SK); p.rect(12, 10 + v % 2, 4, 1, SK);        // glints
