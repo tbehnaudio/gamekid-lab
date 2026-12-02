@@ -1,4 +1,4 @@
-/* story_screens.js - STORY (Survivor test island). The title screen, and a plain card the engine may ask for. */
+/* story_screens.js - STORY (Survivor). The title screen, and a plain card the engine may ask for. */
 (function () {
   'use strict';
   const G = window.G;
@@ -25,7 +25,7 @@
     const C = G.C;
     G.rect(0, 0, 160, 144, C.IN); G.rect(4, 4, 152, 136, C.CR);
     G.textCenter('SURVIVE', 30, C.SA, 2);
-    G.textCenter(G.ISLAND_SET ? 'FIJI: THE SET' : 'TEST ISLAND', 56, C.IN, 1);
+    G.textCenter('FIJI: THE SET', 56, C.IN, 1);
     if ((G.tick >> 5) & 1) G.textCenter('PRESS {A}', 120, C.IN, 1);
   };
 })();

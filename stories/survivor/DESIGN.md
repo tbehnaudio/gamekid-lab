@@ -5,6 +5,41 @@ it on record. Tom's own points are written plainly. Anything marked *(Claude's n
 has not confirmed. What is actually built is listed under "What is built" just below; everything else on
 this page is vision.
 
+## Open world, all in (Tom, 2026-12-02)
+
+Tom: "I think for now I want the hand drawn camp and stuff removed. Archive it of course as an alternate method.
+... I'm going open world all in."
+
+**The game is one open world now: the real set.** The four hand-drawn rooms (Camp, Jungle, Hidden Clearing, Beach)
+and the old test island are out of the game and off the host's page.
+
+- **Archived, not lost.** The whole thing as it last worked is the branch `archive/survivor-hand-drawn-rooms` on
+  GitHub (a frozen copy of `main` from just before). To look at it or bring a piece back, open that branch.
+- **Sections below that describe the rooms or the test island are history now.** That means sketches 1 to 4,
+  "The chart, cleaned", "Rooms and exploring", and anything that says `?set=0`, `island_chart.js` or
+  `tools/survivor_chart.js` (both files are deleted on `main`). They are left as written so the story of how we got
+  here is still readable.
+- **Sleeping mat:** laid on any clear ground on the set (menu, SLEEPING MAT). You wake on it. *(Claude's call for
+  now: the rule "only in your own camp" waits until the camp bounds are tightened, because some camp beaches lie
+  outside their drawn area today.)*
+- **The host and crew you could talk to in the old camp are gone.** The host and cast you meet in the world are the
+  real ones the host's page puts there once a season begins. *(Claude told Tom these two would move to a camp
+  beach; they were only there to talk about the old idol hunt, so they were dropped instead. Say if you want them
+  back.)*
+- **The old idol hunt is gone** (tree mail, the flowered bush, the old tree). The host hides idols anywhere, as
+  before. The goal line now asks you to lay your mat, then to explore.
+- **No signpost and no door** on the first beach. A new game still begins on Tavua's north-east camp beach.
+- **Host's page:** one map. "Camp area" and "Camp gate" are gone; the red dot before a season says "Start". MAYA,
+  DEV and LU (the pretend people of the old rooms) are gone; the cast appears when a season begins.
+- **Old saved games:** a save made in one of the old rooms opens on the first beach. A mat, a backpack or things
+  left in those rooms are dropped from the save.
+- **Dev Room:** the Map Table lists no maps for Survivor now, because the set is grown from data, not drawn by
+  hand. *(For Tyler to know; nothing in the Dev Room was changed.)*
+- **Left in the code on purpose:** `world.js` still has lines that begin "if the real set" from when it grew two
+  islands. They do no harm and can be tidied later.
+- Files: `data.js`, `world.js`, `story_hooks.js`, `story_screens.js`, `crew.js`, `survivor.html`,
+  `survivor_crew.html`, `tools/survivor_set_chart.js` (so `set_chart.js`), `dialog_labels.json`. No `src/` change.
+
 ## What is built: sketch 1, "the idol hunt" (2026-11-30)
 
 `survivor.html`, listed in the menu as **Survivor: Test Island**. It is a test area, top-down, one player.
@@ -1825,3 +1860,7 @@ beautiful, with pixel icons."
   iPhone by Claude. Branch `tom/survivor-iphone-top`.
 - 2026-12-02: **Tom: "Map should be the default view for host."** The host page opens on the map every time, never
   on the menu or the player's side. BEGIN is one big button on the Live tab. Branch `tom/survivor-host-map-first`.
+- 2026-12-02: **Tom: open world, all in.** The four hand-drawn rooms and the old test island are removed from the
+  game and the host's page, and kept on the branch `archive/survivor-hand-drawn-rooms`. Mat on any clear ground;
+  the scripted host and crew and the old idol hunt are dropped. See "Open world, all in". Branch
+  `tom/survivor-open-world`.

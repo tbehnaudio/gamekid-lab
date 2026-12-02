@@ -162,7 +162,7 @@ const ISLES = isl.map(I => ({ name: I.k.toUpperCase(), box: I.b.map(Math.round) 
 const out = `/* set_chart.js - STORY (Survivor). The chart of THE REAL SET: the Mamanuca islands the show films on, at GAME
    scale (not one tile to one metre: see set_scale.json). One square of this chart is ${K} tiles. The chart is
    ${CW} squares by ${CH}, so it is kept squeezed (a letter and how many times it repeats) and opened out when the page loads.
-   It is the world the game opens on. Open the page with ?set=0 for the old test island (island_chart.js).
+   It is the world the game plays on.
    DO NOT EDIT BY HAND: it is drawn by tools/survivor_set_chart.js from set_game.json (run tools/survivor_set/rebuild_game.sh). Shorelines of Mana, Tavua,
    Yadua and Monu are from OpenStreetMap: (c) OpenStreetMap contributors.
      ~ sea   . open lowland   j forest   c scrub   d green grass   o dry grass   h bare rock   a bare ground (a built pad, the airstrip, sand)
@@ -172,7 +172,6 @@ const out = `/* set_chart.js - STORY (Survivor). The chart of THE REAL SET: the 
 (function () {
   'use strict';
   const G = window.G;
-  let on = true; try { on = !/[?&]set=0\\b/.test(location.search); } catch (e) { on = true; }      // the real set is the world the game opens on; ?set=0 gives the old test island
   const open = rows => rows.map(r => r.replace(/(\\D)(\\d+)/g, (m, c, n) => c.repeat(+n)));
   const SET = {
     id: 'mamanuca', name: 'THE SET', k: ${K}, across: ${W.size[0]}, down: ${W.size[1]},
@@ -189,7 +188,7 @@ const out = `/* set_chart.js - STORY (Survivor). The chart of THE REAL SET: the 
   const CHART = ${JSON.stringify(chart.map(rle))};
   const ZONES = ${JSON.stringify(zone.map(rle))};
   G.SET_CHART = SET;
-  if (on) { G.ISLAND_CHART = SET.chart(); G.ISLAND_SET = SET; SET.zoneRows = SET.zones(); }
+  G.ISLAND_CHART = SET.chart(); G.ISLAND_SET = SET; SET.zoneRows = SET.zones();
 })();
 `;
 const file = path.join(DIR, 'set_chart.js');

@@ -59,24 +59,12 @@
     "you"
    ]
   },
-  "data.js:B|": {
-   "name": "BRANCHES",
-   "chapter": 0
-  },
-  "data.js:O|": {
-   "name": "HIGH TREE",
-   "chapter": 0
-  },
   "data.js:P|": {
    "name": "COCONUT PALM",
    "chapter": 0
   },
   "data.js:m|": {
    "name": "SUGAR CANE",
-   "chapter": 0
-  },
-  "data.js:M|": {
-   "name": "BUSH ROW",
    "chapter": 0
   },
   "data.js:f|": {
@@ -115,27 +103,25 @@
    "name": "REEF",
    "chapter": 0
   },
-  "data.js:X|": {
-   "name": "CARVED STONE",
-   "chapter": 0
-  },
-  "data.js:S|": {
-   "name": "CAMP SIGN",
-   "chapter": 0
-  },
-  "data.js:hostTalk|": {
-   "name": "HOST",
-   "event": "TALK",
-   "chapter": 0
-  },
-  "data.js:crewTalk|": {
-   "name": "CREW",
-   "event": "TALK",
-   "chapter": 0
-  },
   "story_hooks.js:file:story_hooks|": {
    "name": "OPENING",
    "event": "DAY 1",
+   "chapter": 0,
+   "sprites": [
+    "you"
+   ]
+  },
+  "data.js:H|": {
+   "name": "VILLAGE HOUSE",
+   "event": "LOOK",
+   "chapter": 0,
+   "sprites": [
+    "you"
+   ]
+  },
+  "data.js:r|": {
+   "name": "ROCK",
+   "event": "LOOK",
    "chapter": 0,
    "sprites": [
     "you"

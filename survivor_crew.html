@@ -226,10 +226,10 @@
 </header>
 <main data-show="both">
   <section id="gamewrap" aria-label="The game">
-    <div class="side">PLAYER VIEW &middot; what a player sees<span id="go">Host: put the player at <button type="button" data-go="camp">Camp</button><button type="button" data-go="island">Big island</button></span></div>
+    <div class="side">PLAYER VIEW &middot; what a player sees<span id="go">Host: put the player at <button type="button" data-go="island">The start beach</button></span></div>
     <iframe id="game" title="SURVIVE, the game"></iframe>
-    <script>/* the game inside: asked for by this page's own date, so a new host page always brings a new game page with it. ?set=0 is the old test island, for both sides */
-    document.getElementById('game').src = 'survivor.html?' + (/[?&]set=0\b/.test(location.search) ? 'set=0&' : '') + 'fresh=' + (Date.parse(document.lastModified) || 0);</script>
+    <script>/* the game inside: asked for by this page's own date, so a new host page always brings a new game page with it */
+    document.getElementById('game').src = 'survivor.html?fresh=' + (Date.parse(document.lastModified) || 0);</script>
   </section>
   <section id="mapwrap" aria-label="Map of the island">
     <div class="side">HOST VIEW &middot; what the host and production see</div>
@@ -263,6 +263,6 @@
 <script src="stories/survivor/season.js"></script>
 <script src="stories/survivor/events.js"></script>
 <script src="stories/survivor/games.js"></script>
-<script src="stories/survivor/crew.js?v=17"></script>
+<script src="stories/survivor/crew.js?v=18"></script>
 </body>
 </html>

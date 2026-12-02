@@ -1,7 +1,8 @@
-/* world.js - STORY (Survivor test island). THE BIG ISLAND: open country to explore, grown from the chart in
-   island_chart.js (the coastline is Tom's small pixel map of Viti Levu, Fiji; what is inside it follows the real
-   island: highlands down the middle, dry grassland to the west, rainforest to the east, four rivers, mangrove
-   deltas, a road round the coast. tools/survivor_chart.js draws the chart).
+/* world.js - STORY (Survivor). THE OPEN WORLD: the real set, grown from the chart in set_chart.js (the real
+   islands of the show: tools/survivor_set makes the chart from maps and pictures). This file first grew an older
+   test island from a chart of Viti Levu; that island and the four hand-drawn rooms were taken out on 2026-12-02
+   (Tom: open world, all in) and are kept on the branch archive/survivor-hand-drawn-rooms. A few lines below
+   still say "if (SET)": SET is always there now.
 
    How it works
    - The chart is 140 squares by 116. Every square becomes K by K tiles, so the island is thousands of tiles
@@ -100,8 +101,7 @@
   }
   function biome(gx, gy) { return SET ? softBiome(gx, gy) : biomeSq(Math.floor(gx / K + (noise(gx / 29, gy / 29, 51) - 0.5) * 1.5), Math.floor(gy / K + (noise(gx / 29, gy / 29, 52) - 0.5) * 1.5)); }
 
-  /* ---------------- the one place the hand-made rooms and the big island meet ---------------- */
-  /* West along the hand-made beach you come out on the island's south shore, at a signpost. */
+  /* where a new game begins: the sand of the first camp beach (Tavua, north-east) */
   let GATE = null;
   /* how far inland a tile is: under 0.5 is water, 0.54 to 0.8 is beach, above that is country. On the real set a
      square is only 12 tiles, so the shore is read from the squares a little further off too: that makes the beach
@@ -127,15 +127,6 @@
     for (let gy = (k < 0 ? 91 : k) * K; gy < CH * K; gy++) { const a = shoreValue(gx, gy), b = shoreValue(gx, gy + 2); if (a < 0.72 && a >= 0.62 && b >= 0.56) return { x: gx, y: gy }; }
     return { x: gx, y: 100 * K };
   }
-  function special(gx, gy) {                      // the signpost and the track to camp, and clear sand round them
-    const dx = gx - GATE.x, dy = gy - GATE.y;
-    if (dx === 0 && dy === -1) return 'S';
-    if ((dx === 1 || dx === 2) && (dy === 0 || dy === 1)) return 'p';
-    if (Math.abs(dx) <= 3 && dy >= -2 && dy <= 2) return 's';
-    return null;
-  }
-  const isGate = (gx, gy) => (gx === GATE.x + 2) && (gy === GATE.y || gy === GATE.y + 1);
-
   /* ---------------- what is at any tile of the island ---------------- */
   const MARK = new Map(), PIER = new Set(); if (SET && SET.marks) SET.marks.forEach(m => MARK.set(m[0] + m[1] * 65536, m[2]));
   /* trails and piers of the real set come as lines (set_chart.js) and are laid here as footpaths: a trail two tiles wide, a pier three, out over the water */
@@ -144,7 +135,6 @@
   if (SET && SET.trails) SET.trails.forEach(t => lay(t, 2, (x, y) => { const k = x + y * 65536; if (!MARK.has(k)) MARK.set(k, 'p'); }));
   if (SET && SET.piers) SET.piers.forEach(t => lay(t, 3, (x, y) => PIER.add(x + y * 65536)));   // things placed by hand on the real set (set_handmade.json): rocks, a crag, a ledge
   function ground(gx, gy) {
-    const sp = special(gx, gy); if (sp) return sp;
     if (PIER.size && PIER.has(gx + gy * 65536)) return 'p';      // a pier stands over the water
     const g = ground0(gx, gy), m = MARK.size ? MARK.get(gx + gy * 65536) : null;
     return (m && !'WKLR'.includes(g)) ? m : g;
@@ -271,14 +261,13 @@
   function build(cx, cy) {
     const room = make(cx, cy), id = room.id, x0 = room.world.x0, y0 = room.world.y0;
     G.maps[id] = room;
-    const ways = [];
-    for (let y = 0; y < RS; y++) for (let x = 0; x < RS; x++) if (isGate(x0 + x, y0 + y)) ways.push(I.way(x, y, 'beach', 1, 5 + (y0 + y - GATE.y), 'right'));
-    G.WARPS[id] = ways;
+    G.WARPS[id] = [];
     /* what lies on the ground here, and the backpack if it was set down here */
     const f = G.S && G.S.flags;
     if (f) {
       (f.ground || []).forEach(g => { if (g.map === 'world') put(room, g.x, g.y, g.item); });
       if (f.packAt && f.packAt.map === 'world') put(room, f.packAt.x, f.packAt.y, 'pack');
+      if (f.matAt && f.matAt.map === 'world') put(room, f.matAt.x, f.matAt.y, 'mat');
     }
     I.things().forEach(c => { if (c.map === 'world' && I.kinds[c.kind]) put(room, c.x, c.y, c.kind); });   // what the crew has placed out here
     return room;
@@ -349,7 +338,7 @@
     if (zone !== null && z !== zone) { if (z === zoneNext) zoneFor++; else { zoneNext = z; zoneFor = 1; } if (zoneFor < 5) z = zone; } else { zoneNext = null; zoneFor = 0; }
     if (z !== zone) { if (zone !== null || !F().seenIsland) { G.toast(z); } zone = z; if (!F().seenIsland) { F().seenIsland = true; G.unlock('island'); } }
   };
-  G.islandPlace = function () {                   // where the hero is, in whole-island tiles (the camp counts as the signpost)
+  G.islandPlace = function () {                   // where the hero is, in whole-island tiles
     const r = G.map && G.map.world, P = G.player;
     return r ? { x: r.x0 + P.tx, y: r.y0 + P.ty, out: true } : { x: GATE.x, y: GATE.y, out: false };
   };
@@ -367,10 +356,9 @@
   I.go = function (to, say) {
     if (G.state.scene !== 'world' || G.busy || !G.map) return;
     if (F().boat) { F().boat = false; fitBoat(); }              // moved by the host, or by the BOAT menu: he is set down on foot
-    if (to === 'island') { const e = entry(); ensure(e.cx, e.cy); G.loadMap(e.id, e.x, e.y, 'left'); zone = null; I.step(); }
-    else if (to && typeof to === 'object') { const r = roomFor(to.x, to.y); ensure(r.cx, r.cy); if (!G.SOLID.has(G.maps[r.id].t[r.y][r.x])) { G.loadMap(r.id, r.x, r.y, 'down'); zone = null; I.step(); } }
-    else G.loadMap('camp', 10, 10, 'down');
-    G.audio.sfx('move'); G.toast(say || (to === 'camp' ? 'THE HOST BRINGS YOU TO CAMP' : 'THE HOST MOVES YOU'));
+    if (!to || typeof to !== 'object') { const e = entry(); ensure(e.cx, e.cy); G.loadMap(e.id, e.x, e.y, 'left'); zone = null; I.step(); }
+    else { const r = roomFor(to.x, to.y); ensure(r.cx, r.cy); if (!G.SOLID.has(G.maps[r.id].t[r.y][r.x])) { G.loadMap(r.id, r.x, r.y, 'down'); zone = null; I.step(); } }
+    G.audio.sfx('move'); G.toast(say || 'THE HOST MOVES YOU');
   };
 
   /* ---------------- the real set: the boat you ride ----------------
@@ -418,19 +406,6 @@
     I.go(at); G.toast(zoneOf(at.x, at.y));
   };
 
-  /* the hand-made beach gets a way out at its west end */
-  const buildWas = G.buildMaps;
-  G.buildMaps = function () {
-    const maps = buildWas();
-    if (!GATE) GATE = findGate();
-    maps.beach.t[5][0] = 'p'; maps.beach.t[6][0] = 'p';
-    return maps;
-  };
-  (function () {
-    GATE = findGate(); const e = entry();
-    G.WARPS.beach.push(I.way(0, 5, e.id, e.x, e.y, 'left'), I.way(0, 6, e.id, e.x, e.y + 1, 'left'));
-  })();
-
   /* ---------------- ISLAND MAP: the chart, and where you are on it ---------------- */
   let mapOn = false, chartPic = null;
   const ST = Math.max(1, Math.ceil(CW / 140), Math.ceil(CH / 114)), MW = Math.ceil(CW / ST), MH = Math.ceil(CH / ST);   // squares of the chart to one dot of the map
@@ -442,10 +417,8 @@
     G.ctx.drawImage(chartPic, 10, 18);
     G.text(SET ? SET.name : 'THE ISLAND', 10, 5, C.CR); G.text(G.btn('B') + ' BACK', 160 - 10 - (G.btn('B').length + 5) * 6, 5, C.SK);
     const at = G.islandPlace(), mx = 10 + Math.floor(at.x / K / ST), my = 18 + Math.floor(at.y / K / ST), on = (G.tick >> 3) & 1;
-    const gx = 10 + Math.floor(GATE.x / K / ST), gy = 18 + Math.floor(GATE.y / K / ST);
-    G.rect(gx - 1, gy - 1, 3, 3, C.RB);                                               // camp
     G.rect(mx - 2, my - 2, 5, 5, on ? C.IN : C.CR); G.rect(mx - 1, my - 1, 3, 3, on ? C.CR : C.RB);   // you
-    G.text(at.out ? zoneOf(at.x, at.y) : 'AT CAMP', 10, 136, C.CR);
+    G.text(zoneOf(at.x, at.y), 10, 136, C.CR);
   });
   G.islandMap = async function () {
     mapOn = true; G.input.clear();
