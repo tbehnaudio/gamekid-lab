@@ -99,8 +99,23 @@
       const label = (w === me ? 'YOU' : w), bw = label.length * 6 + 3;
       G.rect(sx, sy - 10, bw, 9, w === me ? C.EM : C.AM); G.text(label, sx + 2, sy - 9, C.IN);
     });
-    /* connection light */
-    const ok = R.status === 'online' || R.status === 'demo';
-    G.rect(150, 2, 8, 8, C.IN); G.rect(151, 3, 6, 6, ok ? C.EM : R.status === 'error' ? C.RB : C.BT);
   });
+
+  /* ================= the connection light: a little white-edged square on the game's frame, above the display (never over a menu) ================= */
+  (function () {
+    const cv = document.getElementById('screen'); if (!cv) return;
+    const el = document.createElement('div'); el.id = 'gk-net'; const SZ = 14;
+    el.style.cssText = 'position:fixed;z-index:5;width:' + SZ + 'px;height:' + SZ + 'px;box-sizing:border-box;border:2px solid #fff;border-radius:3px;pointer-events:none;box-shadow:0 0 0 1px rgba(35,31,69,.55)';
+    document.body.appendChild(el);
+    let last = '';
+    G.overlays.push(function netLight() {
+      const R = G.dev && G.dev.room, st = R ? R.status : 'connecting', r = cv.getBoundingClientRect();
+      let x = r.right - SZ - 8, y = r.top - SZ - 8;                       // above the display, at its right end
+      if (y < 2) { if (innerWidth - r.right >= SZ + 8) { x = r.right + 4; y = r.top + 4; } else y = 2; }   // no frame above: beside it, or the corner
+      const key = st + '|' + Math.round(x) + '|' + Math.round(y); if (key === last) return; last = key;
+      const ok = st === 'online' || st === 'demo';
+      el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.background = G.PAL[ok ? G.C.EM : st === 'error' ? G.C.RB : G.C.BT];
+      el.title = st === 'demo' ? 'Demo: this browser only' : st === 'online' ? 'Online' : st === 'error' ? 'No connection' : 'Connecting';
+    });
+  })();
 })();
