@@ -126,6 +126,14 @@
    "sprites": [
     "you"
    ]
+  },
+  "data.js:eat|": {
+   "name": "EATING",
+   "event": "NOTHING, OR TOO FULL",
+   "chapter": 0,
+   "sprites": [
+    "you"
+   ]
   }
  }
 }

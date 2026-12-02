@@ -193,7 +193,7 @@
     if (!chan) return;
     const P = G.player, f = F();
     const out = G.map.world ? { x: G.map.world.x0 + P.tx + P.mx, y: G.map.world.y0 + P.ty + P.my } : null;   // out on the big island: the place in whole-island tiles
-    const msg = { t: 'pos', who: G.HOSTMODE ? 'HOST' : 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, has: (f.finds || []).map(n => n.name) };
+    const msg = { t: 'pos', who: G.HOSTMODE ? 'HOST' : 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, has: (f.finds || []).map(n => n.name), belly: Math.round(belly().v * 100) / 100, fed: Math.round(belly().fed * 100) / 100 };
     const key = JSON.stringify(msg); if (key === lastSent) return;
     lastSent = key; msg.at = Date.now(); chan.postMessage(msg);
     if (!G.HOSTMODE) try { localStorage.setItem('survivor-presence', JSON.stringify(msg)); } catch (e) { /* fine */ }
@@ -360,9 +360,58 @@
   G.packMenu = async function () {
     const f = F();
     if (f.packAt) return say('Your backpack is not with you. You left it out on the set.');
-    const i = await G.ask(['LOOK INSIDE', 'SET IT DOWN', 'BACK'], { ui: 'su2' });
-    if (i === 0) await lookInside(); else if (i === 1) await setDown();
+    const i = await G.ask(['EAT', 'LOOK INSIDE', 'SET IT DOWN'], { ui: 'su3' });
+    if (i === 0) await eat(); else if (i === 1) await lookInside(); else if (i === 2) await setDown();
   };
+
+  /* ---------------- the belly (Tom, 2026-12-02) ----------------
+     "The fuller you keep the character the higher score rate you get. Empty stomach just means no score building."
+     - Eating fills the belly. It drains by itself, in real time, whether the game is open or not.
+     - FOOD COMES IN LEVELS: the level is how high that food can fill the belly. Low: coconut, cassava. High: fish, snail (the
+       best you can earn by your own work: the top of the standard bar). Special: chicken, egg (reward food, from the host):
+       the only food that goes past full, into the green zone.
+     - The player sees the STANDARD BAR, low and high. Green shows only after special food, and it drains first.
+     - The food score is how full you were, added up over time. It is the host's to see.
+     - NOT DECIDED, so they are numbers in one place, BELLY, for Tom to turn: how long a full belly lasts (his sketch said 2
+       hours), and the shape of the drain (his sketches draw it fast at the top with a slow tail; that is what is used).
+     Not eating never punishes anyone: an empty belly only earns nothing. */
+  const BELLY = { hours: 2, low: 0.45, green: 0.25, steep: 4 };   // hours from full to empty; where low ends; how big the green zone is; how many times faster it drains when full than when nearly empty
+  const FOOD = { coconut: 'low', cassava: 'low', fish: 'high', snail: 'high', chicken: 'special', egg: 'special' };
+  const FILLS = { low: BELLY.low, high: 1, special: 1 + BELLY.green };
+  G.SURVIVOR_BELLY = BELLY; G.SURVIVOR_FOOD = FOOD;
+  /* the drain: rate = a + b * fullness, so it is finite at the bottom and BELLY.steep times that at the top */
+  const kb = (BELLY.steep - 1), ka = Math.log(BELLY.steep) / (kb * BELLY.hours);
+  function belly(now) {                                          // bring the belly up to date; returns { v: fullness (over 1 is green), fed: the score so far }
+    const f = F(), t = now || Date.now(); if (!f.belly) f.belly = { v: 0, t, fed: 0 };
+    const B = f.belly, h = Math.max(0, (t - B.t) / 3600000); B.t = t;
+    if (h > 0 && B.v > 0) {
+      const b = ka * kb, c = 1 / kb, t0 = Math.log((B.v + c) / c) / b, d = Math.min(h, t0);      // t0: when it would reach empty
+      B.fed += (B.v + c) * (1 - Math.exp(-b * d)) / b - c * d;                                   // fullness, added up over the time that passed
+      B.v = h >= t0 ? 0 : (B.v + c) * Math.exp(-b * h) - c;
+    }
+    return B;
+  }
+  G.survivorBelly = belly;
+  async function eat() {
+    const f = F(), list = Object.keys(FOOD).filter(k => f[k] > 0);
+    if (!list.length) return say('Nothing to eat in your backpack.');
+    const i = await G.ask(list.map(k => WORD[k] + ' X' + f[k]), { ui: 'journal', rows: Math.min(list.length, 6) });
+    if (i < 0) return;
+    const id = list[i], B = belly(), to = FILLS[FOOD[id]];
+    if (B.v >= to - 0.02) return say(FOOD[id] === 'low' ? 'You are too full for that. It would not fill you any more.' : 'You are full. Save it for later.');
+    f[id]--; B.v = to; G.audio.sfx('select'); lastSent = '';
+    G.toast(FOOD[id] === 'special' ? 'A FEAST. YOU ARE STUFFED' : FOOD[id] === 'high' ? 'A GOOD MEAL. YOU ARE FULL' : 'A LITTLE FOOD. IT HELPS');
+    G.autosave();
+  }
+  /* the belly on the player's screen, under the backpack (clear of the line of words that comes and goes along the top): the standard bar (a mark where low ends), and green past its end after special food */
+  G.overlays.push(function drawBelly() {
+    if (G.state.scene !== 'world' || !G.S || G.dlg || !G.cam) return;
+    const B = belly(), x = 3, y = 20, w = 34, v = Math.min(1, B.v), g = Math.max(0, B.v - 1) / BELLY.green;
+    G.rect(x - 1, y - 1, w + 2, 6, C.IN); G.rect(x, y, w, 4, C.CR);
+    if (v > 0) G.rect(x, y, Math.max(1, Math.round(w * v)), 4, C.AM);
+    G.rect(x + Math.round(w * BELLY.low), y, 1, 4, C.IN);
+    if (g > 0) { const gw = Math.max(1, Math.round(10 * g)); G.rect(x + w + 1, y - 1, gw + 1, 6, C.IN); G.rect(x + w + 1, y, gw, 4, C.EM); }
+  });
 
   /* ---------------- the sleeping mat: where you wake ---------------- */
   /* Every player has a mat. You lay it where you like in camp, and when you come back to the game you wake on it.
