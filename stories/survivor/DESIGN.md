@@ -1799,7 +1799,14 @@ to be present and do a simultaneous action."
   - **The shelter's penalty is the wait itself** (Tom, 2026-12-02): "Imagine being a day late in the shelter coz one
     player was not on. That's great social game." The tribe has no shelter until everyone is there together. The
     blame lands on the missing player, by the tribe, not by a rule.
-  - **The host can lift the head count** "for extenuating circumstances". His examples: "A player gets sick or dies." Real life comes first. So the host needs a control for it:
+  - **The host can lift the head count** "for extenuating circumstances". His examples: "A player gets sick or dies." Real life comes first.
+  - **Dropping or benching a player** (Tom, 2026-12-02): "Just might have to drop a player or bench them temporarily
+    depending. If a player is benched they wouldn't count." So a player can be **dropped** (out of the season; the
+    schedule already has "Someone dropped", which lays the days out again) or **benched** (out for now, back
+    later). A benched player does not count toward a head count, so the tribe can build without them.
+    *(Claude's open questions for Tom: does a benched player count in the tribe's food average, can they be voted
+    out while benched, and do they sit out challenges? Suggested: no to all three while benched, so the bench
+    protects both the player and the tribe.)* So the host needs a control for it:
     let this tribe build without a named player.
   - **Later, maybe:** a giant log needs 2, a giant rock needs 3.
   - **Players need a reason to want them** (Tom, 2026-12-02: "We need to give players a reason to want to chase
@@ -2108,3 +2115,5 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   a giant log (2) and a giant rock (3) may come later. Not built.
 - 2026-12-02: **Tom: a tribe waits for its shelter until everyone is there; the host can lift that** for
   extenuating circumstances. Not built.
+- 2026-12-02: **Tom: a player can be benched for a while; a benched player does not count** toward head counts.
+  Dropping stays as it is. Not built.
