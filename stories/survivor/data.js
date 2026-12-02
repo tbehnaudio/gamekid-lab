@@ -576,3 +576,51 @@
     return 'You hold the idol. The whole island is open now: walk west along the beach and keep going. ISLAND MAP in the menu shows where you are.';
   };
 })();
+
+/* ---------------- HOLD TO WALK (Tom, 2026-12-01) ----------------
+   "press and hold around the character ... and he just follows the direction as i move around him. no circle or
+   indicator. just the functionality."
+   Press and hold anywhere on the game screen: the hero walks toward your finger, eight ways, and turns as you slide it
+   round him. Close to him he walks, far from him he runs, right on him he stands still. Lift to stop. A quick tap
+   still runs him to the spot, as before. Nothing is drawn.
+   Story-side only: it uses the engine's own doors (G.input.press / release, G.pickTile, G.goTo). The engine's tap
+   listener is on the same canvas, so this one listens a step earlier and hands a tap back by calling G.goTo itself. */
+(function () {
+  'use strict';
+  const G = window.G, cv = G.cv, DIRS = ['up', 'down', 'left', 'right'];
+  const HOLD_MS = 170, SLIP = 5, STILL = 9, RUN = 50;          // ms before a press is a hold; dots of slide that make it one at once; dead middle; how far out is a run
+  let hold = null;
+  const spot = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * G.W / r.width, (e.clientY - r.top) * G.H / r.height]; };
+  const free = () => !!(G.cam && !G.cam.iso && !G.pointerGrab && !G.busy && !G.dlg && !G.listUI && G.state && G.state.scene === 'world' && G.player);
+  function let_go() { DIRS.forEach(k => G.input.release('f:' + k)); G.input.release('f:run'); }
+  function steer() {
+    const P = G.player, px = P.tx * 16 + P.mx * Math.round(P.prog) - G.cam.x + 8, py = P.ty * 16 + P.my * Math.round(P.prog) - G.cam.y + 8;
+    const dx = hold.x - px, dy = hold.y - py, d = Math.hypot(dx, dy), ax = Math.abs(dx), ay = Math.abs(dy), want = {};
+    if (d >= STILL) { if (ax > ay * 0.41) want[dx < 0 ? 'left' : 'right'] = 1; if (ay > ax * 0.41) want[dy < 0 ? 'up' : 'down'] = 1; }
+    DIRS.forEach(k => { if (want[k]) G.input.press('f:' + k, k); else G.input.release('f:' + k); });
+    if (d > RUN) G.input.press('f:run', 'b'); else G.input.release('f:run');        // far from him: run (the same as holding B)
+  }
+  addEventListener('pointerdown', e => {
+    if (e.target !== cv || e.shiftKey || e.altKey || !free()) return;                // SHIFT+click still teleports (the engine's testing aid)
+    e.stopPropagation();
+    const [x, y] = spot(e); hold = { id: e.pointerId, x, y, x0: x, y0: y, t: Date.now(), on: false };
+    try { cv.setPointerCapture(e.pointerId); } catch (err) { /* fine */ }
+  }, true);
+  addEventListener('pointermove', e => {
+    if (!hold || e.pointerId !== hold.id) return;
+    const [x, y] = spot(e); hold.x = x; hold.y = y;
+    if (!hold.on && Math.hypot(x - hold.x0, y - hold.y0) > SLIP) hold.on = true;
+  }, true);
+  const end = e => {
+    if (!hold || e.pointerId !== hold.id) return;
+    const h = hold; let_go(); hold = null;
+    if (!h.on && e.type === 'pointerup' && free()) { const at = G.pickTile(h.x0, h.y0); G.goTo(at.x, at.y); }      // a quick tap: run there, as before
+  };
+  addEventListener('pointerup', end, true); addEventListener('pointercancel', end, true);
+  G.overlays.push(function holdToWalk() {                       // draws nothing: it turns the hero toward the finger every frame, since he moves under it
+    if (!hold) return;
+    if (!free()) { let_go(); hold.on = false; hold.t = Infinity; return; }           // a talk or a scene started: stop, and do not start again on this press
+    if (!hold.on && Date.now() - hold.t > HOLD_MS) { hold.on = true; if (G.run) G.run = null; }
+    if (hold.on) steer();
+  });
+})();
