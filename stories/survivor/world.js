@@ -83,8 +83,22 @@
     return b;
   }
   /* ...and for a tile: the same, with the border between two kinds of country bent so it is never a straight line */
-  const WAVE = SET ? 8 : 29;                       // the real set's country is real: its edges are frayed tile by tile, never moved
-  function biome(gx, gy) { return biomeSq(Math.floor(gx / K + (noise(gx / WAVE, gy / WAVE, 51) - 0.5) * 1.5), Math.floor(gy / K + (noise(gx / WAVE, gy / WAVE, 52) - 0.5) * 1.5)); }
+  /* THE REAL SET: soft edges (Tom, 2026-12-01: "id like for the shape to be a little softer ... no HARD lines").
+     A tile does not simply take its square's country, which would draw every wood in 6-tile stair steps. It weighs
+     the nine squares round it, nearest most, and takes the kind that weighs heaviest, so an edge runs as a curve.
+     A slow, small sway is added so no edge is ruled. Shapes are not moved: only their corners are rounded. */
+  const bell = t => { t = Math.abs(t); return t < 0.5 ? 0.75 - t * t : t < 1.5 ? 0.5 * (1.5 - t) * (1.5 - t) : 0; };
+  function softBiome(gx, gy) {
+    const u = (gx + 0.5) / K - 0.5, v = (gy + 0.5) / K - 0.5, cx = Math.round(u), cy = Math.round(v), w = {};
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+      const c = sq(cx + i, cy + j); if (!BIOME.includes(c)) continue;
+      w[c] = (w[c] || 0) + bell(u - cx - i) * bell(v - cy - j);
+    }
+    let best = null, top = 0;
+    for (const c in w) { const q = w[c] + (noise(gx / 13, gy / 13, 70 + BIOME.indexOf(c) * 3) - 0.5) * 0.16; if (q > top) { top = q; best = c; } }
+    return best || biomeSq(Math.floor(gx / K), Math.floor(gy / K));
+  }
+  function biome(gx, gy) { return SET ? softBiome(gx, gy) : biomeSq(Math.floor(gx / K + (noise(gx / 29, gy / 29, 51) - 0.5) * 1.5), Math.floor(gy / K + (noise(gx / 29, gy / 29, 52) - 0.5) * 1.5)); }
 
   /* ---------------- the one place the hand-made rooms and the big island meet ---------------- */
   /* West along the hand-made beach you come out on the island's south shore, at a signpost. */

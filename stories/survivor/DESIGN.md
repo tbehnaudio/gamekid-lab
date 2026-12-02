@@ -478,6 +478,12 @@ Both numbers are in `set_scale.json` under `cover` (0 and 0 gives the raw readin
 touched. The tree in scrub is now the casuarina, because broken dry forest becomes casuarina savanna
 (`SET_RESEARCH.md`, 16).
 
+**Softer shapes (Tom, 2026-12-01):** "i like that its a bit crisper like a minecraft world ... id like for the shape
+to be a little softer ... and no HARD lines per se except for the actual bounds of the rooms aka the areas."
+A tile now weighs the nine chart squares round it and takes the heaviest kind, so the edge of a wood runs as a
+curve, not in 6-tile stair steps. Shapes are not moved. The only ruled lines left are meant to be the bounds of the
+areas (the zones); **those bounds are not drawn yet**, so today there are none.
+
 **The study at full size (Tom: "also for the study to the full size island").** `tools/survivor_set/cover_study.py`
 draws each island at real size (1 tile = 1 metre) from the base truth: cover, height lines every 20 m, real trails,
 hectares of each cover and how it sits on the slope. The maps are in the set archive (`cover/`). What it found is in
