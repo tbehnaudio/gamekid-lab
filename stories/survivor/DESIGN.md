@@ -1799,7 +1799,7 @@ to be present and do a simultaneous action."
   - **The shelter's penalty is the wait itself** (Tom, 2026-12-02): "Imagine being a day late in the shelter coz one
     player was not on. That's great social game." The tribe has no shelter until everyone is there together. The
     blame lands on the missing player, by the tribe, not by a rule.
-  - **The host can lift the head count** "for extenuating circumstances". So the host needs a control for it:
+  - **The host can lift the head count** "for extenuating circumstances". His examples: "A player gets sick or dies." Real life comes first. So the host needs a control for it:
     let this tribe build without a named player.
   - **Later, maybe:** a giant log needs 2, a giant rock needs 3.
   - **Players need a reason to want them** (Tom, 2026-12-02: "We need to give players a reason to want to chase
