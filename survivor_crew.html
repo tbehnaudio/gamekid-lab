@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#f2f2f7">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>Survivor: Game and Crew View (mock-up) | gamekid-lab</title>
+<title>SURVIVE: player and host view (mock-up) | gamekid-lab</title>
 <!-- Survivor: Test Island, the game and the host and production crew's view, on ONE page. A MOCK-UP: it shows how
      running the island could look and feel. The game plays on the left (it is survivor.html, in a frame). The
      crew's side is a plain phone-app page on purpose (not 8-bit), with the real 8-bit map inside it: it takes
@@ -191,21 +191,24 @@
 <body>
 <!-- A clean cover while the page loads, so nobody watches buttons and half-drawn screens pop in (Tom, 2026-12-02).
      Its style is here in the tag, so it is the very first thing painted. It goes away once everything is ready. -->
-<div id="splash" style="position:fixed;inset:0;z-index:99;background:#2a66a8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:ui-monospace,Menlo,Consolas,monospace;transition:opacity .35s">
-  <div style="font-size:34px;font-weight:800;letter-spacing:.3em;margin-right:-.3em;color:#fff3df;text-shadow:3px 3px 0 #1d2b53">SURVIVOR</div>
+<div id="splash" style="position:fixed;inset:0;z-index:99;background:#2866a8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:ui-monospace,Menlo,Consolas,monospace;transition:opacity .35s">
+  <canvas id="splashart" width="213" height="148" style="width:min(88vw,426px);height:auto;image-rendering:pixelated;image-rendering:crisp-edges"></canvas>
   <div style="width:120px;height:8px;background:#1d2b53;padding:2px"><div style="height:100%;width:40%;background:#f6c44f;animation:splash 1s steps(6) infinite alternate"></div></div>
   <style>@keyframes splash { from { margin-left: 0 } to { margin-left: 60% } } #splash.gone { opacity: 0; pointer-events: none; }</style>
 </div>
+<script src="stories/survivor/emblem.js?v=1"></script>
+<script>/* the emblem, drawn from code onto the cover as soon as its few kilobytes arrive */
+(function () { const E = window.SURVIVOR_EMBLEM, c = document.getElementById('splashart'); if (E && c) c.getContext('2d').drawImage(E.canvas('full'), 0, 0); })();</script>
 <header>
   <a class="back" href="index.html">&lsaquo;<span> Lab</span></a>
-  <h1>Survivor<small>Player and host view &middot; mock-up</small></h1>
+  <h1>SURVIVE<small>Player and host view &middot; mock-up</small></h1>
   <span id="live" class="pill">Game not started</span>
   <nav class="tabs" id="show" aria-label="What to show"><button type="button" data-show="both">Both</button><button type="button" data-show="game">Player</button><button type="button" data-show="crew">Host</button></nav>
 </header>
 <main data-show="both">
   <section id="gamewrap" aria-label="The game">
     <div class="side">PLAYER VIEW &middot; what a player sees<span id="go">Host: put the player at <button type="button" data-go="camp">Camp</button><button type="button" data-go="island">Big island</button></span></div>
-    <iframe id="game" src="survivor.html" title="Survivor, the game"></iframe>
+    <iframe id="game" src="survivor.html" title="SURVIVE, the game"></iframe>
     <script>if (/[?&]set=0\b/.test(location.search)) document.getElementById('game').src = 'survivor.html?set=0';   /* the old test island, for both sides */</script>
   </section>
   <section id="mapwrap" aria-label="Map of the island">
