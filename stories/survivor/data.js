@@ -31,10 +31,10 @@
 
   /* ---------------- tiles ---------------- */
   const HUT = [0, 1, 2, 3, 4, 5].map(k => 'H' + k), BURE = [0, 1, 2, 3, 4, 5].map(k => 'Hb' + k);   // the six tiles of the shelter, and of a village house (story_art.js)
-  G.SOLID = new Set('#tbBOmPwvWrHfMFXSLRKDVANC'.split('').concat(['vs', 'vw', 've', 'Pg', 'Vg', 'Tv', 'Tb', 'Tl', 'rk'], HUT, BURE));   // Pg Vg Tv Tb Tl rk: the real set's own plants and rock (story_art.js)
+  G.SOLID = new Set('#tbBOmPwvWrHfMFXSLRKDVANC'.split('').concat(['vs', 'vw', 've', 'Pg', 'Vg', 'Tv', 'Tb', 'Tl', 'rk', 'Px', 'Pgx'], HUT, BURE));   // Pg Vg Tv Tb Tl rk: the real set's own plants and rock (story_art.js)
   G.ENCOUNTER = new Set();
   /* for the iso view (src/engine_draw.js): which tiles are things standing on some ground, and which are blocks with height */
-  G.STANDING = { t: 'g', b: 'g', B: 'g', O: 'g', m: 'g', A: 'g', P: 's', V: 's', M: 's', F: 's', S: 's', r: 's', f: 'p', X: 'p', D: 'w', N: 'g' };
+  G.STANDING = { t: 'g', b: 'g', B: 'g', O: 'g', m: 'g', A: 'g', P: 's', Px: 's', Pgx: 'g', V: 's', M: 's', F: 's', S: 's', r: 's', f: 'p', X: 'p', D: 'w', N: 'g' };
   G.BLOCKS = { '#': { h: 13, side: 'leaves' }, C: { h: 15, side: 'rock' }, H: G.SURVIVOR_HUTS.shelter };                       // thick jungle: a wall of leaves. Huts are buildings: what they are made of is in story_art.js
   HUT.forEach(id => { G.BLOCKS[id] = G.SURVIVOR_HUTS.shelter; }); BURE.forEach(id => { G.BLOCKS[id] = G.SURVIVOR_HUTS.bure; });
 
@@ -170,6 +170,7 @@
     if (f.matAt && f.matAt.map !== 'world') f.matAt = null;       // a mat from the old hand-drawn camp: that camp is gone
     if (f.matAt) layAt(f.matAt, 'mat');
     crew.things.forEach(c => { const t = thingTile(c); if (t) layAt(c, t); });   // what the crew has placed
+    Object.keys(M).forEach(deadIn);                               // palms that have given their last
     G.setView(f.view === 'iso' ? 'iso' : 'top');                    // the view this player chose (MENU > VIEW)
     wear();
   };
@@ -623,15 +624,31 @@
     G.audio.sfx('move'); G.toast('MAT LAID. YOU WAKE HERE.'); G.unlock('mat'); G.autosave();
   };
 
+  /* the palms' numbers, to be turned: coconuts at first, how many more grow back, and after how many minutes */
+  const PALM = { first: 2, more: 1, regrow: 60 };
+  G.SURVIVOR_PALM = PALM;
+  const palms = () => crew.palms || (crew.palms = {});
+  const palmKey = (x, y) => { const at = ISLAND.where(G.mapId, x, y); return at.x + ',' + at.y; };
+  const DEAD = { P: 'Px', Pg: 'Pgx' };
+  function deadIn(id) {                                          // show the dead palms of one built room
+    const r = G.maps[id]; if (!r || !r.world) return; const pm = palms();
+    Object.keys(pm).forEach(k => { if (pm[k][0] < PALM.first + PALM.more) return; const c = k.split(','), x = c[0] - r.world.x0, y = c[1] - r.world.y0, row = r.t[y]; if (row && DEAD[row[x]]) row[x] = DEAD[row[x]]; });
+  }
+  ISLAND.dress = room => deadIn(room.id);                        // world.js calls this for each room it builds
   /* ---------------- what each kind of thing does when you face it and press the button ---------------- */
   const USE = {
     b: (x, y) => search(x, y, 'RUSTLE', () => say(['Just leaves. It is a vau, the beach hibiscus.', 'A lizard runs out. Nothing else.', 'Leaves, and one annoyed beetle.'][(x + y) % 3])),   // the crew may have hidden something in any bush
+    /* A PALM DIES (Tom, 2026-12-02): it gives 2 coconuts, 1 more grows back after an hour, and then the tree is dead for good.
+       "As the season goes on, players are eliminated ... fewer and fewer players fighting for fewer and fewer resources."
+       The count is kept with the crew's list, not in one player's save, so every player meets the same tree. */
     P: (x, y) => work(x, y, 3, 'SHAKE', async () => {
-      const f = F(), at = ISLAND.where(G.mapId, x, y), key = at.map + ':' + at.x + ',' + at.y;
-      if ((f.nuts[key] || 0) >= 2) return say('No more coconuts on this palm.');
+      const k = palmKey(x, y), q = palms()[k] || [0, 0], now = Date.now();
+      if (q[0] >= 2 && now - q[1] < PALM.regrow * 60000) return say('No coconuts on this palm. One more is growing. Come back later.');
       if (!await drop('coconut', x, y)) return say('Nothing falls. Pick up what is lying round the palm first.');
-      f.nuts[key] = (f.nuts[key] || 0) + 1;
+      palms()[k] = [q[0] + 1, now];
+      if (q[0] + 1 >= PALM.first + PALM.more) { G.toast('THAT WAS ITS LAST. THE PALM IS DEAD'); crewSave(); G.syncIsland(); } else crewSave();
     }),
+    Px: () => say('A dead palm. It gave all it had.'),
     /* bamboo: slow by hand, quick with the machete (Tom: the slow way stays) */
     m: (x, y) => work(x, y, cut() ? 1 : 5, cut() ? 'CHOP' : 'CREAK', async () => {
       if (!await drop('bamboo', x, y)) return say('The cane will not come free. Pick up what is lying about first.');
@@ -664,7 +681,7 @@
   USE.rk = USE.r;
   ['Tb', 'Tl', 'N'].forEach(id => { USE[id] = USE.t; });         // the other trees of the real set: sticks lie under them too
   HUT.concat(BURE).forEach(id => { USE[id] = USE.H; });
-  USE.Pg = USE.P; USE.Vg = USE.V;                               // the same palm and the same screw pine, standing on grass (the real set's plants): they were drawn but could not be used
+  USE.Pg = USE.P; USE.Pgx = USE.Px; USE.Vg = USE.V;                               // the same palm and the same screw pine, standing on grass (the real set's plants): they were drawn but could not be used
   /* the engine asks for 'room:x,y'; answer from whatever tile is there now (tiles change as you play) */
   G.OBJECTS = new Proxy({}, { get(own, key) {
     const m = typeof key === 'string' && /^(\w+):(-?\d+),(-?\d+)$/.exec(key);

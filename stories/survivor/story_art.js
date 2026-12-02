@@ -61,6 +61,13 @@
     frond([[10, 4], [11, 5], [12, 6], [12, 7], [13, 8]], [13, 10]);                                  // low on the right
     p.rect(8, 0, 1, 3, EM); p.px(8, 0, MT); p.rect(7, 3, 3, 2, IN); p.px(8, 3, EM);                   // the top frond, and the heart of the crown
     p.rect(6, 5, 2, 2, WN); p.px(6, 5, AM); p.rect(10, 5, 2, 2, WN); p.px(10, 5, AM); p.px(9, 6, IN); };
+  /* a dead palm (Tom, 2026-12-02: a palm gives its last coconut and dies): the same leaning trunk, grey, with two brown fronds hanging and no nuts */
+  const deadPalmOn = ground => p => { ground(p); p.rect(5, 15, 7, 1, PE);
+    [[8, 5], [8, 6], [8, 7], [9, 8], [9, 9], [9, 10], [8, 11], [8, 12], [7, 13], [7, 14]].forEach(([x, y], i) => { p.rect(x, y, 2, 1, PW); p.px(x, y, LV); if (i % 3 === 2) p.px(x + 1, y, IN); });
+    [[7, 4], [6, 5], [5, 6], [5, 7], [4, 8], [4, 9]].forEach(([x, y]) => { p.px(x, y, WN); p.px(x, y + 1, PE); });
+    [[10, 4], [11, 5], [12, 6], [12, 7], [13, 8], [13, 9]].forEach(([x, y]) => { p.px(x, y, WN); p.px(x, y + 1, PE); });
+    p.rect(7, 3, 3, 2, IN); p.px(8, 3, WN); p.px(8, 2, WN); };
+  TP['Px'] = deadPalmOn(sand); TP['Pgx'] = deadPalmOn(grass);
   TP['P'] = palmOn(sand); TP['Pg'] = palmOn(grass);                 // the same plant standing on grass, for the back of a beach and inside a wood   // coconuts
   TP['e'] = p => { base(p, PE); [[4, 5], [11, 8], [2, 12], [13, 2]].forEach(([x, y]) => p.px(x, y, AM)); p.rect(7, 11, 2, 1, BT); };                   // wet sand at the water's edge
   /* THE SEA. From the shore out: foam, clear shallows, a teal lagoon with reef in it, a line of breakers, deep water.
