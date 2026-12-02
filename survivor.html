@@ -34,6 +34,7 @@
       parts are always from the same update. No script needs its own version number any more.
    3. While it is open it keeps asking. Coming back to the tab after an update loads the update by itself; if an update
       lands while the page is in view, a small bar offers it.
+   The address shown is always the plain link: the build mark is taken off it again once the page has it.
    Offline, or on a slow line, it carries on with what the phone has. The same lines are in survivor.html and
    survivor_crew.html: change both. */
 (function () {
@@ -50,6 +51,10 @@
   };
   var go = function (s) { q.set('b', s); q.delete('fresh'); location.replace(location.pathname + '?' + q.toString() + location.hash); };
   if (!b) { W.GK_HOLD = true; stamp().then(function (s) { go(s || '0'); }); return; }       // a plain link: find the build first, then load everything by it
+  W.GK_B = b;
+  /* the address bar goes back to the plain link once the build is known (Tom, 2026-12-02: with the build mark left in the
+     address, Edge on his phone would not save the page to the home screen). What is saved or shared is always the plain link. */
+  try { var p = new URLSearchParams(location.search); p.delete('b'); p = p.toString(); history.replaceState(null, '', location.pathname + (p ? '?' + p : '') + location.hash); } catch (e) { /* fine: the mark just stays */ }
   var tried = function () { try { var now = Date.now(), l = (sessionStorage.getItem('gk-reloads') || '').split(',').filter(function (t) { return now - t < 30000; }); if (l.length >= 3) return true; l.push(now); sessionStorage.setItem('gk-reloads', l.join(',')); } catch (e) { /* fine */ } return false; };   // never go round in circles: three tries in half a minute, then it only offers
   var bar = function (s) {
     if (document.getElementById('gk-new') || !document.body) return;
