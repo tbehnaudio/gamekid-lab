@@ -74,6 +74,11 @@
   .stop.next .go { display: block; width: 100%; padding: 11px; font-size: 15px; border-radius: 11px; }
   .nowline { position: relative; margin: 2px 0 2px -26px; padding-left: 26px; color: var(--red); font-size: 11px; font-weight: 700; } .nowline::before { content: ''; position: absolute; left: 4px; top: 50%; width: 12px; height: 2px; background: var(--red); }
   .hand { display: flex; gap: 8px; margin-top: 4px; } .hand button { flex: 1; background: var(--card); border-radius: 10px; padding: 9px 4px; font-size: 12.5px; font-weight: 600; }
+  .seg2 { display: flex; background: #e3e3e8; border-radius: 10px; padding: 2px; margin: 2px 0 4px; } .seg2 button { flex: 1; padding: 7px; border-radius: 8px; font-weight: 600; font-size: 14px; color: var(--soft); } .seg2 button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .15); }
+  .chips.wrap { flex-wrap: wrap; overflow: visible; padding-bottom: 2px; }
+  .how { display: flex; gap: 8px; } .how button { flex: 1; background: var(--card); border: 2px solid var(--line); border-radius: 12px; padding: 9px 8px; text-align: left; display: flex; flex-direction: column; gap: 2px; } .how button small { color: var(--soft); font-size: 11.5px; } .how button.on { border-color: var(--blue); background: var(--blue-soft); }
+  .go.fire { display: block; width: 100%; margin-top: 12px; padding: 13px 8px; font-size: 14.5px; border-radius: 12px; white-space: normal; }
+  .fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .fgrid button { background: var(--card); border-radius: 11px; padding: 10px; text-align: left; font-weight: 600; font-size: 13.5px; display: flex; align-items: center; gap: 8px; } .fgrid button span { font-size: 18px; }
   .say { display: flex; gap: 8px; } .say input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 9px; min-height: 38px; padding: 0 10px; font: inherit; background: var(--card); -webkit-user-select: text; user-select: text; }
   .strip { display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; padding: 2px 0 4px; scrollbar-width: none; overscroll-behavior: contain; } .strip::-webkit-scrollbar { display: none; }
   .ev { background: var(--card); border-radius: 12px; padding: 8px 10px; flex: none; width: 150px; display: flex; flex-direction: column; gap: 6px; } .ev .s { color: var(--soft); font-size: 12px; } .ev.now { box-shadow: inset 0 0 0 2px var(--green); }
@@ -81,7 +86,7 @@
 
   /* ================= A: tools along the bottom, a tall panel slides up ================= */
   #barA { flex: none; display: flex; justify-content: space-around; align-items: center; background: var(--dark); padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); z-index: 25; }
-  body[data-ui="A"] #panel { left: 0; right: 0; bottom: 0; height: 52%; border-radius: 16px 16px 0 0; transform: translateY(105%); }
+  body[data-ui="A"] #panel { left: 0; right: 0; bottom: 0; height: 58%; border-radius: 16px 16px 0 0; transform: translateY(105%); }
   body[data-ui="A"].open #panel { transform: none; }
   #topA { position: absolute; left: 10px; right: 10px; top: 74px; display: flex; justify-content: flex-end; z-index: 5; pointer-events: none; } #topA > * { pointer-events: auto; }
 
@@ -110,7 +115,7 @@
 
   body:not([data-ui="A"]) .onlyA, body:not([data-ui="B"]) .onlyB, body:not([data-ui="C"]) .onlyC { display: none !important; }
   #toast { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); background: rgba(28, 28, 30, .92); color: #fff; border-radius: 10px; padding: 8px 14px; font-size: 13.5px; z-index: 40; max-width: 86%; text-align: center; pointer-events: none; transition: opacity .2s; }
-  body.open[data-ui="A"] #toast { bottom: calc(52% + 10px); } body.open[data-ui="C"] #toast { bottom: 200px; }
+  body.open[data-ui="A"] #toast { bottom: calc(58% + 10px); } body.open[data-ui="C"] #toast { bottom: 200px; }
 </style>
 </head>
 <body data-ui="A">
@@ -217,10 +222,17 @@
   const DAY = [['10:00', 'Tree mail', 'Sent', true], ['12:30', 'Reward challenge', 'Mana, challenge beach', false, true], ['2:00', 'Camp time', 'Free time', false], ['5:00', 'Immunity challenge', 'Mana, the oval', false], ['8:30', 'Tribal council', 'One tribe goes', false]];
   const CATS = { Food: [['Coconut', '#7a4e32'], ['Fish', '#8ad3ee'], ['Snail', '#e8a020'], ['Cassava', '#a9774f'], ['Chicken', '#f3b48e'], ['Egg', '#fff4e0']], Comfort: [['Blanket', '#d6453d'], ['Pillow', '#e6dcf5'], ['Tarp', '#2866a8']], Gear: [['Machete', '#b9b9c4'], ['Pot', '#8a82c4'], ['Flint', '#6b6b70'], ['Fishing spear', '#7a4e32']], Advantages: [['Idol', '#f8e3a1'], ['Advantage', '#d6453d'], ['Note', '#f8e3a1']], 'Hiding places': [['Bush', '#26996f'], ['Fern', '#8cc47c'], ['Rock', '#b9a79c'], ['Log', '#7a4e32'], ['Sand mound', '#f8e3a1']] };
   const CAST = [['MAYA', 0], ['OMAR', 0], ['LENA', 0], ['DEV', 1], ['KAI', 1], ['RUTH', 1], ['SAM', 2], ['IVY', 2], ['JOE', 2]];
-  function render() {
-    const C = B.dataset.ui === 'C', box = $('#body'); box.innerHTML = ''; $('#ptitle').textContent = tool ? TOOLS[tool][0] : '';
-    if (tool === 'run') {
-      if (C) { const s = el('div', 'strip'); DAY.forEach(d => { const c = el('div', 'ev' + (d[4] ? ' now' : '')); c.appendChild(el('div', 't', '<b>' + d[1] + '</b>')); c.appendChild(el('div', 's', d[0] + ' &middot; ' + d[2])); const g = el('button', 'go small' + (d[3] ? ' done' : ''), d[3] ? 'Done' : 'GO LIVE'); g.type = 'button'; if (!d[3]) g.dataset.go = d[1]; c.appendChild(g); s.appendChild(c); }); box.appendChild(s); return; }
+  let runView = 'do'; const fn = { who: 'Everyone', where: 'Tribal Council', how: 'cine' };
+  const WHO = ['Everyone', 'NIU', 'VONU', 'SAQA', 'One player\u2026'];
+  /* the places are real areas of the set (their bounds are in set_chart.js); the last two are not areas */
+  const WHERE = [['Tribal Council', 'TRIBAL COUNCIL'], ['Challenge beach', 'CHALLENGE BEACH'], ['The oval', 'THE OVAL'], ['Challenge field', 'CHALLENGE FIELD'], ['The sandbank', 'SANDBANK'], ['Their own camp', null], ['A spot I tap', null]];
+  function fire() {
+    const w = WHERE.find(q => q[0] === fn.where), b = w && w[1] && (SET.bounds || []).find(q => q.name.indexOf(w[1]) >= 0), how = fn.how === 'cine' ? 'cinematic' : 'snap';
+    if (fn.where === 'A spot I tap') { armed = ['Meeting spot for ' + fn.who, '#d6453d']; openTool(null); say('Tap the map: ' + fn.who + ' will be brought there (' + how + ').'); return; }
+    if (b && b.line && b.line.length) { let x = 0, y = 0; b.line.forEach(q => { x += q[0]; y += q[1]; }); x /= b.line.length; y /= b.line.length; areas = true; centre(x / K, y / K, 5); view.y -= H * 0.2; draw(); paint(); }
+    say(fn.who + ' \u2192 ' + fn.where + ', ' + how + ' (pretend).');
+  }
+  function timeline(box) {
       const T = t => { const p = t.split(':'); let h = +p[0]; if (h < 10) h += 12; return h * 60 + +p[1]; }, t0 = 600, t1 = 1320, now = 730, at = m => ((m - t0) / (t1 - t0) * 100).toFixed(1) + '%';
       const bar = el('div', 'daybar'); bar.appendChild(el('div', 'track', '<i style="width:' + at(now) + '"></i>'));
       DAY.forEach(d => { const k = el('span', 'tick' + (d[3] ? ' done' : d[4] ? ' next' : '')); k.style.left = at(T(d[0])); bar.appendChild(k); });
@@ -238,7 +250,24 @@
         line.appendChild(s);
       });
       box.appendChild(line);
-      box.appendChild(el('h3', '', 'By hand')); const h = el('div', 'hand'); ['Gather everyone', 'Gather a tribe', 'Release'].forEach(n => { const g = el('button', '', n); g.type = 'button'; g.dataset.go = n; h.appendChild(g); }); box.appendChild(h);
+  }
+  function render() {
+    const C = B.dataset.ui === 'C', box = $('#body'); box.innerHTML = ''; $('#ptitle').textContent = tool ? TOOLS[tool][0] : '';
+    if (tool === 'run') {
+      if (C) { const s = el('div', 'strip'); DAY.forEach(d => { const c = el('div', 'ev' + (d[4] ? ' now' : '')); c.appendChild(el('div', 't', '<b>' + d[1] + '</b>')); c.appendChild(el('div', 's', d[0] + ' &middot; ' + d[2])); const g = el('button', 'go small' + (d[3] ? ' done' : ''), d[3] ? 'Done' : 'GO LIVE'); g.type = 'button'; if (!d[3]) g.dataset.go = d[1]; c.appendChild(g); s.appendChild(c); }); box.appendChild(s); return; }
+      /* RUN IS FUNCTIONS (Tom, 2026-12-02): "the run area [should] be more like functions. Host could do anything ...
+         fire off any function to bring anyone anywhere ... Timeline just shows the order", with firing from there too.
+         Two ways to move people: cinematic (the smooth show way) or snap (everyone is just there: for testing, or to save time). */
+      const seg = el('div', 'seg2'); [['do', 'Do'], ['time', 'Timeline']].forEach(q => { const b = el('button', runView === q[0] ? 'on' : '', q[1]); b.type = 'button'; b.addEventListener('click', () => { runView = q[0]; render(); }); seg.appendChild(b); }); box.appendChild(seg);
+      if (runView === 'time') { timeline(box); return; }
+      const pick = (label, list, get, set) => { box.appendChild(el('h3', '', label)); const c = el('div', 'chips wrap'); list.forEach(k => { const b = el('button', get() === k ? 'on' : '', k); b.type = 'button'; b.addEventListener('click', () => { set(k); render(); }); c.appendChild(b); }); box.appendChild(c); };
+      pick('Bring who', WHO, () => fn.who, v => { fn.who = v; });
+      pick('To where', WHERE.map(w => w[0]), () => fn.where, v => { fn.where = v; });
+      box.appendChild(el('h3', '', 'How'));
+      const how = el('div', 'how'); [['cine', '\uD83C\uDFA5 Cinematic', 'Boat, walk to marks, smooth'], ['snap', '\u26A1 Snap', 'Everyone is just there']].forEach(q => { const b = el('button', fn.how === q[0] ? 'on' : '', '<b>' + q[1] + '</b><small>' + q[2] + '</small>'); b.type = 'button'; b.addEventListener('click', () => { fn.how = q[0]; render(); }); how.appendChild(b); }); box.appendChild(how);
+      const go = el('button', 'go fire', 'BRING ' + fn.who.toUpperCase() + ' \u2192 ' + fn.where.toUpperCase()); go.type = 'button'; go.addEventListener('click', fire); box.appendChild(go);
+      box.appendChild(el('h3', '', 'More functions'));
+      const more = el('div', 'fgrid'); [['\uD83D\uDD12', 'Hold in place'], ['\uD83D\uDD13', 'Release'], ['\uD83C\uDFD5\uFE0F', 'Back to camp'], ['\uD83D\uDD25', 'Start Tribal Council'], ['\uD83C\uDFC1', 'Start a challenge'], ['\uD83D\uDCEC', 'Send tree mail'], ['\uD83C\uDF9E\uFE0F', 'Play a cut scene'], ['\u23FA\uFE0F', 'Record']].forEach(q => { const b = el('button', '', '<span>' + q[0] + '</span>' + q[1]); b.type = 'button'; b.dataset.go = q[1]; more.appendChild(b); }); box.appendChild(more);
     } else if (tool === 'items') {
       const chips = el('div', 'chips'); Object.keys(CATS).forEach(k => { const b = el('button', k === cat ? 'on' : '', k); b.type = 'button'; b.addEventListener('click', () => { cat = k; render(); }); chips.appendChild(b); }); box.appendChild(chips);
       const g = el('div', C ? 'strip' : 'grid'); CATS[cat].forEach(q => { const b = el('button', 'item' + (armed && armed[0] === q[0] ? ' on' : ''), '<i style="background:' + q[1] + '"></i>' + q[0]); b.type = 'button'; if (C) b.style.width = '76px'; b.addEventListener('click', () => { armed = q; say('Now tap the map to place the ' + q[0].toLowerCase() + '.'); if (B.dataset.ui === 'A' || B.dataset.ui === 'B') openTool(null); else render(); }); g.appendChild(b); }); box.appendChild(g);
