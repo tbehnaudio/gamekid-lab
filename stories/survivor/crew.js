@@ -247,7 +247,32 @@
   function roamTap(r) {
     if (!r) return say('Tap on the map.');
     if (!roamer || Math.max(Math.abs(r.x - roamer.x), Math.abs(r.y - roamer.y)) > 40) return roamDrop(r.x, r.y);
-    roamTo = { x: r.x, y: r.y }; stuck = 0;
+    roamTo = { x: r.x, y: r.y }; stuck = 0; path = null; tries = 0; learned.clear(); recentre();
+  }
+  /* HE STAYS IN THE MIDDLE (Tom, 2026-12-02: "No matter how the zoom is he should stay centered by default. The center button
+     might be pointless."). While the host's sprite is out, the map keeps him in the middle at any zoom. Two fingers can
+     still slide the map to look about; the moment he is moved again the map comes back to him. */
+  function recentre() { if (roamer && follow !== roamer.who) { follow = roamer.who; renderChips(); } }
+  /* A SMARTER TAP (Tom: "Host needs smarter tap to navigate thru the terrain"). A tap finds a way round trees, rocks, water
+     and things, by the game's own ground. Tap something solid (a tree, a fire, a rack) and he walks up to it and faces it,
+     ready for Use. If the game stops him on the way (something lying there), he remembers that spot and finds another way. */
+  let path = null, pathTo = '', tries = 0, faceTo = null, faceN = 0; const learned = new Set();
+  const pk = (x, y) => x * 65536 + y;
+  function findPath(a, to) {
+    const things = new Set(crew.things.filter(c => c.map === 'world').map(c => pk(c.x, c.y)));
+    const open = (x, y) => { const t = HG.islandGround(x, y); return t != null && !HG.SOLID.has(t) && !learned.has(pk(x, y)) && !things.has(pk(x, y)); };
+    const M = 24, x0 = Math.min(a.x, to.x) - M, y0 = Math.min(a.y, to.y) - M, w = Math.abs(a.x - to.x) + 2 * M + 1, h = Math.abs(a.y - to.y) + 2 * M + 1;
+    const from = new Int32Array(w * h).fill(-1), q = new Int32Array(w * h), solid = !open(to.x, to.y); let qh = 0, qt = 0, end = -1;
+    const s0 = (a.y - y0) * w + (a.x - x0); from[s0] = s0; q[qt++] = s0;
+    const goal = (x, y) => solid ? Math.abs(x - to.x) + Math.abs(y - to.y) === 1 : (x === to.x && y === to.y);
+    while (qh < qt) {
+      const i = q[qh++], x = i % w + x0, y = Math.floor(i / w) + y0;
+      if (goal(x, y)) { end = i; break; }
+      for (const d of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + d[0], ny = y + d[1]; if (nx < x0 || ny < y0 || nx >= x0 + w || ny >= y0 + h) continue; const j = (ny - y0) * w + (nx - x0); if (from[j] >= 0 || !open(nx, ny)) continue; from[j] = i; q[qt++] = j; }
+    }
+    if (end < 0) return null;
+    const out = []; for (let i = end; i !== s0; i = from[i]) out.push([i % w + x0, Math.floor(i / w) + y0]);
+    out.reverse(); out.solid = solid; return out;
   }
   function hearHost(d) {                                        // the host's own game says where its hero is
     if (!roamer || !d.world) return; const p = roamer;
@@ -263,11 +288,24 @@
     const t = HG.toastUI && HG.toastUI.t > 0 ? HG.toastUI.text : ''; if (t && t !== lastSay) say(t.charAt(0) + t.slice(1).toLowerCase()); lastSay = t;
     const at = bodyAt(), to = steer || roamTo; if (!at || !roamer) return hush();
     if (!to) return hush();
-    const dx = Math.sign(to.x - at.x), dy = Math.sign(to.y - at.y), far = Math.max(Math.abs(to.x - at.x), Math.abs(to.y - at.y));
-    if (!far) { roamTo = null; return hush(); }
-    const key = at.x * 65536 + at.y; if (key === lastAt && !HG.player.moving) { if (++stuck > 45) { roamTo = null; stuck = 0; return hush(); } } else stuck = 0; lastAt = key;   // something is in his way: he stops, by the game's own rules
-    [['left', dx < 0], ['right', dx > 0], ['up', dy < 0], ['down', dy > 0]].forEach(q => { if (q[1]) HG.input.press('map:' + q[0], q[0]); else HG.input.release('map:' + q[0]); });
-    if (far > 6) HG.input.press('map:run', 'b'); else HG.input.release('map:run');
+    const press = dir => ['left', 'right', 'up', 'down'].forEach(k => { if (k === dir) HG.input.press('map:' + k, k); else HG.input.release('map:' + k); });
+    const dirOf = (dx, dy) => dx < 0 ? 'left' : dx > 0 ? 'right' : dy < 0 ? 'up' : dy > 0 ? 'down' : null;
+    const want = to.x + ',' + to.y; recentre();
+    if (!path || pathTo !== want) { path = findPath(at, to); pathTo = want; faceTo = null; faceN = 0; if (!path) { if (roamTo) say('No way there on foot.'); roamTo = null; path = null; return hush(); } if (path.solid) faceTo = to; }
+    while (path.length && path[0][0] === at.x && path[0][1] === at.y) path.shift();
+    if (!path.length) {                                          // there: turn to face what was tapped, then rest
+      const d = faceTo && dirOf(faceTo.x - at.x, faceTo.y - at.y);
+      if (d && HG.player.dir !== d && ++faceN < 24) { if (!HG.player.moving) press(d); return; }   // hold the way until the game has turned him
+      faceTo = null; faceN = 0;
+      if (roamTo) { roamTo = null; path = null; } return hush();
+    }
+    const n = path[0];
+    if (Math.abs(n[0] - at.x) + Math.abs(n[1] - at.y) !== 1) { path = null; return; }       // off the way (pushed, or carried): look again
+    const key = pk(at.x, at.y);
+    if (key === lastAt && !HG.player.moving) { if (++stuck > 18) { stuck = 0; learned.add(pk(n[0], n[1])); path = null; if (++tries > 6) { roamTo = null; tries = 0; say('Something is in the way.'); return hush(); } return; } } else stuck = 0;
+    lastAt = key;
+    press(dirOf(n[0] - at.x, n[1] - at.y));
+    if (path.length > 6) HG.input.press('map:run', 'b'); else HG.input.release('map:run');
   }
   $('#hostcon').addEventListener('click', e => { const b = e.target.closest('[data-k]'); bodyKey(b ? b.getAttribute('data-k') : 'a'); });
   const bodyKey = k => { if (!HG) return; HG.input.press('map:' + k, k); setTimeout(() => { if (HG) HG.input.release('map:' + k); }, 110); };
@@ -629,7 +667,6 @@
     add(side, 'roam', '\uD83D\uDEB6', 'Roam', () => { roam = !roam; if (armed) disarm(); if (!roam) { roamTo = steer = null; } else if (roamer) follow = roamer.who; renderChips(); say(roam ? (roamer ? 'Roam is on. Tap to walk or to place yourself.' : 'Roam is on. Tap the map where you want to stand.') : 'Roam is off. Taps select things again.'); }, roam);
     if (roamer) {
       add(side, 'reframe', '\uD83C\uDFAF', 'Reframe', () => { follow = roamer.who; flyTo(roamer.px + 8, roamer.py + 8, Math.max(2, closeUp())); renderChips(); });
-      add(side, 'centre', '\u2316', 'Centre', () => { follow = centred() ? null : roamer.who; renderChips(); }, centred());
       add(side, 'roamuse', '\u270B', 'Use', roamUse);
       add(side, 'roamout', '\u2716\uFE0F', 'Out', roamOut);
     }
@@ -673,7 +710,7 @@
   cv.addEventListener('dblclick', e => { e.preventDefault(); const wx = (e.offsetX - view.x) / view.s, wy = (e.offsetY - view.y) / view.s; flyTo(wx, wy, view.s * 1.8); });
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));   // the page itself never zooms
   $('#zoom').addEventListener('click', e => {
-    const z = e.target.getAttribute('data-z'); if (!z) return; if (!(roam && centred()) || z === 'fit') follow = null;
+    const z = e.target.getAttribute('data-z'); if (!z) return; if (!(roam && centred())) follow = null;
     if (z === 'fit') return fitAll();
     const cx = (W / 2 - view.x) / view.s, cy = (H / 2 - view.y) / view.s; flyTo(cx, cy, view.s * (z === 'in' ? 1.6 : 1 / 1.6));
   });
@@ -1115,6 +1152,15 @@
   let ending = false;
   const dot = color => { const d = make('i'); d.style.cssText = 'display:inline-block;width:12px;height:12px;border-radius:50%;flex:none;background:' + G.PAL[color]; return d; };
   const faceOf = (c, tr) => { const cv = document.createElement('canvas'); cv.width = cv.height = 16; cv.getContext('2d').drawImage(G.sprite(G.survivorLook(c.look, tr.color, false, false), 'down', 0), 0, 0); return cv; };
+  /* a tribe's name changes everywhere as it is typed (Tom, 2026-12-02: "it should all change live, no delay"): every list on
+     this page that shows it, the map, and the player's own game. The box being typed in is left alone. */
+  function renamed() {
+    const S = crew.season;
+    document.querySelectorAll('select.tsel').forEach(sel => [...sel.options].forEach((o, k) => { if (S.tribes[k]) o.textContent = S.tribes[k].name; }));
+    fillMe(); renderChips(); lastCast = ''; lastHostCast = '';
+    const c = S.begun ? S.cast.find(q => q.id === S.me) : null;
+    if (chan && c) chan.postMessage({ t: 'rename', me: { id: c.id, name: c.name, tribe: S.tribes[c.tribe].name } });
+  }
   const typed = (value, hint, put, cls) => { const i = make('input', cls || ''); i.type = 'text'; i.value = value || ''; i.placeholder = hint; i.maxLength = 24; i.addEventListener('input', () => { put(i.value); quiet(); }); return i; };
   function begin() {
     const S = crew.season; S.begun = true; admin = false; document.body.classList.remove('menu'); tab = 'live'; if (!S.cast.some(c => c.id === S.me)) S.me = S.cast[0].id;
@@ -1173,7 +1219,7 @@
     el.appendChild(cc);
     S.tribes.forEach((tr, ti) => {
       const head = make('div', 'row'); head.style.cssText = 'margin:14px 2px 6px;gap:8px'; head.appendChild(dot(tr.color));
-      head.appendChild(typed(tr.name, 'Tribe name', v => { tr.name = v.toUpperCase().slice(0, 10); }, 'tname'));
+      head.appendChild(typed(tr.name, 'Tribe name', v => { tr.name = v.toUpperCase().slice(0, 10); renamed(); }, 'tname'));
       const cs = make('select', 'camp'); SEA.CAMPS.forEach(c => { const o = make('option'); o.value = c[0]; o.textContent = c[1]; cs.appendChild(o); }); cs.value = tr.camp; cs.addEventListener('change', () => { tr.camp = cs.value; quiet(); }); head.appendChild(cs);
       el.appendChild(head);
       const list = make('div', 'list ledger');
@@ -1193,7 +1239,7 @@
     if (!setup && SCH) setup = Object.assign({}, SCH.DEFAULTS, { start: today() }, crew.schedule ? crew.schedule.set : {});
     if (crew.schedule) { const info = SCH.sum(crew.schedule); sc.appendChild(make('p', '', '<b>' + crew.schedule.days.length + ' days</b>, laid out.')); }
     else if (SCH) { sc.appendChild(line('How many days', stepper(() => setup.days, v => { setup.days = v; }, 1, 39))); sc.appendChild(make('p', 'hint', 'It is laid out for you when you begin.')); }
-    const ed = make('button', 'btn quiet small', crew.schedule ? 'Open the schedule' : 'More choices'); ed.type = 'button'; ed.style.cssText = 'margin-top:10px;width:100%'; ed.addEventListener('click', () => setTab('schedule')); sc.appendChild(ed);
+    const ed = make('button', 'btn quiet small', 'Schedule'); ed.type = 'button'; ed.style.cssText = 'margin-top:10px;width:100%'; ed.addEventListener('click', () => setTab('schedule')); sc.appendChild(ed);
     el.appendChild(sc);
     const go = make('button', 'btn', 'Begin the season'); go.type = 'button'; go.id = 'begin'; go.style.cssText = 'margin-top:18px;width:100%;min-height:52px;font-size:17px'; go.addEventListener('click', begin); el.appendChild(go);
     el.appendChild(make('p', 'note', 'Simulated on this device.'));
@@ -1230,7 +1276,7 @@
     const g = make('div', 'field'); g.hidden = !!SEA; g.appendChild(make('span', '', 'This season has'));
     [['journeys', 'Journeys'], ['swap', 'A tribe swap'], ['auction', 'An auction'], ['fire', 'Fire-making at the final four']].forEach(([k, name]) => { const l = make('label', 'sw'), i = make('input'); i.type = 'checkbox'; i.checked = !!S[k]; i.addEventListener('change', () => { S[k] = i.checked; }); l.appendChild(make('span', '', name)); l.appendChild(i); g.appendChild(l); });
     c.appendChild(g);
-    const go = make('button', 'btn', crew.schedule ? 'Build it again' : 'Build the schedule'); go.type = 'button'; go.style.marginTop = '12px'; go.style.width = '100%';
+    const go = make('button', 'btn', crew.schedule ? 'Print it again' : 'Print schedule'); go.type = 'button'; go.style.marginTop = '12px'; go.style.width = '100%';
     go.addEventListener('click', () => { crew.schedule = SCH.build(S); showSetup = false; openEv = null; save(); say('The season is laid out. Shift anything you like.'); });
     c.appendChild(go);
     if (crew.schedule && crew.schedule.edited) c.appendChild(make('p', 'hint', 'Building again replaces the changes you made by hand.'));
@@ -1489,6 +1535,6 @@
   const frame = $('#game');
   let ready = false; try { ready = !!(frame.contentWindow && frame.contentWindow.G && frame.contentDocument.readyState === 'complete' && frame.contentWindow.G.boot); } catch (e) { ready = false; }
   if (ready) start(); else frame.addEventListener('load', start);
-  window.CREWVIEW = { get roamer() { return roamer; }, get body() { return HG; }, liveBoth() { liveView = 'both'; renderPanel(); }, get crew() { return crew; }, get mode() { return mode; }, view, people, tap, wpx, layers, person, tileOf, setMode };   // for tests
+  window.CREWVIEW = { get roamer() { return roamer; }, get centred() { return centred(); }, get body() { return HG; }, liveBoth() { liveView = 'both'; renderPanel(); }, get crew() { return crew; }, get mode() { return mode; }, view, people, tap, wpx, layers, person, tileOf, setMode };   // for tests
   requestAnimationFrame(draw);
 })();

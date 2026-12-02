@@ -202,6 +202,9 @@
       const f = F(); if (d.item === 'idol') f.moreIdols = (f.moreIdols || 0) + 1; else if (d.item === 'note') f.notes = (f.notes || []).concat(['']); else f[d.item] = (f[d.item] || 0) + 1;
       G.toast('IN YOUR BACKPACK: ' + WORD[d.item]); G.audio.sfx('select'); lastSent = ''; if (G.autosave) G.autosave();
     }
+    else if (d.t === 'rename' && G.S && !G.HOSTMODE) {           // the host retyped a name: it changes here at once, and nobody is moved
+      const me = F().me; if (me && d.me && me.id === d.me.id) { me.name = d.me.name; me.tribe = d.me.tribe; lastSent = ''; if (G.autosave) G.autosave(); }
+    }
     else if (d.t === 'hello') lastSent = '';                     // a crew view has just opened: tell it where the hero is
     else if (G.HOSTMODE) { /* the rest are orders for a castaway */ }
     else if (d.t === 'goto' && ISLAND.go) ISLAND.go(d.to);

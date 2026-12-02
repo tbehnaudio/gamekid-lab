@@ -2341,3 +2341,12 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   trees; a stick an hour, 8 hours at most; tribe flint at once, a loose flint once, rubbing sticks the slow way; the
   pot on the fire holds 3 and cooks by the food table's minutes, only while the fire burns. Built. Branch
   `tom/survivor-fire-cooking`.
+- 2026-12-02: **Tom, on the host page.** "When I change the tribe names as the host in the settings, it should all
+  change live, no delay": a tribe's name now changes in every list as it is typed, and in the player's game.
+  "Since the more choices button just takes you to the schedule, shouldn't it just say schedule": it says Schedule.
+  "Have the create schedule button be print schedule": it says Print schedule. "No matter how the zoom is he should
+  stay centered by default. The center button might be pointless. Host needs smarter tap to navigate thru the
+  terrain": while the host's sprite is out the map keeps him in the middle at any zoom, the Centre button is gone
+  (two fingers still slide the map to look about; moving him brings it back), and a tap finds its way round trees,
+  rocks, water and things. A tap on something solid walks him up to it, facing it, ready for Use. Built. Branch
+  `tom/survivor-host-polish`.
