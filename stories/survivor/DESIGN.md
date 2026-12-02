@@ -1576,8 +1576,10 @@ beautiful, with pixel icons."
   when he taps a tab and drops out of the way when he picks something to place or someone to follow.
 - **Menu** opens a page of its own over the map: Season (rules, cast, BEGIN), Schedule, Games. "‹ Map" goes back.
   This replaces "Two modes: Setup and the Control room": Setup is now the menu.
-- **BEGIN:** with no season running the menu opens by itself on Season, where BEGIN is. If he closes it, the Live
-  tab shows one big button, "Set up the season and BEGIN".
+- **The map comes first (Tom, 2026-12-02).** The host page always opens on the map, on a phone too (it used to open
+  on the player's side, and on the menu when no season was running).
+- **BEGIN:** with no season running the Live tab shows one big button, "Set up the season and BEGIN", which opens
+  the menu on Season, where BEGIN is.
 - **Items** is the catalogue: pictures of what can be hidden (idol, advantage, note, coconut) and of the hiding
   places (bush, fern, rock, log, sand mound). Tap a picture and it is armed; tap the map and it is there. If he is
   too far out to aim, the first tap brings him in on that place and the second places it. Details (which idol, how
@@ -1821,3 +1823,5 @@ beautiful, with pixel icons."
 - 2026-12-02: **Tom: the top of the host map was blurry on his iPhone.** The phone blurs whatever sits under its
   clock. The map no longer goes up there: that strip is plain dark now (`survivor_crew.html`). Not seen on a real
   iPhone by Claude. Branch `tom/survivor-iphone-top`.
+- 2026-12-02: **Tom: "Map should be the default view for host."** The host page opens on the map every time, never
+  on the menu or the player's side. BEGIN is one big button on the Live tab. Branch `tom/survivor-host-map-first`.
