@@ -209,6 +209,16 @@ Where: the **whiteboard** on the back wall of the Dev Room clubhouse, next to th
 - Left alone on purpose: the Dev Room's own tool screens (painter, Tune, Story Editor, Map Table, Dialog editor) draw their menus with their own places; they are tools, not game menus.
 - Not yet: the Dev Room's dialogue editor still lays lines out at 24x3 whatever the dialogue box size.
 
+## Fishing (Tyler, 2026-12-01; a draft with two styles while we decide)
+
+Engine: `src/fishing.js` (`G.fishing`), no story in it. A story says where the water is (`G.story.isWater(tx, ty)`) and puts the rod in the bag (`G.story.carried()`; a pocket item with a `use` function does something when picked).
+- **Cast:** stand beside water, face it, open the BAG, pick **FISHING ROD**. Not facing water: "No water here." The second bag line, **ROD: WAIT / TUG**, switches the style (kept on that device).
+- **WAIT** (the Hades way): the bobber floats, nibbles, then dips under with a "!". Press A while it is under to catch. Too early scares the fish off, too late it escapes. B reels in.
+- **TUG** (the Stardew way): the fish bites by itself and fights. Hold A to lift a bar, let go to drop it, and keep the bar over the fish until the side meter fills; if it empties the fish escapes. Harder fish dart faster and the bar gets shorter.
+- **Fish:** `G.fishing.FISH` (name, how common, size in cm, how hard it fights). A story may replace the list. Catches are counted in `G.S.fish`; the Dev Room shows a FISH LOG in the bag once something is caught.
+- **Dev Room practice pond:** the yard pond is now an oval, 5 by 3 tiles (`G.YARD_POND`). The `pond` kind takes `w` and `h` in tiles; without them it is still the old round 2 by 2.
+- Not decided: which style stays (or both, per fish or per rod), what the fish are used for, bait, and a water tile in the map editor instead of the pond picture.
+
 ## Hand-drawn sprites
 Every picture in the game is still painted by code. A picture can also be **drawn by hand** in the Dev Room painter
 (the easel in the clubhouse). Hand-drawn pictures are plain text, so this keeps the rule of no image or audio files.
@@ -512,4 +522,4 @@ Start of every session: pull `main`, then read this file.
 - 2026-12-01: **The touch stick presses once per push in menus and scenes** (Tyler: the d-pad "recoils" and bounces to other menu items). While `G.busy`, once the stick has pressed a way it presses no other way until the thumb is back at rest, so a drift, an overshoot or the rock back toward the middle no longer adds a press (the floating stick's base follows the thumb, so coming back read as the opposite direction). Walking is unchanged. `src/pad.js`, `out()`.
 - 2026-12-01: The Dev Room's connection light (green online/demo, red error, yellow connecting) moved off the game screen onto the case: a small white-edged square above the display at its right end (beside the display when there is no room above), so it never sits over a menu. `stories/devroom/story_hooks.js`.
 - 2026-12-01: **Power LED** (Tyler): every story page's console has a small red LED set into the case above the display, at its left end (`#gk-led` in `src/pad.js`): steady, lit, shaded like the A/B buttons and D-pad (highlight up-left, dark lip, soft shadow). The story menu page has no console, so no LED. The Dev Room's connection light stays a Dev Room only thing (white-edged square at the display's right end). `html.gk-led-off` dims it if a page ever needs that.
-
+- 2026-12-01: Fishing draft added (`src/fishing.js`): two styles, WAIT (press A when the lure dips) and TUG (hold A to keep a bar on the fish), switchable from the bag. Dev Room yard pond widened to an oval 5 by 3 tiles. Pocket items in the bag may now have a `use` function.

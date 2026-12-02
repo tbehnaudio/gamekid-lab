@@ -43,6 +43,24 @@
   /* after each step: tell the room where you are */
   S.onStep = function () { const P = G.player; G.dev.room.move(P.tx, P.ty, P.dir); return false; };
 
+  /* Fishing: the water is the yard pond (G.YARD_POND) minus its dry corner tiles. The rod and the way to fish live in the BAG. */
+  S.isWater = (tx, ty) => {
+    const P = G.YARD_POND; if (G.mapId !== 'yard' || !P) return false;
+    const i = tx - P.x, j = ty - P.y;
+    return i >= 0 && i < P.w && j <= 0 && j > -P.h && G.pondOpen(P.w, P.h).indexOf(i + ',' + j) < 0;
+  };
+  S.carried = () => {
+    const F = G.fishing, L = (G.S && G.S.fish) || {}, out = [
+      { name: 'FISHING ROD', use: async () => {
+        if (!F.target()) { await G.say('No water here. Stand beside the pond and face it.'); return false; }
+        await F.cast(); return true;
+      } },
+      { name: 'ROD: ' + F.label[F.style], use: async () => { F.nextStyle(); G.audio.sfx('select'); return false; } }
+    ];
+    if (Object.keys(L).length) out.push({ name: 'FISH LOG', text: F.logText() });
+    return out;
+  };
+
   S.menuExtra = () => [
     { label: 'CHAT', run: async () => {                       // read and write the log without the box under the screen (works on a phone)
       const R = G.dev.room;
