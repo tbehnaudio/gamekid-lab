@@ -2441,3 +2441,30 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
     = 271 (71%, 18%, 11%); 8 meals each with a high fire about 355. Winning the gear is worth roughly 50 to 85 a
     day. A chicken feast is about 50 more. A perfect spearer lands about 37 fish an hour.
   - **Nothing counts as decided until Tom says so** (his correction, same day): guesses are called guesses.
+- 2026-12-02: **Tom, by voice, part three. DECIDED, NOT BUILT.**
+  - **One sky for everyone.** Sunny, rainy or stormy, set by the host, the same for every tribe. Only when the host
+    sends it, never by chance.
+  - **Rain:** a fire cannot climb above medium ("rain making it so that your fire can't burn as hot"), and sleeping in
+    the shelter pays nothing unless the shelter has a tarp over it. (A tarp over the fire was Claude's idea and is
+    out: "you would never put a tarp over a fire, it would burn it.")
+  - **Storm:** every shelter comes down and every fire goes out, for every tribe; the gap comes from who recovers
+    faster. A tarp blows away: the game drops it at a random spot some way off inside that tribe's bounds, and "it's
+    up to the host to decide where it lands": he can leave it, move it, hide it by hand, or make it a smart item, in
+    which case it simply goes home to its rack ("the blowing away would be superseded by the smartness").
+  - **The game never hides the tarp or the flint.** They lie in the open. By "hidden in the jungle" Tom meant out
+    there somewhere, in plain sight: "it's punishing enough to have to walk around in crazy no man's land ... on a
+    Game Boy size screen." A harder hunt means farther away, nothing else. They are never lost for good.
+  - **Bounds: everybody stays where they are put.** A player is held inside the area he is in; the host moves him
+    to another. **Design notes only, not to start with:** growing a camp's space a little each day (start with the
+    beach and a little jungle, open more coconuts, grubs, snails and wood as the season goes).
+- 2026-12-02: **BUILT from the voice decisions** (branch `tom/survivor-dying-palms`):
+  - **Palms die:** 2 coconuts, 1 more an hour later, then a dead palm, the same for every player. A new season
+    makes every palm whole again. Numbers: `PALM` in `data.js`.
+  - **The fire keeps score:** low, medium and high by thirds of a full fire, earning 1, 2 and 3 points an hour, kept
+    with the fire and shown on the host's fire card (with "Score to zero"). Each level has its own flame.
+  - **Cooking:** the shorter times; the pot has one place for each person at the fire, up to three (people within 3
+    steps count); batches with one clock set by the slowest thing; stop cooking takes it off the flame and the
+    clock starts over; a hotter fire cooks faster (1, 1.5 and 2 times). Numbers: `FIRE` and `FOOD` in `data.js`.
+  - **Which tribe a fire's score belongs to is not built:** the score is kept on the fire itself for now.
+  - **Put right on the way:** the page's new way of loading its scripts (the always-newest fix) had stopped the
+    Dev Room's Story Editor finding Survivor's dialogue. The scripts are listed as plain tags again, so it does.

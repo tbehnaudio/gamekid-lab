@@ -135,7 +135,7 @@
   const SMART_WORD = { machete: 'MACHETE', pot: 'POT', flint: 'FLINT', fishgear: 'FISHING SPEAR' };
   const offset = (p, dx, dy) => ({ rect: (x, y, w, h, c) => p.rect(x + dx, y + dy, w, h, c), px: (x, y, c) => p.px(x + dx, y + dy, c), disc: (x, y, r, c) => p.disc(x + dx, y + dy, r, c) });
   function thingTile(c) {
-    if (c.kind === 'firepit') return 'firepit' + (c.until > Date.now() ? '_lit' : c.wood ? '_w' : '') + (potOn(c) ? '_pot' : '');   // cold, laid with wood, or burning; with or without the pot
+    if (c.kind === 'firepit') { const l = lvlAt(c, Date.now()); return 'firepit' + (l ? '_lit' + l : c.wood ? '_w' : '') + (potOn(c) ? '_pot' : ''); }   // cold, laid with wood, or burning; with or without the pot
     if (c.kind !== 'rack') return KIND[c.kind] ? c.kind : null;
     const t = c.holds && c.holds.type; if (c.held || !t) return 'rack';
     const id = 'rack_' + t; if (!G.ISLAND_ART[id]) G.ISLAND_ART[id] = p => { G.ISLAND_ART.rack(p); const it = G.items[t]; if (it && it.icon) it.icon(offset(p, 4, 5)); };
@@ -423,11 +423,11 @@
   const BELLY = { hours: 12, steep: 2.5 };                       // hours from full to empty; how many times faster it drains when full than when nearly empty
   const FOOD = {
     coconut: { raw: 1, open: true },                             // has to be opened first: at once with the machete, or bashed on a rock
-    fish:    { raw: 1, cooked: 2, cook: 5 },
-    snail:   { raw: 1, cooked: 2, cook: 5 },
-    cassava: { raw: 0, cooked: 1.5, cook: 10 },
-    egg:     { raw: 1.5, cooked: 2.5, cook: 3 },
-    chicken: { raw: 0, cooked: 3, cook: 8 }
+    fish:    { raw: 1, cooked: 2, cook: 3 },
+    snail:   { raw: 1, cooked: 2, cook: 3 },
+    cassava: { raw: 0, cooked: 1.5, cook: 6 },
+    egg:     { raw: 1.5, cooked: 2.5, cook: 2 },
+    chicken: { raw: 0, cooked: 3, cook: 5 }
   };
   const STEP_NAME = { 0: 'EMPTY', 0.5: 'HALF LOW', 1: 'LOW', 1.5: 'HALF HIGH', 2: 'FULL', 2.5: 'HALF GREEN', 3: 'GREEN' };
   G.SURVIVOR_BELLY = BELLY; G.SURVIVOR_FOOD = FOOD;
@@ -510,7 +510,18 @@
      - THE POT goes on the fire and stays there. It holds FIRE.pot things. Each cooks for its own minutes (FOOD.cook), and
        only while the fire burns: if the fire goes out the cooking waits. Cooked food is taken out into the backpack.
      All the numbers are here to be turned. */
-  const FIRE = { hours: 8, stick: 1, rubs: 30, pot: 3, carry: 6, perTree: 2, regrow: 8 };
+  /* THE FIRE KEEPS SCORE, AND THE POT COOKS IN BATCHES (Tom, 2026-12-02, by voice).
+     - THREE LEVELS, by how much wood is in it: low, medium, high (thirds of a full fire). The tribe earns 1, 2 or 3 points
+       an hour while it burns: "the keeping the fire burning in itself could be sort of like a belly." Around the clock:
+       "The server is the server."
+     - A HOTTER FIRE COOKS FASTER: today's time on low, quicker on medium, twice as fast on high. Never slower.
+     - THE POT HAS ONE PLACE FOR EACH PERSON AT THE FIRE, up to three. The count is taken when food goes in.
+     - BATCHES: load the pot, start it, and nothing can be added while it cooks. Anyone at the fire can stop it: that takes
+       it off the flame and the clock starts over. One clock for the whole pot, set by its slowest thing.
+     - Anyone at the fire can take the cooked food out. It never spoils.
+     pts: points an hour at each level. cook: how fast it cooks at each level. near: how many steps away still counts as
+     "at the fire". */
+  const FIRE = { hours: 8, stick: 1, rubs: 30, pot: 3, carry: 6, perTree: 2, regrow: 8, near: 3, pts: [0, 1, 2, 3], cook: [0, 1, 1.5, 2] };
   G.SURVIVOR_FIRE = FIRE;
   const ON_FIRE = 'THE FIRE', HOUR = 3600000;
   const rackOf = id => crew.things.find(c => c.id === id);
@@ -518,8 +529,23 @@
     if (!c.pot) return false; if (c.pot.loose) return true;
     const r = rackOf(c.pot.rack); return !!(r && r.held === ON_FIRE);
   }
-  const left = (c, q, now) => Math.max(0, q.need - Math.max(0, Math.min(now, c.until || 0) - q.t));   // cooking only goes on while the fire burns
-  function cookOn(c, now) { (c.food || []).forEach(q => { q.need = left(c, q, now); q.t = now; }); }
+  const lvlAt = (c, now) => { const h = ((c.until || 0) - now) / HOUR; return h <= 0 ? 0 : h > FIRE.hours * 2 / 3 ? 3 : h > FIRE.hours / 3 ? 2 : 1; };
+  /* how much burning there was between two moments, each bit of time weighed by the level the fire was at then (W: a weight
+     for each level). The fire only ever burns down between feedings, so its level at any past moment is known from "until". */
+  function burned(c, t0, t1, W) {
+    const u = c.until || 0; t1 = Math.min(t1, u); if (!(t1 > t0)) return 0;
+    const tH = u - FIRE.hours * 2 / 3 * HOUR, tM = u - FIRE.hours / 3 * HOUR, seg = (a, b) => Math.max(0, Math.min(b, t1) - Math.max(a, t0));
+    return W[3] * seg(-Infinity, tH) + W[2] * seg(tH, tM) + W[1] * seg(tM, u);
+  }
+  function settle(c, now) {                                      // bring the fire's score and the pot's cooking up to this moment (always before the wood changes)
+    if (c.scored == null) c.scored = now;
+    c.score = (c.score || 0) + burned(c, c.scored, now, FIRE.pts) / HOUR; c.scored = now;
+    if (c.batch) { c.batch.done = Math.min(c.batch.need, c.batch.done + burned(c, c.batch.last, now, FIRE.cook)); c.batch.last = now; }
+    if (c.food) c.food = c.food.map(q => ({ id: q.id, by: q.by }));                                  // (food put in before batches came: its own clocks are dropped)
+  }
+  const batchDone = (c, now) => !!c.batch && c.batch.done + burned(c, c.batch.last, now, FIRE.cook) >= c.batch.need - 1;
+  const batchLeft = (c, now) => { if (!c.batch) return 0; const w = c.batch.need - c.batch.done - burned(c, c.batch.last, now, FIRE.cook); return Math.max(0, w / (FIRE.cook[lvlAt(c, now)] || 1)); };   // real time still to go, at the heat it has now
+  G.survivorFire = { level: lvlAt, settle, done: batchDone, left: batchLeft, potOn, score: (c, now) => (c.score || 0) + burned(c, c.scored == null ? now : c.scored, now, FIRE.pts) / HOUR };
   const treeKey = (x, y) => { const at = ISLAND.where(G.mapId, x, y); return at.map + ':' + at.x + ',' + at.y; };
   function sticksLeft(x, y) { const f = F(), s = (f.sticks || {})[treeKey(x, y)]; return !s || Date.now() - s[1] > FIRE.regrow * HOUR || s[0] < FIRE.perTree; }
   function sticksTook(x, y) {
@@ -530,30 +556,35 @@
   const mins = ms => Math.max(1, Math.ceil(ms / 60000));
   const burnWord = (c, now) => { const h = (c.until - now) / HOUR; return h >= 1 ? 'About ' + Math.round(h) + (Math.round(h) === 1 ? ' hour' : ' hours') + ' of wood left.' : 'Under an hour of wood left.'; };
   let rubAt = null, rubs = 0;
+  const LVL_WORD = ['', 'The fire is burning low.', 'The fire burns steady.', 'The fire is roaring.'];
   async function fireUse(x, y) {
     const c = crewAt(G.mapId, x, y); if (!c) return;
     const f = F(), now = Date.now(), lit = c.until > now, key = treeKey(x, y), done = () => { crewSave(); G.syncIsland(); lastSent = ''; G.autosave(); };
     if (c.pot && !potOn(c)) c.pot = null;
-    c.food = c.food || []; cookOn(c, now);
+    c.food = c.food || []; settle(c, now);
     if (rubAt === key && !lit && c.wood > 0) {                    // the slow way: keep at it
       rubs++; G.audio.sfx('bump'); await G.wait(14);
       if (rubs < FIRE.rubs) { G.toast('RUB STICKS ' + rubs + ' OF ' + FIRE.rubs); return; }
       rubAt = null; rubs = 0; c.until = now + c.wood * FIRE.stick * HOUR; c.wood = 0; G.audio.sfx('win'); G.toast('SMOKE. THEN FLAME!'); G.unlock('fire'); return done();
     }
     rubAt = null; rubs = 0;
-    const pot = potOn(c), ready = c.food.filter(q => q.need <= 0), raw = Object.keys(FOOD).filter(id => FOOD[id].cooked && f[id] > 0), opts = [];
+    const pot = potOn(c), cooking = !!c.batch, cooked = batchDone(c, now), raw = Object.keys(FOOD).filter(id => FOOD[id].cooked && f[id] > 0), opts = [];
+    const here = 1 + G.npcs.filter(n => n.cast && n.map === G.mapId && Math.max(Math.abs(n.tx - x), Math.abs(n.ty - y)) <= FIRE.near).length, places = Math.min(FIRE.pot, here);   // one place in the pot for each person at the fire
     if (!lit && c.wood > 0) opts.push('LIGHT IT');
     if (f.wood > 0) opts.push('ADD FIREWOOD');
-    if (pot && ready.length) opts.push('TAKE FOOD OUT');
-    if (pot && raw.length && c.food.length < FIRE.pot) opts.push('PUT FOOD IN');
-    if (pot && !c.food.length) opts.push('TAKE THE POT');
-    if (!pot && hasTool('pot')) opts.push('PUT THE POT ON');
+    if (pot && cooked) opts.push('TAKE FOOD OUT');
+    else if (pot && cooking) opts.push('STOP COOKING');
+    else if (pot) {
+      if (raw.length && c.food.length < FIRE.pot) opts.push('PUT FOOD IN');
+      if (c.food.length) opts.push('START COOKING', 'EMPTY THE POT'); else opts.push('TAKE THE POT');
+    }
+    else if (hasTool('pot')) opts.push('PUT THE POT ON');
     opts.push('LOOK', 'BACK');
     const i = await G.ask(opts, { ui: 'journal', rows: Math.min(opts.length, 6) }), pickd = i < 0 ? 'BACK' : opts[i];
     if (pickd === 'LOOK') {
-      await say(lit ? 'The fire is burning. ' + burnWord(c, now) : c.wood > 0 ? 'A cold fire pit. Sticks in it: ' + c.wood + '. It needs lighting.' : 'A cold fire pit. It needs firewood.');
+      await say(lit ? LVL_WORD[lvlAt(c, now)] + ' ' + burnWord(c, now) : c.wood > 0 ? 'A cold fire pit. Sticks in it: ' + c.wood + '. It needs lighting.' : 'A cold fire pit. It needs firewood.');
       if (pot && !c.food.length) await say('The pot is on it, empty.');
-      if (pot && c.food.length) await G.panel('IN THE POT', c.food.map(q => WORD[q.id] + ': ' + (q.need <= 0 ? 'DONE' : mins(q.need) + ' MIN' + (lit ? '' : ', WAITING'))).join('\n') + (lit ? '' : '\n\nNothing cooks on a cold fire.'));
+      if (pot && c.food.length) await G.panel('IN THE POT', c.food.map(q => WORD[q.id]).join('\n') + '\n\n' + (cooked ? 'DONE. TAKE IT OUT.' : !cooking ? 'NOT STARTED YET.' : lit ? 'COOKING. ABOUT ' + mins(batchLeft(c, now)) + ' MIN.' : 'WAITING. THE FIRE IS OUT.'));
       return;
     }
     if (pickd === 'ADD FIREWOOD') {
@@ -578,18 +609,29 @@
       c.pot = null; G.audio.sfx('select'); G.toast('YOU TAKE THE POT'); return done();
     }
     if (pickd === 'PUT FOOD IN') {
+      if (c.food.length >= places) return say(here === 1 ? 'Alone at the fire, the pot takes one thing at a time. With more of you here it takes more.' : 'The pot takes one thing for each of you at the fire. It is full for now.');
       const j = await G.ask(raw.map(id => WORD[id] + ' X' + f[id]), { ui: 'journal', rows: Math.min(raw.length, 6) }); if (j < 0) return;
-      const id = raw[j]; f[id]--; c.food.push({ id, need: FOOD[id].cook * 60000, t: Date.now(), by: meName() });
-      G.audio.sfx('move'); G.toast(WORD[id] + ' IN. ' + FOOD[id].cook + ' MIN' + (lit ? '' : ' ONCE LIT')); return done();
+      const id = raw[j]; f[id]--; c.food.push({ id, by: meName() });
+      G.audio.sfx('move'); G.toast(WORD[id] + ' IN THE POT'); return done();
+    }
+    if (pickd === 'START COOKING') {
+      if (!lit) return say('Light the fire first. Nothing cooks on a cold fire.');
+      const need = Math.max.apply(null, c.food.map(q => FOOD[q.id].cook)) * 60000;      // one clock, set by the slowest thing in the pot
+      c.batch = { need, done: 0, last: now }; G.audio.sfx('select'); G.toast('COOKING. ABOUT ' + mins(batchLeft(c, now)) + ' MIN'); return done();
+    }
+    if (pickd === 'STOP COOKING') { c.batch = null; G.audio.sfx('move'); G.toast('POT OFF THE FLAME'); await say('The clock starts over. Put more in if you like, then start it again.'); return done(); }
+    if (pickd === 'EMPTY THE POT') {
+      if (f.packAt) return say('Your backpack is not with you. It stays in the pot.');
+      c.food.forEach(q => { f[q.id] = (f[q.id] || 0) + 1; }); c.food = []; G.audio.sfx('select'); G.toast('YOU TAKE IT BACK OUT, RAW'); return done();
     }
     if (pickd === 'TAKE FOOD OUT') {
       if (f.packAt) return say('Your backpack is not with you. The food stays in the pot.');
-      ready.forEach(q => { f[q.id + '_c'] = (f[q.id + '_c'] || 0) + 1; }); c.food = c.food.filter(q => q.need > 0);
-      G.audio.sfx('select'); G.toast(ready.length === 1 ? WORD[ready[0].id + '_c'] + ' +1' : 'COOKED FOOD +' + ready.length); return done();
+      const n = c.food.length, one = c.food[0]; c.food.forEach(q => { f[q.id + '_c'] = (f[q.id + '_c'] || 0) + 1; }); c.food = []; c.batch = null;
+      G.audio.sfx('select'); G.toast(n === 1 ? WORD[one.id + '_c'] + ' +1' : 'COOKED FOOD +' + n); return done();
     }
   }
-  /* a fire is alive: sparks over the flames, steam over a pot with food in it. And when a fire dies by itself, or food is
-     done, the picture is put right. */
+  /* a fire is alive: sparks over the flames, steam over a pot that is cooking. And when a fire sinks a level, dies, or the
+     food is done, the picture is put right. */
   let fireShown = '';
   G.overlays.push(function drawFires() {
     if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map) return;
@@ -599,10 +641,10 @@
     pits.forEach(c => {
       if (!(c.until > now)) return;
       const r = ISLAND.rooms(c).find(q => q[0] === G.mapId); if (!r) return;
-      const at = G.at(r[1], r[2]), k = G.tick >> 2, pot = potOn(c);
+      const at = G.at(r[1], r[2]), k = G.tick >> 2, pot = potOn(c), lvl = lvlAt(c, now);
       if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return;
-      if (pot) { if ((c.food || []).length) { G.rect(at.x + 6 + (k % 3), at.y - 1 - (k % 4), 1, 1, C.CR); G.rect(at.x + 9 - (k % 2), at.y + 1 - ((k + 2) % 4), 1, 1, C.CR); } }
-      else { G.rect(at.x + 5 + (k * 5) % 6, at.y + 3 - (k % 5), 1, 1, C.BT); G.rect(at.x + 4 + (k * 3) % 8, at.y + 5 - ((k + 2) % 4), 1, 1, C.AM); }
+      if (pot) { if (c.batch) { G.rect(at.x + 6 + (k % 3), at.y - 1 - (k % 4), 1, 1, C.CR); G.rect(at.x + 9 - (k % 2), at.y + 1 - ((k + 2) % 4), 1, 1, C.CR); } }
+      else for (let n = 0; n < lvl; n++) G.rect(at.x + 4 + (k * (3 + n * 2)) % 8, at.y + 4 - n - ((k + n * 2) % 5), 1, 1, n % 2 ? C.AM : C.BT);
     });
   });
 

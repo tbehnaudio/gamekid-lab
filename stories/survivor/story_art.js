@@ -210,7 +210,9 @@
     const wood = p => { p.rect(4, 11, 8, 1, AM); p.rect(5, 10, 6, 1, PE); p.px(4, 11, IN); p.px(11, 11, IN); p.px(6, 12, AM); p.px(9, 12, AM); };
     const flame = p => { p.rect(5, 7, 6, 5, RB); p.rect(6, 5, 4, 2, RB); p.px(7, 4, RB); p.px(9, 3, RB); p.rect(6, 8, 4, 4, AM); p.rect(7, 6, 2, 2, AM); p.rect(7, 9, 2, 3, BT); p.px(8, 8, BT); p.px(5, 6, AM); p.px(10, 6, AM); };
     const pot = p => { p.rect(6, 1, 4, 1, IN); p.px(5, 2, IN); p.px(10, 2, IN); p.rect(3, 3, 10, 1, IN); p.rect(4, 4, 8, 5, IN); p.rect(5, 4, 6, 4, PW); p.px(5, 4, LV); p.px(5, 5, LV); p.px(5, 6, LV); };
-    [['', []], ['_w', [wood]], ['_lit', [wood, flame]]].forEach(([n, parts]) => {
+    const low = p => { p.rect(6, 9, 4, 3, RB); p.rect(7, 8, 2, 1, RB); p.rect(7, 10, 2, 2, AM); p.px(8, 11, BT); };                                      // a small flame, barely over the sticks
+    const high = p => { flame(p); p.rect(6, 2, 4, 3, RB); p.px(7, 1, RB); p.px(9, 0, RB); p.px(5, 4, RB); p.px(10, 3, RB); p.rect(7, 3, 2, 3, AM); p.px(8, 4, BT); p.px(4, 7, AM); p.px(11, 8, AM); };   // a tall one, licking up
+    [['', []], ['_w', [wood]], ['_lit1', [wood, low]], ['_lit2', [wood, flame]], ['_lit3', [wood, high]], ['_lit', [wood, flame]]].forEach(([n, parts]) => {
       G.ISLAND_ART['firepit' + n] = p => { ring(p); parts.forEach(d => d(p)); };
       G.ISLAND_ART['firepit' + n + '_pot'] = p => { ring(p); parts.forEach(d => d(p)); pot(p); };
     });

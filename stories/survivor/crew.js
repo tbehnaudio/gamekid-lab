@@ -1086,7 +1086,7 @@
       el.appendChild(make('p', 'hint', armed && armed.kind ? 'Now tap the map: ' + (pick.holds ? typeName({ type: pick.holds }) + ' in a ' : 'an empty ') + kindName(pick.kind) + '.' : 'Tap an item to hide it in a ' + kindName(pick.kind || 'bush') + ', or tap a hiding place to put it out empty. Then tap the map.'));
       el.appendChild(make('h2', '', 'Camp'));
       const camp = make('div', 'catalog');
-      CAMP.forEach(([id, name]) => camp.appendChild(tile(thumb(id + '_lit', null, 's'), name, pick.kind === id, () => { pick.kind = id; setHold(pick, ''); if (armed) { arm({ kind: id }); renderPanel(); } else pickUp(); })));
+      CAMP.forEach(([id, name]) => camp.appendChild(tile(thumb(id + '_lit2', null, 's'), name, pick.kind === id, () => { pick.kind = id; setHold(pick, ''); if (armed) { arm({ kind: id }); renderPanel(); } else pickUp(); })));
       el.appendChild(camp);
       el.appendChild(make('h2', '', 'Details'));
       const card = make('div', 'card'); card.appendChild(insideControls(pick, full => { if (armed && armed.kind) arm(armed); if (full) renderPanel(); }));
@@ -1474,17 +1474,20 @@
     const map = c ? c.map : sel.spot[0], isSpot = !c || c.kind === 'spot';
     const h0 = (c && c.holds) || {};
     const state = { holds: h0.type || '', preset: h0.kind || '', name: h0.name || '', text: h0.text || '', need: c ? c.need || 3 : 3 };
-    if (c && isCamp(c.kind)) {                                   // the fire: how it stands, and the host's hand on it
-      const now = Date.now(), lit = c.until > now, hrs = lit ? (c.until - now) / 3600000 : 0, FR = G.SURVIVOR_FIRE || { hours: 8 }, potOn = !!c.pot && (c.pot.loose || crew.things.some(q => q.id === c.pot.rack && q.held === 'THE FIRE'));
-      const leftOf = q => Math.max(0, q.need - Math.max(0, Math.min(now, c.until || 0) - q.t));
-      card.appendChild(make('h3', '', 'Fire pit ' + (lit ? '<span class="tag found">Burning</span>' : '<span class="tag wait">Cold</span>')));
-      card.appendChild(make('p', '', esc(nameOf(map) + '. ' + (lit ? (hrs >= 1 ? 'About ' + Math.round(hrs) + (Math.round(hrs) === 1 ? ' hour' : ' hours') : 'Under an hour') + ' of wood left.' : c.wood ? 'Sticks waiting in it: ' + c.wood + '.' : 'No wood in it.'))));
-      card.appendChild(make('p', '', potOn ? 'The pot is on it' + ((c.food || []).length ? ': ' + esc(c.food.map(q => typeName({ type: q.id }) + (leftOf(q) <= 0 ? ' (done)' : ' (' + Math.ceil(leftOf(q) / 60000) + ' min' + (lit ? '' : ', waiting') + ')') + (q.by ? ' from ' + q.by : '')).join(', ')) + '.' : ', empty.') : 'No pot on it.'));
-      card.appendChild(make('p', 'hint', 'A full fire burns ' + FR.hours + ' hours. Players feed it sticks and light it with the flint, or by rubbing sticks.'));
+    if (c && isCamp(c.kind)) {                                   // the fire: how it stands, its score, and the host's hand on it
+      const now = Date.now(), SF = G.survivorFire, FR = G.SURVIVOR_FIRE || { hours: 8, pts: [0, 1, 2, 3] }, lvl = SF ? SF.level(c, now) : (c.until > now ? 2 : 0), lit = lvl > 0, hrs = lit ? (c.until - now) / 3600000 : 0;
+      const potOn = !!c.pot && (c.pot.loose || crew.things.some(q => q.id === c.pot.rack && q.held === 'THE FIRE')), food = c.food || [], cooked = SF && SF.done(c, now);
+      const touch = () => { if (SF) SF.settle(c, Date.now()); };    // the score and the cooking are brought up to date before the host changes the fire
+      card.appendChild(make('h3', '', 'Fire pit ' + (lit ? '<span class="tag found">' + ['', 'Low', 'Medium', 'High'][lvl] + '</span>' : '<span class="tag wait">Cold</span>')));
+      card.appendChild(make('p', '', esc(nameOf(map) + '. ' + (lit ? (hrs >= 1 ? 'About ' + Math.round(hrs) + (Math.round(hrs) === 1 ? ' hour' : ' hours') : 'Under an hour') + ' of wood left. Earning ' + FR.pts[lvl] + (FR.pts[lvl] === 1 ? ' point' : ' points') + ' an hour.' : c.wood ? 'Sticks waiting in it: ' + c.wood + '.' : 'No wood in it.'))));
+      card.appendChild(make('p', '', '<b>Fire score: ' + (SF ? Math.round(SF.score(c, now) * 10) / 10 : 0) + '</b>'));
+      card.appendChild(make('p', '', potOn ? 'The pot is on it' + (food.length ? ': ' + esc(food.map(q => typeName({ type: q.id }) + (q.by ? ' from ' + q.by : '')).join(', ')) + '. ' + (cooked ? 'Done.' : !c.batch ? 'Not started.' : lit ? 'Cooking, about ' + Math.max(1, Math.ceil(SF.left(c, now) / 60000)) + ' min.' : 'Waiting: the fire is out.') : ', empty.') : 'No pot on it.'));
+      card.appendChild(make('p', 'hint', 'Low, medium and high earn the tribe ' + FR.pts.slice(1).join(', ') + ' points an hour. A hotter fire cooks faster. A full fire burns ' + FR.hours + ' hours.'));
       const row = make('div', 'row'); row.style.gap = '8px'; row.style.flexWrap = 'wrap';
-      const b1 = make('button', 'btn small', lit ? 'Fill it up' : 'Light it, full'); b1.type = 'button'; b1.addEventListener('click', () => { (c.food || []).forEach(q => { q.need = leftOf(q); q.t = Date.now(); }); c.until = Date.now() + FR.hours * 3600000; c.wood = 0; save(); say('The fire burns. ' + FR.hours + ' hours of wood.'); renderCard(); }); row.appendChild(b1);
-      if (lit) { const b2 = make('button', 'btn quiet small', 'Put it out'); b2.type = 'button'; b2.addEventListener('click', () => { (c.food || []).forEach(q => { q.need = leftOf(q); q.t = Date.now(); }); c.until = 0; save(); say('The fire is out.'); renderCard(); }); row.appendChild(b2); }
-      if ((c.food || []).some(q => leftOf(q) > 0)) { const b3 = make('button', 'btn quiet small', 'Finish the cooking'); b3.type = 'button'; b3.addEventListener('click', () => { c.food.forEach(q => { q.need = 0; q.t = Date.now(); }); save(); say('Everything in the pot is done.'); renderCard(); }); row.appendChild(b3); }
+      const b1 = make('button', 'btn small', lit ? 'Fill it up' : 'Light it, full'); b1.type = 'button'; b1.addEventListener('click', () => { touch(); c.until = Date.now() + FR.hours * 3600000; c.wood = 0; save(); say('The fire burns. ' + FR.hours + ' hours of wood.'); renderCard(); }); row.appendChild(b1);
+      if (lit) { const b2 = make('button', 'btn quiet small', 'Put it out'); b2.type = 'button'; b2.addEventListener('click', () => { touch(); c.until = 0; save(); say('The fire is out.'); renderCard(); }); row.appendChild(b2); }
+      if (c.batch && !cooked) { const b3 = make('button', 'btn quiet small', 'Finish the cooking'); b3.type = 'button'; b3.addEventListener('click', () => { touch(); c.batch.done = c.batch.need; save(); say('Everything in the pot is done.'); renderCard(); }); row.appendChild(b3); }
+      if (c.score) { const b4 = make('button', 'btn quiet small', 'Score to zero'); b4.type = 'button'; b4.addEventListener('click', () => { touch(); c.score = 0; save(); say('Fire score set to zero.'); renderCard(); }); row.appendChild(b4); }
       const mv = make('button', 'btn quiet small', 'Move'); mv.type = 'button'; mv.addEventListener('click', () => { arm({ move: c.id }); if (sheetOn()) { setSheet(0); resize(); } }); row.appendChild(mv);
       const rm = make('button', 'btn warn small', 'Remove'); rm.type = 'button'; rm.addEventListener('click', () => { crew.things.forEach(q => { if (c.pot && q.id === c.pot.rack && q.held === 'THE FIRE') q.held = null; }); crew.things = crew.things.filter(q => q !== c); sel = null; save(); renderCard(); renderPanel(); }); row.appendChild(rm);
       card.appendChild(row); return;

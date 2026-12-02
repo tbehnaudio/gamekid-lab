@@ -243,7 +243,10 @@
   try { q = new URLSearchParams(location.search); } catch (e) { /* an old browser: load plainly */ }
   var mine = Date.parse(document.lastModified) || 0;              // when the site last changed the page this phone is showing
   W.GK_BUILD = (!top && q && q.get('b')) || (web && mine ? String(mine) : '');   // inside another page (the host page), that page hands down its build
-  W.GK_SRC = function (list) { for (var i = 0; i < list.length; i++) document.write('<script src="' + list[i] + (W.GK_BUILD ? '?b=' + W.GK_BUILD : '') + '"><\/script>'); };
+  /* The scripts are listed further down as plain tags of type "gk/src", which a browser reads but does not load. GK_LOAD loads
+     the ones listed so far, in order, each marked with the build. They are written as tags, with src="...", so that anything
+     which reads this page for its list of scripts (the Dev Room's Story Editor does) still finds them. */
+  W.GK_LOAD = function () { var l = document.querySelectorAll('script[type="gk/src"]:not([data-done])'); for (var i = 0; i < l.length; i++) { l[i].setAttribute('data-done', '1'); document.write('<script src="' + l[i].getAttribute('src') + (W.GK_BUILD ? '?b=' + W.GK_BUILD : '') + '"><\/script>'); } };
   if (!web || !top || !mine) return;
   var stamp = function () {                                       // the site's own time for this page: it changes with every update
     var c = W.AbortController ? new AbortController() : null; if (c) setTimeout(function () { c.abort(); }, 4000);
@@ -275,9 +278,8 @@
   <div style="width:120px;height:8px;background:#1d2b53;padding:2px"><div style="height:100%;width:40%;background:#f6c44f;animation:splash 1s steps(6) infinite alternate"></div></div>
   <style>@keyframes splash { from { margin-left: 0 } to { margin-left: 60% } } #splash.gone { opacity: 0; pointer-events: none; }</style>
 </div>
-<script>GK_SRC([
-  'stories/survivor/emblem.js'
-]);</script>
+<script type="gk/src" src="stories/survivor/emblem.js"></script>
+<script>GK_LOAD();</script>
 <script>/* the emblem, drawn from code onto the cover as soon as its few kilobytes arrive */
 (function () { const E = window.SURVIVOR_EMBLEM, c = document.getElementById('splashart'); if (E && c) c.getContext('2d').drawImage(E.canvas('full'), 0, 0); })();</script>
 <header>
@@ -333,12 +335,11 @@
   <select id="me" hidden aria-label="Which player you are"></select>   <!-- once a season has begun: which cast member the Player side is -->
   <span id="dot" title="Game not started"></span>
 </nav>
-<script>GK_SRC([
-  'stories/survivor/schedule.js',
-  'stories/survivor/season.js',
-  'stories/survivor/events.js',
-  'stories/survivor/games.js',
-  'stories/survivor/crew.js'
-]);</script>
+<script type="gk/src" src="stories/survivor/schedule.js"></script>
+<script type="gk/src" src="stories/survivor/season.js"></script>
+<script type="gk/src" src="stories/survivor/events.js"></script>
+<script type="gk/src" src="stories/survivor/games.js"></script>
+<script type="gk/src" src="stories/survivor/crew.js"></script>
+<script>GK_LOAD();</script>
 </body>
 </html>

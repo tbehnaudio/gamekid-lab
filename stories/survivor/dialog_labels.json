@@ -174,6 +174,38 @@
    "sprites": [
     "you"
    ]
+  },
+  "data.js:fireUse|pickd === 'START COOKING'": {
+   "name": "FIRE PIT",
+   "event": "COLD FIRE",
+   "chapter": 0,
+   "sprites": [
+    "you"
+   ]
+  },
+  "data.js:fireUse|": {
+   "name": "FIRE PIT",
+   "event": "STOP COOKING",
+   "chapter": 0,
+   "sprites": [
+    "you"
+   ]
+  },
+  "data.js:fireUse|pickd === 'EMPTY THE POT'": {
+   "name": "FIRE PIT",
+   "event": "EMPTY, NO BACKPACK",
+   "chapter": 0,
+   "sprites": [
+    "you"
+   ]
+  },
+  "data.js:Px|": {
+   "name": "DEAD PALM",
+   "event": "LOOK",
+   "chapter": 0,
+   "sprites": [
+    "you"
+   ]
   }
  }
 }
