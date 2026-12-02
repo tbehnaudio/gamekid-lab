@@ -1550,6 +1550,26 @@ file, this section wins and the older line is named.
   "Let's go harsher.")
 - **Coconuts:** quick to open with the machete, slow by bashing on a rock.
 - **The pattern:** the tool makes it quick; there is always a slow way without.
+- **BUILT (2026-12-02, after Tom: "Go for it. Start building"). Every number is in one place, `FIRE` in `data.js`, to
+  be turned.**
+  - **The fire pit** is a thing the host places (Items, "Camp"). Building one from stone comes with building. Every
+    player sees the same fire: what it holds is kept with it.
+  - **Firewood:** face any big tree or a mangrove and gather, three presses a stick. A tree gives 2 sticks, then no
+    more for 8 hours. A backpack carries 6.
+  - **Burning:** a stick is 1 hour. A fire holds 8 hours at most. Sticks go in cold and wait, or onto a lit fire.
+    When the wood is gone it goes out by itself.
+  - **Lighting:** the tribe flint (a smart item) lights it at once, every time. A loose flint, one the host hid or
+    gave, lights one fire and is used up: that is the wild flint. With no flint, rub sticks: 30 presses.
+  - **The pot** goes on the fire and stays there, out of everyone's hands. It holds 3 things. Each cooks for its own
+    minutes (the food table), and only while the fire burns: if the fire dies the cooking waits. Cooked food is
+    taken out into the backpack. The pot comes off only when it is empty.
+  - **The host's hand:** tap the fire on the map for its card: how long it has left, what is in the pot and whose,
+    and Light it full, Fill it up, Put it out, Finish the cooking, Move, Remove. Firewood and bamboo are in the
+    catalogue under Materials.
+  - **Claude's calls, for Tom to overrule:** anyone at the fire can take cooked food out of the pot, whoever put it
+    in (the host's card shows who did); the number of rubs; 2 sticks a tree; a stick is an hour.
+  - **Not built:** the wild flint hiding itself and moving after it is used (today the host hides one by hand);
+    building the pit from stone; a fire pit set in each camp from the start.
 
 ### Camp and shelter
 - **Day one camp is nearly bare:** tribe flag, well, tree mail post, tool rack (Claude's suggestion; Tom said yes).
@@ -1622,8 +1642,8 @@ file, this section wins and the older line is named.
     tool in your hands to its left. Set the backpack down and its slot goes; the rest move out to the edge. Built.
   - **BUILT so far:** the half steps on the player's bar and on the host's card, the points, every raw and cooked
     value, eating a cooked thing, opening a coconut (machete or rock), and "ready to eat" foods in the host's Items
-    so he can hand them out. **NOT built yet:** the fire, the pot at work and the cooking itself, firewood and
-    flint. Until then cooked food only comes from the host.
+    so he can hand them out. The fire, the pot at work, the cooking, firewood and flint are built too (see
+    "Pot, fire, flint").
 - **(Earlier the same day.) THE BELLY IS BUILT (2026-12-02, Survivor files only, no `src/` change).** What is in the game now:
   - **Eating:** MENU, BACKPACK, EAT, then pick a food you carry. Coconut and cassava (low) fill the belly to the
     end of the low zone. Fish and snail (high) fill it to full. Chicken and egg (special) go past full into the
@@ -2317,3 +2337,7 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
 - 2026-12-02: **Tom: the food bar is small in the top left corner; the backpack and what you are holding show in
   slots in the top right, backpack outermost, new things slotting in to its left.** Built. Branch
   `tom/survivor-hud-corners`.
+- 2026-12-02: **Tom: "Go for it. Start building": fire and cooking.** A fire pit the host places; firewood under
+  trees; a stick an hour, 8 hours at most; tribe flint at once, a loose flint once, rubbing sticks the slow way; the
+  pot on the fire holds 3 and cooks by the food table's minutes, only while the fire burns. Built. Branch
+  `tom/survivor-fire-cooking`.

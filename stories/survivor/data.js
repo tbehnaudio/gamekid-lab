@@ -135,6 +135,7 @@
   const SMART_WORD = { machete: 'MACHETE', pot: 'POT', flint: 'FLINT', fishgear: 'FISHING SPEAR' };
   const offset = (p, dx, dy) => ({ rect: (x, y, w, h, c) => p.rect(x + dx, y + dy, w, h, c), px: (x, y, c) => p.px(x + dx, y + dy, c), disc: (x, y, r, c) => p.disc(x + dx, y + dy, r, c) });
   function thingTile(c) {
+    if (c.kind === 'firepit') return 'firepit' + (c.until > Date.now() ? '_lit' : c.wood ? '_w' : '') + (potOn(c) ? '_pot' : '');   // cold, laid with wood, or burning; with or without the pot
     if (c.kind !== 'rack') return KIND[c.kind] ? c.kind : null;
     const t = c.holds && c.holds.type; if (c.held || !t) return 'rack';
     const id = 'rack_' + t; if (!G.ISLAND_ART[id]) G.ISLAND_ART[id] = p => { G.ISLAND_ART.rack(p); const it = G.items[t]; if (it && it.icon) it.icon(offset(p, 4, 5)); };
@@ -147,6 +148,7 @@
   async function rackUse(x, y) {
     const c = crewAt(G.mapId, x, y); if (!c || !c.holds) return say('An empty rack.');
     const word = SMART_WORD[c.holds.type] || WORD[c.holds.type] || 'THING', me = meName();
+    if (c.held === ON_FIRE) return say('It is on the fire. Take it from there.');
     if (c.held && c.held !== me) return say(c.held + ' has it. It comes back here.');
     c.held = c.held ? null : me; c.since = Date.now(); crewSave(); G.syncIsland(); G.audio.sfx(c.held ? 'select' : 'move');
     G.toast(c.held ? 'YOU TAKE THE ' + word : word + ' BACK ON ITS RACK'); lastSent = '';
@@ -293,13 +295,13 @@
   /* an idol or an advantage the crew gave a name and words to: what the finder reads, and what the backpack remembers */
   const keep = (f, g, item) => { f.finds = (f.finds || []).concat([{ item, name: g.name, text: g.text || '' }]); };
   const parchment = g => G.panel(g.name, g.text || 'Nothing more is written on it.');
-  const WORD = { coconut: 'COCONUT', bamboo: 'BAMBOO', idol: 'IDOL', advantage: 'ADVANTAGE', note: 'NOTE',
+  const WORD = { coconut: 'COCONUT', bamboo: 'BAMBOO', wood: 'FIREWOOD', idol: 'IDOL', advantage: 'ADVANTAGE', note: 'NOTE',
     fish: 'FISH', snail: 'SNAIL', cassava: 'CASSAVA', chicken: 'CHICKEN', egg: 'EGG', blanket: 'BLANKET', pillow: 'PILLOW', tarp: 'TARP',
     machete: 'MACHETE', pot: 'POT', flint: 'FLINT', fishgear: 'FISHING SPEAR',
     fish_c: 'COOKED FISH', snail_c: 'COOKED SNAIL', cassava_c: 'COOKED CASSAVA', egg_c: 'COOKED EGG', chicken_c: 'COOKED CHICKEN', coconut_o: 'OPEN COCONUT' };
   /* the host's catalogue (Tom, 2026-12-02): what the backpack calls a pile of each. They are carried and counted; what they DO (eating, tools) is not built. */
   const PILE = [['coconut', 'Coconuts'], ['coconut_o', 'Open coconuts'], ['fish_c', 'Cooked fish'], ['snail_c', 'Cooked snails'], ['cassava_c', 'Cooked cassava'], ['egg_c', 'Cooked eggs'], ['chicken_c', 'Cooked chicken'], ['fish', 'Fish'], ['snail', 'Snails'], ['cassava', 'Cassava'], ['chicken', 'Chicken'], ['egg', 'Eggs'], ['blanket', 'Blankets'], ['pillow', 'Pillows'], ['tarp', 'Tarps'],
-    ['machete', 'Machete'], ['pot', 'Pot'], ['flint', 'Flint'], ['fishgear', 'Fishing spear'], ['bamboo', 'Bamboo']];
+    ['machete', 'Machete'], ['pot', 'Pot'], ['flint', 'Flint'], ['fishgear', 'Fishing spear'], ['bamboo', 'Bamboo'], ['wood', 'Firewood']];
   function collect(x, y, walked) {
     const f = F(), l = lyingAt(G.mapId, x, y);
     if (!l || !WORD[l.item]) return null;                        // the backpack, the mat and the crew's plants are not picked up this way
@@ -308,6 +310,7 @@
       G.toast('NO BACKPACK. IT STAYS.'); return null;
     }
     if (l.item === 'bamboo' && f.bamboo >= 6) { G.toast('NO ROOM FOR MORE BAMBOO'); return null; }
+    if (l.item === 'wood' && f.wood >= FIRE.carry) { G.toast('NO ROOM FOR MORE FIREWOOD'); return null; }
     const here = ISLAND.where(G.mapId, x, y), g = f.ground.find(o => same(o, here)) || {};
     liftAt(here);
     f.ground = f.ground.filter(o => !same(o, here));
@@ -489,6 +492,116 @@
     Object.keys(SMART_WORD).forEach(t => { if (hasTool(t)) slot(t); });
   });
 
+  /* ---------------- FIRE AND COOKING (Tom, 2026-12-01 and 02) ----------------
+     "The pot actually has function." "Fire goes out when it is not fed firewood. A fully fuelled fire lasts 8 real hours."
+     "Every tribe must be able to start a fire without the tribe flint, but painstakingly." The pattern: the tool makes it
+     quick; there is always a slow way without.
+     - A FIRE PIT is a thing the host places (building one from stone comes with building). It belongs to everyone who can
+       reach it. What it holds is kept with it: sticks waiting (wood), the time it burns until (until), the pot (pot) and
+       what is in the pot (food). So every player sees the same fire.
+     - FIREWOOD is gathered by hand under big trees and among mangroves. Each stick burns FIRE.stick hours; a fire holds
+       FIRE.hours at most.
+     - LIGHTING: the tribe's flint (a smart item) lights it at once, any time. A loose flint (one the host hid or gave: the
+       "wild flint") lights it once and is used up. With no flint: rub sticks, FIRE.rubs times.
+     - THE POT goes on the fire and stays there. It holds FIRE.pot things. Each cooks for its own minutes (FOOD.cook), and
+       only while the fire burns: if the fire goes out the cooking waits. Cooked food is taken out into the backpack.
+     All the numbers are here to be turned. */
+  const FIRE = { hours: 8, stick: 1, rubs: 30, pot: 3, carry: 6, perTree: 2, regrow: 8 };
+  G.SURVIVOR_FIRE = FIRE;
+  const ON_FIRE = 'THE FIRE', HOUR = 3600000;
+  const rackOf = id => crew.things.find(c => c.id === id);
+  function potOn(c) {                                            // is the pot really on this fire? (the host may have called it home)
+    if (!c.pot) return false; if (c.pot.loose) return true;
+    const r = rackOf(c.pot.rack); return !!(r && r.held === ON_FIRE);
+  }
+  const left = (c, q, now) => Math.max(0, q.need - Math.max(0, Math.min(now, c.until || 0) - q.t));   // cooking only goes on while the fire burns
+  function cookOn(c, now) { (c.food || []).forEach(q => { q.need = left(c, q, now); q.t = now; }); }
+  const treeKey = (x, y) => { const at = ISLAND.where(G.mapId, x, y); return at.map + ':' + at.x + ',' + at.y; };
+  function sticksLeft(x, y) { const f = F(), s = (f.sticks || {})[treeKey(x, y)]; return !s || Date.now() - s[1] > FIRE.regrow * HOUR || s[0] < FIRE.perTree; }
+  function sticksTook(x, y) {
+    const f = F(), k = treeKey(x, y), now = Date.now(); f.sticks = f.sticks || {};
+    Object.keys(f.sticks).forEach(q => { if (now - f.sticks[q][1] > FIRE.regrow * HOUR) delete f.sticks[q]; });   // sticks have fallen again under the old ones
+    f.sticks[k] = [(f.sticks[k] ? f.sticks[k][0] : 0) + 1, now];
+  }
+  const mins = ms => Math.max(1, Math.ceil(ms / 60000));
+  const burnWord = (c, now) => { const h = (c.until - now) / HOUR; return h >= 1 ? 'About ' + Math.round(h) + (Math.round(h) === 1 ? ' hour' : ' hours') + ' of wood left.' : 'Under an hour of wood left.'; };
+  let rubAt = null, rubs = 0;
+  async function fireUse(x, y) {
+    const c = crewAt(G.mapId, x, y); if (!c) return;
+    const f = F(), now = Date.now(), lit = c.until > now, key = treeKey(x, y), done = () => { crewSave(); G.syncIsland(); lastSent = ''; G.autosave(); };
+    if (c.pot && !potOn(c)) c.pot = null;
+    c.food = c.food || []; cookOn(c, now);
+    if (rubAt === key && !lit && c.wood > 0) {                    // the slow way: keep at it
+      rubs++; G.audio.sfx('bump'); await G.wait(14);
+      if (rubs < FIRE.rubs) { G.toast('RUB STICKS ' + rubs + ' OF ' + FIRE.rubs); return; }
+      rubAt = null; rubs = 0; c.until = now + c.wood * FIRE.stick * HOUR; c.wood = 0; G.audio.sfx('win'); G.toast('SMOKE. THEN FLAME!'); G.unlock('fire'); return done();
+    }
+    rubAt = null; rubs = 0;
+    const pot = potOn(c), ready = c.food.filter(q => q.need <= 0), raw = Object.keys(FOOD).filter(id => FOOD[id].cooked && f[id] > 0), opts = [];
+    if (!lit && c.wood > 0) opts.push('LIGHT IT');
+    if (f.wood > 0) opts.push('ADD FIREWOOD');
+    if (pot && ready.length) opts.push('TAKE FOOD OUT');
+    if (pot && raw.length && c.food.length < FIRE.pot) opts.push('PUT FOOD IN');
+    if (pot && !c.food.length) opts.push('TAKE THE POT');
+    if (!pot && hasTool('pot')) opts.push('PUT THE POT ON');
+    opts.push('LOOK', 'BACK');
+    const i = await G.ask(opts, { ui: 'journal', rows: Math.min(opts.length, 6) }), pickd = i < 0 ? 'BACK' : opts[i];
+    if (pickd === 'LOOK') {
+      await say(lit ? 'The fire is burning. ' + burnWord(c, now) : c.wood > 0 ? 'A cold fire pit. Sticks in it: ' + c.wood + '. It needs lighting.' : 'A cold fire pit. It needs firewood.');
+      if (pot && !c.food.length) await say('The pot is on it, empty.');
+      if (pot && c.food.length) await G.panel('IN THE POT', c.food.map(q => WORD[q.id] + ': ' + (q.need <= 0 ? 'DONE' : mins(q.need) + ' MIN' + (lit ? '' : ', WAITING'))).join('\n') + (lit ? '' : '\n\nNothing cooks on a cold fire.'));
+      return;
+    }
+    if (pickd === 'ADD FIREWOOD') {
+      if (lit) { if (c.until - now > (FIRE.hours - FIRE.stick / 2) * HOUR) return say('The fire is piled high. It will take no more.'); c.until = Math.min(now + FIRE.hours * HOUR, c.until + FIRE.stick * HOUR); }
+      else { if (c.wood >= FIRE.hours / FIRE.stick) return say('The pit is full of sticks. Light it.'); c.wood = (c.wood || 0) + 1; }
+      f.wood--; G.audio.sfx('move'); G.toast(lit ? 'WOOD ON THE FIRE' : 'STICKS IN THE PIT: ' + c.wood); return done();
+    }
+    if (pickd === 'LIGHT IT') {
+      const mine = crew.things.some(r => r.kind === 'rack' && r.holds && r.holds.type === 'flint' && r.held === meName());
+      if (!mine && !(f.flint > 0)) { rubAt = key; rubs = 0; return say('No flint. Rub two sticks, then. Keep pressing. It takes a long time.'); }
+      if (!mine) f.flint--;                                      // a loose flint is good for one fire
+      c.until = now + c.wood * FIRE.stick * HOUR; c.wood = 0; G.audio.sfx('win'); G.toast(mine ? 'THE FIRE IS LIT' : 'LIT. THE FLINT IS SPENT'); G.unlock('fire'); return done();
+    }
+    if (pickd === 'PUT THE POT ON') {
+      const r = crew.things.find(q => q.kind === 'rack' && q.holds && q.holds.type === 'pot' && q.held === meName());
+      if (r) { r.held = ON_FIRE; r.since = now; c.pot = { rack: r.id }; } else { f.pot--; c.pot = { loose: true }; }
+      G.audio.sfx('move'); G.toast('THE POT IS ON THE FIRE'); return done();
+    }
+    if (pickd === 'TAKE THE POT') {
+      const r = c.pot.rack && rackOf(c.pot.rack);
+      if (r) { r.held = meName(); r.since = now; } else f.pot = (f.pot || 0) + 1;
+      c.pot = null; G.audio.sfx('select'); G.toast('YOU TAKE THE POT'); return done();
+    }
+    if (pickd === 'PUT FOOD IN') {
+      const j = await G.ask(raw.map(id => WORD[id] + ' X' + f[id]), { ui: 'journal', rows: Math.min(raw.length, 6) }); if (j < 0) return;
+      const id = raw[j]; f[id]--; c.food.push({ id, need: FOOD[id].cook * 60000, t: Date.now(), by: meName() });
+      G.audio.sfx('move'); G.toast(WORD[id] + ' IN. ' + FOOD[id].cook + ' MIN' + (lit ? '' : ' ONCE LIT')); return done();
+    }
+    if (pickd === 'TAKE FOOD OUT') {
+      if (f.packAt) return say('Your backpack is not with you. The food stays in the pot.');
+      ready.forEach(q => { f[q.id + '_c'] = (f[q.id + '_c'] || 0) + 1; }); c.food = c.food.filter(q => q.need > 0);
+      G.audio.sfx('select'); G.toast(ready.length === 1 ? WORD[ready[0].id + '_c'] + ' +1' : 'COOKED FOOD +' + ready.length); return done();
+    }
+  }
+  /* a fire is alive: sparks over the flames, steam over a pot with food in it. And when a fire dies by itself, or food is
+     done, the picture is put right. */
+  let fireShown = '';
+  G.overlays.push(function drawFires() {
+    if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map) return;
+    const now = Date.now(), pits = crew.things.filter(c => c.kind === 'firepit');
+    if (!pits.length) return;
+    if (!(G.tick % 30) && !G.busy && !G.dlg) { const sig = pits.map(thingTile).join(); if (sig !== fireShown) { fireShown = sig; G.syncIsland(); } }
+    pits.forEach(c => {
+      if (!(c.until > now)) return;
+      const r = ISLAND.rooms(c).find(q => q[0] === G.mapId); if (!r) return;
+      const at = G.at(r[1], r[2]), k = G.tick >> 2, pot = potOn(c);
+      if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return;
+      if (pot) { if ((c.food || []).length) { G.rect(at.x + 6 + (k % 3), at.y - 1 - (k % 4), 1, 1, C.CR); G.rect(at.x + 9 - (k % 2), at.y + 1 - ((k + 2) % 4), 1, 1, C.CR); } }
+      else { G.rect(at.x + 5 + (k * 5) % 6, at.y + 3 - (k % 5), 1, 1, C.BT); G.rect(at.x + 4 + (k * 3) % 8, at.y + 5 - ((k + 2) % 4), 1, 1, C.AM); }
+    });
+  });
+
   /* ---------------- the sleeping mat: where you wake ---------------- */
   /* Every player has a mat. You lay it where you like in camp, and when you come back to the game you wake on it.
      (With more players, it is where your character appears when you join.) */
@@ -523,8 +636,17 @@
     H: () => say('A bure, a village house. Nobody is home.'),
     f: () => say('The fire. Somebody has to keep it going.'),
     F: () => say('The tribe flag.'),
-    t: () => say('A dakua, the Fiji kauri. Too thick to shake.'),
-    D: () => say('Mangrove: dogo and tiri, with their roots in the sea.'),
+    /* firewood: fallen sticks and driftwood, picked up by hand by anyone (Tom). Under any big tree, and among the mangroves */
+    t: (x, y) => work(x, y, 3, 'GATHER', async () => {
+      if (!sticksLeft(x, y)) return say('A dakua, the Fiji kauri. No more dry sticks under it for now.');
+      if (!await drop('wood', x, y)) return say('Pick up what is lying about first.');
+      sticksTook(x, y);
+    }),
+    D: (x, y) => work(x, y, 3, 'GATHER', async () => {
+      if (!sticksLeft(x, y)) return say('Mangrove: dogo and tiri. No more driftwood in its roots for now.');
+      if (!await drop('wood', x, y)) return say('Pick up what is lying about first.');
+      sticksTook(x, y);
+    }),
     V: () => say('A vadra, the screw pine. Its leaves are woven into mats.'),
     A: () => say('A balabala. A tree fern, taller than you.'),
     w: () => say('The sea. Swimming and diving are not built yet.'),
@@ -537,6 +659,7 @@
   /* a coconut is opened on a rock the slow way: six bashes (the machete does it at once: see eat) */
   const bash = (x, y) => work(x, y, 6, 'BASH', async () => { const f = F(); f.coconut--; f.coconut_o = (f.coconut_o || 0) + 1; G.toast('COCONUT OPEN'); G.autosave(); });
   USE.rk = USE.r;
+  ['Tb', 'Tl', 'N'].forEach(id => { USE[id] = USE.t; });         // the other trees of the real set: sticks lie under them too
   HUT.concat(BURE).forEach(id => { USE[id] = USE.H; });
   USE.Pg = USE.P; USE.Vg = USE.V;                               // the same palm and the same screw pine, standing on grass (the real set's plants): they were drawn but could not be used
   /* the engine asks for 'room:x,y'; answer from whatever tile is there now (tiles change as you play) */
@@ -545,6 +668,7 @@
     if (!m || !G.maps || !G.maps[m[1]]) return undefined;
     const x = +m[2], y = +m[3], row = G.maps[m[1]].t[y], l = lyingAt(m[1], x, y);
     if (l && l.item === 'pack') return () => pickUp(x, y);
+    if (l && l.item.indexOf('firepit') === 0) return () => fireUse(x, y);                                     // the fire
     if (l && l.item.indexOf('rack') === 0) return () => rackUse(x, y);                                        // a smart item's home
     if (l && KIND[l.item]) return () => search(x, y, KIND[l.item], () => say('Nothing in there.'));         // something the crew placed
     if (l && l.item === 'mat') return () => say('Your sleeping mat. You wake here.');
@@ -564,6 +688,7 @@
     { id: 'idol', title: 'The idol', text: 'A hidden immunity idol. In the real game production hides it on the map and chooses the rule for finding it, and the rule can be different every time.' },
     { id: 'island', title: 'The set', text: 'The real islands of the show, drawn from maps and pictures of them. Tavua, Monuriki, Monu and Mana. Walk anywhere. Face the sea and press {A} to take a boat. SET MAP in the menu shows where you are.' },
     { id: 'mat', title: 'The sleeping mat', text: 'Yours, laid where you chose. You wake on it when you come back. In the real game it is where your character appears when you join, and the crew can see every mat.' },
+    { id: 'fire', title: 'Fire and cooking', text: 'A fire burns the wood you give it and then goes out. Sticks lie under big trees. The flint lights it at once. Without one, rub sticks. Put the pot on, put food in, and come back when it is done.' },
     { id: 'pack', title: 'The backpack', text: 'It is a thing in the world, not a menu. You wear it on your back. Set it down and it stays there. What you find only goes in if it is with you. In the real game somebody else could look inside.' }
   ];
   G.goalText = function (f) {

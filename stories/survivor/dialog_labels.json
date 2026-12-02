@@ -142,6 +142,38 @@
    "sprites": [
     "you"
    ]
+  },
+  "data.js:fireUse|pickd === 'LOOK'": {
+   "name": "FIRE PIT",
+   "event": "LOOK",
+   "chapter": 0,
+   "sprites": [
+    "you"
+   ]
+  },
+  "data.js:fireUse|pickd === 'ADD FIREWOOD'": {
+   "name": "FIRE PIT",
+   "event": "NO ROOM FOR WOOD",
+   "chapter": 0,
+   "sprites": [
+    "you"
+   ]
+  },
+  "data.js:fireUse|pickd === 'LIGHT IT'": {
+   "name": "FIRE PIT",
+   "event": "NO FLINT",
+   "chapter": 0,
+   "sprites": [
+    "you"
+   ]
+  },
+  "data.js:fireUse|pickd === 'TAKE FOOD OUT'": {
+   "name": "FIRE PIT",
+   "event": "NO BACKPACK",
+   "chapter": 0,
+   "sprites": [
+    "you"
+   ]
   }
  }
 }
