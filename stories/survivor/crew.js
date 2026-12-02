@@ -163,7 +163,7 @@
     if (p.trail.length > 14) p.trail.shift();
     const jump = !p.seen || p.map !== m.map, crossed = p.seen && (p.map === 'world') !== (m.map === 'world');
     if (crossed) p.trail = [];
-    p.map = m.map; p.x = m.x; p.y = m.y; p.dir = m.dir || 'down'; p.pace = m.pace || 2; p.pack = m.pack !== false; p.packAt = m.packAt || null; p.matAt = m.matAt || null; const had = (p.has || []).join('|'); p.has = m.has || [];
+    p.map = m.map; p.x = m.x; p.y = m.y; p.dir = m.dir || 'down'; p.pace = m.pace || 2; p.pack = m.pack !== false; p.packAt = m.packAt || null; p.matAt = m.matAt || null; p.belly = m.belly; p.fed = m.fed; const had = (p.has || []).join('|'); p.has = m.has || [];
     p.seen = true; if (jump) snap(p);
     if (!old) heard = Date.now();
     if (moved || old || had !== p.has.join('|')) renderPanel();
@@ -246,7 +246,7 @@
   function hearHost(d) {                                        // the host's own game says where its hero is
     if (!roamer || !d.world) return; const p = roamer;
     if (p.x !== d.world.x || p.y !== d.world.y) { p.trail.push([p.map, p.x, p.y]); if (p.trail.length > 14) p.trail.shift(); }
-    const jump = Math.max(Math.abs(p.x - d.world.x), Math.abs(p.y - d.world.y)) > 3; p.x = d.world.x; p.y = d.world.y; p.dir = d.dir || p.dir; p.pace = d.pace || 2; if (jump) { p.trail = []; snap(p); }
+    const jump = Math.max(Math.abs(p.x - d.world.x), Math.abs(p.y - d.world.y)) > 3; p.x = d.world.x; p.y = d.world.y; p.dir = d.dir || p.dir; p.pace = d.pace || 2; p.belly = d.belly; p.fed = d.fed; if (jump) { p.trail = []; snap(p); }
   }
   function driveBody() {                                        // every tick: steer the real hero toward where the host points, and pass on what the game says
     if (!HG || !bodyUp) return;
@@ -1337,6 +1337,14 @@
   }
 
   /* the card over the map for whatever is selected */
+  /* the belly on a card (Tom's sketches, 2026-12-02): the standard bar with its low and high zones, and green past the end
+     after special food. The numbers come from the game (data.js, BELLY); only the real players have one. */
+  function bellyBar(p) {
+    const B = G.SURVIVOR_BELLY || { low: 0.45, green: 0.25 }, v = Math.max(0, Math.min(1, p.belly)), g = Math.max(0, p.belly - 1) / B.green, box = make('div', 'bellywrap');
+    box.appendChild(make('div', 'bellybar', '<i style="width:' + Math.round(v * 100) + '%"></i><b style="left:' + Math.round(B.low * 100) + '%"></b>' + (g > 0 ? '<u style="width:' + Math.round(g * 22) + '%"></u>' : '')));
+    box.appendChild(make('p', 'hint', 'Belly: ' + (p.belly > 1 ? 'full, with special food on top' : p.belly >= 0.98 ? 'full' : p.belly > B.low ? 'high' : p.belly > 0.02 ? 'low' : 'empty') + ' \u00b7 food score ' + (p.fed || 0).toFixed(2)));
+    return box;
+  }
   function renderCard() {
     const card = $('#card');
     if (!G || !sel) { card.hidden = true; return; }
@@ -1356,6 +1364,7 @@
       /* THE PLAYER CARD (Tom, 2026-12-02): "see their data and have an option to send them something or call them". The card is
          the person; Talk is the saying: Message and Call hand over to Talk with this player chosen, Bring to Run. */
       card.appendChild(make('p', 'hint', esc((p.seen ? 'At ' + title(String(G.islandZone(p.x, p.y)).replace(/^[A-Z]+: /, '')) + (G.islandZone(p.x, p.y).indexOf(': ') > 0 ? ', ' + title(G.islandZone(p.x, p.y).split(': ')[0]) : '') : 'Not in the game yet') + (p.real ? (p.pack === false ? ' \u00b7 backpack set down' : '') + (live() ? ' \u00b7 live' : '') : ' \u00b7 walks by itself (pretend)'))));
+      if (p.belly != null) card.appendChild(bellyBar(p));
       if (onLeave(p)) card.appendChild(make('p', '', '<span class="tag wait">On leave</span> Does not count toward a head count, is not brought to gatherings, and cannot vote or be voted out.'));
       const acts = make('div', 'acts'), act = (label, fn) => { const b = make('button', 'btn quiet small', label); b.type = 'button'; b.addEventListener('click', fn); acts.appendChild(b); };
       const confTo = ['Confessional', p.who].join(': ');
@@ -1374,6 +1383,7 @@
     if (sel.who) {
       const p = person(sel.who);
       card.appendChild(make('h3', '', esc(sel.mat ? p.who + '’s sleeping mat' : p.who)));
+      if (!sel.mat && p.belly != null) card.appendChild(bellyBar(p));
       card.appendChild(make('p', '', esc(sel.mat ? p.who + ' wakes here when they come back to the game.' : (p.real ? (live() ? 'The real player, live. ' : 'The real player. The game has not started. ') : (p.host ? (p.roam ? 'Your own sprite, in the real game. Players can see it. ' + (HG && HG.packInside ? 'Backpack: ' + HG.packInside().replace(/\n+/g, ', ') + ' ' : '') : 'The host. ') : 'A pretend player. ')) + (p.map === 'world' ? 'Out on the big island.' : 'In the ' + room(p.map).name.toLowerCase() + '.'))));
       return;
     }

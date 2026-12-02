@@ -1560,6 +1560,24 @@ file, this section wins and the older line is named.
 - **The score resets after each reveal.** "every round is a fresh chase."
 - **The bonus is the host's call each time** (Claude's suggestion).
 - **Build the plumbing only:** count who ate what and its value. How it is used stays open.
+- **THE BELLY IS BUILT (2026-12-02, Survivor files only, no `src/` change).** What is in the game now:
+  - **Eating:** MENU, BACKPACK, EAT, then pick a food you carry. Coconut and cassava (low) fill the belly to the
+    end of the low zone. Fish and snail (high) fill it to full. Chicken and egg (special) go past full into the
+    green. A food that cannot fill you any further is not eaten and not used up.
+  - **The bar** is on the player's screen under the backpack: the standard bar with a mark where low ends, and a
+    green piece past its end only after special food. Green drains first.
+  - **It drains in real time**, game open or closed. Fast at the top, slow at the bottom, as Tom drew it twice.
+    Full to empty takes 2 hours, the number on his first sketch.
+  - **The food score** is how full you were, added up over time. An empty belly adds nothing. One meal from
+    empty is worth about 0.24 (coconut), 0.78 (fish), 1.05 (chicken).
+  - **The host sees** each real player's belly and food score on their card. The host's own sprite has a belly
+    too, because he is a real player.
+  - **Every number is in one place** (`data.js`, `BELLY` and `FOOD`): hours to empty, where low ends, the size of
+    the green zone, how much faster the top drains, and each food's level.
+  - **Not built:** the tribe average and its reveal, the reset after a reveal, cooking, and leaving out a player
+    who is on leave (there is only one real player per device until the server). The pretend cast do not eat.
+  - **Still Tom's to settle:** 2 hours against something longer ("most people still have jobs"), and whether the
+    belly should only run during the hours the schedule says the game is on.
 - **The belly (Tom's sketch, 2026-12-02).** How "how well you ate" is counted. Eating fills your belly. It drains
   in a straight line to empty (his sketch: full to empty in 2 hours). **The fuller the belly, the faster your score
   builds; an empty belly builds nothing.** "Keeping the stomach filled before it goes down is how you maximize the
@@ -2207,3 +2225,6 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   host."). The map is its camera and controls; the copied Use is gone. Branch `tom/survivor-host-real-game`.
 - 2026-12-02: **Tom: the server and Discord come later; now we build the vehicle and the tools.** The two copies on
   one device are accepted until then.
+- 2026-12-02: **The belly and eating are built** (Tom: "Yes let's go"). Three food levels, the standard bar with
+  the green bonus zone, a real-time drain, the food score, and the belly on the host's player card. Branch
+  `tom/survivor-belly`.
