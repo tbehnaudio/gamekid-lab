@@ -122,9 +122,15 @@
   const isGate = (gx, gy) => (gx === GATE.x + 2) && (gy === GATE.y || gy === GATE.y + 1);
 
   /* ---------------- what is at any tile of the island ---------------- */
-  const MARK = new Map(); if (SET && SET.marks) SET.marks.forEach(m => MARK.set(m[0] + m[1] * 65536, m[2]));   // things placed by hand on the real set (set_handmade.json): rocks, a crag, a ledge
+  const MARK = new Map(), PIER = new Set(); if (SET && SET.marks) SET.marks.forEach(m => MARK.set(m[0] + m[1] * 65536, m[2]));
+  /* trails and piers of the real set come as lines (set_chart.js) and are laid here as footpaths: a trail two tiles wide, a pier three, out over the water */
+  function lay(line, wide, put) { for (let n = 0; n < line.length - 1; n++) { const a = line[n], b = line[n + 1], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.max(1, Math.ceil(Math.hypot(dx, dy) * 2)), across = Math.abs(dx) >= Math.abs(dy) ? [0, 1] : [1, 0];
+    for (let k = 0; k <= len; k++) { const x = Math.round(a[0] + dx * k / len), y = Math.round(a[1] + dy * k / len); for (let w = 0; w < wide; w++) put(x + across[0] * (w - (wide >> 1)), y + across[1] * (w - (wide >> 1))); } } }
+  if (SET && SET.trails) SET.trails.forEach(t => lay(t, 2, (x, y) => { const k = x + y * 65536; if (!MARK.has(k)) MARK.set(k, 'p'); }));
+  if (SET && SET.piers) SET.piers.forEach(t => lay(t, 3, (x, y) => PIER.add(x + y * 65536)));   // things placed by hand on the real set (set_handmade.json): rocks, a crag, a ledge
   function ground(gx, gy) {
     const sp = special(gx, gy); if (sp) return sp;
+    if (PIER.size && PIER.has(gx + gy * 65536)) return 'p';      // a pier stands over the water
     const g = ground0(gx, gy), m = MARK.size ? MARK.get(gx + gy * 65536) : null;
     return (m && !'WKLR'.includes(g)) ? m : g;
   }
@@ -167,35 +173,39 @@
     if (delta > 0.5) { const pond = noise(gx / 5, gy / 5, 3); return (pond > 0.7 && track > 3) ? 'w' : (pond > 0.62 && track > 3 && h < 0.6) ? 'D' : (h < 0.05 ? 'b' : 'q'); }   // the delta: marsh, ponds, mangroves at their edges
     if (amount(gx, gy, 'f') > 0.5) return h < 0.03 ? 'b' : 'y';
     const thick = noise(gx / 8, gy / 8, 4) + (noise(gx / 3, gy / 3, 5) - 0.5) * 0.2, clump = noise(gx / 10, gy / 10, 6);
+    /* On the real set single trees and bushes are not sprinkled evenly over the grass (it read as nonsense: Tom,
+       2026-12-01). They stand in groves with open ground between: inside a grove they are closer together than
+       before, outside it there are none. hp is the same throw of the dice as h, bent to that. */
+    const hp = !SET ? h : (noise(gx / 9, gy / 9, 61) + (noise(gx / 4, gy / 4, 62) - 0.5) * 0.3 > 0.62 ? h * 0.4 : 1);
     switch (biome(gx, gy)) {
       case 'd':                                   // the dry west (talasiga, "sunburnt land"): open grass, wide stands of reed, casuarinas alone and in groves
-        if (track > 3 && noise(gx / 6, gy / 6, 32) > 0.8 && h < 0.3) return 'N';
-        if (h < 0.018) return 'N';
-        if (h < 0.03) return 'b';
+        if (track > 3 && noise(gx / 6, gy / 6, 32) > 0.8 && hp < 0.3) return 'N';
+        if (hp < 0.018) return 'N';
+        if (hp < 0.03) return 'b';
         return (noise(gx / 9, gy / 9, 31) + (noise(gx / 3, gy / 3, 35) - 0.5) * 0.25 > 0.55 && h < 0.8) ? 'G' : 'g';
       case 'h': {                                 // the highlands: ridges of bare rock with ways through, forest in the folds, tree ferns
         const ridge = Math.abs(noise(gx / 13, gy / 13, 33) - 0.5);
         if (track > 3 && ridge < 0.036 && noise(gx / 5, gy / 5, 34) < 0.68) return 'C';
         if (track > 3 && thick > 0.7) return '#';
-        if (h < 0.07) return 't';
-        if (h < 0.12) return 'A';
-        if (h < 0.14) return 'b';
-        if (h < 0.4 && clump > 0.76) return 'm';
+        if (hp < 0.07) return 't';
+        if (hp < 0.12) return 'A';
+        if (hp < 0.14) return 'b';
+        if (hp < 0.4 && clump > 0.76) return 'm';
         return 'g';
       }
       case 'j':                                   // the wet east: rainforest. Thick jungle in great masses, glades between, bamboo and tree ferns
         if (track > 3 && thick > 0.57) return '#';
-        if (h < 0.09) return 't';
-        if (h < 0.135) return 'A';
-        if (h < 0.165) return 'b';
-        if (h < 0.5 && clump > 0.7) return 'm';
+        if (hp < 0.09) return 't';
+        if (hp < 0.135) return 'A';
+        if (hp < 0.165) return 'b';
+        if (hp < 0.5 && clump > 0.7) return 'm';
         return 'g';
       default:                                    // the open lowland round the coast
         if (track > 3 && thick > 0.68) return '#';
-        if (h < 0.06) return 't';
-        if (h < 0.10) return 'b';
-        if (h < 0.118) return 'A';
-        if (h < 0.4 && clump > 0.78) return 'm';
+        if (hp < 0.06) return 't';
+        if (hp < 0.10) return 'b';
+        if (hp < 0.118) return 'A';
+        if (hp < 0.4 && clump > 0.78) return 'm';
         return 'g';
     }
   }

@@ -428,6 +428,24 @@ and the lake have no real counterpart on the set.
 
 **Saves:** a game saved on the test island does not carry over. The real set starts fresh.
 
+### The map, cleaned (Tom, 2026-12-01)
+
+**Tom, after walking it:** the map needs to be fixed. A lot of nonsense bush placement. A lot of blocked-out
+nonsense left over from blocking things out and building boundaries and barriers.
+
+**What was wrong, and what was done:**
+- **Zones were painted onto the ground** as blocks: solid jungle for a camera camp, a square of meadow for Tribal
+  Council, sand for a pad, a grid of bare lanes for base camp and the villages (their houses never fitted), a ring
+  of stones at each gate. **A zone now only gives a place its name.** The ground under it is the island's own.
+  Kept: a camp is open lowland, the airstrip is bare ground, the sandbank is land in the sea.
+- **Trails were six tiles wide and stair-stepped**, because a square of the chart is six tiles. Trails and piers
+  now go to the game as lines and are laid as footpaths: a trail two tiles wide, a pier three, out over the water.
+- **Single trees and bushes were sprinkled evenly** over all the grass. On the real set they now stand in groves
+  with open ground between. (The old test island is unchanged.)
+
+**Not built:** the sets themselves (Tribal Council, the pads, the Sanctuary), the buildings of base camp and the
+villages, fences, gates and signs. Until they are drawn those places are open ground with a name.
+
 ### Hills in top-down: a proposal, NOT built *(Claude's; Tom to decide)*
 
 The scaled world knows how high every tile is. Top-down shows none of it. Three ways to show it without touching
@@ -1412,3 +1430,6 @@ works as a piece by itself.
   sources under "The order of steps"); calls are sound only; Tribal Council with the voting booth, a parchment
   written by finger, and the votes read in suspense order. Claude's two proposals built: pick the name from a
   list as well, and stop reading when the result is certain. Flagged: ties have no revote yet.
+- 2026-12-01: **Tom: the map needs to be fixed** (nonsense bushes, blocked-out leftovers). Zones no longer repaint
+  the ground; trails and piers are thin footpaths laid from lines; plants on the real set stand in groves. See
+  "The map, cleaned". Branch `tom/survivor-map-fix`.

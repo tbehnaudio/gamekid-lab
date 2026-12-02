@@ -37,8 +37,11 @@ function country(k, cx, cy) {
   return far ? 'd' : '.';                                                                                // Yanuya: grass
 }
 /* 3. the zones: the smallest one a square sits in names it and sets its ground */
-const GROUND = { camp: '.', crew: 'j', landing: 'r', tribal: 'f', reward: 'f', arena: 'a', twist: null, marooning: null, base: 'v', local: 'v', wild: 'j', guard: 'x', closed: null };
-const PLAIN = { mana_field: 'd', mana_beach: null, mana_reef: null, mana_hill: 'h', mana_north: 'd', mana_mountain: 'h', mana_beach_nw: null, sandbank: 'a', yadua: null, tavua_s_clearing: 'd' };
+/* A zone gives a square its NAME. It does not repaint the ground (Tom, 2026-12-01: the blocked-out fills read as
+   nonsense on the map). The sets themselves are not drawn yet; until they are, the ground under them is the island's
+   own. Three exceptions: a camp is open lowland, the airstrip is bare ground, and the sandbank is land in the sea. */
+const GROUND = { camp: '.' };
+const PLAIN = { mana_airstrip: 'a', sandbank: 'a' };
 const zs = W.zones.map(z => Object.assign({}, z, { b: box(z.shape), a: area(z.shape) })).sort((p, q) => p.a - q.a);
 const CODE = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ', names = {};
 /* the name shown as you walk in: short enough for the screen (24 letters) */
@@ -59,20 +62,19 @@ for (let cy = 0; cy < CH; cy++) {
       if (x < z.b[0] || y < z.b[1] || x > z.b[2] || y > z.b[3] || !inside(z.shape, x, y)) continue;
       zc = codeOf[z.id];
       const g = z.id in PLAIN ? PLAIN[z.id] : GROUND[z.kind];
-      if (g && (k || z.kind === 'landing' || z.id === 'sandbank')) c = g;          // a pier and the sandbank stand in the sea
+      if (g && (k || z.id === 'sandbank')) c = g;                                  // the sandbank stands in the sea
       break;
     }
     row += c; zr += zc;
   }
   chart.push(row); zone.push(zr);
 }
-/* trails, real and ours: a track through whatever country they cross (and the one real jetty, out over the water) */
-const put = (cx, cy) => { if (cy < 0 || cx < 0 || cy >= CH || cx >= CW) return; const c = chart[cy][cx]; if ('.jdh~'.includes(c) && (c !== '~' || land_near(cx, cy))) chart[cy] = chart[cy].slice(0, cx) + 'T' + chart[cy].slice(cx + 1); };
-const land_near = (cx, cy) => { for (let j = -8; j <= 8; j++) for (let i = -8; i <= 8; i++) if (land[cy + j] && land[cy + j][cx + i]) return true; return false; };
-W.trails.forEach(t => { for (let n = 0; n < t.points.length - 1; n++) { const a = t.points[n], b = t.points[n + 1], steps = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (K / 3))); for (let s = 0; s <= steps; s++) put(Math.floor((a[0] + (b[0] - a[0]) * s / steps) / K), Math.floor((a[1] + (b[1] - a[1]) * s / steps) / K)); } });
-/* a pier is one square wide on the map; here it is three, so it stands clear of the water */
-for (let cy = 1; cy < CH - 1; cy++) { let row = chart[cy]; for (let cx = 1; cx < CW - 1; cx++) if (row[cx] === '~' && (chart[cy - 1][cx] === 'r' || chart[cy + 1][cx] === 'r' || row[cx - 1] === 'r' || row[cx + 1] === 'r')) row = row.slice(0, cx) + 'R' + row.slice(cx + 1); chart[cy] = row; }
-for (let cy = 0; cy < CH; cy++) chart[cy] = chart[cy].replace(/[RT]/g, 'r');
+/* trails and piers are not squares of the chart: a square is several tiles wide, far too fat for a footpath. They go to the
+   game as lines, and world.js lays them two and three tiles wide. */
+const round = p => p.map(q => [Math.round(q[0]), Math.round(q[1])]);
+const TRAILS = W.trails.map(t => round(t.points));
+const far = sh => { let best = [sh[0], sh[1]], d = 0; for (let i = 0; i < sh.length; i++) for (let j = i + 1; j < sh.length; j++) { const q = Math.hypot(sh[i][0] - sh[j][0], sh[i][1] - sh[j][1]); if (q > d) { d = q; best = [sh[i], sh[j]]; } } return best; };
+const PIERS = W.zones.filter(z => z.kind === 'landing' && z.tiles && z.on_land < 0.6).map(z => round(far(z.shape)));     // a pier is the long line of its landing zone
 const rle = s => s.replace(/(.)\1*/g, (m, c) => c + m.length);
 /* where the boat sets you down on each beach: a spot a little inland, and which way the sea is */
 const BOAT = W.boat.map(b => ({ name: b.name, x: b.x, y: b.y, dx: b.dx, dy: b.dy }));          // from the hand-made layer (set_handmade.json)
@@ -93,7 +95,7 @@ const out = `/* set_chart.js - STORY (Survivor). The chart of THE REAL SET: the 
    DO NOT EDIT BY HAND: it is drawn by tools/survivor_set_chart.js from set_game.json (run tools/survivor_set/rebuild_game.sh). Shorelines of Mana, Tavua,
    Yadua and Monu are from OpenStreetMap: (c) OpenStreetMap contributors.
      ~ sea   . open lowland   j forest   d grassland   h rocky hill   a bare ground (a built pad, the airstrip, sand)
-     f a set (Tribal Council, the Sanctuary)   v buildings   r a pier or a trail   x a gate
+     (trails and piers are lines, not squares: see trails and piers below)
    zones: the same squares, one letter for the zone a square is in (- for none); names says what each letter is. */
 (function () {
   'use strict';
@@ -106,6 +108,8 @@ const out = `/* set_chart.js - STORY (Survivor). The chart of THE REAL SET: the 
     boat: ${JSON.stringify(BOAT)},
     isles: ${JSON.stringify(ISLES)},
     marks: ${JSON.stringify(MARKS)},
+    trails: ${JSON.stringify(TRAILS)},
+    piers: ${JSON.stringify(PIERS)},
     chart: () => open(CHART), zones: () => open(ZONES)
   };
   const CHART = ${JSON.stringify(chart.map(rle))};
