@@ -780,7 +780,7 @@
   /* ---------------- one page, two sides: show both, or only the game, or only the crew view ---------------- */
   const narrow = () => matchMedia('(max-width: 760px), (max-height: 520px)').matches;   // a phone, either way up
   function show(what) {
-    if (what === 'both' && narrow()) what = 'game';              // a phone shows one side at a time
+    if (what === 'both' && narrow()) what = 'crew';              // a phone shows one side at a time: the host's map first
     $('main').setAttribute('data-show', what);
     document.querySelectorAll('#show button, #bar button').forEach(b => b.classList.toggle('on', b.getAttribute('data-show') === what));
     if (what !== 'crew') { try { $('#game').contentWindow.focus(); } catch (e) { /* fine */ } }
@@ -806,7 +806,7 @@
   const typing = on => document.body.classList.toggle('typing', on && sheetOn());
   document.addEventListener('focusin', e => { if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'checkbox') typing(true); });
   document.addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (!a || !/^(INPUT|TEXTAREA)$/.test(a.tagName) || a.type === 'checkbox') typing(false); }, 60));
-  addEventListener('resize', () => { if (narrow() && $('main').getAttribute('data-show') === 'both') show('game'); });
+  addEventListener('resize', () => { if (narrow() && $('main').getAttribute('data-show') === 'both') show('both'); });
   show('both');
   /* the keyboard always plays the game, wherever you last clicked (except while typing a note) */
   ['keydown', 'keyup'].forEach(type => addEventListener(type, e => {
@@ -1254,7 +1254,7 @@
     show($('main').getAttribute('data-show'));                    // give the game the keyboard
     maps = G.buildMaps();
     { const bi = $('#go [data-go=island]'); if (bi) bi.textContent = Big(); }
-    if (SEA && G.ISLAND_SET) { mode = 'island'; admin = !crew.season.begun; tab = admin ? 'cast' : 'live'; document.body.classList.toggle('menu', admin); }   // not begun: the menu opens by itself, on Season, where BEGIN is
+    if (SEA && G.ISLAND_SET) { mode = 'island'; admin = false; tab = 'live'; document.body.classList.remove('menu'); }   // not begun: the menu opens by itself, on Season, where BEGIN is
     if (SEA) { fillMe(); const m = $('#me'); if (m) m.addEventListener('change', () => { crew.season.me = m.value; castPeople(); sendJoin(); save(); say('You are ' + person('YOU').who + '.'); }); if (crew.season.begun) setTimeout(sendJoin, 1500); }
     buildBase(); setupPeople();
     renderChips();
