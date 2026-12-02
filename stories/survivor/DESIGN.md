@@ -1693,6 +1693,23 @@ can make them smart items or he can put a timer on them maybe etc."
   `story_art.js`, and a word in `data.js` (`WORD`, `PILE`).
 - **NOT built:** what any of them does. No eating, no belly, no tools at work, no smart items, no timers.
 
+### The host screen experiment (Tom, 2026-12-02): a test page, not the real page
+Tom: "A timeline for that day is fine for now. Each part of the timeline should have like a live trigger button ...
+can we do an experiment, in a test environment, to test UI options? I'm thinking I want more like an Adobe style
+where the map is the work space and there are buttons on the sides and bottom and top. More like tool sets, or
+buttons that slide up a tool panel for that button."
+
+- **`survivor_ui_lab.html`** is that test page. It is not linked from the menu and it does not touch
+  `survivor_crew.html`. The map is the real set (it reads `set_chart.js`); every button is pretend.
+- Three layouts, switched at the top of the page:
+  - **A, bottom tools:** tools along the bottom; a tool slides a tall panel up.
+  - **B, side rail:** tools down the left edge; a tool slides a drawer out beside the rail; a top bar has the
+    menu, the day and clock, the next event and GO LIVE.
+  - **C, top, side and bottom:** the same top bar; zoom and areas on the right edge; work tools along the bottom;
+    a tool opens a short tray that scrolls sideways, so most of the map stays in view.
+- In all three, **Run** is today's timeline with a GO LIVE button on every part (decided, see the quote above).
+- When Tom picks one (or a mix), it gets built into the real host page and this test page is deleted.
+
 ### What Tom asked Claude to find out
 1. **Which camp sits alone on its own island: two do.** Monuriki has one camp (south-west beach) and so does Monu
    (south-west beach). Tavua has three. Claude's pick: **Monuriki.** Its camp is the firmer of the two in the
@@ -1944,3 +1961,6 @@ can make them smart items or he can put a timer on them maybe etc."
   `tom/survivor-catalogue`.
 - 2026-12-02: **Tom: the menu gets its own small button on the map**, and the sheet is only Live, Items, Players.
   Host page only. Branch `tom/survivor-menu-button`.
+- 2026-12-02: **Tom: every part of the day's timeline gets a live trigger button**, and an experiment page for the
+  host screen in an "Adobe style" (map as the work space, tools round the edges). Three layouts on
+  `survivor_ui_lab.html`; nothing wired. Branch `tom/survivor-ui-lab`.
