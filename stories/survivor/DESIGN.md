@@ -528,6 +528,28 @@ persistent."
 - Claude's flag: before a season has begun, the host MUST pass through setup to press BEGIN. So the menu page
   should open by itself the first time, or BEGIN will be as hard to find as the idol controls are now.
 
+**The game must not solve the island for the player (Tom, 2026-12-01). A standing rule.**
+Tom: "when i tap over a wall of bushes, sometimes the character will run around in a crazy path to find the way
+around, and that actually i would consider to be a bit of cheating if it were a challenge, where the challenge
+were a maze ... i'm wondering if there's a way that you can make that less intelligent. Or, at the very least, less
+intelligent during a challenge ... it's probably fine ... when somebody's wandering or exploring, because it's
+such a big world. It might be way too annoying to end up getting completely boxed in. Unless there's a way to
+actually break plants ... punch plants down, kind of like in Minecraft."
+- **The rule:** finding the way is part of the game. Any control that finds it for the player is a strategy leak,
+  and in a challenge it is cheating. Check every new control against this.
+- **Where it stands:** tap-to-run uses the engine's route finder (`G.goTo`), which finds the shortest way round
+  anything. Survivor's own tap handler (`data.js`, hold to walk) is what calls it, so the story can refuse or cut
+  a route without an engine change.
+- **Claude's proposal, not built:** (1) in a challenge, a tap walks straight at the spot and stops at the first
+  thing in the way; (2) when exploring, a tap may go round a small thing but never takes a long way round;
+  (3) thin the woods a little so nobody is boxed in.
+- **Breaking plants:** wanted as an idea, not decided. It would not fix a maze by itself (a player could punch
+  through the maze wall), so a maze needs walls that cannot be broken. It fits the gathering challenges (chopping
+  gives firewood). It is a bigger build: every broken plant must be saved and shown to every player.
+- **Gathering counts (Tom, same day):** the host ends up with who gathered what, through whatever container the
+  tribe puts things in. Tribe-mates do not see each other's counts by default; a tribe bulletin board is a maybe.
+  Tribes start as three of six, as in the show's new era (already how the game starts).
+
 **Player zoom: asked for, NOT built (needs the engine).** Tom: "i want the player to be able to zoom ... a bit more
 view ... limited ... standard pinch to zoom". The engine draws exactly 10 by 9 tiles on a 160 by 144 screen
 (`src/engine_draw.js`, `src/core.js`). Showing more ground crisply needs a bigger screen in the engine: a shared
@@ -1560,6 +1582,8 @@ works as a piece by itself.
   full-size study maps are in the set archive. Branch `tom/survivor-map-fix`.
 - 2026-12-01: **Tom: plants need not be native.** Invasive and other common non-native plants are allowed where they
   really grow (this replaces "only plants native to Fiji"). Leucaena stays.
+- 2026-12-01: **Tom: the game must not solve the island for the player.** Tap-to-run finding its way round a wall is
+  cheating in a maze challenge. A standing rule for every control. Proposal written; breaking plants floated.
 - 2026-12-01: **Tom: the host's map screen is for the map.** Hiding idols comes forward; rules, schedule and games go
   behind a menu button; the sheet need not stay. Written up, not built.
 - 2026-12-01: **Tom, clarifying camp work:** it is a challenge the host sets on the fly (fish today, coconuts or
