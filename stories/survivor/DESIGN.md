@@ -1781,6 +1781,29 @@ On a phone held upright, `survivor_crew.html` now works the way the test page's 
   map, and the menu button is still there.
 - `survivor_ui_lab.html` (the test page) is still there for trying further ideas.
 
+### Doing things together (Tom, 2026-12-02): an idea, NOT built
+"I want there to be co op mechanics too. Ways players have of doing things together inside the game as a way to
+build bonds. Like imagine a log that's too big to bring alone so you have to find a friend to log on the same time
+as you and go to it and team lift. Then one player controls the journey back. Just needing the second player to
+grab, so the mechanic now lets them walk with the log. Same for like building a shelter. Everyone on the team has
+to be present and do a simultaneous action."
+
+- **Two-player things:** a log too big for one. A second player grabs it, and then one of them steers the walk
+  home.
+- **Whole-tribe things:** raising the shelter. The tribe is there together and acts at the same moment.
+- **Why:** to build bonds. Who you do things with is part of the social game.
+- *(Claude's checks against what is already decided, for Tom.)*
+  - "Everyone on the team has to be present" pulls against "you don't want people to have to dedicate their entire
+    life to a game ... Most people still have jobs." Six people online at one moment is hard. Ways through: do it at
+    a scheduled camp time (the schedule already has them and the host can gather a tribe), or need most of the
+    tribe and not all, with late-comers adding their part afterwards.
+  - "Not so punishing" (the lost tool comes home): a log should not be lost if a carrier drops off. The 30 second
+    grace already written for smart items fits here too.
+  - It needs players really sharing one world at the same time. Today the other cast members are simulated on
+    one device, so this waits for the real server.
+  - It fits the show: tribes carry heavy things together and build the shelter together.
+  - The host sees everything, so "who lifted with whom" becomes something the host can see.
+
 ### Roam mode for the host (Tom, 2026-12-02): asked for, NOT built
 "Can you add a roam mode for the host view where they get dropped into the map live and can play from their map?
 With the touch navigation that was added? Host can choose to drop his personal sprite into the game visible to
@@ -2063,3 +2086,5 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   cinematic or snap, Talk, Areas, the player card, the settings gear. Branch `tom/survivor-host-tools`.
 - 2026-12-02: **Tom: items reach a player only through their backpack**, never the belly. "Send an item" on the
   player card is built. Branch `tom/survivor-send-to-pack`.
+- 2026-12-02: **Tom: co-op mechanics, to build bonds** (a log two must lift, a shelter the tribe raises together).
+  An idea, with Claude's checks. See "Doing things together". Not built.
