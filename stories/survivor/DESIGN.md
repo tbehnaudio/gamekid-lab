@@ -1560,6 +1560,15 @@ file, this section wins and the older line is named.
 - **The score resets after each reveal.** "every round is a fresh chase."
 - **The bonus is the host's call each time** (Claude's suggestion).
 - **Build the plumbing only:** count who ate what and its value. How it is used stays open.
+- **The belly (Tom's sketch, 2026-12-02).** How "how well you ate" is counted. Eating fills your belly. It drains
+  in a straight line to empty (his sketch: full to empty in 2 hours). **The fuller the belly, the faster your score
+  builds; an empty belly builds nothing.** "Keeping the stomach filled before it goes down is how you maximize the
+  mechanic." So the score is how full you were, added up over time. Not built.
+  - *(Claude's notes, for Tom to decide.)* Eating early tops the belly up, never past full, so nobody can eat ten
+    coconuts for ten times the score. Each food adds its own amount (coconut a little, fish more, chicken and eggs
+    most), which is the "foods have different values" line above. Two real hours may be short for people with
+    jobs and sleep: a longer belly, or counting only the hours the schedule says the game is on, would keep it in
+    step with "not eating never punishes anyone". The same idea is used in Valheim, where it is well liked.
 
 ### The hook and the host
 - **The hook:** a real open world in 8-bit, on a set superfans recognise. "the open world aspect of an 8 bit game is
@@ -1864,3 +1873,5 @@ beautiful, with pixel icons."
   game and the host's page, and kept on the branch `archive/survivor-hand-drawn-rooms`. Mat on any clear ground;
   the scripted host and crew and the old idol hunt are dropped. See "Open world, all in". Branch
   `tom/survivor-open-world`.
+- 2026-12-02: **Tom: the belly.** Eating fills it, it drains to empty, and the fuller it is the faster your food
+  score builds. See "Gathering and eating". A design note; not built. Branch `tom/survivor-belly-notes`.
