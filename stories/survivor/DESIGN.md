@@ -540,10 +540,24 @@ actually break plants ... punch plants down, kind of like in Minecraft."
 - **Where it stands:** tap-to-run uses the engine's route finder (`G.goTo`), which finds the shortest way round
   anything. Survivor's own tap handler (`data.js`, hold to walk) is what calls it, so the story can refuse or cut
   a route without an engine change.
-- **Claude's proposal, not built:** (1) in a challenge, a tap walks straight at the spot and stops at the first
-  thing in the way; (2) when exploring, a tap may go round a small thing but never takes a long way round;
-  (3) thin the woods a little so nobody is boxed in.
-- **Breaking plants:** wanted as an idea, not decided. It would not fix a maze by itself (a player could punch
+- **Tom's decision (same day):** keep the woods dense, "a little bit of a maze aspect" is good. Keep the smart
+  route finder when exploring: "if i can have good controls for exploring the open world map, then i feel more
+  comfortable having players responsible for going out." So only one thing changes: **in a challenge, a tap walks
+  straight at the spot and stops at the first thing in the way.** Not built yet.
+- **Camp tools, like the show (Tom, same day). Wanted, NOT built.** "i kind of do want the punch mechanic to harvest
+  plants, and using a machete would be even better ... only one machete for the whole camp, just like in Survivor.
+  And the same thing with the pot and pan ... they would have little benefits with them. And of course, the flint.
+  And everything needs a little place to go, and you can build a little place to go out of bamboo. Bamboo should
+  be the primary construction element, meaning bamboo plants should be readily available around camp."
+  - One machete, one pot, one flint per tribe: shared, so who is holding it matters.
+  - Each has a place at camp, built from bamboo. Each gives a small benefit.
+  - **From the show (new era, checked 2026-12-01):** a tribe gets one pot, one machete, one flint and nothing else,
+    and it has to EARN them: the first challenge's winner gets them, the others do a "sweat or savvy" task at camp.
+    A tribe that loses the first immunity challenge loses its flint until it wins it back. No rice. A pan is not
+    part of the kit. Tom to say whether the game follows this.
+  - **Bamboo: there is none on the real set today.** The plant pass took it out, because bamboo does not grow wild on
+    these dry islands. Tom allows common non-native plants, so bamboo stands round each camp are our liberty. To do.
+- **Breaking plants (earlier note):** wanted as an idea, not decided. It would not fix a maze by itself (a player could punch
   through the maze wall), so a maze needs walls that cannot be broken. It fits the gathering challenges (chopping
   gives firewood). It is a bigger build: every broken plant must be saved and shown to every player.
 - **Gathering counts (Tom, same day):** the host ends up with who gathered what, through whatever container the
