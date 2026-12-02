@@ -1731,6 +1731,20 @@ buttons that slide up a tool panel for that button."
   - On the test page only. *(Claude's check against what is built: the real game already has both moves. The
     gather walks and locks people and the boat cut is the cinematic one; setting a player down at a place is the
     snap. So this is a new front for things that exist, plus "anyone, anywhere", which is new.)*
+- **Areas is a panel with a list (Tom, 2026-12-02).** "Areas needs a panel view with the areas listed so I can
+  select and go to that area. Sorted by island and type of area." On the test page: every known area of the set
+  (the list is the set's own, 44 areas), shown **by island** (each row tagged with its type) or **by type** (each
+  row tagged with its island). Tap a row and the map goes there and lights that area up. "All bounds" switches
+  every red line on or off.
+- **The player card (Tom, 2026-12-02).** "We need a standard player card when you select a player to see their data
+  and have an option to send them something or call them I think. There might be a fine line between a player
+  card and the talk area for one player. But we can figure out what that overlap is." On the test page: name,
+  tribe, in the game or away, where they are, the belly bar (low and high, green on top after special food), what
+  they carry, and six things to do: follow on the map, bring somewhere, send something, message, call,
+  confessional.
+  - *(Claude's proposal for the overlap, Tom to decide.)* The card is the person; Talk is the saying. Message on
+    the card opens Talk with that player already chosen, so there is one place where words are written. "Bring
+    somewhere" opens Run the same way, and "Send something" opens Items the same way.
 - In all three, **Run** is today's timeline with a GO LIVE button on every part (decided, see the quote above).
 - When Tom picks one (or a mix), it gets built into the real host page and this test page is deleted.
 
@@ -1995,3 +2009,5 @@ buttons that slide up a tool panel for that button."
 - 2026-12-02: **Tom: Run is a set of functions.** Bring anyone anywhere, cinematic or snap; the timeline is the
   second view. On the test page. Branch `tom/survivor-ui-lab-4`.
 - 2026-12-02: **Tom: tree mail belongs under Talk.** Moved on the test page. Branch `tom/survivor-ui-lab-5`.
+- 2026-12-02: **Tom: an Areas panel (by island and by type) and a standard player card.** On the test page.
+  Branch `tom/survivor-ui-lab-6`.
