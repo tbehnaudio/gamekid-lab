@@ -1833,7 +1833,7 @@ to be present and do a simultaneous action."
   - It fits the show: tribes carry heavy things together and build the shelter together.
   - The host sees everything, so "who lifted with whom" becomes something the host can see.
 
-### Roam mode for the host (Tom, 2026-12-02): asked for, NOT built
+### Roam mode for the host (Tom, 2026-12-02): the first part is BUILT
 "Can you add a roam mode for the host view where they get dropped into the map live and can play from their map?
 With the touch navigation that was added? Host can choose to drop his personal sprite into the game visible to
 all. And able to fully interact with items and food etc. while still having access as the full host power in his
@@ -1843,6 +1843,19 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
 - The host's own sprite on his own map, seen by every player. He walks it by touch (tap to go, press and hold to
   steer), at any zoom. **Reframe** zooms in on him; **Centre** keeps him in the middle at whatever zoom he has.
   All the host tools stay in reach.
+- **Tom's answer on how it is switched:** "Roam can be a switch on the map. A tap will place the sprite where he
+  wants."
+- **BUILT 2026-12-02 (host page, no `src/` change):**
+  - A **Roam** switch among the map's buttons. On: a tap on open ground puts the host's own sprite there. A tap
+    close by (within 40 tiles) makes him walk there; a tap far away places him. Off: taps select things as before.
+  - **Visible to all:** once a season is running, players see him in the game as the host.
+  - **Reframe** zooms in on him and stays on him. **Centre** keeps him in the middle at whatever zoom the host has.
+  - **With Centre on, press and hold** and he comes toward the finger (the map does not slide). With Centre off, a
+    drag slides the map as always.
+  - **Take me out** removes his sprite. Every host tool still works while roaming.
+  - He walks straight toward where he is sent and stops if something is in the way: no route is found for him.
+- **NOT built:** the host picking things up, eating, or using items as his sprite ("fully interact with items and
+  food"). His sprite is also not kept when the page is closed.
 - *(Claude's notes.)* The game already shows a host character to players when he gathers them, so "visible to all"
   has a path. The hard part is "fully interact with items and food": the host's map is its own drawing, not the
   game, so picking up and using things has to be built for it (or the host's body has to be the game itself, which
@@ -2126,3 +2139,6 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
 - 2026-12-02: **"On leave" (the host's, for real life) and "sit out" (one challenge) are the two words.** On
   leave: no head count, no food average, no vote against them. The switch is built on the host's player card.
   Branch `tom/survivor-on-leave`.
+- 2026-12-02: **Roam is built, first part** (Tom: "Roam can be a switch on the map. A tap will place the sprite
+  where he wants."): the host's own sprite on his map, seen by players, with Reframe and Centre. Branch
+  `tom/survivor-roam`.

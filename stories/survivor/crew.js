@@ -199,9 +199,42 @@
     if (w) { const back = p.trail.pop(); if (back) { p.x = back[1]; p.y = back[2]; } p.last = null; }   // (there are no doors on the set)
     p.wait = Math.random() < 0.7 ? 0 : 40 + Math.random() * 160;
   }
+  /* ROAM (Tom, 2026-12-02): "a roam mode for the host view where they get dropped into the map live ... Host can choose to drop
+     his personal sprite into the game visible to all ... a 'reframe' function to put him zoomed in on his player. Or a center
+     function so he can walk the player around as zoomed in or out as he likes." With the Roam switch on, a tap puts his sprite
+     there (far away: placed; close by: he walks). With Centre on, pressing and holding steers him toward the finger. The host
+     tools all stay as they are. Picking things up and eating as the host is NOT built. */
+  let roam = false, roamer = null, roamTo = null, steer = null;
+  const roamOk = (x, y) => { const t = tileOf('world', x, y), c = t == null ? null : thingAt('world', x, y); return t != null && !solid(t) && !(c && c.kind !== 'spot'); };
+  const centred = () => !!(roamer && follow === roamer.who);
+  function roamDrop(x, y) {
+    if (!roamer) roamer = { who: 'HOST (you)', host: true, roam: true, style: G.STYLES.host, map: 'world', x, y, dir: 'down', seen: true, hold: true, trail: [], has: [] };
+    roamer.x = x; roamer.y = y; roamer.trail = []; if (!people.includes(roamer)) people.push(roamer); snap(roamer); roamTo = null; lastCast = '';
+  }
+  function roamOut() { const i = people.indexOf(roamer); if (i >= 0) people.splice(i, 1); if (roamer && follow === roamer.who) follow = null; roamer = null; roamTo = steer = null; lastCast = ''; renderChips(); say('Your sprite is out of the game.'); }
+  function roamTap(r) {
+    if (!r) return say('Tap on the island.');
+    if (!roamOk(r.x, r.y)) return say('He cannot stand there. Tap open ground.');
+    if (!roamer || Math.max(Math.abs(r.x - roamer.x), Math.abs(r.y - roamer.y)) > 40) { const first = !roamer; roamDrop(r.x, r.y); renderChips(); return say(first ? 'You are in the game. Players can see you.' : 'Placed.'); }
+    roamTo = { x: r.x, y: r.y };
+  }
+  function roamStep(p) {
+    if (p.moving) return; const t = steer || roamTo; if (!t) return;
+    const dx = Math.sign(t.x - p.x), dy = Math.sign(t.y - p.y); if (!dx && !dy) { roamTo = null; return; }
+    const far = Math.max(Math.abs(t.x - p.x), Math.abs(t.y - p.y)) > 6;
+    for (const q of [[dx, dy], [dx, 0], [0, dy]]) {
+      if (!q[0] && !q[1]) continue; const nx = p.x + q[0], ny = p.y + q[1];
+      if (!roamOk(nx, ny) || (q[0] && q[1] && !(roamOk(nx, p.y) && roamOk(p.x, ny)))) continue;
+      p.trail.push([p.map, p.x, p.y]); if (p.trail.length > 14) p.trail.shift();
+      p.x = nx; p.y = ny; p.dir = q[0] < 0 ? 'left' : q[0] > 0 ? 'right' : q[1] < 0 ? 'up' : 'down'; p.pace = far ? 3 : 2; return;
+    }
+    roamTo = null;                                               // blocked: he stops. No route is found for him (the game must not solve the island)
+  }
   function movePeople() {
+    if (roamer && !people.includes(roamer)) people.push(roamer);  // a new season rebuilds the list: he stays in
     people.forEach(p => {
       if (!p.seen) return;
+      if (p.roam) roamStep(p);
       if (!p.real && !p.hold && !onLeave(p)) wander(p);
       const q = wpx(p.map, p.x, p.y), dx = q[0] - p.px, dy = q[1] - p.py, d = Math.hypot(dx, dy);
       if (d > 40) { snap(p); return; }
@@ -252,7 +285,7 @@
     said = []; renderPanel(); say(gath.who + (pickWho === 'all' && !one ? ' are' : ' is') + (snapIt ? ' snapped to ' : ' called to ') + P[1] + '.');
   }
   function releaseGather() { if (gath && gath.phase === 'locked') { gath.phase = 'leaving'; gath.t = 0; const me = gath.list.find(o => o.p.real); if (me && !gath.snap) hostCmd({ cmd: 'walk', path: 'dddddd', face: 'down' }); renderPanel(); } }
-  function dropGather() { if (!gath) return; gath.list.forEach(o => { const p = o.p; p.hold = false; p.away = false; if (!p.real) { p.x = p.home.x; p.y = p.home.y; snap(p); } }); const h = people.findIndex(p => p.host); if (h >= 0) people.splice(h, 1); hostCmd({ cmd: 'free' }); gath = null; tc = null; if (crew.run) crew.run.wait = null; }
+  function dropGather() { if (!gath) return; gath.list.forEach(o => { const p = o.p; p.hold = false; p.away = false; if (!p.real) { p.x = p.home.x; p.y = p.home.y; snap(p); } }); const h = people.findIndex(p => p.host && !p.roam); if (h >= 0) people.splice(h, 1); hostCmd({ cmd: 'free' }); gath = null; tc = null; if (crew.run) crew.run.wait = null; }
   function stepGather() {
     const g = gath; if (!g) return; g.t++;
     const sims = g.list.filter(o => !o.p.real), me = g.list.find(o => o.p.real);
@@ -270,7 +303,7 @@
       if (!moving && g.t > (g.snap ? 2 : 80)) { g.phase = 'locked'; g.t = 0; if (run().wait === 'gather') { run().wait = null; run().step++; quiet(); } renderPanel(); say('Everyone is in place.'); }
     } else if (g.phase === 'leaving') {
       let moving = false; sims.forEach(o => { const p = o.p; if (p.y < o.land.y) { moving = true; if (!p.moving) { p.y++; p.dir = 'down'; p.pace = 2; } } else if (p.moving) moving = true; });
-      if (!moving && g.t > (g.snap ? 2 : 80)) { g.phase = 'boatback'; g.t = 0; sims.forEach(o => { o.p.away = true; }); const h = people.findIndex(p => p.host); if (h >= 0) people.splice(h, 1); if (me) hostCmd({ cmd: 'boat', text: 'THE BOAT TAKES YOU BACK TO CAMP', to: me.p.home, fast: !!g.snap }); seeBoat(); renderPanel(); }
+      if (!moving && g.t > (g.snap ? 2 : 80)) { g.phase = 'boatback'; g.t = 0; sims.forEach(o => { o.p.away = true; }); const h = people.findIndex(p => p.host && !p.roam); if (h >= 0) people.splice(h, 1); if (me) hostCmd({ cmd: 'boat', text: 'THE BOAT TAKES YOU BACK TO CAMP', to: me.p.home, fast: !!g.snap }); seeBoat(); renderPanel(); }
     } else if (g.phase === 'boatback' && g.t > (g.snap ? 2 : 170)) {
       sims.forEach(o => { const p = o.p; p.away = false; p.hold = false; p.x = p.home.x; p.y = p.home.y; p.trail = []; snap(p); }); if (me) { me.p.hold = false; hostCmd({ cmd: 'free' }); }
       const c = g.from; gath = null; tc = null; if (run().wait === 'release') { run().wait = null; run().step++; quiet(); } flyTo(c[0] * T, c[1] * T, Math.min(1.2, view.s * 3)); renderPanel(); say('Everyone is back at camp.');
@@ -285,7 +318,7 @@
   }
   function tellCast() {                                         // the stand-in for a server: tell the game where everyone else is
     if (!chan || !SEA || !crew.season.begun) { if (lastCast && chan) { lastCast = ''; chan.postMessage({ t: 'cast', list: [] }); } return; }
-    const list = people.filter(p => !p.real && p.seen && !p.away && p.map === 'world').map(p => p.host ? { id: 'host', host: true, x: p.x, y: p.y, dir: p.dir } : { id: p.cast.id, name: p.who, tribe: p.tribe.name, look: p.cast.look, buff: p.tribe.color, x: p.x, y: p.y, dir: p.dir });
+    const list = people.filter(p => !p.real && p.seen && !p.away && p.map === 'world').map(p => p.host ? { id: p.roam ? 'hostroam' : 'host', host: true, x: p.x, y: p.y, dir: p.dir } : { id: p.cast.id, name: p.who, tribe: p.tribe.name, look: p.cast.look, buff: p.tribe.color, x: p.x, y: p.y, dir: p.dir });
     const ev = eventNow(), challenge = !!(ev && CHALLENGE.includes(ev.kind) && run().step > 0);     // a challenge is running: the game stops finding the way for the player
     const key = JSON.stringify(list) + challenge; if (key === lastCast && tick % 120) return; lastCast = key; chan.postMessage({ t: 'cast', list, challenge });
   }
@@ -540,7 +573,13 @@
     { add('Whole set', () => { follow = null; fitAll(); });
       if (G.ISLAND_SET && G.ISLAND_SET.bounds) { const b = add('Areas', () => { showBounds = !showBounds; renderChips(); }); if (b && showBounds) b.classList.add('on'); }     // the red bounds of every area: his to switch on and off
     }
-    if (follow && follow !== 'YOU') { const p = person(follow); const b = add('Following ' + (p ? p.who : '') + ' \u2715', () => { follow = null; renderChips(); renderPanel(); }); if (b) b.classList.add('on'); }
+    { const b = add('\uD83D\uDEB6 Roam', () => { roam = !roam; if (armed) disarm(); if (!roam) { roamTo = steer = null; } renderChips(); say(roam ? (roamer ? 'Roam is on. Tap to walk or to place yourself.' : 'Roam is on. Tap the map where you want to stand.') : 'Roam is off. Taps select things again.'); }); if (roam) b.classList.add('on'); b.id = 'roam'; }
+    if (roamer) {
+      add('Reframe', () => { follow = roamer.who; flyTo(roamer.px + 8, roamer.py + 8, Math.max(2, closeUp())); renderChips(); }).id = 'reframe';
+      const c = add('Centre', () => { follow = centred() ? null : roamer.who; renderChips(); }); c.id = 'centre'; if (centred()) c.classList.add('on');
+      add('Take me out', roamOut).id = 'roamout';
+    }
+    if (follow && follow !== 'YOU' && !centred()) { const p = person(follow); const b = add('Following ' + (p ? p.who : '') + ' \u2715', () => { follow = null; renderChips(); renderPanel(); }); if (b) b.classList.add('on'); }
   }
   function showSpot(map, x, y) { const q = wpx(map, x, y); flyTo(q[0] + 8, q[1] + 8, closeUp()); }
   const closeUp = () => Math.max(view.s, 2);
@@ -550,13 +589,15 @@
     try { cv.setPointerCapture(e.pointerId); } catch (x) { /* fine */ }
     pts.set(e.pointerId, { x: e.offsetX, y: e.offsetY }); fly = null;
     if (pts.size === 1) travel = 0;
+    if (pts.size === 1 && roam && centred()) steer = spotOf(e.offsetX, e.offsetY);   // roaming with Centre on: press and hold, and he comes toward the finger
     if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s: view.s }; travel = 99; }
   });
   cv.addEventListener('pointermove', e => {
     const p = pts.get(e.pointerId);
     if (!p) { hover = [e.offsetX, e.offsetY]; return; }
     const dx = e.offsetX - p.x, dy = e.offsetY - p.y; p.x = e.offsetX; p.y = e.offsetY;
-    if (pts.size === 1) { travel += Math.abs(dx) + Math.abs(dy); if (travel > 6) { view.x += dx; view.y += dy; clamp(); follow = null; cv.classList.add('drag'); } }
+    if (pts.size === 1 && roam && centred()) { travel += Math.abs(dx) + Math.abs(dy); steer = spotOf(e.offsetX, e.offsetY); }
+    else if (pts.size === 1) { travel += Math.abs(dx) + Math.abs(dy); if (travel > 6) { view.x += dx; view.y += dy; clamp(); follow = null; cv.classList.add('drag'); } }
     else if (pts.size === 2 && pinch) {
       const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
       view.x += dx / 2; view.y += dy / 2;
@@ -565,9 +606,9 @@
   });
   const up = e => {
     const p = pts.get(e.pointerId); if (!p) return;
-    pts.delete(e.pointerId); cv.classList.remove('drag');
+    pts.delete(e.pointerId); cv.classList.remove('drag'); steer = null;
     if (pts.size < 2) pinch = null;
-    if (pts.size === 0 && travel <= 6 && e.type === 'pointerup') tap(p.x, p.y);
+    if (pts.size === 0 && (travel <= 6 || (roam && centred() && travel < 14)) && e.type === 'pointerup') tap(p.x, p.y);
   };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('pointerleave', () => { hover = null; });
@@ -600,6 +641,7 @@
   }
   function tap(sx, sy) {
     const r = spotOf(sx, sy);
+    if (roam && !armed) return roamTap(r);
     if (follow && follow !== 'YOU' && !armed) { follow = null; renderChips(); renderPanel(); }      // tapping the map lets go of the player he was following
     if (armed) {
       if (mode === 'island' && view.s * T < 6) { flyTo((sx - view.x) / view.s, (sy - view.y) / view.s, 2); return say('Closer now. Tap the exact spot.'); }   // too far out to aim: the first tap brings him in on that place
@@ -1293,7 +1335,7 @@
     if (sel.who) {
       const p = person(sel.who);
       card.appendChild(make('h3', '', esc(sel.mat ? p.who + '’s sleeping mat' : p.who)));
-      card.appendChild(make('p', '', esc(sel.mat ? p.who + ' wakes here when they come back to the game.' : (p.real ? (live() ? 'The real player, live. ' : 'The real player. The game has not started. ') : 'A pretend player. ') + (p.map === 'world' ? 'Out on the big island.' : 'In the ' + room(p.map).name.toLowerCase() + '.'))));
+      card.appendChild(make('p', '', esc(sel.mat ? p.who + ' wakes here when they come back to the game.' : (p.real ? (live() ? 'The real player, live. ' : 'The real player. The game has not started. ') : (p.host ? (p.roam ? 'Your own sprite. Players can see it. ' : 'The host. ') : 'A pretend player. ')) + (p.map === 'world' ? 'Out on the big island.' : 'In the ' + room(p.map).name.toLowerCase() + '.'))));
       return;
     }
     let c = sel.thing ? thing(sel.thing) : thingAt(sel.spot[0], sel.spot[1], sel.spot[2]);
@@ -1343,6 +1385,6 @@
   const frame = $('#game');
   let ready = false; try { ready = !!(frame.contentWindow && frame.contentWindow.G && frame.contentDocument.readyState === 'complete' && frame.contentWindow.G.boot); } catch (e) { ready = false; }
   if (ready) start(); else frame.addEventListener('load', start);
-  window.CREWVIEW = { liveBoth() { liveView = 'both'; renderPanel(); }, get crew() { return crew; }, get mode() { return mode; }, view, people, tap, wpx, layers, person, tileOf, setMode };   // for tests
+  window.CREWVIEW = { get roamer() { return roamer; }, liveBoth() { liveView = 'both'; renderPanel(); }, get crew() { return crew; }, get mode() { return mode; }, view, people, tap, wpx, layers, person, tileOf, setMode };   // for tests
   requestAnimationFrame(draw);
 })();
