@@ -1748,6 +1748,49 @@ buttons that slide up a tool panel for that button."
 - In all three, **Run** is today's timeline with a GO LIVE button on every part (decided, see the quote above).
 - When Tom picks one (or a mix), it gets built into the real host page and this test page is deleted.
 
+### The host's tools on the real host page (BUILT 2026-12-02, Survivor only, no `src/` change)
+Tom, after the test page: "Ok yes this is all close enough to what I want. Go for it."
+
+On a phone held upright, `survivor_crew.html` now works the way the test page's layout A did:
+
+- **The map is the work space.** A row of six tools along the bottom, with emoji for icons: Run, Items, Players,
+  Talk, Areas, Settings. A tool slides its panel up; the same tool again, or the cross, puts it away.
+- **Settings (the gear)** opens the full settings page: Season, Schedule, Games. The old menu button is gone on a
+  phone.
+- **The Player or Host switch moved to the top**, so the bottom is free for the tools.
+- **Run** has two views. **Do:** bring who (everyone, a tribe, or one player) to where (the two built gathering
+  places, or any area of the set), how (**cinematic**: boat and walk to marks; or **snap**: everyone is just
+  there), then hold, speak, release; plus cut scenes and recording. **Timeline:** the day's schedule, each part
+  fired from there, as before.
+- **Talk** is everything the host says: the spoken line (works while players are gathered and held), tree mail
+  (a place holder marked "Not built"), and the calls and chats (still marked "Mock").
+- **Areas** lists all 44 areas, by island or by type. Tap one: the map goes there and lights it up, and "Bring
+  people here" hands that place to Run.
+- **The player card:** tap a name in Players (the map still jumps to them and follows). The card shows who they
+  are, their tribe, what they hold and where they are, with Follow, Bring somewhere, Message, Call, Confessional.
+  Message, Call and Confessional open Talk with that player chosen; Bring somewhere opens Run the same way.
+- **Real and not real.** Real: every move above, snap included, for the cast and for the player on this device.
+  Not built: tree mail written by the host, sending an item straight to a player, the belly on the card, the
+  restyled timeline from the test page (the day still shows as it did). Calls stay simulated, with their label.
+- **On a computer or a phone on its side** the tools row is not shown: the same five panels are tabs beside the
+  map, and the menu button is still there.
+- `survivor_ui_lab.html` (the test page) is still there for trying further ideas.
+
+### Roam mode for the host (Tom, 2026-12-02): asked for, NOT built
+"Can you add a roam mode for the host view where they get dropped into the map live and can play from their map?
+With the touch navigation that was added? Host can choose to drop his personal sprite into the game visible to
+all. And able to fully interact with items and food etc. while still having access as the full host power in his
+map that is zoomable. But with a 'reframe on' function to put him zoomed in on his player. Or a center function so
+he can walk the player around as zoomed in or out as he likes. As the host only."
+
+- The host's own sprite on his own map, seen by every player. He walks it by touch (tap to go, press and hold to
+  steer), at any zoom. **Reframe** zooms in on him; **Centre** keeps him in the middle at whatever zoom he has.
+  All the host tools stay in reach.
+- *(Claude's notes.)* The game already shows a host character to players when he gathers them, so "visible to all"
+  has a path. The hard part is "fully interact with items and food": the host's map is its own drawing, not the
+  game, so picking up and using things has to be built for it (or the host's body has to be the game itself, which
+  is not zoomable). To be planned with Tom before building.
+
 ### What Tom asked Claude to find out
 1. **Which camp sits alone on its own island: two do.** Monuriki has one camp (south-west beach) and so does Monu
    (south-west beach). Tavua has three. Claude's pick: **Monuriki.** Its camp is the firmer of the two in the
@@ -2011,3 +2054,5 @@ buttons that slide up a tool panel for that button."
 - 2026-12-02: **Tom: tree mail belongs under Talk.** Moved on the test page. Branch `tom/survivor-ui-lab-5`.
 - 2026-12-02: **Tom: an Areas panel (by island and by type) and a standard player card.** On the test page.
   Branch `tom/survivor-ui-lab-6`.
+- 2026-12-02: **The host's bottom tools are built into the real host page** (Tom: "Go for it"): Run as functions with
+  cinematic or snap, Talk, Areas, the player card, the settings gear. Branch `tom/survivor-host-tools`.
