@@ -738,10 +738,11 @@
     if (!SEA || !G || !G.ISLAND_SET) { document.querySelectorAll('#tabs button').forEach(b => { const k = b.getAttribute('data-tab'); b.hidden = !k || k === 'live'; b.classList.toggle('on', k === tab); }); ['place', 'hidden', 'cast', 'schedule', 'games', 'live'].forEach(k => { $('#tab-' + k).hidden = k !== tab; }); return; }
     const list = inRoom() ? TABS.room : TABS.setup; if (!list.some(q => q[0] === tab)) tab = list[0][0];
     document.querySelectorAll('#tabs button').forEach(b => { const k = b.getAttribute('data-tab'); if (!k) return; const q = list.find(o => o[0] === k); b.hidden = !q; if (q) b.textContent = q[1]; b.classList.toggle('on', k === tab); });
-    const gear = $('#gear'); gear.hidden = false; gear.textContent = admin ? '\u2039 Map' : '\u2630 Menu'; gear.setAttribute('aria-label', admin ? 'Back to the map' : 'Menu: season, schedule, games'); document.body.classList.toggle('menu', admin);
+    const gear = $('#gear'); gear.hidden = !admin; gear.textContent = '\u2039 Map'; gear.setAttribute('aria-label', 'Back to the map'); $('#menubtn').hidden = false; document.body.classList.toggle('menu', admin);   // the menu is opened by its own small button on the map; inside it, this is the way back
     ['place', 'hidden', 'cast', 'schedule', 'games', 'live'].forEach(k => { $('#tab-' + k).hidden = !(k === tab || (k === 'hidden' && tab === 'place')); });
   }
-  $('#tabs').addEventListener('click', e => { const t = e.target.getAttribute('data-tab'); if (t) setTab(t); else if (e.target.id === 'gear') openMenu(!admin); });
+  $('#tabs').addEventListener('click', e => { const t = e.target.getAttribute('data-tab'); if (t) setTab(t); else if (e.target.id === 'gear') openMenu(false); });
+  $('#menubtn').addEventListener('click', () => openMenu(true));
 
   /* ---------------- one page, two sides: show both, or only the game, or only the crew view ---------------- */
   const narrow = () => matchMedia('(max-width: 760px), (max-height: 520px)').matches;   // a phone, either way up
