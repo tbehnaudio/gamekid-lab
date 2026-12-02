@@ -115,14 +115,6 @@
     "you"
    ]
   },
-  "data.js:r|": {
-   "name": "ROCK",
-   "event": "LOOK",
-   "chapter": 0,
-   "sprites": [
-    "you"
-   ]
-  },
   "data.js:eat|": {
    "name": "EATING",
    "event": "NOTHING, OR TOO FULL",
@@ -142,6 +134,14 @@
   "data.js:m|": {
    "name": "SUGAR CANE",
    "chapter": 0
+  },
+  "data.js:r|": {
+   "name": "ROCK",
+   "event": "LOOK",
+   "chapter": 0,
+   "sprites": [
+    "you"
+   ]
   }
  }
 }

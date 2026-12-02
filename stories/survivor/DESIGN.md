@@ -1580,7 +1580,39 @@ file, this section wins and the older line is named.
 - **The score resets after each reveal.** "every round is a fresh chase."
 - **The bonus is the host's call each time** (Claude's suggestion).
 - **Build the plumbing only:** count who ate what and its value. How it is used stays open.
-- **THE BELLY IS BUILT (2026-12-02, Survivor files only, no `src/` change).** What is in the game now:
+- **THE FOOD ECONOMY, AS TOM SET IT (2026-12-02, later the same day). This replaces the numbers in the entry below
+  it, and one decision from the drive.**
+  - **The target:** "I want players to have to eat like 2 times a day. And a hard core player maybe like 4 or 5 to
+    stay in that full zone. But eating would require fishing and gathering and fire etc as resistance. This economy
+    has to be tough but not needlessly annoying. But also not abundant."
+  - **Half steps:** "I think belly should go half steps too." The belly goes empty, half low, low, half high, full,
+    half green, green. The number of the step (0, 0.5, 1, 1.5, 2, 2.5, 3) is what it earns in points an hour.
+  - **Raw for less, cooked for more:** "Could some food be eaten raw for less points and cooking boosts it." This
+    replaces the drive's "cassava and fish only count as food after the pot". Fish and snail are the same ("Snail
+    and fish maybe should be equivalent"). Cooked cassava above raw fish stays (Tom: "True. Great catch", after
+    asking whether it really is better: it is the most work on the list).
+
+    | Food | Raw | Cooked | Minutes to cook |
+    |---|---|---|---|
+    | Coconut | 1, once opened | none | opened at once with the machete, or six bashes on a rock |
+    | Fish | 1 | 2 | 5 |
+    | Snail | 1 | 2 | 5 |
+    | Cassava | cannot be eaten | 1.5 | 10 |
+    | Egg (reward) | 1.5 | 2.5 | 3 |
+    | Chicken (reward) | cannot be eaten | 3 | 8 |
+
+  - **How long it lasts** *(Claude's numbers, worked out to hit the target; Tom has not confirmed them)*: 12 hours
+    from full to empty, draining 2.5 times faster at the top than at the bottom. From full that is about 2 hours on
+    full, 2.5 on half high, 3 on low, 4 on half low. One good meal is worth about 13 points; two meals a day about
+    25; five a day about 40. *(Claude first said 8 hours and "about 21 and 37"; with half steps those came out too
+    low and too short, so this corrects it.)*
+  - **The pot holds 3 things at once** (Claude's suggestion, not objected to). So six tribe-mates on cassava is two
+    pots, 20 minutes of cooking, and that leaves each on half high, not full; six on fish is 10 minutes and full.
+  - **BUILT so far:** the half steps on the player's bar and on the host's card, the points, every raw and cooked
+    value, eating a cooked thing, opening a coconut (machete or rock), and "ready to eat" foods in the host's Items
+    so he can hand them out. **NOT built yet:** the fire, the pot at work and the cooking itself, firewood and
+    flint. Until then cooked food only comes from the host.
+- **(Earlier the same day.) THE BELLY IS BUILT (2026-12-02, Survivor files only, no `src/` change).** What is in the game now:
   - **Eating:** MENU, BACKPACK, EAT, then pick a food you carry. Coconut and cassava (low) fill the belly to the
     end of the low zone. Fish and snail (high) fill it to full. Chicken and egg (special) go past full into the
     green. A food that cannot fill you any further is not eaten and not used up.
@@ -2265,3 +2297,6 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   slide the map (a slide lets go of Centre). Branch `tom/survivor-two-finger-pan`.
 - 2026-12-02: **Smart items are built** (Tom: "Do it"): the rack as a home, take and put back, never lost, home
   after 30 seconds without its holder; the machete cuts bamboo in one. Branch `tom/survivor-tools`.
+- 2026-12-02: **Tom set the food economy:** eat about twice a day, four or five times to stay high; the belly in half
+  steps, each worth its own points an hour; raw for less and cooked for more; fish and snail the same. Built except
+  the fire and the cooking. Branch `tom/survivor-belly-steps`.

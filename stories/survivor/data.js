@@ -217,7 +217,7 @@
     if (!(G.tick % 300)) chan.postMessage({ t: 'alive', who: meName() });   // still here: the host's page lets a smart item go home when its holder stops saying so
     const P = G.player, f = F();
     const out = G.map.world ? { x: G.map.world.x0 + P.tx + P.mx, y: G.map.world.y0 + P.ty + P.my } : null;   // out on the big island: the place in whole-island tiles
-    const msg = { t: 'pos', who: G.HOSTMODE ? 'HOST' : 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, has: (f.finds || []).map(n => n.name), belly: Math.round(belly().v * 100) / 100, fed: Math.round(belly().fed * 100) / 100 };
+    const msg = { t: 'pos', who: G.HOSTMODE ? 'HOST' : 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, has: (f.finds || []).map(n => n.name), belly: stepOf(belly().v), fed: Math.round(belly().fed * 10) / 10 };
     const key = JSON.stringify(msg); if (key === lastSent) return;
     lastSent = key; msg.at = Date.now(); chan.postMessage(msg);
     if (!G.HOSTMODE) try { localStorage.setItem('survivor-presence', JSON.stringify(msg)); } catch (e) { /* fine */ }
@@ -295,9 +295,10 @@
   const parchment = g => G.panel(g.name, g.text || 'Nothing more is written on it.');
   const WORD = { coconut: 'COCONUT', bamboo: 'BAMBOO', idol: 'IDOL', advantage: 'ADVANTAGE', note: 'NOTE',
     fish: 'FISH', snail: 'SNAIL', cassava: 'CASSAVA', chicken: 'CHICKEN', egg: 'EGG', blanket: 'BLANKET', pillow: 'PILLOW', tarp: 'TARP',
-    machete: 'MACHETE', pot: 'POT', flint: 'FLINT', fishgear: 'FISHING SPEAR' };
+    machete: 'MACHETE', pot: 'POT', flint: 'FLINT', fishgear: 'FISHING SPEAR',
+    fish_c: 'COOKED FISH', snail_c: 'COOKED SNAIL', cassava_c: 'COOKED CASSAVA', egg_c: 'COOKED EGG', chicken_c: 'COOKED CHICKEN', coconut_o: 'OPEN COCONUT' };
   /* the host's catalogue (Tom, 2026-12-02): what the backpack calls a pile of each. They are carried and counted; what they DO (eating, tools) is not built. */
-  const PILE = [['coconut', 'Coconuts'], ['fish', 'Fish'], ['snail', 'Snails'], ['cassava', 'Cassava'], ['chicken', 'Chicken'], ['egg', 'Eggs'], ['blanket', 'Blankets'], ['pillow', 'Pillows'], ['tarp', 'Tarps'],
+  const PILE = [['coconut', 'Coconuts'], ['coconut_o', 'Open coconuts'], ['fish_c', 'Cooked fish'], ['snail_c', 'Cooked snails'], ['cassava_c', 'Cooked cassava'], ['egg_c', 'Cooked eggs'], ['chicken_c', 'Cooked chicken'], ['fish', 'Fish'], ['snail', 'Snails'], ['cassava', 'Cassava'], ['chicken', 'Chicken'], ['egg', 'Eggs'], ['blanket', 'Blankets'], ['pillow', 'Pillows'], ['tarp', 'Tarps'],
     ['machete', 'Machete'], ['pot', 'Pot'], ['flint', 'Flint'], ['fishgear', 'Fishing spear'], ['bamboo', 'Bamboo']];
   function collect(x, y, walked) {
     const f = F(), l = lyingAt(G.mapId, x, y);
@@ -400,42 +401,75 @@
      - NOT DECIDED, so they are numbers in one place, BELLY, for Tom to turn: how long a full belly lasts (his sketch said 2
        hours), and the shape of the drain (his sketches draw it fast at the top with a slow tail; that is what is used).
      Not eating never punishes anyone: an empty belly only earns nothing. */
-  const BELLY = { hours: 2, low: 0.45, green: 0.25, steep: 4 };   // hours from full to empty; where low ends; how big the green zone is; how many times faster it drains when full than when nearly empty
-  const FOOD = { coconut: 'low', cassava: 'low', fish: 'high', snail: 'high', chicken: 'special', egg: 'special' };
-  const FILLS = { low: BELLY.low, high: 1, special: 1 + BELLY.green };
+  /* THE NUMBERS (Tom, 2026-12-02, after talking the economy through: "players have to eat like 2 times a day. And a hard core
+     player maybe like 4 or 5 to stay in that full zone ... tough but not needlessly annoying. But also not abundant.").
+     All of it is here to be turned later.
+     - The belly lasts BELLY.hours from full to empty.
+     - It goes in HALF STEPS ("I think belly should go half steps too"): 0, half low, low, half high, high (full), half green,
+       green. The number of a step is also what it earns: points an hour.
+     - Raw food is worth less and cooking boosts it ("could some food be eaten raw for less points and cooking boosts it").
+       Snail and fish are the same ("snail and fish maybe should be equivalent"). Cassava and chicken cannot be eaten raw.
+     - cook: minutes in the pot (the pot and the fire are the next thing to be built; the numbers wait here). */
+  /* Worked out against Tom's target (two meals a day for an ordinary player, four or five to stay in the upper half): from
+     full, about 2 hours on FULL, 2.5 on HALF HIGH, 3 on LOW, 4 on HALF LOW. One good meal is worth about 13 points; two a
+     day earns about 25; five a day about 40. */
+  const BELLY = { hours: 12, steep: 2.5 };                       // hours from full to empty; how many times faster it drains when full than when nearly empty
+  const FOOD = {
+    coconut: { raw: 1, open: true },                             // has to be opened first: at once with the machete, or bashed on a rock
+    fish:    { raw: 1, cooked: 2, cook: 5 },
+    snail:   { raw: 1, cooked: 2, cook: 5 },
+    cassava: { raw: 0, cooked: 1.5, cook: 10 },
+    egg:     { raw: 1.5, cooked: 2.5, cook: 3 },
+    chicken: { raw: 0, cooked: 3, cook: 8 }
+  };
+  const STEP_NAME = { 0: 'EMPTY', 0.5: 'HALF LOW', 1: 'LOW', 1.5: 'HALF HIGH', 2: 'FULL', 2.5: 'HALF GREEN', 3: 'GREEN' };
   G.SURVIVOR_BELLY = BELLY; G.SURVIVOR_FOOD = FOOD;
-  /* the drain: rate = a + b * fullness, so it is finite at the bottom and BELLY.steep times that at the top */
-  const kb = (BELLY.steep - 1), ka = Math.log(BELLY.steep) / (kb * BELLY.hours);
-  function belly(now) {                                          // bring the belly up to date; returns { v: fullness (over 1 is green), fed: the score so far }
+  /* inside, the belly is one number: 1 is the full standard bar, 1.5 is full with all the green on top. A step is half of
+     that again: step = that number times two, rounded up to the next half. The drain: rate = a + b * fullness. */
+  const kc = 1 / (BELLY.steep - 1), kb = Math.log(BELLY.steep) / BELLY.hours;
+  const stepOf = v => Math.max(0, Math.ceil(v * 4 - 1e-9)) / 2;
+  function belly(now) {                                          // bring the belly up to date; returns { v, t, fed: the score so far }
     const f = F(), t = now || Date.now(); if (!f.belly) f.belly = { v: 0, t, fed: 0 };
-    const B = f.belly, h = Math.max(0, (t - B.t) / 3600000); B.t = t;
-    if (h > 0 && B.v > 0) {
-      const b = ka * kb, c = 1 / kb, t0 = Math.log((B.v + c) / c) / b, d = Math.min(h, t0);      // t0: when it would reach empty
-      B.fed += (B.v + c) * (1 - Math.exp(-b * d)) / b - c * d;                                   // fullness, added up over the time that passed
-      B.v = h >= t0 ? 0 : (B.v + c) * Math.exp(-b * h) - c;
+    const B = f.belly; let h = Math.max(0, (t - B.t) / 3600000); B.t = t;
+    while (h > 0 && B.v > 0) {                                   // step by step down: each step earns its own points for as long as he was on it
+      const lvl = stepOf(B.v), edge = Math.max(0, (lvl - 0.5) / 2), tEdge = Math.log((B.v + kc) / (edge + kc)) / kb, d = Math.min(h, tEdge);
+      B.fed += lvl * d; B.v = d >= tEdge ? edge : (B.v + kc) * Math.exp(-kb * d) - kc; h -= d;
     }
     return B;
   }
-  G.survivorBelly = belly;
+  G.survivorBelly = belly; G.survivorStep = () => stepOf(belly().v);
   async function eat() {
-    const f = F(), list = Object.keys(FOOD).filter(k => f[k] > 0);
+    const f = F(), list = [];
+    Object.keys(FOOD).forEach(id => {
+      const d = FOOD[id];
+      if (f[id + '_c'] > 0) list.push([id + '_c', WORD[id] + ', COOKED X' + f[id + '_c'], d.cooked]);
+      if (d.open) { if (f[id + '_o'] > 0) list.push([id + '_o', WORD[id] + ', OPEN X' + f[id + '_o'], d.raw]); if (f[id] > 0) list.push([id, WORD[id] + ', WHOLE X' + f[id], -1]); }
+      else if (f[id] > 0) list.push([id, WORD[id] + ', RAW X' + f[id], d.raw]);
+    });
     if (!list.length) return say('Nothing to eat in your backpack.');
-    const i = await G.ask(list.map(k => WORD[k] + ' X' + f[k]), { ui: 'journal', rows: Math.min(list.length, 6) });
+    const i = await G.ask(list.map(q => q[1]), { ui: 'journal', rows: Math.min(list.length, 6) });
     if (i < 0) return;
-    const id = list[i], B = belly(), to = FILLS[FOOD[id]];
-    if (B.v >= to - 0.02) return say(FOOD[id] === 'low' ? 'You are too full for that. It would not fill you any more.' : 'You are full. Save it for later.');
-    f[id]--; B.v = to; G.audio.sfx('select'); lastSent = '';
-    G.toast(FOOD[id] === 'special' ? 'A FEAST. YOU ARE STUFFED' : FOOD[id] === 'high' ? 'A GOOD MEAL. YOU ARE FULL' : 'A LITTLE FOOD. IT HELPS');
+    let [key, , lvl] = list[i];
+    if (lvl === -1) {                                            // a whole coconut: it has to be opened
+      if (!hasTool('machete')) return say('It is shut tight. Bash it open on a rock, or use the machete.');
+      f[key]--; key = key + '_o'; f[key] = (f[key] || 0) + 1; lvl = FOOD.coconut.raw;
+    }
+    if (!lvl) return say('That has to be cooked first.');
+    const B = belly();
+    if (stepOf(B.v) >= lvl) return say('You are too full for that. It would not fill you any more.');
+    f[key]--; B.v = lvl / 2; G.audio.sfx('select'); lastSent = '';
+    G.toast('BELLY: ' + STEP_NAME[lvl] + '. ' + lvl + ' AN HOUR');
     G.autosave();
   }
   /* the belly on the player's screen, under the backpack (clear of the line of words that comes and goes along the top): the standard bar (a mark where low ends), and green past its end after special food */
-  G.overlays.push(function drawBelly() {
+  G.overlays.push(function drawBelly() {                          // four cells for the standard bar (a half step each, a gap where low ends), and two green ones only while there is green
     if (G.state.scene !== 'world' || !G.S || G.dlg || !G.cam) return;
-    const B = belly(), x = 3, y = 20, w = 34, v = Math.min(1, B.v), g = Math.max(0, B.v - 1) / BELLY.green;
-    G.rect(x - 1, y - 1, w + 2, 6, C.IN); G.rect(x, y, w, 4, C.CR);
-    if (v > 0) G.rect(x, y, Math.max(1, Math.round(w * v)), 4, C.AM);
-    G.rect(x + Math.round(w * BELLY.low), y, 1, 4, C.IN);
-    if (g > 0) { const gw = Math.max(1, Math.round(10 * g)); G.rect(x + w + 1, y - 1, gw + 1, 6, C.IN); G.rect(x + w + 1, y, gw, 4, C.EM); }
+    const lvl = stepOf(belly().v), x = 3, y = 20; let cx = x;
+    for (let k = 0; k < 6; k++) {
+      if (k >= 4 && lvl <= 2) break; const on = lvl * 2 > k;
+      if (k >= 4 && !on) break;
+      G.rect(cx, y - 1, 9, 6, C.IN); G.rect(cx + 1, y, 7, 4, on ? (k >= 4 ? C.EM : C.AM) : C.CR); cx += k === 1 || k === 3 ? 10 : 8;
+    }
   });
 
   /* ---------------- the sleeping mat: where you wake ---------------- */
@@ -481,8 +515,11 @@
     L: () => say('The lagoon. Too deep to wade. Swimming is not built yet.'),
     R: () => say('Reef. Coral, just under the water.'),
     W: () => say('The sea. Swimming and diving are not built yet.'),
-    r: () => say('Rock. Warm from the sun.')
+    r: (x, y) => F().coconut > 0 ? bash(x, y) : say('Rock. Warm from the sun.')
   };
+  /* a coconut is opened on a rock the slow way: six bashes (the machete does it at once: see eat) */
+  const bash = (x, y) => work(x, y, 6, 'BASH', async () => { const f = F(); f.coconut--; f.coconut_o = (f.coconut_o || 0) + 1; G.toast('COCONUT OPEN'); G.autosave(); });
+  USE.rk = USE.r;
   HUT.concat(BURE).forEach(id => { USE[id] = USE.H; });
   USE.Pg = USE.P; USE.Vg = USE.V;                               // the same palm and the same screw pine, standing on grass (the real set's plants): they were drawn but could not be used
   /* the engine asks for 'room:x,y'; answer from whatever tile is there now (tiles change as you play) */

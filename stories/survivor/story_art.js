@@ -218,4 +218,12 @@
     flint:   { name: 'FLINT', hold: false, icon: p => { p.rect(0, 3, 5, 5, IN); p.rect(1, 4, 3, 3, PW); p.px(1, 4, LV); p.rect(4, 2, 3, 2, IN); p.px(5, 2, LV); p.px(6, 0, AM); p.px(7, 1, BT); p.px(5, 0, RB); p.px(7, 3, AM); } },
     fishgear: { name: 'FISHING SPEAR', hold: false, icon: p => { [[0, 7], [1, 6], [2, 5], [3, 4], [4, 3]].forEach(q => p.px(q[0], q[1], WN)); p.px(5, 2, IN); p.px(6, 1, LV); p.px(7, 0, LV); p.px(5, 0, LV); p.px(5, 1, IN); p.px(7, 2, LV); p.px(6, 2, IN); p.px(1, 7, IN); p.px(0, 6, IN); } }
   });
+  /* cooked food, and a coconut that has been opened: the same picture with a mark (two wisps of steam; the white of the nut) */
+  const steamed = id => p => { G.items[id].icon(p); p.px(6, 0, CR); p.px(7, 1, CR); p.px(5, 1, CR); };
+  G.defineItems({
+    fish_c: { name: 'COOKED FISH', hold: false, icon: steamed('fish') }, snail_c: { name: 'COOKED SNAIL', hold: false, icon: steamed('snail') },
+    cassava_c: { name: 'COOKED CASSAVA', hold: false, icon: steamed('cassava') }, egg_c: { name: 'COOKED EGG', hold: false, icon: steamed('egg') },
+    chicken_c: { name: 'COOKED CHICKEN', hold: false, icon: steamed('chicken') },
+    coconut_o: { name: 'OPEN COCONUT', hold: false, icon: p => { p.disc(4, 4, 3, IN); p.disc(4, 4, 2, WN); p.rect(3, 3, 3, 2, CR); p.px(4, 5, CR); } }
+  });
 })();
