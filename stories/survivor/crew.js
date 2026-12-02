@@ -25,8 +25,8 @@
      items. Food, comfort, gear." and "Secrets should be advantages. That's the official category." A new item is
      one line here, a picture in story_art.js and a word in data.js (WORD, PILE). */
   const CATS = [
-    ['Food', [['coconut', 'Coconut'], ['fish', 'Fish'], ['snail', 'Snail'], ['cassava', 'Cassava'], ['chicken', 'Chicken'], ['egg', 'Egg']]],
-    ['Food, ready to eat', [['coconut_o', 'Open coconut'], ['fish_c', 'Cooked fish'], ['snail_c', 'Cooked snail'], ['cassava_c', 'Cooked cassava'], ['chicken_c', 'Cooked chicken'], ['egg_c', 'Cooked egg']]],
+    ['Food', [['coconut', 'Coconut'], ['fish', 'Fish'], ['grub', 'Grub'], ['snail', 'Snail'], ['cassava', 'Cassava'], ['chicken', 'Chicken'], ['egg', 'Egg']]],
+    ['Food, ready to eat', [['coconut_o', 'Open coconut'], ['fish_c', 'Cooked fish'], ['grub_c', 'Cooked grub'], ['snail_c', 'Cooked snail'], ['cassava_c', 'Cooked cassava'], ['chicken_c', 'Cooked chicken'], ['egg_c', 'Cooked egg']]],
     ['Comfort', [['blanket', 'Blanket'], ['pillow', 'Pillow'], ['tarp', 'Tarp']]],
     ['Gear', [['machete', 'Machete'], ['pot', 'Pot'], ['flint', 'Flint'], ['fishgear', 'Fishing spear']]],
     ['Materials', [['wood', 'Firewood'], ['bamboo', 'Bamboo']]],
@@ -1168,7 +1168,7 @@
   }
   const typed = (value, hint, put, cls) => { const i = make('input', cls || ''); i.type = 'text'; i.value = value || ''; i.placeholder = hint; i.maxLength = 24; i.addEventListener('input', () => { put(i.value); quiet(); }); return i; };
   function begin() {
-    const S = crew.season; S.begun = true; admin = false; crew.palms = {};   // a new season: every palm is whole again
+    const S = crew.season; S.begun = true; admin = false; crew.palms = {}; crew.rocks = {};   // a new season: every palm is whole again, every rock unturned
     document.body.classList.remove('menu'); tab = 'live'; if (!S.cast.some(c => c.id === S.me)) S.me = S.cast[0].id;
     if (!crew.schedule && SCH) { if (!setup) setup = Object.assign({}, SCH.DEFAULTS, { start: today() }); crew.schedule = SCH.build(Object.assign(setup, SEA.forSchedule(S.rules), { players: S.cast.length })); }
     /* on a phone the panel drops out of the way: the map is the news */

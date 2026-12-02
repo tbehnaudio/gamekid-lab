@@ -137,7 +137,7 @@
   },
   "data.js:r|": {
    "name": "ROCK",
-   "event": "LOOK",
+   "event": "TURN IT OVER, GRUB",
    "chapter": 0,
    "sprites": [
     "you"
@@ -202,6 +202,14 @@
   "data.js:Px|": {
    "name": "DEAD PALM",
    "event": "LOOK",
+   "chapter": 0,
+   "sprites": [
+    "you"
+   ]
+  },
+  "data.js:fish|": {
+   "name": "SPEARFISHING",
+   "event": "NO BACKPACK",
    "chapter": 0,
    "sprites": [
     "you"

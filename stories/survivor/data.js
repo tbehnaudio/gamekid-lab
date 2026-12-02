@@ -299,12 +299,12 @@
   /* an idol or an advantage the crew gave a name and words to: what the finder reads, and what the backpack remembers */
   const keep = (f, g, item) => { f.finds = (f.finds || []).concat([{ item, name: g.name, text: g.text || '' }]); };
   const parchment = g => G.panel(g.name, g.text || 'Nothing more is written on it.');
-  const WORD = { coconut: 'COCONUT', bamboo: 'BAMBOO', wood: 'FIREWOOD', idol: 'IDOL', advantage: 'ADVANTAGE', note: 'NOTE',
+  const WORD = { coconut: 'COCONUT', bamboo: 'BAMBOO', wood: 'FIREWOOD', grub: 'GRUB', grub_c: 'COOKED GRUB', idol: 'IDOL', advantage: 'ADVANTAGE', note: 'NOTE',
     fish: 'FISH', snail: 'SNAIL', cassava: 'CASSAVA', chicken: 'CHICKEN', egg: 'EGG', blanket: 'BLANKET', pillow: 'PILLOW', tarp: 'TARP',
     machete: 'MACHETE', pot: 'POT', flint: 'FLINT', fishgear: 'FISHING SPEAR',
     fish_c: 'COOKED FISH', snail_c: 'COOKED SNAIL', cassava_c: 'COOKED CASSAVA', egg_c: 'COOKED EGG', chicken_c: 'COOKED CHICKEN', coconut_o: 'OPEN COCONUT' };
   /* the host's catalogue (Tom, 2026-12-02): what the backpack calls a pile of each. They are carried and counted; what they DO (eating, tools) is not built. */
-  const PILE = [['coconut', 'Coconuts'], ['coconut_o', 'Open coconuts'], ['fish_c', 'Cooked fish'], ['snail_c', 'Cooked snails'], ['cassava_c', 'Cooked cassava'], ['egg_c', 'Cooked eggs'], ['chicken_c', 'Cooked chicken'], ['fish', 'Fish'], ['snail', 'Snails'], ['cassava', 'Cassava'], ['chicken', 'Chicken'], ['egg', 'Eggs'], ['blanket', 'Blankets'], ['pillow', 'Pillows'], ['tarp', 'Tarps'],
+  const PILE = [['coconut', 'Coconuts'], ['coconut_o', 'Open coconuts'], ['fish_c', 'Cooked fish'], ['grub_c', 'Cooked grubs'], ['snail_c', 'Cooked snails'], ['cassava_c', 'Cooked cassava'], ['egg_c', 'Cooked eggs'], ['chicken_c', 'Cooked chicken'], ['fish', 'Fish'], ['grub', 'Grubs'], ['snail', 'Snails'], ['cassava', 'Cassava'], ['chicken', 'Chicken'], ['egg', 'Eggs'], ['blanket', 'Blankets'], ['pillow', 'Pillows'], ['tarp', 'Tarps'],
     ['machete', 'Machete'], ['pot', 'Pot'], ['flint', 'Flint'], ['fishgear', 'Fishing spear'], ['bamboo', 'Bamboo'], ['wood', 'Firewood']];
   function collect(x, y, walked) {
     const f = F(), l = lyingAt(G.mapId, x, y);
@@ -425,6 +425,7 @@
     coconut: { raw: 1, open: true },                             // has to be opened first: at once with the machete, or bashed on a rock
     fish:    { raw: 1, cooked: 2, cook: 3 },
     snail:   { raw: 1, cooked: 2, cook: 3 },
+    grub:    { raw: 1, cooked: 2, cook: 3 },                     // the small catch on land: one meal, the same as a small fish
     cassava: { raw: 0, cooked: 1.5, cook: 6 },
     egg:     { raw: 1.5, cooked: 2.5, cook: 2 },
     chicken: { raw: 0, cooked: 3, cook: 5 }
@@ -716,8 +717,57 @@
     L: () => say('The lagoon. Too deep to wade. Swimming is not built yet.'),
     R: () => say('Reef. Coral, just under the water.'),
     W: () => say('The sea. Swimming and diving are not built yet.'),
-    r: (x, y) => F().coconut > 0 ? bash(x, y) : say('Rock. Warm from the sun.')
+    /* a rock: a place to bash a coconut open, and, if it is one of the camp's live rocks, a thing to turn over for a grub */
+    r: async (x, y) => {
+      const f = F(), k = rockKey(x, y), live = liveRock(x, y), turned = live && rocks()[k] === today();
+      if (rockDo.k !== k) rockDo = { k, what: null };
+      if (!rockDo.what) rockDo.what = !(f.coconut > 0) ? 'turn' : (!live || turned) ? 'bash' : ['bash', 'turn', null][await G.ask(['BASH A COCONUT', 'TURN IT OVER', 'BACK'], { ui: 'su3' })] || null;
+      if (rockDo.what === 'bash' && f.coconut > 0) return bash(x, y);
+      if (rockDo.what !== 'turn') return;
+      if (!live) return say('Rock. Warm from the sun.');
+      if (turned) return say('This rock was turned over today. Nothing more under it.');
+      return work(x, y, 3, 'HEAVE', async () => {
+        rocks()[k] = today(); Object.keys(rocks()).forEach(q => { if (rocks()[q] !== today()) delete rocks()[q]; }); crewSave();
+        if (!grubUnder(x, y)) return say('You turn it over. Damp sand, and nothing else.');
+        if (!await drop('grub', x, y)) { f.grub = (f.grub || 0) + 1; G.toast('GRUB +1'); return; }
+        await say('A grub! Fat and white. It wriggles out onto the sand.');
+      });
+    }
   };
+  /* GRUBS UNDER ROCKS (Tom, 2026-12-02, by voice): "A grub is under a small rock ... worth what a small fish is worth." Lean
+     supply, the same in every camp: GRUB.live rocks in a camp can be turned over, and each day GRUB.grubs of them hide a
+     grub. A turned rock gives nothing more until the next day. Which rocks are live is fixed (the ones nearest the middle of
+     the camp), and which hide a grub today is the same for every player. A rock outside a camp is only a rock. */
+  const GRUB = { live: 24, grubs: 6 };
+  G.SURVIVOR_GRUB = GRUB;
+  let rockDo = { k: null, what: null };
+  const rocks = () => crew.rocks || (crew.rocks = {});
+  const rockKey = (x, y) => { const at = ISLAND.where(G.mapId, x, y); return at.x + ',' + at.y; };
+  const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  const inPoly = (pts, x, y) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[i], b = pts[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+  const mix = (a, b, c) => { let h = (a * 73856093) ^ (b * 19349663) ^ (c * 83492791); h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const liveOf = {};
+  function campLive(b) {                                          // the live rocks of one camp: worked out once, the same on every device
+    if (liveOf[b.name]) return liveOf[b.name];
+    const xs = b.line.map(p => p[0]), ys = b.line.map(p => p[1]), cx = xs.reduce((a, v) => a + v, 0) / xs.length, cy = ys.reduce((a, v) => a + v, 0) / ys.length, all = [];
+    for (let y = Math.min.apply(null, ys); y <= Math.max.apply(null, ys); y++) for (let x = Math.min.apply(null, xs); x <= Math.max.apply(null, xs); x++) {
+      const t = G.islandGround(x, y); if (t !== 'r' && t !== 'rk') continue;
+      if (!inPoly(b.line, x + 0.5, y + 0.5) || ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(d => PLAIN.includes(G.islandGround(x + d[0], y + d[1]) || '#'))) continue;   // inside the camp, and with somewhere to stand beside it
+      all.push([x, y, Math.hypot(x - cx, y - cy)]);
+    }
+    all.sort((p, q) => p[2] - q[2] || p[0] - q[0] || p[1] - q[1]);
+    return (liveOf[b.name] = all.slice(0, GRUB.live).map(p => p[0] + ',' + p[1]));
+  }
+  const campAt = (wx, wy) => ((G.ISLAND_SET && G.ISLAND_SET.bounds) || []).find(b => b.kind === 'camp' && inPoly(b.line, wx + 0.5, wy + 0.5));
+  function liveRock(x, y) { const at = ISLAND.where(G.mapId, x, y), b = at.map === 'world' && campAt(at.x, at.y); return !!b && campLive(b).indexOf(at.x + ',' + at.y) >= 0; }
+  function grubUnder(x, y) {                                     // today's grubs: the same few rocks for everyone, different each day
+    const at = ISLAND.where(G.mapId, x, y), b = campAt(at.x, at.y); if (!b) return false;
+    const d = new Date(), day = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate();
+    const order = campLive(b).slice().sort((p, q) => { const a = p.split(','), c = q.split(','); return mix(+a[0], +a[1], day) - mix(+c[0], +c[1], day); });
+    return order.slice(0, GRUB.grubs).indexOf(at.x + ',' + at.y) >= 0;
+  }
+  G.survivorLiveRocks = name => { const b = ((G.ISLAND_SET && G.ISLAND_SET.bounds) || []).find(q => q.name === name); return b ? campLive(b) : []; };   // for the host's page and for tests
+  G.survivorGrubToday = (wx, wy) => { const b = campAt(wx, wy); if (!b) return false; const d = new Date(), day = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate(); return campLive(b).slice().sort((p, q) => { const a = p.split(','), c = q.split(','); return mix(+a[0], +a[1], day) - mix(+c[0], +c[1], day); }).slice(0, GRUB.grubs).indexOf(wx + ',' + wy) >= 0; };
   /* a coconut is opened on a rock the slow way: six bashes (the machete does it at once: see eat) */
   const bash = (x, y) => work(x, y, 6, 'BASH', async () => { const f = F(); f.coconut--; f.coconut_o = (f.coconut_o || 0) + 1; G.toast('COCONUT OPEN'); G.autosave(); });
   USE.rk = USE.r;
@@ -735,10 +785,86 @@
     if (l && KIND[l.item]) return () => search(x, y, KIND[l.item], () => say('Nothing in there.'));         // something the crew placed
     if (l && l.item === 'mat') return () => say('Your sleeping mat. You wake here.');
     if (l) return async () => { const scene = collect(x, y, false); if (scene) await scene(); };            // a small thing lying on the ground
+    if (row && seaTile(row[x]) && hasTool('fishgear') && !F().boat) return () => fish();                    // the spear in his hands, the sea in front of him
     if (G.boat && row) { const b = G.boat.use(x, y, row[x]); if (b) return b; }                              // the real set: get into the boat from the shore, or out of it onto land (world.js)
     const fn = row && USE[row[x]];
     return fn ? () => fn(x, y) : undefined;
   } });
+
+  /* ---------------- SPEARFISHING (Tom, 2026-12-02, by voice) ----------------
+     "A mini game ... where you stand on the shore and then you enter like first person mode where you're kind of looking out
+     at the water." With the tribe's spear in his hands he faces the sea and presses: the screen becomes the water. A fish
+     comes by as a shadow, one at a time and not often ("it shouldn't just be teeming with tons of fish"): about every 90
+     seconds, and that clock keeps running whether he is watching or not. He throws where the fish WILL be: the spear takes a
+     beat to land. Up to three throws; a hit ends the trip and he goes back with the fish; a miss scares that fish off. The
+     spear only ever brings in a small fish (the rod, not built, is the way to the bigger ones). Throw by tapping the water,
+     or by moving the mark with the pad and pressing {A}. Numbers to be turned: FISH. */
+  const FISH = { gap: [60, 120], throws: 3, beat: 18, pace: [0.45, 0.75], reach: [9, 6] };   // seconds between fish; throws a trip; ticks the spear takes; how fast a fish swims (dots a tick); how near counts
+  G.SURVIVOR_FISH = FISH;
+  const seaTile = t => typeof t === 'string' && ['w', 'v', 'vs', 'vw', 've', 'L', 'W', 'K', 'R'].indexOf(t.split('~')[0]) >= 0;
+  const WATER = { x0: 4, x1: 156, y0: 30, y1: 118 };             // the part of the screen that is water you can throw into
+  let fishing = null;
+  G.survivorFishing = () => fishing;                             // for tests
+  const nextFish = () => Date.now() + (FISH.gap[0] + Math.random() * (FISH.gap[1] - FISH.gap[0])) * 1000;
+  function throwAt(x, y) { const q = fishing; if (!q || q.spear || q.over || q.left <= 0) return; q.mx = Math.max(WATER.x0, Math.min(WATER.x1, x)); q.my = Math.max(WATER.y0, Math.min(WATER.y1, y)); q.spear = { x: q.mx, y: q.my, t: 0 }; q.left--; G.audio.sfx('move'); }
+  addEventListener('pointerdown', e => {                          // a tap on the water throws there
+    if (!fishing || e.target !== G.cv) return; e.stopPropagation(); e.preventDefault();
+    const r = G.cv.getBoundingClientRect(), x = (e.clientX - r.left) * G.W / r.width, y = (e.clientY - r.top) * G.H / r.height;
+    if (y >= WATER.y0 - 6 && y <= WATER.y1 + 6) throwAt(x, y);
+  }, true);
+  async function fish() {
+    const f = F();
+    if (f.packAt) return say('Your backpack is not with you. You would have nowhere to put a fish.');
+    if (!f.fishNext) f.fishNext = nextFish();                    // the first time: the wait starts now
+    else if (f.fishNext < Date.now()) f.fishNext = Date.now() + 2500 + Math.random() * 2500;   // one has had time to come while he was away: it shows soon
+    const q = fishing = { mx: 80, my: 78, left: FISH.throws, spear: null, fish: null, splash: null, over: null, got: false, t: 0 };
+    G.input.clear(); G.audio.sfx('select');
+    while (true) {
+      await G.frame(); q.t++;
+      const b = G.input.pop();
+      if (q.over) { if (--q.over.t <= 0) break; continue; }
+      if (b === 'b' || b === 'start') break;
+      if (b === 'a') throwAt(q.mx, q.my);
+      if (!q.spear) { const sp = G.input.held('b') ? 3 : 2; if (G.input.held('left')) q.mx -= sp; if (G.input.held('right')) q.mx += sp; if (G.input.held('up')) q.my -= sp; if (G.input.held('down')) q.my += sp; q.mx = Math.max(WATER.x0, Math.min(WATER.x1, q.mx)); q.my = Math.max(WATER.y0, Math.min(WATER.y1, q.my)); }
+      if (!q.fish && Date.now() >= f.fishNext) {                 // a fish comes in from one side
+        const left = Math.random() < 0.5, v = FISH.pace[0] + Math.random() * (FISH.pace[1] - FISH.pace[0]);
+        q.fish = { x: left ? -12 : 172, y: WATER.y0 + 12 + Math.random() * (WATER.y1 - WATER.y0 - 24), vx: left ? v : -v, ph: Math.random() * 6, fled: false };
+      }
+      if (q.fish) { const s = q.fish; s.x += s.vx * (s.fled ? 4 : 1); s.y += Math.sin(q.t / 14 + s.ph) * 0.25; if (s.x < -16 || s.x > 176) { q.fish = null; f.fishNext = nextFish(); } }   // gone by: the next is a wait away
+      if (q.splash && --q.splash.t <= 0) q.splash = null;
+      if (q.spear && ++q.spear.t >= FISH.beat) {                 // the spear lands
+        const s = q.fish, hit = s && !s.fled && Math.abs(s.x - q.spear.x) <= FISH.reach[0] && Math.abs(s.y - q.spear.y) <= FISH.reach[1];
+        q.splash = { x: q.spear.x, y: q.spear.y, t: 14 }; q.spear = null;
+        if (hit) { q.got = true; q.fish = null; f.fishNext = nextFish(); f.fish = (f.fish || 0) + 1; G.audio.sfx('win'); G.unlock('fish'); q.over = { t: 70, text: 'A FISH!' }; }
+        else { G.audio.sfx('bump'); if (s) s.fled = true; if (q.left <= 0) q.over = { t: 70, text: 'NO THROWS LEFT' }; }
+      }
+    }
+    const got = q.got; fishing = null; G.input.clear(); lastSent = ''; G.autosave();
+    if (got) G.toast('FISH +1');
+  }
+  G.overlays.push(function drawFishing() {
+    const q = fishing; if (!q) return;
+    const k = G.tick >> 3;
+    G.rect(0, 0, 160, 144, C.SK); G.rect(0, 0, 160, 14, C.SA); G.rect(0, 14, 160, 3, C.CR);                 // sky, and the line of the reef far out
+    G.rect(0, 17, 160, 8, C.TL); G.rect(0, 25, 160, 100, C.SK);                                             // deep water beyond, the shallows in front
+    for (let i = 0; i < 22; i++) { const x = (i * 37 + (k % 2) * 3) % 156, y = 28 + (i * 23) % 92; G.rect(x, y, 6 + (i % 3) * 2, 1, C.SA); if (i % 4 === 0) G.rect(x + 2, y + 1, 3, 1, C.CR); }   // light on the water
+    G.rect(0, 125, 160, 19, C.BT); for (let i = 0; i < 9; i++) G.rect((i * 19 + 5) % 156, 128 + (i * 7) % 14, 2, 1, C.PE);                                  // the sand he stands on
+    G.rect(0, 123, 160, 2, C.CR);
+    if (q.fish) { const s = q.fish, x = Math.round(s.x), y = Math.round(s.y), d = s.vx > 0 ? 1 : -1;       // a fish: a dark shape under the surface, nose first
+      [[-2, 4], [-1, 6], [0, 7], [1, 6], [2, 4]].forEach(([j, w]) => G.rect(x - w, y + j, w * 2 + 1, 1, C.TL));                                  // the body
+      G.rect(x - d * 8, y, 2, 1, C.TL); G.rect(x - d * 10, y - 2, 2, 5, C.TL); G.rect(x - d * 9, y - 1, 1, 3, C.TL);                                   // the tail, behind
+      G.rect(x + d * 4, y - 1, 1, 1, C.SK); if ((G.tick >> 3) & 1) G.rect(x - d * 11, y + (((G.tick >> 4) & 1) ? 2 : -2), 1, 1, C.TL); }                   // an eye catching the light; the tail flicks
+    if (q.splash) { const r = 14 - q.splash.t, x = Math.round(q.splash.x), y = Math.round(q.splash.y); G.rect(x - r, y, 2, 1, C.CR); G.rect(x + r - 1, y, 2, 1, C.CR); G.rect(x - (r >> 1), y - (r >> 1), 1, 1, C.CR); G.rect(x + (r >> 1), y - (r >> 1), 1, 1, C.CR); G.rect(x, y - r, 1, 2, C.CR); }
+    if (q.spear) { const u = q.spear.t / FISH.beat, sx = 80 + (q.spear.x - 80) * u, sy = 136 + (q.spear.y - 136) * u, bx = 80 + (q.spear.x - 80) * Math.max(0, u - 0.35), by = 136 + (q.spear.y - 136) * Math.max(0, u - 0.35);
+      for (let i = 0; i <= 10; i++) G.rect(bx + (sx - bx) * i / 10, by + (sy - by) * i / 10, 2, 2, i > 8 ? C.LV : C.WN); }
+    else if (!q.over) { const x = Math.round(q.mx), y = Math.round(q.my), on = (G.tick >> 3) & 1 ? C.IN : C.CR; G.rect(x - 4, y, 3, 1, on); G.rect(x + 2, y, 3, 1, on); G.rect(x, y - 4, 1, 3, on); G.rect(x, y + 2, 1, 3, on);   // the mark
+      for (let i = 0; i < 8; i++) G.rect(78 + i * 0.25, 142 - i * 2, 2, 2, C.WN); }                          // the spear in his hands, ready
+    G.rect(0, 0, 160, 12, C.IN);
+    for (let i = 0; i < FISH.throws; i++) { const on = i < q.left; G.rect(4 + i * 9, 3, 6, 1, on ? C.WN : C.PW); G.rect(9 + i * 9, 2, 2, 3, on ? C.LV : C.PW); }                    // the throws he has left
+    G.text(G.btn('B') + ' BACK', 160 - 4 - (G.btn('B').length + 5) * 6, 3, C.SK);
+    if (q.over) { const w = q.over.text.length * 6 + 10; G.rect(80 - w / 2, 64, w, 16, C.IN); G.rect(80 - w / 2 + 1, 65, w - 2, 14, C.CR); G.text(q.over.text, 80 - w / 2 + 5, 69, C.IN); }
+    else if (!q.fish && q.t > 90 && ((G.tick >> 5) & 3) !== 0) G.text('WATCH THE WATER', 35, 132, C.WN);
+  });
 
   /* ---------------- people ---------------- */
   /* The host and the cast you meet are the real ones, put in the world by the host's page (cast.js). The two
@@ -750,6 +876,7 @@
     { id: 'idol', title: 'The idol', text: 'A hidden immunity idol. In the real game production hides it on the map and chooses the rule for finding it, and the rule can be different every time.' },
     { id: 'island', title: 'The set', text: 'The real islands of the show, drawn from maps and pictures of them. Tavua, Monuriki, Monu and Mana. Walk anywhere. Face the sea and press {A} to take a boat. SET MAP in the menu shows where you are.' },
     { id: 'mat', title: 'The sleeping mat', text: 'Yours, laid where you chose. You wake on it when you come back. In the real game it is where your character appears when you join, and the crew can see every mat.' },
+    { id: 'fish', title: 'Spearfishing', text: 'With the spear in your hands, face the sea and press {A}. A fish comes by now and then as a shadow. Throw where it is going, not where it is. Three throws. A hit and you go back with it.' },
     { id: 'fire', title: 'Fire and cooking', text: 'A fire burns the wood you give it and then goes out. Sticks lie under big trees. The flint lights it at once. Without one, rub sticks. Put the pot on, put food in, and come back when it is done.' },
     { id: 'pack', title: 'The backpack', text: 'It is a thing in the world, not a menu. You wear it on your back. Set it down and it stays there. What you find only goes in if it is with you. In the real game somebody else could look inside.' }
   ];
