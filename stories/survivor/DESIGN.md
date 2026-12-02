@@ -1797,6 +1797,10 @@ to be present and do a simultaneous action."
   - **Each thing sets how many it needs, and what missing it costs.** There is no one rule for all.
   - **Shelter: the whole tribe.** For now this is the only one.
   - **Later, maybe:** a giant log needs 2, a giant rock needs 3.
+  - **Players need a reason to want them** (Tom, 2026-12-02: "We need to give players a reason to want to chase
+    them tho", as Claude read it). *(Claude's suggestions, not decided: a giant log is the big timber, so it burns
+    for hours or makes the shelter better; a giant rock makes the fire pit; and the host can hide something under a
+    rock, so three players find it together and have to decide who keeps it.)*
   - This is a chosen exception to "not eating never punishes anyone": that line is about food. Not showing up for
     a whole-tribe thing does cost something. What it costs for the shelter is not decided yet.
 - *(Claude's checks against what is already decided, for Tom; written before the decision above.)*
