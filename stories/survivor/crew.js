@@ -99,7 +99,7 @@
   const thing = id => crew.things.find(c => c.id === id);
 
   /* ---------------- the state of this screen ---------------- */
-  const pick = { kind: null, holds: '', preset: '', name: '', text: '', need: 3 };   // what the Place tab is set to
+  const pick = { kind: null, holds: '', preset: '', name: '', text: '', need: 3, smart: false };   // what the Place tab is set to
   let armed = null;                                            // { kind } while placing, { move: id } while moving
   let sel = null;                                              // { thing: id } | { spot: [map, x, y] } | { who: name }
   let follow = null, tab = SEA ? 'cast' : 'place', wipe = false;
@@ -171,8 +171,10 @@
   if (chan) {
     chan.onmessage = e => {
       const d = e.data || {};
+      if (d.t === 'pos') lastAlive[d.who === 'HOST' ? 'HOST' : (person('YOU') || { who: 'YOU' }).who] = Date.now();
       if (d.t === 'pos' && d.who === 'HOST') hearHost(d);
       else if (d.t === 'pos') hear(d);
+      else if (d.t === 'alive') { lastAlive[d.who] = Date.now(); }
       else if (d.t === 'voted') { if (tc && tc.at === d.by) { castVote(d.by, d.for, d.ink); hostCmd({ cmd: 'walk', path: tc.back, face: 'up' }); } }   // the player on this device has written a name in the booth
       else if (d.t === 'crew') { const sea = crew.season; crew = (d.crew && Array.isArray(d.crew.things)) ? d.crew : read(); if (sea) crew.season = sea; if (!(tab === 'cast' && !sea.begun)) renderPanel(); renderCard(); }   // the season is the host's: the game never changes it
     };
@@ -293,6 +295,13 @@
      out, and will not count in the tribe's food average. It is NOT the challenge sit-out, which is one challenge only. */
   const onLeave = p => !!(p && p.cast && crew.season && crew.season.leave && crew.season.leave[p.cast.id]);
   function setLeave(p, on) { const S = crew.season; S.leave = S.leave || {}; if (on) S.leave[p.cast.id] = true; else delete S.leave[p.cast.id]; save(); say(p.who + (on ? ' is on leave. They do not count until they are back.' : ' is back from leave.')); renderPanel(); renderCard(); renderChips(); }
+  /* a smart item goes home when its holder has left the game (Tom: a 30 second grace period). This page is the stand-in for
+     the server, so it keeps the watch: every player's game says "still here" every few seconds. */
+  const GRACE = 30000, lastAlive = {};
+  function watchRacks() {
+    let any = false; crew.things.forEach(c => { if (c.kind !== 'rack' || !c.held) return; const seen = Math.max(lastAlive[c.held] || 0, c.since || 0); if (Date.now() - seen > GRACE) { say(cap(typeName(c.holds)) + ' went home: ' + c.held + ' left the game.'); c.held = null; any = true; } });
+    if (any) { save(); renderCard(); renderPanel(); }
+  }
   let giveTo = null;                                            // sending an item to one player: it goes into their backpack (Tom, 2026-12-02: "only sending items to a player via their pack")
   let liveView = 'do', pickOne = null, snapMove = false, areaSort = 'island', areaSel = null;   // the host's tools (Tom, 2026-12-02): Run is functions, with the timeline as its second view
   let gath = null, pickWho = 'all', pickPlace = 0, lastCast = '', rec = null, clip = null, said = [], mock = [], mockTo = 'Everyone';
@@ -692,9 +701,9 @@
       const no = canPlace(r); if (no) return say(no);
       if (armed.move) { const c = thing(armed.move); if (c) { c.map = r.map; c.x = r.x; c.y = r.y; sel = { thing: c.id }; say('Moved.'); } }
       else {
-        const c = { id: 't' + Date.now().toString(36) + Math.floor(Math.random() * 99), map: r.map, x: r.x, y: r.y, kind: armed.kind, holds: holdOf(pick), need: pick.need, found: null };
+        const c = { id: 't' + Date.now().toString(36) + Math.floor(Math.random() * 99), map: r.map, x: r.x, y: r.y, kind: pick.smart && pick.holds ? 'rack' : armed.kind, holds: holdOf(pick), need: pick.need, found: null }; if (c.kind === 'rack') { c.smart = true; c.held = null; }
         crew.things.push(c); sel = null;                            // no card after a drop: the map stays clear for the next one. Tap the thing to see its card
-        say(cap(kindName(c.kind)) + ' placed ' + 'on ' + big() + (c.holds ? '. It hides ' + aHold(c.holds) + '.' : '. Nothing inside yet.'));
+        say(c.kind === 'rack' ? cap(typeName(c.holds)) + ' on its rack. That is its home.' : cap(kindName(c.kind)) + ' placed ' + 'on ' + big() + (c.holds ? '. It hides ' + aHold(c.holds) + '.' : '. Nothing inside yet.'));
       }
       disarm(); save(); return;
     }
@@ -751,13 +760,13 @@
     /* sleeping mats */
     if (layers.mats) matsList().forEach(m => tile(bigPic('mat'), m.map, m.x, m.y));
     /* what the crew has placed */
-    crew.things.forEach(c => { if (c.kind !== 'spot' && inMode(c.map)) tile(bigPic(c.kind), c.map, c.x, c.y); });
+    crew.things.forEach(c => { if (c.kind !== 'spot' && inMode(c.map)) tile(bigPic(c.kind === 'rack' && G.ISLAND.lays ? G.ISLAND.lays(c) : c.kind), c.map, c.x, c.y); });
     /* a backpack the player has set down */
     const you = person('YOU');
     if (you && you.seen && you.packAt && inMode(you.packAt.map) && (you.packAt.map === 'world' || maps[you.packAt.map])) { const q = wpx(you.packAt.map, you.packAt.x, you.packAt.y); ctx.drawImage(G.itemIcon('pack'), X(q[0] + 4), Y(q[1] + 5), Math.ceil(8 * s), Math.ceil(8 * s)); }
     /* hidden things: a badge only the crew sees */
     if (layers.hidden) crew.things.forEach(c => {
-      if (!c.holds || !inMode(c.map)) return;
+      if (!c.holds || !inMode(c.map) || c.kind === 'rack') return;   // a smart item is in plain sight on its rack: no "hidden" bubble
       const q = wpx(c.map, c.x, c.y), R = Math.max(9, 5.5 * s), bx = X(q[0] + 13), by = Y(q[1] + 3);
       ctx.beginPath(); ctx.arc(bx, by, R, 0, 6.3); ctx.fillStyle = c.found ? '#e3f4ea' : '#fff'; ctx.fill();
       ctx.lineWidth = 2; ctx.strokeStyle = c.found ? '#1f8a4c' : '#e8a020'; ctx.stroke();
@@ -811,6 +820,7 @@
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(cx - w / 2, cy - 11, w, 22, 11) : ctx.rect(cx - w / 2, cy - 11, w, 22); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 1; ctx.stroke();
       ctx.fillStyle = G.PAL[tr.color]; ctx.beginPath(); ctx.arc(cx - w / 2 + 12, cy, 6, 0, 6.3); ctx.fill(); ctx.fillStyle = '#1c1c1e'; ctx.fillText(name, cx + 8, cy + 0.5);
     });
+    if (!(tick % 120)) watchRacks();
     if (!(tick % 30)) { const pill = $('#live'), on = live(), you2 = person('YOU'); pill.className = 'pill' + (on ? ' on' : ''); pill.textContent = on ? 'Game live' : 'Game not started'; const dot = $('#dot'); dot.className = on ? 'on' : ''; dot.title = pill.textContent; if (((tab === 'cast' && inRoom()) || (tab === 'live' && (rec || (gath && !run().wait)))) && !(tick % 60) && !(document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName))) renderPanel(); }
   }
 
@@ -1020,7 +1030,7 @@
       CATS.forEach(([cat, list]) => {
         el.appendChild(make('h2', '', cat));
         const items = make('div', 'catalog');
-        list.forEach(([id, name]) => items.appendChild(tile(icon(id), name, !giveTo && !!armed && pick.holds === id, () => { if (giveTo) return give(giveTo, id, name); setHold(pick, id); pickUp(); })));
+        list.forEach(([id, name]) => items.appendChild(tile(icon(id), name, !giveTo && !!armed && pick.holds === id, () => { if (giveTo) return give(giveTo, id, name); setHold(pick, id); pick.smart = cat === 'Gear'; pickUp(); })));   // gear starts as a smart item (machete, pot, flint: "smart items that can't be lost")
         el.appendChild(items);
       });
       el.appendChild(make('h2', '', 'Hiding places'));
@@ -1029,7 +1039,12 @@
       el.appendChild(grid);
       el.appendChild(make('p', 'hint', armed && armed.kind ? 'Now tap the map: ' + (pick.holds ? typeName({ type: pick.holds }) + ' in a ' : 'an empty ') + kindName(pick.kind) + '.' : 'Tap an item to hide it in a ' + kindName(pick.kind || 'bush') + ', or tap a hiding place to put it out empty. Then tap the map.'));
       el.appendChild(make('h2', '', 'Details'));
-      const card = make('div', 'card'); card.appendChild(insideControls(pick, full => { if (armed && armed.kind) arm(armed); if (full) renderPanel(); })); el.appendChild(card);
+      const card = make('div', 'card'); card.appendChild(insideControls(pick, full => { if (armed && armed.kind) arm(armed); if (full) renderPanel(); }));
+      if (pick.holds) {                                          // SMART ITEM (Tom: "the host can make ANY item a smart item, even a coconut"): it lives on a rack where he puts it, in plain sight, and comes home
+        const l = make('label', 'field'); l.style.cssText = 'display:flex;align-items:center;gap:8px;margin-top:10px'; const cb = make('input'); cb.type = 'checkbox'; cb.id = 'smart'; cb.checked = !!pick.smart; cb.addEventListener('change', () => { pick.smart = cb.checked; renderPanel(); });
+        l.appendChild(cb); l.appendChild(make('span', '', '<b>Smart item</b> <small>(sits on a rack where you put it, in plain sight; whoever takes it, it always comes home)</small>')); card.appendChild(l);
+      }
+      el.appendChild(card);
       el.appendChild(make('p', 'note', 'Players find a hidden thing by standing at it and shaking it the number of times you set. It falls out onto the ground, and they face it and pick it up.'));
     } else if (tab === 'hidden') {
       const el = $('#tab-hidden'); el.innerHTML = '';
@@ -1039,7 +1054,7 @@
       crew.things.forEach(c => {
         const b = make('button', 'item' + (sel && sel.thing === c.id ? ' sel' : '')); b.type = 'button';
         b.appendChild(thumb(c.kind, c.holds && c.holds.type, tileOf(c.map, c.x, c.y) === 's' ? 's' : 'g'));
-        const txt = make('div', 'grow', '<div class="t">' + esc(c.holds ? holdName(c.holds) + ' in a ' + kindName(c.kind) : cap(kindName(c.kind)) + ', empty') + '</div><div class="s">' + esc((c.holds && c.holds.name ? typeName(c.holds) + ' · ' : '') + nameOf(c.map) + (c.holds ? ' · ' + c.need + (c.need === 1 ? ' shake' : ' shakes') : '')) + '</div>');
+        const txt = make('div', 'grow', '<div class="t">' + esc(c.holds ? holdName(c.holds) + (c.kind === 'rack' ? ' on its rack' : ' in a ' + kindName(c.kind)) : cap(kindName(c.kind)) + ', empty') + '</div><div class="s">' + esc((c.holds && c.holds.name ? typeName(c.holds) + ' · ' : '') + nameOf(c.map) + (c.holds ? ' · ' + c.need + (c.need === 1 ? ' shake' : ' shakes') : '')) + '</div>');
         b.appendChild(txt);
         b.appendChild(make('span', 'tag' + (c.found ? ' found' : c.holds ? ' wait' : ''), c.found ? 'Found by ' + esc(c.found) : c.holds ? 'Hidden' : 'Empty'));
         b.addEventListener('click', () => { sel = { thing: c.id }; showSpot(c.map, c.x, c.y); renderCard(); renderPanel(); });
@@ -1398,6 +1413,16 @@
     const map = c ? c.map : sel.spot[0], isSpot = !c || c.kind === 'spot';
     const h0 = (c && c.holds) || {};
     const state = { holds: h0.type || '', preset: h0.kind || '', name: h0.name || '', text: h0.text || '', need: c ? c.need || 3 : 3 };
+    if (c && c.kind === 'rack') {                                // a smart item: where it is, who has it, and a way to call it home
+      card.appendChild(make('h3', '', esc(cap(typeName(c.holds))) + ' <span class="tag">Smart item</span>'));
+      card.appendChild(make('p', '', c.held ? 'Held by <b>' + esc(c.held) + '</b>. Its home is this rack.' : 'At home on its rack.'));
+      card.appendChild(make('p', 'hint', 'It can never be lost. If its holder leaves the game it comes home after ' + GRACE / 1000 + ' seconds.'));
+      const row = make('div', 'row'); row.style.gap = '8px';
+      if (c.held) { const b = make('button', 'btn small', 'Call it home'); b.type = 'button'; b.addEventListener('click', () => { c.held = null; save(); say(cap(typeName(c.holds)) + ' is back on its rack.'); renderCard(); }); row.appendChild(b); }
+      const mv = make('button', 'btn quiet small', 'Move the rack'); mv.type = 'button'; mv.addEventListener('click', () => { arm({ move: c.id }); if (sheetOn()) { setSheet(0); resize(); } }); row.appendChild(mv);
+      const rm = make('button', 'btn warn small', 'Remove'); rm.type = 'button'; rm.addEventListener('click', () => { crew.things = crew.things.filter(q => q !== c); sel = null; save(); renderCard(); renderPanel(); }); row.appendChild(rm);
+      card.appendChild(row); return;
+    }
     card.appendChild(make('h3', '', esc(cap(c ? kindName(c.kind) : 'bush') + (isSpot ? ' (part of the map)' : ''))));
     card.appendChild(make('p', '', esc(nameOf(map) + '. ') + (c && c.found ? '<span class="tag found">Found by ' + esc(c.found) + '</span>' : c && c.holds ? '<span class="tag wait">Hidden, not found yet</span>' : 'Nothing inside. Hide something:')));
     card.appendChild(insideControls(state, full => {

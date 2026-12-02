@@ -191,6 +191,8 @@
     rock: p => { p.disc(7, 9, 5, IN); p.disc(7, 9, 4, LV); p.disc(12, 12, 3, IN); p.disc(12, 12, 2, PW); p.px(5, 7, CR); p.px(6, 7, CR); p.px(11, 11, LV); p.rect(4, 13, 6, 1, PW); },
     log: p => { p.rect(1, 7, 14, 7, IN); p.rect(2, 8, 12, 5, WN); p.rect(2, 8, 12, 1, AM); p.rect(11, 8, 3, 5, PE); p.rect(12, 9, 1, 3, AM); p.px(5, 10, IN); p.px(8, 11, IN); p.px(4, 12, AM); },
     mound: p => { p.rect(5, 8, 6, 1, AM); p.rect(3, 9, 10, 1, AM); p.rect(2, 10, 12, 4, AM); p.rect(5, 9, 6, 1, BT); p.rect(3, 10, 10, 3, BT); p.px(6, 10, CR); p.px(9, 11, PE); p.px(5, 12, PE); p.px(11, 12, PE); },
+    /* a rack: where a smart item lives (Tom, 2026-12-01: "a fixed rack players cannot move"). Two posts and a bar; data.js hangs the tool on it */
+    rack: p => { p.rect(3, 14, 10, 1, PE); p.rect(2, 3, 2, 12, IN); p.rect(12, 3, 2, 12, IN); p.rect(2, 4, 1, 10, WN); p.rect(12, 4, 1, 10, WN); p.rect(1, 3, 14, 2, IN); p.rect(2, 3, 12, 1, AM); },
     mat: p => { p.rect(2, 1, 12, 14, IN); p.rect(3, 2, 10, 12, AM); [4, 7, 10].forEach(y => p.rect(3, y + 1, 10, 1, WN)); p.rect(4, 2, 8, 3, CR); p.rect(4, 4, 8, 1, LV); }
   };
 

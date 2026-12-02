@@ -126,8 +126,31 @@
     where: (map, x, y) => ({ map, x, y }),
     rooms: p => (G.maps[p.map] ? [[p.map, p.x, p.y]] : []),
     PLAIN, half, lay, way, walkOver: WALK_OVER,
-    kinds: KIND, things: () => crew.things                       // what the crew has placed (world.js lays it in new rooms)
+    kinds: KIND, things: () => crew.things,                      // what the crew has placed (world.js lays it in new rooms)
+    lays: c => thingTile(c)                                      // the picture a placed thing shows right now (a rack shows its tool only while the tool is home)
   };
+  /* SMART ITEMS (Tom, 2026-12-01 and 02): the key items can never be lost. A smart item has a HOME, the rack the host put it
+     on. A player takes it from the rack and can put it back. It is one thing shared by everyone: whoever holds it, nobody else
+     can. If the holder leaves the game it goes home by itself after a grace period (the host's page does that: crew.js). */
+  const SMART_WORD = { machete: 'MACHETE', pot: 'POT', flint: 'FLINT', fishgear: 'FISHING SPEAR' };
+  const offset = (p, dx, dy) => ({ rect: (x, y, w, h, c) => p.rect(x + dx, y + dy, w, h, c), px: (x, y, c) => p.px(x + dx, y + dy, c), disc: (x, y, r, c) => p.disc(x + dx, y + dy, r, c) });
+  function thingTile(c) {
+    if (c.kind !== 'rack') return KIND[c.kind] ? c.kind : null;
+    const t = c.holds && c.holds.type; if (c.held || !t) return 'rack';
+    const id = 'rack_' + t; if (!G.ISLAND_ART[id]) G.ISLAND_ART[id] = p => { G.ISLAND_ART.rack(p); const it = G.items[t]; if (it && it.icon) it.icon(offset(p, 4, 5)); };
+    return id;
+  }
+  const meName = () => G.HOSTMODE ? 'HOST' : (F().me ? F().me.name : 'YOU');
+  const hasTool = t => crew.things.some(c => c.kind === 'rack' && c.holds && c.holds.type === t && c.held === meName()) || F()[t] > 0;   // from a rack, or one the host simply gave
+  G.survivorHas = hasTool;
+  const cut = () => hasTool('machete');
+  async function rackUse(x, y) {
+    const c = crewAt(G.mapId, x, y); if (!c || !c.holds) return say('An empty rack.');
+    const word = SMART_WORD[c.holds.type] || WORD[c.holds.type] || 'THING', me = meName();
+    if (c.held && c.held !== me) return say(c.held + ' has it. It comes back here.');
+    c.held = c.held ? null : me; c.since = Date.now(); crewSave(); G.syncIsland(); G.audio.sfx(c.held ? 'select' : 'move');
+    G.toast(c.held ? 'YOU TAKE THE ' + word : word + ' BACK ON ITS RACK'); lastSent = '';
+  }
   const layAt = (p, item) => ISLAND.rooms(p).forEach(r => lay(r[0], r[1], r[2], item));
   const liftAt = p => ISLAND.rooms(p).forEach(r => lift(r[0], r[1], r[2]));
   const same = (a, b) => a.map === b.map && a.x === b.x && a.y === b.y;
@@ -144,7 +167,7 @@
     if (f.packAt) layAt(f.packAt, 'pack');
     if (f.matAt && f.matAt.map !== 'world') f.matAt = null;       // a mat from the old hand-drawn camp: that camp is gone
     if (f.matAt) layAt(f.matAt, 'mat');
-    crew.things.forEach(c => { if (KIND[c.kind]) layAt(c, c.kind); });   // what the crew has placed
+    crew.things.forEach(c => { const t = thingTile(c); if (t) layAt(c, t); });   // what the crew has placed
     G.setView(f.view === 'iso' ? 'iso' : 'top');                    // the view this player chose (MENU > VIEW)
     wear();
   };
@@ -191,6 +214,7 @@
       wear(); lastSent = ''; if (G.autosave) G.autosave();
     }
     if (!chan) return;
+    if (!(G.tick % 300)) chan.postMessage({ t: 'alive', who: meName() });   // still here: the host's page lets a smart item go home when its holder stops saying so
     const P = G.player, f = F();
     const out = G.map.world ? { x: G.map.world.x0 + P.tx + P.mx, y: G.map.world.y0 + P.ty + P.my } : null;   // out on the big island: the place in whole-island tiles
     const msg = { t: 'pos', who: G.HOSTMODE ? 'HOST' : 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, has: (f.finds || []).map(n => n.name), belly: Math.round(belly().v * 100) / 100, fed: Math.round(belly().fed * 100) / 100 };
@@ -338,6 +362,7 @@
     (f.finds || []).forEach(n => l.push('\n' + n.name + '\n' + (n.text || '')));        // each named one, and what it does
     if (f.notes && f.notes.length) l.push('Notes: ' + f.notes.length);
     PILE.forEach(q => { if (f[q[0]]) l.push(q[1] + ': ' + f[q[0]]); });
+    crew.things.forEach(c => { if (c.kind === 'rack' && c.holds && c.held === meName()) l.push((SMART_WORD[c.holds.type] || 'TOOL').charAt(0) + (SMART_WORD[c.holds.type] || 'TOOL').slice(1).toLowerCase() + ' (the tribe\u2019s: put it back on its rack)'); });
     return l.length ? l.join('\n') : 'Empty, apart from sand.';
   }
   G.packInside = inside;
@@ -440,7 +465,8 @@
       if (!await drop('coconut', x, y)) return say('Nothing falls. Pick up what is lying round the palm first.');
       f.nuts[key] = (f.nuts[key] || 0) + 1;
     }),
-    m: (x, y) => work(x, y, 3, 'CREAK', async () => {
+    /* bamboo: slow by hand, quick with the machete (Tom: the slow way stays) */
+    m: (x, y) => work(x, y, cut() ? 1 : 5, cut() ? 'CHOP' : 'CREAK', async () => {
       if (!await drop('bamboo', x, y)) return say('The cane will not come free. Pick up what is lying about first.');
     }),
     H: () => say('A bure, a village house. Nobody is home.'),
@@ -465,6 +491,7 @@
     if (!m || !G.maps || !G.maps[m[1]]) return undefined;
     const x = +m[2], y = +m[3], row = G.maps[m[1]].t[y], l = lyingAt(m[1], x, y);
     if (l && l.item === 'pack') return () => pickUp(x, y);
+    if (l && l.item.indexOf('rack') === 0) return () => rackUse(x, y);                                        // a smart item's home
     if (l && KIND[l.item]) return () => search(x, y, KIND[l.item], () => say('Nothing in there.'));         // something the crew placed
     if (l && l.item === 'mat') return () => say('Your sleeping mat. You wake here.');
     if (l) return async () => { const scene = collect(x, y, false); if (scene) await scene(); };            // a small thing lying on the ground
