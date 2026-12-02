@@ -1818,3 +1818,6 @@ beautiful, with pixel icons."
   only (`data.js`). Branch `tom/survivor-hold-to-walk`.
 - 2026-12-01: **Tom: smart zoom, and the bounds of every area in red.** Host map only (`crew.js`). See "Smart zoom on
   the host's map". Branch `tom/survivor-smart-zoom`.
+- 2026-12-02: **Tom: the top of the host map was blurry on his iPhone.** The phone blurs whatever sits under its
+  clock. The map no longer goes up there: that strip is plain dark now (`survivor_crew.html`). Not seen on a real
+  iPhone by Claude. Branch `tom/survivor-iphone-top`.
