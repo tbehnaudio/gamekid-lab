@@ -614,10 +614,27 @@
   const end = e => {
     if (!hold || e.pointerId !== hold.id) return;
     const h = hold; let_go(); hold = null;
-    if (!h.on && e.type === 'pointerup' && free()) { const at = G.pickTile(h.x0, h.y0); G.goTo(at.x, at.y); }      // a quick tap: run there, as before
+    if (!h.on && e.type === 'pointerup' && free()) {                                // a quick tap: run there, as before
+      const at = G.pickTile(h.x0, h.y0);
+      if (G.challengeOn) straight(at.x, at.y); else G.goTo(at.x, at.y);
+    }
   };
+  /* IN A CHALLENGE the game must not solve the island for the player (DESIGN.md, a standing rule). A tap then walks
+     him straight at the spot and he stops at the first thing in his way. No route is found. */
+  let line = null;
+  function straight(tx, ty) { line = { tx, ty, map: G.mapId, t: 0 }; if (G.run) G.run = null; }
+  function walkLine() {
+    const P = G.player, dx = line.tx - P.tx - (P.moving ? P.mx : 0), dy = line.ty - P.ty - (P.moving ? P.my : 0), ax = Math.abs(dx), ay = Math.abs(dy), want = {};   // counted from the tile he is stepping onto, so he does not take one step too many
+    if ((!dx && !dy) || line.map !== G.mapId || ++line.t > 900) { line = null; DIRS.forEach(k => G.input.release('l:' + k)); return; }
+    const here = P.tx * 4096 + P.ty;                                                // stood on the same tile for ten frames: something is in the way, so stop
+    if (!P.moving) { if (line.at === here && ++line.stuck > 10) { line = null; DIRS.forEach(k => G.input.release('l:' + k)); return; } if (line.at !== here) { line.at = here; line.stuck = 0; } }
+    if (ax > ay * 0.41) want[dx < 0 ? 'left' : 'right'] = 1; if (ay > ax * 0.41) want[dy < 0 ? 'up' : 'down'] = 1;
+    DIRS.forEach(k => { if (want[k]) G.input.press('l:' + k, k); else G.input.release('l:' + k); });
+  }
   addEventListener('pointerup', end, true); addEventListener('pointercancel', end, true);
   G.overlays.push(function holdToWalk() {                       // draws nothing: it turns the hero toward the finger every frame, since he moves under it
+    if (line && (hold || !free())) { line = null; DIRS.forEach(k => G.input.release('l:' + k)); }
+    if (line) walkLine();
     if (!hold) return;
     if (!free()) { let_go(); hold.on = false; hold.t = Infinity; return; }           // a talk or a scene started: stop, and do not start again on this press
     if (!hold.on && Date.now() - hold.t > HOLD_MS) { hold.on = true; if (G.run) G.run = null; }

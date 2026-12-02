@@ -560,6 +560,21 @@ actually break plants ... punch plants down, kind of like in Minecraft."
     them use bamboo"). He is right about the show: shelters there are a bamboo frame with a palm-frond roof. What is
     not confirmed is whether the bamboo at the Mamanuca camps grows there or is put there for the cast. Either way
     the game needs bamboo stands round each camp. To do.
+- **Building (Tom, 2026-12-01). Wanted; only the bamboo is built.** "i definitely want there to be an aspect of
+  building, and i think bamboo is the most logical thing, so bamboo would be for the structure and then there could
+  be bamboo and there could also be palm leaves for roofing and bedding ... and also gathering stone. stone could
+  be used to make a little fire pit."
+  - **Built:** five bamboo stands round every camp, set back from its beach (`tools/survivor_set_chart.js`, drawn
+    into `set_chart.js`). Where they stand is our call.
+  - **Claude's proposal for the system, from the research (`SET_RESEARCH.md`, 17). Tom to decide:**
+    1. Five things to gather: bamboo, palm fronds, stone, firewood, food (coconut, fish, crab, cassava).
+    2. The machete cuts bamboo and fronds and opens coconuts. One a tribe: whoever holds it is the one who can cut.
+    3. Things built at camp, each from a few gathered things: a **shelter** (bamboo frame, then a frond roof, then
+       a bamboo bed with frond bedding), a **fire pit** (stone), a **tool rack** (bamboo: where the machete, pot and
+       flint live when nobody holds them).
+    4. The flint lights the fire pit; the pot on the fire cooks. Cassava must be cooked.
+    5. Everything a player gathers or builds is counted for the host. That count is what the gathering challenges use.
+  - Open: what the "little benefits" are; whether tools are earned in an opening challenge as on the show.
 - **Breaking plants (earlier note):** wanted as an idea, not decided. It would not fix a maze by itself (a player could punch
   through the maze wall), so a maze needs walls that cannot be broken. It fits the gathering challenges (chopping
   gives firewood). It is a bigger build: every broken plant must be saved and shown to every player.
@@ -1599,6 +1614,9 @@ works as a piece by itself.
   full-size study maps are in the set archive. Branch `tom/survivor-map-fix`.
 - 2026-12-01: **Tom: plants need not be native.** Invasive and other common non-native plants are allowed where they
   really grow (this replaces "only plants native to Fiji"). Leucaena stays.
+- 2026-12-01: **Tom: building.** Bamboo for structure, palm leaves for roof and bedding, stone for a fire pit; one
+  machete, pot and flint a tribe as on the show. Bamboo stands round every camp built; in a challenge a tap walks
+  straight (built). The rest is a proposal. Research: `SET_RESEARCH.md` section 17.
 - 2026-12-01: **Tom: the game must not solve the island for the player.** Tap-to-run finding its way round a wall is
   cheating in a maze challenge. A standing rule for every control. Proposal written; breaking plants floated.
 - 2026-12-01: **Tom: the host's map screen is for the map.** Hiding idols comes forward; rules, schedule and games go

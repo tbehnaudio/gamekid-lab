@@ -285,7 +285,8 @@
   function tellCast() {                                         // the stand-in for a server: tell the game where everyone else is
     if (!chan || !SEA || !crew.season.begun) { if (lastCast && chan) { lastCast = ''; chan.postMessage({ t: 'cast', list: [] }); } return; }
     const list = people.filter(p => !p.real && p.seen && !p.away && p.map === 'world').map(p => p.host ? { id: 'host', host: true, x: p.x, y: p.y, dir: p.dir } : { id: p.cast.id, name: p.who, tribe: p.tribe.name, look: p.cast.look, buff: p.tribe.color, x: p.x, y: p.y, dir: p.dir });
-    const key = JSON.stringify(list); if (key === lastCast && tick % 120) return; lastCast = key; chan.postMessage({ t: 'cast', list });
+    const ev = eventNow(), challenge = !!(ev && CHALLENGE.includes(ev.kind) && run().step > 0);     // a challenge is running: the game stops finding the way for the player
+    const key = JSON.stringify(list) + challenge; if (key === lastCast && tick % 120) return; lastCast = key; chan.postMessage({ t: 'cast', list, challenge });
   }
   /* RECORD. The player's game screen on this device, as a video. No sound, and not the calls: see DESIGN.md. */
   function recToggle() {
@@ -303,6 +304,7 @@
   const EV = window.SURVIVOR_EVENTS || null, ORD = ['FIRST', 'SECOND', 'THIRD', 'FOURTH', 'FIFTH', 'SIXTH', 'SEVENTH', 'EIGHTH', 'NINTH', 'TENTH', 'ELEVENTH', 'TWELFTH'];
   let tc = null;                                                // a vote in progress: { votes, at, order, read, hot }
   const run = () => crew.run || (crew.run = { day: 1, ev: null, step: 0, wait: null });
+  const CHALLENGE = ['reward', 'immunity', 'both', 'finalimm', 'fire'];
   const dayOf = n => crew.schedule ? crew.schedule.days.find(d => d.n === n) : null;
   const eventNow = () => { const d = dayOf(run().day); return d ? d.events.find(e => e.id === run().ev) || null : null; };
   function advance() { const r = run(); r.step++; r.wait = null; quiet(); renderPanel(); }

@@ -107,7 +107,7 @@
   }
   if (chan) chan.onmessage = e => {
     const d = e.data || {};
-    if (d.t === 'cast') cast = Array.isArray(d.list) ? d.list : [];
+    if (d.t === 'cast') { cast = Array.isArray(d.list) ? d.list : []; G.challengeOn = !!d.challenge; }       // while a challenge runs, a tap no longer finds the way (data.js, hold to walk)
     else if (d.t === 'host') command(d);
   };
   G.overlays.push(function castAndHost() {

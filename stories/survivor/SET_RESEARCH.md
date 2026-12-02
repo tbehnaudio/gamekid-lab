@@ -840,6 +840,53 @@ and `study.json` are in the set archive (`cover/`).
 Bare rock faces come from the height data (`set_heights.json`): open ground steeper than 33 degrees is drawn as
 rock. The hills themselves are still not drawn as height in the top-down game (see DESIGN.md, "Hills in top-down").
 
+## 17. Camp building on the show's Fiji seasons (2026-12-01, first pass)
+
+Tom: a deep dive into what cast and fans have said about construction, **Fiji seasons only**, so the game can have a
+system for farming, crafting and gathering stone. This is a FIRST PASS: six searches of news, interviews and recaps.
+Social media posts and podcasts were mostly out of reach. Seasons 33 to 50 are all in the Mamanuca Islands; season
+14 was also Fiji but on another coast (Macuata).
+
+### What a tribe starts with (new era, seasons 41 on)
+- **One pot, one machete, one flint. Nothing else. No rice.** And they are earned: the first challenge's winner
+  gets them; the others do a "sweat or savvy" task at camp. A tribe has failed to earn them at all (season 45).
+  A tribe that loses the first immunity challenge gives up its flint until it wins it back (season 41).
+- **The pot is cast iron, with a lid.** Season 43's winner describes browning chopped coconut on the lid ("coconut
+  popcorn") and boiling seawater in the pot with coconut and beach snails. (Outside, on Mike Gabler.)
+- **Later a tribe can win building help.** Season 48: first place in the opening immunity challenge won "a large
+  shelter-building kit", second place "a smaller toolkit". (Collider; the Survivor wiki.)
+- **Water comes from a well the production installs at each beach.** In the new era the cast drink it straight; in
+  earlier Fiji seasons they were told to boil it. (Reality Blurred.)
+
+### What they build, and from what
+- **Shelter: bamboo and palm fronds, cut with the machete.** (A fan write-up of the show; Tom's own watching.)
+- **A raised bamboo bed, to get off the ground.** Season 39's runner-up: they first built "a bamboo mattress" to
+  keep clear of rats and crabs, found it too uncomfortable, and ended up sleeping in the dirt. And the roof never
+  kept the rain out: there was always some coming through. (Columbia Magazine, on Dean Kowalski.)
+- **Palm fronds are the roof.** In season 14 the fronds for the roof came already knitted together, with poles to
+  set in the ground, and the tribe built a shelter with a floor and a roof, a kitchen and an outhouse from plans.
+  That season is the odd one out: materials were handed over. (ARCCA Digest, on Sylvia Kwan; Reality TV World.)
+- **Camps start empty.** A reporter at the season 50 camps: "there's really nothing there", and the cast build
+  from what they find. (People.)
+- **Not found:** anyone describing a stone fire pit, how fronds are woven, or where the bamboo comes from.
+
+### What they eat (it decides what is worth gathering)
+- **Coconut, fish, crab, snails, sea cucumber, and cassava**, which is poisonous unless prepared properly. (Season
+  48's winner, Kyle Fraser, on Instagram, reported by Surviving Tribal.) Tom's "yucca" is cassava.
+- Papaya also turns up (another country's Survivor, filmed in Fiji).
+
+### What this gives the game
+| Thing | Real on the show's Fiji seasons? | Got how |
+|---|---|---|
+| Bamboo | Yes: frame, raised bed | machete |
+| Palm fronds | Yes: roof, bedding | machete, or by hand from the ground |
+| Coconut | Yes: the main food | shake a palm; opened with the machete |
+| Fish, crab, snails | Yes | fishing; by hand on the shore |
+| Cassava | Yes, and it must be cooked | dug up; needs the pot and a fire |
+| Firewood | Yes (fire is the centre of camp) | by hand; machete for big pieces |
+| Stone | Not found in what we read. A fire pit ringed with stones is Tom's idea and a fair one | by hand |
+| Well | Yes: installed for them | already there |
+
 ## Sources
 
 - OpenStreetMap (shorelines, beaches, reef, rock, buildings, tracks; read 2026-12-01). Data is by OpenStreetMap contributors and must be credited where used.
@@ -891,3 +938,4 @@ rock. The hills themselves are still not drawn as height in the top-down game (s
 - Mamanuca Environment Society, "Forest Ecosystems" (mesfiji.org, read 2026-12-01)
 - Tokoriki Island Resort, "Yanuya Food Forest and Island Reforestation Project", 2024 (read 2026-12-01)
 - Wikipedia: "Yanuya", "Monu Island", "Mana Island (Fiji)" (read 2026-12-01); Mapcarta, "Monu Island" (read 2026-12-01)
+- Camp building, read 2026-12-01: CBS News and Parade/Yahoo recaps of the season 41 to 47 premieres; Collider on season 48; Columbia Magazine, "How to Survive on Survivor" (Dean Kowalski, season 39); Outside, on Mike Gabler (season 43); Surviving Tribal, on Kyle Fraser (season 48); Reality Blurred, "Do Survivor contestants get water?"; People, behind the scenes of season 50; ARCCA Digest, on Sylvia Kwan (season 14)
