@@ -23,24 +23,37 @@ const land = Array.from({ length: CH }, () => new Array(CW).fill(null));
 isl.forEach(I => { for (let cy = Math.floor(I.b[1] / K); cy <= Math.ceil(I.b[3] / K); cy++) for (let cx = Math.floor(I.b[0] / K); cx <= Math.ceil(I.b[2] / K); cx++) { const [x, y] = mid(cx, cy); if (cy >= 0 && cx >= 0 && cy < CH && cx < CW && inside(I.p, x, y)) land[cy][cx] = I.k; } });
 const deep = (cx, cy, r) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (!(land[cy + j] && land[cy + j][cx + i])) return false; return true; };
 
-/* 2. the country inside each island, in broad strokes from the satellite pictures (SET_RESEARCH.md) */
-/* the real place under a square: back through the island's frame (its game middle, its real middle, its size) */
-let FR = null;
-const lon = cx => W.base_origin[0] + (FR.base_centre[0] + (cx * K + K / 2 - FR.game_centre[0]) / FR.size) / 106100, lat = cy => W.base_origin[1] - (FR.base_centre[1] + (cy * K + K / 2 - FR.game_centre[1]) / FR.size) / 110600;
+/* 2. the country inside each island: what really grows there. Read from set_cover.json (base truth, made by
+   tools/survivor_set/cover.py from satellite pictures) and the real slope of the ground (set_heights.json).
+   Nothing here is invented: a square of forest on the chart is forest on the island. */
+const COVER = JSON.parse(fs.readFileSync(path.join(DIR, 'set_cover.json'), 'utf8'));
+const HEIGHTS = JSON.parse(fs.readFileSync(path.join(DIR, 'set_heights.json'), 'utf8'));
+const openRows = rows => rows.map(r => r.replace(/(\D)(\d+)/g, (m, c, n) => c.repeat(+n)));
+Object.values(COVER.islands).forEach(c => { c.rows = openRows(c.rows); });
+/* the real place under a game tile: back through the island's frame (its game middle, its real middle, its size) */
+const real = (k, x, y) => { const F = W.islands[k].frame; return [F.base_centre[0] + (x - F.game_centre[0]) / F.size, F.base_centre[1] + (y - F.game_centre[1]) / F.size]; };
+const coverAt = (k, bx, by) => { const c = COVER.islands[k], i = Math.floor((bx - c.x0) / COVER.cell), j = Math.floor((by - c.y0) / COVER.cell); return (c.rows[j] && c.rows[j][i]) || '-'; };
+const heightAt = (k, bx, by) => { const h = HEIGHTS.islands[k], i = Math.floor((bx - h.x0) / HEIGHTS.cell), j = Math.floor((by - h.y0) / HEIGHTS.cell); return (h.rows[j] && h.rows[j][i]) || 0; };
+const slope = (k, bx, by) => { const d = HEIGHTS.cell; return Math.atan(Math.hypot(heightAt(k, bx + d, by) - heightAt(k, bx - d, by), heightAt(k, bx, by + d) - heightAt(k, bx, by - d)) / (2 * d)) * 180 / Math.PI; };
+/* cover letter to chart letter:  forest j   scrub c   green grass d   dry grass o   rock h   sand a   built or unknown . */
+const AS = { F: 'j', S: 'c', G: 'd', D: 'o', R: 'h', A: 'a', U: '.', '-': null };
+const CRAG = 33;                                         // degrees: ground this steep, if it is not under trees, is a rock face
 function country(k, cx, cy) {
-  FR = W.islands[k].frame;
-  const far = deep(cx, cy, 6), very = deep(cx, cy, 14);
-  if (k === 'tavua') return !far ? '.' : (lat(cy) < -17.6175 && lon(cx) < 177.0965) ? 'j' : 'd';        // forest in the south, grass hills north and east
-  if (k === 'mana') return lon(cx) > 177.1087 ? (far ? 'd' : '.') : '.';                                  // the open grass of the east end
-  if (k === 'monu' || k === 'monuriki') return very ? 'h' : far ? 'j' : '.';                              // steep forest, rock on top
-  if (k === 'yadua') return far ? 'h' : 'd';
-  return far ? 'd' : '.';                                                                                // Yanuya: grass
+  const n = {}; let best = null;
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) {            // nine looks inside the square; the commonest wins
+    const [bx, by] = real(k, (cx + (i + 0.5) / 3) * K, (cy + (j + 0.5) / 3) * K), c = AS[coverAt(k, bx, by)];
+    if (c) { n[c] = (n[c] || 0) + 1; if (!best || n[c] > n[best]) best = c; }
+  }
+  const [bx, by] = real(k, cx * K + K / 2, cy * K + K / 2);
+  if (best !== 'j' && best !== 'a' && slope(k, bx, by) >= CRAG) return 'h';
+  return best || '.';                                                   // the shoreline in the game runs a hair outside the picture's: open ground
 }
 /* 3. the zones: the smallest one a square sits in names it and sets its ground */
 /* A zone gives a square its NAME. It does not repaint the ground (Tom, 2026-12-01: the blocked-out fills read as
-   nonsense on the map). The sets themselves are not drawn yet; until they are, the ground under them is the island's
-   own. Three exceptions: a camp is open lowland, the airstrip is bare ground, and the sandbank is land in the sea. */
-const GROUND = { camp: '.' };
+   nonsense on the map, and a camp painted as one big block of lawn was the worst of them). The sets themselves are not
+   drawn yet; until they are, the ground under them is the island's own. Two exceptions: the airstrip is bare ground,
+   and the sandbank is land in the sea. */
+const GROUND = {};
 const PLAIN = { mana_airstrip: 'a', sandbank: 'a' };
 const zs = W.zones.map(z => Object.assign({}, z, { b: box(z.shape), a: area(z.shape) })).sort((p, q) => p.a - q.a);
 const CODE = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ', names = {};
@@ -94,7 +107,8 @@ const out = `/* set_chart.js - STORY (Survivor). The chart of THE REAL SET: the 
    It is the world the game opens on. Open the page with ?set=0 for the old test island (island_chart.js).
    DO NOT EDIT BY HAND: it is drawn by tools/survivor_set_chart.js from set_game.json (run tools/survivor_set/rebuild_game.sh). Shorelines of Mana, Tavua,
    Yadua and Monu are from OpenStreetMap: (c) OpenStreetMap contributors.
-     ~ sea   . open lowland   j forest   d grassland   h rocky hill   a bare ground (a built pad, the airstrip, sand)
+     ~ sea   . open lowland   j forest   c scrub   d green grass   o dry grass   h bare rock   a bare ground (a built pad, the airstrip, sand)
+   The country is REAL: read off satellite pictures and the height data (set_cover.json, set_heights.json).
      (trails and piers are lines, not squares: see trails and piers below)
    zones: the same squares, one letter for the zone a square is in (- for none); names says what each letter is. */
 (function () {

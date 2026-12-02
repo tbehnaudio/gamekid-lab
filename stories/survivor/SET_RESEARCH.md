@@ -738,6 +738,59 @@ survey. Paths under forest are the least likely to be mapped, so "none mapped" d
   in the archive. A pass with close pictures of each camp might find real crew paths to replace ours.
 - Monuriki's "Beach track" should be read again.
 
+## 16. What grows where (2026-12-01)
+
+Tom: "use the topography and the zoning of the types of plants and the actual trails ... Do as much research as you
+can on the actual plant placement and topography."
+
+### What the plants are (from papers, not from our pictures)
+- **These islands were dry forest.** Before people, tropical dry forest covered the Mamanuca and Yasawa groups and
+  the dry western side of the two big islands. Burning turned large parts of it into savanna long before Europeans
+  came. (Gillespie, UCLA, "Tropical dry forests of the Pacific: Fiji".)
+- **The open slopes are talasiga**, "sunburnt land": grass and reed country kept open by fire. (WWF ecoregion
+  "Fiji tropical dry forests"; Keppel.)
+- **What is left of the forest sits on steep ground**, out of reach of fire, and much of the rest is thicket of the
+  introduced tree Leucaena. Gillespie describes exactly this on the neighbouring Yasawa islands: grassland and
+  Leucaena over most of an island, native forest in fragments on steep slopes.
+- **Monuriki** (40.4 ha, nobody lives there): pandanus, coconut and coastal-forest trees. Goats grazed it for about
+  fifty years and it burned often; goats and rats were removed in 2011. It holds crested iguanas and the largest
+  wedge-tailed shearwater colony in Fiji. The remains of a coconut plantation are still there. (Fisher et al. 2019,
+  USGS/IUCN; International Iguana Foundation report 2023-24; Wikipedia "Monuriki".)
+- **Monu**: dry forest fragments, studied by the same UCLA survey.
+- **The beach edge** is coastal strand: coconut, pandanus and shore scrub in a narrow belt. (Franklin et al.,
+  Micronesica; Wikipedia "Monuriki".)
+
+### Where they are (from our own reading of satellite pictures)
+`set_cover.json`, made by `tools/survivor_set/cover.py`: one letter for every 6 metre square of every island.
+Forest, scrub, green grass, dry grass, bare rock, sand, built. It is BASE TRUTH, like the shorelines.
+
+| Island | Forest | Scrub | Green grass | Dry grass | Rock | Sand | Built |
+|---|---|---|---|---|---|---|---|
+| Monuriki | 41% | 33% | 1% | 9% | 5% | 6% | 6% |
+| Mana | 25% | 15% | 4% | 23% | 1% | 9% | 23% |
+| Tavua | 37% | 16% | 5% | 31% | 2% | 3% | 6% |
+| Monu | 35% | 29% | 16% | 7% | 6% | 3% | 4% |
+| Yanuya | 21% | 12% | 0% | 34% | 7% | 7% | 19% |
+| Yadua | 12% | 6% | 3% | 42% | 17% | 9% | 10% |
+
+It agrees with the papers: Tavua and Yanuya are mostly open burnt grass with forest on the steeper western and
+southern ground; Monu and Monuriki are mostly wooded with bare rock on the heights.
+
+### How far to trust it
+- Read from **colour alone**, at 3 to 5 metres a dot, from one picture of each island. Good for the SHAPE of woods
+  against open ground. It cannot tell a native dry forest tree from Leucaena or a coconut palm.
+- **Shade reads as forest.** A steep slope facing away from the sun is darker, so some "forest" on Yanuya's
+  north-west end and Yadua may be shaded grass.
+- "Built" is found by how speckled the picture is. It is right for Mana's resort and the villages; elsewhere a few
+  specks of it are broken rock or surf.
+- The cut between forest, scrub and grass is worked out per island from its own picture, because each was taken
+  in different light. So "scrub" on one island is not exactly "scrub" on another.
+- No ground survey, no vegetation map from the National Trust of Fiji (one exists for Monuriki; we have not seen it).
+
+### The slope
+Bare rock faces come from the height data (`set_heights.json`): open ground steeper than 33 degrees is drawn as
+rock. The hills themselves are still not drawn as height in the top-down game (see DESIGN.md, "Hills in top-down").
+
 ## Sources
 
 - OpenStreetMap (shorelines, beaches, reef, rock, buildings, tracks; read 2026-12-01). Data is by OpenStreetMap contributors and must be credited where used.
@@ -779,3 +832,9 @@ survey. Paths under forest are the least likely to be mapped, so "none mapped" d
 - Mapzen terrain tiles (open data on AWS; SRTM for this area): https://registry.opendata.aws/terrain-tiles/
 - OpenTopoData (SRTM 30 m, ASTER 30 m, GEBCO 2020, ETOPO1): https://www.opentopodata.org/
 - Wikipedia, Monuriki (178 m) and Yanuya (104 m): https://en.wikipedia.org/wiki/Monuriki , https://en.wikipedia.org/wiki/Yanuya
+- Gillespie, T. W., UCLA: "Tropical Dry Forests of the Pacific: Fiji" (sscnet.ucla.edu/geog/tdfpacific/fiji.html) and "Islands of Fiji" study sites (read 2026-12-01)
+- WWF ecoregion OC0201, Fiji tropical dry forests (ecoregions.worldwildlife.org, read 2026-12-01)
+- Fisher, R. N. et al. 2019, "Community-based conservation and recovery of native species on Monuriki Island, Fiji" (USGS / IUCN, read 2026-12-01)
+- International Iguana Foundation, 2023-24 Fijian Crested Iguana Report (read 2026-12-01)
+- Wikipedia, "Monuriki" (read 2026-12-01)
+- Esri World Imagery (satellite pictures of all six islands, looked at 2026-12-01): the plant cover in set_cover.json is our own reading of them

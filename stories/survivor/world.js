@@ -46,7 +46,7 @@
     const a = kinds.includes(sq(x0, y0)) ? 1 : 0, b = kinds.includes(sq(x0 + 1, y0)) ? 1 : 0, c = kinds.includes(sq(x0, y0 + 1)) ? 1 : 0, d = kinds.includes(sq(x0 + 1, y0 + 1)) ? 1 : 0;
     return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
   }
-  const LAND = '.jdhulrwvfakx', ROAD = 'rvkx';
+  const LAND = '.jdhulrwvfakxco', ROAD = 'rvkx';       // c scrub and o dry grass: the real set only
   const isRoad = (cx, cy) => ROAD.includes(sq(cx, cy)), isRiver = (cx, cy) => sq(cx, cy) === 'u' || MOUTH.has(cx + cy * 1000);
   const MOUTH = new Set();                        // the square of sea a river runs out into, so the river crosses the beach
   CHART.forEach((row, cy) => { for (let cx = 0; cx < CW; cx++) { if (row[cx] !== 'u') continue; let m = null; for (let j = -1; j <= 1 && !m; j++) for (let i = -1; i <= 1; i++) if (sq(cx + i, cy + j) === '~' && (!i || !j)) { m = cx + i + (cy + j) * 1000; break; } if (m != null) MOUTH.add(m); } });
@@ -75,15 +75,16 @@
   const riverDist = (gx, gy) => lineDist(gx, gy, isRiver, 44, 0.55);
   /* the kind of country a square belongs to: . open lowland, j rainforest, d dry grassland, h highlands. A square
      that holds a track, a river or a village takes the country of the squares round it. */
-  const BIOME = '.jdh', biomes = new Map();
+  const BIOME = '.jdhco', biomes = new Map();
   function biomeSq(cx, cy) {
     const c = sq(cx, cy); if (BIOME.includes(c)) return c; if (c === '~') return '.';
     const key = cx + cy * 1000; let b = biomes.get(key);
-    if (!b) { const n = { '.': 0, j: 0, d: 0, h: 0 }; for (let r = 1; r <= 3 && !b; r++) { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const q = sq(cx + i, cy + j); if (q !== '.' && BIOME.includes(q)) n[q]++; } b = Object.keys(n).sort((p, q) => n[q] - n[p])[0]; if (!n[b]) b = null; } b = b || '.'; biomes.set(key, b); }
+    if (!b) { const n = { '.': 0, j: 0, d: 0, h: 0, c: 0, o: 0 }; for (let r = 1; r <= 3 && !b; r++) { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const q = sq(cx + i, cy + j); if (q !== '.' && BIOME.includes(q)) n[q]++; } b = Object.keys(n).sort((p, q) => n[q] - n[p])[0]; if (!n[b]) b = null; } b = b || '.'; biomes.set(key, b); }
     return b;
   }
   /* ...and for a tile: the same, with the border between two kinds of country bent so it is never a straight line */
-  function biome(gx, gy) { return biomeSq(Math.floor(gx / K + (noise(gx / 29, gy / 29, 51) - 0.5) * 1.5), Math.floor(gy / K + (noise(gx / 29, gy / 29, 52) - 0.5) * 1.5)); }
+  const WAVE = SET ? 8 : 29;                       // the real set's country is real: its edges are frayed tile by tile, never moved
+  function biome(gx, gy) { return biomeSq(Math.floor(gx / K + (noise(gx / WAVE, gy / WAVE, 51) - 0.5) * 1.5), Math.floor(gy / K + (noise(gx / WAVE, gy / WAVE, 52) - 0.5) * 1.5)); }
 
   /* ---------------- the one place the hand-made rooms and the big island meet ---------------- */
   /* West along the hand-made beach you come out on the island's south shore, at a signpost. */
@@ -134,6 +135,31 @@
     const g = ground0(gx, gy), m = MARK.size ? MARK.get(gx + gy * 65536) : null;
     return (m && !'WKLR'.includes(g)) ? m : g;
   }
+  /* THE REAL SET: what stands on a tile of country. The chart says what really grows in each square (set_cover.json,
+     read off satellite pictures), so nothing is sprinkled by chance over the whole island any more (Tom, 2026-12-01:
+     "use the topography and the zoning of the types of plants"). Trees stand where the picture shows trees, and
+     open grass is open. The only dice left decide WHICH tile inside a wood holds a trunk.
+       j forest: dry forest and thicket. Thin at its edge, close inside, always with a way through on foot.
+       c scrub: bushes and a few trees with grass between.     d green grass.     o dry grass (talasiga): reeds.
+       h bare rock: worn ground and boulders.                  . open lowland: grass.
+     Along the back of a beach the trees are coconut palms and pandanus (the coastal strand). */
+  const woody = (cx, cy) => { const c = sq(cx, cy); return c === 'j' ? 1 : c === 'c' ? 0.4 : 0; };
+  function setPlant(gx, gy, land, h) {
+    const b = biome(gx, gy), strand = land < 0.9 && landAmount(gx, gy) < 0.97;      // truly near the sea, not a dip in the dice
+    if (b === 'j') {
+      const cx = Math.floor(gx / K), cy = Math.floor(gy / K);
+      const deep = (woody(cx - 2, cy) + woody(cx + 2, cy) + woody(cx, cy - 2) + woody(cx, cy + 2)) / 4;      // 0 at the wood's edge, 1 well inside
+      const tree = 0.18 + 0.12 * deep;
+      if (h < tree) return strand ? (h < tree * 0.7 ? 'P' : 'V') : 't';
+      if (h < tree + 0.03) return 'A';
+      if (h < tree + 0.055) return 'b';
+      return 'g';
+    }
+    if (b === 'c') return h < 0.045 ? (strand ? 'P' : 't') : h < 0.13 ? 'b' : h < 0.2 ? 'G' : 'g';
+    if (b === 'o') return 'G';
+    if (b === 'h') return h < 0.2 ? 'r' : h < 0.26 ? 'G' : 'p';
+    return 'g';
+  }
   function ground0(gx, gy) {
     const land = shoreValue(gx, gy);
     if (land < 0.13) return 'W';
@@ -173,10 +199,8 @@
     if (delta > 0.5) { const pond = noise(gx / 5, gy / 5, 3); return (pond > 0.7 && track > 3) ? 'w' : (pond > 0.62 && track > 3 && h < 0.6) ? 'D' : (h < 0.05 ? 'b' : 'q'); }   // the delta: marsh, ponds, mangroves at their edges
     if (amount(gx, gy, 'f') > 0.5) return h < 0.03 ? 'b' : 'y';
     const thick = noise(gx / 8, gy / 8, 4) + (noise(gx / 3, gy / 3, 5) - 0.5) * 0.2, clump = noise(gx / 10, gy / 10, 6);
-    /* On the real set single trees and bushes are not sprinkled evenly over the grass (it read as nonsense: Tom,
-       2026-12-01). They stand in groves with open ground between: inside a grove they are closer together than
-       before, outside it there are none. hp is the same throw of the dice as h, bent to that. */
-    const hp = !SET ? h : (noise(gx / 9, gy / 9, 61) + (noise(gx / 4, gy / 4, 62) - 0.5) * 0.3 > 0.62 ? h * 0.4 : 1);
+    if (SET) return setPlant(gx, gy, land, h);
+    const hp = h;
     switch (biome(gx, gy)) {
       case 'd':                                   // the dry west (talasiga, "sunburnt land"): open grass, wide stands of reed, casuarinas alone and in groves
         if (track > 3 && noise(gx / 6, gy / 6, 32) > 0.8 && hp < 0.3) return 'N';
