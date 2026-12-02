@@ -1796,13 +1796,18 @@ to be present and do a simultaneous action."
   that really has to be a penalty. That's the reality. But that will be decided by the thing."
   - **Each thing sets how many it needs, and what missing it costs.** There is no one rule for all.
   - **Shelter: the whole tribe.** For now this is the only one.
+  - **The shelter's penalty is the wait itself** (Tom, 2026-12-02): "Imagine being a day late in the shelter coz one
+    player was not on. That's great social game." The tribe has no shelter until everyone is there together. The
+    blame lands on the missing player, by the tribe, not by a rule.
+  - **The host can lift the head count** "for extenuating circumstances". So the host needs a control for it:
+    let this tribe build without a named player.
   - **Later, maybe:** a giant log needs 2, a giant rock needs 3.
   - **Players need a reason to want them** (Tom, 2026-12-02: "We need to give players a reason to want to chase
     them tho", as Claude read it). *(Claude's suggestions, not decided: a giant log is the big timber, so it burns
     for hours or makes the shelter better; a giant rock makes the fire pit; and the host can hide something under a
     rock, so three players find it together and have to decide who keeps it.)*
   - This is a chosen exception to "not eating never punishes anyone": that line is about food. Not showing up for
-    a whole-tribe thing does cost something. What it costs for the shelter is not decided yet.
+    a whole-tribe thing does cost something. For the shelter the cost is the wait (see above).
 - *(Claude's checks against what is already decided, for Tom; written before the decision above.)*
   - "Everyone on the team has to be present" pulls against "you don't want people to have to dedicate their entire
     life to a game ... Most people still have jobs." Six people online at one moment is hard. Ways through: do it at
@@ -2101,3 +2106,5 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   An idea, with Claude's checks. See "Doing things together". Not built.
 - 2026-12-02: **Tom: each co-op thing sets its own head count and its own penalty.** Shelter needs the whole tribe;
   a giant log (2) and a giant rock (3) may come later. Not built.
+- 2026-12-02: **Tom: a tribe waits for its shelter until everyone is there; the host can lift that** for
+  extenuating circumstances. Not built.
