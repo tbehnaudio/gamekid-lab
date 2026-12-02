@@ -431,6 +431,12 @@
       const c = g.from; gath = null; tc = null; if (run().wait === 'release') { run().wait = null; run().step++; quiet(); } flyTo(c[0] * T, c[1] * T, Math.min(1.2, view.s * 3)); renderPanel(); say('Everyone is back at camp.');
     }
   }
+  function drawIsles(X, Y) {                                         // each island's name on the map, in its colour (only while a list of areas is open)
+    ctx.save(); ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    AISLE.forEach(i => { const b = isleBox(i); if (b[0] > b[2]) return; const w = ctx.measureText(i).width + 16, xa = X(b[0] * T), xb = X(b[2] * T), ya = Y(b[1] * T), yb = Y(b[3] * T); if (xb < 0 || xa > W || yb < 0 || ya > H) return; const x = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, (xa + xb) / 2)), y = Math.max(64, Math.min(H - 20, ya - 14));
+      ctx.globalAlpha = isleOnly && isleOnly !== i ? 0.45 : 1; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2 - 2, y - 12, w + 4, 24, 12) : ctx.rect(x - w / 2 - 2, y - 12, w + 4, 24); ctx.fill(); ctx.fillStyle = isleCol(i); ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y - 10, w, 20, 10) : ctx.rect(x - w / 2, y - 10, w, 20); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(i, x, y + 0.5); });
+    ctx.restore();
+  }
   function seeBoat() { const g = gath || trip, dx = Math.abs(g.from[0] - g.to[0]), dy = Math.abs(g.from[1] - g.to[1]); follow = null; flyTo((g.from[0] + g.to[0]) / 2 * T, (g.from[1] + g.to[1]) / 2 * T, Math.min(W / ((dx + 500) * T), H / ((dy + 500) * T))); }   // pull back so the whole crossing shows
   function drawBoats(X, Y) {                                    // the boat, on the host's map, while they are on it
     const g = gath || trip; if (!g || (g.phase !== 'boat' && g.phase !== 'boatback')) return;
@@ -575,6 +581,17 @@
   }
   function resultLine() { const o = tc.order, n = {}; o.order.slice(0, tc.read).forEach(v => { n[v.for] = (n[v.for] || 0) + 1; }); const p = make('p', ''); p.innerHTML = (o.out ? '<b>' + esc(o.out) + '</b> is voted out. ' : '<b>A tie:</b> ' + esc(o.tie.join(' and ')) + '. A revote is not built yet. ') + esc(Object.keys(n).sort((a, b) => n[b] - n[a]).map(k => k + ' ' + n[k]).join(', ')); return p; }
 
+  /* TO WHERE (Tom, 2026-12-02: "when looking thru the list of the places to go to can there be like a feature where u can ...
+     select it once to see the map highlight? some way to smooth out the process cuz the names are hard"). Tap a place once:
+     the map goes there and lights it. Tap its button: that is where the boat goes. */
+  function wherePicker(el) {
+    const A = allAreas(), done = v => { pickPlace = v; wherePick = false; renderPanel(); };
+    const head = make('div', 'row'); head.appendChild(make('h2', '', 'To where? Tap to see it, then Choose')); head.firstChild.style.cssText = 'flex:1;margin:0'; const x = make('button', 'btn small quiet', 'Back'); x.type = 'button'; x.id = 'whereback'; x.addEventListener('click', () => { wherePick = false; renderPanel(); }); head.appendChild(x); el.appendChild(head);
+        const quick = make('div', 'quick'); [['camp', '\uD83C\uDFE0', 'Own camp'], [0, '\uD83C\uDFC6', PLACES[0][1]], [1, '\uD83D\uDD25', PLACES[1][1]]].forEach(q => { const r = make('button', 'arow' + (pickPlace === q[0] ? ' on' : ''), '<span class="aic">' + q[1] + '</span>' + esc(q[2])); r.type = 'button'; r.setAttribute('data-quick', q[0]); r.addEventListener('click', () => { areaSel = null; renderChips(); done(q[0]); }); quick.appendChild(r); }); el.appendChild(quick);
+    isleBar(el);
+    const rank = k => { const i = AKIND.findIndex(q => q[0] === k); return i < 0 ? 99 : i; };
+    AISLE.forEach(i => { if (isleOnly && isleOnly !== i) return; const L = A.filter(a => a.isle === i).sort((a, b) => rank(a.kind) - rank(b.kind)); if (!L.length) return; el.appendChild(make('h2', '', isleChip(i) + ' <span style="font-weight:400">' + L.length + '</span>')); const list = make('div', 'list'); L.forEach(a => list.appendChild(areaRow(a, 'Choose \u203a', a => done({ name: a.name, at: a.at })))); el.appendChild(list); });
+  }
   function renderLive(part) {                                    // part 'talk': the Talk tool's half (what the host SAYS); otherwise Run (what he DOES)
     const TALK = part === 'talk', el = $(TALK ? '#tab-talk' : '#tab-live'), S = crew.season; el.innerHTML = '';
     const bigBtn = (label, cls, fn) => { const b = make('button', 'btn ' + (cls || ''), label); b.type = 'button'; b.style.cssText = 'width:100%;min-height:52px;font-size:17px;margin-top:10px'; b.addEventListener('click', fn); return b; };
@@ -582,6 +599,7 @@
     if (TALK) return renderTalk(el, bigBtn);
     /* RUN IS FUNCTIONS (Tom, 2026-12-02): "more like functions. Host could do anything ... fire off any function to bring anyone
        anywhere ... Timeline just shows the order", and things can be fired from there too. */
+    if (wherePick && liveView === 'do' && !gath && !trip) return wherePicker(el);
     { const seg = make('div', 'seg two'); [['do', 'Do'], ['time', 'Timeline']].forEach(q => { const b = make('button', liveView === q[0] ? 'on' : '', q[1]); b.type = 'button'; b.setAttribute('data-live', q[0]); b.addEventListener('click', () => { liveView = q[0]; renderPanel(); }); seg.appendChild(b); }); el.appendChild(seg); }
     if (liveView === 'time') { renderToday(el); return; }
     if (liveView === 'both') renderToday(el);                    // for the tests only: the timeline, the functions and the talk in one panel (CREWVIEW.liveBoth)
@@ -593,15 +611,12 @@
       } else {
       const anyArea = pickPlace && typeof pickPlace === 'object', areas = allAreas();
       gc.appendChild(make('div', 'field', '<span>Who</span>')).appendChild(segOf([['all', 'Everyone']].concat(S.tribes.map((t, i) => [i, t.name]), pickOne ? [['one', pickOne]] : []), () => pickOne ? 'one' : pickWho, v => { if (v !== 'one') { pickWho = v; pickOne = null; } }));
-      /* where: their own camp, the two gathering places, or any area of the set, in one list */
-      const sel2 = make('select'); sel2.id = 'tripto'; sel2.style.cssText = 'width:100%;min-height:44px;font-size:16px;border-radius:10px;border:1px solid #c9c9d2;padding:0 10px;background:#fff';
-      const opt = (v, t, into) => { const o = make('option'); o.value = v; o.textContent = t; (into || sel2).appendChild(o); };
-      opt('camp', '🏕️ Their own camp'); PLACES.forEach((p, i) => opt('p' + i, p[1]));
-      const isles = []; areas.forEach(a => { if (isles.indexOf(a.isle) < 0) isles.push(a.isle); });
-      isles.forEach(isle => { const g = make('optgroup'); g.label = isle; areas.forEach((a, i) => { if (a.isle === isle) opt('a' + i, a.name, g); }); sel2.appendChild(g); });
-      sel2.value = pickPlace === 'camp' ? 'camp' : anyArea ? 'a' + Math.max(0, areas.findIndex(a => a.name === pickPlace.name && a.at.x === pickPlace.at.x && a.at.y === pickPlace.at.y)) : 'p' + pickPlace;
-      sel2.addEventListener('change', () => { const v = sel2.value; pickPlace = v === 'camp' ? 'camp' : v.charAt(0) === 'p' ? +v.slice(1) : { name: areas[+v.slice(1)].name, at: areas[+v.slice(1)].at }; renderPanel(); });
-      const wf = make('div', 'field', '<span>To where</span>'); wf.appendChild(sel2); gc.appendChild(wf);
+      /* where: one button that says where, with its icon and its island's colour; it opens the list (wherePicker) */
+      const cur = anyArea ? areas.find(a => a.name === pickPlace.name && a.at.x === pickPlace.at.x && a.at.y === pickPlace.at.y) : null;
+      const wb = make('button', 'wherebtn', pickPlace === 'camp' ? '<span class="aic">\uD83C\uDFE0</span><span class="grow"><b>Their own camp</b><small>Each player goes home</small></span>' : cur ? '<span class="aic">' + aIcon(cur.kind) + '</span><span class="grow"><b>' + esc(cur.name) + '</b><small>' + esc(kName(cur.kind)) + '</small></span>' + isleChip(cur.isle, 1) : anyArea ? '<span class="grow"><b>' + esc(pickPlace.name) + '</b></span>' : '<span class="aic">' + (pickPlace ? '\uD83D\uDD25' : '\uD83C\uDFC6') + '</span><span class="grow"><b>' + esc(PLACES[pickPlace][1]) + '</b><small>Built for gathering</small></span>');
+      wb.type = 'button'; wb.id = 'tripto'; wb.appendChild(make('span', 's', 'Change \u203a')); if (cur) wb.style.borderLeft = '5px solid ' + isleCol(cur.isle);
+      wb.addEventListener('click', () => { wherePick = true; if (cur) areaSel = cur; renderChips(); renderPanel(); });
+      const wf = make('div', 'field', '<span>To where</span>'); wf.appendChild(wb); gc.appendChild(wf);
       gc.appendChild(make('div', 'field', '<span>How</span>')).appendChild(segOf([[false, '🎥 Cinematic'], [true, '⚡ Snap']], () => snapMove, v => { snapMove = v; }));
       gc.appendChild(make('div', 'field', '<span>When they land</span>')).appendChild(segOf([['free', 'Free to roam'], ['held', 'Held for the host']], () => landHow, v => { landHow = v; }));
       gc.appendChild(make('p', 'hint', (snapMove ? 'Snap: they are just there. ' : 'Cinematic: the boat, shown crossing on your map. ') + (landHow === 'held' ? 'Held: they walk to their marks and stand until you release them, then go home.' : 'Free: they stay there until you send a boat for them again.')));
@@ -896,7 +911,8 @@
       ctx.fillStyle = '#fff'; ctx.fillText(name, lx, ly + 0.5); ctx.globalAlpha = 1;
     });
     /* the hard bounds of every area, in red, while he is in Setup (Tom, 2026-12-01: "show me with those red lines the HARD BOUNDS of every area. then we can start refining them") */
-    if (areaSel) { ctx.beginPath(); areaSel.b.line.forEach((q, i) => { const x = X(q[0] * T), y = Y(q[1] * T); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.closePath(); ctx.fillStyle = 'rgba(224, 32, 32, .2)'; ctx.fill(); ctx.lineJoin = 'round'; ctx.strokeStyle = '#e02020'; ctx.lineWidth = 3.5; ctx.stroke(); }   // the area chosen in the Areas tool
+    if (areaSel) { ctx.beginPath(); areaSel.b.line.forEach((q, i) => { const x = X(q[0] * T), y = Y(q[1] * T); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.closePath(); ctx.globalAlpha = 0.32; ctx.fillStyle = isleCol(areaSel.isle); ctx.fill(); ctx.globalAlpha = 1; ctx.lineJoin = 'round'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.stroke(); ctx.strokeStyle = '#e02020'; ctx.lineWidth = 3.5; ctx.stroke(); }
+    if (mode === 'island' && G.ISLAND_SET && G.ISLAND_SET.bounds && (wherePick && tab === 'live' || tab === 'areas') && !document.body.classList.contains('shut') && !document.body.classList.contains('menu')) drawIsles(X, Y);   // the area chosen in the Areas tool
     if (mode === 'island' && G.ISLAND_SET && G.ISLAND_SET.bounds && showBounds) {
       ctx.lineJoin = 'round'; ctx.strokeStyle = '#e02020'; ctx.lineWidth = 2; ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       G.ISLAND_SET.bounds.forEach(b => {
@@ -1083,6 +1099,30 @@
      type of area." The list is the set's own (set_chart.js, bounds); only the words for each type are written here. */
   const AKIND = [['camp', 'Camp'], ['tribal', 'Tribal Council'], ['arena', 'Challenge arena'], ['reward', 'Reward'], ['twist', 'Twist or exile'], ['marooning', 'Marooning'], ['landing', 'Pier or landing'], ['wild', 'Wild'], ['local', 'Village'], ['crew', 'Crew'], ['base', 'Base'], ['guard', 'Gate'], ['closed', 'Closed']];
   const AISLE = ['Tavua', 'Monuriki', 'Monu', 'Mana', 'Yanuya', 'Yadua', 'Sandbank'];
+  /* Tom, 2026-12-02: "the names of the islands and the areas ... better labeled on the buttons with a small very clear icon.
+     and also color coding the islands could help on a macro level." One colour an island, one icon a type of area; the
+     list, the picker in Send a boat and the map all use these two tables and nothing else. */
+  const ISLE_COL = { Tavua: '#0c8599', Monuriki: '#1c7ed6', Monu: '#7048e8', Mana: '#e8590c', Yanuya: '#b8860b', Yadua: '#c2255c', Sandbank: '#5c677d' };
+  const AICON = { camp: '\uD83C\uDFD5\uFE0F', tribal: '\uD83D\uDD25', arena: '\uD83C\uDFC6', reward: '\uD83C\uDF81', twist: '\uD83C\uDF00', marooning: '\u26F5', landing: '\u2693', wild: '\uD83C\uDF34', local: '\uD83C\uDFD8\uFE0F', crew: '\uD83C\uDFA5', base: '\uD83C\uDFE2', guard: '\uD83D\uDEA7', closed: '\u26D4' };
+  const isleCol = i => ISLE_COL[i] || '#5c677d', aIcon = k => AICON[k] || '\uD83D\uDCCD', kName = k => (AKIND.find(q => q[0] === k) || [k, k])[1];
+  const isleChip = (i, small) => '<span class="isle' + (small ? ' sm' : '') + '" style="background:' + isleCol(i) + '">' + esc(i) + '</span>';
+  let wherePick = false, isleOnly = null;                       // Send a boat's "To where" list is open; and the one island it is cut down to
+  /* one row for an area, the same in Areas and in the picker: icon, name, type, island in its colour. Tap once: the map
+     goes there and lights it. The row then offers the one thing to do with it. */
+  function areaRow(a, doName, doIt) {
+    const on = areaSel === a, row = make('div', 'item arow' + (on ? ' sel' : '')); row.style.cursor = 'pointer'; row.style.borderLeft = '5px solid ' + isleCol(a.isle); row.setAttribute('data-area', allAreas().indexOf(a));
+    row.appendChild(make('span', 'aic', aIcon(a.kind)));
+    row.appendChild(make('div', 'grow', '<div class="t">' + esc(a.name) + '</div><div class="s">' + esc(kName(a.kind)) + ' \u00b7 <b style="color:' + isleCol(a.isle) + '">' + esc(a.isle) + '</b></div>'));
+    if (on) { const b = make('button', 'btn small', doName); b.type = 'button'; b.setAttribute('data-do', '1'); b.addEventListener('click', e => { e.stopPropagation(); doIt(a); }); row.appendChild(b); }
+    else row.appendChild(make('span', 's', 'Show \u203a'));
+    row.addEventListener('click', () => { if (areaSel === a) return; let sc = row.parentNode; while (sc && sc !== document.body && !(sc.scrollHeight > sc.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentNode; const top = sc && sc !== document.body ? sc.scrollTop : null; goArea(a); if (top != null) sc.scrollTop = top; });
+    return row;
+  }
+  function isleBar(into) {                                       // the islands as coloured buttons: tap one to see only that island
+    const bar = make('div', 'isles'); [null].concat(AISLE).forEach(i => { const n = i ? allAreas().filter(a => a.isle === i).length : allAreas().length; if (!n) return; const b = make('button', isleOnly === i ? 'on' : '', esc(i || 'All') + ' <i>' + n + '</i>'); b.type = 'button'; b.style.setProperty('--c', i ? isleCol(i) : '#1c1c1e'); b.setAttribute('data-isle', i || ''); b.addEventListener('click', () => { isleOnly = i; if (i) goIsle(i); renderPanel(); }); bar.appendChild(b); }); into.appendChild(bar);
+  }
+  function isleBox(i) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; allAreas().forEach(a => { if (a.isle !== i) return; x0 = Math.min(x0, a.box[0]); y0 = Math.min(y0, a.box[1]); x1 = Math.max(x1, a.box[2]); y1 = Math.max(y1, a.box[3]); }); return [x0, y0, x1, y1]; }
+  function goIsle(i) { const b = isleBox(i); areaSel = null; follow = null; flyTo((b[0] + b[2]) / 2 * T, (b[1] + b[3]) / 2 * T, Math.max(0.05, Math.min(2, W / ((b[2] - b[0] + 60) * T), H / ((b[3] - b[1] + 60) * T)))); renderChips(); }
   const title = t => t.toLowerCase().replace(/(^|[\s-])([a-z])/g, (m, a, b) => a + b.toUpperCase());
   let areaList = null;
   function allAreas() {
@@ -1109,10 +1149,12 @@
     const el = $('#tab-areas'); el.innerHTML = ''; const A = allAreas(), rank = k => { const i = AKIND.findIndex(q => q[0] === k); return i < 0 ? 99 : i; }, kname = k => (AKIND.find(q => q[0] === k) || [k, k])[1];
     const top = make('div', 'row'); const seg = make('div', 'seg two'); seg.style.flex = '1'; [['island', 'By island'], ['type', 'By type']].forEach(q => { const b = make('button', areaSort === q[0] ? 'on' : '', q[1]); b.type = 'button'; b.addEventListener('click', () => { areaSort = q[0]; renderPanel(); }); seg.appendChild(b); }); top.appendChild(seg);
     const sw = make('button', 'btn small ' + (showBounds || areaSel ? 'warn' : 'quiet'), showBounds || areaSel ? 'Bounds off' : 'All bounds'); sw.type = 'button'; sw.addEventListener('click', boundsSwitch); top.appendChild(sw); el.appendChild(top);
-    if (areaSel) { const c = make('div', 'card'); c.style.marginTop = '10px'; c.appendChild(make('div', 't', esc(areaSel.name) + ' <span class="tag">' + esc(areaSel.isle) + '</span>')); const b = make('button', 'btn small', '\u26F5 Send a boat here \u203a'); b.type = 'button'; b.style.marginTop = '8px'; b.addEventListener('click', () => { pickPlace = { name: areaSel.name, at: areaSel.at }; liveView = 'do'; tab = 'live'; renderPanel(); }); c.appendChild(b); el.appendChild(c); }
-    const groups = areaSort === 'island' ? AISLE.map(i => [i, A.filter(a => a.isle === i).sort((a, b) => rank(a.kind) - rank(b.kind))]) : AKIND.map(k => [k[1], A.filter(a => a.kind === k[0]).sort((a, b) => AISLE.indexOf(a.isle) - AISLE.indexOf(b.isle))]);
-    groups.forEach(g => { if (!g[1].length) return; el.appendChild(make('h2', '', esc(g[0]) + ' (' + g[1].length + ')')); const list = make('div', 'list');
-      g[1].forEach(a => { const row = make('div', 'item' + (areaSel === a ? ' sel' : '')); row.style.cursor = 'pointer'; row.appendChild(make('div', 'grow', '<div class="t">' + esc(a.name) + '</div>')); row.appendChild(make('span', 'tag', esc(areaSort === 'island' ? kname(a.kind) : a.isle))); row.appendChild(make('span', 's', 'Go \u203a')); row.addEventListener('click', () => goArea(a)); list.appendChild(row); });
+    isleBar(el);
+    const send = a => { pickPlace = { name: a.name, at: a.at, isle: a.isle, kind: a.kind }; liveView = 'do'; tab = 'live'; renderPanel(); };
+    const show = A.filter(a => !isleOnly || a.isle === isleOnly);
+    const groups = areaSort === 'island' ? AISLE.map(i => [i, show.filter(a => a.isle === i).sort((a, b) => rank(a.kind) - rank(b.kind)), isleChip(i)]) : AKIND.map(k => [k[1], show.filter(a => a.kind === k[0]).sort((a, b) => AISLE.indexOf(a.isle) - AISLE.indexOf(b.isle)), aIcon(k[0]) + ' ' + esc(k[1])]);
+    groups.forEach(g => { if (!g[1].length) return; el.appendChild(make('h2', '', g[2] + ' <span style="font-weight:400">' + g[1].length + '</span>')); const list = make('div', 'list');
+      g[1].forEach(a => list.appendChild(areaRow(a, '\u26F5 Send a boat here \u203a', send)));
       el.appendChild(list); });
   }
   function renderPanel() {

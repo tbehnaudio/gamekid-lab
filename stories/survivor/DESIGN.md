@@ -2464,6 +2464,14 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - Cinematic shows the boat crossing on the host's map and the dark boat screen for the real player. Snap just puts them there.
   - Areas' button and the player card's button now read "Send a boat". Code: `startTrip` / `stepTrip` in `crew.js`. No engine change.
   - A guess of mine, not Tom's: Free to roam is the default choice. Not built: the boat as a walk-on set piece, and bounds holding players where they are put.
+- 2026-12-02: **Tom: "i need the names of the islands and the areas and such to be better labeld on the butotns with a small very clear icon. and also color coding the islands could help on a macro level. and also when looking thru the list of the places to go to can there be like a feature where u can scroll on it or selct it once to see the map highlight? some way to smooth out the process cuz the names are hard." Built, branch `tom/survivor-area-picker`.**
+  - **One colour an island, one icon a type of area.** Both are single tables in `crew.js` (`ISLE_COL`, `AICON`); the Areas list, the Send a boat picker and the map all read them.
+  - Every area row: icon, name, type, island name in its colour, and a stripe of that colour down the left.
+  - The islands are coloured buttons above the list. Tap one: the list is cut to that island and the map goes to it.
+  - **Tap a place once: the map goes there and lights it** (tinted in the island's colour, red line round it). The row then shows its one button: "Choose" in Send a boat, "Send a boat here" in Areas.
+  - Send a boat's "To where" is a button that opens this list, not a drop-down. Own camp, Challenge area and Tribal Council are three big buttons at the top.
+  - While a list of areas is open the map names each island in its colour.
+  - Guesses of mine, not Tom's: which colour each island got and which icon each type got. Not built: lighting places as the list scrolls (tap once does it).
 - 2026-12-02: **Tom, on the host page (typed). Built, branch `tom/survivor-host-tidy`.**
   - "Going back to the map from menu needs to have a more clear map button. Make that the map emoji. Make the areas
     be the compass emoji." In Settings the bottom tool reads Map with the map emoji, and so does the button at the
