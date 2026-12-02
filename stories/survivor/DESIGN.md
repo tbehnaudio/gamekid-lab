@@ -1792,7 +1792,14 @@ to be present and do a simultaneous action."
   home.
 - **Whole-tribe things:** raising the shelter. The tribe is there together and acts at the same moment.
 - **Why:** to build bonds. Who you do things with is part of the social game.
-- *(Claude's checks against what is already decided, for Tom.)*
+- **DECIDED (Tom, 2026-12-02):** "Some things have expectation for whole tribe to be present. And if they are not
+  that really has to be a penalty. That's the reality. But that will be decided by the thing."
+  - **Each thing sets how many it needs, and what missing it costs.** There is no one rule for all.
+  - **Shelter: the whole tribe.** For now this is the only one.
+  - **Later, maybe:** a giant log needs 2, a giant rock needs 3.
+  - This is a chosen exception to "not eating never punishes anyone": that line is about food. Not showing up for
+    a whole-tribe thing does cost something. What it costs for the shelter is not decided yet.
+- *(Claude's checks against what is already decided, for Tom; written before the decision above.)*
   - "Everyone on the team has to be present" pulls against "you don't want people to have to dedicate their entire
     life to a game ... Most people still have jobs." Six people online at one moment is hard. Ways through: do it at
     a scheduled camp time (the schedule already has them and the host can gather a tribe), or need most of the
@@ -2088,3 +2095,5 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   player card is built. Branch `tom/survivor-send-to-pack`.
 - 2026-12-02: **Tom: co-op mechanics, to build bonds** (a log two must lift, a shelter the tribe raises together).
   An idea, with Claude's checks. See "Doing things together". Not built.
+- 2026-12-02: **Tom: each co-op thing sets its own head count and its own penalty.** Shelter needs the whole tribe;
+  a giant log (2) and a giant rock (3) may come later. Not built.
