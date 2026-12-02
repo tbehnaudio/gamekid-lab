@@ -144,7 +144,10 @@
   .syl { white-space: pre-wrap; font-size: 14px; line-height: 1.5; margin: 0; }
   #tabs button { font-size: 13px; padding: 0 2px; }
   .game { margin-bottom: 8px; } .game .t { font-weight: 600; font-size: 16px; } .game .tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; } .game p { margin: 0; font-size: 14px; color: var(--ink); }
-  #grip, #bar { display: none; }
+  #grip, #bar, #tools, #phead { display: none; }
+  .seg.two { background: #e3e3e8; border-radius: 10px; padding: 2px; gap: 0; flex-wrap: nowrap; } .seg.two button { flex: 1; border: 0; background: none; justify-content: center; font-weight: 600; color: var(--soft); min-height: 34px; } .seg.two button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .15); }
+  .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; } .acts .btn { justify-content: flex-start; text-align: left; }
+  .item.sel { background: var(--blue-soft); }
 
   /* ---- a phone: one side at a time, each the whole screen, and one switch that never moves ---- */
   @media (max-width: 760px), (max-height: 520px) {
@@ -169,13 +172,25 @@
   @media (max-width: 760px) {
     main { flex-direction: column; }
     #panel { width: auto; height: 46%; border-left: 0; border-radius: 16px 16px 0 0; margin-top: -14px; z-index: 2; box-shadow: 0 -3px 14px rgba(0, 0, 0, .28); overflow: hidden; }
+    /* the tools along the bottom, the Player or Host switch along the top */
+    #bar { order: -1; padding: 4px max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left)); }
+    #bar .two button { min-height: 32px; }
+    #tools { display: flex; flex: none; justify-content: space-around; align-items: center; background: #1c1c1e; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); z-index: 4; }
+    #tools button { border: 0; background: none; color: #e6e6ea; font-size: 10.5px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 50px; min-height: 56px; border-radius: 10px; padding: 0 4px; }
+    #tools button i { font-style: normal; font-size: 24px; line-height: 1.1; height: 28px; pointer-events: none; }
+    #tools button.on { background: var(--blue); color: #fff; }
+    main[data-show=game] ~ #tools, body.menu #tools { display: none; }
+    body.shut:not(.menu) #panel { display: none; }
+    body:not(.menu) #panel #tabs { display: none; }               /* the tool row does this job on a phone */
+    body:not(.menu) #phead { display: flex; align-items: center; padding: 0 14px 4px; flex: none; } #phead b { flex: 1; font-size: 16px; } #pshut { border: 0; background: none; color: var(--soft); font-size: 24px; line-height: 1; width: 34px; height: 30px; }
+    #menubtn { display: none; }
     #grip { display: flex; flex: none; width: 100%; height: 24px; border: 0; background: none; align-items: center; justify-content: center; touch-action: none; cursor: grab; }
     #grip i { width: 40px; height: 5px; border-radius: 3px; background: #c4c4cc; }
     #panel .tabs { margin-top: 0; }
     #layers, #zoom { bottom: 26px; }
     #mapwrap.tiny .float { display: none; }
     /* the card for a selected thing is a sheet over the panel, so the map stays in view */
-    #card { position: fixed; left: 0; right: 0; bottom: calc(48px + 84px + env(safe-area-inset-bottom)); max-width: none; height: auto; max-height: 46%; overflow-y: auto; border-radius: 16px 16px 0 0; box-shadow: 0 -4px 16px rgba(0, 0, 0, .3); padding: 14px; z-index: 5; }
+    #card { position: fixed; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom)); max-width: none; height: auto; max-height: 46%; overflow-y: auto; border-radius: 16px 16px 0 0; box-shadow: 0 -4px 16px rgba(0, 0, 0, .3); padding: 14px; z-index: 5; }
     /* while typing, the sheet sits in the top half, clear of the phone's keyboard */
     body.typing #panel { position: fixed; left: 0; right: 0; top: env(safe-area-inset-top); height: 54dvh !important; margin: 0; border-radius: 0 0 16px 16px; z-index: 6; }
     body.typing #card { top: env(safe-area-inset-top); bottom: auto; height: 54dvh; border-radius: 0 0 16px 16px; z-index: 7; }
@@ -248,8 +263,11 @@
   </section>
   <aside id="panel">
     <button type="button" id="grip" aria-label="Make the panel bigger or smaller"><i></i></button>
-    <nav class="tabs" id="tabs"><button type="button" data-tab="live" hidden>Live</button><button type="button" data-tab="place">Items</button><button type="button" data-tab="cast" class="on">Season</button><button type="button" data-tab="hidden">Hidden</button><button type="button" data-tab="schedule">Schedule</button><button type="button" data-tab="games">Games</button><button type="button" id="gear" hidden aria-label="Setup">&#9881;</button></nav>
+    <div id="phead"><b id="ptitle"></b><button type="button" id="pshut" aria-label="Close this tool">&times;</button></div>
+    <nav class="tabs" id="tabs"><button type="button" data-tab="live" hidden>Run</button><button type="button" data-tab="place">Items</button><button type="button" data-tab="cast" class="on">Season</button><button type="button" data-tab="talk" hidden>Talk</button><button type="button" data-tab="areas" hidden>Areas</button><button type="button" data-tab="hidden">Hidden</button><button type="button" data-tab="schedule">Schedule</button><button type="button" data-tab="games">Games</button><button type="button" id="gear" hidden aria-label="Setup">&#9881;</button></nav>
     <div class="tab" id="tab-live" hidden></div>
+    <div class="tab" id="tab-talk" hidden></div>
+    <div class="tab" id="tab-areas" hidden></div>
     <div class="tab" id="tab-place" hidden></div>
     <div class="tab" id="tab-hidden" hidden></div>
     <div class="tab" id="tab-cast"></div>
@@ -257,6 +275,11 @@
     <div class="tab" id="tab-games" hidden></div>
   </aside>
 </main>
+<!-- THE HOST'S TOOLS (Tom, 2026-12-02): on a phone the map is the work space and these sit along the bottom. Each slides its
+     panel up. The gear is the full settings page (season, schedule, games). The icons are emoji, his picks. -->
+<nav id="tools" aria-label="Host tools">
+  <button type="button" data-tool="run"><i>&#127916;</i>Run</button><button type="button" data-tool="items"><i>&#128722;</i>Items</button><button type="button" data-tool="players"><i>&#128100;</i>Players</button><button type="button" data-tool="talk"><i>&#128172;</i>Talk</button><button type="button" data-tool="areas"><i>&#128506;&#65039;</i>Areas</button><button type="button" data-tool="gear"><i>&#9881;&#65039;</i>Settings</button>
+</nav>
 <!-- a phone shows one side at a time, the whole screen each: this bar is the switch, always in the same place -->
 <nav id="bar" aria-label="Player or host">
   <a class="back" href="index.html" aria-label="Back to the lab">&lsaquo;</a>
@@ -268,6 +291,6 @@
 <script src="stories/survivor/season.js"></script>
 <script src="stories/survivor/events.js"></script>
 <script src="stories/survivor/games.js"></script>
-<script src="stories/survivor/crew.js?v=20"></script>
+<script src="stories/survivor/crew.js?v=21"></script>
 </body>
 </html>

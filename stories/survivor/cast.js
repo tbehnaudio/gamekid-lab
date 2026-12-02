@@ -53,6 +53,7 @@
       const d = await next();
       if (d.cmd === 'free') break;
       if (d.cmd === 'boat') {                      // between islands: not a long ride, a short dark cut with one line of words
+        if (d.fast) { if (G.ISLAND.put) G.ISLAND.put(d.to); G.player.dir = 'up'; continue; }   // a SNAP (the host's fast way, for testing or to save time): no boat, no dark, just there
         await G.fadeOut(); dark = d.text || 'THE BOAT'; G.fadeV = 0;       // the dark screen is drawn here (below), so the words can stand on it
         if (G.ISLAND.put) G.ISLAND.put(d.to); G.player.dir = 'up';
         await G.wait(80); G.fadeV = 1; dark = null; await G.fadeIn();
