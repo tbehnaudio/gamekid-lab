@@ -142,6 +142,22 @@ const MARKS = [], mark = (x, y, c) => MARKS.push([Math.round(x), Math.round(y), 
 });
 /* the HARD BOUNDS of every area (zone): its outline, as a closed line of tiles. The host's map draws them in red in Setup. */
 const BOUNDS = W.zones.map(z => ({ name: names[codeOf[z.id]], kind: z.kind, line: round(z.shape) }));
+/* BAMBOO ROUND EVERY CAMP (Tom, 2026-12-01: "bamboo should be the primary construction element, meaning bamboo plants
+   should be readily available around camp"). Five stands a camp, set back from its beach, each a clump of canes with
+   gaps to walk through. OUR CALL: where they stand is made up; that the show's shelters are bamboo is not. */
+const hsh = (x, y) => { let n = (x * 374761393 + y * 668265263) ^ 0x5bd1e995; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+const BAMBOO = [];
+W.zones.filter(z => z.kind === 'camp').forEach(z => {
+  const mx = (z.box[0] + z.box[2]) / 2, my = (z.box[1] + z.box[3]) / 2;
+  const b = W.boat.filter(q => /CAMP/.test(q.name)).sort((p, q) => Math.hypot(p.x - mx, p.y - my) - Math.hypot(q.x - mx, q.y - my))[0]; if (!b || Math.hypot(b.x - mx, b.y - my) > 400) return;      // the camp's own landing: the nearest one
+  const n = Math.hypot(b.dx, b.dy) || 1, ix = -b.dx / n, iy = -b.dy / n, px = -iy, py = ix;         // inland, and along the shore
+  [[16, -16], [16, 16], [30, 0], [34, -30], [34, 30]].forEach(([inl, side]) => {
+    const cx = Math.round(b.x + ix * inl + px * side), cy = Math.round(b.y + iy * inl + py * side);
+    if (!land[Math.floor(cy / K)] || !land[Math.floor(cy / K)][Math.floor(cx / K)]) return;
+    BAMBOO.push([cx, cy]);
+    for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) if (Math.hypot(i, j * 1.2) <= 3.6 && hsh(cx + i, cy + j) > 0.42) mark(cx + i, cy + j, 'm');
+  });
+});
 const ISLES = isl.map(I => ({ name: I.k.toUpperCase(), box: I.b.map(Math.round) }));
 const out = `/* set_chart.js - STORY (Survivor). The chart of THE REAL SET: the Mamanuca islands the show films on, at GAME
    scale (not one tile to one metre: see set_scale.json). One square of this chart is ${K} tiles. The chart is
@@ -166,6 +182,7 @@ const out = `/* set_chart.js - STORY (Survivor). The chart of THE REAL SET: the 
     marks: ${JSON.stringify(MARKS)},
     trails: ${JSON.stringify(TRAILS)},
     piers: ${JSON.stringify(PIERS)},
+    bamboo: ${JSON.stringify(BAMBOO)},
     bounds: ${JSON.stringify(BOUNDS)},
     chart: () => open(CHART), zones: () => open(ZONES)
   };

@@ -528,6 +528,67 @@ persistent."
 - Claude's flag: before a season has begun, the host MUST pass through setup to press BEGIN. So the menu page
   should open by itself the first time, or BEGIN will be as hard to find as the idol controls are now.
 
+**The game must not solve the island for the player (Tom, 2026-12-01). A standing rule.**
+Tom: "when i tap over a wall of bushes, sometimes the character will run around in a crazy path to find the way
+around, and that actually i would consider to be a bit of cheating if it were a challenge, where the challenge
+were a maze ... i'm wondering if there's a way that you can make that less intelligent. Or, at the very least, less
+intelligent during a challenge ... it's probably fine ... when somebody's wandering or exploring, because it's
+such a big world. It might be way too annoying to end up getting completely boxed in. Unless there's a way to
+actually break plants ... punch plants down, kind of like in Minecraft."
+- **The rule:** finding the way is part of the game. Any control that finds it for the player is a strategy leak,
+  and in a challenge it is cheating. Check every new control against this.
+- **Where it stands:** tap-to-run uses the engine's route finder (`G.goTo`), which finds the shortest way round
+  anything. Survivor's own tap handler (`data.js`, hold to walk) is what calls it, so the story can refuse or cut
+  a route without an engine change.
+- **Tom's decision (same day):** keep the woods dense, "a little bit of a maze aspect" is good. Keep the smart
+  route finder when exploring: "if i can have good controls for exploring the open world map, then i feel more
+  comfortable having players responsible for going out." So only one thing changes: **in a challenge, a tap walks
+  straight at the spot and stops at the first thing in the way.** Not built yet.
+- **Camp tools, like the show (Tom, same day). Wanted, NOT built.** "i kind of do want the punch mechanic to harvest
+  plants, and using a machete would be even better ... only one machete for the whole camp, just like in Survivor.
+  And the same thing with the pot and pan ... they would have little benefits with them. And of course, the flint.
+  And everything needs a little place to go, and you can build a little place to go out of bamboo. Bamboo should
+  be the primary construction element, meaning bamboo plants should be readily available around camp."
+  - One machete, one pot, one flint per tribe: shared, so who is holding it matters.
+  - Each has a place at camp, built from bamboo. Each gives a small benefit.
+  - **From the show (new era, checked 2026-12-01):** a tribe gets one pot, one machete, one flint and nothing else,
+    and it has to EARN them: the first challenge's winner gets them, the others do a "sweat or savvy" task at camp.
+    A tribe that loses the first immunity challenge loses its flint until it wins it back. No rice. A pan is not
+    part of the kit. Tom to say whether the game follows this.
+  - **Bamboo: there is none on the real set today.** The plant pass took it out. Claude said then that bamboo does
+    not grow wild on these dry islands: that was Claude's guess, NOT from a source, and Tom pushed back ("i swear i see
+    them use bamboo"). He is right about the show: shelters there are a bamboo frame with a palm-frond roof. What is
+    not confirmed is whether the bamboo at the Mamanuca camps grows there or is put there for the cast. Either way
+    the game needs bamboo stands round each camp. To do.
+- **Building (Tom, 2026-12-01). Wanted; only the bamboo is built.** "i definitely want there to be an aspect of
+  building, and i think bamboo is the most logical thing, so bamboo would be for the structure and then there could
+  be bamboo and there could also be palm leaves for roofing and bedding ... and also gathering stone. stone could
+  be used to make a little fire pit."
+  - **Built:** five bamboo stands round every camp, set back from its beach (`tools/survivor_set_chart.js`, drawn
+    into `set_chart.js`). Where they stand is our call.
+  - **Claude's proposal for the system, from the research (`SET_RESEARCH.md`, 17). Tom to decide:**
+    1. Five things to gather: bamboo, palm fronds, stone, firewood, food (coconut, fish, crab, cassava).
+    2. The machete cuts bamboo and fronds and opens coconuts. One a tribe: whoever holds it is the one who can cut.
+    3. Things built at camp, each from a few gathered things: a **shelter** (bamboo frame, then a frond roof, then
+       a bamboo bed with frond bedding), a **fire pit** (stone), a **tool rack** (bamboo: where the machete, pot and
+       flint live when nobody holds them).
+    4. The flint lights the fire pit; the pot on the fire cooks. Cassava must be cooked.
+    5. Everything a player gathers or builds is counted for the host. That count is what the gathering challenges use.
+  - Open: what the "little benefits" are; whether tools are earned in an opening challenge as on the show.
+  - **A lost tool comes home (Tom, 2026-12-01).** "if a team or a tribe has earned their machete and they have it and
+    somebody goes and launches off in the middle of the map and drops it, i want [it] to eventually spawn back at
+    camp and its location because that's just a little too much friction. i'm not trying to make this like
+    Minecraft where it's so punishing." So: a shared tool left lying away from camp goes back to its place at camp
+    after a while. Nothing a tribe has earned can be lost for good by carelessness.
+  - Claude's flag, same spirit: players are not all on at once. If the one holding the machete logs off, the tribe
+    is stuck without it. Proposal: a tool also goes back to its place when its holder leaves the game. Tom to decide.
+- **Breaking plants (earlier note):** wanted as an idea, not decided. It would not fix a maze by itself (a player could punch
+  through the maze wall), so a maze needs walls that cannot be broken. It fits the gathering challenges (chopping
+  gives firewood). It is a bigger build: every broken plant must be saved and shown to every player.
+- **Gathering counts (Tom, same day):** the host ends up with who gathered what, through whatever container the
+  tribe puts things in. Tribe-mates do not see each other's counts by default; a tribe bulletin board is a maybe.
+  Tribes start as three of six, as in the show's new era (already how the game starts).
+
 **Player zoom: asked for, NOT built (needs the engine).** Tom: "i want the player to be able to zoom ... a bit more
 view ... limited ... standard pinch to zoom". The engine draws exactly 10 by 9 tiles on a 160 by 144 screen
 (`src/engine_draw.js`, `src/core.js`). Showing more ground crisply needs a bigger screen in the engine: a shared
@@ -1560,6 +1621,11 @@ works as a piece by itself.
   full-size study maps are in the set archive. Branch `tom/survivor-map-fix`.
 - 2026-12-01: **Tom: plants need not be native.** Invasive and other common non-native plants are allowed where they
   really grow (this replaces "only plants native to Fiji"). Leucaena stays.
+- 2026-12-01: **Tom: building.** Bamboo for structure, palm leaves for roof and bedding, stone for a fire pit; one
+  machete, pot and flint a tribe as on the show. Bamboo stands round every camp built; in a challenge a tap walks
+  straight (built). The rest is a proposal. Research: `SET_RESEARCH.md` section 17.
+- 2026-12-01: **Tom: the game must not solve the island for the player.** Tap-to-run finding its way round a wall is
+  cheating in a maze challenge. A standing rule for every control. Proposal written; breaking plants floated.
 - 2026-12-01: **Tom: the host's map screen is for the map.** Hiding idols comes forward; rules, schedule and games go
   behind a menu button; the sheet need not stay. Written up, not built.
 - 2026-12-01: **Tom, clarifying camp work:** it is a challenge the host sets on the fly (fish today, coconuts or
