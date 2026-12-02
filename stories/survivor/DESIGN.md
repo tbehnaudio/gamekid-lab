@@ -428,6 +428,71 @@ and the lake have no real counterpart on the set.
 
 **Saves:** a game saved on the test island does not carry over. The real set starts fresh.
 
+### The map, cleaned (Tom, 2026-12-01)
+
+**Tom, after walking it:** the map needs to be fixed. A lot of nonsense bush placement. A lot of blocked-out
+nonsense left over from blocking things out and building boundaries and barriers.
+
+**What was wrong, and what was done:**
+- **Zones were painted onto the ground** as blocks: solid jungle for a camera camp, a square of meadow for Tribal
+  Council, sand for a pad, a grid of bare lanes for base camp and the villages (their houses never fitted), a ring
+  of stones at each gate. **A zone now only gives a place its name.** The ground under it is the island's own.
+  Kept: the airstrip is bare ground, the sandbank is land in the sea. (A camp was kept as open lowland at first;
+  that was the last of the giant blocks and went the same day: see the next section.)
+- **Trails were six tiles wide and stair-stepped**, because a square of the chart is six tiles. Trails and piers
+  now go to the game as lines and are laid as footpaths: a trail two tiles wide, a pier three, out over the water.
+- **Single trees and bushes were sprinkled evenly** over all the grass. On the real set they first stood in groves
+  with open ground between; now they stand where they really are (next section). (The old test island is unchanged.)
+
+**Not built:** the sets themselves (Tribal Council, the pads, the Sanctuary), the buildings of base camp and the
+villages, fences, gates and signs. Until they are drawn those places are open ground with a name.
+
+### The ground is the real ground (Tom, 2026-12-01)
+
+**Tom:** "I'd rather you actually use the topography and the zoning of the types of plants and the actual trails
+and everything, and not have those giant grids or whatever. Do as much research as you can on the actual plant
+placement and topography."
+
+**What that means in the game:**
+- **Every square of country is what really grows there.** `set_cover.json` (base truth, made by
+  `tools/survivor_set/cover.py` from satellite pictures) says forest, scrub, green grass, dry grass, rock, sand or
+  built for every 6 metres of every island. The chart is drawn from it. The hand-written rules ("Tavua: forest in
+  the south") are gone.
+- **Nothing is sprinkled by chance over an island.** Trees stand where the picture shows trees. Open grass is
+  open. The groves of the first clean-up are gone too: they were still invented. Dice only choose which tile inside
+  a wood holds a trunk.
+- **A wood can always be walked through**, slowly. It is thin at its edge and close inside. The trails are the
+  quick way.
+- **Along the back of a beach** the trees are coconut palms and pandanus (the coastal strand).
+- **The giant blocks were the camps.** A camp zone used to repaint its whole area as lawn. It no longer does: a
+  zone only names a place. Kept: the airstrip is bare ground and the sandbank is land in the sea.
+- **Rock faces** are where the height data says the open ground is steeper than 33 degrees.
+- **Trails** are unchanged: the 43 real ones and our 16 made ones, as thin footpaths.
+- **One source:** the cover is defined once, in `set_cover.json`. What the plants are, the sources and how far to
+  trust the reading: `SET_RESEARCH.md`, section 16.
+
+**A level of simplifying (Tom, 2026-12-01: "can you do a level of simplifying?").** The picture is read dot by
+dot, which is truer than a game map wants. So the game's copy is cleaned: each square takes the commonest cover
+within two squares of it, and any wood, clearing or rock patch under 36 squares is folded into what surrounds it.
+Both numbers are in `set_scale.json` under `cover` (0 and 0 gives the raw reading back). The base truth is not
+touched. The tree in scrub is now the casuarina, because broken dry forest becomes casuarina savanna
+(`SET_RESEARCH.md`, 16).
+
+**Softer shapes (Tom, 2026-12-01):** "i like that its a bit crisper like a minecraft world ... id like for the shape
+to be a little softer ... and no HARD lines per se except for the actual bounds of the rooms aka the areas."
+A tile now weighs the nine chart squares round it and takes the heaviest kind, so the edge of a wood runs as a
+curve, not in 6-tile stair steps. Shapes are not moved. The only ruled lines left are meant to be the bounds of the
+areas (the zones); **those bounds are not drawn yet**, so today there are none.
+
+**The study at full size (Tom: "also for the study to the full size island").** `tools/survivor_set/cover_study.py`
+draws each island at real size (1 tile = 1 metre) from the base truth: cover, height lines every 20 m, real trails,
+hectares of each cover and how it sits on the slope. The maps are in the set archive (`cover/`). What it found is in
+`SET_RESEARCH.md`, section 16.
+
+**Not done:** hills are still not drawn as height in top-down (the proposal below is still only a proposal). The
+isometric test does not read the cover yet. The camp clearings and the sets are still not drawn. The pictures the
+cover is read from are not in the repo (they are Esri's); they are in the set archive on Tom's Mac.
+
 ### Hills in top-down: a proposal, NOT built *(Claude's; Tom to decide)*
 
 The scaled world knows how high every tile is. Top-down shows none of it. Three ways to show it without touching
@@ -1412,3 +1477,13 @@ works as a piece by itself.
   sources under "The order of steps"); calls are sound only; Tribal Council with the voting booth, a parchment
   written by finger, and the votes read in suspense order. Claude's two proposals built: pick the name from a
   list as well, and stop reading when the result is certain. Flagged: ties have no revote yet.
+- 2026-12-01: **Tom: the map needs to be fixed** (nonsense bushes, blocked-out leftovers). Zones no longer repaint
+  the ground; trails and piers are thin footpaths laid from lines; plants on the real set stand in groves. See
+  "The map, cleaned". Branch `tom/survivor-map-fix`.
+- 2026-12-01: **Tom: use the real topography and the real plant zones, not giant grids.** The country of every
+  island now comes from `set_cover.json`, read off satellite pictures; rock faces from the height data. No plants
+  are sprinkled by chance; camps no longer repaint their ground. See "The ground is the real ground" and
+  `SET_RESEARCH.md` section 16. Branch `tom/survivor-map-fix`.
+- 2026-12-01: **Tom: a level of simplifying, a deeper research pass, and the study at full size.** The game's cover
+  is smoothed and small patches folded away (numbers in `set_scale.json`, `cover`); scrub trees are casuarinas;
+  full-size study maps are in the set archive. Branch `tom/survivor-map-fix`.

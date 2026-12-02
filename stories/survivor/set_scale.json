@@ -33,6 +33,12 @@
   "camp_clearing_tiles": 24
  },
 
+ "cover": {
+  "READ ME": "How far the real plant cover (set_cover.json) is SIMPLIFIED for the game. smooth_squares: each square of the chart takes the commonest cover within this many squares of it, so ragged edges become clean ones (0 = as read off the picture). min_patch_squares: a wood, a clearing or a rock patch smaller than this many squares is folded into what surrounds it (0 = keep every speck). One square is 6 tiles. The base truth is not touched: this only changes what the game draws.",
+  "smooth_squares": 2,
+  "min_patch_squares": 36
+ },
+
  "hills": {
   "READ ME": "smooth_tiles: how far each bump is blurred, in tiles (more = rounder hills). climb: the steepest a trail may be (0.4 = four tiles up for every ten along). One step up is half a tile high.",
   "smooth_tiles": 5,

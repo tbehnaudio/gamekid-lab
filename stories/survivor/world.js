@@ -46,7 +46,7 @@
     const a = kinds.includes(sq(x0, y0)) ? 1 : 0, b = kinds.includes(sq(x0 + 1, y0)) ? 1 : 0, c = kinds.includes(sq(x0, y0 + 1)) ? 1 : 0, d = kinds.includes(sq(x0 + 1, y0 + 1)) ? 1 : 0;
     return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
   }
-  const LAND = '.jdhulrwvfakx', ROAD = 'rvkx';
+  const LAND = '.jdhulrwvfakxco', ROAD = 'rvkx';       // c scrub and o dry grass: the real set only
   const isRoad = (cx, cy) => ROAD.includes(sq(cx, cy)), isRiver = (cx, cy) => sq(cx, cy) === 'u' || MOUTH.has(cx + cy * 1000);
   const MOUTH = new Set();                        // the square of sea a river runs out into, so the river crosses the beach
   CHART.forEach((row, cy) => { for (let cx = 0; cx < CW; cx++) { if (row[cx] !== 'u') continue; let m = null; for (let j = -1; j <= 1 && !m; j++) for (let i = -1; i <= 1; i++) if (sq(cx + i, cy + j) === '~' && (!i || !j)) { m = cx + i + (cy + j) * 1000; break; } if (m != null) MOUTH.add(m); } });
@@ -75,15 +75,30 @@
   const riverDist = (gx, gy) => lineDist(gx, gy, isRiver, 44, 0.55);
   /* the kind of country a square belongs to: . open lowland, j rainforest, d dry grassland, h highlands. A square
      that holds a track, a river or a village takes the country of the squares round it. */
-  const BIOME = '.jdh', biomes = new Map();
+  const BIOME = '.jdhco', biomes = new Map();
   function biomeSq(cx, cy) {
     const c = sq(cx, cy); if (BIOME.includes(c)) return c; if (c === '~') return '.';
     const key = cx + cy * 1000; let b = biomes.get(key);
-    if (!b) { const n = { '.': 0, j: 0, d: 0, h: 0 }; for (let r = 1; r <= 3 && !b; r++) { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const q = sq(cx + i, cy + j); if (q !== '.' && BIOME.includes(q)) n[q]++; } b = Object.keys(n).sort((p, q) => n[q] - n[p])[0]; if (!n[b]) b = null; } b = b || '.'; biomes.set(key, b); }
+    if (!b) { const n = { '.': 0, j: 0, d: 0, h: 0, c: 0, o: 0 }; for (let r = 1; r <= 3 && !b; r++) { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const q = sq(cx + i, cy + j); if (q !== '.' && BIOME.includes(q)) n[q]++; } b = Object.keys(n).sort((p, q) => n[q] - n[p])[0]; if (!n[b]) b = null; } b = b || '.'; biomes.set(key, b); }
     return b;
   }
   /* ...and for a tile: the same, with the border between two kinds of country bent so it is never a straight line */
-  function biome(gx, gy) { return biomeSq(Math.floor(gx / K + (noise(gx / 29, gy / 29, 51) - 0.5) * 1.5), Math.floor(gy / K + (noise(gx / 29, gy / 29, 52) - 0.5) * 1.5)); }
+  /* THE REAL SET: soft edges (Tom, 2026-12-01: "id like for the shape to be a little softer ... no HARD lines").
+     A tile does not simply take its square's country, which would draw every wood in 6-tile stair steps. It weighs
+     the nine squares round it, nearest most, and takes the kind that weighs heaviest, so an edge runs as a curve.
+     A slow, small sway is added so no edge is ruled. Shapes are not moved: only their corners are rounded. */
+  const bell = t => { t = Math.abs(t); return t < 0.5 ? 0.75 - t * t : t < 1.5 ? 0.5 * (1.5 - t) * (1.5 - t) : 0; };
+  function softBiome(gx, gy) {
+    const u = (gx + 0.5) / K - 0.5, v = (gy + 0.5) / K - 0.5, cx = Math.round(u), cy = Math.round(v), w = {};
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+      const c = sq(cx + i, cy + j); if (!BIOME.includes(c)) continue;
+      w[c] = (w[c] || 0) + bell(u - cx - i) * bell(v - cy - j);
+    }
+    let best = null, top = 0;
+    for (const c in w) { const q = w[c] + (noise(gx / 13, gy / 13, 70 + BIOME.indexOf(c) * 3) - 0.5) * 0.16; if (q > top) { top = q; best = c; } }
+    return best || biomeSq(Math.floor(gx / K), Math.floor(gy / K));
+  }
+  function biome(gx, gy) { return SET ? softBiome(gx, gy) : biomeSq(Math.floor(gx / K + (noise(gx / 29, gy / 29, 51) - 0.5) * 1.5), Math.floor(gy / K + (noise(gx / 29, gy / 29, 52) - 0.5) * 1.5)); }
 
   /* ---------------- the one place the hand-made rooms and the big island meet ---------------- */
   /* West along the hand-made beach you come out on the island's south shore, at a signpost. */
@@ -122,11 +137,42 @@
   const isGate = (gx, gy) => (gx === GATE.x + 2) && (gy === GATE.y || gy === GATE.y + 1);
 
   /* ---------------- what is at any tile of the island ---------------- */
-  const MARK = new Map(); if (SET && SET.marks) SET.marks.forEach(m => MARK.set(m[0] + m[1] * 65536, m[2]));   // things placed by hand on the real set (set_handmade.json): rocks, a crag, a ledge
+  const MARK = new Map(), PIER = new Set(); if (SET && SET.marks) SET.marks.forEach(m => MARK.set(m[0] + m[1] * 65536, m[2]));
+  /* trails and piers of the real set come as lines (set_chart.js) and are laid here as footpaths: a trail two tiles wide, a pier three, out over the water */
+  function lay(line, wide, put) { for (let n = 0; n < line.length - 1; n++) { const a = line[n], b = line[n + 1], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.max(1, Math.ceil(Math.hypot(dx, dy) * 2)), across = Math.abs(dx) >= Math.abs(dy) ? [0, 1] : [1, 0];
+    for (let k = 0; k <= len; k++) { const x = Math.round(a[0] + dx * k / len), y = Math.round(a[1] + dy * k / len); for (let w = 0; w < wide; w++) put(x + across[0] * (w - (wide >> 1)), y + across[1] * (w - (wide >> 1))); } } }
+  if (SET && SET.trails) SET.trails.forEach(t => lay(t, 2, (x, y) => { const k = x + y * 65536; if (!MARK.has(k)) MARK.set(k, 'p'); }));
+  if (SET && SET.piers) SET.piers.forEach(t => lay(t, 3, (x, y) => PIER.add(x + y * 65536)));   // things placed by hand on the real set (set_handmade.json): rocks, a crag, a ledge
   function ground(gx, gy) {
     const sp = special(gx, gy); if (sp) return sp;
+    if (PIER.size && PIER.has(gx + gy * 65536)) return 'p';      // a pier stands over the water
     const g = ground0(gx, gy), m = MARK.size ? MARK.get(gx + gy * 65536) : null;
     return (m && !'WKLR'.includes(g)) ? m : g;
+  }
+  /* THE REAL SET: what stands on a tile of country. The chart says what really grows in each square (set_cover.json,
+     read off satellite pictures), so nothing is sprinkled by chance over the whole island any more (Tom, 2026-12-01:
+     "use the topography and the zoning of the types of plants"). Trees stand where the picture shows trees, and
+     open grass is open. The only dice left decide WHICH tile inside a wood holds a trunk.
+       j forest: dry forest and thicket. Thin at its edge, close inside, always with a way through on foot.
+       c scrub: bushes and a few casuarinas with grass between.     d green grass.     o dry grass (talasiga): reeds.
+       h bare rock: worn ground and boulders.                  . open lowland: grass.
+     Along the back of a beach the trees are coconut palms and pandanus (the coastal strand). */
+  const woody = (cx, cy) => { const c = sq(cx, cy); return c === 'j' ? 1 : c === 'c' ? 0.4 : 0; };
+  function setPlant(gx, gy, land, h) {
+    const b = biome(gx, gy), strand = land < 0.9 && landAmount(gx, gy) < 0.97;      // truly near the sea, not a dip in the dice
+    if (b === 'j') {
+      const cx = Math.floor(gx / K), cy = Math.floor(gy / K);
+      const deep = (woody(cx - 2, cy) + woody(cx + 2, cy) + woody(cx, cy - 2) + woody(cx, cy + 2)) / 4;      // 0 at the wood's edge, 1 well inside
+      const tree = 0.18 + 0.12 * deep;
+      if (h < tree) return strand ? (h < tree * 0.7 ? 'P' : 'V') : 't';
+      if (h < tree + 0.03) return 'A';
+      if (h < tree + 0.055) return 'b';
+      return 'g';
+    }
+    if (b === 'c') return h < 0.045 ? (strand ? 'P' : 'N') : h < 0.13 ? 'b' : h < 0.2 ? 'G' : 'g';      // the tree of burnt, broken country is the casuarina (SET_RESEARCH.md, 16)
+    if (b === 'o') return 'G';
+    if (b === 'h') return h < 0.2 ? 'r' : h < 0.26 ? 'G' : 'p';
+    return 'g';
   }
   function ground0(gx, gy) {
     const land = shoreValue(gx, gy);
@@ -167,35 +213,37 @@
     if (delta > 0.5) { const pond = noise(gx / 5, gy / 5, 3); return (pond > 0.7 && track > 3) ? 'w' : (pond > 0.62 && track > 3 && h < 0.6) ? 'D' : (h < 0.05 ? 'b' : 'q'); }   // the delta: marsh, ponds, mangroves at their edges
     if (amount(gx, gy, 'f') > 0.5) return h < 0.03 ? 'b' : 'y';
     const thick = noise(gx / 8, gy / 8, 4) + (noise(gx / 3, gy / 3, 5) - 0.5) * 0.2, clump = noise(gx / 10, gy / 10, 6);
+    if (SET) return setPlant(gx, gy, land, h);
+    const hp = h;
     switch (biome(gx, gy)) {
       case 'd':                                   // the dry west (talasiga, "sunburnt land"): open grass, wide stands of reed, casuarinas alone and in groves
-        if (track > 3 && noise(gx / 6, gy / 6, 32) > 0.8 && h < 0.3) return 'N';
-        if (h < 0.018) return 'N';
-        if (h < 0.03) return 'b';
+        if (track > 3 && noise(gx / 6, gy / 6, 32) > 0.8 && hp < 0.3) return 'N';
+        if (hp < 0.018) return 'N';
+        if (hp < 0.03) return 'b';
         return (noise(gx / 9, gy / 9, 31) + (noise(gx / 3, gy / 3, 35) - 0.5) * 0.25 > 0.55 && h < 0.8) ? 'G' : 'g';
       case 'h': {                                 // the highlands: ridges of bare rock with ways through, forest in the folds, tree ferns
         const ridge = Math.abs(noise(gx / 13, gy / 13, 33) - 0.5);
         if (track > 3 && ridge < 0.036 && noise(gx / 5, gy / 5, 34) < 0.68) return 'C';
         if (track > 3 && thick > 0.7) return '#';
-        if (h < 0.07) return 't';
-        if (h < 0.12) return 'A';
-        if (h < 0.14) return 'b';
-        if (h < 0.4 && clump > 0.76) return 'm';
+        if (hp < 0.07) return 't';
+        if (hp < 0.12) return 'A';
+        if (hp < 0.14) return 'b';
+        if (hp < 0.4 && clump > 0.76) return 'm';
         return 'g';
       }
       case 'j':                                   // the wet east: rainforest. Thick jungle in great masses, glades between, bamboo and tree ferns
         if (track > 3 && thick > 0.57) return '#';
-        if (h < 0.09) return 't';
-        if (h < 0.135) return 'A';
-        if (h < 0.165) return 'b';
-        if (h < 0.5 && clump > 0.7) return 'm';
+        if (hp < 0.09) return 't';
+        if (hp < 0.135) return 'A';
+        if (hp < 0.165) return 'b';
+        if (hp < 0.5 && clump > 0.7) return 'm';
         return 'g';
       default:                                    // the open lowland round the coast
         if (track > 3 && thick > 0.68) return '#';
-        if (h < 0.06) return 't';
-        if (h < 0.10) return 'b';
-        if (h < 0.118) return 'A';
-        if (h < 0.4 && clump > 0.78) return 'm';
+        if (hp < 0.06) return 't';
+        if (hp < 0.10) return 'b';
+        if (hp < 0.118) return 'A';
+        if (hp < 0.4 && clump > 0.78) return 'm';
         return 'g';
     }
   }

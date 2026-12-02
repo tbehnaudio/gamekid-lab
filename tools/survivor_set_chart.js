@@ -23,22 +23,78 @@ const land = Array.from({ length: CH }, () => new Array(CW).fill(null));
 isl.forEach(I => { for (let cy = Math.floor(I.b[1] / K); cy <= Math.ceil(I.b[3] / K); cy++) for (let cx = Math.floor(I.b[0] / K); cx <= Math.ceil(I.b[2] / K); cx++) { const [x, y] = mid(cx, cy); if (cy >= 0 && cx >= 0 && cy < CH && cx < CW && inside(I.p, x, y)) land[cy][cx] = I.k; } });
 const deep = (cx, cy, r) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (!(land[cy + j] && land[cy + j][cx + i])) return false; return true; };
 
-/* 2. the country inside each island, in broad strokes from the satellite pictures (SET_RESEARCH.md) */
-/* the real place under a square: back through the island's frame (its game middle, its real middle, its size) */
-let FR = null;
-const lon = cx => W.base_origin[0] + (FR.base_centre[0] + (cx * K + K / 2 - FR.game_centre[0]) / FR.size) / 106100, lat = cy => W.base_origin[1] - (FR.base_centre[1] + (cy * K + K / 2 - FR.game_centre[1]) / FR.size) / 110600;
+/* 2. the country inside each island: what really grows there. Read from set_cover.json (base truth, made by
+   tools/survivor_set/cover.py from satellite pictures) and the real slope of the ground (set_heights.json).
+   Nothing here is invented: a square of forest on the chart is forest on the island. */
+const COVER = JSON.parse(fs.readFileSync(path.join(DIR, 'set_cover.json'), 'utf8'));
+const HEIGHTS = JSON.parse(fs.readFileSync(path.join(DIR, 'set_heights.json'), 'utf8'));
+const openRows = rows => rows.map(r => r.replace(/(\D)(\d+)/g, (m, c, n) => c.repeat(+n)));
+Object.values(COVER.islands).forEach(c => { c.rows = openRows(c.rows); });
+/* the real place under a game tile: back through the island's frame (its game middle, its real middle, its size) */
+const real = (k, x, y) => { const F = W.islands[k].frame; return [F.base_centre[0] + (x - F.game_centre[0]) / F.size, F.base_centre[1] + (y - F.game_centre[1]) / F.size]; };
+const coverAt = (k, bx, by) => { const c = COVER.islands[k], i = Math.floor((bx - c.x0) / COVER.cell), j = Math.floor((by - c.y0) / COVER.cell); return (c.rows[j] && c.rows[j][i]) || '-'; };
+const heightAt = (k, bx, by) => { const h = HEIGHTS.islands[k], i = Math.floor((bx - h.x0) / HEIGHTS.cell), j = Math.floor((by - h.y0) / HEIGHTS.cell); return (h.rows[j] && h.rows[j][i]) || 0; };
+const slope = (k, bx, by) => { const d = HEIGHTS.cell; return Math.atan(Math.hypot(heightAt(k, bx + d, by) - heightAt(k, bx - d, by), heightAt(k, bx, by + d) - heightAt(k, bx, by - d)) / (2 * d)) * 180 / Math.PI; };
+/* cover letter to chart letter:  forest j   scrub c   green grass d   dry grass o   rock h   sand a   built or unknown . */
+const AS = { F: 'j', S: 'c', G: 'd', D: 'o', R: 'h', A: 'a', U: '.', '-': null };
+const CRAG = 33;                                         // degrees: ground this steep, if it is not under trees, is a rock face
 function country(k, cx, cy) {
-  FR = W.islands[k].frame;
-  const far = deep(cx, cy, 6), very = deep(cx, cy, 14);
-  if (k === 'tavua') return !far ? '.' : (lat(cy) < -17.6175 && lon(cx) < 177.0965) ? 'j' : 'd';        // forest in the south, grass hills north and east
-  if (k === 'mana') return lon(cx) > 177.1087 ? (far ? 'd' : '.') : '.';                                  // the open grass of the east end
-  if (k === 'monu' || k === 'monuriki') return very ? 'h' : far ? 'j' : '.';                              // steep forest, rock on top
-  if (k === 'yadua') return far ? 'h' : 'd';
-  return far ? 'd' : '.';                                                                                // Yanuya: grass
+  const n = {}; let best = null;
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) {            // nine looks inside the square; the commonest wins
+    const [bx, by] = real(k, (cx + (i + 0.5) / 3) * K, (cy + (j + 0.5) / 3) * K), c = AS[coverAt(k, bx, by)];
+    if (c) { n[c] = (n[c] || 0) + 1; if (!best || n[c] > n[best]) best = c; }
+  }
+  const [bx, by] = real(k, cx * K + K / 2, cy * K + K / 2);
+  if (best !== 'j' && best !== 'a' && slope(k, bx, by) >= CRAG) return 'h';
+  return best || '.';                                                   // the shoreline in the game runs a hair outside the picture's: open ground
+}
+/* 2b. SIMPLIFY (set_scale.json, cover): the picture is read dot by dot, which is truer than a game map wants. First
+   every square takes the commonest cover near it; then any patch too small to matter is folded into its surroundings.
+   Sand keeps its place (it is the shore). The numbers are OUR CALL and live in the scale file. */
+const SIMPLE = W.scale.cover || { smooth_squares: 0, min_patch_squares: 0 };
+let CTRY = land.map((row, cy) => row.map((k, cx) => k ? country(k, cx, cy) : null));
+const RAW = CTRY.map(r => r.slice());
+if (SIMPLE.smooth_squares > 0) {
+  const r = SIMPLE.smooth_squares, next = CTRY.map(q => q.slice());
+  for (let cy = 0; cy < CH; cy++) for (let cx = 0; cx < CW; cx++) {
+    const me = CTRY[cy][cx]; if (!me || me === 'a') continue;
+    const n = {}; let best = me, top = 0;
+    for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
+      if (i * i + j * j > r * r + 1) continue;
+      const c = CTRY[cy + j] && CTRY[cy + j][cx + i]; if (!c || c === 'a' || land[cy + j][cx + i] !== land[cy][cx]) continue;
+      n[c] = (n[c] || 0) + (i || j ? 1 : 1.5); if (n[c] > top) { top = n[c]; best = c; }
+    }
+    next[cy][cx] = best;
+  }
+  CTRY = next;
+}
+if (SIMPLE.min_patch_squares > 0) {
+  for (let pass = 0; pass < 4; pass++) {
+    const seen = CTRY.map(q => q.map(() => false)); let folded = 0;
+    for (let cy = 0; cy < CH; cy++) for (let cx = 0; cx < CW; cx++) {
+      const me = CTRY[cy][cx]; if (!me || me === 'a' || seen[cy][cx]) continue;
+      const patch = [[cx, cy]], round = {}; seen[cy][cx] = true;
+      for (let q = 0; q < patch.length; q++) {
+        const [x, y] = patch[q];
+        for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const c = CTRY[y + j] && CTRY[y + j][x + i]; if (!c) continue;
+          if (c === me && land[y + j][x + i] === land[cy][cx]) { if (!seen[y + j][x + i]) { seen[y + j][x + i] = true; patch.push([x + i, y + j]); } }
+          else if (c !== 'a') round[c] = (round[c] || 0) + 1;
+        }
+      }
+      const to = Object.keys(round).sort((p, q) => round[q] - round[p])[0];
+      if (patch.length < SIMPLE.min_patch_squares && to) { patch.forEach(([x, y]) => { CTRY[y][x] = to; }); folded++; }
+    }
+    if (!folded) break;
+  }
 }
 /* 3. the zones: the smallest one a square sits in names it and sets its ground */
-const GROUND = { camp: '.', crew: 'j', landing: 'r', tribal: 'f', reward: 'f', arena: 'a', twist: null, marooning: null, base: 'v', local: 'v', wild: 'j', guard: 'x', closed: null };
-const PLAIN = { mana_field: 'd', mana_beach: null, mana_reef: null, mana_hill: 'h', mana_north: 'd', mana_mountain: 'h', mana_beach_nw: null, sandbank: 'a', yadua: null, tavua_s_clearing: 'd' };
+/* A zone gives a square its NAME. It does not repaint the ground (Tom, 2026-12-01: the blocked-out fills read as
+   nonsense on the map, and a camp painted as one big block of lawn was the worst of them). The sets themselves are not
+   drawn yet; until they are, the ground under them is the island's own. Two exceptions: the airstrip is bare ground,
+   and the sandbank is land in the sea. */
+const GROUND = {};
+const PLAIN = { mana_airstrip: 'a', sandbank: 'a' };
 const zs = W.zones.map(z => Object.assign({}, z, { b: box(z.shape), a: area(z.shape) })).sort((p, q) => p.a - q.a);
 const CODE = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ', names = {};
 /* the name shown as you walk in: short enough for the screen (24 letters) */
@@ -54,25 +110,24 @@ const chart = [], zone = [];
 for (let cy = 0; cy < CH; cy++) {
   let row = '', zr = '';
   for (let cx = 0; cx < CW; cx++) {
-    const [x, y] = mid(cx, cy), k = land[cy][cx]; let c = k ? country(k, cx, cy) : '~', zc = '-';
+    const [x, y] = mid(cx, cy), k = land[cy][cx]; let c = k ? CTRY[cy][cx] : '~', zc = '-';
     for (const z of zs) {
       if (x < z.b[0] || y < z.b[1] || x > z.b[2] || y > z.b[3] || !inside(z.shape, x, y)) continue;
       zc = codeOf[z.id];
       const g = z.id in PLAIN ? PLAIN[z.id] : GROUND[z.kind];
-      if (g && (k || z.kind === 'landing' || z.id === 'sandbank')) c = g;          // a pier and the sandbank stand in the sea
+      if (g && (k || z.id === 'sandbank')) c = g;                                  // the sandbank stands in the sea
       break;
     }
     row += c; zr += zc;
   }
   chart.push(row); zone.push(zr);
 }
-/* trails, real and ours: a track through whatever country they cross (and the one real jetty, out over the water) */
-const put = (cx, cy) => { if (cy < 0 || cx < 0 || cy >= CH || cx >= CW) return; const c = chart[cy][cx]; if ('.jdh~'.includes(c) && (c !== '~' || land_near(cx, cy))) chart[cy] = chart[cy].slice(0, cx) + 'T' + chart[cy].slice(cx + 1); };
-const land_near = (cx, cy) => { for (let j = -8; j <= 8; j++) for (let i = -8; i <= 8; i++) if (land[cy + j] && land[cy + j][cx + i]) return true; return false; };
-W.trails.forEach(t => { for (let n = 0; n < t.points.length - 1; n++) { const a = t.points[n], b = t.points[n + 1], steps = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (K / 3))); for (let s = 0; s <= steps; s++) put(Math.floor((a[0] + (b[0] - a[0]) * s / steps) / K), Math.floor((a[1] + (b[1] - a[1]) * s / steps) / K)); } });
-/* a pier is one square wide on the map; here it is three, so it stands clear of the water */
-for (let cy = 1; cy < CH - 1; cy++) { let row = chart[cy]; for (let cx = 1; cx < CW - 1; cx++) if (row[cx] === '~' && (chart[cy - 1][cx] === 'r' || chart[cy + 1][cx] === 'r' || row[cx - 1] === 'r' || row[cx + 1] === 'r')) row = row.slice(0, cx) + 'R' + row.slice(cx + 1); chart[cy] = row; }
-for (let cy = 0; cy < CH; cy++) chart[cy] = chart[cy].replace(/[RT]/g, 'r');
+/* trails and piers are not squares of the chart: a square is several tiles wide, far too fat for a footpath. They go to the
+   game as lines, and world.js lays them two and three tiles wide. */
+const round = p => p.map(q => [Math.round(q[0]), Math.round(q[1])]);
+const TRAILS = W.trails.map(t => round(t.points));
+const far = sh => { let best = [sh[0], sh[1]], d = 0; for (let i = 0; i < sh.length; i++) for (let j = i + 1; j < sh.length; j++) { const q = Math.hypot(sh[i][0] - sh[j][0], sh[i][1] - sh[j][1]); if (q > d) { d = q; best = [sh[i], sh[j]]; } } return best; };
+const PIERS = W.zones.filter(z => z.kind === 'landing' && z.tiles && z.on_land < 0.6).map(z => round(far(z.shape)));     // a pier is the long line of its landing zone
 const rle = s => s.replace(/(.)\1*/g, (m, c) => c + m.length);
 /* where the boat sets you down on each beach: a spot a little inland, and which way the sea is */
 const BOAT = W.boat.map(b => ({ name: b.name, x: b.x, y: b.y, dx: b.dx, dy: b.dy }));          // from the hand-made layer (set_handmade.json)
@@ -92,8 +147,9 @@ const out = `/* set_chart.js - STORY (Survivor). The chart of THE REAL SET: the 
    It is the world the game opens on. Open the page with ?set=0 for the old test island (island_chart.js).
    DO NOT EDIT BY HAND: it is drawn by tools/survivor_set_chart.js from set_game.json (run tools/survivor_set/rebuild_game.sh). Shorelines of Mana, Tavua,
    Yadua and Monu are from OpenStreetMap: (c) OpenStreetMap contributors.
-     ~ sea   . open lowland   j forest   d grassland   h rocky hill   a bare ground (a built pad, the airstrip, sand)
-     f a set (Tribal Council, the Sanctuary)   v buildings   r a pier or a trail   x a gate
+     ~ sea   . open lowland   j forest   c scrub   d green grass   o dry grass   h bare rock   a bare ground (a built pad, the airstrip, sand)
+   The country is REAL: read off satellite pictures and the height data (set_cover.json, set_heights.json).
+     (trails and piers are lines, not squares: see trails and piers below)
    zones: the same squares, one letter for the zone a square is in (- for none); names says what each letter is. */
 (function () {
   'use strict';
@@ -106,6 +162,8 @@ const out = `/* set_chart.js - STORY (Survivor). The chart of THE REAL SET: the 
     boat: ${JSON.stringify(BOAT)},
     isles: ${JSON.stringify(ISLES)},
     marks: ${JSON.stringify(MARKS)},
+    trails: ${JSON.stringify(TRAILS)},
+    piers: ${JSON.stringify(PIERS)},
     chart: () => open(CHART), zones: () => open(ZONES)
   };
   const CHART = ${JSON.stringify(chart.map(rle))};
