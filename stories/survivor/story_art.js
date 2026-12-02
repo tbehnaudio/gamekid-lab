@@ -229,6 +229,7 @@
     bamboo:  { name: 'BAMBOO', hold: false, icon: p => { p.rect(1, 0, 2, 8, MT); p.rect(4, 0, 2, 8, MT); p.rect(1, 3, 2, 1, EM); p.rect(4, 5, 2, 1, EM); p.px(6, 1, EM); } },
     /* the host's catalogue (Tom, 2026-12-02): food, comfort, gear. Pictures and names only for now: they can be hidden, found and carried. */
     fish:    { name: 'FISH', hold: false, icon: p => { p.rect(0, 3, 6, 2, IN); p.rect(1, 2, 4, 4, IN); p.rect(1, 3, 4, 2, SK); p.rect(2, 4, 2, 1, CR); p.px(1, 3, IN); p.rect(6, 3, 1, 2, IN); p.px(6, 2, IN); p.px(7, 1, IN); p.px(6, 5, IN); p.px(7, 6, IN); } },
+    grub:    { name: 'GRUB', hold: false, icon: p => { p.rect(1, 2, 6, 4, IN); p.rect(0, 3, 8, 2, IN); p.rect(1, 3, 6, 2, CR); p.rect(2, 2, 4, 1, CR); p.px(2, 3, BT); p.px(4, 3, BT); p.px(6, 3, BT); p.px(1, 4, WN); p.px(0, 3, WN); p.rect(2, 5, 4, 1, PE); } },
     snail:   { name: 'SNAIL', hold: false, icon: p => { p.rect(0, 6, 8, 2, IN); p.rect(1, 6, 6, 1, PE); p.px(0, 4, IN); p.px(0, 5, IN); p.disc(4, 3, 3, IN); p.disc(4, 3, 2, AM); p.px(4, 3, WN); p.px(3, 2, BT); } },
     cassava: { name: 'CASSAVA', hold: false, icon: p => { p.rect(0, 4, 4, 4, IN); p.rect(2, 2, 4, 4, IN); p.rect(4, 0, 4, 4, IN); p.rect(1, 5, 2, 2, WN); p.rect(3, 3, 2, 2, WN); p.rect(5, 1, 2, 2, WN); p.px(6, 1, CR); p.px(2, 5, PE); } },
     chicken: { name: 'CHICKEN', hold: false, icon: p => { p.disc(3, 3, 3, IN); p.disc(3, 3, 2, PE); p.px(2, 2, BT); p.px(3, 4, AM); p.rect(5, 5, 3, 3, IN); p.px(5, 5, CR); p.px(6, 6, CR); p.px(7, 6, CR); p.px(6, 7, CR); } },
@@ -244,7 +245,7 @@
   /* cooked food, and a coconut that has been opened: the same picture with a mark (two wisps of steam; the white of the nut) */
   const steamed = id => p => { G.items[id].icon(p); p.px(6, 0, CR); p.px(7, 1, CR); p.px(5, 1, CR); };
   G.defineItems({
-    fish_c: { name: 'COOKED FISH', hold: false, icon: steamed('fish') }, snail_c: { name: 'COOKED SNAIL', hold: false, icon: steamed('snail') },
+    fish_c: { name: 'COOKED FISH', hold: false, icon: steamed('fish') }, grub_c: { name: 'COOKED GRUB', hold: false, icon: steamed('grub') }, snail_c: { name: 'COOKED SNAIL', hold: false, icon: steamed('snail') },
     cassava_c: { name: 'COOKED CASSAVA', hold: false, icon: steamed('cassava') }, egg_c: { name: 'COOKED EGG', hold: false, icon: steamed('egg') },
     chicken_c: { name: 'COOKED CHICKEN', hold: false, icon: steamed('chicken') },
     coconut_o: { name: 'OPEN COCONUT', hold: false, icon: p => { p.disc(4, 4, 3, IN); p.disc(4, 4, 2, WN); p.rect(3, 3, 3, 2, CR); p.px(4, 5, CR); } }

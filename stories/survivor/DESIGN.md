@@ -2466,5 +2466,19 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
     steps count); batches with one clock set by the slowest thing; stop cooking takes it off the flame and the
     clock starts over; a hotter fire cooks faster (1, 1.5 and 2 times). Numbers: `FIRE` and `FOOD` in `data.js`.
   - **Which tribe a fire's score belongs to is not built:** the score is kept on the fire itself for now.
+  - **Grubs** (branch `tom/survivor-grubs`): every camp has 24 live rocks, the reachable ones nearest the middle
+    of the camp; each day 6 of them hide a grub, the same 6 for every player; a turned rock gives nothing more that
+    day. A rock outside a camp, or not live, is only a rock. A grub is food like a small fish: raw to low, cooked
+    (3 minutes) to full. Holding a whole coconut at a live rock asks: bash it, or turn the rock. A new season
+    unturns every rock. Numbers: `GRUB` in `data.js`. The day turns at the device's midnight until there is a
+    server. The host's map does not show the live rocks yet.
+  - **The spear game** (same branch): with the fishing spear in his hands he faces the sea and presses. The water
+    view; a fish shadow about every 60 to 120 seconds, a clock that runs whether he watches or not; up to three
+    throws, a beat for the spear to land, a hit ends the trip with one small fish, a miss scares the fish off. Tap
+    the water, or move the mark with the pad and press the button. Numbers: `FISH` in `data.js`. Until the boat
+    becomes a set piece, facing the sea without the spear still takes the boat.
+  - **Still to build from the voice decisions:** the rod and its odds; the raft; snail logs for two; the boat as a
+    set piece; bounds that hold players in; weather; the shelter, sleep points and the tarp; evening out palms
+    between camps; which tribe a fire's score belongs to.
   - **Put right on the way:** the page's new way of loading its scripts (the always-newest fix) had stopped the
     Dev Room's Story Editor finding Survivor's dialogue. The scripts are listed as plain tags again, so it does.
