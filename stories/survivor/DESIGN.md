@@ -2404,3 +2404,40 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - **Built today from this:** one switch for the red lines. The area he goes to from the Areas list is lit apart
     from the rest and used to stay on ("they all would turn on and off except one boundary that I had that I went
     to"). Now if any red is showing, the switch turns all of it off. Branch `tom/survivor-bounds-off`.
+- 2026-12-02: **Tom, by voice, part two. DECIDED, NOT BUILT. Numbers are starting numbers, to be tuned in play.**
+  - **At the edge of the bounds a player just stops.** No words. ("No, they should just stop.")
+  - **The boat is a set piece all season.** Players cannot take it. When the season ends the bounds come off and
+    free explore opens "for a day or two", then the server closes for maintenance and updates.
+  - **Fishing needs the gear, and the gear is won.** No fishing at all until the tribe earns it; the spear and the
+    line arrive together ("the spear is part of the fishing gear"). This follows the show (`SET_RESEARCH.md`).
+  - **Two ways to fish.** The spear is skill: a sure fish comes by about every 90 seconds and "if you're skilled you
+    can definitely get it". The rod is luck: "you cast the line and you have a probability of pulling a fish out",
+    and you may get nothing. The rod's odds are NOT SET yet.
+  - **Three sizes, and bigger is more food, never better food:** small counts as 1 fish, medium 2, big 3. Nobody
+    reaches the green without the host. Spear from the shore: small only. Rod from the shore: small or medium. Rod
+    from a raft: all three, and a big fish only ever comes from the raft ("the grand prize").
+  - **The spear game.** With the tribe's spear, face the shallows and press: the screen becomes a view out over the
+    water. A shadow comes by one at a time, not a crowd. Throw where it will be: the spear takes a beat to land.
+    Up to three throws; a hit ends the trip and you go back with that fish; three misses and you go back with
+    nothing. You can go straight back in. (Claude's, agreed as fine to build with: tap the water, or move a marker
+    with the pad and press A.)
+  - **MAYBE LATER, not now:** spear tips that break on a miss, and carving new tips from sticks with the machete.
+  - **A raft:** built by players and floated out; the place to fish for the big one. Each camp's bounds must hold
+    some water for it. Not designed further.
+  - **Food on land, the same pattern as fish ("catches").** A grub hides under a small rock: one person, 1 meal. A
+    snail hides under a log or rock that takes two people to lift: 2 meals, one each. Nothing bigger on land. This
+    replaces "snails are like MOBs" and "a cooked snail equals a cooked fish": a snail is now two.
+  - **Lean supply, the same in every camp:** 24 live rocks, 1 in 4 with a grub, and 3 snail logs with a sure snail.
+    A turned rock or log gives nothing more until the next day. That is 12 meals a day: two each for a tribe of 6
+    if they share and cook it all. ("But lean, we're going lean.") Lifting together waits on the server.
+  - **Weather is the host's hand:** sunny, rainy or stormy. A storm can destroy the shelter and put out the fire:
+    "his flavorful way of setting back a tribe." Only when the host sends one. What rain does: not said yet.
+  - **Sleep.** Logging off in your bed in the shelter pays half a point an hour, for at most 10 hours in a day,
+    however many times you go to bed. 5 points a day each. No shelter, no bed, no sleep points.
+  - **The fire stays at 1, 2 and 3 points an hour.** "Fire is an important part of Survivor, so if it's weighted a
+    little heavy, maybe that's fine." Held high it is worth about two players eating well.
+  - **The whole day, worked out (tribe of 6).** Before the gear: lazy and raw 96; cooking the 12 land meals with a
+    low fire 192; the same with a high fire 240. After the gear: 3 cooked meals each 193 food + 48 fire + 30 sleep
+    = 271 (71%, 18%, 11%); 8 meals each with a high fire about 355. Winning the gear is worth roughly 50 to 85 a
+    day. A chicken feast is about 50 more. A perfect spearer lands about 37 fish an hour.
+  - **Nothing counts as decided until Tom says so** (his correction, same day): guesses are called guesses.
