@@ -1857,6 +1857,10 @@ pure form. Contestants only get the limited console view."
   - The host's game keeps its own save, wears the host's look, and sees every castaway. Castaways see him.
   - A real bug in the game was found and fixed on the way: palms and screw pines standing on grass could not be
     used at all, by anyone.
+- **The order of the work (Tom, 2026-12-02):** "Real one server is later, when we hook up the server and Discord
+  functionality. Making the game have the power. And the fuel. We are just building the vehicle and the tools."
+  So for now: build the game and the host's tools so they are right on one device. The server and Discord are
+  the engine and the fuel, and they come after.
 - **Limits, plainly.** There is no real server yet, so "one game" is still two copies on one device that agree
   about people and about what the host has hidden, but not about loose things: a coconut the host shakes down
   lies in his copy, not in a castaway's. That goes away with the real server, not before. On a phone, two copies
@@ -2201,3 +2205,5 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   game"; not built. The zoom control was made small and dark.
 - 2026-12-02: **The host's sprite is a real player in the real game** (Tom: "one game. One server one map one
   host."). The map is its camera and controls; the copied Use is gone. Branch `tom/survivor-host-real-game`.
+- 2026-12-02: **Tom: the server and Discord come later; now we build the vehicle and the tools.** The two copies on
+  one device are accepted until then.
