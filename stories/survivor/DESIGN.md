@@ -1564,6 +1564,9 @@ file, this section wins and the older line is named.
   in a straight line to empty (his sketch: full to empty in 2 hours). **The fuller the belly, the faster your score
   builds; an empty belly builds nothing.** "Keeping the stomach filled before it goes down is how you maximize the
   mechanic." So the score is how full you were, added up over time. Not built.
+  - **Tom, 2026-12-02: "Staying topped up should be kinda hard tho."** Being fed a bit is easy; being full all the
+    time takes work. *(Claude's suggestion, not decided: the top of the belly drains fast and the bottom drains
+    slowly, and food near camp runs out so a full tribe has to range further.)*
   - *(Claude's notes, for Tom to decide.)* Eating early tops the belly up, never past full, so nobody can eat ten
     coconuts for ten times the score. Each food adds its own amount (coconut a little, fish more, chicken and eggs
     most), which is the "foods have different values" line above. Two real hours may be short for people with
