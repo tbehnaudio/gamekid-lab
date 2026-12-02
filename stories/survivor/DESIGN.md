@@ -575,6 +575,13 @@ actually break plants ... punch plants down, kind of like in Minecraft."
     4. The flint lights the fire pit; the pot on the fire cooks. Cassava must be cooked.
     5. Everything a player gathers or builds is counted for the host. That count is what the gathering challenges use.
   - Open: what the "little benefits" are; whether tools are earned in an opening challenge as on the show.
+  - **A lost tool comes home (Tom, 2026-12-01).** "if a team or a tribe has earned their machete and they have it and
+    somebody goes and launches off in the middle of the map and drops it, i want [it] to eventually spawn back at
+    camp and its location because that's just a little too much friction. i'm not trying to make this like
+    Minecraft where it's so punishing." So: a shared tool left lying away from camp goes back to its place at camp
+    after a while. Nothing a tribe has earned can be lost for good by carelessness.
+  - Claude's flag, same spirit: players are not all on at once. If the one holding the machete logs off, the tribe
+    is stuck without it. Proposal: a tool also goes back to its place when its holder leaves the game. Tom to decide.
 - **Breaking plants (earlier note):** wanted as an idea, not decided. It would not fix a maze by itself (a player could punch
   through the maze wall), so a maze needs walls that cannot be broken. It fits the gathering challenges (chopping
   gives firewood). It is a bigger build: every broken plant must be saved and shown to every player.
