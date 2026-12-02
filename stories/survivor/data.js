@@ -258,7 +258,12 @@
   /* an idol or an advantage the crew gave a name and words to: what the finder reads, and what the backpack remembers */
   const keep = (f, g, item) => { f.finds = (f.finds || []).concat([{ item, name: g.name, text: g.text || '' }]); };
   const parchment = g => G.panel(g.name, g.text || 'Nothing more is written on it.');
-  const WORD = { coconut: 'COCONUT', bamboo: 'BAMBOO', idol: 'IDOL', advantage: 'ADVANTAGE', note: 'NOTE' };
+  const WORD = { coconut: 'COCONUT', bamboo: 'BAMBOO', idol: 'IDOL', advantage: 'ADVANTAGE', note: 'NOTE',
+    fish: 'FISH', snail: 'SNAIL', cassava: 'CASSAVA', chicken: 'CHICKEN', egg: 'EGG', blanket: 'BLANKET', pillow: 'PILLOW', tarp: 'TARP',
+    machete: 'MACHETE', pot: 'POT', flint: 'FLINT', fishgear: 'FISHING SPEAR' };
+  /* the host's catalogue (Tom, 2026-12-02): what the backpack calls a pile of each. They are carried and counted; what they DO (eating, tools) is not built. */
+  const PILE = [['coconut', 'Coconuts'], ['fish', 'Fish'], ['snail', 'Snails'], ['cassava', 'Cassava'], ['chicken', 'Chicken'], ['egg', 'Eggs'], ['blanket', 'Blankets'], ['pillow', 'Pillows'], ['tarp', 'Tarps'],
+    ['machete', 'Machete'], ['pot', 'Pot'], ['flint', 'Flint'], ['fishgear', 'Fishing spear'], ['bamboo', 'Bamboo']];
   function collect(x, y, walked) {
     const f = F(), l = lyingAt(G.mapId, x, y);
     if (!l || !WORD[l.item]) return null;                        // the backpack, the mat and the crew's plants are not picked up this way
@@ -321,8 +326,7 @@
     if (f.advantage) l.push('Advantages: ' + f.advantage);
     (f.finds || []).forEach(n => l.push('\n' + n.name + '\n' + (n.text || '')));        // each named one, and what it does
     if (f.notes && f.notes.length) l.push('Notes: ' + f.notes.length);
-    if (f.coconut) l.push('Coconuts: ' + f.coconut);
-    if (f.bamboo) l.push('Bamboo: ' + f.bamboo);
+    PILE.forEach(q => { if (f[q[0]]) l.push(q[1] + ': ' + f[q[0]]); });
     return l.length ? l.join('\n') : 'Empty, apart from sand.';
   }
   G.packInside = inside;

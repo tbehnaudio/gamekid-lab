@@ -1679,7 +1679,14 @@ can make them smart items or he can put a timer on them maybe etc."
   feast. See "Gathering and eating".
 - *(Claude's note.)* Working assumption for the belly until Tom says otherwise: the shape he drew twice, fast at
   the top with a slow tail.
-- Not built.
+- **BUILT 2026-12-02 (Survivor only, no `src/` change): the categories and the pictures.** The Items tab shows
+  Food (coconut, fish, snail, cassava, chicken, egg), Comfort (blanket, pillow, tarp), Gear (machete, pot, flint,
+  fishing spear), Advantages (idol, advantage, note), then the hiding places. Tap a picture, tap the map: it is
+  hidden in a hiding place, shaken out, picked up and counted in the backpack, like the coconut. *(The three
+  comfort items and the fishing spear are Claude's starters so the categories are not empty; Tom to keep, rename
+  or drop.)* The list is defined once, `CATS` in `crew.js`; a new item is one line there, a picture in
+  `story_art.js`, and a word in `data.js` (`WORD`, `PILE`).
+- **NOT built:** what any of them does. No eating, no belly, no tools at work, no smart items, no timers.
 
 ### What Tom asked Claude to find out
 1. **Which camp sits alone on its own island: two do.** Monuriki has one camp (south-west beach) and so does Monu
@@ -1927,3 +1934,6 @@ can make them smart items or he can put a timer on them maybe etc."
   eating". Design notes; not built.
 - 2026-12-02: **Tom: the host's catalogue holds every item, by category** (food, comfort, gear), and the host can
   make an item smart or, maybe, put a timer on it. See "The host's catalogue of everything". Not built.
+- 2026-12-02: **The host's catalogue by category is built** (Tom: "Yes. Build them"): Food, Comfort, Gear,
+  Advantages, with twelve new item pictures. They can be hidden, found and carried; they do nothing yet. Branch
+  `tom/survivor-catalogue`.

@@ -201,6 +201,19 @@
     advantage: { name: 'ADVANTAGE', hold: false, icon: p => { p.rect(1, 1, 6, 6, IN); p.rect(2, 2, 4, 4, CR); p.rect(3, 3, 2, 1, IN); p.px(4, 5, RB); p.px(3, 5, RB); } },
     note:    { name: 'NOTE', hold: false, icon: p => { p.rect(1, 0, 6, 8, IN); p.rect(2, 1, 4, 6, BT); p.rect(3, 2, 2, 1, WN); p.rect(3, 4, 2, 1, WN); } },
     coconut: { name: 'COCONUT', hold: false, icon: p => { p.disc(4, 4, 3, IN); p.disc(4, 4, 2, WN); p.px(3, 3, AM); p.px(5, 3, IN); } },
-    bamboo:  { name: 'BAMBOO', hold: false, icon: p => { p.rect(1, 0, 2, 8, MT); p.rect(4, 0, 2, 8, MT); p.rect(1, 3, 2, 1, EM); p.rect(4, 5, 2, 1, EM); p.px(6, 1, EM); } }
+    bamboo:  { name: 'BAMBOO', hold: false, icon: p => { p.rect(1, 0, 2, 8, MT); p.rect(4, 0, 2, 8, MT); p.rect(1, 3, 2, 1, EM); p.rect(4, 5, 2, 1, EM); p.px(6, 1, EM); } },
+    /* the host's catalogue (Tom, 2026-12-02): food, comfort, gear. Pictures and names only for now: they can be hidden, found and carried. */
+    fish:    { name: 'FISH', hold: false, icon: p => { p.rect(0, 3, 6, 2, IN); p.rect(1, 2, 4, 4, IN); p.rect(1, 3, 4, 2, SK); p.rect(2, 4, 2, 1, CR); p.px(1, 3, IN); p.rect(6, 3, 1, 2, IN); p.px(6, 2, IN); p.px(7, 1, IN); p.px(6, 5, IN); p.px(7, 6, IN); } },
+    snail:   { name: 'SNAIL', hold: false, icon: p => { p.rect(0, 6, 8, 2, IN); p.rect(1, 6, 6, 1, PE); p.px(0, 4, IN); p.px(0, 5, IN); p.disc(4, 3, 3, IN); p.disc(4, 3, 2, AM); p.px(4, 3, WN); p.px(3, 2, BT); } },
+    cassava: { name: 'CASSAVA', hold: false, icon: p => { p.rect(0, 4, 4, 4, IN); p.rect(2, 2, 4, 4, IN); p.rect(4, 0, 4, 4, IN); p.rect(1, 5, 2, 2, WN); p.rect(3, 3, 2, 2, WN); p.rect(5, 1, 2, 2, WN); p.px(6, 1, CR); p.px(2, 5, PE); } },
+    chicken: { name: 'CHICKEN', hold: false, icon: p => { p.disc(3, 3, 3, IN); p.disc(3, 3, 2, PE); p.px(2, 2, BT); p.px(3, 4, AM); p.rect(5, 5, 3, 3, IN); p.px(5, 5, CR); p.px(6, 6, CR); p.px(7, 6, CR); p.px(6, 7, CR); } },
+    egg:     { name: 'EGG', hold: false, icon: p => { p.rect(3, 0, 2, 1, IN); p.rect(2, 1, 4, 1, IN); p.rect(1, 2, 6, 4, IN); p.rect(2, 6, 4, 1, IN); p.rect(3, 7, 2, 1, IN); p.rect(3, 1, 2, 1, CR); p.rect(2, 2, 4, 4, CR); p.rect(3, 6, 2, 1, CR); p.px(3, 2, BT); p.px(5, 5, BT); } },
+    blanket: { name: 'BLANKET', hold: false, icon: p => { p.rect(0, 1, 8, 6, IN); p.rect(1, 2, 6, 4, RB); p.rect(1, 3, 6, 1, BT); p.rect(1, 5, 6, 1, WN); } },
+    pillow:  { name: 'PILLOW', hold: false, icon: p => { p.rect(1, 1, 6, 6, IN); p.rect(0, 2, 8, 4, IN); p.rect(1, 2, 6, 4, CR); p.rect(2, 3, 4, 2, LV); p.px(1, 2, IN); p.px(6, 2, IN); p.px(1, 5, IN); p.px(6, 5, IN); } },
+    tarp:    { name: 'TARP', hold: false, icon: p => { p.rect(0, 1, 8, 6, IN); p.rect(1, 2, 6, 4, SA); p.rect(1, 4, 6, 1, SK); p.px(1, 2, CR); p.px(6, 2, CR); p.px(1, 5, CR); p.px(6, 5, CR); } },
+    machete: { name: 'MACHETE', hold: false, icon: p => { [[7, 0], [6, 1], [5, 2], [4, 3], [3, 4]].forEach(q => { p.px(q[0], q[1], IN); p.px(q[0] - 1, q[1], LV); p.px(q[0] - 1, q[1] + 1, CR); }); p.px(7, 1, IN); p.px(2, 4, IN); p.px(3, 5, IN); p.px(1, 6, WN); p.px(2, 5, WN); p.px(0, 7, IN); p.px(1, 7, IN); p.px(0, 6, IN); } },
+    pot:     { name: 'POT', hold: false, icon: p => { p.rect(3, 0, 2, 1, IN); p.px(2, 1, IN); p.px(5, 1, IN); p.rect(0, 2, 8, 1, IN); p.rect(1, 3, 6, 5, IN); p.rect(2, 3, 4, 4, PW); p.px(2, 3, LV); p.px(2, 4, LV); } },
+    flint:   { name: 'FLINT', hold: false, icon: p => { p.rect(0, 3, 5, 5, IN); p.rect(1, 4, 3, 3, PW); p.px(1, 4, LV); p.rect(4, 2, 3, 2, IN); p.px(5, 2, LV); p.px(6, 0, AM); p.px(7, 1, BT); p.px(5, 0, RB); p.px(7, 3, AM); } },
+    fishgear: { name: 'FISHING SPEAR', hold: false, icon: p => { [[0, 7], [1, 6], [2, 5], [3, 4], [4, 3]].forEach(q => p.px(q[0], q[1], WN)); p.px(5, 2, IN); p.px(6, 1, LV); p.px(7, 0, LV); p.px(5, 0, LV); p.px(5, 1, IN); p.px(7, 2, LV); p.px(6, 2, IN); p.px(1, 7, IN); p.px(0, 6, IN); } }
   });
 })();

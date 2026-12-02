@@ -20,7 +20,17 @@
 
   /* ---------------- what can be placed, and what can be hidden inside ---------------- */
   const KINDS = [['bush', 'Bush'], ['fern', 'Fern'], ['rock', 'Rock'], ['log', 'Log'], ['mound', 'Sand mound']];
-  const HOLDS = [['', 'Nothing'], ['idol', 'Idol'], ['advantage', 'Advantage'], ['note', 'Note'], ['coconut', 'Coconut']];
+  /* THE CATALOGUE BY CATEGORY (Tom, 2026-12-02): "Host gets a catalog of all the items we create. Categories of
+     items. Food, comfort, gear." and "Secrets should be advantages. That's the official category." A new item is
+     one line here, a picture in story_art.js and a word in data.js (WORD, PILE). */
+  const CATS = [
+    ['Food', [['coconut', 'Coconut'], ['fish', 'Fish'], ['snail', 'Snail'], ['cassava', 'Cassava'], ['chicken', 'Chicken'], ['egg', 'Egg']]],
+    ['Comfort', [['blanket', 'Blanket'], ['pillow', 'Pillow'], ['tarp', 'Tarp']]],
+    ['Gear', [['machete', 'Machete'], ['pot', 'Pot'], ['flint', 'Flint'], ['fishgear', 'Fishing spear']]],
+    ['Advantages', [['idol', 'Idol'], ['advantage', 'Advantage'], ['note', 'Note']]]
+  ];
+  const HOLDS = [['', 'Nothing']].concat(...CATS.map(c => c[1]));
+  const catOf = id => (CATS.find(c => c[1].some(q => q[0] === id)) || CATS[CATS.length - 1]);
   const kindName = k => k === 'spot' ? 'bush' : (KINDS.find(q => q[0] === k) || ['', k])[1].toLowerCase();
   const typeName = h => (HOLDS.find(q => q[0] === (h ? h.type : '')) || HOLDS[0])[1];
   const holdName = h => (h && h.name) || typeName(h);
@@ -589,7 +599,7 @@
   }
   $('#go').addEventListener('click', e => { const to = e.target.getAttribute('data-go'); if (to) sendPlayer(to); });
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-  const aHold = h => ({ idol: 'an idol', advantage: 'an advantage', note: 'a note', coconut: 'a coconut' }[h.type] || 'nothing') + (h.name ? ' (' + h.name + ')' : '');
+  const aHold = h => (h && h.type ? (/^[aeiou]/i.test(typeName(h)) ? 'an ' : 'a ') + typeName(h).toLowerCase() : 'nothing') + (h.name ? ' (' + h.name + ')' : '');
   function arm(a) {
     armed = a; cv.classList.add('aim');
     const bar = $('#armed'); bar.hidden = false;
@@ -785,7 +795,7 @@
   function insideControls(state, onChange) {
     const box = make('div');
     const seg = make('div', 'seg');
-    HOLDS.forEach(([id, name]) => { const b = make('button', state.holds === id ? 'on' : ''); b.type = 'button'; if (id) b.appendChild(icon(id)); b.appendChild(document.createTextNode(name)); b.addEventListener('click', () => { setHold(state, id); onChange(true); }); seg.appendChild(b); });
+    [['', 'Nothing']].concat(catOf(state.holds)[1]).forEach(([id, name]) => { const b = make('button', state.holds === id ? 'on' : ''); b.type = 'button'; if (id) b.appendChild(icon(id)); b.appendChild(document.createTextNode(name)); b.addEventListener('click', () => { setHold(state, id); onChange(true); }); seg.appendChild(b); });
     box.appendChild(seg);
     const field = (label, el) => { const f = make('label', 'field'); f.appendChild(make('span', '', label)); f.appendChild(el); box.appendChild(f); return el; };
     if (state.holds === 'note') { const inp = make('input'); inp.type = 'text'; inp.maxLength = 60; inp.placeholder = 'What the note says'; inp.value = state.text || ''; inp.addEventListener('input', () => { state.text = inp.value; onChange(false); }); field('The note <small>(the finder reads this)</small>', inp); }
@@ -831,15 +841,17 @@
          the spot on the map." One tap on a picture arms it; the sheet drops out of the way so the map is there to tap. */
       const pickUp = () => { if (!pick.kind) pick.kind = 'bush'; arm({ kind: pick.kind }); if (sheetOn()) { setSheet(0); resize(); } renderPanel(); };
       const tile = (pic, name, on, fn) => { const b = make('button', 'cat' + (on ? ' on' : '')); b.type = 'button'; b.appendChild(pic); b.appendChild(make('span', '', name)); b.addEventListener('click', fn); return b; };
-      el.appendChild(make('h2', '', 'Items'));
-      const items = make('div', 'catalog');
-      HOLDS.forEach(([id, name]) => { if (!id) return; items.appendChild(tile(icon(id), name, !!armed && pick.holds === id, () => { setHold(pick, id); pickUp(); })); });
-      el.appendChild(items);
+      CATS.forEach(([cat, list]) => {
+        el.appendChild(make('h2', '', cat));
+        const items = make('div', 'catalog');
+        list.forEach(([id, name]) => items.appendChild(tile(icon(id), name, !!armed && pick.holds === id, () => { setHold(pick, id); pickUp(); })));
+        el.appendChild(items);
+      });
       el.appendChild(make('h2', '', 'Hiding places'));
       const grid = make('div', 'catalog');
       KINDS.forEach(([id, name]) => grid.appendChild(tile(thumb(id, null, id === 'mound' || id === 'log' ? 's' : 'g'), name, pick.kind === id, () => { pick.kind = id; if (armed) { arm({ kind: id }); renderPanel(); } else { setHold(pick, ''); pickUp(); } })));
       el.appendChild(grid);
-      el.appendChild(make('p', 'hint', armed && armed.kind ? 'Now tap the map: ' + (pick.holds ? cap(pick.holds) + ' in a ' : 'an empty ') + kindName(pick.kind) + '.' : 'Tap an item to hide it in a ' + kindName(pick.kind || 'bush') + ', or tap a hiding place to put it out empty. Then tap the map.'));
+      el.appendChild(make('p', 'hint', armed && armed.kind ? 'Now tap the map: ' + (pick.holds ? typeName({ type: pick.holds }) + ' in a ' : 'an empty ') + kindName(pick.kind) + '.' : 'Tap an item to hide it in a ' + kindName(pick.kind || 'bush') + ', or tap a hiding place to put it out empty. Then tap the map.'));
       el.appendChild(make('h2', '', 'Details'));
       const card = make('div', 'card'); card.appendChild(insideControls(pick, full => { if (armed && armed.kind) arm(armed); if (full) renderPanel(); })); el.appendChild(card);
       el.appendChild(make('p', 'note', 'Players find a hidden thing by standing at it and shaking it the number of times you set. It falls out onto the ground, and they face it and pick it up.'));
