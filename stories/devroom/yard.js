@@ -4,6 +4,7 @@
 (function () {
   'use strict';
   const G = window.G;
+  G.YARD_POND = { x: 2, y: 12, w: 5, h: 3 };          // the practice pond: its bottom-left (feet) tile, and its size in tiles. Fishing asks the same numbers where the water is.
   const { MT, EM, PE, AM, IN } = G.C;
 
   /* ground */
@@ -30,7 +31,7 @@
     rock1:  { id: 'rock1',  template: 'plant', kind: 'rock', variant: 1 },
     flow1:  { id: 'flow1',  template: 'plant', kind: 'flowers', variant: 0 },
     flow2:  { id: 'flow2',  template: 'plant', kind: 'flowers', variant: 2, bloom: 13 },
-    pond1:  { id: 'pond1',  template: 'plant', kind: 'pond' }
+    pond1:  { id: 'pond1',  template: 'plant', kind: 'pond', w: G.YARD_POND.w, h: G.YARD_POND.h }
   });
 
   const W = 22, H = 14;
@@ -56,5 +57,5 @@
   put('oak1', 'oak1', 7, 3);         put('oak2', 'oak2', 1, 12);          put('oak3', 'oak2', 20, 12);
   put('bush1', 'bush1', 8, 7);       put('bush2', 'bush2', 12, 7);        put('rock1', 'rock1', 6, 9);
   put('flow1', 'flow1', 8, 9);       put('flow2', 'flow2', 12, 10);       put('flow3', 'flow1', 2, 8);
-  put('pond', 'pond1', 3, 11);
+  put('pond', 'pond1', G.YARD_POND.x, G.YARD_POND.y);        // the pond: five tiles wide, three tall (feet tile is the bottom-left one)
 })();

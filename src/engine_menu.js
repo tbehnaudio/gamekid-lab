@@ -88,7 +88,7 @@
     let idx = 0;
     while (true) {
       const have = G.bagItems();                                    // usable items from the story's R.ITEMS table
-      const extra = (G.story.carried && G.story.carried()) || [];   // inert pocket items from the story: [{ name, text }]
+      const extra = (G.story.carried && G.story.carried()) || [];   // pocket items from the story: [{ name, text }] to read, or [{ name, use }] to do something
       const items = have.map(G.bagLabel).concat(extra.map(e => e.name), ['BACK']);
       if (items.length === 1) { await G.say('The bag is empty.'); return; }
       const i = await G.ask(items, { ui: 'bag', rows: Math.min(items.length, 9), idx });
@@ -104,7 +104,9 @@
         await G.say(G.T('ate', s.hp - before, it));
         return;
       }
-      await G.say(extra[i - have.length].text);
+      const ex = extra[i - have.length];
+      if (ex.use) { if (await ex.use()) return; }                  // an item that does something: { name, use } (true closes the bag)
+      else await G.say(ex.text);
     }
   }
 
