@@ -1883,8 +1883,9 @@ pure form. Contestants only get the limited console view."
   zoom of the map conflicts with the navigation by touch of the sprite. Centering worked. But might need a cleaner
   solution." Now: the moment his sprite is in, the map centres on him by itself. **One finger is the sprite** (a
   tap walks him; press and hold, and after a moment he comes toward the finger). **Two fingers are the map** (a
-  pinch zooms round him, and never starts a walk). The zoom buttons keep him in the middle too. To look somewhere
-  else, switch Centre off: then one finger slides the map as usual.
+  pinch zooms round him, and never starts a walk). The zoom buttons keep him in the middle too. **Two fingers also move the
+  map** (Tom: "Two finger move the map?"): drag with two fingers and the map slides, which lets go of Centre;
+  Centre or Reframe brings it back to him. One finger never slides the map while his sprite is in.
 - **Settings keeps the tools on screen (Tom, same message):** "The settings are still making the buttons go away.
   Like the old way." The settings page now covers the map only. The Player or Host switch above and the six tools
   below stay put; the gear is lit while Settings is open, the gear again shuts it, and any other tool goes
@@ -2240,3 +2241,5 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   `tom/survivor-belly`.
 - 2026-12-02: **Tom, after testing: cleaner touch while roaming (one finger the sprite, two fingers the map, centred
   by itself), and Settings no longer hides the tools.** Branch `tom/survivor-roam-touch`.
+- 2026-12-02: **Tom: two fingers move the map while roaming.** One finger is always the sprite; two fingers zoom and
+  slide the map (a slide lets go of Centre). Branch `tom/survivor-two-finger-pan`.
