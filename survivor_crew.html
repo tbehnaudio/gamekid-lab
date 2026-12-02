@@ -189,6 +189,24 @@
 </style>
 </head>
 <body>
+<script>/* ALWAYS THE NEWEST PAGE (Tom, 2026-12-02: he opened the game from the gamekid page just after an update and got the
+   old one). A phone may keep this page for ten minutes. So on opening, the page asks the site when this page was last
+   changed; if the site's copy is newer than the one the phone is showing, it loads the new one, once. Offline or on a
+   slow line it just carries on with what it has. */
+(function () {
+  try {
+    if (!/^https?:$/.test(location.protocol) || !window.fetch) return;
+    const mine = Date.parse(document.lastModified), url = location.pathname;
+    fetch(url + '?now=' + Date.now(), { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+      const theirs = Date.parse(r.headers.get('Last-Modified') || ''); if (!r.ok || !theirs || !mine || theirs <= mine + 1500) return;
+      const key = 'fresh:' + url; let done = null; try { done = sessionStorage.getItem(key); } catch (e) { /* fine */ }
+      if (done === String(theirs)) return;                                   // already tried for this version: never loop
+      try { sessionStorage.setItem(key, String(theirs)); } catch (e) { /* fine */ }
+      const q = location.search.replace(/[?&]fresh=\d+/, '').replace(/^&/, '?');
+      location.replace(url + (q ? q + '&' : '?') + 'fresh=' + theirs + location.hash);
+    }).catch(function () { /* offline: carry on */ });
+  } catch (e) { /* never stop the game for this */ }
+})();</script>
 <!-- A clean cover while the page loads, so nobody watches buttons and half-drawn screens pop in (Tom, 2026-12-02).
      Its style is here in the tag, so it is the very first thing painted. It goes away once everything is ready. -->
 <div id="splash" style="position:fixed;inset:0;z-index:99;background:#2866a8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:ui-monospace,Menlo,Consolas,monospace;transition:opacity .35s">
@@ -208,8 +226,9 @@
 <main data-show="both">
   <section id="gamewrap" aria-label="The game">
     <div class="side">PLAYER VIEW &middot; what a player sees<span id="go">Host: put the player at <button type="button" data-go="camp">Camp</button><button type="button" data-go="island">Big island</button></span></div>
-    <iframe id="game" src="survivor.html" title="SURVIVE, the game"></iframe>
-    <script>if (/[?&]set=0\b/.test(location.search)) document.getElementById('game').src = 'survivor.html?set=0';   /* the old test island, for both sides */</script>
+    <iframe id="game" title="SURVIVE, the game"></iframe>
+    <script>/* the game inside: asked for by this page's own date, so a new host page always brings a new game page with it. ?set=0 is the old test island, for both sides */
+    document.getElementById('game').src = 'survivor.html?' + (/[?&]set=0\b/.test(location.search) ? 'set=0&' : '') + 'fresh=' + (Date.parse(document.lastModified) || 0);</script>
   </section>
   <section id="mapwrap" aria-label="Map of the island">
     <div class="side">HOST VIEW &middot; what the host and production see</div>
