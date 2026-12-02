@@ -1854,6 +1854,10 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
     drag slides the map as always.
   - **Take me out** removes his sprite. Every host tool still works while roaming.
   - He walks straight toward where he is sent and stops if something is in the way: no route is found for him.
+- **Asked for next (Tom, 2026-12-02), not built:** "And then have console view too, for fun he can use. To see the
+  mini map and no zoom just like a real player." So the host can also play his sprite in the console, the way a
+  player plays. *(Claude's note: that is the Player side of this page with the host as the one being played. It
+  would also give him "fully interact with items and food" for free, because the console is the real game.)*
 - **NOT built:** the host picking things up, eating, or using items as his sprite ("fully interact with items and
   food"). His sprite is also not kept when the page is closed.
 - *(Claude's notes.)* The game already shows a host character to players when he gathers them, so "visible to all"
