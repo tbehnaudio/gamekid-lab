@@ -502,9 +502,10 @@ less mistakes").** Mistakes fixed: palms and pandanus inside a wood stood on squ
 version); tree ferns grew in the dry forest (they belong to wet forest: gone from the real set); inland rock was the
 pale beach boulder (now dark volcanic rock on bare ground); the casuarina was a solid blob (now a thin trunk with an
 open, hanging crown). New: vao under the trees, a leaf-dropping dry-forest tree (a fifth of the canopy), and
-leucaena thicket along the wood's edge and in scrub. **Flag: leucaena (vaivai) is NOT native to Fiji.** The earlier
-rule was "only plants native to Fiji". The papers say it has taken much of the old forest, so it is drawn; Tom to
-say whether accuracy or the native-only rule wins. Tiles: `story_art.js` (Pg Vg Tv Tb Tl rk, and N redrawn).
+leucaena thicket along the wood's edge and in scrub. Leucaena (vaivai) is not native to Fiji, and the earlier rule was "only plants
+native to Fiji". **Tom settled it (2026-12-01): "im fine with a bit of creative liberty with plant life that is
+invasive etc. or other plants that are not native but common none the less."** So the rule is now: plants that
+really grow there, native or not. Tiles: `story_art.js` (Pg Vg Tv Tb Tl rk, and N redrawn).
 
 **Player zoom: asked for, NOT built (needs the engine).** Tom: "i want the player to be able to zoom ... a bit more
 view ... limited ... standard pinch to zoom". The engine draws exactly 10 by 9 tiles on a 160 by 144 screen
@@ -1515,5 +1516,7 @@ works as a piece by itself.
 - 2026-12-01: **Tom: a level of simplifying, a deeper research pass, and the study at full size.** The game's cover
   is smoothed and small patches folded away (numbers in `set_scale.json`, `cover`); scrub trees are casuarinas;
   full-size study maps are in the set archive. Branch `tom/survivor-map-fix`.
+- 2026-12-01: **Tom: plants need not be native.** Invasive and other common non-native plants are allowed where they
+  really grow (this replaces "only plants native to Fiji"). Leucaena stays.
 - 2026-12-01: **Tom: smart zoom, and the bounds of every area in red.** Host map only (`crew.js`). See "Smart zoom on
   the host's map". Branch `tom/survivor-smart-zoom`.
