@@ -1833,6 +1833,21 @@ to be present and do a simultaneous action."
   - It fits the show: tribes carry heavy things together and build the shelter together.
   - The host sees everything, so "who lifted with whom" becomes something the host can see.
 
+### The host plays the raw game (Tom, 2026-12-02): a rule
+"The host should be able to play the whole game flawless with no patches or bugs or workaround. The raw game in
+pure form. Contestants only get the limited console view."
+
+- **The host's map is the real game, seen from above and zoomable.** Whatever a contestant can do, the host can do
+  from his map, by the same rules, not by a second copy of them.
+- **Contestants get the console only:** the small screen, the mini map, no zoom.
+- *(Claude's honest note.)* The "Use" button built the same morning is the kind of patch this rule forbids: it
+  copies three of the game's actions on the host's page. It should be replaced, not grown. The way to obey the
+  rule without touching the shared engine: the host's sprite is a real player in a real copy of the game running
+  out of sight, and the map is its camera and its controls (a tap walks it, Use presses the game's own button,
+  and what the game says is shown on the map). Then everything the game can do, the host can do, for free and
+  for ever. Not built. The other way, the engine itself drawing a zoomable view, is a change to `src/` and so
+  is Tyler's to agree first.
+
 ### Roam mode for the host (Tom, 2026-12-02): the first part is BUILT
 "Can you add a roam mode for the host view where they get dropped into the map live and can play from their map?
 With the touch navigation that was added? Host can choose to drop his personal sprite into the game visible to
@@ -2160,3 +2175,6 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   `tom/survivor-roam`.
 - 2026-12-02: **Tom: the map does it all; small buttons; the roam controls go top right.** Built, with a Use
   button for the host's sprite. Branch `tom/survivor-roam-controls`.
+- 2026-12-02: **Tom: the host plays the raw game from his map, with no workarounds; contestants get the console
+  only.** A rule. The plan (a real hidden game driven from the map) is written under "The host plays the raw
+  game"; not built. The zoom control was made small and dark.
