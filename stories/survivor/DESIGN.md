@@ -1558,6 +1558,36 @@ file, this section wins and the older line is named.
   island's shape can be taken from the chart the story already has. It gives away no trail and no secret.
 - **Hills:** try cliff-edge lines.
 
+### Answers from the drive, part two (Tom, 2026-12-02)
+- **Bamboo: slow by hand, quick with the machete.** The slow way stays. (This settles Claude's flag above: the
+  machete holder cuts quickly; anyone can still pull cane by hand, slowly.)
+- **Bamboo is for building. Firewood is fallen sticks and driftwood, picked up by hand by anyone.**
+- **The three showpieces: Monuriki's camp, Mana's challenge beach, Tribal Council.**
+- **Rabbit is dropped.**
+- **Chicken and eggs are special reward foods. Only the host can provide them.**
+- **Snails are creatures like fish: "like MOBs", living in the world, that you catch.**
+
+### The host's control centre (BUILT 2026-12-02, Survivor only, no `src/` change)
+Tom: "The map is the host's live control centre with all his controls on it. Rules, schedule and games go behind a
+menu button. BEGIN must stay easy to find. Item catalogue with pictures: tap the picture, then tap the spot on the
+map. Player list: tap a name, the map jumps to that player and follows until he taps away. Speed first, but
+beautiful, with pixel icons."
+- **The map has a dock: Live, Items, Players, and a Menu button.** The dock is the old sheet, kept low: it rises
+  when he taps a tab and drops out of the way when he picks something to place or someone to follow.
+- **Menu** opens a page of its own over the map: Season (rules, cast, BEGIN), Schedule, Games. "‹ Map" goes back.
+  This replaces "Two modes: Setup and the Control room": Setup is now the menu.
+- **BEGIN:** with no season running the menu opens by itself on Season, where BEGIN is. If he closes it, the Live
+  tab shows one big button, "Set up the season and BEGIN".
+- **Items** is the catalogue: pictures of what can be hidden (idol, advantage, note, coconut) and of the hiding
+  places (bush, fern, rock, log, sand mound). Tap a picture and it is armed; tap the map and it is there. If he is
+  too far out to aim, the first tap brings him in on that place and the second places it. Details (which idol, how
+  many shakes) are under the pictures. Everything placed is listed below.
+- **Players:** everyone by tribe. Tap a name: the map jumps to them and follows. A "Following NAME ✕" chip shows on
+  the map. Dragging or tapping the map, or the chip, lets go. Tapping a person on the map still opens their card.
+- **Areas** is a switch on the map for the red bounds of every area (it was "in Setup only" before).
+- **Not in the catalogue yet:** machete, pot, flint, smart items. They do not exist in the game yet, so they are not
+  shown as if they did.
+
 ### What Tom asked Claude to find out
 1. **Which camp sits alone on its own island: two do.** Monuriki has one camp (south-west beach) and so does Monu
    (south-west beach). Tavua has three. Claude's pick: **Monuriki.** Its camp is the firmer of the two in the
