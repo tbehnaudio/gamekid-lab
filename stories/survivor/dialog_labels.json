@@ -63,10 +63,6 @@
    "name": "COCONUT PALM",
    "chapter": 0
   },
-  "data.js:m|": {
-   "name": "SUGAR CANE",
-   "chapter": 0
-  },
   "data.js:f|": {
    "name": "FIRE",
    "chapter": 0
@@ -134,6 +130,18 @@
    "sprites": [
     "you"
    ]
+  },
+  "data.js:rackUse|": {
+   "name": "SMART ITEM RACK",
+   "event": "EMPTY, OR SOMEONE HAS IT",
+   "chapter": 0,
+   "sprites": [
+    "you"
+   ]
+  },
+  "data.js:m|": {
+   "name": "SUGAR CANE",
+   "chapter": 0
   }
  }
 }

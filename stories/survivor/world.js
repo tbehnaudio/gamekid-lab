@@ -269,7 +269,7 @@
       if (f.packAt && f.packAt.map === 'world') put(room, f.packAt.x, f.packAt.y, 'pack');
       if (f.matAt && f.matAt.map === 'world') put(room, f.matAt.x, f.matAt.y, 'mat');
     }
-    I.things().forEach(c => { if (c.map === 'world' && I.kinds[c.kind]) put(room, c.x, c.y, c.kind); });   // what the crew has placed out here
+    I.things().forEach(c => { const t = c.map === 'world' ? I.lays(c) : null; if (t) put(room, c.x, c.y, t); });   // what the crew has placed out here
     return room;
   }
   function put(room, gx, gy, item) { const x = gx - room.world.x0, y = gy - room.world.y0; if (x >= 0 && y >= 0 && x < RS && y < RS) I.lay(room.id, x, y, item); }

@@ -1519,6 +1519,26 @@ file, this section wins and the older line is named.
 - **Claude's flag, to settle:** "only the holder can cut bamboo" disagrees with the pattern below ("there is always
   a slow way without"), and today anyone can pull cane from bamboo by hand. Which wins for bamboo?
 
+- **SMART ITEMS ARE BUILT (2026-12-02, Survivor files only, no `src/` change).**
+  - **Placing one:** in the host's Items, pick an item, and "Smart item" is ticked for gear (the host can tick it
+    for any item, "even a coconut"). Tap the map: the item sits there on a **rack**, in plain sight. That rack is
+    its home.
+  - **In the game:** face the rack and press {A} to take it; {A} at the rack again puts it back. While you hold
+    it nobody else can, and the backpack says it is the tribe's.
+  - **It can never be lost.** It is either on its rack or with a player. If the holder leaves the game it goes
+    home by itself after 30 seconds. The host's page keeps that watch (it stands in for the server), and the host
+    can also "Call it home", move the rack, or remove it from its card.
+  - **The machete works:** bamboo takes one chop with it, and five slow pulls by hand (it was three).
+  - **The pot, the flint and the fishing spear** can be placed, taken and returned the same way. They do nothing
+    yet: that is fire and cooking, next.
+  - **Not built:** setting a smart item down somewhere else on the map (it can only be on its rack or in a hand,
+    so there is nothing to lose), cutting cassava (no cassava grows yet), and opening coconuts with the machete.
+  - *(Claude's catches for the fire and cooking step, against the lines just below.)* Two things built earlier
+    this morning disagree with what Tom decided on the drive: fish and cassava can be eaten raw now, but "cassava
+    and fish only count as food after the pot on a lit fire"; and a coconut is eaten straight from the backpack,
+    but it should first be opened, "quick with the machete, slow by bashing on a rock". Both to be put right
+    when cooking is built.
+
 ### Pot, fire, flint
 - **The pot cooks.** Cassava and fish only count as food after the pot on a lit fire. "The pot actually has
   function."
@@ -2243,3 +2263,5 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   by itself), and Settings no longer hides the tools.** Branch `tom/survivor-roam-touch`.
 - 2026-12-02: **Tom: two fingers move the map while roaming.** One finger is always the sprite; two fingers zoom and
   slide the map (a slide lets go of Centre). Branch `tom/survivor-two-finger-pan`.
+- 2026-12-02: **Smart items are built** (Tom: "Do it"): the rack as a home, take and put back, never lost, home
+  after 30 seconds without its holder; the machete cuts bamboo in one. Branch `tom/survivor-tools`.
