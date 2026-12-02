@@ -62,14 +62,11 @@
     }
   });
   ['you', 'you_pack'].forEach(k => { G.STYLES[k + '_boat'] = Object.assign({}, G.STYLES[k], { id: k + '_boat', addons: G.STYLES[k].addons.concat(['boat']) }); });
-  const ROOM = { camp: 'camp', jungle: 'the jungle', clearing: 'the clearing', beach: 'the beach', world: 'a spot out on the island' };
-
-  /* ---------------- the four rooms ---------------- */
-  function grid(w, h, ch) { return Array.from({ length: h }, () => Array(w).fill(ch)); }
-  function fill(m, x, y, w, h, ch) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (m[j] && m[j][i] !== undefined) m[j][i] = ch; }
-  function put(m, x, y, ch) { if (m[y] && m[y][x] !== undefined) m[y][x] = ch; }
-  function ring(m, w, h) { fill(m, 0, 0, w, 1, '#'); fill(m, 0, h - 1, w, 1, '#'); fill(m, 0, 0, 1, h, '#'); fill(m, w - 1, 0, 1, h, '#'); }
-
+  
+  /* ---------------- one open world (Tom, 2026-12-02) ----------------
+     The four hand-drawn rooms (camp, jungle, hidden clearing, beach) and the old test island are gone from the
+     game. They are kept whole on the branch archive/survivor-hand-drawn-rooms. Everything is the real set now
+     (world.js). */
   /* ---- angles: a tile cut corner to corner, half one ground and half another (G.angleTile in src/gfx.js) ---- */
   const RIM = { '#': C.IN, w: C.CR, L: C.SK, W: C.TL, r: C.IN };          // the line drawn along a cut into this ground
   const PLAIN = 'sgpeqyG';                                       // open ground (q marsh, y flower meadow and G reeds are out on the big island)
@@ -80,110 +77,9 @@
     if (!PLAIN.includes(a) || '#rW'.includes(b)) G.SOLID.add(id);   // half jungle or half rock blocks the way; half shallow water you can wade
     m[y][x] = id;
   }
-  /* thicken the jungle into one corner of a room and cut it on a slant: which is 'nw', 'ne', 'sw' or 'se' */
-  function corner(m, W, H, which, n) {
-    const sx = which[1] === 'w' ? 1 : -1, sy = which[0] === 'n' ? 1 : -1, x0 = sx > 0 ? 1 : W - 2, y0 = sy > 0 ? 1 : H - 2;
-    for (let j = 0; j < n; j++) for (let i = 0; i + j < n; i++) {
-      const x = x0 + i * sx, y = y0 + j * sy;
-      if (i + j < n - 1) m[y][x] = '#'; else half(m, x, y, '#', which);
-    }
-  }
-  /* a trail on a slant: len tiles going down the map from x,y, to the right (sx 1) or to the left (sx -1) */
-  function slantTrail(m, x, y, len, sx) {
-    for (let i = 0; i < len; i++) {
-      const cx = x + i * sx, cy = y + i;
-      if (m[cy] && PLAIN.includes(m[cy][cx])) m[cy][cx] = 'p';
-      half(m, cx + sx, cy, 'p', sx > 0 ? 'sw' : 'se');
-      half(m, cx - sx, cy, 'p', sx > 0 ? 'ne' : 'nw');
-    }
-  }
-  /* a shore on a slant. line[x] is how far down the first ground reaches at the left edge of column x (so it has
-     one more entry than the room is wide) and may change by one, up or down, from one column to the next.
-     grounds are laid from the top down; depth[k] is how many tiles further down ground k+1 gives way to the next. */
-  function shore(m, W, H, line, grounds, depth) {
-    for (let x = 0; x < W; x++) {
-      const l = line[x], r = line[x + 1], top = Math.min(l, r);
-      for (let y = 0; y < H; y++) {
-        if (m[y][x] !== grounds[0]) continue;
-        let k = 0, cut = null;
-        depth.forEach((d, i) => {
-          if (y > top + d || (l === r && y === top + d)) k = i + 1;
-          else if (y === top + d) cut = [i, r > l ? 'sw' : 'se'];
-        });
-        if (cut) { m[y][x] = grounds[cut[0]]; half(m, x, y, grounds[cut[0] + 1], cut[1]); }
-        else m[y][x] = grounds[k];
-      }
-    }
-  }
-
-  function buildCamp() {
-    const W = 20, H = 14, m = grid(W, H, 's'); ring(m, W, H);
-    corner(m, W, H, 'nw', 2); corner(m, W, H, 'ne', 2); corner(m, W, H, 'sw', 3); corner(m, W, H, 'se', 3);
-    fill(m, 9, 0, 2, 6, 'p');                                    // the way north, into the jungle
-    fill(m, 9, 9, 2, 5, 'p');                                    // the way south, down to the beach
-    fill(m, 8, 6, 4, 3, 'p');                                    // worn ground round the fire, its corners cut
-    half(m, 8, 8, 's', 'sw'); half(m, 11, 8, 's', 'se');
-    slantTrail(m, 6, 4, 2, 1);                                   // a trail on a slant from the fire up to tree mail
-    slantTrail(m, 13, 4, 2, -1);                                 // and one up to the host by the flag
-    HUT.forEach((id, k) => put(m, 3 + k % 3, 2 + Math.floor(k / 3), id));   // the shelter: one hut over 3 tiles by 2
-    put(m, 6, 3, 'M');                                           // tree mail
-    put(m, 10, 7, 'f');                                          // the fire
-    put(m, 14, 3, 'F');                                          // the tribe flag
-    [[16, 9], [2, 9], [17, 2]].forEach(([x, y]) => put(m, x, y, 'P'));
-    return { id: 'camp', w: W, h: H, t: m, name: 'CAMP', music: 'island' };
-  }
-  const GAP = { x: 19, y: 8 };                                   // the bush that is not like the others
-  function buildJungle() {
-    const W = 22, H = 16, m = grid(W, H, 'g'); ring(m, W, H);
-    fill(m, 20, 1, 1, 14, '#');                                  // thick jungle behind the green wall
-    fill(m, 19, 3, 1, 10, 'b');                                  // the green wall: a neat row of bushes
-    put(m, GAP.x, GAP.y, 'B');
-    corner(m, W, H, 'nw', 2); corner(m, W, H, 'sw', 2);
-    put(m, 19, 1, '#'); half(m, 18, 1, '#', 'ne'); half(m, 19, 2, '#', 'ne');
-    put(m, 19, 14, '#'); half(m, 18, 14, '#', 'se'); half(m, 19, 13, '#', 'se');
-    fill(m, 10, 11, 2, 5, 'p');                                  // the trail in from camp
-    slantTrail(m, 6, 7, 4, 1);                                   // it forks: one arm on a slant up to the left...
-    fill(m, 6, 4, 1, 3, 'p');                                    // ...then north to the bamboo
-    put(m, 5, 7, 'g');                                           // (the trail turns north here, so its outer edge stays straight)
-    slantTrail(m, 14, 8, 3, -1);                                 // ...and one arm up to the right...
-    fill(m, 15, 8, 4, 1, 'p');                                   // ...then east along the green wall
-    [[2, 2], [5, 2], [9, 2], [13, 2], [16, 3], [3, 6], [9, 5], [12, 5], [15, 6], [2, 11], [6, 12], [14, 12], [17, 12], [4, 13], [8, 13], [13, 6]].forEach(([x, y]) => put(m, x, y, 't'));
-    [[4, 4], [11, 3], [14, 4], [10, 7], [3, 10], [16, 10], [7, 11], [13, 12], [15, 11], [2, 8], [17, 5]].forEach(([x, y]) => put(m, x, y, 'b'));
-    put(m, 7, 3, 'm'); put(m, 8, 3, 'm');                        // bamboo
-    return { id: 'jungle', w: W, h: H, t: m, name: 'THE JUNGLE', music: 'island' };
-  }
-  const OLD_TREE = { x: 6, y: 3 };
-  function buildClearing() {
-    const W = 10, H = 8, m = grid(W, H, 'g'); ring(m, W, H);
-    ['nw', 'ne', 'sw', 'se'].forEach(c => corner(m, W, H, c, 2));
-    put(m, 0, 4, 'o');                                           // the gap, seen from this side
-    put(m, OLD_TREE.x, OLD_TREE.y, 'O');
-    [[3, 2], [6, 6], [3, 5]].forEach(([x, y]) => put(m, x, y, 'b'));
-    return { id: 'clearing', w: W, h: H, t: m, name: 'A HIDDEN CLEARING', music: 'island' };
-  }
-  function buildBeach() {
-    const W = 26, H = 14, m = grid(W, H, 's');
-    /* the shore runs on a slant: a bay bites into the sand in the middle of the beach */
-    const line = []; for (let x = 0; x <= W; x++) line.push(x <= 5 ? 9 : x <= 8 ? 14 - x : x <= 15 ? 6 : x <= 18 ? x - 9 : 9);
-    shore(m, W, H, line, ['s', 'e', 'w', 'W'], [0, 1, 3]);
-    for (let x = 0; x < W; x++) for (let y = 1; y < H; y++) if (m[y][x] === 'w' && m[y - 1][x] === 'e') m[y][x] = 'v';   // foam where a level shore meets the sea
-    fill(m, 0, 0, W, 1, '#'); for (let y = 1; y < H; y++) [0, W - 1].forEach(x => { if (PLAIN.includes(m[y][x]) || m[y][x].length > 1) m[y][x] = '#'; });
-    corner(m, W, H, 'nw', 2);
-    fill(m, 12, 0, 2, 3, 'p'); half(m, 11, 2, 'p', 'se'); half(m, 14, 2, 'p', 'sw');     // the way back up to camp, widening onto the sand
-    fill(m, 21, 1, 4, 10, 'r'); put(m, 21, 1, 's'); half(m, 21, 1, 'r', 'se'); put(m, 21, 10, 'v'); half(m, 21, 10, 'r', 'ne');   // the rocks at the far end
-    [[4, 2], [8, 4], [16, 3], [18, 6]].forEach(([x, y]) => put(m, x, y, 'P'));
-    return { id: 'beach', w: W, h: H, t: m, name: 'THE BEACH', music: 'island' };
-  }
-  G.buildMaps = function () { return { camp: buildCamp(), jungle: buildJungle(), clearing: buildClearing(), beach: buildBeach() }; };
-
+  G.buildMaps = function () { return {}; };          // no rooms made by hand: world.js builds the set as you walk
   const way = (x, y, to, tx, ty, dir) => ({ x, y, to, tx, ty, dir, sfx: 'move' });
-  const WAYS = {
-    camp: [way(9, 0, 'jungle', 10, 14, 'up'), way(10, 0, 'jungle', 11, 14, 'up'), way(9, 13, 'beach', 12, 1, 'down'), way(10, 13, 'beach', 13, 1, 'down')],
-    jungle: [way(10, 15, 'camp', 9, 1, 'down'), way(11, 15, 'camp', 10, 1, 'down')],
-    clearing: [way(0, 4, 'jungle', GAP.x - 1, GAP.y, 'left')],
-    beach: [way(12, 0, 'camp', 9, 12, 'up'), way(13, 0, 'camp', 10, 12, 'up')]
-  };
-  G.WARPS = { camp: WAYS.camp, jungle: WAYS.jungle, clearing: WAYS.clearing, beach: WAYS.beach };
+  G.WARPS = {};
 
   /* ---------------- things lying on the ground ---------------- */
   /* A thing on the ground is part of the map: its tile is the ground it lies on plus the thing ('s+coconut').
@@ -234,17 +130,15 @@
   G.syncIsland = function () {
     const f = F(), M = G.maps;
     if (ISLAND.sync) ISLAND.sync();                               // the big island builds the rooms it needs right now
-    M.jungle.t[GAP.y][GAP.x] = f.opening ? 'o' : 'B';
-    G.WARPS.jungle = WAYS.jungle.concat(f.opening ? [way(GAP.x, GAP.y, 'clearing', 1, 4, 'right')] : []);
     if (!Array.isArray(f.ground)) f.ground = [];
-    if (f.idol === 1 && f.idolAt && !f.ground.some(g => g.item === 'idol')) f.ground.push({ map: 'clearing', x: f.idolAt[0], y: f.idolAt[1], item: 'idol' });   // a save from before things lay on the ground
     Object.keys(M).forEach(id => M[id].t.forEach((row, y) => row.forEach((t, x) => { if (lyingAt(id, x, y)) lift(id, x, y); })));
     f.ground = f.ground.filter(g => g.map === 'world' || (M[g.map] && M[g.map].t[g.y] && PLAIN.includes(M[g.map].t[g.y][g.x])));
     f.ground.forEach(g => layAt(g, g.item));
     if (f.packAt && f.packAt.map !== 'world' && !(M[f.packAt.map] && PLAIN.includes(M[f.packAt.map].t[f.packAt.y][f.packAt.x]))) f.packAt = null;
     if (f.packAt) layAt(f.packAt, 'pack');
-    if (f.matAt) lay('camp', f.matAt.x, f.matAt.y, 'mat');
-    crew.things.forEach(c => { if (KIND[c.kind]) layAt(c, c.kind); });   // what the crew has placed, in the hand-made rooms or out on the island
+    if (f.matAt && f.matAt.map !== 'world') f.matAt = null;       // a mat from the old hand-drawn camp: that camp is gone
+    if (f.matAt) layAt(f.matAt, 'mat');
+    crew.things.forEach(c => { if (KIND[c.kind]) layAt(c, c.kind); });   // what the crew has placed
     G.setView(f.view === 'iso' ? 'iso' : 'top');                    // the view this player chose (MENU > VIEW)
     wear();
   };
@@ -450,7 +344,7 @@
   }
   G.packMenu = async function () {
     const f = F();
-    if (f.packAt) return say('Your backpack is not with you. You left it in ' + ROOM[f.packAt.map] + '.');
+    if (f.packAt) return say('Your backpack is not with you. You left it out on the set.');
     const i = await G.ask(['LOOK INSIDE', 'SET IT DOWN', 'BACK'], { ui: 'su2' });
     if (i === 0) await lookInside(); else if (i === 1) await setDown();
   };
@@ -461,36 +355,21 @@
   G.matMenu = async function () {
     const f = F();
     const i = await G.ask([f.matAt ? 'MOVE IT HERE' : 'LAY IT HERE', 'WHAT IS IT FOR?', 'BACK'], { ui: 'su3' });
-    if (i === 1) { await say('Your sleeping mat. Lay it where you like in camp.'); await say('When you come back to the game, you wake on it.'); return; }
+    if (i === 1) { await say('Your sleeping mat. Lay it on clear ground.'); await say('When you come back to the game, you wake on it.'); return; }
     if (i !== 0) return;
-    if (G.mapId !== 'camp') return say('Your mat belongs in camp. Lay it there.');
     const P = G.player, d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[P.dir], x = P.tx + d[0], y = P.ty + d[1];
     const ch = G.map.t[y] && G.map.t[y][x];
     const clear = typeof ch === 'string' && PLAIN.includes(ch) && !G.npcs.some(n => n.map === G.mapId && n.tx === x && n.ty === y) &&
       !(G.WARPS[G.mapId] || []).some(w => w.x === x && w.y === y);
     if (!clear) return say('No room there. Face a clear spot and try again.');
-    if (f.matAt) { const l = lyingAt('camp', f.matAt.x, f.matAt.y); if (l && l.item === 'mat') lift('camp', f.matAt.x, f.matAt.y); }
-    f.matAt = { x, y }; lay('camp', x, y, 'mat');
+    if (f.matAt) ISLAND.rooms(f.matAt).forEach(r => { const l = lyingAt(r[0], r[1], r[2]); if (l && l.item === 'mat') lift(r[0], r[1], r[2]); });
+    f.matAt = ISLAND.where(G.mapId, x, y); layAt(f.matAt, 'mat');
     G.audio.sfx('move'); G.toast('MAT LAID. YOU WAKE HERE.'); G.unlock('mat'); G.autosave();
   };
 
   /* ---------------- what each kind of thing does when you face it and press the button ---------------- */
   const USE = {
     b: (x, y) => search(x, y, 'RUSTLE', () => say(['Just leaves. It is a vau, the beach hibiscus.', 'A lizard runs out. Nothing else.', 'Leaves, and one annoyed beetle.'][(x + y) % 3])),   // the crew may have hidden something in any bush
-    B: (x, y) => work(x, y, 3, 'RUSTLE', async () => {
-      F().opening = true; G.syncIsland(); G.audio.sfx('door');
-      await say('The branches give way. There is a gap!');
-      G.unlock('gap'); G.autosave();
-    }),
-    O: (x, y) => work(x, y, 3, 'RUSTLE', async () => {
-      const f = F();
-      if (f.idol) return say('Only leaves come down now.');
-      const spot = await drop('idol', x, y);
-      if (!spot) return say('Something is caught up there. Clear the ground round the tree.');
-      f.idol = 1; f.idolAt = spot;
-      await say('Something drops out of the branches!');
-      G.unlock('tree'); G.autosave();
-    }),
     P: (x, y) => work(x, y, 3, 'SHAKE', async () => {
       const f = F(), at = ISLAND.where(G.mapId, x, y), key = at.map + ':' + at.x + ',' + at.y;
       if ((f.nuts[key] || 0) >= 2) return say('No more coconuts on this palm.');
@@ -500,14 +379,7 @@
     m: (x, y) => work(x, y, 3, 'CREAK', async () => {
       if (!await drop('bamboo', x, y)) return say('The cane will not come free. Pick up what is lying about first.');
     }),
-    M: async () => {
-      const o = { name: 'TREE MAIL' };
-      await say('North of camp the bushes stand in a row.', o);
-      await say('All of them alike, but one wears a flower.', o);
-      await say('Shake it three times and see.', o);
-      if (!F().mail) { F().mail = true; G.unlock('mail'); }
-    },
-    H: () => say(G.map.world ? 'A bure, a village house. Nobody is home.' : 'The shelter. Bamboo and palm. With more bamboo you could build a cot. Not built yet.'),
+    H: () => say('A bure, a village house. Nobody is home.'),
     f: () => say('The fire. Somebody has to keep it going.'),
     F: () => say('The tribe flag.'),
     t: () => say('A dakua, the Fiji kauri. Too thick to shake.'),
@@ -519,9 +391,7 @@
     L: () => say('The lagoon. Too deep to wade. Swimming is not built yet.'),
     R: () => say('Reef. Coral, just under the water.'),
     W: () => say('The sea. Swimming and diving are not built yet.'),
-    r: () => say(G.map.world ? 'Rock. Warm from the sun.' : 'The rocks. There may be a way across. Not built yet.'),
-    X: async () => { await say('An old carved stone, taller than you.'); await say('This is the middle of the island.'); G.unlock('stone'); },
-    S: () => say('A sign: CAMP. The track runs east along the shore.')
+    r: () => say('Rock. Warm from the sun.')
   };
   HUT.concat(BURE).forEach(id => { USE[id] = USE.H; });
   /* the engine asks for 'room:x,y'; answer from whatever tile is there now (tiles change as you play) */
@@ -539,41 +409,20 @@
   } });
 
   /* ---------------- people ---------------- */
-  async function hostTalk() {
-    const o = { name: 'THE HOST' }, f = F();
-    if (f.idol === 2) { await say('You found it. Keep it close.', o); await say('Keep your backpack closer.', o); return; }
-    await say('Welcome to the test island.', o);
-    await say('This is a sketch of a bigger game. One player, for now.', o);
-    await say(f.mail ? 'Tree mail gave you a clue. Go and use it.' : 'Tree mail is by the shelter. Read it.', o);
-    if (!f.matAt) await say('And lay your sleeping mat somewhere in camp. It is in the menu.', o);
-  }
-  async function crewTalk() {
-    const o = { name: 'CREW' };
-    await say('I am production. Pretend I am not here.', o);
-    await say('One of us is in every chat. It is a show, after all.', o);
-  }
-  G.NPC_DEFS = [
-    { id: 'host', map: 'camp', x: 13, y: 3, dir: 'down', style: 'host', talk: hostTalk },
-    { id: 'crew', map: 'camp', x: 4,  y: 5, dir: 'down', style: 'crew', talk: crewTalk }
-  ];
+  /* The host and the cast you meet are the real ones, put in the world by the host's page (cast.js). The two
+     scripted people of the hand-drawn camp went with it. */
+  G.NPC_DEFS = [];
 
   /* ---------------- journal and goal ---------------- */
   G.JOURNAL = [
-    { id: 'mail', title: 'Tree mail', text: 'A clue, left where the whole tribe can read it. In the real game tree mail can hide a clue to an idol, and you answer in your confessional.' },
-    { id: 'gap', title: 'The gap', text: 'A secret way through the bushes into a room of jungle nobody told you about. The island is made of rooms, and some of them have to be found.' },
-    { id: 'tree', title: 'The old tree', text: 'It took three shakes. Finding is meant to take effort and time, and to be seen by anyone standing near. Nothing is ever found by bumping into it.' },
     { id: 'idol', title: 'The idol', text: 'A hidden immunity idol. In the real game production hides it on the map and chooses the rule for finding it, and the rule can be different every time.' },
-    { id: 'island', title: 'The island', text: 'West along the beach the shore opens out and you can simply keep walking. The whole island is there, drawn from a chart of a real one. It takes minutes to cross and much longer to walk round. ISLAND MAP in the menu shows where you are. The plants are the island\'s own: coconut palms and vadra on the sand, vau bushes, mangroves in the shallows, bitu bamboo, tree ferns and the great dakua inland.' },
-    { id: 'stone', title: 'The standing stone', text: 'The middle of the island. In the real game, places like this are where production can hide things, start a challenge, or call everybody together.' },
-    { id: 'mat', title: 'The sleeping mat', text: 'Yours, laid where you chose in camp. You wake on it when you come back. In the real game it is where your character appears when you join, and the crew can see every mat.' },
+    { id: 'island', title: 'The set', text: 'The real islands of the show, drawn from maps and pictures of them. Tavua, Monuriki, Monu and Mana. Walk anywhere. Face the sea and press {A} to take a boat. SET MAP in the menu shows where you are.' },
+    { id: 'mat', title: 'The sleeping mat', text: 'Yours, laid where you chose. You wake on it when you come back. In the real game it is where your character appears when you join, and the crew can see every mat.' },
     { id: 'pack', title: 'The backpack', text: 'It is a thing in the world, not a menu. You wear it on your back. Set it down and it stays there. What you find only goes in if it is with you. In the real game somebody else could look inside.' }
   ];
   G.goalText = function (f) {
-    if (!f.mail) return 'Read the tree mail by the shelter at camp.';
-    if (!f.opening) return 'Tree mail spoke of a row of bushes north of camp, and one that is not like the others.';
-    if (f.idol === 0) return 'A hidden clearing. Something may be up in the old tree.';
-    if (f.idol === 1) return 'Pick up what fell out of the tree. You need your backpack with you.';
-    return 'You hold the idol. The whole island is open now: walk west along the beach and keep going. ISLAND MAP in the menu shows where you are.';
+    if (!f.matAt) return 'Lay your sleeping mat on clear ground. It is in the menu.';
+    return 'The set is open. Explore it. The host will call you when the game needs you.';
   };
 })();
 

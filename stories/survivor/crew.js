@@ -1,4 +1,4 @@
-/* crew.js - STORY (Survivor test island). The game and the host and production crew's view on one page: a
+/* crew.js - STORY (Survivor). The game and the host and production crew's view on one page: a
    MOCK-UP (survivor_crew.html). The game plays in a frame on the left; this file is the crew's side.
 
    What it shows: one map of the whole island that you drag, pinch and zoom like a phone map; a catalog of things
@@ -7,7 +7,7 @@
 
    What is real: the map and pictures are the game's own (taken from the game in the frame). What you place
    here appears in the game, and can be shaken out and collected there. The game's hero shows here, live.
-   What is pretend: MAYA, DEV and LU walk about by themselves so the map has people on it. There is no server
+   What is pretend: once a season begins, the cast walk about by themselves. There is no server
    yet, so the two pages only talk inside one browser (browser storage plus a message channel). */
 (function () {
   'use strict';
@@ -17,26 +17,6 @@
   const KEY = 'survivor-crew-v1', T = 16;
   const cv = $('#map'), ctx = cv.getContext('2d'), wrap = $('#mapwrap');
   let G = null, maps = null, base = null;
-
-  /* ---------------- the island as one map: where each room of the game sits ---------------- */
-  const ROOMS = [
-    { id: 'jungle', name: 'Jungle', ox: 2, oy: 0 }, { id: 'clearing', name: 'Hidden clearing', ox: 26, oy: 4 },
-    { id: 'camp', name: 'Camp', ox: 3, oy: 18 }, { id: 'beach', name: 'Beach', ox: 0, oy: 34 }
-  ];
-  const WW = 38, WH = 48;
-  const room = id => ROOMS.find(r => r.id === id);
-  function roomAt(wx, wy) {
-    for (const r of ROOMS) { const m = maps[r.id], x = wx - r.ox, y = wy - r.oy; if (x >= 0 && y >= 0 && x < m.w && y < m.h) return { room: r, map: r.id, x, y }; }
-    return null;
-  }
-  function groundAt(wx, wy) {                           // the tile to draw at a spot on the big map
-    const r = roomAt(wx, wy);
-    if (r) return maps[r.map].t[r.y][r.x];
-    if (wy >= 34) return maps.beach.t[wy - 34][25];                          // the shore and the sea carry on to the east
-    if ((wx === 12 || wx === 13) && (wy === 16 || wy === 17 || wy === 32 || wy === 33)) return 'p';   // the trails between rooms
-    if ((wx === 24 || wx === 25) && wy === 8) return 'o';                    // the secret gap
-    return '#';
-  }
 
   /* ---------------- what can be placed, and what can be hidden inside ---------------- */
   const KINDS = [['bush', 'Bush'], ['fern', 'Fern'], ['rock', 'Rock'], ['log', 'Log'], ['mound', 'Sand mound']];
@@ -76,12 +56,12 @@
     : { type: state.holds, text: state.holds === 'note' ? (state.text || '').trim() : '' };
   const OPEN = 'sgpeqyG';
 
-  /* ---------------- two maps: the camp area (the hand-made rooms), and the whole big island ---------------- */
-  let mode = 'camp';
-  const mapW = () => (mode === 'island' ? G.islandScale.across : WW) * T, mapH = () => (mode === 'island' ? G.islandScale.down : WH) * T;
-  const inMode = map => (map === 'world') === (mode === 'island');
-  const big = () => (G && G.ISLAND_SET) ? 'the set' : 'the big island', Big = () => (G && G.ISLAND_SET) ? 'The set' : 'Big island';   // what the open world is called: the real set, or the old test island
-  const nameOf = map => map === 'world' ? Big() : room(map).name;
+  /* ---------------- one map: the whole set (the hand-drawn camp rooms were taken out, 2026-12-02) ---------------- */
+  const mode = 'island';
+  const mapW = () => G.islandScale.across * T, mapH = () => G.islandScale.down * T;
+  const inMode = map => map === 'world';
+  const big = () => 'the set', Big = () => 'The set';
+  const nameOf = () => Big();
   const made = new Map();                                       // rooms of the big island worked out so far (for looking up a tile)
   function islandRoom(cx, cy) {
     const k = cx + ',' + cy; let r = made.get(k);
@@ -89,7 +69,7 @@
     return r;
   }
   function tileOf(map, x, y) {
-    if (map !== 'world') return (maps[map].t[y] || [])[x];
+    if (map !== 'world') return null;
     const S = G.islandScale; if (x < 0 || y < 0 || x >= S.across || y >= S.down) return null;
     const r = islandRoom(Math.floor(x / S.CS), Math.floor(y / S.CS)); return r.t[y - r.world.y0][x - r.world.x0];
   }
@@ -159,19 +139,15 @@
     const C = G.C, you = G.STYLES.you_pack;
     const look = (id, o) => Object.assign({}, you, { id: 'crewview_' + id }, o);
     people.push({ who: 'YOU', real: true, style: you, bare: G.STYLES.you, seen: false });
-    [['MAYA', 'camp', 6, 8, { cloth: C.RO, hair: C.IN, hairStyle: 'long', addons: [['buff', C.SA], 'backpack'] }, [5, 9]],
-      ['DEV', 'jungle', 12, 12, { cloth: C.MT, hair: C.IN, addons: [['buff', C.RB], 'backpack'] }, [15, 5]],
-      ['LU', 'beach', 9, 3, { cloth: C.AY, hair: C.AM, addons: [['buff', C.SA], 'backpack'] }, [16, 11]]
-    ].forEach(([who, map, x, y, o, mat]) => people.push({ who, style: look(who.toLowerCase(), o), map, x, y, dir: 'down', seen: true, matAt: { x: mat[0], y: mat[1] }, wait: 30 + Math.random() * 90, last: null }));
     people.forEach(p => { p.trail = []; if (p.seen) snap(p); });
     try { const m = JSON.parse(localStorage.getItem('survivor-presence') || 'null'); if (m) hear(m, true); } catch (e) { /* fine */ }
   }
-  const wpx = (map, x, y) => { if (map === 'world') return [x * T, y * T]; const r = room(map); return [(r.ox + x) * T, (r.oy + y) * T]; };
+  const wpx = (map, x, y) => [x * T, y * T];
   function snap(p) { const q = wpx(p.map, p.x, p.y); p.px = q[0]; p.py = q[1]; p.moving = false; }
   function hear(m, old) {                                       // the game says where its hero is
     const p = person('YOU'); if (!p) return;
     if (m.world) { m = Object.assign({}, m, { map: 'world', x: m.world.x, y: m.world.y }); }   // out on the big island: the place is in whole-island tiles
-    else if (!maps[m.map]) return;
+    else return;
     const moved = !p.seen || p.map !== m.map || p.x !== m.x || p.y !== m.y;
     if (p.seen && moved) p.trail.push([p.map, p.x, p.y]);
     if (p.trail.length > 14) p.trail.shift();
@@ -180,7 +156,6 @@
     p.map = m.map; p.x = m.x; p.y = m.y; p.dir = m.dir || 'down'; p.pace = m.pace || 2; p.pack = m.pack !== false; p.packAt = m.packAt || null; p.matAt = m.matAt || null; const had = (p.has || []).join('|'); p.has = m.has || [];
     p.seen = true; if (jump) snap(p);
     if (!old) heard = Date.now();
-    if (crossed && follow === 'YOU') setMode(m.map === 'world' ? 'island' : 'camp', true);
     if (moved || old || had !== p.has.join('|')) renderPanel();
   }
   if (chan) {
@@ -211,7 +186,7 @@
     p.trail.push([p.map, p.x, p.y]); if (p.trail.length > 14) p.trail.shift();
     p.x += q[0]; p.y += q[1]; p.dir = q[2]; p.last = q; p.pace = 2;
     const w = (G.WARPS[p.map] || []).find(o => o.x === p.x && o.y === p.y);
-    if (w && maps[w.to]) p.door = w; else if (w) { const back = p.trail.pop(); if (back) { p.x = back[1]; p.y = back[2]; } p.last = null; }   // the pretend players stay in the hand-made rooms
+    if (w) { const back = p.trail.pop(); if (back) { p.x = back[1]; p.y = back[2]; } p.last = null; }   // (there are no doors on the set)
     p.wait = Math.random() < 0.7 ? 0 : 40 + Math.random() * 160;
   }
   function movePeople() {
@@ -484,12 +459,6 @@
   function icon(id) { const c = document.createElement('canvas'); c.width = c.height = 8; c.getContext('2d').drawImage(G.itemIcon(id), 0, 0); return c; }
   function face(p) { const c = document.createElement('canvas'); c.width = c.height = 16; c.getContext('2d').drawImage(G.sprite(p.real && !p.pack ? p.bare : p.style, 'down', 0), 0, 0); return c; }
 
-  function buildBase() {
-    base = document.createElement('canvas'); base.width = WW * T; base.height = WH * T;
-    const x = base.getContext('2d');
-    for (let wy = 0; wy < WH; wy++) for (let wx = 0; wx < WW; wx++) x.drawImage(G.tiles[groundAt(wx, wy)] || G.tiles['#'], wx * T, wy * T);
-  }
-
   /* ---------------- the map view: drag, pinch, wheel, buttons ---------------- */
   let W = 0, H = 0, dpr = 1;
   function resize() {
@@ -517,26 +486,18 @@
     if (now) { Object.assign(view, to); clamp(); fly = null; } else fly = { from: Object.assign({}, view), to, t: 0 };
   }
   const fitAll = now => flyTo(mapW() / 2, mapH() / 2, minS / 0.9 * 0.96, now);
-  function setMode(m, quiet) {                                  // switch between the camp area and the whole big island
-    if (m === mode) return;
-    mode = m; sel = null; fly = null; if (armed) disarm();
-    minS = Math.min(W / mapW(), H / mapH()) * 0.9;
-    if (m === 'island' && quiet) { const p = person('YOU'); flyTo(p.px + 8, p.py + 8, 2, true); } else fitAll(true);
-    renderChips(); renderCard(); renderPanel();
-  }
+  function setMode() {}                                         // there was a second map once (the camp rooms); callers are left as they were
   const SET_MAP = 'https://claude.ai/artifact/EX7G4Gjqz9hkWK52RL6iMB';   // Tom's own page: the real filming islands, camps, Mana HQ and a camp layout, with sources
   function renderChips() {
     const chips = $('#rooms'); chips.innerHTML = '';
     const add = (label, fn, on) => { const b = make('button', on ? 'on' : '', label); b.type = 'button'; b.addEventListener('click', fn); chips.appendChild(b); return b; };
-    if (mode === 'camp') { ROOMS.forEach(r => add(r.name, () => { follow = null; fitRoom(r.id); })); add(Big() + ' \u203a', () => { follow = null; setMode('island'); }, true); }
-    else { add('\u2039 Camp area', () => { follow = null; setMode('camp'); }, true); add(G.ISLAND_SET ? 'Whole set' : 'Whole island', () => { follow = null; fitAll(); }); add('Camp gate', () => { follow = null; const g = G.islandGate(); flyTo(g.x * T, g.y * T, 2); });
+    { add('Whole set', () => { follow = null; fitAll(); });
       if (G.ISLAND_SET && G.ISLAND_SET.bounds) { const b = add('Areas', () => { showBounds = !showBounds; renderChips(); }); if (b && showBounds) b.classList.add('on'); }     // the red bounds of every area: his to switch on and off
     }
     if (follow && follow !== 'YOU') { const p = person(follow); const b = add('Following ' + (p ? p.who : '') + ' \u2715', () => { follow = null; renderChips(); renderPanel(); }); if (b) b.classList.add('on'); }
   }
-  function fitRoom(id) { const r = room(id), m = maps[id]; flyTo((r.ox + m.w / 2) * T, (r.oy + m.h / 2) * T, Math.min(W / ((m.w + 2) * T), H / ((m.h + 2) * T))); }
-  function showSpot(map, x, y) { setMode(map === 'world' ? 'island' : 'camp'); const q = wpx(map, x, y); flyTo(q[0] + 8, q[1] + 8, closeUp()); }
-  const closeUp = () => mode === 'island' ? Math.max(view.s, 2) : Math.max(view.s, Math.min(4, minS * 5));
+  function showSpot(map, x, y) { const q = wpx(map, x, y); flyTo(q[0] + 8, q[1] + 8, closeUp()); }
+  const closeUp = () => Math.max(view.s, 2);
 
   const pts = new Map(); let travel = 0, pinch = null;
   cv.addEventListener('pointerdown', e => {
@@ -577,12 +538,11 @@
   /* ---------------- tapping the map ---------------- */
   function spotOf(sx, sy) {
     const x = Math.floor((sx - view.x) / view.s / T), y = Math.floor((sy - view.y) / view.s / T);
-    if (mode !== 'island') return roomAt(x, y);
     return tileOf('world', x, y) == null ? null : { map: 'world', x, y };
   }
-  function matsList() { return people.filter(p => p.seen && p.matAt).map(p => ({ who: p.who, map: 'camp', x: p.matAt.x, y: p.matAt.y })); }
+  function matsList() { return people.filter(p => p.seen && p.matAt).filter(p => p.matAt.map === 'world').map(p => ({ who: p.who, map: 'world', x: p.matAt.x, y: p.matAt.y })); }
   function canPlace(r) {
-    if (!r) return mode === 'island' ? 'Tap on the island.' : 'Tap inside one of the rooms.';
+    if (!r) return 'Tap on the island.';
     if (r.map === 'world' && view.s * T < 6) return 'Zoom in closer to place something exactly.';
     const t = tileOf(r.map, r.x, r.y);
     if (!OPEN.includes(t)) return 'That spot is not clear ground.';
@@ -602,7 +562,7 @@
       else {
         const c = { id: 't' + Date.now().toString(36) + Math.floor(Math.random() * 99), map: r.map, x: r.x, y: r.y, kind: armed.kind, holds: holdOf(pick), need: pick.need, found: null };
         crew.things.push(c); sel = null;                            // no card after a drop: the map stays clear for the next one. Tap the thing to see its card
-        say(cap(kindName(c.kind)) + ' placed ' + (c.map === 'world' ? 'on ' + big() : 'in the ' + room(c.map).name.toLowerCase()) + (c.holds ? '. It hides ' + aHold(c.holds) + '.' : '. Nothing inside yet.'));
+        say(cap(kindName(c.kind)) + ' placed ' + 'on ' + big() + (c.holds ? '. It hides ' + aHold(c.holds) + '.' : '. Nothing inside yet.'));
       }
       disarm(); save(); return;
     }
@@ -625,8 +585,7 @@
   function sendPlayer(to) {
     if (!live()) return say('Start the game first, on the Player side.');
     if (chan) chan.postMessage({ t: 'goto', to });
-    follow = 'YOU'; if (to !== 'camp') setMode('island', true); else setMode('camp');
-    say(to === 'camp' ? 'The player is back at camp.' : 'The player is out on ' + big() + '.'); renderPanel();
+    follow = 'YOU'; say('The player is on the start beach.'); renderPanel();
   }
   $('#go').addEventListener('click', e => { const to = e.target.getAttribute('data-go'); if (to) sendPlayer(to); });
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -654,11 +613,11 @@
     const s = view.s, X = wx => Math.round(view.x + wx * s), Y = wy => Math.round(view.y + wy * s);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = mode === 'island' ? '#2866a8' : '#1d5c57'; ctx.fillRect(0, 0, W, H);
-    if (mode === 'island') drawIsland(s, X, Y); else ctx.drawImage(base, X(0), Y(0), Math.round(base.width * s), Math.round(base.height * s));
+    drawIsland(s, X, Y);
     const tile = (pic, map, x, y, a) => { const q = wpx(map, x, y); if (a != null) ctx.globalAlpha = a; ctx.drawImage(pic, X(q[0]), Y(q[1]), Math.ceil(T * s), Math.ceil(T * s)); ctx.globalAlpha = 1; };
     const ring = (map, x, y, color) => { const q = wpx(map, x, y); ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.strokeRect(X(q[0]) - 2, Y(q[1]) - 2, Math.ceil(T * s) + 4, Math.ceil(T * s) + 4); };
     /* sleeping mats */
-    if (layers.mats && mode === 'camp') matsList().forEach(m => tile(bigPic('mat'), m.map, m.x, m.y));
+    if (layers.mats) matsList().forEach(m => tile(bigPic('mat'), m.map, m.x, m.y));
     /* what the crew has placed */
     crew.things.forEach(c => { if (c.kind !== 'spot' && inMode(c.map)) tile(bigPic(c.kind), c.map, c.x, c.y); });
     /* a backpack the player has set down */
@@ -678,11 +637,11 @@
     if (sel && sel.thing && thing(sel.thing) && inMode(thing(sel.thing).map)) { const c = thing(sel.thing); ring(c.map, c.x, c.y, '#0a66d8'); }
     if (sel && sel.spot && inMode(sel.spot[0])) ring(sel.spot[0], sel.spot[1], sel.spot[2], '#0a66d8');
     if (sel && sel.place && mode === 'island') ring('world', sel.place[0], sel.place[1], '#0a66d8');
-    if (mode === 'island' && !(SEA && crew.season.begun)) {     // where camp is (once a season has begun, the tribes' badges say it)
+    if (!(SEA && crew.season.begun)) {     // where a new player starts (once a season has begun, the tribes' badges say where the camps are)
       const g = G.islandGate(), gx = X(g.x * T + 8), gy = Y(g.y * T + 8);
       ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = '#d6453d'; ctx.beginPath(); ctx.arc(gx, gy, 6, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = 'rgba(28,28,30,.82)'; const w = ctx.measureText('Camp').width + 10; ctx.fillRect(gx - w / 2, gy + 9, w, 16); ctx.fillStyle = '#fff'; ctx.fillText('Camp', gx, gy + 17.5);
+      ctx.fillStyle = 'rgba(28,28,30,.82)'; const w = ctx.measureText('Start').width + 10; ctx.fillRect(gx - w / 2, gy + 9, w, 16); ctx.fillStyle = '#fff'; ctx.fillText('Start', gx, gy + 17.5);
     }
     /* people: where they have been, where they are, who they are */
     ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -719,9 +678,6 @@
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(cx - w / 2, cy - 11, w, 22, 11) : ctx.rect(cx - w / 2, cy - 11, w, 22); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 1; ctx.stroke();
       ctx.fillStyle = G.PAL[tr.color]; ctx.beginPath(); ctx.arc(cx - w / 2 + 12, cy, 6, 0, 6.3); ctx.fill(); ctx.fillStyle = '#1c1c1e'; ctx.fillText(name, cx + 8, cy + 0.5);
     });
-    /* the names of the rooms, while the map is small */
-    if (s < 2.2 && mode === 'camp') { ctx.font = '600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'; ctx.textAlign = 'left';
-      ROOMS.forEach(r => { const tx = X((r.ox + 1) * T) + 4, ty = Y((r.oy + 1) * T) - 2; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillText(r.name, tx + 1, ty + 1); ctx.fillStyle = '#fff'; ctx.fillText(r.name, tx, ty); }); }
     if (!(tick % 30)) { const pill = $('#live'), on = live(), you2 = person('YOU'); pill.className = 'pill' + (on ? ' on' : ''); pill.textContent = on ? 'Game live' : 'Game not started'; const dot = $('#dot'); dot.className = on ? 'on' : ''; dot.title = pill.textContent; if (((tab === 'cast' && inRoom()) || (tab === 'live' && (rec || (gath && !run().wait)))) && !(tick % 60) && !(document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName))) renderPanel(); }
   }
 
@@ -929,7 +885,7 @@
       el.appendChild(list);
       el.appendChild(make('h2', '', 'Put the player somewhere (host)'));
       const go = make('div', 'card'), gr = make('div', 'row');
-      [['camp', 'At camp'], ['island', 'On ' + big()]].forEach(([to, label]) => { const b = make('button', 'btn quiet small grow', label); b.type = 'button'; b.addEventListener('click', () => sendPlayer(to)); gr.appendChild(b); });
+      [['island', 'On the start beach']].forEach(([to, label]) => { const b = make('button', 'btn quiet small grow', label); b.type = 'button'; b.addEventListener('click', () => sendPlayer(to)); gr.appendChild(b); });
       go.appendChild(gr); el.appendChild(go);
       el.appendChild(make('p', 'hint', 'Or zoom in on ' + big() + ', tap a clear spot, and move the player there.'));
       el.appendChild(make('h2', '', 'Sleeping mats'));
@@ -937,7 +893,7 @@
       matsList().forEach(m => { const b = make('button', 'item'); b.type = 'button'; b.appendChild(thumb('mat', null, 's')); b.appendChild(make('div', 'grow', '<div class="t">' + esc(m.who) + '’s mat</div><div class="s">Camp. ' + esc(m.who) + ' wakes here.</div>')); b.addEventListener('click', () => { sel = { who: m.who, mat: true }; showSpot(m.map, m.x, m.y); renderCard(); }); mats.appendChild(b); });
       if (!mats.children.length) mats.appendChild(make('div', 'empty', 'No mats laid yet.'));
       el.appendChild(mats);
-      el.appendChild(make('p', 'note', 'YOU is the real player: the game on this page. MAYA, DEV and LU are pretend: they walk by themselves so you can see how the map shows people. Each player lays their own mat in camp from the game menu.'));
+      el.appendChild(make('p', 'note', 'YOU is the real player: the game on this page. Each player lays their own mat in camp from the game menu.'));
     }
   }
 
@@ -1217,7 +1173,7 @@
     if (sel.who) {
       const p = person(sel.who);
       card.appendChild(make('h3', '', esc(sel.mat ? p.who + '’s sleeping mat' : p.who)));
-      card.appendChild(make('p', '', esc(sel.mat ? 'In camp. ' + p.who + ' wakes here when they come back to the game.' : (p.real ? (live() ? 'The real player, live. ' : 'The real player. The game has not started. ') : 'A pretend player. ') + (p.map === 'world' ? 'Out on the big island.' : 'In the ' + room(p.map).name.toLowerCase() + '.'))));
+      card.appendChild(make('p', '', esc(sel.mat ? p.who + ' wakes here when they come back to the game.' : (p.real ? (live() ? 'The real player, live. ' : 'The real player. The game has not started. ') : 'A pretend player. ') + (p.map === 'world' ? 'Out on the big island.' : 'In the ' + room(p.map).name.toLowerCase() + '.'))));
       return;
     }
     let c = sel.thing ? thing(sel.thing) : thingAt(sel.spot[0], sel.spot[1], sel.spot[2]);
@@ -1253,10 +1209,9 @@
     if (!G || !G.buildMaps || !G.ISLAND_ART) { liftSplash(); $('#wait').innerHTML = 'The island could not be loaded.<br>Open this page from the lab’s web address (the one that starts with http), not as a file.'; return; }
     show($('main').getAttribute('data-show'));                    // give the game the keyboard
     maps = G.buildMaps();
-    { const bi = $('#go [data-go=island]'); if (bi) bi.textContent = Big(); }
-    if (SEA && G.ISLAND_SET) { mode = 'island'; admin = false; tab = 'live'; document.body.classList.remove('menu'); }   // not begun: the menu opens by itself, on Season, where BEGIN is
+    if (SEA && G.ISLAND_SET) { admin = false; tab = 'live'; document.body.classList.remove('menu'); }   // the map first, always
     if (SEA) { fillMe(); const m = $('#me'); if (m) m.addEventListener('change', () => { crew.season.me = m.value; castPeople(); sendJoin(); save(); say('You are ' + person('YOU').who + '.'); }); if (crew.season.begun) setTimeout(sendJoin, 1500); }
-    buildBase(); setupPeople();
+    base = true; setupPeople();
     renderChips();
     $('#wait').hidden = true;
     renderPanel(); setSheet(1); resize();
@@ -1268,6 +1223,6 @@
   const frame = $('#game');
   let ready = false; try { ready = !!(frame.contentWindow && frame.contentWindow.G && frame.contentDocument.readyState === 'complete' && frame.contentWindow.G.boot); } catch (e) { ready = false; }
   if (ready) start(); else frame.addEventListener('load', start);
-  window.CREWVIEW = { get crew() { return crew; }, get mode() { return mode; }, view, people, tap, fitRoom, wpx, layers, person, tileOf, setMode };   // for tests
+  window.CREWVIEW = { get crew() { return crew; }, get mode() { return mode; }, view, people, tap, wpx, layers, person, tileOf, setMode };   // for tests
   requestAnimationFrame(draw);
 })();
