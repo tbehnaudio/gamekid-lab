@@ -1763,6 +1763,9 @@ beautiful, with pixel icons."
   full-size study maps are in the set archive. Branch `tom/survivor-map-fix`.
 - 2026-12-01: **Tom: plants need not be native.** Invasive and other common non-native plants are allowed where they
   really grow (this replaces "only plants native to Fiji"). Leucaena stays.
+- 2026-12-02: **Tom: no half-loaded screen.** "it has this loading view with little buttons and like artifacts or
+  something until everything loads in. I don't like that." Both Survivor pages now open behind a plain cover
+  (the name and a small bar) that lifts once everything is ready. `survivor.html`, `survivor_crew.html`.
 - 2026-12-02: **The morning drive.** Tools are ordinary items the host drops; key items are smart items that go home;
   idols can be stolen; pot cooks, fire lasts 8 hours, wild flint; shelter by crafting; eating score (spitballing);
   the host view is the game; areas become rooms; pinch zoom dropped for an island silhouette; three showpieces. All

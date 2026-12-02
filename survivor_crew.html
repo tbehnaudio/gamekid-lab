@@ -189,6 +189,13 @@
 </style>
 </head>
 <body>
+<!-- A clean cover while the page loads, so nobody watches buttons and half-drawn screens pop in (Tom, 2026-12-02).
+     Its style is here in the tag, so it is the very first thing painted. It goes away once everything is ready. -->
+<div id="splash" style="position:fixed;inset:0;z-index:99;background:#2a66a8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:ui-monospace,Menlo,Consolas,monospace;transition:opacity .35s">
+  <div style="font-size:34px;font-weight:800;letter-spacing:.3em;margin-right:-.3em;color:#fff3df;text-shadow:3px 3px 0 #1d2b53">SURVIVOR</div>
+  <div style="width:120px;height:8px;background:#1d2b53;padding:2px"><div style="height:100%;width:40%;background:#f6c44f;animation:splash 1s steps(6) infinite alternate"></div></div>
+  <style>@keyframes splash { from { margin-left: 0 } to { margin-left: 60% } } #splash.gone { opacity: 0; pointer-events: none; }</style>
+</div>
 <header>
   <a class="back" href="index.html">&lsaquo;<span> Lab</span></a>
   <h1>Survivor<small>Player and host view &middot; mock-up</small></h1>
@@ -233,6 +240,6 @@
 <script src="stories/survivor/season.js"></script>
 <script src="stories/survivor/events.js"></script>
 <script src="stories/survivor/games.js"></script>
-<script src="stories/survivor/crew.js?v=15"></script>
+<script src="stories/survivor/crew.js?v=16"></script>
 </body>
 </html>
