@@ -42,6 +42,10 @@
   .float button.mini.on { background: var(--blue); color: #fff; }
   .float button.mini.wide { flex-direction: row; gap: 5px; font-size: 12px; padding: 0 9px; min-height: 36px; align-self: center; }
   #roambox { top: 80px; right: 10px; flex-direction: column; gap: 5px; z-index: 2; }
+  /* the zoom control matches the other map buttons: small and dark (Tom, 2026-12-02) */
+  #zoom { border-radius: 10px; box-shadow: 0 1px 4px rgba(0, 0, 0, .3); }
+  #zoom button { background: rgba(28, 28, 30, .86); color: #e6e6ea; width: 40px; height: 38px; font-size: 20px; border-bottom: 1px solid rgba(255, 255, 255, .14); }
+  #zoom button:last-child { font-size: 11px; font-weight: 600; }
   main[data-show=game] #gamewrap { width: auto; flex: 1; border-right: 0; }
   main[data-show=game] #mapwrap, main[data-show=game] #panel { display: none; }
   main[data-show=crew] #gamewrap { position: absolute; left: -200vw; top: 0; height: 100%; }
