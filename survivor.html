@@ -43,7 +43,10 @@
   try { q = new URLSearchParams(location.search); } catch (e) { /* an old browser: load plainly */ }
   var mine = Date.parse(document.lastModified) || 0;              // when the site last changed the page this phone is showing
   W.GK_BUILD = (!top && q && q.get('b')) || (web && mine ? String(mine) : '');   // inside another page (the host page), that page hands down its build
-  W.GK_SRC = function (list) { for (var i = 0; i < list.length; i++) document.write('<script src="' + list[i] + (W.GK_BUILD ? '?b=' + W.GK_BUILD : '') + '"><\/script>'); };
+  /* The scripts are listed further down as plain tags of type "gk/src", which a browser reads but does not load. GK_LOAD loads
+     the ones listed so far, in order, each marked with the build. They are written as tags, with src="...", so that anything
+     which reads this page for its list of scripts (the Dev Room's Story Editor does) still finds them. */
+  W.GK_LOAD = function () { var l = document.querySelectorAll('script[type="gk/src"]:not([data-done])'); for (var i = 0; i < l.length; i++) { l[i].setAttribute('data-done', '1'); document.write('<script src="' + l[i].getAttribute('src') + (W.GK_BUILD ? '?b=' + W.GK_BUILD : '') + '"><\/script>'); } };
   if (!web || !top || !mine) return;
   var stamp = function () {                                       // the site's own time for this page: it changes with every update
     var c = W.AbortController ? new AbortController() : null; if (c) setTimeout(function () { c.abort(); }, 4000);
@@ -75,9 +78,8 @@
   <div style="width:120px;height:8px;background:#1d2b53;padding:2px"><div style="height:100%;width:40%;background:#f6c44f;animation:splash 1s steps(6) infinite alternate"></div></div>
   <style>@keyframes splash { from { margin-left: 0 } to { margin-left: 60% } } #splash.gone { opacity: 0; pointer-events: none; }</style>
 </div>
-<script>GK_SRC([
-  'stories/survivor/emblem.js'
-]);</script>
+<script type="gk/src" src="stories/survivor/emblem.js"></script>
+<script>GK_LOAD();</script>
 <script>/* the emblem, drawn from code onto the cover as soon as its few kilobytes arrive */
 (function () { const E = window.SURVIVOR_EMBLEM, c = document.getElementById('splashart'); if (E && c) c.getContext('2d').drawImage(E.canvas('full'), 0, 0); })();</script>
 <canvas id="screen" tabindex="0"></canvas>
@@ -92,44 +94,43 @@
 </div>
 <!-- Load order matters. src/ = the shared engine. stories/survivor/ = this story.
      To make a page for another story, copy this file and point the stories/ lines at its folder. -->
+<script type="gk/src" src="src/palette.js"></script>
+<script type="gk/src" src="src/filters.js"></script>
+<script type="gk/src" src="src/rules.js"></script>
+<script type="gk/src" src="stories/survivor/story_rules.js"></script>
+<script type="gk/src" src="src/core.js"></script>
+<script type="gk/src" src="src/pad.js"></script>
+<script type="gk/src" src="src/capture.js"></script>
+<script type="gk/src" src="src/audio.js"></script>
+<script type="gk/src" src="stories/survivor/story_music.js"></script>
+<script type="gk/src" src="src/gfx.js"></script>
+<script type="gk/src" src="src/tile_library.js"></script>
+<script type="gk/src" src="src/templates.js"></script>
+<script type="gk/src" src="src/template_props.js"></script>
+<script type="gk/src" src="src/sprites.js"></script>
+<script type="gk/src" src="src/ui_layout.js"></script>
+<script type="gk/src" src="art/drawn.js"></script>
+<script type="gk/src" src="src/map_edits.js"></script>
+<script type="gk/src" src="stories/survivor/story_art.js"></script>
+<script type="gk/src" src="stories/survivor/schedule.js"></script>
+<script type="gk/src" src="stories/survivor/data.js"></script>
+<script type="gk/src" src="stories/survivor/set_chart.js"></script>
+<script type="gk/src" src="stories/survivor/world.js"></script>
+<script type="gk/src" src="src/engine_ui.js"></script>
+<script type="gk/src" src="src/engine_world.js"></script>
+<script type="gk/src" src="src/engine_menu.js"></script>
+<script type="gk/src" src="src/engine_battle.js"></script>
+<script type="gk/src" src="src/engine_flow.js"></script>
+<script type="gk/src" src="src/engine_draw.js"></script>
+<script type="gk/src" src="stories/survivor/story_hooks.js"></script>
+<script type="gk/src" src="stories/survivor/story_screens.js"></script>
+<script type="gk/src" src="stories/survivor/moves.js"></script>
+<script type="gk/src" src="stories/survivor/cast.js"></script>
+<script type="gk/src" src="src/net_config.js"></script>
+<script type="gk/src" src="src/live_records.js"></script>
+<script type="gk/src" src="src/engine_boot.js"></script>
 <script>window.GK_BUTTONS = ['a', 'b', 'a2', 'b2'];   /* this story has the two extra buttons, A2 and B2 (src/pad.js) */
-GK_SRC([
-  'src/palette.js',
-  'src/filters.js',
-  'src/rules.js',
-  'stories/survivor/story_rules.js',
-  'src/core.js',
-  'src/pad.js',
-  'src/capture.js',
-  'src/audio.js',
-  'stories/survivor/story_music.js',
-  'src/gfx.js',
-  'src/tile_library.js',
-  'src/templates.js',
-  'src/template_props.js',
-  'src/sprites.js',
-  'src/ui_layout.js',
-  'art/drawn.js',
-  'src/map_edits.js',
-  'stories/survivor/story_art.js',
-  'stories/survivor/schedule.js',
-  'stories/survivor/data.js',
-  'stories/survivor/set_chart.js',
-  'stories/survivor/world.js',
-  'src/engine_ui.js',
-  'src/engine_world.js',
-  'src/engine_menu.js',
-  'src/engine_battle.js',
-  'src/engine_flow.js',
-  'src/engine_draw.js',
-  'stories/survivor/story_hooks.js',
-  'stories/survivor/story_screens.js',
-  'stories/survivor/moves.js',
-  'stories/survivor/cast.js',
-  'src/net_config.js',
-  'src/live_records.js',
-  'src/engine_boot.js'
-]);</script>
+GK_LOAD();</script>
 <script>/* the cover lifts once the game has drawn (two frames after everything has loaded), or after 8 seconds whatever happens */
 (function () { const sp = document.getElementById('splash'); if (!sp) return; let done = false;
   if (window.parent !== window) { sp.remove(); return; }          // inside the host page, that page has its own cover
