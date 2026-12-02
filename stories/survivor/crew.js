@@ -116,9 +116,13 @@
   /* Two modes (Tom, 2026-12-01). SETUP is the administrative side: rules, cast and tribes, schedule, the games list,
      begin and end. The CONTROL ROOM is the host's own game: mostly map, his live controls, hiding things. Before a
      season begins he is in Setup; BEGIN lands him in the Control room; Setup is then behind the gear. */
-  let admin = false, nest = false;
-  const inRoom = () => !!(SEA && G && G.ISLAND_SET && crew.season.begun && !admin);
-  const TABS = { room: [['live', 'Live'], ['cast', 'Cast'], ['place', 'Hide']], setup: [['cast', 'Season'], ['schedule', 'Schedule'], ['games', 'Games']] };
+  /* THE HOST'S CONTROL CENTRE (Tom, 2026-12-02): "the map is his live control centre with all his controls. Rules,
+     schedule and games go behind a menu button." `admin` now means THE MENU IS OPEN: a page of its own over the
+     map (Season with BEGIN, Schedule, Games). Closed, the map has a dock: Live, Items, Players. */
+  let admin = false, nest = false, showBounds = false;
+  const inRoom = () => !!(SEA && G && G.ISLAND_SET && !admin);
+  const TABS = { room: [['live', 'Live'], ['place', 'Items'], ['cast', 'Players']], setup: [['cast', 'Season'], ['schedule', 'Schedule'], ['games', 'Games']] };
+  function openMenu(on, to) { admin = !!on; tab = admin ? (to || 'cast') : (crew.season.begun ? 'live' : 'place'); if (armed) disarm(); document.body.classList.toggle('menu', admin && !!(SEA && G && G.ISLAND_SET)); renderPanel(); if (!admin) { resize(); } }
   const layers = { people: true, hidden: true, mats: true };
   const view = { s: 2, x: 0, y: 0 }; let fly = null, minS = 0.5;
 
@@ -421,6 +425,7 @@
   function renderLive() {
     const el = $('#tab-live'), S = crew.season; el.innerHTML = '';
     const bigBtn = (label, cls, fn) => { const b = make('button', 'btn ' + (cls || ''), label); b.type = 'button'; b.style.cssText = 'width:100%;min-height:52px;font-size:17px;margin-top:10px'; b.addEventListener('click', fn); return b; };
+    if (!S.begun) { const c = make('div', 'card'); c.appendChild(make('div', 't', 'No season is running')); c.appendChild(make('p', 'hint', 'Set the rules, the cast and the schedule, then press BEGIN.')); c.appendChild(bigBtn('Set up the season and BEGIN \u203a', '', () => openMenu(true, 'cast'))); el.appendChild(c); return; }
     renderToday(el);
     /* gather, by hand: the same thing the timeline does, whenever he wants it */
     const gc = make('div', 'card');
@@ -522,9 +527,12 @@
   const SET_MAP = 'https://claude.ai/artifact/EX7G4Gjqz9hkWK52RL6iMB';   // Tom's own page: the real filming islands, camps, Mana HQ and a camp layout, with sources
   function renderChips() {
     const chips = $('#rooms'); chips.innerHTML = '';
-    const add = (label, fn, on) => { const b = make('button', on ? 'on' : '', label); b.type = 'button'; b.addEventListener('click', fn); chips.appendChild(b); };
+    const add = (label, fn, on) => { const b = make('button', on ? 'on' : '', label); b.type = 'button'; b.addEventListener('click', fn); chips.appendChild(b); return b; };
     if (mode === 'camp') { ROOMS.forEach(r => add(r.name, () => { follow = null; fitRoom(r.id); })); add(Big() + ' \u203a', () => { follow = null; setMode('island'); }, true); }
-    else { add('\u2039 Camp area', () => { follow = null; setMode('camp'); }, true); add(G.ISLAND_SET ? 'Whole set' : 'Whole island', () => { follow = null; fitAll(); }); add('Camp gate', () => { follow = null; const g = G.islandGate(); flyTo(g.x * T, g.y * T, 2); }); }
+    else { add('\u2039 Camp area', () => { follow = null; setMode('camp'); }, true); add(G.ISLAND_SET ? 'Whole set' : 'Whole island', () => { follow = null; fitAll(); }); add('Camp gate', () => { follow = null; const g = G.islandGate(); flyTo(g.x * T, g.y * T, 2); });
+      if (G.ISLAND_SET && G.ISLAND_SET.bounds) { const b = add('Areas', () => { showBounds = !showBounds; renderChips(); }); if (b && showBounds) b.classList.add('on'); }     // the red bounds of every area: his to switch on and off
+    }
+    if (follow && follow !== 'YOU') { const p = person(follow); const b = add('Following ' + (p ? p.who : '') + ' \u2715', () => { follow = null; renderChips(); renderPanel(); }); if (b) b.classList.add('on'); }
   }
   function fitRoom(id) { const r = room(id), m = maps[id]; flyTo((r.ox + m.w / 2) * T, (r.oy + m.h / 2) * T, Math.min(W / ((m.w + 2) * T), H / ((m.h + 2) * T))); }
   function showSpot(map, x, y) { setMode(map === 'world' ? 'island' : 'camp'); const q = wpx(map, x, y); flyTo(q[0] + 8, q[1] + 8, closeUp()); }
@@ -586,12 +594,14 @@
   }
   function tap(sx, sy) {
     const r = spotOf(sx, sy);
+    if (follow && follow !== 'YOU' && !armed) { follow = null; renderChips(); renderPanel(); }      // tapping the map lets go of the player he was following
     if (armed) {
+      if (mode === 'island' && view.s * T < 6) { flyTo((sx - view.x) / view.s, (sy - view.y) / view.s, 2); return say('Closer now. Tap the exact spot.'); }   // too far out to aim: the first tap brings him in on that place
       const no = canPlace(r); if (no) return say(no);
       if (armed.move) { const c = thing(armed.move); if (c) { c.map = r.map; c.x = r.x; c.y = r.y; sel = { thing: c.id }; say('Moved.'); } }
       else {
         const c = { id: 't' + Date.now().toString(36) + Math.floor(Math.random() * 99), map: r.map, x: r.x, y: r.y, kind: armed.kind, holds: holdOf(pick), need: pick.need, found: null };
-        crew.things.push(c); sel = { thing: c.id };
+        crew.things.push(c); sel = null;                            // no card after a drop: the map stays clear for the next one. Tap the thing to see its card
         say(cap(kindName(c.kind)) + ' placed ' + (c.map === 'world' ? 'on ' + big() : 'in the ' + room(c.map).name.toLowerCase()) + (c.holds ? '. It hides ' + aHold(c.holds) + '.' : '. Nothing inside yet.'));
       }
       disarm(); save(); return;
@@ -692,7 +702,7 @@
       ctx.fillStyle = '#fff'; ctx.fillText(name, lx, ly + 0.5); ctx.globalAlpha = 1;
     });
     /* the hard bounds of every area, in red, while he is in Setup (Tom, 2026-12-01: "show me with those red lines the HARD BOUNDS of every area. then we can start refining them") */
-    if (mode === 'island' && G.ISLAND_SET && G.ISLAND_SET.bounds && !inRoom()) {
+    if (mode === 'island' && G.ISLAND_SET && G.ISLAND_SET.bounds && showBounds) {
       ctx.lineJoin = 'round'; ctx.strokeStyle = '#e02020'; ctx.lineWidth = 2; ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       G.ISLAND_SET.bounds.forEach(b => {
         let x0 = 1e9, y0 = 1e9, x1 = -1e9; ctx.beginPath();
@@ -762,10 +772,10 @@
     if (!SEA || !G || !G.ISLAND_SET) { document.querySelectorAll('#tabs button').forEach(b => { const k = b.getAttribute('data-tab'); b.hidden = !k || k === 'live'; b.classList.toggle('on', k === tab); }); ['place', 'hidden', 'cast', 'schedule', 'games', 'live'].forEach(k => { $('#tab-' + k).hidden = k !== tab; }); return; }
     const list = inRoom() ? TABS.room : TABS.setup; if (!list.some(q => q[0] === tab)) tab = list[0][0];
     document.querySelectorAll('#tabs button').forEach(b => { const k = b.getAttribute('data-tab'); if (!k) return; const q = list.find(o => o[0] === k); b.hidden = !q; if (q) b.textContent = q[1]; b.classList.toggle('on', k === tab); });
-    const gear = $('#gear'); gear.hidden = !crew.season.begun; gear.textContent = admin ? '\u2039 Control room' : '\u2699'; gear.setAttribute('aria-label', admin ? 'Back to the control room' : 'Setup');
+    const gear = $('#gear'); gear.hidden = false; gear.textContent = admin ? '\u2039 Map' : '\u2630 Menu'; gear.setAttribute('aria-label', admin ? 'Back to the map' : 'Menu: season, schedule, games'); document.body.classList.toggle('menu', admin);
     ['place', 'hidden', 'cast', 'schedule', 'games', 'live'].forEach(k => { $('#tab-' + k).hidden = !(k === tab || (k === 'hidden' && tab === 'place')); });
   }
-  $('#tabs').addEventListener('click', e => { const t = e.target.getAttribute('data-tab'); if (t) setTab(t); else if (e.target.id === 'gear') { admin = !admin; tab = admin ? 'cast' : 'live'; if (armed) disarm(); renderPanel(); } });
+  $('#tabs').addEventListener('click', e => { const t = e.target.getAttribute('data-tab'); if (t) setTab(t); else if (e.target.id === 'gear') openMenu(!admin); });
 
   /* ---------------- one page, two sides: show both, or only the game, or only the crew view ---------------- */
   const narrow = () => matchMedia('(max-width: 760px), (max-height: 520px)').matches;   // a phone, either way up
@@ -856,20 +866,26 @@
   function renderPanel() {
     if (!G) return;
     if (!nest) fitTabs();
-    if (!nest && tab === 'place' && SEA && G.ISLAND_SET) { nest = true; try { tab = 'hidden'; renderPanel(); tab = 'place'; renderPanel(); } finally { tab = 'place'; nest = false; } return; }   // in the control room, what is hidden is listed under the hiding tools
+    if (!nest && tab === 'place' && SEA && G.ISLAND_SET) { nest = true; try { tab = 'hidden'; renderPanel(); tab = 'place'; renderPanel(); } finally { tab = 'place'; nest = false; } { const a = $('#tab-place'), b = $('#tab-hidden'); while (b.firstChild) a.appendChild(b.firstChild); b.hidden = true; } return; }   // in the control room, what is hidden is listed under the hiding tools
     if (tab === 'live') renderLive();
     else if (tab === 'place') {
       const el = $('#tab-place'); el.innerHTML = '';
       if (guide) el.appendChild(guideCard());
-      el.appendChild(make('h2', '', '1. Pick something to place'));
-      const grid = make('div', 'grid');
-      KINDS.forEach(([id, name]) => { const b = make('button', 'pick' + (pick.kind === id ? ' on' : '')); b.type = 'button'; b.appendChild(thumb(id, null, id === 'mound' || id === 'log' ? 's' : 'g')); b.appendChild(document.createTextNode(name)); b.addEventListener('click', () => { pick.kind = id; arm({ kind: id }); renderPanel(); }); grid.appendChild(b); });
+      /* THE CATALOGUE (Tom, 2026-12-02): "a scrolling catalogue of items with icons ... tap its picture, then tap
+         the spot on the map." One tap on a picture arms it; the sheet drops out of the way so the map is there to tap. */
+      const pickUp = () => { if (!pick.kind) pick.kind = 'bush'; arm({ kind: pick.kind }); if (sheetOn()) { setSheet(0); resize(); } renderPanel(); };
+      const tile = (pic, name, on, fn) => { const b = make('button', 'cat' + (on ? ' on' : '')); b.type = 'button'; b.appendChild(pic); b.appendChild(make('span', '', name)); b.addEventListener('click', fn); return b; };
+      el.appendChild(make('h2', '', 'Items'));
+      const items = make('div', 'catalog');
+      HOLDS.forEach(([id, name]) => { if (!id) return; items.appendChild(tile(icon(id), name, !!armed && pick.holds === id, () => { setHold(pick, id); pickUp(); })); });
+      el.appendChild(items);
+      el.appendChild(make('h2', '', 'Hiding places'));
+      const grid = make('div', 'catalog');
+      KINDS.forEach(([id, name]) => grid.appendChild(tile(thumb(id, null, id === 'mound' || id === 'log' ? 's' : 'g'), name, pick.kind === id, () => { pick.kind = id; if (armed) { arm({ kind: id }); renderPanel(); } else { setHold(pick, ''); pickUp(); } })));
       el.appendChild(grid);
-      el.appendChild(make('h2', '', '2. Hide something inside (if you like)'));
+      el.appendChild(make('p', 'hint', armed && armed.kind ? 'Now tap the map: ' + (pick.holds ? cap(pick.holds) + ' in a ' : 'an empty ') + kindName(pick.kind) + '.' : 'Tap an item to hide it in a ' + kindName(pick.kind || 'bush') + ', or tap a hiding place to put it out empty. Then tap the map.'));
+      el.appendChild(make('h2', '', 'Details'));
       const card = make('div', 'card'); card.appendChild(insideControls(pick, full => { if (armed && armed.kind) arm(armed); if (full) renderPanel(); })); el.appendChild(card);
-      el.appendChild(make('h2', '', '3. Tap the map'));
-      el.appendChild(make('p', 'hint', pick.kind ? 'Tap a clear spot on the map to put the ' + kindName(pick.kind) + ' there.' : 'Pick a thing above first. Or tap a bush that is already on the map to hide something in it.'));
-      el.appendChild(make('p', 'hint', mode === 'island' ? 'You are on the map of ' + big() + '. Zoom in until you can see the ground, then place.' : 'It works on ' + big() + ' too. Press ' + Big() + ' on the map.'));
       el.appendChild(make('p', 'note', 'Players find a hidden thing by standing at it and shaking it the number of times you set. It falls out onto the ground, and they face it and pick it up.'));
     } else if (tab === 'hidden') {
       const el = $('#tab-hidden'); el.innerHTML = '';
@@ -932,14 +948,14 @@
   const faceOf = (c, tr) => { const cv = document.createElement('canvas'); cv.width = cv.height = 16; cv.getContext('2d').drawImage(G.sprite(G.survivorLook(c.look, tr.color, false, false), 'down', 0), 0, 0); return cv; };
   const typed = (value, hint, put, cls) => { const i = make('input', cls || ''); i.type = 'text'; i.value = value || ''; i.placeholder = hint; i.maxLength = 24; i.addEventListener('input', () => { put(i.value); quiet(); }); return i; };
   function begin() {
-    const S = crew.season; S.begun = true; admin = false; tab = 'live'; if (!S.cast.some(c => c.id === S.me)) S.me = S.cast[0].id;
+    const S = crew.season; S.begun = true; admin = false; document.body.classList.remove('menu'); tab = 'live'; if (!S.cast.some(c => c.id === S.me)) S.me = S.cast[0].id;
     if (!crew.schedule && SCH) { if (!setup) setup = Object.assign({}, SCH.DEFAULTS, { start: today() }); crew.schedule = SCH.build(Object.assign(setup, SEA.forSchedule(S.rules), { players: S.cast.length })); }
     /* on a phone the panel drops out of the way: the map is the news */
     setupPeople(); sendJoin(); fillMe(); follow = null; if (sheetOn()) { setSheet(0); resize(); } setMode('island'); const ps = people.filter(p => p.seen || p.home), xs = ps.map(p => (p.home || p).x), ys = ps.map(p => (p.home || p).y);
     flyTo((Math.min(...xs) + Math.max(...xs)) / 2 * T, (Math.min(...ys) + Math.max(...ys)) / 2 * T, Math.min(W / ((Math.max(...xs) - Math.min(...xs) + 220) * T), H / ((Math.max(...ys) - Math.min(...ys) + 220) * T)));
     save(); say('The season has begun. ' + S.cast.length + ' players are at their camps.');
   }
-  function endSeason() { const S = crew.season; if (gath) dropGather(); S.begun = false; S.me = null; ending = false; admin = false; tab = 'cast'; if (mode !== 'camp') setMode('camp'); sendJoin(); setupPeople(); fillMe(); sel = null; follow = null; save(); say('The season is over. Set up the next one.'); }
+  function endSeason() { const S = crew.season; if (gath) dropGather(); S.begun = false; S.me = null; ending = false; admin = true; tab = 'cast'; sendJoin(); setupPeople(); fillMe(); sel = null; follow = null; save(); say('The season is over. Set up the next one.'); }
   function fillMe() {                                            // the Player side: which cast member the game on this page is
     const m = $('#me'); if (!m) return; const S = crew.season; m.hidden = !S.begun; m.innerHTML = '';
     S.cast.forEach(c => { const o = make('option'); o.value = c.id; o.textContent = c.name + ' \u00b7 ' + S.tribes[c.tribe].name; m.appendChild(o); }); m.value = S.me || '';
@@ -954,7 +970,7 @@
           const row = make('button', 'item' + (sel && sel.who === p.who ? ' sel' : '')); row.type = 'button'; row.appendChild(face(p));
           row.appendChild(make('div', 'grow', '<div class="t">' + esc(p.who) + '</div><div class="s">' + esc(p.cast.real || 'No real name yet') + (p.has && p.has.length ? ' \u00b7 holds ' + esc(p.has.join(', ')) : '') + '</div>'));
           if (p.real) row.appendChild(make('span', 'tag' + (live() ? ' live' : ''), live() ? 'You, live' : 'You'));
-          row.addEventListener('click', () => { sel = { who: p.who }; follow = p.who; if (p.seen) { setMode(p.map === 'world' ? 'island' : 'camp'); flyTo(p.px + 8, p.py + 8, closeUp()); } renderPanel(); renderCard(); });
+          row.addEventListener('click', () => { sel = null; follow = p.who; if (p.seen) { setMode(p.map === 'world' ? 'island' : 'camp'); flyTo(p.px + 8, p.py + 8, closeUp()); } if (sheetOn()) { setSheet(0); resize(); } renderChips(); renderPanel(); renderCard(); });   // the map jumps to them and stays on them until he drags or taps it
           list.appendChild(row);
         });
         el.appendChild(list);
@@ -1238,7 +1254,7 @@
     show($('main').getAttribute('data-show'));                    // give the game the keyboard
     maps = G.buildMaps();
     { const bi = $('#go [data-go=island]'); if (bi) bi.textContent = Big(); }
-    if (inRoom()) { tab = 'live'; mode = 'island'; }             // a season is running: he comes back to the control room
+    if (SEA && G.ISLAND_SET) { mode = 'island'; admin = !crew.season.begun; tab = admin ? 'cast' : 'live'; document.body.classList.toggle('menu', admin); }   // not begun: the menu opens by itself, on Season, where BEGIN is
     if (SEA) { fillMe(); const m = $('#me'); if (m) m.addEventListener('change', () => { crew.season.me = m.value; castPeople(); sendJoin(); save(); say('You are ' + person('YOU').who + '.'); }); if (crew.season.begun) setTimeout(sendJoin, 1500); }
     buildBase(); setupPeople();
     renderChips();

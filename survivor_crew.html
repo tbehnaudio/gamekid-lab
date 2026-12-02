@@ -71,6 +71,18 @@
   .pick { border: 2px solid transparent; background: var(--card); border-radius: 12px; padding: 8px 4px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; }
   .pick canvas { width: 48px; height: 48px; image-rendering: pixelated; border-radius: 6px; }
   .pick.on { border-color: var(--blue); background: var(--blue-soft); }
+  /* the host's catalogue: pictures first, big enough for a thumb, a little like a crafting grid */
+  .catalog { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+  .cat { border: 2px solid #d9d2c0; background: #f6f1e4; border-radius: 10px; padding: 8px 4px 6px; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; color: #3a342a; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .08); }
+  .cat canvas, .cat img, .cat svg, .cat .ico { width: 56px; height: 56px; image-rendering: pixelated; border-radius: 6px; }
+  .cat.on { border-color: var(--blue); background: var(--blue-soft); box-shadow: 0 0 0 2px var(--blue-soft); }
+  .cat:active { transform: translateY(1px); box-shadow: none; }
+  /* the menu (season, schedule, games) is a page of its own, over the map */
+  @media (max-width: 760px) {      /* on a phone; on a wide screen the panel already stands beside the map */
+    body.menu #panel { position: fixed; inset: 0; width: auto !important; height: auto !important; margin: 0; border-radius: 0; z-index: 9; padding-top: env(safe-area-inset-top); }
+    body.menu #grip { display: none !important; }
+  }
+  #gear { font-weight: 700; white-space: nowrap; }
   .seg { display: flex; flex-wrap: wrap; gap: 6px; }
   .seg button { border: 1px solid var(--line); background: var(--card); border-radius: 9px; min-height: 36px; padding: 0 10px; display: flex; align-items: center; gap: 6px; font-size: 14px; }
   .seg button canvas { width: 16px; height: 16px; image-rendering: pixelated; }
@@ -158,7 +170,7 @@
     #layers, #zoom { bottom: 26px; }
     #mapwrap.tiny .float { display: none; }
     /* the card for a selected thing is a sheet over the panel, so the map stays in view */
-    #card { position: fixed; left: 0; right: 0; bottom: calc(48px + env(safe-area-inset-bottom)); max-width: none; height: 46%; overflow-y: auto; border-radius: 16px 16px 0 0; box-shadow: 0 -4px 16px rgba(0, 0, 0, .3); padding: 14px; z-index: 5; }
+    #card { position: fixed; left: 0; right: 0; bottom: calc(48px + 84px + env(safe-area-inset-bottom)); max-width: none; height: auto; max-height: 46%; overflow-y: auto; border-radius: 16px 16px 0 0; box-shadow: 0 -4px 16px rgba(0, 0, 0, .3); padding: 14px; z-index: 5; }
     /* while typing, the sheet sits in the top half, clear of the phone's keyboard */
     body.typing #panel { position: fixed; left: 0; right: 0; top: env(safe-area-inset-top); height: 54dvh !important; margin: 0; border-radius: 0 0 16px 16px; z-index: 6; }
     body.typing #card { top: env(safe-area-inset-top); bottom: auto; height: 54dvh; border-radius: 0 0 16px 16px; z-index: 7; }
@@ -201,7 +213,7 @@
   </section>
   <aside id="panel">
     <button type="button" id="grip" aria-label="Make the panel bigger or smaller"><i></i></button>
-    <nav class="tabs" id="tabs"><button type="button" data-tab="live" hidden>Live</button><button type="button" data-tab="cast" class="on">Season</button><button type="button" data-tab="place">Place</button><button type="button" data-tab="hidden">Hidden</button><button type="button" data-tab="schedule">Schedule</button><button type="button" data-tab="games">Games</button><button type="button" id="gear" hidden aria-label="Setup">&#9881;</button></nav>
+    <nav class="tabs" id="tabs"><button type="button" data-tab="live" hidden>Live</button><button type="button" data-tab="place">Items</button><button type="button" data-tab="cast" class="on">Season</button><button type="button" data-tab="hidden">Hidden</button><button type="button" data-tab="schedule">Schedule</button><button type="button" data-tab="games">Games</button><button type="button" id="gear" hidden aria-label="Setup">&#9881;</button></nav>
     <div class="tab" id="tab-live" hidden></div>
     <div class="tab" id="tab-place" hidden></div>
     <div class="tab" id="tab-hidden" hidden></div>
@@ -221,6 +233,6 @@
 <script src="stories/survivor/season.js"></script>
 <script src="stories/survivor/events.js"></script>
 <script src="stories/survivor/games.js"></script>
-<script src="stories/survivor/crew.js?v=14"></script>
+<script src="stories/survivor/crew.js?v=15"></script>
 </body>
 </html>

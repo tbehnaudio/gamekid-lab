@@ -1459,6 +1459,148 @@ for the lab anyway.
 Tribal council: the parchment, the vote and the suspense reveal. It is the heart of the show and it
 works as a piece by itself.
 
+## The morning drive (Tom, 2026-12-02): decisions from a voice call
+
+Recorded from a voice call while Tom drove. **Nothing here is built.** No engine (`src/`) changes. Lines marked
+"Claude's suggestion" are Claude's, agreed or left open as noted. Where this disagrees with something older in this
+file, this section wins and the older line is named.
+
+### Tools and smart items
+- **Starting tools are NOT a special setting.** "the machete could just be an item, like all other items, and the
+  host just has control over when he pops it in. And where he pops it in." (This replaces yesterday's open question
+  about earning the tools in an opening challenge: the host can stage that himself by when he drops them.)
+- **Key items are smart items. They can never be lost.** "The key items to the game need to be smart items that
+  can't be lost." Machete, pot, flint. Left out on the map, they go back to their spot after a while. "i don't want
+  to just drop it in the middle of the map and lose it forever." Not like Minecraft.
+- **The host can make ANY item a smart item, "even a coconut".**
+- **A smart item's home is wherever the host decides.** Simple version: a fixed rack players cannot move. Homes are
+  not tied to the shelter, because the shelter may be broken down and rebuilt.
+- **Idols are NOT smart items. "idols can be stolen."**
+- **Machete:** only the holder can cut bamboo and cassava. If the holder closes the game or disconnects, it goes
+  back to its spot after a **30 second grace period** (the grace period is Claude's suggestion; Tom said yes).
+- **Checked (Tom asked):** no tool is built. There is no machete, pot, flint or smart item in the code today, so
+  nothing returns to camp yet. What exists: shaking a palm, pulling cane from bamboo by hand, things falling and
+  being picked up, the backpack.
+- **Claude's flag, to settle:** "only the holder can cut bamboo" disagrees with the pattern below ("there is always
+  a slow way without"), and today anyone can pull cane from bamboo by hand. Which wins for bamboo?
+
+### Pot, fire, flint
+- **The pot cooks.** Cassava and fish only count as food after the pot on a lit fire. "The pot actually has
+  function."
+- **Every tribe must be able to start a fire without the tribe flint, but painstakingly.**
+- **Wild flint:** hidden in the jungle inside camp bounds. One use. Then it respawns far away in a different spot,
+  "so you would have to do a little search party to go find it."
+- **Tribe flint:** a smart item at camp. Relights the fire any time.
+- **Fire goes out when it is not fed firewood. A fully fuelled fire lasts 8 real hours.** (Claude suggested 12; Tom:
+  "Let's go harsher.")
+- **Coconuts:** quick to open with the machete, slow by bashing on a rock.
+- **The pattern:** the tool makes it quick; there is always a slow way without.
+
+### Camp and shelter
+- **Day one camp is nearly bare:** tribe flag, well, tree mail post, tool rack (Claude's suggestion; Tom said yes).
+  The rack is the ready home for smart items.
+- **The shelter is "a little home base that the players can go in".**
+- **Crafting, like a typical crafting game:** gather the material, and once there is enough, convert it into the
+  shelter and place it. (This replaces Claude's idea of building in visible stages.)
+- **Place it anywhere for now:** open ground inside camp bounds. Not on water, trails, the well, or rocks. In the
+  jungle, clear the bushes first, which needs the machete.
+- **Maybe:** the shelter can be broken down and rebuilt elsewhere.
+- **Each player builds their own bed in the shelter.** It is where you spawn back at camp. Two tiers: a mat, then a
+  pillow from a comfort reward.
+- **Shared tribe store, maybe a wood pile.** The host sees who brought what.
+- **NOT ANSWERED YET (Claude's proposal):** bamboo is for building, cut with the machete; firewood is fallen sticks
+  and driftwood picked up by hand. Ask Tom.
+
+### Gathering and eating (spitballing: keep the options open)
+- **Gather:** bamboo, palm leaves, stone, firewood, coconuts, fish, cassava. Tom also mentioned chicken, eggs,
+  rabbit, snails. (Claude's note: rabbit is not in what we read about the show's Fiji seasons; the rest is.)
+- **Not eating never punishes anyone.** "you don't want people to have to dedicate their entire life to a game ...
+  this is supposed to just be kind of a social game for fun. Most people still have jobs."
+- **The reward is for the tribe:** the score is the average of how well everyone ate. So the best move is getting
+  every tribe-mate to log in and eat.
+- **Foods have different values.** Coconut low. Fish, chicken, eggs higher. A reward feast is a big head start. If
+  the other tribe out-eats the feast tribe, the feast tribe loses its bonus.
+- **Eating stays private.** The host sees everything. At the challenge reveal the better fed tribe is shown, and
+  who did not eat. (As in ORGs where you may not tell tribe-mates your score before the reveal.)
+- **The score resets after each reveal.** "every round is a fresh chase."
+- **The bonus is the host's call each time** (Claude's suggestion).
+- **Build the plumbing only:** count who ate what and its value. How it is used stays open.
+
+### The hook and the host
+- **The hook:** a real open world in 8-bit, on a set superfans recognise. "the open world aspect of an 8 bit game is
+  just very uncommon or unheard of."
+- **The host view IS the game.** "i very much imagine myself as the host, dropping items ... almost role playing as
+  Jeff Probst, and like that's the game to me. And then the players in the game are almost just people i need to
+  play the game with me."
+- **Host screens: in between a plain app and 8-bit.** Speed and efficiency first, "but beautiful, with pictures". A
+  scrolling catalogue of items with icons, a bit whimsical like Minecraft's crafting views. (This softens the older
+  line that the host's screens look like a standard phone app: still fast like one, but dressed in the game's art.)
+- **Dropping an item:** tap its picture, then tap the spot on the map.
+- **The host map tidy-up is a GO.** The map is his live control centre with all his controls. Rules, schedule and
+  games go behind a menu button.
+- **Player list on the map:** tap a name, the map jumps to that player and follows them until he taps away.
+
+### Map, areas, art
+- **Tighten the bounds.** Each area is a clean, well designed, well decorated set.
+- **Buildings and props in three-quarter view,** like the Noah tent, well and ovens. Keep the current shelter look:
+  roof overhang, palm leaves. (The ground stays top-down.)
+- **Match the real set. Players can go inside buildings.** Example: cameras on tripods at the camera base camp. Fill
+  gaps with imagination and label what is invented.
+- **Season one theme:** classic Survivor, old school strength challenges.
+- **Three showpieces:** one tribe camp (the lone one on its own island), the best known challenge area, and Tribal
+  Council.
+- **Bounded areas become separate rooms in a network. The open island is the overworld.** Areas unlock over the
+  season.
+- **All transitions smooth, never a snap.** Use them for 8-bit cinema.
+- **Pinch zoom is DROPPED. Nothing goes to Tyler.** (This closes "Player zoom: asked for, NOT built".)
+- **Instead:** a small hollow silhouette of the island in the corner, with one dot for where you are. Silhouette
+  alone. **Checked: it needs no `src/` change.** A story can draw over the screen already (`G.overlays`), and the
+  island's shape can be taken from the chart the story already has. It gives away no trail and no secret.
+- **Hills:** try cliff-edge lines.
+
+### Answers from the drive, part two (Tom, 2026-12-02)
+- **Bamboo: slow by hand, quick with the machete.** The slow way stays. (This settles Claude's flag above: the
+  machete holder cuts quickly; anyone can still pull cane by hand, slowly.)
+- **Bamboo is for building. Firewood is fallen sticks and driftwood, picked up by hand by anyone.**
+- **The three showpieces: Monuriki's camp, Mana's challenge beach, Tribal Council.**
+- **Rabbit is dropped.**
+- **Chicken and eggs are special reward foods. Only the host can provide them.**
+- **Snails are creatures like fish: "like MOBs", living in the world, that you catch.**
+
+### The host's control centre (BUILT 2026-12-02, Survivor only, no `src/` change)
+Tom: "The map is the host's live control centre with all his controls on it. Rules, schedule and games go behind a
+menu button. BEGIN must stay easy to find. Item catalogue with pictures: tap the picture, then tap the spot on the
+map. Player list: tap a name, the map jumps to that player and follows until he taps away. Speed first, but
+beautiful, with pixel icons."
+- **The map has a dock: Live, Items, Players, and a Menu button.** The dock is the old sheet, kept low: it rises
+  when he taps a tab and drops out of the way when he picks something to place or someone to follow.
+- **Menu** opens a page of its own over the map: Season (rules, cast, BEGIN), Schedule, Games. "‹ Map" goes back.
+  This replaces "Two modes: Setup and the Control room": Setup is now the menu.
+- **BEGIN:** with no season running the menu opens by itself on Season, where BEGIN is. If he closes it, the Live
+  tab shows one big button, "Set up the season and BEGIN".
+- **Items** is the catalogue: pictures of what can be hidden (idol, advantage, note, coconut) and of the hiding
+  places (bush, fern, rock, log, sand mound). Tap a picture and it is armed; tap the map and it is there. If he is
+  too far out to aim, the first tap brings him in on that place and the second places it. Details (which idol, how
+  many shakes) are under the pictures. Everything placed is listed below.
+- **Players:** everyone by tribe. Tap a name: the map jumps to them and follows. A "Following NAME ✕" chip shows on
+  the map. Dragging or tapping the map, or the chip, lets go. Tapping a person on the map still opens their card.
+- **Areas** is a switch on the map for the red bounds of every area (it was "in Setup only" before).
+- **Not in the catalogue yet:** machete, pot, flint, smart items. They do not exist in the game yet, so they are not
+  shown as if they did.
+
+### What Tom asked Claude to find out
+1. **Which camp sits alone on its own island: two do.** Monuriki has one camp (south-west beach) and so does Monu
+   (south-west beach). Tavua has three. Claude's pick: **Monuriki.** Its camp is the firmer of the two in the
+   research, Survivor 50 used it, the camera camp Tom gave as his example is right beside it, and it is the island
+   superfans know from the film Cast Away. Against: it is the smallest and most crowded island.
+2. **Which challenge area is the most used: the research does not say.** Mana has two, the challenge field (mown
+   arenas with a platform) and the challenge beach (with its pier). Nothing we read counts uses. Claude's pick for
+   "best known": **the challenge beach.** It is the one named on public maps ("Survivor Mamanuca Challenge Arena"),
+   and its pier gives the boat arrival for 8-bit cinema.
+3. **Build first (Claude's recommendation): the host's control centre.** The tidied map, the item catalogue with
+   tap-the-picture-then-tap-the-map, and the player list that follows. Everything else today (tools, smart items,
+   flint, food) starts with the host dropping an item, so it comes first.
+
 ## Decision log
 
 - 2026-11-30: Tom laid out the concept. Concept only; nothing to build yet.
@@ -1621,6 +1763,10 @@ works as a piece by itself.
   full-size study maps are in the set archive. Branch `tom/survivor-map-fix`.
 - 2026-12-01: **Tom: plants need not be native.** Invasive and other common non-native plants are allowed where they
   really grow (this replaces "only plants native to Fiji"). Leucaena stays.
+- 2026-12-02: **The morning drive.** Tools are ordinary items the host drops; key items are smart items that go home;
+  idols can be stolen; pot cooks, fire lasts 8 hours, wild flint; shelter by crafting; eating score (spitballing);
+  the host view is the game; areas become rooms; pinch zoom dropped for an island silhouette; three showpieces. All
+  in "The morning drive". Nothing built.
 - 2026-12-01: **Tom: building.** Bamboo for structure, palm leaves for roof and bedding, stone for a fire pit; one
   machete, pot and flint a tribe as on the show. Bamboo stands round every camp built; in a challenge a tap walks
   straight (built). The rest is a proposal. Research: `SET_RESEARCH.md` section 17.
