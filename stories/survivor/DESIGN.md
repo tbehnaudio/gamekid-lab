@@ -515,6 +515,19 @@ him he stands still. **Our call, not asked for:** far from him (over 50 dots) he
 the spot. Nothing is drawn. The numbers are at the top of the block. For every story it would be an engine change
 (Tyler).
 
+**The host's map screen, tidied (Tom, 2026-12-01). Wanted, NOT built.**
+Tom: "that little drop down menu thing to show the schedule and all that stuff, those are like the rule sets for
+the game. I don't think that needs to be so prominent in the map area. I think if anything, in the map area, that
+should be like specifically the controls for planting idols and all that stuff, like more prominent ... because I
+haven't even really noticed where they are, and then have the rule set for the game be kind of in its own little
+area in the menu somewhere, like a menu button, just a cleaner UI." And: "the slide down doesn't need to be
+persistent."
+- The map screen is for acting on the map: hiding idols and advantages comes forward.
+- Rules, schedule and games move behind a menu button, on their own page. The sheet no longer sits over the map.
+- This changes "Two modes: Setup and the Control room": Setup stops being a sheet and becomes the menu.
+- Claude's flag: before a season has begun, the host MUST pass through setup to press BEGIN. So the menu page
+  should open by itself the first time, or BEGIN will be as hard to find as the idol controls are now.
+
 **Player zoom: asked for, NOT built (needs the engine).** Tom: "i want the player to be able to zoom ... a bit more
 view ... limited ... standard pinch to zoom". The engine draws exactly 10 by 9 tiles on a 160 by 144 screen
 (`src/engine_draw.js`, `src/core.js`). Showing more ground crisply needs a bigger screen in the engine: a shared
@@ -1180,11 +1193,20 @@ advantage in a challenge etc. just for this game obviously."
 - Fits what is already decided: camp life (collect, craft) and "an advantage in the next challenge" as a reward.
 - It is this game's own rule, not the show's. On the show an edge in a challenge is won at a reward challenge or
   bought at the auction; nobody earns one by camp chores.
-- Claude's proposal, for Tom to decide: a **camp score** per tribe (things gathered, things crafted, new ground
-  walked), counted **per person** so a tribe of 12 does not beat a tribe of 7 by head count, with a **daily cap**
-  each so the player with the most free hours cannot carry it. The host sees the scores and, at a challenge step,
-  one button gives the leading tribe its edge. One more rule switch on the rules screen. Open: what the edge is,
-  whether tribes can see each other's score, and whether Tyler's fishing counts.
+- **Tom, later the same day, what he means:** it is a kind of CHALLENGE the host sets on the fly, not a running
+  score. "maybe one day he wants fish, so you have to catch fish, maybe another day he wants coconuts, maybe
+  another day he wants yucca, maybe another day he wants you to stock up on firewood ... They just have to have more
+  than the other team of all those things, and they can divide the labor up and work together."
+  - The host picks what he wants and by when. It can be one thing, or a list split across the tribe ("one person
+    has to collect wood, one person has to collect stone, one person ... coconuts").
+  - A tribe's score is everyone's added together, as in ORG group challenges (a scavenger hunt is the model).
+  - **Other tribes cannot see your score.** The host sets the scoring as he likes ("somewhat arbitrary").
+  - The point is busy work that shows dedication and coordination: who did the whole list and the bonus items, and
+    who only got a few things. Useful players are seen to be useful.
+  - It can be dressed up: "whoever makes more food will be the tribe to win in kind of a flavorful way".
+- Open (Claude's questions): tribes are not the same size, so a straight total favours the bigger one: Tom's call
+  whether that is fine. Do tribe-mates see each other's counts, or only the host? Claude's earlier idea of a daily
+  cap and a running score is dropped: it was not what Tom meant.
 
 **Idols**
 - Hidden immunity idol: played at tribal council after the vote and before the votes are read. Votes
@@ -1538,6 +1560,10 @@ works as a piece by itself.
   full-size study maps are in the set archive. Branch `tom/survivor-map-fix`.
 - 2026-12-01: **Tom: plants need not be native.** Invasive and other common non-native plants are allowed where they
   really grow (this replaces "only plants native to Fiji"). Leucaena stays.
+- 2026-12-01: **Tom: the host's map screen is for the map.** Hiding idols comes forward; rules, schedule and games go
+  behind a menu button; the sheet need not stay. Written up, not built.
+- 2026-12-01: **Tom, clarifying camp work:** it is a challenge the host sets on the fly (fish today, coconuts or
+  firewood tomorrow), tribe totals added, hidden from other tribes. Not a running score.
 - 2026-12-01: **Tom wants camp work to earn an edge**: the tribe that explores, farms and crafts most earns an
   advantage in a challenge. This game's own rule. Written up under "Camp work earns an edge"; not built.
 - 2026-12-01: **Tom: hold to walk.** Press and hold round the hero and he follows the finger; no indicator. Survivor
