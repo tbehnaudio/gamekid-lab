@@ -2457,6 +2457,27 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - **Bounds: everybody stays where they are put.** A player is held inside the area he is in; the host moves him
     to another. **Design notes only, not to start with:** growing a camp's space a little each day (start with the
     beach and a little jungle, open more coconuts, grubs, snails and wood as the season goes).
+- 2026-12-02: **Tom, on the host page (typed). Built, branch `tom/survivor-host-tidy`.**
+  - "Going back to the map from menu needs to have a more clear map button. Make that the map emoji. Make the areas
+    be the compass emoji." In Settings the bottom tool reads Map with the map emoji, and so does the button at the
+    top. Areas is a compass.
+  - **Settings is two tabs, Season and Players.** "The challenges in a round needs to go to the season tab. And
+    print schedule is just a button in the how many days box. Start day isn't really important when the schedule
+    just says Day 1, Day 2 etc. And adding games should be part of the season tab too. And the players should be in
+    a player tab." Season: rules, length (days, challenges in a round, Print schedule), games, Begin. Players: the
+    cast and the tribes. No start date is asked for.
+  - **The Schedule tab is gone from Settings.** Tom: "If I keep the schedule tab it has to ... actually be the place
+    to plan on each day and slot in the time like a calendar time line." Not built. The old day-by-day editor is
+    still in the code, unreachable, until that is designed. Run still shows each day.
+  - "Pressing and holding highlighting needs to stop working entirely on this webpage ... and zooming for
+    everything but the zoom map." Nothing on the host page selects or opens the long-press menu, except inside a
+    box you type in; two fingers only zoom the map.
+  - "The card ... started coming from the top. I need it to come from the bottom and not have that annoying line
+    for pulling it up more or down. The x is fine." The line is gone and the sheet is one height. While typing,
+    the sheet and the card stay at the bottom, lifted above the phone's keyboard. (They used to jump to the top.)
+  - "Found idols stay where they were found, marked": already so. A found thing stays on the host's map, greyed with
+    a green ring, and its card still shows what it was and who found it.
+  - "The areas tab needs to be better": not done. What should change is not said yet.
 - 2026-12-02: **BUILT from the voice decisions** (branch `tom/survivor-dying-palms`):
   - **Palms die:** 2 coconuts, 1 more an hour later, then a dead palm, the same for every player. A new season
     makes every palm whole again. Numbers: `PALM` in `data.js`.

@@ -16,6 +16,10 @@
   :root { --bg: #f2f2f7; --card: #fff; --ink: #1c1c1e; --soft: #6b6b70; --line: #d9d9de; --blue: #0a66d8; --blue-soft: #e4effc; --green: #1f8a4c; --red: #c9302c; --amber: #a86400; }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
+  /* nothing on this page highlights on a long press, and only the map zooms (Tom, 2026-12-02) */
+  html, body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: pan-x pan-y; }
+  input, textarea { -webkit-user-select: text; user-select: text; }
+  * { -webkit-tap-highlight-color: transparent; }
   body { background: var(--bg); color: var(--ink); font: 15px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; display: flex; flex-direction: column; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
   button, input { font: inherit; color: inherit; }
   button { cursor: pointer; }
@@ -201,16 +205,18 @@
     body:not(.menu) #panel #tabs { display: none; }               /* the tool row does this job on a phone */
     body:not(.menu) #phead { display: flex; align-items: center; padding: 0 14px 4px; flex: none; } #phead b { flex: 1; font-size: 16px; } #pshut { border: 0; background: none; color: var(--soft); font-size: 24px; line-height: 1; width: 34px; height: 30px; }
     #menubtn { display: none; }
-    #grip { display: flex; flex: none; width: 100%; height: 24px; border: 0; background: none; align-items: center; justify-content: center; touch-action: none; cursor: grab; }
-    #grip i { width: 40px; height: 5px; border-radius: 3px; background: #c4c4cc; }
+    /* no line to pull the sheet taller or shorter (Tom, 2026-12-02: "not have that annoying line"): the cross shuts it. The grip stays in the page, unseen: crew.js tells a phone by it */
+    #grip { display: flex; flex: none; width: 100%; height: 10px; border: 0; background: none; padding: 0; pointer-events: none; }
+    #grip i { display: none; }
     #panel .tabs { margin-top: 0; }
     #layers, #zoom { bottom: 26px; }
     #mapwrap.tiny .float { display: none; }
     /* the card for a selected thing is a sheet over the panel, so the map stays in view */
     #card { position: fixed; left: 0; right: 0; bottom: calc(64px + env(safe-area-inset-bottom)); max-width: none; height: auto; max-height: 46%; overflow-y: auto; border-radius: 16px 16px 0 0; box-shadow: 0 -4px 16px rgba(0, 0, 0, .3); padding: 14px; z-index: 5; }
-    /* while typing, the sheet sits in the top half, clear of the phone's keyboard */
-    body.typing #panel { position: fixed; left: 0; right: 0; top: env(safe-area-inset-top); height: 54dvh !important; margin: 0; border-radius: 0 0 16px 16px; z-index: 6; }
-    body.typing #card { top: env(safe-area-inset-top); bottom: auto; height: 54dvh; border-radius: 0 0 16px 16px; z-index: 7; }
+    /* while typing, the sheet and the card stay at the bottom and are lifted clear of the phone's keyboard (Tom, 2026-12-02: the card
+       "started coming from the top. I need it to come from the bottom"). --kb is how tall the keyboard is (crew.js) */
+    body.typing #panel { position: fixed; left: 0; right: 0; top: auto; bottom: var(--kb, 0px); height: min(46dvh, calc(100dvh - var(--kb, 0px) - 70px)) !important; margin: 0; z-index: 6; }
+    body.typing #card { top: auto; bottom: var(--kb, 0px); max-height: calc(100dvh - var(--kb, 0px) - 70px); z-index: 7; }
   }
   /* held sideways: the switch is a rail down the left, the map and the panel sit side by side */
   @media (max-height: 520px) and (min-width: 761px) {
@@ -312,13 +318,14 @@
   <aside id="panel">
     <button type="button" id="grip" aria-label="Make the panel bigger or smaller"><i></i></button>
     <div id="phead"><b id="ptitle"></b><button type="button" id="pshut" aria-label="Close this tool">&times;</button></div>
-    <nav class="tabs" id="tabs"><button type="button" data-tab="live" hidden>Run</button><button type="button" data-tab="place">Items</button><button type="button" data-tab="cast" class="on">Season</button><button type="button" data-tab="talk" hidden>Talk</button><button type="button" data-tab="areas" hidden>Areas</button><button type="button" data-tab="hidden">Hidden</button><button type="button" data-tab="schedule">Schedule</button><button type="button" data-tab="games">Games</button><button type="button" id="gear" hidden aria-label="Setup">&#9881;</button></nav>
+    <nav class="tabs" id="tabs"><button type="button" data-tab="live" hidden>Run</button><button type="button" data-tab="place">Items</button><button type="button" data-tab="cast" class="on">Season</button><button type="button" data-tab="talk" hidden>Talk</button><button type="button" data-tab="areas" hidden>Areas</button><button type="button" data-tab="hidden">Hidden</button><button type="button" data-tab="roster" hidden>Players</button><button type="button" data-tab="schedule" hidden>Schedule</button><button type="button" data-tab="games">Games</button><button type="button" id="gear" hidden aria-label="Setup">&#9881;</button></nav>
     <div class="tab" id="tab-live" hidden></div>
     <div class="tab" id="tab-talk" hidden></div>
     <div class="tab" id="tab-areas" hidden></div>
     <div class="tab" id="tab-place" hidden></div>
     <div class="tab" id="tab-hidden" hidden></div>
     <div class="tab" id="tab-cast"></div>
+    <div class="tab" id="tab-roster" hidden></div>
     <div class="tab" id="tab-schedule" hidden></div>
     <div class="tab" id="tab-games" hidden></div>
   </aside>
@@ -326,7 +333,7 @@
 <!-- THE HOST'S TOOLS (Tom, 2026-12-02): on a phone the map is the work space and these sit along the bottom. Each slides its
      panel up. The gear is the full settings page (season, schedule, games). The icons are emoji, his picks. -->
 <nav id="tools" aria-label="Host tools">
-  <button type="button" data-tool="run"><i>&#127916;</i>Run</button><button type="button" data-tool="items"><i>&#128722;</i>Items</button><button type="button" data-tool="players"><i>&#128100;</i>Players</button><button type="button" data-tool="talk"><i>&#128172;</i>Talk</button><button type="button" data-tool="areas"><i>&#128506;&#65039;</i>Areas</button><button type="button" data-tool="gear"><i>&#9881;&#65039;</i>Settings</button>
+  <button type="button" data-tool="run"><i>&#127916;</i>Run</button><button type="button" data-tool="items"><i>&#128722;</i>Items</button><button type="button" data-tool="players"><i>&#128100;</i>Players</button><button type="button" data-tool="talk"><i>&#128172;</i>Talk</button><button type="button" data-tool="areas"><i>&#129517;</i>Areas</button><button type="button" data-tool="gear"><i>&#9881;&#65039;</i><span>Settings</span></button>
 </nav>
 <!-- a phone shows one side at a time, the whole screen each: this bar is the switch, always in the same place -->
 <nav id="bar" aria-label="Player or host">
