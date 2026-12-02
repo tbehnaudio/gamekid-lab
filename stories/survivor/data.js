@@ -31,11 +31,11 @@
 
   /* ---------------- tiles ---------------- */
   const HUT = [0, 1, 2, 3, 4, 5].map(k => 'H' + k), BURE = [0, 1, 2, 3, 4, 5].map(k => 'Hb' + k);   // the six tiles of the shelter, and of a village house (story_art.js)
-  G.SOLID = new Set('#tbBOmPwvWrHfMFXSLRKDVA'.split('').concat(['vs', 'vw', 've'], HUT, BURE));
+  G.SOLID = new Set('#tbBOmPwvWrHfMFXSLRKDVANC'.split('').concat(['vs', 'vw', 've'], HUT, BURE));
   G.ENCOUNTER = new Set();
   /* for the iso view (src/engine_draw.js): which tiles are things standing on some ground, and which are blocks with height */
-  G.STANDING = { t: 'g', b: 'g', B: 'g', O: 'g', m: 'g', A: 'g', P: 's', V: 's', M: 's', F: 's', S: 's', r: 's', f: 'p', X: 'p', D: 'w' };
-  G.BLOCKS = { '#': { h: 13, side: 'leaves' }, H: G.SURVIVOR_HUTS.shelter };                       // thick jungle: a wall of leaves. Huts are buildings: what they are made of is in story_art.js
+  G.STANDING = { t: 'g', b: 'g', B: 'g', O: 'g', m: 'g', A: 'g', P: 's', V: 's', M: 's', F: 's', S: 's', r: 's', f: 'p', X: 'p', D: 'w', N: 'g' };
+  G.BLOCKS = { '#': { h: 13, side: 'leaves' }, C: { h: 15, side: 'rock' }, H: G.SURVIVOR_HUTS.shelter };                       // thick jungle: a wall of leaves. Huts are buildings: what they are made of is in story_art.js
   HUT.forEach(id => { G.BLOCKS[id] = G.SURVIVOR_HUTS.shelter; }); BURE.forEach(id => { G.BLOCKS[id] = G.SURVIVOR_HUTS.bure; });
 
   /* The backpack, worn: a named add-on on the shared person template, so anyone can wear one. All of it shows from
@@ -48,6 +48,20 @@
     else { const x = dir === 'left' ? 11 : 2, inner = dir === 'left' ? x : x + 1; p.rect(x, y, 3, 7, C.IN); p.rect(inner, y + 1, 2, 5, C.AM); p.rect(inner, y + 1, 2, 1, C.BT); p.rect(dir === 'left' ? 9 : 6, y, 1, 2, C.WN); }
   });
   G.STYLES.you_pack = Object.assign({}, G.STYLES.you, { id: 'you_pack', addons: G.STYLES.you.addons.concat(['backpack']) });
+  /* The boat (the real set: world.js, "the boat you ride"). A small open boat drawn round the person, who sits in
+     it: an add-on like the backpack, so anyone can be put in one. Hull in the tribe's wood, a pale rim, a dark keel line. */
+  G.addAddon('boat', function (p, dir, f, m) {
+    const y = m.bodyY + 4, bob = f ? 1 : 0;                      // the hull covers him from the waist down; it rocks a dot as he moves
+    if (dir === 'left' || dir === 'right') {
+      p.rect(1, y + bob, 14, 5, C.IN); p.rect(2, y + bob, 12, 4, C.AM); p.rect(1, y + bob, 14, 1, C.BT); p.rect(3, y + 3 + bob, 10, 1, C.WN);
+      const bow = dir === 'left' ? 0 : 15; p.rect(bow, y + bob, 1, 2, C.IN); p.px(dir === 'left' ? 1 : 14, y + 4 + bob, C.SK);
+      p.rect(dir === 'left' ? 13 : 2, y - 2 + bob, 1, 3, C.WN);                                   // the tiller at the stern
+    } else {
+      p.rect(3, y + bob, 10, 6, C.IN); p.rect(4, y + bob, 8, 5, C.AM); p.rect(3, y + bob, 10, 1, C.BT); p.rect(5, y + 4 + bob, 6, 1, C.WN);
+      if (dir === 'down') { p.rect(6, y + 6 + bob, 4, 1, C.IN); p.px(4, y + 5 + bob, C.SK); p.px(11, y + 5 + bob, C.SK); } else p.rect(6, y - 1 + bob, 4, 1, C.IN);   // the bow
+    }
+  });
+  ['you', 'you_pack'].forEach(k => { G.STYLES[k + '_boat'] = Object.assign({}, G.STYLES[k], { id: k + '_boat', addons: G.STYLES[k].addons.concat(['boat']) }); });
   const ROOM = { camp: 'camp', jungle: 'the jungle', clearing: 'the clearing', beach: 'the beach', world: 'a spot out on the island' };
 
   /* ---------------- the four rooms ---------------- */
@@ -58,7 +72,7 @@
 
   /* ---- angles: a tile cut corner to corner, half one ground and half another (G.angleTile in src/gfx.js) ---- */
   const RIM = { '#': C.IN, w: C.CR, L: C.SK, W: C.TL, r: C.IN };          // the line drawn along a cut into this ground
-  const PLAIN = 'sgpeqy';                                        // open ground (q marsh and y flower meadow are out on the big island)
+  const PLAIN = 'sgpeqyG';                                       // open ground (q marsh, y flower meadow and G reeds are out on the big island)
   function half(m, x, y, b, corner) {                            // the tile keeps its ground; the half nearest that corner becomes b
     const a = m[y] && m[y][x];
     if (typeof a !== 'string' || a.length !== 1 || a === b) return;
@@ -244,7 +258,7 @@
      server, the two pages talk inside one browser: the crew's list is kept in the browser's storage, and a
      message tells the other page to look again. The game tells the crew view where the hero is. */
   const CREW_KEY = 'survivor-crew-v1';
-  let crew = { things: [] }, lastSent = '';
+  let crew = { things: [] }, lastSent = '', joining = null;
   const chan = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('survivor-island') : null;
   function crewLoad() {
     try { const c = JSON.parse(localStorage.getItem(CREW_KEY) || 'null'); crew = (c && Array.isArray(c.things)) ? c : { things: [] }; } catch (e) { crew = { things: [] }; }
@@ -260,28 +274,52 @@
       if (G.maps && G.S) G.syncIsland();
     }
     else if (d.t === 'hello') lastSent = '';                     // a crew view has just opened: tell it where the hero is
-    else if (d.t === 'goto' && ISLAND.go) ISLAND.go(d.to);       // the host moves the player: to camp, or out to the big island
+    else if (d.t === 'goto' && ISLAND.go) ISLAND.go(d.to);
+    else if (d.t === 'join') joining = { me: d.me || null };     // the host began a season, or the player picked who to be: step in as them (done when the game is free)       // the host moves the player: to camp, or out to the big island
   };
   G.overlays.push(function tellCrew() {                          // draws nothing: it reports the hero's place whenever it changes
     if (G.state.scene !== 'world' || !G.player || !G.map || !G.S) return;
     if (G.wokeOnMat) { G.wokeOnMat = false; G.toast('YOU WAKE ON YOUR MAT'); }
+    if (joining && !G.busy && !G.dlg) {                          // become a cast member: their look and buff, set down at their tribe's camp
+      const me = joining.me, was = F().me; joining = null; F().me = me ? { id: me.id, name: me.name, tribe: me.tribe, look: me.look, buff: me.buff } : null;
+      if (me && me.at && ISLAND.go && (!was || was.id !== me.id || was.tribe !== me.tribe)) ISLAND.go(me.at, 'YOU ARE ' + me.name + ' OF ' + me.tribe);
+      wear(); lastSent = ''; if (G.autosave) G.autosave();
+    }
     if (!chan) return;
     const P = G.player, f = F();
     const out = G.map.world ? { x: G.map.world.x0 + P.tx + P.mx, y: G.map.world.y0 + P.ty + P.my } : null;   // out on the big island: the place in whole-island tiles
-    const msg = { t: 'pos', who: 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt };
+    const msg = { t: 'pos', who: 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, has: (f.finds || []).map(n => n.name) };
     const key = JSON.stringify(msg); if (key === lastSent) return;
     lastSent = key; msg.at = Date.now(); chan.postMessage(msg);
     try { localStorage.setItem('survivor-presence', JSON.stringify(msg)); } catch (e) { /* fine */ }
   });
+  /* SCHEDULE in the menu: the season as the host has laid it out, with the surprises left out (schedule.js) */
+  G.syllabus = async function () {
+    const S = window.SURVIVOR_SCHEDULE, days = S ? S.forPlayers(crew.schedule) : [];
+    if (!days.length) return say('No schedule is posted yet.');
+    await G.panel('SCHEDULE', days.map(d => d.name.replace(' \u00b7 ', ', ') + '\n' + (d.events.length ? d.events.map(e => S.time12(e.t) + ' ' + e.text).join('\n') : 'Nothing posted')).join('\n\n'));
+  };
   /* something the crew hid comes out: it falls to the ground like anything else */
   async function reveal(c, x, y) {
-    const spot = await drop(c.holds.type, x, y, { crew: c.id, text: c.holds.text || '' });
+    const spot = await drop(c.holds.type, x, y, { crew: c.id, text: c.holds.text || '', name: c.holds.name || '' });
     if (!spot) return say('Something is stuck in there. Clear the ground round it first.');
     c.found = 'YOU'; crewSave();
     await say('Something drops out!');
   }
   const search = (x, y, word, nothing) => { const c = crewAt(G.mapId, x, y); return work(x, y, hidden(c) ? (c.need || 3) : 3, word, () => hidden(c) ? reveal(c, x, y) : nothing()); };
-  function wear() { if (G.player) G.player.style = F().packAt ? G.STYLES.you : G.STYLES.you_pack; }   // the backpack shows on your back while you have it
+  /* A cast member's look (season.js): the shared person, in their own hair, skin and shirt, with their tribe's buff.
+     Each look is a style of its own, so the sprite store keeps them apart. The host page uses this too. */
+  G.survivorLook = function (look, buff, pack, boat) {
+    const id = 'cast_' + [look.hair, look.hairStyle, look.skin, look.cloth, buff, pack ? 1 : 0, boat ? 1 : 0].join('_');
+    if (!G.STYLES[id]) G.STYLES[id] = Object.assign({}, G.STYLES.you, { id, hair: look.hair, hairStyle: look.hairStyle, skin: look.skin, cloth: look.cloth, addons: [['buff', buff]].concat(pack ? ['backpack'] : [], boat ? ['boat'] : []) });
+    return G.STYLES[id];
+  };
+  function wear() {                                              // the hero's look: who he is this season (if the host has begun one), his backpack, the boat
+    if (!G.player) return;
+    const f = F(), me = f.me;
+    G.player.style = me ? G.survivorLook(me.look, me.buff, !f.packAt, !!f.boat) : G.STYLES[(f.packAt ? 'you' : 'you_pack') + (f.boat ? '_boat' : '')];
+  }
+  G.survivorWear = wear;                                         // world.js calls this when he gets into or out of the boat   // the backpack shows on your back while you have it
 
   /* a thing drops from x,y (a tree, say), falls to clear ground close by, bounces and lies there */
   let fall = null;
@@ -323,6 +361,9 @@
 
   /* collecting: face a thing and reach for it or press the button (or, for a kind in WALK_OVER, walk over it). It goes into the backpack, if the backpack is
      with you. Returns a little scene to play, or nothing. */
+  /* an idol or an advantage the crew gave a name and words to: what the finder reads, and what the backpack remembers */
+  const keep = (f, g, item) => { f.finds = (f.finds || []).concat([{ item, name: g.name, text: g.text || '' }]); };
+  const parchment = g => G.panel(g.name, g.text || 'Nothing more is written on it.');
   const WORD = { coconut: 'COCONUT', bamboo: 'BAMBOO', idol: 'IDOL', advantage: 'ADVANTAGE', note: 'NOTE' };
   function collect(x, y, walked) {
     const f = F(), l = lyingAt(G.mapId, x, y);
@@ -338,13 +379,19 @@
     if (l.item === 'idol') {
       if (g.crew) f.moreIdols = (f.moreIdols || 0) + 1; else { f.idol = 2; f.idolAt = null; }
       G.audio.sfx('win');
-      return async () => { await say('A hidden immunity idol.'); await say('You push it deep into your backpack.'); G.unlock('idol'); G.autosave(); };
+      if (g.name) keep(f, g, 'idol');                             // the crew named it and said what it does: the finder reads that
+      return async () => { if (g.name) { await say('An idol!'); await parchment(g); } else await say('A hidden immunity idol.'); await say('You push it deep into your backpack.'); G.unlock('idol'); G.autosave(); };
     }
     if (l.item === 'note') {
       f.notes = (f.notes || []).concat([g.text || '']); G.audio.sfx('select');
       return async () => { await say('A note. It says:'); await say(g.text || 'Nothing. It is blank.', { name: 'NOTE' }); G.autosave(); };
     }
-    f[l.item] = (f[l.item] || 0) + 1; G.audio.sfx(l.item === 'advantage' ? 'win' : 'select'); G.toast(WORD[l.item] + ' +1');
+    f[l.item] = (f[l.item] || 0) + 1; G.audio.sfx(l.item === 'advantage' ? 'win' : 'select');
+    if (l.item === 'advantage' && g.name) {
+      keep(f, g, 'advantage');
+      return async () => { await say('An advantage!'); await parchment(g); await say('You push it deep into your backpack.'); G.autosave(); };
+    }
+    G.toast(WORD[l.item] + ' +1');
     return null;
   }
   G.islandStep = function () {
@@ -378,6 +425,7 @@
     const f = F(), l = [], idols = (f.idol === 2 ? 1 : 0) + (f.moreIdols || 0);
     if (idols === 1) l.push('A hidden immunity idol'); else if (idols) l.push('Hidden immunity idols: ' + idols);
     if (f.advantage) l.push('Advantages: ' + f.advantage);
+    (f.finds || []).forEach(n => l.push('\n' + n.name + '\n' + (n.text || '')));        // each named one, and what it does
     if (f.notes && f.notes.length) l.push('Notes: ' + f.notes.length);
     if (f.coconut) l.push('Coconuts: ' + f.coconut);
     if (f.bamboo) l.push('Bamboo: ' + f.bamboo);
@@ -485,6 +533,7 @@
     if (l && KIND[l.item]) return () => search(x, y, KIND[l.item], () => say('Nothing in there.'));         // something the crew placed
     if (l && l.item === 'mat') return () => say('Your sleeping mat. You wake here.');
     if (l) return async () => { const scene = collect(x, y, false); if (scene) await scene(); };            // a small thing lying on the ground
+    if (G.boat && row) { const b = G.boat.use(x, y, row[x]); if (b) return b; }                              // the real set: get into the boat from the shore, or out of it onto land (world.js)
     const fn = row && USE[row[x]];
     return fn ? () => fn(x, y) : undefined;
   } });

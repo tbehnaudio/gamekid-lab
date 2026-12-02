@@ -1,0 +1,4461 @@
+{
+"status": "FINAL BEST GUESS, 2026-12-01 (Tom: call it our best guess and finalize). Change by editing the research tools, not by hand.",
+"note": "Zones for the sets and arenas on the real islands. Longitude, latitude. See SET_RESEARCH.md sections 9 to 13. trust: official > seen > mapped > reported > fan-located > worked out > best guess > not checked. edge: how the outline was drawn. call: a choice we made where the evidence runs out. boundary: what marks the edge in the game. Shapes from OpenStreetMap: (c) OpenStreetMap contributors.",
+"rules": {
+"camp_depth_m": 95,
+"camp_walk": "A player may walk the whole beach between its two ends, and 95 m into the trees. Past that is off limits. Our call: no real number is published.",
+"travel": "Every trip between islands is by boat, from the landing. Real.",
+"no_boat_line_nm": 1
+},
+"not_placed": [
+"Where on each camp beach the shelter stood: place it by eye when the camp is built"
+],
+"sources": {
+"gmaps": "Google Maps: its place pins and its satellite picture, looked at 2026-12-01",
+"msaf2023": "Fiji Times, maritime notice 2023",
+"msaf2024": "Fiji Times, maritime notice 2024",
+"msaf2025": "Fiji Times, maritime notice 2025",
+"msaf2026": "Fiji Times, maritime notice 2026",
+"atlas": "Atlas of Wonders, Survivor 50 locations",
+"purplerock": "Purple Rock Podcast, a fan's boat survey with a local guide (2019)",
+"osm": "OpenStreetMap",
+"tripcom": "Trip.com hotel pages (distances to Google Maps pins)",
+"liebke2": "Dan Liebke, Survivor Holiday day 2",
+"liebke5": "Dan Liebke, Survivor Holiday day 5",
+"tripforum": "Tripadvisor Mana Island forum",
+"vuda": "Vuda Water Taxi",
+"tvinsider": "TV Insider, on the Survivor 50 set",
+"aol50": "AOL, on the Survivor 50 set",
+"tvline": "TVLine, the Dream Team",
+"insidesurvivor": "Inside Survivor, On Fire podcast notes",
+"dailydot": "Daily Dot, the set on Google Maps",
+"pocketguide": "Fiji Pocket Guide",
+"wiki38": "Wikipedia, Survivor: Edge of Extinction",
+"wikiEoE": "Survivor Wiki and Wikipedia (Nautanivono)",
+"people": "People, on the Survivor 50 set",
+"fame10": "Fame10",
+"realityblurred": "Reality Blurred, camera camps"
+},
+"no_boat_line": [
+[
+[
+177.01238,
+-17.60856
+],
+[
+177.01364,
+-17.60214
+],
+[
+177.01518,
+-17.5993
+],
+[
+177.01865,
+-17.59518
+],
+[
+177.01892,
+-17.59028
+],
+[
+177.02015,
+-17.58642
+],
+[
+177.02408,
+-17.58089
+],
+[
+177.02835,
+-17.57797
+],
+[
+177.03436,
+-17.57614
+],
+[
+177.03828,
+-17.57193
+],
+[
+177.04265,
+-17.56949
+],
+[
+177.04836,
+-17.56812
+],
+[
+177.05567,
+-17.56854
+],
+[
+177.06479,
+-17.57219
+],
+[
+177.06958,
+-17.57605
+],
+[
+177.07399,
+-17.57779
+],
+[
+177.07721,
+-17.57995
+],
+[
+177.08128,
+-17.585
+],
+[
+177.08432,
+-17.593
+],
+[
+177.08942,
+-17.59141
+],
+[
+177.09358,
+-17.59114
+],
+[
+177.09857,
+-17.59195
+],
+[
+177.10319,
+-17.59413
+],
+[
+177.108,
+-17.59882
+],
+[
+177.11124,
+-17.60439
+],
+[
+177.11456,
+-17.60803
+],
+[
+177.11654,
+-17.61208
+],
+[
+177.12278,
+-17.60931
+],
+[
+177.12799,
+-17.60874
+],
+[
+177.13311,
+-17.60956
+],
+[
+177.13761,
+-17.61163
+],
+[
+177.1425,
+-17.61633
+],
+[
+177.14512,
+-17.62157
+],
+[
+177.14624,
+-17.62828
+],
+[
+177.14594,
+-17.63184
+],
+[
+177.14425,
+-17.63661
+],
+[
+177.14116,
+-17.64067
+],
+[
+177.13543,
+-17.64456
+],
+[
+177.12963,
+-17.6465
+],
+[
+177.12327,
+-17.64671
+],
+[
+177.11711,
+-17.64478
+],
+[
+177.11211,
+-17.64082
+],
+[
+177.10906,
+-17.63564
+],
+[
+177.10534,
+-17.63859
+],
+[
+177.09977,
+-17.64111
+],
+[
+177.09415,
+-17.64222
+],
+[
+177.08976,
+-17.64199
+],
+[
+177.08487,
+-17.64059
+],
+[
+177.078,
+-17.63701
+],
+[
+177.07341,
+-17.63381
+],
+[
+177.06981,
+-17.63054
+],
+[
+177.06788,
+-17.62785
+],
+[
+177.06606,
+-17.62321
+],
+[
+177.06568,
+-17.61914
+],
+[
+177.06073,
+-17.61814
+],
+[
+177.0564,
+-17.61607
+],
+[
+177.05383,
+-17.62009
+],
+[
+177.05133,
+-17.62245
+],
+[
+177.045,
+-17.62684
+],
+[
+177.0417,
+-17.62821
+],
+[
+177.03772,
+-17.62906
+],
+[
+177.0342,
+-17.62906
+],
+[
+177.02811,
+-17.62808
+],
+[
+177.02388,
+-17.6266
+],
+[
+177.01855,
+-17.62358
+],
+[
+177.01517,
+-17.61998
+],
+[
+177.01258,
+-17.61405
+]
+],
+[
+[
+177.10303,
+-17.6935
+],
+[
+177.09583,
+-17.69393
+],
+[
+177.09241,
+-17.69322
+],
+[
+177.08801,
+-17.69124
+],
+[
+177.0826,
+-17.68611
+],
+[
+177.07766,
+-17.67818
+],
+[
+177.07662,
+-17.67454
+],
+[
+177.07639,
+-17.67083
+],
+[
+177.07686,
+-17.66717
+],
+[
+177.07817,
+-17.6637
+],
+[
+177.08216,
+-17.65828
+],
+[
+177.08835,
+-17.65441
+],
+[
+177.09518,
+-17.65314
+],
+[
+177.10386,
+-17.65426
+],
+[
+177.11069,
+-17.65365
+],
+[
+177.11599,
+-17.65498
+],
+[
+177.12031,
+-17.65746
+],
+[
+177.13002,
+-17.66617
+],
+[
+177.13215,
+-17.6687
+],
+[
+177.13437,
+-17.67298
+],
+[
+177.13552,
+-17.67905
+],
+[
+177.13484,
+-17.68483
+],
+[
+177.13129,
+-17.6918
+],
+[
+177.12749,
+-17.69554
+],
+[
+177.12107,
+-17.69849
+],
+[
+177.11515,
+-17.69901
+],
+[
+177.10902,
+-17.69759
+],
+[
+177.10597,
+-17.69596
+]
+]
+],
+"mana_fence": [
+[
+177.1089,
+-17.6712
+],
+[
+177.1093,
+-17.6743
+],
+[
+177.1103,
+-17.6767
+],
+[
+177.1104,
+-17.6777
+]
+],
+"zones": [
+{
+"id": "tavua_ne_camp",
+"island": "tavua",
+"name": "North-east beach camp",
+"kind": "camp",
+"trust": "official",
+"why": "The maritime notices close Tavua's north-east to south-east side for the shoot. A location guide pins Survivor 50's Cila camp on this beach, at the foot of the mapped pier. Google's picture shows the pier line and woods behind the beach.",
+"edge": "Shore: OpenStreetMap. Ends of the beach: seen in the picture; the curved beach is 472 m long. Depth behind the beach (95 m): a working number.",
+"play": "Tribe lives here. Shelter, fire, well, tree mail. The edge of this patch is as far as a player may walk.",
+"sources": [
+"msaf2024",
+"msaf2026",
+"atlas"
+],
+"boundary": "Rocky point or headland at each end of the beach. Thick bush behind. An OFF LIMITS sign on the crew path. Sea in front.",
+"at": [
+177.09543,
+-17.61585
+],
+"size_m": [
+531,
+474
+],
+"area_m2": 73544,
+"perimeter_m": 1613,
+"shape": [
+[
+177.09933,
+-17.61707
+],
+[
+177.09932,
+-17.61752
+],
+[
+177.0992,
+-17.61775
+],
+[
+177.09896,
+-17.61798
+],
+[
+177.09863,
+-17.61811
+],
+[
+177.0982,
+-17.61812
+],
+[
+177.09773,
+-17.61802
+],
+[
+177.09668,
+-17.61757
+],
+[
+177.09562,
+-17.6168
+],
+[
+177.09503,
+-17.61622
+],
+[
+177.09457,
+-17.61557
+],
+[
+177.09441,
+-17.61525
+],
+[
+177.09433,
+-17.61473
+],
+[
+177.09435,
+-17.61448
+],
+[
+177.09445,
+-17.61425
+],
+[
+177.09461,
+-17.61405
+],
+[
+177.09483,
+-17.61391
+],
+[
+177.09508,
+-17.61383
+],
+[
+177.0954,
+-17.61384
+],
+[
+177.09524,
+-17.61403
+],
+[
+177.09522,
+-17.61455
+],
+[
+177.09534,
+-17.61464
+],
+[
+177.0954,
+-17.61499
+],
+[
+177.09583,
+-17.61561
+],
+[
+177.09634,
+-17.61609
+],
+[
+177.09722,
+-17.61672
+],
+[
+177.09799,
+-17.61707
+],
+[
+177.0985,
+-17.61715
+],
+[
+177.09859,
+-17.61724
+]
+]
+},
+{
+"id": "tavua_ne_crew",
+"island": "tavua",
+"name": "North-east beach camp: camera camp",
+"kind": "crew",
+"trust": "best guess",
+"why": "Reported: the crew patch is hidden, down a path the tribe may not take. Nobody has published where.",
+"edge": "A guess. Put behind the beach.",
+"play": "Off limits to players. A sign on the path.",
+"sources": [
+"people",
+"fame10",
+"realityblurred"
+],
+"call": "Our call. Put in the woods behind the pier.",
+"boundary": "Hidden in bush. OFF LIMITS sign. Players cannot enter.",
+"at": [
+177.09525,
+-17.61703
+],
+"size_m": [
+186,
+173
+],
+"area_m2": 15568,
+"perimeter_m": 549,
+"shape": [
+[
+177.09469,
+-17.61622
+],
+[
+177.09476,
+-17.61615
+],
+[
+177.09487,
+-17.61617
+],
+[
+177.09555,
+-17.61686
+],
+[
+177.09634,
+-17.61744
+],
+[
+177.09638,
+-17.61752
+],
+[
+177.09635,
+-17.61759
+],
+[
+177.09602,
+-17.61771
+],
+[
+177.09565,
+-17.61772
+],
+[
+177.09534,
+-17.61764
+],
+[
+177.09503,
+-17.61745
+],
+[
+177.09478,
+-17.61717
+],
+[
+177.09466,
+-17.61689
+],
+[
+177.09462,
+-17.61653
+]
+]
+},
+{
+"id": "tavua_ne_landing",
+"island": "tavua",
+"name": "North-east beach camp: boat landing",
+"kind": "landing",
+"trust": "mapped",
+"why": "The map has a pier here.",
+"edge": "Mapped pier, drawn 18 m wide.",
+"play": "The boat to challenges and Tribal leaves from here.",
+"sources": [
+"osm"
+],
+"boundary": "The pier or the boat mark. Stepping on it calls the boat.",
+"at": [
+177.09705,
+-17.61603
+],
+"size_m": [
+93,
+135
+],
+"area_m2": 2726,
+"perimeter_m": 336,
+"shape": [
+[
+177.09735,
+-17.61545
+],
+[
+177.09746,
+-17.61542
+],
+[
+177.0975,
+-17.61553
+],
+[
+177.09676,
+-17.61662
+],
+[
+177.09665,
+-17.61664
+],
+[
+177.09661,
+-17.61653
+]
+]
+},
+{
+"id": "tavua_se_camp",
+"island": "tavua",
+"name": "South-east beach camp",
+"kind": "camp",
+"trust": "official",
+"why": "Same notices. Google Maps has a \"Survivor Camp Area\" pin here. The picture shows the only woods on this shore right behind the pin, and a pier line in the water.",
+"edge": "Shore: OpenStreetMap. Ends of the beach: the wooded stretch, 378 m of a 720 m beach, seen in Google's picture. Depth behind the beach (95 m): a working number.",
+"play": "Tribe lives here. Shelter, fire, well, tree mail. The edge of this patch is as far as a player may walk.",
+"sources": [
+"msaf2024",
+"msaf2026",
+"atlas"
+],
+"call": "Our call: the third tribe's beach when Tavua holds two tribes on its east side, and the merge camp.",
+"boundary": "Rocky point or headland at each end of the beach. Thick bush behind. An OFF LIMITS sign on the crew path. Sea in front.",
+"at": [
+177.09682,
+-17.62271
+],
+"size_m": [
+348,
+487
+],
+"area_m2": 55037,
+"perimeter_m": 1247,
+"shape": [
+[
+177.09865,
+-17.62089
+],
+[
+177.09778,
+-17.62209
+],
+[
+177.09675,
+-17.62383
+],
+[
+177.09666,
+-17.62388
+],
+[
+177.09657,
+-17.62386
+],
+[
+177.09626,
+-17.62426
+],
+[
+177.09605,
+-17.6244
+],
+[
+177.09584,
+-17.62414
+],
+[
+177.09576,
+-17.6239
+],
+[
+177.09575,
+-17.62365
+],
+[
+177.09586,
+-17.62333
+],
+[
+177.09689,
+-17.62159
+],
+[
+177.09784,
+-17.62029
+],
+[
+177.09819,
+-17.62005
+],
+[
+177.09863,
+-17.62
+],
+[
+177.09903,
+-17.62015
+],
+[
+177.0986,
+-17.62075
+]
+]
+},
+{
+"id": "tavua_se_crew",
+"island": "tavua",
+"name": "South-east beach camp: camera camp",
+"kind": "crew",
+"trust": "best guess",
+"why": "Reported: the crew patch is hidden, down a path the tribe may not take. Nobody has published where.",
+"edge": "A guess. Put behind the beach.",
+"play": "Off limits to players. A sign on the path.",
+"sources": [
+"people",
+"fame10",
+"realityblurred"
+],
+"call": "Our call. Put in the woods behind the pier.",
+"boundary": "Hidden in bush. OFF LIMITS sign. Players cannot enter.",
+"at": [
+177.09652,
+-17.62101
+],
+"size_m": [
+195,
+228
+],
+"area_m2": 25590,
+"perimeter_m": 646,
+"shape": [
+[
+177.09649,
+-17.62209
+],
+[
+177.09638,
+-17.62214
+],
+[
+177.09622,
+-17.62205
+],
+[
+177.09602,
+-17.62183
+],
+[
+177.09589,
+-17.62157
+],
+[
+177.09582,
+-17.62112
+],
+[
+177.09586,
+-17.6209
+],
+[
+177.09598,
+-17.62064
+],
+[
+177.09628,
+-17.62031
+],
+[
+177.09669,
+-17.62011
+],
+[
+177.09715,
+-17.62008
+],
+[
+177.09758,
+-17.62022
+],
+[
+177.09766,
+-17.62029
+],
+[
+177.09765,
+-17.62038
+],
+[
+177.09686,
+-17.62148
+]
+]
+},
+{
+"id": "tavua_se_landing",
+"island": "tavua",
+"name": "South-east beach camp: boat landing",
+"kind": "landing",
+"trust": "mapped",
+"why": "The map has a pier here.",
+"edge": "Mapped pier, drawn 18 m wide.",
+"play": "The boat to challenges and Tribal leaves from here.",
+"sources": [
+"osm"
+],
+"boundary": "The pier or the boat mark. Stepping on it calls the boat.",
+"at": [
+177.09818,
+-17.62197
+],
+"size_m": [
+96,
+65
+],
+"area_m2": 1862,
+"perimeter_m": 240,
+"shape": [
+[
+177.0986,
+-17.62212
+],
+[
+177.09863,
+-17.62223
+],
+[
+177.09852,
+-17.62226
+],
+[
+177.09775,
+-17.62182
+],
+[
+177.09772,
+-17.62171
+],
+[
+177.09784,
+-17.62168
+]
+]
+},
+{
+"id": "tavua_s_camp",
+"island": "tavua",
+"name": "South beach camp",
+"kind": "camp",
+"trust": "mapped",
+"why": "Google Maps has a \"Survivor Camp Area 3\" pin here, and the location guide uses that pin for Survivor 50's Kalo camp (its words say \"south-eastern shore\"). Thick forest behind, as described. Not on the side the maritime notices name.",
+"edge": "Shore: OpenStreetMap. Ends of the beach: seen in Google's picture; 482 m of a beach about 880 m long. Depth behind the beach (95 m): a working number.",
+"play": "Tribe lives here. Shelter, fire, well, tree mail. The edge of this patch is as far as a player may walk.",
+"sources": [
+"gmaps",
+"atlas"
+],
+"call": "Our call: Kalo's beach in Survivor 50. The pin and the thick forest fit; the guide's words (\"south-east\") fit the next beach round.",
+"boundary": "Rocky point or headland at each end of the beach. Thick bush behind. An OFF LIMITS sign on the crew path. Sea in front.",
+"at": [
+177.09079,
+-17.6238
+],
+"size_m": [
+623,
+338
+],
+"area_m2": 69437,
+"perimeter_m": 1527,
+"shape": [
+[
+177.09195,
+-17.62482
+],
+[
+177.09129,
+-17.62449
+],
+[
+177.09011,
+-17.62402
+],
+[
+177.08803,
+-17.62332
+],
+[
+177.08796,
+-17.62326
+],
+[
+177.08796,
+-17.62316
+],
+[
+177.08765,
+-17.62306
+],
+[
+177.08728,
+-17.62282
+],
+[
+177.08747,
+-17.62257
+],
+[
+177.08769,
+-17.62243
+],
+[
+177.08794,
+-17.62236
+],
+[
+177.08821,
+-17.62235
+],
+[
+177.0905,
+-17.62311
+],
+[
+177.0917,
+-17.62359
+],
+[
+177.09268,
+-17.6241
+],
+[
+177.09292,
+-17.62432
+],
+[
+177.09307,
+-17.62453
+],
+[
+177.09315,
+-17.62485
+],
+[
+177.09312,
+-17.6251
+],
+[
+177.09297,
+-17.6254
+],
+[
+177.0926,
+-17.62532
+],
+[
+177.09223,
+-17.62541
+],
+[
+177.09213,
+-17.62534
+],
+[
+177.09231,
+-17.625
+],
+[
+177.0922,
+-17.625
+]
+]
+},
+{
+"id": "tavua_s_clearing",
+"island": "tavua",
+"name": "South beach: clearing in the forest",
+"kind": "crew",
+"trust": "seen",
+"why": "A cut clearing about 58 m by 44 m in the forest, 130 m behind the south beach. What it is for is not known; a camera camp or a helicopter pad would fit.",
+"edge": "Seen in Google's picture. Drawn as a 38 m circle.",
+"play": "Off limits to players.",
+"sources": [
+"gmaps"
+],
+"call": "Our call: the camera camp for the south beach.",
+"boundary": "Hidden in bush. OFF LIMITS sign. Players cannot enter.",
+"at": [
+177.08916,
+-17.62137
+],
+"size_m": [
+76,
+76
+],
+"area_m2": 4084,
+"perimeter_m": 233,
+"shape": [
+[
+177.08952,
+-17.62149
+],
+[
+177.08941,
+-17.62173
+],
+[
+177.08916,
+-17.62183
+],
+[
+177.08891,
+-17.62173
+],
+[
+177.0888,
+-17.62149
+],
+[
+177.08891,
+-17.62125
+],
+[
+177.08916,
+-17.62115
+],
+[
+177.08941,
+-17.62125
+]
+]
+},
+{
+"id": "tavua_bush",
+"island": "tavua",
+"name": "The bush between the camps",
+"kind": "wild",
+"trust": "reported",
+"why": "Reported: thick jungle keeps the two tribes apart. The beaches' near ends are 298 m apart round the point.",
+"edge": "A patch drawn between the two camps. No real edge.",
+"play": "Too thick to cross. A good place to hide things at its edge.",
+"sources": [
+"atlas"
+],
+"call": "Our call on the shape.",
+"boundary": "Bush too thick to cross.",
+"at": [
+177.0962,
+-17.61905
+],
+"size_m": [
+430,
+372
+],
+"area_m2": 109671,
+"perimeter_m": 1337,
+"shape": [
+[
+177.09812,
+-17.61818
+],
+[
+177.09823,
+-17.6188
+],
+[
+177.09816,
+-17.6193
+],
+[
+177.09802,
+-17.61966
+],
+[
+177.09772,
+-17.62008
+],
+[
+177.09764,
+-17.62017
+],
+[
+177.09716,
+-17.62001
+],
+[
+177.09666,
+-17.62004
+],
+[
+177.09623,
+-17.62025
+],
+[
+177.09592,
+-17.6206
+],
+[
+177.09586,
+-17.62072
+],
+[
+177.0953,
+-17.62054
+],
+[
+177.09486,
+-17.62026
+],
+[
+177.09452,
+-17.61988
+],
+[
+177.09424,
+-17.6193
+],
+[
+177.09417,
+-17.6188
+],
+[
+177.09424,
+-17.6183
+],
+[
+177.09445,
+-17.61783
+],
+[
+177.09485,
+-17.61736
+],
+[
+177.09498,
+-17.61751
+],
+[
+177.0953,
+-17.6177
+],
+[
+177.09565,
+-17.61779
+],
+[
+177.09603,
+-17.61778
+],
+[
+177.09637,
+-17.61766
+],
+[
+177.09644,
+-17.61749
+],
+[
+177.09665,
+-17.61763
+],
+[
+177.0977,
+-17.61808
+]
+]
+},
+{
+"id": "tavua_village",
+"island": "tavua",
+"name": "West shore settlement",
+"kind": "local",
+"trust": "mapped",
+"why": "115 buildings on the map, a mapped housing area 236 m by 380 m. The notices close only the east side.",
+"edge": "Mapped housing area.",
+"play": "Not in play. A wall of bush, or left off.",
+"sources": [
+"osm",
+"msaf2026"
+],
+"boundary": "Village fence. Not in play.",
+"at": [
+177.08736,
+-17.61462
+],
+"size_m": [
+285,
+409
+],
+"area_m2": 103711,
+"perimeter_m": 1295,
+"shape": [
+[
+177.0887,
+-17.6126
+],
+[
+177.0887,
+-17.6163
+],
+[
+177.08612,
+-17.6163
+],
+[
+177.08615,
+-17.61561
+],
+[
+177.08604,
+-17.61519
+],
+[
+177.08601,
+-17.61487
+],
+[
+177.08604,
+-17.61437
+],
+[
+177.0861,
+-17.61414
+],
+[
+177.08647,
+-17.61355
+],
+[
+177.08717,
+-17.6127
+],
+[
+177.08716,
+-17.6126
+]
+]
+},
+{
+"id": "monuriki_camp",
+"island": "monuriki",
+"name": "South-west beach camp",
+"kind": "camp",
+"trust": "fan-located",
+"why": "Survivor 50: Vatu (a location guide pins it at the west corner of this beach). Season 39: Lairo. Season 38: Manu. The long beach facing the reef flat, between two mapped rock points.",
+"edge": "Shore: satellite trace. Ends of the beach: mapped beach, 436 m by 227 m, 13,700 sq m of sand. Depth behind the beach (95 m): a working number.",
+"play": "Tribe lives here. Shelter, fire, well, tree mail. The edge of this patch is as far as a player may walk.",
+"sources": [
+"purplerock",
+"atlas",
+"wiki38",
+"msaf2026"
+],
+"boundary": "Rocky point or headland at each end of the beach. Thick bush behind. An OFF LIMITS sign on the crew path. Sea in front.",
+"at": [
+177.03086,
+-17.61057
+],
+"size_m": [
+545,
+369
+],
+"area_m2": 80825,
+"perimeter_m": 1529,
+"shape": [
+[
+177.02991,
+-17.61099
+],
+[
+177.02951,
+-17.61086
+],
+[
+177.02947,
+-17.61073
+],
+[
+177.0296,
+-17.6105
+],
+[
+177.02961,
+-17.61038
+],
+[
+177.02992,
+-17.6102
+],
+[
+177.03016,
+-17.60966
+],
+[
+177.02993,
+-17.60939
+],
+[
+177.03001,
+-17.60911
+],
+[
+177.02993,
+-17.60896
+],
+[
+177.03017,
+-17.6089
+],
+[
+177.03044,
+-17.60892
+],
+[
+177.03069,
+-17.60901
+],
+[
+177.03096,
+-17.60923
+],
+[
+177.0313,
+-17.60977
+],
+[
+177.03135,
+-17.61011
+],
+[
+177.03173,
+-17.6104
+],
+[
+177.03234,
+-17.61064
+],
+[
+177.03275,
+-17.61073
+],
+[
+177.0336,
+-17.61073
+],
+[
+177.03385,
+-17.61079
+],
+[
+177.03407,
+-17.61091
+],
+[
+177.03432,
+-17.61111
+],
+[
+177.03449,
+-17.61131
+],
+[
+177.0346,
+-17.61165
+],
+[
+177.03459,
+-17.61191
+],
+[
+177.03446,
+-17.61223
+],
+[
+177.03432,
+-17.61224
+],
+[
+177.03363,
+-17.61192
+],
+[
+177.03297,
+-17.61194
+],
+[
+177.03235,
+-17.61187
+],
+[
+177.03188,
+-17.61177
+],
+[
+177.0314,
+-17.61158
+],
+[
+177.03093,
+-17.61134
+],
+[
+177.03029,
+-17.61085
+],
+[
+177.03019,
+-17.61084
+]
+]
+},
+{
+"id": "monuriki_crew",
+"island": "monuriki",
+"name": "South-west beach camp: camera camp",
+"kind": "crew",
+"trust": "best guess",
+"why": "Reported: the crew patch is hidden, down a path the tribe may not take. Nobody has published where.",
+"edge": "A guess. Put behind the beach.",
+"play": "Off limits to players. A sign on the path.",
+"sources": [
+"people",
+"fame10",
+"realityblurred"
+],
+"call": "Our call. Put on the flat ground behind the west corner.",
+"boundary": "Hidden in bush. OFF LIMITS sign. Players cannot enter.",
+"at": [
+177.03239,
+-17.60991
+],
+"size_m": [
+228,
+195
+],
+"area_m2": 32848,
+"perimeter_m": 671,
+"shape": [
+[
+177.03123,
+-17.60948
+],
+[
+177.03122,
+-17.60937
+],
+[
+177.03137,
+-17.6092
+],
+[
+177.03161,
+-17.60902
+],
+[
+177.03183,
+-17.60893
+],
+[
+177.03212,
+-17.60887
+],
+[
+177.03235,
+-17.60888
+],
+[
+177.03278,
+-17.60902
+],
+[
+177.03313,
+-17.60931
+],
+[
+177.03334,
+-17.6097
+],
+[
+177.03337,
+-17.61014
+],
+[
+177.03322,
+-17.61056
+],
+[
+177.03313,
+-17.61064
+],
+[
+177.03276,
+-17.61064
+],
+[
+177.03237,
+-17.61055
+],
+[
+177.03177,
+-17.61032
+],
+[
+177.03146,
+-17.61007
+],
+[
+177.03138,
+-17.60974
+]
+]
+},
+{
+"id": "monuriki_landing",
+"island": "monuriki",
+"name": "South-west beach camp: boat landing",
+"kind": "landing",
+"trust": "best guess",
+"why": "No pier is mapped. Put at the end of the beach, where the reef flat is narrowest.",
+"edge": "A guess.",
+"play": "The boat to challenges and Tribal leaves from here.",
+"sources": [
+"osm"
+],
+"call": "Our call. The east end of the beach, where the reef flat is narrowest.",
+"boundary": "The pier or the boat mark. Stepping on it calls the boat.",
+"at": [
+177.0339,
+-17.61164
+],
+"size_m": [
+40,
+40
+],
+"area_m2": 1131,
+"perimeter_m": 122,
+"shape": [
+[
+177.03409,
+-17.6117
+],
+[
+177.03403,
+-17.61183
+],
+[
+177.0339,
+-17.61188
+],
+[
+177.03377,
+-17.61183
+],
+[
+177.03371,
+-17.6117
+],
+[
+177.03377,
+-17.61157
+],
+[
+177.0339,
+-17.61152
+],
+[
+177.03403,
+-17.61157
+]
+]
+},
+{
+"id": "monuriki_point",
+"island": "monuriki",
+"name": "East sand point",
+"kind": "marooning",
+"trust": "fan-located",
+"why": "The film beach. Season 33 marooning, and the walk with torches. Survivor 50's first scene was shot at this island. Tours land here; two shelters and a \"Beach track\" are mapped.",
+"edge": "Mapped beach, 305 m by 246 m, 20,000 sq m of sand, plus 35 m of ground behind.",
+"play": "Opening scene. Torch walk cut scene.",
+"sources": [
+"purplerock",
+"aol50",
+"osm"
+],
+"boundary": "Headlands and sea. Reached only by boat.",
+"at": [
+177.03921,
+-17.60904
+],
+"size_m": [
+349,
+309
+],
+"area_m2": 41417,
+"perimeter_m": 1274,
+"shape": [
+[
+177.0374,
+-17.6085
+],
+[
+177.03732,
+-17.608
+],
+[
+177.03737,
+-17.60786
+],
+[
+177.03748,
+-17.60775
+],
+[
+177.03762,
+-17.6077
+],
+[
+177.03795,
+-17.608
+],
+[
+177.03844,
+-17.60826
+],
+[
+177.0391,
+-17.60843
+],
+[
+177.03941,
+-17.60858
+],
+[
+177.03996,
+-17.60897
+],
+[
+177.04041,
+-17.60939
+],
+[
+177.04028,
+-17.60949
+],
+[
+177.03962,
+-17.60947
+],
+[
+177.03928,
+-17.60951
+],
+[
+177.03872,
+-17.60986
+],
+[
+177.03788,
+-17.61005
+],
+[
+177.0375,
+-17.61049
+],
+[
+177.0374,
+-17.61047
+],
+[
+177.03719,
+-17.61027
+],
+[
+177.03712,
+-17.6101
+],
+[
+177.03715,
+-17.60995
+],
+[
+177.03731,
+-17.60973
+],
+[
+177.03773,
+-17.60951
+],
+[
+177.0382,
+-17.60935
+],
+[
+177.03852,
+-17.60931
+],
+[
+177.03887,
+-17.60914
+],
+[
+177.03857,
+-17.60911
+],
+[
+177.03777,
+-17.6088
+]
+]
+},
+{
+"id": "monu_east",
+"island": "monu",
+"name": "Long east beach",
+"kind": "twist",
+"trust": "official",
+"why": "The 2024 maritime notice closes Monu's east side. A location guide pins Survivor 50's day-four game on this beach. Rumour: Ghost Island was on Monu.",
+"edge": "Shore from the map. Google's close picture shows about 610 m of plain beach, nothing built. 70 m deep is our call.",
+"play": "A journey or twist island. A one-off challenge beach.",
+"sources": [
+"msaf2024",
+"atlas",
+"purplerock"
+],
+"call": "Our call: the one-off challenge beach away from Mana.",
+"boundary": "Sea all round, or headlands at each end of the beach. Reached only by boat.",
+"at": [
+177.04567,
+-17.59603
+],
+"size_m": [
+177,
+708
+],
+"area_m2": 55950,
+"perimeter_m": 1516,
+"shape": [
+[
+177.04527,
+-17.59624
+],
+[
+177.04531,
+-17.59564
+],
+[
+177.04568,
+-17.59407
+],
+[
+177.04565,
+-17.59385
+],
+[
+177.04548,
+-17.59339
+],
+[
+177.04548,
+-17.5932
+],
+[
+177.04559,
+-17.59292
+],
+[
+177.0458,
+-17.59273
+],
+[
+177.04605,
+-17.59296
+],
+[
+177.04623,
+-17.59323
+],
+[
+177.04641,
+-17.59367
+],
+[
+177.04645,
+-17.59408
+],
+[
+177.04605,
+-17.59583
+],
+[
+177.04604,
+-17.59644
+],
+[
+177.0456,
+-17.5975
+],
+[
+177.04555,
+-17.59813
+],
+[
+177.04557,
+-17.59868
+],
+[
+177.04546,
+-17.59891
+],
+[
+177.04504,
+-17.59914
+],
+[
+177.04489,
+-17.59897
+],
+[
+177.04481,
+-17.59874
+],
+[
+177.04478,
+-17.5981
+],
+[
+177.04483,
+-17.5975
+],
+[
+177.04489,
+-17.59722
+]
+]
+},
+{
+"id": "monu_sw_camp",
+"island": "monu",
+"name": "South-west beach camp",
+"kind": "camp",
+"trust": "mapped",
+"why": "Google Maps has a \"Survivor Camp Area 2\" pin here. A fan who circled Monu thought its southern beaches could be camps. Which seasons is not known.",
+"edge": "Shore: OpenStreetMap. Ends of the beach: seen in Google's picture, about 355 m, steep forest behind. Depth behind the beach (70 m): a working number.",
+"play": "Tribe lives here. Shelter, fire, well, tree mail. The edge of this patch is as far as a player may walk.",
+"sources": [
+"gmaps",
+"purplerock"
+],
+"call": "Our call: a spare camp, used after a swap.",
+"boundary": "Rocky point or headland at each end of the beach. Thick bush behind. An OFF LIMITS sign on the crew path. Sea in front.",
+"at": [
+177.03892,
+-17.59797
+],
+"size_m": [
+270,
+449
+],
+"area_m2": 39449,
+"perimeter_m": 1102,
+"shape": [
+[
+177.03894,
+-17.59902
+],
+[
+177.03827,
+-17.59753
+],
+[
+177.03749,
+-17.59621
+],
+[
+177.03748,
+-17.59613
+],
+[
+177.03752,
+-17.59606
+],
+[
+177.03717,
+-17.59568
+],
+[
+177.03736,
+-17.59557
+],
+[
+177.03761,
+-17.59552
+],
+[
+177.03786,
+-17.59557
+],
+[
+177.03807,
+-17.59571
+],
+[
+177.03828,
+-17.59597
+],
+[
+177.03897,
+-17.59718
+],
+[
+177.03958,
+-17.59842
+],
+[
+177.03972,
+-17.59898
+],
+[
+177.03969,
+-17.59916
+],
+[
+177.0396,
+-17.59933
+],
+[
+177.03941,
+-17.5995
+],
+[
+177.03916,
+-17.59959
+],
+[
+177.03896,
+-17.59934
+],
+[
+177.03903,
+-17.59908
+]
+]
+},
+{
+"id": "monu_ne",
+"island": "monu",
+"name": "North-east beach",
+"kind": "twist",
+"trust": "fan-located",
+"why": "A fan who circled the island thinks this was Island of the Idols: the cliff and a lone rock match the show. He could not land.",
+"edge": "Mapped beach, 126 m by 134 m, plus 45 m behind.",
+"play": "Island of the Idols, or Exile.",
+"sources": [
+"purplerock"
+],
+"call": "Our call: the twist island (Island of the Idols, or a shrine to find).",
+"boundary": "Sea all round, or headlands at each end of the beach. Reached only by boat.",
+"at": [
+177.04396,
+-17.59172
+],
+"size_m": [
+213,
+199
+],
+"area_m2": 14862,
+"perimeter_m": 615,
+"shape": [
+[
+177.04533,
+-17.59232
+],
+[
+177.04507,
+-17.59262
+],
+[
+177.04478,
+-17.59266
+],
+[
+177.0439,
+-17.59211
+],
+[
+177.04345,
+-17.59154
+],
+[
+177.04335,
+-17.59131
+],
+[
+177.04332,
+-17.59111
+],
+[
+177.04341,
+-17.59086
+],
+[
+177.04365,
+-17.59089
+],
+[
+177.04448,
+-17.5919
+],
+[
+177.04465,
+-17.59201
+],
+[
+177.04501,
+-17.59212
+],
+[
+177.0453,
+-17.59228
+]
+]
+},
+{
+"id": "yanuya_west",
+"island": "yanuya",
+"name": "West beach",
+"kind": "twist",
+"trust": "official",
+"why": "The 2026 notice closes Yanuya's west side; the 2023 one named Yanuya. What is filmed here is not said. The rest of the island is a village of 188 buildings.",
+"edge": "Google's close picture shows about 1 km of beach with open grass behind, nothing built. 75 m deep is our call.",
+"play": "Open. A spare beach: Exile, a journey, or a third camp.",
+"sources": [
+"msaf2023",
+"msaf2026"
+],
+"call": "Our call: Exile. It is officially closed for the shoot, nobody says what for, and it is out of sight of every camp.",
+"boundary": "Sea all round, or headlands at each end of the beach. Reached only by boat.",
+"at": [
+177.05358,
+-17.59014
+],
+"size_m": [
+956,
+713
+],
+"area_m2": 131899,
+"perimeter_m": 2516,
+"shape": [
+[
+177.05799,
+-17.59213
+],
+[
+177.05814,
+-17.59226
+],
+[
+177.05825,
+-17.59243
+],
+[
+177.05831,
+-17.59269
+],
+[
+177.05828,
+-17.59289
+],
+[
+177.05819,
+-17.59307
+],
+[
+177.058,
+-17.59326
+],
+[
+177.05781,
+-17.59335
+],
+[
+177.05761,
+-17.59338
+],
+[
+177.05758,
+-17.59319
+],
+[
+177.05748,
+-17.59309
+],
+[
+177.05715,
+-17.59314
+],
+[
+177.05705,
+-17.59309
+],
+[
+177.05622,
+-17.592
+],
+[
+177.0558,
+-17.59172
+],
+[
+177.05534,
+-17.59164
+],
+[
+177.05496,
+-17.59105
+],
+[
+177.05366,
+-17.59048
+],
+[
+177.05334,
+-17.59065
+],
+[
+177.05323,
+-17.59066
+],
+[
+177.05178,
+-17.5898
+],
+[
+177.05035,
+-17.58872
+],
+[
+177.05043,
+-17.58846
+],
+[
+177.05015,
+-17.58802
+],
+[
+177.04996,
+-17.58783
+],
+[
+177.04934,
+-17.58765
+],
+[
+177.04929,
+-17.58759
+],
+[
+177.0493,
+-17.58748
+],
+[
+177.0494,
+-17.58724
+],
+[
+177.04959,
+-17.58705
+],
+[
+177.04985,
+-17.58694
+],
+[
+177.05012,
+-17.58693
+],
+[
+177.05038,
+-17.58703
+],
+[
+177.05321,
+-17.58915
+]
+]
+},
+{
+"id": "yadua",
+"island": "yadua",
+"name": "Yadua (Nautanivono)",
+"kind": "twist",
+"trust": "official",
+"why": "In every maritime notice from 2023 to 2026. Edge of Extinction (seasons 38 and 40) is placed here by two fan sources; one press report puts it on Monuriki instead.",
+"edge": "The whole islet, shore from the map: 355 m by 513 m.",
+"play": "Edge of Extinction, or Exile.",
+"sources": [
+"msaf2023",
+"msaf2024",
+"msaf2025",
+"msaf2026",
+"wikiEoE",
+"tvinsider"
+],
+"call": "Our call: Edge of Extinction is here. Two fan sources against one press line; a bare rock with one beach suits it.",
+"boundary": "Sea all round, or headlands at each end of the beach. Reached only by boat.",
+"at": [
+177.12701,
+-17.62786
+],
+"size_m": [
+355,
+513
+],
+"area_m2": 124316,
+"perimeter_m": 1478,
+"shape": [
+[
+177.12561,
+-17.63012
+],
+[
+177.12553,
+-17.63011
+],
+[
+177.12548,
+-17.63004
+],
+[
+177.12581,
+-17.62912
+],
+[
+177.12556,
+-17.62873
+],
+[
+177.12544,
+-17.62821
+],
+[
+177.12547,
+-17.62793
+],
+[
+177.12585,
+-17.62712
+],
+[
+177.12605,
+-17.62705
+],
+[
+177.12612,
+-17.62666
+],
+[
+177.12639,
+-17.6264
+],
+[
+177.12646,
+-17.62599
+],
+[
+177.12654,
+-17.62581
+],
+[
+177.12676,
+-17.62566
+],
+[
+177.12717,
+-17.62552
+],
+[
+177.1277,
+-17.62548
+],
+[
+177.1279,
+-17.62554
+],
+[
+177.12803,
+-17.62569
+],
+[
+177.12825,
+-17.6262
+],
+[
+177.12826,
+-17.62643
+],
+[
+177.12846,
+-17.62685
+],
+[
+177.12861,
+-17.627
+],
+[
+177.12866,
+-17.62714
+],
+[
+177.12862,
+-17.62764
+],
+[
+177.12851,
+-17.62778
+],
+[
+177.12853,
+-17.62798
+],
+[
+177.12846,
+-17.62815
+],
+[
+177.12861,
+-17.62862
+],
+[
+177.12879,
+-17.62872
+],
+[
+177.12876,
+-17.62888
+],
+[
+177.12823,
+-17.62915
+],
+[
+177.12786,
+-17.62947
+],
+[
+177.12773,
+-17.62953
+],
+[
+177.12738,
+-17.6296
+],
+[
+177.12693,
+-17.62962
+],
+[
+177.12621,
+-17.63008
+],
+[
+177.12589,
+-17.63002
+]
+]
+},
+{
+"id": "yadua_spit",
+"island": "yadua",
+"name": "Yadua: the sand triangle",
+"kind": "marooning",
+"trust": "seen",
+"why": "A location guide says Survivor 50's landing and several games were on a white triangle of sand on Yadua. Its map pin is this Yadua. Another report has the first scene at Monuriki. Not settled.",
+"edge": "Seen in Google's picture: a white triangle of sand about 200 m by 145 m at the south-west corner.",
+"play": "A second marooning beach.",
+"sources": [
+"atlas",
+"aol50"
+],
+"call": "Our call: the season's opening beach. The location guide's pin and its \"white triangle\" both match this sand.",
+"boundary": "Headlands and sea. Reached only by boat.",
+"at": [
+177.1262,
+-17.62989
+],
+"size_m": [
+190,
+152
+],
+"area_m2": 16445,
+"perimeter_m": 652,
+"shape": [
+[
+177.12707,
+-17.63002
+],
+[
+177.12637,
+-17.63046
+],
+[
+177.12621,
+-17.63049
+],
+[
+177.12593,
+-17.63044
+],
+[
+177.1256,
+-17.63053
+],
+[
+177.12548,
+-17.63051
+],
+[
+177.1254,
+-17.63038
+],
+[
+177.1253,
+-17.63
+],
+[
+177.12535,
+-17.62972
+],
+[
+177.12553,
+-17.62943
+],
+[
+177.12575,
+-17.62926
+],
+[
+177.12604,
+-17.62915
+],
+[
+177.12581,
+-17.62981
+],
+[
+177.12616,
+-17.62984
+],
+[
+177.12685,
+-17.62941
+],
+[
+177.12705,
+-17.62972
+],
+[
+177.12709,
+-17.62994
+]
+]
+},
+{
+"id": "sandbank",
+"island": "mana",
+"name": "The sandbank east of Mana",
+"kind": "twist",
+"trust": "worked out",
+"why": "The 2023 notice lists \"Nuku\" (sand), and a Fiji travel guide lists \"Mana Island Sandbank\" as a filming place. This mapped sandbank, 1.6 km east of Mana, is the likely one.",
+"edge": "Mapped sand, 128 m by 140 m. It moves with the tide.",
+"play": "A reward picnic, a journey stop, or a duel.",
+"sources": [
+"msaf2023",
+"pocketguide",
+"osm"
+],
+"call": "Our call: where a journey ends. Players from each tribe meet on the sand with nothing around them.",
+"boundary": "Sea all round, or headlands at each end of the beach. Reached only by boat.",
+"at": [
+177.13267,
+-17.67269
+],
+"size_m": [
+128,
+140
+],
+"area_m2": 6699,
+"perimeter_m": 424,
+"shape": [
+[
+177.13178,
+-17.67211
+],
+[
+177.13176,
+-17.67204
+],
+[
+177.13183,
+-17.672
+],
+[
+177.13193,
+-17.67202
+],
+[
+177.13211,
+-17.67196
+],
+[
+177.13247,
+-17.67202
+],
+[
+177.13263,
+-17.67213
+],
+[
+177.13279,
+-17.67239
+],
+[
+177.13297,
+-17.67294
+],
+[
+177.13294,
+-17.67323
+],
+[
+177.13263,
+-17.67302
+],
+[
+177.1325,
+-17.67288
+],
+[
+177.13241,
+-17.67249
+],
+[
+177.13233,
+-17.67235
+],
+[
+177.13206,
+-17.67228
+]
+]
+},
+{
+"id": "mana_closed",
+"island": "mana",
+"name": "The closed east side",
+"kind": "closed",
+"trust": "reported",
+"why": "Shut to everyone while the show shoots (a local guide). The west end has sets too, and the resort is booked out, so in practice the whole island is the show's. A visitor found a padlocked gate and barbed wire across the path in. The mapped open grassland (37 hectares) starts within about 100 m of this line.",
+"edge": "The line is from Tom's map. The real fence line is not published.",
+"play": "Players only come here by boat, for a challenge or Tribal.",
+"sources": [
+"purplerock",
+"liebke5",
+"tripforum",
+"osm"
+],
+"call": "Our call on the line: straight across the island's neck, through the two points where mapped paths cross it.",
+"boundary": "A fence from shore to shore, with gates and guard huts.",
+"at": [
+177.11276,
+-17.67612
+],
+"size_m": [
+994,
+1326
+],
+"area_m2": 476587,
+"perimeter_m": 3856,
+"shape": [
+[
+177.1103,
+-17.6747
+],
+[
+177.1087,
+-17.6747
+],
+[
+177.1087,
+-17.67126
+],
+[
+177.10881,
+-17.67116
+],
+[
+177.10891,
+-17.67061
+],
+[
+177.10883,
+-17.6703
+],
+[
+177.10927,
+-17.67043
+],
+[
+177.10944,
+-17.67067
+],
+[
+177.1096,
+-17.67071
+],
+[
+177.10969,
+-17.67082
+],
+[
+177.10959,
+-17.67119
+],
+[
+177.10957,
+-17.67156
+],
+[
+177.10943,
+-17.67174
+],
+[
+177.10941,
+-17.67192
+],
+[
+177.10953,
+-17.67216
+],
+[
+177.10971,
+-17.67237
+],
+[
+177.11023,
+-17.67274
+],
+[
+177.1112,
+-17.67317
+],
+[
+177.1114,
+-17.6732
+],
+[
+177.11154,
+-17.67305
+],
+[
+177.11167,
+-17.67299
+],
+[
+177.11181,
+-17.67304
+],
+[
+177.11199,
+-17.67335
+],
+[
+177.11208,
+-17.67366
+],
+[
+177.11227,
+-17.67387
+],
+[
+177.11315,
+-17.67437
+],
+[
+177.1133,
+-17.67439
+],
+[
+177.1135,
+-17.67451
+],
+[
+177.11361,
+-17.67467
+],
+[
+177.11373,
+-17.67501
+],
+[
+177.11392,
+-17.67512
+],
+[
+177.11427,
+-17.6755
+],
+[
+177.11619,
+-17.67673
+],
+[
+177.11725,
+-17.67759
+],
+[
+177.11759,
+-17.67794
+],
+[
+177.11783,
+-17.67836
+],
+[
+177.118,
+-17.6788
+],
+[
+177.11807,
+-17.67941
+],
+[
+177.118,
+-17.68042
+],
+[
+177.11769,
+-17.68101
+],
+[
+177.11716,
+-17.68176
+],
+[
+177.11704,
+-17.68213
+],
+[
+177.11683,
+-17.68225
+],
+[
+177.11611,
+-17.68229
+],
+[
+177.11583,
+-17.68214
+],
+[
+177.11576,
+-17.68206
+],
+[
+177.11576,
+-17.68199
+],
+[
+177.1159,
+-17.68179
+],
+[
+177.1159,
+-17.68169
+],
+[
+177.11576,
+-17.68103
+],
+[
+177.11442,
+-17.67975
+],
+[
+177.1135,
+-17.6792
+],
+[
+177.11186,
+-17.67863
+],
+[
+177.11103,
+-17.67822
+],
+[
+177.11088,
+-17.67807
+],
+[
+177.11087,
+-17.67794
+],
+[
+177.11096,
+-17.67772
+],
+[
+177.11078,
+-17.67746
+],
+[
+177.1103,
+-17.67702
+]
+]
+},
+{
+"id": "mana_tribal_west",
+"island": "mana",
+"name": "Tribal Council (west end)",
+"kind": "tribal",
+"trust": "seen",
+"why": "Google Maps has \"Survivor Tribal Council\" and \"Survivor Tribal Set\" pins here. Google's picture shows a structure in the trees with curved boardwalks running up from the beach, just north of the chapel. A visitor found the clearing by the church.",
+"edge": "The structure and its walkways cover about 70 m by 85 m in the picture. Drawn as a 55 m circle.",
+"play": "Tribal Council.",
+"sources": [
+"gmaps",
+"liebke2"
+],
+"call": "Our call: this is THE Tribal Council. It is the only site where a set is seen standing.",
+"boundary": "A walled set. One way in, from its landing. Open only on a Tribal night.",
+"at": [
+177.09482,
+-17.67235
+],
+"size_m": [
+110,
+110
+],
+"area_m2": 9261,
+"perimeter_m": 343,
+"shape": [
+[
+177.09534,
+-17.67238
+],
+[
+177.09528,
+-17.67257
+],
+[
+177.09516,
+-17.67272
+],
+[
+177.09499,
+-17.67282
+],
+[
+177.09479,
+-17.67285
+],
+[
+177.09459,
+-17.6728
+],
+[
+177.09443,
+-17.67268
+],
+[
+177.09433,
+-17.67251
+],
+[
+177.0943,
+-17.67232
+],
+[
+177.09436,
+-17.67213
+],
+[
+177.09448,
+-17.67198
+],
+[
+177.09465,
+-17.67188
+],
+[
+177.09485,
+-17.67185
+],
+[
+177.09505,
+-17.6719
+],
+[
+177.09521,
+-17.67202
+],
+[
+177.09531,
+-17.67219
+]
+]
+},
+{
+"id": "mana_tribal",
+"island": "mana",
+"name": "The oval (south-east end)",
+"kind": "tribal",
+"trust": "seen",
+"why": "An oval bare clearing, 40 m by 62 m, with rows of small fittings, beside the east beach. Google's pin calls it \"Survivor Challenge\"; a location guide says it is the Survivor 50 Tribal Council. A local guide (2019) said Tribal moved between the tips of this end.",
+"edge": "Measured from Google's close picture, plus a few metres.",
+"play": "A second Tribal, the final Tribal, or a challenge ring.",
+"sources": [
+"gmaps",
+"atlas",
+"purplerock"
+],
+"call": "Our call: the final Tribal Council, and the fire-making ring. (A location guide says Survivor 50 held Tribal here.)",
+"boundary": "A walled set. One way in, from its landing. Open only on a Tribal night.",
+"at": [
+177.11724,
+-17.67865
+],
+"size_m": [
+47,
+69
+],
+"area_m2": 2389,
+"perimeter_m": 183,
+"shape": [
+[
+177.11746,
+-17.67875
+],
+[
+177.11736,
+-17.67899
+],
+[
+177.11726,
+-17.67904
+],
+[
+177.11714,
+-17.67902
+],
+[
+177.11701,
+-17.67881
+],
+[
+177.11706,
+-17.67852
+],
+[
+177.11719,
+-17.67842
+],
+[
+177.11732,
+-17.67844
+],
+[
+177.11742,
+-17.67855
+]
+]
+},
+{
+"id": "mana_pad_a",
+"island": "mana",
+"name": "Challenge pad A",
+"kind": "arena",
+"trust": "seen",
+"why": "A built pad with rows of fittings, 33 m by 73 m, seen in Google's close picture.",
+"edge": "Measured from the picture.",
+"play": "A challenge arena.",
+"sources": [
+"gmaps"
+],
+"boundary": "Rope line and flags. Open only when a challenge is on.",
+"at": [
+177.11592,
+-17.68036
+],
+"size_m": [
+58,
+80
+],
+"area_m2": 2409,
+"perimeter_m": 212,
+"shape": [
+[
+177.11593,
+-17.68072
+],
+[
+177.11619,
+-17.68011
+],
+[
+177.1159,
+-17.68
+],
+[
+177.11564,
+-17.68061
+]
+]
+},
+{
+"id": "mana_pad_b",
+"island": "mana",
+"name": "Challenge pad B",
+"kind": "arena",
+"trust": "seen",
+"why": "A built pad with rows of fittings, 25 m by 62 m, seen in Google's close picture.",
+"edge": "Measured from the picture.",
+"play": "A challenge arena.",
+"sources": [
+"gmaps"
+],
+"boundary": "Rope line and flags. Open only when a challenge is on.",
+"at": [
+177.11743,
+-17.68039
+],
+"size_m": [
+29,
+64
+],
+"area_m2": 1550,
+"perimeter_m": 174,
+"shape": [
+[
+177.11757,
+-17.68066
+],
+[
+177.11753,
+-17.6801
+],
+[
+177.11729,
+-17.68012
+],
+[
+177.11733,
+-17.68068
+]
+]
+},
+{
+"id": "mana_pad_c",
+"island": "mana",
+"name": "Challenge pad C",
+"kind": "arena",
+"trust": "seen",
+"why": "A built pad with rows of fittings, 50 m by 40 m, seen in Google's close picture. Google's \"Survivor Mamanuca Challenge Arena\" pin is on it.",
+"edge": "Measured from the picture.",
+"play": "A challenge arena.",
+"sources": [
+"gmaps"
+],
+"boundary": "Rope line and flags. Open only when a challenge is on.",
+"at": [
+177.1144,
+-17.67934
+],
+"size_m": [
+64,
+61
+],
+"area_m2": 2000,
+"perimeter_m": 180,
+"shape": [
+[
+177.1147,
+-17.67936
+],
+[
+177.11448,
+-17.67906
+],
+[
+177.11409,
+-17.67932
+],
+[
+177.11431,
+-17.67962
+]
+]
+},
+{
+"id": "mana_field",
+"island": "mana",
+"name": "Challenge field",
+"kind": "arena",
+"trust": "seen",
+"why": "The flat mown ground at the south-east end, ringed by trees along the shore. The three built pads and the oval sit in it, and a trail runs in from the west. This, not the hill, is the field beside the challenge beach.",
+"edge": "Traced from Google's close picture: about 330 m by 335 m.",
+"play": "Land challenges. Each pad is one arena.",
+"sources": [
+"gmaps",
+"purplerock",
+"liebke5"
+],
+"boundary": "Rope line and flags. Open only when a challenge is on.",
+"at": [
+177.11638,
+-17.67963
+],
+"size_m": [
+342,
+334
+],
+"area_m2": 81896,
+"perimeter_m": 1090,
+"shape": [
+[
+177.1169,
+-17.67839
+],
+[
+177.11772,
+-17.67904
+],
+[
+177.11786,
+-17.6799
+],
+[
+177.11779,
+-17.68082
+],
+[
+177.11717,
+-17.68141
+],
+[
+177.11628,
+-17.68141
+],
+[
+177.11594,
+-17.68082
+],
+[
+177.11511,
+-17.6799
+],
+[
+177.11477,
+-17.67937
+],
+[
+177.11464,
+-17.67891
+],
+[
+177.11511,
+-17.67845
+]
+]
+},
+{
+"id": "mana_hill",
+"island": "mana",
+"name": "Cross Viewpoint hill",
+"kind": "wild",
+"trust": "seen",
+"why": "Open grass and scrub on a hill, with a track to a lookout. The first map had the challenge field here; the close picture shows no flat ground or hollows.",
+"edge": "A box on the hill. No real edge.",
+"play": "A hill climb, a lookout, or a place to hide something.",
+"sources": [
+"gmaps"
+],
+"boundary": "Bush too thick to cross.",
+"at": [
+177.11375,
+-17.67722
+],
+"size_m": [
+329,
+232
+],
+"area_m2": 68199,
+"perimeter_m": 1051,
+"shape": [
+[
+177.1153,
+-17.6778
+],
+[
+177.1122,
+-17.6778
+],
+[
+177.1122,
+-17.6757
+],
+[
+177.11389,
+-17.6757
+],
+[
+177.11403,
+-17.67584
+],
+[
+177.1153,
+-17.67665
+]
+]
+},
+{
+"id": "mana_beach",
+"island": "mana",
+"name": "Challenge beach",
+"kind": "arena",
+"trust": "mapped",
+"why": "Many beach challenges were on one beach beside the field. A pier and a path down to it are mapped. A visitor found a big cleared patch by the water. Google's \"Challenge Arena\" pin is on it, and its picture shows a dock with boats.",
+"edge": "The mapped beach and the scrub behind it, within 185 m of the pier, and 90 m of water.",
+"play": "Beach and shallow-water challenges. Tribes land at the pier.",
+"sources": [
+"purplerock",
+"liebke2",
+"osm"
+],
+"boundary": "Rope line and flags. Open only when a challenge is on.",
+"at": [
+177.1129,
+-17.67928
+],
+"size_m": [
+358,
+321
+],
+"area_m2": 59314,
+"perimeter_m": 1183,
+"shape": [
+[
+177.11494,
+-17.67977
+],
+[
+177.11461,
+-17.6803
+],
+[
+177.11416,
+-17.68065
+],
+[
+177.11389,
+-17.68039
+],
+[
+177.11313,
+-17.67994
+],
+[
+177.11157,
+-17.67939
+],
+[
+177.11157,
+-17.67898
+],
+[
+177.11169,
+-17.67856
+],
+[
+177.11185,
+-17.67827
+],
+[
+177.1121,
+-17.67799
+],
+[
+177.11238,
+-17.67818
+],
+[
+177.11284,
+-17.67775
+],
+[
+177.11292,
+-17.67781
+],
+[
+177.11292,
+-17.67811
+],
+[
+177.11375,
+-17.67837
+],
+[
+177.11398,
+-17.67824
+],
+[
+177.11431,
+-17.67829
+],
+[
+177.11438,
+-17.6787
+],
+[
+177.11427,
+-17.67875
+],
+[
+177.11399,
+-17.6787
+],
+[
+177.11388,
+-17.67882
+],
+[
+177.11406,
+-17.67916
+],
+[
+177.11488,
+-17.67969
+]
+]
+},
+{
+"id": "mana_reef",
+"island": "mana",
+"name": "Butterfly Reef",
+"kind": "arena",
+"trust": "fan-located",
+"why": "Off the north-east shore; took many shallow-water challenges (local guide).",
+"edge": "A 200 m circle in the water. Soft: the reef is not on the map by name.",
+"play": "Water challenges.",
+"sources": [
+"purplerock"
+],
+"call": "Our call on the size. One source names it.",
+"boundary": "Rope line and flags. Open only when a challenge is on.",
+"at": [
+177.116,
+-17.6727
+],
+"size_m": [
+399,
+399
+],
+"area_m2": 124858,
+"perimeter_m": 1255,
+"shape": [
+[
+177.11788,
+-17.67282
+],
+[
+177.11782,
+-17.67317
+],
+[
+177.11769,
+-17.6735
+],
+[
+177.1175,
+-17.6738
+],
+[
+177.11724,
+-17.67406
+],
+[
+177.11694,
+-17.67427
+],
+[
+177.11661,
+-17.67441
+],
+[
+177.11625,
+-17.67449
+],
+[
+177.11588,
+-17.6745
+],
+[
+177.11551,
+-17.67445
+],
+[
+177.11517,
+-17.67432
+],
+[
+177.11485,
+-17.67413
+],
+[
+177.11458,
+-17.67389
+],
+[
+177.11437,
+-17.6736
+],
+[
+177.11422,
+-17.67328
+],
+[
+177.11413,
+-17.67294
+],
+[
+177.11412,
+-17.67258
+],
+[
+177.11418,
+-17.67223
+],
+[
+177.11431,
+-17.6719
+],
+[
+177.1145,
+-17.6716
+],
+[
+177.11476,
+-17.67134
+],
+[
+177.11506,
+-17.67113
+],
+[
+177.11539,
+-17.67099
+],
+[
+177.11575,
+-17.67091
+],
+[
+177.11612,
+-17.6709
+],
+[
+177.11649,
+-17.67095
+],
+[
+177.11683,
+-17.67108
+],
+[
+177.11715,
+-17.67127
+],
+[
+177.11742,
+-17.67151
+],
+[
+177.11763,
+-17.6718
+],
+[
+177.11778,
+-17.67212
+],
+[
+177.11787,
+-17.67246
+]
+]
+},
+{
+"id": "mana_north",
+"island": "mana",
+"name": "North point set",
+"kind": "arena",
+"trust": "mapped",
+"why": "The first map placed a \"Survivor set\" point here from a published coordinate, and quotes a sailor who hiked in and found a ring-shaped clearing and a field cut from the scrub. Not rechecked in this research.",
+"edge": "A 60 m circle on the point.",
+"play": "A spare arena.",
+"sources": [],
+"boundary": "Rope line and flags. Open only when a challenge is on.",
+"at": [
+177.10908,
+-17.67232
+],
+"size_m": [
+120,
+120
+],
+"area_m2": 10738,
+"perimeter_m": 372,
+"shape": [
+[
+177.10965,
+-17.67236
+],
+[
+177.1096,
+-17.67256
+],
+[
+177.10946,
+-17.67273
+],
+[
+177.10927,
+-17.67283
+],
+[
+177.10905,
+-17.67286
+],
+[
+177.10884,
+-17.67281
+],
+[
+177.10866,
+-17.67268
+],
+[
+177.10855,
+-17.67249
+],
+[
+177.10853,
+-17.67228
+],
+[
+177.10858,
+-17.67208
+],
+[
+177.10872,
+-17.67191
+],
+[
+177.10891,
+-17.67181
+],
+[
+177.10913,
+-17.67178
+],
+[
+177.10941,
+-17.67188
+]
+]
+},
+{
+"id": "mana_pier_n",
+"island": "mana",
+"name": "North pier",
+"kind": "landing",
+"trust": "mapped",
+"why": "A mapped pier inside the closed side, 169 m long.",
+"edge": "Mapped.",
+"play": "Crew boats.",
+"sources": [
+"osm"
+],
+"boundary": "The pier or the boat mark. Stepping on it calls the boat.",
+"at": [
+177.11043,
+-17.672
+],
+"size_m": [
+110,
+156
+],
+"area_m2": 3209,
+"perimeter_m": 390,
+"shape": [
+[
+177.11081,
+-17.67132
+],
+[
+177.11093,
+-17.6713
+],
+[
+177.11095,
+-17.67141
+],
+[
+177.11006,
+-17.67269
+],
+[
+177.10995,
+-17.67271
+],
+[
+177.10992,
+-17.6726
+]
+]
+},
+{
+"id": "mana_pier_se",
+"island": "mana",
+"name": "Challenge beach pier",
+"kind": "landing",
+"trust": "mapped",
+"why": "A mapped pier on the challenge beach, 103 m long.",
+"edge": "Mapped.",
+"play": "Where tribes come ashore for a challenge.",
+"sources": [
+"osm"
+],
+"boundary": "The pier or the boat mark. Stepping on it calls the boat.",
+"at": [
+177.11302,
+-17.67945
+],
+"size_m": [
+67,
+106
+],
+"area_m2": 2021,
+"perimeter_m": 258,
+"shape": [
+[
+177.11285,
+-17.67989
+],
+[
+177.11274,
+-17.67992
+],
+[
+177.1127,
+-17.67982
+],
+[
+177.11319,
+-17.67899
+],
+[
+177.11329,
+-17.67897
+],
+[
+177.11334,
+-17.67907
+]
+]
+},
+{
+"id": "mana_base",
+"island": "mana",
+"name": "Resort: base camp",
+"kind": "base",
+"trust": "reported",
+"why": "Press reports call Mana \"base camp\": hundreds of crew live here and the resort is booked out for the shoot. 176 buildings on the map.",
+"edge": "A box round the mapped resort buildings.",
+"play": "Not in play. Could be the host's home screen.",
+"sources": [
+"tvline",
+"insidesurvivor",
+"tvinsider",
+"osm"
+],
+"boundary": "Resort fence. Not in play.",
+"at": [
+177.105,
+-17.67341
+],
+"size_m": [
+679,
+413
+],
+"area_m2": 225621,
+"perimeter_m": 2205,
+"shape": [
+[
+177.1082,
+-17.6749
+],
+[
+177.10434,
+-17.6749
+],
+[
+177.10338,
+-17.67474
+],
+[
+177.10262,
+-17.67479
+],
+[
+177.1022,
+-17.6749
+],
+[
+177.1018,
+-17.6749
+],
+[
+177.1018,
+-17.67117
+],
+[
+177.10207,
+-17.67167
+],
+[
+177.10232,
+-17.67185
+],
+[
+177.10279,
+-17.67201
+],
+[
+177.10347,
+-17.67207
+],
+[
+177.10478,
+-17.67204
+],
+[
+177.10577,
+-17.67195
+],
+[
+177.1082,
+-17.67146
+]
+]
+},
+{
+"id": "mana_village",
+"island": "mana",
+"name": "Village",
+"kind": "local",
+"trust": "mapped",
+"why": "137 buildings on the map. Villagers reuse set materials.",
+"edge": "A box round the mapped buildings.",
+"play": "Not in play.",
+"sources": [
+"osm",
+"purplerock"
+],
+"boundary": "Village fence. Not in play.",
+"at": [
+177.10955,
+-17.67619
+],
+"size_m": [
+424,
+215
+],
+"area_m2": 44984,
+"perimeter_m": 1139,
+"shape": [
+[
+177.1102,
+-17.675
+],
+[
+177.1102,
+-17.67694
+],
+[
+177.10966,
+-17.67655
+],
+[
+177.10814,
+-17.67584
+],
+[
+177.10773,
+-17.67569
+],
+[
+177.1062,
+-17.6753
+],
+[
+177.1062,
+-17.675
+]
+]
+},
+{
+"id": "mana_airstrip",
+"island": "mana",
+"name": "Airstrip: production yard",
+"kind": "base",
+"trust": "seen",
+"why": "Mapped runway, 575 m. Google's picture shows the south half lined with big sheds, tents and containers. A visitor saw barrels under old challenge platforms beside it.",
+"edge": "Mapped runway, drawn 44 m wide.",
+"play": "Not in play.",
+"sources": [
+"osm",
+"dailydot",
+"liebke2"
+],
+"boundary": "Resort fence. Not in play.",
+"at": [
+177.09837,
+-17.67266
+],
+"size_m": [
+433,
+479
+],
+"area_m2": 27046,
+"perimeter_m": 1302,
+"shape": [
+[
+177.10035,
+-17.6745
+],
+[
+177.10041,
+-17.67464
+],
+[
+177.10034,
+-17.67478
+],
+[
+177.10019,
+-17.67483
+],
+[
+177.10005,
+-17.67476
+],
+[
+177.09638,
+-17.67083
+],
+[
+177.09632,
+-17.67069
+],
+[
+177.09639,
+-17.67055
+],
+[
+177.09654,
+-17.6705
+],
+[
+177.09668,
+-17.67057
+]
+]
+},
+{
+"id": "mana_beach_nw",
+"island": "mana",
+"name": "Beach challenge (north shore, west end)",
+"kind": "arena",
+"trust": "mapped",
+"why": "Google Maps has a \"Survivor Beach Challenge\" pin here. Tom's map had endurance stations on this shore.",
+"edge": "A 65 m circle on the beach. Soft.",
+"play": "Beach challenges.",
+"sources": [
+"gmaps"
+],
+"boundary": "Rope line and flags. Open only when a challenge is on.",
+"at": [
+177.09665,
+-17.67046
+],
+"size_m": [
+130,
+88
+],
+"area_m2": 7279,
+"perimeter_m": 352,
+"shape": [
+[
+177.09726,
+-17.67034
+],
+[
+177.09718,
+-17.67066
+],
+[
+177.09702,
+-17.67084
+],
+[
+177.09653,
+-17.67066
+],
+[
+177.09608,
+-17.67058
+],
+[
+177.09604,
+-17.67033
+],
+[
+177.09614,
+-17.67004
+],
+[
+177.09668,
+-17.67014
+]
+]
+},
+{
+"id": "mana_sanctuary",
+"island": "mana",
+"name": "The Sanctuary",
+"kind": "reward",
+"trust": "mapped",
+"why": "Google Maps has a \"Survivor Sanctuary\" pin here, on the north beach by the top of the airstrip. (Tom's map had it at the south-west tip, where Google has the mountain view instead.)",
+"edge": "A 45 m circle. No size is published.",
+"play": "Reward meals.",
+"sources": [
+"gmaps"
+],
+"boundary": "A fenced garden. Open only to reward winners.",
+"at": [
+177.09778,
+-17.67075
+],
+"size_m": [
+90,
+85
+],
+"area_m2": 5603,
+"perimeter_m": 274,
+"shape": [
+[
+177.0982,
+-17.67078
+],
+[
+177.09816,
+-17.67093
+],
+[
+177.09806,
+-17.67106
+],
+[
+177.09792,
+-17.67114
+],
+[
+177.09775,
+-17.67116
+],
+[
+177.09759,
+-17.67111
+],
+[
+177.09746,
+-17.67102
+],
+[
+177.09738,
+-17.67088
+],
+[
+177.09736,
+-17.67072
+],
+[
+177.09743,
+-17.67052
+],
+[
+177.0976,
+-17.67038
+],
+[
+177.09817,
+-17.67058
+]
+]
+},
+{
+"id": "mana_mountain",
+"island": "mana",
+"name": "Mountain challenge view",
+"kind": "arena",
+"trust": "mapped",
+"why": "Google Maps has a \"Survivor Mountain Challenge View\" pin on the south-west hill.",
+"edge": "A 50 m circle. Soft.",
+"play": "A hilltop challenge or a lookout.",
+"sources": [
+"gmaps"
+],
+"boundary": "Rope line and flags. Open only when a challenge is on.",
+"at": [
+177.09743,
+-17.67523
+],
+"size_m": [
+100,
+100
+],
+"area_m2": 7654,
+"perimeter_m": 312,
+"shape": [
+[
+177.0979,
+-17.67526
+],
+[
+177.09785,
+-17.67543
+],
+[
+177.09774,
+-17.67557
+],
+[
+177.09758,
+-17.67566
+],
+[
+177.0974,
+-17.67568
+],
+[
+177.09722,
+-17.67564
+],
+[
+177.09708,
+-17.67553
+],
+[
+177.09698,
+-17.67538
+],
+[
+177.09696,
+-17.6752
+],
+[
+177.09701,
+-17.67503
+],
+[
+177.09712,
+-17.67489
+],
+[
+177.09728,
+-17.6748
+],
+[
+177.09746,
+-17.67478
+],
+[
+177.09764,
+-17.67482
+],
+[
+177.09778,
+-17.67493
+],
+[
+177.09788,
+-17.67508
+]
+]
+},
+{
+"id": "mana_helipad",
+"island": "mana",
+"name": "Helipad",
+"kind": "landing",
+"trust": "mapped",
+"why": "Google Maps has \"Mana Island Helipad\" on the east shore, inside the closed side.",
+"edge": "A point.",
+"play": "Where a reward flight leaves from.",
+"sources": [
+"gmaps"
+],
+"boundary": "The pier or the boat mark. Stepping on it calls the boat.",
+"at": [
+177.11492,
+-17.67612
+],
+"size_m": [
+44,
+44
+],
+"area_m2": 1369,
+"perimeter_m": 135,
+"shape": [
+[
+177.11513,
+-17.67613
+],
+[
+177.11506,
+-17.67627
+],
+[
+177.11491,
+-17.67632
+],
+[
+177.11476,
+-17.67625
+],
+[
+177.11471,
+-17.67611
+],
+[
+177.11478,
+-17.67597
+],
+[
+177.11493,
+-17.67592
+],
+[
+177.11508,
+-17.67599
+]
+]
+},
+{
+"id": "mana_gate_1",
+"island": "mana",
+"name": "Gate or guard hut",
+"kind": "guard",
+"trust": "worked out",
+"why": "Reported: guard huts around the closed side, and a padlocked gate on the path in. Put where the line meets the north shore.",
+"edge": "A point.",
+"play": "The edge of the world for anyone on foot.",
+"sources": [
+"purplerock",
+"liebke5",
+"osm"
+],
+"boundary": "A hut and a gate.",
+"at": [
+177.1089,
+-17.67116
+],
+"size_m": [
+28,
+28
+],
+"area_m2": 554,
+"perimeter_m": 86,
+"shape": [
+[
+177.10903,
+-17.6712
+],
+[
+177.10899,
+-17.67129
+],
+[
+177.1089,
+-17.67133
+],
+[
+177.10881,
+-17.67129
+],
+[
+177.10877,
+-17.6712
+],
+[
+177.10881,
+-17.67111
+],
+[
+177.1089,
+-17.67107
+],
+[
+177.10899,
+-17.67111
+]
+]
+},
+{
+"id": "mana_gate_2",
+"island": "mana",
+"name": "Gate or guard hut",
+"kind": "guard",
+"trust": "worked out",
+"why": "Reported: guard huts around the closed side, and a padlocked gate on the path in. Put where the mapped path from the village crosses the line.",
+"edge": "A point.",
+"play": "The edge of the world for anyone on foot.",
+"sources": [
+"purplerock",
+"liebke5",
+"osm"
+],
+"boundary": "A hut and a gate.",
+"at": [
+177.1093,
+-17.67426
+],
+"size_m": [
+28,
+28
+],
+"area_m2": 554,
+"perimeter_m": 86,
+"shape": [
+[
+177.10943,
+-17.6743
+],
+[
+177.10939,
+-17.67439
+],
+[
+177.1093,
+-17.67443
+],
+[
+177.10921,
+-17.67439
+],
+[
+177.10917,
+-17.6743
+],
+[
+177.10921,
+-17.67421
+],
+[
+177.1093,
+-17.67417
+],
+[
+177.10939,
+-17.67421
+]
+]
+},
+{
+"id": "mana_gate_3",
+"island": "mana",
+"name": "Gate or guard hut",
+"kind": "guard",
+"trust": "worked out",
+"why": "Reported: guard huts around the closed side, and a padlocked gate on the path in. Put where the mapped south path crosses the line.",
+"edge": "A point.",
+"play": "The edge of the world for anyone on foot.",
+"sources": [
+"purplerock",
+"liebke5",
+"osm"
+],
+"boundary": "A hut and a gate.",
+"at": [
+177.1103,
+-17.67666
+],
+"size_m": [
+28,
+28
+],
+"area_m2": 554,
+"perimeter_m": 86,
+"shape": [
+[
+177.11043,
+-17.6767
+],
+[
+177.11039,
+-17.67679
+],
+[
+177.1103,
+-17.67683
+],
+[
+177.11021,
+-17.67679
+],
+[
+177.11017,
+-17.6767
+],
+[
+177.11021,
+-17.67661
+],
+[
+177.1103,
+-17.67657
+],
+[
+177.11039,
+-17.67661
+]
+]
+}
+]
+}

@@ -133,6 +133,20 @@
     frond([[7, 4], [7, 3], [6, 2], [5, 1], [4, 0], [3, 0], [2, 1]]); frond([[8, 4], [8, 3], [9, 2], [10, 1], [11, 0], [12, 0], [13, 1]]);
     frond([[6, 5], [5, 4], [4, 3], [3, 3], [2, 3], [1, 4], [0, 5], [0, 6]]); frond([[9, 5], [10, 4], [11, 3], [12, 3], [13, 3], [14, 4], [15, 5], [15, 6]]);
     frond([[6, 6], [5, 6], [4, 6], [3, 7], [2, 8], [1, 9]]); frond([[9, 6], [10, 6], [11, 6], [12, 7], [13, 8], [14, 9]]); p.rect(7, 6, 2, 1, BT); };
+  /* added for the cleaned chart (2026-12-01): the dry west and the highlands need their own look */
+  TP['G'] = p => { grass(p);                                                                                                                         // gasau, the tall reed of the dry grassland: clumps of thin blades with pale plumes. Open ground: you walk through it
+    [[2, 9, 5], [3, 8, 6], [5, 10, 4], [10, 3, 5], [11, 2, 6], [13, 4, 4], [7, 14, 2], [8, 13, 3], [14, 12, 4], [15, 13, 3], [0, 13, 3]].forEach(([x, y, n], i) => { p.rect(x, y, 1, n, i % 3 === 1 ? TL : EM); });
+    [[3, 6], [11, 0], [8, 11], [14, 10]].forEach(([x, y]) => { p.rect(x, y, 1, 2, BT); p.px(x + 1, y + 1, BT); p.px(x - 1, y + 1, AM); }); };                // the plumes, bent over by the wind
+  TP['N'] = p => { grass(p); p.rect(7, 9, 2, 7, IN); p.rect(7, 9, 1, 7, WN); p.px(6, 15, IN); p.px(9, 15, IN);                                         // nokonoko, the casuarina of the dry coast: tall and narrow, dark, with needle branchlets that hang like hair
+    mass(p, [[8, 9, 3], [8, 5, 3], [8, 2, 2]], { mid: TL, dark: TL, light: MT });
+    [[4, 10], [4, 11], [12, 10], [12, 11], [5, 6], [11, 6], [5, 13], [11, 13]].forEach(([x, y]) => p.px(x, y, IN));                                  // the hanging tips, each a pair of dots
+    [[6, 8], [6, 9], [10, 4], [10, 5], [9, 11], [9, 12]].forEach(([x, y]) => p.px(x, y, EM)); };
+  TP['C'] = p => { base(p, LV);                                                                                                                      // a crag: bare rock of the highlands, seen from the front and a little above. A lit top, a face in two tones with a few cracks. It joins its neighbours with no seam
+    p.rect(0, 0, 16, 5, CR); [[0, 3, 4], [6, 4, 5], [13, 3, 3]].forEach(([x, y, w]) => p.rect(x, y, w, 2, LV));                                       // the top catches the light; its front edge is broken, not ruled
+    [[2, 1, 3], [10, 2, 2]].forEach(([x, y, w]) => p.rect(x, y, w, 1, LV));
+    [[0, 9, 4, 6], [4, 12, 3, 3], [9, 7, 5, 4], [11, 11, 5, 4]].forEach(([x, y, w, h]) => p.rect(x, y, w, h, PW));                                     // shade low and to the right of each lump
+    [[4, 6], [5, 7], [5, 8], [6, 9], [14, 6], [14, 7], [8, 12], [8, 13]].forEach(([x, y]) => p.px(x, y, IN));                                         // cracks
+    p.rect(0, 15, 16, 1, IN); };
   TP['X'] = p => { TP['p'](p); p.rect(4, 13, 9, 2, AM); p.rect(5, 1, 6, 13, IN); p.rect(6, 2, 4, 11, LV); p.rect(6, 2, 1, 11, CR); p.rect(7, 4, 2, 1, PW); p.rect(7, 7, 2, 2, PW); p.px(8, 11, PW); };   // the standing stone
   TP['S'] = p => { sand(p); p.rect(7, 8, 2, 8, WN); p.rect(2, 2, 12, 7, IN); p.rect(3, 3, 10, 5, BT); p.rect(4, 5, 6, 1, WN); p.rect(10, 4, 1, 3, WN); p.px(11, 5, WN); };   // a signpost: an arrow
   /* Things lying on the ground (the backpack, a coconut, the idol) are not tiles of their own: data.js lays the

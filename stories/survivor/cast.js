@@ -1,0 +1,125 @@
+/* cast.js - STORY (Survivor). The other players, and the host's hand on this player.
+   There is no server yet. The host page (crew.js) plays the part of one: it walks the rest of the cast and tells
+   this page where each of them is, and it sends this player the host's commands. This file only shows what it is told.
+     - the cast: every other player who is in the room you are in stands there as a person you can walk up to.
+       They are ordinary people of the engine (G.npcs), added and moved from here.
+     - the host has you: a boat ride (a short dark cut), a walk to your mark, standing locked while the host speaks,
+       a cut scene, and being let go. While the host has you the stick does nothing.
+   Messages (BroadcastChannel 'survivor-island', all from the host page):
+     { t: 'cast', list: [{ id, name, tribe, look, buff, x, y, dir }] }     where everyone else is, in whole-set tiles
+     { t: 'host', cmd: 'boat', text, to: {x, y} }   { t: 'host', cmd: 'walk', path: 'uuu', face }
+     { t: 'host', cmd: 'say', text }   { t: 'host', cmd: 'cut', title, sub }   { t: 'host', cmd: 'free' }
+     { t: 'host', cmd: 'booth', by, names }   the voting booth: write a name on the parchment with a finger, then say who it is
+     { t: 'host', cmd: 'vote', title, name, ink }   a vote is read out: its parchment, held up for everyone
+   and one this page sends back:  { t: 'voted', by, for, ink }   (ink: the pen strokes, as cell numbers on a 68 by 36 sheet) */
+(function () {
+  'use strict';
+  const G = window.G, C = G.C;
+  const chan = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('survivor-island') : null;
+  const F = () => G.S.flags;
+  let cast = [], lastMap = null;
+  const STEP = { '0,-1': 'up', '0,1': 'down', '-1,0': 'left', '1,0': 'right', '-1,-1': 'left', '1,-1': 'right', '-1,1': 'left', '1,1': 'right' };
+
+  /* ---------------- the cast, as people in the room you are in ---------------- */
+  function styleOf(c) { return c.host ? G.STYLES.host : G.survivorLook(c.look, c.buff, true, false); }
+  function syncCast() {
+    if (G.state.scene !== 'world' || !G.map || !G.npcs) return;
+    const w = G.map.world, fresh = G.mapId !== lastMap; lastMap = G.mapId;
+    const me = G.S && F().me ? F().me.id : null, seen = {};
+    cast.forEach(c => {
+      if (c.id === me) return;
+      const id = 'cast_' + c.id; seen[id] = true;
+      let n = G.npcs.find(q => q.id === id);
+      if (!n) { n = { id, tx: 0, ty: 0, dir: 'down', mx: 0, my: 0, prog: 0, moving: false, leg: 0, scripted: false, map: '-', cast: true }; G.npcs.push(n); }
+      n.style = styleOf(c); n.talk = () => G.say(c.host ? 'The host. He runs the game.' : c.name + ', of the ' + c.tribe + ' tribe.', { name: c.host ? 'THE HOST' : c.name });
+      const x = w ? c.x - w.x0 : -1, y = w ? c.y - w.y0 : -1;
+      if (!w || x < 0 || y < 0 || x >= G.map.w || y >= G.map.h) { n.map = '-'; n.moving = false; return; }       // somewhere else on the set
+      const here = n.map === G.mapId && !fresh; n.map = G.mapId;
+      if (n.moving) return;
+      const dx = x - n.tx, dy = y - n.ty;
+      if (!dx && !dy) { if (c.dir) n.dir = c.dir; return; }
+      if (here && Math.abs(dx) <= 1 && Math.abs(dy) <= 1 && !(G.player.tx + G.player.mx === x && G.player.ty + G.player.my === y)) { n.dir = STEP[dx + ',' + dy]; n.mx = dx; n.my = dy; n.prog = 0; n.moving = true; n.speed = 2; }   // one step: walked, never snapped
+      else if (!here || Math.abs(dx) > 1 || Math.abs(dy) > 1) { n.tx = x; n.ty = y; n.mx = 0; n.my = 0; n.prog = 0; if (c.dir) n.dir = c.dir; }
+    });
+    G.npcs.forEach(n => { if (n.cast && !seen[n.id]) n.map = '-'; });
+  }
+
+  /* ---------------- the host has you ---------------- */
+  const todo = []; let held = false, wake = null, cut = null, dark = null;
+  const next = () => new Promise(r => { if (todo.length) r(todo.shift()); else wake = () => { wake = null; r(todo.shift()); }; });
+  async function hold() {                         // one long script: while it runs the engine takes no walking from the player
+    held = true;
+    for (;;) {
+      const d = await next();
+      if (d.cmd === 'free') break;
+      if (d.cmd === 'boat') {                      // between islands: not a long ride, a short dark cut with one line of words
+        await G.fadeOut(); dark = d.text || 'THE BOAT'; G.fadeV = 0;       // the dark screen is drawn here (below), so the words can stand on it
+        if (G.ISLAND.put) G.ISLAND.put(d.to); G.player.dir = 'up';
+        await G.wait(80); G.fadeV = 1; dark = null; await G.fadeIn();
+      } else if (d.cmd === 'walk') {               // to your mark, one tile at a time, the computer's feet
+        for (const ch of d.path) { await G.walk(G.player, ch); G.islandStep(); }
+        if (d.face) G.player.dir = d.face;
+      } else if (d.cmd === 'say') await G.say(d.text, { name: 'THE HOST' });
+      else if (d.cmd === 'cut') { cut = { title: d.title, sub: d.sub || '', t: 0 }; await G.wait(210); cut = null; }
+      else if (d.cmd === 'booth') await booth(d);
+      else if (d.cmd === 'vote') { shown = { title: d.title, name: d.name, ink: d.ink || null }; await G.wait(190); shown = null; }
+    }
+    held = false;
+  }
+  /* THE VOTING BOOTH. A sheet of parchment fills the screen. A finger (or the mouse) is the pen: it leaves chunky
+     dots, two screen dots square, so a name is writable and still looks like the game. {A} when done, {B} wipes it.
+     Handwriting cannot be counted by a computer, so he then picks the same name from a list: that is the vote
+     that counts, and the parchment is what the host holds up. */
+  const PX = 12, PY = 34, PW = 68, PH = 36;       // where the sheet's writing area is on the screen, and its size in pen dots
+  let pen = null, shown = null, last = null;
+  async function booth(d) {
+    pen = { ink: new Set(), writing: true }; G.pointerGrab = true; G.input.clear();
+    for (;;) { await G.frame(); const b = G.input.pop(); if (b === 'a') break; if (b === 'b') pen.ink.clear(); }
+    pen.writing = false; let i = -1;
+    while (i < 0) i = await G.ask(d.names, { ui: 'journal', rows: Math.min(d.names.length, 8) });
+    const ink = [...pen.ink]; pen = null; G.pointerGrab = false; last = null;
+    if (chan) chan.postMessage({ t: 'voted', by: d.by, for: d.names[i], ink });
+  }
+  function dot(e) {
+    const r = G.cv.getBoundingClientRect(), x = Math.floor(((e.clientX - r.left) * G.W / r.width - PX) / 2), y = Math.floor(((e.clientY - r.top) * G.H / r.height - PY) / 2);
+    const put = (a, b) => { if (a >= 0 && b >= 0 && a < PW && b < PH) pen.ink.add(a + b * PW); };
+    if (last) { const n = Math.max(Math.abs(x - last[0]), Math.abs(y - last[1]), 1); for (let k = 0; k <= n; k++) put(Math.round(last[0] + (x - last[0]) * k / n), Math.round(last[1] + (y - last[1]) * k / n)); } else put(x, y);
+    last = [x, y];
+  }
+  G.cv.addEventListener('pointerdown', e => { if (!pen || !pen.writing) return; e.preventDefault(); e.stopPropagation(); last = null; dot(e); try { G.cv.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } }, true);
+  G.cv.addEventListener('pointermove', e => { if (pen && pen.writing && last && (e.buttons || e.pointerType === 'touch')) { e.preventDefault(); dot(e); } }, true);
+  ['pointerup', 'pointercancel'].forEach(k => G.cv.addEventListener(k, () => { last = null; }, true));
+  if (G.cv.style) G.cv.style.touchAction = 'none';
+  function sheet(x, y, ink, name) {                // a parchment, PW by PH pen dots, drawn at x, y
+    G.rect(x - 6, y - 6, PW * 2 + 12, PH * 2 + 12, C.AM); G.rect(x - 4, y - 4, PW * 2 + 8, PH * 2 + 8, C.BT); G.rect(x - 4, y + PH * 2 + 2, PW * 2 + 8, 2, C.PE);
+    if (ink && ink.length) ink.forEach(n => G.rect(x + (n % PW) * 2, y + Math.floor(n / PW) * 2, 2, 2, C.IN));
+    else if (name) G.textCenter(name, y + PH - 8, C.IN, 2);
+  }
+  function command(d) {
+    if (!G.S || G.state.scene !== 'world') return;
+    if (!held) {
+      if (d.cmd === 'free') return;
+      todo.length = 0; todo.push(d);
+      if (!G.runScript(async () => { if (d.cmd === 'say' || d.cmd === 'cut') todo.push({ cmd: 'free' }); await hold(); })) { todo.length = 0; }   // free to roam: a word or a cut scene on its own lets go by itself
+      return;
+    }
+    todo.push(d); if (wake) wake();
+  }
+  if (chan) chan.onmessage = e => {
+    const d = e.data || {};
+    if (d.t === 'cast') cast = Array.isArray(d.list) ? d.list : [];
+    else if (d.t === 'host') command(d);
+  };
+  G.overlays.push(function castAndHost() {
+    syncCast();
+    if (dark) { G.rect(0, 0, 160, 144, C.IN); G.rect(52, 80, 56, 1, C.SA); G.rect(60, 84, 40, 1, C.SA); G.textCenter(dark, 62, C.CR, 1); }
+    if (pen) { G.rect(0, 0, 160, 144, C.IN); G.textCenter('WRITE A NAME', 10, C.CR, 1); sheet(PX, PY, [...pen.ink], null); G.textCenter(G.btn('A') + ' DONE    ' + G.btn('B') + ' WIPE', 126, C.SK, 1); }
+    if (shown) { G.rect(0, 0, 160, 144, C.IN); G.textCenter(shown.title, 10, C.BT, 1); sheet(PX, PY, shown.ink, shown.name); G.textCenter(shown.name, 124, C.CR, 1); }
+    if (cut) {                                     // a cut scene: black bars close in, the words stand, the bars open
+      cut.t++; const k = Math.min(1, cut.t / 20, (210 - cut.t) / 20), h = Math.round(46 * Math.max(0, k));
+      G.rect(0, 0, 160, h, C.IN); G.rect(0, 144 - h, 160, h, C.IN);
+      if (cut.t > 20 && cut.t < 190) { G.rect(0, 58, 160, 28, C.IN); G.textCenter(cut.title, 62, C.BT, 1); if (cut.sub) G.textCenter(cut.sub, 74, C.CR, 1); }
+    }
+  });
+  G.castHeld = () => held;                         // for tests
+})();

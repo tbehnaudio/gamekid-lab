@@ -81,14 +81,81 @@ it is his database.
 you face, anywhere in camp, and moves it later. When you come back to the game you wake on it. With more
 players it is where your character appears when you join.
 
+**On a phone: Player and Host, the whole screen each (Tom, 2026-12-01).** The host must be able to run it
+from his phone and flip between the two sides without a computer. On a phone the page has no header and no
+labels: one bar, always in the same place (along the bottom when the phone is upright, down the left when
+it is sideways), with two buttons, **Player** and **Host**, and a dot that is green while the game is live.
+- **Player** is the game alone, on its little console, exactly as a player sees it. The game keeps running
+  while the host looks at the other side.
+- **Host** is the map as the screen, like a phone map, with the panel as a sheet over it: drag the grip, or
+  tap it, for small, half or tall. Sideways, the map and the panel sit side by side.
+- While the host types, the sheet moves to the top half so the phone's keyboard does not cover it.
+  *(Tested in a phone-size browser only. Not yet tried on a real phone.)*
+- The Cast tab has **Put the player somewhere** (at camp, on the big island), because a phone has no strip
+  above the game. It also lists what the real player holds.
+On a computer the switch reads Both, Player, Host.
+
+**An idol or an advantage has a type, a name and words (Tom, 2026-12-01).** When the host hides one, he
+picks its type from a list taken from "The rulebook" below (extra vote, steal a vote, idol nullifier and so
+on), which fills in a name and what it does. He can change both, or pick **My own** and type them. The
+player who finds it reads the name and the words on a parchment in the game, and the backpack keeps them.
+The Hidden tab and the Cast tab show the name. A note still has one line of text. The list is in `crew.js`
+(`PRESETS`). *(Claude chose that the finder reads the words; Tom to confirm.)*
+
+## The schedule (Tom, 2026-12-01)
+
+Tom: the show's real rules, order of events and pacing should be baked in, so the host can lay out a season
+simply and have it play out as he wants. Which day is the challenge, which day is the journey. ORGs often
+run for one weekend, so he picks the number of days. The show's long and short seasons **inform the
+choices and the defaults; they are not offered as "eras"**. He must be able to change it on the fly, because
+people drop out and plans change. Players get a schedule too, with no spoilers, because real people have
+real calendars.
+
+**Built as a mock-up** (the **Schedule** tab on the host side; rules in `schedule.js`, checked by
+`node tools/check_survivor_schedule.js`). Nothing in the game runs from it yet: it is what the host sets
+and what players read.
+
+- **The host says:** how many real days, how many players, how many reach the end (2 or 3), the start
+  date, the hours of play, how a round's challenges go (reward and immunity in one, one of each, or
+  immunity only), and whether the season has journeys, a tribe swap, an auction, fire-making at four.
+- **It lays out the whole season**, paced the way the show paces one. A round ends in a tribal council and
+  one player goes, so there is one round for each player who does not reach the end. In a round: tree mail,
+  the challenge or challenges, time at camp, tribal council. The swap comes about a third of the way to the
+  merge; the merge comes with about six in ten of the cast left, and the jury starts there; journeys fall
+  in early rounds and one after the merge; an auction comes the round after the merge. The last day ends
+  with the final immunity challenge, fire-making or a last vote, the final tribal council and the votes.
+- **Rounds are spread over the days.** A weekend packs several rounds into a day; two weeks gives about one
+  a day; more days than rounds leaves quiet camp days between. It warns when a day is too fast.
+- **Then it is his to shift.** Tap any event: change what it is (from the full list of real events), its
+  time, its day, his own note, and how players see it. Add or remove events on any day.
+- **Someone dropped.** Say how many are left and from which day: the days before stay exactly as they are,
+  and the rest is laid out again for who is left. A swap, merge or auction already done is not planned twice.
+- **What players see** (SCHEDULE in the game's menu): the same days and times with the surprises left out.
+  A swap, a merge or an auction says only "Everyone to the beach"; a journey looks like tree mail;
+  fire-making looks like a tribal council; nobody sees how many are left. The host can set any single event
+  to shown, hinted or hidden.
+
+**The games (Tom, 2026-12-01: the host needs a way to see the games there are to play).** The host side has
+a **Games** tab: every challenge on offer, with its kind (endurance, race, puzzle, memory, skill, quiz, luck,
+duel), who plays, how long, where it fits, and whether it is built. On a challenge in the Schedule tab the
+host chooses **Which game**; players are never told. The one list is `games.js`. **It is a starter list
+drafted by Claude from the kinds of challenge the show keeps coming back to, plus Tom's cups game and the
+lab's own four-in-a-row. None is built for the island. Tom is planning the real games** and this list is
+his to replace.
+
+**Still to decide or build** *(Claude's notes)*: times are in the host's clock, and a cast spread over the
+world needs each player's own time; the schedule should drive the game (open the challenge, call tribal,
+turn the sky to night, which is one of the day-and-night settings above); notices to players when it
+changes; a double tribal, a rock draw, or a returning player are done by hand for now.
+
 ## Added in sketch 4 (2026-11-30): the big island
 
 Tom gave a small pixel map of a real island in Fiji as the **core inspiration for the map**, and said what
 he is after: an open world in the style of the big online games, with the feeling of scale of a city
 sandbox game, made for exploring, paced so that distance takes real time. It is still built from rooms.
 
-- **The chart.** His picture is in the repo as text, one character a square (`island_chart.js`): sea, land,
-  roads, wetland, villages, flower meadows, sand flats, the standing stone in the middle. No image file.
+- **The chart.** His picture is in the repo as text, one character a square (`island_chart.js`). No image
+  file. It was cleaned on 2026-12-01: see "The chart, cleaned" below.
 - **The island is grown from the chart** (`world.js`). Every square of the chart becomes 24 by 24 tiles of
   country. The shore follows the chart's coastline, with a wide beach, wet sand, shallows and deep water, and
   it runs on a slant where it turns. Roads become tracks you can follow. Inland there is open grass, trees,
@@ -127,6 +194,10 @@ there is one that grows in Fiji:
 - From general knowledge, not checked the same way: coconut palms (on these shores since before anyone
   wrote it down), tree ferns (balabala), beach morning glory (the pink and purple flower patches), and
   sedge in the marshes.
+- Added 2026-12-01 for the dry west, checked by web search: **nokonoko** (the beach she-oak, Casuarina
+  equisetifolia; sources list Fiji in its native range and give nokonoko as its Fijian name) and the tall
+  reed of the grassland (Pacific Island silvergrass, Miscanthus floridulus, native to the Pacific islands).
+  The reed is called gasau in the code. *(That Fijian name is from memory, not checked.)*
 - Not used on purpose: tagimoucia, Fiji's famous flower, because it grows wild only on other islands of
   the group, not on one shaped like this.
 
@@ -137,12 +208,581 @@ the coast cannot be reached. Huts cannot be entered. The pretend players stay in
 next steps: camp should sit on the island itself, not in a separate set of rooms; and set pieces (tribal
 council, a challenge field) can be hand-made rooms placed on the chart.
 
+## The chart, cleaned (Tom, 2026-12-01)
+
+Tom: the chart came from a screenshot of a web map, so it carried that map's leftovers (label text and
+shading turned into odd roads, "wetland" and bars of built ground). He asked for an artistic pass: keep
+the island, look up its real lie of the land, and take creative liberty with the plants there are.
+
+The island is **Viti Levu**, Fiji's main island. What the chart now holds:
+
+- **The coastline is still Tom's**, tidied: no stray specks, no sea shut inside the land, no one-square
+  spikes. Three real small islands near it are drawn whole instead of as specks (Beqa to the south, Ovalau
+  to the east, one of the Mamanucas to the west). You cannot walk to them yet.
+- **Highlands down the middle**, running north to south. They catch the rain, so the island has two sides:
+  **rainforest to the east and south-east**, **dry grassland to the west** (the Fijians call it talasiga,
+  "sunburnt land"). Open lowland runs all round the coast.
+- **Four rivers** rise in the middle and run out to the sea: the Rewa (east), the Sigatoka (south-west),
+  the Ba (north-west) and the Navua (south). A river is too deep to cross except where a track goes over
+  it or a bar of wet sand lies across.
+- **Mangrove deltas** where the Rewa and the Ba meet the sea, and smaller ones at Nadi bay and the Navua.
+- **The dunes** at the mouth of the Sigatoka. **A lake** high in the hills (Monasavu).
+- **One road right round the coast**, a few squares in from the shore, as the real one runs; a track over
+  the top past the lake; a track up the Sigatoka valley.
+- **Villages where the real towns are** (twelve of them, one in the hills), with lanes and grass between
+  the houses. Flower meadows in four valleys. The standing stone is on the high track.
+- **Camp is where it was**: the signpost on the south shore.
+
+New ground and plants, all in code: a crag (bare rock, blocks the way), the tall reed of the dry west (you
+walk through it), and the nokonoko tree. Parts of the island are named as you cross into them: THE
+HIGHLANDS, THE RAINFOREST, THE SUNBURNT LAND, THE MANGROVES, THE DUNES, THE LAKE, and the coasts (THE CORAL
+COAST and THE SUN COAST are what those shores are really called).
+
+**How to change it.** `tools/survivor_chart.js` draws the chart from its own coastline and short lists of
+rivers, towns and tracks. Change a list, run `node tools/survivor_chart.js`, and the island follows. Do not
+edit `island_chart.js` by hand. `world.js` grows the country from the chart.
+
+**Checked.** Walking out from the camp gate reaches 92.6% of all open ground, every village, the stone,
+the lake, the dunes and every meadow. What it does not reach is the three small islands and some pockets
+shut in by thick jungle. Neighbouring rooms agree tile for tile. Both views.
+
+**Not real geography, on purpose:** the scale, exactly where each track runs, the size of the lake and the
+dunes, and the names of nothing but the coasts. It is an island like Viti Levu, not a map of it.
+
+**Where it was looked up** (2026-12-01): Britannica, "Fiji: Land" and "Viti Levu" (rivers rise in the
+central mountains; the range splits a wet south-east from a dry north-west; plains in the west, north-west
+and south-east); Wikipedia, "Viti Levu", "Mount Tomanivi", "Fiji tropical dry forests" (talasiga); SPREP,
+Fiji country chapter (mangroves at the mouths of the Ba, Rewa and Nadi rivers); FAO forestry notes on Fiji
+(casuarina stands, the Sigatoka coast); Rough Guides, East Viti Levu (the road past Monasavu and Tomanivi).
+
+## Tom's set map: the show's real set (2026-12-01)
+
+Tom made a page, "Survivor: Fiji Set Map", from his own research: the real filming islands (Mana, Tavua,
+Monuriki, Monu, Yadua and their neighbours), where the camps, challenge sites and Tribal Council are, how
+big everything is, a typical camp layout, and the sources. The host side links to it (**Set map** on the
+map's row of buttons). It is his page on claude.ai, so it opens for him; **anyone else needs him to share it.**
+
+What it tells us that the game does not do yet *(Claude's notes, nothing decided)*:
+- The show's set is the **small Mamanuca islands**, not the big island the game has. The game's big island
+  is Viti Levu, the mainland, about 30 km east of the set on Tom's map.
+- Mana is the hub (challenge field, challenge beach, reef, Tribal Council, crew). Camps are on other
+  islands: two on Tavua with jungle between them, one on Monuriki. Every trip is by boat.
+- A camp has fixed pieces: the well, tree mail, the shelter and fire, a med box, a boat landing, and an OFF
+  LIMITS sign with the crew's camera camp behind it. The tribe's area is a beach between two rocky points.
+Tom then said the game should follow this map and be as accurate as it can be, and asked for research to
+fill its blanks. That research, with every source and how far to trust it, is in `SET_RESEARCH.md`.
+The real shorelines are in `set_outlines.json`, and the patch of ground for each set and arena (camps, camera
+camps, boat landings, Tribal Council, challenge field, beach and reef, the twist islands) is in
+`set_zones.json`, each with how far to trust it. Those two files are the one place for them.
+Tom chose to link it for now (2026-12-01). Rebuilding camp from it, or making these islands the world, are
+open.
+
 ## Two views: top-down and iso (2026-11-30)
 
 `MENU > VIEW` flips the whole game between top-down and iso while you play, camp rooms and big island alike.
 It is the engine's new iso view (shared `DESIGN.md`, "Two views"). Survivor tells the engine which tiles
 stand up (trees, palms, bushes, the signpost, mangroves) and which are blocks (thick jungle, the shelter).
 The choice is kept in the save. The crew map stays a plan from above.
+
+## The real set, blocked out (Tom, 2026-12-01)
+
+**What the open world is for (Tom):**
+- The open world is the **sets**: for exploring, and as the stage for **cut-scene animations**.
+- **Challenges are mostly little mini-games in their own separate worlds.** They do not need to happen on the
+  open map.
+- **Idol hunting happens in the player's area, where the camp is.**
+- Tom wants the **whole set blocked out so he can explore all of it**. When real players are there the island
+  will be more curated: they see less of it.
+- ~~All the water is real, with the true gaps between the islands. Nothing is squeezed.~~ **Replaced by Tom,
+  2026-12-01:** the sea shrinks too. See "The game scale" below. The true gaps stay in the base truth.
+
+**Scale:** ~~one tile is one metre~~ **Replaced by Tom, 2026-12-01: the game world is not one to one any more.**
+See "The game scale" below. One tile to one metre is now only the base truth (`set_world.json`: 12,520 by 12,608
+tiles, Mana 2,572 tiles long). The game is built from it by the scale file.
+
+**How to see it:** open `survivor.html`. ~~Only with `?set=1`.~~ **Changed by Tom, 2026-12-01: the real set is the
+world the game opens on.** The old test island is still there at `survivor.html?set=0`. Each keeps its own save.
+See "The real set is the main world" below.
+
+**What is there now:**
+- Six islands in their real shapes and places: Mana, Tavua, Monuriki, Monu, Yanuya, Yadua, and the sandbank.
+- Beach, lagoon and sea round each. Inside: forest, grass, rocky hill, in broad strokes from the pictures.
+- Every zone from `set_zones.json` is on the ground, and its name shows as you walk into it.
+  Buildings stand where the resort and the villages are. Built pads and the airstrip are bare ground. Tribal
+  Council and the Sanctuary are flower meadow for now. Piers are spits with a track.
+- You begin on the beach at Tavua's north-east camp. The signpost there leads to the hand-made camp rooms.
+- **MENU, then BOAT:** pick any of 13 beaches and be set down on it. This is a stand-in for the boat ride.
+- **MENU, then SET MAP:** the whole set, and where you are.
+
+**Not built:** the sets themselves, fences and signs (a boundary is only a name so far), boats on the water,
+cut scenes, other players. You cannot swim. The sea is crossed in the boat you ride, or with the BOAT menu
+(see "The boat" below).
+
+**Where it comes from, in order.** Change the first; run the tools; never edit the later ones by hand.
+1. **Base truth** (real, one tile to one metre): `SET_RESEARCH.md`, `set_zones.json`, `set_outlines.json`,
+   `set_heights.json`, `set_trails.json`, and the same in tiles, `set_world.json`. The tools that make them are in
+   `tools/survivor_set/` (Python).
+2. **The scale file** `set_scale.json` and **the hand-made layer** `set_handmade.json` (both ours to change).
+3. **The game world** `set_game.json`, built from 1 and 2 by `tools/survivor_set/build_game.py`.
+4. The chart the top-down game reads, `set_chart.js`, and the isometric piece, `iso/iso_patch.js`: both drawn
+   from `set_game.json`.
+5. `world.js` grows the chart into tiles, as it does for the test island.
+
+One command does steps 3 and 4 and runs the checks: `tools/survivor_set/rebuild_game.sh`. See "The game scale".
+
+## The game scale (Tom, 2026-12-01)
+
+**Tom's decisions, in his words:**
+1. The game world is NOT one to one any more. It is a game. Shrink the islands so the world is still big for a
+   Game Boy screen, with plenty to explore, but not the endless real-island feeling.
+2. Keep each island's real shape, and keep everything located where it really is.
+3. Zones (camps, Tribal Council, challenge areas, twist beaches) stay somewhat in proportion but become bigger
+   relative to the island, so they are not tiny dots far apart.
+4. Each island gets its own scale. Small islands like Yadua should shrink little or not at all.
+5. The sea shrinks roughly in proportion too, but keep a good amount of ocean between islands so each one sits
+   clearly on its own when the map is zoomed out. This REPLACES the earlier rule that all the water is real with
+   the true gaps.
+6. Starting point: Mana at about half, roughly three and a half minutes to walk across. Tom is not sure of the
+   number. He wants to walk it and then adjust, so scale must be easy to change.
+7. Heights: take liberties. Hills and mountains can be shorter, softer or reshaped. Priority is function,
+   smoothness and workability. Players must be able to get where they need to go.
+8. Trails: use the real trails where maps show them. Where there are none, make them (a switchback or a spiral
+   up a hill), marked as our call.
+9. The base truth stays accurate and untouched by any of this. If new research updates it, there must be a
+   clean pipeline so the game maps, top-down and isometric, update to match.
+10. Every liberty is marked, so we always know what is real and what is our call.
+
+**What these replace or change** *(Claude's check against earlier decisions)*:
+- "One tile is one metre" (this file, the real set). Now true of the base truth only.
+- "All the water is real, with the true gaps." Replaced by decision 5.
+- "Paced so that distance takes real time" (sketch 4, and the decision log of 2026-11-30). Softened: the world is
+  still big and walking still costs time, but an island is no longer a real-time walk. The reason behind the old
+  line still stands: slipping away to search should cost time and be noticed. Tom to judge by walking it.
+- The camp walk limit (95 m into the trees) and the no-boat line (1 nautical mile) were real distances. In the
+  game they shrink with the island and the sea. The real numbers stay in `set_zones.json`.
+- The isometric test used true heights. It now uses the game's hills.
+- `set_chart.js` used to be drawn from `set_world.json`. It is now drawn from `set_game.json`.
+
+**How it is done** *(Claude's choices, checked against how open-world games shrink real places: keep the
+landmarks and their order, shrink the empty ground between them, let hills stand in for mountains)*:
+- Each island shrinks evenly about its own middle, so its shape is kept.
+- A set (camp, Tribal Council, challenge area, twist beach, pier) shrinks less than its island, about its own
+  real spot. It never grows past its real size. It stays on the ground: where the sea or a neighbour is in the
+  way, it grows along what is free. The big grounds (the closed side, base camp, villages, bush) keep true
+  proportion, so the fence stays where it really is.
+- The islands move closer together, then any two that end up too close are pushed apart.
+- Hills shrink with the island, are lowered by a "hills" number and blurred. Heights are in tiles; one step is
+  half a tile.
+- Trails: real ones keep their real line. Ours are routed by the easiest way on foot, so a steep hill makes a
+  switchback. Every trail is cut into the hill so it is never too steep to walk.
+- Things sized for a person have a floor in tiles: beach width, paths, piers, a camp clearing.
+
+**The numbers** are in one place only: `stories/survivor/set_scale.json`. It is written to be read and changed by
+hand. Nothing else holds a scale number. *(Single source of truth: do not copy the numbers here.)*
+
+**The hand-made layer** is `stories/survivor/set_handmade.json`: our trails, rocks, a ledge, a cliff, and where
+the boat sets you down. Each is pinned to a zone, a real spot or a peak, never to tile numbers, so a rebuild or a
+change of scale keeps it in the right place. Everything in it is our call.
+
+**What is real and what is ours.** `set_game.json` says so for every part: `liberties` lists what the build
+changes; every trail has `real: true` or `false`; every zone says how much bigger it is than true proportion and
+how much of its goal it reached; `crowded` lists zones that could not grow fully. Real trails and what we made
+up are also listed in `SET_RESEARCH.md`, section 15.
+
+**The checks**, run by script on every rebuild (the build fails if one does):
+- No two zones that are apart in real life overlap. No zone that is on land in real life falls in the sea.
+- Every zone can be reached on foot from a landing on its island, two ways: over flat ground (the top-down
+  game), and with hills where each step is at most one level up or down (the isometric rule).
+- The walk time across each island is written out.
+
+**To change the scale:** edit a number in `set_scale.json`, run `tools/survivor_set/rebuild_game.sh`, open
+`survivor.html?set=1` and `survivor_iso.html`. To see pictures: `python3 tools/survivor_set/game_view.py <folder>`.
+
+**Not built / known soft spots:**
+- The top-down game draws trails as tracks, but not the rocks, ledge or cliff, and it has no hills.
+- Monuriki is small, so at one and a half times the sets cover about two thirds of it.
+- One footway OpenStreetMap maps on Mana's south shore is a jetty over the water.
+
+## The real set is the main world (Tom, 2026-12-01)
+
+**Tom's belief, checked in the code:** the old test island (the Fiji pixel map world) was barely attached, so
+swapping it for the real island cluster changes nothing that matters. **He was right.** The world code, the host
+and crew map, hiding things, "put the player somewhere", the camp gate, the menus and the set map all read
+whichever chart they are given. Nothing needed real work.
+
+**Decided (Tom):** the top-down 8-bit game is the game being pitched. The isometric version is a side project in
+parallel. Top-down comes first.
+
+**Built:**
+- `survivor.html` opens on the real set. `survivor.html?set=0` gives the old test island (and
+  `survivor_crew.html?set=0` gives it to both sides). Nothing was deleted.
+- The host page says "the set" instead of "the big island". The title says FIJI: THE SET.
+- The things placed by hand (`set_handmade.json`) now show in top-down: rocks, the crag (a rock face you cannot
+  cross) and the ledge (a patch of trodden ground with rocks at its rim).
+- The hand-made camp rooms (torch, jungle, beach) stay attached at the signpost on Tavua's north-east camp beach.
+
+**Shelved with the test island (kept behind the switch):** its four rivers, the lake, mangrove deltas, dunes, the
+coast track, the standing stone, and the cleanup of that chart. The code that draws rivers, mangroves and
+villages is in `world.js` and works on any chart; villages are already used on Mana and Tavua. The standing stone
+and the lake have no real counterpart on the set.
+
+**Saves:** a game saved on the test island does not carry over. The real set starts fresh.
+
+### Hills in top-down: a proposal, NOT built *(Claude's; Tom to decide)*
+
+The scaled world knows how high every tile is. Top-down shows none of it. Three ways to show it without touching
+the engine, cheapest first:
+1. **Ledge lines.** Where the ground rises steeply, draw a line of rock-face tiles along the slope, the way old
+   handheld adventure games draw a cliff edge. Trails pass through. Cost: small. The crag tile exists. The chart
+   needs the height grid (about 90 KB more). One rule in `world.js`.
+2. **Blocked steep ground.** The same lines also block the way, so a hill has to be climbed by its trail. Cost:
+   small on top of 1, but it changes where you can walk, so the on-foot check must run on the top-down rules too.
+3. **Shading by height.** Lighter grass up high, darker in hollows. Cost: medium. It needs new tile pictures for
+   each ground at two or three heights, and the art rules say three tones only, so it risks looking muddy.
+
+Recommended: 1 first, as lines you can still step over, then decide on 2 after walking it.
+
+## The boat (Tom, 2026-12-01)
+
+**Tom asked for:** a boat to get into at a pier or beach and ride along the coast and between islands, top-down
+first. Keep the BOAT menu as the fast way.
+
+**What was built (the simplest good version, Claude's choices):**
+- **Get in:** stand at the water's edge, on any beach or pier, face the water, press {A}.
+- **Steer:** exactly like walking, eight ways. No new buttons.
+- **Speed:** a run (ten tiles a second), without holding {B}.
+- **What blocks it:** land, coral (steer round it), and the edge of the world.
+- **Get out:** face sand, a pier or any ground you could stand on, press {A}. Facing rock or trees it says there
+  is no place to land.
+- **The BOAT menu** is unchanged and sets you down on foot, even if you were riding.
+- A game saved in the boat comes back in the boat. The host moving the player puts him on foot.
+
+**How, with no engine change:** what blocks the way is the story's own list. In the boat that list is turned
+inside out: water is open, everything else is shut. The boat is an add-on drawn round the hero, like the backpack.
+
+**Limits, said plainly:**
+- **Faster than a run needs the engine.** The engine's pace table has a fixed number for a diagonal run, so a
+  faster boat would go slower on the slant than straight. That is one line in a shared file, so it goes to Tyler
+  first. Not done.
+- **The no-boat line does not stop this boat.** In real life it keeps outside boats away from the set; the
+  show's own boats cross it freely. Here the boat stops at the edge of the world, which is past the line.
+- There is no boat to see at a pier before you get in. One is always "there". No wake, no sound of its own.
+- Shallows count as water, so the boat comes right up to the sand.
+
+**Where a free boat meets what was already decided** *(Claude's check; Tom to settle)*:
+- `set_zones.json` says, as a real rule of the show: "Every trip between islands is by boat, from the landing."
+  Riding fits the first half. It breaks "from the landing": you can push off from any shore.
+- Twist beaches and marooning beaches have the boundary "reached only by boat". A free boat lets anyone reach
+  them at any time.
+- A camp's boundary is "sea in front". A free boat makes the sea a way out of camp.
+- Tom's concept line: the open world is for exploring, and the island is "more curated when actual players are
+  there". So the fit is: **the free boat is for Tom and the host exploring; for real players the boat should be
+  production's**, called at a landing and taken where the schedule says. That second part is not built.
+
+**How long trips take at this scale**, shore to shore at boat speed:
+Tavua to Mana 3:27. Tavua to Yadua 1:54. Tavua to Yanuya 1:39. Tavua to Monuriki 3:13. Mana to Yadua 3:10.
+Monuriki to Monu 0:29. Monu to Yanuya 0:29. Mana to Monuriki 6:10. (From `set_game.json`, sea gaps.)
+
+## The host demo loop (Tom, 2026-12-01)
+
+**What Tom asked for:** the host sets up a season on his phone (rules, cast, tribes, schedule), presses one button,
+and every player appears at their tribe's camp. He sees them all. We join as one of them on the Player side.
+There is no server yet: this is **workflow and loop simulation**, all on one device.
+
+**Tom's rules for it:**
+- The host must feel like an actual host running the show, in control.
+- **Keep it simple. Strip things down.** If something does not help the host run the show, leave it off his screen.
+- Simulated things get one small quiet label. Never imply a real server or a real Discord call exists.
+- **Rules: only the most common choices, five to ten.** No "all rules" list. The full rulebook stays in this file.
+  If the host asks "what about this?", the answer is that we can add anything.
+- The boat is fine as it is: it is for Tom and the host in demo mode.
+
+**Built (jobs 1 to 3):**
+- **The Season tab** is the first thing on the host page. Three steps, then one button.
+  1. **Rules.** Eight choices, each one line: hidden immunity idols, advantages, Shot in the Dark, tribe swap,
+     journeys, auction, fire-making at the final four, how many reach the end. *(Claude picked them: they are the
+     ones that change how a season plays. The list is in `season.js`; one more rule is one more line there.)*
+  2. **Cast and tribes.** The ledger: for each player an avatar (tap to change the look), the player name, the
+     real name, a Discord name, and the tribe. 18 players in three tribes to start; both numbers change. Each tribe
+     has a name, a buff color and a camp beach on the real set. Shuffle deals everyone out evenly.
+  3. **Schedule.** The builder that was already there. If the host skips it, BEGIN lays one out.
+- **BEGIN** keeps the season on this device. Every cast member stands at their tribe's camp beach in their buff
+  and moves about a little. Far out, the host's map shows one badge for each tribe; close in, every player. Tap a
+  player: avatar, player name, real name, Discord name, tribe, what they hold.
+- **Join:** a picker beside the Player and Host buttons says which cast member the Player side is. The game's hero
+  takes their look and buff and is set down at their camp. The host sees them among the others.
+- The sample cast is made-up people, so the screens are never empty. The host types over any of it.
+
+**Changes to what was there:**
+- The Cast tab became the Season tab. The three pretend players (Maya, Dev, Lu, in the old camp rooms) are only
+  shown before a season begins.
+- Five rules used to be asked on the schedule step (swap, journeys, auction, fire-making, how many reach the end).
+  They are now asked once, on the Rules step, and the schedule follows them.
+- Earlier decision: "production runs it from Discord". Now the host will run calls from our own screen and
+  Discord stays the plumbing behind it. A small shift, noted here; the Discord controls are job 4.
+
+**Job 4 (the live controls) is below.** Nothing a rule switch says is enforced by the game yet: the switches are
+recorded, not played.
+
+### Two modes: Setup and the Control room (Tom, 2026-12-01)
+
+**Tom's decision, in his words:** the host needs an area for running an event in the game, and that is different
+from when he is setting up the rules for the game. One is a control station for him to manage the game, like the
+Truman Show, where he is the master game runner and can see everything. That is his user interface and the game he
+is playing, as the host. The other is the administrative stuff: start the room, start the server, adjust something.
+
+1. **Setup** is the administrative side. Rules, cast and tribes, schedule, the Games list (choosing and setting up
+   challenges), begin and end the season.
+2. **The Control room** is the host's own game. Mostly map, a few big clear buttons.
+
+**Flow:** before a season begins he sees Setup. When he presses BEGIN he lands in the Control room and stays
+there. Setup goes behind a small gear, for adjusting things. Hiding idols and advantages lives in the Control room.
+
+**The Games tab stays** (in Setup): it is where he chooses and sets up the challenges. *(Claude had listed it as
+something to cut. Tom: no, that is a category for him to manage the game.)*
+
+**Cut from his screen** (Tom): the "Set map" button, the three map checkboxes, the "Try it in a minute" card. None
+was needed.
+
+**Built:**
+- Setup has three tabs: Season, Schedule, Games. The Control room has three: **Live**, **Cast**, **Hide**, and
+  the gear. Hide has the hiding tools with the list of what is hidden under them.
+- After a season has begun, Setup shows the rules (still his to change) and End the season.
+
+### The host's live controls (job 4, 2026-12-01)
+
+All of this is on the **Live** tab. All of it is simulated on one device.
+
+- **The cast in the Player's own view.** The other players who are in the room you are in stand there as people
+  you can walk up to. The host page tells the game where each one is; they walk a step at a time.
+- **GATHER.** Pick who (everyone, or one tribe) and where (the challenge area on Mana, or Tribal Council), press
+  Gather. The four steps Tom decided for gatherings: called; brought in; standing locked; released.
+  - Nobody snaps. Each player is set down a few steps from their mark and **walked to it by the computer**.
+  - They stand tribe by tribe, two abreast, facing the host, who stands in the host's spot in front.
+  - The Player on this device is taken too. While he is held the stick does nothing.
+  - **Say**: the host types a line and it reaches every held player as the host speaking.
+  - **Release** walks them back and returns them to camp.
+- **Between islands** *(Claude's choice; Tom asked for a proposal)*: nobody waits through a boat ride. The player's
+  screen goes dark for a moment with one line ("THE BOAT TAKES YOU TO THE CHALLENGE"), and he is set down a few
+  steps from his mark. On the host's map the view pulls back and a boat crosses from the camps to the place, so
+  he sees them travel. It takes about three seconds each way. The real travel times (about three and a half
+  minutes from Tavua to Mana) would stall a show; the real show cuts the ride out too.
+- **CUT SCENE.** Three for now: Come on in, Tree mail, Tribal Council. Black bars close in on every player's
+  screen, the words stand for three seconds, the bars open. The host chooses the moment.
+- **RECORD.** Start and stop. **What it records:** the Player's game screen on this device, as a video file he
+  can save. **What it cannot:** sound, the calls, the host's own map, or any other player's screen. *(The
+  engine's `capture.js` takes pictures only, so this uses the browser's own recorder on the game's screen.)* A
+  real recording of a whole show needs the server to do it.
+- **CALLS AND CHATS (mock).** Pick who it is with: everyone, a tribe, the player he has tapped, or that player's
+  confessional. Then Video call, Audio call or Chat. It lists what is open and says production is in it. Nothing
+  is called and nothing is sent: it shows what the buttons would do with Discord behind them.
+
+**Not built / known gaps:**
+- If the Player has a message box or a menu open at the moment he is gathered, the command is missed and he
+  stays where he is. A server would wait and try again.
+- The wide "cinematic" view of a gathering (Tom, "Gatherings") is not built: the Player sees it in the normal view.
+- A gathering picks the nearest clear ground to the place. It does not use the real set pieces, which are not
+  drawn yet.
+- Without the host page open, the game shows no other players: the host page is what moves them.
+- The rule switches still change nothing in play.
+
+### The schedule runs the show: calendar, timeline, Tribal Council (job 5, Tom, 2026-12-01)
+
+**Tom's decisions, in his words:**
+1. **Calendar view in Setup.** The host builds the schedule day by day on a calendar and puts what goes on each
+   day. It is a new view on the schedule builder that already exists, not a rebuild.
+2. **Today's timeline in the Control room.** The schedule feeds it. Today's event shows its steps in the correct
+   order as a nice clear visual timeline: what is done, what is now, what is next. He presses each step in turn.
+   Each press puts everybody where they need to be (at camp, at the challenge, at Tribal Council). Example week:
+   challenge Monday, free play Tuesday, Tribal Council Friday. He must be able to click through it very fluidly.
+3. **Every event type has its proper order of steps, as the show runs it.** Claude's research decides, not Tom's
+   memory. Each list is kept in one place, one line a step.
+4. **The call is audio only.** Everyone is in the game as their avatar, no faces: the point is being immersed. A
+   step can start the group call for everyone. The Video call button is removed.
+5. **Tribal Council steps**, each started by the host, in the show's order.
+6. **Voting.** He gets a list of the players and taps them in any order he likes. Each tap has the computer walk
+   that player to the voting booth. In the booth the player writes a name on the parchment with a finger, in a
+   pixelated pen, so it stays in theme.
+7. **Reading the votes.** The computer puts the parchments in the standard suspense order for the show: keep the
+   top two tied as long as possible, the deciding vote last. The order is given to him ready. He presses to
+   reveal each one.
+
+**Claude's two proposals, both built (Tom to say if they work):**
+- The player also picks the name from a list after writing it, so the count is certain. A computer cannot count
+  handwriting. The host still sees the real parchment, pen strokes and all.
+- Reading stops at the vote that makes the result certain, as on the show. The rule: stop when the leader has more
+  than anyone else could reach even if every unread vote went to them.
+
+**What was checked against earlier decisions:**
+- **Fits:** "Gatherings" (walked, never snapped, locked). "The rulebook", Tribal council: "Order: talk, vote,
+  idols and advantages played, votes read". "Discord: only in the background": the player never leaves the game.
+- **Changes:** the mock had a Video call button; removed. `schedule.js` said "nothing in the game runs from the
+  schedule yet"; the Control room now plays each day from it.
+- **A conflict, flagged:** the rulebook says ties go "revote, then deadlock, then drawing rocks". A tie is detected
+  and said plainly, but **the revote is not built**.
+- **Not a conflict, but noted:** the schedule builder puts a whole round on one day when a season is short (a
+  three-day season has several rounds a day). Tom's example week (challenge Monday, Tribal Friday) needs a longer
+  season or events moved by hand on the calendar; both already work.
+
+**Built:**
+- **Calendar** (Setup, Schedule tab): a month grid, one cell a day, with a dot for a challenge, Tribal Council or
+  a twist. Tap a day and its events are under the calendar, to change, move, add or remove, as before.
+- **Today** (Control room, top of the Live tab): the day, its events, and the picked event's steps as a timeline
+  with a tick on what is done, a ring on what is now, grey for what is next. One button: Go. A gather step waits
+  until everyone is standing, then moves on by itself.
+- **The lists** are in `stories/survivor/events.js`, one line a step. All fifteen kinds of event the schedule can
+  hold have one. Challenges and Tribal Council are played in full; the others play their gather, call, cut scenes
+  and release, and their unbuilt parts are steps the host ticks himself.
+- **The voting booth:** the host taps Send beside a name; that player is walked round the back to the booth. A
+  player the computer plays votes and walks back. The player on this device gets a sheet of parchment on his
+  screen and writes with a finger in chunky dots; {A} when done, {B} wipes it; then he picks the name from a list.
+- **The read-out:** each press holds the next parchment up on every held player's screen, with its name. The
+  host's list fills in as he goes.
+- **A swap** deals everyone into new tribes and sends them home to new camps.
+
+### The order of steps, and where each comes from
+
+The lists themselves are in `events.js` (single source: do not copy them here). What they rest on:
+
+| Event | What the order rests on | Source |
+|---|---|---|
+| Tribal Council | Torches are lit at a tribe's first visit; the host questions the tribe; they vote one at a time; the host tallies; **before the votes are read he asks whether anyone wants to play a hidden immunity idol**; the votes are read; the torch is snuffed; the rest go back to camp | Survivor Wiki, "Tribal Council"; Entertainment Weekly interview with the host on tallying (via AOL) |
+| Reading order | The host takes the votes aside and **puts them in order himself**, for drama, before reading | The same interview; CinemaBlend's report of it; Survivor Wiki |
+| Challenges | Tree mail announces it; the host tells them what they are playing for; a bigger tribe sits players out, and nobody sits out twice running; "Survivors ready? Go!"; after immunity the losers go back to camp and then to Tribal Council | Wikipedia, "Survivor (franchise)"; Game Shows Wiki; We Got This Covered, "How does Survivor work?" |
+| Tribe swap | "Drop your buffs, we are switching tribes"; old buff down, new one on | Survivor Wiki, "Tribe Switch" |
+| Fire-making | The final immunity winner takes one player to the end; the other two make fire for the last place | CinemaBlend, on the final-four fire-making challenge |
+| Final Tribal Council | Opening statements, then each juror speaks or asks, then closing statements, then the jury votes; the host does not question anyone | 703 ORG Network Wiki, "Final Tribal Council" (an online-game wiki describing the same format) |
+| Merge, journey, auction | **Not looked up this pass.** Written from Claude's general knowledge of the show, and marked "Our call" where a step is ours | none: to be checked |
+
+**Our calls inside the lists** *(Claude)*: "Start the group call" is ours (the show has no call). The exact words
+of each host line are ours, modelled on the show's. Where the show does something off camera (the tally), the step
+is instant. Unanimous votes: the show's reading order for those is not documented in what was read; ours reads
+until the result is certain.
+
+**Not built / known gaps:**
+- A tie is called but there is no revote, no rocks.
+- Idols, the Shot in the Dark and advantages cannot be played at the vote yet. The idol step is the host's line only.
+- The jury, the merge into one tribe, the journey, the auction, fire-making and the jury's vote are steps the host
+  ticks by hand.
+- A voted-out player is marked but stays in the cast and at camp.
+- "Today" does not follow the real date: the host steps through the days with two arrows.
+- The computer's players vote at random between two names, so results are noise, not strategy.
+
+**Security, a note from Tom to Claude (not for the host's screen):** the real game must be fair. Players must not
+be able to hack it or game the system. How the real game would do it *(Claude's note; none of it exists yet)*:
+- The server decides everything. A phone only asks ("I shake this bush") and is told what happened.
+- A hidden thing is never sent to a phone until that player has found it. Other players' places are sent only
+  when that player could see them.
+- Votes, idols and advantages are checked and counted on the server, and every action is written to a log the
+  host can read.
+- Today the opposite is true: everything is kept in the browser on one device, where anyone could change it.
+  That is fine for a demo and must not ship.
+
+## Tom's idea: a true isometric version (2026-12-01; an idea, not a decision)
+
+Tom's words, in short:
+- The top-down three-quarter 8-bit game **stays the first version**.
+- With this map and this level of detail, a **true isometric open-world version** could be a second version or
+  a later season.
+- **All the plumbing stays the same and is ported over:** the schedule builder, the zones, the host and crew
+  tools, hiding idols and advantages.
+- Isometric could make **idol hunting more immersive**. With platforms and height, **the mini-games could happen
+  in the real locations in the world** instead of in separate little worlds.
+
+Why the map data was archived first: everything about the set is kept in real metres and longitude and
+latitude (`set_outlines.json`, `set_zones.json`, `set_heights.json`), not in the tiles of one way of drawing. So
+a top-down game and an isometric game can both be built from it. The full archive, with every picture and
+tool, is the folder `survivor_set_archive` in Tom's gamekid-lab folder on his Mac (not on GitHub: the
+satellite pictures are other people's, and the repo keeps no image files).
+
+*(Claude's notes, nothing decided)*
+- **Carries over as it is:** the base truth (shorelines, zones, heights); the schedule; the games list; the
+  crew's hidden things and their notes; the phone host view; the player-to-host messages; saving.
+- **Has to be rebuilt:** how the world is drawn (every tile needs an isometric picture, and slopes and cliffs
+  need pieces of their own); how the hero moves (up and down slopes, jumping if there is platforming);
+  collision (it becomes 3D: you can be under a ledge); how things are hidden (behind and under, not just on).
+  The engine's present ISO view only tilts a flat map. It has no height. It proves the plumbing, not the world.
+- **What the heights make possible:** lookouts you can really see from; a camp under a wall of hill, as on
+  Monuriki; idols hidden up a crag or under a ledge; challenge courses that use the ground.
+- **Risks:** art is the big one, many times the tile pictures of the flat game, all drawn in code. Height data
+  is good to about 10 m and rounds off cliffs, so anything a player climbs must be shaped by hand. A phone
+  screen shows less in isometric. Two games to keep in step if they share plumbing but not a world.
+- The question put to Tom was: is the isometric game a separate second game, or a second view of this one?
+  His answer and the plan follow.
+
+### Tom's answer (2026-12-01)
+- Functionally it is all about the same game. **Ideally it is one engine**, robust enough to keep a catalog of
+  items that work for an isometric game or a top-down three-quarter game, so that isometric is a **new alternate
+  version** of his Survivor game.
+- If the isometric world truly turns out so different that it has to be its own game, he will accept that. That
+  is **the fallback, not the plan**.
+- Tyler is also building on this engine (the 8-bit MMO concept). An isometric map view **must not mess up, slow
+  down or bloat anything Tyler is doing**.
+
+### The plan (agreed with Tom, 2026-12-01)
+1. Isometric is an **add-on that is off by default**, not a rewrite.
+2. It lives in **Survivor's own folder** as its own piece. Tyler's games never load it.
+3. If isometric ever needs a change to a **shared engine file, stop and flag it for Tyler first.** Do not make
+   that change.
+4. **One catalog:** each item is described once, with a top-down drawing and an isometric drawing. The plumbing
+   (schedule, zones, host and crew tools, hidden idols) does not care which view is showing.
+5. The top-down game never carries the isometric art, and the other way round.
+6. The real unknown is **height**: slopes, cliffs, walking behind things.
+
+### Where this meets what was already decided *(Claude's check; for Tom and Tyler to settle)*
+- **The engine already has an iso view.** The lab's `DESIGN.md`, "Two views: top-down and iso": any story can
+  turn a map 45 degrees, stand tall things on it, and walk behind them. It is off unless a story asks. It turns
+  square tiles into diamonds by itself, so it needs no second drawing. What it does not have is **ground with
+  height**: its world is flat, with blocks standing on it. So Tom's idea is not a new view so much as **height
+  added to a view the engine has**. That is a shared-engine change, which point 3 says goes to Tyler first.
+- **"One catalog" is close to Tyler's library goal** (`DESIGN.md`, "The library goal"): things drawn once in a
+  shared library that every story draws from. A catalog with two drawings for each item would belong in that
+  library, not in Survivor's folder. Points 2 and 4 pull against each other here; it wants Tyler's view.
+- Nothing above is changed by the test below. The test touches no engine file.
+
+### The isometric test (2026-12-01)
+A first small piece, to learn what true isometric with real height costs: **the Tavua north-east camp beach
+and the ground behind it**, 400 m by 400 m, from the base truth (shoreline, zones, heights).
+- Its own page: `survivor_iso.html`. Its own code and art: `stories/survivor/iso/`. It loads `src/palette.js`
+  for the lab's 16 colours and nothing else from the engine. The game, `?set=1` and every other story are unchanged.
+- What was chosen, and why, is at the top of `stories/survivor/iso/iso_world.js`.
+- The patch is cut from the base truth by `tools/survivor_set/iso_patch.py`.
+
+### What the isometric test showed (2026-12-01)
+**What is there:** you can walk the beach, wade at the water's edge, walk out on the pier, go up through the
+camp's trees into the forest and onto the hill, and pass behind trees. The ground rises in half-metre steps
+from the real heights, to 35 m in this piece. The name of the zone shows as you enter it, and your height.
+
+**What it cost:**
+- **45 drawings:** 23 ground tops (10 kinds of ground, two or three look-alikes each), 6 step sides, 10 things
+  that stand (niu, vadra, vutu, nokonoko, balabala, a bush, a rock, a grass tuft, the flag, a pier post), and
+  the player in 6 poses.
+- **About 450 lines of new code** in four files, plus an 84-line tool that cuts the patch.
+- **No engine file was changed.** It draws a frame in under a millisecond on a desktop.
+
+**What was hard, or is not right yet:**
+- **Stepped ground reads as terraces.** Real slopes become bands of little ledges. It is honest to the data and
+  it is the usual isometric look, but a smooth dune or hillside wants ramp tiles, which is a drawing for every
+  way a slope can face.
+- **You cannot yet walk behind a rise here.** The view looks uphill, so higher ground is always behind you. The
+  drawing order handles it (it is the same rule that hides you behind a tree), but this piece has no place to
+  show it. It needs a ridge, or a way to turn the view.
+- **One fixed view.** You cannot turn the camera. Turning it needs every thing drawn from four sides.
+- **The player has three views, not the eight a diagonal world wants.**
+- **Cliffs are rare in this data** because the heights are smooth. Real crags must be shaped by hand.
+- The pier comes out wide and ragged, because a thin line on a slant does not fit square metres well.
+
+**What it says about one engine or two** *(Claude's read)*:
+- The **world** is a different thing from the engine's maps: ground with height, drawn in diagonal rows,
+  against flat rooms of square tiles. That part cannot be a switch on the present engine without changing how
+  the engine holds a map.
+- The **plumbing** does not care. Zones, the schedule, the host's map, hidden things and saving all work on
+  places and names, and this test used the same zones and the same base truth.
+- So the honest shape is: **one game's worth of plumbing, two worlds.** Either the isometric world stays a
+  Survivor-only piece beside the engine (as here), or the engine's own iso view is taught about height, which is
+  a change for Tyler to agree to.
+
+
 
 ## Art pass: real shapes (2026-11-30)
 
@@ -686,3 +1326,89 @@ works as a piece by itself.
   not stop the feet, things that shimmy when hit, things on the ground as obstacles until picked up, facing
   the side on a slant, and stopping at things you can use. See "Added in sketch 5". No automatic turning,
   and no "nothing to hit" messages: both were tried and taken out.
+- 2026-12-01: The demo page works on a phone as two whole-screen sides, **Player** and **Host**, with one
+  switch that never moves; the host side is a map with a pull-up sheet (Tom: the host needs to switch back
+  and forth on his phone). An idol or an advantage now has a type, a name and words that say what it does,
+  picked from the rulebook list or typed by the host; the finder reads them (Tom). See "Added in sketch 3".
+- 2026-12-01: **The schedule** (Tom): the host lays out a season by number of real days, players and the
+  show's pieces, and shifts it by hand; "someone dropped" lays the rest out again; players get a schedule
+  with no spoilers in the game menu. Long and short seasons of the show inform the options, they are not
+  options themselves (Tom: "No old or new. Just use that to inform our options"). A mock-up: nothing runs
+  from it yet. See "The schedule".
+- 2026-12-01: **The chart of the big island was cleaned** (Tom: it was a screenshot of a web map turned
+  into pixels, with that map's leftovers in it). The coastline is kept and tidied; inside it the island is
+  laid out from the real Viti Levu: highlands, a dry west, a wet east, four rivers, mangrove deltas, dunes,
+  a lake, a road round the coast, villages where the towns are. Three new tiles (crag, reed, nokonoko).
+  A tool draws the chart: `tools/survivor_chart.js`. Camp has not moved. Things the crew had placed out on
+  the old island may now sit in a river or a rock: it is a mock-up, so they were not moved. See "The chart,
+  cleaned".
+- 2026-12-01: A **Games** tab on the host side lists the challenges on offer, and a challenge in the
+  schedule can be given a game (Tom). The list in `games.js` is a starter drafted by Claude, not a decision.
+- 2026-12-01: The host side links to Tom's set map of the show's real filming islands (Tom chose: link it for
+  now). It shows the set is the small Mamanuca islands, not Viti Levu. See "Tom's set map".
+- 2026-12-01: Tom: the game is to use the real set (his set map) instead, as accurately as it can, with the
+  schedule, pacing and cut scenes using the real islands and places. Research goes in `SET_RESEARCH.md`.
+  Nothing of the world has been rebuilt yet.
+- 2026-12-01: Tom asked for the zones of the sets and arenas to be blocked out on the real islands. They are
+  in `set_zones.json` (see `SET_RESEARCH.md`, section 9). Sizes and edges are working numbers, not decisions.
+- 2026-12-01: Tom asked for every site to be checked again, with its edge and size. Pass 2 is in
+  `SET_RESEARCH.md`, section 10. Four shorelines now come from OpenStreetMap, so the game must show the
+  credit "(c) OpenStreetMap contributors" wherever those shapes are used.
+- 2026-12-01: Pass 3 (Google Maps pins and its sharper picture) is `SET_RESEARCH.md`, section 11. It changes
+  the set: Tribal Council has a site at Mana's west end as well as the south-east end; the Sanctuary is on
+  Mana's north beach; Tavua has a third camp beach (south); Monu has a camp beach (south-west).
+- 2026-12-01: Tom: his set map was only a first research pass, so keep fixing it; fill blanks with creative
+  liberty; boundaries are best guesses. Every open item now has an answer (`SET_RESEARCH.md`, section 12),
+  each marked `call` in `set_zones.json` so a choice is never mistaken for a fact. The challenge field moved
+  to the flat ground at Mana's south-east end.
+- 2026-12-01: Tom: call the set our best guess and finalize the zones, block them off with boundaries, then
+  scale it for an open-world 8-bit game. Done: `set_zones.json` is final best guess, every zone has a
+  `boundary`. Scale proposed by Claude, **not yet confirmed by Tom**: one tile is one metre; the whole set in
+  tiles is `set_world.json` (`SET_RESEARCH.md`, section 13). How the sea between islands is crossed is open.
+- 2026-12-01: Tom on what the open world is: the sets, for exploring and for cut-scene animations. Challenges
+  are mostly mini-games in their own separate worlds. Idol hunting is in the camp area. He wants the whole
+  set blocked out to explore himself; players will see a curated part. All the water is real, with the true
+  gaps. Built on branch `tom/survivor-set-world` as `survivor.html?set=1`. See "The real set, blocked out".
+- 2026-12-01: Tom: the map work is the base truth; archive all of it in a folder on his Mac (done:
+  `survivor_set_archive` in the gamekid-lab folder, kept out of GitHub). Heights researched for all six
+  islands (`set_heights.json`, `SET_RESEARCH.md` section 14). His isometric idea is written up as an idea, not
+  a decision ("Tom's idea: a true isometric version").
+- 2026-12-01: Tom's answer on isometric: ideally one engine and an alternate version of Survivor; its own
+  game only as a fallback; it must not disturb Tyler's work. The plan (add-on, off by default, in Survivor's
+  folder, no shared engine changes without Tyler) is recorded under "Tom's idea: a true isometric version",
+  with two places where it meets things already decided. A first test piece is on branch
+  `tom/survivor-iso-test` as `survivor_iso.html`.
+- 2026-12-01: **Tom: the game world is not one to one any more.** Ten decisions on scale, recorded in his words
+  under "The game scale". They replace "one tile is one metre" and "all the water is real, with the true
+  gaps", and soften "paced so that distance takes real time". The base truth stays one to one and untouched.
+  New: `set_scale.json` (the only place for scale numbers), `set_handmade.json` (things we place, pinned to
+  zones and landmarks), `set_trails.json` (real trails, base truth), `set_game.json` (the game world, built),
+  `tools/survivor_set/build_game.py` and `rebuild_game.sh`. The top-down set and the isometric test are both
+  drawn from `set_game.json`. Starting numbers are Claude's proposal for Tom to walk and adjust. Branch
+  `tom/survivor-scale`.
+- 2026-12-01: **Tom: the real set is the main world.** His belief that the test island was barely attached was
+  checked in the code and held. `survivor.html` now opens on the real set; `?set=0` gives the old test island.
+  Top-down is the game being pitched; isometric is a side project. The host view works on the real set with
+  only its words changed. Placed rocks, the crag and the ledge show in top-down.
+- 2026-12-01: **The boat you ride** (top-down, the real set). Face the water and press {A}; steer like walking;
+  face land and press {A} to get out. No engine change. The BOAT menu stays. Flagged for Tom: a free boat
+  conflicts with "every trip is by boat, from the landing" and with boundaries that say "reached only by boat";
+  suggested fit is free boat for Tom and the host, production's boat for real players (not built). A proposal
+  for hills in top-down is written down, not built. Branch `tom/survivor-main-set`.
+- 2026-12-01: **The host demo loop, jobs 1 to 3** (see "The host demo loop"). A Season tab on the host page: eight
+  rules, the cast ledger and tribes, the schedule, then BEGIN. The cast stands at its camps on the real set; the
+  Player side joins as one of them. All simulated on one device, with one quiet label. Tom: keep it simple; only
+  the most common rules on screen; security is a design note, not a screen. New file `season.js`. Branch
+  `tom/survivor-host-loop`.
+- 2026-12-01: **Tom: the host page has two modes.** Setup (the administrative side) and the Control room (the
+  host's own game, "like the Truman Show"). BEGIN lands him in the Control room; Setup is behind a gear. The
+  Games tab stays, in Setup. Cut: the Set map button, the map checkboxes, the guide card.
+- 2026-12-01: **The host's live controls** (job 4): the cast shows in the Player's own view; GATHER and RELEASE
+  with the host speaking; cut scenes on his word; RECORD (the player screen on this device, no sound); mock calls
+  and chats. Between islands a gather uses a short dark boat cut instead of a ride (Claude's proposal). New file
+  `cast.js`. No engine files. Branch `tom/survivor-host-loop`.
+- 2026-12-01: **Tom: the schedule runs the show** (job 5). A calendar in Setup; today's timeline in the Control
+  room, one press a step; every kind of event has its order of steps from research into the show (`events.js`,
+  sources under "The order of steps"); calls are sound only; Tribal Council with the voting booth, a parchment
+  written by finger, and the votes read in suspense order. Claude's two proposals built: pick the name from a
+  list as well, and stop reading when the result is certain. Flagged: ties have no revote yet.

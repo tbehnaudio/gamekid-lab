@@ -1,0 +1,47 @@
+{
+ "READ ME": "THE SCALE FILE. Every number that sets how big the game world is lives here and nowhere else. Change a number, then run:  tools/survivor_set/rebuild_game.sh   The base truth (set_outlines, set_zones, set_world, set_heights, set_trails) is never touched by this. Every number here is OUR CALL, not a fact.",
+
+ "islands": {
+  "READ ME": "size: how big the island is next to the real one (1 = real size, 0.5 = half as long and half as wide). hills: how steep the hills stay once the island has shrunk (1 = as steep as real, 0.5 = half as steep, so half as tall).",
+  "mana":     { "size": 0.50, "hills": 0.80, "why": "Tom's starting point: about three and a half minutes to walk across. It is already a low island, so the hills only soften a little." },
+  "tavua":    { "size": 0.50, "hills": 0.70, "why": "Same as Mana: the two big islands the game is played on keep the same feel. Three camps sit round its shore." },
+  "yanuya":   { "size": 0.40, "hills": 0.70, "why": "As long as Tavua but it holds one beach we use. Most of it is empty for the game, so it shrinks most." },
+  "monu":     { "size": 0.60, "hills": 0.50, "why": "Mid-sized, three beaches. Very steep for its size (197 m), so the hills are halved to be walkable." },
+  "monuriki": { "size": 0.65, "hills": 0.50, "why": "Small, and the camp and the sand point fill a good share of it. Steep (178 m), so the hills are halved." },
+  "yadua":    { "size": 1.00, "hills": 0.60, "why": "Tom: small islands shrink little or not at all. It is 510 tiles long at real size, already a short walk." }
+ },
+
+ "zones": {
+  "READ ME": "boost: how much bigger a set (camp, Tribal Council, challenge area, twist beach, pier) is next to its island. 1.5 means one and a half times as long and wide as true proportion. A zone never grows past its real size. The big grounds listed in not_boosted keep true proportion, so their fences stay where they really are.",
+  "boost": 1.5,
+  "not_boosted": ["closed", "base", "local", "wild"]
+ },
+
+ "sea": {
+  "READ ME": "shrink: how far apart the islands sit next to the real distance between their middles (0.45 = a little under half). min_gap_tiles: the least open water between any two islands; islands closer than that are pushed apart. no_boat_line: how far out the no-boat line sits, as a share of the real nautical mile.",
+  "shrink": 0.45,
+  "min_gap_tiles": 300,
+  "no_boat_line": 0.45,
+  "edge_tiles": 200
+ },
+
+ "floors": {
+  "READ ME": "Things sized for a person do not shrink below this many tiles, whatever the island's size. The hero is one tile wide.",
+  "beach_tiles": 6,
+  "path_tiles": 2,
+  "pier_tiles": 3,
+  "camp_clearing_tiles": 24
+ },
+
+ "hills": {
+  "READ ME": "smooth_tiles: how far each bump is blurred, in tiles (more = rounder hills). climb: the steepest a trail may be (0.4 = four tiles up for every ten along). One step up is half a tile high.",
+  "smooth_tiles": 5,
+  "trail_climb": 0.4
+ },
+
+ "detail": {
+  "READ ME": "Not a scale: how fine the maps are drawn. chart_square_tiles: tiles to one square of the top-down chart. heights_cell_tiles: tiles to one square of the saved height grid.",
+  "chart_square_tiles": 6,
+  "heights_cell_tiles": 6
+ }
+}

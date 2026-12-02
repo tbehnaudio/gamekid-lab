@@ -1,0 +1,151 @@
+/* schedule.js - STORY (Survivor test island). THE SEASON'S SCHEDULE: pure rules, no drawing.
+
+   The host says how long the game runs (real days), how many play, how many reach the end, and which of the
+   show's pieces this season uses. build() lays out a whole season from that, paced the way the show paces one,
+   and the host then shifts anything by hand (the crew page, crew.js). Players see the same schedule with the
+   surprises hidden: forPlayers() (the game's menu, SCHEDULE).
+
+   It is what the host sets and what players read. The host's Control room plays each day from it, one step at a
+   time (the order of steps for each kind of event: events.js).
+
+   Where the pattern comes from (the show, both its long and its short seasons; stories/survivor/DESIGN.md, "The
+   schedule"). These inform the choices and the defaults. They are not offered as "eras":
+   - A ROUND ends in a tribal council and one player leaves. Rounds = players minus those who reach the end.
+   - In a round: tree mail, a reward challenge and an immunity challenge (or one challenge for both), time at
+     camp, tribal council. Some early rounds send a few players on a journey.
+   - About a third of the way to the merge the tribes may swap. The merge comes with about six in ten of the
+     cast left, and the jury starts there. An auction, if there is one, comes a round or two after the merge.
+   - The end: a final immunity challenge, fire-making at four (if used), final tribal council, the votes read.
+
+   Loaded by survivor.html and survivor_crew.html, and by node for tools/check_survivor_schedule.js. */
+(function (root) {
+  'use strict';
+  /* every kind of event the host can put on a day. see: what players are shown by default.
+     'name' = its real name, 'vague' = only that something is on (the words in `vague`), 'no' = nothing at all. */
+  const KINDS = [
+    { id: 'mail',     name: 'Tree mail',                    see: 'name' },
+    { id: 'reward',   name: 'Reward challenge',             see: 'name' },
+    { id: 'immunity', name: 'Immunity challenge',           see: 'name' },
+    { id: 'both',     name: 'Reward and immunity challenge', see: 'name' },
+    { id: 'journey',  name: 'Journey',                      see: 'vague', vague: 'Tree mail' },
+    { id: 'swap',     name: 'Tribe swap',                   see: 'vague', vague: 'Everyone to the beach' },
+    { id: 'merge',    name: 'Merge',                        see: 'vague', vague: 'Everyone to the beach' },
+    { id: 'auction',  name: 'Auction',                      see: 'vague', vague: 'Everyone to the beach' },
+    { id: 'camp',     name: 'Camp time',                    see: 'name' },
+    { id: 'tribal',   name: 'Tribal council',               see: 'name' },
+    { id: 'finalimm', name: 'Final immunity challenge',     see: 'name' },
+    { id: 'fire',     name: 'Fire-making',                  see: 'vague', vague: 'Tribal council' },
+    { id: 'finaltc',  name: 'Final tribal council',         see: 'name' },
+    { id: 'votes',    name: 'The votes are read',           see: 'name' },
+    { id: 'other',    name: 'Something else',               see: 'vague', vague: 'Be at camp' }
+  ];
+  const kind = id => KINDS.find(k => k.id === id) || KINDS[KINDS.length - 1];
+  const DEFAULTS = { days: 3, players: 12, end: 3, start: '', from: '10:00', to: '22:00', challenges: 'both', journeys: true, swap: true, auction: false, fire: true };   // challenges: 'both' one challenge for reward and immunity, 'separate' one of each, 'immunity' immunity only
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, Math.round(+v) || a));
+  const mins = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? (+m[1]) * 60 + (+m[2]) : 600; };
+  const clock = m => { m = Math.max(0, Math.min(23 * 60 + 55, Math.round(m / 5) * 5)); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+
+  /* the shape of a season: how many rounds, where the swap, the merge, the journeys and the auction fall */
+  function shape(set) {
+    const players = clamp(set.players, 4, 24), end = clamp(set.end, 2, 3), rounds = players - end;
+    const fire = !!set.fire && players >= 6;                     // at four, the last one out is decided by fire, not a vote
+    const merged = !!set.merged;                                 // rebuilding part-way through: the merge may be behind us
+    const mergeLeft = set.mergeLeft || Math.max(end + 2, Math.min(players - 2, Math.round(players * 0.62)));      // how many are left at the merge
+    const mergeRound = merged ? 0 : Math.max(1, players - mergeLeft + 1);     // the first round played as one tribe (0: already one tribe)
+    const swapRound = (set.swap && !set.swapped && mergeRound >= 5) ? Math.max(2, Math.round((mergeRound - 1) / 3) + 1) : 0;
+    const journeys = set.journeys ? (merged ? [2] : [1, 2, 4, mergeRound + 1]).filter((r, i, a) => r < rounds && r !== swapRound && r !== mergeRound && a.indexOf(r) === i).slice(0, rounds >= 12 ? 4 : rounds >= 8 ? 3 : rounds >= 5 ? 2 : 1) : [];
+    const auctionRound = (set.auction && !set.auctioned && mergeRound + 1 < rounds) ? mergeRound + 1 : 0;
+    return { players, end, rounds, fire, mergeLeft, mergeRound, swapRound, journeys, auctionRound };
+  }
+
+  /* lay out the whole season. Returns { set, shape, days: [{ n, events: [{ id, t, kind, title, see, round }] }] } */
+  function build(input) {
+    const set = Object.assign({}, DEFAULTS, input || {});
+    set.days = clamp(set.days, 1, 39);
+    const sh = shape(set); set.players = sh.players; set.end = sh.end;
+    const from = mins(set.from), to = Math.max(from + 120, mins(set.to)), span = to - from;
+    const days = []; for (let d = 0; d < set.days; d++) days.push({ n: d + 1, events: [] });
+    /* which day each round is played on: spread evenly, and the last round is always on the last day */
+    const R = sh.rounds, D = set.days, perDay = days.map(() => []);
+    if (D <= R) for (let r = 1; r <= R; r++) perDay[Math.floor((r - 1) * D / R)].push(r);
+    else for (let r = 1; r <= R; r++) perDay[R === 1 ? D - 1 : Math.round((r - 1) * (D - 1) / (R - 1))].push(r);   // more days than rounds: the rounds spread out, with quiet days between
+    let seq = 0; const ev = (day, t, k, round, title) => { const K = kind(k); day.events.push({ id: 'e' + (++seq), t: clock(t), kind: k, title: title || K.name, see: K.see, round: round || 0 }); };
+    perDay.forEach((list, d) => {
+      const day = days[d];
+      if (!list.length) { ev(day, from + span * 0.15, 'mail'); ev(day, from + span * 0.3, 'reward'); ev(day, from + span * 0.5, 'camp', 0, 'Camp time: gather, build, look around'); return; }
+      const slot = span / list.length;
+      list.forEach((r, i) => {
+        const a = from + slot * i, last = r === R, left = sh.players - r + 1;                 // how many are playing as this round starts
+        const at = f => a + slot * f;
+        if (last) {                                               // the end: one more to go out, then the final tribal council
+          ev(day, at(0.0), 'mail', r);
+          ev(day, at(0.12), 'finalimm', r);
+          if (sh.fire) ev(day, at(0.4), 'fire', r); else ev(day, at(0.4), 'tribal', r);
+          ev(day, at(0.62), 'finaltc', r);
+          ev(day, at(0.88), 'votes', r);
+          return;
+        }
+        if (r === sh.swapRound) ev(day, at(0.0), 'swap', r);
+        else if (r === sh.mergeRound) ev(day, at(0.0), 'merge', r, 'Merge: one tribe, and the jury starts');
+        else ev(day, at(0.0), 'mail', r);
+        const solo = !sh.mergeRound || r >= sh.mergeRound;
+        if (r === sh.auctionRound) { ev(day, at(0.15), 'auction', r); ev(day, at(0.42), 'immunity', r, 'Immunity challenge (one player safe)'); }
+        else if (set.challenges === 'immunity') ev(day, at(0.18), 'immunity', r, solo ? 'Immunity challenge (one player safe)' : 'Immunity challenge (tribes)');
+        else if (set.challenges !== 'separate' || slot < 150) ev(day, at(0.18), 'both', r, solo ? 'Reward and immunity challenge (one player safe)' : 'Reward and immunity challenge (tribes)');
+        else { ev(day, at(0.12), 'reward', r); ev(day, at(0.42), 'immunity', r, solo ? 'Immunity challenge (one player safe)' : 'Immunity challenge (tribes)'); }
+        if (sh.journeys.includes(r)) ev(day, at(0.56), 'journey', r);
+        if (slot >= 150) ev(day, at(0.66), 'camp', r);
+        ev(day, at(0.82), 'tribal', r, 'Tribal council (' + left + ' left, one goes)');
+      });
+      day.events.sort((p, q) => p.t < q.t ? -1 : p.t > q.t ? 1 : 0);
+    });
+    return { set, shape: sh, days, edited: false };
+  }
+
+  /* CHANGES ON THE FLY. Somebody drops out, or the plan changes part-way: keep every day before day `from` exactly
+     as it is, and lay out the rest again for the players who are left now. The merge stays where it was set (in
+     players left); a swap or an auction that has already happened is not planned twice. */
+  function rebuildFrom(s, from, left) {
+    from = clamp(from, 1, s.set.days); left = clamp(left, s.set.end + 1, 24);
+    const before = s.days.filter(d => d.n < from), past = [].concat.apply([], before.map(d => d.events.map(e => e.kind)));
+    const rest = build(Object.assign({}, s.set, { days: s.set.days - from + 1, players: left, mergeLeft: s.shape.mergeLeft, merged: past.includes('merge'), swapped: past.includes('swap'), auctioned: past.includes('auction') }));
+    rest.days.forEach(d => { d.n += from - 1; d.events.forEach(e => { e.id = 'r' + from + e.id; }); });
+    return { set: s.set, shape: Object.assign({}, s.shape, { now: left, from }), days: before.concat(rest.days), edited: true };
+  }
+
+  /* one line that sums the season up, and a warning when the pace is hard on people */
+  function sum(s) {
+    const sh = s.shape, D = s.set.days, n = s.days.reduce((k, d) => k + d.events.filter(e => e.kind === 'tribal' || e.kind === 'fire').length, 0), perDay = Math.max(1, ...s.days.map(d => d.events.filter(e => e.kind === 'tribal' || e.kind === 'fire').length)), span = Math.max(120, mins(s.set.to) - mins(s.set.from));
+    const lines = [n + (n === 1 ? ' vote-out' : ' vote-outs') + ' over ' + D + (D === 1 ? ' day' : ' days'),
+      'merge at ' + sh.mergeLeft, 'jury of ' + Math.max(0, sh.mergeLeft - sh.end), 'final ' + sh.end];
+    let warn = '';
+    if (perDay > 1) { const m = Math.round(span / perDay); if (m < 75) warn = 'Fast: about ' + m + ' minutes a round on the busiest day. Add days, cut players, or lengthen the hours.'; }
+    return { text: lines.join(' · '), warn };
+  }
+
+  /* the date of a day of the season, if the host gave a start date ('2026-12-04'). Local time, no clock. */
+  function dateOf(s, n) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec((s.set && s.set.start) || ''); if (!m) return null;
+    return new Date(+m[1], +m[2] - 1, +m[3] + n - 1);
+  }
+  const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function dayName(s, n) { const d = dateOf(s, n); return 'Day ' + n + (d ? ' · ' + WD[d.getDay()] + ' ' + d.getDate() + ' ' + MO[d.getMonth()] : ''); }
+  const time12 = t => { const m = mins(t), h = Math.floor(m / 60), mm = m % 60; return ((h + 11) % 12 + 1) + (mm ? ':' + String(mm).padStart(2, '0') : '') + (h < 12 ? 'am' : 'pm'); };
+
+  /* what a player is shown: the same days and times, the surprises hidden. Each event: { t, text } or left out. */
+  function forPlayers(s) {
+    if (!s || !Array.isArray(s.days)) return [];
+    return s.days.map(day => ({
+      n: day.n, name: dayName(s, day.n),
+      events: day.events.map(e => {
+        const K = kind(e.kind), see = e.see || K.see;
+        if (see === 'no') return null;
+        const text = see === 'name' ? (e.title || K.name).replace(/\s*\(.*\)\s*$/, '').replace(/:.*$/, '') : (K.vague || 'Be at camp');   // never the numbers or the notes in brackets
+        return { t: e.t, text };
+      }).filter(Boolean).filter((e, i, a) => !i || e.t !== a[i - 1].t || e.text !== a[i - 1].text)
+    }));
+  }
+
+  const api = { KINDS, DEFAULTS, kind, shape, build, rebuildFrom, sum, dayName, dateOf, time12, clock, mins, forPlayers };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SURVIVOR_SCHEDULE = api;
+})(typeof window !== 'undefined' ? window : globalThis);
