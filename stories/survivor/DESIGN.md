@@ -1784,6 +1784,16 @@ beautiful, with pixel icons."
   full-size study maps are in the set archive. Branch `tom/survivor-map-fix`.
 - 2026-12-01: **Tom: plants need not be native.** Invasive and other common non-native plants are allowed where they
   really grow (this replaces "only plants native to Fiji"). Leucaena stays.
+- 2026-12-02: **Tom: quick deploys.** "we're fast and loose with this. So as long as we're not stepping on each other's
+  toes, we're good with just going for quick deploys so that we can test faster." So Claude may merge Survivor-only
+  work as soon as its checks pass, without waiting for "ship it", and says what went live. Still stop and ask first
+  for anything in `src/`, anything shared, or anything that touches what the other person is working on.
+- 2026-12-02: **Tom: the host's panels must scroll normally.** "When you scroll, you can move from left, right, all
+  over the place. It just needs to be normal scrolling." The panels now move up and down only. Cause: the tribe
+  row on the Season page was wider than the screen. `survivor_crew.html`.
+- 2026-12-02: **Tom opened the game from the gamekid page just after an update and got the old one.** A phone may
+  keep a page for ten minutes. Both Survivor pages now ask the site, on opening, whether a newer copy exists, and
+  load it once if so. `survivor.html`, `survivor_crew.html`.
 - 2026-12-02: **Tom: the game is called SURVIVE, the slogan is GATHER . BUILD . ENDURE, and it has its own emblem.**
   On the loading cover and the title screen. See "The name and the emblem".
 - 2026-12-02: **Tom: no half-loaded screen.** "it has this loading view with little buttons and like artifacts or

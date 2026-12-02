@@ -62,7 +62,7 @@
   #mapwrap .side { position: absolute; top: 0; left: 0; right: 0; background: rgba(255, 255, 255, .92); color: var(--soft); z-index: 1; }
   .tabs button { flex: 1; border: 0; background: none; border-radius: 7px; min-height: 32px; font-size: 14px; }
   .tabs button.on { background: var(--card); box-shadow: 0 1px 2px rgba(0, 0, 0, .15); font-weight: 600; }
-  .tab { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; -webkit-overflow-scrolling: touch; }
+  .tab { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y; padding: 12px; -webkit-overflow-scrolling: touch; }   /* up and down only: a panel never slides sideways (Tom, 2026-12-02) */
   h2 { font-size: 13px; font-weight: 600; color: var(--soft); margin: 14px 4px 6px; text-transform: none; }
   h2:first-child { margin-top: 0; }
   .card { background: var(--card); border-radius: 12px; padding: 12px; }
@@ -132,8 +132,8 @@
   #gear { flex: none; padding: 0 10px; } .tabs button[hidden] { display: none; } .sayline { border: 1px solid var(--line); border-radius: 8px; min-height: 36px; padding: 0 8px; font-size: 14px; min-width: 0; background: var(--card); color: var(--ink); }
   .ledger .item { align-items: flex-start; gap: 8px; padding: 8px 10px; } .ledger .item canvas { margin-top: 2px; }
   .ledger input, .tname { border: 1px solid var(--line); border-radius: 8px; min-height: 32px; padding: 0 8px; font-size: 14px; width: 100%; min-width: 0; background: var(--card); color: var(--ink); }
-  .ledger input.pname { font-weight: 600; margin-bottom: 6px; } .tname { width: 96px; flex: none; font-weight: 700; }
-  .ledger .tsel, select.camp { border: 1px solid var(--line); border-radius: 8px; min-height: 32px; font-size: 13px; background: var(--card); color: var(--ink); max-width: 86px; } select.camp { max-width: none; min-width: 0; flex: 1; }
+  .ledger input.pname { font-weight: 600; margin-bottom: 6px; } input.tname, .ledger input.tname { width: 96px; flex: none; font-weight: 700; }
+  .ledger .tsel, select.camp { border: 1px solid var(--line); border-radius: 8px; min-height: 32px; font-size: 13px; background: var(--card); color: var(--ink); max-width: 86px; } select.camp { max-width: none; min-width: 0; width: 0; flex: 1 1 0; }   /* takes what room is left, never more */
   .sw { display: flex; align-items: center; gap: 10px; min-height: 38px; cursor: pointer; } .sw input { width: 20px; height: 20px; margin: 0; accent-color: var(--blue); } .sw span { flex: 1; }
   .item .when { font-weight: 600; width: 62px; flex: none; font-variant-numeric: tabular-nums; }
   .edit { padding: 2px 12px 12px; border-bottom: 1px solid var(--line); background: var(--blue-soft); }
@@ -189,6 +189,24 @@
 </style>
 </head>
 <body>
+<script>/* ALWAYS THE NEWEST PAGE (Tom, 2026-12-02: he opened the game from the gamekid page just after an update and got the
+   old one). A phone may keep this page for ten minutes. So on opening, the page asks the site when this page was last
+   changed; if the site's copy is newer than the one the phone is showing, it loads the new one, once. Offline or on a
+   slow line it just carries on with what it has. */
+(function () {
+  try {
+    if (!/^https?:$/.test(location.protocol) || !window.fetch) return;
+    const mine = Date.parse(document.lastModified), url = location.pathname;
+    fetch(url + '?now=' + Date.now(), { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+      const theirs = Date.parse(r.headers.get('Last-Modified') || ''); if (!r.ok || !theirs || !mine || theirs <= mine + 1500) return;
+      const key = 'fresh:' + url; let done = null; try { done = sessionStorage.getItem(key); } catch (e) { /* fine */ }
+      if (done === String(theirs)) return;                                   // already tried for this version: never loop
+      try { sessionStorage.setItem(key, String(theirs)); } catch (e) { /* fine */ }
+      const q = location.search.replace(/[?&]fresh=\d+/, '').replace(/^&/, '?');
+      location.replace(url + (q ? q + '&' : '?') + 'fresh=' + theirs + location.hash);
+    }).catch(function () { /* offline: carry on */ });
+  } catch (e) { /* never stop the game for this */ }
+})();</script>
 <!-- A clean cover while the page loads, so nobody watches buttons and half-drawn screens pop in (Tom, 2026-12-02).
      Its style is here in the tag, so it is the very first thing painted. It goes away once everything is ready. -->
 <div id="splash" style="position:fixed;inset:0;z-index:99;background:#2866a8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:ui-monospace,Menlo,Consolas,monospace;transition:opacity .35s">
@@ -208,8 +226,9 @@
 <main data-show="both">
   <section id="gamewrap" aria-label="The game">
     <div class="side">PLAYER VIEW &middot; what a player sees<span id="go">Host: put the player at <button type="button" data-go="camp">Camp</button><button type="button" data-go="island">Big island</button></span></div>
-    <iframe id="game" src="survivor.html" title="SURVIVE, the game"></iframe>
-    <script>if (/[?&]set=0\b/.test(location.search)) document.getElementById('game').src = 'survivor.html?set=0';   /* the old test island, for both sides */</script>
+    <iframe id="game" title="SURVIVE, the game"></iframe>
+    <script>/* the game inside: asked for by this page's own date, so a new host page always brings a new game page with it. ?set=0 is the old test island, for both sides */
+    document.getElementById('game').src = 'survivor.html?' + (/[?&]set=0\b/.test(location.search) ? 'set=0&' : '') + 'fresh=' + (Date.parse(document.lastModified) || 0);</script>
   </section>
   <section id="mapwrap" aria-label="Map of the island">
     <div class="side">HOST VIEW &middot; what the host and production see</div>
