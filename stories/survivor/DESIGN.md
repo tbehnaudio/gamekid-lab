@@ -1724,8 +1724,10 @@ buttons that slide up a tool panel for that button."
   - **Do:** bring WHO (everyone, a tribe, one player) to WHERE (a named area of the set, their own camp, or a spot
     he taps), HOW (**cinematic**: the boat, the walk to marks, smooth; or **snap**: everyone is just there), one
     button. Then more functions: hold in place, release, back to camp, start Tribal Council, start a challenge,
-    send tree mail, play a cut scene, record.
+    play a cut scene, record.
   - **Timeline:** the order of the day, and each part can still be fired from there.
+  - **Tree mail is under Talk, not Run** (Tom: "tree mail probably should be under the talk area"). Talk holds
+    everything the host says: who it is for, a line said now, tree mail, and the calls.
   - On the test page only. *(Claude's check against what is built: the real game already has both moves. The
     gather walks and locks people and the boat cut is the cinematic one; setting a player down at a place is the
     snap. So this is a new front for things that exist, plus "anyone, anywhere", which is new.)*
@@ -1992,3 +1994,4 @@ buttons that slide up a tool panel for that button."
   timeline.** On the test page. Branch `tom/survivor-ui-lab-3`.
 - 2026-12-02: **Tom: Run is a set of functions.** Bring anyone anywhere, cinematic or snap; the timeline is the
   second view. On the test page. Branch `tom/survivor-ui-lab-4`.
+- 2026-12-02: **Tom: tree mail belongs under Talk.** Moved on the test page. Branch `tom/survivor-ui-lab-5`.
