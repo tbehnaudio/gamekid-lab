@@ -32,9 +32,8 @@
   body[data-ui="B"] #which, body[data-ui="C"] #which { top: 10px; } body[data-ui="B"] #note, body[data-ui="C"] #note { top: 46px; }
 
   .tool { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #e6e6ea; font-size: 10.5px; font-weight: 600; min-width: 50px; min-height: 50px; border-radius: 10px; }
-  .tool svg { width: 24px; height: 24px; fill: currentColor; image-rendering: pixelated; } .tool svg .acc { fill: #e8a020; }
-  .tool.on svg .acc { fill: #ffd76a; }
-  #barA .tool svg, #barC .tool svg, #railB .tool svg { width: 36px; height: 36px; } #barA .tool, #barC .tool { min-height: 62px; }
+  .tool .em { font-size: 24px; line-height: 1.1; height: 28px; display: block; } #sideC .tool .em { font-size: 19px; height: 22px; }
+  #barA .tool, #barC .tool { min-height: 58px; }
   .tool.on { color: #fff; background: var(--blue); }
   .tool.lit { color: #ffd76a; }
   .pill { background: rgba(28, 28, 30, .86); color: #fff; border-radius: 10px; padding: 6px 10px; font-size: 13px; font-weight: 600; white-space: nowrap; }
@@ -58,6 +57,23 @@
   .item i { width: 40px; height: 40px; border-radius: 8px; display: block; } .item.on { border-color: var(--blue); background: var(--blue-soft); }
   .chips { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none; } .chips::-webkit-scrollbar { display: none; }
   .chips button { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 5px 12px; font-size: 13px; white-space: nowrap; flex: none; } .chips button.on { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+  /* the day as a timeline (Tom: "can the timeline look less like an iPhone alarm clock view"): a bar for the whole day
+     with a needle at now, then the events on a line: done ones faded, the next one big, the later ones small */
+  .daybar { position: relative; height: 34px; margin: 6px 6px 2px; }
+  .daybar .track { position: absolute; left: 0; right: 0; top: 14px; height: 6px; border-radius: 3px; background: #d9d9de; overflow: hidden; } .daybar .track i { display: block; height: 100%; background: var(--green); }
+  .daybar .tick { position: absolute; top: 9px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--card); border: 3px solid #b9b9c4; } .daybar .tick.done { border-color: var(--green); background: var(--green); } .daybar .tick.next { border-color: var(--green); width: 20px; height: 20px; top: 7px; margin-left: -10px; }
+  .daybar .needle { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--red); } .daybar .needle::after { content: 'now'; position: absolute; top: -3px; left: 5px; font-size: 10px; font-weight: 700; color: var(--red); }
+  .ends { display: flex; justify-content: space-between; color: var(--soft); font-size: 11px; margin: 0 2px 8px; }
+  .line { position: relative; padding-left: 26px; } .line::before { content: ''; position: absolute; left: 9px; top: 6px; bottom: 6px; width: 2px; background: #cfcfd6; }
+  .stop { position: relative; padding: 5px 0; display: flex; align-items: center; gap: 10px; } .stop::before { content: ''; position: absolute; left: -22px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: var(--bg); border: 2px solid #b9b9c4; }
+  .stop.done { opacity: .5; } .stop.done::before { background: var(--green); border-color: var(--green); }
+  .stop .w { flex: 1; min-width: 0; } .stop .w b { font-weight: 600; } .stop .w small { color: var(--soft); font-size: 12px; margin-left: 6px; }
+  .stop .mini { border: 1.5px solid var(--green); color: var(--green); border-radius: 8px; padding: 3px 10px; font-size: 12px; font-weight: 700; }
+  .stop.next { background: var(--card); border-radius: 14px; padding: 12px; margin: 6px 0 6px -4px; display: block; box-shadow: 0 1px 6px rgba(0, 0, 0, .12); } .stop.next::before { left: -18px; width: 16px; height: 16px; margin-top: -8px; border: 3px solid var(--green); background: var(--card); }
+  .stop.next .up { color: var(--green); font-size: 11.5px; font-weight: 700; letter-spacing: .04em; } .stop.next .big { font-size: 19px; font-weight: 700; line-height: 1.2; } .stop.next .where { color: var(--soft); font-size: 13px; margin-bottom: 10px; }
+  .stop.next .go { display: block; width: 100%; padding: 11px; font-size: 15px; border-radius: 11px; }
+  .nowline { position: relative; margin: 2px 0 2px -26px; padding-left: 26px; color: var(--red); font-size: 11px; font-weight: 700; } .nowline::before { content: ''; position: absolute; left: 4px; top: 50%; width: 12px; height: 2px; background: var(--red); }
+  .hand { display: flex; gap: 8px; margin-top: 4px; } .hand button { flex: 1; background: var(--card); border-radius: 10px; padding: 9px 4px; font-size: 12.5px; font-weight: 600; }
   .say { display: flex; gap: 8px; } .say input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 9px; min-height: 38px; padding: 0 10px; font: inherit; background: var(--card); -webkit-user-select: text; user-select: text; }
   .strip { display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; padding: 2px 0 4px; scrollbar-width: none; overscroll-behavior: contain; } .strip::-webkit-scrollbar { display: none; }
   .ev { background: var(--card); border-radius: 12px; padding: 8px 10px; flex: none; width: 150px; display: flex; flex-direction: column; gap: 6px; } .ev .s { color: var(--soft); font-size: 12px; } .ev.now { box-shadow: inset 0 0 0 2px var(--green); }
@@ -164,23 +180,11 @@
   }
 
   /* ---------------- the tools: one list, laid out three ways ---------------- */
-  /* 8-BIT ICONS (Tom, 2026-12-02: "icons need to be cool 8 bit style"). Each is a 12 by 12 grid drawn here in code:
-     # is the icon's own colour, o is the gold accent, . is empty. Shown at exactly two screen dots to one grid dot. */
-  const PX = {
-    run:     ['............', '..##........', '..####......', '..#oo###....', '..#oooo###..', '..#oooooo##.', '..#oooooo##.', '..#oooo###..', '..#oo###....', '..####......', '..##........', '............'],
-    items:   ['............', '..########..', '.##########.', '.#oooooooo#.', '.##########.', '.#...##...#.', '.#...oo...#.', '.#...oo...#.', '.#........#.', '.#........#.', '.##########.', '............'],
-    players: ['............', '....####....', '...oooooo...', '...######...', '...######...', '....####....', '.....##.....', '..########..', '.##########.', '.##########.', '.##########.', '............'],
-    talk:    ['............', '.##########.', '.#........#.', '.#.oo.oo.o#.', '.#........#.', '.#.ooooo..#.', '.#........#.', '.##########.', '...###......', '...##.......', '...#........', '............'],
-    areas:   ['............', '.##.##.##.#.', '.#..........', '..........#.', '.#...oo...#.', '.#..oooo..#.', '.#...oo.....', '..........#.', '.#........#.', '.#.##.##.##.', '............', '............'],
-    gear:    ['............', '.....##.....', '..#.####.#..', '..########..', '.###....###.', '.##..oo..##.', '.##..oo..##.', '.###....###.', '..########..', '..#.####.#..', '.....##.....', '............'],
-    all:     ['............', '.####..####.', '.#........#.', '.#........#.', '.#...oo...#.', '.....oo.....', '.....oo.....', '.#...oo...#.', '.#........#.', '.#........#.', '.####..####.', '............'],
-    zin:     ['............', '............', '.....##.....', '.....##.....', '.....##.....', '..########..', '..########..', '.....##.....', '.....##.....', '.....##.....', '............', '............'],
-    zout:    ['............', '............', '............', '............', '............', '..########..', '..########..', '............', '............', '............', '............', '............'],
-    rec:     ['............', '...######...', '..########..', '.###....###.', '.##..oo..##.', '.##.oooo.##.', '.##.oooo.##.', '.##..oo..##.', '.###....###.', '..########..', '...######...', '............']
-  };
-  const I = id => { let r = ''; PX[id].forEach((row, y) => { let a = 0; while (a < 12) { const c = row[a]; let b = a + 1; while (b < 12 && row[b] === c) b++; if (c !== '.') r += '<rect x="' + a + '" y="' + y + '" width="' + (b - a) + '" height="1"' + (c === 'o' ? ' class="acc"' : '') + '/>'; a = b; } }); return '<svg viewBox="0 0 12 12" shape-rendering="crispEdges">' + r + '</svg>'; };
-  const TOOLS = { run: ['Run'], items: ['Items'], players: ['Players'], talk: ['Talk'], areas: ['Areas'], gear: ['Settings'], all: ['All'], zin: ['Zoom in'], zout: ['Zoom out'], rec: ['Record'] };
-  Object.keys(TOOLS).forEach(k => TOOLS[k].push(I(k)));
+  /* ICONS ARE EMOJI (Tom, 2026-12-02: "The 8bit icons are bad. Let's use emojis. Gear for gear." His picks:
+     gear, person, speech bubble, cart, map, clapper board). */
+  const TOOLS = { run: ['Run', '\uD83C\uDFAC'], items: ['Items', '\uD83D\uDED2'], players: ['Players', '\uD83D\uDC64'], talk: ['Talk', '\uD83D\uDCAC'], areas: ['Areas', '\uD83D\uDDFA\uFE0F'], gear: ['Settings', '\u2699\uFE0F'],
+    all: ['All', '\u2922'], zin: ['Zoom in', '\uFF0B'], zout: ['Zoom out', '\uFF0D'], rec: ['Record', '\u23FA\uFE0F'] };
+  Object.keys(TOOLS).forEach(k => { TOOLS[k][1] = '<span class="em">' + TOOLS[k][1] + '</span>'; });
   const PANELS = ['run', 'items', 'players', 'talk'];
   let tool = null, cat = 'Food';
   function btn(id) { const b = el('button', 'tool', TOOLS[id][1] + '<span>' + TOOLS[id][0] + '</span>'); b.type = 'button'; b.dataset.tool = id; b.setAttribute('aria-label', TOOLS[id][0]); return b; }
@@ -217,9 +221,24 @@
     const C = B.dataset.ui === 'C', box = $('#body'); box.innerHTML = ''; $('#ptitle').textContent = tool ? TOOLS[tool][0] : '';
     if (tool === 'run') {
       if (C) { const s = el('div', 'strip'); DAY.forEach(d => { const c = el('div', 'ev' + (d[4] ? ' now' : '')); c.appendChild(el('div', 't', '<b>' + d[1] + '</b>')); c.appendChild(el('div', 's', d[0] + ' &middot; ' + d[2])); const g = el('button', 'go small' + (d[3] ? ' done' : ''), d[3] ? 'Done' : 'GO LIVE'); g.type = 'button'; if (!d[3]) g.dataset.go = d[1]; c.appendChild(g); s.appendChild(c); }); box.appendChild(s); return; }
-      box.appendChild(el('h3', '', 'Today, Day 2')); const card = el('div', 'card');
-      DAY.forEach(d => { const r = el('div', 'row'); r.appendChild(el('div', 'time', d[0])); r.appendChild(el('div', 'grow', '<div class="t">' + d[1] + '</div><div class="s">' + d[2] + '</div>')); const g = el('button', 'go small' + (d[3] ? ' done' : ''), d[3] ? 'Done' : 'GO LIVE'); g.type = 'button'; if (!d[3]) g.dataset.go = d[1]; r.appendChild(g); card.appendChild(r); });
-      box.appendChild(card); box.appendChild(el('h3', '', 'By hand')); const c2 = el('div', 'card'); ['Gather everyone', 'Gather one tribe', 'Release them'].forEach(n => { const r = el('div', 'row'); r.appendChild(el('div', 'grow t', n)); const g = el('button', 'go small', 'GO'); g.type = 'button'; g.dataset.go = n; r.appendChild(g); c2.appendChild(r); }); box.appendChild(c2);
+      const T = t => { const p = t.split(':'); let h = +p[0]; if (h < 10) h += 12; return h * 60 + +p[1]; }, t0 = 600, t1 = 1320, now = 730, at = m => ((m - t0) / (t1 - t0) * 100).toFixed(1) + '%';
+      const bar = el('div', 'daybar'); bar.appendChild(el('div', 'track', '<i style="width:' + at(now) + '"></i>'));
+      DAY.forEach(d => { const k = el('span', 'tick' + (d[3] ? ' done' : d[4] ? ' next' : '')); k.style.left = at(T(d[0])); bar.appendChild(k); });
+      const nd = el('span', 'needle'); nd.style.left = at(now); bar.appendChild(nd); box.appendChild(bar);
+      box.appendChild(el('div', 'ends', '<span>10 am</span><span>Day 2</span><span>10 pm</span>'));
+      const line = el('div', 'line');
+      DAY.forEach(d => {
+        if (d[4]) {
+          line.appendChild(el('div', 'nowline', '12:10 pm'));
+          const s = el('div', 'stop next'); s.appendChild(el('div', 'up', 'UP NEXT \u00b7 in 20 min')); s.appendChild(el('div', 'big', d[1])); s.appendChild(el('div', 'where', d[0] + ' pm \u00b7 ' + d[2]));
+          const g = el('button', 'go', 'GO LIVE'); g.type = 'button'; g.dataset.go = d[1]; s.appendChild(g); line.appendChild(s); return;
+        }
+        const s = el('div', 'stop' + (d[3] ? ' done' : '')); s.appendChild(el('div', 'w', '<b>' + d[1] + '</b><small>' + d[0] + '</small>'));
+        if (!d[3]) { const g = el('button', 'mini', 'Go live'); g.type = 'button'; g.dataset.go = d[1]; s.appendChild(g); } else s.appendChild(el('small', '', 'done'));
+        line.appendChild(s);
+      });
+      box.appendChild(line);
+      box.appendChild(el('h3', '', 'By hand')); const h = el('div', 'hand'); ['Gather everyone', 'Gather a tribe', 'Release'].forEach(n => { const g = el('button', '', n); g.type = 'button'; g.dataset.go = n; h.appendChild(g); }); box.appendChild(h);
     } else if (tool === 'items') {
       const chips = el('div', 'chips'); Object.keys(CATS).forEach(k => { const b = el('button', k === cat ? 'on' : '', k); b.type = 'button'; b.addEventListener('click', () => { cat = k; render(); }); chips.appendChild(b); }); box.appendChild(chips);
       const g = el('div', C ? 'strip' : 'grid'); CATS[cat].forEach(q => { const b = el('button', 'item' + (armed && armed[0] === q[0] ? ' on' : ''), '<i style="background:' + q[1] + '"></i>' + q[0]); b.type = 'button'; if (C) b.style.width = '76px'; b.addEventListener('click', () => { armed = q; say('Now tap the map to place the ' + q[0].toLowerCase() + '.'); if (B.dataset.ui === 'A' || B.dataset.ui === 'B') openTool(null); else render(); }); g.appendChild(b); }); box.appendChild(g);
