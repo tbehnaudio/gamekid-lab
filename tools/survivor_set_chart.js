@@ -48,6 +48,46 @@ function country(k, cx, cy) {
   if (best !== 'j' && best !== 'a' && slope(k, bx, by) >= CRAG) return 'h';
   return best || '.';                                                   // the shoreline in the game runs a hair outside the picture's: open ground
 }
+/* 2b. SIMPLIFY (set_scale.json, cover): the picture is read dot by dot, which is truer than a game map wants. First
+   every square takes the commonest cover near it; then any patch too small to matter is folded into its surroundings.
+   Sand keeps its place (it is the shore). The numbers are OUR CALL and live in the scale file. */
+const SIMPLE = W.scale.cover || { smooth_squares: 0, min_patch_squares: 0 };
+let CTRY = land.map((row, cy) => row.map((k, cx) => k ? country(k, cx, cy) : null));
+const RAW = CTRY.map(r => r.slice());
+if (SIMPLE.smooth_squares > 0) {
+  const r = SIMPLE.smooth_squares, next = CTRY.map(q => q.slice());
+  for (let cy = 0; cy < CH; cy++) for (let cx = 0; cx < CW; cx++) {
+    const me = CTRY[cy][cx]; if (!me || me === 'a') continue;
+    const n = {}; let best = me, top = 0;
+    for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
+      if (i * i + j * j > r * r + 1) continue;
+      const c = CTRY[cy + j] && CTRY[cy + j][cx + i]; if (!c || c === 'a' || land[cy + j][cx + i] !== land[cy][cx]) continue;
+      n[c] = (n[c] || 0) + (i || j ? 1 : 1.5); if (n[c] > top) { top = n[c]; best = c; }
+    }
+    next[cy][cx] = best;
+  }
+  CTRY = next;
+}
+if (SIMPLE.min_patch_squares > 0) {
+  for (let pass = 0; pass < 4; pass++) {
+    const seen = CTRY.map(q => q.map(() => false)); let folded = 0;
+    for (let cy = 0; cy < CH; cy++) for (let cx = 0; cx < CW; cx++) {
+      const me = CTRY[cy][cx]; if (!me || me === 'a' || seen[cy][cx]) continue;
+      const patch = [[cx, cy]], round = {}; seen[cy][cx] = true;
+      for (let q = 0; q < patch.length; q++) {
+        const [x, y] = patch[q];
+        for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const c = CTRY[y + j] && CTRY[y + j][x + i]; if (!c) continue;
+          if (c === me && land[y + j][x + i] === land[cy][cx]) { if (!seen[y + j][x + i]) { seen[y + j][x + i] = true; patch.push([x + i, y + j]); } }
+          else if (c !== 'a') round[c] = (round[c] || 0) + 1;
+        }
+      }
+      const to = Object.keys(round).sort((p, q) => round[q] - round[p])[0];
+      if (patch.length < SIMPLE.min_patch_squares && to) { patch.forEach(([x, y]) => { CTRY[y][x] = to; }); folded++; }
+    }
+    if (!folded) break;
+  }
+}
 /* 3. the zones: the smallest one a square sits in names it and sets its ground */
 /* A zone gives a square its NAME. It does not repaint the ground (Tom, 2026-12-01: the blocked-out fills read as
    nonsense on the map, and a camp painted as one big block of lawn was the worst of them). The sets themselves are not
@@ -70,7 +110,7 @@ const chart = [], zone = [];
 for (let cy = 0; cy < CH; cy++) {
   let row = '', zr = '';
   for (let cx = 0; cx < CW; cx++) {
-    const [x, y] = mid(cx, cy), k = land[cy][cx]; let c = k ? country(k, cx, cy) : '~', zc = '-';
+    const [x, y] = mid(cx, cy), k = land[cy][cx]; let c = k ? CTRY[cy][cx] : '~', zc = '-';
     for (const z of zs) {
       if (x < z.b[0] || y < z.b[1] || x > z.b[2] || y > z.b[3] || !inside(z.shape, x, y)) continue;
       zc = codeOf[z.id];

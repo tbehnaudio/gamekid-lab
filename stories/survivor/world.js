@@ -140,7 +140,7 @@
      "use the topography and the zoning of the types of plants"). Trees stand where the picture shows trees, and
      open grass is open. The only dice left decide WHICH tile inside a wood holds a trunk.
        j forest: dry forest and thicket. Thin at its edge, close inside, always with a way through on foot.
-       c scrub: bushes and a few trees with grass between.     d green grass.     o dry grass (talasiga): reeds.
+       c scrub: bushes and a few casuarinas with grass between.     d green grass.     o dry grass (talasiga): reeds.
        h bare rock: worn ground and boulders.                  . open lowland: grass.
      Along the back of a beach the trees are coconut palms and pandanus (the coastal strand). */
   const woody = (cx, cy) => { const c = sq(cx, cy); return c === 'j' ? 1 : c === 'c' ? 0.4 : 0; };
@@ -155,7 +155,7 @@
       if (h < tree + 0.055) return 'b';
       return 'g';
     }
-    if (b === 'c') return h < 0.045 ? (strand ? 'P' : 't') : h < 0.13 ? 'b' : h < 0.2 ? 'G' : 'g';
+    if (b === 'c') return h < 0.045 ? (strand ? 'P' : 'N') : h < 0.13 ? 'b' : h < 0.2 ? 'G' : 'g';      // the tree of burnt, broken country is the casuarina (SET_RESEARCH.md, 16)
     if (b === 'o') return 'G';
     if (b === 'h') return h < 0.2 ? 'r' : h < 0.26 ? 'G' : 'p';
     return 'g';

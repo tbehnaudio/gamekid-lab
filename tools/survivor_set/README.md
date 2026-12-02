@@ -23,6 +23,7 @@ tools/survivor_set/rebuild_game.sh
 |---|---|---|---|
 | 4 | `python3 trails.py` | the list inside it | `stories/survivor/set_trails.json` (real trails: base truth) |
 | 4b | `python3 cover.py <folder of the satellite pictures>` | the six Esri pictures (NOT in the repo: Tom's set archive), `set_outlines.json` | `stories/survivor/set_cover.json` (what grows where: base truth). The chart (step 6) reads it. |
+| 4c | `python3 cover_study.py <folder>` | the base truth | full-size study maps and `study.json` (for the set archive, not the repo) |
 | 5 | `python3 build_game.py` | the base truth in `stories/survivor/`, `set_scale.json`, `set_handmade.json` | `stories/survivor/set_game.json` (the game world), and runs the checks |
 | 6 | `node ../survivor_set_chart.js` | `set_game.json`, `set_cover.json`, `set_heights.json` | `stories/survivor/set_chart.js` (top-down, `survivor.html?set=1`) |
 | 7 | `python3 iso_patch.py` | `set_game.json` (through `build_game.py`) | `stories/survivor/iso/iso_patch.js` (the isometric test) |

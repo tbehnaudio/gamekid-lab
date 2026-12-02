@@ -471,6 +471,18 @@ placement and topography."
 - **One source:** the cover is defined once, in `set_cover.json`. What the plants are, the sources and how far to
   trust the reading: `SET_RESEARCH.md`, section 16.
 
+**A level of simplifying (Tom, 2026-12-01: "can you do a level of simplifying?").** The picture is read dot by
+dot, which is truer than a game map wants. So the game's copy is cleaned: each square takes the commonest cover
+within two squares of it, and any wood, clearing or rock patch under 36 squares is folded into what surrounds it.
+Both numbers are in `set_scale.json` under `cover` (0 and 0 gives the raw reading back). The base truth is not
+touched. The tree in scrub is now the casuarina, because broken dry forest becomes casuarina savanna
+(`SET_RESEARCH.md`, 16).
+
+**The study at full size (Tom: "also for the study to the full size island").** `tools/survivor_set/cover_study.py`
+draws each island at real size (1 tile = 1 metre) from the base truth: cover, height lines every 20 m, real trails,
+hectares of each cover and how it sits on the slope. The maps are in the set archive (`cover/`). What it found is in
+`SET_RESEARCH.md`, section 16.
+
 **Not done:** hills are still not drawn as height in top-down (the proposal below is still only a proposal). The
 isometric test does not read the cover yet. The camp clearings and the sets are still not drawn. The pictures the
 cover is read from are not in the repo (they are Esri's); they are in the set archive on Tom's Mac.
@@ -1466,3 +1478,6 @@ works as a piece by itself.
   island now comes from `set_cover.json`, read off satellite pictures; rock faces from the height data. No plants
   are sprinkled by chance; camps no longer repaint their ground. See "The ground is the real ground" and
   `SET_RESEARCH.md` section 16. Branch `tom/survivor-map-fix`.
+- 2026-12-01: **Tom: a level of simplifying, a deeper research pass, and the study at full size.** The game's cover
+  is smoothed and small patches folded away (numbers in `set_scale.json`, `cover`); scrub trees are casuarinas;
+  full-size study maps are in the set archive. Branch `tom/survivor-map-fix`.

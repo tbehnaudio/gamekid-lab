@@ -787,6 +787,55 @@ southern ground; Monu and Monuriki are mostly wooded with bare rock on the heigh
   in different light. So "scrub" on one island is not exactly "scrub" on another.
 - No ground survey, no vegetation map from the National Trust of Fiji (one exists for Monuriki; we have not seen it).
 
+### Second pass, deeper (2026-12-01, later)
+Island by island, what the papers and the people who work there say:
+- **Monu** (67 ha, nobody lives there): fire and goats have pushed the forest back to **steep slopes on volcanic
+  rock at the base of the island**. The UCLA team surveyed a 5 ha piece at 40 m: 19 kinds of tree, only two found
+  nowhere but Fiji. Goats eat the undergrowth, so little grows back. (Gillespie, UCLA.)
+- **Monuriki** (40.4 ha, peak 177 to 178 m in the south-east): rough ground, with escarpments, cliff faces and
+  ridges. A 2012 plant survey found six kinds of cover and names three, most common first: dry forest and
+  woodland; **casuarina woodland and savanna**; coastal lowland and shore forest. About 121 kinds of plant, 95
+  native. Coconut groves fringe the beaches (broken by Cyclone Winston, 2016). The big shearwater colony is in the
+  soft ground behind the south-west beach. The lower forest is behind Rogua Beach; the slopes above hold more kinds
+  of dry forest tree. Named trees: vao (*Neisosperma*), hibiscus, *Diospyros*, vesi wai (*Pongamia*), false
+  sandalwood (*Vavaea*). (National Trust of Fiji / CEPF 2013; Fisher et al. 2019; Iguana Foundation 2024.)
+- **Broken dry forest turns into casuarina savanna**: a lightly wooded grassland on worn soil, with casuarina the
+  main tree. (WWF ecoregion.) So the tree drawn in our scrub is the casuarina, not a forest tree.
+- **Where forest survives, in general**: steep slopes, rocky gullies and ground fire cannot reach. Elsewhere
+  grassland and the introduced Leucaena. (Gillespie, on Naviti and Vatia.)
+- **Mana**: highest point 70 m; the resort describes "rolling soft grass hills". About 300 acres (121 ha): our
+  shoreline gives 122 ha.
+- **Yanuya** (peak 104 m) and **Tavua**: each has a fishing village. In 2024 the villages began planting vesi and
+  teak on the foothills. So new young woods there will not show in our picture yet. (Tokoriki resort, 2024.)
+- **All of them** carry "dry littoral forest" by the Mamanuca Environment Society's list.
+- Still not seen: Keppel 2004, the plant report on Monuriki, and the 2013 Monuriki plant map. Those would name
+  what stands where; we only know the kinds.
+
+### The full-size study (does our reading agree with the papers?)
+`tools/survivor_set/cover_study.py` lays our cover over the real heights, at real size (1 tile = 1 m). The maps
+and `study.json` are in the set archive (`cover/`).
+
+| Island | Land | Steeper than 25 degrees | Forest on the steep ground | Forest on the gentle ground |
+|---|---|---|---|---|
+| Monuriki | 42.0 ha | 69% | 49% | 8% |
+| Monu | 73.1 ha | 53% | 47% | 14% |
+| Tavua | 188.5 ha | 24% | 35% | 33% |
+| Yanuya | 95.4 ha | 24% | 32% | 17% |
+| Yadua | 12.6 ha | 30% | 16% | 4% |
+| Mana | 122.2 ha | 3% | 14% | 24% |
+
+- **It agrees for the steep, empty islands.** On Monu and Monuriki forest is three to six times as common on steep
+  ground as on gentle ground: just what Gillespie says of Monu.
+- **Tavua and Mana do not show it**, and should not be expected to: people live there, and the woods on the flat
+  are village and resort trees.
+- **A warning:** a steep slope is also a shaded slope, and shade reads as forest. Some of that agreement is the
+  picture's own bias. It cannot be told apart without a second picture taken in different light.
+- **Areas:** Monuriki 42.0 ha against 40.4 published; Monu 73.1 against 67; Mana 122 against the resort's 121.
+  Wikipedia's areas for Mana (175 ha) and Yanuya (165 ha) do not match our shorelines or the resort's figure; we
+  keep our shorelines.
+- **Peaks:** Monu's top is 197 m in our height data; one map site gives 162 m for the island (it may be the height
+  at its label, not the top). Not settled.
+
 ### The slope
 Bare rock faces come from the height data (`set_heights.json`): open ground steeper than 33 degrees is drawn as
 rock. The hills themselves are still not drawn as height in the top-down game (see DESIGN.md, "Hills in top-down").
@@ -838,3 +887,7 @@ rock. The hills themselves are still not drawn as height in the top-down game (s
 - International Iguana Foundation, 2023-24 Fijian Crested Iguana Report (read 2026-12-01)
 - Wikipedia, "Monuriki" (read 2026-12-01)
 - Esri World Imagery (satellite pictures of all six islands, looked at 2026-12-01): the plant cover in set_cover.json is our own reading of them
+- National Trust of Fiji, "Restoring the Native Vegetation of Monuriki Island", CEPF final report, 2013 (read 2026-12-01)
+- Mamanuca Environment Society, "Forest Ecosystems" (mesfiji.org, read 2026-12-01)
+- Tokoriki Island Resort, "Yanuya Food Forest and Island Reforestation Project", 2024 (read 2026-12-01)
+- Wikipedia: "Yanuya", "Monu Island", "Mana Island (Fiji)" (read 2026-12-01); Mapcarta, "Monu Island" (read 2026-12-01)
