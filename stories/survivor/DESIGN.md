@@ -1806,9 +1806,13 @@ to be present and do a simultaneous action."
     later). A benched player does not count toward a head count, so the tribe can build without them.
 **This is not the challenge sit-out** (Tom: "benching is normal for challenges but that's different entirely.
     That's in the context of that one challenge only. Totally unrelated."). Sitting out one challenge is ordinary
-    play and has nothing to do with head counts. *(Claude's suggestion: call the challenge one "sit out" and this
-    one "on leave", so the two words never get mixed up. Still open for Tom: while a player is on leave, do they
-    count in the tribe's food average, and can they be voted out?)* So the host needs a control for it:
+    play and has nothing to do with head counts. **The words, agreed by Tom:** the challenge one is **"sit out"**; this one is **"on leave"**.
+  - **On leave, the rules (Tom, 2026-12-02: "You have all the answers right."):** host only. A player on leave does
+    not count toward a head count, does not count in the tribe's food average, and cannot be voted out.
+  - **BUILT 2026-12-02 (host page):** "Put on leave" and "Back from leave" on the player card; an "On leave" tag on
+    the card and in the Players list; a player on leave is not brought to any gathering, so at Tribal Council
+    they neither vote nor can be voted for; they stop wandering; it is kept with the season. **Not built** (because
+    the things themselves are not built): leaving them out of a head count and out of the food average. So the host needs a control for it:
     let this tribe build without a named player.
   - **Later, maybe:** a giant log needs 2, a giant rock needs 3.
   - **Players need a reason to want them** (Tom, 2026-12-02: "We need to give players a reason to want to chase
@@ -2119,3 +2123,6 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   extenuating circumstances. Not built.
 - 2026-12-02: **Tom: a player can be benched for a while; a benched player does not count** toward head counts.
   Dropping stays as it is. Not built.
+- 2026-12-02: **"On leave" (the host's, for real life) and "sit out" (one challenge) are the two words.** On
+  leave: no head count, no food average, no vote against them. The switch is built on the host's player card.
+  Branch `tom/survivor-on-leave`.
