@@ -171,7 +171,8 @@
   if (chan) {
     chan.onmessage = e => {
       const d = e.data || {};
-      if (d.t === 'pos') hear(d);
+      if (d.t === 'pos' && d.who === 'HOST') hearHost(d);
+      else if (d.t === 'pos') hear(d);
       else if (d.t === 'voted') { if (tc && tc.at === d.by) { castVote(d.by, d.for, d.ink); hostCmd({ cmd: 'walk', path: tc.back, face: 'up' }); } }   // the player on this device has written a name in the booth
       else if (d.t === 'crew') { const sea = crew.season; crew = (d.crew && Array.isArray(d.crew.things)) ? d.crew : read(); if (sea) crew.season = sea; if (!(tab === 'cast' && !sea.begun)) renderPanel(); renderCard(); }   // the season is the host's: the game never changes it
     };
@@ -199,42 +200,76 @@
     if (w) { const back = p.trail.pop(); if (back) { p.x = back[1]; p.y = back[2]; } p.last = null; }   // (there are no doors on the set)
     p.wait = Math.random() < 0.7 ? 0 : 40 + Math.random() * 160;
   }
-  /* ROAM (Tom, 2026-12-02): "a roam mode for the host view where they get dropped into the map live ... Host can choose to drop
-     his personal sprite into the game visible to all ... a 'reframe' function to put him zoomed in on his player. Or a center
-     function so he can walk the player around as zoomed in or out as he likes." With the Roam switch on, a tap puts his sprite
-     there (far away: placed; close by: he walks). With Centre on, pressing and holding steers him toward the finger. The host
-     tools all stay as they are. Picking things up and eating as the host is NOT built. */
-  let roam = false, roamer = null, roamTo = null, steer = null;
-  const roamOk = (x, y) => { const t = tileOf('world', x, y), c = t == null ? null : thingAt('world', x, y); return t != null && !solid(t) && !(c && c.kind !== 'spot'); };
+  /* ROAM, AND THE HOST'S BODY (Tom, 2026-12-02).
+     Roam: "a roam mode for the host view where they get dropped into the map live ... a 'reframe' function ... Or a center
+     function so he can walk the player around as zoomed in or out as he likes."
+     One game: "The host should be able to play the whole game flawless with no patches or bugs or workaround. The raw game in
+     pure form. Contestants only get the limited console view." and "one game. One server one map one host. The host is the
+     main player."
+     So the host's sprite is NOT acted out on this page. It is a real player in a real copy of the game (survivor.html?host=1,
+     run out of sight in #hostgame). This page is that game's camera and controls: a tap sets the real hero down or walks him,
+     press and hold steers him, Use presses the game's own {A}, and whatever the game shows that needs an answer (words, a
+     menu, a panel) comes up in a small window of the game's own screen. Nothing the game can do is copied here. */
+  let lastHostCast = '';
+  let roam = false, roamer = null, roamTo = null, steer = null, HG = null, bodyUp = false, bodyWait = null, lastSay = '', stuck = 0, lastAt = -1;
   const centred = () => !!(roamer && follow === roamer.who);
+  const bodyAt = () => { const r = HG && HG.map && HG.map.world, P = HG && HG.player; return r && P ? { x: r.x0 + P.tx + (P.moving ? P.mx : 0), y: r.y0 + P.ty + (P.moving ? P.my : 0) } : null; };   // the tile he is stepping onto counts, so he never walks one too far
+  const bodyFree = () => !!(HG && HG.state && HG.state.scene === 'world' && !HG.busy && !HG.dlg && HG.map && HG.map.world);
+  function bootBody(then) {                                      // start the host's own copy of the game, and get it past its title screen
+    if (bodyUp) return then(); if (bodyWait) { bodyWait.push(then); return; } bodyWait = [then]; say('Stepping into the game...');
+    const f = document.createElement('iframe'); f.id = 'hostgame'; f.title = 'The host, in the game'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+    f.src = 'survivor.html?host=1&fresh=' + (Date.parse(document.lastModified) || 0); document.body.appendChild(f);
+    let n = 0; const t = setInterval(() => {
+      try { HG = f.contentWindow.G || null; } catch (e) { HG = null; }
+      if (++n > 400) { clearInterval(t); bodyWait = null; return say('The host could not step into the game. Try Roam again.'); }
+      if (!HG || !HG.input || !HG.state || !HG.ISLAND) return;
+      if (bodyFree()) { clearInterval(t); bodyUp = true; const w = bodyWait; bodyWait = null; w.forEach(g => g()); return; }
+      if (n % 2) HG.input.press('map:boot', 'a'); else HG.input.release('map:boot');   // through the title, as a player presses {A}
+    }, 150);
+  }
+  function hush() { if (HG && HG.input) ['left', 'right', 'up', 'down', 'run', 'a', 'b', 'boot'].forEach(k => HG.input.release('map:' + k)); }
   function roamDrop(x, y) {
-    if (!roamer) roamer = { who: 'HOST (you)', host: true, roam: true, style: G.STYLES.host, map: 'world', x, y, dir: 'down', seen: true, hold: true, trail: [], has: [] };
-    roamer.x = x; roamer.y = y; roamer.trail = []; if (!people.includes(roamer)) people.push(roamer); snap(roamer); roamTo = null; lastCast = '';
+    bootBody(() => {
+      if (!bodyFree()) return say('The game is busy. Answer it first.');
+      HG.ISLAND.go({ x, y }, 'YOU ARE IN THE GAME'); const at = bodyAt(); if (!at) return;
+      const first = !roamer; if (!roamer) roamer = { who: 'HOST (you)', host: true, roam: true, style: G.STYLES.host, map: 'world', x: at.x, y: at.y, dir: 'down', seen: true, hold: true, trail: [], has: [] };
+      roamer.x = at.x; roamer.y = at.y; roamer.trail = []; if (!people.includes(roamer)) people.push(roamer); snap(roamer); roamTo = null; lastCast = '';
+      if (at.x !== x || at.y !== y) say('He cannot stand there. Tap open ground.'); else say(first ? 'You are in the game. Players can see you.' : 'Placed.'); renderChips();
+    });
   }
-  function roamOut() { const i = people.indexOf(roamer); if (i >= 0) people.splice(i, 1); if (roamer && follow === roamer.who) follow = null; roamer = null; roamTo = steer = null; lastCast = ''; renderChips(); say('Your sprite is out of the game.'); }
+  function roamOut() { hush(); const i = people.indexOf(roamer); if (i >= 0) people.splice(i, 1); if (roamer && follow === roamer.who) follow = null; roamer = null; roamTo = steer = null; lastCast = ''; const f = $('#hostgame'); if (f) f.remove(); HG = null; bodyUp = false; $('#hostcon').hidden = true; renderChips(); say('Your sprite is out of the game.'); }
   function roamTap(r) {
-    if (!r) return say('Tap on the island.');
-    if (!roamOk(r.x, r.y)) return say('He cannot stand there. Tap open ground.');
-    if (!roamer || Math.max(Math.abs(r.x - roamer.x), Math.abs(r.y - roamer.y)) > 40) { const first = !roamer; roamDrop(r.x, r.y); renderChips(); return say(first ? 'You are in the game. Players can see you.' : 'Placed.'); }
-    roamTo = { x: r.x, y: r.y };
+    if (!r) return say('Tap on the map.');
+    if (!roamer || Math.max(Math.abs(r.x - roamer.x), Math.abs(r.y - roamer.y)) > 40) return roamDrop(r.x, r.y);
+    roamTo = { x: r.x, y: r.y }; stuck = 0;
   }
-  function roamStep(p) {
-    if (p.moving) return; const t = steer || roamTo; if (!t) return;
-    const dx = Math.sign(t.x - p.x), dy = Math.sign(t.y - p.y); if (!dx && !dy) { roamTo = null; return; }
-    const far = Math.max(Math.abs(t.x - p.x), Math.abs(t.y - p.y)) > 6;
-    for (const q of [[dx, dy], [dx, 0], [0, dy]]) {
-      if (!q[0] && !q[1]) continue; const nx = p.x + q[0], ny = p.y + q[1];
-      if (!roamOk(nx, ny) || (q[0] && q[1] && !(roamOk(nx, p.y) && roamOk(p.x, ny)))) continue;
-      p.trail.push([p.map, p.x, p.y]); if (p.trail.length > 14) p.trail.shift();
-      p.x = nx; p.y = ny; p.dir = q[0] < 0 ? 'left' : q[0] > 0 ? 'right' : q[1] < 0 ? 'up' : 'down'; p.pace = far ? 3 : 2; return;
-    }
-    roamTo = null;                                               // blocked: he stops. No route is found for him (the game must not solve the island)
+  function hearHost(d) {                                        // the host's own game says where its hero is
+    if (!roamer || !d.world) return; const p = roamer;
+    if (p.x !== d.world.x || p.y !== d.world.y) { p.trail.push([p.map, p.x, p.y]); if (p.trail.length > 14) p.trail.shift(); }
+    const jump = Math.max(Math.abs(p.x - d.world.x), Math.abs(p.y - d.world.y)) > 3; p.x = d.world.x; p.y = d.world.y; p.dir = d.dir || p.dir; p.pace = d.pace || 2; if (jump) { p.trail = []; snap(p); }
   }
+  function driveBody() {                                        // every tick: steer the real hero toward where the host points, and pass on what the game says
+    if (!HG || !bodyUp) return;
+    const con = $('#hostcon'), ask = !bodyFree();
+    if (con.hidden !== !ask) { con.hidden = !ask; if (ask) { hush(); roamTo = steer = null; } }
+    if (ask) { const c = $('#hostscreen'), x = c.getContext('2d'); x.imageSmoothingEnabled = false; try { x.drawImage(HG.cv, 0, 0, c.width, c.height); } catch (e) { /* not ready */ } return; }
+    const t = HG.toastUI && HG.toastUI.t > 0 ? HG.toastUI.text : ''; if (t && t !== lastSay) say(t.charAt(0) + t.slice(1).toLowerCase()); lastSay = t;
+    const at = bodyAt(), to = steer || roamTo; if (!at || !roamer) return hush();
+    if (!to) return hush();
+    const dx = Math.sign(to.x - at.x), dy = Math.sign(to.y - at.y), far = Math.max(Math.abs(to.x - at.x), Math.abs(to.y - at.y));
+    if (!far) { roamTo = null; return hush(); }
+    const key = at.x * 65536 + at.y; if (key === lastAt && !HG.player.moving) { if (++stuck > 45) { roamTo = null; stuck = 0; return hush(); } } else stuck = 0; lastAt = key;   // something is in his way: he stops, by the game's own rules
+    [['left', dx < 0], ['right', dx > 0], ['up', dy < 0], ['down', dy > 0]].forEach(q => { if (q[1]) HG.input.press('map:' + q[0], q[0]); else HG.input.release('map:' + q[0]); });
+    if (far > 6) HG.input.press('map:run', 'b'); else HG.input.release('map:run');
+  }
+  $('#hostcon').addEventListener('click', e => { const b = e.target.closest('[data-k]'); bodyKey(b ? b.getAttribute('data-k') : 'a'); });
+  const bodyKey = k => { if (!HG) return; HG.input.press('map:' + k, k); setTimeout(() => { if (HG) HG.input.release('map:' + k); }, 110); };
+  function roamUse() { if (!bodyUp) return; hush(); roamTo = null; bodyKey('a'); }   // the game's own {A}, on whatever its hero faces
   function movePeople() {
     if (roamer && !people.includes(roamer)) people.push(roamer);  // a new season rebuilds the list: he stays in
+    driveBody();
     people.forEach(p => {
       if (!p.seen) return;
-      if (p.roam) roamStep(p);
       if (!p.real && !p.hold && !onLeave(p)) wander(p);
       const q = wpx(p.map, p.x, p.y), dx = q[0] - p.px, dy = q[1] - p.py, d = Math.hypot(dx, dy);
       if (d > 40) { snap(p); return; }
@@ -320,6 +355,7 @@
     if (!chan || !SEA || !crew.season.begun) { if (lastCast && chan) { lastCast = ''; chan.postMessage({ t: 'cast', list: [] }); } return; }
     const list = people.filter(p => !p.real && p.seen && !p.away && p.map === 'world').map(p => p.host ? { id: p.roam ? 'hostroam' : 'host', host: true, x: p.x, y: p.y, dir: p.dir } : { id: p.cast.id, name: p.who, tribe: p.tribe.name, look: p.cast.look, buff: p.tribe.color, x: p.x, y: p.y, dir: p.dir });
     const ev = eventNow(), challenge = !!(ev && CHALLENGE.includes(ev.kind) && run().step > 0);     // a challenge is running: the game stops finding the way for the player
+    if (bodyUp) { const hl = people.filter(p => !p.roam && p.seen && !p.away && p.map === 'world' && (p.cast || p.host)).map(p => p.host ? { id: 'host', host: true, x: p.x, y: p.y, dir: p.dir } : { id: p.cast.id, name: p.who, tribe: p.tribe.name, look: p.cast.look, buff: p.tribe.color, x: p.x, y: p.y, dir: p.dir }), hk = JSON.stringify(hl) + challenge; if (hk !== lastHostCast || !(tick % 120)) { lastHostCast = hk; chan.postMessage({ t: 'cast', to: 'host', challenge, list: hl }); } }   // the host's own game sees everyone, the player on this device too
     const key = JSON.stringify(list) + challenge; if (key === lastCast && tick % 120) return; lastCast = key; chan.postMessage({ t: 'cast', list, challenge });
   }
   /* RECORD. The player's game screen on this device, as a video. No sound, and not the calls: see DESIGN.md. */
@@ -584,22 +620,6 @@
       add(side, 'roamout', '\u2716\uFE0F', 'Out', roamOut);
     }
   }
-  /* THE HOST'S HANDS ON THE MAP (Tom, 2026-12-02: "the map should be able to do it all"). Use works on what his sprite stands
-     next to, the thing he faces first: a hiding place gives up what is in it, a palm gives a coconut, bamboo gives a cane.
-     What he gathers is listed for him. Eating is not built for anyone yet. */
-  const hostPack = {};
-  function roamUse() {
-    const p = roamer; if (!p) return; const D = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }, order = [D[p.dir] || D.down].concat([[0, -1], [0, 1], [-1, 0], [1, 0]]);
-    const got = (id, word) => { hostPack[id] = (hostPack[id] || 0) + 1; say(word + ' You carry: ' + HOLDS.concat([['bamboo', 'Bamboo']]).filter(q => q[0] && hostPack[q[0]]).map(q => q[1] + ' \u00d7' + hostPack[q[0]]).join(', ') + '.'); };
-    for (const d of order) {
-      const x = p.x + d[0], y = p.y + d[1], c = thingAt('world', x, y), t = tileOf('world', x, y);
-      if (c && c.holds && !c.found) { c.found = 'HOST'; save(); renderPanel(); return got(c.holds.type, cap(holdName(c.holds)) + ' found in the ' + kindName(c.kind) + '.'); }
-      if (c && c.kind !== 'spot') return say('Nothing in that ' + kindName(c.kind) + '.');
-      if (t === 'P' || t === 'Pg') return got('coconut', 'A coconut.');
-      if (t === 'm') return got('bamboo', 'A bamboo cane.');
-    }
-    say('Nothing to use here. Stand next to a palm, bamboo or a hiding place.');
-  }
   function showSpot(map, x, y) { const q = wpx(map, x, y); flyTo(q[0] + 8, q[1] + 8, closeUp()); }
   const closeUp = () => Math.max(view.s, 2);
 
@@ -608,7 +628,7 @@
     try { cv.setPointerCapture(e.pointerId); } catch (x) { /* fine */ }
     pts.set(e.pointerId, { x: e.offsetX, y: e.offsetY }); fly = null;
     if (pts.size === 1) travel = 0;
-    if (pts.size === 1 && roam && centred()) steer = spotOf(e.offsetX, e.offsetY);   // roaming with Centre on: press and hold, and he comes toward the finger
+    if (pts.size === 1 && roam && centred()) { steer = spotOf(e.offsetX, e.offsetY); stuck = 0; }   // roaming with Centre on: press and hold, and he comes toward the finger
     if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s: view.s }; travel = 99; }
   });
   cv.addEventListener('pointermove', e => {
@@ -1354,7 +1374,7 @@
     if (sel.who) {
       const p = person(sel.who);
       card.appendChild(make('h3', '', esc(sel.mat ? p.who + '’s sleeping mat' : p.who)));
-      card.appendChild(make('p', '', esc(sel.mat ? p.who + ' wakes here when they come back to the game.' : (p.real ? (live() ? 'The real player, live. ' : 'The real player. The game has not started. ') : (p.host ? (p.roam ? 'Your own sprite. Players can see it. ' : 'The host. ') : 'A pretend player. ')) + (p.map === 'world' ? 'Out on the big island.' : 'In the ' + room(p.map).name.toLowerCase() + '.'))));
+      card.appendChild(make('p', '', esc(sel.mat ? p.who + ' wakes here when they come back to the game.' : (p.real ? (live() ? 'The real player, live. ' : 'The real player. The game has not started. ') : (p.host ? (p.roam ? 'Your own sprite, in the real game. Players can see it. ' + (HG && HG.packInside ? 'Backpack: ' + HG.packInside().replace(/\n+/g, ', ') + ' ' : '') : 'The host. ') : 'A pretend player. ')) + (p.map === 'world' ? 'Out on the big island.' : 'In the ' + room(p.map).name.toLowerCase() + '.'))));
       return;
     }
     let c = sel.thing ? thing(sel.thing) : thingAt(sel.spot[0], sel.spot[1], sel.spot[2]);
@@ -1404,6 +1424,6 @@
   const frame = $('#game');
   let ready = false; try { ready = !!(frame.contentWindow && frame.contentWindow.G && frame.contentDocument.readyState === 'complete' && frame.contentWindow.G.boot); } catch (e) { ready = false; }
   if (ready) start(); else frame.addEventListener('load', start);
-  window.CREWVIEW = { get roamer() { return roamer; }, liveBoth() { liveView = 'both'; renderPanel(); }, get crew() { return crew; }, get mode() { return mode; }, view, people, tap, wpx, layers, person, tileOf, setMode };   // for tests
+  window.CREWVIEW = { get roamer() { return roamer; }, get body() { return HG; }, liveBoth() { liveView = 'both'; renderPanel(); }, get crew() { return crew; }, get mode() { return mode; }, view, people, tap, wpx, layers, person, tileOf, setMode };   // for tests
   requestAnimationFrame(draw);
 })();

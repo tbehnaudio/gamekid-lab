@@ -1840,7 +1840,28 @@ pure form. Contestants only get the limited console view."
 - **The host's map is the real game, seen from above and zoomable.** Whatever a contestant can do, the host can do
   from his map, by the same rules, not by a second copy of them.
 - **Contestants get the console only:** the small screen, the mini map, no zoom.
-- *(Claude's honest note.)* The "Use" button built the same morning is the kind of patch this rule forbids: it
+- **Tom, when asked whether to build it that way:** "Yes one game. One server one map one host. The host is the
+  main player if you recall. It's his game. The castaways are his. They view the game and interact in the limited
+  way we allow with their limited console view. The host is all powerful and controls the game from his tower."
+- **BUILT 2026-12-02 (Survivor files only, no `src/` change): the host's body is the real game.**
+  - With Roam on, the first tap starts a copy of the real game out of sight (`survivor.html?host=1`) and sets its
+    hero, the host, down where he tapped. From then on the sprite on the map IS that hero: the map only shows
+    where the game says he is.
+  - A tap close by, or press and hold with Centre on, pushes the game's own direction buttons. He walks, runs,
+    stops at things and takes boats by the game's rules.
+  - **Use** presses the game's own {A} on whatever he faces. Three shakes of a palm, the coconut falls, he picks
+    it up: all of it the game's, none of it copied. The copied version from earlier the same morning is deleted.
+  - When the game needs an answer (words, a menu, a panel), its own screen comes up small on the map with its own
+    buttons: up, down, B, A.
+  - What the game says in passing ("Coconut +1") is shown as a line on the map.
+  - The host's game keeps its own save, wears the host's look, and sees every castaway. Castaways see him.
+  - A real bug in the game was found and fixed on the way: palms and screw pines standing on grass could not be
+    used at all, by anyone.
+- **Limits, plainly.** There is no real server yet, so "one game" is still two copies on one device that agree
+  about people and about what the host has hidden, but not about loose things: a coconut the host shakes down
+  lies in his copy, not in a castaway's. That goes away with the real server, not before. On a phone, two copies
+  of the game cost more battery. Not seen on a real iPhone.
+- *(Claude's honest note, written before the build.)* The "Use" button built the same morning is the kind of patch this rule forbids: it
   copies three of the game's actions on the host's page. It should be replaced, not grown. The way to obey the
   rule without touching the shared engine: the host's sprite is a real player in a real copy of the game running
   out of sight, and the map is its camera and its controls (a tap walks it, Use presses the game's own button,
@@ -2178,3 +2199,5 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
 - 2026-12-02: **Tom: the host plays the raw game from his map, with no workarounds; contestants get the console
   only.** A rule. The plan (a real hidden game driven from the map) is written under "The host plays the raw
   game"; not built. The zoom control was made small and dark.
+- 2026-12-02: **The host's sprite is a real player in the real game** (Tom: "one game. One server one map one
+  host."). The map is its camera and controls; the copied Use is gone. Branch `tom/survivor-host-real-game`.

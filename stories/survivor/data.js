@@ -61,7 +61,13 @@
       if (dir === 'down') { p.rect(6, y + 6 + bob, 4, 1, C.IN); p.px(4, y + 5 + bob, C.SK); p.px(11, y + 5 + bob, C.SK); } else p.rect(6, y - 1 + bob, 4, 1, C.IN);   // the bow
     }
   });
-  ['you', 'you_pack'].forEach(k => { G.STYLES[k + '_boat'] = Object.assign({}, G.STYLES[k], { id: k + '_boat', addons: G.STYLES[k].addons.concat(['boat']) }); });
+  /* ONE GAME (Tom, 2026-12-02): "one server one map one host ... The host is the main player ... The castaways view the game and
+     interact in the limited way we allow with their limited console view." The host's own sprite is a real player in this
+     same game: the host's page runs a copy of it out of sight (survivor.html?host=1) and is its camera and its controls
+     (crew.js, "the host's body"). In that copy the hero is the host, it keeps its own save, and it answers to the map, not to
+     the orders meant for a castaway. */
+  G.HOSTMODE = (() => { try { return /[?&]host=1\b/.test(location.search); } catch (e) { return false; } })();
+  ['you', 'you_pack', 'host'].forEach(k => { G.STYLES[k + '_boat'] = Object.assign({}, G.STYLES[k], { id: k + '_boat', addons: (G.STYLES[k].addons || []).concat(['boat']) }); });
   
   /* ---------------- one open world (Tom, 2026-12-02) ----------------
      The four hand-drawn rooms (camp, jungle, hidden clearing, beach) and the old test island are gone from the
@@ -172,13 +178,14 @@
       G.toast('IN YOUR BACKPACK: ' + WORD[d.item]); G.audio.sfx('select'); lastSent = ''; if (G.autosave) G.autosave();
     }
     else if (d.t === 'hello') lastSent = '';                     // a crew view has just opened: tell it where the hero is
+    else if (G.HOSTMODE) { /* the rest are orders for a castaway */ }
     else if (d.t === 'goto' && ISLAND.go) ISLAND.go(d.to);
     else if (d.t === 'join') joining = { me: d.me || null };     // the host began a season, or the player picked who to be: step in as them (done when the game is free)       // the host moves the player: to camp, or out to the big island
   };
   G.overlays.push(function tellCrew() {                          // draws nothing: it reports the hero's place whenever it changes
     if (G.state.scene !== 'world' || !G.player || !G.map || !G.S) return;
     if (G.wokeOnMat) { G.wokeOnMat = false; G.toast('YOU WAKE ON YOUR MAT'); }
-    if (joining && !G.busy && !G.dlg) {                          // become a cast member: their look and buff, set down at their tribe's camp
+    if (joining && !G.busy && !G.dlg && !G.HOSTMODE) {                          // become a cast member: their look and buff, set down at their tribe's camp
       const me = joining.me, was = F().me; joining = null; F().me = me ? { id: me.id, name: me.name, tribe: me.tribe, look: me.look, buff: me.buff } : null;
       if (me && me.at && ISLAND.go && (!was || was.id !== me.id || was.tribe !== me.tribe)) ISLAND.go(me.at, 'YOU ARE ' + me.name + ' OF ' + me.tribe);
       wear(); lastSent = ''; if (G.autosave) G.autosave();
@@ -186,10 +193,10 @@
     if (!chan) return;
     const P = G.player, f = F();
     const out = G.map.world ? { x: G.map.world.x0 + P.tx + P.mx, y: G.map.world.y0 + P.ty + P.my } : null;   // out on the big island: the place in whole-island tiles
-    const msg = { t: 'pos', who: 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, has: (f.finds || []).map(n => n.name) };
+    const msg = { t: 'pos', who: G.HOSTMODE ? 'HOST' : 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, has: (f.finds || []).map(n => n.name) };
     const key = JSON.stringify(msg); if (key === lastSent) return;
     lastSent = key; msg.at = Date.now(); chan.postMessage(msg);
-    try { localStorage.setItem('survivor-presence', JSON.stringify(msg)); } catch (e) { /* fine */ }
+    if (!G.HOSTMODE) try { localStorage.setItem('survivor-presence', JSON.stringify(msg)); } catch (e) { /* fine */ }
   });
   /* SCHEDULE in the menu: the season as the host has laid it out, with the surprises left out (schedule.js) */
   G.syllabus = async function () {
@@ -201,7 +208,7 @@
   async function reveal(c, x, y) {
     const spot = await drop(c.holds.type, x, y, { crew: c.id, text: c.holds.text || '', name: c.holds.name || '' });
     if (!spot) return say('Something is stuck in there. Clear the ground round it first.');
-    c.found = 'YOU'; crewSave();
+    c.found = G.HOSTMODE ? 'HOST' : 'YOU'; crewSave();
     await say('Something drops out!');
   }
   const search = (x, y, word, nothing) => { const c = crewAt(G.mapId, x, y); return work(x, y, hidden(c) ? (c.need || 3) : 3, word, () => hidden(c) ? reveal(c, x, y) : nothing()); };
@@ -215,7 +222,7 @@
   function wear() {                                              // the hero's look: who he is this season (if the host has begun one), his backpack, the boat
     if (!G.player) return;
     const f = F(), me = f.me;
-    G.player.style = me ? G.survivorLook(me.look, me.buff, !f.packAt, !!f.boat) : G.STYLES[(f.packAt ? 'you' : 'you_pack') + (f.boat ? '_boat' : '')];
+    G.player.style = G.HOSTMODE ? G.STYLES[f.boat ? 'host_boat' : 'host'] : me ? G.survivorLook(me.look, me.buff, !f.packAt, !!f.boat) : G.STYLES[(f.packAt ? 'you' : 'you_pack') + (f.boat ? '_boat' : '')];
   }
   G.survivorWear = wear;                                         // world.js calls this when he gets into or out of the boat   // the backpack shows on your back while you have it
 
@@ -402,6 +409,7 @@
     r: () => say('Rock. Warm from the sun.')
   };
   HUT.concat(BURE).forEach(id => { USE[id] = USE.H; });
+  USE.Pg = USE.P; USE.Vg = USE.V;                               // the same palm and the same screw pine, standing on grass (the real set's plants): they were drawn but could not be used
   /* the engine asks for 'room:x,y'; answer from whatever tile is there now (tiles change as you play) */
   G.OBJECTS = new Proxy({}, { get(own, key) {
     const m = typeof key === 'string' && /^(\w+):(-?\d+),(-?\d+)$/.exec(key);

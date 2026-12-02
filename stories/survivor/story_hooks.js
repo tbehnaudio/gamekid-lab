@@ -7,7 +7,7 @@
   const S = G.story = G.story || {};
 
   S.id = 'survivor';
-  S.saveKey = 'survivor-set-save-v1';
+  S.saveKey = G.HOSTMODE ? 'survivor-host-save-v1' : 'survivor-set-save-v1';   // the host's own body keeps its own save
 
   /* ================= save data ================= */
   function newSave() {
@@ -47,10 +47,12 @@
 
   /* ================= how it opens ================= */
   S.intro = async function () {
+    if (G.HOSTMODE) return;                         // the host's own body is set down by the map: no opening words
     await G.say('Day 1. The boat leaves you on the sand.');
     await G.say('One island. One tribe. One winner.');
   };
   S.afterIntro = async function () {
+    if (G.HOSTMODE) return;
     await G.say('Move with the {MOVE}, or click or tap where you want to go.');
     await G.say('You can walk on a slant here. Push two ways at once.');
     await G.say('Look and use: {A}. Back: {B}. Menu: {MENU}.');
@@ -66,6 +68,6 @@
 
   /* ================= not used in this sketch, but the engine may ask ================= */
   S.onDefeat = async function () {};
-  S.hero = { name: 'YOU', hpLabel: 'ENERGY', style: G.STYLES.you, back: () => G.makeCanvas(24, 24).c };
+  S.hero = { name: G.HOSTMODE ? 'HOST' : 'YOU', hpLabel: 'ENERGY', style: G.HOSTMODE ? G.STYLES.host : G.STYLES.you, back: () => G.makeCanvas(24, 24).c };
   S.text = { used: n => n, weaken: '', healMove: () => '', took: () => '', bagFull: '', bagFullMenu: '', ate: () => '', runBoss: '', runOk: '', xp: () => '', level: () => '', breath: () => '', lose: '' };
 })();
