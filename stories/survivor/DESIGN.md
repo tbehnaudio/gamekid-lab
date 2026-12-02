@@ -1640,6 +1640,22 @@ file, this section wins and the older line is named.
     and then that slot would go away ... as things come in, they slot next to it to the left." So: the wedge is
     small, top left. Top right is a row of small slots: the backpack on the outside while it is on you, then each
     tool in your hands to its left. Set the backpack down and its slot goes; the rest move out to the edge. Built.
+  - **The math, checked again (2026-12-02, Tom: "Do another pass at the math ... We need to make sure we are not
+    over shooting").** From the code as built. One meal: coconut or raw fish 5.2 points (lasts 7.3 hours), cooked
+    cassava 9.1, cooked fish or snail 13.3 (12 hours), cooked egg 17.9, cooked chicken 22.7. A day on cooked fish: 1
+    meal 13.3; 2 meals 22.7 to 26.6; 3 meals 32.1; 5 meals 37.6; eating every 2 hours all day 42.2; the ceiling is
+    48. So the hardest grinder earns about 1.6 times an ordinary player. A chicken is worth 9.4 more than a fish
+    meal: the host's pressure valve. Not overshooting.
+  - **Coconuts, counted (same day). NOT DECIDED.** A coconut only fills to low, but a player can stay parked at low
+    all day on 6 coconuts for about 21 points, close to two cooked meals; the same effort spent cooking earns about
+    double. Palms inside each camp's bounds: Tavua south-east 61, Tavua south 82, Tavua north-east 101, Monu 103,
+    Monuriki 113 (average 92). At 2 coconuts a palm and no regrowth, a tribe of 6 that all grinds strips an average
+    camp in about 5 days; half grinding, about 10; everyone casual, about 15. Tom's thoughts so far, none settled:
+    spread resources evenly between camps; "my gut is telling me that the coconuts probably shouldn't grow back";
+    maybe a palm gives 2, grows 1 more, then is dead; or size the supply to a week, so a whole tribe can grind for a
+    few days and then feels the scramble, which pushes players into different jobs (fishing, snails, coconuts).
+    Claude's flag: a weekly refill and palms that die pull opposite ways. Also found: firewood is not scarce (1,500
+    to 7,200 stick-giving trees in a camp).
   - **BUILT so far:** the half steps on the player's bar and on the host's card, the points, every raw and cooked
     value, eating a cooked thing, opening a coconut (machete or rock), and "ready to eat" foods in the host's Items
     so he can hand them out. The fire, the pot at work, the cooking, firewood and flint are built too (see
