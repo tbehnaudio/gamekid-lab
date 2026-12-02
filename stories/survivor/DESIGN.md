@@ -1174,6 +1174,18 @@ pieces it wants.
 - With enough bamboo, craft a cot or a shelter. Find something to eat.
 - Camp upgrades won as rewards are seen at camp and can be used.
 
+**Camp work earns an edge (Tom, 2026-12-01). Wanted, NOT built.**
+Tom: "i want a mechanic for exploration and farming where the tribe that farms and crafts the most can earn an
+advantage in a challenge etc. just for this game obviously."
+- Fits what is already decided: camp life (collect, craft) and "an advantage in the next challenge" as a reward.
+- It is this game's own rule, not the show's. On the show an edge in a challenge is won at a reward challenge or
+  bought at the auction; nobody earns one by camp chores.
+- Claude's proposal, for Tom to decide: a **camp score** per tribe (things gathered, things crafted, new ground
+  walked), counted **per person** so a tribe of 12 does not beat a tribe of 7 by head count, with a **daily cap**
+  each so the player with the most free hours cannot carry it. The host sees the scores and, at a challenge step,
+  one button gives the leading tribe its edge. One more rule switch on the rules screen. Open: what the edge is,
+  whether tribes can see each other's score, and whether Tyler's fishing counts.
+
 **Idols**
 - Hidden immunity idol: played at tribal council after the vote and before the votes are read. Votes
   against the protected player do not count. It can be played for someone else. It stops working at a
@@ -1526,6 +1538,8 @@ works as a piece by itself.
   full-size study maps are in the set archive. Branch `tom/survivor-map-fix`.
 - 2026-12-01: **Tom: plants need not be native.** Invasive and other common non-native plants are allowed where they
   really grow (this replaces "only plants native to Fiji"). Leucaena stays.
+- 2026-12-01: **Tom wants camp work to earn an edge**: the tribe that explores, farms and crafts most earns an
+  advantage in a challenge. This game's own rule. Written up under "Camp work earns an edge"; not built.
 - 2026-12-01: **Tom: hold to walk.** Press and hold round the hero and he follows the finger; no indicator. Survivor
   only (`data.js`). Branch `tom/survivor-hold-to-walk`.
 - 2026-12-01: **Tom: smart zoom, and the bounds of every area in red.** Host map only (`crew.js`). See "Smart zoom on
