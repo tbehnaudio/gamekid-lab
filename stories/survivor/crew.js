@@ -659,10 +659,15 @@
      right out of the way. All top buttons should be small like the bottom bar."). Each is an emoji with one small word, like
      the tools. Top left: the red bounds, and who is being followed. Top right, in a column: Roam and, once his sprite is in,
      Reframe, Centre, Use and Out. ("Whole set" went: the zoom's own All does it.) */
+  /* ONE SWITCH FOR THE RED LINES (Tom, 2026-12-02: he turned the bounds on, went to a camp from the Areas list, and "they all
+     would turn on and off except one boundary that I had that I went to. That boundary stayed on"). The area he goes to is
+     lit by itself, apart from the rest. So the switch now means: if any red is showing, all of it goes off, the one he went
+     to included; if none is showing, all of them come on. */
+  function boundsSwitch() { if (showBounds || areaSel) { showBounds = false; areaSel = null; } else showBounds = true; renderChips(); renderPanel(); }
   function renderChips() {
     const chips = $('#rooms'), side = $('#roambox'); chips.innerHTML = ''; side.innerHTML = '';
     const add = (box, id, icon, word, fn, on) => { const b = make('button', 'mini' + (on ? ' on' : ''), '<i>' + icon + '</i>' + word); b.type = 'button'; b.id = id; b.setAttribute('aria-label', word); b.addEventListener('click', fn); box.appendChild(b); return b; };
-    if (G.ISLAND_SET && G.ISLAND_SET.bounds) add(chips, 'bounds', '\uD83D\uDFE5', 'Bounds', () => { showBounds = !showBounds; renderChips(); }, showBounds);     // the red bounds of every area: his to switch on and off
+    if (G.ISLAND_SET && G.ISLAND_SET.bounds) add(chips, 'bounds', '\uD83D\uDFE5', 'Bounds', boundsSwitch, showBounds || !!areaSel);     // the red bounds of every area: his to switch on and off
     if (follow && follow !== 'YOU' && !centred()) { const p = person(follow); add(chips, 'following', '\uD83D\uDC41\uFE0F', (p ? p.who : '') + ' \u2715', () => { follow = null; renderChips(); renderPanel(); }, true).classList.add('wide'); }
     add(side, 'roam', '\uD83D\uDEB6', 'Roam', () => { roam = !roam; if (armed) disarm(); if (!roam) { roamTo = steer = null; } else if (roamer) follow = roamer.who; renderChips(); say(roam ? (roamer ? 'Roam is on. Tap to walk or to place yourself.' : 'Roam is on. Tap the map where you want to stand.') : 'Roam is off. Taps select things again.'); }, roam);
     if (roamer) {
@@ -1047,7 +1052,7 @@
   function renderAreas() {
     const el = $('#tab-areas'); el.innerHTML = ''; const A = allAreas(), rank = k => { const i = AKIND.findIndex(q => q[0] === k); return i < 0 ? 99 : i; }, kname = k => (AKIND.find(q => q[0] === k) || [k, k])[1];
     const top = make('div', 'row'); const seg = make('div', 'seg two'); seg.style.flex = '1'; [['island', 'By island'], ['type', 'By type']].forEach(q => { const b = make('button', areaSort === q[0] ? 'on' : '', q[1]); b.type = 'button'; b.addEventListener('click', () => { areaSort = q[0]; renderPanel(); }); seg.appendChild(b); }); top.appendChild(seg);
-    const sw = make('button', 'btn small ' + (showBounds ? 'warn' : 'quiet'), 'All bounds'); sw.type = 'button'; sw.addEventListener('click', () => { showBounds = !showBounds; renderChips(); renderPanel(); }); top.appendChild(sw); el.appendChild(top);
+    const sw = make('button', 'btn small ' + (showBounds || areaSel ? 'warn' : 'quiet'), showBounds || areaSel ? 'Bounds off' : 'All bounds'); sw.type = 'button'; sw.addEventListener('click', boundsSwitch); top.appendChild(sw); el.appendChild(top);
     if (areaSel) { const c = make('div', 'card'); c.style.marginTop = '10px'; c.appendChild(make('div', 't', esc(areaSel.name) + ' <span class="tag">' + esc(areaSel.isle) + '</span>')); const b = make('button', 'btn small', 'Bring people here \u203a'); b.type = 'button'; b.style.marginTop = '8px'; b.addEventListener('click', () => { pickPlace = { name: areaSel.name, at: areaSel.at }; liveView = 'do'; tab = 'live'; renderPanel(); }); c.appendChild(b); el.appendChild(c); }
     const groups = areaSort === 'island' ? AISLE.map(i => [i, A.filter(a => a.isle === i).sort((a, b) => rank(a.kind) - rank(b.kind))]) : AKIND.map(k => [k[1], A.filter(a => a.kind === k[0]).sort((a, b) => AISLE.indexOf(a.isle) - AISLE.indexOf(b.isle))]);
     groups.forEach(g => { if (!g[1].length) return; el.appendChild(make('h2', '', esc(g[0]) + ' (' + g[1].length + ')')); const list = make('div', 'list');

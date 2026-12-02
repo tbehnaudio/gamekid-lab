@@ -2378,3 +2378,29 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   the address is never touched: the page asks for its scripts by its own date, and when the site has a newer page it
   reloads in place, as a pull-down would. The home screen manifest Claude added to the host page as a guess is taken
   out again, so the page is as it was before today in every way Edge can see. Branch `tom/survivor-plain-page`.
+- 2026-12-02: **Tom, talked through by voice. DECIDED, NOT BUILT YET unless it says so.**
+  - **Palms die.** A palm gives 2 coconuts, 1 more grows back after an hour ("let's start with one hour"), then the
+    tree is dead for good. "I do want to go with dying palms ... as the season goes on, players are eliminated, so
+    there's less and less players ... fighting for fewer and fewer resources." Dead palms are not cut for firewood
+    ("let's stick with dead palms for now"). Resources (palms, fish, snails) are to be spread evenly between camps.
+  - **Cooked food never spoils.** "Let's leave it so that players can stockpile as much food as they want ... let
+    the players decide how they want to play the game."
+  - **The fire is a scorekeeper, in three levels.** "The keeping the fire burning in itself could be sort of like a
+    belly and the fire could have maybe three different levels." Low, medium, high by how much wood is in it; the
+    tribe earns 1, 2 or 3 points an hour. A stick stays one hour.
+  - **A hotter fire cooks faster:** today's time on low, quicker on medium, twice as fast on high. Never slower.
+  - **Shorter cooking times** ("five minutes kind of is a long time"): egg 2 minutes, fish and snail 3, chicken 5,
+    cassava 6, on a low fire. To be tuned again once fishing is built.
+  - **Around the clock.** The belly and the fire run day and night. "The server is the server."
+  - **The pot has one place for each person at the fire, up to three.** Alone, one thing at a time; two people, two;
+    three or more, three. A lone cook can still stockpile for the tribe, only slower. The count is taken when food
+    goes in; someone leaving does not spoil what is cooking.
+  - **Batches.** Load the pot, start it, and nothing can be added while it cooks. Anyone at the fire can take the pot
+    off: that stops it and the clock starts over. One clock for the whole pot, set by its slowest thing.
+  - **Anyone at the fire can take cooked food out.** Other tribes will not be there: "the zones are going to be
+    gated off."
+  - **Bounds hold players in.** "Eventually they will be invisible boundaries that players won't see, but they will
+    hold them in, and they will hold them in to infinity." Today the red lines are only drawn on the host's map.
+  - **Built today from this:** one switch for the red lines. The area he goes to from the Areas list is lit apart
+    from the rest and used to stay on ("they all would turn on and off except one boundary that I had that I went
+    to"). Now if any red is showing, the switch turns all of it off. Branch `tom/survivor-bounds-off`.
