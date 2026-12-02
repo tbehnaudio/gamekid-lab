@@ -224,7 +224,7 @@
   function bootBody(then) {                                      // start the host's own copy of the game, and get it past its title screen
     if (bodyUp) return then(); if (bodyWait) { bodyWait.push(then); return; } bodyWait = [then]; say('Stepping into the game...');
     const f = document.createElement('iframe'); f.id = 'hostgame'; f.title = 'The host, in the game'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
-    f.src = 'survivor.html?host=1&fresh=' + (Date.parse(document.lastModified) || 0); document.body.appendChild(f);
+    f.src = 'survivor.html?host=1' + (window.GK_BUILD ? '&b=' + window.GK_BUILD : ''); document.body.appendChild(f);
     let n = 0; const t = setInterval(() => {
       try { HG = f.contentWindow.G || null; } catch (e) { HG = null; }
       if (++n > 400) { clearInterval(t); bodyWait = null; return say('The host could not step into the game. Try Roam again.'); }
