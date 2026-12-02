@@ -627,29 +627,32 @@
   const pts = new Map(); let travel = 0, pinch = null;
   cv.addEventListener('pointerdown', e => {
     try { cv.setPointerCapture(e.pointerId); } catch (x) { /* fine */ }
+    if (e.isPrimary) pts.clear();                                // a new touch starts clean: a finger whose lift was never reported must not turn the next touch into a pinch
     pts.set(e.pointerId, { x: e.offsetX, y: e.offsetY }); fly = null;
     if (pts.size === 1) travel = 0;
-    if (pts.size === 1 && roam && centred()) { steerPend = { t: performance.now(), x: e.offsetX, y: e.offsetY }; stuck = 0; }   // one finger, held: he will come toward it (after a moment, so a tap or a pinch is not taken for a walk)
+    if (pts.size === 1 && roam && roamer) { steerPend = { t: performance.now(), x: e.offsetX, y: e.offsetY }; stuck = 0; }   // one finger, held: he will come toward it (after a moment, so a tap or a pinch is not taken for a walk)
     if (pts.size >= 2) { steer = null; steerPend = null; }       // two fingers are always the map's: zoom   // roaming with Centre on: press and hold, and he comes toward the finger
-    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s: view.s }; travel = 99; }
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s: view.s, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; travel = 99; }
   });
   cv.addEventListener('pointermove', e => {
     const p = pts.get(e.pointerId);
     if (!p) { hover = [e.offsetX, e.offsetY]; return; }
     const dx = e.offsetX - p.x, dy = e.offsetY - p.y; p.x = e.offsetX; p.y = e.offsetY;
-    if (pts.size === 1 && roam && centred()) { travel += Math.abs(dx) + Math.abs(dy); if (steerPend) { steerPend.x = e.offsetX; steerPend.y = e.offsetY; if (steer || performance.now() - steerPend.t > 170) steer = spotOf(e.offsetX, e.offsetY); } }
+    if (pts.size === 1 && roam && roamer) { travel += Math.abs(dx) + Math.abs(dy); if (steerPend) { steerPend.x = e.offsetX; steerPend.y = e.offsetY; if (steer || performance.now() - steerPend.t > 170) steer = spotOf(e.offsetX, e.offsetY); } }
     else if (pts.size === 1) { travel += Math.abs(dx) + Math.abs(dy); if (travel > 6) { view.x += dx; view.y += dy; clamp(); follow = null; cv.classList.add('drag'); } }
     else if (pts.size === 2 && pinch) {
       const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
       view.x += dx / 2; view.y += dy / 2;
-      zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, pinch.s * d / pinch.d); if (!(roam && centred())) follow = null;   // roaming and centred: the pinch zooms round him and he stays in the middle
+      zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, pinch.s * d / pinch.d);
+      if (!(roam && centred())) follow = null;
+      else if (Math.hypot((a.x + b.x) / 2 - pinch.mx, (a.y + b.y) / 2 - pinch.my) > 14) { follow = null; renderChips(); }   // roaming: two fingers DRAGGED slide the map and let go of Centre; two fingers pinched on the spot only zoom   // roaming and centred: the pinch zooms round him and he stays in the middle
     }
   });
   const up = e => {
     const p = pts.get(e.pointerId); if (!p) return;
     pts.delete(e.pointerId); cv.classList.remove('drag'); steer = null; steerPend = null;
     if (pts.size < 2) pinch = null;
-    if (pts.size === 0 && (travel <= 6 || (roam && centred() && travel < 14)) && e.type === 'pointerup') tap(p.x, p.y);
+    if (pts.size === 0 && (travel <= 6 || (roam && roamer && travel < 14)) && e.type === 'pointerup') tap(p.x, p.y);
   };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('pointerleave', () => { hover = null; });
