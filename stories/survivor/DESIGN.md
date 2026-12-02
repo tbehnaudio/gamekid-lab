@@ -1608,6 +1608,12 @@ file, this section wins and the older line is named.
     low and too short, so this corrects it.)*
   - **The pot holds 3 things at once** (Claude's suggestion, not objected to). So six tribe-mates on cassava is two
     pots, 20 minutes of cooking, and that leaves each on half high, not full; six on fish is 10 minutes and full.
+  - **The bar is a wedge (Tom, 2026-12-02):** "Is it possible to make the food bar a wedge shape like I had before?"
+    Shown two samples, he chose his own: "Do A. That's sweet. Then as the level drops the bar goes down too." Tall
+    on the left, a thin tail on the right. Six cells, one a half step; the two tallest are green and only show
+    while there is green. The filled part is what is left of the meal and it empties from the tall end. The cell
+    being used up sinks as it drains, so the bar is always moving. Built, on the player's screen and on the host's
+    card.
   - **BUILT so far:** the half steps on the player's bar and on the host's card, the points, every raw and cooked
     value, eating a cooked thing, opening a coconut (machete or rock), and "ready to eat" foods in the host's Items
     so he can hand them out. **NOT built yet:** the fire, the pot at work and the cooking itself, firewood and
@@ -2300,3 +2306,5 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
 - 2026-12-02: **Tom set the food economy:** eat about twice a day, four or five times to stay high; the belly in half
   steps, each worth its own points an hour; raw for less and cooked for more; fish and snail the same. Built except
   the fire and the cooking. Branch `tom/survivor-belly-steps`.
+- 2026-12-02: **Tom: the food bar is a wedge, tall on the left, as he drew it; the cell in use sinks as it drains.**
+  Built. Branch `tom/survivor-belly-wedge`.

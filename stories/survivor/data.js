@@ -462,13 +462,20 @@
     G.autosave();
   }
   /* the belly on the player's screen, under the backpack (clear of the line of words that comes and goes along the top): the standard bar (a mark where low ends), and green past its end after special food */
-  G.overlays.push(function drawBelly() {                          // four cells for the standard bar (a half step each, a gap where low ends), and two green ones only while there is green
+  /* THE WEDGE (Tom, 2026-12-02: "make the food bar a wedge shape like I had before ... Do A. That's sweet. Then as the level
+     drops the bar goes down too"). His sketch: tall on the left, a thin tail on the right. Six cells, a half step each; the two
+     tallest are the green ones and only show while there is green. What is filled is what is left of the meal, and it empties
+     from the tall end. The cell being used up sinks as it goes, so the bar is always moving, not only at each half step. */
+  const WEDGE = [9, 8, 6, 5, 4, 3];                               // the height of each cell, left to right
+  G.overlays.push(function drawBelly() {
     if (G.state.scene !== 'world' || !G.S || G.dlg || !G.cam) return;
-    const lvl = stepOf(belly().v), x = 3, y = 20; let cx = x;
+    const v = belly().v, half = v * 4, filled = Math.ceil(half - 1e-9), x = 3, base = 31; let cx = x;
     for (let k = 0; k < 6; k++) {
-      if (k >= 4 && lvl <= 2) break; const on = lvl * 2 > k;
-      if (k >= 4 && !on) break;
-      G.rect(cx, y - 1, 9, 6, C.IN); G.rect(cx + 1, y, 7, 4, on ? (k >= 4 ? C.EM : C.AM) : C.CR); cx += k === 1 || k === 3 ? 10 : 8;
+      const n = 5 - k; if (n >= 4 && filled <= 4) continue;       // n: which half step this cell is (0 the thin end); no green cells without green
+      const h = WEDGE[k], green = n >= 4;
+      G.rect(cx, base - h - 1, 8, h + 2, C.IN); G.rect(cx + 1, base - h, 6, h, C.CR);
+      if (n < filled) { const part = n === filled - 1 ? Math.max(0.12, Math.min(1, half - n)) : 1, fh = Math.max(1, Math.round(h * part)); G.rect(cx + 1, base - fh, 6, fh, green ? C.EM : C.AM); }
+      cx += 7;
     }
   });
 
