@@ -1569,6 +1569,14 @@ file, this section wins and the older line is named.
     drains. The higher it is, the more steady it is." So dense food like chicken fills the belly high and scores
     for a long time; a coconut fills it low and is gone quickly. (Claude first suggested the opposite curve, fast
     at the top; Tom's rule replaces that.)
+  - **Tom, 2026-12-02: food comes in levels.** Every food is sorted into one. The level is how high it can fill
+    the belly.
+    - **Low:** coconut.
+    - **High:** fish, snails ("snails would match fish"). The best you can do by your own work.
+    - **Extra high:** chicken, eggs. Reward food only (the host provides it). "It might be good if only reward
+      food was enough to make it max out."
+    - His words for it: "the standard is low and high, with extra high as an option." (He first called them low,
+      med and high; same three levels.) Cassava and anything new still need a level.
   - *(Claude's notes on that curve, for Tom to decide.)* It only works if each food has a ceiling (a coconut can
     never fill past "low", however many you eat); otherwise ten coconuts reach the steady top and dense food stops
     mattering. First numbers (placeholders: coconut fills to 40%, fish 70%, chicken 100%; drain eight times faster
@@ -1886,3 +1894,6 @@ beautiful, with pixel icons."
   `tom/survivor-open-world`.
 - 2026-12-02: **Tom: the belly.** Eating fills it, it drains to empty, and the fuller it is the faster your food
   score builds. See "Gathering and eating". A design note; not built. Branch `tom/survivor-belly-notes`.
+- 2026-12-02: **Tom: food levels.** Low (coconut), high (fish, snails), extra high (chicken, eggs: reward only,
+  and the only food that fills the belly to the top). The belly drains faster the lower it is. See "Gathering and
+  eating". Design notes; not built.
