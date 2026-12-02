@@ -2472,6 +2472,13 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - Send a boat's "To where" is a button that opens this list, not a drop-down. Own camp, Challenge area and Tribal Council are three big buttons at the top.
   - While a list of areas is open the map names each island in its colour.
   - Guesses of mine, not Tom's: which colour each island got and which icon each type got. Not built: lighting places as the list scrolls (tap once does it).
+- 2026-12-02: **Tom, on the host page again (typed). Built, branch `tom/survivor-host-tidy-2`.**
+  - "settings button stays. map emoji is the corner only ... settings button highlights when active." The bottom tool always reads Settings and is lit while Settings is open. This replaces the earlier note below that the bottom tool turns into Map.
+  - "map small stays where it is. other two move over. stop crowding map." In Settings the map is a small button on its own in the corner; Season and Players sit apart from it.
+  - "the text labels are too big when zoomed out blocking the island. they need to move into the water with thin lines pointing to the zone." Far out, island names and tribe badges are small tags set on open sea with a thin line to what they name (`seaTags` in `crew.js`).
+  - "areas tab needs to have the filtering more compact to the top of the card more compact everything ... sort better like by camp, by tribal, by challenge." Two thin sliding lines: islands (in their colours) and types (with their icons). They work together. Rows are one line each. By island / By type is gone.
+  - "that bounds off button is redundant to the one in the corner." Removed from Areas.
+  - The iPhone home-screen blur over the Player / Host switch: Tom, "we ignore for now and work out later". Not touched.
 - 2026-12-02: **Tom, on the host page (typed). Built, branch `tom/survivor-host-tidy`.**
   - "Going back to the map from menu needs to have a more clear map button. Make that the map emoji. Make the areas
     be the compass emoji." In Settings the bottom tool reads Map with the map emoji, and so does the button at the

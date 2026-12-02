@@ -431,10 +431,35 @@
       const c = g.from; gath = null; tc = null; if (run().wait === 'release') { run().wait = null; run().step++; quiet(); } flyTo(c[0] * T, c[1] * T, Math.min(1.2, view.s * 3)); renderPanel(); say('Everyone is back at camp.');
     }
   }
-  function drawIsles(X, Y) {                                         // each island's name on the map, in its colour (only while a list of areas is open)
-    ctx.save(); ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    AISLE.forEach(i => { const b = isleBox(i); if (b[0] > b[2]) return; const w = ctx.measureText(i).width + 16, xa = X(b[0] * T), xb = X(b[2] * T), ya = Y(b[1] * T), yb = Y(b[3] * T); if (xb < 0 || xa > W || yb < 0 || ya > H) return; const x = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, (xa + xb) / 2)), y = Math.max(64, Math.min(H - 20, ya - 14));
-      ctx.globalAlpha = isleOnly && isleOnly !== i ? 0.45 : 1; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2 - 2, y - 12, w + 4, 24, 12) : ctx.rect(x - w / 2 - 2, y - 12, w + 4, 24); ctx.fill(); ctx.fillStyle = isleCol(i); ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y - 10, w, 20, 10) : ctx.rect(x - w / 2, y - 10, w, 20); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(i, x, y + 0.5); });
+  /* LABELS IN THE WATER (Tom, 2026-12-02: "the text labels are too big when zoomed out blocking the island. they need to
+     move into the water with thin lines pointing to the zone"). Far out, every name on the map (an island, a tribe) is a
+     small tag set down on open sea beside what it names, with a thin line to it. Each tag takes the nearest free spot:
+     on the screen, on water, clear of the corner buttons and of the tags already down. */
+  const SEAT = 'WKLR', onSea = (sx, sy) => { const t = G.islandGround(Math.floor((sx - view.x) / view.s / T), Math.floor((sy - view.y) / view.s / T)); return t == null || SEAT.includes(t); };
+  let tagMemo = { key: '', at: {} };
+  function seaTags(tags) {                                       // tags: { id, text, ax, ay, r, col, dot }
+    if (!tags.length) return; ctx.save(); ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const key = [Math.round(view.x), Math.round(view.y), view.s.toFixed(4), W, H, tags.map(t => t.id + Math.round(t.ax) + ',' + Math.round(t.ay)).join('|')].join(' '), keep = [[0, 0, 104, 112], [W - 104, 0, W, 112], [W - 104, H - 290, W, H]];
+    if (tagMemo.key !== key) { tagMemo = { key, at: {} }; const mx = tags.reduce((a, t) => a + t.ax, 0) / tags.length, my = tags.reduce((a, t) => a + t.ay, 0) / tags.length, down = [];
+      const lands = tags.filter(t => t.r > 8).map(t => [t.ax - t.r, t.ay - t.r, t.ax + t.r, t.ay + t.r, t.id]);
+      tags.forEach(t => { const w = ctx.measureText(t.text).width + (t.dot ? 24 : 12), h = 18, a0 = (t.ax === mx && t.ay === my) ? -Math.PI / 2 : Math.atan2(t.ay - my, t.ax - mx); let best = null;
+        const hit = (R, q) => R[0] < q[2] && R[2] > q[0] && R[1] < q[3] && R[3] > q[1];
+        for (let d = t.r + 16; d <= t.r + 150 && !best; d += 18) for (let k = 0; k < 12 && !best; k++) { const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 6, x = t.ax + Math.cos(a) * (d + w / 2 * Math.abs(Math.cos(a))), y = t.ay + Math.sin(a) * d, R = [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
+          if (R[0] < 4 || R[2] > W - 4 || R[1] < 4 || R[3] > H - 4 || keep.some(q => hit(R, q)) || down.some(q => hit(R, [q[0] - 4, q[1] - 4, q[2] + 4, q[3] + 4])) || lands.some(q => q[4] !== t.id && hit(R, q))) continue;
+          if (![[x, y], [R[0], R[1]], [R[2], R[1]], [R[0], R[3]], [R[2], R[3]]].every(q => onSea(q[0], q[1]))) continue; best = [x, y, w, h]; }
+        if (!best) best = [Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, t.ax)), Math.max(124, Math.min(H - 14, t.ay - t.r - 16)), w, h];
+        down.push([best[0] - w / 2, best[1] - h / 2, best[0] + w / 2, best[1] + h / 2]); tagMemo.at[t.id] = best; }); }
+    tags.forEach(t => { const q = tagMemo.at[t.id]; if (!q) return; const x = q[0], y = q[1], w = q[2], h = q[3], ex = Math.max(x - w / 2, Math.min(x + w / 2, t.ax)), ey = Math.max(y - h / 2, Math.min(y + h / 2, t.ay));
+      ctx.globalAlpha = t.dim ? 0.45 : 1; ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(t.ax, t.ay); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(t.ax, t.ay, 2, 0, 6.3); ctx.fill();
+      ctx.fillStyle = t.dot ? '#fff' : t.col; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y - h / 2, w, h, 9) : ctx.rect(x - w / 2, y - h / 2, w, h); ctx.fill(); if (!t.dot) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke(); }
+      if (t.dot) { ctx.fillStyle = t.col; ctx.beginPath(); ctx.arc(x - w / 2 + 9, y, 4.5, 0, 6.3); ctx.fill(); ctx.fillStyle = '#1c1c1e'; ctx.fillText(t.text, x + 6, y + 0.5); } else { ctx.fillStyle = '#fff'; ctx.fillText(t.text, x, y + 0.5); } });
+    ctx.restore();
+  }
+  function isleTags(X, Y) { const out = []; AISLE.forEach(i => { const b = isleBox(i); if (b[0] > b[2]) return; const xa = X(b[0] * T), xb = X(b[2] * T), ya = Y(b[1] * T), yb = Y(b[3] * T); if (xb < 0 || xa > W || yb < 0 || ya > H) return; out.push({ id: 'i' + i, text: i, ax: (xa + xb) / 2, ay: (ya + yb) / 2, r: Math.max(10, Math.min(90, Math.max(xb - xa, yb - ya) / 2)), col: isleCol(i), dim: isleOnly && isleOnly !== i }); }); return out; }
+  function drawIsles(X, Y) {                                     // close in: the island's name, small, at the top of what he sees of it
+    ctx.save(); ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    AISLE.forEach(i => { const b = isleBox(i); if (b[0] > b[2]) return; const w = ctx.measureText(i).width + 12, xa = X(b[0] * T), xb = X(b[2] * T), ya = Y(b[1] * T), yb = Y(b[3] * T); if (xb < 0 || xa > W || yb < 0 || ya > H) return; const x = Math.max(w / 2 + 110, Math.min(W - w / 2 - 110, (xa + xb) / 2)), y = Math.max(16, Math.min(H - 20, ya - 14));
+      ctx.globalAlpha = isleOnly && isleOnly !== i ? 0.45 : 1; ctx.fillStyle = isleCol(i); ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y - 9, w, 18, 9) : ctx.rect(x - w / 2, y - 9, w, 18); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = '#fff'; ctx.fillText(i, x, y + 0.5); });
     ctx.restore();
   }
   function seeBoat() { const g = gath || trip, dx = Math.abs(g.from[0] - g.to[0]), dy = Math.abs(g.from[1] - g.to[1]); follow = null; flyTo((g.from[0] + g.to[0]) / 2 * T, (g.from[1] + g.to[1]) / 2 * T, Math.min(W / ((dx + 500) * T), H / ((dy + 500) * T))); }   // pull back so the whole crossing shows
@@ -590,7 +615,8 @@
         const quick = make('div', 'quick'); [['camp', '\uD83C\uDFE0', 'Own camp'], [0, '\uD83C\uDFC6', PLACES[0][1]], [1, '\uD83D\uDD25', PLACES[1][1]]].forEach(q => { const r = make('button', 'arow' + (pickPlace === q[0] ? ' on' : ''), '<span class="aic">' + q[1] + '</span>' + esc(q[2])); r.type = 'button'; r.setAttribute('data-quick', q[0]); r.addEventListener('click', () => { areaSel = null; renderChips(); done(q[0]); }); quick.appendChild(r); }); el.appendChild(quick);
     isleBar(el);
     const rank = k => { const i = AKIND.findIndex(q => q[0] === k); return i < 0 ? 99 : i; };
-    AISLE.forEach(i => { if (isleOnly && isleOnly !== i) return; const L = A.filter(a => a.isle === i).sort((a, b) => rank(a.kind) - rank(b.kind)); if (!L.length) return; el.appendChild(make('h2', '', isleChip(i) + ' <span style="font-weight:400">' + L.length + '</span>')); const list = make('div', 'list'); L.forEach(a => list.appendChild(areaRow(a, 'Choose \u203a', a => done({ name: a.name, at: a.at })))); el.appendChild(list); });
+    const show = shown(); if (!show.length) el.appendChild(make('p', 'hint', 'Nothing of that type on that island.'));
+    AISLE.forEach(i => { const L = show.filter(a => a.isle === i).sort((a, b) => rank(a.kind) - rank(b.kind)); if (!L.length) return; el.appendChild(make('h2', 'ah', isleChip(i, 1) + ' <span style="font-weight:400">' + L.length + '</span>')); const list = make('div', 'list'); L.forEach(a => list.appendChild(areaRow(a, 'Choose \u203a', a => done({ name: a.name, at: a.at })))); el.appendChild(list); });
   }
   function renderLive(part) {                                    // part 'talk': the Talk tool's half (what the host SAYS); otherwise Run (what he DOES)
     const TALK = part === 'talk', el = $(TALK ? '#tab-talk' : '#tab-live'), S = crew.season; el.innerHTML = '';
@@ -911,8 +937,9 @@
       ctx.fillStyle = '#fff'; ctx.fillText(name, lx, ly + 0.5); ctx.globalAlpha = 1;
     });
     /* the hard bounds of every area, in red, while he is in Setup (Tom, 2026-12-01: "show me with those red lines the HARD BOUNDS of every area. then we can start refining them") */
+    let farTags = [];
     if (areaSel) { ctx.beginPath(); areaSel.b.line.forEach((q, i) => { const x = X(q[0] * T), y = Y(q[1] * T); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.closePath(); ctx.globalAlpha = 0.32; ctx.fillStyle = isleCol(areaSel.isle); ctx.fill(); ctx.globalAlpha = 1; ctx.lineJoin = 'round'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.stroke(); ctx.strokeStyle = '#e02020'; ctx.lineWidth = 3.5; ctx.stroke(); }
-    if (mode === 'island' && G.ISLAND_SET && G.ISLAND_SET.bounds && (wherePick && tab === 'live' || tab === 'areas') && !document.body.classList.contains('shut') && !document.body.classList.contains('menu')) drawIsles(X, Y);   // the area chosen in the Areas tool
+    if (mode === 'island' && G.ISLAND_SET && G.ISLAND_SET.bounds && (wherePick && tab === 'live' || tab === 'areas') && !document.body.classList.contains('shut') && !document.body.classList.contains('menu')) { if (T * s < 5) farTags = isleTags(X, Y); else drawIsles(X, Y); }   // the area chosen in the Areas tool
     if (mode === 'island' && G.ISLAND_SET && G.ISLAND_SET.bounds && showBounds) {
       ctx.lineJoin = 'round'; ctx.strokeStyle = '#e02020'; ctx.lineWidth = 2; ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       G.ISLAND_SET.bounds.forEach(b => {
@@ -926,10 +953,9 @@
     /* far out, each tribe is one badge at its camp: its color, its name, how many are there */
     if (layers.people && mode === 'island' && T * s < 5 && SEA && crew.season.begun) crew.season.tribes.forEach(tr => {
       const ps = people.filter(p => p.tribe === tr && p.seen && !p.away && p.map === 'world'); if (!ps.length) return;
-      const cx = X(ps.reduce((a, p) => a + p.px, 0) / ps.length + 8), cy = Y(ps.reduce((a, p) => a + p.py, 0) / ps.length + 8), name = tr.name + '  ' + ps.length, w = ctx.measureText(name).width + 30;
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(cx - w / 2, cy - 11, w, 22, 11) : ctx.rect(cx - w / 2, cy - 11, w, 22); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 1; ctx.stroke();
-      ctx.fillStyle = G.PAL[tr.color]; ctx.beginPath(); ctx.arc(cx - w / 2 + 12, cy, 6, 0, 6.3); ctx.fill(); ctx.fillStyle = '#1c1c1e'; ctx.fillText(name, cx + 8, cy + 0.5);
+      farTags.push({ id: 't' + tr.name, text: tr.name + ' ' + ps.length, ax: X(ps.reduce((a, p) => a + p.px, 0) / ps.length + 8), ay: Y(ps.reduce((a, p) => a + p.py, 0) / ps.length + 8), r: 4, col: G.PAL[tr.color], dot: true });
     });
+    seaTags(farTags.filter(t => t.ax > -40 && t.ax < W + 40 && t.ay > -40 && t.ay < H + 40));
     if (!(tick % 120)) watchRacks();
     if (!(tick % 30)) { const pill = $('#live'), on = live(), you2 = person('YOU'); pill.className = 'pill' + (on ? ' on' : ''); pill.textContent = on ? 'Game live' : 'Game not started'; const dot = $('#dot'); dot.className = on ? 'on' : ''; dot.title = pill.textContent; if (((tab === 'cast' && inRoom()) || (tab === 'live' && (rec || (gath && !run().wait)))) && !(tick % 60) && !(document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName))) renderPanel(); }
   }
@@ -981,14 +1007,14 @@
     if (!SEA || !G || !G.ISLAND_SET) { document.querySelectorAll('#tabs button').forEach(b => { const k = b.getAttribute('data-tab'); b.hidden = !k || k === 'live'; b.classList.toggle('on', k === tab); }); ['place', 'hidden', 'cast', 'roster', 'schedule', 'games', 'live', 'talk', 'areas'].forEach(k => { $('#tab-' + k).hidden = k !== tab; }); return; }
     const list = inRoom() ? TABS.room : TABS.setup; if (!list.some(q => q[0] === tab)) tab = list[0][0];
     document.querySelectorAll('#tabs button').forEach(b => { const k = b.getAttribute('data-tab'); if (!k) return; const q = list.find(o => o[0] === k); b.hidden = !q; if (q) b.textContent = q[1]; b.classList.toggle('on', k === tab); });
-    const gear = $('#gear'); gear.hidden = !admin; gear.textContent = '\uD83D\uDDFA\uFE0F Map'; gear.setAttribute('aria-label', 'Back to the map'); $('#menubtn').hidden = false; document.body.classList.toggle('menu', admin);   // the menu is opened by its own small button on the map; inside it, this is the way back
+    const gear = $('#gear'); gear.hidden = !admin; gear.textContent = '\uD83D\uDDFA\uFE0F'; gear.setAttribute('aria-label', 'Back to the map'); $('#menubtn').hidden = false; document.body.classList.toggle('menu', admin);   // the menu is opened by its own small button on the map; inside it, this is the way back
     ['place', 'hidden', 'cast', 'roster', 'schedule', 'games', 'live', 'talk', 'areas'].forEach(k => { $('#tab-' + k).hidden = !(k === tab || (k === 'hidden' && tab === 'place')); });
     paintTools();
   }
   /* THE HOST'S TOOLS (Tom, 2026-12-02): on a phone the map is the work space and the tools are a row along the bottom. A tool
      slides its panel up; the same tool again, or the cross, puts it away. The gear is the full settings page. */
   const TOOL_TAB = { run: 'live', items: 'place', players: 'cast', talk: 'talk', areas: 'areas' };
-  function paintTools() { const shut = document.body.classList.contains('shut'); { const g = document.querySelector('#tools [data-tool=gear]'), gi = g && g.querySelector('i'), gs = g && g.querySelector('span'); if (gi && gs) { gi.textContent = admin ? '\uD83D\uDDFA\uFE0F' : '\u2699\uFE0F'; gs.textContent = admin ? 'Map' : 'Settings'; } }   // in Settings, the way back is a map (Tom, 2026-12-02: "a more clear map button")
+  function paintTools() { const shut = document.body.classList.contains('shut');   // Tom, 2026-12-02: "settings button stays. map emoji is the corner only ... settings button highlights when active"
     document.querySelectorAll('#tools button').forEach(b => b.classList.toggle('on', b.getAttribute('data-tool') === 'gear' ? admin : (!shut && !admin && TOOL_TAB[b.getAttribute('data-tool')] === tab))); const q = TABS.room.find(o => o[0] === tab); $('#ptitle').textContent = q ? q[1] : ''; }
   $('#tools').addEventListener('click', e => {
     const b = e.target.closest('[data-tool]'); if (!b) return; const id = b.getAttribute('data-tool');
@@ -1110,16 +1136,26 @@
   /* one row for an area, the same in Areas and in the picker: icon, name, type, island in its colour. Tap once: the map
      goes there and lights it. The row then offers the one thing to do with it. */
   function areaRow(a, doName, doIt) {
-    const on = areaSel === a, row = make('div', 'item arow' + (on ? ' sel' : '')); row.style.cursor = 'pointer'; row.style.borderLeft = '5px solid ' + isleCol(a.isle); row.setAttribute('data-area', allAreas().indexOf(a));
+    const on = areaSel === a, row = make('div', 'item arow' + (on ? ' sel' : '')); row.style.cursor = 'pointer'; row.style.borderLeft = '4px solid ' + isleCol(a.isle); row.setAttribute('data-area', allAreas().indexOf(a));
     row.appendChild(make('span', 'aic', aIcon(a.kind)));
-    row.appendChild(make('div', 'grow', '<div class="t">' + esc(a.name) + '</div><div class="s">' + esc(kName(a.kind)) + ' \u00b7 <b style="color:' + isleCol(a.isle) + '">' + esc(a.isle) + '</b></div>'));
+    row.appendChild(make('div', 'grow', '<div class="t">' + esc(a.name) + '</div>'));
+    row.appendChild(make('span', 'ak', esc(ASHORT[a.kind] || kName(a.kind))));
     if (on) { const b = make('button', 'btn small', doName); b.type = 'button'; b.setAttribute('data-do', '1'); b.addEventListener('click', e => { e.stopPropagation(); doIt(a); }); row.appendChild(b); }
     else row.appendChild(make('span', 's', 'Show \u203a'));
     row.addEventListener('click', () => { if (areaSel === a) return; let sc = row.parentNode; while (sc && sc !== document.body && !(sc.scrollHeight > sc.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentNode; const top = sc && sc !== document.body ? sc.scrollTop : null; goArea(a); if (top != null) sc.scrollTop = top; });
     return row;
   }
-  function isleBar(into) {                                       // the islands as coloured buttons: tap one to see only that island
-    const bar = make('div', 'isles'); [null].concat(AISLE).forEach(i => { const n = i ? allAreas().filter(a => a.isle === i).length : allAreas().length; if (!n) return; const b = make('button', isleOnly === i ? 'on' : '', esc(i || 'All') + ' <i>' + n + '</i>'); b.type = 'button'; b.style.setProperty('--c', i ? isleCol(i) : '#1c1c1e'); b.setAttribute('data-isle', i || ''); b.addEventListener('click', () => { isleOnly = i; if (i) goIsle(i); renderPanel(); }); bar.appendChild(b); }); into.appendChild(bar);
+  const ASHORT = { camp: 'Camp', tribal: 'Tribal', arena: 'Challenge', reward: 'Reward', twist: 'Twist', marooning: 'Marooning', landing: 'Pier', wild: 'Wild', local: 'Village', crew: 'Crew', base: 'Base', guard: 'Gate', closed: 'Closed' };
+  let kindOnly = null; const barAt = {};
+  const shown = () => allAreas().filter(a => (!isleOnly || a.isle === isleOnly) && (!kindOnly || a.kind === kindOnly));
+  /* the two filters, each one thin line that slides sideways: the islands in their colours, and the types with their icons
+     (Tom, 2026-12-02: "the filtering more compact to the top of the card ... sort better like by camp, by tribal, by
+     challenge"). They work together: Mana + Challenge is every challenge place on Mana. */
+  function isleBar(into) {
+    const A = allAreas(), line = (id, list) => { const bar = make('div', 'isles'); list.forEach(q => { if (!q) return; const b = make('button', q.on ? 'on' : '', q.html + ' <i>' + q.n + '</i>'); b.type = 'button'; b.style.setProperty('--c', q.c); b.setAttribute('data-' + id, q.v || ''); b.addEventListener('click', () => { barAt[id] = bar.scrollLeft; q.go(); renderPanel(); }); bar.appendChild(b); }); bar.addEventListener('scroll', () => { barAt[id] = bar.scrollLeft; }); into.appendChild(bar); bar.scrollLeft = barAt[id] || 0; };
+    const inK = a => !kindOnly || a.kind === kindOnly, inI = a => !isleOnly || a.isle === isleOnly;
+    line('isle', [null].concat(AISLE).map(i => { const n = A.filter(a => (!i || a.isle === i) && inK(a)).length; return !i || n || isleOnly === i ? { v: i, html: esc(i || 'All islands'), n, c: i ? isleCol(i) : '#1c1c1e', on: isleOnly === i, go: () => { isleOnly = i; if (i) goIsle(i); } } : null; }));
+    line('kind', [null].concat(AKIND.map(k => k[0])).map(k => { const n = A.filter(a => (!k || a.kind === k) && inI(a)).length; return !k || n || kindOnly === k ? { v: k, html: k ? aIcon(k) + ' ' + esc(ASHORT[k] || kName(k)) : 'All types', n, c: '#1c1c1e', on: kindOnly === k, go: () => { kindOnly = k; } } : null; }));
   }
   function isleBox(i) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; allAreas().forEach(a => { if (a.isle !== i) return; x0 = Math.min(x0, a.box[0]); y0 = Math.min(y0, a.box[1]); x1 = Math.max(x1, a.box[2]); y1 = Math.max(y1, a.box[3]); }); return [x0, y0, x1, y1]; }
   function goIsle(i) { const b = isleBox(i); areaSel = null; follow = null; flyTo((b[0] + b[2]) / 2 * T, (b[1] + b[3]) / 2 * T, Math.max(0.05, Math.min(2, W / ((b[2] - b[0] + 60) * T), H / ((b[3] - b[1] + 60) * T)))); renderChips(); }
@@ -1147,15 +1183,11 @@
   const packOf = p => { const bag = (crew.season.packs || {})[p.cast.id] || {}; return HOLDS.filter(q => q[0] && bag[q[0]]).map(q => q[1] + ' \u00d7' + bag[q[0]]); };
   function renderAreas() {
     const el = $('#tab-areas'); el.innerHTML = ''; const A = allAreas(), rank = k => { const i = AKIND.findIndex(q => q[0] === k); return i < 0 ? 99 : i; }, kname = k => (AKIND.find(q => q[0] === k) || [k, k])[1];
-    const top = make('div', 'row'); const seg = make('div', 'seg two'); seg.style.flex = '1'; [['island', 'By island'], ['type', 'By type']].forEach(q => { const b = make('button', areaSort === q[0] ? 'on' : '', q[1]); b.type = 'button'; b.addEventListener('click', () => { areaSort = q[0]; renderPanel(); }); seg.appendChild(b); }); top.appendChild(seg);
-    const sw = make('button', 'btn small ' + (showBounds || areaSel ? 'warn' : 'quiet'), showBounds || areaSel ? 'Bounds off' : 'All bounds'); sw.type = 'button'; sw.addEventListener('click', boundsSwitch); top.appendChild(sw); el.appendChild(top);
     isleBar(el);
-    const send = a => { pickPlace = { name: a.name, at: a.at, isle: a.isle, kind: a.kind }; liveView = 'do'; tab = 'live'; renderPanel(); };
-    const show = A.filter(a => !isleOnly || a.isle === isleOnly);
-    const groups = areaSort === 'island' ? AISLE.map(i => [i, show.filter(a => a.isle === i).sort((a, b) => rank(a.kind) - rank(b.kind)), isleChip(i)]) : AKIND.map(k => [k[1], show.filter(a => a.kind === k[0]).sort((a, b) => AISLE.indexOf(a.isle) - AISLE.indexOf(b.isle)), aIcon(k[0]) + ' ' + esc(k[1])]);
-    groups.forEach(g => { if (!g[1].length) return; el.appendChild(make('h2', '', g[2] + ' <span style="font-weight:400">' + g[1].length + '</span>')); const list = make('div', 'list');
-      g[1].forEach(a => list.appendChild(areaRow(a, '\u26F5 Send a boat here \u203a', send)));
-      el.appendChild(list); });
+    const send = a => { pickPlace = { name: a.name, at: a.at }; liveView = 'do'; tab = 'live'; renderPanel(); }, show = shown();
+    if (!show.length) el.appendChild(make('p', 'hint', 'Nothing of that type on that island.'));
+    AISLE.forEach(i => { const L = show.filter(a => a.isle === i).sort((a, b) => rank(a.kind) - rank(b.kind)); if (!L.length) return; el.appendChild(make('h2', 'ah', isleChip(i, 1) + ' <span style="font-weight:400">' + L.length + '</span>')); const list = make('div', 'list');
+      L.forEach(a => list.appendChild(areaRow(a, '\u26F5 Send a boat \u203a', send))); el.appendChild(list); });
   }
   function renderPanel() {
     if (!G) return;
