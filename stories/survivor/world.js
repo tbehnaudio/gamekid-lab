@@ -164,14 +164,14 @@
       const cx = Math.floor(gx / K), cy = Math.floor(gy / K);
       const deep = (woody(cx - 2, cy) + woody(cx + 2, cy) + woody(cx, cy - 2) + woody(cx, cy + 2)) / 4;      // 0 at the wood's edge, 1 well inside
       const tree = 0.18 + 0.12 * deep;
-      if (h < tree) return strand ? (h < tree * 0.7 ? 'P' : 'V') : 't';
-      if (h < tree + 0.03) return 'A';
-      if (h < tree + 0.055) return 'b';
+      if (h < tree) return strand ? (h < tree * 0.7 ? 'Pg' : 'Vg') : (h < tree * 0.8 ? 't' : 'Tb');     // a fifth of the canopy drops its leaves in the dry months
+      if (h < tree + 0.03) return 'Tv';                                             // vao under the trees (no tree ferns: those belong to wet forest)
+      if (h < tree + 0.055) return deep < 0.6 ? 'Tl' : 'b';                         // leucaena thicket along the wood's edge
       return 'g';
     }
-    if (b === 'c') return h < 0.045 ? (strand ? 'P' : 'N') : h < 0.13 ? 'b' : h < 0.2 ? 'G' : 'g';      // the tree of burnt, broken country is the casuarina (SET_RESEARCH.md, 16)
+    if (b === 'c') return h < 0.045 ? (strand ? 'Pg' : 'N') : h < 0.13 ? 'Tl' : h < 0.2 ? 'G' : 'g';      // the tree of burnt, broken country is the casuarina (SET_RESEARCH.md, 16)
     if (b === 'o') return 'G';
-    if (b === 'h') return h < 0.2 ? 'r' : h < 0.26 ? 'G' : 'p';
+    if (b === 'h') return h < 0.2 ? 'rk' : h < 0.26 ? 'G' : 'p';
     return 'g';
   }
   function ground0(gx, gy) {

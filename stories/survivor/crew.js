@@ -681,12 +681,24 @@
       ctx.globalAlpha = on ? 1 : 0.5;
       const style = p.real && !p.pack ? p.bare : p.style, frame = p.moving ? ((Math.floor(tick / 9) & 1) ? 1 : 2) : 0;
       if (picked) { ctx.strokeStyle = '#0a66d8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X(p.px + 8), Y(p.py + 9), 12 * s, 0, 6.3); ctx.stroke(); }
-      if (T * s >= 5) ctx.drawImage(G.sprite(style, p.dir, frame), X(p.px), Y(p.py), Math.ceil(T * s), Math.ceil(T * s));
+      const big = Math.max(Math.ceil(T * s), 18);                     // a person never shrinks below 18 px on the screen: far out they stand taller than the land, like a pin on a phone map
+      if (T * s >= 5) ctx.drawImage(G.sprite(style, p.dir, frame), X(p.px + 8) - big / 2, Y(p.py + 16) - big, big, big);
+      else if (!(p.tribe && !p.real && !picked)) ctx.drawImage(G.sprite(style, p.dir, frame), X(p.px + 8) - big / 2, Y(p.py + 16) - big, big, big);
       else { if (p.tribe && !p.real && !picked) { ctx.globalAlpha = 1; return; } ctx.fillStyle = '#0a66d8'; ctx.beginPath(); ctx.arc(X(p.px + 8), Y(p.py + 8), 6, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); }   // far out: a dot for the player and whoever is picked; the rest of a tribe is one badge (below)
       const name = p.who + (p.real && !on ? ' (last seen)' : ''), w = ctx.measureText(name).width + 10, lx = X(p.px + 8), ly = Y(p.py) - 9;
       ctx.fillStyle = p.real ? '#0a66d8' : 'rgba(28,28,30,.82)'; if (p.tribe) { ctx.fillStyle = G.PAL[p.tribe.color]; ctx.beginPath(); ctx.arc(lx - w / 2 - 3, ly, 5, 0, 6.3); ctx.fill(); ctx.fillStyle = p.real ? '#0a66d8' : 'rgba(28,28,30,.82)'; } ctx.beginPath(); ctx.roundRect ? ctx.roundRect(lx - w / 2, ly - 8, w, 16, 8) : ctx.rect(lx - w / 2, ly - 8, w, 16); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.fillText(name, lx, ly + 0.5); ctx.globalAlpha = 1;
     });
+    /* the hard bounds of every area, in red, while he is in Setup (Tom, 2026-12-01: "show me with those red lines the HARD BOUNDS of every area. then we can start refining them") */
+    if (mode === 'island' && G.ISLAND_SET && G.ISLAND_SET.bounds && !inRoom()) {
+      ctx.lineJoin = 'round'; ctx.strokeStyle = '#e02020'; ctx.lineWidth = 2; ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      G.ISLAND_SET.bounds.forEach(b => {
+        let x0 = 1e9, y0 = 1e9, x1 = -1e9; ctx.beginPath();
+        b.line.forEach((q, i) => { const x = X(q[0] * T), y = Y(q[1] * T); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+        ctx.closePath(); if (x1 - x0 > 14) ctx.stroke();                 // far out a small area is only a red knot: leave it off until it can be read
+        if (x1 - x0 > 70 && x1 > 0 && x0 < W) { const name = b.name.replace(/^[A-Z]+: /, ''), w = ctx.measureText(name).width + 8; ctx.fillStyle = '#e02020'; ctx.fillRect((x0 + x1) / 2 - w / 2, y0 - 8, w, 15); ctx.fillStyle = '#fff'; ctx.fillText(name, (x0 + x1) / 2, y0); }
+      });
+    }
     drawBoats(X, Y);
     /* far out, each tribe is one badge at its camp: its color, its name, how many are there */
     if (layers.people && mode === 'island' && T * s < 5 && SEA && crew.season.begun) crew.season.tribes.forEach(tr => {
@@ -704,12 +716,26 @@
   /* the big island, like a phone map: the chart when you are far out, the real tiles as you come in close.
      Tiles are worked out a few rooms a frame and kept, so new ground fills in as you look at it. */
   let chartPic = null; const cache = new Map();
-  const INK = { '~': '#2866a8', '.': '#c8ebc0', j: '#259b6c', d: '#dcd98f', h: '#b7a8c9', u: '#8ad3ee', l: '#8ad3ee', r: '#f3b48e', w: '#1c8a94', v: '#7a4e32', f: '#f9c9d4', a: '#f8e3a1', k: '#f3b48e', x: '#231f45' };
+  const INK = { '~': '#2866a8', '.': '#c8ebc0', j: '#259b6c', c: '#8cc47c', o: '#dcd98f', d: '#b4e09a', h: '#b9a79c', u: '#8ad3ee', l: '#8ad3ee', r: '#f3b48e', w: '#1c8a94', v: '#7a4e32', f: '#f9c9d4', a: '#f8e3a1', k: '#f3b48e', x: '#231f45' };
+  function SEA_SET() { return !!(G && G.ISLAND_SET); }
+  /* SMART ZOOM (Tom, 2026-12-01). Far out, single trees are noise: the map shows what KIND of country each place is,
+     in flat colour, with the trails drawn over it so they never vanish. The real tiles only come in once a tile is
+     FAR px wide, big enough to read. People never shrink below a size you can see (see the people, in draw). */
+  const FAR = 6;
+  function drawTrails(s, X, Y) {
+    const set = G.ISLAND_SET; if (!set || !set.trails) return;
+    ctx.lineJoin = ctx.lineCap = 'round';
+    [['rgba(60,40,20,.55)', 2], ['#f4dfae', 0]].forEach(([ink, more]) => {
+      ctx.strokeStyle = ink; ctx.lineWidth = Math.max(1.5, 2 * T * s) + more; ctx.beginPath();
+      set.trails.concat(set.piers || []).forEach(t => t.forEach((q, i) => { const x = X((q[0] + 0.5) * T), y = Y((q[1] + 0.5) * T); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }));
+      ctx.stroke();
+    });
+  }
   function drawIsland(s, X, Y) {
     const S = G.islandScale, CH = G.islandChart;
     if (!chartPic) { chartPic = document.createElement('canvas'); chartPic.width = CH[0].length; chartPic.height = CH.length; const c = chartPic.getContext('2d'); CH.forEach((row, y) => { for (let x = 0; x < row.length; x++) { c.fillStyle = INK[row[x]] || '#c8ebc0'; c.fillRect(x, y, 1, 1); } }); }
     ctx.drawImage(chartPic, X(0), Y(0), Math.round(S.across * T * s), Math.round(S.down * T * s));
-    const tp = T * s; if (tp < 2.5) return;
+    const tp = T * s; if (tp < (SEA_SET() ? FAR : 2.5)) { drawTrails(s, X, Y); return; }
     const lod = tp >= 9 ? 16 : 4, block = S.CS * T;
     const cx0 = Math.max(0, Math.floor(-view.x / s / block)), cy0 = Math.max(0, Math.floor(-view.y / s / block));
     const cx1 = Math.min(Math.floor(S.across / S.CS), Math.floor((W - view.x) / s / block)), cy1 = Math.min(Math.floor(S.down / S.CS), Math.floor((H - view.y) / s / block));

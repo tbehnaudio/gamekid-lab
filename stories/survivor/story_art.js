@@ -50,7 +50,7 @@
     leaf([[0, 3], [0, 4], [0, 5]]); leaf([[2, 6], [2, 7], [1, 8]]); leaf([[6, 0], [5, 1], [5, 2]]); leaf([[9, 0], [9, 1], [10, 2]]); leaf([[15, 3], [15, 4], [15, 5]]); leaf([[14, 6], [14, 7], [15, 8]]);
     leaf([[9, 5], [10, 6], [10, 7]]); leaf([[3, 10], [2, 11], [2, 12]]); leaf([[13, 10], [14, 11], [14, 12]]);
     p.rect(3, 15, 11, 1, IN); };
-  TP['P'] = p => { sand(p); p.rect(5, 15, 7, 1, PE);                                                                                                  // a coconut palm: a leaning trunk, fronds arching out and drooping, nuts under the crown
+  const palmOn = ground => p => { ground(p); p.rect(5, 15, 7, 1, PE);                                                                                                  // a coconut palm: a leaning trunk, fronds arching out and drooping, nuts under the crown
     [[8, 5], [8, 6], [8, 7], [9, 8], [9, 9], [9, 10], [8, 11], [8, 12], [7, 13], [7, 14]].forEach(([x, y], i) => { p.rect(x, y, 2, 1, WN); p.px(x, y, AM); if (i % 3 === 2) p.px(x + 1, y, IN); });   // trunk, with ring marks
     const frond = (pts, tip) => { pts.forEach(([x, y], i) => { p.px(x, y, i < 2 ? MT : EM); p.px(x, y + 1, i === pts.length - 1 ? TL : EM); }); p.px(tip[0], tip[1], IN); };
     frond([[7, 3], [6, 2], [5, 2], [4, 2], [3, 3], [2, 4], [1, 5], [1, 6]], [1, 8]);                 // out to the left, drooping
@@ -60,7 +60,8 @@
     frond([[6, 4], [5, 5], [4, 6], [4, 7], [3, 8]], [3, 10]);                                        // low on the left
     frond([[10, 4], [11, 5], [12, 6], [12, 7], [13, 8]], [13, 10]);                                  // low on the right
     p.rect(8, 0, 1, 3, EM); p.px(8, 0, MT); p.rect(7, 3, 3, 2, IN); p.px(8, 3, EM);                   // the top frond, and the heart of the crown
-    p.rect(6, 5, 2, 2, WN); p.px(6, 5, AM); p.rect(10, 5, 2, 2, WN); p.px(10, 5, AM); p.px(9, 6, IN); };   // coconuts
+    p.rect(6, 5, 2, 2, WN); p.px(6, 5, AM); p.rect(10, 5, 2, 2, WN); p.px(10, 5, AM); p.px(9, 6, IN); };
+  TP['P'] = palmOn(sand); TP['Pg'] = palmOn(grass);                 // the same plant standing on grass, for the back of a beach and inside a wood   // coconuts
   TP['e'] = p => { base(p, PE); [[4, 5], [11, 8], [2, 12], [13, 2]].forEach(([x, y]) => p.px(x, y, AM)); p.rect(7, 11, 2, 1, BT); };                   // wet sand at the water's edge
   /* THE SEA. From the shore out: foam, clear shallows, a teal lagoon with reef in it, a line of breakers, deep water.
      Every sea tile has two pictures (WAVE 0 and 1) and the game flips between them, so the water moves a little. */
@@ -125,9 +126,10 @@
     [[3, 10], [2, 11], [1, 12], [1, 13], [12, 10], [13, 11], [14, 12], [14, 13], [6, 12], [7, 13], [11, 12]].forEach(([x, y]) => p.px(x, y, WN));    // and roots arching out
     [[1, 14], [5, 15], [14, 14], [10, 15]].forEach(([x, y]) => p.rect(x, y, 1, 1, TL)); p.rect(2, 15, 2, 1, CR); p.rect(12, 15, 2, 1, CR);           // their reflections, and a ripple
     mass(p, [[8, 4, 3], [4, 6, 3], [11, 6, 3]]); };
-  TP['V'] = p => { sand(p); p.rect(7, 8, 2, 6, WN); p.px(6, 13, WN); p.px(5, 14, WN); p.px(9, 13, WN); p.px(10, 14, WN); p.rect(7, 14, 1, 2, WN);            // pandanus (vadra, the screw pine): stilt roots, a crown of sword leaves, an orange fruit
+  const pandanusOn = ground => p => { ground(p); p.rect(7, 8, 2, 6, WN); p.px(6, 13, WN); p.px(5, 14, WN); p.px(9, 13, WN); p.px(10, 14, WN); p.rect(7, 14, 1, 2, WN);            // pandanus (vadra, the screw pine): stilt roots, a crown of sword leaves, an orange fruit
     [[8, 1, 1, 7], [2, 4, 6, 1], [9, 4, 6, 1], [3, 1, 1, 1], [4, 2, 1, 1], [5, 3, 2, 1], [12, 1, 1, 1], [11, 2, 1, 1], [9, 3, 2, 1], [3, 7, 1, 1], [4, 6, 1, 1], [5, 5, 2, 1], [12, 7, 1, 1], [11, 6, 1, 1], [9, 5, 2, 1]].forEach(([x, y, w, h]) => p.rect(x, y, w, h, EM));
     p.px(8, 1, IN); p.px(2, 4, IN); p.px(14, 4, IN); p.px(3, 1, IN); p.px(12, 1, IN); p.rect(9, 8, 2, 2, AM); p.px(9, 8, BT); };
+  TP['V'] = pandanusOn(sand); TP['Vg'] = pandanusOn(grass);                 // the same plant standing on grass, for the back of a beach and inside a wood
   TP['A'] = p => { grass(p); p.rect(7, 7, 1, 9, WN); p.rect(8, 7, 1, 9, IN); p.px(6, 15, IN);                                                            // tree fern (balabala): a slim dark trunk, pale scales at the crown, long fronds arching out like an umbrella
     const frond = pts => pts.forEach(([x, y], i) => { p.px(x, y, i < 3 ? MT : EM); p.px(x, y + 1, i < 3 ? EM : TL); if (i % 2 && i > 2) p.px(x, y + 2, EM); });   // lit along the top, shaded and lacy underneath
     frond([[7, 4], [7, 3], [6, 2], [5, 1], [4, 0], [3, 0], [2, 1]]); frond([[8, 4], [8, 3], [9, 2], [10, 1], [11, 0], [12, 0], [13, 1]]);
@@ -137,10 +139,21 @@
   TP['G'] = p => { grass(p);                                                                                                                         // gasau, the tall reed of the dry grassland: clumps of thin blades with pale plumes. Open ground: you walk through it
     [[2, 9, 5], [3, 8, 6], [5, 10, 4], [10, 3, 5], [11, 2, 6], [13, 4, 4], [7, 14, 2], [8, 13, 3], [14, 12, 4], [15, 13, 3], [0, 13, 3]].forEach(([x, y, n], i) => { p.rect(x, y, 1, n, i % 3 === 1 ? TL : EM); });
     [[3, 6], [11, 0], [8, 11], [14, 10]].forEach(([x, y]) => { p.rect(x, y, 1, 2, BT); p.px(x + 1, y + 1, BT); p.px(x - 1, y + 1, AM); }); };                // the plumes, bent over by the wind
-  TP['N'] = p => { grass(p); p.rect(7, 9, 2, 7, IN); p.rect(7, 9, 1, 7, WN); p.px(6, 15, IN); p.px(9, 15, IN);                                         // nokonoko, the casuarina of the dry coast: tall and narrow, dark, with needle branchlets that hang like hair
-    mass(p, [[8, 9, 3], [8, 5, 3], [8, 2, 2]], { mid: TL, dark: TL, light: MT });
-    [[4, 10], [4, 11], [12, 10], [12, 11], [5, 6], [11, 6], [5, 13], [11, 13]].forEach(([x, y]) => p.px(x, y, IN));                                  // the hanging tips, each a pair of dots
-    [[6, 8], [6, 9], [10, 4], [10, 5], [9, 11], [9, 12]].forEach(([x, y]) => p.px(x, y, EM)); };
+  /* ---- the dry islands' own plants (2026-12-01, from SET_RESEARCH.md section 16). Drawn to be told apart at a glance. ---- */
+  TP['N'] = p => { grass(p);                                                                                                                          // nokonoko, the casuarina: the tree of burnt, broken country. A thin straight trunk, an open crown you can see through, grey-green needles that hang like hair
+    p.rect(8, 4, 1, 12, WN); p.px(7, 15, IN); p.px(9, 15, IN); p.px(8, 15, IN);
+    [[8, 0], [7, 1], [9, 2], [6, 3], [10, 3], [5, 5], [11, 5], [7, 5], [9, 6], [4, 7], [12, 7], [6, 8], [10, 9], [5, 10], [11, 10], [7, 11], [9, 12]].forEach(([x, y]) => { p.px(x, y, TL); p.px(x, y + 1, TL); p.px(x, y + 2, (x + y) & 1 ? EM : TL); });
+    [[6, 4], [10, 4], [4, 8], [12, 8], [5, 11], [11, 11]].forEach(([x, y]) => p.px(x, y + 2, IN)); };                                                 // the hanging tips
+  TP['Tv'] = p => { grass(p); p.rect(8, 10, 1, 6, IN); p.px(7, 15, IN); p.px(9, 15, IN);                                                               // vao: the small glossy tree that fills the worn forest floor. A thin dark stem, a tight round crown, pale flowers
+    mass(p, [[8, 7, 3], [6, 9, 2], [10, 9, 2]], { mid: EM, dark: IN, light: MT }); p.px(7, 6, CR); p.px(10, 8, CR); p.px(6, 9, CR); };
+  TP['Tb'] = p => { grass(p); p.rect(7, 8, 2, 8, PE); p.rect(8, 8, 1, 8, WN); p.px(6, 15, IN); p.px(9, 15, IN);                                         // a dry-forest tree that drops its leaves in the dry months: pale trunk, bare forked limbs, a few yellowing leaves left
+    [[7, 7], [6, 6], [5, 5], [4, 4], [3, 3], [9, 7], [10, 6], [11, 5], [12, 4], [13, 3], [8, 6], [8, 5], [8, 4], [8, 3], [7, 2], [9, 2], [5, 3], [11, 3], [4, 6], [12, 6]].forEach(([x, y]) => p.px(x, y, WN));
+    [[3, 2], [13, 2], [7, 1], [9, 1], [5, 2], [11, 2], [3, 6], [13, 6], [6, 4], [10, 4]].forEach(([x, y], i) => { p.px(x, y, i % 3 ? AM : EM); p.px(x + (i & 1 ? 1 : -1), y + 1, i % 2 ? EM : AM); }); };
+  TP['Tl'] = p => { grass(p);                                                                                                                         // vaivai, the leucaena thicket that has taken much of the old forest: many thin stems, feathery pale leaves, brown pods
+    [[4, 8], [7, 6], [10, 7], [12, 9]].forEach(([x, y]) => { p.rect(x, y, 1, 16 - y, WN); });
+    [[3, 6], [5, 5], [4, 3], [6, 3], [8, 4], [7, 2], [9, 2], [10, 5], [11, 4], [12, 6], [13, 7], [2, 8], [6, 7], [9, 8], [11, 10], [5, 10]].forEach(([x, y], i) => { p.rect(x, y, 2, 1, i % 3 ? MT : EM); p.px(x + (i & 1), y + 1, EM); });
+    p.rect(8, 9, 1, 2, WN); p.rect(13, 10, 1, 2, WN); p.rect(3, 10, 1, 2, WN); };
+  TP['rk'] = p => { TP['p'](p); p.disc(6, 7, 5, IN); p.disc(6, 6, 4, WN); p.rect(3, 4, 3, 1, LV); p.px(3, 5, LV); p.disc(12, 12, 3, IN); p.disc(12, 11, 2, WN); p.px(11, 10, LV); p.px(9, 3, IN); p.px(2, 13, IN); };   // volcanic rock on bare ground: dark, not the pale beach boulder
   TP['C'] = p => { base(p, LV);                                                                                                                      // a crag: bare rock of the highlands, seen from the front and a little above. A lit top, a face in two tones with a few cracks. It joins its neighbours with no seam
     p.rect(0, 0, 16, 5, CR); [[0, 3, 4], [6, 4, 5], [13, 3, 3]].forEach(([x, y, w]) => p.rect(x, y, w, 2, LV));                                       // the top catches the light; its front edge is broken, not ruled
     [[2, 1, 3], [10, 2, 2]].forEach(([x, y, w]) => p.rect(x, y, w, 1, LV));
