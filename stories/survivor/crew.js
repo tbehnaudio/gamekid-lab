@@ -202,7 +202,7 @@
   function movePeople() {
     people.forEach(p => {
       if (!p.seen) return;
-      if (!p.real && !p.hold) wander(p);
+      if (!p.real && !p.hold && !onLeave(p)) wander(p);
       const q = wpx(p.map, p.x, p.y), dx = q[0] - p.px, dy = q[1] - p.py, d = Math.hypot(dx, dy);
       if (d > 40) { snap(p); return; }
       const sp = p.pace >= 3 ? 3.2 : p.pace === 1 ? 0.8 : 1.6;
@@ -219,6 +219,11 @@
      standing locked while the host speaks, released. Between islands nobody waits for a boat ride: the players go
      dark for a moment ("the boat takes you to...") and are set down a few steps from their marks. */
   const PLACES = [['MANA OVAL', 'Challenge area', 'THE CHALLENGE'], ['MANA TRIBAL', 'Tribal Council', 'TRIBAL COUNCIL']];
+  /* ON LEAVE (Tom, 2026-12-02): the host takes a player out for a while for a real-life reason (his examples: sick, a death).
+     Host only. A player on leave does not count toward a head count, is not brought to gatherings, so cannot vote or be voted
+     out, and will not count in the tribe's food average. It is NOT the challenge sit-out, which is one challenge only. */
+  const onLeave = p => !!(p && p.cast && crew.season && crew.season.leave && crew.season.leave[p.cast.id]);
+  function setLeave(p, on) { const S = crew.season; S.leave = S.leave || {}; if (on) S.leave[p.cast.id] = true; else delete S.leave[p.cast.id]; save(); say(p.who + (on ? ' is on leave. They do not count until they are back.' : ' is back from leave.')); renderPanel(); renderCard(); renderChips(); }
   let giveTo = null;                                            // sending an item to one player: it goes into their backpack (Tom, 2026-12-02: "only sending items to a player via their pack")
   let liveView = 'do', pickOne = null, snapMove = false, areaSort = 'island', areaSel = null;   // the host's tools (Tom, 2026-12-02): Run is functions, with the timeline as its second view
   let gath = null, pickWho = 'all', pickPlace = 0, lastCast = '', rec = null, clip = null, said = [], mock = [], mockTo = 'Everyone';
@@ -234,14 +239,14 @@
        (pickPlace is then that area); who is everyone, a tribe, or one player (pickOne); and it is done the cinematic way
        (boat, walk to marks) or as a SNAP (everyone is simply there: for testing, or to save time). */
     const S = crew.season, anyArea = pickPlace && typeof pickPlace === 'object', P = anyArea ? [null, pickPlace.name, pickPlace.name.toUpperCase()] : PLACES[pickPlace], b = anyArea ? pickPlace.at : G.ISLAND_SET.boat.find(q => q.name === P[0]);
-    const one = pickOne && people.find(p => p.cast && p.who === pickOne), inIt = p => p.cast && (!one || p === one), snapIt = snapMove;
+    const one = pickOne && people.find(p => p.cast && p.who === pickOne), inIt = p => p.cast && !onLeave(p) && (!one || p === one), snapIt = snapMove;
     const tribes = S.tribes.map((t, i) => i).filter(i => one ? one.cast.tribe === i : (pickWho === 'all' || pickWho === i)), rows = Math.max(1, ...tribes.map(i => Math.ceil(people.filter(p => inIt(p) && p.cast.tribe === i).length / 2)));
     const w = tribes.length * 3 - 1,                             // each tribe stands two abreast, a gap between tribes: close enough that a player at the back still sees the host
        at = b && clearGround(b.x, b.y, w + 5, rows + 9);
     if (!at) return say('No clear ground near there for ' + (one ? 'them' : 'that many') + ' to stand. Try another place.');
     const list = [];
     tribes.forEach((ti, k) => people.filter(p => inIt(p) && p.cast.tribe === ti).forEach((p, m) => { const mark = { x: at.x + 1 + k * 3 + m % 2, y: at.y + 2 + Math.floor(m / 2) }; list.push({ p, mark, land: { x: mark.x, y: mark.y + (snapIt ? 0 : 6) } }); p.hold = true; }));
-    if (!list.length) return say('Nobody to bring.');
+    if (!list.length) return say(one && onLeave(one) ? one.who + ' is on leave.' : 'Nobody to bring.');
     const from = list.reduce((a, o) => [a[0] + o.p.x / list.length, a[1] + o.p.y / list.length], [0, 0]);
     gath = { place: P, phase: 'called', t: 0, list, host: { x: at.x + 1 + (w >> 1), y: at.y }, booth: { x: at.x + w + 3, y: at.y + 1 }, aisle: at.y + 2 + rows, from, to: [at.x + 1 + (w >> 1), at.y + rows + 8], who: one ? one.who : pickWho === 'all' ? 'Everyone' : S.tribes[pickWho].name, snap: snapIt };
     said = []; renderPanel(); say(gath.who + (pickWho === 'all' && !one ? ' are' : ' is') + (snapIt ? ' snapped to ' : ' called to ') + P[1] + '.');
@@ -1023,6 +1028,7 @@
         people.filter(p => p.cast && p.cast.tribe === ti).forEach(p => {
           const row = make('button', 'item' + (sel && sel.who === p.who ? ' sel' : '')); row.type = 'button'; row.appendChild(face(p));
           row.appendChild(make('div', 'grow', '<div class="t">' + esc(p.who) + '</div><div class="s">' + esc(p.cast.real || 'No real name yet') + (p.has && p.has.length ? ' \u00b7 holds ' + esc(p.has.join(', ')) : '') + '</div>'));
+          if (onLeave(p)) row.appendChild(make('span', 'tag wait', 'On leave'));
           if (p.real) row.appendChild(make('span', 'tag' + (live() ? ' live' : ''), live() ? 'You, live' : 'You'));
           row.addEventListener('click', () => { sel = { who: p.who }; follow = p.who; if (p.seen) { setMode(p.map === 'world' ? 'island' : 'camp'); flyTo(p.px + 8, p.py + 8, closeUp()); } if (sheetOn()) { setSheet(0); resize(); } renderChips(); renderPanel(); renderCard(); });   // the map jumps to them and stays on them until he drags or taps it
           list.appendChild(row);
@@ -1269,6 +1275,7 @@
       /* THE PLAYER CARD (Tom, 2026-12-02): "see their data and have an option to send them something or call them". The card is
          the person; Talk is the saying: Message and Call hand over to Talk with this player chosen, Bring to Run. */
       card.appendChild(make('p', 'hint', esc((p.seen ? 'At ' + title(String(G.islandZone(p.x, p.y)).replace(/^[A-Z]+: /, '')) + (G.islandZone(p.x, p.y).indexOf(': ') > 0 ? ', ' + title(G.islandZone(p.x, p.y).split(': ')[0]) : '') : 'Not in the game yet') + (p.real ? (p.pack === false ? ' \u00b7 backpack set down' : '') + (live() ? ' \u00b7 live' : '') : ' \u00b7 walks by itself (pretend)'))));
+      if (onLeave(p)) card.appendChild(make('p', '', '<span class="tag wait">On leave</span> Does not count toward a head count, is not brought to gatherings, and cannot vote or be voted out.'));
       const acts = make('div', 'acts'), act = (label, fn) => { const b = make('button', 'btn quiet small', label); b.type = 'button'; b.addEventListener('click', fn); acts.appendChild(b); };
       const confTo = ['Confessional', p.who].join(': ');
       const toTool = t => { sel = { who: p.who }; tab = t; if (sheetOn()) setSheet(1); renderPanel(); renderCard(); resize(); };
@@ -1278,6 +1285,7 @@
       act('\uD83D\uDCAC Message', () => { mockTo = p.who; toTool('talk'); });
       act('\uD83D\uDCDE Call', () => { mockTo = p.who; mock = mock.filter(m => !(m.to === p.who && m.kind === 'audio')); mock.unshift({ kind: 'audio', name: 'Call', to: p.who }); if (mock.length > 4) mock.pop(); toTool('talk'); });
       act('\uD83C\uDFA4 Confessional', () => { mockTo = confTo; mock = mock.filter(m => m.to !== confTo); mock.unshift({ kind: 'audio', name: 'Call', to: confTo }); if (mock.length > 4) mock.pop(); toTool('talk'); });
+      act(onLeave(p) ? '\u2705 Back from leave' : '\uD83D\uDECC Put on leave', () => setLeave(p, !onLeave(p)));
       card.appendChild(acts);
       { const got = packOf(p); card.insertBefore(make('p', 'hint', 'Sent to their backpack by the host: ' + (got.length ? esc(got.join(', ')) : 'nothing yet')), acts); }
       return;
