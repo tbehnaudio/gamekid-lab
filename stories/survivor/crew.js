@@ -115,7 +115,7 @@
      map (Season with BEGIN, Schedule, Games). Closed, the map has a dock: Live, Items, Players. */
   let admin = false, nest = false, showBounds = false;
   const inRoom = () => !!(SEA && G && G.ISLAND_SET && !admin);
-  const TABS = { room: [['live', 'Run'], ['place', 'Items'], ['cast', 'Players'], ['talk', 'Talk'], ['areas', 'Areas']], setup: [['cast', 'Season'], ['schedule', 'Schedule'], ['games', 'Games']] };
+  const TABS = { room: [['live', 'Run'], ['place', 'Items'], ['cast', 'Players'], ['talk', 'Talk'], ['areas', 'Areas']], setup: [['cast', 'Season'], ['roster', 'Players']] };
   function openMenu(on, to) { admin = !!on; tab = admin ? (to || 'cast') : (crew.season.begun ? 'live' : 'place'); if (armed) disarm(); document.body.classList.toggle('menu', admin && !!(SEA && G && G.ISLAND_SET)); renderPanel(); if (!admin) { resize(); } }
   const layers = { people: true, hidden: true, mats: true };
   const view = { s: 2, x: 0, y: 0 }; let fly = null, minS = 0.5;
@@ -180,7 +180,7 @@
       else if (d.t === 'pos') hear(d);
       else if (d.t === 'alive') { lastAlive[d.who] = Date.now(); }
       else if (d.t === 'voted') { if (tc && tc.at === d.by) { castVote(d.by, d.for, d.ink); hostCmd({ cmd: 'walk', path: tc.back, face: 'up' }); } }   // the player on this device has written a name in the booth
-      else if (d.t === 'crew') { const sea = crew.season; crew = (d.crew && Array.isArray(d.crew.things)) ? d.crew : read(); if (sea) crew.season = sea; if (!(tab === 'cast' && !sea.begun)) renderPanel(); renderCard(); }   // the season is the host's: the game never changes it
+      else if (d.t === 'crew') { const sea = crew.season; crew = (d.crew && Array.isArray(d.crew.things)) ? d.crew : read(); if (sea) crew.season = sea; if (!((tab === 'cast' || tab === 'roster') && admin)) renderPanel(); renderCard(); }   // the season is the host's: the game never changes it
     };
     setInterval(() => chan.postMessage({ t: 'hello' }), 2000);
   }
@@ -914,17 +914,18 @@
   /* ---------------- the side panel ---------------- */
   function setTab(t) { tab = t; renderPanel(); }
   function fitTabs() {                                           // the tabs of the mode he is in; the gear goes between the two
-    if (!SEA || !G || !G.ISLAND_SET) { document.querySelectorAll('#tabs button').forEach(b => { const k = b.getAttribute('data-tab'); b.hidden = !k || k === 'live'; b.classList.toggle('on', k === tab); }); ['place', 'hidden', 'cast', 'schedule', 'games', 'live', 'talk', 'areas'].forEach(k => { $('#tab-' + k).hidden = k !== tab; }); return; }
+    if (!SEA || !G || !G.ISLAND_SET) { document.querySelectorAll('#tabs button').forEach(b => { const k = b.getAttribute('data-tab'); b.hidden = !k || k === 'live'; b.classList.toggle('on', k === tab); }); ['place', 'hidden', 'cast', 'roster', 'schedule', 'games', 'live', 'talk', 'areas'].forEach(k => { $('#tab-' + k).hidden = k !== tab; }); return; }
     const list = inRoom() ? TABS.room : TABS.setup; if (!list.some(q => q[0] === tab)) tab = list[0][0];
     document.querySelectorAll('#tabs button').forEach(b => { const k = b.getAttribute('data-tab'); if (!k) return; const q = list.find(o => o[0] === k); b.hidden = !q; if (q) b.textContent = q[1]; b.classList.toggle('on', k === tab); });
-    const gear = $('#gear'); gear.hidden = !admin; gear.textContent = '\u2039 Map'; gear.setAttribute('aria-label', 'Back to the map'); $('#menubtn').hidden = false; document.body.classList.toggle('menu', admin);   // the menu is opened by its own small button on the map; inside it, this is the way back
-    ['place', 'hidden', 'cast', 'schedule', 'games', 'live', 'talk', 'areas'].forEach(k => { $('#tab-' + k).hidden = !(k === tab || (k === 'hidden' && tab === 'place')); });
+    const gear = $('#gear'); gear.hidden = !admin; gear.textContent = '\uD83D\uDDFA\uFE0F Map'; gear.setAttribute('aria-label', 'Back to the map'); $('#menubtn').hidden = false; document.body.classList.toggle('menu', admin);   // the menu is opened by its own small button on the map; inside it, this is the way back
+    ['place', 'hidden', 'cast', 'roster', 'schedule', 'games', 'live', 'talk', 'areas'].forEach(k => { $('#tab-' + k).hidden = !(k === tab || (k === 'hidden' && tab === 'place')); });
     paintTools();
   }
   /* THE HOST'S TOOLS (Tom, 2026-12-02): on a phone the map is the work space and the tools are a row along the bottom. A tool
      slides its panel up; the same tool again, or the cross, puts it away. The gear is the full settings page. */
   const TOOL_TAB = { run: 'live', items: 'place', players: 'cast', talk: 'talk', areas: 'areas' };
-  function paintTools() { const shut = document.body.classList.contains('shut'); document.querySelectorAll('#tools button').forEach(b => b.classList.toggle('on', b.getAttribute('data-tool') === 'gear' ? admin : (!shut && !admin && TOOL_TAB[b.getAttribute('data-tool')] === tab))); const q = TABS.room.find(o => o[0] === tab); $('#ptitle').textContent = q ? q[1] : ''; }
+  function paintTools() { const shut = document.body.classList.contains('shut'); { const g = document.querySelector('#tools [data-tool=gear]'), gi = g && g.querySelector('i'), gs = g && g.querySelector('span'); if (gi && gs) { gi.textContent = admin ? '\uD83D\uDDFA\uFE0F' : '\u2699\uFE0F'; gs.textContent = admin ? 'Map' : 'Settings'; } }   // in Settings, the way back is a map (Tom, 2026-12-02: "a more clear map button")
+    document.querySelectorAll('#tools button').forEach(b => b.classList.toggle('on', b.getAttribute('data-tool') === 'gear' ? admin : (!shut && !admin && TOOL_TAB[b.getAttribute('data-tool')] === tab))); const q = TABS.room.find(o => o[0] === tab); $('#ptitle').textContent = q ? q[1] : ''; }
   $('#tools').addEventListener('click', e => {
     const b = e.target.closest('[data-tool]'); if (!b) return; const id = b.getAttribute('data-tool');
     if (id === 'gear') { openMenu(!admin); paintTools(); resize(); return; }   // the gear opens the settings page, and shuts it again
@@ -950,6 +951,13 @@
   const panel = $('#panel'), grip = $('#grip'), SHEET = [0.1, 0.46, 0.86];
   let sheet = 1, pull = null;
   const sheetOn = () => getComputedStyle(grip).display !== 'none';
+  /* how tall the phone's keyboard is, for lifting the sheet and the card clear of it */
+  { const vv = window.visualViewport, kb = () => document.documentElement.style.setProperty('--kb', Math.max(0, Math.round(window.innerHeight - (vv ? vv.height + vv.offsetTop : window.innerHeight))) + 'px'); if (vv) { vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); } kb(); }
+  /* nothing highlights on a long press, no long-press menu, and two fingers only zoom the map (Tom, 2026-12-02) */
+  { const typed = e => /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '');
+    document.addEventListener('selectstart', e => { if (!typed(e)) e.preventDefault(); });
+    document.addEventListener('contextmenu', e => { if (!typed(e)) e.preventDefault(); });
+    document.addEventListener('touchmove', e => { if (e.touches.length > 1 && !(e.target && e.target.closest && e.target.closest('#map'))) e.preventDefault(); }, { passive: false }); }
   function setSheet(i) { sheet = Math.max(0, Math.min(2, i)); document.body.classList.toggle('shut', sheetOn() && sheet === 0); if (typeof paintTools === 'function') paintTools(); wrap.classList.toggle('tiny', sheetOn() && sheet === 2); panel.style.height = sheetOn() ? Math.max(84, Math.round($('main').clientHeight * SHEET[sheet])) + 'px' : ''; }
   grip.addEventListener('pointerdown', e => { try { grip.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } pull = { y: e.clientY, h: panel.offsetHeight, moved: 0 }; });
   grip.addEventListener('pointermove', e => { if (!pull) return; const d = pull.y - e.clientY; pull.moved = Math.max(pull.moved, Math.abs(d)); const H0 = $('main').clientHeight; panel.style.height = Math.max(84, Math.min(H0 * 0.9, pull.h + d)) + 'px'; });
@@ -1119,6 +1127,7 @@
     else if (tab === 'areas') renderAreas();
     else if (tab === 'schedule') renderSchedule();
     else if (tab === 'games') renderGames();
+    else if (tab === 'roster') renderRoster();
     else if (SEA && G.ISLAND_SET) renderSeason();
     else {
       const el = $('#tab-cast'); el.innerHTML = '';
@@ -1216,21 +1225,49 @@
       const e = make('button', 'btn warn', ending ? 'Tap again to end the season' : 'End the season'); e.type = 'button'; e.style.cssText = 'margin-top:16px;width:100%'; e.addEventListener('click', () => { if (ending) endSeason(); else { ending = true; renderPanel(); } }); el.appendChild(e);
       return;
     }
-    /* 2. cast and tribes: the ledger */
-    el.appendChild(make('h2', '', '2. Cast and tribes'));
-    const cc = make('div', 'card');
-    cc.appendChild(line('Players', stepper(() => S.cast.length, v => { SEA.resize(S, v, S.tribes.length); quiet(); }, 6, 24)));
-    const tl = line('Tribes', stepper(() => S.tribes.length, v => { SEA.resize(S, S.cast.length, v); quiet(); }, 2, 4)); tl.style.marginTop = '8px'; cc.appendChild(tl);
-    const sh = make('button', 'btn quiet small', 'Shuffle the tribes'); sh.type = 'button'; sh.style.cssText = 'margin-top:10px;width:100%'; sh.addEventListener('click', () => { SEA.shuffle(S); quiet(); renderPanel(); }); cc.appendChild(sh);
-    el.appendChild(cc);
+    /* 2. how long, and the round: one small box, with the schedule printed from it (Tom, 2026-12-02: "print schedule is just a
+       button in the how many days box. Start day isn't really important when the schedule just says Day 1, Day 2") */
+    el.appendChild(make('h2', '', '2. Length'));
+    const sc = make('div', 'card');
+    if (!setup && SCH) setup = Object.assign({}, SCH.DEFAULTS, { start: today() }, crew.schedule ? crew.schedule.set : {});
+    if (SCH) {
+      sc.appendChild(line('How many days', stepper(() => setup.days, v => { setup.days = v; }, 1, 39)));
+      const quick = segOf([[2, 'A weekend'], [3, 'A long weekend'], [7, 'A week'], [14, 'Two weeks']], () => setup.days, v => { setup.days = v; }); quick.style.marginTop = '8px'; sc.appendChild(quick);
+      const f = make('div', 'field'); f.appendChild(make('span', '', 'Challenges in a round')); f.appendChild(segOf([['both', 'Reward + immunity in one'], ['separate', 'One of each'], ['immunity', 'Immunity only']], () => setup.challenges, v => { setup.challenges = v; })); sc.appendChild(f);
+      const pr = make('button', 'btn quiet small', crew.schedule ? 'Print it again' : 'Print schedule'); pr.type = 'button'; pr.id = 'print'; pr.style.cssText = 'margin-top:10px;width:100%';
+      pr.addEventListener('click', () => { Object.assign(setup, SEA.forSchedule(S.rules), { players: S.cast.length }); crew.schedule = SCH.build(setup); openEv = null; save(); say('Printed: ' + crew.schedule.days.length + ' days, Day 1 to Day ' + crew.schedule.days.length + '.'); });
+      sc.appendChild(pr);
+      sc.appendChild(make('p', 'hint', crew.schedule ? crew.schedule.days.length + ' days are laid out. Run shows each day as it comes.' : 'It is laid out for you when you begin, if you have not printed it.'));
+    }
+    el.appendChild(sc);
+    /* 3. the games, here too ("adding games should be part of the season tab") */
+    if (GMS) { const g = make('div'); renderGames(g, '3. Games'); el.appendChild(g); }
+    el.appendChild(make('p', 'hint', 'The cast and the tribes are on the Players tab.'));
+    const go = make('button', 'btn', 'Begin the season'); go.type = 'button'; go.id = 'begin'; go.style.cssText = 'margin-top:18px;width:100%;min-height:52px;font-size:17px'; go.addEventListener('click', begin); el.appendChild(go);
+    el.appendChild(make('p', 'note', 'Simulated on this device.'));
+  }
+  /* THE PLAYERS TAB of Settings (Tom, 2026-12-02: "the players should be in a player tab"): the cast and the tribes. Once a
+     season is running the head counts are fixed; a tribe's name can still be changed. */
+  function renderRoster() {
+    const el = $('#tab-roster'); el.innerHTML = ''; const S = crew.season;
+    if (!S.begun) {
+      el.appendChild(make('h2', '', 'Cast and tribes'));
+      const cc = make('div', 'card');
+      cc.appendChild(line('Players', stepper(() => S.cast.length, v => { SEA.resize(S, v, S.tribes.length); quiet(); }, 6, 24)));
+      const tl = line('Tribes', stepper(() => S.tribes.length, v => { SEA.resize(S, S.cast.length, v); quiet(); }, 2, 4)); tl.style.marginTop = '8px'; cc.appendChild(tl);
+      const sh = make('button', 'btn quiet small', 'Shuffle the tribes'); sh.type = 'button'; sh.style.cssText = 'margin-top:10px;width:100%'; sh.addEventListener('click', () => { SEA.shuffle(S); quiet(); renderPanel(); }); cc.appendChild(sh);
+      el.appendChild(cc);
+    } else el.appendChild(make('p', 'hint', 'The season is running: ' + S.cast.length + ' players in ' + S.tribes.length + ' tribes. A tribe can still be renamed.'));
     S.tribes.forEach((tr, ti) => {
       const head = make('div', 'row'); head.style.cssText = 'margin:14px 2px 6px;gap:8px'; head.appendChild(dot(tr.color));
       head.appendChild(typed(tr.name, 'Tribe name', v => { tr.name = v.toUpperCase().slice(0, 10); renamed(); }, 'tname'));
-      const cs = make('select', 'camp'); SEA.CAMPS.forEach(c => { const o = make('option'); o.value = c[0]; o.textContent = c[1]; cs.appendChild(o); }); cs.value = tr.camp; cs.addEventListener('change', () => { tr.camp = cs.value; quiet(); }); head.appendChild(cs);
+      if (!S.begun) { const cs = make('select', 'camp'); SEA.CAMPS.forEach(c => { const o = make('option'); o.value = c[0]; o.textContent = c[1]; cs.appendChild(o); }); cs.value = tr.camp; cs.addEventListener('change', () => { tr.camp = cs.value; quiet(); }); head.appendChild(cs); }
       el.appendChild(head);
       const list = make('div', 'list ledger');
       S.cast.filter(c => c.tribe === ti).forEach(c => {
-        const row = make('div', 'item'), f = faceOf(c, tr); f.title = 'Tap to change the look'; f.style.cursor = 'pointer'; f.addEventListener('click', () => { SEA.nextLook(c); quiet(); renderPanel(); }); row.appendChild(f);
+        const row = make('div', 'item'), f = faceOf(c, tr); row.appendChild(f);
+        if (S.begun) { row.appendChild(make('div', 'grow', '<div class="t">' + esc(c.name) + '</div><div class="s">' + esc(c.real || 'No real name yet') + (c.discord ? ' · ' + esc(c.discord) : '') + '</div>')); list.appendChild(row); return; }
+        f.title = 'Tap to change the look'; f.style.cursor = 'pointer'; f.addEventListener('click', () => { SEA.nextLook(c); quiet(); renderPanel(); });
         const mid = make('div', 'grow'); mid.appendChild(typed(c.name, 'Player name', v => { c.name = v.toUpperCase().slice(0, 10); }, 'pname'));
         const two = make('div', 'row'); two.style.gap = '6px'; two.appendChild(typed(c.real, 'Real name', v => { c.real = v; })); two.appendChild(typed(c.discord, 'Discord', v => { c.discord = v; })); mid.appendChild(two); row.appendChild(mid);
         const mv = make('select', 'tsel'); S.tribes.forEach((t2, k) => { const o = make('option'); o.value = k; o.textContent = t2.name; mv.appendChild(o); }); mv.value = ti; mv.setAttribute('aria-label', 'Tribe'); mv.addEventListener('change', () => { c.tribe = +mv.value; quiet(); renderPanel(); }); row.appendChild(mv);
@@ -1239,16 +1276,6 @@
       if (!list.children.length) list.appendChild(make('div', 'empty', 'Nobody yet.'));
       el.appendChild(list);
     });
-    /* 3. the schedule: the builder that was already here */
-    el.appendChild(make('h2', '', '3. Schedule'));
-    const sc = make('div', 'card');
-    if (!setup && SCH) setup = Object.assign({}, SCH.DEFAULTS, { start: today() }, crew.schedule ? crew.schedule.set : {});
-    if (crew.schedule) { const info = SCH.sum(crew.schedule); sc.appendChild(make('p', '', '<b>' + crew.schedule.days.length + ' days</b>, laid out.')); }
-    else if (SCH) { sc.appendChild(line('How many days', stepper(() => setup.days, v => { setup.days = v; }, 1, 39))); sc.appendChild(make('p', 'hint', 'It is laid out for you when you begin.')); }
-    const ed = make('button', 'btn quiet small', 'Schedule'); ed.type = 'button'; ed.style.cssText = 'margin-top:10px;width:100%'; ed.addEventListener('click', () => setTab('schedule')); sc.appendChild(ed);
-    el.appendChild(sc);
-    const go = make('button', 'btn', 'Begin the season'); go.type = 'button'; go.id = 'begin'; go.style.cssText = 'margin-top:18px;width:100%;min-height:52px;font-size:17px'; go.addEventListener('click', begin); el.appendChild(go);
-    el.appendChild(make('p', 'note', 'Simulated on this device.'));
   }
   function ruleChanged(R) {                                      // a rule the schedule depends on: lay the season out again, unless the host has shifted things by hand
     if (R.sched && crew.schedule && !crew.schedule.edited && SCH) crew.schedule = SCH.build(Object.assign({}, crew.schedule.set, SEA.forSchedule(crew.season.rules)));
@@ -1387,10 +1414,10 @@
   /* ---------------- the Games tab: what there is to play (the one list: games.js) ---------------- */
   const GMS = window.SURVIVOR_GAMES;
   let gameKind = '';
-  function renderGames() {
-    const el = $('#tab-games'); el.innerHTML = '';
+  function renderGames(into, title) {
+    const el = into || $('#tab-games'); el.innerHTML = '';
     if (!GMS) { el.appendChild(make('div', 'empty', 'The list of games could not be loaded.')); return; }
-    el.appendChild(make('h2', '', 'Games to pick from'));
+    el.appendChild(make('h2', '', title || 'Games to pick from'));
     const kinds = [['', 'All']].concat([...new Set(GMS.GAMES.map(g => g.kind))].map(k => [k, k]));
     const seg = segOf(kinds, () => gameKind, v => { gameKind = v; }); seg.style.marginBottom = '10px'; el.appendChild(seg);
     const used = {}; if (crew.schedule) crew.schedule.days.forEach(d => d.events.forEach(e => { if (e.game) used[e.game] = (used[e.game] || 0) + 1; }));
