@@ -1564,9 +1564,17 @@ file, this section wins and the older line is named.
   in a straight line to empty (his sketch: full to empty in 2 hours). **The fuller the belly, the faster your score
   builds; an empty belly builds nothing.** "Keeping the stomach filled before it goes down is how you maximize the
   mechanic." So the score is how full you were, added up over time. Not built.
-  - **Tom, 2026-12-02: "Staying topped up should be kinda hard tho."** Being fed a bit is easy; being full all the
-    time takes work. *(Claude's suggestion, not decided: the top of the belly drains fast and the bottom drains
-    slowly, and food near camp runs out so a full tribe has to range further.)*
+  - **Tom, 2026-12-02: "Staying topped up should be kinda hard tho."**
+  - **Tom, 2026-12-02: the drain is not a straight line** (his sketch drew one). "The lower it is, the faster it
+    drains. The higher it is, the more steady it is." So dense food like chicken fills the belly high and scores
+    for a long time; a coconut fills it low and is gone quickly. (Claude first suggested the opposite curve, fast
+    at the top; Tom's rule replaces that.)
+  - *(Claude's notes on that curve, for Tom to decide.)* It only works if each food has a ceiling (a coconut can
+    never fill past "low", however many you eat); otherwise ten coconuts reach the steady top and dense food stops
+    mattering. First numbers (placeholders: coconut fills to 40%, fish 70%, chicken 100%; drain eight times faster
+    at empty than at full): one chicken meal scores about 14 coconut meals, and a player living on coconuts with a
+    few logins a day scores almost nothing. Check that against "most people still have jobs" and against "if the
+    other tribe out-eats the feast tribe, the feast tribe loses its bonus".
   - *(Claude's notes, for Tom to decide.)* Eating early tops the belly up, never past full, so nobody can eat ten
     coconuts for ten times the score. Each food adds its own amount (coconut a little, fish more, chicken and eggs
     most), which is the "foods have different values" line above. Two real hours may be short for people with
