@@ -1804,9 +1804,11 @@ to be present and do a simultaneous action."
     depending. If a player is benched they wouldn't count." So a player can be **dropped** (out of the season; the
     schedule already has "Someone dropped", which lays the days out again) or **benched** (out for now, back
     later). A benched player does not count toward a head count, so the tribe can build without them.
-    *(Claude's open questions for Tom: does a benched player count in the tribe's food average, can they be voted
-    out while benched, and do they sit out challenges? Suggested: no to all three while benched, so the bench
-    protects both the player and the tribe.)* So the host needs a control for it:
+**This is not the challenge sit-out** (Tom: "benching is normal for challenges but that's different entirely.
+    That's in the context of that one challenge only. Totally unrelated."). Sitting out one challenge is ordinary
+    play and has nothing to do with head counts. *(Claude's suggestion: call the challenge one "sit out" and this
+    one "on leave", so the two words never get mixed up. Still open for Tom: while a player is on leave, do they
+    count in the tribe's food average, and can they be voted out?)* So the host needs a control for it:
     let this tribe build without a named player.
   - **Later, maybe:** a giant log needs 2, a giant rock needs 3.
   - **Players need a reason to want them** (Tom, 2026-12-02: "We need to give players a reason to want to chase
