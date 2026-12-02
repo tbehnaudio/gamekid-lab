@@ -555,8 +555,11 @@ actually break plants ... punch plants down, kind of like in Minecraft."
     and it has to EARN them: the first challenge's winner gets them, the others do a "sweat or savvy" task at camp.
     A tribe that loses the first immunity challenge loses its flint until it wins it back. No rice. A pan is not
     part of the kit. Tom to say whether the game follows this.
-  - **Bamboo: there is none on the real set today.** The plant pass took it out, because bamboo does not grow wild on
-    these dry islands. Tom allows common non-native plants, so bamboo stands round each camp are our liberty. To do.
+  - **Bamboo: there is none on the real set today.** The plant pass took it out. Claude said then that bamboo does
+    not grow wild on these dry islands: that was Claude's guess, NOT from a source, and Tom pushed back ("i swear i see
+    them use bamboo"). He is right about the show: shelters there are a bamboo frame with a palm-frond roof. What is
+    not confirmed is whether the bamboo at the Mamanuca camps grows there or is put there for the cast. Either way
+    the game needs bamboo stands round each camp. To do.
 - **Breaking plants (earlier note):** wanted as an idea, not decided. It would not fix a maze by itself (a player could punch
   through the maze wall), so a maze needs walls that cannot be broken. It fits the gathering challenges (chopping
   gives firewood). It is a bigger build: every broken plant must be saved and shown to every player.
