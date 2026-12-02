@@ -36,6 +36,12 @@
   #go { font-weight: 400; display: flex; align-items: center; gap: 6px; }
   #go button { border: 1px solid #5b55a0; background: #2f2a5e; color: #fff; border-radius: 8px; min-height: 28px; padding: 0 10px; font-size: 12px; }
   #rooms button.on { background: var(--blue); color: #fff; }
+  /* the small buttons on the map: an emoji and one small word, like the tools along the bottom */
+  .float button.mini { background: rgba(28, 28, 30, .86); color: #e6e6ea; border-radius: 10px; min-height: 44px; min-width: 46px; padding: 3px 5px; font-size: 9.5px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; box-shadow: 0 1px 4px rgba(0, 0, 0, .3); }
+  .float button.mini i { font-style: normal; font-size: 18px; line-height: 1.1; height: 21px; pointer-events: none; }
+  .float button.mini.on { background: var(--blue); color: #fff; }
+  .float button.mini.wide { flex-direction: row; gap: 5px; font-size: 12px; padding: 0 9px; min-height: 36px; align-self: center; }
+  #roambox { top: 80px; right: 10px; flex-direction: column; gap: 5px; z-index: 2; }
   main[data-show=game] #gamewrap { width: auto; flex: 1; border-right: 0; }
   main[data-show=game] #mapwrap, main[data-show=game] #panel { display: none; }
   main[data-show=crew] #gamewrap { position: absolute; left: -200vw; top: 0; height: 100%; }
@@ -164,6 +170,7 @@
     main[data-show=game] #gamewrap { border-right: 0; }
     main[data-show=both] #gamewrap, main[data-show=crew] #gamewrap { position: absolute; left: -200vw; top: 0; height: 100%; width: 100vw; }
     #rooms { top: 10px; left: max(10px, env(safe-area-inset-left)); }
+    #roambox { top: 10px; right: max(10px, env(safe-area-inset-right)); }
     #menubtn { top: 10px; right: max(10px, env(safe-area-inset-right)); }
     #armed { top: 100px; left: 10px; right: 10px; transform: none; max-width: none; justify-content: space-between; }
     #toast { top: 168px; }
@@ -255,6 +262,7 @@
     <canvas id="map"></canvas>
     <div id="wait">Loading the island...</div>
     <div id="rooms" class="float"></div>
+    <div id="roambox" class="float"></div>
     <button type="button" id="menubtn" aria-label="Menu: season, schedule, games">&#9776;</button>
     <div id="armed" class="float" hidden><span></span><button type="button">Cancel</button></div>
     <div id="zoom" class="float"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">&minus;</button><button type="button" data-z="fit">All</button></div>
@@ -291,6 +299,6 @@
 <script src="stories/survivor/season.js"></script>
 <script src="stories/survivor/events.js"></script>
 <script src="stories/survivor/games.js"></script>
-<script src="stories/survivor/crew.js?v=24"></script>
+<script src="stories/survivor/crew.js?v=25"></script>
 </body>
 </html>
