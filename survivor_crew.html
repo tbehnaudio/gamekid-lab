@@ -44,7 +44,7 @@
   #map.drag { cursor: grabbing; } #map.aim { cursor: crosshair; }
   .float { position: absolute; display: flex; gap: 6px; }
   .float button, .chip { border: 0; background: var(--card); border-radius: 10px; min-height: 36px; padding: 0 12px; box-shadow: 0 1px 4px rgba(0, 0, 0, .28); font-size: 14px; }
-  #rooms { top: 36px; left: 10px; right: 10px; flex-wrap: wrap; }
+  #rooms { top: 36px; left: 10px; right: 62px; flex-wrap: wrap; }
   #zoom { right: 10px; bottom: 14px; flex-direction: column; gap: 0; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 4px rgba(0, 0, 0, .28); }
   #zoom button { box-shadow: none; border-radius: 0; width: 44px; height: 44px; padding: 0; font-size: 22px; border-bottom: 1px solid var(--line); }
   #zoom button:last-child { border-bottom: 0; font-size: 13px; }
@@ -82,7 +82,10 @@
     body.menu #panel { position: fixed; inset: 0; width: auto !important; height: auto !important; margin: 0; border-radius: 0; z-index: 9; padding-top: env(safe-area-inset-top); }
     body.menu #grip { display: none !important; }
   }
-  #gear { font-weight: 700; white-space: nowrap; }
+  #gear { font-weight: 700; white-space: nowrap; order: -1; }   /* in the menu page: the way back, first in the row */
+  /* the menu has its own small button on the map (Tom, 2026-12-02): the sheet below is only ever Live, Items, Players */
+  #menubtn { position: absolute; top: 36px; right: 10px; width: 44px; height: 36px; border: 0; background: var(--card); border-radius: 10px; box-shadow: 0 1px 4px rgba(0, 0, 0, .28); font-size: 20px; line-height: 1; padding: 0; z-index: 2; }
+  body.menu #menubtn, #menubtn[hidden] { display: none; }
   .seg { display: flex; flex-wrap: wrap; gap: 6px; }
   .seg button { border: 1px solid var(--line); background: var(--card); border-radius: 9px; min-height: 36px; padding: 0 10px; display: flex; align-items: center; gap: 6px; font-size: 14px; }
   .seg button canvas { width: 16px; height: 16px; image-rendering: pixelated; }
@@ -158,6 +161,7 @@
     main[data-show=game] #gamewrap { border-right: 0; }
     main[data-show=both] #gamewrap, main[data-show=crew] #gamewrap { position: absolute; left: -200vw; top: 0; height: 100%; width: 100vw; }
     #rooms { top: 10px; left: max(10px, env(safe-area-inset-left)); }
+    #menubtn { top: 10px; right: max(10px, env(safe-area-inset-right)); }
     #armed { top: 100px; left: 10px; right: 10px; transform: none; max-width: none; justify-content: space-between; }
     #toast { top: 168px; }
   }
@@ -236,6 +240,7 @@
     <canvas id="map"></canvas>
     <div id="wait">Loading the island...</div>
     <div id="rooms" class="float"></div>
+    <button type="button" id="menubtn" aria-label="Menu: season, schedule, games">&#9776;</button>
     <div id="armed" class="float" hidden><span></span><button type="button">Cancel</button></div>
     <div id="zoom" class="float"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">&minus;</button><button type="button" data-z="fit">All</button></div>
     <div id="card" hidden></div>
@@ -263,6 +268,6 @@
 <script src="stories/survivor/season.js"></script>
 <script src="stories/survivor/events.js"></script>
 <script src="stories/survivor/games.js"></script>
-<script src="stories/survivor/crew.js?v=19"></script>
+<script src="stories/survivor/crew.js?v=20"></script>
 </body>
 </html>

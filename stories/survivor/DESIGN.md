@@ -1648,6 +1648,11 @@ beautiful, with pixel icons."
   when he taps a tab and drops out of the way when he picks something to place or someone to follow.
 - **Menu** opens a page of its own over the map: Season (rules, cast, BEGIN), Schedule, Games. "‹ Map" goes back.
   This replaces "Two modes: Setup and the Control room": Setup is now the menu.
+- **The menu is its own small button on the map (Tom, 2026-12-02).** "The way map and menu work is jank ... the
+  menu should really just be its own small button and a new view. The slide up thing is fine, it's just confusing
+  when it's down it's items and when it's up it's a menu." So: the slide-up sheet is only ever Live, Items,
+  Players. A small button at the top right of the map opens the menu as a page of its own (Season, Schedule,
+  Games), with "Map" at the top left to go back.
 - **The map comes first (Tom, 2026-12-02).** The host page always opens on the map, on a phone too (it used to open
   on the player's side, and on the menu when no season was running).
 - **BEGIN:** with no season running the Live tab shows one big button, "Set up the season and BEGIN", which opens
@@ -1937,3 +1942,5 @@ can make them smart items or he can put a timer on them maybe etc."
 - 2026-12-02: **The host's catalogue by category is built** (Tom: "Yes. Build them"): Food, Comfort, Gear,
   Advantages, with twelve new item pictures. They can be hidden, found and carried; they do nothing yet. Branch
   `tom/survivor-catalogue`.
+- 2026-12-02: **Tom: the menu gets its own small button on the map**, and the sheet is only Live, Items, Players.
+  Host page only. Branch `tom/survivor-menu-button`.
