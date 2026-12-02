@@ -1858,7 +1858,19 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   mini map and no zoom just like a real player." So the host can also play his sprite in the console, the way a
   player plays. *(Claude's note: that is the Player side of this page with the host as the one being played. It
   would also give him "fully interact with items and food" for free, because the console is the real game.)*
-- **NOT built:** the host picking things up, eating, or using items as his sprite ("fully interact with items and
+- **Tom, 2026-12-02: "The map should be able to do it all. And the controls for the map sprite need to be more
+  compact and better. Upper right out of the way. All top buttons should be small like the bottom bar."** BUILT:
+  - Every button on the map is now small, an emoji and one word, like the tools. Top left: Bounds (the red lines)
+    and who is being followed. Top right, in a column: Roam, and once his sprite is in, Reframe, Centre, Use, Out.
+    "Whole set" is gone (the zoom's own All does that).
+  - **Use** is the host's hands on the map. It works on what his sprite stands next to: a hiding place gives up
+    what is in it (and is marked found by the host), a palm gives a coconut, bamboo gives a cane. A line says what
+    he now carries.
+  - So the map is where the host does things; the console view he also asked for stays an extra, not the way to
+    reach anything. *(Claude's reading of "the map should be able to do it all".)*
+- **Still not built on the map:** picking up things lying on the ground, eating (not built for anyone), tools,
+  and keeping what the host carries when the page is closed.
+- **(Earlier note, now out of date in part.)** NOT built: the host picking things up, eating, or using items as his sprite ("fully interact with items and
   food"). His sprite is also not kept when the page is closed.
 - *(Claude's notes.)* The game already shows a host character to players when he gathers them, so "visible to all"
   has a path. The hard part is "fully interact with items and food": the host's map is its own drawing, not the
@@ -2146,3 +2158,5 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
 - 2026-12-02: **Roam is built, first part** (Tom: "Roam can be a switch on the map. A tap will place the sprite
   where he wants."): the host's own sprite on his map, seen by players, with Reframe and Centre. Branch
   `tom/survivor-roam`.
+- 2026-12-02: **Tom: the map does it all; small buttons; the roam controls go top right.** Built, with a Use
+  button for the host's sprite. Branch `tom/survivor-roam-controls`.

@@ -567,19 +567,38 @@
   const fitAll = now => flyTo(mapW() / 2, mapH() / 2, minS / 0.9 * 0.96, now);
   function setMode() {}                                         // there was a second map once (the camp rooms); callers are left as they were
   const SET_MAP = 'https://claude.ai/artifact/EX7G4Gjqz9hkWK52RL6iMB';   // Tom's own page: the real filming islands, camps, Mana HQ and a camp layout, with sources
+  /* THE SMALL BUTTONS ON THE MAP (Tom, 2026-12-02: "the controls for the map sprite need to be more compact and better. Upper
+     right out of the way. All top buttons should be small like the bottom bar."). Each is an emoji with one small word, like
+     the tools. Top left: the red bounds, and who is being followed. Top right, in a column: Roam and, once his sprite is in,
+     Reframe, Centre, Use and Out. ("Whole set" went: the zoom's own All does it.) */
   function renderChips() {
-    const chips = $('#rooms'); chips.innerHTML = '';
-    const add = (label, fn, on) => { const b = make('button', on ? 'on' : '', label); b.type = 'button'; b.addEventListener('click', fn); chips.appendChild(b); return b; };
-    { add('Whole set', () => { follow = null; fitAll(); });
-      if (G.ISLAND_SET && G.ISLAND_SET.bounds) { const b = add('Areas', () => { showBounds = !showBounds; renderChips(); }); if (b && showBounds) b.classList.add('on'); }     // the red bounds of every area: his to switch on and off
-    }
-    { const b = add('\uD83D\uDEB6 Roam', () => { roam = !roam; if (armed) disarm(); if (!roam) { roamTo = steer = null; } renderChips(); say(roam ? (roamer ? 'Roam is on. Tap to walk or to place yourself.' : 'Roam is on. Tap the map where you want to stand.') : 'Roam is off. Taps select things again.'); }); if (roam) b.classList.add('on'); b.id = 'roam'; }
+    const chips = $('#rooms'), side = $('#roambox'); chips.innerHTML = ''; side.innerHTML = '';
+    const add = (box, id, icon, word, fn, on) => { const b = make('button', 'mini' + (on ? ' on' : ''), '<i>' + icon + '</i>' + word); b.type = 'button'; b.id = id; b.setAttribute('aria-label', word); b.addEventListener('click', fn); box.appendChild(b); return b; };
+    if (G.ISLAND_SET && G.ISLAND_SET.bounds) add(chips, 'bounds', '\uD83D\uDFE5', 'Bounds', () => { showBounds = !showBounds; renderChips(); }, showBounds);     // the red bounds of every area: his to switch on and off
+    if (follow && follow !== 'YOU' && !centred()) { const p = person(follow); add(chips, 'following', '\uD83D\uDC41\uFE0F', (p ? p.who : '') + ' \u2715', () => { follow = null; renderChips(); renderPanel(); }, true).classList.add('wide'); }
+    add(side, 'roam', '\uD83D\uDEB6', 'Roam', () => { roam = !roam; if (armed) disarm(); if (!roam) { roamTo = steer = null; } renderChips(); say(roam ? (roamer ? 'Roam is on. Tap to walk or to place yourself.' : 'Roam is on. Tap the map where you want to stand.') : 'Roam is off. Taps select things again.'); }, roam);
     if (roamer) {
-      add('Reframe', () => { follow = roamer.who; flyTo(roamer.px + 8, roamer.py + 8, Math.max(2, closeUp())); renderChips(); }).id = 'reframe';
-      const c = add('Centre', () => { follow = centred() ? null : roamer.who; renderChips(); }); c.id = 'centre'; if (centred()) c.classList.add('on');
-      add('Take me out', roamOut).id = 'roamout';
+      add(side, 'reframe', '\uD83C\uDFAF', 'Reframe', () => { follow = roamer.who; flyTo(roamer.px + 8, roamer.py + 8, Math.max(2, closeUp())); renderChips(); });
+      add(side, 'centre', '\u2316', 'Centre', () => { follow = centred() ? null : roamer.who; renderChips(); }, centred());
+      add(side, 'roamuse', '\u270B', 'Use', roamUse);
+      add(side, 'roamout', '\u2716\uFE0F', 'Out', roamOut);
     }
-    if (follow && follow !== 'YOU' && !centred()) { const p = person(follow); const b = add('Following ' + (p ? p.who : '') + ' \u2715', () => { follow = null; renderChips(); renderPanel(); }); if (b) b.classList.add('on'); }
+  }
+  /* THE HOST'S HANDS ON THE MAP (Tom, 2026-12-02: "the map should be able to do it all"). Use works on what his sprite stands
+     next to, the thing he faces first: a hiding place gives up what is in it, a palm gives a coconut, bamboo gives a cane.
+     What he gathers is listed for him. Eating is not built for anyone yet. */
+  const hostPack = {};
+  function roamUse() {
+    const p = roamer; if (!p) return; const D = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }, order = [D[p.dir] || D.down].concat([[0, -1], [0, 1], [-1, 0], [1, 0]]);
+    const got = (id, word) => { hostPack[id] = (hostPack[id] || 0) + 1; say(word + ' You carry: ' + HOLDS.concat([['bamboo', 'Bamboo']]).filter(q => q[0] && hostPack[q[0]]).map(q => q[1] + ' \u00d7' + hostPack[q[0]]).join(', ') + '.'); };
+    for (const d of order) {
+      const x = p.x + d[0], y = p.y + d[1], c = thingAt('world', x, y), t = tileOf('world', x, y);
+      if (c && c.holds && !c.found) { c.found = 'HOST'; save(); renderPanel(); return got(c.holds.type, cap(holdName(c.holds)) + ' found in the ' + kindName(c.kind) + '.'); }
+      if (c && c.kind !== 'spot') return say('Nothing in that ' + kindName(c.kind) + '.');
+      if (t === 'P' || t === 'Pg') return got('coconut', 'A coconut.');
+      if (t === 'm') return got('bamboo', 'A bamboo cane.');
+    }
+    say('Nothing to use here. Stand next to a palm, bamboo or a hiding place.');
   }
   function showSpot(map, x, y) { const q = wpx(map, x, y); flyTo(q[0] + 8, q[1] + 8, closeUp()); }
   const closeUp = () => Math.max(view.s, 2);
