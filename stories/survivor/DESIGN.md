@@ -1662,6 +1662,22 @@ beautiful, with pixel icons."
 - **Not in the catalogue yet:** machete, pot, flint, smart items. They do not exist in the game yet, so they are not
   shown as if they did.
 
+### The host's catalogue of everything (Tom, 2026-12-02)
+"Host gets a catalog of all the items we create. Categories of items. Food, comfort, gear, like fishing. And he
+can make them smart items or he can put a timer on them maybe etc."
+
+- **Every item we make goes in the host's catalogue**, sorted by category: **food**, **comfort**, **gear** (fishing
+  gear is his example). It grows from the Items catalogue that is already built (idol, advantage, note, coconut,
+  and the hiding places).
+- **Per item, the host chooses how it behaves** when he puts it out: a **smart item** (see "Tools and smart
+  items": it has a home and comes back to it), or **on a timer** (his "maybe": floated, not decided; what the timer
+  does is open).
+- Special food (chicken, eggs) reaches players this way too: the host places it to be found, or gives it as a
+  feast. See "Gathering and eating".
+- *(Claude's note.)* Working assumption for the belly until Tom says otherwise: the shape he drew twice, fast at
+  the top with a slow tail.
+- Not built.
+
 ### What Tom asked Claude to find out
 1. **Which camp sits alone on its own island: two do.** Monuriki has one camp (south-west beach) and so does Monu
    (south-west beach). Tavua has three. Claude's pick: **Monuriki.** Its camp is the firmer of the two in the
@@ -1906,3 +1922,5 @@ beautiful, with pixel icons."
 - 2026-12-02: **Tom: food levels.** Low (coconut), high (fish, snails), extra high (chicken, eggs: reward only,
   and the only food that fills the belly to the top). The belly drains faster the lower it is. See "Gathering and
   eating". Design notes; not built.
+- 2026-12-02: **Tom: the host's catalogue holds every item, by category** (food, comfort, gear), and the host can
+  make an item smart or, maybe, put a timer on it. See "The host's catalogue of everything". Not built.
