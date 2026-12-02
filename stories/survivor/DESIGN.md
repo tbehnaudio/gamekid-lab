@@ -1577,6 +1577,13 @@ file, this section wins and the older line is named.
       food was enough to make it max out."
     - His words for it: "the standard is low and high, with extra high as an option." (He first called them low,
       med and high; same three levels.) Cassava and anything new still need a level.
+  - **Tom's second and third sketches, 2026-12-02: one curve, three zones, and the "standard view".** One belly
+    curve split by two bars: extra high on the left (he shaded it green), then high, then low as a long tail. A
+    food drops you onto the curve at its own level. **The "standard view" is the high and low zones only**: that
+    is the belly a player normally sees. The green extra-high zone is a bonus on top, there only after reward
+    food. *(Claude's reading of the sketches; Tom to confirm.)*
+  - **OPEN, Tom to settle:** both sketches draw the curve steep at the top with a long slow tail at the bottom.
+    His words the same morning said the opposite ("the lower it is, the faster it drains"). Not built either way.
   - *(Claude's notes on that curve, for Tom to decide.)* It only works if each food has a ceiling (a coconut can
     never fill past "low", however many you eat); otherwise ten coconuts reach the steady top and dense food stops
     mattering. First numbers (placeholders: coconut fills to 40%, fish 70%, chicken 100%; drain eight times faster
