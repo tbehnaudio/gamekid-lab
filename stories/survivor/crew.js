@@ -25,6 +25,7 @@
      one line here, a picture in story_art.js and a word in data.js (WORD, PILE). */
   const CATS = [
     ['Food', [['coconut', 'Coconut'], ['fish', 'Fish'], ['snail', 'Snail'], ['cassava', 'Cassava'], ['chicken', 'Chicken'], ['egg', 'Egg']]],
+    ['Food, ready to eat', [['coconut_o', 'Open coconut'], ['fish_c', 'Cooked fish'], ['snail_c', 'Cooked snail'], ['cassava_c', 'Cooked cassava'], ['chicken_c', 'Cooked chicken'], ['egg_c', 'Cooked egg']]],
     ['Comfort', [['blanket', 'Blanket'], ['pillow', 'Pillow'], ['tarp', 'Tarp']]],
     ['Gear', [['machete', 'Machete'], ['pot', 'Pot'], ['flint', 'Flint'], ['fishgear', 'Fishing spear']]],
     ['Advantages', [['idol', 'Idol'], ['advantage', 'Advantage'], ['note', 'Note']]]
@@ -1360,10 +1361,11 @@
   /* the card over the map for whatever is selected */
   /* the belly on a card (Tom's sketches, 2026-12-02): the standard bar with its low and high zones, and green past the end
      after special food. The numbers come from the game (data.js, BELLY); only the real players have one. */
-  function bellyBar(p) {
-    const B = G.SURVIVOR_BELLY || { low: 0.45, green: 0.25 }, v = Math.max(0, Math.min(1, p.belly)), g = Math.max(0, p.belly - 1) / B.green, box = make('div', 'bellywrap');
-    box.appendChild(make('div', 'bellybar', '<i style="width:' + Math.round(v * 100) + '%"></i><b style="left:' + Math.round(B.low * 100) + '%"></b>' + (g > 0 ? '<u style="width:' + Math.round(g * 22) + '%"></u>' : '')));
-    box.appendChild(make('p', 'hint', 'Belly: ' + (p.belly > 1 ? 'full, with special food on top' : p.belly >= 0.98 ? 'full' : p.belly > B.low ? 'high' : p.belly > 0.02 ? 'low' : 'empty') + ' \u00b7 food score ' + (p.fed || 0).toFixed(2)));
+  function bellyBar(p) {                                        // p.belly is the step he is on: 0, 0.5 ... 2 (full), up to 3 (all the green). It is also his points an hour
+    const lvl = Math.max(0, p.belly || 0), box = make('div', 'bellywrap'), NAME = { 0: 'empty', 0.5: 'half low', 1: 'low', 1.5: 'half high', 2: 'full', 2.5: 'full, half green', 3: 'full, all the green' };
+    let cells = ''; for (let k = 0; k < 6; k++) { if (k >= 4 && lvl * 2 <= k) break; cells += '<i class="' + (lvl * 2 > k ? (k >= 4 ? 'g' : 'on') : '') + (k === 2 ? ' gap' : '') + '"></i>'; }
+    box.appendChild(make('div', 'bellycells', cells));
+    box.appendChild(make('p', 'hint', 'Belly: ' + (NAME[lvl] || lvl) + ' \u00b7 earning ' + lvl + ' an hour \u00b7 food score ' + (p.fed || 0).toFixed(1)));
     return box;
   }
   function renderCard() {
