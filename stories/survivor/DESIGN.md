@@ -497,6 +497,21 @@ out too so it seems easier ... same with avatars ... make sure the sprite stays 
   needed for each area to have set pieces." Not started.
 - Fixed with it: scrub and dry grass had no colour on the far-out map since the cover went in.
 
+**The plants, drawn again (Tom, 2026-12-01: "one more pass at the plant life using more accurate pixel art, making
+less mistakes").** Mistakes fixed: palms and pandanus inside a wood stood on squares of sand (they now have a grass
+version); tree ferns grew in the dry forest (they belong to wet forest: gone from the real set); inland rock was the
+pale beach boulder (now dark volcanic rock on bare ground); the casuarina was a solid blob (now a thin trunk with an
+open, hanging crown). New: vao under the trees, a leaf-dropping dry-forest tree (a fifth of the canopy), and
+leucaena thicket along the wood's edge and in scrub. **Flag: leucaena (vaivai) is NOT native to Fiji.** The earlier
+rule was "only plants native to Fiji". The papers say it has taken much of the old forest, so it is drawn; Tom to
+say whether accuracy or the native-only rule wins. Tiles: `story_art.js` (Pg Vg Tv Tb Tl rk, and N redrawn).
+
+**Player zoom: asked for, NOT built (needs the engine).** Tom: "i want the player to be able to zoom ... a bit more
+view ... limited ... standard pinch to zoom". The engine draws exactly 10 by 9 tiles on a 160 by 144 screen
+(`src/engine_draw.js`, `src/core.js`). Showing more ground crisply needs a bigger screen in the engine: a shared
+file, so it goes to Tyler first. Proposal: a switch a story turns on (as `G.story.diagonal` is), pinch between the
+normal view and about one and a half times as much ground, no further.
+
 **The study at full size (Tom: "also for the study to the full size island").** `tools/survivor_set/cover_study.py`
 draws each island at real size (1 tile = 1 metre) from the base truth: cover, height lines every 20 m, real trails,
 hectares of each cover and how it sits on the slope. The maps are in the set archive (`cover/`). What it found is in
