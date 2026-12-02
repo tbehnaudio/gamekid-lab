@@ -31,8 +31,10 @@
   body[data-ui="B"] #which, body[data-ui="B"] #note { left: calc(50% + 29px); font-size: 11px; } body[data-ui="B"] #which button { padding: 5px 6px; font-size: 11px; }
   body[data-ui="B"] #which, body[data-ui="C"] #which { top: 10px; } body[data-ui="B"] #note, body[data-ui="C"] #note { top: 46px; }
 
-  .tool { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #c9c9d0; font-size: 10.5px; font-weight: 600; min-width: 52px; min-height: 50px; border-radius: 10px; }
-  .tool svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .tool { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #e6e6ea; font-size: 10.5px; font-weight: 600; min-width: 50px; min-height: 50px; border-radius: 10px; }
+  .tool svg { width: 24px; height: 24px; fill: currentColor; image-rendering: pixelated; } .tool svg .acc { fill: #e8a020; }
+  .tool.on svg .acc { fill: #ffd76a; }
+  #barA .tool svg, #barC .tool svg, #railB .tool svg { width: 36px; height: 36px; } #barA .tool, #barC .tool { min-height: 62px; }
   .tool.on { color: #fff; background: var(--blue); }
   .tool.lit { color: #ffd76a; }
   .pill { background: rgba(28, 28, 30, .86); color: #fff; border-radius: 10px; padding: 6px 10px; font-size: 13px; font-weight: 600; white-space: nowrap; }
@@ -65,7 +67,7 @@
   #barA { flex: none; display: flex; justify-content: space-around; align-items: center; background: var(--dark); padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); z-index: 25; }
   body[data-ui="A"] #panel { left: 0; right: 0; bottom: 0; height: 52%; border-radius: 16px 16px 0 0; transform: translateY(105%); }
   body[data-ui="A"].open #panel { transform: none; }
-  #topA { position: absolute; left: 10px; right: 10px; top: 74px; display: flex; justify-content: space-between; z-index: 5; pointer-events: none; } #topA > * { pointer-events: auto; }
+  #topA { position: absolute; left: 10px; right: 10px; top: 74px; display: flex; justify-content: flex-end; z-index: 5; pointer-events: none; } #topA > * { pointer-events: auto; }
 
   /* ================= B: a rail of tools down the side, a drawer slides out beside it ================= */
   #topB { flex: none; display: flex; align-items: center; gap: 8px; background: var(--dark); color: #fff; padding: 6px 10px; z-index: 25; }
@@ -96,13 +98,13 @@
 </style>
 </head>
 <body data-ui="A">
-<div id="topB" class="onlyB"><button type="button" class="pill" data-menu aria-label="Menu">&#9776;</button><div class="when">Day 2 &middot; 12:10 pm <small>&middot; next: Reward challenge 12:30</small></div><button type="button" class="go small" data-go="Reward challenge">GO LIVE</button></div>
-<div id="topC" class="onlyC"><button type="button" class="pill" data-menu aria-label="Menu">&#9776;</button><div class="when">Day 2 &middot; 12:10 pm <small>&middot; next: Reward challenge 12:30</small></div><button type="button" class="go small" data-go="Reward challenge">GO LIVE</button></div>
+<div id="topB" class="onlyB"><div class="when">Day 2 &middot; 12:10 pm <small>&middot; next: Reward challenge 12:30</small></div><button type="button" class="go small" data-go="Reward challenge">GO LIVE</button></div>
+<div id="topC" class="onlyC"><div class="when">Day 2 &middot; 12:10 pm <small>&middot; next: Reward challenge 12:30</small></div><button type="button" class="go small" data-go="Reward challenge">GO LIVE</button></div>
 <div id="stage">
   <canvas id="map"></canvas>
   <div id="which"><button type="button" data-ui="A">A &middot; Bottom tools</button><button type="button" data-ui="B">B &middot; Side rail</button><button type="button" data-ui="C">C &middot; Top, side, bottom</button></div>
   <div id="note">Experiment: buttons are not wired to the game</div>
-  <div id="topA" class="onlyA"><button type="button" class="pill" data-menu aria-label="Menu">&#9776;</button><span class="pill">Day 2 &middot; 12:10 pm</span></div>
+  <div id="topA" class="onlyA"><span class="pill">Day 2 &middot; 12:10 pm</span></div>
   <div id="railB" class="onlyB"></div>
   <div id="sideC" class="onlyC"></div>
   <aside id="panel"><header><b id="ptitle"></b><button type="button" id="close" aria-label="Close">&times;</button></header><div id="body"></div></aside>
@@ -162,26 +164,31 @@
   }
 
   /* ---------------- the tools: one list, laid out three ways ---------------- */
-  const I = d => '<svg viewBox="0 0 24 24">' + d + '</svg>';
-  const TOOLS = {
-    run:     ['Run',     I('<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>')],
-    items:   ['Items',   I('<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>')],
-    players: ['Players', I('<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.500 6 6"/><circle cx="17" cy="9" r="2.300"/><path d="M16 14.500c3 0 5 2 5 5"/>')],
-    talk:    ['Talk',    I('<path d="M4 5h16v11H10l-5 4v-4H4z"/>')],
-    areas:   ['Areas',   I('<path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z"/><path d="M9 4v14M15 6v14"/>')],
-    all:     ['All',     I('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>')],
-    zin:     ['Zoom in', I('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.500-4.500M11 8v6M8 11h6"/>')],
-    zout:    ['Zoom out', I('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.500-4.500M8 11h6"/>')],
-    rec:     ['Record',  I('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor"/>')]
+  /* 8-BIT ICONS (Tom, 2026-12-02: "icons need to be cool 8 bit style"). Each is a 12 by 12 grid drawn here in code:
+     # is the icon's own colour, o is the gold accent, . is empty. Shown at exactly two screen dots to one grid dot. */
+  const PX = {
+    run:     ['............', '..##........', '..####......', '..#oo###....', '..#oooo###..', '..#oooooo##.', '..#oooooo##.', '..#oooo###..', '..#oo###....', '..####......', '..##........', '............'],
+    items:   ['............', '..########..', '.##########.', '.#oooooooo#.', '.##########.', '.#...##...#.', '.#...oo...#.', '.#...oo...#.', '.#........#.', '.#........#.', '.##########.', '............'],
+    players: ['............', '....####....', '...oooooo...', '...######...', '...######...', '....####....', '.....##.....', '..########..', '.##########.', '.##########.', '.##########.', '............'],
+    talk:    ['............', '.##########.', '.#........#.', '.#.oo.oo.o#.', '.#........#.', '.#.ooooo..#.', '.#........#.', '.##########.', '...###......', '...##.......', '...#........', '............'],
+    areas:   ['............', '.##.##.##.#.', '.#..........', '..........#.', '.#...oo...#.', '.#..oooo..#.', '.#...oo.....', '..........#.', '.#........#.', '.#.##.##.##.', '............', '............'],
+    gear:    ['............', '.....##.....', '..#.####.#..', '..########..', '.###....###.', '.##..oo..##.', '.##..oo..##.', '.###....###.', '..########..', '..#.####.#..', '.....##.....', '............'],
+    all:     ['............', '.####..####.', '.#........#.', '.#........#.', '.#...oo...#.', '.....oo.....', '.....oo.....', '.#...oo...#.', '.#........#.', '.#........#.', '.####..####.', '............'],
+    zin:     ['............', '............', '.....##.....', '.....##.....', '.....##.....', '..########..', '..########..', '.....##.....', '.....##.....', '.....##.....', '............', '............'],
+    zout:    ['............', '............', '............', '............', '............', '..########..', '..########..', '............', '............', '............', '............', '............'],
+    rec:     ['............', '...######...', '..########..', '.###....###.', '.##..oo..##.', '.##.oooo.##.', '.##.oooo.##.', '.##..oo..##.', '.###....###.', '..########..', '...######...', '............']
   };
+  const I = id => { let r = ''; PX[id].forEach((row, y) => { let a = 0; while (a < 12) { const c = row[a]; let b = a + 1; while (b < 12 && row[b] === c) b++; if (c !== '.') r += '<rect x="' + a + '" y="' + y + '" width="' + (b - a) + '" height="1"' + (c === 'o' ? ' class="acc"' : '') + '/>'; a = b; } }); return '<svg viewBox="0 0 12 12" shape-rendering="crispEdges">' + r + '</svg>'; };
+  const TOOLS = { run: ['Run'], items: ['Items'], players: ['Players'], talk: ['Talk'], areas: ['Areas'], gear: ['Settings'], all: ['All'], zin: ['Zoom in'], zout: ['Zoom out'], rec: ['Record'] };
+  Object.keys(TOOLS).forEach(k => TOOLS[k].push(I(k)));
   const PANELS = ['run', 'items', 'players', 'talk'];
   let tool = null, cat = 'Food';
   function btn(id) { const b = el('button', 'tool', TOOLS[id][1] + '<span>' + TOOLS[id][0] + '</span>'); b.type = 'button'; b.dataset.tool = id; b.setAttribute('aria-label', TOOLS[id][0]); return b; }
   function build() {
-    const a = $('#barA'); a.innerHTML = ''; ['run', 'items', 'players', 'talk', 'areas'].forEach(id => a.appendChild(btn(id)));
-    const b = $('#railB'); b.innerHTML = ''; ['run', 'items', 'players', 'talk'].forEach(id => b.appendChild(btn(id))); b.appendChild(el('div', 'gap')); ['areas', 'all', 'rec'].forEach(id => b.appendChild(btn(id)));
-    const c = $('#barC'); c.innerHTML = ''; ['run', 'items', 'players', 'talk', 'rec'].forEach(id => c.appendChild(btn(id)));
-    const s = $('#sideC'); s.innerHTML = ''; ['zin', 'zout', 'all', 'areas'].forEach(id => s.appendChild(btn(id)));
+    const a = $('#barA'); a.innerHTML = ''; ['run', 'items', 'players', 'talk', 'areas', 'gear'].forEach(id => a.appendChild(btn(id)));
+    const b = $('#railB'); b.innerHTML = ''; ['run', 'items', 'players', 'talk'].forEach(id => b.appendChild(btn(id))); b.appendChild(el('div', 'gap')); ['areas', 'all', 'rec', 'gear'].forEach(id => b.appendChild(btn(id)));
+    const c = $('#barC'); c.innerHTML = ''; ['run', 'items', 'players', 'talk', 'gear'].forEach(id => c.appendChild(btn(id)));
+    const s = $('#sideC'); s.innerHTML = ''; ['zin', 'zout', 'all', 'areas', 'rec'].forEach(id => s.appendChild(btn(id)));
     paint();
   }
   function paint() { document.querySelectorAll('.tool').forEach(b => { b.classList.toggle('on', b.dataset.tool === tool); b.classList.toggle('lit', (b.dataset.tool === 'areas' && areas)); }); }
@@ -189,7 +196,6 @@
     const t = e.target.closest('[data-tool]'); if (t) { useTool(t.dataset.tool); return; }
     const u = e.target.closest('#which [data-ui]'); if (u) { setUI(u.dataset.ui); return; }
     const g = e.target.closest('[data-go]'); if (g) { say(g.dataset.go + ': GO LIVE pressed (pretend). The players would be called in.'); return; }
-    if (e.target.closest('[data-menu]')) say('The menu page would open here: Season, Schedule, Games.');
   });
   function useTool(id) {
     if (PANELS.includes(id)) { openTool(tool === id ? null : id); return; }
@@ -197,6 +203,7 @@
     else if (id === 'all') centre(CW / 2, CH / 2, Math.min(W / CW, H / CH) * 0.95);
     else if (id === 'zin') zoomAt(W / 2, H / 2, 1.5); else if (id === 'zout') zoomAt(W / 2, H / 2, 1 / 1.5);
     else if (id === 'rec') say('Recording would start here (pretend).');
+    else if (id === 'gear') { openTool(null); say('The full settings page would open here: the season, the schedule, the games.'); }
     paint(); draw();
   }
   function openTool(id) { tool = id; B.classList.toggle('open', !!id); if (id) render(); paint(); }

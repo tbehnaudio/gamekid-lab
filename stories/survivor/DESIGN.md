@@ -1707,6 +1707,10 @@ buttons that slide up a tool panel for that button."
     menu, the day and clock, the next event and GO LIVE.
   - **C, top, side and bottom:** the same top bar; zoom and areas on the right edge; work tools along the bottom;
     a tool opens a short tray that scrolls sideways, so most of the map stays in view.
+- **Tom, after trying it:** "I like bottom so far. Menu should be a settings gear instead, at the bottom. That's
+  where you go for the full settings page, to find the game settings etc. Icons need to be cool 8 bit style."
+  Done on the test page: the gear is the last tool in the bottom row, the menu button is gone, and every tool
+  icon is a 12 by 12 pixel picture drawn in code. Not yet moved into the real host page.
 - In all three, **Run** is today's timeline with a GO LIVE button on every part (decided, see the quote above).
 - When Tom picks one (or a mix), it gets built into the real host page and this test page is deleted.
 
@@ -1964,3 +1968,5 @@ buttons that slide up a tool panel for that button."
 - 2026-12-02: **Tom: every part of the day's timeline gets a live trigger button**, and an experiment page for the
   host screen in an "Adobe style" (map as the work space, tools round the edges). Three layouts on
   `survivor_ui_lab.html`; nothing wired. Branch `tom/survivor-ui-lab`.
+- 2026-12-02: **Tom: bottom tools, a settings gear at the bottom instead of a menu button, 8-bit icons.** On the
+  test page (`survivor_ui_lab.html`). Branch `tom/survivor-ui-lab-2`.
