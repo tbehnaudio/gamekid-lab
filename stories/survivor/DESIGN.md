@@ -507,6 +507,14 @@ native to Fiji". **Tom settled it (2026-12-01): "im fine with a bit of creative 
 invasive etc. or other plants that are not native but common none the less."** So the rule is now: plants that
 really grow there, native or not. Tiles: `story_art.js` (Pg Vg Tv Tb Tl rk, and N redrawn).
 
+**Hold to walk (Tom, 2026-12-01):** "press and hold around the character who seems to stay mostly centered in the
+screen and he just follows the direction as i move around him. no circle or indicator. just the functionality."
+Built, Survivor only, in `data.js` (no engine change: it uses `G.input.press`, `G.pickTile`, `G.goTo`). Press and
+hold on the game screen: the hero walks toward the finger, eight ways, and turns as it slides round him. Right on
+him he stands still. **Our call, not asked for:** far from him (over 50 dots) he runs. A quick tap still runs him to
+the spot. Nothing is drawn. The numbers are at the top of the block. For every story it would be an engine change
+(Tyler).
+
 **Player zoom: asked for, NOT built (needs the engine).** Tom: "i want the player to be able to zoom ... a bit more
 view ... limited ... standard pinch to zoom". The engine draws exactly 10 by 9 tiles on a 160 by 144 screen
 (`src/engine_draw.js`, `src/core.js`). Showing more ground crisply needs a bigger screen in the engine: a shared
@@ -1518,5 +1526,7 @@ works as a piece by itself.
   full-size study maps are in the set archive. Branch `tom/survivor-map-fix`.
 - 2026-12-01: **Tom: plants need not be native.** Invasive and other common non-native plants are allowed where they
   really grow (this replaces "only plants native to Fiji"). Leucaena stays.
+- 2026-12-01: **Tom: hold to walk.** Press and hold round the hero and he follows the finger; no indicator. Survivor
+  only (`data.js`). Branch `tom/survivor-hold-to-walk`.
 - 2026-12-01: **Tom: smart zoom, and the bounds of every area in red.** Host map only (`crew.js`). See "Smart zoom on
   the host's map". Branch `tom/survivor-smart-zoom`.
