@@ -1879,6 +1879,16 @@ pure form. Contestants only get the limited console view."
   functionality. Making the game have the power. And the fuel. We are just building the vehicle and the tools."
   So for now: build the game and the host's tools so they are right on one device. The server and Discord are
   the engine and the fuel, and they come after.
+- **Touch while roaming, made cleaner (Tom, after testing, 2026-12-02):** "The movement was a little tricky cuz the
+  zoom of the map conflicts with the navigation by touch of the sprite. Centering worked. But might need a cleaner
+  solution." Now: the moment his sprite is in, the map centres on him by itself. **One finger is the sprite** (a
+  tap walks him; press and hold, and after a moment he comes toward the finger). **Two fingers are the map** (a
+  pinch zooms round him, and never starts a walk). The zoom buttons keep him in the middle too. To look somewhere
+  else, switch Centre off: then one finger slides the map as usual.
+- **Settings keeps the tools on screen (Tom, same message):** "The settings are still making the buttons go away.
+  Like the old way." The settings page now covers the map only. The Player or Host switch above and the six tools
+  below stay put; the gear is lit while Settings is open, the gear again shuts it, and any other tool goes
+  straight to that tool.
 - **Limits, plainly.** There is no real server yet, so "one game" is still two copies on one device that agree
   about people and about what the host has hidden, but not about loose things: a coconut the host shakes down
   lies in his copy, not in a castaway's. That goes away with the real server, not before. On a phone, two copies
@@ -2228,3 +2238,5 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
 - 2026-12-02: **The belly and eating are built** (Tom: "Yes let's go"). Three food levels, the standard bar with
   the green bonus zone, a real-time drain, the food score, and the belly on the host's player card. Branch
   `tom/survivor-belly`.
+- 2026-12-02: **Tom, after testing: cleaner touch while roaming (one finger the sprite, two fingers the map, centred
+  by itself), and Settings no longer hides the tools.** Branch `tom/survivor-roam-touch`.

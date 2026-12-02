@@ -94,7 +94,7 @@
   .cat:active { transform: translateY(1px); box-shadow: none; }
   /* the menu (season, schedule, games) is a page of its own, over the map */
   @media (max-width: 760px) {      /* on a phone; on a wide screen the panel already stands beside the map */
-    body.menu #panel { position: fixed; inset: 0; width: auto !important; height: auto !important; margin: 0; border-radius: 0; z-index: 9; padding-top: env(safe-area-inset-top); }
+    body.menu #panel { position: absolute; inset: 0; width: auto !important; height: auto !important; margin: 0; border-radius: 0; z-index: 9; }   /* over the map only: the Player or Host switch above and the tools below stay where they are (Tom, 2026-12-02) */
     body.menu #grip { display: none !important; }
   }
   #gear { font-weight: 700; white-space: nowrap; order: -1; }   /* in the menu page: the way back, first in the row */
@@ -196,7 +196,7 @@
     #tools button { border: 0; background: none; color: #e6e6ea; font-size: 10.5px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 50px; min-height: 56px; border-radius: 10px; padding: 0 4px; }
     #tools button i { font-style: normal; font-size: 24px; line-height: 1.1; height: 28px; pointer-events: none; }
     #tools button.on { background: var(--blue); color: #fff; }
-    main[data-show=game] ~ #tools, body.menu #tools { display: none; }
+    main[data-show=game] ~ #tools { display: none; }
     body.shut:not(.menu) #panel { display: none; }
     body:not(.menu) #panel #tabs { display: none; }               /* the tool row does this job on a phone */
     body:not(.menu) #phead { display: flex; align-items: center; padding: 0 14px 4px; flex: none; } #phead b { flex: 1; font-size: 16px; } #pshut { border: 0; background: none; color: var(--soft); font-size: 24px; line-height: 1; width: 34px; height: 30px; }
@@ -311,6 +311,6 @@
 <script src="stories/survivor/season.js"></script>
 <script src="stories/survivor/events.js"></script>
 <script src="stories/survivor/games.js"></script>
-<script src="stories/survivor/crew.js?v=27"></script>
+<script src="stories/survivor/crew.js?v=28"></script>
 </body>
 </html>

@@ -210,7 +210,7 @@
      run out of sight in #hostgame). This page is that game's camera and controls: a tap sets the real hero down or walks him,
      press and hold steers him, Use presses the game's own {A}, and whatever the game shows that needs an answer (words, a
      menu, a panel) comes up in a small window of the game's own screen. Nothing the game can do is copied here. */
-  let lastHostCast = '';
+  let lastHostCast = '', steerPend = null;
   let roam = false, roamer = null, roamTo = null, steer = null, HG = null, bodyUp = false, bodyWait = null, lastSay = '', stuck = 0, lastAt = -1;
   const centred = () => !!(roamer && follow === roamer.who);
   const bodyAt = () => { const r = HG && HG.map && HG.map.world, P = HG && HG.player; return r && P ? { x: r.x0 + P.tx + (P.moving ? P.mx : 0), y: r.y0 + P.ty + (P.moving ? P.my : 0) } : null; };   // the tile he is stepping onto counts, so he never walks one too far
@@ -233,7 +233,7 @@
       if (!bodyFree()) return say('The game is busy. Answer it first.');
       HG.ISLAND.go({ x, y }, 'YOU ARE IN THE GAME'); const at = bodyAt(); if (!at) return;
       const first = !roamer; if (!roamer) roamer = { who: 'HOST (you)', host: true, roam: true, style: G.STYLES.host, map: 'world', x: at.x, y: at.y, dir: 'down', seen: true, hold: true, trail: [], has: [] };
-      roamer.x = at.x; roamer.y = at.y; roamer.trail = []; if (!people.includes(roamer)) people.push(roamer); snap(roamer); roamTo = null; lastCast = '';
+      roamer.x = at.x; roamer.y = at.y; roamer.trail = []; if (!people.includes(roamer)) people.push(roamer); snap(roamer); roamTo = null; lastCast = ''; if (first) follow = roamer.who;   // he starts in the middle of the map: one finger moves him, two fingers zoom
       if (at.x !== x || at.y !== y) say('He cannot stand there. Tap open ground.'); else say(first ? 'You are in the game. Players can see you.' : 'Placed.'); renderChips();
     });
   }
@@ -250,6 +250,7 @@
   }
   function driveBody() {                                        // every tick: steer the real hero toward where the host points, and pass on what the game says
     if (!HG || !bodyUp) return;
+    if (steerPend && !steer && pts.size === 1 && performance.now() - steerPend.t > 170) steer = spotOf(steerPend.x, steerPend.y);   // held still long enough: steer
     const con = $('#hostcon'), ask = !bodyFree();
     if (con.hidden !== !ask) { con.hidden = !ask; if (ask) { hush(); roamTo = steer = null; } }
     if (ask) { const c = $('#hostscreen'), x = c.getContext('2d'); x.imageSmoothingEnabled = false; try { x.drawImage(HG.cv, 0, 0, c.width, c.height); } catch (e) { /* not ready */ } return; }
@@ -612,7 +613,7 @@
     const add = (box, id, icon, word, fn, on) => { const b = make('button', 'mini' + (on ? ' on' : ''), '<i>' + icon + '</i>' + word); b.type = 'button'; b.id = id; b.setAttribute('aria-label', word); b.addEventListener('click', fn); box.appendChild(b); return b; };
     if (G.ISLAND_SET && G.ISLAND_SET.bounds) add(chips, 'bounds', '\uD83D\uDFE5', 'Bounds', () => { showBounds = !showBounds; renderChips(); }, showBounds);     // the red bounds of every area: his to switch on and off
     if (follow && follow !== 'YOU' && !centred()) { const p = person(follow); add(chips, 'following', '\uD83D\uDC41\uFE0F', (p ? p.who : '') + ' \u2715', () => { follow = null; renderChips(); renderPanel(); }, true).classList.add('wide'); }
-    add(side, 'roam', '\uD83D\uDEB6', 'Roam', () => { roam = !roam; if (armed) disarm(); if (!roam) { roamTo = steer = null; } renderChips(); say(roam ? (roamer ? 'Roam is on. Tap to walk or to place yourself.' : 'Roam is on. Tap the map where you want to stand.') : 'Roam is off. Taps select things again.'); }, roam);
+    add(side, 'roam', '\uD83D\uDEB6', 'Roam', () => { roam = !roam; if (armed) disarm(); if (!roam) { roamTo = steer = null; } else if (roamer) follow = roamer.who; renderChips(); say(roam ? (roamer ? 'Roam is on. Tap to walk or to place yourself.' : 'Roam is on. Tap the map where you want to stand.') : 'Roam is off. Taps select things again.'); }, roam);
     if (roamer) {
       add(side, 'reframe', '\uD83C\uDFAF', 'Reframe', () => { follow = roamer.who; flyTo(roamer.px + 8, roamer.py + 8, Math.max(2, closeUp())); renderChips(); });
       add(side, 'centre', '\u2316', 'Centre', () => { follow = centred() ? null : roamer.who; renderChips(); }, centred());
@@ -628,34 +629,35 @@
     try { cv.setPointerCapture(e.pointerId); } catch (x) { /* fine */ }
     pts.set(e.pointerId, { x: e.offsetX, y: e.offsetY }); fly = null;
     if (pts.size === 1) travel = 0;
-    if (pts.size === 1 && roam && centred()) { steer = spotOf(e.offsetX, e.offsetY); stuck = 0; }   // roaming with Centre on: press and hold, and he comes toward the finger
+    if (pts.size === 1 && roam && centred()) { steerPend = { t: performance.now(), x: e.offsetX, y: e.offsetY }; stuck = 0; }   // one finger, held: he will come toward it (after a moment, so a tap or a pinch is not taken for a walk)
+    if (pts.size >= 2) { steer = null; steerPend = null; }       // two fingers are always the map's: zoom   // roaming with Centre on: press and hold, and he comes toward the finger
     if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), s: view.s }; travel = 99; }
   });
   cv.addEventListener('pointermove', e => {
     const p = pts.get(e.pointerId);
     if (!p) { hover = [e.offsetX, e.offsetY]; return; }
     const dx = e.offsetX - p.x, dy = e.offsetY - p.y; p.x = e.offsetX; p.y = e.offsetY;
-    if (pts.size === 1 && roam && centred()) { travel += Math.abs(dx) + Math.abs(dy); steer = spotOf(e.offsetX, e.offsetY); }
+    if (pts.size === 1 && roam && centred()) { travel += Math.abs(dx) + Math.abs(dy); if (steerPend) { steerPend.x = e.offsetX; steerPend.y = e.offsetY; if (steer || performance.now() - steerPend.t > 170) steer = spotOf(e.offsetX, e.offsetY); } }
     else if (pts.size === 1) { travel += Math.abs(dx) + Math.abs(dy); if (travel > 6) { view.x += dx; view.y += dy; clamp(); follow = null; cv.classList.add('drag'); } }
     else if (pts.size === 2 && pinch) {
       const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
       view.x += dx / 2; view.y += dy / 2;
-      zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, pinch.s * d / pinch.d); follow = null;
+      zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, pinch.s * d / pinch.d); if (!(roam && centred())) follow = null;   // roaming and centred: the pinch zooms round him and he stays in the middle
     }
   });
   const up = e => {
     const p = pts.get(e.pointerId); if (!p) return;
-    pts.delete(e.pointerId); cv.classList.remove('drag'); steer = null;
+    pts.delete(e.pointerId); cv.classList.remove('drag'); steer = null; steerPend = null;
     if (pts.size < 2) pinch = null;
     if (pts.size === 0 && (travel <= 6 || (roam && centred() && travel < 14)) && e.type === 'pointerup') tap(p.x, p.y);
   };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('pointerleave', () => { hover = null; });
-  cv.addEventListener('wheel', e => { e.preventDefault(); fly = null; follow = null; zoomAt(e.offsetX, e.offsetY, view.s * Math.exp(-e.deltaY * (e.ctrlKey ? 0.012 : 0.0018))); }, { passive: false });
+  cv.addEventListener('wheel', e => { e.preventDefault(); fly = null; if (!(roam && centred())) follow = null; zoomAt(e.offsetX, e.offsetY, view.s * Math.exp(-e.deltaY * (e.ctrlKey ? 0.012 : 0.0018))); }, { passive: false });
   cv.addEventListener('dblclick', e => { e.preventDefault(); const wx = (e.offsetX - view.x) / view.s, wy = (e.offsetY - view.y) / view.s; flyTo(wx, wy, view.s * 1.8); });
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));   // the page itself never zooms
   $('#zoom').addEventListener('click', e => {
-    const z = e.target.getAttribute('data-z'); if (!z) return; follow = null;
+    const z = e.target.getAttribute('data-z'); if (!z) return; if (!(roam && centred()) || z === 'fit') follow = null;
     if (z === 'fit') return fitAll();
     const cx = (W / 2 - view.x) / view.s, cy = (H / 2 - view.y) / view.s; flyTo(cx, cy, view.s * (z === 'in' ? 1.6 : 1 / 1.6));
   });
@@ -863,12 +865,13 @@
   /* THE HOST'S TOOLS (Tom, 2026-12-02): on a phone the map is the work space and the tools are a row along the bottom. A tool
      slides its panel up; the same tool again, or the cross, puts it away. The gear is the full settings page. */
   const TOOL_TAB = { run: 'live', items: 'place', players: 'cast', talk: 'talk', areas: 'areas' };
-  function paintTools() { const shut = document.body.classList.contains('shut'); document.querySelectorAll('#tools button').forEach(b => b.classList.toggle('on', !shut && !admin && TOOL_TAB[b.getAttribute('data-tool')] === tab)); const q = TABS.room.find(o => o[0] === tab); $('#ptitle').textContent = q ? q[1] : ''; }
+  function paintTools() { const shut = document.body.classList.contains('shut'); document.querySelectorAll('#tools button').forEach(b => b.classList.toggle('on', b.getAttribute('data-tool') === 'gear' ? admin : (!shut && !admin && TOOL_TAB[b.getAttribute('data-tool')] === tab))); const q = TABS.room.find(o => o[0] === tab); $('#ptitle').textContent = q ? q[1] : ''; }
   $('#tools').addEventListener('click', e => {
     const b = e.target.closest('[data-tool]'); if (!b) return; const id = b.getAttribute('data-tool');
-    if (id === 'gear') return openMenu(true);
-    const t = TOOL_TAB[id], shut = document.body.classList.contains('shut');
-    if (!shut && tab === t) setSheet(0); else { tab = t; if (shut || sheet === 0) setSheet(1); renderPanel(); }
+    if (id === 'gear') { openMenu(!admin); paintTools(); resize(); return; }   // the gear opens the settings page, and shuts it again
+    const t = TOOL_TAB[id], was = admin; if (admin) openMenu(false);
+    const shut = document.body.classList.contains('shut');
+    if (!was && !shut && tab === t) setSheet(0); else { tab = t; if (shut || sheet === 0) setSheet(1); renderPanel(); }
     paintTools(); resize();
   });
   $('#pshut').addEventListener('click', () => { setSheet(0); paintTools(); resize(); });
