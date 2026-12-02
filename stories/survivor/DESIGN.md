@@ -2350,3 +2350,10 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   (two fingers still slide the map to look about; moving him brings it back), and a tap finds its way round trees,
   rocks, water and things. A tap on something solid walks him up to it, facing it, ready for Use. Built. Branch
   `tom/survivor-host-polish`.
+- 2026-12-02: **Tom: "You need to solve the mismatch issue every update needing a new link."** The game page and the
+  host page now find the newest update by themselves and load every part of it together: the page, every script,
+  and the game inside the host page all carry one build mark, so they can never be from different updates. Coming
+  back to an open tab after an update loads it by itself; an update that lands while the page is in view shows a
+  small bar, "New update. Tap to load it." The same plain link always works. Scripts no longer carry their own
+  `?v=` numbers: nothing to remember to bump. How: the top of `survivor.html` and `survivor_crew.html` (the same
+  lines in both). Built. Branch `tom/survivor-always-newest`.
