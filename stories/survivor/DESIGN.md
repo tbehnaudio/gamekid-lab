@@ -2357,3 +2357,8 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   small bar, "New update. Tap to load it." The same plain link always works. Scripts no longer carry their own
   `?v=` numbers: nothing to remember to bump. How: the top of `survivor.html` and `survivor_crew.html` (the same
   lines in both). Built. Branch `tom/survivor-always-newest`.
+- 2026-12-02: **Tom: after that, Edge on his phone no longer offered "Add to Home Screen" for the host page ("it
+  works always except now").** The first version sent the page on to an address with a build mark on the end. Now
+  the address is never touched: the page asks for its scripts by its own date, and when the site has a newer page it
+  reloads in place, as a pull-down would. The home screen manifest Claude added to the host page as a guess is taken
+  out again, so the page is as it was before today in every way Edge can see. Branch `tom/survivor-plain-page`.

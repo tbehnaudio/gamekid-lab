@@ -3,12 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<!-- so a phone can keep this page on its home screen, as the game pages can (Tom, 2026-12-02: Edge would not save this one) -->
-<link rel="manifest" href="survivor_crew.webmanifest">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="SURVIVE host">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1c1c1e">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>SURVIVE: player and host view (mock-up) | gamekid-lab</title>
@@ -235,42 +229,41 @@
 <script>/* ALWAYS THE NEWEST, AND ALL OF ONE BUILD (Tom, 2026-12-02: "You need to solve the mismatch issue every update needing a
    new link"). A phone keeps pages and their scripts for ten minutes, each on its own clock, so after an update it could show
    a new page with old scripts, or nothing new at all until he was given a fresh link. Now:
-   1. On opening, the page asks the site for the time of the newest update (its BUILD) before it loads anything.
-   2. It then loads itself and EVERY script, and the game inside the host page, marked with that one build. So all the
-      parts are always from the same update. No script needs its own version number any more.
-   3. While it is open it keeps asking. Coming back to the tab after an update loads the update by itself; if an update
-      lands while the page is in view, a small bar offers it.
-   The address shown is always the plain link: the build mark is taken off it again once the page has it.
+   1. Every script, and the game inside the host page, is asked for by this page's own date (its BUILD). So the parts are
+      always from the same update as the page. No script needs its own version number any more.
+   2. On opening, and whenever he comes back to the tab, the page asks the site whether there is a newer one. If there is,
+      it reloads itself, in place. If an update lands while the page is in view, a small bar offers it.
+   THE ADDRESS IS NEVER TOUCHED (Tom, same day: after the first version of this, Edge on his phone no longer offered "Add to
+   Home Screen" for the host page. That version sent the page on to an address with a mark on the end. This one never
+   changes the address and never moves to another one: it only reloads, as a pull-down would.)
    Offline, or on a slow line, it carries on with what the phone has. The same lines are in survivor.html and
    survivor_crew.html: change both. */
 (function () {
   var W = window, top = W.parent === W, web = /^https?:$/.test(location.protocol) && !!W.fetch, q = null;
   try { q = new URLSearchParams(location.search); } catch (e) { /* an old browser: load plainly */ }
-  var b = (q && q.get('b')) || '';
-  W.GK_BUILD = b && b !== '0' ? b : ''; W.GK_HOLD = false;
-  W.GK_SRC = function (list) { if (W.GK_HOLD) return; for (var i = 0; i < list.length; i++) document.write('<script src="' + list[i] + (W.GK_BUILD ? '?b=' + W.GK_BUILD : '') + '"><\/script>'); };
-  if (!web || !q || !top) return;                                 // inside another page (the host page, the art page): that page hands down its build
+  var mine = Date.parse(document.lastModified) || 0;              // when the site last changed the page this phone is showing
+  W.GK_BUILD = (!top && q && q.get('b')) || (web && mine ? String(mine) : '');   // inside another page (the host page), that page hands down its build
+  W.GK_SRC = function (list) { for (var i = 0; i < list.length; i++) document.write('<script src="' + list[i] + (W.GK_BUILD ? '?b=' + W.GK_BUILD : '') + '"><\/script>'); };
+  if (!web || !top || !mine) return;
   var stamp = function () {                                       // the site's own time for this page: it changes with every update
     var c = W.AbortController ? new AbortController() : null; if (c) setTimeout(function () { c.abort(); }, 4000);
     return fetch(location.pathname + '?now=' + Date.now(), { method: 'HEAD', cache: 'no-store', signal: c ? c.signal : undefined })
-      .then(function (r) { var t = Date.parse(r.headers.get('Last-Modified') || ''); return r.ok && t ? String(t) : ''; }).catch(function () { return ''; });
+      .then(function (r) { var t = Date.parse(r.headers.get('Last-Modified') || ''); return r.ok && t ? t : 0; }).catch(function () { return 0; });
   };
-  var go = function (s) { q.set('b', s); q.delete('fresh'); location.replace(location.pathname + '?' + q.toString() + location.hash); };
-  if (!b) { W.GK_HOLD = true; stamp().then(function (s) { go(s || '0'); }); return; }       // a plain link: find the build first, then load everything by it
-  W.GK_B = b;
-  /* the address bar goes back to the plain link once the build is known (Tom, 2026-12-02: with the build mark left in the
-     address, Edge on his phone would not save the page to the home screen). What is saved or shared is always the plain link. */
-  try { var p = new URLSearchParams(location.search); p.delete('b'); p = p.toString(); history.replaceState(null, '', location.pathname + (p ? '?' + p : '') + location.hash); } catch (e) { /* fine: the mark just stays */ }
+  var load = function () {                                        // fetch the new page into the phone's store, then reload in place
+    var again = function () { location.reload(); };
+    fetch(location.pathname + location.search, { cache: 'reload' }).then(again, again);
+  };
   var tried = function () { try { var now = Date.now(), l = (sessionStorage.getItem('gk-reloads') || '').split(',').filter(function (t) { return now - t < 30000; }); if (l.length >= 3) return true; l.push(now); sessionStorage.setItem('gk-reloads', l.join(',')); } catch (e) { /* fine */ } return false; };   // never go round in circles: three tries in half a minute, then it only offers
-  var bar = function (s) {
+  var bar = function () {
     if (document.getElementById('gk-new') || !document.body) return;
     var d = document.createElement('button'); d.id = 'gk-new'; d.type = 'button'; d.textContent = 'New update. Tap to load it.';
     d.style.cssText = 'position:fixed;left:50%;top:calc(6px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;font:600 14px -apple-system,system-ui,sans-serif;padding:9px 14px;border:0;border-radius:18px;background:#f6c44f;color:#1d2b53;box-shadow:0 2px 10px rgba(0,0,0,.35)';
-    d.addEventListener('click', function () { go(s); }); document.body.appendChild(d);
+    d.addEventListener('click', load); document.body.appendChild(d);
   };
-  var check = function (auto) { stamp().then(function (s) { if (!s || s === b) return; if (auto && !tried()) go(s); else bar(s); }); };
+  var check = function (auto) { stamp().then(function (t) { if (!t || t <= mine + 1500) return; if (auto && !tried()) load(); else bar(); }); };
   W.GK_CHECK = check;
-  check(true);                                                    // opened from an old link or an old tab
+  check(true);                                                    // the phone was showing an old copy
   document.addEventListener('visibilitychange', function () { if (!document.hidden) check(true); });   // coming back to it: load the update
   W.addEventListener('pageshow', function (e) { if (e.persisted) check(true); });
   setInterval(function () { if (!document.hidden) check(false); }, 45000);
@@ -298,7 +291,7 @@
     <div class="side">PLAYER VIEW &middot; what a player sees<span id="go">Host: put the player at <button type="button" data-go="island">The start beach</button></span></div>
     <iframe id="game" title="SURVIVE, the game"></iframe>
     <script>/* the game inside: asked for by this page's own build, so the host page and the game in it are always the same update */
-    if (!window.GK_HOLD) document.getElementById('game').src = 'survivor.html' + (window.GK_BUILD ? '?b=' + window.GK_BUILD : '');</script>
+    document.getElementById('game').src = 'survivor.html' + (window.GK_BUILD ? '?b=' + window.GK_BUILD : '');</script>
   </section>
   <section id="mapwrap" aria-label="Map of the island">
     <div class="side">HOST VIEW &middot; what the host and production see</div>
