@@ -1711,6 +1711,11 @@ buttons that slide up a tool panel for that button."
   where you go for the full settings page, to find the game settings etc. Icons need to be cool 8 bit style."
   Done on the test page: the gear is the last tool in the bottom row, the menu button is gone, and every tool
   icon is a 12 by 12 pixel picture drawn in code. Not yet moved into the real host page.
+- **Tom, next round:** "Can the timeline look less like an iPhone alarm clock view? ... The 8bit icons are bad.
+  Let's use emojis. Gear for gear." His six: gear (settings), person (players), speech bubble (talk), cart (items),
+  map (areas), clapper board (run). Done on the test page: emoji icons, and the day is drawn as a timeline (a bar
+  for the whole day with a "now" needle; below it the events on a line, done ones faded, the next one a big card
+  with GO LIVE, later ones small with their own "Go live").
 - In all three, **Run** is today's timeline with a GO LIVE button on every part (decided, see the quote above).
 - When Tom picks one (or a mix), it gets built into the real host page and this test page is deleted.
 
@@ -1970,3 +1975,5 @@ buttons that slide up a tool panel for that button."
   `survivor_ui_lab.html`; nothing wired. Branch `tom/survivor-ui-lab`.
 - 2026-12-02: **Tom: bottom tools, a settings gear at the bottom instead of a menu button, 8-bit icons.** On the
   test page (`survivor_ui_lab.html`). Branch `tom/survivor-ui-lab-2`.
+- 2026-12-02: **Tom: emoji for the tool icons (the 8-bit ones were bad), and a timeline that looks like a
+  timeline.** On the test page. Branch `tom/survivor-ui-lab-3`.
