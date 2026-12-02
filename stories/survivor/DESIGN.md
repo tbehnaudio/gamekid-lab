@@ -1716,6 +1716,19 @@ buttons that slide up a tool panel for that button."
   map (areas), clapper board (run). Done on the test page: emoji icons, and the day is drawn as a timeline (a bar
   for the whole day with a "now" needle; below it the events on a line, done ones faded, the next one a big card
   with GO LIVE, later ones small with their own "Go live").
+- **Run is functions, not just a schedule (Tom, 2026-12-02).** "I want the run area to be more like functions.
+  Host could do anything. Yes it should have a timeline view for schedule but he should be able to fire off any
+  function to bring anyone anywhere. Robust. Timeline just shows the order and maybe also be able to fire things
+  off there too." And: "two options, one for full cinematic smooth transition and one just snaps everyone fast to
+  that, for testing purpose or just for time save."
+  - **Do:** bring WHO (everyone, a tribe, one player) to WHERE (a named area of the set, their own camp, or a spot
+    he taps), HOW (**cinematic**: the boat, the walk to marks, smooth; or **snap**: everyone is just there), one
+    button. Then more functions: hold in place, release, back to camp, start Tribal Council, start a challenge,
+    send tree mail, play a cut scene, record.
+  - **Timeline:** the order of the day, and each part can still be fired from there.
+  - On the test page only. *(Claude's check against what is built: the real game already has both moves. The
+    gather walks and locks people and the boat cut is the cinematic one; setting a player down at a place is the
+    snap. So this is a new front for things that exist, plus "anyone, anywhere", which is new.)*
 - In all three, **Run** is today's timeline with a GO LIVE button on every part (decided, see the quote above).
 - When Tom picks one (or a mix), it gets built into the real host page and this test page is deleted.
 
@@ -1977,3 +1990,5 @@ buttons that slide up a tool panel for that button."
   test page (`survivor_ui_lab.html`). Branch `tom/survivor-ui-lab-2`.
 - 2026-12-02: **Tom: emoji for the tool icons (the 8-bit ones were bad), and a timeline that looks like a
   timeline.** On the test page. Branch `tom/survivor-ui-lab-3`.
+- 2026-12-02: **Tom: Run is a set of functions.** Bring anyone anywhere, cinematic or snap; the timeline is the
+  second view. On the test page. Branch `tom/survivor-ui-lab-4`.
