@@ -1769,8 +1769,13 @@ On a phone held upright, `survivor_crew.html` now works the way the test page's 
 - **The player card:** tap a name in Players (the map still jumps to them and follows). The card shows who they
   are, their tribe, what they hold and where they are, with Follow, Bring somewhere, Message, Call, Confessional.
   Message, Call and Confessional open Talk with that player chosen; Bring somewhere opens Run the same way.
+- **Sending an item to a player goes into their backpack** (Tom, 2026-12-02: "We don't need to send items to a
+  belly. Only sending items to a player via their pack."). BUILT: "Send an item" on the player card opens Items
+  with that player's backpack as the target; tap an item and it is in their pack. The card lists what the host
+  has sent. The player on this device gets it in the game's own backpack, with a line on screen. Nothing is ever
+  sent to the belly: food only counts when the player eats it.
 - **Real and not real.** Real: every move above, snap included, for the cast and for the player on this device.
-  Not built: tree mail written by the host, sending an item straight to a player, the belly on the card, the
+  Not built: tree mail written by the host, the belly shown on the card, the
   restyled timeline from the test page (the day still shows as it did). Calls stay simulated, with their label.
 - **On a computer or a phone on its side** the tools row is not shown: the same five panels are tabs beside the
   map, and the menu button is still there.
@@ -2056,3 +2061,5 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   Branch `tom/survivor-ui-lab-6`.
 - 2026-12-02: **The host's bottom tools are built into the real host page** (Tom: "Go for it"): Run as functions with
   cinematic or snap, Talk, Areas, the player card, the settings gear. Branch `tom/survivor-host-tools`.
+- 2026-12-02: **Tom: items reach a player only through their backpack**, never the belly. "Send an item" on the
+  player card is built. Branch `tom/survivor-send-to-pack`.

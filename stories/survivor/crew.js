@@ -219,6 +219,7 @@
      standing locked while the host speaks, released. Between islands nobody waits for a boat ride: the players go
      dark for a moment ("the boat takes you to...") and are set down a few steps from their marks. */
   const PLACES = [['MANA OVAL', 'Challenge area', 'THE CHALLENGE'], ['MANA TRIBAL', 'Tribal Council', 'TRIBAL COUNCIL']];
+  let giveTo = null;                                            // sending an item to one player: it goes into their backpack (Tom, 2026-12-02: "only sending items to a player via their pack")
   let liveView = 'do', pickOne = null, snapMove = false, areaSort = 'island', areaSel = null;   // the host's tools (Tom, 2026-12-02): Run is functions, with the timeline as its second view
   let gath = null, pickWho = 'all', pickPlace = 0, lastCast = '', rec = null, clip = null, said = [], mock = [], mockTo = 'Everyone';
   const hostCmd = d => { if (chan) chan.postMessage(Object.assign({ t: 'host' }, d)); };
@@ -891,6 +892,15 @@
     areaSel = a; follow = null; const w = (a.box[2] - a.box[0] + 20) * T, h = (a.box[3] - a.box[1] + 20) * T;
     flyTo(a.at.x * T, a.at.y * T, Math.max(0.12, Math.min(3, W / w, H / h))); renderChips(); renderPanel();
   }
+  /* the host puts an item into one player's backpack. The host's page keeps the list (with the season); the player on this
+     device is told, so the game's own backpack gets it too. */
+  function give(who, id, name) {
+    const p = person(who); if (!p || !p.cast) { giveTo = null; return renderPanel(); }
+    const S = crew.season; S.packs = S.packs || {}; const bag = S.packs[p.cast.id] = S.packs[p.cast.id] || {}; bag[id] = (bag[id] || 0) + 1;
+    if (p.real && chan) chan.postMessage({ t: 'give', item: id, name });
+    save(); say(name + ' put in ' + who + '\u2019s backpack.'); renderPanel(); renderCard();
+  }
+  const packOf = p => { const bag = (crew.season.packs || {})[p.cast.id] || {}; return HOLDS.filter(q => q[0] && bag[q[0]]).map(q => q[1] + ' \u00d7' + bag[q[0]]); };
   function renderAreas() {
     const el = $('#tab-areas'); el.innerHTML = ''; const A = allAreas(), rank = k => { const i = AKIND.findIndex(q => q[0] === k); return i < 0 ? 99 : i; }, kname = k => (AKIND.find(q => q[0] === k) || [k, k])[1];
     const top = make('div', 'row'); const seg = make('div', 'seg two'); seg.style.flex = '1'; [['island', 'By island'], ['type', 'By type']].forEach(q => { const b = make('button', areaSort === q[0] ? 'on' : '', q[1]); b.type = 'button'; b.addEventListener('click', () => { areaSort = q[0]; renderPanel(); }); seg.appendChild(b); }); top.appendChild(seg);
@@ -913,10 +923,12 @@
          the spot on the map." One tap on a picture arms it; the sheet drops out of the way so the map is there to tap. */
       const pickUp = () => { if (!pick.kind) pick.kind = 'bush'; arm({ kind: pick.kind }); if (sheetOn()) { setSheet(0); resize(); } renderPanel(); };
       const tile = (pic, name, on, fn) => { const b = make('button', 'cat' + (on ? ' on' : '')); b.type = 'button'; b.appendChild(pic); b.appendChild(make('span', '', name)); b.addEventListener('click', fn); return b; };
+      if (giveTo && !person(giveTo)) giveTo = null;
+      if (giveTo) { const c = make('div', 'card'); c.style.background = 'var(--blue-soft)'; c.appendChild(make('div', 't', 'Into ' + esc(giveTo) + '\u2019s backpack')); c.appendChild(make('p', 'hint', 'Tap an item below. It goes straight into their backpack.')); const x = make('button', 'btn quiet small', 'Cancel'); x.type = 'button'; x.id = 'givecancel'; x.addEventListener('click', () => { giveTo = null; renderPanel(); }); c.appendChild(x); el.appendChild(c); }
       CATS.forEach(([cat, list]) => {
         el.appendChild(make('h2', '', cat));
         const items = make('div', 'catalog');
-        list.forEach(([id, name]) => items.appendChild(tile(icon(id), name, !!armed && pick.holds === id, () => { setHold(pick, id); pickUp(); })));
+        list.forEach(([id, name]) => items.appendChild(tile(icon(id), name, !giveTo && !!armed && pick.holds === id, () => { if (giveTo) return give(giveTo, id, name); setHold(pick, id); pickUp(); })));
         el.appendChild(items);
       });
       el.appendChild(make('h2', '', 'Hiding places'));
@@ -1262,11 +1274,12 @@
       const toTool = t => { sel = { who: p.who }; tab = t; if (sheetOn()) setSheet(1); renderPanel(); renderCard(); resize(); };
       act('\uD83D\uDCCD Follow', () => { follow = p.who; if (p.seen) flyTo(p.px + 8, p.py + 8, closeUp()); renderChips(); });
       act('\uD83C\uDFAC Bring somewhere', () => { pickOne = p.who; liveView = 'do'; toTool('live'); sel = null; renderCard(); });
+      act('\uD83C\uDF81 Send an item', () => { giveTo = p.who; toTool('place'); });
       act('\uD83D\uDCAC Message', () => { mockTo = p.who; toTool('talk'); });
       act('\uD83D\uDCDE Call', () => { mockTo = p.who; mock = mock.filter(m => !(m.to === p.who && m.kind === 'audio')); mock.unshift({ kind: 'audio', name: 'Call', to: p.who }); if (mock.length > 4) mock.pop(); toTool('talk'); });
       act('\uD83C\uDFA4 Confessional', () => { mockTo = confTo; mock = mock.filter(m => m.to !== confTo); mock.unshift({ kind: 'audio', name: 'Call', to: confTo }); if (mock.length > 4) mock.pop(); toTool('talk'); });
       card.appendChild(acts);
-      card.appendChild(make('p', 'hint', 'Not built yet: sending an item straight to a player, and the belly.'));
+      { const got = packOf(p); card.insertBefore(make('p', 'hint', 'Sent to their backpack by the host: ' + (got.length ? esc(got.join(', ')) : 'nothing yet')), acts); }
       return;
     }
     if (sel.who) {

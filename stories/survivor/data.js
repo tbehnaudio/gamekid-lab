@@ -167,6 +167,10 @@
       if (d.crew && Array.isArray(d.crew.things)) crew = d.crew; else crewLoad();
       if (G.maps && G.S) G.syncIsland();
     }
+    else if (d.t === 'give' && G.S && WORD[d.item]) {             // the host put something in this player's backpack (Tom, 2026-12-02: items reach a player "via their pack")
+      const f = F(); if (d.item === 'idol') f.moreIdols = (f.moreIdols || 0) + 1; else if (d.item === 'note') f.notes = (f.notes || []).concat(['']); else f[d.item] = (f[d.item] || 0) + 1;
+      G.toast('IN YOUR BACKPACK: ' + WORD[d.item]); G.audio.sfx('select'); lastSent = ''; if (G.autosave) G.autosave();
+    }
     else if (d.t === 'hello') lastSent = '';                     // a crew view has just opened: tell it where the hero is
     else if (d.t === 'goto' && ISLAND.go) ISLAND.go(d.to);
     else if (d.t === 'join') joining = { me: d.me || null };     // the host began a season, or the player picked who to be: step in as them (done when the game is free)       // the host moves the player: to camp, or out to the big island
