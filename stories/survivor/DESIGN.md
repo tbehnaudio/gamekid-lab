@@ -1580,8 +1580,10 @@ file, this section wins and the older line is named.
   - **Tom's second and third sketches, 2026-12-02: one curve, three zones, and the "standard view".** One belly
     curve split by two bars: extra high on the left (he shaded it green), then high, then low as a long tail. A
     food drops you onto the curve at its own level. **The "standard view" is the high and low zones only**: that
-    is the belly a player normally sees. The green extra-high zone is a bonus on top, there only after reward
-    food. *(Claude's reading of the sketches; Tom to confirm.)*
+    is the belly a player normally sees. The green extra-high zone is a bonus on top, there only after special
+    food. **Confirmed by Tom:** "Green only shows after eating your special food item you either found cuz the
+    host provided it or the feast etc. The other two are the standard bar, which a player would see." So special
+    food reaches a player two ways: the host hides or drops it to be found, or it is won as a feast.
   - **OPEN, Tom to settle:** both sketches draw the curve steep at the top with a long slow tail at the bottom.
     His words the same morning said the opposite ("the lower it is, the faster it drains"). Not built either way.
   - *(Claude's notes on that curve, for Tom to decide.)* It only works if each food has a ceiling (a coconut can
