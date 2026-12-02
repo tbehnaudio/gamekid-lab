@@ -140,6 +140,8 @@ const MARKS = [], mark = (x, y, c) => MARKS.push([Math.round(x), Math.round(y), 
   else if (t.type === 'cliff') { const ax = -t.faces[1], ay = t.faces[0]; for (let a = -t.size / 2; a <= t.size / 2; a += 0.5) for (let d = 0; d < 2; d++) mark(x + ax * a - t.faces[0] * d, y + ay * a - t.faces[1] * d, 'C'); }
   else if (t.type === 'ledge') { for (let j = -t.size; j <= t.size; j++) for (let i = -t.size; i <= t.size; i++) { const d = Math.hypot(i, j); if (d <= t.size - 1) mark(x + i, y + j, 'p'); else if (d <= t.size && (i + j * 3) % 4 === 0) mark(x + i, y + j, 'r'); } }
 });
+/* the HARD BOUNDS of every area (zone): its outline, as a closed line of tiles. The host's map draws them in red in Setup. */
+const BOUNDS = W.zones.map(z => ({ name: names[codeOf[z.id]], kind: z.kind, line: round(z.shape) }));
 const ISLES = isl.map(I => ({ name: I.k.toUpperCase(), box: I.b.map(Math.round) }));
 const out = `/* set_chart.js - STORY (Survivor). The chart of THE REAL SET: the Mamanuca islands the show films on, at GAME
    scale (not one tile to one metre: see set_scale.json). One square of this chart is ${K} tiles. The chart is
@@ -164,6 +166,7 @@ const out = `/* set_chart.js - STORY (Survivor). The chart of THE REAL SET: the 
     marks: ${JSON.stringify(MARKS)},
     trails: ${JSON.stringify(TRAILS)},
     piers: ${JSON.stringify(PIERS)},
+    bounds: ${JSON.stringify(BOUNDS)},
     chart: () => open(CHART), zones: () => open(ZONES)
   };
   const CHART = ${JSON.stringify(chart.map(rle))};

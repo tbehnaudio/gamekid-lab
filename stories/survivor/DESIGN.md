@@ -484,6 +484,19 @@ A tile now weighs the nine chart squares round it and takes the heaviest kind, s
 curve, not in 6-tile stair steps. Shapes are not moved. The only ruled lines left are meant to be the bounds of the
 areas (the zones); **those bounds are not drawn yet**, so today there are none.
 
+**Smart zoom on the host's map (Tom, 2026-12-01):** "when i zoom out the average type of plant life sorta zooms
+out too so it seems easier ... same with avatars ... make sure the sprite stays visible as you go out."
+- **Far out, the map shows the KIND of country**, in flat colour (forest, scrub, green grass, dry grass, rock, sand),
+  not shrunken trees. The real tiles come in once a tile is 6 px wide. This is how phone maps do it.
+- **Trails are drawn over the flat colour**, so they never vanish.
+- **A person never shrinks below 18 px.** Far out they stand taller than the land, like a pin. A whole tribe is
+  still one badge.
+- **The hard bounds of every area are drawn in red, in Setup only** (Tom: "show me with those red lines the HARD
+  BOUNDS of every area. then we can start refining them"). All 44 areas from the research (`set_zones.json`). The
+  Control room does not show them. Next, in Tom's words: "then we will construct the buildings and everything
+  needed for each area to have set pieces." Not started.
+- Fixed with it: scrub and dry grass had no colour on the far-out map since the cover went in.
+
 **The study at full size (Tom: "also for the study to the full size island").** `tools/survivor_set/cover_study.py`
 draws each island at real size (1 tile = 1 metre) from the base truth: cover, height lines every 20 m, real trails,
 hectares of each cover and how it sits on the slope. The maps are in the set archive (`cover/`). What it found is in
@@ -1487,3 +1500,5 @@ works as a piece by itself.
 - 2026-12-01: **Tom: a level of simplifying, a deeper research pass, and the study at full size.** The game's cover
   is smoothed and small patches folded away (numbers in `set_scale.json`, `cover`); scrub trees are casuarinas;
   full-size study maps are in the set archive. Branch `tom/survivor-map-fix`.
+- 2026-12-01: **Tom: smart zoom, and the bounds of every area in red.** Host map only (`crew.js`). See "Smart zoom on
+  the host's map". Branch `tom/survivor-smart-zoom`.
