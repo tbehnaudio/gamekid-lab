@@ -2457,6 +2457,13 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - **Bounds: everybody stays where they are put.** A player is held inside the area he is in; the host moves him
     to another. **Design notes only, not to start with:** growing a camp's space a little each day (start with the
     beach and a little jungle, open more coconuts, grubs, snails and wood as the season goes).
+- 2026-12-02: **Tom: "the host wants to start seeing the functionality of going to and from places. so i need to wire that up. 'sending a boat' either snap eveyrone for speed and demo or also cinimatic." Built, branch `tom/survivor-send-boat`.**
+  - Run > Do is now **Send a boat**: **Who** (everyone, a tribe, or one player from their card), **To where** (their own camp, the Challenge area, Tribal Council, or any of the 44 areas), **How** (Cinematic or Snap), **When they land** (Free to roam, or Held for the host).
+  - **Free to roam** is new: they are set down and left free, and stay round there until a boat is sent for them again. "Their own camp" sends each player home. This is the to-and-from.
+  - **Held for the host** is the gathering as it was: marks, held, the host speaks, Release sends them home.
+  - Cinematic shows the boat crossing on the host's map and the dark boat screen for the real player. Snap just puts them there.
+  - Areas' button and the player card's button now read "Send a boat". Code: `startTrip` / `stepTrip` in `crew.js`. No engine change.
+  - A guess of mine, not Tom's: Free to roam is the default choice. Not built: the boat as a walk-on set piece, and bounds holding players where they are put.
 - 2026-12-02: **Tom, on the host page (typed). Built, branch `tom/survivor-host-tidy`.**
   - "Going back to the map from menu needs to have a more clear map button. Make that the map emoji. Make the areas
     be the compass emoji." In Settings the bottom tool reads Map with the map emoji, and so does the button at the

@@ -197,7 +197,7 @@
   function wander(p) {
     if (p.moving) return;
     if (p.wait > 0) { p.wait--; return; }
-    const ok = STEPS.filter(q => (!p.home || Math.max(Math.abs(p.x + q[0] - p.home.x), Math.abs(p.y + q[1] - p.home.y)) <= 8) && !blocked(p.map, p.x + q[0], p.y + q[1]) && (!q[0] || !q[1] || (!blocked(p.map, p.x + q[0], p.y) && !blocked(p.map, p.x, p.y + q[1]))));
+    const base = p.spot || p.home, ok = STEPS.filter(q => (!base || Math.max(Math.abs(p.x + q[0] - base.x), Math.abs(p.y + q[1] - base.y)) <= 8) && !blocked(p.map, p.x + q[0], p.y + q[1]) && (!q[0] || !q[1] || (!blocked(p.map, p.x + q[0], p.y) && !blocked(p.map, p.x, p.y + q[1]))));
     if (!ok.length) { p.wait = 40; return; }
     const q = (p.last && ok.includes(p.last) && Math.random() < 0.72) ? p.last : ok[Math.floor(Math.random() * ok.length)];
     p.trail.push([p.map, p.x, p.y]); if (p.trail.length > 14) p.trail.shift();
@@ -346,6 +346,7 @@
   }
   let giveTo = null;                                            // sending an item to one player: it goes into their backpack (Tom, 2026-12-02: "only sending items to a player via their pack")
   let liveView = 'do', pickOne = null, snapMove = false, areaSort = 'island', areaSel = null;   // the host's tools (Tom, 2026-12-02): Run is functions, with the timeline as its second view
+  let trip = null, landHow = 'free';                           // a boat sent somewhere, with nobody held at the far end (see startTrip)
   let gath = null, pickWho = 'all', pickPlace = 0, lastCast = '', rec = null, clip = null, said = [], mock = [], mockTo = 'Everyone';
   const hostCmd = d => { if (chan) chan.postMessage(Object.assign({ t: 'host' }, d)); };
   function clearGround(cx, cy, w, h) {                          // the nearest patch of open ground that size
@@ -370,6 +371,40 @@
     const from = list.reduce((a, o) => [a[0] + o.p.x / list.length, a[1] + o.p.y / list.length], [0, 0]);
     gath = { place: P, phase: 'called', t: 0, list, host: { x: at.x + 1 + (w >> 1), y: at.y }, booth: { x: at.x + w + 3, y: at.y + 1 }, aisle: at.y + 2 + rows, from, to: [at.x + 1 + (w >> 1), at.y + rows + 8], who: one ? one.who : pickWho === 'all' ? 'Everyone' : S.tribes[pickWho].name, snap: snapIt };
     said = []; renderPanel(); say(gath.who + (pickWho === 'all' && !one ? ' are' : ' is') + (snapIt ? ' snapped to ' : ' called to ') + P[1] + '.');
+  }
+  /* SEND A BOAT (Tom, 2026-12-02: "the host wants to start seeing the functionality of going to and from places ... 'sending a
+     boat' either snap everyone for speed and demo or also cinematic"). Anyone, to any area of the set or back to their own
+     camp, the cinematic way (they go to the boat, the crossing shows on the map, they are set down) or as a snap. Unlike a
+     gathering nobody is held at the far end: they are simply there, free, until a boat is sent for them again. */
+  function startTrip() {
+    if (gath || trip) return;
+    const S = crew.season, one = pickOne && people.find(p => p.cast && p.who === pickOne), home = pickPlace === 'camp';
+    const who = people.filter(p => p.cast && !onLeave(p) && (one ? p === one : (pickWho === 'all' || p.cast.tribe === pickWho)));
+    if (!who.length) return say(one && onLeave(one) ? one.who + ' is on leave.' : 'Nobody to send.');
+    const anyArea = pickPlace && typeof pickPlace === 'object', name = home ? 'camp' : anyArea ? pickPlace.name : PLACES[pickPlace][1];
+    let list;
+    if (home) list = who.map(p => ({ p, to: p.home }));
+    else {
+      const b = anyArea ? pickPlace.at : G.ISLAND_SET.boat.find(q => q.name === PLACES[pickPlace][0]), cols = Math.ceil(Math.sqrt(who.length)), rows = Math.ceil(who.length / cols), at = b && clearGround(b.x, b.y, cols * 2 + 1, rows * 2 + 1);
+      if (!at) return say('No clear ground near there for ' + (one ? 'them' : 'that many') + ' to land. Try another place.');
+      list = who.map((p, i) => ({ p, to: { x: at.x + 1 + (i % cols) * 2, y: at.y + 1 + Math.floor(i / cols) * 2 } }));
+    }
+    const mid = k => list.reduce((a, o) => [a[0] + (k ? o.to.x : o.p.x) / list.length, a[1] + (k ? o.to.y : o.p.y) / list.length], [0, 0]);
+    list.forEach(o => { o.p.hold = true; });
+    trip = { list, phase: 'called', t: 0, snap: snapMove, home, name, from: mid(0), to: mid(1), who: one ? one.who : pickWho === 'all' ? 'Everyone' : S.tribes[pickWho].name, many: !one };
+    renderPanel(); say(trip.who + (trip.many && pickWho === 'all' ? ' are' : ' is') + (trip.snap ? ' snapped to ' : ' called to the boat for ') + name + '.');
+  }
+  function stepTrip() {
+    const g = trip; if (!g) return; g.t++;
+    const sims = g.list.filter(o => !o.p.real), me = g.list.find(o => o.p.real);
+    if (g.phase === 'called' && g.t > (g.snap ? 1 : 50)) {                      // they go to the boat: off the map for the crossing
+      g.phase = 'boat'; g.t = 0; sims.forEach(o => { o.p.away = true; });
+      if (me) { hostCmd({ cmd: 'boat', text: g.home ? 'THE BOAT TAKES YOU HOME' : ('BOAT TO ' + g.name.toUpperCase()).slice(0, 26), to: me.to, fast: !!g.snap }); hostCmd({ cmd: 'free' }); }
+      if (!g.snap) seeBoat(); renderPanel();
+    } else if (g.phase === 'boat' && g.t > (g.snap ? 2 : 170)) {                // set down, and free
+      g.list.forEach(o => { const p = o.p; p.hold = false; p.spot = g.home ? null : { x: o.to.x, y: o.to.y }; if (p.real) return; p.away = false; p.x = o.to.x; p.y = o.to.y; p.dir = 'down'; p.trail = []; snap(p); });
+      trip = null; follow = null; flyTo((g.to[0] + 0.5) * T, (g.to[1] + 0.5) * T, Math.min(2.2, W / (22 * T))); renderPanel(); say(g.who + (g.many && g.who === 'Everyone' ? ' are' : ' is') + (g.home ? ' back at camp.' : ' at ' + g.name + '.'));
+    }
   }
   function releaseGather() { if (gath && gath.phase === 'locked') { gath.phase = 'leaving'; gath.t = 0; const me = gath.list.find(o => o.p.real); if (me && !gath.snap) hostCmd({ cmd: 'walk', path: 'dddddd', face: 'down' }); renderPanel(); } }
   function dropGather() { if (!gath) return; gath.list.forEach(o => { const p = o.p; p.hold = false; p.away = false; if (!p.real) { p.x = p.home.x; p.y = p.home.y; snap(p); } }); const h = people.findIndex(p => p.host && !p.roam); if (h >= 0) people.splice(h, 1); hostCmd({ cmd: 'free' }); gath = null; tc = null; if (crew.run) crew.run.wait = null; }
@@ -396,9 +431,9 @@
       const c = g.from; gath = null; tc = null; if (run().wait === 'release') { run().wait = null; run().step++; quiet(); } flyTo(c[0] * T, c[1] * T, Math.min(1.2, view.s * 3)); renderPanel(); say('Everyone is back at camp.');
     }
   }
-  function seeBoat() { const g = gath, dx = Math.abs(g.from[0] - g.to[0]), dy = Math.abs(g.from[1] - g.to[1]); follow = null; flyTo((g.from[0] + g.to[0]) / 2 * T, (g.from[1] + g.to[1]) / 2 * T, Math.min(W / ((dx + 500) * T), H / ((dy + 500) * T))); }   // pull back so the whole crossing shows
+  function seeBoat() { const g = gath || trip, dx = Math.abs(g.from[0] - g.to[0]), dy = Math.abs(g.from[1] - g.to[1]); follow = null; flyTo((g.from[0] + g.to[0]) / 2 * T, (g.from[1] + g.to[1]) / 2 * T, Math.min(W / ((dx + 500) * T), H / ((dy + 500) * T))); }   // pull back so the whole crossing shows
   function drawBoats(X, Y) {                                    // the boat, on the host's map, while they are on it
-    const g = gath; if (!g || (g.phase !== 'boat' && g.phase !== 'boatback')) return;
+    const g = gath || trip; if (!g || (g.phase !== 'boat' && g.phase !== 'boatback')) return;
     const f = Math.min(1, g.t / 170), a = g.phase === 'boat' ? g.from : g.to, b = g.phase === 'boat' ? g.to : g.from, x = X((a[0] + (b[0] - a[0]) * f) * T), y = Y((a[1] + (b[1] - a[1]) * f) * T);
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 11, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#0a66d8'; ctx.lineWidth = 2.5; ctx.stroke();
     ctx.fillStyle = '#7a4e32'; ctx.beginPath(); ctx.moveTo(x - 7, y - 1); ctx.lineTo(x + 7, y - 1); ctx.lineTo(x + 4, y + 4); ctx.lineTo(x - 4, y + 4); ctx.closePath(); ctx.fill(); ctx.fillRect(x - 0.5, y - 7, 1.5, 6);
@@ -553,13 +588,26 @@
     /* gather, by hand: the same thing the timeline does, whenever he wants it */
     const gc = make('div', 'card');
     if (!gath) {
-      const anyArea = pickPlace && typeof pickPlace === 'object';
-      gc.appendChild(make('div', 'field', '<span>Bring who</span>')).appendChild(segOf([['all', 'Everyone']].concat(S.tribes.map((t, i) => [i, t.name]), pickOne ? [['one', pickOne]] : []), () => pickOne ? 'one' : pickWho, v => { if (v !== 'one') { pickWho = v; pickOne = null; } }));
-      gc.appendChild(make('div', 'field', '<span>To where</span>')).appendChild(segOf(PLACES.map((p, i) => [i, p[1]]).concat(anyArea ? [['area', pickPlace.name]] : []), () => anyArea ? 'area' : pickPlace, v => { if (v !== 'area') pickPlace = v; }));
-      gc.appendChild(make('p', 'hint', 'One player: open their card and tap Bring somewhere. Any other place: open Areas, pick it, tap Bring people here.'));
-      gc.appendChild(make('div', 'field', '<span>How</span>')).appendChild(segOf([[false, '\uD83C\uDFA5 Cinematic'], [true, '\u26A1 Snap']], () => snapMove, v => { snapMove = v; }));
-      gc.appendChild(make('p', 'hint', snapMove ? 'Snap: everyone is just there. For testing, or to save time.' : 'Cinematic: the boat, then they walk to their marks.'));
-      const gb = bigBtn('Bring them', 'quiet', startGather); gb.id = 'gather'; gc.appendChild(gb);
+      if (trip) {
+        gc.appendChild(make('p', '', '<b>' + esc(trip.who) + ' → ' + esc(trip.home ? 'their camp' : trip.name) + '</b><br>' + (trip.phase === 'called' ? 'Called. They are going to the boat.' : 'On the boat.')));
+      } else {
+      const anyArea = pickPlace && typeof pickPlace === 'object', areas = allAreas();
+      gc.appendChild(make('div', 'field', '<span>Who</span>')).appendChild(segOf([['all', 'Everyone']].concat(S.tribes.map((t, i) => [i, t.name]), pickOne ? [['one', pickOne]] : []), () => pickOne ? 'one' : pickWho, v => { if (v !== 'one') { pickWho = v; pickOne = null; } }));
+      /* where: their own camp, the two gathering places, or any area of the set, in one list */
+      const sel2 = make('select'); sel2.id = 'tripto'; sel2.style.cssText = 'width:100%;min-height:44px;font-size:16px;border-radius:10px;border:1px solid #c9c9d2;padding:0 10px;background:#fff';
+      const opt = (v, t, into) => { const o = make('option'); o.value = v; o.textContent = t; (into || sel2).appendChild(o); };
+      opt('camp', '🏕️ Their own camp'); PLACES.forEach((p, i) => opt('p' + i, p[1]));
+      const isles = []; areas.forEach(a => { if (isles.indexOf(a.isle) < 0) isles.push(a.isle); });
+      isles.forEach(isle => { const g = make('optgroup'); g.label = isle; areas.forEach((a, i) => { if (a.isle === isle) opt('a' + i, a.name, g); }); sel2.appendChild(g); });
+      sel2.value = pickPlace === 'camp' ? 'camp' : anyArea ? 'a' + Math.max(0, areas.findIndex(a => a.name === pickPlace.name && a.at.x === pickPlace.at.x && a.at.y === pickPlace.at.y)) : 'p' + pickPlace;
+      sel2.addEventListener('change', () => { const v = sel2.value; pickPlace = v === 'camp' ? 'camp' : v.charAt(0) === 'p' ? +v.slice(1) : { name: areas[+v.slice(1)].name, at: areas[+v.slice(1)].at }; renderPanel(); });
+      const wf = make('div', 'field', '<span>To where</span>'); wf.appendChild(sel2); gc.appendChild(wf);
+      gc.appendChild(make('div', 'field', '<span>How</span>')).appendChild(segOf([[false, '🎥 Cinematic'], [true, '⚡ Snap']], () => snapMove, v => { snapMove = v; }));
+      gc.appendChild(make('div', 'field', '<span>When they land</span>')).appendChild(segOf([['free', 'Free to roam'], ['held', 'Held for the host']], () => landHow, v => { landHow = v; }));
+      gc.appendChild(make('p', 'hint', (snapMove ? 'Snap: they are just there. ' : 'Cinematic: the boat, shown crossing on your map. ') + (landHow === 'held' ? 'Held: they walk to their marks and stand until you release them, then go home.' : 'Free: they stay there until you send a boat for them again.')));
+      const held = landHow === 'held';
+      const gb = bigBtn('⛵ Send the boat', 'quiet', () => { if (held && pickPlace === 'camp') return say('To hold them for the host, pick one place for them all.'); (held ? startGather : startTrip)(); }); gb.id = 'gather'; gc.appendChild(gb);
+      }
     } else {
       const words = { called: 'Called. They are going to the boat.', boat: 'On the boat.', walking: 'Walking to their marks.', locked: 'In place. They cannot move.', leaving: 'Walking back to the boat.', boatback: 'On the boat back to camp.' }[gath.phase];
       gc.appendChild(make('p', '', '<b>' + esc(gath.who) + ' → ' + esc(gath.place[1]) + '</b><br>' + words));
@@ -571,7 +619,7 @@
         if (!run().wait) { const rb = bigBtn('Release', 'warn', releaseGather); rb.id = 'release'; gc.appendChild(rb); }
       }
     }
-    el.appendChild(make('h2', '', gath ? 'Gathered' : 'Bring people')); el.appendChild(gc);
+    el.appendChild(make('h2', '', gath ? 'Gathered' : 'Send a boat')); el.appendChild(gc);
     /* cut scene */
     el.appendChild(make('h2', '', 'Cut scene'));
     const cc = make('div', 'card'), cs = make('div', 'seg'); CUTS.forEach(c => { const b = make('button', '', c[0].charAt(0) + c[0].slice(1).toLowerCase()); b.type = 'button'; b.addEventListener('click', () => { hostCmd({ cmd: 'cut', title: c[0], sub: c[1] }); say('Playing for everyone: ' + c[0].toLowerCase() + '.'); }); cs.appendChild(b); }); cc.appendChild(cs); el.appendChild(cc);
@@ -792,7 +840,7 @@
   function draw() {
     requestAnimationFrame(draw);
     if (!base) return;
-    tick++; movePeople(); stepGather(); stepRoutes(); if (!(tick % 12)) tellCast();
+    tick++; movePeople(); stepGather(); stepTrip(); stepRoutes(); if (!(tick % 12)) tellCast();
     if (wrap.clientWidth < 4) return;                            // only the game is showing
     resize();
     if (fly) { fly.t += 1 / 20; const k = Math.min(1, fly.t), e = 1 - Math.pow(1 - k, 3); ['s', 'x', 'y'].forEach(a => { view[a] = fly.from[a] + (fly.to[a] - fly.from[a]) * e; }); if (k >= 1) { fly = null; clamp(); } }
@@ -1061,7 +1109,7 @@
     const el = $('#tab-areas'); el.innerHTML = ''; const A = allAreas(), rank = k => { const i = AKIND.findIndex(q => q[0] === k); return i < 0 ? 99 : i; }, kname = k => (AKIND.find(q => q[0] === k) || [k, k])[1];
     const top = make('div', 'row'); const seg = make('div', 'seg two'); seg.style.flex = '1'; [['island', 'By island'], ['type', 'By type']].forEach(q => { const b = make('button', areaSort === q[0] ? 'on' : '', q[1]); b.type = 'button'; b.addEventListener('click', () => { areaSort = q[0]; renderPanel(); }); seg.appendChild(b); }); top.appendChild(seg);
     const sw = make('button', 'btn small ' + (showBounds || areaSel ? 'warn' : 'quiet'), showBounds || areaSel ? 'Bounds off' : 'All bounds'); sw.type = 'button'; sw.addEventListener('click', boundsSwitch); top.appendChild(sw); el.appendChild(top);
-    if (areaSel) { const c = make('div', 'card'); c.style.marginTop = '10px'; c.appendChild(make('div', 't', esc(areaSel.name) + ' <span class="tag">' + esc(areaSel.isle) + '</span>')); const b = make('button', 'btn small', 'Bring people here \u203a'); b.type = 'button'; b.style.marginTop = '8px'; b.addEventListener('click', () => { pickPlace = { name: areaSel.name, at: areaSel.at }; liveView = 'do'; tab = 'live'; renderPanel(); }); c.appendChild(b); el.appendChild(c); }
+    if (areaSel) { const c = make('div', 'card'); c.style.marginTop = '10px'; c.appendChild(make('div', 't', esc(areaSel.name) + ' <span class="tag">' + esc(areaSel.isle) + '</span>')); const b = make('button', 'btn small', '\u26F5 Send a boat here \u203a'); b.type = 'button'; b.style.marginTop = '8px'; b.addEventListener('click', () => { pickPlace = { name: areaSel.name, at: areaSel.at }; liveView = 'do'; tab = 'live'; renderPanel(); }); c.appendChild(b); el.appendChild(c); }
     const groups = areaSort === 'island' ? AISLE.map(i => [i, A.filter(a => a.isle === i).sort((a, b) => rank(a.kind) - rank(b.kind))]) : AKIND.map(k => [k[1], A.filter(a => a.kind === k[0]).sort((a, b) => AISLE.indexOf(a.isle) - AISLE.indexOf(b.isle))]);
     groups.forEach(g => { if (!g[1].length) return; el.appendChild(make('h2', '', esc(g[0]) + ' (' + g[1].length + ')')); const list = make('div', 'list');
       g[1].forEach(a => { const row = make('div', 'item' + (areaSel === a ? ' sel' : '')); row.style.cursor = 'pointer'; row.appendChild(make('div', 'grow', '<div class="t">' + esc(a.name) + '</div>')); row.appendChild(make('span', 'tag', esc(areaSort === 'island' ? kname(a.kind) : a.isle))); row.appendChild(make('span', 's', 'Go \u203a')); row.addEventListener('click', () => goArea(a)); list.appendChild(row); });
@@ -1479,7 +1527,7 @@
       const confTo = ['Confessional', p.who].join(': ');
       const toTool = t => { sel = { who: p.who }; tab = t; if (sheetOn()) setSheet(1); renderPanel(); renderCard(); resize(); };
       act('\uD83D\uDCCD Follow', () => { follow = p.who; if (p.seen) flyTo(p.px + 8, p.py + 8, closeUp()); renderChips(); });
-      act('\uD83C\uDFAC Bring somewhere', () => { pickOne = p.who; liveView = 'do'; toTool('live'); sel = null; renderCard(); });
+      act('\u26F5 Send a boat', () => { pickOne = p.who; liveView = 'do'; toTool('live'); sel = null; renderCard(); });
       act('\uD83C\uDF81 Send an item', () => { giveTo = p.who; toTool('place'); });
       act('\uD83D\uDCAC Message', () => { mockTo = p.who; toTool('talk'); });
       act('\uD83D\uDCDE Call', () => { mockTo = p.who; mock = mock.filter(m => !(m.to === p.who && m.kind === 'audio')); mock.unshift({ kind: 'audio', name: 'Call', to: p.who }); if (mock.length > 4) mock.pop(); toTool('talk'); });
