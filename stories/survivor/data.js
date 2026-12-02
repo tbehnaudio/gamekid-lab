@@ -461,22 +461,32 @@
     G.toast('BELLY: ' + STEP_NAME[lvl] + '. ' + lvl + ' AN HOUR');
     G.autosave();
   }
-  /* the belly on the player's screen, under the backpack (clear of the line of words that comes and goes along the top): the standard bar (a mark where low ends), and green past its end after special food */
+  /* the belly on the player's screen: the standard bar, and green past its end after special food */
   /* THE WEDGE (Tom, 2026-12-02: "make the food bar a wedge shape like I had before ... Do A. That's sweet. Then as the level
      drops the bar goes down too"). His sketch: tall on the left, a thin tail on the right. Six cells, a half step each; the two
      tallest are the green ones and only show while there is green. What is filled is what is left of the meal, and it empties
      from the tall end. The cell being used up sinks as it goes, so the bar is always moving, not only at each half step. */
-  const WEDGE = [9, 8, 6, 5, 4, 3];                               // the height of each cell, left to right
+  /* SMALL, IN THE CORNERS (Tom, 2026-12-02: "Food bar can be fairly small up in the upper left corner ... and maybe the item
+     that you're holding shows up on the right side, the right corner"; "Your backpack could be in upper right too. Pack in
+     the most right slot ... as things come in, they slot next to it to the left"). The wedge sits small in the top left
+     corner. The backpack and what you are holding (a tribe tool from its rack, or one the host gave) show top right. */
+  const WEDGE = [8, 7, 6, 5, 4, 3];                               // the height of each cell, left to right
   G.overlays.push(function drawBelly() {
     if (G.state.scene !== 'world' || !G.S || G.dlg || !G.cam) return;
-    const v = belly().v, half = v * 4, filled = Math.ceil(half - 1e-9), x = 3, base = 31; let cx = x;
+    const v = belly().v, half = v * 4, filled = Math.ceil(half - 1e-9), base = 11; let cx = 2;
     for (let k = 0; k < 6; k++) {
       const n = 5 - k; if (n >= 4 && filled <= 4) continue;       // n: which half step this cell is (0 the thin end); no green cells without green
       const h = WEDGE[k], green = n >= 4;
-      G.rect(cx, base - h - 1, 8, h + 2, C.IN); G.rect(cx + 1, base - h, 6, h, C.CR);
-      if (n < filled) { const part = n === filled - 1 ? Math.max(0.12, Math.min(1, half - n)) : 1, fh = Math.max(1, Math.round(h * part)); G.rect(cx + 1, base - fh, 6, fh, green ? C.EM : C.AM); }
-      cx += 7;
+      G.rect(cx, base - h - 1, 5, h + 2, C.IN); G.rect(cx + 1, base - h, 3, h, C.CR);
+      if (n < filled) { const part = n === filled - 1 ? Math.max(0.12, Math.min(1, half - n)) : 1, fh = Math.max(1, Math.round(h * part)); G.rect(cx + 1, base - fh, 3, fh, green ? C.EM : C.AM); }
+      cx += 4;
     }
+    /* in the top right: the backpack in the outside slot while it is on you, then what is in your hands, each new thing
+       slotting in to its left. Set the backpack down and its slot goes; the rest move out to the edge. */
+    let hx = 160 - 2 - 12;
+    const slot = id => { G.rect(hx, 2, 12, 12, C.IN); G.rect(hx + 1, 3, 10, 10, C.CR); G.ctx.drawImage(G.itemIcon(id), hx + 2, 4); hx -= 13; };
+    if (!F().packAt) slot('pack');
+    Object.keys(SMART_WORD).forEach(t => { if (hasTool(t)) slot(t); });
   });
 
   /* ---------------- the sleeping mat: where you wake ---------------- */

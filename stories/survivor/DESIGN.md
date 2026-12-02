@@ -1614,6 +1614,12 @@ file, this section wins and the older line is named.
     while there is green. The filled part is what is left of the meal and it empties from the tall end. The cell
     being used up sinks as it drains, so the bar is always moving. Built, on the player's screen and on the host's
     card.
+  - **Small, in the corners (Tom, 2026-12-02):** "Food bar can be fairly small up in the upper left corner ... and
+    maybe the item that you're holding shows up on the right side, the right corner." "Your backpack could be in
+    upper right too. Pack in the most right slot as it's perpetual for the most part unless, of course, you drop it
+    and then that slot would go away ... as things come in, they slot next to it to the left." So: the wedge is
+    small, top left. Top right is a row of small slots: the backpack on the outside while it is on you, then each
+    tool in your hands to its left. Set the backpack down and its slot goes; the rest move out to the edge. Built.
   - **BUILT so far:** the half steps on the player's bar and on the host's card, the points, every raw and cooked
     value, eating a cooked thing, opening a coconut (machete or rock), and "ready to eat" foods in the host's Items
     so he can hand them out. **NOT built yet:** the fire, the pot at work and the cooking itself, firewood and
@@ -2308,3 +2314,6 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   the fire and the cooking. Branch `tom/survivor-belly-steps`.
 - 2026-12-02: **Tom: the food bar is a wedge, tall on the left, as he drew it; the cell in use sinks as it drains.**
   Built. Branch `tom/survivor-belly-wedge`.
+- 2026-12-02: **Tom: the food bar is small in the top left corner; the backpack and what you are holding show in
+  slots in the top right, backpack outermost, new things slotting in to its left.** Built. Branch
+  `tom/survivor-hud-corners`.
