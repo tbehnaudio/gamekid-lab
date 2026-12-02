@@ -1601,6 +1601,27 @@ beautiful, with pixel icons."
    tap-the-picture-then-tap-the-map, and the player list that follows. Everything else today (tools, smart items,
    flint, food) starts with the host dropping an item, so it comes first.
 
+## The name and the emblem (Tom, 2026-12-02)
+
+- **The game is called SURVIVE.** Tom: "The game name is going to be SURVIVE."
+- **The slogan is GATHER . BUILD . ENDURE.** Tom: "Gather build endure is great."
+- **The emblem is Tom's own design**, worked out with him step by step: a wide oval with a gold rim; inside it a
+  sunset over the islands; the name on a dark pill under the oval; the slogan round the top. It is not the TV show's
+  logo and is not meant to look like it.
+- **Tom's rules for it:**
+  - The scene is clean, no speckle. One flat horizon. The sun sits on it between the hills, and its light runs
+    straight down the water. Near land sits lower and darker; far hills are paler. Keep the palms, the boat and the
+    hills.
+  - The slogan letters are all upright, thin, never touching, and follow the oval's curve exactly: every centre the
+    same distance from the rim, one equal step from each to the next, the left half the exact mirror of the right.
+    GATHER and ENDURE have six letters each; the I of BUILD is on the middle line.
+- **Where it is:** the loading cover shows the whole emblem. The title screen is only 160 dots wide and the emblem
+  with its curved slogan is 213, so there the slogan runs straight along the top with the badge under it.
+- **How it is made:** `tools/survivor_emblem.py` draws it and writes `stories/survivor/emblem.js` (the picture as
+  code, in the game's 16 colours read from `src/palette.js`). Change the tool, not the file. `--check` says whether
+  the file is up to date.
+- The folder and file names still say "survivor"; only what players see was renamed.
+
 ## Decision log
 
 - 2026-11-30: Tom laid out the concept. Concept only; nothing to build yet.
@@ -1763,6 +1784,11 @@ beautiful, with pixel icons."
   full-size study maps are in the set archive. Branch `tom/survivor-map-fix`.
 - 2026-12-01: **Tom: plants need not be native.** Invasive and other common non-native plants are allowed where they
   really grow (this replaces "only plants native to Fiji"). Leucaena stays.
+- 2026-12-02: **Tom: the game is called SURVIVE, the slogan is GATHER . BUILD . ENDURE, and it has its own emblem.**
+  On the loading cover and the title screen. See "The name and the emblem".
+- 2026-12-02: **Tom: no half-loaded screen.** "it has this loading view with little buttons and like artifacts or
+  something until everything loads in. I don't like that." Both Survivor pages now open behind a plain cover
+  (the name and a small bar) that lifts once everything is ready. `survivor.html`, `survivor_crew.html`.
 - 2026-12-02: **The morning drive.** Tools are ordinary items the host drops; key items are smart items that go home;
   idols can be stolen; pot cooks, fire lasts 8 hours, wild flint; shelter by crafting; eating score (spitballing);
   the host view is the game; areas become rooms; pinch zoom dropped for an island silhouette; three showpieces. All

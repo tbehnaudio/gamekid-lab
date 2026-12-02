@@ -1250,7 +1250,7 @@
   /* ---------------- start: borrow the island from the game page ---------------- */
   function start() {
     try { G = $('#game').contentWindow.G; } catch (e) { G = null; }
-    if (!G || !G.buildMaps || !G.ISLAND_ART) { $('#wait').innerHTML = 'The island could not be loaded.<br>Open this page from the lab’s web address (the one that starts with http), not as a file.'; return; }
+    if (!G || !G.buildMaps || !G.ISLAND_ART) { liftSplash(); $('#wait').innerHTML = 'The island could not be loaded.<br>Open this page from the lab’s web address (the one that starts with http), not as a file.'; return; }
     show($('main').getAttribute('data-show'));                    // give the game the keyboard
     maps = G.buildMaps();
     { const bi = $('#go [data-go=island]'); if (bi) bi.textContent = Big(); }
@@ -1261,7 +1261,10 @@
     $('#wait').hidden = true;
     renderPanel(); setSheet(1); resize();
     if (chan) chan.postMessage({ t: 'hello' });
+    liftSplash();
   }
+  function liftSplash() { const sp = $('#splash'); if (!sp) return; requestAnimationFrame(() => requestAnimationFrame(() => { sp.classList.add('gone'); setTimeout(() => sp.remove(), 400); })); }   // the loading cover goes once the island is on the map
+  setTimeout(liftSplash, 10000);                                  // and after ten seconds whatever happens, so an error is never hidden
   const frame = $('#game');
   let ready = false; try { ready = !!(frame.contentWindow && frame.contentWindow.G && frame.contentDocument.readyState === 'complete' && frame.contentWindow.G.boot); } catch (e) { ready = false; }
   if (ready) start(); else frame.addEventListener('load', start);

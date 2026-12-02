@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#231f45">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>Survivor: Test Island | gamekid-lab</title>
+<title>SURVIVE | gamekid-lab</title>
 <style>
   html, body { margin: 0; height: 100%; background: #231f45; overflow: hidden; }
   body { display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -26,6 +26,16 @@
 </style>
 </head>
 <body>
+<!-- A clean cover while the page loads, so nobody watches buttons and half-drawn screens pop in (Tom, 2026-12-02).
+     Its style is here in the tag, so it is the very first thing painted. It goes away once everything is ready. -->
+<div id="splash" style="position:fixed;inset:0;z-index:99;background:#2866a8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:ui-monospace,Menlo,Consolas,monospace;transition:opacity .35s">
+  <canvas id="splashart" width="213" height="148" style="width:min(88vw,426px);height:auto;image-rendering:pixelated;image-rendering:crisp-edges"></canvas>
+  <div style="width:120px;height:8px;background:#1d2b53;padding:2px"><div style="height:100%;width:40%;background:#f6c44f;animation:splash 1s steps(6) infinite alternate"></div></div>
+  <style>@keyframes splash { from { margin-left: 0 } to { margin-left: 60% } } #splash.gone { opacity: 0; pointer-events: none; }</style>
+</div>
+<script src="stories/survivor/emblem.js?v=1"></script>
+<script>/* the emblem, drawn from code onto the cover as soon as its few kilobytes arrive */
+(function () { const E = window.SURVIVOR_EMBLEM, c = document.getElementById('splashart'); if (E && c) c.getContext('2d').drawImage(E.canvas('full'), 0, 0); })();</script>
 <canvas id="screen" tabindex="0"></canvas>
 <div id="pad">
   <div class="b" id="up" data-btn="up">&#9650;</div>
@@ -69,11 +79,18 @@
 <script src="src/engine_flow.js"></script>
 <script src="src/engine_draw.js"></script>
 <script src="stories/survivor/story_hooks.js?v=5"></script>
-<script src="stories/survivor/story_screens.js?v=2"></script>
+<script src="stories/survivor/story_screens.js?v=3"></script>
 <script src="stories/survivor/moves.js"></script>
 <script src="stories/survivor/cast.js?v=2"></script>
 <script src="src/net_config.js"></script>
 <script src="src/live_records.js"></script>
 <script src="src/engine_boot.js"></script>
+<script>/* the cover lifts once the game has drawn (two frames after everything has loaded), or after 8 seconds whatever happens */
+(function () { const sp = document.getElementById('splash'); if (!sp) return; let done = false;
+  if (window.parent !== window) { sp.remove(); return; }          // inside the host page, that page has its own cover
+  const lift = () => { if (done) return; done = true; sp.classList.add('gone'); setTimeout(() => sp.remove(), 400); };
+  const soon = () => requestAnimationFrame(() => requestAnimationFrame(lift));
+  if (document.readyState === 'complete') soon(); else addEventListener('load', soon); setTimeout(lift, 8000);
+})();</script>
 </body>
 </html>
