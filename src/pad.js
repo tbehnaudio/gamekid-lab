@@ -136,6 +136,15 @@
     '.gk-stick u{width:76%;height:76%;margin:-38% 0 0 -38%;border:2px dashed #2b2b33}',
     '.gk-stick i{width:36%;height:36%;margin:-18% 0 0 -18%;background:#f4f7e4;border:2px solid #2b2b33}',
     '.gk-stick.on u{opacity:.45}.gk-stick.on i{opacity:.45}',
+    /* the power LED: a small red bulb set into a hole in the plastic, on the case above the display (at its left end). Steady. It is lit on every story page; the story menu
+       page has no console, so no LED there. Same light and shade as the buttons: highlight up and left, dark lip, a soft shadow on the plastic. */
+    '#gk-led{position:fixed;z-index:6;width:18px;height:18px;transform:translate(-50%,-50%);pointer-events:none;border-radius:50%;box-sizing:border-box;' +
+      'background:radial-gradient(circle at 34% 28%,#74892e 0,#586d22 60%,#4a5c1c 100%);border:2px solid #1a1a1e;box-shadow:inset 0 2px 2px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.3),0 2px 2px rgba(60,80,0,.35),0 0 7px 1px rgba(255,64,50,.3)}',
+    '#gk-led::before{content:"";position:absolute;left:2px;top:2px;right:2px;bottom:2px;border-radius:50%;box-sizing:border-box;border:1px solid rgba(60,8,4,.7);' +
+      'background:radial-gradient(circle at 34% 28%,#ffc2b8 0,#ff5a4a 26%,#d92c22 58%,#8e1710 100%);box-shadow:0 0 3px 1px rgba(255,64,50,.5),inset 0 -2px 0 rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.4)}',
+    '#gk-led::after{content:"";position:absolute;left:4px;top:3px;width:4px;height:2px;border-radius:50%;background:rgba(255,255,255,.8);transform:rotate(-30deg)}',
+    'html.gk-led-off #gk-led::before{background:radial-gradient(circle at 34% 28%,#8a5a58 0,#6a2f2b 60%,#4a1c19 100%);box-shadow:inset 0 -2px 0 rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.18)}',
+    'html.gk-led-off #gk-led::after{opacity:.25}',
     /* the roll strips between two neighbouring buttons (A and B on every page; all four pairs on a FOUR page). A thumb on a strip has both buttons. They are there but NOT DRAWN:
        what shows the roll is the second cap sinking, exactly as if it had been pressed. */
     '.gk-roll{border-radius:999px;background:transparent;transform-origin:50% 50%}',
@@ -254,8 +263,17 @@
     inside.querySelectorAll('.gk-well').forEach(el => solid.push(box(el, true)));
     const cap = document.getElementById('gk-cap'); if (cap) Array.prototype.forEach.call(cap.children, c => { const b = box(c); if (b.w) solid.push(b); });
     if (layRolls) layRolls();
+    if (typeof ledPlace === 'function') ledPlace();
     bits.forEach(el => { el.style.visibility = ''; const me = box(el, !el.classList.contains('gk-board')); const off = me.x < 0 || me.y < 0 || me.x + me.w > W || me.y + me.h > H; if (off || solid.some(o => touch(me, o))) el.style.visibility = 'hidden'; else solid.push(me); });
   }
+  const led = document.createElement('i'); led.id = 'gk-led'; document.body.appendChild(led);
+  function ledPlace() {                                // on the case above the display, in the band between the top of the page and the display's frame; beside the display if there is no band
+    const r = cv.getBoundingClientRect(), D = 18, edge = 9, top0 = typeof safeTop === 'function' ? safeTop() : 0, band = r.top - edge - top0;
+    let x = r.left + D / 2 + 6, y = top0 + band / 2, ok = band >= D - 2;
+    if (!ok && r.left >= edge + D + 6) { x = r.left - edge - D / 2 - 3; y = r.top + D / 2 + 4; ok = true; }
+    led.style.display = ok ? '' : 'none'; led.style.left = Math.round(x) + 'px'; led.style.top = Math.round(y) + 'px';
+  }
+  addEventListener('resize', ledPlace); addEventListener('orientationchange', () => setTimeout(ledPlace, 80)); addEventListener('load', ledPlace);
   addEventListener('resize', layout);                 // runs after core.js has sized the screen, so this wins
   addEventListener('orientationchange', () => setTimeout(layout, 60));
   addEventListener('load', layout);
