@@ -512,7 +512,7 @@
     const g = { isTrip: true, list, phase: 'called', t: 0, snap, home, name, inland, landing: L ? L.name : null, how: L ? L.how : 'beach', from: mid(0), to: la && inland ? [la.x, la.y] : mid(1), end: mid(1), who: label || tribeLabel(who), many: who.length > 1, event: opt && opt.event || null };
     g.groups = groupsOf(list); g.many = g.who === 'Everyone' || who.length > 1;
     trips.push(g);
-    if (!snap) { boardFree = false; fitJourney(); }                 // the whole journey in view while they travel
+    if (!snap) { boardFree = false; follow = null; if (tripView() === 'board') fitJourney(); }   // filmed (cineCam), or the whole journey in view as a board
     renderPanel(); say(g.who + isAre(g) + (snap ? ' snapped to ' : ' called to the boat for ') + (home ? 'home' : name) + (L && !snap && inland ? ', by ' + L.name : '') + '.');
     return g;
   }
@@ -780,7 +780,29 @@
      then zoom in at the spot to where everybody is"). While a cinematic trip is under way the host's map shows the whole set
      and nothing on it but each tribe's group: a marker while they walk to the boat, a boat in their colour at sea, and where
      they are going. When they are there, the map zooms in on them. A finger on the map ends the board view for that trip. */
-  const riskOn = () => !boardFree && trips.some(g => !g.snap && travelling(g)) && !document.body.classList.contains('menu') && mode === 'island';
+  const tripView = () => crew.tripView === 'board' ? 'board' : 'film';   // set in Settings, before Begin (Tom, 2026-12-03: "Maybe that can be a setting ... when setting up the game")
+  const riskOn = () => tripView() === 'board' && !boardFree && trips.some(g => !g.snap && travelling(g)) && !document.body.classList.contains('menu') && mode === 'island';   // the board view rests: a trip is now filmed (cineCam)
+  /* THE TRIP, FILMED (Tom, 2026-12-03: "just try like a little more cinematic with the nice boat design"). While a cinematic trip is
+     under way the host's map is a camera on it: it frames every group (walking down, in its boat at sea, stepping out) close
+     enough that the real boats show, with the tribe and the pilot in them. If the groups are too far apart for that, it follows
+     the first group's boat. It glides; a finger on the map gives the map back to him for the rest of the trip. */
+  const cineOn = () => tripView() === 'film' && !boardFree && trips.some(g => !g.snap && travelling(g)) && !document.body.classList.contains('menu') && mode === 'island';
+  function cineCam() {
+    if (pts.size) { boardFree = true; return; }
+    const spots = []; trips.forEach(g => { if (g.snap || !travelling(g)) return; g.groups.forEach(q => { let at = null;
+      if (g.phase === 'boat' && q.route) at = along(q.route, Math.min(1, g.t / RIDE));
+      else if (g.phase === 'board' && q.dock) at = [q.dock.x, q.dock.y];
+      else { const ps = q.list.map(o => o.p).filter(p => !p.away && p.seen); if (ps.length) at = [ps.reduce((a, p) => a + p.x, 0) / ps.length, ps.reduce((a, p) => a + p.y, 0) / ps.length]; }
+      if (at) spots.push(at); }); });
+    docks.forEach(d => spots.push(d.at));
+    if (!spots.length) return;
+    const pn = $('#panel'), c0 = cv.getBoundingClientRect(), pr = pn && !document.body.classList.contains('shut') ? pn.getBoundingClientRect() : null, seen = pr && pr.top > c0.top + 80 && pr.top < c0.bottom ? pr.top - c0.top : H;
+    const x0 = Math.min(...spots.map(q => q[0])), x1 = Math.max(...spots.map(q => q[0])), y0 = Math.min(...spots.map(q => q[1])), y1 = Math.max(...spots.map(q => q[1]));
+    let cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, ts = Math.min(1, (W - 120) / ((x1 - x0 + 1) * T), (seen - 140) / ((y1 - y0 + 1) * T));
+    if (ts < 0.36) { cx = spots[0][0]; cy = spots[0][1]; ts = 0.55; }                  // too far apart to see the boats: stay with the first group
+    const tx = W / 2 - (cx + 0.5) * T * ts, ty = seen / 2 - (cy + 0.5) * T * ts, k = 0.06;
+    fly = null; follow = null; view.s += (ts - view.s) * k; view.x += (W / 2 - (cx + 0.5) * T * view.s - view.x) * k * 2; view.y += (seen / 2 - (cy + 0.5) * T * view.s - view.y) * k * 2;
+  }
   function zoomToParty(g) {
     const pts2 = g.list.map(o => o.to), x0 = Math.min(...pts2.map(q => q.x)), x1 = Math.max(...pts2.map(q => q.x)), y0 = Math.min(...pts2.map(q => q.y)), y1 = Math.max(...pts2.map(q => q.y));
     if (x1 - x0 > 300 || y1 - y0 > 300) { const c = g.groups && g.groups.length ? g.groups[0].end : g.end; return flyTo((c[0] + 0.5) * T, (c[1] + 0.5) * T, 6 / T); }   // gone to places far apart (home to each camp): the first group, close up
@@ -823,8 +845,8 @@
   const BOAT_MIN = 54;
   const styleIn = p => p.host ? G.STYLES.host : (p.real && !p.pack ? p.bare : p.style);
   function drawLongboat(at, ps, seats, col, dir, moving, offX) {
-    if (!G.longboatPic) return null;
-    const pic = G.longboatPic(ps.map(styleIn), seats, dir, col), k = Math.max(Math.max(T * view.s, 18) / 16, BOAT_MIN / pic.width),   // the people in it the size of people on the map
+    if (!G.longboatPic || (farOut && !riskOn())) return null;       // far out the boats are not drawn (Tom, 2026-12-03: "when you zoom out when the boats are there ... they're so big. They should probably just not render"); a boat under way is its piece instead (drawBoats)
+    const pic = G.longboatPic(ps.map(styleIn), seats, dir, col), k = Math.max(T * view.s, 18) / 16,   // the people in it the size of people on the map
       w = pic.width * k, h = pic.height * k;
     const x = view.x + (at[0] + 0.5) * T * view.s + (offX || 0), y = view.y + (at[1] + 0.5) * T * view.s + (((tick >> 4) & 1) ? Math.round(k * 0.5) : 0);
     const tall = dir === 'up' || dir === 'down', top = tall ? y - h / 2 : y - h * 0.7, d = Math.max(1, Math.round(k / 2));
@@ -842,7 +864,10 @@
   function drawBoats(X, Y) {                                    // every boat out now: waiting at the shore, crossing, or emptying at the landing
     trips.forEach(g => { if (g.snap) return; g.groups.forEach(q => {
       const ps = q.list.map(o => o.p).filter(p => !p.real);
-      if ((g.phase === 'called' || g.phase === 'board') && q.dock) { q.dir = q.dir || (q.muster ? dir4(q.dock.x - q.muster.x, q.dock.y - q.muster.y) : 'right'); /* waiting at the shore, bow out to sea */ drawLongboat([q.dock.x, q.dock.y], ps.filter(p => p.away), q.list.length, q.col, q.dir, false); }
+      if ((g.phase === 'called' || g.phase === 'board') && q.dock) { q.dir = q.dir || (q.muster ? dir4(q.muster.x - q.dock.x, q.muster.y - q.dock.y) : 'right'); /* waiting at the shore, bow to the sand; it turns round as it sets off */ drawLongboat([q.dock.x, q.dock.y], ps.filter(p => p.away), q.list.length, q.col, q.dir, false); }
+      else if (g.phase === 'boat' && q.route && farOut) { const at = along(q.route, Math.min(1, g.t / RIDE)), x = view.x + (at[0] + 0.5) * T * view.s, y = view.y + (at[1] + 0.5) * T * view.s;   /* far out, a boat under way is its piece, as on the board */
+        ctx.fillStyle = q.col == null ? q.color : pinCol(q.col); ctx.beginPath(); ctx.arc(x, y, 9, 0, 6.3); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(x - 5, y + 1); ctx.lineTo(x + 5, y + 1); ctx.lineTo(x + 3, y + 4); ctx.lineTo(x - 3, y + 4); ctx.closePath(); ctx.fill(); ctx.fillRect(x - 0.5, y - 5, 1.5, 5); }
       else if (g.phase === 'boat' && q.route) { const f = Math.min(1, g.t / RIDE); q.dir = heading(q.route, f, q.dir); drawLongboat(along(q.route, f), q.list.map(o => o.p), q.list.length, q.col, q.dir || 'right', true); }
     }); });
     docks.forEach(d => drawLongboat(d.at, d.list.filter(p => p.away && p.outAt), d.seats, d.col, d.dir, false));
@@ -1339,7 +1364,7 @@
     if (!(tick % 30)) { scoreTick(); if (tab === 'cast' && crew.season && crew.season.begun) { const src = scoreSources(); crew.season.tribes.forEach((tr, ti) => { const m = src.filter(q => q.tribe === tr), a = document.querySelector('#tab-cast [data-tot="' + ti + '"]'), b = document.querySelector('#tab-cast [data-rate="' + ti + '"]'); if (a) a.textContent = nice(m.reduce((x, q) => x + q.v, 0)); if (b) b.textContent = '+' + m.reduce((x, q) => x + q.rate, 0) + '/h'; }); }   // the score updates where it stands; the list is not redrawn (Tom: Tribes was "jumping")
  if (tab === 'score' && !document.body.classList.contains('shut') && !(tick % 120) && !panelTouch) renderScore(); }   // fresh every 2 s, never under a finger
     if (!(tick % 30)) { const pill = $('#live'), on = live(), you2 = person('YOU'); pill.className = 'pill' + (on ? ' on' : ''); pill.textContent = on ? 'Game live' : 'Game not started'; const dot = $('#dot'); dot.className = on ? 'on' : ''; dot.title = pill.textContent; if (((tab === 'cast' && inRoom() && scoreOpen != null) || (tab === 'live' && (rec || gath || trips.length))) && !(tick % 60) && !panelTouch && !(document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))) renderPanel(); }
-    const risk = riskOn();
+    const risk = riskOn(); if (cineOn()) cineCam();
     if (fly) { fly.t += 1 / 20; const k = Math.min(1, fly.t), e = 1 - Math.pow(1 - k, 3); ['s', 'x', 'y'].forEach(a => { view[a] = fly.from[a] + (fly.to[a] - fly.from[a]) * e; }); if (k >= 1) { fly = null; clamp(); } }
     if (follow) { const p = person(follow); if (p && p.seen) { view.x += (W / 2 - (p.px + 8) * view.s - view.x) * 0.15; view.y += (H / 2 - (p.py + 8) * view.s - view.y) * 0.15; } }
     const s = view.s, X = wx => Math.round(view.x + wx * s), Y = wy => Math.round(view.y + wy * s);
@@ -2066,7 +2091,7 @@
   }
   function stepOpening() {
     const o = opening; if (!o) return; o.t++;
-    if (pts.size && o.t > 5) return finishOpening();
+    /* no skipping it (Tom, 2026-12-03: "I don't think that anyone should be able to tap to skip it. If it's firing, it's firing") */
     if (o.phase === 'sail') {                                      // the boats race in
       const k = Math.min(1, o.t / OPEN_SAIL), e = 1 - Math.pow(1 - k, 2);
       o.boats.forEach(b => { b.at = [b.from[0] + (b.dock.x - b.from[0]) * e, b.from[1] + (b.dock.y - b.from[1]) * e]; });
@@ -2093,7 +2118,7 @@
     if (o.real || hostStepIn(o.gap, o.gap)) { roamTo = null; dropHost(); if (roamer && (roamer.x !== o.gap.x || roamer.y !== o.gap.y) && HG && HG.ISLAND) HG.ISLAND.go({ x: o.gap.x, y: o.gap.y }, false); }   // his own body stands at the gap
     else { if (!o.host) { dropHost(); const h = { who: 'HOST', host: true, style: G.STYLES.host, map: 'world', x: o.gap.x, y: o.gap.y, dir: 'down', seen: true, hold: true, trail: [], has: [] }; people.push(h); o.host = h; }
     o.host.route = null; o.host.then = null; o.host.x = o.gap.x; o.host.y = o.gap.y; o.host.dir = dir4(o.sea[0], o.sea[1]); snap(o.host); }
-    o.boats.forEach(b => { moored[b.list[0].cast.tribe] = { x: b.dock.x, y: b.dock.y, dir: { right: 'left', left: 'right', up: 'down', down: 'up' }[b.dir], col: b.col }; });   // the boats wait at the beach, turned round
+    o.boats.forEach(b => { moored[b.list[0].cast.tribe] = { x: b.dock.x, y: b.dock.y, dir: b.dir, col: b.col }; });   // the boats wait at the beach as they came in, bow to the sand; they turn round only once everyone is back aboard and they set off (Tom, 2026-12-03)
     const list = o.cast.map(p => ({ p, to: { x: p.x, y: p.y } })), c = [o.centre.x, o.centre.y];
     const g = { isTrip: true, list, phase: 'there', t: 0, snap: false, home: false, name: 'the marooning', inland: false, landing: 'Monuriki east beach', how: 'beach', from: c, to: c, end: c, who: 'Everyone', many: true, event: null, opening: true };
     g.groups = groupsOf(list); trips = trips.filter(x => !x.opening); trips.push(g);
@@ -2247,6 +2272,11 @@
     el.appendChild(sc);
     /* 3. the games, here too ("adding games should be part of the season tab") */
     if (GMS) { const g = make('div'); renderGames(g, '3. Games'); el.appendChild(g); }
+    /* 4. how a trip shows on his map (Tom, 2026-12-03: "just try like a little more cinematic with the nice boat design"; "Maybe that
+       can be a setting on the game settings ... when setting up the game") */
+    el.appendChild(make('h2', '', '4. Trips on your map'));
+    const tv = make('div', 'card'); tv.appendChild(segOf([['film', 'Filmed up close'], ['board', 'Pieces on a board']], tripView, v => { crew.tripView = v; save(); renderPanel(); }));
+    tv.appendChild(make('p', 'hint', tripView() === 'film' ? 'The map follows the boats, close enough to see who is aboard.' : 'The whole journey, each tribe a piece in its colour (like Risk).')); el.appendChild(tv);
     el.appendChild(make('p', 'hint', 'The cast and the tribes are on the Players tab.'));
     const go = make('button', 'btn', 'Begin the season'); go.type = 'button'; go.id = 'begin'; go.style.cssText = 'margin-top:18px;width:100%;min-height:52px;font-size:17px'; go.addEventListener('click', begin); el.appendChild(go);
     resetButton(el);
