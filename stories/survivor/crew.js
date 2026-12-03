@@ -995,9 +995,9 @@
      land. Everything is at hand and nothing runs by itself. The loose plan of what happens when lives in Settings. */
   let evSel = null, evStage = null, evWho = 'all';
   /* ONE ICON A THING (Tom, 2026-12-03: "Can we try to use the icons that are the same whenever we can?"): the same picture wherever the thing shows */
-  const IC = { mail: '🌴✉', challenge: '🏆', tribal: '🔥', camp: '🏕️', move: '⛵', items: '🛒', message: '💬', call: '📞', conf: '🎤', say: '📣', swap: '🔀', merge: '🤝' };
-  const EVLIST = [['challenge', IC.challenge, 'Challenge'], ['tribal', IC.tribal, 'Tribal Council'], ['mail', IC.mail, 'Tree mail'], ['swap', IC.swap, 'Swap'], ['merge', IC.merge, 'Merge']];
-  const EVSTAGES = { challenge: [['in', 'Bring them in'], ['play', 'Play'], ['result', 'Result'], ['home', 'Send home']], tribal: [['in', 'Bring them in'], ['talk', 'Talk'], ['vote', 'Vote'], ['read', 'Read the votes'], ['home', 'Send home']], mail: [['do', 'Tree mail']], swap: [['do', 'Swap the tribes']], merge: [['do', 'Merge']] };
+  const IC = { opening: '🎬', mail: '🌴✉', challenge: '🏆', tribal: '🔥', camp: '🏕️', move: '⛵', items: '🛒', message: '💬', call: '📞', conf: '🎤', say: '📣', swap: '🔀', merge: '🤝' };
+  const EVLIST = [['opening', IC.opening, 'The opening'], ['challenge', IC.challenge, 'Challenge'], ['tribal', IC.tribal, 'Tribal Council'], ['mail', IC.mail, 'Tree mail'], ['swap', IC.swap, 'Swap'], ['merge', IC.merge, 'Merge']];
+  const EVSTAGES = { opening: [['do', 'Play the opening']], challenge: [['in', 'Bring them in'], ['play', 'Play'], ['result', 'Result'], ['home', 'Send home']], tribal: [['in', 'Bring them in'], ['talk', 'Talk'], ['vote', 'Vote'], ['read', 'Read the votes'], ['home', 'Send home']], mail: [['do', 'Tree mail']], swap: [['do', 'Swap the tribes']], merge: [['do', 'Merge']] };
   const evState = {};                                            // what happened in an event this time round (who won)
   /* WHICH CHALLENGE AREA (Tom, 2026-12-03: "Aren't there multiple challenge areas? ... how do you change like where which one") */
   let evArea = null;
@@ -1063,6 +1063,10 @@
       c3.appendChild(make('p', 'hint', 'One letter to every tribe. For one tribe only, use ' + IC.mail + ' on its head in Tribes.'));
       c3.appendChild(writeLine('mailall', 'Tree mail for everyone', t => { logTalk('mail', 'Everyone', t); renderPanel(); }));
       (S.talk || []).filter(e => e.kind === 'mail' && e.to === 'Everyone').slice(0, 3).forEach(e => c3.appendChild(talkRow(e)));
+    }
+    else if (K === 'opening') {                                  /* THE OPENING IS AN EVENT (Tom, 2026-12-03: "make the game intro an event that you can fire whenever ... if the game is first starting, obviously you press the start button and it begins ... but the intro doesn't actually fire until you press the event"; "imagine just firing it off randomly just for fun ... it's inconsequential, it's just flavor"). Everyone is boated in to the marooning beach (Settings, 4), and stands there as one group to send on. */
+      c3.appendChild(make('p', 'hint', 'Everyone rides in by boat to ' + esc(crew.maroon === 'yadua' ? 'Yadua\'s sand triangle' : 'Monuriki\'s sand point') + ' and lines up in an arc, and you walk in. Then send them on from Tribes. It stops any boat trips under way. Change the beach in Settings, 4.'));
+      big('🎬 Play the opening', '', () => { endGather(); if (opening) finishOpening(); trips = []; docks = []; moored = {}; dropHost(); if (beginOpening()) { save(); say('Here come the boats.'); } else say('Nobody to bring in.'); renderPanel(); }, 'evopening');
     }
     else if (K === 'merge') { c3.appendChild(make('p', 'hint', 'Joining the tribes into one is not built yet. This plays the title for everyone.')); big('🤝 Drop your buffs', 'quiet', () => { hostCmd({ cmd: 'cut', title: 'THE MERGE', sub: 'DROP YOUR BUFFS' }); }, 'evmerge'); }
     framed(c1, 'ev:list'); framed(c2, 'ev:st:' + K); framed(c3, 'ev:c:' + K + ':' + evStage, { foot: foot.children.length ? foot : null });
@@ -2061,12 +2065,12 @@
      boats ... literally only a few seconds coming in on the boats and then they would be a little bit of walking as a group on
      the beach and then kind of lining up around a circle and then having the host come walking into frame ... a quick little
      animation kind of cute and then that would be how the season starts"; "you wouldn't see them walking into the boat you would
-     just see them starting in the boat"). Begin plays it on the marooning beach, Monuriki's east sand point (DESIGN.md, "Where a
+     just see them starting in the boat"). The Events tab's "The opening" plays it (Begin no longer does: Tom, 2026-12-03) on the marooning beach, Monuriki's east sand point (DESIGN.md, "Where a
      season begins"): one boat a tribe races in, they step out one by one, walk up the sand and stand in a ring with a gap on the
      land side, and the host walks in through the gap. Then they stand there as one group (a trip that is there), and the host
      sends them to camp with Move (or the group's 🏕️), back into the boats waiting at the beach. A finger on the map skips it. */
   let opening = null, moored = {};                                  // moored: a tribe's boat left at the beach after the opening, { x, y, dir, col }
-  const OPEN_SAIL = 130, OPEN_IN = 22, FILM1 = 170, FILM2 = 150;                              // ticks the boats take to come in; tiles out to sea they start
+  const OPEN_SAIL = 160, OPEN_IN = 22, FILM1 = 210, FILM2 = 185;   // a little longer (Tom, 2026-12-03: "the cinematic boat ride was really good. Can it last a tiny bit longer?")                              // ticks the boats take to come in; tiles out to sea they start
   const dropHost = () => { const h = people.findIndex(p => p.host && !p.roam); if (h >= 0) people.splice(h, 1); };
   const lookAt = (a, b) => Math.abs(b.x - a.x) >= Math.abs(b.y - a.y) ? (b.x >= a.x ? 'right' : 'left') : (b.y >= a.y ? 'down' : 'up');
   function beginOpening() {
@@ -2159,7 +2163,6 @@
     /* on a phone the panel drops out of the way: the map is the news */
     setupPeople(); sendJoin(); fillMe(); follow = null; if (sheetOn()) { setSheet(0); resize(); } setMode('island'); const ps = people.filter(p => p.seen || p.home), xs = ps.map(p => (p.home || p).x), ys = ps.map(p => (p.home || p).y);
     trips = []; docks = []; moored = {}; opening = null; dropHost();
-    if (beginOpening()) { save(); say('Day 1. Here come the boats.'); return; }
     flyTo((Math.min(...xs) + Math.max(...xs)) / 2 * T, (Math.min(...ys) + Math.max(...ys)) / 2 * T, Math.min(W / ((Math.max(...xs) - Math.min(...xs) + 220) * T), H / ((Math.max(...ys) - Math.min(...ys) + 220) * T)));
     save(); say('The season has begun. ' + S.cast.length + ' players are at their camps.');
   }
@@ -2304,7 +2307,7 @@
        season begins") */
     el.appendChild(make('h2', '', '4. The marooning'));
     const mb = make('div', 'card'); mb.appendChild(segOf([['monuriki-east', 'Monuriki sand point'], ['yadua', 'Yadua sand triangle']], () => crew.maroon || 'monuriki-east', v => { crew.maroon = v; save(); renderPanel(); }));
-    mb.appendChild(make('p', 'hint', 'The beach the boats bring everyone to on Day 1.')); el.appendChild(mb);
+    mb.appendChild(make('p', 'hint', 'The beach the boats bring everyone to when you play The opening, in Events.')); el.appendChild(mb);
     el.appendChild(make('p', 'hint', 'The cast and the tribes are on the Players tab.'));
     const go = make('button', 'btn', 'Begin the season'); go.type = 'button'; go.id = 'begin'; go.style.cssText = 'margin-top:18px;width:100%;min-height:52px;font-size:17px'; go.addEventListener('click', begin); el.appendChild(go);
     resetButton(el);
