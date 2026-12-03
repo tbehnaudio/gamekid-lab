@@ -969,32 +969,47 @@
      is because it's going to be tiny ... figure out a clever way"). Tree mail: a column a tribe, its days in it; tap a day and the
      letter opens wide across the panel to read. A letter to everyone is in every tribe's column. Confessionals: kept for when
      players can make them. */
+  /* ONE LAYOUT FOR ALL OF TALK (Tom, 2026-12-03: "tree mail would be by tribe ... confessionals that would be by player ... And then
+     there should also be messages by player too"; "what if the tribe columns were the same, where they were all there, but tapping
+     that button for tree mail confessionals or messages just sorted it by tribe so that you can still see the players sorted in
+     their tribe?"). The tribe columns always stay. Tree mail: each column lists the days that tribe got mail. Confessionals and
+     Messages: each column lists that tribe's players. Tap a day or a player: it opens wide to read, by day. */
   let talkOnly = 'mail', readMail = null;
   const seasonDay = t => { const S = crew.season, all = (S.talk || []).map(e => e.t), t0 = S.begunAt || (all.length ? Math.min(...all) : t), d0 = new Date(t0); d0.setHours(0, 0, 0, 0); return Math.floor((t - d0.getTime()) / 864e5) + 1; };
+  const TALKSHOW = [['mail', IC.mail, 'Tree mail'], ['conf', IC.conf, 'Confessionals'], ['dm', IC.message, 'Messages']];
+  const ofPlayer = (kind, who) => (crew.season.talk || []).filter(e => e.kind === kind && (e.to === who || e.from === who) && e.text);
   function renderTalk(el) {
     const S = crew.season, all = S.talk || []; el.classList.add('colmode');
-    if (readMail) {                                             // a letter, wide, to read
-      const tr = S.tribes[readMail.ti], list = all.filter(e => e.kind === 'mail' && (e.to === tr.name || e.to === 'Everyone') && seasonDay(e.t) === readMail.day).reverse();
-      const f = make('div', 'c3 wide c3det mailread'); f.appendChild(make('div', 'ch', IC.mail + ' ' + esc(tr.name) + ' · Day ' + readMail.day));
-      if (!list.length) f.appendChild(make('p', 'hint', 'No tree mail that day.'));
-      list.forEach(e => f.appendChild(make('div', 'letter', '<p>' + esc(e.text) + '</p><small>' + (e.to === 'Everyone' ? 'To every tribe' : 'To ' + esc(tr.name)) + ' · ' + new Date(e.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '</small>')));
+    if (readMail) {                                             // open wide to read
+      const R = readMail, f = make('div', 'c3 wide c3det mailread'); let list, head;
+      if (R.kind === 'mail') { const tr = S.tribes[R.ti]; head = IC.mail + ' ' + tr.name + ' · Day ' + R.day; list = all.filter(e => e.kind === 'mail' && (e.to === tr.name || e.to === 'Everyone') && seasonDay(e.t) === R.day); }
+      else { head = (R.kind === 'conf' ? IC.conf : IC.message) + ' ' + R.who; list = ofPlayer(R.kind, R.who); }
+      f.appendChild(make('div', 'ch', esc(head)));
+      list = list.slice().sort((a, b) => a.t - b.t);
+      if (!list.length) f.appendChild(make('p', 'hint', R.kind === 'conf' ? 'No confessionals yet.' : R.kind === 'dm' ? 'No messages yet. Write to them from their card in Tribes.' : 'No tree mail that day.'));
+      let day = null;
+      list.forEach(e => { const d = seasonDay(e.t); if (R.kind !== 'mail' && d !== day) { day = d; f.appendChild(make('div', 'sub', 'Day ' + d)); }
+        const from = e.from ? e.from : 'You (host)', tm = new Date(e.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        f.appendChild(make('div', 'letter' + (R.kind === 'dm' && !e.from ? ' mine' : ''), '<p>' + esc(e.text) + '</p><small>' + (R.kind === 'mail' ? (e.to === 'Everyone' ? 'To every tribe' : 'To ' + esc(e.to)) : esc(from)) + ' · ' + tm + '</small>')); });
       framed(f, 'talk:read', { acts: [['\u2715', () => { readMail = null; renderPanel(); }, false, 'mailx']] }); el.appendChild(f); return;
     }
-    const top = make('div', 'seg talkshow'); [['mail', IC.mail + ' Tree mail'], ['conf', IC.conf + ' Confessionals']].forEach(([k, n]) => { const b = make('button', talkOnly === k ? 'on' : '', n); b.type = 'button'; b.setAttribute('data-talk', k); b.addEventListener('click', () => { talkOnly = k; renderPanel(); }); top.appendChild(b); }); el.appendChild(top);
-    if (talkOnly === 'conf') { const c = make('div', 'c3 wide'); c.appendChild(make('div', 'ch', IC.conf + ' Confessionals')); const L = all.filter(e => e.kind === 'conf' && e.text);
-      if (!L.length) c.appendChild(make('p', 'hint', 'None yet. Players will make them from their backpack: typed, or a clip of their avatar on a rock.'));
-      L.forEach(e => c.appendChild(talkRow(e))); framed(c, 'talk:conf'); const g = make('div', 'thirds'); g.style.gridTemplateColumns = '1fr'; g.appendChild(c); el.appendChild(g); return; }
+    const top = make('div', 'seg talkshow'); TALKSHOW.forEach(([k, ic, n]) => { const b = make('button', talkOnly === k ? 'on' : '', ic + ' ' + n); b.type = 'button'; b.setAttribute('data-talk', k); b.addEventListener('click', () => { talkOnly = k; renderPanel(); }); top.appendChild(b); }); el.appendChild(top);
     const grid = make('div', 'thirds talkcols'); grid.style.gridTemplateColumns = 'repeat(' + S.tribes.length + ', minmax(0, 1fr))';
     S.tribes.forEach((tr, ti) => {
       const c = make('div', 'c3'), h = make('div', 'ch'); h.appendChild(dot(tr.color)); h.appendChild(document.createTextNode(' ' + tr.name)); c.appendChild(h);
-      const days = {}; all.filter(e => e.kind === 'mail' && (e.to === tr.name || e.to === 'Everyone')).forEach(e => { const d = seasonDay(e.t); days[d] = (days[d] || 0) + 1; });
-      const ks = Object.keys(days).map(Number).sort((a, b) => b - a);
-      if (!ks.length) c.appendChild(make('p', 'hint', 'No tree mail yet.'));
-      ks.forEach(d => { const b = make('button', 'c3b dayb', '<b>Day ' + d + '</b> <small>' + (days[d] > 1 ? days[d] + ' letters' : '') + '</small>'); b.type = 'button'; b.setAttribute('data-day', ti + ':' + d); b.addEventListener('click', () => { readMail = { ti, day: d }; renderPanel(); }); c.appendChild(b); });
-      framed(c, 'talk:mail:' + ti); grid.appendChild(c);
+      if (talkOnly === 'mail') {
+        const days = {}; all.filter(e => e.kind === 'mail' && (e.to === tr.name || e.to === 'Everyone')).forEach(e => { const d = seasonDay(e.t); days[d] = (days[d] || 0) + 1; });
+        const ks = Object.keys(days).map(Number).sort((a, b) => b - a);
+        if (!ks.length) c.appendChild(make('p', 'hint', 'No tree mail yet.'));
+        ks.forEach(d => { const b = make('button', 'c3b dayb', '<b>Day ' + d + '</b> <small>' + (days[d] > 1 ? days[d] + ' letters' : '') + '</small>'); b.type = 'button'; b.setAttribute('data-day', ti + ':' + d); b.addEventListener('click', () => { readMail = { kind: 'mail', ti, day: d }; renderPanel(); }); c.appendChild(b); });
+      } else people.filter(p => p.cast && p.cast.tribe === ti).forEach(p => {
+        const n = ofPlayer(talkOnly, p.who).length, b = make('button', 'c3b dayb' + (n ? '' : ' none')); b.type = 'button'; b.setAttribute('data-who', p.who); b.appendChild(face(p)); b.appendChild(make('span', 'grow', esc(p.who))); if (n) b.appendChild(make('small', 'cnt', String(n)));
+        b.addEventListener('click', () => { readMail = { kind: talkOnly, who: p.who }; renderPanel(); }); c.appendChild(b); });
+      framed(c, 'talk:' + talkOnly + ':' + ti); grid.appendChild(c);
     });
     el.appendChild(grid);
   }
+
 
 
   /* ---------------- pictures ---------------- */
