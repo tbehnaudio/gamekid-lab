@@ -364,6 +364,16 @@
   .movecols .oneb { margin-left: 8px; min-height: 26px !important; font-size: 11.5px; }
   .movecols .isleb.open { background: #f2f2f7; font-weight: 700; } .movecols .placeb { margin-left: 8px; min-height: 26px !important; font-size: 11.5px; } .movecols .subb { margin-left: 6px; }
   .fromto { display: flex; flex-direction: column; gap: 2px; border: 1px solid #c9c9d2; border-radius: 6px; padding: 4px 6px; } .fromto .ft { display: flex; flex-direction: column; } .fromto small { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--soft); } .fromto b { font-size: 13.5px; display: flex; align-items: center; flex-wrap: wrap; gap: 3px; }
+  .tcol h2 .tscore { margin-left: auto; text-transform: none; letter-spacing: 0; color: #1c1c1e; font-size: 13px; } .tcol h2 .tscore em { font-style: normal; font-weight: 500; font-size: 10px; color: var(--soft); }
+  .tcol .sfh { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--soft); margin: 6px 2px 1px; } .tcol .srow { padding: 2px 3px; font-size: 12px; } .tcol .sf { display: grid; grid-template-columns: 1fr auto; gap: 0 4px; padding: 2px 3px; font-size: 11px; border-bottom: 1px solid #f0f0f3; } .tcol .sf small { grid-column: 1 / 3; color: #8e8e93; font-size: 10px; } .tcol .sf b { color: #1a7f37; }
+  /* Events */
+  .evcols { grid-template-columns: 1.15fr 0.9fr 1.3fr; }
+  .evcols .evb { flex-direction: column; align-items: flex-start; gap: 0; } .evcols .evb .et { font-size: 10px; color: var(--soft); font-weight: 600; } .evcols .evb.on .et { color: #d1d1d6; }
+  .evcols .stb .sn { display: inline-flex; width: 15px; height: 15px; border-radius: 50%; background: #e3e3e8; color: #3a3a3c; font-size: 10px; font-weight: 700; align-items: center; justify-content: center; flex: none; } .evcols .stb.on .sn { background: #fff; color: #1c1c1e; }
+  .evcols .sub { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--soft); margin: 4px 2px 0; }
+  .evcols .c3det .seg { flex-wrap: wrap; } .evcols .c3det .seg button { min-height: 28px; font-size: 12px; padding: 0 6px; } .evcols .c3det .list .item { padding: 3px 4px; } .evcols .c3det .row { flex-wrap: wrap; gap: 3px; } .evcols .sayline { min-width: 0; width: 100%; }
+  #panel .tab.colmode .frame > .cbody > * { flex-shrink: 0; }   /* a long list scrolls; its rows never squash */
+  .evcols .c3det .list .item canvas { width: 64px !important; height: auto !important; }
 </style>
 </head>
 <body>
@@ -469,7 +479,7 @@
 <!-- THE HOST'S TOOLS (Tom, 2026-12-02): on a phone the map is the work space and these sit along the bottom. Each slides its
      panel up. The gear is the full settings page (season, schedule, games). The icons are emoji, his picks. -->
 <nav id="tools" aria-label="Host tools">
-  <button type="button" data-tool="run"><i>&#127916;</i>Run</button><button type="button" data-tool="score"><i>&#127942;</i>Score</button><button type="button" data-tool="items"><i>&#128722;</i>Items</button><button type="button" data-tool="players"><i>&#128100;</i>Players</button><button type="button" data-tool="talk"><i>&#128172;</i>Talk</button><button type="button" data-tool="areas"><i>&#9973;</i>Move</button><button type="button" data-tool="gear"><i>&#9881;&#65039;</i><span>Settings</span></button>
+  <button type="button" data-tool="players"><i>&#128101;</i>Tribes</button><button type="button" data-tool="areas"><i>&#9973;</i>Move</button><button type="button" data-tool="items"><i>&#128722;</i>Items</button><button type="button" data-tool="talk"><i>&#128172;</i>Talk</button><button type="button" data-tool="run"><i>&#127916;</i>Events</button><button type="button" data-tool="gear"><i>&#9881;&#65039;</i><span>Settings</span></button>
 </nav>
 <!-- a phone shows one side at a time, the whole screen each: this bar is the switch, always in the same place -->
 <nav id="bar" aria-label="Player or host">
