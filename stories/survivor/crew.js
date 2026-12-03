@@ -944,7 +944,6 @@
      of all the players' chats that he could scroll through"). Messages are written on a player's card or a tribe's head; every
      one is kept here, in one list, newest first. Calls and confessionals are logged too (no sound behind them yet). */
   const TALKK = { mail: [IC.mail, 'Tree mail'], dm: [IC.message, 'Message'], conf: [IC.conf, 'Confessional'], call: [IC.call, 'Call'], say: [IC.say, 'Said'] };
-  let talkOnly = null;
   function logTalk(kind, to, text) {
     const S = crew.season; S.talk = S.talk || []; S.talk.unshift({ t: Date.now(), kind, to, text: text || '' }); if (S.talk.length > 300) S.talk.length = 300;
     const me = people.find(p => p.real);                          // the player on this device hears it (the stand-in for a server)
@@ -958,18 +957,40 @@
     const go = () => { const t = i.value.trim(); if (!t) return; sendIt(t); }; b.addEventListener('click', go); i.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }); row.appendChild(i); row.appendChild(b); return row;
   }
   const talkRow = e => { const k = TALKK[e.kind] || ['•', e.kind], hm = new Date(e.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); return make('div', 'sf talkrow', '<span class="w">' + k[0] + ' <b>' + esc(e.to) + '</b>' + (e.text ? ' ' + esc(e.text) : ' <i>' + k[1].toLowerCase() + '</i>') + '</span><small>' + hm + '</small>'); };
+  /* TALK KEEPS WHAT IS WORTH KEEPING (Tom, 2026-12-03: calls are "not really anything that ... you would go back in your history of
+     ... seems like too much"; "the only thing you would want to keep track of are" confessionals, "and i guess the tree mail could be
+     good because tree mail goes per tribe so when you tap the tree mail i want to see maybe like the three columns for the three
+     tribes and be able to click on whatever day the tree mail came day one, day two, day three ... and then read what the tree mail
+     is because it's going to be tiny ... figure out a clever way"). Tree mail: a column a tribe, its days in it; tap a day and the
+     letter opens wide across the panel to read. A letter to everyone is in every tribe's column. Confessionals: kept for when
+     players can make them. */
+  let talkOnly = 'mail', readMail = null;
+  const seasonDay = t => { const S = crew.season, all = (S.talk || []).map(e => e.t), t0 = S.begunAt || (all.length ? Math.min(...all) : t), d0 = new Date(t0); d0.setHours(0, 0, 0, 0); return Math.floor((t - d0.getTime()) / 864e5) + 1; };
   function renderTalk(el) {
     const S = crew.season, all = S.talk || []; el.classList.add('colmode');
-    const cols = make('div', 'thirds talkcols'), c1 = make('div', 'c3'), c2 = make('div', 'c3 wide'); cols.style.gridTemplateColumns = 'minmax(0,0.8fr) minmax(0,2.2fr)';
-    c1.appendChild(make('div', 'ch', 'Show'));
-    [[null, '🗂', 'Everything']].concat(Object.keys(TALKK).map(k => [k, TALKK[k][0], TALKK[k][1]])).forEach(([k, ic, n]) => { const c = all.filter(e => !k || e.kind === k).length, b = make('button', 'c3b' + (talkOnly === k ? ' on' : ''), '<span class="aic">' + ic + '</span>' + esc(n) + ' <small>' + c + '</small>'); b.type = 'button'; b.setAttribute('data-talk', k || ''); b.addEventListener('click', () => { talkOnly = k; renderPanel(); }); c1.appendChild(b); });
-    c2.appendChild(make('div', 'ch', talkOnly ? TALKK[talkOnly][1] : 'Everything said'));
-    const L = all.filter(e => !talkOnly || e.kind === talkOnly);
-    if (!L.length) c2.appendChild(make('p', 'hint', 'Nothing yet. Write to a player on their card, or tree mail on a tribe (✉ on its head), in Tribes.'));
-    L.slice(0, 120).forEach(e => c2.appendChild(talkRow(e)));
-    framed(c1, 'talk:show'); framed(c2, 'talk:feed:' + talkOnly);
-    cols.appendChild(c1); cols.appendChild(c2); el.appendChild(cols);
+    if (readMail) {                                             // a letter, wide, to read
+      const tr = S.tribes[readMail.ti], list = all.filter(e => e.kind === 'mail' && (e.to === tr.name || e.to === 'Everyone') && seasonDay(e.t) === readMail.day).reverse();
+      const f = make('div', 'c3 wide c3det mailread'); f.appendChild(make('div', 'ch', IC.mail + ' ' + esc(tr.name) + ' · Day ' + readMail.day));
+      if (!list.length) f.appendChild(make('p', 'hint', 'No tree mail that day.'));
+      list.forEach(e => f.appendChild(make('div', 'letter', '<p>' + esc(e.text) + '</p><small>' + (e.to === 'Everyone' ? 'To every tribe' : 'To ' + esc(tr.name)) + ' · ' + new Date(e.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '</small>')));
+      framed(f, 'talk:read', { acts: [['\u2715', () => { readMail = null; renderPanel(); }, false, 'mailx']] }); el.appendChild(f); return;
+    }
+    const top = make('div', 'seg talkshow'); [['mail', IC.mail + ' Tree mail'], ['conf', IC.conf + ' Confessionals']].forEach(([k, n]) => { const b = make('button', talkOnly === k ? 'on' : '', n); b.type = 'button'; b.setAttribute('data-talk', k); b.addEventListener('click', () => { talkOnly = k; renderPanel(); }); top.appendChild(b); }); el.appendChild(top);
+    if (talkOnly === 'conf') { const c = make('div', 'c3 wide'); c.appendChild(make('div', 'ch', IC.conf + ' Confessionals')); const L = all.filter(e => e.kind === 'conf' && e.text);
+      if (!L.length) c.appendChild(make('p', 'hint', 'None yet. Players will make them from their backpack: typed, or a clip of their avatar on a rock.'));
+      L.forEach(e => c.appendChild(talkRow(e))); framed(c, 'talk:conf'); const g = make('div', 'thirds'); g.style.gridTemplateColumns = '1fr'; g.appendChild(c); el.appendChild(g); return; }
+    const grid = make('div', 'thirds talkcols'); grid.style.gridTemplateColumns = 'repeat(' + S.tribes.length + ', minmax(0, 1fr))';
+    S.tribes.forEach((tr, ti) => {
+      const c = make('div', 'c3'), h = make('div', 'ch'); h.appendChild(dot(tr.color)); h.appendChild(document.createTextNode(' ' + tr.name)); c.appendChild(h);
+      const days = {}; all.filter(e => e.kind === 'mail' && (e.to === tr.name || e.to === 'Everyone')).forEach(e => { const d = seasonDay(e.t); days[d] = (days[d] || 0) + 1; });
+      const ks = Object.keys(days).map(Number).sort((a, b) => b - a);
+      if (!ks.length) c.appendChild(make('p', 'hint', 'No tree mail yet.'));
+      ks.forEach(d => { const b = make('button', 'c3b dayb', '<b>Day ' + d + '</b> <small>' + (days[d] > 1 ? days[d] + ' letters' : '') + '</small>'); b.type = 'button'; b.setAttribute('data-day', ti + ':' + d); b.addEventListener('click', () => { readMail = { ti, day: d }; renderPanel(); }); c.appendChild(b); });
+      framed(c, 'talk:mail:' + ti); grid.appendChild(c);
+    });
+    el.appendChild(grid);
   }
+
 
   /* ---------------- pictures ---------------- */
   const pics = {};
@@ -1649,7 +1670,7 @@
     act(IC.message + ' Message', () => { msgOpen = msgOpen === p.who ? null : p.who; renderPanel(); }, 'pmsg', msgOpen === p.who);
     act(IC.move + ' Move', () => { movePick.clear(); pickPeople.clear(); pickPeople.add(p.who); moveSheet = true; renderPanel(); }, 'pmove');
     act(IC.items + ' Item', () => { giveTo = p.who; tab = 'place'; paintTools(); renderPanel(); }, 'pitem');
-    act(IC.call + ' Call', () => { logTalk('call', p.who, ''); }, 'pcall');
+    act(IC.call + ' Call', e => { const b = e.currentTarget; b.textContent = IC.call + ' Calling\u2026'; setTimeout(() => { if (b.isConnected) b.textContent = IC.call + ' Call'; }, 1600); }, 'pcall');   /* a call is not kept (Tom: no history of calls); the real call comes with Discord */
     box.appendChild(acts);
     if (msgOpen === p.who) { box.appendChild(writeLine('dm' + ti, 'Message ' + p.who, t => { logTalk('dm', p.who, t); renderPanel(); }));
       (crew.season.talk || []).filter(e => e.to === p.who && e.kind === 'dm').slice(0, 3).forEach(e => box.appendChild(talkRow(e))); }
@@ -1781,7 +1802,7 @@
   }
   const typed = (value, hint, put, cls) => { const i = make('input', cls || ''); i.type = 'text'; i.value = value || ''; i.placeholder = hint; i.maxLength = 24; i.addEventListener('input', () => { put(i.value); quiet(); }); return i; };
   function begin() {
-    const S = crew.season; S.begun = true; admin = false; crew.palms = {}; crew.rocks = {};   // a new season: every palm is whole again, every rock unturned
+    const S = crew.season; S.begun = true; S.begunAt = Date.now(); admin = false; crew.palms = {}; crew.rocks = {};   // a new season: every palm is whole again, every rock unturned
     document.body.classList.remove('menu'); tab = 'live'; if (!S.cast.some(c => c.id === S.me)) S.me = S.cast[0].id;
     if (!crew.schedule && SCH) { if (!setup) setup = Object.assign({}, SCH.DEFAULTS, { start: today() }); crew.schedule = SCH.build(Object.assign(setup, SEA.forSchedule(S.rules), { players: S.cast.length })); }
     /* on a phone the panel drops out of the way: the map is the news */
@@ -1850,26 +1871,27 @@
     });
     el.appendChild(grid);
   }
+  /* CLEAR BOARD (Tom, 2026-12-03: "clearing a board would only make sense to me if ... something gets so messed up. You just need to
+     reset the whole board back to zero, but you don't want to end the season or send everyone out ... And you don't want to have
+     to do it manually by tapping each item and pressing delete"; "I think it would just reset everything to 0"). Every placed and
+     hidden thing, every fire, palm and rock, what lies about, every mat and backpack, and the scores go back to zero. The season,
+     the cast, the tribes and where everyone stands carry on, and nothing is deleted from the device. Ending a season is the other
+     thing: it freezes everything where it is. */
   function resetAll() {
-    clearMoves();
     crew.things = []; crew.palms = {}; crew.rocks = {};
-    const S = crew.season; if (S) { S.packs = {}; if (S.begun) { S.begun = false; S.me = null; } }
+    const S = crew.season; if (S) S.packs = {};
     crew.ground = []; crew.mats = {}; crew.packs = {};
     scoreFeed.length = 0; scoreSeen = {}; try { localStorage.removeItem(FEED_KEY); } catch (e) { /* fine */ }
-    people.forEach(p => { p.matAt = null; p.packAt = null; });
-    sel = null; follow = null; save(); made.clear(); cache.clear();
+    people.forEach(p => { p.matAt = null; p.packAt = null; p.has = []; });
+    sel = null; save(); made.clear(); cache.clear();
     if (chan) chan.postMessage({ t: 'reset', crew });
-    sendJoin(); setupPeople(); fillMe(); renderCard(); renderPanel(); say('Everything is reset. Nothing is left on the set.');
-    /* A CLEAN START (Tom, 2026-12-03: "I need the game to be like hard reset to this brand new state ... clean and workable"): the
-       games' own saves go too (the host's body, a castaway's game, where it last stood), and the page starts again. */
-    if (roamer) roamOut();
-    ['survivor-host-save-v1', 'survivor-set-save-v1', 'survivor-presence'].forEach(k => { try { localStorage.removeItem(k); } catch (e) { /* fine */ } });
-    setTimeout(() => location.reload(), 400);
+    renderCard(); renderPanel(); say('The board is clear. The season carries on.');
   }
+
   let resetting = false;
   /* NOTHING TO RESET (Tom, 2026-12-03: "if the game is already reset, the reset everything button should just be grayed out") */
-  const isClean = () => { const S = crew.season; return !(S && S.begun) && !crew.things.length && !(crew.ground || []).length && !Object.keys(crew.mats || {}).length && !Object.keys(crew.packs || {}).length && !(S && Object.keys(S.packs || {}).length) && !scoreFeed.length && !Object.keys(crew.palms || {}).length && !Object.keys(crew.rocks || {}).length && !roamer; };
-  function resetButton(el) { const clean = isClean(), z = make('button', 'btn warn', clean ? 'Nothing to reset' : resetting ? 'Tap again: everything goes' : 'Reset everything'); z.disabled = clean; z.type = 'button'; z.id = 'resetall'; z.style.cssText = 'margin-top:16px;width:100%'; z.addEventListener('click', () => { if (!resetting) { resetting = true; renderPanel(); setTimeout(() => { resetting = false; renderPanel(); }, 3000); return; } resetting = false; resetAll(); }); el.appendChild(z); el.appendChild(make('p', 'hint', 'Every placed thing, every fire, every palm and rock, and everything each player carries or left lying, their mat and backpack too. The season ends. Its setup stays.')); }
+  const isClean = () => { const S = crew.season; return !crew.things.length && !(crew.ground || []).length && !Object.keys(crew.mats || {}).length && !Object.keys(crew.packs || {}).length && !(S && Object.keys(S.packs || {}).length) && !scoreFeed.length && !Object.keys(crew.palms || {}).length && !Object.keys(crew.rocks || {}).length; };
+  function resetButton(el) { const clean = isClean(), z = make('button', 'btn warn', clean ? 'Nothing to clear' : resetting ? 'Tap again: clear the board' : 'Clear board'); z.disabled = clean; z.type = 'button'; z.id = 'resetall'; z.style.cssText = 'margin-top:16px;width:100%'; z.addEventListener('click', () => { if (!resetting) { resetting = true; renderPanel(); setTimeout(() => { resetting = false; renderPanel(); }, 3000); return; } resetting = false; resetAll(); }); el.appendChild(z); el.appendChild(make('p', 'hint', 'Back to zero: every placed thing, fire, palm and rock, what lies about, every mat and backpack, and the scores. The season and the cast carry on.')); }
   function endSeason() { const S = crew.season; clearMoves(); S.begun = false; S.me = null; ending = false; admin = true; tab = 'cast'; sendJoin(); setupPeople(); fillMe(); sel = null; follow = null; save(); say('The season is over. Set up the next one.'); }
   function fillMe() {                                            // the Player side: which cast member the game on this page is
     const m = $('#me'); if (!m) return; const S = crew.season; m.hidden = !S.begun; m.innerHTML = '';
