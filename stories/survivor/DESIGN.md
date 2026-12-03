@@ -2529,6 +2529,7 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - **Two modes, a setting for each thing** (Tom: "Yes, I like that"):
     - **Open:** anyone puts things in whenever they play. Small things such as chairs and baskets.
     - **Together:** it only takes things while the whole tribe is logged in and at camp. "it's not necessarily that everyone has to be in the same little spot ... everyone just has to be logged in and at camp and then you can all go out and collect and then come back at little different times." The shelter (keeps the whole-tribe rule).
+  - **The shelter needs everybody, for setting the stake too:** "it has to be everybody, and everybody has to be there to put the stake down as well." Claude asked whether all-but-one would stop one absent player stalling it; Tom: no. "if they're missing for multiple days early on for no reason, then the host is just gonna cut them for sure." The host handles absent players, not the rule.
   - **Keep it robust for more rules later:** "maybe there could be some things that require two people or something like that." So the stake's rule should be a setting that can say how many must be there, not just "anyone" or "everyone".
   - **The fire pit goes through the stake too:** an outline on legal ground, 8 carried stones dropped in, Open mode (Claude asked; Tom: "Yes").
 - 2026-12-03: **Tom (voice), PILLOWS. DECIDED, NOT BUILT.**
