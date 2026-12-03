@@ -1012,10 +1012,9 @@
   function toHand(id) {                                          // a thing comes into your hands (what was in them goes in the pack first)
     const f = F();
     if (f.hand && !stow(true)) return false;
-    f.hand = id; G.audio.sfx('select');
+    f.hand = id; G.audio.sfx('select'); lifting = { t0: G.tick };
     f.handSeen = f.handSeen || {};
-    if (!f.handSeen[id]) { f.handSeen[id] = 1; G.toast(HAND_HINT[id] || ('{A2} drops it. Hit it with {A} to bag it.')); }
-    else G.toast('IN YOUR HANDS: ' + WORD[id]);
+    if (!f.handSeen[id]) { f.handSeen[id] = 1; G.toast(HAND_HINT[id] || ('{A2} drops it. Hit it with {A} to bag it.')); }   // the first time only: after that the line at the bottom says it
     G.autosave(); return true;
   }
   function stow(quiet) {                                         // hands into the pack
@@ -1030,7 +1029,9 @@
     const clear = typeof ch === 'string' && PLAIN.includes(ch) && !G.npcs.some(n => n.map === G.mapId && n.tx === q.x && n.ty === q.y) && !(G.WARPS[G.mapId] || []).some(w => w.x === q.x && w.y === q.y);
     if (!clear) { G.toast('NO ROOM THERE. FACE CLEAR GROUND.'); return true; }
     const rec = Object.assign(ISLAND.where(G.mapId, q.x, q.y), { item: id });
-    f.ground.push(rec); layAt(rec, id); f.hand = null; G.audio.sfx('move'); G.toast('SET DOWN: ' + WORD[id]); G.autosave(); return true;
+    f.hand = null; flying = { item: id, down: [q.x, q.y], t0: G.tick, n: 7 };                 // it is lowered to the ground in front, then lies there
+    G.runScript(async () => { await G.wait(7); flying = null; f.ground.push(rec); layAt(rec, id); G.audio.sfx('bump'); G.autosave(); });
+    return true;
   }
   /* A2, MAGNET (Tom, 2026-12-02: "A2 to be tap out stretch and an item will magnet to your hand"). The nearest thing lying within
      MAGNET tiles (in front first) flies into your hands. Idols, notes and advantages go straight into the pack, as before. */
@@ -1049,13 +1050,36 @@
     if (!holdable(best.item)) { const o = G.OBJECTS[G.mapId + ':' + best.x + ',' + best.y]; if (o) G.runScript(o); return true; }
     const here = ISLAND.where(G.mapId, best.x, best.y);
     liftAt(here); f.ground = f.ground.filter(o => !same(o, here));
-    flying = { item: best.item, from: [best.x, best.y], t0: G.tick, n: 10 };
-    G.runScript(async () => { G.audio.sfx('move'); await G.wait(10); flying = null; toHand(best.item); });
+    flying = { item: best.item, from: [best.x, best.y], t0: G.tick, n: 9 };
+    G.runScript(async () => { G.audio.sfx('move'); await G.wait(9); flying = null; toHand(best.item); });
     return true;
   }
+  /* where things are drawn, on the screen: over the head (resting on the raised hands), and at the reaching hand in front */
+  const DIRV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+  function bodyAt() { const P = G.player, at = G.at(P.tx, P.ty); return { x: at.x + P.mx * Math.round(P.prog), y: at.y + P.my * Math.round(P.prog) }; }
+  /* HOW A THING IS HELD (Tom, 2026-12-02, 21:14: "What about holding it like how a Lego man holds things, or like how VeggieTales
+     characters hold things?"), then "lego way is best" (21:18). Three were drawn side by side; G.SURVIVOR_HOLD picks one:
+       'up'     over the head on both raised hands (the classic top-down games)
+       'hand'   in one hand at the side, at hip height, like a Lego figure's C hand (the arm stays as it is)
+       'float'  no arms: it hovers beside the body at chest height and bobs a little, like VeggieTales */
+  G.SURVIVOR_HOLD = G.SURVIVOR_HOLD || (() => { try { const h = new URLSearchParams(location.search).get('hold'); return ['up', 'hand', 'float'].indexOf(h) >= 0 ? h : 'hand'; } catch (e) { return 'hand'; } })();   // Tom, 21:18: "lego way is best". The others stay to try: survivor.html?hold=up
+  const holdStyle = () => G.SURVIVOR_HOLD;
+  const overHead = () => {
+    const b = bodyAt(), P = G.player, top = G.survivorHoldTop ? G.survivorHoldTop(P.style) : 1, by = top + 6, d = P.dir, st = holdStyle();
+    if (st === 'hand') return d === 'left' ? { x: b.x - 2, y: b.y + by - 1 } : d === 'right' ? { x: b.x + 10, y: b.y + by - 1 } : { x: b.x + (d === 'up' ? -1 : 9), y: b.y + by };
+    if (st === 'float') { const bob = (G.tick >> 4) & 1; return d === 'left' ? { x: b.x - 5, y: b.y + by - 3 - bob } : d === 'right' ? { x: b.x + 13, y: b.y + by - 3 - bob } : { x: b.x + (d === 'up' ? -4 : 12), y: b.y + by - 3 - bob }; }
+    return { x: b.x + 4, y: b.y + top - 7 };                    // an 8-dot thing whose bottom row sits on the top of the head
+  };
+  const atHand = () => { const b = bodyAt(), d = DIRV[G.player.dir] || [0, 1]; return { x: b.x + 4 + d[0] * 9, y: b.y + 5 + d[1] * 7 }; };
+  let lifting = null;                                            // { t0 }: a thing just came into the hands and is going up over the head
+  const LIFT = 6;
   G.overlays.push(function drawFlying() {
-    const q = flying; if (!q || !G.player || !G.cam) return; const P = G.player, k = Math.min(1, (G.tick - q.t0) / q.n);
-    const a = G.at(q.from[0], q.from[1]), b = G.at(P.tx, P.ty), x = a.x + (b.x - a.x) * k + 4, y = a.y + (b.y - 9 - a.y) * k - Math.sin(k * Math.PI) * 6;
+    const q = flying; if (!q || !G.player || !G.cam) return; const k = Math.min(1, (G.tick - q.t0) / q.n), e = 1 - (1 - k) * (1 - k);
+    let a, b, hop = 0;
+    if (q.down) { a = overHead(); const t = G.at(q.down[0], q.down[1]); b = { x: t.x + 4, y: t.y + 5 }; hop = 0; }            // set down: from over the head to the ground in front
+    else { const t = G.at(q.from[0], q.from[1]); a = { x: t.x + 4, y: t.y + 5 }; b = atHand(); hop = Math.sin(k * Math.PI) * 7; }   // pulled in: an arc to the reaching hand
+    const x = a.x + (b.x - a.x) * e, y = a.y + (b.y - a.y) * e - hop;
+    if (!q.down) { G.rect(Math.round(a.x + (b.x - a.x) * e) + 2, Math.round(a.y + (b.y - a.y) * e) + 8, 4, 1, C.IN); }   // its shadow, along the ground
     G.ctx.drawImage(G.itemIcon(q.item), Math.round(x), Math.round(y));
   });
   function grabAhead() {                                         // pick up what lies right in front into your hands. false: nothing there to take
@@ -1093,18 +1117,26 @@
     else if (lvl != null && !solid) a = lvl > 0 ? 'EAT' : '';
     return (a ? '{A} ' + a + '  ' : '') + '{A2} DROP';
   }
+  const lifted = () => !!hand() && (!lifting || G.tick - lifting.t0 >= LIFT);
   G.overlays.push(function drawHands() {
     if (!G.player || !G.cam || G.state.scene !== 'world') return;
     const id = hand(), P = G.player;
-    if (id) {                                                    // the thing, held up over his head
-      const at = G.at(P.tx, P.ty), dx = P.mx * Math.round(P.prog), dy = P.my * Math.round(P.prog), bob = P.moving ? ((G.tick >> 3) & 1) : 0;
-      G.ctx.drawImage(G.itemIcon(id), at.x + dx + 4, at.y + dy - 9 + bob);
+    if (id && lifted()) {                                        // the thing, resting on the raised hands on top of his head
+      const o = overHead(); G.ctx.drawImage(G.itemIcon(id), o.x, o.y);
+    } else if (id) {                                             // just caught: it goes up from the hands in front to over the head
+      const k = Math.min(1, (G.tick - lifting.t0) / LIFT), a = atHand(), b = overHead();
+      G.ctx.drawImage(G.itemIcon(id), Math.round(a.x + (b.x - a.x) * k), Math.round(a.y + (b.y - a.y) * k));
     }
+    /* the line: each button as a small rounded cap with its name, then what it does, on one dark strip along the bottom */
     const line = handLine(); if (!line) return;
-    const t = G.sanitize(line), w = t.length * 6 + 6, x = Math.round((160 - w) / 2);
-    G.rect(x, 133, w, 10, C.IN); G.text(t, x + 3, 134, C.CR);
+    const segs = []; line.replace(/\{(A2|B2|A|B)\} ([A-Z ]+?)(?=\s{2}|$)/g, (m, b, w) => { segs.push([G.btn(b), w.trim()]); return m; });
+    if (!segs.length) return;
+    const width = segs.reduce((n, q) => n + q[0].length * 6 + 4 + 3 + q[1].length * 6, 0) + (segs.length - 1) * 8 + 6, x0 = Math.round((160 - width) / 2);
+    G.rect(x0 + 1, 131, width - 2, 13, C.IN); G.rect(x0, 132, width, 11, C.IN);
+    let x = x0 + 3;
+    segs.forEach(([b, w]) => { const bw = b.length * 6 + 3; G.rect(x + 1, 133, bw - 2, 9, C.AM); G.rect(x, 134, bw, 7, C.AM); G.text(b, x + 2, 134, C.IN); x += bw + 3; G.text(w, x, 134, C.CR); x += w.length * 6 + 8; });
   });
-  G.survivorHands = { hand, toHand, stow, setDown: setDownHand, grab: grabAhead, magnet: grabNear, doIt: handDo, line: handLine, MAGNET };
+  G.survivorHands = { hand, lifted, style: holdStyle, flying: () => flying, toHand, stow, setDown: setDownHand, grab: grabAhead, magnet: grabNear, doIt: handDo, line: handLine, MAGNET };
 
 })();
 

@@ -281,14 +281,14 @@
     const SWAPS = ['a', 'b', 'a2', 'b2'], SWAP_KEY = 'gamekid-lab-swap-' + ((typeof location !== 'undefined' && location.pathname.split('/').pop()) || 'page');
     let swap = {}; try { swap = JSON.parse(localStorage.getItem(SWAP_KEY) || '{}') || {}; } catch (e) { swap = {}; }
     const meant = btn => (SWAPS.indexOf(btn) >= 0 && SWAPS.indexOf(swap[btn]) >= 0) ? swap[btn] : btn;
-    const down = new Map();
+    const down = new Map(), count = {};                // count: how many times each button has gone down (a press shorter than a frame still counts)
     let queue = [];
     let mode = (window.matchMedia && matchMedia('(pointer: coarse)').matches) ? 'touch' : 'keys';   // how this person is playing
     function press(src, btn) {
       mode = src.charAt(0) === 'k' ? 'keys' : 'touch';
       btn = meant(btn);
       if (down.has(src)) return;
-      down.set(src, btn);
+      down.set(src, btn); count[btn] = (count[btn] || 0) + 1;
       queue.push(btn); if (queue.length > 10) queue.shift();
       if (G.audio) G.audio.init();
     }
@@ -307,6 +307,7 @@
     return {
       press, release,
       mode() { return mode; },
+      presses(b) { return count[b] || 0; },
       swaps() { return Object.assign({}, swap); },                                  // { physical: meant } for the swapped ones only
       setSwaps(m) {                                                                  // a full new set; anything that is not a clean swap is dropped
         const out = {}; Object.keys(m || {}).forEach(k => { const v = m[k]; if (SWAPS.indexOf(k) >= 0 && SWAPS.indexOf(v) >= 0 && k !== v) out[k] = v; });
