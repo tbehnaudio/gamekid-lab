@@ -792,7 +792,7 @@
       /* PIECES ON THE BOARD (Tom, 2026-12-03: "the map is zoomed all the way out, but the boats are full size ... it would be better
          to just have it be like the board game risk movement"; "only the players need to be the ones who see their own boat"). Far
          out, a group is one piece in its tribe's colour: a boat on it while they are in the boat, how many they are while on foot. */
-      ctx.fillStyle = q.color; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.3); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke();
+      ctx.fillStyle = q.col == null ? q.color : pinCol(q.col); ctx.beginPath(); ctx.arc(x, y, r, 0, 6.3); ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#000'; ctx.stroke();
       if (boat || waiting) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(x - 7, y + 1); ctx.lineTo(x + 7, y + 1); ctx.lineTo(x + 4, y + 5); ctx.lineTo(x - 4, y + 5); ctx.closePath(); ctx.fill(); ctx.fillRect(x - 0.5, y - 7, 1.5, 7); ctx.beginPath(); ctx.moveTo(x + 1, y - 7); ctx.lineTo(x + 6, y - 1); ctx.lineTo(x + 1, y - 1); ctx.closePath(); ctx.fill(); }
       else { ctx.fillStyle = '#fff'; ctx.fillText(String(q.list.length), x, y + 0.5); }
       const label = q.name || g.who, w = ctx.measureText(label).width + 10; ctx.fillStyle = 'rgba(28,28,30,.85)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y + r + 3, w, 15, 7) : ctx.rect(x - w / 2, y + r + 3, w, 15); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(label, x, y + r + 10.5);
@@ -802,6 +802,12 @@
   /* A BOAT ON THE MAP: the tribe's own boat (G.longboatPic, data.js) with whoever is in it. Close in it is its true size; far
      out it never shrinks below BOAT_MIN screen dots, like a person (Tom: "if they have to be a little bigger than what is
      actually proportionate then that's fine"). at: tiles. */
+  /* MAP PINS IN PRIMARY COLOURS (Tom, 2026-12-03: the yellow dots "are the same as the yellow ground ... The same with the blue ...
+     make them a little more primary. Even though that's not the color palette of the game engine ... red can be primary too
+     ... with black outlines instead of white"). Only the host's map markers (the far-out player dots, the pieces on the board):
+     a tribe's palette colour turned into a plain bright one. The game's own pictures keep the palette. */
+  const PIN = { 9: '#ff2020', 12: '#1f5bff', 7: '#ffd500', 11: '#00c23a', 13: '#a020f0', 10: '#ff8c00', 14: '#00c8d2', 4: '#ff5fa2' };
+  const pinCol = c => PIN[c] || G.PAL[c] || '#888';
   const BOAT_MIN = 54;
   const styleIn = p => p.host ? G.STYLES.host : (p.real && !p.pack ? p.bare : p.style);
   function drawLongboat(at, ps, seats, col, dir, moving, offX) {
@@ -1359,6 +1365,7 @@
     if (sel && sel.place && mode === 'island') ring('world', sel.place[0], sel.place[1], '#0a66d8');
     /* people: where they have been, where they are, who they are */
     ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const nameTags = [];
     if (layers.people) people.forEach(p => {
       if (!p.seen || p.away || !inMode(p.map)) return;
       const on = !p.real || live(), picked = sel && sel.who === p.who;
@@ -1369,10 +1376,17 @@
       const big = Math.max(Math.ceil(T * s), 18);                     // a person never shrinks below 18 px on the screen: far out they stand taller than the land, like a pin on a phone map
       if (!farOut) ctx.drawImage(G.sprite(style, p.dir, frame), X(p.px + 8) - big / 2, Y(p.py + 16) - big, big, big);
       else if (!(p.tribe && !p.real && !picked)) ctx.drawImage(G.sprite(style, p.dir, frame), X(p.px + 8) - big / 2, Y(p.py + 16) - big, big, big);
-      else { if (p.tribe && !p.real && !picked) { const dx = X(p.px + 8), dy = Y(p.py + 8); ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(dx, dy, 6.5, 0, 6.3); ctx.fill(); ctx.fillStyle = '#231f45'; ctx.beginPath(); ctx.arc(dx, dy, 5.2, 0, 6.3); ctx.fill(); ctx.fillStyle = G.PAL[p.tribe.color]; ctx.beginPath(); ctx.arc(dx, dy, 3.8, 0, 6.3); ctx.fill(); ctx.globalAlpha = 1; return; }   /* a dark ring inside a thin white one, so any tribe's colour shows on sand, grass or sea (Tom: the yellow dots were the same as the yellow ground) */ ctx.fillStyle = '#0a66d8'; ctx.beginPath(); ctx.arc(X(p.px + 8), Y(p.py + 8), 6, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); }   // far out: a dot for each player, in their tribe's colour; the player on this device and whoever is picked, blue
-      const name = p.who + (p.real && !on ? ' (last seen)' : ''), w = ctx.measureText(name).width + 10, lx = X(p.px + 8), ly = Y(p.py) - 9;
-      ctx.fillStyle = p.real ? '#0a66d8' : 'rgba(28,28,30,.82)'; if (p.tribe) { ctx.fillStyle = G.PAL[p.tribe.color]; ctx.beginPath(); ctx.arc(lx - w / 2 - 3, ly, 5, 0, 6.3); ctx.fill(); ctx.fillStyle = p.real ? '#0a66d8' : 'rgba(28,28,30,.82)'; } ctx.beginPath(); ctx.roundRect ? ctx.roundRect(lx - w / 2, ly - 8, w, 16, 8) : ctx.rect(lx - w / 2, ly - 8, w, 16); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.fillText(name, lx, ly + 0.5); ctx.globalAlpha = 1;
+      else { if (p.tribe && !p.real && !picked) { ctx.fillStyle = pinCol(p.tribe.color); ctx.beginPath(); ctx.arc(X(p.px + 8), Y(p.py + 8), 3.7, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#000'; ctx.lineWidth = 1.4; ctx.stroke(); ctx.globalAlpha = 1; return; }   /* a bright dot with a black edge (pinCol) */ ctx.fillStyle = '#0a66d8'; ctx.beginPath(); ctx.arc(X(p.px + 8), Y(p.py + 8), 6, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); }   // far out: a dot for each player, in their tribe's colour; the player on this device and whoever is picked, blue
+      const name = p.who + (p.real && !on ? ' (last seen)' : ''), w = ctx.measureText(name).width + 10, lx = X(p.px + 8); let ly = Y(p.py) - 9;
+      /* the tribe's dot sits inside the name tag, at its left end, so the two can never come apart or lie on a neighbour's tag
+         (Tom, 2026-12-03: "make sure that the name tag and the dot are not overlapping") */
+      const dw = p.tribe ? 11 : 0, tw = w + dw;
+      const clash = () => nameTags.some(q => lx - tw / 2 < q[2] && lx + tw / 2 > q[0] && ly - 8 < q[3] && ly + 8 > q[1]);   // people bunched up: a tag that would lie on another goes up one row; still no room, it waits until he zooms in (as Google Maps does)
+      if (clash()) { ly -= 19; if (clash() && !picked && !p.real) { ctx.globalAlpha = 1; return; } }
+      nameTags.push([lx - tw / 2 - 2, ly - 9, lx + tw / 2 + 2, ly + 9]);
+      ctx.fillStyle = p.real ? '#0a66d8' : 'rgba(28,28,30,.82)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(lx - tw / 2, ly - 8, tw, 16, 8) : ctx.rect(lx - tw / 2, ly - 8, tw, 16); ctx.fill();
+      if (p.tribe) { ctx.fillStyle = pinCol(p.tribe.color); ctx.beginPath(); ctx.arc(lx - tw / 2 + 8, ly, 3.4, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#000'; ctx.lineWidth = 1.2; ctx.stroke(); }
+      ctx.fillStyle = '#fff'; ctx.fillText(name, lx + dw / 2, ly + 0.5); ctx.globalAlpha = 1;
     });
     /* the hard bounds of every area, in red, while he is in Setup (Tom, 2026-12-01: "show me with those red lines the HARD BOUNDS of every area. then we can start refining them") */
     let farTags = [];
@@ -1603,6 +1617,7 @@
   function mapLabels(X, Y) {
     const c0 = cv.getBoundingClientRect(), under = el => { const r = el && el.getBoundingClientRect(); return r && r.height ? [r.left - c0.left, r.top - c0.top, r.right - c0.left, r.bottom - c0.top] : null; };
     const font = w => w + ' -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif', taken = [under($('#search')), under($('#rooms')), under($('#roambox'))].filter(Boolean);   // never under the search line or the buttons
+    if (layers.people) people.forEach(p => { if (!p.seen || p.away || p.map !== 'world') return; const px = X(p.px + 8), py = Y(p.py + 8), r = farOut ? 6 : Math.max(T * view.s, 18) * 0.6; taken.push([px - r, py - r - (farOut ? 0 : 22), px + r, py + r]); });   // nor on a player (or their name tag)
     const free = R => R[0] > 2 && R[2] < W - 2 && R[1] > 2 && R[3] < H - 2 && !taken.some(q => R[0] < q[2] && R[2] > q[0] && R[1] < q[3] && R[3] > q[1]);
     const want = [];
     AISLE.forEach(i => { const b = isleBox(i); if (b[0] > b[2]) return; const xa = X(b[0] * T), xb = X(b[2] * T), ya = Y(b[1] * T), yb = Y(b[3] * T), size = Math.max(xb - xa, yb - ya); if (xb < 0 || xa > W || yb < 0 || ya > H || size < 12) return;
