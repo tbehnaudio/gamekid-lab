@@ -1073,7 +1073,13 @@
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('pointerleave', () => { hover = null; });
   cv.addEventListener('wheel', e => { e.preventDefault(); fly = null; if (!(roam && centred())) follow = null; zoomAt(e.offsetX, e.offsetY, view.s * Math.exp(-e.deltaY * (e.ctrlKey ? 0.012 : 0.0018))); }, { passive: false });
-  cv.addEventListener('dblclick', e => { e.preventDefault(); const wx = (e.offsetX - view.x) / view.s, wy = (e.offsetY - view.y) / view.s; flyTo(wx, wy, view.s * 1.8); });
+  /* DOUBLE-TAP AN ISLAND: IT FILLS THE MAP (Tom, 2026-12-03: "if i double click on one of the islands then it goes and fills the screen
+     with that island"). Anywhere else, a double tap zooms in there as before. */
+  function isleUnder(sx, sy) { const tx = (sx - view.x) / view.s / T, ty = (sy - view.y) / view.s / T, I = (G && G.ISLAND_SET && G.ISLAND_SET.isles) || []; let best = null;
+    I.forEach(q => { const b = q.box; if (tx >= b[0] && tx <= b[2] && ty >= b[1] && ty <= b[3]) { const a = (b[2] - b[0]) * (b[3] - b[1]); if (!best || a < best.a) best = { q, a }; } }); return best ? best.q : null; }
+  function doubleTap(sx, sy) { const q = isleUnder(sx, sy); if (q) { follow = null; areaSel = null; fitBox(q.box, 6); return; } const wx = (sx - view.x) / view.s, wy = (sy - view.y) / view.s; flyTo(wx, wy, view.s * 1.8); }
+  let lastTapAt = null;
+  cv.addEventListener('dblclick', e => { e.preventDefault(); doubleTap(e.offsetX, e.offsetY); });
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));   // the page itself never zooms
   $('#zoom').addEventListener('click', e => {
     const z = e.target.getAttribute('data-z'); if (!z) return; if (!(roam && centred())) follow = null;
@@ -1104,6 +1110,7 @@
     return '';
   }
   function tap(sx, sy) {
+    { const now = performance.now(), L = lastTapAt; lastTapAt = { t: now, x: sx, y: sy }; if (L && now - L.t < 330 && Math.hypot(sx - L.x, sy - L.y) < 28 && !armed && !roam) { lastTapAt = null; return doubleTap(sx, sy); } }   // a second quick tap on a phone
     const r = spotOf(sx, sy);
     if (roam && !armed) return roamTap(r);
     if (boatPicking() && !armed) { const hitK = tagHit(sx, sy); if (hitK && hitK[0] === '#') { fitLandings(hitK.slice(1)); return; } const id = hitK; if (id) { const L = LANDINGS.find(q => q.id === id); pickPlace = { name: L.name, at: landingAt(L), landing: L.id }; renderPanel(); say('The boat goes to ' + L.name + '.'); return; } }

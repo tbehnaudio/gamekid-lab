@@ -25,7 +25,7 @@
   /* the hero wears a buff: a band of the tribe's color round the head. The buff is one of the shared clothes now (src/templates.js) */
   G.STYLES = {
     you:  { id: 'you',  cloth: C.SK, hair: C.WN, legs: C.IN, addons: [['buff', C.RB]] },
-    host: { id: 'host', cloth: C.IN, hair: C.WN, legs: C.IN, trim: C.AM, addons: ['zorro'] },   // the host is ZORRO (Tom, 2026-12-03): see the add-on below
+    host: { id: 'host', cloth: C.IN, hair: C.IN, legs: C.IN, trim: C.PW, addons: ['zorro'] },   // black hair under a black hat, a grey belt (Tom, 2026-12-03)   // the host is ZORRO (Tom, 2026-12-03): see the add-on below
     crew: { id: 'crew', cloth: C.AY, hair: C.IN, legs: C.IN }
   };
 
@@ -55,7 +55,7 @@
     if (dir === 'up') { p.rect(3, y, 10, 9, C.IN); p.rect(3, y + 8, 10, 1, C.PW); p.px(3 + sway, y + 9, C.IN); p.px(12 - sway, y + 9, C.IN); }        // the cape, from behind
     else if (dir === 'down') { p.rect(3, y + 1, 1, 7, C.IN); p.rect(12, y + 1, 1, 7, C.IN); p.px(3, y + 8, C.PW); p.px(12, y + 8, C.PW); p.px(13, y + 4, C.PW); p.rect(13, y + 4, 1, 5, C.PW); }   // its edges either side, the sword down his left
     else { const back = dir === 'left' ? 11 : 2, edge = dir === 'left' ? 13 : 2; p.rect(back, y, 3, 8 + sway, C.IN); p.rect(edge, y + 1, 1, 7 + sway, C.PW); p.rect(dir === 'left' ? 4 : 11, y + 5, 1, 5, C.PW); }   // the cape out behind; the sword's blade at his hip
-    p.rect(2, t + 1, 12, 1, C.IN); p.rect(5, t - 1, 6, 2, C.IN); p.rect(5, t, 6, 1, C.WN);                                              // the hat: a wide flat brim, a low flat crown with a band
+    p.rect(2, t + 1, 12, 1, C.IN); p.rect(5, t - 1, 6, 2, C.IN);                                              // the hat: a wide flat brim and a low flat crown, all black (Tom: "Zorro's hat and his bandana need to be black")
     if (dir === 'down') { p.rect(5, t + 3, 6, 1, C.IN); p.px(6, t + 3, C.CR); p.px(9, t + 3, C.CR); }                                     // the mask, the eyes showing through
     else if (dir === 'left') { p.rect(4, t + 3, 5, 1, C.IN); p.px(6, t + 3, C.CR); }
     else if (dir === 'right') { p.rect(7, t + 3, 5, 1, C.IN); p.px(9, t + 3, C.CR); }
@@ -159,7 +159,8 @@
   const meName = () => G.HOSTMODE ? 'HOST' : (F().me ? F().me.name : 'YOU');
   const hasTool = t => crew.things.some(c => c.kind === 'rack' && c.holds && c.holds.type === t && c.held === meName()) || F()[t] > 0;   // from a rack, or one the host simply gave
   G.survivorHas = hasTool;
-  const cut = () => hasTool('machete') || hasTool('sword');   // the host's sword cuts like a machete (Tom, 2026-12-03: "a sword for me, of course, instead of a machete")
+  const BLADE = { sword: 1, machete: 1 };
+  const cut = () => hasTool('machete') || hasTool('sword') || !!BLADE[F().hand];   // the host's sword cuts like a machete (Tom, 2026-12-03: "a sword for me, of course, instead of a machete")
   async function rackUse(x, y) {
     const c = crewAt(G.mapId, x, y); if (!c || !c.holds) return say('An empty rack.');
     const word = SMART_WORD[c.holds.type] || WORD[c.holds.type] || 'THING', me = meName();
@@ -1167,8 +1168,12 @@
     toHand(l.item); return true;
   }
   /* A with something in your hands. Returns a scene to play, or null for A's ordinary job */
+  /* A BLADE IN THE HANDS SWINGS (Tom, 2026-12-03: "when you're holding a sword or a machete, pressing A needs to swing it"). The
+     swing shows for SWING_N frames; whatever he faces gets the blade (a palm, a plant: the game's own use, as A always did). */
+  let swingAt = -99; const SWING_N = 10;
   function handDo() {
     const f = F(), id = f.hand; if (!id) return null;
+    if (BLADE[id]) return () => { swingAt = G.tick; G.audio.sfx('move'); const q = front(); if (G.story.interactiveAt && G.story.interactiveAt(q.x, q.y)) G.controls.do('use'); };
     const q = front(), lvl = eatLevel(id);
     if (id === 'coconut' && rockAhead(q)) return () => work(q.x, q.y, 6, 'CRACK', async () => { f.hand = 'coconut_o'; G.audio.sfx('win'); G.toast(HAND_HINT.coconut_o); G.autosave(); });
     if (fireAhead(q)) return async () => { stow(true); await fireUse(q.x, q.y); };          // the fire's own choices: feed it, cook
@@ -1214,7 +1219,13 @@
       const step = (a, z) => a === z ? a : a < z ? Math.min(z, a + 2) : Math.max(z, a - 2);
       heldAt.x = step(heldAt.x, want[0]); heldAt.y = step(heldAt.y, want[1]);
       const ox = heldAt.x, oy = heldAt.y;
-      if (P.dir === 'up' && holdStyle() !== 'up') G.ctx.drawImage(behind(id, ox, oy), b.x + ox, b.y + oy);   // walking away: his body hides all but its edge
+      const sw = G.tick - swingAt, flip = BLADE[id] && (P.dir === 'left' || (P.dir !== 'right' && holdSide === 'left'));   // A BLADE POINTS THE WAY HE FACES (Tom: "the sword actually needs to change its lean with whatever direction")
+      if (BLADE[id] && sw >= 0 && sw < SWING_N) {                 // the swing: raised, then brought down and out in front of him
+        const a = atHand(), k = sw / (SWING_N - 1), ang = (flip ? 1 : -1) * (Math.PI / 2) * (1 - k), x = a.x + (P.dir === 'left' ? -3 : P.dir === 'right' ? 3 : 0), y = a.y - 4 + Math.round(k * 4);
+        G.ctx.save(); G.ctx.translate(x + 4, y + 4); if (flip) G.ctx.scale(-1, 1); G.ctx.rotate(flip ? -ang : ang); G.ctx.drawImage(G.itemIcon(id), -4, -4); G.ctx.restore();
+      }
+      else if (P.dir === 'up' && holdStyle() !== 'up') G.ctx.drawImage(behind(id, ox, oy), b.x + ox, b.y + oy);   // walking away: his body hides all but its edge
+      else if (flip) { G.ctx.save(); G.ctx.translate(b.x + ox + 8, b.y + oy); G.ctx.scale(-1, 1); G.ctx.drawImage(G.itemIcon(id), 0, 0); G.ctx.restore(); }
       else G.ctx.drawImage(G.itemIcon(id), b.x + ox, b.y + oy);
     } else if (id) {                                             // just caught: it goes up from the hands in front to over the head
       const k = Math.min(1, (G.tick - lifting.t0) / LIFT), a = atHand(), b = overHead();
