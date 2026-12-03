@@ -963,7 +963,7 @@
     { const h = make(framesOn ? 'div' : 'h2', framesOn ? 'ch' : '', '\uD83D\uDCEC Tree mail '); h.appendChild(make('span', 'tag', 'Not built')); c2.appendChild(h); const c = make('div', 'card'); c.appendChild(make('p', 'hint', 'Not built yet. The schedule still has its tree mail step.')); c2.appendChild(c); }
     /* calls and chats: sound only (Tom: everyone is in the game as their avatar; no faces). What the buttons would do, once Discord is behind them */
     const h = make(framesOn ? 'div' : 'h2', framesOn ? 'ch' : '', '\uD83D\uDCDE Calls and chats '); h.appendChild(make('span', 'tag', 'Mock')); c3.appendChild(h);
-    const dc = make('div', 'card'), ts = make('select', 'camp'), who = sel && sel.who && person(sel.who) && person(sel.who).cast ? sel.who : null;
+    const dc = make('div', 'card'), ts = make('select', 'camp'), mt = String(mockTo).replace(/^Confessional: /, ''), who = sel && sel.who && person(sel.who) && person(sel.who).cast ? sel.who : person(mt) && person(mt).cast ? mt : null;
     ['Everyone'].concat(S.tribes.map(t => t.name), who ? [who, 'Confessional: ' + who] : []).forEach(n => { const o = make('option'); o.value = o.textContent = n; ts.appendChild(o); });
     if (![...ts.options].some(o => o.value === mockTo)) mockTo = 'Everyone'; ts.value = mockTo; ts.id = 'mockto'; ts.addEventListener('change', () => { mockTo = ts.value; });
     dc.appendChild(line('With', ts));
@@ -996,7 +996,7 @@
   function resize() {
     const r = wrap.getBoundingClientRect(), d = window.devicePixelRatio || 1;
     if (r.width === W && r.height === H && d === dpr) return;
-    const first = !W; W = r.width; H = r.height; dpr = d;
+    const first = !W, oW = W, oH = H; W = r.width; H = r.height; dpr = d; if (!first) { view.x += (W - oW) / 2; view.y += (H - oH) / 2; }   // the middle stays the middle when the panel opens or shuts (no jump)
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     minS = Math.min(W / mapW(), H / mapH()) * 0.9;
     if (first) fitAll(true); else clamp();
@@ -2077,8 +2077,8 @@
       if (onLeave(p)) card.appendChild(make('p', '', '<span class="tag wait">On leave</span> Does not count toward a head count, is not brought to gatherings, and cannot vote or be voted out.'));
       const acts = make('div', 'acts'), act = (label, fn) => { const b = make('button', 'btn quiet small', label); b.type = 'button'; b.addEventListener('click', fn); acts.appendChild(b); };
       const confTo = ['Confessional', p.who].join(': ');
-      const toTool = t => { sel = { who: p.who }; tab = t; if (sheetOn()) setSheet(1); renderPanel(); renderCard(); resize(); };
-      act('\uD83D\uDCCD Follow', () => { follow = p.who; if (p.seen) flyTo(p.px + 8, p.py + 8, closeUp()); renderChips(); });
+      const toTool = t => { follow = p.who; sel = null; tab = t; if (admin) openMenu(false); setSheet(1); renderPanel(); renderCard(); paintTools(); resize(); };   // the card steps aside so the tool can be seen   // the tool opens, always (Tom, 2026-12-03: Send an item and Call went to their tool "but nothing happens")
+      /* no Follow button: tapping a player already follows them (Tom: "I don't really see a point in the follow pin button") */
       act('\u26F5 Send a boat', () => { pickOne = p.who; toTool('areas'); sel = null; renderCard(); });
       act('\uD83C\uDF81 Send an item', () => { giveTo = p.who; toTool('place'); });
       act('\uD83D\uDCAC Message', () => { mockTo = p.who; toTool('talk'); });
