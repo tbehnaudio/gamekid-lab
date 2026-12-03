@@ -706,16 +706,17 @@
   const WEDGE = [8, 7, 6, 5, 4, 3];                               // the height of each cell, left to right
   G.overlays.push(function drawBelly() {
     if (G.state.scene !== 'world' || !G.S || G.dlg || !G.cam) return;
-    const v = belly().v, half = v * 4, filled = Math.ceil(half - 1e-9), base = 11; let cx = 2;
-    for (let k = 0; k < 6; k++) {
-      const n = 5 - k; if (n >= 4 && filled <= 4) continue;       // n: which half step this cell is (0 the thin end); no green cells without green
-      const h = WEDGE[k], green = n >= 4;
-      /* nothing behind it (Tom, 2026-12-03: "the belly bar ... still has something behind it"; "I'd like the screen to remain as
-         clear as possible"): only a thin dark edge round each cell and the food in it; an empty cell shows the island through */
-      G.rect(cx, base - h - 1, 5, 1, C.IN); G.rect(cx, base, 5, 1, C.IN); G.rect(cx, base - h, 1, h, C.IN); G.rect(cx + 4, base - h, 1, h, C.IN);
-      if (n < filled) { const part = n === filled - 1 ? Math.max(0.12, Math.min(1, half - n)) : 1, fh = Math.max(1, Math.round(h * part)); G.rect(cx + 1, base - fh, 3, fh, green ? C.EM : C.AM); }
-      cx += 4;
-    }
+    const v = belly().v, half = v * 4, filled = Math.ceil(half - 1e-9), base = 11;
+    /* ONE WEDGE, NOTHING BEHIND IT (Tom, 2026-12-03: "the belly bar ... still has something behind it"; "I'd like the screen to
+       remain as clear as possible"): a single thin dark outline round the whole wedge, stepping down from left to right, and the
+       food inside it; no lines between the cells, and the island shows through where the belly is empty. */
+    const cells = []; for (let k = 0; k < 6; k++) { const n = 5 - k; if (n >= 4 && filled <= 4) continue; cells.push({ n, h: WEDGE[k], green: n >= 4 }); }   // n: which half step (0 the thin end); no green cells without green
+    cells.forEach((c, i) => { const x = 2 + i * 4, last = i === cells.length - 1;
+      if (c.n < filled) { const part = c.n === filled - 1 ? Math.max(0.12, Math.min(1, half - c.n)) : 1, fh = Math.max(1, Math.round(c.h * part)); G.rect(x + 1, base - fh, last ? 3 : 4, fh, c.green ? C.EM : C.AM); } });
+    cells.forEach((c, i) => { const x = 2 + i * 4, nx = cells[i + 1];
+      G.rect(x, base - c.h - 1, 5, 1, C.IN);                                              // its top
+      if (nx) G.rect(x + 4, base - c.h - 1, 1, c.h - nx.h + 1, C.IN); else G.rect(x + 4, base - c.h, 1, c.h, C.IN); });   // the step down to the next, or the thin end
+    if (cells.length) { G.rect(2, base - cells[0].h, 1, cells[0].h, C.IN); G.rect(2, base, cells.length * 4 + 1, 1, C.IN); }   // the tall end and the bottom
     /* in the top right: the backpack in the outside slot while it is on you, then what is in your hands, each new thing
        slotting in to its left. Set the backpack down and its slot goes; the rest move out to the edge. */
     let hx = 160 - 2 - 12;
@@ -1274,7 +1275,8 @@
   }
   function placePrompt() {
     if (!promptEl || promptEl.hidden || !G.cv) return; const r = G.cv.getBoundingClientRect(), h = promptEl.offsetHeight || 22;
-    const top = r.top >= h + 8 ? r.top - h - 4 : r.bottom + 6; promptEl.style.top = Math.round(top) + 'px'; promptEl.style.left = Math.round(r.left + r.width / 2) + 'px';
+    const bez = 10, room = r.top - bez;                       // the dark rim round the screen sits just outside the picture
+    const top = room >= h + 8 ? Math.round((room - h) / 2) : r.bottom + bez + 6; promptEl.style.top = Math.round(top) + 'px';   // centred in the gap above, never touching the screen (Tom, 2026-12-03) promptEl.style.left = Math.round(r.left + r.width / 2) + 'px';
   }
   /* THE RIGHT HAND (Tom, 2026-12-03: "a sample of Zorro where the sword always stays in his right hand"). A blade (the sword, a
      machete) is held in the right hand whichever way he faces: on our left when he faces us, on our right when he faces away,

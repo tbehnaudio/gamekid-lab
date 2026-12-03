@@ -60,7 +60,7 @@
   };
 
   /* ================= the backpack ================= */
-  S.hud = true;                                     // the backpack shows in the corner while you wear it (and on your back: see withBuff in data.js)
+  S.hud = false;                                    // no corner icons (Tom, 2026-12-03: the belly bar "still has something behind it"; "as clear as possible"): the console's backpack button says you have it, and it shows on your back
   S.carried = function () {
     return G.S.flags.packAt ? [] : [{ item: 'pack', name: 'BACKPACK', text: G.packInside() }];
   };
