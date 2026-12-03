@@ -1120,7 +1120,7 @@
     const first = !W, oW = W, oH = H; W = r.width; H = r.height; dpr = d; if (!first) { view.x += (W - oW) / 2; view.y += (H - oH) / 2; }   // the middle stays the middle when the panel opens or shuts (no jump)
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     minS = Math.min(W / mapW(), H / mapH()) * 0.9;
-    if (first) fitAll(true); else clamp();
+    if (first) fitAll(true); else clamp(); labelUI = null;
     wrap.classList.toggle('short', H < 470);                        // a short map (the panel up): the roam buttons go in a row, clear of the zoom (Tom, 2026-12-03)
   }
   function clamp() {
@@ -1149,7 +1149,7 @@
     CH.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (!sea.includes(row[i])) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; } });
     return (landBox = x1 < 0 ? null : [x0 * k, y0 * k, (x1 + 1) * k, (y1 + 1) * k]);
   }
-  const fitAll = now => { const b = allLand(); if (!b) return flyTo(mapW() / 2, mapH() / 2, minS / 0.9 * 0.96, now); fitSeen(b, 48, now); };
+  const fitAll = now => { const b = allLand(); if (!b) return flyTo(mapW() / 2, mapH() / 2, minS / 0.9 * 0.96, now); fitSeen(b, Math.max(48, Math.round(Math.max(b[2] - b[0], b[3] - b[1]) * 0.05)), now); };   // a little sea all round, so nothing (the Sandbank) sits on the edge
   const fitSeen = (b, pad, now) => {                             // a box of tiles, fitted into the part of the map above the panel
     const pn = $('#panel'), c0 = cv.getBoundingClientRect(), pr = pn && !document.body.classList.contains('shut') && !document.body.classList.contains('menu') ? pn.getBoundingClientRect() : null;
     const seen = pr && pr.top > c0.top + 80 && pr.top < c0.bottom ? pr.top - c0.top : H, s = Math.min(2, W / ((b[2] - b[0] + pad * 2) * T), seen / ((b[3] - b[1] + pad * 2) * T));
@@ -1166,13 +1166,13 @@
      to included; if none is showing, all of them come on. */
   function boundsSwitch() { if (showBounds || areaSel) { showBounds = false; areaSel = null; } else showBounds = true; renderChips(); renderPanel(); }
   function renderChips() {
-    if (!srch.open) renderSearch();
+    if (!srch.open) renderSearch(); labelUI = null;
     const chips = $('#rooms'), side = $('#roambox'); chips.innerHTML = ''; side.innerHTML = '';
     const add = (box, id, icon, word, fn, on) => { const b = make('button', 'mini' + (on ? ' on' : '') + (icon ? '' : ' wordb'), (icon ? '<i>' + icon + '</i>' : '') + word); b.type = 'button'; b.id = id; b.setAttribute('aria-label', word); b.addEventListener('click', fn); box.appendChild(b); return b; };
     if (G.ISLAND_SET && G.ISLAND_SET.bounds) add(chips, 'fitall', '', 'All', () => fitAll());   /* All is up top with the other map controls (Tom, 2026-12-03: at the bottom it covered the little island) */
     if (G.ISLAND_SET && G.ISLAND_SET.bounds) add(chips, 'bounds', '', 'Bounds', boundsSwitch, showBounds || !!areaSel);     // the red bounds of every area: his to switch on and off
     if (G.ISLAND_SET && G.ISLAND_SET.bounds) add(chips, 'labels', '', 'Labels', () => { showLabels = !showLabels; try { localStorage.setItem('survivor-labels', showLabels ? 'on' : 'off'); } catch (e) { /* fine */ } renderChips(); }, showLabels);   // the place names: his to switch on and off
-    if (follow && follow !== 'YOU' && !centred()) { const p = person(follow); add(chips, 'following', '\uD83D\uDC41\uFE0F', (p ? p.who : '') + ' \u2715', () => { follow = null; renderChips(); renderPanel(); }, true).classList.add('wide'); }
+    /* no 👁 chip while following someone (Tom, 2026-12-03: "That shouldn't even be a thing ... it's obvious that I'm locked on to somebody") */
     add(side, 'roam', '\uD83D\uDEB6', 'Roam', () => { roam = !roam; if (armed) disarm(); if (!roam) { roamTo = steer = null; } else if (roamer) follow = roamer.who; renderChips(); say(roam ? (roamer ? 'Roam is on. Tap to walk or to place yourself.' : 'Roam is on. Tap the map where you want to stand.') : 'Roam is off. Taps select things again.'); }, roam);
     if (roamer) {
       add(side, 'reframe', '\uD83C\uDFAF', 'Reframe', () => { follow = roamer.who; flyTo(roamer.px + 8, roamer.py + 8, Math.max(2, closeUp())); renderChips(); });
@@ -1364,7 +1364,7 @@
     if (sel && sel.spot && inMode(sel.spot[0])) ring(sel.spot[0], sel.spot[1], sel.spot[2], '#0a66d8');
     if (sel && sel.place && mode === 'island') ring('world', sel.place[0], sel.place[1], '#0a66d8');
     /* people: where they have been, where they are, who they are */
-    ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';   // name tags a touch smaller (Tom, 2026-12-03)
     const nameTags = [];
     if (layers.people) people.forEach(p => {
       if (!p.seen || p.away || !inMode(p.map)) return;
@@ -1380,12 +1380,12 @@
       const name = p.who + (p.real && !on ? ' (last seen)' : ''), w = ctx.measureText(name).width + 10, lx = X(p.px + 8); let ly = Y(p.py) - 9;
       /* the tribe's dot sits inside the name tag, at its left end, so the two can never come apart or lie on a neighbour's tag
          (Tom, 2026-12-03: "make sure that the name tag and the dot are not overlapping") */
-      const dw = p.tribe ? 11 : 0, tw = w + dw;
-      const clash = () => nameTags.some(q => lx - tw / 2 < q[2] && lx + tw / 2 > q[0] && ly - 8 < q[3] && ly + 8 > q[1]);   // people bunched up: a tag that would lie on another goes up one row; still no room, it waits until he zooms in (as Google Maps does)
-      if (clash()) { ly -= 19; if (clash() && !picked && !p.real) { ctx.globalAlpha = 1; return; } }
-      nameTags.push([lx - tw / 2 - 2, ly - 9, lx + tw / 2 + 2, ly + 9]);
-      ctx.fillStyle = p.real ? '#0a66d8' : 'rgba(28,28,30,.82)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(lx - tw / 2, ly - 8, tw, 16, 8) : ctx.rect(lx - tw / 2, ly - 8, tw, 16); ctx.fill();
-      if (p.tribe) { ctx.fillStyle = pinCol(p.tribe.color); ctx.beginPath(); ctx.arc(lx - tw / 2 + 8, ly, 3.4, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#000'; ctx.lineWidth = 1.2; ctx.stroke(); }
+      const dw = p.tribe ? 10 : 0, tw = w + dw - 2;
+      const clash = () => nameTags.some(q => lx - tw / 2 < q[2] && lx + tw / 2 > q[0] && ly - 7 < q[3] && ly + 7 > q[1]);   // people bunched up: a tag that would lie on another goes up one row; still no room, it waits until he zooms in (as Google Maps does)
+      if (clash()) { ly -= 17; if (clash() && !picked && !p.real) { ctx.globalAlpha = 1; return; } }
+      nameTags.push([lx - tw / 2 - 2, ly - 8, lx + tw / 2 + 2, ly + 8]);
+      ctx.fillStyle = p.real ? '#0a66d8' : 'rgba(28,28,30,.82)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(lx - tw / 2, ly - 7, tw, 14, 7) : ctx.rect(lx - tw / 2, ly - 7, tw, 14); ctx.fill();
+      if (p.tribe) { ctx.fillStyle = pinCol(p.tribe.color); ctx.beginPath(); ctx.arc(lx - tw / 2 + 7, ly, 3, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#000'; ctx.lineWidth = 1.2; ctx.stroke(); }
       ctx.fillStyle = '#fff'; ctx.fillText(name, lx + dw / 2, ly + 0.5); ctx.globalAlpha = 1;
     });
     /* the hard bounds of every area, in red, while he is in Setup (Tom, 2026-12-01: "show me with those red lines the HARD BOUNDS of every area. then we can start refining them") */
@@ -1614,29 +1614,51 @@
      the big ones (camps, Tribal, challenge places, the marooning, landings) sooner, the rest later, each fading in. Where two
      would overlap, the more important one stays and the other waits for room. */
   const BIG_KIND = ['camp', 'tribal', 'arena', 'marooning', 'reward', 'landing', 'twist'];
+  /* How it works (the way map engines such as Mapbox place their labels, kept small):
+     - each frame, every candidate name is ranked (islands, then the big places, then the rest; within a rank the one already
+       showing first, then the larger), and placed greedily: the first spot that collides with nothing placed is taken;
+     - a place name tries four spots round its dot (right, left, above, below); an island's name sits over the island, or, when
+       the island is only a speck on the screen, beside it with a dot (so the Sandbank always has its name);
+     - names never cover the map's buttons, the search line, or a player and their name tag;
+     - names fade in and out (about a fifth of a second) instead of popping, and one already showing keeps its spot first,
+       so nothing flickers while the map moves;
+     - text widths are measured once and kept; the buttons' places are read only when they change (labelUI). */
+  const labA = {}, labS = {}, labW = new Map(); let labelUI = null, labDbg = null;
+  const LFONT = { isle: '600 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif', place: '500 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif' };
+  const textW = (f, t) => { const k = f + '|' + t; let w = labW.get(k); if (w == null) { ctx.save(); ctx.font = f; w = ctx.measureText(t).width; ctx.restore(); labW.set(k, w); } return w; };
+  function readLabelUI() {                                         // where the buttons and the search line are, over the map (read again on resize and when the chips change)
+    const c0 = cv.getBoundingClientRect(), r = el => { const q = el && el.getBoundingClientRect(); return q && q.height ? [q.left - c0.left - 4, q.top - c0.top - 4, q.right - c0.left + 4, q.bottom - c0.top + 4] : null; };
+    labelUI = [r($('#search')), r($('#rooms')), r($('#roambox'))].filter(Boolean);
+  }
   function mapLabels(X, Y) {
-    const c0 = cv.getBoundingClientRect(), under = el => { const r = el && el.getBoundingClientRect(); return r && r.height ? [r.left - c0.left, r.top - c0.top, r.right - c0.left, r.bottom - c0.top] : null; };
-    const font = w => w + ' -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif', taken = [under($('#search')), under($('#rooms')), under($('#roambox'))].filter(Boolean);   // never under the search line or the buttons
-    if (layers.people) people.forEach(p => { if (!p.seen || p.away || p.map !== 'world') return; const px = X(p.px + 8), py = Y(p.py + 8), r = farOut ? 6 : Math.max(T * view.s, 18) * 0.6; taken.push([px - r, py - r - (farOut ? 0 : 22), px + r, py + r]); });   // nor on a player (or their name tag)
-    const free = R => R[0] > 2 && R[2] < W - 2 && R[1] > 2 && R[3] < H - 2 && !taken.some(q => R[0] < q[2] && R[2] > q[0] && R[1] < q[3] && R[3] > q[1]);
+    if (!labelUI) readLabelUI();
+    const taken = labelUI.slice(), hit = R => R[0] < 2 || R[2] > W - 2 || R[1] < 2 || R[3] > H - 2 || taken.some(q => R[0] < q[2] && R[2] > q[0] && R[1] < q[3] && R[3] > q[1]);
+    if (layers.people) people.forEach(p => { if (!p.seen || p.away || p.map !== 'world') return; const px = X(p.px + 8), py = Y(p.py + 8), r = farOut ? 6 : Math.max(T * view.s, 18) * 0.6; taken.push([px - r, py - r - (farOut ? 0 : 22), px + r, py + r]); });   // never on a player, nor their name tag
     const want = [];
-    AISLE.forEach(i => { const b = isleBox(i); if (b[0] > b[2]) return; const xa = X(b[0] * T), xb = X(b[2] * T), ya = Y(b[1] * T), yb = Y(b[3] * T), size = Math.max(xb - xa, yb - ya); if (xb < 0 || xa > W || yb < 0 || ya > H || size < 12) return;
-      want.push({ text: i, x: (xa + xb) / 2, y: (ya + yb) / 2, rank: 0, size, a: 0.62 * Math.min(1, (size - 12) / 20), isle: true }); });
-    allAreas().forEach(ar => { if (ar.kind === 'closed') return; const big = BIG_KIND.includes(ar.kind), at = 110, need = big ? 70 : 150, size = Math.max(ar.box[2] - ar.box[0], ar.box[3] - ar.box[1]) * T * view.s; if (size < need) return;
+    AISLE.forEach(i => { const b = isleBox(i); if (b[0] > b[2]) return; const xa = X(b[0] * T), xb = X(b[2] * T), ya = Y(b[1] * T), yb = Y(b[3] * T); if (xb < -40 || xa > W + 40 || yb < -40 || ya > H + 40) return;
+      const size = Math.max(xb - xa, yb - ya); want.push({ id: 'i' + i, text: i, x: (xa + xb) / 2, y: (ya + yb) / 2, rank: 0, size, isle: true, speck: size < 18, op: 0.68 }); });
+    allAreas().forEach(ar => { if (ar.kind === 'closed') return; const big = BIG_KIND.includes(ar.kind), need = big ? 70 : 150, size = Math.max(ar.box[2] - ar.box[0], ar.box[3] - ar.box[1]) * T * view.s; if (size < need) return;
       const x = X((ar.at.x + 0.5) * T), y = Y((ar.at.y + 0.5) * T); if (x < -20 || x > W + 20 || y < -20 || y > H + 20) return;
-      want.push({ text: ar.name, x, y, rank: big ? 1 : 2, size, a: Math.min(1, (size - need) / (at * 0.5)) }); });
-    want.sort((p, q) => p.rank - q.rank || q.size - p.size);
+      want.push({ id: 'a' + ar.isle + '|' + ar.name, text: ar.name, x, y, rank: big ? 1 : 2, size, op: Math.min(1, 0.35 + (size - need) / 80) }); });
+    want.sort((p, q) => p.rank - q.rank || ((labA[q.id] || 0) > 0.5) - ((labA[p.id] || 0) > 0.5) || q.size - p.size);
+    const shown = {}; labDbg = want;
     ctx.save(); ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     want.forEach(l => {
-      ctx.font = font(l.isle ? '600 14px' : '500 12px'); const w = ctx.measureText(l.text).width, h = l.isle ? 18 : 15;
-      let R, tx, align = 'left';
-      if (l.isle) { const cx = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, l.x)); R = [cx - w / 2 - 3, l.y - h / 2, cx + w / 2 + 3, l.y + h / 2]; tx = cx; align = 'center'; }   // an island at the edge keeps its name on the screen
-      else { R = [l.x - 4, l.y - h / 2, l.x + 8 + w, l.y + h / 2]; tx = l.x + 7; if (!free(R)) { R = [l.x - 8 - w, l.y - h / 2, l.x + 4, l.y + h / 2]; tx = l.x - 7; align = 'right'; } }
-      if (!free(R)) return; taken.push([R[0] - 4, R[1] - 3, R[2] + 4, R[3] + 3]);
-      ctx.globalAlpha = Math.max(0, Math.min(1, l.a));
-      if (!l.isle) { ctx.fillStyle = 'rgba(20,24,32,.75)'; ctx.beginPath(); ctx.arc(l.x, l.y, 3.6, 0, 6.3); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(l.x, l.y, 2.2, 0, 6.3); ctx.fill(); }   // the place's dot
-      ctx.textAlign = align; ctx.strokeStyle = 'rgba(20,24,32,.72)'; ctx.lineWidth = 3; ctx.strokeText(l.text, tx, l.y); ctx.fillStyle = '#fff'; ctx.fillText(l.text, tx, l.y);
+      const big = l.isle && !l.speck, f = big ? LFONT.isle : LFONT.place, w = textW(f, l.text), h = big ? 18 : 15;
+      const spots = big ? [[Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, l.x)), l.y, 'center']]
+        : [[l.x + 7, l.y, 'left'], [l.x - 7, l.y, 'right'], [l.x, l.y - h + 2, 'center'], [l.x, l.y + h - 2, 'center']];
+      let at = null;
+      for (let k = 0; k < spots.length; k++) { const [tx, ty, al] = spots[k], x0 = al === 'left' ? tx : al === 'right' ? tx - w : tx - w / 2, R = [x0 - 3, ty - h / 2, x0 + w + 3, ty + h / 2], D = big ? null : [l.x - 4, l.y - 4, l.x + 4, l.y + 4];
+        if (!hit(R) && !(D && hit(D))) { at = [tx, ty, al]; labS[l.id] = k; taken.push([R[0] - 4, R[1] - 3, R[2] + 4, R[3] + 3]); if (D) taken.push(D); break; } }
+      const a = labA[l.id] = Math.max(0, Math.min(1, (labA[l.id] || 0) + (at ? 0.2 : -0.2)));   // fade toward shown or hidden
+      l.at = at || (a > 0 ? spots[labS[l.id] || 0] : null);           // fading out: where it last stood, beside where the place is now
+      shown[l.id] = true;
+      if (!a || !l.at) return;
+      ctx.globalAlpha = a * l.op; ctx.font = f;
+      if (!big) { ctx.fillStyle = 'rgba(20,24,32,.75)'; ctx.beginPath(); ctx.arc(l.x, l.y, 3.6, 0, 6.3); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(l.x, l.y, 2.2, 0, 6.3); ctx.fill(); }   // the place's dot
+      ctx.textAlign = l.at[2]; ctx.strokeStyle = 'rgba(20,24,32,.72)'; ctx.lineWidth = 3; ctx.strokeText(l.text, l.at[0], l.at[1]); ctx.fillStyle = '#fff'; ctx.fillText(l.text, l.at[0], l.at[1]);
     });
+    Object.keys(labA).forEach(k => { if (!(k in shown)) { delete labA[k]; delete labS[k]; } });   // gone from view: forgotten
     ctx.restore();
   }
   function isleBox(i) {                                          // the whole island: its outline from the set when there is one, else every area on it
@@ -1685,7 +1707,7 @@
       b.addEventListener('click', () => { srch.open = false; goArea(a); renderSearch(); }); drop.appendChild(b); });
     if (!hits.length) drop.appendChild(make('div', 'snone', 'No places match.'));
     const pn = $('#panel'), top = drop.getBoundingClientRect().top, pr = pn && !document.body.classList.contains('shut') ? pn.getBoundingClientRect() : null;   // never under the panel
-    drop.style.maxHeight = Math.max(140, (pr && pr.top > top ? pr.top : innerHeight) - top - 10) + 'px';
+    drop.style.maxHeight = Math.max(120, Math.min(innerHeight * 0.34, (pr && pr.top > top ? pr.top : innerHeight) - top - 10)) + 'px';
   }
   function goIsle(i) { areaSel = null; fitBox(isleBox(i), 10); }
   function goKind(i, k) { const L = allAreas().filter(a => a.isle === i && (!k || a.kind === k)); if (!L.length) return goIsle(i); if (!k) return goIsle(i);
@@ -2535,7 +2557,7 @@
     base = true; setupPeople();
     renderChips();
     $('#wait').hidden = true;
-    renderPanel(); setSheet(1); resize();
+    renderPanel(); setSheet(sheetOn() ? 0 : 1); resize(); fitAll(true);   // a fresh page: the map with nothing open, everything in view (Tom, 2026-12-03: "every time that I refresh, it always takes me back with the events tab open ... Can it just be no tabs open? ... And all fully everything in view")
     if (chan) chan.postMessage({ t: 'hello' });
     liftSplash();
   }
@@ -2544,7 +2566,7 @@
   const frame = $('#game');
   let ready = false; try { ready = !!(frame.contentWindow && frame.contentWindow.G && frame.contentDocument.readyState === 'complete' && frame.contentWindow.G.boot); } catch (e) { ready = false; }
   if (ready) start(); else frame.addEventListener('load', start);
-  window.CREWVIEW = { skipOpening(home) { if (opening) finishOpening(); if (home) { trips = trips.filter(g => !g.opening); dropHost(); moored = {}; people.forEach(p => { if (!p.cast) return; p.hold = false; p.away = false; p.spot = null; p.x = p.home.x; p.y = p.home.y; p.trail = []; snap(p); }); renderPanel(); } }, opening() { return opening ? { phase: opening.phase, t: opening.t, boats: opening.boats.map(b => ({ at: b.at, dock: b.dock, n: b.list.length, inBoat: b.list.filter(p => p.away).length })), centre: opening.centre, gap: opening.gap } : null; }, boats() { return { docks: docks.length, moored: Object.keys(moored).length, trips: trips.map(g => ({ phase: g.phase, t: g.t, opening: !!g.opening, groups: g.groups.map(q => ({ dock: q.dock || null, away: q.list.filter(o => o.p.away).length, n: q.list.length })) })) }; }, view() { return { x: view.x, y: view.y, s: view.s }; }, route(a, b) { const t0 = performance.now(), r = waterRoute(a, b); return { ms: Math.round(performance.now() - t0), r, dry: r.slice(1, -1).filter(q => !SEA_CH.includes((G.islandChart[Math.floor(q[1] / (G.islandScale.down / G.islandChart.length))] || '')[Math.floor(q[0] / (G.islandScale.across / G.islandChart[0].length))])).length, trip: lastTrip() ? { phase: lastTrip().phase, route: lastTrip().route } : null }; }, followInfo() { const trip = lastTrip(), b = trip && (boatAt(trip, trip.groups[0]) || boatAt(trip)); return trip ? { risk: riskOn(), groups: (trip.groups || []).length, minS, s: view.s, free: boardFree, phase: trip.phase, boat: b, scr: b ? [view.x + b[0] * T * view.s, view.y + b[1] * T * view.s] : null, W, H } : null; }, trips() { return trips.map(g => ({ who: g.who, name: g.name, phase: g.phase, n: g.list.length, groups: g.groups.length, event: g.event, home: g.home })); }, gath() { return gath ? { phase: gath.phase, n: gath.list.length, tribes: gath.tribes.length, marks: gath.list.map(o => [o.p.who, o.mark.x, o.mark.y, o.p.x, o.p.y]) } : null; }, tick(who) { who.forEach(w => typeof w === 'number' ? movePick.add(w) : pickPeople.add(w)); renderPanel(); },  setSeat(v) { seat = v; try { localStorage.setItem('survivor-seat', v); } catch (e) { /* fine */ } if (crew.season.begun) castPeople(); else setupPeople(); show($('main').getAttribute('data-show')); }, get HG() { return HG; }, get roamerAt() { return roamer ? [roamer.x, roamer.y] : null; }, openMove(who) { movePick.clear(); pickPeople.clear(); (who || crew.season.tribes.map((t, i) => i)).forEach(w => typeof w === 'number' ? movePick.add(w) : pickPeople.add(w)); if (admin) openMenu(false); tab = 'cast'; moveSheet = true; setSheet(1); renderPanel(); paintTools(); resize(); }, areas() { return allAreas().map((a, i) => ({ name: a.name, isle: a.isle, kind: a.kind, idx: i })); }, tagAll() { return Object.keys(tagMemo.at).map(k => [k].concat(tagMemo.at[k].map(v => Math.round(v * 10) / 10))); }, tagPlaces() { return Object.keys(tagMemo.at).filter(k => k[0] === 'L' || k[0] === 'I').map(k => [k.slice(1), tagMemo.at[k][0], tagMemo.at[k][1]]); },
+  window.CREWVIEW = { labDbg() { return (labDbg || []).map(l => [l.id, Math.round(l.x), Math.round(l.y), Math.round(l.size), l.at ? l.at.map(v => typeof v === 'number' ? Math.round(v) : v) : null]); }, labUI() { return labelUI; }, labels() { return Object.keys(labA).filter(k => labA[k] > 0); }, skipOpening(home) { if (opening) finishOpening(); if (home) { trips = trips.filter(g => !g.opening); dropHost(); moored = {}; people.forEach(p => { if (!p.cast) return; p.hold = false; p.away = false; p.spot = null; p.x = p.home.x; p.y = p.home.y; p.trail = []; snap(p); }); renderPanel(); } }, opening() { return opening ? { phase: opening.phase, t: opening.t, boats: opening.boats.map(b => ({ at: b.at, dock: b.dock, n: b.list.length, inBoat: b.list.filter(p => p.away).length })), centre: opening.centre, gap: opening.gap } : null; }, boats() { return { docks: docks.length, moored: Object.keys(moored).length, trips: trips.map(g => ({ phase: g.phase, t: g.t, opening: !!g.opening, groups: g.groups.map(q => ({ dock: q.dock || null, away: q.list.filter(o => o.p.away).length, n: q.list.length })) })) }; }, view() { return { x: view.x, y: view.y, s: view.s }; }, route(a, b) { const t0 = performance.now(), r = waterRoute(a, b); return { ms: Math.round(performance.now() - t0), r, dry: r.slice(1, -1).filter(q => !SEA_CH.includes((G.islandChart[Math.floor(q[1] / (G.islandScale.down / G.islandChart.length))] || '')[Math.floor(q[0] / (G.islandScale.across / G.islandChart[0].length))])).length, trip: lastTrip() ? { phase: lastTrip().phase, route: lastTrip().route } : null }; }, followInfo() { const trip = lastTrip(), b = trip && (boatAt(trip, trip.groups[0]) || boatAt(trip)); return trip ? { risk: riskOn(), groups: (trip.groups || []).length, minS, s: view.s, free: boardFree, phase: trip.phase, boat: b, scr: b ? [view.x + b[0] * T * view.s, view.y + b[1] * T * view.s] : null, W, H } : null; }, trips() { return trips.map(g => ({ who: g.who, name: g.name, phase: g.phase, n: g.list.length, groups: g.groups.length, event: g.event, home: g.home })); }, gath() { return gath ? { phase: gath.phase, n: gath.list.length, tribes: gath.tribes.length, marks: gath.list.map(o => [o.p.who, o.mark.x, o.mark.y, o.p.x, o.p.y]) } : null; }, tick(who) { who.forEach(w => typeof w === 'number' ? movePick.add(w) : pickPeople.add(w)); renderPanel(); },  setSeat(v) { seat = v; try { localStorage.setItem('survivor-seat', v); } catch (e) { /* fine */ } if (crew.season.begun) castPeople(); else setupPeople(); show($('main').getAttribute('data-show')); }, get HG() { return HG; }, get roamerAt() { return roamer ? [roamer.x, roamer.y] : null; }, openMove(who) { movePick.clear(); pickPeople.clear(); (who || crew.season.tribes.map((t, i) => i)).forEach(w => typeof w === 'number' ? movePick.add(w) : pickPeople.add(w)); if (admin) openMenu(false); tab = 'cast'; moveSheet = true; setSheet(1); renderPanel(); paintTools(); resize(); }, areas() { return allAreas().map((a, i) => ({ name: a.name, isle: a.isle, kind: a.kind, idx: i })); }, tagAll() { return Object.keys(tagMemo.at).map(k => [k].concat(tagMemo.at[k].map(v => Math.round(v * 10) / 10))); }, tagPlaces() { return Object.keys(tagMemo.at).filter(k => k[0] === 'L' || k[0] === 'I').map(k => [k.slice(1), tagMemo.at[k][0], tagMemo.at[k][1]]); },
     pickLanding(id) { const L = LANDINGS.find(q => q.id === id); pickPlace = { name: L.name, at: landingAt(L), landing: L.id }; renderPanel(); },
     pickArea(n) { const a = allAreas().find(q => q.b.name === n); pickPlace = { name: a.name, at: a.at, area: a.b.name }; renderPanel(); },
     landings() { return LANDINGS.map(L => [L.id, landingAt(L)]); },
