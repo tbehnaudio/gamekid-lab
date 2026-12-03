@@ -1224,10 +1224,10 @@
   /* A with something in your hands. Returns a scene to play, or null for A's ordinary job */
   /* A BLADE IN THE HANDS SWINGS (Tom, 2026-12-03: "when you're holding a sword or a machete, pressing A needs to swing it"). The
      swing shows for SWING_N frames; whatever he faces gets the blade (a palm, a plant: the game's own use, as A always did). */
-  let swingAt = -99; const SWING_N = 10;
+  let swingAt = -99, swingDir = 'down'; const SWING_N = 12;
   function handDo() {
     const f = F(), id = f.hand; if (!id) return null;
-    if (BLADE[id]) return () => { swingAt = G.tick; G.audio.sfx('move'); const q = front(); if (G.story.interactiveAt && G.story.interactiveAt(q.x, q.y)) G.controls.do('use'); };
+    if (BLADE[id]) return () => { swingAt = G.tick; swingDir = G.player.dir; G.audio.sfx('move'); const q = front(); if (G.story.interactiveAt && G.story.interactiveAt(q.x, q.y)) G.controls.do('use'); };
     const q = front(), lvl = eatLevel(id);
     if (id === 'coconut' && rockAhead(q)) return () => work(q.x, q.y, 6, 'CRACK', async () => { f.hand = 'coconut_o'; G.audio.sfx('win'); G.toast(HAND_HINT.coconut_o); G.autosave(); });
     if (fireAhead(q)) return async () => { stow(true); await fireUse(q.x, q.y); };          // the fire's own choices: feed it, cook
@@ -1276,6 +1276,39 @@
     if (!promptEl || promptEl.hidden || !G.cv) return; const r = G.cv.getBoundingClientRect(), h = promptEl.offsetHeight || 22;
     const top = r.top >= h + 8 ? r.top - h - 4 : r.bottom + 6; promptEl.style.top = Math.round(top) + 'px'; promptEl.style.left = Math.round(r.left + r.width / 2) + 'px';
   }
+  /* THE RIGHT HAND (Tom, 2026-12-03: "a sample of Zorro where the sword always stays in his right hand"). A blade (the sword, a
+     machete) is held in the right hand whichever way he faces: on our left when he faces us, on our right when he faces away,
+     out in front facing right, and on his far side facing left, where his body hides part of it. Other things are held as
+     before (G.SURVIVOR_HOLD). */
+  function rightHand() {
+    const b = bodyAt(), P = G.player, top = G.survivorHoldTop ? G.survivorHoldTop(P.style) : 1, by = top + 6, d = P.dir;
+    return d === 'left' ? { x: b.x - 2, y: b.y + by - 1 } : d === 'right' ? { x: b.x + 10, y: b.y + by - 1 } : d === 'up' ? { x: b.x + 9, y: b.y + by } : { x: b.x - 1, y: b.y + by };
+  }
+  /* THE SWING, THE ZELDA WAY (Tom, 2026-12-03: "the sword swinging needs to be a little bit better ... look up how Link swings his
+     sword and uh, use that as inspiration"). As in the top-down Zelda games, A sweeps the blade in a quick arc in front of him,
+     with a white slash trailing it: facing right or left it starts raised and comes over and down in front; facing us it
+     starts at his right side and crosses in front to his left; facing away, from his right over to his left. The blade is drawn
+     dot by dot (hilt, guard, steel, a bright tip) so it stays crisp at any angle. Eased: slow out of the wind-up, fast through
+     the middle. */
+  const SWEEP = { right: [-Math.PI / 2, Math.PI / 4], left: [-Math.PI / 2, -Math.PI * 5 / 4], down: [Math.PI, 0], up: [0, -Math.PI] };
+  function behindLeft(id, ox, oy) {                             // the blade turned to point left, with every dot of his left-facing body taken out
+    const k = 'L|' + id + '|' + ox + '|' + oy + '|' + G.player.style.id; if (hid[k]) return hid[k];
+    const icon = G.itemIcon(id), s2 = G.makeCanvas(icon.width, icon.height);
+    s2.x.save(); s2.x.translate(icon.width, 0); s2.x.scale(-1, 1); s2.x.drawImage(icon, 0, 0); s2.x.restore();
+    s2.x.globalCompositeOperation = 'destination-out'; s2.x.drawImage(G.sprite(G.player.style, 'left', 0), -ox, -oy);
+    return (hid[k] = s2.c);
+  }
+  function swing(b, sw) {
+    const d = SWEEP[swingDir] ? swingDir : 'down', v = DIRV[d] || [0, 1], px = b.x + 8 + v[0] * 3, py = b.y + 9 + v[1] * 2, ang = k => { const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; return SWEEP[d][0] + (SWEEP[d][1] - SWEEP[d][0]) * e; };
+    const k = sw / (SWING_N - 1), L = 10, dot = (x, y, c) => G.rect(Math.round(x), Math.round(y), 1, 1, c);
+    G.ctx.save();
+    for (let j = 1; j <= 5; j++) { const kk = Math.max(0, k - j * 0.06); if (kk === k) continue; G.ctx.globalAlpha = 0.8 - j * 0.14; const a = ang(kk); for (let r = L - 4; r <= L + 1; r++) dot(px + Math.cos(a) * r, py + Math.sin(a) * r, C.CR); }   // the slash, fading behind the blade
+    G.ctx.globalAlpha = 1; const a = ang(k), cx = Math.cos(a), cy = Math.sin(a);
+    for (let i = 0; i <= L; i++) dot(px + cx * i - cy, py + cy * i + cx, C.IN);                                       // a dark edge along one side, so the steel shows on sand
+    for (let i = 0; i <= L; i++) dot(px + cx * i, py + cy * i, i < 2 ? C.PW : C.CR);                                 // hilt, then bright steel
+    dot(px + cx * 2 - cy, py + cy * 2 + cx, C.IN); dot(px + cx * 2 + cy, py + cy * 2 - cx, C.IN);                    // the guard
+    G.ctx.restore();
+  }
   G.overlays.push(function drawHands() {
     if (!G.player || !G.cam || G.state.scene !== 'world') return;
     if (G.player.dir === 'left' || G.player.dir === 'right') holdSide = G.player.dir;   // remembered even with nothing in his hands
@@ -1284,16 +1317,14 @@
       /* STEADY (Tom, 2026-12-02: "walking with an item is super jumpy, item shoots around a bit, jittery"): where it sits is kept
          relative to his body, so walking never shakes it; and when he turns, it slides to its new place over a few frames
          instead of jumping (a thumb wobbling on the stick no longer flicks it from side to side). */
-      const o = overHead(), b = bodyAt(), want = [o.x - b.x, o.y - b.y];
+      const o = BLADE[id] ? rightHand() : overHead(), b = bodyAt(), want = [o.x - b.x, o.y - b.y];
       if (!heldAt || heldAt.id !== id) heldAt = { id, x: want[0], y: want[1] };
       const step = (a, z) => a === z ? a : a < z ? Math.min(z, a + 2) : Math.max(z, a - 2);
       heldAt.x = step(heldAt.x, want[0]); heldAt.y = step(heldAt.y, want[1]);
       const ox = heldAt.x, oy = heldAt.y;
-      const sw = G.tick - swingAt, flip = BLADE[id] && (P.dir === 'left' || (P.dir !== 'right' && holdSide === 'left'));   // A BLADE POINTS THE WAY HE FACES (Tom: "the sword actually needs to change its lean with whatever direction")
-      if (BLADE[id] && sw >= 0 && sw < SWING_N) {                 // the swing: raised, then brought down and out in front of him
-        const a = atHand(), k = sw / (SWING_N - 1), ang = (flip ? 1 : -1) * (Math.PI / 2) * (1 - k), x = a.x + (P.dir === 'left' ? -3 : P.dir === 'right' ? 3 : 0), y = a.y - 4 + Math.round(k * 4);
-        G.ctx.save(); G.ctx.translate(x + 4, y + 4); if (flip) G.ctx.scale(-1, 1); G.ctx.rotate(flip ? -ang : ang); G.ctx.drawImage(G.itemIcon(id), -4, -4); G.ctx.restore();
-      }
+      const sw = G.tick - swingAt, flip = BLADE[id] ? (P.dir === 'left' || P.dir === 'down') : (P.dir === 'left' || (P.dir !== 'right' && holdSide === 'left'));   // a blade leans out from the right hand: left facing left, and facing us (his right hand is on our left)
+      if (BLADE[id] && sw >= 0 && sw < SWING_N) swing(b, sw);
+      else if (BLADE[id] && P.dir === 'left') G.ctx.drawImage(behindLeft(id, ox, oy), b.x + ox, b.y + oy);   // facing left, the right hand is on his far side: the body hides part of the blade
       else if (P.dir === 'up' && holdStyle() !== 'up') G.ctx.drawImage(behind(id, ox, oy), b.x + ox, b.y + oy);   // walking away: his body hides all but its edge
       else if (flip) { G.ctx.save(); G.ctx.translate(b.x + ox + 8, b.y + oy); G.ctx.scale(-1, 1); G.ctx.drawImage(G.itemIcon(id), 0, 0); G.ctx.restore(); }
       else G.ctx.drawImage(G.itemIcon(id), b.x + ox, b.y + oy);
