@@ -79,17 +79,23 @@
     for (let k = 0; k < segs.length; k++) { if (d <= segs[k] || k === segs.length - 1) { const t = segs[k] ? Math.min(1, d / segs[k]) : 1; return [route[k][0] + (route[k + 1][0] - route[k][0]) * t, route[k][1] + (route[k + 1][1] - route[k][1]) * t]; } d -= segs[k]; }
     return route[route.length - 1];
   }
+  function riderStyles(r) {                       // who is in the boat, as they look (you among them)
+    if (r.styles) return r.styles;
+    const list = (r.riders || []).map(q => q.host ? G.STYLES.host : (q.look ? G.survivorLook(q.look, q.buff, true, false) : null)).filter(Boolean);
+    return (r.styles = list.length ? list : [G.player.style].filter(Boolean));
+  }
   function drawSea(r) {
     const t = G.tick - r.t0, k = Math.min(1, t / r.n), K = G.islandScale.K, P = SEA_ZOOM, at = along(r.route, k), ahead = along(r.route, Math.min(1, k + 0.01));
     const cx = at[0] / K, cy = at[1] / K, sw = 160 / P, sh = 132 / P, pic = G.islandSeaPic();
     G.rect(0, 0, 160, 144, C.SA); G.ctx.imageSmoothingEnabled = false; G.ctx.drawImage(pic, cx - sw / 2, cy - sh / 2, sw, sh, 0, 12, 160, 132);
     for (let i = 0; i < 18; i++) { const x = ((i * 37 + (t >> 1)) % 170) - 5, y = 14 + (i * 23) % 128; G.rect(x, y, 2, 1, C.TL); }   // glints on the water
-    const S = q => [Math.round(80 + (q[0] / K - cx) * P), Math.round(78 + (q[1] / K - cy) * P)];
-    for (let j = 1; j <= 8; j++) { const q = S(along(r.route, Math.max(0, k - j * 0.006))); G.rect(q[0] - 1, q[1], 2, 1, C.CR); }   // the wake
-    const dx = ahead[0] - at[0], dy = ahead[1] - at[1], wide = Math.abs(dx) >= Math.abs(dy);
-    const bw = wide ? 13 : 7, bh = wide ? 7 : 13; G.rect(80 - (bw >> 1), 78 - (bh >> 1), bw, bh, C.WN); G.rect(80 - (bw >> 1) + 1, 78 - (bh >> 1) + 1, bw - 2, bh - 2, C.AM);   // the boat, seen from above
-    const n = Math.max(1, Math.min(6, r.mates || 1)), col = r.buff == null ? C.RB : r.buff;
-    for (let i = 0; i < n; i++) { const o = i - (n - 1) / 2, x = wide ? Math.round(80 + o * 2) : 79, y = wide ? 77 : Math.round(78 + o * 2); G.rect(x, y, 1, 1, i === 0 && (t >> 4) & 1 ? C.CR : col); }   // you and your tribe mates, in your buff colour (you blink)
+    /* THE TRIBE IN ITS BOAT (Tom, 2026-12-03: "from their own personal little Game Boy view, they would be seeing that view of the
+       whole tribe kind of from a little bird's eye view. zoomed out just far enough to where they can all still be visible"):
+       the tribe's own boat (data.js, G.longboatPic) with everyone in it, bigger than the map under it so every face shows. */
+    const dx = ahead[0] - at[0]; if (Math.abs(dx) > 0.01) r.dir = dx >= 0 ? 'right' : 'left';
+    const boat = G.longboatPic(riderStyles(r), (r.riders || []).length || r.mates || 1, r.dir || 'right', r.buff == null ? null : r.buff), bob = (t >> 4) & 1;
+    const back = r.dir === 'left' ? 1 : -1; for (let j = 1; j <= 7; j++) G.rect(Math.round(80 + back * (boat.width / 2 + j * 5)), 83 + ((j + (t >> 3)) & 1), 3, 1, C.CR);   // the wake, out behind the motor
+    G.ctx.drawImage(boat, Math.round(80 - boat.width / 2), 64 + bob);
     G.rect(0, 0, 160, 12, C.IN); G.textCenter(r.text, 3, C.CR, 1);
   }
   function drawRide(r) {
@@ -114,7 +120,7 @@
         if (d.fast) { if (G.ISLAND.put) G.ISLAND.put(d.to); G.player.dir = 'up'; continue; }   // a SNAP (the host's fast way, for testing or to save time): no boat, no dark, just there
         /* THE BOAT RIDE (Tom, 2026-12-02: the boat overhaul, "real boat ride"). You see yourself in the boat: it pulls away from
            one shore, crosses open water, and runs up onto the far one. Then you are set down there, on the sand. */
-        await G.fadeOut(); ride = { text: d.text || 'THE BOAT', t0: G.tick, n: RIDE, how: d.how || 'beach', route: d.route && d.route.length > 1 && G.islandSeaPic ? d.route : null, mates: d.mates, buff: d.buff }; G.fadeV = 0;
+        await G.fadeOut(); ride = { text: d.text || 'THE BOAT', t0: G.tick, n: RIDE, how: d.how || 'beach', route: d.route && d.route.length > 1 && G.islandSeaPic ? d.route : null, mates: d.mates, buff: d.buff, riders: d.riders || null }; G.fadeV = 0;
         await G.wait(RIDE - 18); await G.fadeOut();
         if (d.land && d.walk) {                    // a place up the trail (Tom, 2026-12-03): step off at the landing, a few steps up the trail, then movie magic, you are there
           if (G.ISLAND.put) G.ISLAND.put(d.land); G.player.dir = 'up'; ride = null; await G.fadeIn();

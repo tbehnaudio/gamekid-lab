@@ -468,13 +468,14 @@
   function groupsOf(list) {                                         // one group a tribe, each with its own boat
     const byT = {}; list.forEach(o => { const k = o.p.cast ? o.p.cast.tribe : 'x'; (byT[k] = byT[k] || []).push(o); });
     const cen = (L2, f) => L2.reduce((a, o) => { const q = f(o); return [a[0] + q.x / L2.length, a[1] + q.y / L2.length]; }, [0, 0]);
-    return Object.keys(byT).map(k => { const L2 = byT[k], tr = crew.season.tribes[k]; return { list: L2, color: tr ? G.PAL[tr.color] : '#0a66d8', name: tr ? tr.name : '', from: cen(L2, o => o.p), to: cen(L2, o => o.land || o.to), end: cen(L2, o => o.to) }; });
+    return Object.keys(byT).map(k => { const L2 = byT[k], tr = crew.season.tribes[k]; return { list: L2, color: tr ? G.PAL[tr.color] : '#0a66d8', col: tr ? tr.color : null, name: tr ? tr.name : '', from: cen(L2, o => o.p), to: cen(L2, o => o.land || o.to), end: cen(L2, o => o.to) }; });
   }
   function unTrip(p) {                                              // take someone out of the trip they were standing in
     const g = tripOf(p); if (!g) return; g.list = g.list.filter(o => o.p !== p); g.groups = groupsOf(g.list);
-    if (!g.list.length) trips = trips.filter(x => x !== g); else g.who = tribeLabel(g.list.map(o => o.p));
+    if (!g.list.length) { trips = trips.filter(x => x !== g); if (g.opening) dropHost(); } else g.who = tribeLabel(g.list.map(o => o.p));
   }
   function makeTrip(who, dest, snap, label, opt) {                 // dest: 'camp', or { name, at, area?, landing? }
+    if (opening) finishOpening();                                  // sent off before the opening is over: it ends where it would have
     const onBoat = who.filter(p => { const g = tripOf(p); return g && travelling(g); });
     who = who.filter(p => !onBoat.includes(p));
     if (!who.length) { say(onBoat.length ? 'They are still on their way. Send them again once they land.' : 'Nobody to send.'); return null; }
@@ -516,36 +517,72 @@
   const placeDest = i => { const P = PLACES[i]; if (!P) return null; const b = G.ISLAND_SET.boat.find(q => q.name === P[0]); return b ? { name: P[1], at: { x: b.x, y: b.y } } : null; };
   const WALKIN = 100;                                            // ticks of the walk in from the landing before the cut (movie magic)
   function stepTrips() { trips.slice().forEach(stepTrip); }
+  /* REAL BOATS (Tom, 2026-12-03: "there's an icon of a boat, but there's not actually a boat object that the actual players are
+     getting into ... you could actually see the players getting in the boat"; then for a trip to camp: "all the players getting
+     back into their boats ... the boat will go to the shore or to the dock ... all the players will get off the boat ... walk into
+     a little group and then they will be released"). On Cinematic each tribe walks down to the water where its boat waits, they
+     step in one by one, the boat crosses, pulls up at the landing, they step out one by one, and walk up together. Going home
+     they walk up to their camp and are let go there. The boat is G.longboatPic (data.js): the tribe's own boat. */
+  const BOARD_GAP = 7, OUT_GAP = 7;                               // ticks between one person stepping in (or out) and the next
+  const wetBy = (x, y, lim) => nearest(x, y, (i, j) => wet(i, j) && wet(i + 1, j) && wet(i - 1, j), lim || 12);   // a spot of water a boat fits in, near a tile
+  let docks = [];                                                  // boats that have just pulled in, emptying: { at, col, dir, seats, list: [person], t0 }
   function stepTrip(g) {
     if (g.phase === 'there') return; g.t++;
     const sims = g.list.filter(o => !o.p.real), me = g.list.find(o => o.p.real);
     if (g.phase === 'called') {
       /* THEY GATHER FIRST (Tom, 2026-12-03: "your character would automatically start doing his little run, to the group where the
-         group would gather, at the boat, and then they would all get in the boat"). On Cinematic each group runs together before
-         they board. */
-      if (g.t === 1 && !g.snap) g.groups.forEach(q => { const c = nearest(Math.round(q.from[0]), Math.round(q.from[1]), walkable, 30); if (!c) return; q.muster = c; q.list.forEach((o, k) => { if (o.p.real) return; const spot = nearest(c.x + (k % 3) - 1, c.y + Math.floor(k / 3) - 1, walkable, 6) || c; routeTo(o.p, spot, 40); }); });
+         group would gather, at the boat, and then they would all get in the boat"). On Cinematic each group runs together to the
+         water's edge, where its boat waits, before they board. */
+      if (g.t === 1 && !g.snap) g.groups.forEach(q => { const fx = Math.round(q.from[0]), fy = Math.round(q.from[1]), tb = q.list[0] && q.list[0].p.cast ? q.list[0].p.cast.tribe : -1, mb = moored[tb] && Math.max(Math.abs(moored[tb].x - fx), Math.abs(moored[tb].y - fy)) < 40 ? moored[tb] : null;   // their boat from the marooning is still at the beach: back into it
+        const c = mb ? (nearest(mb.x, mb.y, shoreHere, 12) || nearest(fx, fy, shoreHere, 30)) : (nearest(fx, fy, shoreHere, 30) || nearest(fx, fy, walkable, 30)); if (!c) return; q.muster = c; q.dock = mb || wetBy(c.x, c.y, 8); if (mb) { delete moored[tb]; q.dir = mb.dir; } q.list.forEach((o, k) => { if (o.p.real) return; const spot = nearest(c.x + (k % 3) - 1, c.y + Math.floor(k / 3) - 1, walkable, 6) || c; routeTo(o.p, spot, 40); }); });
       if (g.t === 1 && !g.snap && me) { const q = g.groups.find(q2 => q2.list.includes(me)); if (q && q.muster) { const w = stepsToward({ x: me.p.x, y: me.p.y }, q.muster, 40); if (w) hostCmd({ cmd: 'walk', path: w, face: 'down' }); } }
       const gathered = g.snap || g.t > 200 || (g.t > 50 && sims.every(o => !o.p.route));
       if (!gathered) return;
-      g.phase = 'boat'; g.t = 0; sims.forEach(o => { o.p.away = true; o.p.route = null; });   // they go to the boat: off the map for the crossing
-      if (!g.snap) { g.route = waterRoute(g.from, g.to); g.groups.forEach(q => { q.from = q.muster ? [q.muster.x, q.muster.y] : q.from; q.route = waterRoute(q.from, q.to); }); }
-      if (me) {
-        const walk = g.inland && !g.snap && me.land ? stepsToward(me.land, me.to, 5) : '', q = g.groups.find(q2 => q2.list.includes(me));
-        hostCmd({ cmd: 'boat', text: g.home ? 'THE BOAT TAKES YOU HOME' : ('TO ' + g.name.toUpperCase()).slice(0, 26), to: me.to, land: walk ? me.land : null, walk, how: g.how, fast: !!g.snap, route: q && q.route ? q.route.map(v => [Math.round(v[0]), Math.round(v[1])]) : null, mates: q ? q.list.length : 1, buff: me.p.tribe ? me.p.tribe.color : null });
-        if (g.home) hostCmd({ cmd: 'free' });
-      }
+      if (g.snap) { g.phase = 'boat'; g.t = 0; sims.forEach(o => { o.p.away = true; o.p.route = null; }); setSail(g); }
+      else { g.phase = 'board'; g.t = 0; sims.forEach(o => { o.p.route = null; }); }
       renderPanel();
+    } else if (g.phase === 'board') {                                          // one by one into the boat
+      let left = 0; g.groups.forEach(q => q.list.filter(o => !o.p.real).forEach((o, k) => { if (g.t >= 6 + k * BOARD_GAP) { if (!o.p.away) { o.p.away = true; o.p.dir = 'right'; } } else left++; }));
+      if (!left && g.t > 6 + 6 * BOARD_GAP + 16) { g.phase = 'boat'; g.t = 0; setSail(g); renderPanel(); }
     } else if (g.phase === 'boat' && g.t > (g.snap ? 2 : RIDE)) {               // set down at the landing (or, on a snap, straight where they are going)
-      const walkIn = g.inland && !g.snap;
-      g.list.forEach(o => { const p = o.p, at = walkIn ? o.land : o.to; p.spot = g.home ? null : { x: o.to.x, y: o.to.y }; if (g.home) p.hold = false; if (p.real) return; p.away = false; p.x = at.x; p.y = at.y; p.dir = 'down'; p.trail = []; snap(p); });
-      if (g.home) { trips = trips.filter(x => x !== g); follow = null; if (!g.snap && !trips.some(x => travelling(x) && !x.snap)) zoomToParty(g); say(g.who + isAre(g) + ' back at camp.'); }
-      else if (walkIn) { g.phase = 'walk'; g.t = 0; sims.forEach(o => { o.p.hold = true; }); say(g.who + isAre(g) + ' at ' + g.landing + ', walking up to ' + g.name + '.'); }
+      const walkIn = g.inland && !g.snap, cine = !g.snap;
+      g.list.forEach(o => { const p = o.p, at = walkIn ? o.land : o.to; p.spot = g.home ? null : { x: o.to.x, y: o.to.y }; if (g.home && !cine) p.hold = false; if (p.real) return; p.away = false; p.x = at.x; p.y = at.y; p.dir = 'down'; p.trail = []; snap(p); });
+      if (cine) unload(g);
+      if (g.home) { trips = trips.filter(x => x !== g); follow = null; if (!g.snap && !trips.some(x => travelling(x) && !x.snap)) zoomToParty(g); say(g.who + isAre(g) + (cine ? ' pulling in at camp.' : ' back at camp.')); }
+      else if (walkIn) { g.phase = 'walk'; g.t = -(OUT_GAP * 6 + 10); sims.forEach(o => { o.p.hold = true; }); say(g.who + isAre(g) + ' at ' + g.landing + ', walking up to ' + g.name + '.'); }
       else arrive(g);
       renderPanel();
     } else if (g.phase === 'walk') {                                            // a few steps up the trail, then a cut: they are there
-      sims.forEach(o => { const p = o.p; if (g.t % 12 === 0) { const st = findPath({ x: p.x, y: p.y }, o.to); if (st && st.length) { const [nx, ny] = st[0]; p.dir = nx > p.x ? 'right' : nx < p.x ? 'left' : ny > p.y ? 'down' : 'up'; p.x = nx; p.y = ny; snap(p); } } });
-      if (g.t > WALKIN) { sims.forEach(o => { const p = o.p; p.hold = true; p.x = o.to.x; p.y = o.to.y; p.dir = 'down'; p.trail = []; snap(p); }); arrive(g); renderPanel(); }
+      sims.forEach(o => { const p = o.p; if (g.t > 0 && g.t % 12 === 0 && !p.away) { const st = findPath({ x: p.x, y: p.y }, o.to); if (st && st.length) { const [nx, ny] = st[0]; p.dir = nx > p.x ? 'right' : nx < p.x ? 'left' : ny > p.y ? 'down' : 'up'; p.x = nx; p.y = ny; snap(p); } } });
+      if (g.t > WALKIN) { sims.forEach(o => { const p = o.p; p.hold = true; p.away = false; p.x = o.to.x; p.y = o.to.y; p.dir = 'down'; p.trail = []; snap(p); }); arrive(g); renderPanel(); }
     }
+  }
+  function setSail(g) {                                           // the way across: from the boat's spot in the water to the water off the landing
+    const me = g.list.find(o => o.p.real);
+    if (!g.snap) g.groups.forEach(q => {
+      const a = q.dock ? [q.dock.x, q.dock.y] : (q.muster ? [q.muster.x, q.muster.y] : q.from), e = wetBy(Math.round(q.to[0]), Math.round(q.to[1]), 14);
+      q.from = a; q.landDock = e; q.route = waterRoute(a, e ? [e.x, e.y] : q.to);
+    });
+    if (!g.snap) g.route = waterRoute(g.from, g.to);
+    if (me) {
+      const q = g.groups.find(q2 => q2.list.includes(me)); let land = null, walk = g.inland && !g.snap && me.land ? stepsToward(me.land, me.to, 5) : '';
+      if (walk) land = me.land; else if (!g.snap && q && q.landDock) { const sh = nearest(q.landDock.x, q.landDock.y, shoreHere, 10); const w2 = sh ? stepsToward(sh, me.to, 8) : ''; if (w2) { land = sh; walk = w2; } }   // off the boat at the water, a few steps up with the tribe, then there
+      hostCmd({ cmd: 'boat', text: g.home ? 'THE BOAT TAKES YOU HOME' : ('TO ' + g.name.toUpperCase()).slice(0, 26), to: me.to, land, walk, how: g.how, fast: !!g.snap, route: q && q.route ? q.route.map(v => [Math.round(v[0]), Math.round(v[1])]) : null, mates: q ? q.list.length : 1, buff: me.p.tribe ? me.p.tribe.color : null, riders: q ? q.list.map(o => o.p.host ? { host: true } : { look: o.p.cast ? o.p.cast.look : null, buff: o.p.tribe ? o.p.tribe.color : null }) : null });
+      if (g.home) hostCmd({ cmd: 'free' });
+    }
+  }
+  function unload(g) {                                            // the boat pulls in: they step out one by one, then walk up together
+    g.groups.forEach(q => {
+      const list = q.list.map(o => o.p).filter(p => !p.real), last = q.route ? q.route[q.route.length - 2] || q.from : q.from, end = q.landDock ? [q.landDock.x, q.landDock.y] : q.to;
+      docks.push({ at: end, col: q.col, dir: end[0] >= last[0] ? 'right' : 'left', seats: q.list.length, list, t0: tick });
+      list.forEach((p, k) => { p.away = true; p.outAt = tick + 10 + k * OUT_GAP;
+        if (g.home) { const goal = { x: p.x, y: p.y }, sh = q.landDock ? (nearest(q.landDock.x, q.landDock.y, shoreHere, 10) || goal) : goal; p.x = sh.x; p.y = sh.y; p.hold = true; p.afterOut = () => { p.then = () => { p.hold = false; p.dir = 'down'; }; if (!routeTo(p, goal, 120)) { p.x = goal.x; p.y = goal.y; p.hold = false; } }; }   // home: up the beach to camp, then free
+      });
+    });
+  }
+  function stepDocks() {
+    docks.forEach(d => d.list.forEach(p => { if (p.away && p.outAt && tick >= p.outAt) { p.away = false; p.outAt = 0; p.trail = []; snap(p); if (p.afterOut) { const f = p.afterOut; p.afterOut = null; f(); } } }));
+    docks = docks.filter(d => d.list.some(p => p.outAt) || tick - d.t0 < d.list.length * OUT_GAP + 70);
   }
   function arrive(g) {                                              // they are there. Others already standing there: one big group
     g.phase = 'there'; follow = null;
@@ -560,7 +597,7 @@
   }
   function tripRoam(g) {                                          // let them go about
     g = g || trips.find(x => x.phase === 'there'); if (!g || g.phase !== 'there') return;
-    if (gath && gath.trip === g) endGather();
+    if (gath && gath.trip === g) endGather(); if (g.opening) dropHost();
     g.list.forEach(o => { o.p.hold = false; }); if (g.list.some(o => o.p.real)) hostCmd({ cmd: 'free' });
     trips = trips.filter(x => x !== g); renderPanel(); say(g.who + isAre(g) + ' free to roam ' + g.name + '.');
   }
@@ -570,7 +607,7 @@
     const ps = g.list.map(o => o.p); trips = trips.filter(x => x !== g); makeTrip(ps, 'camp', snapMove, g.who);
   }
   function clearMoves() {                                         // reset: nobody is held, everybody is at home
-    endGather(); trips.forEach(g => g.list.forEach(o => { const p = o.p; p.hold = false; p.away = false; p.route = null; if (!p.real) { p.x = p.home.x; p.y = p.home.y; snap(p); } })); trips = []; hostCmd({ cmd: 'free' });
+    endGather(); if (opening) finishOpening(); if (trips.some(g => g.opening)) dropHost(); docks = []; moored = {}; trips.forEach(g => g.list.forEach(o => { const p = o.p; p.hold = false; p.away = false; p.route = null; if (!p.real) { p.x = p.home.x; p.y = p.home.y; snap(p); } })); trips = []; hostCmd({ cmd: 'free' });
   }
   function routeTo(p, to, lim) {                                  // walk someone the host page moves there, a tile at a time (on the trail)
     const path = findPath({ x: p.x, y: p.y }, to); if (!path || !path.length) return false;
@@ -737,22 +774,42 @@
       const f = Math.min(1, g.t / RIDE), off = (gi - (all.length - 1) / 2) * 30;     // groups side by side, so boats going the same way do not hide each other
       const dx = X((q.end[0] + 0.5) * T), dy = Y((q.end[1] + 0.5) * T);
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(dx, dy); ctx.lineTo(dx, dy - 16); ctx.stroke(); ctx.fillStyle = q.color; ctx.beginPath(); ctx.moveTo(dx, dy - 16); ctx.lineTo(dx + 10, dy - 12); ctx.lineTo(dx, dy - 8); ctx.closePath(); ctx.fill();
-      let at, boat = false;
-      if (g.phase === 'boat' && q.route) { at = along(q.route, f); boat = true;
+      let at, boat = false, waiting = false;
+      if (g.phase === 'board' && q.dock && q.list.some(o => !o.p.real && o.p.away)) { at = [q.dock.x, q.dock.y]; waiting = true; }   // getting in: the boat at the water's edge
+      else if (g.phase === 'boat' && q.route) { at = along(q.route, f); boat = true;
         ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.5; ctx.beginPath(); const rest = q.route.filter((p2, k) => k / (q.route.length - 1) >= f); ctx.moveTo(X(at[0] * T), Y(at[1] * T)); rest.forEach(p2 => ctx.lineTo(X(p2[0] * T), Y(p2[1] * T))); ctx.stroke(); ctx.setLineDash([]);
       } else { const ps = q.list.map(o => o.p).filter(p => !p.away); if (!ps.length) return; at = [ps.reduce((a, p) => a + p.x, 0) / ps.length + 0.5, ps.reduce((a, p) => a + p.y, 0) / ps.length + 0.5]; }
-      const x = X(at[0] * T) + off, y = Y(at[1] * T), r = boat ? 13 : 11;
-      ctx.fillStyle = boat ? '#fff' : q.color; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.3); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = boat ? q.color : '#fff'; ctx.stroke();
-      if (boat) { ctx.fillStyle = '#7a4e32'; ctx.beginPath(); ctx.moveTo(x - 7, y); ctx.lineTo(x + 7, y); ctx.lineTo(x + 4, y + 5); ctx.lineTo(x - 4, y + 5); ctx.closePath(); ctx.fill(); ctx.fillRect(x - 0.5, y - 7, 1.5, 7); ctx.fillStyle = q.color; ctx.beginPath(); ctx.moveTo(x + 1, y - 7); ctx.lineTo(x + 6, y - 2); ctx.lineTo(x + 1, y - 2); ctx.closePath(); ctx.fill(); }
-      else { ctx.fillStyle = '#fff'; ctx.fillText(String(q.list.length), x, y + 0.5); }
+      let x = X(at[0] * T) + off, y = Y(at[1] * T), r = boat ? 13 : 11;
+      if (boat || waiting) { const rr = boat ? goingRight(q.route, f) : null; if (rr != null) q.dir = rr ? 'right' : 'left'; const e = drawLongboat(at, boat ? q.list.map(o => o.p) : q.list.map(o => o.p).filter(p => p.away), q.list.length, q.col, q.dir || 'right', boat, off * 2.2); if (e) { x += off * 1.2; y = e[1] - r - 3; ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; } }   // the tribe's own boat, with them in it
+      else { ctx.fillStyle = q.color; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.3); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.fillStyle = '#fff'; ctx.fillText(String(q.list.length), x, y + 0.5); }
       const label = q.name || g.who, w = ctx.measureText(label).width + 10; ctx.fillStyle = 'rgba(28,28,30,.85)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y + r + 3, w, 15, 7) : ctx.rect(x - w / 2, y + r + 3, w, 15); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(label, x, y + r + 10.5);
     });
     ctx.restore();
   }
-  function drawBoats(X, Y) {                                    // with the board view off (a finger on the map): each group's boat, in its colour
-    trips.forEach(g => g.groups.forEach(q => { const at = boatAt(g, q); if (!at) return; const x = X(at[0] * T), y = Y(at[1] * T);
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 11, 0, 6.3); ctx.fill(); ctx.strokeStyle = q.color; ctx.lineWidth = 2.5; ctx.stroke();
-      ctx.fillStyle = '#7a4e32'; ctx.beginPath(); ctx.moveTo(x - 7, y - 1); ctx.lineTo(x + 7, y - 1); ctx.lineTo(x + 4, y + 4); ctx.lineTo(x - 4, y + 4); ctx.closePath(); ctx.fill(); ctx.fillRect(x - 0.5, y - 7, 1.5, 6); }));
+  /* A BOAT ON THE MAP: the tribe's own boat (G.longboatPic, data.js) with whoever is in it. Close in it is its true size; far
+     out it never shrinks below BOAT_MIN screen dots, like a person (Tom: "if they have to be a little bigger than what is
+     actually proportionate then that's fine"). at: tiles. */
+  const BOAT_MIN = 54;
+  const styleIn = p => p.host ? G.STYLES.host : (p.real && !p.pack ? p.bare : p.style);
+  function drawLongboat(at, ps, seats, col, dir, moving, offX) {
+    if (!G.longboatPic) return null;
+    const pic = G.longboatPic(ps.map(styleIn), seats, dir, col), k = Math.max(Math.max(T * view.s, 18) / 16, BOAT_MIN / pic.width),   // the people in it the size of people on the map
+      w = pic.width * k, h = pic.height * k;
+    const x = view.x + (at[0] + 0.5) * T * view.s + (offX || 0), y = view.y + (at[1] + 0.5) * T * view.s + (((tick >> 4) & 1) ? Math.round(k * 0.5) : 0);
+    if (moving) { ctx.fillStyle = 'rgba(255,255,255,.8)'; for (let i = 1; i <= 5; i++) { const bx = dir === 'right' ? x - w / 2 - i * 5 * k / 2 : x + w / 2 + i * 5 * k / 2 - 4 * k / 2; ctx.fillRect(Math.round(bx), Math.round(y + h * 0.3 + ((i + (tick >> 3)) & 1) * k), Math.max(2, Math.round(3 * k / 2)), Math.max(1, Math.round(k / 2))); } }   // the wake
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(pic, Math.round(x - w / 2), Math.round(y - h * 0.7), Math.round(w), Math.round(h));
+    return [x, y + h * 0.3];
+  }
+  const goingRight = (r, f) => { const a = along(r, Math.max(0, f - 0.01)), b = along(r, Math.min(1, f + 0.01)); return Math.abs(b[0] - a[0]) < 0.05 ? null : b[0] > a[0]; };
+  function drawBoats(X, Y) {                                    // every boat out now: waiting at the shore, crossing, or emptying at the landing
+    trips.forEach(g => { if (g.snap) return; g.groups.forEach(q => {
+      const ps = q.list.map(o => o.p).filter(p => !p.real);
+      if ((g.phase === 'called' || g.phase === 'board') && q.dock) { q.dir = q.dir || (q.to[0] >= q.dock.x ? 'right' : 'left'); drawLongboat([q.dock.x, q.dock.y], ps.filter(p => p.away), q.list.length, q.col, q.dir, false); }
+      else if (g.phase === 'boat' && q.route) { const f = Math.min(1, g.t / RIDE), r = goingRight(q.route, f); if (r != null) q.dir = r ? 'right' : 'left'; drawLongboat(along(q.route, f), q.list.map(o => o.p), q.list.length, q.col, q.dir || 'right', true); }
+    }); });
+    docks.forEach(d => drawLongboat(d.at, d.list.filter(p => p.away && p.outAt), d.seats, d.col, d.dir, false));
+    if (opening) opening.boats.forEach(b => { if (b.at) drawLongboat(b.at, b.list.filter(p => p.away), b.list.length, b.col, b.dir, opening.phase === 'sail'); });
+    Object.keys(moored).forEach(k => { const m = moored[k], n = people.filter(p => p.cast && p.cast.tribe === +k).length; drawLongboat([m.x, m.y], [], Math.max(1, n), m.col, m.dir, false); });
   }
   function tellCast() {                                         // the stand-in for a server: tell the game where everyone else is
     if (!chan || !SEA || !crew.season.begun) { if (lastCast && chan) { lastCast = ''; chan.postMessage({ t: 'cast', list: [] }); } return; }
@@ -784,7 +841,7 @@
   function pickEvent(e) { const r = run(); if (r.wait) return; r.ev = e ? e.id : null; r.step = 0; tc = null; quiet(); renderPanel(); }
   /* someone the host page walks follows a route, a tile at a time */
   function routeFrom(x, y, path) { const out = []; for (const ch of path) { if (ch === 'u') y--; else if (ch === 'd') y++; else if (ch === 'l') x--; else x++; out.push([x, y, { u: 'up', d: 'down', l: 'left', r: 'right' }[ch]]); } return out; }
-  function stepRoutes() { people.forEach(p => { if (!p.route || p.moving) return; if (p.route.length) { const q = p.route.shift(); p.x = q[0]; p.y = q[1]; p.dir = q[2]; p.pace = 2; } else { p.route = null; if (p.then) { const f = p.then; p.then = null; f(); } } }); }
+  function stepRoutes() { people.forEach(p => { if (!p.route || p.moving || p.away) return; if (p.route.length) { const q = p.route.shift(); p.x = q[0]; p.y = q[1]; p.dir = q[2]; p.pace = 2; } else { p.route = null; if (p.then) { const f = p.then; p.then = null; f(); } } }); }
   function fire(step) {                                          // the host presses the step that is now
     const r = run(), act = step[1], arg = step[2] || '';
     if (r.wait) return;
@@ -1234,7 +1291,7 @@
   function draw() {
     requestAnimationFrame(draw);
     if (!base) return;
-    tick++; movePeople(); stepGather(); stepTrips(); stepRoutes(); if (!(tick % 12)) tellCast();
+    tick++; movePeople(); stepGather(); stepTrips(); stepDocks(); stepOpening(); stepRoutes(); if (!(tick % 12)) tellCast();
     if (wrap.clientWidth < 4) return;                            // only the game is showing
     resize();
     if (!(tick % 120)) watchRacks();
@@ -1616,7 +1673,7 @@
   /* A TRIP, SHOWN ON THE TRIBE (the piece says where it is): on its way, or there with Roam and Home */
   function tripStrip(g) {
     const d = make('div', 'tstrip' + (g.phase === 'there' ? ' there' : ''));
-    d.appendChild(make('span', 'grow', g.phase === 'there' ? '📍 <b>' + esc(g.name) + '</b>' + (gath && gath.trip === g ? (gath.phase === 'locked' ? ' · on marks' : ' · to marks') : '') : '⛵ ' + (g.home ? 'home' : esc(g.name)) + ' <small>' + (g.phase === 'called' ? 'gathering' : g.phase === 'walk' ? 'walking up' : 'at sea') + '</small>'));
+    d.appendChild(make('span', 'grow', g.phase === 'there' ? '📍 <b>' + esc(g.name) + '</b>' + (gath && gath.trip === g ? (gath.phase === 'locked' ? ' · on marks' : ' · to marks') : '') : '⛵ ' + (g.home ? 'home' : esc(g.name)) + ' <small>' + (g.phase === 'called' ? 'gathering' : g.phase === 'board' ? 'getting in' : g.phase === 'walk' ? 'walking up' : 'at sea') + '</small>'));
     if (g.phase === 'there') { const r = make('button', 'mini', '🚶'); r.type = 'button'; r.title = 'Let them roam'; r.setAttribute('data-roam', ''); r.addEventListener('click', e => { e.stopPropagation(); tripRoam(g); }); d.appendChild(r);
       const h = make('button', 'mini', IC.camp); h.type = 'button'; h.title = 'Send them home'; h.setAttribute('data-home', ''); h.addEventListener('click', e => { e.stopPropagation(); tripHome(g); }); d.appendChild(h); }
     return d;
@@ -1824,12 +1881,83 @@
     if (chan && c) chan.postMessage({ t: 'rename', me: { id: c.id, name: c.name, tribe: S.tribes[c.tribe].name } });
   }
   const typed = (value, hint, put, cls) => { const i = make('input', cls || ''); i.type = 'text'; i.value = value || ''; i.placeholder = hint; i.maxLength = 24; i.addEventListener('input', () => { put(i.value); quiet(); }); return i; };
+  /* THE OPENING (Tom, 2026-12-03: "the cinematic opening would be the players starting out in the boats and maybe there's three
+     boats ... literally only a few seconds coming in on the boats and then they would be a little bit of walking as a group on
+     the beach and then kind of lining up around a circle and then having the host come walking into frame ... a quick little
+     animation kind of cute and then that would be how the season starts"; "you wouldn't see them walking into the boat you would
+     just see them starting in the boat"). Begin plays it on the marooning beach, Monuriki's east sand point (DESIGN.md, "Where a
+     season begins"): one boat a tribe races in, they step out one by one, walk up the sand and stand in a ring with a gap on the
+     land side, and the host walks in through the gap. Then they stand there as one group (a trip that is there), and the host
+     sends them to camp with Move (or the group's 🏕️), back into the boats waiting at the beach. A finger on the map skips it. */
+  let opening = null, moored = {};                                  // moored: a tribe's boat left at the beach after the opening, { x, y, dir, col }
+  const OPEN_SAIL = 170, OPEN_IN = 34;                              // ticks the boats take to come in; tiles out to sea they start
+  const dropHost = () => { const h = people.findIndex(p => p.host && !p.roam); if (h >= 0) people.splice(h, 1); };
+  const lookAt = (a, b) => Math.abs(b.x - a.x) >= Math.abs(b.y - a.y) ? (b.x >= a.x ? 'right' : 'left') : (b.y >= a.y ? 'down' : 'up');
+  function beginOpening() {
+    const L = LANDINGS.find(q => q.id === 'monuriki-east'), la = L && landingAt(L); if (!la) return false;
+    let vx = 0, vy = 0; for (let j = -8; j <= 8; j++) for (let i = -8; i <= 8; i++) if (wet(la.x + i, la.y + j)) { vx += i; vy += j; }
+    const m = Math.hypot(vx, vy); if (!m) return false; vx /= m; vy /= m;                 // v: out to sea from the beach
+    const S = crew.season, cast = people.filter(p => p.cast && !onLeave(p) && !p.real); if (!cast.length) return false;
+    const tribes = S.tribes.map((tr, i) => ({ tr, list: cast.filter(p => p.cast.tribe === i) })).filter(t => t.list.length), n = tribes.length;
+    const dir = Math.abs(vx) < 0.2 ? 'right' : (-vx > 0 ? 'right' : 'left');
+    const boats = tribes.map((t, k) => { const o = (k - (n - 1) / 2) * 8, d = wetBy(Math.round(la.x + vx * 3 - vy * o), Math.round(la.y + vy * 3 + vx * o), 12) || { x: Math.round(la.x + vx * 3), y: Math.round(la.y + vy * 3) };
+      return { col: t.tr.color, list: t.list, dock: d, from: [d.x + vx * OPEN_IN + (k - (n - 1) / 2) * 3, d.y + vy * OPEN_IN], at: null, dir }; });
+    const land = landing(la.x, la.y, cast.length); if (!land) return false;
+    const side = q => -q.x * vy + q.y * vx, spots = land.spots.slice().sort((a, b) => side(a) - side(b)); let si = 0;
+    boats.forEach(b => b.list.forEach(p => { p.land = spots[si++] || la; }));
+    const R = Math.max(3, Math.ceil(cast.length * 1.5 / 6.283)), c0 = { x: Math.round(la.x - vx * (R + 4)), y: Math.round(la.y - vy * (R + 4)) }, cg = clearGround(c0.x, c0.y, R * 2 + 3, R * 2 + 3);
+    const centre = cg ? { x: cg.x + R + 1, y: cg.y + R + 1 } : c0, a0 = Math.atan2(-vy, -vx), taken = new Set(), key = q => q.x + ',' + q.y;
+    const ring = cast.slice().sort((a, b) => a.cast.tribe - b.cast.tribe);
+    ring.forEach((p, k) => { const th = a0 + Math.PI / 6 + (k + 0.5) * (Math.PI * 5 / 3) / ring.length; let mk = { x: Math.round(centre.x + R * Math.cos(th)), y: Math.round(centre.y + R * Math.sin(th)) };
+      if (!walkable(mk.x, mk.y) || taken.has(key(mk))) mk = nearest(mk.x, mk.y, (x, y) => walkable(x, y) && !taken.has(x + ',' + y), 4) || mk; taken.add(key(mk)); p.mark = mk; });
+    const gap = nearest(Math.round(centre.x + R * Math.cos(a0)), Math.round(centre.y + R * Math.sin(a0)), (x, y) => walkable(x, y) && !taken.has(x + ',' + y), 4) || centre;
+    const hostFrom = nearest(Math.round(centre.x + (R + 12) * Math.cos(a0)), Math.round(centre.y + (R + 12) * Math.sin(a0)), walkable, 10) || gap;
+    cast.forEach(p => { p.away = true; p.hold = true; p.route = null; p.trail = []; });
+    opening = { phase: 'sail', t: 0, boats, centre, gap, hostFrom, cast, la, R };
+    const xs = boats.map(b => b.from[0]).concat(cast.map(p => p.mark.x), [hostFrom.x]), ys = boats.map(b => b.from[1]).concat(cast.map(p => p.mark.y), [hostFrom.y]);
+    fitBox([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], 4);
+    return true;
+  }
+  function stepOpening() {
+    const o = opening; if (!o) return; o.t++;
+    if (pts.size && o.t > 5) return finishOpening();
+    if (o.phase === 'sail') {                                      // the boats race in
+      const k = Math.min(1, o.t / OPEN_SAIL), e = 1 - Math.pow(1 - k, 2);
+      o.boats.forEach(b => { b.at = [b.from[0] + (b.dock.x - b.from[0]) * e, b.from[1] + (b.dock.y - b.from[1]) * e]; });
+      if (k >= 1) { o.phase = 'out'; o.t = 0; fitBox([o.centre.x - o.R - 2, o.centre.y - o.R - 2, o.centre.x + o.R + 2, o.centre.y + o.R + 2].map((v, i) => i % 2 ? v : v), 6); }
+    } else if (o.phase === 'out') {                                 // one by one onto the sand
+      let left = 0; o.boats.forEach(b => b.list.forEach((p, k) => { if (o.t >= 8 + k * OUT_GAP) { if (p.away) { p.away = false; p.x = p.land.x; p.y = p.land.y; p.dir = lookAt(p, o.centre); p.trail = []; snap(p); } } else left++; }));
+      if (!left && o.t > 8 + 6 * OUT_GAP + 14) { o.phase = 'walk'; o.t = 0; o.cast.forEach(p => { p.then = () => { p.dir = lookAt(p, o.centre); }; if (!routeTo(p, p.mark, 60)) { p.x = p.mark.x; p.y = p.mark.y; snap(p); p.dir = lookAt(p, o.centre); } }); }
+    } else if (o.phase === 'walk') {                                // up the beach into a ring
+      if ((o.t > 20 && o.cast.every(p => !p.route)) || o.t > 300) {
+        o.cast.forEach(p => { if (p.route) { p.route = null; p.x = p.mark.x; p.y = p.mark.y; snap(p); } p.dir = lookAt(p, o.centre); });
+        o.phase = 'host'; o.t = 0; dropHost();
+        const h = { who: 'HOST', host: true, style: G.STYLES.host, map: 'world', x: o.hostFrom.x, y: o.hostFrom.y, dir: 'down', seen: true, hold: true, trail: [], has: [] }; people.push(h); snap(h); o.host = h;
+        h.then = () => { h.dir = lookAt(h, o.centre); }; if (!routeTo(h, o.gap, 60)) { h.x = o.gap.x; h.y = o.gap.y; snap(h); }
+      }
+    } else if (o.phase === 'host') {                                // the host walks in through the gap
+      if ((o.t > 10 && !o.host.route) || o.t > 300) { if (o.host.route) { o.host.route = null; o.host.x = o.gap.x; o.host.y = o.gap.y; snap(o.host); } o.host.dir = lookAt(o.host, o.centre); if (o.t > 40 || !o.host.route) finishOpening(); }
+    }
+  }
+  function finishOpening() {                                       // they stand in the ring, a group the host can send anywhere
+    const o = opening; if (!o) return; opening = null;
+    o.cast.forEach(p => { p.away = false; p.route = null; p.then = null; p.x = p.mark.x; p.y = p.mark.y; p.dir = lookAt(p, o.centre); p.hold = true; p.spot = { x: p.mark.x, y: p.mark.y }; p.trail = []; snap(p); });
+    if (!o.host) { dropHost(); const h = { who: 'HOST', host: true, style: G.STYLES.host, map: 'world', x: o.gap.x, y: o.gap.y, dir: 'down', seen: true, hold: true, trail: [], has: [] }; people.push(h); o.host = h; }
+    o.host.route = null; o.host.then = null; o.host.x = o.gap.x; o.host.y = o.gap.y; o.host.dir = lookAt(o.host, o.centre); snap(o.host);
+    o.boats.forEach(b => { moored[b.list[0].cast.tribe] = { x: b.dock.x, y: b.dock.y, dir: b.dir === 'right' ? 'left' : 'right', col: b.col }; });   // the boats wait at the beach, turned round
+    const list = o.cast.map(p => ({ p, to: { x: p.x, y: p.y } })), c = [o.centre.x, o.centre.y];
+    const g = { isTrip: true, list, phase: 'there', t: 0, snap: false, home: false, name: 'the marooning', inland: false, landing: 'Monuriki east beach', how: 'beach', from: c, to: c, end: c, who: 'Everyone', many: true, event: null, opening: true };
+    g.groups = groupsOf(list); trips = trips.filter(x => !x.opening); trips.push(g);
+    renderPanel(); say('Everyone is on the beach. Send them to camp from Tribes: tick the tribes, Move, Camp.');
+  }
   function begin() {
     const S = crew.season; S.begun = true; S.begunAt = Date.now(); admin = false; crew.palms = {}; crew.rocks = {};   // a new season: every palm is whole again, every rock unturned
     document.body.classList.remove('menu'); tab = 'live'; if (!S.cast.some(c => c.id === S.me)) S.me = S.cast[0].id;
     if (!crew.schedule && SCH) { if (!setup) setup = Object.assign({}, SCH.DEFAULTS, { start: today() }); crew.schedule = SCH.build(Object.assign(setup, SEA.forSchedule(S.rules), { players: S.cast.length })); }
     /* on a phone the panel drops out of the way: the map is the news */
     setupPeople(); sendJoin(); fillMe(); follow = null; if (sheetOn()) { setSheet(0); resize(); } setMode('island'); const ps = people.filter(p => p.seen || p.home), xs = ps.map(p => (p.home || p).x), ys = ps.map(p => (p.home || p).y);
+    trips = []; docks = []; moored = {}; opening = null; dropHost();
+    if (beginOpening()) { save(); say('Day 1. Here come the boats.'); return; }
     flyTo((Math.min(...xs) + Math.max(...xs)) / 2 * T, (Math.min(...ys) + Math.max(...ys)) / 2 * T, Math.min(W / ((Math.max(...xs) - Math.min(...xs) + 220) * T), H / ((Math.max(...ys) - Math.min(...ys) + 220) * T)));
     save(); say('The season has begun. ' + S.cast.length + ' players are at their camps.');
   }
@@ -2311,7 +2439,7 @@
   const frame = $('#game');
   let ready = false; try { ready = !!(frame.contentWindow && frame.contentWindow.G && frame.contentDocument.readyState === 'complete' && frame.contentWindow.G.boot); } catch (e) { ready = false; }
   if (ready) start(); else frame.addEventListener('load', start);
-  window.CREWVIEW = { route(a, b) { const t0 = performance.now(), r = waterRoute(a, b); return { ms: Math.round(performance.now() - t0), r, dry: r.slice(1, -1).filter(q => !SEA_CH.includes((G.islandChart[Math.floor(q[1] / (G.islandScale.down / G.islandChart.length))] || '')[Math.floor(q[0] / (G.islandScale.across / G.islandChart[0].length))])).length, trip: lastTrip() ? { phase: lastTrip().phase, route: lastTrip().route } : null }; }, followInfo() { const trip = lastTrip(), b = trip && (boatAt(trip, trip.groups[0]) || boatAt(trip)); return trip ? { risk: riskOn(), groups: (trip.groups || []).length, minS, s: view.s, free: boardFree, phase: trip.phase, boat: b, scr: b ? [view.x + b[0] * T * view.s, view.y + b[1] * T * view.s] : null, W, H } : null; }, trips() { return trips.map(g => ({ who: g.who, name: g.name, phase: g.phase, n: g.list.length, groups: g.groups.length, event: g.event, home: g.home })); }, gath() { return gath ? { phase: gath.phase, n: gath.list.length, tribes: gath.tribes.length, marks: gath.list.map(o => [o.p.who, o.mark.x, o.mark.y, o.p.x, o.p.y]) } : null; }, tick(who) { who.forEach(w => typeof w === 'number' ? movePick.add(w) : pickPeople.add(w)); renderPanel(); },  setSeat(v) { seat = v; try { localStorage.setItem('survivor-seat', v); } catch (e) { /* fine */ } if (crew.season.begun) castPeople(); else setupPeople(); show($('main').getAttribute('data-show')); }, get HG() { return HG; }, get roamerAt() { return roamer ? [roamer.x, roamer.y] : null; }, openMove(who) { movePick.clear(); pickPeople.clear(); (who || crew.season.tribes.map((t, i) => i)).forEach(w => typeof w === 'number' ? movePick.add(w) : pickPeople.add(w)); if (admin) openMenu(false); tab = 'cast'; moveSheet = true; setSheet(1); renderPanel(); paintTools(); resize(); }, areas() { return allAreas().map((a, i) => ({ name: a.name, isle: a.isle, kind: a.kind, idx: i })); }, tagAll() { return Object.keys(tagMemo.at).map(k => [k].concat(tagMemo.at[k].map(v => Math.round(v * 10) / 10))); }, tagPlaces() { return Object.keys(tagMemo.at).filter(k => k[0] === 'L' || k[0] === 'I').map(k => [k.slice(1), tagMemo.at[k][0], tagMemo.at[k][1]]); },
+  window.CREWVIEW = { skipOpening(home) { if (opening) finishOpening(); if (home) { trips = trips.filter(g => !g.opening); dropHost(); moored = {}; people.forEach(p => { if (!p.cast) return; p.hold = false; p.away = false; p.spot = null; p.x = p.home.x; p.y = p.home.y; p.trail = []; snap(p); }); renderPanel(); } }, opening() { return opening ? { phase: opening.phase, t: opening.t, boats: opening.boats.map(b => ({ at: b.at, dock: b.dock, n: b.list.length, inBoat: b.list.filter(p => p.away).length })), centre: opening.centre, gap: opening.gap } : null; }, boats() { return { docks: docks.length, moored: Object.keys(moored).length, trips: trips.map(g => ({ phase: g.phase, t: g.t, opening: !!g.opening, groups: g.groups.map(q => ({ dock: q.dock || null, away: q.list.filter(o => o.p.away).length, n: q.list.length })) })) }; }, view() { return { x: view.x, y: view.y, s: view.s }; }, route(a, b) { const t0 = performance.now(), r = waterRoute(a, b); return { ms: Math.round(performance.now() - t0), r, dry: r.slice(1, -1).filter(q => !SEA_CH.includes((G.islandChart[Math.floor(q[1] / (G.islandScale.down / G.islandChart.length))] || '')[Math.floor(q[0] / (G.islandScale.across / G.islandChart[0].length))])).length, trip: lastTrip() ? { phase: lastTrip().phase, route: lastTrip().route } : null }; }, followInfo() { const trip = lastTrip(), b = trip && (boatAt(trip, trip.groups[0]) || boatAt(trip)); return trip ? { risk: riskOn(), groups: (trip.groups || []).length, minS, s: view.s, free: boardFree, phase: trip.phase, boat: b, scr: b ? [view.x + b[0] * T * view.s, view.y + b[1] * T * view.s] : null, W, H } : null; }, trips() { return trips.map(g => ({ who: g.who, name: g.name, phase: g.phase, n: g.list.length, groups: g.groups.length, event: g.event, home: g.home })); }, gath() { return gath ? { phase: gath.phase, n: gath.list.length, tribes: gath.tribes.length, marks: gath.list.map(o => [o.p.who, o.mark.x, o.mark.y, o.p.x, o.p.y]) } : null; }, tick(who) { who.forEach(w => typeof w === 'number' ? movePick.add(w) : pickPeople.add(w)); renderPanel(); },  setSeat(v) { seat = v; try { localStorage.setItem('survivor-seat', v); } catch (e) { /* fine */ } if (crew.season.begun) castPeople(); else setupPeople(); show($('main').getAttribute('data-show')); }, get HG() { return HG; }, get roamerAt() { return roamer ? [roamer.x, roamer.y] : null; }, openMove(who) { movePick.clear(); pickPeople.clear(); (who || crew.season.tribes.map((t, i) => i)).forEach(w => typeof w === 'number' ? movePick.add(w) : pickPeople.add(w)); if (admin) openMenu(false); tab = 'cast'; moveSheet = true; setSheet(1); renderPanel(); paintTools(); resize(); }, areas() { return allAreas().map((a, i) => ({ name: a.name, isle: a.isle, kind: a.kind, idx: i })); }, tagAll() { return Object.keys(tagMemo.at).map(k => [k].concat(tagMemo.at[k].map(v => Math.round(v * 10) / 10))); }, tagPlaces() { return Object.keys(tagMemo.at).filter(k => k[0] === 'L' || k[0] === 'I').map(k => [k.slice(1), tagMemo.at[k][0], tagMemo.at[k][1]]); },
     pickLanding(id) { const L = LANDINGS.find(q => q.id === id); pickPlace = { name: L.name, at: landingAt(L), landing: L.id }; renderPanel(); },
     pickArea(n) { const a = allAreas().find(q => q.b.name === n); pickPlace = { name: a.name, at: a.at, area: a.b.name }; renderPanel(); },
     landings() { return LANDINGS.map(L => [L.id, landingAt(L)]); },
