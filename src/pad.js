@@ -24,6 +24,7 @@
        <script>window.GK_CONSOLE = { start: { label: 'BACKPACK', big: true }, gear: 'set', extra: [{ k: 'x', label: 'X', x: 0.2, y: 0.07, s: 0.12 }] };</script>
      start: what the MENU button says (it still sends 'start'; HTML, so a picture is fine); big: true makes it the large main button;
             tall: its height as a part of its width (a pill is 0.5); scale: how much bigger big is (1.7); cls: a class of the story's own, for its own look;
+            clear: upright, the fewest dots between the bottom of the screen and the button (it moves down to keep them);
             y (upright) and ly (sideways): where its middle sits, as in DEFAULTS.
      place: { portrait: { b: { y: 0.45 } }, landscape: { ... } }: a story's own default spots for any control, laid over
             DEFAULTS one field at a time (a player who has arranged the buttons keeps their own).
@@ -264,9 +265,11 @@
       el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.width = wide + 'px'; el.style.height = tall + 'px';
     };
     Object.keys(ctl).forEach(k => {
-      const q = placeOf(m, k), el = ctl[k], size = Math.round(q.s * spaceOf(q).u);
+      let q = placeOf(m, k); const el = ctl[k], size = Math.round(q.s * spaceOf(q).u);
       const ws = WELL[k] ? Math.round(size * WELL[k]) : 0;
-      put(el, q, size, PILL(k) ? Math.round(size * (k === 'start' && CON.start && CON.start.tall ? CON.start.tall : k === 'start' && CON.start && CON.start.big ? 0.42 : 0.5)) : size, ws);
+      const tallK = PILL(k) ? Math.round(size * (k === 'start' && CON.start && CON.start.tall ? CON.start.tall : k === 'start' && CON.start && CON.start.big ? 0.42 : 0.5)) : size;
+      if (k === 'start' && m === 'portrait' && CON.start && CON.start.clear != null) { const sp = spaceOf(q), lo = sp.y - 12 + CON.start.clear + tallK / 2; if (sp.y + q.y * sp.h < lo) q = Object.assign({}, q, { y: (lo - sp.y) / sp.h }); }   // never closer to the screen than start.clear dots
+      put(el, q, size, tallK, ws);
       if (k === 'start' && CON.start && CON.start.big) el.style.fontSize = Math.max(11, Math.round(size * 0.13)) + 'px';
       if (k === 'a' || k === 'b') el.style.fontSize = Math.round(size * 0.4) + 'px';
       if (k === 'a2' || k === 'b2') el.style.fontSize = Math.round(size * 0.32) + 'px';
