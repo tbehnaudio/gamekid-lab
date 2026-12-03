@@ -92,10 +92,14 @@
     /* THE TRIBE IN ITS BOAT (Tom, 2026-12-03: "from their own personal little Game Boy view, they would be seeing that view of the
        whole tribe kind of from a little bird's eye view. zoomed out just far enough to where they can all still be visible"):
        the tribe's own boat (data.js, G.longboatPic) with everyone in it, bigger than the map under it so every face shows. */
-    const dx = ahead[0] - at[0]; if (Math.abs(dx) > 0.01) r.dir = dx >= 0 ? 'right' : 'left';
+    const dx = ahead[0] - at[0], dy = ahead[1] - at[1], ax = Math.abs(dx), ay = Math.abs(dy), tall = r.dir === 'up' || r.dir === 'down';   // bow first, four ways (as on the host's map)
+    if (ax + ay > 0.01) r.dir = (tall ? ay > ax * 0.8 : ay > ax * 1.25) ? (dy > 0 ? 'down' : 'up') : (dx > 0 ? 'right' : 'left');
     const boat = G.longboatPic(riderStyles(r), (r.riders || []).length || r.mates || 1, r.dir || 'right', r.buff == null ? null : r.buff), bob = (t >> 4) & 1;
-    const back = r.dir === 'left' ? 1 : -1; for (let j = 1; j <= 7; j++) G.rect(Math.round(80 + back * (boat.width / 2 + j * 5)), 83 + ((j + (t >> 3)) & 1), 3, 1, C.CR);   // the wake, out behind the motor
-    G.ctx.drawImage(boat, Math.round(80 - boat.width / 2), 64 + bob);
+    const by = r.dir === 'up' || r.dir === 'down' ? Math.round(78 - boat.height / 2) : 64;
+    for (let j = 1; j <= 7; j++) { const w = (j + (t >> 3)) & 1;                                                       // the wake, out behind the motor
+      if (r.dir === 'left' || r.dir === 'right') G.rect(Math.round(80 + (r.dir === 'left' ? 1 : -1) * (boat.width / 2 + j * 5)), 83 + w, 3, 1, C.CR);
+      else { const wy = r.dir === 'up' ? by + boat.height + j * 4 : by - j * 4; G.rect(80 - 10 - w - j, wy, 1, 3, C.CR); G.rect(80 + 10 + w + j, wy, 1, 3, C.CR); } }
+    G.ctx.drawImage(boat, Math.round(80 - boat.width / 2), by + bob);
     G.rect(0, 0, 160, 12, C.IN); G.textCenter(r.text, 3, C.CR, 1);
   }
   function drawRide(r) {
