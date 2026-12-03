@@ -1377,17 +1377,18 @@
       if (!farOut) ctx.drawImage(G.sprite(style, p.dir, frame), X(p.px + 8) - big / 2, Y(p.py + 16) - big, big, big);
       else if (!(p.tribe && !p.real && !picked)) ctx.drawImage(G.sprite(style, p.dir, frame), X(p.px + 8) - big / 2, Y(p.py + 16) - big, big, big);
       else { if (p.tribe && !p.real && !picked) { ctx.fillStyle = pinCol(p.tribe.color); ctx.beginPath(); ctx.arc(X(p.px + 8), Y(p.py + 8), 3.7, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#000'; ctx.lineWidth = 1.4; ctx.stroke(); ctx.globalAlpha = 1; return; }   /* a bright dot with a black edge (pinCol) */ ctx.fillStyle = '#0a66d8'; ctx.beginPath(); ctx.arc(X(p.px + 8), Y(p.py + 8), 6, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); }   // far out: a dot for each player, in their tribe's colour; the player on this device and whoever is picked, blue
-      const name = p.who + (p.real && !on ? ' (last seen)' : ''), w = ctx.measureText(name).width + 10, lx = X(p.px + 8); let ly = Y(p.py) - 9;
-      /* the tribe's dot sits inside the name tag, at its left end, so the two can never come apart or lie on a neighbour's tag
-         (Tom, 2026-12-03: "make sure that the name tag and the dot are not overlapping") */
-      const dw = p.tribe ? 10 : 0, tw = w + dw - 2;
-      const clash = () => nameTags.some(q => lx - tw / 2 < q[2] && lx + tw / 2 > q[0] && ly - 7 < q[3] && ly + 7 > q[1]);   // people bunched up: a tag that would lie on another goes up one row; still no room, it waits until he zooms in (as Google Maps does)
-      if (clash()) { ly -= 17; if (clash() && !picked && !p.real) { ctx.globalAlpha = 1; return; } }
-      nameTags.push([lx - tw / 2 - 2, ly - 8, lx + tw / 2 + 2, ly + 8]);
-      ctx.fillStyle = p.real ? '#0a66d8' : 'rgba(28,28,30,.82)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(lx - tw / 2, ly - 7, tw, 14, 7) : ctx.rect(lx - tw / 2, ly - 7, tw, 14); ctx.fill();
-      if (p.tribe) { ctx.fillStyle = pinCol(p.tribe.color); ctx.beginPath(); ctx.arc(lx - tw / 2 + 7, ly, 3, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#000'; ctx.lineWidth = 1.2; ctx.stroke(); }
-      ctx.fillStyle = '#fff'; ctx.fillText(name, lx + dw / 2, ly + 0.5); ctx.globalAlpha = 1;
+      const name = p.who + (p.real && !on ? ' (last seen)' : ''), w = ctx.measureText(name).width + 10, lx = X(p.px + 8);
+      /* NAME TAGS STAY PUT (Tom, 2026-12-03: "I liked it better when the dots were outside the name ... I also liked it better when
+         the name tags didn't raise up and down. It was fine when they ... overlapped each other, because they move so frequently.
+         What was bothering me was when the dot was overlapping the name tag next to it"). Each tag sits right over its player, the
+         tribe's dot just outside its left end. All the dots are drawn first and all the tags after, so a tag may cover a
+         neighbour's dot but a dot never lies on a tag. */
+      nameTags.push({ name, lx, ly: Y(p.py) - 9, w, col: p.tribe ? pinCol(p.tribe.color) : null, real: p.real, alpha: on ? 1 : 0.5 });
+      ctx.globalAlpha = 1;
     });
+    nameTags.forEach(t => { if (!t.col) return; ctx.globalAlpha = t.alpha; ctx.fillStyle = t.col; ctx.beginPath(); ctx.arc(t.lx - t.w / 2 - 6, t.ly, 3.4, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#000'; ctx.lineWidth = 1.2; ctx.stroke(); });
+    nameTags.forEach(t => { ctx.globalAlpha = t.alpha; ctx.fillStyle = t.real ? '#0a66d8' : 'rgba(28,28,30,.82)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(t.lx - t.w / 2, t.ly - 7, t.w, 14, 7) : ctx.rect(t.lx - t.w / 2, t.ly - 7, t.w, 14); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(t.name, t.lx, t.ly + 0.5); });
+    ctx.globalAlpha = 1;
     /* the hard bounds of every area, in red, while he is in Setup (Tom, 2026-12-01: "show me with those red lines the HARD BOUNDS of every area. then we can start refining them") */
     let farTags = [];
     if (areaSel) { ctx.beginPath(); areaSel.b.line.forEach((q, i) => { const x = X(q[0] * T), y = Y(q[1] * T); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.closePath(); ctx.globalAlpha = 0.32; ctx.fillStyle = isleCol(areaSel.isle); ctx.fill(); ctx.globalAlpha = 1; ctx.lineJoin = 'round'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.stroke(); ctx.strokeStyle = '#e02020'; ctx.lineWidth = 3.5; ctx.stroke(); }
@@ -1400,7 +1401,7 @@
         let x0 = 1e9, y0 = 1e9, x1 = -1e9; ctx.beginPath();
         b.line.forEach((q, i) => { const x = X(q[0] * T), y = Y(q[1] * T); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
         ctx.closePath(); if (x1 - x0 > 14) ctx.stroke();                 // far out a small area is only a red knot: leave it off until it can be read
-        if (x1 - x0 > 56 && x1 > 0 && x0 < W) { ctx.globalAlpha = Math.min(1, (x1 - x0 - 56) / 28); const name = b.name.replace(/^[A-Z]+: /, ''), w = ctx.measureText(name).width + 8; ctx.fillStyle = '#e02020'; ctx.fillRect((x0 + x1) / 2 - w / 2, y0 - 8, w, 15); ctx.fillStyle = '#fff'; ctx.fillText(name, (x0 + x1) / 2, y0); ctx.globalAlpha = 1; }   // an area's name fades in as the area grows, not pops
+        if (x1 - x0 > 56 && x1 > 0 && x0 < W && !showLabels) { ctx.globalAlpha = Math.min(1, (x1 - x0 - 56) / 28);   /* with Labels on, the names are the labels: the bounds are only their red lines */ const name = b.name.replace(/^[A-Z]+: /, ''), w = ctx.measureText(name).width + 8; ctx.fillStyle = '#e02020'; ctx.fillRect((x0 + x1) / 2 - w / 2, y0 - 8, w, 15); ctx.fillStyle = '#fff'; ctx.fillText(name, (x0 + x1) / 2, y0); ctx.globalAlpha = 1; }   // an area's name fades in as the area grows, not pops
       });
     }
     drawBoats(X, Y);
@@ -1647,8 +1648,13 @@
       const big = l.isle && !l.speck, f = big ? LFONT.isle : LFONT.place, w = textW(f, l.text), h = big ? 18 : 15;
       const spots = big ? [[Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, l.x)), l.y, 'center']]
         : [[l.x + 7, l.y, 'left'], [l.x - 7, l.y, 'right'], [l.x, l.y - h + 2, 'center'], [l.x, l.y + h - 2, 'center']];
-      let at = null;
-      for (let k = 0; k < spots.length; k++) { const [tx, ty, al] = spots[k], x0 = al === 'left' ? tx : al === 'right' ? tx - w : tx - w / 2, R = [x0 - 3, ty - h / 2, x0 + w + 3, ty + h / 2], D = big ? null : [l.x - 4, l.y - 4, l.x + 4, l.y + 4];
+      /* ONE SIDE, KEPT (Tom, 2026-12-03: "the labels are kind of like swinging back and forth ... left and right justified ... as
+         I'm zooming ... a little more consistent on ... which side of the dot the text goes on"). A name keeps the side it was
+         given. If that side gets blocked while it shows, it fades out where it is rather than jumping to the other side; only
+         once it has faded away may it come back on another side. A new name tries right first, then left, above, below. */
+      let at = null; const was = labS[l.id], showing = (labA[l.id] || 0) > 0;
+      const order = was != null ? (showing ? [was] : [was].concat(spots.map((q, k) => k).filter(k => k !== was))) : spots.map((q, k) => k);
+      for (const k of order) { if (!spots[k]) continue; const [tx, ty, al] = spots[k], x0 = al === 'left' ? tx : al === 'right' ? tx - w : tx - w / 2, R = [x0 - 3, ty - h / 2, x0 + w + 3, ty + h / 2], D = big ? null : [l.x - 4, l.y - 4, l.x + 4, l.y + 4];
         if (!hit(R) && !(D && hit(D))) { at = [tx, ty, al]; labS[l.id] = k; taken.push([R[0] - 4, R[1] - 3, R[2] + 4, R[3] + 3]); if (D) taken.push(D); break; } }
       const a = labA[l.id] = Math.max(0, Math.min(1, (labA[l.id] || 0) + (at ? 0.2 : -0.2)));   // fade toward shown or hidden
       l.at = at || (a > 0 ? spots[labS[l.id] || 0] : null);           // fading out: where it last stood, beside where the place is now
