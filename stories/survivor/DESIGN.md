@@ -2472,6 +2472,7 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - Send a boat's "To where" is a button that opens this list, not a drop-down. Own camp, Challenge area and Tribal Council are three big buttons at the top.
   - While a list of areas is open the map names each island in its colour.
   - Guesses of mine, not Tom's: which colour each island got and which icon each type got. Not built: lighting places as the list scrolls (tap once does it).
+- 2026-12-02: **Tom, with a phone picture of the whole host page pulled up off the bottom: "This dragged up dragging up on the buttons so annoying." Built, branch `tom/survivor-no-page-drag`.** The host page itself never moves. A finger moves only the map, or a list that has more to show; a drag anywhere else (bottom tools, top bar, panel title) does nothing, and if the page is ever off its place it goes straight back.
 - 2026-12-02: **Tom, on the host page again (typed). Built, branch `tom/survivor-host-tidy-2`.**
   - "settings button stays. map emoji is the corner only ... settings button highlights when active." The bottom tool always reads Settings and is lit while Settings is open. This replaces the earlier note below that the bottom tool turns into Map.
   - "map small stays where it is. other two move over. stop crowding map." In Settings the map is a small button on its own in the corner; Season and Players sit apart from it.
