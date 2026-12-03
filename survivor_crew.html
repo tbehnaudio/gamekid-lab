@@ -378,6 +378,22 @@
   .movecols .triberow { display: flex; gap: 1px; margin-top: 2px; } .movecols .triberow .tribeb { flex: 1; min-width: 0; margin-top: 0; }
   .movecols .openb { flex: none; width: 24px; border: 1px solid #e3e3e8; background: #fff; border-radius: 5px; font-size: 11px; color: #3a3a3c; padding: 0; }
   .movecols .tick { width: 14px; height: 14px; border: 1.5px solid #8e8e93; border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; flex: none; background: #fff; color: #0a66d8; } .movecols .tick.on { border-color: #fff; }
+  /* THE HOST PLAYS THE BOARD (Tom, 2026-12-03): ticks on tribes and players in Tribes, where a trip stands, the player's card in its column */
+  .tick { width: 14px; height: 14px; border: 1.5px solid #8e8e93; border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; flex: none; background: #fff; color: #0a66d8; }
+  .tick.on { background: #0a66d8; border-color: #0a66d8; color: #fff; } .movecols .c3b.on .tick.on { background: #fff; color: #0a66d8; border-color: #fff; }
+  .tcol h2 .ttick, .tcol .ptick { border: 0; background: none; padding: 0; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .tcol h2 .ttick { width: 20px; height: 20px; margin: -2px 0 -2px -2px; } .tcol .ptick { width: 24px; align-self: stretch; } .tcol .ptick:disabled { opacity: .35; }
+  .tcol .prow { display: flex; align-items: stretch; background: #fff; } .tcol .prow + .prow { border-top: 1px solid #ececf0; } .tcol .prow .item { flex: 1; min-width: 0; border: 0; background: none; text-align: left; font: inherit; color: inherit; }
+  .tcol .tstrip { display: flex; align-items: center; gap: 2px; font-size: 11.5px; background: #fff; border-left: 3px solid var(--c, #0a66d8); border-radius: 4px; padding: 2px 3px; margin-bottom: 1px; } .tcol .tstrip small { color: var(--soft); }
+  .tcol .tstrip.there { background: #eef5ff; } .tcol .tstrip .mini { border: 1px solid #c9c9d2; background: #fff; border-radius: 5px; min-width: 28px; min-height: 26px; padding: 0 3px; font-size: 14px; }
+  .tcol .pcard, .tcol .mailbox { background: #fff; border-radius: 4px; padding: 4px; display: flex; flex-direction: column; gap: 3px; } .tcol .pcard .s { font-size: 11px; color: var(--soft); } .tcol .pcard .hint { margin: 0; font-size: 11px; }
+  .tcol .pcard .acts { display: flex; flex-wrap: wrap; gap: 2px; } .tcol .pcard .acts .btn { min-height: 30px; padding: 0 6px; font-size: 12px; flex: 1 1 auto; }
+  .wline { gap: 2px; } .wline input { min-width: 0; font-size: 14px; min-height: 30px; padding: 0 6px; } .wline .btn { min-height: 30px; }
+  .talkrow { display: grid; grid-template-columns: 1fr auto; gap: 4px; padding: 3px 4px; background: #fff; border-radius: 4px; font-size: 12px; } .talkrow small { color: var(--soft); } .talkrow i { color: var(--soft); }
+  #panel .tab.colmode > .movebar { position: static; flex: none; margin: 1px -1px -4px !important; }
+  .movebar .gn small { color: var(--soft); }
+  #panel .frame > .chead .hacts button { min-width: 26px; }
+  .evcols .evb, .talkcols .c3b { display: flex; align-items: center; gap: 4px; text-align: left; }
 </style>
 </head>
 <body>
@@ -483,7 +499,7 @@
 <!-- THE HOST'S TOOLS (Tom, 2026-12-02): on a phone the map is the work space and these sit along the bottom. Each slides its
      panel up. The gear is the full settings page (season, schedule, games). The icons are emoji, his picks. -->
 <nav id="tools" aria-label="Host tools">
-  <button type="button" data-tool="players"><i>&#128101;</i>Tribes</button><button type="button" data-tool="areas"><i>&#9973;</i>Move</button><button type="button" data-tool="items"><i>&#128722;</i>Items</button><button type="button" data-tool="talk"><i>&#128172;</i>Talk</button><button type="button" data-tool="run"><i>&#127916;</i>Events</button><button type="button" data-tool="gear"><i>&#9881;&#65039;</i><span>Settings</span></button>
+  <button type="button" data-tool="players"><i>&#128101;</i>Tribes</button><button type="button" data-tool="items"><i>&#128722;</i>Items</button><button type="button" data-tool="talk"><i>&#128172;</i>Talk</button><button type="button" data-tool="run"><i>&#127916;</i>Events</button><button type="button" data-tool="gear"><i>&#9881;&#65039;</i><span>Settings</span></button>
 </nav>
 <!-- a phone shows one side at a time, the whole screen each: this bar is the switch, always in the same place -->
 <nav id="bar" aria-label="Player or host">

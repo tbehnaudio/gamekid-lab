@@ -421,6 +421,9 @@
     G.rect(mx - 2, my - 2, 5, 5, on ? C.IN : C.CR); G.rect(mx - 1, my - 1, 3, 3, on ? C.CR : C.RB);   // you
     G.text(zoneOf(at.x, at.y), 10, 136, C.CR);
   });
+  /* the whole chart, a dot a square, for the player's own view of a boat trip (cast.js: "a bird's eye view of you and your group") */
+  let seaPic = null;
+  G.islandSeaPic = function () { if (!seaPic) { const c = G.makeCanvas(CW, CH); for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) { const q = sq(x, y); c.p.px(x, y, q === '~' ? C.SA : INK[q] == null ? C.MT : INK[q]); } seaPic = c.c; } return seaPic; };
   G.islandMap = async function () {
     mapOn = true; G.input.clear();
     while (true) { await G.frame(); const b = G.input.pop(); if (b === 'a' || b === 'b' || b === 'start') break; }
