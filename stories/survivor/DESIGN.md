@@ -2501,7 +2501,7 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - **Spear: a fish every 2 minutes on average**, with random waits between about 30 seconds and 4 minutes (Tom: "whatever is your recommended"). Small fish. About 16 meals an hour.
   - **Rod from shore: about 22 meals an hour.** About 120 casts an hour, 1 in 8 bites, half of those medium. Ahead of the spear, as Tom wanted ("the edge should be a little more clear").
   - **The fish clock runs on its own**, not tied to how many are fishing (per device for now; shared once there is a server).
-  - Open: the raft. *(Claude's guess: 1 in 5 catches big, about 27 meals an hour.)* Waiting on Tom.
+  - **The raft: 1 in 3 catches big, about 30 meals an hour** (Tom wanted the hard tier to pay more: "Yes"; then "whatever is your recommended for best feel"). About 15 catches an hour: 5 big (3 meals), 5 medium (2), 5 small (1). So the three tiers are spear about 16, rod about 22, raft about 30, close to double the spear. Replaces Claude's first guess of 1 in 5 (about 27).
   - **A raft costs 36 bamboo, half a shelter** (Tom: "What if it were half what a shelter is?" ... "Yep"). One load each for a tribe of 6. Shelter and raft together are about 108, a day and a half of the camp's bamboo, so a tribe chooses which to build first.
   - **Bamboo chairs, flavor only** (Tom's idea; "Flavor only"). Sit on one by the fire; it earns nothing. *(Claude's guess at the cost: one load, 6 bamboo.)*
 - 2026-12-03: **Tom (voice), THE SCORING RULE. DECIDED.**
