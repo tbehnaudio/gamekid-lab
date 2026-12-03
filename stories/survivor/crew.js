@@ -564,20 +564,36 @@
      small tag set down on open sea beside what it names, with a thin line to it. Each tag takes the nearest free spot:
      on the screen, on water, clear of the corner buttons and of the tags already down. */
   const SEAT = 'WKLR', onSea = (sx, sy) => { const t = G.islandGround(Math.floor((sx - view.x) / view.s / T), Math.floor((sy - view.y) / view.s / T)); return t == null || SEAT.includes(t); };
-  let tagMemo = { key: '', at: {} };
+  /* STEADY TAGS (Tom, 2026-12-03: "the labels feel glitchy. They jump all around ... While I'm pinching to zoom. And moving it
+     around, they kind of blink"; keep them, "just trying to make them a little smarter"). A tag keeps its place beside what
+     it names. While a finger is on the map, or the map is still gliding, no tag looks for a new spot: each rides along with
+     its place. Once the map settles, a tag that no longer fits (off the screen, over land, on another tag) finds the
+     nearest spot that does and slides there. A tag that still fits never moves. */
+  let tagMemo = { at: {} }, tagOff = {}, viewWas = '', viewMoved = 0;
+  const HOLD_TAGS = 280;                                         // ms the map must be still before a tag may look for a new spot
   function seaTags(tags) {                                       // tags: { id, text, ax, ay, r, col, dot }
-    if (!tags.length) return; ctx.save(); ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const key = [Math.round(view.x), Math.round(view.y), view.s.toFixed(4), W, H, tags.map(t => t.id + Math.round(t.ax) + ',' + Math.round(t.ay)).join('|')].join(' '), keep = [[0, 0, 104, 112], [W - 104, 0, W, 112], [W - 104, H - 290, W, H]];
-    if (tagMemo.key !== key) { tagMemo = { key, at: {} }; const mx = tags.reduce((a, t) => a + t.ax, 0) / tags.length, my = tags.reduce((a, t) => a + t.ay, 0) / tags.length, down = [];
-      const lands = tags.filter(t => t.r > 8).map(t => [t.ax - t.r, t.ay - t.r, t.ax + t.r, t.ay + t.r, t.id]);
-      tags.forEach(t => { const w = ctx.measureText(t.text).width + (t.dot ? 24 : 12), h = 18, a0 = (t.ax === mx && t.ay === my) ? -Math.PI / 2 : Math.atan2(t.ay - my, t.ax - mx); let best = null;
-        const hit = (R, q) => R[0] < q[2] && R[2] > q[0] && R[1] < q[3] && R[3] > q[1];
-        for (let d = t.r + 16; d <= t.r + 150 && !best; d += 18) for (let k = 0; k < 12 && !best; k++) { const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 6, x = t.ax + Math.cos(a) * (d + w / 2 * Math.abs(Math.cos(a))), y = t.ay + Math.sin(a) * d, R = [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
-          if (R[0] < 4 || R[2] > W - 4 || R[1] < 4 || R[3] > H - 4 || keep.some(q => hit(R, q)) || down.some(q => hit(R, [q[0] - 4, q[1] - 4, q[2] + 4, q[3] + 4])) || lands.some(q => q[4] !== t.id && hit(R, q))) continue;
-          if (![[x, y], [R[0], R[1]], [R[2], R[1]], [R[0], R[3]], [R[2], R[3]]].every(q => onSea(q[0], q[1]))) continue; best = [x, y, w, h]; }
-        if (!best) best = [Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, t.ax)), Math.max(124, Math.min(H - 14, t.ay - t.r - 16)), w, h];
-        down.push([best[0] - w / 2, best[1] - h / 2, best[0] + w / 2, best[1] + h / 2]); tagMemo.at[t.id] = best; }); }
-    tags.forEach(t => { const q = tagMemo.at[t.id]; if (!q) return; const x = q[0], y = q[1], w = q[2], h = q[3], ex = Math.max(x - w / 2, Math.min(x + w / 2, t.ax)), ey = Math.max(y - h / 2, Math.min(y + h / 2, t.ay));
+    const vk = Math.round(view.x) + ',' + Math.round(view.y) + ',' + view.s.toFixed(4) + ',' + W + ',' + H, now = performance.now();
+    if (vk !== viewWas) { viewWas = vk; viewMoved = now; }
+    const still = now - viewMoved > HOLD_TAGS && !pts.size && !fly;
+    if (!tags.length) { tagMemo = { at: {} }; return; }
+    ctx.save(); ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const keep = [[0, 0, 104, 112], [W - 104, 0, W, 112], [W - 104, H - 290, W, H]], hit = (R, q) => R[0] < q[2] && R[2] > q[0] && R[1] < q[3] && R[3] > q[1];
+    const mx = tags.reduce((a, t) => a + t.ax, 0) / tags.length, my = tags.reduce((a, t) => a + t.ay, 0) / tags.length, down = [], at = {};
+    const lands = tags.filter(t => t.r > 8).map(t => [t.ax - t.r, t.ay - t.r, t.ax + t.r, t.ay + t.r, t.id]);
+    const fits = (t, x, y, w, h) => { const R = [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
+      return !(R[0] < 4 || R[2] > W - 4 || R[1] < 4 || R[3] > H - 4 || keep.some(q => hit(R, q)) || down.some(q => hit(R, [q[0] - 4, q[1] - 4, q[2] + 4, q[3] + 4])) || lands.some(q => q[4] !== t.id && hit(R, q)))
+        && [[x, y], [R[0], R[1]], [R[2], R[1]], [R[0], R[3]], [R[2], R[3]]].every(q => onSea(q[0], q[1])); };
+    const place = (t, w, h) => { const a0 = (t.ax === mx && t.ay === my) ? -Math.PI / 2 : Math.atan2(t.ay - my, t.ax - mx);
+      for (let d = t.r + 16; d <= t.r + 150; d += 18) for (let k = 0; k < 12; k++) { const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 6, x = t.ax + Math.cos(a) * (d + w / 2 * Math.abs(Math.cos(a))), y = t.ay + Math.sin(a) * d; if (fits(t, x, y, w, h)) return [x, y]; }
+      return [Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, t.ax)), Math.max(124, Math.min(H - 14, t.ay - t.r - 16))]; };
+    tags.forEach(t => { const w = ctx.measureText(t.text).width + (t.dot ? 24 : 12), h = 18; let o = tagOff[t.id];
+      if (!o) { const q = place(t, w, h); o = tagOff[t.id] = { ox: q[0] - t.ax, oy: q[1] - t.ay, gx: q[0] - t.ax, gy: q[1] - t.ay }; }
+      else if (still && !fits(t, t.ax + o.gx, t.ay + o.gy, w, h)) { const q = place(t, w, h); o.gx = q[0] - t.ax; o.gy = q[1] - t.ay; }   // settled, and its spot no longer works: a new goal
+      if (still) { const dx = o.gx - o.ox, dy = o.gy - o.oy, d = Math.hypot(dx, dy), step = Math.min(d, Math.max(1, Math.min(14, d * 0.2))); if (d < 0.5) { o.ox = o.gx; o.oy = o.gy; } else { o.ox += dx / d * step; o.oy += dy / d * step; } }   // slide to it, never jump (at most 14 px a frame)
+      const x = t.ax + o.ox, y = t.ay + o.oy; down.push([x - w / 2, y - h / 2, x + w / 2, y + h / 2]); at[t.id] = [x, y, w, h, t.ax, t.ay]; });
+    Object.keys(tagOff).forEach(k => { if (!at[k]) delete tagOff[k]; });   // a tag gone from the map forgets its spot
+    tagMemo = { at };
+    tags.forEach(t => { const q = at[t.id], x = q[0], y = q[1], w = q[2], h = q[3], ex = Math.max(x - w / 2, Math.min(x + w / 2, t.ax)), ey = Math.max(y - h / 2, Math.min(y + h / 2, t.ay));
       ctx.globalAlpha = t.dim ? 0.45 : 1; ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(t.ax, t.ay); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(t.ax, t.ay, 2, 0, 6.3); ctx.fill();
       ctx.fillStyle = t.dot ? '#fff' : t.col; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y - h / 2, w, h, 9) : ctx.rect(x - w / 2, y - h / 2, w, h); ctx.fill(); if (!t.dot) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke(); }
       if (t.dot) { ctx.fillStyle = t.col; ctx.beginPath(); ctx.arc(x - w / 2 + 9, y, 4.5, 0, 6.3); ctx.fill(); ctx.fillStyle = '#1c1c1e'; ctx.fillText(t.text, x + 6, y + 0.5); } else { ctx.fillStyle = '#fff'; ctx.fillText(t.text, x, y + 0.5); } });
@@ -1055,6 +1071,7 @@
 
   /* ---------------- drawing ---------------- */
   let tick = 0;
+  let farOut = true;
   function draw() {
     requestAnimationFrame(draw);
     if (!base) return;
@@ -1064,6 +1081,7 @@
     if (fly) { fly.t += 1 / 20; const k = Math.min(1, fly.t), e = 1 - Math.pow(1 - k, 3); ['s', 'x', 'y'].forEach(a => { view[a] = fly.from[a] + (fly.to[a] - fly.from[a]) * e; }); if (k >= 1) { fly = null; clamp(); } }
     if (follow) { const p = person(follow); if (p && p.seen) { view.x += (W / 2 - (p.px + 8) * view.s - view.x) * 0.15; view.y += (H / 2 - (p.py + 8) * view.s - view.y) * 0.15; } }
     const s = view.s, X = wx => Math.round(view.x + wx * s), Y = wy => Math.round(view.y + wy * s);
+    if (T * s < 4.6) farOut = true; else if (T * s > 5.4) farOut = false;   // far or close, with a little give between, so a pinch near the line does not flicker between the two
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = mode === 'island' ? '#2866a8' : '#1d5c57'; ctx.fillRect(0, 0, W, H);
     drawIsland(s, X, Y);
@@ -1110,7 +1128,7 @@
       const style = p.real && !p.pack ? p.bare : p.style, frame = p.moving ? ((Math.floor(tick / 9) & 1) ? 1 : 2) : 0;
       if (picked) { ctx.strokeStyle = '#0a66d8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X(p.px + 8), Y(p.py + 9), 12 * s, 0, 6.3); ctx.stroke(); }
       const big = Math.max(Math.ceil(T * s), 18);                     // a person never shrinks below 18 px on the screen: far out they stand taller than the land, like a pin on a phone map
-      if (T * s >= 5) ctx.drawImage(G.sprite(style, p.dir, frame), X(p.px + 8) - big / 2, Y(p.py + 16) - big, big, big);
+      if (!farOut) ctx.drawImage(G.sprite(style, p.dir, frame), X(p.px + 8) - big / 2, Y(p.py + 16) - big, big, big);
       else if (!(p.tribe && !p.real && !picked)) ctx.drawImage(G.sprite(style, p.dir, frame), X(p.px + 8) - big / 2, Y(p.py + 16) - big, big, big);
       else { if (p.tribe && !p.real && !picked) { ctx.globalAlpha = 1; return; } ctx.fillStyle = '#0a66d8'; ctx.beginPath(); ctx.arc(X(p.px + 8), Y(p.py + 8), 6, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); }   // far out: a dot for the player and whoever is picked; the rest of a tribe is one badge (below)
       const name = p.who + (p.real && !on ? ' (last seen)' : ''), w = ctx.measureText(name).width + 10, lx = X(p.px + 8), ly = Y(p.py) - 9;
@@ -1121,7 +1139,7 @@
     let farTags = [];
     if (areaSel) { ctx.beginPath(); areaSel.b.line.forEach((q, i) => { const x = X(q[0] * T), y = Y(q[1] * T); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.closePath(); ctx.globalAlpha = 0.32; ctx.fillStyle = isleCol(areaSel.isle); ctx.fill(); ctx.globalAlpha = 1; ctx.lineJoin = 'round'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.stroke(); ctx.strokeStyle = '#e02020'; ctx.lineWidth = 3.5; ctx.stroke(); }
     const boatMode = boatPicking();
-    if (mode === 'island' && G.ISLAND_SET && G.ISLAND_SET.bounds && (wherePick && tab === 'live' || tab === 'areas') && !document.body.classList.contains('shut') && !document.body.classList.contains('menu') && !boatMode) { if (T * s < 5) farTags = isleTags(X, Y); else drawIsles(X, Y); }
+    if (mode === 'island' && G.ISLAND_SET && G.ISLAND_SET.bounds && (wherePick && tab === 'live' || tab === 'areas') && !document.body.classList.contains('shut') && !document.body.classList.contains('menu') && !boatMode) { if (farOut) farTags = isleTags(X, Y); else drawIsles(X, Y); }
     if (boatMode) farTags = farTags.concat(landingTags(X, Y));   // the area chosen in the Areas tool
     if (mode === 'island' && G.ISLAND_SET && G.ISLAND_SET.bounds && showBounds) {
       ctx.lineJoin = 'round'; ctx.strokeStyle = '#e02020'; ctx.lineWidth = 2; ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -1129,12 +1147,12 @@
         let x0 = 1e9, y0 = 1e9, x1 = -1e9; ctx.beginPath();
         b.line.forEach((q, i) => { const x = X(q[0] * T), y = Y(q[1] * T); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
         ctx.closePath(); if (x1 - x0 > 14) ctx.stroke();                 // far out a small area is only a red knot: leave it off until it can be read
-        if (x1 - x0 > 70 && x1 > 0 && x0 < W) { const name = b.name.replace(/^[A-Z]+: /, ''), w = ctx.measureText(name).width + 8; ctx.fillStyle = '#e02020'; ctx.fillRect((x0 + x1) / 2 - w / 2, y0 - 8, w, 15); ctx.fillStyle = '#fff'; ctx.fillText(name, (x0 + x1) / 2, y0); }
+        if (x1 - x0 > 56 && x1 > 0 && x0 < W) { ctx.globalAlpha = Math.min(1, (x1 - x0 - 56) / 28); const name = b.name.replace(/^[A-Z]+: /, ''), w = ctx.measureText(name).width + 8; ctx.fillStyle = '#e02020'; ctx.fillRect((x0 + x1) / 2 - w / 2, y0 - 8, w, 15); ctx.fillStyle = '#fff'; ctx.fillText(name, (x0 + x1) / 2, y0); ctx.globalAlpha = 1; }   // an area's name fades in as the area grows, not pops
       });
     }
     drawBoats(X, Y);
     /* far out, each tribe is one badge at its camp: its color, its name, how many are there */
-    if (layers.people && mode === 'island' && T * s < 5 && SEA && crew.season.begun) crew.season.tribes.forEach(tr => {
+    if (layers.people && mode === 'island' && farOut && SEA && crew.season.begun) crew.season.tribes.forEach(tr => {
       const ps = people.filter(p => p.tribe === tr && p.seen && !p.away && p.map === 'world'); if (!ps.length) return;
       farTags.push({ id: 't' + tr.name, text: tr.name + ' ' + ps.length, ax: X(ps.reduce((a, p) => a + p.px, 0) / ps.length + 8), ay: Y(ps.reduce((a, p) => a + p.py, 0) / ps.length + 8), r: 4, col: G.PAL[tr.color], dot: true });
     });
@@ -1917,7 +1935,7 @@
   const frame = $('#game');
   let ready = false; try { ready = !!(frame.contentWindow && frame.contentWindow.G && frame.contentDocument.readyState === 'complete' && frame.contentWindow.G.boot); } catch (e) { ready = false; }
   if (ready) start(); else frame.addEventListener('load', start);
-  window.CREWVIEW = { tagPlaces() { return Object.keys(tagMemo.at).filter(k => k[0] === 'L' || k[0] === 'I').map(k => [k.slice(1), tagMemo.at[k][0], tagMemo.at[k][1]]); },
+  window.CREWVIEW = { tagAll() { return Object.keys(tagMemo.at).map(k => [k].concat(tagMemo.at[k].map(v => Math.round(v * 10) / 10))); }, tagPlaces() { return Object.keys(tagMemo.at).filter(k => k[0] === 'L' || k[0] === 'I').map(k => [k.slice(1), tagMemo.at[k][0], tagMemo.at[k][1]]); },
     pickLanding(id) { const L = LANDINGS.find(q => q.id === id); pickPlace = { name: L.name, at: landingAt(L), landing: L.id }; renderPanel(); },
     pickArea(n) { const a = allAreas().find(q => q.b.name === n); pickPlace = { name: a.name, at: a.at, area: a.b.name }; renderPanel(); },
     landings() { return LANDINGS.map(L => [L.id, landingAt(L)]); },
