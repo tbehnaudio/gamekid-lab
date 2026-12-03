@@ -1066,7 +1066,7 @@
   const holdStyle = () => G.SURVIVOR_HOLD;
   const overHead = () => {
     const b = bodyAt(), P = G.player, top = G.survivorHoldTop ? G.survivorHoldTop(P.style) : 1, by = top + 6, d = P.dir, st = holdStyle();
-    if (st === 'hand') return d === 'left' ? { x: b.x - 2, y: b.y + by - 1 } : d === 'right' ? { x: b.x + 10, y: b.y + by - 1 } : { x: b.x + (d === 'up' ? -1 : 9), y: b.y + by };
+    if (st === 'hand') return d === 'left' ? { x: b.x - 2, y: b.y + by - 1 } : d === 'right' ? { x: b.x + 10, y: b.y + by - 1 } : { x: b.x + (d === 'up' ? 8 : 9), y: b.y + by };   // seen from behind it is in front of him: only its edge peeks out
     if (st === 'float') { const bob = (G.tick >> 4) & 1; return d === 'left' ? { x: b.x - 5, y: b.y + by - 3 - bob } : d === 'right' ? { x: b.x + 13, y: b.y + by - 3 - bob } : { x: b.x + (d === 'up' ? -4 : 12), y: b.y + by - 3 - bob }; }
     return { x: b.x + 4, y: b.y + top - 7 };                    // an 8-dot thing whose bottom row sits on the top of the head
   };
@@ -1118,11 +1118,20 @@
     return (a ? '{A} ' + a + '  ' : '') + '{A2} DROP';
   }
   const lifted = () => !!hand() && (!lifting || G.tick - lifting.t0 >= LIFT);
+  const hid = {};
+  function behind(id, ox, oy) {                                  // the thing with every dot his body covers taken out (his body is drawn first)
+    const k = id + '|' + ox + '|' + oy; if (hid[k]) return hid[k];
+    const P = G.player, icon = G.itemIcon(id), body = G.sprite(P.style, 'up', 0), s = G.makeCanvas(icon.width, icon.height);
+    s.x.drawImage(icon, 0, 0); s.x.globalCompositeOperation = 'destination-out'; s.x.drawImage(body, -ox, -oy);
+    return (hid[k] = s.c);
+  }
   G.overlays.push(function drawHands() {
     if (!G.player || !G.cam || G.state.scene !== 'world') return;
     const id = hand(), P = G.player;
-    if (id && lifted()) {                                        // the thing, resting on the raised hands on top of his head
-      const o = overHead(); G.ctx.drawImage(G.itemIcon(id), o.x, o.y);
+    if (id && lifted()) {                                        // the thing, in his hand (HOW A THING IS HELD)
+      const o = overHead();
+      if (P.dir === 'up' && holdStyle() !== 'up') G.ctx.drawImage(behind(id, o.x - bodyAt().x, o.y - bodyAt().y), o.x, o.y);   // walking away: his body hides all but its edge
+      else G.ctx.drawImage(G.itemIcon(id), o.x, o.y);
     } else if (id) {                                             // just caught: it goes up from the hands in front to over the head
       const k = Math.min(1, (G.tick - lifting.t0) / LIFT), a = atHand(), b = overHead();
       G.ctx.drawImage(G.itemIcon(id), Math.round(a.x + (b.x - a.x) * k), Math.round(a.y + (b.y - a.y) * k));
