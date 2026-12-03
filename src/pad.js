@@ -22,7 +22,9 @@
    A GAME'S OWN CONSOLE (Tom, 2026-12-03: "the ability for games to add different types of buttons to the console that are custom
    to your 8-bit game"). A story's page may also say, before this file loads:
        <script>window.GK_CONSOLE = { start: { label: 'BACKPACK', big: true }, gear: 'set', extra: [{ k: 'x', label: 'X', x: 0.2, y: 0.07, s: 0.12 }] };</script>
-     start: what the MENU button says (it still sends 'start'); big: true makes it the large main button.
+     start: what the MENU button says (it still sends 'start'; HTML, so a picture is fine); big: true makes it the large main button;
+            tall: its height as a part of its width (a pill is 0.5); cls: a class of the story's own, for its own look;
+            y (upright) and ly (sideways): where its middle sits, as in DEFAULTS.
      gear:  the gear button sends this key through G.input instead of arranging the controls. The story can still open the
             arranging with G.pad.arrange(true), from its own settings.
      extra: more pill buttons, each sending its key k through G.input like any other. x, y, s: its place upright, as in
@@ -67,6 +69,8 @@
   const EXTRA = Array.isArray(CON.extra) ? CON.extra.filter(e => e && e.k && !/^(a|b|a2|b2|start|dpad)$/.test(e.k)) : [];
   const PILL = k => k === 'start' || EXTRA.some(e => e.k === k);
   if (CON.start && CON.start.big) ['portrait', 'landscape'].forEach(m => { DEFAULTS[m].start = Object.assign({}, DEFAULTS[m].start, { s: DEFAULTS[m].start.s * 1.7 }); });
+  if (CON.start && CON.start.y != null) DEFAULTS.portrait.start = Object.assign({}, DEFAULTS.portrait.start, { y: CON.start.y });
+  if (CON.start && CON.start.ly != null) DEFAULTS.landscape.start = Object.assign({}, DEFAULTS.landscape.start, { y: CON.start.ly });
   EXTRA.forEach(e => { DEFAULTS.portrait[e.k] = { x: e.x != null ? e.x : 0.2, y: e.y != null ? e.y : 0.07, s: e.s || 0.13 }; DEFAULTS.landscape[e.k] = { p: 'r', x: e.lx != null ? e.lx : 0.3, y: e.ly != null ? e.ly : 0.058, s: e.ls || 0.25 }; });
   const WELL = { dpad: 1.06, a: 1.22, b: 1.22, a2: 1.22, b2: 1.22 };       // how much bigger than its control a well is
   const clone = o => JSON.parse(JSON.stringify(o));
@@ -195,7 +199,7 @@
     '<div class="gk-roll" data-r="a,b"></div>' + (FOUR ? '<div class="gk-roll" data-r="a2,b2"></div><div class="gk-roll" data-r="a,a2"></div><div class="gk-roll" data-r="b,b2"></div>' : '') +
     '<div class="gk-c gk-btn gk-round" data-k="b">B</div><div class="gk-c gk-btn gk-round" data-k="a">A</div>' +
     (FOUR ? '<div class="gk-c gk-btn gk-round" data-k="b2">B2</div><div class="gk-c gk-btn gk-round" data-k="a2">A2</div>' : '') +
-    '<div class="gk-c gk-btn gk-pill' + (CON.start && CON.start.big ? ' gk-big' : '') + '" data-k="start">' + (CON.start && CON.start.label ? CON.start.label : 'MENU') + '</div>' +
+    '<div class="gk-c gk-btn gk-pill' + (CON.start && CON.start.big ? ' gk-big' : '') + (CON.start && CON.start.cls ? ' ' + CON.start.cls : '') + '" data-k="start">' + (CON.start && CON.start.label ? CON.start.label : 'MENU') + '</div>' +
     EXTRA.map(e => '<div class="gk-c gk-btn gk-pill" data-k="' + e.k + '">' + (e.label || e.k.toUpperCase()) + '</div>').join('') +
     '<div id="gk-gear" title="' + (CON.gear ? 'Settings' : 'Arrange the controls') + '">&#9881;</div>' +
     '<div id="gk-bar"><span>Drag to move</span><b data-do="smaller">&minus;</b><b data-do="bigger">+</b><b data-do="pos">POS</b><b data-do="top">TOP</b><b data-do="case">CASE</b><b data-do="swap">SWAP</b><b data-do="reset">RESET</b><b data-do="done">DONE</b></div>';
@@ -259,7 +263,7 @@
     Object.keys(ctl).forEach(k => {
       const q = placeOf(m, k), el = ctl[k], size = Math.round(q.s * spaceOf(q).u);
       const ws = WELL[k] ? Math.round(size * WELL[k]) : 0;
-      put(el, q, size, PILL(k) ? Math.round(size * (k === 'start' && CON.start && CON.start.big ? 0.42 : 0.5)) : size, ws);
+      put(el, q, size, PILL(k) ? Math.round(size * (k === 'start' && CON.start && CON.start.tall ? CON.start.tall : k === 'start' && CON.start && CON.start.big ? 0.42 : 0.5)) : size, ws);
       if (k === 'start' && CON.start && CON.start.big) el.style.fontSize = Math.max(11, Math.round(size * 0.13)) + 'px';
       if (k === 'a' || k === 'b') el.style.fontSize = Math.round(size * 0.4) + 'px';
       if (k === 'a2' || k === 'b2') el.style.fontSize = Math.round(size * 0.32) + 'px';
