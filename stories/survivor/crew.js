@@ -346,7 +346,7 @@
   }
   let giveTo = null;                                            // sending an item to one player: it goes into their backpack (Tom, 2026-12-02: "only sending items to a player via their pack")
   let liveView = 'do', pickOne = null, snapMove = false, areaSort = 'island', areaSel = null;   // the host's tools (Tom, 2026-12-02): Run is functions, with the timeline as its second view
-  let trip = null, landHow = 'free';                           // a boat sent somewhere, with nobody held at the far end (see startTrip)
+  let trip = null;                                             // a boat sent somewhere (see SEND A BOAT)
   let gath = null, pickWho = 'all', pickPlace = 0, lastCast = '', rec = null, clip = null, said = [], mock = [], mockTo = 'Everyone';
   const hostCmd = d => { if (chan) chan.postMessage(Object.assign({ t: 'host' }, d)); };
   function clearGround(cx, cy, w, h) {                          // the nearest patch of open ground that size
@@ -373,38 +373,79 @@
     said = []; renderPanel(); say(gath.who + (pickWho === 'all' && !one ? ' are' : ' is') + (snapIt ? ' snapped to ' : ' called to ') + P[1] + '.');
   }
   /* SEND A BOAT (Tom, 2026-12-02: "the host wants to start seeing the functionality of going to and from places ... 'sending a
-     boat' either snap everyone for speed and demo or also cinematic"). Anyone, to any area of the set or back to their own
-     camp, the cinematic way (they go to the boat, the crossing shows on the map, they are set down) or as a snap. Unlike a
-     gathering nobody is held at the far end: they are simply there, free, until a boat is sent for them again. */
-  function startTrip() {
-    if (gath || trip) return;
-    const S = crew.season, one = pickOne && people.find(p => p.cast && p.who === pickOne), home = pickPlace === 'camp';
-    const who = people.filter(p => p.cast && !onLeave(p) && (one ? p === one : (pickWho === 'all' || p.cast.tribe === pickWho)));
-    if (!who.length) return say(one && onLeave(one) ? one.who + ' is on leave.' : 'Nobody to send.');
-    const anyArea = pickPlace && typeof pickPlace === 'object', name = home ? 'camp' : anyArea ? pickPlace.name : PLACES[pickPlace][1];
+     boat' either snap everyone for speed and demo or also cinematic"). Anyone, to any area of the set, any spot he taps on the
+     map, or back to their own camp; the cinematic way (they go to the boat, the crossing shows on his map, the player sees a
+     real boat ride) or as a snap.
+     THE OVERHAUL (Tom, 2026-12-02: "the boat system is good, but I think that we need to overhaul it ... No clear ground near
+     there for that many to land"). Picked by Tom: they LAND AT THE SHORE nearest the place (a beach or a pier) and step off
+     onto the nearest open ground, spread out: it never needs a perfect empty square, so it never says there is no room. A
+     place far inland (more than SHORE_FAR tiles from any shore) is reached by its trail: they are set down round it instead.
+     Once there they STAND where they landed, and the host decides then (the "At" card): let them roam, or send them home. */
+  const WET = /^[WKLRwv]/, SHORE_FAR = 14, RIDE = 270;
+  const walkable = (x, y) => { const t = tileOf('world', x, y); return !!t && !solid(t) && !thingAt('world', x, y); };
+  const wet = (x, y) => { const t = tileOf('world', x, y); return !!t && WET.test(t); };
+  function nearest(cx, cy, test, lim) {                          // the nearest tile, ring by ring, that passes the test
+    for (let r = 0; r <= lim; r++) { let best = null, bd = 1e9;
+      for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { if (Math.max(Math.abs(i), Math.abs(j)) !== r) continue; const x = cx + i, y = cy + j; if (!test(x, y)) continue; const d = i * i + j * j; if (d < bd) { bd = d; best = { x, y }; } }
+      if (best) return best; }
+    return null;
+  }
+  function landing(cx, cy, n) {                                  // where n people step off: { spots, shore, at }
+    const shoreOk = (x, y) => walkable(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(d => wet(x + d[0], y + d[1]));
+    let at = nearest(cx, cy, shoreOk, SHORE_FAR), shore = !!at;
+    if (!at) { const far = nearest(cx, cy, (x, y) => !(x % 3) && !(y % 3) && walkable(x, y), 330); if (far) at = nearest(far.x, far.y, shoreOk, 6) || far; }   // a place out on the water (a reef): the nearest land to it, at its shore
+    if (!at) return null;
+    const key = q => q.x + ',' + q.y, seen = new Set([key(at)]), todo = [at], order = [];
+    while (todo.length && order.length < n * 8 + 40) { const q = todo.shift(); order.push(q);
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(d => { const o = { x: q.x + d[0], y: q.y + d[1] }; if (!seen.has(key(o)) && walkable(o.x, o.y)) { seen.add(key(o)); todo.push(o); } }); }
+    const spots = [];
+    order.forEach(q => { if (spots.length < n && !spots.some(o => Math.max(Math.abs(o.x - q.x), Math.abs(o.y - q.y)) < 2)) spots.push(q); });   // a step apart where there is room
+    order.forEach(q => { if (spots.length < n && spots.indexOf(q) < 0) spots.push(q); });                                                       // shoulder to shoulder where there is not
+    while (spots.length < n) spots.push(spots[spots.length % Math.max(1, spots.length)] || at);
+    return { spots: spots.slice(0, n), shore, at };
+  }
+  const isAre = g => (g.many && g.who !== 'Everyone') ? ' are' : ' is';
+  function makeTrip(who, dest, snap, label) {                    // dest: 'camp', or { name, at }
+    const home = dest === 'camp', name = home ? 'camp' : dest.name;
     let list;
     if (home) list = who.map(p => ({ p, to: p.home }));
-    else {
-      const b = anyArea ? pickPlace.at : G.ISLAND_SET.boat.find(q => q.name === PLACES[pickPlace][0]), cols = Math.ceil(Math.sqrt(who.length)), rows = Math.ceil(who.length / cols), at = b && clearGround(b.x, b.y, cols * 2 + 1, rows * 2 + 1);
-      if (!at) return say('No clear ground near there for ' + (one ? 'them' : 'that many') + ' to land. Try another place.');
-      list = who.map((p, i) => ({ p, to: { x: at.x + 1 + (i % cols) * 2, y: at.y + 1 + Math.floor(i / cols) * 2 } }));
-    }
+    else { const L = landing(dest.at.x, dest.at.y, who.length); if (!L) return say('That spot cannot be reached. Pick another.'); list = who.map((p, i) => ({ p, to: L.spots[i] })); }
     const mid = k => list.reduce((a, o) => [a[0] + (k ? o.to.x : o.p.x) / list.length, a[1] + (k ? o.to.y : o.p.y) / list.length], [0, 0]);
     list.forEach(o => { o.p.hold = true; });
-    trip = { list, phase: 'called', t: 0, snap: snapMove, home, name, from: mid(0), to: mid(1), who: one ? one.who : pickWho === 'all' ? 'Everyone' : S.tribes[pickWho].name, many: !one };
-    renderPanel(); say(trip.who + (trip.many && pickWho === 'all' ? ' are' : ' is') + (trip.snap ? ' snapped to ' : ' called to the boat for ') + name + '.');
+    trip = { list, phase: 'called', t: 0, snap, home, name, from: mid(0), to: mid(1), who: label, many: who.length > 1 };
+    renderPanel(); say(label + isAre(trip) + (snap ? ' snapped to ' : ' called to the boat for ') + (home ? 'home' : name) + '.');
+  }
+  function startTrip() {
+    if (gath || trip) return;
+    const S = crew.season, one = pickOne && people.find(p => p.cast && p.who === pickOne);
+    const who = people.filter(p => p.cast && !onLeave(p) && (one ? p === one : (pickWho === 'all' || p.cast.tribe === pickWho)));
+    if (!who.length) return say(one && onLeave(one) ? one.who + ' is on leave.' : 'Nobody to send.');
+    const dest = pickPlace === 'camp' ? 'camp' : (pickPlace && typeof pickPlace === 'object') ? pickPlace : (() => { const b = G.ISLAND_SET.boat.find(q => q.name === PLACES[pickPlace][0]); return { name: PLACES[pickPlace][1], at: { x: b.x, y: b.y } }; })();
+    makeTrip(who, dest, snapMove, one ? one.who : pickWho === 'all' ? 'Everyone' : S.tribes[pickWho].name);
   }
   function stepTrip() {
-    const g = trip; if (!g) return; g.t++;
+    const g = trip; if (!g || g.phase === 'there') return; g.t++;
     const sims = g.list.filter(o => !o.p.real), me = g.list.find(o => o.p.real);
     if (g.phase === 'called' && g.t > (g.snap ? 1 : 50)) {                      // they go to the boat: off the map for the crossing
       g.phase = 'boat'; g.t = 0; sims.forEach(o => { o.p.away = true; });
-      if (me) { hostCmd({ cmd: 'boat', text: g.home ? 'THE BOAT TAKES YOU HOME' : ('BOAT TO ' + g.name.toUpperCase()).slice(0, 26), to: me.to, fast: !!g.snap }); hostCmd({ cmd: 'free' }); }
+      if (me) { hostCmd({ cmd: 'boat', text: g.home ? 'THE BOAT TAKES YOU HOME' : ('TO ' + g.name.toUpperCase()).slice(0, 26), to: me.to, fast: !!g.snap }); if (g.home) hostCmd({ cmd: 'free' }); }   // home: free when they get there. Away: they stand until the host decides
       if (!g.snap) seeBoat(); renderPanel();
-    } else if (g.phase === 'boat' && g.t > (g.snap ? 2 : 170)) {                // set down, and free
-      g.list.forEach(o => { const p = o.p; p.hold = false; p.spot = g.home ? null : { x: o.to.x, y: o.to.y }; if (p.real) return; p.away = false; p.x = o.to.x; p.y = o.to.y; p.dir = 'down'; p.trail = []; snap(p); });
-      trip = null; follow = null; flyTo((g.to[0] + 0.5) * T, (g.to[1] + 0.5) * T, Math.min(2.2, W / (22 * T))); renderPanel(); say(g.who + (g.many && g.who === 'Everyone' ? ' are' : ' is') + (g.home ? ' back at camp.' : ' at ' + g.name + '.'));
+    } else if (g.phase === 'boat' && g.t > (g.snap ? 2 : RIDE)) {               // set down at the shore, standing
+      g.list.forEach(o => { const p = o.p; p.spot = g.home ? null : { x: o.to.x, y: o.to.y }; if (g.home) p.hold = false; if (p.real) return; p.away = false; p.x = o.to.x; p.y = o.to.y; p.dir = 'down'; p.trail = []; snap(p); });
+      follow = null; flyTo((g.to[0] + 0.5) * T, (g.to[1] + 0.5) * T, Math.min(2.2, W / (22 * T)));
+      if (g.home) { trip = null; say(g.who + isAre(g) + ' back at camp.'); }
+      else { g.phase = 'there'; say(g.who + isAre(g) + ' at ' + g.name + '. Standing where they landed.'); }
+      renderPanel();
     }
+  }
+  function tripRoam() {                                          // the "At" card: let them go about
+    const g = trip; if (!g || g.phase !== 'there') return;
+    g.list.forEach(o => { o.p.hold = false; }); if (g.list.some(o => o.p.real)) hostCmd({ cmd: 'free' });
+    trip = null; renderPanel(); say(g.who + isAre(g) + ' free to roam ' + g.name + '.');
+  }
+  function tripHome() {                                          // the "At" card: the boat takes them back
+    const g = trip; if (!g || g.phase !== 'there') return;
+    trip = null; makeTrip(g.list.map(o => o.p), 'camp', snapMove, g.who);
   }
   function releaseGather() { if (gath && gath.phase === 'locked') { gath.phase = 'leaving'; gath.t = 0; const me = gath.list.find(o => o.p.real); if (me && !gath.snap) hostCmd({ cmd: 'walk', path: 'dddddd', face: 'down' }); renderPanel(); } }
   function dropGather() { if (!gath) return; gath.list.forEach(o => { const p = o.p; p.hold = false; p.away = false; if (!p.real) { p.x = p.home.x; p.y = p.home.y; snap(p); } }); const h = people.findIndex(p => p.host && !p.roam); if (h >= 0) people.splice(h, 1); hostCmd({ cmd: 'free' }); gath = null; tc = null; if (crew.run) crew.run.wait = null; }
@@ -465,7 +506,7 @@
   function seeBoat() { const g = gath || trip, dx = Math.abs(g.from[0] - g.to[0]), dy = Math.abs(g.from[1] - g.to[1]); follow = null; flyTo((g.from[0] + g.to[0]) / 2 * T, (g.from[1] + g.to[1]) / 2 * T, Math.min(W / ((dx + 500) * T), H / ((dy + 500) * T))); }   // pull back so the whole crossing shows
   function drawBoats(X, Y) {                                    // the boat, on the host's map, while they are on it
     const g = gath || trip; if (!g || (g.phase !== 'boat' && g.phase !== 'boatback')) return;
-    const f = Math.min(1, g.t / 170), a = g.phase === 'boat' ? g.from : g.to, b = g.phase === 'boat' ? g.to : g.from, x = X((a[0] + (b[0] - a[0]) * f) * T), y = Y((a[1] + (b[1] - a[1]) * f) * T);
+    const f = Math.min(1, g.t / (g === trip ? RIDE : 170)), a = g.phase === 'boat' ? g.from : g.to, b = g.phase === 'boat' ? g.to : g.from, x = X((a[0] + (b[0] - a[0]) * f) * T), y = Y((a[1] + (b[1] - a[1]) * f) * T);
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 11, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#0a66d8'; ctx.lineWidth = 2.5; ctx.stroke();
     ctx.fillStyle = '#7a4e32'; ctx.beginPath(); ctx.moveTo(x - 7, y - 1); ctx.lineTo(x + 7, y - 1); ctx.lineTo(x + 4, y + 4); ctx.lineTo(x - 4, y + 4); ctx.closePath(); ctx.fill(); ctx.fillRect(x - 0.5, y - 7, 1.5, 6);
   }
@@ -632,8 +673,12 @@
     /* gather, by hand: the same thing the timeline does, whenever he wants it */
     const gc = make('div', 'card');
     if (!gath) {
-      if (trip) {
-        gc.appendChild(make('p', '', '<b>' + esc(trip.who) + ' → ' + esc(trip.home ? 'their camp' : trip.name) + '</b><br>' + (trip.phase === 'called' ? 'Called. They are going to the boat.' : 'On the boat.')));
+      if (trip && trip.phase === 'there') {                        // THE "AT" CARD: they are there, standing where they landed
+        gc.appendChild(make('p', '', '<b>' + esc(trip.who) + ' at ' + esc(trip.name) + '</b><br>Standing where they landed. Speak to them from Talk.'));
+        const r1 = bigBtn('\uD83D\uDEB6 Let them roam', '', tripRoam); r1.id = 'triproam'; gc.appendChild(r1);
+        const r2 = bigBtn('\u26F5 Send them home', 'quiet', tripHome); r2.id = 'triphome'; gc.appendChild(r2);
+      } else if (trip) {
+        gc.appendChild(make('p', '', '<b>' + esc(trip.who) + ' \u2192 ' + esc(trip.home ? 'their camp' : trip.name) + '</b><br>' + (trip.phase === 'called' ? 'Called. They are going to the boat.' : 'On the boat.')));
       } else {
       const anyArea = pickPlace && typeof pickPlace === 'object', areas = allAreas();
       gc.appendChild(make('div', 'field', '<span>Who</span>')).appendChild(segOf([['all', 'Everyone']].concat(S.tribes.map((t, i) => [i, t.name]), pickOne ? [['one', pickOne]] : []), () => pickOne ? 'one' : pickWho, v => { if (v !== 'one') { pickWho = v; pickOne = null; } }));
@@ -644,10 +689,8 @@
       wb.addEventListener('click', () => { wherePick = true; if (cur) areaSel = cur; renderChips(); renderPanel(); });
       const wf = make('div', 'field', '<span>To where</span>'); wf.appendChild(wb); gc.appendChild(wf);
       gc.appendChild(make('div', 'field', '<span>How</span>')).appendChild(segOf([[false, '🎥 Cinematic'], [true, '⚡ Snap']], () => snapMove, v => { snapMove = v; }));
-      gc.appendChild(make('div', 'field', '<span>When they land</span>')).appendChild(segOf([['free', 'Free to roam'], ['held', 'Held for the host']], () => landHow, v => { landHow = v; }));
-      gc.appendChild(make('p', 'hint', (snapMove ? 'Snap: they are just there. ' : 'Cinematic: the boat, shown crossing on your map. ') + (landHow === 'held' ? 'Held: they walk to their marks and stand until you release them, then go home.' : 'Free: they stay there until you send a boat for them again.')));
-      const held = landHow === 'held';
-      const gb = bigBtn('⛵ Send the boat', 'quiet', () => { if (held && pickPlace === 'camp') return say('To hold them for the host, pick one place for them all.'); (held ? startGather : startTrip)(); }); gb.id = 'gather'; gc.appendChild(gb);
+      gc.appendChild(make('p', 'hint', snapMove ? 'Snap: they are just there, at the shore nearest the place.' : 'Cinematic: the boat crosses on your map, and the player rides it. They land at the shore nearest the place.'));
+      const gb = bigBtn('\u26F5 Send the boat', 'quiet', startTrip); gb.id = 'gather'; gc.appendChild(gb);
       }
     } else {
       const words = { called: 'Called. They are going to the boat.', boat: 'On the boat.', walking: 'Walking to their marks.', locked: 'In place. They cannot move.', leaving: 'Walking back to the boat.', boatback: 'On the boat back to camp.' }[gath.phase];
@@ -678,12 +721,13 @@
     const S = crew.season;
     el.appendChild(make('h2', '', '\uD83D\uDCE3 Say it now'));
     const sc = make('div', 'card');
-    if (gath && gath.phase === 'locked') {
+    const there = trip && trip.phase === 'there';
+    if ((gath && gath.phase === 'locked') || there) {
       const r = make('div', 'row'), i = make('input'), b = make('button', 'btn small', 'Say'); i.type = 'text'; i.placeholder = 'Say something to them'; i.maxLength = 90; i.className = 'grow sayline'; b.type = 'button';
       const send = () => { const t = i.value.trim(); if (!t) return; hostCmd({ cmd: 'say', text: t }); said.push(t); if (said.length > 3) said.shift(); renderPanel(); };
       b.addEventListener('click', send); i.addEventListener('keydown', e => { if (e.key === 'Enter') send(); }); r.appendChild(i); r.appendChild(b); sc.appendChild(r);
-      sc.appendChild(make('p', 'hint', 'Heard by ' + esc(gath.who) + ', gathered at ' + esc(gath.place[1]) + '.')); said.forEach(t => sc.appendChild(make('p', 'hint', '\u201c' + esc(t) + '\u201d')));
-    } else sc.appendChild(make('p', 'hint', 'The host speaks to players he has gathered and is holding. Bring them somewhere from Run first.'));
+      sc.appendChild(make('p', 'hint', there ? 'Heard by ' + esc(trip.who) + ', standing at ' + esc(trip.name) + '.' : 'Heard by ' + esc(gath.who) + ', gathered at ' + esc(gath.place[1]) + '.')); said.forEach(t => sc.appendChild(make('p', 'hint', '\u201c' + esc(t) + '\u201d')));
+    } else sc.appendChild(make('p', 'hint', 'The host speaks to players he has sent somewhere and is holding there. Send a boat from Run first.'));
     el.appendChild(sc);
     { const h = make('h2', '', '\uD83D\uDCEC Tree mail '); h.appendChild(make('span', 'tag', 'Not built')); el.appendChild(h); const c = make('div', 'card'); c.appendChild(make('p', 'hint', 'Writing and sending tree mail from here is not built yet. The schedule still has its tree mail step.')); el.appendChild(c); }
     /* calls and chats: sound only (Tom: everyone is in the game as their avatar; no faces). What the buttons would do, once Discord is behind them */
@@ -1620,6 +1664,8 @@
       card.appendChild(make('p', '', 'As host you can put the player here, without the walk.'));
       const b = make('button', 'btn small', 'Move the player here'); b.type = 'button';
       b.addEventListener('click', () => { const at = sel.place; sel = null; renderCard(); sendPlayer({ x: at[0], y: at[1] }); }); card.appendChild(b);
+      const bt = make('button', 'btn small', '\u26F5 Send a boat here'); bt.type = 'button'; bt.id = 'boathere'; bt.style.marginLeft = '8px';
+      bt.addEventListener('click', () => { const at = sel.place; sel = null; renderCard(); pickPlace = { name: 'the spot you picked', at: { x: at[0], y: at[1] } }; pickOne = null; liveView = 'do'; tab = 'live'; wherePick = false; if (sheetOn()) setSheet(1); renderPanel(); resize(); }); card.appendChild(bt);
       return;
     }
     if (sel.who && person(sel.who) && person(sel.who).cast && !sel.mat) {   // a cast member: who the avatar really is
