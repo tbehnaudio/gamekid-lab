@@ -2511,6 +2511,11 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - **A chair equals a bare mat, rain or shine:** "I feel like a chair should equal what a base mat does." Rain does not lower it (it is already the bottom rate): "even sitting in a chair at a camp ... half burning fire in the rain is still a little relaxing ... especially on Fiji." It pays on its own, not out of sleep's 10 hours.
   - **Scoring follows whatever day or night it is, however it was set:** "it shouldn't matter if whether it's manual done by the host or if the host sets it to a clock. The scoring should just adapt." The chair pays while it is day and the mat while it is night, whether the host flipped it by hand or a clock did.
   - **A storm destroys the chairs** (Tom: "chairs need to be destroyed during a storm when that happens").
+- 2026-12-03: **Tom (voice), PALM FRONDS. DECIDED, NOT BUILT.**
+  - **Cut with the machete, and they never grow back.**
+  - **Two to a cut:** "What if fronds worked like two per one? So each one would be three. And every time you cut one, two go away." A living palm is drawn with 6 fronds, so it gives **3 green fronds**, and each cut takes two off the picture.
+  - **A dead palm gives 1 brown frond** (it is drawn with 2 brown fronds hanging). Tom: "Yes."
+  - **Brown fronds make baskets:** "you can use the dead ones to make baskets with." What a basket does: not said yet.
   - **The hammock** will be a sleep item and a lounge item, night and day, maybe a little extra boost. "let's not do anything with the hammock yet." Maybe a bonus for things that work both ways.
   - *(Claude's flags)* This is passive earning all day, so the chair rate must stay small. Night's length should match the 10-hour sleep cap.
 - 2026-12-03: **Tom (voice), THE SCORING RULE. DECIDED.**
