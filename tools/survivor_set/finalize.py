@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 M_PER_TILE = 1.0                                  # THE SCALE: one tile is one metre
 LON0, LAT0 = 177.0200, -17.5780                   # north-west corner of the world
-W_T = round((177.1380 - LON0) * KX / M_PER_TILE); H_T = round((LAT0 - (-17.6920)) * KY / M_PER_TILE)
+W_T = round((177.2000 - LON0) * KX / M_PER_TILE); H_T = round((LAT0 - (-17.7720)) * KY / M_PER_TILE)   # east and south edges moved out for Malolo (2026-12-03; were 177.138 E, 17.692 S)
 WALK, RUN = 6.15, 10.25                           # tiles a second (the engine's walk; a run is 5/3 of it)
 tile = lambda x, y: (round((x / KX - LON0) * KX / M_PER_TILE), round((LAT0 - y / KY) * KY / M_PER_TILE))   # metres -> tile
 
@@ -24,10 +24,11 @@ EDGE = {  # what marks the edge of each kind of zone in the game
  'marooning': 'Headlands and sea. Reached only by boat.',
  'base': 'Resort fence. Not in play.', 'local': 'Village fence. Not in play.',
  'closed': 'A fence from shore to shore, with gates and guard huts.', 'guard': 'A hut and a gate.',
- 'wild': 'Bush too thick to cross.'}
+ 'wild': 'Bush too thick to cross.',
+ 'jury': 'Resort fence. Jurors only; they leave only by boat, for Tribal.'}
 
-used = ['mana', 'tavua', 'monuriki', 'monu', 'yanuya', 'yadua']
-ring = unary_union([LAND[k] for k in used]).buffer(1852, 16).simplify(40)          # the 1 nautical mile no-boat line
+used = ['mana', 'tavua', 'monuriki', 'monu', 'yanuya', 'yadua', 'malolo']
+ring = unary_union([LAND[k] for k in used if k != 'malolo']).buffer(1852, 16).simplify(40)          # the 1 nautical mile no-boat line (the notices name the filming islands; Malolo is not one)
 fence = LineString([ZN.m(p) for p in [(177.1089, -17.6712), (177.1093, -17.6743), (177.1103, -17.6767), (177.1104, -17.6777)]])
 
 ll = lambda g: [[round(x / KX, 5), round(y / KY, 5)] for x, y in g.exterior.coords][:-1]
@@ -59,16 +60,16 @@ world = dict(note='The real set laid out at game scale. One tile is %g m. x runs
 json.dump(world, open('set_world.json', 'w'))
 print('world', W_T, 'x', H_T, 'tiles')
 for k, v in isl.items(): print(f"{k:9s} {v['size'][0]:5d} x {v['size'][1]:5d} tiles  walk across {v['walk_across_s']//60}:{v['walk_across_s']%60:02d}  run {v['run_across_s']//60}:{v['run_across_s']%60:02d}  shore {v['shore_tiles']} tiles = {round(v['shore_tiles']/WALK/60)} min walk")
-for k in ['mana>tavua', 'monuriki>tavua', 'mana>monuriki', 'mana>yadua', 'monu>monuriki', 'tavua>yadua']: print(k, trips[k], 'tiles')
+for k in ['mana>tavua', 'monuriki>tavua', 'mana>monuriki', 'mana>yadua', 'monu>monuriki', 'tavua>yadua', 'malolo>mana']: print(k, trips[k], 'tiles')
 
 # ---------- the preview: the whole world, 8 m to a dot, in the game's flat colours ----------
 S = 8; im = Image.new('RGB', (W_T // S, H_T // S), (24, 60, 120)); d = ImageDraw.Draw(im)
 T = lambda g: [(x / S, y / S) for x, y in (tile(px, py) for px, py in g.exterior.coords)]
-reef = json.load(open('set_outlines_traced.json'))['reef']
+reef = json.load(open('set_outlines.json'))['reef']                                # traced, and Malolo's from the map
 for k, pts in reef.items(): d.polygon([(tx / S, ty / S) for tx, ty in (tile(*ZN.m(p)) for p in pts)], fill=(64, 150, 170))
 for k, g in LAND.items():
     d.polygon(T(g.buffer(14)), fill=(238, 214, 150)); d.polygon(T(g.buffer(-10)) if g.buffer(-10).geom_type == 'Polygon' else T(g), fill=(60, 140, 70))
-COL = dict(camp=(255, 120, 40), crew=(120, 120, 130), landing=(255, 255, 255), tribal=(200, 60, 255), arena=(255, 220, 40), twist=(255, 90, 160), marooning=(60, 230, 240), base=(70, 130, 255), local=(150, 110, 70), wild=(20, 90, 40), reward=(255, 150, 210), guard=(0, 0, 0), closed=None)
+COL = dict(camp=(255, 120, 40), crew=(120, 120, 130), landing=(255, 255, 255), tribal=(200, 60, 255), arena=(255, 220, 40), twist=(255, 90, 160), marooning=(60, 230, 240), base=(70, 130, 255), local=(150, 110, 70), wild=(20, 90, 40), reward=(255, 150, 210), guard=(0, 0, 0), closed=None, jury=(170, 90, 255))
 for z in sorted(Z, key=lambda z: -z['_g'].area):
     c = COL[z['kind']]
     if c: d.polygon(T(z['_g']), fill=c, outline=(0, 0, 0))

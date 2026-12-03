@@ -887,6 +887,39 @@ Social media posts and podcasts were mostly out of reach. Seasons 33 to 50 are a
 | Stone | Not found in what we read. A fire pit ringed with stones is Tom's idea and a fair one | by hand |
 | Well | Yes: installed for them | already there |
 
+## 18. Malolo: where the jury stays (2026-12-03)
+
+Tom: the jury goes "wherever we find out that they go in the actual show"; then "do the whole island", with every bit
+of processing the other islands had, and "slightly repositioned to fit within our cluster".
+
+### Where Ponderosa is (reported)
+- **It moves.** "Ponderosa" is production's name for where players stay before and after the game, not one place.
+- **Seasons 41 and 42: the Malolo Island Resort** (Reality Blurred, 2022).
+- **Seasons 43 to 46: the Anchorage Beach Resort**, on the west coast of Viti Levu, later the Love Island USA villa;
+  three former players confirmed it. Seasons 47 and 48 used somewhere else (Reality Blurred, July 2025).
+- **Now: the Malolo Island Resort again** (Reality Blurred, January 2026). This is the one the game uses. Our call.
+- The resort fills the **west tip of Malolo**: the mapped hotel, two pools, a row of beach bures and a 46 m jetty.
+
+### The island (as for the others)
+| | Malolo | Source |
+|---|---|---|
+| Shore | OpenStreetMap, 10.2 sq km, 4.7 km by 3.7 km | OpenStreetMap, read 2026-12-03 |
+| Reef flat | every mapped reef within 1.2 km, the half nearer Malolo than Malolo Lailai (they share one reef) | OpenStreetMap |
+| Trails | 59 mapped roads, tracks and paths, 26 km | OpenStreetMap |
+| Heights | peak 199 m (SRTM), 213 m (ASTER); a hiking page says "almost 200 m"; no published figure, so not lifted | Mapzen tiles, OpenTopoData |
+| Plant cover | forest 29%, scrub 22%, green grass 4%, dry grass 33%, rock or red earth 9%, built 3% | our reading of Esri's picture of 26 February 2026 (today's has cloud) |
+| People | two villages (Yaro, Solevu) and five resorts | Wikipedia, OpenStreetMap |
+
+- The cover agrees with the rest of the group: burnt grass on the open slopes, forest in the gullies.
+- Sand reads as 0%: the mapped shore runs at the high-water line and the beaches lie outside it, as on Mana.
+- How the data was read (through the browser on Tom's Mac): `tools/survivor_set/browser_fetch.md`.
+
+### In the game (OUR CALL, in set_scale.json)
+- **Size 0.4** (like Yanuya: big, and only the resort is in play), hills 0.7.
+- **Pulled in to 0.85** of its spaced-out distance, so it lies about 2,000 tiles of sea from Mana, like Tavua and Yadua.
+- Zones: **Ponderosa** (a new kind, "jury"), the **Ponderosa jetty**, and **the rest of Malolo** (closed: not in play).
+- The base map's no-boat line still rings only the six filming islands: the notices do not name Malolo.
+
 ## Sources
 
 - OpenStreetMap (shorelines, beaches, reef, rock, buildings, tracks; read 2026-12-01). Data is by OpenStreetMap contributors and must be credited where used.
@@ -939,3 +972,6 @@ Social media posts and podcasts were mostly out of reach. Seasons 33 to 50 are a
 - Tokoriki Island Resort, "Yanuya Food Forest and Island Reforestation Project", 2024 (read 2026-12-01)
 - Wikipedia: "Yanuya", "Monu Island", "Mana Island (Fiji)" (read 2026-12-01); Mapcarta, "Monu Island" (read 2026-12-01)
 - Camp building, read 2026-12-01: CBS News and Parade/Yahoo recaps of the season 41 to 47 premieres; Collider on season 48; Columbia Magazine, "How to Survive on Survivor" (Dean Kowalski, season 39); Outside, on Mike Gabler (season 43); Surviving Tribal, on Kyle Fraser (season 48); Reality Blurred, "Do Survivor contestants get water?"; People, behind the scenes of season 50; ARCCA Digest, on Sylvia Kwan (season 14)
+- Reality Blurred on Ponderosa: 2022 (Survivor 42): https://www.realityblurred.com/realitytv/2022/05/survivor-ponderosa-jury-videos/ ; July 2025 (the Love Island villa): https://www.realityblurred.com/realitytv/2025/07/love-island-usa-villa-survivor-ponderosa/ ; January 2026: https://www.realityblurred.com/realitytv/2026/01/survivor-ponderosa-pre-gaming-jury-deliberations/
+- Wikipedia, "Malolo": https://en.wikipedia.org/wiki/Malolo ; Gigaplaces, hiking Malolo ("almost 200 m"): https://www.gigaplaces.com/en/article-hike-through-hinterland-of-malolo/
+- Esri World Imagery Wayback, release of 2026-02-26 (Malolo's picture): https://livingatlas.arcgis.com/wayback/

@@ -23,7 +23,7 @@ from skimage import measure
 HERE = os.path.dirname(os.path.abspath(__file__)); DIR = os.path.join(HERE, '..', '..', 'stories', 'survivor')
 KX, KY, LON0, LAT0 = 106100, 110600, 177.02, -17.578          # the base truth's ruler: metres to a degree, and its corner
 WALK, RUN = 6.15, 10.25                                         # tiles a second (the engine's walk; a run is 5/3 of it)
-ISLES = ['mana', 'tavua', 'monuriki', 'monu', 'yanuya', 'yadua']
+ISLES = ['mana', 'tavua', 'monuriki', 'monu', 'yanuya', 'yadua', 'malolo']
 load = lambda n: json.load(open(os.path.join(DIR, n)))
 bxy = lambda p: ((p[0] - LON0) * KX, (LAT0 - p[1]) * KY)        # longitude, latitude -> base tile (one metre), y running south
 
@@ -39,8 +39,11 @@ def build(scale=None, only=None, say=print):
 
     # ---------- 1. where each island sits: its own size, then the sea between ----------
     loc = {k: affinity.scale(affinity.translate(landB[k], -bc[k][0], -bc[k][1]), S[k], S[k], origin=(0, 0)) for k in ISLES}   # each island, shrunk about its own middle
-    allb = unary_union(list(landB.values())).bounds; C0 = ((allb[0] + allb[2]) / 2, (allb[1] + allb[3]) / 2)
+    allb = unary_union([landB[k] for k in ISLES if k != 'malolo']).bounds; C0 = ((allb[0] + allb[2]) / 2, (allb[1] + allb[3]) / 2)   # the middle of the six filming islands (Malolo, added later, leaves the others where they were)
     gc = {k: [(bc[k][0] - C0[0]) * SC['sea']['shrink'], (bc[k][1] - C0[1]) * SC['sea']['shrink']] for k in ISLES}
+    PULL = SC['sea'].get('pull', {})
+    for k, f in PULL.items():                                                                # an island brought in towards the cluster (a liberty: set_scale.json, sea, pull)
+        if k in gc: gc[k] = [gc[k][0] * f, gc[k][1] * f]
     gap = SC['sea']['min_gap_tiles']; pushed = {}
     for _ in range(400):                                                                     # push apart any two islands that sit too close
         moved = False
@@ -339,6 +342,7 @@ def build(scale=None, only=None, say=print):
     for z in zs: z['on_foot'] = reach.get(z['id'])
     libs = ['Each island is shrunk about its own middle by its "size" number. Its shape is kept.',
             'The islands are moved closer together (sea shrink %g), then pushed apart to at least %d tiles of open water. Pushed: %s.' % (SC['sea']['shrink'], gap, ', '.join(sorted(pushed)) or 'none'),
+            *(['Brought in towards the others, beyond the sea shrink: %s.' % ', '.join('%s (%g of the way)' % (k, f) for k, f in PULL.items())] if PULL else []),
             'Sets (every zone but %s) are %g times bigger next to their island than in real life, never bigger than real size. Where two meet, the nearer keeps the ground.' % (', '.join(sorted(PLAIN)), BOOST),
             'Hills are shrunk with the island, then made lower by the "hills" number and blurred over %g tiles. Heights are in tiles; one step is half a tile.' % SC['hills']['smooth_tiles'],
             'Every trail is cut into the hill so it never climbs faster than %g. Real trails keep their real line; only the ground under them is shaped.' % SC['hills']['trail_climb'],

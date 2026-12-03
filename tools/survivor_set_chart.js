@@ -103,7 +103,8 @@ const SHORT = { tavua_ne_camp: 'TAVUA: NORTH-EAST CAMP', tavua_ne_crew: 'TAVUA: 
   monuriki_point: 'MONURIKI: SAND POINT', monu_east: 'MONU: LONG BEACH', monu_sw_camp: 'MONU: SOUTH-WEST CAMP', monu_ne: 'MONU: NORTH-EAST BEACH', yanuya_west: 'YANUYA: EXILE BEACH', yadua: 'YADUA: THE EDGE', yadua_spit: 'YADUA: SAND TRIANGLE', sandbank: 'THE SANDBANK',
   mana_closed: 'MANA: THE CLOSED SIDE', mana_tribal_west: 'MANA: TRIBAL COUNCIL', mana_tribal: 'MANA: THE OVAL', mana_pad_a: 'MANA: CHALLENGE PAD A', mana_pad_b: 'MANA: CHALLENGE PAD B', mana_pad_c: 'MANA: CHALLENGE PAD C', mana_field: 'MANA: CHALLENGE FIELD',
   mana_hill: 'MANA: CROSS HILL', mana_beach: 'MANA: CHALLENGE BEACH', mana_reef: 'MANA: BUTTERFLY REEF', mana_north: 'MANA: NORTH POINT SET', mana_pier_n: 'MANA: NORTH PIER', mana_pier_se: 'MANA: CHALLENGE PIER', mana_base: 'MANA: BASE CAMP', mana_village: 'MANA: THE VILLAGE',
-  mana_airstrip: 'MANA: THE AIRSTRIP', mana_beach_nw: 'MANA: NORTH BEACH SET', mana_sanctuary: 'MANA: THE SANCTUARY', mana_mountain: 'MANA: MOUNTAIN VIEW', mana_helipad: 'MANA: HELIPAD', mana_gate_1: 'MANA: THE GATE', mana_gate_2: 'MANA: THE GATE', mana_gate_3: 'MANA: THE GATE' };
+  mana_airstrip: 'MANA: THE AIRSTRIP', mana_beach_nw: 'MANA: NORTH BEACH SET', mana_sanctuary: 'MANA: THE SANCTUARY', mana_mountain: 'MANA: MOUNTAIN VIEW', mana_helipad: 'MANA: HELIPAD', mana_gate_1: 'MANA: THE GATE', mana_gate_2: 'MANA: THE GATE', mana_gate_3: 'MANA: THE GATE',
+  malolo_ponderosa: 'MALOLO: PONDEROSA', malolo_jetty: 'MALOLO: PONDEROSA JETTY', malolo_closed: 'MALOLO: OFF LIMITS' };
 W.zones.forEach((z, i) => { names[CODE[i]] = SHORT[z.id] || (z.island.toUpperCase() + ': ' + z.name.toUpperCase()).slice(0, 24); });
 const codeOf = {}; W.zones.forEach((z, i) => { codeOf[z.id] = CODE[i]; });
 const chart = [], zone = [];
@@ -164,7 +165,7 @@ const out = `/* set_chart.js - STORY (Survivor). The chart of THE REAL SET: the 
    ${CW} squares by ${CH}, so it is kept squeezed (a letter and how many times it repeats) and opened out when the page loads.
    It is the world the game plays on.
    DO NOT EDIT BY HAND: it is drawn by tools/survivor_set_chart.js from set_game.json (run tools/survivor_set/rebuild_game.sh). Shorelines of Mana, Tavua,
-   Yadua and Monu are from OpenStreetMap: (c) OpenStreetMap contributors.
+   Yadua, Monu and Malolo are from OpenStreetMap: (c) OpenStreetMap contributors.
      ~ sea   . open lowland   j forest   c scrub   d green grass   o dry grass   h bare rock   a bare ground (a built pad, the airstrip, sand)
    The country is REAL: read off satellite pictures and the height data (set_cover.json, set_heights.json).
      (trails and piers are lines, not squares: see trails and piers below)

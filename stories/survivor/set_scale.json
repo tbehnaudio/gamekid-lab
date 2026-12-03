@@ -8,7 +8,8 @@
   "yanuya":   { "size": 0.40, "hills": 0.70, "why": "As long as Tavua but it holds one beach we use. Most of it is empty for the game, so it shrinks most." },
   "monu":     { "size": 0.60, "hills": 0.50, "why": "Mid-sized, three beaches. Very steep for its size (197 m), so the hills are halved to be walkable." },
   "monuriki": { "size": 0.65, "hills": 0.50, "why": "Small, and the camp and the sand point fill a good share of it. Steep (178 m), so the hills are halved." },
-  "yadua":    { "size": 1.00, "hills": 0.60, "why": "Tom: small islands shrink little or not at all. It is 510 tiles long at real size, already a short walk." }
+  "yadua":    { "size": 1.00, "hills": 0.60, "why": "Tom: small islands shrink little or not at all. It is 510 tiles long at real size, already a short walk." },
+  "malolo":   { "size": 0.40, "hills": 0.70, "why": "Ponderosa's island (added 2026-12-03). The biggest of the set, 5 km long, but only the resort on its west tip is in play, so it shrinks most, like Yanuya. Rolling hills to 199 m, softened a little." }
  },
 
  "zones": {
@@ -22,7 +23,9 @@
   "shrink": 0.45,
   "min_gap_tiles": 300,
   "no_boat_line": 0.45,
-  "edge_tiles": 200
+  "edge_tiles": 200,
+  "pull": { "malolo": 0.85 },
+  "pull READ ME": "OUR CALL (Tom, 2026-12-03: Malolo 'slightly repositioned to fit within our cluster'). An island listed here sits this share of its spaced-out distance from the middle of the set. Malolo at 0.85 lies about 2,000 tiles of sea from Mana, like Tavua and Yadua do."
  },
 
  "floors": {

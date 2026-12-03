@@ -433,7 +433,8 @@
     { id: 'monu-ne', name: 'Monu north-east beach', beach: 'MONU: NORTH-EAST BEACH', serves: ['MONU: NORTH-EAST BEACH'] },
     { id: 'yanuya', name: 'Exile Beach', beach: 'YANUYA: EXILE BEACH', serves: ['YANUYA: EXILE BEACH'] },
     { id: 'yadua', name: 'Sand Triangle', beach: 'YADUA: SAND TRIANGLE', serves: ['YADUA: SAND TRIANGLE', 'YADUA: THE EDGE'] },
-    { id: 'sandbank', name: 'The Sandbank', beach: 'THE SANDBANK', serves: ['THE SANDBANK'] }
+    { id: 'sandbank', name: 'The Sandbank', beach: 'THE SANDBANK', serves: ['THE SANDBANK'] },
+    { id: 'ponderosa', name: 'Ponderosa jetty', pier: 4, serves: ['MALOLO: PONDEROSA', 'MALOLO: PONDEROSA JETTY', 'MALOLO: OFF LIMITS'] }   // the jury's resort on Malolo (Tom, 2026-12-03: DESIGN.md, "Where the jury stays")
   ];
   const inPoly = (x, y, L) => { let c = false; for (let i = 0, j = L.length - 1; i < L.length; j = i++) { const [xi, yi] = L[i], [xj, yj] = L[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
   const boundOf = n => (G.ISLAND_SET.bounds || []).find(b => b.name === n);
@@ -714,7 +715,7 @@
      having to zoom in and wonder where you are"). While the host is sending a boat, every landing is a small tag out on the
      water, in its island's colour, with a thin line to where the boat lands. Tap one: that is where the boat goes. */
   const boatPicking = () => tab === 'cast' && moveSheet && !document.body.classList.contains('shut') && !document.body.classList.contains('menu') && mode === 'island';
-  const landingIsle = L => { const n = L.pier != null ? (['Mana', 'Mana', 'Tavua', 'Tavua'][L.pier]) : ((L.beach || L.near || '').split(':')[0] || 'Sandbank'); return title(n.indexOf(':') < 0 && /SANDBANK/.test(n) ? 'Sandbank' : n); };
+  const landingIsle = L => { const n = L.pier != null ? (['Mana', 'Mana', 'Tavua', 'Tavua', 'Malolo'][L.pier]) : ((L.beach || L.near || '').split(':')[0] || 'Sandbank'); return title(n.indexOf(':') < 0 && /SANDBANK/.test(n) ? 'Sandbank' : n); };
   function landingTags(X, Y) {                                     // one tag a landing; an island seen from far off gets one tag for all its landings, which zooms to it
     const out = [], by = {};
     LANDINGS.forEach(L => { const a = landingAt(L); if (!a) return; const i = landingIsle(L); (by[i] = by[i] || []).push([L, X((a.x + 0.5) * T), Y((a.y + 0.5) * T)]); });
@@ -1637,17 +1638,17 @@
   }
   /* AREAS (Tom, 2026-12-02): "a panel view with the areas listed so I can select and go to that area. Sorted by island and
      type of area." The list is the set's own (set_chart.js, bounds); only the words for each type are written here. */
-  const AKIND = [['camp', 'Camp'], ['tribal', 'Tribal Council'], ['arena', 'Challenge arena'], ['reward', 'Reward'], ['twist', 'Twist or exile'], ['marooning', 'Marooning'], ['landing', 'Pier or landing'], ['wild', 'Wild'], ['local', 'Village'], ['crew', 'Crew'], ['base', 'Base'], ['guard', 'Gate'], ['closed', 'Closed']];
-  const AISLE = ['Tavua', 'Monuriki', 'Monu', 'Mana', 'Yanuya', 'Yadua', 'Sandbank'];
+  const AKIND = [['camp', 'Camp'], ['tribal', 'Tribal Council'], ['arena', 'Challenge arena'], ['reward', 'Reward'], ['twist', 'Twist or exile'], ['marooning', 'Marooning'], ['landing', 'Pier or landing'], ['wild', 'Wild'], ['local', 'Village'], ['crew', 'Crew'], ['base', 'Base'], ['guard', 'Gate'], ['closed', 'Closed'], ['jury', 'Jury (Ponderosa)']];
+  const AISLE = ['Tavua', 'Monuriki', 'Monu', 'Mana', 'Yanuya', 'Yadua', 'Sandbank', 'Malolo'];
   /* Tom, 2026-12-02: "the names of the islands and the areas ... better labeled on the buttons with a small very clear icon.
      and also color coding the islands could help on a macro level." One colour an island, one icon a type of area; the
      list, the picker in Send a boat and the map all use these two tables and nothing else. */
-  const ISLE_COL = { Tavua: '#0c8599', Monuriki: '#1c7ed6', Monu: '#7048e8', Mana: '#e8590c', Yanuya: '#b8860b', Yadua: '#c2255c', Sandbank: '#5c677d' };
-  const AICON = { camp: '\uD83C\uDFD5\uFE0F', tribal: '\uD83D\uDD25', arena: '\uD83C\uDFC6', reward: '\uD83C\uDF81', twist: '\uD83C\uDF00', marooning: '\uD83C\uDFDD\uFE0F', landing: '\u2693', wild: '\uD83C\uDF3F', local: '\uD83C\uDFD8\uFE0F', crew: '\uD83D\uDCF7', base: '\uD83C\uDFE2', guard: '\uD83D\uDEA7', closed: '\u26D4' };
+  const ISLE_COL = { Tavua: '#0c8599', Monuriki: '#1c7ed6', Monu: '#7048e8', Mana: '#e8590c', Yanuya: '#b8860b', Yadua: '#c2255c', Sandbank: '#5c677d', Malolo: '#2f9e44' };
+  const AICON = { camp: '\uD83C\uDFD5\uFE0F', tribal: '\uD83D\uDD25', arena: '\uD83C\uDFC6', reward: '\uD83C\uDF81', twist: '\uD83C\uDF00', marooning: '\uD83C\uDFDD\uFE0F', landing: '\u2693', wild: '\uD83C\uDF3F', local: '\uD83C\uDFD8\uFE0F', crew: '\uD83D\uDCF7', base: '\uD83C\uDFE2', guard: '\uD83D\uDEA7', closed: '\u26D4', jury: '\uD83C\uDFE8' };
   const isleCol = i => ISLE_COL[i] || '#5c677d', aIcon = k => AICON[k] || '\uD83D\uDCCD', kName = k => (AKIND.find(q => q[0] === k) || [k, k])[1];
   const isleChip = (i, small) => '<span class="isle' + (small ? ' sm' : '') + '" style="background:' + isleCol(i) + '">' + esc(i) + '</span>';
   let isleOnly = null;                       // Send a boat's "To where" list is open; and the one island it is cut down to
-  const ASHORT = { camp: 'Camp', tribal: 'Tribal', arena: 'Challenge', reward: 'Reward', twist: 'Twist', marooning: 'Marooning', landing: 'Pier', wild: 'Wild', local: 'Village', crew: 'Crew', base: 'Base', guard: 'Gate', closed: 'Closed' };
+  const ASHORT = { camp: 'Camp', tribal: 'Tribal', arena: 'Challenge', reward: 'Reward', twist: 'Twist', marooning: 'Marooning', landing: 'Pier', wild: 'Wild', local: 'Village', crew: 'Crew', base: 'Base', guard: 'Gate', closed: 'Closed', jury: 'Jury' };
   let kindOnly = null, itemCat = 'Food', itemSel = null, scoreOpen = null; const moveOpen = new Set();   // Move: the tribes ticked (all to start), and the ones opened to their players
   /* PLACE NAMES, THE GOOGLE MAPS WAY (Tom, 2026-12-03: "I want the map to be pretty clean. Except, um, maybe a very faint word over
      each map of what its island name is"; "use the labels like how Google Maps uses them ... the way that they scale and like
@@ -1656,7 +1657,7 @@
      edge, no boxes and no lines. The islands' names come first, faint, from far out. A place comes in as it grows on the screen:
      the big ones (camps, Tribal, challenge places, the marooning, landings) sooner, the rest later, each fading in. Where two
      would overlap, the more important one stays and the other waits for room. */
-  const BIG_KIND = ['camp', 'tribal', 'arena', 'marooning', 'reward', 'landing', 'twist'];
+  const BIG_KIND = ['camp', 'tribal', 'arena', 'marooning', 'reward', 'landing', 'twist', 'jury'];
   /* How it works (the way map engines such as Mapbox place their labels, kept small):
      - each frame, every candidate name is ranked (islands, then the big places, then the rest; within a rank the one already
        showing first, then the larger), and placed greedily: the first spot that collides with nothing placed is taken;
