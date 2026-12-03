@@ -233,7 +233,7 @@
          a whole item"). What the game knows counts as itself; anything else (a fire pit, a fern) is carried whole, by name. */
       const f = F(); if (d.item === 'idol') f.moreIdols = (f.moreIdols || 0) + 1; else if (d.item === 'note') f.notes = (f.notes || []).concat(['']); else if (WORD[d.item]) f[d.item] = (f[d.item] || 0) + 1;
       else { f.carry = f.carry || {}; const c = f.carry[d.item] = f.carry[d.item] || { name: d.name || d.item, n: 0 }; c.n++; }
-      G.toast('IN YOUR BACKPACK: ' + (WORD[d.item] || String(d.name || d.item).toUpperCase())); G.audio.sfx('select'); lastSent = ''; if (G.autosave) G.autosave();
+      const w = WORD[d.item] || String(d.name || d.item).toUpperCase(); G.toast('IN YOUR BACKPACK: ' + w); G.audio.sfx('select'); lastSent = ''; if (G.autosave) G.autosave();
     }
     else if (d.t === 'rename' && G.S && !G.HOSTMODE) {           // the host retyped a name: it changes here at once, and nobody is moved
       const me = F().me; if (me && d.me && me.id === d.me.id) { me.name = d.me.name; me.tribe = d.me.tribe; lastSent = ''; if (G.autosave) G.autosave(); }
