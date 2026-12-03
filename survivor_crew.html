@@ -253,6 +253,20 @@
   .sfeed { display: flex; flex-direction: column; }
   .sf { display: grid; grid-template-columns: 10px 1fr auto auto; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid #f0f0f3; font-size: 13px; }
   .sf b { color: #1a7f37; font-variant-numeric: tabular-nums; } .sf small { color: #8e8e93; font-size: 11px; } .sf.note .w { color: #6e6e73; }
+  .lbar { display: flex; align-items: center; gap: 4px; margin: -4px 0 6px; overflow-x: auto; scrollbar-width: none; } .lbar span { font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: var(--soft); margin-right: 2px; white-space: nowrap; }
+  .lbar button { flex: none; border: 1px dashed #b0b0b8; background: #fff; border-radius: 6px; font: inherit; font-size: 11px; font-weight: 600; padding: 3px 7px; color: #3a3a3c; } .lbar button.on { background: #1c1c1e; color: #fff; border-style: solid; border-color: #1c1c1e; }
+  .gobar { position: sticky; bottom: -12px; display: flex; align-items: center; gap: 8px; background: rgba(242,242,247,.96); backdrop-filter: blur(6px); margin: 8px -12px -12px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid #e3e3e8; min-height: 48px; }
+  .gobar .gn { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; font-size: 14px; white-space: nowrap; overflow: hidden; } .gobar .gn b { overflow: hidden; text-overflow: ellipsis; } .gobar .hint { margin: 0; }
+  .tgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 6px; }
+  .tgrid .th { grid-column: 1 / 3; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #3a3a3c; display: flex; align-items: center; gap: 5px; margin: 6px 0 0; } .tgrid .th i { width: 14px; height: 4px; border-radius: 2px; display: inline-block; }
+  .tt { display: flex; align-items: center; gap: 5px; text-align: left; border: 1px solid #e3e3e8; border-left: 3px solid var(--c); background: #fff; border-radius: 7px; min-height: 36px; padding: 3px 6px; font: inherit; font-size: 12.5px; line-height: 1.15; color: #1c1c1e; overflow: hidden; } .tt span { font-size: 15px; flex: none; } .tt.on { background: var(--c); color: #fff; border-color: var(--c); }
+  .wheelwrap { position: relative; margin-top: 6px; } .wheel { height: 200px; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain; } .wheel::-webkit-scrollbar { display: none; }
+  .wpad { height: 80px; } .wr { height: 40px; scroll-snap-align: center; display: flex; align-items: center; gap: 8px; padding: 0 10px; font-size: 15px; transition: opacity .1s; } .wr .wn { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .wr.on { font-weight: 700; font-size: 16px; }
+  .wr i { font-style: normal; font-size: 10.5px; font-weight: 700; color: #fff; border-radius: 9px; padding: 2px 7px; }
+  .wlens { position: absolute; left: 0; right: 0; top: 80px; height: 40px; border-top: 1.5px solid #1c1c1e; border-bottom: 1.5px solid #1c1c1e; pointer-events: none; border-radius: 4px; }
+  .thirds { display: grid; grid-template-columns: 0.9fr 1fr 1.3fr; gap: 6px; margin-top: 2px; } .c3 { display: flex; flex-direction: column; gap: 3px; min-width: 0; } .c3 .ch { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--soft); margin-bottom: 1px; }
+  .c3b { display: flex; align-items: center; gap: 5px; text-align: left; border: 1px solid #e3e3e8; background: #fff; border-radius: 7px; min-height: 34px; padding: 3px 6px; font: inherit; font-size: 12px; line-height: 1.15; color: #1c1c1e; } .c3b i { width: 8px; height: 8px; border-radius: 50%; flex: none; } .c3b small { margin-left: auto; color: var(--soft); } .c3b .aic { font-size: 14px; width: auto; }
+  .c3b.on { background: #1c1c1e; color: #fff; border-color: #1c1c1e; } .c3b.on small { color: #d1d1d6; }
 </style>
 </head>
 <body>
