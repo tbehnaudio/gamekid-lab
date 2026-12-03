@@ -1837,8 +1837,8 @@
   function endSeason() { const S = crew.season; clearMoves(); S.begun = false; S.me = null; ending = false; admin = true; tab = 'cast'; sendJoin(); setupPeople(); fillMe(); sel = null; follow = null; save(); say('The season is over. Set up the next one.'); }
   function fillMe() {                                            // the Player side: which cast member the game on this page is
     const m = $('#me'); if (!m) return; const S = crew.season; m.hidden = !S.begun; m.innerHTML = '';
-    { const o = make('option'); o.value = 'host'; o.textContent = 'HOST (you)'; m.appendChild(o); m.hidden = false; }
-    S.cast.forEach(c => { const o = make('option'); o.value = c.id; o.textContent = 'Test: ' + c.name + ' \u00b7 ' + S.tribes[c.tribe].name; m.appendChild(o); }); m.value = hostSeat() || !S.begun ? 'host' : (S.me || 'host');
+    { const o = make('option'); o.value = 'host'; o.textContent = 'HOST (you)'; m.appendChild(o); m.hidden = true; }   // NO CASTAWAY VIEWS (Tom, 2026-12-03: "I don't need to see any sort of just limited square of a player. All I really need to see of them is just what they're up to"): the box is gone; the castaway seat is only a test hook (CREWVIEW.setSeat)
+    S.cast.forEach(c => { const o = make('option'); o.value = c.id; o.textContent = c.name + ' \u00b7 ' + S.tribes[c.tribe].name; m.appendChild(o); }); m.value = hostSeat() || !S.begun ? 'host' : (S.me || 'host');
   }
   function renderSeason() {
     const el = $('#tab-cast'), S = crew.season; el.innerHTML = '';
