@@ -869,7 +869,9 @@
      controls for the stage are on the right. Bring them in is a trip (a boat a tribe), and they stand on their marks when they
      land. Everything is at hand and nothing runs by itself. The loose plan of what happens when lives in Settings. */
   let evSel = null, evStage = null, evWho = 'all';
-  const EVLIST = [['challenge', '🏆', 'Challenge'], ['tribal', '🔥', 'Tribal Council'], ['mail', '📬', 'Tree mail'], ['swap', '🔀', 'Swap'], ['merge', '🤝', 'Merge']];
+  /* ONE ICON A THING (Tom, 2026-12-03: "Can we try to use the icons that are the same whenever we can?"): the same picture wherever the thing shows */
+  const IC = { mail: '🌴✉', challenge: '🏆', tribal: '🔥', camp: '🏕️', move: '⛵', items: '🛒', message: '💬', call: '📞', conf: '🎤', say: '📣', swap: '🔀', merge: '🤝' };
+  const EVLIST = [['challenge', IC.challenge, 'Challenge'], ['tribal', IC.tribal, 'Tribal Council'], ['mail', IC.mail, 'Tree mail'], ['swap', IC.swap, 'Swap'], ['merge', IC.merge, 'Merge']];
   const EVSTAGES = { challenge: [['in', 'Bring them in'], ['play', 'Play'], ['result', 'Result'], ['home', 'Send home']], tribal: [['in', 'Bring them in'], ['talk', 'Talk'], ['vote', 'Vote'], ['read', 'Read the votes'], ['home', 'Send home']], mail: [['do', 'Tree mail']], swap: [['do', 'Swap the tribes']], merge: [['do', 'Merge']] };
   const evState = {};                                            // what happened in an event this time round (who won)
   function bringIn(K) {
@@ -882,7 +884,7 @@
     if (K && !ST.some(q => q[0] === evStage)) evStage = ST[0][0];
     const cols = make('div', 'thirds evcols'), c1 = make('div', 'c3'), c2 = make('div', 'c3'), c3 = make('div', 'c3 wide c3det');
     c1.appendChild(make('div', 'ch', 'Events'));
-    EVLIST.forEach(([k, ic, n]) => { const b = make('button', 'c3b evb' + (K === k ? ' on' : ''), '<span class="aic">' + ic + '</span>' + esc(n)); b.type = 'button'; b.setAttribute('data-ev', k); b.addEventListener('click', () => { evSel = k; evStage = null; renderPanel(); }); c1.appendChild(b); });
+    EVLIST.forEach(([k, ic, n]) => { const b = make('button', 'c3b evb' + (K === k ? ' on' : ''), '<span class="evn">' + esc(n) + '</span><span class="evi">' + ic + '</span>'); /* the word, then its icon to the right (Tom: the trophy was "coming out of the top of the button") */ b.type = 'button'; b.setAttribute('data-ev', k); b.addEventListener('click', () => { evSel = k; evStage = null; renderPanel(); }); c1.appendChild(b); });
     c2.appendChild(make('div', 'ch', 'Stages'));
     if (!K) c2.appendChild(make('p', 'hint', 'Pick an event.'));
     ST.forEach(([k, n], i) => { const b = make('button', 'c3b stb' + (k === evStage ? ' on' : ''), '<span class="sn">' + (i + 1) + '</span>' + esc(n)); b.type = 'button'; b.setAttribute('data-stage', k); b.addEventListener('click', () => { evStage = k; renderPanel(); }); c2.appendChild(b); });
@@ -927,7 +929,7 @@
       if (mine && mine.phase === 'there') { big('⛵ Send them home', '', () => { tripHome(mine); renderPanel(); }, 'release'); big('🚶 Let them roam', 'quiet', () => { tripRoam(mine); renderPanel(); }, 'evroam'); }
       else if (!mine) c3.appendChild(make('p', 'hint', 'Nobody is out for this event.'));
     } else if (K === 'swap') { c3.appendChild(make('p', 'hint', 'Everyone is dealt into new tribes and goes to a new camp.')); big('Swap the tribes', 'warn', () => { reTribe(); renderPanel(); }, 'evswap'); }
-    else if (K === 'mail') { c3.appendChild(make('p', 'hint', 'Tree mail is written on a tribe: in Tribes, tap ✉ on its head. This plays the title for everyone.')); big('📬 Tree mail is here', 'quiet', () => { hostCmd({ cmd: 'cut', title: 'TREE MAIL', sub: 'SOMETHING WAITS AT CAMP' }); }, 'evmail'); }
+    else if (K === 'mail') { c3.appendChild(make('p', 'hint', 'Tree mail is written on a tribe: in Tribes, tap ✉ on its head. This plays the title for everyone.')); big(IC.mail + ' Tree mail is here', 'quiet', () => { hostCmd({ cmd: 'cut', title: 'TREE MAIL', sub: 'SOMETHING WAITS AT CAMP' }); }, 'evmail'); }
     else if (K === 'merge') { c3.appendChild(make('p', 'hint', 'Joining the tribes into one is not built yet. This plays the title for everyone.')); big('🤝 Drop your buffs', 'quiet', () => { hostCmd({ cmd: 'cut', title: 'THE MERGE', sub: 'DROP YOUR BUFFS' }); }, 'evmerge'); }
     framed(c1, 'ev:list'); framed(c2, 'ev:st:' + K); framed(c3, 'ev:c:' + K + ':' + evStage, { foot: foot.children.length ? foot : null });
     cols.appendChild(c1); cols.appendChild(c2); cols.appendChild(c3); el.appendChild(cols);
@@ -937,7 +939,7 @@
      a message tribe, and then that would go to their tree mail ... maybe the chat bubble ... could just be like a quick history
      of all the players' chats that he could scroll through"). Messages are written on a player's card or a tribe's head; every
      one is kept here, in one list, newest first. Calls and confessionals are logged too (no sound behind them yet). */
-  const TALKK = { mail: ['📬', 'Tree mail'], dm: ['💬', 'Message'], conf: ['🎤', 'Confessional'], call: ['📞', 'Call'], say: ['📣', 'Said'] };
+  const TALKK = { mail: [IC.mail, 'Tree mail'], dm: [IC.message, 'Message'], conf: [IC.conf, 'Confessional'], call: [IC.call, 'Call'], say: [IC.say, 'Said'] };
   let talkOnly = null;
   function logTalk(kind, to, text) {
     const S = crew.season; S.talk = S.talk || []; S.talk.unshift({ t: Date.now(), kind, to, text: text || '' }); if (S.talk.length > 300) S.talk.length = 300;
@@ -1029,7 +1031,7 @@
     add(side, 'roam', '\uD83D\uDEB6', 'Roam', () => { roam = !roam; if (armed) disarm(); if (!roam) { roamTo = steer = null; } else if (roamer) follow = roamer.who; renderChips(); say(roam ? (roamer ? 'Roam is on. Tap to walk or to place yourself.' : 'Roam is on. Tap the map where you want to stand.') : 'Roam is off. Taps select things again.'); }, roam);
     if (roamer) {
       add(side, 'reframe', '\uD83C\uDFAF', 'Reframe', () => { follow = roamer.who; flyTo(roamer.px + 8, roamer.py + 8, Math.max(2, closeUp())); renderChips(); });
-      add(side, 'roamout', '\u2716\uFE0F', 'Out', roamOut);
+      add(side, 'roamout', '\u2715', 'Out', roamOut);
     }
   }
   function showSpot(map, x, y) { const q = wpx(map, x, y); flyTo(q[0] + 8, q[1] + 8, closeUp()); }
@@ -1445,7 +1447,7 @@
      and also color coding the islands could help on a macro level." One colour an island, one icon a type of area; the
      list, the picker in Send a boat and the map all use these two tables and nothing else. */
   const ISLE_COL = { Tavua: '#0c8599', Monuriki: '#1c7ed6', Monu: '#7048e8', Mana: '#e8590c', Yanuya: '#b8860b', Yadua: '#c2255c', Sandbank: '#5c677d' };
-  const AICON = { camp: '\uD83C\uDFD5\uFE0F', tribal: '\uD83D\uDD25', arena: '\uD83C\uDFC6', reward: '\uD83C\uDF81', twist: '\uD83C\uDF00', marooning: '\u26F5', landing: '\u2693', wild: '\uD83C\uDF34', local: '\uD83C\uDFD8\uFE0F', crew: '\uD83C\uDFA5', base: '\uD83C\uDFE2', guard: '\uD83D\uDEA7', closed: '\u26D4' };
+  const AICON = { camp: '\uD83C\uDFD5\uFE0F', tribal: '\uD83D\uDD25', arena: '\uD83C\uDFC6', reward: '\uD83C\uDF81', twist: '\uD83C\uDF00', marooning: '\uD83C\uDFDD\uFE0F', landing: '\u2693', wild: '\uD83C\uDF3F', local: '\uD83C\uDFD8\uFE0F', crew: '\uD83D\uDCF7', base: '\uD83C\uDFE2', guard: '\uD83D\uDEA7', closed: '\u26D4' };
   const isleCol = i => ISLE_COL[i] || '#5c677d', aIcon = k => AICON[k] || '\uD83D\uDCCD', kName = k => (AKIND.find(q => q[0] === k) || [k, k])[1];
   const isleChip = (i, small) => '<span class="isle' + (small ? ' sm' : '') + '" style="background:' + isleCol(i) + '">' + esc(i) + '</span>';
   let isleOnly = null;                       // Send a boat's "To where" list is open; and the one island it is cut down to
@@ -1527,7 +1529,7 @@
       c1.appendChild(make('div', 'sub', '<i class="dot" style="background:' + G.PAL[tr.color] + '"></i>' + esc(tr.name) + (movePick.has(ti) ? ' <small>all</small>' : '')));
       ps.forEach(p => { const g = tripOf(p), b = make('button', 'c3b oneb on', '<span class="tick on">✓</span>' + esc(p.who) + (g && travelling(g) ? ' <small>on a boat</small>' : '')); b.type = 'button'; b.setAttribute('data-untick', p.who); b.addEventListener('click', () => { if (movePick.has(ti)) { movePick.delete(ti); people.filter(q => q.cast && q.cast.tribe === ti && q !== p && !onLeave(q)).forEach(q => pickPeople.add(q.who)); } pickPeople.delete(p.who); if (!ticked().length) moveSheet = false; renderPanel(); }); c1.appendChild(b); }); });
     c2.appendChild(make('div', 'ch', 'To where'));
-    [['camp', '🏠', 'Own camp'], [0, '🏆', 'Challenge'], [1, '🔥', 'Tribal Council']].forEach(([v, ic, n]) => { const b = make('button', 'c3b quickb' + (pickPlace === v ? ' on' : ''), '<span class="aic">' + ic + '</span>' + n); b.type = 'button'; b.setAttribute('data-quick', v); b.addEventListener('click', () => { pickPlace = v; areaSel = null; renderChips(); renderPanel(); }); c2.appendChild(b); });
+    [['camp', IC.camp, 'Own camp'], [0, IC.challenge, 'Challenge'], [1, IC.tribal, 'Tribal Council']].forEach(([v, ic, n]) => { const b = make('button', 'c3b quickb' + (pickPlace === v ? ' on' : ''), '<span class="aic">' + ic + '</span>' + n); b.type = 'button'; b.setAttribute('data-quick', v); b.addEventListener('click', () => { pickPlace = v; areaSel = null; renderChips(); renderPanel(); }); c2.appendChild(b); });
     c2.appendChild(make('div', 'sub', 'Islands'));
     isles.forEach(i => { const L = A.filter(a => a.isle === i), open = isleOnly === i;
       const b = make('button', 'c3b isleb' + (open ? ' open' : ''), '<i style="background:' + isleCol(i) + '"></i>' + esc(i) + ' <small>' + (open ? '▾' : L.length) + '</small>'); b.type = 'button'; b.setAttribute('data-isle', i); b.addEventListener('click', () => { isleOnly = open ? null : i; kindOnly = null; areaSel = null; if (!open) goIsle(i); renderPanel(); }); c2.appendChild(b);
@@ -1537,7 +1539,7 @@
     c3.appendChild(make('div', 'ch', 'Go'));
     const foot = make('div', ''), big = (label, cls, fn, id) => { const b = make('button', 'btn ' + (cls || ''), label); b.type = 'button'; if (id) b.id = id; b.addEventListener('click', fn); foot.appendChild(b); return b; };
     const cur = pickPlace && typeof pickPlace === 'object' ? allAreas().find(a => a.b.name === pickPlace.area) : null;
-    const whereTxt = pickPlace === 'camp' ? '🏠 ' + (who.length === 1 || new Set(who.map(p => p.cast.tribe)).size === 1 ? 'Their camp' : 'Each to their own camp') : pickPlace === 0 || pickPlace === 1 ? (pickPlace ? '🔥 ' : '🏆 ') + esc(PLACES[pickPlace][1]) : cur ? aIcon(cur.kind) + ' ' + esc(cur.name) + ' ' + isleChip(cur.isle, 1) : pickPlace && typeof pickPlace === 'object' ? esc(pickPlace.name) : '<span class="hint">Pick where</span>';
+    const whereTxt = pickPlace === 'camp' ? IC.camp + ' ' + (who.length === 1 || new Set(who.map(p => p.cast.tribe)).size === 1 ? 'Their camp' : 'Each to their own camp') : pickPlace === 0 || pickPlace === 1 ? (pickPlace ? '🔥 ' : '🏆 ') + esc(PLACES[pickPlace][1]) : cur ? aIcon(cur.kind) + ' ' + esc(cur.name) + ' ' + isleChip(cur.isle, 1) : pickPlace && typeof pickPlace === 'object' ? esc(pickPlace.name) : '<span class="hint">Pick where</span>';
     const tw = make('div', 'fromto', '<div class="ft"><small>Who</small><b>' + (who.length ? esc(tribeLabel(who)) : '<span class="hint">Nobody ticked</span>') + '</b></div><div class="ft"><small>To</small><b>' + whereTxt + '</b></div>'); tw.id = 'tripto'; c3.appendChild(tw);
     const f2 = make('div', 'field', '<span>How</span>'); f2.appendChild(segOf([[false, '🎥 Cinematic'], [true, '⚡ Snap']], () => snapMove, v => { snapMove = v; })); c3.appendChild(f2);
     c3.appendChild(make('p', 'hint', snapMove ? 'Snap: they are just there.' : 'Cinematic: each group boards its own boat. Your map shows the whole board. Or tap a ⛵ tag on the map.'));
@@ -1550,7 +1552,7 @@
     const d = make('div', 'tstrip' + (g.phase === 'there' ? ' there' : ''));
     d.appendChild(make('span', 'grow', g.phase === 'there' ? '📍 <b>' + esc(g.name) + '</b>' + (gath && gath.trip === g ? (gath.phase === 'locked' ? ' · on marks' : ' · to marks') : '') : '⛵ ' + (g.home ? 'home' : esc(g.name)) + ' <small>' + (g.phase === 'called' ? 'gathering' : g.phase === 'walk' ? 'walking up' : 'at sea') + '</small>'));
     if (g.phase === 'there') { const r = make('button', 'mini', '🚶'); r.type = 'button'; r.title = 'Let them roam'; r.setAttribute('data-roam', ''); r.addEventListener('click', e => { e.stopPropagation(); tripRoam(g); }); d.appendChild(r);
-      const h = make('button', 'mini', '🏠'); h.type = 'button'; h.title = 'Send them home'; h.setAttribute('data-home', ''); h.addEventListener('click', e => { e.stopPropagation(); tripHome(g); }); d.appendChild(h); }
+      const h = make('button', 'mini', IC.camp); h.type = 'button'; h.title = 'Send them home'; h.setAttribute('data-home', ''); h.addEventListener('click', e => { e.stopPropagation(); tripHome(g); }); d.appendChild(h); }
     return d;
   }
   let mailOpen = null; const cardIn = {};                          // the tribe whose tree mail is being written; the player whose card is open in each tribe's column
@@ -1596,7 +1598,7 @@
         });
         colEl.appendChild(list);
       }
-      framed(colEl, (open ? 'card:' : scoreOpen === ti ? 'score:' : 'players:') + ti, { acts: [['🌴✉', () => { mailOpen = mailOpen === ti ? null : ti; renderPanel(); }, mailOpen === ti, 'mailbtn' + ti]] });
+      framed(colEl, (open ? 'card:' : scoreOpen === ti ? 'score:' : 'players:') + ti, { acts: [[IC.mail, () => { mailOpen = mailOpen === ti ? null : ti; renderPanel(); }, mailOpen === ti, 'mailbtn' + ti]] });
     });
     const who = ticked();                                          // the bar at the foot: what is ticked, and Move
     if (who.length) { const bar = make('div', 'gobar movebar'); bar.appendChild(make('span', 'gn', '<b>' + esc(tribeLabel(who)) + '</b> <small>' + who.length + '</small>'));
@@ -1618,10 +1620,10 @@
     r.appendChild(make('b', 'grow', esc(p.who) + (onLeave(p) ? ' <span class="tag wait">Leave</span>' : '')));
     const x = make('button', 'px', '\u2715'); x.type = 'button'; x.id = 'cardx' + ti; x.setAttribute('aria-label', 'Close'); x.addEventListener('click', () => { delete cardIn[ti]; msgOpen = null; follow = null; renderPanel(); }); r.appendChild(x); box.appendChild(r);
     const acts = make('div', 'acts'), act = (label, fn, id, on) => { const b = make('button', 'btn quiet small' + (on ? ' on' : ''), label); b.type = 'button'; if (id) b.id = id; b.addEventListener('click', fn); acts.appendChild(b); };
-    act('💬 Message', () => { msgOpen = msgOpen === p.who ? null : p.who; renderPanel(); }, 'pmsg', msgOpen === p.who);
-    act('⛵ Move', () => { movePick.clear(); pickPeople.clear(); pickPeople.add(p.who); moveSheet = true; renderPanel(); }, 'pmove');
-    act('🎁 Item', () => { giveTo = p.who; tab = 'place'; paintTools(); renderPanel(); }, 'pitem');
-    act('📞 Call', () => { logTalk('call', p.who, ''); }, 'pcall');
+    act(IC.message + ' Message', () => { msgOpen = msgOpen === p.who ? null : p.who; renderPanel(); }, 'pmsg', msgOpen === p.who);
+    act(IC.move + ' Move', () => { movePick.clear(); pickPeople.clear(); pickPeople.add(p.who); moveSheet = true; renderPanel(); }, 'pmove');
+    act(IC.items + ' Item', () => { giveTo = p.who; tab = 'place'; paintTools(); renderPanel(); }, 'pitem');
+    act(IC.call + ' Call', () => { logTalk('call', p.who, ''); }, 'pcall');
     box.appendChild(acts);
     if (msgOpen === p.who) { box.appendChild(writeLine('dm' + ti, 'Message ' + p.who, t => { logTalk('dm', p.who, t); renderPanel(); }));
       (crew.season.talk || []).filter(e => e.to === p.who && e.kind === 'dm').slice(0, 3).forEach(e => box.appendChild(talkRow(e))); }
