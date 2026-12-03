@@ -399,6 +399,10 @@
   #panel .tab.colmode > .movebar { position: static; flex: none; margin: 1px -1px -4px !important; }
   .movebar .gn small { color: var(--soft); }
   #panel .frame > .chead .hacts button { min-width: 26px; }
+  /* bigger score and tree mail buttons on each tribe (Tom, 2026-12-03) */
+  #panel .tcol .chead .hacts button { min-height: 30px; min-width: 44px; font-size: 15px; padding: 2px 6px; border-radius: 6px; }
+  #panel .tcol h2 button.tscore { min-height: 30px; font-size: 15px; padding: 2px 8px; border-radius: 6px; } #panel .tcol h2 button.tscore em { font-size: 11px; }
+  .btn:disabled { opacity: .45; }
   .tcol .pcard .pchead { display: flex; align-items: center; gap: 6px; } .tcol .pcard .pbody { width: 48px !important; height: 48px !important; image-rendering: pixelated; flex: none; } .tcol .pcard .pchead b { font-size: 15px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .tcol .pcard .px { flex: none; width: 30px; height: 30px; border: 1px solid #c9c9d2; background: #fff; border-radius: 15px; font-size: 14px; color: #3a3a3c; padding: 0; }
   .tcol .pcard .acts { display: grid !important; grid-template-columns: 1fr 1fr; gap: 2px; } .tcol .pcard .acts .btn.on { background: #1c1c1e; color: #fff; }
