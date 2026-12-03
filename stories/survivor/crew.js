@@ -1011,7 +1011,10 @@
     const to = { s, x: W / 2 - cx * s, y: H / 2 - cy * s };
     if (now) { Object.assign(view, to); clamp(); fly = null; } else fly = { from: Object.assign({}, view), to, t: 0 };
   }
-  const fitAll = now => flyTo(mapW() / 2, mapH() / 2, minS / 0.9 * 0.96, now);
+  /* ALL fits the islands, not the whole sea round them (Tom, 2026-12-03: "a touch too zoomed out") */
+  const fitAll = now => { const I = G && G.ISLAND_SET && G.ISLAND_SET.isles; if (!I || !I.length) return flyTo(mapW() / 2, mapH() / 2, minS / 0.9 * 0.96, now);
+    const b = [Math.min(...I.map(q => q.box[0])), Math.min(...I.map(q => q.box[1])), Math.max(...I.map(q => q.box[2])), Math.max(...I.map(q => q.box[3]))], pad = 40;
+    flyTo((b[0] + b[2] + 1) / 2 * T, (b[1] + b[3] + 1) / 2 * T, Math.min(W / ((b[2] - b[0] + pad * 2) * T), H / ((b[3] - b[1] + pad * 2) * T)), now); };
   function setMode() {}                                         // there was a second map once (the camp rooms); callers are left as they were
   const SET_MAP = 'https://claude.ai/artifact/EX7G4Gjqz9hkWK52RL6iMB';   // Tom's own page: the real filming islands, camps, Mana HQ and a camp layout, with sources
   /* THE SMALL BUTTONS ON THE MAP (Tom, 2026-12-02: "the controls for the map sprite need to be more compact and better. Upper
@@ -1025,8 +1028,8 @@
   function boundsSwitch() { if (showBounds || areaSel) { showBounds = false; areaSel = null; } else showBounds = true; renderChips(); renderPanel(); }
   function renderChips() {
     const chips = $('#rooms'), side = $('#roambox'); chips.innerHTML = ''; side.innerHTML = '';
-    const add = (box, id, icon, word, fn, on) => { const b = make('button', 'mini' + (on ? ' on' : ''), '<i>' + icon + '</i>' + word); b.type = 'button'; b.id = id; b.setAttribute('aria-label', word); b.addEventListener('click', fn); box.appendChild(b); return b; };
-    if (G.ISLAND_SET && G.ISLAND_SET.bounds) add(chips, 'bounds', '\uD83D\uDFE5', 'Bounds', boundsSwitch, showBounds || !!areaSel);     // the red bounds of every area: his to switch on and off
+    const add = (box, id, icon, word, fn, on) => { const b = make('button', 'mini' + (on ? ' on' : '') + (icon ? '' : ' wordb'), (icon ? '<i>' + icon + '</i>' : '') + word); b.type = 'button'; b.id = id; b.setAttribute('aria-label', word); b.addEventListener('click', fn); box.appendChild(b); return b; };
+    if (G.ISLAND_SET && G.ISLAND_SET.bounds) add(chips, 'bounds', '', 'Bounds', boundsSwitch, showBounds || !!areaSel);     // the red bounds of every area: his to switch on and off
     if (follow && follow !== 'YOU' && !centred()) { const p = person(follow); add(chips, 'following', '\uD83D\uDC41\uFE0F', (p ? p.who : '') + ' \u2715', () => { follow = null; renderChips(); renderPanel(); }, true).classList.add('wide'); }
     add(side, 'roam', '\uD83D\uDEB6', 'Roam', () => { roam = !roam; if (armed) disarm(); if (!roam) { roamTo = steer = null; } else if (roamer) follow = roamer.who; renderChips(); say(roam ? (roamer ? 'Roam is on. Tap to walk or to place yourself.' : 'Roam is on. Tap the map where you want to stand.') : 'Roam is off. Taps select things again.'); }, roam);
     if (roamer) {
