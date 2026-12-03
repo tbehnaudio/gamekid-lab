@@ -788,6 +788,7 @@
     const A = allAreas(), done = v => { pickPlace = v; wherePick = false; renderPanel(); };
     const head = make('div', 'row'); head.appendChild(make('h2', '', 'To where? Tap to see it, then Choose')); head.firstChild.style.cssText = 'flex:1;margin:0'; const x = make('button', 'btn small quiet', 'Back'); x.type = 'button'; x.id = 'whereback'; x.addEventListener('click', () => { wherePick = false; renderPanel(); }); head.appendChild(x); el.appendChild(head);
         const quick = make('div', 'quick'); [['camp', '\uD83C\uDFE0', 'Own camp'], [0, '\uD83C\uDFC6', PLACES[0][1]], [1, '\uD83D\uDD25', PLACES[1][1]]].forEach(q => { const r = make('button', 'arow' + (pickPlace === q[0] ? ' on' : ''), '<span class="aic">' + q[1] + '</span>' + esc(q[2])); r.type = 'button'; r.setAttribute('data-quick', q[0]); r.addEventListener('click', () => { areaSel = null; renderChips(); done(q[0]); }); quick.appendChild(r); }); el.appendChild(quick);
+    if (areaBrowser(el, 'Choose \u203a', a => done({ name: a.name, at: a.at, area: a.b.name }))) return;
     isleBar(el);
     const rank = k => { const i = AKIND.findIndex(q => q[0] === k); return i < 0 ? 99 : i; };
     const show = shown(); if (!show.length) el.appendChild(make('p', 'hint', 'Nothing of that type on that island.'));
@@ -1388,10 +1389,67 @@
     save(); say(name + ' put in ' + who + '\u2019s backpack.'); renderPanel(); renderCard();
   }
   const packOf = p => { const bag = (crew.season.packs || {})[p.cast.id] || {}; return HOLDS.filter(q => q[0] && bag[q[0]]).map(q => q[1] + ' \u00d7' + bag[q[0]]); };
+
+  /* AREAS: TEST LAYOUTS (Tom, 2026-12-03: "more than half the card is like taken up by headers ... small little header
+     categories ... a wheel with the island names and you scrolled the wheel and as you scrolled it the part of the island
+     would highlight ... the card should be divided into thirds"; "accurate test areas are very important to me"). Three
+     real layouts of the same list, in the real panel, on the real map, switched by the thin bar at the top. The same
+     layout is used in Areas and in Send a boat's "To where". When Tom picks one, the others go. */
+  const LAYOUTS = [['list', 'Now'], ['tight', 'A · Tight'], ['wheel', 'B · Wheel'], ['thirds', 'C · Thirds']];
+  let areaLayout = (() => { try { return localStorage.getItem('survivor-areas-layout') || 'tight'; } catch (e) { return 'tight'; } })();
+  function layoutBar(el) {
+    const bar = make('div', 'lbar'); bar.appendChild(make('span', '', 'Test layout'));
+    LAYOUTS.forEach(([k, n]) => { const b = make('button', k === areaLayout ? 'on' : '', n); b.type = 'button'; b.setAttribute('data-layout', k); b.addEventListener('click', () => { areaLayout = k; try { localStorage.setItem('survivor-areas-layout', k); } catch (e) { /* fine */ } renderPanel(); }); bar.appendChild(b); });
+    el.appendChild(bar);
+  }
+  const rankK = k => { const i = AKIND.findIndex(q => q[0] === k); return i < 0 ? 99 : i; };
+  function lightArea(a) { areaSel = a; follow = null; const w = (a.box[2] - a.box[0] + 20) * T, h = (a.box[3] - a.box[1] + 20) * T; flyTo(a.at.x * T, a.at.y * T, Math.max(0.12, Math.min(3, W / w, H / h))); renderChips(); }   // light it on the map without rebuilding the panel
+  function goBar(a, doName, doIt) {                              // the one action for what is lit, at the foot of the layout
+    const f = make('div', 'gobar'); if (!a) { f.appendChild(make('span', 'hint', 'Tap a place to light it on the map.')); return f; }
+    f.appendChild(make('span', 'gn', '<span class="aic">' + aIcon(a.kind) + '</span><b>' + esc(a.name) + '</b> ' + isleChip(a.isle, 1)));
+    const b = make('button', 'btn small', doName); b.type = 'button'; b.setAttribute('data-do', '1'); b.addEventListener('click', () => doIt(a)); f.appendChild(b); return f;
+  }
+  function areaBrowser(el, doName, doIt) {                        // the list in the chosen test layout
+    layoutBar(el);
+    if (areaLayout === 'list') return false;                       // the layout as it is now: the caller draws it
+    const A = allAreas().slice().sort((a, b) => AISLE.indexOf(a.isle) - AISLE.indexOf(b.isle) || rankK(a.kind) - rankK(b.kind) || a.name.localeCompare(b.name));
+    if (areaLayout === 'tight') {
+      /* A: one thin line of islands, tiny headers, places as small tiles two to a row. Tap a tile: it lights; the action sits at the foot. */
+      const bar = make('div', 'isles'); [null].concat(AISLE).forEach(i => { const n = A.filter(a => !i || a.isle === i).length; if (i && !n) return; const b = make('button', isleOnly === i ? 'on' : '', esc(i || 'All') + ' <i>' + n + '</i>'); b.type = 'button'; b.style.setProperty('--c', i ? isleCol(i) : '#1c1c1e'); b.setAttribute('data-isle', i || ''); b.addEventListener('click', () => { isleOnly = i; if (i) goIsle(i); renderPanel(); }); bar.appendChild(b); }); el.appendChild(bar);
+      const box = make('div', 'tgrid');
+      AISLE.forEach(i => { if (isleOnly && isleOnly !== i) return; const L = A.filter(a => a.isle === i); if (!L.length) return;
+        box.appendChild(make('div', 'th', '<i style="background:' + isleCol(i) + '"></i>' + esc(i) + ' · ' + L.length));
+        L.forEach(a => { const t = make('button', 'tt' + (areaSel === a ? ' on' : ''), '<span>' + aIcon(a.kind) + '</span>' + esc(a.name)); t.type = 'button'; t.style.setProperty('--c', isleCol(i)); t.setAttribute('data-area', allAreas().indexOf(a)); t.addEventListener('click', () => { lightArea(a); box.querySelectorAll('.tt.on').forEach(q => q.classList.remove('on')); t.classList.add('on'); foot.replaceWith(foot = goBar(a, doName, doIt)); }); box.appendChild(t); }); });
+      el.appendChild(box); let foot = goBar(areaSel, doName, doIt); el.appendChild(foot); return true;
+    }
+    if (areaLayout === 'wheel') {
+      /* B: a wheel. Scroll it; the place in the middle lights on the map by itself. The island ring above jumps the wheel. */
+      const ring = make('div', 'isles'); AISLE.forEach(i => { if (!A.some(a => a.isle === i)) return; const b = make('button', '', esc(i)); b.type = 'button'; b.style.setProperty('--c', isleCol(i)); b.setAttribute('data-isle', i); b.addEventListener('click', () => { const k = A.findIndex(a => a.isle === i); wheel.scrollTop = k * ROW; }); ring.appendChild(b); }); el.appendChild(ring);
+      const ROW = 40, wrapW = make('div', 'wheelwrap'), wheel = make('div', 'wheel'); wheel.appendChild(make('div', 'wpad'));
+      A.forEach((a, k) => { const r = make('div', 'wr', '<span class="aic">' + aIcon(a.kind) + '</span><span class="wn">' + esc(a.name) + '</span><i style="background:' + isleCol(a.isle) + '">' + esc(a.isle) + '</i>'); r.setAttribute('data-area', allAreas().indexOf(a)); r.addEventListener('click', () => { wheel.scrollTo({ top: k * ROW, behavior: 'smooth' }); }); wheel.appendChild(r); });
+      wheel.appendChild(make('div', 'wpad')); wrapW.appendChild(wheel); wrapW.appendChild(make('div', 'wlens')); el.appendChild(wrapW);
+      let foot = goBar(areaSel, doName, doIt); el.appendChild(foot); let tm = null, lastK = -1;
+      const mid = () => Math.max(0, Math.min(A.length - 1, Math.round(wheel.scrollTop / ROW)));
+      const mark = () => { const k = mid(); wheel.querySelectorAll('.wr').forEach((r, j) => { const d = Math.abs(j - k); r.classList.toggle('on', d === 0); r.style.opacity = d === 0 ? 1 : d === 1 ? 0.7 : 0.4; }); ring.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.getAttribute('data-isle') === A[k].isle)); return k; };
+      wheel.addEventListener('scroll', () => { mark(); clearTimeout(tm); tm = setTimeout(() => { const k = mark(); if (k === lastK) return; lastK = k; lightArea(A[k]); foot.replaceWith(foot = goBar(A[k], doName, doIt)); }, 140); }, { passive: true });
+      requestAnimationFrame(() => { const k0 = areaSel ? Math.max(0, A.indexOf(areaSel)) : 0; wheel.scrollTop = k0 * ROW; lastK = areaSel ? k0 : -1; mark(); });
+      return true;
+    }
+    /* C: thirds. Island | type | place, side by side. Each column narrows the next. */
+    const cols = make('div', 'thirds'), c1 = make('div', 'c3'), c2 = make('div', 'c3'), c3 = make('div', 'c3 wide');
+    const isles = AISLE.filter(i => A.some(a => a.isle === i)); const I = isleOnly && isles.includes(isleOnly) ? isleOnly : (areaSel ? areaSel.isle : isles[0]);
+    c1.appendChild(make('div', 'ch', 'Island')); isles.forEach(i => { const b = make('button', 'c3b' + (i === I ? ' on' : ''), '<i style="background:' + isleCol(i) + '"></i>' + esc(i)); b.type = 'button'; b.style.setProperty('--c', isleCol(i)); b.setAttribute('data-isle', i); b.addEventListener('click', () => { isleOnly = i; kindOnly = null; goIsle(i); renderPanel(); }); c1.appendChild(b); });
+    const kinds = AKIND.map(k => k[0]).filter(k => A.some(a => a.isle === I && a.kind === k)), K = kindOnly && kinds.includes(kindOnly) ? kindOnly : null;
+    c2.appendChild(make('div', 'ch', 'Type')); [null].concat(kinds).forEach(k => { const n = A.filter(a => a.isle === I && (!k || a.kind === k)).length; const b = make('button', 'c3b' + (k === K ? ' on' : ''), (k ? aIcon(k) + ' ' + esc(ASHORT[k] || kName(k)) : 'All') + ' <small>' + n + '</small>'); b.type = 'button'; b.setAttribute('data-kind', k || ''); b.addEventListener('click', () => { kindOnly = k; renderPanel(); }); c2.appendChild(b); });
+    c3.appendChild(make('div', 'ch', 'Place')); A.filter(a => a.isle === I && (!K || a.kind === K)).forEach(a => { const b = make('button', 'c3b' + (areaSel === a ? ' on' : ''), '<span class="aic">' + aIcon(a.kind) + '</span>' + esc(a.name)); b.type = 'button'; b.setAttribute('data-area', allAreas().indexOf(a)); b.addEventListener('click', () => { lightArea(a); c3.querySelectorAll('.c3b.on').forEach(q => q.classList.remove('on')); b.classList.add('on'); foot.replaceWith(foot = goBar(a, doName, doIt)); }); c3.appendChild(b); });
+    cols.appendChild(c1); cols.appendChild(c2); cols.appendChild(c3); el.appendChild(cols);
+    let foot = goBar(areaSel && areaSel.isle === I ? areaSel : null, doName, doIt); el.appendChild(foot); return true;
+  }
   function renderAreas() {
     const el = $('#tab-areas'); el.innerHTML = ''; const A = allAreas(), rank = k => { const i = AKIND.findIndex(q => q[0] === k); return i < 0 ? 99 : i; }, kname = k => (AKIND.find(q => q[0] === k) || [k, k])[1];
-    isleBar(el);
-    const send = a => { pickPlace = { name: a.name, at: a.at, area: a.b.name }; liveView = 'do'; tab = 'live'; renderPanel(); }, show = shown();
+    const send = a => { pickPlace = { name: a.name, at: a.at, area: a.b.name }; liveView = 'do'; tab = 'live'; renderPanel(); };
+    if (areaBrowser(el, '\u26F5 Send a boat \u203a', send)) return;
+    isleBar(el); const show = shown();
     if (!show.length) el.appendChild(make('p', 'hint', 'Nothing of that type on that island.'));
     AISLE.forEach(i => { const L = show.filter(a => a.isle === i).sort((a, b) => rank(a.kind) - rank(b.kind)); if (!L.length) return; el.appendChild(make('h2', 'ah', isleChip(i, 1) + ' <span style="font-weight:400">' + L.length + '</span>')); const list = make('div', 'list');
       L.forEach(a => list.appendChild(areaRow(a, '\u26F5 Send a boat \u203a', send))); el.appendChild(list); });
