@@ -119,7 +119,7 @@
      map (Season with BEGIN, Schedule, Games). Closed, the map has a dock: Live, Items, Players. */
   let admin = false, nest = false, showBounds = false;
   const inRoom = () => !!(SEA && G && G.ISLAND_SET && !admin);
-  const TABS = { room: [['live', 'Run'], ['score', 'Score'], ['place', 'Items'], ['cast', 'Players'], ['talk', 'Talk'], ['areas', 'Move']], setup: [['cast', 'Season'], ['roster', 'Players']] };
+  const TABS = { room: [['cast', 'Tribes'], ['areas', 'Move'], ['place', 'Items'], ['talk', 'Talk'], ['live', 'Events']], setup: [['cast', 'Season'], ['roster', 'Players']] };
   function openMenu(on, to) { admin = !!on; tab = admin ? (to || 'cast') : (crew.season.begun ? 'live' : 'place'); if (armed) disarm(); document.body.classList.toggle('menu', admin && !!(SEA && G && G.ISLAND_SET)); renderPanel(); if (!admin) { resize(); } }
   const layers = { people: true, hidden: true, mats: true };
   const view = { s: 2, x: 0, y: 0 }; let fly = null, minS = 0.5;
@@ -885,63 +885,78 @@
       out.appendChild(rc);
       renderTalk(el, bigBtn); return;
     }
-    /* RUN AS FRAMES (Tom, 2026-12-03: "apply this column independent scrolling card system to all of the tabs ... one consistent
-       method"). What to run on the left, a frame each; what it does on the right, in a wide frame of its own. */
-    el.classList.add('colmode');
-    const cols = make('div', 'thirds runcols'), menu = make('div', 'c3'), out = make('div', 'c3 wide c3det');
-    const SECS = [['time', 'Timeline', '\uD83D\uDDD3\uFE0F']];   // cut scenes play by themselves with Cinematic; Record waits for the Tribal Council panel (Tom, 2026-12-03)
-    if (!SECS.some(q => q[0] === liveView)) liveView = 'time';
-    menu.appendChild(make('div', 'ch', 'Run'));
-    SECS.forEach(([k, n, ic]) => { const b = make('button', 'c3b' + (k === liveView ? ' on' : ''), '<span class="aic">' + ic + '</span>' + esc(n)); b.type = 'button'; b.setAttribute('data-live', k); b.addEventListener('click', () => { liveView = k; renderPanel(); }); menu.appendChild(b); });
-    out.appendChild(make('div', 'ch', (SECS.find(q => q[0] === liveView) || SECS[0])[1]));
-    if (liveView === 'time') renderToday(out);
-    else if (liveView === 'do') {
-    /* gather, by hand: the same thing the timeline does, whenever he wants it */
-    const gc = make('div', 'card');
-    if (!gath) {
-      if (trip && trip.phase === 'there') {                        // THE "AT" CARD: they are there, standing where they landed
-        gc.appendChild(make('p', '', '<b>' + esc(trip.who) + ' at ' + esc(trip.name) + '</b><br>Standing where they landed. Speak to them from Talk.'));
-        const r1 = bigBtn('\uD83D\uDEB6 Let them roam', '', tripRoam); r1.id = 'triproam'; gc.appendChild(r1);
-        const r2 = bigBtn('\u26F5 Send them home', 'quiet', tripHome); r2.id = 'triphome'; gc.appendChild(r2);
-      } else if (trip) {
-        gc.appendChild(make('p', '', '<b>' + esc(trip.who) + ' \u2192 ' + esc(trip.home ? 'their camp' : trip.name) + '</b><br>' + (trip.phase === 'called' ? 'Called. They are going to the boat.' : trip.phase === 'walk' ? 'Landed at ' + esc(trip.landing) + '. Walking up.' : 'On the boat.' + (trip.landing ? ' Landing at ' + esc(trip.landing) + '.' : ''))));
-      } else {
-      const anyArea = pickPlace && typeof pickPlace === 'object', areas = allAreas();
-      const b3 = make('div', liveView === 'both' ? 'boat3' : 'boatstack'); gc.appendChild(b3);          // Who, To where, How
-      b3.appendChild(make('div', 'field', '<span>Who</span>')).appendChild(segOf([['all', 'Everyone']].concat(S.tribes.map((t, i) => [i, t.name]), pickOne ? [['one', pickOne]] : []), () => pickOne ? 'one' : pickWho, v => { if (v !== 'one') { pickWho = v; pickOne = null; } }));
-      /* where: one button that says where, with its icon and its island's colour; it opens the list (wherePicker) */
-      const cur = anyArea ? areas.find(a => a.name === pickPlace.name && a.at.x === pickPlace.at.x && a.at.y === pickPlace.at.y) : null;
-      const wb = make('button', 'wherebtn', pickPlace === 'camp' ? '<span class="aic">\uD83C\uDFE0</span><span class="grow"><b>Their own camp</b><small>Each player goes home</small></span>' : cur ? '<span class="aic">' + aIcon(cur.kind) + '</span><span class="grow"><b>' + esc(cur.name) + '</b><small>' + esc(kName(cur.kind)) + '</small></span>' + isleChip(cur.isle, 1) : anyArea ? '<span class="grow"><b>' + esc(pickPlace.name) + '</b></span>' : '<span class="aic">' + (pickPlace ? '\uD83D\uDD25' : '\uD83C\uDFC6') + '</span><span class="grow"><b>' + esc(PLACES[pickPlace][1]) + '</b><small>Built for gathering</small></span>');
-      wb.type = 'button'; wb.id = 'tripto'; wb.appendChild(make('span', 's', 'Change \u203a')); if (cur) wb.style.borderLeft = '5px solid ' + isleCol(cur.isle);
-      wb.addEventListener('click', () => { wherePick = true; if (cur) areaSel = cur; renderChips(); renderPanel(); });
-      const wf = make('div', 'field', '<span>To where</span>'); wf.appendChild(wb); b3.appendChild(wf);
-      b3.appendChild(make('div', 'field', '<span>How</span>')).appendChild(segOf([[false, '🎥 Cinematic'], [true, '⚡ Snap']], () => snapMove, v => { snapMove = v; }));
-      gc.appendChild(make('p', 'hint', (snapMove ? 'Snap: they are just there, at its landing.' : 'Cinematic: the boat crosses your map; the player rides it to its landing.') + ' Or tap a \u26F5 tag on the map.'));
-      const gb = bigBtn('\u26F5 Send the boat', 'quiet', startTrip); gb.id = 'gather'; gc.appendChild(gb);
-      }
-    } else {
-      const words = { called: 'Called. They are going to the boat.', boat: 'On the boat.', walking: 'Walking to their marks.', locked: 'In place. They cannot move.', leaving: 'Walking back to the boat.', boatback: 'On the boat back to camp.' }[gath.phase];
-      gc.appendChild(make('p', '', '<b>' + esc(gath.who) + ' → ' + esc(gath.place[1]) + '</b><br>' + words));
-      if (gath.phase === 'locked') {
-        const r = make('div', 'row'), i = make('input'), b = make('button', 'btn small', 'Say'); i.type = 'text'; i.placeholder = 'Say something to them'; i.maxLength = 90; i.className = 'grow sayline'; i.id = 'sayline'; b.type = 'button'; b.id = 'saybtn'; r.style.marginTop = '10px';
-        const send = () => { const t = i.value.trim(); if (!t) return; hostCmd({ cmd: 'say', text: t }); said.push(t); if (said.length > 3) said.shift(); renderPanel(); };
-        b.addEventListener('click', send); i.addEventListener('keydown', e => { if (e.key === 'Enter') send(); }); r.appendChild(i); r.appendChild(b); gc.appendChild(r);
-        said.forEach(t => gc.appendChild(make('p', 'hint', '“' + esc(t) + '”')));
-        if (!run().wait) { const rb = bigBtn('Release', 'warn', releaseGather); rb.id = 'release'; gc.appendChild(rb); }
-      }
+    /* EVENTS (Tom, 2026-12-03: "I almost want the host to be the skilled player. Who understands the game, and who can run the game
+       like a game runner ... Like a Dungeon master"; the timeline was "getting a little too granular"). Not a script: the day's
+       events on the left; a few big stages for the one picked in the middle; the controls for that stage on the right.
+       Everything is at hand and nothing runs by itself. */
+    renderEvents(el);
+  }
+  let evSel = null, evStage = null;
+  const EVSTAGES = { challenge: [['in', 'Bring them in'], ['play', 'Play'], ['result', 'Result'], ['home', 'Send home']], tribal: [['in', 'Bring them in'], ['talk', 'Talk'], ['vote', 'Vote'], ['read', 'Read the votes'], ['home', 'Send home']], journey: [['in', 'Bring them in'], ['home', 'Send home']], swap: [['do', 'Swap the tribes']], mail: [['do', 'Tree mail']], other: [['do', 'Do it']] };
+  const evKind = k => CHALLENGE.includes(k) ? 'challenge' : k === 'tribal' || k === 'finaltc' ? 'tribal' : EVSTAGES[k] ? k : 'other';
+  function renderEvents(el) {
+    const S = crew.season, s = crew.schedule, r = run(); el.classList.add('colmode');
+    if (s && !dayOf(r.day)) r.day = 1;
+    const day = s ? dayOf(r.day) : null, NOW = [{ id: 'now-ch', t: null, kind: 'both', title: 'A challenge, now' }, { id: 'now-tc', t: null, kind: 'tribal', title: 'Tribal Council, now' }];
+    const all = (day ? day.events : []).concat(NOW), ev = all.find(e => e.id === evSel) || null, K = ev ? evKind(ev.kind) : null, ST = K ? EVSTAGES[K] : [];
+    if (ev && !ST.some(q => q[0] === evStage)) evStage = ST[0][0];
+    const cols = make('div', 'thirds evcols'), c1 = make('div', 'c3'), c2 = make('div', 'c3'), c3 = make('div', 'c3 wide c3det');
+    /* 1. the day: its events in order, then the ones you can call any time */
+    c1.appendChild(make('div', 'ch', s ? esc(SCH.dayName(s, r.day)).replace(/ · .*/, '') : 'Today'));
+    if (day) day.events.forEach(e => { const k = SCH.kind(e.kind), b = make('button', 'c3b evb' + (ev === e ? ' on' : ''), '<span class="et">' + esc(SCH.time12(e.t)) + '</span>' + esc(e.title || k.name)); b.type = 'button'; b.setAttribute('data-ev', e.id); b.addEventListener('click', () => { evSel = e.id; evStage = null; renderPanel(); }); c1.appendChild(b); });
+    if (day && !day.events.length) c1.appendChild(make('p', 'hint', 'Nothing planned today.'));
+    c1.appendChild(make('div', 'sub', 'Any time'));
+    NOW.forEach(e => { const b = make('button', 'c3b evb' + (ev === e ? ' on' : ''), esc(e.title)); b.type = 'button'; b.setAttribute('data-ev', e.id); b.addEventListener('click', () => { evSel = e.id; evStage = null; renderPanel(); }); c1.appendChild(b); });
+    /* 2. the stages of the one picked */
+    c2.appendChild(make('div', 'ch', ev ? 'Stages' : 'Stages'));
+    if (!ev) c2.appendChild(make('p', 'hint', 'Pick an event.'));
+    ST.forEach(([k, n], i) => { const b = make('button', 'c3b stb' + (k === evStage ? ' on' : ''), '<span class="sn">' + (i + 1) + '</span>' + esc(n)); b.type = 'button'; b.setAttribute('data-stage', k); b.addEventListener('click', () => { evStage = k; renderPanel(); }); c2.appendChild(b); });
+    /* 3. the controls for that stage */
+    const foot = make('div', ''), big = (label, cls, fn, id) => { const b = make('button', 'btn ' + (cls || ''), label); b.type = 'button'; if (id) b.id = id; b.addEventListener('click', fn); foot.appendChild(b); return b; };
+    const stName = ev ? (ST.find(q => q[0] === evStage) || [0, ''])[1] : 'Controls';
+    c3.appendChild(make('div', 'ch', esc(stName)));
+    const status = () => { if (gath) c3.appendChild(make('p', '', '<b>' + esc(gath.who) + ' → ' + esc(gath.place[1]) + '</b><br>' + ({ called: 'Called. Going to the boat.', boat: 'On the boat.', walking: 'Walking to their marks.', locked: 'In place.', leaving: 'Walking back to the boat.', boatback: 'On the boat back to camp.' }[gath.phase] || ''))); };
+    const sayLine = () => { const row = make('div', 'row'), i = make('input'), b = make('button', 'btn small', 'Say'); i.type = 'text'; i.placeholder = 'Say something to them'; i.maxLength = 90; i.className = 'grow sayline'; i.id = 'sayline'; b.type = 'button'; b.id = 'saybtn'; const send = () => { const t = i.value.trim(); if (!t) return; hostCmd({ cmd: 'say', text: t }); said.push(t); if (said.length > 3) said.shift(); renderPanel(); }; b.addEventListener('click', send); i.addEventListener('keydown', e => { if (e.key === 'Enter') send(); }); row.appendChild(i); row.appendChild(b); c3.appendChild(row); said.forEach(t => c3.appendChild(make('p', 'hint', '“' + esc(t) + '”'))); };
+    const quickSay = list => { const g = make('div', 'seg'); list.forEach(t => { const b = make('button', '', esc(t)); b.type = 'button'; b.addEventListener('click', () => { hostCmd({ cmd: 'say', text: t }); said.push(t); if (said.length > 3) said.shift(); renderPanel(); }); g.appendChild(b); }); c3.appendChild(g); };
+    const go = (step) => { const rr = run(); rr.wait = null; fire(step); };
+    if (!S || !S.begun) c3.appendChild(make('p', 'hint', 'Begin a season first.'));
+    else if (!ev) c3.appendChild(make('p', 'hint', 'Pick an event on the left, then a stage. Nothing runs by itself: you run it.'));
+    else if (evStage === 'in') {
+      status();
+      if (!gath) {
+        const f1 = make('div', 'field', '<span>Who</span>'); f1.appendChild(segOf([['all', 'Everyone']].concat(S.tribes.map((t, i) => [i, t.name])), () => pickWho, v => { pickWho = v; pickOne = null; })); c3.appendChild(f1);
+        const f2 = make('div', 'field', '<span>How</span>'); f2.appendChild(segOf([[false, '🎥 Cinematic'], [true, '⚡ Snap']], () => snapMove, v => { snapMove = v; })); c3.appendChild(f2);
+        c3.appendChild(make('p', 'hint', 'To ' + esc(PLACES[K === 'tribal' ? 1 : 0][1]) + '. They stand on their marks, tribe by tribe.'));
+        big('Bring them in', '', () => { pickPlace = K === 'tribal' ? 1 : 0; pickOne = null; startGather(); renderPanel(); }, 'evbring');
+      } else c3.appendChild(make('p', 'hint', gath.phase === 'locked' ? 'Everyone is on their mark. Next stage when you are ready.' : 'On their way.'));
+    } else if (evStage === 'play') {
+      status(); c3.appendChild(make('p', 'hint', 'The challenge itself plugs in later. Run it your way, and call it.'));
+      quickSay(['Survivors ready?', 'Go!', 'We have a winner!']); sayLine();
+    } else if (evStage === 'result') {
+      c3.appendChild(make('p', 'hint', 'Who won?'));
+      const g = make('div', 'seg'); S.tribes.forEach((t, i) => { const b = make('button', ev.won === t.name ? 'on' : '', esc(t.name)); b.type = 'button'; b.setAttribute('data-won', i); b.addEventListener('click', () => { ev.won = t.name; quiet(); hostCmd({ cmd: 'cut', title: t.name + ' WINS', sub: SCH.kind(ev.kind).name.toUpperCase() }); renderPanel(); }); g.appendChild(b); }); c3.appendChild(g);
+      if (ev.won) c3.appendChild(make('p', '', '<b>' + esc(ev.won) + '</b> won. Give a reward from Items if there is one.'));
+    } else if (evStage === 'talk') {
+      status(); if (!gath) c3.appendChild(make('p', 'hint', 'Bring them in first.'));
+      big('📞 Open the group call', 'quiet', () => { const to = gath ? gath.who : 'Everyone'; mock = mock.filter(m => !(m.kind === 'audio' && m.to === to)); mock.unshift({ kind: 'audio', name: 'Group call', to }); if (mock.length > 4) mock.pop(); renderPanel(); }, 'evcall');
+      sayLine();
+    } else if (evStage === 'vote') {
+      if (!gath || gath.phase !== 'locked') c3.appendChild(make('p', 'hint', 'Bring them in first: they vote from their marks.'));
+      else if (!tc) big('Open the vote', '', () => go(['Open the vote', 'vote']), 'evvote');
+      else { c3.appendChild(voteList()); if (tc.votes.length && !tc.order) big('Tally the votes', 'quiet', () => { go(['Tally', 'tally']); evStage = 'read'; renderPanel(); }, 'evtally'); }
+    } else if (evStage === 'read') {
+      if (!tc || !tc.votes.length) c3.appendChild(make('p', 'hint', 'Nobody has voted yet.'));
+      else { if (!tc.order) go(['Tally', 'tally']); if (tc.order) { if (run().wait !== 'read' && tc.read < tc.order.order.length) { run().wait = 'read'; } c3.appendChild(readOut()); if (tc.read >= tc.order.order.length) { c3.appendChild(resultLine()); big('🔥 The tribe has spoken', 'warn', () => { go(['Out', 'out']); renderPanel(); }, 'evout'); } } }
+    } else if (evStage === 'home') {
+      status(); if (gath && gath.phase === 'locked') big('⛵ Send them home', '', () => { releaseGather(); renderPanel(); }, 'release'); else if (!gath) c3.appendChild(make('p', 'hint', 'Everyone is home.'));
+    } else if (evStage === 'do') {
+      if (K === 'swap') { c3.appendChild(make('p', 'hint', 'Everyone is dealt into new tribes and goes to a new camp.')); big('Swap the tribes', 'warn', () => { reTribe(); renderPanel(); }, 'evswap'); }
+      else if (K === 'mail') { c3.appendChild(make('p', 'hint', 'Write tree mail from Talk (not built yet). This plays its title for everyone.')); big('📬 Tree mail is here', 'quiet', () => { hostCmd({ cmd: 'cut', title: 'TREE MAIL', sub: 'SOMETHING WAITS AT CAMP' }); }, 'evmail'); }
+      else c3.appendChild(make('p', 'hint', esc((EV.stepsOf(ev.kind)[0] || [])[2] || 'Run it your way.')));
     }
-      out.appendChild(gc);
-    } else if (liveView === 'cut') {
-    const cc = make('div', 'card'), cs = make('div', 'seg'); CUTS.forEach(c => { const b = make('button', '', c[0].charAt(0) + c[0].slice(1).toLowerCase()); b.type = 'button'; b.addEventListener('click', () => { hostCmd({ cmd: 'cut', title: c[0], sub: c[1] }); say('Playing for everyone: ' + c[0].toLowerCase() + '.'); }); cs.appendChild(b); }); cc.appendChild(cs); out.appendChild(cc);
-    } else {
-    const rc = make('div', 'card'); const secs = rec ? Math.round((Date.now() - rec.t0) / 1000) : 0;
-    const rb = bigBtn(rec ? '■ Stop  ' + Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0') : '● Record', rec ? 'warn' : 'quiet', recToggle); rb.style.marginTop = '0'; rb.id = 'rec'; rc.appendChild(rb);
-    if (clip && !rec) { const a = make('a', 'btn quiet small', 'Save the video (' + clip.secs + ' s)'); a.href = clip.url; a.download = 'survivor-clip.' + clip.ext; a.id = 'clip'; a.style.cssText = 'display:flex;align-items:center;justify-content:center;margin-top:10px;text-decoration:none'; rc.appendChild(a); }
-    rc.appendChild(make('p', 'hint', 'The player screen on this device. No sound.'));
-    out.appendChild(rc);
-    }
-    framed(menu, 'run:menu'); framed(out, 'run:' + liveView);
-    cols.appendChild(menu); cols.appendChild(out); el.appendChild(cols);
+    framed(c1, 'ev:day:' + r.day, { acts: s ? [['‹', () => { if (dayOf(r.day - 1)) { r.day--; evSel = null; renderPanel(); } }], ['›', () => { if (dayOf(r.day + 1)) { r.day++; evSel = null; renderPanel(); } }]] : [] });
+    framed(c2, 'ev:st:' + evSel); framed(c3, 'ev:c:' + evSel + ':' + evStage, { foot: foot.children.length ? foot : null });
+    cols.appendChild(c1); cols.appendChild(c2); cols.appendChild(c3); el.appendChild(cols);
   }
   /* TALK (Tom, 2026-12-02: "tree mail probably should be under the talk area"): everything the host says. */
   function renderTalk(el, bigBtn) {
@@ -1260,7 +1275,7 @@
     seaTags(farTags.filter(t => t.ax > -40 && t.ax < W + 40 && t.ay > -40 && t.ay < H + 40));
     if (!(tick % 120)) watchRacks();
     if (!(tick % 30)) { scoreTick(); if (tab === 'score' && !document.body.classList.contains('shut') && !(tick % 120) && !panelTouch) renderScore(); }   // fresh every 2 s, never under a finger
-    if (!(tick % 30)) { const pill = $('#live'), on = live(), you2 = person('YOU'); pill.className = 'pill' + (on ? ' on' : ''); pill.textContent = on ? 'Game live' : 'Game not started'; const dot = $('#dot'); dot.className = on ? 'on' : ''; dot.title = pill.textContent; if (((tab === 'cast' && inRoom()) || (tab === 'live' && (rec || (gath && !run().wait)))) && !(tick % 60) && !(document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName))) renderPanel(); }
+    if (!(tick % 30)) { const pill = $('#live'), on = live(), you2 = person('YOU'); pill.className = 'pill' + (on ? ' on' : ''); pill.textContent = on ? 'Game live' : 'Game not started'; const dot = $('#dot'); dot.className = on ? 'on' : ''; dot.title = pill.textContent; if (((tab === 'cast' && inRoom()) || (tab === 'live' && (rec || gath || trip))) && !(tick % 60) && !panelTouch && !(document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))) renderPanel(); }
   }
 
   /* the big island, like a phone map: the chart when you are far out, the real tiles as you come in close.
@@ -1316,7 +1331,7 @@
   }
   /* THE HOST'S TOOLS (Tom, 2026-12-02): on a phone the map is the work space and the tools are a row along the bottom. A tool
      slides its panel up; the same tool again, or the cross, puts it away. The gear is the full settings page. */
-  const TOOL_TAB = { run: 'live', score: 'score', items: 'place', players: 'cast', talk: 'talk', areas: 'areas' };
+  const TOOL_TAB = { run: 'live', events: 'live', tribes: 'cast', score: 'score', items: 'place', players: 'cast', talk: 'talk', areas: 'areas' };
   function paintTools() { const shut = document.body.classList.contains('shut');   // Tom, 2026-12-02: "settings button stays. map emoji is the corner only ... settings button highlights when active"
     document.querySelectorAll('#tools button').forEach(b => b.classList.toggle('on', b.getAttribute('data-tool') === 'gear' ? admin : (!shut && !admin && TOOL_TAB[b.getAttribute('data-tool')] === tab))); const q = TABS.room.find(o => o[0] === tab); $('#ptitle').textContent = q ? q[1] : ''; }
   $('#tools').addEventListener('click', e => {
@@ -1788,9 +1803,11 @@
     const el = $('#tab-cast'), S = crew.season; el.innerHTML = '';
     if (inRoom()) {                                             // the control room's Cast tab: everyone, by tribe, the tribes side by side (Tom, 2026-12-03: one card as three)
       el.classList.add('colmode'); const grid = make('div', 'tribes3'); grid.style.gridTemplateColumns = 'repeat(' + S.tribes.length + ', minmax(0, 1fr))'; el.appendChild(grid);
+      const src = scoreSources();                                 // TRIBES (Tom, 2026-12-03: Players and Score as one tool): a frame a tribe; its head holds the score
       S.tribes.forEach((tr, ti) => {
         const colEl = make('div', 'tcol'); grid.appendChild(colEl);
-        const h = make('h2', ''), camp = (SEA.CAMPS.find(c => c[0] === tr.camp) || [0, tr.camp])[1]; h.appendChild(dot(tr.color)); h.appendChild(document.createTextNode(' ' + tr.name + ' ')); h.appendChild(make('small', '', esc(camp))); h.style.cssText = 'display:flex;align-items:center;gap:4px;flex-wrap:wrap'; colEl.appendChild(h);
+        const mine = src.filter(q => q.tribe === tr), tot = mine.reduce((a, q) => a + q.v, 0), rate = mine.reduce((a, q) => a + q.rate, 0);
+        const h = make('h2', ''), camp = (SEA.CAMPS.find(c => c[0] === tr.camp) || [0, tr.camp])[1]; h.appendChild(dot(tr.color)); h.appendChild(document.createTextNode(' ' + tr.name + ' ')); h.appendChild(make('small', '', esc(camp))); h.appendChild(make('span', 'tscore', '<b>' + nice(tot) + '</b> <em>+' + rate + '/h</em>')); h.style.cssText = 'display:flex;align-items:center;gap:4px;flex-wrap:wrap'; colEl.appendChild(h);
         const list = make('div', 'list');
         people.filter(p => p.cast && p.cast.tribe === ti).forEach(p => {
           const row = make('button', 'item' + (sel && sel.who === p.who ? ' sel' : '')); row.type = 'button'; row.appendChild(face(p));
@@ -1800,7 +1817,13 @@
           row.addEventListener('click', () => { sel = { who: p.who }; follow = p.who; if (p.seen) { setMode(p.map === 'world' ? 'island' : 'camp'); flyTo(p.px + 8, p.py + 8, closeUp()); } if (sheetOn()) { setSheet(0); resize(); } renderChips(); renderPanel(); renderCard(); });   // the map jumps to them and stays on them until he drags or taps it
           list.appendChild(row);
         });
-        colEl.appendChild(list); framed(colEl, 'players:' + ti);
+        colEl.appendChild(list);
+        colEl.appendChild(make('div', 'sfh', 'Score'));
+        CATS3.forEach(([k, ic, word]) => { const m = mine.filter(q => q.cat === k), v = m.reduce((a, q) => a + q.v, 0), r = m.reduce((a, q) => a + q.rate, 0); colEl.appendChild(make('div', 'srow' + (k === 'sleep' ? ' off' : ''), '<span>' + ic + ' ' + word + '</span><b>' + (k === 'sleep' ? '\u2013' : nice(v)) + '</b><small>' + (k === 'sleep' ? 'not built' : '+' + r + '/h') + '</small>')); });
+        colEl.appendChild(make('div', 'sfh', 'As it comes'));
+        const f = scoreFeed.filter(e => e.tribe === tr.name).slice(0, 30); if (!f.length) colEl.appendChild(make('p', 'hint', 'Nothing yet.'));
+        f.forEach(e => { const ic = (CATS3.find(c => c[0] === e.cat) || [0, ''])[1], hm = new Date(e.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); colEl.appendChild(make('div', 'sf' + (e.note ? ' note' : ''), '<span class="w">' + ic + ' ' + esc(e.what) + '</span>' + (e.pts ? '<b>+' + e.pts + '</b>' : '') + '<small>' + hm + '</small>')); });
+        framed(colEl, 'players:' + ti);
       });
       return;
     }
