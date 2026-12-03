@@ -25,6 +25,8 @@
      start: what the MENU button says (it still sends 'start'; HTML, so a picture is fine); big: true makes it the large main button;
             tall: its height as a part of its width (a pill is 0.5); scale: how much bigger big is (1.7); cls: a class of the story's own, for its own look;
             y (upright) and ly (sideways): where its middle sits, as in DEFAULTS.
+     place: { portrait: { b: { y: 0.45 } }, landscape: { ... } }: a story's own default spots for any control, laid over
+            DEFAULTS one field at a time (a player who has arranged the buttons keeps their own).
      gear:  the gear button sends this key through G.input instead of arranging the controls. The story can still open the
             arranging with G.pad.arrange(true), from its own settings.
      extra: more pill buttons, each sending its key k through G.input like any other. x, y, s: its place upright, as in
@@ -72,6 +74,7 @@
   if (CON.start && CON.start.y != null) DEFAULTS.portrait.start = Object.assign({}, DEFAULTS.portrait.start, { y: CON.start.y });
   if (CON.start && CON.start.ly != null) DEFAULTS.landscape.start = Object.assign({}, DEFAULTS.landscape.start, { y: CON.start.ly });
   EXTRA.forEach(e => { DEFAULTS.portrait[e.k] = { x: e.x != null ? e.x : 0.2, y: e.y != null ? e.y : 0.07, s: e.s || 0.13 }; DEFAULTS.landscape[e.k] = { p: 'r', x: e.lx != null ? e.lx : 0.3, y: e.ly != null ? e.ly : 0.058, s: e.ls || 0.25 }; });
+  if (CON.place) ['portrait', 'landscape'].forEach(m => { const o = CON.place[m] || {}; Object.keys(o).forEach(k => { if (DEFAULTS[m][k]) DEFAULTS[m][k] = Object.assign({}, DEFAULTS[m][k], o[k]); }); });
   const WELL = { dpad: 1.06, a: 1.22, b: 1.22, a2: 1.22, b2: 1.22 };       // how much bigger than its control a well is
   const clone = o => JSON.parse(JSON.stringify(o));
   let layouts = clone(DEFAULTS);
