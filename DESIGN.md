@@ -88,6 +88,8 @@ write a link or a short pointer instead.
 | Button names in text (`{A}`, `{B}`, `{MENU}`, `{MOVE}`; `{A2}`, `{B2}` for a story with the two extra buttons) | `src/core.js` (`G.btn`) | `README.md` |
 | The phone controls: D-pad, A, B, MENU, and A2 and B2 for a story that asks for them | `src/pad.js` (its top comment) | the decision log, 2026-11-29 on |
 | Walk and run speed, Hold B to run | `src/engine_world.js` (`WALK`, `G.PACE_UNITS`) | "Walking and running" |
+| What each button does in the world (a story's controls: tap, hold, let go) | `src/engine_world.js` ("CONTROLS") | "Buttons: a story's controls and the player's swaps" |
+| A player's swapped buttons (SWAP in the arrange bar) | `src/core.js` ("SWAPPED BUTTONS"), the bar in `src/pad.js` | "Buttons: a story's controls and the player's swaps" |
 | The two views, top-down and iso | `src/engine_draw.js` ("THE ISO VIEW") | "Two views: top-down and iso" |
 | Things: holding, wearing, containers, blocking, breaking | `src/things.js` | "Things: one place each" |
 | How we draw (the art rules) | `ART.md` | "Two views: top-down and iso" links to it |
@@ -139,6 +141,23 @@ Defined once, in `src/engine_world.js` (`WALK` and `G.PACE_UNITS`); everything e
 - Change `WALK` and stroll and run follow. Everyone moves at these paces: the hero, other people, and the Dev Room's remote sprites.
 - **Eight ways is a switch a story turns on** (`G.story.diagonal = true`; Survivor: Test Island and Noah's Ark have it on). Two arrow keys together, or the touch stick at 45 degrees, walk corner to corner. It is still tile by tile, so doors, scenes and things to find work as before. A slanted step is 1.4 tiles long and takes 1.4 times as many frames (14 at a walk, 7 at a run), so the pace over the ground is the same in every direction. The hero never cuts a corner (both tiles beside the way must be clear). Pushed on a slant at a plain barrier (a wall, the sea) he slides along it at once. Pushed on a slant at something he can **use**, he stops, facing it, and walks on past only if the push is kept up for about a quarter of a second: a story says what can be used with `G.story.interactiveAt(x, y)`, and it must answer by the kind of thing, never by what is hidden in it (only Survivor has the hook). A second key that lands up to two frames late still makes the first step a slant. Click or tap to travel takes slants too. Sprites still face four ways; on a slant the hero faces the **side** he is going to (left or right), and shows his front or his back only going straight down or straight up. On the touch stick the four straight ways are wider slices (60 degrees) than the four slants (30), so a thumb a little off straight still walks straight. A story without the switch plays exactly as before.
 - **Angled ground** is a shared helper, `G.angleTile(a, b, corner, edge)` in `src/gfx.js`: a tile cut corner to corner, half ground `a` and half ground `b`. It is built from the two tiles as they look, so hand-drawn tiles carry over. The story decides whether such a tile blocks the way. Any story may use it (Survivor does, for trails, the shore and the edge of the jungle).
+
+## Buttons: a story's controls and the player's swaps (Tom, 2026-12-02; Tyler agreed, as long as his stories are safe)
+
+Two separate layers, each defined once (see "Single sources of truth").
+
+- **A story's controls** say what each button does out in the world. A story that says nothing gets the old buttons exactly:
+  A uses, B held runs, MENU opens the menu. A story gives `G.story.controls` and only the buttons it names change. For each
+  button: `tap` (a word for an engine job, `'use'` or `'menu'`, or the story's own function), `hold` (`'run'`, or a
+  function called once the press has lasted 200 ms), `letgo` (a function, when a hold ends). A button with only a tap acts
+  the moment it goes down. A button with a tap and a hold waits to see which it was. A tap on a button that also runs does not
+  count if the hero walked while it was down. Menus, talk and lists are not part of this: A is yes and B is back there.
+  `G.controls.state(button)` tells a story whether a button is down and whether it has become a hold (for pictures).
+- **The player's swaps**: in the arrange bar (the gear by the console), **SWAP** then two buttons: they trade jobs, on this
+  device, for this page. Only A, B, A2 and B2 can be swapped. A swapped cap shows its new job small under its letter.
+  RESET puts them back. The swap happens the moment a button goes down, so the world, menus, dialogs and every story only
+  see the button the player meant, and `{A}` in text names whichever cap now does A.
+- Tyler's stories give no controls and nobody has swapped anything, so they play exactly as before.
 
 ## Two views: top-down and iso
 
@@ -524,3 +543,4 @@ Start of every session: pull `main`, then read this file.
 - 2026-12-01: **Power LED** (Tyler): every story page's console has a small red LED set into the case above the display, at its left end (`#gk-led` in `src/pad.js`): steady, lit, shaded like the A/B buttons and D-pad (highlight up-left, dark lip, soft shadow). The story menu page has no console, so no LED. The Dev Room's connection light stays a Dev Room only thing (white-edged square at the display's right end). `html.gk-led-off` dims it if a page ever needs that.
 - 2026-12-01: Fishing draft added (`src/fishing.js`): two styles, WAIT (press A when the lure dips) and TUG (hold A to keep a bar on the fish), switchable from the bag. Dev Room yard pond widened to an oval 5 by 3 tiles. Pocket items in the bag may now have a `use` function.
 - 2026-12-02: **Survivor is one open world** (Tom: "open world all in"). Its four hand-drawn rooms and the old test island are removed (`stories/survivor/island_chart.js` and `tools/survivor_chart.js` deleted) and kept on the branch `archive/survivor-hand-drawn-rooms`. Survivor's `G.buildMaps()` now returns no maps, so the Dev Room's Map Table lists none for it. No engine change. Details: `stories/survivor/DESIGN.md`, "Open world, all in".
+- 2026-12-02: **Buttons: a story's controls, and the player's swaps** (Tom: "can we add remapping to the core engine?"; Tyler, by text to Tom: fine as long as his stuff is safe). Built: the control map that was "planned next" on 2026-12-01 (`src/engine_world.js`, CONTROLS; default is the old A / B / MENU exactly), and a SWAP button in the arrange bar (`src/core.js`, `src/pad.js`). See "Buttons: a story's controls and the player's swaps". Survivor is the first story to give controls (A hit, A2 stretch out and grab or set down, B tap kick / hold run, B2 hold crouch; its own `DESIGN.md`). Checked on Noah, Chili, Dawn Treader, Mockingbird, Squirrel, Wimpy and the Dev Room against `main`: same walk, run, menu and A, no new errors.

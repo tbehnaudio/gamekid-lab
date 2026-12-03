@@ -164,7 +164,8 @@
     '#gk-bar span{padding:0 4px;font-weight:normal;font-size:11px}',
     '#gk-pad.edit #gk-bar{display:flex}',
     '#gk-pad.edit .gk-c{outline:2px dashed #2b2b33;outline-offset:3px}',
-    '#gk-pad.edit .gk-c.sel{outline:3px solid #d6453d}'
+    '#gk-pad.edit .gk-c.sel{outline:3px solid #d6453d}',
+    '#gk-pad.edit .gk-c.pick{outline:3px dashed #e8a020}', '.gk-btn sub{position:absolute;left:0;right:0;bottom:12%;font-size:9px;line-height:1;opacity:.85;text-align:center;pointer-events:none}'
   ].join('\n');
   document.head.appendChild(css);
 
@@ -181,7 +182,7 @@
     (FOUR ? '<div class="gk-c gk-btn gk-round" data-k="b2">B2</div><div class="gk-c gk-btn gk-round" data-k="a2">A2</div>' : '') +
     '<div class="gk-c gk-btn gk-pill" data-k="start">MENU</div>' +
     '<div id="gk-gear" title="Arrange the controls">&#9881;</div>' +
-    '<div id="gk-bar"><span>Drag to move</span><b data-do="smaller">&minus;</b><b data-do="bigger">+</b><b data-do="pos">POS</b><b data-do="top">TOP</b><b data-do="case">CASE</b><b data-do="reset">RESET</b><b data-do="done">DONE</b></div>';
+    '<div id="gk-bar"><span>Drag to move</span><b data-do="smaller">&minus;</b><b data-do="bigger">+</b><b data-do="pos">POS</b><b data-do="top">TOP</b><b data-do="case">CASE</b><b data-do="swap">SWAP</b><b data-do="reset">RESET</b><b data-do="done">DONE</b></div>';
   document.body.appendChild(pad);
   const ctl = {}; pad.querySelectorAll('[data-k]').forEach(el => { ctl[el.getAttribute('data-k')] = el; });
   /* the case: 'lime' (solid) or 'clear' (see-through purple). The player picks it with CASE in the arrange bar; it is kept on the device. */
@@ -461,9 +462,26 @@
 
   /* ---------- arranging the controls ---------- */
   function save() { try { localStorage.setItem(KEY, JSON.stringify(layouts)); } catch (e) { /* storage off: the layout lasts until the page closes */ } }
+  /* SWAP (Tom, 2026-12-02): in the arrange bar, tap SWAP, then two buttons: they trade jobs. Kept on this device for this page
+     (src/core.js, SWAPPED BUTTONS). A swapped cap shows small, under its own letter, the job it now does. RESET puts them back. */
+  const SWAPPABLE = ['a', 'b', 'a2', 'b2'].filter(k => ctl[k]);
+  let swapping = null;                                   // null, or [] then [first] while picking two buttons
+  function showSwaps() {
+    const m = G.input.swaps ? G.input.swaps() : {};
+    SWAPPABLE.forEach(k => { const el = ctl[k]; let sub = el.querySelector('sub'); const to = m[k];
+      if (to) { if (!sub) { sub = document.createElement('sub'); el.appendChild(sub); } sub.textContent = '= ' + to.toUpperCase(); } else if (sub) sub.remove(); });
+    const b = document.querySelector('#gk-bar [data-do=swap]'); if (b) b.textContent = swapping ? (swapping.length ? 'NOW THE OTHER' : 'TAP A BUTTON') : 'SWAP';
+    SWAPPABLE.forEach(k => ctl[k].classList.toggle('pick', !!(swapping && swapping[0] === k)));
+  }
+  function swapTap(k) {
+    if (SWAPPABLE.indexOf(k) < 0) return;
+    if (!swapping.length) { swapping = [k]; showSwaps(); return; }
+    if (swapping[0] !== k && G.input.swapTwo) G.input.swapTwo(swapping[0], k);
+    swapping = null; tick && tick(12); showSwaps();
+  }
   function select(k) { selected = k; Object.keys(ctl).forEach(q => ctl[q].classList.toggle('sel', q === k)); }
   function setEditing(on) {
-    editing = on; pad.classList.toggle('edit', on);
+    editing = on; pad.classList.toggle('edit', on); if (!on) { swapping = null; showSwaps(); }
     if (on) select('a'); else { select(null); save(); }
     if (G.input.clear) G.input.clear();
   }
@@ -472,6 +490,7 @@
     const el = ctl[k]; let drag = null;
     el.addEventListener('pointerdown', e => {
       if (!editing) return;
+      if (swapping) { e.preventDefault(); swapTap(k); return; }
       e.preventDefault(); select(k);
       try { el.setPointerCapture(e.pointerId); } catch (x) { /* fine */ }
       settle(mode(), k);
@@ -495,12 +514,14 @@
     if (act === 'top') { topGap = TOPS[(TOPS.indexOf(topGap) + 1) % TOPS.length]; try { localStorage.setItem(TOP_KEY, String(topGap)); } catch (e) { /* fine */ } e.target.textContent = 'TOP: ' + topGap; layout(); return; }
     if (act === 'pos') { toolsPos = POSES[(POSES.indexOf(toolsPos) + 1) % POSES.length]; try { localStorage.setItem(POS_KEY, toolsPos); } catch (e) { /* fine */ } e.target.textContent = 'POS: ' + toolsPos.toUpperCase(); layout(); return; }
     if (act === 'case') return setCase(CASES[(CASES.indexOf(caseNow) + 1) % CASES.length]);
-    if (act === 'reset') layouts[m] = clone(DEFAULTS[m]);
+    if (act === 'swap') { swapping = swapping ? null : []; return showSwaps(); }
+    if (act === 'reset') { layouts[m] = clone(DEFAULTS[m]); swapping = null; if (G.input.setSwaps) G.input.setSwaps({}); showSwaps(); }
     else if (selected) { const p = layouts[m][selected]; p.s = Math.max(0.08, Math.min(1, p.s * (act === 'bigger' ? 1.1 : 1 / 1.1))); }
     layout();
   });
 
   document.querySelector('#gk-bar [data-do=pos]').textContent = 'POS: ' + toolsPos.toUpperCase();
   document.querySelector('#gk-bar [data-do=top]').textContent = 'TOP: ' + topGap;
-  G.pad = { layouts: () => clone(layouts), editing: () => editing, layout, setCase, caseNow: () => caseNow };
+  showSwaps();
+  G.pad = { layouts: () => clone(layouts), swapTap: k => { if (!swapping) swapping = []; swapTap(k); }, editing: () => editing, layout, setCase, caseNow: () => caseNow };
 })();

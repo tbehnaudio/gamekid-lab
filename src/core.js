@@ -164,7 +164,7 @@
      was used last, so it is right on a laptop with a touch screen too. G.btn('a') gives one name.
      {A2} and {B2} name the two extra buttons of a story that has them (src/pad.js): A2 and B2 on a touch screen, Q and E on a keyboard. */
   const BTN = { touch: { A: 'A', B: 'B', A2: 'A2', B2: 'B2', MENU: 'MENU', MOVE: 'STICK' }, keys: { A: 'Z', B: 'X', A2: 'Q', B2: 'E', MENU: 'ESC', MOVE: 'ARROWS' } };
-  G.btn = name => { const m = BTN[G.input && G.input.mode ? G.input.mode() : 'keys']; return m[String(name).toUpperCase()] || String(name); };
+  G.btn = name => { const m = BTN[G.input && G.input.mode ? G.input.mode() : 'keys'], n = String(name).toUpperCase(), cap = (G.input && G.input.capFor && /^(A|B|A2|B2)$/.test(n)) ? G.input.capFor(n).toUpperCase() : n; return m[cap] || String(name); };
   G.sanitize = function (s) {
     s = String(s);
     if (s.indexOf('{') >= 0) s = s.replace(/\{(A2|B2|A|B|MENU|MOVE)\}/g, (m, k) => G.btn(k));
@@ -273,11 +273,20 @@
       escape: 'start', m: 'start', tab: 'start'
     };
     const DIRS = ['up', 'down', 'left', 'right'];
+    /* SWAPPED BUTTONS (Tom, 2026-12-02: "can we add remapping to the core engine?"). A player may swap what two of the
+       buttons A, B, A2, B2 do, on this device, for this page (the arrange bar's SWAP, src/pad.js). The swap happens here,
+       the moment a button goes down, so everything after (the world, menus, dialogs, stories) only ever sees the button
+       the player MEANT. Nothing is swapped unless the player asks: with no swap, every press is exactly as before.
+       Text names follow it too: {A} names whichever cap now does A (G.btn, below). */
+    const SWAPS = ['a', 'b', 'a2', 'b2'], SWAP_KEY = 'gamekid-lab-swap-' + ((typeof location !== 'undefined' && location.pathname.split('/').pop()) || 'page');
+    let swap = {}; try { swap = JSON.parse(localStorage.getItem(SWAP_KEY) || '{}') || {}; } catch (e) { swap = {}; }
+    const meant = btn => (SWAPS.indexOf(btn) >= 0 && SWAPS.indexOf(swap[btn]) >= 0) ? swap[btn] : btn;
     const down = new Map();
     let queue = [];
     let mode = (window.matchMedia && matchMedia('(pointer: coarse)').matches) ? 'touch' : 'keys';   // how this person is playing
     function press(src, btn) {
       mode = src.charAt(0) === 'k' ? 'keys' : 'touch';
+      btn = meant(btn);
       if (down.has(src)) return;
       down.set(src, btn);
       queue.push(btn); if (queue.length > 10) queue.shift();
@@ -298,6 +307,16 @@
     return {
       press, release,
       mode() { return mode; },
+      swaps() { return Object.assign({}, swap); },                                  // { physical: meant } for the swapped ones only
+      setSwaps(m) {                                                                  // a full new set; anything that is not a clean swap is dropped
+        const out = {}; Object.keys(m || {}).forEach(k => { const v = m[k]; if (SWAPS.indexOf(k) >= 0 && SWAPS.indexOf(v) >= 0 && k !== v) out[k] = v; });
+        const keys = Object.keys(out).sort().join(), vals = Object.keys(out).map(k => out[k]).sort().join(); if (keys !== vals) return false;   // each cap does one job, and every job has a cap
+        swap = out; down.clear(); queue = [];
+        try { if (Object.keys(swap).length) localStorage.setItem(SWAP_KEY, JSON.stringify(swap)); else localStorage.removeItem(SWAP_KEY); } catch (e) { /* kept for this visit */ }
+        return true;
+      },
+      capFor(b) { b = String(b).toLowerCase(); const k = SWAPS.find(p => meant(p) === b); return k || b; },   // which cap now does b
+      swapTwo(x, y) { const s2 = {}; SWAPS.forEach(p => { s2[p] = meant(p); }); const t = s2[x]; s2[x] = s2[y]; s2[y] = t; const out = {}; SWAPS.forEach(p => { if (s2[p] !== p) out[p] = s2[p]; }); return this.setSwaps(out); },
       held(b) { for (const v of down.values()) if (v === b) return true; return false; },
       heldDir() { let d = null; for (const v of down.values()) if (DIRS.includes(v)) d = v; return d; },
       heldDirs() { const l = []; for (const v of down.values()) if (DIRS.includes(v) && !l.includes(v)) l.push(v); return l; },   // every direction held, oldest first (for stories that walk eight ways)

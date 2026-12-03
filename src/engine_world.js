@@ -123,7 +123,7 @@
     const w = warpAt(nx, ny);
     if (w && w.requires && !w.requires(F())) { G.runScript(() => G.say(w.deny ? w.deny() : 'Not yet.')); return; }
     P.mx = dx; P.my = dy; P.prog = 0; P.moving = true; G.mv.steps++;
-    P.speed = G.input.held('b') ? 3 : (G.input.speed || 2);   // hold B to run; a touch stick pushed gently asks for a stroll (see pad.js)
+    P.speed = G.controls.doing('run') ? 3 : (G.input.speed || 2);   // hold B to run (or whichever button the story's controls say runs); a touch stick pushed gently asks for a stroll (see pad.js)
   }
 
   /* Eight-way stories. Two keys are never pressed in the very same instant: if the second one arrives just after a
@@ -182,6 +182,59 @@
      end of the current tile and never drifts further. */
   const TURN_FRAMES = 6, RUN_FRAMES = 10;
   G.mv = { dir: null, t: 0, steps: 0, chain: false, need: 0 };
+  /* CONTROLS (Tom, 2026-12-02: "can we add remapping to the core engine?"; Tyler: fine, as long as his stories are safe).
+     What each button does out in the world, as a table a story may give (G.story.controls). Every story that gives none gets
+     exactly the old buttons: A uses, B held runs, MENU opens the menu. A story's table is laid over that one, a button at a
+     time (null takes a button's job away). For each button:
+       tap:   what a press does. A word for one of the engine's own jobs ('use', 'menu'), or a function of the story's.
+       hold:  'run' (run while it is held), or a function, called once when the press has lasted HOLD_MS.
+       letgo: a function, called when a hold ends.
+     A button with only a tap acts the moment it goes down (as A always has). A button with a tap AND a hold waits: let go
+     before HOLD_MS and it was a tap; keep it down and it is a hold. A tap on a button that also runs does not count if the
+     hero walked while it was down (he was running, not tapping). Menus, talk and every list keep A as yes and B as back:
+     this table is only the world. Which cap sends which button is the player's own choice (src/core.js, SWAPPED BUTTONS). */
+  const HOLD_MS = 200, BASE = { a: { tap: 'use' }, b: { hold: 'run' }, start: { tap: 'menu' } };
+  let ctlFrom = null, ctlMade = null;
+  function ctl() {
+    const s = G.story && G.story.controls; if (s === ctlFrom && ctlMade) return ctlMade;
+    ctlFrom = s; ctlMade = Object.assign({}, BASE); if (s) Object.keys(s).forEach(k => { if (s[k]) ctlMade[k] = s[k]; else delete ctlMade[k]; });
+    return ctlMade;
+  }
+  const twoWay = k => { const c = ctl()[k]; return !!(c && c.tap && (c.hold || c.letgo)); };
+  const pressOnly = () => Object.keys(ctl()).filter(k => ctl()[k].tap && !twoWay(k));
+  function doJob(job) {
+    if (job === 'use') G.runScript(interact);
+    else if (job === 'menu') G.runScript(G.openMenu);
+    else if (typeof job === 'function') job();
+  }
+  const pressed = {}; let lastFrame = -9, msNow = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+  function gestures() {                                  // true when a job was started this frame (so the world waits)
+    const C = ctl(), P = G.player;
+    if (G.tick - lastFrame > 2) Object.keys(pressed).forEach(k => { pressed[k] = { stale: true }; });   // a scene just ended: nothing half-pressed carries over
+    lastFrame = G.tick;
+    let fired = false;
+    Object.keys(C).forEach(k => {
+      const c = C[k]; if (!c || !(c.hold || c.letgo)) return;
+      const on = G.input.held(k), st = pressed[k];
+      if (on && !st) pressed[k] = { t0: msNow(), long: false, moved: !!(P && P.moving) };
+      else if (on && st && st.stale) return;
+      else if (on && st) { if (P && P.moving) st.moved = true; if (!st.long && msNow() - st.t0 >= HOLD_MS) { st.long = true; if (typeof c.hold === 'function') { c.hold(); fired = true; } } }
+      else if (!on && st) { delete pressed[k];
+        if (st.stale) return;
+        if (st.long) { if (typeof c.letgo === 'function') { c.letgo(); fired = true; } }
+        else if (c.tap && !(c.hold === 'run' && st.moved)) { if (G.run) G.run = null; doJob(c.tap); fired = true; } }
+    });
+    if (fired) G.input.keepOnly([]);
+    return fired && !!G.busy;
+  }
+  G.controls = {
+    HOLD_MS,
+    table: () => Object.assign({}, ctl()),
+    do: job => doJob(job),                               // a story's own job can hand on to one of the engine's ('use', 'menu')
+    doing: job => { const C = ctl(); return Object.keys(C).some(k => C[k] && C[k].hold === job && G.input.held(k)); },   // is a button with this hold job down?
+    state: k => { const st = pressed[k]; return st && !st.stale ? { down: true, long: st.long, since: st.t0 } : { down: false, long: false }; }
+  };
+
   function updateWorld() {
     const P = G.player, mv = G.mv;
     let d = G.input.heldDir(), also = null;
@@ -200,11 +253,12 @@
     const chained = mv.chain; if (!P.moving) mv.chain = false;
     if (d !== mv.dir) { mv.dir = d; mv.t = 0; mv.steps = 0; mv.need = 0; if (d && !P.moving && d !== P.dir && !chained) { P.dir = d; mv.need = TURN_FRAMES; } }
     else if (d) mv.t++;
-    if (P.moving) { if (also && !G.run && !P.scripted) bend(d, also); G.input.keepOnly(['a', 'start']); return; }
+    if (gestures()) return;                              // a button the story gave a tap AND a hold: settled by how long it is held (CONTROLS, below)
+    if (P.moving) { if (also && !G.run && !P.scripted) bend(d, also); G.input.keepOnly(pressOnly()); return; }
     const b = G.input.pop();
     if (b && G.run) G.run = null;                        // so does any button
-    if (b === 'start') { G.runScript(G.openMenu); return; }
-    if (b === 'a') { G.runScript(interact); return; }
+    const job = b && ctl()[b] && !twoWay(b) ? ctl()[b].tap : null;
+    if (job) { doJob(job); return; }
     if (G.run) { runStep(); return; }
     if (!d) return;
     if (d !== P.dir) { P.dir = d; if (!chained) { mv.need = Math.max(mv.need, TURN_FRAMES); } }
