@@ -1184,11 +1184,15 @@
   /* ALL fits the islands, not the whole sea round them (Tom, 2026-12-03: "a touch too zoomed out") */
   /* ...and every bit of land, the smallest islet too (Tom: "a little tiny island ... has to stay in view"), in the part of the map the
      panel leaves showing (Tom: with the panel up "it barely just doesn't fit") */
-  let landBox = null;
+  let landBox = null; const NOT_FILMED = ['MALOLO'];
   function allLand() {
     if (landBox) return landBox; const CH = G && G.islandChart, S = G && G.islandScale; if (!CH || !S) return null;
     const k = S.across / CH[0].length, sea = '~ulw'; let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
-    CH.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (!sea.includes(row[i])) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; } });
+    /* ...but only the islands the show films on (Tom, 2026-12-03: "default make the map stay zoomed in on only the cluster that's
+       relevant for filming"). Malolo, the jury's island, is left out of the fit: search or pan to see it. */
+    const off = ((G.ISLAND_SET && G.ISLAND_SET.isles) || []).filter(q => NOT_FILMED.includes(q.name)).map(q => q.box);
+    const out = (i, j) => off.some(b => (i + 0.5) * k >= b[0] - 60 && (i + 0.5) * k <= b[2] + 60 && (j + 0.5) * k >= b[1] - 60 && (j + 0.5) * k <= b[3] + 60);
+    CH.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (!sea.includes(row[i]) && !out(i, j)) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; } });
     return (landBox = x1 < 0 ? null : [x0 * k, y0 * k, (x1 + 1) * k, (y1 + 1) * k]);
   }
   const fitAll = now => { const b = allLand(); if (!b) return flyTo(mapW() / 2, mapH() / 2, minS / 0.9 * 0.96, now); fitSeen(b, Math.max(48, Math.round(Math.max(b[2] - b[0], b[3] - b[1]) * 0.05)), now); };   // a little sea all round, so nothing (the Sandbank) sits on the edge
