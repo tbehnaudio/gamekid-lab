@@ -228,7 +228,7 @@
   function bootBody(then) {                                      // start the host's own copy of the game, and get it past its title screen
     if (bodyUp) return then(); if (bodyWait) { bodyWait.push(then); return; } bodyWait = [then]; say('Stepping into the game...');
     const f = document.createElement('iframe'); f.id = 'hostgame'; f.title = 'The host, in the game'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
-    f.src = 'survivor.html?host=1' + (window.GK_BUILD ? '&b=' + window.GK_BUILD : ''); document.body.appendChild(f);
+    f.src = 'survivor.html?host=1' + (window.GK_BUILD ? '&b=' + window.GK_BUILD : ''); ($('#gamewrap') || document.body).appendChild(f);   // in the game's place, out of sight until the Player side shows it
     let n = 0; const t = setInterval(() => {
       try { HG = f.contentWindow.G || null; } catch (e) { HG = null; }
       if (++n > 400) { clearInterval(t); bodyWait = null; return say('The host could not step into the game. Try Roam again.'); }
@@ -286,7 +286,7 @@
   function driveBody() {                                        // every tick: steer the real hero toward where the host points, and pass on what the game says
     if (!HG || !bodyUp) return;
     if (steerPend && !steer && pts.size === 1 && performance.now() - steerPend.t > 170) steer = spotOf(steerPend.x, steerPend.y);   // held still long enough: steer
-    const con = $('#hostcon'), ask = !bodyFree();
+    const con = $('#hostcon'), ask = !bodyFree() && !(hostSeat() && $('main').getAttribute('data-show') !== 'crew');
     if (con.hidden !== !ask) { con.hidden = !ask; if (ask) { hush(); roamTo = steer = null; } }
     if (ask) { const c = $('#hostscreen'), x = c.getContext('2d'); x.imageSmoothingEnabled = false; try { x.drawImage(HG.cv, 0, 0, c.width, c.height); } catch (e) { /* not ready */ } return; }
     const t = HG.toastUI && HG.toastUI.t > 0 ? HG.toastUI.text : ''; if (t && t !== lastSay) say(t.charAt(0) + t.slice(1).toLowerCase()); lastSay = t;
@@ -1325,11 +1325,26 @@
 
   /* ---------------- one page, two sides: show both, or only the game, or only the crew view ---------------- */
   const narrow = () => matchMedia('(max-width: 760px), (max-height: 520px)').matches;   // a phone, either way up
+  /* THE PLAYER SIDE IS THE HOST HIMSELF (Tom, 2026-12-03: "the player toggle goes to the console, and it's the host's same character
+     ... almost like the host comes down from his ivory tower and looks at the game as a player ... he would be able to actually
+     shake the thing out of the tree and find it as the host"). The Player side shows the host's own body: the same one Roam moves
+     on the map, in the same world. The first time, he steps down where the map is looking. A castaway's screen is only a test
+     seat now, picked in the name box (it stands in for a player's own device). */
+  let seat = 'host'; try { seat = localStorage.getItem('survivor-seat') || 'host'; } catch (e) { /* fine */ }
+  const hostSeat = () => seat === 'host';
+  function stepDown() {                                          // the host's body, on the Player side
+    $('main').classList.add('hostseat');
+    bootBody(() => {
+      if (!roamer) { const c = spotOf(W / 2, H / 2), at = c && nearest(c.x, c.y, walkable, 200); if (at) roamDrop(at.x, at.y); }
+      $('main').classList.add('bodyready'); const f = $('#hostgame'); if (f && $('main').getAttribute('data-show') !== 'crew') try { f.contentWindow.focus(); } catch (e) { /* fine */ }
+    });
+  }
   function show(what) {
     if (what === 'both' && narrow()) what = 'crew';              // a phone shows one side at a time: the host's map first
     $('main').setAttribute('data-show', what);
     document.querySelectorAll('#show button, #bar button').forEach(b => b.classList.toggle('on', b.getAttribute('data-show') === what));
-    if (what !== 'crew') { try { $('#game').contentWindow.focus(); } catch (e) { /* fine */ } }
+    $('main').classList.toggle('hostseat', hostSeat());
+    if (what !== 'crew') { if (hostSeat()) stepDown(); else try { $('#game').contentWindow.focus(); } catch (e) { /* fine */ } }
   }
   [$('#show'), $('#bar')].forEach(n => n.addEventListener('click', e => { const w = e.target.getAttribute('data-show'); if (w) show(w); }));
   /* held upright, the panel is a sheet over the map: drag the grip, or tap it, for small, half or tall */
@@ -1822,7 +1837,8 @@
   function endSeason() { const S = crew.season; clearMoves(); S.begun = false; S.me = null; ending = false; admin = true; tab = 'cast'; sendJoin(); setupPeople(); fillMe(); sel = null; follow = null; save(); say('The season is over. Set up the next one.'); }
   function fillMe() {                                            // the Player side: which cast member the game on this page is
     const m = $('#me'); if (!m) return; const S = crew.season; m.hidden = !S.begun; m.innerHTML = '';
-    S.cast.forEach(c => { const o = make('option'); o.value = c.id; o.textContent = c.name + ' \u00b7 ' + S.tribes[c.tribe].name; m.appendChild(o); }); m.value = S.me || '';
+    { const o = make('option'); o.value = 'host'; o.textContent = 'HOST (you)'; m.appendChild(o); m.hidden = false; }
+    S.cast.forEach(c => { const o = make('option'); o.value = c.id; o.textContent = 'Test: ' + c.name + ' \u00b7 ' + S.tribes[c.tribe].name; m.appendChild(o); }); m.value = hostSeat() || !S.begun ? 'host' : (S.me || 'host');
   }
   function renderSeason() {
     const el = $('#tab-cast'), S = crew.season; el.innerHTML = '';
@@ -2178,7 +2194,7 @@
     show($('main').getAttribute('data-show'));                    // give the game the keyboard
     maps = G.buildMaps();
     if (SEA && G.ISLAND_SET) { admin = false; tab = 'live'; document.body.classList.remove('menu'); }   // the map first, always
-    if (SEA) { fillMe(); const m = $('#me'); if (m) m.addEventListener('change', () => { crew.season.me = m.value; castPeople(); sendJoin(); save(); say('You are ' + person('YOU').who + '.'); }); if (crew.season.begun) setTimeout(sendJoin, 1500); }
+    if (SEA) { fillMe(); const m = $('#me'); if (m) m.addEventListener('change', () => { seat = m.value === 'host' ? 'host' : 'cast'; try { localStorage.setItem('survivor-seat', seat); } catch (e) { /* fine */ } if (seat === 'cast') { crew.season.me = m.value; castPeople(); sendJoin(); save(); } show($('main').getAttribute('data-show')); }); if (crew.season.begun) setTimeout(sendJoin, 1500); }
     base = true; setupPeople();
     renderChips();
     $('#wait').hidden = true;
@@ -2191,7 +2207,7 @@
   const frame = $('#game');
   let ready = false; try { ready = !!(frame.contentWindow && frame.contentWindow.G && frame.contentDocument.readyState === 'complete' && frame.contentWindow.G.boot); } catch (e) { ready = false; }
   if (ready) start(); else frame.addEventListener('load', start);
-  window.CREWVIEW = { route(a, b) { const t0 = performance.now(), r = waterRoute(a, b); return { ms: Math.round(performance.now() - t0), r, dry: r.slice(1, -1).filter(q => !SEA_CH.includes((G.islandChart[Math.floor(q[1] / (G.islandScale.down / G.islandChart.length))] || '')[Math.floor(q[0] / (G.islandScale.across / G.islandChart[0].length))])).length, trip: lastTrip() ? { phase: lastTrip().phase, route: lastTrip().route } : null }; }, followInfo() { const trip = lastTrip(), b = trip && (boatAt(trip, trip.groups[0]) || boatAt(trip)); return trip ? { risk: riskOn(), groups: (trip.groups || []).length, minS, s: view.s, free: boardFree, phase: trip.phase, boat: b, scr: b ? [view.x + b[0] * T * view.s, view.y + b[1] * T * view.s] : null, W, H } : null; }, trips() { return trips.map(g => ({ who: g.who, name: g.name, phase: g.phase, n: g.list.length, groups: g.groups.length, event: g.event, home: g.home })); }, gath() { return gath ? { phase: gath.phase, n: gath.list.length, tribes: gath.tribes.length, marks: gath.list.map(o => [o.p.who, o.mark.x, o.mark.y, o.p.x, o.p.y]) } : null; }, tick(who) { who.forEach(w => typeof w === 'number' ? movePick.add(w) : pickPeople.add(w)); renderPanel(); }, openMove(who) { movePick.clear(); pickPeople.clear(); (who || crew.season.tribes.map((t, i) => i)).forEach(w => typeof w === 'number' ? movePick.add(w) : pickPeople.add(w)); if (admin) openMenu(false); tab = 'cast'; moveSheet = true; setSheet(1); renderPanel(); paintTools(); resize(); }, areas() { return allAreas().map((a, i) => ({ name: a.name, isle: a.isle, kind: a.kind, idx: i })); }, tagAll() { return Object.keys(tagMemo.at).map(k => [k].concat(tagMemo.at[k].map(v => Math.round(v * 10) / 10))); }, tagPlaces() { return Object.keys(tagMemo.at).filter(k => k[0] === 'L' || k[0] === 'I').map(k => [k.slice(1), tagMemo.at[k][0], tagMemo.at[k][1]]); },
+  window.CREWVIEW = { route(a, b) { const t0 = performance.now(), r = waterRoute(a, b); return { ms: Math.round(performance.now() - t0), r, dry: r.slice(1, -1).filter(q => !SEA_CH.includes((G.islandChart[Math.floor(q[1] / (G.islandScale.down / G.islandChart.length))] || '')[Math.floor(q[0] / (G.islandScale.across / G.islandChart[0].length))])).length, trip: lastTrip() ? { phase: lastTrip().phase, route: lastTrip().route } : null }; }, followInfo() { const trip = lastTrip(), b = trip && (boatAt(trip, trip.groups[0]) || boatAt(trip)); return trip ? { risk: riskOn(), groups: (trip.groups || []).length, minS, s: view.s, free: boardFree, phase: trip.phase, boat: b, scr: b ? [view.x + b[0] * T * view.s, view.y + b[1] * T * view.s] : null, W, H } : null; }, trips() { return trips.map(g => ({ who: g.who, name: g.name, phase: g.phase, n: g.list.length, groups: g.groups.length, event: g.event, home: g.home })); }, gath() { return gath ? { phase: gath.phase, n: gath.list.length, tribes: gath.tribes.length, marks: gath.list.map(o => [o.p.who, o.mark.x, o.mark.y, o.p.x, o.p.y]) } : null; }, tick(who) { who.forEach(w => typeof w === 'number' ? movePick.add(w) : pickPeople.add(w)); renderPanel(); }, setSeat(v) { seat = v; try { localStorage.setItem('survivor-seat', v); } catch (e) { /* fine */ } show($('main').getAttribute('data-show')); }, get HG() { return HG; }, get roamerAt() { return roamer ? [roamer.x, roamer.y] : null; }, openMove(who) { movePick.clear(); pickPeople.clear(); (who || crew.season.tribes.map((t, i) => i)).forEach(w => typeof w === 'number' ? movePick.add(w) : pickPeople.add(w)); if (admin) openMenu(false); tab = 'cast'; moveSheet = true; setSheet(1); renderPanel(); paintTools(); resize(); }, areas() { return allAreas().map((a, i) => ({ name: a.name, isle: a.isle, kind: a.kind, idx: i })); }, tagAll() { return Object.keys(tagMemo.at).map(k => [k].concat(tagMemo.at[k].map(v => Math.round(v * 10) / 10))); }, tagPlaces() { return Object.keys(tagMemo.at).filter(k => k[0] === 'L' || k[0] === 'I').map(k => [k.slice(1), tagMemo.at[k][0], tagMemo.at[k][1]]); },
     pickLanding(id) { const L = LANDINGS.find(q => q.id === id); pickPlace = { name: L.name, at: landingAt(L), landing: L.id }; renderPanel(); },
     pickArea(n) { const a = allAreas().find(q => q.b.name === n); pickPlace = { name: a.name, at: a.at, area: a.b.name }; renderPanel(); },
     landings() { return LANDINGS.map(L => [L.id, landingAt(L)]); },
