@@ -88,6 +88,7 @@
     const n = Math.max(1, seats || 1, styles.length), key = styles.map(s => s.id).join(',') + '|' + n + '|' + dir + '|' + col;
     if (boatPics[key]) return boatPics[key];
     const P = G.PAL, hullC = col == null ? C.CR : col, light = [C.CR, C.LV, C.RO, C.SK, C.MT, C.BT, C.PE, C.AM].indexOf(hullC) >= 0;
+    if (dir === 'up' || dir === 'down') return (boatPics[key] = endOn(styles, n, dir === 'down', hullC, light));
     const W = 4 + 4 + SEAT * (n - 1) + 16 + 8, H = 21, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const x = cv.getContext('2d'); x.imageSmoothingEnabled = false;
     const r = (a, b, w, h, c) => { x.fillStyle = P[c]; x.fillRect(a, b, w, h); };
@@ -107,6 +108,25 @@
     if (dir === 'left') { out = document.createElement('canvas'); out.width = W; out.height = H; const o = out.getContext('2d'); o.translate(W, 0); o.scale(-1, 1); o.drawImage(cv, 0, 0); }
     return (boatPics[key] = out);
   };
+  /* GOING UP OR DOWN THE SCREEN (Tom, 2026-12-03: the boats "looked like they were going sideways ... backward and sideways"). A
+     boat heading up the screen is seen from behind, bow away, its motor nearest; heading down, bow first, the tribe's faces to
+     us. Two abreast, a bench a pair. */
+  function endOn(styles, n, down, hullC, light) {
+    const P = G.PAL, rows = Math.ceil(n / 2), BOW = 10, L = rows * 7 + 4, W = 26, H = BOW + L + 3 + 5, mid = W / 2;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'); x.imageSmoothingEnabled = false;
+    const r = (a, b, w, h, c) => { x.fillStyle = P[c]; x.fillRect(a, down ? H - b - h : b, w, h); };    // drawn bow up, turned over for down
+    const side = (y, hw) => { r(mid - hw, y, hw * 2, 1, hullC); r(mid - hw, y, 1, 1, C.IN); r(mid + hw - 1, y, 1, 1, C.IN); if (hw > 5) { r(mid - hw + 3, y, 1, 1, C.CR); r(mid + hw - 4, y, 1, 1, C.CR); r(mid - hw + 4, y, hw * 2 - 8, 1, C.LV); } };
+    for (let k = 0; k < BOW; k++) side(k, Math.max(1, Math.round(mid * Math.sqrt((k + 1) / BOW))));                    // the bow, curving to a point
+    r(mid - 1, 0, 2, 1, C.CR);
+    for (let k = 0; k < L; k++) side(BOW + k, mid);                                                                  // the sides and the pale floor
+    r(1, BOW, 1, L, light ? C.RB : C.CR); r(W - 2, BOW, 1, L, light ? C.RB : C.CR);                                   // the stripe
+    for (let i = 0; i < rows; i++) r(4, BOW + 5 + i * 7, W - 8, 1, C.WN);                                            // a bench a pair
+    r(0, BOW + L, W, 3, hullC); r(0, BOW + L, W, 1, C.CR); r(0, BOW + L + 2, W, 1, C.IN); r(0, BOW + L, 1, 3, C.IN); r(W - 1, BOW + L, 1, 3, C.IN);   // the stern
+    r(mid - 3, BOW + L + 3, 6, 5, C.IN); r(mid - 2, BOW + L + 4, 2, 1, C.PW);                                         // the outboard
+    const seats = styles.map((st, k) => ({ st, x: k % 2 ? mid - 2 : mid - 14, yu: BOW + Math.floor(k / 2) * 7 - 5 }));
+    seats.map(q => Object.assign(q, { y: down ? H - q.yu - 12 : q.yu })).sort((a, b) => a.y - b.y).forEach(q => x.drawImage(G.sprite(q.st, down ? 'down' : 'up', 0), 0, 0, 16, 12, q.x, q.y, 16, 12));   // the tribe, from the waist up
+    return cv;
+  }
   /* ONE GAME (Tom, 2026-12-02): "one server one map one host ... The host is the main player ... The castaways view the game and
      interact in the limited way we allow with their limited console view." The host's own sprite is a real player in this
      same game: the host's page runs a copy of it out of sight (survivor.html?host=1) and is its camera and its controls

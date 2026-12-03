@@ -69,7 +69,22 @@
   #map.drag { cursor: grabbing; } #map.aim { cursor: crosshair; }
   .float { position: absolute; display: flex; gap: 6px; }
   .float button, .chip { border: 0; background: var(--card); border-radius: 10px; min-height: 36px; padding: 0 12px; box-shadow: 0 1px 4px rgba(0, 0, 0, .28); font-size: 14px; }
-  #rooms { top: 36px; left: 10px; right: 62px; flex-wrap: wrap; }
+  #rooms { top: 72px; left: 10px; right: 62px; flex-wrap: wrap; }
+  /* the search line (Tom, 2026-12-03): thin and collapsed at the top of the map; tapped, a dropdown to find a place */
+  #search { top: 36px; left: 10px; right: 62px; flex-direction: column; gap: 0; z-index: 4; }
+  #search .sbar { display: flex; align-items: center; gap: 6px; height: 28px; min-height: 28px; border-radius: 14px; padding: 0 10px; background: rgba(28, 28, 30, .86); color: #c7c7cc; font-size: 13px; box-shadow: 0 1px 4px rgba(0, 0, 0, .3); width: 100%; text-align: left; }
+  #search .sbar .sic { font-size: 12px; opacity: .9; }
+  #search .sbar input { flex: 1; min-width: 0; border: 0; background: none; color: #fff; font-size: 16px; outline: none; padding: 0; height: 26px; }
+  #search .sbar .grow { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  #search .sbar .sx { border: 0; background: none; box-shadow: none; color: #c7c7cc; min-height: 26px; padding: 0 2px 0 8px; font-size: 15px; }
+  #search .sdrop { margin-top: 6px; background: var(--card); border-radius: 12px; box-shadow: 0 4px 16px rgba(0, 0, 0, .35); max-height: 52vh; overflow: auto; padding: 8px 0 4px; }
+  #search .srow { display: flex; gap: 6px; overflow-x: auto; padding: 0 8px 8px; scrollbar-width: none; }
+  #search .srow::-webkit-scrollbar { display: none; }
+  #search .srow button { flex: none; min-height: 30px; padding: 0 10px; border-radius: 15px; font-size: 13px; box-shadow: none; background: #eceef2; color: #1c1c1e; white-space: nowrap; }
+  #search .srow button.on { background: var(--blue); color: #fff; }
+  #search .sres { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; border-top: 1px solid var(--line); background: none; box-shadow: none; border-radius: 0; min-height: 40px; padding: 0 12px; font-size: 14px; text-align: left; color: #1c1c1e; }
+  #search .sres small { color: #8e8e93; margin-left: auto; font-size: 12px; }
+  #search .snone { padding: 10px 12px; color: #8e8e93; font-size: 13px; border-top: 1px solid var(--line); }
   #zoom { right: 10px; bottom: 14px; flex-direction: column; gap: 0; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 4px rgba(0, 0, 0, .28); }
   #zoom button { box-shadow: none; border-radius: 0; width: 44px; height: 44px; padding: 0; font-size: 22px; border-bottom: 1px solid var(--line); }
   #zoom button:last-child { border-bottom: 0; font-size: 13px; }
@@ -204,7 +219,8 @@
     #dot.on { background: #34c759; }
     main[data-show=game] #gamewrap { border-right: 0; }
     main[data-show=both] #gamewrap, main[data-show=crew] #gamewrap { position: absolute; left: -200vw; top: 0; height: 100%; width: 100vw; }
-    #rooms { top: 10px; left: max(10px, env(safe-area-inset-left)); }
+    #search { top: 10px; left: max(10px, env(safe-area-inset-left)); }
+    #rooms { top: 44px; left: max(10px, env(safe-area-inset-left)); }
     #roambox { top: 10px; right: max(10px, env(safe-area-inset-right)); }
     #menubtn { top: 10px; right: max(10px, env(safe-area-inset-right)); }
     #armed { top: 100px; left: 10px; right: 10px; transform: none; max-width: none; justify-content: space-between; }
@@ -247,7 +263,8 @@
     #bar .two button { font-size: 13px; }
     #dot { margin: 6px 0; }
     #panel { width: 300px; }
-    #rooms { top: 10px; }
+    #search { top: 10px; }
+    #rooms { top: 44px; }
     #armed, #toast { top: 58px; }
   }
   .scoregrid { display: grid; gap: 8px; overflow-x: auto; margin: 2px 0 10px; }
@@ -497,6 +514,7 @@
     <div class="side">HOST VIEW &middot; what the host and production see</div>
     <canvas id="map"></canvas>
     <div id="wait">Loading the island...</div>
+    <div id="search" class="float"></div>
     <div id="rooms" class="float"></div>
     <div id="roambox" class="float"></div>
     <button type="button" id="menubtn" aria-label="Menu: season, schedule, games">&#9776;</button>
