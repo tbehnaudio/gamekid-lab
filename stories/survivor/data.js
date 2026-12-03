@@ -397,6 +397,108 @@
     if (i === 0) await eat(); else if (i === 1) await lookInside(); else if (i === 2) await setDown();
   };
 
+  /* ---------------- THE BACKPACK VIEW (Tom, 2026-12-02) ----------------
+     "i want pressing menu to take you to the backpack view. like looking into it. or the back of it as a background ... then
+     the stuff: mat, idols, wood, schedule." MENU opens this, not a list of words. You look down into the pack: every kind of
+     thing in it is one square with its picture and how many. The sleeping mat is rolled across the top, the schedule is
+     the paper down the side. Move to a thing and the bottom lines say what it is and what A does. The old menu's test rows
+     (view, set map, boat, sound, save, story menu) wait behind MORE until the console has its own switches (Tyler's). */
+  let packView = null;
+  const EDIBLE = id => { const base = id.replace(/_[co]$/, ''); return !!FOOD[base]; };
+  function packSlots() {                                         // every kind of thing in the pack, in the order it is shown
+    const f = F(), out = [], idols = (f.idol === 2 ? 1 : 0) + (f.moreIdols || 0);
+    if (f.packAt) return out;
+    PILE.forEach(q => { if (f[q[0]] > 0 && EDIBLE(q[0])) out.push({ icon: q[0], n: f[q[0]], name: WORD[q[0]] || q[1].toUpperCase(), eat: q[0] }); });
+    PILE.forEach(q => { if (f[q[0]] > 0 && !EDIBLE(q[0])) out.push({ icon: q[0], n: f[q[0]], name: WORD[q[0]] || q[1].toUpperCase(), says: SMART_WORD[q[0]] ? 'A tool. Carry it to use.' : 'Use it out on the set.' }); });
+    crew.things.forEach(c => { if (c.kind === 'rack' && c.holds && c.held === meName()) out.push({ icon: c.holds.type, n: 1, name: SMART_WORD[c.holds.type] || 'TOOL', says: 'The tribe’s. Return it.' }); });
+    if (idols) out.push({ icon: 'idol', n: idols, name: 'HIDDEN IDOL', says: 'Play it at Tribal Council.' });
+    if (f.advantage) out.push({ icon: 'advantage', n: f.advantage, name: 'ADVANTAGE', says: 'Keep it secret.' });
+    (f.finds || []).forEach(n => out.push({ icon: n.item === 'idol' || n.item === 'advantage' || n.item === 'note' ? n.item : 'note', n: 1, name: String(n.name || 'A FIND').toUpperCase(), read: [n.name, n.text || ''] }));
+    if (f.notes && f.notes.length) out.push({ icon: 'note', n: f.notes.length, name: 'NOTE', read: ['NOTES', f.notes.filter(Boolean).join('\n\n') || 'Nothing is written on it.'] });
+    return out;
+  }
+  const PV = { gx: 5, gy: 17, cw: 32, ch: 27, cols: 4, rows: 3, sx: 136 };                // the grid, and where the side strip starts
+  const SIDE = [['sched', 'SCHEDULE', 'The season, day by day.', 'READ'], ['down', 'SET PACK DOWN', 'Leave it on the ground.', 'SET DOWN'], ['more', 'MORE', 'Sound, view, test tools.', 'OPEN']];
+  function pvAt(q) {                                             // what the cursor is on: { kind, slot? , side? }
+    if (q.at === 'mat') return { kind: 'mat' };
+    if (q.at === 'side') return { kind: 'side', side: SIDE[q.s] };
+    return { kind: 'slot', slot: q.slots[q.top * PV.cols + q.r * PV.cols + q.c] || null };
+  }
+  async function pvDo(q) {                                       // A on whatever the cursor is on. true: shut the view
+    const w = pvAt(q), f = F();
+    if (w.kind === 'mat') { await G.matMenu(); return true; }
+    if (w.kind === 'side') {
+      if (w.side[0] === 'sched') { await G.syllabus(); return false; }
+      if (w.side[0] === 'down') { if (f.packAt) { await say('Your backpack is not with you. You left it out on the set.'); return false; } await setDown(); return true; }
+      await oldMenu(); return true;
+    }
+    const sl = w.slot; if (!sl) return false;
+    if (sl.eat) { await eat(sl.eat); return false; }
+    if (sl.read) { await G.panel(String(sl.read[0]).toUpperCase(), sl.read[1]); return false; }
+    await say(sl.says); return false;
+  }
+  const oldMenu = () => G.packOldMenu();                     // the engine's own list of words (story_hooks.js keeps it)
+  async function openPack() {
+    const q = packView = { at: 'grid', r: 0, c: 0, s: 0, top: 0, slots: packSlots(), t: 0, tap: null };
+    if (F().packAt) { q.at = 'side'; q.s = 0; }
+    G.input.clear(); G.audio.sfx('select');
+    try {
+      while (true) {
+        await G.frame(); q.t++; q.slots = packSlots();
+        const maxTop = Math.max(0, Math.ceil(q.slots.length / PV.cols) - PV.rows); q.top = Math.min(q.top, maxTop);
+        let b = G.input.pop();
+        if (q.tap) { const tp = q.tap; q.tap = null; const same = tp.at === q.at && (tp.at === 'mat' || (tp.at === 'side' ? tp.s === q.s : tp.r === q.r && tp.c === q.c)); if (tp.at === 'shut') b = 'b'; else { q.at = tp.at; if (tp.at === 'side') q.s = tp.s; if (tp.at === 'grid') { q.r = tp.r; q.c = tp.c; } if (same) b = 'a'; else G.audio.sfx('move'); } }
+        if (!b) continue;
+        if (b === 'b' || b === 'start') break;
+        if (b === 'a') { G.audio.sfx('select'); if (await pvDo(q)) break; G.input.clear(); continue; }
+        const was = q.at + q.r + q.c + q.s + q.top;
+        if (q.at === 'mat') { if (b === 'down') q.at = F().packAt ? 'side' : 'grid'; }
+        else if (q.at === 'side') { if (b === 'up') { if (q.s > 0) q.s--; else q.at = 'mat'; } else if (b === 'down') q.s = Math.min(SIDE.length - 1, q.s + 1); else if (b === 'left' && !F().packAt) { q.at = 'grid'; q.c = PV.cols - 1; q.r = Math.min(PV.rows - 1, q.s); } }
+        else { if (b === 'left') q.c = Math.max(0, q.c - 1); else if (b === 'right') { if (q.c < PV.cols - 1) q.c++; else { q.at = 'side'; q.s = Math.min(SIDE.length - 1, q.r); } }
+          else if (b === 'up') { if (q.r > 0) q.r--; else if (q.top > 0) q.top--; else q.at = 'mat'; } else if (b === 'down') { if (q.r < PV.rows - 1) q.r++; else if (q.top < maxTop) q.top++; } }
+        if (was !== q.at + q.r + q.c + q.s + q.top) G.audio.sfx('move');
+      }
+    } finally { packView = null; G.input.clear(); }
+  }
+  G.openPack = openPack;
+  addEventListener('pointerdown', e => {                          // a tap picks a thing; a second tap on it is A; a tap on the bottom lines shuts the pack
+    const q = packView; if (!q || e.target !== G.cv || G.dlg || G.listUI) return; e.stopPropagation(); e.preventDefault();
+    const r = G.cv.getBoundingClientRect(), x = (e.clientX - r.left) * G.W / r.width, y = (e.clientY - r.top) * G.H / r.height;
+    if (y < 15) q.tap = { at: 'mat' };
+    else if (y >= 104) q.tap = { at: 'shut' };
+    else if (x >= PV.sx) q.tap = { at: 'side', s: Math.max(0, Math.min(SIDE.length - 1, Math.floor((y - PV.gy) / 28))) };
+    else if (!F().packAt) q.tap = { at: 'grid', c: Math.max(0, Math.min(PV.cols - 1, Math.floor((x - PV.gx) / PV.cw))), r: Math.max(0, Math.min(PV.rows - 1, Math.floor((y - PV.gy) / PV.ch))) };
+  }, true);
+  G.overlays.push(function drawPack() {
+    const q = packView; if (!q) return; const f = F(), gone = !!f.packAt, blink = (G.tick >> 4) & 1, hi = on => on ? (blink ? C.AM : C.CR) : C.IN;
+    const icon = (id, x, y) => { G.ctx.imageSmoothingEnabled = false; const c = G.itemIcon(id); if (c) G.ctx.drawImage(c, x, y, c.width * 2, c.height * 2); };
+    G.rect(0, 0, 160, 144, C.WN); for (let i = 0; i < 26; i++) G.rect((i * 29) % 157, 15 + (i * 17) % 88, 3, 1, C.PE);             // the canvas of the pack
+    /* the mat, rolled and strapped across the top */
+    G.rect(0, 0, 160, 14, C.IN); G.rect(16, 1, 128, 12, hi(q.at === 'mat')); G.rect(17, 2, 126, 10, C.EM); for (let i = 0; i < 9; i++) G.rect(24 + i * 14, 2, 1, 10, C.MT); G.rect(40, 1, 3, 12, C.WN); G.rect(117, 1, 3, 12, C.WN);
+    G.rect(54, 3, 52, 9, C.EM); G.text('MAT', 71, 3, C.CR);
+    /* the inside: dark, with a square for each kind of thing */
+    G.rect(PV.gx - 3, PV.gy - 2, PV.cw * PV.cols + 4, PV.ch * PV.rows + 4, C.IN);
+    for (let i = 0; i < PV.cols * PV.rows; i++) { const c = i % PV.cols, r = Math.floor(i / PV.cols), x = PV.gx + c * PV.cw, y = PV.gy + r * PV.ch, on = q.at === 'grid' && q.r === r && q.c === c, sl = gone ? null : q.slots[q.top * PV.cols + i];
+      G.rect(x, y, PV.cw - 2, PV.ch - 2, on ? (blink ? C.AM : C.CR) : C.PW); G.rect(x + 1, y + 1, PV.cw - 4, PV.ch - 4, gone ? C.PW : on ? C.BT : C.LV);
+      if (sl) { icon(sl.icon, x + 7, y + 2); if (sl.n > 1) { const t = 'x' + sl.n; G.text(t, x + PV.cw - 4 - t.length * 6, y + PV.ch - 12, C.IN); } } }
+    const maxTop = Math.max(0, Math.ceil(q.slots.length / PV.cols) - PV.rows); if (!gone && q.top < maxTop && blink) G.text('v', PV.gx + 60, PV.gy + PV.ch * PV.rows - 3, C.AM); if (!gone && q.top > 0 && blink) G.text('^', PV.gx + 60, PV.gy - 4, C.AM);
+    /* down the side: the schedule paper, the strap to set it down, and the rest */
+    SIDE.forEach((sd, i) => { const y = PV.gy + i * 28, on = q.at === 'side' && q.s === i; G.rect(PV.sx, y, 22, 25, hi(on)); G.rect(PV.sx + 1, y + 1, 20, 23, sd[0] === 'sched' ? C.CR : sd[0] === 'down' ? C.PE : C.LV);
+      if (sd[0] === 'sched') { for (let k = 0; k < 4; k++) G.rect(PV.sx + 4, y + 5 + k * 4, k === 3 ? 8 : 14, 1, C.PW); G.rect(PV.sx + 4, y + 3, 6, 1, C.RB); }
+      else if (sd[0] === 'down') { icon('pack', PV.sx + 3, y + 1); G.rect(PV.sx + 6, y + 20, 10, 1, C.IN); G.rect(PV.sx + 9, y + 21, 4, 1, C.IN); }
+      else { for (let k = 0; k < 3; k++) G.rect(PV.sx + 5 + k * 5, y + 11, 2, 2, C.IN); } });
+    /* the bottom lines: what it is, and what A does */
+    G.rect(0, 104, 160, 40, C.CR); G.rect(0, 104, 160, 1, C.IN);
+    const w = pvAt(q); let name = '', line = '', act = '';
+    if (gone && w.kind === 'slot') { name = 'NOT WITH YOU'; line = 'You left it on the set.'; }
+    else if (w.kind === 'mat') { name = 'SLEEPING MAT'; line = f.matAt ? 'It is laid out. Move it?' : 'Lay it on clear ground.'; act = 'A ' + (f.matAt ? 'MOVE' : 'LAY'); }
+    else if (w.kind === 'side') { name = w.side[1]; line = w.side[0] === 'down' && gone ? 'It is not with you.' : w.side[2]; act = 'A ' + w.side[3]; }
+    else if (w.slot) { const sl = w.slot; name = sl.name + (sl.n > 1 ? ' x' + sl.n : ''); if (sl.eat) { const base = sl.eat.replace(/_[co]$/, ''), d = FOOD[base], lvl = /_c$/.test(sl.eat) ? d.cooked : /_o$/.test(sl.eat) ? d.raw : d.open ? -1 : d.raw; line = lvl === -1 ? 'Shut. It needs opening.' : !lvl ? 'Cook it first.' : 'Belly: ' + STEP_NAME[lvl].toLowerCase() + '.'; act = lvl > 0 || (lvl === -1 && hasTool('machete')) ? 'A EAT' : ''; } else { line = sl.read ? 'Something is written.' : sl.says; act = sl.read ? 'A READ' : ''; } }
+    else { name = q.slots.length ? 'EMPTY' : 'EMPTY BACKPACK'; line = q.slots.length ? '' : 'Apart from sand.'; }
+    G.text(name.slice(0, 25), 5, 108, C.IN); G.wrap(line, 25).slice(0, 1).forEach((l, i) => G.text(l, 5, 119 + i * 9, C.PW));
+    if (act) G.text(act, 5, 135, C.RB); G.text('B CLOSE', 113, 135, C.PW);
+  });
+
   /* ---------------- the belly (Tom, 2026-12-02) ----------------
      "The fuller you keep the character the higher score rate you get. Empty stomach just means no score building."
      - Eating fills the belly. It drains by itself, in real time, whether the game is open or not.
@@ -446,7 +548,7 @@
     return B;
   }
   G.survivorBelly = belly; G.survivorStep = () => stepOf(belly().v);
-  async function eat() {
+  async function eat(one) {
     const f = F(), list = [];
     Object.keys(FOOD).forEach(id => {
       const d = FOOD[id];
@@ -455,7 +557,7 @@
       else if (f[id] > 0) list.push([id, WORD[id] + ', RAW X' + f[id], d.raw]);
     });
     if (!list.length) return say('Nothing to eat in your backpack.');
-    const i = await G.ask(list.map(q => q[1]), { ui: 'journal', rows: Math.min(list.length, 6) });
+    const i = one ? list.findIndex(q => q[0] === one) : await G.ask(list.map(q => q[1]), { ui: 'journal', rows: Math.min(list.length, 6) });
     if (i < 0) return;
     let [key, , lvl] = list[i];
     if (lvl === -1) {                                            // a whole coconut: it has to be opened
