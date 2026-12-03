@@ -1124,7 +1124,9 @@
   function disarm() { armed = null; cv.classList.remove('aim'); $('#armed').hidden = true; pick.kind = null; renderPanel(); }
   $('#armed button').addEventListener('click', disarm);
   let toastT = 0;
-  function say(text) { const t = $('#toast'); t.textContent = text; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2600); }
+  /* NO POP-UP MESSAGES (Tom, 2026-12-03: "those black messages that happen in the middle of the screen are blocking the view ... take
+     those little messages away ... Only if I ever said I wanted a message"). What happened is still kept (the tests read it), never shown. */
+  function say(text) { const t = $('#toast'); t.textContent = text; t.hidden = true; }
 
   /* ---------------- drawing ---------------- */
   let tick = 0;
