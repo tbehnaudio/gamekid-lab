@@ -127,8 +127,39 @@
     if (shot === 'side') {
       r(0, 0, 160, 34, C.SK); r(0, 34, 160, 18, C.LV); r(0, 52, 160, 9, C.CR);                                              // the sky, paling to the horizon
       [[18, 12, 22], [96, 20, 30], [140, 8, 16]].forEach(([cx, cy, w], i) => { const xx = ((cx - f * (0.08 + i * 0.03)) % 190 + 190) % 190 - 20; r(xx, cy, w, 3, C.CR); r(xx + 4, cy - 2, w - 9, 2, C.CR); });   // clouds, drifting
-      const isle = (x0, w, h) => { for (let i = 0; i < w; i++) { const hh = Math.round(h * Math.sin(Math.PI * i / w)); r(x0 + i, 61 - hh, 1, hh, C.TL); } };
-      isle(8, 46, 7); isle(70, 24, 4); isle(112, 40, 9); r(127, 46, 1, 6, C.WN); r(124, 45, 7, 1, C.EM);                      // islands far off, one palm
+      /* THE ISLANDS ON THE HORIZON (Tom, 2026-12-03: "a little bit more well drawn based on more references of realistic little
+         islands ... and the little palm trees look more like little palm trees"). Drawn from how the Mamanuca islands look from a
+         boat: steep green volcanic hills with ragged ridges, dark forest in the gullies, pale burnt grass on the open slopes, a
+         rock face or two, a thin white beach at the water, and coconut palms along it, leaning out over the sand. Far ones are
+         paler (the haze); the near one, the island they are heading for, slides a little as they come in. */
+      const hill = (x0, w, h, seed) => { const hs = []; for (let i = 0; i < w; i++) { const t = (i + 0.5) / w, edge = Math.min(1, Math.min(t, 1 - t) / 0.12);
+        const v = Math.pow(Math.sin(Math.PI * Math.pow(t, 0.9)), 0.75) + 0.16 * Math.sin(t * 11 + seed) + 0.08 * Math.sin(t * 29 + seed * 3); hs.push(Math.max(0, Math.round(h * v * edge))); } return hs; };
+      const palm = (px, py, ht, lean) => {                                       // a coconut palm: a thin trunk curving up, an umbrella of fronds drooping at the tips
+        let tx = px; for (let j = 0; j < ht; j++) { tx = px + Math.round(lean * Math.pow(j / (ht - 1), 1.5)); r(tx, py - j, 1, 1, C.WN); }
+        const cx = tx, cy = py - ht;
+        [[-1, 0], [0, 0], [1, 0], [-2, 0], [2, 0], [-3, 0], [3, 0], [-1, -1], [1, -1], [-2, -1], [2, -1], [-4, 1], [4, 1], [-5, 2], [5, 2], [0, -1]]
+          .forEach(([a, b]) => r(cx + a, cy + b, 1, 1, b < 0 ? C.MT : Math.abs(a) >= 4 ? C.TL : C.EM));          // sunlit on top, darker at the drooping tips
+      };
+      const hsh = (a, b) => { const n = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return n - Math.floor(n); };
+      const island = (x0, w, h, seed, far, palms) => {
+        const hs = hill(x0, w, h, seed), base = 60;
+        hs.forEach((hh, i) => { if (!hh) return; const xx = x0 + i, top = base - hh + 1;
+          if (far) { r(xx, top, 1, hh, far); return; }
+          const d = (hs[i + 1] || 0) - (hs[i - 1] || 0);
+          for (let y = top; y < base; y++) { const dp = y - top; let c = hsh(i + seed * 7, dp) < 0.2 ? C.TL : C.EM;     // forest canopy, flecked with shade
+            if (dp > 1 && Math.sin((i - dp * 0.7) * 0.45 + seed * 2) < -0.62) c = C.TL;                         // a gully running down the slope
+            if (d >= 0 && dp >= 2 && dp < hh * 0.7 && Math.sin((i + dp * 0.5) * 0.3 + seed) > 0.15) { const q = hsh(i, dp + 9); c = q < 0.45 ? C.BT : q < 0.75 ? C.MT : C.EM; }   // open burnt grass on a slope facing the sun, patchy
+            if (d < -2 && hh > 6 && dp >= 1 && dp <= 4) c = C.WN;                                              // a rock face where it drops steeply
+            if (y === base - 1) c = C.TL;                                                                      // the shade of the trees along the shore
+            r(xx, y, 1, 1, c); }
+          r(xx, top, 1, 1, d > 0 ? C.MT : C.EM);                                                               // the lit edge of the ridge
+        });
+        if (!far) { r(x0 + 1, 59, w - 2, 1, C.BT); r(x0 + 2, 60, w - 4, 1, C.CR); }                         // the beach: sand, then the white wash at the water
+        (palms || []).forEach(([o, ht, lean]) => palm(x0 + o, 59, ht, lean));
+      };
+      island(4 - k * 4, 34, 6, 2, C.LV); island(44 - k * 5, 22, 4, 5, C.PW);                                   // far off, pale in the haze
+      island(64 - k * 8, 30, 9, 1, null, [[3, 5, -1], [26, 4, 1]]);                                               // a nearer one
+      island(98 - k * 14, 60, 17, 4, null, [[3, 6, -1], [7, 7, -2], [11, 5, -1], [47, 6, 1], [52, 7, 2], [56, 5, 1]]);   // the island they are heading for
       r(0, 61, 160, 83, C.SA); r(0, 61, 160, 1, C.TL);                                                                      // the sea and the horizon
       for (let i = 0; i < 40; i++) { const row = 64 + (i * 37) % 78, sp = 0.5 + (row - 61) / 40, xx = (((i * 53) - f * sp) % 170 + 170) % 170 - 5; r(xx, row, 3 + (i % 3), 1, row > 100 ? C.CR : C.TL); }   // the water sliding by, faster close up
       boats.forEach((b, i) => { const pic = G.longboatPic(b.styles, b.styles.length, 'right', b.col), y = 63 + i * 23, bx = -pic.width + k * (160 + pic.width + 40) - i * 22, bob = (f >> 3) + i & 1;   /* one behind another, a little apart */
