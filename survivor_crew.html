@@ -409,6 +409,10 @@
   .tcol .pcard .pchead { display: flex; align-items: center; gap: 6px; } .tcol .pcard .pbody { width: 48px !important; height: 48px !important; image-rendering: pixelated; flex: none; } .tcol .pcard .pchead b { font-size: 15px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .tcol .pcard .px { flex: none; width: 30px; height: 30px; border: 1px solid #c9c9d2; background: #fff; border-radius: 15px; font-size: 14px; color: #3a3a3c; padding: 0; }
   .tcol .pcard .acts { display: grid !important; grid-template-columns: 1fr 1fr; gap: 2px; } .tcol .pcard .acts .btn.on { background: #1c1c1e; color: #fff; }
+  #zoom { display: none; }   /* All moved up beside Bounds (Tom, 2026-12-03) */
+  .pwrow { margin-top: 6px; gap: 4px; } .pwrow input { text-transform: uppercase; letter-spacing: 2px; min-height: 38px; font-size: 16px; padding: 0 8px; } .pwrow input.bad { border-color: var(--red, #d6453d); }
+  .givebar { display: flex; align-items: center; gap: 6px; background: var(--blue-soft); border-radius: 6px; padding: 2px 4px 2px 8px; margin: 1px 1px 2px; flex: none; min-height: 32px; } .givebar .gb { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; } .givebar small { color: var(--soft); } .givebar .btn { min-height: 28px; }
+  #panel .tcol .chead .hacts button { min-width: 0 !important; padding: 2px 5px !important; } #panel .tcol h2 button.tscore { padding: 2px 6px !important; }
   .talkshow { margin: 1px 1px 3px; flex: none; } .talkshow button { min-height: 32px; font-size: 13px; }
   .talkcols .dayb { justify-content: space-between; } .talkcols .dayb small { color: var(--soft); }
   .mailread { flex: 1; min-height: 0; } .mailread .letter { background: #fff8e8; border: 1px solid #e8d9b0; border-radius: 6px; padding: 8px 10px; margin: 2px; } .mailread .letter p { margin: 0 0 4px; font: 17px/1.35 Georgia, serif; color: #2a2116; white-space: pre-wrap; } .mailread .letter small { color: var(--soft); }
