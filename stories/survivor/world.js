@@ -358,7 +358,7 @@
     if (F().boat) { F().boat = false; fitBoat(); }              // moved by the host, or by the BOAT menu: he is set down on foot
     if (!to || typeof to !== 'object') { const e = entry(); ensure(e.cx, e.cy); G.loadMap(e.id, e.x, e.y, 'left'); zone = null; I.step(); }
     else { const r = roomFor(to.x, to.y); ensure(r.cx, r.cy); if (!G.SOLID.has(G.maps[r.id].t[r.y][r.x])) { G.loadMap(r.id, r.x, r.y, 'down'); zone = null; I.step(); } }
-    G.audio.sfx('move'); G.toast(say || 'THE HOST MOVES YOU');
+    G.audio.sfx('move'); if (say !== false) G.toast(say || 'THE HOST MOVES YOU');   // false: moved without a word (the host stepping in to the opening)
   };
 
   /* ---------------- the real set: the boat you ride ----------------
