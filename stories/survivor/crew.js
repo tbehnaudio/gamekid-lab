@@ -1047,7 +1047,12 @@
   { const typed = e => /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '');
     document.addEventListener('selectstart', e => { if (!typed(e)) e.preventDefault(); });
     document.addEventListener('contextmenu', e => { if (!typed(e)) e.preventDefault(); });
-    document.addEventListener('touchmove', e => { if (e.touches.length > 1 && !(e.target && e.target.closest && e.target.closest('#map'))) e.preventDefault(); }, { passive: false }); }
+    /* the page itself never moves (Tom, 2026-12-02, with a picture of the whole page pulled up by a drag on the bottom tools:
+       "dragging up on the buttons so annoying"). A finger only moves the map, or a list that really has more to show. */
+    const slides = t => { for (let n = t; n && n !== document.body && n.nodeType === 1; n = n.parentNode) { if (n.id === 'map') return true; const c = getComputedStyle(n); if ((/auto|scroll/.test(c.overflowY) && n.scrollHeight > n.clientHeight + 1) || (/auto|scroll/.test(c.overflowX) && n.scrollWidth > n.clientWidth + 1)) return true; } return false; };
+    document.addEventListener('touchmove', e => { const map = e.target && e.target.closest && e.target.closest('#map'); if (e.touches.length > 1 ? !map : !(typed(e) || slides(e.target))) e.preventDefault(); }, { passive: false });
+    const home = () => { if (document.body.classList.contains('typing')) return; if (window.scrollY || window.scrollX) window.scrollTo(0, 0); if (document.documentElement.scrollTop) document.documentElement.scrollTop = 0; if (document.body.scrollTop) document.body.scrollTop = 0; };
+    window.addEventListener('scroll', home, { passive: true }); document.addEventListener('touchend', () => setTimeout(home, 60), { passive: true }); }
   function setSheet(i) { sheet = Math.max(0, Math.min(2, i)); document.body.classList.toggle('shut', sheetOn() && sheet === 0); if (typeof paintTools === 'function') paintTools(); wrap.classList.toggle('tiny', sheetOn() && sheet === 2); panel.style.height = sheetOn() ? Math.max(84, Math.round($('main').clientHeight * SHEET[sheet])) + 'px' : ''; }
   grip.addEventListener('pointerdown', e => { try { grip.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } pull = { y: e.clientY, h: panel.offsetHeight, moved: 0 }; });
   grip.addEventListener('pointermove', e => { if (!pull) return; const d = pull.y - e.clientY; pull.moved = Math.max(pull.moved, Math.abs(d)); const H0 = $('main').clientHeight; panel.style.height = Math.max(84, Math.min(H0 * 0.9, pull.h + d)) + 'px'; });
