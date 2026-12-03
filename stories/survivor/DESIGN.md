@@ -332,8 +332,8 @@ The choice is kept in the save. The crew map stays a plan from above.
   2026-12-01:** the sea shrinks too. See "The game scale" below. The true gaps stay in the base truth.
 
 **Scale:** ~~one tile is one metre~~ **Replaced by Tom, 2026-12-01: the game world is not one to one any more.**
-See "The game scale" below. One tile to one metre is now only the base truth (`set_world.json`: 12,520 by 12,608
-tiles, Mana 2,572 tiles long). The game is built from it by the scale file.
+See "The game scale" below. One tile to one metre is now only the base truth (`set_world.json`: 19,098 by 21,456
+tiles since Malolo was added; 12,520 by 12,608 before; Mana 2,572 tiles long). The game is built from it by the scale file.
 
 **How to see it:** open `survivor.html`. ~~Only with `?set=1`.~~ **Changed by Tom, 2026-12-01: the real set is the
 world the game opens on.** The old test island is still there at `survivor.html?set=0`. Each keeps its own save.
@@ -341,6 +341,7 @@ See "The real set is the main world" below.
 
 **What is there now:**
 - Six islands in their real shapes and places: Mana, Tavua, Monuriki, Monu, Yanuya, Yadua, and the sandbank.
+  **And Malolo (2026-12-03), the jury's island:** Ponderosa on its west tip; the rest of it is closed. See the log.
 - Beach, lagoon and sea round each. Inside: forest, grass, rocky hill, in broad strokes from the pictures.
 - Every zone from `set_zones.json` is on the ground, and its name shows as you walk into it.
   Buildings stand where the resort and the villages are. Built pads and the airstrip are bare ground. Tribal
@@ -2830,3 +2831,4 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
 - 2026-12-03: **The jury's votes are read on the spot (Tom, by voice: "They read them on the spot").** At the final Tribal the host reads the jury's votes right there, as the show has since the New Era, not saved for a reunion. (Claude asked: read them on the spot, or save them for a live finale? Tom chose on the spot.)
 - 2026-12-03: **Ponderosa, dug deeper (Tom: "dig deep to figure out how we can do this").** It moves. Reported by Reality Blurred (a journalist who covers the show): seasons 41 and 42 used the **Malolo Island Resort**; seasons 43 to 46 used the **Anchorage Beach Resort** on the west coast of Viti Levu (the big island), confirmed by three former players, later the Love Island villa; 47 and 48 used somewhere else; a January 2026 piece says it is the Malolo Island Resort again. Malolo is the largest of the Mamanuca Islands, about 10 km south-east of Mana. At our map's spacing (islands 0.45 of their real distance apart) it would sit about 5 km south-east of Mana, just past the map's south-east corner. Not decided: whether to add it and how much of it.
 - 2026-12-03: **The jury vote works like a regular Tribal vote (Tom, by voice: "Yes").** Same parchment and voting booth; the host reads the votes in suspense order and stops once someone has clinched a majority, as the show does.
+- 2026-12-03: **Malolo is on the set, with Ponderosa (Tom, by voice: "do the whole island"; "run every single bit of processing that we did ... the landscaping ... the topography"; "as well as the scaling treatment ... it sounds like it's also going to need to be slightly repositioned to fit within our cluster").** The whole island, through every step the first six went through: its real shore, reef and 59 trails from OpenStreetMap; its heights from the same elevation tiles (peak 199 m); what grows where, read off a satellite picture the same way (today's picture has cloud, so Esri's of 26 February 2026); then the game scale. **Ponderosa** is the Malolo Island Resort on its west tip (a new kind of place, "jury"), with its jetty as the landing (the host's boats can go there: "Ponderosa jetty"); **the rest of Malolo is closed**. Claude's calls, for Tom to change in `set_scale.json`: **size 0.4** (like Yanuya: big, but only the resort is in play) and hills 0.7; **pulled in to 0.85** of its spaced-out distance, so about 2,000 tiles of sea lie between it and Mana, like Tavua and Yadua (a new setting, `sea`, `pull`). The six islands did not move. Research and sources: SET_RESEARCH.md section 18. **Not done (Tom's floated idea, "if we brought our cluster in just a tiny bit"):** squeezing the whole cluster moves every island, so anything already placed on the map would land in the wrong spot; it waits for Tom's go.

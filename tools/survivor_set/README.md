@@ -22,7 +22,7 @@ tools/survivor_set/rebuild_game.sh
 | Step | Command | Reads | Writes |
 |---|---|---|---|
 | 4 | `python3 trails.py` | the list inside it | `stories/survivor/set_trails.json` (real trails: base truth) |
-| 4b | `python3 cover.py <folder of the satellite pictures>` | the six Esri pictures (NOT in the repo: Tom's set archive), `set_outlines.json` | `stories/survivor/set_cover.json` (what grows where: base truth). The chart (step 6) reads it. |
+| 4b | `python3 cover.py <folder of the satellite pictures>` | the seven Esri pictures (NOT in the repo: Tom's set archive), `set_outlines.json` | `stories/survivor/set_cover.json` (what grows where: base truth). The chart (step 6) reads it. |
 | 4c | `python3 cover_study.py <folder>` | the base truth | full-size study maps and `study.json` (for the set archive, not the repo) |
 | 5 | `python3 build_game.py` | the base truth in `stories/survivor/`, `set_scale.json`, `set_handmade.json` | `stories/survivor/set_game.json` (the game world), and runs the checks |
 | 6 | `node ../survivor_set_chart.js` | `set_game.json`, `set_cover.json`, `set_heights.json` | `stories/survivor/set_chart.js` (top-down, `survivor.html?set=1`) |
@@ -31,6 +31,9 @@ tools/survivor_set/rebuild_game.sh
 `rebuild_game.sh --check` changes nothing and says whether all three results are up to date and the checks pass.
 `python3 game_view.py <folder>` draws pictures: before and after, and each island with its zones and trails.
 Every scale number is in `stories/survivor/set_scale.json`. No tool holds one.
+
+Malolo (Ponderosa's island) was added 2026-12-03: its map shapes, picture and heights were read through the browser, see
+`browser_fetch.md`.
 
 Not runnable from the repo alone, because they need pictures the repo does not keep (see the archive):
 - `trace.py` traced shorelines from satellite pictures (result: `set_outlines_traced.json`).

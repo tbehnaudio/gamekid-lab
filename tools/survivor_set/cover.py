@@ -28,7 +28,12 @@ from skimage.filters import threshold_multiotsu
 HERE = os.path.dirname(os.path.abspath(__file__)); DIR = os.path.join(HERE, '..', '..', 'stories', 'survivor')
 BOX = {  # lon west, lat south, lon east, lat north (the same boxes trace.py uses)
     'monuriki': (177.0265, -17.6175, 177.0435, -17.6035), 'mana': (177.0890, -17.6889, 177.1230, -17.6621), 'tavua': (177.0768, -17.6288, 177.1068, -17.6052),
-    'monu': (177.0298, -17.6052, 177.0518, -17.5878), 'yanuya': (177.0425, -17.6051, 177.0745, -17.5799), 'yadua': (177.1176, -17.6355, 177.1336, -17.6229)}
+    'monu': (177.0298, -17.6052, 177.0518, -17.5878), 'yanuya': (177.0425, -17.6051, 177.0745, -17.5799), 'yadua': (177.1176, -17.6355, 177.1336, -17.6229),
+    'malolo': (177.1380, -17.7720, 177.2000, -17.7270)}
+# where the satellite picture sits in each file: the six first pictures are 800 x 600 screenshots with the picture at x 95..705,
+# y 50..550. Malolo's (2026-12-03) is the picture alone, 3 m a dot, stitched from Esri's tiles of 26 February 2026 (World
+# Imagery Wayback; today's picture has cloud over the island).
+CROP = {'malolo': None}
 ORIGIN = (177.02, -17.578); KX, KY = 106100, 110600        # base tiles (metres) from longitude and latitude
 CELL = 6                                                  # metres to a square of the cover
 LETTERS = 'FSGDRAU'
@@ -37,7 +42,8 @@ VIEW = {'F': (30, 84, 48), 'S': (92, 128, 60), 'G': (140, 176, 84), 'D': (196, 1
 
 def classify(name, pics):
     lo0, la0, lo1, la1 = BOX[name]
-    im = np.asarray(Image.open(os.path.join(pics, name + '.jpg')).convert('RGB')).astype(float)[50:550, 95:705]
+    im = np.asarray(Image.open(os.path.join(pics, name + '.jpg')).convert('RGB')).astype(float)
+    if CROP.get(name, 1) is not None: im = im[50:550, 95:705]
     H, W = im.shape[:2]
     shore = json.load(open(os.path.join(DIR, 'set_outlines.json')))['land'][name]
     m = Image.new('1', (W, H), 0)
@@ -103,7 +109,7 @@ def main():
             for i, c in enumerate('-' + LETTERS): pic[idx == i] = VIEW[c]
             Image.fromarray(pic).resize((idx.shape[1] * 2, idx.shape[0] * 2), Image.NEAREST).save(os.path.join(view, 'cover_' + name + '.png'))
     out = dict(
-        note="What grows where on each island, one letter for every 6 metre square, read off satellite pictures (Esri World Imagery, looked at 2026-12-01) by tools/survivor_set/cover.py. BASE TRUTH: real, at 1 tile = 1 metre. F forest, S scrub (trees and bushes with grass between), G green grass, D dry pale grass, R bare rock or red earth, A dry sand, U built (roofs, worn ground), - not land. Rows are squeezed: a letter and how many times it repeats. A square (i, j) of an island is at base tile x0 + i*6, y0 + j*6. share is the per cent of the island under each kind.",
+        note="What grows where on each island, one letter for every 6 metre square, read off satellite pictures (Esri World Imagery, looked at 2026-12-01; Malolo 2026-12-03, Esri's picture of 2026-02-26) by tools/survivor_set/cover.py. BASE TRUTH: real, at 1 tile = 1 metre. F forest, S scrub (trees and bushes with grass between), G green grass, D dry pale grass, R bare rock or red earth, A dry sand, U built (roofs, worn ground), - not land. Rows are squeezed: a letter and how many times it repeats. A square (i, j) of an island is at base tile x0 + i*6, y0 + j*6. share is the per cent of the island under each kind.",
         trust="Read from colour alone at about 3 to 5 metres a dot. Good for the shape of forest against open ground. It cannot tell one kind of tree from another, and shade on a steep slope reads as forest. What the plants ARE comes from the papers in SET_RESEARCH.md, not from the picture.",
         origin=list(ORIGIN), cell=CELL, letters=LETTERS, islands=isl)
     json.dump(out, open(os.path.join(DIR, 'set_cover.json'), 'w'), separators=(',', ':'))

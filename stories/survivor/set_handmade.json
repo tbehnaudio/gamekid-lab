@@ -14,7 +14,8 @@
   { "zone": "mana_beach", "name": "MANA CHALLENGES", "sea": [-1, 1] },
   { "zone": "mana_tribal_west", "name": "MANA TRIBAL", "sea": [-1, 0] },
   { "zone": "mana_tribal", "name": "MANA OVAL", "sea": [1, 0] },
-  { "zone": "mana_sanctuary", "name": "MANA SANCTUARY", "sea": [0, -1] }
+  { "zone": "mana_sanctuary", "name": "MANA SANCTUARY", "sea": [0, -1] },
+  { "zone": "malolo_ponderosa", "name": "PONDEROSA", "sea": [-1, 1] }
  ],
 
  "trails": [

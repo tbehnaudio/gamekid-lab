@@ -97,6 +97,19 @@ zone('yadua_spit', 'yadua', 'Yadua: the sand triangle', 'marooning', 'seen', cir
 zone('sandbank', 'mana', 'The sandbank east of Mana', 'twist', 'worked out', poly(osm.dec(osm.SANDBANK)), 'The 2023 notice lists "Nuku" (sand), and a Fiji travel guide lists "Mana Island Sandbank" as a filming place. This mapped sandbank, 1.6 km east of Mana, is the likely one.',
      'Mapped sand, 128 m by 140 m. It moves with the tide.', 'A reward picnic, a journey stop, or a duel.', ('msaf2023', 'pocketguide', 'osm'))
 
+# ---------------- Malolo: Ponderosa (added 2026-12-03) ----------------
+# Tom: the jury goes "wherever we find out that they go in the actual show". Ponderosa has moved between resorts; the
+# latest report (Reality Blurred, January 2026) puts it at the Malolo Island Resort, on the island's west tip.
+pond = Polygon([m(p) for p in [(177.14524, -17.74087), (177.14764, -17.74114), (177.14849, -17.74249), (177.14892, -17.74385), (177.15005, -17.74507),
+                               (177.14920, -17.74575), (177.14736, -17.74453), (177.14567, -17.74277)]]).intersection(LAND['malolo'].buffer(30))
+zone('malolo_ponderosa', 'malolo', 'Ponderosa (Malolo Island Resort)', 'jury', 'reported', pond,
+     'Ponderosa is where voted-out players stay; the jury lives there until the final Tribal. Reported at the Malolo Island Resort for seasons 41 and 42 and again in January 2026 (seasons 43 to 46 used a resort on Viti Levu, 47 and 48 another). The resort fills the west tip of Malolo: its mapped hotel, two pools, a row of beach bures and its jetty.',
+     'Drawn round the mapped resort buildings and pools on the satellite picture, out to the beach.', 'Jurors live here between Tribal Councils. They roam the resort and leave only by boat, for Tribal.', ('rbpond', 'osm'))
+zone('malolo_jetty', 'malolo', 'Ponderosa jetty', 'landing', 'mapped', line(osm.PIERS['malolo_resort']).buffer(9), 'The mapped jetty at the resort, 46 m long.', 'Mapped.', 'The jury boat to Tribal Council leaves from here.', ('osm',))
+zone('malolo_closed', 'malolo', 'The rest of Malolo', 'closed', 'worked out', LAND['malolo'].difference(pond.buffer(40)),
+     'Malolo is the largest of the Mamanuca Islands: two villages (Yaro and Solevu) and four other resorts (Likuliku, Six Senses, Funky Fish, Tropica) share it. None of it is part of the show.',
+     'The island\'s mapped shore, less the resort.', 'Not in play. The resort fence is the edge of the world for a juror.', ('osm', 'wikimalolo'))
+
 # ---------------- Mana ----------------
 east = unary_union([rect(177.1087, -17.6747, 177.1300, -17.6600), rect(177.1103, -17.6900, 177.1300, -17.6747)]).intersection(LAND['mana'])
 grass = poly(osm.dec(osm.GRASS_MANA))
@@ -141,6 +154,8 @@ for i, (lon, lat, why) in enumerate([(177.1089, -17.6712, 'where the line meets 
     zone('mana_gate_%d' % (i + 1), 'mana', 'Gate or guard hut', 'guard', 'worked out', P(lon, lat).buffer(14), 'Reported: guard huts around the closed side, and a padlocked gate on the path in. Put ' + why + '.', 'A point.', 'The edge of the world for anyone on foot.', ('purplerock', 'liebke5', 'osm'))
 
 CALLS = {
+ 'malolo_ponderosa': 'Our call: Ponderosa is the Malolo Island Resort, the latest reported spot. It has moved between resorts before, and production keeps it quiet.',
+ 'malolo_closed': 'Our call: only the resort is in play on Malolo.',
  'mana_tribal_west': 'Our call: this is THE Tribal Council. It is the only site where a set is seen standing.',
  'mana_tribal': 'Our call: the final Tribal Council, and the fire-making ring. (A location guide says Survivor 50 held Tribal here.)',
  'tavua_s_camp': 'Our call: Kalo\'s beach in Survivor 50. The pin and the thick forest fit; the guide\'s words ("south-east") fit the next beach round.',
@@ -166,7 +181,8 @@ SOURCES = {'gmaps': 'Google Maps: its place pins and its satellite picture, look
            'atlas': 'Atlas of Wonders, Survivor 50 locations', 'purplerock': 'Purple Rock Podcast, a fan\'s boat survey with a local guide (2019)', 'osm': 'OpenStreetMap', 'tripcom': 'Trip.com hotel pages (distances to Google Maps pins)',
            'liebke2': 'Dan Liebke, Survivor Holiday day 2', 'liebke5': 'Dan Liebke, Survivor Holiday day 5', 'tripforum': 'Tripadvisor Mana Island forum', 'vuda': 'Vuda Water Taxi', 'tvinsider': 'TV Insider, on the Survivor 50 set',
            'aol50': 'AOL, on the Survivor 50 set', 'tvline': 'TVLine, the Dream Team', 'insidesurvivor': 'Inside Survivor, On Fire podcast notes', 'dailydot': 'Daily Dot, the set on Google Maps', 'pocketguide': 'Fiji Pocket Guide',
-           'wiki38': 'Wikipedia, Survivor: Edge of Extinction', 'wikiEoE': 'Survivor Wiki and Wikipedia (Nautanivono)', 'people': 'People, on the Survivor 50 set', 'fame10': 'Fame10', 'realityblurred': 'Reality Blurred, camera camps'}
+           'wiki38': 'Wikipedia, Survivor: Edge of Extinction', 'wikiEoE': 'Survivor Wiki and Wikipedia (Nautanivono)', 'people': 'People, on the Survivor 50 set', 'fame10': 'Fame10', 'realityblurred': 'Reality Blurred, camera camps',
+           'rbpond': 'Reality Blurred, on Ponderosa: 2022 (Survivor 42), July 2025 (the Love Island villa, seasons 43 to 46) and January 2026 (Malolo Island Resort)', 'wikimalolo': 'Wikipedia, Malolo'}
 
 if __name__ == '__main__':
     ll = lambda g: [[round(x / KX, 5), round(y / KY, 5)] for x, y in g.exterior.coords][:-1]
@@ -181,6 +197,6 @@ if __name__ == '__main__':
         for b in Z[i + 1:]:
             if a['island'] == b['island'] and 'yadua' not in (a['id'], b['id']) and not {'closed', 'landing', 'guard'} & {a['kind'], b['kind']} and a['_g'].intersection(b['_g']).area > 80: print('  OVERLAP', a['id'], b['id'], round(a['_g'].intersection(b['_g']).area))
     print('beach lengths: tavua ne %d m, se %d m' % (ne.length, se.length))
-    out = dict(note='Shorelines. mana, tavua, yadua, monu: OpenStreetMap, thinned to 3 m ((c) OpenStreetMap contributors). monuriki, yanuya: traced from satellite pictures. reef: traced.', land={k: ll(LAND[k]) for k in LAND}, land_from=LAND_FROM, reef=TRACED['reef'],
+    out = dict(note='Shorelines. mana, tavua, yadua, monu: OpenStreetMap, thinned to 3 m ((c) OpenStreetMap contributors). monuriki, yanuya: traced from satellite pictures. malolo: OpenStreetMap. reef: traced, except Malolo\'s (OpenStreetMap).', land={k: ll(LAND[k]) for k in LAND}, land_from=LAND_FROM, reef=TRACED['reef'] | {k: osm.dec(v) for k, v in osm.REEF.items()},
                beach={k: ll(v) for k, v in BEACH.items()})
     json.dump(out, open('set_outlines.json', 'w'))
