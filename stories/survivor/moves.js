@@ -108,9 +108,9 @@
     b2: { tap: () => { crouchOn = !crouchOn; G.audio.sfx('move'); }, hold: () => { crouchOn = false; }, letgo: () => {} },  // tap: down and stays down, tap again: up. Held: crouched while it is down
     /* THE CONSOLE IS THE GAME'S OWN (Tom, 2026-12-03: "a backpack button could be like the main button in the middle of the console ...
        the settings button could just be where you press settings ... the game settings like volume"). The big button is the
-       backpack; the gear is the game's settings: the game menu (sound, saving), or arranging the buttons. */
-    start: { tap: () => G.runScript(G.packMenu) },
-    set: { tap: () => G.runScript(async () => { const i = await G.ask(['GAME MENU', 'ARRANGE BUTTONS', 'BACK']); if (i === 0) await G.openMenu(); else if (i === 1 && G.pad && G.pad.arrange) G.pad.arrange(true); }) }
+       backpack view; the gear is the game's settings: the game menu (sound, saving), or arranging the buttons. */
+    /* start stays the engine's 'menu', which in SURVIVE is the backpack view (story_hooks.js) */
+    set: { tap: () => G.runScript(async () => { const i = await G.ask(['GAME MENU', 'ARRANGE BUTTONS', 'BACK']); if (i === 0) await (G.packOldMenu || G.openMenu)(); else if (i === 1 && G.pad && G.pad.arrange) G.pad.arrange(true); }) }
   };
   /* drawn first of the story's extras, so the leaves that fly out of a shaken plant stay on top. The thing is lifted off its ground
      (the same cut-out the iso view uses) and set down one dot to the left, then one to the right, and so on. */
