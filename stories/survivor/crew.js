@@ -929,7 +929,11 @@
       if (mine && mine.phase === 'there') { big('⛵ Send them home', '', () => { tripHome(mine); renderPanel(); }, 'release'); big('🚶 Let them roam', 'quiet', () => { tripRoam(mine); renderPanel(); }, 'evroam'); }
       else if (!mine) c3.appendChild(make('p', 'hint', 'Nobody is out for this event.'));
     } else if (K === 'swap') { c3.appendChild(make('p', 'hint', 'Everyone is dealt into new tribes and goes to a new camp.')); big('Swap the tribes', 'warn', () => { reTribe(); renderPanel(); }, 'evswap'); }
-    else if (K === 'mail') { c3.appendChild(make('p', 'hint', 'Tree mail is written on a tribe: in Tribes, tap ✉ on its head. This plays the title for everyone.')); big(IC.mail + ' Tree mail is here', 'quiet', () => { hostCmd({ cmd: 'cut', title: 'TREE MAIL', sub: 'SOMETHING WAITS AT CAMP' }); }, 'evmail'); }
+    else if (K === 'mail') {                                     /* TREE MAIL FOR EVERYONE (Tom, 2026-12-03: "a tree mail going to everybody would be like an event. But sometimes a tree mail only goes to one tribe"): one letter, every tribe. A letter to one tribe is on that tribe's head in Tribes. */
+      c3.appendChild(make('p', 'hint', 'One letter to every tribe. For one tribe only, use ' + IC.mail + ' on its head in Tribes.'));
+      c3.appendChild(writeLine('mailall', 'Tree mail for everyone', t => { logTalk('mail', 'Everyone', t); renderPanel(); }));
+      (S.talk || []).filter(e => e.kind === 'mail' && e.to === 'Everyone').slice(0, 3).forEach(e => c3.appendChild(talkRow(e)));
+    }
     else if (K === 'merge') { c3.appendChild(make('p', 'hint', 'Joining the tribes into one is not built yet. This plays the title for everyone.')); big('🤝 Drop your buffs', 'quiet', () => { hostCmd({ cmd: 'cut', title: 'THE MERGE', sub: 'DROP YOUR BUFFS' }); }, 'evmerge'); }
     framed(c1, 'ev:list'); framed(c2, 'ev:st:' + K); framed(c3, 'ev:c:' + K + ':' + evStage, { foot: foot.children.length ? foot : null });
     cols.appendChild(c1); cols.appendChild(c2); cols.appendChild(c3); el.appendChild(cols);
@@ -1012,9 +1016,19 @@
     if (now) { Object.assign(view, to); clamp(); fly = null; } else fly = { from: Object.assign({}, view), to, t: 0 };
   }
   /* ALL fits the islands, not the whole sea round them (Tom, 2026-12-03: "a touch too zoomed out") */
-  const fitAll = now => { const I = G && G.ISLAND_SET && G.ISLAND_SET.isles; if (!I || !I.length) return flyTo(mapW() / 2, mapH() / 2, minS / 0.9 * 0.96, now);
-    const b = [Math.min(...I.map(q => q.box[0])), Math.min(...I.map(q => q.box[1])), Math.max(...I.map(q => q.box[2])), Math.max(...I.map(q => q.box[3]))], pad = 40;
-    flyTo((b[0] + b[2] + 1) / 2 * T, (b[1] + b[3] + 1) / 2 * T, Math.min(W / ((b[2] - b[0] + pad * 2) * T), H / ((b[3] - b[1] + pad * 2) * T)), now); };
+  /* ...and every bit of land, the smallest islet too (Tom: "a little tiny island ... has to stay in view"), in the part of the map the
+     panel leaves showing (Tom: with the panel up "it barely just doesn't fit") */
+  let landBox = null;
+  function allLand() {
+    if (landBox) return landBox; const CH = G && G.islandChart, S = G && G.islandScale; if (!CH || !S) return null;
+    const k = S.across / CH[0].length, sea = '~ulw'; let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+    CH.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (!sea.includes(row[i])) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; } });
+    return (landBox = x1 < 0 ? null : [x0 * k, y0 * k, (x1 + 1) * k, (y1 + 1) * k]);
+  }
+  const fitAll = now => { const b = allLand(); if (!b) return flyTo(mapW() / 2, mapH() / 2, minS / 0.9 * 0.96, now);
+    const pn = $('#panel'), c0 = cv.getBoundingClientRect(), pr = pn && !document.body.classList.contains('shut') && !document.body.classList.contains('menu') ? pn.getBoundingClientRect() : null;
+    const seen = pr && pr.top > c0.top + 80 && pr.top < c0.bottom ? pr.top - c0.top : H, pad = 48, s = Math.min(W / ((b[2] - b[0] + pad * 2) * T), seen / ((b[3] - b[1] + pad * 2) * T));
+    flyTo((b[0] + b[2]) / 2 * T, (b[1] + b[3]) / 2 * T + (H - seen) / 2 / Math.max(minS, s), s, now); };
   function setMode() {}                                         // there was a second map once (the camp rooms); callers are left as they were
   const SET_MAP = 'https://claude.ai/artifact/EX7G4Gjqz9hkWK52RL6iMB';   // Tom's own page: the real filming islands, camps, Mana HQ and a camp layout, with sources
   /* THE SMALL BUTTONS ON THE MAP (Tom, 2026-12-02: "the controls for the map sprite need to be more compact and better. Upper
