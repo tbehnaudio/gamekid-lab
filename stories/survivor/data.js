@@ -1062,12 +1062,15 @@
        'up'     over the head on both raised hands (the classic top-down games)
        'hand'   in one hand at the side, at hip height, like a Lego figure's C hand (the arm stays as it is)
        'float'  no arms: it hovers beside the body at chest height and bobs a little, like VeggieTales */
+  let holdSide = 'right';                                       // the screen side a held thing is on, facing us or away: the last side he faced
   G.SURVIVOR_HOLD = G.SURVIVOR_HOLD || (() => { try { const h = new URLSearchParams(location.search).get('hold'); return ['up', 'hand', 'float'].indexOf(h) >= 0 ? h : 'hand'; } catch (e) { return 'hand'; } })();   // Tom, 21:18: "lego way is best". The others stay to try: survivor.html?hold=up
   const holdStyle = () => G.SURVIVOR_HOLD;
   const overHead = () => {
     const b = bodyAt(), P = G.player, top = G.survivorHoldTop ? G.survivorHoldTop(P.style) : 1, by = top + 6, d = P.dir, st = holdStyle();
-    if (st === 'hand') return d === 'left' ? { x: b.x - 2, y: b.y + by - 1 } : d === 'right' ? { x: b.x + 10, y: b.y + by - 1 } : { x: b.x + (d === 'up' ? 8 : 9), y: b.y + by };   // seen from behind it is in front of him: only its edge peeks out
-    if (st === 'float') { const bob = (G.tick >> 4) & 1; return d === 'left' ? { x: b.x - 5, y: b.y + by - 3 - bob } : d === 'right' ? { x: b.x + 13, y: b.y + by - 3 - bob } : { x: b.x + (d === 'up' ? -4 : 12), y: b.y + by - 3 - bob }; }
+    if (d === 'left' || d === 'right') holdSide = d;            // facing us or away, it stays on the side he turned from (Tom, 21:26)
+    const R = holdSide === 'right';
+    if (st === 'hand') return d === 'left' ? { x: b.x - 2, y: b.y + by - 1 } : d === 'right' ? { x: b.x + 10, y: b.y + by - 1 } : d === 'up' ? { x: b.x + (R ? 8 : 0), y: b.y + by } : { x: b.x + (R ? 9 : -1), y: b.y + by };   // seen from behind it is in front of him: only its edge peeks out
+    if (st === 'float') { const bob = (G.tick >> 4) & 1; return d === 'left' ? { x: b.x - 5, y: b.y + by - 3 - bob } : d === 'right' ? { x: b.x + 13, y: b.y + by - 3 - bob } : { x: b.x + (R ? 12 : -4), y: b.y + by - 3 - bob }; }
     return { x: b.x + 4, y: b.y + top - 7 };                    // an 8-dot thing whose bottom row sits on the top of the head
   };
   const atHand = () => { const b = bodyAt(), d = DIRV[G.player.dir] || [0, 1]; return { x: b.x + 4 + d[0] * 9, y: b.y + 5 + d[1] * 7 }; };
@@ -1127,6 +1130,7 @@
   }
   G.overlays.push(function drawHands() {
     if (!G.player || !G.cam || G.state.scene !== 'world') return;
+    if (G.player.dir === 'left' || G.player.dir === 'right') holdSide = G.player.dir;   // remembered even with nothing in his hands
     const id = hand(), P = G.player;
     if (id && lifted()) {                                        // the thing, in his hand (HOW A THING IS HELD)
       const o = overHead();
