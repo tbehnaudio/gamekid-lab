@@ -75,6 +75,38 @@
       if (dir === 'down') { p.rect(6, y + 6 + bob, 4, 1, C.IN); p.px(4, y + 5 + bob, C.SK); p.px(11, y + 5 + bob, C.SK); } else p.rect(6, y - 1 + bob, 4, 1, C.IN);   // the bow
     }
   });
+  /* THE TRIBE BOATS (Tom, 2026-12-03: "real boats ... I want the design of these boats to be very nice and the little people to
+     look very good in them"; "they kind of look maybe a little bit islandy but they're still kind of normal little fishing
+     speedboats", "the boats might also just match the color of the tribe"). A Fijian open fibreglass boat with an outboard on
+     the stern: the hull in the tribe's colour, a cream gunwale, a stripe down the side (red on a light hull, cream on a dark
+     one), the bow raised, the motor's dark cowl hanging off the back. The tribe sits in a row inside, seen from the waist up.
+     One picture for the host's map and for a player's own screen: G.longboatPic(styles, seats, dir, colour).
+     styles: who is in it now (people's looks); seats: how long the boat is (a waiting boat has empty seats);
+     dir: 'left' or 'right' (the bow); colour: the tribe's colour (a palette number) or null for a plain boat. */
+  const boatPics = {}, SEAT = 10;
+  G.longboatPic = function (styles, seats, dir, col) {
+    const n = Math.max(1, seats || 1, styles.length), key = styles.map(s => s.id).join(',') + '|' + n + '|' + dir + '|' + col;
+    if (boatPics[key]) return boatPics[key];
+    const P = G.PAL, hullC = col == null ? C.CR : col, light = [C.CR, C.LV, C.RO, C.SK, C.MT, C.BT, C.PE, C.AM].indexOf(hullC) >= 0;
+    const W = 4 + 4 + SEAT * (n - 1) + 16 + 8, H = 21, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const x = cv.getContext('2d'); x.imageSmoothingEnabled = false;
+    const r = (a, b, w, h, c) => { x.fillStyle = P[c]; x.fillRect(a, b, w, h); };
+    const bowX = W - 1;
+    r(6, 9, W - 13, 1, C.CR); r(6, 10, W - 12, 2, C.IN);                              // the far gunwale and the dark inside of the boat
+    r(7, 10, W - 15, 1, C.WN);                                                          // the bench seats down the middle, in wood
+    styles.forEach((s, k) => { x.drawImage(G.sprite(s, 'right', 0), 4 + 4 + SEAT * k - 4, 0); });   // the tribe, stern to bow
+    for (let row = 0; row < 8; row++) {                                                 // the near side of the hull, row by row
+      const y = 12 + row, xl = 4 + Math.max(0, row - 5), xr = bowX - Math.max(0, row * 2 - 3) - (row === 0 ? 0 : 1);
+      const c = row === 0 ? C.CR : row === 2 ? (light ? C.RB : C.CR) : row >= 6 ? C.IN : hullC;
+      r(xl, y, xr - xl + 1, 1, c); r(xl, y, 1, 1, C.IN); r(xr, y, 1, 1, C.IN);
+    }
+    r(5, 13, W - 12, 1, light ? hullC : hullC); r(bowX - 5, 10, 4, 2, C.CR); r(bowX - 2, 9, 2, 1, C.CR); r(bowX - 1, 9, 1, 3, C.IN);   // the bow, raised
+    r(0, 8, 4, 5, C.IN); r(1, 9, 2, 1, C.PW); r(0, 13, 1, 1, C.IN); r(1, 13, 2, 6, C.IN);   // the outboard: its cowl, and its leg into the water
+    r(bowX - 9, 20, 6, 1, C.CR); r(bowX - 4, 19, 2, 1, C.CR); r(3, 19, 1, 1, C.CR); r(0, 20, 6, 1, C.CR);   // white water at the bow and behind the motor
+    let out = cv;
+    if (dir === 'left') { out = document.createElement('canvas'); out.width = W; out.height = H; const o = out.getContext('2d'); o.translate(W, 0); o.scale(-1, 1); o.drawImage(cv, 0, 0); }
+    return (boatPics[key] = out);
+  };
   /* ONE GAME (Tom, 2026-12-02): "one server one map one host ... The host is the main player ... The castaways view the game and
      interact in the limited way we allow with their limited console view." The host's own sprite is a real player in this
      same game: the host's page runs a copy of it out of sight (survivor.html?host=1) and is its camera and its controls
