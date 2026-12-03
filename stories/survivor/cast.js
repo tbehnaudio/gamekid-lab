@@ -45,18 +45,50 @@
   }
 
   /* ---------------- the host has you ---------------- */
-  const todo = []; let held = false, wake = null, cut = null, dark = null;
+  const todo = []; let held = false, wake = null, cut = null, dark = null, ride = null;
+  const RIDE = 270;                               // frames of the boat ride (about four and a half seconds)
+  const riders = {};
+  function rideStyle() {                          // the player as they look now, sitting in a boat
+    const b = G.player.style; if (!b) return null; if ((b.addons || []).indexOf('boat') >= 0) return b;
+    return riders[b.id] || (riders[b.id] = Object.assign({}, b, { id: b.id + '_ride', addons: (b.addons || []).concat(['boat']) }));
+  }
+  function isle(x, palms) {                       // a low island seen from the sea: sand, a green crown, a palm or two
+    G.rect(x, 52, 64, 6, C.BT); G.rect(x + 4, 50, 56, 2, C.BT); G.rect(x + 8, 42, 46, 8, C.EM); G.rect(x + 14, 38, 30, 4, C.EM); G.rect(x + 8, 49, 46, 1, C.MT);
+    palms.forEach(px => { G.rect(x + px, 30, 2, 14, C.WN); G.rect(x + px - 5, 29, 12, 2, C.EM); G.rect(x + px - 3, 27, 8, 2, C.EM); G.px(x + px - 6, 31, C.EM); G.px(x + px + 7, 31, C.EM); });
+  }
+  function beach(x, right) {                      // a shore close by: wet sand at the waterline, dry sand, then green and a palm
+    const w = 60, x0 = right ? x : x - w;
+    G.rect(x0, 70, w, 74, C.BT); G.rect(right ? x0 : x0 + w - 4, 70, 4, 74, C.SK);                          // the sand, its wet edge
+    for (let i = 0; i < 9; i++) G.rect(right ? x0 + 8 + (i * 13) % 50 : x0 + 4 + (i * 13) % 50, 78 + (i * 17) % 60, 2, 1, C.PE);
+    G.rect(right ? x0 + 26 : x0, 62, 34, 10, C.EM); G.rect(right ? x0 + 30 : x0, 58, 30, 4, C.EM);
+    const px = right ? x0 + 40 : x0 + 22; G.rect(px, 40, 2, 24, C.WN); G.rect(px - 7, 38, 16, 2, C.EM); G.rect(px - 4, 36, 10, 2, C.EM); G.px(px - 8, 40, C.EM); G.px(px + 9, 40, C.EM);
+  }
+  function drawRide(r) {
+    const t = G.tick - r.t0, k = Math.min(1, t / r.n);
+    G.rect(0, 0, 160, 56, C.SK); G.rect(0, 56, 160, 88, C.SA); G.rect(0, 56, 160, 2, C.TL);               // sky, the far sea, the sea
+    for (let i = 0; i < 26; i++) { const x = ((i * 41 - t * (1 + (i % 3))) % 176 + 176) % 176 - 8, y = 62 + (i * 29) % 76; G.rect(x, y, 4 + (i % 3) * 2, 1, i % 4 ? C.TL : C.SK); }   // the water slides by
+    isle(Math.round(70 - k * 120), [22]);                                                                    // islands far off, drifting by
+    beach(Math.round(64 - Math.min(1, k / 0.3) * 80), false);                                            // the shore you left, close by
+    if (k > 0.6) beach(Math.round(166 - (k - 0.6) / 0.4 * 52), true);                                      // the shore you are going to
+    const bx = Math.round(34 + (k < 0.2 ? k / 0.2 * 28 : k > 0.82 ? 28 + (k - 0.82) / 0.18 * 20 : 28)), by = 84 + (k < 0.97 ? (t >> 4) & 1 : 0);   // it pulls away, crosses, and runs up onto the sand
+    for (let i = 1; i < 6; i++) G.rect(bx - i * 7, by + 25 + (i & 1), 5, 1, C.CR);                        // the wake
+    const st = rideStyle(); if (st) { G.ctx.imageSmoothingEnabled = false; G.ctx.drawImage(G.sprite(st, 'right', (t >> 3) & 1 ? 1 : 0), bx, by, 32, 32); }
+    G.rect(0, 0, 160, 12, C.IN); G.textCenter(r.text, 3, C.CR, 1);
+  }
   const next = () => new Promise(r => { if (todo.length) r(todo.shift()); else wake = () => { wake = null; r(todo.shift()); }; });
   async function hold() {                         // one long script: while it runs the engine takes no walking from the player
     held = true;
     for (;;) {
       const d = await next();
       if (d.cmd === 'free') break;
-      if (d.cmd === 'boat') {                      // between islands: not a long ride, a short dark cut with one line of words
+      if (d.cmd === 'boat') {                      // between islands
         if (d.fast) { if (G.ISLAND.put) G.ISLAND.put(d.to); G.player.dir = 'up'; continue; }   // a SNAP (the host's fast way, for testing or to save time): no boat, no dark, just there
-        await G.fadeOut(); dark = d.text || 'THE BOAT'; G.fadeV = 0;       // the dark screen is drawn here (below), so the words can stand on it
-        if (G.ISLAND.put) G.ISLAND.put(d.to); G.player.dir = 'up';
-        await G.wait(80); G.fadeV = 1; dark = null; await G.fadeIn();
+        /* THE BOAT RIDE (Tom, 2026-12-02: the boat overhaul, "real boat ride"). You see yourself in the boat: it pulls away from
+           one shore, crosses open water, and runs up onto the far one. Then you are set down there, on the sand. */
+        await G.fadeOut(); ride = { text: d.text || 'THE BOAT', t0: G.tick, n: RIDE }; G.fadeV = 0;
+        await G.wait(RIDE - 18); await G.fadeOut();
+        if (G.ISLAND.put) G.ISLAND.put(d.to); G.player.dir = d.face || 'up';
+        ride = null; await G.fadeIn();
       } else if (d.cmd === 'walk') {               // to your mark, one tile at a time, the computer's feet
         for (const ch of d.path) { await G.walk(G.player, ch); G.islandStep(); }
         if (d.face) G.player.dir = d.face;
@@ -114,6 +146,7 @@
   };
   G.overlays.push(function castAndHost() {
     syncCast();
+    if (ride) drawRide(ride);
     if (dark) { G.rect(0, 0, 160, 144, C.IN); G.rect(52, 80, 56, 1, C.SA); G.rect(60, 84, 40, 1, C.SA); G.textCenter(dark, 62, C.CR, 1); }
     if (pen) { G.rect(0, 0, 160, 144, C.IN); G.textCenter('WRITE A NAME', 10, C.CR, 1); sheet(PX, PY, [...pen.ink], null); G.textCenter(G.btn('A') + ' DONE    ' + G.btn('B') + ' WIPE', 126, C.SK, 1); }
     if (shown) { G.rect(0, 0, 160, 144, C.IN); G.textCenter(shown.title, 10, C.BT, 1); sheet(PX, PY, shown.ink, shown.name); G.textCenter(shown.name, 124, C.CR, 1); }
