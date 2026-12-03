@@ -710,7 +710,9 @@
     for (let k = 0; k < 6; k++) {
       const n = 5 - k; if (n >= 4 && filled <= 4) continue;       // n: which half step this cell is (0 the thin end); no green cells without green
       const h = WEDGE[k], green = n >= 4;
-      G.rect(cx, base - h - 1, 5, h + 2, C.IN); G.rect(cx + 1, base - h, 3, h, C.CR);
+      /* nothing behind it (Tom, 2026-12-03: "the belly bar ... still has something behind it"; "I'd like the screen to remain as
+         clear as possible"): only a thin dark edge round each cell and the food in it; an empty cell shows the island through */
+      G.rect(cx, base - h - 1, 5, 1, C.IN); G.rect(cx, base, 5, 1, C.IN); G.rect(cx, base - h, 1, h, C.IN); G.rect(cx + 4, base - h, 1, h, C.IN);
       if (n < filled) { const part = n === filled - 1 ? Math.max(0.12, Math.min(1, half - n)) : 1, fh = Math.max(1, Math.round(h * part)); G.rect(cx + 1, base - fh, 3, fh, green ? C.EM : C.AM); }
       cx += 4;
     }
@@ -718,7 +720,7 @@
        slotting in to its left. Set the backpack down and its slot goes; the rest move out to the edge. */
     let hx = 160 - 2 - 12;
     const slot = id => { G.rect(hx, 2, 12, 12, C.IN); G.rect(hx + 1, 3, 10, 10, C.CR); G.ctx.drawImage(G.itemIcon(id), hx + 2, 4); hx -= 13; };
-    if (!F().packAt) slot('pack');
+    /* no backpack slot: the console's own backpack button says it (Tom, 2026-12-03: "a little symbol in the upper right corner ... I don't really understand what that does") */
     Object.keys(SMART_WORD).forEach(t => { if (hasTool(t)) slot(t); });
   });
 
@@ -1258,6 +1260,22 @@
     s.x.drawImage(icon, 0, 0); s.x.globalCompositeOperation = 'destination-out'; s.x.drawImage(body, -ox, -oy);
     return (hid[k] = s.c);
   }
+  /* THE PROMPT LEAVES THE SCREEN (Tom, 2026-12-03: "I do like the little prompt though, like A2 to drop or pick up ... What if
+     the prompt for what to do was above the screen in that blank space?"). What each button does now is a small line on the
+     console itself, off the game screen: above it where the phone leaves room, otherwise just under it. */
+  G.overlays.push(function promptLine() { showPrompt(handLine()); });
+  let promptEl = null, promptWas = null;
+  function showPrompt(line) {
+    if (line === promptWas && promptEl) { placePrompt(); return; } promptWas = line;
+    if (!promptEl) { promptEl = document.createElement('div'); promptEl.className = 'sv-prompt'; promptEl.setAttribute('aria-live', 'polite'); document.body.appendChild(promptEl); }
+    const segs = []; (line || '').replace(/\{(A2|B2|A|B)\} ([A-Z ]+?)(?=\s{2}|$)/g, (m, b, w) => { segs.push([G.btn(b), w.trim()]); return m; });
+    promptEl.innerHTML = segs.map(([b, w]) => '<span class="cap">' + b + '</span>' + w.toLowerCase().replace(/^./, c => c.toUpperCase())).join('<span class="gap"></span>');
+    promptEl.hidden = !segs.length; placePrompt();
+  }
+  function placePrompt() {
+    if (!promptEl || promptEl.hidden || !G.cv) return; const r = G.cv.getBoundingClientRect(), h = promptEl.offsetHeight || 22;
+    const top = r.top >= h + 8 ? r.top - h - 4 : r.bottom + 6; promptEl.style.top = Math.round(top) + 'px'; promptEl.style.left = Math.round(r.left + r.width / 2) + 'px';
+  }
   G.overlays.push(function drawHands() {
     if (!G.player || !G.cam || G.state.scene !== 'world') return;
     if (G.player.dir === 'left' || G.player.dir === 'right') holdSide = G.player.dir;   // remembered even with nothing in his hands
@@ -1283,14 +1301,6 @@
       const k = Math.min(1, (G.tick - lifting.t0) / LIFT), a = atHand(), b = overHead();
       G.ctx.drawImage(G.itemIcon(id), Math.round(a.x + (b.x - a.x) * k), Math.round(a.y + (b.y - a.y) * k));
     }
-    /* the line: each button as a small rounded cap with its name, then what it does, on one dark strip along the bottom */
-    const line = handLine(); if (!line) return;
-    const segs = []; line.replace(/\{(A2|B2|A|B)\} ([A-Z ]+?)(?=\s{2}|$)/g, (m, b, w) => { segs.push([G.btn(b), w.trim()]); return m; });
-    if (!segs.length) return;
-    const width = segs.reduce((n, q) => n + q[0].length * 6 + 4 + 3 + q[1].length * 6, 0) + (segs.length - 1) * 8 + 6, x0 = Math.round((160 - width) / 2);
-    G.rect(x0 + 1, 131, width - 2, 13, C.IN); G.rect(x0, 132, width, 11, C.IN);
-    let x = x0 + 3;
-    segs.forEach(([b, w]) => { const bw = b.length * 6 + 3; G.rect(x + 1, 133, bw - 2, 9, C.AM); G.rect(x, 134, bw, 7, C.AM); G.text(b, x + 2, 134, C.IN); x += bw + 3; G.text(w, x, 134, C.CR); x += w.length * 6 + 8; });
   });
   /* THE HOLDING DEMO (Tom, 2026-12-03: "could you build me a demo so I can test it out without having to set up a whole scenario
      of grabbing an item?"). survivor.html?demo=hold: once you are on the island you are set down on open sand holding a
