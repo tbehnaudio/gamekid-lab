@@ -68,6 +68,30 @@
     G.rect(x, 104, 44, 5, C.WN); G.rect(x, 103, 44, 1, C.BT); for (let i = 0; i < 6; i++) G.rect(x + 2 + i * 8, 104, 1, 5, C.IN);   // the planks
     for (let i = 0; i < 3; i++) G.rect(x + 4 + i * 16, 109, 3, 14, C.WN);                                         // the posts down into the water
   }
+  /* YOUR OWN VIEW OF THE TRIP (Tom, 2026-12-03: "your view from your screen should be a fairly zoomed in view of you and your
+     tribe mates all moving together as a group ... kind of a bird's eye view of you and your group all moving together. To the
+     location. And that can be zoomed out in a pretty far way"). Seen from above: the sea and the islands, a dot a square of the
+     chart, and your group's boat in the middle, its wake behind it, going the way the host's map shows. Only your own boat:
+     you never see the other tribes'. SEA_ZOOM is how close (screen dots a chart square); how far out is to be tried. */
+  const SEA_ZOOM = 2;
+  function along(route, f) {
+    const segs = route.slice(1).map((p, k) => Math.hypot(p[0] - route[k][0], p[1] - route[k][1])), tot = segs.reduce((x, y) => x + y, 0) || 1; let d = f * tot;
+    for (let k = 0; k < segs.length; k++) { if (d <= segs[k] || k === segs.length - 1) { const t = segs[k] ? Math.min(1, d / segs[k]) : 1; return [route[k][0] + (route[k + 1][0] - route[k][0]) * t, route[k][1] + (route[k + 1][1] - route[k][1]) * t]; } d -= segs[k]; }
+    return route[route.length - 1];
+  }
+  function drawSea(r) {
+    const t = G.tick - r.t0, k = Math.min(1, t / r.n), K = G.islandScale.K, P = SEA_ZOOM, at = along(r.route, k), ahead = along(r.route, Math.min(1, k + 0.01));
+    const cx = at[0] / K, cy = at[1] / K, sw = 160 / P, sh = 132 / P, pic = G.islandSeaPic();
+    G.rect(0, 0, 160, 144, C.SA); G.ctx.imageSmoothingEnabled = false; G.ctx.drawImage(pic, cx - sw / 2, cy - sh / 2, sw, sh, 0, 12, 160, 132);
+    for (let i = 0; i < 18; i++) { const x = ((i * 37 + (t >> 1)) % 170) - 5, y = 14 + (i * 23) % 128; G.rect(x, y, 2, 1, C.TL); }   // glints on the water
+    const S = q => [Math.round(80 + (q[0] / K - cx) * P), Math.round(78 + (q[1] / K - cy) * P)];
+    for (let j = 1; j <= 8; j++) { const q = S(along(r.route, Math.max(0, k - j * 0.006))); G.rect(q[0] - 1, q[1], 2, 1, C.CR); }   // the wake
+    const dx = ahead[0] - at[0], dy = ahead[1] - at[1], wide = Math.abs(dx) >= Math.abs(dy);
+    const bw = wide ? 13 : 7, bh = wide ? 7 : 13; G.rect(80 - (bw >> 1), 78 - (bh >> 1), bw, bh, C.WN); G.rect(80 - (bw >> 1) + 1, 78 - (bh >> 1) + 1, bw - 2, bh - 2, C.AM);   // the boat, seen from above
+    const n = Math.max(1, Math.min(6, r.mates || 1)), col = r.buff == null ? C.RB : r.buff;
+    for (let i = 0; i < n; i++) { const o = i - (n - 1) / 2, x = wide ? Math.round(80 + o * 2) : 79, y = wide ? 77 : Math.round(78 + o * 2); G.rect(x, y, 1, 1, i === 0 && (t >> 4) & 1 ? C.CR : col); }   // you and your tribe mates, in your buff colour (you blink)
+    G.rect(0, 0, 160, 12, C.IN); G.textCenter(r.text, 3, C.CR, 1);
+  }
   function drawRide(r) {
     const t = G.tick - r.t0, k = Math.min(1, t / r.n);
     G.rect(0, 0, 160, 56, C.SK); G.rect(0, 56, 160, 88, C.SA); G.rect(0, 56, 160, 2, C.TL);               // sky, the far sea, the sea
@@ -90,7 +114,7 @@
         if (d.fast) { if (G.ISLAND.put) G.ISLAND.put(d.to); G.player.dir = 'up'; continue; }   // a SNAP (the host's fast way, for testing or to save time): no boat, no dark, just there
         /* THE BOAT RIDE (Tom, 2026-12-02: the boat overhaul, "real boat ride"). You see yourself in the boat: it pulls away from
            one shore, crosses open water, and runs up onto the far one. Then you are set down there, on the sand. */
-        await G.fadeOut(); ride = { text: d.text || 'THE BOAT', t0: G.tick, n: RIDE, how: d.how || 'beach' }; G.fadeV = 0;
+        await G.fadeOut(); ride = { text: d.text || 'THE BOAT', t0: G.tick, n: RIDE, how: d.how || 'beach', route: d.route && d.route.length > 1 && G.islandSeaPic ? d.route : null, mates: d.mates, buff: d.buff }; G.fadeV = 0;
         await G.wait(RIDE - 18); await G.fadeOut();
         if (d.land && d.walk) {                    // a place up the trail (Tom, 2026-12-03): step off at the landing, a few steps up the trail, then movie magic, you are there
           if (G.ISLAND.put) G.ISLAND.put(d.land); G.player.dir = 'up'; ride = null; await G.fadeIn();
@@ -159,7 +183,7 @@
   };
   G.overlays.push(function castAndHost() {
     syncCast();
-    if (ride) drawRide(ride);
+    if (ride) { if (ride.route) drawSea(ride); else drawRide(ride); }
     if (dark) { G.rect(0, 0, 160, 144, C.IN); G.rect(52, 80, 56, 1, C.SA); G.rect(60, 84, 40, 1, C.SA); G.textCenter(dark, 62, C.CR, 1); }
     if (pen) { G.rect(0, 0, 160, 144, C.IN); G.textCenter('WRITE A NAME', 10, C.CR, 1); sheet(PX, PY, [...pen.ink], null); G.textCenter(G.btn('A') + ' DONE    ' + G.btn('B') + ' WIPE', 126, C.SK, 1); }
     if (shown) { G.rect(0, 0, 160, 144, C.IN); G.textCenter(shown.title, 10, C.BT, 1); sheet(PX, PY, shown.ink, shown.name); G.textCenter(shown.name, 124, C.CR, 1); }
@@ -170,4 +194,5 @@
     }
   });
   G.castHeld = () => held;                         // for tests
+  G.castRide = () => ride;
 })();
