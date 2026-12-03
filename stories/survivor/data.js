@@ -228,9 +228,12 @@
       if (d.crew && Array.isArray(d.crew.things)) crew = d.crew; else crewLoad();
       if (G.maps && G.S) G.syncIsland();
     }
-    else if (d.t === 'give' && G.S && WORD[d.item]) {             // the host put something in this player's backpack (Tom, 2026-12-02: items reach a player "via their pack")
-      const f = F(); if (d.item === 'idol') f.moreIdols = (f.moreIdols || 0) + 1; else if (d.item === 'note') f.notes = (f.notes || []).concat(['']); else f[d.item] = (f[d.item] || 0) + 1;
-      G.toast('IN YOUR BACKPACK: ' + WORD[d.item]); G.audio.sfx('select'); lastSent = ''; if (G.autosave) G.autosave();
+    else if (d.t === 'give' && G.S) {                             // the host put something in this player's backpack (Tom, 2026-12-02: items reach a player "via their pack")
+      /* ANY ITEM, WHOLE (Tom, 2026-12-03: "I want all items to be able to go into the backpack ... And be taken out of the backpack. As
+         a whole item"). What the game knows counts as itself; anything else (a fire pit, a fern) is carried whole, by name. */
+      const f = F(); if (d.item === 'idol') f.moreIdols = (f.moreIdols || 0) + 1; else if (d.item === 'note') f.notes = (f.notes || []).concat(['']); else if (WORD[d.item]) f[d.item] = (f[d.item] || 0) + 1;
+      else { f.carry = f.carry || {}; const c = f.carry[d.item] = f.carry[d.item] || { name: d.name || d.item, n: 0 }; c.n++; }
+      G.toast('IN YOUR BACKPACK: ' + (WORD[d.item] || String(d.name || d.item).toUpperCase())); G.audio.sfx('select'); lastSent = ''; if (G.autosave) G.autosave();
     }
     else if (d.t === 'rename' && G.S && !G.HOSTMODE) {           // the host retyped a name: it changes here at once, and nobody is moved
       const me = F().me; if (me && d.me && me.id === d.me.id) { me.name = d.me.name; me.tribe = d.me.tribe; lastSent = ''; if (G.autosave) G.autosave(); }
@@ -418,6 +421,7 @@
     (f.finds || []).forEach(n => l.push('\n' + n.name + '\n' + (n.text || '')));        // each named one, and what it does
     if (f.notes && f.notes.length) l.push('Notes: ' + f.notes.length);
     PILE.forEach(q => { if (f[q[0]]) l.push(q[1] + ': ' + f[q[0]]); });
+    Object.keys(f.carry || {}).forEach(k => { const c = f.carry[k]; if (c.n) l.push(c.name + ': ' + c.n); });   // carried whole, by name
     crew.things.forEach(c => { if (c.kind === 'rack' && c.holds && c.held === meName()) l.push((SMART_WORD[c.holds.type] || 'TOOL').charAt(0) + (SMART_WORD[c.holds.type] || 'TOOL').slice(1).toLowerCase() + ' (the tribe\u2019s: put it back on its rack)'); });
     return l.length ? l.join('\n') : 'Empty, apart from sand.';
   }
