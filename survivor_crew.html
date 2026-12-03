@@ -315,6 +315,24 @@
   body:not(.menu) #panel .hint { margin: 1px 2px 0; } body:not(.menu) #panel .quick.tight { margin: 1px 0 2px; gap: 2px; }
   body:not(.menu) #panel .catalog { gap: 2px; } body:not(.menu) #panel .scol { padding: 4px 5px; } body:not(.menu) #panel .srow { padding: 2px 0; }
   body:not(.menu) #panel .seg.two { padding: 1px; } body:not(.menu) #panel .c3det .btn { margin-top: 2px; }
+  /* COLUMNS THAT SCROLL ON THEIR OWN (Tom, 2026-12-03: "each column scrolls independently. I don't like how they all scroll
+     together. Almost like 3 cards ... the bottom is probably good ... for other extra settings. Let's keep the top clear").
+     A tab drawn as columns fills the panel: each column is its own little card that scrolls by itself, its head stays put,
+     and the bar at the foot (the one action) stays at the foot. */
+  #panel .tab.colmode:not([hidden]) { display: flex; flex-direction: column; overflow: hidden; }
+  #panel .tab.colmode > .thirds, #panel .tab.colmode > .tribes3 { flex: 1; min-height: 0; align-items: stretch; }
+  #panel .tab.colmode .c3, #panel .tab.colmode .tcol { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; min-height: 0; -webkit-overflow-scrolling: touch; scrollbar-width: none; background: #e9e9ee; border-radius: 6px; padding: 0 1px 2px; }
+  #panel .tab.colmode .c3::-webkit-scrollbar, #panel .tab.colmode .tcol::-webkit-scrollbar { display: none; }
+  #panel .tab.colmode .c3 .ch, #panel .tab.colmode .tcol h2 { position: sticky; top: 0; z-index: 1; background: #e9e9ee; padding: 2px 2px 1px; margin: 0 !important; }
+  #panel .tab.colmode .c3det { background: #fff; }
+  #panel .tab.colmode .c3det .ch { background: #fff; }
+  #panel .tab.colmode > .gobar { position: static; flex: none; margin: 1px -1px -4px !important; }
+  #panel .tab.colmode .tcol .list { border-radius: 4px; }
+  /* tighter again (Tom: "they can go even tighter"): 1 px edges and gaps */
+  body:not(.menu) #panel .tab, body:not(.menu) #tab-areas { padding: 1px 1px 4px; }
+  body:not(.menu) #panel .thirds, body:not(.menu) #panel .boat3, body:not(.menu) #panel .tribes3, body:not(.menu) #panel .two, body:not(.menu) #panel .scoregrid { gap: 1px; }
+  body:not(.menu) #panel .seg, body:not(.menu) #panel .quick.tight, body:not(.menu) #panel .catalog { gap: 1px; }
+  body:not(.menu) #panel h2 { margin: 2px 2px 1px; } body:not(.menu) #phead { padding: 0 2px 0 6px; }
 </style>
 </head>
 <body>

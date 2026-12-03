@@ -1207,7 +1207,7 @@
     const list = inRoom() ? TABS.room : TABS.setup; if (!list.some(q => q[0] === tab)) tab = list[0][0];
     document.querySelectorAll('#tabs button').forEach(b => { const k = b.getAttribute('data-tab'); if (!k) return; const q = list.find(o => o[0] === k); b.hidden = !q; if (q) b.textContent = q[1]; b.classList.toggle('on', k === tab); });
     const gear = $('#gear'); gear.hidden = !admin; gear.textContent = '\uD83D\uDDFA\uFE0F'; gear.setAttribute('aria-label', 'Back to the map'); $('#menubtn').hidden = false; document.body.classList.toggle('menu', admin);   // the menu is opened by its own small button on the map; inside it, this is the way back
-    ['place', 'hidden', 'cast', 'roster', 'schedule', 'games', 'live', 'talk', 'areas', 'score'].forEach(k => { $('#tab-' + k).hidden = !(k === tab || (k === 'hidden' && tab === 'place')); });
+    ['place', 'hidden', 'cast', 'roster', 'schedule', 'games', 'live', 'talk', 'areas', 'score'].forEach(k => { $('#tab-' + k).hidden = k !== tab; /* what is placed is a kind in Items now: Placed */ });
     paintTools();
   }
   /* THE HOST'S TOOLS (Tom, 2026-12-02): on a phone the map is the work space and the tools are a row along the bottom. A tool
@@ -1380,6 +1380,7 @@
   }
   function areaBrowser(el, doName, doIt) {
     const A = allAreas().slice().sort((a, b) => AISLE.indexOf(a.isle) - AISLE.indexOf(b.isle) || rankK(a.kind) - rankK(b.kind) || a.name.localeCompare(b.name));
+    el.classList.add('colmode');
     const cols = make('div', 'thirds'), c1 = make('div', 'c3'), c2 = make('div', 'c3'), c3 = make('div', 'c3 wide');
     const isles = AISLE.filter(i => A.some(a => a.isle === i)); const I = isleOnly && isles.includes(isleOnly) ? isleOnly : (areaSel ? areaSel.isle : isles[0]);
     c1.appendChild(make('div', 'ch', 'Island')); isles.forEach(i => { const n = A.filter(a => a.isle === i).length, b = make('button', 'c3b' + (i === I ? ' on' : ''), '<i style="background:' + isleCol(i) + '"></i>' + esc(i) + ' <small>' + n + '</small>'); b.type = 'button'; b.style.setProperty('--c', isleCol(i)); b.setAttribute('data-isle', i); b.addEventListener('click', () => { isleOnly = i; kindOnly = null; goIsle(i); renderPanel(); }); c1.appendChild(b); });
@@ -1396,7 +1397,7 @@
   function renderPanel() {
     if (!G) return;
     if (!nest) fitTabs();
-    if (!nest && tab === 'place' && SEA && G.ISLAND_SET) { nest = true; try { tab = 'hidden'; renderPanel(); tab = 'place'; renderPanel(); } finally { tab = 'place'; nest = false; } { const a = $('#tab-place'), b = $('#tab-hidden'); while (b.firstChild) a.appendChild(b.firstChild); b.hidden = true; } return; }   // in the control room, what is hidden is listed under the hiding tools
+    document.querySelectorAll('#panel .tab.colmode').forEach(e => e.classList.remove('colmode'));   // a tab whose columns scroll on their own says so each time it is drawn
     if (tab === 'live') renderLive();
     else if (tab === 'score') renderScore();
     else if (tab === 'place') {
@@ -1411,18 +1412,20 @@
       /* ITEMS AS THIRDS (Tom, 2026-12-03: "Let's apply that third system to the ... items tab as well"; before: "you have to
          scroll through the whole catalog of items until you get to the details"). What kind | Item | Details, side by side.
          Tap a kind, tap an item: its details are right there, and one button puts it on the map (or in a backpack). */
-      const groups = CATS.map(([cat, list]) => [cat, list, 'item']).concat([['Hiding places', KINDS, 'spot'], ['Camp', CAMP, 'camp']]);
+      el.classList.add('colmode');
+      const placed = crew.things.map(c => [c.id, c.holds ? holdName(c.holds) : cap(kindName(c.kind)) + ', empty', c]);
+      const groups = CATS.map(([cat, list]) => [cat, list, 'item']).concat([['Hiding places', KINDS, 'spot'], ['Camp', CAMP, 'camp'], ['Placed', placed, 'placed']]);
       if (!groups.some(g => g[0] === itemCat)) itemCat = groups[0][0];
       const G3 = groups.find(g => g[0] === itemCat), cols = make('div', 'thirds items3'), c1 = make('div', 'c3'), c2 = make('div', 'c3'), c3 = make('div', 'c3 wide c3det');
       c1.appendChild(make('div', 'ch', 'Kind')); groups.forEach(([cat, list]) => { const b = make('button', 'c3b' + (cat === itemCat ? ' on' : ''), esc(cat.replace('Food, ready to eat', 'Ready to eat')) + ' <small>' + list.length + '</small>'); b.type = 'button'; b.setAttribute('data-icat', cat); b.addEventListener('click', () => { itemCat = cat; itemSel = null; renderPanel(); }); c1.appendChild(b); });
-      const picOf = (id, k) => k === 'spot' ? thumb(id, null, id === 'mound' || id === 'log' ? 's' : 'g') : k === 'camp' ? thumb(id + '_lit2', null, 's') : icon(id);
-      c2.appendChild(make('div', 'ch', 'Item')); G3[1].forEach(([id, name]) => { const b = make('button', 'c3b' + (itemSel === id ? ' on' : '')); b.type = 'button'; b.setAttribute('data-item', id); b.appendChild(picOf(id, G3[2])); b.appendChild(make('span', '', esc(name)));
-        b.addEventListener('click', () => { itemSel = id; if (G3[2] === 'item') { setHold(pick, id); pick.smart = itemCat === 'Gear'; } else { pick.kind = id; setHold(pick, ''); } renderPanel(); }); c2.appendChild(b); });
+      const picOf = (id, k, c) => k === 'placed' ? thumb(c.kind, c.holds && c.holds.type, tileOf(c.map, c.x, c.y) === 's' ? 's' : 'g') : k === 'spot' ? thumb(id, null, id === 'mound' || id === 'log' ? 's' : 'g') : k === 'camp' ? thumb(id + '_lit2', null, 's') : icon(id);
+      c2.appendChild(make('div', 'ch', 'Item')); G3[1].forEach(([id, name, thing]) => { const b = make('button', 'c3b' + (itemSel === id ? ' on' : '')); b.type = 'button'; b.setAttribute('data-item', id); b.appendChild(picOf(id, G3[2], thing)); b.appendChild(make('span', '', esc(name)));
+        b.addEventListener('click', () => { if (giveTo && G3[2] === 'item') return give(giveTo, id, name); itemSel = id; if (G3[2] === 'placed') { sel = { thing: id }; showSpot(thing.map, thing.x, thing.y); renderCard(); renderPanel(); return; } if (G3[2] === 'item') { setHold(pick, id); pick.smart = itemCat === 'Gear'; } else { pick.kind = id; setHold(pick, ''); } renderPanel(); }); c2.appendChild(b); });
       c3.appendChild(make('div', 'ch', 'Details'));
       const it = itemSel && G3[1].find(q => q[0] === itemSel);
-      if (!it) c3.appendChild(make('p', 'hint', giveTo ? 'Tap an item: it goes into ' + esc(giveTo) + '’s backpack.' : 'Tap an item to see it here and put it on the map.'));
+      if (!it) c3.appendChild(make('p', 'hint', giveTo ? 'Tap an item: it goes into ' + esc(giveTo) + '’s backpack.' : G3[2] === 'placed' ? (placed.length ? 'Tap one: the map goes to it and its card opens.' : 'Nothing placed yet.') : 'Tap an item to see it here and put it on the map. Players find a hidden thing by shaking it the number of times you set.'));
       else {
-        const hd = make('div', 'dhead'); hd.appendChild(picOf(it[0], G3[2])); hd.appendChild(make('b', '', esc(it[1]))); c3.appendChild(hd);
+        const hd = make('div', 'dhead'); hd.appendChild(picOf(it[0], G3[2], it[2])); hd.appendChild(make('b', '', esc(it[1]))); c3.appendChild(hd);
         const go = (label, fn) => { const b = make('button', 'btn small', label); b.type = 'button'; b.id = 'itemgo'; b.addEventListener('click', fn); c3.appendChild(b); };
         if (G3[2] === 'item' && giveTo) go('Into ' + esc(giveTo) + '’s backpack ›', () => give(giveTo, it[0], it[1]));
         else if (G3[2] === 'item') {
@@ -1432,10 +1435,10 @@
           const l = make('label', 'smartl'), cb = make('input'); cb.type = 'checkbox'; cb.id = 'smart'; cb.checked = !!pick.smart; cb.addEventListener('change', () => { pick.smart = cb.checked; renderPanel(); }); l.appendChild(cb); l.appendChild(make('span', '', '<b>Smart item</b> <small>on a rack in plain sight; it always comes home</small>')); c3.appendChild(l);   // SMART ITEM (Tom: "the host can make ANY item a smart item, even a coconut")
           go(armed && armed.kind ? 'Now tap the map' : 'Put it on the map ›', pickUp);
         } else if (G3[2] === 'spot') { c3.appendChild(make('p', 'hint', 'Out on the map, empty.')); go(armed && armed.kind ? 'Now tap the map' : 'Put it out empty ›', pickUp); }
+        else if (G3[2] === 'placed') { const c = it[2]; c3.appendChild(make('p', 'hint', esc((c.holds ? (c.kind === 'rack' ? 'On its rack' : 'In a ' + kindName(c.kind)) + ' \u00b7 ' + c.need + (c.need === 1 ? ' shake' : ' shakes') : 'Empty') + ' \u00b7 ' + nameOf(c.map)))); c3.appendChild(make('span', 'tag' + (c.found ? ' found' : c.holds ? ' wait' : ''), c.found ? 'Found by ' + esc(c.found) : c.holds ? 'Hidden' : 'Empty')); go('Show on the map \u203a', () => { sel = { thing: c.id }; showSpot(c.map, c.x, c.y); renderCard(); }); }
         else { c3.appendChild(make('p', 'hint', 'Cold until it has firewood and a light.')); go(armed && armed.kind ? 'Now tap the map' : 'Put it on the map ›', pickUp); }
       }
       cols.appendChild(c1); cols.appendChild(c2); cols.appendChild(c3); el.appendChild(cols);
-      el.appendChild(make('p', 'hint', 'Players find a hidden thing by standing at it and shaking it the number of times you set.'));
     } else if (tab === 'hidden') {
       const el = $('#tab-hidden'); el.innerHTML = '';
       el.appendChild(make('h2', '', 'Everything you have placed'));
@@ -1598,7 +1601,7 @@
   function renderSeason() {
     const el = $('#tab-cast'), S = crew.season; el.innerHTML = '';
     if (inRoom()) {                                             // the control room's Cast tab: everyone, by tribe, the tribes side by side (Tom, 2026-12-03: one card as three)
-      const grid = make('div', 'tribes3'); grid.style.gridTemplateColumns = 'repeat(' + S.tribes.length + ', minmax(0, 1fr))'; el.appendChild(grid);
+      el.classList.add('colmode'); const grid = make('div', 'tribes3'); grid.style.gridTemplateColumns = 'repeat(' + S.tribes.length + ', minmax(0, 1fr))'; el.appendChild(grid);
       S.tribes.forEach((tr, ti) => {
         const colEl = make('div', 'tcol'); grid.appendChild(colEl);
         const h = make('h2', ''), camp = (SEA.CAMPS.find(c => c[0] === tr.camp) || [0, tr.camp])[1]; h.appendChild(dot(tr.color)); h.appendChild(document.createTextNode(' ' + tr.name + ' ')); h.appendChild(make('small', '', esc(camp))); h.style.cssText = 'display:flex;align-items:center;gap:4px;flex-wrap:wrap'; colEl.appendChild(h);
