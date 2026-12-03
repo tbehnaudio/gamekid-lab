@@ -346,6 +346,24 @@
   .scorecols .sf { grid-template-columns: 1fr auto; gap: 0 4px; padding: 3px 0; font-size: 11.5px; } .scorecols .sf small { grid-column: 1 / 3; }
   .talkcols .row > .grow { flex: 1 1 100%; } .talkcols select { width: 100%; }
   #toast { display: none !important; }
+  /* frame heads with thin buttons, and a foot bar (Tom, 2026-12-03) */
+  #panel .tab.colmode .frame > .chead { display: flex; align-items: center; gap: 2px; min-height: 18px; } #panel .frame > .chead .hacts { margin-left: auto; display: flex; gap: 1px; }
+  .hacts button { border: 1px solid #c9c9d2; background: #fff; border-radius: 4px; font: inherit; font-size: 10px; font-weight: 600; line-height: 1; padding: 2px 5px; min-height: 18px; color: #3a3a3c; text-transform: none; letter-spacing: 0; } .hacts button.on { background: #1c1c1e; color: #fff; border-color: #1c1c1e; }
+  #panel .tab.colmode .frame > .cfoot { flex: none; display: flex; flex-direction: column; gap: 2px; padding: 2px 1px 1px; border-top: 1px solid #e3e3e8; }
+  #panel .frame > .cfoot .btn { width: 100%; min-height: 40px; font-size: 15px; }
+  /* Move */
+  .movecols { grid-template-columns: 0.9fr 1.15fr 1.25fr; }
+  .movecols .sub { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--soft); margin: 4px 2px 0; }
+  .movecols .subb { display: flex; align-items: center; gap: 3px; border: 0; background: none; text-align: left; font-family: inherit; padding: 3px 2px 1px; } .movecols .subb small { margin-left: auto; font-weight: 400; } .movecols .subb.on { color: #0a66d8; }
+  .movecols .c3b.on { background: #0a66d8; border-color: #0a66d8; color: #fff; } .movecols .c3b.on small { color: #d6e6fb; }
+  .towhere { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; border: 1px solid #c9c9d2; border-radius: 6px; padding: 4px 6px; font-size: 13px; min-height: 32px; } .towhere .aic { font-size: 16px; } .towhere .hint { margin: 0 !important; }
+  #tab-areas .c3det .seg { flex-wrap: wrap; } #tab-areas .c3det .seg button { min-height: 28px; font-size: 12px; padding: 0 6px; }
+  /* Move people */
+  .movecols { grid-template-columns: 1fr 1.15fr 1.15fr; }
+  .movecols .tribeb { border-left: 3px solid var(--c); margin-top: 2px; } .movecols .tribeb i, .fromto .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 3px; }
+  .movecols .oneb { margin-left: 8px; min-height: 26px !important; font-size: 11.5px; }
+  .movecols .isleb.open { background: #f2f2f7; font-weight: 700; } .movecols .placeb { margin-left: 8px; min-height: 26px !important; font-size: 11.5px; } .movecols .subb { margin-left: 6px; }
+  .fromto { display: flex; flex-direction: column; gap: 2px; border: 1px solid #c9c9d2; border-radius: 6px; padding: 4px 6px; } .fromto .ft { display: flex; flex-direction: column; } .fromto small { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--soft); } .fromto b { font-size: 13.5px; display: flex; align-items: center; flex-wrap: wrap; gap: 3px; }
 </style>
 </head>
 <body>
@@ -451,7 +469,7 @@
 <!-- THE HOST'S TOOLS (Tom, 2026-12-02): on a phone the map is the work space and these sit along the bottom. Each slides its
      panel up. The gear is the full settings page (season, schedule, games). The icons are emoji, his picks. -->
 <nav id="tools" aria-label="Host tools">
-  <button type="button" data-tool="run"><i>&#127916;</i>Run</button><button type="button" data-tool="score"><i>&#127942;</i>Score</button><button type="button" data-tool="items"><i>&#128722;</i>Items</button><button type="button" data-tool="players"><i>&#128100;</i>Players</button><button type="button" data-tool="talk"><i>&#128172;</i>Talk</button><button type="button" data-tool="areas"><i>&#129517;</i>Areas</button><button type="button" data-tool="gear"><i>&#9881;&#65039;</i><span>Settings</span></button>
+  <button type="button" data-tool="run"><i>&#127916;</i>Run</button><button type="button" data-tool="score"><i>&#127942;</i>Score</button><button type="button" data-tool="items"><i>&#128722;</i>Items</button><button type="button" data-tool="players"><i>&#128100;</i>Players</button><button type="button" data-tool="talk"><i>&#128172;</i>Talk</button><button type="button" data-tool="areas"><i>&#9973;</i>Move</button><button type="button" data-tool="gear"><i>&#9881;&#65039;</i><span>Settings</span></button>
 </nav>
 <!-- a phone shows one side at a time, the whole screen each: this bar is the switch, always in the same place -->
 <nav id="bar" aria-label="Player or host">
