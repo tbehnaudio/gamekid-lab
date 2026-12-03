@@ -119,7 +119,7 @@
      map (Season with BEGIN, Schedule, Games). Closed, the map has a dock: Live, Items, Players. */
   let admin = false, nest = false, showBounds = false;
   const inRoom = () => !!(SEA && G && G.ISLAND_SET && !admin);
-  const TABS = { room: [['live', 'Run'], ['score', 'Score'], ['place', 'Items'], ['cast', 'Players'], ['talk', 'Talk'], ['areas', 'Areas']], setup: [['cast', 'Season'], ['roster', 'Players']] };
+  const TABS = { room: [['live', 'Run'], ['score', 'Score'], ['place', 'Items'], ['cast', 'Players'], ['talk', 'Talk'], ['areas', 'Move']], setup: [['cast', 'Season'], ['roster', 'Players']] };
   function openMenu(on, to) { admin = !!on; tab = admin ? (to || 'cast') : (crew.season.begun ? 'live' : 'place'); if (armed) disarm(); document.body.classList.toggle('menu', admin && !!(SEA && G && G.ISLAND_SET)); renderPanel(); if (!admin) { resize(); } }
   const layers = { people: true, hidden: true, mats: true };
   const view = { s: 2, x: 0, y: 0 }; let fly = null, minS = 0.5;
@@ -507,11 +507,11 @@
         hostCmd({ cmd: 'boat', text: g.home ? 'THE BOAT TAKES YOU HOME' : ('TO ' + g.name.toUpperCase()).slice(0, 26), to: me.to, land: walk ? me.land : null, walk, how: g.how, fast: !!g.snap });
         if (g.home) hostCmd({ cmd: 'free' });
       }
-      if (!g.snap) seeBoat(); renderPanel();
+      if (!g.snap) g.route = waterRoute(g.from, g.to); renderPanel();
     } else if (g.phase === 'boat' && g.t > (g.snap ? 2 : RIDE)) {               // set down at the landing (or, on a snap, straight where they are going)
       const walkIn = g.inland && !g.snap;
       g.list.forEach(o => { const p = o.p, at = walkIn ? o.land : o.to; p.spot = g.home ? null : { x: o.to.x, y: o.to.y }; if (g.home) p.hold = false; if (p.real) return; p.away = false; p.x = at.x; p.y = at.y; p.dir = 'down'; p.trail = []; snap(p); });
-      follow = null; const c = walkIn ? g.to : g.end; flyTo((c[0] + 0.5) * T, (c[1] + 0.5) * T, Math.min(2.2, W / (22 * T)));
+      follow = null; const c = walkIn ? g.to : g.end; if (g.snap || g.camFree) flyTo((c[0] + 0.5) * T, (c[1] + 0.5) * T, Math.min(2.2, W / (22 * T)));
       if (g.home) { trip = null; say(g.who + isAre(g) + ' back at camp.'); }
       else if (walkIn) { g.phase = 'walk'; g.t = 0; sims.forEach(o => { o.p.hold = true; }); say(g.who + isAre(g) + ' at ' + g.landing + ', walking up to ' + g.name + '.'); }
       else { g.phase = 'there'; say(g.who + isAre(g) + ' at ' + g.name + '. Standing where they landed.'); }
@@ -520,7 +520,7 @@
       sims.forEach(o => { const p = o.p; if (g.t % 12 === 0) { const st = findPath({ x: p.x, y: p.y }, o.to); if (st && st.length) { const [nx, ny] = st[0]; p.dir = nx > p.x ? 'right' : nx < p.x ? 'left' : ny > p.y ? 'down' : 'up'; p.x = nx; p.y = ny; snap(p); } } });
       if (g.t > WALKIN) {
         sims.forEach(o => { const p = o.p; p.hold = true; p.x = o.to.x; p.y = o.to.y; p.dir = 'down'; p.trail = []; snap(p); });
-        flyTo((g.end[0] + 0.5) * T, (g.end[1] + 0.5) * T, Math.min(2.2, W / (22 * T)));
+        if (g.camFree) flyTo((g.end[0] + 0.5) * T, (g.end[1] + 0.5) * T, Math.min(2.2, W / (22 * T)));
         g.phase = 'there'; say(g.who + isAre(g) + ' at ' + g.name + '. Standing where they are.'); renderPanel();
       }
     }
@@ -603,7 +603,7 @@
      boat icon ... an easier way of being able to touch things and send things from one coast to another on the map without
      having to zoom in and wonder where you are"). While the host is sending a boat, every landing is a small tag out on the
      water, in its island's colour, with a thin line to where the boat lands. Tap one: that is where the boat goes. */
-  const boatPicking = () => tab === 'live' && liveView === 'do' && !gath && !trip && !document.body.classList.contains('shut') && !document.body.classList.contains('menu') && mode === 'island';
+  const boatPicking = () => tab === 'areas' && !gath && !trip && !document.body.classList.contains('shut') && !document.body.classList.contains('menu') && mode === 'island';
   const landingIsle = L => { const n = L.pier != null ? (['Mana', 'Mana', 'Tavua', 'Tavua'][L.pier]) : ((L.beach || L.near || '').split(':')[0] || 'Sandbank'); return title(n.indexOf(':') < 0 && /SANDBANK/.test(n) ? 'Sandbank' : n); };
   function landingTags(X, Y) {                                     // one tag a landing; an island seen from far off gets one tag for all its landings, which zooms to it
     const out = [], by = {};
@@ -637,10 +637,50 @@
       ctx.globalAlpha = isleOnly && isleOnly !== i ? 0.45 : 1; ctx.fillStyle = isleCol(i); ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y - 9, w, 18, 9) : ctx.rect(x - w / 2, y - 9, w, 18); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = '#fff'; ctx.fillText(i, x, y + 0.5); });
     ctx.restore();
   }
+  /* THE BOAT GOES BY WATER (Tom, 2026-12-03: "one time I even saw a boat cross land"). Its way on the host's map is found
+     through the sea, in steps of 8 tiles, from the water nearest where they board to the water nearest where they land. */
+  const SEA_CH = '~ulw';                                         // the chart's water (deep, lagoon, shallow, reef channel)
+  function waterRoute(a, b) {                                    // through the sea on the island chart (one cell is several tiles), so it is quick
+    const CH = G.islandChart, S = G.islandScale; if (!CH || !S) return [a, b];
+    const fx = S.across / CH[0].length, fy = S.down / CH.length, cw = CH[0].length, chh = CH.length;
+    const sea = (i, j) => i >= 0 && j >= 0 && i < cw && j < chh && SEA_CH.includes(CH[j][i]);
+    const near = (x, y) => { const ci = Math.floor(x / fx), cj = Math.floor(y / fy); for (let r = 0; r < 60; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) { if (Math.max(Math.abs(di), Math.abs(dj)) !== r) continue; if (sea(ci + di, cj + dj)) return [ci + di, cj + dj]; } return null; };
+    const s0 = near(a[0], a[1]), s1 = near(b[0], b[1]); if (!s0 || !s1) return [a, b];
+    const pad = 40, i0 = Math.max(0, Math.min(s0[0], s1[0]) - pad), j0 = Math.max(0, Math.min(s0[1], s1[1]) - pad), i1 = Math.min(cw - 1, Math.max(s0[0], s1[0]) + pad), j1 = Math.min(chh - 1, Math.max(s0[1], s1[1]) + pad), nw = i1 - i0 + 1, nh = j1 - j0 + 1;
+    const id = (i, j) => (j - j0) * nw + (i - i0), back = new Int32Array(nw * nh).fill(-1), start = id(s0[0], s0[1]), goal = id(s1[0], s1[1]), q = [start]; back[start] = start;
+    for (let h = 0; h < q.length && back[goal] < 0; h++) { const c = q[h], i = c % nw + i0, j = ((c / nw) | 0) + j0;
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { if (!di && !dj) continue; const ni = i + di, nj = j + dj; if (ni < i0 || nj < j0 || ni > i1 || nj > j1 || !sea(ni, nj)) continue; const k = id(ni, nj); if (back[k] >= 0) continue; back[k] = c; q.push(k); } }
+    const mid = (i, j) => [(i + 0.5) * fx, (j + 0.5) * fy];
+    if (back[goal] < 0) return [a, mid(s0[0], s0[1]), mid(s1[0], s1[1]), b];
+    const path = []; for (let c = goal; ; c = back[c]) { path.push(mid(c % nw + i0, ((c / nw) | 0) + j0)); if (c === back[c]) break; }
+    path.reverse(); const thin = path.filter((p, k) => k % 4 === 0 || k === path.length - 1);
+    return [a].concat(thin, [b]);
+  }
+  function along(route, f) {                                     // the point a fraction f of the way along a route
+    const segs = route.slice(1).map((p, k) => Math.hypot(p[0] - route[k][0], p[1] - route[k][1])), tot = segs.reduce((x, y) => x + y, 0) || 1; let d = f * tot;
+    for (let k = 0; k < segs.length; k++) { if (d <= segs[k] || k === segs.length - 1) { const t = segs[k] ? Math.min(1, d / segs[k]) : 1; return [route[k][0] + (route[k + 1][0] - route[k][0]) * t, route[k][1] + (route[k + 1][1] - route[k][1]) * t]; } d -= segs[k]; }
+    return route[route.length - 1];
+  }
+  function boatAt(g) {                                           // where the boat is now, or null
+    if (!g || (g.phase !== 'boat' && g.phase !== 'boatback')) return null; const f = Math.min(1, g.t / (g === trip ? RIDE : 170));
+    if (g === trip) { if (g.snap) return null; if (!g.route) g.route = waterRoute(g.from, g.to); return along(g.route, f); }
+    const a = g.phase === 'boat' ? g.from : g.to, b = g.phase === 'boat' ? g.to : g.from; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+  }
+  /* THE MAP FOLLOWS THE PARTY (Tom: "I would like it zoomed in a little more so I can actually see the whole party ... close enough
+     to actually see the characters"). On a cinematic trip the map glides along with them (or the boat) at a zoom where each
+     person shows; a finger on the map lets go for the rest of the trip. */
+  const FOLLOW_TS = 7;                                           // px a tile while following: people are drawn, not dots
+  function followTrip() {
+    const g = trip; if (!g || g.snap || g.phase === 'there' || g.camFree || document.body.classList.contains('menu')) return;
+    if (pts.size) { g.camFree = true; return; }
+    let c = boatAt(g); if (!c) { const ps = g.list.map(o => o.p).filter(p => !p.away && p.map === 'world'); if (!ps.length) return; c = [ps.reduce((a, p) => a + p.x, 0) / ps.length, ps.reduce((a, p) => a + p.y, 0) / ps.length]; }
+    const s = FOLLOW_TS / T; fly = null; follow = null;
+    const easing = Math.abs(view.s - s) > 0.004; view.s += (s - view.s) * 0.15; const k = easing ? 0.25 : 1; view.x += (W / 2 - (c[0] + 0.5) * T * view.s - view.x) * k; view.y += (H / 2 - (c[1] + 0.5) * T * view.s - view.y) * k;   // glide in, then ride along exactly (a lagging camera trails a fast boat off the screen)
+  }
   function seeBoat() { const g = gath || trip, dx = Math.abs(g.from[0] - g.to[0]), dy = Math.abs(g.from[1] - g.to[1]); follow = null; flyTo((g.from[0] + g.to[0]) / 2 * T, (g.from[1] + g.to[1]) / 2 * T, Math.min(W / ((dx + 500) * T), H / ((dy + 500) * T))); }   // pull back so the whole crossing shows
   function drawBoats(X, Y) {                                    // the boat, on the host's map, while they are on it
     const g = gath || trip; if (!g || (g.phase !== 'boat' && g.phase !== 'boatback')) return;
-    const f = Math.min(1, g.t / (g === trip ? RIDE : 170)), a = g.phase === 'boat' ? g.from : g.to, b = g.phase === 'boat' ? g.to : g.from, x = X((a[0] + (b[0] - a[0]) * f) * T), y = Y((a[1] + (b[1] - a[1]) * f) * T);
+    const at = boatAt(g); if (!at) return; const x = X(at[0] * T), y = Y(at[1] * T);
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 11, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#0a66d8'; ctx.lineWidth = 2.5; ctx.stroke();
     ctx.fillStyle = '#7a4e32'; ctx.beginPath(); ctx.moveTo(x - 7, y - 1); ctx.lineTo(x + 7, y - 1); ctx.lineTo(x + 4, y + 4); ctx.lineTo(x - 4, y + 4); ctx.closePath(); ctx.fill(); ctx.fillRect(x - 0.5, y - 7, 1.5, 6);
   }
@@ -849,8 +889,8 @@
        method"). What to run on the left, a frame each; what it does on the right, in a wide frame of its own. */
     el.classList.add('colmode');
     const cols = make('div', 'thirds runcols'), menu = make('div', 'c3'), out = make('div', 'c3 wide c3det');
-    const SECS = [['do', gath ? 'Gathered' : trip ? 'The boat' : 'Send a boat', '\u26F5'], ['cut', 'Cut scene', '\uD83C\uDFAC'], ['rec', 'Record', rec ? '\uD83D\uDD34' : '\u23FA\uFE0F'], ['time', 'Timeline', '\uD83D\uDDD3\uFE0F']];
-    if (!SECS.some(q => q[0] === liveView)) liveView = 'do';
+    const SECS = [['time', 'Timeline', '\uD83D\uDDD3\uFE0F']];   // cut scenes play by themselves with Cinematic; Record waits for the Tribal Council panel (Tom, 2026-12-03)
+    if (!SECS.some(q => q[0] === liveView)) liveView = 'time';
     menu.appendChild(make('div', 'ch', 'Run'));
     SECS.forEach(([k, n, ic]) => { const b = make('button', 'c3b' + (k === liveView ? ' on' : ''), '<span class="aic">' + ic + '</span>' + esc(n)); b.type = 'button'; b.setAttribute('data-live', k); b.addEventListener('click', () => { liveView = k; renderPanel(); }); menu.appendChild(b); });
     out.appendChild(make('div', 'ch', (SECS.find(q => q[0] === liveView) || SECS[0])[1]));
@@ -1138,6 +1178,7 @@
     tick++; movePeople(); stepGather(); stepTrip(); stepRoutes(); if (!(tick % 12)) tellCast();
     if (wrap.clientWidth < 4) return;                            // only the game is showing
     resize();
+    followTrip();
     if (fly) { fly.t += 1 / 20; const k = Math.min(1, fly.t), e = 1 - Math.pow(1 - k, 3); ['s', 'x', 'y'].forEach(a => { view[a] = fly.from[a] + (fly.to[a] - fly.from[a]) * e; }); if (k >= 1) { fly = null; clamp(); } }
     if (follow) { const p = person(follow); if (p && p.seen) { view.x += (W / 2 - (p.px + 8) * view.s - view.x) * 0.15; view.y += (H / 2 - (p.py + 8) * view.s - view.y) * 0.15; } }
     const s = view.s, X = wx => Math.round(view.x + wx * s), Y = wy => Math.round(view.y + wy * s);
@@ -1470,16 +1511,72 @@
      itself. Pulling past the top or the end only moves the body, never the head. Each body keeps where it was scrolled to
      when the panel is drawn again (the key says which list it is, so a new list starts at the top). */
   const colAt = {};
-  function framed(col, key) {
+  /* Also (Tom, 2026-12-03: "use the margin next to the overall column name to have little buttons ... thin little buttons or thin
+     switches ... a row or a bar down at the bottom of each card and put buttons in there ... and then have things scroll in
+     between"): opt.acts puts thin buttons in the head, beside its name ([label, fn, on]); opt.foot is a bar that stays at the
+     foot of the column, with the list scrolling between head and foot. */
+  function framed(col, key, opt) {
     const head = col.firstElementChild, body = make('div', 'cbody'); col.classList.add('frame'); if (head) head.classList.add('chead');
     while (col.children.length > 1) body.appendChild(col.children[1]);
     col.appendChild(body); body.addEventListener('scroll', () => { colAt[key] = body.scrollTop; }, { passive: true });
+    if (opt && opt.acts && opt.acts.length && head) { const a = make('span', 'hacts'); opt.acts.forEach(([label, fn, on, id]) => { const b = make('button', on ? 'on' : '', label); b.type = 'button'; if (id) b.id = id; b.addEventListener('click', e => { e.stopPropagation(); fn(); }); a.appendChild(b); }); head.appendChild(a); }
+    if (opt && opt.foot) { opt.foot.classList.add('cfoot'); col.appendChild(opt.foot); }
     if (colAt[key]) requestAnimationFrame(() => { body.scrollTop = colAt[key]; });
     return col;
   }
+  /* MOVE PEOPLE (Tom, 2026-12-03: "we're trying to make a system of boat rides from anywhere to anywhere, when really all we
+     need is a people moving system. It's less about the locations and more about like moving the people ... focus more on
+     tribe organization"). Who | To where | Go. Pick a tribe (or everyone, or one player), pick where (camp, the challenge,
+     Tribal Council, or any place on an island), and send. Cinematic plays the boat ride and its title for the players by
+     itself; there is nothing else to fire. While they are out, Go follows them: on the way, there (roam, or home). */
   function renderAreas() {
-    const el = $('#tab-areas'); el.innerHTML = '';
-    areaBrowser(el, '\u26F5 Send a boat \u203a', a => { pickPlace = { name: a.name, at: a.at, area: a.b.name }; liveView = 'do'; tab = 'live'; renderPanel(); });
+    const el = $('#tab-areas'), S = crew.season; el.innerHTML = ''; el.classList.add('colmode');
+    const A = allAreas().slice().sort((a, b) => AISLE.indexOf(a.isle) - AISLE.indexOf(b.isle) || rankK(a.kind) - rankK(b.kind) || a.name.localeCompare(b.name));
+    const isles = AISLE.filter(i => A.some(a => a.isle === i)), begun = S && S.begun;
+    const cols = make('div', 'thirds movecols'), c1 = make('div', 'c3'), c2 = make('div', 'c3'), c3 = make('div', 'c3 wide c3det');
+    /* 1. who: everyone, a tribe, or one player */
+    c1.appendChild(make('div', 'ch', 'Who'));
+    if (!begun) c1.appendChild(make('p', 'hint', 'Begin a season first.'));
+    else {
+      const ev = make('button', 'c3b' + (!pickOne && pickWho === 'all' ? ' on' : ''), '<b>Everyone</b> <small>' + people.filter(p => p.cast && !onLeave(p)).length + '</small>'); ev.type = 'button'; ev.setAttribute('data-who', 'all'); ev.addEventListener('click', () => { pickWho = 'all'; pickOne = null; renderPanel(); }); c1.appendChild(ev);
+      S.tribes.forEach((tr, ti) => { const ps = people.filter(p => p.cast && p.cast.tribe === ti);
+        const b = make('button', 'c3b tribeb' + (!pickOne && pickWho === ti ? ' on' : ''), '<i style="background:' + G.PAL[tr.color] + '"></i><b>' + esc(tr.name) + '</b> <small>' + ps.filter(p => !onLeave(p)).length + '</small>'); b.type = 'button'; b.setAttribute('data-who', ti); b.style.setProperty('--c', G.PAL[tr.color]); b.addEventListener('click', () => { pickWho = ti; pickOne = null; renderPanel(); }); c1.appendChild(b);
+        ps.forEach(p => { const o = make('button', 'c3b oneb' + (pickOne === p.who ? ' on' : ''), esc(p.who) + (onLeave(p) ? ' <small>leave</small>' : p.real ? ' <small>you</small>' : '')); o.type = 'button'; o.setAttribute('data-one', p.who); o.addEventListener('click', () => { pickOne = pickOne === p.who ? null : p.who; renderPanel(); }); c1.appendChild(o); }); });
+    }
+    /* 2. to where: the three you use most, then any place on any island (an island opens its places under it) */
+    c2.appendChild(make('div', 'ch', 'To where'));
+    [['camp', '🏠', 'Own camp'], [0, '🏆', 'Challenge'], [1, '🔥', 'Tribal Council']].forEach(([v, ic, n]) => { const b = make('button', 'c3b quickb' + (pickPlace === v ? ' on' : ''), '<span class="aic">' + ic + '</span>' + n); b.type = 'button'; b.setAttribute('data-quick', v); b.addEventListener('click', () => { pickPlace = v; areaSel = null; renderChips(); renderPanel(); }); c2.appendChild(b); });
+    c2.appendChild(make('div', 'sub', 'A place on an island'));
+    isles.forEach(i => { const L = A.filter(a => a.isle === i), open = isleOnly === i;
+      const b = make('button', 'c3b isleb' + (open ? ' open' : ''), '<i style="background:' + isleCol(i) + '"></i>' + esc(i) + ' <small>' + (open ? '▾' : L.length) + '</small>'); b.type = 'button'; b.setAttribute('data-isle', i); b.addEventListener('click', () => { isleOnly = open ? null : i; kindOnly = null; areaSel = null; if (!open) goIsle(i); renderPanel(); }); c2.appendChild(b);
+      if (!open) return;
+      AKIND.map(k => k[0]).filter(k => L.some(a => a.kind === k)).forEach(k => { const LK = L.filter(a => a.kind === k), h = make('button', 'sub subb' + (kindOnly === k ? ' on' : ''), aIcon(k) + ' ' + esc(ASHORT[k] || kName(k)) + ' <small>' + LK.length + '</small>'); h.type = 'button'; h.setAttribute('data-kind', k); h.addEventListener('click', () => { kindOnly = kindOnly === k ? null : k; areaSel = null; goKind(i, kindOnly); renderPanel(); }); c2.appendChild(h);
+        LK.forEach(a => { const on = pickPlace && typeof pickPlace === 'object' && pickPlace.area === a.b.name, p = make('button', 'c3b placeb' + (on ? ' on' : ''), esc(a.name)); p.type = 'button'; p.setAttribute('data-area', allAreas().indexOf(a)); p.addEventListener('click', () => { lightArea(a); pickPlace = { name: a.name, at: a.at, area: a.b.name }; renderPanel(); }); c2.appendChild(p); }); }); });
+    /* 3. go */
+    c3.appendChild(make('div', 'ch', gath ? 'Gathered' : trip ? (trip.phase === 'there' ? 'There' : 'On the way') : 'Go'));
+    const foot = make('div', ''), big = (label, cls, fn, id) => { const b = make('button', 'btn ' + (cls || ''), label); b.type = 'button'; if (id) b.id = id; b.addEventListener('click', fn); foot.appendChild(b); return b; };
+    if (!begun) c3.appendChild(make('p', 'hint', 'No season is running.'));
+    else if (gath) {
+      const words = { called: 'Called. They are going to the boat.', boat: 'On the boat.', walking: 'Walking to their marks.', locked: 'In place. They cannot move.', leaving: 'Walking back to the boat.', boatback: 'On the boat back to camp.' }[gath.phase];
+      c3.appendChild(make('p', '', '<b>' + esc(gath.who) + ' → ' + esc(gath.place[1]) + '</b><br>' + words));
+      if (gath.phase === 'locked' && !run().wait) big('Release', 'warn', releaseGather, 'release');
+    } else if (trip && trip.phase === 'there') {                    // THE "AT" CARD: they are there, standing where they landed
+      c3.appendChild(make('p', '', '<b>' + esc(trip.who) + ' at ' + esc(trip.name) + '</b><br>Standing where they landed. Speak to them from Talk.'));
+      big('🚶 Let them roam', '', tripRoam, 'triproam'); big('⛵ Send them home', 'quiet', tripHome, 'triphome');
+    } else if (trip) {
+      c3.appendChild(make('p', '', '<b>' + esc(trip.who) + ' → ' + esc(trip.home ? 'their camp' : trip.name) + '</b><br>' + (trip.phase === 'called' ? 'Called. They are going to the boat.' : trip.phase === 'walk' ? 'Landed at ' + esc(trip.landing) + '. Walking up.' : 'On the boat.' + (trip.landing ? ' Landing at ' + esc(trip.landing) + '.' : ''))));
+      if (!trip.snap) c3.appendChild(make('p', 'hint', 'Your map follows them. Drag the map to look elsewhere.'));
+    } else {
+      const tr = !pickOne && pickWho !== 'all' ? S.tribes[pickWho] : null, whoTxt = pickOne ? esc(pickOne) : tr ? '<i class="dot" style="background:' + G.PAL[tr.color] + '"></i>' + esc(tr.name) : 'Everyone';
+      const cur = pickPlace && typeof pickPlace === 'object' ? allAreas().find(a => a.b.name === pickPlace.area) : null;
+      const whereTxt = pickPlace === 'camp' ? '🏠 ' + (pickOne || tr ? 'Their camp' : 'Each to their own camp') : pickPlace === 0 || pickPlace === 1 ? (pickPlace ? '🔥 ' : '🏆 ') + esc(PLACES[pickPlace][1]) : cur ? aIcon(cur.kind) + ' ' + esc(cur.name) + ' ' + isleChip(cur.isle, 1) : pickPlace && typeof pickPlace === 'object' ? esc(pickPlace.name) : '<span class="hint">Pick where</span>';
+      const tw = make('div', 'fromto', '<div class="ft"><small>Who</small><b>' + whoTxt + '</b></div><div class="ft"><small>To</small><b>' + whereTxt + '</b></div>'); tw.id = 'tripto'; c3.appendChild(tw);
+      const f2 = make('div', 'field', '<span>How</span>'); f2.appendChild(segOf([[false, '🎥 Cinematic'], [true, '⚡ Snap']], () => snapMove, v => { snapMove = v; })); c3.appendChild(f2);
+      c3.appendChild(make('p', 'hint', snapMove ? 'Snap: they are just there.' : 'Cinematic: the boat goes round by water and your map follows; the players ride it, with its title.'));
+      const gb = big('⛵ Send', '', startTrip, 'gather'); if (pickPlace == null) gb.disabled = true;
+    }
+    framed(c1, 'move:who'); framed(c2, 'move:where'); framed(c3, 'move:go', { foot: foot.children.length ? foot : null });
+    cols.appendChild(c1); cols.appendChild(c2); cols.appendChild(c3); el.appendChild(cols);
   }
   function renderPanel() {
     if (!G) return;
@@ -1966,7 +2063,7 @@
       const b = make('button', 'btn small', 'Move the player here'); b.type = 'button';
       b.addEventListener('click', () => { const at = sel.place; sel = null; renderCard(); sendPlayer({ x: at[0], y: at[1] }); }); card.appendChild(b);
       const bt = make('button', 'btn small', '\u26F5 Send a boat here'); bt.type = 'button'; bt.id = 'boathere'; bt.style.marginLeft = '8px';
-      bt.addEventListener('click', () => { const at = sel.place; sel = null; renderCard(); pickPlace = { name: 'the spot you picked', at: { x: at[0], y: at[1] } }; pickOne = null; liveView = 'do'; tab = 'live'; wherePick = false; if (sheetOn()) setSheet(1); renderPanel(); resize(); }); card.appendChild(bt);
+      bt.addEventListener('click', () => { const at = sel.place; sel = null; renderCard(); pickPlace = { name: 'the spot you picked', at: { x: at[0], y: at[1] } }; pickOne = null; tab = 'areas'; wherePick = false; if (sheetOn()) setSheet(1); renderPanel(); resize(); }); card.appendChild(bt);
       return;
     }
     if (sel.who && person(sel.who) && person(sel.who).cast && !sel.mat) {   // a cast member: who the avatar really is
@@ -1982,7 +2079,7 @@
       const confTo = ['Confessional', p.who].join(': ');
       const toTool = t => { sel = { who: p.who }; tab = t; if (sheetOn()) setSheet(1); renderPanel(); renderCard(); resize(); };
       act('\uD83D\uDCCD Follow', () => { follow = p.who; if (p.seen) flyTo(p.px + 8, p.py + 8, closeUp()); renderChips(); });
-      act('\u26F5 Send a boat', () => { pickOne = p.who; liveView = 'do'; toTool('live'); sel = null; renderCard(); });
+      act('\u26F5 Send a boat', () => { pickOne = p.who; toTool('areas'); sel = null; renderCard(); });
       act('\uD83C\uDF81 Send an item', () => { giveTo = p.who; toTool('place'); });
       act('\uD83D\uDCAC Message', () => { mockTo = p.who; toTool('talk'); });
       act('\uD83D\uDCDE Call', () => { mockTo = p.who; mock = mock.filter(m => !(m.to === p.who && m.kind === 'audio')); mock.unshift({ kind: 'audio', name: 'Call', to: p.who }); if (mock.length > 4) mock.pop(); toTool('talk'); });
@@ -2090,7 +2187,7 @@
   const frame = $('#game');
   let ready = false; try { ready = !!(frame.contentWindow && frame.contentWindow.G && frame.contentDocument.readyState === 'complete' && frame.contentWindow.G.boot); } catch (e) { ready = false; }
   if (ready) start(); else frame.addEventListener('load', start);
-  window.CREWVIEW = { areas() { return allAreas().map((a, i) => ({ name: a.name, isle: a.isle, kind: a.kind, idx: i })); }, tagAll() { return Object.keys(tagMemo.at).map(k => [k].concat(tagMemo.at[k].map(v => Math.round(v * 10) / 10))); }, tagPlaces() { return Object.keys(tagMemo.at).filter(k => k[0] === 'L' || k[0] === 'I').map(k => [k.slice(1), tagMemo.at[k][0], tagMemo.at[k][1]]); },
+  window.CREWVIEW = { route(a, b) { const t0 = performance.now(), r = waterRoute(a, b); return { ms: Math.round(performance.now() - t0), r, dry: r.slice(1, -1).filter(q => !SEA_CH.includes((G.islandChart[Math.floor(q[1] / (G.islandScale.down / G.islandChart.length))] || '')[Math.floor(q[0] / (G.islandScale.across / G.islandChart[0].length))])).length, trip: trip ? { phase: trip.phase, route: trip.route } : null }; }, followInfo() { const b = trip && boatAt(trip); return trip ? { s: view.s, free: !!trip.camFree, phase: trip.phase, boat: b, scr: b ? [view.x + b[0] * T * view.s, view.y + b[1] * T * view.s] : null, W, H } : null; }, areas() { return allAreas().map((a, i) => ({ name: a.name, isle: a.isle, kind: a.kind, idx: i })); }, tagAll() { return Object.keys(tagMemo.at).map(k => [k].concat(tagMemo.at[k].map(v => Math.round(v * 10) / 10))); }, tagPlaces() { return Object.keys(tagMemo.at).filter(k => k[0] === 'L' || k[0] === 'I').map(k => [k.slice(1), tagMemo.at[k][0], tagMemo.at[k][1]]); },
     pickLanding(id) { const L = LANDINGS.find(q => q.id === id); pickPlace = { name: L.name, at: landingAt(L), landing: L.id }; renderPanel(); },
     pickArea(n) { const a = allAreas().find(q => q.b.name === n); pickPlace = { name: a.name, at: a.at, area: a.b.name }; renderPanel(); },
     landings() { return LANDINGS.map(L => [L.id, landingAt(L)]); },
