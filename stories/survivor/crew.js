@@ -28,7 +28,7 @@
     ['Food', [['coconut', 'Coconut'], ['fish', 'Fish'], ['grub', 'Grub'], ['snail', 'Snail'], ['cassava', 'Cassava'], ['chicken', 'Chicken'], ['egg', 'Egg']]],
     ['Food, ready to eat', [['coconut_o', 'Open coconut'], ['fish_c', 'Cooked fish'], ['grub_c', 'Cooked grub'], ['snail_c', 'Cooked snail'], ['cassava_c', 'Cooked cassava'], ['chicken_c', 'Cooked chicken'], ['egg_c', 'Cooked egg']]],
     ['Comfort', [['blanket', 'Blanket'], ['pillow', 'Pillow'], ['tarp', 'Tarp']]],
-    ['Gear', [['machete', 'Machete'], ['pot', 'Pot'], ['flint', 'Flint'], ['fishgear', 'Fishing spear']]],
+    ['Gear', [['machete', 'Machete'], ['sword', 'Sword'], ['pot', 'Pot'], ['flint', 'Flint'], ['fishgear', 'Fishing spear']]],
     ['Materials', [['wood', 'Firewood'], ['bamboo', 'Bamboo']]],
     ['Advantages', [['idol', 'Idol'], ['advantage', 'Advantage'], ['note', 'Note']]]
   ];
@@ -1598,7 +1598,8 @@
         });
         colEl.appendChild(list);
       }
-      framed(colEl, (open ? 'card:' : scoreOpen === ti ? 'score:' : 'players:') + ti, { acts: [[IC.mail, () => { mailOpen = mailOpen === ti ? null : ti; renderPanel(); }, mailOpen === ti, 'mailbtn' + ti]] });
+      const mailAct = [IC.mail, () => { mailOpen = mailOpen === ti ? null : ti; renderPanel(); }, mailOpen === ti, 'mailbtn' + ti];
+      framed(colEl, (open ? 'card:' : scoreOpen === ti ? 'score:' : 'players:') + ti, { acts: [mailAct] });
     });
     const who = ticked();                                          // the bar at the foot: what is ticked, and Move
     if (who.length) { const bar = make('div', 'gobar movebar'); bar.appendChild(make('span', 'gn', '<b>' + esc(tribeLabel(who)) + '</b> <small>' + who.length + '</small>'));

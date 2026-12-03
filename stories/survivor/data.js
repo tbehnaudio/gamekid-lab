@@ -25,7 +25,7 @@
   /* the hero wears a buff: a band of the tribe's color round the head. The buff is one of the shared clothes now (src/templates.js) */
   G.STYLES = {
     you:  { id: 'you',  cloth: C.SK, hair: C.WN, legs: C.IN, addons: [['buff', C.RB]] },
-    host: { id: 'host', cloth: C.SA, hair: C.WN, legs: C.AM, trim: C.WN },
+    host: { id: 'host', cloth: C.IN, hair: C.WN, legs: C.IN, trim: C.AM, addons: ['zorro'] },   // the host is ZORRO (Tom, 2026-12-03): see the add-on below
     crew: { id: 'crew', cloth: C.AY, hair: C.IN, legs: C.IN }
   };
 
@@ -47,6 +47,20 @@
     else if (dir === 'down') { p.rect(6, y, 1, 3, C.WN); p.rect(9, y, 1, 3, C.WN); [3, 12].forEach(x => { p.px(x, y + 1, C.IN); p.rect(x, y + 2, 1, 2, C.AM); p.px(x, y + 4, C.IN); }); }
     else { const x = dir === 'left' ? 11 : 2, inner = dir === 'left' ? x : x + 1; p.rect(x, y, 3, 7, C.IN); p.rect(inner, y + 1, 2, 5, C.AM); p.rect(inner, y + 1, 2, 1, C.BT); p.rect(dir === 'left' ? 9 : 6, y, 1, 2, C.WN); }
   });
+  /* THE HOST IS ZORRO (Tom, 2026-12-03: "Can you update my host character to be Zorro?"). Drawn in code from the 1919 story's own
+     description, nothing from a film: all in black, a flat wide black hat, a black mask across the eyes, a black cape, and a
+     sword at his side. A thin pale edge keeps the cape from melting into the clothes. */
+  G.addAddon('zorro', function (p, dir, f, m) {
+    const t = m.top, y = m.bodyY, sway = f ? 1 : 0;
+    if (dir === 'up') { p.rect(3, y, 10, 9, C.IN); p.rect(3, y + 8, 10, 1, C.PW); p.px(3 + sway, y + 9, C.IN); p.px(12 - sway, y + 9, C.IN); }        // the cape, from behind
+    else if (dir === 'down') { p.rect(3, y + 1, 1, 7, C.IN); p.rect(12, y + 1, 1, 7, C.IN); p.px(3, y + 8, C.PW); p.px(12, y + 8, C.PW); p.px(13, y + 4, C.PW); p.rect(13, y + 4, 1, 5, C.PW); }   // its edges either side, the sword down his left
+    else { const back = dir === 'left' ? 11 : 2, edge = dir === 'left' ? 13 : 2; p.rect(back, y, 3, 8 + sway, C.IN); p.rect(edge, y + 1, 1, 7 + sway, C.PW); p.rect(dir === 'left' ? 4 : 11, y + 5, 1, 5, C.PW); }   // the cape out behind; the sword's blade at his hip
+    p.rect(2, t + 1, 12, 1, C.IN); p.rect(5, t - 1, 6, 2, C.IN); p.rect(5, t, 6, 1, C.WN);                                              // the hat: a wide flat brim, a low flat crown with a band
+    if (dir === 'down') { p.rect(5, t + 3, 6, 1, C.IN); p.px(6, t + 3, C.CR); p.px(9, t + 3, C.CR); }                                     // the mask, the eyes showing through
+    else if (dir === 'left') { p.rect(4, t + 3, 5, 1, C.IN); p.px(6, t + 3, C.CR); }
+    else if (dir === 'right') { p.rect(7, t + 3, 5, 1, C.IN); p.px(9, t + 3, C.CR); }
+    else p.rect(5, t + 3, 6, 1, C.IN);                                                                                                   // its tie, from behind
+  });
   G.STYLES.you_pack = Object.assign({}, G.STYLES.you, { id: 'you_pack', addons: G.STYLES.you.addons.concat(['backpack']) });
   /* The boat (the real set: world.js, "the boat you ride"). A small open boat drawn round the person, who sits in
      it: an add-on like the backpack, so anyone can be put in one. Hull in the tribe's wood, a pale rim, a dark keel line. */
@@ -67,6 +81,7 @@
      (crew.js, "the host's body"). In that copy the hero is the host, it keeps its own save, and it answers to the map, not to
      the orders meant for a castaway. */
   G.HOSTMODE = (() => { try { return /[?&]host=1\b/.test(location.search); } catch (e) { return false; } })();
+  if (G.HOSTMODE) G.overlays.push(function hostSword() { if (G.S && G.S.flags && !G.S.flags.swordGiven) { G.S.flags.swordGiven = true; G.S.flags.sword = 1; } });   // the host carries his sword in his backpack
   ['you', 'you_pack', 'host'].forEach(k => { G.STYLES[k + '_boat'] = Object.assign({}, G.STYLES[k], { id: k + '_boat', addons: (G.STYLES[k].addons || []).concat(['boat']) }); });
   
   /* ---------------- one open world (Tom, 2026-12-02) ----------------
@@ -144,7 +159,7 @@
   const meName = () => G.HOSTMODE ? 'HOST' : (F().me ? F().me.name : 'YOU');
   const hasTool = t => crew.things.some(c => c.kind === 'rack' && c.holds && c.holds.type === t && c.held === meName()) || F()[t] > 0;   // from a rack, or one the host simply gave
   G.survivorHas = hasTool;
-  const cut = () => hasTool('machete');
+  const cut = () => hasTool('machete') || hasTool('sword');   // the host's sword cuts like a machete (Tom, 2026-12-03: "a sword for me, of course, instead of a machete")
   async function rackUse(x, y) {
     const c = crewAt(G.mapId, x, y); if (!c || !c.holds) return say('An empty rack.');
     const word = SMART_WORD[c.holds.type] || WORD[c.holds.type] || 'THING', me = meName();
@@ -352,11 +367,11 @@
   const parchment = g => G.panel(g.name, g.text || 'Nothing more is written on it.');
   const WORD = { coconut: 'COCONUT', bamboo: 'BAMBOO', wood: 'FIREWOOD', grub: 'GRUB', grub_c: 'COOKED GRUB', idol: 'IDOL', advantage: 'ADVANTAGE', note: 'NOTE',
     fish: 'FISH', snail: 'SNAIL', cassava: 'CASSAVA', chicken: 'CHICKEN', egg: 'EGG', blanket: 'BLANKET', pillow: 'PILLOW', tarp: 'TARP',
-    machete: 'MACHETE', pot: 'POT', flint: 'FLINT', fishgear: 'FISHING SPEAR',
+    machete: 'MACHETE', sword: 'SWORD', pot: 'POT', flint: 'FLINT', fishgear: 'FISHING SPEAR',
     fish_c: 'COOKED FISH', snail_c: 'COOKED SNAIL', cassava_c: 'COOKED CASSAVA', egg_c: 'COOKED EGG', chicken_c: 'COOKED CHICKEN', coconut_o: 'OPEN COCONUT' };
   /* the host's catalogue (Tom, 2026-12-02): what the backpack calls a pile of each. They are carried and counted; what they DO (eating, tools) is not built. */
   const PILE = [['coconut', 'Coconuts'], ['coconut_o', 'Open coconuts'], ['fish_c', 'Cooked fish'], ['grub_c', 'Cooked grubs'], ['snail_c', 'Cooked snails'], ['cassava_c', 'Cooked cassava'], ['egg_c', 'Cooked eggs'], ['chicken_c', 'Cooked chicken'], ['fish', 'Fish'], ['grub', 'Grubs'], ['snail', 'Snails'], ['cassava', 'Cassava'], ['chicken', 'Chicken'], ['egg', 'Eggs'], ['blanket', 'Blankets'], ['pillow', 'Pillows'], ['tarp', 'Tarps'],
-    ['machete', 'Machete'], ['pot', 'Pot'], ['flint', 'Flint'], ['fishgear', 'Fishing spear'], ['bamboo', 'Bamboo'], ['wood', 'Firewood']];
+    ['machete', 'Machete'], ['sword', 'Sword'], ['pot', 'Pot'], ['flint', 'Flint'], ['fishgear', 'Fishing spear'], ['bamboo', 'Bamboo'], ['wood', 'Firewood']];
   function collect(x, y, walked) {
     const f = F(), l = lyingAt(G.mapId, x, y);
     if (!l || !WORD[l.item]) return null;                        // the backpack, the mat and the crew's plants are not picked up this way
@@ -613,7 +628,7 @@
     if (i < 0) return;
     let [key, , lvl] = list[i];
     if (lvl === -1) {                                            // a whole coconut: it has to be opened
-      if (!hasTool('machete')) return say('It is shut tight. Bash it open on a rock, or use the machete.');
+      if (!cut()) return say('It is shut tight. Bash it open on a rock, or use the machete.');
       f[key]--; key = key + '_o'; f[key] = (f[key] || 0) + 1; lvl = FOOD.coconut.raw;
     }
     if (!lvl) return say('That has to be cooked first.');
@@ -1159,7 +1174,7 @@
     if (fireAhead(q)) return async () => { stow(true); await fireUse(q.x, q.y); };          // the fire's own choices: feed it, cook
     const P = G.player, solid = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y);
     if (lvl != null && !solid) return async () => {
-      if (lvl === -1) { if (!hasTool('machete')) return say('Shut tight. Crack it on a rock first.'); f.hand = 'coconut_o'; G.toast('OPEN.'); return; }
+      if (lvl === -1) { if (!cut()) return say('Shut tight. Crack it on a rock first.'); f.hand = 'coconut_o'; G.toast('OPEN.'); return; }
       if (!lvl) return say('That has to be cooked first. Take it to the fire.');
       const B = belly(); if (stepOf(B.v) >= lvl) return say('You are too full for that. It would not fill you any more.');
       f.hand = null; B.v = lvl / 2; G.audio.sfx('select'); lastSent = ''; G.toast('BELLY: ' + STEP_NAME[lvl] + '. ' + lvl + ' AN HOUR'); G.autosave();
