@@ -1624,7 +1624,7 @@
        so nothing flickers while the map moves;
      - text widths are measured once and kept; the buttons' places are read only when they change (labelUI). */
   const labA = {}, labS = {}, labW = new Map(); let labelUI = null, labDbg = null;
-  const LFONT = { isle: '600 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif', place: '500 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif' };
+  const LFAM = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif', LFONT = { isle: '600 14px ' + LFAM, place: '500 12px ' + LFAM };
   const textW = (f, t) => { const k = f + '|' + t; let w = labW.get(k); if (w == null) { ctx.save(); ctx.font = f; w = ctx.measureText(t).width; ctx.restore(); labW.set(k, w); } return w; };
   function readLabelUI() {                                         // where the buttons and the search line are, over the map (read again on resize and when the chips change)
     const c0 = cv.getBoundingClientRect(), r = el => { const q = el && el.getBoundingClientRect(); return q && q.height ? [q.left - c0.left - 4, q.top - c0.top - 4, q.right - c0.left + 4, q.bottom - c0.top + 4] : null; };
