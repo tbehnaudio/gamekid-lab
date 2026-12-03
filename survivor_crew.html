@@ -261,6 +261,34 @@
   #tab-areas { padding: 6px 6px 12px; }
   #tab-areas .gobar { margin: 6px -6px -12px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); min-height: 42px; }
   .quick.tight { gap: 4px; margin: 4px 0 6px; } .quick.tight button { min-height: 34px; border-radius: 7px; font-size: 12px; display: flex; align-items: center; justify-content: center; gap: 4px; }
+  /* TIGHT CARDS (Tom, 2026-12-03: "the margins to be even tighter on these cards. Because we're a data heavy game. We're a
+     data driven host. We like data. We're engineers."). Every host tool's panel, not Settings: small headers, slim rows,
+     small margins, more on the screen. */
+  body:not(.menu) #panel .tab { padding: 6px 6px 12px; }
+  body:not(.menu) #panel h2 { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--soft); margin: 8px 2px 3px; }
+  body:not(.menu) #panel h2:first-child { margin-top: 0; }
+  body:not(.menu) #panel .card { padding: 7px 8px; border-radius: 8px; }
+  body:not(.menu) #panel .hint { font-size: 12px; margin: 3px 2px 0; }
+  body:not(.menu) #panel .list { border-radius: 8px; }
+  body:not(.menu) #panel .item { padding: 4px 8px; gap: 7px; min-height: 34px; }
+  body:not(.menu) #panel .item canvas { width: 22px; height: 22px; }
+  body:not(.menu) #panel .item .t { font-size: 13.5px; } body:not(.menu) #panel .item .s { font-size: 11.5px; }
+  body:not(.menu) #panel .seg { gap: 4px; } body:not(.menu) #panel .seg button { min-height: 30px; padding: 0 8px; font-size: 13px; border-radius: 7px; }
+  body:not(.menu) #panel .seg.two { padding: 2px; border-radius: 8px; } body:not(.menu) #panel .seg.two button { min-height: 28px; }
+  body:not(.menu) #panel .btn { min-height: 34px; border-radius: 8px; padding: 0 12px; } body:not(.menu) #panel .btn.small { min-height: 28px; padding: 0 9px; font-size: 12.5px; }
+  body:not(.menu) #panel .field { margin-top: 6px; } body:not(.menu) #panel .field > span { font-size: 10.5px; margin: 0 2px 2px; }
+  body:not(.menu) #panel select { min-height: 32px; padding: 4px 8px; border-radius: 7px; } body:not(.menu) #panel textarea { min-height: 56px; padding: 6px 8px; border-radius: 7px; }
+  body:not(.menu) #panel .catalog { grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 3px; }
+  body:not(.menu) #panel .cat { padding: 4px 2px 3px; gap: 2px; font-size: 10.5px; border-width: 1.5px; border-radius: 7px; box-shadow: none; line-height: 1.1; }
+  body:not(.menu) #panel .cat canvas, body:not(.menu) #panel .cat img, body:not(.menu) #panel .cat svg, body:not(.menu) #panel .cat .ico { width: 30px; height: 30px; }
+  body:not(.menu) #phead { padding: 0 10px 2px; } body:not(.menu) #phead b { font-size: 14px; }
+  .boat3 { display: grid; grid-template-columns: 0.9fr 1.3fr 0.9fr; gap: 5px; align-items: start; } .boat3 .field { margin-top: 0; min-width: 0; }
+  .boat3 .seg { flex-direction: column; flex-wrap: nowrap; gap: 2px; } .boat3 .seg button { width: 100%; justify-content: flex-start; min-height: 30px; font-size: 12.5px; padding: 0 7px; white-space: nowrap; overflow: hidden; }
+  .boat3 .wherebtn { flex-direction: column; align-items: flex-start; gap: 1px; min-height: 0; padding: 5px 7px; border-radius: 7px; position: relative; } .boat3 .wherebtn b { font-size: 13px; line-height: 1.15; } .boat3 .wherebtn small { font-size: 11px; } .boat3 .wherebtn .aic { font-size: 16px; } .boat3 .wherebtn .s { font-size: 12px; margin-top: 2px; } .boat3 .wherebtn .isle { margin-top: 2px; }
+  body:not(.menu) #panel .boat3 + .hint { margin-top: 4px; }
+  .tribes3 { display: grid; gap: 4px; align-items: start; } .tcol { min-width: 0; } .tcol h2 small { font-weight: 400; text-transform: none; letter-spacing: 0; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body:not(.menu) #panel .tcol .item { padding: 3px 5px; gap: 4px; min-height: 30px; } body:not(.menu) #panel .tcol .item canvas { width: 18px; height: 18px; } body:not(.menu) #panel .tcol .item .t { font-size: 12.5px; } body:not(.menu) #panel .tcol .item .s { font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tcol .item .grow { min-width: 0; } .tcol .tag { font-size: 9.5px; padding: 1px 4px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; align-items: start; } .two > div { min-width: 0; }
 </style>
 </head>
 <body>
