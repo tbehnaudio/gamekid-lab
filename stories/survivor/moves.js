@@ -99,7 +99,7 @@
     if (q.kind === 'rock') shimmy(q, 8);                // a rock rocks; then its own use (turn it over, bash a coconut)
     G.controls.do('use');                                // a plant shakes, a person talks, a thing opens: as A always did
   }
-  function stretch() { strikeUntil = G.tick + SWING; const h = H(); if (!h) return; if (h.hand()) { h.setDown(); return; } if (!h.magnet()) G.audio.sfx('bump'); }
+  function stretch() { strikeUntil = G.tick + 12; const h = H(); if (!h) return; if (h.hand()) { h.setDown(); return; } if (!h.magnet()) G.audio.sfx('bump'); }
   G.story.controls = {
     a:  { tap: hitA },
     a2: { tap: stretch, hold: () => {}, letgo: stretch },
@@ -137,6 +137,34 @@
     if (!c) { const s = G.makeCanvas(16, 16); s.x.drawImage(im, 0, 0, 16, 8, 0, 4, 16, 8); s.x.drawImage(im, 0, 12, 16, 4, 0, 12, 16, 4); c = s.c; low.set(im, c); }
     return c;
   }
+  /* HOLDING UP (Tom, 2026-12-02: "make sure the visual is very clean and the holding looks good per industry standard").
+     The way the classic top-down games show a thing being carried: both arms straight up beside the head, the hands at the top,
+     and the thing resting on them, right on top of the head (no gap, and no bob of its own: it moves only as he does). Seen
+     from the side, the near arm only. The arms are thin (one dot of sleeve, one of outline) like the punching arm. */
+  const up = new WeakMap();
+  function armsUp(im, style, dir) {
+    let m = up.get(im); if (!m) up.set(im, m = {});
+    if (m[dir]) return m[dir];
+    const s = G.makeCanvas(16, 16), p = s.p, P = G.partsOf('person'), top = style.small ? P.headTop.small : style.kid ? P.headTop.kid : P.headTop.adult, by = top + P.headToBody;
+    const skin = style.skin == null ? G.C.PE : style.skin, cloth = style.cloth == null ? G.C.PW : style.cloth, IN = G.C.IN, side = dir === 'left' || dir === 'right';
+    s.x.drawImage(im, 0, 0);
+    [3, 12].forEach(x => s.x.clearRect(x, by, 1, 5));                     // hands that hung or pumped beside the body
+    if (side) { const near = dir === 'left' ? 5 : 10; p.px(near, by + 2, cloth); } else { p.px(4, by + 2, IN); p.px(11, by + 2, IN); }   // the hanging hands go: the body's outline (or the sleeve) is back
+    const arm = (x, out) => { p.rect(out, top + 1, 1, by - top, IN); p.rect(x, top + 2, 1, by - top - 1, cloth); p.px(x, top + 1, skin); p.px(out, top, IN); p.px(x, top, IN); };
+    if (!side || dir === 'left') arm(3, 2);
+    if (!side || dir === 'right') arm(12, 13);
+    return (m[dir] = s.c);
+  }
+  const bare = new WeakMap();
+  function noHands(im, style, dir) {                     // VeggieTales: no hands at all, the thing floats beside him
+    let m = bare.get(im); if (!m) bare.set(im, m = {}); if (m[dir]) return m[dir];
+    const s = G.makeCanvas(16, 16), p = s.p, P = G.partsOf('person'), top = style.small ? P.headTop.small : style.kid ? P.headTop.kid : P.headTop.adult, by = top + P.headToBody;
+    const cloth = style.cloth == null ? G.C.PW : style.cloth, side = dir === 'left' || dir === 'right';
+    s.x.drawImage(im, 0, 0); [3, 12].forEach(x => s.x.clearRect(x, by, 1, 5));
+    if (side) p.px(dir === 'left' ? 5 : 10, by + 2, cloth); else { p.px(4, by + 2, G.C.IN); p.px(11, by + 2, G.C.IN); }
+    return (m[dir] = s.c);
+  }
+  G.survivorHoldTop = style => { const P = G.partsOf('person'); return style && style.small ? P.headTop.small : style && style.kid ? P.headTop.kid : P.headTop.adult; };
   G.sprite = function (style, dir, f, pose) {
     let im = sprite(style, dir, f, pose);
     const P = G.player;
@@ -145,6 +173,7 @@
     else if (G.controls.state('b').down && !G.controls.state('b').long && !P.moving) im = sprite(style, dir, 0, 'kick'); // the knee comes up the moment B goes down (standing only)
     const a2 = G.controls.state('a2'), arm = G.tick < strikeUntil ? 1 : a2.down ? (a2.long ? 1 : 0) : null;    // held out (1), drawn back (0)
     if (arm != null) im = armOver(sprite(style, dir, arm, 'hit'), im);
+    else if (G.survivorHands && G.survivorHands.lifted() && G.tick >= kickUntil) { const hs = G.survivorHands.style(); if (hs === 'up') im = armsUp(im, style, dir); else if (hs === 'float') im = noHands(im, style, dir); }   // something held (HOW A THING IS HELD, data.js)
     return crouching() ? folded(im) : im;
   };
 

@@ -207,15 +207,17 @@
     else if (job === 'menu') G.runScript(G.openMenu);
     else if (typeof job === 'function') job();
   }
-  const pressed = {}; let lastFrame = -9, msNow = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+  const pressed = {}, seen = {}, st0 = {}; let lastFrame = -9, msNow = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
   function gestures() {                                  // true when a job was started this frame (so the world waits)
     const C = ctl(), P = G.player;
-    if (G.tick - lastFrame > 2) Object.keys(pressed).forEach(k => { pressed[k] = { stale: true }; });   // a scene just ended: nothing half-pressed carries over
+    if (G.tick - lastFrame > 2) { Object.keys(pressed).forEach(k => { pressed[k] = { stale: true }; }); Object.keys(C).forEach(k => { seen[k] = G.input.presses ? G.input.presses(k) : 0; }); }   // a scene just ended: nothing half-pressed carries over, and presses made during it are not taps
     lastFrame = G.tick;
     let fired = false;
     Object.keys(C).forEach(k => {
       const c = C[k]; if (!c || !(c.hold || c.letgo)) return;
-      const on = G.input.held(k), st = pressed[k];
+      const on = G.input.held(k), st = pressed[k], n = G.input.presses ? G.input.presses(k) : 0, quick = n !== (seen[k] || 0) && !on && !st; seen[k] = n;
+      if (quick && !st0[k]) { if (c.tap) { if (G.run) G.run = null; doJob(c.tap); fired = true; } return; }   // down and up again between two frames: a tap
+      st0[k] = false;
       if (on && !st) pressed[k] = { t0: msNow(), long: false, moved: !!(P && P.moving) };
       else if (on && st && st.stale) return;
       else if (on && st) { if (P && P.moving) st.moved = true; if (!st.long && msNow() - st.t0 >= HOLD_MS) { st.long = true; if (typeof c.hold === 'function') { c.hold(); fired = true; } } }
