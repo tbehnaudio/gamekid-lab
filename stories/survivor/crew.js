@@ -249,6 +249,18 @@
       if (at.x !== x || at.y !== y) say('He cannot stand there. Tap open ground.'); else say(first ? 'You are in the game. Players can see you.' : 'Placed.'); renderChips();
     });
   }
+  /* ONE HOST (Tom, 2026-12-03: "when I start the season and the host comes walking out for the circle ... when I go to my player
+     view on the console ... there's two Zorros. What the heck? How does that work on one game"). The host is one body. When his
+     own game is running, the opening's walk-in (and his spot at a gathering) moves that real body: no stand-in is made, and his
+     own game never shows a second host. Only while his game is not running does the map use a stand-in. */
+  function hostStepIn(from, to) {                              // true: the real body is doing it
+    if (!bodyUp || !HG || !HG.ISLAND || !bodyFree()) return false;
+    HG.ISLAND.go({ x: from.x, y: from.y }, false); const at = bodyAt(); if (!at) return false;
+    if (!roamer) roamer = { who: 'HOST (you)', host: true, roam: true, style: G.STYLES.host, map: 'world', x: at.x, y: at.y, dir: 'down', seen: true, hold: true, trail: [], has: [] };
+    roamer.x = at.x; roamer.y = at.y; roamer.trail = []; if (!people.includes(roamer)) people.push(roamer); snap(roamer); dropHost(); lastCast = '';
+    roamTo = (to.x !== at.x || to.y !== at.y) ? { x: to.x, y: to.y } : null; stuck = 0; path = null; tries = 0; learned.clear(); renderChips();
+    return true;
+  }
   function roamOut() { hush(); const i = people.indexOf(roamer); if (i >= 0) people.splice(i, 1); if (roamer && follow === roamer.who) follow = null; roamer = null; roamTo = steer = null; lastCast = ''; const f = $('#hostgame'); if (f) f.remove(); HG = null; bodyUp = false; $('#hostcon').hidden = true; renderChips(); say('Your sprite is out of the game.'); }
   function roamTap(r) {
     if (!r) return say('Tap on the map.');
@@ -653,7 +665,7 @@
     const g = gath; if (!g) return; g.t++;
     if (g.phase === 'walking' && g.t > (g.snap ? 2 : 30) && g.list.every(o => o.p.real || !o.p.route)) {
       g.phase = 'locked'; g.t = 0;
-      if (!people.some(p => p.host && !p.roam)) { people.push({ who: 'HOST', host: true, style: G.STYLES.host, map: 'world', x: g.host.x, y: g.host.y, dir: 'down', seen: true, hold: true, trail: [], has: [] }); snap(people[people.length - 1]); }
+      if (!people.some(p => p.host && !p.roam) && !hostStepIn(g.host, g.host)) { people.push({ who: 'HOST', host: true, style: G.STYLES.host, map: 'world', x: g.host.x, y: g.host.y, dir: 'down', seen: true, hold: true, trail: [], has: [] }); snap(people[people.length - 1]); }
       renderPanel(); say('Everyone is on their mark.');
     }
   }
@@ -841,7 +853,7 @@
     if (!chan || !SEA || !crew.season.begun) { if (lastCast && chan) { lastCast = ''; chan.postMessage({ t: 'cast', list: [] }); } return; }
     const list = people.filter(p => !p.real && p.seen && !p.away && p.map === 'world').map(p => p.host ? { id: p.roam ? 'hostroam' : 'host', host: true, x: p.x, y: p.y, dir: p.dir } : { id: p.cast.id, name: p.who, tribe: p.tribe.name, look: p.cast.look, buff: p.tribe.color, x: p.x, y: p.y, dir: p.dir });
     const ev = eventNow(), challenge = !!(ev && CHALLENGE.includes(ev.kind) && run().step > 0);     // a challenge is running: the game stops finding the way for the player
-    if (bodyUp) { const hl = people.filter(p => !p.roam && p.seen && !p.away && p.map === 'world' && (p.cast || p.host)).map(p => p.host ? { id: 'host', host: true, x: p.x, y: p.y, dir: p.dir } : { id: p.cast.id, name: p.who, tribe: p.tribe.name, look: p.cast.look, buff: p.tribe.color, x: p.x, y: p.y, dir: p.dir }), hk = JSON.stringify(hl) + challenge; if (hk !== lastHostCast || !(tick % 120)) { lastHostCast = hk; chan.postMessage({ t: 'cast', to: 'host', challenge, list: hl }); } }   // the host's own game sees everyone, the player on this device too
+    if (bodyUp) { const hl = people.filter(p => !p.roam && !p.host && p.seen && !p.away && p.map === 'world' && p.cast).map(p => p.host ? { id: 'host', host: true, x: p.x, y: p.y, dir: p.dir } : { id: p.cast.id, name: p.who, tribe: p.tribe.name, look: p.cast.look, buff: p.tribe.color, x: p.x, y: p.y, dir: p.dir }), hk = JSON.stringify(hl) + challenge; if (hk !== lastHostCast || !(tick % 120)) { lastHostCast = hk; chan.postMessage({ t: 'cast', to: 'host', challenge, list: hl }); } }   // the host's own game sees everyone, the player on this device too
     const key = JSON.stringify(list) + challenge; if (key === lastCast && tick % 120) return; lastCast = key; chan.postMessage({ t: 'cast', list, challenge });
   }
   /* RECORD. The player's game screen on this device, as a video. No sound, and not the calls: see DESIGN.md. */
@@ -2037,14 +2049,15 @@
     /* AN ARC, NOT A RING (Tom, 2026-12-03: "it should probably be more like a just kind of like a semicircle like an arc and not
        so tight ... usually they're kind of a little bit more in like a curved line"). The tribes stand along a wide curve on the
        sand, each tribe together with a step between tribes, all facing up the beach to the spot the host walks in to. */
-    const SP = 1.6, gaps = tribes.length - 1, span = Math.PI * 0.75, R = Math.max(6, Math.ceil((cast.length + gaps * 0.8) * SP / span));
+    const SP = 1.4, gaps = tribes.length - 1, span = Math.PI * 0.8, R = Math.max(6, Math.ceil((cast.length + gaps * 0.8) * SP / span));
     const centre = nearest(Math.round(la.x - vx * (R + 3)), Math.round(la.y - vy * (R + 3)), walkable, 12) || { x: Math.round(la.x - vx * (R + 3)), y: Math.round(la.y - vy * (R + 3)) };
     const a0 = Math.atan2(vy, vx), taken = new Set(), key = q => q.x + ',' + q.y, slots = cast.length + gaps * 0.8;
     let slot = 0; tribes.forEach((t, ti) => { if (ti) slot += 0.8; t.list.forEach(p => {
       const th = a0 - span / 2 + (slot + 0.5) / slots * span; slot++;
       let mk = { x: Math.round(centre.x + R * Math.cos(th)), y: Math.round(centre.y + R * Math.sin(th)) };
       if (!walkable(mk.x, mk.y) || taken.has(key(mk))) mk = nearest(mk.x, mk.y, (x, y) => walkable(x, y) && !taken.has(x + ',' + y), 4) || mk; taken.add(key(mk)); p.mark = mk; }); });
-    const gap = centre, hostFrom = nearest(Math.round(centre.x - vx * 12), Math.round(centre.y - vy * 12), walkable, 10) || centre;
+    const fwd = Math.max(0, R - 5), gap = nearest(Math.round(centre.x + vx * fwd), Math.round(centre.y + vy * fwd), (x, y) => walkable(x, y) && !taken.has(x + ',' + y), 6) || centre;   // he stands a few steps in from the middle of the arc, so the nearest players are on his own screen
+    const hostFrom = nearest(Math.round(centre.x - vx * 10), Math.round(centre.y - vy * 10), walkable, 10) || centre;
     cast.forEach(p => { p.away = true; p.hold = true; p.route = null; p.trail = []; });
     opening = { phase: 'sail', t: 0, boats, centre, gap, hostFrom, cast, la, R, sea: [vx, vy] };
     const xs = boats.map(b => b.from[0]).concat(cast.map(p => p.mark.x), [hostFrom.x]), ys = boats.map(b => b.from[1]).concat(cast.map(p => p.mark.y), [hostFrom.y]);
@@ -2065,18 +2078,21 @@
       if ((o.t > 20 && o.cast.every(p => !p.route)) || o.t > 300) {
         o.cast.forEach(p => { if (p.route) { p.route = null; p.x = p.mark.x; p.y = p.mark.y; snap(p); } p.dir = lookAt(p, o.centre); });
         o.phase = 'host'; o.t = 0; dropHost();
-        const h = { who: 'HOST', host: true, style: G.STYLES.host, map: 'world', x: o.hostFrom.x, y: o.hostFrom.y, dir: 'down', seen: true, hold: true, trail: [], has: [] }; people.push(h); snap(h); o.host = h;
-        h.then = () => { h.dir = dir4(o.sea[0], o.sea[1]); }; if (!routeTo(h, o.gap, 60)) { h.x = o.gap.x; h.y = o.gap.y; snap(h); }
+        if (hostStepIn(o.hostFrom, o.gap)) o.real = true;            // his own body walks in
+        else { const h = { who: 'HOST', host: true, style: G.STYLES.host, map: 'world', x: o.hostFrom.x, y: o.hostFrom.y, dir: 'down', seen: true, hold: true, trail: [], has: [] }; people.push(h); snap(h); o.host = h;
+          h.then = () => { h.dir = dir4(o.sea[0], o.sea[1]); }; if (!routeTo(h, o.gap, 60)) { h.x = o.gap.x; h.y = o.gap.y; snap(h); } }
       }
     } else if (o.phase === 'host') {                                // the host walks in through the gap
+      if (o.real) { if ((o.t > 10 && !roamTo) || o.t > 360) finishOpening(); return; }
       if ((o.t > 10 && !o.host.route) || o.t > 300) { if (o.host.route) { o.host.route = null; o.host.x = o.gap.x; o.host.y = o.gap.y; snap(o.host); } o.host.dir = dir4(o.sea[0], o.sea[1]); if (o.t > 40 || !o.host.route) finishOpening(); }
     }
   }
   function finishOpening() {                                       // they stand in the ring, a group the host can send anywhere
     const o = opening; if (!o) return; opening = null;
     o.cast.forEach(p => { p.away = false; p.route = null; p.then = null; p.x = p.mark.x; p.y = p.mark.y; p.dir = lookAt(p, o.centre); p.hold = true; p.spot = { x: p.mark.x, y: p.mark.y }; p.trail = []; snap(p); });
-    if (!o.host) { dropHost(); const h = { who: 'HOST', host: true, style: G.STYLES.host, map: 'world', x: o.gap.x, y: o.gap.y, dir: 'down', seen: true, hold: true, trail: [], has: [] }; people.push(h); o.host = h; }
-    o.host.route = null; o.host.then = null; o.host.x = o.gap.x; o.host.y = o.gap.y; o.host.dir = dir4(o.sea[0], o.sea[1]); snap(o.host);
+    if (o.real || hostStepIn(o.gap, o.gap)) { roamTo = null; dropHost(); if (roamer && (roamer.x !== o.gap.x || roamer.y !== o.gap.y) && HG && HG.ISLAND) HG.ISLAND.go({ x: o.gap.x, y: o.gap.y }, false); }   // his own body stands at the gap
+    else { if (!o.host) { dropHost(); const h = { who: 'HOST', host: true, style: G.STYLES.host, map: 'world', x: o.gap.x, y: o.gap.y, dir: 'down', seen: true, hold: true, trail: [], has: [] }; people.push(h); o.host = h; }
+    o.host.route = null; o.host.then = null; o.host.x = o.gap.x; o.host.y = o.gap.y; o.host.dir = dir4(o.sea[0], o.sea[1]); snap(o.host); }
     o.boats.forEach(b => { moored[b.list[0].cast.tribe] = { x: b.dock.x, y: b.dock.y, dir: { right: 'left', left: 'right', up: 'down', down: 'up' }[b.dir], col: b.col }; });   // the boats wait at the beach, turned round
     const list = o.cast.map(p => ({ p, to: { x: p.x, y: p.y } })), c = [o.centre.x, o.centre.y];
     const g = { isTrip: true, list, phase: 'there', t: 0, snap: false, home: false, name: 'the marooning', inland: false, landing: 'Monuriki east beach', how: 'beach', from: c, to: c, end: c, who: 'Everyone', many: true, event: null, opening: true };
