@@ -214,6 +214,14 @@
    "sprites": [
     "you"
    ]
+  },
+  "data.js:handDo|": {
+   "name": "IN YOUR HANDS",
+   "event": "CAN'T EAT IT YET, OR TOO FULL",
+   "chapter": 0,
+   "sprites": [
+    "you"
+   ]
   }
  }
 }

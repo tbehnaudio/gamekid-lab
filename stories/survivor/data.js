@@ -408,8 +408,8 @@
   function packSlots() {                                         // every kind of thing in the pack, in the order it is shown
     const f = F(), out = [], idols = (f.idol === 2 ? 1 : 0) + (f.moreIdols || 0);
     if (f.packAt) return out;
-    PILE.forEach(q => { if (f[q[0]] > 0 && EDIBLE(q[0])) out.push({ icon: q[0], n: f[q[0]], name: WORD[q[0]] || q[1].toUpperCase(), eat: q[0] }); });
-    PILE.forEach(q => { if (f[q[0]] > 0 && !EDIBLE(q[0])) out.push({ icon: q[0], n: f[q[0]], name: WORD[q[0]] || q[1].toUpperCase(), says: SMART_WORD[q[0]] ? 'A tool. Carry it to use.' : 'Use it out on the set.' }); });
+    PILE.forEach(q => { if (f[q[0]] > 0 && EDIBLE(q[0])) out.push({ icon: q[0], n: f[q[0]], name: WORD[q[0]] || q[1].toUpperCase(), eat: q[0], take: q[0] }); });
+    PILE.forEach(q => { if (f[q[0]] > 0 && !EDIBLE(q[0])) out.push({ icon: q[0], n: f[q[0]], name: WORD[q[0]] || q[1].toUpperCase(), says: SMART_WORD[q[0]] ? 'A tool. Carry it to use.' : 'Use it out on the set.', take: SMART_WORD[q[0]] ? null : q[0] }); });
     crew.things.forEach(c => { if (c.kind === 'rack' && c.holds && c.held === meName()) out.push({ icon: c.holds.type, n: 1, name: SMART_WORD[c.holds.type] || 'TOOL', says: 'The tribe’s. Return it.' }); });
     if (idols) out.push({ icon: 'idol', n: idols, name: 'HIDDEN IDOL', says: 'Play it at Tribal Council.' });
     if (f.advantage) out.push({ icon: 'advantage', n: f.advantage, name: 'ADVANTAGE', says: 'Keep it secret.' });
@@ -433,7 +433,7 @@
       await oldMenu(); return true;
     }
     const sl = w.slot; if (!sl) return false;
-    if (sl.eat) { await eat(sl.eat); return false; }
+    if (sl.take) { if (f[sl.take] > 0) { f[sl.take]--; if (!G.survivorHands.toHand(sl.take)) f[sl.take]++; } return true; }   // into your hands (HANDS, below): the view shuts so you can use it
     if (sl.read) { await G.panel(String(sl.read[0]).toUpperCase(), sl.read[1]); return false; }
     await say(sl.says); return false;
   }
@@ -493,7 +493,7 @@
     if (gone && w.kind === 'slot') { name = 'NOT WITH YOU'; line = 'You left it on the set.'; }
     else if (w.kind === 'mat') { name = 'SLEEPING MAT'; line = f.matAt ? 'It is laid out. Move it?' : 'Lay it on clear ground.'; act = 'A ' + (f.matAt ? 'MOVE' : 'LAY'); }
     else if (w.kind === 'side') { name = w.side[1]; line = w.side[0] === 'down' && gone ? 'It is not with you.' : w.side[2]; act = 'A ' + w.side[3]; }
-    else if (w.slot) { const sl = w.slot; name = sl.name + (sl.n > 1 ? ' x' + sl.n : ''); if (sl.eat) { const base = sl.eat.replace(/_[co]$/, ''), d = FOOD[base], lvl = /_c$/.test(sl.eat) ? d.cooked : /_o$/.test(sl.eat) ? d.raw : d.open ? -1 : d.raw; line = lvl === -1 ? 'Shut. It needs opening.' : !lvl ? 'Cook it first.' : 'Belly: ' + STEP_NAME[lvl].toLowerCase() + '.'; act = lvl > 0 || (lvl === -1 && hasTool('machete')) ? 'A EAT' : ''; } else { line = sl.read ? 'Something is written.' : sl.says; act = sl.read ? 'A READ' : ''; } }
+    else if (w.slot) { const sl = w.slot; name = sl.name + (sl.n > 1 ? ' x' + sl.n : ''); if (sl.eat) { const base = sl.eat.replace(/_[co]$/, ''), d = FOOD[base], lvl = /_c$/.test(sl.eat) ? d.cooked : /_o$/.test(sl.eat) ? d.raw : d.open ? -1 : d.raw; line = lvl === -1 ? 'Shut. Crack it on a rock.' : !lvl ? 'Cook it first.' : 'Eat it: belly ' + STEP_NAME[lvl].toLowerCase() + '.'; act = 'A TAKE OUT'; } else { line = sl.read ? 'Something is written.' : sl.says; act = sl.read ? 'A READ' : sl.take ? 'A TAKE OUT' : ''; } }
     else { name = q.slots.length ? 'EMPTY' : 'EMPTY BACKPACK'; line = q.slots.length ? '' : 'Apart from sand.'; }
     G.text(name.slice(0, 25), 5, 108, C.IN); G.wrap(line, 25).slice(0, 1).forEach((l, i) => G.text(l, 5, 119 + i * 9, C.PW));
     if (act) G.text(act, 5, 135, C.RB); G.text('B CLOSE', 113, 135, C.PW);
@@ -986,6 +986,126 @@
     if (!f.matAt) return 'Lay your sleeping mat on clear ground. It is in the menu.';
     return 'The set is open. Explore it. The host will call you when the game needs you.';
   };
+
+  /* ---------------- HANDS (Tom, 2026-12-02) ----------------
+     "dropping items and using items needs to be wayyy easier. what is the industry standard ways of doing it? my testers did
+     not like just walking to a rock and cracking a coconut and then they had no idea what to do after." Picked: one thing in
+     your hands, and a line at the bottom that always says what each button does with it. (Buttons: moves.js.)
+       A   hit (Tom, 20:44-20:46): a thing lying in front goes into your bag. With a coconut in your hands at a rock it
+           cracks it; food in your hands, it eats.
+       A2  stretch out: the nearest thing lying within MAGNET tiles flies into your hands. Hands full: it is set down.
+     Your backpack's view (MENU) can TAKE OUT a thing into your hands. The first time you hold each kind of thing, one line
+     tells you what it is for. Things set down stay where you put them, for you (on the shared server: later). */
+  const NOT_HELD = ['idol', 'note', 'advantage'];               // these go straight into the pack, kept secret
+  const holdable = id => !!WORD[id] && NOT_HELD.indexOf(id) < 0;
+  const HAND_HINT = {
+    coconut: 'Shut tight. Face a rock and press {A} to crack it.', coconut_o: 'Open. Press {A} to drink and eat it.',
+    fish: 'Cook it at the fire for a fuller belly.', grub: 'Cook it at the fire, or press {A} to eat it raw.', snail: 'Cook it at the fire.',
+    cassava: 'It has to be cooked. Take it to the fire.', chicken: 'It has to be cooked. Take it to the fire.', egg: 'Cook it at the fire.',
+    wood: 'For the fire. Face it and press {A}.', bamboo: 'For building. {A2} drops it.'
+  };
+  const hand = () => F().hand || null;
+  const front = () => { const P = G.player, d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[P.dir]; return { x: P.tx + d[0], y: P.ty + d[1] }; };
+  const fireAhead = q => { const l = lyingAt(G.mapId, q.x, q.y); return !!(l && l.item.indexOf('firepit') === 0); };
+  const rockAhead = q => { const row = G.map.t[q.y]; return !!row && row[q.x] === 'r'; };
+  const eatLevel = id => { const base = id.replace(/_[co]$/, ''), d = FOOD[base]; if (!d) return null; return /_c$/.test(id) ? d.cooked : /_o$/.test(id) ? d.raw : d.open ? -1 : d.raw; };
+  function toHand(id) {                                          // a thing comes into your hands (what was in them goes in the pack first)
+    const f = F();
+    if (f.hand && !stow(true)) return false;
+    f.hand = id; G.audio.sfx('select');
+    f.handSeen = f.handSeen || {};
+    if (!f.handSeen[id]) { f.handSeen[id] = 1; G.toast(HAND_HINT[id] || ('{A2} drops it. Hit it with {A} to bag it.')); }
+    else G.toast('IN YOUR HANDS: ' + WORD[id]);
+    G.autosave(); return true;
+  }
+  function stow(quiet) {                                         // hands into the pack
+    const f = F(), id = f.hand; if (!id) return true;
+    if (f.packAt) { if (!quiet) G.toast('NO BACKPACK ON YOU. {A2} DROPS IT.'); return false; }
+    if (id === 'wood' && (f.wood || 0) >= FIRE.carry) { if (!quiet) G.toast('NO ROOM FOR MORE FIREWOOD'); return false; }
+    f[id] = (f[id] || 0) + 1; f.hand = null; G.audio.sfx('select'); if (!quiet) G.toast('INTO YOUR BACKPACK: ' + WORD[id]); G.autosave(); return true;
+  }
+  function setDownHand() {                                       // hands onto the ground in front
+    const f = F(), id = f.hand; if (!id) return false;
+    const q = front(), ch = G.map.t[q.y] && G.map.t[q.y][q.x];
+    const clear = typeof ch === 'string' && PLAIN.includes(ch) && !G.npcs.some(n => n.map === G.mapId && n.tx === q.x && n.ty === q.y) && !(G.WARPS[G.mapId] || []).some(w => w.x === q.x && w.y === q.y);
+    if (!clear) { G.toast('NO ROOM THERE. FACE CLEAR GROUND.'); return true; }
+    const rec = Object.assign(ISLAND.where(G.mapId, q.x, q.y), { item: id });
+    f.ground.push(rec); layAt(rec, id); f.hand = null; G.audio.sfx('move'); G.toast('SET DOWN: ' + WORD[id]); G.autosave(); return true;
+  }
+  /* A2, MAGNET (Tom, 2026-12-02: "A2 to be tap out stretch and an item will magnet to your hand"). The nearest thing lying within
+     MAGNET tiles (in front first) flies into your hands. Idols, notes and advantages go straight into the pack, as before. */
+  const MAGNET = 2;
+  let flying = null;                                             // { item, from: [x, y], t0, n } while a thing flies to the hands
+  function grabNear() {
+    const f = F(), P = G.player, d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[P.dir];
+    if (f.hand) return false;
+    let best = null;
+    for (let dy = -MAGNET; dy <= MAGNET; dy++) for (let dx = -MAGNET; dx <= MAGNET; dx++) {
+      if (!dx && !dy) continue; const x = P.tx + dx, y = P.ty + dy, l = lyingAt(G.mapId, x, y); if (!l || !WORD[l.item]) continue;
+      const score = Math.max(Math.abs(dx), Math.abs(dy)) * 10 - (dx * d[0] + dy * d[1]) * 3;      // near first, then in front
+      if (!best || score < best.score) best = { x, y, item: l.item, score };
+    }
+    if (!best) return false;
+    if (!holdable(best.item)) { const o = G.OBJECTS[G.mapId + ':' + best.x + ',' + best.y]; if (o) G.runScript(o); return true; }
+    const here = ISLAND.where(G.mapId, best.x, best.y);
+    liftAt(here); f.ground = f.ground.filter(o => !same(o, here));
+    flying = { item: best.item, from: [best.x, best.y], t0: G.tick, n: 10 };
+    G.runScript(async () => { G.audio.sfx('move'); await G.wait(10); flying = null; toHand(best.item); });
+    return true;
+  }
+  G.overlays.push(function drawFlying() {
+    const q = flying; if (!q || !G.player || !G.cam) return; const P = G.player, k = Math.min(1, (G.tick - q.t0) / q.n);
+    const a = G.at(q.from[0], q.from[1]), b = G.at(P.tx, P.ty), x = a.x + (b.x - a.x) * k + 4, y = a.y + (b.y - 9 - a.y) * k - Math.sin(k * Math.PI) * 6;
+    G.ctx.drawImage(G.itemIcon(q.item), Math.round(x), Math.round(y));
+  });
+  function grabAhead() {                                         // pick up what lies right in front into your hands. false: nothing there to take
+    const f = F(), q = front(), l = lyingAt(G.mapId, q.x, q.y);
+    if (!l || !WORD[l.item]) return false;
+    if (!holdable(l.item)) { const o = G.OBJECTS[G.mapId + ':' + q.x + ',' + q.y]; if (o) G.runScript(o); return true; }   // an idol, a note: into the pack, as before
+    if (f.hand && !stow(true)) { G.toast('HANDS FULL. {A2} DROPS IT.'); return true; }
+    const here = ISLAND.where(G.mapId, q.x, q.y);
+    liftAt(here); f.ground = f.ground.filter(o => !same(o, here));
+    toHand(l.item); return true;
+  }
+  /* A with something in your hands. Returns a scene to play, or null for A's ordinary job */
+  function handDo() {
+    const f = F(), id = f.hand; if (!id) return null;
+    const q = front(), lvl = eatLevel(id);
+    if (id === 'coconut' && rockAhead(q)) return () => work(q.x, q.y, 4, 'CRACK', async () => { f.hand = 'coconut_o'; G.audio.sfx('win'); G.toast(HAND_HINT.coconut_o); G.autosave(); });
+    if (fireAhead(q)) return async () => { stow(true); await fireUse(q.x, q.y); };          // the fire's own choices: feed it, cook
+    const P = G.player, solid = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y);
+    if (lvl != null && !solid) return async () => {
+      if (lvl === -1) { if (!hasTool('machete')) return say('Shut tight. Crack it on a rock first.'); f.hand = 'coconut_o'; G.toast('OPEN.'); return; }
+      if (!lvl) return say('That has to be cooked first. Take it to the fire.');
+      const B = belly(); if (stepOf(B.v) >= lvl) return say('You are too full for that. It would not fill you any more.');
+      f.hand = null; B.v = lvl / 2; G.audio.sfx('select'); lastSent = ''; G.toast('BELLY: ' + STEP_NAME[lvl] + '. ' + lvl + ' AN HOUR'); G.autosave();
+    };
+    return null;
+  }
+  /* the line along the bottom: what each button does right now. Shown while something is in your hands, or when something lies in front to grab */
+  function handLine() {
+    if (!G.player || G.busy || G.dlg || packView || fishing || G.state.scene !== 'world') return '';
+    const id = hand(), q = front();
+    if (!id) { const l = lyingAt(G.mapId, q.x, q.y); if (l && WORD[l.item]) return '{A} BAG IT  {A2} HOLD IT'; let near = null; for (let dy = -MAGNET; dy <= MAGNET && !near; dy++) for (let dx = -MAGNET; dx <= MAGNET && !near; dx++) { const m = (dx || dy) && lyingAt(G.mapId, G.player.tx + dx, G.player.ty + dy); if (m && WORD[m.item]) near = m.item; } return near ? '{A2} GRAB ' + WORD[near] : ''; }
+    const lvl = eatLevel(id), solid = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y);
+    let a = '';
+    if (id === 'coconut' && rockAhead(q)) a = 'CRACK'; else if (fireAhead(q)) a = id === 'wood' ? 'FIRE' : lvl != null ? 'COOK' : 'FIRE';
+    else if (lvl != null && !solid) a = lvl > 0 ? 'EAT' : '';
+    return (a ? '{A} ' + a + '  ' : '') + '{A2} DROP';
+  }
+  G.overlays.push(function drawHands() {
+    if (!G.player || !G.cam || G.state.scene !== 'world') return;
+    const id = hand(), P = G.player;
+    if (id) {                                                    // the thing, held up over his head
+      const at = G.at(P.tx, P.ty), dx = P.mx * Math.round(P.prog), dy = P.my * Math.round(P.prog), bob = P.moving ? ((G.tick >> 3) & 1) : 0;
+      G.ctx.drawImage(G.itemIcon(id), at.x + dx + 4, at.y + dy - 9 + bob);
+    }
+    const line = handLine(); if (!line) return;
+    const t = G.sanitize(line), w = t.length * 6 + 6, x = Math.round((160 - w) / 2);
+    G.rect(x, 133, w, 10, C.IN); G.text(t, x + 3, 134, C.CR);
+  });
+  G.survivorHands = { hand, toHand, stow, setDown: setDownHand, grab: grabAhead, magnet: grabNear, doIt: handDo, line: handLine, MAGNET };
+
 })();
 
 /* ---------------- HOLD TO WALK (Tom, 2026-12-01) ----------------
