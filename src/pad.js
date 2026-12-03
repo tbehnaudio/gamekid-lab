@@ -19,6 +19,16 @@
    A2 sits under A and B2 under B, at the same angle, and a thumb can ROLL from a button to its neighbour without lifting
    (search for FOUR). They send the buttons 'a2' and 'b2' through G.input like any other; what they do is the story's business.
    A page that does not ask gets A and B exactly as before.
+   A GAME'S OWN CONSOLE (Tom, 2026-12-03: "the ability for games to add different types of buttons to the console that are custom
+   to your 8-bit game"). A story's page may also say, before this file loads:
+       <script>window.GK_CONSOLE = { start: { label: 'BACKPACK', big: true }, gear: 'set', extra: [{ k: 'x', label: 'X', x: 0.2, y: 0.07, s: 0.12 }] };</script>
+     start: what the MENU button says (it still sends 'start'); big: true makes it the large main button.
+     gear:  the gear button sends this key through G.input instead of arranging the controls. The story can still open the
+            arranging with G.pad.arrange(true), from its own settings.
+     extra: more pill buttons, each sending its key k through G.input like any other. x, y, s: its place upright, as in
+            DEFAULTS; lx, ly, ls: sideways (on the right). The player can drag and resize them like the rest.
+   What a key does in the world is the story's own controls table (G.story.controls, src/engine_world.js). A page that says
+   nothing gets the console exactly as before.
    To use it, a story's page loads this file after core.js. On a computer nothing changes, unless the
    address ends in ?pad=1 (handy for testing). */
 (function () {
@@ -53,6 +63,11 @@
     DEFAULTS.portrait = { dpad: { x: 0.265, y: 0.585, s: 0.44 }, a: { x: 0.84, y: 0.33, s: 0.20 }, b: { x: 0.62, y: 0.49, s: 0.18 }, a2: { under: 'a', drop: 0.285, s: 0.20 }, b2: { under: 'b', drop: 0.285, s: 0.18 }, start: { x: 0.50, y: 0.07, s: 0.15 } };
     DEFAULTS.landscape = { dpad: { p: 'l', x: 0.5, y: 0.605, s: 0.88 }, a: { p: 'r', x: 0.60, y: 0.24, s: 0.42 }, b: { p: 'r', x: 0.24, y: 0.365, s: 0.38 }, a2: { under: 'a', drop: 0.505, s: 0.42 }, b2: { under: 'b', drop: 0.505, s: 0.38 }, start: { p: 'r', x: 0.735, y: 0.058, s: 0.29 } };
   }
+  const CON = window.GK_CONSOLE && typeof window.GK_CONSOLE === 'object' ? window.GK_CONSOLE : {};
+  const EXTRA = Array.isArray(CON.extra) ? CON.extra.filter(e => e && e.k && !/^(a|b|a2|b2|start|dpad)$/.test(e.k)) : [];
+  const PILL = k => k === 'start' || EXTRA.some(e => e.k === k);
+  if (CON.start && CON.start.big) ['portrait', 'landscape'].forEach(m => { DEFAULTS[m].start = Object.assign({}, DEFAULTS[m].start, { s: DEFAULTS[m].start.s * 1.7 }); });
+  EXTRA.forEach(e => { DEFAULTS.portrait[e.k] = { x: e.x != null ? e.x : 0.2, y: e.y != null ? e.y : 0.07, s: e.s || 0.13 }; DEFAULTS.landscape[e.k] = { p: 'r', x: e.lx != null ? e.lx : 0.3, y: e.ly != null ? e.ly : 0.058, s: e.ls || 0.25 }; });
   const WELL = { dpad: 1.06, a: 1.22, b: 1.22, a2: 1.22, b2: 1.22 };       // how much bigger than its control a well is
   const clone = o => JSON.parse(JSON.stringify(o));
   let layouts = clone(DEFAULTS);
@@ -180,8 +195,9 @@
     '<div class="gk-roll" data-r="a,b"></div>' + (FOUR ? '<div class="gk-roll" data-r="a2,b2"></div><div class="gk-roll" data-r="a,a2"></div><div class="gk-roll" data-r="b,b2"></div>' : '') +
     '<div class="gk-c gk-btn gk-round" data-k="b">B</div><div class="gk-c gk-btn gk-round" data-k="a">A</div>' +
     (FOUR ? '<div class="gk-c gk-btn gk-round" data-k="b2">B2</div><div class="gk-c gk-btn gk-round" data-k="a2">A2</div>' : '') +
-    '<div class="gk-c gk-btn gk-pill" data-k="start">MENU</div>' +
-    '<div id="gk-gear" title="Arrange the controls">&#9881;</div>' +
+    '<div class="gk-c gk-btn gk-pill' + (CON.start && CON.start.big ? ' gk-big' : '') + '" data-k="start">' + (CON.start && CON.start.label ? CON.start.label : 'MENU') + '</div>' +
+    EXTRA.map(e => '<div class="gk-c gk-btn gk-pill" data-k="' + e.k + '">' + (e.label || e.k.toUpperCase()) + '</div>').join('') +
+    '<div id="gk-gear" title="' + (CON.gear ? 'Settings' : 'Arrange the controls') + '">&#9881;</div>' +
     '<div id="gk-bar"><span>Drag to move</span><b data-do="smaller">&minus;</b><b data-do="bigger">+</b><b data-do="pos">POS</b><b data-do="top">TOP</b><b data-do="case">CASE</b><b data-do="swap">SWAP</b><b data-do="reset">RESET</b><b data-do="done">DONE</b></div>';
   document.body.appendChild(pad);
   const ctl = {}; pad.querySelectorAll('[data-k]').forEach(el => { ctl[el.getAttribute('data-k')] = el; });
@@ -243,7 +259,8 @@
     Object.keys(ctl).forEach(k => {
       const q = placeOf(m, k), el = ctl[k], size = Math.round(q.s * spaceOf(q).u);
       const ws = WELL[k] ? Math.round(size * WELL[k]) : 0;
-      put(el, q, size, k === 'start' ? Math.round(size * 0.5) : size, ws);
+      put(el, q, size, PILL(k) ? Math.round(size * (k === 'start' && CON.start && CON.start.big ? 0.42 : 0.5)) : size, ws);
+      if (k === 'start' && CON.start && CON.start.big) el.style.fontSize = Math.max(11, Math.round(size * 0.13)) + 'px';
       if (k === 'a' || k === 'b') el.style.fontSize = Math.round(size * 0.4) + 'px';
       if (k === 'a2' || k === 'b2') el.style.fontSize = Math.round(size * 0.32) + 'px';
       if (k === 'dpad') el.style.setProperty('--gr', Math.max(3, Math.round(size * 0.058)) + 'px');   // ROUND: the corner radius follows the D-pad's size
@@ -260,7 +277,7 @@
       if (a.round !== b.round) { const c = a.round ? a : b, q = a.round ? b : a, cx = c.x + c.w / 2, cy = c.y + c.h / 2; return Math.hypot(cx - Math.min(Math.max(cx, q.x), q.x + q.w), cy - Math.min(Math.max(cy, q.y), q.y + q.h)) < c.w / 2; }
       return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
     };
-    const solid = [box(cv, false, 9), box(ctl.start), box(document.getElementById('gk-gear'))];
+    const solid = [box(cv, false, 9), box(ctl.start), box(document.getElementById('gk-gear'))]; EXTRA.forEach(e => solid.push(box(ctl[e.k])));
     inside.querySelectorAll('.gk-well').forEach(el => solid.push(box(el, true)));
     const cap = document.getElementById('gk-cap'); if (cap) Array.prototype.forEach.call(cap.children, c => { const b = box(c); if (b.w) solid.push(b); });
     if (layRolls) layRolls();
@@ -297,7 +314,7 @@
       o.connect(g); g.connect(clickAc.destination); o.start(t); o.stop(t + 0.06);
     } catch (e) { /* no sound here: fine */ }
   };
-  ['start'].forEach(k => {                             // MENU is a plain button. A and B (and A2, B2) are wired with the roll, just below
+  ['start'].concat(EXTRA.map(e => e.k)).forEach(k => {   // MENU (and a game's own pills) are plain buttons. A and B (and A2, B2) are wired with the roll, just below
     const el = ctl[k], src = 't:' + k;
     el.addEventListener('pointerdown', e => {
       e.preventDefault(); if (editing) return;
@@ -485,7 +502,11 @@
     if (on) select('a'); else { select(null); save(); }
     if (G.input.clear) G.input.clear();
   }
-  document.getElementById('gk-gear').addEventListener('pointerdown', e => { e.preventDefault(); setEditing(!editing); });
+  { const gear = document.getElementById('gk-gear');
+    if (CON.gear && typeof CON.gear === 'string') {               // the game's own settings: the gear is a button like the others (still DONE while arranging)
+      gear.addEventListener('pointerdown', e => { e.preventDefault(); if (editing) { setEditing(false); return; } tick(8); G.input.press('t:gear', CON.gear); });
+      ['pointerup', 'pointercancel'].forEach(ev => gear.addEventListener(ev, e => { e.preventDefault(); G.input.release('t:gear'); }));
+    } else gear.addEventListener('pointerdown', e => { e.preventDefault(); setEditing(!editing); }); }
   Object.keys(ctl).forEach(k => {
     const el = ctl[k]; let drag = null;
     el.addEventListener('pointerdown', e => {
@@ -523,5 +544,5 @@
   document.querySelector('#gk-bar [data-do=pos]').textContent = 'POS: ' + toolsPos.toUpperCase();
   document.querySelector('#gk-bar [data-do=top]').textContent = 'TOP: ' + topGap;
   showSwaps();
-  G.pad = { layouts: () => clone(layouts), swapTap: k => { if (!swapping) swapping = []; swapTap(k); }, editing: () => editing, layout, setCase, caseNow: () => caseNow };
+  G.pad = { arrange: on => setEditing(on !== false), layouts: () => clone(layouts), swapTap: k => { if (!swapping) swapping = []; swapTap(k); }, editing: () => editing, layout, setCase, caseNow: () => caseNow };
 })();

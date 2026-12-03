@@ -47,6 +47,11 @@
   .float button.mini.wide { flex-direction: row; gap: 5px; font-size: 12px; padding: 0 9px; min-height: 36px; align-self: center; }
   #roambox { top: 80px; right: 10px; flex-direction: column; gap: 5px; z-index: 2; }
   #hostgame { position: fixed; left: 0; top: 0; width: 240px; height: 320px; border: 0; opacity: 0; pointer-events: none; z-index: -1; }   /* the host's own copy of the game: running, never looked at */
+  /* the Player side is the host himself (Tom, 2026-12-03): his own body's game takes the game's place */
+  #gamewrap { position: relative; }
+  main.hostseat:not([data-show=crew]) #game { visibility: hidden; }
+  main.hostseat.bodyready:not([data-show=crew]) #hostgame { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 1; pointer-events: auto; z-index: 3; }
+  main.hostseat:not(.bodyready):not([data-show=crew]) #gamewrap::after { content: 'Stepping onto the island\2026'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #e6e6ea; font: 600 15px -apple-system, system-ui, sans-serif; background: #231f45; z-index: 3; }
   #hostcon { position: absolute; left: 10px; bottom: 14px; z-index: 6; background: #1c1c1e; border-radius: 12px; padding: 6px; box-shadow: 0 3px 12px rgba(0, 0, 0, .45); display: flex; flex-direction: column; gap: 6px; }
   #hostcon[hidden] { display: none; }
   #hostscreen { width: 240px; height: 216px; image-rendering: pixelated; border-radius: 6px; display: block; }
