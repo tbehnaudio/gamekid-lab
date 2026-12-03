@@ -114,6 +114,36 @@
     if (dir === 'left') { out = document.createElement('canvas'); out.width = W; out.height = H; const o = out.getContext('2d'); o.translate(W, 0); o.scale(-1, 1); o.drawImage(cv, 0, 0); }
     return (boatPics[key] = out);
   };
+  /* THE OPENING'S TWO SHOTS (Tom, 2026-12-03: "showed the boats from the side, from the side view with the horizon to start, like
+     they're on the water and there's three of them, and then you showed them on the water from above"). Drawn like the game, 160
+     by 144, into any 2D canvas (the host's map shows them letterboxed; a player's screen can show them too). k runs 0 to 1.
+       'side'  sky, a far-off line of islands, the sea; the tribes' boats race across it from left to right, side-on, one behind
+               another, spray behind each
+       'above' the open sea seen from above, rushing past; the boats side by side heading up the screen, a V of wake behind each;
+               at the end the shallows and the sand come into view at the top */
+  G.arrivalShot = function (x, shot, k, boats) {
+    const P = G.PAL, r = (a, b, w, h, c) => { x.fillStyle = P[c]; x.fillRect(Math.round(a), Math.round(b), w, h); }, f = Math.round(k * 300);
+    x.imageSmoothingEnabled = false;
+    if (shot === 'side') {
+      r(0, 0, 160, 34, C.SK); r(0, 34, 160, 18, C.LV); r(0, 52, 160, 9, C.CR);                                              // the sky, paling to the horizon
+      [[18, 12, 22], [96, 20, 30], [140, 8, 16]].forEach(([cx, cy, w], i) => { const xx = ((cx - f * (0.08 + i * 0.03)) % 190 + 190) % 190 - 20; r(xx, cy, w, 3, C.CR); r(xx + 4, cy - 2, w - 9, 2, C.CR); });   // clouds, drifting
+      const isle = (x0, w, h) => { for (let i = 0; i < w; i++) { const hh = Math.round(h * Math.sin(Math.PI * i / w)); r(x0 + i, 61 - hh, 1, hh, C.TL); } };
+      isle(8, 46, 7); isle(70, 24, 4); isle(112, 40, 9); r(127, 46, 1, 6, C.WN); r(124, 45, 7, 1, C.EM);                      // islands far off, one palm
+      r(0, 61, 160, 83, C.SA); r(0, 61, 160, 1, C.TL);                                                                      // the sea and the horizon
+      for (let i = 0; i < 40; i++) { const row = 64 + (i * 37) % 78, sp = 0.5 + (row - 61) / 40, xx = (((i * 53) - f * sp) % 170 + 170) % 170 - 5; r(xx, row, 3 + (i % 3), 1, row > 100 ? C.CR : C.TL); }   // the water sliding by, faster close up
+      boats.forEach((b, i) => { const pic = G.longboatPic(b.styles, b.styles.length, 'right', b.col), y = 63 + i * 23, bx = -pic.width + k * (160 + pic.width + 40) - i * 22, bob = (f >> 3) + i & 1;   /* one behind another, a little apart */
+        for (let j = 1; j < 6; j++) r(bx - j * 6, y + 17 + (j & 1), 4, 1, C.CR);                                            // the spray behind
+        x.drawImage(pic, Math.round(bx), y + bob); });
+    } else {
+      r(0, 0, 160, 144, C.SA);
+      for (let i = 0; i < 48; i++) { const xx = (i * 37) % 157, yy = ((i * 29 + f * 2.2) % 160) - 8; r(xx, yy, 3, 1, i % 3 ? C.TL : C.SK); }   // the sea rushing past below
+      if (k > 0.55) { const e = (k - 0.55) / 0.45, top = Math.round(-30 + e * 46); r(0, 0, 160, top + 10, C.SK); r(0, 0, 160, Math.max(0, top), C.BT); r(0, Math.max(0, top), 160, 2, C.CR); }   // the shallows, then the sand, coming into view
+      const n = boats.length;
+      boats.forEach((b, i) => { const pic = G.longboatPic(b.styles, b.styles.length, 'up', b.col), bx = 80 + (i - (n - 1) / 2) * 40 - pic.width / 2, by = 60 - k * 14 + ((f >> 3) + i & 1);
+        for (let j = 1; j < 9; j++) { const wy = by + pic.height + j * 4; r(bx + pic.width / 2 - 3 - j * 2, wy, 2, 1, C.CR); r(bx + pic.width / 2 + 1 + j * 2, wy, 2, 1, C.CR); }   // the V of wake
+        x.drawImage(pic, Math.round(bx), Math.round(by)); });
+    }
+  };
   /* GOING UP OR DOWN THE SCREEN (Tom, 2026-12-03: the boats "looked like they were going sideways ... backward and sideways"). A
      boat heading up the screen is seen from behind, bow away, its motor nearest; heading down, bow first, the tribe's faces to
      us. Two abreast, a bench a pair. */

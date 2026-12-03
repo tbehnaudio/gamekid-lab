@@ -1451,6 +1451,7 @@
        two clumps, never one badge pointing at the empty ground between them. */
     if (showLabels && mode === 'island' && G.ISLAND_SET && G.ISLAND_SET.bounds && !boatMode && !(tab === 'cast' && moveSheet && !document.body.classList.contains('shut'))) mapLabels(X, Y);
     seaTags(farTags.filter(t => t.ax > -40 && t.ax < W + 40 && t.ay > -40 && t.ay < H + 40));
+    if (opening && (opening.phase === 'film1' || opening.phase === 'film2')) drawFilm(opening);
   }
 
   /* the big island, like a phone map: the chart when you are far out, the real tiles as you come in close.
@@ -2060,7 +2061,7 @@
      land side, and the host walks in through the gap. Then they stand there as one group (a trip that is there), and the host
      sends them to camp with Move (or the group's 🏕️), back into the boats waiting at the beach. A finger on the map skips it. */
   let opening = null, moored = {};                                  // moored: a tribe's boat left at the beach after the opening, { x, y, dir, col }
-  const OPEN_SAIL = 170, OPEN_IN = 34;                              // ticks the boats take to come in; tiles out to sea they start
+  const OPEN_SAIL = 130, OPEN_IN = 22, FILM1 = 170, FILM2 = 150;                              // ticks the boats take to come in; tiles out to sea they start
   const dropHost = () => { const h = people.findIndex(p => p.host && !p.roam); if (h >= 0) people.splice(h, 1); };
   const lookAt = (a, b) => Math.abs(b.x - a.x) >= Math.abs(b.y - a.y) ? (b.x >= a.x ? 'right' : 'left') : (b.y >= a.y ? 'down' : 'up');
   function beginOpening() {
@@ -2071,10 +2072,7 @@
     const tribes = S.tribes.map((tr, i) => ({ tr, list: cast.filter(p => p.cast.tribe === i) })).filter(t => t.list.length), n = tribes.length;
     const dir = dir4(-vx, -vy);                                                       // bow first, in toward the beach
     const boats = tribes.map((t, k) => { const o = (k - (n - 1) / 2) * 8, d = wetBy(Math.round(la.x + vx * 3 - vy * o), Math.round(la.y + vy * 3 + vx * o), 12) || { x: Math.round(la.x + vx * 3), y: Math.round(la.y + vy * 3) };
-      /* IN ON A SLANT (Tom, 2026-12-03, a sample: the boats "coming in at a slight angle"). Each boat races in along the coast from
-         one side, seen side-on, then swings round off the beach and runs the last stretch straight in, bow first. */
-      const turn = [d.x + vx * 8, d.y + vy * 8], from = [turn[0] - vy * 30 + vx * 10, turn[1] + vx * 30 + vy * 10];
-      return { col: t.tr.color, list: t.list, dock: d, from, turn, at: null, dir: dir4(turn[0] - from[0], turn[1] - from[1]) }; });
+      return { col: t.tr.color, list: t.list, dock: d, from: [d.x + vx * OPEN_IN + (k - (n - 1) / 2) * 3, d.y + vy * OPEN_IN], at: null, dir }; });   // straight in, bow first (Tom, 2026-12-03: "I liked it better when they just came straight forward")
     const land = landing(la.x, la.y, cast.length); if (!land) return false;
     const side = q => -q.x * vy + q.y * vx, spots = land.spots.slice().sort((a, b) => side(a) - side(b)); let si = 0;
     boats.forEach(b => b.list.forEach(p => { p.land = spots[si++] || la; }));
@@ -2091,7 +2089,7 @@
     const fwd = Math.max(0, R - 5), gap = nearest(Math.round(centre.x + vx * fwd), Math.round(centre.y + vy * fwd), (x, y) => walkable(x, y) && !taken.has(x + ',' + y), 6) || centre;   // he stands a few steps in from the middle of the arc, so the nearest players are on his own screen
     const hostFrom = nearest(Math.round(centre.x - vx * 10), Math.round(centre.y - vy * 10), walkable, 10) || centre;
     cast.forEach(p => { p.away = true; p.hold = true; p.route = null; p.trail = []; });
-    opening = { phase: 'sail', t: 0, boats, centre, gap, hostFrom, cast, la, R, sea: [vx, vy] };
+    opening = { phase: 'film1', t: 0, boats, centre, gap, hostFrom, cast, la, R, sea: [vx, vy] };
     const xs = boats.map(b => b.from[0]).concat(cast.map(p => p.mark.x), [hostFrom.x]), ys = boats.map(b => b.from[1]).concat(cast.map(p => p.mark.y), [hostFrom.y]);
     fitBox([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], 4);
     return true;
@@ -2099,11 +2097,15 @@
   function stepOpening() {
     const o = opening; if (!o) return; o.t++;
     /* no skipping it (Tom, 2026-12-03: "I don't think that anyone should be able to tap to skip it. If it's firing, it's firing") */
+    /* THE OPENING, IN THREE SHOTS (Tom, 2026-12-03: "What if you showed the boats from the side, from the side view with the horizon
+       to start, like they're on the water and there's three of them, and then you showed them on the water from above, and then you
+       showed them reach the shore"). Two shots drawn like the game (G.arrivalShot, data.js), letterboxed over the map, then the
+       map itself: the boats run in to the beach. */
+    if (o.phase === 'film1' && o.t > FILM1) { o.phase = 'film2'; o.t = 0; }
+    else if (o.phase === 'film2' && o.t > FILM2) { o.phase = 'sail'; o.t = 0; }
     if (o.phase === 'sail') {                                      // the boats race in
       const k = Math.min(1, o.t / OPEN_SAIL), e = 1 - Math.pow(1 - k, 2);
-      o.boats.forEach(b => { const was = b.at, cut = 0.72;                 // the slant first, then the run in
-        b.at = e < cut ? [b.from[0] + (b.turn[0] - b.from[0]) * e / cut, b.from[1] + (b.turn[1] - b.from[1]) * e / cut] : [b.turn[0] + (b.dock.x - b.turn[0]) * (e - cut) / (1 - cut), b.turn[1] + (b.dock.y - b.turn[1]) * (e - cut) / (1 - cut)];
-        if (was) b.dir = dir4(b.at[0] - was[0], b.at[1] - was[1], b.dir); });
+      o.boats.forEach(b => { b.at = [b.from[0] + (b.dock.x - b.from[0]) * e, b.from[1] + (b.dock.y - b.from[1]) * e]; });
       if (k >= 1) { o.phase = 'out'; o.t = 0; const xs = o.cast.map(p => p.mark.x).concat([o.centre.x, o.la.x]), ys = o.cast.map(p => p.mark.y).concat([o.centre.y, o.la.y]); fitBox([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], 5); }
     } else if (o.phase === 'out') {                                 // one by one onto the sand
       let left = 0; o.boats.forEach(b => b.list.forEach((p, k) => { if (o.t >= 8 + k * OUT_GAP) { if (p.away) { p.away = false; p.x = p.land.x; p.y = p.land.y; p.dir = lookAt(p, o.centre); p.trail = []; snap(p); } } else left++; }));
@@ -2120,6 +2122,18 @@
       if (o.real) { if ((o.t > 10 && !roamTo) || o.t > 360) finishOpening(); return; }
       if ((o.t > 10 && !o.host.route) || o.t > 300) { if (o.host.route) { o.host.route = null; o.host.x = o.gap.x; o.host.y = o.gap.y; snap(o.host); } o.host.dir = dir4(o.sea[0], o.sea[1]); if (o.t > 40 || !o.host.route) finishOpening(); }
     }
+  }
+  let filmCv = null;
+  function drawFilm(o) {                                           // a shot of the opening, 160 by 144 like the game's screen, over the whole map, with black bars
+    if (!G.arrivalShot) return;
+    if (!filmCv) { filmCv = document.createElement('canvas'); filmCv.width = 160; filmCv.height = 144; }
+    const fx = filmCv.getContext('2d'), k = o.t / (o.phase === 'film1' ? FILM1 : FILM2); fx.imageSmoothingEnabled = false;
+    G.arrivalShot(fx, o.phase === 'film1' ? 'side' : 'above', Math.min(1, k), o.boats.map(b => ({ styles: b.list.map(p => p.style), col: b.col })));
+    const sc = Math.min(W / 160, H / 144), w = 160 * sc, h = 144 * sc, x0 = (W - w) / 2, y0 = (H - h) / 2;
+    ctx.save(); ctx.globalAlpha = Math.min(1, o.t / 12, (o.phase === 'film1' ? FILM1 : FILM2) - o.t > 0 ? Math.min(1, ((o.phase === 'film1' ? FILM1 : FILM2) - o.t) / 12 + (o.phase === 'film1' ? 1 : 0)) : 0);
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.imageSmoothingEnabled = false; ctx.drawImage(filmCv, Math.round(x0), Math.round(y0), Math.round(w), Math.round(h));
+    const bar = Math.round(h * 0.09); ctx.fillRect(x0, y0, w, bar); ctx.fillRect(x0, y0 + h - bar, w, bar);   // the letterbox
+    ctx.restore();
   }
   function finishOpening() {                                       // they stand in the ring, a group the host can send anywhere
     const o = opening; if (!o) return; opening = null;
