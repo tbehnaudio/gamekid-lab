@@ -90,6 +90,10 @@
 
   function read() { try { const c = JSON.parse(localStorage.getItem(KEY) || 'null'); return (c && Array.isArray(c.things)) ? c : { things: [] }; } catch (e) { return { things: [] }; } }
   let crew = read();
+  /* a game window writes the shared list too (one world: what lies about, mats, packs, palms). What only the host decides, the
+     season and its schedule, stays the host's own whatever comes back from a game window */
+  const HOSTS = ['season', 'schedule'];
+  function keepMine(c) { HOSTS.forEach(k => { if (crew && crew[k] !== undefined) c[k] = crew[k]; }); return c; }
   const SEA = window.SURVIVOR_SEASON || null;                  // setting up a season: rules, tribes, cast (season.js)
   if (SEA && !crew.season) crew.season = SEA.fresh();
   const solid = t => (G.FOOT_SOLID || G.SOLID).has(t);          // what blocks someone on foot (the game's own list is turned inside out while the player is in the boat)
@@ -180,11 +184,11 @@
       else if (d.t === 'pos') hear(d);
       else if (d.t === 'alive') { lastAlive[d.who] = Date.now(); }
       else if (d.t === 'voted') { if (tc && tc.at === d.by) { castVote(d.by, d.for, d.ink); hostCmd({ cmd: 'walk', path: tc.back, face: 'up' }); } }   // the player on this device has written a name in the booth
-      else if (d.t === 'crew') { const sea = crew.season; crew = (d.crew && Array.isArray(d.crew.things)) ? d.crew : read(); if (sea) crew.season = sea; if (!((tab === 'cast' || tab === 'roster') && admin)) renderPanel(); renderCard(); }   // the season is the host's: the game never changes it
+      else if (d.t === 'crew') { crew = keepMine((d.crew && Array.isArray(d.crew.things)) ? d.crew : read()); if (!((tab === 'cast' || tab === 'roster') && admin)) renderPanel(); renderCard(); }   // the season is the host's: the game never changes it
     };
     setInterval(() => chan.postMessage({ t: 'hello' }), 2000);
   }
-  addEventListener('storage', e => { if (e.key === KEY) { crew = read(); renderPanel(); renderCard(); } });
+  addEventListener('storage', e => { if (e.key === KEY) { crew = keepMine(read()); renderPanel(); renderCard(); } });
 
   /* the pretend players: a slow wander, eight ways, by the same rules as the game (no cutting corners) */
   const STEPS = [[0, -1, 'up'], [0, 1, 'down'], [-1, 0, 'left'], [1, 0, 'right'], [-1, -1, 'left'], [1, -1, 'right'], [-1, 1, 'left'], [1, 1, 'right']];
@@ -859,7 +863,11 @@
     const x = Math.floor((sx - view.x) / view.s / T), y = Math.floor((sy - view.y) / view.s / T);
     return tileOf('world', x, y) == null ? null : { map: 'world', x, y };
   }
-  function matsList() { return people.filter(p => p.seen && p.matAt).filter(p => p.matAt.map === 'world').map(p => ({ who: p.who, map: 'world', x: p.matAt.x, y: p.matAt.y })); }
+  /* ONE WORLD (Tom, 2026-12-03): what lies on the set, the mats and the backpacks set down are the crew's shared lists
+     (crew.ground, crew.mats, crew.packs), written by every game window. The host's map reads them, not each player's report. */
+  const groundList = () => Array.isArray(crew.ground) ? crew.ground.filter(g => g.map === 'world') : [];
+  function matsList() { const m = crew.mats || {}; return Object.keys(m).filter(w => m[w] && m[w].map === 'world').map(w => ({ who: w, map: 'world', x: m[w].x, y: m[w].y })); }
+  function packsList() { const m = crew.packs || {}; return Object.keys(m).filter(w => m[w] && m[w].map === 'world').map(w => ({ who: w, map: 'world', x: m[w].x, y: m[w].y })); }
   function canPlace(r) {
     if (!r) return 'Tap on the island.';
     if (r.map === 'world' && view.s * T < 6) return 'Zoom in closer to place something exactly.';
@@ -899,9 +907,9 @@
       near.sort((a, b) => a[2] - b[2]);
       for (const [x, y] of near) {
         const c = thingAt(r.map, x, y); if (c) { sel = { thing: c.id }; renderCard(); renderPanel(); return; }
-        const g = people.find(p => p.seen && p.ground && p.ground.some(q => q[0] === x && q[1] === y)); if (g) { const it = g.ground.find(q => q[0] === x && q[1] === y); sel = { ground: [x, y, it[2], g.who] }; renderCard(); return; }
+        const g = groundList().find(q => q.x === x && q.y === y); if (g) { sel = { ground: [x, y, g.item, g.by || 'Someone'] }; renderCard(); return; }
         const m = matsList().find(q => q.x === x && q.y === y); if (m) { sel = { who: m.who, mat: true }; renderCard(); return; }
-        const pk = people.find(p => p.seen && p.packAt && p.packAt.x === x && p.packAt.y === y); if (pk) { sel = { who: pk.who, pack: true }; renderCard(); return; }
+        const pk = packsList().find(q => q.x === x && q.y === y); if (pk) { sel = { who: pk.who, pack: true }; renderCard(); return; }
       }
       const c = thingAt(r.map, r.x, r.y);
       if (c) { sel = { thing: c.id }; renderCard(); renderPanel(); return; }
@@ -953,7 +961,8 @@
     const you = person('YOU');
     if (you && you.seen && you.packAt && inMode(you.packAt.map) && (you.packAt.map === 'world' || maps[you.packAt.map])) { const q = wpx(you.packAt.map, you.packAt.x, you.packAt.y); ctx.drawImage(G.itemIcon('pack'), X(q[0] + 4), Y(q[1] + 5), Math.ceil(8 * s), Math.ceil(8 * s)); }
     /* what players have left lying about (a coconut that fell, a grub, a thing set down): the host sees it and can take it away */
-    people.forEach(p => { if (!p.seen || !p.ground) return; p.ground.forEach(g => { const q = wpx('world', g[0], g[1]); ctx.drawImage(G.itemIcon(g[2]), X(q[0] + 4), Y(q[1] + 5), Math.max(4, Math.ceil(8 * s)), Math.max(4, Math.ceil(8 * s))); }); });
+    groundList().forEach(g => { const q = wpx('world', g.x, g.y), ic = G.itemIcon(g.item); if (ic) ctx.drawImage(ic, X(q[0] + 4), Y(q[1] + 5), Math.max(4, Math.ceil(8 * s)), Math.max(4, Math.ceil(8 * s))); });
+    if (layers.mats) packsList().forEach(m => tile(bigPic('pack'), m.map, m.x, m.y));
     if (sel && sel.ground) ring('world', sel.ground[0], sel.ground[1], '#0a66d8');
     /* hidden things: a badge only the crew sees */
     if (layers.hidden) crew.things.forEach(c => {
@@ -1376,9 +1385,10 @@
     if (gath) dropGather(); trip = null;
     crew.things = []; crew.palms = {}; crew.rocks = {};
     const S = crew.season; if (S) { S.packs = {}; if (S.begun) { S.begun = false; S.me = null; } }
-    people.forEach(p => { p.ground = []; p.matAt = null; p.packAt = null; });
+    crew.ground = []; crew.mats = {}; crew.packs = {};
+    people.forEach(p => { p.matAt = null; p.packAt = null; });
     sel = null; follow = null; save(); made.clear(); cache.clear();
-    if (chan) chan.postMessage({ t: 'reset' });
+    if (chan) chan.postMessage({ t: 'reset', crew });
     sendJoin(); setupPeople(); fillMe(); renderCard(); renderPanel(); say('Everything is reset. Nothing is left on the set.');
   }
   let resetting = false;
@@ -1694,9 +1704,9 @@
     if (sel.ground) {                                            // a thing a player left lying
       const [gx, gy, item, who] = sel.ground;
       card.appendChild(make('h3', '', esc(cap(typeName({ type: item }))) + ' on the ground'));
-      card.appendChild(make('p', '', esc(who) + ' left it here (it fell from a tree, came out from under a rock, or was set down).'));
+      card.appendChild(make('p', '', esc(who === 'HOST' ? 'You' : who) + ' left it here (it fell from a tree or a bush, came out from under a rock, or was set down).'));
       const b = make('button', 'btn warn small', 'Remove'); b.type = 'button';
-      b.addEventListener('click', () => { if (chan) chan.postMessage({ t: 'lift', x: gx, y: gy }); const p = person(who); if (p && p.ground) p.ground = p.ground.filter(q => !(q[0] === gx && q[1] === gy)); sel = null; renderCard(); say('Removed.'); });
+      b.addEventListener('click', () => { crew.ground = (crew.ground || []).filter(q => !(q.map === 'world' && q.x === gx && q.y === gy)); sel = null; save(); say('Removed.'); });
       card.appendChild(b); return;
     }
     if (sel.who && (sel.mat || sel.pack)) {                      // a player's mat, or the backpack they set down
@@ -1704,7 +1714,7 @@
       card.appendChild(make('h3', '', esc(p.who + (sel.mat ? '’s sleeping mat' : '’s backpack, set down'))));
       card.appendChild(make('p', '', sel.mat ? esc(p.who) + ' wakes here when they come back to the game.' : 'They set it down here. It is not on their back.'));
       const b = make('button', 'btn ' + (sel.mat ? 'warn' : '') + ' small', sel.mat ? 'Remove the mat' : 'Put it back on them'); b.type = 'button';
-      b.addEventListener('click', () => { if (chan) chan.postMessage({ t: 'lift', mat: !!sel.mat, pack: !!sel.pack }); if (sel.mat) p.matAt = null; else p.packAt = null; sel = null; renderCard(); say('Done.'); });
+      b.addEventListener('click', () => { if (chan) chan.postMessage({ t: 'lift', who: sel.who, mat: !!sel.mat, pack: !!sel.pack }); if (sel.mat) { if (crew.mats) delete crew.mats[sel.who]; p.matAt = null; } else { if (crew.packs) delete crew.packs[sel.who]; p.packAt = null; } sel = null; save(); say('Done.'); });
       card.appendChild(b); return;
     }
     if (sel.who) {

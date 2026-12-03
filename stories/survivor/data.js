@@ -156,27 +156,55 @@
   const layAt = (p, item) => ISLAND.rooms(p).forEach(r => lay(r[0], r[1], r[2], item));
   const liftAt = p => ISLAND.rooms(p).forEach(r => lift(r[0], r[1], r[2]));
   const same = (a, b) => a.map === b.map && a.x === b.x && a.y === b.y;
+  /* ONE WORLD (Tom, 2026-12-03: "it's almost like there's a secret world ... there's not one world ... so many discrepancies").
+     What lies on the ground (a coconut shaken out of a bush, a grub from under a rock, a thing set down) used to live in each
+     game window's own save, so the host's map, the host's roaming self and each player all saw a different set. Now there is
+     one list, crew.ground, shared like the crew's placed things: every window lays it, adds to it, takes from it. Each thing
+     remembers who left it (by). Mats and backpacks set down are told to the crew too (crew.mats, crew.packs), so the host's
+     map shows them all and can take them away. */
+  const ground = () => (Array.isArray(crew.ground) ? crew.ground : (crew.ground = []));
+  G.survivorGround = () => ground();                              // for tests and tools: the one list
+  function groundAdd(rec) { rec.by = meName(); ground().push(rec); crewSave(); }
+  function groundTake(here) { const g = ground().find(o => same(o, here)) || null; crew.ground = ground().filter(o => !same(o, here)); crewSave(); return g; }
+  function tellMine() {                                          // this player's mat and set-down backpack, as the crew knows them
+    const f = F(), me = meName(), m = crew.mats || (crew.mats = {}), k = crew.packs || (crew.packs = {}), was = JSON.stringify([m[me], k[me]]);
+    if (f.matAt) m[me] = { map: f.matAt.map, x: f.matAt.x, y: f.matAt.y }; else delete m[me];
+    if (f.packAt) k[me] = { map: f.packAt.map, x: f.packAt.x, y: f.packAt.y }; else delete k[me];
+    if (JSON.stringify([m[me], k[me]]) !== was) crewSave();
+  }
 
   /* put the world the way the save says it is: the gap, what lies on the ground, the backpack worn or set down */
   G.syncIsland = function () {
     const f = F(), M = G.maps;
     if (ISLAND.sync) ISLAND.sync();                               // the big island builds the rooms it needs right now
-    if (!Array.isArray(f.ground)) f.ground = [];
+    if (Array.isArray(f.ground) && f.ground.length) { f.ground.forEach(g => ground().push(Object.assign({ by: meName() }, g))); crewSave(); }   // an old save kept its own: it joins the one list
+    f.ground = [];
     Object.keys(M).forEach(id => M[id].t.forEach((row, y) => row.forEach((t, x) => { if (lyingAt(id, x, y)) lift(id, x, y); })));
-    f.ground = f.ground.filter(g => g.map === 'world' || (M[g.map] && M[g.map].t[g.y] && PLAIN.includes(M[g.map].t[g.y][g.x])));
-    f.ground.forEach(g => layAt(g, g.item));
+    crew.ground = ground().filter(g => g.map === 'world' || (M[g.map] && M[g.map].t[g.y] && PLAIN.includes(M[g.map].t[g.y][g.x])));
+    ground().forEach(g => layAt(g, g.item));
     if (f.packAt && f.packAt.map !== 'world' && !(M[f.packAt.map] && PLAIN.includes(M[f.packAt.map].t[f.packAt.y][f.packAt.x]))) f.packAt = null;
     if (f.packAt) layAt(f.packAt, 'pack');
     if (f.matAt && f.matAt.map !== 'world') f.matAt = null;       // a mat from the old hand-drawn camp: that camp is gone
     if (f.matAt) layAt(f.matAt, 'mat');
     crew.things.forEach(c => { const t = thingTile(c); if (t) layAt(c, t); });   // what the crew has placed
     Object.keys(M).forEach(deadIn);                               // palms that have given their last
-    G.setView(f.view === 'iso' ? 'iso' : 'top');                    // the view this player chose (MENU > VIEW)
+    f.view = 'top'; G.setView('top');                               // the iso view is put away for Survivor (Tom, 2026-12-03: "the isometric stuff just removed completely for now ... a side project"); a save that chose it comes back top-down
     wear();
   };
-  G.flipView = function () {                                      // top-down or iso: the same island either way
-    const f = F(); f.view = G.isIso() ? 'top' : 'iso'; G.setView(f.view);
-    G.audio.sfx('select'); G.toast(f.view === 'iso' ? 'ISO VIEW' : 'TOP-DOWN VIEW');
+  /* RESET THIS GAME (Tom, 2026-12-03): the player's own clean start, for a game stuck with old things (a home-screen app keeps
+     its own copy of everything, apart from the browser). What you carry, what you left lying, your mat and backpack go. Who
+     you are and where you stand are kept. */
+  function resetMine(reload) {
+    const f = F(), me = meName();
+    PILE.forEach(q => { f[q[0]] = 0; });
+    Object.assign(f, { belly: null, idol: 0, idolAt: null, packAt: null, nuts: {}, ground: [], matAt: null, advantage: 0, moreIdols: 0, notes: [], finds: [], hand: null, fishNext: 0, boat: false, view: 'top' });
+    crew.ground = ground().filter(g => g.by !== me); if (crew.mats) delete crew.mats[me]; if (crew.packs) delete crew.packs[me]; crewSave();
+    if (G.autosave) G.autosave(); if (reload) setTimeout(() => location.reload(), 60);
+  }
+  G.resetMine = async function () {
+    const i = await G.ask(['YES, START CLEAN', 'NO'], { ui: 'journal', rows: 2 });
+    if (i !== 0) return;
+    resetMine(true);
   };
 
   /* ---------------- the production crew's hand ---------------- */
@@ -189,7 +217,8 @@
   function crewLoad() {
     try { const c = JSON.parse(localStorage.getItem(CREW_KEY) || 'null'); crew = (c && Array.isArray(c.things)) ? c : { things: [] }; } catch (e) { crew = { things: [] }; }
   }
-  function crewSave() { try { localStorage.setItem(CREW_KEY, JSON.stringify(crew)); } catch (e) { /* no storage: nothing to share */ } if (chan) chan.postMessage({ t: 'crew', crew }); }
+  function crewSave() { try { const cur = JSON.parse(localStorage.getItem(CREW_KEY) || 'null'); if (cur) ['season', 'schedule'].forEach(k => { if (cur[k] !== undefined) crew[k] = cur[k]; }); } catch (e) { /* fine */ }   // the host's own (the season, the schedule): never written back stale from here
+    try { localStorage.setItem(CREW_KEY, JSON.stringify(crew)); } catch (e) { /* no storage: nothing to share */ } if (chan) chan.postMessage({ t: 'crew', crew }); }
   const crewAt = (map, x, y) => { const p = ISLAND.where(map, x, y); return crew.things.find(c => same(c, p)); };
   const hidden = c => c && c.holds && !c.found;
   crewLoad();
@@ -215,13 +244,14 @@
       const f = F();
       if (d.mat && f.matAt) { liftAt(f.matAt); f.matAt = null; }
       else if (d.pack && f.packAt) { liftAt(f.packAt); f.packAt = null; wear(); }
-      else if (d.x != null) { const here = { map: 'world', x: d.x, y: d.y }; if ((f.ground || []).some(o => same(o, here))) { liftAt(here); f.ground = f.ground.filter(o => !same(o, here)); } }
+      else if (d.x != null) { const here = { map: 'world', x: d.x, y: d.y }; liftAt(here); if (ground().some(o => same(o, here))) groundTake(here); }
       lastSent = ''; if (G.autosave) G.autosave();
     }
     else if (d.t === 'reset' && G.S) {
       const f = F();
       PILE.forEach(q => { f[q[0]] = 0; });
-      Object.assign(f, { belly: null, idol: 0, idolAt: null, packAt: null, nuts: {}, ground: [], matAt: null, advantage: 0, moreIdols: 0, notes: [], finds: [], hand: null, fishNext: 0, boat: false });
+      Object.assign(f, { belly: null, idol: 0, idolAt: null, packAt: null, nuts: {}, ground: [], matAt: null, advantage: 0, moreIdols: 0, notes: [], finds: [], hand: null, fishNext: 0, boat: false, view: 'top' });
+      if (d.crew) crew = d.crew;                                   // the host's emptied set comes with the order
       if (G.autosave) G.autosave(); setTimeout(() => location.reload(), 60);
     }
     else if (G.HOSTMODE) { /* the rest are orders for a castaway */ }
@@ -240,7 +270,8 @@
     if (!(G.tick % 300)) chan.postMessage({ t: 'alive', who: meName() });   // still here: the host's page lets a smart item go home when its holder stops saying so
     const P = G.player, f = F();
     const out = G.map.world ? { x: G.map.world.x0 + P.tx + P.mx, y: G.map.world.y0 + P.ty + P.my } : null;   // out on the big island: the place in whole-island tiles
-    const msg = { t: 'pos', who: G.HOSTMODE ? 'HOST' : 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, ground: (f.ground || []).filter(g => g.map === 'world').slice(0, 300).map(g => [g.x, g.y, g.item]), has: (f.finds || []).map(n => n.name), belly: stepOf(belly().v), fed: Math.round(belly().fed * 10) / 10 };
+    tellMine();
+    const msg = { t: 'pos', who: G.HOSTMODE ? 'HOST' : 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, has: (f.finds || []).map(n => n.name), belly: stepOf(belly().v), fed: Math.round(belly().fed * 10) / 10 };
     const key = JSON.stringify(msg); if (key === lastSent) return;
     lastSent = key; msg.at = Date.now(); chan.postMessage(msg);
     if (!G.HOSTMODE) try { localStorage.setItem('survivor-presence', JSON.stringify(msg)); } catch (e) { /* fine */ }
@@ -298,7 +329,7 @@
     await G.wait(BOUNCE);
     fall = null;
     const rec = Object.assign(ISLAND.where(G.mapId, spot[0], spot[1]), { item }, more || {});
-    F().ground.push(rec); layAt(rec, item);
+    groundAdd(rec); layAt(rec, item);
     return spot;
   }
   G.overlays.push(function drawFall() {
@@ -332,9 +363,9 @@
     }
     if (l.item === 'bamboo' && f.bamboo >= 6) { G.toast('NO ROOM FOR MORE BAMBOO'); return null; }
     if (l.item === 'wood' && f.wood >= FIRE.carry) { G.toast('NO ROOM FOR MORE FIREWOOD'); return null; }
-    const here = ISLAND.where(G.mapId, x, y), g = f.ground.find(o => same(o, here)) || {};
+    const here = ISLAND.where(G.mapId, x, y);
     liftAt(here);
-    f.ground = f.ground.filter(o => !same(o, here));
+    const g = groundTake(here) || {};
     if (l.item === 'idol') {
       if (g.crew) f.moreIdols = (f.moreIdols || 0) + 1; else { f.idol = 2; f.idolAt = null; }
       G.audio.sfx('win');
@@ -1047,7 +1078,7 @@
     if (!clear) { G.toast('NO ROOM THERE. FACE CLEAR GROUND.'); return true; }
     const rec = Object.assign(ISLAND.where(G.mapId, q.x, q.y), { item: id });
     f.hand = null; flying = { item: id, down: [q.x, q.y], t0: G.tick, n: 7 };                 // it is lowered to the ground in front, then lies there
-    G.runScript(async () => { await G.wait(7); flying = null; f.ground.push(rec); layAt(rec, id); G.audio.sfx('bump'); G.autosave(); });
+    G.runScript(async () => { await G.wait(7); flying = null; groundAdd(rec); layAt(rec, id); G.audio.sfx('bump'); G.autosave(); });
     return true;
   }
   /* A2, MAGNET (Tom, 2026-12-02: "A2 to be tap out stretch and an item will magnet to your hand"). The nearest thing lying within
@@ -1066,7 +1097,7 @@
     if (!best) return false;
     if (!holdable(best.item)) { const o = G.OBJECTS[G.mapId + ':' + best.x + ',' + best.y]; if (o) G.runScript(o); return true; }
     const here = ISLAND.where(G.mapId, best.x, best.y);
-    liftAt(here); f.ground = f.ground.filter(o => !same(o, here));
+    liftAt(here); groundTake(here);
     flying = { item: best.item, from: [best.x, best.y], t0: G.tick, n: 9 };
     G.runScript(async () => { G.audio.sfx('move'); await G.wait(9); flying = null; toHand(best.item); });
     return true;
@@ -1108,7 +1139,7 @@
     if (!holdable(l.item)) { const o = G.OBJECTS[G.mapId + ':' + q.x + ',' + q.y]; if (o) G.runScript(o); return true; }   // an idol, a note: into the pack, as before
     if (f.hand && !stow(true)) { G.toast('HANDS FULL. {A2} DROPS IT.'); return true; }
     const here = ISLAND.where(G.mapId, q.x, q.y);
-    liftAt(here); f.ground = f.ground.filter(o => !same(o, here));
+    liftAt(here); groundTake(here);
     toHand(l.item); return true;
   }
   /* A with something in your hands. Returns a scene to play, or null for A's ordinary job */

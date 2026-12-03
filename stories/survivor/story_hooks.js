@@ -66,7 +66,7 @@
   };
   /* MENU opens the backpack view (data.js, THE BACKPACK VIEW); the engine's list of words waits behind its MORE */
   G.packOldMenu = G.openMenu; G.openMenu = G.openPack;
-  S.menuExtra = () => [{ label: G.isIso() ? 'VIEW: TOP-DOWN' : 'VIEW: ISO', run: G.flipView }, { label: 'SET MAP', run: G.islandMap }, { label: 'BOAT', run: G.setBoat }].concat([ { label: 'SCHEDULE', run: G.syllabus }, { label: 'BACKPACK', run: G.packMenu }, { label: 'SLEEPING MAT', run: G.matMenu }]);
+  S.menuExtra = () => [{ label: 'SET MAP', run: G.islandMap }, { label: 'BOAT', run: G.setBoat }].concat([ { label: 'SCHEDULE', run: G.syllabus }, { label: 'BACKPACK', run: G.packMenu }, { label: 'SLEEPING MAT', run: G.matMenu }, { label: 'RESET THIS GAME', run: G.resetMine }]);
 
   /* ================= not used in this sketch, but the engine may ask ================= */
   S.onDefeat = async function () {};
