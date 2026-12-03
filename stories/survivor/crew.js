@@ -2071,7 +2071,10 @@
     const tribes = S.tribes.map((tr, i) => ({ tr, list: cast.filter(p => p.cast.tribe === i) })).filter(t => t.list.length), n = tribes.length;
     const dir = dir4(-vx, -vy);                                                       // bow first, in toward the beach
     const boats = tribes.map((t, k) => { const o = (k - (n - 1) / 2) * 8, d = wetBy(Math.round(la.x + vx * 3 - vy * o), Math.round(la.y + vy * 3 + vx * o), 12) || { x: Math.round(la.x + vx * 3), y: Math.round(la.y + vy * 3) };
-      return { col: t.tr.color, list: t.list, dock: d, from: [d.x + vx * OPEN_IN + (k - (n - 1) / 2) * 3, d.y + vy * OPEN_IN], at: null, dir }; });
+      /* IN ON A SLANT (Tom, 2026-12-03, a sample: the boats "coming in at a slight angle"). Each boat races in along the coast from
+         one side, seen side-on, then swings round off the beach and runs the last stretch straight in, bow first. */
+      const turn = [d.x + vx * 8, d.y + vy * 8], from = [turn[0] - vy * 30 + vx * 10, turn[1] + vx * 30 + vy * 10];
+      return { col: t.tr.color, list: t.list, dock: d, from, turn, at: null, dir: dir4(turn[0] - from[0], turn[1] - from[1]) }; });
     const land = landing(la.x, la.y, cast.length); if (!land) return false;
     const side = q => -q.x * vy + q.y * vx, spots = land.spots.slice().sort((a, b) => side(a) - side(b)); let si = 0;
     boats.forEach(b => b.list.forEach(p => { p.land = spots[si++] || la; }));
@@ -2098,7 +2101,9 @@
     /* no skipping it (Tom, 2026-12-03: "I don't think that anyone should be able to tap to skip it. If it's firing, it's firing") */
     if (o.phase === 'sail') {                                      // the boats race in
       const k = Math.min(1, o.t / OPEN_SAIL), e = 1 - Math.pow(1 - k, 2);
-      o.boats.forEach(b => { b.at = [b.from[0] + (b.dock.x - b.from[0]) * e, b.from[1] + (b.dock.y - b.from[1]) * e]; });
+      o.boats.forEach(b => { const was = b.at, cut = 0.72;                 // the slant first, then the run in
+        b.at = e < cut ? [b.from[0] + (b.turn[0] - b.from[0]) * e / cut, b.from[1] + (b.turn[1] - b.from[1]) * e / cut] : [b.turn[0] + (b.dock.x - b.turn[0]) * (e - cut) / (1 - cut), b.turn[1] + (b.dock.y - b.turn[1]) * (e - cut) / (1 - cut)];
+        if (was) b.dir = dir4(b.at[0] - was[0], b.at[1] - was[1], b.dir); });
       if (k >= 1) { o.phase = 'out'; o.t = 0; const xs = o.cast.map(p => p.mark.x).concat([o.centre.x, o.la.x]), ys = o.cast.map(p => p.mark.y).concat([o.centre.y, o.la.y]); fitBox([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], 5); }
     } else if (o.phase === 'out') {                                 // one by one onto the sand
       let left = 0; o.boats.forEach(b => b.list.forEach((p, k) => { if (o.t >= 8 + k * OUT_GAP) { if (p.away) { p.away = false; p.x = p.land.x; p.y = p.land.y; p.dir = lookAt(p, o.centre); p.trail = []; snap(p); } } else left++; }));
