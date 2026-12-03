@@ -2695,4 +2695,6 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
     - **Score:** a frame a tribe: the head holds its name, total and points an hour; the body holds the categories and that tribe's own points as they come.
     - **Talk:** Say it now | Tree mail | Calls and chats, three frames.
   - Score redraws every 2 seconds, and never while a finger is on the panel.
+- 2026-12-03: **Tom: "those black messages that happen in the middle of the screen are blocking the view ... take those little messages away. I don't think they're necessary. Only if I ever said I wanted a message."** Built, branch `tom/survivor-no-toasts`: the host page shows no pop-up messages at all. (The player's game keeps its own.)
+- 2026-12-03: **Tom on Run (NOT DECIDED, his thoughts):** Run and the boat "need to be better ... something just a little more fluid", like Areas "starting big and working your way narrow". Run is only 2 columns. Tree mail is in two places (Talk and the timeline). Record may not belong in Run: maybe "a different like hub for when the host is running Tribal, like a control panel". The timeline "is so small ... maybe ... more like a vertical timeline of what the schedule is for that day"; its buttons only highlight. "Maybe we need to add another tab. Maybe we can combine tabs better." Claude proposed a plan in chat; waiting on Tom.
 
