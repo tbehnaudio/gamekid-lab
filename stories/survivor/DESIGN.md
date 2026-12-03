@@ -2508,6 +2508,8 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - **One clock, day and night for everyone:** "because the server is using one clock, night and day is programmed into the game itself." Needs the server.
   - **Log off on your mat at night, in a chair by day:** "if it's in a day cycle, then you don't want your guys sleeping. You want him mingling. So you put him on a chair. And the chair is like your mat for the day when you're logged out." So there is always something earning, the same for everybody; it takes "foresight and ... diligence" to log off in the right place.
   - **A chair pays 0.25 an hour** while you are logged off in it by day (Claude's number, the mat's rate; Tom: "Yep"). About 3.5 a day each at most, small beside food.
+  - **A chair equals a bare mat, rain or shine:** "I feel like a chair should equal what a base mat does." Rain does not lower it (it is already the bottom rate): "even sitting in a chair at a camp ... half burning fire in the rain is still a little relaxing ... especially on Fiji." It pays on its own, not out of sleep's 10 hours.
+  - **A storm destroys the chairs** (Tom: "chairs need to be destroyed during a storm when that happens").
   - **The hammock** will be a sleep item and a lounge item, night and day, maybe a little extra boost. "let's not do anything with the hammock yet." Maybe a bonus for things that work both ways.
   - *(Claude's flags)* This is passive earning all day, so the chair rate must stay small. Night's length should match the 10-hour sleep cap.
 - 2026-12-03: **Tom (voice), THE SCORING RULE. DECIDED.**
