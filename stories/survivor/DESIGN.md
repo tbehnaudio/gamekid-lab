@@ -2474,6 +2474,7 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - Guesses of mine, not Tom's: which colour each island got and which icon each type got. Not built: lighting places as the list scrolls (tap once does it).
 - 2026-12-02: **Tom: "do a pass again over my grab system and make sure the visual is very clean and the holding looks good per industry standard", then "What about holding it like how a Lego man holds things, or like how VeggieTales characters hold things?" Shown three side by side (over the head on raised arms, the classic top-down way; in one hand at the side, Lego; floating beside the body with no hands, VeggieTales). Tom: "lego way is best". Built, branch `tom/survivor-hold-look`.**
   - **Held like a Lego figure**: in the hand at the side, at hip height; facing left or right it is out in front. It moves only as he does (no bob of its own).
+  - Walking away (seen from behind), Tom: "you wouldnt be holding it behind you lol. should be peaking out tho". It is in front of him, so his body hides most of it: only its side peeks out at his hip.
   - **Grabbing**: the arm reaches out, the thing comes to the hand in a small arc with its shadow along the ground, then settles into the hand.
   - **Dropping**: it is lowered to the ground in front, then lies there.
   - No message every time you pick something up: only the first time for each kind of thing. After that the line along the bottom says it.
