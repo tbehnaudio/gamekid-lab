@@ -997,7 +997,7 @@
   /* ONE ICON A THING (Tom, 2026-12-03: "Can we try to use the icons that are the same whenever we can?"): the same picture wherever the thing shows */
   const IC = { opening: '🎬', mail: '🌴✉', challenge: '🏆', tribal: '🔥', camp: '🏕️', move: '⛵', items: '🛒', message: '💬', call: '📞', conf: '🎤', say: '📣', swap: '🔀', merge: '🤝' };
   const EVLIST = [['opening', IC.opening, 'The opening'], ['challenge', IC.challenge, 'Challenge'], ['tribal', IC.tribal, 'Tribal Council'], ['mail', IC.mail, 'Tree mail'], ['swap', IC.swap, 'Swap'], ['merge', IC.merge, 'Merge']];
-  const EVSTAGES = { opening: [['do', 'Play the opening']], challenge: [['in', 'Bring them in'], ['play', 'Play'], ['result', 'Result'], ['home', 'Send home']], tribal: [['in', 'Bring them in'], ['talk', 'Talk'], ['vote', 'Vote'], ['read', 'Read the votes'], ['home', 'Send home']], mail: [['do', 'Tree mail']], swap: [['do', 'Swap the tribes']], merge: [['do', 'Merge']] };
+  const EVSTAGES = { opening: [['do', 'Play the opening']], challenge: [['result', 'Who won']],   /* slimmed (Tom, 2026-12-03: the Play buttons "don't mean anything"; getting there and home is Move's job, "we can add functionality as we need"): only the outcome is left */ tribal: [['in', 'Bring them in'], ['talk', 'Talk'], ['vote', 'Vote'], ['read', 'Read the votes'], ['home', 'Send home']], mail: [['do', 'Tree mail']], swap: [['do', 'Swap the tribes']], merge: [['do', 'Merge']] };
   const evState = {};                                            // what happened in an event this time round (who won)
   /* WHICH CHALLENGE AREA (Tom, 2026-12-03: "Aren't there multiple challenge areas? ... how do you change like where which one") */
   let evArea = null;
@@ -1040,7 +1040,7 @@
       status(); c3.appendChild(make('p', 'hint', 'The challenge itself plugs in later. Run it your way, and call it.'));
       quickSay(['Survivors ready?', 'Go!', 'We have a winner!']); sayLine();
     } else if (evStage === 'result') {
-      c3.appendChild(make('p', 'hint', 'Who won?'));
+      c3.appendChild(make('p', 'hint', K === 'challenge' ? 'Who won? Get them there and home with Move, in Tribes.' : 'Who won?'));
       const g = make('div', 'seg'); S.tribes.forEach((t, i) => { const b = make('button', es.won === t.name ? 'on' : '', esc(t.name)); b.type = 'button'; b.setAttribute('data-won', i); b.addEventListener('click', () => { es.won = t.name; quiet(); hostCmd({ cmd: 'cut', title: t.name.toUpperCase() + ' WINS', sub: 'THE CHALLENGE' }); renderPanel(); }); g.appendChild(b); }); c3.appendChild(g);
       if (es.won) c3.appendChild(make('p', '', '<b>' + esc(es.won) + '</b> won. Give a reward from Items if there is one.'));
     } else if (evStage === 'talk') {
