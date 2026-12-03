@@ -167,7 +167,7 @@
     if (p.trail.length > 14) p.trail.shift();
     const jump = !p.seen || p.map !== m.map, crossed = p.seen && (p.map === 'world') !== (m.map === 'world');
     if (crossed) p.trail = [];
-    p.map = m.map; p.x = m.x; p.y = m.y; p.dir = m.dir || 'down'; p.pace = m.pace || 2; p.pack = m.pack !== false; p.packAt = m.packAt || null; p.matAt = m.matAt || null; p.belly = m.belly; p.fed = m.fed; const had = (p.has || []).join('|'); p.has = m.has || [];
+    p.map = m.map; p.x = m.x; p.y = m.y; p.dir = m.dir || 'down'; p.pace = m.pace || 2; p.pack = m.pack !== false; p.packAt = m.packAt || null; p.matAt = m.matAt || null; p.ground = Array.isArray(m.ground) ? m.ground : []; p.belly = m.belly; p.fed = m.fed; const had = (p.has || []).join('|'); p.has = m.has || [];
     p.seen = true; if (jump) snap(p);
     if (!old) heard = Date.now();
     if (moved || old || had !== p.has.join('|')) renderPanel();
@@ -848,11 +848,20 @@
       if (p) { sel = { who: p.who }; setTab('cast'); renderCard(); return; }
     }
     if (r) {
+      /* EASIER TO TAP (Tom, 2026-12-02: "things need to be easier to grab and remove one by one even when faded out"): a tap a little
+         off still finds the nearest thing, a thing a player left lying, or a mat, within a finger's width */
+      const reach = Math.max(1, Math.min(6, Math.round(14 / (T * view.s)))), near = [];
+      for (let dy = -reach; dy <= reach; dy++) for (let dx = -reach; dx <= reach; dx++) near.push([r.x + dx, r.y + dy, dx * dx + dy * dy]);
+      near.sort((a, b) => a[2] - b[2]);
+      for (const [x, y] of near) {
+        const c = thingAt(r.map, x, y); if (c) { sel = { thing: c.id }; renderCard(); renderPanel(); return; }
+        const g = people.find(p => p.seen && p.ground && p.ground.some(q => q[0] === x && q[1] === y)); if (g) { const it = g.ground.find(q => q[0] === x && q[1] === y); sel = { ground: [x, y, it[2], g.who] }; renderCard(); return; }
+        const m = matsList().find(q => q.x === x && q.y === y); if (m) { sel = { who: m.who, mat: true }; renderCard(); return; }
+        const pk = people.find(p => p.seen && p.packAt && p.packAt.x === x && p.packAt.y === y); if (pk) { sel = { who: pk.who, pack: true }; renderCard(); return; }
+      }
       const c = thingAt(r.map, r.x, r.y);
       if (c) { sel = { thing: c.id }; renderCard(); renderPanel(); return; }
       if (tileOf(r.map, r.x, r.y) === 'b' && (r.map !== 'world' || view.s * T >= 6)) { sel = { spot: [r.map, r.x, r.y] }; renderCard(); return; }
-      const m = matsList().find(q => q.map === r.map && q.x === r.x && q.y === r.y);
-      if (m) { sel = { who: m.who, mat: true }; renderCard(); return; }
     }
     if (r && r.map === 'world' && view.s * T >= 6 && !solid(tileOf('world', r.x, r.y))) { sel = { place: [r.x, r.y] }; renderCard(); return; }   // a clear spot out on the island: the host can put the player there
     sel = null; renderCard(); renderPanel();
@@ -899,6 +908,9 @@
     /* a backpack the player has set down */
     const you = person('YOU');
     if (you && you.seen && you.packAt && inMode(you.packAt.map) && (you.packAt.map === 'world' || maps[you.packAt.map])) { const q = wpx(you.packAt.map, you.packAt.x, you.packAt.y); ctx.drawImage(G.itemIcon('pack'), X(q[0] + 4), Y(q[1] + 5), Math.ceil(8 * s), Math.ceil(8 * s)); }
+    /* what players have left lying about (a coconut that fell, a grub, a thing set down): the host sees it and can take it away */
+    people.forEach(p => { if (!p.seen || !p.ground) return; p.ground.forEach(g => { const q = wpx('world', g[0], g[1]); ctx.drawImage(G.itemIcon(g[2]), X(q[0] + 4), Y(q[1] + 5), Math.max(4, Math.ceil(8 * s)), Math.max(4, Math.ceil(8 * s))); }); });
+    if (sel && sel.ground) ring('world', sel.ground[0], sel.ground[1], '#0a66d8');
     /* hidden things: a badge only the crew sees */
     if (layers.hidden) crew.things.forEach(c => {
       if (!c.holds || !inMode(c.map) || c.kind === 'rack') return;   // a smart item is in plain sight on its rack: no "hidden" bubble
@@ -1247,7 +1259,7 @@
       });
       el.appendChild(list);
       const r = make('div', 'row'); r.style.marginTop = '12px';
-      const w = make('button', 'btn warn small', wipe ? 'Tap again to remove everything' : 'Remove everything'); w.type = 'button';
+      const w = make('button', 'btn warn small', wipe ? 'Tap again to remove all you placed' : 'Remove all you placed'); w.type = 'button';
       w.addEventListener('click', () => { if (!wipe) { wipe = true; renderPanel(); setTimeout(() => { wipe = false; renderPanel(); }, 3000); return; } wipe = false; crew.things = []; sel = null; save(); say('Everything removed.'); });
       r.appendChild(w); el.appendChild(r);
     } else if (tab === 'talk') renderLive('talk');
@@ -1312,6 +1324,21 @@
     flyTo((Math.min(...xs) + Math.max(...xs)) / 2 * T, (Math.min(...ys) + Math.max(...ys)) / 2 * T, Math.min(W / ((Math.max(...xs) - Math.min(...xs) + 220) * T), H / ((Math.max(...ys) - Math.min(...ys) + 220) * T)));
     save(); say('The season has begun. ' + S.cast.length + ' players are at their camps.');
   }
+  /* RESET EVERYTHING (Tom, 2026-12-02: "i need a way to hard reset the game to total reset. mat and all everything to nothing ...
+     makes me mad ending a game and pressing clear all and then looking and still seeing a bunch of crap everywhere"). Every
+     placed thing, every fire, the palms and rocks, and on every player: what they carry, what they left lying, their mat and
+     their backpack. The season ends. Kept: the season's setup (rules, cast, tribes, schedule), so the next one starts quick. */
+  function resetAll() {
+    if (gath) dropGather(); trip = null;
+    crew.things = []; crew.palms = {}; crew.rocks = {};
+    const S = crew.season; if (S) { S.packs = {}; if (S.begun) { S.begun = false; S.me = null; } }
+    people.forEach(p => { p.ground = []; p.matAt = null; p.packAt = null; });
+    sel = null; follow = null; save(); made.clear(); cache.clear();
+    if (chan) chan.postMessage({ t: 'reset' });
+    sendJoin(); setupPeople(); fillMe(); renderCard(); renderPanel(); say('Everything is reset. Nothing is left on the set.');
+  }
+  let resetting = false;
+  function resetButton(el) { const z = make('button', 'btn warn', resetting ? 'Tap again: everything goes' : 'Reset everything'); z.type = 'button'; z.id = 'resetall'; z.style.cssText = 'margin-top:16px;width:100%'; z.addEventListener('click', () => { if (!resetting) { resetting = true; renderPanel(); setTimeout(() => { resetting = false; renderPanel(); }, 3000); return; } resetting = false; resetAll(); }); el.appendChild(z); el.appendChild(make('p', 'hint', 'Every placed thing, every fire, every palm and rock, and everything each player carries or left lying, their mat and backpack too. The season ends. Its setup stays.')); }
   function endSeason() { const S = crew.season; if (gath) dropGather(); S.begun = false; S.me = null; ending = false; admin = true; tab = 'cast'; sendJoin(); setupPeople(); fillMe(); sel = null; follow = null; save(); say('The season is over. Set up the next one.'); }
   function fillMe() {                                            // the Player side: which cast member the game on this page is
     const m = $('#me'); if (!m) return; const S = crew.season; m.hidden = !S.begun; m.innerHTML = '';
@@ -1349,6 +1376,7 @@
     });
     el.appendChild(rc);
     if (S.begun) {
+      resetButton(el);
       const e = make('button', 'btn warn', ending ? 'Tap again to end the season' : 'End the season'); e.type = 'button'; e.style.cssText = 'margin-top:16px;width:100%'; e.addEventListener('click', () => { if (ending) endSeason(); else { ending = true; renderPanel(); } }); el.appendChild(e);
       return;
     }
@@ -1371,6 +1399,7 @@
     if (GMS) { const g = make('div'); renderGames(g, '3. Games'); el.appendChild(g); }
     el.appendChild(make('p', 'hint', 'The cast and the tribes are on the Players tab.'));
     const go = make('button', 'btn', 'Begin the season'); go.type = 'button'; go.id = 'begin'; go.style.cssText = 'margin-top:18px;width:100%;min-height:52px;font-size:17px'; go.addEventListener('click', begin); el.appendChild(go);
+    resetButton(el);
     el.appendChild(make('p', 'note', 'Simulated on this device.'));
   }
   /* THE PLAYERS TAB of Settings (Tom, 2026-12-02: "the players should be in a player tab"): the cast and the tribes. Once a
@@ -1615,6 +1644,22 @@
       card.appendChild(acts);
       { const got = packOf(p); card.insertBefore(make('p', 'hint', 'Sent to their backpack by the host: ' + (got.length ? esc(got.join(', ')) : 'nothing yet')), acts); }
       return;
+    }
+    if (sel.ground) {                                            // a thing a player left lying
+      const [gx, gy, item, who] = sel.ground;
+      card.appendChild(make('h3', '', esc(cap(typeName({ type: item }))) + ' on the ground'));
+      card.appendChild(make('p', '', esc(who) + ' left it here (it fell from a tree, came out from under a rock, or was set down).'));
+      const b = make('button', 'btn warn small', 'Remove'); b.type = 'button';
+      b.addEventListener('click', () => { if (chan) chan.postMessage({ t: 'lift', x: gx, y: gy }); const p = person(who); if (p && p.ground) p.ground = p.ground.filter(q => !(q[0] === gx && q[1] === gy)); sel = null; renderCard(); say('Removed.'); });
+      card.appendChild(b); return;
+    }
+    if (sel.who && (sel.mat || sel.pack)) {                      // a player's mat, or the backpack they set down
+      const p = person(sel.who);
+      card.appendChild(make('h3', '', esc(p.who + (sel.mat ? '’s sleeping mat' : '’s backpack, set down'))));
+      card.appendChild(make('p', '', sel.mat ? esc(p.who) + ' wakes here when they come back to the game.' : 'They set it down here. It is not on their back.'));
+      const b = make('button', 'btn ' + (sel.mat ? 'warn' : '') + ' small', sel.mat ? 'Remove the mat' : 'Put it back on them'); b.type = 'button';
+      b.addEventListener('click', () => { if (chan) chan.postMessage({ t: 'lift', mat: !!sel.mat, pack: !!sel.pack }); if (sel.mat) p.matAt = null; else p.packAt = null; sel = null; renderCard(); say('Done.'); });
+      card.appendChild(b); return;
     }
     if (sel.who) {
       const p = person(sel.who);

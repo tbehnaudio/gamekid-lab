@@ -103,7 +103,7 @@
   G.story.controls = {
     a:  { tap: hitA },
     a2: { tap: stretch, hold: () => {}, letgo: stretch },
-    b:  { hold: 'run', tap: () => { kickUntil = G.tick + SWING; act('kick'); } },
+    b:  { hold: 'run' },                                  // the kick is on the press itself (below): standing or crouched it comes out at once
     b2: { tap: () => {}, hold: () => {}, letgo: () => {} }   // held: crouched, for as long as it is down
   };
   /* drawn first of the story's extras, so the leaves that fly out of a shaken plant stay on top. The thing is lifted off its ground
@@ -119,8 +119,16 @@
   });
 
   const world = G.updateWorld;
+  let bSeen = null, bTick = -9;
   G.updateWorld = function () {
-    const P = G.player; world();                         // the feet and the buttons are the engine's own (CONTROLS)
+    const P = G.player, n = G.input.presses ? G.input.presses('b') : 0;
+    if (bSeen === null || G.tick - bTick > 2) bSeen = n;  // first frame, or back from a scene: a B that closed a box is not a kick
+    bTick = G.tick;
+    /* B KICKS THE MOMENT IT GOES DOWN (Tom, 2026-12-02: "crouch plus kick sometimes works sometimes leg won't come out"). A tap
+       that waited for the let-go missed whenever he had moved, or held it a moment too long. Now: standing, or crouched, B
+       kicks at once; walking or running, B is the run. */
+    if (n !== bSeen) { bSeen = n; if (!P.moving || crouching()) { kickUntil = G.tick + SWING; act('kick'); } }
+    world();                                             // the feet and the buttons are the engine's own (CONTROLS)
     if (crouching() && P.moving && P.speed > 1) P.speed = 1;   // crouched: a stroll, even with B held
   };
 
@@ -130,6 +138,12 @@
     let m = pairs.get(top); if (!m) pairs.set(top, m = new WeakMap());
     let c = m.get(legs);
     if (!c) { const s = G.makeCanvas(16, 16); s.x.drawImage(legs, 0, 0); s.x.clearRect(0, 0, 16, 12); s.x.drawImage(top, 0, 0, 16, 12, 0, 0, 16, 12); c = s.c; m.set(legs, c); }
+    return c;
+  }
+  const lowKick = new WeakMap();
+  function foldedKick(im) {                              // crouched and kicking: fold the body but keep the bottom five rows whole, where the kicking foot is
+    let c = lowKick.get(im);
+    if (!c) { const s = G.makeCanvas(16, 16); s.x.drawImage(im, 0, 0, 16, 8, 0, 3, 16, 8); s.x.drawImage(im, 0, 11, 16, 5, 0, 11, 16, 5); c = s.c; lowKick.set(im, c); }
     return c;
   }
   function folded(im) {
@@ -174,7 +188,7 @@
     const a2 = G.controls.state('a2'), arm = G.tick < strikeUntil ? 1 : a2.down ? (a2.long ? 1 : 0) : null;    // held out (1), drawn back (0)
     if (arm != null) im = armOver(sprite(style, dir, arm, 'hit'), im);
     else if (G.survivorHands && G.survivorHands.lifted() && G.tick >= kickUntil) { const hs = G.survivorHands.style(); if (hs === 'up') im = armsUp(im, style, dir); else if (hs === 'float') im = noHands(im, style, dir); }   // something held (HOW A THING IS HELD, data.js)
-    return crouching() ? folded(im) : im;
+    return crouching() ? (G.tick < kickUntil ? foldedKick(im) : folded(im)) : im;
   };
 
   /* a keyboard has no A2 or B2 yet: Q and E stand in here (C and V are already PIC and CLIP) */

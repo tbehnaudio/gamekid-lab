@@ -207,6 +207,23 @@
       const me = F().me; if (me && d.me && me.id === d.me.id) { me.name = d.me.name; me.tribe = d.me.tribe; lastSent = ''; if (G.autosave) G.autosave(); }
     }
     else if (d.t === 'hello') lastSent = '';                     // a crew view has just opened: tell it where the hero is
+    /* THE HOST'S HAND ON WHAT LIES ABOUT (Tom, 2026-12-02: "things need to be easier to grab and remove one by one ... when I'm in
+       host mode I want to be able to have total control"). 'lift': one thing this player left lying (a dropped coconut, a grub,
+       their mat, their backpack) is taken away. 'reset': everything this player has and has left about goes, and the game
+       starts again from where they stand (who they are, and where, are kept). */
+    else if (d.t === 'lift' && G.S && (!d.who || d.who === meName())) {
+      const f = F();
+      if (d.mat && f.matAt) { liftAt(f.matAt); f.matAt = null; }
+      else if (d.pack && f.packAt) { liftAt(f.packAt); f.packAt = null; wear(); }
+      else if (d.x != null) { const here = { map: 'world', x: d.x, y: d.y }; if ((f.ground || []).some(o => same(o, here))) { liftAt(here); f.ground = f.ground.filter(o => !same(o, here)); } }
+      lastSent = ''; if (G.autosave) G.autosave();
+    }
+    else if (d.t === 'reset' && G.S) {
+      const f = F();
+      PILE.forEach(q => { f[q[0]] = 0; });
+      Object.assign(f, { belly: null, idol: 0, idolAt: null, packAt: null, nuts: {}, ground: [], matAt: null, advantage: 0, moreIdols: 0, notes: [], finds: [], hand: null, fishNext: 0, boat: false });
+      if (G.autosave) G.autosave(); setTimeout(() => location.reload(), 60);
+    }
     else if (G.HOSTMODE) { /* the rest are orders for a castaway */ }
     else if (d.t === 'goto' && ISLAND.go) ISLAND.go(d.to);
     else if (d.t === 'join') joining = { me: d.me || null };     // the host began a season, or the player picked who to be: step in as them (done when the game is free)       // the host moves the player: to camp, or out to the big island
@@ -223,7 +240,7 @@
     if (!(G.tick % 300)) chan.postMessage({ t: 'alive', who: meName() });   // still here: the host's page lets a smart item go home when its holder stops saying so
     const P = G.player, f = F();
     const out = G.map.world ? { x: G.map.world.x0 + P.tx + P.mx, y: G.map.world.y0 + P.ty + P.my } : null;   // out on the big island: the place in whole-island tiles
-    const msg = { t: 'pos', who: G.HOSTMODE ? 'HOST' : 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, has: (f.finds || []).map(n => n.name), belly: stepOf(belly().v), fed: Math.round(belly().fed * 10) / 10 };
+    const msg = { t: 'pos', who: G.HOSTMODE ? 'HOST' : 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, ground: (f.ground || []).filter(g => g.map === 'world').slice(0, 300).map(g => [g.x, g.y, g.item]), has: (f.finds || []).map(n => n.name), belly: stepOf(belly().v), fed: Math.round(belly().fed * 10) / 10 };
     const key = JSON.stringify(msg); if (key === lastSent) return;
     lastSent = key; msg.at = Date.now(); chan.postMessage(msg);
     if (!G.HOSTMODE) try { localStorage.setItem('survivor-presence', JSON.stringify(msg)); } catch (e) { /* fine */ }
@@ -1121,6 +1138,7 @@
     return (a ? '{A} ' + a + '  ' : '') + '{A2} DROP';
   }
   const lifted = () => !!hand() && (!lifting || G.tick - lifting.t0 >= LIFT);
+  let heldAt = null;                                             // where the held thing is drawn, relative to his body (it slides there when he turns)
   const hid = {};
   function behind(id, ox, oy) {                                  // the thing with every dot his body covers taken out (his body is drawn first)
     const k = id + '|' + ox + '|' + oy; if (hid[k]) return hid[k];
@@ -1133,9 +1151,16 @@
     if (G.player.dir === 'left' || G.player.dir === 'right') holdSide = G.player.dir;   // remembered even with nothing in his hands
     const id = hand(), P = G.player;
     if (id && lifted()) {                                        // the thing, in his hand (HOW A THING IS HELD)
-      const o = overHead();
-      if (P.dir === 'up' && holdStyle() !== 'up') G.ctx.drawImage(behind(id, o.x - bodyAt().x, o.y - bodyAt().y), o.x, o.y);   // walking away: his body hides all but its edge
-      else G.ctx.drawImage(G.itemIcon(id), o.x, o.y);
+      /* STEADY (Tom, 2026-12-02: "walking with an item is super jumpy, item shoots around a bit, jittery"): where it sits is kept
+         relative to his body, so walking never shakes it; and when he turns, it slides to its new place over a few frames
+         instead of jumping (a thumb wobbling on the stick no longer flicks it from side to side). */
+      const o = overHead(), b = bodyAt(), want = [o.x - b.x, o.y - b.y];
+      if (!heldAt || heldAt.id !== id) heldAt = { id, x: want[0], y: want[1] };
+      const step = (a, z) => a === z ? a : a < z ? Math.min(z, a + 2) : Math.max(z, a - 2);
+      heldAt.x = step(heldAt.x, want[0]); heldAt.y = step(heldAt.y, want[1]);
+      const ox = heldAt.x, oy = heldAt.y;
+      if (P.dir === 'up' && holdStyle() !== 'up') G.ctx.drawImage(behind(id, ox, oy), b.x + ox, b.y + oy);   // walking away: his body hides all but its edge
+      else G.ctx.drawImage(G.itemIcon(id), b.x + ox, b.y + oy);
     } else if (id) {                                             // just caught: it goes up from the hands in front to over the head
       const k = Math.min(1, (G.tick - lifting.t0) / LIFT), a = atHand(), b = overHead();
       G.ctx.drawImage(G.itemIcon(id), Math.round(a.x + (b.x - a.x) * k), Math.round(a.y + (b.y - a.y) * k));
