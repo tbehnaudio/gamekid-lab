@@ -64,6 +64,8 @@
   S.carried = function () {
     return G.S.flags.packAt ? [] : [{ item: 'pack', name: 'BACKPACK', text: G.packInside() }];
   };
+  /* MENU opens the backpack view (data.js, THE BACKPACK VIEW); the engine's list of words waits behind its MORE */
+  G.packOldMenu = G.openMenu; G.openMenu = G.openPack;
   S.menuExtra = () => [{ label: G.isIso() ? 'VIEW: TOP-DOWN' : 'VIEW: ISO', run: G.flipView }, { label: 'SET MAP', run: G.islandMap }, { label: 'BOAT', run: G.setBoat }].concat([ { label: 'SCHEDULE', run: G.syllabus }, { label: 'BACKPACK', run: G.packMenu }, { label: 'SLEEPING MAT', run: G.matMenu }]);
 
   /* ================= not used in this sketch, but the engine may ask ================= */
