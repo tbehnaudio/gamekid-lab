@@ -119,7 +119,7 @@
      map (Season with BEGIN, Schedule, Games). Closed, the map has a dock: Live, Items, Players. */
   let admin = false, nest = false, showBounds = false;
   const inRoom = () => !!(SEA && G && G.ISLAND_SET && !admin);
-  const TABS = { room: [['live', 'Run'], ['place', 'Items'], ['cast', 'Players'], ['talk', 'Talk'], ['areas', 'Areas']], setup: [['cast', 'Season'], ['roster', 'Players']] };
+  const TABS = { room: [['live', 'Run'], ['score', 'Score'], ['place', 'Items'], ['cast', 'Players'], ['talk', 'Talk'], ['areas', 'Areas']], setup: [['cast', 'Season'], ['roster', 'Players']] };
   function openMenu(on, to) { admin = !!on; tab = admin ? (to || 'cast') : (crew.season.begun ? 'live' : 'place'); if (armed) disarm(); document.body.classList.toggle('menu', admin && !!(SEA && G && G.ISLAND_SET)); renderPanel(); if (!admin) { resize(); } }
   const layers = { people: true, hidden: true, mats: true };
   const view = { s: 2, x: 0, y: 0 }; let fly = null, minS = 0.5;
@@ -1158,6 +1158,7 @@
     });
     seaTags(farTags.filter(t => t.ax > -40 && t.ax < W + 40 && t.ay > -40 && t.ay < H + 40));
     if (!(tick % 120)) watchRacks();
+    if (!(tick % 30)) { scoreTick(); if (tab === 'score' && !document.body.classList.contains('shut')) renderScore(); }
     if (!(tick % 30)) { const pill = $('#live'), on = live(), you2 = person('YOU'); pill.className = 'pill' + (on ? ' on' : ''); pill.textContent = on ? 'Game live' : 'Game not started'; const dot = $('#dot'); dot.className = on ? 'on' : ''; dot.title = pill.textContent; if (((tab === 'cast' && inRoom()) || (tab === 'live' && (rec || (gath && !run().wait)))) && !(tick % 60) && !(document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName))) renderPanel(); }
   }
 
@@ -1205,16 +1206,16 @@
   /* ---------------- the side panel ---------------- */
   function setTab(t) { tab = t; renderPanel(); }
   function fitTabs() {                                           // the tabs of the mode he is in; the gear goes between the two
-    if (!SEA || !G || !G.ISLAND_SET) { document.querySelectorAll('#tabs button').forEach(b => { const k = b.getAttribute('data-tab'); b.hidden = !k || k === 'live'; b.classList.toggle('on', k === tab); }); ['place', 'hidden', 'cast', 'roster', 'schedule', 'games', 'live', 'talk', 'areas'].forEach(k => { $('#tab-' + k).hidden = k !== tab; }); return; }
+    if (!SEA || !G || !G.ISLAND_SET) { document.querySelectorAll('#tabs button').forEach(b => { const k = b.getAttribute('data-tab'); b.hidden = !k || k === 'live'; b.classList.toggle('on', k === tab); }); ['place', 'hidden', 'cast', 'roster', 'schedule', 'games', 'live', 'talk', 'areas', 'score'].forEach(k => { $('#tab-' + k).hidden = k !== tab; }); return; }
     const list = inRoom() ? TABS.room : TABS.setup; if (!list.some(q => q[0] === tab)) tab = list[0][0];
     document.querySelectorAll('#tabs button').forEach(b => { const k = b.getAttribute('data-tab'); if (!k) return; const q = list.find(o => o[0] === k); b.hidden = !q; if (q) b.textContent = q[1]; b.classList.toggle('on', k === tab); });
     const gear = $('#gear'); gear.hidden = !admin; gear.textContent = '\uD83D\uDDFA\uFE0F'; gear.setAttribute('aria-label', 'Back to the map'); $('#menubtn').hidden = false; document.body.classList.toggle('menu', admin);   // the menu is opened by its own small button on the map; inside it, this is the way back
-    ['place', 'hidden', 'cast', 'roster', 'schedule', 'games', 'live', 'talk', 'areas'].forEach(k => { $('#tab-' + k).hidden = !(k === tab || (k === 'hidden' && tab === 'place')); });
+    ['place', 'hidden', 'cast', 'roster', 'schedule', 'games', 'live', 'talk', 'areas', 'score'].forEach(k => { $('#tab-' + k).hidden = !(k === tab || (k === 'hidden' && tab === 'place')); });
     paintTools();
   }
   /* THE HOST'S TOOLS (Tom, 2026-12-02): on a phone the map is the work space and the tools are a row along the bottom. A tool
      slides its panel up; the same tool again, or the cross, puts it away. The gear is the full settings page. */
-  const TOOL_TAB = { run: 'live', items: 'place', players: 'cast', talk: 'talk', areas: 'areas' };
+  const TOOL_TAB = { run: 'live', score: 'score', items: 'place', players: 'cast', talk: 'talk', areas: 'areas' };
   function paintTools() { const shut = document.body.classList.contains('shut');   // Tom, 2026-12-02: "settings button stays. map emoji is the corner only ... settings button highlights when active"
     document.querySelectorAll('#tools button').forEach(b => b.classList.toggle('on', b.getAttribute('data-tool') === 'gear' ? admin : (!shut && !admin && TOOL_TAB[b.getAttribute('data-tool')] === tab))); const q = TABS.room.find(o => o[0] === tab); $('#ptitle').textContent = q ? q[1] : ''; }
   $('#tools').addEventListener('click', e => {
@@ -1400,6 +1401,7 @@
     if (!nest) fitTabs();
     if (!nest && tab === 'place' && SEA && G.ISLAND_SET) { nest = true; try { tab = 'hidden'; renderPanel(); tab = 'place'; renderPanel(); } finally { tab = 'place'; nest = false; } { const a = $('#tab-place'), b = $('#tab-hidden'); while (b.firstChild) a.appendChild(b.firstChild); b.hidden = true; } return; }   // in the control room, what is hidden is listed under the hiding tools
     if (tab === 'live') renderLive();
+    else if (tab === 'score') renderScore();
     else if (tab === 'place') {
       const el = $('#tab-place'); el.innerHTML = '';
       if (guide) el.appendChild(guideCard());
@@ -1517,11 +1519,68 @@
      makes me mad ending a game and pressing clear all and then looking and still seeing a bunch of crap everywhere"). Every
      placed thing, every fire, the palms and rocks, and on every player: what they carry, what they left lying, their mat and
      their backpack. The season ends. Kept: the season's setup (rules, cast, tribes, schedule), so the next one starts quick. */
+
+  /* THE SCORE (Tom, 2026-12-03: "i want the host to be able to see the score break down as it goes for each category and
+     where each point comes form as it comes. and a running total ... for each tribe side by side"). One column a tribe:
+     its running total, then each category with its points so far and what it is earning an hour now. Under them, the feed:
+     every whole point as it lands, and every change in what something earns, newest first.
+     Where points come from today: FOOD is each real player's food score (from the game, his belly); FIRE is each fire's
+     score, and a fire belongs to the tribe whose camp it is in (the nearest camp, within 40 tiles). SLEEP is decided but not
+     built, so it shows as such. */
+  const FEED_KEY = 'survivor-score-feed-v1', CATS3 = [['food', '🍞', 'Food'], ['fire', '🔥', 'Fire'], ['sleep', '🛌', 'Sleep']];
+  let scoreFeed = (() => { try { return JSON.parse(localStorage.getItem(FEED_KEY)) || []; } catch (e) { return []; } })(), scoreSeen = {}, scoreSeeded = false;
+  function fireTribe(c) {                                        // the tribe whose camp this fire is in, if any
+    const S = crew.season; if (!S || !S.tribes || c.map !== 'world') return null; let best = null, bd = 41;
+    S.tribes.forEach(tr => { const b = G.islandBeach && G.islandBeach(tr.camp); if (!b) return; const d = Math.max(Math.abs(b.x - c.x), Math.abs(b.y - c.y)); if (d < bd) { bd = d; best = tr; } });
+    return best;
+  }
+  function scoreSources() {                                      // every thing earning points now: { key, tribe, cat, what, v (so far), rate (an hour) }
+    const out = [], now = Date.now(), SF = G.survivorFire, FR = G.SURVIVOR_FIRE || { pts: [0, 1, 2, 3] };
+    crew.things.forEach(c => { if (!isCamp(c.kind)) return; const lvl = SF ? SF.level(c, now) : 0, v = SF ? SF.score(c, now) : (c.score || 0); const tr = fireTribe(c);
+      out.push({ key: 'fire:' + c.id, tribe: tr, cat: 'fire', what: (tr ? cap((SEA.CAMPS.find(q => q[0] === tr.camp) || [0, 'camp'])[1]) : 'Fire away from camp') + ' fire', v, rate: FR.pts[lvl] || 0, lvl }); });
+    people.forEach(p => { if (!p.real || p.fed == null) return; out.push({ key: 'food:' + p.who, tribe: p.tribe || null, cat: 'food', what: p.who, v: p.fed || 0, rate: p.belly || 0 }); });
+    return out;
+  }
+  const LVLWORD = ['out', 'low', 'medium', 'high'];
+  function scoreTick() {                                         // note each whole point as it lands, and each change in what a thing earns
+    if (!crew.season || !crew.season.begun) return; const add = [];
+    scoreSources().forEach(q => { const was = scoreSeen[q.key]; scoreSeen[q.key] = { v: q.v, rate: q.rate };
+      if (!was) { if (scoreSeeded && q.rate) add.push({ t: Date.now(), tribe: q.tribe ? q.tribe.name : '', cat: q.cat, what: q.cat === 'fire' ? q.what + ' lit, ' + LVLWORD[q.lvl] + ': ' + q.rate + ' an hour' : q.what + ' earns ' + q.rate + ' an hour', pts: 0, note: 1 }); return; }   // new since the page opened
+      const gain = Math.floor(q.v) - Math.floor(was.v); if (gain > 0) add.push({ t: Date.now(), tribe: q.tribe ? q.tribe.name : '', cat: q.cat, what: q.what, pts: gain });
+      else if (q.v < was.v - 0.05) add.push({ t: Date.now(), tribe: q.tribe ? q.tribe.name : '', cat: q.cat, what: q.what + ': score set to zero', pts: 0 });
+      if (q.rate !== was.rate) add.push({ t: Date.now(), tribe: q.tribe ? q.tribe.name : '', cat: q.cat, what: q.cat === 'fire' ? q.what + ' went ' + LVLWORD[q.lvl] + ': ' + q.rate + ' an hour' : q.what + ' now earns ' + q.rate + ' an hour', pts: 0, note: 1 }); });
+    scoreSeeded = true; if (!add.length) return; scoreFeed = add.reverse().concat(scoreFeed).slice(0, 60); try { localStorage.setItem(FEED_KEY, JSON.stringify(scoreFeed)); } catch (e) { /* fine */ }
+  }
+  const nice = v => (Math.round(v * 10) / 10).toFixed(1);
+  function renderScore() {
+    const el = $('#tab-score'); if (!el) return; const S = crew.season; el.innerHTML = '';
+    if (!S || !S.begun || !S.tribes || !S.tribes.length) { el.appendChild(make('p', 'hint', 'The score shows here once a season has begun: each tribe side by side, by category, with every point as it lands.')); return; }
+    const src = scoreSources(), grid = make('div', 'scoregrid'); grid.style.gridTemplateColumns = 'repeat(' + S.tribes.length + ', minmax(104px, 1fr))';
+    S.tribes.forEach(tr => {
+      const mine = src.filter(q => q.tribe === tr), col = make('div', 'scol'); col.style.borderTopColor = G.PAL[tr.color];
+      const tot = mine.reduce((a, q) => a + q.v, 0), rate = mine.reduce((a, q) => a + q.rate, 0);
+      col.appendChild(make('div', 'sname', '<i style="background:' + G.PAL[tr.color] + '"></i>' + esc(tr.name)));
+      col.appendChild(make('div', 'stot', nice(tot)));
+      col.appendChild(make('div', 'srate', '+' + rate + ' an hour'));
+      CATS3.forEach(([k, ic, word]) => { const m = mine.filter(q => q.cat === k), v = m.reduce((a, q) => a + q.v, 0), r = m.reduce((a, q) => a + q.rate, 0);
+        col.appendChild(make('div', 'srow' + (k === 'sleep' ? ' off' : ''), '<span>' + ic + ' ' + word + '</span><b>' + (k === 'sleep' ? '–' : nice(v)) + '</b><small>' + (k === 'sleep' ? 'not built' : '+' + r + '/h') + '</small>')); });
+      grid.appendChild(col);
+    });
+    el.appendChild(grid);
+    const loose = src.filter(q => !q.tribe && q.v > 0); if (loose.length) el.appendChild(make('p', 'hint', 'Not counted for any tribe: ' + loose.map(q => esc(q.what) + ' ' + nice(q.v)).join(', ') + '.'));
+    el.appendChild(make('h2', '', 'As it comes'));
+    const feed = make('div', 'sfeed');
+    if (!scoreFeed.length) feed.appendChild(make('p', 'hint', 'Nothing yet. Each whole point shows here as it lands, and each change in what something earns.'));
+    scoreFeed.slice(0, 40).forEach(f => { const tr = S.tribes.find(t => t.name === f.tribe), ic = (CATS3.find(c => c[0] === f.cat) || [0, ''])[1], hm = new Date(f.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      feed.appendChild(make('div', 'sf' + (f.note ? ' note' : ''), '<i style="background:' + (tr ? G.PAL[tr.color] : '#c7c7cc') + '"></i><span class="w">' + ic + ' ' + esc(f.what) + '</span>' + (f.pts ? '<b>+' + f.pts + '</b>' : '') + '<small>' + hm + '</small>')); });
+    el.appendChild(feed);
+  }
   function resetAll() {
     if (gath) dropGather(); trip = null;
     crew.things = []; crew.palms = {}; crew.rocks = {};
     const S = crew.season; if (S) { S.packs = {}; if (S.begun) { S.begun = false; S.me = null; } }
     crew.ground = []; crew.mats = {}; crew.packs = {};
+    scoreFeed.length = 0; scoreSeen = {}; try { localStorage.removeItem(FEED_KEY); } catch (e) { /* fine */ }
     people.forEach(p => { p.matAt = null; p.packAt = null; });
     sel = null; follow = null; save(); made.clear(); cache.clear();
     if (chan) chan.postMessage({ t: 'reset', crew });
