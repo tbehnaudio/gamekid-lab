@@ -264,7 +264,7 @@
   const pk = (x, y) => x * 65536 + y;
   function findPath(a, to) {
     const things = new Set(crew.things.filter(c => c.map === 'world').map(c => pk(c.x, c.y)));
-    const open = (x, y) => { const t = HG.islandGround(x, y); return t != null && !HG.SOLID.has(t) && !learned.has(pk(x, y)) && !things.has(pk(x, y)); };
+    const open = (x, y) => { const t = HG ? HG.islandGround(x, y) : tileOf('world', x, y); return t != null && !(HG ? HG.SOLID : (G.FOOT_SOLID || G.SOLID)).has(t) && !learned.has(pk(x, y)) && !things.has(pk(x, y)); };   // the host's own game knows the ground best; without it, this page's copy of the island
     const M = 24, x0 = Math.min(a.x, to.x) - M, y0 = Math.min(a.y, to.y) - M, w = Math.abs(a.x - to.x) + 2 * M + 1, h = Math.abs(a.y - to.y) + 2 * M + 1;
     const from = new Int32Array(w * h).fill(-1), q = new Int32Array(w * h), solid = !open(to.x, to.y); let qh = 0, qt = 0, end = -1;
     const s0 = (a.y - y0) * w + (a.x - x0); from[s0] = s0; q[qt++] = s0;
@@ -394,9 +394,9 @@
       if (best) return best; }
     return null;
   }
-  function landing(cx, cy, n) {                                  // where n people step off: { spots, shore, at }
+  function landing(cx, cy, n, inland) {                          // where n people step off: { spots, shore, at }. inland: spread round the place itself
     const shoreOk = (x, y) => walkable(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(d => wet(x + d[0], y + d[1]));
-    let at = nearest(cx, cy, shoreOk, SHORE_FAR), shore = !!at;
+    let at = inland ? null : nearest(cx, cy, shoreOk, SHORE_FAR), shore = !!at;
     if (!at) { const far = nearest(cx, cy, (x, y) => !(x % 3) && !(y % 3) && walkable(x, y), 330); if (far) at = nearest(far.x, far.y, shoreOk, 6) || far; }   // a place out on the water (a reef): the nearest land to it, at its shore
     if (!at) return null;
     const key = q => q.x + ',' + q.y, seen = new Set([key(at)]), todo = [at], order = [];
@@ -409,15 +409,84 @@
     return { spots: spots.slice(0, n), shore, at };
   }
   const isAre = g => (g.many && g.who !== 'Everyone') ? ' are' : ' is';
-  function makeTrip(who, dest, snap, label) {                    // dest: 'camp', or { name, at }
-    const home = dest === 'camp', name = home ? 'camp' : dest.name;
-    let list;
+  /* THE LANDINGS (Tom, 2026-12-03: "maybe to start, we can have one specific location at each spot the boat arrives at ...
+     if there's somewhere inland, the boat can't get there ... they would just walk there"; then "Let's go with it for now"
+     for this list). Every place on the set is reached by one landing: a pier where the set has one, otherwise a stretch of
+     its beach. A place inland lands at its landing and they walk the trail in (on Cinematic: a few steps, then movie magic,
+     they are there). This list is the one place landings are kept; DESIGN.md "Landings" says why each is where it is.
+       pier:  which of the set's piers (set_chart.js piers, in order)
+       beach: the area whose own shore is the landing (the sandy shore nearest its middle)
+       near:  the shore nearest that area's middle
+       serves: the places it is the landing for (any place not named goes to the nearest landing) */
+  const LANDINGS = [
+    { id: 'mana-challenge', name: 'Challenge Pier', pier: 1, serves: ['MANA: CHALLENGE BEACH', 'MANA: CHALLENGE PAD A', 'MANA: CHALLENGE PAD B', 'MANA: CHALLENGE PAD C', 'MANA: THE OVAL', 'MANA: CHALLENGE FIELD', 'MANA: CROSS HILL', 'MANA: HELIPAD', 'MANA: CHALLENGE PIER'] },
+    { id: 'mana-tribal', name: 'Tribal Council beach', near: 'MANA: TRIBAL COUNCIL', serves: ['MANA: TRIBAL COUNCIL'] },
+    { id: 'mana-north', name: 'North Pier', pier: 0, serves: ['MANA: NORTH PIER', 'MANA: NORTH POINT SET'] },
+    { id: 'mana-village', name: 'Village cove', beach: 'MANA: THE VILLAGE', serves: ['MANA: THE VILLAGE'] },
+    { id: 'mana-northbeach', name: 'North Beach', beach: 'MANA: NORTH BEACH SET', serves: ['MANA: NORTH BEACH SET', 'MANA: THE SANCTUARY', 'MANA: MOUNTAIN VIEW'] },
+    { id: 'mana-base', name: 'Base Camp beach', beach: 'MANA: BASE CAMP', serves: ['MANA: BASE CAMP', 'MANA: THE AIRSTRIP', 'MANA: THE CLOSED SIDE'] },
+    { id: 'mana-reef', name: 'Butterfly Reef', near: 'MANA: BUTTERFLY REEF', serves: ['MANA: BUTTERFLY REEF'] },
+    { id: 'tavua-ne', name: 'Tavua North-East Pier', pier: 2, serves: ['TAVUA: NORTH-EAST CAMP', 'TAVUA: NORTH-EAST PIER', 'TAVUA: THE BUSH'] },
+    { id: 'tavua-se', name: 'Tavua South-East Pier', pier: 3, serves: ['TAVUA: SOUTH-EAST CAMP', 'TAVUA: SOUTH-EAST PIER', 'TAVUA: FOREST CLEARING'] },
+    { id: 'tavua-s', name: 'Tavua South Camp beach', beach: 'TAVUA: SOUTH CAMP', serves: ['TAVUA: SOUTH CAMP'] },
+    { id: 'tavua-village', name: 'Tavua village beach', beach: 'TAVUA: THE VILLAGE', serves: ['TAVUA: THE VILLAGE'] },
+    { id: 'monuriki-west', name: 'Monuriki west beach', beach: 'MONURIKI: CAMP', serves: ['MONURIKI: CAMP'] },
+    { id: 'monuriki-east', name: 'Monuriki east beach', beach: 'MONURIKI: SAND POINT', serves: ['MONURIKI: SAND POINT'] },
+    { id: 'monuriki-landing', name: 'Monuriki Landing', near: 'MONURIKI: LANDING', serves: ['MONURIKI: LANDING', 'MONURIKI: CAMERA CAMP'] },
+    { id: 'monu-long', name: 'Monu Long Beach', beach: 'MONU: LONG BEACH', serves: ['MONU: LONG BEACH'] },
+    { id: 'monu-sw', name: 'Monu south-west beach', beach: 'MONU: SOUTH-WEST CAMP', serves: ['MONU: SOUTH-WEST CAMP'] },
+    { id: 'monu-ne', name: 'Monu north-east beach', beach: 'MONU: NORTH-EAST BEACH', serves: ['MONU: NORTH-EAST BEACH'] },
+    { id: 'yanuya', name: 'Exile Beach', beach: 'YANUYA: EXILE BEACH', serves: ['YANUYA: EXILE BEACH'] },
+    { id: 'yadua', name: 'Sand Triangle', beach: 'YADUA: SAND TRIANGLE', serves: ['YADUA: SAND TRIANGLE', 'YADUA: THE EDGE'] },
+    { id: 'sandbank', name: 'The Sandbank', beach: 'THE SANDBANK', serves: ['THE SANDBANK'] }
+  ];
+  const inPoly = (x, y, L) => { let c = false; for (let i = 0, j = L.length - 1; i < L.length; j = i++) { const [xi, yi] = L[i], [xj, yj] = L[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+  const boundOf = n => (G.ISLAND_SET.bounds || []).find(b => b.name === n);
+  const midOf = b => { const xs = b.line.map(q => q[0]), ys = b.line.map(q => q[1]); return { x: Math.round(xs.reduce((a, v) => a + v, 0) / xs.length), y: Math.round(ys.reduce((a, v) => a + v, 0) / ys.length) }; };
+  const shoreHere = (x, y) => walkable(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(d => wet(x + d[0], y + d[1]));
+  function landingAt(L) {                                          // where the boat sets them down for this landing (worked out once)
+    if (L.at !== undefined) return L.at;
+    let at = null;
+    if (L.pier != null) {                                          // the end of the pier that stands out in the water
+      const pr = (G.ISLAND_SET.piers || [])[L.pier];
+      if (pr) { const ends = [pr[0], pr[pr.length - 1]], water = e => { let n = 0; for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) if (wet(e[0] + i, e[1] + j)) n++; return n; }, e = water(ends[0]) >= water(ends[1]) ? ends[0] : ends[1];
+        at = nearest(e[0], e[1], walkable, 6); }
+    } else if (L.beach) {                                          // the sandy shore of that place nearest its middle
+      const b = boundOf(L.beach); if (b) { const m = midOf(b); at = nearest(m.x, m.y, (x, y) => inPoly(x, y, b.line) && shoreHere(x, y), 320) || nearest(m.x, m.y, shoreHere, 200); }
+    } else if (L.near) { const b = boundOf(L.near); if (b) { const m = midOf(b); at = nearest(m.x, m.y, shoreHere, 60); if (!at) { const far = nearest(m.x, m.y, (x, y) => !(x % 3) && !(y % 3) && walkable(x, y), 330); if (far) at = nearest(far.x, far.y, shoreHere, 6) || far; } } }
+    L.how = L.pier != null ? 'pier' : 'beach';
+    return (L.at = at);
+  }
+  function landingFor(dest) {                                      // which landing takes a boat to this place
+    if (dest.landing) return LANDINGS.find(L => L.id === dest.landing) || null;
+    if (dest.area) { const L = LANDINGS.find(q => q.serves && q.serves.indexOf(dest.area) >= 0); if (L) return L; }
+    let best = null, bd = 1e18; LANDINGS.forEach(L => { const a = landingAt(L); if (!a) return; const d = (a.x - dest.at.x) * (a.x - dest.at.x) + (a.y - dest.at.y) * (a.y - dest.at.y); if (d < bd) { bd = d; best = L; } });
+    return best;
+  }
+  function stepsToward(a, b, n) {                                  // the first few steps of the trail from a toward b, as the game's walk letters
+    const path = findPath(a, b); if (!path) return ''; let out = '', x = a.x, y = a.y;
+    for (const [nx, ny] of path.slice(0, n)) { out += nx > x ? 'r' : nx < x ? 'l' : ny > y ? 'd' : 'u'; x = nx; y = ny; }
+    return out;
+  }
+  function makeTrip(who, dest, snap, label) {                    // dest: 'camp', or { name, at, area?, landing? }
+    const home = dest === 'camp';
+    let list, L = null, name = home ? 'camp' : dest.name, inland = false;
     if (home) list = who.map(p => ({ p, to: p.home }));
-    else { const L = landing(dest.at.x, dest.at.y, who.length); if (!L) return say('That spot cannot be reached. Pick another.'); list = who.map((p, i) => ({ p, to: L.spots[i] })); }
+    else {
+      L = landingFor(dest); const la = L && landingAt(L);
+      if (!la) return say('That place cannot be reached by boat yet. Pick another.');
+      const far = Math.max(Math.abs(la.x - dest.at.x), Math.abs(la.y - dest.at.y)) > SHORE_FAR;   // the place is up the trail from its landing
+      inland = far && !dest.landing;
+      const Land = landing(la.x, la.y, who.length), There = inland ? landing(dest.at.x, dest.at.y, who.length, true) : Land;
+      if (!Land || !There) return say('That place cannot be reached. Pick another.');
+      list = who.map((p, i) => ({ p, land: Land.spots[i], to: There.spots[i] }));
+      if (dest.landing) name = L.name;
+    }
     const mid = k => list.reduce((a, o) => [a[0] + (k ? o.to.x : o.p.x) / list.length, a[1] + (k ? o.to.y : o.p.y) / list.length], [0, 0]);
     list.forEach(o => { o.p.hold = true; });
-    trip = { list, phase: 'called', t: 0, snap, home, name, from: mid(0), to: mid(1), who: label, many: who.length > 1 };
-    renderPanel(); say(label + isAre(trip) + (snap ? ' snapped to ' : ' called to the boat for ') + (home ? 'home' : name) + '.');
+    const la = L ? landingAt(L) : null;
+    trip = { list, phase: 'called', t: 0, snap, home, name, inland, landing: L ? L.name : null, how: L ? L.how : 'beach', from: mid(0), to: la && inland ? [la.x, la.y] : mid(1), end: mid(1), who: label, many: who.length > 1 };
+    renderPanel(); say(label + isAre(trip) + (snap ? ' snapped to ' : ' called to the boat for ') + (home ? 'home' : name) + (L && !snap && inland ? ', by ' + L.name : '') + '.');
   }
   function startTrip() {
     if (gath || trip) return;
@@ -427,19 +496,33 @@
     const dest = pickPlace === 'camp' ? 'camp' : (pickPlace && typeof pickPlace === 'object') ? pickPlace : (() => { const b = G.ISLAND_SET.boat.find(q => q.name === PLACES[pickPlace][0]); return { name: PLACES[pickPlace][1], at: { x: b.x, y: b.y } }; })();
     makeTrip(who, dest, snapMove, one ? one.who : pickWho === 'all' ? 'Everyone' : S.tribes[pickWho].name);
   }
+  const WALKIN = 100;                                            // ticks of the walk in from the landing before the cut (movie magic)
   function stepTrip() {
     const g = trip; if (!g || g.phase === 'there') return; g.t++;
     const sims = g.list.filter(o => !o.p.real), me = g.list.find(o => o.p.real);
     if (g.phase === 'called' && g.t > (g.snap ? 1 : 50)) {                      // they go to the boat: off the map for the crossing
       g.phase = 'boat'; g.t = 0; sims.forEach(o => { o.p.away = true; });
-      if (me) { hostCmd({ cmd: 'boat', text: g.home ? 'THE BOAT TAKES YOU HOME' : ('TO ' + g.name.toUpperCase()).slice(0, 26), to: me.to, fast: !!g.snap }); if (g.home) hostCmd({ cmd: 'free' }); }   // home: free when they get there. Away: they stand until the host decides
+      if (me) {
+        const walk = g.inland && !g.snap && me.land ? stepsToward(me.land, me.to, 5) : '';
+        hostCmd({ cmd: 'boat', text: g.home ? 'THE BOAT TAKES YOU HOME' : ('TO ' + g.name.toUpperCase()).slice(0, 26), to: me.to, land: walk ? me.land : null, walk, how: g.how, fast: !!g.snap });
+        if (g.home) hostCmd({ cmd: 'free' });
+      }
       if (!g.snap) seeBoat(); renderPanel();
-    } else if (g.phase === 'boat' && g.t > (g.snap ? 2 : RIDE)) {               // set down at the shore, standing
-      g.list.forEach(o => { const p = o.p; p.spot = g.home ? null : { x: o.to.x, y: o.to.y }; if (g.home) p.hold = false; if (p.real) return; p.away = false; p.x = o.to.x; p.y = o.to.y; p.dir = 'down'; p.trail = []; snap(p); });
-      follow = null; flyTo((g.to[0] + 0.5) * T, (g.to[1] + 0.5) * T, Math.min(2.2, W / (22 * T)));
+    } else if (g.phase === 'boat' && g.t > (g.snap ? 2 : RIDE)) {               // set down at the landing (or, on a snap, straight where they are going)
+      const walkIn = g.inland && !g.snap;
+      g.list.forEach(o => { const p = o.p, at = walkIn ? o.land : o.to; p.spot = g.home ? null : { x: o.to.x, y: o.to.y }; if (g.home) p.hold = false; if (p.real) return; p.away = false; p.x = at.x; p.y = at.y; p.dir = 'down'; p.trail = []; snap(p); });
+      follow = null; const c = walkIn ? g.to : g.end; flyTo((c[0] + 0.5) * T, (c[1] + 0.5) * T, Math.min(2.2, W / (22 * T)));
       if (g.home) { trip = null; say(g.who + isAre(g) + ' back at camp.'); }
+      else if (walkIn) { g.phase = 'walk'; g.t = 0; sims.forEach(o => { o.p.hold = true; }); say(g.who + isAre(g) + ' at ' + g.landing + ', walking up to ' + g.name + '.'); }
       else { g.phase = 'there'; say(g.who + isAre(g) + ' at ' + g.name + '. Standing where they landed.'); }
       renderPanel();
+    } else if (g.phase === 'walk') {                                            // a few steps up the trail, then a cut: they are there
+      sims.forEach(o => { const p = o.p; if (g.t % 12 === 0) { const st = findPath({ x: p.x, y: p.y }, o.to); if (st && st.length) { const [nx, ny] = st[0]; p.dir = nx > p.x ? 'right' : nx < p.x ? 'left' : ny > p.y ? 'down' : 'up'; p.x = nx; p.y = ny; snap(p); } } });
+      if (g.t > WALKIN) {
+        sims.forEach(o => { const p = o.p; p.hold = true; p.x = o.to.x; p.y = o.to.y; p.dir = 'down'; p.trail = []; snap(p); });
+        flyTo((g.end[0] + 0.5) * T, (g.end[1] + 0.5) * T, Math.min(2.2, W / (22 * T)));
+        g.phase = 'there'; say(g.who + isAre(g) + ' at ' + g.name + '. Standing where they are.'); renderPanel();
+      }
     }
   }
   function tripRoam() {                                          // the "At" card: let them go about
@@ -499,6 +582,37 @@
       ctx.fillStyle = t.dot ? '#fff' : t.col; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y - h / 2, w, h, 9) : ctx.rect(x - w / 2, y - h / 2, w, h); ctx.fill(); if (!t.dot) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke(); }
       if (t.dot) { ctx.fillStyle = t.col; ctx.beginPath(); ctx.arc(x - w / 2 + 9, y, 4.5, 0, 6.3); ctx.fill(); ctx.fillStyle = '#1c1c1e'; ctx.fillText(t.text, x + 6, y + 0.5); } else { ctx.fillStyle = '#fff'; ctx.fillText(t.text, x, y + 0.5); } });
     ctx.restore();
+  }
+  /* BOAT TAGS (Tom, 2026-12-03: "every coast or something has like a little line with a little boat icon. So you can press that
+     boat icon ... an easier way of being able to touch things and send things from one coast to another on the map without
+     having to zoom in and wonder where you are"). While the host is sending a boat, every landing is a small tag out on the
+     water, in its island's colour, with a thin line to where the boat lands. Tap one: that is where the boat goes. */
+  const boatPicking = () => tab === 'live' && liveView === 'do' && !gath && !trip && !document.body.classList.contains('shut') && !document.body.classList.contains('menu') && mode === 'island';
+  const landingIsle = L => { const n = L.pier != null ? (['Mana', 'Mana', 'Tavua', 'Tavua'][L.pier]) : ((L.beach || L.near || '').split(':')[0] || 'Sandbank'); return title(n.indexOf(':') < 0 && /SANDBANK/.test(n) ? 'Sandbank' : n); };
+  function landingTags(X, Y) {                                     // one tag a landing; an island seen from far off gets one tag for all its landings, which zooms to it
+    const out = [], by = {};
+    LANDINGS.forEach(L => { const a = landingAt(L); if (!a) return; const i = landingIsle(L); (by[i] = by[i] || []).push([L, X((a.x + 0.5) * T), Y((a.y + 0.5) * T)]); });
+    Object.keys(by).forEach(isle => {
+      const q = by[isle], xs = q.map(e => e[1]), ys = q.map(e => e[2]), span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+      if (q.length > 1 && span < 18 * q.length) {                    // too close together to tell apart: the island's own tag
+        const cx = xs.reduce((a, v) => a + v, 0) / q.length, cy = ys.reduce((a, v) => a + v, 0) / q.length; if (cx < -60 || cx > W + 60 || cy < -60 || cy > H + 60) return;
+        out.push({ id: 'I' + isle, text: '⛵ ' + isle + ' · ' + q.length, ax: cx, ay: cy, r: 6, col: isleCol(isle), isle });
+        return;
+      }
+      q.forEach(([L, sx, sy]) => { if (sx < -60 || sx > W + 60 || sy < -60 || sy > H + 60) return;
+        const chosen = pickPlace && typeof pickPlace === 'object' && pickPlace.landing === L.id;
+        out.push({ id: 'L' + L.id, text: '⛵ ' + L.name, ax: sx, ay: sy, r: 4, col: chosen ? '#0a66d8' : isleCol(isle), landing: L.id }); });
+    });
+    return out;
+  }
+  function fitLandings(isle) {                                   // zoom so all of one island's landings, with room for their tags, fill the map
+    const pts = LANDINGS.filter(L => landingIsle(L) === isle).map(landingAt).filter(Boolean); if (!pts.length) return;
+    const x0 = Math.min(...pts.map(q => q.x)), x1 = Math.max(...pts.map(q => q.x)), y0 = Math.min(...pts.map(q => q.y)), y1 = Math.max(...pts.map(q => q.y));
+    follow = null; areaSel = null; flyTo((x0 + x1 + 1) / 2 * T, (y0 + y1 + 1) / 2 * T, Math.max(minS, Math.min(1.5, (W - 200) / ((x1 - x0 + 8) * T), (H - 180) / ((y1 - y0 + 8) * T)))); renderChips();
+  }
+  function tagHit(sx, sy) {                                      // the boat tag under a finger, if any (with a little room round it)
+    let hit = null, bd = 1e9; Object.keys(tagMemo.at).forEach(k => { if (k[0] !== 'L' && k[0] !== 'I') return; const q = tagMemo.at[k], dx = Math.abs(sx - q[0]), dy = Math.abs(sy - q[1]); if (dx <= q[2] / 2 + 6 && dy <= q[3] / 2 + 8 && dx + dy < bd) { bd = dx + dy; hit = k[0] === 'I' ? '#' + k.slice(1) : k.slice(1); } });
+    return hit;
   }
   function isleTags(X, Y) { const out = []; AISLE.forEach(i => { const b = isleBox(i); if (b[0] > b[2]) return; const xa = X(b[0] * T), xb = X(b[2] * T), ya = Y(b[1] * T), yb = Y(b[3] * T); if (xb < 0 || xa > W || yb < 0 || ya > H) return; out.push({ id: 'i' + i, text: i, ax: (xa + xb) / 2, ay: (ya + yb) / 2, r: Math.max(10, Math.min(90, Math.max(xb - xa, yb - ya) / 2)), col: isleCol(i), dim: isleOnly && isleOnly !== i }); }); return out; }
   function drawIsles(X, Y) {                                     // close in: the island's name, small, at the top of what he sees of it
@@ -661,7 +775,7 @@
     isleBar(el);
     const rank = k => { const i = AKIND.findIndex(q => q[0] === k); return i < 0 ? 99 : i; };
     const show = shown(); if (!show.length) el.appendChild(make('p', 'hint', 'Nothing of that type on that island.'));
-    AISLE.forEach(i => { const L = show.filter(a => a.isle === i).sort((a, b) => rank(a.kind) - rank(b.kind)); if (!L.length) return; el.appendChild(make('h2', 'ah', isleChip(i, 1) + ' <span style="font-weight:400">' + L.length + '</span>')); const list = make('div', 'list'); L.forEach(a => list.appendChild(areaRow(a, 'Choose \u203a', a => done({ name: a.name, at: a.at })))); el.appendChild(list); });
+    AISLE.forEach(i => { const L = show.filter(a => a.isle === i).sort((a, b) => rank(a.kind) - rank(b.kind)); if (!L.length) return; el.appendChild(make('h2', 'ah', isleChip(i, 1) + ' <span style="font-weight:400">' + L.length + '</span>')); const list = make('div', 'list'); L.forEach(a => list.appendChild(areaRow(a, 'Choose \u203a', a => done({ name: a.name, at: a.at, area: a.b.name })))); el.appendChild(list); });
   }
   function renderLive(part) {                                    // part 'talk': the Talk tool's half (what the host SAYS); otherwise Run (what he DOES)
     const TALK = part === 'talk', el = $(TALK ? '#tab-talk' : '#tab-live'), S = crew.season; el.innerHTML = '';
@@ -682,7 +796,7 @@
         const r1 = bigBtn('\uD83D\uDEB6 Let them roam', '', tripRoam); r1.id = 'triproam'; gc.appendChild(r1);
         const r2 = bigBtn('\u26F5 Send them home', 'quiet', tripHome); r2.id = 'triphome'; gc.appendChild(r2);
       } else if (trip) {
-        gc.appendChild(make('p', '', '<b>' + esc(trip.who) + ' \u2192 ' + esc(trip.home ? 'their camp' : trip.name) + '</b><br>' + (trip.phase === 'called' ? 'Called. They are going to the boat.' : 'On the boat.')));
+        gc.appendChild(make('p', '', '<b>' + esc(trip.who) + ' \u2192 ' + esc(trip.home ? 'their camp' : trip.name) + '</b><br>' + (trip.phase === 'called' ? 'Called. They are going to the boat.' : trip.phase === 'walk' ? 'Landed at ' + esc(trip.landing) + '. Walking up.' : 'On the boat.' + (trip.landing ? ' Landing at ' + esc(trip.landing) + '.' : ''))));
       } else {
       const anyArea = pickPlace && typeof pickPlace === 'object', areas = allAreas();
       gc.appendChild(make('div', 'field', '<span>Who</span>')).appendChild(segOf([['all', 'Everyone']].concat(S.tribes.map((t, i) => [i, t.name]), pickOne ? [['one', pickOne]] : []), () => pickOne ? 'one' : pickWho, v => { if (v !== 'one') { pickWho = v; pickOne = null; } }));
@@ -692,6 +806,7 @@
       wb.type = 'button'; wb.id = 'tripto'; wb.appendChild(make('span', 's', 'Change \u203a')); if (cur) wb.style.borderLeft = '5px solid ' + isleCol(cur.isle);
       wb.addEventListener('click', () => { wherePick = true; if (cur) areaSel = cur; renderChips(); renderPanel(); });
       const wf = make('div', 'field', '<span>To where</span>'); wf.appendChild(wb); gc.appendChild(wf);
+      gc.appendChild(make('p', 'hint', 'Or tap a \u26F5 tag on the map: every landing has one.'));
       gc.appendChild(make('div', 'field', '<span>How</span>')).appendChild(segOf([[false, '🎥 Cinematic'], [true, '⚡ Snap']], () => snapMove, v => { snapMove = v; }));
       gc.appendChild(make('p', 'hint', snapMove ? 'Snap: they are just there, at the shore nearest the place.' : 'Cinematic: the boat crosses on your map, and the player rides it. They land at the shore nearest the place.'));
       const gb = bigBtn('\u26F5 Send the boat', 'quiet', startTrip); gb.id = 'gather'; gc.appendChild(gb);
@@ -882,6 +997,7 @@
   function tap(sx, sy) {
     const r = spotOf(sx, sy);
     if (roam && !armed) return roamTap(r);
+    if (boatPicking() && !armed) { const hitK = tagHit(sx, sy); if (hitK && hitK[0] === '#') { fitLandings(hitK.slice(1)); return; } const id = hitK; if (id) { const L = LANDINGS.find(q => q.id === id); pickPlace = { name: L.name, at: landingAt(L), landing: L.id }; pickOne = pickOne || null; wherePick = false; renderPanel(); say('The boat goes to ' + L.name + '.'); return; } }
     if (follow && follow !== 'YOU' && !armed) { follow = null; renderChips(); renderPanel(); }      // tapping the map lets go of the player he was following
     if (armed) {
       if (mode === 'island' && view.s * T < 6) { flyTo((sx - view.x) / view.s, (sy - view.y) / view.s, 2); return say('Closer now. Tap the exact spot.'); }   // too far out to aim: the first tap brings him in on that place
@@ -1004,7 +1120,9 @@
     /* the hard bounds of every area, in red, while he is in Setup (Tom, 2026-12-01: "show me with those red lines the HARD BOUNDS of every area. then we can start refining them") */
     let farTags = [];
     if (areaSel) { ctx.beginPath(); areaSel.b.line.forEach((q, i) => { const x = X(q[0] * T), y = Y(q[1] * T); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.closePath(); ctx.globalAlpha = 0.32; ctx.fillStyle = isleCol(areaSel.isle); ctx.fill(); ctx.globalAlpha = 1; ctx.lineJoin = 'round'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.stroke(); ctx.strokeStyle = '#e02020'; ctx.lineWidth = 3.5; ctx.stroke(); }
-    if (mode === 'island' && G.ISLAND_SET && G.ISLAND_SET.bounds && (wherePick && tab === 'live' || tab === 'areas') && !document.body.classList.contains('shut') && !document.body.classList.contains('menu')) { if (T * s < 5) farTags = isleTags(X, Y); else drawIsles(X, Y); }   // the area chosen in the Areas tool
+    const boatMode = boatPicking();
+    if (mode === 'island' && G.ISLAND_SET && G.ISLAND_SET.bounds && (wherePick && tab === 'live' || tab === 'areas') && !document.body.classList.contains('shut') && !document.body.classList.contains('menu') && !boatMode) { if (T * s < 5) farTags = isleTags(X, Y); else drawIsles(X, Y); }
+    if (boatMode) farTags = farTags.concat(landingTags(X, Y));   // the area chosen in the Areas tool
     if (mode === 'island' && G.ISLAND_SET && G.ISLAND_SET.bounds && showBounds) {
       ctx.lineJoin = 'round'; ctx.strokeStyle = '#e02020'; ctx.lineWidth = 2; ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       G.ISLAND_SET.bounds.forEach(b => {
@@ -1254,7 +1372,7 @@
   function renderAreas() {
     const el = $('#tab-areas'); el.innerHTML = ''; const A = allAreas(), rank = k => { const i = AKIND.findIndex(q => q[0] === k); return i < 0 ? 99 : i; }, kname = k => (AKIND.find(q => q[0] === k) || [k, k])[1];
     isleBar(el);
-    const send = a => { pickPlace = { name: a.name, at: a.at }; liveView = 'do'; tab = 'live'; renderPanel(); }, show = shown();
+    const send = a => { pickPlace = { name: a.name, at: a.at, area: a.b.name }; liveView = 'do'; tab = 'live'; renderPanel(); }, show = shown();
     if (!show.length) el.appendChild(make('p', 'hint', 'Nothing of that type on that island.'));
     AISLE.forEach(i => { const L = show.filter(a => a.isle === i).sort((a, b) => rank(a.kind) - rank(b.kind)); if (!L.length) return; el.appendChild(make('h2', 'ah', isleChip(i, 1) + ' <span style="font-weight:400">' + L.length + '</span>')); const list = make('div', 'list');
       L.forEach(a => list.appendChild(areaRow(a, '\u26F5 Send a boat \u203a', send))); el.appendChild(list); });
@@ -1799,6 +1917,11 @@
   const frame = $('#game');
   let ready = false; try { ready = !!(frame.contentWindow && frame.contentWindow.G && frame.contentDocument.readyState === 'complete' && frame.contentWindow.G.boot); } catch (e) { ready = false; }
   if (ready) start(); else frame.addEventListener('load', start);
-  window.CREWVIEW = { get roamer() { return roamer; }, get centred() { return centred(); }, get body() { return HG; }, liveBoth() { liveView = 'both'; renderPanel(); }, get crew() { return crew; }, get mode() { return mode; }, view, people, tap, wpx, layers, person, tileOf, setMode };   // for tests
+  window.CREWVIEW = { tagPlaces() { return Object.keys(tagMemo.at).filter(k => k[0] === 'L' || k[0] === 'I').map(k => [k.slice(1), tagMemo.at[k][0], tagMemo.at[k][1]]); },
+    pickLanding(id) { const L = LANDINGS.find(q => q.id === id); pickPlace = { name: L.name, at: landingAt(L), landing: L.id }; renderPanel(); },
+    pickArea(n) { const a = allAreas().find(q => q.b.name === n); pickPlace = { name: a.name, at: a.at, area: a.b.name }; renderPanel(); },
+    landings() { return LANDINGS.map(L => [L.id, landingAt(L)]); },
+    goIsle(i) { fitLandings(i); },
+    get roamer() { return roamer; }, get centred() { return centred(); }, get body() { return HG; }, liveBoth() { liveView = 'both'; renderPanel(); }, get crew() { return crew; }, get mode() { return mode; }, view, people, tap, wpx, layers, person, tileOf, setMode };   // for tests
   requestAnimationFrame(draw);
 })();

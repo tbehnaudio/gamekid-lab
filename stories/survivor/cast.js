@@ -63,13 +63,18 @@
     G.rect(right ? x0 + 26 : x0, 62, 34, 10, C.EM); G.rect(right ? x0 + 30 : x0, 58, 30, 4, C.EM);
     const px = right ? x0 + 40 : x0 + 22; G.rect(px, 40, 2, 24, C.WN); G.rect(px - 7, 38, 16, 2, C.EM); G.rect(px - 4, 36, 10, 2, C.EM); G.px(px - 8, 40, C.EM); G.px(px + 9, 40, C.EM);
   }
+  function pier(x) {                               // a wooden pier on posts, running out from the shore to meet the boat
+    G.rect(x + 30, 70, 60, 74, C.BT); G.rect(x + 30, 70, 4, 74, C.SK); G.rect(x + 40, 62, 50, 10, C.EM);         // the shore behind it
+    G.rect(x, 104, 44, 5, C.WN); G.rect(x, 103, 44, 1, C.BT); for (let i = 0; i < 6; i++) G.rect(x + 2 + i * 8, 104, 1, 5, C.IN);   // the planks
+    for (let i = 0; i < 3; i++) G.rect(x + 4 + i * 16, 109, 3, 14, C.WN);                                         // the posts down into the water
+  }
   function drawRide(r) {
     const t = G.tick - r.t0, k = Math.min(1, t / r.n);
     G.rect(0, 0, 160, 56, C.SK); G.rect(0, 56, 160, 88, C.SA); G.rect(0, 56, 160, 2, C.TL);               // sky, the far sea, the sea
     for (let i = 0; i < 26; i++) { const x = ((i * 41 - t * (1 + (i % 3))) % 176 + 176) % 176 - 8, y = 62 + (i * 29) % 76; G.rect(x, y, 4 + (i % 3) * 2, 1, i % 4 ? C.TL : C.SK); }   // the water slides by
     isle(Math.round(70 - k * 120), [22]);                                                                    // islands far off, drifting by
     beach(Math.round(64 - Math.min(1, k / 0.3) * 80), false);                                            // the shore you left, close by
-    if (k > 0.6) beach(Math.round(166 - (k - 0.6) / 0.4 * 52), true);                                      // the shore you are going to
+    if (k > 0.6) { if (r.how === 'pier') pier(Math.round(166 - (k - 0.6) / 0.4 * 52)); else beach(Math.round(166 - (k - 0.6) / 0.4 * 52), true); }   // the shore you are going to: its pier, or its beach
     const bx = Math.round(34 + (k < 0.2 ? k / 0.2 * 28 : k > 0.82 ? 28 + (k - 0.82) / 0.18 * 20 : 28)), by = 84 + (k < 0.97 ? (t >> 4) & 1 : 0);   // it pulls away, crosses, and runs up onto the sand
     for (let i = 1; i < 6; i++) G.rect(bx - i * 7, by + 25 + (i & 1), 5, 1, C.CR);                        // the wake
     const st = rideStyle(); if (st) { G.ctx.imageSmoothingEnabled = false; G.ctx.drawImage(G.sprite(st, 'right', (t >> 3) & 1 ? 1 : 0), bx, by, 32, 32); }
@@ -85,8 +90,16 @@
         if (d.fast) { if (G.ISLAND.put) G.ISLAND.put(d.to); G.player.dir = 'up'; continue; }   // a SNAP (the host's fast way, for testing or to save time): no boat, no dark, just there
         /* THE BOAT RIDE (Tom, 2026-12-02: the boat overhaul, "real boat ride"). You see yourself in the boat: it pulls away from
            one shore, crosses open water, and runs up onto the far one. Then you are set down there, on the sand. */
-        await G.fadeOut(); ride = { text: d.text || 'THE BOAT', t0: G.tick, n: RIDE }; G.fadeV = 0;
+        await G.fadeOut(); ride = { text: d.text || 'THE BOAT', t0: G.tick, n: RIDE, how: d.how || 'beach' }; G.fadeV = 0;
         await G.wait(RIDE - 18); await G.fadeOut();
+        if (d.land && d.walk) {                    // a place up the trail (Tom, 2026-12-03): step off at the landing, a few steps up the trail, then movie magic, you are there
+          if (G.ISLAND.put) G.ISLAND.put(d.land); G.player.dir = 'up'; ride = null; await G.fadeIn();
+          await G.walk(G.player, d.walk); G.islandStep();
+          for (let i = 1; i <= 9; i++) { G.fadeV = i / 9; await G.frame(); }
+          if (G.ISLAND.put) G.ISLAND.put(d.to); G.player.dir = 'down';
+          for (let i = 8; i >= 0; i--) { G.fadeV = i / 9; await G.frame(); }
+          continue;
+        }
         if (G.ISLAND.put) G.ISLAND.put(d.to); G.player.dir = d.face || 'up';
         ride = null; await G.fadeIn();
       } else if (d.cmd === 'walk') {               // to your mark, one tile at a time, the computer's feet
