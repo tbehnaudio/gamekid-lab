@@ -26,7 +26,8 @@
   G.STYLES = {
     you:  { id: 'you',  cloth: C.SK, hair: C.WN, legs: C.IN, addons: [['buff', C.RB]] },
     host: { id: 'host', cloth: C.IN, hair: C.IN, legs: C.IN, trim: C.PW, addons: ['zorro'] },   // black hair under a black hat, a grey belt (Tom, 2026-12-03)   // the host is ZORRO (Tom, 2026-12-03): see the add-on below
-    crew: { id: 'crew', cloth: C.AY, hair: C.IN, legs: C.IN }
+    crew: { id: 'crew', cloth: C.AY, hair: C.IN, legs: C.IN },
+    pilot: { id: 'pilot', skin: C.WN, cloth: C.WN, hair: C.IN, legs: C.SA }      // the boat's driver: always in the boat, at the motor; "a generic island worker. Maybe with their shirts off" (Tom, 2026-12-03)
   };
 
   /* ---------------- tiles ---------------- */
@@ -83,27 +84,32 @@
      One picture for the host's map and for a player's own screen: G.longboatPic(styles, seats, dir, colour).
      styles: who is in it now (people's looks); seats: how long the boat is (a waiting boat has empty seats);
      dir: 'left' or 'right' (the bow); colour: the tribe's colour (a palette number) or null for a plain boat. */
-  const boatPics = {}, SEAT = 10;
+  /* SNUG, WITH A PILOT (Tom, 2026-12-03: "they might be a little wide ... resized to be the bare minimum they need to be to fit all
+     six tribe members plus a pilot"; "the pilot should be sitting in the boat waiting. just like in the show"). The boat is only as
+     long as its seats: the pilot at the stern by the motor, then a seat a person, close together. The pilot is always in it,
+     waiting at the shore too. */
+  const boatPics = {}, SEAT = 8;
   G.longboatPic = function (styles, seats, dir, col) {
     const n = Math.max(1, seats || 1, styles.length), key = styles.map(s => s.id).join(',') + '|' + n + '|' + dir + '|' + col;
     if (boatPics[key]) return boatPics[key];
     const P = G.PAL, hullC = col == null ? C.CR : col, light = [C.CR, C.LV, C.RO, C.SK, C.MT, C.BT, C.PE, C.AM].indexOf(hullC) >= 0;
     if (dir === 'up' || dir === 'down') return (boatPics[key] = endOn(styles, n, dir === 'down', hullC, light));
-    const W = 4 + 4 + SEAT * (n - 1) + 16 + 8, H = 21, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const W = 1 + SEAT * n + 16 + 5, H = 21, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const x = cv.getContext('2d'); x.imageSmoothingEnabled = false;
     const r = (a, b, w, h, c) => { x.fillStyle = P[c]; x.fillRect(a, b, w, h); };
     const bowX = W - 1;
-    r(6, 9, W - 13, 1, C.CR); r(6, 10, W - 12, 2, C.IN);                              // the far gunwale and the dark inside of the boat
-    r(7, 10, W - 15, 1, C.WN);                                                          // the bench seats down the middle, in wood
-    styles.forEach((s, k) => { x.drawImage(G.sprite(s, 'right', 0), 4 + 4 + SEAT * k - 4, 0); });   // the tribe, stern to bow
+    r(4, 9, W - 10, 1, C.CR); r(4, 10, W - 9, 2, C.IN);                               // the far gunwale and the dark inside of the boat
+    r(5, 10, W - 12, 1, C.WN);                                                          // the bench seats, in wood
+    x.drawImage(G.sprite(G.STYLES.pilot, 'right', 0), 0, 0);                            // the pilot at the stern, by the motor
+    styles.forEach((s, k) => { x.drawImage(G.sprite(s, 'right', 0), 1 + SEAT * (k + 1), 0); });   // the tribe, stern to bow
     for (let row = 0; row < 8; row++) {                                                 // the near side of the hull, row by row
-      const y = 12 + row, xl = 4 + Math.max(0, row - 5), xr = bowX - Math.max(0, row * 2 - 3) - (row === 0 ? 0 : 1);
+      const y = 12 + row, xl = 3 + Math.max(0, row - 5), xr = bowX - Math.max(0, row * 2 - 3) - (row === 0 ? 0 : 1);
       const c = row === 0 ? C.CR : row === 2 ? (light ? C.RB : C.CR) : row >= 6 ? C.IN : hullC;
       r(xl, y, xr - xl + 1, 1, c); r(xl, y, 1, 1, C.IN); r(xr, y, 1, 1, C.IN);
     }
-    r(5, 13, W - 12, 1, light ? hullC : hullC); r(bowX - 5, 10, 4, 2, C.CR); r(bowX - 2, 9, 2, 1, C.CR); r(bowX - 1, 9, 1, 3, C.IN);   // the bow, raised
-    r(0, 8, 4, 5, C.IN); r(1, 9, 2, 1, C.PW); r(0, 13, 1, 1, C.IN); r(1, 13, 2, 6, C.IN);   // the outboard: its cowl, and its leg into the water
-    r(bowX - 9, 20, 6, 1, C.CR); r(bowX - 4, 19, 2, 1, C.CR); r(3, 19, 1, 1, C.CR); r(0, 20, 6, 1, C.CR);   // white water at the bow and behind the motor
+    r(bowX - 5, 10, 4, 2, C.CR); r(bowX - 2, 9, 2, 1, C.CR); r(bowX - 1, 9, 1, 3, C.IN);   // the bow, raised
+    r(0, 8, 3, 5, C.IN); r(1, 9, 1, 1, C.PW); r(1, 13, 2, 6, C.IN);                     // the outboard: its cowl, and its leg into the water
+    r(bowX - 9, 20, 6, 1, C.CR); r(bowX - 4, 19, 2, 1, C.CR); r(2, 19, 1, 1, C.CR); r(0, 20, 5, 1, C.CR);   // white water at the bow and behind the motor
     let out = cv;
     if (dir === 'left') { out = document.createElement('canvas'); out.width = W; out.height = H; const o = out.getContext('2d'); o.translate(W, 0); o.scale(-1, 1); o.drawImage(cv, 0, 0); }
     return (boatPics[key] = out);
@@ -112,19 +118,20 @@
      boat heading up the screen is seen from behind, bow away, its motor nearest; heading down, bow first, the tribe's faces to
      us. Two abreast, a bench a pair. */
   function endOn(styles, n, down, hullC, light) {
-    const P = G.PAL, rows = Math.ceil(n / 2), BOW = 10, L = rows * 7 + 4, W = 26, H = BOW + L + 3 + 5, mid = W / 2;
+    const P = G.PAL, rows = Math.ceil(n / 2), BOW = 9, ROW = 6, L = rows * ROW + 9, W = 24, H = BOW + L + 3 + 5, mid = W / 2;   // two abreast, then the pilot's seat at the stern
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'); x.imageSmoothingEnabled = false;
     const r = (a, b, w, h, c) => { x.fillStyle = P[c]; x.fillRect(a, down ? H - b - h : b, w, h); };    // drawn bow up, turned over for down
-    const side = (y, hw) => { r(mid - hw, y, hw * 2, 1, hullC); r(mid - hw, y, 1, 1, C.IN); r(mid + hw - 1, y, 1, 1, C.IN); if (hw > 5) { r(mid - hw + 3, y, 1, 1, C.CR); r(mid + hw - 4, y, 1, 1, C.CR); r(mid - hw + 4, y, hw * 2 - 8, 1, C.LV); } };
+    const side = (y, hw) => { r(mid - hw, y, hw * 2, 1, hullC); r(mid - hw, y, 1, 1, C.IN); r(mid + hw - 1, y, 1, 1, C.IN); if (hw > 5) { r(mid - hw + 2, y, 1, 1, C.CR); r(mid + hw - 3, y, 1, 1, C.CR); r(mid - hw + 3, y, hw * 2 - 6, 1, C.LV); } };
     for (let k = 0; k < BOW; k++) side(k, Math.max(1, Math.round(mid * Math.sqrt((k + 1) / BOW))));                    // the bow, curving to a point
     r(mid - 1, 0, 2, 1, C.CR);
     for (let k = 0; k < L; k++) side(BOW + k, mid);                                                                  // the sides and the pale floor
     r(1, BOW, 1, L, light ? C.RB : C.CR); r(W - 2, BOW, 1, L, light ? C.RB : C.CR);                                   // the stripe
-    for (let i = 0; i < rows; i++) r(4, BOW + 5 + i * 7, W - 8, 1, C.WN);                                            // a bench a pair
+    for (let i = 0; i <= rows; i++) r(3, BOW + 4 + i * ROW, W - 6, 1, C.WN);                                         // a bench a pair, and the pilot's
     r(0, BOW + L, W, 3, hullC); r(0, BOW + L, W, 1, C.CR); r(0, BOW + L + 2, W, 1, C.IN); r(0, BOW + L, 1, 3, C.IN); r(W - 1, BOW + L, 1, 3, C.IN);   // the stern
     r(mid - 3, BOW + L + 3, 6, 5, C.IN); r(mid - 2, BOW + L + 4, 2, 1, C.PW);                                         // the outboard
-    const seats = styles.map((st, k) => ({ st, x: k % 2 ? mid - 2 : mid - 14, yu: BOW + Math.floor(k / 2) * 7 - 5 }));
-    seats.map(q => Object.assign(q, { y: down ? H - q.yu - 12 : q.yu })).sort((a, b) => a.y - b.y).forEach(q => x.drawImage(G.sprite(q.st, down ? 'down' : 'up', 0), 0, 0, 16, 12, q.x, q.y, 16, 12));   // the tribe, from the waist up
+    const seats = styles.map((st, k) => ({ st, x: k % 2 ? mid - 3 : mid - 13, yu: BOW + Math.floor(k / 2) * ROW - 6 }));
+    seats.push({ st: G.STYLES.pilot, x: mid - 8, yu: BOW + rows * ROW - 5 });                                         // the pilot, at the motor
+    seats.map(q => Object.assign(q, { y: down ? H - q.yu - 12 : q.yu })).sort((a, b) => a.y - b.y).forEach(q => x.drawImage(G.sprite(q.st, down ? 'down' : 'up', 0), 0, 0, 16, 12, q.x, q.y, 16, 12));   // from the waist up
     return cv;
   }
   /* ONE GAME (Tom, 2026-12-02): "one server one map one host ... The host is the main player ... The castaways view the game and
