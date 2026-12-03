@@ -1387,8 +1387,21 @@
     const kinds = AKIND.map(k => k[0]).filter(k => A.some(a => a.isle === I && a.kind === k)), K = kindOnly && kinds.includes(kindOnly) ? kindOnly : null;
     c2.appendChild(make('div', 'ch', 'Type')); [null].concat(kinds).forEach(k => { const n = A.filter(a => a.isle === I && (!k || a.kind === k)).length; const b = make('button', 'c3b' + (k === K ? ' on' : ''), (k ? aIcon(k) + ' ' + esc(ASHORT[k] || kName(k)) : 'All') + ' <small>' + n + '</small>'); b.type = 'button'; b.setAttribute('data-kind', k || ''); b.addEventListener('click', () => { kindOnly = k; renderPanel(); }); c2.appendChild(b); });
     c3.appendChild(make('div', 'ch', 'Place')); A.filter(a => a.isle === I && (!K || a.kind === K)).forEach(a => { const b = make('button', 'c3b' + (areaSel === a ? ' on' : ''), '<span class="aic">' + aIcon(a.kind) + '</span>' + esc(a.name)); b.type = 'button'; b.setAttribute('data-area', allAreas().indexOf(a)); b.addEventListener('click', () => { lightArea(a); c3.querySelectorAll('.c3b.on').forEach(q => q.classList.remove('on')); b.classList.add('on'); foot.replaceWith(foot = goBar(a, doName, doIt)); }); c3.appendChild(b); });
+    const ak = el.id + ':'; framed(c1, ak + 'isle'); framed(c2, ak + 'kind:' + I); framed(c3, ak + 'place:' + I + ':' + K);
     cols.appendChild(c1); cols.appendChild(c2); cols.appendChild(c3); el.appendChild(cols);
     let foot = goBar(areaSel && areaSel.isle === I ? areaSel : null, doName, doIt); el.appendChild(foot);
+  }
+  /* A COLUMN IS A FRAME (Tom, 2026-12-03: "there needs to just be like a background card and then like 3 spaces where there's
+     scrollability ... extremely robust"). A column is a card with a head that never moves and a body under it that scrolls by
+     itself. Pulling past the top or the end only moves the body, never the head. Each body keeps where it was scrolled to
+     when the panel is drawn again (the key says which list it is, so a new list starts at the top). */
+  const colAt = {};
+  function framed(col, key) {
+    const head = col.firstElementChild, body = make('div', 'cbody'); col.classList.add('frame'); if (head) head.classList.add('chead');
+    while (col.children.length > 1) body.appendChild(col.children[1]);
+    col.appendChild(body); body.addEventListener('scroll', () => { colAt[key] = body.scrollTop; }, { passive: true });
+    if (colAt[key]) requestAnimationFrame(() => { body.scrollTop = colAt[key]; });
+    return col;
   }
   function renderAreas() {
     const el = $('#tab-areas'); el.innerHTML = '';
@@ -1438,6 +1451,7 @@
         else if (G3[2] === 'placed') { const c = it[2]; c3.appendChild(make('p', 'hint', esc((c.holds ? (c.kind === 'rack' ? 'On its rack' : 'In a ' + kindName(c.kind)) + ' \u00b7 ' + c.need + (c.need === 1 ? ' shake' : ' shakes') : 'Empty') + ' \u00b7 ' + nameOf(c.map)))); c3.appendChild(make('span', 'tag' + (c.found ? ' found' : c.holds ? ' wait' : ''), c.found ? 'Found by ' + esc(c.found) : c.holds ? 'Hidden' : 'Empty')); go('Show on the map \u203a', () => { sel = { thing: c.id }; showSpot(c.map, c.x, c.y); renderCard(); }); }
         else { c3.appendChild(make('p', 'hint', 'Cold until it has firewood and a light.')); go(armed && armed.kind ? 'Now tap the map' : 'Put it on the map ›', pickUp); }
       }
+      framed(c1, 'items:kind'); framed(c2, 'items:' + itemCat); framed(c3, 'items:det:' + itemCat + ':' + itemSel);
       cols.appendChild(c1); cols.appendChild(c2); cols.appendChild(c3); el.appendChild(cols);
     } else if (tab === 'hidden') {
       const el = $('#tab-hidden'); el.innerHTML = '';
@@ -1614,7 +1628,7 @@
           row.addEventListener('click', () => { sel = { who: p.who }; follow = p.who; if (p.seen) { setMode(p.map === 'world' ? 'island' : 'camp'); flyTo(p.px + 8, p.py + 8, closeUp()); } if (sheetOn()) { setSheet(0); resize(); } renderChips(); renderPanel(); renderCard(); });   // the map jumps to them and stays on them until he drags or taps it
           list.appendChild(row);
         });
-        colEl.appendChild(list);
+        colEl.appendChild(list); framed(colEl, 'players:' + ti);
       });
       return;
     }
