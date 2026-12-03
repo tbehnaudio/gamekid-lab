@@ -321,11 +321,12 @@
      and the bar at the foot (the one action) stays at the foot. */
   #panel .tab.colmode:not([hidden]) { display: flex; flex-direction: column; overflow: hidden; }
   #panel .tab.colmode > .thirds, #panel .tab.colmode > .tribes3 { flex: 1; min-height: 0; align-items: stretch; }
-  #panel .tab.colmode .c3, #panel .tab.colmode .tcol { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; min-height: 0; -webkit-overflow-scrolling: touch; scrollbar-width: none; background: #e9e9ee; border-radius: 6px; padding: 0 1px 2px; }
-  #panel .tab.colmode .c3::-webkit-scrollbar, #panel .tab.colmode .tcol::-webkit-scrollbar { display: none; }
-  #panel .tab.colmode .c3 .ch, #panel .tab.colmode .tcol h2 { position: sticky; top: 0; z-index: 1; background: #e9e9ee; padding: 2px 2px 1px; margin: 0 !important; }
-  #panel .tab.colmode .c3det { background: #fff; }
-  #panel .tab.colmode .c3det .ch { background: #fff; }
+  #panel .tab.colmode .frame { display: flex; flex-direction: column; overflow: hidden; min-height: 0; background: #e9e9ee; border-radius: 6px; padding: 0 1px 1px; gap: 0; }
+  #panel .tab.colmode .frame > .chead { flex: none; margin: 0 !important; padding: 2px 3px 1px; background: transparent; }
+  #panel .tab.colmode .frame > .cbody { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; display: flex; flex-direction: column; gap: 1px; }
+  #panel .tab.colmode .frame > .cbody::-webkit-scrollbar { display: none; }
+  #panel .tab.colmode .frame.c3det { background: #fff; border: 1px solid #e3e3e8; } #panel .tab.colmode .frame.c3det > .cbody { gap: 2px; padding: 0 2px 2px; }
+  #panel .tab.colmode .tcol .cbody .list { border-radius: 4px; flex: none; }
   #panel .tab.colmode > .gobar { position: static; flex: none; margin: 1px -1px -4px !important; }
   #panel .tab.colmode .tcol .list { border-radius: 4px; }
   /* tighter again (Tom: "they can go even tighter"): 1 px edges and gaps */
