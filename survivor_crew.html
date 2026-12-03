@@ -46,6 +46,7 @@
   .float button.mini.on { background: var(--blue); color: #fff; }
   .float button.mini.wide { flex-direction: row; gap: 5px; font-size: 12px; padding: 0 9px; min-height: 36px; align-self: center; }
   #roambox { top: 80px; right: 10px; flex-direction: column; gap: 5px; z-index: 2; }
+  #mapwrap.short #roambox { flex-direction: row-reverse; }
   #hostgame { position: fixed; left: 0; top: 0; width: 240px; height: 320px; border: 0; opacity: 0; pointer-events: none; z-index: -1; }   /* the host's own copy of the game: running, never looked at */
   /* the Player side is the host himself (Tom, 2026-12-03): his own body's game takes the game's place */
   #gamewrap { position: relative; }

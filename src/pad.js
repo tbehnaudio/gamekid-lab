@@ -23,7 +23,7 @@
    to your 8-bit game"). A story's page may also say, before this file loads:
        <script>window.GK_CONSOLE = { start: { label: 'BACKPACK', big: true }, gear: 'set', extra: [{ k: 'x', label: 'X', x: 0.2, y: 0.07, s: 0.12 }] };</script>
      start: what the MENU button says (it still sends 'start'; HTML, so a picture is fine); big: true makes it the large main button;
-            tall: its height as a part of its width (a pill is 0.5); cls: a class of the story's own, for its own look;
+            tall: its height as a part of its width (a pill is 0.5); scale: how much bigger big is (1.7); cls: a class of the story's own, for its own look;
             y (upright) and ly (sideways): where its middle sits, as in DEFAULTS.
      gear:  the gear button sends this key through G.input instead of arranging the controls. The story can still open the
             arranging with G.pad.arrange(true), from its own settings.
@@ -68,7 +68,7 @@
   const CON = window.GK_CONSOLE && typeof window.GK_CONSOLE === 'object' ? window.GK_CONSOLE : {};
   const EXTRA = Array.isArray(CON.extra) ? CON.extra.filter(e => e && e.k && !/^(a|b|a2|b2|start|dpad)$/.test(e.k)) : [];
   const PILL = k => k === 'start' || EXTRA.some(e => e.k === k);
-  if (CON.start && CON.start.big) ['portrait', 'landscape'].forEach(m => { DEFAULTS[m].start = Object.assign({}, DEFAULTS[m].start, { s: DEFAULTS[m].start.s * 1.7 }); });
+  if (CON.start && CON.start.big) ['portrait', 'landscape'].forEach(m => { DEFAULTS[m].start = Object.assign({}, DEFAULTS[m].start, { s: DEFAULTS[m].start.s * (CON.start.scale || 1.7) }); });
   if (CON.start && CON.start.y != null) DEFAULTS.portrait.start = Object.assign({}, DEFAULTS.portrait.start, { y: CON.start.y });
   if (CON.start && CON.start.ly != null) DEFAULTS.landscape.start = Object.assign({}, DEFAULTS.landscape.start, { y: CON.start.ly });
   EXTRA.forEach(e => { DEFAULTS.portrait[e.k] = { x: e.x != null ? e.x : 0.2, y: e.y != null ? e.y : 0.07, s: e.s || 0.13 }; DEFAULTS.landscape[e.k] = { p: 'r', x: e.lx != null ? e.lx : 0.3, y: e.ly != null ? e.ly : 0.058, s: e.ls || 0.25 }; });
