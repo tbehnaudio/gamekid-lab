@@ -780,7 +780,11 @@
      then zoom in at the spot to where everybody is"). While a cinematic trip is under way the host's map shows the whole set
      and nothing on it but each tribe's group: a marker while they walk to the boat, a boat in their colour at sea, and where
      they are going. When they are there, the map zooms in on them. A finger on the map ends the board view for that trip. */
-  const tripView = () => crew.tripView === 'board' ? 'board' : 'film';   // set in Settings, before Begin (Tom, 2026-12-03: "Maybe that can be a setting ... when setting up the game")
+  /* THE HOST SEES THE BOARD (Tom, 2026-12-03: "If you're the host and everybody's moving in different directions, you just get the
+     risk view. That's why it's the host view. Only the players have the view of whatever tribe they're from because they only need
+     a view of one thing"; "there shouldn't be a decision ... who the camera follows"). Trips on the host's map are always the board
+     view; the close view of one boat is each player's own screen. (The filmed camera, cineCam, is kept but off.) */
+  const tripView = () => 'board';
   const riskOn = () => tripView() === 'board' && !boardFree && trips.some(g => !g.snap && travelling(g)) && !document.body.classList.contains('menu') && mode === 'island';   // the board view rests: a trip is now filmed (cineCam)
   /* THE TRIP, FILMED (Tom, 2026-12-03: "just try like a little more cinematic with the nice boat design"). While a cinematic trip is
      under way the host's map is a camera on it: it frames every group (walking down, in its boat at sea, stepping out) close
@@ -2060,7 +2064,7 @@
   const dropHost = () => { const h = people.findIndex(p => p.host && !p.roam); if (h >= 0) people.splice(h, 1); };
   const lookAt = (a, b) => Math.abs(b.x - a.x) >= Math.abs(b.y - a.y) ? (b.x >= a.x ? 'right' : 'left') : (b.y >= a.y ? 'down' : 'up');
   function beginOpening() {
-    const L = LANDINGS.find(q => q.id === 'monuriki-east'), la = L && landingAt(L); if (!la) return false;
+    const L = LANDINGS.find(q => q.id === (crew.maroon || 'monuriki-east')) || LANDINGS.find(q => q.id === 'monuriki-east'), la = L && landingAt(L); if (!la) return false;
     let vx = 0, vy = 0; for (let j = -8; j <= 8; j++) for (let i = -8; i <= 8; i++) if (wet(la.x + i, la.y + j)) { vx += i; vy += j; }
     const m = Math.hypot(vx, vy); if (!m) return false; vx /= m; vy /= m;                 // v: out to sea from the beach
     const S = crew.season, cast = people.filter(p => p.cast && !onLeave(p) && !p.real); if (!cast.length) return false;
@@ -2120,7 +2124,7 @@
     o.host.route = null; o.host.then = null; o.host.x = o.gap.x; o.host.y = o.gap.y; o.host.dir = dir4(o.sea[0], o.sea[1]); snap(o.host); }
     o.boats.forEach(b => { moored[b.list[0].cast.tribe] = { x: b.dock.x, y: b.dock.y, dir: b.dir, col: b.col }; });   // the boats wait at the beach as they came in, bow to the sand; they turn round only once everyone is back aboard and they set off (Tom, 2026-12-03)
     const list = o.cast.map(p => ({ p, to: { x: p.x, y: p.y } })), c = [o.centre.x, o.centre.y];
-    const g = { isTrip: true, list, phase: 'there', t: 0, snap: false, home: false, name: 'the marooning', inland: false, landing: 'Monuriki east beach', how: 'beach', from: c, to: c, end: c, who: 'Everyone', many: true, event: null, opening: true };
+    const g = { isTrip: true, list, phase: 'there', t: 0, snap: false, home: false, name: 'the marooning', inland: false, landing: crew.maroon === 'yadua' ? 'Sand Triangle' : 'Monuriki east beach', how: 'beach', from: c, to: c, end: c, who: 'Everyone', many: true, event: null, opening: true };
     g.groups = groupsOf(list); trips = trips.filter(x => !x.opening); trips.push(g);
     renderPanel(); say('Everyone is on the beach. Send them to camp from Tribes: tick the tribes, Move, Camp.');
   }
@@ -2272,11 +2276,11 @@
     el.appendChild(sc);
     /* 3. the games, here too ("adding games should be part of the season tab") */
     if (GMS) { const g = make('div'); renderGames(g, '3. Games'); el.appendChild(g); }
-    /* 4. how a trip shows on his map (Tom, 2026-12-03: "just try like a little more cinematic with the nice boat design"; "Maybe that
-       can be a setting on the game settings ... when setting up the game") */
-    el.appendChild(make('h2', '', '4. Trips on your map'));
-    const tv = make('div', 'card'); tv.appendChild(segOf([['film', 'Filmed up close'], ['board', 'Pieces on a board']], tripView, v => { crew.tripView = v; save(); renderPanel(); }));
-    tv.appendChild(make('p', 'hint', tripView() === 'film' ? 'The map follows the boats, close enough to see who is aboard.' : 'The whole journey, each tribe a piece in its colour (like Risk).')); el.appendChild(tv);
+    /* 4. where the season begins (Tom, 2026-12-03: the marooning beach picked in the setup, Monuriki the default: DESIGN.md, "Where a
+       season begins") */
+    el.appendChild(make('h2', '', '4. The marooning'));
+    const mb = make('div', 'card'); mb.appendChild(segOf([['monuriki-east', 'Monuriki sand point'], ['yadua', 'Yadua sand triangle']], () => crew.maroon || 'monuriki-east', v => { crew.maroon = v; save(); renderPanel(); }));
+    mb.appendChild(make('p', 'hint', 'The beach the boats bring everyone to on Day 1.')); el.appendChild(mb);
     el.appendChild(make('p', 'hint', 'The cast and the tribes are on the Players tab.'));
     const go = make('button', 'btn', 'Begin the season'); go.type = 'button'; go.id = 'begin'; go.style.cssText = 'margin-top:18px;width:100%;min-height:52px;font-size:17px'; go.addEventListener('click', begin); el.appendChild(go);
     resetButton(el);
