@@ -348,7 +348,7 @@
     let any = false; crew.things.forEach(c => { if (c.kind !== 'rack' || !c.held || c.held === 'THE FIRE') return; const seen = Math.max(lastAlive[c.held] || 0, c.since || 0); if (Date.now() - seen > GRACE) { say(cap(typeName(c.holds)) + ' went home: ' + c.held + ' left the game.'); c.held = null; any = true; } });
     if (any) { save(); renderCard(); renderPanel(); }
   }
-  let giveTo = null;                                            // sending an item to one player: it goes into their backpack (Tom, 2026-12-02: "only sending items to a player via their pack")
+  let giveTo = null, giveFor = false;                                            // sending an item to one player: it goes into their backpack (Tom, 2026-12-02: "only sending items to a player via their pack")
   let snapMove = false, areaSort = 'island', areaSel = null;   // the host's tools (Tom, 2026-12-02): Run is functions, with the timeline as its second view
   let gath = null, pickPlace = 0, lastCast = '', rec = null, clip = null, said = [];
   const hostCmd = d => { if (chan) chan.postMessage(Object.assign({ t: 'host' }, d)); };
@@ -1116,7 +1116,7 @@
     if (layers.people) {                                        // a person first: they stand on top of everything
       const wx = (sx - view.x) / view.s, wy = (sy - view.y) / view.s;
       const p = people.find(q => q.seen && inMode(q.map) && wx >= q.px - 2 && wx < q.px + 18 && wy >= q.py - 4 && wy < q.py + 18);
-      if (p) { sel = { who: p.who }; setTab('cast'); renderCard(); return; }
+      if (p) { if (p.cast) return openCardIn(p); sel = { who: p.who }; setTab('cast'); renderCard(); return; }   // a castaway: their card in their tribe's column, the only player card
     }
     if (r) {
       /* EASIER TO TAP (Tom, 2026-12-02: "things need to be easier to grab and remove one by one even when faded out"): a tap a little
@@ -1469,7 +1469,8 @@
     if (p.real && chan) chan.postMessage({ t: 'give', item: id, name });
     save(); say(name + ' put in ' + who + '\u2019s backpack.'); renderPanel(); renderCard();
   }
-  const packOf = p => { const bag = (crew.season.packs || {})[p.cast.id] || {}; return HOLDS.filter(q => q[0] && bag[q[0]]).map(q => q[1] + ' \u00d7' + bag[q[0]]); };
+  const itemName = id => { for (const [, list] of CATS) { const q = list.find(e => e[0] === id); if (q) return q[1]; } const q = KINDS.concat(CAMP).find(e => e[0] === id); return q ? q[1] : id; };
+  const packOf = p => { const bag = (crew.season.packs || {})[p.cast.id] || {}; return Object.keys(bag).filter(k => bag[k]).map(k => itemName(k) + ' \u00d7' + bag[k]); };   // anything at all, whole (Tom, 2026-12-03)
 
   /* AREAS: THIRDS (Tom, 2026-12-03, from three test layouts: "C, for sure ... this is like turning one card into three cards.
      And I want the margins to be even tighter ... we're a data heavy game"). Island | Type | Place side by side, each
@@ -1579,7 +1580,7 @@
         });
         colEl.appendChild(list);
       }
-      framed(colEl, (open ? 'card:' : scoreOpen === ti ? 'score:' : 'players:') + ti, { acts: (open ? [['‹', () => { delete cardIn[ti]; follow = null; renderPanel(); }, false, 'cardback' + ti]] : []).concat([['✉', () => { mailOpen = mailOpen === ti ? null : ti; renderPanel(); }, mailOpen === ti, 'mailbtn' + ti]]) });
+      framed(colEl, (open ? 'card:' : scoreOpen === ti ? 'score:' : 'players:') + ti, { acts: [['✉', () => { mailOpen = mailOpen === ti ? null : ti; renderPanel(); }, mailOpen === ti, 'mailbtn' + ti]] });
     });
     const who = ticked();                                          // the bar at the foot: what is ticked, and Move
     if (who.length) { const bar = make('div', 'gobar movebar'); bar.appendChild(make('span', 'gn', '<b>' + esc(tribeLabel(who)) + '</b> <small>' + who.length + '</small>'));
@@ -1588,24 +1589,29 @@
   }
   /* THE PLAYER'S CARD, IN THEIR TRIBE'S COLUMN (Tom, 2026-12-03: "instead of opening a whole new card for them, we stay in their
      column and it just opens that column to the player's card. So it would be a smaller card, but we have the detail here") */
+  function openCardIn(p) {                                        // a castaway's card, from anywhere: Tribes, their column, the map flies to them
+    const ti = p.cast.tribe; cardIn[ti] = p.who; if (scoreOpen === ti) scoreOpen = null; moveSheet = false; sel = null; renderCard();
+    if (admin) openMenu(false); tab = 'cast'; follow = p.who; if (p.seen) flyTo(p.px + 8, p.py + 8, Math.max(view.s, closeUp()));
+    setSheet(1); renderChips(); renderPanel(); paintTools(); resize();
+  }
+  let msgOpen = null;                                              // the player whose Message box is open on their card
   function playerIn(colEl, p, ti) {
-    const c = p.cast, box = make('div', 'pcard'), r = make('div', 'row'); r.style.gap = '6px'; const f = face(p); f.style.cssText = 'width:36px;height:36px;image-rendering:pixelated;flex:none'; r.appendChild(f);
-    r.appendChild(make('div', 'grow', '<b>' + esc(p.who) + '</b><div class="s">' + esc(c.real || 'No real name yet') + (c.discord ? ' · @' + esc(c.discord) : '') + '</div>')); box.appendChild(r);
-    const z = p.seen ? G.islandZone(p.x, p.y) : '';
-    box.appendChild(make('p', 'hint', esc(p.seen ? 'At ' + title(String(z).replace(/^[A-Z]+: /, '')) + (z.indexOf(': ') > 0 ? ', ' + title(z.split(': ')[0]) : '') : 'Not in the game yet') + (p.real ? (live() ? ' · live' : '') : ' · walks by itself (pretend)')));
-    box.appendChild(make('p', 'hint', esc(p.has && p.has.length ? 'Holds ' + p.has.join(', ') : 'Holds nothing') + ' · backpack: ' + esc(packOf(p).join(', ') || 'nothing from you')));
-    if (p.belly != null) box.appendChild(bellyBar(p));
-    if (onLeave(p)) box.appendChild(make('p', '', '<span class="tag wait">On leave</span> Not counted, not brought to gatherings.'));
-    box.appendChild(writeLine('dm' + ti, 'Message ' + p.who, t => { logTalk('dm', p.who, t); renderPanel(); }));
-    (crew.season.talk || []).filter(e => e.to === p.who && (e.kind === 'dm' || e.kind === 'conf')).slice(0, 3).forEach(e => box.appendChild(talkRow(e)));
-    const acts = make('div', 'acts'), act = (label, fn, id) => { const b = make('button', 'btn quiet small', label); b.type = 'button'; if (id) b.id = id; b.addEventListener('click', fn); acts.appendChild(b); };
+    /* LEAN (Tom, 2026-12-03: "The player cards have too much text on them"; "I like their body. I like their name"; "An X right next
+       to the name"; "maybe message can be a button just like the others"): their body and name, an X, and four buttons. */
+    const box = make('div', 'pcard'), r = make('div', 'pchead'), f = face(p); f.className = 'pbody'; r.appendChild(f);
+    r.appendChild(make('b', 'grow', esc(p.who) + (onLeave(p) ? ' <span class="tag wait">Leave</span>' : '')));
+    const x = make('button', 'px', '\u2715'); x.type = 'button'; x.id = 'cardx' + ti; x.setAttribute('aria-label', 'Close'); x.addEventListener('click', () => { delete cardIn[ti]; msgOpen = null; follow = null; renderPanel(); }); r.appendChild(x); box.appendChild(r);
+    const acts = make('div', 'acts'), act = (label, fn, id, on) => { const b = make('button', 'btn quiet small' + (on ? ' on' : ''), label); b.type = 'button'; if (id) b.id = id; b.addEventListener('click', fn); acts.appendChild(b); };
+    act('💬 Message', () => { msgOpen = msgOpen === p.who ? null : p.who; renderPanel(); }, 'pmsg', msgOpen === p.who);
     act('⛵ Move', () => { movePick.clear(); pickPeople.clear(); pickPeople.add(p.who); moveSheet = true; renderPanel(); }, 'pmove');
     act('🎁 Item', () => { giveTo = p.who; tab = 'place'; paintTools(); renderPanel(); }, 'pitem');
     act('📞 Call', () => { logTalk('call', p.who, ''); }, 'pcall');
-    act('🎤 Confessional', () => { logTalk('conf', p.who, ''); }, 'pconf');
-    act(onLeave(p) ? '✅ Back' : '🛌 Leave', () => setLeave(p, !onLeave(p)));
-    box.appendChild(acts); colEl.appendChild(box);
+    box.appendChild(acts);
+    if (msgOpen === p.who) { box.appendChild(writeLine('dm' + ti, 'Message ' + p.who, t => { logTalk('dm', p.who, t); renderPanel(); }));
+      (crew.season.talk || []).filter(e => e.to === p.who && e.kind === 'dm').slice(0, 3).forEach(e => box.appendChild(talkRow(e))); }
+    colEl.appendChild(box);
   }
+
   function renderPanel() {
     if (!G) return;
     if (!nest) fitTabs();
@@ -1620,7 +1626,7 @@
       const pickUp = () => { if (!pick.kind) pick.kind = 'bush'; arm({ kind: pick.kind }); if (sheetOn()) { setSheet(0); resize(); } renderPanel(); };
       const tile = (pic, name, on, fn) => { const b = make('button', 'cat' + (on ? ' on' : '')); b.type = 'button'; b.appendChild(pic); b.appendChild(make('span', '', name)); b.addEventListener('click', fn); return b; };
       if (giveTo && !person(giveTo)) giveTo = null;
-      if (giveTo) { const c = make('div', 'card'); c.style.background = 'var(--blue-soft)'; c.appendChild(make('div', 't', 'Into ' + esc(giveTo) + '\u2019s backpack')); c.appendChild(make('p', 'hint', 'Tap an item below. It goes straight into their backpack.')); const x = make('button', 'btn quiet small', 'Cancel'); x.type = 'button'; x.id = 'givecancel'; x.addEventListener('click', () => { giveTo = null; renderPanel(); }); c.appendChild(x); el.appendChild(c); }
+      if (giveTo) { const c = make('div', 'card'); c.style.background = 'var(--blue-soft)'; c.appendChild(make('div', 't', 'Into ' + esc(giveTo) + '\u2019s backpack')); c.appendChild(make('p', 'hint', 'Tap any item: it goes straight into their backpack.')); { const got = packOf(person(giveTo)); const b2 = make('p', 'packnow', '🎒 ' + (got.length ? esc(got.join(', ')) : 'Empty so far')); b2.id = 'packnow'; c.appendChild(b2); } const x = make('button', 'btn quiet small', 'Cancel'); x.type = 'button'; x.id = 'givecancel'; x.addEventListener('click', () => { giveTo = null; renderPanel(); }); c.appendChild(x); el.appendChild(c); }
       /* ITEMS AS THIRDS (Tom, 2026-12-03: "Let's apply that third system to the ... items tab as well"; before: "you have to
          scroll through the whole catalog of items until you get to the details"). What kind | Item | Details, side by side.
          Tap a kind, tap an item: its details are right there, and one button puts it on the map (or in a backpack). */
@@ -1632,14 +1638,20 @@
       c1.appendChild(make('div', 'ch', 'Kind')); groups.forEach(([cat, list]) => { const b = make('button', 'c3b' + (cat === itemCat ? ' on' : ''), esc(cat.replace('Food, ready to eat', 'Ready to eat')) + ' <small>' + list.length + '</small>'); b.type = 'button'; b.setAttribute('data-icat', cat); b.addEventListener('click', () => { itemCat = cat; itemSel = null; renderPanel(); }); c1.appendChild(b); });
       const picOf = (id, k, c) => k === 'placed' ? thumb(c.kind, c.holds && c.holds.type, tileOf(c.map, c.x, c.y) === 's' ? 's' : 'g') : k === 'spot' ? thumb(id, null, id === 'mound' || id === 'log' ? 's' : 'g') : k === 'camp' ? thumb(id + '_lit2', null, 's') : icon(id);
       c2.appendChild(make('div', 'ch', 'Item')); G3[1].forEach(([id, name, thing]) => { const b = make('button', 'c3b' + (itemSel === id ? ' on' : '')); b.type = 'button'; b.setAttribute('data-item', id); b.appendChild(picOf(id, G3[2], thing)); b.appendChild(make('span', '', esc(name)));
-        b.addEventListener('click', () => { if (giveTo && G3[2] === 'item') return give(giveTo, id, name); itemSel = id; if (G3[2] === 'placed') { sel = { thing: id }; showSpot(thing.map, thing.x, thing.y); renderCard(); renderPanel(); return; } if (G3[2] === 'item') { setHold(pick, id); pick.smart = itemCat === 'Gear'; } else { pick.kind = id; setHold(pick, ''); } renderPanel(); }); c2.appendChild(b); });
+        b.addEventListener('click', () => { if (giveTo && G3[2] !== 'placed') { itemSel = id; return give(giveTo, id, name); } giveFor = false; itemSel = id; if (G3[2] === 'placed') { sel = { thing: id }; showSpot(thing.map, thing.x, thing.y); renderCard(); renderPanel(); return; } if (G3[2] === 'item') { setHold(pick, id); pick.smart = itemCat === 'Gear'; } else { pick.kind = id; setHold(pick, ''); } renderPanel(); }); c2.appendChild(b); });
       c3.appendChild(make('div', 'ch', 'Details'));
       const it = itemSel && G3[1].find(q => q[0] === itemSel);
       if (!it) c3.appendChild(make('p', 'hint', giveTo ? 'Tap an item: it goes into ' + esc(giveTo) + '’s backpack.' : G3[2] === 'placed' ? (placed.length ? 'Tap one: the map goes to it and its card opens.' : 'Nothing placed yet.') : 'Tap an item to see it here and put it on the map. Players find a hidden thing by shaking it the number of times you set.'));
       else {
         const hd = make('div', 'dhead'); hd.appendChild(picOf(it[0], G3[2], it[2])); hd.appendChild(make('b', '', esc(it[1]))); c3.appendChild(hd);
         const go = (label, fn) => { const b = make('button', 'btn small', label); b.type = 'button'; b.id = 'itemgo'; b.addEventListener('click', fn); c3.appendChild(b); };
-        if (G3[2] === 'item' && giveTo) go('Into ' + esc(giveTo) + '’s backpack ›', () => give(giveTo, it[0], it[1]));
+        if (giveTo && G3[2] !== 'placed') { const n = ((crew.season.packs || {})[person(giveTo).cast.id] || {})[it[0]] || 0; c3.appendChild(make('p', 'hint', n ? 'In ' + esc(giveTo) + '’s backpack: ' + n + '.' : '')); go('Into ' + esc(giveTo) + '’s backpack ›', () => give(giveTo, it[0], it[1])); }
+        else if (giveFor && G3[2] !== 'placed') {             // PUT IN A BACKPACK, from the item (Tom, 2026-12-03: "a bit of a back and forth feedback loop between some of these tabs"): which player
+          c3.appendChild(make('p', 'hint', 'Whose backpack?'));
+          crew.season.tribes.forEach((tr, ti) => { c3.appendChild(make('div', 'sub', '<i class="dot" style="background:' + G.PAL[tr.color] + '"></i>' + esc(tr.name)));
+            people.filter(q => q.cast && q.cast.tribe === ti).forEach(q => { const b = make('button', 'c3b', esc(q.who)); b.type = 'button'; b.setAttribute('data-giveto', q.who); b.addEventListener('click', () => { give(q.who, it[0], it[1]); giveFor = false; renderPanel(); }); c3.appendChild(b); }); });
+          const x = make('button', 'btn small quiet', 'Cancel'); x.type = 'button'; x.addEventListener('click', () => { giveFor = false; renderPanel(); }); c3.appendChild(x);
+        }
         else if (G3[2] === 'item') {
           const ks = make('select'); ks.id = 'hidein'; KINDS.forEach(([k, n]) => { const o = make('option'); o.value = k; o.textContent = 'In a ' + n.toLowerCase(); ks.appendChild(o); }); if (!KINDS.some(k => k[0] === pick.kind)) pick.kind = 'bush'; ks.value = pick.kind; ks.addEventListener('change', () => { pick.kind = ks.value; if (armed) arm({ kind: pick.kind }); });
           const f = make('label', 'field'); f.appendChild(make('span', '', 'Hide it')); f.appendChild(ks); c3.appendChild(f);
@@ -1650,6 +1662,7 @@
         else if (G3[2] === 'placed') { const c = it[2]; c3.appendChild(make('p', 'hint', esc((c.holds ? (c.kind === 'rack' ? 'On its rack' : 'In a ' + kindName(c.kind)) + ' \u00b7 ' + c.need + (c.need === 1 ? ' shake' : ' shakes') : 'Empty') + ' \u00b7 ' + nameOf(c.map)))); c3.appendChild(make('span', 'tag' + (c.found ? ' found' : c.holds ? ' wait' : ''), c.found ? 'Found by ' + esc(c.found) : c.holds ? 'Hidden' : 'Empty')); go('Show on the map \u203a', () => { sel = { thing: c.id }; showSpot(c.map, c.x, c.y); renderCard(); }); }
         else { c3.appendChild(make('p', 'hint', 'Cold until it has firewood and a light.')); go(armed && armed.kind ? 'Now tap the map' : 'Put it on the map ›', pickUp); }
       }
+      if (it && !giveTo && !giveFor && G3[2] !== 'placed' && crew.season.begun) { const b = make('button', 'btn small quiet', '🎒 Into a backpack ›'); b.type = 'button'; b.id = 'intopack'; b.addEventListener('click', () => { giveFor = true; renderPanel(); }); c3.appendChild(b); }
       framed(c1, 'items:kind'); framed(c2, 'items:' + itemCat); framed(c3, 'items:det:' + itemCat + ':' + itemSel);
       cols.appendChild(c1); cols.appendChild(c2); cols.appendChild(c3); el.appendChild(cols);
     } else if (tab === 'hidden') {
@@ -1874,7 +1887,10 @@
       const list = make('div', 'list ledger');
       S.cast.filter(c => c.tribe === ti).forEach(c => {
         const row = make('div', 'item'), f = faceOf(c, tr); row.appendChild(f);
-        if (S.begun) { row.appendChild(make('div', 'grow', '<div class="t">' + esc(c.name) + '</div><div class="s">' + esc(c.real || 'No real name yet') + (c.discord ? ' · ' + esc(c.discord) : '') + '</div>')); list.appendChild(row); return; }
+        if (S.begun) { row.appendChild(make('div', 'grow', '<div class="t">' + esc(c.name) + '</div><div class="s">' + esc(c.real || 'No real name yet') + (c.discord ? ' · ' + esc(c.discord) : '') + '</div>'));
+          /* LEAVE IS IN SETTINGS (Tom, 2026-12-03: "Dropping players or putting them on leave and all that. Should be done in settings for the game") */
+          const p = people.find(q => q.cast === c), lv = make('button', 'btn small' + (onLeave(p) ? ' warn' : ' quiet'), onLeave(p) ? 'On leave' : 'Leave'); lv.type = 'button'; lv.setAttribute('data-leave', c.name); lv.title = onLeave(p) ? 'Tap: back from leave' : 'Put on leave'; lv.addEventListener('click', () => { if (p) setLeave(p, !onLeave(p)); }); if (p) row.appendChild(lv);
+          list.appendChild(row); return; }
         f.title = 'Tap to change the look'; f.style.cursor = 'pointer'; f.addEventListener('click', () => { SEA.nextLook(c); quiet(); renderPanel(); });
         const mid = make('div', 'grow'); mid.appendChild(typed(c.name, 'Player name', v => { c.name = v.toUpperCase().slice(0, 10); }, 'pname'));
         const two = make('div', 'row'); two.style.gap = '6px'; two.appendChild(typed(c.real, 'Real name', v => { c.real = v; })); two.appendChild(typed(c.discord, 'Discord', v => { c.discord = v; })); mid.appendChild(two); row.appendChild(mid);
@@ -2076,26 +2092,7 @@
       bt.addEventListener('click', () => { const at = sel.place; sel = null; renderCard(); pickPlace = { name: 'the spot you picked', at: { x: at[0], y: at[1] } }; tab = 'cast'; if (ticked().length) moveSheet = true; else say('Tick who goes, then Move.'); if (sheetOn()) setSheet(1); renderPanel(); resize(); }); card.appendChild(bt);
       return;
     }
-    if (sel.who && person(sel.who) && person(sel.who).cast && !sel.mat) {   // a cast member: who the avatar really is
-      const p = person(sel.who), c = p.cast, r = make('div', 'row'); r.style.gap = '10px'; const f = face(p); f.style.cssText = 'width:48px;height:48px;image-rendering:pixelated;flex:none'; r.appendChild(f);
-      r.appendChild(make('div', 'grow', '<h3 style="margin:0">' + esc(p.who) + '</h3><div>' + esc(c.real || 'No real name yet') + (c.discord ? ' \u00b7 @' + esc(c.discord) : '') + '</div>')); card.appendChild(r);
-      const t = make('p', ''); t.appendChild(dot(p.tribe.color)); t.appendChild(document.createTextNode(' ' + p.tribe.name + ' tribe \u00b7 ' + (p.has && p.has.length ? 'holds ' + p.has.join(', ') : 'holds nothing') + (p.real ? ' \u00b7 the player on this device' : ''))); card.appendChild(t);
-      /* THE PLAYER CARD (Tom, 2026-12-02): "see their data and have an option to send them something or call them". The card is
-         the person; Talk is the saying: Message and Call hand over to Talk with this player chosen, Bring to Run. */
-      card.appendChild(make('p', 'hint', esc((p.seen ? 'At ' + title(String(G.islandZone(p.x, p.y)).replace(/^[A-Z]+: /, '')) + (G.islandZone(p.x, p.y).indexOf(': ') > 0 ? ', ' + title(G.islandZone(p.x, p.y).split(': ')[0]) : '') : 'Not in the game yet') + (p.real ? (p.pack === false ? ' \u00b7 backpack set down' : '') + (live() ? ' \u00b7 live' : '') : ' \u00b7 walks by itself (pretend)'))));
-      if (p.belly != null) card.appendChild(bellyBar(p));
-      if (onLeave(p)) card.appendChild(make('p', '', '<span class="tag wait">On leave</span> Does not count toward a head count, is not brought to gatherings, and cannot vote or be voted out.'));
-      const acts = make('div', 'acts'), act = (label, fn, id) => { const b = make('button', 'btn quiet small', label); b.type = 'button'; if (id) b.id = id; b.addEventListener('click', fn); acts.appendChild(b); };
-      const toTool = t => { follow = p.who; sel = null; tab = t; if (admin) openMenu(false); setSheet(1); renderPanel(); renderCard(); paintTools(); resize(); };   // the card steps aside so the tool can be seen   // the tool opens, always (Tom, 2026-12-03: Send an item and Call went to their tool "but nothing happens")
-      /* no Follow button: tapping a player already follows them (Tom: "I don't really see a point in the follow pin button") */
-      act('\uD83D\uDC65 Open in Tribes', () => { cardIn[p.cast.tribe] = p.who; scoreOpen = null; toTool('cast'); }, 'cardtribes');   // the card, its Message box and Move, is in the tribe's column now
-      act('\u26F5 Move', () => { movePick.clear(); pickPeople.clear(); pickPeople.add(p.who); moveSheet = true; toTool('cast'); });
-      act('\uD83C\uDF81 Send an item', () => { giveTo = p.who; toTool('place'); });
-      act(onLeave(p) ? '\u2705 Back from leave' : '\uD83D\uDECC Put on leave', () => setLeave(p, !onLeave(p)));
-      card.appendChild(acts);
-      { const got = packOf(p); card.insertBefore(make('p', 'hint', 'Sent to their backpack by the host: ' + (got.length ? esc(got.join(', ')) : 'nothing yet')), acts); }
-      return;
-    }
+    if (sel.who && person(sel.who) && person(sel.who).cast && !sel.mat && !sel.pack) { const p = person(sel.who); sel = null; card.hidden = true; return openCardIn(p); }   // ONE PLAYER CARD (Tom, 2026-12-03: "I don't want a redundant card"): it is the one in their tribe's column
     if (sel.ground) {                                            // a thing a player left lying
       const [gx, gy, item, who] = sel.ground;
       card.appendChild(make('h3', '', esc(cap(typeName({ type: item }))) + ' on the ground'));
