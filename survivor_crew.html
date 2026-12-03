@@ -77,13 +77,13 @@
   #search .sbar input { flex: 1; min-width: 0; border: 0; background: none; color: #fff; font-size: 16px; outline: none; padding: 0; height: 26px; }
   #search .sbar .grow { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   #search .sbar .sx { border: 0; background: none; box-shadow: none; color: #c7c7cc; min-height: 26px; padding: 0 2px 0 8px; font-size: 15px; }
-  #search .sdrop { margin-top: 6px; background: var(--card); border-radius: 12px; box-shadow: 0 4px 16px rgba(0, 0, 0, .35); max-height: 52vh; overflow: auto; padding: 8px 0 4px; }
-  #search .srow { display: flex; gap: 6px; overflow-x: auto; padding: 0 8px 8px; scrollbar-width: none; }
+  #search .sdrop { margin-top: 5px; background: var(--card); border-radius: 10px; box-shadow: 0 4px 14px rgba(0, 0, 0, .3); max-height: 34vh; overflow: auto; padding: 6px 0 2px; width: min(100%, 280px); }   /* small (Tom: "a much smaller card") */
+  #search .srow { display: flex; gap: 5px; overflow-x: auto; padding: 0 6px 6px; scrollbar-width: none; }
   #search .srow::-webkit-scrollbar { display: none; }
-  #search .srow button { flex: none; min-height: 30px; padding: 0 10px; border-radius: 15px; font-size: 13px; box-shadow: none; background: #eceef2; color: #1c1c1e; white-space: nowrap; }
+  #search .srow button { flex: none; min-height: 26px; padding: 0 9px; border-radius: 13px; font-size: 12px; box-shadow: none; background: #eceef2; color: #1c1c1e; white-space: nowrap; }
   #search .srow button.on { background: var(--blue); color: #fff; }
-  #search .sres { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; border-top: 1px solid var(--line); background: none; box-shadow: none; border-radius: 0; min-height: 40px; padding: 0 12px; font-size: 14px; text-align: left; color: #1c1c1e; }
-  #search .sres small { color: #8e8e93; margin-left: auto; font-size: 12px; }
+  #search .sres { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; border-top: 1px solid var(--line); background: none; box-shadow: none; border-radius: 0; min-height: 32px; padding: 0 10px; font-size: 13px; text-align: left; color: #1c1c1e; }
+  #search .sres small { color: #8e8e93; margin-left: auto; font-size: 11px; }
   #search .snone { padding: 10px 12px; color: #8e8e93; font-size: 13px; border-top: 1px solid var(--line); }
   #zoom { right: 10px; bottom: 14px; flex-direction: column; gap: 0; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 4px rgba(0, 0, 0, .28); }
   #zoom button { box-shadow: none; border-radius: 0; width: 44px; height: 44px; padding: 0; font-size: 22px; border-bottom: 1px solid var(--line); }
