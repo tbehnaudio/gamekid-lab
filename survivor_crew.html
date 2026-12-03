@@ -299,6 +299,22 @@
   body:not(.menu) #panel .card { padding: 5px 6px; } body:not(.menu) #panel h2 { margin: 6px 2px 2px; }
   .c3det .inside .row { flex-wrap: wrap; gap: 2px 6px; margin-top: 3px !important; } .c3det .inside .row > .grow { width: 100%; flex: none; font-size: 10.5px; font-weight: 600; color: var(--soft); }
   .c3det select, .c3det input[type=text] { font-size: 12.5px; min-height: 30px !important; padding: 3px 6px !important; width: 100%; } .c3det .step button { min-width: 30px; min-height: 28px; }
+  /* TIGHTEST (Tom, 2026-12-03: "I really want these margins tightened up even more ... The size of the buttons are kind of
+     good. Let's not even change those. Let's just tighten those margins up"). Only the space between and around things
+     shrinks: 2 px panel edges, 2 px gaps, headers hugging what they head. Buttons and rows keep their size. Not Settings. */
+  @media (max-width: 760px), (max-height: 520px) { body:not(.menu) #grip { height: 4px; } }
+  body:not(.menu) #phead { padding: 0 4px 1px 8px; } body:not(.menu) #pshut { height: 24px; }
+  body:not(.menu) #panel .tab, body:not(.menu) #tab-areas { padding: 2px 2px 6px; }
+  body:not(.menu) #tab-areas .gobar, body:not(.menu) #panel .gobar { margin: 2px -2px -6px; padding: 3px 4px calc(3px + env(safe-area-inset-bottom)); }
+  body:not(.menu) #panel h2 { margin: 3px 2px 1px; } body:not(.menu) #panel h2:first-child { margin-top: 0; }
+  body:not(.menu) #panel .ch, body:not(.menu) #panel .c3 .ch { margin: 0 0 0 2px; }
+  body:not(.menu) #panel .thirds, body:not(.menu) #panel .boat3, body:not(.menu) #panel .tribes3, body:not(.menu) #panel .two, body:not(.menu) #panel .scoregrid { gap: 2px; }
+  body:not(.menu) #panel .c3 { gap: 1px; } body:not(.menu) #panel .seg { gap: 2px; } body:not(.menu) #panel .boat3 .seg { gap: 1px; }
+  body:not(.menu) #panel .card { padding: 3px 4px; } body:not(.menu) #panel .c3det { padding: 2px 3px 3px; gap: 1px; }
+  body:not(.menu) #panel .field { margin-top: 2px; } body:not(.menu) #panel .field > span { margin: 0 1px 1px; }
+  body:not(.menu) #panel .hint { margin: 1px 2px 0; } body:not(.menu) #panel .quick.tight { margin: 1px 0 2px; gap: 2px; }
+  body:not(.menu) #panel .catalog { gap: 2px; } body:not(.menu) #panel .scol { padding: 4px 5px; } body:not(.menu) #panel .srow { padding: 2px 0; }
+  body:not(.menu) #panel .seg.two { padding: 1px; } body:not(.menu) #panel .c3det .btn { margin-top: 2px; }
 </style>
 </head>
 <body>
