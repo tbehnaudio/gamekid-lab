@@ -632,6 +632,9 @@
      that you're holding shows up on the right side, the right corner"; "Your backpack could be in upper right too. Pack in
      the most right slot ... as things come in, they slot next to it to the left"). The wedge sits small in the top left
      corner. The backpack and what you are holding (a tribe tool from its rack, or one the host gave) show top right. */
+  /* the toast sits below the corners (Tom, 2026-12-03: the food bar "looks like ... is in front of something": a message at the top
+     covered it). Survivor's own place for the toast box; one set in the Menu Editor still wins. */
+  { const D = G.DRAWN = G.DRAWN || {}, k = 'story/survivor/ui/toast'; if (!D[k]) D[k] = '-,17,-,-'; }
   const WEDGE = [8, 7, 6, 5, 4, 3];                               // the height of each cell, left to right
   G.overlays.push(function drawBelly() {
     if (G.state.scene !== 'world' || !G.S || G.dlg || !G.cam) return;
@@ -1087,14 +1090,15 @@
   }
   /* A2, MAGNET (Tom, 2026-12-02: "A2 to be tap out stretch and an item will magnet to your hand"). The nearest thing lying within
      MAGNET tiles (in front first) flies into your hands. Idols, notes and advantages go straight into the pack, as before. */
-  const MAGNET = 2;
+  const MAGNET = 1.5;                                             // Tom, 2026-12-03: 2 "might be just a little bit too far". 1.5 reaches the tiles touching you, corners too, not two away
+  const inReach = (dx, dy) => (dx || dy) && Math.hypot(dx, dy) <= MAGNET;
   let flying = null;                                             // { item, from: [x, y], t0, n } while a thing flies to the hands
   function grabNear() {
     const f = F(), P = G.player, d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[P.dir];
     if (f.hand) return false;
     let best = null;
-    for (let dy = -MAGNET; dy <= MAGNET; dy++) for (let dx = -MAGNET; dx <= MAGNET; dx++) {
-      if (!dx && !dy) continue; const x = P.tx + dx, y = P.ty + dy, l = lyingAt(G.mapId, x, y); if (!l || !WORD[l.item]) continue;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+      if (!inReach(dx, dy)) continue; const x = P.tx + dx, y = P.ty + dy, l = lyingAt(G.mapId, x, y); if (!l || !WORD[l.item]) continue;
       const score = Math.max(Math.abs(dx), Math.abs(dy)) * 10 - (dx * d[0] + dy * d[1]) * 3;      // near first, then in front
       if (!best || score < best.score) best = { x, y, item: l.item, score };
     }
@@ -1166,7 +1170,7 @@
   function handLine() {
     if (!G.player || G.busy || G.dlg || packView || fishing || G.state.scene !== 'world') return '';
     const id = hand(), q = front();
-    if (!id) { const l = lyingAt(G.mapId, q.x, q.y); if (l && WORD[l.item]) return '{A} BAG IT  {A2} HOLD IT'; let near = null; for (let dy = -MAGNET; dy <= MAGNET && !near; dy++) for (let dx = -MAGNET; dx <= MAGNET && !near; dx++) { const m = (dx || dy) && lyingAt(G.mapId, G.player.tx + dx, G.player.ty + dy); if (m && WORD[m.item]) near = m.item; } return near ? '{A2} GRAB ' + WORD[near] : ''; }
+    if (!id) { const l = lyingAt(G.mapId, q.x, q.y); if (l && WORD[l.item]) return '{A} BAG IT  {A2} HOLD IT'; let near = null; for (let dy = -2; dy <= 2 && !near; dy++) for (let dx = -2; dx <= 2 && !near; dx++) { const m = inReach(dx, dy) && lyingAt(G.mapId, G.player.tx + dx, G.player.ty + dy); if (m && WORD[m.item]) near = m.item; } return near ? '{A2} GRAB ' + WORD[near] : ''; }
     const lvl = eatLevel(id), solid = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y);
     let a = '';
     if (id === 'coconut' && rockAhead(q)) a = 'CRACK'; else if (fireAhead(q)) a = id === 'wood' ? 'FIRE' : lvl != null ? 'COOK' : 'FIRE';

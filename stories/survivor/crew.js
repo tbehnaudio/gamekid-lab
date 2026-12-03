@@ -1116,7 +1116,7 @@
     if (layers.people) {                                        // a person first: they stand on top of everything
       const wx = (sx - view.x) / view.s, wy = (sy - view.y) / view.s;
       const p = people.find(q => q.seen && inMode(q.map) && wx >= q.px - 2 && wx < q.px + 18 && wy >= q.py - 4 && wy < q.py + 18);
-      if (p) { sel = { who: p.who }; setTab('cast'); renderCard(); return; }
+      if (p) { if (p.cast) return openCardIn(p); sel = { who: p.who }; setTab('cast'); renderCard(); return; }   // a castaway: their card in their tribe's column, the only player card
     }
     if (r) {
       /* EASIER TO TAP (Tom, 2026-12-02: "things need to be easier to grab and remove one by one even when faded out"): a tap a little
@@ -1589,6 +1589,11 @@
   }
   /* THE PLAYER'S CARD, IN THEIR TRIBE'S COLUMN (Tom, 2026-12-03: "instead of opening a whole new card for them, we stay in their
      column and it just opens that column to the player's card. So it would be a smaller card, but we have the detail here") */
+  function openCardIn(p) {                                        // a castaway's card, from anywhere: Tribes, their column, the map flies to them
+    const ti = p.cast.tribe; cardIn[ti] = p.who; if (scoreOpen === ti) scoreOpen = null; moveSheet = false; sel = null; renderCard();
+    if (admin) openMenu(false); tab = 'cast'; follow = p.who; if (p.seen) flyTo(p.px + 8, p.py + 8, Math.max(view.s, closeUp()));
+    setSheet(1); renderChips(); renderPanel(); paintTools(); resize();
+  }
   let msgOpen = null;                                              // the player whose Message box is open on their card
   function playerIn(colEl, p, ti) {
     /* LEAN (Tom, 2026-12-03: "The player cards have too much text on them"; "I like their body. I like their name"; "An X right next
@@ -2087,25 +2092,7 @@
       bt.addEventListener('click', () => { const at = sel.place; sel = null; renderCard(); pickPlace = { name: 'the spot you picked', at: { x: at[0], y: at[1] } }; tab = 'cast'; if (ticked().length) moveSheet = true; else say('Tick who goes, then Move.'); if (sheetOn()) setSheet(1); renderPanel(); resize(); }); card.appendChild(bt);
       return;
     }
-    if (sel.who && person(sel.who) && person(sel.who).cast && !sel.mat) {   // a cast member: who the avatar really is
-      const p = person(sel.who), c = p.cast, r = make('div', 'row'); r.style.gap = '10px'; const f = face(p); f.style.cssText = 'width:48px;height:48px;image-rendering:pixelated;flex:none'; r.appendChild(f);
-      r.appendChild(make('div', 'grow', '<h3 style="margin:0">' + esc(p.who) + '</h3><div>' + esc(c.real || 'No real name yet') + (c.discord ? ' \u00b7 @' + esc(c.discord) : '') + '</div>')); card.appendChild(r);
-      const t = make('p', ''); t.appendChild(dot(p.tribe.color)); t.appendChild(document.createTextNode(' ' + p.tribe.name + ' tribe \u00b7 ' + (p.has && p.has.length ? 'holds ' + p.has.join(', ') : 'holds nothing') + (p.real ? ' \u00b7 the player on this device' : ''))); card.appendChild(t);
-      /* THE PLAYER CARD (Tom, 2026-12-02): "see their data and have an option to send them something or call them". The card is
-         the person; Talk is the saying: Message and Call hand over to Talk with this player chosen, Bring to Run. */
-      card.appendChild(make('p', 'hint', esc((p.seen ? 'At ' + title(String(G.islandZone(p.x, p.y)).replace(/^[A-Z]+: /, '')) + (G.islandZone(p.x, p.y).indexOf(': ') > 0 ? ', ' + title(G.islandZone(p.x, p.y).split(': ')[0]) : '') : 'Not in the game yet') + (p.real ? (p.pack === false ? ' \u00b7 backpack set down' : '') + (live() ? ' \u00b7 live' : '') : ' \u00b7 walks by itself (pretend)'))));
-      if (p.belly != null) card.appendChild(bellyBar(p));
-      if (onLeave(p)) card.appendChild(make('p', '', '<span class="tag wait">On leave</span> Does not count toward a head count, is not brought to gatherings, and cannot vote or be voted out.'));
-      const acts = make('div', 'acts'), act = (label, fn, id) => { const b = make('button', 'btn quiet small', label); b.type = 'button'; if (id) b.id = id; b.addEventListener('click', fn); acts.appendChild(b); };
-      const toTool = t => { follow = p.who; sel = null; tab = t; if (admin) openMenu(false); setSheet(1); renderPanel(); renderCard(); paintTools(); resize(); };   // the card steps aside so the tool can be seen   // the tool opens, always (Tom, 2026-12-03: Send an item and Call went to their tool "but nothing happens")
-      /* no Follow button: tapping a player already follows them (Tom: "I don't really see a point in the follow pin button") */
-      act('\uD83D\uDC65 Open in Tribes', () => { cardIn[p.cast.tribe] = p.who; scoreOpen = null; toTool('cast'); }, 'cardtribes');   // the card, its Message box and Move, is in the tribe's column now
-      act('\u26F5 Move', () => { movePick.clear(); pickPeople.clear(); pickPeople.add(p.who); moveSheet = true; toTool('cast'); });
-      act('\uD83C\uDF81 Send an item', () => { giveTo = p.who; toTool('place'); });
-      card.appendChild(acts);
-      { const got = packOf(p); card.insertBefore(make('p', 'hint', 'Sent to their backpack by the host: ' + (got.length ? esc(got.join(', ')) : 'nothing yet')), acts); }
-      return;
-    }
+    if (sel.who && person(sel.who) && person(sel.who).cast && !sel.mat && !sel.pack) { const p = person(sel.who); sel = null; card.hidden = true; return openCardIn(p); }   // ONE PLAYER CARD (Tom, 2026-12-03: "I don't want a redundant card"): it is the one in their tribe's column
     if (sel.ground) {                                            // a thing a player left lying
       const [gx, gy, item, who] = sel.ground;
       card.appendChild(make('h3', '', esc(cap(typeName({ type: item }))) + ' on the ground'));
