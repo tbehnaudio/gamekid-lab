@@ -2515,7 +2515,7 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - **Cut with the machete, and they never grow back.**
   - **Two to a cut:** "What if fronds worked like two per one? So each one would be three. And every time you cut one, two go away." A living palm is drawn with 6 fronds, so it gives **3 green fronds**, and each cut takes two off the picture.
   - **A dead palm gives 1 brown frond** (it is drawn with 2 brown fronds hanging). Tom: "Yes."
-  - **Brown fronds make baskets:** "you can use the dead ones to make baskets with." What a basket does: not said yet.
+  - **Brown fronds make baskets:** "you can use the dead ones to make baskets with." **A basket is for food storage** (Tom: "Yes, a basket will be for food storage"): fill it with fish, coconuts or grubs, set it down in camp, and anyone in the tribe can take from it. *(The shared store was Claude's suggestion; Tom said yes.)*
   - **Order of operations: coconuts first, then fronds.** Cutting the last frond off a living palm kills it, and any coconuts still on it are lost, including the one that would grow back. "you can knock the coconuts off first and collect them and then cut the fronds ... coconuts, you can store them ... at your camp. So if you cut all your fronds, then you're just losing coconuts for no reason." Tom: "Exactly. That's the way to maximize your resources."
   - **The hammock** will be a sleep item and a lounge item, night and day, maybe a little extra boost. "let's not do anything with the hammock yet." Maybe a bonus for things that work both ways.
   - *(Claude's flags)* This is passive earning all day, so the chair rate must stay small. Night's length should match the 10-hour sleep cap.
