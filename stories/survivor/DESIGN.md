@@ -2679,4 +2679,5 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - **Players:** the tribes side by side, a column each, every player on one screen without scrolling.
   - **Talk:** Say it now | Tree mail side by side while there is nothing to say; Calls and chats below.
   Score keeps its columns. Settings is unchanged.
+- 2026-12-03: **Tom: "Let's apply that third system to the ... items tab as well. And I want the margins to be tightened up even more ... nice and tight ... the view to be nice and full and complete."** Built, branch `tom/survivor-items-thirds`. Items is now Kind | Item | Details side by side (Food, Ready to eat, Comfort, Gear, Materials, Advantages, Hiding places, Camp). Tap a kind, tap an item, and its details are right there: where to hide it, how many shakes, an idol's or a note's own fields, Smart item, and one button, "Put it on the map" (or "Into X's backpack" while giving). Everything placed is still listed below. Margins tighter again on every tool panel but Settings: 4 px edges, 3 px gaps, slimmer cards and rows.
 

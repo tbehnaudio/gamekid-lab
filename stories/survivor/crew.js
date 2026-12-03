@@ -1338,7 +1338,7 @@
   const isleChip = (i, small) => '<span class="isle' + (small ? ' sm' : '') + '" style="background:' + isleCol(i) + '">' + esc(i) + '</span>';
   let wherePick = false, isleOnly = null;                       // Send a boat's "To where" list is open; and the one island it is cut down to
   const ASHORT = { camp: 'Camp', tribal: 'Tribal', arena: 'Challenge', reward: 'Reward', twist: 'Twist', marooning: 'Marooning', landing: 'Pier', wild: 'Wild', local: 'Village', crew: 'Crew', base: 'Base', guard: 'Gate', closed: 'Closed' };
-  let kindOnly = null;
+  let kindOnly = null, itemCat = 'Food', itemSel = null;
   function isleBox(i) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; allAreas().forEach(a => { if (a.isle !== i) return; x0 = Math.min(x0, a.box[0]); y0 = Math.min(y0, a.box[1]); x1 = Math.max(x1, a.box[2]); y1 = Math.max(y1, a.box[3]); }); return [x0, y0, x1, y1]; }
   function goIsle(i) { const b = isleBox(i); areaSel = null; follow = null; flyTo((b[0] + b[2]) / 2 * T, (b[1] + b[3]) / 2 * T, Math.max(0.05, Math.min(2, W / ((b[2] - b[0] + 60) * T), H / ((b[3] - b[1] + 60) * T)))); renderChips(); }
   const title = t => t.toLowerCase().replace(/(^|[\s-])([a-z])/g, (m, a, b) => a + b.toUpperCase());
@@ -1408,29 +1408,34 @@
       const tile = (pic, name, on, fn) => { const b = make('button', 'cat' + (on ? ' on' : '')); b.type = 'button'; b.appendChild(pic); b.appendChild(make('span', '', name)); b.addEventListener('click', fn); return b; };
       if (giveTo && !person(giveTo)) giveTo = null;
       if (giveTo) { const c = make('div', 'card'); c.style.background = 'var(--blue-soft)'; c.appendChild(make('div', 't', 'Into ' + esc(giveTo) + '\u2019s backpack')); c.appendChild(make('p', 'hint', 'Tap an item below. It goes straight into their backpack.')); const x = make('button', 'btn quiet small', 'Cancel'); x.type = 'button'; x.id = 'givecancel'; x.addEventListener('click', () => { giveTo = null; renderPanel(); }); c.appendChild(x); el.appendChild(c); }
-      CATS.forEach(([cat, list]) => {
-        el.appendChild(make('h2', '', cat));
-        const items = make('div', 'catalog');
-        list.forEach(([id, name]) => items.appendChild(tile(icon(id), name, !giveTo && !!armed && pick.holds === id, () => { if (giveTo) return give(giveTo, id, name); setHold(pick, id); pick.smart = cat === 'Gear'; pickUp(); })));   // gear starts as a smart item (machete, pot, flint: "smart items that can't be lost")
-        el.appendChild(items);
-      });
-      el.appendChild(make('h2', '', 'Hiding places'));
-      const grid = make('div', 'catalog');
-      KINDS.forEach(([id, name]) => grid.appendChild(tile(thumb(id, null, id === 'mound' || id === 'log' ? 's' : 'g'), name, pick.kind === id, () => { pick.kind = id; if (armed) { arm({ kind: id }); renderPanel(); } else { setHold(pick, ''); pickUp(); } })));
-      el.appendChild(grid);
-      el.appendChild(make('p', 'hint', armed && armed.kind ? 'Now tap the map: ' + (pick.holds ? typeName({ type: pick.holds }) + ' in a ' : 'an empty ') + kindName(pick.kind) + '.' : 'Tap an item to hide it in a ' + kindName(pick.kind || 'bush') + ', or tap a hiding place to put it out empty. Then tap the map.'));
-      el.appendChild(make('h2', '', 'Camp'));
-      const camp = make('div', 'catalog');
-      CAMP.forEach(([id, name]) => camp.appendChild(tile(thumb(id + '_lit2', null, 's'), name, pick.kind === id, () => { pick.kind = id; setHold(pick, ''); if (armed) { arm({ kind: id }); renderPanel(); } else pickUp(); })));
-      el.appendChild(camp);
-      el.appendChild(make('h2', '', 'Details'));
-      const card = make('div', 'card'); card.appendChild(insideControls(pick, full => { if (armed && armed.kind) arm(armed); if (full) renderPanel(); }));
-      if (pick.holds) {                                          // SMART ITEM (Tom: "the host can make ANY item a smart item, even a coconut"): it lives on a rack where he puts it, in plain sight, and comes home
-        const l = make('label', 'field'); l.style.cssText = 'display:flex;align-items:center;gap:8px;margin-top:10px'; const cb = make('input'); cb.type = 'checkbox'; cb.id = 'smart'; cb.checked = !!pick.smart; cb.addEventListener('change', () => { pick.smart = cb.checked; renderPanel(); });
-        l.appendChild(cb); l.appendChild(make('span', '', '<b>Smart item</b> <small>(sits on a rack where you put it, in plain sight; whoever takes it, it always comes home)</small>')); card.appendChild(l);
+      /* ITEMS AS THIRDS (Tom, 2026-12-03: "Let's apply that third system to the ... items tab as well"; before: "you have to
+         scroll through the whole catalog of items until you get to the details"). What kind | Item | Details, side by side.
+         Tap a kind, tap an item: its details are right there, and one button puts it on the map (or in a backpack). */
+      const groups = CATS.map(([cat, list]) => [cat, list, 'item']).concat([['Hiding places', KINDS, 'spot'], ['Camp', CAMP, 'camp']]);
+      if (!groups.some(g => g[0] === itemCat)) itemCat = groups[0][0];
+      const G3 = groups.find(g => g[0] === itemCat), cols = make('div', 'thirds items3'), c1 = make('div', 'c3'), c2 = make('div', 'c3'), c3 = make('div', 'c3 wide c3det');
+      c1.appendChild(make('div', 'ch', 'Kind')); groups.forEach(([cat, list]) => { const b = make('button', 'c3b' + (cat === itemCat ? ' on' : ''), esc(cat.replace('Food, ready to eat', 'Ready to eat')) + ' <small>' + list.length + '</small>'); b.type = 'button'; b.setAttribute('data-icat', cat); b.addEventListener('click', () => { itemCat = cat; itemSel = null; renderPanel(); }); c1.appendChild(b); });
+      const picOf = (id, k) => k === 'spot' ? thumb(id, null, id === 'mound' || id === 'log' ? 's' : 'g') : k === 'camp' ? thumb(id + '_lit2', null, 's') : icon(id);
+      c2.appendChild(make('div', 'ch', 'Item')); G3[1].forEach(([id, name]) => { const b = make('button', 'c3b' + (itemSel === id ? ' on' : '')); b.type = 'button'; b.setAttribute('data-item', id); b.appendChild(picOf(id, G3[2])); b.appendChild(make('span', '', esc(name)));
+        b.addEventListener('click', () => { itemSel = id; if (G3[2] === 'item') { setHold(pick, id); pick.smart = itemCat === 'Gear'; } else { pick.kind = id; setHold(pick, ''); } renderPanel(); }); c2.appendChild(b); });
+      c3.appendChild(make('div', 'ch', 'Details'));
+      const it = itemSel && G3[1].find(q => q[0] === itemSel);
+      if (!it) c3.appendChild(make('p', 'hint', giveTo ? 'Tap an item: it goes into ' + esc(giveTo) + '’s backpack.' : 'Tap an item to see it here and put it on the map.'));
+      else {
+        const hd = make('div', 'dhead'); hd.appendChild(picOf(it[0], G3[2])); hd.appendChild(make('b', '', esc(it[1]))); c3.appendChild(hd);
+        const go = (label, fn) => { const b = make('button', 'btn small', label); b.type = 'button'; b.id = 'itemgo'; b.addEventListener('click', fn); c3.appendChild(b); };
+        if (G3[2] === 'item' && giveTo) go('Into ' + esc(giveTo) + '’s backpack ›', () => give(giveTo, it[0], it[1]));
+        else if (G3[2] === 'item') {
+          const ks = make('select'); ks.id = 'hidein'; KINDS.forEach(([k, n]) => { const o = make('option'); o.value = k; o.textContent = 'In a ' + n.toLowerCase(); ks.appendChild(o); }); if (!KINDS.some(k => k[0] === pick.kind)) pick.kind = 'bush'; ks.value = pick.kind; ks.addEventListener('change', () => { pick.kind = ks.value; if (armed) arm({ kind: pick.kind }); });
+          const f = make('label', 'field'); f.appendChild(make('span', '', 'Hide it')); f.appendChild(ks); c3.appendChild(f);
+          const ic = insideControls(pick, full => { if (armed && armed.kind) arm(armed); if (full) renderPanel(); }); ic.classList.add('inside'); c3.appendChild(ic);
+          const l = make('label', 'smartl'), cb = make('input'); cb.type = 'checkbox'; cb.id = 'smart'; cb.checked = !!pick.smart; cb.addEventListener('change', () => { pick.smart = cb.checked; renderPanel(); }); l.appendChild(cb); l.appendChild(make('span', '', '<b>Smart item</b> <small>on a rack in plain sight; it always comes home</small>')); c3.appendChild(l);   // SMART ITEM (Tom: "the host can make ANY item a smart item, even a coconut")
+          go(armed && armed.kind ? 'Now tap the map' : 'Put it on the map ›', pickUp);
+        } else if (G3[2] === 'spot') { c3.appendChild(make('p', 'hint', 'Out on the map, empty.')); go(armed && armed.kind ? 'Now tap the map' : 'Put it out empty ›', pickUp); }
+        else { c3.appendChild(make('p', 'hint', 'Cold until it has firewood and a light.')); go(armed && armed.kind ? 'Now tap the map' : 'Put it on the map ›', pickUp); }
       }
-      el.appendChild(card);
-      el.appendChild(make('p', 'note', 'Players find a hidden thing by standing at it and shaking it the number of times you set. It falls out onto the ground, and they face it and pick it up.'));
+      cols.appendChild(c1); cols.appendChild(c2); cols.appendChild(c3); el.appendChild(cols);
+      el.appendChild(make('p', 'hint', 'Players find a hidden thing by standing at it and shaking it the number of times you set.'));
     } else if (tab === 'hidden') {
       const el = $('#tab-hidden'); el.innerHTML = '';
       el.appendChild(make('h2', '', 'Everything you have placed'));
