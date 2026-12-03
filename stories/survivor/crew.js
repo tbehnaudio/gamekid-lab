@@ -1334,12 +1334,6 @@
     if (sel && sel.thing && thing(sel.thing) && inMode(thing(sel.thing).map)) { const c = thing(sel.thing); ring(c.map, c.x, c.y, '#0a66d8'); }
     if (sel && sel.spot && inMode(sel.spot[0])) ring(sel.spot[0], sel.spot[1], sel.spot[2], '#0a66d8');
     if (sel && sel.place && mode === 'island') ring('world', sel.place[0], sel.place[1], '#0a66d8');
-    if (!(SEA && crew.season.begun)) {     // where a new player starts (once a season has begun, the tribes' badges say where the camps are)
-      const g = G.islandGate(), gx = X(g.x * T + 8), gy = Y(g.y * T + 8);
-      ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#d6453d'; ctx.beginPath(); ctx.arc(gx, gy, 6, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = 'rgba(28,28,30,.82)'; const w = ctx.measureText('Start').width + 10; ctx.fillRect(gx - w / 2, gy + 9, w, 16); ctx.fillStyle = '#fff'; ctx.fillText('Start', gx, gy + 17.5);
-    }
     /* people: where they have been, where they are, who they are */
     ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     if (layers.people) people.forEach(p => {

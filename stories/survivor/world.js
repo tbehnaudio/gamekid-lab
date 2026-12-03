@@ -345,7 +345,6 @@
   };
   G.islandScale = { K, CS, MG, across: CW * K, down: CH * K };
   G.islandRoomAt = (gx, gy) => { const r = roomFor(gx, gy); ensure(r.cx, r.cy); return r; };   // the room and tile for a place (tools and tests)
-  G.islandGate = () => GATE;
   G.islandZone = zoneOf;                           // the name of the place at a tile (tools and tests)
   G.islandEntry = () => { if (!GATE) GATE = findGate(); const e = entry(); return { map: e.id, x: e.x, y: e.y, at: { x: GATE.x - 1, y: GATE.y } }; };   // where a game on the real set begins
   G.islandBeach = name => { const b = SET && SET.boat.find(q => q.name === name); return b ? beachNear(b) : null; };   // the sand of a named beach on the real set (where a tribe's camp is)
