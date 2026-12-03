@@ -1111,12 +1111,13 @@
        'hand'   in one hand at the side, at hip height, like a Lego figure's C hand (the arm stays as it is)
        'float'  no arms: it hovers beside the body at chest height and bobs a little, like VeggieTales */
   let holdSide = 'right';                                       // the screen side a held thing is on, facing us or away: the last side he faced
-  G.SURVIVOR_HOLD = G.SURVIVOR_HOLD || (() => { try { const h = new URLSearchParams(location.search).get('hold'); return ['up', 'hand', 'float'].indexOf(h) >= 0 ? h : 'hand'; } catch (e) { return 'hand'; } })();   // Tom, 21:18: "lego way is best". The others stay to try: survivor.html?hold=up
+  G.SURVIVOR_HOLD = G.SURVIVOR_HOLD || (() => { try { const h = new URLSearchParams(location.search).get('hold'); return ['up', 'hand', 'float', 'steady'].indexOf(h) >= 0 ? h : 'hand'; } catch (e) { return 'hand'; } })();   // Tom, 21:18: "lego way is best". The others stay to try: survivor.html?hold=up
   const holdStyle = () => G.SURVIVOR_HOLD;
   const overHead = () => {
     const b = bodyAt(), P = G.player, top = G.survivorHoldTop ? G.survivorHoldTop(P.style) : 1, by = top + 6, d = P.dir, st = holdStyle();
     if (d === 'left' || d === 'right') holdSide = d;            // facing us or away, it stays on the side he turned from (Tom, 21:26)
     const R = holdSide === 'right';
+    if (st === 'steady') return d === 'left' ? { x: b.x + 1, y: b.y + by } : d === 'right' ? { x: b.x + 7, y: b.y + by } : d === 'up' ? { x: b.x + 8, y: b.y + by } : { x: b.x + 5, y: b.y + by + 1 };   // STEADY: it hardly moves as he turns round it (Tom, 2026-12-03); half in front of him when his back is to you
     if (st === 'hand') return d === 'left' ? { x: b.x - 2, y: b.y + by - 1 } : d === 'right' ? { x: b.x + 10, y: b.y + by - 1 } : d === 'up' ? { x: b.x + (R ? 8 : 0), y: b.y + by } : { x: b.x + (R ? 9 : -1), y: b.y + by };   // seen from behind it is in front of him: only its edge peeks out
     if (st === 'float') { const bob = (G.tick >> 4) & 1; return d === 'left' ? { x: b.x - 5, y: b.y + by - 3 - bob } : d === 'right' ? { x: b.x + 13, y: b.y + by - 3 - bob } : { x: b.x + (R ? 12 : -4), y: b.y + by - 3 - bob }; }
     return { x: b.x + 4, y: b.y + top - 7 };                    // an 8-dot thing whose bottom row sits on the top of the head
@@ -1146,7 +1147,7 @@
   function handDo() {
     const f = F(), id = f.hand; if (!id) return null;
     const q = front(), lvl = eatLevel(id);
-    if (id === 'coconut' && rockAhead(q)) return () => work(q.x, q.y, 4, 'CRACK', async () => { f.hand = 'coconut_o'; G.audio.sfx('win'); G.toast(HAND_HINT.coconut_o); G.autosave(); });
+    if (id === 'coconut' && rockAhead(q)) return () => work(q.x, q.y, 6, 'CRACK', async () => { f.hand = 'coconut_o'; G.audio.sfx('win'); G.toast(HAND_HINT.coconut_o); G.autosave(); });
     if (fireAhead(q)) return async () => { stow(true); await fireUse(q.x, q.y); };          // the fire's own choices: feed it, cook
     const P = G.player, solid = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y);
     if (lvl != null && !solid) return async () => {
@@ -1205,6 +1206,30 @@
     let x = x0 + 3;
     segs.forEach(([b, w]) => { const bw = b.length * 6 + 3; G.rect(x + 1, 133, bw - 2, 9, C.AM); G.rect(x, 134, bw, 7, C.AM); G.text(b, x + 2, 134, C.IN); x += bw + 3; G.text(w, x, 134, C.CR); x += w.length * 6 + 8; });
   });
+  /* THE HOLDING DEMO (Tom, 2026-12-03: "could you build me a demo so I can test it out without having to set up a whole scenario
+     of grabbing an item?"). survivor.html?demo=hold: once you are on the island you are set down on open sand holding a
+     coconut. Walk and turn. Tap the strip at the top (or press Tab) to switch how it is held; it puts a coconut back in empty hands too. */
+  const DEMO = (() => { try { return /[?&]demo=hold\b/.test(location.search); } catch (e) { return false; } })();
+  if (DEMO) {
+    const STY = [['steady', 'STEADY (NEW)'], ['hand', 'LEGO SIDE (NOW)'], ['up', 'OVERHEAD'], ['float', 'VEGGIETALES']];
+    let ready = false;
+    const next = () => { const i = STY.findIndex(q => q[0] === G.SURVIVOR_HOLD); G.SURVIVOR_HOLD = STY[(i + 1) % STY.length][0]; heldAt = null; if (!F().hand && !flying) F().hand = 'coconut'; G.audio.sfx('select'); };   // and if the hands are empty, a coconut again
+    G.SURVIVOR_HOLD = 'steady';
+    G.overlays.push(function holdDemo() {
+      if (!G.player || G.state.scene !== 'world') return;
+      if (!ready && !G.busy && !G.dlg && G.map && G.map.world) {
+        ready = true; const m = G.map, P = G.player, PL = 'sgpeqyG';
+        outer: for (let r = 1; r < 50; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const x = P.tx + dx, y = P.ty + dy; let ok = true;
+          for (let j = -3; j <= 3 && ok; j++) for (let i = -3; i <= 3 && ok; i++) if (!m.t[y + j] || !PL.includes(m.t[y + j][x + i])) ok = false;
+          if (ok && !G.npcs.some(n => n.map === G.mapId && Math.abs(n.tx - x) < 5 && Math.abs(n.ty - y) < 5)) { P.tx = x; P.ty = y; P.moving = false; break outer; } }
+        F().hand = 'coconut'; F().handSeen = Object.assign(F().handSeen || {}, { coconut: 1 }); lifting = null;
+      }
+      const name = (STY.find(q => q[0] === G.SURVIVOR_HOLD) || STY[0])[1];
+      G.rect(0, 0, 160, 11, C.IN); G.textCenter(name + ' - TAP HERE', 2, C.AM, 1);
+    });
+    addEventListener('pointerdown', e => { if (e.target !== G.cv) return; const r = G.cv.getBoundingClientRect(); if ((e.clientY - r.top) * G.H / r.height < 14) { e.stopPropagation(); next(); } }, true);
+    addEventListener('keydown', e => { if (e.key === 'Tab' || e.key === 'Shift') { e.preventDefault(); next(); } });
+  }
   G.survivorHands = { hand, lifted, style: holdStyle, flying: () => flying, toHand, stow, setDown: setDownHand, grab: grabAhead, magnet: grabNear, doIt: handDo, line: handLine, MAGNET };
 
 })();

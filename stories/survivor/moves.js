@@ -65,7 +65,8 @@
   const use = q => { const o = G.OBJECTS[G.mapId + ':' + q.x + ',' + q.y]; return o ? o() : null; };              // what pressing A there does, in the story's own words
 
   let strikeUntil = 0, kickUntil = 0;                    // a swing shows until this tick (the clock runs even while a scene plays)
-  const crouching = () => G.controls.state('b2').long;
+  let crouchOn = false;                                  // a tap of B2 crouches him and he stays down till the next tap (Tom, 2026-12-03); held, he crouches while it is down
+  const crouching = () => crouchOn || G.controls.state('b2').long;
 
   /* THE THING ANSWERS: whatever is hit or kicked shimmies on the spot for a moment. Plants, big trees and loose things answer a hit or a
      kick; a rock answers a kick only. No words: a swing at nothing says nothing. */
@@ -90,7 +91,7 @@
      "B to be kick", "hitting items is what puts them in your bag. extending and holding out is what goes right to your hand.
      and then dropping too". So: A hits (a thing lying in front goes into the bag; a plant shakes; a person talks, as A did);
      A2 stretches out (empty hands: the nearest thing flies into them; full hands: it is set down); B tap kicks, B held runs.
-     Guesses, not Tom's: B2 held is the crouch again and B2 tap does nothing yet; a long A2 shows the arm reaching. */
+     B2 held is the crouch; a B2 tap crouches him till the next tap (Tom, 2026-12-03); a long A2 shows the arm reaching. */
   function hitA() {
     strikeUntil = G.tick + SWING;
     const sc = H() && H().doIt(); if (sc) { G.runScript(sc); return; }         // a coconut in your hands at a rock, food to eat, the fire
@@ -104,7 +105,7 @@
     a:  { tap: hitA },
     a2: { tap: stretch, hold: () => {}, letgo: stretch },
     b:  { hold: 'run' },                                  // the kick is on the press itself (below): standing or crouched it comes out at once
-    b2: { tap: () => {}, hold: () => {}, letgo: () => {} }   // held: crouched, for as long as it is down
+    b2: { tap: () => { crouchOn = !crouchOn; G.audio.sfx('move'); }, hold: () => { crouchOn = false; }, letgo: () => {} }   // tap: down and stays down, tap again: up. Held: crouched while it is down
   };
   /* drawn first of the story's extras, so the leaves that fly out of a shaken plant stay on top. The thing is lifted off its ground
      (the same cut-out the iso view uses) and set down one dot to the left, then one to the right, and so on. */
