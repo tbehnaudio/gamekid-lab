@@ -1215,6 +1215,10 @@
     let ready = false;
     const next = () => { const i = STY.findIndex(q => q[0] === G.SURVIVOR_HOLD); G.SURVIVOR_HOLD = STY[(i + 1) % STY.length][0]; heldAt = null; if (!F().hand && !flying) F().hand = 'coconut'; G.audio.sfx('select'); };   // and if the hands are empty, a coconut again
     G.SURVIVOR_HOLD = 'steady';
+    /* straight in: the demo presses A for you through the title screen and the opening, so the link lands you on the sand */
+    const skip = setInterval(() => { const sc = G.state && G.state.scene;
+      if (sc === 'world' && !G.dlg && !G.busy) { clearInterval(skip); return; }
+      if (G.input && G.input.press) { G.input.press('demo', 'a'); setTimeout(() => G.input.release('demo'), 60); } }, 180);
     G.overlays.push(function holdDemo() {
       if (!G.player || G.state.scene !== 'world') return;
       if (!ready && !G.busy && !G.dlg && G.map && G.map.world) {
