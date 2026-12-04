@@ -2791,7 +2791,7 @@
       i.addEventListener('input', () => { const p = i.selectionStart; i.value = i.value.toUpperCase(); try { i.setSelectionRange(p, p); } catch (e) { /* fine */ } i.classList.remove('bad'); });
       const go = () => { if (i.value.trim().toUpperCase() === 'HOST') { clearAsk = false; resetAll(); } else { i.classList.add('bad'); i.value = ''; i.placeholder = 'Not that. Try again'; } };
       g.type = 'button'; g.id = 'hostpwgo'; g.addEventListener('click', go); i.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }); row.appendChild(i); row.appendChild(g); el.appendChild(row); setTimeout(() => i.focus(), 50); }
-    el.appendChild(make('p', 'hint', 'Back to zero: every placed thing, fire, palm and rock, what lies about, every mat and backpack, and the scores. The season and the cast carry on.'));
+    if (!clean) el.appendChild(make('p', 'hint', 'Clears everything placed and the scores. The season and the cast stay.'));
   }
   function endSeason() { const S = crew.season; clearMoves(); S.begun = false; S.me = null; ending = false; admin = true; tab = 'cast'; sendJoin(); setupPeople(); fillMe(); sel = null; follow = null; save(); say('The season is over. Set up the next one.'); }
   function fillMe() {                                            // the Player side: which cast member the game on this page is
@@ -2807,65 +2807,71 @@
       const days = crew.schedule ? crew.schedule.days.length : 0; top.appendChild(make('p', 'hint', S.cast.length + ' players \u00b7 ' + S.tribes.length + ' tribes' + (days ? ' \u00b7 ' + days + ' days' : '')));
       el.appendChild(top);
     }
-    /* 1. rules: the short list. One line each, so one more rule is one more line. */
-    el.appendChild(make('h2', '', S.begun ? 'Rules' : '1. Rules'));
-    const rc = make('div', 'card');
+    /* SETTINGS, CUT AND DRY (Tom, 2026-12-04: "The settings UI needs to have way better look and feel ... categories need to be
+       more cut and dry. You have challenges in a round on the same category as length ... take all the games out"; "the schedule
+       should be relegated to being extremely basic"; Print it again "is kind of doing nothing"). Four boxes, each one thing:
+         1. Rules      what is in this season: the twists, and how many reach the end
+         2. Schedule   how many days and between which hours. It lays itself out, and shows what players will see
+         3. Camps      what each tribe starts with, and what the computer players do
+         4. The opening  which beach
+       Then Begin, which stays put at the bottom however far the page is scrolled. Nothing here names a game or says what a
+       challenge is for: that is chosen in the Challenge event. Few words: a box's name and its controls say what it is. */
+    const num = n => S.begun ? '' : n + '. ';
+    el.appendChild(make('h2', '', num(1) + 'Rules'));
+    const rc = make('div', 'card'); rc.id = 'set-rules';
     SEA.RULES.forEach(R => {
       if (R.options) { rc.appendChild(line(R.name, segOf(R.options, () => S.rules[R.id], v => { S.rules[R.id] = v; ruleChanged(R); }))); return; }
       const l = make('label', 'sw'), i = make('input'); i.type = 'checkbox'; i.checked = !!S.rules[R.id]; i.addEventListener('change', () => { S.rules[R.id] = i.checked; ruleChanged(R); }); l.appendChild(make('span', '', R.name)); l.appendChild(i); rc.appendChild(l);
     });
-    /* COMPUTER PLAYERS (Tom, 2026-12-04): what the pretend players do by themselves. See COMPUTER PLAYERS, by wander(). */
-    { const sg = segOf([['island', 'Use the island'], ['free', 'Eat for free'], ['off', 'Off']], () => botsMode(), v => { S.rules.bots = v; save(); }); sg.id = 'botsmode'; rc.appendChild(line('Computer players', sg)); }
-    /* ITEMS TRIBES START WITH (Tom, 2026-12-04: "that could just be maybe like one setting ... items that tribes start with, and
-       then the host could pick anything. He could say machete, tarp ... that would just be when he's setting the rules"). One
-       line; tap it for the whole catalogue as tick boxes. Begin puts one of each ticked thing on the ground at every camp. */
-    { const have = S.rules.startItems = (S.rules.startItems || []).filter(id => HOLDS.some(q => q[0] === id));
-      const sum = have.length ? have.map(id => typeName({ type: id })).join(', ') : 'Nothing', b = make('button', 'btn small', startOpen ? 'Done' : 'Pick'); b.type = 'button'; b.id = 'startpick';
-      b.addEventListener('click', () => { startOpen = !startOpen; renderPanel(); }); rc.appendChild(line('Tribes start with', b));
-      const hint = make('p', 'hint', esc(sum) + '. One of each at every camp, when a season begins.'); hint.id = 'startsum'; rc.appendChild(hint);
-      if (startOpen) CATS.forEach(([cat, items]) => { rc.appendChild(make('div', 's', esc(cat)));
-        items.forEach(([id, name]) => { const l = make('label', 'sw'), i = make('input'); i.type = 'checkbox'; i.checked = have.includes(id); i.setAttribute('data-start', id);
-          i.addEventListener('change', () => { const k = have.indexOf(id); if (i.checked && k < 0) have.push(id); if (!i.checked && k >= 0) have.splice(k, 1); save(); renderPanel(); });
-          l.appendChild(make('span', '', esc(name))); l.appendChild(i); rc.appendChild(l); }); }); }
     el.appendChild(rc);
-    if (S.begun) {
-      /* CHANGEABLE MID-SEASON (Tom, 2026-12-03: "many settings should be changeable mid-season if that's possible"): the games and
-         the marooning beach are open while a season runs. The length stays fixed: printing it again would lay out every day afresh. */
-      if (GMS) { const g = make('div'); renderGames(g, 'Games'); el.appendChild(g); }
-      el.appendChild(make('h2', '', 'The marooning'));
-      const mb2 = make('div', 'card'); mb2.appendChild(segOf([['monuriki-east', 'Monuriki sand point'], ['yadua', 'Yadua sand triangle']], () => crew.maroon || 'monuriki-east', v => { crew.maroon = v; save(); renderPanel(); }));
-      mb2.appendChild(make('p', 'hint', 'Where The opening (Events) brings everyone.')); el.appendChild(mb2);
-      resetButton(el);
-      const e = make('button', 'btn warn', ending ? 'Tap again to end the season' : 'End the season'); e.type = 'button'; e.style.cssText = 'margin-top:16px;width:100%'; e.addEventListener('click', () => { if (ending) endSeason(); else { ending = true; renderPanel(); } }); el.appendChild(e);
-      return;
-    }
-    /* 2. how long, and the round: one small box, with the schedule printed from it (Tom, 2026-12-02: "print schedule is just a
-       button in the how many days box. Start day isn't really important when the schedule just says Day 1, Day 2") */
-    el.appendChild(make('h2', '', '2. Length'));
-    const sc = make('div', 'card');
-    if (!setup && SCH) setup = Object.assign({}, SCH.DEFAULTS, { start: today() }, crew.schedule ? crew.schedule.set : {});
+    /* 2. THE SCHEDULE lays itself out (Tom: Print it again, "Yes", take it out). It is built the moment there is none, and again
+       whenever the days, the hours, the head count or a rule it hangs on changes. While a season runs the days are fixed. */
     if (SCH) {
-      sc.appendChild(line('How many days', stepper(() => setup.days, v => { setup.days = v; }, 1, 39)));
-      const quick = segOf([[2, 'A weekend'], [3, 'A long weekend'], [7, 'A week'], [14, 'Two weeks']], () => setup.days, v => { setup.days = v; }); quick.style.marginTop = '8px'; sc.appendChild(quick);
-      const f = make('div', 'field'); f.appendChild(make('span', '', 'Challenges in a round')); f.appendChild(segOf([['both', 'Reward + immunity in one'], ['separate', 'One of each'], ['immunity', 'Immunity only']], () => setup.challenges, v => { setup.challenges = v; })); sc.appendChild(f);
-      const pr = make('button', 'btn quiet small', crew.schedule ? 'Print it again' : 'Print schedule'); pr.type = 'button'; pr.id = 'print'; pr.style.cssText = 'margin-top:10px;width:100%';
-      pr.addEventListener('click', () => { Object.assign(setup, SEA.forSchedule(S.rules), { players: S.cast.length }); crew.schedule = SCH.build(setup); openEv = null; save(); say('Printed: ' + crew.schedule.days.length + ' days, Day 1 to Day ' + crew.schedule.days.length + '.'); });
-      sc.appendChild(pr);
-      sc.appendChild(make('p', 'hint', crew.schedule ? crew.schedule.days.length + ' days are laid out. Run shows each day as it comes.' : 'It is laid out for you when you begin, if you have not printed it.'));
+      el.appendChild(make('h2', '', num(2) + 'Schedule'));
+      const sc = make('div', 'card'); sc.id = 'set-sched';
+      if (!setup) setup = Object.assign({}, SCH.DEFAULTS, { start: today() }, crew.schedule ? crew.schedule.set : {});
+      const lay = () => { Object.assign(setup, SEA.forSchedule(S.rules), { players: S.cast.length }); delete setup.basic; crew.schedule = SCH.build(setup); openEv = null; quiet(); };
+      if (!crew.schedule || (!S.begun && !crew.schedule.edited && (crew.schedule.set.players !== S.cast.length || crew.schedule.set.basic === false || crew.schedule.days.some(d => d.events.some(e => !['challenge', 'tribal', 'finaltc'].includes(e.kind)))))) lay();   // none yet, the cast changed, or an old fuller one is still stored
+      if (!S.begun) {
+        sc.appendChild(line('Days', stepper(() => setup.days, v => { setup.days = v; lay(); }, 1, 39)));
+        const quick = segOf([[2, 'Weekend'], [3, 'Long weekend'], [7, 'Week'], [14, 'Two weeks']], () => setup.days, v => { setup.days = v; lay(); }); quick.style.marginTop = '8px'; sc.appendChild(quick);
+        const hrs = make('div', 'row'), a = make('input'), b = make('input'); a.type = b.type = 'time'; a.value = setup.from; b.value = setup.to; a.step = b.step = 300; a.id = 'schedfrom'; b.id = 'schedto';
+        a.addEventListener('change', () => { setup.from = a.value || setup.from; lay(); renderPanel(); }); b.addEventListener('change', () => { setup.to = b.value || setup.to; lay(); renderPanel(); });
+        hrs.style.gap = '6px'; hrs.appendChild(a); hrs.appendChild(document.createTextNode('to')); hrs.appendChild(b); const hl = line('Hours', hrs); hl.style.marginTop = '10px'; sc.appendChild(hl);
+      }
+      const sm = SCH.sum(crew.schedule), tog = make('button', 'btn small quiet', schedOpen ? 'Hide' : 'Show'); tog.type = 'button'; tog.id = 'schedshow'; tog.addEventListener('click', () => { schedOpen = !schedOpen; renderPanel(); });
+      const sl = line('<span id="schedsum">' + esc(sm.text) + '</span>', tog); sl.style.marginTop = S.begun ? '0' : '10px'; sl.classList.add('sumline'); sc.appendChild(sl);
+      if (sm.warn) { const w = make('p', 'hint warnline', esc(sm.warn)); w.id = 'schedwarn'; sc.appendChild(w); }
+      if (schedOpen) { const box = make('div', 'schedlist'); box.id = 'schedlist'; SCH.forPlayers(crew.schedule).forEach(d => { box.appendChild(make('div', 's', esc(d.name))); if (!d.events.length) box.appendChild(make('div', 'sr quietday', 'Nothing')); d.events.forEach(e => box.appendChild(make('div', 'sr', '<b>' + esc(SCH.time12(e.t)) + '</b>' + esc(e.text)))); }); sc.appendChild(box); }
+      el.appendChild(sc);
     }
-    el.appendChild(sc);
-    /* 3. the games, here too ("adding games should be part of the season tab") */
-    if (GMS) { const g = make('div'); renderGames(g, '3. Games'); el.appendChild(g); }
-    /* 4. where the season begins (Tom, 2026-12-03: the marooning beach picked in the setup, Monuriki the default: DESIGN.md, "Where a
-       season begins") */
-    el.appendChild(make('h2', '', '4. The marooning'));
-    const mb = make('div', 'card'); mb.appendChild(segOf([['monuriki-east', 'Monuriki sand point'], ['yadua', 'Yadua sand triangle']], () => crew.maroon || 'monuriki-east', v => { crew.maroon = v; save(); renderPanel(); }));
-    mb.appendChild(make('p', 'hint', 'The beach the boats bring everyone to when you play The opening, in Events.')); el.appendChild(mb);
-    el.appendChild(make('p', 'hint', 'The cast and the tribes are on the Players tab.'));
-    const go = make('button', 'btn', 'Begin the season'); go.type = 'button'; go.id = 'begin'; go.style.cssText = 'margin-top:18px;width:100%;min-height:52px;font-size:17px'; go.addEventListener('click', begin); el.appendChild(go);
+    /* 3. CAMPS: what is on the ground at each camp when a season begins, and what the pretend players do */
+    el.appendChild(make('h2', '', num(3) + 'Camps'));
+    const cc = make('div', 'card'); cc.id = 'set-camps';
+    /* ITEMS TRIBES START WITH (Tom, 2026-12-04: "items that tribes start with, and then the host could pick anything"; and
+       "Better item filter for adding"). What is picked shows as chips: tap one to take it off. Add opens the catalogue under
+       it: a row of kinds to filter by, and every item of that kind as a chip to tap on or off. */
+    { const have = S.rules.startItems = (S.rules.startItems || []).filter(id => HOLDS.some(q => q[0] === id));
+      const tgl = id => { const k = have.indexOf(id); if (k < 0) have.push(id); else have.splice(k, 1); save(); };
+      const b = make('button', 'btn small' + (startOpen ? '' : ' quiet'), startOpen ? 'Done' : 'Add'); b.type = 'button'; b.id = 'startpick'; b.addEventListener('click', () => { startOpen = !startOpen; renderPanel(); }); cc.appendChild(line('Tribes start with', b));
+      const mine = make('div', 'chips'); mine.id = 'startsum'; if (!have.length) mine.appendChild(make('span', 'tag', 'Nothing'));
+      have.forEach(id => { const c = make('button', 'pick on', esc(typeName({ type: id })) + ' <i>×</i>'); c.type = 'button'; c.setAttribute('data-have', id); c.addEventListener('click', () => tgl(id)); mine.appendChild(c); }); cc.appendChild(mine);
+      if (startOpen) { const kinds = [['', 'All']].concat(CATS.map(c => [c[0], c[0]])), fl = segOf(kinds, () => startCat, v => { startCat = v; }); fl.id = 'startcats'; fl.classList.add('filter'); cc.appendChild(fl);
+        const grid = make('div', 'chips'); grid.id = 'startgrid'; CATS.forEach(([cat, items]) => { if (startCat && cat !== startCat) return; items.forEach(([id, name]) => { const c = make('button', 'pick' + (have.includes(id) ? ' on' : ''), esc(name)); c.type = 'button'; c.setAttribute('data-start', id); c.setAttribute('aria-pressed', have.includes(id) ? 'true' : 'false'); c.addEventListener('click', () => tgl(id)); grid.appendChild(c); }); }); cc.appendChild(grid); } }
+    /* COMPUTER PLAYERS (Tom, 2026-12-04): what the pretend players do by themselves. See COMPUTER PLAYERS, by wander(). */
+    { const sg = segOf([['island', 'Use the island'], ['free', 'Eat for free'], ['off', 'Off']], () => botsMode(), v => { S.rules.bots = v; save(); }); sg.id = 'botsmode'; const f = make('div', 'field'); f.appendChild(make('span', '', 'Computer players')); f.appendChild(sg); cc.appendChild(f); }
+    el.appendChild(cc);
+    /* 4. where the season opens (Tom, 2026-12-03: the marooning beach picked in the setup, Monuriki the default) */
+    el.appendChild(make('h2', '', num(4) + 'The opening'));
+    const mb = make('div', 'card'); mb.id = 'set-open'; mb.appendChild(segOf([['monuriki-east', 'Monuriki sand point'], ['yadua', 'Yadua sand triangle']], () => crew.maroon || 'monuriki-east', v => { crew.maroon = v; save(); renderPanel(); })); el.appendChild(mb);
     resetButton(el);
-    el.appendChild(make('p', 'note', 'Simulated on this device.'));
+    /* BEGIN, or END, stays put (Tom's rule: "Only the list should ever be scrolling") */
+    const foot = make('div', 'setfoot');
+    if (S.begun) { const e = make('button', 'btn warn', ending ? 'Tap again to end the season' : 'End the season'); e.type = 'button'; e.id = 'endseason'; e.style.width = '100%'; e.addEventListener('click', () => { if (ending) endSeason(); else { ending = true; renderPanel(); } }); foot.appendChild(e); }
+    else { const go = make('button', 'btn', 'Begin the season'); go.type = 'button'; go.id = 'begin'; go.style.cssText = 'width:100%;min-height:52px;font-size:17px'; go.addEventListener('click', begin); foot.appendChild(go); }
+    el.appendChild(foot);
   }
+  let schedOpen = false, startCat = '';
   /* THE PLAYERS TAB of Settings (Tom, 2026-12-02: "the players should be in a player tab"): the cast and the tribes. Once a
      season is running the head counts are fixed; a tribe's name can still be changed. */
   /* REMOVED (Tom, 2026-12-03: "a player to be on leave but also a player who is disqualified and removed from the game ... take

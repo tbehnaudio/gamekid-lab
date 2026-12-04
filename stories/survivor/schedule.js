@@ -23,6 +23,7 @@
   /* every kind of event the host can put on a day. see: what players are shown by default.
      'name' = its real name, 'vague' = only that something is on (the words in `vague`), 'no' = nothing at all. */
   const KINDS = [
+    { id: 'challenge', name: 'Challenge',                   see: 'name' },   // the basic schedule's one kind of challenge: what it is for is chosen in the event (Tom, 2026-12-04)
     { id: 'mail',     name: 'Tree mail',                    see: 'name' },
     { id: 'reward',   name: 'Reward challenge',             see: 'name' },
     { id: 'immunity', name: 'Immunity challenge',           see: 'name' },
@@ -70,6 +71,19 @@
     if (D <= R) for (let r = 1; r <= R; r++) perDay[Math.floor((r - 1) * D / R)].push(r);
     else for (let r = 1; r <= R; r++) perDay[R === 1 ? D - 1 : Math.round((r - 1) * (D - 1) / (R - 1))].push(r);   // more days than rounds: the rounds spread out, with quiet days between
     let seq = 0; const ev = (day, t, k, round, title) => { const K = kind(k); day.events.push({ id: 'e' + (++seq), t: clock(t), kind: k, title: title || K.name, see: K.see, round: round || 0 }); };
+    /* THE BASIC SCHEDULE (Tom, 2026-12-04: "the schedule should be relegated to being extremely basic"; what it keeps: "the
+       days and the times of each Challenge and Tribal, which is what players see. It no longer says what kind of challenge").
+       One Challenge and one Tribal council a round, and the final tribal council on the last day. Whether a challenge is for
+       reward, immunity or both, its game and its prizes are picked in the Challenge event when it is run. Tree mail, camp
+       time, a swap, the merge, a journey and an auction are things the host does from Events, not lines on a timetable.
+       This is the default. set.basic === false lays out the old, fuller timetable (kept below; nothing asks for it now). */
+    if (set.basic !== false) {
+      perDay.forEach((list, d) => { const day = days[d]; if (!list.length) return; const slot = span / list.length;
+        list.forEach((r, i) => { const a = from + slot * i, at = f => a + slot * f, last = r === R;
+          ev(day, at(last ? 0.1 : 0.2), 'challenge', r); ev(day, at(last ? 0.4 : 0.8), 'tribal', r); if (last) ev(day, at(0.75), 'finaltc', r); });
+        day.events.sort((p, q) => p.t < q.t ? -1 : p.t > q.t ? 1 : 0); });
+      return { set, shape: sh, days, edited: false };
+    }
     perDay.forEach((list, d) => {
       const day = days[d];
       if (!list.length) { ev(day, from + span * 0.15, 'mail'); ev(day, from + span * 0.3, 'reward'); ev(day, from + span * 0.5, 'camp', 0, 'Camp time: gather, build, look around'); return; }
