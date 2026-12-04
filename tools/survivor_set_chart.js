@@ -101,7 +101,7 @@ const CODE = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ', names = {};
 const SHORT = { tavua_ne_camp: 'TAVUA: NORTH-EAST CAMP', tavua_ne_crew: 'TAVUA: CAMERA CAMP', tavua_ne_landing: 'TAVUA: NORTH-EAST PIER', tavua_se_camp: 'TAVUA: SOUTH-EAST CAMP', tavua_se_crew: 'TAVUA: CAMERA CAMP', tavua_se_landing: 'TAVUA: SOUTH-EAST PIER',
   tavua_s_camp: 'TAVUA: SOUTH CAMP', tavua_s_clearing: 'TAVUA: FOREST CLEARING', tavua_bush: 'TAVUA: THE BUSH', tavua_village: 'TAVUA: THE VILLAGE', monuriki_camp: 'MONURIKI: CAMP', monuriki_crew: 'MONURIKI: CAMERA CAMP', monuriki_landing: 'MONURIKI: LANDING',
   monuriki_point: 'MONURIKI: SAND POINT', monu_east: 'MONU: LONG BEACH', monu_sw_camp: 'MONU: SOUTH-WEST CAMP', monu_ne: 'MONU: NORTH-EAST BEACH', yanuya_west: 'YANUYA: EXILE BEACH', yadua: 'YADUA: THE EDGE', yadua_spit: 'YADUA: SAND TRIANGLE', sandbank: 'THE SANDBANK',
-  mana_closed: 'MANA: THE CLOSED SIDE', mana_tribal_west: 'MANA: TRIBAL COUNCIL', mana_tribal: 'MANA: THE OVAL', mana_pad_a: 'MANA: CHALLENGE PAD A', mana_pad_b: 'MANA: CHALLENGE PAD B', mana_pad_c: 'MANA: CHALLENGE PAD C', mana_field: 'MANA: CHALLENGE FIELD',
+  mana_closed: 'MANA: THE CLOSED SIDE', mana_tribal_west: 'MANA: TRIBAL COUNCIL', mana_tribal: 'MANA: THE OVAL', mana_pad_a: 'MANA: CHALLENGE PAD A', mana_pad_b: 'MANA: TRIBAL COUNCIL EAST', mana_pad_c: 'MANA: CHALLENGE PAD C', mana_field: 'MANA: CHALLENGE FIELD',
   mana_hill: 'MANA: CROSS HILL', mana_beach: 'MANA: CHALLENGE BEACH', mana_reef: 'MANA: BUTTERFLY REEF', mana_north: 'MANA: NORTH POINT SET', mana_pier_n: 'MANA: NORTH PIER', mana_pier_se: 'MANA: CHALLENGE PIER', mana_base: 'MANA: BASE CAMP', mana_village: 'MANA: THE VILLAGE',
   mana_airstrip: 'MANA: THE AIRSTRIP', mana_beach_nw: 'MANA: NORTH BEACH SET', mana_sanctuary: 'MANA: THE SANCTUARY', mana_mountain: 'MANA: MOUNTAIN VIEW', mana_helipad: 'MANA: HELIPAD', mana_gate_1: 'MANA: THE GATE', mana_gate_2: 'MANA: THE GATE', mana_gate_3: 'MANA: THE GATE',
   malolo_ponderosa: 'MALOLO: PONDEROSA', malolo_jetty: 'MALOLO: PONDEROSA JETTY', malolo_closed: 'MALOLO: OFF LIMITS' };
@@ -142,7 +142,10 @@ const MARKS = [], mark = (x, y, c) => MARKS.push([Math.round(x), Math.round(y), 
   else if (t.type === 'ledge') { for (let j = -t.size; j <= t.size; j++) for (let i = -t.size; i <= t.size; i++) { const d = Math.hypot(i, j); if (d <= t.size - 1) mark(x + i, y + j, 'p'); else if (d <= t.size && (i + j * 3) % 4 === 0) mark(x + i, y + j, 'r'); } }
 });
 /* the HARD BOUNDS of every area (zone): its outline, as a closed line of tiles. The host's map draws them in red in Setup. */
-const BOUNDS = W.zones.map(z => ({ name: names[codeOf[z.id]], kind: z.kind, line: round(z.shape) }));
+/* what the game uses a place for, where that differs from what the picture shows there. The built pad by the east beach is where
+   the newer "Survivor Tribal Council" pin sits (Tom, 2026-12-04: two Tribal sites, the host picks), so the game's second Tribal set stands on it. */
+const USE = { mana_pad_b: 'tribal' };
+const BOUNDS = W.zones.map(z => ({ name: names[codeOf[z.id]], kind: USE[z.id] || z.kind, line: round(z.shape) }));
 /* BAMBOO ROUND EVERY CAMP (Tom, 2026-12-01: "bamboo should be the primary construction element, meaning bamboo plants
    should be readily available around camp"). Five stands a camp, set back from its beach, each a clump of canes with
    gaps to walk through. OUR CALL: where they stand is made up; that the show's shelters are bamboo is not. */

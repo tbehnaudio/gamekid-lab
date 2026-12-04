@@ -138,7 +138,7 @@
   function ground(gx, gy) {
     if (PIER.size && PIER.has(gx + gy * 65536)) return 'p';      // a pier stands over the water
     const g = ground0(gx, gy), m = MARK.size ? MARK.get(gx + gy * 65536) : null;
-    const q = TS && TS.at(gx, gy); if (q && !'WKLRwe'.includes(g)) return q;   // the Tribal Council set (tribal_set.js), on land only
+    const q = TS && G.tribalTileAt(gx, gy); if (q && !'WKLRwe'.includes(g)) return q;   // the Tribal Council set (tribal_set.js), on land only
     return (m && !'WKLR'.includes(g)) ? m : g;
   }
   /* THE REAL SET: what stands on a tile of country. The chart says what really grows in each square (set_cover.json,
