@@ -920,6 +920,64 @@ of processing the other islands had, and "slightly repositioned to fit within ou
 - Zones: **Ponderosa** (a new kind, "jury"), the **Ponderosa jetty**, and **the rest of Malolo** (closed: not in play).
 - The base map's no-boat line still rings only the six filming islands: the notices do not name Malolo.
 
+## 19. Set pieces: what stands on each set (2026-12-03, first pass)
+
+Tom: "populating all of our key areas with the proper set pieces, based on a very deep research of imagery, social
+media posts, satellite imagery ... put buildings and everything that we need ... specific types of challenge courses
+we would leave out." Also decided: torches are items the host can move; the rest of a set is fixed furniture.
+
+### Tribal Council (what every season's set has, whatever its theme)
+- **A new set every season**, built to a theme by the art department (a shipwreck in 49, a white temple in 50, a
+  Japanese village in 46). So there is no one real layout to copy: the game's set is our own design, built from the
+  parts every set shares. *Reported* (Survivor Wiki; Entertainment Now; Parade).
+- **The ritual pieces:** a fire pit the players dip their torches in on their first visit; a seat for each player
+  with their torch behind it; the host's podium; a jury's seats; a voting booth away from the seats, with a pedestal
+  holding the parchment, the pen and the urn; the snuffer. *Reported* (Survivor Wiki, Australian Survivor Wiki,
+  Entertainment Now on season 49's booth and podium).
+- **The booth is raised** out of sight of the seats since David vs. Goliath (season 37): the host says it was lifted
+  so players cannot see what happens while someone votes. *Reported* (Hollywood Reporter, 2018).
+- **Seats:** stumps in some seasons, stone in others (Rachel LaMont, season 47: "my seat at tribal ... was like made
+  of stone"). Players sit close enough to lean over to each other (Parade, season 50). *Reported.*
+- **Where it is on Mana:** Google's close picture of the west-end site (0.36 m a dot) shows the set hidden under the
+  trees, about 22 m across, reached by a curved boardwalk of about 55 m from the beach, with the chapel 70 m south.
+  *Seen.* One location guide calls the set "pagoda-style" in "a round jungle clearing near the sea". *Reported.*
+- **Getting there:** the tribes come by boat (People, season 50; Insider, season 39). *Reported.*
+
+### Camps
+- What a tribe has at camp: tree mail, where news of challenges, Tribal and the merge arrives, and a well of
+  untreated water. *Reported* (Survivor Wiki, "Camp").
+- New era: the tribe starts with a pot, a machete and a flint, and no food (seasons 41 on). *Reported* (TV Fanatic,
+  season 41; True Dork Times, seasons 45 and 48).
+- After the merge, one camp, new buffs, and a new tribe flag the tribe paints. *Reported* (Wikipedia, Survivor franchise).
+- Already in the design: the well, tree mail, the shelter and fire, a med box, a boat landing, an OFF LIMITS sign.
+
+### Challenges (no courses)
+- Every challenge has the **starting mats** the tribes stand on and the **host's mat**; the host also uses a podium
+  about three feet high (Parade, season 50; TV Line, season 50). *Reported.*
+- **The sit-out bench**, for players sitting out when tribes are uneven (an advantage was once hidden under it,
+  season 41). *Reported* (CBS News; TV Fanatic).
+- Courses themselves are built and taken down for each challenge, and local villagers reuse the materials. *Reported*
+  (Unanswered, a local's account). Left out, as Tom said.
+
+### Not found yet (next pass)
+- Close pictures of a camp's well and tree mail box in the new era; the Sanctuary's furniture; the marooning set-up.
+- Cast and crew posts on Instagram and TikTok (the search tool does not reach them well).
+
+### OUR CALL: the pieces the game will place (a proposal for Tom)
+1. **Tribal Council (Mana, west end):** the boardwalk in from the beach; the dipping fire at the entrance and the
+   line past which players are walked to their seats; two curved rows of stumps, a torch holder behind each; the fire
+   pit in front of them; the host's podium and table with the urn; the jury's bench to one side; the voting booth up a
+   few steps, out of sight, with its pedestal. A theme of our own (carved posts, woven screens, firelight).
+2. **The Oval (final Tribal and fire-making):** two fire-making stations (a post, a rope, a pit each), the finalists'
+   seats, the jury's bench.
+3. **Each camp:** well, tree mail post, flag pole with the tribe's flag, fire pit, med box, OFF LIMITS sign, and each
+   player's torch kept at camp (an item).
+4. **Challenge places:** the host's podium and mat, a starting mat for each tribe, the sit-out bench, and a table for
+   the reward on show.
+5. **The Sanctuary:** a feast table under a thatched shelter.
+6. **Ponderosa and the real buildings** (the resort on Mana, the villages, Ponderosa's bures and pools): their
+   mapped footprints, drawn as plain buildings.
+
 ## Sources
 
 - OpenStreetMap (shorelines, beaches, reef, rock, buildings, tracks; read 2026-12-01). Data is by OpenStreetMap contributors and must be credited where used.
@@ -975,3 +1033,4 @@ of processing the other islands had, and "slightly repositioned to fit within ou
 - Reality Blurred on Ponderosa: 2022 (Survivor 42): https://www.realityblurred.com/realitytv/2022/05/survivor-ponderosa-jury-videos/ ; July 2025 (the Love Island villa): https://www.realityblurred.com/realitytv/2025/07/love-island-usa-villa-survivor-ponderosa/ ; January 2026: https://www.realityblurred.com/realitytv/2026/01/survivor-ponderosa-pre-gaming-jury-deliberations/
 - Wikipedia, "Malolo": https://en.wikipedia.org/wiki/Malolo ; Gigaplaces, hiking Malolo ("almost 200 m"): https://www.gigaplaces.com/en/article-hike-through-hinterland-of-malolo/
 - Esri World Imagery Wayback, release of 2026-02-26 (Malolo's picture): https://livingatlas.arcgis.com/wayback/
+- Set pieces (read 2026-12-03): Survivor Wiki, "Tribal Council" and "Camp"; Australian Survivor Wiki, "Tribal Council"; Entertainment Now, the host's tour of the season 49 set; Parade/AOL, at the season 50 premiere; Hollywood Reporter, the David vs. Goliath set (2018); Surviving Tribal, Rachel LaMont on seats; CBS News and TV Fanatic, season 41 episode 8 (the sit-out bench); TV Line, a season 50 challenge; TV Fanatic, season 41 premiere; True Dork Times, seasons 45 and 48; Unanswered, "Where Survivor is filmed"; Atlas of Wonders, Survivor 50 locations; Google Maps close picture of the west Tribal site (archive: g_tc_west_218.jpg)
