@@ -147,6 +147,7 @@
       const p = { who: c.name, cast: c, tribe: tr, style: G.survivorLook(c.look, tr.color, true, false), bare: G.survivorLook(c.look, tr.color, false, false), map: 'world', x: at.x, y: at.y, home: at, dir: 'down', seen: true, wait: 20 + Math.random() * 240, last: null, trail: [], has: [] };
       if (S.me === c.id && seatCast() && c.unplaced) p.mine = true;   // this device's player, waiting in the queue: moved like everyone else until let in
       else if (S.me === c.id && seatCast()) { p.real = true; p.seen = false; if (was && was.seen) Object.assign(p, { map: was.map, x: was.x, y: was.y, dir: was.dir, pack: was.pack, packAt: was.packAt, matAt: was.matAt, has: was.has || [], seen: true }); }
+      if (c.gone) { p.away = true; p.hold = true; }         // booted: off the island (Tom, 2026-12-04)
       if (c.unplaced) { p.away = true; p.hold = true; }     // not on the set yet: the season has begun but nobody has been brought in (Tom, 2026-12-03: "the whole map would be blank")
       /* THE QUEUE (Tom, 2026-12-03: "all the players will just be waiting in the queue effectively. to be released into the island ...
          the queue, as far as the players concerned, will be just the logo"). A player waiting is like everyone else on this map: The
@@ -157,7 +158,7 @@
   let sentWait = null;                                          // what the game was last told: waiting in the queue, or not
   function sendJoin() {                                         // tell the game who its player is this season (or nobody, when the season ends)
     const S = crew.season, c = S.begun ? S.cast.find(q => q.id === S.me) : null, p = c && people.find(q => q.cast === c);
-    sentWait = !!(c && c.unplaced);                             // waiting: their screen shows only the logo. here: where they stand when they are let in
+    sentWait = !!(c && (c.unplaced || c.gone));                             // waiting: their screen shows only the logo. here: where they stand when they are let in
     if (chan) chan.postMessage({ t: 'join', me: c ? { id: c.id, name: c.name, tribe: S.tribes[c.tribe].name, look: c.look, buff: S.tribes[c.tribe].color, at: p.home, waiting: sentWait, here: p.seen && p.map === 'world' && !p.away ? { x: p.x, y: p.y } : null } : null });
   }
   const queued = p => !!(p && p.mine && p.cast && p.cast.unplaced);   // this device's player, still in the queue: moved like everyone else
@@ -841,12 +842,26 @@
     if (gath) gath.list = gath.list.filter(o => o !== e);       // off Tribal's list: the rest are still held in their seats
     say("It's time for you to go.");
   }
+  /* BOOTED (Tom, 2026-12-04: the voted-out player is "escorted out, onto the boardwalk, out of the council area, and then
+     it stands on the end there. That could be the opportunity for the host to keep the mic open for them until the host decides,
+     all right, you've been talking long enough, and then he can just boot them right then and there"; after that "they would be
+     out of the server. And if they tried to get back in, they would just be stuck at the logo"). After "It's time for you to
+     go" they stand at the end of the boardwalk until the host presses Boot. Then they are gone from the island: off the map,
+     and their own screen is the logo and nothing else, for good (cast.gone, kept with the season). The mic while they stand
+     there and the closing confessional come with Discord and recording. */
+  const waitingBoot = () => (snuffGone && snuffGone.p && snuffGone.p.cast && snuffGone.p.cast.out && !snuffGone.p.cast.gone) ? snuffGone : null;
+  function bootOut() {
+    const e = waitingBoot(); if (!e) return; const p = e.p, c = p.cast; c.gone = true;
+    p.route = null; p.then = null; p.away = true; p.hold = true; p.trail = []; Object.keys(cardIn).forEach(k => { if (cardIn[k] === p.who) delete cardIn[k]; }); if (follow === p.who) follow = null;
+    save(); sendJoin(); hostCmd({ cmd: 'cut', title: 'GONE', sub: p.who }); say(p.who + ' is out of the game.'); renderPanel(); renderCard();
+  }
   /* BACK A STEP after the snuff (the sweep, 2026-12-04: "Back a step" un-read the votes but left the player standing outside, or
      stuck at the pebbles). Whoever was walked out comes back inside and is on Tribal's list again: a pretend player straight to
      their stump, a real one in through the gate to light up and sit again like anyone else. */
   let snuffGone = null;
   function snuffUndo() {
     const S = TSET(), e = (snuff && snuff.e) || snuffGone; snuff = null; snuffGone = null; if (!S || !gath || !e) return;
+    if (e.p.cast && e.p.cast.gone) { delete e.p.cast.gone; e.p.away = false; save(); sendJoin(); }   // booted, and he went back a step: they are in the game again
     { const n = (crew.ground || []).length; crew.ground = (crew.ground || []).filter(g => !(g.item === 'torch_x' && g.name === e.p.who)); if (crew.ground.length !== n) { save(); if (e.p.real) hostCmd({ cmd: 'snuff', stage: 'back' }); else e.p.torch = 'lit'; } }   // Back a step: the record comes down and the torch is theirs again
     const p = e.p; if (!gath.list.includes(e)) gath.list.push(e);
     if (p.real) { S.setShut(false); hostCmd({ cmd: 'walk', path: stepsToward({ x: p.x, y: p.y }, S.arrive), face: 'up' }); S.setShut(true); return; }
@@ -1230,10 +1245,14 @@
   }
   function resultLine() { const o = tc.order, p = make('p', 'fstat result'); p.id = 'resultline'; p.innerHTML = o.out ? '<b>' + esc(o.out) + '</b> ' + (o.how === 'rocks' ? 'drew the odd rock.' : o.how === 'agreed' ? 'goes: the others agreed.' : 'is voted out.') : '<b>' + (tc.round === 2 ? 'Still tied:' : 'A tie:') + '</b> ' + esc(o.tie.join(' and ')) + '.'; return p; }
 
+  /* FEW WORDS IN EVENTS (Tom, 2026-12-04: "reduce the description text and instruction text for the events ... I would just
+     rather the buttons be the buttons and the order you press them is just fairly obvious and that is sort of the intuitive
+     instruction"). A line of text here says what IS (who is at the booth, how many have voted, who is tied), never what to do
+     next: the buttons say that. */
   function renderLive(part) {                                    // part 'talk': the Talk tool; otherwise Events
     const TALK = part === 'talk', el = $(TALK ? '#tab-talk' : '#tab-live'), S = crew.season; el.innerHTML = '';
     const bigBtn = (label, cls, fn) => { const b = make('button', 'btn ' + (cls || ''), label); b.type = 'button'; b.style.cssText = 'width:100%;min-height:52px;font-size:17px;margin-top:10px'; b.addEventListener('click', fn); return b; };
-    if (!S.begun) { const c = make('div', 'card'); c.appendChild(make('div', 't', 'No season is running')); c.appendChild(make('p', 'hint', 'Set the rules, the cast and the schedule, then press BEGIN.')); c.appendChild(bigBtn('Set up the season and BEGIN ›', '', () => openMenu(true, 'cast'))); el.appendChild(c); return; }
+    if (!S.begun) { const c = make('div', 'card'); c.appendChild(make('div', 't', 'No season is running')); c.appendChild(make('p', 'hint', 'Begin a season first.')); c.appendChild(bigBtn('Set up the season and BEGIN ›', '', () => openMenu(true, 'cast'))); el.appendChild(c); return; }
     if (TALK) return renderTalk(el);
     renderEvents(el);
   }
@@ -1267,7 +1286,8 @@
     const es = evState[K] || {}, done = es.done || {}; delete done[k];
     if (K === 'challenge' && k === 'result') es.won = null;
     if (K === 'tribal' && k === 'read' && tc && tc.order && tc.order.out) { const c = crew.season.cast.find(q => q.name === tc.order.out); if (c) c.out = false; tc.read = 0; tc.readIdx = []; run().wait = null; snuffUndo(); }
-    if (K === 'tribal' && k === 'vote' && tc) { tc.order = null; tc.read = 0; tc.readIdx = []; run().wait = null; }
+    if (K === 'tribal' && k === 'vote' && tc) { if (tc.order && tc.order.out && (snuff || snuffGone)) { const c = crew.season.cast.find(q => q.name === tc.order.out); if (c) c.out = false; snuffUndo(); }   // part way through the torch, or walked out and waiting to be booted: they come back too
+      tc.order = null; tc.read = 0; tc.readIdx = []; run().wait = null; }
     save(); quiet();
   }
   function renderEvents(el) {
@@ -1278,7 +1298,7 @@
     c1.appendChild(make('div', 'ch', 'Events'));
     EVLIST.forEach(([k, ic, n]) => { const b = make('button', 'c3b evb' + (K === k ? ' on' : ''), '<span class="evn">' + esc(n) + '</span><span class="evi">' + ic + '</span>'); /* the word, then its icon to the right (Tom: the trophy was "coming out of the top of the button") */ b.type = 'button'; b.setAttribute('data-ev', k); b.addEventListener('click', () => { evSel = k; evStage = null; renderPanel(); }); c1.appendChild(b); });
     c2.appendChild(make('div', 'ch', 'Stages'));
-    if (!K) c2.appendChild(make('p', 'hint', 'Pick an event.'));
+    void 0;
     /* THE STEP TRAIL (Tom, 2026-12-03: "when those buttons are pressed, then it sort of like releases the next one ... all the
        buttons have dots, and when once they're done, the dot is green, and then it goes to the next button"; a step is open only
        when it makes sense, so nobody is pulled into a booth from camp; "you would be able to go back"; locked steps stay locked:
@@ -1306,39 +1326,38 @@
     const go = step => { run().wait = null; fire(step); };
     if (!S || !S.begun) c3.appendChild(make('p', 'hint', 'Begin a season first.'));
     else if (K && !open(evStage)) { c3.appendChild(make('p', 'hint', esc(cond.why || 'Do the step before first.'))); if (K === 'tribal' && forgotten().length) big('🔥 Bring their torches (' + forgotten().length + ')', '', bringTorches, 'evtorches'); }
-    else if (!K) c3.appendChild(make('p', 'hint', 'Pick an event, then a stage. Nothing runs by itself: you run it.'));
+    else if (!K) c3.appendChild(make('p', 'hint', ''));
     else if (evStage === 'in') {
       status();
       if (!mine) {
         const f1 = make('div', 'field', '<span>Who</span>'); f1.appendChild(segOf([['all', 'Everyone']].concat(S.tribes.map((t, i) => [i, t.name])), () => evWho, v => { evWho = v; })); c3.appendChild(f1);
         const f2 = make('div', 'field', '<span>How</span>'); f2.appendChild(segOf([[false, '🎥 Cinematic'], [true, '⚡ Snap']], () => snapMove, v => { snapMove = v; })); c3.appendChild(f2);
         if (K === 'challenge') { const f3 = make('div', 'field', '<span>Where</span>'), sl = make('select', 'camp'); sl.id = 'evarea'; [['', PLACES[0][1] + ' (the usual)']].concat(arenas().map(a => [a.b.name, a.name + ', ' + a.isle])).forEach(([v, n]) => { const o = make('option'); o.value = v; o.textContent = n; sl.appendChild(o); }); sl.value = evArea || ''; sl.addEventListener('change', () => { evArea = sl.value || null; const a = arenas().find(q => q.b.name === evArea); if (a) lightArea(a); renderPanel(); }); f3.appendChild(sl); c3.appendChild(f3); }
-        c3.appendChild(make('p', 'hint', 'To ' + esc(K === 'challenge' && evArea ? (arenas().find(q => q.b.name === evArea) || { name: PLACES[0][1] }).name : PLACES[K === 'tribal' ? 1 : 0][1]) + ', a boat a tribe. They stand on their marks when they land. To bring another tribe later, send it there from Tribes: it joins them.'));
+        c3.appendChild(make('p', 'hint', 'To ' + esc(K === 'challenge' && evArea ? (arenas().find(q => q.b.name === evArea) || { name: PLACES[0][1] }).name : PLACES[K === 'tribal' ? 1 : 0][1]) + '.'));
         big('Bring them in', '', () => bringIn(K), 'evbring');
-      } else c3.appendChild(make('p', 'hint', here && here.phase === 'locked' ? 'Everyone is on their mark. Next stage when you are ready.' : 'On their way.'));
+      } else c3.appendChild(make('p', 'hint', here && here.phase === 'locked' ? 'On their marks.' : 'On their way.'));
     } else if (evStage === 'play') {
-      status(); c3.appendChild(make('p', 'hint', 'The challenge itself plugs in later. Run it your way, and call it.'));
+      status(); c3.appendChild(make('p', 'hint', 'No game yet.'));
       quickSay(['Survivors ready?', 'Go!', 'We have a winner!']); sayLine();
     } else if (evStage === 'result') {
-      c3.appendChild(make('p', 'hint', K === 'challenge' ? 'Who won? Get them there and home with Move, in Tribes.' : 'Who won?'));
+      c3.appendChild(make('p', 'hint', 'Who won?'));
       const g = make('div', 'seg'); S.tribes.forEach((t, i) => { const b = make('button', es.won === t.name ? 'on' : '', esc(t.name)); b.type = 'button'; b.setAttribute('data-won', i); b.addEventListener('click', () => { es.won = t.name; done.result = true; quiet(); hostCmd({ cmd: 'cut', title: t.name.toUpperCase() + ' WINS', sub: 'THE CHALLENGE' }); renderPanel(); }); g.appendChild(b); }); c3.appendChild(g);
-      if (es.won) c3.appendChild(make('p', '', '<b>' + esc(es.won) + '</b> won. Give a reward from Items if there is one.'));
+      if (es.won) c3.appendChild(make('p', '', '<b>' + esc(es.won) + '</b> won.'));
     } else if (evStage === 'talk') {
       /* VOICE ONLY (Tom, 2026-12-04: the Talk step "doesn't need something for typing ... it should all just be voice"). The call
          button is a placeholder until Discord is connected. And NO DEAD STOPS ("why do I have to hit the button twice to get
          there?"): Done talking opens the vote. */
-      c3.appendChild(make('p', 'hint', 'Talk it through by voice.'));
       big('📞 Open the group call', '', () => { const to = here ? here.who : 'Everyone'; logTalk('call', to, 'Group call'); renderPanel(); }, 'evcall');
       big('Done talking \u203a', '', () => { done.talk = true; if (K === 'tribal' && here && here.phase === 'locked' && !tc) go(['Open the vote', 'vote']); renderPanel(); }, 'evtalkdone');
     } else if (evStage === 'vote') {
-      if (!here || here.phase !== 'locked') c3.appendChild(make('p', 'hint', 'Send them to Tribal Council with Move, in Tribes. They vote from their marks.'));
+      if (!here || here.phase !== 'locked') c3.appendChild(make('p', 'hint', 'Nobody is at Tribal yet.'));
       else if (!tc) big('Open the vote', '', () => go(['Open the vote', 'vote']), 'evvote');
       else {
         /* the list scrolls; what it says and the one button stay put (Tom, 2026-12-04: "the scrolling is for the list items. If
            it's a control or a label or something, that has to be on a stationary margin"; "Everyone has voted" looked like a
            button and was not one; Tally was a button and looked switched off) */
         c3.appendChild(voteList()); const nv = votersNow().length, all = tc.votes.length === nv;
-        stat((tc.tied ? '<b>Revote:</b> ' + esc(tc.tied.join(' or ')) + '.<br>' : '') + (tc.at ? esc(tc.at) + ' is at the voting booth.' : all ? '<b>Everyone has voted.</b>' : tc.votes.length + ' of ' + nv + ' have voted. Tap a player to send them.'), 'votestat');
+        stat((tc.tied ? '<b>Revote:</b> ' + esc(tc.tied.join(' or ')) + '.<br>' : '') + (tc.at ? esc(tc.at) + ' is at the voting booth.' : all ? '<b>Everyone has voted.</b>' : tc.votes.length + ' of ' + nv + ' voted.'), 'votestat');
         if (!tc.order) { const b = big(all ? 'Tally the votes' : 'Tally now (' + tc.votes.length + ' of ' + nv + ')', '', () => { go(['Tally', 'tally']); done.vote = true; evStage = 'read'; renderPanel(); }, 'evtally'); b.disabled = !!tc.at || !tc.votes.length; }
       }
     } else if (evStage === 'read') {
@@ -1347,42 +1366,43 @@
         if (!sealed()) run().wait = 'read';
         const picking = sealed() && !tc.order.out && (!!tc.dead || !drawers().length);   // choosing who goes, or who draws: that list has the room, not the votes already read
         if (!picking) { c3.appendChild(readOut()); foot.appendChild(tallyLine()); }
-        if (!sealed()) stat('Tap a vote to read it out. Stop at THE BOOT.', 'readhint');
-        else { if (tc.dead !== 'rocks') foot.appendChild(resultLine());   // drawing rocks: the line above the list already names the tied, and the list needs the room
+        if (sealed()) { if (tc.dead !== 'rocks') foot.appendChild(resultLine());   // drawing rocks: the line above the list already names the tied, and the list needs the room
           /* A TIE (see "A TIE, THE SHOW'S WAY" above): a revote, then a deadlock, then rocks. The lists scroll; what it says
              and the buttons stay put. */
           if (!tc.order.out) {
             const tie = tiedNow(), dr = drawers(), again = () => { delete done.vote; revote = tie.slice(); tc = null; go(['Open the vote', 'vote']); evStage = 'vote'; renderPanel(); };
             const pickList = (names, attr, tag, fn) => { const l = make('div', 'list vote'); names.forEach(n => { const p = people.find(q => q.who === n), row = make('button', 'item'); row.type = 'button'; row.setAttribute(attr, n); if (p) row.appendChild(face(p)); const col = make('div', 'grow'); col.appendChild(make('div', 't', esc(n))); const tg = tag(n); if (tg) col.appendChild(make('span', 'tag ' + tg[1], tg[0])); row.appendChild(col); row.addEventListener('click', () => fn(n)); l.appendChild(row); }); c3.appendChild(l); };
-            if (tc.round !== 2 && dr.length) { stat('The others vote again, for one of the tied.', 'tiestat'); big('Revote \u203a', '', again, 'evrevote'); }
-            else if (!dr.length) { stat('Everyone here is tied. Tap who goes.', 'tiestat'); pickList(tie, 'data-agree', () => null, n => tieOut(n, 'agreed')); }
-            else if (!tc.dead) { stat('<b>Deadlock.</b> The others all agree who goes, or they draw rocks.', 'tiestat'); big('They agreed \u203a', '', () => { tc.dead = 'agree'; renderPanel(); }, 'evagree'); big('🪨 No: draw rocks \u203a', 'warn', () => { tc.dead = 'rocks'; tc.safe = []; renderPanel(); }, 'evrocks'); }
-            else if (tc.dead === 'agree') { stat('Tap the one they all agreed on.', 'tiestat'); pickList(tie, 'data-agree', () => null, n => tieOut(n, 'agreed')); big('\u2039 Back', 'quiet', () => { tc.dead = null; renderPanel(); }, 'evdeadback'); }
+            if (tc.round !== 2 && dr.length) { big('Revote \u203a', '', again, 'evrevote'); }
+            else if (!dr.length) { stat('Who goes?', 'tiestat'); pickList(tie, 'data-agree', () => null, n => tieOut(n, 'agreed')); }
+            else if (!tc.dead) { stat('<b>Deadlock.</b>', 'tiestat'); big('They agreed \u203a', '', () => { tc.dead = 'agree'; renderPanel(); }, 'evagree'); big('🪨 No: draw rocks \u203a', 'warn', () => { tc.dead = 'rocks'; tc.safe = []; renderPanel(); }, 'evrocks'); }
+            else if (tc.dead === 'agree') { stat('Who goes?', 'tiestat'); pickList(tie, 'data-agree', () => null, n => tieOut(n, 'agreed')); big('\u2039 Back', 'quiet', () => { tc.dead = null; renderPanel(); }, 'evdeadback'); }
             else { const safe = tc.safe || [], left = dr.filter(n => !safe.includes(n));
-              stat(esc(tie.join(' and ')) + (tie.length > 1 ? ' are' : ' is') + ' safe. <b>' + left.length + '</b> ' + (left.length === 1 ? 'draws' : 'draw') + '. Tap anyone who is immune.', 'tiestat');
+              stat(esc(tie.join(' and ')) + (tie.length > 1 ? ' are' : ' is') + ' safe. <b>' + left.length + '</b> ' + (left.length === 1 ? 'draws' : 'draw') + '. Tap anyone immune.', 'tiestat');
               pickList(dr, 'data-rock', n => safe.includes(n) ? ['Immune: no rock', 'found'] : ['Draws', ''], n => { tc.safe = safe.includes(n) ? safe.filter(q => q !== n) : safe.concat([n]); renderPanel(); });
               const b = big('🪨 Draw the rocks', 'warn', () => drawRocks(), 'evdraw'); b.disabled = !left.length; big('\u2039 Back', 'quiet', () => { tc.dead = null; renderPanel(); }, 'evdeadback'); }
           }
+          else if (waitingBoot() && !snuff) { /* walked out and waiting at the end of the boardwalk: the Boot button is below */ }
           else if (!(gath && gath.set && TSET())) big('🔥 The tribe has spoken', 'warn', () => { go(['Out', 'out']); done.read = true; renderPanel(); }, 'evout');
           else if (!snuff) big('🔥 Bring your torch', 'warn', () => go(['Out', 'out']), 'evout');
-          else if (snuff.stage === 'walking') stat(esc(snuff.name) + ' is bringing their torch up.', 'snuffstat');
+          else if (snuff.stage === 'walking') stat(esc(snuff.name) + ' is walking up.', 'snuffstat');
           else if (snuff.stage === 'there') big('🔥 Snuff the torch', 'warn', () => snuffDo(), 'evsnuff');
-          else big("It's time for you to go", '', () => { snuffGo(); done.read = true; advance(); }, 'evgo'); } } }
+          else if (snuff.stage === 'snuffed') big("It's time for you to go", '', () => { snuffGo(); renderPanel(); }, 'evgo'); } } }
+      { const w = waitingBoot(); if (w && !snuff) { stat('<b>' + esc(w.p.who) + '</b> is at the end of the boardwalk.', 'bootstat'); big('Boot ' + esc(w.p.who), 'warn', () => { bootOut(); done.read = true; advance(); }, 'evboot'); } }
     } else if (evStage === 'home') {
       status();
       if (mine && mine.phase === 'there') { big('⛵ Send them home', '', () => { done.home = true; tripHome(mine); renderPanel(); }, 'release'); big('🚶 Let them roam', 'quiet', () => { done.home = true; tripRoam(mine); renderPanel(); }, 'evroam'); }
-      else if (!mine) c3.appendChild(make('p', 'hint', stillAtSet ? 'They are free to roam the set. Send them home from Tribes when you are ready.' : 'Nobody is out for this event.'));
-    } else if (K === 'swap') { c3.appendChild(make('p', 'hint', 'Everyone is dealt into new tribes and goes to a new camp.')); big('Swap the tribes', 'warn', () => { reTribe(); renderPanel(); }, 'evswap'); }
+      else if (!mine) c3.appendChild(make('p', 'hint', stillAtSet ? 'They are free to roam.' : 'Nobody is out.'));
+    } else if (K === 'swap') { big('Swap the tribes', 'warn', () => { reTribe(); renderPanel(); }, 'evswap'); }
     else if (K === 'mail') {                                     /* TREE MAIL FOR EVERYONE (Tom, 2026-12-03: "a tree mail going to everybody would be like an event. But sometimes a tree mail only goes to one tribe"): one letter, every tribe. A letter to one tribe is on that tribe's head in Tribes. */
-      c3.appendChild(make('p', 'hint', 'One letter to every tribe. For one tribe only, use ' + IC.mail + ' on its head in Tribes.'));
+      c3.appendChild(make('p', 'hint', 'One letter to every tribe.'));
       c3.appendChild(writeLine('mailall', 'Tree mail for everyone', t => { logTalk('mail', 'Everyone', t); renderPanel(); }));
       (S.talk || []).filter(e => e.kind === 'mail' && e.to === 'Everyone').slice(0, 3).forEach(e => c3.appendChild(talkRow(e)));
     }
     else if (K === 'opening') {                                  /* THE OPENING IS AN EVENT (Tom, 2026-12-03: "make the game intro an event that you can fire whenever ... if the game is first starting, obviously you press the start button and it begins ... but the intro doesn't actually fire until you press the event"; "imagine just firing it off randomly just for fun ... it's inconsequential, it's just flavor"). Everyone is boated in to the marooning beach (Settings, 4), and stands there as one group to send on. */
-      c3.appendChild(make('p', 'hint', 'Everyone rides in by boat to ' + esc(crew.maroon === 'yadua' ? 'Yadua\'s sand triangle' : 'Monuriki\'s sand point') + ' and lines up in an arc, and you walk in. Then send them on from Tribes. It stops any boat trips under way. Change the beach in Settings, 4.'));
+      c3.appendChild(make('p', 'hint', 'To ' + esc(crew.maroon === 'yadua' ? 'Yadua\'s sand triangle' : 'Monuriki\'s sand point') + '.'));
       big('🎬 Play the opening', '', () => { endGather(); if (opening) finishOpening(); trips = []; docks = []; moored = {}; dropHost(); if (beginOpening()) { save(); say('Here come the boats.'); } else say('Nobody to bring in.'); renderPanel(); }, 'evopening');
     }
-    else if (K === 'merge') { c3.appendChild(make('p', 'hint', 'Joining the tribes into one is not built yet. This plays the title for everyone.')); big('🤝 Drop your buffs', 'quiet', () => { hostCmd({ cmd: 'cut', title: 'THE MERGE', sub: 'DROP YOUR BUFFS' }); }, 'evmerge'); }
+    else if (K === 'merge') { c3.appendChild(make('p', 'hint', 'Not built yet.')); big('🤝 Drop your buffs', 'quiet', () => { hostCmd({ cmd: 'cut', title: 'THE MERGE', sub: 'DROP YOUR BUFFS' }); }, 'evmerge'); }
     framed(c1, 'ev:list'); framed(c2, 'ev:st:' + K); framed(c3, 'ev:c:' + K + ':' + evStage, { foot: foot.children.length ? foot : null });
     cols.appendChild(c1); cols.appendChild(c2); cols.appendChild(c3); el.appendChild(cols);
   }
@@ -2254,7 +2274,7 @@
           t.addEventListener('click', e => { e.stopPropagation(); if (movePick.has(ti)) { movePick.delete(ti); ps.forEach(q => { if (q !== p && !onLeave(q)) pickPeople.add(q.who); }); } else if (pickPeople.has(p.who)) pickPeople.delete(p.who); else pickPeople.add(p.who); renderPanel(); }); row.appendChild(t);
           const b = make('button', 'item'); b.type = 'button'; b.setAttribute('data-who', p.who); b.appendChild(face(p));
           b.appendChild(make('div', 'grow', '<div class="t">' + esc(p.who) + '</div><div class="s">' + esc(p.cast.real || 'No real name yet') + '</div>'));
-          if (onLeave(p)) b.appendChild(make('span', 'tag wait', p.cast.out ? 'Voted out' : 'Leave')); if (p.real) b.appendChild(make('span', 'tag' + (live() ? ' live' : ''), 'You'));
+          if (onLeave(p)) b.appendChild(make('span', 'tag wait', p.cast.gone ? 'Gone' : p.cast.out ? 'Voted out' : 'Leave')); if (p.real) b.appendChild(make('span', 'tag' + (live() ? ' live' : ''), 'You'));
           b.addEventListener('click', () => { cardIn[ti] = p.who; scoreOpen = scoreOpen === ti ? null : scoreOpen; follow = p.who; if (p.seen) { flyTo(p.px + 8, p.py + 8, closeUp()); } renderChips(); renderPanel(); });   // the column becomes their card, and the map flies to them (Tom: "Yes, still fly to them")
           row.appendChild(b); list.appendChild(row);
         });
@@ -2567,7 +2587,7 @@
     return n;
   }
   function begin() {
-    const S = crew.season; S.begun = true; S.begunAt = Date.now(); admin = false; crew.palms = {}; crew.rocks = {}; S.cast.forEach(c => { delete c.out; });   // a new season: nobody is voted out   // a new season: every palm is whole again, every rock unturned
+    const S = crew.season; S.begun = true; S.begunAt = Date.now(); admin = false; crew.palms = {}; crew.rocks = {}; S.cast.forEach(c => { delete c.out; delete c.gone; });   // a new season: nobody is voted out   // a new season: every palm is whole again, every rock unturned
     document.body.classList.remove('menu'); tab = 'live'; if (!S.cast.some(c => c.id === S.me)) S.me = S.cast[0].id;
     if (!crew.schedule && SCH) { if (!setup) setup = Object.assign({}, SCH.DEFAULTS, { start: today() }); crew.schedule = SCH.build(Object.assign(setup, SEA.forSchedule(S.rules), { players: S.cast.length })); }
     /* on a phone the panel drops out of the way: the map is the news */
@@ -2753,6 +2773,13 @@
   function removePlayer(c) {
     const S = crew.season, p = people.find(q => q.cast === c);
     if (p) { offGather(p); unTrip(p); const i = people.indexOf(p); if (i >= 0) people.splice(i, 1); Object.keys(cardIn).forEach(k => { if (cardIn[k] === p.who) delete cardIn[k]; }); pickPeople.delete(p.who); }
+    /* THEIR TORCH GOES WITH THEM (Tom, 2026-12-04: "No ability to quit ... the host will just remove them"; "getting booted is
+       just being booted for any reason, whether it's something bad or something innocuous"). Removed by the host, for whatever
+       reason: no snuff and no record on the set (the show does not snuff a quitter's torch). The one they own, wherever it
+       lies, is taken out of the world; if they never picked one up, one of the spare torches standing at Tribal goes, so there
+       is still one torch a player and no more. A snuffed torch from an earlier vote is somebody else's record and stays. */
+    { const g0 = crew.ground || []; let g1 = g0.filter(g => !(LIVE.test(g.item) && g.by === c.name)); crew.things.forEach(t => { if (t.holds && LIVE.test(t.holds.type || '') && t.holds.by === c.name) t.holds = null; });
+      crew.ground = g1; const left = S.cast.filter(q => q !== c && !q.out).length; if (torchesInWorld() > left) { const i = crew.ground.findIndex(g => LIVE.test(g.item) && g.by === 'HOST'); if (i >= 0) crew.ground.splice(i, 1); } }
     S.cast = S.cast.filter(q => q !== c); if (S.leave) delete S.leave[c.id]; S.removed = (S.removed || []).concat([{ name: c.name, real: c.real || '', tribe: (S.tribes[c.tribe] || {}).name || '', at: Date.now() }]);
     if (S.me === c.id) S.me = null; save(); sendJoin(); fillMe(); renderPanel(); renderCard();
   }
@@ -3071,7 +3098,7 @@
   const frame = $('#game');
   let ready = false; try { ready = !!(frame.contentWindow && frame.contentWindow.G && frame.contentDocument.readyState === 'complete' && frame.contentWindow.G.boot); } catch (e) { ready = false; }
   if (ready) start(); else frame.addEventListener('load', start);
-  window.CREWVIEW = { tc() { /* tests: the vote as it stands */ return tc ? { round: tc.round, tied: tc.tied || null, votes: tc.votes.length, dead: tc.dead || null, safe: tc.safe || [], out: tc.order ? tc.order.out || null : null, how: tc.order ? tc.order.how || null : null, tie: tc.order ? tc.order.tie || null : null, voters: votersNow().map(o => o.p.who) } : null; }, voteAs(by, name) { /* tests: a vote written down without the walk to the booth */ castVote(by, name, null); }, stages() { return (G && G.SURVIVOR_STAGES) || null; }, tiles(x0, y0, x1, y1) { /* tests: the tiles of a box, and whether each can be walked */ const out = []; for (let y = y0; y <= y1; y++) { const r = []; for (let x = x0; x <= x1; x++) r.push([tileOf('world', x, y), walkable(x, y) ? 1 : 0]); out.push(r); } return out; }, journey() { /* tests: the box a trip is fitted to, and where it sits on the screen */ const b = journeyBox(); return { box: b, scr: b ? [b[0] * T * view.s + view.x, b[1] * T * view.s + view.y, (b[2] + 1) * T * view.s + view.x, (b[3] + 1) * T * view.s + view.y] : null, W, seen: seenH(), flying: !!fly, free: boardFree, room: ROOM, cast: people.filter(q => q.cast && q.seen && !q.away).map(q => [q.px * view.s + view.x, q.py * view.s + view.y]) }; }, torchesOut(n) { /* tests: what the host does by hand with Items, Torch, On the ground: a torch on n open squares inside each Tribal ring, by the way in */ (G.TRIBAL_SETS || []).forEach(S => { let k = 0; for (let r = 2; r < 9 && k < n; r++) for (let y = S.gateIn.y - r; y <= S.gateIn.y + r && k < n; y++) for (let x = S.gateIn.x - r; x <= S.gateIn.x + r && k < n; x++) { if (!S.inside(x, y) || S.at(x, y) !== 'Qd' || (crew.ground || []).some(g => g.x === x && g.y === y) || (Math.abs(x - S.gateIn.x) + Math.abs(y - S.gateIn.y)) % 2) continue; (crew.ground = crew.ground || []).push({ map: 'world', x, y, item: 'torch', by: 'HOST', crew: true }); k++; } }); save(); return (crew.ground || []).length; }, snuffWalk(n) { snuffWalk(n); }, labDbg() { return (labDbg || []).map(l => [l.id, Math.round(l.x), Math.round(l.y), Math.round(l.size), l.at ? l.at.map(v => typeof v === 'number' ? Math.round(v) : v) : null]); }, labUI() { return labelUI; }, labels() { return Object.keys(labA).filter(k => labA[k] > 0); }, skipOpening(home) { if (opening) finishOpening(); if (home) { trips = trips.filter(g => !g.opening); dropHost(); moored = {}; people.forEach(p => { if (!p.cast) return; p.hold = false; p.away = false; p.spot = null; p.x = p.home.x; p.y = p.home.y; p.trail = []; snap(p); }); renderPanel(); } }, opening() { return opening ? { gap: opening.gap, hostFrom: opening.hostFrom, centre: opening.centre, sea: opening.sea, marks: opening.cast.map(p => p.mark), phase: opening.phase, t: opening.t, boats: opening.boats.map(b => ({ at: b.at, dock: b.dock, n: b.list.length, inBoat: b.list.filter(p => p.away).length })), centre: opening.centre, gap: opening.gap } : null; }, boats() { return { docks: docks.length, moored: Object.keys(moored).length, trips: trips.map(g => ({ phase: g.phase, t: g.t, opening: !!g.opening, groups: g.groups.map(q => ({ dock: q.dock || null, away: q.list.filter(o => o.p.away).length, n: q.list.length })) })) }; }, view() { return { x: view.x, y: view.y, s: view.s }; }, route(a, b) { const t0 = performance.now(), r = waterRoute(a, b); return { ms: Math.round(performance.now() - t0), r, dry: r.slice(1, -1).filter(q => !SEA_CH.includes((G.islandChart[Math.floor(q[1] / (G.islandScale.down / G.islandChart.length))] || '')[Math.floor(q[0] / (G.islandScale.across / G.islandChart[0].length))])).length, trip: lastTrip() ? { phase: lastTrip().phase, route: lastTrip().route } : null }; }, followInfo() { const trip = lastTrip(), b = trip && (boatAt(trip, trip.groups[0]) || boatAt(trip)); return trip ? { risk: riskOn(), groups: (trip.groups || []).length, minS, s: view.s, free: boardFree, phase: trip.phase, boat: b, scr: b ? [view.x + b[0] * T * view.s, view.y + b[1] * T * view.s] : null, W, H } : null; }, trips() { return trips.map(g => ({ who: g.who, name: g.name, phase: g.phase, n: g.list.length, groups: g.groups.length, event: g.event, home: g.home })); }, gath() { return gath ? { phase: gath.phase, set: !!gath.set, shut: !!(TSET() && TSET().shut), n: gath.list.length, tribes: gath.tribes.length, marks: gath.list.map(o => [o.p.who, o.mark ? o.mark.x : null, o.mark ? o.mark.y : null, o.p.x, o.p.y, !!o.p.real, !!o.p.sat || !!o.p.seat]) } : null; }, tick(who) { who.forEach(w => typeof w === 'number' ? movePick.add(w) : pickPeople.add(w)); renderPanel(); },  setSeat(v) { seat = v; try { localStorage.setItem('survivor-seat', v); } catch (e) { /* fine */ } if (crew.season.begun) castPeople(); else setupPeople(); show($('main').getAttribute('data-show')); }, get HG() { return HG; }, get roamerAt() { return roamer ? [roamer.x, roamer.y] : null; }, openMove(who) { movePick.clear(); pickPeople.clear(); (who || crew.season.tribes.map((t, i) => i)).forEach(w => typeof w === 'number' ? movePick.add(w) : pickPeople.add(w)); if (admin) openMenu(false); tab = 'cast'; moveSheet = true; setSheet(1); renderPanel(); paintTools(); resize(); }, areas() { return allAreas().map((a, i) => ({ name: a.name, isle: a.isle, kind: a.kind, idx: i })); }, tagAll() { return Object.keys(tagMemo.at).map(k => [k].concat(tagMemo.at[k].map(v => Math.round(v * 10) / 10))); }, tagPlaces() { return Object.keys(tagMemo.at).filter(k => k[0] === 'L' || k[0] === 'I').map(k => [k.slice(1), tagMemo.at[k][0], tagMemo.at[k][1]]); },
+  window.CREWVIEW = { tellGame() { /* tests: tell the game who its player is, as picking a name does */ sendJoin(); }, torchCount() { /* tests: every torch that still counts, lying, standing or held */ return torchesInWorld(); }, tc() { /* tests: the vote as it stands */ return tc ? { round: tc.round, tied: tc.tied || null, votes: tc.votes.length, dead: tc.dead || null, safe: tc.safe || [], out: tc.order ? tc.order.out || null : null, how: tc.order ? tc.order.how || null : null, tie: tc.order ? tc.order.tie || null : null, voters: votersNow().map(o => o.p.who) } : null; }, voteAs(by, name) { /* tests: a vote written down without the walk to the booth */ castVote(by, name, null); }, stages() { return (G && G.SURVIVOR_STAGES) || null; }, tiles(x0, y0, x1, y1) { /* tests: the tiles of a box, and whether each can be walked */ const out = []; for (let y = y0; y <= y1; y++) { const r = []; for (let x = x0; x <= x1; x++) r.push([tileOf('world', x, y), walkable(x, y) ? 1 : 0]); out.push(r); } return out; }, journey() { /* tests: the box a trip is fitted to, and where it sits on the screen */ const b = journeyBox(); return { box: b, scr: b ? [b[0] * T * view.s + view.x, b[1] * T * view.s + view.y, (b[2] + 1) * T * view.s + view.x, (b[3] + 1) * T * view.s + view.y] : null, W, seen: seenH(), flying: !!fly, free: boardFree, room: ROOM, cast: people.filter(q => q.cast && q.seen && !q.away).map(q => [q.px * view.s + view.x, q.py * view.s + view.y]) }; }, torchesOut(n) { /* tests: what the host does by hand with Items, Torch, On the ground: a torch on n open squares inside each Tribal ring, by the way in */ (G.TRIBAL_SETS || []).forEach(S => { let k = 0; for (let r = 2; r < 9 && k < n; r++) for (let y = S.gateIn.y - r; y <= S.gateIn.y + r && k < n; y++) for (let x = S.gateIn.x - r; x <= S.gateIn.x + r && k < n; x++) { if (!S.inside(x, y) || S.at(x, y) !== 'Qd' || (crew.ground || []).some(g => g.x === x && g.y === y) || (Math.abs(x - S.gateIn.x) + Math.abs(y - S.gateIn.y)) % 2) continue; (crew.ground = crew.ground || []).push({ map: 'world', x, y, item: 'torch', by: 'HOST', crew: true }); k++; } }); save(); return (crew.ground || []).length; }, snuffWalk(n) { snuffWalk(n); }, labDbg() { return (labDbg || []).map(l => [l.id, Math.round(l.x), Math.round(l.y), Math.round(l.size), l.at ? l.at.map(v => typeof v === 'number' ? Math.round(v) : v) : null]); }, labUI() { return labelUI; }, labels() { return Object.keys(labA).filter(k => labA[k] > 0); }, skipOpening(home) { if (opening) finishOpening(); if (home) { trips = trips.filter(g => !g.opening); dropHost(); moored = {}; people.forEach(p => { if (!p.cast) return; p.hold = false; p.away = false; p.spot = null; p.x = p.home.x; p.y = p.home.y; p.trail = []; snap(p); }); renderPanel(); } }, opening() { return opening ? { gap: opening.gap, hostFrom: opening.hostFrom, centre: opening.centre, sea: opening.sea, marks: opening.cast.map(p => p.mark), phase: opening.phase, t: opening.t, boats: opening.boats.map(b => ({ at: b.at, dock: b.dock, n: b.list.length, inBoat: b.list.filter(p => p.away).length })), centre: opening.centre, gap: opening.gap } : null; }, boats() { return { docks: docks.length, moored: Object.keys(moored).length, trips: trips.map(g => ({ phase: g.phase, t: g.t, opening: !!g.opening, groups: g.groups.map(q => ({ dock: q.dock || null, away: q.list.filter(o => o.p.away).length, n: q.list.length })) })) }; }, view() { return { x: view.x, y: view.y, s: view.s }; }, route(a, b) { const t0 = performance.now(), r = waterRoute(a, b); return { ms: Math.round(performance.now() - t0), r, dry: r.slice(1, -1).filter(q => !SEA_CH.includes((G.islandChart[Math.floor(q[1] / (G.islandScale.down / G.islandChart.length))] || '')[Math.floor(q[0] / (G.islandScale.across / G.islandChart[0].length))])).length, trip: lastTrip() ? { phase: lastTrip().phase, route: lastTrip().route } : null }; }, followInfo() { const trip = lastTrip(), b = trip && (boatAt(trip, trip.groups[0]) || boatAt(trip)); return trip ? { risk: riskOn(), groups: (trip.groups || []).length, minS, s: view.s, free: boardFree, phase: trip.phase, boat: b, scr: b ? [view.x + b[0] * T * view.s, view.y + b[1] * T * view.s] : null, W, H } : null; }, trips() { return trips.map(g => ({ who: g.who, name: g.name, phase: g.phase, n: g.list.length, groups: g.groups.length, event: g.event, home: g.home })); }, gath() { return gath ? { phase: gath.phase, set: !!gath.set, shut: !!(TSET() && TSET().shut), n: gath.list.length, tribes: gath.tribes.length, marks: gath.list.map(o => [o.p.who, o.mark ? o.mark.x : null, o.mark ? o.mark.y : null, o.p.x, o.p.y, !!o.p.real, !!o.p.sat || !!o.p.seat]) } : null; }, tick(who) { who.forEach(w => typeof w === 'number' ? movePick.add(w) : pickPeople.add(w)); renderPanel(); },  setSeat(v) { seat = v; try { localStorage.setItem('survivor-seat', v); } catch (e) { /* fine */ } if (crew.season.begun) castPeople(); else setupPeople(); show($('main').getAttribute('data-show')); }, get HG() { return HG; }, get roamerAt() { return roamer ? [roamer.x, roamer.y] : null; }, openMove(who) { movePick.clear(); pickPeople.clear(); (who || crew.season.tribes.map((t, i) => i)).forEach(w => typeof w === 'number' ? movePick.add(w) : pickPeople.add(w)); if (admin) openMenu(false); tab = 'cast'; moveSheet = true; setSheet(1); renderPanel(); paintTools(); resize(); }, areas() { return allAreas().map((a, i) => ({ name: a.name, isle: a.isle, kind: a.kind, idx: i })); }, tagAll() { return Object.keys(tagMemo.at).map(k => [k].concat(tagMemo.at[k].map(v => Math.round(v * 10) / 10))); }, tagPlaces() { return Object.keys(tagMemo.at).filter(k => k[0] === 'L' || k[0] === 'I').map(k => [k.slice(1), tagMemo.at[k][0], tagMemo.at[k][1]]); },
     pickLanding(id) { const L = LANDINGS.find(q => q.id === id); pickPlace = { name: L.name, at: landingAt(L), landing: L.id }; renderPanel(); },
     pickArea(n) { const a = allAreas().find(q => q.b.name === n); pickPlace = { name: a.name, at: a.at, area: a.b.name }; renderPanel(); },
     landings() { return LANDINGS.map(L => [L.id, landingAt(L)]); },
