@@ -139,7 +139,26 @@
     if (PIER.size && PIER.has(gx + gy * 65536)) return 'p';      // a pier stands over the water
     const g = ground0(gx, gy), m = MARK.size ? MARK.get(gx + gy * 65536) : null;
     const q = TS && G.tribalTileAt(gx, gy); if (q && !'WKLRwe'.includes(g)) return q;   // the Tribal Council set (tribal_set.js), on land only
+    if (SET && !m && (g === 'r' || g === 'V' || g === 'P') && onStage(gx, gy)) return 's';   // the marooning's stage is swept clear
     return (m && !'WKLR'.includes(g)) ? m : g;
+  }
+  /* THE STAGE ON THE OPENING BEACHES (Tom, 2026-12-04, from his own run: "the opening beach is cluttered": a rock in the
+     host's walk-in path, a tree in front of his spot, a rock on his left; "check the Yadua beach for the same problem").
+     Where the host stands to greet the tribes, and the strip of sand he walks in along, the loose rocks, pandanus and palms
+     that chance sprinkles on a beach are left out, the way a crew clears a beach before the cameras roll. Only those three
+     are taken: grass and its plants stay, so the beach keeps its edges. Each stage: the host's spot [x, y], which way the sea
+     lies [vx, vy] (he walks in across it, from either side), how wide round him, and how far the walk-in runs. The spots are
+     where crew.js stands him for each beach (startOpening); opening_stage_test.py fails if a beach moves and this does not. */
+  const STAGES = [[1717, 2352, 0.164, 0.986, 8, 17], [5832, 3370, -0.021, 1, 8, 17]];   // Monuriki's sand point; Yadua's sand triangle
+  G.SURVIVOR_STAGES = STAGES;
+  function onStage(gx, gy) {
+    for (const [sx, sy, vx, vy, r, run] of STAGES) {
+      const dx = gx - sx, dy = gy - sy; if (Math.abs(dx) > run + 2 || Math.abs(dy) > run + 2) continue;
+      if (dx * dx + dy * dy <= r * r) return true;                                  // round where he stands
+      const along = dx * vx + dy * vy, across = -dx * vy + dy * vx;                 // toward the sea; along the beach
+      if (Math.abs(across) <= run && along >= -2.5 && along <= 3.5) return true;    // the strip he walks in along
+    }
+    return false;
   }
   /* THE REAL SET: what stands on a tile of country. The chart says what really grows in each square (set_cover.json,
      read off satellite pictures), so nothing is sprinkled by chance over the whole island any more (Tom, 2026-12-01:

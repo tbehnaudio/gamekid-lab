@@ -38,8 +38,8 @@ Give this whole page to Claude at the start of the next work session.
 11. ~~DONE 4 Dec~~ **The voted-out player went home with the tribe** when Move was used. Once voted out, they are off the tribe's list.
 12. ~~DONE 4 Dec~~ **Pretend players skip the torch.** They walk in and sit with a flame without carrying a real torch, and the voted-out one walks to the rocks empty-handed. They must do the full routine: pick up a torch, dip it, place it behind a stump, sit; and carry it to the snuff. This matters because Tom tests with pretend players and wants tests that are accurate.
 13. ~~DONE 4 Dec~~ **Tribe buttons act on everyone.** Release and roam are shown per tribe, but pressing one acts on all tribes. Each must act only on its own tribe.
-14. **The map shows water while pieces move off screen.** When groups travel, fit every moving piece and where it is going, centred on the middle of them, inside the part of the map the panel does not cover. Test with several tribes leaving different islands at once.
-15. **The opening beach is cluttered.** Remove the rock in the host's walk-in path, the tree in front of his spot, and the rock on his left. Check the Yadua beach for the same problem.
+14. ~~DONE 4 Dec~~ **The map shows water while pieces move off screen.** When groups travel, fit every moving piece and where it is going, centred on the middle of them, inside the part of the map the panel does not cover. Test with several tribes leaving different islands at once.
+15. ~~DONE 4 Dec~~ **The opening beach is cluttered.** Remove the rock in the host's walk-in path, the tree in front of his spot, and the rock on his left. Check the Yadua beach for the same problem.
 
 ## Part 2. Host page changes
 
