@@ -107,19 +107,21 @@
   function readingOrder(votes) {
     const n = {}; votes.forEach(v => { n[v.for] = (n[v.for] || 0) + 1; });
     const rank = Object.keys(n).sort((a, b) => n[b] - n[a] || (a < b ? -1 : 1));
-    if (!rank.length) return { order: [], out: null, unread: 0, tie: [] };
+    if (!rank.length) return { order: [], out: null, unread: 0, tie: [], all: [], seal: -1 };
     const top = rank[0], second = rank[1] || null, of = name => votes.filter(v => v.for === name);
     const tie = rank.filter(k => n[k] === n[top]);
     const order = []; rank.slice(2).reverse().forEach(k => order.push(...of(k)));     // stray votes first, fewest first
     const A = of(top), B = second ? of(second) : [];
     for (let i = 0; i < Math.max(A.length, B.length); i++) { if (B[i]) order.push(B[i]); if (A[i]) order.push(A[i]); }   // level, level, level... then the ones that decide it
-    if (tie.length > 1) return { order, out: null, unread: 0, tie };
-    let a = 0, most = 0; const seen = {};                       // stop reading at the vote that makes it certain: nobody could catch up even with every unread vote
+    if (tie.length > 1) return { order, out: null, unread: 0, tie, all: order.slice(), seal: order.length - 1 };
+    let a = 0, most = 0, rest = []; const seen = {};                       // stop reading at the vote that makes it certain: nobody could catch up even with every unread vote
     for (let i = 0; i < order.length; i++) {
       const f = order[i].for; seen[f] = (seen[f] || 0) + 1; if (f === top) a = seen[f]; else most = Math.max(most, seen[f]);
-      if (a > most + (order.length - 1 - i)) { order.length = i + 1; break; }
+      if (a > most + (order.length - 1 - i)) { rest = order.splice(i + 1); break; }
     }
-    return { order, out: top, unread: votes.length - order.length, tie: [] };
+    /* all: every vote in reading order, the ones that stay unread last; seal: which vote makes it certain (the host sees them
+       all and is shown where to stop: Tom, 2026-12-04) */
+    return { order, out: top, unread: rest.length, tie: [], all: order.concat(rest), seal: order.length - 1 };
   }
   const api = { STEPS, readingOrder, stepsOf: kind => STEPS[kind] || STEPS.other };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SURVIVOR_EVENTS = api;
