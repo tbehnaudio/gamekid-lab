@@ -2977,4 +2977,11 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - **Only Survivor.** No other story's page is stored, and their pages go to the site exactly as before. No engine file was changed.
   - **What works offline:** the host with pretend players, on the one phone. **What does not:** other real people joining, and anything kept in the cloud (the Story Editor's notes).
   - To know: a home screen app keeps its own saved season, apart from the browser's. Nothing is listed by hand: the list of files is read off the pages each time.
+- 2026-12-04: **Tie votes, the show's way: BUILT (Tom: "Yes").** "Vote again" is gone. The host runs each step, in Events, Read the votes.
+  - **A tie: a Revote.** The tied players do not vote, and only they can be voted for. In the list they show "Tied: no vote".
+  - **Still tied: a deadlock.** Two buttons. **They agreed:** the host taps which of the tied the others all agreed on. **No: draw rocks:** the tied players are safe, everyone else draws, and the odd rock goes to one of them at random.
+  - **Immunity at the rocks:** the game does not keep track of who holds immunity, so the host taps anyone who is immune to keep them out of the draw. *(Claude's addition, from the show's rule that immunity holders do not draw.)*
+  - **If everyone at Tribal is tied** nobody is left to vote again or to draw, so the host taps who goes. *(On the show a final-four tie is settled by making fire. That is not built.)*
+  - Whoever goes, by revote, by agreement or by the rocks, the torch routine follows as usual. Players see "THE ODD ROCK" and the name when rocks decide it.
+  - NOT CHECKED: a real player in the booth during a revote (they should be offered only the tied names). Tested with pretend players.
 
