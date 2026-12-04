@@ -717,27 +717,42 @@
   /* THE SNUFF (Tom, 2026-12-03: "The host triggers the snuffing: the voted-out player gets up, brings their torch over and it is
      snuffed, with no control of their own"). Up from their stump with their torch, round to the ring of pebbles in front of the host,
      snuffed (smoke, and THE TRIBE HAS SPOKEN on the players' screens), then out of the gate at the back and off the set. */
-  function snuffWalk(name) {
+  /* IN THE SHOW'S ORDER, THREE STEPS (Tom, 2026-12-04: "you might need to rethink how you do the message about the tribe [has
+     spoken] ... and the snuff. I don't know if that's in the right order"; then "Yes" to: Bring your torch, Snuff, Time to go).
+     1 BRING YOUR TORCH: up from their stump with it, round to the pebbles in front of the host.  2 SNUFF: the host's line and the
+     smoke together.  3 TIME TO GO: out of the gate at the back, off the set. The host presses each. */
+  let snuff = null;                                              // { name, stage: 'walking' | 'there' | 'snuffed' }
+  function snuffBring(name) {
     const S = TSET(), g = gath, e = g && g.list.find(o => o.p.who === name); if (!S || !e) return;
-    const p = e.p, sp = S.snuff, spot = { x: sp.x, y: sp.y };
-    /* the host's line pops up on its own as the flame goes out (Tom, 2026-12-04: "Let's have it pop up and then change it later if we want") */
-    const spoken = name.charAt(0) + name.slice(1).toLowerCase() + ', the tribe has spoken.';
-    const snuffed = () => { if (chan) chan.postMessage({ t: 'snuff', x: sp.x, y: sp.y }); p.sat = false; say('The tribe has spoken.'); if (!p.real && people.some(q => q.real)) { hostCmd({ cmd: 'say', text: spoken }); hostCmd({ cmd: 'cut', title: 'THE TRIBE HAS SPOKEN', sub: name }); } };
-    const leave = () => { if (gath) gath.list = gath.list.filter(o => o !== e); };   // off Tribal's list: the rest are still held in their seats
-    if (p.real) {
-      const path = stepsToward({ x: p.x, y: p.y }, spot);
-      hostCmd({ cmd: 'snuff', stage: 'take' }); hostCmd({ cmd: 'walk', path, face: sp.face });
-      setTimeout(() => { snuffed(); hostCmd({ cmd: 'snuff', stage: 'out' }); hostCmd({ cmd: 'say', text: spoken }); hostCmd({ cmd: 'cut', title: 'THE TRIBE HAS SPOKEN', sub: name });
-        S.setShut(false); const out = stepsToward(spot, S.outEnd); if (gath) S.setShut(true);
-        hostCmd({ cmd: 'walk', path: out, face: 'right' }); leave(); }, path.length * 270 + 700);
-      return;
-    }
-    p.sat = false; p.hold = true;
-    const atSpot = () => { p.dir = sp.face; setTimeout(() => { snuffed(); setTimeout(() => { S.setShut(false); const ok2 = routeTo(p, S.outEnd); if (gath) S.setShut(true); if (!ok2) { p.x = S.outEnd.x; p.y = S.outEnd.y; snap(p); } leave(); }, 2600); }, 700); };
-    if (routeTo(p, spot)) p.then = atSpot; else { p.x = spot.x; p.y = spot.y; snap(p); atSpot(); }
+    const p = e.p, sp = S.snuff, spot = { x: sp.x, y: sp.y }; snuff = { name, e, stage: 'walking' };
+    const there = () => { if (snuff && snuff.e === e) { snuff.stage = 'there'; renderPanel(); } };
+    p.sat = false;
+    if (p.real) { const path = stepsToward({ x: p.x, y: p.y }, spot); hostCmd({ cmd: 'snuff', stage: 'take' }); hostCmd({ cmd: 'walk', path, face: sp.face }); setTimeout(there, path.length * 270 + 400); return; }
+    p.hold = true; const at = () => { p.dir = sp.face; there(); };
+    if (routeTo(p, spot)) p.then = at; else { p.x = spot.x; p.y = spot.y; snap(p); at(); }
+  }
+  function snuffDo() {
+    const S = TSET(); if (!snuff || snuff.stage !== 'there' || !S) return; const name = snuff.name, p = snuff.e.p;
+    const spoken = name.charAt(0) + name.slice(1).toLowerCase() + ', the tribe has spoken.';   // pops up by itself (Tom, 2026-12-04: "Let's have it pop up and then change it later if we want")
+    if (chan) chan.postMessage({ t: 'snuff', x: S.snuff.x, y: S.snuff.y });
+    if (p.real) hostCmd({ cmd: 'snuff', stage: 'out' });
+    if (people.some(q => q.real)) { hostCmd({ cmd: 'say', text: spoken }); hostCmd({ cmd: 'cut', title: 'THE TRIBE HAS SPOKEN', sub: name }); }
+    say(spoken); snuff.stage = 'snuffed'; renderPanel();
+  }
+  function snuffGo() {
+    const S = TSET(); if (!snuff || snuff.stage !== 'snuffed' || !S) return; const e = snuff.e, p = e.p; snuff = null;
+    S.setShut(false);
+    if (p.real) { const out = stepsToward({ x: S.snuff.x, y: S.snuff.y }, S.outEnd); hostCmd({ cmd: 'walk', path: out, face: 'right' }); }
+    else if (!routeTo(p, S.outEnd)) { p.x = S.outEnd.x; p.y = S.outEnd.y; snap(p); }
+    if (gath) S.setShut(true);
+    if (gath) gath.list = gath.list.filter(o => o !== e);       // off Tribal's list: the rest are still held in their seats
+    say("It's time for you to go.");
+  }
+  function snuffWalk(name) {                                     // all three in a row (tests)
+    snuffBring(name); const t0 = Date.now(), tick = () => { if (!snuff) return; if (snuff.stage === 'there') { snuffDo(); setTimeout(snuffGo, 2600); return; } if (Date.now() - t0 < 30000) setTimeout(tick, 200); }; tick();
   }
   function setGates(on) { const S = TSET(); if (!S || S.shut === on) return; S.setShut(on); if (chan) chan.postMessage({ t: 'tribal', shut: on }); }
-  function endGather() { if (!gath) return; if (gath.set) { setGates(false); gath.list.forEach(o => { o.p.sat = false; }); } const h = people.findIndex(p => p.host && !p.roam); if (h >= 0) people.splice(h, 1); gath = null; tc = null; }
+  function endGather() { if (!gath) return; snuff = null; if (gath.set) { setGates(false); gath.list.forEach(o => { o.p.sat = false; }); } const h = people.findIndex(p => p.host && !p.roam); if (h >= 0) people.splice(h, 1); gath = null; tc = null; }
   function stepGather() {
     const g = gath; if (!g) return; g.t++;
     if (g.set) {
@@ -1007,7 +1022,7 @@
     if (act === 'vote') { if (!gath || gath.phase !== 'locked') return say('Gather them first.'); const names = gath.list.map(o => o.p.who), hot = names.slice().sort(() => Math.random() - 0.5).slice(0, 2); tc = { votes: [], at: null, order: null, read: 0, hot }; r.wait = 'vote'; return renderPanel(); }
     if (act === 'tally') { if (!tc || !tc.votes.length) return say('Nobody has voted yet.'); tc.order = EV.readingOrder(tc.votes); tc.read = 0; return advance(); }
     if (act === 'read') { if (!tc || !tc.order) return say('Tally the votes first.'); r.wait = 'read'; return renderPanel(); }
-    if (act === 'out' && gath && gath.set && tc && tc.order && tc.order.out) { const name = tc.order.out, c = crew.season.cast.find(q => q.name === name); if (c) c.out = true; snuffWalk(name); say(name + ' is voted out.'); return advance(); }
+    if (act === 'out' && gath && gath.set && tc && tc.order && tc.order.out) { const name = tc.order.out, c = crew.season.cast.find(q => q.name === name); if (c) c.out = true; snuffBring(name); say(name + ' is voted out.'); renderPanel(); return; }
     if (act === 'out') { const o = tc && tc.order; if (o && o.out) { hostCmd({ cmd: 'cut', title: 'THE TRIBE HAS SPOKEN', sub: o.out }); const c = crew.season.cast.find(q => q.name === o.out); if (c) c.out = true; say(o.out + ' is voted out.'); } else hostCmd({ cmd: 'cut', title: 'THE TRIBE HAS SPOKEN', sub: '' }); return advance(); }
     if (act === 'swap') { reTribe(); return advance(); }
     if (act === 'release') { if (gath && gath.trip) tripHome(gath.trip); return advance(); }
@@ -1142,7 +1157,7 @@
     const foot = make('div', ''), big = (label, cls, fn, id) => { const b = make('button', 'btn ' + (cls || ''), label); b.type = 'button'; if (id) b.id = id; b.addEventListener('click', fn); foot.appendChild(b); return b; };
     c3.appendChild(make('div', 'ch', esc(K ? (ST.find(q => q[0] === evStage) || [0, ''])[1] : 'Controls')));
     const here = gath && gath.trip && trips.includes(gath.trip) ? gath : null, mine = K && (K === 'challenge' || K === 'tribal') ? trips.find(g => g.event === K) : null;
-    const status = () => { if (mine) c3.appendChild(make('p', '', '<b>' + esc(mine.who) + ' → ' + esc(mine.name) + '</b><br>' + (mine.phase === 'called' ? 'Gathering at the boat.' : mine.phase === 'boat' ? 'On the boats.' : mine.phase === 'walk' ? 'Walking up from the landing.' : here && here.trip === mine ? (here.phase === 'locked' ? 'On their marks.' : 'Walking to their marks.') : 'There.'))); };
+    const status = () => { if (mine) c3.appendChild(make('p', '', '<b>' + esc(mine.who) + ' → ' + esc(mine.name) + '</b><br>' + (mine.phase === 'called' ? 'Gathering at the boat.' : mine.phase === 'boat' ? 'On the boats.' : mine.phase === 'walk' ? 'Walking up from the landing.' : here && here.trip === mine ? (here.phase === 'locked' ? (gath && gath.set ? 'In their seats.' : 'On their marks.') : 'Walking to their marks.') : 'There.'))); };
     const say1 = t => { hostCmd({ cmd: 'say', text: t }); said.push(t); if (said.length > 3) said.shift(); logTalk('say', here ? here.who : 'Everyone', t); };   // kept in Talk as Said
     const sayLine = () => { const row = make('div', 'row'), i = make('input'), b = make('button', 'btn small', 'Say'); i.type = 'text'; i.placeholder = 'Say something to them'; i.maxLength = 90; i.className = 'grow sayline'; i.id = 'sayline'; b.type = 'button'; b.id = 'saybtn'; const send = () => { const t = i.value.trim(); if (t) say1(t); }; b.addEventListener('click', send); i.addEventListener('keydown', e => { if (e.key === 'Enter') send(); }); row.appendChild(i); row.appendChild(b); c3.appendChild(row); said.forEach(t => c3.appendChild(make('p', 'hint', '“' + esc(t) + '”'))); };
     const quickSay = list => { const g = make('div', 'seg'); list.forEach(t => { const b = make('button', '', esc(t)); b.type = 'button'; b.addEventListener('click', () => say1(t)); g.appendChild(b); }); c3.appendChild(g); };
@@ -1176,7 +1191,11 @@
       else { c3.appendChild(voteList()); if (tc.votes.length && !tc.order) big('Tally the votes', 'quiet', () => { go(['Tally', 'tally']); done.vote = true; evStage = 'read'; renderPanel(); }, 'evtally'); }
     } else if (evStage === 'read') {
       if (!tc || !tc.votes.length) c3.appendChild(make('p', 'hint', 'Nobody has voted yet.'));
-      else { if (!tc.order) go(['Tally', 'tally']); if (tc.order) { if (run().wait !== 'read' && tc.read < tc.order.order.length) { run().wait = 'read'; } c3.appendChild(readOut()); if (tc.read >= tc.order.order.length) { c3.appendChild(resultLine()); big('🔥 The tribe has spoken', 'warn', () => { go(['Out', 'out']); done.read = true; renderPanel(); }, 'evout'); } } }
+      else { if (!tc.order) go(['Tally', 'tally']); if (tc.order) { if (run().wait !== 'read' && tc.read < tc.order.order.length) { run().wait = 'read'; } c3.appendChild(readOut()); if (tc.read >= tc.order.order.length) { c3.appendChild(resultLine()); if (!(gath && gath.set && TSET())) big('🔥 The tribe has spoken', 'warn', () => { go(['Out', 'out']); done.read = true; renderPanel(); }, 'evout');
+        else if (!snuff) big('🔥 Bring your torch', 'warn', () => go(['Out', 'out']), 'evout');
+        else if (snuff.stage === 'walking') c3.appendChild(make('p', 'hint', esc(snuff.name) + ' is bringing their torch up.'));
+        else if (snuff.stage === 'there') big('🔥 Snuff the torch', 'warn', () => snuffDo(), 'evsnuff');
+        else big("It's time for you to go", '', () => { snuffGo(); done.read = true; advance(); }, 'evgo'); } } }
     } else if (evStage === 'home') {
       status();
       if (mine && mine.phase === 'there') { big('⛵ Send them home', '', () => { done.home = true; tripHome(mine); renderPanel(); }, 'release'); big('🚶 Let them roam', 'quiet', () => { done.home = true; tripRoam(mine); renderPanel(); }, 'evroam'); }
