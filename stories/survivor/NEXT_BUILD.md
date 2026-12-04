@@ -22,7 +22,7 @@ Show a screenshot at phone size after each one. Merge each one before starting t
 ### 2. Tie votes, the show's way (DONE 4 Dec)
 A revote without the tied players. If still tied, the rest must agree, or draw rocks. This replaces "Vote again".
 
-### 3. Leaving the game
+### 3. Leaving the game (DONE 4 Dec)
 - After "It's time for you to go", the player walks to the end of the boardwalk and stands there.
 - Add one host button that boots them. They are then out and see only the logo.
 - No quit button for players. When the host removes a player in Settings, their torch leaves the world with no snuff and no record on the set.
@@ -92,6 +92,7 @@ A better look and feel for the Settings screens, with categories that are cut an
 
 - Never edit `main`. Work on `tom/topic` branches.
 - Controls stay still and only lists scroll. Grey only means cannot press. No dead-stop screens.
+- Few words: a line of text says what IS, never what to do next. The buttons say that (Tom, 4 Dec).
 - Never copy another game's art. Study it, then draw fresh.
 - Engine changes for art go straight through, but Tyler's seven stories must look and play the same afterwards.
 - Log every decision in `stories/survivor/DESIGN.md` in Tom's words, with the date.

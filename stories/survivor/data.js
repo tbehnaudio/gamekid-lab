@@ -368,7 +368,7 @@
   G.inQueue = function () {
     const S = crew.season; if (G.HOSTMODE || !S || !S.begun || !Array.isArray(S.cast)) return false;
     let id = joinId; if (id === undefined) { let seat = null; try { seat = localStorage.getItem('survivor-seat'); } catch (e) { /* fine */ } id = seat === 'cast' ? S.me : null; }
-    const c = id && S.cast.find(q => q.id === id); return !!(c && c.unplaced);
+    const c = id && S.cast.find(q => q.id === id); return !!(c && (c.unplaced || c.gone));   // not let in yet, or booted (Tom, 2026-12-04: "if they tried to get back in, they would just be stuck at the logo")
   };
   function queueMark(on) { wasQueued = on; try { if (on) localStorage.setItem(QKEY, '1'); else localStorage.removeItem(QKEY); } catch (e) { /* fine */ } }
   function queueScreen() {                                       // the logo over everything while waiting; the game itself is held still (below)
