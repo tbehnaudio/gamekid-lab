@@ -55,6 +55,7 @@ Start with the checks listed in `NEXT.md` part 4. Put the catalogue in clear sec
 
 - Some things need a container (loose rice disappears). Some fit in a backpack.
 - Owned items: canteen, buff, torch, journal, and (Tom, 4 Dec, the show's rule) an idol and an advantage. They can be put anywhere and seen in a backpack set down, but only the owner can hold them. An idol or advantage can be given away by its owner: not once the votes are being read, and not by a player just voted out.
+- A backpack set down is look only (Tom, 4 Dec): anyone can open it and see everything; nobody but its owner can move it or take anything out.
 - Starting gear arrives in a crate, with the sack beside it.
 
 **Things to build at camp**
