@@ -146,6 +146,7 @@
       const tr = S.tribes[c.tribe], list = spots[c.tribe] || (spots[c.tribe] = campSpots(tr.camp, S.cast.filter(q => q.tribe === c.tribe).length + 2)), at = list.shift() || { x: 0, y: 0 };
       const p = { who: c.name, cast: c, tribe: tr, style: G.survivorLook(c.look, tr.color, true, false), bare: G.survivorLook(c.look, tr.color, false, false), map: 'world', x: at.x, y: at.y, home: at, dir: 'down', seen: true, wait: 20 + Math.random() * 240, last: null, trail: [], has: [] };
       if (S.me === c.id && seatCast()) { p.real = true; p.seen = false; if (was && was.seen) Object.assign(p, { map: was.map, x: was.x, y: was.y, dir: was.dir, pack: was.pack, packAt: was.packAt, matAt: was.matAt, has: was.has || [], seen: true }); }
+      if (c.unplaced && !p.real) { p.away = true; p.hold = true; }     // not on the set yet: the season has begun but nobody has been brought in (Tom, 2026-12-03: "the whole map would be blank")
       people.push(p); if (p.seen) snap(p);
     });
   }
@@ -510,7 +511,7 @@
     const mid = k => list.reduce((a, o) => [a[0] + (k ? o.to.x : o.p.x) / list.length, a[1] + (k ? o.to.y : o.p.y) / list.length], [0, 0]);
     list.forEach(o => { o.p.hold = true; o.p.route = null; });
     const la = L ? landingAt(L) : null;
-    const g = { isTrip: true, list, phase: 'called', t: 0, snap, home, name, inland, landing: L ? L.name : null, how: L ? L.how : 'beach', from: mid(0), to: la && inland ? [la.x, la.y] : mid(1), end: mid(1), who: label || tribeLabel(who), many: who.length > 1, event: opt && opt.event || null };
+    const g = { isTrip: true, list, phase: 'called', t: 0, snap, home, name, inland, landing: L ? L.name : null, how: L ? L.how : 'beach', from: mid(0), to: la && inland ? [la.x, la.y] : mid(1), end: mid(1), who: label || tribeLabel(who), many: who.length > 1, event: opt && opt.event || (!home && (dest.name === PLACES[1][1] || (dest.area && (boundOf(dest.area) || {}).kind === 'tribal')) ? 'tribal' : null) };   // Move to Tribal Council lines them up on their marks for the vote (Tom, 2026-12-03: bringing them in "is kind of the movement")
     g.groups = groupsOf(list); g.many = g.who === 'Everyone' || who.length > 1;
     trips.push(g);
     if (!snap) { boardFree = false; follow = null; if (tripView() === 'board') fitJourney(); }   // filmed (cineCam), or the whole journey in view as a board
@@ -570,7 +571,7 @@
       const walkIn = g.inland && !g.snap, cine = !g.snap;
       g.list.forEach(o => { const p = o.p, at = walkIn ? o.land : o.to; p.spot = g.home ? null : { x: o.to.x, y: o.to.y }; if (g.home && !cine) p.hold = false; if (p.real) return; p.away = false; p.x = at.x; p.y = at.y; p.dir = 'down'; p.trail = []; snap(p); });
       if (cine) unload(g);
-      if (g.home) { trips = trips.filter(x => x !== g); follow = null; if (!g.snap && !trips.some(x => travelling(x) && !x.snap)) zoomToParty(g); say(g.who + isAre(g) + (cine ? ' pulling in at camp.' : ' back at camp.')); }
+      if (g.home) { g.list.forEach(o => { if (o.p.cast) delete o.p.cast.unplaced; }); trips = trips.filter(x => x !== g); follow = null; if (!g.snap && !trips.some(x => travelling(x) && !x.snap)) zoomToParty(g); say(g.who + isAre(g) + (cine ? ' pulling in at camp.' : ' back at camp.')); }
       else if (walkIn) { g.phase = 'walk'; g.t = -(OUT_GAP * 6 + 10); sims.forEach(o => { o.p.hold = true; }); say(g.who + isAre(g) + ' at ' + g.landing + ', walking up to ' + g.name + '.'); }
       else arrive(g);
       renderPanel();
@@ -607,7 +608,7 @@
     docks = docks.filter(d => d.list.some(p => p.outAt) || tick - d.t0 < d.list.length * OUT_GAP + 70);
   }
   function arrive(g) {                                              // they are there. Others already standing there: one big group
-    g.phase = 'there'; follow = null;
+    g.phase = 'there'; follow = null; g.list.forEach(o => { if (o.p.cast) delete o.p.cast.unplaced; });
     const other = trips.find(x => x !== g && x.phase === 'there' && !x.home && x.name === g.name);
     let into = g;
     if (other) { other.list = other.list.concat(g.list); other.groups = groupsOf(other.list); other.who = tribeLabel(other.list.map(o => o.p)); other.many = true; other.event = other.event || g.event; trips = trips.filter(x => x !== g); into = other; }
@@ -997,7 +998,7 @@
   /* ONE ICON A THING (Tom, 2026-12-03: "Can we try to use the icons that are the same whenever we can?"): the same picture wherever the thing shows */
   const IC = { opening: '🎬', mail: '🌴✉', challenge: '🏆', tribal: '🔥', camp: '🏕️', move: '⛵', items: '🛒', message: '💬', call: '📞', conf: '🎤', say: '📣', swap: '🔀', merge: '🤝' };
   const EVLIST = [['opening', IC.opening, 'The opening'], ['challenge', IC.challenge, 'Challenge'], ['tribal', IC.tribal, 'Tribal Council'], ['mail', IC.mail, 'Tree mail'], ['swap', IC.swap, 'Swap'], ['merge', IC.merge, 'Merge']];
-  const EVSTAGES = { opening: [['do', 'Play the opening']], challenge: [['result', 'Who won']],   /* slimmed (Tom, 2026-12-03: the Play buttons "don't mean anything"; getting there and home is Move's job, "we can add functionality as we need"): only the outcome is left */ tribal: [['in', 'Bring them in'], ['talk', 'Talk'], ['vote', 'Vote'], ['read', 'Read the votes'], ['home', 'Send home']], mail: [['do', 'Tree mail']], swap: [['do', 'Swap the tribes']], merge: [['do', 'Merge']] };
+  const EVSTAGES = { opening: [['do', 'Play the opening']], challenge: [['result', 'Who won']],   /* slimmed (Tom, 2026-12-03: the Play buttons "don't mean anything"; getting there and home is Move's job, "we can add functionality as we need"): only the outcome is left */ tribal: [['talk', 'Talk'], ['vote', 'Vote'], ['read', 'Read the votes'], ['home', 'Send home']], mail: [['do', 'Tree mail']], swap: [['do', 'Swap the tribes']], merge: [['do', 'Merge']] };
   const evState = {};                                            // what happened in an event this time round (who won)
   /* WHICH CHALLENGE AREA (Tom, 2026-12-03: "Aren't there multiple challenge areas? ... how do you change like where which one") */
   let evArea = null;
@@ -1006,6 +1007,20 @@
     const S = crew.season, who = people.filter(p => p.cast && !onLeave(p) && (evWho === 'all' || p.cast.tribe === evWho));
     const a = K === 'challenge' && evArea ? arenas().find(q => q.b.name === evArea) : null;
     const g = makeTrip(who, a ? { name: a.name, at: a.at, area: a.b.name } : placeDest(K === 'tribal' ? 1 : 0), snapMove, null, { event: K }); if (g) renderPanel();
+  }
+  /* when an event's steps can be used at all: Tribal once a tribe sits there on its marks; a challenge's Who won once someone
+     is at a challenge place. The rest are a single press, open any time. */
+  function stepCond(K) {
+    if (K === 'tribal') { const ok = !!(gath && gath.phase === 'locked' && gath.trip && trips.includes(gath.trip) && gath.trip.event === 'tribal'); return { ok, why: ok ? '' : 'Send a tribe to Tribal Council with Move, in Tribes. The steps open once they sit on their marks.' }; }
+    if (K === 'challenge') { const ok = trips.some(g => g.phase === 'there' && !g.home && (g.name === PLACES[0][1] || arenas().some(a => a.name === g.name))); return { ok, why: ok ? '' : 'Send them to a challenge with Move, in Tribes. Who won opens once they are there.' }; }
+    return { ok: true, why: '' };
+  }
+  function stepBack(K, k) {                                      // undo the last step done (Tom: "you would be able to go back")
+    const es = evState[K] || {}, done = es.done || {}; delete done[k];
+    if (K === 'challenge' && k === 'result') es.won = null;
+    if (K === 'tribal' && k === 'read' && tc && tc.order && tc.order.out) { const c = crew.season.cast.find(q => q.name === tc.order.out); if (c) c.out = false; tc.read = 0; run().wait = null; }
+    if (K === 'tribal' && k === 'vote' && tc) { tc.order = null; tc.read = 0; run().wait = null; }
+    save(); quiet();
   }
   function renderEvents(el) {
     const S = crew.season; el.classList.add('colmode');
@@ -1016,7 +1031,19 @@
     EVLIST.forEach(([k, ic, n]) => { const b = make('button', 'c3b evb' + (K === k ? ' on' : ''), '<span class="evn">' + esc(n) + '</span><span class="evi">' + ic + '</span>'); /* the word, then its icon to the right (Tom: the trophy was "coming out of the top of the button") */ b.type = 'button'; b.setAttribute('data-ev', k); b.addEventListener('click', () => { evSel = k; evStage = null; renderPanel(); }); c1.appendChild(b); });
     c2.appendChild(make('div', 'ch', 'Stages'));
     if (!K) c2.appendChild(make('p', 'hint', 'Pick an event.'));
-    ST.forEach(([k, n], i) => { const b = make('button', 'c3b stb' + (k === evStage ? ' on' : ''), '<span class="sn">' + (i + 1) + '</span>' + esc(n)); b.type = 'button'; b.setAttribute('data-stage', k); b.addEventListener('click', () => { evStage = k; renderPanel(); }); c2.appendChild(b); });
+    /* THE STEP TRAIL (Tom, 2026-12-03: "when those buttons are pressed, then it sort of like releases the next one ... all the
+       buttons have dots, and when once they're done, the dot is green, and then it goes to the next button"; a step is open only
+       when it makes sense, so nobody is pulled into a booth from camp; "you would be able to go back"; locked steps stay locked:
+       "breaking the order is more annoying than anything else"; "it would reset once it's done"). The dots are the host's
+       checklist: what is done, and what is next. */
+    const done = es.done = es.done || {}, cond = stepCond(K), allDone = ST.length && ST.every(([k]) => done[k]);
+    if (allDone && !cond.ok) { Object.keys(done).forEach(k => delete done[k]); if (K === 'challenge') es.won = null; }   // the trail resets once it is over and they have gone
+    const open = k => { const i = ST.findIndex(q => q[0] === k); return cond.ok && ST.slice(0, i).every(([q]) => done[q]); };
+    if (K && (!open(evStage) || (done[evStage] && ST.some(([q]) => !done[q] && open(q))))) { const nx = ST.find(([q]) => !done[q] && open(q)); evStage = nx ? nx[0] : (ST.slice().reverse().find(([q]) => done[q]) || ST[0])[0]; }
+    ST.forEach(([k, n], i) => { const ok = open(k), b = make('button', 'c3b stb' + (k === evStage ? ' on' : '') + (ok ? '' : ' lock') + (done[k] ? ' done' : ''), '<span class="sn">' + (done[k] ? '\u2713' : i + 1) + '</span>' + esc(n)); b.type = 'button'; b.disabled = !ok; b.setAttribute('data-stage', k); b.addEventListener('click', () => { evStage = k; renderPanel(); }); c2.appendChild(b); });
+    if (K && !cond.ok && cond.why) c2.appendChild(make('p', 'hint', esc(cond.why)));
+    const lastDone = ST.slice().reverse().find(([k]) => done[k]);
+    if (lastDone) { const bk = make('button', 'c3b stback', '\u2039 Back a step'); bk.type = 'button'; bk.id = 'stepback'; bk.addEventListener('click', () => { stepBack(K, lastDone[0]); evStage = lastDone[0]; renderPanel(); }); c2.appendChild(bk); }
     const foot = make('div', ''), big = (label, cls, fn, id) => { const b = make('button', 'btn ' + (cls || ''), label); b.type = 'button'; if (id) b.id = id; b.addEventListener('click', fn); foot.appendChild(b); return b; };
     c3.appendChild(make('div', 'ch', esc(K ? (ST.find(q => q[0] === evStage) || [0, ''])[1] : 'Controls')));
     const here = gath && gath.trip && trips.includes(gath.trip) ? gath : null, mine = K && (K === 'challenge' || K === 'tribal') ? trips.find(g => g.event === K) : null;
@@ -1026,6 +1053,7 @@
     const quickSay = list => { const g = make('div', 'seg'); list.forEach(t => { const b = make('button', '', esc(t)); b.type = 'button'; b.addEventListener('click', () => say1(t)); g.appendChild(b); }); c3.appendChild(g); };
     const go = step => { run().wait = null; fire(step); };
     if (!S || !S.begun) c3.appendChild(make('p', 'hint', 'Begin a season first.'));
+    else if (K && !open(evStage)) c3.appendChild(make('p', 'hint', esc(cond.why || 'Do the step before first.')));
     else if (!K) c3.appendChild(make('p', 'hint', 'Pick an event, then a stage. Nothing runs by itself: you run it.'));
     else if (evStage === 'in') {
       status();
@@ -1041,22 +1069,22 @@
       quickSay(['Survivors ready?', 'Go!', 'We have a winner!']); sayLine();
     } else if (evStage === 'result') {
       c3.appendChild(make('p', 'hint', K === 'challenge' ? 'Who won? Get them there and home with Move, in Tribes.' : 'Who won?'));
-      const g = make('div', 'seg'); S.tribes.forEach((t, i) => { const b = make('button', es.won === t.name ? 'on' : '', esc(t.name)); b.type = 'button'; b.setAttribute('data-won', i); b.addEventListener('click', () => { es.won = t.name; quiet(); hostCmd({ cmd: 'cut', title: t.name.toUpperCase() + ' WINS', sub: 'THE CHALLENGE' }); renderPanel(); }); g.appendChild(b); }); c3.appendChild(g);
+      const g = make('div', 'seg'); S.tribes.forEach((t, i) => { const b = make('button', es.won === t.name ? 'on' : '', esc(t.name)); b.type = 'button'; b.setAttribute('data-won', i); b.addEventListener('click', () => { es.won = t.name; done.result = true; quiet(); hostCmd({ cmd: 'cut', title: t.name.toUpperCase() + ' WINS', sub: 'THE CHALLENGE' }); renderPanel(); }); g.appendChild(b); }); c3.appendChild(g);
       if (es.won) c3.appendChild(make('p', '', '<b>' + esc(es.won) + '</b> won. Give a reward from Items if there is one.'));
     } else if (evStage === 'talk') {
-      status(); if (!here) c3.appendChild(make('p', 'hint', 'Bring them in first.'));
       big('📞 Open the group call', 'quiet', () => { const to = here ? here.who : 'Everyone'; logTalk('call', to, 'Group call'); renderPanel(); }, 'evcall');
       sayLine();
+      big('Done talking \u203a', '', () => { done.talk = true; renderPanel(); }, 'evtalkdone');
     } else if (evStage === 'vote') {
-      if (!here || here.phase !== 'locked') c3.appendChild(make('p', 'hint', 'Bring them in first: they vote from their marks.'));
+      if (!here || here.phase !== 'locked') c3.appendChild(make('p', 'hint', 'Send them to Tribal Council with Move, in Tribes. They vote from their marks.'));
       else if (!tc) big('Open the vote', '', () => go(['Open the vote', 'vote']), 'evvote');
-      else { c3.appendChild(voteList()); if (tc.votes.length && !tc.order) big('Tally the votes', 'quiet', () => { go(['Tally', 'tally']); evStage = 'read'; renderPanel(); }, 'evtally'); }
+      else { c3.appendChild(voteList()); if (tc.votes.length && !tc.order) big('Tally the votes', 'quiet', () => { go(['Tally', 'tally']); done.vote = true; evStage = 'read'; renderPanel(); }, 'evtally'); }
     } else if (evStage === 'read') {
       if (!tc || !tc.votes.length) c3.appendChild(make('p', 'hint', 'Nobody has voted yet.'));
-      else { if (!tc.order) go(['Tally', 'tally']); if (tc.order) { if (run().wait !== 'read' && tc.read < tc.order.order.length) { run().wait = 'read'; } c3.appendChild(readOut()); if (tc.read >= tc.order.order.length) { c3.appendChild(resultLine()); big('🔥 The tribe has spoken', 'warn', () => { go(['Out', 'out']); renderPanel(); }, 'evout'); } } }
+      else { if (!tc.order) go(['Tally', 'tally']); if (tc.order) { if (run().wait !== 'read' && tc.read < tc.order.order.length) { run().wait = 'read'; } c3.appendChild(readOut()); if (tc.read >= tc.order.order.length) { c3.appendChild(resultLine()); big('🔥 The tribe has spoken', 'warn', () => { go(['Out', 'out']); done.read = true; renderPanel(); }, 'evout'); } } }
     } else if (evStage === 'home') {
       status();
-      if (mine && mine.phase === 'there') { big('⛵ Send them home', '', () => { tripHome(mine); renderPanel(); }, 'release'); big('🚶 Let them roam', 'quiet', () => { tripRoam(mine); renderPanel(); }, 'evroam'); }
+      if (mine && mine.phase === 'there') { big('⛵ Send them home', '', () => { done.home = true; tripHome(mine); renderPanel(); }, 'release'); big('🚶 Let them roam', 'quiet', () => { done.home = true; tripRoam(mine); renderPanel(); }, 'evroam'); }
       else if (!mine) c3.appendChild(make('p', 'hint', 'Nobody is out for this event.'));
     } else if (K === 'swap') { c3.appendChild(make('p', 'hint', 'Everyone is dealt into new tribes and goes to a new camp.')); big('Swap the tribes', 'warn', () => { reTribe(); renderPanel(); }, 'evswap'); }
     else if (K === 'mail') {                                     /* TREE MAIL FOR EVERYONE (Tom, 2026-12-03: "a tree mail going to everybody would be like an event. But sometimes a tree mail only goes to one tribe"): one letter, every tribe. A letter to one tribe is on that tribe's head in Tribes. */
@@ -2146,6 +2174,7 @@
   }
   function finishOpening() {                                       // they stand in the ring, a group the host can send anywhere
     const o = opening; if (!o) return; opening = null;
+    o.cast.forEach(p => { if (p.cast) delete p.cast.unplaced; });
     o.cast.forEach(p => { p.away = false; p.route = null; p.then = null; p.x = p.mark.x; p.y = p.mark.y; p.dir = lookAt(p, o.centre); p.hold = true; p.spot = { x: p.mark.x, y: p.mark.y }; p.trail = []; snap(p); });
     if (o.real || hostStepIn(o.gap, o.gap)) { roamTo = null; dropHost(); if (roamer && (roamer.x !== o.gap.x || roamer.y !== o.gap.y) && HG && HG.ISLAND) HG.ISLAND.go({ x: o.gap.x, y: o.gap.y }, false); }   // his own body stands at the gap
     else { if (!o.host) { dropHost(); const h = { who: 'HOST', host: true, style: G.STYLES.host, map: 'world', x: o.gap.x, y: o.gap.y, dir: 'down', seen: true, hold: true, trail: [], has: [] }; people.push(h); o.host = h; }
@@ -2163,8 +2192,10 @@
     /* on a phone the panel drops out of the way: the map is the news */
     setupPeople(); sendJoin(); fillMe(); follow = null; if (sheetOn()) { setSheet(0); resize(); } setMode('island'); const ps = people.filter(p => p.seen || p.home), xs = ps.map(p => (p.home || p).x), ys = ps.map(p => (p.home || p).y);
     trips = []; docks = []; moored = {}; opening = null; dropHost();
-    flyTo((Math.min(...xs) + Math.max(...xs)) / 2 * T, (Math.min(...ys) + Math.max(...ys)) / 2 * T, Math.min(W / ((Math.max(...xs) - Math.min(...xs) + 220) * T), H / ((Math.max(...ys) - Math.min(...ys) + 220) * T)));
-    save(); say('The season has begun. ' + S.cast.length + ' players are at their camps.');
+    /* NOBODY ON THE MAP YET (Tom, 2026-12-03: "when you begin, don't drop the players into their tribe yet ... the whole map would be blank ... fire off the animation and then everybody gets gathered at Monuriki and then from there you send everyone to their camps") */
+    S.cast.forEach(c => { c.unplaced = true; }); people.forEach(p => { if (p.cast && !p.real) { p.away = true; p.hold = true; p.route = null; } });
+    void xs; void ys; fitAll();
+    save(); say('The season has begun. Nobody is on the set yet: play The opening in Events to bring them in.');
   }
   /* RESET EVERYTHING (Tom, 2026-12-02: "i need a way to hard reset the game to total reset. mat and all everything to nothing ...
      makes me mad ending a game and pressing clear all and then looking and still seeing a bunch of crap everywhere"). Every
