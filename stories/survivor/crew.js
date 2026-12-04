@@ -28,7 +28,7 @@
     ['Food', [['coconut', 'Coconut'], ['fish', 'Fish'], ['grub', 'Grub'], ['snail', 'Snail'], ['cassava', 'Cassava'], ['chicken', 'Chicken'], ['egg', 'Egg']]],
     ['Food, ready to eat', [['coconut_o', 'Open coconut'], ['fish_c', 'Cooked fish'], ['grub_c', 'Cooked grub'], ['snail_c', 'Cooked snail'], ['cassava_c', 'Cooked cassava'], ['chicken_c', 'Cooked chicken'], ['egg_c', 'Cooked egg']]],
     ['Comfort', [['blanket', 'Blanket'], ['pillow', 'Pillow'], ['tarp', 'Tarp']]],
-    ['Gear', [['machete', 'Machete'], ['sword', 'Sword'], ['pot', 'Pot'], ['flint', 'Flint'], ['fishgear', 'Fishing spear']]],
+    ['Gear', [['torch', 'Torch'], ['machete', 'Machete'], ['sword', 'Sword'], ['pot', 'Pot'], ['flint', 'Flint'], ['fishgear', 'Fishing spear']]],
     ['Materials', [['wood', 'Firewood'], ['bamboo', 'Bamboo']]],
     ['Advantages', [['idol', 'Idol'], ['advantage', 'Advantage'], ['note', 'Note']]]
   ];
@@ -68,7 +68,7 @@
   const holdOf = state => !state.holds ? null : PRESETS[state.holds]
     ? { type: state.holds, kind: state.preset || OWN, name: (state.name || '').trim().slice(0, NAME_MAX), text: (state.text || '').trim().slice(0, TEXT_MAX) }
     : { type: state.holds, text: state.holds === 'note' ? (state.text || '').trim() : '' };
-  const OPEN = 'sgpeqyG';
+  const OPEN = { includes: t => typeof t === 'string' && (t.length === 1 ? 'sgpeqyG'.includes(t) : t === 'Qd' || t === 'Qe') };   // clear ground, and the Tribal set's floor and boardwalk
 
   /* ---------------- one map: the whole set (the hand-drawn camp rooms were taken out, 2026-12-02) ---------------- */
   const mode = 'island';
@@ -1325,7 +1325,13 @@
   function flyTo(cx, cy, s, now) {                              // glide so that world point cx,cy (dots) is in the middle
     s = Math.max(minS, Math.min(8, s));
     const to = { s, x: W / 2 - cx * s, y: H / 2 - cy * s };
-    if (now) { Object.assign(view, to); clamp(); fly = null; } else fly = { from: Object.assign({}, view), to, t: 0 };
+    /* where it will really come to rest (the map's edges hold it): glide straight there, and not at all if it is there already
+       (Tom, 2026-12-04: starting a season, or pressing All when it is already in full view, "does just like the tiniest little
+       motion. So I wish that it didn't move at all"). It used to glide to the spot asked for, then jump to the spot allowed. */
+    { const was = Object.assign({}, view); Object.assign(view, to); clamp(); Object.assign(to, view); Object.assign(view, was); }
+    if (now) { Object.assign(view, to); fly = null; }
+    else if (Math.abs(to.s - view.s) < 1e-6 && Math.abs(to.x - view.x) < 0.5 && Math.abs(to.y - view.y) < 0.5) fly = null;
+    else fly = { from: Object.assign({}, view), to, t: 0 };
   }
   /* ALL fits the islands, not the whole sea round them (Tom, 2026-12-03: "a touch too zoomed out") */
   /* ...and every bit of land, the smallest islet too (Tom: "a little tiny island ... has to stay in view"), in the part of the map the
@@ -1453,6 +1459,12 @@
       if (mode === 'island' && view.s * T < 6) { flyTo((sx - view.x) / view.s, (sy - view.y) / view.s, 2); return say('Closer now. Tap the exact spot.'); }   // too far out to aim: the first tap brings him in on that place
       const no = canPlace(r); if (no) return say(no);
       if (armed.move) { const c = thing(armed.move); if (c) { c.map = r.map; c.x = r.x; c.y = r.y; sel = { thing: c.id }; say('Moved.'); } }
+      else if (armed.kind === 'ground') {                        // straight onto the square he tapped; stays armed, so a row of torches is tap, tap, tap
+        const h = holdOf(pick); if (!h) { disarm(); return say('Pick an item first.'); }
+        if ((crew.ground || []).some(g => g.map === r.map && g.x === r.x && g.y === r.y)) return say('Something is already there.');
+        (crew.ground = crew.ground || []).push({ map: r.map, x: r.x, y: r.y, item: h.type, by: 'HOST', crew: true, name: h.name || undefined, text: h.text || undefined });
+        save(); say(cap(typeName(h)) + ' on the ground. Tap again for another, or Done.'); return;
+      }
       else {
         const c = { id: 't' + Date.now().toString(36) + Math.floor(Math.random() * 99), map: r.map, x: r.x, y: r.y, kind: pick.smart && pick.holds && !isCamp(armed.kind) ? 'rack' : armed.kind, holds: isCamp(armed.kind) ? null : holdOf(pick), need: pick.need, found: null }; if (c.kind === 'rack') { c.smart = true; c.held = null; }
         crew.things.push(c); sel = null;                            // no card after a drop: the map stays clear for the next one. Tap the thing to see its card
@@ -1497,7 +1509,7 @@
   function arm(a) {
     armed = a; cv.classList.add('aim');
     const bar = $('#armed'); bar.hidden = false;
-    $('span', bar).textContent = a.move ? 'Tap where to move it' : 'Tap the map: ' + kindName(a.kind) + (pick.holds ? ' with ' + aHold(holdOf(pick)) + ' inside' : ', empty');
+    $('span', bar).textContent = a.move ? 'Tap where to move it' : a.kind === 'ground' ? 'Tap a square: ' + (pick.holds ? typeName(holdOf(pick)).toLowerCase() : 'item') + ' on the ground' : 'Tap the map: ' + kindName(a.kind) + (pick.holds ? ' with ' + aHold(holdOf(pick)) + ' inside' : ', empty');
   }
   function disarm() { armed = null; cv.classList.remove('aim'); $('#armed').hidden = true; pick.kind = null; renderPanel(); }
   $('#armed button').addEventListener('click', disarm);
@@ -2125,7 +2137,9 @@
           const x = make('button', 'btn small quiet', 'Cancel'); x.type = 'button'; x.addEventListener('click', () => { giveFor = false; renderPanel(); }); c3.appendChild(x);
         }
         else if (G3[2] === 'item') {
-          const ks = make('select'); ks.id = 'hidein'; KINDS.forEach(([k, n]) => { const o = make('option'); o.value = k; o.textContent = 'In a ' + n.toLowerCase(); ks.appendChild(o); }); if (!KINDS.some(k => k[0] === pick.kind)) pick.kind = 'bush'; ks.value = pick.kind; ks.addEventListener('change', () => { pick.kind = ks.value; if (armed) arm({ kind: pick.kind }); });
+          /* ON THE GROUND (Tom, 2026-12-04: "why can't you just tap the ground and have it go into whatever that square is that you
+             tapped?"). Any item, any clear square: it lies there (a torch stands in the ground) for a player to pick up. */
+          const ks = make('select'); ks.id = 'hidein'; { const o = make('option'); o.value = 'ground'; o.textContent = 'On the ground'; ks.appendChild(o); } KINDS.forEach(([k, n]) => { const o = make('option'); o.value = k; o.textContent = 'In a ' + n.toLowerCase(); ks.appendChild(o); }); if (pick.kind !== 'ground' && !KINDS.some(k => k[0] === pick.kind)) pick.kind = pick.holds === 'torch' ? 'ground' : 'bush'; ks.value = pick.kind; ks.addEventListener('change', () => { pick.kind = ks.value; if (armed) arm({ kind: pick.kind }); });
           const f = make('label', 'field'); f.appendChild(make('span', '', 'Hide it')); f.appendChild(ks); c3.appendChild(f);
           const ic = insideControls(pick, full => { if (armed && armed.kind) arm(armed); if (full) renderPanel(); }); ic.classList.add('inside'); c3.appendChild(ic);
           const l = make('label', 'smartl'), cb = make('input'); cb.type = 'checkbox'; cb.id = 'smart'; cb.checked = !!pick.smart; cb.addEventListener('change', () => { pick.smart = cb.checked; renderPanel(); }); l.appendChild(cb); l.appendChild(make('span', '', '<b>Smart item</b> <small>on a rack in plain sight; it always comes home</small>')); c3.appendChild(l);   // SMART ITEM (Tom: "the host can make ANY item a smart item, even a coconut")

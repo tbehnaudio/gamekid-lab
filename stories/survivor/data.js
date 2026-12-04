@@ -218,7 +218,8 @@
      (world.js). */
   /* ---- angles: a tile cut corner to corner, half one ground and half another (G.angleTile in src/gfx.js) ---- */
   const RIM = { '#': C.IN, w: C.CR, L: C.SK, W: C.TL, r: C.IN };          // the line drawn along a cut into this ground
-  const PLAIN = 'sgpeqyG';                                       // open ground (q marsh, y flower meadow and G reeds are out on the big island)
+  /* ...and the floor and boardwalk of the Tribal Council set (two-letter tiles): things can be set down and picked up there too */
+  const PLAIN = { one: 'sgpeqyG', more: ['Qd', 'Qe'], includes(t) { return typeof t === 'string' && (t.length === 1 ? this.one.includes(t) : this.more.includes(t)); } };
   function half(m, x, y, b, corner) {                            // the tile keeps its ground; the half nearest that corner becomes b
     const a = m[y] && m[y][x];
     if (typeof a !== 'string' || a.length !== 1 || a === b) return;
@@ -432,7 +433,6 @@
     if (G.wokeOnMat) { G.wokeOnMat = false; G.toast('YOU WAKE ON YOUR MAT'); }
     if (joining && !G.busy && !G.dlg && !G.HOSTMODE) {                          // become a cast member: their look and buff, set down at their tribe's camp
       const me = joining.me, was = F().me; joining = null; F().me = me ? { id: me.id, name: me.name, tribe: me.tribe, look: me.look, buff: me.buff } : null;
-      if (me && F().torchFor !== me.id) { F().torchFor = me.id; F().torch = (F().torch || 0) + 1; }   // your own torch, in your backpack (Tom: torches go home and are carried in)
       const letIn = me && !me.waiting && wasQueued; if (me && !me.waiting) queueMark(false);
       if (me && me.waiting) { /* in the queue: they are set down when they are let in */ }
       else if (letIn && ISLAND.go && (me.here || me.at)) ISLAND.go(me.here || me.at, 'YOU ARE ' + me.name + ' OF ' + me.tribe);
@@ -527,7 +527,7 @@
     fish_c: 'COOKED FISH', snail_c: 'COOKED SNAIL', cassava_c: 'COOKED CASSAVA', egg_c: 'COOKED EGG', chicken_c: 'COOKED CHICKEN', coconut_o: 'OPEN COCONUT',
     torch: 'TORCH', torch_l: 'LIT TORCH' };
   /* the host's catalogue (Tom, 2026-12-02): what the backpack calls a pile of each. They are carried and counted; what they DO (eating, tools) is not built. */
-  const PILE = [['coconut', 'Coconuts'], ['coconut_o', 'Open coconuts'], ['fish_c', 'Cooked fish'], ['grub_c', 'Cooked grubs'], ['snail_c', 'Cooked snails'], ['cassava_c', 'Cooked cassava'], ['egg_c', 'Cooked eggs'], ['chicken_c', 'Cooked chicken'], ['fish', 'Fish'], ['grub', 'Grubs'], ['snail', 'Snails'], ['cassava', 'Cassava'], ['chicken', 'Chicken'], ['egg', 'Eggs'], ['blanket', 'Blankets'], ['pillow', 'Pillows'], ['tarp', 'Tarps'],
+  const PILE = [['coconut', 'Coconuts'], ['coconut_o', 'Open coconuts'], ['fish_c', 'Cooked fish'], ['grub_c', 'Cooked grubs'], ['snail_c', 'Cooked snails'], ['cassava_c', 'Cooked cassava'], ['egg_c', 'Cooked eggs'], ['chicken_c', 'Cooked chicken'], ['fish', 'Fish'], ['grub', 'Grubs'], ['snail', 'Snails'], ['cassava', 'Cassava'], ['chicken', 'Chicken'], ['egg', 'Eggs'], ['torch', 'Torches'], ['blanket', 'Blankets'], ['pillow', 'Pillows'], ['tarp', 'Tarps'],
     ['machete', 'Machete'], ['sword', 'Sword'], ['pot', 'Pot'], ['flint', 'Flint'], ['fishgear', 'Fishing spear'], ['bamboo', 'Bamboo'], ['wood', 'Firewood']];
   function collect(x, y, walked) {
     const f = F(), l = lyingAt(G.mapId, x, y);
@@ -1120,7 +1120,7 @@
     if (hand() === 'torch') { f.hand = 'torch_l'; G.audio.sfx('select'); G.flash && G.flash(2); G.toast('YOUR TORCH IS LIT'); G.autosave(); return; }
     if (hand() === 'torch_l') return say('Your torch is already lit. Take a seat.');
     if ((f.torch || 0) > 0) return say('Fire represents your life in this game. Take your torch out of your backpack and dip it here.');
-    return say('Fire represents your life in this game. You need your torch. Is it back at camp?');
+    return say('Fire represents your life in this game. Find a torch and dip it here.');
   }
   /* TWO STEPS AT A STUMP (Tom, 2026-12-03: "I'd rather you place the torch behind the stump you're gonna sit on and then sit on
      it. That's a better pattern"). {A} with your torch lit: it goes in that stump's holder, and the seat is yours. {A} again: you sit. */
@@ -1130,7 +1130,7 @@
     const mine = f.torchSet && f.torchSet.x === seat.x && f.torchSet.y === seat.y;
     if (f.torchSet && !mine) return say('Your torch is in the holder of another seat. Sit there.');
     if (!mine) {                                                   // step one: the torch into the holder
-      if (hand() !== 'torch_l') return say(hand() === 'torch' ? 'Light your torch at the fire first. Then put it in the holder behind a seat.' : (f.torch || 0) > 0 ? 'Take your torch out of your backpack and light it at the fire.' : 'You need your torch. Is it back at camp?');
+      if (hand() !== 'torch_l') return say(hand() === 'torch' ? 'Light your torch at the fire first. Then put it in the holder behind a seat.' : (f.torch || 0) > 0 ? 'Take your torch out of your backpack and light it at the fire.' : 'You need a torch. Pick one up, or is yours back at camp?');
       f.hand = null; f.torchSet = { x: seat.x, y: seat.y, lit: true }; G.audio.sfx('select'); G.toast('TORCH IN ITS HOLDER. {A} TO SIT'); lastSent = ''; G.autosave();
       return;
     }
@@ -1175,13 +1175,14 @@
     const k = G.tick >> 3, f = F(), flame = (x, y, n) => { const a = G.at(x - w.x0, y - w.y0); if (a.x < -16 || a.x > 160 || a.y < -16 || a.y > 144) return; const sx = a.x, sy = a.y;
       G.rect(sx + n[0] - 1, sy + n[1] - 2 - ((k + x) % 2), 3, 3, C.RB); G.rect(sx + n[0], sy + n[1] - 3 - ((k + y) % 2), 1, 3, C.AM); G.rect(sx + n[0], sy + n[1] - 1, 1, 1, C.BT); };
     for (let y = my - 6; y <= my + 6; y++) for (let x = mx - 6; x <= mx + 6; x++) if (ts().at(x, y) === 'Qt') flame(x, y, [8, 1]);
-    const HOLD = { left: [14, 0], right: [2, 0], up: [8, 12], down: [8, 0] };
+    const HOLD = { left: [14, 3], right: [0, 3], up: [7, 6], down: [7, -8] };   // the top of a torch standing in the socket behind the stump
+    const shaft = (x, y, n) => { const a = G.at(x - w.x0, y - w.y0); if (a.x < -16 || a.x > 160 || a.y < -24 || a.y > 144) return; G.rect(a.x + n[0], a.y + n[1], 2, 10, C.IN); G.rect(a.x + n[0], a.y + n[1] + 2, 1, 1, C.WN); G.rect(a.x + n[0], a.y + n[1] + 6, 1, 1, C.WN); };
     if (puff && ++puff.t < 70) { const a = G.at(puff.x - w.x0, puff.y - w.y0), k2 = puff.t; for (let i = 0; i < 4; i++) { const r = 2 + Math.floor((k2 + i * 9) / 14), yy = a.y + 4 - Math.floor((k2 + i * 9) / 3), xx = a.x + 8 + Math.round(Math.sin((k2 + i * 20) / 9) * 3); if (yy > a.y - 22) G.rect(xx - r, yy - r, r * 2, r * 2, i % 2 ? C.LV : C.CR); } }   // the smoke of a snuffed torch
     else if (puff) puff = null;
     ts().seats.forEach(s => {
       const mine = f.torchSet && f.torchSet.x === s.x && f.torchSet.y === s.y;
       const sat = mine ? f.torchSet.lit : G.npcs.some(n => n.cast && n.map === G.mapId && w.x0 + n.tx === s.x && w.y0 + n.ty === s.y);
-      if (sat) flame(s.x, s.y, HOLD[s.face]);
+      if (sat || mine) { shaft(s.x, s.y, HOLD[s.face]); if (sat) flame(s.x, s.y, [HOLD[s.face][0] + 1, HOLD[s.face][1]]); }
     });
   });
   /* the engine asks for 'room:x,y'; answer from whatever tile is there now (tiles change as you play) */

@@ -1009,6 +1009,30 @@ The structure, averaged:
 7. **The snuff spot**: a place by the host where the voted-out player stands; then a **way out** at the back of the set.
 8. **Dressing**: lots of fire (torches and braziers), a big backdrop, and the snuffed torches of players already gone.
 
+## 22. Rewards: the kinds, and what is usually in each (2026-12-04)
+
+Tom asked for the categories of reward and an average list of what comes in each. The show has no official names for the
+kinds; these are the groupings recaps and the fan wiki use. Before the merge the whole winning tribe shares a reward; early
+ones improve camp life, later ones are meals. In the modern seasons most are tied to the immunity challenge (first place
+gets more, second gets less, last gets nothing and loses its flint).
+
+| Kind | Usually in it | When |
+|---|---|---|
+| **Starting supplies** | pot, machete, flint | the very first challenge; the losers must earn theirs |
+| **Fire** | flint (matches in old seasons) | the first reward of a season; in modern seasons a tribe that loses immunity hands its flint back |
+| **Fishing gear** | spear, mask or goggles, line and hooks, tackle box, net; sometimes a boat or raft. First place gets the full kit, second a smaller one (lines and hooks) | early, about the second challenge |
+| **Shelter** | a tarp (a big one for first, a small one for second); rope, tools, nails | early to middle |
+| **Comfort** | blankets, pillows, hammock, chairs, tarp; in older seasons towels, toothbrushes, toothpaste, shampoo, a mattress | middle |
+| **Camp food** | live chickens (hens and a rooster), fruit, a bag of rice or beans, spices, canned food, coffee and pastries, a cooked fish | middle |
+| **A choice** | pick one: comfort, fishing gear, or a food treat; the second tribe takes what is left | middle |
+| **A feast or a trip** | a big meal away from camp (pizza, burgers, steak, barbecue), a picnic, a night somewhere with a bed and a shower; the winner often picks who comes | after the merge |
+| **The auction** | players get money and bid on food, comforts, or an advantage; some items are covered | once, after the merge |
+| **Letters and loved ones** | letters from home, a visit | late |
+| **An advantage** | an edge in the next immunity challenge, or a clue | after the merge |
+
+For our catalogue: Comfort (blanket, pillow, tarp) and Gear (pot, flint, machete, fishing spear) already match. Missing if we
+want the full average set: hammock, chair, rope, fishing line and hooks, net, mask, rice, beans, fruit, spices, a hen and a rooster.
+
 ## Sources
 
 - OpenStreetMap (shorelines, beaches, reef, rock, buildings, tracks; read 2026-12-01). Data is by OpenStreetMap contributors and must be credited where used.
@@ -1067,3 +1091,4 @@ The structure, averaged:
 - Set pieces (read 2026-12-03): Survivor Wiki, "Tribal Council" and "Camp"; Australian Survivor Wiki, "Tribal Council"; Entertainment Now, the host's tour of the season 49 set; Parade/AOL, at the season 50 premiere; Hollywood Reporter, the David vs. Goliath set (2018); Surviving Tribal, Rachel LaMont on seats; CBS News and TV Fanatic, season 41 episode 8 (the sit-out bench); TV Line, a season 50 challenge; TV Fanatic, season 41 premiere; True Dork Times, seasons 45 and 48; Unanswered, "Where Survivor is filmed"; Atlas of Wonders, Survivor 50 locations; Google Maps close picture of the west Tribal site (archive: g_tc_west_218.jpg)
 - Torches: Survivor Wiki, "Torch" (https://survivor.fandom.com/wiki/File:MvGX_Torches.jpg) and "Tribal Council" (https://survivor.fandom.com/wiki/File:Amazon_Tribal_Council.png); People's set visit, Survivor 50 (https://www.aol.com/lifestyle/8-behind-scenes-secrets-survivor-160000653.html); Screen Rant on the walk being filmed several times (https://screenrant.com/issurvivor-reality-tv-fakest-things-according-cast-crew/); Hollywood Reporter, Edge of Extinction first Tribal (https://www.hollywoodreporter.com/live-feed/survivor-edge-extinction-season-premiere-tribal-council-explained-1187872).
 - Tribal layout: Hollywood Reporter on the raised booth (David vs. Goliath) and the Island of the Idols set; Surviving Tribal on Ghost Island and Winners at War; TV Guide on China; Survivor Wiki "Tribal Council"; Yahoo/Insider, a three-time player on the booth being about 20 yards away; EW on the jury being seated before the tribe arrives (new era).
+- Rewards: Survivor Wiki, "Reward Challenge" (recurring tribal rewards); Reality TV World's show summary; True Dork Times calendars (Survivor 41; Australian Survivor 2016 and 2018) for first and second place kits and the comfort list; TV Insider on Survivor 44's tarps; the survivoR data set's episode summaries (Borneo); AOL on the flint rule.

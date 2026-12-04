@@ -22,7 +22,8 @@ testing as host and player.
 - **Tribal Council:** the set (fire, 20 stumps with torch holders, host's stand, urn, jury benches, booth).
   Players walk in, light their torch, put it in a holder, sit, and are held. Vote from the stump, Tally,
   Read the votes, then Bring your torch, Snuff the torch, It's time for you to go. Send home.
-- **Torches:** one a player a season, in the backpack; a lit one goes out in the backpack.
+- **Torches:** the host puts them out by hand (Items, Torch, On the ground, tap a square); players pick one up, light it,
+  put it behind a stump, and carry it home after. A lit one goes out in the backpack.
 - **Camp life:** backpack, hands, mats, fire, food and the belly, fishing, the tribe score for the host.
 
 ## Decided, not built (in rough order of what unlocks what)
@@ -43,11 +44,12 @@ testing as host and player.
 9. **Confessionals** from anywhere, with a background the player picks.
 10. **Set pieces:** camps next, then the challenge areas.
 11. **Camp building, chairs, pillows, palm fronds, fish rules** (the long voice calls of 2026-12-02 and 03).
-12. **Bots,** last.
+12. **The journal** with private notes; **crew logins**; a Survivor-themed **avatar builder**; **buffs as real items**;
+    **tie votes**; the **first-person voting booth**.
+13. **Bots,** last (they can fill empty seats; hidden values decide their votes).
 
 ## Open questions for Tom
 
-- Torches at the first Tribal: handed out there (the show), or always in the backpack from day one (today)?
 - What a second tribe at a double Tribal does while the first votes.
 - Back a step after the snuff: should it bring the player back in? (Today it only un-marks them as out.)
 

@@ -200,10 +200,9 @@
   /* a stump to sit on, and behind it (on the side away from the fire) the holder a player's torch stands in */
   const stump = (p, face) => {
     qFloor(p); p.disc(8, 9, 6, IN); p.disc(8, 9, 5, WN); p.disc(8, 8, 5, AM); p.disc(8, 8, 3, PE); p.disc(8, 8, 1, AM); p.px(6, 6, BT); p.rect(4, 12, 1, 2, IN); p.rect(11, 12, 1, 2, IN);   // a log end: bark, rings
-    const at = { l: [14, 1], r: [1, 1], u: [7, 13], d: [7, 0] }[face];                                     // the holder's post
-    if (face === 'u') { p.rect(at[0], 11, 3, 5, IN); p.rect(at[0] + 1, 11, 1, 5, WN); p.rect(at[0] - 1, 11, 5, 2, IN); }
-    else if (face === 'd') { p.rect(at[0], 0, 3, 4, IN); p.rect(at[0] + 1, 0, 1, 4, WN); p.rect(at[0] - 1, 0, 5, 2, IN); }
-    else { p.rect(at[0], 1, 2, 13, IN); p.rect(at[0] + (face === 'l' ? 0 : 1), 2, 1, 11, WN); p.rect(at[0] - 1, 0, 4, 2, IN); }
+    /* where the torch goes: only a small dark socket in the ground behind the stump, no post (Tom, 2026-12-04: "can the torch
+       stands be clearly marked and not be ugly and too big"). The torch itself is drawn alive when one is in it (data.js). */
+    const at = { l: [14, 12], r: [0, 12], u: [7, 14], d: [7, 0] }[face]; p.rect(at[0], at[1], 2, 2, IN); p.px(at[0], at[1], WN);
   };
   ['u', 'd', 'l', 'r'].forEach(f => { TP['Qs' + f] = p => stump(p, f); });
   /* the jury's bench: one long plank on legs, the rows of them joining up */
@@ -255,6 +254,9 @@
   /* ================= BIG THINGS (16x16, drawn over whatever ground they stand on) =================
      The sleeping mat, and what the production crew can place to hide something in (see the crew view). */
   G.ISLAND_ART = {
+    /* a torch stuck in the ground (Tom, 2026-12-04: "do the torches even need a base? Don't they just stick into the ground?") */
+    torch: p => { p.rect(6, 14, 4, 1, IN); p.rect(7, 4, 2, 10, IN); p.px(7, 6, WN); p.px(7, 9, WN); p.px(7, 12, WN); p.rect(6, 2, 4, 3, IN); p.rect(7, 3, 2, 1, AM); },
+    torch_l: p => { p.rect(6, 14, 4, 1, IN); p.rect(7, 5, 2, 9, IN); p.px(7, 7, WN); p.px(7, 10, WN); p.rect(6, 4, 4, 2, IN); p.rect(6, 1, 4, 3, RB); p.rect(7, 0, 2, 3, AM); p.px(7, 2, BT); },
     bush: bush,
     fern: p => {                                                                                                                                      // a ground fern: five fronds arching out from one middle, each lit on top, shaded and toothed underneath
       const frond = (pts, up) => pts.forEach(([x, y], i) => { const last = i === pts.length - 1; p.px(x, y, i < 2 ? EM : (up ? EM : MT));
