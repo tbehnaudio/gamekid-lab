@@ -33,7 +33,9 @@ Tom: "We should match the show wherever possible. But don't do this yet. I want 
 
 In short: the show gives each player a torch **behind their seat** at their first Tribal; the dip is a first-Tribal ritual; the flame is **lit at Tribal and out at camp** (so not always lit); players carry torches to every Tribal; a snuffed torch **stays at Tribal in the background**. Nothing found on swaps, the merge or the jury.
 
-**Back to Tom before building:** "once lit, it stays lit, even in the backpack" is not what the show does. Keep his version, or match the show?
+**Tom, after the research: "Do it like the show."** So the flame is lit at Tribal and out at camp, which is what the game already does (out in the backpack, lit at the fire). The always-lit idea is dropped.
+
+**BUILT 4 December:** torches appear behind each stump; the snuffed torch stays on the set by the wall on the host's side, named when you press A at it, and the voted-out player leaves without it. **STILL TO BUILD:** the owned rule for containers and for the canteen, buff and journal (those things do not exist yet); a quitter's torch is not snuffed (there is no quitting yet).
 
 ## The research questions as they were asked
 

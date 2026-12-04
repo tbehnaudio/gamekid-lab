@@ -398,12 +398,16 @@
      once there is one for every player in the game no more can appear. So it happens once, and a torch left at camp is still
      the player's to go and fetch. The host can still put one out by hand (Items). */
   const hasTorch = p => !!p.torch || (p.has || []).some(x => /^torch/.test(x));
-  const torchesInWorld = () => (crew.ground || []).filter(g => /^torch/.test(g.item)).length + crew.things.filter(c => c.holds && /^torch/.test(c.holds.type || '')).length + people.filter(p => p.cast && hasTorch(p)).length;
-  const torchSpots = S => { const out = []; for (let r = 2; r < 9; r++) for (let y = S.gateIn.y - r; y <= S.gateIn.y + r; y++) for (let x = S.gateIn.x - r; x <= S.gateIn.x + r; x++) { if (Math.max(Math.abs(x - S.gateIn.x), Math.abs(y - S.gateIn.y)) !== r || !S.inside(x, y) || S.at(x, y) !== 'Qd' || (Math.abs(x - S.gateIn.x) + Math.abs(y - S.gateIn.y)) % 2 || Math.abs(S.gateIn.x === S.c.x ? x - S.c.x : y - S.c.y) < 2) continue; out.push({ x, y }); } return out; };   // open floor inside the gate, every other square, clear of the path up the middle
+  const LIVE = /^torch(_l)?$/;                                   // a torch that still counts: not a snuffed one standing at Tribal
+  const torchesInWorld = () => (crew.ground || []).filter(g => LIVE.test(g.item)).length + crew.things.filter(c => c.holds && LIVE.test(c.holds.type || '')).length + people.filter(p => p.cast && hasTorch(p)).length;
+  /* BEHIND EACH STUMP, AS ON THE SHOW (SET_RESEARCH 23: the host's line at a first Tribal is "Behind each of you is a torch"; Tom,
+     2026-12-04: "the torches should ... work just like stumps", then "Do it like the show"). A torch stands on the square behind
+     each stump that is out, on the side away from the fire. Where that square is not open floor, the open floor by the way in. */
+  const torchSpots = S => { const out = [], v = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }; S.seats.forEach(q => { const d = v[q.face] || [0, 0], x = q.x - d[0], y = q.y - d[1]; if (S.at(x, y) === 'Qd' && !out.some(o => o.x === x && o.y === y)) out.push({ x, y }); }); for (let r = 2; r < 9; r++) for (let y = S.gateIn.y - r; y <= S.gateIn.y + r; y++) for (let x = S.gateIn.x - r; x <= S.gateIn.x + r; x++) { if (Math.max(Math.abs(x - S.gateIn.x), Math.abs(y - S.gateIn.y)) !== r || !S.inside(x, y) || S.at(x, y) !== 'Qd' || (Math.abs(x - S.gateIn.x) + Math.abs(y - S.gateIn.y)) % 2 || Math.abs(S.gateIn.x === S.c.x ? x - S.c.x : y - S.c.y) < 2) continue; out.push({ x, y }); } return out; };
   /* THE HOST BRINGS A FORGOTTEN TORCH (Tom, 2026-12-03: "You can forget your torch"; 2026-12-04: "the host would be able to use his
      powers to grab their torch and send it to tribal"). Every torch a player at this Tribal has left lying somewhere else is
      moved to just inside the way in. */
-  const forgotten = () => { const S = TSET(); if (!S || !gath || !gath.set) return []; const names = new Set(gath.list.map(o => o.p.who)); return (crew.ground || []).filter(g => /^torch/.test(g.item) && names.has(g.by) && !(G.TRIBAL_SETS || []).some(q => q.near(g.x, g.y, q.R + 36))); };
+  const forgotten = () => { const S = TSET(); if (!S || !gath || !gath.set) return []; const names = new Set(gath.list.map(o => o.p.who)); return (crew.ground || []).filter(g => LIVE.test(g.item) && names.has(g.by) && !(G.TRIBAL_SETS || []).some(q => q.near(g.x, g.y, q.R + 36))); };
   function bringTorches() {
     const S = TSET(), list = forgotten(), spots = torchSpots(S).filter(q => !(crew.ground || []).some(g => g.map === 'world' && g.x === q.x && g.y === q.y)); let n = 0;
     list.forEach(g => { const q = spots.shift(); if (!q) return; g.map = 'world'; g.x = q.x; g.y = q.y; n++; });
@@ -804,9 +808,15 @@
     if (!p.real) p.torch = 'out'; hostPuff = { x: S.snuff.x, y: S.snuff.y, t: 0 };   // on the host's own map too (Tom, 2026-12-04: on the Host side, 'nothing happens')
     say(spoken); snuff.stage = 'snuffed'; renderPanel();
   }
+  /* THE SNUFFED TORCH STAYS (the show keeps it in the background at later Tribals; Tom, 2026-12-04: "maybe it should just stand there
+     snuffed as a record"; in a row behind the host, named when tapped: "that would be funny"). It stands by the wall on the
+     host's side of the ring, it is not a torch any more (it does not count, and cannot be picked up), and it knows whose it was. */
+  function snuffSpots(S) { const out = [], hx = Math.sign(S.host.x - S.c.x), hy = Math.sign(S.host.y - S.c.y); for (let k = 0; k < 24; k++) { const side = k % 2 ? 1 : -1, a = (0.34 + Math.floor(k / 2) * 0.13) * side, r = S.R - 2, u = Math.round(r * Math.cos(a)), w = Math.round(r * Math.sin(a)), x = S.c.x + (hx ? hx * u : w), y = S.c.y + (hx ? w : hy * u); if (S.at(x, y) === 'Qd' && !(crew.ground || []).some(g => g.map === 'world' && g.x === x && g.y === y) && !out.some(o => o.x === x && o.y === y)) out.push({ x, y }); } return out; }
+  function snuffKeep(S, name) { const q = snuffSpots(S)[0]; if (!q) return; (crew.ground = crew.ground || []).push({ map: 'world', x: q.x, y: q.y, item: 'torch_x', by: 'HOST', name, crew: true }); save(); }
   function snuffGo() {
     const S = TSET(); if (!snuff || snuff.stage !== 'snuffed' || !S) return; const e = snuff.e, p = e.p; snuff = null; snuffGone = e;
     S.setShut(false);
+    snuffKeep(S, p.who); if (p.real) hostCmd({ cmd: 'snuff', stage: 'leave' }); else delete p.torch;   // they walk out without it
     if (p.real) { const out = stepsToward({ x: S.snuff.x, y: S.snuff.y }, S.outEnd); hostCmd({ cmd: 'walk', path: out, face: 'right' }); }
     else if (!routeTo(p, S.outEnd)) { p.x = S.outEnd.x; p.y = S.outEnd.y; snap(p); }
     if (gath) S.setShut(true);
@@ -819,6 +829,7 @@
   let snuffGone = null;
   function snuffUndo() {
     const S = TSET(), e = (snuff && snuff.e) || snuffGone; snuff = null; snuffGone = null; if (!S || !gath || !e) return;
+    { const n = (crew.ground || []).length; crew.ground = (crew.ground || []).filter(g => !(g.item === 'torch_x' && g.name === e.p.who)); if (crew.ground.length !== n) { save(); if (e.p.real) hostCmd({ cmd: 'snuff', stage: 'back' }); else e.p.torch = 'lit'; } }   // Back a step: the record comes down and the torch is theirs again
     const p = e.p; if (!gath.list.includes(e)) gath.list.push(e);
     if (p.real) { S.setShut(false); hostCmd({ cmd: 'walk', path: stepsToward({ x: p.x, y: p.y }, S.arrive), face: 'up' }); S.setShut(true); return; }
     p.hold = true; p.then = null; p.trail = [];

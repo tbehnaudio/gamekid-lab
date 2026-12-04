@@ -1150,7 +1150,10 @@
   G.tribalSnuff = function (stage) {
     const f = F();
     if (stage === 'take') { if (f.torchSet) { f.hand = f.torchSet.lit ? 'torch_l' : 'torch'; f.torchSet = null; } f.seat = null; }
-    else { f.hand = null; f.torchSet = null; f.seat = null; G.audio.sfx('hurt'); }
+    else if (stage === 'out') { if (/^torch/.test(f.hand || '')) f.hand = 'torch'; f.torchSet = null; f.seat = null; G.audio.sfx('hurt'); }   // snuffed: it is dead in your hands
+    else if (stage === 'leave') { if (/^torch/.test(f.hand || '')) f.hand = null; f.torch = 0; f.torch_l = 0; }   // it stays at Tribal: you walk out without it (the show; Tom, 2026-12-04)
+    else if (stage === 'back') { if (!f.hand) f.hand = 'torch_l'; }                                                // Back a step: it is yours and alight again
+    else { f.hand = null; f.torchSet = null; f.seat = null; }
     lastSent = ''; G.autosave();
   };
   /* BACK AFTER A RELOAD (sweep, 2026-12-04): still seated at Tribal means still held, and the gates still shut. Without this a
@@ -1199,6 +1202,7 @@
     if (l && l.item.indexOf('rack') === 0) return () => rackUse(x, y);                                        // a smart item's home
     if (l && KIND[l.item]) return () => search(x, y, KIND[l.item], () => say('Nothing in there.'));         // something the crew placed
     if (l && l.item === 'mat') return () => say('Your sleeping mat. You wake here.');
+    if (l && l.item === 'torch_x') { const g = ground().find(o => same(o, ISLAND.where(m[1], x, y))); return () => say((g && g.name ? g.name + '\'s' : 'A') + ' torch, snuffed. The tribe has spoken.'); }   // a record of who has gone: it cannot be taken
     if (l) return async () => { const scene = collect(x, y, false); if (scene) await scene(); };            // a small thing lying on the ground
     if (row && seaTile(row[x]) && hasTool('fishgear') && !F().boat) return () => fish();                    // the spear in his hands, the sea in front of him
     if (G.boat && row) { const b = G.boat.use(x, y, row[x]); if (b) return b; }                              // the real set: get into the boat from the shore, or out of it onto land (world.js)

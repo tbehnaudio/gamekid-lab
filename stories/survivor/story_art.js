@@ -284,6 +284,7 @@
     /* a torch stuck in the ground (Tom, 2026-12-04: "do the torches even need a base? Don't they just stick into the ground?") */
     torch: p => { p.rect(6, 14, 4, 1, IN); p.rect(7, 4, 2, 10, IN); p.px(7, 6, WN); p.px(7, 9, WN); p.px(7, 12, WN); p.rect(6, 2, 4, 3, IN); p.rect(7, 3, 2, 1, AM); },
     torch_l: p => { p.rect(6, 14, 4, 1, IN); p.rect(7, 5, 2, 9, IN); p.px(7, 7, WN); p.px(7, 10, WN); p.rect(6, 4, 4, 2, IN); p.rect(6, 1, 4, 3, RB); p.rect(7, 0, 2, 3, AM); p.px(7, 2, BT); },
+    torch_x: p => { p.rect(6, 14, 4, 1, IN); p.rect(7, 5, 2, 9, IN); p.px(7, 8, PW); p.px(7, 11, PW); p.rect(6, 3, 4, 3, IN); p.px(7, 4, PW); p.px(8, 1, LV); p.px(9, 0, LV); p.px(7, 2, LV); },   // a snuffed torch standing in the ground: black head, a thread of smoke
     bush: bush,
     fern: p => {                                                                                                                                      // a ground fern: five fronds arching out from one middle, each lit on top, shaded and toothed underneath
       const frond = (pts, up) => pts.forEach(([x, y], i) => { const last = i === pts.length - 1; p.px(x, y, i < 2 ? EM : (up ? EM : MT));
@@ -324,6 +325,7 @@
     wood:    { name: 'FIREWOOD', hold: false, icon: p => { p.rect(0, 2, 8, 2, IN); p.rect(1, 2, 6, 1, AM); p.rect(0, 5, 8, 2, IN); p.rect(1, 5, 6, 1, PE); p.px(7, 2, WN); p.px(0, 5, WN); p.px(3, 4, IN); p.px(5, 4, IN); } },
     torch:   { name: 'TORCH', hold: false, icon: p => { p.rect(3, 2, 2, 6, IN); p.px(4, 3, WN); p.px(4, 5, WN); p.rect(2, 0, 4, 3, IN); p.rect(3, 1, 2, 1, AM); } },   // a bamboo torch, its wick cold
     torch_l: { name: 'LIT TORCH', hold: false, icon: p => { p.rect(3, 4, 2, 4, IN); p.px(4, 5, WN); p.rect(2, 3, 4, 2, IN); p.rect(2, 1, 4, 2, RB); p.rect(3, 0, 2, 3, AM); p.px(3, 2, BT); } },
+    torch_x: { name: 'SNUFFED TORCH', hold: false, icon: p => { p.rect(3, 2, 2, 6, IN); p.px(4, 4, PW); p.rect(2, 1, 4, 2, IN); p.px(3, 0, LV); p.px(5, 0, LV); } },   // snuffed: it stays at Tribal for good (the show keeps them in the background)
     bamboo:  { name: 'BAMBOO', hold: false, icon: p => { p.rect(1, 0, 2, 8, MT); p.rect(4, 0, 2, 8, MT); p.rect(1, 3, 2, 1, EM); p.rect(4, 5, 2, 1, EM); p.px(6, 1, EM); } },
     /* the host's catalogue (Tom, 2026-12-02): food, comfort, gear. Pictures and names only for now: they can be hidden, found and carried. */
     fish:    { name: 'FISH', hold: false, icon: p => { p.rect(0, 3, 6, 2, IN); p.rect(1, 2, 4, 4, IN); p.rect(1, 3, 4, 2, SK); p.rect(2, 4, 2, 1, CR); p.px(1, 3, IN); p.rect(6, 3, 1, 2, IN); p.px(6, 2, IN); p.px(7, 1, IN); p.px(6, 5, IN); p.px(7, 6, IN); } },
