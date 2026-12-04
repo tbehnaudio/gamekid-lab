@@ -2159,7 +2159,12 @@
     cast.forEach(p => { p.away = true; p.hold = true; p.route = null; p.trail = []; });
     opening = { phase: 'film1', t: 0, boats, centre, gap, hostFrom, cast, la, R, sea: [vx, vy] };
     const xs = boats.map(b => b.from[0]).concat(cast.map(p => p.mark.x), [hostFrom.x]), ys = boats.map(b => b.from[1]).concat(cast.map(p => p.mark.y), [hostFrom.y]);
-    fitBox([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], 4);
+    void xs; void ys;
+    /* CLEAN CUTS (Tom, 2026-12-03: "it starts smooth but there's a bit of a jump and the boat's kind of jitter ... a frame jumps. So
+       I think we just need the sequences to be cleaner"). The boats are on the water, and the map is already close in on them, from
+       the first frame: when the shots end, the map under them shows the very same boats, and the run in starts from there. */
+    boats.forEach(b => { b.at = b.from.slice(); });
+    openingCam(Object.assign({}, opening, { phase: 'sail', t: 0 }));
     return true;
   }
   /* CLOSE IN ON THE BOATS (Tom, 2026-12-03: "The landscape is too zoomed out when the boats arrive ... You would be much closer"; noted
@@ -2173,7 +2178,7 @@
     if (o.phase === 'sail') {
       const ats = o.boats.map(b => b.at || b.from), mx = ats.reduce((a, q) => a + q[0], 0) / ats.length, my = ats.reduce((a, q) => a + q[1], 0) / ats.length;
       const cx = (mx - o.sea[0] * 3 + 0.5) * T, cy = (my - o.sea[1] * 3 + 0.5) * T;   // a little ahead of them, so the beach comes into view
-      if (o.t === 1) flyAt(cx, cy, closeS(OPEN_TILES)); else if (!fly) flyAt(cx, cy, closeS(OPEN_TILES), true);
+      flyAt(cx, cy, closeS(OPEN_TILES), true);                     // locked to the boats every frame: they hold still on screen and the sea slides by
     } else if (o.phase === 'out' && o.t === 1) {
       const ls = o.cast.map(p => p.land || o.la), cx = (ls.reduce((a, q) => a + q.x, 0) / ls.length + 0.5) * T, cy = (ls.reduce((a, q) => a + q.y, 0) / ls.length + 0.5) * T;
       flyAt(cx, cy, closeS(RING_TILES));
@@ -2195,6 +2200,7 @@
     if (o.phase === 'sail') {                                      // the boats race in
       const k = Math.min(1, o.t / OPEN_SAIL), e = 1 - Math.pow(1 - k, 2);
       o.boats.forEach(b => { b.at = [b.from[0] + (b.dock.x - b.from[0]) * e, b.from[1] + (b.dock.y - b.from[1]) * e]; });
+      openingCam(o);                                             // the camera keeps up with this very frame's boats (no one-frame lag)
       if (k >= 1) { o.phase = 'out'; o.t = 0; }
     } else if (o.phase === 'out') {                                 // one by one onto the sand
       let left = 0; o.boats.forEach(b => b.list.forEach((p, k) => { if (o.t >= 8 + k * OUT_GAP) { if (p.away) { p.away = false; p.x = p.land.x; p.y = p.land.y; p.dir = lookAt(p, o.centre); p.trail = []; snap(p); } } else left++; }));
@@ -2219,9 +2225,14 @@
     const fx = filmCv.getContext('2d'), k = o.t / (o.phase === 'film1' ? FILM1 : FILM2); fx.imageSmoothingEnabled = false;
     G.arrivalShot(fx, o.phase === 'film1' ? 'side' : 'above', Math.min(1, k), o.boats.map(b => ({ styles: b.list.map(p => p.style), col: b.col })));
     const sc = Math.min(W / 160, H / 144), w = 160 * sc, h = 144 * sc, x0 = (W - w) / 2, y0 = (H - h) / 2;
-    ctx.save(); ctx.globalAlpha = Math.min(1, o.t / 12, (o.phase === 'film1' ? FILM1 : FILM2) - o.t > 0 ? Math.min(1, ((o.phase === 'film1' ? FILM1 : FILM2) - o.t) / 12 + (o.phase === 'film1' ? 1 : 0)) : 0);
-    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.imageSmoothingEnabled = false; ctx.drawImage(filmCv, Math.round(x0), Math.round(y0), Math.round(w), Math.round(h));
-    const bar = Math.round(h * 0.09); ctx.fillRect(x0, y0, w, bar); ctx.fillRect(x0, y0 + h - bar, w, bar);   // the letterbox
+    /* THROUGH BLACK (Tom, 2026-12-03: "a frame jumps ... the sequences to be cleaner"): the map dims to black, then the first shot comes
+       up; a straight cut to the second shot; it goes down to black, then the map comes up under it. Never one picture showing
+       through another. */
+    const D = 10, cl = v => Math.max(0, Math.min(1, v));
+    const bA = o.phase === 'film1' ? cl(o.t / D) : cl((FILM2 - o.t) / D), pA = o.phase === 'film1' ? cl((o.t - D) / D) : cl((FILM2 - D - o.t) / D);
+    ctx.save(); ctx.fillStyle = '#000'; ctx.globalAlpha = bA; ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = pA; ctx.imageSmoothingEnabled = false; ctx.drawImage(filmCv, Math.round(x0), Math.round(y0), Math.round(w), Math.round(h));
+    ctx.globalAlpha = bA; const bar = Math.round(h * 0.09); ctx.fillRect(x0, y0, w, bar); ctx.fillRect(x0, y0 + h - bar, w, bar);   // the letterbox
     ctx.restore();
   }
   function finishOpening() {                                       // they stand in the ring, a group the host can send anywhere
