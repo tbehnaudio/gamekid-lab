@@ -1050,7 +1050,7 @@
     if (act === 'call') { logTalk('call', gath ? gath.who : 'Everyone', 'Group call'); return advance(); }
     if (act === 'say') { hostCmd({ cmd: 'say', text: arg }); said.push(arg); if (said.length > 3) said.shift(); return advance(); }
     if (act === 'vote') { if (!gath || gath.phase !== 'locked') return say('Gather them first.'); const names = gath.list.map(o => o.p.who), hot = names.slice().sort(() => Math.random() - 0.5).slice(0, 2); tc = { votes: [], at: null, order: null, read: 0, hot }; r.wait = 'vote'; return renderPanel(); }
-    if (act === 'tally') { if (!tc || !tc.votes.length) return say('Nobody has voted yet.'); tc.order = EV.readingOrder(tc.votes); tc.read = 0; return advance(); }
+    if (act === 'tally') { if (!tc || !tc.votes.length) return say('Nobody has voted yet.'); tc.order = EV.readingOrder(tc.votes); tc.read = 0; tc.readIdx = []; return advance(); }
     if (act === 'read') { if (!tc || !tc.order) return say('Tally the votes first.'); r.wait = 'read'; return renderPanel(); }
     if (act === 'out' && gath && gath.set && tc && tc.order && tc.order.out) { const name = tc.order.out, c = crew.season.cast.find(q => q.name === name); if (c) c.out = true; snuffBring(name); say(name + ' is voted out.'); renderPanel(); return; }
     if (act === 'out') { const o = tc && tc.order; if (o && o.out) { hostCmd({ cmd: 'cut', title: 'THE TRIBE HAS SPOKEN', sub: o.out }); const c = crew.season.cast.find(q => q.name === o.out); if (c) c.out = true; say(o.out + ' is voted out.'); } else hostCmd({ cmd: 'cut', title: 'THE TRIBE HAS SPOKEN', sub: '' }); return advance(); }
@@ -1084,12 +1084,19 @@
     renderPanel();
   }
   function castVote(by, name, ink) { if (!tc) return; tc.votes.push({ by, for: name, ink: ink || null }); tc.at = null; renderPanel(); }
-  function readNext() {
-    const o = tc && tc.order; if (!o || tc.read >= o.order.length) return;
-    const v = o.order[tc.read++]; hostCmd({ cmd: 'vote', title: (ORD[tc.read - 1] || 'NEXT') + ' VOTE', name: v.for, ink: v.ink });
-    if (tc.read >= o.order.length) { run().wait = null; run().step++; quiet(); }
+  /* READING THE VOTES (Tom, 2026-12-04: "the host should see all the votes and then tap which one they read. And then ... the
+     vote that's the boot should be sort of indicated that it's the boot so that he can know that he doesn't have to read further
+     than that"; "unread ones stay hidden, and ... tapping is what triggers it to show ... on the player's screens"). tc.readIdx:
+     which votes he has read, in the order he read them (places in tc.order.all). */
+  const readOf = () => (tc && tc.readIdx) || [];
+  const sealed = () => { const o = tc && tc.order; if (!o) return false; const r = readOf(); return o.out ? r.includes(o.seal) || r.length >= o.all.length : r.length >= o.order.length; };
+  function readVote(i) {
+    const o = tc && tc.order; if (!o || sealed() || i < 0 || i >= o.all.length) return; tc.readIdx = readOf(); if (tc.readIdx.includes(i)) return;
+    tc.readIdx.push(i); tc.read = tc.readIdx.length; const v = o.all[i]; hostCmd({ cmd: 'vote', title: (ORD[tc.read - 1] || 'NEXT') + ' VOTE', name: v.for, ink: v.ink });
+    if (sealed()) { run().wait = null; run().step++; quiet(); }
     renderPanel();
   }
+  function readNext() { const o = tc && tc.order; if (!o) return; const r = readOf(); for (let i = 0; i < o.all.length; i++) if (!r.includes(i)) return readVote(i); }
   function parch(v, w) {                                         // a parchment, as the host sees it: the player's own pen strokes, or (for the ones this page plays) the name
     const c = document.createElement('canvas'); c.width = 68; c.height = 36; const x = c.getContext('2d'); x.fillStyle = G.PAL[G.C.BT]; x.fillRect(0, 0, 68, 36); x.fillStyle = G.PAL[G.C.AM]; x.fillRect(0, 0, 68, 1); x.fillRect(0, 35, 68, 1);
     x.fillStyle = G.PAL[G.C.IN];
@@ -1097,30 +1104,36 @@
     else { x.font = 'bold 13px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.save(); x.translate(34, 19); x.rotate(((v.by || '').length % 5 - 2) * 0.04); x.fillText(v.for, 0, 0, 62); x.restore(); }
     c.style.cssText = 'width:' + w + 'px;height:' + Math.round(w * 36 / 68) + 'px;image-rendering:pixelated;border-radius:4px;flex:none'; return c;
   }
-  function voteList() {                                          // who has voted, and a button for each who has not: tap them in any order
-    const box = make('div', ''), g = gath; box.appendChild(make('div', 's', tc.at ? tc.at + ' is at the voting booth.' : 'Tap a player to send them to the booth.'));
-    const list = make('div', 'list vote'); list.style.marginTop = '8px';   // small faces, so the names have room on a phone (Tom saw MAYA cut to "M")
+  function voteList() {                                          // who has voted, and a button for each who has not: tap them in any order. Only this list scrolls
+    const box = make('div', ''), g = gath;
+    const list = make('div', 'list vote');   // small faces, so the names have room on a phone (Tom saw MAYA cut to "M")
     g.list.forEach(o => {
       const v = tc.votes.find(q => q.by === o.p.who), row = make('div', 'item'), col = make('div', 'grow'); row.appendChild(face(o.p));
       col.appendChild(make('div', 't', esc(o.p.who))); row.appendChild(col);                     // the name on its own line, the button under it: names fit on a phone
       if (v) col.appendChild(make('span', 'tag found', 'Voted'));
       else if (tc.at === o.p.who) col.appendChild(make('span', 'tag wait', 'At the booth'));
-      else { const b = make('button', 'btn small', 'Send'); b.type = 'button'; b.disabled = !!tc.at; b.className = 'btn small send' + (tc.at ? ' quiet' : ''); b.addEventListener('click', e => { e.stopPropagation(); sendToBooth(o); }); col.appendChild(b); if (!tc.at) { row.style.cursor = 'pointer'; row.addEventListener('click', () => sendToBooth(o)); } }   // the whole row taps too
+      else { const b = make('button', 'btn small', 'Send'); b.type = 'button'; b.disabled = !!tc.at; b.className = 'btn small send'; b.addEventListener('click', e => { e.stopPropagation(); sendToBooth(o); }); col.appendChild(b); if (!tc.at) { row.style.cursor = 'pointer'; row.addEventListener('click', () => sendToBooth(o)); } }   // the whole row taps too
       list.appendChild(row);
     });
-    box.appendChild(list);
-    const done = make('button', 'btn' + (tc.votes.length === g.list.length ? '' : ' quiet'), tc.votes.length === g.list.length ? 'Everyone has voted' : 'Close the voting (' + tc.votes.length + ' of ' + g.list.length + ')'); done.type = 'button'; done.id = 'votedone'; done.disabled = !!tc.at || !tc.votes.length; done.style.cssText = 'margin-top:10px;width:100%;min-height:44px';
-    done.addEventListener('click', advance); box.appendChild(done); return box;
+    box.appendChild(list); return box;
   }
-  function readOut() {                                           // the votes, in the order they will be read; one press reveals the next
-    const box = make('div', ''), o = tc.order, list = make('div', 'list'); list.style.marginTop = '8px';
-    o.order.forEach((v, i) => { const row = make('div', 'item'); if (i < tc.read) { row.appendChild(parch(v, 96)); row.appendChild(make('div', 'grow', '<div class="t">' + esc(v.for) + '</div><div class="s">' + ORD[i].charAt(0) + ORD[i].slice(1).toLowerCase() + ' vote</div>')); } else row.appendChild(make('div', 'grow s', (ORD[i] || '').charAt(0) + (ORD[i] || '').slice(1).toLowerCase() + ' vote: not read yet')); list.appendChild(row); });
-    box.appendChild(list);
-    if (o.unread) box.appendChild(make('div', 's', o.unread + ' left unread: the result is certain before them.')).style.marginTop = '6px';
-    const b = make('button', 'btn', 'Read the next vote'); b.type = 'button'; b.id = 'readnext'; b.style.cssText = 'margin-top:10px;width:100%;min-height:46px;font-size:16px'; b.addEventListener('click', readNext); box.appendChild(b);
-    return box;
+  function readOut() {                                           // every vote, in the order to read them; he taps one to read it
+    const o = tc.order, r = readOf(), done = sealed(), list = make('div', 'list votes'), next = o.all.findIndex((v, i) => !r.includes(i));
+    o.all.forEach((v, i) => {
+      const read = r.includes(i), boot = !!o.out && i === o.seal, past = !!o.out && i > o.seal, row = make('button', 'item vrow' + (read ? ' read' : '') + (boot ? ' boot' : '') + (past ? ' past' : '') + (!done && i === next ? ' next' : ''));
+      row.type = 'button'; row.disabled = read || done; row.setAttribute('data-vote', i); if (!done && i === next) row.id = 'readnext';
+      row.appendChild(parch(v, 96));
+      const col = make('div', 'grow'); row.setAttribute('aria-label', v.for);   // the parchment says the name: no second copy beside it, so more votes fit on a phone
+      col.appendChild(make('span', 'tag' + (read ? ' found' : boot ? ' bootag' : ''), read ? 'Read ' + (r.indexOf(i) + 1) : boot ? 'THE BOOT' : past ? 'Unread' : (i === next ? 'Tap' : '')));
+      row.appendChild(col); row.addEventListener('click', () => readVote(i)); list.appendChild(row);
+    });
+    return list;
   }
-  function resultLine() { const o = tc.order, n = {}; o.order.slice(0, tc.read).forEach(v => { n[v.for] = (n[v.for] || 0) + 1; }); const p = make('p', ''); p.innerHTML = (o.out ? '<b>' + esc(o.out) + '</b> is voted out. ' : '<b>A tie:</b> ' + esc(o.tie.join(' and ')) + '. A revote is not built yet. ') + esc(Object.keys(n).sort((a, b) => n[b] - n[a]).map(k => k + ' ' + n[k]).join(', ')); return p; }
+  function tallyLine() {                                         // what has been read so far, for the host: stays put above the list
+    const o = tc.order, r = readOf(), n = {}; r.forEach(i => { const f = o.all[i].for; n[f] = (n[f] || 0) + 1; });
+    const p = make('p', 'fstat'); p.id = 'tallyline'; p.innerHTML = 'Votes read: <b>' + r.length + ' of ' + o.all.length + '</b>' + (r.length ? '<br>' + esc(Object.keys(n).sort((a, b) => n[b] - n[a]).map(k => k + ' ' + n[k]).join(', ')) : ''); return p;
+  }
+  function resultLine() { const o = tc.order, p = make('p', 'fstat result'); p.id = 'resultline'; p.innerHTML = o.out ? '<b>' + esc(o.out) + '</b> is voted out.' : '<b>A tie:</b> ' + esc(o.tie.join(' and ')) + '.'; return p; }
 
   function renderLive(part) {                                    // part 'talk': the Talk tool; otherwise Events
     const TALK = part === 'talk', el = $(TALK ? '#tab-talk' : '#tab-live'), S = crew.season; el.innerHTML = '';
@@ -1158,8 +1171,8 @@
   function stepBack(K, k) {                                      // undo the last step done (Tom: "you would be able to go back")
     const es = evState[K] || {}, done = es.done || {}; delete done[k];
     if (K === 'challenge' && k === 'result') es.won = null;
-    if (K === 'tribal' && k === 'read' && tc && tc.order && tc.order.out) { const c = crew.season.cast.find(q => q.name === tc.order.out); if (c) c.out = false; tc.read = 0; run().wait = null; snuffUndo(); }
-    if (K === 'tribal' && k === 'vote' && tc) { tc.order = null; tc.read = 0; run().wait = null; }
+    if (K === 'tribal' && k === 'read' && tc && tc.order && tc.order.out) { const c = crew.season.cast.find(q => q.name === tc.order.out); if (c) c.out = false; tc.read = 0; tc.readIdx = []; run().wait = null; snuffUndo(); }
+    if (K === 'tribal' && k === 'vote' && tc) { tc.order = null; tc.read = 0; tc.readIdx = []; run().wait = null; }
     save(); quiet();
   }
   function renderEvents(el) {
@@ -1184,7 +1197,9 @@
     if (K && !cond.ok && cond.why) c2.appendChild(make('p', 'hint', esc(cond.why)));
     const lastDone = ST.slice().reverse().find(([k]) => done[k]);
     if (lastDone) { const bk = make('button', 'c3b stback', '\u2039 Back a step'); bk.type = 'button'; bk.id = 'stepback'; bk.addEventListener('click', () => { stepBack(K, lastDone[0]); evStage = lastDone[0]; renderPanel(); }); c2.appendChild(bk); }
-    const foot = make('div', ''), big = (label, cls, fn, id) => { const b = make('button', 'btn ' + (cls || ''), label); b.type = 'button'; if (id) b.id = id; b.addEventListener('click', fn); foot.appendChild(b); return b; };
+    const foot = make('div', '');
+    const stat = (html, id) => { const p = make('p', 'fstat', html); if (id) p.id = id; foot.appendChild(p); return p; };   // a status: plain words in the margin, never drawn like a button
+    const big = (label, cls, fn, id) => { const b = make('button', 'btn ' + (cls || ''), label); b.type = 'button'; if (id) b.id = id; b.addEventListener('click', fn); foot.appendChild(b); return b; };
     c3.appendChild(make('div', 'ch', esc(K ? (ST.find(q => q[0] === evStage) || [0, ''])[1] : 'Controls')));
     const here = gath && gath.trip && trips.includes(gath.trip) ? gath : null, mine = K && (K === 'challenge' || K === 'tribal') ? trips.find(g => g.event === K) : null;
     const status = () => { if (mine) c3.appendChild(make('p', '', '<b>' + esc(mine.who) + ' → ' + esc(mine.name) + '</b><br>' + (mine.phase === 'called' ? 'Gathering at the boat.' : mine.phase === 'boat' ? 'On the boats.' : mine.phase === 'walk' ? 'Walking up from the landing.' : here && here.trip === mine ? (here.phase === 'locked' ? (gath && gath.set ? 'In their seats.' : 'On their marks.') : 'Walking to their marks.') : 'There.'))); };
@@ -1212,20 +1227,38 @@
       const g = make('div', 'seg'); S.tribes.forEach((t, i) => { const b = make('button', es.won === t.name ? 'on' : '', esc(t.name)); b.type = 'button'; b.setAttribute('data-won', i); b.addEventListener('click', () => { es.won = t.name; done.result = true; quiet(); hostCmd({ cmd: 'cut', title: t.name.toUpperCase() + ' WINS', sub: 'THE CHALLENGE' }); renderPanel(); }); g.appendChild(b); }); c3.appendChild(g);
       if (es.won) c3.appendChild(make('p', '', '<b>' + esc(es.won) + '</b> won. Give a reward from Items if there is one.'));
     } else if (evStage === 'talk') {
-      big('📞 Open the group call', 'quiet', () => { const to = here ? here.who : 'Everyone'; logTalk('call', to, 'Group call'); renderPanel(); }, 'evcall');
-      sayLine();
-      big('Done talking \u203a', '', () => { done.talk = true; renderPanel(); }, 'evtalkdone');
+      /* VOICE ONLY (Tom, 2026-12-04: the Talk step "doesn't need something for typing ... it should all just be voice"). The call
+         button is a placeholder until Discord is connected. And NO DEAD STOPS ("why do I have to hit the button twice to get
+         there?"): Done talking opens the vote. */
+      c3.appendChild(make('p', 'hint', 'Talk it through by voice.'));
+      big('📞 Open the group call', '', () => { const to = here ? here.who : 'Everyone'; logTalk('call', to, 'Group call'); renderPanel(); }, 'evcall');
+      big('Done talking \u203a', '', () => { done.talk = true; if (K === 'tribal' && here && here.phase === 'locked' && !tc) go(['Open the vote', 'vote']); renderPanel(); }, 'evtalkdone');
     } else if (evStage === 'vote') {
       if (!here || here.phase !== 'locked') c3.appendChild(make('p', 'hint', 'Send them to Tribal Council with Move, in Tribes. They vote from their marks.'));
       else if (!tc) big('Open the vote', '', () => go(['Open the vote', 'vote']), 'evvote');
-      else { c3.appendChild(voteList()); if (tc.votes.length && !tc.order) big('Tally the votes', 'quiet', () => { go(['Tally', 'tally']); done.vote = true; evStage = 'read'; renderPanel(); }, 'evtally'); }
+      else {
+        /* the list scrolls; what it says and the one button stay put (Tom, 2026-12-04: "the scrolling is for the list items. If
+           it's a control or a label or something, that has to be on a stationary margin"; "Everyone has voted" looked like a
+           button and was not one; Tally was a button and looked switched off) */
+        c3.appendChild(voteList()); const all = tc.votes.length === gath.list.length;
+        stat(tc.at ? esc(tc.at) + ' is at the voting booth.' : all ? '<b>Everyone has voted.</b>' : tc.votes.length + ' of ' + gath.list.length + ' have voted. Tap a player to send them.', 'votestat');
+        if (!tc.order) { const b = big(all ? 'Tally the votes' : 'Tally now (' + tc.votes.length + ' of ' + gath.list.length + ')', '', () => { go(['Tally', 'tally']); done.vote = true; evStage = 'read'; renderPanel(); }, 'evtally'); b.disabled = !!tc.at || !tc.votes.length; }
+      }
     } else if (evStage === 'read') {
       if (!tc || !tc.votes.length) c3.appendChild(make('p', 'hint', 'Nobody has voted yet.'));
-      else { if (!tc.order) go(['Tally', 'tally']); if (tc.order) { if (run().wait !== 'read' && tc.read < tc.order.order.length) { run().wait = 'read'; } c3.appendChild(readOut()); if (tc.read >= tc.order.order.length) { c3.appendChild(resultLine()); if (!(gath && gath.set && TSET())) big('🔥 The tribe has spoken', 'warn', () => { go(['Out', 'out']); done.read = true; renderPanel(); }, 'evout');
-        else if (!snuff) big('🔥 Bring your torch', 'warn', () => go(['Out', 'out']), 'evout');
-        else if (snuff.stage === 'walking') c3.appendChild(make('p', 'hint', esc(snuff.name) + ' is bringing their torch up.'));
-        else if (snuff.stage === 'there') big('🔥 Snuff the torch', 'warn', () => snuffDo(), 'evsnuff');
-        else big("It's time for you to go", '', () => { snuffGo(); done.read = true; advance(); }, 'evgo'); } } }
+      else { if (!tc.order) go(['Tally', 'tally']); if (tc.order) {
+        if (!sealed()) run().wait = 'read';
+        c3.appendChild(readOut()); foot.appendChild(tallyLine());
+        if (!sealed()) stat('Tap a vote to read it out. Stop at THE BOOT.', 'readhint');
+        else { foot.appendChild(resultLine());
+          /* A TIE has no torch to bring (the sweep, 2026-12-04: the button showed and did nothing). The revote and the rocks are
+             decided and not built, so for now: say so, and Vote again opens a fresh vote for everyone. */
+          if (!tc.order.out) { stat('Nobody goes on a tie.', 'tiestat'); big('Vote again', '', () => { delete done.vote; tc = null; go(['Open the vote', 'vote']); evStage = 'vote'; renderPanel(); }, 'evagain'); }
+          else if (!(gath && gath.set && TSET())) big('🔥 The tribe has spoken', 'warn', () => { go(['Out', 'out']); done.read = true; renderPanel(); }, 'evout');
+          else if (!snuff) big('🔥 Bring your torch', 'warn', () => go(['Out', 'out']), 'evout');
+          else if (snuff.stage === 'walking') stat(esc(snuff.name) + ' is bringing their torch up.', 'snuffstat');
+          else if (snuff.stage === 'there') big('🔥 Snuff the torch', 'warn', () => snuffDo(), 'evsnuff');
+          else big("It's time for you to go", '', () => { snuffGo(); done.read = true; advance(); }, 'evgo'); } } }
     } else if (evStage === 'home') {
       status();
       if (mine && mine.phase === 'there') { big('⛵ Send them home', '', () => { done.home = true; tripHome(mine); renderPanel(); }, 'release'); big('🚶 Let them roam', 'quiet', () => { done.home = true; tripRoam(mine); renderPanel(); }, 'evroam'); }
@@ -2000,13 +2033,18 @@
      switches ... a row or a bar down at the bottom of each card and put buttons in there ... and then have things scroll in
      between"): opt.acts puts thin buttons in the head, beside its name ([label, fn, on]); opt.foot is a bar that stays at the
      foot of the column, with the list scrolling between head and foot. */
+  /* NO FLICKER (Tom, 2026-12-04: the list "glitches out. It kind of like jumps"; "Read the votes is very flickery"). A panel is
+     drawn again from scratch on every change; its columns were put back where they had been scrolled to a frame later, so each
+     press showed the top of the list for an instant. They are put back at once now, before anything is painted. */
+  const pendScroll = [];
+  function flushScroll() { while (pendScroll.length) { const [body, key] = pendScroll.pop(); if (body.isConnected) body.scrollTop = colAt[key]; } }
   function framed(col, key, opt) {
     const head = col.firstElementChild, body = make('div', 'cbody'); col.classList.add('frame'); if (head) head.classList.add('chead');
     while (col.children.length > 1) body.appendChild(col.children[1]);
-    col.appendChild(body); body.addEventListener('scroll', () => { colAt[key] = body.scrollTop; }, { passive: true });
+    body.setAttribute('data-key', key); col.appendChild(body); body.addEventListener('scroll', () => { colAt[key] = body.scrollTop; }, { passive: true });
     if (opt && opt.acts && opt.acts.length && head) { const a = make('span', 'hacts'); opt.acts.forEach(([label, fn, on, id]) => { const b = make('button', on ? 'on' : '', label); b.type = 'button'; if (id) b.id = id; b.addEventListener('click', e => { e.stopPropagation(); fn(); }); a.appendChild(b); }); head.appendChild(a); }
     if (opt && opt.foot) { opt.foot.classList.add('cfoot'); col.appendChild(opt.foot); }
-    if (colAt[key]) requestAnimationFrame(() => { body.scrollTop = colAt[key]; });
+    if (colAt[key]) { pendScroll.push([body, key]); requestAnimationFrame(() => { body.scrollTop = colAt[key]; }); }
     return col;
   }
   /* MOVE IS IN TRIBES (Tom, 2026-12-03: "Let's try to get rid of tools as move as its own tool ... if we need to bring it back
@@ -2124,7 +2162,8 @@
     colEl.appendChild(box);
   }
 
-  function renderPanel() {
+  function renderPanel() { document.querySelectorAll('#panel .cbody[data-key]').forEach(b => { colAt[b.getAttribute('data-key')] = b.scrollTop; }); renderPanel0(); flushScroll(); }   // where each column is scrolled to is read off the page itself, just before it is drawn again
+  function renderPanel0() {
     if (!G) return;
     if (!nest) fitTabs();
     document.querySelectorAll('#panel .tab.colmode').forEach(e => e.classList.remove('colmode'));   // a tab whose columns scroll on their own says so each time it is drawn

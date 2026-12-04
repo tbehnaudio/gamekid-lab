@@ -141,7 +141,16 @@
   .step b { min-width: 26px; text-align: center; }
   input[type=text] { width: 100%; border: 1px solid var(--line); border-radius: 9px; min-height: 38px; padding: 0 10px; background: var(--card); }
   .btn { border: 0; border-radius: 10px; min-height: 40px; padding: 0 14px; background: var(--blue); color: #fff; font-weight: 600; }
-  .btn.quiet { background: #e9e9ee; color: var(--ink); font-weight: 500; }
+  /* LOOKS MATCH WHAT IT DOES (Tom, 2026-12-04: Tally "is a button, but it's like gray, even though I can press it"; "Everyone has
+     voted ... it's not a button, but it looks like a button"). Grey only ever means it cannot be pressed. A second-rank button
+     is white with a blue edge, a button that cannot be pressed is grey, and a status (.fstat) is plain words. */
+  .btn.quiet { background: #fff; color: var(--blue); font-weight: 600; box-shadow: inset 0 0 0 1.5px var(--blue); }
+  .btn:disabled, .btn.quiet:disabled { background: #e9e9ee; color: #9a9aa3; box-shadow: none; }
+  .fstat { margin: 2px 2px; font-size: 12.5px; line-height: 1.3; color: var(--ink); } .fstat.result { font-size: 14px; background: #fff1d6; border-radius: 6px; padding: 5px 7px; }
+  .list.votes .vrow { cursor: pointer; align-items: center; } .list.votes .vrow canvas { width: 68px; height: 36px; flex: none; image-rendering: pixelated; } body:not(.menu) #panel .list.votes .vrow { padding: 2px 4px; gap: 5px; min-height: 40px; } .list.votes .vrow .tag:empty { display: none; } .list.votes .vrow .tag { white-space: normal; }
+  .list.votes .vrow.next { background: #eaf2ff; box-shadow: inset 3px 0 0 var(--blue); } .list.votes .vrow.read { opacity: .75; cursor: default; }
+  .list.votes .vrow.boot { box-shadow: inset 3px 0 0 #d9342b; } .list.votes .vrow.boot.next { box-shadow: inset 3px 0 0 #d9342b; background: #fdeceb; } .list.votes .vrow.past { opacity: .45; cursor: default; }
+  .tag.bootag { background: #d9342b; color: #fff; font-weight: 700; white-space: normal; }
   .btn.warn { background: #fbe9e8; color: var(--red); font-weight: 500; }
   .btn.small { min-height: 32px; padding: 0 10px; font-size: 13px; }
   .list { background: var(--card); border-radius: 12px; overflow: hidden; }
@@ -396,7 +405,7 @@
   .evcols { grid-template-columns: 1.15fr 0.9fr 1.3fr; }
   .evcols .evb { flex-direction: column; align-items: flex-start; gap: 0; } .evcols .evb .et { font-size: 10px; color: var(--soft); font-weight: 600; } .evcols .evb.on .et { color: #d1d1d6; }
   .evcols .stb .sn { display: inline-flex; width: 15px; height: 15px; border-radius: 50%; background: #e3e3e8; color: #3a3a3c; font-size: 10px; font-weight: 700; align-items: center; justify-content: center; flex: none; } .evcols .stb.on .sn { background: #fff; color: #1c1c1e; }
-  .evcols .stb.done .sn { background: #34c759; color: #fff; } .evcols .stb.lock { opacity: 0.45; } .evcols .stback { justify-content: center; color: var(--soft); background: transparent; border-style: dashed; margin-top: 4px; }   /* the step trail: green when done, greyed while it cannot be used yet */
+  .evcols .stb.done .sn { background: #34c759; color: #fff; } .evcols .stb.lock { opacity: 0.45; } .evcols .stback { justify-content: center; color: var(--ink); background: #fff1d6; border: 1px solid #e0b25a; font-weight: 600; margin-top: 6px; }   /* the step trail: green when done, greyed while it cannot be used yet */
   .evcols .sub { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--soft); margin: 4px 2px 0; }
   .evcols .c3det .seg { flex-wrap: wrap; } .evcols .c3det .seg button { min-height: 28px; font-size: 12px; padding: 0 6px; } .evcols .c3det .list .item { padding: 3px 4px; } .evcols .c3det .row { flex-wrap: wrap; gap: 3px; } .evcols .sayline { min-width: 0; width: 100%; }
   #panel .tab.colmode .frame > .cbody > * { flex-shrink: 0; }   /* a long list scrolls; its rows never squash */
