@@ -1033,6 +1033,28 @@ gets more, second gets less, last gets nothing and loses its flint).
 For our catalogue: Comfort (blanket, pillow, tarp) and Gear (pot, flint, machete, fishing spear) already match. Missing if we
 want the full average set: hammock, chair, rope, fishing line and hooks, net, mask, rice, beans, fruit, spices, a hen and a rooster.
 
+## 23. Torches on the show (2026-12-04)
+
+Tom: "We should match the show wherever possible." Looked up before building anything more on torches.
+
+| Question | What the show does | How sure | The game today |
+|---|---|---|---|
+| When do players get a torch? | At their **first** Tribal Council. The host tells them a torch is behind each of them, to take it and dip it in the fire. | Fan wiki, with the host's own line; a reporter on set saw the same | A torch appears just inside the way in. **Differs: on the show it is behind each seat.** |
+| Do they dip every time? | The dip and the speech are a first-Tribal ritual. | Fan wiki; recaps call it lighting "for the first time" | They dip every time |
+| Is the torch always lit? | **No.** It is lit inside the Tribal Council grounds and is out while at camp. | Fan wiki | Out in the backpack, lit at the fire. **Close to the show.** |
+| Where is it kept between Tribals? | Players carry their torches to every Tribal; torches are seen standing about camp. | Fan wiki; a three-time player describes the walk in with torches | Carried home. Matches |
+| What happens to a snuffed torch? | It **stays at Tribal, in the background**, for the Tribals after. | Fan wiki | Carried out. **Differs** |
+| Who snuffs it? | The host, with a snuffer; the player brings the torch to him. | Fan wiki; forum check of the first episode | Matches |
+| A quitter | From 2023 the host says a quitter's torch is **not** snuffed. | The host, quoted in the press | Not built |
+| A returning-to-the-game twist (Redemption Island) | The voted-out player takes the torch along. | Fan wiki | Not built |
+| Can one player end up with another's torch? | It happened once by mistake (Survivor 49) and production gave it back. | The host, quoted in the press | Owner only. In the show's spirit |
+| A swap, the merge, the jury | **Not found.** | | |
+
+**What this means for Tom's choices on the call**
+- **A snuffed torch standing on the set as a record: the show does this.**
+- **Torches "work like stumps": the show does this too.** At the first Tribal the torch is waiting behind each player's seat.
+- **"Once lit, it stays lit, even in the backpack": the show does not do this.** On the show the flame is lit at Tribal and out at camp. Tom confirmed always-lit before this was looked up, so it goes back to him.
+
 ## Sources
 
 - OpenStreetMap (shorelines, beaches, reef, rock, buildings, tracks; read 2026-12-01). Data is by OpenStreetMap contributors and must be credited where used.
@@ -1092,3 +1114,4 @@ want the full average set: hammock, chair, rope, fishing line and hooks, net, ma
 - Torches: Survivor Wiki, "Torch" (https://survivor.fandom.com/wiki/File:MvGX_Torches.jpg) and "Tribal Council" (https://survivor.fandom.com/wiki/File:Amazon_Tribal_Council.png); People's set visit, Survivor 50 (https://www.aol.com/lifestyle/8-behind-scenes-secrets-survivor-160000653.html); Screen Rant on the walk being filmed several times (https://screenrant.com/issurvivor-reality-tv-fakest-things-according-cast-crew/); Hollywood Reporter, Edge of Extinction first Tribal (https://www.hollywoodreporter.com/live-feed/survivor-edge-extinction-season-premiere-tribal-council-explained-1187872).
 - Tribal layout: Hollywood Reporter on the raised booth (David vs. Goliath) and the Island of the Idols set; Surviving Tribal on Ghost Island and Winners at War; TV Guide on China; Survivor Wiki "Tribal Council"; Yahoo/Insider, a three-time player on the booth being about 20 yards away; EW on the jury being seated before the tribe arrives (new era).
 - Rewards: Survivor Wiki, "Reward Challenge" (recurring tribal rewards); Reality TV World's show summary; True Dork Times calendars (Survivor 41; Australian Survivor 2016 and 2018) for first and second place kits and the comfort list; TV Insider on Survivor 44's tarps; the survivoR data set's episode summaries (Borneo); AOL on the flint rule.
+- Torches: Survivor Wiki, "Torch" and "Tribal Council"; The Hollywood Reporter's set visit to Edge of Extinction (first Tribal); a three-time player's account in Insider, carried by Yahoo; Entertainment Weekly, carried by Yahoo, on quitters' torches; TV Insider on the Survivor 49 torch mix-up; a Straight Dope forum thread checking who snuffs.
