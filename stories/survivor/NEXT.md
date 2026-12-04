@@ -32,18 +32,18 @@ Give this whole page to Claude at the start of the next work session.
 5. ~~DONE 4 Dec~~ **Read-the-votes screen:** the result message and buttons scroll with the list. Put them in the fixed margin.
 6. ~~DONE 4 Dec~~ **"Done talking"** leads to a blank screen with one "Open vote" button. It should open the vote controls directly.
 7. ~~DONE 4 Dec~~ **Wrong-button risk** after everyone has voted: two buttons sit close together. Space them, label them clearly, and make "Back a step" easy to see.
-8. **The host vanishes** on the Host side when "Bring your torch" starts.
-9. **Snuff shows nothing** on the Host side: no smoke, no "the tribe has spoken". Only the button changed. Fix 8 and 12 first, then check this again.
-10. **"Let them roam"** reset the Tribal event but nobody moved: everyone stayed on their stumps and the voted-out player stayed on the walkway. Pretend players must stand up when released, and the trail must not reset until the set is empty.
-11. **The voted-out player went home with the tribe** when Move was used. Once voted out, they are off the tribe's list.
-12. **Pretend players skip the torch.** They walk in and sit with a flame without carrying a real torch, and the voted-out one walks to the rocks empty-handed. They must do the full routine: pick up a torch, dip it, place it behind a stump, sit; and carry it to the snuff. This matters because Tom tests with pretend players and wants tests that are accurate.
-13. **Tribe buttons act on everyone.** Release and roam are shown per tribe, but pressing one acts on all tribes. Each must act only on its own tribe.
+8. (NOT REPRODUCED: he stayed put in every run tried, six players, snap and by boat, with and without the host's own body in the game. Ask Tom for the exact steps if it happens again.) **The host vanishes** on the Host side when "Bring your torch" starts.
+9. ~~DONE 4 Dec~~ **Snuff shows nothing** on the Host side: no smoke, no "the tribe has spoken". Only the button changed. Fix 8 and 12 first, then check this again.
+10. ~~DONE 4 Dec~~ **"Let them roam"** reset the Tribal event but nobody moved: everyone stayed on their stumps and the voted-out player stayed on the walkway. Pretend players must stand up when released, and the trail must not reset until the set is empty.
+11. ~~DONE 4 Dec~~ **The voted-out player went home with the tribe** when Move was used. Once voted out, they are off the tribe's list.
+12. ~~DONE 4 Dec~~ **Pretend players skip the torch.** They walk in and sit with a flame without carrying a real torch, and the voted-out one walks to the rocks empty-handed. They must do the full routine: pick up a torch, dip it, place it behind a stump, sit; and carry it to the snuff. This matters because Tom tests with pretend players and wants tests that are accurate.
+13. ~~DONE 4 Dec~~ **Tribe buttons act on everyone.** Release and roam are shown per tribe, but pressing one acts on all tribes. Each must act only on its own tribe.
 14. **The map shows water while pieces move off screen.** When groups travel, fit every moving piece and where it is going, centred on the middle of them, inside the part of the map the panel does not cover. Test with several tribes leaving different islands at once.
 15. **The opening beach is cluttered.** Remove the rock in the host's walk-in path, the tree in front of his spot, and the rock on his left. Check the Yadua beach for the same problem.
 
 ## Part 2. Host page changes
 
-1. **Tribe columns.** The header shows only the tribe name. Take out the beach name and island name. Release and roam live only in the header.
+1. ~~DONE 4 Dec~~ **Tribe columns.** The header shows only the tribe name. Take out the beach name and island name. Release and roam live only in the header.
 2. **Reading the votes, redesigned.** (DONE 4 Dec on the host's side; the players' close-up of the host at the podium is still to draw.)
    - The host sees every vote laid out, already in suspense order (the deciding vote as late as possible).
    - The host taps a vote to read it. Each tap plays the reveal on the players' screens: the parchment, with a close-up side view of the host at the podium and the jar on it.
@@ -110,6 +110,17 @@ This replaces the "Tribes start with" tick list as it works today.
    - **The fish trap is an item, not a structure** (Tom: "a fish trap is part of equipment. It's an item"): Items, tools.
    - **ASK TOM:** what the bench and table cost and what they do; and the storage rack, yes or no.
 
+## Part 4b. Settings, rethought (Tom, typed, 4 December)
+
+"The settings UI needs to have way better look and feel. Better item filter for adding. Etc."
+
+1. **Look and feel:** the Settings page needs a proper pass, not just fixes.
+2. **A better way to pick items** for "Tribes start with": a filter, not one long list of tick boxes. (Part 4 already turns it into a picker over the catalogue's sections.)
+3. **"Print it again"** "is kind of doing nothing. What was the point of it?" It lays the season's days out again from the settings above it. **ASK TOM:** take it out, or make plain what it does?
+4. **Categories must be clean:** "You have challenges in a round on the same category as length. That basically makes no sense."
+5. **Take the list of games out of Settings:** "It's too long, too many items. Maybe even for now, we leave it as a category, but just take all the games out. Because it might be easier just to bring everyone to the challenge area and just start whatever game you want from a big list of games."
+6. **Challenges are chosen in the event, not planned in the schedule:** "I think we probably should kind of not look at this as a setting ... It could be part of the event. Like, select the prize ... if it's immunity in a challenge, you know, you're selecting the prizes versus the planning ahead, baking it into the schedule. That doesn't seem like it's very flexible, so I think we need to rethink that." So the Challenge event is where the host picks the game, whether it is for reward, immunity or both, and the prizes. *(Claude's flag: the schedule today is built from "Challenges in a round" and the games list, and the schedule check runs on it. Taking them out means deciding what the schedule still does. ASK TOM before cutting.)*
+
 ## Part 5. Wells and water
 
 - A well at each camp, as a fixed set piece like the Tribal sites, a short walk away so it works as a place to talk in private.
@@ -160,4 +171,6 @@ This changes this morning's decision back.
 1. Containers: is a slot counted in things or in portions? (Research first, then ask.)
 2. Bench and table: what they cost and what they do.
 3. Storage rack: yes or no?
+5. "Print it again": take it out, or make plain what it does?
+6. If challenges are chosen in the event, what does the schedule still do?
 4. Firewood rack at 2 bamboo: right?

@@ -396,7 +396,7 @@
   /* ON LEAVE (Tom, 2026-12-02): the host takes a player out for a while for a real-life reason (his examples: sick, a death).
      Host only. A player on leave does not count toward a head count, is not brought to gatherings, so cannot vote or be voted
      out, and will not count in the tribe's food average. It is NOT the challenge sit-out, which is one challenge only. */
-  const onLeave = p => !!(p && p.cast && crew.season && crew.season.leave && crew.season.leave[p.cast.id]);
+  const onLeave = p => !!(p && p.cast && (p.cast.out || (crew.season && crew.season.leave && crew.season.leave[p.cast.id])));   // away from the game, or voted out (Tom, 2026-12-04: the voted-out player "went too" when the tribe was moved home): not moved with the tribe, not ticked, not wandering
   function setLeave(p, on) { const S = crew.season; S.leave = S.leave || {}; if (on) S.leave[p.cast.id] = true; else delete S.leave[p.cast.id]; save(); say(p.who + (on ? ' is on leave. They do not count until they are back.' : ' is back from leave.')); renderPanel(); renderCard(); renderChips(); }
   /* a smart item goes home when its holder has left the game (Tom: a 30 second grace period). This page is the stand-in for
      the server, so it keeps the watch: every player's game says "still here" every few seconds. */
@@ -664,7 +664,9 @@
   }
   function tripRoam(g) {                                          // let them go about
     g = g || trips.find(x => x.phase === 'there'); if (!g || g.phase !== 'there') return;
+    const up = gath && gath.trip === g && gath.set ? g.list.map(o => o.p).filter(p => p.sat) : [];
     if (gath && gath.trip === g) endGather(); if (g.opening) dropHost();
+    up.forEach(p => { p.sat = true; standUp(p); });
     g.list.forEach(o => { o.p.hold = false; }); if (g.list.some(o => o.p.real)) hostCmd({ cmd: 'free' });
     trips = trips.filter(x => x !== g); renderPanel(); say(g.who + isAre(g) + ' free to roam ' + g.name + '.');
   }
@@ -701,6 +703,24 @@
      on their own (let go here); the ones this page plays walk in, dip at the fire and take a free stump. */
   const seatFree = (s, ga) => !ga.list.some(o => o.mark && o.mark.x === s.x && o.mark.y === s.y) && !people.some(q => q.x === s.x && q.y === s.y && q.cast);
   function sitDown(p, s) { p.route = null; p.x = s.x; p.y = s.y; p.dir = s.face; p.sat = true; p.trail = []; snap(p); }
+  /* A PRETEND PLAYER DOES THE WHOLE TORCH ROUTINE (Tom, 2026-12-04: "when everyone went to tribal ... they all went right to their
+     seats. But we had talked about everyone ... having to go grab their torch"; the voted-out one "does not have anything in
+     hand"; "accurate test areas are very important to me"). Like a real player: find a torch the host has put out near the set,
+     walk to it and pick it up (it leaves the ground), light it at the fire, then sit with it standing behind the stump. No torch
+     to be found: they wait where they are, and look again every second, until the host puts one out. One they already carry
+     (taken home from the last Tribal) is used again. p.torch: 'unlit', 'lit' or 'out' (snuffed). */
+  const torchClaim = new WeakSet();
+  const torchNear = (S, p) => (crew.ground || []).filter(g => g.map === 'world' && (g.item === 'torch' || g.item === 'torch_l') && !torchClaim.has(g) && S.near(g.x, g.y, S.R + 36)).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0] || null;
+  function torchAndSit(e, S, snapNow) {
+    const p = e.p, seat = e.mark, sit = () => { p.torch = 'lit'; sitDown(p, seat); };
+    const dipThenSit = () => { const toSeat = () => { p.torch = 'lit'; if (!routeTo(p, seat)) sitDown(p, seat); else p.then = () => sitDown(p, seat); }; if (e.dip && routeTo(p, e.dip)) p.then = () => { p.dir = e.dip.face; p.torch = 'lit'; setTimeout(toSeat, 500); }; else toSeat(); };   // a moment at the fire: the dip
+    if (p.torch) { e.noTorch = false; return snapNow ? sit() : dipThenSit(); }
+    const g = torchNear(S, p); if (!g) { e.noTorch = true; return; }
+    e.noTorch = false; torchClaim.add(g);
+    const take = () => { crew.ground = (crew.ground || []).filter(q => q !== g); p.torch = g.item === 'torch_l' ? 'lit' : 'unlit'; save(); };
+    if (snapNow) { take(); return sit(); }
+    if (routeTo(p, { x: g.x, y: g.y })) p.then = () => { take(); dipThenSit(); }; else { take(); dipThenSit(); }
+  }
   function joinSet(list) {
     const ga = gath, S = TSET();
     list.forEach(o => {
@@ -709,11 +729,8 @@
       const e = { p: o.p, mark: null }; ga.list.push(e); o.p.sat = false;
       if (o.p.real) { hostCmd({ cmd: 'free' }); return; }                          // their own feet from here
       const seat = S.seats.find(s => seatFree(s, ga)); if (!seat) { o.p.sat = true; return; }   // more people than stumps: they stand
-      e.mark = { x: seat.x, y: seat.y, face: seat.face };
-      if (ga.snap) { sitDown(o.p, seat); return; }
-      const dip = S.dipAt[(ga.list.length - 1) % S.dipAt.length];
-      const toSeat = () => { if (!routeTo(o.p, seat)) sitDown(o.p, seat); else o.p.then = () => sitDown(o.p, seat); };
-      if (routeTo(o.p, dip)) o.p.then = () => { o.p.dir = dip.face; setTimeout(toSeat, 500); }; else toSeat();   // a moment at the fire: the dip
+      e.mark = { x: seat.x, y: seat.y, face: seat.face }; e.dip = S.dipAt[(ga.list.length - 1) % S.dipAt.length];
+      torchAndSit(e, S, ga.snap);
     });
     ga.t = 0; if (ga.phase === 'locked') ga.phase = 'walking'; ga.who = ga.trip.who;
   }
@@ -740,7 +757,7 @@
      spoken] ... and the snuff. I don't know if that's in the right order"; then "Yes" to: Bring your torch, Snuff, Time to go).
      1 BRING YOUR TORCH: up from their stump with it, round to the pebbles in front of the host.  2 SNUFF: the host's line and the
      smoke together.  3 TIME TO GO: out of the gate at the back, off the set. The host presses each. */
-  let snuff = null;                                              // { name, stage: 'walking' | 'there' | 'snuffed' }
+  let snuff = null, hostPuff = null;                                              // { name, stage: 'walking' | 'there' | 'snuffed' }
   function snuffBring(name) {
     const S = TSET(), g = gath, e = g && g.list.find(o => o.p.who === name); if (!S || !e) return;
     const p = e.p, sp = S.snuff, spot = { x: sp.x, y: sp.y }; snuff = { name, e, stage: 'walking' };
@@ -756,6 +773,7 @@
     if (chan) chan.postMessage({ t: 'snuff', x: S.snuff.x, y: S.snuff.y });
     if (p.real) hostCmd({ cmd: 'snuff', stage: 'out' });
     if (people.some(q => q.real)) { hostCmd({ cmd: 'say', text: spoken }); hostCmd({ cmd: 'cut', title: 'THE TRIBE HAS SPOKEN', sub: name }); }
+    if (!p.real) p.torch = 'out'; hostPuff = { x: S.snuff.x, y: S.snuff.y, t: 0 };   // on the host's own map too (Tom, 2026-12-04: on the Host side, 'nothing happens')
     say(spoken); snuff.stage = 'snuffed'; renderPanel();
   }
   function snuffGo() {
@@ -776,7 +794,7 @@
     const p = e.p; if (!gath.list.includes(e)) gath.list.push(e);
     if (p.real) { S.setShut(false); hostCmd({ cmd: 'walk', path: stepsToward({ x: p.x, y: p.y }, S.arrive), face: 'up' }); S.setShut(true); return; }
     p.hold = true; p.then = null; p.trail = [];
-    if (e.mark) { p.x = e.mark.x; p.y = e.mark.y; p.sat = true; snap(p); }
+    if (e.mark) { p.x = e.mark.x; p.y = e.mark.y; p.sat = true; if (p.torch) p.torch = 'lit'; snap(p); }
   }
   function snuffWalk(name) {                                     // all three in a row (tests)
     snuffBring(name); const t0 = Date.now(), tick = () => { if (!snuff) return; if (snuff.stage === 'there') { snuffDo(); setTimeout(snuffGo, 2600); return; } if (Date.now() - t0 < 30000) setTimeout(tick, 200); }; tick();
@@ -789,6 +807,7 @@
       const S = TSET();
       g.list.forEach(o => { if (o.p.real) o.mark = o.p.seat ? { x: o.p.seat.x, y: o.p.seat.y, face: (S.seatAt(o.p.seat.x, o.p.seat.y) || {}).face || 'left' } : null; });
       if (!S.shut && g.list.every(o => S.inside(o.p.x, o.p.y) || o.p.sat)) setGates(true);   // everyone is in: the gates shut behind them (held until the host sends them home)
+      if (g.t % 30 === 0) { const was = g.list.filter(o => o.noTorch).length; g.list.forEach(o => { if (!o.p.real && o.noTorch && o.mark && !o.p.route) torchAndSit(o, S, g.snap); }); if (was !== g.list.filter(o => o.noTorch).length) renderPanel(); }   // waiting for a torch: look again
       const seated = g.list.every(o => o.p.real ? !!o.p.seat : o.p.sat);
       if (g.phase === 'walking' && seated && g.list.length) {
         g.phase = 'locked'; g.t = 0;
@@ -1164,7 +1183,7 @@
   /* when an event's steps can be used at all: Tribal once a tribe sits there on its marks; a challenge's Who won once someone
      is at a challenge place. The rest are a single press, open any time. */
   function stepCond(K) {
-    if (K === 'tribal') { const ok = !!(gath && gath.phase === 'locked' && gath.trip && trips.includes(gath.trip) && gath.trip.event === 'tribal'); return { ok, why: ok ? '' : 'Send a tribe to Tribal Council with Move, in Tribes. The steps open once they sit on their marks.' }; }
+    if (K === 'tribal') { const ok = !!(gath && gath.phase === 'locked' && gath.trip && trips.includes(gath.trip) && gath.trip.event === 'tribal'); const no = gath && gath.set ? gath.list.filter(o => o.noTorch).length : 0; return { ok, why: ok ? '' : no ? no + (no === 1 ? ' player has' : ' players have') + ' no torch. Put torches out near the set: Items, Torch, On the ground, then tap the squares.' : 'Send a tribe to Tribal Council with Move, in Tribes. The steps open once they sit on their marks.' }; }
     if (K === 'challenge') { const ok = trips.some(g => g.phase === 'there' && !g.home && (g.name === PLACES[0][1] || arenas().some(a => a.name === g.name))); return { ok, why: ok ? '' : 'Send them to a challenge with Move, in Tribes. Who won opens once they are there.' }; }
     return { ok: true, why: '' };
   }
@@ -1189,7 +1208,9 @@
        when it makes sense, so nobody is pulled into a booth from camp; "you would be able to go back"; locked steps stay locked:
        "breaking the order is more annoying than anything else"; "it would reset once it's done"). The dots are the host's
        checklist: what is done, and what is next. */
-    const done = es.done = es.done || {}, cond = stepCond(K), allDone = ST.length && ST.every(([k]) => done[k]);
+    /* the trail does not reset while they are still on the set (Tom, 2026-12-04: after Let them roam "the tribal council event has reset" with everyone still there) */
+    const stillAtSet = K === 'tribal' && people.some(p => p.cast && !p.away && !onLeave(p) && (G.TRIBAL_SETS || []).some(q => q.inside(p.x, p.y)));
+    const done = es.done = es.done || {}, cond0 = stepCond(K), allDone = ST.length && ST.every(([k]) => done[k]), cond = allDone && !cond0.ok && stillAtSet ? { ok: true, why: '' } : cond0;
     if (allDone && !cond.ok) { Object.keys(done).forEach(k => delete done[k]); if (K === 'challenge') es.won = null; }   // the trail resets once it is over and they have gone
     const open = k => { const i = ST.findIndex(q => q[0] === k); return cond.ok && ST.slice(0, i).every(([q]) => done[q]); };
     if (K && (!open(evStage) || (done[evStage] && ST.some(([q]) => !done[q] && open(q))))) { const nx = ST.find(([q]) => !done[q] && open(q)); evStage = nx ? nx[0] : (ST.slice().reverse().find(([q]) => done[q]) || ST[0])[0]; }
@@ -1262,7 +1283,7 @@
     } else if (evStage === 'home') {
       status();
       if (mine && mine.phase === 'there') { big('⛵ Send them home', '', () => { done.home = true; tripHome(mine); renderPanel(); }, 'release'); big('🚶 Let them roam', 'quiet', () => { done.home = true; tripRoam(mine); renderPanel(); }, 'evroam'); }
-      else if (!mine) c3.appendChild(make('p', 'hint', 'Nobody is out for this event.'));
+      else if (!mine) c3.appendChild(make('p', 'hint', stillAtSet ? 'They are free to roam the set. Send them home from Tribes when you are ready.' : 'Nobody is out for this event.'));
     } else if (K === 'swap') { c3.appendChild(make('p', 'hint', 'Everyone is dealt into new tribes and goes to a new camp.')); big('Swap the tribes', 'warn', () => { reTribe(); renderPanel(); }, 'evswap'); }
     else if (K === 'mail') {                                     /* TREE MAIL FOR EVERYONE (Tom, 2026-12-03: "a tree mail going to everybody would be like an event. But sometimes a tree mail only goes to one tribe"): one letter, every tribe. A letter to one tribe is on that tribe's head in Tribes. */
       c3.appendChild(make('p', 'hint', 'One letter to every tribe. For one tribe only, use ' + IC.mail + ' on its head in Tribes.'));
@@ -1614,6 +1635,7 @@
     const you = person('YOU');
     if (you && you.seen && you.packAt && inMode(you.packAt.map) && (you.packAt.map === 'world' || maps[you.packAt.map])) { const q = wpx(you.packAt.map, you.packAt.x, you.packAt.y); ctx.drawImage(G.itemIcon('pack'), X(q[0] + 4), Y(q[1] + 5), Math.ceil(8 * s), Math.ceil(8 * s)); }
     /* what players have left lying about (a coconut that fell, a grub, a thing set down): the host sees it and can take it away */
+    if (hostPuff) { hostPuff.t++; const q = wpx('world', hostPuff.x, hostPuff.y), k = hostPuff.t / 90; for (let i = 0; i < 5; i++) { ctx.globalAlpha = Math.max(0, 0.75 - k) * (1 - i * 0.12); ctx.fillStyle = i % 2 ? '#c2c3c7' : '#fff1e8'; ctx.beginPath(); ctx.arc(X(q[0] + 8 + Math.sin(hostPuff.t / 9 + i * 2) * (3 + i)), Y(q[1] - 2 - k * 26 - i * 4), Math.max(2, (3 + i * 1.2 + k * 5) * s), 0, 6.3); ctx.fill(); } ctx.globalAlpha = 1; if (hostPuff.t > 90) hostPuff = null; }   // the snuff's smoke
     groundList().forEach(g => { const q = wpx('world', g.x, g.y), ic = G.itemIcon(g.item); if (ic) ctx.drawImage(ic, X(q[0] + 4), Y(q[1] + 5), Math.max(4, Math.ceil(8 * s)), Math.max(4, Math.ceil(8 * s))); });
     if (layers.mats) packsList().forEach(m => tile(bigPic('pack'), m.map, m.x, m.y));
     if (sel && sel.ground) ring('world', sel.ground[0], sel.ground[1], '#0a66d8');
@@ -1642,7 +1664,12 @@
       const style = p.real && !p.pack ? p.bare : p.style, frame = p.moving ? ((Math.floor(tick / 9) & 1) ? 1 : 2) : 0;
       if (picked) { ctx.strokeStyle = '#0a66d8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X(p.px + 8), Y(p.py + 9), 12 * s, 0, 6.3); ctx.stroke(); }
       const big = Math.max(Math.ceil(T * s), 18);                     // a person never shrinks below 18 px on the screen: far out they stand taller than the land, like a pin on a phone map
+      if (!farOut && p.torch) {                                      // their torch: standing behind the stump while they sit, behind them while they walk away from us
+        const ic = G.itemIcon(p.torch === 'lit' ? 'torch_l' : 'torch'), v = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[p.dir] || [0, 1], z = Math.max(6, Math.ceil(10 * s));
+        if (ic && p.sat) ctx.drawImage(ic, X(p.px + 8 - v[0] * 13) - z / 2, Y(p.py + 6 - v[1] * 13) - z / 2, z, z);
+        else if (ic && p.dir === 'up') ctx.drawImage(ic, X(p.px + 13) - z / 2, Y(p.py + 2) - z / 2, z, z); }
       if (!farOut) ctx.drawImage(G.sprite(style, p.dir, frame), X(p.px + 8) - big / 2, Y(p.py + 16) - big, big, big);
+      if (!farOut && p.torch && !p.sat && p.dir !== 'up') { const ic = G.itemIcon(p.torch === 'lit' ? 'torch_l' : 'torch'), z = Math.max(6, Math.ceil(10 * s)); if (ic) ctx.drawImage(ic, X(p.px + (p.dir === 'left' ? 3 : 13)) - z / 2, Y(p.py + 3) - z / 2, z, z); }   // in the hand, in front of them
       else if (!(p.tribe && !p.real && !picked)) ctx.drawImage(G.sprite(style, p.dir, frame), X(p.px + 8) - big / 2, Y(p.py + 16) - big, big, big);
       else { if (p.tribe && !p.real && !picked) { ctx.fillStyle = pinCol(p.tribe.color); ctx.beginPath(); ctx.arc(X(p.px + 8), Y(p.py + 8), 3.7, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#000'; ctx.lineWidth = 1.4; ctx.stroke(); ctx.globalAlpha = 1; return; }   /* a bright dot with a black edge (pinCol) */ ctx.fillStyle = '#0a66d8'; ctx.beginPath(); ctx.arc(X(p.px + 8), Y(p.py + 8), 6, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); }   // far out: a dot for each player, in their tribe's colour; the player on this device and whoever is picked, blue
       const name = p.who + (p.real && !on ? ' (last seen)' : ''), w = ctx.measureText(name).width + 10, lx = X(p.px + 8);
@@ -2078,11 +2105,26 @@
     cols.appendChild(c1); cols.appendChild(c2); cols.appendChild(c3); el.appendChild(cols);
   }
   /* A TRIP, SHOWN ON THE TRIBE (the piece says where it is): on its way, or there with Roam and Home */
-  function tripStrip(g) {
+  /* ONE TRIBE'S BUTTONS MOVE ONE TRIBE (Tom, 2026-12-04: "even though the buttons are per tribe, they all work together"). A trip can
+     hold several tribes; a tribe's Roam and Home take only that tribe's people out of it. */
+  const tribeIn = (g, ti) => g.list.map(o => o.p).filter(p => p.cast && p.cast.tribe === ti && !onLeave(p));
+  function tribeRoam(g, ti) {
+    const ps = tribeIn(g, ti); if (!ps.length) return; if (g.list.every(o => ps.includes(o.p) || onLeave(o.p))) return tripRoam(g);
+    ps.forEach(p => { standUp(p); offGather(p); unTrip(p); p.hold = false; }); if (ps.some(p => p.real)) hostCmd({ cmd: 'free' });
+    renderPanel(); say(tribeLabel(ps) + ' ' + (ps.length === 1 ? 'is' : 'are') + ' free to roam.');
+  }
+  function tribeHome(g, ti) { const ps = tribeIn(g, ti); if (!ps.length) return; if (g.list.every(o => ps.includes(o.p) || onLeave(o.p))) return tripHome(g); makeTrip(ps, 'camp', snapMove, tribeLabel(ps)); renderPanel(); }
+  /* a pretend player gets up off their stump when let go (Tom, 2026-12-04: after Let them roam "Everyone's still on the stump") */
+  function standUp(p) {
+    const S = TSET(); if (p.real || !S || !p.sat) { p.sat = false; return; } p.sat = false;
+    const dx = Math.sign(S.c.x - p.x), dy = Math.sign(S.c.y - p.y), tries = [[dx, dy], [dx, 0], [0, dy], [-dx, 0], [0, -dy]];
+    for (const [a, b] of tries) { const to = { x: p.x + a, y: p.y + b }; if ((a || b) && walkable(to.x, to.y) && !people.some(q => q !== p && q.x === to.x && q.y === to.y) && routeTo(p, to)) return; }
+  }
+  function tripStrip(g, ti) {
     const d = make('div', 'tstrip' + (g.phase === 'there' ? ' there' : ''));
     d.appendChild(make('span', 'grow', g.phase === 'there' ? '📍 <b>' + esc(g.name) + '</b>' + (gath && gath.trip === g ? (gath.phase === 'locked' ? ' · on marks' : ' · to marks') : '') : '⛵ ' + (g.home ? 'home' : esc(g.name)) + ' <small>' + (g.phase === 'called' ? 'gathering' : g.phase === 'board' ? 'getting in' : g.phase === 'walk' ? 'walking up' : 'at sea') + '</small>'));
-    if (g.phase === 'there') { const r = make('button', 'mini', '🚶'); r.type = 'button'; r.title = 'Let them roam'; r.setAttribute('data-roam', ''); r.addEventListener('click', e => { e.stopPropagation(); tripRoam(g); }); d.appendChild(r);
-      const h = make('button', 'mini', IC.camp); h.type = 'button'; h.title = 'Send them home'; h.setAttribute('data-home', ''); h.addEventListener('click', e => { e.stopPropagation(); tripHome(g); }); d.appendChild(h); }
+    if (g.phase === 'there') { const r = make('button', 'mini', '🚶'); r.type = 'button'; r.title = 'Let them roam'; r.setAttribute('data-roam', ''); r.addEventListener('click', e => { e.stopPropagation(); if (ti == null) tripRoam(g); else tribeRoam(g, ti); }); d.appendChild(r);
+      const h = make('button', 'mini', IC.camp); h.type = 'button'; h.title = 'Send them home'; h.setAttribute('data-home', ''); h.addEventListener('click', e => { e.stopPropagation(); if (ti == null) tripHome(g); else tribeHome(g, ti); }); d.appendChild(h); }
     return d;
   }
   let mailOpen = null; const cardIn = {};                          // the tribe whose tree mail is being written; the player whose card is open in each tribe's column
@@ -2099,10 +2141,12 @@
       const h = make('h2', ''), camp = (SEA.CAMPS.find(c => c[0] === tr.camp) || [0, tr.camp])[1];
       /* the tribe's tick (Tom: "check the box, like move this tribe"): the whole tribe */
       const tb = make('button', 'ttick', tk(movePick.has(ti))); tb.type = 'button'; tb.setAttribute('data-tt', ti); tb.setAttribute('aria-label', 'Tick ' + tr.name); tb.addEventListener('click', e => { e.stopPropagation(); if (movePick.has(ti)) movePick.delete(ti); else { movePick.add(ti); ps.forEach(p => pickPeople.delete(p.who)); } renderPanel(); }); h.appendChild(tb);
-      h.appendChild(dot(tr.color)); h.appendChild(document.createTextNode(' ' + tr.name + ' ')); h.appendChild(make('small', '', esc(camp)));
+      h.appendChild(dot(tr.color)); h.appendChild(document.createTextNode(' ' + tr.name + ' ')); void camp;   /* just the tribe's name (Tom, 2026-12-04: "Get rid of the text in the header, like Northeast Beach ... and get rid of the name of the island. Just keep the tribe name") */
       const sb = make('button', 'tscore' + (scoreOpen === ti ? ' on' : ''), '<b data-tot="' + ti + '">' + nice(tot) + '</b>'); /* just the score (Tom, 2026-12-03: "get rid of the plus zero hour ... we don't need a rate there") */ sb.type = 'button'; sb.setAttribute('data-score', ti); sb.addEventListener('click', e => { e.stopPropagation(); scoreOpen = scoreOpen === ti ? null : ti; delete cardIn[ti]; renderPanel(); }); h.appendChild(sb);
-      h.style.cssText = 'display:flex;align-items:center;gap:4px;flex-wrap:wrap'; colEl.appendChild(h);
-      const seen = new Set(); ps.forEach(p => { const g = tripOf(p); if (g && !seen.has(g)) { seen.add(g); colEl.appendChild(tripStrip(g)); } });
+      h.style.cssText = 'display:flex;align-items:center;gap:4px;flex-wrap:wrap';
+      /* where the tribe is, with Roam and Home, is part of the head: it never scrolls away (Tom, 2026-12-04: "make the release buttons and the roam buttons only be up in that header. I don't like those buttons scrolling. Only the list should ever be scrolling") */
+      const head = make('div', 'thead'); head.appendChild(h); colEl.appendChild(head);
+      const seen = new Set(); ps.forEach(p => { const g = onLeave(p) ? null : tripOf(p); if (g && !seen.has(g)) { seen.add(g); head.appendChild(tripStrip(g, ti)); } });
       if (mailOpen === ti) {                                         // tree mail for this tribe (Tom: "message tribe, and then that would go to their tree mail")
         const box = make('div', 'mailbox'); box.appendChild(writeLine('mail' + ti, 'Tree mail for ' + tr.name, t => { logTalk('mail', tr.name, t); mailOpen = null; renderPanel(); }));
         (S.talk || []).filter(e => e.kind === 'mail' && (e.to === tr.name || e.to === 'Everyone')).slice(0, 3).forEach(e => box.appendChild(talkRow(e))); colEl.appendChild(box);
@@ -2122,7 +2166,7 @@
           t.addEventListener('click', e => { e.stopPropagation(); if (movePick.has(ti)) { movePick.delete(ti); ps.forEach(q => { if (q !== p && !onLeave(q)) pickPeople.add(q.who); }); } else if (pickPeople.has(p.who)) pickPeople.delete(p.who); else pickPeople.add(p.who); renderPanel(); }); row.appendChild(t);
           const b = make('button', 'item'); b.type = 'button'; b.setAttribute('data-who', p.who); b.appendChild(face(p));
           b.appendChild(make('div', 'grow', '<div class="t">' + esc(p.who) + '</div><div class="s">' + esc(p.cast.real || 'No real name yet') + '</div>'));
-          if (onLeave(p)) b.appendChild(make('span', 'tag wait', 'Leave')); if (p.real) b.appendChild(make('span', 'tag' + (live() ? ' live' : ''), 'You'));
+          if (onLeave(p)) b.appendChild(make('span', 'tag wait', p.cast.out ? 'Voted out' : 'Leave')); if (p.real) b.appendChild(make('span', 'tag' + (live() ? ' live' : ''), 'You'));
           b.addEventListener('click', () => { cardIn[ti] = p.who; scoreOpen = scoreOpen === ti ? null : scoreOpen; follow = p.who; if (p.seen) { flyTo(p.px + 8, p.py + 8, closeUp()); } renderChips(); renderPanel(); });   // the column becomes their card, and the map flies to them (Tom: "Yes, still fly to them")
           row.appendChild(b); list.appendChild(row);
         });
@@ -2520,7 +2564,7 @@
     const S = crew.season; if (S) S.packs = {};
     crew.ground = []; crew.mats = {}; crew.packs = {};
     scoreFeed.length = 0; scoreSeen = {}; try { localStorage.removeItem(FEED_KEY); } catch (e) { /* fine */ }
-    people.forEach(p => { p.matAt = null; p.packAt = null; p.has = []; });
+    people.forEach(p => { p.matAt = null; p.packAt = null; p.has = []; delete p.torch; });
     sel = null; save(); made.clear(); cache.clear();
     if (chan) chan.postMessage({ t: 'reset', crew });
     renderCard(); renderPanel(); say('The board is clear. The season carries on.');
@@ -2939,7 +2983,7 @@
   const frame = $('#game');
   let ready = false; try { ready = !!(frame.contentWindow && frame.contentWindow.G && frame.contentDocument.readyState === 'complete' && frame.contentWindow.G.boot); } catch (e) { ready = false; }
   if (ready) start(); else frame.addEventListener('load', start);
-  window.CREWVIEW = { snuffWalk(n) { snuffWalk(n); }, labDbg() { return (labDbg || []).map(l => [l.id, Math.round(l.x), Math.round(l.y), Math.round(l.size), l.at ? l.at.map(v => typeof v === 'number' ? Math.round(v) : v) : null]); }, labUI() { return labelUI; }, labels() { return Object.keys(labA).filter(k => labA[k] > 0); }, skipOpening(home) { if (opening) finishOpening(); if (home) { trips = trips.filter(g => !g.opening); dropHost(); moored = {}; people.forEach(p => { if (!p.cast) return; p.hold = false; p.away = false; p.spot = null; p.x = p.home.x; p.y = p.home.y; p.trail = []; snap(p); }); renderPanel(); } }, opening() { return opening ? { phase: opening.phase, t: opening.t, boats: opening.boats.map(b => ({ at: b.at, dock: b.dock, n: b.list.length, inBoat: b.list.filter(p => p.away).length })), centre: opening.centre, gap: opening.gap } : null; }, boats() { return { docks: docks.length, moored: Object.keys(moored).length, trips: trips.map(g => ({ phase: g.phase, t: g.t, opening: !!g.opening, groups: g.groups.map(q => ({ dock: q.dock || null, away: q.list.filter(o => o.p.away).length, n: q.list.length })) })) }; }, view() { return { x: view.x, y: view.y, s: view.s }; }, route(a, b) { const t0 = performance.now(), r = waterRoute(a, b); return { ms: Math.round(performance.now() - t0), r, dry: r.slice(1, -1).filter(q => !SEA_CH.includes((G.islandChart[Math.floor(q[1] / (G.islandScale.down / G.islandChart.length))] || '')[Math.floor(q[0] / (G.islandScale.across / G.islandChart[0].length))])).length, trip: lastTrip() ? { phase: lastTrip().phase, route: lastTrip().route } : null }; }, followInfo() { const trip = lastTrip(), b = trip && (boatAt(trip, trip.groups[0]) || boatAt(trip)); return trip ? { risk: riskOn(), groups: (trip.groups || []).length, minS, s: view.s, free: boardFree, phase: trip.phase, boat: b, scr: b ? [view.x + b[0] * T * view.s, view.y + b[1] * T * view.s] : null, W, H } : null; }, trips() { return trips.map(g => ({ who: g.who, name: g.name, phase: g.phase, n: g.list.length, groups: g.groups.length, event: g.event, home: g.home })); }, gath() { return gath ? { phase: gath.phase, set: !!gath.set, shut: !!(TSET() && TSET().shut), n: gath.list.length, tribes: gath.tribes.length, marks: gath.list.map(o => [o.p.who, o.mark ? o.mark.x : null, o.mark ? o.mark.y : null, o.p.x, o.p.y, !!o.p.real, !!o.p.sat || !!o.p.seat]) } : null; }, tick(who) { who.forEach(w => typeof w === 'number' ? movePick.add(w) : pickPeople.add(w)); renderPanel(); },  setSeat(v) { seat = v; try { localStorage.setItem('survivor-seat', v); } catch (e) { /* fine */ } if (crew.season.begun) castPeople(); else setupPeople(); show($('main').getAttribute('data-show')); }, get HG() { return HG; }, get roamerAt() { return roamer ? [roamer.x, roamer.y] : null; }, openMove(who) { movePick.clear(); pickPeople.clear(); (who || crew.season.tribes.map((t, i) => i)).forEach(w => typeof w === 'number' ? movePick.add(w) : pickPeople.add(w)); if (admin) openMenu(false); tab = 'cast'; moveSheet = true; setSheet(1); renderPanel(); paintTools(); resize(); }, areas() { return allAreas().map((a, i) => ({ name: a.name, isle: a.isle, kind: a.kind, idx: i })); }, tagAll() { return Object.keys(tagMemo.at).map(k => [k].concat(tagMemo.at[k].map(v => Math.round(v * 10) / 10))); }, tagPlaces() { return Object.keys(tagMemo.at).filter(k => k[0] === 'L' || k[0] === 'I').map(k => [k.slice(1), tagMemo.at[k][0], tagMemo.at[k][1]]); },
+  window.CREWVIEW = { torchesOut(n) { /* tests: what the host does by hand with Items, Torch, On the ground: a torch on n open squares inside each Tribal ring, by the way in */ (G.TRIBAL_SETS || []).forEach(S => { let k = 0; for (let r = 2; r < 9 && k < n; r++) for (let y = S.gateIn.y - r; y <= S.gateIn.y + r && k < n; y++) for (let x = S.gateIn.x - r; x <= S.gateIn.x + r && k < n; x++) { if (!S.inside(x, y) || S.at(x, y) !== 'Qd' || (crew.ground || []).some(g => g.x === x && g.y === y) || (Math.abs(x - S.gateIn.x) + Math.abs(y - S.gateIn.y)) % 2) continue; (crew.ground = crew.ground || []).push({ map: 'world', x, y, item: 'torch', by: 'HOST', crew: true }); k++; } }); save(); return (crew.ground || []).length; }, snuffWalk(n) { snuffWalk(n); }, labDbg() { return (labDbg || []).map(l => [l.id, Math.round(l.x), Math.round(l.y), Math.round(l.size), l.at ? l.at.map(v => typeof v === 'number' ? Math.round(v) : v) : null]); }, labUI() { return labelUI; }, labels() { return Object.keys(labA).filter(k => labA[k] > 0); }, skipOpening(home) { if (opening) finishOpening(); if (home) { trips = trips.filter(g => !g.opening); dropHost(); moored = {}; people.forEach(p => { if (!p.cast) return; p.hold = false; p.away = false; p.spot = null; p.x = p.home.x; p.y = p.home.y; p.trail = []; snap(p); }); renderPanel(); } }, opening() { return opening ? { phase: opening.phase, t: opening.t, boats: opening.boats.map(b => ({ at: b.at, dock: b.dock, n: b.list.length, inBoat: b.list.filter(p => p.away).length })), centre: opening.centre, gap: opening.gap } : null; }, boats() { return { docks: docks.length, moored: Object.keys(moored).length, trips: trips.map(g => ({ phase: g.phase, t: g.t, opening: !!g.opening, groups: g.groups.map(q => ({ dock: q.dock || null, away: q.list.filter(o => o.p.away).length, n: q.list.length })) })) }; }, view() { return { x: view.x, y: view.y, s: view.s }; }, route(a, b) { const t0 = performance.now(), r = waterRoute(a, b); return { ms: Math.round(performance.now() - t0), r, dry: r.slice(1, -1).filter(q => !SEA_CH.includes((G.islandChart[Math.floor(q[1] / (G.islandScale.down / G.islandChart.length))] || '')[Math.floor(q[0] / (G.islandScale.across / G.islandChart[0].length))])).length, trip: lastTrip() ? { phase: lastTrip().phase, route: lastTrip().route } : null }; }, followInfo() { const trip = lastTrip(), b = trip && (boatAt(trip, trip.groups[0]) || boatAt(trip)); return trip ? { risk: riskOn(), groups: (trip.groups || []).length, minS, s: view.s, free: boardFree, phase: trip.phase, boat: b, scr: b ? [view.x + b[0] * T * view.s, view.y + b[1] * T * view.s] : null, W, H } : null; }, trips() { return trips.map(g => ({ who: g.who, name: g.name, phase: g.phase, n: g.list.length, groups: g.groups.length, event: g.event, home: g.home })); }, gath() { return gath ? { phase: gath.phase, set: !!gath.set, shut: !!(TSET() && TSET().shut), n: gath.list.length, tribes: gath.tribes.length, marks: gath.list.map(o => [o.p.who, o.mark ? o.mark.x : null, o.mark ? o.mark.y : null, o.p.x, o.p.y, !!o.p.real, !!o.p.sat || !!o.p.seat]) } : null; }, tick(who) { who.forEach(w => typeof w === 'number' ? movePick.add(w) : pickPeople.add(w)); renderPanel(); },  setSeat(v) { seat = v; try { localStorage.setItem('survivor-seat', v); } catch (e) { /* fine */ } if (crew.season.begun) castPeople(); else setupPeople(); show($('main').getAttribute('data-show')); }, get HG() { return HG; }, get roamerAt() { return roamer ? [roamer.x, roamer.y] : null; }, openMove(who) { movePick.clear(); pickPeople.clear(); (who || crew.season.tribes.map((t, i) => i)).forEach(w => typeof w === 'number' ? movePick.add(w) : pickPeople.add(w)); if (admin) openMenu(false); tab = 'cast'; moveSheet = true; setSheet(1); renderPanel(); paintTools(); resize(); }, areas() { return allAreas().map((a, i) => ({ name: a.name, isle: a.isle, kind: a.kind, idx: i })); }, tagAll() { return Object.keys(tagMemo.at).map(k => [k].concat(tagMemo.at[k].map(v => Math.round(v * 10) / 10))); }, tagPlaces() { return Object.keys(tagMemo.at).filter(k => k[0] === 'L' || k[0] === 'I').map(k => [k.slice(1), tagMemo.at[k][0], tagMemo.at[k][1]]); },
     pickLanding(id) { const L = LANDINGS.find(q => q.id === id); pickPlace = { name: L.name, at: landingAt(L), landing: L.id }; renderPanel(); },
     pickArea(n) { const a = allAreas().find(q => q.b.name === n); pickPlace = { name: a.name, at: a.at, area: a.b.name }; renderPanel(); },
     landings() { return LANDINGS.map(L => [L.id, landingAt(L)]); },
