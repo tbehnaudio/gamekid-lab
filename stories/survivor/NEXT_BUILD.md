@@ -42,7 +42,7 @@ Add a line to their list as each thing is built: the mat at night and the chair 
 - **The Journey:** the host picks who goes and the boat takes them. Nothing automatic happens there.
 
 ### 5. The catalogue, containers and camp (STARTED 4 Dec)
-Done 4 Dec: the four containers, rice, loose rice is lost, starting gear in crates with the sack beside, the host's Containers kind and card. A crate slot holds 6 (Claude's number, ask Tom). Left: everything else below.
+Done 4 Dec: the four containers, rice, loose rice is lost, starting gear in crates with the sack beside, the host's Containers kind and card. A crate slot holds 6 (Claude's number; Tom: "6 is fine. We will tune later"). Left: everything else below.
 
 Start with the checks listed in `NEXT.md` part 4. Put the catalogue in clear sections with a better item filter.
 
