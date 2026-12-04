@@ -978,6 +978,21 @@ we would leave out." Also decided: torches are items the host can move; the rest
 6. **Ponderosa and the real buildings** (the resort on Mana, the villages, Ponderosa's bures and pools): their
    mapped footprints, drawn as plain buildings.
 
+## 20. Torches: where they live and how they are lit (2026-12-03)
+
+Tom asked for a deeper look before deciding (he leans toward torches left at Tribal, behind the seats, with the dip as an animation).
+
+What the show does:
+- **The first Tribal:** each torch is already waiting behind its player's seat. The host tells them to take it, walk to the fire in the middle, and dip it ("fire represents life"). This happens once, at a tribe's first Tribal.
+- **After that:** the classic rule is that players **take their torches home and bring them to every Tribal**. Torches are lit only at Tribal and put out at camp, and they show up unlit in the background of camp scenes. So Tom's first memory (carried to camp, carried back) is right.
+- **The walk in:** the famous shot is the tribe marching single file at sunset, torches in hand. In real life it is filmed a few times over, and players ride most of the way (vans in older seasons, **boats in the modern seasons**). The walk is the bit the camera keeps.
+- **A snuffed torch stays at Tribal,** in the background at later Tribals, as a reminder of who is gone.
+
+What this means for us (Claude's suggestion, Tom to decide):
+- First Tribal: torches waiting behind the seats, and the dip plays **as a short animation** (Tom's lean). It is one moment and does not need a button.
+- Between Tribals: either (a) **the show's way**, where the torch goes home in the player's backpack and they walk in carrying it (we already have the walk), or (b) **Tom's lean**, where torches stay in their holders behind the seats. (b) is simpler and nothing can be lost or stolen; (a) is closer to the show and gives the torch walk.
+- Either way, snuffed torches stay on the set as set dressing.
+
 ## Sources
 
 - OpenStreetMap (shorelines, beaches, reef, rock, buildings, tracks; read 2026-12-01). Data is by OpenStreetMap contributors and must be credited where used.
@@ -1034,3 +1049,4 @@ we would leave out." Also decided: torches are items the host can move; the rest
 - Wikipedia, "Malolo": https://en.wikipedia.org/wiki/Malolo ; Gigaplaces, hiking Malolo ("almost 200 m"): https://www.gigaplaces.com/en/article-hike-through-hinterland-of-malolo/
 - Esri World Imagery Wayback, release of 2026-02-26 (Malolo's picture): https://livingatlas.arcgis.com/wayback/
 - Set pieces (read 2026-12-03): Survivor Wiki, "Tribal Council" and "Camp"; Australian Survivor Wiki, "Tribal Council"; Entertainment Now, the host's tour of the season 49 set; Parade/AOL, at the season 50 premiere; Hollywood Reporter, the David vs. Goliath set (2018); Surviving Tribal, Rachel LaMont on seats; CBS News and TV Fanatic, season 41 episode 8 (the sit-out bench); TV Line, a season 50 challenge; TV Fanatic, season 41 premiere; True Dork Times, seasons 45 and 48; Unanswered, "Where Survivor is filmed"; Atlas of Wonders, Survivor 50 locations; Google Maps close picture of the west Tribal site (archive: g_tc_west_218.jpg)
+- Torches: Survivor Wiki, "Torch" (https://survivor.fandom.com/wiki/File:MvGX_Torches.jpg) and "Tribal Council" (https://survivor.fandom.com/wiki/File:Amazon_Tribal_Council.png); People's set visit, Survivor 50 (https://www.aol.com/lifestyle/8-behind-scenes-secrets-survivor-160000653.html); Screen Rant on the walk being filmed several times (https://screenrant.com/issurvivor-reality-tv-fakest-things-according-cast-crew/); Hollywood Reporter, Edge of Extinction first Tribal (https://www.hollywoodreporter.com/live-feed/survivor-edge-extinction-season-premiere-tribal-council-explained-1187872).
