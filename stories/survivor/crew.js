@@ -377,6 +377,17 @@
      the one the host last sent people to; the west one until then. */
   let tsetNow = null;
   const TSET = () => tsetNow || (G && G.TRIBAL_SET) || null;
+  /* AS MANY STUMPS AS WERE SENT (Tom, 2026-12-04; tribal_set.js). Counted as they are sent, before they get there: these, anyone
+     already at that set, and anyone else on the way to it. Kept with the season's things, so a reload shows the same stumps. */
+  function stools(who) {
+    const S = TSET(), i = (G.TRIBAL_SETS || []).indexOf(S); if (i < 0) return;
+    const there = new Set(who.filter(p => p.cast).map(p => p.who));
+    if (gath && gath.set) gath.list.forEach(o => { if (o.p.cast) there.add(o.p.who); });
+    trips.forEach(g => { if (!g.home && g.end && S.near(g.end[0], g.end[1], S.R + 30)) g.list.forEach(o => { if (o.p.cast) there.add(o.p.who); }); });
+    const n = Math.max(1, there.size); crew.tribalSeats = crew.tribalSeats || []; crew.tribalSeats[i] = n; save();
+    G.tribalSeats(i, n); if (HG && HG.tribalSeats) HG.tribalSeats(i, n); made.clear(); cache.clear();
+    if (chan) chan.postMessage({ t: 'seats', seats: crew.tribalSeats });
+  }
   const atSet = dest => {
     if (!G || !G.TRIBAL_SET || !dest || !dest.at) return false;
     if (dest.name === PLACES[1][1]) { tsetNow = G.TRIBAL_SET; return true; }
@@ -531,7 +542,7 @@
     let list, L = null, name = home ? 'camp' : dest.name, inland = false;
     if (home) list = who.map(p => ({ p, to: p.home }));
     else {
-      if (atSet(dest)) dest = Object.assign({}, dest, { at: { x: TSET().arrive.x, y: TSET().arrive.y } });   // to the set: up the boardwalk to its gate; each walks in on their own
+      if (atSet(dest)) { dest = Object.assign({}, dest, { at: { x: TSET().arrive.x, y: TSET().arrive.y } }); stools(who); }   // to the set: up the boardwalk to its gate; each walks in on their own
       L = landingFor(dest); const la = L && landingAt(L);
       if (!la) { say('That place cannot be reached by boat yet. Pick another.'); return null; }
       const far = Math.max(Math.abs(la.x - dest.at.x), Math.abs(la.y - dest.at.y)) > SHORE_FAR;   // the place is up the trail from its landing

@@ -64,7 +64,7 @@
       for (let k = 0; k < n; k++) {
         const a = -span / 2 + (k + 0.5) / n * span, u = Math.round(r * Math.cos(a)), v = Math.round(r * Math.sin(a)), p = W(u, v), id = key(p.x, p.y);
         if (taken.has(id)) continue; taken.add(id);
-        const f = dir4(cx - p.x, cy - p.y); tiles.set(id, 'Qs' + f); seats.push({ x: p.x, y: p.y, face: FACE[f], row, n: seats.length });
+        const f = dir4(cx - p.x, cy - p.y); tiles.set(id, 'Qs' + f); seats.push({ x: p.x, y: p.y, face: FACE[f], row, n: seats.length, k, of: n, f });
       }
     });
     const host = W(-5, 0), podium = W(-4, 0), urn = W(-4, 1), snuff = W(-3, -2);
@@ -84,8 +84,19 @@
     const dipAt = []; for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) { if (Math.max(Math.abs(u), Math.abs(v)) !== 2 || (Math.abs(u) === 2 && Math.abs(v) === 2)) continue; const p = W(u, v); if (tiles.get(key(p.x, p.y)) === 'Qd') dipAt.push(Object.assign(p, { face: FACE[dir4(cx - p.x, cy - p.y)], u })); }
     dipAt.sort((a, b) => a.u - b.u);
     const seatAt = new Map(seats.map(s => [key(s.x, s.y), s]));
+    /* AS MANY STUMPS AS WERE SENT (Tom, 2026-12-04: "it should be a smart system ... when everyone gets sent to tribal, before they
+       get there, it would know how many got sent. So that would be how many stools get placed"). The front row fills first, from
+       its middle outward, then the back row the same way. A stump not needed is plain floor. */
+    const allSeats = seats.slice().sort((a, b) => a.row - b.row || Math.abs(a.k - (a.of - 1) / 2) - Math.abs(b.k - (b.of - 1) / 2));
+    function setSeats(n) {                                         // returns the tiles that changed: [{ x, y, t }]
+      n = Math.max(1, Math.min(allSeats.length, Math.round(n) || allSeats.length)); const changed = [];
+      seats.length = 0; seatAt.clear();
+      allSeats.forEach((q, i) => { const t = i < n ? 'Qs' + q.f : 'Qd', id = key(q.x, q.y); if (tiles.get(id) !== t) { tiles.set(id, t); changed.push({ x: q.x, y: q.y, t }); } if (i < n) seats.push(q); });
+      seats.sort((a, b) => a.n - b.n); seats.forEach(q => seatAt.set(key(q.x, q.y), q));
+      return changed;
+    }
     const S = {
-      name: boundName, c: fire, R, fire, seats, jury, host, podium, urn, snuff, booth: { stand }, arrive, gateIn, gateOut, outEnd, dipAt,
+      name: boundName, c: fire, R, fire, seats, allSeats, setSeats, jury, host, podium, urn, snuff, booth: { stand }, arrive, gateIn, gateOut, outEnd, dipAt,
       at: (x, y) => tiles.get(key(x, y)) || null,
       seatAt: (x, y) => seatAt.get(key(x, y)) || null,
       inside: (x, y) => Math.hypot(x - cx, y - cy) < R - 0.5,
@@ -100,5 +111,12 @@
   const SETS = [build('MANA: TRIBAL COUNCIL', 'MANA TRIBAL'), build('MANA: TRIBAL COUNCIL EAST', { dx: 1, dy: 0 })].filter(Boolean);   // east: the sea is to the east (the pad by the east beach)
   G.TRIBAL_SETS = SETS; G.TRIBAL_SET = SETS[0] || null;
   G.tribalSetNear = (x, y) => SETS.slice().sort((a, b) => Math.hypot(a.c.x - x, a.c.y - y) - Math.hypot(b.c.x - x, b.c.y - y))[0] || null;
+  /* set how many stumps stand at one of the sets, here and in every room of the island already worked out */
+  G.tribalSeats = (i, n) => {
+    const S = SETS[i]; if (!S) return; const ch = S.setSeats(n); if (!ch.length) return;
+    Object.keys(G.maps || {}).forEach(id => { const m = G.maps[id], w = m && m.world; if (!w) return;
+      ch.forEach(q => { const row = m.t[q.y - w.y0]; if (!row || row[q.x - w.x0] == null) return; const was = row[q.x - w.x0]; if (typeof was === 'string' && was.indexOf('+') >= 0) return; row[q.x - w.x0] = q.t; }); });
+  };
+  try { const c = JSON.parse(localStorage.getItem('survivor-crew-v1') || 'null'); if (c && Array.isArray(c.tribalSeats)) c.tribalSeats.forEach((n, i) => { if (n) SETS[i] && SETS[i].setSeats(n); }); } catch (e) { /* fine: every stump stands */ }
   G.tribalTileAt = (x, y) => { for (let i = 0; i < SETS.length; i++) { const t = SETS[i].at(x, y); if (t) return t; } return null; };
 })();

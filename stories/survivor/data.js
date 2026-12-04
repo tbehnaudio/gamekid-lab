@@ -423,6 +423,7 @@
       if (G.autosave) G.autosave(); setTimeout(() => location.reload(), 60);
     }
     else if (d.t === 'tribal' && G.TRIBAL_SET && !G.HOSTMODE) G.TRIBAL_SET.setShut(!!d.shut);
+    else if (d.t === 'seats' && G.tribalSeats && Array.isArray(d.seats)) d.seats.forEach((n, i) => { if (n) G.tribalSeats(i, n); });   // as many stumps as were sent (tribal_set.js)
     else if (d.t === 'snuff') puff = { x: d.x, y: d.y, t: 0 };     // a torch snuffed at Tribal: smoke where it went out   // Tribal is on: the set's gates are shut until the host sends everyone home
     else if (G.HOSTMODE) { /* the rest are orders for a castaway */ }
     else if (d.t === 'goto' && ISLAND.go) ISLAND.go(d.to);

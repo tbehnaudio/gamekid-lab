@@ -24,6 +24,7 @@ testing as host and player.
   Players walk in, light their torch, put it in a holder, sit, and are held. Vote from the stump, Tally,
   Read the votes, then Bring your torch, Snuff the torch, It's time for you to go. Send home.
 - **Two Tribal Council sites** on Mana: the west end, and Tribal Council East by the east beach. Move a tribe to either.
+- **Stumps match who was sent:** send six and six stumps stand; a second tribe adds its own.
 - **Torches:** the host puts them out by hand (Items, Torch, On the ground, tap a square); players pick one up, light it,
   put it behind a stump, and carry it home after. A lit one goes out in the backpack.
 - **Camp life:** backpack, hands, mats, fire, food and the belly, fishing, the tribe score for the host.
