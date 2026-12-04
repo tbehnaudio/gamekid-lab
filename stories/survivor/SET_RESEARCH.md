@@ -1115,3 +1115,90 @@ Tom: "We should match the show wherever possible." Looked up before building any
 - Tribal layout: Hollywood Reporter on the raised booth (David vs. Goliath) and the Island of the Idols set; Surviving Tribal on Ghost Island and Winners at War; TV Guide on China; Survivor Wiki "Tribal Council"; Yahoo/Insider, a three-time player on the booth being about 20 yards away; EW on the jury being seated before the tribe arrives (new era).
 - Rewards: Survivor Wiki, "Reward Challenge" (recurring tribal rewards); Reality TV World's show summary; True Dork Times calendars (Survivor 41; Australian Survivor 2016 and 2018) for first and second place kits and the comfort list; TV Insider on Survivor 44's tarps; the survivoR data set's episode summaries (Borneo); AOL on the flint rule.
 - Torches: Survivor Wiki, "Torch" and "Tribal Council"; The Hollywood Reporter's set visit to Edge of Extinction (first Tribal); a three-time player's account in Insider, carried by Yahoo; Entertainment Weekly, carried by Yahoo, on quitters' torches; TV Insider on the Survivor 49 torch mix-up; a Straight Dope forum thread checking who snuffs.
+
+## 24. Prizes: what the show can give, and how it is handed over (2026-12-04)
+
+Tom, on the Challenge event's prize picker: "The only things that really would need to be in there are reward items and
+also the advantages that are in the game that are legal to give"; "do a research pass and find out per the actual legal
+rules what are the items that they are allowed to give". And on the two boxes (handed over at the challenge, waiting at
+camp): which prizes go where on the show.
+
+**The show's rule book is not published.** A nine-page contestant rule book leaked in 2010 and is described in the press,
+but the rules here come from the host's own statements in interviews and on his podcast, and from what episodes show.
+Each line says which.
+
+### The rules found
+
+| Rule | Where it comes from | How sure |
+|---|---|---|
+| **Food rewards are eaten where they are served, within a set time.** Players may not carry food back to camp. | The host, quoted | Sure |
+| **Unless it was said before the challenge** that the prize goes to camp. Some prizes are given to be eaten at camp. | A write-up of the host's answer | Fairly sure |
+| **A reward at camp is timed too:** it is finished within the time, and then it ends. | The same write-up | Fairly sure |
+| **Nothing may be stolen from another player:** not an idol, not an advantage, not their things. A player may look in a bag and use what they learn. | The host, quoted, twice | Sure |
+| **An idol or advantage can be given to another player** by its owner. | Season 43, on screen: two players handed theirs to allies before Tribal | Sure. *(One article says US idols cannot be passed on. The episode and two other write-ups say they can.)* |
+| **Everything freezes when the host starts reading the votes.** Nothing can be played or passed after that. | A write-up of the host's ruling in Season 43 | Fairly sure |
+| **A voted-out player cannot pass anything on.** Unplayed idols and advantages go back to production and lose their power. | The same | Fairly sure |
+| **A winner can give a reward away** to another player. | Season 40 (a meal given to another player); the fan wiki notes winners giving up prizes in San Juan del Sur | Sure |
+| **Individual immunity can be given to another player.** | General descriptions of the format; Season 16 on screen | Sure |
+| **Players can bargain with the host** over a reward. | Season 50 premiere (a try to swap a fishing kit for a tarp, cut from the episode, described by the host); Season 47 (a deal for rice) | Sure it happens; not a right |
+| **The winner of a trip often picks who comes.** | Fan wiki | Sure |
+| **Advantages can be prizes:** bought at the auction (a challenge advantage, an idol clue, an extra vote), or won. | Fan wiki | Sure |
+
+### Carried away, waiting at camp, or a trip
+
+No stated rule was found. These are examples, and they agree with each other.
+
+| How | What | Example |
+|---|---|---|
+| **Handed over at the challenge** | Immunity (the idol, the necklace). Flint. Fishing gear. Tarps. Small things. A clue or an advantage. | Season 44: first place took a large tarp, second a smaller one, and the losing tribe gave up its flint there. Season 50: a tribe had its fishing kit in hand and tried to trade it on the spot. |
+| **Waiting at camp** | Food meant for camp. Bigger comforts. | Season 42: sandwiches and chips "waiting back at camp". |
+| **A trip (neither box)** | A feast, a picnic, a night away. The winners go, eat there, and come back with nothing. | The host's rule on food, above. |
+| **At camp for a while, then gone** | A meal brought to camp. | The host's time limit, above. |
+
+### The prize list for the picker
+
+Each with the box it starts in. The host can move any prize to the other box.
+
+| Prize | Starts in | In our catalogue |
+|---|---|---|
+| Immunity | Handed over | (the event itself) |
+| Flint | Handed over | yes |
+| Pot, machete | Handed over | yes |
+| Fishing spear | Handed over | yes |
+| Fishing line and hooks, net, mask | Handed over | no |
+| Tarp | Handed over | yes |
+| Blanket, pillow | Handed over | yes |
+| Hammock, chair | Waiting at camp | no (hammock is reward only: Tom, 4 Dec) |
+| Rope, tools | Handed over | no |
+| A sack of rice, a sack of beans | Waiting at camp | no (rice and the sack come with the containers) |
+| Fruit, coconuts | Waiting at camp | coconut yes |
+| Live chickens | Waiting at camp | no |
+| Spices | Waiting at camp | no |
+| A meal at camp (timed) | Waiting at camp, then taken away | no |
+| A feast or a trip | A trip: neither box | no |
+| Letters from home | Handed over | no |
+| An idol | Handed over | yes (if idols are on in Rules) |
+| An advantage, an idol clue (a note) | Handed over | yes (if advantages are on in Rules) |
+
+**Not prizes** (Tom, 4 Dec): furniture, containers and structures that players build.
+
+### Where this differs from what Tom has decided
+
+- **Stealing.** On 2 December Tom decided idols can be stolen. On the show nothing may be stolen from another player. Tom's
+  "owned items" (canteen, buff, torch, journal: only the owner can hold them) already match the show for those four. It is
+  his call whether idols and advantages join them.
+- **Loose food from a feast.** Not built, so nothing differs yet. If a feast is built, it is a trip, not an item.
+
+### Sources
+
+- wegotthiscovered.com, "Are Survivor castaways allowed to bring food earned at reward challenges back to camp?" (the host on food rewards)
+- wegotthiscovered.com, "Can Survivor castaways steal hidden immunity idols and advantages from one another?" (the host, to People and on his podcast)
+- cheatsheet.com, "Survivor: can voted-out castaways transfer idols to another player?" (Season 43)
+- cheatsheet.com, "Survivor: 15 rules the contestants must follow" (the leaked rule book: no stealing)
+- survivor.fandom.com, "Reward Challenge" (kinds of reward, picking companions, giving up prizes)
+- tvinsider.com, Survivor 44 episode 4 recap (tarps for first and second, flint lost)
+- tvinsider.com, Survivor 42 episode 7 recap (food waiting back at camp)
+- aol.com / Parade, interview with the host on the Survivor 50 premiere (the fishing kit and the tarp)
+- yahoo.com / Entertainment Weekly, Survivor 47 recap (the rice deal)
+- cheatsheet.com, Survivor 40: a reward given to another player
+- realitytvworld.com, the format (immunity can be assigned to someone else)
