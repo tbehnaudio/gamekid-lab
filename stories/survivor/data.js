@@ -219,7 +219,7 @@
   /* ---- angles: a tile cut corner to corner, half one ground and half another (G.angleTile in src/gfx.js) ---- */
   const RIM = { '#': C.IN, w: C.CR, L: C.SK, W: C.TL, r: C.IN };          // the line drawn along a cut into this ground
   /* ...and the floor and boardwalk of the Tribal Council set (two-letter tiles): things can be set down and picked up there too */
-  const PLAIN = { one: 'sgpeqyG', more: ['Qd', 'Qe'], includes(t) { return typeof t === 'string' && (t.length === 1 ? this.one.includes(t) : this.more.includes(t)); } };
+  const PLAIN = { one: 'sgpeqyG', more: ['Qd', 'Qe', 'Qy'], includes(t) { return typeof t === 'string' && (t.length === 1 ? this.one.includes(t) : this.more.includes(t)); } };
   function half(m, x, y, b, corner) {                            // the tile keeps its ground; the half nearest that corner becomes b
     const a = m[y] && m[y][x];
     if (typeof a !== 'string' || a.length !== 1 || a === b) return;
@@ -1178,7 +1178,7 @@
     const w = G.map.world, P = G.player, mx = w.x0 + P.tx, my = w.y0 + P.ty; if (!ts().near(mx, my, ts().R + 12)) return;
     const k = G.tick >> 3, f = F(), flame = (x, y, n) => { const a = G.at(x - w.x0, y - w.y0); if (a.x < -16 || a.x > 160 || a.y < -16 || a.y > 144) return; const sx = a.x, sy = a.y;
       G.rect(sx + n[0] - 1, sy + n[1] - 2 - ((k + x) % 2), 3, 3, C.RB); G.rect(sx + n[0], sy + n[1] - 3 - ((k + y) % 2), 1, 3, C.AM); G.rect(sx + n[0], sy + n[1] - 1, 1, 1, C.BT); };
-    for (let y = my - 6; y <= my + 6; y++) for (let x = mx - 6; x <= mx + 6; x++) if (ts().at(x, y) === 'Qt') flame(x, y, [8, 1]);
+    for (let y = my - 6; y <= my + 6; y++) for (let x = mx - 6; x <= mx + 6; x++) { const q = ts().at(x, y); if (q && q[1] === 't') flame(x, y, [8, 1]); else if (q === 'Qo') flame(x, y, [8, 4]); }
     const HOLD = { left: [14, 3], right: [0, 3], up: [7, 6], down: [7, -8] };   // the top of a torch standing in the socket behind the stump
     const shaft = (x, y, n) => { const a = G.at(x - w.x0, y - w.y0); if (a.x < -16 || a.x > 160 || a.y < -24 || a.y > 144) return; G.rect(a.x + n[0], a.y + n[1], 2, 10, C.IN); G.rect(a.x + n[0], a.y + n[1] + 2, 1, 1, C.WN); G.rect(a.x + n[0], a.y + n[1] + 6, 1, 1, C.WN); };
     if (puff && ++puff.t < 70) { const a = G.at(puff.x - w.x0, puff.y - w.y0), k2 = puff.t; for (let i = 0; i < 4; i++) { const r = 2 + Math.floor((k2 + i * 9) / 14), yy = a.y + 4 - Math.floor((k2 + i * 9) / 3), xx = a.x + 8 + Math.round(Math.sin((k2 + i * 20) / 9) * 3); if (yy > a.y - 22) G.rect(xx - r, yy - r, r * 2, r * 2, i % 2 ? C.LV : C.CR); } }   // the smoke of a snuffed torch

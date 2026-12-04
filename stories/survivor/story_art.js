@@ -176,15 +176,42 @@
   const qFloor = p => { base(p, PE); [[2, 3], [11, 2], [6, 9], [13, 12], [3, 13], [9, 6]].forEach(([x, y], i) => p.px(x, y, i % 2 ? WN : BT)); };   // trodden ground inside the ring
   const qPlank = p => { base(p, WN); for (let x = 0; x < 16; x += 4) p.rect(x, 0, 1, 16, IN); p.rect(1, 3, 2, 1, AM); p.rect(9, 11, 2, 1, AM); p.px(6, 7, AM); };   // boardwalk: planks laid across the way
   TP['Qd'] = qFloor;
-  TP['Qe'] = qPlank;
   TP['Qg'] = qPlank;                                                                                    // the gates: the boardwalk runs on through them
-  const screen = p => {                                                                                // a woven screen of reed: a grid of lines over a flat body, posts at the ends
-    qFloor(p); p.rect(0, 1, 16, 12, IN); p.rect(0, 2, 16, 10, AM);
-    for (let y = 4; y < 12; y += 3) p.rect(0, y, 16, 1, WN); for (let x = 2; x < 16; x += 4) p.rect(x, 2, 1, 10, WN);
-    p.rect(0, 2, 16, 1, BT); p.rect(0, 12, 16, 2, IN);
+  /* THE WALL: woven reed screens that join their neighbours, so the ring is one unbroken line (Tom, 2026-12-04: "the walls are
+     kind of like gappy ... smooth variation in them to be a little nicer and less jagged toothy"). m says which sides join:
+     1 north, 2 east, 4 south, 8 west. A run east-west shows its woven face; a run north-south shows its top, a narrower band;
+     where the wall turns, ends or carries a torch, a post stands. */
+  const wall = (p, m, torch) => {
+    qFloor(p);
+    const H = (a, b) => { p.rect(a, 1, b - a, 13, IN); p.rect(a, 2, b - a, 10, AM); for (let y = 4; y < 12; y += 3) p.rect(a, y, b - a, 1, WN); for (let x = a + ((6 - a % 4) % 4); x < b; x += 4) p.rect(x, 2, 1, 10, WN); p.rect(a, 2, b - a, 1, BT); p.rect(a, 12, b - a, 2, IN); };
+    const V = (a, b) => { p.rect(3, a, 10, b - a, IN); p.rect(4, a, 8, b - a, AM); for (let x = 6; x < 12; x += 3) p.rect(x, a, 1, b - a, WN); for (let y = a + ((6 - a % 4) % 4); y < b; y += 4) p.rect(4, y, 8, 1, WN); p.rect(4, a, 1, b - a, BT); p.rect(11, a, 1, b - a, IN); };
+    /* where the ring steps round its curve the piece runs on a slant from one side to the next, so the stair of squares reads
+       as one smooth line (Tom: "that doesn't mean that the blocks can't have like smooth variation in them") */
+    const D = { 3: (x, y) => x - y, 6: (x, y) => 30 - x - y, 12: (x, y) => y - x, 9: (x, y) => x + y }[m];
+    if (D) { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const d = D(x, y); if (d < 2 || d > 13) continue; p.px(x, y, d === 2 || d >= 12 ? IN : d === 3 ? BT : (d % 3 === 0 || (x + y * 3) % 8 === 0) ? WN : AM); } }
+    else { if (!m) H(0, 16); if (m & 1) V(0, 9); if (m & 4) V(7, 16); if (m & 8) H(0, 9); if (m & 2) H(7, 16); }
+    if (torch || (!D && m !== 10 && m !== 5)) { p.rect(5, 2, 6, 12, IN); p.rect(6, 3, 4, 10, WN); p.rect(6, 3, 1, 10, AM); p.rect(5, 1, 6, 2, IN); p.rect(6, 1, 4, 1, BT); }   // the post
+    if (torch) { p.rect(7, 0, 3, 3, IN); p.px(8, 0, AM); }                                              // the torch head (its flame is drawn alive over it: data.js)
   };
-  TP['Qw'] = screen;
-  TP['Qt'] = p => { screen(p); p.rect(7, 0, 3, 13, IN); p.rect(8, 1, 1, 12, WN); p.rect(6, 0, 5, 2, IN); p.px(8, 0, AM); };   // a torch post in the screen (its flame is drawn alive over it: data.js)
+  for (let m = 0; m < 16; m++) { TP['Qw' + m] = p => wall(p, m, false); TP['Qt' + m] = p => wall(p, m, true); }
+  /* THE BOARDWALK: planks laid across the way, a rope rail down each side, a lamp post every few steps */
+  const qPlankV = p => { base(p, WN); for (let y = 0; y < 16; y += 4) p.rect(0, y, 16, 1, IN); p.rect(3, 1, 1, 2, AM); p.rect(11, 9, 1, 2, AM); p.px(7, 6, AM); };
+  const rail = (p, side, lamp) => {                                                                     // side: n s w e
+    const h = side === 'n' || side === 's', at = side === 'n' || side === 'w' ? 1 : 13;
+    if (h) { p.rect(0, at, 16, 2, IN); p.rect(0, at, 16, 1, BT); [0, 8].forEach(x => { p.rect(x + 3, at - 1, 2, 4, IN); p.px(x + 3, at - 1, AM); }); }
+    else { p.rect(at, 0, 2, 16, IN); p.rect(at, 0, 1, 16, BT); [0, 8].forEach(y => { p.rect(at - 1, y + 3, 4, 2, IN); p.px(at - 1, y + 3, AM); }); }
+    if (lamp) { const x = h ? 7 : at - 1, y = h ? at - 1 : 6; p.rect(x, y, 4, 5, IN); p.rect(x + 1, y + 1, 2, 3, AM); p.px(x + 1, y + 1, BT); p.px(x + 2, y + 2, RB); }
+  };
+  [['Qe', qPlank, 'n', 's'], ['Qy', qPlankV, 'w', 'e']].forEach(([id, plank, a, b]) => {
+    TP[id] = plank; [[1, a], [2, b]].forEach(([k, side]) => { TP[id + k] = p => { plank(p); rail(p, side, false); }; TP[id + k + 'l'] = p => { plank(p); rail(p, side, true); }; });
+  });
+  /* WHAT STANDS ROUND IT */
+  TP['Qc'] = p => { qFloor(p); p.rect(4, 0, 8, 15, IN); p.rect(5, 1, 6, 13, WN); p.rect(5, 1, 1, 13, AM);                // a carved post: a face cut in dark wood
+    p.rect(5, 1, 6, 1, BT); p.rect(6, 4, 1, 2, BT); p.rect(9, 4, 1, 2, BT); p.rect(7, 7, 2, 2, IN); p.rect(6, 10, 4, 1, BT); p.rect(6, 12, 4, 1, IN); p.rect(3, 14, 10, 2, IN); p.rect(4, 14, 8, 1, LV); };
+  TP['Qo'] = p => { qFloor(p); p.rect(7, 9, 2, 6, IN); p.rect(5, 14, 6, 2, IN); p.rect(2, 5, 12, 5, IN); p.rect(3, 6, 10, 3, LV); p.rect(3, 6, 10, 1, CR); p.rect(4, 5, 8, 1, WN); p.rect(6, 3, 4, 2, RB); p.rect(7, 2, 2, 2, AM); };   // a fire bowl on a stand (its flame is drawn alive over it: data.js)
+  TP['Qn'] = p => { grass(p);                                                                           // a red ti plant, the planting round a Fijian meeting place: a fan of long leaves
+    [[8, 14, 0, -1, 9], [8, 14, -1, -1, 6], [8, 14, 1, -1, 6], [7, 13, -1, 0, 4], [9, 13, 1, 0, 4]].forEach(([x, y, dx, dy, n], k) => { for (let i = 0; i < n; i++) { const X = x + dx * i, Y = y + dy * i - (dy ? 0 : Math.floor(i / 2)); p.px(X, Y, k % 2 ? RB : IN); p.px(X + (dx ? 0 : 1), Y, RB); } });
+    p.px(8, 15, IN); p.px(7, 15, IN); p.px(8, 5, AM); p.px(3, 9, AM); p.px(13, 9, AM); };
   /* the fire pit, 3 tiles by 3: a ring of stones, logs laid in a star, and the fire */
   const pit = (p, part) => {
     qFloor(p); const ox = (part % 3) * 16, oy = Math.floor(part / 3) * 16, px = (x, y, c) => { const a = x - ox, b = y - oy; if (a >= 0 && b >= 0 && a < 16 && b < 16) p.px(a, b, c); };

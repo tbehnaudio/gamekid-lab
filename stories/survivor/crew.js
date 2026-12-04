@@ -68,7 +68,7 @@
   const holdOf = state => !state.holds ? null : PRESETS[state.holds]
     ? { type: state.holds, kind: state.preset || OWN, name: (state.name || '').trim().slice(0, NAME_MAX), text: (state.text || '').trim().slice(0, TEXT_MAX) }
     : { type: state.holds, text: state.holds === 'note' ? (state.text || '').trim() : '' };
-  const OPEN = { includes: t => typeof t === 'string' && (t.length === 1 ? 'sgpeqyG'.includes(t) : t === 'Qd' || t === 'Qe') };   // clear ground, and the Tribal set's floor and boardwalk
+  const OPEN = { includes: t => typeof t === 'string' && (t.length === 1 ? 'sgpeqyG'.includes(t) : t === 'Qd' || t === 'Qe' || t === 'Qy') };   // clear ground, and the Tribal set's floor and boardwalk
 
   /* ---------------- one map: the whole set (the hand-drawn camp rooms were taken out, 2026-12-02) ---------------- */
   const mode = 'island';

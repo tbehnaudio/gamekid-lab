@@ -30,7 +30,8 @@
   'use strict';
   const G = window.G, SET = G.ISLAND_SET; if (!SET) return;
   const K = 65536, key = (x, y) => x + y * K;
-  const SOLID_Q = ['Qw', 'Qt', 'Qp', 'Qu', 'Qb0', 'Qb1', 'Qb2', 'Qb3', 'Qb4', 'Qb5'].concat([0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => 'Qf' + i), ['u', 'd', 'l', 'r'].map(d => 'Qs' + d), ['u', 'd', 'l', 'r'].map(d => 'Qj' + d));
+  const M16 = Array.from({ length: 16 }, (q, i) => i);
+  const SOLID_Q = M16.map(i => 'Qw' + i).concat(M16.map(i => 'Qt' + i), ['Qc', 'Qo', 'Qn', 'Qp', 'Qu', 'Qb0', 'Qb1', 'Qb2', 'Qb3', 'Qb4', 'Qb5'].concat([0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => 'Qf' + i), ['u', 'd', 'l', 'r'].map(d => 'Qs' + d), ['u', 'd', 'l', 'r'].map(d => 'Qj' + d)));
   SOLID_Q.forEach(t => G.SOLID.add(t));                          // walls, the fire, the stumps, the stand, the benches, the booth. Floor, gates, boardwalk, the host's spot, the step and the booth's stand are open
   const dir4 = (dx, dy) => Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'd' : 'u');
   const FACE = { u: 'up', d: 'down', l: 'left', r: 'right' };
@@ -45,15 +46,30 @@
     const W = (u, v) => ({ x: cx + u * ix + v * sx, y: cy + u * iy + v * sy });
     const tiles = new Map(), put = (u, v, t) => { const p = W(u, v); tiles.set(key(p.x, p.y), t); return p; };
     const R = 10;                                                  // the ring
+    /* THE WALL IS ONE UNBROKEN LINE (Tom, 2026-12-04: "the walls are kind of like gappy ... less jagged toothy"). Every square
+       just outside the floor is wall, corners too, so each piece touches the next along a side; and each piece is drawn joined
+       to its neighbours (story_art.js: Qw and Qt, then which sides join: 1 north, 2 east, 4 south, 8 west). */
+    const inRing = (u, v) => Math.hypot(u, v) < R - 0.5;
+    const wallAt = (u, v) => !inRing(u, v) && [-1, 0, 1].some(a => [-1, 0, 1].some(b => inRing(u + a, v + b)));
     for (let v = -R - 1; v <= R + 1; v++) for (let u = -R - 1; u <= R + 1; u++) {
-      const d = Math.hypot(u, v);
-      if (d >= R - 0.5 && d < R + 0.5) {
-        if (Math.abs(v) <= 1) put(u, v, 'Qg');                   // the two gates: in (toward the sea) and out (at the back)
-        else put(u, v, (Math.round(Math.atan2(v, u) / (Math.PI * 2) * 44) % 4 === 0) ? 'Qt' : 'Qw');   // a torch every few screens
-      } else if (d < R - 0.5) put(u, v, 'Qd');
+      if (inRing(u, v)) { put(u, v, 'Qd'); continue; }
+      if (!wallAt(u, v)) continue;
+      if (Math.abs(v) <= 1) { put(u, v, 'Qg'); continue; }       // the two gates: in (toward the sea) and out (at the back)
+      const p = W(u, v), q = (a, b) => { const n = W(u + a, v + b); return n.x - p.x === 0 && n.y - p.y === -1 ? 1 : n.x - p.x === 1 ? 2 : n.y - p.y === 1 ? 4 : 8; };
+      let m = 0; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { if (wallAt(u + a, v + b)) m |= q(a, b); });
+      put(u, v, ((Math.round(Math.atan2(v, u) / (Math.PI * 2) * 44) % 4 === 0) ? 'Qt' : 'Qw') + m);   // a torch every few screens
     }
-    for (let u = R + 1; u <= R + 30; u++) for (let v = -1; v <= 1; v++) put(-u, v, 'Qe');          // the boardwalk down toward the beach (only where there is land: world.js)
-    for (let u = R + 1; u <= R + 9; u++) put(u, 0, 'Qe');                                              // the way out at the back, to the trail
+    /* THE WAY IN READS AS A PATH (Tom: "wasn't really clear to me the giant wooden path if that's like where they walk"): a
+       boardwalk three planks wide with a rope rail down each side and a lamp post every few steps, from the beach to the gate.
+       Qe runs east-west, Qy north-south; 1 and 2 are the rail's side (north or west, south or east); l is a lamp post. */
+    const along = ix ? 'Qe' : 'Qy';
+    for (let u = R + 1; u <= R + 30; u++) for (let v = -1; v <= 1; v++) { const p = W(-u, v), side = v ? ((ix ? p.y - cy : p.x - cx) < 0 ? '1' : '2') : ''; put(-u, v, along + side + (v && u % 5 === 3 ? 'l' : '')); }   // (only where there is land: world.js)
+    for (let u = R + 1; u <= R + 9; u++) put(u, 0, along);                                              // the way out at the back, to the trail
+    /* WHAT STANDS ROUND IT: two carved posts inside the gate, a fire bowl by the jury and one by the booth, and planting outside
+       the wall: red ti plants and small trees, left open where the paths run. OUR CALL, all of it. */
+    [[-8, -3], [-8, 3]].forEach(([u, v]) => put(u, v, 'Qc'));
+    [[4, -8], [4, 8]].forEach(([u, v]) => put(u, v, 'Qo'));
+    for (let k = 0; k < 28; k++) { const a = k / 28 * Math.PI * 2, r = R + 2 + (k % 3 === 1 ? 1 : 0), u = Math.round(r * Math.cos(a)), v = Math.round(r * Math.sin(a)); if (Math.abs(v) <= 3 || wallAt(u, v) || inRing(u, v)) continue; put(u, v, k % 4 === 2 ? 'Tv' : 'Qn'); }
     /* the fire: 3 by 3, its parts numbered across the map (0 top left ... 8 bottom right) */
     for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) { const p = W(u, v); tiles.set(key(p.x, p.y), 'Qf' + ((p.y - cy + 1) * 3 + (p.x - cx + 1))); }
     const fire = { x: cx, y: cy };
