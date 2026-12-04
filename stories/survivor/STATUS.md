@@ -26,8 +26,9 @@ testing as host and player.
 - **Two Tribal Council sites** on Mana: the west end, and Tribal Council East by the east beach. Move a tribe to either.
 - **Tribes start with:** one line in Rules; tick anything in the catalogue and Begin puts it at every camp.
 - **Stumps match who was sent:** send six and six stumps stand; a second tribe adds its own.
-- **Torches:** the host puts them out by hand (Items, Torch, On the ground, tap a square); players pick one up, light it,
-  put it behind a stump, and carry it home after. A lit one goes out in the backpack.
+- **Torches:** one a player in the whole world. They appear at the set the first time a tribe is sent to Tribal; players
+  (pretend ones too) pick one up, light it, put it behind a stump, and carry it home after. A lit one goes out in the backpack.
+  The host can bring a forgotten one, or put one out by hand.
 - **Camp life:** backpack, hands, mats, fire, food and the belly, fishing, the tribe score for the host.
 
 ## Decided, not built (in rough order of what unlocks what)

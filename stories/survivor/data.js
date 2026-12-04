@@ -1355,6 +1355,15 @@
   const MAGNET = 1.5;                                             // Tom, 2026-12-03: 2 "might be just a little bit too far". 1.5 reaches the tiles touching you, corners too, not two away
   const inReach = (dx, dy) => (dx || dy) && Math.hypot(dx, dy) <= MAGNET;
   let flying = null;                                             // { item, from: [x, y], t0, n } while a thing flies to the hands
+  /* A TORCH IS ITS OWNER'S (Tom, 2026-12-04: "we would make the torches smart items that can't be stolen or given away", and one
+     torch a player). One the host put out is anyone's to take, once; one a player has set down is theirs alone; and nobody
+     picks up a second. true: this one is not yours to take (and it said so). */
+  function notYourTorch(here, item) {
+    if (!/^torch/.test(item)) return false; const f = F(), g = ground().find(o => same(o, here));
+    if (g && g.by && g.by !== 'HOST' && g.by !== meName()) { G.toast('THAT IS ' + String(g.by).toUpperCase() + '\'S TORCH.'); return true; }
+    if ((f.torch || 0) + (f.torch_l || 0) > 0 || /^torch/.test(f.hand || '')) { G.toast('YOU HAVE YOUR TORCH.'); return true; }
+    return false;
+  }
   function grabNear() {
     const f = F(), P = G.player, d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[P.dir];
     if (f.hand) return false;
@@ -1367,6 +1376,7 @@
     if (!best) return false;
     if (!holdable(best.item)) { const o = G.OBJECTS[G.mapId + ':' + best.x + ',' + best.y]; if (o) G.runScript(o); return true; }
     const here = ISLAND.where(G.mapId, best.x, best.y);
+    if (notYourTorch(here, best.item)) return true;
     liftAt(here); groundTake(here);
     flying = { item: best.item, from: [best.x, best.y], t0: G.tick, n: 9 };
     G.runScript(async () => { G.audio.sfx('move'); await G.wait(9); flying = null; toHand(best.item); });
@@ -1410,6 +1420,7 @@
     if (!holdable(l.item)) { const o = G.OBJECTS[G.mapId + ':' + q.x + ',' + q.y]; if (o) G.runScript(o); return true; }   // an idol, a note: into the pack, as before
     if (f.hand && !stow(true)) { G.toast('HANDS FULL. {A2} DROPS IT.'); return true; }
     const here = ISLAND.where(G.mapId, q.x, q.y);
+    if (notYourTorch(here, l.item)) return true;
     liftAt(here); groundTake(here);
     toHand(l.item); return true;
   }
