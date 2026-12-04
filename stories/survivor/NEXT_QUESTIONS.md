@@ -105,6 +105,7 @@ Each question has Claude's recommendation, so "yes" or "go with yours" is a full
 20. **The island clock.** Two day-and-night cycles each real day. How much of each cycle is night?
     *Recommendation: 8 hours of day and 4 of night in each 12-hour cycle, so night is a third of the time.*
     **Tom (4 Dec), on how sleep fits:** "We should be able to shorten the day and night cycle no matter what. And the sleep would just proportionately change your cap." So the cycle length is a setting, and the sleep cap is not a fixed 10 hours: it follows however much night there is. **The rule, as Claude put it back; Tom: "Yeah, that's about what I mean."** Sleep pays whenever it is night and you are logged off in your bed. The night itself is the cap; the fixed 10-hour sleep cap goes away. The chair already works this way for day. Shortening, lengthening or flipping the cycle by hand breaks nothing. ("About": check the detail with Tom when it is built.) **Default split, Tom: "Sure, let's go seven and five."** Each 12-hour cycle starts as 7 hours of day and 5 of night (10 hours of night a real day, so sleep tops out where it does today). The host can change it.
+    **Tom, right after (4 Dec): a game day is still a real day.** "We probably still want to use the real world days as the day, and just consider one day having multiple day and night cycles in the game." So Day 1, Day 2 and the schedule count real days; the day-and-night cycles are light and dark inside a day, not new days.
 
 ---
 
