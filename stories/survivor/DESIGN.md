@@ -2939,3 +2939,8 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - **A snuffed torch stays standing on the set as a record** ("maybe it should just stand there snuffed as a record"), in a row behind the host, named when tapped ("that would be funny"). The show does keep snuffed torches at Tribal.
   - **"Once lit, a torch stays lit until it is snuffed", even in the backpack** ("I confirm that." "The flame represents your life."). *(Claude's flag after the research: the show does not do this. There the flame is lit at Tribal and out at camp. Back to Tom: his version, or the show's.)*
   - THOUGHTS, not decisions: books as items with the journal as one kind of book; caps in the world for other things.
+- 2026-12-04: **Torches like the show: BUILT (Tom, after the research: "Do it like the show").**
+  - **Lit at Tribal, out at camp:** unchanged, since that is what the show does. The always-lit idea is dropped.
+  - **A torch stands behind each stump** when a tribe is first sent (the host's line on the show: "Behind each of you is a torch"). Still one a player in the whole world.
+  - **The snuffed torch stays at Tribal:** the voted-out player walks out without it, and it stands by the wall on the host's side of the ring as a record. Press {A} at it and it says whose it was. It no longer counts as a torch and cannot be picked up. Back a step takes it down and gives it back.
+  - NOT BUILT: the owned rule beyond the torch (canteen, buff and journal do not exist yet), and a quitter's torch going unsnuffed.
