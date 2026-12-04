@@ -387,7 +387,35 @@
     const n = Math.max(1, there.size); crew.tribalSeats = crew.tribalSeats || []; crew.tribalSeats[i] = n; save();
     G.tribalSeats(i, n); if (HG && HG.tribalSeats) HG.tribalSeats(i, n); made.clear(); cache.clear();
     if (chan) chan.postMessage({ t: 'seats', seats: crew.tribalSeats });
+    torchesFor(S, people.filter(p => there.has(p.who)));
   }
+  /* ONE TORCH A PLAYER, IN THE WHOLE WORLD (Tom, 2026-12-04: "I want the torches should to work just like stumps. But the torches
+     are items"; "Can there be some sort of overall rule ... that there can only be one torch per player? So ... once the torches
+     spawn in, they would never spawn in again. Because there's already torches"; "the torch would exist in the world, is what
+     I'm saying. So the torches just wouldn't be able to come into the world"). When a tribe is sent to Tribal, at whichever
+     site, a torch is put out there for each player on the way who has none, but never more than the world has room for: every
+     torch that exists is counted (on the ground anywhere, hidden in something, in a hand, in a backpack, behind a stump), and
+     once there is one for every player in the game no more can appear. So it happens once, and a torch left at camp is still
+     the player's to go and fetch. The host can still put one out by hand (Items). */
+  const hasTorch = p => !!p.torch || (p.has || []).some(x => /^torch/.test(x));
+  const torchesInWorld = () => (crew.ground || []).filter(g => /^torch/.test(g.item)).length + crew.things.filter(c => c.holds && /^torch/.test(c.holds.type || '')).length + people.filter(p => p.cast && hasTorch(p)).length;
+  const torchSpots = S => { const out = []; for (let r = 2; r < 9; r++) for (let y = S.gateIn.y - r; y <= S.gateIn.y + r; y++) for (let x = S.gateIn.x - r; x <= S.gateIn.x + r; x++) { if (Math.max(Math.abs(x - S.gateIn.x), Math.abs(y - S.gateIn.y)) !== r || !S.inside(x, y) || S.at(x, y) !== 'Qd' || (Math.abs(x - S.gateIn.x) + Math.abs(y - S.gateIn.y)) % 2 || Math.abs(S.gateIn.x === S.c.x ? x - S.c.x : y - S.c.y) < 2) continue; out.push({ x, y }); } return out; };   // open floor inside the gate, every other square, clear of the path up the middle
+  /* THE HOST BRINGS A FORGOTTEN TORCH (Tom, 2026-12-03: "You can forget your torch"; 2026-12-04: "the host would be able to use his
+     powers to grab their torch and send it to tribal"). Every torch a player at this Tribal has left lying somewhere else is
+     moved to just inside the way in. */
+  const forgotten = () => { const S = TSET(); if (!S || !gath || !gath.set) return []; const names = new Set(gath.list.map(o => o.p.who)); return (crew.ground || []).filter(g => /^torch/.test(g.item) && names.has(g.by) && !(G.TRIBAL_SETS || []).some(q => q.near(g.x, g.y, q.R + 36))); };
+  function bringTorches() {
+    const S = TSET(), list = forgotten(), spots = torchSpots(S).filter(q => !(crew.ground || []).some(g => g.map === 'world' && g.x === q.x && g.y === q.y)); let n = 0;
+    list.forEach(g => { const q = spots.shift(); if (!q) return; g.map = 'world'; g.x = q.x; g.y = q.y; n++; });
+    if (n) save(); say(n ? n + (n === 1 ? ' torch is' : ' torches are') + ' at the set now.' : 'No torch to bring.'); renderPanel();
+  }
+  function torchesFor(S, ps) {
+    const room = crew.season.cast.filter(c => !c.out).length - torchesInWorld(), due = ps.filter(p => p.cast && !hasTorch(p)).slice(0, Math.max(0, room)); if (!due.length) return 0;
+    const spots = torchSpots(S).filter(q => !(crew.ground || []).some(g => g.map === 'world' && g.x === q.x && g.y === q.y)); let n = 0;
+    due.forEach(() => { const q = spots[n]; if (!q) return; (crew.ground = crew.ground || []).push({ map: 'world', x: q.x, y: q.y, item: 'torch', by: 'HOST', crew: true }); n++; });
+    if (n) { save(); say(n + (n === 1 ? ' torch is' : ' torches are') + ' out at the set.'); } return n;
+  }
+
   const atSet = dest => {
     if (!G || !G.TRIBAL_SET || !dest || !dest.at) return false;
     if (dest.name === PLACES[1][1]) { tsetNow = G.TRIBAL_SET; return true; }
@@ -1229,7 +1257,7 @@
     const quickSay = list => { const g = make('div', 'seg'); list.forEach(t => { const b = make('button', '', esc(t)); b.type = 'button'; b.addEventListener('click', () => say1(t)); g.appendChild(b); }); c3.appendChild(g); };
     const go = step => { run().wait = null; fire(step); };
     if (!S || !S.begun) c3.appendChild(make('p', 'hint', 'Begin a season first.'));
-    else if (K && !open(evStage)) c3.appendChild(make('p', 'hint', esc(cond.why || 'Do the step before first.')));
+    else if (K && !open(evStage)) { c3.appendChild(make('p', 'hint', esc(cond.why || 'Do the step before first.'))); if (K === 'tribal' && forgotten().length) big('🔥 Bring their torches (' + forgotten().length + ')', '', bringTorches, 'evtorches'); }
     else if (!K) c3.appendChild(make('p', 'hint', 'Pick an event, then a stage. Nothing runs by itself: you run it.'));
     else if (evStage === 'in') {
       status();
@@ -2479,7 +2507,7 @@
     return n;
   }
   function begin() {
-    const S = crew.season; S.begun = true; S.begunAt = Date.now(); admin = false; crew.palms = {}; crew.rocks = {};   // a new season: every palm is whole again, every rock unturned
+    const S = crew.season; S.begun = true; S.begunAt = Date.now(); admin = false; crew.palms = {}; crew.rocks = {}; S.cast.forEach(c => { delete c.out; });   // a new season: nobody is voted out   // a new season: every palm is whole again, every rock unturned
     document.body.classList.remove('menu'); tab = 'live'; if (!S.cast.some(c => c.id === S.me)) S.me = S.cast[0].id;
     if (!crew.schedule && SCH) { if (!setup) setup = Object.assign({}, SCH.DEFAULTS, { start: today() }); crew.schedule = SCH.build(Object.assign(setup, SEA.forSchedule(S.rules), { players: S.cast.length })); }
     /* on a phone the panel drops out of the way: the map is the news */
