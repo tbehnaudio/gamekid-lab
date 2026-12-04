@@ -1031,12 +1031,13 @@
   }
   function voteList() {                                          // who has voted, and a button for each who has not: tap them in any order
     const box = make('div', ''), g = gath; box.appendChild(make('div', 's', tc.at ? tc.at + ' is at the voting booth.' : 'Tap a player to send them to the booth.'));
-    const list = make('div', 'list'); list.style.marginTop = '8px';
+    const list = make('div', 'list vote'); list.style.marginTop = '8px';   // small faces, so the names have room on a phone (Tom saw MAYA cut to "M")
     g.list.forEach(o => {
-      const v = tc.votes.find(q => q.by === o.p.who), row = make('div', 'item'); row.appendChild(face(o.p)); row.appendChild(make('div', 'grow', '<div class="t">' + esc(o.p.who) + '</div>'));
-      if (v) row.appendChild(make('span', 'tag found', 'Voted'));
-      else if (tc.at === o.p.who) row.appendChild(make('span', 'tag wait', 'At the booth'));
-      else { const b = make('button', 'btn small', 'Send'); b.type = 'button'; b.disabled = !!tc.at; b.className = 'btn small send' + (tc.at ? ' quiet' : ''); b.addEventListener('click', () => sendToBooth(o)); row.appendChild(b); }
+      const v = tc.votes.find(q => q.by === o.p.who), row = make('div', 'item'), col = make('div', 'grow'); row.appendChild(face(o.p));
+      col.appendChild(make('div', 't', esc(o.p.who))); row.appendChild(col);                     // the name on its own line, the button under it: names fit on a phone
+      if (v) col.appendChild(make('span', 'tag found', 'Voted'));
+      else if (tc.at === o.p.who) col.appendChild(make('span', 'tag wait', 'At the booth'));
+      else { const b = make('button', 'btn small', 'Send'); b.type = 'button'; b.disabled = !!tc.at; b.className = 'btn small send' + (tc.at ? ' quiet' : ''); b.addEventListener('click', e => { e.stopPropagation(); sendToBooth(o); }); col.appendChild(b); if (!tc.at) { row.style.cursor = 'pointer'; row.addEventListener('click', () => sendToBooth(o)); } }   // the whole row taps too
       list.appendChild(row);
     });
     box.appendChild(list);
