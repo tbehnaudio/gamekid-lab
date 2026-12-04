@@ -260,10 +260,11 @@
     }, 150);
   }
   function hush() { if (HG && HG.input) ['left', 'right', 'up', 'down', 'run', 'a', 'b', 'boot'].forEach(k => HG.input.release('map:' + k)); }
-  function roamDrop(x, y) {
+  function roamDrop(x, y, face) {
     bootBody(() => {
       if (!bodyFree()) return say('The game is busy. Answer it first.');
-      HG.ISLAND.go({ x, y }, 'YOU ARE IN THE GAME'); const at = bodyAt(); if (!at) return;
+      HG.ISLAND.go({ x, y }, 'YOU ARE IN THE GAME'); if (face && HG.player) HG.player.dir = face; const at = bodyAt(); if (!at) return;
+      dropHost();                                                // his body is the host now: no stand-in beside it
       const first = !roamer; if (!roamer) roamer = { who: 'HOST (you)', host: true, roam: true, style: G.STYLES.host, map: 'world', x: at.x, y: at.y, dir: 'down', seen: true, hold: true, trail: [], has: [] };
       roamer.x = at.x; roamer.y = at.y; roamer.trail = []; if (!people.includes(roamer)) people.push(roamer); snap(roamer); roamTo = null; lastCast = ''; if (first) follow = roamer.who;   // he starts in the middle of the map: one finger moves him, two fingers zoom
       if (at.x !== x || at.y !== y) say('He cannot stand there. Tap open ground.'); else say(first ? 'You are in the game. Players can see you.' : 'Placed.'); renderChips();
@@ -1591,7 +1592,11 @@
   function stepDown() {                                          // the host's body, on the Player side
     $('main').classList.add('hostseat');
     bootBody(() => {
-      if (!roamer) { const c = spotOf(W / 2, H / 2), at = c && nearest(c.x, c.y, walkable, 200); if (at) roamDrop(at.x, at.y); }
+      /* ONE HOST (Tom, 2026-12-03: "There's two of me still"): if a stand-in has been standing for him (he was on the Host side when
+         The opening put him in front of everyone), his body steps in right there and the stand-in goes. */
+      const st = people.find(p => p.host && !p.roam && p.map === 'world');
+      if (st) roamDrop(st.x, st.y, st.dir);
+      else if (!roamer) { const c = spotOf(W / 2, H / 2), at = c && nearest(c.x, c.y, walkable, 200); if (at) roamDrop(at.x, at.y); }
       $('main').classList.add('bodyready'); const f = $('#hostgame'); if (f && $('main').getAttribute('data-show') !== 'crew') try { f.contentWindow.focus(); } catch (e) { /* fine */ }
     });
   }
