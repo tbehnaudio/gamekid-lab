@@ -27,7 +27,7 @@
     you:  { id: 'you',  cloth: C.SK, hair: C.WN, legs: C.IN, addons: [['buff', C.RB]] },
     host: { id: 'host', cloth: C.IN, hair: C.IN, legs: C.IN, trim: C.PW, addons: ['zorro'] },   // black hair under a black hat, a grey belt (Tom, 2026-12-03)   // the host is ZORRO (Tom, 2026-12-03): see the add-on below
     crew: { id: 'crew', cloth: C.AY, hair: C.IN, legs: C.IN },
-    pilot: { id: 'pilot', skin: C.WN, cloth: C.WN, hair: C.IN, legs: C.SA }      // the boat's driver: always in the boat, at the motor; "a generic island worker. Maybe with their shirts off" (Tom, 2026-12-03)
+    pilot: { id: 'pilot', skin: C.WN, cloth: C.WN, hair: C.IN, legs: C.TL }      // the boat's driver: always in the boat, at the motor; "a generic island worker. Maybe with their shirts off" (Tom, 2026-12-03)
   };
 
   /* ---------------- tiles ---------------- */
@@ -89,6 +89,12 @@
      long as its seats: the pilot at the stern by the motor, then a seat a person, close together. The pilot is always in it,
      waiting at the shore too. */
   const boatPics = {}, SEAT = 8;
+  /* ISLAND SHORTS (Tom, 2026-12-03: "can the little boat drivers have a little island colored shorts"): teal, with a pink and a yellow
+     flower in the print. Sitting in the boat only the top of them shows, over the side. */
+  function islandShorts(x, px, py) {
+    const P = G.PAL, d = (a, b, w, h, c) => { x.fillStyle = P[c]; x.fillRect(px + a, py + b, w, h); };
+    d(5, 10, 6, 2, C.TL); d(6, 10, 1, 1, C.RO); d(9, 11, 1, 1, C.BT);
+  }
   G.longboatPic = function (styles, seats, dir, col) {
     const n = Math.max(1, seats || 1, styles.length), key = styles.map(s => s.id).join(',') + '|' + n + '|' + dir + '|' + col;
     if (boatPics[key]) return boatPics[key];
@@ -100,7 +106,7 @@
     const bowX = W - 1;
     r(4, 9, W - 10, 1, C.CR); r(4, 10, W - 9, 2, C.IN);                               // the far gunwale and the dark inside of the boat
     r(5, 10, W - 12, 1, C.WN);                                                          // the bench seats, in wood
-    x.drawImage(G.sprite(G.STYLES.pilot, 'right', 0), 0, 0);                            // the pilot at the stern, by the motor
+    x.drawImage(G.sprite(G.STYLES.pilot, 'right', 0), 0, 0); islandShorts(x, 0, 0);    // the pilot at the stern, by the motor
     styles.forEach((s, k) => { x.drawImage(G.sprite(s, 'right', 0), 1 + SEAT * (k + 1), 0); });   // the tribe, stern to bow
     for (let row = 0; row < 8; row++) {                                                 // the near side of the hull, row by row
       const y = 12 + row, xl = 3 + Math.max(0, row - 5), xr = bowX - Math.max(0, row * 2 - 3) - (row === 0 ? 0 : 1);
@@ -157,9 +163,11 @@
         if (!far) { r(x0 + 1, 59, w - 2, 1, C.BT); r(x0 + 2, 60, w - 4, 1, C.CR); }                         // the beach: sand, then the white wash at the water
         (palms || []).forEach(([o, ht, lean]) => palm(x0 + o, 59, ht, lean));
       };
-      island(4 - k * 4, 34, 6, 2, C.LV); island(44 - k * 5, 22, 4, 5, C.PW);                                   // far off, pale in the haze
-      island(64 - k * 8, 30, 9, 1, null, [[3, 5, -1], [26, 4, 1]]);                                               // a nearer one
-      island(98 - k * 14, 60, 17, 4, null, [[3, 6, -1], [7, 7, -2], [11, 5, -1], [47, 6, 1], [52, 7, 2], [56, 5, 1]]);   // the island they are heading for
+      /* MORE AIR, MORE PARALLAX (Tom, 2026-12-03: "a little more air between the islands to show more parallax"): open water between
+         them, and each nearer one slides by faster than the one behind it. */
+      island(-4 - k * 3, 30, 6, 2, C.LV); island(48 - k * 7, 20, 4, 5, C.PW);                                   // far off, pale in the haze
+      island(84 - k * 15, 28, 9, 1, null, [[3, 5, -1], [24, 4, 1]]);                                              // a nearer one
+      island(136 - k * 34, 60, 17, 4, null, [[3, 6, -1], [7, 7, -2], [11, 5, -1], [47, 6, 1], [52, 7, 2], [56, 5, 1]]);   // the island they are heading for
       r(0, 61, 160, 83, C.SA); r(0, 61, 160, 1, C.TL);                                                                      // the sea and the horizon
       for (let i = 0; i < 40; i++) { const row = 64 + (i * 37) % 78, sp = 0.5 + (row - 61) / 40, xx = (((i * 53) - f * sp) % 170 + 170) % 170 - 5; r(xx, row, 3 + (i % 3), 1, row > 100 ? C.CR : C.TL); }   // the water sliding by, faster close up
       boats.forEach((b, i) => { const pic = G.longboatPic(b.styles, b.styles.length, 'right', b.col), y = 63 + i * 23, bx = -pic.width + k * (160 + pic.width + 40) - i * 22, bob = (f >> 3) + i & 1;   /* one behind another, a little apart */
@@ -192,7 +200,7 @@
     r(mid - 3, BOW + L + 3, 6, 5, C.IN); r(mid - 2, BOW + L + 4, 2, 1, C.PW);                                         // the outboard
     const seats = styles.map((st, k) => ({ st, x: k % 2 ? mid - 3 : mid - 13, yu: BOW + Math.floor(k / 2) * ROW - 6 }));
     seats.push({ st: G.STYLES.pilot, x: mid - 8, yu: BOW + rows * ROW - 5 });                                         // the pilot, at the motor
-    seats.map(q => Object.assign(q, { y: down ? H - q.yu - 12 : q.yu })).sort((a, b) => a.y - b.y).forEach(q => x.drawImage(G.sprite(q.st, down ? 'down' : 'up', 0), 0, 0, 16, 12, q.x, q.y, 16, 12));   // from the waist up
+    seats.map(q => Object.assign(q, { y: down ? H - q.yu - 12 : q.yu })).sort((a, b) => a.y - b.y).forEach(q => { x.drawImage(G.sprite(q.st, down ? 'down' : 'up', 0), 0, 0, 16, 12, q.x, q.y, 16, 12); if (q.st === G.STYLES.pilot) islandShorts(x, q.x, q.y); });   // from the waist up
     return cv;
   }
   /* ONE GAME (Tom, 2026-12-02): "one server one map one host ... The host is the main player ... The castaways view the game and
