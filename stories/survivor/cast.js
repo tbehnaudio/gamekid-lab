@@ -141,6 +141,7 @@
         if (d.face) G.player.dir = d.face;
       } else if (d.cmd === 'say') await G.say(d.text, { name: 'THE HOST' });
       else if (d.cmd === 'cut') { cut = { title: d.title, sub: d.sub || '', t: 0 }; await G.wait(210); cut = null; }
+      else if (d.cmd === 'snuff') { if (G.tribalSnuff) G.tribalSnuff(d.stage); if (d.stage === 'out') await G.wait(30); }   // voted out at Tribal: up with your torch, then it is snuffed (data.js)
       else if (d.cmd === 'booth') await booth(d);
       else if (d.cmd === 'vote') { shown = { title: d.title, name: d.name, ink: d.ink || null }; await G.wait(190); shown = null; }
     }

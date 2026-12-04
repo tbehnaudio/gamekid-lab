@@ -421,7 +421,8 @@
       if (d.crew) crew = d.crew;                                   // the host's emptied set comes with the order
       if (G.autosave) G.autosave(); setTimeout(() => location.reload(), 60);
     }
-    else if (d.t === 'tribal' && G.TRIBAL_SET && !G.HOSTMODE) G.TRIBAL_SET.setShut(!!d.shut);   // Tribal is on: the set's gates are shut until the host sends everyone home
+    else if (d.t === 'tribal' && G.TRIBAL_SET && !G.HOSTMODE) G.TRIBAL_SET.setShut(!!d.shut);
+    else if (d.t === 'snuff') puff = { x: d.x, y: d.y, t: 0 };     // a torch snuffed at Tribal: smoke where it went out   // Tribal is on: the set's gates are shut until the host sends everyone home
     else if (G.HOSTMODE) { /* the rest are orders for a castaway */ }
     else if (d.t === 'goto' && ISLAND.go) ISLAND.go(d.to);
     else if (d.t === 'join') { joining = { me: d.me || null }; joinId = d.me ? d.me.id : null; }     // the host began a season, or the player picked who to be: step in as them (done when the game is free)       // the host moves the player: to camp, or out to the big island
@@ -1139,6 +1140,15 @@
     P.dir = seat.face; lastSent = ''; G.autosave();
     if (G.castSit) G.castSit();                                    // held in place until the host lets you go
   }
+  /* THE SNUFF (Tom, 2026-12-03: "The host triggers the snuffing: the voted-out player gets up, brings their torch over and it is
+     snuffed, with no control of their own"). The host's page walks them; here only the torch: out of its holder and into their hands,
+     then out. A snuffed torch stays at Tribal. */
+  G.tribalSnuff = function (stage) {
+    const f = F();
+    if (stage === 'take') { if (f.torchSet) { f.hand = f.torchSet.lit ? 'torch_l' : 'torch'; f.torchSet = null; } f.seat = null; }
+    else { f.hand = null; f.torchSet = null; f.seat = null; G.audio.sfx('hurt'); }
+    lastSent = ''; G.autosave();
+  };
   G.tribalLetGo = function () {                                    // the host has let you go (cast.js): your seat is free, your torch is in your hands again
     const f = F(); if (!f.seat && !f.torchSet) return;
     const t = f.torchSet; f.seat = null; f.torchSet = null;
@@ -1155,6 +1165,7 @@
     return SAY[t] ? () => say(SAY[t]) : null;
   }
   /* flames: on the torches round the wall, and in the holder behind every stump someone sits on (their torch, lit) */
+  let puff = null;
   G.overlays.push(function tribalFlames() {
     if (!ts() || G.state.scene !== 'world' || !G.map || !G.map.world || !G.at) return;
     const w = G.map.world, P = G.player, mx = w.x0 + P.tx, my = w.y0 + P.ty; if (!ts().near(mx, my, ts().R + 12)) return;
@@ -1162,6 +1173,8 @@
       G.rect(sx + n[0] - 1, sy + n[1] - 2 - ((k + x) % 2), 3, 3, C.RB); G.rect(sx + n[0], sy + n[1] - 3 - ((k + y) % 2), 1, 3, C.AM); G.rect(sx + n[0], sy + n[1] - 1, 1, 1, C.BT); };
     for (let y = my - 6; y <= my + 6; y++) for (let x = mx - 6; x <= mx + 6; x++) if (ts().at(x, y) === 'Qt') flame(x, y, [8, 1]);
     const HOLD = { left: [14, 0], right: [2, 0], up: [8, 12], down: [8, 0] };
+    if (puff && ++puff.t < 70) { const a = G.at(puff.x - w.x0, puff.y - w.y0), k2 = puff.t; for (let i = 0; i < 4; i++) { const r = 2 + Math.floor((k2 + i * 9) / 14), yy = a.y + 4 - Math.floor((k2 + i * 9) / 3), xx = a.x + 8 + Math.round(Math.sin((k2 + i * 20) / 9) * 3); if (yy > a.y - 22) G.rect(xx - r, yy - r, r * 2, r * 2, i % 2 ? C.LV : C.CR); } }   // the smoke of a snuffed torch
+    else if (puff) puff = null;
     ts().seats.forEach(s => {
       const mine = f.torchSet && f.torchSet.x === s.x && f.torchSet.y === s.y;
       const sat = mine ? f.torchSet.lit : G.npcs.some(n => n.cast && n.map === G.mapId && w.x0 + n.tx === s.x && w.y0 + n.ty === s.y);

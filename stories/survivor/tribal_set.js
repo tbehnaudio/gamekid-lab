@@ -63,7 +63,7 @@
     });
     const host = W(-5, 0), podium = W(-4, 0), urn = W(-4, 1), snuff = W(-3, -2);
     tiles.set(key(host.x, host.y), 'Qh'); tiles.set(key(podium.x, podium.y), 'Qp'); tiles.set(key(urn.x, urn.y), 'Qu'); tiles.set(key(snuff.x, snuff.y), 'Qx');
-    host.face = FACE[dir4(ix, iy)];
+    host.face = FACE[dir4(ix, iy)]; snuff.face = FACE[dir4(host.x - snuff.x, host.y - snuff.y)];   // the voted-out player faces the host
     /* the jury: two benches on one side, facing across to the fire */
     const jury = [], jf = dir4(sx, sy);
     for (let u = -5; u <= 1; u++) { const p = put(u, -7, 'Qj' + jf); jury.push({ x: p.x, y: p.y, face: FACE[jf] }); }
@@ -73,14 +73,14 @@
     const stand = put(-3, 6, 'Qv'); put(-3, 5, 'Qk');
     stand.face = FACE[dir4(sx, sy)];
     /* where a boat party walks up to: on the boardwalk, just outside the gate. Each then walks in on their own. */
-    const arrive = W(-R - 3, 0), gateIn = W(-R, 0), gateOut = W(R, 0);
+    const arrive = W(-R - 3, 0), gateIn = W(-R, 0), gateOut = W(R, 0), outEnd = W(R + 8, 0);   // outEnd: the far end of the way out, where a voted-out player walks off the set
     /* every open tile beside the fire, nearest the gate first: where a torch is dipped */
     const dipAt = []; for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) { if (Math.max(Math.abs(u), Math.abs(v)) !== 2 || (Math.abs(u) === 2 && Math.abs(v) === 2)) continue; const p = W(u, v); if (tiles.get(key(p.x, p.y)) === 'Qd') dipAt.push(Object.assign(p, { face: FACE[dir4(cx - p.x, cy - p.y)], u })); }
     dipAt.sort((a, b) => a.u - b.u);
     const seatAt = new Map(seats.map(s => [key(s.x, s.y), s]));
     let shut = false;
     const S = {
-      name: boundName, c: fire, R, fire, seats, jury, host, podium, urn, snuff, booth: { stand }, arrive, gateIn, gateOut, dipAt,
+      name: boundName, c: fire, R, fire, seats, jury, host, podium, urn, snuff, booth: { stand }, arrive, gateIn, gateOut, outEnd, dipAt,
       at: (x, y) => tiles.get(key(x, y)) || null,
       seatAt: (x, y) => seatAt.get(key(x, y)) || null,
       inside: (x, y) => Math.hypot(x - cx, y - cy) < R - 0.5,
