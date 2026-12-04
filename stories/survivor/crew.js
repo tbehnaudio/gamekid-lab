@@ -1364,7 +1364,7 @@
   /* ONE ICON A THING (Tom, 2026-12-03: "Can we try to use the icons that are the same whenever we can?"): the same picture wherever the thing shows */
   const IC = { opening: '🎬', mail: '🌴✉', challenge: '🏆', tribal: '🔥', camp: '🏕️', move: '⛵', items: '🛒', message: '💬', call: '📞', conf: '🎤', say: '📣', swap: '🔀', merge: '🤝' };
   const EVLIST = [['opening', IC.opening, 'The opening'], ['challenge', IC.challenge, 'Challenge'], ['tribal', IC.tribal, 'Tribal Council'], ['mail', IC.mail, 'Tree mail'], ['swap', IC.swap, 'Swap'], ['merge', IC.merge, 'Merge']];
-  const EVSTAGES = { opening: [['do', 'Play the opening']], challenge: [['result', 'Who won']],   /* slimmed (Tom, 2026-12-03: the Play buttons "don't mean anything"; getting there and home is Move's job, "we can add functionality as we need"): only the outcome is left */ tribal: [['talk', 'Talk'], ['vote', 'Vote'], ['read', 'Read the votes'], ['home', 'Send home']], mail: [['do', 'Tree mail']], swap: [['do', 'Swap the tribes']], merge: [['do', 'Merge']] };
+  const EVSTAGES = { opening: [['do', 'Play the opening']], challenge: [['setup', 'Set up'], ['result', 'Who won']],   /* slimmed (Tom, 2026-12-03: the Play buttons "don't mean anything"; getting there and home is Move's job, "we can add functionality as we need"): only the outcome is left */ tribal: [['talk', 'Talk'], ['vote', 'Vote'], ['read', 'Read the votes'], ['home', 'Send home']], mail: [['do', 'Tree mail']], swap: [['do', 'Swap the tribes']], merge: [['do', 'Merge']] };
   const evState = {};                                            // what happened in an event this time round (who won)
   /* WHICH CHALLENGE AREA (Tom, 2026-12-03: "Aren't there multiple challenge areas? ... how do you change like where which one") */
   let evArea = null;
@@ -1374,16 +1374,43 @@
     const a = K === 'challenge' && evArea ? arenas().find(q => q.b.name === evArea) : null;
     const g = makeTrip(who, a ? { name: a.name, at: a.at, area: a.b.name } : placeDest(K === 'tribal' ? 1 : 0), snapMove, null, { event: K }); if (g) renderPanel();
   }
+  /* THE CHALLENGE EVENT PICKS IT ALL (Tom, 2026-12-04: "take all the games out ... select the prize" in the event, "versus
+     baking it into the schedule"; the three picks, in order: the game; reward, immunity or both; the prizes. "The only things
+     that really would need to be in there are reward items and also the advantages that are in the game that are legal to
+     give": no furniture, containers or structures). Three boxes for the prizes (Tom: "two boxes that prizes are sorted into",
+     and, after the research showed a feast fits neither, "Yeah, let's add that"):
+       Handed over   put out at the challenge, by the winners, when the host gives the prizes
+       At camp       put out at the winners' camp, to be there when they get home
+       A trip away   nothing is put anywhere: the winners go, and come back with nothing (the show's rule on food rewards)
+     Each prize starts in the box the show would use (SET_RESEARCH.md, 24) and the host can move it. es: game, kind
+     ('reward' | 'immunity' | 'both'), prizes [{ id, box }], given (what was put out, so Back a step can take it back). */
+  const BOXES = [['hand', 'Handed over'], ['camp', 'At camp'], ['trip', 'A trip away']];
+  const TRIPS = [['trip:feast', 'Feast'], ['trip:picnic', 'Picnic'], ['trip:night', 'Night away']];
+  const prizeCats = () => { const R = crew.season.rules || {}; return CATS.map(([cat, items]) => [cat, items.filter(([id]) => id !== 'torch' && (cat !== 'Advantages' || (id === 'idol' ? R.idols !== false : R.advantages !== false)))]).filter(c => c[1].length).concat([['Trips', TRIPS]]); };   // a torch is its owner's, never a prize; an idol or advantage only if the season has them
+  const prizeName = id => (TRIPS.find(q => q[0] === id) || HOLDS.find(q => q[0] === id) || [0, id])[1];
+  const prizeBox = id => /^trip:/.test(id) ? 'trip' : (catOf(id)[0] === 'Food' || catOf(id)[0] === 'Food, ready to eat' || catOf(id)[0] === 'Materials') ? 'camp' : 'hand';   // food and materials wait at camp; gear, comforts and advantages are handed over
+  function givePrizes(es) {                                       // put the prizes out: by the winners at the challenge, and at their camp
+    const S = crew.season, ti = S.tribes.findIndex(t => t.name === es.won), tr = S.tribes[ti]; if (!tr) return;
+    const put = [], free = (x, y) => walkable(x, y) && !(crew.ground || []).some(g => g.map === 'world' && g.x === x && g.y === y) && !people.some(p => p.seen && !p.away && p.x === x && p.y === y);
+    const win = people.filter(p => p.cast && p.cast.tribe === ti && p.seen && !p.away && !onLeave(p)), cx = win.length ? Math.round(win.reduce((a, p) => a + p.x, 0) / win.length) : null, cy = win.length ? Math.round(win.reduce((a, p) => a + p.y, 0) / win.length) : null;
+    crew.ground = crew.ground || [];
+    (es.prizes || []).filter(q => q.box === 'hand').forEach(q => { if (cx == null) return; const at = nearest(cx, cy, free, 9); if (!at) return; const g = { map: 'world', x: at.x, y: at.y, item: q.id, by: 'HOST', crew: true }; crew.ground.push(g); put.push(g); });
+    const camp = (es.prizes || []).filter(q => q.box === 'camp'), size = S.cast.filter(c => c.tribe === ti).length, spots = campSpots(tr.camp, size + 2 + camp.length + 12).slice(size + 2).filter(q => free(q.x, q.y));
+    camp.forEach((q, k) => { const at = spots[k]; if (!at) return; const g = { map: 'world', x: at.x, y: at.y, item: q.id, by: 'HOST', crew: true }; crew.ground.push(g); put.push(g); });
+    es.given = put.map(g => ({ x: g.x, y: g.y, item: g.item })); if (!es.given.length) es.given = [{ none: true }];
+    const trip = (es.prizes || []).filter(q => q.box === 'trip').map(q => prizeName(q.id));
+    save(); say(tr.name + ': ' + (put.length ? put.length + (put.length === 1 ? ' prize is' : ' prizes are') + ' out' : 'nothing to put out') + (trip.length ? '. ' + trip.join(', ') + ': send them with Move' : '') + '.');
+  }
   /* when an event's steps can be used at all: Tribal once a tribe sits there on its marks; a challenge's Who won once someone
      is at a challenge place. The rest are a single press, open any time. */
   function stepCond(K) {
-    if (K === 'tribal') { const ok = !!(gath && gath.phase === 'locked' && gath.trip && trips.includes(gath.trip) && gath.trip.event === 'tribal'); const no = gath && gath.set ? gath.list.filter(o => o.noTorch).length : 0; return { ok, why: ok ? '' : no ? no + (no === 1 ? ' player has' : ' players have') + ' no torch. Put torches out near the set: Items, Torch, On the ground, then tap the squares.' : 'Send a tribe to Tribal Council with Move, in Tribes. The steps open once they sit on their marks.' }; }
-    if (K === 'challenge') { const ok = trips.some(g => g.phase === 'there' && !g.home && (g.name === PLACES[0][1] || arenas().some(a => a.name === g.name))); return { ok, why: ok ? '' : 'Send them to a challenge with Move, in Tribes. Who won opens once they are there.' }; }
+    if (K === 'tribal') { const ok = !!(gath && gath.phase === 'locked' && gath.trip && trips.includes(gath.trip) && gath.trip.event === 'tribal'); const no = gath && gath.set ? gath.list.filter(o => o.noTorch).length : 0; return { ok, why: ok ? '' : no ? no + (no === 1 ? ' player has' : ' players have') + ' no torch.' : 'Nobody is at Tribal yet.' }; }
+    if (K === 'challenge') { const ok = trips.some(g => g.phase === 'there' && !g.home && (g.name === PLACES[0][1] || arenas().some(a => a.name === g.name))); return { ok, why: ok ? '' : 'Nobody is at a challenge yet.' }; }
     return { ok: true, why: '' };
   }
   function stepBack(K, k) {                                      // undo the last step done (Tom: "you would be able to go back")
     const es = evState[K] || {}, done = es.done || {}; delete done[k];
-    if (K === 'challenge' && k === 'result') es.won = null;
+    if (K === 'challenge' && k === 'result') { es.won = null; if (es.given) { const put = es.given; crew.ground = (crew.ground || []).filter(g => !put.some(q => q.x === g.x && q.y === g.y && q.item === g.item && g.by === 'HOST')); es.given = null; } }   // the prizes that were put out and still lie there are taken back
     if (K === 'tribal' && k === 'read' && tc && tc.order && tc.order.out) { const c = crew.season.cast.find(q => q.name === tc.order.out); if (c) c.out = false; tc.read = 0; tc.readIdx = []; run().wait = null; snuffUndo(); }
     if (K === 'tribal' && k === 'vote' && tc) { if (tc.order && tc.order.out && (snuff || snuffGone)) { const c = crew.season.cast.find(q => q.name === tc.order.out); if (c) c.out = false; snuffUndo(); }   // part way through the torch, or walked out and waiting to be booted: they come back too
       tc.order = null; tc.read = 0; tc.readIdx = []; run().wait = null; }
@@ -1406,8 +1433,8 @@
     /* the trail does not reset while they are still on the set (Tom, 2026-12-04: after Let them roam "the tribal council event has reset" with everyone still there) */
     const stillAtSet = K === 'tribal' && people.some(p => p.cast && !p.away && !onLeave(p) && (G.TRIBAL_SETS || []).some(q => q.inside(p.x, p.y)));
     const done = es.done = es.done || {}, cond0 = stepCond(K), allDone = ST.length && ST.every(([k]) => done[k]), cond = allDone && !cond0.ok && stillAtSet ? { ok: true, why: '' } : cond0;
-    if (allDone && !cond.ok) { Object.keys(done).forEach(k => delete done[k]); if (K === 'challenge') es.won = null; }   // the trail resets once it is over and they have gone
-    const open = k => { const i = ST.findIndex(q => q[0] === k); return cond.ok && ST.slice(0, i).every(([q]) => done[q]); };
+    if (allDone && !cond.ok) { Object.keys(done).forEach(k => delete done[k]); if (K === 'challenge') { es.won = null; es.game = null; es.kind = null; es.prizes = []; es.given = null; es.sel = null; es.add = false; es.pick = false; } }   // the trail resets once it is over and they have gone
+    const open = k => { const i = ST.findIndex(q => q[0] === k); return (cond.ok || (K === 'challenge' && k === 'setup')) && ST.slice(0, i).every(([q]) => done[q]); };   // a challenge can be set up before anyone is sent to it
     if (K && (!open(evStage) || (done[evStage] && ST.some(([q]) => !done[q] && open(q))))) { const nx = ST.find(([q]) => !done[q] && open(q)); evStage = nx ? nx[0] : (ST.slice().reverse().find(([q]) => done[q]) || ST[0])[0]; }
     ST.forEach(([k, n], i) => { const ok = open(k), b = make('button', 'c3b stb' + (k === evStage ? ' on' : '') + (ok ? '' : ' lock') + (done[k] ? ' done' : ''), '<span class="sn">' + (done[k] ? '\u2713' : i + 1) + '</span>' + esc(n)); b.type = 'button'; b.disabled = !ok; b.setAttribute('data-stage', k); b.addEventListener('click', () => { evStage = k; renderPanel(); }); c2.appendChild(b); });
     if (K && !cond.ok && cond.why) c2.appendChild(make('p', 'hint', esc(cond.why)));
@@ -1438,10 +1465,38 @@
     } else if (evStage === 'play') {
       status(); c3.appendChild(make('p', 'hint', 'No game yet.'));
       quickSay(['Survivors ready?', 'Go!', 'We have a winner!']); sayLine();
+    } else if (evStage === 'setup') {
+      es.kind = es.kind || 'both'; es.prizes = es.prizes || [];
+      const chip = (label, on, fn, attr, val) => { const b = make('button', 'pick' + (on ? ' on' : ''), label); b.type = 'button'; if (attr) b.setAttribute(attr, val); b.addEventListener('click', fn); return b; };
+      /* 1. the game */
+      { const f = make('div', 'field', '<span>Game</span>'), g = GMS && es.game ? GMS.game(es.game) : null, row = make('div', 'chips');
+        row.appendChild(chip(g ? esc(g.name) : 'Pick', !!g, () => { es.pick = !es.pick; es.add = false; renderPanel(); }, 'id', 'evgame')); f.appendChild(row);
+        if (es.pick && GMS) { const kinds = [['', 'All']].concat([...new Set(GMS.GAMES.map(q => q.kind))].map(k => [k, k])), fl = segOf(kinds, () => es.gk || '', v => { es.gk = v; }); fl.classList.add('filter'); fl.id = 'evgamekinds'; f.appendChild(fl);
+          const list = make('div', 'chips'); list.id = 'evgames'; GMS.GAMES.filter(q => !es.gk || q.kind === es.gk).forEach(q => list.appendChild(chip(esc(q.name), es.game === q.id, () => { es.game = es.game === q.id ? null : q.id; es.pick = false; renderPanel(); }, 'data-game', q.id))); f.appendChild(list); }
+        c3.appendChild(f); }
+      /* 2. what it is for */
+      { const f = make('div', 'field', '<span>For</span>'), sg = segOf([['reward', 'Reward'], ['immunity', 'Immunity'], ['both', 'Both']], () => es.kind, v => { es.kind = v; }); sg.id = 'evkind'; f.appendChild(sg); c3.appendChild(f); }
+      /* 3. the prizes, in their boxes */
+      if (es.kind !== 'immunity') {
+        BOXES.forEach(([bx, name]) => { const f = make('div', 'field pbox', '<span>' + esc(name) + '</span>'), row = make('div', 'chips'); f.setAttribute('data-box', bx);
+          es.prizes.filter(q => q.box === bx).forEach(q => { row.appendChild(chip(esc(prizeName(q.id)), es.sel === q.id, () => { es.sel = es.sel === q.id ? null : q.id; renderPanel(); }, 'data-prize', q.id));
+            if (es.sel === q.id) { const mv = make('div', 'seg moveto'); BOXES.forEach(([b2, n2]) => { if (b2 === bx || (b2 === 'trip') !== /^trip:/.test(q.id)) return; const m = make('button', '', '→ ' + esc(n2)); m.type = 'button'; m.setAttribute('data-move', b2); m.addEventListener('click', () => { q.box = b2; es.sel = null; renderPanel(); }); mv.appendChild(m); });
+              const rm = make('button', '', '× Take off'); rm.type = 'button'; rm.setAttribute('data-off', q.id); rm.addEventListener('click', () => { es.prizes = es.prizes.filter(o => o !== q); es.sel = null; renderPanel(); }); mv.appendChild(rm); row.appendChild(mv); } });
+          if (!row.children.length) row.appendChild(make('span', 'tag', 'Nothing'));
+          f.appendChild(row); c3.appendChild(f); });
+        const ab = make('button', 'btn small' + (es.add ? '' : ' quiet'), es.add ? 'Done' : 'Add a prize'); ab.type = 'button'; ab.id = 'evaddprize'; ab.addEventListener('click', () => { es.add = !es.add; es.pick = false; es.sel = null; renderPanel(); }); c3.appendChild(ab);
+        if (es.add) { const cats = prizeCats(), fl = segOf([['', 'All']].concat(cats.map(c => [c[0], c[0]])), () => es.pc || '', v => { es.pc = v; }); fl.classList.add('filter'); fl.id = 'evprizecats'; c3.appendChild(fl);
+          const grid = make('div', 'chips'); grid.id = 'evprizegrid'; cats.forEach(([cat, items]) => { if (es.pc && es.pc !== cat) return; items.forEach(([id, name]) => { const have = es.prizes.some(q => q.id === id); grid.appendChild(chip(esc(name), have, () => { if (have) es.prizes = es.prizes.filter(q => q.id !== id); else es.prizes.push({ id, box: prizeBox(id) }); renderPanel(); }, 'data-addprize', id)); }); }); c3.appendChild(grid); }
+      }
+      big('Ready ›', '', () => { done.setup = true; es.pick = es.add = false; es.sel = null; renderPanel(); }, 'evready');
     } else if (evStage === 'result') {
-      c3.appendChild(make('p', 'hint', 'Who won?'));
-      const g = make('div', 'seg'); S.tribes.forEach((t, i) => { const b = make('button', es.won === t.name ? 'on' : '', esc(t.name)); b.type = 'button'; b.setAttribute('data-won', i); b.addEventListener('click', () => { es.won = t.name; done.result = true; quiet(); hostCmd({ cmd: 'cut', title: t.name.toUpperCase() + ' WINS', sub: 'THE CHALLENGE' }); renderPanel(); }); g.appendChild(b); }); c3.appendChild(g);
-      if (es.won) c3.appendChild(make('p', '', '<b>' + esc(es.won) + '</b> won.'));
+      const KW = { reward: 'REWARD', immunity: 'IMMUNITY', both: 'REWARD AND IMMUNITY' }[es.kind || 'both'], gm = GMS && es.game ? GMS.game(es.game) : null;
+      if (gm) c3.appendChild(make('p', 'hint', esc(gm.name)));
+      const g = make('div', 'seg'); g.id = 'evwon'; S.tribes.forEach((t, i) => { const b = make('button', es.won === t.name ? 'on' : '', esc(t.name)); b.type = 'button'; b.setAttribute('data-won', i); b.disabled = !!es.given; b.addEventListener('click', () => { es.won = t.name; quiet(); hostCmd({ cmd: 'cut', title: t.name.toUpperCase() + ' WINS', sub: KW }); renderPanel(); }); g.appendChild(b); }); c3.appendChild(g);
+      const pz = es.kind === 'immunity' ? [] : (es.prizes || []);
+      if (es.won) stat('<b>' + esc(es.won) + '</b> ' + (es.kind === 'reward' ? 'wins reward.' : es.kind === 'immunity' ? 'wins immunity.' : 'wins reward and immunity.'), 'wonstat');
+      if (es.won && !es.given) big(pz.length ? 'Give the prizes' : 'Done', '', () => { givePrizes(Object.assign(es, { prizes: pz })); done.result = true; renderPanel(); }, 'evgive');
+      else if (es.given) { const n = es.given.filter(q => !q.none).length, tr = pz.filter(q => q.box === 'trip').map(q => prizeName(q.id)); stat((n ? n + (n === 1 ? ' prize is' : ' prizes are') + ' out.' : '') + (tr.length ? ' Trip: ' + esc(tr.join(', ')) + '.' : '') || 'Done.', 'givenstat'); }
     } else if (evStage === 'talk') {
       /* VOICE ONLY (Tom, 2026-12-04: the Talk step "doesn't need something for typing ... it should all just be voice"). The call
          button is a placeholder until Discord is connected. And NO DEAD STOPS ("why do I have to hit the button twice to get
