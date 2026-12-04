@@ -373,8 +373,15 @@
      dark for a moment ("the boat takes you to...") and are set down a few steps from their marks. */
   const PLACES = [['MANA OVAL', 'Challenge area', 'THE CHALLENGE'], ['MANA TRIBAL', 'Tribal Council', 'TRIBAL COUNCIL']];
   /* THE TRIBAL COUNCIL SET (tribal_set.js, in the game): a place people walk round, dip their torches and sit down by themselves */
-  const TSET = () => (G && G.TRIBAL_SET) || null;
-  const atSet = dest => { const S = TSET(); return !!(S && dest && dest.at && (dest.name === PLACES[1][1] || S.near(dest.at.x, dest.at.y, S.R + 30))); };
+  /* TWO TRIBAL SITES (Tom, 2026-12-04: "flavor for the host to be able to decide which one he wants to use"): the set in use is
+     the one the host last sent people to; the west one until then. */
+  let tsetNow = null;
+  const TSET = () => tsetNow || (G && G.TRIBAL_SET) || null;
+  const atSet = dest => {
+    if (!G || !G.TRIBAL_SET || !dest || !dest.at) return false;
+    if (dest.name === PLACES[1][1]) { tsetNow = G.TRIBAL_SET; return true; }
+    const S = (G.TRIBAL_SETS || []).find(q => q.near(dest.at.x, dest.at.y, q.R + 30)); if (S) tsetNow = S; return !!S;
+  };
   /* ON LEAVE (Tom, 2026-12-02): the host takes a player out for a while for a real-life reason (his examples: sick, a death).
      Host only. A player on leave does not count toward a head count, is not brought to gatherings, so cannot vote or be voted
      out, and will not count in the tribe's food average. It is NOT the challenge sit-out, which is one challenge only. */
@@ -439,8 +446,9 @@
        near:  the shore nearest that area's middle
        serves: the places it is the landing for (any place not named goes to the nearest landing) */
   const LANDINGS = [
-    { id: 'mana-challenge', name: 'Challenge Pier', pier: 1, serves: ['MANA: CHALLENGE BEACH', 'MANA: CHALLENGE PAD A', 'MANA: CHALLENGE PAD B', 'MANA: CHALLENGE PAD C', 'MANA: THE OVAL', 'MANA: CHALLENGE FIELD', 'MANA: CROSS HILL', 'MANA: HELIPAD', 'MANA: CHALLENGE PIER'] },
+    { id: 'mana-challenge', name: 'Challenge Pier', pier: 1, serves: ['MANA: CHALLENGE BEACH', 'MANA: CHALLENGE PAD A', 'MANA: CHALLENGE PAD C', 'MANA: THE OVAL', 'MANA: CHALLENGE FIELD', 'MANA: CROSS HILL', 'MANA: HELIPAD', 'MANA: CHALLENGE PIER'] },
     { id: 'mana-tribal', name: 'Tribal Council beach', near: 'MANA: TRIBAL COUNCIL', serves: ['MANA: TRIBAL COUNCIL'] },
+    { id: 'mana-tribal-east', name: 'Tribal Council East beach', near: 'MANA: TRIBAL COUNCIL EAST', serves: ['MANA: TRIBAL COUNCIL EAST'] },
     { id: 'mana-north', name: 'North Pier', pier: 0, serves: ['MANA: NORTH PIER', 'MANA: NORTH POINT SET'] },
     { id: 'mana-village', name: 'Village cove', beach: 'MANA: THE VILLAGE', serves: ['MANA: THE VILLAGE'] },
     { id: 'mana-northbeach', name: 'North Beach', beach: 'MANA: NORTH BEACH SET', serves: ['MANA: NORTH BEACH SET', 'MANA: THE SANCTUARY', 'MANA: MOUNTAIN VIEW'] },
@@ -1060,7 +1068,7 @@
     if (o.p.real) { hostCmd({ cmd: 'walk', path, face }); hostCmd({ cmd: 'booth', by: o.p.who, names: others }); }
     else {
       o.p.route = routeFrom(m.x, m.y, path);
-      o.p.then = () => setTimeout(() => { if (!tc) return; const k = Math.random(), pick = (k < 0.72 ? tc.hot[0] : k < 0.94 ? tc.hot[1] : others[Math.floor(Math.random() * others.length)]); castVote(o.p.who, pick === o.p.who ? tc.hot.find(n => n !== o.p.who) || others[0] : pick, null); o.p.route = routeFrom(g.booth.x, g.booth.y, back); o.p.then = () => { o.p.dir = faceBack; }; }, 1300);
+      o.p.then = () => { o.p.dir = face; snap(o.p); /* at the booth they face the parchment (Tom, 2026-12-04: "they don't face the right way they need to face the paper when they're voting") */ setTimeout(() => { if (!tc) return; const k = Math.random(), pick = (k < 0.72 ? tc.hot[0] : k < 0.94 ? tc.hot[1] : others[Math.floor(Math.random() * others.length)]); castVote(o.p.who, pick === o.p.who ? tc.hot.find(n => n !== o.p.who) || others[0] : pick, null); o.p.route = routeFrom(g.booth.x, g.booth.y, back); o.p.then = () => { o.p.dir = faceBack; }; }, 1300); };
     }
     renderPanel();
   }

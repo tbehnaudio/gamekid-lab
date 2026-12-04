@@ -1113,7 +1113,10 @@
      the host's to bring (he puts it in your backpack). "You can forget your torch."
        {A} at the fire with your torch in your hands: it is lit.     {A} at a free stump with it lit: you sit, it stands behind you,
        and you are held there (cast.js) until the host sends you to vote or sends you home. Let go, it is back in your hands. */
-  const ts = () => G.TRIBAL_SET || null;                          // tribal_set.js loads after this file
+  const ts = () => {                                             // the Tribal set you are at: the nearer of the two (tribal_set.js loads after this file)
+    if (!G.tribalSetNear) return G.TRIBAL_SET || null;
+    const w = G.map && G.map.world, P = G.player; return (w && P) ? G.tribalSetNear(w.x0 + P.tx, w.y0 + P.ty) : G.TRIBAL_SET || null;
+  };
   const seatTaken = (x, y) => G.npcs.some(n => n.map === G.mapId && !n.hidden && n.tx === x && n.ty === y);
   function tribalFire() {
     const f = F();

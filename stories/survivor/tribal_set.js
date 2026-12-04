@@ -1,4 +1,9 @@
-/* tribal_set.js - STORY (Survivor). THE TRIBAL COUNCIL SET, at Mana's real Tribal site (the west end).
+/* tribal_set.js - STORY (Survivor). THE TRIBAL COUNCIL SET, at Mana's two real Tribal sites: the west end, and the south-east end.
+
+   TWO SITES (Tom, 2026-12-04, on a map showing the Tribal pin at the south-east end: "I want it added there because the
+   evidence supports that there's basically two locations. So that's flavor for the host to be able to decide which one he
+   wants to use"). The same set is built twice. G.TRIBAL_SETS is both; G.TRIBAL_SET is the west one (the usual);
+   G.tribalSetNear(x, y) is whichever is nearer. The gates of both shut together.
 
    Tom, 2026-12-03: "I want the tribal council area next. I want it to be bound but open for the players. And they choose to
    sit. Immersive. Cooperative." Then: "a cooperative little area where everyone has to sit down on their own, just like real
@@ -30,8 +35,9 @@
   const dir4 = (dx, dy) => Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'd' : 'u');
   const FACE = { u: 'up', d: 'down', l: 'left', r: 'right' };
 
-  function build(boundName, landingName) {
-    const zone = (SET.bounds || []).find(z => z.name === boundName), boat = (SET.boat || []).find(b => b.name === landingName);
+  let shut = false;                                              // one switch: the gates of every Tribal set
+  function build(boundName, landing) {                           // landing: a boat landing's name, or which way the sea is ({ dx, dy })
+    const zone = (SET.bounds || []).find(z => z.name === boundName), boat = typeof landing === 'string' ? (SET.boat || []).find(b => b.name === landing) : landing;
     if (!zone || !boat) return null;
     const xs = zone.line.map(q => q[0]), ys = zone.line.map(q => q[1]), cx = Math.round((Math.min(...xs) + Math.max(...xs)) / 2), cy = Math.round((Math.min(...ys) + Math.max(...ys)) / 2);   // the middle of its outline
     /* in: from the gate toward the middle (away from the sea). side: across. Square to the map, so every tile stays crisp. */
@@ -78,7 +84,6 @@
     const dipAt = []; for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) { if (Math.max(Math.abs(u), Math.abs(v)) !== 2 || (Math.abs(u) === 2 && Math.abs(v) === 2)) continue; const p = W(u, v); if (tiles.get(key(p.x, p.y)) === 'Qd') dipAt.push(Object.assign(p, { face: FACE[dir4(cx - p.x, cy - p.y)], u })); }
     dipAt.sort((a, b) => a.u - b.u);
     const seatAt = new Map(seats.map(s => [key(s.x, s.y), s]));
-    let shut = false;
     const S = {
       name: boundName, c: fire, R, fire, seats, jury, host, podium, urn, snuff, booth: { stand }, arrive, gateIn, gateOut, outEnd, dipAt,
       at: (x, y) => tiles.get(key(x, y)) || null,
@@ -92,5 +97,8 @@
     };
     return S;
   }
-  G.TRIBAL_SET = build('MANA: TRIBAL COUNCIL', 'MANA TRIBAL');
+  const SETS = [build('MANA: TRIBAL COUNCIL', 'MANA TRIBAL'), build('MANA: TRIBAL COUNCIL EAST', { dx: 1, dy: 0 })].filter(Boolean);   // east: the sea is to the east (the pad by the east beach)
+  G.TRIBAL_SETS = SETS; G.TRIBAL_SET = SETS[0] || null;
+  G.tribalSetNear = (x, y) => SETS.slice().sort((a, b) => Math.hypot(a.c.x - x, a.c.y - y) - Math.hypot(b.c.x - x, b.c.y - y))[0] || null;
+  G.tribalTileAt = (x, y) => { for (let i = 0; i < SETS.length; i++) { const t = SETS[i].at(x, y); if (t) return t; } return null; };
 })();
