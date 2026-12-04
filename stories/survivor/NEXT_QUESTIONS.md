@@ -113,6 +113,8 @@ Each question has Claude's recommendation, so "yes" or "go with yours" is a full
 
 ## Part B. The prompt, for when the answers are in
 
+**Superseded on 4 December 2026 by `NEXT_BUILD.md`, which has all twenty answers worked in. Use that one.**
+
 You are continuing SURVIVE in `tbehnaudio/gamekid-lab`. Tom has answered the twenty questions in Part A. His answers are written under each question, or given in the chat.
 
 **Before anything**
