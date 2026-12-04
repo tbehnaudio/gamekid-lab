@@ -119,7 +119,7 @@
     held = true;
     for (;;) {
       const d = await next();
-      if (d.cmd === 'free') break;
+      if (d.cmd === 'free') { if (G.tribalLetGo) G.tribalLetGo(); break; }   // let go: off your seat at Tribal, your torch back in your hands (data.js)
       if (d.cmd === 'boat') {                      // between islands
         if (d.fast) { if (G.ISLAND.put) G.ISLAND.put(d.to); G.player.dir = 'up'; continue; }   // a SNAP (the host's fast way, for testing or to save time): no boat, no dark, just there
         /* THE BOAT RIDE (Tom, 2026-12-02: the boat overhaul, "real boat ride"). You see yourself in the boat: it pulls away from
@@ -203,6 +203,12 @@
       if (cut.t > 20 && cut.t < 190) { G.rect(0, 58, 160, 28, C.IN); G.textCenter(cut.title, 62, C.BT, 1); if (cut.sub) G.textCenter(cut.sub, 74, C.CR, 1); }
     }
   });
+  /* SEATED AT TRIBAL (data.js): you sat down yourself; now the host has you, as if he had walked you there. Nothing moves you until
+     he sends you to the booth (a walk and the booth) or lets you go. The script that sat you down may still be finishing: wait for it. */
+  G.castSit = function () {
+    let n = 0; const go = () => { if (held || ++n > 200) return; if (!G.runScript(async () => { todo.length = 0; await hold(); })) setTimeout(go, 30); };
+    go();
+  };
   G.castHeld = () => held;                         // for tests
   G.castRide = () => ride;
 })();

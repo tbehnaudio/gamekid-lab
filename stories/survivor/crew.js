@@ -194,6 +194,7 @@
     const jump = !p.seen || p.map !== m.map, crossed = p.seen && (p.map === 'world') !== (m.map === 'world');
     if (crossed) p.trail = [];
     p.map = m.map; p.x = m.x; p.y = m.y; p.dir = m.dir || 'down'; p.pace = m.pace || 2; p.pack = m.pack !== false; p.packAt = m.packAt || null; p.matAt = m.matAt || null; p.ground = Array.isArray(m.ground) ? m.ground : []; p.belly = m.belly; p.fed = m.fed; const had = (p.has || []).join('|'); p.has = m.has || [];
+    p.seat = m.seat || null; p.torch = m.torch || null;           // sat down at Tribal, and where their torch is (data.js)
     p.seen = true; if (jump) snap(p);
     if (!old) heard = Date.now();
     if (moved || old || had !== p.has.join('|')) renderPanel();
@@ -205,7 +206,7 @@
       if (d.t === 'pos' && d.who === 'HOST') hearHost(d);
       else if (d.t === 'pos') hear(d);
       else if (d.t === 'alive') { lastAlive[d.who] = Date.now(); }
-      else if (d.t === 'voted') { if (tc && tc.at === d.by) { castVote(d.by, d.for, d.ink); hostCmd({ cmd: 'walk', path: tc.back, face: 'up' }); } }   // the player on this device has written a name in the booth
+      else if (d.t === 'voted') { if (tc && tc.at === d.by) { const f = tc.backFace || 'up'; castVote(d.by, d.for, d.ink); hostCmd({ cmd: 'walk', path: tc.back, face: f }); } }   // the player on this device has written a name in the booth
       else if (d.t === 'crew') { crew = keepMine((d.crew && Array.isArray(d.crew.things)) ? d.crew : read()); if (!((tab === 'cast' || tab === 'roster') && admin)) renderPanel(); renderCard(); }   // the season is the host's: the game never changes it
     };
     setInterval(() => chan.postMessage({ t: 'hello' }), 2000);
@@ -371,6 +372,9 @@
      standing locked while the host speaks, released. Between islands nobody waits for a boat ride: the players go
      dark for a moment ("the boat takes you to...") and are set down a few steps from their marks. */
   const PLACES = [['MANA OVAL', 'Challenge area', 'THE CHALLENGE'], ['MANA TRIBAL', 'Tribal Council', 'TRIBAL COUNCIL']];
+  /* THE TRIBAL COUNCIL SET (tribal_set.js, in the game): a place people walk round, dip their torches and sit down by themselves */
+  const TSET = () => (G && G.TRIBAL_SET) || null;
+  const atSet = dest => { const S = TSET(); return !!(S && dest && dest.at && (dest.name === PLACES[1][1] || S.near(dest.at.x, dest.at.y, S.R + 30))); };
   /* ON LEAVE (Tom, 2026-12-02): the host takes a player out for a while for a real-life reason (his examples: sick, a death).
      Host only. A player on leave does not count toward a head count, is not brought to gatherings, so cannot vote or be voted
      out, and will not count in the tribe's food average. It is NOT the challenge sit-out, which is one challenge only. */
@@ -519,6 +523,7 @@
     let list, L = null, name = home ? 'camp' : dest.name, inland = false;
     if (home) list = who.map(p => ({ p, to: p.home }));
     else {
+      if (atSet(dest)) dest = Object.assign({}, dest, { at: { x: TSET().arrive.x, y: TSET().arrive.y } });   // to the set: up the boardwalk to its gate; each walks in on their own
       L = landingFor(dest); const la = L && landingAt(L);
       if (!la) { say('That place cannot be reached by boat yet. Pick another.'); return null; }
       const far = Math.max(Math.abs(la.x - dest.at.x), Math.abs(la.y - dest.at.y)) > SHORE_FAR;   // the place is up the trail from its landing
@@ -660,6 +665,11 @@
      abreast with a gap between tribes, close enough that a player at the back still sees the host. A tribe that lands there
      later joins on the end. Send home is the trip home. */
   function formGather(g) {
+    const S = TSET();
+    if (g.event === 'tribal' && S && S.near(g.end[0], g.end[1], S.R + 30)) {        // the Tribal Council set: no marks; seats, the host's mat, the booth
+      gath = { trip: g, set: true, place: [null, g.name, g.name.toUpperCase()], phase: 'walking', t: 0, list: [], tribes: [], host: { x: S.host.x, y: S.host.y }, booth: { x: S.booth.stand.x, y: S.booth.stand.y }, who: g.who, snap: g.snap };
+      joinGather(g.list); follow = null; flyTo((S.c.x + 0.5) * T, (S.c.y + 0.5) * T, Math.min(2.2, W / (24 * T))); return;
+    }
     const ts = []; g.list.forEach(o => { const k = o.p.cast ? o.p.cast.tribe : 0; if (!ts.includes(k)) ts.push(k); });
     const rows = Math.max(1, ...ts.map(i => Math.ceil(g.list.filter(o => o.p.cast && o.p.cast.tribe === i).length / 2))), w = ts.length * 3 - 1;
     const at = clearGround(Math.round(g.end[0]), Math.round(g.end[1]), w + 9, rows + 4) || { x: Math.round(g.end[0]) - (w >> 1), y: Math.round(g.end[1]) - 2 };
@@ -667,8 +677,30 @@
     joinGather(g.list);
     follow = null; flyTo((gath.host.x + 0.5) * T, (gath.host.y + 4) * T, Math.min(2.2, W / (15 * T)));
   }
+  /* AT THE SET (Tom, 2026-12-03: "once everyone's in the area, they'll all have an opportunity to run around and look at some stuff
+     and find the fire pit and dip their torch, and then take a seat"). Nobody is put anywhere. The player on this device walks in
+     on their own (let go here); the ones this page plays walk in, dip at the fire and take a free stump. */
+  const seatFree = (s, ga) => !ga.list.some(o => o.mark && o.mark.x === s.x && o.mark.y === s.y) && !people.some(q => q.x === s.x && q.y === s.y && q.cast);
+  function sitDown(p, s) { p.route = null; p.x = s.x; p.y = s.y; p.dir = s.face; p.sat = true; p.trail = []; snap(p); }
+  function joinSet(list) {
+    const ga = gath, S = TSET();
+    list.forEach(o => {
+      if (ga.list.some(e => e.p === o.p)) return;
+      const k = o.p.cast ? o.p.cast.tribe : 0; if (!ga.tribes.includes(k)) ga.tribes.push(k);
+      const e = { p: o.p, mark: null }; ga.list.push(e); o.p.sat = false;
+      if (o.p.real) { hostCmd({ cmd: 'free' }); return; }                          // their own feet from here
+      const seat = S.seats.find(s => seatFree(s, ga)); if (!seat) { o.p.sat = true; return; }   // more people than stumps: they stand
+      e.mark = { x: seat.x, y: seat.y, face: seat.face };
+      if (ga.snap) { sitDown(o.p, seat); return; }
+      const dip = S.dipAt[(ga.list.length - 1) % S.dipAt.length];
+      const toSeat = () => { if (!routeTo(o.p, seat)) sitDown(o.p, seat); else o.p.then = () => sitDown(o.p, seat); };
+      if (routeTo(o.p, dip)) o.p.then = () => { o.p.dir = dip.face; setTimeout(toSeat, 500); }; else toSeat();   // a moment at the fire: the dip
+    });
+    ga.t = 0; if (ga.phase === 'locked') ga.phase = 'walking'; ga.who = ga.trip.who;
+  }
   function joinGather(list) {
     const ga = gath; if (!ga) return;
+    if (ga.set) return joinSet(list);
     list.forEach(o => { const k = o.p.cast ? o.p.cast.tribe : 0; if (!ga.tribes.includes(k)) ga.tribes.push(k); });
     list.forEach(o => {
       const k = ga.tribes.indexOf(o.p.cast ? o.p.cast.tribe : 0), m = ga.list.filter(q => (q.p.cast ? q.p.cast.tribe : 0) === ga.tribes[k]).length;
@@ -682,9 +714,22 @@
     if (ga.phase === 'locked') ga.phase = 'walking'; ga.t = 0; ga.who = ga.trip.who;
   }
   function offGather(p) { if (!gath) return; gath.list = gath.list.filter(o => o.p !== p); if (!gath.list.length) endGather(); }
-  function endGather() { if (!gath) return; const h = people.findIndex(p => p.host && !p.roam); if (h >= 0) people.splice(h, 1); gath = null; tc = null; }
+  function setGates(on) { const S = TSET(); if (!S || S.shut === on) return; S.setShut(on); if (chan) chan.postMessage({ t: 'tribal', shut: on }); }
+  function endGather() { if (!gath) return; if (gath.set) { setGates(false); gath.list.forEach(o => { o.p.sat = false; }); } const h = people.findIndex(p => p.host && !p.roam); if (h >= 0) people.splice(h, 1); gath = null; tc = null; }
   function stepGather() {
     const g = gath; if (!g) return; g.t++;
+    if (g.set) {
+      const S = TSET();
+      g.list.forEach(o => { if (o.p.real) o.mark = o.p.seat ? { x: o.p.seat.x, y: o.p.seat.y, face: (S.seatAt(o.p.seat.x, o.p.seat.y) || {}).face || 'left' } : null; });
+      if (!S.shut && g.list.every(o => S.inside(o.p.x, o.p.y) || o.p.sat)) setGates(true);   // everyone is in: the gates shut behind them (held until the host sends them home)
+      const seated = g.list.every(o => o.p.real ? !!o.p.seat : o.p.sat);
+      if (g.phase === 'walking' && seated && g.list.length) {
+        g.phase = 'locked'; g.t = 0;
+        if (!people.some(p => p.host && !p.roam) && !hostStepIn(g.host, g.host)) { people.push({ who: 'HOST', host: true, style: G.STYLES.host, map: 'world', x: g.host.x, y: g.host.y, dir: S.host.face, seen: true, hold: true, trail: [], has: [] }); snap(people[people.length - 1]); }
+        renderPanel(); say('Everyone is in their seat.');
+      } else if (g.phase === 'locked' && !seated && !tc) { g.phase = 'walking'; renderPanel(); }
+      return;
+    }
     if (g.phase === 'walking' && g.t > (g.snap ? 2 : 30) && g.list.every(o => o.p.real || !o.p.route)) {
       g.phase = 'locked'; g.t = 0;
       if (!people.some(p => p.host && !p.roam) && !hostStepIn(g.host, g.host)) { people.push({ who: 'HOST', host: true, style: G.STYLES.host, map: 'world', x: g.host.x, y: g.host.y, dir: 'down', seen: true, hold: true, trail: [], has: [] }); snap(people[people.length - 1]); }
@@ -954,13 +999,19 @@
   /* the vote: one at a time to the booth, in whatever order the host taps them */
   function sendToBooth(o) {
     const g = gath; if (!tc || tc.at || !g || tc.votes.some(v => v.by === o.p.who)) return;
-    tc.at = o.p.who; const m = o.mark, path = 'd'.repeat(g.aisle - m.y) + 'r'.repeat(g.booth.x - m.x) + 'u'.repeat(g.aisle - g.booth.y);
-    const back = [...path].reverse().map(c => ({ u: 'd', d: 'u', l: 'r', r: 'l' }[c])).join(''), others = g.list.filter(q => q !== o).map(q => q.p.who);
-    tc.back = back;
-    if (o.p.real) { hostCmd({ cmd: 'walk', path, face: 'up' }); hostCmd({ cmd: 'booth', by: o.p.who, names: others }); }
+    if (g.set && !o.mark) return say(o.p.who + ' has not sat down yet.');
+    tc.at = o.p.who; const m = o.mark; let path, back, face = 'up', faceBack = 'up';
+    if (g.set) {                                                   // the set: from their stump, round to the booth's step and up into it, and back again
+      const S = TSET(), st = S.booth.stand; path = stepsToward({ x: m.x, y: m.y }, st); const b0 = stepsToward(st, { x: m.x, y: m.y });
+      let ex = st.x, ey = st.y; for (const c of b0) { if (c === 'u') ey--; else if (c === 'd') ey++; else if (c === 'l') ex--; else ex++; }
+      back = b0 + (m.x > ex ? 'r' : m.x < ex ? 'l' : m.y > ey ? 'd' : 'u'); face = st.face; faceBack = m.face;
+    } else { path = 'd'.repeat(g.aisle - m.y) + 'r'.repeat(g.booth.x - m.x) + 'u'.repeat(g.aisle - g.booth.y); back = [...path].reverse().map(c => ({ u: 'd', d: 'u', l: 'r', r: 'l' }[c])).join(''); }
+    const others = g.list.filter(q => q !== o).map(q => q.p.who);
+    tc.back = back; tc.backFace = faceBack;
+    if (o.p.real) { hostCmd({ cmd: 'walk', path, face }); hostCmd({ cmd: 'booth', by: o.p.who, names: others }); }
     else {
       o.p.route = routeFrom(m.x, m.y, path);
-      o.p.then = () => setTimeout(() => { if (!tc) return; const k = Math.random(), pick = (k < 0.72 ? tc.hot[0] : k < 0.94 ? tc.hot[1] : others[Math.floor(Math.random() * others.length)]); castVote(o.p.who, pick === o.p.who ? tc.hot.find(n => n !== o.p.who) || others[0] : pick, null); o.p.route = routeFrom(g.booth.x, g.booth.y, back); o.p.then = () => { o.p.dir = 'up'; }; }, 1300);
+      o.p.then = () => setTimeout(() => { if (!tc) return; const k = Math.random(), pick = (k < 0.72 ? tc.hot[0] : k < 0.94 ? tc.hot[1] : others[Math.floor(Math.random() * others.length)]); castVote(o.p.who, pick === o.p.who ? tc.hot.find(n => n !== o.p.who) || others[0] : pick, null); o.p.route = routeFrom(g.booth.x, g.booth.y, back); o.p.then = () => { o.p.dir = faceBack; }; }, 1300);
     }
     renderPanel();
   }
@@ -2741,7 +2792,7 @@
   const frame = $('#game');
   let ready = false; try { ready = !!(frame.contentWindow && frame.contentWindow.G && frame.contentDocument.readyState === 'complete' && frame.contentWindow.G.boot); } catch (e) { ready = false; }
   if (ready) start(); else frame.addEventListener('load', start);
-  window.CREWVIEW = { labDbg() { return (labDbg || []).map(l => [l.id, Math.round(l.x), Math.round(l.y), Math.round(l.size), l.at ? l.at.map(v => typeof v === 'number' ? Math.round(v) : v) : null]); }, labUI() { return labelUI; }, labels() { return Object.keys(labA).filter(k => labA[k] > 0); }, skipOpening(home) { if (opening) finishOpening(); if (home) { trips = trips.filter(g => !g.opening); dropHost(); moored = {}; people.forEach(p => { if (!p.cast) return; p.hold = false; p.away = false; p.spot = null; p.x = p.home.x; p.y = p.home.y; p.trail = []; snap(p); }); renderPanel(); } }, opening() { return opening ? { phase: opening.phase, t: opening.t, boats: opening.boats.map(b => ({ at: b.at, dock: b.dock, n: b.list.length, inBoat: b.list.filter(p => p.away).length })), centre: opening.centre, gap: opening.gap } : null; }, boats() { return { docks: docks.length, moored: Object.keys(moored).length, trips: trips.map(g => ({ phase: g.phase, t: g.t, opening: !!g.opening, groups: g.groups.map(q => ({ dock: q.dock || null, away: q.list.filter(o => o.p.away).length, n: q.list.length })) })) }; }, view() { return { x: view.x, y: view.y, s: view.s }; }, route(a, b) { const t0 = performance.now(), r = waterRoute(a, b); return { ms: Math.round(performance.now() - t0), r, dry: r.slice(1, -1).filter(q => !SEA_CH.includes((G.islandChart[Math.floor(q[1] / (G.islandScale.down / G.islandChart.length))] || '')[Math.floor(q[0] / (G.islandScale.across / G.islandChart[0].length))])).length, trip: lastTrip() ? { phase: lastTrip().phase, route: lastTrip().route } : null }; }, followInfo() { const trip = lastTrip(), b = trip && (boatAt(trip, trip.groups[0]) || boatAt(trip)); return trip ? { risk: riskOn(), groups: (trip.groups || []).length, minS, s: view.s, free: boardFree, phase: trip.phase, boat: b, scr: b ? [view.x + b[0] * T * view.s, view.y + b[1] * T * view.s] : null, W, H } : null; }, trips() { return trips.map(g => ({ who: g.who, name: g.name, phase: g.phase, n: g.list.length, groups: g.groups.length, event: g.event, home: g.home })); }, gath() { return gath ? { phase: gath.phase, n: gath.list.length, tribes: gath.tribes.length, marks: gath.list.map(o => [o.p.who, o.mark.x, o.mark.y, o.p.x, o.p.y]) } : null; }, tick(who) { who.forEach(w => typeof w === 'number' ? movePick.add(w) : pickPeople.add(w)); renderPanel(); },  setSeat(v) { seat = v; try { localStorage.setItem('survivor-seat', v); } catch (e) { /* fine */ } if (crew.season.begun) castPeople(); else setupPeople(); show($('main').getAttribute('data-show')); }, get HG() { return HG; }, get roamerAt() { return roamer ? [roamer.x, roamer.y] : null; }, openMove(who) { movePick.clear(); pickPeople.clear(); (who || crew.season.tribes.map((t, i) => i)).forEach(w => typeof w === 'number' ? movePick.add(w) : pickPeople.add(w)); if (admin) openMenu(false); tab = 'cast'; moveSheet = true; setSheet(1); renderPanel(); paintTools(); resize(); }, areas() { return allAreas().map((a, i) => ({ name: a.name, isle: a.isle, kind: a.kind, idx: i })); }, tagAll() { return Object.keys(tagMemo.at).map(k => [k].concat(tagMemo.at[k].map(v => Math.round(v * 10) / 10))); }, tagPlaces() { return Object.keys(tagMemo.at).filter(k => k[0] === 'L' || k[0] === 'I').map(k => [k.slice(1), tagMemo.at[k][0], tagMemo.at[k][1]]); },
+  window.CREWVIEW = { labDbg() { return (labDbg || []).map(l => [l.id, Math.round(l.x), Math.round(l.y), Math.round(l.size), l.at ? l.at.map(v => typeof v === 'number' ? Math.round(v) : v) : null]); }, labUI() { return labelUI; }, labels() { return Object.keys(labA).filter(k => labA[k] > 0); }, skipOpening(home) { if (opening) finishOpening(); if (home) { trips = trips.filter(g => !g.opening); dropHost(); moored = {}; people.forEach(p => { if (!p.cast) return; p.hold = false; p.away = false; p.spot = null; p.x = p.home.x; p.y = p.home.y; p.trail = []; snap(p); }); renderPanel(); } }, opening() { return opening ? { phase: opening.phase, t: opening.t, boats: opening.boats.map(b => ({ at: b.at, dock: b.dock, n: b.list.length, inBoat: b.list.filter(p => p.away).length })), centre: opening.centre, gap: opening.gap } : null; }, boats() { return { docks: docks.length, moored: Object.keys(moored).length, trips: trips.map(g => ({ phase: g.phase, t: g.t, opening: !!g.opening, groups: g.groups.map(q => ({ dock: q.dock || null, away: q.list.filter(o => o.p.away).length, n: q.list.length })) })) }; }, view() { return { x: view.x, y: view.y, s: view.s }; }, route(a, b) { const t0 = performance.now(), r = waterRoute(a, b); return { ms: Math.round(performance.now() - t0), r, dry: r.slice(1, -1).filter(q => !SEA_CH.includes((G.islandChart[Math.floor(q[1] / (G.islandScale.down / G.islandChart.length))] || '')[Math.floor(q[0] / (G.islandScale.across / G.islandChart[0].length))])).length, trip: lastTrip() ? { phase: lastTrip().phase, route: lastTrip().route } : null }; }, followInfo() { const trip = lastTrip(), b = trip && (boatAt(trip, trip.groups[0]) || boatAt(trip)); return trip ? { risk: riskOn(), groups: (trip.groups || []).length, minS, s: view.s, free: boardFree, phase: trip.phase, boat: b, scr: b ? [view.x + b[0] * T * view.s, view.y + b[1] * T * view.s] : null, W, H } : null; }, trips() { return trips.map(g => ({ who: g.who, name: g.name, phase: g.phase, n: g.list.length, groups: g.groups.length, event: g.event, home: g.home })); }, gath() { return gath ? { phase: gath.phase, set: !!gath.set, shut: !!(TSET() && TSET().shut), n: gath.list.length, tribes: gath.tribes.length, marks: gath.list.map(o => [o.p.who, o.mark ? o.mark.x : null, o.mark ? o.mark.y : null, o.p.x, o.p.y, !!o.p.real, !!o.p.sat || !!o.p.seat]) } : null; }, tick(who) { who.forEach(w => typeof w === 'number' ? movePick.add(w) : pickPeople.add(w)); renderPanel(); },  setSeat(v) { seat = v; try { localStorage.setItem('survivor-seat', v); } catch (e) { /* fine */ } if (crew.season.begun) castPeople(); else setupPeople(); show($('main').getAttribute('data-show')); }, get HG() { return HG; }, get roamerAt() { return roamer ? [roamer.x, roamer.y] : null; }, openMove(who) { movePick.clear(); pickPeople.clear(); (who || crew.season.tribes.map((t, i) => i)).forEach(w => typeof w === 'number' ? movePick.add(w) : pickPeople.add(w)); if (admin) openMenu(false); tab = 'cast'; moveSheet = true; setSheet(1); renderPanel(); paintTools(); resize(); }, areas() { return allAreas().map((a, i) => ({ name: a.name, isle: a.isle, kind: a.kind, idx: i })); }, tagAll() { return Object.keys(tagMemo.at).map(k => [k].concat(tagMemo.at[k].map(v => Math.round(v * 10) / 10))); }, tagPlaces() { return Object.keys(tagMemo.at).filter(k => k[0] === 'L' || k[0] === 'I').map(k => [k.slice(1), tagMemo.at[k][0], tagMemo.at[k][1]]); },
     pickLanding(id) { const L = LANDINGS.find(q => q.id === id); pickPlace = { name: L.name, at: landingAt(L), landing: L.id }; renderPanel(); },
     pickArea(n) { const a = allAreas().find(q => q.b.name === n); pickPlace = { name: a.name, at: a.at, area: a.b.name }; renderPanel(); },
     landings() { return LANDINGS.map(L => [L.id, landingAt(L)]); },

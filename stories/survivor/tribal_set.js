@@ -1,0 +1,96 @@
+/* tribal_set.js - STORY (Survivor). THE TRIBAL COUNCIL SET, at Mana's real Tribal site (the west end).
+
+   Tom, 2026-12-03: "I want the tribal council area next. I want it to be bound but open for the players. And they choose to
+   sit. Immersive. Cooperative." Then: "a cooperative little area where everyone has to sit down on their own, just like real
+   life"; "once everyone's in the area, they'll all have an opportunity to run around and look at some stuff and find the fire
+   pit and dip their torch, and then take a seat once they're in their seat. They will be locked in place while the host does
+   the tribal, and then he will use his controls to release each one individually to go vote."
+
+   THE LAYOUT is the average modern Tribal (SET_RESEARCH.md, section 21): copy where things go, not one season's theme
+   (Tom: "rather than copying like a theme more like copy the formatting and the structure of where they put things").
+     - a ring of woven screens (the bound), torches along it; a gate in from the beach and a gate out at the back
+     - a boardwalk from the gate down toward the beach (the real site has one, about 55 m long)
+     - the fire pit in the middle: the torches are dipped here
+     - 20 stumps in two curved rows facing the fire, a torch holder behind each (drawn on the stump's tile)
+     - across the fire from them, the host's stand, the urn's table beside it, and the spot where the voted-out player stands
+     - the jury's benches to one side; the voting booth to the other, up a step, behind a screen
+   OUR CALL: every size and distance here. One tile is about one person. The ring is 21 tiles across, so from a seat the host
+   is about 9 tiles away: on the game's screen (10 tiles wide) a seated player sees the fire and the host.
+
+   Everything is worked out from the set's own place: its outline on the chart (the centre) and its boat landing (which way the
+   sea is: the gate in faces it). Nothing is stored. The tiles are drawn in story_art.js (the Q tiles), laid over the ground by
+   world.js, and what they do when you press {A} is in data.js (TRIBAL). The host's page (crew.js) reads the seats, the fire,
+   the host's spot and the booth from here. */
+(function () {
+  'use strict';
+  const G = window.G, SET = G.ISLAND_SET; if (!SET) return;
+  const K = 65536, key = (x, y) => x + y * K;
+  const SOLID_Q = ['Qw', 'Qt', 'Qp', 'Qu', 'Qb0', 'Qb1', 'Qb2', 'Qb3', 'Qb4', 'Qb5'].concat([0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => 'Qf' + i), ['u', 'd', 'l', 'r'].map(d => 'Qs' + d), ['u', 'd', 'l', 'r'].map(d => 'Qj' + d));
+  SOLID_Q.forEach(t => G.SOLID.add(t));                          // walls, the fire, the stumps, the stand, the benches, the booth. Floor, gates, boardwalk, the host's spot, the step and the booth's stand are open
+  const dir4 = (dx, dy) => Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'd' : 'u');
+  const FACE = { u: 'up', d: 'down', l: 'left', r: 'right' };
+
+  function build(boundName, landingName) {
+    const zone = (SET.bounds || []).find(z => z.name === boundName), boat = (SET.boat || []).find(b => b.name === landingName);
+    if (!zone || !boat) return null;
+    const xs = zone.line.map(q => q[0]), ys = zone.line.map(q => q[1]), cx = Math.round((Math.min(...xs) + Math.max(...xs)) / 2), cy = Math.round((Math.min(...ys) + Math.max(...ys)) / 2);   // the middle of its outline
+    /* in: from the gate toward the middle (away from the sea). side: across. Square to the map, so every tile stays crisp. */
+    const ax = Math.abs(boat.dx) >= Math.abs(boat.dy), ix = ax ? -Math.sign(boat.dx) || 1 : 0, iy = ax ? 0 : -Math.sign(boat.dy) || 1, sx = -iy, sy = ix;
+    const W = (u, v) => ({ x: cx + u * ix + v * sx, y: cy + u * iy + v * sy });
+    const tiles = new Map(), put = (u, v, t) => { const p = W(u, v); tiles.set(key(p.x, p.y), t); return p; };
+    const R = 10;                                                  // the ring
+    for (let v = -R - 1; v <= R + 1; v++) for (let u = -R - 1; u <= R + 1; u++) {
+      const d = Math.hypot(u, v);
+      if (d >= R - 0.5 && d < R + 0.5) {
+        if (Math.abs(v) <= 1) put(u, v, 'Qg');                   // the two gates: in (toward the sea) and out (at the back)
+        else put(u, v, (Math.round(Math.atan2(v, u) / (Math.PI * 2) * 44) % 4 === 0) ? 'Qt' : 'Qw');   // a torch every few screens
+      } else if (d < R - 0.5) put(u, v, 'Qd');
+    }
+    for (let u = R + 1; u <= R + 30; u++) for (let v = -1; v <= 1; v++) put(-u, v, 'Qe');          // the boardwalk down toward the beach (only where there is land: world.js)
+    for (let u = R + 1; u <= R + 9; u++) put(u, 0, 'Qe');                                              // the way out at the back, to the trail
+    /* the fire: 3 by 3, its parts numbered across the map (0 top left ... 8 bottom right) */
+    for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) { const p = W(u, v); tiles.set(key(p.x, p.y), 'Qf' + ((p.y - cy + 1) * 3 + (p.x - cx + 1))); }
+    const fire = { x: cx, y: cy };
+    /* the stumps: two curved rows on the far side of the fire, all facing it */
+    const seats = [], taken = new Set();
+    [4, 6].forEach((r, row) => {
+      const n = row ? 12 : 8, span = Math.PI * (row ? 0.8 : 0.72);   // 20 stumps: room for every player at a joint Tribal of a full cast
+      for (let k = 0; k < n; k++) {
+        const a = -span / 2 + (k + 0.5) / n * span, u = Math.round(r * Math.cos(a)), v = Math.round(r * Math.sin(a)), p = W(u, v), id = key(p.x, p.y);
+        if (taken.has(id)) continue; taken.add(id);
+        const f = dir4(cx - p.x, cy - p.y); tiles.set(id, 'Qs' + f); seats.push({ x: p.x, y: p.y, face: FACE[f], row, n: seats.length });
+      }
+    });
+    const host = W(-5, 0), podium = W(-4, 0), urn = W(-4, 1), snuff = W(-3, -2);
+    tiles.set(key(host.x, host.y), 'Qh'); tiles.set(key(podium.x, podium.y), 'Qp'); tiles.set(key(urn.x, urn.y), 'Qu'); tiles.set(key(snuff.x, snuff.y), 'Qx');
+    host.face = FACE[dir4(ix, iy)];
+    /* the jury: two benches on one side, facing across to the fire */
+    const jury = [], jf = dir4(sx, sy);
+    for (let u = -5; u <= 1; u++) { const p = put(u, -7, 'Qj' + jf); jury.push({ x: p.x, y: p.y, face: FACE[jf] }); }
+    for (let u = -4; u <= 0; u++) { const p = put(u, -8, 'Qj' + jf); jury.push({ x: p.x, y: p.y, face: FACE[jf] }); }
+    /* the voting booth, on the other side: a hut up a step, its open side toward the fire; you stand in it to vote */
+    for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) put(-4 + i, 7 + j, 'Qb' + (j * 3 + i));
+    const stand = put(-3, 6, 'Qv'); put(-3, 5, 'Qk');
+    stand.face = FACE[dir4(sx, sy)];
+    /* where a boat party walks up to: on the boardwalk, just outside the gate. Each then walks in on their own. */
+    const arrive = W(-R - 3, 0), gateIn = W(-R, 0), gateOut = W(R, 0);
+    /* every open tile beside the fire, nearest the gate first: where a torch is dipped */
+    const dipAt = []; for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) { if (Math.max(Math.abs(u), Math.abs(v)) !== 2 || (Math.abs(u) === 2 && Math.abs(v) === 2)) continue; const p = W(u, v); if (tiles.get(key(p.x, p.y)) === 'Qd') dipAt.push(Object.assign(p, { face: FACE[dir4(cx - p.x, cy - p.y)], u })); }
+    dipAt.sort((a, b) => a.u - b.u);
+    const seatAt = new Map(seats.map(s => [key(s.x, s.y), s]));
+    let shut = false;
+    const S = {
+      name: boundName, c: fire, R, fire, seats, jury, host, podium, urn, snuff, booth: { stand }, arrive, gateIn, gateOut, dipAt,
+      at: (x, y) => tiles.get(key(x, y)) || null,
+      seatAt: (x, y) => seatAt.get(key(x, y)) || null,
+      inside: (x, y) => Math.hypot(x - cx, y - cy) < R - 0.5,
+      near: (x, y, r) => Math.hypot(x - cx, y - cy) < (r || R + 4),
+      isFire: t => typeof t === 'string' && /^Qf\d$/.test(t),
+      /* SHUT (Tom: "bound ... held until sent"): while Tribal is on, the two gates are as solid as the walls. */
+      setShut(on) { shut = !!on; [G.FOOT_SOLID, G.SOLID].forEach(s => { if (!s) return; if (shut) s.add('Qg'); else s.delete('Qg'); }); },
+      get shut() { return shut; }
+    };
+    return S;
+  }
+  G.TRIBAL_SET = build('MANA: TRIBAL COUNCIL', 'MANA TRIBAL');
+})();
