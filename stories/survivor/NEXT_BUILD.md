@@ -88,7 +88,7 @@ Start with the checks listed in `NEXT.md` part 4. Put the catalogue in clear sec
 In this order: the engine check, the airstrip smoothing test, the shoreline, roads and trails, the east Tribal site, then characters.
 - The east Tribal site's look waits for its research. Do the research first, then choose the look from what the real one was like, facing the way it really faced.
 
-### 9. Settings look and feel (the Season page DONE 4 Dec; the Players tab still to do)
+### 9. Settings look and feel (DONE 4 Dec: the Season page and the Players tab)
 A better look and feel for the Settings screens, with categories that are cut and dry.
 
 ## Rules that hold throughout
