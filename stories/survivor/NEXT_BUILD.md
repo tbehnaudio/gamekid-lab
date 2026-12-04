@@ -29,6 +29,9 @@ A revote without the tied players. If still tied, the rest must agree, or draw r
 - Not now: the open mic on the walk out, and the closing confessional. Both wait for Discord and recording.
 - Still to ask Tom when built: does a juror get the same closing screen before the Ponderosa?
 
+### 3b. Computer players (DONE 4 Dec, the simple list)
+Add a line to their list as each thing is built: the mat at night and the chair by day (with the clock), the canteen and the well (with water), cooking, storing.
+
 ### 4. Challenges and the schedule
 - **Research first:** what the show can legally give as a reward or an advantage, and which rewards are handed over on the spot and which wait at camp. The show's rulebook is not published, so say plainly what is seen on screen and what is from quoted rules.
 - **The Challenge event** picks three things, in this order: the game; reward, immunity or both; the prizes.

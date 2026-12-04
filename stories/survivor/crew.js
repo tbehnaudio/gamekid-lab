@@ -234,6 +234,105 @@
     if (w) { const back = p.trail.pop(); if (back) { p.x = back[1]; p.y = back[2]; } p.last = null; }   // (there are no doors on the set)
     p.wait = Math.random() < 0.7 ? 0 : 40 + Math.random() * 160;
   }
+  /* COMPUTER PLAYERS (Tom, 2026-12-04: "What if it wasn't an AI? What if it was more just like very basic instructions for
+     them to execute that emulated play very simple"; "OK, start with the computer players"). Nothing here thinks or learns.
+     Every pretend player who is free runs the same short list, top to bottom, over and over:
+       1. Belly low?  Walk to food near camp, take it, eat it.
+       2. Fire low?   Walk to a big tree, pick up sticks, carry them to the tribe's fire.
+       3. Otherwise   wander round camp, as before.
+     (Night and the mat, and the chair by day, join the list when the island clock and the chair are built.)
+     So they do not all move as one, each has a wait of its own before it looks at the list again.
+     THE SAME RULES AS A PLAYER, where the island is used (the Rules setting "Computer players": Use the island): a palm they
+     shake gives one coconut less to everyone and dies after its last; a rock they turn over is turned for the day, and has a
+     grub under it or does not, which they cannot know beforehand; sticks come from under the big trees and the mangroves.
+     With "Eat for free" they eat without touching the island. With "Off" they only wander, as before.
+     Their belly is the game's own belly (the same drain, the same steps, the same points an hour), kept with the cast
+     (cast.bot) so it outlasts the page. A whole coconut or a raw grub fills to LOW, as it does for a player.
+     They are left alone whenever the host has them: on a trip, at Tribal, held, on leave or voted out. */
+  /* HOW OFTEN THEY EAT. Tom's food economy (2 December): "eat about twice a day" for an ordinary player. A raw coconut or grub
+     fills to LOW, which lasts about 7 hours to empty. So they eat when the belly is EMPTY, and then not at once: each waits
+     a time of its own, anything up to "lazy" hours. That comes to about two meals a day each. Eating the moment the belly
+     dipped would be eight meals a day, and a tribe of six would strip its camp's palms in a day. */
+  const BOTS = { eatAt: 0, lazy: 8, woodAt: 1, reach: 36, work: 100, carry: 4, light: 420 };   // go for food at this step or under, after up to this many hours; for wood at this fire level or under; how far from camp they look; ticks at a task; sticks a trip; ticks to light a cold fire by rubbing
+  const botsMode = () => { const S = crew.season, m = S && S.rules && S.rules.bots; return m === 'off' || m === 'free' ? m : 'island'; };
+  const isBot = p => !!(p && p.cast && !p.real && !p.mine);
+  const botFree = p => isBot(p) && p.seen && !p.away && !p.hold && !onLeave(p) && !p.cast.unplaced && !tripOf(p) && !(gath && gath.list.some(o => o.p === p));
+  const stepOfV = v => Math.max(0, Math.ceil(v * 4 - 1e-9)) / 2;
+  function botBelly(c, now) {                                    // the game's belly (data.js, belly()), for someone this page plays
+    const BL = (G && G.SURVIVOR_BELLY) || { hours: 12, steep: 2.5 }, kc = 1 / (BL.steep - 1), kb = Math.log(BL.steep) / BL.hours, t = now || Date.now();
+    const B = c.bot || (c.bot = { v: 0, t, fed: 0 }); let h = Math.max(0, (t - B.t) / 3600000); B.t = t;
+    while (h > 0 && B.v > 0) { const lvl = stepOfV(B.v), edge = Math.max(0, (lvl - 0.5) / 2), tEdge = Math.log((B.v + kc) / (edge + kc)) / kb, d = Math.min(h, tEdge); B.fed += lvl * d; B.v = d >= tEdge ? edge : (B.v + kc) * Math.exp(-kb * d) - kc; h -= d; }
+    return B;
+  }
+  const botAte = (p, lvl) => { const B = botBelly(p.cast); if (stepOfV(B.v) < lvl) B.v = lvl / 2; delete B.next; p.belly = stepOfV(B.v); p.fed = Math.round(B.fed * 10) / 10; };
+  const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };   // as data.js writes a turned rock
+  const botNear = {};                                             // what is in reach of each camp: found once (the island does not move)
+  function botLand(p) {
+    const h = p.home; if (!h) return null; const k = h.x + ',' + h.y + ':' + (p.cast.tribe); if (botNear[p.cast.tribe] && botNear[p.cast.tribe].k === k) return botNear[p.cast.tribe];
+    const R = BOTS.reach, palms = [], trees = []; for (let y = h.y - R; y <= h.y + R; y++) for (let x = h.x - R; x <= h.x + R; x++) { const t = tileOf('world', x, y); if (t === 'P' || t === 'Pg') palms.push([x, y]); else if (t === 't' || t === 'D') trees.push([x, y]); }
+    const b = ((G.ISLAND_SET && G.ISLAND_SET.bounds) || []).filter(q => q.kind === 'camp').map(q => { const cx = q.line.reduce((a, v) => a + v[0], 0) / q.line.length, cy = q.line.reduce((a, v) => a + v[1], 0) / q.line.length; return [q, Math.hypot(cx - h.x, cy - h.y)]; }).sort((a, c) => a[1] - c[1])[0];
+    const rocks = b && b[1] < 60 && G.survivorLiveRocks ? G.survivorLiveRocks(b[0].name).map(q => q.split(',').map(Number)) : [];
+    return (botNear[p.cast.tribe] = { k, palms, trees, rocks });
+  }
+  const palmHas = (x, y, now) => { const PM = (G && G.SURVIVOR_PALM) || { first: 2, more: 1, regrow: 60 }, q = (crew.palms || {})[x + ',' + y] || [0, 0]; return q[0] < PM.first || (q[0] < PM.first + PM.more && now - q[1] >= PM.regrow * 60000); };
+  const botSkip = {};                                             // a fire nobody could walk to: not tried again until this tick
+  const botClaim = {};                                            // one of them to a palm, a rock or a fire at a time
+  const nearestOf = (p, list, ok) => { let best = null, bd = 1e9; list.forEach(q => { const k = q[0] + ',' + q[1]; if (botClaim[k] || !ok(q)) return; const d = Math.abs(q[0] - p.x) + Math.abs(q[1] - p.y); if (d < bd) { bd = d; best = q; } }); return best; };
+  const botFace = (p, x, y) => { const dx = x - p.x, dy = y - p.y; p.dir = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); };
+  const botFire = p => { const SF = G.survivorFire; return crew.things.find(c => c.kind === 'firepit' && c.map === 'world' && fireTribe(c) === p.tribe && Math.max(Math.abs(c.x - p.home.x), Math.abs(c.y - p.home.y)) <= BOTS.reach && !botClaim['fire' + c.id] && !(botSkip['fire' + c.id] > tick) && (SF ? SF.level(c, Date.now()) : (c.until > Date.now() ? 2 : 0)) <= BOTS.woodAt) || null; };
+  function botDone(p) { const j = p.job; if (j && j.claim) delete botClaim[j.claim]; p.job = null; p.botWait = 120 + Math.random() * 900; }
+  function botHome(p) {                                           // back to camp, then free to wander: wander keeps to a few steps of home
+    const j = p.job; const to = nearest(p.home.x + Math.round(Math.random() * 6 - 3), p.home.y + Math.round(Math.random() * 6 - 3), walkable, 6) || p.home;
+    if (Math.max(Math.abs(p.x - p.home.x), Math.abs(p.y - p.home.y)) <= 6 || !routeTo(p, to)) return botDone(p);
+    j.stage = 'home'; p.then = () => { if (p.job === j) botDone(p); };
+  }
+  function botGo(p, job, to, at) {                                // set off for a tile; "at" runs when they stand beside it
+    job.t0 = tick; if (job.claim) botClaim[job.claim] = p.who; p.job = job; p.last = null;
+    const there = () => { if (p.job !== job) return; botFace(p, to[0], to[1]); job.stage = 'work'; job.until = tick + (job.work || BOTS.work); job.at = at; };
+    if (Math.abs(p.x - to[0]) + Math.abs(p.y - to[1]) <= 1) return there();
+    if (!routeTo(p, { x: to[0], y: to[1] })) return botDone(p);
+    job.stage = 'go'; p.then = there;
+  }
+  function botThink(p) {
+    const mode = botsMode(), now = Date.now(), B = botBelly(p.cast, now); p.belly = stepOfV(B.v); p.fed = Math.round(B.fed * 10) / 10;
+    if (mode === 'off') { p.botWait = 600; return; }
+    if (p.belly <= BOTS.eatAt && B.next == null) B.next = now + Math.random() * BOTS.lazy * 3600000;   // empty: they get round to it in their own time
+    if (p.belly <= BOTS.eatAt && now >= B.next) {              // 1. hungry
+      if (mode === 'free') { p.job = { kind: 'eat', stage: 'work', until: tick + BOTS.work, at: () => { botAte(p, 1); quiet(); botDone(p); } }; return; }
+      const L = botLand(p) || { palms: [], rocks: [] }, day = dayKey();
+      const palm = nearestOf(p, L.palms, q => palmHas(q[0], q[1], now)), rock = nearestOf(p, L.rocks, q => (crew.rocks || {})[q[0] + ',' + q[1]] !== day);
+      const d = q => q ? Math.abs(q[0] - p.x) + Math.abs(q[1] - p.y) : 1e9, pick = d(palm) <= d(rock) ? palm : rock;
+      if (pick && pick === palm) return botGo(p, { kind: 'palm', claim: palm[0] + ',' + palm[1] }, palm, () => {
+        const k = palm[0] + ',' + palm[1], q = (crew.palms = crew.palms || {})[k] || [0, 0]; if (palmHas(palm[0], palm[1], Date.now())) { crew.palms[k] = [q[0] + 1, Date.now()]; botAte(p, 1); quiet(); } botHome(p); });
+      if (pick) return botGo(p, { kind: 'rock', claim: rock[0] + ',' + rock[1] }, rock, () => {
+        const k = rock[0] + ',' + rock[1]; (crew.rocks = crew.rocks || {})[k] = dayKey(); if (G.survivorGrubToday && G.survivorGrubToday(rock[0], rock[1])) botAte(p, 1); quiet(); botHome(p); });   // a grub, or damp sand: they cannot know which
+    }
+    const f = botFire(p);                                        // 2. the fire is low
+    if (f && mode === 'island') { const L = botLand(p) || { trees: [] }, tree = nearestOf(p, L.trees, () => true);
+      if (tree) return botGo(p, { kind: 'wood', claim: 'fire' + f.id }, tree, () => { const job = p.job; job.sticks = BOTS.carry; if (job.claim) botClaim[job.claim] = p.who;
+        const there = () => { if (p.job !== job) return; botFace(p, f.x, f.y); job.stage = 'work'; const SF = G.survivorFire, lit = f.until > Date.now(); job.until = tick + (lit ? BOTS.work : BOTS.light);
+          job.at = () => { const t = Date.now(), FR = (G && G.SURVIVOR_FIRE) || { hours: 8, stick: 1 }, H = 3600000; if (SF) SF.settle(f, t);
+            if (f.until > t) f.until = Math.min(t + FR.hours * H, f.until + job.sticks * FR.stick * H); else { f.until = t + Math.min(FR.hours, ((f.wood || 0) + job.sticks) * FR.stick) * H; f.wood = 0; }   // onto a lit fire, or laid and lit by rubbing
+            quiet(); botHome(p); }; };
+        if (Math.abs(p.x - f.x) + Math.abs(p.y - f.y) <= 1) return there(); if (!routeTo(p, { x: f.x, y: f.y })) { botSkip['fire' + f.id] = tick + 36000; return botDone(p); }   // no way to that fire on foot: leave it be for ten minutes
+        job.stage = 'carry'; p.then = there; }); }
+    p.botWait = 240 + Math.random() * 600;                       // 3. nothing to do: wander, and look again in a while
+  }
+  function stepBots() {
+    const S = crew.season; if (!S || !S.begun || opening) return;
+    people.forEach(p => {
+      if (!isBot(p)) return;
+      if (p.job && !botFree(p)) { if (p.job.claim) delete botClaim[p.job.claim]; p.job = null; return; }   // the host has them now: the job is dropped where it stood
+      if (!botFree(p)) return;
+      const j = p.job;
+      if (j) { if (j.stage === 'work' && tick >= j.until && !p.moving) { const at = j.at; j.at = null; j.stage = 'done'; if (at) at(); else botDone(p); }
+        else if (tick - (j.t0 || tick) > 7200) { p.route = null; botDone(p); }   // two minutes and still not there: give it up
+        return; }
+      if (p.botWait == null) p.botWait = 10800 + Math.random() * 10800;   // each starts at a moment of its own, three to six minutes after the page opens: the host has the island to himself first
+      if (p.botWait-- > 0) return;
+      botThink(p);
+    });
+  }
   /* ROAM, AND THE HOST'S BODY (Tom, 2026-12-02).
      Roam: "a roam mode for the host view where they get dropped into the map live ... a 'reframe' function ... Or a center
      function so he can walk the player around as zoomed in or out as he likes."
@@ -356,7 +455,7 @@
     driveBody();
     people.forEach(p => {
       if (!p.seen) return;
-      if (!p.real && !p.hold && !onLeave(p)) wander(p);
+      if (!p.real && !p.hold && !onLeave(p) && !p.job) wander(p);
       const q = wpx(p.map, p.x, p.y), dx = q[0] - p.px, dy = q[1] - p.py, d = Math.hypot(dx, dy);
       if (d > 40) { snap(p); return; }
       const sp = p.pace >= 3 ? 3.2 : p.pace === 1 ? 0.8 : 1.6;
@@ -1717,7 +1816,7 @@
   function draw() {
     requestAnimationFrame(draw);
     if (!base) return;
-    tick++; movePeople(); stepGather(); stepTrips(); stepDocks(); stepOpening(); stepRoutes(); checkQueue(); if (!(tick % 12)) tellCast();
+    tick++; movePeople(); stepGather(); stepTrips(); stepDocks(); stepOpening(); stepRoutes(); stepBots(); checkQueue(); if (!(tick % 12)) tellCast();
     if (wrap.clientWidth < 4) return;                            // only the game is showing
     resize();
     if (!(tick % 120)) watchRacks();
@@ -2587,7 +2686,7 @@
     return n;
   }
   function begin() {
-    const S = crew.season; S.begun = true; S.begunAt = Date.now(); admin = false; crew.palms = {}; crew.rocks = {}; S.cast.forEach(c => { delete c.out; delete c.gone; });   // a new season: nobody is voted out   // a new season: every palm is whole again, every rock unturned
+    const S = crew.season; S.begun = true; S.begunAt = Date.now(); admin = false; crew.palms = {}; crew.rocks = {}; S.cast.forEach(c => { delete c.out; delete c.gone; delete c.bot; });   // a new season: nobody is voted out   // a new season: every palm is whole again, every rock unturned
     document.body.classList.remove('menu'); tab = 'live'; if (!S.cast.some(c => c.id === S.me)) S.me = S.cast[0].id;
     if (!crew.schedule && SCH) { if (!setup) setup = Object.assign({}, SCH.DEFAULTS, { start: today() }); crew.schedule = SCH.build(Object.assign(setup, SEA.forSchedule(S.rules), { players: S.cast.length })); }
     /* on a phone the panel drops out of the way: the map is the news */
@@ -2624,6 +2723,7 @@
     crew.things.forEach(c => { if (!isCamp(c.kind)) return; const lvl = SF ? SF.level(c, now) : 0, v = SF ? SF.score(c, now) : (c.score || 0); const tr = fireTribe(c);
       out.push({ key: 'fire:' + c.id, tribe: tr, cat: 'fire', what: (tr ? cap((SEA.CAMPS.find(q => q[0] === tr.camp) || [0, 'camp'])[1]) : 'Fire away from camp') + ' fire', v, rate: FR.pts[lvl] || 0, lvl }); });
     people.forEach(p => { if (!p.real || p.fed == null) return; out.push({ key: 'food:' + p.who, tribe: p.tribe || null, cat: 'food', what: p.who, v: p.fed || 0, rate: p.belly || 0 }); });
+    if (botsMode() !== 'off') people.forEach(p => { if (!isBot(p) || !p.cast.bot || onLeave(p)) return; const B = botBelly(p.cast, now); out.push({ key: 'food:' + p.who, tribe: p.tribe || null, cat: 'food', what: p.who, v: B.fed || 0, rate: stepOfV(B.v) }); });   // the computer players eat by the same belly (Tom, 2026-12-04)
     return out;
   }
   const LVLWORD = ['out', 'low', 'medium', 'high'];
@@ -2714,6 +2814,8 @@
       if (R.options) { rc.appendChild(line(R.name, segOf(R.options, () => S.rules[R.id], v => { S.rules[R.id] = v; ruleChanged(R); }))); return; }
       const l = make('label', 'sw'), i = make('input'); i.type = 'checkbox'; i.checked = !!S.rules[R.id]; i.addEventListener('change', () => { S.rules[R.id] = i.checked; ruleChanged(R); }); l.appendChild(make('span', '', R.name)); l.appendChild(i); rc.appendChild(l);
     });
+    /* COMPUTER PLAYERS (Tom, 2026-12-04): what the pretend players do by themselves. See COMPUTER PLAYERS, by wander(). */
+    { const sg = segOf([['island', 'Use the island'], ['free', 'Eat for free'], ['off', 'Off']], () => botsMode(), v => { S.rules.bots = v; save(); }); sg.id = 'botsmode'; rc.appendChild(line('Computer players', sg)); }
     /* ITEMS TRIBES START WITH (Tom, 2026-12-04: "that could just be maybe like one setting ... items that tribes start with, and
        then the host could pick anything. He could say machete, tarp ... that would just be when he's setting the rules"). One
        line; tap it for the whole catalogue as tick boxes. Begin puts one of each ticked thing on the ground at every camp. */
@@ -3098,7 +3200,7 @@
   const frame = $('#game');
   let ready = false; try { ready = !!(frame.contentWindow && frame.contentWindow.G && frame.contentDocument.readyState === 'complete' && frame.contentWindow.G.boot); } catch (e) { ready = false; }
   if (ready) start(); else frame.addEventListener('load', start);
-  window.CREWVIEW = { tellGame() { /* tests: tell the game who its player is, as picking a name does */ sendJoin(); }, torchCount() { /* tests: every torch that still counts, lying, standing or held */ return torchesInWorld(); }, tc() { /* tests: the vote as it stands */ return tc ? { round: tc.round, tied: tc.tied || null, votes: tc.votes.length, dead: tc.dead || null, safe: tc.safe || [], out: tc.order ? tc.order.out || null : null, how: tc.order ? tc.order.how || null : null, tie: tc.order ? tc.order.tie || null : null, voters: votersNow().map(o => o.p.who) } : null; }, voteAs(by, name) { /* tests: a vote written down without the walk to the booth */ castVote(by, name, null); }, stages() { return (G && G.SURVIVOR_STAGES) || null; }, tiles(x0, y0, x1, y1) { /* tests: the tiles of a box, and whether each can be walked */ const out = []; for (let y = y0; y <= y1; y++) { const r = []; for (let x = x0; x <= x1; x++) r.push([tileOf('world', x, y), walkable(x, y) ? 1 : 0]); out.push(r); } return out; }, journey() { /* tests: the box a trip is fitted to, and where it sits on the screen */ const b = journeyBox(); return { box: b, scr: b ? [b[0] * T * view.s + view.x, b[1] * T * view.s + view.y, (b[2] + 1) * T * view.s + view.x, (b[3] + 1) * T * view.s + view.y] : null, W, seen: seenH(), flying: !!fly, free: boardFree, room: ROOM, cast: people.filter(q => q.cast && q.seen && !q.away).map(q => [q.px * view.s + view.x, q.py * view.s + view.y]) }; }, torchesOut(n) { /* tests: what the host does by hand with Items, Torch, On the ground: a torch on n open squares inside each Tribal ring, by the way in */ (G.TRIBAL_SETS || []).forEach(S => { let k = 0; for (let r = 2; r < 9 && k < n; r++) for (let y = S.gateIn.y - r; y <= S.gateIn.y + r && k < n; y++) for (let x = S.gateIn.x - r; x <= S.gateIn.x + r && k < n; x++) { if (!S.inside(x, y) || S.at(x, y) !== 'Qd' || (crew.ground || []).some(g => g.x === x && g.y === y) || (Math.abs(x - S.gateIn.x) + Math.abs(y - S.gateIn.y)) % 2) continue; (crew.ground = crew.ground || []).push({ map: 'world', x, y, item: 'torch', by: 'HOST', crew: true }); k++; } }); save(); return (crew.ground || []).length; }, snuffWalk(n) { snuffWalk(n); }, labDbg() { return (labDbg || []).map(l => [l.id, Math.round(l.x), Math.round(l.y), Math.round(l.size), l.at ? l.at.map(v => typeof v === 'number' ? Math.round(v) : v) : null]); }, labUI() { return labelUI; }, labels() { return Object.keys(labA).filter(k => labA[k] > 0); }, skipOpening(home) { if (opening) finishOpening(); if (home) { trips = trips.filter(g => !g.opening); dropHost(); moored = {}; people.forEach(p => { if (!p.cast) return; p.hold = false; p.away = false; p.spot = null; p.x = p.home.x; p.y = p.home.y; p.trail = []; snap(p); }); renderPanel(); } }, opening() { return opening ? { gap: opening.gap, hostFrom: opening.hostFrom, centre: opening.centre, sea: opening.sea, marks: opening.cast.map(p => p.mark), phase: opening.phase, t: opening.t, boats: opening.boats.map(b => ({ at: b.at, dock: b.dock, n: b.list.length, inBoat: b.list.filter(p => p.away).length })), centre: opening.centre, gap: opening.gap } : null; }, boats() { return { docks: docks.length, moored: Object.keys(moored).length, trips: trips.map(g => ({ phase: g.phase, t: g.t, opening: !!g.opening, groups: g.groups.map(q => ({ dock: q.dock || null, away: q.list.filter(o => o.p.away).length, n: q.list.length })) })) }; }, view() { return { x: view.x, y: view.y, s: view.s }; }, route(a, b) { const t0 = performance.now(), r = waterRoute(a, b); return { ms: Math.round(performance.now() - t0), r, dry: r.slice(1, -1).filter(q => !SEA_CH.includes((G.islandChart[Math.floor(q[1] / (G.islandScale.down / G.islandChart.length))] || '')[Math.floor(q[0] / (G.islandScale.across / G.islandChart[0].length))])).length, trip: lastTrip() ? { phase: lastTrip().phase, route: lastTrip().route } : null }; }, followInfo() { const trip = lastTrip(), b = trip && (boatAt(trip, trip.groups[0]) || boatAt(trip)); return trip ? { risk: riskOn(), groups: (trip.groups || []).length, minS, s: view.s, free: boardFree, phase: trip.phase, boat: b, scr: b ? [view.x + b[0] * T * view.s, view.y + b[1] * T * view.s] : null, W, H } : null; }, trips() { return trips.map(g => ({ who: g.who, name: g.name, phase: g.phase, n: g.list.length, groups: g.groups.length, event: g.event, home: g.home })); }, gath() { return gath ? { phase: gath.phase, set: !!gath.set, shut: !!(TSET() && TSET().shut), n: gath.list.length, tribes: gath.tribes.length, marks: gath.list.map(o => [o.p.who, o.mark ? o.mark.x : null, o.mark ? o.mark.y : null, o.p.x, o.p.y, !!o.p.real, !!o.p.sat || !!o.p.seat]) } : null; }, tick(who) { who.forEach(w => typeof w === 'number' ? movePick.add(w) : pickPeople.add(w)); renderPanel(); },  setSeat(v) { seat = v; try { localStorage.setItem('survivor-seat', v); } catch (e) { /* fine */ } if (crew.season.begun) castPeople(); else setupPeople(); show($('main').getAttribute('data-show')); }, get HG() { return HG; }, get roamerAt() { return roamer ? [roamer.x, roamer.y] : null; }, openMove(who) { movePick.clear(); pickPeople.clear(); (who || crew.season.tribes.map((t, i) => i)).forEach(w => typeof w === 'number' ? movePick.add(w) : pickPeople.add(w)); if (admin) openMenu(false); tab = 'cast'; moveSheet = true; setSheet(1); renderPanel(); paintTools(); resize(); }, areas() { return allAreas().map((a, i) => ({ name: a.name, isle: a.isle, kind: a.kind, idx: i })); }, tagAll() { return Object.keys(tagMemo.at).map(k => [k].concat(tagMemo.at[k].map(v => Math.round(v * 10) / 10))); }, tagPlaces() { return Object.keys(tagMemo.at).filter(k => k[0] === 'L' || k[0] === 'I').map(k => [k.slice(1), tagMemo.at[k][0], tagMemo.at[k][1]]); },
+  window.CREWVIEW = { path(a, b) { /* tests: the walking path between two tiles */ const r = findPath(a, b); return r ? r.length : null; }, bots() { /* tests: what each computer player is doing */ return people.filter(isBot).map(p => ({ who: p.who, tribe: p.cast.tribe, job: p.job ? p.job.kind + ':' + p.job.stage : null, belly: p.cast.bot ? stepOfV(botBelly(p.cast).v) : null, fed: p.cast.bot ? p.cast.bot.fed : 0, x: p.x, y: p.y, home: p.home, free: botFree(p), wait: Math.round(p.botWait || 0) })); }, botHurry(n) { /* tests: nobody waits before looking at the list */ people.forEach(p => { if (isBot(p)) p.botWait = Math.random() * (n || 30); }); }, botLand(i) { const p = people.find(q => isBot(q) && q.cast.tribe === i); const L = p && botLand(p); return L ? { palms: L.palms.length, trees: L.trees.length, rocks: L.rocks.length } : null; }, botMode(v) { crew.season.rules.bots = v; }, botHungry(h) { /* tests: every belly as if h hours had gone by */ crew.season.cast.forEach(c => { if (!c.bot) c.bot = { v: 0, t: Date.now(), fed: 0 }; c.bot.t -= h * 3600000; c.bot.next = 0; }); }, tellGame() { /* tests: tell the game who its player is, as picking a name does */ sendJoin(); }, torchCount() { /* tests: every torch that still counts, lying, standing or held */ return torchesInWorld(); }, tc() { /* tests: the vote as it stands */ return tc ? { round: tc.round, tied: tc.tied || null, votes: tc.votes.length, dead: tc.dead || null, safe: tc.safe || [], out: tc.order ? tc.order.out || null : null, how: tc.order ? tc.order.how || null : null, tie: tc.order ? tc.order.tie || null : null, voters: votersNow().map(o => o.p.who) } : null; }, voteAs(by, name) { /* tests: a vote written down without the walk to the booth */ castVote(by, name, null); }, stages() { return (G && G.SURVIVOR_STAGES) || null; }, tiles(x0, y0, x1, y1) { /* tests: the tiles of a box, and whether each can be walked */ const out = []; for (let y = y0; y <= y1; y++) { const r = []; for (let x = x0; x <= x1; x++) r.push([tileOf('world', x, y), walkable(x, y) ? 1 : 0]); out.push(r); } return out; }, journey() { /* tests: the box a trip is fitted to, and where it sits on the screen */ const b = journeyBox(); return { box: b, scr: b ? [b[0] * T * view.s + view.x, b[1] * T * view.s + view.y, (b[2] + 1) * T * view.s + view.x, (b[3] + 1) * T * view.s + view.y] : null, W, seen: seenH(), flying: !!fly, free: boardFree, room: ROOM, cast: people.filter(q => q.cast && q.seen && !q.away).map(q => [q.px * view.s + view.x, q.py * view.s + view.y]) }; }, torchesOut(n) { /* tests: what the host does by hand with Items, Torch, On the ground: a torch on n open squares inside each Tribal ring, by the way in */ (G.TRIBAL_SETS || []).forEach(S => { let k = 0; for (let r = 2; r < 9 && k < n; r++) for (let y = S.gateIn.y - r; y <= S.gateIn.y + r && k < n; y++) for (let x = S.gateIn.x - r; x <= S.gateIn.x + r && k < n; x++) { if (!S.inside(x, y) || S.at(x, y) !== 'Qd' || (crew.ground || []).some(g => g.x === x && g.y === y) || (Math.abs(x - S.gateIn.x) + Math.abs(y - S.gateIn.y)) % 2) continue; (crew.ground = crew.ground || []).push({ map: 'world', x, y, item: 'torch', by: 'HOST', crew: true }); k++; } }); save(); return (crew.ground || []).length; }, snuffWalk(n) { snuffWalk(n); }, labDbg() { return (labDbg || []).map(l => [l.id, Math.round(l.x), Math.round(l.y), Math.round(l.size), l.at ? l.at.map(v => typeof v === 'number' ? Math.round(v) : v) : null]); }, labUI() { return labelUI; }, labels() { return Object.keys(labA).filter(k => labA[k] > 0); }, skipOpening(home) { if (opening) finishOpening(); if (home) { trips = trips.filter(g => !g.opening); dropHost(); moored = {}; people.forEach(p => { if (!p.cast) return; p.hold = false; p.away = false; p.spot = null; p.x = p.home.x; p.y = p.home.y; p.trail = []; snap(p); }); renderPanel(); } }, opening() { return opening ? { gap: opening.gap, hostFrom: opening.hostFrom, centre: opening.centre, sea: opening.sea, marks: opening.cast.map(p => p.mark), phase: opening.phase, t: opening.t, boats: opening.boats.map(b => ({ at: b.at, dock: b.dock, n: b.list.length, inBoat: b.list.filter(p => p.away).length })), centre: opening.centre, gap: opening.gap } : null; }, boats() { return { docks: docks.length, moored: Object.keys(moored).length, trips: trips.map(g => ({ phase: g.phase, t: g.t, opening: !!g.opening, groups: g.groups.map(q => ({ dock: q.dock || null, away: q.list.filter(o => o.p.away).length, n: q.list.length })) })) }; }, view() { return { x: view.x, y: view.y, s: view.s }; }, route(a, b) { const t0 = performance.now(), r = waterRoute(a, b); return { ms: Math.round(performance.now() - t0), r, dry: r.slice(1, -1).filter(q => !SEA_CH.includes((G.islandChart[Math.floor(q[1] / (G.islandScale.down / G.islandChart.length))] || '')[Math.floor(q[0] / (G.islandScale.across / G.islandChart[0].length))])).length, trip: lastTrip() ? { phase: lastTrip().phase, route: lastTrip().route } : null }; }, followInfo() { const trip = lastTrip(), b = trip && (boatAt(trip, trip.groups[0]) || boatAt(trip)); return trip ? { risk: riskOn(), groups: (trip.groups || []).length, minS, s: view.s, free: boardFree, phase: trip.phase, boat: b, scr: b ? [view.x + b[0] * T * view.s, view.y + b[1] * T * view.s] : null, W, H } : null; }, trips() { return trips.map(g => ({ who: g.who, name: g.name, phase: g.phase, n: g.list.length, groups: g.groups.length, event: g.event, home: g.home })); }, gath() { return gath ? { phase: gath.phase, set: !!gath.set, shut: !!(TSET() && TSET().shut), n: gath.list.length, tribes: gath.tribes.length, marks: gath.list.map(o => [o.p.who, o.mark ? o.mark.x : null, o.mark ? o.mark.y : null, o.p.x, o.p.y, !!o.p.real, !!o.p.sat || !!o.p.seat]) } : null; }, tick(who) { who.forEach(w => typeof w === 'number' ? movePick.add(w) : pickPeople.add(w)); renderPanel(); },  setSeat(v) { seat = v; try { localStorage.setItem('survivor-seat', v); } catch (e) { /* fine */ } if (crew.season.begun) castPeople(); else setupPeople(); show($('main').getAttribute('data-show')); }, get HG() { return HG; }, get roamerAt() { return roamer ? [roamer.x, roamer.y] : null; }, openMove(who) { movePick.clear(); pickPeople.clear(); (who || crew.season.tribes.map((t, i) => i)).forEach(w => typeof w === 'number' ? movePick.add(w) : pickPeople.add(w)); if (admin) openMenu(false); tab = 'cast'; moveSheet = true; setSheet(1); renderPanel(); paintTools(); resize(); }, areas() { return allAreas().map((a, i) => ({ name: a.name, isle: a.isle, kind: a.kind, idx: i })); }, tagAll() { return Object.keys(tagMemo.at).map(k => [k].concat(tagMemo.at[k].map(v => Math.round(v * 10) / 10))); }, tagPlaces() { return Object.keys(tagMemo.at).filter(k => k[0] === 'L' || k[0] === 'I').map(k => [k.slice(1), tagMemo.at[k][0], tagMemo.at[k][1]]); },
     pickLanding(id) { const L = LANDINGS.find(q => q.id === id); pickPlace = { name: L.name, at: landingAt(L), landing: L.id }; renderPanel(); },
     pickArea(n) { const a = allAreas().find(q => q.b.name === n); pickPlace = { name: a.name, at: a.at, area: a.b.name }; renderPanel(); },
     landings() { return LANDINGS.map(L => [L.id, landingAt(L)]); },
