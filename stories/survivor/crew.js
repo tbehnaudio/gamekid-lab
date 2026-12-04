@@ -2386,6 +2386,15 @@
     g.groups = groupsOf(list); trips = trips.filter(x => !x.opening); trips.push(g);
     renderPanel(); say('Everyone is on the beach. Send them to camp from Tribes: tick the tribes, Move, Camp.');
   }
+  let startOpen = false;
+  function startItems() {                                        // one of each ticked thing on the ground at every camp, clear of where the tribe will stand
+    const S = crew.season, ids = (S.rules.startItems || []).filter(id => HOLDS.some(q => q[0] === id)); if (!ids.length) return 0;
+    let n = 0; crew.ground = crew.ground || [];
+    S.tribes.forEach((tr, ti) => { const size = S.cast.filter(c => c.tribe === ti).length; if (!size) return;
+      const spots = campSpots(tr.camp, size + 2 + ids.length).slice(size + 2);
+      ids.forEach((id, k) => { const at = spots[k]; if (!at || crew.ground.some(g => g.map === 'world' && g.x === at.x && g.y === at.y)) return; crew.ground.push({ map: 'world', x: at.x, y: at.y, item: id, by: 'HOST', crew: true }); n++; }); });
+    return n;
+  }
   function begin() {
     const S = crew.season; S.begun = true; S.begunAt = Date.now(); admin = false; crew.palms = {}; crew.rocks = {};   // a new season: every palm is whole again, every rock unturned
     document.body.classList.remove('menu'); tab = 'live'; if (!S.cast.some(c => c.id === S.me)) S.me = S.cast[0].id;
@@ -2397,7 +2406,8 @@
     /* NOBODY ON THE MAP YET (Tom, 2026-12-03: "when you begin, don't drop the players into their tribe yet ... the whole map would be blank ... fire off the animation and then everybody gets gathered at Monuriki and then from there you send everyone to their camps") */
     people.forEach(p => { if (p.cast) { p.away = true; p.hold = true; p.route = null; } });
     void xs; void ys; fitAll();
-    save(); say('The season has begun. Nobody is on the set yet: play The opening in Events to bring them in.');
+    const put = startItems();
+    save(); say('The season has begun. Nobody is on the set yet: play The opening in Events to bring them in.' + (put ? ' ' + put + ' starting items are at the camps.' : ''));
   }
   /* RESET EVERYTHING (Tom, 2026-12-02: "i need a way to hard reset the game to total reset. mat and all everything to nothing ...
      makes me mad ending a game and pressing clear all and then looking and still seeing a bunch of crap everywhere"). Every
@@ -2513,6 +2523,17 @@
       if (R.options) { rc.appendChild(line(R.name, segOf(R.options, () => S.rules[R.id], v => { S.rules[R.id] = v; ruleChanged(R); }))); return; }
       const l = make('label', 'sw'), i = make('input'); i.type = 'checkbox'; i.checked = !!S.rules[R.id]; i.addEventListener('change', () => { S.rules[R.id] = i.checked; ruleChanged(R); }); l.appendChild(make('span', '', R.name)); l.appendChild(i); rc.appendChild(l);
     });
+    /* ITEMS TRIBES START WITH (Tom, 2026-12-04: "that could just be maybe like one setting ... items that tribes start with, and
+       then the host could pick anything. He could say machete, tarp ... that would just be when he's setting the rules"). One
+       line; tap it for the whole catalogue as tick boxes. Begin puts one of each ticked thing on the ground at every camp. */
+    { const have = S.rules.startItems = (S.rules.startItems || []).filter(id => HOLDS.some(q => q[0] === id));
+      const sum = have.length ? have.map(id => typeName({ type: id })).join(', ') : 'Nothing', b = make('button', 'btn small', startOpen ? 'Done' : 'Pick'); b.type = 'button'; b.id = 'startpick';
+      b.addEventListener('click', () => { startOpen = !startOpen; renderPanel(); }); rc.appendChild(line('Tribes start with', b));
+      const hint = make('p', 'hint', esc(sum) + '. One of each at every camp, when a season begins.'); hint.id = 'startsum'; rc.appendChild(hint);
+      if (startOpen) CATS.forEach(([cat, items]) => { rc.appendChild(make('div', 's', esc(cat)));
+        items.forEach(([id, name]) => { const l = make('label', 'sw'), i = make('input'); i.type = 'checkbox'; i.checked = have.includes(id); i.setAttribute('data-start', id);
+          i.addEventListener('change', () => { const k = have.indexOf(id); if (i.checked && k < 0) have.push(id); if (!i.checked && k >= 0) have.splice(k, 1); save(); renderPanel(); });
+          l.appendChild(make('span', '', esc(name))); l.appendChild(i); rc.appendChild(l); }); }); }
     el.appendChild(rc);
     if (S.begun) {
       /* CHANGEABLE MID-SEASON (Tom, 2026-12-03: "many settings should be changeable mid-season if that's possible"): the games and
