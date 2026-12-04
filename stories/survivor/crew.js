@@ -720,12 +720,14 @@
   function snuffWalk(name) {
     const S = TSET(), g = gath, e = g && g.list.find(o => o.p.who === name); if (!S || !e) return;
     const p = e.p, sp = S.snuff, spot = { x: sp.x, y: sp.y };
-    const snuffed = () => { if (chan) chan.postMessage({ t: 'snuff', x: sp.x, y: sp.y }); p.sat = false; say('The tribe has spoken.'); if (!p.real && people.some(q => q.real)) hostCmd({ cmd: 'cut', title: 'THE TRIBE HAS SPOKEN', sub: name }); };
+    /* the host's line pops up on its own as the flame goes out (Tom, 2026-12-04: "Let's have it pop up and then change it later if we want") */
+    const spoken = name.charAt(0) + name.slice(1).toLowerCase() + ', the tribe has spoken.';
+    const snuffed = () => { if (chan) chan.postMessage({ t: 'snuff', x: sp.x, y: sp.y }); p.sat = false; say('The tribe has spoken.'); if (!p.real && people.some(q => q.real)) { hostCmd({ cmd: 'say', text: spoken }); hostCmd({ cmd: 'cut', title: 'THE TRIBE HAS SPOKEN', sub: name }); } };
     const leave = () => { if (gath) gath.list = gath.list.filter(o => o !== e); };   // off Tribal's list: the rest are still held in their seats
     if (p.real) {
       const path = stepsToward({ x: p.x, y: p.y }, spot);
       hostCmd({ cmd: 'snuff', stage: 'take' }); hostCmd({ cmd: 'walk', path, face: sp.face });
-      setTimeout(() => { snuffed(); hostCmd({ cmd: 'snuff', stage: 'out' }); hostCmd({ cmd: 'cut', title: 'THE TRIBE HAS SPOKEN', sub: name });
+      setTimeout(() => { snuffed(); hostCmd({ cmd: 'snuff', stage: 'out' }); hostCmd({ cmd: 'say', text: spoken }); hostCmd({ cmd: 'cut', title: 'THE TRIBE HAS SPOKEN', sub: name });
         S.setShut(false); const out = stepsToward(spot, S.outEnd); if (gath) S.setShut(true);
         hostCmd({ cmd: 'walk', path: out, face: 'right' }); leave(); }, path.length * 270 + 700);
       return;
