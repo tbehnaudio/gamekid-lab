@@ -367,7 +367,7 @@
   function tellMine() {                                          // this player's mat and set-down backpack, as the crew knows them
     const f = F(), me = meName(), m = crew.mats || (crew.mats = {}), k = crew.packs || (crew.packs = {}), was = JSON.stringify([m[me], k[me]]);
     if (f.matAt) m[me] = { map: f.matAt.map, x: f.matAt.x, y: f.matAt.y }; else delete m[me];
-    if (f.packAt) k[me] = { map: f.packAt.map, x: f.packAt.x, y: f.packAt.y }; else delete k[me];
+    if (f.packAt) k[me] = { map: f.packAt.map, x: f.packAt.x, y: f.packAt.y, inside: inside() }; else delete k[me];   // what is in it goes too: anyone may look (Tom, 2026-12-04)
     if (JSON.stringify([m[me], k[me]]) !== was) crewSave();
   }
 
@@ -382,6 +382,7 @@
     ground().forEach(g => layAt(g, g.item));
     if (f.packAt && f.packAt.map !== 'world' && !(M[f.packAt.map] && PLAIN.includes(M[f.packAt.map].t[f.packAt.y][f.packAt.x]))) f.packAt = null;
     if (f.packAt) layAt(f.packAt, 'pack');
+    othersPacks().forEach(w => layAt(crew.packs[w], 'pack'));     // the others' backpacks, set down: there to be looked in
     if (f.matAt && f.matAt.map !== 'world') f.matAt = null;       // a mat from the old hand-drawn camp: that camp is gone
     if (f.matAt) layAt(f.matAt, 'mat');
     crew.things.forEach(c => { const t = thingTile(c); if (t) layAt(c, t); });   // what the crew has placed
@@ -652,7 +653,14 @@
     return l.length ? l.join('\n') : 'Empty, apart from sand.';
   }
   G.packInside = inside;
-  const lookInside = () => G.panel('BACKPACK', inside() + '\n\nIt holds what you find. Keep it with you. Leave it lying about and, in the real game, someone may look in it.');
+  const lookInside = () => G.panel('BACKPACK', inside());
+  /* A BACKPACK IS LOOK ONLY (Tom, 2026-12-04: "somebody could come up to it and look in it. But they wouldn't be able to
+     relocate it. Or take something out of it"). Another player's backpack, set down, lies there in everyone's game. Walk up
+     and press A: everything in it is listed, an idol and an advantage too ("they can still be visible in a backpack inventory
+     if someone's able to look"). There is no way to take from it or to move it: only its owner picks it up. */
+  const othersPacks = () => { const k = crew.packs || {}, me = meName(); return Object.keys(k).filter(w => w !== me && k[w] && typeof k[w].x === 'number'); };
+  const packOwner = here => othersPacks().find(w => same(crew.packs[w], here)) || null;
+  const lookInTheirs = w => G.panel(String(w).toUpperCase() + '\'S BACKPACK', crew.packs[w].inside || 'Empty, apart from sand.');
   async function setDown() {
     const P = G.player, d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[P.dir], x = P.tx + d[0], y = P.ty + d[1];
     const ch = G.map.t[y] && G.map.t[y][x];
@@ -1251,7 +1259,7 @@
     const m = typeof key === 'string' && /^(\w+):(-?\d+),(-?\d+)$/.exec(key);
     if (!m || !G.maps || !G.maps[m[1]]) return undefined;
     const x = +m[2], y = +m[3], row = G.maps[m[1]].t[y], l = lyingAt(m[1], x, y);
-    if (l && l.item === 'pack') return () => pickUp(x, y);
+    if (l && l.item === 'pack') { const here = ISLAND.where(m[1], x, y), f = F(), w = f.packAt && same(f.packAt, here) ? null : packOwner(here); return w ? () => lookInTheirs(w) : () => pickUp(x, y); }   // yours to pick up; anyone else's to look in, no more
     if (l && l.item.indexOf('firepit') === 0) return () => fireUse(x, y);                                     // the fire
     if (l && boxKind(l.item)) return () => boxUse(x, y);                                                        // a sack, a crate, a basket
     if (l && l.item.indexOf('rack') === 0) return () => rackUse(x, y);                                        // a smart item's home
@@ -1352,7 +1360,7 @@
     { id: 'mat', title: 'The sleeping mat', text: 'Yours, laid where you chose. You wake on it when you come back. In the real game it is where your character appears when you join, and the crew can see every mat.' },
     { id: 'fish', title: 'Spearfishing', text: 'With the spear in your hands, face the sea and press {A}. A fish comes by now and then as a shadow. Throw where it is going, not where it is. Three throws. A hit and you go back with it.' },
     { id: 'fire', title: 'Fire and cooking', text: 'A fire burns the wood you give it and then goes out. Sticks lie under big trees. The flint lights it at once. Without one, rub sticks. Put the pot on, put food in, and come back when it is done.' },
-    { id: 'pack', title: 'The backpack', text: 'It is a thing in the world, not a menu. You wear it on your back. Set it down and it stays there. What you find only goes in if it is with you. In the real game somebody else could look inside.' }
+    { id: 'pack', title: 'The backpack', text: 'It is a thing in the world, not a menu. You wear it on your back. Set it down and it stays there. What you find only goes in if it is with you. Anyone can look inside one set down. Only its owner can take from it or move it.' }
   ];
   G.goalText = function (f) {
     if (!f.matAt) return 'Lay your sleeping mat on clear ground. It is in the menu.';

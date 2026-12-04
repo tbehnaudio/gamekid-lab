@@ -3044,3 +3044,7 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - **The host** has a Containers kind in Items, can put one on the map, and its card lists what is inside with + and - and Put in.
   - A container does not go in a backpack (a container never goes in a container).
   - Not built yet: carrying a container, building baskets (needs fronds), the chair, bench, table and firewood rack, owned items, the backpack look-only rule.
+- 2026-12-04: **A backpack is look only: BUILT (Tom: "somebody could come up to it and look in it. But they wouldn't be able to relocate it. Or take something out of it").** A backpack a player sets down now lies there in every player's game. Walk up, press A: its owner's name and everything in it, an idol and an advantage too. There is no menu, so nothing can be taken and it cannot be moved. Only its owner gets PICK IT UP. The host's card for a set-down backpack lists the same things.
+  - **Owned items, where that stands.** An idol and an advantage only ever live in the backpack (they cannot be held or set down), so with the backpack look-only they cannot be stolen. A torch was already its owner's alone. The canteen and the journal are not items yet; the rule goes on them when they are built. Giving an idol or advantage to another player is not built.
+  - Still open from 3 December: a mat lying out, and a pillow on a mat, can be stolen. Tom has not been asked again.
+  - Not tested with two real devices: the test puts a second player's backpack into the shared list by hand.
