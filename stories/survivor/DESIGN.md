@@ -3037,4 +3037,10 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - Immunity only: no prize boxes. *(Claude's note: the game does not yet keep track of who holds immunity. "For" is what players are told and what the host is reminded of.)*
   - NOT DONE: a prize for second place; picking one player after the merge (it picks a tribe); the timed meal at camp; a game actually running (they are all still ideas).
   - Two instruction lines in the step trail were cut to status lines: "Nobody is at a challenge yet." and "Nobody is at Tribal yet."
-
+- 2026-12-04: **Containers and rice: BUILT, first slice of job 5 (Tom: "Start it").** Four containers, one list in `data.js` (`BOXES`): sack (1 slot of 18, one kind at a time), crate (4 slots), small basket (3 slots of 2), big basket (3 slots of 3). A player walks up and presses A: TAKE (1 or all) or PUT IN. Full slots of the same thing spill into the next slot, so a big basket is nine coconuts at most.
+  - **A crate slot holds 6. That is Claude's number**, Tom has not set it. He said four slots; nobody said how many to a slot.
+  - **Rice** is new: raw rice is worth 0, cooked rice 2, three minutes on the fire *(Claude's numbers, to match the other food; the water it needs comes with the well, job 6)*. Rice needs a container: set down loose, it is lost (Tom: "loose rice disappears").
+  - **Starting gear comes in crates** (Tom: "Maybe the crate is where the gear that we give them at the beginning goes"; "If you add more items, it would just add more crates"). Four things to a crate. Rice ticked in Tribes start with is a full sack of 18 standing beside. No two touch.
+  - **The host** has a Containers kind in Items, can put one on the map, and its card lists what is inside with + and - and Put in.
+  - A container does not go in a backpack (a container never goes in a container).
+  - Not built yet: carrying a container, building baskets (needs fronds), the chair, bench, table and firewood rack, owned items, the backpack look-only rule.

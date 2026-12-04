@@ -297,7 +297,17 @@
     mound: p => { p.rect(5, 8, 6, 1, AM); p.rect(3, 9, 10, 1, AM); p.rect(2, 10, 12, 4, AM); p.rect(5, 9, 6, 1, BT); p.rect(3, 10, 10, 3, BT); p.px(6, 10, CR); p.px(9, 11, PE); p.px(5, 12, PE); p.px(11, 12, PE); },
     /* a rack: where a smart item lives (Tom, 2026-12-01: "a fixed rack players cannot move"). Two posts and a bar; data.js hangs the tool on it */
     rack: p => { p.rect(3, 14, 10, 1, PE); p.rect(2, 3, 2, 12, IN); p.rect(12, 3, 2, 12, IN); p.rect(2, 4, 1, 10, WN); p.rect(12, 4, 1, 10, WN); p.rect(1, 3, 14, 2, IN); p.rect(2, 3, 12, 1, AM); },
-    mat: p => { p.rect(2, 1, 12, 14, IN); p.rect(3, 2, 10, 12, AM); [4, 7, 10].forEach(y => p.rect(3, y + 1, 10, 1, WN)); p.rect(4, 2, 8, 3, CR); p.rect(4, 4, 8, 1, LV); }
+    mat: p => { p.rect(2, 1, 12, 14, IN); p.rect(3, 2, 10, 12, AM); [4, 7, 10].forEach(y => p.rect(3, y + 1, 10, 1, WN)); p.rect(4, 2, 8, 3, CR); p.rect(4, 4, 8, 1, LV); },
+    /* CONTAINERS (Tom, 2026-12-04): drawn fresh, in the island's own colours.
+       A sack: burlap, tied at the neck, plump when it holds something and slumped when it does not.
+       A crate: a slatted wooden box with corner posts; its lid on when full, off and leaning when empty.
+       Baskets: woven frond, a small round one and a wide one with a handle. */
+    sack: p => { p.rect(4, 14, 9, 1, PE); p.rect(4, 6, 9, 8, IN); p.rect(3, 8, 11, 5, IN); p.rect(5, 7, 7, 6, BT); p.rect(4, 9, 9, 3, BT); p.rect(5, 12, 7, 1, AM); p.px(4, 11, AM); p.px(12, 11, AM); p.rect(6, 4, 5, 2, IN); p.rect(7, 4, 3, 2, BT); p.rect(6, 6, 5, 1, WN); p.px(5, 3, IN); p.px(11, 3, IN); p.px(6, 8, CR); p.px(7, 9, CR); p.px(10, 10, AM); p.px(8, 11, AM); },
+    sack_e: p => { p.rect(3, 14, 11, 1, PE); p.rect(3, 11, 11, 3, IN); p.rect(4, 10, 8, 1, IN); p.rect(4, 11, 9, 2, BT); p.rect(5, 10, 6, 1, BT); p.rect(4, 13, 9, 1, AM); p.rect(11, 9, 3, 2, IN); p.px(12, 10, BT); p.rect(10, 11, 1, 2, WN); p.px(6, 11, CR); },
+    crate: p => { p.rect(2, 14, 12, 1, PE); p.rect(2, 4, 12, 10, IN); p.rect(3, 5, 10, 8, AM); [7, 10].forEach(y => p.rect(3, y, 10, 1, WN)); p.rect(3, 5, 1, 8, WN); p.rect(12, 5, 1, 8, WN); p.rect(2, 3, 12, 2, IN); p.rect(3, 3, 10, 1, BT); p.px(4, 6, BT); p.px(11, 6, BT); p.px(4, 12, WN); p.px(11, 12, WN); p.px(7, 8, CR); },
+    crate_e: p => { p.rect(2, 14, 12, 1, PE); p.rect(2, 5, 12, 9, IN); p.rect(3, 6, 10, 7, AM); p.rect(4, 6, 8, 2, IN); [9, 11].forEach(y => p.rect(3, y, 10, 1, WN)); p.rect(3, 6, 1, 7, WN); p.rect(12, 6, 1, 7, WN); p.rect(11, 1, 4, 2, IN); p.rect(12, 1, 2, 1, BT); p.rect(13, 3, 1, 3, IN); },   // the lid off, leaning on a corner
+    basket_s: p => { p.rect(4, 14, 8, 1, PE); p.rect(4, 8, 8, 6, IN); p.rect(3, 9, 10, 3, IN); p.rect(5, 9, 6, 4, AM); p.rect(4, 10, 8, 1, BT); p.rect(4, 12, 8, 1, WN); [5, 7, 9].forEach(x => p.px(x, 11, WN)); [6, 8, 10].forEach(x => p.px(x, 9, BT)); p.rect(4, 7, 8, 1, IN); p.rect(5, 7, 6, 1, CR); },
+    basket_l: p => { p.rect(2, 14, 12, 1, PE); p.rect(2, 8, 12, 6, IN); p.rect(1, 9, 14, 3, IN); p.rect(3, 9, 10, 4, AM); p.rect(2, 10, 12, 1, BT); p.rect(2, 12, 12, 1, WN); [3, 5, 7, 9, 11].forEach(x => p.px(x, 11, WN)); [4, 6, 8, 10, 12].forEach(x => p.px(x, 9, BT)); p.rect(2, 7, 12, 1, IN); p.rect(3, 7, 10, 1, CR); p.rect(4, 3, 1, 4, IN); p.rect(11, 3, 1, 4, IN); p.rect(5, 2, 6, 1, IN); p.px(5, 3, WN); p.px(10, 3, WN); }
   };
   /* the fire pit (Tom: "stone could be used to make a little fire pit"): a ring of stones; sticks laid in it; flames; and the
      pot sitting on top. One picture for each state, put together from those four parts. */
@@ -341,6 +351,7 @@
     sword:   { name: 'SWORD', hold: false, icon: p => { [[7, 0], [6, 1], [5, 2], [4, 3], [3, 4]].forEach(q => { p.px(q[0], q[1], LV); }); p.px(7, 1, IN); p.px(6, 2, IN); p.px(5, 3, IN); p.px(4, 4, IN); p.px(1, 4, PW); p.px(2, 5, PW); p.px(3, 6, PW); p.px(2, 4, CR); p.px(3, 5, LV); p.px(1, 6, PW); p.px(0, 7, LV); p.px(1, 7, PW); } },   // the host's rapier: a thin blade, a silver hilt (Tom, 2026-12-03)
     pot:     { name: 'POT', hold: false, icon: p => { p.rect(3, 0, 2, 1, IN); p.px(2, 1, IN); p.px(5, 1, IN); p.rect(0, 2, 8, 1, IN); p.rect(1, 3, 6, 5, IN); p.rect(2, 3, 4, 4, PW); p.px(2, 3, LV); p.px(2, 4, LV); } },
     flint:   { name: 'FLINT', hold: false, icon: p => { p.rect(0, 3, 5, 5, IN); p.rect(1, 4, 3, 3, PW); p.px(1, 4, LV); p.rect(4, 2, 3, 2, IN); p.px(5, 2, LV); p.px(6, 0, AM); p.px(7, 1, BT); p.px(5, 0, RB); p.px(7, 3, AM); } },
+    rice:    { name: 'RICE', hold: false, icon: p => { p.rect(1, 4, 6, 3, IN); p.rect(2, 3, 4, 1, IN); p.rect(0, 5, 8, 2, IN); p.rect(1, 5, 6, 1, CR); p.rect(2, 4, 4, 1, CR); p.rect(1, 6, 6, 1, LV); p.px(3, 3, CR); p.px(2, 5, LV); p.px(5, 4, LV); p.px(4, 6, CR); } },   // a small heap of grains
     fishgear: { name: 'FISHING SPEAR', hold: false, icon: p => { [[0, 7], [1, 6], [2, 5], [3, 4], [4, 3]].forEach(q => p.px(q[0], q[1], WN)); p.px(5, 2, IN); p.px(6, 1, LV); p.px(7, 0, LV); p.px(5, 0, LV); p.px(5, 1, IN); p.px(7, 2, LV); p.px(6, 2, IN); p.px(1, 7, IN); p.px(0, 6, IN); } }
   });
   /* cooked food, and a coconut that has been opened: the same picture with a mark (two wisps of steam; the white of the nut) */
@@ -348,7 +359,7 @@
   G.defineItems({
     fish_c: { name: 'COOKED FISH', hold: false, icon: steamed('fish') }, grub_c: { name: 'COOKED GRUB', hold: false, icon: steamed('grub') }, snail_c: { name: 'COOKED SNAIL', hold: false, icon: steamed('snail') },
     cassava_c: { name: 'COOKED CASSAVA', hold: false, icon: steamed('cassava') }, egg_c: { name: 'COOKED EGG', hold: false, icon: steamed('egg') },
-    chicken_c: { name: 'COOKED CHICKEN', hold: false, icon: steamed('chicken') },
+    chicken_c: { name: 'COOKED CHICKEN', hold: false, icon: steamed('chicken') }, rice_c: { name: 'COOKED RICE', hold: false, icon: steamed('rice') },
     coconut_o: { name: 'OPEN COCONUT', hold: false, icon: p => { p.disc(4, 4, 3, IN); p.disc(4, 4, 2, WN); p.rect(3, 3, 3, 2, CR); p.px(4, 5, CR); } }
   });
 })();
