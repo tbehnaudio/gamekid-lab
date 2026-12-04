@@ -18,8 +18,10 @@
       G.text(words.join('   '), x0 + 1, 3, C.IN); G.text(words.join('   '), x0, 2, C.CR);
       let n = 0; words.slice(0, -1).forEach(wd => { n += wd.length; G.rect(x0 + n * 6 + 7, 5, 2, 2, C.AM); n += 3; });   // a gold dot between the words
     } else G.textCenter('SURVIVE', 60, C.CR, 2);
-    if (!G.listUI && ((G.tick >> 5) & 1)) G.textCenter('PRESS {A}', 135, C.CR, 1);
+    if (!G.listUI && !S.titleHold() && ((G.tick >> 5) & 1)) G.textCenter('PRESS {A}', 135, C.CR, 1);   // waiting in the queue: the logo and nothing else (data.js)
   };
+
+  S.titleHold = () => !!(G.inQueue && G.inQueue());              // the title waits: A does nothing until the player is let in
 
   S.drawCard = function () {
     const C = G.C;

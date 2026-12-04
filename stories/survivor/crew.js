@@ -145,14 +145,25 @@
     S.cast.forEach(c => {
       const tr = S.tribes[c.tribe], list = spots[c.tribe] || (spots[c.tribe] = campSpots(tr.camp, S.cast.filter(q => q.tribe === c.tribe).length + 2)), at = list.shift() || { x: 0, y: 0 };
       const p = { who: c.name, cast: c, tribe: tr, style: G.survivorLook(c.look, tr.color, true, false), bare: G.survivorLook(c.look, tr.color, false, false), map: 'world', x: at.x, y: at.y, home: at, dir: 'down', seen: true, wait: 20 + Math.random() * 240, last: null, trail: [], has: [] };
-      if (S.me === c.id && seatCast()) { p.real = true; p.seen = false; if (was && was.seen) Object.assign(p, { map: was.map, x: was.x, y: was.y, dir: was.dir, pack: was.pack, packAt: was.packAt, matAt: was.matAt, has: was.has || [], seen: true }); }
-      if (c.unplaced && !p.real) { p.away = true; p.hold = true; }     // not on the set yet: the season has begun but nobody has been brought in (Tom, 2026-12-03: "the whole map would be blank")
+      if (S.me === c.id && seatCast()) { p.real = true; if (!c.unplaced) p.seen = false; if (!c.unplaced && was && was.seen) Object.assign(p, { map: was.map, x: was.x, y: was.y, dir: was.dir, pack: was.pack, packAt: was.packAt, matAt: was.matAt, has: was.has || [], seen: true }); }
+      if (c.unplaced) { p.away = true; p.hold = true; }     // not on the set yet: the season has begun but nobody has been brought in (Tom, 2026-12-03: "the whole map would be blank")
+      /* THE QUEUE (Tom, 2026-12-03: "all the players will just be waiting in the queue effectively. to be released into the island ...
+         the queue, as far as the players concerned, will be just the logo"). A player waiting is like everyone else on this map: The
+         opening brings them in on the boats. Their own screen shows only the logo until then (data.js). */
       people.push(p); if (p.seen) snap(p);
     });
   }
+  let sentWait = null;                                          // what the game was last told: waiting in the queue, or not
   function sendJoin() {                                         // tell the game who its player is this season (or nobody, when the season ends)
     const S = crew.season, c = S.begun ? S.cast.find(q => q.id === S.me) : null, p = c && people.find(q => q.cast === c);
-    if (chan) chan.postMessage({ t: 'join', me: c ? { id: c.id, name: c.name, tribe: S.tribes[c.tribe].name, look: c.look, buff: S.tribes[c.tribe].color, at: p.home } : null });
+    sentWait = !!(c && c.unplaced);                             // waiting: their screen shows only the logo. here: where they stand when they are let in
+    if (chan) chan.postMessage({ t: 'join', me: c ? { id: c.id, name: c.name, tribe: S.tribes[c.tribe].name, look: c.look, buff: S.tribes[c.tribe].color, at: p.home, waiting: sentWait, here: p.seen && p.map === 'world' && !p.away ? { x: p.x, y: p.y } : null } : null });
+  }
+  const queued = p => !!(p && p.real && p.cast && p.cast.unplaced);   // this device's player, still in the queue: moved like everyone else
+  function checkQueue() {                                       // the player on this device was let in (or sent back to wait): tell their game
+    const p = people.find(q => q.real && q.cast); if (!p || !crew.season.begun) return;
+    if (sentWait === null) { sentWait = queued(p); return; }
+    if (queued(p) !== sentWait) { save(); sendJoin(); }
   }
   function setupPeople() {
     people.length = 0;
@@ -166,7 +177,7 @@
   const wpx = (map, x, y) => [x * T, y * T];
   function snap(p) { const q = wpx(p.map, p.x, p.y); p.px = q[0]; p.py = q[1]; p.moving = false; }
   function hear(m, old) {                                       // the game says where its hero is
-    const p = person('YOU'); if (!p) return;
+    const p = person('YOU'); if (!p || queued(p)) return;          // still in the queue: their screen is only the logo, so what it says is old
     if (m.world) { m = Object.assign({}, m, { map: 'world', x: m.world.x, y: m.world.y }); }   // out on the big island: the place is in whole-island tiles
     else return;
     const moved = !p.seen || p.map !== m.map || p.x !== m.x || p.y !== m.y;
@@ -1398,7 +1409,7 @@
   function draw() {
     requestAnimationFrame(draw);
     if (!base) return;
-    tick++; movePeople(); stepGather(); stepTrips(); stepDocks(); stepOpening(); stepRoutes(); if (!(tick % 12)) tellCast();
+    tick++; movePeople(); stepGather(); stepTrips(); stepDocks(); stepOpening(); stepRoutes(); checkQueue(); if (!(tick % 12)) tellCast();
     if (wrap.clientWidth < 4) return;                            // only the game is showing
     resize();
     if (!(tick % 120)) watchRacks();
@@ -1446,7 +1457,7 @@
     const nameTags = [];
     if (layers.people) people.forEach(p => {
       if (!p.seen || p.away || !inMode(p.map)) return;
-      const on = !p.real || live(), picked = sel && sel.who === p.who;
+      const on = !p.real || queued(p) || live(), picked = sel && sel.who === p.who;
       p.trail.forEach((t, i) => { if (t[0] !== p.map) return; const q = wpx(t[0], t[1], t[2]); ctx.globalAlpha = (i + 1) / p.trail.length * 0.75; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(X(q[0] + 8), Y(q[1] + 12), Math.max(2, 1.6 * s), 0, 6.3); ctx.fill(); });
       ctx.globalAlpha = on ? 1 : 0.5;
       const style = p.real && !p.pack ? p.bare : p.style, frame = p.moving ? ((Math.floor(tick / 9) & 1) ? 1 : 2) : 0;
@@ -2105,7 +2116,7 @@
     const L = LANDINGS.find(q => q.id === (crew.maroon || 'monuriki-east')) || LANDINGS.find(q => q.id === 'monuriki-east'), la = L && landingAt(L); if (!la) return false;
     let vx = 0, vy = 0; for (let j = -8; j <= 8; j++) for (let i = -8; i <= 8; i++) if (wet(la.x + i, la.y + j)) { vx += i; vy += j; }
     const m = Math.hypot(vx, vy); if (!m) return false; vx /= m; vy /= m;                 // v: out to sea from the beach
-    const S = crew.season, cast = people.filter(p => p.cast && !onLeave(p) && !p.real); if (!cast.length) return false;
+    const S = crew.season, cast = people.filter(p => p.cast && !onLeave(p) && (!p.real || queued(p))); if (!cast.length) return false;   // a player waiting in the queue comes in on the boats like everyone else
     const tribes = S.tribes.map((tr, i) => ({ tr, list: cast.filter(p => p.cast.tribe === i) })).filter(t => t.list.length), n = tribes.length;
     const dir = dir4(-vx, -vy);                                                       // bow first, in toward the beach
     const boats = tribes.map((t, k) => { const o = (k - (n - 1) / 2) * 8, d = wetBy(Math.round(la.x + vx * 3 - vy * o), Math.round(la.y + vy * 3 + vx * o), 12) || { x: Math.round(la.x + vx * 3), y: Math.round(la.y + vy * 3) };
@@ -2190,10 +2201,11 @@
     document.body.classList.remove('menu'); tab = 'live'; if (!S.cast.some(c => c.id === S.me)) S.me = S.cast[0].id;
     if (!crew.schedule && SCH) { if (!setup) setup = Object.assign({}, SCH.DEFAULTS, { start: today() }); crew.schedule = SCH.build(Object.assign(setup, SEA.forSchedule(S.rules), { players: S.cast.length })); }
     /* on a phone the panel drops out of the way: the map is the news */
+    S.cast.forEach(c => { c.unplaced = true; });                  // before the people are made, so the player's own screen hears it is waiting
     setupPeople(); sendJoin(); fillMe(); follow = null; if (sheetOn()) { setSheet(0); resize(); } setMode('island'); const ps = people.filter(p => p.seen || p.home), xs = ps.map(p => (p.home || p).x), ys = ps.map(p => (p.home || p).y);
     trips = []; docks = []; moored = {}; opening = null; dropHost();
     /* NOBODY ON THE MAP YET (Tom, 2026-12-03: "when you begin, don't drop the players into their tribe yet ... the whole map would be blank ... fire off the animation and then everybody gets gathered at Monuriki and then from there you send everyone to their camps") */
-    S.cast.forEach(c => { c.unplaced = true; }); people.forEach(p => { if (p.cast && !p.real) { p.away = true; p.hold = true; p.route = null; } });
+    people.forEach(p => { if (p.cast) { p.away = true; p.hold = true; p.route = null; } });
     void xs; void ys; fitAll();
     save(); say('The season has begun. Nobody is on the set yet: play The opening in Events to bring them in.');
   }

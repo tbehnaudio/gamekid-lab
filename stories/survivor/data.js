@@ -348,7 +348,27 @@
      server, the two pages talk inside one browser: the crew's list is kept in the browser's storage, and a
      message tells the other page to look again. The game tells the crew view where the hero is. */
   const CREW_KEY = 'survivor-crew-v1';
-  let crew = { things: [] }, lastSent = '', joining = null;
+  let crew = { things: [] }, lastSent = '', joining = null, joinId;
+  /* THE QUEUE (Tom, 2026-12-03: "pressing begin to basically start the game, and all the players will just be waiting in the queue
+     effectively. to be released into the island ... the queue, as far as the players concerned, will be just the logo"). From Begin
+     until The opening brings them in, a player's screen is the logo and nothing else: no PRESS A, no walking, no menu. When they are
+     let in, they stand where The opening left them on the beach. Who this screen's player is: the host's last word, or else the
+     test seat picked in the host's name box. */
+  const QKEY = 'survivor-queued';
+  let wasQueued = (() => { try { return localStorage.getItem(QKEY) === '1'; } catch (e) { return false; } })();
+  G.inQueue = function () {
+    const S = crew.season; if (G.HOSTMODE || !S || !S.begun || !Array.isArray(S.cast)) return false;
+    let id = joinId; if (id === undefined) { let seat = null; try { seat = localStorage.getItem('survivor-seat'); } catch (e) { /* fine */ } id = seat === 'cast' ? S.me : null; }
+    const c = id && S.cast.find(q => q.id === id); return !!(c && c.unplaced);
+  };
+  function queueMark(on) { wasQueued = on; try { if (on) localStorage.setItem(QKEY, '1'); else localStorage.removeItem(QKEY); } catch (e) { /* fine */ } }
+  function queueScreen() {                                       // the logo over everything while waiting; the game itself is held still (below)
+    if (!G.inQueue()) return;
+    if (!wasQueued) queueMark(true);
+    if (G.state.scene === 'world' && G.story.drawTitle) G.story.drawTitle();
+  }
+  window.addEventListener('load', () => G.overlays.push(queueScreen));   // last, so nothing the game draws (the backpack, the belly) shows over the logo
+  async function holdQueue() { while (G.inQueue()) await G.frame(); }
   const chan = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('survivor-island') : null;
   function crewLoad() {
     try { const c = JSON.parse(localStorage.getItem(CREW_KEY) || 'null'); crew = (c && Array.isArray(c.things)) ? c : { things: [] }; } catch (e) { crew = { things: [] }; }
@@ -395,16 +415,20 @@
     }
     else if (G.HOSTMODE) { /* the rest are orders for a castaway */ }
     else if (d.t === 'goto' && ISLAND.go) ISLAND.go(d.to);
-    else if (d.t === 'join') joining = { me: d.me || null };     // the host began a season, or the player picked who to be: step in as them (done when the game is free)       // the host moves the player: to camp, or out to the big island
+    else if (d.t === 'join') { joining = { me: d.me || null }; joinId = d.me ? d.me.id : null; }     // the host began a season, or the player picked who to be: step in as them (done when the game is free)       // the host moves the player: to camp, or out to the big island
   };
   G.overlays.push(function tellCrew() {                          // draws nothing: it reports the hero's place whenever it changes
     if (G.state.scene !== 'world' || !G.player || !G.map || !G.S) return;
     if (G.wokeOnMat) { G.wokeOnMat = false; G.toast('YOU WAKE ON YOUR MAT'); }
     if (joining && !G.busy && !G.dlg && !G.HOSTMODE) {                          // become a cast member: their look and buff, set down at their tribe's camp
       const me = joining.me, was = F().me; joining = null; F().me = me ? { id: me.id, name: me.name, tribe: me.tribe, look: me.look, buff: me.buff } : null;
-      if (me && me.at && ISLAND.go && (!was || was.id !== me.id || was.tribe !== me.tribe)) ISLAND.go(me.at, 'YOU ARE ' + me.name + ' OF ' + me.tribe);
+      const letIn = me && !me.waiting && wasQueued; if (me && !me.waiting) queueMark(false);
+      if (me && me.waiting) { /* in the queue: they are set down when they are let in */ }
+      else if (letIn && ISLAND.go && (me.here || me.at)) ISLAND.go(me.here || me.at, 'YOU ARE ' + me.name + ' OF ' + me.tribe);
+      else if (me && me.at && ISLAND.go && (!was || was.id !== me.id || was.tribe !== me.tribe)) ISLAND.go(me.at, 'YOU ARE ' + me.name + ' OF ' + me.tribe);
       wear(); lastSent = ''; if (G.autosave) G.autosave();
     }
+    if (G.inQueue()) { if (!G.busy) G.runScript(holdQueue); return; }   // waiting: held still, and nothing to tell the host
     if (!chan) return;
     if (!(G.tick % 300)) chan.postMessage({ t: 'alive', who: meName() });   // still here: the host's page lets a smart item go home when its holder stops saying so
     const P = G.player, f = F();

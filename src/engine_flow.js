@@ -14,7 +14,7 @@
   /* ================= title, intro, chapter card ================= */
   async function titleFlow() {
     G.state.scene = 'title'; G.audio.music('title'); G.input.clear();
-    while (true) { await G.frame(); const b = G.input.pop(); if (b === 'a' || b === 'start') break; }
+    while (true) { await G.frame(); const b = G.input.pop(); if ((b === 'a' || b === 'start') && !(G.story.titleHold && G.story.titleHold())) break; }   // opt-in: a story may hold the title (Survivor's queue)
     G.audio.sfx('select');
     const has = !!G.store.read();
     const items = has ? ['CONTINUE', 'NEW GAME'] : ['NEW GAME'];
