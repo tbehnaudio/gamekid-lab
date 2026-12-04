@@ -17,11 +17,10 @@ Stories in the lab:
   Mockingbird*, where you play Scout. Tyler's.
 - **Noah's Ark** (`stories/noah/`, `noah.html`): Tom's. The first of a series of Bible-story
   games. Its own purpose and rules are in `stories/noah/DESIGN.md`.
-- **Survivor: Test Island** (`stories/survivor/`, `survivor.html`): Tom's. A first playable sketch of a
-  much bigger idea: a season runner for a Survivor-style online reality game, where the cast plays and
-  the production crew runs the show, all inside the 8-bit world. The vision, and what is and is not
-  built, are in `stories/survivor/DESIGN.md`. It has a second page, `survivor_crew.html`: a mock-up of the
-  host and production crew's view.
+- **SURVIVE** (was "Survivor: Test Island"; `stories/survivor/`, `survivor.html`): Tom's. A season runner for a
+  Survivor-style online reality game, where the cast plays and the host runs the show, all inside the 8-bit
+  world, on the show's real set in Fiji. Where it stands today is in `stories/survivor/STATUS.md`; the vision
+  and every decision are in `stories/survivor/DESIGN.md`. Its second page, `survivor_crew.html`, is the host's page.
 
 ## The library goal (Tyler, 2026-11-30)
 
