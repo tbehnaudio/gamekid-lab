@@ -169,6 +169,73 @@
     p.rect(0, 15, 16, 1, IN); };
   TP['X'] = p => { TP['p'](p); p.rect(4, 13, 9, 2, AM); p.rect(5, 1, 6, 13, IN); p.rect(6, 2, 4, 11, LV); p.rect(6, 2, 1, 11, CR); p.rect(7, 4, 2, 1, PW); p.rect(7, 7, 2, 2, PW); p.px(8, 11, PW); };   // the standing stone
   TP['S'] = p => { sand(p); p.rect(7, 8, 2, 8, WN); p.rect(2, 2, 12, 7, IN); p.rect(3, 3, 10, 5, BT); p.rect(4, 5, 6, 1, WN); p.rect(10, 4, 1, 3, WN); p.px(11, 5, WN); };   // a signpost: an arrow
+  /* ================= THE TRIBAL COUNCIL SET (tribal_set.js lays it out) =================
+     Drawn the way Tom's sketches go (2026-12-03, "basic drawings of some shapes to get your structural juices flowing"):
+     each piece one plain shape with an ink outline, its detail in lines laid over it (a grid, slats, hatching). Firelight
+     colours on worn ground; woven screens of reed; dark wood; stone round the fire. */
+  const qFloor = p => { base(p, PE); [[2, 3], [11, 2], [6, 9], [13, 12], [3, 13], [9, 6]].forEach(([x, y], i) => p.px(x, y, i % 2 ? WN : BT)); };   // trodden ground inside the ring
+  const qPlank = p => { base(p, WN); for (let x = 0; x < 16; x += 4) p.rect(x, 0, 1, 16, IN); p.rect(1, 3, 2, 1, AM); p.rect(9, 11, 2, 1, AM); p.px(6, 7, AM); };   // boardwalk: planks laid across the way
+  TP['Qd'] = qFloor;
+  TP['Qe'] = qPlank;
+  TP['Qg'] = qPlank;                                                                                    // the gates: the boardwalk runs on through them
+  const screen = p => {                                                                                // a woven screen of reed: a grid of lines over a flat body, posts at the ends
+    qFloor(p); p.rect(0, 1, 16, 12, IN); p.rect(0, 2, 16, 10, AM);
+    for (let y = 4; y < 12; y += 3) p.rect(0, y, 16, 1, WN); for (let x = 2; x < 16; x += 4) p.rect(x, 2, 1, 10, WN);
+    p.rect(0, 2, 16, 1, BT); p.rect(0, 12, 16, 2, IN);
+  };
+  TP['Qw'] = screen;
+  TP['Qt'] = p => { screen(p); p.rect(7, 0, 3, 13, IN); p.rect(8, 1, 1, 12, WN); p.rect(6, 0, 5, 2, IN); p.px(8, 0, AM); };   // a torch post in the screen (its flame is drawn alive over it: data.js)
+  /* the fire pit, 3 tiles by 3: a ring of stones, logs laid in a star, and the fire */
+  const pit = (p, part) => {
+    qFloor(p); const ox = (part % 3) * 16, oy = Math.floor(part / 3) * 16, px = (x, y, c) => { const a = x - ox, b = y - oy; if (a >= 0 && b >= 0 && a < 16 && b < 16) p.px(a, b, c); };
+    for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) {
+      const d = Math.hypot(x - 23.5, y - 23.5);
+      if (d < 21 && d >= 17) px(x, y, d >= 20 ? IN : (Math.floor(Math.atan2(y - 23.5, x - 23.5) * 4) % 2 ? LV : PW));   // the stones
+      else if (d < 17) px(x, y, d >= 16 ? IN : WN);                                                                       // the bed of ash and coal
+    }
+    for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + 0.3; for (let r = 4; r < 15; r++) { const x = Math.round(23.5 + Math.cos(a) * r), y = Math.round(23.5 + Math.sin(a) * r); px(x, y, IN); px(x + 1, y, AM); } }   // logs
+    [[24, 10, 6, RB], [24, 15, 5, AM], [24, 19, 3, BT]].forEach(([x, y, r, c]) => { for (let j = -r; j <= r * 2; j++) for (let i = -r; i <= r; i++) if (Math.abs(i) <= r * (1 - Math.max(0, -j) / (r + 1)) && Math.abs(i) <= r - Math.max(0, j - r) / 2) px(x + i, y + j + 4, c); });   // the flames, tall in the middle
+  };
+  for (let k = 0; k < 9; k++) TP['Qf' + k] = p => pit(p, k);
+  /* a stump to sit on, and behind it (on the side away from the fire) the holder a player's torch stands in */
+  const stump = (p, face) => {
+    qFloor(p); p.disc(8, 9, 6, IN); p.disc(8, 9, 5, WN); p.disc(8, 8, 5, AM); p.disc(8, 8, 3, PE); p.disc(8, 8, 1, AM); p.px(6, 6, BT); p.rect(4, 12, 1, 2, IN); p.rect(11, 12, 1, 2, IN);   // a log end: bark, rings
+    const at = { l: [14, 1], r: [1, 1], u: [7, 13], d: [7, 0] }[face];                                     // the holder's post
+    if (face === 'u') { p.rect(at[0], 11, 3, 5, IN); p.rect(at[0] + 1, 11, 1, 5, WN); p.rect(at[0] - 1, 11, 5, 2, IN); }
+    else if (face === 'd') { p.rect(at[0], 0, 3, 4, IN); p.rect(at[0] + 1, 0, 1, 4, WN); p.rect(at[0] - 1, 0, 5, 2, IN); }
+    else { p.rect(at[0], 1, 2, 13, IN); p.rect(at[0] + (face === 'l' ? 0 : 1), 2, 1, 11, WN); p.rect(at[0] - 1, 0, 4, 2, IN); }
+  };
+  ['u', 'd', 'l', 'r'].forEach(f => { TP['Qs' + f] = p => stump(p, f); });
+  /* the jury's bench: one long plank on legs, the rows of them joining up */
+  const bench = (p, face) => {
+    qFloor(p); const tall = face === 'l' || face === 'r';
+    if (!tall) { p.rect(0, 5, 16, 6, IN); p.rect(0, 6, 16, 3, AM); p.rect(0, 9, 16, 1, WN); for (let x = 3; x < 16; x += 6) p.rect(x, 6, 1, 3, WN); p.rect(2, 11, 2, 3, IN); p.rect(12, 11, 2, 3, IN); }
+    else { p.rect(5, 0, 6, 16, IN); p.rect(6, 0, 3, 16, AM); p.rect(9, 0, 1, 16, WN); for (let y = 3; y < 16; y += 6) p.rect(6, y, 3, 1, WN); }
+  };
+  ['u', 'd', 'l', 'r'].forEach(f => { TP['Qj' + f] = p => bench(p, f); });
+  TP['Qh'] = p => { qFloor(p); p.rect(2, 2, 12, 12, IN); p.rect(3, 3, 10, 10, AM); for (let k = 3; k < 13; k += 2) { p.rect(3, k, 10, 1, BT); } p.rect(3, 3, 1, 10, WN); p.rect(12, 3, 1, 10, WN); };   // the host's mat
+  TP['Qp'] = p => { qFloor(p); p.rect(3, 2, 10, 13, IN); p.rect(4, 3, 8, 11, WN); p.rect(4, 3, 8, 2, AM); p.rect(2, 2, 12, 2, IN); p.rect(3, 2, 10, 1, BT); for (let y = 6; y < 13; y += 3) p.rect(5, y, 6, 1, IN); p.px(7, 8, AM); p.px(8, 11, AM); };   // the host's stand: carved dark wood
+  TP['Qu'] = p => { qFloor(p); p.rect(1, 9, 14, 3, IN); p.rect(2, 9, 12, 1, AM); p.rect(2, 12, 2, 3, IN); p.rect(12, 12, 2, 3, IN);   // the urn on its little table
+    p.rect(6, 2, 4, 1, IN); p.rect(5, 3, 6, 1, IN); p.rect(4, 4, 8, 5, IN); p.rect(5, 4, 6, 4, PE); p.rect(6, 3, 4, 1, AM); p.rect(5, 5, 6, 1, RB); p.px(6, 6, BT); };
+  TP['Qx'] = p => { qFloor(p); [[3, 8], [5, 4], [9, 3], [12, 6], [12, 10], [8, 12], [4, 11]].forEach(([x, y]) => { p.rect(x, y, 2, 2, IN); p.px(x, y, LV); }); };   // a ring of pebbles: where the voted-out player stands to be snuffed
+  TP['Qk'] = p => { qFloor(p); p.rect(1, 6, 14, 9, IN); p.rect(2, 7, 12, 3, LV); p.rect(2, 10, 12, 4, PW); p.rect(2, 7, 12, 1, CR); };   // a stone step up to the booth
+  TP['Qv'] = p => { base(p, WN); for (let y = 0; y < 16; y += 4) p.rect(0, y, 16, 1, IN); p.rect(2, 2, 3, 1, AM); p.rect(9, 10, 3, 1, AM); };   // the booth's deck, where the voter stands
+  /* the voting booth, 3 tiles by 2: a raised deck behind woven screens, open toward the fire, the pedestal with the parchment and
+     the urn on it */
+  const booth = (p, part) => {
+    const ox = (part % 3) * 16, oy = Math.floor(part / 3) * 16, px = (x, y, c) => { const a = x - ox, b = y - oy; if (a >= 0 && b >= 0 && a < 16 && b < 16) p.px(a, b, c); };
+    qFloor(p);
+    for (let y = 0; y < 32; y++) for (let x = 0; x < 48; x++) {
+      if (y >= 2 && y < 28 && x >= 1 && x < 47) px(x, y, (y - 2) % 4 === 0 ? IN : WN);                 // the deck
+      const wall = (x < 4 || x >= 44 || y >= 22) && y >= 2 && y < 30 && x >= 1 && x < 47;                // screens on three sides
+      if (wall) px(x, y, (x === 1 || x === 46 || y === 29 || y === 2) ? IN : ((x + y) % 4 === 0 ? WN : AM));
+    }
+    for (let y = 8; y < 20; y++) for (let x = 19; x < 29; x++) px(x, y, (x === 19 || x === 28 || y === 8 || y === 19) ? IN : PE);   // the pedestal
+    for (let y = 10; y < 15; y++) for (let x = 20; x < 27; x++) px(x, y, BT); px(22, 12, IN); px(23, 12, IN); px(25, 11, IN);           // the parchment on it
+    [[24, 15], [23, 16], [24, 16], [25, 16], [23, 17], [24, 17], [25, 17]].forEach(([x, y]) => px(x, y, RB));                          // the urn beside it
+  };
+  for (let k = 0; k < 6; k++) TP['Qb' + k] = p => booth(p, k);
+
   /* Things lying on the ground (the backpack, a coconut, the idol) are not tiles of their own: data.js lays the
      item's icon over whatever ground it is on. */
   G.addTiles(TP);
@@ -226,6 +293,8 @@
     note:    { name: 'NOTE', hold: false, icon: p => { p.rect(1, 0, 6, 8, IN); p.rect(2, 1, 4, 6, BT); p.rect(3, 2, 2, 1, WN); p.rect(3, 4, 2, 1, WN); } },
     coconut: { name: 'COCONUT', hold: false, icon: p => { p.disc(4, 4, 3, IN); p.disc(4, 4, 2, WN); p.px(3, 3, AM); p.px(5, 3, IN); } },
     wood:    { name: 'FIREWOOD', hold: false, icon: p => { p.rect(0, 2, 8, 2, IN); p.rect(1, 2, 6, 1, AM); p.rect(0, 5, 8, 2, IN); p.rect(1, 5, 6, 1, PE); p.px(7, 2, WN); p.px(0, 5, WN); p.px(3, 4, IN); p.px(5, 4, IN); } },
+    torch:   { name: 'TORCH', hold: false, icon: p => { p.rect(3, 2, 2, 6, IN); p.px(4, 3, WN); p.px(4, 5, WN); p.rect(2, 0, 4, 3, IN); p.rect(3, 1, 2, 1, AM); } },   // a bamboo torch, its wick cold
+    torch_l: { name: 'LIT TORCH', hold: false, icon: p => { p.rect(3, 4, 2, 4, IN); p.px(4, 5, WN); p.rect(2, 3, 4, 2, IN); p.rect(2, 1, 4, 2, RB); p.rect(3, 0, 2, 3, AM); p.px(3, 2, BT); } },
     bamboo:  { name: 'BAMBOO', hold: false, icon: p => { p.rect(1, 0, 2, 8, MT); p.rect(4, 0, 2, 8, MT); p.rect(1, 3, 2, 1, EM); p.rect(4, 5, 2, 1, EM); p.px(6, 1, EM); } },
     /* the host's catalogue (Tom, 2026-12-02): food, comfort, gear. Pictures and names only for now: they can be hidden, found and carried. */
     fish:    { name: 'FISH', hold: false, icon: p => { p.rect(0, 3, 6, 2, IN); p.rect(1, 2, 4, 4, IN); p.rect(1, 3, 4, 2, SK); p.rect(2, 4, 2, 1, CR); p.px(1, 3, IN); p.rect(6, 3, 1, 2, IN); p.px(6, 2, IN); p.px(7, 1, IN); p.px(6, 5, IN); p.px(7, 6, IN); } },

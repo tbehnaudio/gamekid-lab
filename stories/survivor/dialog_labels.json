@@ -222,6 +222,27 @@
    "sprites": [
     "you"
    ]
+  },
+  "data.js:tribalFire|": {
+   "name": "TRIBAL FIRE",
+   "event": "DIP TORCH",
+   "chapter": 0,
+   "sprites": [
+    "you"
+   ]
+  },
+  "data.js:tribalSit|": {
+   "name": "TRIBAL STUMP",
+   "event": "TORCH IN, SIT",
+   "chapter": 0,
+   "sprites": [
+    "you"
+   ]
+  },
+  "data.js:TRIBAL_USE|": {
+   "name": "TRIBAL SET",
+   "event": "LOOK",
+   "chapter": 0
   }
  }
 }

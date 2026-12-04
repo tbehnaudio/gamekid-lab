@@ -128,6 +128,7 @@
     return { x: gx, y: 100 * K };
   }
   /* ---------------- what is at any tile of the island ---------------- */
+  const TS = G.TRIBAL_SET || null;
   const MARK = new Map(), PIER = new Set(); if (SET && SET.marks) SET.marks.forEach(m => MARK.set(m[0] + m[1] * 65536, m[2]));
   /* trails and piers of the real set come as lines (set_chart.js) and are laid here as footpaths: a trail two tiles wide, a pier three, out over the water */
   function lay(line, wide, put) { for (let n = 0; n < line.length - 1; n++) { const a = line[n], b = line[n + 1], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.max(1, Math.ceil(Math.hypot(dx, dy) * 2)), across = Math.abs(dx) >= Math.abs(dy) ? [0, 1] : [1, 0];
@@ -137,6 +138,7 @@
   function ground(gx, gy) {
     if (PIER.size && PIER.has(gx + gy * 65536)) return 'p';      // a pier stands over the water
     const g = ground0(gx, gy), m = MARK.size ? MARK.get(gx + gy * 65536) : null;
+    const q = TS && TS.at(gx, gy); if (q && !'WKLRwe'.includes(g)) return q;   // the Tribal Council set (tribal_set.js), on land only
     return (m && !'WKLR'.includes(g)) ? m : g;
   }
   /* THE REAL SET: what stands on a tile of country. The chart says what really grows in each square (set_cover.json,
