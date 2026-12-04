@@ -15,11 +15,11 @@ You are continuing SURVIVE in `tbehnaudio/gamekid-lab`. Nothing here is a new de
 
 Show a screenshot at phone size after each one. Merge each one before starting the next.
 
-### 1. The last two bugs from Tom's Tribal run
+### 1. The last two bugs from Tom's Tribal run (DONE 4 Dec)
 - **Map framing when groups travel.** The host map should frame the group that is moving.
 - **The cluttered opening beach.** Take out the rock in the host's path, the tree in front, and the rock on the left. Check Yadua too.
 
-### 2. Tie votes, the show's way
+### 2. Tie votes, the show's way (DONE 4 Dec)
 A revote without the tied players. If still tied, the rest must agree, or draw rocks. This replaces "Vote again".
 
 ### 3. Leaving the game
