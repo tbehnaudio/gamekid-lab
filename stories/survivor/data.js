@@ -1492,7 +1492,7 @@
     return (hid[k] = s2.c);
   }
   function swing(b, sw) {
-    const d = SWEEP[swingDir] ? swingDir : 'down', v = DIRV[d] || [0, 1], px = b.x + 8 + v[0] * 3, py = b.y + 9 + v[1] * 2, ang = k => { const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; return SWEEP[d][0] + (SWEEP[d][1] - SWEEP[d][0]) * e; };
+    const d = SWEEP[swingDir] ? swingDir : 'down', v = DIRV[d] || [0, 1], px = b.x + 8 + v[0] * 3, py = b.y + 9 + v[1] * 2, ang = k => { const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; return Math.round((SWEEP[d][0] + (SWEEP[d][1] - SWEEP[d][0]) * e) / (Math.PI / 4)) * (Math.PI / 4); };   // the blade clicks through the eight clean directions (Tom, 2026-12-04: "lean into the fact that we have the ability to use 45-degree angles ... the animations"): a pixel line is only crisp flat, upright or on the slant
     const k = sw / (SWING_N - 1), L = 10, dot = (x, y, c) => G.rect(Math.round(x), Math.round(y), 1, 1, c);
     G.ctx.save();
     for (let j = 1; j <= 5; j++) { const kk = Math.max(0, k - j * 0.06); if (kk === k) continue; G.ctx.globalAlpha = 0.8 - j * 0.14; const a = ang(kk); for (let r = L - 4; r <= L + 1; r++) dot(px + Math.cos(a) * r, py + Math.sin(a) * r, C.CR); }   // the slash, fading behind the blade
@@ -1516,7 +1516,11 @@
       heldAt.x = step(heldAt.x, want[0]); heldAt.y = step(heldAt.y, want[1]);
       const ox = heldAt.x, oy = heldAt.y;
       const sw = G.tick - swingAt, flip = BLADE[id] ? (P.dir === 'left' || P.dir === 'down') : (P.dir === 'left' || (P.dir !== 'right' && holdSide === 'left'));   // a blade leans out from the right hand: left facing left, and facing us (his right hand is on our left)
-      if (BLADE[id] && sw >= 0 && sw < SWING_N) swing(b, sw);
+      if (BLADE[id] && sw >= 0 && sw < SWING_N) { swing(b, sw);
+        /* FACING AWAY, THE BLADE IS ON HIS FAR SIDE (Tom, 2026-12-04: "the sword, when you're facing away, you can see the sword
+           swinging through the person ... it should be on the front of them. You shouldn't be able to see it through them"):
+           his body is drawn again over the swing, so only what shows past him is seen. */
+        if (swingDir === 'up') G.ctx.drawImage(G.sprite(P.style, 'up', 0), b.x, b.y); }
       else if (BLADE[id] && P.dir === 'left') G.ctx.drawImage(behindLeft(id, ox, oy), b.x + ox, b.y + oy);   // facing left, the right hand is on his far side: the body hides part of the blade
       else if (P.dir === 'up' && holdStyle() !== 'up') G.ctx.drawImage(behind(id, ox, oy), b.x + ox, b.y + oy);   // walking away: his body hides all but its edge
       else if (flip) { G.ctx.save(); G.ctx.translate(b.x + ox + 8, b.y + oy); G.ctx.scale(-1, 1); G.ctx.drawImage(G.itemIcon(id), 0, 0); G.ctx.restore(); }
