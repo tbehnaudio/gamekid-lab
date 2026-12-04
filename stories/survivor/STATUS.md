@@ -18,7 +18,8 @@ testing as host and player.
 - **The host's page:** the map, Tribes, Items, Talk, Events, Settings; Roam (the host's own body); Move.
 - **Begin and the queue:** Begin leaves the map empty; players see only the logo until they are let in.
 - **The opening:** an event; two film shots, the boats run in, the half circle, the host walks in from the side.
-- **Events as step trails:** green dots, locked steps, Back a step. Challenge is "Who won".
+- **Events as step trails:** green dots, locked steps, Back a step (after the snuff it brings the player back in).
+  Challenge is "Who won".
 - **Tribal Council:** the set (fire, 20 stumps with torch holders, host's stand, urn, jury benches, booth).
   Players walk in, light their torch, put it in a holder, sit, and are held. Vote from the stump, Tally,
   Read the votes, then Bring your torch, Snuff the torch, It's time for you to go. Send home.
@@ -51,7 +52,6 @@ testing as host and player.
 ## Open questions for Tom
 
 - What a second tribe at a double Tribal does while the first votes.
-- Back a step after the snuff: should it bring the player back in? (Today it only un-marks them as out.)
 
 ## Known rough edges (found in the sweep)
 
