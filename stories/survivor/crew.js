@@ -2313,6 +2313,12 @@
     });
     el.appendChild(rc);
     if (S.begun) {
+      /* CHANGEABLE MID-SEASON (Tom, 2026-12-03: "many settings should be changeable mid-season if that's possible"): the games and
+         the marooning beach are open while a season runs. The length stays fixed: printing it again would lay out every day afresh. */
+      if (GMS) { const g = make('div'); renderGames(g, 'Games'); el.appendChild(g); }
+      el.appendChild(make('h2', '', 'The marooning'));
+      const mb2 = make('div', 'card'); mb2.appendChild(segOf([['monuriki-east', 'Monuriki sand point'], ['yadua', 'Yadua sand triangle']], () => crew.maroon || 'monuriki-east', v => { crew.maroon = v; save(); renderPanel(); }));
+      mb2.appendChild(make('p', 'hint', 'Where The opening (Events) brings everyone.')); el.appendChild(mb2);
       resetButton(el);
       const e = make('button', 'btn warn', ending ? 'Tap again to end the season' : 'End the season'); e.type = 'button'; e.style.cssText = 'margin-top:16px;width:100%'; e.addEventListener('click', () => { if (ending) endSeason(); else { ending = true; renderPanel(); } }); el.appendChild(e);
       return;
