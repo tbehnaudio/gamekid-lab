@@ -176,7 +176,7 @@
     } else {
       r(0, 0, 160, 144, C.SA);
       for (let i = 0; i < 48; i++) { const xx = (i * 37) % 157, yy = ((i * 29 + f * 2.2) % 160) - 8; r(xx, yy, 3, 1, i % 3 ? C.TL : C.SK); }   // the sea rushing past below
-      if (k > 0.55) { const e = (k - 0.55) / 0.45, top = Math.round(-30 + e * 46); r(0, 0, 160, top + 10, C.SK); r(0, 0, 160, Math.max(0, top), C.BT); r(0, Math.max(0, top), 160, 2, C.CR); }   // the shallows, then the sand, coming into view
+      /* open water only (Tom, 2026-12-03: "it shows the shore, but then goes back to the water"): the shore first shows on the map */
       const n = boats.length;
       boats.forEach((b, i) => { const pic = G.longboatPic(b.styles, b.styles.length, 'up', b.col), bx = 80 + (i - (n - 1) / 2) * 40 - pic.width / 2, by = 60 - k * 14 + ((f >> 3) + i & 1);
         for (let j = 1; j < 9; j++) { const wy = by + pic.height + j * 4; r(bx + pic.width / 2 - 3 - j * 2, wy, 2, 1, C.CR); r(bx + pic.width / 2 + 1 + j * 2, wy, 2, 1, C.CR); }   // the V of wake
