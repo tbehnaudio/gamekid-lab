@@ -209,6 +209,15 @@
   .ledger input, .tname { border: 1px solid var(--line); border-radius: 8px; min-height: 32px; padding: 0 8px; font-size: 14px; width: 100%; min-width: 0; background: var(--card); color: var(--ink); }
   .ledger input.pname { font-weight: 600; margin-bottom: 6px; } input.tname, .ledger input.tname { width: 96px; flex: none; font-weight: 700; }
   .ledger .tsel, select.camp { border: 1px solid var(--line); border-radius: 8px; min-height: 32px; font-size: 13px; background: var(--card); color: var(--ink); max-width: 86px; } select.camp { max-width: none; min-width: 0; width: 0; flex: 1 1 0; }   /* takes what room is left, never more */
+  /* SETTINGS, CUT AND DRY (Tom, 2026-12-04): chips for what is picked and what can be, the schedule as players see it, and
+     Begin held at the bottom of the page while the boxes scroll under it. */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .pick { border: 1px solid var(--line); background: var(--card); border-radius: 16px; min-height: 32px; padding: 0 12px; font: inherit; font-size: 14px; color: inherit; display: inline-flex; align-items: center; gap: 6px; }
+  .pick { white-space: nowrap; flex-direction: row; } .pick.on { border-color: var(--blue); background: var(--blue); color: #fff; font-weight: 600; } .pick i { font-style: normal; opacity: .8; display: inline; width: auto; height: auto; background: none; }
+  .seg.filter { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); } .seg.filter button { min-height: 30px; font-size: 13px; border-radius: 15px; }
+  .sumline .grow { font-size: 13px; color: var(--soft); } .warnline { color: #b25000; }
+  .schedlist { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 4px; } .schedlist .s { font-size: 12px; font-weight: 700; color: var(--soft); margin: 8px 2px 2px; } .schedlist .sr { display: flex; gap: 10px; padding: 3px 2px; font-size: 14px; } .schedlist .sr b { width: 70px; flex: none; font-weight: 600; } .schedlist .quietday { color: var(--soft); }
+  .setfoot { position: sticky; bottom: -12px; margin: 14px -12px -12px; padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); z-index: 2; }
   .sw { display: flex; align-items: center; gap: 10px; min-height: 38px; cursor: pointer; } .sw input { width: 20px; height: 20px; margin: 0; accent-color: var(--blue); } .sw span { flex: 1; }
   .item .when { font-weight: 600; width: 62px; flex: none; font-variant-numeric: tabular-nums; }
   .edit { padding: 2px 12px 12px; border-bottom: 1px solid var(--line); background: var(--blue-soft); }

@@ -37,8 +37,8 @@ Add a line to their list as each thing is built: the mat at night and the chair 
 - **The Challenge event** picks three things, in this order: the game; reward, immunity or both; the prizes.
 - **Prizes** are reward items and the advantages the season's rules allow. No furniture, containers or structures. The hammock counts as a reward item.
 - **Two boxes** for the prizes: "Handed over at the challenge" and "Waiting at camp". The host drops each prize into one.
-- **The schedule** becomes very basic: the days and the times of each Challenge and Tribal.
-- Take out "Print it again". Take the games list out of Settings.
+- (DONE 4 Dec) **The schedule** becomes very basic: the days and the times of each Challenge and Tribal.
+- (DONE 4 Dec) Take out "Print it again". Take the games list out of Settings.
 - **The Journey:** the host picks who goes and the boat takes them. Nothing automatic happens there.
 
 ### 5. The catalogue, containers and camp
@@ -88,7 +88,7 @@ Start with the checks listed in `NEXT.md` part 4. Put the catalogue in clear sec
 In this order: the engine check, the airstrip smoothing test, the shoreline, roads and trails, the east Tribal site, then characters.
 - The east Tribal site's look waits for its research. Do the research first, then choose the look from what the real one was like, facing the way it really faced.
 
-### 9. Settings look and feel
+### 9. Settings look and feel (the Season page DONE 4 Dec; the Players tab still to do)
 A better look and feel for the Settings screens, with categories that are cut and dry.
 
 ## Rules that hold throughout
