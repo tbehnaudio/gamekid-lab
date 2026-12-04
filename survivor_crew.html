@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1c1c1e">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<!-- ON THE HOME SCREEN (Tom, 2026-12-04: "put it on my iPhone and play it fully from my phone without any internet"): Share, then
+     Add to Home Screen, gives SURVIVE its own icon; opened from it, the page fills the screen with no browser bars. -->
+<link rel="manifest" href="survivor.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SURVIVE">
+<link rel="apple-touch-icon" id="touchicon" href="icon.svg">
 <title>SURVIVE: player and host view (mock-up) | gamekid-lab</title>
 <!-- Survivor: Test Island, the game and the host and production crew's view, on ONE page. A MOCK-UP: it shows how
      running the island could look and feel. The game plays on the left (it is survivor.html, in a frame). The
@@ -474,6 +482,9 @@
      the ones listed so far, in order, each marked with the build. They are written as tags, with src="...", so that anything
      which reads this page for its list of scripts (the Dev Room's Story Editor does) still finds them. */
   W.GK_LOAD = function () { var l = document.querySelectorAll('script[type="gk/src"]:not([data-done])'); for (var i = 0; i < l.length; i++) { l[i].setAttribute('data-done', '1'); document.write('<script src="' + l[i].getAttribute('src') + (W.GK_BUILD ? '?b=' + W.GK_BUILD : '') + '"><\/script>'); } };
+  /* WITH NO INTERNET (Tom, 2026-12-04): survivor_sw.js keeps a whole copy of the game on the phone and hands it over when
+     the site cannot be reached. It is started here, by the page a person opens (never by the game framed inside it). */
+  if (web && top && 'serviceWorker' in navigator) { try { navigator.serviceWorker.register('survivor_sw.js').catch(function () { /* no store on this browser: the game still plays with a line */ }); } catch (e) { /* fine */ } }
   if (!web || !top || !mine) return;
   var stamp = function () {                                       // the site's own time for this page: it changes with every update
     var c = W.AbortController ? new AbortController() : null; if (c) setTimeout(function () { c.abort(); }, 4000);
@@ -509,6 +520,9 @@
 <script>GK_LOAD();</script>
 <script>/* the emblem, drawn from code onto the cover as soon as its few kilobytes arrive */
 (function () { const E = window.SURVIVOR_EMBLEM, c = document.getElementById('splashart'); if (E && c) c.getContext('2d').drawImage(E.canvas('full'), 0, 0); })();</script>
+<script>/* the home screen icon, drawn from the same emblem (an iPhone wants a picture here, and ours are all code): the badge on its dark ground */
+(function () { try { const E = window.SURVIVOR_EMBLEM, l = document.getElementById('touchicon'); if (!E || !l) return; const b = E.canvas('badge'), c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 180;
+  x.fillStyle = '#231f45'; x.fillRect(0, 0, 180, 180); x.imageSmoothingEnabled = false; const k = Math.min(164 / b.width, 164 / b.height), w = Math.round(b.width * k), h = Math.round(b.height * k); x.drawImage(b, Math.round((180 - w) / 2), Math.round((180 - h) / 2), w, h); l.href = c.toDataURL('image/png'); } catch (e) { /* the plain icon stays */ } })();</script>
 <header>
   <a class="back" href="index.html">&lsaquo;<span> Lab</span></a>
   <h1>SURVIVE<small>Player and host view &middot; mock-up</small></h1>

@@ -57,6 +57,9 @@
      the ones listed so far, in order, each marked with the build. They are written as tags, with src="...", so that anything
      which reads this page for its list of scripts (the Dev Room's Story Editor does) still finds them. */
   W.GK_LOAD = function () { var l = document.querySelectorAll('script[type="gk/src"]:not([data-done])'); for (var i = 0; i < l.length; i++) { l[i].setAttribute('data-done', '1'); document.write('<script src="' + l[i].getAttribute('src') + (W.GK_BUILD ? '?b=' + W.GK_BUILD : '') + '"><\/script>'); } };
+  /* WITH NO INTERNET (Tom, 2026-12-04): survivor_sw.js keeps a whole copy of the game on the phone and hands it over when
+     the site cannot be reached. It is started here, by the page a person opens (never by the game framed inside it). */
+  if (web && top && 'serviceWorker' in navigator) { try { navigator.serviceWorker.register('survivor_sw.js').catch(function () { /* no store on this browser: the game still plays with a line */ }); } catch (e) { /* fine */ } }
   if (!web || !top || !mine) return;
   var stamp = function () {                                       // the site's own time for this page: it changes with every update
     var c = W.AbortController ? new AbortController() : null; if (c) setTimeout(function () { c.abort(); }, 4000);
