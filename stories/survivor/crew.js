@@ -740,13 +740,24 @@
     say(spoken); snuff.stage = 'snuffed'; renderPanel();
   }
   function snuffGo() {
-    const S = TSET(); if (!snuff || snuff.stage !== 'snuffed' || !S) return; const e = snuff.e, p = e.p; snuff = null;
+    const S = TSET(); if (!snuff || snuff.stage !== 'snuffed' || !S) return; const e = snuff.e, p = e.p; snuff = null; snuffGone = e;
     S.setShut(false);
     if (p.real) { const out = stepsToward({ x: S.snuff.x, y: S.snuff.y }, S.outEnd); hostCmd({ cmd: 'walk', path: out, face: 'right' }); }
     else if (!routeTo(p, S.outEnd)) { p.x = S.outEnd.x; p.y = S.outEnd.y; snap(p); }
     if (gath) S.setShut(true);
     if (gath) gath.list = gath.list.filter(o => o !== e);       // off Tribal's list: the rest are still held in their seats
     say("It's time for you to go.");
+  }
+  /* BACK A STEP after the snuff (the sweep, 2026-12-04: "Back a step" un-read the votes but left the player standing outside, or
+     stuck at the pebbles). Whoever was walked out comes back inside and is on Tribal's list again: a pretend player straight to
+     their stump, a real one in through the gate to light up and sit again like anyone else. */
+  let snuffGone = null;
+  function snuffUndo() {
+    const S = TSET(), e = (snuff && snuff.e) || snuffGone; snuff = null; snuffGone = null; if (!S || !gath || !e) return;
+    const p = e.p; if (!gath.list.includes(e)) gath.list.push(e);
+    if (p.real) { S.setShut(false); hostCmd({ cmd: 'walk', path: stepsToward({ x: p.x, y: p.y }, S.arrive), face: 'up' }); S.setShut(true); return; }
+    p.hold = true; p.then = null; p.trail = [];
+    if (e.mark) { p.x = e.mark.x; p.y = e.mark.y; p.sat = true; snap(p); }
   }
   function snuffWalk(name) {                                     // all three in a row (tests)
     snuffBring(name); const t0 = Date.now(), tick = () => { if (!snuff) return; if (snuff.stage === 'there') { snuffDo(); setTimeout(snuffGo, 2600); return; } if (Date.now() - t0 < 30000) setTimeout(tick, 200); }; tick();
@@ -1128,7 +1139,7 @@
   function stepBack(K, k) {                                      // undo the last step done (Tom: "you would be able to go back")
     const es = evState[K] || {}, done = es.done || {}; delete done[k];
     if (K === 'challenge' && k === 'result') es.won = null;
-    if (K === 'tribal' && k === 'read' && tc && tc.order && tc.order.out) { const c = crew.season.cast.find(q => q.name === tc.order.out); if (c) c.out = false; tc.read = 0; run().wait = null; }
+    if (K === 'tribal' && k === 'read' && tc && tc.order && tc.order.out) { const c = crew.season.cast.find(q => q.name === tc.order.out); if (c) c.out = false; tc.read = 0; run().wait = null; snuffUndo(); }
     if (K === 'tribal' && k === 'vote' && tc) { tc.order = null; tc.read = 0; run().wait = null; }
     save(); quiet();
   }
@@ -1702,7 +1713,7 @@
          The opening put him in front of everyone), his body steps in right there and the stand-in goes. */
       const st = people.find(p => p.host && !p.roam && p.map === 'world');
       if (st) roamDrop(st.x, st.y, st.dir);
-      else if (!roamer) { const c = spotOf(W / 2, H / 2), at = c && nearest(c.x, c.y, walkable, 200); if (at) roamDrop(at.x, at.y); }
+      else if (!roamer) { const c = spotOf(W / 2, H / 2), at = (c && nearest(c.x, c.y, walkable, 200)) || bodyAt(); if (at) roamDrop(at.x, at.y); }   // looking at open sea (the whole map): he stands where his body woke, so the map still shows him (sweep, 2026-12-04)
       $('main').classList.add('bodyready'); const f = $('#hostgame'); if (f && $('main').getAttribute('data-show') !== 'crew') try { f.contentWindow.focus(); } catch (e) { /* fine */ }
     });
   }
