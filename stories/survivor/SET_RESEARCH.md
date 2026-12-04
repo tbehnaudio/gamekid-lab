@@ -1184,7 +1184,7 @@ Each with the box it starts in. The host can move any prize to the other box.
 
 ### Where this differs from what Tom has decided
 
-- **Stealing.** On 2 December Tom decided idols can be stolen. On the show nothing may be stolen from another player. Tom's
+- **Stealing.** SETTLED 4 Dec (Tom: "then we got to change that"): idols and advantages cannot be stolen, as on the show. Before that: on 2 December Tom decided idols can be stolen. On the show nothing may be stolen from another player. Tom's
   "owned items" (canteen, buff, torch, journal: only the owner can hold them) already match the show for those four. It is
   his call whether idols and advantages join them.
 - **Loose food from a feast.** Not built, so nothing differs yet. If a feast is built, it is a trip, not an item.

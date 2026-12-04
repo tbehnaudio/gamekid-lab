@@ -54,7 +54,7 @@ Start with the checks listed in `NEXT.md` part 4. Put the catalogue in clear sec
 | Big basket | 3 slots of 3, so 9 | 3 fronds |
 
 - Some things need a container (loose rice disappears). Some fit in a backpack.
-- Owned items: canteen, buff, torch, journal. They can be put anywhere, but only the owner can hold them.
+- Owned items: canteen, buff, torch, journal, and (Tom, 4 Dec, the show's rule) an idol and an advantage. They can be put anywhere and seen in a backpack set down, but only the owner can hold them. An idol or advantage can be given away by its owner: not once the votes are being read, and not by a player just voted out.
 - Starting gear arrives in a crate, with the sack beside it.
 
 **Things to build at camp**
