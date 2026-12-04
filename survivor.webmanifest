@@ -1,0 +1,12 @@
+{
+  "name": "SURVIVE",
+  "short_name": "SURVIVE",
+  "description": "An 8-bit Survivor. Gather, build, endure.",
+  "start_url": "survivor_crew.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1c1c1e",
+  "theme_color": "#1c1c1e",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
