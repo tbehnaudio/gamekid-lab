@@ -417,7 +417,7 @@
     else if (d.t === 'reset' && G.S) {
       const f = F();
       PILE.forEach(q => { f[q[0]] = 0; });
-      Object.assign(f, { belly: null, idol: 0, idolAt: null, packAt: null, nuts: {}, ground: [], matAt: null, advantage: 0, moreIdols: 0, notes: [], finds: [], hand: null, fishNext: 0, boat: false, view: 'top' });
+      Object.assign(f, { belly: null, idol: 0, idolAt: null, packAt: null, nuts: {}, ground: [], matAt: null, advantage: 0, moreIdols: 0, notes: [], finds: [], hand: null, fishNext: 0, boat: false, view: 'top', torch: 0, torchFor: null, torchSet: null, seat: null });   // and the torch: a new season hands out a new one (sweep, 2026-12-04)
       if (d.crew) crew = d.crew;                                   // the host's emptied set comes with the order
       if (G.autosave) G.autosave(); setTimeout(() => location.reload(), 60);
     }
@@ -1149,6 +1149,9 @@
     else { f.hand = null; f.torchSet = null; f.seat = null; G.audio.sfx('hurt'); }
     lastSent = ''; G.autosave();
   };
+  /* BACK AFTER A RELOAD (sweep, 2026-12-04): still seated at Tribal means still held, and the gates still shut. Without this a
+     player who refreshed their phone could get up and walk out. */
+  (function reseat() { let n = 0; const go = () => { if (++n > 300) return; if (!G.S || !G.map || G.state.scene !== 'world') return setTimeout(go, 100); if (F().seat && ts() && G.castSit && !G.HOSTMODE) { ts().setShut(true); G.castSit(); } }; setTimeout(go, 100); })();
   G.tribalLetGo = function () {                                    // the host has let you go (cast.js): your seat is free, your torch is in your hands again
     const f = F(); if (!f.seat && !f.torchSet) return;
     const t = f.torchSet; f.seat = null; f.torchSet = null;
