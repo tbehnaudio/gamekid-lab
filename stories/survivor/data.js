@@ -280,6 +280,7 @@
   const offset = (p, dx, dy) => ({ rect: (x, y, w, h, c) => p.rect(x + dx, y + dy, w, h, c), px: (x, y, c) => p.px(x + dx, y + dy, c), disc: (x, y, r, c) => p.disc(x + dx, y + dy, r, c) });
   function thingTile(c) {
     if (c.kind === 'firepit') { const l = lvlAt(c, Date.now()); return 'firepit' + (l ? '_lit' + l : c.wood ? '_w' : '') + (potOn(c) ? '_pot' : ''); }   // cold, laid with wood, or burning; with or without the pot
+    if (BOXES[c.kind]) return c.kind + (!boxCount(c) && G.ISLAND_ART[c.kind + '_e'] ? '_e' : '');   // a container: slumped or open when it is empty
     if (c.kind !== 'rack') return KIND[c.kind] ? c.kind : null;
     const t = c.holds && c.holds.type; if (c.held || !t) return 'rack';
     const id = 'rack_' + t; if (!G.ISLAND_ART[id]) G.ISLAND_ART[id] = p => { G.ISLAND_ART.rack(p); const it = G.items[t]; if (it && it.icon) it.icon(offset(p, 4, 5)); };
@@ -290,6 +291,58 @@
   G.survivorHas = hasTool;
   const BLADE = { sword: 1, machete: 1 };
   const cut = () => hasTool('machete') || hasTool('sword') || !!BLADE[F().hand];   // the host's sword cuts like a machete (Tom, 2026-12-03: "a sword for me, of course, instead of a machete")
+  /* CONTAINERS (Tom, 2026-12-04: "Like the shulker boxes in Minecraft"; "a backpack is another container, basically").
+     A container is a thing the crew places (or the season's start does) that HOLDS things in slots. Like things stack in a
+     slot. A slot counts things, not portions ("Yes, let's do that": a big fish is one thing). What is inside stays inside.
+       sack           1 slot of 18, one kind at a time ("A sack of beans can only hold beans. But you can take the beans out
+                      and put rice in"): an empty sack takes whatever goes in first
+       crate          4 slots (Tom: "A crate will have four"). *(How many a crate slot stacks was not said: 6, Claude's number.)*
+       small basket   3 slots of 2: "two, four, and six"
+       big basket     3 slots of 3: "three, six, nine"
+     Each container keeps its own two numbers (c.cap: [slots, per]) so one can be changed later without touching the others.
+     c.slots is [[item, n], ...]. A container never goes inside a container, and so not into a backpack.
+     NEEDS A CONTAINER (Tom: loose rice on the ground "disappears ... it needs a container"): a switch on the item, not a rice
+     rule. Such a thing can sit in a container, a backpack or the pot. Set down on the ground, it is gone. */
+  const BOXES = { sack: { name: 'SACK', cap: [1, 18], one: true }, crate: { name: 'CRATE', cap: [4, 6] }, basket_s: { name: 'SMALL BASKET', cap: [3, 2] }, basket_l: { name: 'BIG BASKET', cap: [3, 3] } };
+  const NEEDS_BOX = { rice: 1, rice_c: 1 };
+  G.SURVIVOR_BOXES = BOXES; G.SURVIVOR_NEEDS_BOX = NEEDS_BOX;
+  const boxKind = id => { const k = String(id || '').replace(/_e$/, ''); return BOXES[k] ? k : null; };
+  const boxCap = c => (Array.isArray(c.cap) && c.cap.length === 2 ? c.cap : BOXES[c.kind].cap);
+  const boxSlots = c => (Array.isArray(c.slots) ? c.slots : (c.slots = [])).filter(q => q && q[1] > 0);
+  const boxCount = c => boxSlots(c).reduce((a, q) => a + q[1], 0);
+  function boxRoom(c, id) {                                       // how many more of this thing it will take
+    const cap = boxCap(c), sl = boxSlots(c), mine = sl.filter(q => q[0] === id), free = cap[0] - sl.length;
+    if (BOXES[c.kind].one && sl.length && !mine.length) return 0;  // a sack of one thing takes only that thing
+    return mine.reduce((a, q) => a + (cap[1] - q[1]), 0) + free * cap[1];
+  }
+  function boxPut(c, id, n) {                                     // returns how many went in
+    const cap = boxCap(c); let left = Math.min(n, boxRoom(c, id)); const went = left; c.slots = boxSlots(c);
+    c.slots.forEach(q => { if (q[0] === id && left > 0) { const k = Math.min(left, cap[1] - q[1]); q[1] += k; left -= k; } });
+    while (left > 0 && c.slots.length < cap[0]) { const k = Math.min(left, cap[1]); c.slots.push([id, k]); left -= k; }
+    return went;
+  }
+  function boxTake(c, id, n) { let left = n; c.slots = boxSlots(c); for (let i = c.slots.length - 1; i >= 0 && left > 0; i--) { const q = c.slots[i]; if (q[0] !== id) continue; const k = Math.min(left, q[1]); q[1] -= k; left -= k; } c.slots = c.slots.filter(q => q[1] > 0); return n - left; }
+  G.survivorBox = { room: boxRoom, put: boxPut, take: boxTake, count: boxCount, slots: boxSlots, cap: boxCap };   // the host's page fills and empties them by the same rules
+  const packRoom = id => id === 'wood' ? Math.max(0, FIRE.carry - (F().wood || 0)) : id === 'bamboo' ? Math.max(0, 6 - (F().bamboo || 0)) : 99;
+  async function boxUse(x, y) {
+    const c = crewAt(G.mapId, x, y); if (!c || !BOXES[c.kind]) return;
+    const f = F(), name = BOXES[c.kind].name, done = () => { crewSave(); G.syncIsland(); lastSent = ''; G.autosave(); };
+    for (;;) {
+      const sl = boxSlots(c), cap = boxCap(c), mine = PILE.map(q => q[0]).filter(id => f[id] > 0 && !BOXES[id] && NOT_HELD.indexOf(id) < 0 && !/^torch/.test(id) && boxRoom(c, id) > 0);
+      const opts = sl.map(q => 'TAKE ' + (WORD[q[0]] || q[0].toUpperCase()) + ' X' + q[1]); if (mine.length) opts.push('PUT IN'); opts.push('BACK');
+      if (!sl.length && !mine.length) return say('An empty ' + name.toLowerCase() + '.' + (f.packAt ? ' Your backpack is not with you.' : ''));
+      const i = await G.ask(opts, { ui: 'journal', rows: Math.min(opts.length, 6) }); if (i < 0 || opts[i] === 'BACK') return;
+      if (opts[i] === 'PUT IN') {
+        if (f.packAt) { await say('Your backpack is not with you.'); continue; }
+        const j = await G.ask(mine.map(id => WORD[id] + ' X' + f[id]), { ui: 'journal', rows: Math.min(mine.length, 6) }); if (j < 0) continue;
+        const id = mine[j], n = boxPut(c, id, f[id]); f[id] -= n; G.audio.sfx('move'); G.toast(WORD[id] + ' X' + n + ' IN THE ' + name); done(); continue;
+      }
+      if (f.packAt) { await say('Your backpack is not with you.'); continue; }
+      const q = sl[i], many = q[1] > 1 ? await G.ask(['TAKE 1', 'TAKE ALL ' + q[1], 'BACK'], { ui: 'su3' }) : 0; if (many < 0 || many === 2) continue;
+      const want = Math.min(many === 1 ? q[1] : 1, packRoom(q[0])); if (!want) { G.toast('NO ROOM FOR MORE ' + (WORD[q[0]] || '')); continue; }
+      const n = boxTake(c, q[0], want); f[q[0]] = (f[q[0]] || 0) + n; G.audio.sfx('select'); G.toast((WORD[q[0]] || q[0].toUpperCase()) + ' +' + n); done();
+    }
+  }
   async function rackUse(x, y) {
     const c = crewAt(G.mapId, x, y); if (!c || !c.holds) return say('An empty rack.');
     const word = SMART_WORD[c.holds.type] || WORD[c.holds.type] || 'THING', me = meName();
@@ -526,9 +579,9 @@
     fish: 'FISH', snail: 'SNAIL', cassava: 'CASSAVA', chicken: 'CHICKEN', egg: 'EGG', blanket: 'BLANKET', pillow: 'PILLOW', tarp: 'TARP',
     machete: 'MACHETE', sword: 'SWORD', pot: 'POT', flint: 'FLINT', fishgear: 'FISHING SPEAR',
     fish_c: 'COOKED FISH', snail_c: 'COOKED SNAIL', cassava_c: 'COOKED CASSAVA', egg_c: 'COOKED EGG', chicken_c: 'COOKED CHICKEN', coconut_o: 'OPEN COCONUT',
-    torch: 'TORCH', torch_l: 'LIT TORCH' };
+    torch: 'TORCH', torch_l: 'LIT TORCH', rice: 'RICE', rice_c: 'COOKED RICE' };
   /* the host's catalogue (Tom, 2026-12-02): what the backpack calls a pile of each. They are carried and counted; what they DO (eating, tools) is not built. */
-  const PILE = [['coconut', 'Coconuts'], ['coconut_o', 'Open coconuts'], ['fish_c', 'Cooked fish'], ['grub_c', 'Cooked grubs'], ['snail_c', 'Cooked snails'], ['cassava_c', 'Cooked cassava'], ['egg_c', 'Cooked eggs'], ['chicken_c', 'Cooked chicken'], ['fish', 'Fish'], ['grub', 'Grubs'], ['snail', 'Snails'], ['cassava', 'Cassava'], ['chicken', 'Chicken'], ['egg', 'Eggs'], ['torch', 'Torches'], ['blanket', 'Blankets'], ['pillow', 'Pillows'], ['tarp', 'Tarps'],
+  const PILE = [['rice', 'Rice'], ['rice_c', 'Cooked rice'], ['coconut', 'Coconuts'], ['coconut_o', 'Open coconuts'], ['fish_c', 'Cooked fish'], ['grub_c', 'Cooked grubs'], ['snail_c', 'Cooked snails'], ['cassava_c', 'Cooked cassava'], ['egg_c', 'Cooked eggs'], ['chicken_c', 'Cooked chicken'], ['fish', 'Fish'], ['grub', 'Grubs'], ['snail', 'Snails'], ['cassava', 'Cassava'], ['chicken', 'Chicken'], ['egg', 'Eggs'], ['torch', 'Torches'], ['blanket', 'Blankets'], ['pillow', 'Pillows'], ['tarp', 'Tarps'],
     ['machete', 'Machete'], ['sword', 'Sword'], ['pot', 'Pot'], ['flint', 'Flint'], ['fishgear', 'Fishing spear'], ['bamboo', 'Bamboo'], ['wood', 'Firewood']];
   function collect(x, y, walked) {
     const f = F(), l = lyingAt(G.mapId, x, y);
@@ -754,6 +807,7 @@
     snail:   { raw: 1, cooked: 2, cook: 3 },
     grub:    { raw: 1, cooked: 2, cook: 3 },                     // the small catch on land: one meal, the same as a small fish
     cassava: { raw: 0, cooked: 1.5, cook: 6 },
+    rice:    { raw: 0, cooked: 2, cook: 3 },                    // a plain food: one portion equals a fish, cooked in the pot (Tom, 2026-12-04)
     egg:     { raw: 1.5, cooked: 2.5, cook: 2 },
     chicken: { raw: 0, cooked: 3, cook: 5 }
   };
@@ -1199,6 +1253,7 @@
     const x = +m[2], y = +m[3], row = G.maps[m[1]].t[y], l = lyingAt(m[1], x, y);
     if (l && l.item === 'pack') return () => pickUp(x, y);
     if (l && l.item.indexOf('firepit') === 0) return () => fireUse(x, y);                                     // the fire
+    if (l && boxKind(l.item)) return () => boxUse(x, y);                                                        // a sack, a crate, a basket
     if (l && l.item.indexOf('rack') === 0) return () => rackUse(x, y);                                        // a smart item's home
     if (l && KIND[l.item]) return () => search(x, y, KIND[l.item], () => say('Nothing in there.'));         // something the crew placed
     if (l && l.item === 'mat') return () => say('Your sleeping mat. You wake here.');
@@ -1349,6 +1404,7 @@
     const q = front(), ch = G.map.t[q.y] && G.map.t[q.y][q.x];
     const clear = typeof ch === 'string' && PLAIN.includes(ch) && !G.npcs.some(n => n.map === G.mapId && n.tx === q.x && n.ty === q.y) && !(G.WARPS[G.mapId] || []).some(w => w.x === q.x && w.y === q.y);
     if (!clear) { G.toast('NO ROOM THERE. FACE CLEAR GROUND.'); return true; }
+    if (NEEDS_BOX[id]) { f.hand = null; G.audio.sfx('bump'); G.toast('THE ' + (WORD[id] || 'THING') + ' SPILLS ON THE SAND. GONE. IT NEEDS A CONTAINER'); G.autosave(); return true; }   // it cannot lie loose (Tom, 2026-12-04)
     const rec = Object.assign(ISLAND.where(G.mapId, q.x, q.y), { item: id });
     f.hand = null; flying = { item: id, down: [q.x, q.y], t0: G.tick, n: 7 };                 // it is lowered to the ground in front, then lies there
     G.runScript(async () => { await G.wait(7); flying = null; groundAdd(rec); layAt(rec, id); G.audio.sfx('bump'); G.autosave(); });
