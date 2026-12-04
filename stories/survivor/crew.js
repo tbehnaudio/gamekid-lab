@@ -2898,38 +2898,61 @@
     S.cast = S.cast.filter(q => q !== c); if (S.leave) delete S.leave[c.id]; S.removed = (S.removed || []).concat([{ name: c.name, real: c.real || '', tribe: (S.tribes[c.tribe] || {}).name || '', at: Date.now() }]);
     if (S.me === c.id) S.me = null; save(); sendJoin(); fillMe(); renderPanel(); renderCard();
   }
+  /* THE PLAYERS TAB, CUT AND DRY (Tom, 2026-12-04: the Settings "needs to have way better look and feel"; "keep description and
+     instruction text to a minimum"). The same look as the Season page.
+       - The head counts in one box.
+       - Each tribe is a box of its own: its colour, its name and its camp at the top.
+       - A player is one short row: their face and their name. Tap the row and it opens: before a season, their names, their
+         Discord and which tribe; while one runs, Leave and Remove. One row is open at a time, so the page stays short.
+       - Remove still takes two taps.
+     Tap a face to change the look, as before. */
+  let openPlayer = null;
   function renderRoster() {
     const el = $('#tab-roster'); el.innerHTML = ''; const S = crew.season;
     if (!S.begun) {
-      el.appendChild(make('h2', '', 'Cast and tribes'));
-      const cc = make('div', 'card');
+      el.appendChild(make('h2', '', 'Cast'));
+      const cc = make('div', 'card'); cc.id = 'set-cast';
       cc.appendChild(line('Players', stepper(() => S.cast.length, v => { SEA.resize(S, v, S.tribes.length); quiet(); }, 6, 24)));
       const tl = line('Tribes', stepper(() => S.tribes.length, v => { SEA.resize(S, S.cast.length, v); quiet(); }, 2, 4)); tl.style.marginTop = '8px'; cc.appendChild(tl);
-      const sh = make('button', 'btn quiet small', 'Shuffle the tribes'); sh.type = 'button'; sh.style.cssText = 'margin-top:10px;width:100%'; sh.addEventListener('click', () => { SEA.shuffle(S); quiet(); renderPanel(); }); cc.appendChild(sh);
+      const sh = make('button', 'btn quiet small', 'Shuffle'); sh.type = 'button'; sh.id = 'shuffle'; sh.addEventListener('click', () => { SEA.shuffle(S); quiet(); renderPanel(); }); const sl = line('Who is in which tribe', sh); sl.style.marginTop = '8px'; cc.appendChild(sl);
       el.appendChild(cc);
-    } else el.appendChild(make('p', 'hint', 'The season is running: ' + S.cast.length + ' players in ' + S.tribes.length + ' tribes. A tribe can still be renamed.'));
+    }
     S.tribes.forEach((tr, ti) => {
-      const head = make('div', 'row'); head.style.cssText = 'margin:14px 2px 6px;gap:8px'; head.appendChild(dot(tr.color));
+      const box = make('div', 'card tribebox'); box.setAttribute('data-tribebox', ti);
+      const head = make('div', 'row thd'); head.appendChild(dot(tr.color));
       head.appendChild(typed(tr.name, 'Tribe name', v => { tr.name = v.toUpperCase().slice(0, 10); renamed(); }, 'tname'));
       if (!S.begun) { const cs = make('select', 'camp'); SEA.CAMPS.forEach(c => { const o = make('option'); o.value = c[0]; o.textContent = c[1]; cs.appendChild(o); }); cs.value = tr.camp; cs.addEventListener('change', () => { tr.camp = cs.value; quiet(); }); head.appendChild(cs); }
-      el.appendChild(head);
-      const list = make('div', 'list ledger');
+      else head.appendChild(make('span', 'grow soft', esc((SEA.CAMPS.find(c => c[0] === tr.camp) || [0, ''])[1])));
+      box.appendChild(head);
+      const list = make('div', 'plist');
       S.cast.filter(c => c.tribe === ti).forEach(c => {
-        const row = make('div', 'item'), f = faceOf(c, tr); row.appendChild(f);
-        if (S.begun) { row.appendChild(make('div', 'grow', '<div class="t">' + esc(c.name) + '</div><div class="s">' + esc(c.real || 'No real name yet') + (c.discord ? ' · ' + esc(c.discord) : '') + '</div>'));
-          /* LEAVE IS IN SETTINGS (Tom, 2026-12-03: "Dropping players or putting them on leave and all that. Should be done in settings for the game") */
-          const rm = make('button', 'btn small quiet', removing === c.id ? 'Tap again: remove' : 'Remove'); rm.type = 'button'; rm.setAttribute('data-remove', c.name); rm.title = 'Disqualified: out of the game altogether';
-          rm.addEventListener('click', () => { if (removing !== c.id) { removing = c.id; renderPanel(); setTimeout(() => { if (removing === c.id) { removing = null; renderPanel(); } }, 3000); return; } removing = null; removePlayer(c); }); row.appendChild(rm);
-          const p = people.find(q => q.cast === c), lv = make('button', 'btn small' + (onLeave(p) ? ' warn' : ' quiet'), onLeave(p) ? 'On leave' : 'Leave'); lv.type = 'button'; lv.setAttribute('data-leave', c.name); lv.title = onLeave(p) ? 'Tap: back from leave' : 'Put on leave'; lv.addEventListener('click', () => { if (p) setLeave(p, !onLeave(p)); }); if (p) row.appendChild(lv);
-          list.appendChild(row); return; }
-        f.title = 'Tap to change the look'; f.style.cursor = 'pointer'; f.addEventListener('click', () => { SEA.nextLook(c); quiet(); renderPanel(); });
-        const mid = make('div', 'grow'); mid.appendChild(typed(c.name, 'Player name', v => { c.name = v.toUpperCase().slice(0, 10); }, 'pname'));
-        const two = make('div', 'row'); two.style.gap = '6px'; two.appendChild(typed(c.real, 'Real name', v => { c.real = v; })); two.appendChild(typed(c.discord, 'Discord', v => { c.discord = v; })); mid.appendChild(two); row.appendChild(mid);
-        const mv = make('select', 'tsel'); S.tribes.forEach((t2, k) => { const o = make('option'); o.value = k; o.textContent = t2.name; mv.appendChild(o); }); mv.value = ti; mv.setAttribute('aria-label', 'Tribe'); mv.addEventListener('change', () => { c.tribe = +mv.value; quiet(); renderPanel(); }); row.appendChild(mv);
+        const open = openPlayer === c.id, row = make('div', 'prow' + (open ? ' open' : '')), top = make('div', 'ptop'), f = faceOf(c, tr); row.setAttribute('data-player', c.name);
+        const p = people.find(q => q.cast === c), away = S.begun && onLeave(p);
+        if (!S.begun) { f.title = 'Change the look'; f.style.cursor = 'pointer'; f.addEventListener('click', e => { e.stopPropagation(); SEA.nextLook(c); quiet(); renderPanel(); }); }
+        top.appendChild(f); top.appendChild(make('b', 'grow', esc(c.name)));
+        if (c.real && !open) top.appendChild(make('span', 'soft', esc(c.real)));
+        if (S.begun && (c.gone || c.out || away)) top.appendChild(make('span', 'tag' + (c.out ? '' : ' wait'), c.gone ? 'Gone' : c.out ? 'Voted out' : 'On leave'));
+        top.appendChild(make('span', 'chev', open ? '▾' : '›'));
+        top.addEventListener('click', () => { openPlayer = open ? null : c.id; renderPanel(); }); row.appendChild(top);
+        if (open) { const more = make('div', 'pmore');
+          if (!S.begun) {
+            more.appendChild(typed(c.name, 'Player name', v => { c.name = v.toUpperCase().slice(0, 10); }, 'pname'));
+            const two = make('div', 'row'); two.style.gap = '6px'; two.appendChild(typed(c.real, 'Real name', v => { c.real = v; })); two.appendChild(typed(c.discord, 'Discord', v => { c.discord = v; })); more.appendChild(two);
+            const tg = segOf(S.tribes.map((t2, k) => [k, t2.name]), () => ti, v => { c.tribe = v; quiet(); }); tg.classList.add('tsel'); more.appendChild(tg);
+          } else {
+            if (c.real || c.discord) more.appendChild(make('div', 'soft', esc(c.real || '') + (c.real && c.discord ? ' · ' : '') + esc(c.discord || '')));
+            const acts = make('div', 'row'); acts.style.gap = '8px';
+            /* LEAVE IS IN SETTINGS (Tom, 2026-12-03: "Dropping players or putting them on leave and all that. Should be done in settings for the game") */
+            if (p && !c.out) { const lv = make('button', 'btn small' + (away ? ' warn' : ' quiet'), away ? 'Back from leave' : 'Leave'); lv.type = 'button'; lv.setAttribute('data-leave', c.name); lv.addEventListener('click', () => setLeave(p, !onLeave(p))); acts.appendChild(lv); }
+            const rm = make('button', 'btn small ' + (removing === c.id ? 'warn' : 'quiet'), removing === c.id ? 'Tap again: remove' : 'Remove'); rm.type = 'button'; rm.setAttribute('data-remove', c.name);
+            rm.addEventListener('click', () => { if (removing !== c.id) { removing = c.id; renderPanel(); setTimeout(() => { if (removing === c.id) { removing = null; renderPanel(); } }, 3000); return; } removing = null; openPlayer = null; removePlayer(c); }); acts.appendChild(rm);
+            more.appendChild(acts);
+          }
+          row.appendChild(more); }
         list.appendChild(row);
       });
       if (!list.children.length) list.appendChild(make('div', 'empty', 'Nobody yet.'));
-      el.appendChild(list);
+      box.appendChild(list); el.appendChild(box);
     });
   }
   function ruleChanged(R) {                                      // a rule the schedule depends on: lay the season out again, unless the host has shifted things by hand

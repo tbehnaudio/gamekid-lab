@@ -3014,4 +3014,11 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - **Few words:** 88 on the whole page. The Clear board note shows only when there is something to clear.
   - NOT DONE YET: the Players tab's look, the Challenge event's pickers and the prize research.
 - 2026-12-04: **The name tags are back (Tom, from a game he started: "their name tags were gone and they just had a dot on their body. Might have either been a glitch or a push").** It was a push: Claude's torch work that morning (10:28) put the torch-in-the-hand line between "close up: draw the player" and its "else: far out, a dot and no name". From then on, close up, every player not carrying a torch got the far-out dot on their body and no name tag. Fixed. Close up: a name tag over every player, the tribe's dot just outside its left end, and no dot on the body. Far out: a dot each and no names, as before. `name_tags_test.py` now holds it; nothing tested the name tags before, which is why it slipped through. Name tags have never depended on the Labels chip: that chip is for place names. *(Claude told Tom otherwise on the call and was wrong.)*
+- 2026-12-04: **Settings, cut and dry: the Players tab, BUILT.** The same look as the Season page.
+  - **A box a tribe:** its colour, its name and its camp at the top.
+  - **A short row a player:** their face and name, with the real name small at the side. A row was about 68 dots tall with three boxes to type in; it is 44 now with none.
+  - **Tap a row and it opens.** Before a season: the player's name, real name, Discord, and the tribes as buttons to move them. While one runs: Leave and Remove. One row is open at a time.
+  - **Remove still takes two taps.** Leave shows "On leave" on the row. Voted out and Gone show there too.
+  - Tap a face to change the look, as before. Shuffle is one small button on the head-count box.
+  - The line "The season is running: 18 players in 3 tribes..." is gone.
 
