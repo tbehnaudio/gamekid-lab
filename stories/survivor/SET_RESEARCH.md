@@ -993,6 +993,22 @@ What this means for us (Claude's suggestion, Tom to decide):
 - Between Tribals: either (a) **the show's way**, where the torch goes home in the player's backpack and they walk in carrying it (we already have the walk), or (b) **Tom's lean**, where torches stay in their holders behind the seats. (b) is simpler and nothing can be lost or stolen; (a) is closer to the show and gives the torch walk.
 - Either way, snuffed torches stay on the set as set dressing.
 
+## 21. Tribal Council: the average modern layout (2026-12-03)
+
+Tom: copy the structure (where things go), not one season's theme, averaged over the modern seasons.
+
+Fan favourites: no solid fan poll of Tribal sets turned up. Press and fan sites single out the big themed builds: Ghost Island (a bridge to a giant skull booth, called one of the best hand-crafted sets), China (a three-storey temple), Game Changers (a lighthouse booth), Island of the Idols (a village of huts built round a hidden viewing booth), and lately 49 (a shipwreck) and 50 (a phoenix temple). The theme changes every season; the structure barely moves.
+
+The structure, averaged:
+1. **The way in**: a path into the set; the tribe walks in single file.
+2. **The seats**: assigned stools or benches in a curve, in rows, facing the host. A **torch holder behind every seat**.
+3. **The fire**: one big fire in the middle, between the seats and the host, for the dip.
+4. **The host's place**: across the fire, facing the players, with the **urn** set down there when he brings it back.
+5. **The jury bench**: off to one side, facing in; already seated when the tribe arrives (modern seasons).
+6. **The voting booth**: about 20 yards away, out of sight of the seats; in modern seasons **raised up** (stairs, a bridge, a platform) so nobody can see who is voting. Parchment, pen, the urn.
+7. **The snuff spot**: a place by the host where the voted-out player stands; then a **way out** at the back of the set.
+8. **Dressing**: lots of fire (torches and braziers), a big backdrop, and the snuffed torches of players already gone.
+
 ## Sources
 
 - OpenStreetMap (shorelines, beaches, reef, rock, buildings, tracks; read 2026-12-01). Data is by OpenStreetMap contributors and must be credited where used.
@@ -1050,3 +1066,4 @@ What this means for us (Claude's suggestion, Tom to decide):
 - Esri World Imagery Wayback, release of 2026-02-26 (Malolo's picture): https://livingatlas.arcgis.com/wayback/
 - Set pieces (read 2026-12-03): Survivor Wiki, "Tribal Council" and "Camp"; Australian Survivor Wiki, "Tribal Council"; Entertainment Now, the host's tour of the season 49 set; Parade/AOL, at the season 50 premiere; Hollywood Reporter, the David vs. Goliath set (2018); Surviving Tribal, Rachel LaMont on seats; CBS News and TV Fanatic, season 41 episode 8 (the sit-out bench); TV Line, a season 50 challenge; TV Fanatic, season 41 premiere; True Dork Times, seasons 45 and 48; Unanswered, "Where Survivor is filmed"; Atlas of Wonders, Survivor 50 locations; Google Maps close picture of the west Tribal site (archive: g_tc_west_218.jpg)
 - Torches: Survivor Wiki, "Torch" (https://survivor.fandom.com/wiki/File:MvGX_Torches.jpg) and "Tribal Council" (https://survivor.fandom.com/wiki/File:Amazon_Tribal_Council.png); People's set visit, Survivor 50 (https://www.aol.com/lifestyle/8-behind-scenes-secrets-survivor-160000653.html); Screen Rant on the walk being filmed several times (https://screenrant.com/issurvivor-reality-tv-fakest-things-according-cast-crew/); Hollywood Reporter, Edge of Extinction first Tribal (https://www.hollywoodreporter.com/live-feed/survivor-edge-extinction-season-premiere-tribal-council-explained-1187872).
+- Tribal layout: Hollywood Reporter on the raised booth (David vs. Goliath) and the Island of the Idols set; Surviving Tribal on Ghost Island and Winners at War; TV Guide on China; Survivor Wiki "Tribal Council"; Yahoo/Insider, a three-time player on the booth being about 20 yards away; EW on the jury being seated before the tribe arrives (new era).
