@@ -145,7 +145,8 @@
     S.cast.forEach(c => {
       const tr = S.tribes[c.tribe], list = spots[c.tribe] || (spots[c.tribe] = campSpots(tr.camp, S.cast.filter(q => q.tribe === c.tribe).length + 2)), at = list.shift() || { x: 0, y: 0 };
       const p = { who: c.name, cast: c, tribe: tr, style: G.survivorLook(c.look, tr.color, true, false), bare: G.survivorLook(c.look, tr.color, false, false), map: 'world', x: at.x, y: at.y, home: at, dir: 'down', seen: true, wait: 20 + Math.random() * 240, last: null, trail: [], has: [] };
-      if (S.me === c.id && seatCast()) { p.real = true; if (!c.unplaced) p.seen = false; if (!c.unplaced && was && was.seen) Object.assign(p, { map: was.map, x: was.x, y: was.y, dir: was.dir, pack: was.pack, packAt: was.packAt, matAt: was.matAt, has: was.has || [], seen: true }); }
+      if (S.me === c.id && seatCast() && c.unplaced) p.mine = true;   // this device's player, waiting in the queue: moved like everyone else until let in
+      else if (S.me === c.id && seatCast()) { p.real = true; p.seen = false; if (was && was.seen) Object.assign(p, { map: was.map, x: was.x, y: was.y, dir: was.dir, pack: was.pack, packAt: was.packAt, matAt: was.matAt, has: was.has || [], seen: true }); }
       if (c.unplaced) { p.away = true; p.hold = true; }     // not on the set yet: the season has begun but nobody has been brought in (Tom, 2026-12-03: "the whole map would be blank")
       /* THE QUEUE (Tom, 2026-12-03: "all the players will just be waiting in the queue effectively. to be released into the island ...
          the queue, as far as the players concerned, will be just the logo"). A player waiting is like everyone else on this map: The
@@ -159,11 +160,18 @@
     sentWait = !!(c && c.unplaced);                             // waiting: their screen shows only the logo. here: where they stand when they are let in
     if (chan) chan.postMessage({ t: 'join', me: c ? { id: c.id, name: c.name, tribe: S.tribes[c.tribe].name, look: c.look, buff: S.tribes[c.tribe].color, at: p.home, waiting: sentWait, here: p.seen && p.map === 'world' && !p.away ? { x: p.x, y: p.y } : null } : null });
   }
-  const queued = p => !!(p && p.real && p.cast && p.cast.unplaced);   // this device's player, still in the queue: moved like everyone else
-  function checkQueue() {                                       // the player on this device was let in (or sent back to wait): tell their game
-    const p = people.find(q => q.real && q.cast); if (!p || !crew.season.begun) return;
+  const queued = p => !!(p && p.mine && p.cast && p.cast.unplaced);   // this device's player, still in the queue: moved like everyone else
+  function checkQueue() {                                       // the player on this device was let in (by The opening, or a Move): from now on their game moves them
+    const p = people.find(q => (q.real || q.mine) && q.cast); if (!p || !crew.season.begun) return;
+    if (p.mine && !p.cast.unplaced) { delete p.mine; p.real = true; }
+    else if (p.real && p.cast.unplaced) { p.real = false; p.mine = true; }
     if (sentWait === null) { sentWait = queued(p); return; }
-    if (queued(p) !== sentWait) { save(); sendJoin(); }
+    if (queued(p) !== sentWait) {
+      save(); sendJoin();
+      /* let in where the others stand still (the ring at the marooning, a group set down by a Move): they stand still too, until the
+         host sends the group on. A moment later, once their game has set them down. */
+      if (!queued(p) && p.hold) setTimeout(() => hostCmd({ cmd: 'boat', to: { x: p.x, y: p.y }, fast: true, face: p.dir || 'up' }), 500);
+    }
   }
   function setupPeople() {
     people.length = 0;
@@ -1378,7 +1386,8 @@
       if (c) { sel = { thing: c.id }; renderCard(); renderPanel(); return; }
       if (tileOf(r.map, r.x, r.y) === 'b' && (r.map !== 'world' || view.s * T >= 6)) { sel = { spot: [r.map, r.x, r.y] }; renderCard(); return; }
     }
-    if (r && r.map === 'world' && view.s * T >= 6 && !solid(tileOf('world', r.x, r.y))) { sel = { place: [r.x, r.y] }; renderCard(); return; }   // a clear spot out on the island: the host can put the player there
+    /* NO CARD FOR A BARE SPOT (Tom, 2026-12-03: "When you are just on the map and you touch the map a little box comes up about
+       moving a player to that spot, I think that's an old card left over from an old idea that should just go away"). */
     sel = null; renderCard(); renderPanel();
   }
   /* the host moves the player without the walk */
@@ -2116,7 +2125,7 @@
     const L = LANDINGS.find(q => q.id === (crew.maroon || 'monuriki-east')) || LANDINGS.find(q => q.id === 'monuriki-east'), la = L && landingAt(L); if (!la) return false;
     let vx = 0, vy = 0; for (let j = -8; j <= 8; j++) for (let i = -8; i <= 8; i++) if (wet(la.x + i, la.y + j)) { vx += i; vy += j; }
     const m = Math.hypot(vx, vy); if (!m) return false; vx /= m; vy /= m;                 // v: out to sea from the beach
-    const S = crew.season, cast = people.filter(p => p.cast && !onLeave(p) && (!p.real || queued(p))); if (!cast.length) return false;   // a player waiting in the queue comes in on the boats like everyone else
+    const S = crew.season, cast = people.filter(p => p.cast && !onLeave(p) && !p.real); if (!cast.length) return false;   // a player waiting in the queue comes in on the boats like everyone else
     const tribes = S.tribes.map((tr, i) => ({ tr, list: cast.filter(p => p.cast.tribe === i) })).filter(t => t.list.length), n = tribes.length;
     const dir = dir4(-vx, -vy);                                                       // bow first, in toward the beach
     const boats = tribes.map((t, k) => { const o = (k - (n - 1) / 2) * 8, d = wetBy(Math.round(la.x + vx * 3 - vy * o), Math.round(la.y + vy * 3 + vx * o), 12) || { x: Math.round(la.x + vx * 3), y: Math.round(la.y + vy * 3) };
@@ -2134,13 +2143,39 @@
       const th = a0 - span / 2 + (slot + 0.5) / slots * span; slot++;
       let mk = { x: Math.round(centre.x + R * Math.cos(th)), y: Math.round(centre.y + R * Math.sin(th)) };
       if (!walkable(mk.x, mk.y) || taken.has(key(mk))) mk = nearest(mk.x, mk.y, (x, y) => walkable(x, y) && !taken.has(x + ',' + y), 4) || mk; taken.add(key(mk)); p.mark = mk; }); });
-    const fwd = Math.max(0, R - 5), gap = nearest(Math.round(centre.x + vx * fwd), Math.round(centre.y + vy * fwd), (x, y) => walkable(x, y) && !taken.has(x + ',' + y), 6) || centre;   // he stands a few steps in from the middle of the arc, so the nearest players are on his own screen
-    const hostFrom = nearest(Math.round(centre.x - vx * 10), Math.round(centre.y - vy * 10), walkable, 10) || centre;
+    /* THE HOST AT THE MOUTH OF THE ARC (Tom, 2026-12-03: "[the host is] standing a little bit too close to the middle of the radius,
+       he should be a little bit further out more at the halfway point of the circle"): level with the two ends of the half circle,
+       not in among them. */
+    const fwd = Math.round(R * Math.cos(span / 2)), gap = nearest(Math.round(centre.x + vx * fwd), Math.round(centre.y + vy * fwd), (x, y) => walkable(x, y) && !taken.has(x + ',' + y), 6) || centre;   // he stands a few steps in from the middle of the arc, so the nearest players are on his own screen
+    /* HE COMES IN FROM THE SIDE (Tom, 2026-12-03: "The host needs to come from the side, not the top"): along the beach, from
+       whichever side has sand to walk on. */
+    const sideFrom = sg => { for (const d of [14, 11, 8]) { const q = nearest(Math.round(gap.x - vy * d * sg), Math.round(gap.y + vx * d * sg), (x, y) => walkable(x, y) && !taken.has(x + ',' + y), 4); if (q) return q; } return null; };
+    const hostFrom = sideFrom(1) || sideFrom(-1) || nearest(Math.round(centre.x - vx * 10), Math.round(centre.y - vy * 10), walkable, 10) || centre;
     cast.forEach(p => { p.away = true; p.hold = true; p.route = null; p.trail = []; });
     opening = { phase: 'film1', t: 0, boats, centre, gap, hostFrom, cast, la, R, sea: [vx, vy] };
     const xs = boats.map(b => b.from[0]).concat(cast.map(p => p.mark.x), [hostFrom.x]), ys = boats.map(b => b.from[1]).concat(cast.map(p => p.mark.y), [hostFrom.y]);
     fitBox([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], 4);
     return true;
+  }
+  /* CLOSE IN ON THE BOATS (Tom, 2026-12-03: "The landscape is too zoomed out when the boats arrive ... You would be much closer"; noted
+     earlier: "zoomed in a little bit more on the island"). While they run in, the map rides along with the boats, close enough that
+     the plants, the boats and the people read; once they are on the sand it frames the beach, still close. */
+  const OPEN_TILES = 16, RING_TILES = 19;                          // how many tiles fit across the map: running in, then stepping out
+  const seenH = () => { const pn = $('#panel'), c0 = cv.getBoundingClientRect(), pr = pn && !document.body.classList.contains('shut') ? pn.getBoundingClientRect() : null; return pr && pr.top > c0.top + 80 && pr.top < c0.bottom ? pr.top - c0.top : H; };   // the part of the map the panel leaves showing
+  const closeS = n => Math.min(3, Math.min(W, seenH()) / (n * T));
+  const flyAt = (cx, cy, sc, now) => flyTo(cx, cy + (H - seenH()) / 2 / sc, sc, now);   // centred in the part that shows
+  function openingCam(o) {
+    if (o.phase === 'sail') {
+      const ats = o.boats.map(b => b.at || b.from), mx = ats.reduce((a, q) => a + q[0], 0) / ats.length, my = ats.reduce((a, q) => a + q[1], 0) / ats.length;
+      const cx = (mx - o.sea[0] * 3 + 0.5) * T, cy = (my - o.sea[1] * 3 + 0.5) * T;   // a little ahead of them, so the beach comes into view
+      if (o.t === 1) flyAt(cx, cy, closeS(OPEN_TILES)); else if (!fly) flyAt(cx, cy, closeS(OPEN_TILES), true);
+    } else if (o.phase === 'out' && o.t === 1) {
+      const ls = o.cast.map(p => p.land || o.la), cx = (ls.reduce((a, q) => a + q.x, 0) / ls.length + 0.5) * T, cy = (ls.reduce((a, q) => a + q.y, 0) / ls.length + 0.5) * T;
+      flyAt(cx, cy, closeS(RING_TILES));
+    } else if (o.phase === 'walk' && o.t === 1) {                // up the beach: the whole arc and the host's spot, as close as they fit
+      const xs = o.cast.map(p => p.mark.x).concat([o.gap.x]), ys = o.cast.map(p => p.mark.y).concat([o.gap.y]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      flyAt((x0 + x1 + 1) / 2 * T, (y0 + y1 + 1) / 2 * T, Math.min(3, W / ((x1 - x0 + 3) * T), seenH() / ((y1 - y0 + 3) * T)));
+    }
   }
   function stepOpening() {
     const o = opening; if (!o) return; o.t++;
@@ -2151,10 +2186,11 @@
        map itself: the boats run in to the beach. */
     if (o.phase === 'film1' && o.t > FILM1) { o.phase = 'film2'; o.t = 0; }
     else if (o.phase === 'film2' && o.t > FILM2) { o.phase = 'sail'; o.t = 0; }
+    openingCam(o);
     if (o.phase === 'sail') {                                      // the boats race in
       const k = Math.min(1, o.t / OPEN_SAIL), e = 1 - Math.pow(1 - k, 2);
       o.boats.forEach(b => { b.at = [b.from[0] + (b.dock.x - b.from[0]) * e, b.from[1] + (b.dock.y - b.from[1]) * e]; });
-      if (k >= 1) { o.phase = 'out'; o.t = 0; const xs = o.cast.map(p => p.mark.x).concat([o.centre.x, o.la.x]), ys = o.cast.map(p => p.mark.y).concat([o.centre.y, o.la.y]); fitBox([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], 5); }
+      if (k >= 1) { o.phase = 'out'; o.t = 0; }
     } else if (o.phase === 'out') {                                 // one by one onto the sand
       let left = 0; o.boats.forEach(b => b.list.forEach((p, k) => { if (o.t >= 8 + k * OUT_GAP) { if (p.away) { p.away = false; p.x = p.land.x; p.y = p.land.y; p.dir = lookAt(p, o.centre); p.trail = []; snap(p); } } else left++; }));
       if (!left && o.t > 8 + 6 * OUT_GAP + 14) { o.phase = 'walk'; o.t = 0; o.cast.forEach(p => { p.then = () => { p.dir = lookAt(p, o.centre); }; if (!routeTo(p, p.mark, 60)) { p.x = p.mark.x; p.y = p.mark.y; snap(p); p.dir = lookAt(p, o.centre); } }); }
@@ -2201,7 +2237,7 @@
     document.body.classList.remove('menu'); tab = 'live'; if (!S.cast.some(c => c.id === S.me)) S.me = S.cast[0].id;
     if (!crew.schedule && SCH) { if (!setup) setup = Object.assign({}, SCH.DEFAULTS, { start: today() }); crew.schedule = SCH.build(Object.assign(setup, SEA.forSchedule(S.rules), { players: S.cast.length })); }
     /* on a phone the panel drops out of the way: the map is the news */
-    S.cast.forEach(c => { c.unplaced = true; });                  // before the people are made, so the player's own screen hears it is waiting
+    S.cast.forEach(c => { c.unplaced = true; }); hostCmd({ cmd: 'free' });   // before the people are made, so the player's own screen hears it is waiting; and let go of anything still holding it
     setupPeople(); sendJoin(); fillMe(); follow = null; if (sheetOn()) { setSheet(0); resize(); } setMode('island'); const ps = people.filter(p => p.seen || p.home), xs = ps.map(p => (p.home || p).x), ys = ps.map(p => (p.home || p).y);
     trips = []; docks = []; moored = {}; opening = null; dropHost();
     /* NOBODY ON THE MAP YET (Tom, 2026-12-03: "when you begin, don't drop the players into their tribe yet ... the whole map would be blank ... fire off the animation and then everybody gets gathered at Monuriki and then from there you send everyone to their camps") */
@@ -2590,15 +2626,6 @@
     if (!G || !sel) { card.hidden = true; return; }
     card.innerHTML = ''; card.hidden = false;
     const x = make('button', 'x', '&times;'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.addEventListener('click', () => { sel = null; renderCard(); renderPanel(); }); card.appendChild(x);
-    if (sel.place) {
-      card.appendChild(make('h3', '', 'A spot on ' + big()));
-      card.appendChild(make('p', '', 'As host you can put the player here, without the walk.'));
-      const b = make('button', 'btn small', 'Move the player here'); b.type = 'button';
-      b.addEventListener('click', () => { const at = sel.place; sel = null; renderCard(); sendPlayer({ x: at[0], y: at[1] }); }); card.appendChild(b);
-      const bt = make('button', 'btn small', '\u26F5 Send a boat here'); bt.type = 'button'; bt.id = 'boathere'; bt.style.marginLeft = '8px';
-      bt.addEventListener('click', () => { const at = sel.place; sel = null; renderCard(); pickPlace = { name: 'the spot you picked', at: { x: at[0], y: at[1] } }; tab = 'cast'; if (ticked().length) moveSheet = true; else say('Tick who goes, then Move.'); if (sheetOn()) setSheet(1); renderPanel(); resize(); }); card.appendChild(bt);
-      return;
-    }
     if (sel.who && person(sel.who) && person(sel.who).cast && !sel.mat && !sel.pack) { const p = person(sel.who); sel = null; card.hidden = true; return openCardIn(p); }   // ONE PLAYER CARD (Tom, 2026-12-03: "I don't want a redundant card"): it is the one in their tribe's column
     if (sel.ground) {                                            // a thing a player left lying
       const [gx, gy, item, who] = sel.ground;
