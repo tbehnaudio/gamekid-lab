@@ -3220,7 +3220,8 @@
     if (sel.who && (sel.mat || sel.pack)) {                      // a player's mat, or the backpack they set down
       const p = person(sel.who);
       card.appendChild(make('h3', '', esc(p.who + (sel.mat ? '’s sleeping mat' : '’s backpack, set down'))));
-      card.appendChild(make('p', '', sel.mat ? esc(p.who) + ' wakes here when they come back to the game.' : 'They set it down here. It is not on their back.'));
+      card.appendChild(make('p', '', sel.mat ? esc(p.who) + ' wakes here when they come back to the game.' : 'Anyone can look in it. Only ' + esc(p.who) + ' can take from it.'));
+      if (sel.pack) { const pin = make('p', 'tag', esc(((crew.packs || {})[sel.who] || {}).inside || 'Empty').replace(/\n+/g, '<br>')); pin.id = 'packin'; pin.style.cssText = 'display:block;white-space:normal;line-height:1.5;margin:0 0 8px'; card.appendChild(pin); }   // what anyone who walks up to it sees
       const b = make('button', 'btn ' + (sel.mat ? 'warn' : '') + ' small', sel.mat ? 'Remove the mat' : 'Put it back on them'); b.type = 'button';
       b.addEventListener('click', () => { if (chan) chan.postMessage({ t: 'lift', who: sel.who, mat: !!sel.mat, pack: !!sel.pack }); if (sel.mat) { if (crew.mats) delete crew.mats[sel.who]; p.matAt = null; } else { if (crew.packs) delete crew.packs[sel.who]; p.packAt = null; } sel = null; save(); say('Done.'); });
       card.appendChild(b); return;
