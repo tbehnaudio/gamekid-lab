@@ -28,5 +28,5 @@ grant all on survive.players to service_role;
 -- STILL TO DO (not applied):
 --   1. Add "survive" to the Data API's exposed schemas (dashboard: Project Settings, Data API), so the game can reach it.
 --   2. Discord sign-in: Tom makes a Discord app and puts its Client ID and Secret into Authentication, Sign In / Providers, Discord.
---   3. Tick Attack Toe's sign-up trigger (public.handle_new_user on auth.users) gives every new account a TAT profile, ratings and a
---      sign-up request. Survivor players would get those too unless that trigger skips them (Tom to decide).
+-- DONE 2026-12-03: Tick Attack Toe's sign-up trigger (public.handle_new_user on auth.users) skips Discord sign-ins (TAT migration
+--   0094_skip_survive_signups, in the TAT V3 project, staging only), so Survivor players get no TAT profile, ratings or sign-up request.
