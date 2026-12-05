@@ -252,6 +252,7 @@
     #dot { width: 10px; height: 10px; border-radius: 50%; background: #6b6b70; margin: 0 11px; flex: none; }
     #dot.on { background: #34c759; }
     main[data-show=game] #gamewrap { border-right: 0; }
+    html.homeapp main[data-show=game] #gamewrap { padding-bottom: env(safe-area-inset-bottom); background: #1c1c1e; }   /* the home-screen app: the game's bottom buttons stay above the phone's own bar */
     main[data-show=both] #gamewrap, main[data-show=crew] #gamewrap { position: absolute; left: -200vw; top: 0; height: 100%; width: 100vw; }
     #search { top: 10px; left: max(10px, env(safe-area-inset-left)); }
     #rooms { top: 44px; left: max(10px, env(safe-area-inset-left)); }
@@ -537,6 +538,16 @@
 <script>GK_LOAD();</script>
 <script>/* the emblem, drawn from code onto the cover as soon as its few kilobytes arrive */
 (function () { const E = window.SURVIVOR_EMBLEM, c = document.getElementById('splashart'); if (E && c) c.getContext('2d').drawImage(E.canvas('full'), 0, 0); })();</script>
+<script>/* OPENED FROM THE HOME SCREEN, AN iPHONE LEAVES A DARK BAND ALONG THE BOTTOM (Tom's screenshots, 2026-12-04): drawn under the clock,
+   the page is told it is shorter than the screen by the height of the clock strip. So there, upright, when the page is
+   shorter than the screen, it is made the screen's own height, and the game keeps clear of the bar at the very bottom.
+   Anywhere else (Safari, a computer) nothing changes. NOT SEEN ON A PHONE BY CLAUDE: Tom to check. */
+(function () { try {
+  const alone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); if (!alone) return;
+  const fit = () => { const up = innerHeight > innerWidth, full = Math.max(screen.height, screen.width), short = up && full - innerHeight > 20 && full - innerHeight < 90;
+    document.body.style.height = short ? full + 'px' : ''; document.documentElement.classList.toggle('homeapp', true); };
+  fit(); addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 300));
+} catch (e) { /* as it was */ } })();</script>
 <script>/* the home screen icon, drawn from the same emblem (an iPhone wants a picture here, and ours are all code): the badge on its dark ground */
 (function () { try { const E = window.SURVIVOR_EMBLEM, l = document.getElementById('touchicon'); if (!E || !l) return; const b = E.canvas('badge'), c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 180;
   x.fillStyle = '#231f45'; x.fillRect(0, 0, 180, 180); x.imageSmoothingEnabled = false; const k = Math.min(164 / b.width, 164 / b.height), w = Math.round(b.width * k), h = Math.round(b.height * k); x.drawImage(b, Math.round((180 - w) / 2), Math.round((180 - h) / 2), w, h); l.href = c.toDataURL('image/png'); } catch (e) { /* the plain icon stays */ } })();</script>

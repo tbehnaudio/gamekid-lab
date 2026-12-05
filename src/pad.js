@@ -43,7 +43,12 @@
   if (!coarse && !/[?&]pad=1\b/.test(location.search)) return;
 
   const FOUR = Array.isArray(window.GK_BUTTONS) && window.GK_BUTTONS.indexOf('a2') >= 0 && window.GK_BUTTONS.indexOf('b2') >= 0;   // this page wants A2 and B2
-  const KEY = FOUR ? 'gamekid-lab-pad-v3-four' : 'gamekid-lab-pad-v3';      // v3: places are measured inside the free space (below the screen, or beside it), so nothing can land on anything else
+  /* A GAME WITH ITS OWN CONSOLE CAN START ITS SAVED ARRANGEMENT AFRESH (GK_CONSOLE.ver, Tom, 2026-12-04): SURVIVE's home-screen app
+     came up with an arrangement saved days before its console was laid out (A below B, a small backpack, no gap on top). A
+     console that names a version keeps its arrangement and its top gap under that name, so anything saved before is left
+     behind. A page that names none (every other story) keeps the keys it always had. */
+  const VER = window.GK_CONSOLE && typeof window.GK_CONSOLE === 'object' && window.GK_CONSOLE.ver ? '-' + String(window.GK_CONSOLE.ver).replace(/[^\w-]/g, '') : '';
+  const KEY = (FOUR ? 'gamekid-lab-pad-v3-four' : 'gamekid-lab-pad-v3') + VER;      // v3: places are measured inside the free space (below the screen, or beside it), so nothing can land on anything else
   const cv = document.getElementById('screen');
   const old = document.getElementById('pad'); if (old) old.remove();          // the page's plain built-in pad
 
@@ -230,7 +235,7 @@
      blurs a band of whatever is drawn just under them. So the screen starts a little way down, and nothing of the game is
      under that band. The gap is the phone's own safe-area inset plus a size the player picks with TOP in the arrange bar
      (kept on the device). On an iPhone it starts at 36 dots, which clears the blur; elsewhere at none. */
-  const TOP_KEY = 'gamekid-lab-top-gap', TOPS = [0, 20, 36, 52];
+  const TOP_KEY = 'gamekid-lab-top-gap' + VER, TOPS = [0, 20, 36, 52];
   const iPhone = /iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   let topGap = iPhone ? 36 : 0; try { const q = localStorage.getItem(TOP_KEY); if (q != null && TOPS.indexOf(+q) >= 0) topGap = +q; } catch (e) { /* keep the default */ }
   const probe = document.createElement('div'); probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px)';
