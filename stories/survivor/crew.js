@@ -108,6 +108,7 @@
   function keepMine(c) { HOSTS.forEach(k => { if (crew && crew[k] !== undefined) c[k] = crew[k]; }); return c; }
   const SEA = window.SURVIVOR_SEASON || null;                  // setting up a season: rules, tribes, cast (season.js)
   if (SEA && !crew.season) crew.season = SEA.fresh();
+  if (SEA && crew.season && !crew.season.begun && crew.season.v !== 2) crew.season = SEA.fresh();   // a season not yet begun, set up before 5 December (sample names, old tribes and camps): start it from the plain defaults
   const solid = t => (G.FOOT_SOLID || G.SOLID).has(t);          // what blocks someone on foot (the game's own list is turned inside out while the player is in the boat)
   const chan = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('survivor-island') : null;
   function save() {
@@ -282,8 +283,8 @@
   function botLand(p) {
     const h = p.home; if (!h) return null; const k = h.x + ',' + h.y + ':' + (p.cast.tribe); if (botNear[p.cast.tribe] && botNear[p.cast.tribe].k === k) return botNear[p.cast.tribe];
     const R = BOTS.reach, palms = [], trees = []; for (let y = h.y - R; y <= h.y + R; y++) for (let x = h.x - R; x <= h.x + R; x++) { const t = tileOf('world', x, y); if (t === 'P' || t === 'Pg') palms.push([x, y]); else if (t === 't' || t === 'D') trees.push([x, y]); }
-    const b = ((G.ISLAND_SET && G.ISLAND_SET.bounds) || []).filter(q => q.kind === 'camp').map(q => { const cx = q.line.reduce((a, v) => a + v[0], 0) / q.line.length, cy = q.line.reduce((a, v) => a + v[1], 0) / q.line.length; return [q, Math.hypot(cx - h.x, cy - h.y)]; }).sort((a, c) => a[1] - c[1])[0];
-    const rocks = b && b[1] < 60 && G.survivorLiveRocks ? G.survivorLiveRocks(b[0].name).map(q => q.split(',').map(Number)) : [];
+    const camp = G.survivorCampOf ? G.survivorCampOf(h.x, h.y) : null;                        // the camp whose ground they stand on
+    const rocks = camp && G.survivorLiveRocks ? G.survivorLiveRocks(camp).map(q => q.split(',').map(Number)).filter(q => Math.max(Math.abs(q[0] - h.x), Math.abs(q[1] - h.y)) <= 60) : [];
     return (botNear[p.cast.tribe] = { k, palms, trees, rocks });
   }
   const palmHas = (x, y, now) => { const PM = (G && G.SURVIVOR_PALM) || { first: 2, more: 1, regrow: 60 }, q = (crew.palms || {})[x + ',' + y] || [0, 0]; return q[0] < PM.first || (q[0] < PM.first + PM.more && now - q[1] >= PM.regrow * 60000); };
@@ -2767,7 +2768,7 @@
     S.tribes.forEach((tr, ti) => { const size = S.cast.filter(c => c.tribe === ti).length, b = G.islandBeach && G.islandBeach(tr.camp); if (!size || !b) return;
       if (crew.things.some(c => c.kind === 'well' && c.map === 'world' && Math.max(Math.abs(c.x - b.x), Math.abs(c.y - b.y)) <= 20)) return;
       const spots = campSpots(tr.camp, size + 16).slice(size + 8).filter(at => !thingAt('world', at.x, at.y)), at = spots[spots.length - 1]; if (!at) return;
-      crew.things.push({ id: 't' + Date.now().toString(36) + 'w' + ti, map: 'world', x: at.x, y: at.y, kind: 'well', holds: null, need: 1, found: null }); n++; });
+      crew.things.push({ id: 't' + Date.now().toString(36) + 'w' + ti, map: 'world', x: at.x, y: at.y, kind: 'well', holds: null, need: 1, found: null, fixed: true }); n++; });
     return n;
   }
   function startItems() {
@@ -2865,7 +2866,7 @@
      the cast, the tribes and where everyone stands carry on, and nothing is deleted from the device. Ending a season is the other
      thing: it freezes everything where it is. */
   function resetAll() {
-    crew.things = []; crew.palms = {}; crew.rocks = {};
+    crew.things = crew.things.filter(c => c.fixed); crew.palms = {}; crew.rocks = {};   // the wells Begin put at the camps are part of the set, not of the board: they stay
     const S = crew.season; if (S) S.packs = {};
     crew.ground = []; crew.mats = {}; crew.packs = {};
     scoreFeed.length = 0; scoreSeen = {}; try { localStorage.removeItem(FEED_KEY); } catch (e) { /* fine */ }
@@ -2877,7 +2878,7 @@
 
   let resetting = false;
   /* NOTHING TO RESET (Tom, 2026-12-03: "if the game is already reset, the reset everything button should just be grayed out") */
-  const isClean = () => { const S = crew.season; return !crew.things.length && !(crew.ground || []).length && !Object.keys(crew.mats || {}).length && !Object.keys(crew.packs || {}).length && !(S && Object.keys(S.packs || {}).length) && !scoreFeed.length && !Object.keys(crew.palms || {}).length && !Object.keys(crew.rocks || {}).length; };
+  const isClean = () => { const S = crew.season; return !crew.things.some(c => !c.fixed) && !(crew.ground || []).length && !Object.keys(crew.mats || {}).length && !Object.keys(crew.packs || {}).length && !(S && Object.keys(S.packs || {}).length) && !scoreFeed.length && !Object.keys(crew.palms || {}).length && !Object.keys(crew.rocks || {}).length; };
   /* THE HOST'S PASSWORD (Tom, 2026-12-03: "put a little password prompt, and the password is just H O S T, host ... the password will
      auto put it in capitals"). Clear board asks for it; what is typed shows in capitals. */
   let clearAsk = false;
@@ -2896,6 +2897,7 @@
     { const o = make('option'); o.value = 'host'; o.textContent = 'HOST (you)'; m.appendChild(o); m.hidden = true; }   // NO CASTAWAY VIEWS (Tom, 2026-12-03: "I don't need to see any sort of just limited square of a player. All I really need to see of them is just what they're up to"): the box is gone; the castaway seat is only a test hook (CREWVIEW.setSeat)
     S.cast.forEach(c => { const o = make('option'); o.value = c.id; o.textContent = c.name + ' \u00b7 ' + S.tribes[c.tribe].name; m.appendChild(o); }); m.value = hostSeat() || !S.begun ? 'host' : (S.me || 'host');
   }
+  let tabsAt = 0;                                                // how far along the row of kinds was scrolled, kept across a redraw
   function renderSeason() {
     const el = $('#tab-cast'), S = crew.season; el.innerHTML = '';
     if (inRoom()) return renderTribes(el);                         // the control room's Tribes (Tom, 2026-12-03: one card as three)
@@ -2949,12 +2951,17 @@
       /* KINDS AND THINGS LOOK DIFFERENT (Tom, 2026-12-05: "There needs to be delineation between the categories and the items in
          those categories"). The kinds are a row of tabs along the top of a box; the things are chips inside it, each kind
          under its own small heading. */
+      /* PICTURES, AND THE TABS STAY PUT (Tom, 2026-12-05: "Having the icons, the actual icons, and their name under them would be
+         better. Make it visual"; "when you scroll all the way to the right and touch materials, it jumps the whole bar to the
+         beginning"). Each thing is a tile: its picture, its name under it. The row of kinds keeps its place when one is
+         touched (the page is redrawn, so where it was scrolled to is remembered and put back). */
       if (startOpen) { const box = make('div', 'pickbox'); box.id = 'startbox';
         const kinds = [['', 'All']].concat(CATS.map(c => [c[0], c[0]])), fl = make('div', 'kindtabs'); fl.id = 'startcats';
-        kinds.forEach(([v, name]) => { const t = make('button', startCat === v ? 'on' : '', esc(name)); t.type = 'button'; t.addEventListener('click', () => { startCat = v; renderPanel(); }); fl.appendChild(t); }); box.appendChild(fl);
+        kinds.forEach(([v, name]) => { const t = make('button', startCat === v ? 'on' : '', esc(name)); t.type = 'button'; t.addEventListener('click', () => { startCat = v; tabsAt = fl.scrollLeft; renderPanel(); }); fl.appendChild(t); }); box.appendChild(fl);
+        const at = tabsAt; requestAnimationFrame(() => { fl.scrollLeft = at; const on = fl.querySelector('.on'); if (on) { const a = on.offsetLeft, b = a + on.offsetWidth; if (a < fl.scrollLeft) fl.scrollLeft = a - 8; else if (b > fl.scrollLeft + fl.clientWidth) fl.scrollLeft = b - fl.clientWidth + 8; } });
         const grid = make('div', ''); grid.id = 'startgrid';
-        CATS.forEach(([cat, items]) => { if (startCat && cat !== startCat) return; grid.appendChild(make('div', 'kindhead', esc(cat))); const row = make('div', 'chips');
-          items.forEach(([id, name]) => { const c = make('button', 'pick' + (have.includes(id) ? ' on' : ''), esc(name)); c.type = 'button'; c.setAttribute('data-start', id); c.setAttribute('aria-pressed', have.includes(id) ? 'true' : 'false'); c.addEventListener('click', () => tgl(id)); row.appendChild(c); }); grid.appendChild(row); });
+        CATS.forEach(([cat, items]) => { if (startCat && cat !== startCat) return; grid.appendChild(make('div', 'kindhead', esc(cat))); const row = make('div', 'tiles');
+          items.forEach(([id, name]) => { const on = have.includes(id), c = make('button', 'tile' + (on ? ' on' : '')); c.type = 'button'; c.setAttribute('data-start', id); c.setAttribute('aria-pressed', on ? 'true' : 'false'); c.appendChild(icon(id)); c.appendChild(make('span', '', esc(name))); c.addEventListener('click', () => { tabsAt = fl.scrollLeft; tgl(id); }); row.appendChild(c); }); grid.appendChild(row); });
         box.appendChild(grid); cc.appendChild(box); } }
     /* COMPUTER PLAYERS (Tom, 2026-12-04): what the pretend players do by themselves. See COMPUTER PLAYERS, by wander(). */
     { const sg = segOf([['island', 'Use the island'], ['free', 'Eat for free'], ['off', 'Off']], () => botsMode(), v => { S.rules.bots = v; save(); }); sg.id = 'botsmode'; const f = make('div', 'field'); f.appendChild(make('span', '', 'Computer players')); f.appendChild(sg); cc.appendChild(f); }
@@ -3000,12 +3007,12 @@
   let openPlayer = null;
   function renderRoster() {
     const el = $('#tab-roster'); el.innerHTML = ''; const S = crew.season;
+    /* A TRIBE IS SIX SLOTS (Tom, 2026-12-05: "it's just ... assigning players to the slots, six slots max, and if anything, it should
+       just be a little plus button to add a player"; nobody is moved between tribes here: "you would just use the swap event").
+       Before the season: how many tribes, and in each tribe its players, a + while a slot is free, and Remove on a player. */
     if (!S.begun) {
-      el.appendChild(make('h2', '', 'Cast'));
       const cc = make('div', 'card'); cc.id = 'set-cast';
-      cc.appendChild(line('Players', stepper(() => S.cast.length, v => { SEA.resize(S, v, S.tribes.length); quiet(); }, 6, 24)));
-      const tl = line('Tribes', stepper(() => S.tribes.length, v => { SEA.resize(S, S.cast.length, v); quiet(); }, 2, 4)); tl.style.marginTop = '8px'; cc.appendChild(tl);
-      const sh = make('button', 'btn quiet small', 'Shuffle'); sh.type = 'button'; sh.id = 'shuffle'; sh.addEventListener('click', () => { SEA.shuffle(S); quiet(); renderPanel(); }); const sl = line('Who is in which tribe', sh); sl.style.marginTop = '8px'; cc.appendChild(sl);
+      cc.appendChild(line('Tribes', stepper(() => S.tribes.length, v => { SEA.resize(S, S.cast.length, v); quiet(); }, 2, 4)));
       el.appendChild(cc);
     }
     S.tribes.forEach((tr, ti) => {
@@ -3019,7 +3026,6 @@
       S.cast.filter(c => c.tribe === ti).forEach(c => {
         const open = openPlayer === c.id, row = make('div', 'prow' + (open ? ' open' : '')), top = make('div', 'ptop'), f = faceOf(c, tr); row.setAttribute('data-player', c.name);
         const p = people.find(q => q.cast === c), away = S.begun && onLeave(p);
-        if (!S.begun) { f.title = 'Change the look'; f.style.cursor = 'pointer'; f.addEventListener('click', e => { e.stopPropagation(); SEA.nextLook(c); quiet(); renderPanel(); }); }
         top.appendChild(f); top.appendChild(make('b', 'grow', esc(c.name)));
         if (c.real && !open) top.appendChild(make('span', 'soft', esc(c.real)));
         if (S.begun && (c.gone || c.out || away)) top.appendChild(make('span', 'tag' + (c.out ? '' : ' wait'), c.gone ? 'Gone' : c.out ? 'Voted out' : 'On leave'));
@@ -3029,7 +3035,7 @@
           if (!S.begun) {
             more.appendChild(typed(c.name, 'Player name', v => { c.name = v.toUpperCase().slice(0, 10); }, 'pname'));
             const two = make('div', 'row'); two.style.gap = '6px'; two.appendChild(typed(c.real, 'Real name', v => { c.real = v; })); two.appendChild(typed(c.discord, 'Discord', v => { c.discord = v; })); more.appendChild(two);
-            const tg = segOf(S.tribes.map((t2, k) => [k, t2.name]), () => ti, v => { c.tribe = v; quiet(); }); tg.classList.add('tsel'); more.appendChild(tg);
+            const rm = make('button', 'btn small quiet', 'Remove'); rm.type = 'button'; rm.setAttribute('data-drop', c.name); rm.addEventListener('click', () => { SEA.drop(S, c.id); openPlayer = null; quiet(); renderPanel(); }); more.appendChild(rm);
           } else {
             if (c.real || c.discord) more.appendChild(make('div', 'soft', esc(c.real || '') + (c.real && c.discord ? ' · ' : '') + esc(c.discord || '')));
             const acts = make('div', 'row'); acts.style.gap = '8px';
@@ -3042,7 +3048,8 @@
           row.appendChild(more); }
         list.appendChild(row);
       });
-      if (!list.children.length) list.appendChild(make('div', 'empty', 'Nobody yet.'));
+      if (!S.begun && list.children.length < SEA.SLOTS) { const ad = make('button', 'addp', '+'); ad.type = 'button'; ad.setAttribute('data-addplayer', ti); ad.setAttribute('aria-label', 'Add a player'); ad.addEventListener('click', () => { const np = SEA.add(S, ti); if (np) openPlayer = np.id; quiet(); renderPanel(); }); list.appendChild(ad); }
+      else if (!list.children.length) list.appendChild(make('div', 'empty', 'Nobody.'));
       box.appendChild(list); el.appendChild(box);
     });
   }

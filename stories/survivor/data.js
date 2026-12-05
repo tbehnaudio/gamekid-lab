@@ -661,8 +661,9 @@
   /* A cast member's look (season.js): the shared person, in their own hair, skin and shirt, with their tribe's buff.
      Each look is a style of its own, so the sprite store keeps them apart. The host page uses this too. */
   G.survivorLook = function (look, buff, pack, boat) {
-    const id = 'cast_' + [look.hair, look.hairStyle, look.skin, look.cloth, buff, pack ? 1 : 0, boat ? 1 : 0].join('_');
-    if (!G.STYLES[id]) G.STYLES[id] = Object.assign({}, G.STYLES.you, { id, hair: look.hair, hairStyle: look.hairStyle, skin: look.skin, cloth: look.cloth, addons: [['buff', buff]].concat(pack ? ['backpack'] : [], boat ? ['boat'] : []) });
+    const cloth = look.cloth === 'tribe' || look.cloth == null ? buff : look.cloth;      // a plain figure wears a shirt in its tribe's colour (Tom, 2026-12-05)
+    const id = 'cast_' + [look.hair, look.hairStyle, look.skin, cloth, buff, pack ? 1 : 0, boat ? 1 : 0].join('_');
+    if (!G.STYLES[id]) G.STYLES[id] = Object.assign({}, G.STYLES.you, { id, hair: look.hair, hairStyle: look.hairStyle, skin: look.skin, cloth, addons: [['buff', buff]].concat(pack ? ['backpack'] : [], boat ? ['boat'] : []) });
     return G.STYLES[id];
   };
   function wear() {                                              // the hero's look: who he is this season (if the host has begun one), his backpack, the boat
@@ -837,7 +838,6 @@
        item back feels clunky"). The backpack opens with the cursor on it: A puts it away. A on anything else takes that out,
        and what you held goes in by itself: a swap. (This replaces 4 December's "the backpack button puts it away".) */
     if (f.hand) out.push({ hand: true, icon: f.hand, n: 1, name: 'IN HAND: ' + (WORD[f.hand] || (BOXES[f.hand] || {}).name || (G.items[f.hand] || {}).name || 'THING') });
-    if ((f.canteen_f || 0) + (f.canteen || 0) > 0) out.push({ icon: f.canteen_f ? 'canteen_f' : 'canteen', n: 1, name: f.canteen_f ? 'CANTEEN, FULL' : 'CANTEEN, EMPTY', drink: !!f.canteen_f });
     PILE.forEach(q => { if (f[q[0]] > 0 && EDIBLE(q[0])) out.push({ icon: q[0], n: f[q[0]], name: WORD[q[0]] || q[1].toUpperCase(), eat: q[0], take: q[0] }); });
     PILE.forEach(q => { if (f[q[0]] > 0 && !EDIBLE(q[0]) && q[0].indexOf('canteen') !== 0) out.push({ icon: q[0], n: f[q[0]], name: WORD[q[0]] || q[1].toUpperCase(), says: SMART_WORD[q[0]] ? 'A tool. Carry it to use.' : 'Use it out on the set.', take: SMART_WORD[q[0]] ? null : q[0] }); });
     crew.things.forEach(c => { if (c.kind === 'rack' && c.holds && c.held === meName()) out.push({ icon: c.holds.type, n: 1, name: SMART_WORD[c.holds.type] || 'TOOL', says: 'The tribe’s. Return it.' }); });
@@ -845,6 +845,7 @@
     if (f.advantage) out.push({ icon: 'advantage', n: f.advantage, name: 'ADVANTAGE', says: 'Keep it secret.' });
     (f.finds || []).forEach(n => out.push({ icon: n.item === 'idol' || n.item === 'advantage' || n.item === 'note' ? n.item : 'note', n: 1, name: String(n.name || 'A FIND').toUpperCase(), read: [n.name, n.text || ''] }));
     if (f.notes && f.notes.length) out.push({ icon: 'note', n: f.notes.length, name: 'NOTE', read: ['NOTES', f.notes.filter(Boolean).join('\n\n') || 'Nothing is written on it.'] });
+    if ((f.canteen_f || 0) + (f.canteen || 0) > 0) out.push({ icon: f.canteen_f ? 'canteen_f' : 'canteen', n: 1, name: f.canteen_f ? 'CANTEEN, FULL' : 'CANTEEN, EMPTY', drink: !!f.canteen_f });   // the canteen comes last, after what was gathered: the first squares stay the food and the tools
     return out;
   }
   const PV = { gx: 5, gy: 17, cw: 32, ch: 27, cols: 4, rows: 3, sx: 136 };                // the grid, and where the side strip starts
@@ -1339,7 +1340,11 @@
   const liveOf = {};
   function campLive(b) {                                          // the live rocks of one camp: worked out once, the same on every device
     if (liveOf[b.name]) return liveOf[b.name];
-    const xs = b.line.map(p => p[0]), ys = b.line.map(p => p[1]), cx = xs.reduce((a, v) => a + v, 0) / xs.length, cy = ys.reduce((a, v) => a + v, 0) / ys.length, all = [];
+    const xs = b.line.map(p => p[0]), ys = b.line.map(p => p[1]), all = []; let cx = xs.reduce((a, v) => a + v, 0) / xs.length, cy = ys.reduce((a, v) => a + v, 0) / ys.length;
+    /* THE LIVE ROCKS ARE THE ONES NEAREST WHERE THE TRIBE LIVES (2026-12-05). They used to be the ones nearest the middle of the
+       camp's ground; on Monuriki that ground is most of the island, so its live rocks were up in the hills, a long walk from
+       the beach, and the computer players never found them. Now they are counted out from the camp's own beach. */
+    { const land = ((G.ISLAND_SET && G.ISLAND_SET.boat) || []).filter(q => /CAMP/.test(q.name)).map(q => G.islandBeach && G.islandBeach(q.name)).find(pt => pt && inPoly(b.line, pt.x + 0.5, pt.y + 0.5)); if (land) { cx = land.x; cy = land.y; } }
     for (let y = Math.min.apply(null, ys); y <= Math.max.apply(null, ys); y++) for (let x = Math.min.apply(null, xs); x <= Math.max.apply(null, xs); x++) {
       const t = G.islandGround(x, y); if (t !== 'r' && t !== 'rk') continue;
       if (!inPoly(b.line, x + 0.5, y + 0.5) || ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(d => PLAIN.includes(G.islandGround(x + d[0], y + d[1]) || '#'))) continue;   // inside the camp, and with somewhere to stand beside it
@@ -1356,6 +1361,7 @@
     const order = campLive(b).slice().sort((p, q) => { const a = p.split(','), c = q.split(','); return mix(+a[0], +a[1], day) - mix(+c[0], +c[1], day); });
     return order.slice(0, GRUB.grubs).indexOf(at.x + ',' + at.y) >= 0;
   }
+  G.survivorCampOf = (wx, wy) => { const b = campAt(wx, wy); return b ? b.name : null; };   // which camp's ground a tile is on (the host's page)
   G.survivorLiveRocks = name => { const b = ((G.ISLAND_SET && G.ISLAND_SET.bounds) || []).find(q => q.name === name); return b ? campLive(b) : []; };   // for the host's page and for tests
   G.survivorGrubToday = (wx, wy) => { const b = campAt(wx, wy); if (!b) return false; const d = new Date(), day = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate(); return campLive(b).slice().sort((p, q) => { const a = p.split(','), c = q.split(','); return mix(+a[0], +a[1], day) - mix(+c[0], +c[1], day); }).slice(0, GRUB.grubs).indexOf(wx + ',' + wy) >= 0; };
   /* a coconut is opened on a rock the slow way: six bashes (the machete does it at once: see eat) */
