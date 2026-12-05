@@ -3048,3 +3048,7 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - **Owned items, where that stands.** An idol and an advantage only ever live in the backpack (they cannot be held or set down), so with the backpack look-only they cannot be stolen. A torch was already its owner's alone. The canteen and the journal are not items yet; the rule goes on them when they are built. Giving an idol or advantage to another player is not built.
   - Still open from 3 December: a mat lying out, and a pillow on a mat, can be stolen. Tom has not been asked again.
   - Not tested with two real devices: the test puts a second player's backpack into the shared list by hand.
+- 2026-12-04: **Carrying a container: BUILT (Tom: "A player can carry a container"; the shulker box: "the contents stay inside when the container is picked up and carried").** A container's menu has CARRY IT. It leaves the ground and rides in the hands with everything still in it. A2 sets it down on clear ground in front. It does not go in the backpack ("a container cannot go inside another container"). The host's map shows it over the carrier's head, and the Placed list says who is carrying it.
+  - If a player resets or leaves with one in their hands, it goes back to where it was lifted *(Claude's addition, so a container is never lost)*.
+  - Anyone can carry any container, another tribe's too. Nothing was decided about that; flagged to Tom.
+  - No slower walking while carrying. Not decided either way.

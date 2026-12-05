@@ -40,7 +40,7 @@
   const BOXK = [['sack', 'Sack'], ['crate', 'Crate'], ['basket_s', 'Small basket'], ['basket_l', 'Big basket']];
   const isBox = k => BOXK.some(q => q[0] === k);
   const BX = () => (G && G.survivorBox) || null;
-  const boxLine = c => { const B = BX(), sl = B ? B.slots(c) : (c.slots || []); return sl.length ? sl.map(q => itemName(q[0]) + ' ' + q[1]).join(', ') : 'Empty'; };
+  const boxLine = c => { const B = BX(), sl = B ? B.slots(c) : (c.slots || []); return (c.held ? c.held + ' is carrying it. ' : '') + (sl.length ? sl.map(q => itemName(q[0]) + ' ' + q[1]).join(', ') : 'Empty'); };
   const catOf = id => (CATS.find(c => c[1].some(q => q[0] === id)) || CATS[CATS.length - 1]);
   const kindName = k => k === 'spot' ? 'bush' : (KINDS.concat(CAMP, BOXK).find(q => q[0] === k) || ['', k])[1].toLowerCase();
   const typeName = h => (HOLDS.find(q => q[0] === (h ? h.type : '')) || HOLDS[0])[1];
@@ -202,7 +202,7 @@
     const jump = !p.seen || p.map !== m.map, crossed = p.seen && (p.map === 'world') !== (m.map === 'world');
     if (crossed) p.trail = [];
     p.map = m.map; p.x = m.x; p.y = m.y; p.dir = m.dir || 'down'; p.pace = m.pace || 2; p.pack = m.pack !== false; p.packAt = m.packAt || null; p.matAt = m.matAt || null; p.ground = Array.isArray(m.ground) ? m.ground : []; p.belly = m.belly; p.fed = m.fed; const had = (p.has || []).join('|'); p.has = m.has || [];
-    p.seat = m.seat || null; p.torch = m.torch || null;           // sat down at Tribal, and where their torch is (data.js)
+    p.seat = m.seat || null; p.torch = m.torch || null; p.carry = m.carry || null;           // sat down at Tribal, and where their torch is (data.js)
     p.seen = true; if (jump) snap(p);
     if (!old) heard = Date.now();
     if (moved || old || had !== p.has.join('|')) renderPanel();
@@ -1944,6 +1944,7 @@
          hung off the torch instead: close up, everyone not carrying a torch got the far-out dot on their body and no name.
          The torch now sits inside the close-up branch, and the far-out dot is far out only again. name_tags_test.py holds it. */
       if (!farOut) { ctx.drawImage(G.sprite(style, p.dir, frame), X(p.px + 8) - big / 2, Y(p.py + 16) - big, big, big);
+        if (p.carry && isBox(p.carry)) { const ic = G.itemIcon(p.carry), z = Math.max(7, Math.ceil(11 * s)); if (ic) ctx.drawImage(ic, X(p.px + 8) - z / 2, Y(p.py - 4) - z / 2, z, z); }   // a container carried over the head, as the player sees it
         if (p.torch && !p.sat && p.dir !== 'up') { const ic = G.itemIcon(p.torch === 'lit' ? 'torch_l' : 'torch'), z = Math.max(6, Math.ceil(10 * s)); if (ic) ctx.drawImage(ic, X(p.px + (p.dir === 'left' ? 3 : 13)) - z / 2, Y(p.py + 3) - z / 2, z, z); } }   // in the hand, in front of them
       else if (!(p.tribe && !p.real && !picked)) ctx.drawImage(G.sprite(style, p.dir, frame), X(p.px + 8) - big / 2, Y(p.py + 16) - big, big, big);
       else { if (p.tribe && !p.real && !picked) { farDots++; ctx.fillStyle = pinCol(p.tribe.color); ctx.beginPath(); ctx.arc(X(p.px + 8), Y(p.py + 8), 3.7, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#000'; ctx.lineWidth = 1.4; ctx.stroke(); ctx.globalAlpha = 1; return; }   /* a bright dot with a black edge (pinCol) */ ctx.fillStyle = '#0a66d8'; ctx.beginPath(); ctx.arc(X(p.px + 8), Y(p.py + 8), 6, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); }   // far out: a dot for each player, in their tribe's colour; the player on this device and whoever is picked, blue
