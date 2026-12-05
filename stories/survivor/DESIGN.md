@@ -3096,3 +3096,12 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - **Universal:** a thing's needs are a list (`BUILDS`, `needs: { bamboo: 12 }`), and can name two or three resources. Tested with a made-up thing needing bamboo and firewood: two bars.
   - Whoever set down a marker can take it down while it is still empty *(Claude's addition)*.
   - Only the firewood rack and the table are on the list today. Chair, bench and shelter go on it when they are built; a shelter needs the marker to cover more than one tile, which the outline is ready for but the ground is not.
+- 2026-12-05: **Water and thirst: BUILT (job 6; Tom: "Start").**
+  - **The canteen.** Everyone starts with one, empty (Tom: "And an empty canteen"). It is its owner's: it lives in the backpack and is never held or set down. In the backpack it has its own square: A drinks.
+  - **The well.** Face it, press A: the canteen is filled. Begin puts one at each camp *(Claude's placing; where the wells really are on the set is still to be researched)*. The host can move or remove it, and put more out from Items, Water.
+  - **Thirst** works like the belly (Tom: "Yes, simple"): it drains, a drink fills it to the top, and it pays a moving rate by its level (Tom: "when it's full, it gives you more points, and as it goes down, you get less"). Three levels, like the fire. Empty earns nothing and punishes nothing.
+  - **The numbers are Claude's, for Tom to turn** (`THIRST` in `data.js`): a full thirst lasts 6 hours; it pays 0.3 an hour at high, 0.2 at medium, 0.1 at low. **Balance check:** one drink is worth 1.2 points. Three drinks a day is about 3.6 points; never letting it drop is about 7. Food is about 25 a day on two meals and 40 on five, so water is roughly a tenth to a sixth of food ("keep the numbers small so food stays the main thing").
+  - **The bar** is three small cells under the belly, filled with water to the level.
+  - **Rice** needs one canteen of water in the pot: with an empty canteen it will not go in.
+  - **The host's score** has a Water line beside Food and Fire.
+  - Not yet: computer players do not drink or score water. The canteen cannot be given to another player.
