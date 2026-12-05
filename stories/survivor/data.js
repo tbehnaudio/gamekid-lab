@@ -280,6 +280,9 @@
   const offset = (p, dx, dy) => ({ rect: (x, y, w, h, c) => p.rect(x + dx, y + dy, w, h, c), px: (x, y, c) => p.px(x + dx, y + dy, c), disc: (x, y, r, c) => p.disc(x + dx, y + dy, r, c) });
   function thingTile(c) {
     if (c.kind === 'firepit') { const l = lvlAt(c, Date.now()); return 'firepit' + (l ? '_lit' + l : c.wood ? '_w' : '') + (potOn(c) ? '_pot' : ''); }   // cold, laid with wood, or burning; with or without the pot
+    if (c.kind === 'site') return 'site';
+    if (c.kind === 'woodrack') return 'woodrack' + (c.wood >= 11 ? '_3' : c.wood >= 5 ? '_2' : c.wood > 0 ? '_1' : '');
+    if (c.kind === 'table') return 'table';
     if (BOXES[c.kind]) return c.held ? null : c.kind + (!boxCount(c) && G.ISLAND_ART[c.kind + '_e'] ? '_e' : '');   // a container: slumped or open when it is empty
     if (c.kind !== 'rack') return KIND[c.kind] ? c.kind : null;
     const t = c.holds && c.holds.type; if (c.held || !t) return 'rack';
@@ -343,6 +346,81 @@
     if (f.hand && BOXES[f.hand] && !crew.things.some(c => c.id === f.boxId && c.held === me)) { f.hand = null; f.boxId = null; }
     crew.things.forEach(c => { if (BOXES[c.kind] && c.held === me && !(BOXES[f.hand] && f.boxId === c.id)) { if (c.was) Object.assign(c, c.was); delete c.held; delete c.was; n++; } });
     if (n) crewSave();
+  }
+  /* ---------------- THINGS THE TRIBE BUILDS AT CAMP (Tom, 2026-12-04; the build step itself 2026-12-05) ----------------
+     One list, BUILDS: what can be built, what it costs in bamboo, what it holds.
+       FIREWOOD RACK  2 bamboo. "two pieces of bamboo on the ground that you stack firewood on". Holds 16 sticks ("Let's do 16").
+                      Furniture, not a container: only firewood goes on it.
+       TABLE          12 bamboo (Claude's number). "you would just go up to the table and then look at the table like an inventory".
+                      12 spots, one thing a spot, no stacking ("Let's go with 12"; "if you need another table, build another").
+     HOW A THING IS BUILT (Claude's design: Tom set the costs, not the steps). Hold bamboo, face clear ground, press A: pick what to
+     build. A SITE is marked out there and takes the bamboo you carry. A backpack holds 6 bamboo, so a table takes more than
+     one trip, or more than one player: anyone can press A on a site to add theirs. When it has its bamboo, it is built. */
+  const BUILDS = { woodrack: { name: 'FIREWOOD RACK', cost: 2, holds: 16 }, table: { name: 'TABLE', cost: 12, spots: 12 } };
+  G.SURVIVOR_BUILDS = BUILDS;
+  const myBamboo = () => (F().bamboo || 0) + (F().hand === 'bamboo' ? 1 : 0);
+  const clearAhead = q => { const ch = G.map.t[q.y] && G.map.t[q.y][q.x]; return typeof ch === 'string' && PLAIN.includes(ch) && !G.npcs.some(n => n.map === G.mapId && n.tx === q.x && n.ty === q.y) && !(G.WARPS[G.mapId] || []).some(w => w.x === q.x && w.y === q.y); };
+  function siteGive(c) {                                         // my bamboo into the site; then built, or how far along
+    const f = F(), gave = Math.min(c.need - (c.got || 0), myBamboo()); let n = gave;
+    if (f.hand === 'bamboo' && n > 0) { f.hand = null; n--; } f.bamboo = (f.bamboo || 0) - n; c.got = (c.got || 0) + gave;
+    const B = BUILDS[c.makes]; liftAt(c);
+    if (c.got >= c.need) { c.kind = c.makes; delete c.makes; delete c.need; delete c.got; if (c.kind === 'woodrack') c.wood = 0; if (c.kind === 'table') c.spots = []; G.audio.sfx('win'); G.toast(B.name + ' BUILT'); }
+    else { G.audio.sfx('bump'); G.toast(B.name + ' ' + c.got + ' OF ' + c.need + ' BAMBOO'); }
+    layAt(c, thingTile(c)); crewSave(); lastSent = ''; G.autosave();
+  }
+  async function buildStart(q) {
+    const ids = Object.keys(BUILDS), i = await G.ask(ids.map(k => BUILDS[k].name + ' ' + BUILDS[k].cost).concat(['BACK']));
+    if (i == null || i < 0 || i >= ids.length) return;
+    if (!clearAhead(q)) return G.toast('NO ROOM THERE. FACE CLEAR GROUND.');
+    const c = Object.assign(ISLAND.where(G.mapId, q.x, q.y), { id: 'b' + Date.now().toString(36) + Math.floor(Math.random() * 999), kind: 'site', makes: ids[i], need: BUILDS[ids[i]].cost, got: 0, holds: null, found: null, by: meName() });
+    crew.things.push(c); siteGive(c);
+  }
+  async function siteUse(x, y) {
+    const c = crewAt(G.mapId, x, y); if (!c || c.kind !== 'site') return;
+    if (myBamboo() > 0) return siteGive(c);
+    return say('A ' + BUILDS[c.makes].name.toLowerCase() + ', not built yet. ' + (c.got || 0) + ' of ' + c.need + ' bamboo.');
+  }
+  async function woodrackUse(x, y) {
+    const c = crewAt(G.mapId, x, y); if (!c) return; c.wood = c.wood || 0;
+    const f = F(), cap = BUILDS.woodrack.holds, mine = (f.wood || 0) + (f.hand === 'wood' ? 1 : 0), canPut = Math.min(mine, cap - c.wood), canTake = Math.min(c.wood, packRoom('wood'));
+    let put = canPut > 0;
+    if (canPut > 0 && canTake > 0 && f.hand !== 'wood') { const i = await G.ask(['PUT WOOD ON', 'TAKE WOOD', 'BACK']); if (i !== 0 && i !== 1) return; put = i === 0; }
+    if (put) { let n = canPut; if (f.hand === 'wood') { f.hand = null; n--; } f.wood = (f.wood || 0) - n; c.wood += canPut; G.audio.sfx('bump'); }
+    else if (canTake > 0 && !f.packAt) { f.wood = (f.wood || 0) + canTake; c.wood -= canTake; G.audio.sfx('select'); }
+    else if (!c.wood) return say('An empty firewood rack.');
+    else if (mine > 0) return G.toast('THE RACK IS FULL. ' + cap + ' OF ' + cap);
+    else return G.toast(f.packAt ? 'NO BACKPACK ON YOU' : 'NO ROOM FOR MORE FIREWOOD');
+    liftAt(c); layAt(c, thingTile(c)); G.toast('FIREWOOD RACK ' + c.wood + ' OF ' + cap); crewSave(); lastSent = ''; G.autosave();
+  }
+  /* THE TABLE, LOOKED AT LIKE AN INVENTORY. Twelve squares; the square at the side is your hands. A on your hands sets the thing
+     on the table; A on a thing on the table takes it into your hands (what you held goes into your backpack, as everywhere).
+     Not on a table: a container (later: Tom wants a sack or basket to take a spot), and rice, which needs a container. */
+  let tableView = null;
+  const TV = { cols: 4, rows: 3 };
+  async function tableUse(x, y) {
+    const c = crewAt(G.mapId, x, y); if (!c) return; c.spots = c.spots || [];
+    const f = F(), q = tableView = { c, at: f.hand ? 'hand' : 'grid', r: 0, k: 0, t: 0 }, cap = BUILDS.table.spots, done = () => { crewSave(); lastSent = ''; G.autosave(); };
+    G.input.clear(); G.audio.sfx('select');
+    try {
+      while (true) {
+        await G.frame(); q.t++; const b = G.input.pop(); if (!b) continue;
+        if (b === 'b' || b === 'start') break;
+        if (b === 'a') {
+          if (q.at === 'hand') {
+            const id = f.hand; if (!id) { G.audio.sfx('bump'); continue; }
+            if (BOXES[id] || NEEDS_BOX[id]) { G.toast(BOXES[id] ? 'NOT ON A TABLE YET' : 'IT NEEDS A CONTAINER'); continue; }
+            if (c.spots.length >= cap) { G.toast('THE TABLE IS FULL'); continue; }
+            c.spots.push(id); f.hand = null; G.audio.sfx('bump'); done(); q.at = 'grid'; q.r = Math.floor((c.spots.length - 1) / TV.cols); q.k = (c.spots.length - 1) % TV.cols; continue;
+          }
+          const i = q.r * TV.cols + q.k, id = c.spots[i]; if (!id) { G.audio.sfx('bump'); continue; }
+          c.spots.splice(i, 1); if (!toHand(id)) { c.spots.splice(i, 0, id); continue; } G.audio.sfx('select'); done(); continue;
+        }
+        const was = q.at + q.r + q.k;
+        if (q.at === 'hand') { if (b === 'left') { q.at = 'grid'; q.k = TV.cols - 1; } }
+        else if (b === 'left') q.k = Math.max(0, q.k - 1); else if (b === 'right') { if (q.k < TV.cols - 1) q.k++; else q.at = 'hand'; } else if (b === 'up') q.r = Math.max(0, q.r - 1); else if (b === 'down') q.r = Math.min(TV.rows - 1, q.r + 1);
+        if (was !== q.at + q.r + q.k) G.audio.sfx('move');
+      }
+    } finally { tableView = null; G.input.clear(); }
   }
   async function boxUse(x, y) {
     const c = crewAt(G.mapId, x, y); if (!c || !BOXES[c.kind]) return;
@@ -1289,7 +1367,10 @@
     const x = +m[2], y = +m[3], row = G.maps[m[1]].t[y], l = lyingAt(m[1], x, y);
     if (l && l.item === 'pack') { const here = ISLAND.where(m[1], x, y), f = F(), w = f.packAt && same(f.packAt, here) ? null : packOwner(here); return w ? () => lookInTheirs(w) : () => pickUp(x, y); }   // yours to pick up; anyone else's to look in, no more
     if (l && l.item.indexOf('firepit') === 0) return () => fireUse(x, y);                                     // the fire
-    if (l && boxKind(l.item)) return () => boxUse(x, y);                                                        // a sack, a crate, a basket
+    if (l && boxKind(l.item)) return () => boxUse(x, y);
+    if (l && l.item === 'site') return () => siteUse(x, y);                                                    // a thing half built
+    if (l && l.item.indexOf('woodrack') === 0) return () => woodrackUse(x, y);
+    if (l && l.item === 'table') return () => tableUse(x, y);                                                        // a sack, a crate, a basket
     if (l && l.item.indexOf('rack') === 0) return () => rackUse(x, y);                                        // a smart item's home
     if (l && KIND[l.item]) return () => search(x, y, KIND[l.item], () => say('Nothing in there.'));         // something the crew placed
     if (l && l.item === 'mat') return () => say('Your sleeping mat. You wake here.');
@@ -1411,7 +1492,7 @@
     coconut: 'Shut tight. Face a rock and press {A} to crack it.', coconut_o: 'Open. Press {A} to drink and eat it.',
     fish: 'Cook it at the fire for a fuller belly.', grub: 'Cook it at the fire, or press {A} to eat it raw.', snail: 'Cook it at the fire.',
     cassava: 'It has to be cooked. Take it to the fire.', chicken: 'It has to be cooked. Take it to the fire.', egg: 'Cook it at the fire.',
-    wood: 'For the fire. Face it and press {A}.', bamboo: 'For building. {A2} drops it.',
+    wood: 'For the fire. Face it and press {A}.', bamboo: 'For building. Face clear ground and press {A}.',
     torch: 'Your torch. Dip it in the fire at Tribal Council.', torch_l: 'Lit. At Tribal, put it in the holder behind a stump, then sit.'
   };
   const hand = () => F().hand || null;
@@ -1529,8 +1610,10 @@
   let swingAt = -99, swingDir = 'down'; const SWING_N = 12;
   function handDo() {
     const f = F(), id = f.hand; if (!id) return null;
+    { const q0 = front(), l0 = lyingAt(G.mapId, q0.x, q0.y), it = l0 ? l0.item : ''; if (it === 'table' || it === 'site' || it.indexOf('woodrack') === 0 || boxKind(it)) return null; }   // furniture and containers open, whatever is in your hands: no swing, no bite
     if (BLADE[id]) return () => { swingAt = G.tick; swingDir = G.player.dir; G.audio.sfx('move'); const q = front(); if (G.story.interactiveAt && G.story.interactiveAt(q.x, q.y)) G.controls.do('use'); };
     const q = front(), lvl = eatLevel(id);
+    if (id === 'bamboo' && clearAhead(q)) return () => buildStart(q);                         // bamboo at clear ground: build something there
     if (id === 'coconut' && rockAhead(q)) return () => work(q.x, q.y, 6, 'CRACK', async () => { f.hand = 'coconut_o'; G.audio.sfx('win'); G.toast(HAND_HINT.coconut_o); G.autosave(); });
     if (fireAhead(q)) return async () => { stow(true); await fireUse(q.x, q.y); };          // the fire's own choices: feed it, cook
     const P = G.player, solid = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y);
@@ -1544,12 +1627,13 @@
   }
   /* the line along the bottom: what each button does right now. Shown while something is in your hands, or when something lies in front to grab */
   function handLine() {
-    if (!G.player || G.busy || G.dlg || packView || fishing || G.state.scene !== 'world') return '';
+    if (!G.player || G.busy || G.dlg || packView || tableView || fishing || G.state.scene !== 'world') return '';
     const id = hand(), q = front();
     if (!id) { const l = lyingAt(G.mapId, q.x, q.y); if (l && WORD[l.item]) return '{A} TAKE'; return ''; }
     const lvl = eatLevel(id), solid = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y);
     let a = '';
-    if (id === 'coconut' && rockAhead(q)) a = 'CRACK'; else if (fireAhead(q)) a = id === 'wood' ? 'FIRE' : lvl != null ? 'COOK' : 'FIRE';
+    if (id === 'bamboo' && clearAhead(q)) a = 'BUILD'; else if (id === 'bamboo' && (lyingAt(G.mapId, q.x, q.y) || {}).item === 'site') a = 'ADD';
+    else if (id === 'coconut' && rockAhead(q)) a = 'CRACK'; else if (fireAhead(q)) a = id === 'wood' ? 'FIRE' : lvl != null ? 'COOK' : 'FIRE';
     else if (lvl != null && !solid) a = lvl > 0 ? 'EAT' : '';
     { const l = lyingAt(G.mapId, q.x, q.y); if (l && WORD[l.item]) a = 'TAKE'; }                       // a thing lying in front comes first: A picks it up
     return (a ? '{A} ' + a + '  ' : '') + '{A2} DROP';
@@ -1678,6 +1762,28 @@
   }
   G.survivorHands = { hand, lifted, style: holdStyle, flying: () => flying, toHand, stow, setDown: setDownHand, grab: grabAhead, magnet: grabNear, doIt: handDo, line: handLine, MAGNET };
 
+  /* what lies on a table shows on it, piled (Tom, 2026-12-04: "the icons can all overlap each other") */
+  G.overlays.unshift(function drawTableTops() {
+    if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || packView || tableView) return;
+    crew.things.forEach(c => { if (c.kind !== 'table' || !c.spots || !c.spots.length) return;
+      const r = ISLAND.rooms(c).find(q => q[0] === G.mapId); if (!r) return; const at = G.at(r[1], r[2]); if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return;
+      c.spots.slice(0, 6).forEach((id, i) => { const ic = G.itemIcon(id); if (ic) G.ctx.drawImage(ic, at.x + 1 + (i % 3) * 3 + (i > 2 ? 1 : 0), at.y - 1 + (i > 2 ? 3 : 0)); }); });
+  });
+  G.overlays.push(function drawTable() {
+    const q = tableView; if (!q) return; const f = F(), c = q.c, blink = (G.tick >> 4) & 1, cap = BUILDS.table.spots;
+    const icon = (id, x, y) => { G.ctx.imageSmoothingEnabled = false; const ic = G.itemIcon(id); if (ic) G.ctx.drawImage(ic, x, y, ic.width * 2, ic.height * 2); };
+    G.rect(0, 0, 160, 144, C.AM); for (let i = 0; i < 9; i++) G.rect(0, 16 + i * 10, 160, 1, C.WN);                                    // the bamboo top of the table
+    G.rect(0, 0, 160, 14, C.IN); G.text('TABLE  ' + c.spots.length + ' OF ' + cap, 5, 3, C.CR);
+    G.rect(PV.gx - 3, PV.gy - 2, PV.cw * TV.cols + 4, PV.ch * TV.rows + 4, C.IN);
+    for (let i = 0; i < cap; i++) { const k = i % TV.cols, r = Math.floor(i / TV.cols), x = PV.gx + k * PV.cw, y = PV.gy + r * PV.ch, on = q.at === 'grid' && q.r === r && q.k === k, id = c.spots[i];
+      G.rect(x, y, PV.cw - 2, PV.ch - 2, on ? (blink ? C.AM : C.CR) : C.WN); G.rect(x + 1, y + 1, PV.cw - 4, PV.ch - 4, on ? C.CR : C.PE); if (id) icon(id, x + 7, y + 4); }
+    { const x = PV.sx, y = PV.gy, on = q.at === 'hand'; G.rect(x, y, 22, 25, on ? (blink ? C.AM : C.CR) : C.IN); G.rect(x + 1, y + 1, 20, 23, C.CR); if (f.hand) icon(f.hand, x + 3, y + 2); G.text('HAND', x - 3, y + 27, C.IN); }
+    G.rect(0, 104, 160, 40, C.CR); G.rect(0, 104, 160, 1, C.IN);
+    let name = '', act = ''; const nm = id => WORD[id] || (G.items[id] || {}).name || 'THING';
+    if (q.at === 'hand') { name = f.hand ? 'IN HAND: ' + (BOXES[f.hand] ? BOXES[f.hand].name : nm(f.hand)) : 'EMPTY HANDS'; act = f.hand && !BOXES[f.hand] && !NEEDS_BOX[f.hand] && c.spots.length < cap ? 'A PUT ON TABLE' : ''; }
+    else { const id = c.spots[q.r * TV.cols + q.k]; name = id ? nm(id) : 'EMPTY SPOT'; act = id ? 'A TAKE' : ''; }
+    G.text(name.slice(0, 25), 5, 108, C.IN); if (act) G.text(act, 5, 135, C.RB); G.text('B CLOSE', 113, 135, C.PW);
+  });
 })();
 
 /* ---------------- HOLD TO WALK (Tom, 2026-12-01) ----------------

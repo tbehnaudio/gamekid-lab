@@ -3075,3 +3075,10 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - The prompt says "A Take" and "A2 Drop".
   - Idols, notes and advantages still go straight to the backpack. A container still does not fit in it.
   - "Go from there": Tom to play it and say what still feels off.
+- 2026-12-05: **Building at camp, the firewood rack and the table: BUILT (Tom: "Go").** One list in `data.js` (`BUILDS`).
+  - **How a thing is built is Claude's design** (Tom set costs, not steps): hold bamboo, face clear ground, press A, pick what to build. A **site** is marked out and takes the bamboo you carry. A backpack holds 6 bamboo, so a table takes two trips or two players; anyone presses A on the site to add theirs. With its bamboo in, it is built. The prompt says "A Build" and "A Add".
+  - **Firewood rack:** 2 bamboo, holds 16 (Tom: "Let's do 16"). Wood in your hands: A stacks all the wood you carry. Empty-handed: A takes what your backpack has room for. Wood both ways: it asks. It looks emptier or fuller on the ground. Only firewood goes on it.
+  - **Table:** 12 bamboo *(Claude's number)*, 12 spots, one thing a spot (Tom: "Let's go with 12"). A opens it like an inventory. The square at the side is your hands: A sets the thing on the table. A on a thing on the table takes it into your hands, and what you held goes to your backpack. On the ground, what lies on it shows piled on top (Tom: "the icons can all overlap each other").
+  - **Not yet:** a sack or basket on a table (Tom wants one to take a spot); rice cannot lie on a table (it needs a container). Taking a table or rack apart. The host can see, move and remove built things, but cannot place one from Items. Computer players do not use the rack.
+  - A blade, food or anything else in the hands no longer swings or gets eaten when you face furniture or a container: A opens it.
+  - Missed on the Zelda change this morning: the catalogue test still expected A to bag a thing. Test fixed; the game was right.

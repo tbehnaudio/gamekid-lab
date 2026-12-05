@@ -39,10 +39,14 @@
      the players' to build. */
   const BOXK = [['sack', 'Sack'], ['crate', 'Crate'], ['basket_s', 'Small basket'], ['basket_l', 'Big basket']];
   const isBox = k => BOXK.some(q => q[0] === k);
+  /* BUILT AT CAMP (Tom, 2026-12-05): what the players build from bamboo. The game owns what each costs and holds (data.js, BUILDS). */
+  const BUILT = [['woodrack', 'Firewood rack'], ['table', 'Table'], ['site', 'Building site']];
+  const isBuilt = k => BUILT.some(q => q[0] === k);
+  const builtLine = c => c.kind === 'site' ? cap(kindName(c.makes)) + ', ' + (c.got || 0) + ' of ' + c.need + ' bamboo' : c.kind === 'woodrack' ? (c.wood || 0) + ' of ' + (((G && G.SURVIVOR_BUILDS) || {}).woodrack || { holds: 16 }).holds + ' firewood' : (c.spots && c.spots.length ? c.spots.map(itemName).join(', ') : 'Nothing on it');
   const BX = () => (G && G.survivorBox) || null;
   const boxLine = c => { const B = BX(), sl = B ? B.slots(c) : (c.slots || []); return (c.held ? c.held + ' is carrying it. ' : '') + (sl.length ? sl.map(q => itemName(q[0]) + ' ' + q[1]).join(', ') : 'Empty'); };
   const catOf = id => (CATS.find(c => c[1].some(q => q[0] === id)) || CATS[CATS.length - 1]);
-  const kindName = k => k === 'spot' ? 'bush' : (KINDS.concat(CAMP, BOXK).find(q => q[0] === k) || ['', k])[1].toLowerCase();
+  const kindName = k => k === 'spot' ? 'bush' : (KINDS.concat(CAMP, BOXK, BUILT).find(q => q[0] === k) || ['', k])[1].toLowerCase();
   const typeName = h => (HOLDS.find(q => q[0] === (h ? h.type : '')) || HOLDS[0])[1];
   const holdName = h => (h && h.name) || typeName(h);
   /* An idol or an advantage has a type, a name and words that say what it does. The host picks a type from the
@@ -1901,7 +1905,7 @@
     /* sleeping mats */
     if (layers.mats) matsList().forEach(m => tile(bigPic('mat'), m.map, m.x, m.y));
     /* what the crew has placed */
-    crew.things.forEach(c => { if (c.kind !== 'spot' && inMode(c.map)) tile(bigPic((c.kind === 'rack' || isCamp(c.kind) || isBox(c.kind)) && G.ISLAND.lays ? G.ISLAND.lays(c) : c.kind), c.map, c.x, c.y); });
+    crew.things.forEach(c => { if (c.kind !== 'spot' && inMode(c.map)) tile(bigPic((c.kind === 'rack' || isCamp(c.kind) || isBox(c.kind) || isBuilt(c.kind)) && G.ISLAND.lays ? G.ISLAND.lays(c) : c.kind), c.map, c.x, c.y); });
     /* a backpack the player has set down */
     const you = person('YOU');
     if (you && you.seen && you.packAt && inMode(you.packAt.map) && (you.packAt.map === 'world' || maps[you.packAt.map])) { const q = wpx(you.packAt.map, you.packAt.x, you.packAt.y); ctx.drawImage(G.itemIcon('pack'), X(q[0] + 4), Y(q[1] + 5), Math.ceil(8 * s), Math.ceil(8 * s)); }
@@ -2316,7 +2320,7 @@
     if (p.real && chan) chan.postMessage({ t: 'give', item: id, name });
     save(); say(name + ' put in ' + who + '\u2019s backpack.'); renderPanel(); renderCard();
   }
-  const itemName = id => { for (const [, list] of CATS) { const q = list.find(e => e[0] === id); if (q) return q[1]; } const q = KINDS.concat(CAMP, BOXK).find(e => e[0] === id); return q ? q[1] : id; };
+  const itemName = id => { for (const [, list] of CATS) { const q = list.find(e => e[0] === id); if (q) return q[1]; } const q = KINDS.concat(CAMP, BOXK, BUILT).find(e => e[0] === id); return q ? q[1] : id; };
   const packOf = p => { const bag = (crew.season.packs || {})[p.cast.id] || {}; return Object.keys(bag).filter(k => bag[k]).map(k => itemName(k) + ' \u00d7' + bag[k]); };   // anything at all, whole (Tom, 2026-12-03)
 
   /* AREAS: THIRDS (Tom, 2026-12-03, from three test layouts: "C, for sure ... this is like turning one card into three cards.
@@ -2505,7 +2509,7 @@
          scroll through the whole catalog of items until you get to the details"). What kind | Item | Details, side by side.
          Tap a kind, tap an item: its details are right there, and one button puts it on the map (or in a backpack). */
       el.classList.add('colmode');
-      const placed = crew.things.map(c => [c.id, isBox(c.kind) ? cap(kindName(c.kind)) + ': ' + boxLine(c) : c.holds ? holdName(c.holds) : cap(kindName(c.kind)) + ', empty', c]);
+      const placed = crew.things.map(c => [c.id, isBuilt(c.kind) ? cap(kindName(c.kind)) + ': ' + builtLine(c) : isBox(c.kind) ? cap(kindName(c.kind)) + ': ' + boxLine(c) : c.holds ? holdName(c.holds) : cap(kindName(c.kind)) + ', empty', c]);
       const groups = CATS.map(([cat, list]) => [cat, list, 'item']).concat([['Hiding places', KINDS, 'spot'], ['Camp', CAMP, 'camp'], ['Containers', BOXK, 'box'], ['Placed', placed, 'placed']]);
       if (!groups.some(g => g[0] === itemCat)) itemCat = groups[0][0];
       const G3 = groups.find(g => g[0] === itemCat), cols = make('div', 'thirds items3'), c1 = make('div', 'c3'), c2 = make('div', 'c3'), c3 = make('div', 'c3 wide c3det');
@@ -3239,6 +3243,15 @@
     const map = c ? c.map : sel.spot[0], isSpot = !c || c.kind === 'spot';
     const h0 = (c && c.holds) || {};
     const state = { holds: h0.type || '', preset: h0.kind || '', name: h0.name || '', text: h0.text || '', need: c ? c.need || 3 : 3 };
+    if (c && isBuilt(c.kind)) {                                  // something the players built: what it is and how it stands
+      card.appendChild(make('h3', '', esc(cap(kindName(c.kind)))));
+      const pl = make('p', 'tag', esc(builtLine(c))); pl.id = 'builtline'; pl.style.cssText = 'display:block;white-space:normal;margin:0 0 8px'; card.appendChild(pl);
+      if (c.by) card.appendChild(make('p', 'hint', 'Started by ' + esc(c.by)));
+      const row = make('div', 'row'); row.style.gap = '8px';
+      const mv = make('button', 'btn small quiet', 'Move'); mv.type = 'button'; mv.addEventListener('click', () => { arm({ move: c.id }); say('Tap where it goes.'); }); row.appendChild(mv);
+      const rm = make('button', 'btn warn small', 'Remove'); rm.type = 'button'; rm.id = 'builtremove'; rm.addEventListener('click', () => { crew.things = crew.things.filter(q => q !== c); sel = null; save(); renderCard(); renderPanel(); }); row.appendChild(rm);
+      card.appendChild(row); return;
+    }
     if (c && isBox(c.kind)) {                                    // a container: what is in it, and the host's hand on it
       const B = BX(), sl = B ? B.slots(c) : [], capN = B ? B.cap(c) : [1, 1], D = (G.SURVIVOR_BOXES || {})[c.kind] || {};
       card.appendChild(make('h3', '', esc(cap(kindName(c.kind))) + ' <span class="tag">' + sl.length + ' of ' + capN[0] + (capN[0] === 1 ? ' slot' : ' slots') + '</span>'));
