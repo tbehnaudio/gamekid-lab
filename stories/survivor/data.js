@@ -747,6 +747,11 @@
   const oldMenu = () => G.packOldMenu();                     // the engine's own list of words (story_hooks.js keeps it)
   async function openPack() {
     const q = packView = { at: 'grid', r: 0, c: 0, s: 0, top: 0, slots: packSlots(), t: 0, tap: null };
+    /* THE BACKPACK BUTTON PUTS AWAY WHAT IS IN YOUR HANDS (Tom, 2026-12-04: "No clean way of putting a sword back into the
+       backpack"). A blade in the hands makes A swing, so the old way (drop it, then hit it with A) was two fiddly steps. Now:
+       holding something, press the backpack: it goes in, and the pack opens showing it. A container stays in the hands (it
+       does not fit), and so does anything when the backpack is not on you. */
+    if (F().hand) { stow(true); q.slots = packSlots(); }
     if (F().packAt) { q.at = 'side'; q.s = 0; }
     G.input.clear(); G.audio.sfx('select');
     try {
