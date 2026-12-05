@@ -214,6 +214,11 @@
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .pick { border: 1px solid var(--line); background: var(--card); border-radius: 16px; min-height: 32px; padding: 0 12px; font: inherit; font-size: 14px; color: inherit; display: inline-flex; align-items: center; gap: 6px; }
   .pick { white-space: nowrap; flex-direction: row; } .pick.on { border-color: var(--blue); background: var(--blue); color: #fff; font-weight: 600; } .pick i { font-style: normal; opacity: .8; display: inline; width: auto; height: auto; background: none; }
+  .pickbox { margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .pickbox .kindtabs { display: flex; overflow-x: auto; background: var(--bg); border-bottom: 1px solid var(--line); scrollbar-width: none; } .pickbox .kindtabs::-webkit-scrollbar { display: none; }
+  .pickbox .kindtabs button { flex: none; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--soft); padding: 9px 12px 7px; border-bottom: 2px solid transparent; white-space: nowrap; }
+  .pickbox .kindtabs button.on { color: var(--blue); border-bottom-color: var(--blue); }
+  .pickbox #startgrid { padding: 2px 10px 10px; } .kindhead { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); margin: 10px 0 0; } .kindhead + .chips { margin-top: 5px; }
   .seg.filter { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); } .seg.filter button { min-height: 30px; font-size: 13px; border-radius: 15px; }
   .sumline .grow { font-size: 13px; color: var(--soft); } .warnline { color: #b25000; }
   .schedlist { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 4px; } .schedlist .s { font-size: 12px; font-weight: 700; color: var(--soft); margin: 8px 2px 2px; } .schedlist .sr { display: flex; gap: 10px; padding: 3px 2px; font-size: 14px; } .schedlist .sr b { width: 70px; flex: none; font-weight: 600; } .schedlist .quietday { color: var(--soft); }

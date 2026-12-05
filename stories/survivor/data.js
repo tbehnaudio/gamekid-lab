@@ -608,6 +608,7 @@
   G.syllabus = async function () {
     const S = window.SURVIVOR_SCHEDULE, days = S ? S.forPlayers(crew.schedule) : [];
     if (!days.length) return say('No schedule is posted yet.');
+    if (!days.some(d => d.events.length)) return G.panel('SCHEDULE', days.map(d => d.name.replace(' \u00b7 ', ', ')).join('\n'));   // days only: the host calls each challenge and Tribal himself (Tom, 2026-12-05)
     await G.panel('SCHEDULE', days.map(d => d.name.replace(' \u00b7 ', ', ') + '\n' + (d.events.length ? d.events.map(e => S.time12(e.t) + ' ' + e.text).join('\n') : 'Nothing posted')).join('\n\n'));
   };
   /* something the crew hid comes out: it falls to the ground like anything else */
