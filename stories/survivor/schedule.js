@@ -71,6 +71,12 @@
     if (D <= R) for (let r = 1; r <= R; r++) perDay[Math.floor((r - 1) * D / R)].push(r);
     else for (let r = 1; r <= R; r++) perDay[R === 1 ? D - 1 : Math.round((r - 1) * (D - 1) / (R - 1))].push(r);   // more days than rounds: the rounds spread out, with quiet days between
     let seq = 0; const ev = (day, t, k, round, title) => { const K = kind(k); day.events.push({ id: 'e' + (++seq), t: clock(t), kind: k, title: title || K.name, see: K.see, round: round || 0 }); };
+    /* DAYS ONLY (Tom, 2026-12-05: "I understand the number of days, but why is it filling in all that other stuff"; "The way
+       that you have a tribal council every day is actually stupid"). A season is a number of days and nothing else is laid
+       out: the host runs each challenge and each Tribal from Events when he chooses. This is the default now. The two
+       timetables below are kept but nothing asks for them: set.events === true gives the basic one, set.basic === false
+       the old fuller one. */
+    if (set.events !== true && set.basic !== false) return { set, shape: sh, days, edited: false };
     /* THE BASIC SCHEDULE (Tom, 2026-12-04: "the schedule should be relegated to being extremely basic"; what it keeps: "the
        days and the times of each Challenge and Tribal, which is what players see. It no longer says what kind of challenge").
        One Challenge and one Tribal council a round, and the final tribal council on the last day. Whether a challenge is for

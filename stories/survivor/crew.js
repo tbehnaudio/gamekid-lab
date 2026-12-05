@@ -2914,18 +2914,11 @@
       const sc = make('div', 'card'); sc.id = 'set-sched';
       if (!setup) setup = Object.assign({}, SCH.DEFAULTS, { start: today() }, crew.schedule ? crew.schedule.set : {});
       const lay = () => { Object.assign(setup, SEA.forSchedule(S.rules), { players: S.cast.length }); delete setup.basic; crew.schedule = SCH.build(setup); openEv = null; quiet(); };
-      if (!crew.schedule || (!S.begun && !crew.schedule.edited && (crew.schedule.set.players !== S.cast.length || crew.schedule.set.basic === false || crew.schedule.days.some(d => d.events.some(e => !['challenge', 'tribal', 'finaltc'].includes(e.kind)))))) lay();   // none yet, the cast changed, or an old fuller one is still stored
-      if (!S.begun) {
-        sc.appendChild(line('Days', stepper(() => setup.days, v => { setup.days = v; lay(); }, 1, 39)));
-        const quick = segOf([[2, 'Weekend'], [3, 'Long weekend'], [7, 'Week'], [14, 'Two weeks']], () => setup.days, v => { setup.days = v; lay(); }); quick.style.marginTop = '8px'; sc.appendChild(quick);
-        const hrs = make('div', 'row'), a = make('input'), b = make('input'); a.type = b.type = 'time'; a.value = setup.from; b.value = setup.to; a.step = b.step = 300; a.id = 'schedfrom'; b.id = 'schedto';
-        a.addEventListener('change', () => { setup.from = a.value || setup.from; lay(); renderPanel(); }); b.addEventListener('change', () => { setup.to = b.value || setup.to; lay(); renderPanel(); });
-        hrs.style.gap = '6px'; hrs.appendChild(a); hrs.appendChild(document.createTextNode('to')); hrs.appendChild(b); const hl = line('Hours', hrs); hl.style.marginTop = '10px'; sc.appendChild(hl);
-      }
-      const sm = SCH.sum(crew.schedule), tog = make('button', 'btn small quiet', schedOpen ? 'Hide' : 'Show'); tog.type = 'button'; tog.id = 'schedshow'; tog.addEventListener('click', () => { schedOpen = !schedOpen; renderPanel(); });
-      const sl = line('<span id="schedsum">' + esc(sm.text) + '</span>', tog); sl.style.marginTop = S.begun ? '0' : '10px'; sl.classList.add('sumline'); sc.appendChild(sl);
-      if (sm.warn) { const w = make('p', 'hint warnline', esc(sm.warn)); w.id = 'schedwarn'; sc.appendChild(w); }
-      if (schedOpen) { const box = make('div', 'schedlist'); box.id = 'schedlist'; SCH.forPlayers(crew.schedule).forEach(d => { box.appendChild(make('div', 's', esc(d.name))); if (!d.events.length) box.appendChild(make('div', 'sr quietday', 'Nothing')); d.events.forEach(e => box.appendChild(make('div', 'sr', '<b>' + esc(SCH.time12(e.t)) + '</b>' + esc(e.text)))); }); sc.appendChild(box); }
+      if (!crew.schedule || (!S.begun && !crew.schedule.edited && (crew.schedule.set.players !== S.cast.length || crew.schedule.days.some(d => d.events.length)))) lay();   // none yet, the cast changed, or an old one with a timetable is still stored
+      /* DAYS, AND NOTHING ELSE (Tom, 2026-12-05: "I don't need presets"; "why do you have hours? Hours for what?"; and of the
+         line that summed the season up: "I literally said, stop putting so many stupid descriptions everywhere"). */
+      if (!S.begun) sc.appendChild(line('Days', stepper(() => setup.days, v => { setup.days = v; lay(); }, 1, 39)));
+      else { const d = make('b', '', String(crew.schedule.days.length)); d.id = 'scheddays'; sc.appendChild(line('Days', d)); }
       el.appendChild(sc);
     }
     /* 3. CAMPS: what is on the ground at each camp when a season begins, and what the pretend players do */
@@ -2939,8 +2932,16 @@
       const b = make('button', 'btn small' + (startOpen ? '' : ' quiet'), startOpen ? 'Done' : 'Add'); b.type = 'button'; b.id = 'startpick'; b.addEventListener('click', () => { startOpen = !startOpen; renderPanel(); }); cc.appendChild(line('Tribes start with', b));
       const mine = make('div', 'chips'); mine.id = 'startsum'; if (!have.length) mine.appendChild(make('span', 'tag', 'Nothing'));
       have.forEach(id => { const c = make('button', 'pick on', esc(typeName({ type: id })) + ' <i>×</i>'); c.type = 'button'; c.setAttribute('data-have', id); c.addEventListener('click', () => tgl(id)); mine.appendChild(c); }); cc.appendChild(mine);
-      if (startOpen) { const kinds = [['', 'All']].concat(CATS.map(c => [c[0], c[0]])), fl = segOf(kinds, () => startCat, v => { startCat = v; }); fl.id = 'startcats'; fl.classList.add('filter'); cc.appendChild(fl);
-        const grid = make('div', 'chips'); grid.id = 'startgrid'; CATS.forEach(([cat, items]) => { if (startCat && cat !== startCat) return; items.forEach(([id, name]) => { const c = make('button', 'pick' + (have.includes(id) ? ' on' : ''), esc(name)); c.type = 'button'; c.setAttribute('data-start', id); c.setAttribute('aria-pressed', have.includes(id) ? 'true' : 'false'); c.addEventListener('click', () => tgl(id)); grid.appendChild(c); }); }); cc.appendChild(grid); } }
+      /* KINDS AND THINGS LOOK DIFFERENT (Tom, 2026-12-05: "There needs to be delineation between the categories and the items in
+         those categories"). The kinds are a row of tabs along the top of a box; the things are chips inside it, each kind
+         under its own small heading. */
+      if (startOpen) { const box = make('div', 'pickbox'); box.id = 'startbox';
+        const kinds = [['', 'All']].concat(CATS.map(c => [c[0], c[0]])), fl = make('div', 'kindtabs'); fl.id = 'startcats';
+        kinds.forEach(([v, name]) => { const t = make('button', startCat === v ? 'on' : '', esc(name)); t.type = 'button'; t.addEventListener('click', () => { startCat = v; renderPanel(); }); fl.appendChild(t); }); box.appendChild(fl);
+        const grid = make('div', ''); grid.id = 'startgrid';
+        CATS.forEach(([cat, items]) => { if (startCat && cat !== startCat) return; grid.appendChild(make('div', 'kindhead', esc(cat))); const row = make('div', 'chips');
+          items.forEach(([id, name]) => { const c = make('button', 'pick' + (have.includes(id) ? ' on' : ''), esc(name)); c.type = 'button'; c.setAttribute('data-start', id); c.setAttribute('aria-pressed', have.includes(id) ? 'true' : 'false'); c.addEventListener('click', () => tgl(id)); row.appendChild(c); }); grid.appendChild(row); });
+        box.appendChild(grid); cc.appendChild(box); } }
     /* COMPUTER PLAYERS (Tom, 2026-12-04): what the pretend players do by themselves. See COMPUTER PLAYERS, by wander(). */
     { const sg = segOf([['island', 'Use the island'], ['free', 'Eat for free'], ['off', 'Off']], () => botsMode(), v => { S.rules.bots = v; save(); }); sg.id = 'botsmode'; const f = make('div', 'field'); f.appendChild(make('span', '', 'Computer players')); f.appendChild(sg); cc.appendChild(f); }
     el.appendChild(cc);
