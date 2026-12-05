@@ -2,7 +2,7 @@
 
      A   as in every story: look, talk, use       B   as in every story: hold to run
      A   hit: a thing lying in front goes into the bag (and still talk, open, shake)     B   tap = kick, hold = run
-     A2  stretch out: the nearest thing flies to your hands; hands full, it is set down     B2  hold = crouch
+     A2  put down what you hold (empty-handed: pick up what you face). Since 2026-12-05      B2  hold = crouch
    On a keyboard, for now: Q is A2 and E is B2 (C and V are PIC and CLIP).
 
    NOTHING HERE STOPS THE FEET. Hands and legs work standing, walking and running: the arm swings or stays out over the
@@ -92,18 +92,27 @@
      and then dropping too". So: A hits (a thing lying in front goes into the bag; a plant shakes; a person talks, as A did);
      A2 stretches out (empty hands: the nearest thing flies into them; full hands: it is set down); B tap kicks, B held runs.
      B2 held is the crouch; a B2 tap crouches him till the next tap (Tom, 2026-12-03); a long A2 shows the arm reaching. */
+  /* THE HANDS, LIKE ZELDA (Tom, 2026-12-05: "my grab system for press and hold is not good. I need this rethought to be more
+     industry standard"; of three ways put to him: "Let's do Zelda and go from there"). This replaces the 2 December rule above.
+       A   does the obvious thing with what he faces. A thing lying there: he picks it up, into his hands (what he held goes
+           into the backpack by itself). Nothing lying there: he uses what he holds (swing, eat, crack, cook), or else A's
+           ordinary job (shake, talk, open).
+       A2  puts down what he holds. Empty-handed it picks up what he faces, the same as A. One press: nothing is held down, and
+           nothing flies to him from a distance. */
   function hitA() {
+    const q0 = facing(null);                             // A never turns him: it acts on what he faces, as A always did
+    if (q0.kind === 'loose' && H() && H().grab()) return;                      // a thing lying there: into the hands
     strikeUntil = G.tick + SWING;
     const sc = H() && H().doIt(); if (sc) { G.runScript(sc); return; }         // a coconut in your hands at a rock, food to eat, the fire
-    const q = facing(null);                              // A never turns him: it acts on what he faces, as A always did
-    if (q.kind === 'loose') { shimmy(q, 8); G.runScript(() => use(q)); return; }  // hit a thing lying there: into the bag
+    const q = q0;
+    if (q.kind === 'loose') { shimmy(q, 8); G.runScript(() => use(q)); return; }  // a lying thing that cannot be held: its own use
     if (q.kind === 'rock') shimmy(q, 8);                // a rock rocks; then its own use (turn it over, bash a coconut)
     G.controls.do('use');                                // a plant shakes, a person talks, a thing opens: as A always did
   }
-  function stretch() { strikeUntil = G.tick + 12; const h = H(); if (!h) return; if (h.hand()) { h.setDown(); return; } if (!h.magnet()) G.audio.sfx('bump'); }
+  function putDown() { const h = H(); if (!h) return; if (h.hand()) { h.setDown(); return; } facing(['loose']); if (!h.grab()) G.audio.sfx('bump'); }   // A2: down it goes; empty-handed, up comes what he faces
   G.story.controls = {
     a:  { tap: hitA },
-    a2: { tap: stretch, hold: () => {}, letgo: stretch },
+    a2: { tap: putDown },
     b:  { hold: 'run' },                                  // the kick is on the press itself (below): standing or crouched it comes out at once
     b2: { tap: () => { crouchOn = !crouchOn; G.audio.sfx('move'); }, hold: () => { crouchOn = false; }, letgo: () => {} },  // tap: down and stays down, tap again: up. Held: crouched while it is down
     /* THE CONSOLE IS THE GAME'S OWN (Tom, 2026-12-03: "a backpack button could be like the main button in the middle of the console ...
