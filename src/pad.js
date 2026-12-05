@@ -235,7 +235,12 @@
   let topGap = iPhone ? 36 : 0; try { const q = localStorage.getItem(TOP_KEY); if (q != null && TOPS.indexOf(+q) >= 0) topGap = +q; } catch (e) { /* keep the default */ }
   const probe = document.createElement('div'); probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px)';
   document.body.appendChild(probe);
-  const safeTop = () => parseFloat(getComputedStyle(probe).paddingTop) || 0;
+  /* A GAME FRAMED INSIDE ANOTHER PAGE IS NOT AT THE PHONE'S TOP EDGE (Tom, 2026-12-04, SURVIVE opened from the home screen: "the
+     whole view shifted down"). An iPhone hands the clock-and-camera inset to a framed page too, though the page around it has
+     already stepped clear of it; so the screen was pushed down twice. Framed, the inset counts as none. A page opened on its
+     own (every story as it is normally played) is unchanged. */
+  let framed = false; try { framed = window.top !== window; } catch (e) { framed = true; }
+  const safeTop = () => framed ? 0 : (parseFloat(getComputedStyle(probe).paddingTop) || 0);
   let spaces = {};                                     // the free spaces as they are now: { one } upright, { l, r } sideways
   const spaceOf = q => spaces[q.p || 'one'] || spaces.one || spaces.r;
   function layout() {
