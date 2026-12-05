@@ -1574,7 +1574,14 @@
   function placePrompt() {
     if (!promptEl || promptEl.hidden || !G.cv) return; const r = G.cv.getBoundingClientRect(), h = promptEl.offsetHeight || 22;
     const bez = 10, room = r.top - bez;                       // the dark rim round the screen sits just outside the picture
-    const top = room >= h + 8 ? Math.round((room - h) / 2) : r.bottom + bez + 6; promptEl.style.top = Math.round(top) + 'px';   // centred in the gap above, never touching the screen (Tom, 2026-12-03) promptEl.style.left = Math.round(r.left + r.width / 2) + 'px';
+    /* Centred in the gap above the screen (Tom, 2026-12-03). With no gap to speak of it goes under the screen, and there it
+       keeps clear of the backpack button: beside it, on whichever side has more room (Tom's screenshot, 2026-12-05: it lay
+       across the backpack). */
+    let top, mid = r.left + r.width / 2;
+    if (room >= h - 2) top = Math.max(1, (room - h) / 2);
+    else { top = r.bottom + bez + 6; const pk = document.querySelector('.sv-pack'), b = pk && pk.getBoundingClientRect(), w = promptEl.offsetWidth || 90;
+      if (b && b.top < top + h && b.width) { const right = innerWidth - b.right, left = b.left; mid = right >= left ? Math.min(innerWidth - w / 2 - 4, b.right + 8 + w / 2) : Math.max(w / 2 + 4, b.left - 8 - w / 2); } }
+    promptEl.style.top = Math.round(top) + 'px'; promptEl.style.left = Math.round(mid) + 'px';
   }
   /* THE RIGHT HAND (Tom, 2026-12-03: "a sample of Zorro where the sword always stays in his right hand"). A blade (the sword, a
      machete) is held in the right hand whichever way he faces: on our left when he faces us, on our right when he faces away,
