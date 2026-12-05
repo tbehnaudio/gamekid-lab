@@ -252,7 +252,7 @@
     const W = innerWidth, H = innerHeight, m = mode();
     let w, h;
     const gap = m === 'portrait' ? Math.round(topGap + safeTop()) : 0;                 // room left above the screen (see THE TOP GAP)
-    if (m === 'portrait') { w = W; h = w * G.H / G.W; if (h > (H - gap) * 0.56) { h = (H - gap) * 0.56; w = h * G.W / G.H; } }
+    if (m === 'portrait') { w = W - 2 * (+CON.inset || 0); h = w * G.H / G.W; if (h > (H - gap) * 0.56) { h = (H - gap) * 0.56; w = h * G.W / G.H; } }   // GK_CONSOLE.inset: a console may keep the screen in from the phone's edges, so its dark rim shows all round (SURVIVE, 2026-12-05)
     else { h = H; w = h * G.W / G.H; if (w > W * 0.62) { w = W * 0.62; h = w * G.H / G.W; } }
     cv.style.width = Math.floor(w) + 'px'; cv.style.height = Math.floor(h) + 'px'; cv.style.marginTop = gap + 'px';
     document.body.style.justifyContent = m === 'portrait' ? 'flex-start' : 'center';
