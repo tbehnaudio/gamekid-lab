@@ -71,7 +71,7 @@ Start with the checks listed in `NEXT.md` part 4. Put the catalogue in clear sec
 - No storage rack. No shelf.
 - The hammock is reward only. Players cannot build it.
 
-### 6. Water and thirst
+### 6. Water and thirst (DONE 5 Dec; the rates are Claude's, wells still need research, computer players do not drink)
 - A well, and a canteen that fills at it. Everyone starts with a canteen, and it starts empty.
 - Rice needs one canteen of water in the pot.
 - **A thirst bar,** like the belly and kept simple. It drains over time and a drink fills it. It pays a moving rate: the most when full, less as it drains, using the same low, medium and high levels as the belly and the fire.

@@ -280,6 +280,7 @@
   const offset = (p, dx, dy) => ({ rect: (x, y, w, h, c) => p.rect(x + dx, y + dy, w, h, c), px: (x, y, c) => p.px(x + dx, y + dy, c), disc: (x, y, r, c) => p.disc(x + dx, y + dy, r, c) });
   function thingTile(c) {
     if (c.kind === 'firepit') { const l = lvlAt(c, Date.now()); return 'firepit' + (l ? '_lit' + l : c.wood ? '_w' : '') + (potOn(c) ? '_pot' : ''); }   // cold, laid with wood, or burning; with or without the pot
+    if (c.kind === 'well') return 'well';
     if (c.kind === 'site') return 'site';
     if (c.kind === 'woodrack') return 'woodrack' + (c.wood >= 11 ? '_3' : c.wood >= 5 ? '_2' : c.wood > 0 ? '_1' : '');
     if (c.kind === 'table') return 'table';
@@ -637,7 +638,7 @@
     const P = G.player, f = F();
     const out = G.map.world ? { x: G.map.world.x0 + P.tx + P.mx, y: G.map.world.y0 + P.ty + P.my } : null;   // out on the big island: the place in whole-island tiles
     tellMine();
-    const msg = { t: 'pos', who: G.HOSTMODE ? 'HOST' : 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, seat: f.seat || null, torch: f.hand === 'torch_l' ? 'lit' : f.hand === 'torch' ? 'hand' : (f.torch || 0) > 0 ? 'pack' : f.torchSet ? 'holder' : null, carry: BOXES[f.hand] ? f.hand : null, has: (f.finds || []).map(n => n.name), belly: stepOf(belly().v), fed: Math.round(belly().fed * 10) / 10 };
+    const msg = { t: 'pos', who: G.HOSTMODE ? 'HOST' : 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, seat: f.seat || null, torch: f.hand === 'torch_l' ? 'lit' : f.hand === 'torch' ? 'hand' : (f.torch || 0) > 0 ? 'pack' : f.torchSet ? 'holder' : null, carry: BOXES[f.hand] ? f.hand : null, has: (f.finds || []).map(n => n.name), belly: stepOf(belly().v), fed: Math.round(belly().fed * 10) / 10, thirst: thirstLvl(), drank: Math.round(thirst().fed * 100) / 100 };
     const key = JSON.stringify(msg); if (key === lastSent) return;
     lastSent = key; msg.at = Date.now(); chan.postMessage(msg);
     if (!G.HOSTMODE) try { localStorage.setItem('survivor-presence', JSON.stringify(msg)); } catch (e) { /* fine */ }
@@ -714,13 +715,13 @@
   /* an idol or an advantage the crew gave a name and words to: what the finder reads, and what the backpack remembers */
   const keep = (f, g, item) => { f.finds = (f.finds || []).concat([{ item, name: g.name, text: g.text || '' }]); };
   const parchment = g => G.panel(g.name, g.text || 'Nothing more is written on it.');
-  const WORD = { coconut: 'COCONUT', bamboo: 'BAMBOO', wood: 'FIREWOOD', grub: 'GRUB', grub_c: 'COOKED GRUB', idol: 'IDOL', advantage: 'ADVANTAGE', note: 'NOTE',
+  const WORD = { canteen: 'CANTEEN', canteen_f: 'FULL CANTEEN', coconut: 'COCONUT', bamboo: 'BAMBOO', wood: 'FIREWOOD', grub: 'GRUB', grub_c: 'COOKED GRUB', idol: 'IDOL', advantage: 'ADVANTAGE', note: 'NOTE',
     fish: 'FISH', snail: 'SNAIL', cassava: 'CASSAVA', chicken: 'CHICKEN', egg: 'EGG', blanket: 'BLANKET', pillow: 'PILLOW', tarp: 'TARP',
     machete: 'MACHETE', sword: 'SWORD', pot: 'POT', flint: 'FLINT', fishgear: 'FISHING SPEAR',
     fish_c: 'COOKED FISH', snail_c: 'COOKED SNAIL', cassava_c: 'COOKED CASSAVA', egg_c: 'COOKED EGG', chicken_c: 'COOKED CHICKEN', coconut_o: 'OPEN COCONUT',
     torch: 'TORCH', torch_l: 'LIT TORCH', rice: 'RICE', rice_c: 'COOKED RICE' };
   /* the host's catalogue (Tom, 2026-12-02): what the backpack calls a pile of each. They are carried and counted; what they DO (eating, tools) is not built. */
-  const PILE = [['rice', 'Rice'], ['rice_c', 'Cooked rice'], ['coconut', 'Coconuts'], ['coconut_o', 'Open coconuts'], ['fish_c', 'Cooked fish'], ['grub_c', 'Cooked grubs'], ['snail_c', 'Cooked snails'], ['cassava_c', 'Cooked cassava'], ['egg_c', 'Cooked eggs'], ['chicken_c', 'Cooked chicken'], ['fish', 'Fish'], ['grub', 'Grubs'], ['snail', 'Snails'], ['cassava', 'Cassava'], ['chicken', 'Chicken'], ['egg', 'Eggs'], ['torch', 'Torches'], ['blanket', 'Blankets'], ['pillow', 'Pillows'], ['tarp', 'Tarps'],
+  const PILE = [['canteen', 'Canteen, empty'], ['canteen_f', 'Canteen, full'], ['rice', 'Rice'], ['rice_c', 'Cooked rice'], ['coconut', 'Coconuts'], ['coconut_o', 'Open coconuts'], ['fish_c', 'Cooked fish'], ['grub_c', 'Cooked grubs'], ['snail_c', 'Cooked snails'], ['cassava_c', 'Cooked cassava'], ['egg_c', 'Cooked eggs'], ['chicken_c', 'Cooked chicken'], ['fish', 'Fish'], ['grub', 'Grubs'], ['snail', 'Snails'], ['cassava', 'Cassava'], ['chicken', 'Chicken'], ['egg', 'Eggs'], ['torch', 'Torches'], ['blanket', 'Blankets'], ['pillow', 'Pillows'], ['tarp', 'Tarps'],
     ['machete', 'Machete'], ['sword', 'Sword'], ['pot', 'Pot'], ['flint', 'Flint'], ['fishgear', 'Fishing spear'], ['bamboo', 'Bamboo'], ['wood', 'Firewood']];
   function collect(x, y, walked) {
     const f = F(), l = lyingAt(G.mapId, x, y);
@@ -836,8 +837,9 @@
        item back feels clunky"). The backpack opens with the cursor on it: A puts it away. A on anything else takes that out,
        and what you held goes in by itself: a swap. (This replaces 4 December's "the backpack button puts it away".) */
     if (f.hand) out.push({ hand: true, icon: f.hand, n: 1, name: 'IN HAND: ' + (WORD[f.hand] || (BOXES[f.hand] || {}).name || (G.items[f.hand] || {}).name || 'THING') });
+    if ((f.canteen_f || 0) + (f.canteen || 0) > 0) out.push({ icon: f.canteen_f ? 'canteen_f' : 'canteen', n: 1, name: f.canteen_f ? 'CANTEEN, FULL' : 'CANTEEN, EMPTY', drink: !!f.canteen_f });
     PILE.forEach(q => { if (f[q[0]] > 0 && EDIBLE(q[0])) out.push({ icon: q[0], n: f[q[0]], name: WORD[q[0]] || q[1].toUpperCase(), eat: q[0], take: q[0] }); });
-    PILE.forEach(q => { if (f[q[0]] > 0 && !EDIBLE(q[0])) out.push({ icon: q[0], n: f[q[0]], name: WORD[q[0]] || q[1].toUpperCase(), says: SMART_WORD[q[0]] ? 'A tool. Carry it to use.' : 'Use it out on the set.', take: SMART_WORD[q[0]] ? null : q[0] }); });
+    PILE.forEach(q => { if (f[q[0]] > 0 && !EDIBLE(q[0]) && q[0].indexOf('canteen') !== 0) out.push({ icon: q[0], n: f[q[0]], name: WORD[q[0]] || q[1].toUpperCase(), says: SMART_WORD[q[0]] ? 'A tool. Carry it to use.' : 'Use it out on the set.', take: SMART_WORD[q[0]] ? null : q[0] }); });
     crew.things.forEach(c => { if (c.kind === 'rack' && c.holds && c.held === meName()) out.push({ icon: c.holds.type, n: 1, name: SMART_WORD[c.holds.type] || 'TOOL', says: 'The tribe’s. Return it.' }); });
     if (idols) out.push({ icon: 'idol', n: idols, name: 'HIDDEN IDOL', says: 'Play it at Tribal Council.' });
     if (f.advantage) out.push({ icon: 'advantage', n: f.advantage, name: 'ADVANTAGE', says: 'Keep it secret.' });
@@ -863,7 +865,8 @@
       await oldMenu(); return true;
     }
     const sl = w.slot; if (!sl) return false;
-    if (sl.hand) { if (stow()) G.audio.sfx('move'); return false; }                          // away it goes; the view stays open
+    if (sl.hand) { if (stow()) G.audio.sfx('move'); return false; }
+    if (sl.drink != null) { if (sl.drink) drink(); else await say('Empty. A well fills it.'); return false; }                          // away it goes; the view stays open
     if (sl.take) { if (f[sl.take] > 0) { f[sl.take]--; if (!G.survivorHands.toHand(sl.take)) f[sl.take]++; } return true; }   // into your hands (HANDS, below): the view shuts so you can use it
     if (sl.read) { await G.panel(String(sl.read[0]).toUpperCase(), sl.read[1]); return false; }
     await say(sl.says); return false;
@@ -927,6 +930,7 @@
     if (gone && w.kind === 'slot') { name = 'NOT WITH YOU'; line = 'You left it on the set.'; }
     else if (w.kind === 'mat') { name = 'SLEEPING MAT'; line = f.matAt ? 'It is laid out. Move it?' : 'Lay it on clear ground.'; act = 'A ' + (f.matAt ? 'MOVE' : 'LAY'); }
     else if (w.kind === 'side') { name = w.side[1]; line = w.side[0] === 'down' && gone ? 'It is not with you.' : w.side[2]; act = 'A ' + w.side[3]; }
+    else if (w.slot && w.slot.drink != null) { name = w.slot.name; line = 'Thirst: ' + THIRST_NAME[thirstLvl()].toLowerCase() + '.'; act = w.slot.drink ? 'A DRINK' : ''; }
     else if (w.slot && w.slot.hand) { name = w.slot.name; line = BOXES[f.hand] ? 'Too big for the backpack.' : ''; act = BOXES[f.hand] ? '' : 'A PUT AWAY'; }
     else if (w.slot) { const sl = w.slot; name = sl.name + (sl.n > 1 ? ' x' + sl.n : ''); if (sl.eat) { const base = sl.eat.replace(/_[co]$/, ''), d = FOOD[base], lvl = /_c$/.test(sl.eat) ? d.cooked : /_o$/.test(sl.eat) ? d.raw : d.open ? -1 : d.raw; line = lvl === -1 ? 'Shut. Crack it on a rock.' : !lvl ? 'Cook it first.' : 'Eat it: belly ' + STEP_NAME[lvl].toLowerCase() + '.'; act = 'A TAKE OUT'; } else { line = sl.read ? 'Something is written.' : sl.says; act = sl.read ? 'A READ' : sl.take ? 'A TAKE OUT' : ''; } }
     else { name = q.slots.length ? 'EMPTY' : 'EMPTY BACKPACK'; line = q.slots.length ? '' : 'Apart from sand.'; }
@@ -1020,6 +1024,46 @@
      covered it). Survivor's own place for the toast box; one set in the Menu Editor still wins. */
   { const D = G.DRAWN = G.DRAWN || {}, k = 'story/survivor/ui/toast'; if (!D[k]) D[k] = '-,17,-,-'; }
   const WEDGE = [8, 7, 6, 5, 4, 3];                               // the height of each cell, left to right
+  /* ---------------- WATER AND THIRST (Tom, 2026-12-04; built 2026-12-05) ----------------
+     "Let's put a thirst bar anyway." "Yes, simple." It works like the belly: it drains over time, a drink fills it, and it earns
+     points while it is up. "The thirst bar needs to not be a consistent score ... when it's full, it gives you more points, and
+     as it goes down, you get less. So it's a moving rate": three levels, high, medium, low, as the fire has.
+     - THE CANTEEN: everyone starts with one, EMPTY ("And an empty canteen"). It is its owner's: it lives in the backpack and is
+       never set down. A well fills it. A drink (the backpack, the canteen, A) empties it and fills your thirst to the top.
+     - THE WELL: face it, press A: the canteen is filled.
+     - RICE needs one canteen of water in the pot (the fire's own choices).
+     THE NUMBERS ARE CLAUDE'S, small so that food stays the main thing (Tom): a full thirst lasts THIRST.hours, and pays
+     THIRST.pts an hour at low, medium, high. Three drinks a day earns about 3.6 points; never letting it drop about 7. Food
+     earns about 25 on two meals. Not drinking never punishes anyone: an empty thirst only earns nothing. */
+  const THIRST = { hours: 6, pts: [0, 0.1, 0.2, 0.3] }, THIRST_NAME = ['EMPTY', 'LOW', 'MEDIUM', 'HIGH'];
+  G.SURVIVOR_THIRST = THIRST;
+  const lvlOfThirst = v => Math.max(0, Math.min(3, Math.ceil(v * 3 - 1e-9)));
+  function thirst(now) {                                         // bring the thirst up to date; returns { v, t, fed: the score so far }
+    const f = F(), t = now || Date.now(); if (!f.thirst) f.thirst = { v: 0, t, fed: 0 };
+    if (!f.gotCanteen) { f.gotCanteen = 1; if (!(f.canteen || 0) && !(f.canteen_f || 0)) f.canteen = 1; }   // everyone starts with a canteen, empty
+    const T = f.thirst; let h = Math.max(0, (t - T.t) / 3600000); T.t = t;
+    while (h > 0 && T.v > 0) { const lvl = lvlOfThirst(T.v), edge = (lvl - 1) / 3, tEdge = (T.v - edge) * THIRST.hours, d = Math.min(h, tEdge); T.fed += THIRST.pts[lvl] * d; T.v = d >= tEdge ? edge : T.v - d / THIRST.hours; h -= d; }
+    return T;
+  }
+  const thirstLvl = () => lvlOfThirst(thirst().v);
+  G.survivorThirst = thirst; G.survivorThirstLvl = thirstLvl;
+  function drink() {
+    const f = F(); if (!(f.canteen_f > 0)) return false;
+    f.canteen_f--; f.canteen = (f.canteen || 0) + 1; thirst().v = 1; G.audio.sfx('select'); lastSent = ''; G.toast('THIRST: HIGH. ' + THIRST.pts[3] + ' AN HOUR'); G.autosave(); return true;
+  }
+  G.survivorDrink = drink;
+  async function wellUse() {
+    const f = F(); thirst();
+    if (f.packAt) return say('Your backpack is not with you.');
+    if (f.canteen > 0) { f.canteen--; f.canteen_f = (f.canteen_f || 0) + 1; G.audio.sfx('win'); G.toast('CANTEEN FULL'); lastSent = ''; G.autosave(); return; }
+    if (f.canteen_f > 0) return G.toast('YOUR CANTEEN IS FULL');
+    return say('A well. You have no canteen.');
+  }
+  G.overlays.push(function drawThirst() {                        // small, under the belly: three cells, water in as many as the level
+    if (G.state.scene !== 'world' || !G.S || G.dlg || !G.cam) return; const lvl = thirstLvl();
+    G.rect(2, 14, 14, 1, C.IN); G.rect(2, 18, 14, 1, C.IN); G.rect(2, 14, 1, 5, C.IN); G.rect(15, 14, 1, 5, C.IN);
+    for (let k = 0; k < lvl; k++) G.rect(3 + k * 4, 15, 4, 3, C.TL);
+  });
   G.overlays.push(function drawBelly() {
     if (G.state.scene !== 'world' || !G.S || G.dlg || !G.cam) return;
     const v = belly().v, half = v * 4, filled = Math.ceil(half - 1e-9), base = 11;
@@ -1156,7 +1200,9 @@
     if (pickd === 'PUT FOOD IN') {
       if (c.food.length >= places) return say(here === 1 ? 'Alone at the fire, the pot takes one thing at a time. With more of you here it takes more.' : 'The pot takes one thing for each of you at the fire. It is full for now.');
       const j = await G.ask(raw.map(id => WORD[id] + ' X' + f[id]), { ui: 'journal', rows: Math.min(raw.length, 6) }); if (j < 0) return;
-      const id = raw[j]; f[id]--; c.food.push({ id, by: meName() });
+      const id = raw[j];
+      if (id === 'rice') { if (!(f.canteen_f > 0)) return say('Rice needs a canteen of water in the pot. Yours is empty.'); f.canteen_f--; f.canteen = (f.canteen || 0) + 1; }   // one canteen of water a portion (Tom, 2026-12-04)
+      f[id]--; c.food.push({ id, by: meName() });
       G.audio.sfx('move'); G.toast(WORD[id] + ' IN THE POT'); return done();
     }
     if (pickd === 'START COOKING') {
@@ -1411,6 +1457,7 @@
     if (l && l.item === 'pack') { const here = ISLAND.where(m[1], x, y), f = F(), w = f.packAt && same(f.packAt, here) ? null : packOwner(here); return w ? () => lookInTheirs(w) : () => pickUp(x, y); }   // yours to pick up; anyone else's to look in, no more
     if (l && l.item.indexOf('firepit') === 0) return () => fireUse(x, y);                                     // the fire
     if (l && boxKind(l.item)) return () => boxUse(x, y);
+    if (l && l.item === 'well') return () => wellUse();
     if (l && l.item === 'site') return () => siteUse(x, y);                                                    // a thing half built
     if (l && l.item.indexOf('woodrack') === 0) return () => woodrackUse(x, y);
     if (l && l.item === 'table') return () => tableUse(x, y);                                                        // a sack, a crate, a basket
@@ -1529,7 +1576,7 @@
            thing flew to your hands: Tom dropped that for the Zelda way. grabNear, below, is no longer called.)
      Your backpack's view (MENU) can TAKE OUT a thing into your hands. The first time you hold each kind of thing, one line
      tells you what it is for. Things set down stay where you put them, for you (on the shared server: later). */
-  const NOT_HELD = ['idol', 'note', 'advantage'];               // these go straight into the pack, kept secret
+  const NOT_HELD = ['idol', 'note', 'advantage', 'canteen', 'canteen_f'];   // the canteen is its owner's: it lives in the backpack and is never set down (Tom, 2026-12-04)               // these go straight into the pack, kept secret
   const holdable = id => !!WORD[id] && NOT_HELD.indexOf(id) < 0;
   const HAND_HINT = {
     coconut: 'Shut tight. Face a rock and press {A} to crack it.', coconut_o: 'Open. Press {A} to drink and eat it.',
@@ -1653,7 +1700,7 @@
   let swingAt = -99, swingDir = 'down'; const SWING_N = 12;
   function handDo() {
     const f = F(), id = f.hand; if (!id) return null;
-    { const q0 = front(), l0 = lyingAt(G.mapId, q0.x, q0.y), it = l0 ? l0.item : ''; if (it === 'table' || it === 'site' || it.indexOf('woodrack') === 0 || boxKind(it)) return null; }   // furniture and containers open, whatever is in your hands: no swing, no bite
+    { const q0 = front(), l0 = lyingAt(G.mapId, q0.x, q0.y), it = l0 ? l0.item : ''; if (it === 'table' || it === 'site' || it === 'well' || it.indexOf('woodrack') === 0 || boxKind(it)) return null; }   // furniture and containers open, whatever is in your hands: no swing, no bite
     if (BLADE[id]) return () => { swingAt = G.tick; swingDir = G.player.dir; G.audio.sfx('move'); const q = front(); if (G.story.interactiveAt && G.story.interactiveAt(q.x, q.y)) G.controls.do('use'); };
     const q = front(), lvl = eatLevel(id);
     if (id === 'coconut' && rockAhead(q)) return () => work(q.x, q.y, 6, 'CRACK', async () => { f.hand = 'coconut_o'; G.audio.sfx('win'); G.toast(HAND_HINT.coconut_o); G.autosave(); });

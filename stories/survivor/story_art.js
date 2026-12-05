@@ -307,6 +307,8 @@
     /* built at camp (Tom, 2026-12-04/05). A site: four bamboo stakes and a string, a thing marked out and not yet built.
        The firewood rack: two bamboo rails on the ground, and the sticks stacked across them (a few, half, heaped).
        The table: a bamboo top on four legs, seen from the front and a little above. */
+    /* the well (Tom, 2026-12-04): a ring of stones, dark water in it, and a little roof on two posts with the rope hanging */
+    well: p => { p.rect(2, 14, 12, 1, PE); p.rect(2, 8, 12, 6, IN); p.rect(3, 9, 10, 4, PW); [3, 7, 11].forEach(x => p.rect(x, 9, 2, 1, LV)); [5, 9].forEach(x => p.rect(x, 11, 2, 1, LV)); p.rect(4, 8, 8, 2, IN); p.rect(5, 8, 6, 1, TL); p.rect(3, 2, 1, 7, IN); p.rect(12, 2, 1, 7, IN); p.rect(1, 1, 14, 2, IN); p.rect(2, 1, 12, 1, AM); p.rect(8, 3, 1, 4, CR); p.rect(7, 6, 3, 2, IN); },
     site: p => { [[2, 3], [13, 3], [2, 12], [13, 12]].forEach(([x, y]) => { p.rect(x, y - 2, 1, 4, IN); p.px(x, y - 2, MT); }); p.rect(3, 2, 10, 1, CR); p.rect(3, 13, 10, 1, CR); [4, 7, 10].forEach(y => { p.px(2, y, CR); p.px(13, y, CR); }); },
     woodrack: p => { p.rect(2, 14, 12, 1, PE); p.rect(1, 6, 14, 2, IN); p.rect(2, 6, 12, 1, MT); p.rect(1, 11, 14, 2, IN); p.rect(2, 11, 12, 1, MT); [4, 9, 13].forEach(x => { p.px(x, 6, EM); p.px(x - 1, 11, EM); }); },
     woodrack_1: p => { G.ISLAND_ART.woodrack(p); [4, 7].forEach(x => { p.rect(x, 4, 2, 10, IN); p.rect(x, 5, 1, 8, WN); p.px(x, 4, AM); }); },
@@ -365,6 +367,9 @@
     crate:    { name: 'CRATE', hold: false, icon: p => { p.rect(0, 1, 8, 7, IN); p.rect(1, 2, 6, 5, AM); p.rect(1, 4, 6, 1, WN); p.px(1, 2, WN); p.px(6, 2, WN); p.px(1, 6, WN); p.px(6, 6, WN); p.rect(1, 1, 6, 1, BT); } },
     basket_s: { name: 'SMALL BASKET', hold: false, icon: p => { p.rect(1, 3, 6, 5, IN); p.rect(2, 4, 4, 3, AM); p.rect(1, 5, 6, 1, BT); p.px(3, 6, WN); p.px(5, 6, WN); p.rect(2, 3, 4, 1, CR); } },
     basket_l: { name: 'BIG BASKET', hold: false, icon: p => { p.rect(0, 3, 8, 5, IN); p.rect(1, 4, 6, 3, AM); p.rect(0, 5, 8, 1, BT); p.px(2, 6, WN); p.px(4, 6, WN); p.px(6, 6, WN); p.rect(1, 3, 6, 1, CR); p.rect(2, 0, 1, 3, IN); p.rect(5, 0, 1, 3, IN); p.rect(3, 0, 2, 1, IN); } },
+    /* the canteen (Tom, 2026-12-04): a round flask with a cap and a strap; water shows in it when it is full */
+    canteen:   { name: 'CANTEEN', hold: false, icon: p => { p.rect(3, 0, 2, 2, IN); p.rect(1, 2, 6, 6, IN); p.rect(2, 3, 4, 4, PW); p.px(2, 3, CR); p.px(6, 1, IN); p.px(7, 2, IN); } },
+    canteen_f: { name: 'FULL CANTEEN', hold: false, icon: p => { p.rect(3, 0, 2, 2, IN); p.rect(1, 2, 6, 6, IN); p.rect(2, 3, 4, 4, TL); p.rect(2, 3, 4, 1, CR); p.px(3, 5, CR); p.px(6, 1, IN); p.px(7, 2, IN); } },
     rice:    { name: 'RICE', hold: false, icon: p => { p.rect(1, 4, 6, 3, IN); p.rect(2, 3, 4, 1, IN); p.rect(0, 5, 8, 2, IN); p.rect(1, 5, 6, 1, CR); p.rect(2, 4, 4, 1, CR); p.rect(1, 6, 6, 1, LV); p.px(3, 3, CR); p.px(2, 5, LV); p.px(5, 4, LV); p.px(4, 6, CR); } },   // a small heap of grains
     fishgear: { name: 'FISHING SPEAR', hold: false, icon: p => { [[0, 7], [1, 6], [2, 5], [3, 4], [4, 3]].forEach(q => p.px(q[0], q[1], WN)); p.px(5, 2, IN); p.px(6, 1, LV); p.px(7, 0, LV); p.px(5, 0, LV); p.px(5, 1, IN); p.px(7, 2, LV); p.px(6, 2, IN); p.px(1, 7, IN); p.px(0, 6, IN); } }
   });
