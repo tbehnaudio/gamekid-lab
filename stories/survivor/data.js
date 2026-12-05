@@ -715,6 +715,10 @@
   function packSlots() {                                         // every kind of thing in the pack, in the order it is shown
     const f = F(), out = [], idols = (f.idol === 2 ? 1 : 0) + (f.moreIdols || 0);
     if (f.packAt) return out;
+    /* WHAT IS IN YOUR HANDS IS THE FIRST SQUARE (Tom, 2026-12-05, the Zelda way: "the backpack inventory system for putting an
+       item back feels clunky"). The backpack opens with the cursor on it: A puts it away. A on anything else takes that out,
+       and what you held goes in by itself: a swap. (This replaces 4 December's "the backpack button puts it away".) */
+    if (f.hand) out.push({ hand: true, icon: f.hand, n: 1, name: 'IN HAND: ' + (WORD[f.hand] || (BOXES[f.hand] || {}).name || (G.items[f.hand] || {}).name || 'THING') });
     PILE.forEach(q => { if (f[q[0]] > 0 && EDIBLE(q[0])) out.push({ icon: q[0], n: f[q[0]], name: WORD[q[0]] || q[1].toUpperCase(), eat: q[0], take: q[0] }); });
     PILE.forEach(q => { if (f[q[0]] > 0 && !EDIBLE(q[0])) out.push({ icon: q[0], n: f[q[0]], name: WORD[q[0]] || q[1].toUpperCase(), says: SMART_WORD[q[0]] ? 'A tool. Carry it to use.' : 'Use it out on the set.', take: SMART_WORD[q[0]] ? null : q[0] }); });
     crew.things.forEach(c => { if (c.kind === 'rack' && c.holds && c.held === meName()) out.push({ icon: c.holds.type, n: 1, name: SMART_WORD[c.holds.type] || 'TOOL', says: 'The tribe’s. Return it.' }); });
@@ -740,6 +744,7 @@
       await oldMenu(); return true;
     }
     const sl = w.slot; if (!sl) return false;
+    if (sl.hand) { if (stow()) G.audio.sfx('move'); return false; }                          // away it goes; the view stays open
     if (sl.take) { if (f[sl.take] > 0) { f[sl.take]--; if (!G.survivorHands.toHand(sl.take)) f[sl.take]++; } return true; }   // into your hands (HANDS, below): the view shuts so you can use it
     if (sl.read) { await G.panel(String(sl.read[0]).toUpperCase(), sl.read[1]); return false; }
     await say(sl.says); return false;
@@ -747,11 +752,6 @@
   const oldMenu = () => G.packOldMenu();                     // the engine's own list of words (story_hooks.js keeps it)
   async function openPack() {
     const q = packView = { at: 'grid', r: 0, c: 0, s: 0, top: 0, slots: packSlots(), t: 0, tap: null };
-    /* THE BACKPACK BUTTON PUTS AWAY WHAT IS IN YOUR HANDS (Tom, 2026-12-04: "No clean way of putting a sword back into the
-       backpack"). A blade in the hands makes A swing, so the old way (drop it, then hit it with A) was two fiddly steps. Now:
-       holding something, press the backpack: it goes in, and the pack opens showing it. A container stays in the hands (it
-       does not fit), and so does anything when the backpack is not on you. */
-    if (F().hand) { stow(true); q.slots = packSlots(); }
     if (F().packAt) { q.at = 'side'; q.s = 0; }
     G.input.clear(); G.audio.sfx('select');
     try {
@@ -792,6 +792,7 @@
     G.rect(PV.gx - 3, PV.gy - 2, PV.cw * PV.cols + 4, PV.ch * PV.rows + 4, C.IN);
     for (let i = 0; i < PV.cols * PV.rows; i++) { const c = i % PV.cols, r = Math.floor(i / PV.cols), x = PV.gx + c * PV.cw, y = PV.gy + r * PV.ch, on = q.at === 'grid' && q.r === r && q.c === c, sl = gone ? null : q.slots[q.top * PV.cols + i];
       G.rect(x, y, PV.cw - 2, PV.ch - 2, on ? (blink ? C.AM : C.CR) : C.PW); G.rect(x + 1, y + 1, PV.cw - 4, PV.ch - 4, gone ? C.PW : on ? C.BT : C.LV);
+      if (sl && sl.hand) { G.rect(x, y, PV.cw - 2, PV.ch - 2, on ? (blink ? C.AM : C.CR) : C.AM); G.rect(x + 1, y + 1, PV.cw - 4, PV.ch - 4, C.CR); G.text('HAND', x + 3, y + PV.ch - 11, C.PW); }   // the hands: a pale square, marked
       if (sl) { icon(sl.icon, x + 7, y + 2); if (sl.n > 1) { const t = 'x' + sl.n; G.text(t, x + PV.cw - 4 - t.length * 6, y + PV.ch - 12, C.IN); } } }
     const maxTop = Math.max(0, Math.ceil(q.slots.length / PV.cols) - PV.rows); if (!gone && q.top < maxTop && blink) G.text('v', PV.gx + 60, PV.gy + PV.ch * PV.rows - 3, C.AM); if (!gone && q.top > 0 && blink) G.text('^', PV.gx + 60, PV.gy - 4, C.AM);
     /* down the side: the schedule paper, the strap to set it down, and the rest */
@@ -805,6 +806,7 @@
     if (gone && w.kind === 'slot') { name = 'NOT WITH YOU'; line = 'You left it on the set.'; }
     else if (w.kind === 'mat') { name = 'SLEEPING MAT'; line = f.matAt ? 'It is laid out. Move it?' : 'Lay it on clear ground.'; act = 'A ' + (f.matAt ? 'MOVE' : 'LAY'); }
     else if (w.kind === 'side') { name = w.side[1]; line = w.side[0] === 'down' && gone ? 'It is not with you.' : w.side[2]; act = 'A ' + w.side[3]; }
+    else if (w.slot && w.slot.hand) { name = w.slot.name; line = BOXES[f.hand] ? 'Too big for the backpack.' : ''; act = BOXES[f.hand] ? '' : 'A PUT AWAY'; }
     else if (w.slot) { const sl = w.slot; name = sl.name + (sl.n > 1 ? ' x' + sl.n : ''); if (sl.eat) { const base = sl.eat.replace(/_[co]$/, ''), d = FOOD[base], lvl = /_c$/.test(sl.eat) ? d.cooked : /_o$/.test(sl.eat) ? d.raw : d.open ? -1 : d.raw; line = lvl === -1 ? 'Shut. Crack it on a rock.' : !lvl ? 'Cook it first.' : 'Eat it: belly ' + STEP_NAME[lvl].toLowerCase() + '.'; act = 'A TAKE OUT'; } else { line = sl.read ? 'Something is written.' : sl.says; act = sl.read ? 'A READ' : sl.take ? 'A TAKE OUT' : ''; } }
     else { name = q.slots.length ? 'EMPTY' : 'EMPTY BACKPACK'; line = q.slots.length ? '' : 'Apart from sand.'; }
     G.text(name.slice(0, 25), 5, 108, C.IN); G.wrap(line, 25).slice(0, 1).forEach((l, i) => G.text(l, 5, 119 + i * 9, C.PW));
@@ -1399,7 +1401,8 @@
      your hands, and a line at the bottom that always says what each button does with it. (Buttons: moves.js.)
        A   hit (Tom, 20:44-20:46): a thing lying in front goes into your bag. With a coconut in your hands at a rock it
            cracks it; food in your hands, it eats.
-       A2  stretch out: the nearest thing lying within MAGNET tiles flies into your hands. Hands full: it is set down.
+       A2  puts down what you hold; empty-handed it picks up what you face. (Until 2026-12-05 it reached out and the nearest
+           thing flew to your hands: Tom dropped that for the Zelda way. grabNear, below, is no longer called.)
      Your backpack's view (MENU) can TAKE OUT a thing into your hands. The first time you hold each kind of thing, one line
      tells you what it is for. Things set down stay where you put them, for you (on the shared server: later). */
   const NOT_HELD = ['idol', 'note', 'advantage'];               // these go straight into the pack, kept secret
@@ -1421,7 +1424,7 @@
     if (f.hand && !stow(true)) return false;
     f.hand = id; G.audio.sfx('select'); lifting = { t0: G.tick };
     f.handSeen = f.handSeen || {};
-    if (!f.handSeen[id]) { f.handSeen[id] = 1; G.toast(HAND_HINT[id] || ('{A2} drops it. Hit it with {A} to bag it.')); }   // the first time only: after that the line at the bottom says it
+    if (!f.handSeen[id]) { f.handSeen[id] = 1; G.toast(HAND_HINT[id] || ('{A2} puts it down.')); }   // the first time only: after that the line at the bottom says it
     G.autosave(); return true;
   }
   function stow(quiet) {                                         // hands into the pack
@@ -1543,11 +1546,12 @@
   function handLine() {
     if (!G.player || G.busy || G.dlg || packView || fishing || G.state.scene !== 'world') return '';
     const id = hand(), q = front();
-    if (!id) { const l = lyingAt(G.mapId, q.x, q.y); if (l && WORD[l.item]) return '{A} BAG IT  {A2} HOLD IT'; let near = null; for (let dy = -2; dy <= 2 && !near; dy++) for (let dx = -2; dx <= 2 && !near; dx++) { const m = inReach(dx, dy) && lyingAt(G.mapId, G.player.tx + dx, G.player.ty + dy); if (m && WORD[m.item]) near = m.item; } return near ? '{A2} GRAB ' + WORD[near] : ''; }
+    if (!id) { const l = lyingAt(G.mapId, q.x, q.y); if (l && WORD[l.item]) return '{A} TAKE'; return ''; }
     const lvl = eatLevel(id), solid = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y);
     let a = '';
     if (id === 'coconut' && rockAhead(q)) a = 'CRACK'; else if (fireAhead(q)) a = id === 'wood' ? 'FIRE' : lvl != null ? 'COOK' : 'FIRE';
     else if (lvl != null && !solid) a = lvl > 0 ? 'EAT' : '';
+    { const l = lyingAt(G.mapId, q.x, q.y); if (l && WORD[l.item]) a = 'TAKE'; }                       // a thing lying in front comes first: A picks it up
     return (a ? '{A} ' + a + '  ' : '') + '{A2} DROP';
   }
   const lifted = () => !!hand() && (!lifting || G.tick - lifting.t0 >= LIFT);
