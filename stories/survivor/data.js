@@ -280,7 +280,7 @@
   const offset = (p, dx, dy) => ({ rect: (x, y, w, h, c) => p.rect(x + dx, y + dy, w, h, c), px: (x, y, c) => p.px(x + dx, y + dy, c), disc: (x, y, r, c) => p.disc(x + dx, y + dy, r, c) });
   function thingTile(c) {
     if (c.kind === 'firepit') { const l = lvlAt(c, Date.now()); return 'firepit' + (l ? '_lit' + l : c.wood ? '_w' : '') + (potOn(c) ? '_pot' : ''); }   // cold, laid with wood, or burning; with or without the pot
-    if (BOXES[c.kind]) return c.kind + (!boxCount(c) && G.ISLAND_ART[c.kind + '_e'] ? '_e' : '');   // a container: slumped or open when it is empty
+    if (BOXES[c.kind]) return c.held ? null : c.kind + (!boxCount(c) && G.ISLAND_ART[c.kind + '_e'] ? '_e' : '');   // a container: slumped or open when it is empty
     if (c.kind !== 'rack') return KIND[c.kind] ? c.kind : null;
     const t = c.holds && c.holds.type; if (c.held || !t) return 'rack';
     const id = 'rack_' + t; if (!G.ISLAND_ART[id]) G.ISLAND_ART[id] = p => { G.ISLAND_ART.rack(p); const it = G.items[t]; if (it && it.icon) it.icon(offset(p, 4, 5)); };
@@ -324,14 +324,34 @@
   function boxTake(c, id, n) { let left = n; c.slots = boxSlots(c); for (let i = c.slots.length - 1; i >= 0 && left > 0; i--) { const q = c.slots[i]; if (q[0] !== id) continue; const k = Math.min(left, q[1]); q[1] -= k; left -= k; } c.slots = c.slots.filter(q => q[1] > 0); return n - left; }
   G.survivorBox = { room: boxRoom, put: boxPut, take: boxTake, count: boxCount, slots: boxSlots, cap: boxCap };   // the host's page fills and empties them by the same rules
   const packRoom = id => id === 'wood' ? Math.max(0, FIRE.carry - (F().wood || 0)) : id === 'bamboo' ? Math.max(0, 6 - (F().bamboo || 0)) : 99;
+  /* A PLAYER CAN CARRY A CONTAINER (Tom, 2026-12-04, the shulker box: "the contents stay inside when the container is picked
+     up and carried"; it does not fit in a backpack). Lifted, it leaves the ground and rides in the hands: the same thing in the
+     crew's list, marked held, with what is in it untouched. A2 sets it down in front, as with anything held. */
+  function boxLift(c) {
+    const f = F(); if (f.hand && !stow(true)) { G.toast('HANDS FULL. {A2} DROPS IT.'); return; }
+    liftAt(c); c.was = { map: c.map, x: c.x, y: c.y }; c.map = 'held'; c.held = meName();
+    f.hand = c.kind; f.boxId = c.id; lifting = { t0: G.tick }; G.audio.sfx('select'); crewSave(); lastSent = ''; G.autosave();
+  }
+  function boxDown(q) {                                          // onto the clear ground in front
+    const f = F(), c = crew.things.find(o => o.id === f.boxId), here = ISLAND.where(G.mapId, q.x, q.y);
+    f.hand = null; f.boxId = null;
+    if (c) { c.map = here.map; c.x = here.x; c.y = here.y; delete c.held; delete c.was; layAt(c, thingTile(c)); crewSave(); }
+    G.audio.sfx('bump'); lastSent = ''; G.autosave();
+  }
+  function boxMend() {                                           // a container marked as carried by me that is not in my hands goes back where it was lifted
+    const f = F(), me = meName(); let n = 0;
+    if (f.hand && BOXES[f.hand] && !crew.things.some(c => c.id === f.boxId && c.held === me)) { f.hand = null; f.boxId = null; }
+    crew.things.forEach(c => { if (BOXES[c.kind] && c.held === me && !(BOXES[f.hand] && f.boxId === c.id)) { if (c.was) Object.assign(c, c.was); delete c.held; delete c.was; n++; } });
+    if (n) crewSave();
+  }
   async function boxUse(x, y) {
     const c = crewAt(G.mapId, x, y); if (!c || !BOXES[c.kind]) return;
     const f = F(), name = BOXES[c.kind].name, done = () => { crewSave(); G.syncIsland(); lastSent = ''; G.autosave(); };
     for (;;) {
       const sl = boxSlots(c), cap = boxCap(c), mine = PILE.map(q => q[0]).filter(id => f[id] > 0 && !BOXES[id] && NOT_HELD.indexOf(id) < 0 && !/^torch/.test(id) && boxRoom(c, id) > 0);
-      const opts = sl.map(q => 'TAKE ' + (WORD[q[0]] || q[0].toUpperCase()) + ' X' + q[1]); if (mine.length) opts.push('PUT IN'); opts.push('BACK');
-      if (!sl.length && !mine.length) return say('An empty ' + name.toLowerCase() + '.' + (f.packAt ? ' Your backpack is not with you.' : ''));
+      const opts = sl.map(q => 'TAKE ' + (WORD[q[0]] || q[0].toUpperCase()) + ' X' + q[1]); if (mine.length) opts.push('PUT IN'); opts.push('CARRY IT'); opts.push('BACK');
       const i = await G.ask(opts, { ui: 'journal', rows: Math.min(opts.length, 6) }); if (i < 0 || opts[i] === 'BACK') return;
+      if (opts[i] === 'CARRY IT') return boxLift(c);
       if (opts[i] === 'PUT IN') {
         if (f.packAt) { await say('Your backpack is not with you.'); continue; }
         const j = await G.ask(mine.map(id => WORD[id] + ' X' + f[id]), { ui: 'journal', rows: Math.min(mine.length, 6) }); if (j < 0) continue;
@@ -382,7 +402,8 @@
     ground().forEach(g => layAt(g, g.item));
     if (f.packAt && f.packAt.map !== 'world' && !(M[f.packAt.map] && PLAIN.includes(M[f.packAt.map].t[f.packAt.y][f.packAt.x]))) f.packAt = null;
     if (f.packAt) layAt(f.packAt, 'pack');
-    othersPacks().forEach(w => layAt(crew.packs[w], 'pack'));     // the others' backpacks, set down: there to be looked in
+    othersPacks().forEach(w => layAt(crew.packs[w], 'pack'));
+    boxMend();     // the others' backpacks, set down: there to be looked in
     if (f.matAt && f.matAt.map !== 'world') f.matAt = null;       // a mat from the old hand-drawn camp: that camp is gone
     if (f.matAt) layAt(f.matAt, 'mat');
     crew.things.forEach(c => { const t = thingTile(c); if (t) layAt(c, t); });   // what the crew has placed
@@ -500,7 +521,7 @@
     const P = G.player, f = F();
     const out = G.map.world ? { x: G.map.world.x0 + P.tx + P.mx, y: G.map.world.y0 + P.ty + P.my } : null;   // out on the big island: the place in whole-island tiles
     tellMine();
-    const msg = { t: 'pos', who: G.HOSTMODE ? 'HOST' : 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, seat: f.seat || null, torch: f.hand === 'torch_l' ? 'lit' : f.hand === 'torch' ? 'hand' : (f.torch || 0) > 0 ? 'pack' : f.torchSet ? 'holder' : null, has: (f.finds || []).map(n => n.name), belly: stepOf(belly().v), fed: Math.round(belly().fed * 10) / 10 };
+    const msg = { t: 'pos', who: G.HOSTMODE ? 'HOST' : 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, seat: f.seat || null, torch: f.hand === 'torch_l' ? 'lit' : f.hand === 'torch' ? 'hand' : (f.torch || 0) > 0 ? 'pack' : f.torchSet ? 'holder' : null, carry: BOXES[f.hand] ? f.hand : null, has: (f.finds || []).map(n => n.name), belly: stepOf(belly().v), fed: Math.round(belly().fed * 10) / 10 };
     const key = JSON.stringify(msg); if (key === lastSent) return;
     lastSent = key; msg.at = Date.now(); chan.postMessage(msg);
     if (!G.HOSTMODE) try { localStorage.setItem('survivor-presence', JSON.stringify(msg)); } catch (e) { /* fine */ }
@@ -1400,6 +1421,7 @@
   }
   function stow(quiet) {                                         // hands into the pack
     const f = F(), id0 = f.hand; if (!id0) return true;
+    if (BOXES[id0]) { if (!quiet) G.toast('A ' + BOXES[id0].name + ' DOES NOT FIT IN A BACKPACK'); return false; }   // a container never goes in a container
     if (f.packAt) { if (!quiet) G.toast('NO BACKPACK ON YOU. {A2} DROPS IT.'); return false; }
     /* A LIT TORCH GOES OUT IN THE PACK (Tom, 2026-12-03: "if you put a lit torch in the backpack, it just goes out") */
     if (id0 === 'torch_l') { f.torch = (f.torch || 0) + 1; f.hand = null; G.audio.sfx('select'); G.toast('YOUR TORCH GOES OUT. INTO YOUR BACKPACK'); G.autosave(); return true; }
@@ -1412,6 +1434,7 @@
     const q = front(), ch = G.map.t[q.y] && G.map.t[q.y][q.x];
     const clear = typeof ch === 'string' && PLAIN.includes(ch) && !G.npcs.some(n => n.map === G.mapId && n.tx === q.x && n.ty === q.y) && !(G.WARPS[G.mapId] || []).some(w => w.x === q.x && w.y === q.y);
     if (!clear) { G.toast('NO ROOM THERE. FACE CLEAR GROUND.'); return true; }
+    if (BOXES[id]) { boxDown(q); return true; }
     if (NEEDS_BOX[id]) { f.hand = null; G.audio.sfx('bump'); G.toast('THE ' + (WORD[id] || 'THING') + ' SPILLS ON THE SAND. GONE. IT NEEDS A CONTAINER'); G.autosave(); return true; }   // it cannot lie loose (Tom, 2026-12-04)
     const rec = Object.assign(ISLAND.where(G.mapId, q.x, q.y), { item: id });
     f.hand = null; flying = { item: id, down: [q.x, q.y], t0: G.tick, n: 7 };                 // it is lowered to the ground in front, then lies there

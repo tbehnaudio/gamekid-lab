@@ -42,7 +42,7 @@ Add a line to their list as each thing is built: the mat at night and the chair 
 - **The Journey:** the host picks who goes and the boat takes them. Nothing automatic happens there.
 
 ### 5. The catalogue, containers and camp (STARTED 4 Dec)
-Done 4 Dec: the four containers, rice, loose rice is lost, starting gear in crates with the sack beside, the host's Containers kind and card. A crate slot holds 6 (Claude's number; Tom: "6 is fine. We will tune later"). Also done 4 Dec: a backpack set down is look only, and shows in every player's game. Left: everything else below (carrying a container, fronds and baskets, chair, bench, table, firewood rack, giving an idol away, canteen and journal as owned items).
+Done 4 Dec: the four containers, rice, loose rice is lost, starting gear in crates with the sack beside, the host's Containers kind and card. A crate slot holds 6 (Claude's number; Tom: "6 is fine. We will tune later"). Also done 4 Dec: a backpack set down is look only, and shows in every player's game. Carrying a container: done 4 Dec. Left: everything else below (fronds and baskets, chair, bench, table, firewood rack, giving an idol away, canteen and journal as owned items).
 
 Start with the checks listed in `NEXT.md` part 4. Put the catalogue in clear sections with a better item filter.
 
