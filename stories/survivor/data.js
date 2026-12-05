@@ -1724,6 +1724,9 @@
     DIRS.forEach(k => { if (want[k]) G.input.press('l:' + k, k); else G.input.release('l:' + k); });
   }
   addEventListener('pointerup', end, true); addEventListener('pointercancel', end, true);
+  /* THE BACKPACK VIEW COVERS THE GAME (Tom, 2026-12-04: "the sword was visible on the character thru the backpack view"). It was
+     drawn before the held thing, the fires and the belly marks, so they showed through it. It is drawn after them now. */
+  { const i = G.overlays.findIndex(f => f.name === 'drawPack'); if (i >= 0) G.overlays.push(G.overlays.splice(i, 1)[0]); }
   G.overlays.push(function holdToWalk() {                       // draws nothing: it turns the hero toward the finger every frame, since he moves under it
     if (line && (hold || !free())) { line = null; DIRS.forEach(k => G.input.release('l:' + k)); }
     if (line) walkLine();
