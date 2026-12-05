@@ -42,7 +42,7 @@
   /* BUILT AT CAMP (Tom, 2026-12-05): what the players build from bamboo. The game owns what each costs and holds (data.js, BUILDS). */
   const BUILT = [['woodrack', 'Firewood rack'], ['table', 'Table'], ['site', 'Building site']];
   const isBuilt = k => BUILT.some(q => q[0] === k);
-  const builtLine = c => c.kind === 'site' ? cap(kindName(c.makes)) + ', ' + (c.got || 0) + ' of ' + c.need + ' bamboo' : c.kind === 'woodrack' ? (c.wood || 0) + ' of ' + (((G && G.SURVIVOR_BUILDS) || {}).woodrack || { holds: 16 }).holds + ' firewood' : (c.spots && c.spots.length ? c.spots.map(itemName).join(', ') : 'Nothing on it');
+  const builtLine = c => c.kind === 'site' ? cap(kindName(c.makes)) + ', ' + (() => { const n = typeof c.need === 'number' ? { bamboo: c.need } : (c.need || {}), g = typeof c.got === 'number' ? { bamboo: c.got } : (c.got || {}); return Object.keys(n).map(k => (g[k] || 0) + ' of ' + n[k] + ' ' + itemName(k).toLowerCase()).join(', '); })() : c.kind === 'woodrack' ? (c.wood || 0) + ' of ' + (((G && G.SURVIVOR_BUILDS) || {}).woodrack || { holds: 16 }).holds + ' firewood' : (c.spots && c.spots.length ? c.spots.map(itemName).join(', ') : 'Nothing on it');
   const BX = () => (G && G.survivorBox) || null;
   const boxLine = c => { const B = BX(), sl = B ? B.slots(c) : (c.slots || []); return (c.held ? c.held + ' is carrying it. ' : '') + (sl.length ? sl.map(q => itemName(q[0]) + ' ' + q[1]).join(', ') : 'Empty'); };
   const catOf = id => (CATS.find(c => c[1].some(q => q[0] === id)) || CATS[CATS.length - 1]);
