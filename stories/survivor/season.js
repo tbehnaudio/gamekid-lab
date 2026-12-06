@@ -38,7 +38,7 @@
      get to customize them. The only thing ... the players bodies need to look like is their colored shirts and colored
      headbands"). One look for all: maple skin, no hair to speak of (it is the colour of the skin), and a shirt in the tribe's
      colour (cloth 'tribe': data.js, survivorLook, puts the buff's colour there). */
-  const MAPLE = 10;
+  const MAPLE = 10;                                              // ("maple" was a mishearing: Tom said MEEPLE, the plain wooden figure of a board game. 2026-12-06: "You actually made it look fine")
   const lookOf = () => ({ hair: MAPLE, hairStyle: 'short', skin: MAPLE, cloth: 'tribe' });
   function person(n) { return { id: 'p' + (n + 1), name: 'PLAYER ' + (n + 1), real: '', discord: '', look: lookOf(), n, tribe: 0 }; }
   const deal = (cast, tribes) => { const per = Math.ceil(cast.length / tribes); cast.forEach((p, i) => { p.tribe = Math.min(tribes - 1, Math.floor(i / per)); }); return cast; };   // in order: the first six are tribe 1, the next six tribe 2
