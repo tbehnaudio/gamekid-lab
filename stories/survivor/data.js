@@ -352,12 +352,12 @@
      One list, BUILDS: what can be built, what it costs in bamboo, what it holds.
        FIREWOOD RACK  2 bamboo. "two pieces of bamboo on the ground that you stack firewood on". Holds 16 sticks ("Let's do 16").
                       Furniture, not a container: only firewood goes on it.
-       TABLE          12 bamboo (Claude's number). "you would just go up to the table and then look at the table like an inventory".
+       TABLE          24 bamboo (Tom, 2026-12-06: "Two benches worth"). "you would just go up to the table and then look at the table like an inventory".
                       12 spots, one thing a spot, no stacking ("Let's go with 12"; "if you need another table, build another").
      HOW A THING IS BUILT (Claude's design: Tom set the costs, not the steps). Hold bamboo, face clear ground, press A: pick what to
      build. A SITE is marked out there and takes the bamboo you carry. A backpack holds 6 bamboo, so a table takes more than
      one trip, or more than one player: anyone can press A on a site to add theirs. When it has its bamboo, it is built. */
-  const BUILDS = { woodrack: { name: 'FIREWOOD RACK', needs: { bamboo: 2 }, holds: 16 }, table: { name: 'TABLE', needs: { bamboo: 12 }, spots: 12 } };
+  const BUILDS = { woodrack: { name: 'FIREWOOD RACK', needs: { bamboo: 2 }, holds: 16 }, table: { name: 'TABLE', needs: { bamboo: 24 }, spots: 12 } };   // the table: "Two benches worth" (Tom, 2026-12-06): a bench is 12 bamboo, so 24
   G.SURVIVOR_BUILDS = BUILDS;
   /* PLACING A THING: THE MARKER (Tom, 2026-12-05: "we need some kind of system for placing"; "Using the d pad to move a hollow
      outline faded? A to place? Backpack to go back? Or like B to let it go?"; "The hollow outline on the ground should be like
@@ -1611,6 +1611,7 @@
     if (id0 === 'torch_l') { f.torch = (f.torch || 0) + 1; f.hand = null; G.audio.sfx('select'); G.toast('YOUR TORCH GOES OUT. INTO YOUR BACKPACK'); G.autosave(); return true; }
     const id = id0;
     if (id === 'wood' && (f.wood || 0) >= FIRE.carry) { if (!quiet) G.toast('NO ROOM FOR MORE FIREWOOD'); return false; }
+    if (id === 'bamboo' && (f.bamboo || 0) >= 6) { if (!quiet) G.toast('NO ROOM FOR MORE BAMBOO'); return false; }   // six bamboo to a backpack, by this door too (Tom, 2026-12-06: he had 36 in his: picking canes up one at a time through the hands went round the limit)
     f[id] = (f[id] || 0) + 1; f.hand = null; G.audio.sfx('select'); if (!quiet) G.toast('INTO YOUR BACKPACK: ' + WORD[id]); G.autosave(); return true;
   }
   function setDownHand() {                                       // hands onto the ground in front

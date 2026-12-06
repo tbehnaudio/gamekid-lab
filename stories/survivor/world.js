@@ -135,8 +135,34 @@
     for (let k = 0; k <= len; k++) { const x = Math.round(a[0] + dx * k / len), y = Math.round(a[1] + dy * k / len); for (let w = 0; w < wide; w++) put(x + across[0] * (w - (wide >> 1)), y + across[1] * (w - (wide >> 1))); } } }
   if (SET && SET.trails) SET.trails.forEach(t => lay(t, 2, (x, y) => { const k = x + y * 65536; if (!MARK.has(k)) MARK.set(k, 'p'); }));
   if (SET && SET.piers) SET.piers.forEach(t => lay(t, 3, (x, y) => PIER.add(x + y * 65536)));   // things placed by hand on the real set (set_handmade.json): rocks, a crag, a ledge
+  /* EVERY CAMP HAS THE SAME TO LIVE ON (Tom, 2026-12-06: "I want all the islands to be balanced ... we can make them all equal right
+     now to our best guess and then tune later"). Measured within a tribe's reach of its beach (36 tiles), the five camps ran
+     from 7 palms to 23, 8 firewood trees to 251, no bamboo to 94, and 17 to 24 rocks. Now each camp is topped up to the same
+     floor: EVEN.palms coconut palms, EVEN.rocks loose rocks, and at least EVEN.trees firewood trees and EVEN.bamboo bamboo.
+     The extra ones stand on clear sand or grass near the camp, the same places on every device (picked by a fixed scramble
+     of the tile's place), never right where the tribe stands, never side by side, never on the marooning's stage.
+     Palms and rocks decide food, so they are made equal; firewood and bamboo only need enough, so a camp with more keeps
+     it. THE NUMBERS ARE CLAUDE'S BEST GUESS, here to be turned. tools: /home/claude/tools/camp_balance.py measures them. */
+  const EVEN = { reach: 36, palms: 24, rocks: 24, trees: 40, bamboo: 24, clear: 9 };
+  let EXTRA = null, evening = false;
+  function evenCamps() {
+    EXTRA = new Map(); if (!SET || !SET.boat) return; evening = true;
+    try { SET.boat.filter(b => /CAMP/.test(b.name)).forEach(b => { const c = beachNear(b); if (!c) return; const R = EVEN.reach, n = { palms: 0, rocks: 0, trees: 0, bamboo: 0 }, sand = [], grass = [];
+      for (let y = c.y - R; y <= c.y + R; y++) for (let x = c.x - R; x <= c.x + R; x++) { const t = ground(x, y), k = x + y * 65536;
+        if (t === 'P' || t === 'Pg') n.palms++; else if (t === 'r' || t === 'rk') n.rocks++; else if (t === 't' || t === 'D') n.trees++; else if (t === 'm') n.bamboo++;
+        else if ((t === 's' || t === 'g') && Math.max(Math.abs(x - c.x), Math.abs(y - c.y)) >= EVEN.clear && !MARK.has(k) && !onStage(x, y)) (t === 's' ? sand : grass).push([hash(x, y, 71), x, y]); }
+      sand.sort((p, q) => p[0] - q[0]); grass.sort((p, q) => p[0] - q[0]);
+      const lone = (x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (EXTRA.has((x + dx) + (y + dy) * 65536)) return false; return true; };
+      const put = (list, tile, want) => { let got = 0; for (let i = 0; i < list.length && got < want; i++) { const q = list[i]; if (!q || !lone(q[1], q[2])) continue; EXTRA.set(q[1] + q[2] * 65536, tile); list[i] = null; got++; } return got; };
+      let need = EVEN.palms - n.palms; if (need > 0) { need -= put(sand, 'P', need); if (need > 0) put(grass, 'Pg', need); }
+      if (EVEN.rocks > n.rocks) put(sand, 'r', EVEN.rocks - n.rocks);
+      if (EVEN.trees > n.trees) put(grass, 't', EVEN.trees - n.trees);
+      if (EVEN.bamboo > n.bamboo) put(grass, 'm', EVEN.bamboo - n.bamboo); }); } finally { evening = false; }
+  }
   function ground(gx, gy) {
     if (PIER.size && PIER.has(gx + gy * 65536)) return 'p';      // a pier stands over the water
+    if (!EXTRA && !evening) evenCamps();
+    if (EXTRA && !evening) { const ex = EXTRA.get(gx + gy * 65536); if (ex) return ex; }
     const g = ground0(gx, gy), m = MARK.size ? MARK.get(gx + gy * 65536) : null;
     const q = TS && G.tribalTileAt(gx, gy); if (q && !'WKLRwe'.includes(g)) return q;   // the Tribal Council set (tribal_set.js), on land only
     if (SET && !m && (g === 'r' || g === 'V' || g === 'P') && onStage(gx, gy)) return 's';   // the marooning's stage is swept clear
