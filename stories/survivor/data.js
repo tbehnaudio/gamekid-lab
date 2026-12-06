@@ -1068,16 +1068,15 @@
   G.overlays.push(function drawBelly() {
     if (G.state.scene !== 'world' || !G.S || G.dlg || !G.cam) return;
     const v = belly().v, half = v * 4, filled = Math.ceil(half - 1e-9), base = 11;
-    /* ONE WEDGE, NOTHING BEHIND IT (Tom, 2026-12-03: "the belly bar ... still has something behind it"; "I'd like the screen to
-       remain as clear as possible"): a single thin dark outline round the whole wedge, stepping down from left to right, and the
-       food inside it; no lines between the cells, and the island shows through where the belly is empty. */
-    const cells = []; for (let k = 0; k < 6; k++) { const n = 5 - k; if (n >= 4 && filled <= 4) continue; cells.push({ n, h: WEDGE[k], green: n >= 4 }); }   // n: which half step (0 the thin end); no green cells without green
-    cells.forEach((c, i) => { const x = 2 + i * 4, last = i === cells.length - 1;
-      if (c.n < filled) { const part = c.n === filled - 1 ? Math.max(0.12, Math.min(1, half - c.n)) : 1, fh = Math.max(1, Math.round(c.h * part)); G.rect(x + 1, base - fh, last ? 3 : 4, fh, c.green ? C.EM : C.AM); } });
-    cells.forEach((c, i) => { const x = 2 + i * 4, nx = cells[i + 1];
-      G.rect(x, base - c.h - 1, 5, 1, C.IN);                                              // its top
-      if (nx) G.rect(x + 4, base - c.h - 1, 1, c.h - nx.h + 1, C.IN); else G.rect(x + 4, base - c.h, 1, c.h, C.IN); });   // the step down to the next, or the thin end
-    if (cells.length) { G.rect(2, base - cells[0].h, 1, cells[0].h, C.IN); G.rect(2, base, cells.length * 4 + 1, 1, C.IN); }   // the tall end and the bottom
+    /* LIKE A PHONE'S SIGNAL BARS, AND CLEAN (Tom, 2026-12-06: "The belly bar needs to be like a cell signal and clean"; "I think I like
+       the food belly bar when it is actually divided up cleanly into actual bars, not like one outline"). This replaces the one
+       outlined wedge of 3 December. Separate bars, short to tall from left to right, a gap between each. A bar is there or it
+       is not: one for each half step of the belly, four when full. Past full, a fifth and sixth stand in green. An empty bar
+       is only its foot, so the island still shows through. */
+    const bars = filled > 4 ? 6 : 4;
+    for (let n = 0; n < bars; n++) { const h = 3 + n, x = 2 + n * 5;
+      if (n < filled) { G.rect(x, base - h, 4, h + 1, C.IN); G.rect(x + 1, base - h + 1, 2, h - 1, n >= 4 ? C.EM : C.AM); }
+      else G.rect(x, base, 4, 1, C.IN); }
     /* in the top right: the backpack in the outside slot while it is on you, then what is in your hands, each new thing
        slotting in to its left. Set the backpack down and its slot goes; the rest move out to the edge. */
     let hx = 160 - 2 - 12;
@@ -1866,11 +1865,11 @@
   });
   /* every site shows what it needs: a bar for each resource, tagged with its picture, filling as it goes in */
   /* THE MINI MAP (Tom, 2026-12-06: "The mini map on the console view doesn't show ... It's very needed"). There was none: only the
-     full SET MAP behind the backpack's MORE. Now a small square in the top right corner shows the ground around you from
+     full SET MAP behind the backpack's MORE. Now a small square in the bottom left corner shows the ground around you from
      above: land and sea, a dot a chart square (six tiles), about 200 tiles across. You are the blinking dot in the middle.
      Your tribe's camp is a dot in its colour; when it is off the square, the dot sits on the edge towards it, so it always
      points the way home. (The size, the corner and the camp pointer are Claude's choices.) */
-  const MINI = { n: 33, x: 160 - 33 - 3, y: 3 };
+  const MINI = { n: 33, x: 3, y: 144 - 33 - 3 };                 // bottom left (Tom, 2026-12-06: "Mini map lower left in my mind")
   G.overlays.unshift(function drawMini() {
     if (G.state.scene !== 'world' || !G.S || G.dlg || !G.cam || !G.islandSeaPic || !G.ISLAND_SET) return;
     const pic = G.islandSeaPic(), at = G.islandPlace(), K = G.ISLAND_SET.k || 6, n = MINI.n, h = n >> 1, cx = Math.floor(at.x / K), cy = Math.floor(at.y / K), x0 = MINI.x, y0 = MINI.y;
