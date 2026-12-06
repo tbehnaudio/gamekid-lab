@@ -970,7 +970,7 @@
     snail:   { raw: 1, cooked: 2, cook: 3 },
     grub:    { raw: 1, cooked: 2, cook: 3 },                     // the small catch on land: one meal, the same as a small fish
     cassava: { raw: 0, cooked: 1.5, cook: 6 },
-    rice:    { raw: 0, cooked: 2, cook: 3 },                    // a plain food: one portion equals a fish, cooked in the pot (Tom, 2026-12-04)
+    rice:    { raw: 0, cooked: 1.5, cook: 5 },                  // a plain food, cooked in the pot. Less than a fish (Tom, 2026-12-06: "Rice is worth 1.5 and cooks in five minutes"; it was 2 and 3, "one portion equals a fish", 2026-12-04)
     egg:     { raw: 1.5, cooked: 2.5, cook: 2 },
     chicken: { raw: 0, cooked: 3, cook: 5 }
   };
