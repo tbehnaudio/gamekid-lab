@@ -2961,11 +2961,18 @@
          beginning"). Each thing is a tile: its picture, its name under it. The row of kinds keeps its place when one is
          touched (the page is redrawn, so where it was scrolled to is remembered and put back). */
       if (startOpen) { const box = make('div', 'pickbox'); box.id = 'startbox';
-        const kinds = [['', 'All']].concat(CATS.map(c => [c[0], c[0]])), fl = make('div', 'kindtabs'); fl.id = 'startcats';
+        /* THE ORDER OF THE PICKER (Tom, 2026-12-06, by voice): a short Usual list first, "gear would be the next logical thing. Gear and
+           comfort", then "the raw materials and stuff very very dead last ... like coconuts and fish", "and also things that are
+           buildable like furniture and torches". Usual is Claude's list (machete, pot, flint, rice). Nothing is taken out: the
+           whole catalogue is still here (All, the last tab). */
+        const pick = ids => ids.map(id => HOLDS.find(q => q[0] === id)).filter(Boolean), cat = n => (CATS.find(c => c[0] === n) || [n, []])[1];
+        const SC = [['Usual', pick(['machete', 'pot', 'flint', 'rice'])], ['Gear', cat('Gear').filter(q => q[0] !== 'torch')], ['Comfort', cat('Comfort')], ['Advantages', cat('Advantages')],
+          ['Food, ready to eat', cat('Food, ready to eat')], ['Food', cat('Food')], ['Materials', cat('Materials')], ['Buildable', pick(['torch'])]];
+        const kinds = SC.map(c => [c[0], c[0]]).concat([['', 'All']]), fl = make('div', 'kindtabs'); fl.id = 'startcats';
         kinds.forEach(([v, name]) => { const t = make('button', startCat === v ? 'on' : '', esc(name)); t.type = 'button'; t.addEventListener('click', () => { startCat = v; tabsAt = fl.scrollLeft; renderPanel(); }); fl.appendChild(t); }); box.appendChild(fl);
         const at = tabsAt; requestAnimationFrame(() => { fl.scrollLeft = at; const on = fl.querySelector('.on'); if (on) { const a = on.offsetLeft, b = a + on.offsetWidth; if (a < fl.scrollLeft) fl.scrollLeft = a - 8; else if (b > fl.scrollLeft + fl.clientWidth) fl.scrollLeft = b - fl.clientWidth + 8; } });
         const grid = make('div', ''); grid.id = 'startgrid';
-        CATS.forEach(([cat, items]) => { if (startCat && cat !== startCat) return; grid.appendChild(make('div', 'kindhead', esc(cat))); const row = make('div', 'tiles');
+        SC.forEach(([cat, items]) => { if (startCat ? cat !== startCat : cat === 'Usual') return; grid.appendChild(make('div', 'kindhead', esc(cat))); const row = make('div', 'tiles');
           items.forEach(([id, name]) => { const on = have.includes(id), c = make('button', 'tile' + (on ? ' on' : '')); c.type = 'button'; c.setAttribute('data-start', id); c.setAttribute('aria-pressed', on ? 'true' : 'false'); c.appendChild(icon(id)); c.appendChild(make('span', '', esc(name))); c.addEventListener('click', () => { tabsAt = fl.scrollLeft; tgl(id); }); row.appendChild(c); }); grid.appendChild(row); });
         box.appendChild(grid); cc.appendChild(box); } }
     /* COMPUTER PLAYERS (Tom, 2026-12-04): what the pretend players do by themselves. See COMPUTER PLAYERS, by wander(). */
@@ -2981,7 +2988,7 @@
     else { const go = make('button', 'btn', 'Begin the season'); go.type = 'button'; go.id = 'begin'; go.style.cssText = 'width:100%;min-height:52px;font-size:17px'; go.addEventListener('click', begin); foot.appendChild(go); }
     el.appendChild(foot);
   }
-  let schedOpen = false, startCat = '';
+  let schedOpen = false, startCat = 'Usual';
   /* THE PLAYERS TAB of Settings (Tom, 2026-12-02: "the players should be in a player tab"): the cast and the tribes. Once a
      season is running the head counts are fixed; a tribe's name can still be changed. */
   /* REMOVED (Tom, 2026-12-03: "a player to be on leave but also a player who is disqualified and removed from the game ... take
