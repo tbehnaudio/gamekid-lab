@@ -300,28 +300,32 @@
      slot. A slot counts things, not portions ("Yes, let's do that": a big fish is one thing). What is inside stays inside.
        sack           1 slot of 18, one kind at a time ("A sack of beans can only hold beans. But you can take the beans out
                       and put rice in"): an empty sack takes whatever goes in first
-       crate          4 slots (Tom: "A crate will have four"). *(How many a crate slot stacks was not said: 6, Claude's number.)*
+       crate          4 slots, one thing in each (Tom: "A crate will have four"; 2026-12-06: "four slots with one thing in each")
        small basket   3 slots of 2: "two, four, and six"
        big basket     3 slots of 3: "three, six, nine"
      Each container keeps its own two numbers (c.cap: [slots, per]) so one can be changed later without touching the others.
      c.slots is [[item, n], ...]. A container never goes inside a container, and so not into a backpack.
      NEEDS A CONTAINER (Tom: loose rice on the ground "disappears ... it needs a container"): a switch on the item, not a rice
      rule. Such a thing can sit in a container, a backpack or the pot. Set down on the ground, it is gone. */
-  const BOXES = { sack: { name: 'SACK', cap: [1, 18], one: true }, crate: { name: 'CRATE', cap: [4, 6] }, basket_s: { name: 'SMALL BASKET', cap: [3, 2] }, basket_l: { name: 'BIG BASKET', cap: [3, 3] } };
+  const BOXES = { sack: { name: 'SACK', cap: [1, 18], one: true }, crate: { name: 'CRATE', cap: [4, 1] }, basket_s: { name: 'SMALL BASKET', cap: [3, 2] }, basket_l: { name: 'BIG BASKET', cap: [3, 3] } };
   const NEEDS_BOX = { rice: 1, rice_c: 1 };
   G.SURVIVOR_BOXES = BOXES; G.SURVIVOR_NEEDS_BOX = NEEDS_BOX;
   const boxKind = id => { const k = String(id || '').replace(/_e$/, ''); return BOXES[k] ? k : null; };
-  const boxCap = c => (Array.isArray(c.cap) && c.cap.length === 2 ? c.cap : BOXES[c.kind].cap);
+  /* A SMALL CRATE (Tom, 2026-12-06, by voice: "four slots with one thing in each ... even if it were to be a coconut, it would only be
+     one coconut or one bamboo ... kind of like just a small crate instead of like endless coconuts in one slot. And then that means
+     that you would need a sack"). It was four slots of six. A crate set down before this change carries the old numbers; it follows
+     the new ones (what is already in it stays until it is taken out). */
+  const boxCap = c => (Array.isArray(c.cap) && c.cap.length === 2 && !(c.kind === 'crate' && c.cap[1] === 6) ? c.cap : BOXES[c.kind].cap);
   const boxSlots = c => (Array.isArray(c.slots) ? c.slots : (c.slots = [])).filter(q => q && q[1] > 0);
   const boxCount = c => boxSlots(c).reduce((a, q) => a + q[1], 0);
   function boxRoom(c, id) {                                       // how many more of this thing it will take
     const cap = boxCap(c), sl = boxSlots(c), mine = sl.filter(q => q[0] === id), free = cap[0] - sl.length;
     if (BOXES[c.kind].one && sl.length && !mine.length) return 0;  // a sack of one thing takes only that thing
-    return mine.reduce((a, q) => a + (cap[1] - q[1]), 0) + free * cap[1];
+    return Math.max(0, mine.reduce((a, q) => a + Math.max(0, cap[1] - q[1]), 0) + Math.max(0, free) * cap[1]);
   }
   function boxPut(c, id, n) {                                     // returns how many went in
     const cap = boxCap(c); let left = Math.min(n, boxRoom(c, id)); const went = left; c.slots = boxSlots(c);
-    c.slots.forEach(q => { if (q[0] === id && left > 0) { const k = Math.min(left, cap[1] - q[1]); q[1] += k; left -= k; } });
+    c.slots.forEach(q => { if (q[0] === id && left > 0) { const k = Math.max(0, Math.min(left, cap[1] - q[1])); q[1] += k; left -= k; } });
     while (left > 0 && c.slots.length < cap[0]) { const k = Math.min(left, cap[1]); c.slots.push([id, k]); left -= k; }
     return went;
   }
