@@ -119,7 +119,7 @@
        the settings button could just be where you press settings ... the game settings like volume"). The big button is the
        backpack view; the gear is the game's settings: the game menu (sound, saving), or arranging the buttons. */
     /* start stays the engine's 'menu', which in SURVIVE is the backpack view (story_hooks.js) */
-    set: { tap: () => G.runScript(async () => { const i = await G.ask(['GAME MENU', 'ARRANGE BUTTONS', 'BACK']); if (i === 0) await (G.packOldMenu || G.openMenu)(); else if (i === 1 && G.pad && G.pad.arrange) G.pad.arrange(true); }) }
+    /* the gear is gone (Tom, 2026-12-06: "I want it gone"): the game menu and arranging the buttons are under MORE in the backpack */
   };
   /* drawn first of the story's extras, so the leaves that fly out of a shaken plant stay on top. The thing is lifted off its ground
      (the same cut-out the iso view uses) and set down one dot to the left, then one to the right, and so on. */
