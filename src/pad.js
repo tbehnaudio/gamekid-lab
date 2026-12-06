@@ -30,6 +30,9 @@
             DEFAULTS one field at a time (a player who has arranged the buttons keeps their own).
      gear:  the gear button sends this key through G.input instead of arranging the controls. The story can still open the
             arranging with G.pad.arrange(true), from its own settings.
+            'none': no gear button at all (SURVIVE, Tom, 2026-12-06).
+     tools: 'dpad': upright, the CLIP and PIC buttons sit in a row centred under the D-pad, and no strip is kept for them at an
+            edge, so the main button is in the middle of the phone (SURVIVE, Tom, 2026-12-06).
      extra: more pill buttons, each sending its key k through G.input like any other. x, y, s: its place upright, as in
             DEFAULTS; lx, ly, ls: sideways (on the right). The player can drag and resize them like the rest.
    What a key does in the world is the story's own controls table (G.story.controls, src/engine_world.js). A page that says
@@ -260,6 +263,7 @@
     if (m === 'portrait') {                          // the CLIP, PIC and gear buttons keep a strip: down the right edge, down the left edge, or along the bottom
       const y0 = gap + Math.floor(h) + 12, bot = toolsPos === 'bottom' ? 44 : 0, sw = toolsPos === 'bottom' ? W : W - 46, sh = Math.max(60, H - y0 - bot);
       spaces = { one: { x: toolsPos === 'left' ? 46 : 0, y: y0, w: sw, h: sh, u: Math.min(sw, sh / 0.86) } };
+      if (CON.tools === 'dpad') { const sh2 = Math.max(60, H - y0); spaces = { one: { x: 23, y: y0, w: W - 46, h: sh2, u: Math.min(W - 46, sh2 / 0.86) } }; }   // GK_CONSOLE.tools 'dpad': CLIP and PIC sit under the D-pad (below), so no strip is kept at an edge; the controls keep their size and sit in the middle
     } else {
       const pw = Math.max(60, (W - Math.floor(w)) / 2 - 10); const u = Math.min(pw, H * 0.447, (pw - 50) / 0.62);
       if (toolsPos === 'bottom' && pw < 140) tp = 'right';                                      // sideways on a small phone there is no room beside the screen for a row of buttons: they go down the right edge
@@ -297,8 +301,12 @@
       if (a.round !== b.round) { const c = a.round ? a : b, q = a.round ? b : a, cx = c.x + c.w / 2, cy = c.y + c.h / 2; return Math.hypot(cx - Math.min(Math.max(cx, q.x), q.x + q.w), cy - Math.min(Math.max(cy, q.y), q.y + q.h)) < c.w / 2; }
       return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
     };
-    const solid = [box(cv, false, 9), box(ctl.start), box(document.getElementById('gk-gear'))]; EXTRA.forEach(e => solid.push(box(ctl[e.k])));
+    const solid = [box(cv, false, 9), box(ctl.start)]; if (CON.gear !== 'none') solid.push(box(document.getElementById('gk-gear'))); EXTRA.forEach(e => solid.push(box(ctl[e.k])));
     inside.querySelectorAll('.gk-well').forEach(el => solid.push(box(el, true)));
+    if (CON.tools === 'dpad') { const cap0 = document.getElementById('gk-cap'), dp = ctl.dpad;      // CLIP and PIC side by side, centred under the D-pad (SURVIVE, Tom, 2026-12-06). Other stories never come here.
+      if (cap0 && dp) { if (cap0.gkWas == null) cap0.gkWas = cap0.style.cssText; cap0.style.cssText = cap0.gkWas;   // sideways: as the engine has them
+        if (m === 'portrait') { const d = dp.getBoundingClientRect(), n = cap0.children.length, cw = n * 34 + (n - 1) * 6, top = Math.min(H - 40, Math.round(d.bottom + 10));
+          [['left', Math.round(d.left + d.width / 2 - cw / 2) + 'px'], ['top', top + 'px'], ['right', 'auto'], ['bottom', 'auto'], ['flex-direction', 'row-reverse']].forEach(([k, v]) => cap0.style.setProperty(k, v, 'important')); } } }
     const cap = document.getElementById('gk-cap'); if (cap) Array.prototype.forEach.call(cap.children, c => { const b = box(c); if (b.w) solid.push(b); });
     if (layRolls) layRolls();
     if (typeof ledPlace === 'function') ledPlace();
@@ -523,6 +531,8 @@
     if (G.input.clear) G.input.clear();
   }
   { const gear = document.getElementById('gk-gear');
+    if (CON.gear === 'none') gear.style.display = 'none';       // no gear at all: the story opens the arranging itself, with G.pad.arrange(true)
+    else
     if (CON.gear && typeof CON.gear === 'string') {               // the game's own settings: the gear is a button like the others (still DONE while arranging)
       gear.addEventListener('pointerdown', e => { e.preventDefault(); if (editing) { setEditing(false); return; } tick(8); G.input.press('t:gear', CON.gear); });
       ['pointerup', 'pointercancel'].forEach(ev => gear.addEventListener(ev, e => { e.preventDefault(); G.input.release('t:gear'); }));

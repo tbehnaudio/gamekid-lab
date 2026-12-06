@@ -850,7 +850,7 @@
   }
   const PV = { gx: 5, gy: 17, cw: 32, ch: 27, cols: 4, rows: 3, sx: 136 };                // the grid, and where the side strip starts
   const SP = 22;                                                // the side buttons: four, this far apart
-  const SIDE = [['sched', 'SCHEDULE', 'The season, day by day.', 'READ'], ['build', 'BUILD', 'Furniture for camp.', 'OPEN'], ['down', 'SET PACK DOWN', 'Leave it on the ground.', 'SET DOWN'], ['more', 'MORE', 'Sound, view, test tools.', 'OPEN']];
+  const SIDE = [['sched', 'SCHEDULE', 'The season, day by day.', 'READ'], ['build', 'BUILD', 'Furniture for camp.', 'OPEN'], ['down', 'SET PACK DOWN', 'Leave it on the ground.', 'SET DOWN'], ['more', 'MORE', 'Sound, view, buttons.', 'OPEN']];
   function pvAt(q) {                                             // what the cursor is on: { kind, slot? , side? }
     if (q.at === 'mat') return { kind: 'mat' };
     if (q.at === 'side') return { kind: 'side', side: SIDE[q.s] };
@@ -863,7 +863,8 @@
       if (w.side[0] === 'sched') { await G.syllabus(); return false; }
       if (w.side[0] === 'build') { q.then = 'build'; return true; }                           // the pack shuts, then the list and the marker
       if (w.side[0] === 'down') { if (f.packAt) { await say('Your backpack is not with you. You left it out on the set.'); return false; } await setDown(); return true; }
-      await oldMenu(); return true;
+      /* MORE holds what the gear did (Tom, 2026-12-06, of the gear on the console: "I want it gone") */
+      { const i = await G.ask(['GAME MENU', 'ARRANGE BUTTONS', 'BACK']); if (i === 0) { await oldMenu(); return true; } if (i === 1 && G.pad && G.pad.arrange) { G.pad.arrange(true); return true; } return false; }
     }
     const sl = w.slot; if (!sl) return false;
     if (sl.hand) { if (stow()) G.audio.sfx('move'); return false; }
