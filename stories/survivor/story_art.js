@@ -87,7 +87,30 @@
   TP['R'] = p => { TP['L'](p); p.disc(5, 6, 3, SA); p.disc(5, 6, 2, PW); p.px(4, 5, RO); p.px(6, 6, LV); p.px(5, 7, PE); p.disc(11, 11, 2, SA); p.px(11, 11, RO); p.px(10, 10, LV); p.px(12, 12, PE); p.px(12, 4, PW); };   // reef: coral heads under the water
   TP['K'] = p => { base(p, SA); const y = WAVE ? 6 : 4; p.rect(1, y, 9, 1, CR); p.rect(3, y + 1, 10, 1, SK); p.rect(8, y + 7, 7, 1, CR); p.rect(6, y + 8, 8, 1, SK); p.px(0, y + 1, CR); p.px(15, y + 7, SK); };   // breakers: the swell folding over the outer reef
   TP['W'] = p => { base(p, SA); rip(p, 3, 5, 4, SK); rip(p, 10, 11, 4, SK); p.px(1, 13, TL); p.px(13, 2, TL); p.px(7, 8, TL); };                       // deep sea
-  TP['r'] = p => { sand(p); p.disc(5, 6, 5, IN); p.disc(5, 6, 4, LV); p.disc(11, 11, 4, IN); p.disc(11, 11, 3, PW); p.px(4, 4, CR); p.px(10, 10, LV); };   // rocks
+  /* A ROCK IS A HALF DOME (Tom, 2026-12-06: "I don't really like the rocks that are like two gray pearls ... make the rocks like a
+     half dome sort of structure. very rock like. And when you flip it, now it's like an upside down half dome with a flat top
+     and a rounded bottom"). One stone a tile: flat on the ground, round on top. Turned over it lies on its round back and shows
+     its flat damp underside. R(x, y, w, h, colour) draws in the tile's own 16 dots, so the tile and the turned-over drawing
+     (data.js, drawTurned) are the same stone. dark: the volcanic rock of the bare ground. */
+  G.survivorRockArt = function (R, dark, turned) {
+    const HW = [6, 6, 6, 6, 5, 5, 4, 4, 3], n = HW.length, base = 13, top = 5;      // half its width, row by row, from the flat side to the crown
+    const row = k => turned ? top + k : base - k, span = k => [8 - HW[k], HW[k] * 2];
+    const mid = dark ? WN : LV, lite = dark ? PE : CR, shade = dark ? IN : PW, under = dark ? AY : WN, fleck = dark ? PE : BT;
+    for (let k = 0; k < n; k++) { const [x, w] = span(k); R(x - 1, row(k), w + 2, 1, IN); }                      // the outline
+    R(8 - HW[n - 1], turned ? row(n - 1) + 1 : row(n - 1) - 1, HW[n - 1] * 2, 1, IN); R(8 - HW[0], turned ? top - 1 : base + 1, HW[0] * 2, 1, IN);
+    for (let k = 0; k < n; k++) { const [x, w] = span(k); R(x, row(k), w, 1, mid); }
+    if (!turned) {
+      for (let k = 0; k < 4; k++) { const [x, w] = span(k); R(x + w - 2 - (k < 2 ? 1 : 0), row(k), 2 + (k < 2 ? 1 : 0), 1, shade); }   // shade low on the right: the light is at the top left
+      R(5, 7, 3, 1, lite); R(4, 8, 2, 1, lite); R(4, 9, 1, 1, lite);                                           // the lit shoulder
+      R(9, 8, 1, 2, shade); R(8, 10, 1, 1, shade);                                                               // a crack
+    } else {
+      R(2, top, 12, 2, under); R(4, top, 2, 1, fleck); R(9, top + 1, 2, 1, fleck); R(12, top, 1, 1, fleck);    // the flat underside, damp and dark
+      R(2, top + 2, 12, 1, IN);                                                                                  // its edge
+      for (let k = 3; k < n; k++) { const [x, w] = span(k); R(x + w - 2, row(k), 2, 1, shade); }               // the round back it rests on
+      R(4, top + 4, 2, 1, lite);
+    }
+  };
+  TP['r'] = p => { sand(p); G.survivorRockArt((x, y, w, h, c) => p.rect(x, y, w, h, c), false, false); };   // a rock on the sand
   /* HUTS. One hut covers 3 tiles by 2. What each kind is made of is said once, here: the iso view builds the hut from it
      (src/engine_draw.js, BUILDINGS) and hut() below paints the same hut as seen from the front for the top-down view. */
   G.SURVIVOR_HUTS = {
@@ -160,7 +183,7 @@
     [[4, 8], [7, 6], [10, 7], [12, 9]].forEach(([x, y]) => { p.rect(x, y, 1, 16 - y, WN); });
     [[3, 6], [5, 5], [4, 3], [6, 3], [8, 4], [7, 2], [9, 2], [10, 5], [11, 4], [12, 6], [13, 7], [2, 8], [6, 7], [9, 8], [11, 10], [5, 10]].forEach(([x, y], i) => { p.rect(x, y, 2, 1, i % 3 ? MT : EM); p.px(x + (i & 1), y + 1, EM); });
     p.rect(8, 9, 1, 2, WN); p.rect(13, 10, 1, 2, WN); p.rect(3, 10, 1, 2, WN); };
-  TP['rk'] = p => { TP['p'](p); p.disc(6, 7, 5, IN); p.disc(6, 6, 4, WN); p.rect(3, 4, 3, 1, LV); p.px(3, 5, LV); p.disc(12, 12, 3, IN); p.disc(12, 11, 2, WN); p.px(11, 10, LV); p.px(9, 3, IN); p.px(2, 13, IN); };   // volcanic rock on bare ground: dark, not the pale beach boulder
+  TP['rk'] = p => { TP['p'](p); G.survivorRockArt((x, y, w, h, c) => p.rect(x, y, w, h, c), true, false); p.px(2, 3, IN); p.px(14, 2, IN); };   // volcanic rock on bare ground: dark, not the pale beach boulder
   TP['C'] = p => { base(p, LV);                                                                                                                      // a crag: bare rock of the highlands, seen from the front and a little above. A lit top, a face in two tones with a few cracks. It joins its neighbours with no seam
     p.rect(0, 0, 16, 5, CR); [[0, 3, 4], [6, 4, 5], [13, 3, 3]].forEach(([x, y, w]) => p.rect(x, y, w, 2, LV));                                       // the top catches the light; its front edge is broken, not ruled
     [[2, 1, 3], [10, 2, 2]].forEach(([x, y, w]) => p.rect(x, y, w, 1, LV));

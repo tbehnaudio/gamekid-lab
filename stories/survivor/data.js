@@ -1882,18 +1882,18 @@
     if (camp) { const dx = Math.max(-h, Math.min(h, Math.floor(camp.x / K) - cx)), dy = Math.max(-h, Math.min(h, Math.floor(camp.y / K) - cy)); G.rect(x0 + h + dx - 1, y0 + h + dy - 1, 3, 3, C.IN); G.rect(x0 + h + dx, y0 + h + dy, 1, 1, tr.color); G.rect(x0 + h + dx - 1, y0 + h + dy, 3, 1, tr.color); G.rect(x0 + h + dx, y0 + h + dy - 1, 1, 3, tr.color); }
     const on = (G.tick >> 4) & 1; G.rect(x0 + h - 1, y0 + h - 1, 3, 3, on ? C.IN : C.CR); G.rect(x0 + h, y0 + h, 1, 1, on ? C.CR : C.RB);
   });
-  /* A TURNED ROCK LOOKS TURNED (Tom, 2026-12-06: "When a rock is turned over, it needs to turn over"). For the rest of the day a rock
-     that was turned lies on its back: the same two stones, but showing the dark damp underside with pale flecks, and the
-     dark patch of sand it came off beside it. It rights itself the next day, when it can be turned again. */
+  /* A TURNED ROCK LOOKS TURNED (Tom, 2026-12-06: "When a rock is turned over, it needs to turn over"; later the same day: "when you
+     flip it, now it's like an upside down half dome with a flat top and a rounded bottom"). For the rest of the day a rock that
+     was turned lies on its round back, flat damp underside up, so a tribe can see which rocks round camp were checked (Tom: "it
+     would help with exploration for around your camp if you already see flipped rocks"). It rights itself the next day. The
+     stone is story_art.js's own (G.survivorRockArt), drawn over the tile's ground. */
   G.overlays.unshift(function drawTurned() {
     if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map) return; const R = rocks(), day = today();
     Object.keys(R).forEach(k => { if (R[k] !== day) return; const q = k.split(',').map(Number), r = ISLAND.rooms({ map: 'world', x: q[0], y: q[1] }).find(m => m[0] === G.mapId); if (!r) return;
       const at = G.at(r[1], r[2]); if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return;
-      const disc = (cx, cy, rad, col) => { for (let y = -rad; y <= rad; y++) { const w = Math.floor(Math.sqrt(rad * rad - y * y)); G.rect(at.x + cx - w, at.y + cy + y, w * 2 + 1, 1, col); } };
-      /* drawn over the very stones of the tile (pale ones on sand, dark volcanic ones on bare ground), so nothing shows round them */
-      const dark = G.map.t[r[2]] && G.map.t[r[2]][r[1]] === 'rk', big = dark ? [6, 7, 5] : [5, 6, 5], small = dark ? [12, 12, 3] : [11, 11, 4], under = dark ? C.BT : C.WN, fleck = dark ? C.CR : C.BT;
-      disc(big[0], big[1], big[2], C.IN); disc(big[0], big[1], big[2] - 1, under); G.rect(at.x + big[0] - 2, at.y + big[1] - 2, 5, 1, fleck); G.rect(at.x + big[0] - 1, at.y + big[1] + 1, 3, 1, fleck); G.rect(at.x + big[0] + 1, at.y + big[1] - 1, 1, 1, C.CR);   // the big stone on its back: the damp underside
-      disc(small[0], small[1], small[2], C.IN); disc(small[0], small[1], small[2] - 1, under); G.rect(at.x + small[0] - 1, at.y + small[1], 2, 1, fleck); });
+      const dark = G.map.t[r[2]] && G.map.t[r[2]][r[1]] === 'rk', gt = G.tiles && G.tiles[dark ? 'p' : 's'];
+      if (gt) G.ctx.drawImage(gt, at.x, at.y); else G.rect(at.x, at.y, 16, 16, dark ? C.PE : C.BT);            // the bare ground, over the upright stone
+      G.survivorRockArt((x, y, w, h, c) => G.rect(at.x + x, at.y + y, w, h, c), dark, true); });
   });
   G.overlays.unshift(function drawSites() {
     if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || packView || tableView) return;
