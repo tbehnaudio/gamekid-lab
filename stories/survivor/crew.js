@@ -2548,7 +2548,7 @@
         } else if (G3[2] === 'spot') { c3.appendChild(make('p', 'hint', 'Out on the map, empty.')); go(armed && armed.kind ? 'Now tap the map' : 'Put it out empty ›', pickUp); }
         else if (G3[2] === 'placed') { const c = it[2]; c3.appendChild(make('p', 'hint', esc((c.holds ? (c.kind === 'rack' ? 'On its rack' : 'In a ' + kindName(c.kind)) + ' \u00b7 ' + c.need + (c.need === 1 ? ' shake' : ' shakes') : 'Empty') + ' \u00b7 ' + nameOf(c.map)))); c3.appendChild(make('span', 'tag' + (c.found ? ' found' : c.holds ? ' wait' : ''), c.found ? 'Found by ' + esc(c.found) : c.holds ? 'Hidden' : 'Empty')); go('Show on the map \u203a', () => { sel = { thing: c.id }; showSpot(c.map, c.x, c.y); renderCard(); }); }
         else if (G3[2] === 'well') go(armed && armed.kind ? 'Now tap the map' : 'Put it on the map ›', pickUp);
-        else if (G3[2] === 'box') { const d = (G.SURVIVOR_BOXES || {})[it[0]]; if (d) c3.appendChild(make('p', 'hint', d.cap[0] + (d.cap[0] === 1 ? ' slot' : ' slots') + ' of ' + d.cap[1] + (d.one ? ', one kind' : ''))); go(armed && armed.kind ? 'Now tap the map' : 'Put it on the map ›', pickUp); }
+        else if (G3[2] === 'box') { const d = (G.SURVIVOR_BOXES || {})[it[0]]; if (d) c3.appendChild(make('p', 'hint', d.cap[0] + (d.cap[0] === 1 ? ' slot' : ' slots') + (d.cap[1] > 1 ? ' of ' + d.cap[1] : '') + (d.one ? ', one kind' : ''))); go(armed && armed.kind ? 'Now tap the map' : 'Put it on the map ›', pickUp); }
         else { c3.appendChild(make('p', 'hint', 'Cold until it has firewood and a light.')); go(armed && armed.kind ? 'Now tap the map' : 'Put it on the map ›', pickUp); }
       }
       if (it && !giveTo && !giveFor && G3[2] !== 'placed' && G3[2] !== 'box' && G3[2] !== 'well' && crew.season.begun) { const b = make('button', 'btn small quiet', '🎒 Into a backpack ›'); b.type = 'button'; b.id = 'intopack'; b.addEventListener('click', () => { giveFor = true; renderPanel(); }); c3.appendChild(b); }
@@ -2778,7 +2778,7 @@
   }
   function startItems() {
     const S = crew.season, ids = (S.rules.startItems || []).filter(id => HOLDS.some(q => q[0] === id)); if (!ids.length) return 0;
-    const DEF = (G && G.SURVIVOR_BOXES) || { crate: { cap: [4, 6] }, sack: { cap: [1, 18] } }, sacked = ids.filter(id => (G.SURVIVOR_NEEDS_BOX || {})[id]), gear = ids.filter(id => !sacked.includes(id)), per = DEF.crate.cap[0];
+    const DEF = (G && G.SURVIVOR_BOXES) || { crate: { cap: [4, 1] }, sack: { cap: [1, 18] } }, sacked = ids.filter(id => (G.SURVIVOR_NEEDS_BOX || {})[id]), gear = ids.filter(id => !sacked.includes(id)), per = DEF.crate.cap[0];
     const crates = []; for (let k = 0; k < gear.length; k += per) crates.push(gear.slice(k, k + per));
     let n = 0, seq = 0; const id0 = () => 't' + Date.now().toString(36) + (seq++) + Math.floor(Math.random() * 99);
     S.tribes.forEach((tr, ti) => { const size = S.cast.filter(c => c.tribe === ti).length; if (!size) return;
