@@ -839,7 +839,7 @@
        and what you held goes in by itself: a swap. (This replaces 4 December's "the backpack button puts it away".) */
     if (f.hand) out.push({ hand: true, icon: f.hand, n: 1, name: 'IN HAND: ' + (WORD[f.hand] || (BOXES[f.hand] || {}).name || (G.items[f.hand] || {}).name || 'THING') });
     PILE.forEach(q => { if (f[q[0]] > 0 && EDIBLE(q[0])) out.push({ icon: q[0], n: f[q[0]], name: WORD[q[0]] || q[1].toUpperCase(), eat: q[0], take: q[0] }); });
-    PILE.forEach(q => { if (f[q[0]] > 0 && !EDIBLE(q[0]) && q[0].indexOf('canteen') !== 0) out.push({ icon: q[0], n: f[q[0]], name: WORD[q[0]] || q[1].toUpperCase(), says: SMART_WORD[q[0]] ? 'A tool. Carry it to use.' : 'Use it out on the set.', take: SMART_WORD[q[0]] ? null : q[0] }); });
+    PILE.forEach(q => { if (f[q[0]] > 0 && !EDIBLE(q[0]) && q[0].indexOf('canteen') !== 0) out.push({ icon: q[0], n: f[q[0]], name: WORD[q[0]] || q[1].toUpperCase(), says: 'Use it out on the set.', take: q[0] }); });
     crew.things.forEach(c => { if (c.kind === 'rack' && c.holds && c.held === meName()) out.push({ icon: c.holds.type, n: 1, name: SMART_WORD[c.holds.type] || 'TOOL', says: 'The tribe’s. Return it.' }); });
     if (idols) out.push({ icon: 'idol', n: idols, name: 'HIDDEN IDOL', says: 'Play it at Tribal Council.' });
     if (f.advantage) out.push({ icon: 'advantage', n: f.advantage, name: 'ADVANTAGE', says: 'Keep it secret.' });
@@ -1865,6 +1865,35 @@
       c.spots.slice(0, 6).forEach((id, i) => { const ic = G.itemIcon(id); if (ic) G.ctx.drawImage(ic, at.x + 1 + (i % 3) * 3 + (i > 2 ? 1 : 0), at.y - 1 + (i > 2 ? 3 : 0)); }); });
   });
   /* every site shows what it needs: a bar for each resource, tagged with its picture, filling as it goes in */
+  /* THE MINI MAP (Tom, 2026-12-06: "The mini map on the console view doesn't show ... It's very needed"). There was none: only the
+     full SET MAP behind the backpack's MORE. Now a small square in the top right corner shows the ground around you from
+     above: land and sea, a dot a chart square (six tiles), about 200 tiles across. You are the blinking dot in the middle.
+     Your tribe's camp is a dot in its colour; when it is off the square, the dot sits on the edge towards it, so it always
+     points the way home. (The size, the corner and the camp pointer are Claude's choices.) */
+  const MINI = { n: 33, x: 160 - 33 - 3, y: 3 };
+  G.overlays.unshift(function drawMini() {
+    if (G.state.scene !== 'world' || !G.S || G.dlg || !G.cam || !G.islandSeaPic || !G.ISLAND_SET) return;
+    const pic = G.islandSeaPic(), at = G.islandPlace(), K = G.ISLAND_SET.k || 6, n = MINI.n, h = n >> 1, cx = Math.floor(at.x / K), cy = Math.floor(at.y / K), x0 = MINI.x, y0 = MINI.y;
+    G.rect(x0 - 1, y0 - 1, n + 2, n + 2, C.IN); G.rect(x0, y0, n, n, C.SA);
+    const sx = Math.max(0, cx - h), sy = Math.max(0, cy - h), ex = Math.min(pic.width, cx + h + 1), ey = Math.min(pic.height, cy + h + 1);
+    if (ex > sx && ey > sy) G.ctx.drawImage(pic, sx, sy, ex - sx, ey - sy, x0 + (sx - (cx - h)), y0 + (sy - (cy - h)), ex - sx, ey - sy);
+    const S = crew.season, me = S && Array.isArray(S.cast) && S.cast.find(c => c.name === meName()), tr = me && S.tribes && S.tribes[me.tribe], camp = tr && G.islandBeach && G.islandBeach(tr.camp);
+    if (camp) { const dx = Math.max(-h, Math.min(h, Math.floor(camp.x / K) - cx)), dy = Math.max(-h, Math.min(h, Math.floor(camp.y / K) - cy)); G.rect(x0 + h + dx - 1, y0 + h + dy - 1, 3, 3, C.IN); G.rect(x0 + h + dx, y0 + h + dy, 1, 1, tr.color); G.rect(x0 + h + dx - 1, y0 + h + dy, 3, 1, tr.color); G.rect(x0 + h + dx, y0 + h + dy - 1, 1, 3, tr.color); }
+    const on = (G.tick >> 4) & 1; G.rect(x0 + h - 1, y0 + h - 1, 3, 3, on ? C.IN : C.CR); G.rect(x0 + h, y0 + h, 1, 1, on ? C.CR : C.RB);
+  });
+  /* A TURNED ROCK LOOKS TURNED (Tom, 2026-12-06: "When a rock is turned over, it needs to turn over"). For the rest of the day a rock
+     that was turned lies on its back: the same two stones, but showing the dark damp underside with pale flecks, and the
+     dark patch of sand it came off beside it. It rights itself the next day, when it can be turned again. */
+  G.overlays.unshift(function drawTurned() {
+    if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map) return; const R = rocks(), day = today();
+    Object.keys(R).forEach(k => { if (R[k] !== day) return; const q = k.split(',').map(Number), r = ISLAND.rooms({ map: 'world', x: q[0], y: q[1] }).find(m => m[0] === G.mapId); if (!r) return;
+      const at = G.at(r[1], r[2]); if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return;
+      const disc = (cx, cy, rad, col) => { for (let y = -rad; y <= rad; y++) { const w = Math.floor(Math.sqrt(rad * rad - y * y)); G.rect(at.x + cx - w, at.y + cy + y, w * 2 + 1, 1, col); } };
+      /* drawn over the very stones of the tile (pale ones on sand, dark volcanic ones on bare ground), so nothing shows round them */
+      const dark = G.map.t[r[2]] && G.map.t[r[2]][r[1]] === 'rk', big = dark ? [6, 7, 5] : [5, 6, 5], small = dark ? [12, 12, 3] : [11, 11, 4], under = dark ? C.BT : C.WN, fleck = dark ? C.CR : C.BT;
+      disc(big[0], big[1], big[2], C.IN); disc(big[0], big[1], big[2] - 1, under); G.rect(at.x + big[0] - 2, at.y + big[1] - 2, 5, 1, fleck); G.rect(at.x + big[0] - 1, at.y + big[1] + 1, 3, 1, fleck); G.rect(at.x + big[0] + 1, at.y + big[1] - 1, 1, 1, C.CR);   // the big stone on its back: the damp underside
+      disc(small[0], small[1], small[2], C.IN); disc(small[0], small[1], small[2] - 1, under); G.rect(at.x + small[0] - 1, at.y + small[1], 2, 1, fleck); });
+  });
   G.overlays.unshift(function drawSites() {
     if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || packView || tableView) return;
     crew.things.forEach(c => { if (c.kind !== 'site') return;

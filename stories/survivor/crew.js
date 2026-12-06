@@ -1902,18 +1902,22 @@
     ctx.fillStyle = mode === 'island' ? '#2866a8' : '#1d5c57'; ctx.fillRect(0, 0, W, H);
     drawIsland(s, X, Y);
     if (risk) { drawRisk(X, Y); return; }   // the board view while people travel: only them
-    const tile = (pic, map, x, y, a) => { const q = wpx(map, x, y); if (a != null) ctx.globalAlpha = a; ctx.drawImage(pic, X(q[0]), Y(q[1]), Math.ceil(T * s), Math.ceil(T * s)); ctx.globalAlpha = 1; };
+    /* EVERYTHING PLACED SHOWS AT EVERY ZOOM (Tom, 2026-12-06: "In the host view on the map, all items need to be visible, even when zoomed
+       out all the way with their icons"). A thing is never drawn smaller than SEE dots across: zoomed out past that, it keeps
+       that size, centred on its tile, so it can still be found and tapped. */
+    const SEE = 14, wide = Math.ceil(T * s);
+    const tile = (pic, map, x, y, a, keep) => { const q = wpx(map, x, y), z = keep ? Math.max(wide, SEE) : wide, o = (z - wide) / 2; if (a != null) ctx.globalAlpha = a; ctx.drawImage(pic, X(q[0]) - o, Y(q[1]) - o, z, z); ctx.globalAlpha = 1; };
     const ring = (map, x, y, color) => { const q = wpx(map, x, y); ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.strokeRect(X(q[0]) - 2, Y(q[1]) - 2, Math.ceil(T * s) + 4, Math.ceil(T * s) + 4); };
     /* sleeping mats */
-    if (layers.mats) matsList().forEach(m => tile(bigPic('mat'), m.map, m.x, m.y));
+    if (layers.mats) matsList().forEach(m => tile(bigPic('mat'), m.map, m.x, m.y, null, true));
     /* what the crew has placed */
-    crew.things.forEach(c => { if (c.kind !== 'spot' && inMode(c.map)) tile(bigPic((c.kind === 'rack' || isCamp(c.kind) || isBox(c.kind) || isBuilt(c.kind)) && G.ISLAND.lays ? G.ISLAND.lays(c) : c.kind), c.map, c.x, c.y); });
+    crew.things.forEach(c => { if (c.kind !== 'spot' && inMode(c.map)) tile(bigPic((c.kind === 'rack' || isCamp(c.kind) || isBox(c.kind) || isBuilt(c.kind)) && G.ISLAND.lays ? G.ISLAND.lays(c) : c.kind), c.map, c.x, c.y, null, true); });
     /* a backpack the player has set down */
     const you = person('YOU');
     if (you && you.seen && you.packAt && inMode(you.packAt.map) && (you.packAt.map === 'world' || maps[you.packAt.map])) { const q = wpx(you.packAt.map, you.packAt.x, you.packAt.y); ctx.drawImage(G.itemIcon('pack'), X(q[0] + 4), Y(q[1] + 5), Math.ceil(8 * s), Math.ceil(8 * s)); }
     /* what players have left lying about (a coconut that fell, a grub, a thing set down): the host sees it and can take it away */
     if (hostPuff) { hostPuff.t++; const q = wpx('world', hostPuff.x, hostPuff.y), k = hostPuff.t / 90; for (let i = 0; i < 5; i++) { ctx.globalAlpha = Math.max(0, 0.75 - k) * (1 - i * 0.12); ctx.fillStyle = i % 2 ? '#c2c3c7' : '#fff1e8'; ctx.beginPath(); ctx.arc(X(q[0] + 8 + Math.sin(hostPuff.t / 9 + i * 2) * (3 + i)), Y(q[1] - 2 - k * 26 - i * 4), Math.max(2, (3 + i * 1.2 + k * 5) * s), 0, 6.3); ctx.fill(); } ctx.globalAlpha = 1; if (hostPuff.t > 90) hostPuff = null; }   // the snuff's smoke
-    groundList().forEach(g => { const q = wpx('world', g.x, g.y), ic = G.itemIcon(g.item); if (ic) ctx.drawImage(ic, X(q[0] + 4), Y(q[1] + 5), Math.max(4, Math.ceil(8 * s)), Math.max(4, Math.ceil(8 * s))); });
+    groundList().forEach(g => { const q = wpx('world', g.x, g.y), ic = G.itemIcon(g.item), z = Math.max(11, Math.ceil(8 * s)), o = (z - Math.ceil(8 * s)) / 2; if (ic) ctx.drawImage(ic, X(q[0] + 4) - o, Y(q[1] + 5) - o, z, z); });   // never smaller than 11 dots: found at any zoom
     if (layers.mats) packsList().forEach(m => tile(bigPic('pack'), m.map, m.x, m.y));
     if (sel && sel.ground) ring('world', sel.ground[0], sel.ground[1], '#0a66d8');
     /* hidden things: a badge only the crew sees */
