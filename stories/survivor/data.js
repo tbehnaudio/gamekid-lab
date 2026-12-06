@@ -307,7 +307,11 @@
      c.slots is [[item, n], ...]. A container never goes inside a container, and so not into a backpack.
      NEEDS A CONTAINER (Tom: loose rice on the ground "disappears ... it needs a container"): a switch on the item, not a rice
      rule. Such a thing can sit in a container, a backpack or the pot. Set down on the ground, it is gone. */
-  const BOXES = { sack: { name: 'SACK', cap: [1, 18], one: true }, crate: { name: 'CRATE', cap: [4, 1] }, basket_s: { name: 'SMALL BASKET', cap: [3, 2] }, basket_l: { name: 'BIG BASKET', cap: [3, 3] } };
+  const BOXES = { sack: { name: 'SACK', cap: [1, 18], one: true, food: true }, crate: { name: 'CRATE', cap: [4, 1] }, basket_s: { name: 'SMALL BASKET', cap: [3, 2], food: true }, basket_l: { name: 'BIG BASKET', cap: [3, 3], food: true } };
+  /* FOOD ONLY (Tom, 2026-12-06, by voice: "I want sacks to be food only"; of baskets, 2026-12-03: "a basket will be for food storage"). A sack
+     emptied of its rice would have held 18 bamboo, 18 firewood or 18 fishing spears. Now a sack and a basket take food, raw, open or
+     cooked, and nothing else; gear goes in a crate or on a table. What is already in one stays until it is taken out. */
+  const isFood = id => !!FOOD[String(id).replace(/_[co]$/, '')];
   const NEEDS_BOX = { rice: 1, rice_c: 1 };
   G.SURVIVOR_BOXES = BOXES; G.SURVIVOR_NEEDS_BOX = NEEDS_BOX;
   const boxKind = id => { const k = String(id || '').replace(/_e$/, ''); return BOXES[k] ? k : null; };
@@ -320,6 +324,7 @@
   const boxCount = c => boxSlots(c).reduce((a, q) => a + q[1], 0);
   function boxRoom(c, id) {                                       // how many more of this thing it will take
     const cap = boxCap(c), sl = boxSlots(c), mine = sl.filter(q => q[0] === id), free = cap[0] - sl.length;
+    if (BOXES[c.kind].food && !isFood(id)) return 0;
     if (BOXES[c.kind].one && sl.length && !mine.length) return 0;  // a sack of one thing takes only that thing
     return Math.max(0, mine.reduce((a, q) => a + Math.max(0, cap[1] - q[1]), 0) + Math.max(0, free) * cap[1]);
   }
