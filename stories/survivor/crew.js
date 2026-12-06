@@ -109,6 +109,7 @@
   const SEA = window.SURVIVOR_SEASON || null;                  // setting up a season: rules, tribes, cast (season.js)
   if (SEA && !crew.season) crew.season = SEA.fresh();
   if (SEA && crew.season && !crew.season.begun && crew.season.v !== 2) crew.season = SEA.fresh();   // a season not yet begun, set up before 5 December (sample names, old tribes and camps): start it from the plain defaults
+  if (SEA && crew.season && !crew.season.begun) crew.season.tribes.forEach((t, k) => { if (crew.season.tribes.slice(0, k).some(q => q.camp === t.camp)) { const free = SEA.CAMPS.find(c => !crew.season.tribes.some(q => q.camp === c[0])); if (free) t.camp = free[0]; } });   // a season not yet begun with two tribes on one camp: the later one moves to a free camp
   const solid = t => (G.FOOT_SOLID || G.SOLID).has(t);          // what blocks someone on foot (the game's own list is turned inside out while the player is in the boat)
   const chan = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('survivor-island') : null;
   function save() {
@@ -1983,7 +1984,7 @@
         let x0 = 1e9, y0 = 1e9, x1 = -1e9; ctx.beginPath();
         b.line.forEach((q, i) => { const x = X(q[0] * T), y = Y(q[1] * T); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
         ctx.closePath(); if (x1 - x0 > 14) ctx.stroke();                 // far out a small area is only a red knot: leave it off until it can be read
-        if (x1 - x0 > 56 && x1 > 0 && x0 < W && !showLabels) { ctx.globalAlpha = Math.min(1, (x1 - x0 - 56) / 28);   /* with Labels on, the names are the labels: the bounds are only their red lines */ const name = b.name.replace(/^[A-Z]+: /, ''), w = ctx.measureText(name).width + 8; ctx.fillStyle = '#e02020'; ctx.fillRect((x0 + x1) / 2 - w / 2, y0 - 8, w, 15); ctx.fillStyle = '#fff'; ctx.fillText(name, (x0 + x1) / 2, y0); ctx.globalAlpha = 1; }   // an area's name fades in as the area grows, not pops
+        if (false && x1 - x0 > 56 && x1 > 0 && x0 < W && !showLabels) {   /* THE BOUNDS ARE LINES ONLY (Tom, 2026-12-06: "The boundaries have labels too. Red ones. Not sure they are even needed. Plus google map style labels"): their red names are off; Labels is the one set of names */ ctx.globalAlpha = Math.min(1, (x1 - x0 - 56) / 28);   /* with Labels on, the names are the labels: the bounds are only their red lines */ const name = b.name.replace(/^[A-Z]+: /, ''), w = ctx.measureText(name).width + 8; ctx.fillStyle = '#e02020'; ctx.fillRect((x0 + x1) / 2 - w / 2, y0 - 8, w, 15); ctx.fillStyle = '#fff'; ctx.fillText(name, (x0 + x1) / 2, y0); ctx.globalAlpha = 1; }   // an area's name fades in as the area grows, not pops
       });
     }
     drawBoats(X, Y);
@@ -3023,7 +3024,7 @@
       const box = make('div', 'card tribebox'); box.setAttribute('data-tribebox', ti);
       const head = make('div', 'row thd'); head.appendChild(dot(tr.color));
       head.appendChild(typed(tr.name, 'Tribe name', v => { tr.name = v.toUpperCase().slice(0, 10); renamed(); }, 'tname'));
-      if (!S.begun) { const cs = make('select', 'camp'); SEA.CAMPS.forEach(c => { const o = make('option'); o.value = c[0]; o.textContent = c[1]; cs.appendChild(o); }); cs.value = tr.camp; cs.addEventListener('change', () => { tr.camp = cs.value; quiet(); }); head.appendChild(cs); }
+      if (!S.begun) { const cs = make('select', 'camp'); SEA.CAMPS.forEach(c => { const o = make('option'); o.value = c[0]; o.textContent = c[1]; cs.appendChild(o); }); cs.value = tr.camp; cs.addEventListener('change', () => { const was = tr.camp, other = S.tribes.find(t2 => t2 !== tr && t2.camp === cs.value); tr.camp = cs.value; if (other) other.camp = was; quiet(); renderPanel(); }); head.appendChild(cs); }   // NO TWO TRIBES ON ONE CAMP (Tom, 2026-12-06: "Two were set to the same and I didn't like that"): pick a camp another tribe has and the two trade
       else head.appendChild(make('span', 'grow soft', esc((SEA.CAMPS.find(c => c[0] === tr.camp) || [0, ''])[1])));
       box.appendChild(head);
       const list = make('div', 'plist');
