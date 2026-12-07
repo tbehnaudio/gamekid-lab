@@ -372,7 +372,7 @@
      HOW A THING IS BUILT (Claude's design: Tom set the costs, not the steps). Hold bamboo, face clear ground, press A: pick what to
      build. A SITE is marked out there and takes the bamboo you carry. A backpack holds 6 bamboo, so a table takes more than
      one trip, or more than one player: anyone can press A on a site to add theirs. When it has its bamboo, it is built. */
-  const BUILDS = { woodrack: { name: 'FIREWOOD RACK', needs: { bamboo: 2 }, holds: 16 }, table: { name: 'TABLE', needs: { bamboo: 24 }, spots: 12 } };   // the table: "Two benches worth" (Tom, 2026-12-06): a bench is 12 bamboo, so 24
+  const BUILDS = { ttorch: { name: 'TRAIL TORCH', needs: { bamboo: 1, frond: 1 }, lays: 'ttorch' }, woodrack: { name: 'FIREWOOD RACK', needs: { bamboo: 2 }, holds: 16 }, table: { name: 'TABLE', needs: { bamboo: 24 }, spots: 12 } };   // the table: "Two benches worth" (Tom, 2026-12-06): a bench is 12 bamboo, so 24
   G.SURVIVOR_BUILDS = BUILDS;
   /* PLACING A THING: THE MARKER (Tom, 2026-12-05: "we need some kind of system for placing"; "Using the d pad to move a hollow
      outline faded? A to place? Backpack to go back? Or like B to let it go?"; "The hollow outline on the ground should be like
@@ -398,6 +398,9 @@
     const f = F(), n = needOf(c), g = Object.assign({}, gotOf(c)); let gave = 0;
     siteWants(c).forEach(k => { let m = Math.min(n[k] - (g[k] || 0), carried(k)); if (m <= 0) return; g[k] = (g[k] || 0) + m; gave += m; if (f.hand === k) { f.hand = null; m--; } f[k] = (f[k] || 0) - m; });
     c.need = n; c.got = g; const B = BUILDS[c.makes]; liftAt(c);
+    if (!siteWants(c).length && B.lays) {                       // a thing that is carried once built (the trail torch): it stands there, anyone's to pick up
+      crew.things = crew.things.filter(q => q !== c); const rec = { map: c.map, x: c.x, y: c.y, item: B.lays }; groundAdd(rec); layAt(rec, B.lays);
+      G.audio.sfx('win'); G.toast(B.name + ' BUILT'); crewSave(); lastSent = ''; G.autosave(); return; }
     if (!siteWants(c).length) { c.kind = c.makes; delete c.makes; delete c.need; delete c.got; if (c.kind === 'woodrack') c.wood = 0; if (c.kind === 'table') c.spots = []; G.audio.sfx('win'); G.toast(B.name + ' BUILT'); }
     else G.audio.sfx(gave ? 'bump' : 'move');
     layAt(c, thingTile(c)); crewSave(); lastSent = ''; G.autosave();
@@ -736,7 +739,7 @@
     fish: 'FISH', snail: 'SNAIL', cassava: 'CASSAVA', chicken: 'CHICKEN', egg: 'EGG', blanket: 'BLANKET', pillow: 'PILLOW', tarp: 'TARP',
     machete: 'MACHETE', sword: 'SWORD', pot: 'POT', flint: 'FLINT', fishgear: 'FISHING SPEAR',
     fish_c: 'COOKED FISH', snail_c: 'COOKED SNAIL', cassava_c: 'COOKED CASSAVA', egg_c: 'COOKED EGG', chicken_c: 'COOKED CHICKEN', coconut_o: 'OPEN COCONUT',
-    torch: 'TORCH', torch_l: 'LIT TORCH', rice: 'RICE', rice_c: 'COOKED RICE', frond: 'FROND', flintrock: 'FLINT ROCK' };
+    torch: 'TORCH', torch_l: 'LIT TORCH', ttorch: 'TRAIL TORCH', ttorch_l: 'LIT TRAIL TORCH', rice: 'RICE', rice_c: 'COOKED RICE', frond: 'FROND', flintrock: 'FLINT ROCK' };
   /* the host's catalogue (Tom, 2026-12-02): what the backpack calls a pile of each. They are carried and counted; what they DO (eating, tools) is not built. */
   const PILE = [['canteen', 'Canteen, empty'], ['canteen_f', 'Canteen, full'], ['rice', 'Rice'], ['rice_c', 'Cooked rice'], ['coconut', 'Coconuts'], ['coconut_o', 'Open coconuts'], ['fish_c', 'Cooked fish'], ['grub_c', 'Cooked grubs'], ['snail_c', 'Cooked snails'], ['cassava_c', 'Cooked cassava'], ['egg_c', 'Cooked eggs'], ['chicken_c', 'Cooked chicken'], ['fish', 'Fish'], ['grub', 'Grubs'], ['snail', 'Snails'], ['cassava', 'Cassava'], ['chicken', 'Chicken'], ['egg', 'Eggs'], ['torch', 'Torches'], ['blanket', 'Blankets'], ['pillow', 'Pillows'], ['tarp', 'Tarps'],
     ['machete', 'Machete'], ['sword', 'Sword'], ['pot', 'Pot'], ['flint', 'Flint'], ['flintrock', 'Flint rock'], ['fishgear', 'Fishing spear'], ['bamboo', 'Bamboo'], ['frond', 'Fronds'], ['wood', 'Firewood']];
@@ -1686,8 +1689,18 @@
      Your backpack's view (MENU) can TAKE OUT a thing into your hands. The first time you hold each kind of thing, one line
      tells you what it is for. Things set down stay where you put them, for you (on the shared server: later). */
   const NOT_HELD = ['idol', 'note', 'advantage', 'canteen', 'canteen_f'];   // the canteen is its owner's: it lives in the backpack and is never set down (Tom, 2026-12-04)               // these go straight into the pack, kept secret
+  /* THE TRAIL TORCH (Tom, 2026-12-06 and 12-07, by voice). One bamboo and one frond, from the Build list. Built, it stands where it
+     was built, unlit ("Starts unlit. You'd have to light it from another lit torch or light it from a campfire that's already
+     lit"; "you would not be able to light a torch with a flint rock or a flint"). "You can plant a torch and then you can grab it
+     and walk with it lit"; "picked up and moved and used but they just can't be destroyed"; "anyone can pick it up. That's the
+     survivor way." Hands only: it never goes in a backpack. It never burns out (a storm will put it out, when storms come).
+     Lit, planted or in your own hand, it lights the map a screen wide ("holding a torch while lit keeps the map lit around you").
+     HOW: it is a thing like any other you hold: A in front of one picks it up, {A2} plants it in front of you. Holding one, A at a
+     burning fire lights it, and A at another torch passes the flame whichever way it can go. */
+  const TRAIL = { ttorch: 1, ttorch_l: 1 };
   const holdable = id => !!WORD[id] && NOT_HELD.indexOf(id) < 0;
   const HAND_HINT = {
+    ttorch: 'A trail torch. A burning fire lights it.', ttorch_l: 'Lit. {A2} plants it.',
     coconut: 'Shut tight. Face a rock and press {A} to crack it.', coconut_o: 'Open. Press {A} to drink and eat it.',
     fish: 'Cook it at the fire for a fuller belly.', grub: 'Cook it at the fire, or press {A} to eat it raw.', snail: 'Cook it at the fire.',
     cassava: 'It has to be cooked. Take it to the fire.', chicken: 'It has to be cooked. Take it to the fire.', egg: 'Cook it at the fire.',
@@ -1711,6 +1724,7 @@
     const f = F(), id0 = f.hand; if (!id0) return true;
     if (BOXES[id0]) { if (!quiet) G.toast('A ' + BOXES[id0].name + ' DOES NOT FIT IN A BACKPACK'); return false; }   // a container never goes in a container
     if (f.packAt) { if (!quiet) G.toast('NO BACKPACK ON YOU. {A2} DROPS IT.'); return false; }
+    if (TRAIL[id0]) { if (!quiet) G.toast('A TRAIL TORCH IS CARRIED BY HAND'); return false; }   // hands only (Tom, 2026-12-07: "Trail torches, I want hands only")
     /* A LIT TORCH GOES OUT IN THE PACK (Tom, 2026-12-03: "if you put a lit torch in the backpack, it just goes out") */
     if (id0 === 'torch_l') { f.torch = (f.torch || 0) + 1; f.hand = null; G.audio.sfx('select'); G.toast('YOUR TORCH GOES OUT. INTO YOUR BACKPACK'); G.autosave(); return true; }
     const id = id0;
@@ -1797,6 +1811,11 @@
     const f = F(), q = front(), l = lyingAt(G.mapId, q.x, q.y);
     if (!l || !WORD[l.item]) return false;
     if (!holdable(l.item)) { const o = G.OBJECTS[G.mapId + ':' + q.x + ',' + q.y]; if (o) G.runScript(o); return true; }   // an idol, a note: into the pack, as before
+    if (TRAIL[l.item] && TRAIL[f.hand] && l.item !== f.hand) {   // one of the two is burning: flame passes from torch to torch
+      const here0 = ISLAND.where(G.mapId, q.x, q.y);
+      if (f.hand === 'ttorch_l') { const g = ground().find(o => same(o, here0)); if (g) { liftAt(here0); g.item = 'ttorch_l'; layAt(g, 'ttorch_l'); crewSave(); } }
+      else f.hand = 'ttorch_l';
+      G.audio.sfx('select'); G.flash && G.flash(2); G.toast('LIT'); lastSent = ''; G.autosave(); return true; }
     if (f.hand && !stow(true)) { G.toast('HANDS FULL. {A2} DROPS IT.'); return true; }
     const here = ISLAND.where(G.mapId, q.x, q.y);
     if (notYourTorch(here, l.item)) return true;
@@ -1815,6 +1834,11 @@
     if (BLADE[id]) return async () => { swingAt = G.tick; swingDir = G.player.dir; G.audio.sfx('move'); const q = front(), o = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y) && G.objectAt ? G.objectAt(q.x, q.y) : null; if (o) await o(); };
     const q = front(), lvl = eatLevel(id);
     if (id === 'coconut' && rockAhead(q)) return () => work(q.x, q.y, 6, 'CRACK', async () => { f.hand = 'coconut_o'; G.audio.sfx('win'); G.toast(HAND_HINT.coconut_o); G.autosave(); });
+    if (TRAIL[id] && fireAhead(q)) {                            // a trail torch at the camp fire: a burning fire lights it. No flint lights a torch (Tom, 2026-12-07)
+      const w = ISLAND.where(G.mapId, q.x, q.y), pit = (crew.things || []).find(c => c.kind === 'firepit' && same(c, w)), lit = !!pit && lvlAt(pit, Date.now()) > 0;
+      if (id === 'ttorch' && lit) return async () => { f.hand = 'ttorch_l'; G.audio.sfx('select'); G.flash && G.flash(2); G.toast('LIT'); lastSent = ''; G.autosave(); };
+      if (id === 'ttorch') return async () => { G.audio.sfx('bump'); G.toast('THE FIRE IS COLD'); };
+      return async () => { await fireUse(q.x, q.y); }; }
     if (fireAhead(q)) return async () => { stow(true); await fireUse(q.x, q.y); };          // the fire's own choices: feed it, cook
     const P = G.player, solid = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y);
     if (lvl != null && !solid) return async () => {
@@ -1983,7 +2007,7 @@
        "instead of automatically revealing where you've been it will only show where your torch was"; "one screen per torch". A fire
        shows the ground a screen wide round it (LIGHT.r tiles from it); the rest of the sheet is blank paper.
        "The campfire will be also a beacon to reveal." "A cold campfire also goes dark on the map, similar to torches."
-       Still to come with the trail torch: a lit trail torch planted, and one held lit in your hand ("keeps the map lit around you").
+       A lit trail torch does the same, planted or held lit in your own hand ("keeps the map lit around you").
        You are "a small red dot that doesn't blink". "a nice, cute little white border on it", "and a crease line", "a bit of a zigzag
        pattern to show it's an accordion". No sliding ("sliding the map might come later, depending on if the view looks a little
        rough"). A or B puts it away. */
@@ -1992,6 +2016,8 @@
   function mapLights() {                                          // every fire that lights the map now: [x, y] on the world
     const out = [], now = Date.now();
     (crew.things || []).forEach(c => { if (c.map !== 'world') return; if (c.kind === 'firepit' && lvlAt(c, now) > 0) out.push([c.x, c.y, 'fire']); });
+    ground().forEach(g => { if (g.map === 'world' && g.item === 'ttorch_l') out.push([g.x, g.y, 'torch']); });      // a lit trail torch, planted
+    if (F().hand === 'ttorch_l' && G.islandPlace) { const at = G.islandPlace(); if (at.out) out.push([at.x, at.y, 'hand']); }   // and the one burning in your own hand
     return out;
   }
   const mapLit = (L, x, y) => L.some(q => (q[0] - x) * (q[0] - x) + (q[1] - y) * (q[1] - y) <= (LIGHT.r + 0.5) * (LIGHT.r + 0.5));
@@ -2011,7 +2037,7 @@
     G.ctx.imageSmoothingEnabled = false;
     if (at.out) for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const wx = x0 + c, wy = y0 + r; if (!mapLit(L, wx, wy)) continue;
       const pic = G.tiles && G.tiles[G.islandGround(wx, wy)]; if (pic) G.ctx.drawImage(pic, 0, 0, 16, 16, W.x + c * T, W.y + r * T, T, T); else G.rect(W.x + c * T, W.y + r * T, T, T, C.MT); }
-    L.forEach(q => { const c = q[0] - x0, r = q[1] - y0; if (c < 0 || r < 0 || c >= cols || r >= rows) return; const x = W.x + c * T, y = W.y + r * T;   // the fire itself: a flame
+    L.forEach(q => { if (q[2] === 'hand') return; const c = q[0] - x0, r = q[1] - y0; if (c < 0 || r < 0 || c >= cols || r >= rows) return; const x = W.x + c * T, y = W.y + r * T;   // the fire itself: a flame (a torch in your own hand is where the red dot is)
       G.rect(x + 2, y + 3, 4, 4, C.IN); G.rect(x + 3, y + 1, 2, 2, C.IN); G.rect(x + 3, y + 4, 2, 2, C.AM); G.rect(x + 3, y + 2, 2, 2, C.RB); G.rect(x + 3, y + 5, 2, 1, C.BT); });
     for (let x = W.x + W.fold, n = 0; x < W.x + W.w; x += W.fold, n++) for (let y = W.y; y < W.y + W.h; y += 3) G.rect(x, y, 1, 1, n % 2 ? C.CR : C.PW);   // the creases: dotted, so the map under them stays clear
     const dx = W.x + (cols >> 1) * T + 3, dy = W.y + (rows >> 1) * T + 3;                                       // you: a small red dot, steady, in the middle
