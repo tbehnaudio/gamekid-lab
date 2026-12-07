@@ -285,7 +285,7 @@
     if (c.kind === 'woodrack') return 'woodrack' + (c.wood >= 11 ? '_3' : c.wood >= 5 ? '_2' : c.wood > 0 ? '_1' : '');
     if (c.kind === 'table') return 'table';
     if (c.kind === 'torchstand') { const n = Math.min(BUILDS.torchstand.holds, (c.torches || []).length), id = 'torchstand' + (n ? '_' + n : '');
-      if (n && !G.ISLAND_ART[id]) G.ISLAND_ART[id] = p => { G.ISLAND_ART.torchstand(p); for (let i = 0; i < n; i++) { const x = 2 + i * 2 + (i > 2 ? 1 : 0); p.rect(x, 1, 1, 8, C.IN); p.rect(x, 3, 1, 5, C.BT); p.px(x, 5, C.WN); } };   // a cold torch standing in it for each one left there
+      if (n && !G.ISLAND_ART[id]) G.ISLAND_ART[id] = p => { G.ISLAND_ART.torchstand(p); for (let i = 0; i < n; i++) { const x = 2 + i * 2 + (i > 2 ? 1 : 0); p.rect(x, 2, 1, 7, C.IN); p.rect(x, 1, 1, 2, C.AM); } };   // a cold torch standing in it for each one left there
       return id; }
     if (BOXES[c.kind]) return c.held ? null : c.kind + (!boxCount(c) && G.ISLAND_ART[c.kind + '_e'] ? '_e' : '');   // a container: slumped or open when it is empty
     if (c.kind !== 'rack') return KIND[c.kind] ? c.kind : null;
@@ -350,11 +350,16 @@
      no slot free it makes one more, which is gone again when the backpack is back to nine. */
   const PACK = { slots: 9 };
   const packRoom = () => Math.max(0, PACK.slots - packSlots().length);
+  /* WHAT YOU EARN NEEDS A FREE SQUARE OR A FREE HAND (Tom, 2026-12-07, of food from the pot and a fish on the spear going in past
+     nine: "that breaks the rule about the tenth square being only for a gift from the host"). With both full: "Nothing happens."
+     No words. true: it went in (a square first, then the hands). */
+  const gain = id => { const f = F(); if (!f.packAt && packRoom() > 0) { f[id] = (f[id] || 0) + 1; return true; } if (!f.hand && holdable(id)) { f.hand = id; return true; } return false; };
+  G.survivorGain = id => gain(id);                             // (tests)
   /* A PLAYER CAN CARRY A CONTAINER (Tom, 2026-12-04, the shulker box: "the contents stay inside when the container is picked
      up and carried"; it does not fit in a backpack). Lifted, it leaves the ground and rides in the hands: the same thing in the
      crew's list, marked held, with what is in it untouched. A2 sets it down in front, as with anything held. */
   function boxLift(c) {
-    const f = F(); if (f.hand && !stow(true)) { G.toast('HANDS FULL. {A2} DROPS IT.'); return; }
+    const f = F(); if (f.hand && !stow(true)) return;   // full hands that cannot be emptied: nothing happens, no words (Tom, 2026-12-07)
     liftAt(c); c.was = { map: c.map, x: c.x, y: c.y }; c.map = 'held'; c.held = meName();
     f.hand = c.kind; f.boxId = c.id; lifting = { t0: G.tick }; G.audio.sfx('select'); crewSave(); lastSent = ''; G.autosave();
   }
@@ -477,7 +482,7 @@
     const done = () => { liftAt(c); layAt(c, thingTile(c)); crewSave(); lastSent = ''; G.autosave(); };
     if (/^torch/.test(f.hand || '')) { if (T.length >= cap) return say('The torch stand is full.'); f.hand = null; T.push(me); G.audio.sfx('move'); G.toast('TORCH IN THE STAND ' + T.length + ' OF ' + cap); return done(); }
     if (TRAIL[f.hand]) return say('The stand is for tribal torches.');
-    if (mine >= 0) { if (f.hand && !stow(true)) { G.toast('HANDS FULL. {A2} DROPS IT.'); return; } T.splice(mine, 1); f.hand = 'torch'; G.audio.sfx('select'); G.toast('YOUR TORCH'); return done(); }
+    if (mine >= 0) { if (f.hand && !stow(true)) return; T.splice(mine, 1); f.hand = 'torch'; G.audio.sfx('select'); G.toast('YOUR TORCH'); return done(); }
     return say('A torch stand. ' + T.length + ' of ' + cap + '.');
   }
   async function tableUse(x, y) {
@@ -1253,7 +1258,7 @@
     }
     if (pickd === 'TAKE THE POT') {
       const r = c.pot.rack && rackOf(c.pot.rack);
-      if (r) { r.held = meName(); r.since = now; } else f.pot = (f.pot || 0) + 1;
+      if (r) { if (packRoom() < 1) return done(); r.held = meName(); r.since = now; } else if (!gain('pot')) return done();   // no free square, no free hand: nothing happens
       c.pot = null; G.audio.sfx('select'); G.toast('YOU TAKE THE POT'); return done();
     }
     if (pickd === 'PUT FOOD IN') {
@@ -1272,11 +1277,13 @@
     if (pickd === 'STOP COOKING') { c.batch = null; G.audio.sfx('move'); G.toast('POT OFF THE FLAME'); await say('The clock starts over. Put more in if you like, then start it again.'); return done(); }
     if (pickd === 'EMPTY THE POT') {
       if (f.packAt) return say('Your backpack is not with you. It stays in the pot.');
-      c.food.forEach(q => { f[q.id] = (f[q.id] || 0) + 1; }); c.food = []; G.audio.sfx('select'); G.toast('YOU TAKE IT BACK OUT, RAW'); return done();
+      let n = 0; while (c.food.length && gain(c.food[0].id)) { c.food.shift(); n++; } if (!n) return done();   // what does not fit stays in the pot
+      G.audio.sfx('select'); G.toast('YOU TAKE IT BACK OUT, RAW'); return done();
     }
     if (pickd === 'TAKE FOOD OUT') {
       if (f.packAt) return say('Your backpack is not with you. The food stays in the pot.');
-      const n = c.food.length, one = c.food[0]; c.food.forEach(q => { f[q.id + '_c'] = (f[q.id + '_c'] || 0) + 1; }); c.food = []; c.batch = null;
+      const one = c.food[0]; let n = 0; while (c.food.length && gain(c.food[0].id + '_c')) { c.food.shift(); n++; } if (!n) return done();   // what does not fit stays in the pot, cooked
+      if (!c.food.length) c.batch = null;
       G.audio.sfx('select'); G.toast(n === 1 ? WORD[one.id + '_c'] + ' +1' : 'COOKED FOOD +' + n); return done();
     }
   }
@@ -1437,7 +1444,7 @@
       return work(x, y, 3, 'HEAVE', async () => {
         rocks()[k] = today(); Object.keys(rocks()).forEach(q => { if (rocks()[q] !== today()) delete rocks()[q]; }); crewSave();
         if (!grubUnder(x, y)) return say('You turn it over. Damp sand, and nothing else.');
-        if (!await drop('grub', x, y)) { f.grub = (f.grub || 0) + 1; G.toast('GRUB +1'); return; }
+        if (!await drop('grub', x, y)) { if (gain('grub')) G.toast('GRUB +1'); return; }
         await say('A grub! Fat and white. It wriggles out onto the sand.');
       });
     }
@@ -1595,7 +1602,7 @@
       G.rect(sx + n[0] - 1, sy + n[1] - 2 - ((k + x) % 2), 3, 3, C.RB); G.rect(sx + n[0], sy + n[1] - 3 - ((k + y) % 2), 1, 3, C.AM); G.rect(sx + n[0], sy + n[1] - 1, 1, 1, C.BT); };
     for (let y = my - 6; y <= my + 6; y++) for (let x = mx - 6; x <= mx + 6; x++) { const q = ts().at(x, y); if (q && q[1] === 't') flame(x, y, [8, 1]); else if (q === 'Qo') flame(x, y, [8, 4]); }
     const HOLD = { left: [14, 3], right: [0, 3], up: [7, 6], down: [7, -8] };   // the top of a torch standing in the socket behind the stump
-    const shaft = (x, y, n) => { const a = G.at(x - w.x0, y - w.y0); if (a.x < -16 || a.x > 160 || a.y < -24 || a.y > 144) return; G.rect(a.x + n[0] - 1, a.y + n[1], 4, 10, C.IN); G.rect(a.x + n[0], a.y + n[1], 1, 10, C.BT); G.rect(a.x + n[0] + 1, a.y + n[1], 1, 10, C.AM); G.rect(a.x + n[0], a.y + n[1] + 3, 2, 1, C.WN); G.rect(a.x + n[0], a.y + n[1] + 7, 2, 1, C.WN); };   // yellow bamboo, like the torch in the hand (2026-12-07)
+    const shaft = (x, y, n) => { const a = G.at(x - w.x0, y - w.y0); if (a.x < -16 || a.x > 160 || a.y < -24 || a.y > 144) return; G.rect(a.x + n[0], a.y + n[1], 2, 10, C.IN); G.rect(a.x + n[0], a.y + n[1] + 2, 1, 1, C.WN); G.rect(a.x + n[0], a.y + n[1] + 6, 1, 1, C.WN); };   // slim and dark, like the torch in the hand
     if (puff && ++puff.t < 70) { const a = G.at(puff.x - w.x0, puff.y - w.y0), k2 = puff.t; for (let i = 0; i < 4; i++) { const r = 2 + Math.floor((k2 + i * 9) / 14), yy = a.y + 4 - Math.floor((k2 + i * 9) / 3), xx = a.x + 8 + Math.round(Math.sin((k2 + i * 20) / 9) * 3); if (yy > a.y - 22) G.rect(xx - r, yy - r, r * 2, r * 2, i % 2 ? C.LV : C.CR); } }   // the smoke of a snuffed torch
     else if (puff) puff = null;
     ts().seats.forEach(s => {
@@ -1672,7 +1679,7 @@
       if (q.spear && ++q.spear.t >= FISH.beat) {                 // the spear lands
         const s = q.fish, hit = s && !s.fled && Math.abs(s.x - q.spear.x) <= FISH.reach[0] && Math.abs(s.y - q.spear.y) <= FISH.reach[1];
         q.splash = { x: q.spear.x, y: q.spear.y, t: 14 }; q.spear = null;
-        if (hit) { q.got = true; q.fish = null; f.fishNext = nextFish(); f.fish = (f.fish || 0) + 1; G.audio.sfx('win'); G.unlock('fish'); q.over = { t: 70, text: 'A FISH!' }; }
+        if (hit && gain('fish')) { q.got = true; q.fish = null; f.fishNext = nextFish(); G.audio.sfx('win'); G.unlock('fish'); q.over = { t: 70, text: 'A FISH!' }; }
         else { G.audio.sfx('bump'); if (s) s.fled = true; if (q.left <= 0) q.over = { t: 70, text: 'NO THROWS LEFT' }; }
       }
     }
@@ -1886,7 +1893,9 @@
        carried by hand like a torch) it is A STRAIGHT SWAP: it is set down on the spot the new thing came from. No words for it
        ("No short message." "The icons will speak for themselves too."). A container in the hands is too big to swap. */
     const held = f.hand; let swap = null;
-    if (held && !stow(true)) { if (BOXES[held] || NEEDS_BOX[held]) { G.toast('HANDS FULL. {A2} DROPS IT.'); return true; } swap = held; f.hand = null; }
+    if (held && !stow(true)) { if (NEEDS_BOX[held]) return true;   // it would spill: nothing happens
+      if (BOXES[held]) { liftAt(here); groundTake(here); boxDown(q); toHand(l.item); return true; }   // A CONTAINER SWAPS TOO (Tom, 2026-12-07: "Let's follow the same rule. Let's do the swap"; "I don't want the messages for sure")
+      swap = held; f.hand = null; }
     liftAt(here); groundTake(here);
     if (swap) { const rec = Object.assign(ISLAND.where(G.mapId, q.x, q.y), { item: swap }); groundAdd(rec); layAt(rec, swap); }
     toHand(l.item); return true;
