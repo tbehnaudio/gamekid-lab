@@ -1285,7 +1285,7 @@
      doesn't die": a palm out of coconuts lives on and keeps its fronds (it was "dead for good" after its third). Coconuts do not
      grow back past the three ("Yes. Keep it that way"). Fronds are cut with the machete (3 December).
      A palm in the crew's list: [coconuts taken, when, fronds cut, when the next one started growing, 1 if it is dead]. */
-  const FROND = { each: 3, regrow: 24 };                          // fronds on a whole palm; hours for one to grow back
+  const FROND = { each: 3, regrow: 48 };                          // fronds on a whole palm; hours for one to grow back (Tom, 2026-12-07: "For now, yes. One palm every two days"; it was one a day)
   G.SURVIVOR_FROND = FROND;
   function palmNow(k, now) {                                     // the palm as it stands now, its fronds grown back as far as they have
     const q = (palms()[k] || [0, 0]).slice(); q[2] = q[2] || 0; q[3] = q[3] || 0; q[4] = q[4] || 0;
