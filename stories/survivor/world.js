@@ -141,15 +141,16 @@
      floor: EVEN.palms coconut palms, EVEN.rocks loose rocks, and at least EVEN.trees firewood trees and EVEN.bamboo bamboo.
      The extra ones stand on clear sand or grass near the camp, the same places on every device (picked by a fixed scramble
      of the tile's place), never right where the tribe stands, never side by side, never on the marooning's stage.
-     Palms and rocks decide food, so they are made equal; firewood and bamboo only need enough, so a camp with more keeps
-     it. THE NUMBERS ARE CLAUDE'S BEST GUESS, here to be turned. tools: /home/claude/tools/camp_balance.py measures them. */
-  const EVEN = { reach: 36, palms: 24, rocks: 24, trees: 40, bamboo: 24, clear: 9 };
+     Palms and rocks decide food, so they are made equal; firewood only needs enough, so a camp with more keeps it. Bamboo
+     is made equal since 2026-12-07 (five stands, below). THE NUMBERS ARE CLAUDE'S BEST GUESS, here to be turned. tools: /home/claude/tools/camp_balance.py measures them. */
+  const EVEN = { reach: 36, palms: 24, rocks: 24, trees: 40, bamboo: 5, clear: 9 };
   let EXTRA = null, evening = false;
   function evenCamps() {
     EXTRA = new Map(); if (!SET || !SET.boat) return; evening = true;
     try { SET.boat.filter(b => /CAMP/.test(b.name)).forEach(b => { const c = beachNear(b); if (!c) return; const R = EVEN.reach, n = { palms: 0, rocks: 0, trees: 0, bamboo: 0 }, sand = [], grass = [];
+      const canes = [];
       for (let y = c.y - R; y <= c.y + R; y++) for (let x = c.x - R; x <= c.x + R; x++) { const t = ground(x, y), k = x + y * 65536;
-        if (t === 'P' || t === 'Pg') n.palms++; else if (t === 'r' || t === 'rk') n.rocks++; else if (t === 't' || t === 'D') n.trees++; else if (t === 'm') n.bamboo++;
+        if (t === 'P' || t === 'Pg') n.palms++; else if (t === 'r' || t === 'rk') n.rocks++; else if (t === 't' || t === 'D') n.trees++; else if (t === 'm') { n.bamboo++; canes.push([hash(x, y, 73), x, y]); }
         else if ((t === 's' || t === 'g') && Math.max(Math.abs(x - c.x), Math.abs(y - c.y)) >= EVEN.clear && !MARK.has(k) && !onStage(x, y)) (t === 's' ? sand : grass).push([hash(x, y, 71), x, y]); }
       sand.sort((p, q) => p[0] - q[0]); grass.sort((p, q) => p[0] - q[0]);
       const lone = (x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (EXTRA.has((x + dx) + (y + dy) * 65536)) return false; return true; };
@@ -157,7 +158,11 @@
       let need = EVEN.palms - n.palms; if (need > 0) { need -= put(sand, 'P', need); if (need > 0) put(grass, 'Pg', need); }
       if (EVEN.rocks > n.rocks) put(sand, 'r', EVEN.rocks - n.rocks);
       if (EVEN.trees > n.trees) put(grass, 't', EVEN.trees - n.trees);
-      if (EVEN.bamboo > n.bamboo) put(grass, 'm', EVEN.bamboo - n.bamboo); }); } finally { evening = false; }
+      if (EVEN.bamboo > n.bamboo) put(grass, 'm', EVEN.bamboo - n.bamboo);
+      /* BAMBOO IS MADE EQUAL TOO (Tom, 2026-12-07: five stands near each camp). A camp with more than its five within reach keeps
+         five of them (the same five every time) and the rest stand as trees, so the wood still looks like a wood. Stands further
+         out than a tribe's reach are left as the land has them: bamboo for a tribe that walks for it. */
+      if (n.bamboo > EVEN.bamboo) { canes.sort((p, q) => p[0] - q[0]); canes.slice(EVEN.bamboo).forEach(q => EXTRA.set(q[1] + q[2] * 65536, 't')); } }); } finally { evening = false; }
   }
   function ground(gx, gy) {
     if (PIER.size && PIER.has(gx + gy * 65536)) return 'p';      // a pier stands over the water

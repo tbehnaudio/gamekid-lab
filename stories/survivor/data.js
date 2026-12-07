@@ -336,7 +336,13 @@
   }
   function boxTake(c, id, n) { let left = n; c.slots = boxSlots(c); for (let i = c.slots.length - 1; i >= 0 && left > 0; i--) { const q = c.slots[i]; if (q[0] !== id) continue; const k = Math.min(left, q[1]); q[1] -= k; left -= k; } c.slots = c.slots.filter(q => q[1] > 0); return n - left; }
   G.survivorBox = { room: boxRoom, put: boxPut, take: boxTake, count: boxCount, slots: boxSlots, cap: boxCap };   // the host's page fills and empties them by the same rules
-  const packRoom = id => id === 'wood' ? Math.max(0, FIRE.carry - (F().wood || 0)) : id === 'bamboo' ? Math.max(0, 6 - (F().bamboo || 0)) : 99;
+  /* HOW MANY OF A THING A BACKPACK HOLDS. Firewood and bamboo: six. FOOD TOO, six of each kind (Tom, 2026-12-07, by voice, told a
+     backpack held more coconuts than a sack of 18: "Match bamboo and firewood, six in the backpack"). A kind is one thing as it is
+     named: six raw fish and six cooked fish are two kinds *(Claude's reading)*. Gear and the rest have no limit. Every way in
+     asks here: picking up, out of the hands, out of a container, off a table or the rack. Food made in the pack (cooked, opened)
+     is not turned away, and neither is what the host hands out. */
+  const packCap = id => id === 'wood' ? FIRE.carry : id === 'bamboo' ? 6 : isFood(id) ? 6 : 99;
+  const packRoom = id => Math.max(0, packCap(id) - (F()[id] || 0));
   /* A PLAYER CAN CARRY A CONTAINER (Tom, 2026-12-04, the shulker box: "the contents stay inside when the container is picked
      up and carried"; it does not fit in a backpack). Lifted, it leaves the ground and rides in the hands: the same thing in the
      crew's list, marked held, with what is in it untouched. A2 sets it down in front, as with anything held. */
@@ -741,8 +747,7 @@
       if (l.item === 'idol' && !walked) return () => say('An idol! But your backpack is not with you. You cover it with leaves again.');
       G.toast('NO BACKPACK. IT STAYS.'); return null;
     }
-    if (l.item === 'bamboo' && f.bamboo >= 6) { G.toast('NO ROOM FOR MORE BAMBOO'); return null; }
-    if (l.item === 'wood' && f.wood >= FIRE.carry) { G.toast('NO ROOM FOR MORE FIREWOOD'); return null; }
+    if (packRoom(l.item) < 1) { G.toast('NO ROOM FOR MORE ' + WORD[l.item]); return null; }   // six firewood, six bamboo, six of a food
     const here = ISLAND.where(G.mapId, x, y);
     liftAt(here);
     const g = groundTake(here) || {};
@@ -1278,6 +1283,22 @@
   const palms = () => crew.palms || (crew.palms = {});
   let palmDo = { k: null, what: null };
   const palmKey = (x, y) => { const at = ISLAND.where(G.mapId, x, y); return at.x + ',' + at.y; };
+  /* BAMBOO RUNS OUT AND GROWS BACK (Tom, 2026-12-03: stands of 12 that grow one back every 2 hours; 2026-12-06, from his own run: "I
+     was able to kick bamboo and get endless bamboo from one bush ... I got 30 from one"; "we lowered our frond math, so maybe we need
+     to lower our bamboo math"; 2026-12-07, by voice: looser than Claude's one-every-4-hours, "I definitely want people to enjoy
+     making stuff"; "I just want to make sure that fronds and bamboo are balanced"; to "5 stands of 6 near each camp, one stalk back
+     every 2 hours": "Yeah, let's do that."). A stand holds 6 canes, one backpack load. Kept with the crew's list like the palms,
+     so a tribe shares its stands: [canes cut, when the next one started growing]. The five-a-camp is in world.js (EVEN). */
+  const BAMBOO = { each: 6, regrow: 2 };                          // canes in a whole stand; hours for one to grow back
+  G.SURVIVOR_BAMBOO = BAMBOO;
+  const stands = () => crew.bamboo || (crew.bamboo = {});
+  function standNow(k, now) {
+    const q = (stands()[k] || [0, 0]).slice();
+    if (q[0] > 0 && q[1]) { const ms = BAMBOO.regrow * 3600000, n = Math.floor((now - q[1]) / ms); if (n > 0) { q[0] = Math.max(0, q[0] - n); q[1] = q[0] ? q[1] + n * ms : 0; } }
+    return q;
+  }
+  const canesLeft = q => BAMBOO.each - q[0];
+  G.survivorStand = (x, y) => canesLeft(standNow(x + ',' + y, Date.now()));   // tools and tests
   const DEAD = { P: 'Px', Pg: 'Pgx' };
   /* FRONDS, AND WHAT KILLS A PALM (Tom, 2026-12-06, by voice). "One kind of frond only, no brown." "So three fronds per bush." "Let's add
      regrowing on living palms. One frond a day." "if you strip a palm of all its fronds, it will die. So you always have to at least
@@ -1333,10 +1354,15 @@
       });
     },
     Px: () => say('A dead palm.'),
-    /* bamboo: slow by hand, quick with the machete (Tom: the slow way stays) */
-    m: (x, y) => work(x, y, cut() ? 1 : 5, cut() ? 'CHOP' : 'CREAK', async () => {
-      if (!await drop('bamboo', x, y)) return say('The cane will not come free. Pick up what is lying about first.');
-    }),
+    /* bamboo: slow by hand, quick with the machete (Tom: the slow way stays). A stand runs out and grows back (BAMBOO, below). */
+    m: async (x, y) => {
+      const k = palmKey(x, y); if (canesLeft(standNow(k, Date.now())) < 1) return say('Cut down. It grows back.');
+      return work(x, y, cut() ? 1 : 5, cut() ? 'CHOP' : 'CREAK', async () => {
+        const now = Date.now(), q = standNow(k, now); if (canesLeft(q) < 1) return say('Cut down. It grows back.');
+        if (!await drop('bamboo', x, y)) return say('The cane will not come free. Pick up what is lying about first.');
+        q[0]++; if (!q[1]) q[1] = now; stands()[k] = q; crewSave();
+      });
+    },
     H: () => say('A bure, a village house. Nobody is home.'),
     f: () => say('The fire. Somebody has to keep it going.'),
     F: () => say('The tribe flag.'),
@@ -1661,8 +1687,7 @@
     /* A LIT TORCH GOES OUT IN THE PACK (Tom, 2026-12-03: "if you put a lit torch in the backpack, it just goes out") */
     if (id0 === 'torch_l') { f.torch = (f.torch || 0) + 1; f.hand = null; G.audio.sfx('select'); G.toast('YOUR TORCH GOES OUT. INTO YOUR BACKPACK'); G.autosave(); return true; }
     const id = id0;
-    if (id === 'wood' && (f.wood || 0) >= FIRE.carry) { if (!quiet) G.toast('NO ROOM FOR MORE FIREWOOD'); return false; }
-    if (id === 'bamboo' && (f.bamboo || 0) >= 6) { if (!quiet) G.toast('NO ROOM FOR MORE BAMBOO'); return false; }   // six bamboo to a backpack, by this door too (Tom, 2026-12-06: he had 36 in his: picking canes up one at a time through the hands went round the limit)
+    if (packRoom(id) < 1) { if (!quiet) G.toast('NO ROOM FOR MORE ' + WORD[id]); return false; }   // six to a backpack, by this door too (Tom, 2026-12-06: he had 36 bamboo in his: picking canes up one at a time through the hands went round the limit)
     f[id] = (f[id] || 0) + 1; f.hand = null; G.audio.sfx('select'); if (!quiet) G.toast('INTO YOUR BACKPACK: ' + WORD[id]); G.autosave(); return true;
   }
   function setDownHand() {                                       // hands onto the ground in front
@@ -2026,6 +2051,14 @@
   });
   /* A CUT PALM SHOWS IT (FRONDS, above): a living palm short of fronds is drawn over its tile with the pairs it has lost gone, so a
      tribe can see at a glance which palms have fronds to give and which is on its last. */
+  G.overlays.unshift(function drawStands() {                      // a cut stand shows it: fewer canes, then stumps
+    if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || !G.survivorBambooArt) return; const bm = stands(), now = Date.now();
+    Object.keys(bm).forEach(k => { if (!(bm[k] && bm[k][0] > 0)) return; const left = canesLeft(standNow(k, now)), n = left >= 5 ? 3 : left >= 3 ? 2 : left >= 1 ? 1 : 0; if (n >= 3) return;
+      const c = k.split(',').map(Number), r = ISLAND.rooms({ map: 'world', x: c[0], y: c[1] }).find(m => m[0] === G.mapId); if (!r) return;
+      const at = G.at(r[1], r[2]); if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return; if (!(G.map.t[r[2]] && G.map.t[r[2]][r[1]] === 'm')) return;
+      if (G.tiles && G.tiles.g) G.ctx.drawImage(G.tiles.g, at.x, at.y);
+      G.survivorBambooArt({ px: (x, y, col) => G.rect(at.x + x, at.y + y, 1, 1, col), rect: (x, y, w, h, col) => G.rect(at.x + x, at.y + y, w, h, col) }, n); });
+  });
   G.overlays.unshift(function drawFronds() {
     if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || !G.survivorPalmArt) return; const pm = palms(), now = Date.now();
     Object.keys(pm).forEach(k => { const q0 = pm[k]; if (!q0 || q0[4] || !(q0[2] > 0)) return; const q = palmNow(k, now), left = frondsLeft(q); if (left >= FROND.each) return;

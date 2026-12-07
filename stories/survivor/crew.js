@@ -2788,7 +2788,7 @@
     return n;
   }
   function begin() {
-    const S = crew.season; S.begun = true; S.begunAt = Date.now(); admin = false; crew.palms = {}; crew.rocks = {}; S.cast.forEach(c => { delete c.out; delete c.gone; delete c.bot; });   // a new season: nobody is voted out   // a new season: every palm is whole again, every rock unturned
+    const S = crew.season; S.begun = true; S.begunAt = Date.now(); admin = false; crew.palms = {}; crew.rocks = {}; crew.bamboo = {}; S.cast.forEach(c => { delete c.out; delete c.gone; delete c.bot; });   // a new season: nobody is voted out   // a new season: every palm is whole again, every rock unturned
     document.body.classList.remove('menu'); tab = 'live'; if (!S.cast.some(c => c.id === S.me)) S.me = S.cast[0].id;
     if (!crew.schedule && SCH) { if (!setup) setup = Object.assign({}, SCH.DEFAULTS, { start: today() }); crew.schedule = SCH.build(Object.assign(setup, SEA.forSchedule(S.rules), { players: S.cast.length })); }
     /* on a phone the panel drops out of the way: the map is the news */
@@ -2871,7 +2871,7 @@
      the cast, the tribes and where everyone stands carry on, and nothing is deleted from the device. Ending a season is the other
      thing: it freezes everything where it is. */
   function resetAll() {
-    crew.things = crew.things.filter(c => c.fixed); crew.palms = {}; crew.rocks = {};   // the wells Begin put at the camps are part of the set, not of the board: they stay
+    crew.things = crew.things.filter(c => c.fixed); crew.palms = {}; crew.rocks = {}; crew.bamboo = {};   // the wells Begin put at the camps are part of the set, not of the board: they stay
     const S = crew.season; if (S) S.packs = {};
     crew.ground = []; crew.mats = {}; crew.packs = {};
     scoreFeed.length = 0; scoreSeen = {}; try { localStorage.removeItem(FEED_KEY); } catch (e) { /* fine */ }

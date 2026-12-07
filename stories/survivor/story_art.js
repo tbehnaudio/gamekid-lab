@@ -39,17 +39,19 @@
   TP['O'] = p => { grass(p); p.rect(5, 8, 6, 8, IN); p.rect(6, 8, 4, 8, WN); p.rect(6, 8, 1, 8, AM); p.rect(8, 11, 1, 3, IN); p.px(4, 15, IN); p.px(11, 15, IN);   // the old tree: a thick trunk that forks, dark crowns
     p.rect(3, 6, 3, 3, IN); p.rect(4, 6, 2, 2, WN); p.rect(10, 6, 3, 3, IN); p.rect(10, 6, 2, 2, WN);
     mass(p, [[8, 3, 2], [11, 4, 3], [4, 4, 3]], { mid: TL, dark: TL, light: EM }); p.rect(10, 5, 2, 1, EM); p.rect(3, 5, 2, 1, EM); };
-  TP['m'] = p => { grass(p);                                                                                                                         // bitu, the island bamboo: a clump of thin jointed canes. The outer ones lean and arch over; narrow leaves droop from the tips and joints
+  /* A BAMBOO STAND SHOWS WHAT IS LEFT (Tom, 2026-12-07: a stand holds six canes and grows them back). n: 3 is the whole clump, 2 has
+     lost a cane, 1 has one left standing, 0 is cut down to stumps. data.js draws a cut stand over its tile with this. */
+  const bambooArt = (p, n) => {                                                                                                                      // bitu, the island bamboo: a clump of thin jointed canes. The outer ones lean and arch over; narrow leaves droop from the tips and joints
     const up = (x, y0, y1) => { p.rect(x, y0, 1, y1 - y0 + 1, EM); p.rect(x + 1, y0, 1, y1 - y0 + 1, IN); };                                       // a cane: lit on the left, ink on the shaded side
     const arch = pts => pts.forEach(([x, y]) => { p.px(x, y, EM); p.px(x, y + 1, IN); });
     const leaf = pts => pts.forEach(([x, y], i) => p.px(x, y, i === pts.length - 1 ? TL : EM));
-    up(4, 7, 15); arch([[3, 5], [2, 4], [1, 3]]); p.px(3, 6, EM); p.px(4, 6, IN);
-    up(7, 1, 15);
-    up(11, 7, 15); arch([[12, 5], [13, 4], [14, 3]]); p.px(12, 6, EM); p.px(13, 6, IN);
-    [[4, 12], [4, 9], [7, 12], [7, 8], [7, 4], [11, 12], [11, 9]].forEach(([x, y]) => p.rect(x, y, 2, 1, TL));                                       // the joints
-    leaf([[0, 3], [0, 4], [0, 5]]); leaf([[2, 6], [2, 7], [1, 8]]); leaf([[6, 0], [5, 1], [5, 2]]); leaf([[9, 0], [9, 1], [10, 2]]); leaf([[15, 3], [15, 4], [15, 5]]); leaf([[14, 6], [14, 7], [15, 8]]);
-    leaf([[9, 5], [10, 6], [10, 7]]); leaf([[3, 10], [2, 11], [2, 12]]); leaf([[13, 10], [14, 11], [14, 12]]);
+    const joints = l => l.forEach(([x, y]) => p.rect(x, y, 2, 1, TL)), stump = x => { p.rect(x, 13, 1, 3, EM); p.rect(x + 1, 13, 1, 3, IN); p.rect(x, 13, 2, 1, TL); };
+    if (n >= 3) { up(4, 7, 15); arch([[3, 5], [2, 4], [1, 3]]); p.px(3, 6, EM); p.px(4, 6, IN); joints([[4, 12], [4, 9]]); leaf([[0, 3], [0, 4], [0, 5]]); leaf([[2, 6], [2, 7], [1, 8]]); leaf([[3, 10], [2, 11], [2, 12]]); } else stump(4);
+    if (n >= 1) { up(7, 1, 15); joints([[7, 12], [7, 8], [7, 4]]); leaf([[6, 0], [5, 1], [5, 2]]); leaf([[9, 0], [9, 1], [10, 2]]); leaf([[9, 5], [10, 6], [10, 7]]); } else stump(7);
+    if (n >= 2) { up(11, 7, 15); arch([[12, 5], [13, 4], [14, 3]]); p.px(12, 6, EM); p.px(13, 6, IN); joints([[11, 12], [11, 9]]); leaf([[15, 3], [15, 4], [15, 5]]); leaf([[14, 6], [14, 7], [15, 8]]); leaf([[13, 10], [14, 11], [14, 12]]); } else stump(11);
     p.rect(3, 15, 11, 1, IN); };
+  TP['m'] = p => { grass(p); bambooArt(p, 3); };
+  G.survivorBambooArt = bambooArt;
   /* THE PALM SHOWS ITS FRONDS (Tom, 2026-12-03: "each one would be three. And every time you cut one, two go away"; 2026-12-06: one
      frond a cluster, three a palm). The crown is three pairs: the low pair, the high pair, the wide pair. n is how many fronds are
      left to cut: 3 is the whole crown, 2 has lost the low pair, 1 has only the wide pair. (With none it is a dead palm.) */
