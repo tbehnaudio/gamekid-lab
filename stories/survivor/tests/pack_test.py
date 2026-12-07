@@ -17,7 +17,7 @@ with sync_playwright() as p:
         open(out + n + ".png", "wb").write(base64.b64decode(url.split(",")[1]))
     KEY = {"start": "Escape", "a": "z", "b": "x", "up": "ArrowUp", "down": "ArrowDown", "left": "ArrowLeft", "right": "ArrowRight"}
     press = lambda k: (pg.keyboard.press(KEY[k]), pg.wait_for_timeout(200))
-    ev("() => { const f = G.S.flags; f.coconut_o = 3; f.fish_c = 2; f.grub = 4; f.wood = 6; f.bamboo = 2; f.blanket = 1; f.moreIdols = 1; f.advantage = 1; f.notes = ['Look under the tall palm.']; f.coconut = 1; }")
+    ev("() => { const f = G.S.flags; f.coconut_o = 3; f.fish_c = 2; f.grub = 4; f.wood = 6; f.bamboo = 2; f.blanket = 1; f.moreIdols = 1; f.advantage = 1; f.notes = ['Look under the tall palm.']; f.coconut = 1; f.mat = 1; }")   # a woven mat on top (2026-12-07: nobody starts with one)
     press("start"); pg.wait_for_timeout(300)
     ok("MENU opens the backpack view, not the list of words", ev("() => G.busy && !G.listUI")); shot("1_open")
     b0 = ev("() => JSON.stringify(G.S.flags.belly || null)"); n0 = ev("() => G.S.flags.fish_c")

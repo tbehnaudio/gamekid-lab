@@ -444,7 +444,21 @@
     else G.audio.sfx(gave ? 'bump' : 'move');
     layAt(c, thingTile(c)); crewSave(); lastSent = ''; G.autosave();
   }
-  const buildPick = async () => { const ids = Object.keys(BUILDS), i = await G.ask(ids.map(k => BUILDS[k].name + ' ' + costLine(k)).concat(['BACK'])); return i != null && i >= 0 && i < ids.length ? ids[i] : null; };
+  /* WOVEN, NOT BUILT (Tom, 2026-12-03: "Nobody starts with a mat: you craft it, 3 green fronds"; 2026-12-07, asked where: "In BUILD").
+     On the BUILD list with the things that are built, but made at once from what you carry and kept: the mat rolls onto the top of
+     the backpack. One mat a player: it is on the list only while you have none. */
+  const CRAFTS = { mat: { name: 'SLEEPING MAT', needs: { frond: 3 } } };
+  G.SURVIVOR_CRAFTS = CRAFTS;
+  const hasMat = () => (F().mat || 0) > 0 || !!F().matAt;
+  G.survivorHasMat = hasMat;
+  const craftLine = id => Object.keys(CRAFTS[id].needs).map(k => CRAFTS[id].needs[k] + ' ' + (WORD[k] || k.toUpperCase())).join(', ');
+  function weave(id) {
+    const C0 = CRAFTS[id], f = F(); if (!Object.keys(C0.needs).every(k => carried(k) >= C0.needs[k])) { G.audio.sfx('bump'); return G.toast(craftLine(id)); }   // what it takes, and nothing happens
+    Object.keys(C0.needs).forEach(k => { let m = C0.needs[k]; if (f.hand === k) { f.hand = null; m--; } f[k] = (f[k] || 0) - m; });
+    if (id === 'mat') f.mat = 1;
+    deed('build', 1); G.audio.sfx('select'); G.toast(C0.name + ' WOVEN'); lastSent = ''; G.autosave();
+  }
+  const buildPick = async () => { const crafts = Object.keys(CRAFTS).filter(k => k !== 'mat' || !hasMat()), ids = Object.keys(BUILDS).concat(crafts), i = await G.ask(ids.map(k => BUILDS[k] ? BUILDS[k].name + ' ' + costLine(k) : CRAFTS[k].name + ' ' + craftLine(k)).concat(['BACK'])); return i != null && i >= 0 && i < ids.length ? ids[i] : null; };
   let placing = null;                                            // { id, x, y, ok }: the marker being moved about
   async function placeMode(id) {                                 // 'placed', 'let go', or 'list' (back to the list)
     const P = G.player, d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[P.dir], q = placing = { id, x: P.tx + d[0], y: P.ty + d[1], ok: false, t: 0 };
@@ -465,7 +479,7 @@
       }
     } finally { placing = null; G.input.clear(); }
   }
-  async function buildFlow() { let id = await buildPick(); while (id) { const r = await placeMode(id); if (r !== 'list') return; id = await buildPick(); } }
+  async function buildFlow() { let id = await buildPick(); while (id) { if (CRAFTS[id]) return weave(id); const r = await placeMode(id); if (r !== 'list') return; id = await buildPick(); } }
   G.survivorBuild = buildFlow;
   G.survivorPlacing = () => placing ? { id: placing.id, ok: placing.ok, dx: placing.x - G.player.tx, dy: placing.y - G.player.ty } : null;   // tests
   G.survivorPackSlot = () => { if (packView && packView.at === 'hand') return { name: 'HAND', n: 1, hand: F().hand || null }; if (packView && packView.at === 'pocket') { const sl = pockets()[packView.k]; return { name: sl ? sl.name : 'POCKET', n: sl ? 1 : 0, pocket: packView.k }; } if (!packView || packView.at !== 'grid') return null; const sl = packView.slots[(packView.top + packView.r) * PV.cols + packView.c]; return sl ? { name: sl.name, n: sl.n } : null; };   // the square under the cursor (tests)
@@ -978,11 +992,11 @@
         if (b === 'a') { G.audio.sfx('select'); if (await pvDo(q)) break; G.input.clear(); continue; }
         const was = q.at + q.r + q.c + q.s + q.top + (q.k || 0);
         if (q.at === 'mat') { if (b === 'down') q.at = F().packAt ? 'side' : 'grid'; }
-        else if (q.at === 'side') { if (b === 'up') { if (q.s > 0) q.s--; else q.at = 'mat'; } else if (b === 'down') q.s = Math.min(SIDE.length - 1, q.s + 1); else if (b === 'left' && !F().packAt) { if (q.s === 0) q.at = 'hand'; else { q.at = 'pocket'; q.k = q.s < 3 ? 0 : 1; } } }
-        else if (q.at === 'hand') { if (b === 'up') q.at = 'mat'; else if (b === 'right') { q.at = 'side'; q.s = 0; } else if (b === 'down') { q.at = 'pocket'; q.k = 0; } else if (b === 'left') { q.at = 'grid'; q.c = PV.cols - 1; q.r = 0; } }
+        else if (q.at === 'side') { if (b === 'up') { if (q.s > 0) q.s--; else if (hasMat()) q.at = 'mat'; } else if (b === 'down') q.s = Math.min(SIDE.length - 1, q.s + 1); else if (b === 'left' && !F().packAt) { if (q.s === 0) q.at = 'hand'; else { q.at = 'pocket'; q.k = q.s < 3 ? 0 : 1; } } }
+        else if (q.at === 'hand') { if (b === 'up') { if (hasMat()) q.at = 'mat'; } else if (b === 'right') { q.at = 'side'; q.s = 0; } else if (b === 'down') { q.at = 'pocket'; q.k = 0; } else if (b === 'left') { q.at = 'grid'; q.c = PV.cols - 1; q.r = 0; } }
         else if (q.at === 'pocket') { if (b === 'up') { if (q.k) q.k = 0; else q.at = 'hand'; } else if (b === 'down') q.k = 1; else if (b === 'right') { q.at = 'side'; q.s = q.k ? 3 : 1; } else if (b === 'left') { q.at = 'grid'; q.c = PV.cols - 1; q.r = q.k + 1; } }
         else { if (b === 'left') q.c = Math.max(0, q.c - 1); else if (b === 'right') { if (q.c < PV.cols - 1) q.c++; else if (q.r === 0) q.at = 'hand'; else { q.at = 'pocket'; q.k = Math.min(1, q.r - 1); } }
-          else if (b === 'up') { if (q.r > 0) q.r--; else if (q.top > 0) q.top--; else q.at = 'mat'; } else if (b === 'down') { if (q.r < PV.rows - 1) q.r++; else if (q.top < maxTop) q.top++; } }
+          else if (b === 'up') { if (q.r > 0) q.r--; else if (q.top > 0) q.top--; else if (hasMat()) q.at = 'mat'; } else if (b === 'down') { if (q.r < PV.rows - 1) q.r++; else if (q.top < maxTop) q.top++; } }
         if (was !== q.at + q.r + q.c + q.s + q.top + (q.k || 0)) G.audio.sfx('move');
       }
     } finally { packView = null; G.input.clear(); }
@@ -993,7 +1007,7 @@
   addEventListener('pointerdown', e => {                          // a tap picks a thing; a second tap on it is A; a tap on the bottom lines shuts the pack
     const q = packView; if (!q || e.target !== G.cv || G.dlg || G.listUI) return; e.stopPropagation(); e.preventDefault();
     const r = G.cv.getBoundingClientRect(), x = (e.clientX - r.left) * G.W / r.width, y = (e.clientY - r.top) * G.H / r.height;
-    if (y < 15) q.tap = { at: 'mat' };
+    if (y < 15) { if (hasMat()) q.tap = { at: 'mat' }; }
     else if (y >= 104) q.tap = { at: 'shut' };
     else if (x >= PV.sx) q.tap = { at: 'side', s: Math.max(0, Math.min(SIDE.length - 1, Math.floor((y - PV.gy) / SP))) };
     else if (x >= PV.hx - 2 && !F().packAt) { const row = Math.max(0, Math.min(2, Math.floor((y - PV.gy) / PV.ch))); q.tap = row ? { at: 'pocket', k: row - 1 } : { at: 'hand' }; }
@@ -1004,8 +1018,9 @@
     const icon = (id, x, y) => { G.ctx.imageSmoothingEnabled = false; const c = G.itemIcon(id); if (c) G.ctx.drawImage(c, x, y, c.width * 2, c.height * 2); };
     G.rect(0, 0, 160, 144, C.WN); for (let i = 0; i < 26; i++) G.rect((i * 29) % 157, 15 + (i * 17) % 88, 3, 1, C.PE);             // the canvas of the pack
     /* the mat, rolled and strapped across the top */
-    G.rect(0, 0, 160, 14, C.IN); G.rect(16, 1, 128, 12, hi(q.at === 'mat')); G.rect(17, 2, 126, 10, C.EM); for (let i = 0; i < 9; i++) G.rect(24 + i * 14, 2, 1, 10, C.MT); G.rect(40, 1, 3, 12, C.WN); G.rect(117, 1, 3, 12, C.WN);
-    G.rect(54, 3, 52, 9, C.EM); G.text('MAT', 71, 3, C.CR);
+    G.rect(0, 0, 160, 14, C.IN); G.rect(40, 1, 3, 12, C.WN); G.rect(117, 1, 3, 12, C.WN);                              // the straps, empty until you have a mat (you weave it: BUILD)
+    if (hasMat()) { G.rect(16, 1, 128, 12, hi(q.at === 'mat')); G.rect(17, 2, 126, 10, C.EM); for (let i = 0; i < 9; i++) G.rect(24 + i * 14, 2, 1, 10, C.MT); G.rect(40, 1, 3, 12, C.WN); G.rect(117, 1, 3, 12, C.WN);
+      G.rect(54, 3, 52, 9, C.EM); G.text('MAT', 71, 3, C.CR); }
     /* the inside: dark, with a square for each kind of thing */
     G.rect(PV.gx - 2, PV.gy - 2, PV.cw * PV.cols + 2, PV.ch * PV.rows + 2, C.IN);
     for (let i = 0; i < PV.cols * PV.rows; i++) { const c = i % PV.cols, r = Math.floor(i / PV.cols), x = PV.gx + c * PV.cw, y = PV.gy + r * PV.ch, on = q.at === 'grid' && q.r === r && q.c === c, sl = gone ? null : q.slots[q.top * PV.cols + i];
@@ -1791,13 +1806,14 @@
   G.JOURNAL = [
     { id: 'idol', title: 'The idol', text: 'A hidden immunity idol. In the real game production hides it on the map and chooses the rule for finding it, and the rule can be different every time.' },
     { id: 'island', title: 'The set', text: 'The real islands of the show, drawn from maps and pictures of them. Tavua, Monuriki, Monu and Mana. Walk anywhere. Face the sea and press {A} to take a boat. SET MAP in the menu shows where you are.' },
-    { id: 'mat', title: 'The sleeping mat', text: 'Yours, laid where you chose. You wake on it when you come back. In the real game it is where your character appears when you join, and the crew can see every mat.' },
+    { id: 'mat', title: 'The sleeping mat', text: 'Woven from 3 fronds (BUILD). Yours, laid where you chose. You wake on it when you come back. At night, leave the game lying on it and you sleep. In the real game it is where your character appears when you join, and the crew can see every mat.' },
     { id: 'fish', title: 'Spearfishing', text: 'With the spear in your hands, face the sea and press {A}. A fish comes by now and then as a shadow. Throw where it is going, not where it is. Three throws. A hit and you go back with it.' },
     { id: 'fire', title: 'Fire and cooking', text: 'A fire burns the wood you give it and then goes out. Sticks lie under big trees. Only flint lights it: the tribe flint, or the flint rock lying somewhere in your camp. Put the pot on, put food in, and come back when it is done.' },
     { id: 'pack', title: 'The backpack', text: 'It is a thing in the world, not a menu. You wear it on your back. Set it down and it stays there. What you find only goes in if it is with you. Anyone can look inside one set down. Only its owner can take from it or move it.' }
   ];
   G.goalText = function (f) {
-    if (!f.matAt) return 'Lay your sleeping mat on clear ground. It is in the menu.';
+    if (!hasMat()) return 'Weave a sleeping mat: BUILD, 3 fronds.';
+    if (!f.matAt) return 'Lay your sleeping mat on clear ground. It is in the backpack.';
     return 'The set is open. Explore it. The host will call you when the game needs you.';
   };
 
