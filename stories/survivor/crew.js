@@ -323,6 +323,21 @@
   function botFind(p) {                                           // a flint rock lying within sight of where they stand is picked up and kept ("whoever stumbles on it holds on to it")
     const i = (crew.ground || []).findIndex(g => g.map === 'world' && (g.item === 'flintrock' || g.item === 'flintrock_g') && Math.max(Math.abs(g.x - p.x), Math.abs(g.y - p.y)) <= BRAIN.sight); if (i < 0) return false;
     const g = crew.ground.splice(i, 1)[0], pk = botPack(p.cast); pk[g.item] = (pk[g.item] || 0) + 1; return true; }
+  /* WHAT THE TRIBE HAS PUT BY: food on a table or in a crate near camp. They eat a coconut or a grub as it is, as they do off the palm. */
+  const EATS = ['coconut', 'grub'], BOXCAP = c => (Array.isArray(c.cap) ? c.cap[0] : 4), TABLECAP = () => (((G && G.SURVIVOR_BUILDS) || {}).table || { spots: 12 }).spots;
+  function foodNear(p) {
+    for (const c of crew.things) { if (c.map !== 'world' || !nearHome(p, c) || botClaim['store' + c.id]) continue;
+      if (c.kind === 'table') { const id = EATS.find(k => (c.spots || []).includes(k)); if (id) return { id: c.id, x: c.x, y: c.y, take: () => { const i = (c.spots || []).indexOf(id); if (i < 0) return false; c.spots.splice(i, 1); return true; } }; }
+      if (c.kind === 'crate' && Array.isArray(c.slots)) { const sl = c.slots.find(q => q && EATS.includes(q[0]) && q[1] > 0); if (sl) return { id: c.id, x: c.x, y: c.y, take: () => { if (!(sl[1] > 0)) return false; sl[1]--; if (!sl[1]) c.slots.splice(c.slots.indexOf(sl), 1); return true; } }; } }
+    return null;
+  }
+  function storeNear(p, id) {                                     // somewhere of the tribe's with room for one more, while it holds fewer than BRAIN.larder of them: a table first, then a crate
+    const have = c => c.kind === 'table' ? (c.spots || []).filter(k => k === id).length : (c.slots || []).filter(q => q && q[0] === id).reduce((a, q) => a + q[1], 0), near = crew.things.filter(c => c.map === 'world' && nearHome(p, c) && (c.kind === 'table' || (c.kind === 'crate' && Array.isArray(c.slots))));
+    if (near.reduce((a, c) => a + have(c), 0) >= BRAIN.larder) return null;
+    const t = near.find(c => c.kind === 'table' && (c.spots || (c.spots = [])).length < TABLECAP()); if (t) return { x: t.x, y: t.y, put: () => { if (!crew.things.includes(t) || t.spots.length >= TABLECAP()) return false; t.spots.push(id); return true; } };
+    const b = near.find(c => c.kind === 'crate' && c.slots.length < BOXCAP(c)); if (b) return { x: b.x, y: b.y, put: () => { if (!crew.things.includes(b) || b.slots.length >= BOXCAP(b)) return false; b.slots.push([id, 1]); return true; } };
+    return null;
+  }
   function botLeg(p, job, to, stage, work, at, stuck) {           // a later leg of a job: walk to beside a tile, work there, then "at"
     const there = () => { if (p.job !== job) return; botFace(p, to[0], to[1]); job.stage = 'work'; job.until = tick + work; job.at = at; };
     if (Math.abs(p.x - to[0]) + Math.abs(p.y - to[1]) <= 1) return there(); if (!routeTo(p, { x: to[0], y: to[1] })) { if (stuck) stuck(); return botDone(p); }
@@ -356,7 +371,7 @@
        company  a walk to a tribemate, to stand with them a while
        rest     a long sit at camp
      What each does is counted on their cast line (deeds), for the votes (botPick, below). */
-  const BRAIN = { go: 1, stick: 0.15, noise: 0.2, haul: 6, near: 9, sight: 10, explore: 8, company: 4, rest: 6, restFor: 10800, chat: 600, far: [20, 34], well: 110, want: ['woodrack', 'torchstand', 'table'] };
+  const BRAIN = { go: 1, stick: 0.15, noise: 0.2, haul: 6, near: 9, sight: 10, keep: 2, larder: 6, explore: 8, company: 4, rest: 6, restFor: 10800, chat: 600, far: [20, 34], well: 110, want: ['woodrack', 'torchstand', 'table'] };
   const deedOf = (c, k, n) => { const d = c.deeds || (c.deeds = {}); d[k] = (d[k] || 0) + (n || 1); };
   /* THEIR THIRST IS THE GAME'S OWN (Tom, 2026-12-07: "I want computer players to simulate every mechanic that is available for real
      players. And that should be a rule"). The same drain, the same levels, the same points an hour (data.js, thirst()), kept with
@@ -386,16 +401,26 @@
     const mode = botsMode(), B = botBelly(p.cast, now), D = (SEA && SEA.dialsOf) ? SEA.dialsOf(p.cast) : { food: 1, fire: 1, lazy: 1, tribe: 1 }, out = [];
     const dial = k => D[k] == null ? 0 : D[k], tilt = 0.5 + 0.5 * (D.tribe == null ? 1 : D.tribe), island = mode === 'island';
     const add = (kind, need, w, go) => { if (need > 0 && w > 0) out.push({ kind, need: Math.round(need * 100) / 100, score: Math.round(need * w * 100) / 100, go }); };
-    const L = island ? (botLand(p) || { palms: [], trees: [], canes: [], rocks: [] }) : null, A = B.at || (B.at = {});
+    const L = island ? (botLand(p) || { palms: [], trees: [], canes: [], rocks: [] }) : null, A = B.at || (B.at = {}), pk0 = botPack(p.cast);
     /* food */
     const eatAt = dial('food') >= 3 ? 1 : BOTS.eatAt, lazy = BOTS.lazy * [0.25, 1, 1.75, 2.5][Math.max(0, Math.min(3, Math.round(dial('lazy'))))];
     if (dial('food') > 0 && p.belly <= eatAt && B.next == null) B.next = now + Math.random() * lazy * 3600000;   // empty: they get round to it in their own time
     add('food', dial('food') > 0 && p.belly <= eatAt && now >= B.next ? 10 : 0,   /* an empty belly comes before everything else */ Math.max(1, dial('food')), () => {
       if (mode === 'free') { p.job = { kind: 'eat', stage: 'work', until: tick + BOTS.work, at: () => { botFed(p); quiet(); botDone(p); } }; return; }
+      const mine = EATS.find(k => pk0[k] > 0);                   // FROM THEIR OWN BACKPACK FIRST, then what the tribe has put by, then the island
+      if (mine) { p.job = { kind: 'eat', stage: 'work', until: tick + BOTS.work, at: () => { if (pk0[mine] > 0) { pk0[mine]--; botAte(p, 1); } quiet(); botDone(p); } }; return; }
+      const put = foodNear(p); if (put) return botGo(p, { kind: 'larder', claim: 'store' + put.id }, [put.x, put.y], () => { if (put.take()) botAte(p, 1); quiet(); botHome(p); });
       const day = dayKey(), palm = nearestOf(p, L.palms, q => palmHas(q[0], q[1], now)), rock = nearestOf(p, L.rocks, q => (crew.rocks || {})[q[0] + ',' + q[1]] !== day);
       const d = q => q ? Math.abs(q[0] - p.x) + Math.abs(q[1] - p.y) : 1e9, pick = d(palm) <= d(rock) ? palm : rock;
       if (pick && pick === palm) return botGo(p, { kind: 'palm', claim: palm[0] + ',' + palm[1] }, palm, () => {
-        const k = palm[0] + ',' + palm[1], q = (crew.palms = crew.palms || {})[k] || [0, 0]; if (palmHas(palm[0], palm[1], Date.now())) { const q2 = q.slice(); q2[0] = q[0] + 1; q2[1] = Date.now(); crew.palms[k] = q2; botFed(p); quiet(); } botHome(p); });
+        const k = palm[0] + ',' + palm[1], q = (crew.palms = crew.palms || {})[k] || [0, 0]; if (!palmHas(palm[0], palm[1], Date.now())) return botHome(p);
+        const q2 = q.slice(); q2[0] = q[0] + 1; q2[1] = Date.now(); crew.palms[k] = q2; botFed(p); quiet();
+        /* ONE MORE FOR LATER, if the palm has it (Tom, 2026-12-07, the Tribe-minded dial: high, "food goes in the sack or on the table, for everyone"; low, "it keeps more in its own backpack and eats from that first"). */
+        const share = (D.tribe == null ? 1 : D.tribe) >= 2, st = share ? storeNear(p, 'coconut') : null, job = p.job;
+        if (!palmHas(palm[0], palm[1], Date.now()) || (share ? !st : (pk0.coconut || 0) >= BRAIN.keep)) return botHome(p);
+        const q3 = crew.palms[k].slice(); q3[0]++; q3[1] = Date.now(); crew.palms[k] = q3; pk0.coconut = (pk0.coconut || 0) + 1; deedOf(p.cast, 'food'); quiet();
+        if (!share) return botHome(p);
+        botLeg(p, job, [st.x, st.y], 'carry', BOTS.work / 2, () => { if (pk0.coconut > 0 && st.put()) pk0.coconut--; quiet(); botHome(p); }); });
       if (pick) return botGo(p, { kind: 'rock', claim: rock[0] + ',' + rock[1] }, rock, () => {
         const k = rock[0] + ',' + rock[1]; (crew.rocks = crew.rocks || {})[k] = dayKey(); if (G.survivorGrubToday && G.survivorGrubToday(rock[0], rock[1])) { botFed(p); } quiet(); botHome(p); });   // a grub, or damp sand: they cannot know which
     });
@@ -403,7 +428,7 @@
     /* fire */
     const f = dial('fire') > 0 ? botFire(p, dial('fire') >= 3 ? 2 : BOTS.woodAt) : null, cold = !!f && !(f.until > now), pk = botPack(p.cast);
     const rockIn = (pk.flintrock || 0) + (pk.flintrock_g || 0) > 0, src = cold && !rockIn ? flintNear(p) : null, canLight = !cold || rockIn || !!src;
-    add('fire', !f ? 0 : canLight ? 1 : ((f.wood || 0) < BOTS.carry ? 1 : 0), dial('fire') * tilt, () => { const tree = nearestOf(p, L.trees, () => true); if (!tree) return;   // (no flint anywhere: the sticks are laid once, ready, and the pit waits)
+    add('fire', !f ? 0 : canLight ? 1 : ((f.wood || 0) < BOTS.carry ? 1 : 0), dial('fire') * tilt, () => { const tree = nearestOf(p, L.trees, () => true) || (crew.things.some(c => c.kind === 'woodrack' && c.map === 'world' && nearHome(p, c) && c.wood > 0) ? [p.x, p.y] : null); if (!tree) return;   // (no flint anywhere: the sticks are laid once, ready, and the pit waits)
       const job = { kind: 'wood', claim: 'fire' + f.id, limit: 21600 };
       const back = () => { const S0 = job.src; if (!S0 || !(pk.flint > 0)) return botHome(p);          // THE FLINT GOES BACK WHERE IT WAS (Tom: "Just use it and then go put it back")
         botLeg(p, job, [S0.x, S0.y], 'return', BOTS.work / 2, () => { pk.flint = 0; S0.put(); p.tools = {}; quiet(); botHome(p); }); };
@@ -411,10 +436,17 @@
         if (f.until > t) f.until = Math.min(t + FR.hours * H, f.until + job.sticks * FR.stick * H);   // onto a burning fire
         else { f.wood = Math.min(FR.hours / FR.stick, (f.wood || 0) + job.sticks); botLight(p, f, t); }   // into a cold pit, and lit if they carry a flint or a flint rock
         deedOf(p.cast, 'fire', job.sticks); quiet(); back(); };
-      const toFire = () => { job.sticks = BOTS.carry; botClaim[job.claim] = p.who; botLeg(p, job, [f.x, f.y], 'carry', BOTS.work, atFire, () => { botSkip['fire' + f.id] = tick + 36000; }); };
+      const toFire = () => { job.sticks = job.had || BOTS.carry; botClaim[job.claim] = p.who; botLeg(p, job, [f.x, f.y], 'carry', BOTS.work, atFire, () => { botSkip['fire' + f.id] = tick + 36000; }); };
       const toTree = () => botLeg(p, job, tree, 'go', BOTS.work, toFire);
+      const rack = crew.things.find(c => c.kind === 'woodrack' && c.map === 'world' && nearHome(p, c) && c.wood > 0);
+      if (rack && !src) return botGo(p, job, [rack.x, rack.y], () => { const n = Math.min(BOTS.carry, rack.wood || 0); if (n < 1) return botHome(p); rack.wood -= n; job.had = n; quiet(); toFire(); });   // the tribe's firewood rack first: that is what it is for
       if (!src) return botGo(p, job, tree, toFire);
       return botGo(p, job, [src.x, src.y], () => { if (src.take()) { pk.flint = 1; job.src = src; p.tools = { flint: 1 }; quiet(); } toTree(); }); });   // the tribe's flint first, from wherever it lies; then the wood
+    /* stock: firewood onto the tribe's rack (Tom, 2026-12-07: the tribe-minded put "firewood on the rack ... for everyone"). The emptier the rack, the more it calls; the Tribe-minded dial is the weight: at 1 only an empty rack, at 2 under half, at 3 under two thirds, at 0 never. */
+    const RK = ((G && G.SURVIVOR_BUILDS) || {}).woodrack || { holds: 16 }, lowRack = (D.tribe || 0) > 0 ? crew.things.find(c => c.kind === 'woodrack' && c.map === 'world' && nearHome(p, c) && (c.wood || 0) < RK.holds && !botClaim['rack' + c.id]) : null;
+    add('stock', lowRack ? 1 - (lowRack.wood || 0) / RK.holds : 0, D.tribe || 0, () => { const tree = nearestOf(p, L.trees, () => true); if (!tree) return;
+      const job = { kind: 'stock', claim: 'rack' + lowRack.id, limit: 14400 };
+      return botGo(p, job, tree, () => { botClaim[job.claim] = p.who; botLeg(p, job, [lowRack.x, lowRack.y], 'carry', BOTS.work / 2, () => { if (crew.things.includes(lowRack)) { const n = Math.min(BOTS.carry, RK.holds - (lowRack.wood || 0)); lowRack.wood = (lowRack.wood || 0) + n; deedOf(p.cast, 'fire', n); } quiet(); botHome(p); }); }); });
     /* build */
     const site = dial('build') > 0 ? botSite(p) : null, next = dial('build') > 0 && !site ? botNext(p) : null, cane = (site || next) ? nearestOf(p, L.canes, q => canesAt(q[0] + ',' + q[1], now).left > 0) : null;
     add('build', cane ? (site ? 1 : 0.8) : 0, dial('build') * tilt, () => {
