@@ -420,6 +420,7 @@
   async function buildFlow() { let id = await buildPick(); while (id) { const r = await placeMode(id); if (r !== 'list') return; id = await buildPick(); } }
   G.survivorBuild = buildFlow;
   G.survivorPlacing = () => placing ? { id: placing.id, ok: placing.ok, dx: placing.x - G.player.tx, dy: placing.y - G.player.ty } : null;   // tests
+  G.survivorPackSlot = () => { if (!packView || packView.at !== 'grid') return null; const sl = packView.slots[(packView.top + packView.r) * PV.cols + packView.c]; return sl ? { name: sl.name, n: sl.n } : null; };   // the square under the cursor (tests)
   G.survivorPackAt = () => packView ? { at: packView.at, side: packView.at === 'side' ? SIDE[packView.s][0] : null } : null;
   async function siteUse(x, y) {
     const c = crewAt(G.mapId, x, y); if (!c || c.kind !== 'site') return;
@@ -855,6 +856,7 @@
     (f.finds || []).forEach(n => out.push({ icon: n.item === 'idol' || n.item === 'advantage' || n.item === 'note' ? n.item : 'note', n: 1, name: String(n.name || 'A FIND').toUpperCase(), read: [n.name, n.text || ''] }));
     if (f.notes && f.notes.length) out.push({ icon: 'note', n: f.notes.length, name: 'NOTE', read: ['NOTES', f.notes.filter(Boolean).join('\n\n') || 'Nothing is written on it.'] });
     if ((f.canteen_f || 0) + (f.canteen || 0) > 0) out.push({ icon: f.canteen_f ? 'canteen_f' : 'canteen', n: 1, name: f.canteen_f ? 'CANTEEN, FULL' : 'CANTEEN, EMPTY', drink: !!f.canteen_f });   // the canteen comes last, after what was gathered: the first squares stay the food and the tools
+    out.push({ icon: 'map', n: 1, name: 'MAP', map: true });   // the map: always in the backpack, its last square (Tom, 2026-12-06)
     return out;
   }
   const PV = { gx: 5, gy: 17, cw: 32, ch: 27, cols: 4, rows: 3, sx: 136 };                // the grid, and where the side strip starts
@@ -877,6 +879,7 @@
     }
     const sl = w.slot; if (!sl) return false;
     if (sl.hand) { if (stow()) G.audio.sfx('move'); return false; }
+    if (sl.map) { q.then = 'map'; return true; }
     if (sl.drink != null) { if (sl.drink) drink(); else await say('Empty. A well fills it.'); return false; }                          // away it goes; the view stays open
     if (sl.take) { if (f[sl.take] > 0) { f[sl.take]--; if (!G.survivorHands.toHand(sl.take)) f[sl.take]++; } return true; }   // into your hands (HANDS, below): the view shuts so you can use it
     if (sl.read) { await G.panel(String(sl.read[0]).toUpperCase(), sl.read[1]); return false; }
@@ -905,6 +908,7 @@
       }
     } finally { packView = null; G.input.clear(); }
     if (q.then === 'build') await buildFlow();
+    if (q.then === 'map') await openMap();
   }
   G.openPack = openPack;
   addEventListener('pointerdown', e => {                          // a tap picks a thing; a second tap on it is A; a tap on the bottom lines shuts the pack
@@ -942,6 +946,7 @@
     else if (w.kind === 'mat') { name = 'SLEEPING MAT'; line = f.matAt ? 'It is laid out. Move it?' : 'Lay it on clear ground.'; act = 'A ' + (f.matAt ? 'MOVE' : 'LAY'); }
     else if (w.kind === 'side') { name = w.side[1]; line = w.side[0] === 'down' && gone ? 'It is not with you.' : w.side[2]; act = 'A ' + w.side[3]; }
     else if (w.slot && w.slot.drink != null) { name = w.slot.name; line = 'Thirst: ' + THIRST_NAME[thirstLvl()].toLowerCase() + '.'; act = w.slot.drink ? 'A DRINK' : ''; }
+    else if (w.slot && w.slot.map) { name = 'MAP'; act = 'A OPEN'; }
     else if (w.slot && w.slot.hand) { name = w.slot.name; line = BOXES[f.hand] ? 'Too big for the backpack.' : ''; act = BOXES[f.hand] ? '' : 'A PUT AWAY'; }
     else if (w.slot) { const sl = w.slot; name = sl.name + (sl.n > 1 ? ' x' + sl.n : ''); if (sl.eat) { const base = sl.eat.replace(/_[co]$/, ''), d = FOOD[base], lvl = /_c$/.test(sl.eat) ? d.cooked : /_o$/.test(sl.eat) ? d.raw : d.open ? -1 : d.raw; line = lvl === -1 ? 'Shut. Crack it on a rock.' : !lvl ? 'Cook it first.' : 'Eat it: belly ' + STEP_NAME[lvl].toLowerCase() + '.'; act = 'A TAKE OUT'; } else { line = sl.read ? 'Something is written.' : sl.says; act = sl.read ? 'A READ' : sl.take ? 'A TAKE OUT' : ''; } }
     else { name = q.slots.length ? 'EMPTY' : 'EMPTY BACKPACK'; line = q.slots.length ? '' : 'Apart from sand.'; }
@@ -1880,8 +1885,85 @@
      above: land and sea, a dot a chart square (six tiles), about 200 tiles across. You are the blinking dot in the middle.
      Your tribe's camp is a dot in its colour; when it is off the square, the dot sits on the edge towards it, so it always
      points the way home. (The size, the corner and the camp pointer are Claude's choices.) */
-  const MINI = { n: 33, x: 3, y: 144 - 33 - 3 };                 // bottom left (Tom, 2026-12-06: "Mini map lower left in my mind")
+  /* THE MAP IN THE BACKPACK (Tom, 2026-12-06, by voice). Of the mini map: "it seems like it's overpowered"; "suppress the mini map because
+     I like it, but let's just get it out of there for now, but try how I like the backpack map". So the mini map is switched off
+     (MINI.on), not taken out. The map: "a map that rendered as your character explored it, and you had a map in your backpack that you
+     had to actually open and see where you were at"; "Whole map blank until you walk around. Just you"; you are "a small red dot that
+     doesn't blink"; "a nice, cute little white border on it", "and a crease line"; "drawn with a bit of a zigzag pattern to show it's
+     an accordion unspread open ... while keeping the map nice and clear". Later the trail torches will be the only other marks on it.
+     HOW (Claude's): a dot of the map is one square of the chart (6 tiles), the same picture the mini map used. Where you walk, the
+     dot you are on and the ones touching it are drawn in, about what the screen showed you. What you have seen is kept on this device
+     only (it is yours alone), in blocks of 64 by 64 dots, and starts blank with each new season. The fold shows only in the white
+     border (its top and bottom edges zigzag) and as dotted crease lines, so the map itself stays straight and clear. The D-pad slides
+     the map; A brings it back to you. */
+  const MAPK = 'survivor-map-v1', CHN = 64, MAPW = { x: 14, y: 24, w: 132, h: 96, fold: 22, z: 2 };   // z: screen dots to one dot of the chart (2: the sheet shows about one camp's ground, 400 tiles across)
+  let mapMem = null, mapBits = {}, mapPics = {}, mapAt = '', mapDirty = 0, mapView = null;
+  const mapSeason = () => (crew.season && crew.season.begun && crew.season.begunAt) || 0;
+  function mapLoad() {
+    if (mapMem && mapMem.s === mapSeason()) return mapMem;
+    let m = null; try { m = JSON.parse(localStorage.getItem(MAPK)); } catch (e) { /* none */ }
+    if (!m || m.s !== mapSeason() || !m.c) m = { s: mapSeason(), c: {} };
+    mapMem = m; mapBits = {}; mapPics = {}; return m;
+  }
+  function mapChunk(k, make) {                                    // the seen-dots of one block, as bits
+    if (mapBits[k]) return mapBits[k]; const m = mapLoad(); let a = null;
+    if (m.c[k]) { try { const b = atob(m.c[k]); a = new Uint8Array(CHN * CHN / 8); for (let i = 0; i < a.length && i < b.length; i++) a[i] = b.charCodeAt(i); } catch (e) { a = null; } }
+    if (!a && make) a = new Uint8Array(CHN * CHN / 8);
+    if (a) mapBits[k] = a; return a;
+  }
+  function mapPic(k) {                                            // the same block as a picture: only what was seen
+    if (mapPics[k]) return mapPics[k]; const a = mapChunk(k); if (!a || !G.islandSeaPic) return null;
+    const c = G.makeCanvas(CHN, CHN), sea = G.islandSeaPic(), q = k.split(',').map(Number), x = c.c.getContext('2d');
+    for (let i = 0; i < CHN * CHN; i++) if (a[i >> 3] & (1 << (i & 7))) { const lx = i % CHN, ly = Math.floor(i / CHN); x.drawImage(sea, q[0] * CHN + lx, q[1] * CHN + ly, 1, 1, lx, ly, 1, 1); }
+    return (mapPics[k] = c.c);
+  }
+  function mapSee(px, py) {                                       // this dot and the ones touching it
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const x = px + dx, y = py + dy; if (x < 0 || y < 0) continue;
+      const k = Math.floor(x / CHN) + ',' + Math.floor(y / CHN), a = mapChunk(k, true), i = (y % CHN) * CHN + (x % CHN); if (a[i >> 3] & (1 << (i & 7))) continue;
+      a[i >> 3] |= 1 << (i & 7); mapDirty = mapDirty || 1; mapMem.dirty = mapMem.dirty || {}; mapMem.dirty[k] = 1;
+      if (mapPics[k] && G.islandSeaPic) mapPics[k].getContext('2d').drawImage(G.islandSeaPic(), x, y, 1, 1, x % CHN, y % CHN, 1, 1); }
+  }
+  function mapSave() {
+    const m = mapLoad(), d = m.dirty || {}; Object.keys(d).forEach(k => { const a = mapBits[k]; if (!a) return; let b = ''; for (let i = 0; i < a.length; i++) b += String.fromCharCode(a[i]); m.c[k] = btoa(b); });
+    delete m.dirty; mapDirty = 0; try { localStorage.setItem(MAPK, JSON.stringify({ s: m.s, c: m.c })); } catch (e) { /* full: the map still works till the page shuts */ }
+  }
+  G.overlays.unshift(function mapWalk() {                         // draws nothing: it notes where you have been
+    if (G.state.scene !== 'world' || !G.S || !G.islandPlace || !G.ISLAND_SET) return; mapLoad();
+    const at = G.islandPlace(); if (!at.out) return; const K = G.ISLAND_SET.k || 6, px = Math.floor(at.x / K), py = Math.floor(at.y / K), key = px + ',' + py;
+    if (key !== mapAt) { mapAt = key; mapSee(px, py); }
+    if (mapDirty && ++mapDirty > 180) mapSave();
+  });
+  async function openMap() {
+    mapView = { ox: 0, oy: 0 }; G.input.clear(); G.audio.sfx('select');
+    try { while (true) { await G.frame(); const b = G.input.pop(); if (!b) continue;
+      if (b === 'b' || b === 'start') break;
+      if (b === 'a') { mapView.ox = 0; mapView.oy = 0; } else if (b === 'left') mapView.ox -= 8; else if (b === 'right') mapView.ox += 8; else if (b === 'up') mapView.oy -= 8; else if (b === 'down') mapView.oy += 8; } }
+    finally { mapView = null; if (mapDirty) mapSave(); G.input.clear(); G.audio.sfx('select'); }
+  }
+  G.survivorMap = { open: openMap, seen: (px, py) => { const a = mapChunk(Math.floor(px / CHN) + ',' + Math.floor(py / CHN)), i = (py % CHN) * CHN + (px % CHN); return !!(a && (a[i >> 3] & (1 << (i & 7)))); }, view: () => mapView, at: () => { const at = G.islandPlace(), K = G.ISLAND_SET.k || 6; return [Math.floor(at.x / K), Math.floor(at.y / K)]; }, win: MAPW, save: mapSave };
+  G.overlays.push(function drawMap() {
+    if (!mapView || !G.ISLAND_SET) return; const W = MAPW, K = G.ISLAND_SET.k || 6, at = G.islandPlace(), px = Math.floor(at.x / K), py = Math.floor(at.y / K);
+    G.rect(0, 0, 160, 144, C.IN);
+    /* the sheet: a white border whose top and bottom edges zigzag, panel by panel, like a map folded as an accordion and opened out */
+    const zig = x => { const t = (x - W.x) % (W.fold * 2), u = t < W.fold ? t : W.fold * 2 - t; return Math.round(u * 2 / W.fold); };   // 0, 1 or 2 dots
+    for (let x = W.x - 4; x < W.x + W.w + 4; x++) { const z = zig(Math.max(W.x, Math.min(W.x + W.w - 1, x)));
+      G.rect(x, W.y - 5 - z, 1, W.h + 11, C.PW); G.rect(x, W.y - 4 - z, 1, W.h + 9, C.CR); }
+    G.rect(W.x - 5, W.y - 4, 1, W.h + 9, C.PW); G.rect(W.x + W.w + 4, W.y - 4 - zig(W.x + W.w - 1), 1, W.h + 9, C.PW);
+    G.rect(W.x, W.y, W.w, W.h, C.BT);                                                                            // blank paper
+    const Z = W.z, vw = W.w / Z, vh = W.h / Z, wx = px - (vw >> 1) + mapView.ox, wy = py - (vh >> 1) + mapView.oy;   // the chart dot at the window's corner
+    G.ctx.imageSmoothingEnabled = false;
+    for (let cy = Math.floor(wy / CHN); cy <= Math.floor((wy + vh - 1) / CHN); cy++) for (let cx = Math.floor(wx / CHN); cx <= Math.floor((wx + vw - 1) / CHN); cx++) {
+      if (cx < 0 || cy < 0) continue; const pic = mapPic(cx + ',' + cy); if (!pic) continue;
+      const sx = Math.max(wx, cx * CHN), sy = Math.max(wy, cy * CHN), ex = Math.min(wx + vw, cx * CHN + CHN), ey = Math.min(wy + vh, cy * CHN + CHN);
+      if (ex > sx && ey > sy) G.ctx.drawImage(pic, sx - cx * CHN, sy - cy * CHN, ex - sx, ey - sy, W.x + (sx - wx) * Z, W.y + (sy - wy) * Z, (ex - sx) * Z, (ey - sy) * Z); }
+    for (let x = W.x + W.fold, n = 0; x < W.x + W.w; x += W.fold, n++) for (let y = W.y - 4; y < W.y + W.h + 4; y += 3) G.rect(x, y, 1, 1, n % 2 ? C.CR : C.PW);   // the creases: dotted, so the map under them stays clear
+    const dx = W.x + (px - wx) * Z, dy = W.y + (py - wy) * Z;                                                                // you: a small red dot, steady
+    if (dx >= W.x + 1 && dx < W.x + W.w - 2 && dy >= W.y + 1 && dy < W.y + W.h - 2) { G.rect(dx - 1, dy - 1, 4, 4, C.IN); G.rect(dx, dy, 2, 2, C.RB); }
+    G.text('MAP', W.x - 4, 5, C.CR); G.text(G.btn('B') + ' CLOSE', 160 - 10 - (G.btn('B').length + 6) * 6, 5, C.SK);
+  });
+  const MINI = { n: 33, x: 3, y: 144 - 33 - 3, on: false };                 // bottom left (Tom, 2026-12-06: "Mini map lower left in my mind")
   G.overlays.unshift(function drawMini() {
+    if (!MINI.on) return;
     if (G.state.scene !== 'world' || !G.S || G.dlg || !G.cam || !G.islandSeaPic || !G.ISLAND_SET) return;
     const pic = G.islandSeaPic(), at = G.islandPlace(), K = G.ISLAND_SET.k || 6, n = MINI.n, h = n >> 1, cx = Math.floor(at.x / K), cy = Math.floor(at.y / K), x0 = MINI.x, y0 = MINI.y;
     G.rect(x0 - 1, y0 - 1, n + 2, n + 2, C.IN); G.rect(x0, y0, n, n, C.SA);

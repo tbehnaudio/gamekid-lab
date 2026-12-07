@@ -391,6 +391,8 @@
     basket_s: { name: 'SMALL BASKET', hold: false, icon: p => { p.rect(1, 3, 6, 5, IN); p.rect(2, 4, 4, 3, AM); p.rect(1, 5, 6, 1, BT); p.px(3, 6, WN); p.px(5, 6, WN); p.rect(2, 3, 4, 1, CR); } },
     basket_l: { name: 'BIG BASKET', hold: false, icon: p => { p.rect(0, 3, 8, 5, IN); p.rect(1, 4, 6, 3, AM); p.rect(0, 5, 8, 1, BT); p.px(2, 6, WN); p.px(4, 6, WN); p.px(6, 6, WN); p.rect(1, 3, 6, 1, CR); p.rect(2, 0, 1, 3, IN); p.rect(5, 0, 1, 3, IN); p.rect(3, 0, 2, 1, IN); } },
     /* the canteen (Tom, 2026-12-04): a round flask with a cap and a strap; water shows in it when it is full */
+    /* the map (Tom, 2026-12-06): a folded sheet, white edge, a little land and sea, a red dot */
+    map:       { name: 'MAP', hold: false, icon: p => { p.rect(0, 1, 8, 6, IN); p.rect(1, 2, 6, 4, CR); p.rect(1, 2, 2, 4, SA); p.rect(3, 3, 3, 2, MT); p.px(5, 4, RB); p.px(3, 2, PW); p.px(3, 5, PW); p.px(0, 0, IN); p.px(7, 7, IN); } },
     canteen:   { name: 'CANTEEN', hold: false, icon: p => { p.rect(3, 0, 2, 2, IN); p.rect(1, 2, 6, 6, IN); p.rect(2, 3, 4, 4, PW); p.px(2, 3, CR); p.px(6, 1, IN); p.px(7, 2, IN); } },
     canteen_f: { name: 'FULL CANTEEN', hold: false, icon: p => { p.rect(3, 0, 2, 2, IN); p.rect(1, 2, 6, 6, IN); p.rect(2, 3, 4, 4, TL); p.rect(2, 3, 4, 1, CR); p.px(3, 5, CR); p.px(6, 1, IN); p.px(7, 2, IN); } },
     rice:    { name: 'RICE', hold: false, icon: p => { p.rect(1, 4, 6, 3, IN); p.rect(2, 3, 4, 1, IN); p.rect(0, 5, 8, 2, IN); p.rect(1, 5, 6, 1, CR); p.rect(2, 4, 4, 1, CR); p.rect(1, 6, 6, 1, LV); p.px(3, 3, CR); p.px(2, 5, LV); p.px(5, 4, LV); p.px(4, 6, CR); } },   // a small heap of grains
