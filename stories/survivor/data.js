@@ -446,7 +446,7 @@
   async function buildFlow() { let id = await buildPick(); while (id) { const r = await placeMode(id); if (r !== 'list') return; id = await buildPick(); } }
   G.survivorBuild = buildFlow;
   G.survivorPlacing = () => placing ? { id: placing.id, ok: placing.ok, dx: placing.x - G.player.tx, dy: placing.y - G.player.ty } : null;   // tests
-  G.survivorPackSlot = () => { if (packView && packView.at === 'hand') return { name: 'HAND', n: 1, hand: F().hand || null }; if (!packView || packView.at !== 'grid') return null; const sl = packView.slots[(packView.top + packView.r) * PV.cols + packView.c]; return sl ? { name: sl.name, n: sl.n } : null; };   // the square under the cursor (tests)
+  G.survivorPackSlot = () => { if (packView && packView.at === 'hand') return { name: 'HAND', n: 1, hand: F().hand || null }; if (packView && packView.at === 'pocket') { const sl = pockets()[packView.k]; return { name: sl ? sl.name : 'POCKET', n: sl ? 1 : 0, pocket: packView.k }; } if (!packView || packView.at !== 'grid') return null; const sl = packView.slots[(packView.top + packView.r) * PV.cols + packView.c]; return sl ? { name: sl.name, n: sl.n } : null; };   // the square under the cursor (tests)
   G.survivorPackAt = () => packView ? { at: packView.at, side: packView.at === 'side' ? SIDE[packView.s][0] : null } : null;
   async function siteUse(x, y) {
     const c = crewAt(G.mapId, x, y); if (!c || c.kind !== 'site') return;
@@ -783,7 +783,7 @@
       G.toast('NO BACKPACK. IT STAYS.'); return null;
     }
     if (notYours(ISLAND.where(G.mapId, x, y), l.item)) return null;
-    if (packRoom() < 1) { G.toast('BACKPACK FULL'); return null; }   // nine slots (a find is not a gift: Tom, 2026-12-07)
+    if (!OWNED[l.item] && packRoom() < 1) { G.toast('BACKPACK FULL'); return null; }   // nine slots (a find is not a gift: Tom, 2026-12-07)
     const here = ISLAND.where(G.mapId, x, y);
     liftAt(here);
     const g = groundTake(here) || {};
@@ -897,18 +897,20 @@
     each(f.advantage || 0, { icon: 'advantage', n: 1, name: 'ADVANTAGE', says: 'Keep it secret.' });
     (f.finds || []).forEach(n => out.push({ icon: n.item === 'idol' || n.item === 'advantage' || n.item === 'note' ? n.item : 'note', n: 1, name: String(n.name || 'A FIND').toUpperCase(), read: [n.name, n.text || ''] }));
     (f.notes || []).forEach(t => out.push({ icon: 'note', n: 1, name: 'NOTE', read: ['NOTE', t || 'Nothing is written on it.'] }));
-    /* the canteen and the map: things like any other now (2026-12-07). They can be taken out and left somewhere; only their owner picks them up again */
-    if ((f.canteen_f || 0) + (f.canteen || 0) > 0) out.push({ icon: f.canteen_f ? 'canteen_f' : 'canteen', n: 1, name: f.canteen_f ? 'CANTEEN, FULL' : 'CANTEEN, EMPTY', drink: !!f.canteen_f, take: f.canteen_f ? 'canteen_f' : 'canteen' });
-    if (f.map > 0) out.push({ icon: 'map', n: 1, name: 'MAP', map: true, take: 'map' });
     return out;
   }
-  const PV = { gx: 5, gy: 17, cw: 32, ch: 27, cols: 3, rows: 3, sx: 136, hx: 103 };                // the grid, and where the side strip starts
-  const SP = 22;                                                // the side buttons: four, this far apart
-  const SIDE = [['sched', 'SCHEDULE', 'The season, day by day.', 'READ'], ['build', 'BUILD', 'Furniture for camp.', 'OPEN'], ['down', 'SET PACK DOWN', 'Leave it on the ground.', 'SET DOWN'], ['more', 'MORE', 'Sound, view, buttons.', 'OPEN']];
+  /* THE POCKETS (Tom, 2026-12-07, 08:45: "like how backpacks have a little water bottle spot"; "I want the map in its own pocket above
+     the canteen"). The map and the canteen do not take one of the nine squares: each has a pocket of its own, under the hand. */
+  const pockets = () => { const f = F(); return [f.map > 0 ? { icon: 'map', n: 1, name: 'MAP', map: true, take: 'map' } : null,
+    (f.canteen_f || 0) + (f.canteen || 0) > 0 ? { icon: f.canteen_f ? 'canteen_f' : 'canteen', n: 1, name: f.canteen_f ? 'CANTEEN, FULL' : 'CANTEEN, EMPTY', drink: !!f.canteen_f, take: f.canteen_f ? 'canteen_f' : 'canteen' } : null]; };
+  const PV = { gx: 4, gy: 17, cw: 31, ch: 27, cols: 3, rows: 3, sx: 131, sw: 27, sh: 18, hx: 98 };                // the grid, and where the side strip starts
+  const SP = 20.3;                                              // the side buttons: four, this far apart (the height of the grid between them)
+  const SIDE = [['sched', 'SCHEDULE', 'The season, day by day.', 'READ'], ['build', 'BUILD', 'Furniture for camp.', 'OPEN'], ['down', 'SET PACK DOWN', 'Leave it on the ground.', 'SET DOWN'], ['more', 'MAKE IT YOURS', 'Sound and buttons.', 'OPEN']];
   function pvAt(q) {                                             // what the cursor is on: { kind, slot? , side? }
     if (q.at === 'mat') return { kind: 'mat' };
     if (q.at === 'side') return { kind: 'side', side: SIDE[q.s] };
     if (q.at === 'hand') return { kind: 'hand' };
+    if (q.at === 'pocket') return { kind: 'slot', pocket: q.k, slot: pockets()[q.k] || null };
     return { kind: 'slot', slot: q.slots[q.top * PV.cols + q.r * PV.cols + q.c] || null };
   }
   async function pvDo(q) {                                       // A on whatever the cursor is on. true: shut the view
@@ -918,8 +920,15 @@
       if (w.side[0] === 'sched') { await G.syllabus(); return false; }
       if (w.side[0] === 'build') { q.then = 'build'; return true; }                           // the pack shuts, then the list and the marker
       if (w.side[0] === 'down') { if (f.packAt) { await say('Your backpack is not with you. You left it out on the set.'); return false; } await setDown(); return true; }
-      /* MORE holds what the gear did (Tom, 2026-12-06, of the gear on the console: "I want it gone") */
-      { const i = await G.ask(['GAME MENU', 'ARRANGE BUTTONS', 'BACK']); if (i === 0) { await oldMenu(); return true; } if (i === 1 && G.pad && G.pad.arrange) { G.pad.arrange(true); return true; } return false; }
+      /* THE PAINTBRUSH (Tom, 2026-12-07: "that's where we're gonna put the editor for your character. And for your torch"; of the old game
+         menu: "a lot of that is just development stuff that won't be needed"). It holds what a player needs: sound, the buttons, a clean
+         start. The character and torch editors come here when they are built. The old menu shows only on the host's own game or with
+         ?dev=1 in the address. */
+      { const dev = G.HOSTMODE || /[?&]dev=1\b/.test(location.search), opts = ['SOUND ' + (G.audio.isMuted() ? 'OFF' : 'ON'), 'ARRANGE BUTTONS', 'RESET THIS GAME'].concat(dev ? ['GAME MENU'] : [], ['BACK']), i = await G.ask(opts), o = opts[i];
+        if (o && o.indexOf('SOUND') === 0) { G.audio.setMuted(!G.audio.isMuted()); G.audio.init(); return false; }
+        if (o === 'ARRANGE BUTTONS' && G.pad && G.pad.arrange) { G.pad.arrange(true); return true; }
+        if (o === 'RESET THIS GAME') { await G.resetMine(); return true; }
+        if (o === 'GAME MENU') { await oldMenu(); return true; } return false; }
     }
     if (w.kind === 'hand') { if (f.hand && stow()) G.audio.sfx('move'); return false; }      // the hands: A puts it away, if a slot is free
     const sl = w.slot; if (!sl) return false;
@@ -939,17 +948,18 @@
         await G.frame(); q.t++; q.slots = packSlots();
         const maxTop = Math.max(0, Math.ceil(q.slots.length / PV.cols) - PV.rows); q.top = Math.min(q.top, maxTop);
         let b = G.input.pop();
-        if (q.tap) { const tp = q.tap; q.tap = null; const same = tp.at === q.at && (tp.at === 'mat' || tp.at === 'hand' || (tp.at === 'side' ? tp.s === q.s : tp.r === q.r && tp.c === q.c)); if (tp.at === 'shut') b = 'b'; else { q.at = tp.at; if (tp.at === 'side') q.s = tp.s; if (tp.at === 'grid') { q.r = tp.r; q.c = tp.c; } if (same) b = 'a'; else G.audio.sfx('move'); } }
+        if (q.tap) { const tp = q.tap; q.tap = null; const same = tp.at === q.at && (tp.at === 'mat' || tp.at === 'hand' || (tp.at === 'pocket' ? tp.k === q.k : false) || (tp.at === 'side' ? tp.s === q.s : tp.r === q.r && tp.c === q.c)); if (tp.at === 'shut') b = 'b'; else { q.at = tp.at; if (tp.at === 'side') q.s = tp.s; if (tp.at === 'pocket') q.k = tp.k; if (tp.at === 'grid') { q.r = tp.r; q.c = tp.c; } if (same) b = 'a'; else G.audio.sfx('move'); } }
         if (!b) continue;
         if (b === 'b' || b === 'start') break;
         if (b === 'a') { G.audio.sfx('select'); if (await pvDo(q)) break; G.input.clear(); continue; }
-        const was = q.at + q.r + q.c + q.s + q.top;
+        const was = q.at + q.r + q.c + q.s + q.top + (q.k || 0);
         if (q.at === 'mat') { if (b === 'down') q.at = F().packAt ? 'side' : 'grid'; }
-        else if (q.at === 'side') { if (b === 'up') { if (q.s > 0) q.s--; else q.at = 'mat'; } else if (b === 'down') q.s = Math.min(SIDE.length - 1, q.s + 1); else if (b === 'left' && !F().packAt) q.at = 'hand'; }
-        else if (q.at === 'hand') { if (b === 'up') q.at = 'mat'; else if (b === 'right') { q.at = 'side'; q.s = 0; } else if (b === 'left' || b === 'down') { q.at = 'grid'; if (b === 'left') q.c = PV.cols - 1; } }
-        else { if (b === 'left') q.c = Math.max(0, q.c - 1); else if (b === 'right') { if (q.c < PV.cols - 1) q.c++; else q.at = 'hand'; }
+        else if (q.at === 'side') { if (b === 'up') { if (q.s > 0) q.s--; else q.at = 'mat'; } else if (b === 'down') q.s = Math.min(SIDE.length - 1, q.s + 1); else if (b === 'left' && !F().packAt) { if (q.s === 0) q.at = 'hand'; else { q.at = 'pocket'; q.k = q.s < 3 ? 0 : 1; } } }
+        else if (q.at === 'hand') { if (b === 'up') q.at = 'mat'; else if (b === 'right') { q.at = 'side'; q.s = 0; } else if (b === 'down') { q.at = 'pocket'; q.k = 0; } else if (b === 'left') { q.at = 'grid'; q.c = PV.cols - 1; q.r = 0; } }
+        else if (q.at === 'pocket') { if (b === 'up') { if (q.k) q.k = 0; else q.at = 'hand'; } else if (b === 'down') q.k = 1; else if (b === 'right') { q.at = 'side'; q.s = q.k ? 3 : 1; } else if (b === 'left') { q.at = 'grid'; q.c = PV.cols - 1; q.r = q.k + 1; } }
+        else { if (b === 'left') q.c = Math.max(0, q.c - 1); else if (b === 'right') { if (q.c < PV.cols - 1) q.c++; else if (q.r === 0) q.at = 'hand'; else { q.at = 'pocket'; q.k = Math.min(1, q.r - 1); } }
           else if (b === 'up') { if (q.r > 0) q.r--; else if (q.top > 0) q.top--; else q.at = 'mat'; } else if (b === 'down') { if (q.r < PV.rows - 1) q.r++; else if (q.top < maxTop) q.top++; } }
-        if (was !== q.at + q.r + q.c + q.s + q.top) G.audio.sfx('move');
+        if (was !== q.at + q.r + q.c + q.s + q.top + (q.k || 0)) G.audio.sfx('move');
       }
     } finally { packView = null; G.input.clear(); }
     if (q.then === 'build') await buildFlow();
@@ -962,7 +972,7 @@
     if (y < 15) q.tap = { at: 'mat' };
     else if (y >= 104) q.tap = { at: 'shut' };
     else if (x >= PV.sx) q.tap = { at: 'side', s: Math.max(0, Math.min(SIDE.length - 1, Math.floor((y - PV.gy) / SP))) };
-    else if (x >= PV.hx - 2 && !F().packAt) q.tap = { at: 'hand' };
+    else if (x >= PV.hx - 2 && !F().packAt) { const row = Math.max(0, Math.min(2, Math.floor((y - PV.gy) / PV.ch))); q.tap = row ? { at: 'pocket', k: row - 1 } : { at: 'hand' }; }
     else if (!F().packAt) q.tap = { at: 'grid', c: Math.max(0, Math.min(PV.cols - 1, Math.floor((x - PV.gx) / PV.cw))), r: Math.max(0, Math.min(PV.rows - 1, Math.floor((y - PV.gy) / PV.ch))) };
   }, true);
   G.overlays.push(function drawPack() {
@@ -973,18 +983,27 @@
     G.rect(0, 0, 160, 14, C.IN); G.rect(16, 1, 128, 12, hi(q.at === 'mat')); G.rect(17, 2, 126, 10, C.EM); for (let i = 0; i < 9; i++) G.rect(24 + i * 14, 2, 1, 10, C.MT); G.rect(40, 1, 3, 12, C.WN); G.rect(117, 1, 3, 12, C.WN);
     G.rect(54, 3, 52, 9, C.EM); G.text('MAT', 71, 3, C.CR);
     /* the inside: dark, with a square for each kind of thing */
-    G.rect(PV.gx - 3, PV.gy - 2, PV.cw * PV.cols + 4, PV.ch * PV.rows + 4, C.IN);
+    G.rect(PV.gx - 2, PV.gy - 2, PV.cw * PV.cols + 2, PV.ch * PV.rows + 2, C.IN);
     for (let i = 0; i < PV.cols * PV.rows; i++) { const c = i % PV.cols, r = Math.floor(i / PV.cols), x = PV.gx + c * PV.cw, y = PV.gy + r * PV.ch, on = q.at === 'grid' && q.r === r && q.c === c, sl = gone ? null : q.slots[q.top * PV.cols + i];
       G.rect(x, y, PV.cw - 2, PV.ch - 2, on ? (blink ? C.AM : C.CR) : C.PW); G.rect(x + 1, y + 1, PV.cw - 4, PV.ch - 4, gone ? C.PW : on ? C.BT : C.LV);
-      if (sl) icon(sl.icon, x + 7, y + 4); }
-    if (!gone) { const x = PV.hx, y = PV.gy, on = q.at === 'hand'; G.rect(x - 3, y - 2, PV.cw + 2, PV.ch + 2, C.IN); G.rect(x, y, PV.cw - 2, PV.ch - 2, on ? (blink ? C.AM : C.CR) : C.AM); G.rect(x + 1, y + 1, PV.cw - 4, PV.ch - 4, C.CR); G.text('HAND', x + 3, y + PV.ch - 11, C.PW); if (f.hand) icon(f.hand, x + 7, y + 1); }   // the hands: a spot of their own, beside the nine
+      if (sl) icon(sl.icon, x + 6, y + 4); }
+    G.rect(PV.hx - 2, PV.gy - 2, PV.cw + 2, PV.ch * 3 + 2, C.IN);                                  // the middle column: the hands, then the two pockets
+    if (!gone) { const x = PV.hx, y = PV.gy, on = q.at === 'hand'; G.rect(x, y, PV.cw - 2, PV.ch - 2, on ? (blink ? C.AM : C.CR) : C.AM); G.rect(x + 1, y + 1, PV.cw - 4, PV.ch - 4, C.CR); G.text('HAND', x + 3, y + PV.ch - 11, C.PW); if (f.hand) icon(f.hand, x + 6, y + 1); }
+    pockets().forEach((sl, k) => { const x = PV.hx, y = PV.gy + (k + 1) * PV.ch, on = q.at === 'pocket' && q.k === k; G.rect(x, y, PV.cw - 2, PV.ch - 2, on ? (blink ? C.AM : C.CR) : C.WN); G.rect(x + 1, y + 1, PV.cw - 4, PV.ch - 4, gone ? C.WN : C.PE); G.rect(x + 1, y + 1, PV.cw - 4, 3, C.WN); G.rect(x + 3, y + 2, PV.cw - 8, 1, C.BT); if (sl && !gone) icon(sl.icon, x + 6, y + 6); });   // a pocket: its flap and stitching
     const maxTop = Math.max(0, Math.ceil(q.slots.length / PV.cols) - PV.rows); if (!gone && q.top < maxTop && blink) G.text('v', PV.gx + 60, PV.gy + PV.ch * PV.rows - 3, C.AM); if (!gone && q.top > 0 && blink) G.text('^', PV.gx + 60, PV.gy - 4, C.AM);
     /* down the side: the schedule paper, the strap to set it down, and the rest */
-    SIDE.forEach((sd, i) => { const y = PV.gy + i * SP, on = q.at === 'side' && q.s === i; G.rect(PV.sx, y, 22, 20, hi(on)); G.rect(PV.sx + 1, y + 1, 20, 18, sd[0] === 'sched' ? C.CR : sd[0] === 'down' ? C.PE : sd[0] === 'build' ? C.AM : C.LV);
-      if (sd[0] === 'sched') { for (let k = 0; k < 4; k++) G.rect(PV.sx + 4, y + 5 + k * 3, k === 3 ? 8 : 14, 1, C.PW); G.rect(PV.sx + 4, y + 3, 6, 1, C.RB); }
-      else if (sd[0] === 'down') { icon('pack', PV.sx + 3, y + 2); }
-      else if (sd[0] === 'build') { [[4, 4], [16, 4], [4, 14], [16, 14]].forEach(([a, b]) => G.rect(PV.sx + a, y + b - 2, 1, 4, C.IN)); G.rect(PV.sx + 5, y + 3, 11, 1, C.CR); G.rect(PV.sx + 5, y + 15, 11, 1, C.CR); G.rect(PV.sx + 7, y + 8, 8, 3, C.IN); G.rect(PV.sx + 8, y + 9, 4, 1, C.EM); }   // a marked-out site and its bar
-      else { for (let k = 0; k < 3; k++) G.rect(PV.sx + 5 + k * 5, y + 9, 2, 2, C.IN); } });
+    SIDE.forEach((sd, i) => { const sx = PV.sx, sw = PV.sw, y = Math.round(PV.gy + i * SP), on = q.at === 'side' && q.s === i; G.rect(sx, y, sw, PV.sh, hi(on)); G.rect(sx + 1, y + 1, sw - 2, PV.sh - 2, sd[0] === 'sched' ? C.CR : sd[0] === 'down' ? C.PE : sd[0] === 'build' ? C.AM : C.LV);
+      if (sd[0] === 'sched') { for (let k = 0; k < 4; k++) G.rect(sx + 5, y + 5 + k * 3, k === 3 ? 9 : 17, 1, C.PW); G.rect(sx + 5, y + 3, 7, 1, C.RB); }
+      else if (sd[0] === 'build') {                               // a hammer and a ruler (Tom, 2026-12-07: "let's go hammer and ruler")
+        G.rect(sx + 4, y + 3, 9, 4, C.IN); G.rect(sx + 5, y + 4, 7, 2, C.PW); G.rect(sx + 7, y + 7, 3, 8, C.IN); G.rect(sx + 8, y + 7, 1, 7, C.WN);
+        G.rect(sx + 15, y + 3, 7, 12, C.IN); G.rect(sx + 16, y + 4, 5, 10, C.BT); for (let k = 0; k < 4; k++) G.rect(sx + 16, y + 5 + k * 3, k % 2 ? 2 : 3, 1, C.IN); }
+      else if (sd[0] === 'down') {                                // the backpack as it looks on the console, an arrow down, the ground ("the icon doesn't look like the actual backpack")
+        const bx = sx + 3, by = y + 2; G.rect(bx + 1, by, 2, 2, C.IN); G.rect(bx + 6, by, 2, 2, C.IN); G.rect(bx, by + 1, 9, 9, C.IN); G.rect(bx + 1, by + 2, 7, 7, C.WN); G.rect(bx + 1, by + 2, 7, 2, C.PE); G.rect(bx + 4, by + 4, 1, 2, C.BT); G.rect(bx + 2, by + 6, 5, 2, C.IN); G.rect(bx + 3, by + 6, 3, 1, C.WN);
+        const ax = sx + 18; G.rect(ax, y + 3, 2, 7, C.IN); G.rect(ax - 2, y + 8, 6, 1, C.IN); G.rect(ax - 1, y + 9, 4, 1, C.IN); G.rect(ax, y + 10, 2, 1, C.IN); G.rect(sx + 3, y + 14, sw - 6, 1, C.IN); }
+      else {                                                      // a paintbrush standing upright, paint on its bristles, three dabs beside it ("vertical and more paintbrush looking, kind of like how the hammer and the ruler are")
+        const bx = sx + 5; G.rect(bx + 1, y + 2, 6, 1, C.IN); G.rect(bx, y + 3, 8, 5, C.IN); G.rect(bx + 1, y + 3, 6, 2, C.RB); G.rect(bx + 1, y + 5, 6, 2, C.BT);
+        G.rect(bx + 1, y + 8, 6, 3, C.IN); G.rect(bx + 2, y + 9, 4, 1, C.PW); G.rect(bx + 2, y + 11, 4, 5, C.IN); G.rect(bx + 3, y + 11, 2, 4, C.WN);
+        [[C.AM, 3], [C.SA, 7], [C.EM, 11]].forEach(([col, dy]) => { G.rect(sx + 17, y + dy, 5, 4, C.IN); G.rect(sx + 18, y + dy + 1, 3, 2, col); }); } });
     /* the bottom lines: what it is, and what A does */
     G.rect(0, 104, 160, 40, C.CR); G.rect(0, 104, 160, 1, C.IN);
     const w = pvAt(q); let name = '', line = '', act = '';
@@ -1791,7 +1810,7 @@
        backpack rule, which has always felt to me unrealistic and kind of a backdoor"). It was: a lit torch put in the pack went out. */
     if (/^torch/.test(id0)) { if (!quiet) G.toast('A TORCH IS CARRIED BY HAND'); return false; }
     const id = id0;
-    if (packRoom() < 1) { if (!quiet) G.toast('BACKPACK FULL'); return false; }   // nine slots, by this door too
+    if (!OWNED[id] && packRoom() < 1) { if (!quiet) G.toast('BACKPACK FULL'); return false; }   // nine slots, by this door too (the map and the canteen go to their pockets)
     f[id] = (f[id] || 0) + 1; f.hand = null; G.audio.sfx('select'); if (!quiet) G.toast('INTO YOUR BACKPACK: ' + WORD[id]); G.autosave(); return true;
   }
   function setDownHand() {                                       // hands onto the ground in front
