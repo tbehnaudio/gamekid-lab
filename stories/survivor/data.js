@@ -2136,7 +2136,8 @@
        You are "a small red dot that doesn't blink". "a nice, cute little white border on it", "and a crease line", "a bit of a zigzag
        pattern to show it's an accordion". No sliding ("sliding the map might come later, depending on if the view looks a little
        rough"). A or B puts it away. */
-  const MAPW = { x: 4, y: 4, w: 152, h: 136, t: 8, fold: 38 }, LIGHT = { r: 5 };   // the sheet on the screen; t: screen dots to a tile (half size); r: tiles a fire lights each way (a screen is 10 tiles wide)
+  const MAPW = { x: 4, y: 4, w: 152, h: 136, t: 8, fold: 38 }, LIGHT = { r: 8 };   // the sheet on the screen; t: screen dots to a tile (half size); r: tiles a fire or a lit trail torch lights each way. 8 (Tom, 2026-12-07: "I want the fifteen one": about 15 torches light a camp's working area; the camp fire "should match the torches"). It was 5, "one screen per torch"
+  G.SURVIVOR_LIGHT = LIGHT;
   let mapView = null;
   function mapLights() {                                          // every fire that lights the map now: [x, y] on the world
     const out = [], now = Date.now();

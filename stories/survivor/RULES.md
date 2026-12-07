@@ -132,7 +132,8 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 
 ## Map
 - The map is an item. It opens a fixed full-screen view centred on you. No sliding.
-- Only ground within 5 tiles of a burning camp fire or a lit trail torch is drawn. You are a steady red dot.
+- Only ground within 8 tiles of a burning camp fire or a lit trail torch is drawn. You are a steady red dot.
+- About 15 torches light a camp's working area (36 tiles round the beach). Only the working area is ever lit; beyond it torches mark spots. The well trail needs none.
 - A torch in someone else's hand does not light your map. The mini map is off.
 
 ## Score
@@ -217,12 +218,14 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 - Fire needs flint. The tribe's flint is fetched and walked back to where it lay.
 - Flint rock: fire out and no flint, everyone hunts. Else only Fire dial 3. The finder keeps it.
 - They build a rack, a torch stand and a table, one each, within 9 tiles of the landing. (C)
+- Trail torches: two each (three at Building 3), spaced evenly over the working area, lit at the camp fire. The machete is fetched and walked straight back.
+- Fronds: tribe-minded cut only from a palm with all three; the others take a palm down to one. Never the last.
 - Votes: each values seven things in others, rolled at random (rest only 0 or 1), plus a small like or dislike. Lowest gets the vote. Real players are judged the same.
 - Host view: Players tab, open one: dials, Values in others, Thinks of.
 - Left alone whenever the host has them.
 - TODO: schedules (grinder, regular, casual; hours checked against the economy and real play). Off schedule means gone from the island unless sitting or sleeping.
 - TODO: live on while nobody is online. Stealing, all of them, about 0.9 thefts a season. Hidden powers: play when danger passes their nerve, always at the last chance.
-- TODO: challenge skill number. Fishing, cooking finds, machete and fronds (never the last frond), trail torches, sleep, map, idols.
+- TODO: challenge skill number. Fishing, cooking finds, opening coconuts, sleep, map, idols.
 - TODO: a way to simulate whole seasons, replayable, to a merge, final three and jury vote. A simulated challenge is skill, nudged by condition, plus an equal random swing.
 - TODO: name mixer from Survivor names, never a real name.
 
