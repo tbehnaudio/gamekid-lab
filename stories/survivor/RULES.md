@@ -4,7 +4,7 @@ One short line a rule. Only what stands today; replaced rules are left out. `DES
 Tom's words, and wins if the two disagree: fix this page. **Look here before asking Tom anything.**
 
 - `TODO` = decided, not built. `(C)` = the number or detail is Claude's, to be tuned.
-- Made 2026-12-07 from the whole of `DESIGN.md`, newest first, in two passes. The set's research
+- Made 2026-12-07 from `DESIGN.md`, newest first, in two passes: 2 to 7 December entry by entry, older sections by their headlines. If a rule is missing here, check the log, then add it. The set's research
   (`SET_RESEARCH.md`) is facts about the show, not rules, and is not here.
 
 ## How we work
