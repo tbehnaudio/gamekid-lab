@@ -903,9 +903,10 @@
      the canteen"). The map and the canteen do not take one of the nine squares: each has a pocket of its own, under the hand. */
   const pockets = () => { const f = F(); return [f.map > 0 ? { icon: 'map', n: 1, name: 'MAP', map: true, take: 'map' } : null,
     (f.canteen_f || 0) + (f.canteen || 0) > 0 ? { icon: f.canteen_f ? 'canteen_f' : 'canteen', n: 1, name: f.canteen_f ? 'CANTEEN, FULL' : 'CANTEEN, EMPTY', drink: !!f.canteen_f, take: f.canteen_f ? 'canteen_f' : 'canteen' } : null]; };
-  const PV = { gx: 4, gy: 17, cw: 31, ch: 27, cols: 3, rows: 3, sx: 131, sw: 27, sh: 18, hx: 98 };                // the grid, and where the side strip starts
+  const PV = { gx: 4, gy: 17, cw: 31, ch: 27, cols: 3, rows: 3, sx: 131, sw: 27, sh: 18, hx: 98, palette: true };
+  G.survivorPackLook = PV;                                       // (tests and pictures: the palette switch)                // the grid, and where the side strip starts
   const SP = 20.3;                                              // the side buttons: four, this far apart (the height of the grid between them)
-  const SIDE = [['sched', 'SCHEDULE', 'The season, day by day.', 'READ'], ['build', 'BUILD', 'Furniture for camp.', 'OPEN'], ['down', 'SET PACK DOWN', 'Leave it on the ground.', 'SET DOWN'], ['more', 'MAKE IT YOURS', 'Sound and buttons.', 'OPEN']];
+  const SIDE = [['sched', 'SCHEDULE', 'The season, day by day.', 'READ'], ['build', 'BUILD', 'Furniture for camp.', 'OPEN'], ['down', 'SET PACK DOWN', 'Leave it on the ground.', 'SET DOWN'], ['more', 'EDIT', 'Sound and buttons.', 'OPEN']];
   function pvAt(q) {                                             // what the cursor is on: { kind, slot? , side? }
     if (q.at === 'mat') return { kind: 'mat' };
     if (q.at === 'side') return { kind: 'side', side: SIDE[q.s] };
@@ -1000,10 +1001,16 @@
       else if (sd[0] === 'down') {                                // the backpack as it looks on the console, an arrow down, the ground ("the icon doesn't look like the actual backpack")
         const bx = sx + 3, by = y + 2; G.rect(bx + 1, by, 2, 2, C.IN); G.rect(bx + 6, by, 2, 2, C.IN); G.rect(bx, by + 1, 9, 9, C.IN); G.rect(bx + 1, by + 2, 7, 7, C.WN); G.rect(bx + 1, by + 2, 7, 2, C.PE); G.rect(bx + 4, by + 4, 1, 2, C.BT); G.rect(bx + 2, by + 6, 5, 2, C.IN); G.rect(bx + 3, by + 6, 3, 1, C.WN);
         const ax = sx + 18; G.rect(ax, y + 3, 2, 7, C.IN); G.rect(ax - 2, y + 8, 6, 1, C.IN); G.rect(ax - 1, y + 9, 4, 1, C.IN); G.rect(ax, y + 10, 2, 1, C.IN); G.rect(sx + 3, y + 14, sw - 6, 1, C.IN); }
-      else {                                                      // a paintbrush standing upright, paint on its bristles, three dabs beside it ("vertical and more paintbrush looking, kind of like how the hammer and the ruler are")
-        const bx = sx + 5; G.rect(bx + 1, y + 2, 6, 1, C.IN); G.rect(bx, y + 3, 8, 5, C.IN); G.rect(bx + 1, y + 3, 6, 2, C.RB); G.rect(bx + 1, y + 5, 6, 2, C.BT);
-        G.rect(bx + 1, y + 8, 6, 3, C.IN); G.rect(bx + 2, y + 9, 4, 1, C.PW); G.rect(bx + 2, y + 11, 4, 5, C.IN); G.rect(bx + 3, y + 11, 2, 4, C.WN);
-        [[C.AM, 3], [C.SA, 7], [C.EM, 11]].forEach(([col, dy]) => { G.rect(sx + 17, y + dy, 5, 4, C.IN); G.rect(sx + 18, y + dy + 1, 3, 2, col); }); } });
+      else {                                                      // THE PAINTBRUSH (Tom, 2026-12-07, 09:53: "It needs to have the bristles. The handle look okay ... less like ... a lollipop with a wrapper"): a tapered head of bristles, strand by strand, wet paint on the tip, a metal band, the handle
+        const pal = PV.palette, cx = sx + (pal ? 8 : 14);
+        G.rect(cx - 4, y + 1, 8, 7, C.IN);                                                                                          // a flat head of bristles, ragged at the tip
+        for (let k = 0; k < 6; k++) { const x = cx - 3 + k, top = y + 2 + (k % 2); G.rect(x, top, 1, y + 8 - top, k % 2 ? C.AM : C.BT); G.rect(x, top, 1, 2, C.RB); }   // each strand, wet paint on its end
+        G.rect(cx - 2, y + 2, 1, 1, C.RO);
+        G.rect(cx - 4, y + 8, 8, 3, C.IN); G.rect(cx - 3, y + 9, 6, 1, C.PW); G.rect(cx - 3, y + 9, 2, 1, C.LV);                       // the metal band
+        G.rect(cx - 2, y + 11, 4, 5, C.IN); G.rect(cx - 1, y + 11, 2, 4, C.WN); G.rect(cx - 1, y + 11, 1, 3, C.PE);                    // the handle
+        if (pal) { const px = sx + 15, py = y + 5;                  // a palette beside it: a thumb hole and three dabs
+          G.rect(px + 1, py, 8, 1, C.IN); G.rect(px, py + 1, 10, 7, C.IN); G.rect(px + 1, py + 8, 8, 1, C.IN); G.rect(px + 1, py + 1, 8, 7, C.PE); G.rect(px + 6, py + 5, 2, 2, C.IN);
+          G.rect(px + 2, py + 2, 2, 2, C.RB); G.rect(px + 5, py + 2, 2, 2, C.SA); G.rect(px + 2, py + 5, 2, 2, C.EM); } } });
     /* the bottom lines: what it is, and what A does */
     G.rect(0, 104, 160, 40, C.CR); G.rect(0, 104, 160, 1, C.IN);
     const w = pvAt(q); let name = '', line = '', act = '';
