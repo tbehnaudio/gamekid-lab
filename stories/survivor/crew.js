@@ -393,7 +393,7 @@
     const mate = dial('company') > 0 ? people.filter(q => q !== p && q.cast && q.cast.tribe === p.cast.tribe && q.seen && !q.away && q.map === 'world' && Math.abs(q.x - p.x) + Math.abs(q.y - p.y) <= 40).sort((a, b) => (Math.abs(a.x - p.x) + Math.abs(a.y - p.y)) - (Math.abs(b.x - p.x) + Math.abs(b.y - p.y)))[0] : null;
     add('company', mate ? Math.min(2, sinceOf(B, 'company', now, BRAIN.company) / BRAIN.company) : 0, dial('company'), () => botGo(p, { kind: 'company', work: BRAIN.chat }, [mate.x, mate.y], () => { A.company = Date.now(); deedOf(p.cast, 'company'); quiet(); botHome(p); }));
     /* rest */
-    add('rest', Math.min(2, sinceOf(B, 'rest', now, BRAIN.rest) / BRAIN.rest), dial('rest'), () => botGo(p, { kind: 'rest', work: BRAIN.restFor * (0.5 + Math.random()), limit: 1e9 }, [p.home.x, p.home.y], () => { A.rest = Date.now(); quiet(); botDone(p); }));
+    add('rest', Math.min(2, sinceOf(B, 'rest', now, BRAIN.rest) / BRAIN.rest), dial('rest'), () => botGo(p, { kind: 'rest', work: BRAIN.restFor * (0.5 + Math.random()), limit: 1e9 }, [p.home.x, p.home.y], () => { A.rest = Date.now(); deedOf(p.cast, 'rest'); quiet(); botDone(p); }));
     return out;
   }
   function botThink(p) {
@@ -414,9 +414,10 @@
     const L = SEA.likesOf(p.cast), D = SEA.dialsOf(p.cast), castOf = n => { const q = people.find(x => x.who === n); return q && q.cast; };
     const all = (gath ? gath.list.map(o => o.p.cast) : names.map(castOf)).filter(Boolean), top = {};
     SEA.VALUES.forEach(([k]) => { top[k] = Math.max(0, ...all.map(c => (c.deeds || {})[k] || 0)); });
-    return names.map(n => { const c = castOf(n), d = (c && c.deeds) || {}; let v = 0; SEA.VALUES.forEach(([k]) => { if (top[k] > 0) v += (L[k] || 0) * (d[k] || 0) / top[k]; }); return { name: n, regard: Math.round(v * 100) / 100, rank: v + Math.random() * 0.3 * (D.fickle || 0) }; });
+    const F = p.cast.fond || (p.cast.fond = {});               // a small like or dislike of each tribemate, for no reason at all: rolled once, kept (Claude's size: half a point either way)
+    return names.map(n => { const c = castOf(n), d = (c && c.deeds) || {}; let v = 0; SEA.VALUES.forEach(([k]) => { if (top[k] > 0) v += (L[k] || 0) * (d[k] || 0) / top[k]; }); if (F[n] == null) F[n] = Math.round((Math.random() - 0.5) * 100) / 100; v += F[n]; return { name: n, regard: Math.round(v * 100) / 100, rank: v + Math.random() * 0.3 * (D.fickle || 0) }; });
   }
-  function botPick(p, names) { const r = botRegard(p, names); if (!r.length) return null; if (!r.some(q => q.regard > 0)) return names[Math.floor(Math.random() * names.length)]; return r.slice().sort((a, b) => a.rank - b.rank)[0].name; }
+  function botPick(p, names) { const r = botRegard(p, names); if (!r.length) return null; return r.slice().sort((a, b) => a.rank - b.rank)[0].name; }
   function stepBots() {
     const S = crew.season; if (!S || !S.begun || opening) return;
     if (tick % 36000 === 0) people.forEach(p => { if (!p.real || !p.seen || p.away || !p.cast || !p.home || p.map !== 'world') return;   // a real player, every ten minutes: out past the camp counts as exploring, beside a tribemate as company
@@ -3211,6 +3212,11 @@
             SEA.VALUES.forEach(([k, name]) => { const r = make('div', 'dial'); r.setAttribute('data-like', k); r.appendChild(make('span', 'grow', name));
               for (let v = 0; v <= 3; v++) { const b = make('button', 'pip' + (v <= (L[k] || 0) && v > 0 ? ' on' : '') + (v === 0 ? ' zero' + ((L[k] || 0) === 0 ? ' on' : '') : ''), v === 0 ? '0' : ''); b.type = 'button'; b.setAttribute('aria-label', 'Values ' + name + ' ' + v); b.addEventListener('click', () => { L[k] = v; quiet(); renderPanel(); }); r.appendChild(b); }
               grid.appendChild(r); });
+            /* WHAT IT THINKS OF EACH TRIBEMATE, once the season runs (Tom, 2026-12-07: "it sounds like a cheap view, as long as it is very clear and ... doesn't clash with what we already have"; "I like tapping it and being able to see all of them"; and of nesting: "be conscientious"). One bar each, in this same opened line: nothing further to open. The shortest bar is who it would vote for today. */
+            const me = S.begun && people.find(q => q.cast === c), mates = me ? people.filter(q => q !== me && q.cast && q.cast.tribe === c.tribe && !q.cast.out && !q.cast.gone).map(q => q.who) : [];
+            if (mates.length) { const rg = botRegard(me, mates), lo = Math.min(...rg.map(q => q.regard)), hi = Math.max(...rg.map(q => q.regard));
+              grid.appendChild(make('div', 'dsep')); grid.appendChild(make('div', 'dvhead', 'Thinks of'));
+              rg.forEach(q => { const r = make('div', 'dial'); r.setAttribute('data-thinks', q.name); r.appendChild(make('span', 'grow', esc(q.name))); const bar = make('span', 'think' + (q.regard === lo && hi > lo ? ' low' : '')), fill = make('i'); fill.style.width = Math.round(12 + 88 * (hi > lo ? (q.regard - lo) / (hi - lo) : 0.5)) + '%'; bar.appendChild(fill); r.appendChild(bar); grid.appendChild(r); }); }
             more.appendChild(grid);
           }
           if (!S.begun) {
