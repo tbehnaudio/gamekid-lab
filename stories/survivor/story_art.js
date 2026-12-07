@@ -311,6 +311,12 @@
   /* ================= BIG THINGS (16x16, drawn over whatever ground they stand on) =================
      The sleeping mat, and what the production crew can place to hide something in (see the crew view). */
   G.ISLAND_ART = {
+    /* the flint rock where it lies: black, jagged, a glint on it; nothing else on the island looks like it */
+    flintrock: p => { [[7, 3, 2], [6, 4, 4], [4, 5, 7], [3, 6, 9], [3, 7, 10], [2, 8, 11], [2, 9, 12], [1, 10, 13], [2, 11, 12], [2, 12, 11], [4, 13, 8]].forEach(([x, y, w]) => p.rect(x, y, w, 1, IN));
+      p.px(10, 3, IN); p.px(12, 5, IN); p.px(13, 7, IN); p.px(1, 9, IN); p.px(14, 9, IN);                      // the jagged points
+      p.rect(3, 14, 10, 1, PE);                                                                               // its shadow
+      p.px(6, 5, CR); p.px(5, 6, CR); p.px(6, 6, PW); p.px(4, 7, CR); p.px(5, 7, PW); p.px(4, 8, PW);           // the shine, on the lit face
+      p.px(9, 7, PW); p.px(10, 8, LV); p.px(8, 9, LV); p.px(11, 10, PW); p.px(6, 11, LV); },                    // glints on the broken edges
     /* a torch stuck in the ground (Tom, 2026-12-04: "do the torches even need a base? Don't they just stick into the ground?") */
     torch: p => { p.rect(6, 14, 4, 1, IN); p.rect(7, 4, 2, 10, IN); p.px(7, 6, WN); p.px(7, 9, WN); p.px(7, 12, WN); p.rect(6, 2, 4, 3, IN); p.rect(7, 3, 2, 1, AM); },
     torch_l: p => { p.rect(6, 14, 4, 1, IN); p.rect(7, 5, 2, 9, IN); p.px(7, 7, WN); p.px(7, 10, WN); p.rect(6, 4, 4, 2, IN); p.rect(6, 1, 4, 3, RB); p.rect(7, 0, 2, 3, AM); p.px(7, 2, BT); },
@@ -393,6 +399,8 @@
     machete: { name: 'MACHETE', hold: false, icon: p => { [[7, 0], [6, 1], [5, 2], [4, 3], [3, 4]].forEach(q => { p.px(q[0], q[1], IN); p.px(q[0] - 1, q[1], LV); p.px(q[0] - 1, q[1] + 1, CR); }); p.px(7, 1, IN); p.px(2, 4, IN); p.px(3, 5, IN); p.px(1, 6, WN); p.px(2, 5, WN); p.px(0, 7, IN); p.px(1, 7, IN); p.px(0, 6, IN); } },
     sword:   { name: 'SWORD', hold: false, icon: p => { [[7, 0], [6, 1], [5, 2], [4, 3], [3, 4]].forEach(q => { p.px(q[0], q[1], LV); }); p.px(7, 1, IN); p.px(6, 2, IN); p.px(5, 3, IN); p.px(4, 4, IN); p.px(1, 4, PW); p.px(2, 5, PW); p.px(3, 6, PW); p.px(2, 4, CR); p.px(3, 5, LV); p.px(1, 6, PW); p.px(0, 7, LV); p.px(1, 7, PW); } },   // the host's rapier: a thin blade, a silver hilt (Tom, 2026-12-03)
     pot:     { name: 'POT', hold: false, icon: p => { p.rect(3, 0, 2, 1, IN); p.px(2, 1, IN); p.px(5, 1, IN); p.rect(0, 2, 8, 1, IN); p.rect(1, 3, 6, 5, IN); p.rect(2, 3, 4, 4, PW); p.px(2, 3, LV); p.px(2, 4, LV); } },
+    /* the flint rock (Tom, 2026-12-07: "totally unique, like a flint rock, black, maybe with a little bit of shine to it. And a little bit of jagged") */
+    flintrock: { name: 'FLINT ROCK', hold: false, icon: p => { [[3, 0, 2], [2, 1, 4], [1, 2, 6], [0, 3, 7], [0, 4, 8], [1, 5, 7], [1, 6, 5], [3, 7, 2]].forEach(([x, y, w]) => p.rect(x, y, w, 1, IN)); p.px(6, 1, IN); p.px(3, 2, CR); p.px(2, 3, CR); p.px(3, 3, PW); p.px(5, 4, PW); p.px(6, 5, LV); } },
     flint:   { name: 'FLINT', hold: false, icon: p => { p.rect(0, 3, 5, 5, IN); p.rect(1, 4, 3, 3, PW); p.px(1, 4, LV); p.rect(4, 2, 3, 2, IN); p.px(5, 2, LV); p.px(6, 0, AM); p.px(7, 1, BT); p.px(5, 0, RB); p.px(7, 3, AM); } },
     /* a container in the hands (Tom, 2026-12-04: a player can carry one): the same four, small */
     sack:     { name: 'SACK', hold: false, icon: p => { p.rect(1, 2, 6, 6, IN); p.rect(2, 3, 4, 4, BT); p.rect(1, 4, 6, 3, IN); p.rect(2, 4, 4, 3, BT); p.rect(2, 6, 4, 1, AM); p.rect(3, 0, 2, 2, IN); p.rect(2, 2, 4, 1, WN); p.px(3, 4, CR); } },

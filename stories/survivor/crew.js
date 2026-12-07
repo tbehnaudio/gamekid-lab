@@ -2768,6 +2768,14 @@
   /* A WELL AT EVERY CAMP (Tom, 2026-12-04: "A well, and a canteen that fills at it"). Where the wells really are on the set is
      still to be researched, so for now Begin puts one at each camp that has none near, on clear ground a little way off
      from where the tribe stands (Claude's placing). The host can move it, remove it, or put more out from Items. */
+  /* A FLINT ROCK AT EVERY TRIBE'S CAMP (Tom, 2026-12-07: "each camp is supposed to have one flint rock that randomly spawns"). Begin lays
+     the first, anywhere inside the camp's bounds; the game lays the next each time one is spent (data.js, THE FLINT ROCK). */
+  function campFlints() {
+    const S = crew.season; crew.flints = {}; crew.ground = (crew.ground || []).filter(g => g.item !== 'flintrock'); if (!G || !G.survivorFlintSpot) return 0; let n = 0;
+    S.tribes.forEach((tr, ti) => { if (!S.cast.some(c => c.tribe === ti)) return; const b = G.islandBeach && G.islandBeach(tr.camp), camp = b && G.survivorCampOf(b.x, b.y); if (!camp || crew.flints[camp] != null) return;
+      const at = G.survivorFlintSpot(camp, 0); if (!at) return; crew.flints[camp] = 0; crew.ground.push({ map: 'world', x: at.x, y: at.y, item: 'flintrock', by: 'HOST', flint: camp }); n++; });
+    return n;
+  }
   function campWells() {
     const S = crew.season; let n = 0;
     S.tribes.forEach((tr, ti) => { const size = S.cast.filter(c => c.tribe === ti).length, b = G.islandBeach && G.islandBeach(tr.camp); if (!size || !b) return;
@@ -2798,7 +2806,7 @@
     /* NOBODY ON THE MAP YET (Tom, 2026-12-03: "when you begin, don't drop the players into their tribe yet ... the whole map would be blank ... fire off the animation and then everybody gets gathered at Monuriki and then from there you send everyone to their camps") */
     people.forEach(p => { if (p.cast) { p.away = true; p.hold = true; p.route = null; } });
     void xs; void ys; fitAll();
-    campWells(); const put = startItems();
+    campWells(); campFlints(); const put = startItems();
     save(); say('The season has begun. Nobody is on the set yet: play The opening in Events to bring them in.' + (put ? ' ' + put + ' starting items are at the camps.' : ''));
   }
   /* RESET EVERYTHING (Tom, 2026-12-02: "i need a way to hard reset the game to total reset. mat and all everything to nothing ...
@@ -2874,6 +2882,7 @@
     crew.things = crew.things.filter(c => c.fixed); crew.palms = {}; crew.rocks = {}; crew.bamboo = {};   // the wells Begin put at the camps are part of the set, not of the board: they stay
     const S = crew.season; if (S) S.packs = {};
     crew.ground = []; crew.mats = {}; crew.packs = {};
+    if (S && S.begun) campFlints();                              // each camp's flint rock is part of the set too: a fresh one is laid
     scoreFeed.length = 0; scoreSeen = {}; try { localStorage.removeItem(FEED_KEY); } catch (e) { /* fine */ }
     people.forEach(p => { p.matAt = null; p.packAt = null; p.has = []; delete p.torch; });
     sel = null; save(); made.clear(); cache.clear();
@@ -2883,7 +2892,7 @@
 
   let resetting = false;
   /* NOTHING TO RESET (Tom, 2026-12-03: "if the game is already reset, the reset everything button should just be grayed out") */
-  const isClean = () => { const S = crew.season; return !crew.things.some(c => !c.fixed) && !(crew.ground || []).length && !Object.keys(crew.mats || {}).length && !Object.keys(crew.packs || {}).length && !(S && Object.keys(S.packs || {}).length) && !scoreFeed.length && !Object.keys(crew.palms || {}).length && !Object.keys(crew.rocks || {}).length; };
+  const isClean = () => { const S = crew.season; return !crew.things.some(c => !c.fixed) && !(crew.ground || []).some(g => g.item !== 'flintrock') && !Object.keys(crew.mats || {}).length && !Object.keys(crew.packs || {}).length && !(S && Object.keys(S.packs || {}).length) && !scoreFeed.length && !Object.keys(crew.palms || {}).length && !Object.keys(crew.rocks || {}).length; };
   /* THE HOST'S PASSWORD (Tom, 2026-12-03: "put a little password prompt, and the password is just H O S T, host ... the password will
      auto put it in capitals"). Clear board asks for it; what is typed shows in capitals. */
   let clearAsk = false;

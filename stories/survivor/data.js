@@ -736,10 +736,10 @@
     fish: 'FISH', snail: 'SNAIL', cassava: 'CASSAVA', chicken: 'CHICKEN', egg: 'EGG', blanket: 'BLANKET', pillow: 'PILLOW', tarp: 'TARP',
     machete: 'MACHETE', sword: 'SWORD', pot: 'POT', flint: 'FLINT', fishgear: 'FISHING SPEAR',
     fish_c: 'COOKED FISH', snail_c: 'COOKED SNAIL', cassava_c: 'COOKED CASSAVA', egg_c: 'COOKED EGG', chicken_c: 'COOKED CHICKEN', coconut_o: 'OPEN COCONUT',
-    torch: 'TORCH', torch_l: 'LIT TORCH', rice: 'RICE', rice_c: 'COOKED RICE', frond: 'FROND' };
+    torch: 'TORCH', torch_l: 'LIT TORCH', rice: 'RICE', rice_c: 'COOKED RICE', frond: 'FROND', flintrock: 'FLINT ROCK' };
   /* the host's catalogue (Tom, 2026-12-02): what the backpack calls a pile of each. They are carried and counted; what they DO (eating, tools) is not built. */
   const PILE = [['canteen', 'Canteen, empty'], ['canteen_f', 'Canteen, full'], ['rice', 'Rice'], ['rice_c', 'Cooked rice'], ['coconut', 'Coconuts'], ['coconut_o', 'Open coconuts'], ['fish_c', 'Cooked fish'], ['grub_c', 'Cooked grubs'], ['snail_c', 'Cooked snails'], ['cassava_c', 'Cooked cassava'], ['egg_c', 'Cooked eggs'], ['chicken_c', 'Cooked chicken'], ['fish', 'Fish'], ['grub', 'Grubs'], ['snail', 'Snails'], ['cassava', 'Cassava'], ['chicken', 'Chicken'], ['egg', 'Eggs'], ['torch', 'Torches'], ['blanket', 'Blankets'], ['pillow', 'Pillows'], ['tarp', 'Tarps'],
-    ['machete', 'Machete'], ['sword', 'Sword'], ['pot', 'Pot'], ['flint', 'Flint'], ['fishgear', 'Fishing spear'], ['bamboo', 'Bamboo'], ['frond', 'Fronds'], ['wood', 'Firewood']];
+    ['machete', 'Machete'], ['sword', 'Sword'], ['pot', 'Pot'], ['flint', 'Flint'], ['flintrock', 'Flint rock'], ['fishgear', 'Fishing spear'], ['bamboo', 'Bamboo'], ['frond', 'Fronds'], ['wood', 'Firewood']];
   function collect(x, y, walked) {
     const f = F(), l = lyingAt(G.mapId, x, y);
     if (!l || !WORD[l.item]) return null;                        // the backpack, the mat and the crew's plants are not picked up this way
@@ -1115,7 +1115,7 @@
      - FIREWOOD is gathered by hand under big trees and among mangroves. Each stick burns FIRE.stick hours; a fire holds
        FIRE.hours at most.
      - LIGHTING: the tribe's flint (a smart item) lights it at once, any time. A loose flint (one the host hid or gave: the
-       "wild flint") lights it once and is used up. With no flint: rub sticks, FIRE.rubs times.
+       "wild flint") lights it once and is used up. With no flint: no fire (rubbing sticks went on 2026-12-07; see THE FLINT ROCK).
      - THE POT goes on the fire and stays there. It holds FIRE.pot things. Each cooks for its own minutes (FOOD.cook), and
        only while the fire burns: if the fire goes out the cooking waits. Cooked food is taken out into the backpack.
      All the numbers are here to be turned. */
@@ -1130,7 +1130,7 @@
      - Anyone at the fire can take the cooked food out. It never spoils.
      pts: points an hour at each level. cook: how fast it cooks at each level. near: how many steps away still counts as
      "at the fire". */
-  const FIRE = { hours: 8, stick: 1, rubs: 30, pot: 3, carry: 6, perTree: 2, regrow: 8, near: 3, pts: [0, 1, 2, 3], cook: [0, 1, 1.5, 2] };
+  const FIRE = { hours: 8, stick: 1, pot: 3, carry: 6, perTree: 2, regrow: 8, near: 3, pts: [0, 1, 2, 3], cook: [0, 1, 1.5, 2] };
   G.SURVIVOR_FIRE = FIRE;
   const ON_FIRE = 'THE FIRE', HOUR = 3600000;
   const rackOf = id => crew.things.find(c => c.id === id);
@@ -1164,19 +1164,12 @@
   }
   const mins = ms => Math.max(1, Math.ceil(ms / 60000));
   const burnWord = (c, now) => { const h = (c.until - now) / HOUR; return h >= 1 ? 'About ' + Math.round(h) + (Math.round(h) === 1 ? ' hour' : ' hours') + ' of wood left.' : 'Under an hour of wood left.'; };
-  let rubAt = null, rubs = 0;
   const LVL_WORD = ['', 'The fire is burning low.', 'The fire burns steady.', 'The fire is roaring.'];
   async function fireUse(x, y) {
     const c = crewAt(G.mapId, x, y); if (!c) return;
     const f = F(), now = Date.now(), lit = c.until > now, key = treeKey(x, y), done = () => { crewSave(); G.syncIsland(); lastSent = ''; G.autosave(); };
     if (c.pot && !potOn(c)) c.pot = null;
     c.food = c.food || []; settle(c, now);
-    if (rubAt === key && !lit && c.wood > 0) {                    // the slow way: keep at it
-      rubs++; G.audio.sfx('bump'); await G.wait(14);
-      if (rubs < FIRE.rubs) { G.toast('RUB STICKS ' + rubs + ' OF ' + FIRE.rubs); return; }
-      rubAt = null; rubs = 0; c.until = now + c.wood * FIRE.stick * HOUR; c.wood = 0; G.audio.sfx('win'); G.toast('SMOKE. THEN FLAME!'); G.unlock('fire'); return done();
-    }
-    rubAt = null; rubs = 0;
     const pot = potOn(c), cooking = !!c.batch, cooked = batchDone(c, now), raw = Object.keys(FOOD).filter(id => FOOD[id].cooked && f[id] > 0), opts = [];
     const here = 1 + G.npcs.filter(n => n.cast && n.map === G.mapId && Math.max(Math.abs(n.tx - x), Math.abs(n.ty - y)) <= FIRE.near).length, places = Math.min(FIRE.pot, here);   // one place in the pot for each person at the fire
     if (!lit && c.wood > 0) opts.push('LIGHT IT');
@@ -1203,9 +1196,15 @@
     }
     if (pickd === 'LIGHT IT') {
       const mine = crew.things.some(r => r.kind === 'rack' && r.holds && r.holds.type === 'flint' && r.held === meName());
-      if (!mine && !(f.flint > 0)) { rubAt = key; rubs = 0; return say('No flint. Rub two sticks, then. Keep pressing. It takes a long time.'); }
-      if (!mine) f.flint--;                                      // a loose flint is good for one fire
-      c.until = now + c.wood * FIRE.stick * HOUR; c.wood = 0; G.audio.sfx('win'); G.toast(mine ? 'THE FIRE IS LIT' : 'LIT. THE FLINT IS SPENT'); G.unlock('fire'); return done();
+      /* ONLY FLINT LIGHTS A FIRE (Tom, 2026-12-07: "rubbing sticks goes away because only the flint is going to be the mechanic, whether it
+         be the hidden flint or the flint that you have"). The tribe's flint lights it any time; a loose flint or the camp's flint
+         rock lights it once and is spent. Rubbing two sticks (30 presses) is gone. */
+      const rock = !mine && !(f.flint > 0) && f.flintrock > 0;
+      if (!mine && !(f.flint > 0) && !rock) return say('No flint.');
+      if (rock) f.flintrock--; else if (!mine) f.flint--;       // a loose flint, or the flint rock, is good for one fire
+      c.until = now + c.wood * FIRE.stick * HOUR; c.wood = 0; G.audio.sfx('win'); G.toast(mine ? 'THE FIRE IS LIT' : rock ? 'LIT. THE FLINT ROCK IS SPENT' : 'LIT. THE FLINT IS SPENT'); G.unlock('fire');
+      if (rock) flintAgain(c.x, c.y);                            // and another turns up somewhere in the camp
+      return done();
     }
     if (pickd === 'PUT THE POT ON') {
       const r = crew.things.find(q => q.kind === 'rack' && q.holds && q.holds.type === 'pot' && q.held === meName());
@@ -1319,7 +1318,9 @@
     const r = G.maps[id]; if (!r || !r.world) return; const pm = palms();
     Object.keys(pm).forEach(k => { if (!pm[k][4]) return; const c = k.split(','), x = c[0] - r.world.x0, y = c[1] - r.world.y0, row = r.t[y]; if (row && DEAD[row[x]]) row[x] = DEAD[row[x]]; });
   }
-  ISLAND.dress = room => deadIn(room.id);                        // world.js calls this for each room it builds
+  /* world.js calls this for each room it builds. What lies on the ground is laid in it too (2026-12-07): a thing lying where no
+     room had been built yet (a flint rock far across the camp) used to stay unseen until something else redrew the island. */
+  ISLAND.dress = room => { deadIn(room.id); ground().forEach(g => { if (g.map === 'world') layAt(g, g.item); }); };
   /* ---------------- what each kind of thing does when you face it and press the button ---------------- */
   const USE = {
     b: (x, y) => search(x, y, 'RUSTLE', () => say(['Just leaves. It is a vau, the beach hibiscus.', 'A lizard runs out. Nothing else.', 'Leaves, and one annoyed beetle.'][(x + y) % 3])),   // the crew may have hidden something in any bush
@@ -1436,6 +1437,32 @@
     const d = new Date(), day = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate();
     const order = campLive(b).slice().sort((p, q) => { const a = p.split(','), c = q.split(','); return mix(+a[0], +a[1], day) - mix(+c[0], +c[1], day); });
     return order.slice(0, GRUB.grubs).indexOf(at.x + ',' + at.y) >= 0;
+  }
+  /* THE FLINT ROCK (Tom, 2026-12-07, by voice). "each camp is supposed to have one flint rock that randomly spawns out in the jungle.
+     That's a one time use. That every time you finish using it, it respawns back out there in another spot ... in order to start
+     a fire, you have to go find some natural flint and then you got to find more every time you want to restart it." "It's a
+     massive setback if you don't already have a flint." Where: "randomly just anywhere within the camp bounds, and then that way
+     it's sometimes punishing and sometimes it's not so punishing."
+     HOW (Claude's): it lies on the ground as a thing to pick up, tagged with its camp. crew.flints counts, camp by camp, how many
+     that camp has had, and the count decides the spot, so every device puts the next one in the same place. The host lays the
+     first at Begin (crew.js). When one is spent on a fire, the camp that has none lying gets its next: the fire's own camp first. */
+  G.survivorFlintSpot = (camp, n) => {
+    const b = ((G.ISLAND_SET && G.ISLAND_SET.bounds) || []).find(q => q.kind === 'camp' && q.name === camp); if (!b || !G.islandGround) return null;
+    const xs = b.line.map(p => p[0]), ys = b.line.map(p => p[1]), x0 = Math.floor(Math.min.apply(null, xs)), y0 = Math.floor(Math.min.apply(null, ys)), w = Math.ceil(Math.max.apply(null, xs)) - x0 + 1, h = Math.ceil(Math.max.apply(null, ys)) - y0 + 1;
+    let seed = 0; for (let i = 0; i < camp.length; i++) seed = (seed * 31 + camp.charCodeAt(i)) % 65521;
+    for (let i = 0; i < 600; i++) { const x = x0 + Math.floor(mix(seed, n * 977 + i, 311) * w), y = y0 + Math.floor(mix(seed, n * 977 + i, 733) * h);
+      if (!inPoly(b.line, x + 0.5, y + 0.5) || !'sg'.includes(G.islandGround(x, y)) || !'sgp'.includes(G.islandGround(x, y + 1))) continue;
+      if ((crew.things || []).some(c => c.map === 'world' && c.x === x && c.y === y) || ground().some(g => g.map === 'world' && g.x === x && g.y === y)) continue;
+      return { x, y }; }
+    return null;
+  };
+  function flintAgain(fx, fy) {
+    const camps = ((G.ISLAND_SET && G.ISLAND_SET.bounds) || []).filter(q => q.kind === 'camp').map(q => q.name), F0 = crew.flints || (crew.flints = {});
+    const lying = n => ground().some(g => g.item === 'flintrock' && g.flint === n), here = campAt(fx, fy);
+    const want = camps.filter(n => F0[n] != null && !lying(n)); if (!want.length) return;
+    const camp = here && want.indexOf(here.name) >= 0 ? here.name : want[0]; F0[camp] = (F0[camp] || 0) + 1;
+    const at = G.survivorFlintSpot(camp, F0[camp]); if (at) ground().push({ map: 'world', x: at.x, y: at.y, item: 'flintrock', by: 'ISLAND', flint: camp });
+    crewSave(); G.syncIsland && G.syncIsland();
   }
   G.survivorCampOf = (wx, wy) => { const b = campAt(wx, wy); return b ? b.name : null; };   // which camp's ground a tile is on (the host's page)
   G.survivorLiveRocks = name => { const b = ((G.ISLAND_SET && G.ISLAND_SET.bounds) || []).find(q => q.name === name); return b ? campLive(b) : []; };   // for the host's page and for tests
@@ -1640,7 +1667,7 @@
     { id: 'island', title: 'The set', text: 'The real islands of the show, drawn from maps and pictures of them. Tavua, Monuriki, Monu and Mana. Walk anywhere. Face the sea and press {A} to take a boat. SET MAP in the menu shows where you are.' },
     { id: 'mat', title: 'The sleeping mat', text: 'Yours, laid where you chose. You wake on it when you come back. In the real game it is where your character appears when you join, and the crew can see every mat.' },
     { id: 'fish', title: 'Spearfishing', text: 'With the spear in your hands, face the sea and press {A}. A fish comes by now and then as a shadow. Throw where it is going, not where it is. Three throws. A hit and you go back with it.' },
-    { id: 'fire', title: 'Fire and cooking', text: 'A fire burns the wood you give it and then goes out. Sticks lie under big trees. The flint lights it at once. Without one, rub sticks. Put the pot on, put food in, and come back when it is done.' },
+    { id: 'fire', title: 'Fire and cooking', text: 'A fire burns the wood you give it and then goes out. Sticks lie under big trees. Only flint lights it: the tribe flint, or the flint rock lying somewhere in your camp. Put the pot on, put food in, and come back when it is done.' },
     { id: 'pack', title: 'The backpack', text: 'It is a thing in the world, not a menu. You wear it on your back. Set it down and it stays there. What you find only goes in if it is with you. Anyone can look inside one set down. Only its owner can take from it or move it.' }
   ];
   G.goalText = function (f) {
