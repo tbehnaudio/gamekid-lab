@@ -273,9 +273,11 @@
     kinds: KIND, things: () => crew.things,                      // what the crew has placed (world.js lays it in new rooms)
     lays: c => thingTile(c)                                      // the picture a placed thing shows right now (a rack shows its tool only while the tool is home)
   };
-  /* SMART ITEMS (Tom, 2026-12-01 and 02): the key items can never be lost. A smart item has a HOME, the rack the host put it
-     on. A player takes it from the rack and can put it back. It is one thing shared by everyone: whoever holds it, nobody else
-     can. If the holder leaves the game it goes home by itself after a grace period (the host's page does that: crew.js). */
+  /* THE TRIBE'S TOOLS (Tom, 2026-12-07, by voice). The tool rack is gone: "Get rid of it. Like the rack, I think we just need to get rid
+     of that idea altogether. I don't like it." A tool is a thing like any other: it lies on the ground, sits in a crate, rides in a
+     backpack or the hands. What is left of the old idea is that A SHARED TOOL NEVER LEAVES THE GAME WITH A PLAYER: when its holder is
+     out of the game, or gone from it for more than 30 seconds, it goes home to the tribe's landing (the host's page does that:
+     crew.js, THE TOOLS GO HOME; this game tells it what it carries, and drops what it is told went home). */
   const SMART_WORD = { machete: 'MACHETE', pot: 'POT', flint: 'FLINT', fishgear: 'FISHING SPEAR' };
   const offset = (p, dx, dy) => ({ rect: (x, y, w, h, c) => p.rect(x + dx, y + dy, w, h, c), px: (x, y, c) => p.px(x + dx, y + dy, c), disc: (x, y, r, c) => p.disc(x + dx, y + dy, r, c) });
   function thingTile(c) {
@@ -288,13 +290,22 @@
       if (n && !G.ISLAND_ART[id]) G.ISLAND_ART[id] = p => { G.ISLAND_ART.torchstand(p); for (let i = 0; i < n; i++) { const x = 2 + i * 2 + (i > 2 ? 1 : 0); p.rect(x, 2, 1, 7, C.IN); p.rect(x, 1, 1, 2, C.AM); } };   // a cold torch standing in it for each one left there
       return id; }
     if (BOXES[c.kind]) return c.held ? null : c.kind + (!boxCount(c) && G.ISLAND_ART[c.kind + '_e'] ? '_e' : '');   // a container: slumped or open when it is empty
-    if (c.kind !== 'rack') return KIND[c.kind] ? c.kind : null;
-    const t = c.holds && c.holds.type; if (c.held || !t) return 'rack';
-    const id = 'rack_' + t; if (!G.ISLAND_ART[id]) G.ISLAND_ART[id] = p => { G.ISLAND_ART.rack(p); const it = G.items[t]; if (it && it.icon) it.icon(offset(p, 4, 5)); };
-    return id;
+    return KIND[c.kind] ? c.kind : null;
   }
   const meName = () => G.HOSTMODE ? 'HOST' : (F().me ? F().me.name : 'YOU');
-  const hasTool = t => crew.things.some(c => c.kind === 'rack' && c.holds && c.holds.type === t && c.held === meName()) || F()[t] > 0;   // from a rack, or one the host simply gave
+  const hasTool = t => F()[t] > 0 || F().hand === t;            // in the backpack or in the hands
+  const SHARED = Object.keys(SMART_WORD);                        // the tools a tribe shares: machete, pot, flint, fishing spear
+  const toolsHeld = () => { const f = F(), o = {}; SHARED.forEach(t => { const n = (f[t] || 0) + (f.hand === t ? 1 : 0); if (n) o[t] = n; }); return o; };
+  G.survivorTools = toolsHeld;                                   // (tests)
+  /* an old season's racks: a tool at home on one lies on the ground there; one that was out, or on a fire, is counted as home too */
+  G.survivorNoRacks = c => { if (!c || !Array.isArray(c.things) || !c.things.some(q => q.kind === 'rack')) return false;
+    c.things.forEach(q => { if (q.kind !== 'rack') return; const onFire = c.things.find(p => p.pot && p.pot.rack === q.id); if (onFire) { onFire.pot = { loose: true }; return; }
+      if (q.holds && q.holds.type && q.map === 'world' && !(c.ground || []).some(g => g.map === q.map && g.x === q.x && g.y === q.y)) (c.ground = c.ground || []).push({ map: q.map, x: q.x, y: q.y, item: q.holds.type, by: 'HOST' }); });
+    c.things = c.things.filter(q => q.kind !== 'rack'); return true; };
+  /* what the host's page sent home while this game was away: it is not in this backpack any more */
+  function homedCheck() { const h = crew.homed && crew.homed[meName()]; if (!h || !G.S) return; const f = F();
+    Object.keys(h).forEach(t => { let n = h[t]; if (f.hand === t && n > 0) { f.hand = null; n--; } f[t] = Math.max(0, (f[t] || 0) - n); });
+    delete crew.homed[meName()]; crewSave(); lastSent = ''; if (G.autosave) G.autosave(); }
   G.survivorHas = hasTool;
   const BLADE = { sword: 1, machete: 1 };
   const cut = () => hasTool('machete') || hasTool('sword') || !!BLADE[F().hand];   // the host's sword cuts like a machete (Tom, 2026-12-03: "a sword for me, of course, instead of a machete")
@@ -338,7 +349,13 @@
     return went;
   }
   function boxTake(c, id, n) { let left = n; c.slots = boxSlots(c); for (let i = c.slots.length - 1; i >= 0 && left > 0; i--) { const q = c.slots[i]; if (q[0] !== id) continue; const k = Math.min(left, q[1]); q[1] -= k; left -= k; } c.slots = c.slots.filter(q => q[1] > 0); return n - left; }
-  G.survivorBox = { room: boxRoom, put: boxPut, take: boxTake, count: boxCount, slots: boxSlots, cap: boxCap };   // the host's page fills and empties them by the same rules
+  /* THE HOST CAN PUT A THING IN A FULL CONTAINER (Tom, 2026-12-07: "even if it's full, because the same way they can do it in a backpack.
+     It'll just add a spot. But as soon as somebody removes from it, then that means that that spot can't come back"). A spot past the
+     container's own is simply one more slot; a player's room is counted from the container's own number, so once it is back to that,
+     nothing more goes in. Food-only containers stay food-only, for the host too. */
+  const hostRoom = (c, id) => (BOXES[c.kind].food && !isFood(id)) || (BOXES[c.kind].one && boxSlots(c).length && !boxSlots(c).some(q => q[0] === id)) ? 0 : Math.max(1, boxRoom(c, id));
+  function hostPut(c, id, n) { if (!hostRoom(c, id)) return 0; const went = boxPut(c, id, n); if (went) return went; c.slots = boxSlots(c); c.slots.push([id, 1]); return 1; }
+  G.survivorBox = { room: boxRoom, put: boxPut, take: boxTake, count: boxCount, slots: boxSlots, cap: boxCap, hostRoom, hostPut };   // the host's page fills and empties them by the same rules
   /* HOW MANY OF A THING A BACKPACK HOLDS. Firewood and bamboo: six. FOOD TOO, six of each kind (Tom, 2026-12-07, by voice, told a
      backpack held more coconuts than a sack of 18: "Match bamboo and firewood, six in the backpack"). A kind is one thing as it is
      named: six raw fish and six cooked fish are two kinds *(Claude's reading)*. Gear and the rest have no limit. Every way in
@@ -530,14 +547,6 @@
       const n = boxTake(c, q[0], want); f[q[0]] = (f[q[0]] || 0) + n; G.audio.sfx('select'); G.toast((WORD[q[0]] || q[0].toUpperCase()) + ' +' + n); done();
     }
   }
-  async function rackUse(x, y) {
-    const c = crewAt(G.mapId, x, y); if (!c || !c.holds) return say('An empty rack.');
-    const word = SMART_WORD[c.holds.type] || WORD[c.holds.type] || 'THING', me = meName();
-    if (c.held === ON_FIRE) return say('It is on the fire. Take it from there.');
-    if (c.held && c.held !== me) return say(c.held + ' has it. It comes back here.');
-    c.held = c.held ? null : me; c.since = Date.now(); crewSave(); G.syncIsland(); G.audio.sfx(c.held ? 'select' : 'move');
-    G.toast(c.held ? 'YOU TAKE THE ' + word : word + ' BACK ON ITS RACK'); lastSent = '';
-  }
   const layAt = (p, item) => ISLAND.rooms(p).forEach(r => lay(r[0], r[1], r[2], item));
   const liftAt = p => ISLAND.rooms(p).forEach(r => lift(r[0], r[1], r[2]));
   const same = (a, b) => a.map === b.map && a.x === b.x && a.y === b.y;
@@ -561,6 +570,7 @@
   /* put the world the way the save says it is: the gap, what lies on the ground, the backpack worn or set down */
   G.syncIsland = function () {
     const f = F(), M = G.maps;
+    homedCheck();
     if (ISLAND.sync) ISLAND.sync();                               // the big island builds the rooms it needs right now
     if (Array.isArray(f.ground) && f.ground.length) { f.ground.forEach(g => ground().push(Object.assign({ by: meName() }, g))); crewSave(); }   // an old save kept its own: it joins the one list
     f.ground = [];
@@ -623,6 +633,7 @@
   const chan = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('survivor-island') : null;
   function crewLoad() {
     try { const c = JSON.parse(localStorage.getItem(CREW_KEY) || 'null'); crew = (c && Array.isArray(c.things)) ? c : { things: [] }; } catch (e) { crew = { things: [] }; }
+    G.survivorNoRacks(crew);
   }
   function crewSave() { try { const cur = JSON.parse(localStorage.getItem(CREW_KEY) || 'null'); if (cur) ['season', 'schedule'].forEach(k => { if (cur[k] !== undefined) crew[k] = cur[k]; }); } catch (e) { /* fine */ }   // the host's own (the season, the schedule): never written back stale from here
     try { localStorage.setItem(CREW_KEY, JSON.stringify(crew)); } catch (e) { /* no storage: nothing to share */ } if (chan) chan.postMessage({ t: 'crew', crew }); }
@@ -633,6 +644,8 @@
     const d = e.data || {};
     if (d.t === 'crew') {                                        // the list travels in the message: storage can lag behind it
       if (d.crew && Array.isArray(d.crew.things)) crew = d.crew; else crewLoad();
+      if (G.survivorNoRacks(crew)) crewSave();
+      homedCheck();
       if (G.maps && G.S) G.syncIsland();
     }
     else if (d.t === 'give' && G.S) {                             // the host put something in this player's backpack (Tom, 2026-12-02: items reach a player "via their pack")
@@ -656,6 +669,13 @@
       else if (d.pack && f.packAt) { liftAt(f.packAt); f.packAt = null; wear(); }
       else if (d.x != null) { const here = { map: 'world', x: d.x, y: d.y }; liftAt(here); if (ground().some(o => same(o, here))) groundTake(here); }
       lastSent = ''; if (G.autosave) G.autosave();
+    }
+    else if (d.t === 'strip' && G.S && (!d.me || d.me === meName())) {   // OUT OF THE GAME (Tom, 2026-12-07: "one rule for eliminating a player. regardless of the situation": everything they hold leaves with them)
+      const f = F(), me = meName();
+      PILE.forEach(q => { f[q[0]] = 0; });
+      Object.assign(f, { idol: 0, idolAt: null, packAt: null, matAt: null, advantage: 0, moreIdols: 0, notes: [], finds: [], hand: null, boxId: null, map: 0, torch: 0, torchSet: null });
+      crew.ground = ground().filter(g => !(g.by === me && (OWNED[g.item] || /^torch/.test(g.item)))); if (crew.mats) delete crew.mats[me]; if (crew.packs) delete crew.packs[me];   // and what was theirs alone, wherever they left it
+      crewSave(); lastSent = ''; if (G.maps) G.syncIsland(); if (G.autosave) G.autosave();
     }
     else if (d.t === 'reset' && G.S) {
       const f = F();
@@ -688,7 +708,7 @@
     const P = G.player, f = F();
     const out = G.map.world ? { x: G.map.world.x0 + P.tx + P.mx, y: G.map.world.y0 + P.ty + P.my } : null;   // out on the big island: the place in whole-island tiles
     tellMine();
-    const msg = { t: 'pos', who: G.HOSTMODE ? 'HOST' : 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, seat: f.seat || null, torch: f.hand === 'torch_l' ? 'lit' : f.hand === 'torch' ? 'hand' : (f.torch || 0) > 0 ? 'pack' : f.torchSet ? 'holder' : null, carry: BOXES[f.hand] ? f.hand : null, has: (f.finds || []).map(n => n.name), belly: stepOf(belly().v), fed: Math.round(belly().fed * 10) / 10, thirst: thirstLvl(), drank: Math.round(thirst().fed * 100) / 100 };
+    const msg = { t: 'pos', me: meName(), tools: toolsHeld(), who: G.HOSTMODE ? 'HOST' : 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, seat: f.seat || null, torch: f.hand === 'torch_l' ? 'lit' : f.hand === 'torch' ? 'hand' : (f.torch || 0) > 0 ? 'pack' : f.torchSet ? 'holder' : null, carry: BOXES[f.hand] ? f.hand : null, has: (f.finds || []).map(n => n.name), belly: stepOf(belly().v), fed: Math.round(belly().fed * 10) / 10, thirst: thirstLvl(), drank: Math.round(thirst().fed * 100) / 100 };
     const key = JSON.stringify(msg); if (key === lastSent) return;
     lastSent = key; msg.at = Date.now(); chan.postMessage(msg);
     if (!G.HOSTMODE) try { localStorage.setItem('survivor-presence', JSON.stringify(msg)); } catch (e) { /* fine */ }
@@ -840,7 +860,6 @@
     if (f.notes && f.notes.length) l.push('Notes: ' + f.notes.length);
     PILE.forEach(q => { if (f[q[0]]) l.push(q[1] + ': ' + f[q[0]]); });
     Object.keys(f.carry || {}).forEach(k => { const c = f.carry[k]; if (c.n) l.push(c.name + ': ' + c.n); });   // carried whole, by name
-    crew.things.forEach(c => { if (c.kind === 'rack' && c.holds && c.held === meName()) l.push((SMART_WORD[c.holds.type] || 'TOOL').charAt(0) + (SMART_WORD[c.holds.type] || 'TOOL').slice(1).toLowerCase() + ' (the tribe\u2019s: put it back on its rack)'); });
     return l.length ? l.join('\n') : 'Empty, apart from sand.';
   }
   G.packInside = inside;
@@ -892,7 +911,6 @@
     const each = (n, sl) => { for (let i = 0; i < n; i++) out.push(sl); };
     PILE.forEach(q => { if (f[q[0]] > 0 && EDIBLE(q[0])) each(f[q[0]], { icon: q[0], n: 1, name: WORD[q[0]] || q[1].toUpperCase(), eat: q[0], take: q[0] }); });
     PILE.forEach(q => { if (f[q[0]] > 0 && !EDIBLE(q[0]) && q[0].indexOf('canteen') !== 0) each(f[q[0]], { icon: q[0], n: 1, name: WORD[q[0]] || q[1].toUpperCase(), says: 'Use it out on the set.', take: q[0] }); });
-    crew.things.forEach(c => { if (c.kind === 'rack' && c.holds && c.held === meName()) out.push({ icon: c.holds.type, n: 1, name: SMART_WORD[c.holds.type] || 'TOOL', says: 'The tribe’s. Return it.' }); });
     each(idols, { icon: 'idol', n: 1, name: 'HIDDEN IDOL', says: 'Play it at Tribal Council.' });
     each(f.advantage || 0, { icon: 'advantage', n: 1, name: 'ADVANTAGE', says: 'Keep it secret.' });
     (f.finds || []).forEach(n => out.push({ icon: n.item === 'idol' || n.item === 'advantage' || n.item === 'note' ? n.item : 'note', n: 1, name: String(n.name || 'A FIND').toUpperCase(), read: [n.name, n.text || ''] }));
@@ -1204,11 +1222,7 @@
   const FIRE = { hours: 8, stick: 1, pot: 3, carry: 6, perTree: 2, regrow: 8, near: 3, pts: [0, 1, 2, 3], cook: [0, 1, 1.5, 2] };
   G.SURVIVOR_FIRE = FIRE;
   const ON_FIRE = 'THE FIRE', HOUR = 3600000;
-  const rackOf = id => crew.things.find(c => c.id === id);
-  function potOn(c) {                                            // is the pot really on this fire? (the host may have called it home)
-    if (!c.pot) return false; if (c.pot.loose) return true;
-    const r = rackOf(c.pot.rack); return !!(r && r.held === ON_FIRE);
-  }
+  const potOn = c => !!c.pot;                                    // is the pot on this fire?
   const lvlAt = (c, now) => { const h = ((c.until || 0) - now) / HOUR; return h <= 0 ? 0 : h > FIRE.hours * 2 / 3 ? 3 : h > FIRE.hours / 3 ? 2 : 1; };
   /* how much burning there was between two moments, each bit of time weighed by the level the fire was at then (W: a weight
      for each level). The fire only ever burns down between feedings, so its level at any past moment is known from "until". */
@@ -1266,25 +1280,23 @@
       f.wood--; G.audio.sfx('move'); G.toast(lit ? 'WOOD ON THE FIRE' : 'STICKS IN THE PIT: ' + c.wood); return done();
     }
     if (pickd === 'LIGHT IT') {
-      const mine = crew.things.some(r => r.kind === 'rack' && r.holds && r.holds.type === 'flint' && r.held === meName());
+      const mine = hasTool('flint');                            // THE FLINT IS KEPT (2026-12-07: with the rack gone, the flint a tribe is given is its flint for good; only the flint ROCK is spent)
       /* ONLY FLINT LIGHTS A FIRE (Tom, 2026-12-07: "rubbing sticks goes away because only the flint is going to be the mechanic, whether it
          be the hidden flint or the flint that you have"). The tribe's flint lights it any time; a loose flint or the camp's flint
          rock lights it once and is spent. Rubbing two sticks (30 presses) is gone. */
       const rock = !mine && !(f.flint > 0) && f.flintrock > 0;
       if (!mine && !(f.flint > 0) && !rock) return say('No flint.');
-      if (rock) f.flintrock--; else if (!mine) f.flint--;       // a loose flint, or the flint rock, is good for one fire
-      c.until = now + c.wood * FIRE.stick * HOUR; c.wood = 0; G.audio.sfx('win'); G.toast(mine ? 'THE FIRE IS LIT' : rock ? 'LIT. THE FLINT ROCK IS SPENT' : 'LIT. THE FLINT IS SPENT'); G.unlock('fire');
+      if (rock) f.flintrock--;                                   // the flint rock is good for one fire
+      c.until = now + c.wood * FIRE.stick * HOUR; c.wood = 0; G.audio.sfx('win'); G.toast(rock ? 'LIT. THE FLINT ROCK IS SPENT' : 'THE FIRE IS LIT'); G.unlock('fire');
       if (rock) flintAgain(c.x, c.y);                            // and another turns up somewhere in the camp
       return done();
     }
     if (pickd === 'PUT THE POT ON') {
-      const r = crew.things.find(q => q.kind === 'rack' && q.holds && q.holds.type === 'pot' && q.held === meName());
-      if (r) { r.held = ON_FIRE; r.since = now; c.pot = { rack: r.id }; } else { f.pot--; c.pot = { loose: true }; }
+      if (f.hand === 'pot') f.hand = null; else f.pot--; c.pot = { loose: true };
       G.audio.sfx('move'); G.toast('THE POT IS ON THE FIRE'); return done();
     }
     if (pickd === 'TAKE THE POT') {
-      const r = c.pot.rack && rackOf(c.pot.rack);
-      if (r) { if (packRoom() < 1) return done(); r.held = meName(); r.since = now; } else if (!gain('pot')) return done();   // no free square, no free hand: nothing happens
+      if (!gain('pot')) return done();                             // no free square, no free hand: nothing happens
       c.pot = null; G.audio.sfx('select'); G.toast('YOU TAKE THE POT'); return done();
     }
     if (pickd === 'PUT FOOD IN') {
@@ -1650,7 +1662,6 @@
     if (l && l.item.indexOf('woodrack') === 0) return () => woodrackUse(x, y);
     if (l && l.item.indexOf('torchstand') === 0) return () => standUse(x, y);
     if (l && l.item === 'table') return () => tableUse(x, y);                                                        // a sack, a crate, a basket
-    if (l && l.item.indexOf('rack') === 0) return () => rackUse(x, y);                                        // a smart item's home
     if (l && KIND[l.item]) return () => search(x, y, KIND[l.item], () => say('Nothing in there.'));         // something the crew placed
     if (l && l.item === 'mat') return () => say('Your sleeping mat. You wake here.');
     if (l && l.item === 'torch_x') { const g = ground().find(o => same(o, ISLAND.where(m[1], x, y))); return () => say((g && g.name ? g.name + '\'s' : 'A') + ' torch, snuffed. The tribe has spoken.'); }   // a record of who has gone: it cannot be taken

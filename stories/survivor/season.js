@@ -40,14 +40,31 @@
      colour (cloth 'tribe': data.js, survivorLook, puts the buff's colour there). */
   const MAPLE = 10;                                              // ("maple" was a mishearing: Tom said MEEPLE, the plain wooden figure of a board game. 2026-12-06: "You actually made it look fine")
   const lookOf = () => ({ hair: MAPLE, hairStyle: 'short', skin: MAPLE, cloth: 'tribe' });
-  function person(n) { return { id: 'p' + (n + 1), name: 'PLAYER ' + (n + 1), real: '', discord: '', look: lookOf(), n, tribe: 0 }; }
+  function person(n) { return { id: 'p' + (n + 1), name: 'PLAYER ' + (n + 1), real: '', discord: '', look: lookOf(), n, tribe: 0, cpu: false }; }
+  /* COMPUTER PLAYERS: DIALS AND STYLES (Tom, 2026-12-07). The brain is needs-and-scores ("Yes, let's go with that"): every job gets a
+     score from how much it is needed, and a player's dials tilt the scores. Eight dials ("Yes, those dials would be good to have") and
+     three numbers. A STYLE is a set of dials; "a variety of play styles ... a unique play style on every single tribe". The numbers
+     are Claude's, to be turned: a dial is 0 (never) to 3 (above all), 1 is ordinary. */
+  const DIALS = [['food', 'Food'], ['water', 'Water'], ['fire', 'Fire'], ['build', 'Building'], ['explore', 'Exploring'], ['company', 'Company'], ['rest', 'Rest'], ['tribe', 'Tribe-minded']];
+  const NUMBERS = [['lazy', 'Lazy'], ['fickle', 'Fickle'], ['stubborn', 'Stubborn']];
+  const STYLES = {
+    Provider:      { food: 3, water: 2, fire: 1, build: 1, explore: 1, company: 1, rest: 1, tribe: 2, lazy: 1, fickle: 1, stubborn: 2 },
+    'Fire keeper': { food: 1, water: 1, fire: 3, build: 1, explore: 0, company: 1, rest: 1, tribe: 2, lazy: 1, fickle: 0, stubborn: 3 },
+    Builder:       { food: 1, water: 1, fire: 1, build: 3, explore: 1, company: 0, rest: 1, tribe: 2, lazy: 0, fickle: 1, stubborn: 2 },
+    Explorer:      { food: 1, water: 1, fire: 0, build: 1, explore: 3, company: 1, rest: 0, tribe: 0, lazy: 1, fickle: 3, stubborn: 1 },
+    Talker:        { food: 1, water: 1, fire: 1, build: 0, explore: 1, company: 3, rest: 1, tribe: 1, lazy: 2, fickle: 2, stubborn: 0 },
+    Loafer:        { food: 1, water: 1, fire: 0, build: 0, explore: 0, company: 2, rest: 3, tribe: 0, lazy: 3, fickle: 1, stubborn: 1 }
+  };
+  const styled = (p, name) => { p.cpu = true; p.style = name; p.dials = Object.assign({}, STYLES[name]); return p; };
+  const dialsOf = p => p.dials || STYLES[p.style] || STYLES.Provider;   // (an old season's computer players have none of their own: ordinary ones)
+  const styleOf = p => { const d = dialsOf(p); let best = null, far = 1e9; Object.keys(STYLES).forEach(k => { const q = STYLES[k], gap = DIALS.reduce((a, x) => a + Math.abs((d[x[0]] || 0) - q[x[0]]), 0); if (gap < far) { far = gap; best = k; } }); return best; };
   const deal = (cast, tribes) => { const per = Math.ceil(cast.length / tribes); cast.forEach((p, i) => { p.tribe = Math.min(tribes - 1, Math.floor(i / per)); }); return cast; };   // in order: the first six are tribe 1, the next six tribe 2
   function fresh() {
     const rules = {}; RULES.forEach(r => { rules[r.id] = r.def; });
-    return { v: 2, rules, players: 18, tribes: TRIBES.slice(0, 3).map(t => Object.assign({}, t)), cast: deal(Array.from({ length: 18 }, (_, n) => person(n)), 3), begun: false, me: null };
+    return { v: 2, rules, players: 0, tribes: TRIBES.slice(0, 3).map(t => Object.assign({}, t)), cast: [], begun: false, me: null };   // NOBODY TO START WITH (Tom, 2026-12-07: "I want it to start with nothing and then have a plus button to add these lines")
   }
   function resize(s, players, tribes) {                          // more or fewer players or tribes: keep everyone already typed in
-    tribes = Math.max(2, Math.min(4, tribes)); players = Math.max(tribes, Math.min(tribes * SLOTS, players));
+    tribes = Math.max(2, Math.min(4, tribes)); players = Math.max(0, Math.min(tribes * SLOTS, players));
     while (s.cast.length < players) { let n = 0; while (s.cast.some(p => p.n === n)) n++; const p = person(n); p.tribe = s.cast.length % tribes; s.cast.push(p); }
     s.cast.length = players; s.players = players;
     while (s.tribes.length < tribes) s.tribes.push(Object.assign({}, TRIBES[s.tribes.length]));
@@ -58,11 +75,18 @@
     if (s.cast.filter(p => p.tribe === tribe).length >= SLOTS) return null;
     let n = 0; while (s.cast.some(p => p.n === n)) n++; const p = person(n); p.tribe = tribe; s.cast.push(p); s.players = s.cast.length; return p;
   }
+  /* FILL A TRIBE WITH COMPUTER PLAYERS (Tom, 2026-12-07: "quickly populate six ... computer players all at once"; it tops a tribe up to
+     six: "The topping off plan is correct"). Each gets a style the tribe does not have yet, in an order of the tribe's own. */
+  function fill(s, tribe) {
+    const order = Object.keys(STYLES).map((k, i) => [Math.random(), k]).sort((a, b) => a[0] - b[0]).map(q => q[1]); let made = 0;
+    while (true) { const p = add(s, tribe); if (!p) break; const have = s.cast.filter(q => q.tribe === tribe && q.cpu && q !== p).map(q => q.style); styled(p, order.find(k => !have.includes(k)) || order[made % order.length]); made++; }
+    return made;
+  }
   function drop(s, id) { const i = s.cast.findIndex(p => p.id === id); if (i >= 0) s.cast.splice(i, 1); s.players = s.cast.length; }
   function shuffle(s) {                                          // everyone into a hat, dealt out evenly
     const a = s.cast.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
     a.forEach((p, i) => { p.tribe = i % s.tribes.length; }); return s;
   }
   const nextLook = p => p;                                       // (looks are the players' own to change, later: nothing to step through here)
-  window.SURVIVOR_SEASON = { RULES, TRIBES, CAMPS, SLOTS, fresh, resize, add, drop, shuffle, nextLook, forSchedule: rules => { const o = {}; RULES.forEach(r => { if (r.sched) o[r.id] = rules[r.id]; }); return o; } };
+  window.SURVIVOR_SEASON = { RULES, TRIBES, CAMPS, SLOTS, DIALS, NUMBERS, STYLES, styled, dialsOf, styleOf, fill, fresh, resize, add, drop, shuffle, nextLook, forSchedule: rules => { const o = {}; RULES.forEach(r => { if (r.sched) o[r.id] = rules[r.id]; }); return o; } };
 })();

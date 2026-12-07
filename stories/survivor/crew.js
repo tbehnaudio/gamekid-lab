@@ -100,7 +100,7 @@
     const r = islandRoom(Math.floor(x / S.CS), Math.floor(y / S.CS)); return r.t[y - r.world.y0][x - r.world.x0];
   }
 
-  function read() { try { const c = JSON.parse(localStorage.getItem(KEY) || 'null'); return (c && Array.isArray(c.things)) ? c : { things: [] }; } catch (e) { return { things: [] }; } }
+  function read() { try { const c = JSON.parse(localStorage.getItem(KEY) || 'null'), r = (c && Array.isArray(c.things)) ? c : { things: [] }; try { if (G && G.survivorNoRacks) G.survivorNoRacks(r); } catch (e) { /* the engine is not up yet: watchTools does it */ } return r; } catch (e) { return { things: [] }; } }   // (an old season's tool racks are taken away: data.js)
   let crew = read();
   /* a game window writes the shared list too (one world: what lies about, mats, packs, palms). What only the host decides, the
      season and its schedule, stays the host's own whatever comes back from a game window */
@@ -203,6 +203,7 @@
     const p = person('YOU'); if (!p || queued(p)) return;          // still in the queue: their screen is only the logo, so what it says is old
     if (m.world) { m = Object.assign({}, m, { map: 'world', x: m.world.x, y: m.world.y }); }   // out on the big island: the place is in whole-island tiles
     else return;
+    p.tools = m.tools || {}; p.gameName = m.me || 'YOU';              // what tools ride with them, and what their game calls itself (THE TOOLS GO HOME)
     const moved = !p.seen || p.map !== m.map || p.x !== m.x || p.y !== m.y;
     if (p.seen && moved) p.trail.push([p.map, p.x, p.y]);
     if (p.trail.length > 14) p.trail.shift();
@@ -269,7 +270,7 @@
      dipped would be eight meals a day, and a tribe of six would strip its camp's palms in a day. */
   const BOTS = { eatAt: 0, lazy: 8, woodAt: 1, reach: 36, work: 100, carry: 4, light: 420 };   // go for food at this step or under, after up to this many hours; for wood at this fire level or under; how far from camp they look; ticks at a task; sticks a trip; ticks to light a cold fire by rubbing
   const botsMode = () => { const S = crew.season, m = S && S.rules && S.rules.bots; return m === 'off' || m === 'free' ? m : 'island'; };
-  const isBot = p => !!(p && p.cast && !p.real && !p.mine);
+  const isBot = p => !!(p && p.cast && p.cast.cpu !== false && !p.real && !p.mine);   // a computer player (Tom, 2026-12-07: a tribe can mix real and computer players). A season from before the mark: everyone nobody is playing, as it was
   const botFree = p => isBot(p) && p.seen && !p.away && !p.hold && !onLeave(p) && !p.cast.unplaced && !tripOf(p) && !(gath && gath.list.some(o => o.p === p));
   const stepOfV = v => Math.max(0, Math.ceil(v * 4 - 1e-9)) / 2;
   function botBelly(c, now) {                                    // the game's belly (data.js, belly()), for someone this page plays
@@ -293,7 +294,7 @@
   const botClaim = {};                                            // one of them to a palm, a rock or a fire at a time
   const nearestOf = (p, list, ok) => { let best = null, bd = 1e9; list.forEach(q => { const k = q[0] + ',' + q[1]; if (botClaim[k] || !ok(q)) return; const d = Math.abs(q[0] - p.x) + Math.abs(q[1] - p.y); if (d < bd) { bd = d; best = q; } }); return best; };
   const botFace = (p, x, y) => { const dx = x - p.x, dy = y - p.y; p.dir = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); };
-  const botFire = p => { const SF = G.survivorFire; return crew.things.find(c => c.kind === 'firepit' && c.map === 'world' && fireTribe(c) === p.tribe && Math.max(Math.abs(c.x - p.home.x), Math.abs(c.y - p.home.y)) <= BOTS.reach && !botClaim['fire' + c.id] && !(botSkip['fire' + c.id] > tick) && (SF ? SF.level(c, Date.now()) : (c.until > Date.now() ? 2 : 0)) <= BOTS.woodAt) || null; };
+  const botFire = (p, at) => { const SF = G.survivorFire; return crew.things.find(c => c.kind === 'firepit' && c.map === 'world' && fireTribe(c) === p.tribe && Math.max(Math.abs(c.x - p.home.x), Math.abs(c.y - p.home.y)) <= BOTS.reach && !botClaim['fire' + c.id] && !(botSkip['fire' + c.id] > tick) && (SF ? SF.level(c, Date.now()) : (c.until > Date.now() ? 2 : 0)) <= (at == null ? BOTS.woodAt : at)) || null; };
   function botDone(p) { const j = p.job; if (j && j.claim) delete botClaim[j.claim]; p.job = null; p.botWait = 120 + Math.random() * 900; }
   function botHome(p) {                                           // back to camp, then free to wander: wander keeps to a few steps of home
     const j = p.job; const to = nearest(p.home.x + Math.round(Math.random() * 6 - 3), p.home.y + Math.round(Math.random() * 6 - 3), walkable, 6) || p.home;
@@ -310,8 +311,11 @@
   function botThink(p) {
     const mode = botsMode(), now = Date.now(), B = botBelly(p.cast, now); p.belly = stepOfV(B.v); p.fed = Math.round(B.fed * 10) / 10;
     if (mode === 'off') { p.botWait = 600; return; }
-    if (p.belly <= BOTS.eatAt && B.next == null) B.next = now + Math.random() * BOTS.lazy * 3600000;   // empty: they get round to it in their own time
-    if (p.belly <= BOTS.eatAt && now >= B.next) {              // 1. hungry
+    /* THE DIALS (season.js). Until the needs-and-scores brain is built they tilt the two jobs there are: FOOD (how soon they go to eat:
+       a 3 eats before it is empty, a 0 never bothers), FIRE (at what level they fetch wood) and LAZY (how long they put things off). */
+    const D = (SEA && SEA.dialsOf) ? SEA.dialsOf(p.cast) : { food: 1, fire: 1, lazy: 1 }, eatAt = D.food >= 3 ? 1 : BOTS.eatAt, lazy = BOTS.lazy * [0.25, 1, 1.75, 2.5][Math.max(0, Math.min(3, Math.round(D.lazy)))] ;
+    if (D.food > 0 && p.belly <= eatAt && B.next == null) B.next = now + Math.random() * lazy * 3600000;   // empty: they get round to it in their own time
+    if (D.food > 0 && p.belly <= eatAt && now >= B.next) {              // 1. hungry
       if (mode === 'free') { p.job = { kind: 'eat', stage: 'work', until: tick + BOTS.work, at: () => { botAte(p, 1); quiet(); botDone(p); } }; return; }
       const L = botLand(p) || { palms: [], rocks: [] }, day = dayKey();
       const palm = nearestOf(p, L.palms, q => palmHas(q[0], q[1], now)), rock = nearestOf(p, L.rocks, q => (crew.rocks || {})[q[0] + ',' + q[1]] !== day);
@@ -321,7 +325,7 @@
       if (pick) return botGo(p, { kind: 'rock', claim: rock[0] + ',' + rock[1] }, rock, () => {
         const k = rock[0] + ',' + rock[1]; (crew.rocks = crew.rocks || {})[k] = dayKey(); if (G.survivorGrubToday && G.survivorGrubToday(rock[0], rock[1])) botAte(p, 1); quiet(); botHome(p); });   // a grub, or damp sand: they cannot know which
     }
-    const f = botFire(p);                                        // 2. the fire is low
+    const f = D.fire > 0 ? botFire(p, D.fire >= 3 ? 2 : BOTS.woodAt) : null;   // 2. the fire is low (a fire keeper feeds it sooner)
     if (f && mode === 'island') { const L = botLand(p) || { trees: [] }, tree = nearestOf(p, L.trees, () => true);
       if (tree) return botGo(p, { kind: 'wood', claim: 'fire' + f.id }, tree, () => { const job = p.job; job.sticks = BOTS.carry; if (job.claim) botClaim[job.claim] = p.who;
         const there = () => { if (p.job !== job) return; botFace(p, f.x, f.y); job.stage = 'work'; const SF = G.survivorFire, lit = f.until > Date.now(); job.until = tick + (lit ? BOTS.work : BOTS.light);
@@ -544,12 +548,34 @@
      out, and will not count in the tribe's food average. It is NOT the challenge sit-out, which is one challenge only. */
   const onLeave = p => !!(p && p.cast && (p.cast.out || (crew.season && crew.season.leave && crew.season.leave[p.cast.id])));   // away from the game, or voted out (Tom, 2026-12-04: the voted-out player "went too" when the tribe was moved home): not moved with the tribe, not ticked, not wandering
   function setLeave(p, on) { const S = crew.season; S.leave = S.leave || {}; if (on) S.leave[p.cast.id] = true; else delete S.leave[p.cast.id]; save(); say(p.who + (on ? ' is on leave. They do not count until they are back.' : ' is back from leave.')); renderPanel(); renderCard(); renderChips(); }
-  /* a smart item goes home when its holder has left the game (Tom: a 30 second grace period). This page is the stand-in for
-     the server, so it keeps the watch: every player's game says "still here" every few seconds. */
+  /* THE TOOLS GO HOME (Tom, 2026-12-07, by voice). A tool shared by the tribe (machete, pot, flint, fishing spear) never leaves the
+     game with a player: "if they try to take like ... a machete or a shared item with them, something needs to block that." Home is
+     the tribe's landing: "the beach as the home for everything ... a very specific ... clearing ... where they get picked up by the
+     boats." The same when the holder has been gone from the game for 30 seconds (his rule of 3 December). This page is the stand-in
+     for the server: each game says what tools it carries; this page lays them at the landing and leaves a note (crew.homed) so the
+     game drops them from its backpack when it is next there. */
   const GRACE = 30000, lastAlive = {};
-  function watchRacks() {
-    let any = false; crew.things.forEach(c => { if (c.kind !== 'rack' || !c.held || c.held === 'THE FIRE') return; const seen = Math.max(lastAlive[c.held] || 0, c.since || 0); if (Date.now() - seen > GRACE) { say(cap(typeName(c.holds)) + ' went home: ' + c.held + ' left the game.'); c.held = null; any = true; } });
+  function layHome(tr, item) {                                    // onto the sand at the tribe's landing, or the nearest free ground beside it
+    const b = tr && G.islandBeach && G.islandBeach(tr.camp); if (!b) return false; const taken = (x, y) => (crew.ground || []).some(g => g.map === 'world' && g.x === x && g.y === y) || crew.things.some(c => c.map === 'world' && c.x === x && c.y === y);
+    for (let r = 0; r <= 4; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const x = b.x + dx, y = b.y + dy; if (!'sgp'.includes(String(G.islandGround(x, y))) || taken(x, y)) continue;
+      (crew.ground = crew.ground || []).push({ map: 'world', x, y, item, by: 'TRIBE' }); return true; }
+    return false;
+  }
+  function toolsHome(p, why) {                                    // every shared tool this player carries goes to their tribe's landing
+    const t = p && p.tools; if (!t || !Object.keys(t).length) return false; const tr = p.tribe || (crew.season && crew.season.tribes && crew.season.tribes[p.cast && p.cast.tribe]);
+    crew.homed = crew.homed || {}; const h = crew.homed[p.gameName || 'YOU'] = crew.homed[p.gameName || 'YOU'] || {}; const names = [];
+    Object.keys(t).forEach(k => { for (let i = 0; i < t[k]; i++) if (layHome(tr, k)) { h[k] = (h[k] || 0) + 1; names.push(k); } });
+    p.tools = {}; if (names.length) say(names.map(k => cap(typeName({ type: k }))).join(', ') + ' went home to the landing: ' + p.who + ' ' + why + '.'); return names.length > 0;
+  }
+  function watchTools() {
+    let any = !!(G && G.survivorNoRacks && G.survivorNoRacks(crew)); people.forEach(p => { if (isBot(p) || !p.tools || !Object.keys(p.tools).length) return; const seen = lastAlive[p.who] || 0; if (seen && Date.now() - seen > GRACE && toolsHome(p, 'left the game')) any = true; });
     if (any) { save(); renderCard(); renderPanel(); }
+  }
+  /* OUT OF THE GAME (Tom, 2026-12-07: "make it clean, one rule for eliminating a player. regardless of the situation"): everything they
+     hold leaves with them, and the tribe's tools go home first. */
+  function stripPlayer(name) {
+    const p = people.find(q => q.who === name || (q.cast && q.cast.name === name)); if (!p || isBot(p)) return;
+    toolsHome(p, 'is out of the game'); save(); if (chan) chan.postMessage({ t: 'strip', me: p.gameName || undefined });
   }
   let giveTo = null, giveFor = false;                                            // sending an item to one player: it goes into their backpack (Tom, 2026-12-02: "only sending items to a player via their pack")
   let snapMove = false, areaSort = 'island', areaSel = null;   // the host's tools (Tom, 2026-12-02): Run is functions, with the timeline as its second view
@@ -1256,8 +1282,8 @@
     if (act === 'vote') { if (!gath || gath.phase !== 'locked') return say('Gather them first.'); const names = gath.list.map(o => o.p.who), hot = names.slice().sort(() => Math.random() - 0.5).slice(0, 2); tc = revote ? { votes: [], at: null, order: null, read: 0, hot: revote.slice(), round: 2, tied: revote.slice() } : { votes: [], at: null, order: null, read: 0, hot, round: 1 }; revote = null; r.wait = 'vote'; return renderPanel(); }
     if (act === 'tally') { if (!tc || !tc.votes.length) return say('Nobody has voted yet.'); tc.order = EV.readingOrder(tc.votes); tc.read = 0; tc.readIdx = []; return advance(); }
     if (act === 'read') { if (!tc || !tc.order) return say('Tally the votes first.'); r.wait = 'read'; return renderPanel(); }
-    if (act === 'out' && gath && gath.set && tc && tc.order && tc.order.out) { const name = tc.order.out, c = crew.season.cast.find(q => q.name === name); if (c) c.out = true; snuffBring(name); say(name + ' is voted out.'); renderPanel(); return; }
-    if (act === 'out') { const o = tc && tc.order; if (o && o.out) { hostCmd({ cmd: 'cut', title: 'THE TRIBE HAS SPOKEN', sub: o.out }); const c = crew.season.cast.find(q => q.name === o.out); if (c) c.out = true; say(o.out + ' is voted out.'); } else hostCmd({ cmd: 'cut', title: 'THE TRIBE HAS SPOKEN', sub: '' }); return advance(); }
+    if (act === 'out' && gath && gath.set && tc && tc.order && tc.order.out) { const name = tc.order.out, c = crew.season.cast.find(q => q.name === name); if (c) { c.out = true; stripPlayer(name); } snuffBring(name); say(name + ' is voted out.'); renderPanel(); return; }
+    if (act === 'out') { const o = tc && tc.order; if (o && o.out) { hostCmd({ cmd: 'cut', title: 'THE TRIBE HAS SPOKEN', sub: o.out }); const c = crew.season.cast.find(q => q.name === o.out); if (c) { c.out = true; stripPlayer(o.out); } say(o.out + ' is voted out.'); } else hostCmd({ cmd: 'cut', title: 'THE TRIBE HAS SPOKEN', sub: '' }); return advance(); }
     if (act === 'swap') { reTribe(); return advance(); }
     if (act === 'release') { if (gath && gath.trip) tripHome(gath.trip); return advance(); }
     advance();                                                   // a note: the host does it himself
@@ -1826,9 +1852,9 @@
         save(); say(cap(typeName(h)) + ' on the ground. Tap again for another, or Done.'); return;
       }
       else {
-        const c = { id: 't' + Date.now().toString(36) + Math.floor(Math.random() * 99), map: r.map, x: r.x, y: r.y, kind: pick.smart && pick.holds && !isCamp(armed.kind) && !isBox(armed.kind) && !isBuilt(armed.kind) ? 'rack' : armed.kind, holds: isCamp(armed.kind) || isBox(armed.kind) || isBuilt(armed.kind) ? null : holdOf(pick), need: pick.need, found: null }; if (c.kind === 'rack') { c.smart = true; c.held = null; } if (isBox(c.kind)) { c.slots = []; c.cap = ((G.SURVIVOR_BOXES || {})[c.kind] || { cap: [1, 1] }).cap.slice(); }   // a container keeps its own two numbers, so one can be changed later
+        const c = { id: 't' + Date.now().toString(36) + Math.floor(Math.random() * 99), map: r.map, x: r.x, y: r.y, kind: armed.kind, holds: isCamp(armed.kind) || isBox(armed.kind) || isBuilt(armed.kind) ? null : holdOf(pick), need: pick.need, found: null }; if (isBox(c.kind)) { c.slots = []; c.cap = ((G.SURVIVOR_BOXES || {})[c.kind] || { cap: [1, 1] }).cap.slice(); }   // a container keeps its own two numbers, so one can be changed later
         crew.things.push(c); sel = null;                            // no card after a drop: the map stays clear for the next one. Tap the thing to see its card
-        say(c.kind === 'well' ? 'Well placed.' : isBox(c.kind) ? cap(kindName(c.kind)) + ' placed, empty.' : isCamp(c.kind) ? cap(kindName(c.kind)) + ' placed. It is cold: it needs firewood and a light.' : c.kind === 'rack' ? cap(typeName(c.holds)) + ' on its rack. That is its home.' : cap(kindName(c.kind)) + ' placed ' + 'on ' + big() + (c.holds ? '. It hides ' + aHold(c.holds) + '.' : '. Nothing inside yet.'));
+        say(c.kind === 'well' ? 'Well placed.' : isBox(c.kind) ? cap(kindName(c.kind)) + ' placed, empty.' : isCamp(c.kind) ? cap(kindName(c.kind)) + ' placed. It is cold: it needs firewood and a light.' : cap(kindName(c.kind)) + ' placed ' + 'on ' + big() + (c.holds ? '. It hides ' + aHold(c.holds) + '.' : '. Nothing inside yet.'));
       }
       disarm(); save(); return;
     }
@@ -1890,7 +1916,7 @@
     tick++; movePeople(); stepGather(); stepTrips(); stepDocks(); stepOpening(); stepRoutes(); stepBots(); checkQueue(); if (!(tick % 12)) tellCast();
     if (wrap.clientWidth < 4) return;                            // only the game is showing
     resize();
-    if (!(tick % 120)) watchRacks();
+    if (!(tick % 120)) watchTools();
     if (!(tick % 30)) { scoreTick(); if (tab === 'cast' && crew.season && crew.season.begun) { const src = scoreSources(); crew.season.tribes.forEach((tr, ti) => { const m = src.filter(q => q.tribe === tr), a = document.querySelector('#tab-cast [data-tot="' + ti + '"]'), b = document.querySelector('#tab-cast [data-rate="' + ti + '"]'); if (a) a.textContent = nice(m.reduce((x, q) => x + q.v, 0)); if (b) b.textContent = '+' + m.reduce((x, q) => x + q.rate, 0) + '/h'; }); }   // the score updates where it stands; the list is not redrawn (Tom: Tribes was "jumping")
  if (tab === 'score' && !document.body.classList.contains('shut') && !(tick % 120) && !panelTouch) renderScore(); }   // fresh every 2 s, never under a finger
     if (!(tick % 30)) { const pill = $('#live'), on = live(), you2 = person('YOU'); pill.className = 'pill' + (on ? ' on' : ''); pill.textContent = on ? 'Game live' : 'Game not started'; const dot = $('#dot'); dot.className = on ? 'on' : ''; dot.title = pill.textContent; if (((tab === 'cast' && inRoom() && scoreOpen != null) || (tab === 'live' && (rec || gath || trips.length))) && !(tick % 60) && !panelTouch && !(document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))) renderPanel(); }
@@ -2528,7 +2554,7 @@
       c1.appendChild(make('div', 'ch', 'Kind')); groups.forEach(([cat, list]) => { const b = make('button', 'c3b' + (cat === itemCat ? ' on' : ''), esc(cat.replace('Food, ready to eat', 'Ready to eat')) + ' <small>' + list.length + '</small>'); b.type = 'button'; b.setAttribute('data-icat', cat); b.addEventListener('click', () => { itemCat = cat; itemSel = null; renderPanel(); }); c1.appendChild(b); });
       const picOf = (id, k, c) => k === 'placed' ? thumb(c.kind, c.holds && c.holds.type, tileOf(c.map, c.x, c.y) === 's' ? 's' : 'g') : k === 'spot' ? thumb(id, null, id === 'mound' || id === 'log' ? 's' : 'g') : k === 'camp' ? thumb(id + '_lit2', null, 's') : k === 'box' || k === 'well' ? thumb(id, null, 's') : icon(id);
       c2.appendChild(make('div', 'ch', 'Item')); G3[1].forEach(([id, name, thing]) => { const b = make('button', 'c3b' + (itemSel === id ? ' on' : '')); b.type = 'button'; b.setAttribute('data-item', id); b.appendChild(picOf(id, G3[2], thing)); b.appendChild(make('span', '', esc(name)));
-        b.addEventListener('click', () => { if (giveTo && G3[2] !== 'placed') { itemSel = id; return give(giveTo, id, name); } giveFor = false; itemSel = id; if (G3[2] === 'placed') { sel = { thing: id }; showSpot(thing.map, thing.x, thing.y); renderCard(); renderPanel(); return; } if (G3[2] === 'item') { setHold(pick, id); pick.smart = itemCat === 'Gear'; } else { pick.kind = id; setHold(pick, ''); } renderPanel(); }); c2.appendChild(b); });
+        b.addEventListener('click', () => { if (giveTo && G3[2] !== 'placed') { itemSel = id; return give(giveTo, id, name); } giveFor = false; itemSel = id; if (G3[2] === 'placed') { sel = { thing: id }; showSpot(thing.map, thing.x, thing.y); renderCard(); renderPanel(); return; } if (G3[2] === 'item') { setHold(pick, id); } else { pick.kind = id; setHold(pick, ''); } renderPanel(); }); c2.appendChild(b); });
       c3.appendChild(make('div', 'ch', 'Details'));
       const it = itemSel && G3[1].find(q => q[0] === itemSel);
       if (!it) c3.appendChild(make('p', 'hint', giveTo ? '' : G3[2] === 'placed' ? (placed.length ? 'Tap one: the map goes to it and its card opens.' : 'Nothing placed yet.') : 'Tap an item to see it here and put it on the map. Players find a hidden thing by shaking it the number of times you set.'));
@@ -2548,7 +2574,6 @@
           const ks = make('select'); ks.id = 'hidein'; { const o = make('option'); o.value = 'ground'; o.textContent = 'On the ground'; ks.appendChild(o); } KINDS.forEach(([k, n]) => { const o = make('option'); o.value = k; o.textContent = 'In a ' + n.toLowerCase(); ks.appendChild(o); }); if (pick.kind !== 'ground' && !KINDS.some(k => k[0] === pick.kind)) pick.kind = pick.holds === 'torch' ? 'ground' : 'bush'; ks.value = pick.kind; ks.addEventListener('change', () => { pick.kind = ks.value; if (armed) arm({ kind: pick.kind }); });
           const f = make('label', 'field'); f.appendChild(make('span', '', 'Hide it')); f.appendChild(ks); c3.appendChild(f);
           const ic = insideControls(pick, full => { if (armed && armed.kind) arm(armed); if (full) renderPanel(); }); ic.classList.add('inside'); c3.appendChild(ic);
-          const l = make('label', 'smartl'), cb = make('input'); cb.type = 'checkbox'; cb.id = 'smart'; cb.checked = !!pick.smart; cb.addEventListener('change', () => { pick.smart = cb.checked; renderPanel(); }); l.appendChild(cb); l.appendChild(make('span', '', '<b>Smart item</b> <small>on a rack in plain sight; it always comes home</small>')); c3.appendChild(l);   // SMART ITEM (Tom: "the host can make ANY item a smart item, even a coconut")
           go(armed && armed.kind ? 'Now tap the map' : 'Put it on the map ›', pickUp);
         } else if (G3[2] === 'spot') { c3.appendChild(make('p', 'hint', 'Out on the map, empty.')); go(armed && armed.kind ? 'Now tap the map' : 'Put it out empty ›', pickUp); }
         else if (G3[2] === 'placed') { const c = it[2]; c3.appendChild(make('p', 'hint', esc((c.holds ? (c.kind === 'rack' ? 'On its rack' : 'In a ' + kindName(c.kind)) + ' \u00b7 ' + c.need + (c.need === 1 ? ' shake' : ' shakes') : 'Empty') + ' \u00b7 ' + nameOf(c.map)))); c3.appendChild(make('span', 'tag' + (c.found ? ' found' : c.holds ? ' wait' : ''), c.found ? 'Found by ' + esc(c.found) : c.holds ? 'Hidden' : 'Empty')); go('Show on the map \u203a', () => { sel = { thing: c.id }; showSpot(c.map, c.x, c.y); renderCard(); }); }
@@ -2806,8 +2831,9 @@
     return n;
   }
   function begin() {
-    const S = crew.season; S.begun = true; S.begunAt = Date.now(); admin = false; crew.palms = {}; crew.rocks = {}; crew.bamboo = {}; S.cast.forEach(c => { delete c.out; delete c.gone; delete c.bot; });   // a new season: nobody is voted out   // a new season: every palm is whole again, every rock unturned
-    document.body.classList.remove('menu'); tab = 'live'; if (!S.cast.some(c => c.id === S.me)) S.me = S.cast[0].id;
+    const S = crew.season; if (!S.cast.length) return;               // nobody to begin with (the button is grey)
+    S.begun = true; S.begunAt = Date.now(); admin = false; crew.palms = {}; crew.rocks = {}; crew.bamboo = {}; S.cast.forEach(c => { delete c.out; delete c.gone; delete c.bot; });   // a new season: nobody is voted out   // a new season: every palm is whole again, every rock unturned
+    document.body.classList.remove('menu'); tab = 'live'; if (!S.cast.some(c => c.id === S.me)) S.me = (S.cast.find(c => c.cpu === false) || S.cast[0]).id;   // this device's player: the first real one, if there is one
     if (!crew.schedule && SCH) { if (!setup) setup = Object.assign({}, SCH.DEFAULTS, { start: today() }); crew.schedule = SCH.build(Object.assign(setup, SEA.forSchedule(S.rules), { players: S.cast.length })); }
     /* on a phone the panel drops out of the way: the map is the news */
     S.cast.forEach(c => { c.unplaced = true; }); hostCmd({ cmd: 'free' });   // before the people are made, so the player's own screen hears it is waiting; and let go of anything still holding it
@@ -3010,7 +3036,6 @@
           items.forEach(([id, name]) => { const on = have.includes(id), c = make('button', 'tile' + (on ? ' on' : '')); c.type = 'button'; c.setAttribute('data-start', id); c.setAttribute('aria-pressed', on ? 'true' : 'false'); c.appendChild(icon(id)); c.appendChild(make('span', '', esc(name))); c.addEventListener('click', () => { tabsAt = fl.scrollLeft; tgl(id); }); row.appendChild(c); }); grid.appendChild(row); });
         box.appendChild(grid); cc.appendChild(box); } }
     /* COMPUTER PLAYERS (Tom, 2026-12-04): what the pretend players do by themselves. See COMPUTER PLAYERS, by wander(). */
-    { const sg = segOf([['island', 'Use the island'], ['free', 'Eat for free'], ['off', 'Off']], () => botsMode(), v => { S.rules.bots = v; save(); }); sg.id = 'botsmode'; const f = make('div', 'field'); f.appendChild(make('span', '', 'Computer players')); f.appendChild(sg); cc.appendChild(f); }
     el.appendChild(cc);
     /* 4. where the season opens (Tom, 2026-12-03: the marooning beach picked in the setup, Monuriki the default) */
     el.appendChild(make('h2', '', num(4) + 'The opening'));
@@ -3023,7 +3048,7 @@
     const foot = make('div', 'setfoot');
     if (S.begun) foot.appendChild(clearRow());
     else { if (!isClean()) { const r = clearRow(); r.style.marginBottom = '8px'; foot.appendChild(r); }
-      const go = make('button', 'btn', 'Begin the season'); go.type = 'button'; go.id = 'begin'; go.style.cssText = 'width:100%;min-height:52px;font-size:17px'; go.addEventListener('click', begin); foot.appendChild(go); }
+      const go = make('button', 'btn', 'Begin the season'); go.type = 'button'; go.id = 'begin'; go.style.cssText = 'width:100%;min-height:52px;font-size:17px'; go.disabled = !S.cast.length; go.addEventListener('click', begin); foot.appendChild(go); }   // grey with nobody in the cast: add players first (Players)
     el.appendChild(foot);
   }
   let schedOpen = false, startCat = 'Usual';
@@ -3035,6 +3060,7 @@
   let removing = null;
   function removePlayer(c) {
     const S = crew.season, p = people.find(q => q.cast === c);
+    if (p && S.begun) stripPlayer(p.who);                              // out of the game: one rule (2026-12-07)
     if (p) { offGather(p); unTrip(p); const i = people.indexOf(p); if (i >= 0) people.splice(i, 1); Object.keys(cardIn).forEach(k => { if (cardIn[k] === p.who) delete cardIn[k]; }); pickPeople.delete(p.who); }
     /* THEIR TORCH GOES WITH THEM (Tom, 2026-12-04: "No ability to quit ... the host will just remove them"; "getting booted is
        just being booted for any reason, whether it's something bad or something innocuous"). Removed by the host, for whatever
@@ -3065,6 +3091,9 @@
       cc.appendChild(line('Tribes', stepper(() => S.tribes.length, v => { SEA.resize(S, S.cast.length, v); quiet(); }, 2, 4)));
       el.appendChild(cc);
     }
+    /* THE COMPUTER PLAYERS LIVE HERE NOW (Tom, 2026-12-07: "ripped it out and transplanted it over to the players tab"). How they eat is
+       one switch for all of them; each tribe has a button that tops it up to six with them; and each one opens to its own dials. */
+    { const cb = make('div', 'card'); cb.id = 'set-bots'; const sg = segOf([['island', 'Use the island'], ['free', 'Eat for free'], ['off', 'Off']], () => botsMode(), v => { S.rules.bots = v; save(); }); sg.id = 'botsmode'; const f = make('div', 'field'); f.appendChild(make('span', '', 'Computer players')); f.appendChild(sg); cb.appendChild(f); el.appendChild(cb); }
     S.tribes.forEach((tr, ti) => {
       const box = make('div', 'card tribebox'); box.setAttribute('data-tribebox', ti);
       const head = make('div', 'row thd'); head.appendChild(dot(tr.color));
@@ -3077,14 +3106,23 @@
         const open = openPlayer === c.id, row = make('div', 'prow' + (open ? ' open' : '')), top = make('div', 'ptop'), f = faceOf(c, tr); row.setAttribute('data-player', c.name);
         const p = people.find(q => q.cast === c), away = S.begun && onLeave(p);
         top.appendChild(f); top.appendChild(make('b', 'grow', esc(c.name)));
+        if (c.cpu) top.appendChild(make('span', 'tag cpu', esc(SEA.styleOf(c))));                 // a computer player: its style in a word
         if (c.real && !open) top.appendChild(make('span', 'soft', esc(c.real)));
         if (S.begun && (c.gone || c.out || away)) top.appendChild(make('span', 'tag' + (c.out ? '' : ' wait'), c.gone ? 'Gone' : c.out ? 'Voted out' : 'On leave'));
         top.appendChild(make('span', 'chev', open ? '▾' : '›'));
         top.addEventListener('click', () => { openPlayer = open ? null : c.id; renderPanel(); }); row.appendChild(top);
         if (open) { const more = make('div', 'pmore');
+          if (c.cpu) {                                              // ITS TUNING (Tom, 2026-12-07: "go into each one of those players and look individually at their tuning and adjust it as you wish")
+            const D = c.dials = c.dials || Object.assign({}, SEA.dialsOf(c)), grid = make('div', 'dials');
+            SEA.DIALS.concat(SEA.NUMBERS).forEach(([k, name], n) => { if (n === SEA.DIALS.length) grid.appendChild(make('div', 'dsep'));
+              const r = make('div', 'dial'); r.setAttribute('data-dial', k); r.appendChild(make('span', 'grow', name));
+              for (let v = 0; v <= 3; v++) { const b = make('button', 'pip' + (v <= (D[k] || 0) && v > 0 ? ' on' : '') + (v === 0 ? ' zero' + ((D[k] || 0) === 0 ? ' on' : '') : ''), v === 0 ? '0' : ''); b.type = 'button'; b.setAttribute('aria-label', name + ' ' + v); b.addEventListener('click', () => { D[k] = v; c.style = SEA.styleOf(c); quiet(); renderPanel(); }); r.appendChild(b); }
+              grid.appendChild(r); });
+            more.appendChild(grid);
+          }
           if (!S.begun) {
             more.appendChild(typed(c.name, 'Player name', v => { c.name = v.toUpperCase().slice(0, 10); }, 'pname'));
-            const two = make('div', 'row'); two.style.gap = '6px'; two.appendChild(typed(c.real, 'Real name', v => { c.real = v; })); two.appendChild(typed(c.discord, 'Discord', v => { c.discord = v; })); more.appendChild(two);
+            if (!c.cpu) { const two = make('div', 'row'); two.style.gap = '6px'; two.appendChild(typed(c.real, 'Real name', v => { c.real = v; })); two.appendChild(typed(c.discord, 'Discord', v => { c.discord = v; })); more.appendChild(two); }
             const rm = make('button', 'btn small quiet', 'Remove'); rm.type = 'button'; rm.setAttribute('data-drop', c.name); rm.addEventListener('click', () => { SEA.drop(S, c.id); openPlayer = null; quiet(); renderPanel(); }); more.appendChild(rm);
           } else {
             if (c.real || c.discord) more.appendChild(make('div', 'soft', esc(c.real || '') + (c.real && c.discord ? ' · ' : '') + esc(c.discord || '')));
@@ -3098,7 +3136,10 @@
           row.appendChild(more); }
         list.appendChild(row);
       });
-      if (!S.begun && list.children.length < SEA.SLOTS) { const ad = make('button', 'addp', '+'); ad.type = 'button'; ad.setAttribute('data-addplayer', ti); ad.setAttribute('aria-label', 'Add a player'); ad.addEventListener('click', () => { const np = SEA.add(S, ti); if (np) openPlayer = np.id; quiet(); renderPanel(); }); list.appendChild(ad); }
+      if (!S.begun && list.children.length < SEA.SLOTS) { const adds = make('div', 'row addrow'); adds.style.gap = '8px';
+        const ad = make('button', 'addp', '+'); ad.type = 'button'; ad.setAttribute('data-addplayer', ti); ad.setAttribute('aria-label', 'Add a player'); ad.addEventListener('click', () => { const np = SEA.add(S, ti); if (np) openPlayer = np.id; quiet(); renderPanel(); }); adds.appendChild(ad);
+        const fl = make('button', 'btn small quiet fillp', 'Fill with computer players'); fl.type = 'button'; fl.setAttribute('data-fill', ti); fl.addEventListener('click', () => { SEA.fill(S, ti); quiet(); renderPanel(); }); adds.appendChild(fl);
+        list.appendChild(adds); }
       else if (!list.children.length) list.appendChild(make('div', 'empty', 'Nobody.'));
       box.appendChild(list); el.appendChild(box);
     });
@@ -3330,11 +3371,11 @@
       const list = make('div', 'boxlist'); list.id = 'boxlist';
       sl.forEach(q => { const r = make('div', 'row'); r.appendChild(icon(q[0])); r.appendChild(make('span', 'grow', esc(itemName(q[0])) + ' <b>' + q[1] + '</b>'));
         const m = make('button', 'btn small quiet', '−'); m.type = 'button'; m.setAttribute('data-boxless', q[0]); m.addEventListener('click', () => { B.take(c, q[0], 1); save(); }); r.appendChild(m);
-        const pl = make('button', 'btn small quiet', '+'); pl.type = 'button'; pl.setAttribute('data-boxmore', q[0]); pl.disabled = !B.room(c, q[0]); pl.addEventListener('click', () => { B.put(c, q[0], 1); save(); }); r.appendChild(pl); list.appendChild(r); });
+        const pl = make('button', 'btn small quiet', '+'); pl.type = 'button'; pl.setAttribute('data-boxmore', q[0]); pl.disabled = !B.hostRoom(c, q[0]); pl.addEventListener('click', () => { B.hostPut(c, q[0], 1); save(); }); r.appendChild(pl); list.appendChild(r); });
       if (!sl.length) list.appendChild(make('span', 'tag', 'Empty')); card.appendChild(list);
       const add = make('select'); add.id = 'boxadd'; { const o = make('option'); o.value = ''; o.textContent = 'Put in…'; add.appendChild(o); }
-      CATS.forEach(([cat, items]) => { if (cat === 'Advantages') return; const og = document.createElement('optgroup'); og.label = cat; items.forEach(([id, name]) => { if (id === 'torch' || !B || !B.room(c, id)) return; const o = make('option'); o.value = id; o.textContent = name; og.appendChild(o); }); if (og.children.length) add.appendChild(og); });
-      add.addEventListener('change', () => { if (!add.value || !B) return; B.put(c, add.value, D.one ? capN[1] : 1); save(); });   // a sack is filled in one go (the host can take some out); anything else goes in one at a time
+      CATS.forEach(([cat, items]) => { if (cat === 'Advantages') return; const og = document.createElement('optgroup'); og.label = cat; items.forEach(([id, name]) => { if (id === 'torch' || !B || !B.hostRoom(c, id)) return; const o = make('option'); o.value = id; o.textContent = name; og.appendChild(o); }); if (og.children.length) add.appendChild(og); });
+      add.addEventListener('change', () => { if (!add.value || !B) return; B.hostPut(c, add.value, D.one ? capN[1] : 1); save(); });   // (the host can go one past full: data.js, hostPut)   // a sack is filled in one go (the host can take some out); anything else goes in one at a time
       card.appendChild(add);
       const row = make('div', 'row'); row.style.marginTop = '8px'; row.style.gap = '8px';
       const mv = make('button', 'btn small quiet', 'Move'); mv.type = 'button'; mv.addEventListener('click', () => { arm({ move: c.id }); say('Tap where it goes.'); }); row.appendChild(mv);
@@ -3343,7 +3384,7 @@
     }
     if (c && isCamp(c.kind)) {                                   // the fire: how it stands, its score, and the host's hand on it
       const now = Date.now(), SF = G.survivorFire, FR = G.SURVIVOR_FIRE || { hours: 8, pts: [0, 1, 2, 3] }, lvl = SF ? SF.level(c, now) : (c.until > now ? 2 : 0), lit = lvl > 0, hrs = lit ? (c.until - now) / 3600000 : 0;
-      const potOn = !!c.pot && (c.pot.loose || crew.things.some(q => q.id === c.pot.rack && q.held === 'THE FIRE')), food = c.food || [], cooked = SF && SF.done(c, now);
+      const potOn = !!c.pot, food = c.food || [], cooked = SF && SF.done(c, now);
       const touch = () => { if (SF) SF.settle(c, Date.now()); };    // the score and the cooking are brought up to date before the host changes the fire
       card.appendChild(make('h3', '', 'Fire pit ' + (lit ? '<span class="tag found">' + ['', 'Low', 'Medium', 'High'][lvl] + '</span>' : '<span class="tag wait">Cold</span>')));
       card.appendChild(make('p', '', esc(nameOf(map) + '. ' + (lit ? (hrs >= 1 ? 'About ' + Math.round(hrs) + (Math.round(hrs) === 1 ? ' hour' : ' hours') : 'Under an hour') + ' of wood left. Earning ' + FR.pts[lvl] + (FR.pts[lvl] === 1 ? ' point' : ' points') + ' an hour.' : c.wood ? 'Sticks waiting in it: ' + c.wood + '.' : 'No wood in it.'))));
@@ -3356,16 +3397,6 @@
       if (c.batch && !cooked) { const b3 = make('button', 'btn quiet small', 'Finish the cooking'); b3.type = 'button'; b3.addEventListener('click', () => { touch(); c.batch.done = c.batch.need; save(); say('Everything in the pot is done.'); renderCard(); }); row.appendChild(b3); }
       if (c.score) { const b4 = make('button', 'btn quiet small', 'Score to zero'); b4.type = 'button'; b4.addEventListener('click', () => { touch(); c.score = 0; save(); say('Fire score set to zero.'); renderCard(); }); row.appendChild(b4); }
       const mv = make('button', 'btn quiet small', 'Move'); mv.type = 'button'; mv.addEventListener('click', () => { arm({ move: c.id }); if (sheetOn()) { setSheet(0); resize(); } }); row.appendChild(mv);
-      const rm = make('button', 'btn warn small', 'Remove'); rm.type = 'button'; rm.addEventListener('click', () => { crew.things.forEach(q => { if (c.pot && q.id === c.pot.rack && q.held === 'THE FIRE') q.held = null; }); crew.things = crew.things.filter(q => q !== c); sel = null; save(); renderCard(); renderPanel(); }); row.appendChild(rm);
-      card.appendChild(row); return;
-    }
-    if (c && c.kind === 'rack') {                                // a smart item: where it is, who has it, and a way to call it home
-      card.appendChild(make('h3', '', esc(cap(typeName(c.holds))) + ' <span class="tag">Smart item</span>'));
-      card.appendChild(make('p', '', c.held === 'THE FIRE' ? 'On a fire. Its home is this rack.' : c.held ? 'Held by <b>' + esc(c.held) + '</b>. Its home is this rack.' : 'At home on its rack.'));
-      card.appendChild(make('p', 'hint', 'It can never be lost. If its holder leaves the game it comes home after ' + GRACE / 1000 + ' seconds.'));
-      const row = make('div', 'row'); row.style.gap = '8px';
-      if (c.held) { const b = make('button', 'btn small', 'Call it home'); b.type = 'button'; b.addEventListener('click', () => { c.held = null; save(); say(cap(typeName(c.holds)) + ' is back on its rack.'); renderCard(); }); row.appendChild(b); }
-      const mv = make('button', 'btn quiet small', 'Move the rack'); mv.type = 'button'; mv.addEventListener('click', () => { arm({ move: c.id }); if (sheetOn()) { setSheet(0); resize(); } }); row.appendChild(mv);
       const rm = make('button', 'btn warn small', 'Remove'); rm.type = 'button'; rm.addEventListener('click', () => { crew.things = crew.things.filter(q => q !== c); sel = null; save(); renderCard(); renderPanel(); }); row.appendChild(rm);
       card.appendChild(row); return;
     }
@@ -3411,7 +3442,7 @@
   const frame = $('#game');
   let ready = false; try { ready = !!(frame.contentWindow && frame.contentWindow.G && frame.contentDocument.readyState === 'complete' && frame.contentWindow.G.boot); } catch (e) { ready = false; }
   if (ready) start(); else frame.addEventListener('load', start);
-  window.CREWVIEW = { tags() { return drawnTags; }, path(a, b) { /* tests: the walking path between two tiles */ const r = findPath(a, b); return r ? r.length : null; }, bots() { /* tests: what each computer player is doing */ return people.filter(isBot).map(p => ({ who: p.who, tribe: p.cast.tribe, job: p.job ? [p.job.kind, p.job.stage].join(' ') : null, belly: p.cast.bot ? stepOfV(botBelly(p.cast).v) : null, fed: p.cast.bot ? p.cast.bot.fed : 0, x: p.x, y: p.y, home: p.home, free: botFree(p), wait: Math.round(p.botWait || 0) })); }, botHurry(n) { /* tests: nobody waits before looking at the list */ people.forEach(p => { if (isBot(p)) p.botWait = Math.random() * (n || 30); }); }, botLand(i) { const p = people.find(q => isBot(q) && q.cast.tribe === i); const L = p && botLand(p); return L ? { palms: L.palms.length, trees: L.trees.length, rocks: L.rocks.length } : null; }, botMode(v) { crew.season.rules.bots = v; }, botHungry(h) { /* tests: every belly as if h hours had gone by */ crew.season.cast.forEach(c => { if (!c.bot) c.bot = { v: 0, t: Date.now(), fed: 0 }; c.bot.t -= h * 3600000; c.bot.next = 0; }); }, tellGame() { /* tests: tell the game who its player is, as picking a name does */ sendJoin(); }, torchCount() { /* tests: every torch that still counts, lying, standing or held */ return torchesInWorld(); }, tc() { /* tests: the vote as it stands */ return tc ? { round: tc.round, tied: tc.tied || null, votes: tc.votes.length, dead: tc.dead || null, safe: tc.safe || [], out: tc.order ? tc.order.out || null : null, how: tc.order ? tc.order.how || null : null, tie: tc.order ? tc.order.tie || null : null, voters: votersNow().map(o => o.p.who) } : null; }, voteAs(by, name) { /* tests: a vote written down without the walk to the booth */ castVote(by, name, null); }, stages() { return (G && G.SURVIVOR_STAGES) || null; }, tiles(x0, y0, x1, y1) { /* tests: the tiles of a box, and whether each can be walked */ const out = []; for (let y = y0; y <= y1; y++) { const r = []; for (let x = x0; x <= x1; x++) r.push([tileOf('world', x, y), walkable(x, y) ? 1 : 0]); out.push(r); } return out; }, journey() { /* tests: the box a trip is fitted to, and where it sits on the screen */ const b = journeyBox(); return { box: b, scr: b ? [b[0] * T * view.s + view.x, b[1] * T * view.s + view.y, (b[2] + 1) * T * view.s + view.x, (b[3] + 1) * T * view.s + view.y] : null, W, seen: seenH(), flying: !!fly, free: boardFree, room: ROOM, cast: people.filter(q => q.cast && q.seen && !q.away).map(q => [q.px * view.s + view.x, q.py * view.s + view.y]) }; }, torchesOut(n) { /* tests: what the host does by hand with Items, Torch, On the ground: a torch on n open squares inside each Tribal ring, by the way in */ (G.TRIBAL_SETS || []).forEach(S => { let k = 0; for (let r = 2; r < 9 && k < n; r++) for (let y = S.gateIn.y - r; y <= S.gateIn.y + r && k < n; y++) for (let x = S.gateIn.x - r; x <= S.gateIn.x + r && k < n; x++) { if (!S.inside(x, y) || S.at(x, y) !== 'Qd' || (crew.ground || []).some(g => g.x === x && g.y === y) || (Math.abs(x - S.gateIn.x) + Math.abs(y - S.gateIn.y)) % 2) continue; (crew.ground = crew.ground || []).push({ map: 'world', x, y, item: 'torch', by: 'HOST', crew: true }); k++; } }); save(); return (crew.ground || []).length; }, snuffWalk(n) { snuffWalk(n); }, labDbg() { return (labDbg || []).map(l => [l.id, Math.round(l.x), Math.round(l.y), Math.round(l.size), l.at ? l.at.map(v => typeof v === 'number' ? Math.round(v) : v) : null]); }, labUI() { return labelUI; }, labels() { return Object.keys(labA).filter(k => labA[k] > 0); }, skipOpening(home) { if (opening) finishOpening(); if (home) { trips = trips.filter(g => !g.opening); dropHost(); moored = {}; people.forEach(p => { if (!p.cast) return; p.hold = false; p.away = false; p.spot = null; p.x = p.home.x; p.y = p.home.y; p.trail = []; snap(p); }); renderPanel(); } }, opening() { return opening ? { gap: opening.gap, hostFrom: opening.hostFrom, centre: opening.centre, sea: opening.sea, marks: opening.cast.map(p => p.mark), phase: opening.phase, t: opening.t, boats: opening.boats.map(b => ({ at: b.at, dock: b.dock, n: b.list.length, inBoat: b.list.filter(p => p.away).length })), centre: opening.centre, gap: opening.gap } : null; }, boats() { return { docks: docks.length, moored: Object.keys(moored).length, trips: trips.map(g => ({ phase: g.phase, t: g.t, opening: !!g.opening, groups: g.groups.map(q => ({ dock: q.dock || null, away: q.list.filter(o => o.p.away).length, n: q.list.length })) })) }; }, view() { return { x: view.x, y: view.y, s: view.s }; }, route(a, b) { const t0 = performance.now(), r = waterRoute(a, b); return { ms: Math.round(performance.now() - t0), r, dry: r.slice(1, -1).filter(q => !SEA_CH.includes((G.islandChart[Math.floor(q[1] / (G.islandScale.down / G.islandChart.length))] || '')[Math.floor(q[0] / (G.islandScale.across / G.islandChart[0].length))])).length, trip: lastTrip() ? { phase: lastTrip().phase, route: lastTrip().route } : null }; }, followInfo() { const trip = lastTrip(), b = trip && (boatAt(trip, trip.groups[0]) || boatAt(trip)); return trip ? { risk: riskOn(), groups: (trip.groups || []).length, minS, s: view.s, free: boardFree, phase: trip.phase, boat: b, scr: b ? [view.x + b[0] * T * view.s, view.y + b[1] * T * view.s] : null, W, H } : null; }, trips() { return trips.map(g => ({ who: g.who, name: g.name, phase: g.phase, n: g.list.length, groups: g.groups.length, event: g.event, home: g.home })); }, gath() { return gath ? { phase: gath.phase, set: !!gath.set, shut: !!(TSET() && TSET().shut), n: gath.list.length, tribes: gath.tribes.length, marks: gath.list.map(o => [o.p.who, o.mark ? o.mark.x : null, o.mark ? o.mark.y : null, o.p.x, o.p.y, !!o.p.real, !!o.p.sat || !!o.p.seat]) } : null; }, tick(who) { who.forEach(w => typeof w === 'number' ? movePick.add(w) : pickPeople.add(w)); renderPanel(); },  setSeat(v) { seat = v; try { localStorage.setItem('survivor-seat', v); } catch (e) { /* fine */ } if (crew.season.begun) castPeople(); else setupPeople(); show($('main').getAttribute('data-show')); }, get HG() { return HG; }, get roamerAt() { return roamer ? [roamer.x, roamer.y] : null; }, openMove(who) { movePick.clear(); pickPeople.clear(); (who || crew.season.tribes.map((t, i) => i)).forEach(w => typeof w === 'number' ? movePick.add(w) : pickPeople.add(w)); if (admin) openMenu(false); tab = 'cast'; moveSheet = true; setSheet(1); renderPanel(); paintTools(); resize(); }, areas() { return allAreas().map((a, i) => ({ name: a.name, isle: a.isle, kind: a.kind, idx: i })); }, tagAll() { return Object.keys(tagMemo.at).map(k => [k].concat(tagMemo.at[k].map(v => Math.round(v * 10) / 10))); }, tagPlaces() { return Object.keys(tagMemo.at).filter(k => k[0] === 'L' || k[0] === 'I').map(k => [k.slice(1), tagMemo.at[k][0], tagMemo.at[k][1]]); },
+  window.CREWVIEW = { tags() { return drawnTags; }, fillAll(plain) { /* tests: six on every tribe, as a season used to start (computer players; plain: players nobody plays yet) */ const S = crew.season; if (S && !S.begun && SEA) { S.tribes.forEach((t, ti) => { if (plain) { while (SEA.add(S, ti)); } else SEA.fill(S, ti); }); save(); renderPanel(); } }, toolsOf(who) { /* tests: THE TOOLS GO HOME */ const p = people.find(q => q.who === who) || person('YOU'); return p ? { who: p.who, tools: p.tools || {}, tribe: (p.tribe || {}).name } : null; }, strip(name) { stripPlayer(name); }, gone(who) { const p = people.find(q => q.who === who) || person('YOU'); if (p) lastAlive[p.who] = Date.now() - GRACE - 1000; watchTools(); }, path(a, b) { /* tests: the walking path between two tiles */ const r = findPath(a, b); return r ? r.length : null; }, bots() { /* tests: what each computer player is doing */ return people.filter(isBot).map(p => ({ who: p.who, tribe: p.cast.tribe, job: p.job ? [p.job.kind, p.job.stage].join(' ') : null, belly: p.cast.bot ? stepOfV(botBelly(p.cast).v) : null, fed: p.cast.bot ? p.cast.bot.fed : 0, x: p.x, y: p.y, home: p.home, free: botFree(p), wait: Math.round(p.botWait || 0) })); }, botHurry(n) { /* tests: nobody waits before looking at the list */ people.forEach(p => { if (isBot(p)) p.botWait = Math.random() * (n || 30); }); }, botLand(i) { const p = people.find(q => isBot(q) && q.cast.tribe === i); const L = p && botLand(p); return L ? { palms: L.palms.length, trees: L.trees.length, rocks: L.rocks.length } : null; }, botMode(v) { crew.season.rules.bots = v; }, botHungry(h) { /* tests: every belly as if h hours had gone by */ crew.season.cast.forEach(c => { if (!c.bot) c.bot = { v: 0, t: Date.now(), fed: 0 }; c.bot.t -= h * 3600000; c.bot.next = 0; }); }, tellGame() { /* tests: tell the game who its player is, as picking a name does */ sendJoin(); }, torchCount() { /* tests: every torch that still counts, lying, standing or held */ return torchesInWorld(); }, tc() { /* tests: the vote as it stands */ return tc ? { round: tc.round, tied: tc.tied || null, votes: tc.votes.length, dead: tc.dead || null, safe: tc.safe || [], out: tc.order ? tc.order.out || null : null, how: tc.order ? tc.order.how || null : null, tie: tc.order ? tc.order.tie || null : null, voters: votersNow().map(o => o.p.who) } : null; }, voteAs(by, name) { /* tests: a vote written down without the walk to the booth */ castVote(by, name, null); }, stages() { return (G && G.SURVIVOR_STAGES) || null; }, tiles(x0, y0, x1, y1) { /* tests: the tiles of a box, and whether each can be walked */ const out = []; for (let y = y0; y <= y1; y++) { const r = []; for (let x = x0; x <= x1; x++) r.push([tileOf('world', x, y), walkable(x, y) ? 1 : 0]); out.push(r); } return out; }, journey() { /* tests: the box a trip is fitted to, and where it sits on the screen */ const b = journeyBox(); return { box: b, scr: b ? [b[0] * T * view.s + view.x, b[1] * T * view.s + view.y, (b[2] + 1) * T * view.s + view.x, (b[3] + 1) * T * view.s + view.y] : null, W, seen: seenH(), flying: !!fly, free: boardFree, room: ROOM, cast: people.filter(q => q.cast && q.seen && !q.away).map(q => [q.px * view.s + view.x, q.py * view.s + view.y]) }; }, torchesOut(n) { /* tests: what the host does by hand with Items, Torch, On the ground: a torch on n open squares inside each Tribal ring, by the way in */ (G.TRIBAL_SETS || []).forEach(S => { let k = 0; for (let r = 2; r < 9 && k < n; r++) for (let y = S.gateIn.y - r; y <= S.gateIn.y + r && k < n; y++) for (let x = S.gateIn.x - r; x <= S.gateIn.x + r && k < n; x++) { if (!S.inside(x, y) || S.at(x, y) !== 'Qd' || (crew.ground || []).some(g => g.x === x && g.y === y) || (Math.abs(x - S.gateIn.x) + Math.abs(y - S.gateIn.y)) % 2) continue; (crew.ground = crew.ground || []).push({ map: 'world', x, y, item: 'torch', by: 'HOST', crew: true }); k++; } }); save(); return (crew.ground || []).length; }, snuffWalk(n) { snuffWalk(n); }, labDbg() { return (labDbg || []).map(l => [l.id, Math.round(l.x), Math.round(l.y), Math.round(l.size), l.at ? l.at.map(v => typeof v === 'number' ? Math.round(v) : v) : null]); }, labUI() { return labelUI; }, labels() { return Object.keys(labA).filter(k => labA[k] > 0); }, skipOpening(home) { if (opening) finishOpening(); if (home) { trips = trips.filter(g => !g.opening); dropHost(); moored = {}; people.forEach(p => { if (!p.cast) return; p.hold = false; p.away = false; p.spot = null; p.x = p.home.x; p.y = p.home.y; p.trail = []; snap(p); }); renderPanel(); } }, opening() { return opening ? { gap: opening.gap, hostFrom: opening.hostFrom, centre: opening.centre, sea: opening.sea, marks: opening.cast.map(p => p.mark), phase: opening.phase, t: opening.t, boats: opening.boats.map(b => ({ at: b.at, dock: b.dock, n: b.list.length, inBoat: b.list.filter(p => p.away).length })), centre: opening.centre, gap: opening.gap } : null; }, boats() { return { docks: docks.length, moored: Object.keys(moored).length, trips: trips.map(g => ({ phase: g.phase, t: g.t, opening: !!g.opening, groups: g.groups.map(q => ({ dock: q.dock || null, away: q.list.filter(o => o.p.away).length, n: q.list.length })) })) }; }, view() { return { x: view.x, y: view.y, s: view.s }; }, route(a, b) { const t0 = performance.now(), r = waterRoute(a, b); return { ms: Math.round(performance.now() - t0), r, dry: r.slice(1, -1).filter(q => !SEA_CH.includes((G.islandChart[Math.floor(q[1] / (G.islandScale.down / G.islandChart.length))] || '')[Math.floor(q[0] / (G.islandScale.across / G.islandChart[0].length))])).length, trip: lastTrip() ? { phase: lastTrip().phase, route: lastTrip().route } : null }; }, followInfo() { const trip = lastTrip(), b = trip && (boatAt(trip, trip.groups[0]) || boatAt(trip)); return trip ? { risk: riskOn(), groups: (trip.groups || []).length, minS, s: view.s, free: boardFree, phase: trip.phase, boat: b, scr: b ? [view.x + b[0] * T * view.s, view.y + b[1] * T * view.s] : null, W, H } : null; }, trips() { return trips.map(g => ({ who: g.who, name: g.name, phase: g.phase, n: g.list.length, groups: g.groups.length, event: g.event, home: g.home })); }, gath() { return gath ? { phase: gath.phase, set: !!gath.set, shut: !!(TSET() && TSET().shut), n: gath.list.length, tribes: gath.tribes.length, marks: gath.list.map(o => [o.p.who, o.mark ? o.mark.x : null, o.mark ? o.mark.y : null, o.p.x, o.p.y, !!o.p.real, !!o.p.sat || !!o.p.seat]) } : null; }, tick(who) { who.forEach(w => typeof w === 'number' ? movePick.add(w) : pickPeople.add(w)); renderPanel(); },  setSeat(v) { seat = v; try { localStorage.setItem('survivor-seat', v); } catch (e) { /* fine */ } if (crew.season.begun) castPeople(); else setupPeople(); show($('main').getAttribute('data-show')); }, get HG() { return HG; }, get roamerAt() { return roamer ? [roamer.x, roamer.y] : null; }, openMove(who) { movePick.clear(); pickPeople.clear(); (who || crew.season.tribes.map((t, i) => i)).forEach(w => typeof w === 'number' ? movePick.add(w) : pickPeople.add(w)); if (admin) openMenu(false); tab = 'cast'; moveSheet = true; setSheet(1); renderPanel(); paintTools(); resize(); }, areas() { return allAreas().map((a, i) => ({ name: a.name, isle: a.isle, kind: a.kind, idx: i })); }, tagAll() { return Object.keys(tagMemo.at).map(k => [k].concat(tagMemo.at[k].map(v => Math.round(v * 10) / 10))); }, tagPlaces() { return Object.keys(tagMemo.at).filter(k => k[0] === 'L' || k[0] === 'I').map(k => [k.slice(1), tagMemo.at[k][0], tagMemo.at[k][1]]); },
     pickLanding(id) { const L = LANDINGS.find(q => q.id === id); pickPlace = { name: L.name, at: landingAt(L), landing: L.id }; renderPanel(); },
     pickArea(n) { const a = allAreas().find(q => q.b.name === n); pickPlace = { name: a.name, at: a.at, area: a.b.name }; renderPanel(); },
     landings() { return LANDINGS.map(L => [L.id, landingAt(L)]); },
