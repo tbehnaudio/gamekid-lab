@@ -221,12 +221,16 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 - They build a rack, a torch stand and a table, one each, within 9 tiles of the landing. (C)
 - Trail torches: two each (three at Building 3), spaced evenly over the working area, lit at the camp fire. The machete is fetched and walked straight back.
 - Fronds: tribe-minded cut only from a palm with all three; the others take a palm down to one. Never the last.
+- Coconuts are opened first: the tribe's machete if nearer than a rock plus six bashes, used where it lies; else six bashes on the nearest rock. (C)
+- Bamboo: five presses a cane by hand, one with the machete. They fetch the machete when it saves time, and walk it straight back. (C)
+- A grub or fish goes in the pot when the fire and the pot allow (worth 2), else eaten raw (1).
+- Fishing: only with the tribe's spear. Shore, wait for a shadow, a fish 4 in 10, spear straight back. Food 2 or 3 always fish; others 1 in 3. (C)
 - Votes: each values seven things in others, rolled at random (rest only 0 or 1), plus a small like or dislike. Lowest gets the vote. Real players are judged the same.
 - Host view: Players tab, open one: dials, Values in others, Thinks of.
 - Left alone whenever the host has them.
 - TODO: schedules (grinder, regular, casual; hours checked against the economy and real play). Off schedule means gone from the island unless sitting or sleeping.
 - TODO: live on while nobody is online. Stealing, all of them, about 0.9 thefts a season. Hidden powers: play when danger passes their nerve, always at the last chance.
-- TODO: challenge skill number. Fishing, cooking finds, opening coconuts, sleep, map, idols.
+- TODO: challenge skill number. Sleep, map, idols.
 - TODO: a way to simulate whole seasons, replayable, to a merge, final three and jury vote. A simulated challenge is skill, nudged by condition, plus an equal random swing.
 - TODO: name mixer from Survivor names, never a real name.
 
