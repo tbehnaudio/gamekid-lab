@@ -285,7 +285,7 @@
     if (c.kind === 'woodrack') return 'woodrack' + (c.wood >= 11 ? '_3' : c.wood >= 5 ? '_2' : c.wood > 0 ? '_1' : '');
     if (c.kind === 'table') return 'table';
     if (c.kind === 'torchstand') { const n = Math.min(BUILDS.torchstand.holds, (c.torches || []).length), id = 'torchstand' + (n ? '_' + n : '');
-      if (n && !G.ISLAND_ART[id]) G.ISLAND_ART[id] = p => { G.ISLAND_ART.torchstand(p); for (let i = 0; i < n; i++) { const x = 2 + i * 2 + (i > 2 ? 1 : 0); p.rect(x, 2, 1, 7, C.IN); p.rect(x, 1, 1, 2, C.AM); } };   // a cold torch standing in it for each one left there
+      if (n && !G.ISLAND_ART[id]) G.ISLAND_ART[id] = p => { G.ISLAND_ART.torchstand(p); for (let i = 0; i < n; i++) { const x = 2 + i * 2 + (i > 2 ? 1 : 0); p.rect(x, 1, 1, 8, C.IN); p.rect(x, 3, 1, 5, C.BT); p.px(x, 5, C.WN); } };   // a cold torch standing in it for each one left there
       return id; }
     if (BOXES[c.kind]) return c.held ? null : c.kind + (!boxCount(c) && G.ISLAND_ART[c.kind + '_e'] ? '_e' : '');   // a container: slumped or open when it is empty
     if (c.kind !== 'rack') return KIND[c.kind] ? c.kind : null;
@@ -1580,7 +1580,7 @@
       G.rect(sx + n[0] - 1, sy + n[1] - 2 - ((k + x) % 2), 3, 3, C.RB); G.rect(sx + n[0], sy + n[1] - 3 - ((k + y) % 2), 1, 3, C.AM); G.rect(sx + n[0], sy + n[1] - 1, 1, 1, C.BT); };
     for (let y = my - 6; y <= my + 6; y++) for (let x = mx - 6; x <= mx + 6; x++) { const q = ts().at(x, y); if (q && q[1] === 't') flame(x, y, [8, 1]); else if (q === 'Qo') flame(x, y, [8, 4]); }
     const HOLD = { left: [14, 3], right: [0, 3], up: [7, 6], down: [7, -8] };   // the top of a torch standing in the socket behind the stump
-    const shaft = (x, y, n) => { const a = G.at(x - w.x0, y - w.y0); if (a.x < -16 || a.x > 160 || a.y < -24 || a.y > 144) return; G.rect(a.x + n[0], a.y + n[1], 2, 10, C.IN); G.rect(a.x + n[0], a.y + n[1] + 2, 1, 1, C.WN); G.rect(a.x + n[0], a.y + n[1] + 6, 1, 1, C.WN); };
+    const shaft = (x, y, n) => { const a = G.at(x - w.x0, y - w.y0); if (a.x < -16 || a.x > 160 || a.y < -24 || a.y > 144) return; G.rect(a.x + n[0] - 1, a.y + n[1], 4, 10, C.IN); G.rect(a.x + n[0], a.y + n[1], 1, 10, C.BT); G.rect(a.x + n[0] + 1, a.y + n[1], 1, 10, C.AM); G.rect(a.x + n[0], a.y + n[1] + 3, 2, 1, C.WN); G.rect(a.x + n[0], a.y + n[1] + 7, 2, 1, C.WN); };   // yellow bamboo, like the torch in the hand (2026-12-07)
     if (puff && ++puff.t < 70) { const a = G.at(puff.x - w.x0, puff.y - w.y0), k2 = puff.t; for (let i = 0; i < 4; i++) { const r = 2 + Math.floor((k2 + i * 9) / 14), yy = a.y + 4 - Math.floor((k2 + i * 9) / 3), xx = a.x + 8 + Math.round(Math.sin((k2 + i * 20) / 9) * 3); if (yy > a.y - 22) G.rect(xx - r, yy - r, r * 2, r * 2, i % 2 ? C.LV : C.CR); } }   // the smoke of a snuffed torch
     else if (puff) puff = null;
     ts().seats.forEach(s => {
