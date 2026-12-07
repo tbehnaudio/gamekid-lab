@@ -1,0 +1,33 @@
+"""The Settings foot (Tom, 2026-12-07): End the season shares the row with Clear board and the password, equally; the foot never scrolls."""
+import sys, os; sys.path.insert(0, "/home/claude/tools")
+from lab import Lab
+o = "/home/claude/shots/foot/"; os.makedirs(o, exist_ok=True); fails = []
+def ok(name, good, d=""):
+    print(("PASS  " if good else "FAIL  ") + name + ("  " + str(d)[:300] if d != "" else ""))
+    if not good: fails.append(name)
+H = Lab("survivor_crew.html", phone=True); pg = H.pg; ev = H.ev
+ev("() => localStorage.clear()"); pg.reload(); pg.wait_for_timeout(3500)
+pg.click("#tools [data-tool=gear]"); pg.wait_for_timeout(500)
+r0 = ev("() => { const f = document.querySelector('.setfoot').getBoundingClientRect(); return [Math.round(f.top), Math.round(f.height)]; }")
+ev("() => { window.CREWVIEW && CREWVIEW.fillAll && CREWVIEW.fillAll(); const b = document.querySelector('#begin'); b.click(); }"); pg.wait_for_timeout(1500)
+ev("() => { CREWVIEW.crew.season.cast.forEach(c => { delete c.unplaced; }); CREWVIEW.skipOpening(true); }"); pg.wait_for_timeout(600)
+pg.click("#tools [data-tool=gear]"); pg.wait_for_timeout(600)
+H.shot(o + "1_foot.png")
+kids = ev("() => [...document.querySelector('.setfoot .pwrow').children].map(c => [c.id, Math.round(c.getBoundingClientRect().width), Math.round(c.getBoundingClientRect().height)])")
+ok("the row holds End the season, Clear board and the password", [k[0] for k in kids] == ["endseason", "resetall", "hostpw"], kids)
+ok("in equal shares, 52 tall as before", max(k[1] for k in kids) - min(k[1] for k in kids) <= 1 and all(k[2] == 52 for k in kids), kids)
+ok("no word is cut off", ev("() => [...document.querySelectorAll('.setfoot button')].every(b => b.scrollWidth <= b.clientWidth + 1 && b.scrollHeight <= b.clientHeight + 1)"))
+a = ev("() => { const f = document.querySelector('.setfoot').getBoundingClientRect(); return [Math.round(f.top), Math.round(f.bottom)]; }")
+sc = ev("() => { const b = document.querySelector('.setbody'); b.scrollTop = 99999; return [b.scrollTop, b.scrollHeight, b.clientHeight]; }"); pg.wait_for_timeout(300)
+b = ev("() => { const f = document.querySelector('.setfoot').getBoundingClientRect(); return [Math.round(f.top), Math.round(f.bottom)]; }")
+ok("the list scrolls (%s) and the foot stays put (%s)" % (sc, a), a == b and sc[0] > 0, [a, b])
+ok("the foot is not inside the scrolling box", ev("() => !document.querySelector('.setbody .setfoot') && getComputedStyle(document.querySelector('#tab-cast')).overflowY === 'hidden'"))
+bx = pg.locator(".setfoot").bounding_box(); pg.mouse.move(bx["x"] + 40, bx["y"] + 20); pg.mouse.wheel(0, 300); pg.wait_for_timeout(300)
+c = ev("() => { const f = document.querySelector('.setfoot').getBoundingClientRect(); return [Math.round(f.top), Math.round(f.bottom), window.scrollY]; }")
+ok("scrolling on the foot moves nothing", c[:2] == a and c[2] == 0, c)
+H.shot(o + "2_scrolled.png")
+pg.click("#endseason"); pg.wait_for_timeout(400); H.shot(o + "3_again.png")
+ok("first tap asks again, in the same place", ev("() => document.querySelector('#endseason').textContent") == "Tap again to end")
+pg.click("#endseason"); pg.wait_for_timeout(600)
+ok("second tap ends the season", ev("() => !JSON.parse(localStorage.getItem('survivor-crew-v1')).season.begun"))
+print("FAILS:", fails)
