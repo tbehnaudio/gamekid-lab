@@ -2125,6 +2125,8 @@
   $('#tabs').addEventListener('click', () => { if (sheetOn() && sheet === 0) setSheet(1); });
   /* typing on a phone: the sheet moves to the top half, clear of the keyboard, and back when done */
   const typing = on => document.body.classList.toggle('typing', on && sheetOn());
+  /* a phone slides the whole page about to keep the letters in view, at every key: while typing, the page is held where it is */
+  { const vv = window.visualViewport; let held = 0; const hold = () => { if (!document.body.classList.contains('typing') || held) return; held = requestAnimationFrame(() => { held = 0; if (window.scrollY || window.scrollX) window.scrollTo(0, 0); }); }; if (vv) vv.addEventListener('scroll', hold); addEventListener('scroll', hold, { passive: true }); }
   document.addEventListener('focusin', e => { if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'checkbox') typing(true); });
   document.addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (!a || !/^(INPUT|TEXTAREA)$/.test(a.tagName) || a.type === 'checkbox') typing(false); }, 60));
   addEventListener('resize', () => { if (narrow() && $('main').getAttribute('data-show') === 'both') show('both'); });
@@ -2912,20 +2914,21 @@
   const isClean = () => { const S = crew.season; return !crew.things.some(c => !c.fixed) && !(crew.ground || []).some(g => g.item !== 'flintrock') && !Object.keys(crew.mats || {}).length && !Object.keys(crew.packs || {}).length && !(S && Object.keys(S.packs || {}).length) && !scoreFeed.length && !Object.keys(crew.palms || {}).length && !Object.keys(crew.rocks || {}).length; };
   /* THE HOST'S PASSWORD (Tom, 2026-12-03: "put a little password prompt, and the password is just H O S T, host ... the password will
      auto put it in capitals"). Clear board asks for it; what is typed shows in capitals. */
-  let clearAsk = false;
-  function resetButton(el) {
-    const clean = isClean(), z = make('button', 'btn warn', clean ? 'Nothing to clear' : 'Clear board'); z.disabled = clean; z.type = 'button'; z.id = 'resetall'; z.style.cssText = 'margin-top:16px;width:100%';
-    z.addEventListener('click', () => { clearAsk = !clearAsk; renderPanel(); }); el.appendChild(z);
-    if (clearAsk && !clean) { const row = make('div', 'row pwrow'), i = make('input'), g = make('button', 'btn warn small', 'Clear'); i.type = 'text'; i.id = 'hostpw'; i.placeholder = 'Password'; i.autocapitalize = 'characters'; i.autocomplete = 'off'; i.setAttribute('autocorrect', 'off'); i.spellcheck = false; i.className = 'grow';
-      /* NOT JUMPY (Tom, 2026-12-07: "you can't even see where you're typing"; "every time you type a key ... flicker and blink"). The
-         capitals are drawn by the page (the box is never rewritten while you type); its letters are 16px, so a phone does not zoom in
-         on it; and once the keyboard is up the box is brought into view. */
-      i.style.cssText = 'text-transform:uppercase;font-size:16px';
-      i.addEventListener('input', () => i.classList.remove('bad'));
-      const see = () => { if (document.activeElement === i) i.scrollIntoView({ block: 'center' }); }; i.addEventListener('focus', () => { setTimeout(see, 120); setTimeout(see, 450); setTimeout(see, 900); });
-      const go = () => { if (i.value.trim().toUpperCase() === 'HOST') { clearAsk = false; i.blur(); resetAll(); } else { i.classList.add('bad'); i.value = ''; i.placeholder = 'Not that. Try again'; } };
-      g.type = 'button'; g.id = 'hostpwgo'; g.addEventListener('click', go); i.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }); row.appendChild(i); row.appendChild(g); el.appendChild(row); setTimeout(() => i.focus(), 50); }
-    if (!clean) el.appendChild(make('p', 'hint', 'Clears everything placed and the scores. The season and the cast stay.'));
+  /* CLEAR BOARD AND ITS PASSWORD, IN THE PINNED ROW (Tom, 2026-12-07: "the button for clear can be to the left, and then the box to type
+     in could just be to the right"; "I wish that the box would just appear"; "when you type in the password, that's when ... the button
+     will light up that you can press it"; "The clear button needs to say clear board"). The box is always there, so nothing moves when
+     you go to clear. The button is grey until the password is right. Nothing is drawn again while you type (the row is not rebuilt),
+     the letters are 16px so a phone does not zoom, and the row is the foot of the sheet, which rides above the keyboard. */
+  function clearRow() {
+    const clean = isClean(), row = make('div', 'row pwrow'), z = make('button', 'btn warn', 'Clear board'), i = make('input');
+    z.type = 'button'; z.id = 'resetall'; z.disabled = true; z.style.cssText = 'flex:none;min-height:52px;padding:0 14px;white-space:nowrap';
+    i.type = 'text'; i.id = 'hostpw'; i.placeholder = clean ? 'Nothing to clear' : 'Password'; i.disabled = clean; i.autocapitalize = 'characters'; i.autocomplete = 'off'; i.setAttribute('autocorrect', 'off'); i.spellcheck = false; i.className = 'grow';
+    i.style.cssText = 'text-transform:uppercase;font-size:16px;min-height:52px;min-width:0';
+    const right = () => i.value.trim().toUpperCase() === 'HOST';
+    i.addEventListener('input', () => { z.disabled = clean || !right(); });
+    const go = () => { if (clean || !right()) return; i.blur(); resetAll(); };
+    z.addEventListener('click', go); i.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    row.style.cssText = 'display:flex;gap:8px;align-items:stretch;margin:0'; row.appendChild(z); row.appendChild(i); return row;
   }
   function endSeason() { const S = crew.season; clearMoves(); S.begun = false; S.me = null; ending = false; admin = true; tab = 'cast'; sendJoin(); setupPeople(); fillMe(); sel = null; follow = null; save(); say('The season is over. Set up the next one.'); }
   function fillMe() {                                            // the Player side: which cast member the game on this page is
@@ -3012,11 +3015,15 @@
     /* 4. where the season opens (Tom, 2026-12-03: the marooning beach picked in the setup, Monuriki the default) */
     el.appendChild(make('h2', '', num(4) + 'The opening'));
     const mb = make('div', 'card'); mb.id = 'set-open'; mb.appendChild(segOf([['monuriki-east', 'Monuriki sand point'], ['yadua', 'Yadua sand triangle']], () => crew.maroon || 'monuriki-east', v => { crew.maroon = v; save(); renderPanel(); })); el.appendChild(mb);
-    resetButton(el);
-    /* BEGIN, or END, stays put (Tom's rule: "Only the list should ever be scrolling") */
+    /* THE PINNED ROW (Tom, 2026-12-07: "Can you make the begin season button never move"; "And the clear buttons too"; "two and two"). Before the
+       season: Begin (Reshuffle joins it on the left when the shuffle is built). Once begun: Clear board and its password box. If the board
+       needs clearing before Begin ("if clear ever is needed, then we can add it"), its row sits above Begin. END THE SEASON is the last thing
+       in the list above, since the row is taken (Claude's placing). */
+    if (S.begun) { const e = make('button', 'btn warn', ending ? 'Tap again to end the season' : 'End the season'); e.type = 'button'; e.id = 'endseason'; e.style.cssText = 'width:100%;margin-top:16px'; e.addEventListener('click', () => { if (ending) endSeason(); else { ending = true; renderPanel(); } }); el.appendChild(e); }
     const foot = make('div', 'setfoot');
-    if (S.begun) { const e = make('button', 'btn warn', ending ? 'Tap again to end the season' : 'End the season'); e.type = 'button'; e.id = 'endseason'; e.style.width = '100%'; e.addEventListener('click', () => { if (ending) endSeason(); else { ending = true; renderPanel(); } }); foot.appendChild(e); }
-    else { const go = make('button', 'btn', 'Begin the season'); go.type = 'button'; go.id = 'begin'; go.style.cssText = 'width:100%;min-height:52px;font-size:17px'; go.addEventListener('click', begin); foot.appendChild(go); }
+    if (S.begun) foot.appendChild(clearRow());
+    else { if (!isClean()) { const r = clearRow(); r.style.marginBottom = '8px'; foot.appendChild(r); }
+      const go = make('button', 'btn', 'Begin the season'); go.type = 'button'; go.id = 'begin'; go.style.cssText = 'width:100%;min-height:52px;font-size:17px'; go.addEventListener('click', begin); foot.appendChild(go); }
     el.appendChild(foot);
   }
   let schedOpen = false, startCat = 'Usual';
