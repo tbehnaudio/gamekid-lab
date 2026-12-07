@@ -418,6 +418,7 @@
     pot:     { name: 'POT', hold: false, icon: p => { p.rect(3, 0, 2, 1, IN); p.px(2, 1, IN); p.px(5, 1, IN); p.rect(0, 2, 8, 1, IN); p.rect(1, 3, 6, 5, IN); p.rect(2, 3, 4, 4, PW); p.px(2, 3, LV); p.px(2, 4, LV); } },
     /* the flint rock (Tom, 2026-12-07: "totally unique, like a flint rock, black, maybe with a little bit of shine to it. And a little bit of jagged") */
     flintrock: { name: 'FLINT ROCK', hold: false, icon: p => { [[3, 0, 2], [2, 1, 4], [1, 2, 6], [0, 3, 7], [0, 4, 8], [1, 5, 7], [1, 6, 5], [3, 7, 2]].forEach(([x, y, w]) => p.rect(x, y, w, 1, IN)); p.px(6, 1, IN); p.px(3, 2, CR); p.px(2, 3, CR); p.px(3, 3, PW); p.px(5, 4, PW); p.px(6, 5, LV); } },
+    flintrock_g: { name: 'FLINT ROCK', hold: false, icon: p => { [[3, 0, 2], [2, 1, 4], [1, 2, 6], [0, 3, 7], [0, 4, 8], [1, 5, 7], [1, 6, 5], [3, 7, 2]].forEach(([x, y, w]) => p.rect(x, y, w, 1, IN)); p.px(6, 1, IN); p.px(3, 2, CR); p.px(2, 3, CR); p.px(3, 3, PW); p.px(5, 4, PW); p.px(6, 5, LV); } },   // a flint rock the host gave: the same rock, but no other turns up when it is spent
     flint:   { name: 'FLINT', hold: false, icon: p => { p.rect(0, 3, 5, 5, IN); p.rect(1, 4, 3, 3, PW); p.px(1, 4, LV); p.rect(4, 2, 3, 2, IN); p.px(5, 2, LV); p.px(6, 0, AM); p.px(7, 1, BT); p.px(5, 0, RB); p.px(7, 3, AM); } },
     /* a container in the hands (Tom, 2026-12-04: a player can carry one): the same four, small */
     sack:     { name: 'SACK', hold: false, icon: p => { p.rect(1, 2, 6, 6, IN); p.rect(2, 3, 4, 4, BT); p.rect(1, 4, 6, 3, IN); p.rect(2, 4, 4, 3, BT); p.rect(2, 6, 4, 1, AM); p.rect(3, 0, 2, 2, IN); p.rect(2, 2, 4, 1, WN); p.px(3, 4, CR); } },
@@ -432,6 +433,7 @@
     rice:    { name: 'RICE', hold: false, icon: p => { p.rect(1, 4, 6, 3, IN); p.rect(2, 3, 4, 1, IN); p.rect(0, 5, 8, 2, IN); p.rect(1, 5, 6, 1, CR); p.rect(2, 4, 4, 1, CR); p.rect(1, 6, 6, 1, LV); p.px(3, 3, CR); p.px(2, 5, LV); p.px(5, 4, LV); p.px(4, 6, CR); } },   // a small heap of grains
     fishgear: { name: 'FISHING SPEAR', hold: false, icon: p => { [[0, 7], [1, 6], [2, 5], [3, 4], [4, 3]].forEach(q => p.px(q[0], q[1], WN)); p.px(5, 2, IN); p.px(6, 1, LV); p.px(7, 0, LV); p.px(5, 0, LV); p.px(5, 1, IN); p.px(7, 2, LV); p.px(6, 2, IN); p.px(1, 7, IN); p.px(0, 6, IN); } }
   });
+  G.ISLAND_ART.flintrock_g = G.ISLAND_ART.flintrock;
   /* cooked food, and a coconut that has been opened: the same picture with a mark (two wisps of steam; the white of the nut) */
   const steamed = id => p => { G.items[id].icon(p); p.px(6, 0, CR); p.px(7, 1, CR); p.px(5, 1, CR); };
   G.defineItems({

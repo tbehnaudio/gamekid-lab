@@ -791,10 +791,10 @@
     fish: 'FISH', snail: 'SNAIL', cassava: 'CASSAVA', chicken: 'CHICKEN', egg: 'EGG', blanket: 'BLANKET', pillow: 'PILLOW', tarp: 'TARP',
     machete: 'MACHETE', sword: 'SWORD', pot: 'POT', flint: 'FLINT', fishgear: 'FISHING SPEAR',
     fish_c: 'COOKED FISH', snail_c: 'COOKED SNAIL', cassava_c: 'COOKED CASSAVA', egg_c: 'COOKED EGG', chicken_c: 'COOKED CHICKEN', coconut_o: 'OPEN COCONUT',
-    torch: 'TORCH', torch_l: 'LIT TORCH', ttorch: 'TRAIL TORCH', ttorch_l: 'LIT TRAIL TORCH', rice: 'RICE', rice_c: 'COOKED RICE', frond: 'FROND', flintrock: 'FLINT ROCK' };
+    torch: 'TORCH', torch_l: 'LIT TORCH', ttorch: 'TRAIL TORCH', ttorch_l: 'LIT TRAIL TORCH', rice: 'RICE', rice_c: 'COOKED RICE', frond: 'FROND', flintrock: 'FLINT ROCK', flintrock_g: 'FLINT ROCK' };
   /* the host's catalogue (Tom, 2026-12-02): what the backpack calls a pile of each. They are carried and counted; what they DO (eating, tools) is not built. */
   const PILE = [['canteen', 'Canteen, empty'], ['canteen_f', 'Canteen, full'], ['rice', 'Rice'], ['rice_c', 'Cooked rice'], ['coconut', 'Coconuts'], ['coconut_o', 'Open coconuts'], ['fish_c', 'Cooked fish'], ['grub_c', 'Cooked grubs'], ['snail_c', 'Cooked snails'], ['cassava_c', 'Cooked cassava'], ['egg_c', 'Cooked eggs'], ['chicken_c', 'Cooked chicken'], ['fish', 'Fish'], ['grub', 'Grubs'], ['snail', 'Snails'], ['cassava', 'Cassava'], ['chicken', 'Chicken'], ['egg', 'Eggs'], ['torch', 'Torches'], ['blanket', 'Blankets'], ['pillow', 'Pillows'], ['tarp', 'Tarps'],
-    ['machete', 'Machete'], ['sword', 'Sword'], ['pot', 'Pot'], ['flint', 'Flint'], ['flintrock', 'Flint rock'], ['fishgear', 'Fishing spear'], ['bamboo', 'Bamboo'], ['frond', 'Fronds'], ['wood', 'Firewood']];
+    ['machete', 'Machete'], ['sword', 'Sword'], ['pot', 'Pot'], ['flint', 'Flint'], ['flintrock_g', 'Flint rock'], ['fishgear', 'Fishing spear'], ['bamboo', 'Bamboo'], ['frond', 'Fronds'], ['wood', 'Firewood']];
   function collect(x, y, walked) {
     const f = F(), l = lyingAt(G.mapId, x, y);
     if (!l || !WORD[l.item]) return null;                        // the backpack, the mat and the crew's plants are not picked up this way
@@ -1284,11 +1284,13 @@
       /* ONLY FLINT LIGHTS A FIRE (Tom, 2026-12-07: "rubbing sticks goes away because only the flint is going to be the mechanic, whether it
          be the hidden flint or the flint that you have"). The tribe's flint lights it any time; a loose flint or the camp's flint
          rock lights it once and is spent. Rubbing two sticks (30 presses) is gone. */
-      const rock = !mine && !(f.flint > 0) && f.flintrock > 0;
+      /* THE MAP ONLY EVER SPAWNS ONE (Tom, 2026-12-07: "a host could give a flint rock ... it would be a one-time use" "but the map
+         can only have one spawn in"). A rock the host gave is its own thing (flintrock_g): it is spent first, and no other turns up for it. */
+      const given = !mine && !(f.flint > 0) && f.flintrock_g > 0, rock = !mine && !(f.flint > 0) && (given || f.flintrock > 0);
       if (!mine && !(f.flint > 0) && !rock) return say('No flint.');
-      if (rock) f.flintrock--;                                   // the flint rock is good for one fire
+      if (given) f.flintrock_g--; else if (rock) f.flintrock--;                                   // the flint rock is good for one fire
       c.until = now + c.wood * FIRE.stick * HOUR; c.wood = 0; G.audio.sfx('win'); G.toast(rock ? 'LIT. THE FLINT ROCK IS SPENT' : 'THE FIRE IS LIT'); G.unlock('fire');
-      if (rock) flintAgain(c.x, c.y);                            // and another turns up somewhere in the camp
+      if (rock && !given) flintAgain(c.x, c.y);                            // and another turns up somewhere in the camp
       return done();
     }
     if (pickd === 'PUT THE POT ON') {
