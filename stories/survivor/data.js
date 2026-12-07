@@ -251,7 +251,7 @@
       else { t.p.rect(4, 13, 8, 1, SHADE[base] == null ? C.IN : SHADE[base]); t.x.drawImage(G.itemIcon(item), 4, 5); }   // a small thing and its shadow
       G.tiles[id] = t.c;
     }
-    if (item !== 'mat' && WALK_OVER.indexOf(item) < 0) G.SOLID.add(id);          // a thing on the ground blocks the way until it is picked up, unless its kind is picked up by walking into it
+    if (item !== 'mat' && item !== 'chair' && WALK_OVER.indexOf(item) < 0) G.SOLID.add(id);   // (a chair is sat in: you step onto it)          // a thing on the ground blocks the way until it is picked up, unless its kind is picked up by walking into it
     if (item !== 'mat') G.STANDING[id] = base;                                   // in the iso view it stands on its ground (the mat lies flat)
     return id;
   }
@@ -286,6 +286,7 @@
     if (c.kind === 'site') return 'site';
     if (c.kind === 'woodrack') return 'woodrack' + (c.wood >= 11 ? '_3' : c.wood >= 5 ? '_2' : c.wood > 0 ? '_1' : '');
     if (c.kind === 'table') return 'table';
+    if (c.kind === 'chair') return 'chair';
     if (c.kind === 'torchstand') { const n = Math.min(BUILDS.torchstand.holds, (c.torches || []).length), id = 'torchstand' + (n ? '_' + n : '');
       if (n && !G.ISLAND_ART[id]) G.ISLAND_ART[id] = p => { G.ISLAND_ART.torchstand(p); for (let i = 0; i < n; i++) { const x = 2 + i * 2 + (i > 2 ? 1 : 0); p.rect(x, 2, 1, 7, C.IN); p.rect(x, 1, 1, 2, C.AM); } };   // a cold torch standing in it for each one left there
       return id; }
@@ -411,7 +412,7 @@
      good for now": 1 for the trail torch, the rack and the chair; 2 for the bench, the torch stand and the table; 3 for the raft
      and the shelter. Points follow cost as a guide, not a formula ("These numbers can be tweaked to tune for flavor"). The host's
      page counts them (crew.js, THE SCORE): one of each kind standing in a tribe's camp. */
-  const BUILDS = { ttorch: { name: 'TRAIL TORCH', needs: { bamboo: 1, frond: 1 }, lays: 'ttorch', pts: 1 }, woodrack: { name: 'FIREWOOD RACK', needs: { bamboo: 2 }, holds: 16, pts: 1 }, table: { name: 'TABLE', needs: { bamboo: 24 }, spots: 12, pts: 2 }, torchstand: { name: 'TORCH STAND', needs: { bamboo: 12 }, holds: 6, pts: 2 } };   // the torch stand: 12 bamboo, 6 tribal torches (Tom, 2026-12-07: "I think 12 sounds good to me. And it's a nice increment of six"; "Only tribal torches")   // the table: "Two benches worth" (Tom, 2026-12-06): a bench is 12 bamboo, so 24
+  const BUILDS = { ttorch: { name: 'TRAIL TORCH', needs: { bamboo: 1, frond: 1 }, lays: 'ttorch', pts: 1 }, woodrack: { name: 'FIREWOOD RACK', needs: { bamboo: 2 }, holds: 16, pts: 1 }, table: { name: 'TABLE', needs: { bamboo: 24 }, spots: 12, pts: 2 }, torchstand: { name: 'TORCH STAND', needs: { bamboo: 12 }, holds: 6, pts: 2 }, chair: { name: 'CHAIR', needs: { bamboo: 6 }, pts: 1 } };   // the chair: "one full load for one person" (Tom, 2026-12-03); 1 point (the ladder, 2026-12-07)   // the torch stand: 12 bamboo, 6 tribal torches (Tom, 2026-12-07: "I think 12 sounds good to me. And it's a nice increment of six"; "Only tribal torches")   // the table: "Two benches worth" (Tom, 2026-12-06): a bench is 12 bamboo, so 24
   G.SURVIVOR_BUILDS = BUILDS;
   /* PLACING A THING: THE MARKER (Tom, 2026-12-05: "we need some kind of system for placing"; "Using the d pad to move a hollow
      outline faded? A to place? Backpack to go back? Or like B to let it go?"; "The hollow outline on the ground should be like
@@ -521,6 +522,24 @@
     if (mine >= 0) { if (f.hand && !stow(true)) return; T.splice(mine, 1); f.hand = 'torch'; G.audio.sfx('select'); G.toast('YOUR TORCH'); return done(); }
     return say('A torch stand. ' + T.length + ' of ' + cap + '.');
   }
+  /* SITTING IN A CHAIR (Tom, 2026-12-03: "if it's in a day cycle ... you put him on a chair. And the chair is like your mat for the day
+     when you're logged out"; 2026-12-07: "Sitting is only on a chair, a bench or a hammock ... once ... somebody builds a chair"). {A}
+     facing a chair: you step onto it and sit, facing out. Any step off it and you are up. The host's page pays it by day while you are
+     out of the game in it. One to a chair. */
+  async function chairSit(x, y) {
+    const f = F(), w = ISLAND.where(G.mapId, x, y); if (f.chair && same(f.chair, w)) return;
+    if ((crew.sitting || []).some(q => q.x === w.x && q.y === w.y && q.who !== meName())) { G.audio.sfx('bump'); return; }   // someone is in it
+    const P = G.player, dx = x - P.tx, dy = y - P.ty; G.audio.sfx('select');
+    await G.walk(P, dx > 0 ? 'r' : dx < 0 ? 'l' : dy > 0 ? 'd' : 'u'); G.islandStep && G.islandStep();
+    f.chair = { map: w.map, x: w.x, y: w.y }; P.dir = 'down'; lastSent = ''; G.autosave();
+  }
+  G.overlays.push(function chairUp() {                           // a step off the chair and you are up; while you sit, the chair's posts and seat edge are drawn in front of you
+    if (!G.S || !G.S.flags || G.state.scene !== 'world' || !G.islandPlace) return; const f = F(); if (!f.chair) return; const at = G.islandPlace();
+    if (at.x !== f.chair.x || at.y !== f.chair.y) { f.chair = null; lastSent = ''; G.autosave(); return; }
+    const P = G.player; if (!P || !G.at) return; const a = G.at(P.tx, P.ty), x = Math.round(a.x), y = Math.round(a.y);
+    G.rect(x + 3, y + 7, 2, 7, C.IN); G.rect(x + 11, y + 7, 2, 7, C.IN); G.rect(x + 3, y + 8, 1, 5, C.MT); G.rect(x + 11, y + 8, 1, 5, C.MT);
+    G.rect(x + 2, y + 11, 12, 2, C.IN); G.rect(x + 3, y + 11, 10, 1, C.AM); G.rect(x + 4, y + 13, 1, 1, C.IN); G.rect(x + 11, y + 13, 1, 1, C.IN);
+  });
   async function tableUse(x, y) {
     const c = crewAt(G.mapId, x, y); if (!c) return; c.spots = c.spots || [];
     const f = F(), q = tableView = { c, at: f.hand ? 'hand' : 'grid', r: 0, k: 0, t: 0 }, cap = BUILDS.table.spots, done = () => { crewSave(); lastSent = ''; G.autosave(); };
@@ -727,7 +746,7 @@
     const P = G.player, f = F();
     const out = G.map.world ? { x: G.map.world.x0 + P.tx + P.mx, y: G.map.world.y0 + P.ty + P.my } : null;   // out on the big island: the place in whole-island tiles
     tellMine();
-    const msg = { t: 'pos', me: meName(), tools: toolsHeld(), who: G.HOSTMODE ? 'HOST' : 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, seat: f.seat || null, torch: f.hand === 'torch_l' ? 'lit' : f.hand === 'torch' ? 'hand' : (f.torch || 0) > 0 ? 'pack' : f.torchSet ? 'holder' : null, carry: BOXES[f.hand] ? f.hand : null, has: (f.finds || []).map(n => n.name), belly: stepOf(belly().v), fed: Math.round(belly().fed * 10) / 10, thirst: thirstLvl(), drank: Math.round(thirst().fed * 100) / 100, deeds: f.deeds || null };
+    const msg = { t: 'pos', me: meName(), tools: toolsHeld(), who: G.HOSTMODE ? 'HOST' : 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, seat: f.seat || null, chair: f.chair || null, torch: f.hand === 'torch_l' ? 'lit' : f.hand === 'torch' ? 'hand' : (f.torch || 0) > 0 ? 'pack' : f.torchSet ? 'holder' : null, carry: BOXES[f.hand] ? f.hand : null, has: (f.finds || []).map(n => n.name), belly: stepOf(belly().v), fed: Math.round(belly().fed * 10) / 10, thirst: thirstLvl(), drank: Math.round(thirst().fed * 100) / 100, deeds: f.deeds || null };
     const key = JSON.stringify(msg); if (key === lastSent) return;
     lastSent = key; msg.at = Date.now(); chan.postMessage(msg);
     if (!G.HOSTMODE) try { localStorage.setItem('survivor-presence', JSON.stringify(msg)); } catch (e) { /* fine */ }
@@ -1711,7 +1730,8 @@
     if (l && l.item === 'site') return () => siteUse(x, y);                                                    // a thing half built
     if (l && l.item.indexOf('woodrack') === 0) return () => woodrackUse(x, y);
     if (l && l.item.indexOf('torchstand') === 0) return () => standUse(x, y);
-    if (l && l.item === 'table') return () => tableUse(x, y);                                                        // a sack, a crate, a basket
+    if (l && l.item === 'table') return () => tableUse(x, y);
+    if (l && l.item === 'chair') return () => chairSit(x, y);                                                        // a sack, a crate, a basket
     if (l && KIND[l.item]) return () => search(x, y, KIND[l.item], () => say('Nothing in there.'));         // something the crew placed
     if (l && l.item === 'mat') return () => say('Your sleeping mat. You wake here.');
     if (l && l.item === 'torch_x') { const g = ground().find(o => same(o, ISLAND.where(m[1], x, y))); return () => say((g && g.name ? g.name + '\'s' : 'A') + ' torch, snuffed. The tribe has spoken.'); }   // a record of who has gone: it cannot be taken
