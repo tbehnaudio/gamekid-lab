@@ -284,6 +284,9 @@
     if (c.kind === 'site') return 'site';
     if (c.kind === 'woodrack') return 'woodrack' + (c.wood >= 11 ? '_3' : c.wood >= 5 ? '_2' : c.wood > 0 ? '_1' : '');
     if (c.kind === 'table') return 'table';
+    if (c.kind === 'torchstand') { const n = Math.min(BUILDS.torchstand.holds, (c.torches || []).length), id = 'torchstand' + (n ? '_' + n : '');
+      if (n && !G.ISLAND_ART[id]) G.ISLAND_ART[id] = p => { G.ISLAND_ART.torchstand(p); for (let i = 0; i < n; i++) { const x = 2 + i * 2 + (i > 2 ? 1 : 0); p.rect(x, 2, 1, 7, C.IN); p.rect(x, 1, 1, 2, C.AM); } };   // a cold torch standing in it for each one left there
+      return id; }
     if (BOXES[c.kind]) return c.held ? null : c.kind + (!boxCount(c) && G.ISLAND_ART[c.kind + '_e'] ? '_e' : '');   // a container: slumped or open when it is empty
     if (c.kind !== 'rack') return KIND[c.kind] ? c.kind : null;
     const t = c.holds && c.holds.type; if (c.held || !t) return 'rack';
@@ -372,7 +375,7 @@
      HOW A THING IS BUILT (Claude's design: Tom set the costs, not the steps). Hold bamboo, face clear ground, press A: pick what to
      build. A SITE is marked out there and takes the bamboo you carry. A backpack holds 6 bamboo, so a table takes more than
      one trip, or more than one player: anyone can press A on a site to add theirs. When it has its bamboo, it is built. */
-  const BUILDS = { ttorch: { name: 'TRAIL TORCH', needs: { bamboo: 1, frond: 1 }, lays: 'ttorch' }, woodrack: { name: 'FIREWOOD RACK', needs: { bamboo: 2 }, holds: 16 }, table: { name: 'TABLE', needs: { bamboo: 24 }, spots: 12 } };   // the table: "Two benches worth" (Tom, 2026-12-06): a bench is 12 bamboo, so 24
+  const BUILDS = { ttorch: { name: 'TRAIL TORCH', needs: { bamboo: 1, frond: 1 }, lays: 'ttorch' }, woodrack: { name: 'FIREWOOD RACK', needs: { bamboo: 2 }, holds: 16 }, table: { name: 'TABLE', needs: { bamboo: 24 }, spots: 12 }, torchstand: { name: 'TORCH STAND', needs: { bamboo: 12 }, holds: 6 } };   // the torch stand: 12 bamboo, 6 tribal torches (Tom, 2026-12-07: "I think 12 sounds good to me. And it's a nice increment of six"; "Only tribal torches")   // the table: "Two benches worth" (Tom, 2026-12-06): a bench is 12 bamboo, so 24
   G.SURVIVOR_BUILDS = BUILDS;
   /* PLACING A THING: THE MARKER (Tom, 2026-12-05: "we need some kind of system for placing"; "Using the d pad to move a hollow
      outline faded? A to place? Backpack to go back? Or like B to let it go?"; "The hollow outline on the ground should be like
@@ -401,7 +404,7 @@
     if (!siteWants(c).length && B.lays) {                       // a thing that is carried once built (the trail torch): it stands there, anyone's to pick up
       crew.things = crew.things.filter(q => q !== c); const rec = { map: c.map, x: c.x, y: c.y, item: B.lays }; groundAdd(rec); layAt(rec, B.lays);
       G.audio.sfx('win'); G.toast(B.name + ' BUILT'); crewSave(); lastSent = ''; G.autosave(); return; }
-    if (!siteWants(c).length) { c.kind = c.makes; delete c.makes; delete c.need; delete c.got; if (c.kind === 'woodrack') c.wood = 0; if (c.kind === 'table') c.spots = []; G.audio.sfx('win'); G.toast(B.name + ' BUILT'); }
+    if (!siteWants(c).length) { c.kind = c.makes; delete c.makes; delete c.need; delete c.got; if (c.kind === 'woodrack') c.wood = 0; if (c.kind === 'table') c.spots = []; if (c.kind === 'torchstand') c.torches = []; G.audio.sfx('win'); G.toast(B.name + ' BUILT'); }
     else G.audio.sfx(gave ? 'bump' : 'move');
     layAt(c, thingTile(c)); crewSave(); lastSent = ''; G.autosave();
   }
@@ -455,6 +458,19 @@
      Not on a table: a container (later: Tom wants a sack or basket to take a spot), and rice, which needs a container. */
   let tableView = null;
   const TV = { cols: 4, rows: 3 };
+  /* THE TORCH STAND (Tom, 2026-12-07, by voice). The tribal torch no longer goes in a backpack, so "they're gonna have to have a
+     little spot to put it, at camp": "Let's make a torch stand a buildable object so that they can decide to make a torch stand."
+     12 bamboo, holds 6, tribal torches only. A with your torch in your hands: it goes in. A with empty hands: yours comes out
+     (only yours: a torch is its owner's). A torch can also just be set down on the ground, as before. */
+  async function standUse(x, y) {
+    const here = ISLAND.where(G.mapId, x, y), c = crew.things.find(q => q.kind === 'torchstand' && same(q, here)); if (!c) return;
+    const f = F(), me = meName(), T = c.torches || (c.torches = []), cap = BUILDS.torchstand.holds, mine = T.indexOf(me);
+    const done = () => { liftAt(c); layAt(c, thingTile(c)); crewSave(); lastSent = ''; G.autosave(); };
+    if (/^torch/.test(f.hand || '')) { if (T.length >= cap) return say('The torch stand is full.'); f.hand = null; T.push(me); G.audio.sfx('move'); G.toast('TORCH IN THE STAND ' + T.length + ' OF ' + cap); return done(); }
+    if (TRAIL[f.hand]) return say('The stand is for tribal torches.');
+    if (mine >= 0) { if (f.hand && !stow(true)) { G.toast('HANDS FULL. {A2} DROPS IT.'); return; } T.splice(mine, 1); f.hand = 'torch'; G.audio.sfx('select'); G.toast('YOUR TORCH'); return done(); }
+    return say('A torch stand. ' + T.length + ' of ' + cap + '.');
+  }
   async function tableUse(x, y) {
     const c = crewAt(G.mapId, x, y); if (!c) return; c.spots = c.spots || [];
     const f = F(), q = tableView = { c, at: f.hand ? 'hand' : 'grid', r: 0, k: 0, t: 0 }, cap = BUILDS.table.spots, done = () => { crewSave(); lastSent = ''; G.autosave(); };
@@ -609,7 +625,7 @@
          a whole item"). What the game knows counts as itself; anything else (a fire pit, a fern) is carried whole, by name. */
       const f = F(); if (d.item === 'idol') f.moreIdols = (f.moreIdols || 0) + 1; else if (d.item === 'note') f.notes = (f.notes || []).concat(['']); else if (WORD[d.item]) f[d.item] = (f[d.item] || 0) + 1;
       else { f.carry = f.carry || {}; const c = f.carry[d.item] = f.carry[d.item] || { name: d.name || d.item, n: 0 }; c.n++; }
-      const w = WORD[d.item] || String(d.name || d.item).toUpperCase(); G.toast('IN YOUR BACKPACK: ' + w); G.audio.sfx('select'); lastSent = ''; if (G.autosave) G.autosave();
+      const w = WORD[d.item] || String(d.name || d.item).toUpperCase(); G.toast(GIVEN(d.item) + w); G.audio.sfx('select'); lastSent = ''; if (G.autosave) G.autosave();
     }
     else if (d.t === 'rename' && G.S && !G.HOSTMODE) {           // the host retyped a name: it changes here at once, and nobody is moved
       const me = F().me; if (me && d.me && me.id === d.me.id) { me.name = d.me.name; me.tribe = d.me.tribe; lastSent = ''; if (G.autosave) G.autosave(); }
@@ -735,6 +751,7 @@
   /* an idol or an advantage the crew gave a name and words to: what the finder reads, and what the backpack remembers */
   const keep = (f, g, item) => { f.finds = (f.finds || []).concat([{ item, name: g.name, text: g.text || '' }]); };
   const parchment = g => G.panel(g.name, g.text || 'Nothing more is written on it.');
+  const GIVEN = id => (id === 'torch' || id === 'ttorch') ? 'FOR YOUR HANDS: ' : 'IN YOUR BACKPACK: ';   // what the host hands over: a torch is carried by hand, and comes to hand when they are free
   const WORD = { canteen: 'CANTEEN', canteen_f: 'FULL CANTEEN', coconut: 'COCONUT', bamboo: 'BAMBOO', wood: 'FIREWOOD', grub: 'GRUB', grub_c: 'COOKED GRUB', idol: 'IDOL', advantage: 'ADVANTAGE', note: 'NOTE',
     fish: 'FISH', snail: 'SNAIL', cassava: 'CASSAVA', chicken: 'CHICKEN', egg: 'EGG', blanket: 'BLANKET', pillow: 'PILLOW', tarp: 'TARP',
     machete: 'MACHETE', sword: 'SWORD', pot: 'POT', flint: 'FLINT', fishgear: 'FISHING SPEAR',
@@ -1498,7 +1515,7 @@
     const f = F();
     if (hand() === 'torch') { f.hand = 'torch_l'; G.audio.sfx('select'); G.flash && G.flash(2); G.toast('YOUR TORCH IS LIT'); G.autosave(); return; }
     if (hand() === 'torch_l') return say('Your torch is already lit. Take a seat.');
-    if ((f.torch || 0) > 0) return say('Fire represents your life in this game. Take your torch out of your backpack and dip it here.');
+    if ((f.torch || 0) > 0) return say('Fire represents your life in this game. Put down what you hold, and dip your torch here.');
     return say('Fire represents your life in this game. Find a torch and dip it here.');
   }
   /* TWO STEPS AT A STUMP (Tom, 2026-12-03: "I'd rather you place the torch behind the stump you're gonna sit on and then sit on
@@ -1509,7 +1526,7 @@
     const mine = f.torchSet && f.torchSet.x === seat.x && f.torchSet.y === seat.y;
     if (f.torchSet && !mine) return say('Your torch is in the holder of another seat. Sit there.');
     if (!mine) {                                                   // step one: the torch into the holder
-      if (hand() !== 'torch_l') return say(hand() === 'torch' ? 'Light your torch at the fire first. Then put it in the holder behind a seat.' : (f.torch || 0) > 0 ? 'Take your torch out of your backpack and light it at the fire.' : 'You need a torch. Pick one up, or is yours back at camp?');
+      if (hand() !== 'torch_l') return say(hand() === 'torch' ? 'Light your torch at the fire first. Then put it in the holder behind a seat.' : (f.torch || 0) > 0 ? 'Put down what you hold, and light your torch at the fire.' : 'You need a torch. Pick one up, or is yours back at camp?');
       f.hand = null; f.torchSet = { x: seat.x, y: seat.y, lit: true }; G.audio.sfx('select'); G.toast('TORCH IN ITS HOLDER. {A} TO SIT'); lastSent = ''; G.autosave();
       return;
     }
@@ -1537,7 +1554,7 @@
   G.tribalLetGo = function () {                                    // the host has let you go (cast.js): your seat is free, your torch is in your hands again
     const f = F(); if (!f.seat && !f.torchSet) return;
     const t = f.torchSet; f.seat = null; f.torchSet = null;
-    if (t) { if (!f.hand) f.hand = t.lit ? 'torch_l' : 'torch'; else f.torch = (f.torch || 0) + 1; }
+    if (t) { if (f.hand) stow(true); if (!f.hand) f.hand = t.lit ? 'torch_l' : 'torch'; else f.torch = (f.torch || 0) + 1; }   // (hands that cannot be emptied: it waits, and comes to hand the moment they are free: handsOnly, below)
     lastSent = ''; G.autosave();
   };
   function TRIBAL_USE(t) {
@@ -1578,6 +1595,7 @@
     if (l && l.item === 'well') return () => wellUse();
     if (l && l.item === 'site') return () => siteUse(x, y);                                                    // a thing half built
     if (l && l.item.indexOf('woodrack') === 0) return () => woodrackUse(x, y);
+    if (l && l.item.indexOf('torchstand') === 0) return () => standUse(x, y);
     if (l && l.item === 'table') return () => tableUse(x, y);                                                        // a sack, a crate, a basket
     if (l && l.item.indexOf('rack') === 0) return () => rackUse(x, y);                                        // a smart item's home
     if (l && KIND[l.item]) return () => search(x, y, KIND[l.item], () => say('Nothing in there.'));         // something the crew placed
@@ -1704,6 +1722,17 @@
      HOW: it is a thing like any other you hold: A in front of one picks it up, {A2} plants it in front of you. Holding one, A at a
      burning fire lights it, and A at another torch passes the flame whichever way it can go. */
   const TRAIL = { ttorch: 1, ttorch_l: 1 };
+  /* TORCHES THAT WAIT FOR FREE HANDS, AND THE TRIBAL TORCH GOING OUT AT CAMP (Tom, 2026-12-07). A torch the host gives, or one handed
+     back at Tribal while the hands were full, cannot go in the backpack any more: it comes to hand the moment the hands are free.
+     And: "It goes home with them after every tribal", and, a minute later, "tribal torch goes out as soon as they exit the set." So it
+     burns only on the Tribal set (the set's own ground and a few tiles round it): lit at Tribal's fire, out as you leave. */
+  const onSet = (x, y) => { for (let dy = -3; dy <= 3; dy += 3) for (let dx = -3; dx <= 3; dx += 3) if (G.tribalTileAt(x + dx, y + dy)) return true; return false; };
+  const HANDS_ONLY = ['torch_l', 'torch', 'ttorch_l', 'ttorch'];
+  G.overlays.unshift(function torchTick() {
+    if (G.tick % 20 || G.state.scene !== 'world' || !G.S || G.busy) return; const f = F();
+    if (!f.hand) { const id = HANDS_ONLY.find(k => f[k] > 0); if (id) { f[id]--; f.hand = id; lastSent = ''; G.autosave(); } }
+    if (f.hand === 'torch_l' && G.islandPlace && !f.seat && G.tribalTileAt) { const at = G.islandPlace(); if (at.out && !onSet(at.x, at.y)) { f.hand = 'torch'; G.audio.sfx('bump'); G.toast('YOUR TORCH IS OUT'); lastSent = ''; G.autosave(); } }
+  });
   const holdable = id => !!WORD[id] && NOT_HELD.indexOf(id) < 0;
   const HAND_HINT = {
     ttorch: 'A trail torch. A burning fire lights it.', ttorch_l: 'Lit. {A2} plants it.',
@@ -1731,8 +1760,9 @@
     if (BOXES[id0]) { if (!quiet) G.toast('A ' + BOXES[id0].name + ' DOES NOT FIT IN A BACKPACK'); return false; }   // a container never goes in a container
     if (f.packAt) { if (!quiet) G.toast('NO BACKPACK ON YOU. {A2} DROPS IT.'); return false; }
     if (TRAIL[id0]) { if (!quiet) G.toast('A TRAIL TORCH IS CARRIED BY HAND'); return false; }   // hands only (Tom, 2026-12-07: "Trail torches, I want hands only")
-    /* A LIT TORCH GOES OUT IN THE PACK (Tom, 2026-12-03: "if you put a lit torch in the backpack, it just goes out") */
-    if (id0 === 'torch_l') { f.torch = (f.torch || 0) + 1; f.hand = null; G.audio.sfx('select'); G.toast('YOUR TORCH GOES OUT. INTO YOUR BACKPACK'); G.autosave(); return true; }
+    /* A TORCH IS CARRIED BY HAND (Tom, 2026-12-07: "I want tribe torches hands only too ... that would just get rid of the extinguishing in
+       backpack rule, which has always felt to me unrealistic and kind of a backdoor"). It was: a lit torch put in the pack went out. */
+    if (/^torch/.test(id0)) { if (!quiet) G.toast('A TORCH IS CARRIED BY HAND'); return false; }
     const id = id0;
     if (packRoom(id) < 1) { if (!quiet) G.toast('NO ROOM FOR MORE ' + WORD[id]); return false; }   // six to a backpack, by this door too (Tom, 2026-12-06: he had 36 bamboo in his: picking canes up one at a time through the hands went round the limit)
     f[id] = (f[id] || 0) + 1; f.hand = null; G.audio.sfx('select'); if (!quiet) G.toast('INTO YOUR BACKPACK: ' + WORD[id]); G.autosave(); return true;
@@ -1834,12 +1864,13 @@
   let swingAt = -99, swingDir = 'down'; const SWING_N = 12;
   function handDo() {
     const f = F(), id = f.hand; if (!id) return null;
-    { const q0 = front(), l0 = lyingAt(G.mapId, q0.x, q0.y), it = l0 ? l0.item : ''; if (it === 'table' || it === 'site' || it === 'well' || it.indexOf('woodrack') === 0 || boxKind(it)) return null; }   // furniture and containers open, whatever is in your hands: no swing, no bite
+    { const q0 = front(), l0 = lyingAt(G.mapId, q0.x, q0.y), it = l0 ? l0.item : ''; if (it === 'table' || it === 'site' || it === 'well' || it.indexOf('woodrack') === 0 || it.indexOf('torchstand') === 0 || boxKind(it)) return null; }   // furniture and containers open, whatever is in your hands: no swing, no bite
     /* the blade swings, and then the thing he faces is used. (Till 2026-12-06 the use never came: it was asked for from inside the
        swing's own script, and the engine starts no script while one runs. So a machete in the hands did not chop bamboo.) */
     if (BLADE[id]) return async () => { swingAt = G.tick; swingDir = G.player.dir; G.audio.sfx('move'); const q = front(), o = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y) && G.objectAt ? G.objectAt(q.x, q.y) : null; if (o) await o(); };
     const q = front(), lvl = eatLevel(id);
     if (id === 'coconut' && rockAhead(q)) return () => work(q.x, q.y, 6, 'CRACK', async () => { f.hand = 'coconut_o'; G.audio.sfx('win'); G.toast(HAND_HINT.coconut_o); G.autosave(); });
+    if (/^torch/.test(id) && fireAhead(q)) return async () => { G.audio.sfx('bump'); G.toast('IT LIGHTS AT TRIBAL'); };   // the tribal torch is lit only at Tribal's fire (Tom, 2026-12-07)
     if (TRAIL[id] && fireAhead(q)) {                            // a trail torch at the camp fire: a burning fire lights it. No flint lights a torch (Tom, 2026-12-07)
       const w = ISLAND.where(G.mapId, q.x, q.y), pit = (crew.things || []).find(c => c.kind === 'firepit' && same(c, w)), lit = !!pit && lvlAt(pit, Date.now()) > 0;
       if (id === 'ttorch' && lit) return async () => { f.hand = 'ttorch_l'; G.audio.sfx('select'); G.flash && G.flash(2); G.toast('LIT'); lastSent = ''; G.autosave(); };
