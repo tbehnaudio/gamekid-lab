@@ -492,6 +492,7 @@
           if (q.at === 'hand') {
             const id = f.hand; if (!id) { G.audio.sfx('bump'); continue; }
             if (BOXES[id] || NEEDS_BOX[id]) { G.toast(BOXES[id] ? 'NOT ON A TABLE YET' : 'IT NEEDS A CONTAINER'); continue; }
+            if (OWNED[id]) { G.toast('YOURS ALONE. NOT ON A TABLE'); continue; }   // anyone takes from a table; the canteen and the map are their owner's
             if (c.spots.length >= cap) { G.toast('THE TABLE IS FULL'); continue; }
             c.spots.push(id); f.hand = null; G.audio.sfx('bump'); done(); q.at = 'grid'; q.r = Math.floor((c.spots.length - 1) / TV.cols); q.k = (c.spots.length - 1) % TV.cols; continue;
           }
@@ -509,7 +510,7 @@
     const c = crewAt(G.mapId, x, y); if (!c || !BOXES[c.kind]) return;
     const f = F(), name = BOXES[c.kind].name, done = () => { crewSave(); G.syncIsland(); lastSent = ''; G.autosave(); };
     for (;;) {
-      const sl = boxSlots(c), cap = boxCap(c), mine = PILE.map(q => q[0]).filter(id => f[id] > 0 && !BOXES[id] && NOT_HELD.indexOf(id) < 0 && !/^torch/.test(id) && boxRoom(c, id) > 0);
+      const sl = boxSlots(c), cap = boxCap(c), mine = PILE.map(q => q[0]).filter(id => f[id] > 0 && !BOXES[id] && NOT_HELD.indexOf(id) < 0 && !OWNED[id] && !/^torch/.test(id) && boxRoom(c, id) > 0);
       const opts = sl.map(q => 'TAKE ' + (WORD[q[0]] || q[0].toUpperCase()) + ' X' + q[1]); if (mine.length) opts.push('PUT IN'); opts.push('CARRY IT'); opts.push('BACK');
       const i = await G.ask(opts, { ui: 'journal', rows: Math.min(opts.length, 6) }); if (i < 0 || opts[i] === 'BACK') return;
       if (opts[i] === 'CARRY IT') return boxLift(c);
@@ -1731,7 +1732,7 @@
            thing flew to your hands: Tom dropped that for the Zelda way. grabNear, below, is no longer called.)
      Your backpack's view (MENU) can TAKE OUT a thing into your hands. The first time you hold each kind of thing, one line
      tells you what it is for. Things set down stay where you put them, for you (on the shared server: later). */
-  const NOT_HELD = ['idol', 'note', 'advantage'];   // the canteen is its owner's: it lives in the backpack and is never set down (Tom, 2026-12-04)               // these go straight into the pack, kept secret
+  const NOT_HELD = ['idol', 'note', 'advantage'];   // these go straight into the pack, kept secret (till 2026-12-07 the canteen was here too: it is a thing like any other now)
   /* THE TRAIL TORCH (Tom, 2026-12-06 and 12-07, by voice). One bamboo and one frond, from the Build list. Built, it stands where it
      was built, unlit ("Starts unlit. You'd have to light it from another lit torch or light it from a campfire that's already
      lit"; "you would not be able to light a torch with a flint rock or a flint"). "You can plant a torch and then you can grab it
@@ -1900,6 +1901,8 @@
     /* the blade swings, and then the thing he faces is used. (Till 2026-12-06 the use never came: it was asked for from inside the
        swing's own script, and the engine starts no script while one runs. So a machete in the hands did not chop bamboo.) */
     if (BLADE[id]) return async () => { swingAt = G.tick; swingDir = G.player.dir; G.audio.sfx('move'); const q = front(), o = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y) && G.objectAt ? G.objectAt(q.x, q.y) : null; if (o) await o(); };
+    if (id === 'map') return () => openMap();                     // the map in the hands: A opens it
+    if (id === 'canteen_f') return async () => { f.hand = 'canteen'; thirst().v = 1; G.audio.sfx('select'); lastSent = ''; G.toast('THIRST: HIGH. ' + THIRST.pts[3] + ' AN HOUR'); G.autosave(); };   // the canteen in the hands: A drinks
     const q = front(), lvl = eatLevel(id);
     if (id === 'coconut' && rockAhead(q)) return () => work(q.x, q.y, 6, 'CRACK', async () => { f.hand = 'coconut_o'; G.audio.sfx('win'); G.toast(HAND_HINT.coconut_o); G.autosave(); });
     if (/^torch/.test(id) && fireAhead(q)) return async () => { G.audio.sfx('bump'); G.toast('IT LIGHTS AT TRIBAL'); };   // the tribal torch is lit only at Tribal's fire (Tom, 2026-12-07)
