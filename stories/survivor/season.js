@@ -55,7 +55,15 @@
     Talker:        { food: 1, water: 1, fire: 1, build: 0, explore: 1, company: 3, rest: 1, tribe: 1, lazy: 2, fickle: 2, stubborn: 0 },
     Loafer:        { food: 1, water: 1, fire: 0, build: 0, explore: 0, company: 2, rest: 3, tribe: 0, lazy: 3, fickle: 1, stubborn: 1 }
   };
-  const styled = (p, name) => { p.cpu = true; p.style = name; p.dials = Object.assign({}, STYLES[name]); return p; };
+  /* WHAT A COMPUTER PLAYER VALUES IN THE OTHERS (Tom, 2026-12-07: "some people value building a little more ... or kind of also
+     randomize it a little bit"; "you could have a builder who also likes someone who is ... a food person ... just to make sure that you
+     don't have a situation where people are just voting for the best version of themselves every time"). Six things a tribemate can
+     be seen doing, each valued 0 to 3, rolled at random for each computer player. One time in two, the thing they do most themselves
+     is valued one more (Claude's number). At Tribal they vote for whoever does least of what they value. */
+  const VALUES = [['food', 'Food'], ['water', 'Water'], ['fire', 'Fire'], ['build', 'Building'], ['explore', 'Exploring'], ['company', 'Company']];
+  const rollLikes = d => { const o = {}; VALUES.forEach(v => { o[v[0]] = Math.floor(Math.random() * 4); }); if (d && Math.random() < 0.5) { const top = VALUES.map(v => v[0]).sort((a, b) => (d[b] || 0) - (d[a] || 0))[0]; o[top] = Math.min(3, o[top] + 1); } if (!VALUES.some(v => o[v[0]] > 0)) o[VALUES[Math.floor(Math.random() * VALUES.length)][0]] = 2; return o; };
+  const likesOf = p => p.likes || (p.likes = rollLikes(dialsOf(p)));
+  const styled = (p, name) => { p.cpu = true; p.style = name; p.dials = Object.assign({}, STYLES[name]); p.likes = rollLikes(p.dials); return p; };
   const dialsOf = p => p.dials || STYLES[p.style] || STYLES.Provider;   // (an old season's computer players have none of their own: ordinary ones)
   const styleOf = p => { const d = dialsOf(p); let best = null, far = 1e9; Object.keys(STYLES).forEach(k => { const q = STYLES[k], gap = DIALS.reduce((a, x) => a + Math.abs((d[x[0]] || 0) - q[x[0]]), 0); if (gap < far) { far = gap; best = k; } }); return best; };
   const deal = (cast, tribes) => { const per = Math.ceil(cast.length / tribes); cast.forEach((p, i) => { p.tribe = Math.min(tribes - 1, Math.floor(i / per)); }); return cast; };   // in order: the first six are tribe 1, the next six tribe 2
@@ -88,5 +96,5 @@
     a.forEach((p, i) => { p.tribe = i % s.tribes.length; }); return s;
   }
   const nextLook = p => p;                                       // (looks are the players' own to change, later: nothing to step through here)
-  window.SURVIVOR_SEASON = { RULES, TRIBES, CAMPS, SLOTS, DIALS, NUMBERS, STYLES, styled, dialsOf, styleOf, fill, fresh, resize, add, drop, shuffle, nextLook, forSchedule: rules => { const o = {}; RULES.forEach(r => { if (r.sched) o[r.id] = rules[r.id]; }); return o; } };
+  window.SURVIVOR_SEASON = { RULES, TRIBES, CAMPS, SLOTS, DIALS, NUMBERS, STYLES, VALUES, rollLikes, likesOf, styled, dialsOf, styleOf, fill, fresh, resize, add, drop, shuffle, nextLook, forSchedule: rules => { const o = {}; RULES.forEach(r => { if (r.sched) o[r.id] = rules[r.id]; }); return o; } };
 })();

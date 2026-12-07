@@ -370,7 +370,12 @@
   /* WHAT YOU EARN NEEDS A FREE SQUARE OR A FREE HAND (Tom, 2026-12-07, of food from the pot and a fish on the spear going in past
      nine: "that breaks the rule about the tenth square being only for a gift from the host"). With both full: "Nothing happens."
      No words. true: it went in (a square first, then the hands). */
-  const gain = id => { const f = F(); if (!f.packAt && packRoom() > 0) { f[id] = (f[id] || 0) + 1; return true; } if (!f.hand && holdable(id)) { f.hand = id; return true; } return false; };
+  /* WHAT A PLAYER DOES FOR THE TRIBE, COUNTED (2026-12-07, for the computer players' votes: Tom, "Same rule for real players when it
+     comes to the computer players"). Food found, wood put on the fire, what goes into a build, water drawn. It rides to the host's page
+     with where they are. Nobody is shown it. */
+  const deed = (k, n) => { const f = F(), d = f.deeds || (f.deeds = {}); d[k] = (d[k] || 0) + (n || 1); };
+  const FOUND = { coconut: 1, grub: 1, fish: 1 };
+  const gain = id => { const f = F(); let ok = false; if (!f.packAt && packRoom() > 0) { f[id] = (f[id] || 0) + 1; ok = true; } else if (!f.hand && holdable(id)) { f.hand = id; ok = true; } if (ok && FOUND[id]) deed('food'); return ok; };
   G.survivorGain = id => gain(id);                             // (tests)
   /* A PLAYER CAN CARRY A CONTAINER (Tom, 2026-12-04, the shulker box: "the contents stay inside when the container is picked
      up and carried"; it does not fit in a backpack). Lifted, it leaves the ground and rides in the hands: the same thing in the
@@ -431,7 +436,7 @@
   function siteGive(c) {                                         // what I carry that it still needs goes in; then built, or its bars move
     const f = F(), n = needOf(c), g = Object.assign({}, gotOf(c)); let gave = 0;
     siteWants(c).forEach(k => { let m = Math.min(n[k] - (g[k] || 0), carried(k)); if (m <= 0) return; g[k] = (g[k] || 0) + m; gave += m; if (f.hand === k) { f.hand = null; m--; } f[k] = (f[k] || 0) - m; });
-    c.need = n; c.got = g; const B = BUILDS[c.makes]; liftAt(c);
+    c.need = n; c.got = g; const B = BUILDS[c.makes]; liftAt(c); if (gave) deed('build', gave);
     if (!siteWants(c).length && B.lays) {                       // a thing that is carried once built (the trail torch): it stands there, anyone's to pick up
       crew.things = crew.things.filter(q => q !== c); const rec = { map: c.map, x: c.x, y: c.y, item: B.lays }; groundAdd(rec); layAt(rec, B.lays);
       G.audio.sfx('win'); G.toast(B.name + ' BUILT'); crewSave(); lastSent = ''; G.autosave(); return; }
@@ -708,7 +713,7 @@
     const P = G.player, f = F();
     const out = G.map.world ? { x: G.map.world.x0 + P.tx + P.mx, y: G.map.world.y0 + P.ty + P.my } : null;   // out on the big island: the place in whole-island tiles
     tellMine();
-    const msg = { t: 'pos', me: meName(), tools: toolsHeld(), who: G.HOSTMODE ? 'HOST' : 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, seat: f.seat || null, torch: f.hand === 'torch_l' ? 'lit' : f.hand === 'torch' ? 'hand' : (f.torch || 0) > 0 ? 'pack' : f.torchSet ? 'holder' : null, carry: BOXES[f.hand] ? f.hand : null, has: (f.finds || []).map(n => n.name), belly: stepOf(belly().v), fed: Math.round(belly().fed * 10) / 10, thirst: thirstLvl(), drank: Math.round(thirst().fed * 100) / 100 };
+    const msg = { t: 'pos', me: meName(), tools: toolsHeld(), who: G.HOSTMODE ? 'HOST' : 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, seat: f.seat || null, torch: f.hand === 'torch_l' ? 'lit' : f.hand === 'torch' ? 'hand' : (f.torch || 0) > 0 ? 'pack' : f.torchSet ? 'holder' : null, carry: BOXES[f.hand] ? f.hand : null, has: (f.finds || []).map(n => n.name), belly: stepOf(belly().v), fed: Math.round(belly().fed * 10) / 10, thirst: thirstLvl(), drank: Math.round(thirst().fed * 100) / 100, deeds: f.deeds || null };
     const key = JSON.stringify(msg); if (key === lastSent) return;
     lastSent = key; msg.at = Date.now(); chan.postMessage(msg);
     if (!G.HOSTMODE) try { localStorage.setItem('survivor-presence', JSON.stringify(msg)); } catch (e) { /* fine */ }
@@ -1163,7 +1168,7 @@
   async function wellUse() {
     const f = F(); thirst();
     if (f.packAt) return say('Your backpack is not with you.');
-    if (f.hand === 'canteen') { f.hand = 'canteen_f'; G.audio.sfx('win'); G.toast('CANTEEN FULL'); lastSent = ''; G.autosave(); return; }
+    if (f.hand === 'canteen') { f.hand = 'canteen_f'; deed('water'); G.audio.sfx('win'); G.toast('CANTEEN FULL'); lastSent = ''; G.autosave(); return; }
     if (f.hand === 'canteen_f') return G.toast('YOUR CANTEEN IS FULL');
     if (f.canteen > 0) { f.canteen--; f.canteen_f = (f.canteen_f || 0) + 1; G.audio.sfx('win'); G.toast('CANTEEN FULL'); lastSent = ''; G.autosave(); return; }
     if (f.canteen_f > 0) return G.toast('YOUR CANTEEN IS FULL');
@@ -1277,7 +1282,7 @@
     if (pickd === 'ADD FIREWOOD') {
       if (lit) { if (c.until - now > (FIRE.hours - FIRE.stick / 2) * HOUR) return say('The fire is piled high. It will take no more.'); c.until = Math.min(now + FIRE.hours * HOUR, c.until + FIRE.stick * HOUR); }
       else { if (c.wood >= FIRE.hours / FIRE.stick) return say('The pit is full of sticks. Light it.'); c.wood = (c.wood || 0) + 1; }
-      f.wood--; G.audio.sfx('move'); G.toast(lit ? 'WOOD ON THE FIRE' : 'STICKS IN THE PIT: ' + c.wood); return done();
+      f.wood--; deed('fire'); G.audio.sfx('move'); G.toast(lit ? 'WOOD ON THE FIRE' : 'STICKS IN THE PIT: ' + c.wood); return done();
     }
     if (pickd === 'LIGHT IT') {
       const mine = hasTool('flint');                            // THE FLINT IS KEPT (2026-12-07: with the rack gone, the flint a tribe is given is its flint for good; only the flint ROCK is spent)
