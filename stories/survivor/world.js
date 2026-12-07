@@ -144,12 +144,46 @@
      Palms and rocks decide food, so they are made equal; firewood only needs enough, so a camp with more keeps it. Bamboo
      is made equal since 2026-12-07 (five stands, below). THE NUMBERS ARE CLAUDE'S BEST GUESS, here to be turned. tools: /home/claude/tools/camp_balance.py measures them. */
   const EVEN = { reach: 36, palms: 24, rocks: 24, trees: 40, bamboo: 5, clear: 9 };
+  /* THE WELL TRAIL (Tom, 2026-12-07, by voice). Where the wells really stand could not be found (the camps are under tree cover on
+     every picture). "that would be good if every camp had a little path or a little trail. We could just put the well at the end
+     of it at about 40 meters in the map length, or proportionate ... The well isn't hidden." "if there's not already a trail
+     that exists in the show, we can add one, just taking creative liberty ... as central to the camp boundaries as it could be,
+     but all extended back to its max 40 meters with a path leading up to it. But not necessarily a straight path, maybe like a
+     path with a couple curves in it." "that's 40 meters away from the camp, straight line. The curved ... trail would be a
+     little longer."
+     So for every camp: the well stands WELL.metres from the camp's beach in a straight line, in proportion to how far its island
+     was shrunk (set_scale.json: Tavua half size, so 20 tiles; Monu 24; Monuriki 26), toward the middle of the camp's own bounds.
+     A footpath two tiles wide runs to it in an S, a couple of curves. If that line would cross water or leave the camp, the
+     nearest heading that stays on the camp's land is taken. The path clears what stood on it. THE NUMBERS ARE CLAUDE'S. */
+  const WELL = { metres: 40, size: { TAVUA: 0.5, MONURIKI: 0.65, MONU: 0.6 }, sway: 3, from: 4 }, WELLS = {};
+  const noPath = t => wet(t) || t === '#' || t === 'H';              // (wet: further down; this runs long after it is set)
+  const inside = (pts, x, y) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[i], b = pts[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+  function wellTrail(b, c) {
+    const zone = ((SET && SET.bounds) || []).find(q => q.kind === 'camp' && inside(q.line, c.x + 0.5, c.y + 0.5)); if (!zone) return;
+    const key = Object.keys(WELL.size).find(k => b.name.indexOf(k + ' ') === 0), D = Math.round(WELL.metres * (WELL.size[key] || 0.5));
+    const cx = zone.line.reduce((a, p) => a + p[0], 0) / zone.line.length, cy = zone.line.reduce((a, p) => a + p[1], 0) / zone.line.length;
+    /* which way: back from the beach ("extended back"), leaning toward the middle of the camp's bounds ("as central to the camp
+       boundaries as it could be"). Back counts for more, or a camp whose ground runs along the shore would get a well on its sand. */
+    const bn = Math.hypot(b.dx, b.dy) || 1, cn = Math.hypot(cx - c.x, cy - c.y) || 1, a0 = Math.atan2(-b.dy / bn * 1.5 + (cy - c.y) / cn, -b.dx / bn * 1.5 + (cx - c.x) / cn);
+    const path = ang => { const ux = Math.cos(ang), uy = Math.sin(ang), out = [];
+      for (let i = WELL.from * 2; i <= D * 2; i++) { const d = i / 2, t = (d - WELL.from) / (D - WELL.from), w = WELL.sway * Math.sin(t * Math.PI * 2) * Math.min(1, (1 - t) * 4);   // an S; it straightens as it comes up to the well
+        const x = Math.round(c.x + ux * d - uy * w), y = Math.round(c.y + uy * d + ux * w); if (noPath(ground0(x, y)) || !inside(zone.line, x + 0.5, y + 0.5)) return null;
+        if (!out.length || out[out.length - 1][0] !== x || out[out.length - 1][1] !== y) out.push([x, y]); }
+      return out; };
+    let got = null; for (let k = 0; k < 24 && !got; k++) { const off = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 24; got = path(a0 + off); }
+    if (!got || got.length < 4) return;
+    const end = got[got.length - 1]; WELLS[b.name] = { x: end[0], y: end[1] };
+    got.slice(0, -1).forEach(([x, y]) => { for (const [dx, dy] of [[0, 0], [1, 0], [0, 1]]) { const X = x + dx, Y = y + dy; if (!noPath(ground0(X, Y)) && !(X === end[0] && Y === end[1])) EXTRA.set(X + Y * 65536, 'p'); } });
+    EXTRA.set(end[0] + end[1] * 65536, ground0(end[0], end[1]) === 's' ? 's' : 'g');                                    // the well's own tile: clear ground
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) { const X = end[0] + dx, Y = end[1] + dy, k = X + Y * 65536; if (!noPath(ground0(X, Y)) && !EXTRA.has(k)) EXTRA.set(k, 'p'); }   // trodden ground round it
+  }
+  G.islandWell = name => { if (!EXTRA && !evening) evenCamps(); return WELLS[name] || null; };   // where a camp's well stands (crew.js puts it there at Begin)
   let EXTRA = null, evening = false;
   function evenCamps() {
     EXTRA = new Map(); if (!SET || !SET.boat) return; evening = true;
-    try { SET.boat.filter(b => /CAMP/.test(b.name)).forEach(b => { const c = beachNear(b); if (!c) return; const R = EVEN.reach, n = { palms: 0, rocks: 0, trees: 0, bamboo: 0 }, sand = [], grass = [];
+    try { SET.boat.filter(b => /CAMP/.test(b.name)).forEach(b => { const c = beachNear(b); if (!c) return; wellTrail(b, c); const R = EVEN.reach, n = { palms: 0, rocks: 0, trees: 0, bamboo: 0 }, sand = [], grass = [];
       const canes = [];
-      for (let y = c.y - R; y <= c.y + R; y++) for (let x = c.x - R; x <= c.x + R; x++) { const t = ground(x, y), k = x + y * 65536;
+      for (let y = c.y - R; y <= c.y + R; y++) for (let x = c.x - R; x <= c.x + R; x++) { const k = x + y * 65536; if (EXTRA.has(k)) continue; const t = ground(x, y);   // (the well trail is already laid: nothing is counted or planted on it)
         if (t === 'P' || t === 'Pg') n.palms++; else if (t === 'r' || t === 'rk') n.rocks++; else if (t === 't' || t === 'D') n.trees++; else if (t === 'm') { n.bamboo++; canes.push([hash(x, y, 73), x, y]); }
         else if ((t === 's' || t === 'g') && Math.max(Math.abs(x - c.x), Math.abs(y - c.y)) >= EVEN.clear && !MARK.has(k) && !onStage(x, y)) (t === 's' ? sand : grass).push([hash(x, y, 71), x, y]); }
       sand.sort((p, q) => p[0] - q[0]); grass.sort((p, q) => p[0] - q[0]);
