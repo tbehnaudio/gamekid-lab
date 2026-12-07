@@ -60,9 +60,10 @@
      don't have a situation where people are just voting for the best version of themselves every time"). Six things a tribemate can
      be seen doing, each valued 0 to 3, rolled at random for each computer player. One time in two, the thing they do most themselves
      is valued one more (Claude's number). At Tribal they vote for whoever does least of what they value. */
-  const VALUES = [['food', 'Food'], ['water', 'Water'], ['fire', 'Fire'], ['build', 'Building'], ['explore', 'Exploring'], ['company', 'Company']];
-  const rollLikes = d => { const o = {}; VALUES.forEach(v => { o[v[0]] = Math.floor(Math.random() * 4); }); if (d && Math.random() < 0.5) { const top = VALUES.map(v => v[0]).sort((a, b) => (d[b] || 0) - (d[a] || 0))[0]; o[top] = Math.min(3, o[top] + 1); } if (!VALUES.some(v => o[v[0]] > 0)) o[VALUES[Math.floor(Math.random() * VALUES.length)][0]] = 2; return o; };
-  const likesOf = p => p.likes || (p.likes = rollLikes(dialsOf(p)));
+  const VALUES = [['food', 'Food'], ['water', 'Water'], ['fire', 'Fire'], ['build', 'Building'], ['explore', 'Exploring'], ['company', 'Company'], ['rest', 'Rest']];
+  const MILD = { rest: 1 };                                       // REST COUNTS FOR LITTLE (Tom, 2026-12-07: "Rest is still fairly low on the hierarchy of what's important in the game"; "nobody really cares that much how much other people sleep. That's a little bit nosy. But ... you can appreciate it if someone's getting good rest"): rolled 0 or 1, never more
+  const rollLikes = d => { const o = {}; VALUES.forEach(v => { o[v[0]] = Math.floor(Math.random() * ((MILD[v[0]] || 3) + 1)); }); if (d && Math.random() < 0.5) { const top = VALUES.map(v => v[0]).filter(k => !MILD[k]).sort((a, b) => (d[b] || 0) - (d[a] || 0))[0]; o[top] = Math.min(3, o[top] + 1); } if (!VALUES.some(v => o[v[0]] > 0)) o[VALUES[Math.floor(Math.random() * VALUES.length)][0]] = 2; return o; };
+  const likesOf = p => { const L = p.likes || (p.likes = rollLikes(dialsOf(p))); VALUES.forEach(v => { if (L[v[0]] == null) L[v[0]] = Math.floor(Math.random() * ((MILD[v[0]] || 3) + 1)); }); return L; };
   const styled = (p, name) => { p.cpu = true; p.style = name; p.dials = Object.assign({}, STYLES[name]); p.likes = rollLikes(p.dials); return p; };
   const dialsOf = p => p.dials || STYLES[p.style] || STYLES.Provider;   // (an old season's computer players have none of their own: ordinary ones)
   const styleOf = p => { const d = dialsOf(p); let best = null, far = 1e9; Object.keys(STYLES).forEach(k => { const q = STYLES[k], gap = DIALS.reduce((a, x) => a + Math.abs((d[x[0]] || 0) - q[x[0]]), 0); if (gap < far) { far = gap; best = k; } }); return best; };
