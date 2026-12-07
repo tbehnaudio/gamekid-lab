@@ -4,9 +4,8 @@ One short line a rule. Only what stands today; replaced rules are left out. `DES
 Tom's words, and wins if the two disagree: fix this page. **Look here before asking Tom anything.**
 
 - `TODO` = decided, not built. `(C)` = the number or detail is Claude's, to be tuned.
-- Made 2026-12-07 from the log, newest first. Read in full: 5 to 7 December, and the rule entries of
-  2 to 4 December. Not yet re-read line by line: the host page's screen details, the set research, and the
-  concept sections from before 2 December (server, Discord, schedule ideas). Those are owed a second pass.
+- Made 2026-12-07 from the whole of `DESIGN.md`, newest first, in two passes. The set's research
+  (`SET_RESEARCH.md`) is facts about the show, not rules, and is not here.
 
 ## How we work
 - Nothing is decided until Tom says so. Guesses are called guesses.
@@ -17,9 +16,14 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 - Cost, points and carriers are three dials, tuned per thing for flavour. Say when a number breaks a pattern.
 - Keep numbers low. Every way of earning pays at about the same rate. A balance sweep is owed.
 - Never re-arrange the console buttons or the home-screen layout without a decision.
+- Quick deploys: Survivor-only work merges once its checks pass. Ask first for `src/` or anything shared.
+- The game must not solve the island for the player. Finding takes effort and time, never just walking into it.
+- All transitions smooth, never a snap.
 
 ## The world
-- One shared world: the show's real islands in Fiji. No isometric view.
+- The game is SURVIVE. Slogan: GATHER . BUILD . ENDURE.
+- One shared world: the show's real islands in Fiji, at the game's own scale (`set_scale.json`). No isometric view.
+- The set research is a best guess; blanks are filled with creative liberty. Plants need not be native.
 - Camps: NE Tavua, SE Tavua, Monuriki, then South Tavua, Monu. No two tribes on one camp.
 - Camps are equal within 36 tiles of the beach: 24 palms, 24 live rocks, 40+ firewood trees, 5 bamboo stands. (C)
 - Bounds hold players in. At the edge you just stop, no words. The host moves people between areas.
@@ -31,7 +35,10 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 - Starts with: backpack, empty canteen, map. No mat. Same plain figure, tribe-colour shirt and headband.
 - Hands (Zelda): A picks up what lies in front, or uses what is held. A2 puts down. B2 tap = crouch.
 - Idols, notes and advantages go straight to the backpack.
-- No slower walking while carrying.
+- No slower walking while carrying. B tap kicks, B held runs.
+- A held thing sits steady at the side. A blade is always in the right hand.
+- The player's screen stays as clear as possible. The button prompt sits off the screen.
+- Reset this game (in EDIT) clears what you carry, what you left lying, your mat and backpack.
 
 ## Backpack
 - 9 squares, one thing each. The hand is a 10th spot.
@@ -48,6 +55,7 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 ## Owned and stolen
 - Owned (only the owner holds them): canteen, map, buff, tribal torch, journal, idol, advantage, necklace.
 - Idols and advantages can be given away by their owner, not once votes are being read.
+- Items reach a player only through their backpack. The host can put any item in, whole.
 - Can be stolen: mats and pillows lying out. Nothing else.
 
 ## Tribe tools
@@ -59,10 +67,13 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 - One rule for every exit: everything they hold leaves with them, except tribe tools.
 - Voted out: Bring your torch, Snuff, It's time for you to go, walk to the boardwalk, host presses Boot. Then only the logo, for good.
 - No quit button. The host removes. A removed player's torch leaves with no snuff.
+- On leave (the host's, for real life): no head count, no food average, no vote against them. Sit out is one challenge.
 - TODO: before the jury, a last confessional in the dark. Jurors go to Ponderosa, talk only to jurors and the host, and get the jury screen.
 
 ## Food and the belly
-- Belly runs day and night. Shown as signal bars. Target: about two meals a day for an ordinary player.
+- Belly runs day and night. Shown as signal bars. Target: about two meals a day, four or five to stay high.
+- Not eating never punishes; an empty belly only earns nothing. The fuller, the more it pays; it drains fastest when full.
+- Chicken and eggs are reward only. Eating is private; the host sees everything.
 - Worth raw / cooked, and minutes in the pot: fish, snail, grub 1 / 2, 3. Egg 1.5 / 2.5, 2. Cassava 0 / 1.5, 6. Rice 0 / 1.5, 5. Chicken 0 / 3, 5. Coconut 1.
 - Coconut: six bashes on a rock, or the machete at once.
 - Palm: 2 coconuts, 1 more after an hour, then none for the season. Coconuts first, then fronds.
@@ -127,7 +138,9 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 ## Score
 - Sources: food, water, fire, camp (built things), sleep.
 - The rate matters, not the total. Three tiers in every mechanic: easy pays least, hard pays most.
-- Players see no numbers between reveals. TODO: score duration is a season setting; the reveal.
+- Players see no numbers between reveals. The score resets after each reveal.
+- TODO: score duration is a season setting; the reveal; the journal.
+- TODO camp work as a challenge the host sets on the fly (most fish, most firewood); tribe totals, hidden from other tribes.
 
 ## Sleep and sitting (TODO)
 - Log off on your mat at night, in a chair by day. Something is always earning.
@@ -158,6 +171,12 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 - TODO: jury walks in after the tribe sits. Idol prompt fired by the host after the votes, before the read. First-person voting booth.
 - TODO necklace: worn at Tribal, cannot be stolen, the host may move it until Vote starts, taken back at the next Challenge.
 
+## Idols and advantages
+- Each has a type, a name and words that say what it does, picked or typed by the host. The finder reads them.
+- Idol: played after the vote, before the read; can be played for someone else. TODO the prompt on the player's screen, fired by the host.
+- Rules switches a season can turn on: advantages, Shot in the Dark, tribe swap, journeys, auction, fire-making at four, how many reach the end.
+- Shot in the Dark (show's rule): give up your vote for a one-in-six chance of safety; first vote only.
+
 ## Events and the season
 - Begin leaves the map empty. Players see only the logo until The opening brings them in.
 - Events are a ritual's own steps. Moving is Move.
@@ -172,6 +191,14 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 
 ## Host page
 - Tools: Tribes, Items, Talk, Events, Settings. The map shows every item at every zoom.
+- The host is Zorro, with a sword. One host, never two. The Player switch is his own body in the same world.
+- Opens on the map, the filming islands in view. Chips: All, Bounds (red lines), Labels (place names, the Google Maps way).
+- Close up: a name tag a player. Far out: a tribe-colour dot.
+- No pop-up messages. The page never drags. Tight, data-heavy cards; each column scrolls on its own. One icon a thing.
+- Move: tick any mix of tribes and players, then where to, Filmed or Snap. Several trips at once. Boats go by water and never refuse.
+- A player on a trip loses control, rides their own boat, and gets control back when released.
+- Player card: body, name, then Message, Move, Item, Call. Leave and Remove are in Settings, Players.
+- Talk: tree mail by tribe, confessionals, journal. No history of calls.
 - Settings foot never scrolls. Before Begin: Begin. After: End the season, Clear board, password box, in thirds. Password HOST.
 - Players tab starts empty. Plus adds a line. A tribe is six slots.
 - Tribes start with: Usual (machete, pot, flint, rice in a sack), then Gear, Comfort, Advantages.
@@ -200,6 +227,8 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 - TODO: name mixer from Survivor names, never a real name.
 
 ## Later
-- Server and Discord sign-in. Crew logins. Journal with private notes. Avatar builder. Buffs as real items. Confessionals.
+- Discord stays in the background: text for sure, voice if seamless. Everything a player does is inside the game.
+- Production is in every chat and call. No proximity chat: a one-on-one is always a call.
+- Bugs before logins. Server and Discord sign-in. Crew logins. Journal with private notes. Avatar builder. Buffs as real items. Confessionals.
 - Art: several passes, 45-degree lines, more colours and shades. Tom's drawings are inspiration only.
 - The game works offline on one phone for the host with computer players.
