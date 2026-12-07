@@ -310,9 +310,9 @@
 
   /* ================= BIG THINGS (16x16, drawn over whatever ground they stand on) =================
      The sleeping mat, and what the production crew can place to hide something in (see the crew view). */
-  /* a bamboo cane standing in the ground from row y, h rows tall: ink round it, a lit side, a shaded side, rings at the joints */
-  const cane = (p, y, h, lit, shade, ring, joints) => { p.rect(6, y, 4, h, IN); p.rect(5, 14, 6, 1, IN); p.rect(7, y, 1, h - 1, lit); p.rect(8, y, 1, h - 1, shade); joints.forEach(j => p.rect(7, j, 2, 1, ring)); };
-  const fire = (p, x, y) => { p.rect(x, y + 1, 6, 4, RB); p.rect(x + 1, y, 4, 4, AM); p.rect(x + 2, y + 1, 2, 3, BT); p.px(x + 3, y, RB); };
+  /* a torch standing in the ground: foot, handle (two colours side by side, and the joints' colour), top. burn: the flame on the top */
+  const stick = (p, a, b, joint) => { p.rect(6, 14, 4, 1, IN); p.rect(7, 5, 1, 9, a); p.rect(8, 5, 1, 9, b); [6, 9, 12].forEach(y => p.px(7, y, joint)); p.rect(6, 2, 4, 3, IN); };
+  const burn = p => { p.rect(6, 0, 4, 3, RB); p.rect(7, 0, 2, 3, AM); p.rect(7, 2, 2, 2, BT); p.px(8, 0, RB); };
   G.ISLAND_ART = {
     /* the flint rock where it lies: black, jagged, a glint on it; nothing else on the island looks like it */
     flintrock: p => { [[7, 3, 2], [6, 4, 4], [4, 5, 7], [3, 6, 9], [3, 7, 10], [2, 8, 11], [2, 9, 12], [1, 10, 13], [2, 11, 12], [2, 12, 11], [4, 13, 8]].forEach(([x, y, w]) => p.rect(x, y, w, 1, IN));
@@ -322,14 +322,17 @@
       p.px(9, 7, PW); p.px(10, 8, LV); p.px(8, 9, LV); p.px(11, 10, PW); p.px(6, 11, LV); },                    // glints on the broken edges
     /* a torch stuck in the ground (Tom, 2026-12-04: "do the torches even need a base? Don't they just stick into the ground?") */
     /* a trail torch planted in the ground: the bamboo cane green, the frond tip cold or burning */
-    /* THE TORCHES, REDRAWN (Tom, 2026-12-07: "they don't look like bamboo at all"). Both are bamboo you can read: a pale cane with
-       a lit side, a shaded side and dark rings at the joints. THE TRIBAL TORCH is tall, dried yellow, with a bound husk head.
-       THE TRAIL TORCH is short and green, with a frond fanned out at its tip. Lit, each burns from its head. */
-    ttorch: p => { cane(p, 8, 7, MT, EM, TL, [10, 13]); p.rect(6, 1, 4, 7, IN); p.rect(4, 2, 8, 4, IN); p.rect(3, 2, 1, 2, IN); p.rect(12, 2, 1, 2, IN); p.rect(7, 2, 2, 5, EM); p.px(7, 2, MT); p.px(7, 3, MT); p.px(5, 3, EM); p.px(4, 2, EM); p.px(6, 4, EM); p.px(10, 3, EM); p.px(11, 2, EM); p.px(9, 4, EM); },
-    ttorch_l: p => { cane(p, 8, 7, MT, EM, TL, [10, 13]); p.rect(6, 5, 4, 3, IN); p.px(7, 6, EM); p.px(8, 6, EM); fire(p, 5, 0); },
-    torch: p => { cane(p, 5, 10, BT, AM, WN, [8, 11]); p.rect(5, 1, 6, 5, IN); p.rect(6, 2, 4, 3, WN); p.rect(6, 3, 4, 1, PE); p.rect(7, 1, 2, 1, IN); },
-    torch_l: p => { cane(p, 6, 9, BT, AM, WN, [8, 11]); p.rect(5, 4, 6, 3, IN); p.rect(6, 5, 4, 1, WN); fire(p, 5, 0); },
-    torch_x: p => { cane(p, 5, 10, BT, AM, WN, [8, 11]); p.rect(5, 2, 6, 4, IN); p.rect(6, 4, 4, 1, PW); p.px(8, 1, LV); p.px(9, 0, LV); p.px(7, 0, LV); },   // snuffed: the head burnt black, a thread of smoke
+    /* THE TORCHES: SLIM AGAIN (Tom, 2026-12-07, 09:00, of the drawings from before that morning's thick bamboo: "the first group of four
+       torches. look really good"; "never change the length of the handle. So the flame is always on top"). One shape for both: a
+       foot, a handle two wide and nine tall (rows 5 to 13), a top four wide (rows 2 to 4). Lit, the flame stands on the top; the
+       handle is the same drawing. THE TRIBAL TORCH is dark with brown bands (the generic one, until its player colours it: the top
+       and the handle are theirs to paint, not built yet). THE TRAIL TORCH "should match exactly the tribal torch. The only
+       difference being color": its handle is green bamboo with yellow joints (rough: an art pass will try outlines). */
+    ttorch: p => { stick(p, EM, TL, BT); p.rect(7, 3, 2, 1, EM); },
+    ttorch_l: p => { stick(p, EM, TL, BT); burn(p); },
+    torch: p => { stick(p, IN, IN, WN); p.rect(7, 3, 2, 1, AM); },
+    torch_l: p => { stick(p, IN, IN, WN); burn(p); },
+    torch_x: p => { stick(p, IN, IN, WN); p.rect(7, 3, 2, 1, PW); p.px(8, 1, LV); p.px(9, 0, LV); p.px(7, 0, LV); },   // snuffed: a cold top, a thread of smoke
     bush: bush,
     fern: p => {                                                                                                                                      // a ground fern: five fronds arching out from one middle, each lit on top, shaded and toothed underneath
       const frond = (pts, up) => pts.forEach(([x, y], i) => { const last = i === pts.length - 1; p.px(x, y, i < 2 ? EM : (up ? EM : MT));
@@ -392,11 +395,11 @@
     coconut: { name: 'COCONUT', hold: false, icon: p => { p.disc(4, 4, 3, IN); p.disc(4, 4, 2, WN); p.px(3, 3, AM); p.px(5, 3, IN); } },
     wood:    { name: 'FIREWOOD', hold: false, icon: p => { p.rect(0, 2, 8, 2, IN); p.rect(1, 2, 6, 1, AM); p.rect(0, 5, 8, 2, IN); p.rect(1, 5, 6, 1, PE); p.px(7, 2, WN); p.px(0, 5, WN); p.px(3, 4, IN); p.px(5, 4, IN); } },
     /* the trail torch (Tom, 2026-12-06 and 12-07): a green bamboo cane with a frond bound to its tip; lit, the frond burns */
-    ttorch:   { name: 'TRAIL TORCH', hold: false, icon: p => { p.rect(2, 3, 4, 5, IN); p.rect(3, 4, 1, 4, MT); p.rect(4, 4, 1, 4, EM); p.rect(3, 6, 2, 1, TL); p.rect(1, 0, 6, 4, IN); p.rect(3, 1, 2, 3, EM); p.px(3, 1, MT); p.px(2, 1, EM); p.px(5, 1, EM); } },
-    ttorch_l: { name: 'LIT TRAIL TORCH', hold: false, icon: p => { p.rect(2, 3, 4, 5, IN); p.rect(3, 4, 1, 4, MT); p.rect(4, 4, 1, 4, EM); p.rect(3, 6, 2, 1, TL); p.rect(1, 0, 6, 4, IN); p.rect(2, 1, 4, 2, RB); p.rect(3, 0, 2, 3, AM); p.px(3, 2, BT); } },
-    torch:   { name: 'TORCH', hold: false, icon: p => { p.rect(2, 2, 4, 6, IN); p.rect(3, 3, 1, 5, BT); p.rect(4, 3, 1, 5, AM); p.rect(3, 5, 2, 1, WN); p.rect(1, 0, 6, 3, IN); p.rect(2, 1, 4, 1, WN); } },   // the tribal torch: yellow bamboo, its husk head cold
-    torch_l: { name: 'LIT TORCH', hold: false, icon: p => { p.rect(2, 3, 4, 5, IN); p.rect(3, 4, 1, 4, BT); p.rect(4, 4, 1, 4, AM); p.rect(3, 6, 2, 1, WN); p.rect(1, 0, 6, 4, IN); p.rect(2, 1, 4, 2, RB); p.rect(3, 0, 2, 3, AM); p.px(3, 2, BT); } },
-    torch_x: { name: 'SNUFFED TORCH', hold: false, icon: p => { p.rect(2, 2, 4, 6, IN); p.rect(3, 3, 1, 5, BT); p.rect(4, 3, 1, 5, AM); p.rect(3, 5, 2, 1, WN); p.rect(1, 1, 6, 2, IN); p.px(3, 0, LV); p.px(5, 0, LV); } },   // snuffed: it stays at Tribal for good (the show keeps them in the background)
+    ttorch:   { name: 'TRAIL TORCH', hold: false, icon: p => { p.rect(3, 3, 1, 5, EM); p.rect(4, 3, 1, 5, TL); p.px(3, 4, BT); p.px(3, 6, BT); p.rect(2, 0, 4, 3, IN); p.rect(3, 1, 2, 1, EM); } },
+    ttorch_l: { name: 'LIT TRAIL TORCH', hold: false, icon: p => { p.rect(3, 3, 1, 5, EM); p.rect(4, 3, 1, 5, TL); p.px(3, 4, BT); p.px(3, 6, BT); p.rect(2, 2, 4, 1, IN); p.rect(2, 0, 4, 2, RB); p.rect(3, 0, 2, 2, AM); p.px(3, 1, BT); } },
+    torch:   { name: 'TORCH', hold: false, icon: p => { p.rect(3, 2, 2, 6, IN); p.px(3, 4, WN); p.px(3, 6, WN); p.rect(2, 0, 4, 3, IN); p.rect(3, 1, 2, 1, AM); } },   // the tribal torch, cold
+    torch_l: { name: 'LIT TORCH', hold: false, icon: p => { p.rect(3, 2, 2, 6, IN); p.px(3, 4, WN); p.px(3, 6, WN); p.rect(2, 2, 4, 1, IN); p.rect(2, 0, 4, 2, RB); p.rect(3, 0, 2, 2, AM); p.px(3, 1, BT); } },
+    torch_x: { name: 'SNUFFED TORCH', hold: false, icon: p => { p.rect(3, 2, 2, 6, IN); p.px(3, 4, PW); p.px(3, 6, PW); p.rect(2, 1, 4, 2, IN); p.px(3, 0, LV); p.px(5, 0, LV); } },   // snuffed: it stays at Tribal for good (the show keeps them in the background)
     /* a palm frond (Tom, 2026-12-06: one kind only): a long green leaf on its rib */
     frond:   { name: 'FROND', hold: false, icon: p => { [[0, 6], [1, 5], [2, 4], [3, 3], [4, 2], [5, 1], [6, 0]].forEach(([x, y]) => p.px(x, y, WN)); [[1, 4], [2, 3], [3, 2], [4, 1], [2, 6], [3, 5], [4, 4], [5, 3], [6, 2], [3, 6], [5, 4]].forEach(([x, y]) => p.px(x, y, EM)); p.px(1, 3, MT); p.px(3, 1, MT); p.px(4, 5, TL); p.px(6, 3, TL); p.px(7, 1, EM); } },
     bamboo:  { name: 'BAMBOO', hold: false, icon: p => { p.rect(1, 0, 2, 8, MT); p.rect(4, 0, 2, 8, MT); p.rect(1, 3, 2, 1, EM); p.rect(4, 5, 2, 1, EM); p.px(6, 1, EM); } },
