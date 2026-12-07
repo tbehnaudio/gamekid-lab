@@ -375,7 +375,12 @@
      HOW A THING IS BUILT (Claude's design: Tom set the costs, not the steps). Hold bamboo, face clear ground, press A: pick what to
      build. A SITE is marked out there and takes the bamboo you carry. A backpack holds 6 bamboo, so a table takes more than
      one trip, or more than one player: anyone can press A on a site to add theirs. When it has its bamboo, it is built. */
-  const BUILDS = { ttorch: { name: 'TRAIL TORCH', needs: { bamboo: 1, frond: 1 }, lays: 'ttorch' }, woodrack: { name: 'FIREWOOD RACK', needs: { bamboo: 2 }, holds: 16 }, table: { name: 'TABLE', needs: { bamboo: 24 }, spots: 12 }, torchstand: { name: 'TORCH STAND', needs: { bamboo: 12 }, holds: 6 } };   // the torch stand: 12 bamboo, 6 tribal torches (Tom, 2026-12-07: "I think 12 sounds good to me. And it's a nice increment of six"; "Only tribal torches")   // the table: "Two benches worth" (Tom, 2026-12-06): a bench is 12 bamboo, so 24
+  /* pts: THE POINTS LADDER (Tom, 2026-12-07, by voice). "for whatever type of furniture you get a point for that, just for having it
+     built. And even if you have more, you only get that one point for having that type at camp." "a one two three ladder feels
+     good for now": 1 for the trail torch, the rack and the chair; 2 for the bench, the torch stand and the table; 3 for the raft
+     and the shelter. Points follow cost as a guide, not a formula ("These numbers can be tweaked to tune for flavor"). The host's
+     page counts them (crew.js, THE SCORE): one of each kind standing in a tribe's camp. */
+  const BUILDS = { ttorch: { name: 'TRAIL TORCH', needs: { bamboo: 1, frond: 1 }, lays: 'ttorch', pts: 1 }, woodrack: { name: 'FIREWOOD RACK', needs: { bamboo: 2 }, holds: 16, pts: 1 }, table: { name: 'TABLE', needs: { bamboo: 24 }, spots: 12, pts: 2 }, torchstand: { name: 'TORCH STAND', needs: { bamboo: 12 }, holds: 6, pts: 2 } };   // the torch stand: 12 bamboo, 6 tribal torches (Tom, 2026-12-07: "I think 12 sounds good to me. And it's a nice increment of six"; "Only tribal torches")   // the table: "Two benches worth" (Tom, 2026-12-06): a bench is 12 bamboo, so 24
   G.SURVIVOR_BUILDS = BUILDS;
   /* PLACING A THING: THE MARKER (Tom, 2026-12-05: "we need some kind of system for placing"; "Using the d pad to move a hollow
      outline faded? A to place? Backpack to go back? Or like B to let it go?"; "The hollow outline on the ground should be like

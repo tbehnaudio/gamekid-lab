@@ -2442,7 +2442,7 @@
       if (open) playerIn(colEl, open, ti);
       else if (scoreOpen === ti) {
         colEl.appendChild(make('div', 'sfh', 'Score'));
-        CATS3.forEach(([k, ic, word]) => { const m = mine.filter(q => q.cat === k), v = m.reduce((a, q) => a + q.v, 0), r = m.reduce((a, q) => a + q.rate, 0); colEl.appendChild(make('div', 'srow' + (k === 'sleep' ? ' off' : ''), '<span>' + ic + ' ' + word + '</span><b>' + (k === 'sleep' ? '–' : nice(v)) + '</b><small>' + (k === 'sleep' ? 'not built' : '+' + r + '/h') + '</small>')); });
+        CATS3.forEach(([k, ic, word]) => { const m = mine.filter(q => q.cat === k), v = m.reduce((a, q) => a + q.v, 0), r = m.reduce((a, q) => a + q.rate, 0); colEl.appendChild(make('div', 'srow' + (k === 'sleep' ? ' off' : ''), '<span>' + ic + ' ' + word + '</span><b>' + (k === 'sleep' ? '–' : nice(v)) + '</b><small>' + (k === 'sleep' ? 'not built' : k === 'camp' ? m.length + (m.length === 1 ? ' kind' : ' kinds') : '+' + r + '/h') + '</small>')); });
         colEl.appendChild(make('div', 'sfh', 'As it comes'));
         const f = scoreFeed.filter(e => e.tribe === tr.name).slice(0, 30); if (!f.length) colEl.appendChild(make('p', 'hint', 'Nothing yet.'));
         f.forEach(e => { const ic = (CATS3.find(c => c[0] === e.cat) || [0, ''])[1], hm = new Date(e.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); colEl.appendChild(make('div', 'sf' + (e.note ? ' note' : ''), '<span class="w">' + ic + ' ' + esc(e.what) + '</span>' + (e.pts ? '<b>+' + e.pts + '</b>' : '') + '<small>' + hm + '</small>')); });
@@ -2824,9 +2824,9 @@
      its running total, then each category with its points so far and what it is earning an hour now. Under them, the feed:
      every whole point as it lands, and every change in what something earns, newest first.
      Where points come from today: FOOD is each real player's food score (from the game, his belly); FIRE is each fire's
-     score, and a fire belongs to the tribe whose camp it is in (the nearest camp, within 40 tiles). SLEEP is decided but not
-     built, so it shows as such. */
-  const FEED_KEY = 'survivor-score-feed-v1', CATS3 = [['food', '🍞', 'Food'], ['water', '💧', 'Water'], ['fire', '🔥', 'Fire'], ['sleep', '🛌', 'Sleep']];
+     score, and a fire belongs to the tribe whose camp it is in (the nearest camp, within 40 tiles). CAMP is the points ladder
+     for what stands built in the tribe's camp (2026-12-07). SLEEP is decided but not built, so it shows as such. */
+  const FEED_KEY = 'survivor-score-feed-v1', CATS3 = [['food', '🍞', 'Food'], ['water', '💧', 'Water'], ['fire', '🔥', 'Fire'], ['camp', '🛖', 'Camp'], ['sleep', '🛌', 'Sleep']];
   let scoreFeed = (() => { try { return JSON.parse(localStorage.getItem(FEED_KEY)) || []; } catch (e) { return []; } })(), scoreSeen = {}, scoreSeeded = false;
   function fireTribe(c) {                                        // the tribe whose camp this fire is in, if any
     const S = crew.season; if (!S || !S.tribes || c.map !== 'world') return null; let best = null, bd = 41;
@@ -2839,6 +2839,14 @@
       out.push({ key: 'fire:' + c.id, tribe: tr, cat: 'fire', what: (tr ? cap((SEA.CAMPS.find(q => q[0] === tr.camp) || [0, 'camp'])[1]) : 'Fire away from camp') + ' fire', v, rate: FR.pts[lvl] || 0, lvl }); });
     people.forEach(p => { if (!p.real || p.fed == null) return; out.push({ key: 'food:' + p.who, tribe: p.tribe || null, cat: 'food', what: p.who, v: p.fed || 0, rate: p.belly || 0 }); });
     people.forEach(p => { if (!p.real || p.drank == null) return; out.push({ key: 'water:' + p.who, tribe: p.tribe || null, cat: 'water', what: p.who, v: p.drank || 0, rate: ((G.SURVIVOR_THIRST || { pts: [0, .1, .2, .3] }).pts[p.thirst || 0]) || 0 }); });   // thirst pays a little, by its level (Tom, 2026-12-04)
+    /* CAMP: WHAT A TRIBE HAS BUILT (Tom, 2026-12-07: the points ladder, data.js BUILDS.pts). One of each kind standing inside the
+       tribe's own camp counts, at its rung; more of a kind adds nothing. Flat points, not a rate: they are in the total for as
+       long as the thing stands there. A trail torch counts planted, lit or not, not in somebody's hands. */
+    { const BL = G.SURVIVOR_BUILDS || {}, S = crew.season, campOf = tr => { const b = G.islandBeach && G.islandBeach(tr.camp); return b && G.survivorCampOf ? G.survivorCampOf(b.x, b.y) : null; };
+      ((S && S.tribes) || []).forEach(tr => { const camp = campOf(tr); if (!camp) return; const here = o => o.map === 'world' && G.survivorCampOf(o.x, o.y) === camp, got = {};
+        crew.things.forEach(c => { if (BL[c.kind] && BL[c.kind].pts && here(c)) got[c.kind] = 1; });
+        (crew.ground || []).forEach(g => { if ((g.item === 'ttorch' || g.item === 'ttorch_l') && here(g)) got.ttorch = 1; });
+        Object.keys(got).forEach(k => out.push({ key: 'camp:' + tr.name + ':' + k, tribe: tr, cat: 'camp', what: cap(BL[k].name.toLowerCase()), v: BL[k].pts, rate: 0 })); }); }
     if (botsMode() !== 'off') people.forEach(p => { if (!isBot(p) || !p.cast.bot || onLeave(p)) return; const B = botBelly(p.cast, now); out.push({ key: 'food:' + p.who, tribe: p.tribe || null, cat: 'food', what: p.who, v: B.fed || 0, rate: stepOfV(B.v) }); });   // the computer players eat by the same belly (Tom, 2026-12-04)
     return out;
   }
@@ -2846,6 +2854,7 @@
   function scoreTick() {                                         // note each whole point as it lands, and each change in what a thing earns
     if (!crew.season || !crew.season.begun) return; const add = [];
     scoreSources().forEach(q => { const was = scoreSeen[q.key]; scoreSeen[q.key] = { v: q.v, rate: q.rate };
+      if (!was && q.cat === 'camp') { if (scoreSeeded) add.push({ t: Date.now(), tribe: q.tribe ? q.tribe.name : '', cat: 'camp', what: q.what + ' built', pts: q.v }); return; }   // a new kind of thing stands at camp: its points, once
       if (!was) { if (scoreSeeded && q.rate) add.push({ t: Date.now(), tribe: q.tribe ? q.tribe.name : '', cat: q.cat, what: q.cat === 'fire' ? q.what + ' lit, ' + LVLWORD[q.lvl] + ': ' + q.rate + ' an hour' : q.what + ' earns ' + q.rate + ' an hour', pts: 0, note: 1 }); return; }   // new since the page opened
       const gain = Math.floor(q.v) - Math.floor(was.v); if (gain > 0) add.push({ t: Date.now(), tribe: q.tribe ? q.tribe.name : '', cat: q.cat, what: q.what, pts: gain });
       else if (q.v < was.v - 0.05) add.push({ t: Date.now(), tribe: q.tribe ? q.tribe.name : '', cat: q.cat, what: q.what + ': score set to zero', pts: 0 });
@@ -2866,7 +2875,7 @@
       const tot = mine.reduce((a, q) => a + q.v, 0), rate = mine.reduce((a, q) => a + q.rate, 0);
       col.appendChild(make('div', 'ch shead', '<div class="sname"><i style="background:' + G.PAL[tr.color] + '"></i>' + esc(tr.name) + '</div><div class="stot">' + nice(tot) + '</div><div class="srate">+' + rate + ' an hour</div>'));
       CATS3.forEach(([k, ic, word]) => { const m = mine.filter(q => q.cat === k), v = m.reduce((a, q) => a + q.v, 0), r = m.reduce((a, q) => a + q.rate, 0);
-        col.appendChild(make('div', 'srow' + (k === 'sleep' ? ' off' : ''), '<span>' + ic + ' ' + word + '</span><b>' + (k === 'sleep' ? '–' : nice(v)) + '</b><small>' + (k === 'sleep' ? 'not built' : '+' + r + '/h') + '</small>')); });
+        col.appendChild(make('div', 'srow' + (k === 'sleep' ? ' off' : ''), '<span>' + ic + ' ' + word + '</span><b>' + (k === 'sleep' ? '–' : nice(v)) + '</b><small>' + (k === 'sleep' ? 'not built' : k === 'camp' ? m.length + (m.length === 1 ? ' kind' : ' kinds') : '+' + r + '/h') + '</small>')); });
       if (!ti) { const loose = src.filter(q => !q.tribe && q.v > 0); if (loose.length) col.appendChild(make('p', 'hint', 'No tribe: ' + loose.map(q => esc(q.what) + ' ' + nice(q.v)).join(', '))); }
       col.appendChild(make('div', 'sfh', 'As it comes'));
       const f = scoreFeed.filter(e => e.tribe === tr.name).slice(0, 40);
