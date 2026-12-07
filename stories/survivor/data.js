@@ -1446,12 +1446,18 @@
      a fire, you have to go find some natural flint and then you got to find more every time you want to restart it." "It's a
      massive setback if you don't already have a flint." Where: "randomly just anywhere within the camp bounds, and then that way
      it's sometimes punishing and sometimes it's not so punishing."
-     HOW (Claude's): it lies on the ground as a thing to pick up, tagged with its camp. crew.flints counts, camp by camp, how many
+     HOW (Claude's): it lies on the ground as a thing to pick up, tagged with its camp, somewhere within reach of the camp's beach. crew.flints counts, camp by camp, how many
      that camp has had, and the count decides the spot, so every device puts the next one in the same place. The host lays the
      first at Begin (crew.js). When one is spent on a fire, the camp that has none lying gets its next: the fire's own camp first. */
+  const FLINT_REACH = 36;
   G.survivorFlintSpot = (camp, n) => {
     const b = ((G.ISLAND_SET && G.ISLAND_SET.bounds) || []).find(q => q.kind === 'camp' && q.name === camp); if (!b || !G.islandGround) return null;
-    const xs = b.line.map(p => p[0]), ys = b.line.map(p => p[1]), x0 = Math.floor(Math.min.apply(null, xs)), y0 = Math.floor(Math.min.apply(null, ys)), w = Math.ceil(Math.max.apply(null, xs)) - x0 + 1, h = Math.ceil(Math.max.apply(null, ys)) - y0 + 1;
+    let xs = b.line.map(p => p[0]), ys = b.line.map(p => p[1]), x0 = Math.floor(Math.min.apply(null, xs)), y0 = Math.floor(Math.min.apply(null, ys)), w = Math.ceil(Math.max.apply(null, xs)) - x0 + 1, h = Math.ceil(Math.max.apply(null, ys)) - y0 + 1;
+    /* WITHIN REACH (Tom, 2026-12-07, told one lay about 190 tiles from the beach because camps differ so much in size: "Do you want the
+       flint rock kept within reach?" "I do."). The same reach from the camp's own beach that its palms, rocks and bamboo are counted
+       in (FLINT_REACH, world.js's EVEN.reach), and still inside the camp's bounds: the same luck for every tribe. */
+    { const land = ((G.ISLAND_SET && G.ISLAND_SET.boat) || []).filter(q => /CAMP/.test(q.name)).map(q => G.islandBeach && G.islandBeach(q.name)).find(pt => pt && inPoly(b.line, pt.x + 0.5, pt.y + 0.5));
+      if (land) { x0 = land.x - FLINT_REACH; y0 = land.y - FLINT_REACH; w = h = FLINT_REACH * 2 + 1; } }
     let seed = 0; for (let i = 0; i < camp.length; i++) seed = (seed * 31 + camp.charCodeAt(i)) % 65521;
     for (let i = 0; i < 600; i++) { const x = x0 + Math.floor(mix(seed, n * 977 + i, 311) * w), y = y0 + Math.floor(mix(seed, n * 977 + i, 733) * h);
       if (!inPoly(b.line, x + 0.5, y + 0.5) || !'sg'.includes(G.islandGround(x, y)) || !'sgp'.includes(G.islandGround(x, y + 1))) continue;
