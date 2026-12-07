@@ -10,6 +10,7 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 ## How we work
 - Nothing is decided until Tom says so. Guesses are called guesses.
 - Check the log before asking. Flag conflicts with earlier decisions and with the show.
+- On a call: log each answer, build nothing until the call's decisions are done, then build in one go.
 - Match the show wherever possible. The host runs everything, like a dungeon master.
 - Few words on screen: buttons are the buttons. Panels say what is, never what to do.
 - Grey only ever means cannot be pressed. Controls stay still; only lists scroll. No double presses.
