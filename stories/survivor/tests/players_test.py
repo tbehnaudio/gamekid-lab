@@ -1,0 +1,55 @@
+"""The Players tab, cut and dry (Tom, 2026-12-04): a box a tribe, a short row a player, opening when tapped."""
+from playwright.sync_api import sync_playwright
+fails = []
+def ok(name, good, d=""):
+    print(("PASS  " if good else "FAIL  ") + name + ("  " + str(d)[:300] if d != "" else ""))
+    if not good: fails.append(name)
+SH = "/home/claude/shots/players_"
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", headless=True, args=["--no-sandbox"])
+    cx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True); pg = cx.new_page(); errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e)[:300]))
+    pg.goto("http://localhost:8811/survivor_crew.html"); pg.wait_for_timeout(2200); pg.evaluate("() => localStorage.clear()"); pg.reload(); pg.wait_for_timeout(2800)
+    ev = pg.evaluate
+    pg.click("#tools [data-tool=gear]"); pg.wait_for_timeout(600); ev("() => document.querySelector('#tabs [data-tab=roster]').click()"); pg.wait_for_timeout(500)
+    ev("() => { window.CREWVIEW && CREWVIEW.fillAll && CREWVIEW.fillAll(true); }"); pg.wait_for_timeout(400)   # a season starts empty now (2026-12-07): eighteen players nobody plays yet, as it used to
+    n = ev("() => [document.querySelectorAll('#tab-roster .tribebox').length, document.querySelectorAll('#tab-roster .prow').length, document.querySelectorAll('#tab-roster input').length]")
+    ok("a box a tribe and a short row a player (%d tribes, %d players)" % (n[0], n[1]), n[0] == 3 and n[1] == 18, n)
+    ok("closed, a row has no boxes to type in: only the three tribe names can be typed", n[2] == 3, n[2])
+    h = ev("() => Math.round(document.querySelector('#tab-roster .prow').getBoundingClientRect().height)"); ok("a player row is short (%d px; it was about 68)" % h, h <= 48, h)
+    words = ev("() => { const c = document.querySelector('#tab-roster').cloneNode(true); c.querySelectorAll('select, .prow, #set-bots').forEach(e => e.remove()); return c.textContent.trim().split(/\\s+/).filter(Boolean); }"); ok("few words: %d besides the players and the camp lists (%s)" % (len(words), " ".join(words)), len(words) < 16, words)
+    open1 = lambda w: (ev("(w) => document.querySelector('[data-player=\"' + w + '\"] .ptop').click()", w), pg.wait_for_timeout(300))
+    # plain defaults (Tom, 2026-12-05)
+    S = ev("() => CREWVIEW.crew.season")
+    ok("tribes are TRIBE 1, 2, 3, colours as they were", [t["name"] for t in S["tribes"]] == ["TRIBE 1", "TRIBE 2", "TRIBE 3"] and [t["color"] for t in S["tribes"]] == [9, 12, 7], S["tribes"])
+    ok("the three camps are the show's: NE Tavua, SE Tavua, Monuriki, and no two the same", [t["camp"] for t in S["tribes"]] == ["TAVUA NE CAMP", "TAVUA SE CAMP", "MONURIKI CAMP"])
+    ok("players are PLAYER 1 to PLAYER 18, six to a tribe, in order", [c["name"] for c in S["cast"]] == ["PLAYER %d" % (k + 1) for k in range(18)] and [c["tribe"] for c in S["cast"]] == [0] * 6 + [1] * 6 + [2] * 6)
+    ok("everyone is the same plain figure: maple skin, shirt in the tribe's colour", all(c["look"] == {"hair": 10, "hairStyle": "short", "skin": 10, "cloth": "tribe"} for c in S["cast"]), S["cast"][0]["look"])
+    ok("the camp names tell themselves apart", ev("() => [...document.querySelector('select.camp').options].map(o => o.textContent)") == ["NE Tavua", "SE Tavua", "Monuriki", "South Tavua", "Monu"])
+    ok("a full tribe has no +; no Shuffle, no head count", ev("() => document.querySelectorAll('[data-addplayer]').length") == 0 and not ev("() => !!document.querySelector('#shuffle')") and ev("() => document.querySelectorAll('#set-cast .step').length") == 1)
+    open1("PLAYER 4"); ok("tap a row: it opens with the names, Discord and Remove; no tribe to pick", ev("() => { const r = document.querySelector('[data-player=\"PLAYER 4\"]'); return r.classList.contains('open') && r.querySelectorAll('input').length === 3 && !r.querySelector('.tsel') && !!r.querySelector('[data-drop]'); }")); pg.screenshot(path=SH + "2_open.png")
+    open1("PLAYER 7"); ok("one row open at a time", ev("() => document.querySelectorAll('#tab-roster .prow.open').length") == 1)
+    pg.fill("[data-player=\"PLAYER 7\"] input.pname", "sammy"); pg.wait_for_timeout(200); ok("type a name: it is kept, in capitals", ev("() => CREWVIEW.crew.season.cast.some(c => c.name === 'SAMMY')"))
+    ev("() => document.querySelector('.prow.open [data-drop]').click()"); pg.wait_for_timeout(300)
+    ok("Remove takes them out: tribe 2 has five and a +", ev("() => CREWVIEW.crew.season.cast.length") == 17 and ev("() => document.querySelectorAll('[data-tribebox=\"1\"] .prow').length") == 5 and ev("() => document.querySelectorAll('[data-addplayer]').length") == 1)
+    ev("() => document.querySelector('[data-addplayer]').click()"); pg.wait_for_timeout(300)
+    ok("+ adds a player to that tribe, and the + goes when it is full", ev("() => CREWVIEW.crew.season.cast.filter(c => c.tribe === 1).length") == 6 and ev("() => document.querySelectorAll('[data-addplayer]').length") == 0 and ev("() => CREWVIEW.crew.season.cast.length") == 18)
+    ev("() => { const i = document.querySelector('[data-tribebox=\"0\"] input.tname'); i.value = 'reds'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }"); pg.wait_for_timeout(300)
+    ok("rename a tribe: the name is kept", ev("() => CREWVIEW.crew.season.tribes[0].name") == "REDS", ev("() => CREWVIEW.crew.season.tribes[0].name"))
+    ev("() => { const c = document.querySelector('[data-tribebox=\"0\"] select.camp'); c.value = 'MONURIKI CAMP'; c.dispatchEvent(new Event('change', { bubbles: true })); }"); pg.wait_for_timeout(300)
+    ok("no two tribes on one camp: give tribe 1 tribe 3's camp and they trade (Tom, 2026-12-06)", ev("() => CREWVIEW.crew.season.tribes.map(t => t.camp)") == ["MONURIKI CAMP", "TAVUA SE CAMP", "TAVUA NE CAMP"], ev("() => CREWVIEW.crew.season.tribes.map(t => t.camp)"))
+    look0 = ev("() => JSON.stringify(CREWVIEW.crew.season.cast[0].look)"); ev("() => document.querySelector('[data-player] canvas').click()"); pg.wait_for_timeout(300)
+    ok("tapping a face does not change the look (looks are the players' own, later)", ev("() => JSON.stringify(CREWVIEW.crew.season.cast[0].look)") == look0)
+    # a season running
+    ev("() => document.querySelector('#tabs [data-tab=cast]').click()"); pg.wait_for_timeout(300); ev("() => { window.CREWVIEW && CREWVIEW.fillAll && CREWVIEW.fillAll(); }"); pg.wait_for_timeout(300); ev("() => document.querySelector('#begin').click()"); pg.wait_for_timeout(1500); ev("() => { CREWVIEW.crew.season.cast.forEach(c => { delete c.unplaced; }); CREWVIEW.skipOpening(true); }"); pg.wait_for_timeout(600)
+    pg.click("#tools [data-tool=gear]"); pg.wait_for_timeout(600); ev("() => document.querySelector('#tabs [data-tab=roster]').click()"); pg.wait_for_timeout(500)
+    ev("() => { const o = document.querySelector('#tab-roster .prow.open .ptop'); if (o) o.click(); }"); pg.wait_for_timeout(300)
+    ok("a season running: no head counts, and no Leave or Remove showing until a row is opened", not ev("() => !!document.querySelector('#set-cast')") and ev("() => document.querySelectorAll('[data-remove], [data-leave]').length") == 0)
+    who = ev("() => document.querySelector('[data-tribebox=\"0\"] [data-player]').getAttribute('data-player')"); open1(who)
+    ok("opened: Leave and Remove", ev("() => document.querySelectorAll('.prow.open [data-leave], .prow.open [data-remove]').length") == 2)
+    ev("() => document.querySelector('.prow.open [data-leave]').click()"); pg.wait_for_timeout(400); ok("Leave: the row says On leave", "On leave" in ev("(w) => document.querySelector('[data-player=\"' + w + '\"] .ptop').textContent", who)); pg.screenshot(path=SH+"2_running.png")
+    n0 = ev("() => CREWVIEW.crew.season.cast.length"); ev("() => document.querySelector('.prow.open [data-remove]').click()"); pg.wait_for_timeout(250)
+    ok("Remove: one tap only asks", ev("() => CREWVIEW.crew.season.cast.length") == n0 and "Tap again" in ev("() => document.querySelector('.prow.open [data-remove]').textContent"))
+    ev("() => document.querySelector('.prow.open [data-remove]').click()"); pg.wait_for_timeout(400); ok("the second tap removes them", ev("() => CREWVIEW.crew.season.cast.length") == n0 - 1 and not ev("(w) => !!document.querySelector('[data-player=\"' + w + '\"]')", who))
+    ok("no page errors", not errs, errs)
+print("FAILS:", fails)
