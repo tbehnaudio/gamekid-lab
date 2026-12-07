@@ -2831,8 +2831,9 @@
     return n;
   }
   function begin() {
-    const S = crew.season; S.begun = true; S.begunAt = Date.now(); admin = false; crew.palms = {}; crew.rocks = {}; crew.bamboo = {}; S.cast.forEach(c => { delete c.out; delete c.gone; delete c.bot; });   // a new season: nobody is voted out   // a new season: every palm is whole again, every rock unturned
-    document.body.classList.remove('menu'); tab = 'live'; if (!S.cast.some(c => c.id === S.me)) S.me = S.cast[0].id;
+    const S = crew.season; if (!S.cast.length) return;               // nobody to begin with (the button is grey)
+    S.begun = true; S.begunAt = Date.now(); admin = false; crew.palms = {}; crew.rocks = {}; crew.bamboo = {}; S.cast.forEach(c => { delete c.out; delete c.gone; delete c.bot; });   // a new season: nobody is voted out   // a new season: every palm is whole again, every rock unturned
+    document.body.classList.remove('menu'); tab = 'live'; if (!S.cast.some(c => c.id === S.me)) S.me = (S.cast.find(c => c.cpu === false) || S.cast[0]).id;   // this device's player: the first real one, if there is one
     if (!crew.schedule && SCH) { if (!setup) setup = Object.assign({}, SCH.DEFAULTS, { start: today() }); crew.schedule = SCH.build(Object.assign(setup, SEA.forSchedule(S.rules), { players: S.cast.length })); }
     /* on a phone the panel drops out of the way: the map is the news */
     S.cast.forEach(c => { c.unplaced = true; }); hostCmd({ cmd: 'free' });   // before the people are made, so the player's own screen hears it is waiting; and let go of anything still holding it
@@ -3047,7 +3048,7 @@
     const foot = make('div', 'setfoot');
     if (S.begun) foot.appendChild(clearRow());
     else { if (!isClean()) { const r = clearRow(); r.style.marginBottom = '8px'; foot.appendChild(r); }
-      const go = make('button', 'btn', 'Begin the season'); go.type = 'button'; go.id = 'begin'; go.style.cssText = 'width:100%;min-height:52px;font-size:17px'; go.addEventListener('click', begin); foot.appendChild(go); }
+      const go = make('button', 'btn', 'Begin the season'); go.type = 'button'; go.id = 'begin'; go.style.cssText = 'width:100%;min-height:52px;font-size:17px'; go.disabled = !S.cast.length; go.addEventListener('click', begin); foot.appendChild(go); }   // grey with nobody in the cast: add players first (Players)
     el.appendChild(foot);
   }
   let schedOpen = false, startCat = 'Usual';
