@@ -148,7 +148,8 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 - Log off on your mat at night, in a chair by day. Something is always earning.
 - An hour: mat 0.25. Mat + woven pillow 0.375. Mat + real pillow 0.5. In a shelter 0.75. Shelter with tarp 1. Bare ground 0.
 - Chair by day 0.25. Sitting is only on a chair, bench or hammock, once one is built.
-- Mat: woven from 3 fronds. Woven pillow: 2 fronds. A real pillow is a reward.
+- Mat: woven from 3 fronds (BUILD, at once, onto the pack). One a player. BUILT. Woven pillow: 2 fronds. A real pillow is a reward.
+- Asleep: out of the game 30 s, on your own mat, at night, not on leave or a trip. Paid on night hours, so a late page catches up. BUILT for the mat rung.
 - Day 7 hours, night 5, in each 12-hour cycle. The host can change it, or turn it to day or night now. The night is the cap on sleep. Clock BUILT.
 - Night on screen: tinted, warm at dusk, deep blue at night, a glow round fires and lit torches, a slow fade. Belly and map stay clear.
 - Weaving a mat is on the BUILD list: 3 fronds, made at once into the pack.

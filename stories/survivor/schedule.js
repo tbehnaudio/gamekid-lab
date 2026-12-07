@@ -188,6 +188,13 @@
   }
   /* turn it to day or night now: the cycle starts again from this moment */
   function islandTurn(season, to, now) { const C = season.clock || (season.clock = {}), t = now == null ? Date.now() : now, d = (C.day != null ? C.day : ISLAND.day) * 3600000; C.start = to === 'night' ? t - d : t; return C; }
-  const api = { KINDS, DEFAULTS, kind, shape, build, rebuildFrom, sum, dayName, dateOf, time12, clock, mins, forPlayers, ISLAND, island, islandTurn };
+  /* how much of the time from a to b was night, in hours: what sleep is paid on ("the night itself is the cap") */
+  function islandNight(season, a, b) {
+    if (!(b > a)) return 0; const C = Object.assign({}, ISLAND, (season && season.clock) || {}), H = 3600000, t0 = C.start != null ? C.start : ((season && season.begunAt) || 0);
+    const dayMs = Math.max(0.25, C.day) * H, cyc = dayMs + Math.max(0.25, C.night) * H; let k = Math.floor((a - t0) / cyc), sum = 0;
+    for (; t0 + k * cyc < b; k++) { const n0 = t0 + k * cyc + dayMs, n1 = t0 + (k + 1) * cyc; sum += Math.max(0, Math.min(b, n1) - Math.max(a, n0)); }
+    return sum / H;
+  }
+  const api = { KINDS, DEFAULTS, kind, shape, build, rebuildFrom, sum, dayName, dateOf, time12, clock, mins, forPlayers, ISLAND, island, islandTurn, islandNight };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SURVIVOR_SCHEDULE = api;
 })(typeof window !== 'undefined' ? window : globalThis);
