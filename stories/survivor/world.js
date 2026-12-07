@@ -155,25 +155,36 @@
      was shrunk (set_scale.json: Tavua half size, so 20 tiles; Monu 24; Monuriki 26), toward the middle of the camp's own bounds.
      A footpath two tiles wide runs to it in an S, a couple of curves. If that line would cross water or leave the camp, the
      nearest heading that stays on the camp's land is taken. The path clears what stood on it. THE NUMBERS ARE CLAUDE'S. */
-  const WELL = { metres: 40, size: { TAVUA: 0.5, MONURIKI: 0.65, MONU: 0.6 }, sway: 3, from: 4 }, WELLS = {};
+  /* THE WELLS GO TO THE BACK OF CAMP (Tom, 2026-12-07, by voice, after walking one: "it took like not even five seconds. So let's
+     just put them all the way back with a path going to them." "make sure that it is central to the map and all the way back."
+     The paths: "pretty good. They were just a little thick" ... "Yes, a bit thinner."). This replaces the 40 metres above.
+     So for every camp: "back" is away from the water, leaning toward the middle of the camp's own bounds. The well stands where
+     the camp's bounds end that way (WELL.in tiles in from the edge). A footpath ONE tile wide runs to it from the beach in an S. Where the S would cross water or leave the camp it is drawn flatter, and then straight. THE NUMBERS ARE CLAUDE'S. */
+  const WELL = { in: 2, sway: 4, from: 4 }, WELLS = {};
   const noPath = t => wet(t) || t === '#' || t === 'H';              // (wet: further down; this runs long after it is set)
   const inside = (pts, x, y) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[i], b = pts[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
   function wellTrail(b, c) {
     const zone = ((SET && SET.bounds) || []).find(q => q.kind === 'camp' && inside(q.line, c.x + 0.5, c.y + 0.5)); if (!zone) return;
-    const key = Object.keys(WELL.size).find(k => b.name.indexOf(k + ' ') === 0), D = Math.round(WELL.metres * (WELL.size[key] || 0.5));
-    const cx = zone.line.reduce((a, p) => a + p[0], 0) / zone.line.length, cy = zone.line.reduce((a, p) => a + p[1], 0) / zone.line.length;
-    /* which way: back from the beach ("extended back"), leaning toward the middle of the camp's bounds ("as central to the camp
-       boundaries as it could be"). Back counts for more, or a camp whose ground runs along the shore would get a well on its sand. */
-    const bn = Math.hypot(b.dx, b.dy) || 1, cn = Math.hypot(cx - c.x, cy - c.y) || 1, a0 = Math.atan2(-b.dy / bn * 1.5 + (cy - c.y) / cn, -b.dx / bn * 1.5 + (cx - c.x) / cn);
-    const path = ang => { const ux = Math.cos(ang), uy = Math.sin(ang), out = [];
-      for (let i = WELL.from * 2; i <= D * 2; i++) { const d = i / 2, t = (d - WELL.from) / (D - WELL.from), w = WELL.sway * Math.sin(t * Math.PI * 2) * Math.min(1, (1 - t) * 4);   // an S; it straightens as it comes up to the well
-        const x = Math.round(c.x + ux * d - uy * w), y = Math.round(c.y + uy * d + ux * w); if (noPath(ground0(x, y)) || !inside(zone.line, x + 0.5, y + 0.5)) return null;
-        if (!out.length || out[out.length - 1][0] !== x || out[out.length - 1][1] !== y) out.push([x, y]); }
+    const bn = Math.hypot(b.dx, b.dy) || 1, ux = -b.dx / bn, uy = -b.dy / bn;                    // back: straight away from the water
+    const xs = zone.line.map(q => q[0]), ys = zone.line.map(q => q[1]), x0 = Math.floor(Math.min(...xs)), x1 = Math.ceil(Math.max(...xs)), y0 = Math.floor(Math.min(...ys)), y1 = Math.ceil(Math.max(...ys));
+    const land = (x, y) => inside(zone.line, x + 0.5, y + 0.5) && !noPath(ground0(x, y));
+    const cx = zone.line.reduce((a, q) => a + q[0], 0) / zone.line.length, cy = zone.line.reduce((a, q) => a + q[1], 0) / zone.line.length, cn = Math.hypot(cx - c.x, cy - c.y) || 1;
+    const a0 = Math.atan2(uy * 1.5 + (cy - c.y) / cn, ux * 1.5 + (cx - c.x) / cn);          // back, leaning toward the middle of the camp's bounds ("central")
+    /* how far the camp's land runs that way: the well stands WELL.in tiles short of where it ends */
+    const run = ang => { const vx = Math.cos(ang), vy = Math.sin(ang); let d = 0; while (d < 400 && inside(zone.line, c.x + vx * (d + 1) + 0.5, c.y + vy * (d + 1) + 0.5)) d++; while (d > 0 && !land(Math.round(c.x + vx * d), Math.round(c.y + vy * d))) d--; return d - WELL.in; };
+    const path = (ang, D, sway) => { const vx = Math.cos(ang), vy = Math.sin(ang), out = [];
+      for (let i = WELL.from * 2; i <= D * 2; i++) { const d = i / 2, t = (d - WELL.from) / (D - WELL.from), w = sway * Math.sin(t * Math.PI * 2) * Math.min(1, (1 - t) * 4);   // an S; it straightens as it comes up to the well
+        const x = Math.round(c.x + vx * d - vy * w), y = Math.round(c.y + vy * d + vx * w); if (!land(x, y)) return null;
+        const l = out[out.length - 1]; if (l && l[0] === x && l[1] === y) continue;
+        if (l && l[0] !== x && l[1] !== y) { const el = land(x, l[1]) ? [x, l[1]] : land(l[0], y) ? [l[0], y] : null; if (!el) return null; out.push(el); }   // a corner tile, so the path can be walked
+        out.push([x, y]); }
       return out; };
-    let got = null; for (let k = 0; k < 24 && !got; k++) { const off = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 24; got = path(a0 + off); }
-    if (!got || got.length < 4) return;
+    let got = null;
+    for (let k = 0; k < 24 && !got; k++) { const ang = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 24, D = run(ang); if (D < 12) continue;
+      for (const sw of [WELL.sway, -WELL.sway, WELL.sway / 2, -WELL.sway / 2, 0]) { got = path(ang, D, sw); if (got && got.length >= 4) break; got = null; } }
+    if (!got) return;
     const end = got[got.length - 1]; WELLS[b.name] = { x: end[0], y: end[1] };
-    got.slice(0, -1).forEach(([x, y]) => { for (const [dx, dy] of [[0, 0], [1, 0], [0, 1]]) { const X = x + dx, Y = y + dy; if (!noPath(ground0(X, Y)) && !(X === end[0] && Y === end[1])) EXTRA.set(X + Y * 65536, 'p'); } });
+    got.slice(0, -1).forEach(([x, y]) => EXTRA.set(x + y * 65536, 'p'));                                                // one tile wide
     EXTRA.set(end[0] + end[1] * 65536, ground0(end[0], end[1]) === 's' ? 's' : 'g');                                    // the well's own tile: clear ground
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) { const X = end[0] + dx, Y = end[1] + dy, k = X + Y * 65536; if (!noPath(ground0(X, Y)) && !EXTRA.has(k)) EXTRA.set(k, 'p'); }   // trodden ground round it
   }

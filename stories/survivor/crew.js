@@ -2097,7 +2097,10 @@
   let sheet = 1, pull = null;
   const sheetOn = () => getComputedStyle(grip).display !== 'none';
   /* how tall the phone's keyboard is, for lifting the sheet and the card clear of it */
-  { const vv = window.visualViewport, kb = () => document.documentElement.style.setProperty('--kb', Math.max(0, Math.round(window.innerHeight - (vv ? vv.height + vv.offsetTop : window.innerHeight))) + 'px'); if (vv) { vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); } kb(); }
+  /* THE KEYBOARD'S HEIGHT, HELD STEADY (Tom, 2026-12-07, of the Clear board password: "every time you type a key, it makes the whole screen
+     like flicker and blink"). A phone's keyboard changes height by a little as you type (its row of suggestions comes and goes), and
+     each change moved the whole sheet. Now a small change while it is up is ignored: the sheet sits above the tallest it has been. */
+  { const vv = window.visualViewport; let kbNow = 0; const kb = () => { const h = Math.max(0, Math.round(window.innerHeight - (vv ? vv.height + vv.offsetTop : window.innerHeight))); if (h < 60) kbNow = 0; else if (!kbNow || Math.abs(h - kbNow) >= 80) kbNow = h; else kbNow = Math.max(kbNow, h); document.documentElement.style.setProperty('--kb', kbNow + 'px'); }; if (vv) { vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); } kb(); }
   /* nothing highlights on a long press, no long-press menu, and two fingers only zoom the map (Tom, 2026-12-02) */
   { const typed = e => /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '');
     document.addEventListener('selectstart', e => { if (!typed(e)) e.preventDefault(); });
@@ -2781,7 +2784,7 @@
     S.tribes.forEach((tr, ti) => { const size = S.cast.filter(c => c.tribe === ti).length, b = G.islandBeach && G.islandBeach(tr.camp); if (!size || !b) return;
       /* THE WELL STANDS AT THE END OF ITS TRAIL (Tom, 2026-12-07: world.js, THE WELL TRAIL). Begin puts it there, and moves there a well an
          earlier Begin left by the beach. A camp the land gave no trail to keeps the old spot at the edge of camp. */
-      const end = G.islandWell && G.islandWell(tr.camp), near = c => c.kind === 'well' && c.fixed && c.map === 'world' && Math.max(Math.abs(c.x - b.x), Math.abs(c.y - b.y)) <= 60;
+      const end = G.islandWell && G.islandWell(tr.camp), near = c => c.kind === 'well' && c.fixed && c.map === 'world' && Math.max(Math.abs(c.x - b.x), Math.abs(c.y - b.y)) <= 110;
       if (end) { const old = crew.things.find(near); if (old) { if (old.x !== end.x || old.y !== end.y) { old.x = end.x; old.y = end.y; n++; } return; }
         crew.things.push({ id: 't' + Date.now().toString(36) + 'w' + ti, map: 'world', x: end.x, y: end.y, kind: 'well', holds: null, need: 1, found: null, fixed: true }); n++; return; }
       if (crew.things.some(c => c.kind === 'well' && c.map === 'world' && Math.max(Math.abs(c.x - b.x), Math.abs(c.y - b.y)) <= 20)) return;
@@ -2913,9 +2916,14 @@
   function resetButton(el) {
     const clean = isClean(), z = make('button', 'btn warn', clean ? 'Nothing to clear' : 'Clear board'); z.disabled = clean; z.type = 'button'; z.id = 'resetall'; z.style.cssText = 'margin-top:16px;width:100%';
     z.addEventListener('click', () => { clearAsk = !clearAsk; renderPanel(); }); el.appendChild(z);
-    if (clearAsk && !clean) { const row = make('div', 'row pwrow'), i = make('input'), g = make('button', 'btn warn small', 'Clear'); i.type = 'text'; i.id = 'hostpw'; i.placeholder = 'Password'; i.autocapitalize = 'characters'; i.autocomplete = 'off'; i.spellcheck = false; i.className = 'grow';
-      i.addEventListener('input', () => { const p = i.selectionStart; i.value = i.value.toUpperCase(); try { i.setSelectionRange(p, p); } catch (e) { /* fine */ } i.classList.remove('bad'); });
-      const go = () => { if (i.value.trim().toUpperCase() === 'HOST') { clearAsk = false; resetAll(); } else { i.classList.add('bad'); i.value = ''; i.placeholder = 'Not that. Try again'; } };
+    if (clearAsk && !clean) { const row = make('div', 'row pwrow'), i = make('input'), g = make('button', 'btn warn small', 'Clear'); i.type = 'text'; i.id = 'hostpw'; i.placeholder = 'Password'; i.autocapitalize = 'characters'; i.autocomplete = 'off'; i.setAttribute('autocorrect', 'off'); i.spellcheck = false; i.className = 'grow';
+      /* NOT JUMPY (Tom, 2026-12-07: "you can't even see where you're typing"; "every time you type a key ... flicker and blink"). The
+         capitals are drawn by the page (the box is never rewritten while you type); its letters are 16px, so a phone does not zoom in
+         on it; and once the keyboard is up the box is brought into view. */
+      i.style.cssText = 'text-transform:uppercase;font-size:16px';
+      i.addEventListener('input', () => i.classList.remove('bad'));
+      const see = () => { if (document.activeElement === i) i.scrollIntoView({ block: 'center' }); }; i.addEventListener('focus', () => { setTimeout(see, 120); setTimeout(see, 450); setTimeout(see, 900); });
+      const go = () => { if (i.value.trim().toUpperCase() === 'HOST') { clearAsk = false; i.blur(); resetAll(); } else { i.classList.add('bad'); i.value = ''; i.placeholder = 'Not that. Try again'; } };
       g.type = 'button'; g.id = 'hostpwgo'; g.addEventListener('click', go); i.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }); row.appendChild(i); row.appendChild(g); el.appendChild(row); setTimeout(() => i.focus(), 50); }
     if (!clean) el.appendChild(make('p', 'hint', 'Clears everything placed and the scores. The season and the cast stay.'));
   }
