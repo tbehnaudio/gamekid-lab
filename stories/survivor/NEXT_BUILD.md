@@ -44,14 +44,16 @@ Add a line to their list as each thing is built: the mat at night and the chair 
 ### 5. The catalogue, containers and camp (STARTED 4 Dec)
 Done 4 Dec: the four containers, rice, loose rice is lost, starting gear in crates with the sack beside, the host's Containers kind and card. A crate slot holds 6 (Claude's number; Tom: "6 is fine. We will tune later"). Also done 4 Dec: a backpack set down is look only, and shows in every player's game. Carrying a container: done 4 Dec. The build step, the firewood rack and the table: done 5 Dec. Left: (fronds and baskets, chair, bench, a container on a table, giving an idol away, canteen and journal as owned items).
 
+Done 6 Dec: crate is 4 single things; sacks and baskets food only; the map in the backpack (mini map off); half-dome rocks; fronds first piece (cut with a blade, three a palm, one a day back, the last one kills the palm; coconuts no longer kill it). Next in fronds: what they make (mats 3, small basket 2, big basket 3, shelter 24, trail torch 1 + 1 bamboo) and the trail torch on the map. See `DESIGN.md`, 6 December.
+
 Start with the checks listed in `NEXT.md` part 4. Put the catalogue in clear sections with a better item filter.
 
 **Containers.** A slot counts things, not portions. A big fish is one thing.
 
 | Container | Holds | Cost |
 |---|---|---|
-| Sack | 1 slot of 18, one kind of thing at a time | as decided |
-| Crate | 4 slots, at least one block apart from other crates | as decided |
+| Sack | 1 slot of 18, one kind of food at a time | as decided |
+| Crate | 4 slots, one thing in each, at least one block apart from other crates | as decided |
 | Small basket | 3 slots of 2, so 6 | 2 fronds |
 | Big basket | 3 slots of 3, so 9 | 3 fronds |
 

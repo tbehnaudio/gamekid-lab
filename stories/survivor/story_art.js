@@ -50,17 +50,22 @@
     leaf([[0, 3], [0, 4], [0, 5]]); leaf([[2, 6], [2, 7], [1, 8]]); leaf([[6, 0], [5, 1], [5, 2]]); leaf([[9, 0], [9, 1], [10, 2]]); leaf([[15, 3], [15, 4], [15, 5]]); leaf([[14, 6], [14, 7], [15, 8]]);
     leaf([[9, 5], [10, 6], [10, 7]]); leaf([[3, 10], [2, 11], [2, 12]]); leaf([[13, 10], [14, 11], [14, 12]]);
     p.rect(3, 15, 11, 1, IN); };
-  const palmOn = ground => p => { ground(p); p.rect(5, 15, 7, 1, PE);                                                                                                  // a coconut palm: a leaning trunk, fronds arching out and drooping, nuts under the crown
+  /* THE PALM SHOWS ITS FRONDS (Tom, 2026-12-03: "each one would be three. And every time you cut one, two go away"; 2026-12-06: one
+     frond a cluster, three a palm). The crown is three pairs: the low pair, the high pair, the wide pair. n is how many fronds are
+     left to cut: 3 is the whole crown, 2 has lost the low pair, 1 has only the wide pair. (With none it is a dead palm.) */
+  const palmArt = (p, n) => { p.rect(5, 15, 7, 1, PE);                                                                                                  // a coconut palm: a leaning trunk, fronds arching out and drooping, nuts under the crown
     [[8, 5], [8, 6], [8, 7], [9, 8], [9, 9], [9, 10], [8, 11], [8, 12], [7, 13], [7, 14]].forEach(([x, y], i) => { p.rect(x, y, 2, 1, WN); p.px(x, y, AM); if (i % 3 === 2) p.px(x + 1, y, IN); });   // trunk, with ring marks
     const frond = (pts, tip) => { pts.forEach(([x, y], i) => { p.px(x, y, i < 2 ? MT : EM); p.px(x, y + 1, i === pts.length - 1 ? TL : EM); }); p.px(tip[0], tip[1], IN); };
     frond([[7, 3], [6, 2], [5, 2], [4, 2], [3, 3], [2, 4], [1, 5], [1, 6]], [1, 8]);                 // out to the left, drooping
     frond([[9, 3], [10, 2], [11, 2], [12, 2], [13, 3], [14, 4], [15, 5], [15, 6]], [15, 8]);         // out to the right, drooping
-    frond([[7, 2], [6, 1], [5, 0], [4, 0], [3, 0]], [2, 1]);                                         // up and left
-    frond([[9, 2], [10, 1], [11, 0], [12, 0], [13, 0]], [14, 1]);                                    // up and right
-    frond([[6, 4], [5, 5], [4, 6], [4, 7], [3, 8]], [3, 10]);                                        // low on the left
-    frond([[10, 4], [11, 5], [12, 6], [12, 7], [13, 8]], [13, 10]);                                  // low on the right
-    p.rect(8, 0, 1, 3, EM); p.px(8, 0, MT); p.rect(7, 3, 3, 2, IN); p.px(8, 3, EM);                   // the top frond, and the heart of the crown
+    if (n >= 2) { frond([[7, 2], [6, 1], [5, 0], [4, 0], [3, 0]], [2, 1]);                           // up and left
+      frond([[9, 2], [10, 1], [11, 0], [12, 0], [13, 0]], [14, 1]); }                                // up and right
+    if (n >= 3) { frond([[6, 4], [5, 5], [4, 6], [4, 7], [3, 8]], [3, 10]);                          // low on the left
+      frond([[10, 4], [11, 5], [12, 6], [12, 7], [13, 8]], [13, 10]); }                              // low on the right
+    if (n >= 2) { p.rect(8, 0, 1, 3, EM); p.px(8, 0, MT); } p.rect(7, 3, 3, 2, IN); p.px(8, 3, EM);  // the top frond, and the heart of the crown
     p.rect(6, 5, 2, 2, WN); p.px(6, 5, AM); p.rect(10, 5, 2, 2, WN); p.px(10, 5, AM); p.px(9, 6, IN); };
+  const palmOn = ground => p => { ground(p); palmArt(p, 3); };
+  G.survivorPalmArt = palmArt;                                                                      // data.js draws a cut palm over its tile with this
   /* a dead palm (Tom, 2026-12-02: a palm gives its last coconut and dies): the same leaning trunk, grey, with two brown fronds hanging and no nuts */
   const deadPalmOn = ground => p => { ground(p); p.rect(5, 15, 7, 1, PE);
     [[8, 5], [8, 6], [8, 7], [9, 8], [9, 9], [9, 10], [8, 11], [8, 12], [7, 13], [7, 14]].forEach(([x, y], i) => { p.rect(x, y, 2, 1, PW); p.px(x, y, LV); if (i % 3 === 2) p.px(x + 1, y, IN); });
@@ -370,6 +375,8 @@
     torch:   { name: 'TORCH', hold: false, icon: p => { p.rect(3, 2, 2, 6, IN); p.px(4, 3, WN); p.px(4, 5, WN); p.rect(2, 0, 4, 3, IN); p.rect(3, 1, 2, 1, AM); } },   // a bamboo torch, its wick cold
     torch_l: { name: 'LIT TORCH', hold: false, icon: p => { p.rect(3, 4, 2, 4, IN); p.px(4, 5, WN); p.rect(2, 3, 4, 2, IN); p.rect(2, 1, 4, 2, RB); p.rect(3, 0, 2, 3, AM); p.px(3, 2, BT); } },
     torch_x: { name: 'SNUFFED TORCH', hold: false, icon: p => { p.rect(3, 2, 2, 6, IN); p.px(4, 4, PW); p.rect(2, 1, 4, 2, IN); p.px(3, 0, LV); p.px(5, 0, LV); } },   // snuffed: it stays at Tribal for good (the show keeps them in the background)
+    /* a palm frond (Tom, 2026-12-06: one kind only): a long green leaf on its rib */
+    frond:   { name: 'FROND', hold: false, icon: p => { [[0, 6], [1, 5], [2, 4], [3, 3], [4, 2], [5, 1], [6, 0]].forEach(([x, y]) => p.px(x, y, WN)); [[1, 4], [2, 3], [3, 2], [4, 1], [2, 6], [3, 5], [4, 4], [5, 3], [6, 2], [3, 6], [5, 4]].forEach(([x, y]) => p.px(x, y, EM)); p.px(1, 3, MT); p.px(3, 1, MT); p.px(4, 5, TL); p.px(6, 3, TL); p.px(7, 1, EM); } },
     bamboo:  { name: 'BAMBOO', hold: false, icon: p => { p.rect(1, 0, 2, 8, MT); p.rect(4, 0, 2, 8, MT); p.rect(1, 3, 2, 1, EM); p.rect(4, 5, 2, 1, EM); p.px(6, 1, EM); } },
     /* the host's catalogue (Tom, 2026-12-02): food, comfort, gear. Pictures and names only for now: they can be hidden, found and carried. */
     fish:    { name: 'FISH', hold: false, icon: p => { p.rect(0, 3, 6, 2, IN); p.rect(1, 2, 4, 4, IN); p.rect(1, 3, 4, 2, SK); p.rect(2, 4, 2, 1, CR); p.px(1, 3, IN); p.rect(6, 3, 1, 2, IN); p.px(6, 2, IN); p.px(7, 1, IN); p.px(6, 5, IN); p.px(7, 6, IN); } },

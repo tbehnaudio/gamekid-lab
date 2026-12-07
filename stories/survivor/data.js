@@ -730,10 +730,10 @@
     fish: 'FISH', snail: 'SNAIL', cassava: 'CASSAVA', chicken: 'CHICKEN', egg: 'EGG', blanket: 'BLANKET', pillow: 'PILLOW', tarp: 'TARP',
     machete: 'MACHETE', sword: 'SWORD', pot: 'POT', flint: 'FLINT', fishgear: 'FISHING SPEAR',
     fish_c: 'COOKED FISH', snail_c: 'COOKED SNAIL', cassava_c: 'COOKED CASSAVA', egg_c: 'COOKED EGG', chicken_c: 'COOKED CHICKEN', coconut_o: 'OPEN COCONUT',
-    torch: 'TORCH', torch_l: 'LIT TORCH', rice: 'RICE', rice_c: 'COOKED RICE' };
+    torch: 'TORCH', torch_l: 'LIT TORCH', rice: 'RICE', rice_c: 'COOKED RICE', frond: 'FROND' };
   /* the host's catalogue (Tom, 2026-12-02): what the backpack calls a pile of each. They are carried and counted; what they DO (eating, tools) is not built. */
   const PILE = [['canteen', 'Canteen, empty'], ['canteen_f', 'Canteen, full'], ['rice', 'Rice'], ['rice_c', 'Cooked rice'], ['coconut', 'Coconuts'], ['coconut_o', 'Open coconuts'], ['fish_c', 'Cooked fish'], ['grub_c', 'Cooked grubs'], ['snail_c', 'Cooked snails'], ['cassava_c', 'Cooked cassava'], ['egg_c', 'Cooked eggs'], ['chicken_c', 'Cooked chicken'], ['fish', 'Fish'], ['grub', 'Grubs'], ['snail', 'Snails'], ['cassava', 'Cassava'], ['chicken', 'Chicken'], ['egg', 'Eggs'], ['torch', 'Torches'], ['blanket', 'Blankets'], ['pillow', 'Pillows'], ['tarp', 'Tarps'],
-    ['machete', 'Machete'], ['sword', 'Sword'], ['pot', 'Pot'], ['flint', 'Flint'], ['fishgear', 'Fishing spear'], ['bamboo', 'Bamboo'], ['wood', 'Firewood']];
+    ['machete', 'Machete'], ['sword', 'Sword'], ['pot', 'Pot'], ['flint', 'Flint'], ['fishgear', 'Fishing spear'], ['bamboo', 'Bamboo'], ['frond', 'Fronds'], ['wood', 'Firewood']];
   function collect(x, y, walked) {
     const f = F(), l = lyingAt(G.mapId, x, y);
     if (!l || !WORD[l.item]) return null;                        // the backpack, the mat and the crew's plants are not picked up this way
@@ -1276,27 +1276,63 @@
   const PALM = { first: 2, more: 1, regrow: 60 };
   G.SURVIVOR_PALM = PALM;
   const palms = () => crew.palms || (crew.palms = {});
+  let palmDo = { k: null, what: null };
   const palmKey = (x, y) => { const at = ISLAND.where(G.mapId, x, y); return at.x + ',' + at.y; };
   const DEAD = { P: 'Px', Pg: 'Pgx' };
+  /* FRONDS, AND WHAT KILLS A PALM (Tom, 2026-12-06, by voice). "One kind of frond only, no brown." "So three fronds per bush." "Let's add
+     regrowing on living palms. One frond a day." "if you strip a palm of all its fronds, it will die. So you always have to at least
+     leave one on it to keep it alive." "A dead palm would never give coconuts." And of its coconuts: "let's just make it so that it
+     doesn't die": a palm out of coconuts lives on and keeps its fronds (it was "dead for good" after its third). Coconuts do not
+     grow back past the three ("Yes. Keep it that way"). Fronds are cut with the machete (3 December).
+     A palm in the crew's list: [coconuts taken, when, fronds cut, when the next one started growing, 1 if it is dead]. */
+  const FROND = { each: 3, regrow: 24 };                          // fronds on a whole palm; hours for one to grow back
+  G.SURVIVOR_FROND = FROND;
+  function palmNow(k, now) {                                     // the palm as it stands now, its fronds grown back as far as they have
+    const q = (palms()[k] || [0, 0]).slice(); q[2] = q[2] || 0; q[3] = q[3] || 0; q[4] = q[4] || 0;
+    if (!q[4] && q[2] > 0 && q[3]) { const ms = FROND.regrow * 3600000, n = Math.floor((now - q[3]) / ms); if (n > 0) { q[2] = Math.max(0, q[2] - n); q[3] = q[2] ? q[3] + n * ms : 0; } }
+    return q;
+  }
+  const frondsLeft = q => q[4] ? 0 : FROND.each - q[2];
+  G.survivorPalm = (x, y) => { const q = palmNow(x + ',' + y, Date.now()); return { coconuts: q[0], fronds: frondsLeft(q), dead: !!q[4] }; };   // tools and tests
   function deadIn(id) {                                          // show the dead palms of one built room
     const r = G.maps[id]; if (!r || !r.world) return; const pm = palms();
-    Object.keys(pm).forEach(k => { if (pm[k][0] < PALM.first + PALM.more) return; const c = k.split(','), x = c[0] - r.world.x0, y = c[1] - r.world.y0, row = r.t[y]; if (row && DEAD[row[x]]) row[x] = DEAD[row[x]]; });
+    Object.keys(pm).forEach(k => { if (!pm[k][4]) return; const c = k.split(','), x = c[0] - r.world.x0, y = c[1] - r.world.y0, row = r.t[y]; if (row && DEAD[row[x]]) row[x] = DEAD[row[x]]; });
   }
   ISLAND.dress = room => deadIn(room.id);                        // world.js calls this for each room it builds
   /* ---------------- what each kind of thing does when you face it and press the button ---------------- */
   const USE = {
     b: (x, y) => search(x, y, 'RUSTLE', () => say(['Just leaves. It is a vau, the beach hibiscus.', 'A lizard runs out. Nothing else.', 'Leaves, and one annoyed beetle.'][(x + y) % 3])),   // the crew may have hidden something in any bush
-    /* A PALM DIES (Tom, 2026-12-02): it gives 2 coconuts, 1 more grows back after an hour, and then the tree is dead for good.
-       "As the season goes on, players are eliminated ... fewer and fewer players fighting for fewer and fewer resources."
-       The count is kept with the crew's list, not in one player's save, so every player meets the same tree. */
-    P: (x, y) => work(x, y, 3, 'SHAKE', async () => {
-      const k = palmKey(x, y), q = palms()[k] || [0, 0], now = Date.now();
-      if (q[0] >= 2 && now - q[1] < PALM.regrow * 60000) return say('No coconuts on this palm. One more is growing. Come back later.');
-      if (!await drop('coconut', x, y)) return say('Nothing falls. Pick up what is lying round the palm first.');
-      palms()[k] = [q[0] + 1, now];
-      if (q[0] + 1 >= PALM.first + PALM.more) { G.toast('THAT WAS ITS LAST. THE PALM IS DEAD'); crewSave(); G.syncIsland(); } else crewSave();
-    }),
-    Px: () => say('A dead palm. It gave all it had.'),
+    /* A PALM (Tom, 2026-12-02): it gives 2 coconuts and 1 more after an hour. That was the end of it; since 2026-12-06 it lives on,
+       out of coconuts, and only cutting its last frond kills it (FRONDS, above). The count is kept with the crew's list, not in
+       one player's save, so every player meets the same tree. With a blade there are two things to do to it: the first time at
+       a palm it asks which, and keeps to that while you stand there. */
+    P: async (x, y) => {
+      const k = palmKey(x, y), q0 = palmNow(k, Date.now());
+      const here = k + '@' + G.player.tx + ',' + G.player.ty; let what = 'shake';
+      if (cut() && frondsLeft(q0) > 0) {                          // a blade, and fronds to cut: which? Asked once; it holds while he stands there
+        if (palmDo.k !== here) palmDo = { k: here, what: null };
+        if (!palmDo.what) palmDo.what = ['shake', 'cut', null][await G.ask(['SHAKE IT', 'CUT A FROND', 'BACK'], { ui: 'su3' })] || null;
+        what = palmDo.what; if (!what) { palmDo = { k: null, what: null }; return; }
+      } else palmDo = { k: null, what: null };
+      if (what === 'cut') {
+        if (frondsLeft(q0) === 1 && (await G.ask(['CUT IT. THE PALM DIES', 'LEAVE IT'], { ui: 'su3' })) !== 0) return;
+        return work(x, y, 1, 'CUT', async () => {
+          const now = Date.now(), q = palmNow(k, now); if (frondsLeft(q) < 1) return;
+          if (!await drop('frond', x, y)) return say('It will not fall. Pick up what is lying round the palm first.');
+          q[2]++; if (!q[3]) q[3] = now;
+          if (q[2] >= FROND.each) { q[4] = 1; palms()[k] = q; G.toast('ITS LAST FROND. THE PALM IS DEAD'); crewSave(); G.syncIsland(); }
+          else { palms()[k] = q; crewSave(); }
+        });
+      }
+      return work(x, y, 3, 'SHAKE', async () => {
+        const now = Date.now(), q = palmNow(k, now);
+        if (q[0] >= PALM.first + PALM.more) return say('No coconuts left on this palm.');
+        if (q[0] >= PALM.first && now - q[1] < PALM.regrow * 60000) return say('No coconuts on this palm. One more is growing. Come back later.');
+        if (!await drop('coconut', x, y)) return say('Nothing falls. Pick up what is lying round the palm first.');
+        q[0]++; q[1] = now; palms()[k] = q; crewSave();
+      });
+    },
+    Px: () => say('A dead palm.'),
     /* bamboo: slow by hand, quick with the machete (Tom: the slow way stays) */
     m: (x, y) => work(x, y, cut() ? 1 : 5, cut() ? 'CHOP' : 'CREAK', async () => {
       if (!await drop('bamboo', x, y)) return say('The cane will not come free. Pick up what is lying about first.');
@@ -1722,7 +1758,9 @@
   function handDo() {
     const f = F(), id = f.hand; if (!id) return null;
     { const q0 = front(), l0 = lyingAt(G.mapId, q0.x, q0.y), it = l0 ? l0.item : ''; if (it === 'table' || it === 'site' || it === 'well' || it.indexOf('woodrack') === 0 || boxKind(it)) return null; }   // furniture and containers open, whatever is in your hands: no swing, no bite
-    if (BLADE[id]) return () => { swingAt = G.tick; swingDir = G.player.dir; G.audio.sfx('move'); const q = front(); if (G.story.interactiveAt && G.story.interactiveAt(q.x, q.y)) G.controls.do('use'); };
+    /* the blade swings, and then the thing he faces is used. (Till 2026-12-06 the use never came: it was asked for from inside the
+       swing's own script, and the engine starts no script while one runs. So a machete in the hands did not chop bamboo.) */
+    if (BLADE[id]) return async () => { swingAt = G.tick; swingDir = G.player.dir; G.audio.sfx('move'); const q = front(), o = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y) && G.objectAt ? G.objectAt(q.x, q.y) : null; if (o) await o(); };
     const q = front(), lvl = eatLevel(id);
     if (id === 'coconut' && rockAhead(q)) return () => work(q.x, q.y, 6, 'CRACK', async () => { f.hand = 'coconut_o'; G.audio.sfx('win'); G.toast(HAND_HINT.coconut_o); G.autosave(); });
     if (fireAhead(q)) return async () => { stow(true); await fireUse(q.x, q.y); };          // the fire's own choices: feed it, cook
@@ -1985,6 +2023,17 @@
       const dark = G.map.t[r[2]] && G.map.t[r[2]][r[1]] === 'rk', gt = G.tiles && G.tiles[dark ? 'p' : 's'];
       if (gt) G.ctx.drawImage(gt, at.x, at.y); else G.rect(at.x, at.y, 16, 16, dark ? C.PE : C.BT);            // the bare ground, over the upright stone
       G.survivorRockArt((x, y, w, h, c) => G.rect(at.x + x, at.y + y, w, h, c), dark, true); });
+  });
+  /* A CUT PALM SHOWS IT (FRONDS, above): a living palm short of fronds is drawn over its tile with the pairs it has lost gone, so a
+     tribe can see at a glance which palms have fronds to give and which is on its last. */
+  G.overlays.unshift(function drawFronds() {
+    if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || !G.survivorPalmArt) return; const pm = palms(), now = Date.now();
+    Object.keys(pm).forEach(k => { const q0 = pm[k]; if (!q0 || q0[4] || !(q0[2] > 0)) return; const q = palmNow(k, now), left = frondsLeft(q); if (left >= FROND.each) return;
+      const c = k.split(',').map(Number), r = ISLAND.rooms({ map: 'world', x: c[0], y: c[1] }).find(m => m[0] === G.mapId); if (!r) return;
+      const at = G.at(r[1], r[2]); if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return;
+      const t = G.map.t[r[2]] && G.map.t[r[2]][r[1]], gt = G.tiles && G.tiles[t === 'Pg' ? 'g' : 's']; if (t !== 'P' && t !== 'Pg') return;
+      if (gt) G.ctx.drawImage(gt, at.x, at.y);
+      G.survivorPalmArt({ px: (x, y, col) => G.rect(at.x + x, at.y + y, 1, 1, col), rect: (x, y, w, h, col) => G.rect(at.x + x, at.y + y, w, h, col) }, left); });
   });
   G.overlays.unshift(function drawSites() {
     if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || packView || tableView) return;
