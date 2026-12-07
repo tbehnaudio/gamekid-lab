@@ -379,16 +379,16 @@
         const there = () => { if (p.job !== job) return; botFace(p, c.x, c.y); job.stage = 'work'; job.until = tick + BOTS.work;
           job.at = () => { if (crew.things.includes(c) && c.kind === 'site') { const m = Math.min(job.canes, siteWants(c)); c.need = typeof c.need === 'number' ? { bamboo: c.need } : c.need; c.got = typeof c.got === 'number' ? { bamboo: c.got } : (c.got || {}); c.got.bamboo = (c.got.bamboo || 0) + m; deedOf(p.cast, 'build', m);
               if (Object.keys(c.need).every(r => (c.got[r] || 0) >= c.need[r])) { c.kind = c.makes; delete c.makes; delete c.need; delete c.got; if (c.kind === 'woodrack') c.wood = 0; if (c.kind === 'table') c.spots = []; if (c.kind === 'torchstand') c.torches = []; } }   // built: as the game does it (data.js, siteGive)
-            quiet(); renderPanel(); botHome(p); }; };
+            quiet(); botHome(p); }; };
         if (Math.abs(p.x - c.x) + Math.abs(p.y - c.y) <= 1) return there(); if (!routeTo(p, { x: c.x, y: c.y })) return botDone(p);
         job.stage = 'carry'; p.then = there; }); });
     /* water */
     const well = dial('water') > 0 ? crew.things.filter(c => c.kind === 'well' && c.map === 'world' && nearHome(p, c, BRAIN.well)).sort((a, b) => (Math.abs(a.x - p.x) + Math.abs(a.y - p.y)) - (Math.abs(b.x - p.x) + Math.abs(b.y - p.y)))[0] : null;
     add('water', well ? Math.min(2, sinceOf(B, 'water', now, BRAIN.water) / BRAIN.water) : 0, dial('water'), () => botGo(p, { kind: 'water', limit: 21600 }, [well.x, well.y], () => { A.water = Date.now(); deedOf(p.cast, 'water'); quiet(); botHome(p); }));
     /* explore */
-    add('explore', Math.min(2, sinceOf(B, 'explore', now, BRAIN.explore) / BRAIN.explore), dial('explore'), () => { const a = Math.random() * Math.PI * 2, r = BRAIN.far[0] + Math.random() * (BRAIN.far[1] - BRAIN.far[0]);
-      const to = nearest(Math.round(p.home.x + Math.cos(a) * r), Math.round(p.home.y + Math.sin(a) * r), walkable, 6); if (!to) return;
-      return botGo(p, { kind: 'explore', limit: 14400 }, [to.x, to.y], () => { A.explore = Date.now(); deedOf(p.cast, 'explore'); quiet(); botHome(p); }); });
+    add('explore', Math.min(2, sinceOf(B, 'explore', now, BRAIN.explore) / BRAIN.explore), dial('explore'), () => { for (let i = 0; i < 8 && !p.job; i++) {   // a way out there that can be walked: the sea is on one side of every camp
+      const a = Math.random() * Math.PI * 2, r = BRAIN.far[0] + Math.random() * (BRAIN.far[1] - BRAIN.far[0]), to = nearest(Math.round(p.home.x + Math.cos(a) * r), Math.round(p.home.y + Math.sin(a) * r), walkable, 6); if (!to) continue;
+      botGo(p, { kind: 'explore', limit: 14400 }, [to.x, to.y], () => { A.explore = Date.now(); deedOf(p.cast, 'explore'); quiet(); botHome(p); }); } });
     /* company */
     const mate = dial('company') > 0 ? people.filter(q => q !== p && q.cast && q.cast.tribe === p.cast.tribe && q.seen && !q.away && q.map === 'world' && Math.abs(q.x - p.x) + Math.abs(q.y - p.y) <= 40).sort((a, b) => (Math.abs(a.x - p.x) + Math.abs(a.y - p.y)) - (Math.abs(b.x - p.x) + Math.abs(b.y - p.y)))[0] : null;
     add('company', mate ? Math.min(2, sinceOf(B, 'company', now, BRAIN.company) / BRAIN.company) : 0, dial('company'), () => botGo(p, { kind: 'company', work: BRAIN.chat }, [mate.x, mate.y], () => { A.company = Date.now(); deedOf(p.cast, 'company'); quiet(); botHome(p); }));
@@ -3207,7 +3207,7 @@
               for (let v = 0; v <= 3; v++) { const b = make('button', 'pip' + (v <= (D[k] || 0) && v > 0 ? ' on' : '') + (v === 0 ? ' zero' + ((D[k] || 0) === 0 ? ' on' : '') : ''), v === 0 ? '0' : ''); b.type = 'button'; b.setAttribute('aria-label', name + ' ' + v); b.addEventListener('click', () => { D[k] = v; c.style = SEA.styleOf(c); quiet(); renderPanel(); }); r.appendChild(b); }
               grid.appendChild(r); });
             /* WHAT IT VALUES IN THE OTHERS, the same rows (Tom, 2026-12-07: "as long as it is very clear and ... doesn't clash with what we already have"; "I like tapping it and being able to see all of them") */
-            const L = SEA.likesOf(c); grid.appendChild(make('div', 'dsep')); grid.appendChild(make('div', 'dhead', 'Values in others'));
+            const L = SEA.likesOf(c); grid.appendChild(make('div', 'dsep')); grid.appendChild(make('div', 'dvhead', 'Values in others'));
             SEA.VALUES.forEach(([k, name]) => { const r = make('div', 'dial'); r.setAttribute('data-like', k); r.appendChild(make('span', 'grow', name));
               for (let v = 0; v <= 3; v++) { const b = make('button', 'pip' + (v <= (L[k] || 0) && v > 0 ? ' on' : '') + (v === 0 ? ' zero' + ((L[k] || 0) === 0 ? ' on' : '') : ''), v === 0 ? '0' : ''); b.type = 'button'; b.setAttribute('aria-label', 'Values ' + name + ' ' + v); b.addEventListener('click', () => { L[k] = v; quiet(); renderPanel(); }); r.appendChild(b); }
               grid.appendChild(r); });
