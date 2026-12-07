@@ -17,6 +17,7 @@ Update this page at the end of every work session. Last updated 2026-12-07, even
 - Floated ideas are things to weigh, not orders. Flag conflicts with earlier decisions and with the show.
 - Mark numbers that are Claude's. Watch how numbers relate; a balance sweep is owed.
 - Reports are three parts: LIVE, NOT BUILT, NEED FROM YOU. The long version only when he says "verbalize".
+- **On a call: log, do not build.** Each answer is written into one log entry for that call, on one branch, and the reply is one word: "logged". Nothing is built while the talk is still going, so nothing has to be changed midway. When Tom says the call's decisions are done, read the list back numbered, then build it in one go. A bug or anything urgent still gets done at once.
 - A late repeat of something already handled gets one word: "logged".
 - Screenshots with reports. Mock-ups on the real screen at phone size (390 by 844). Few words on screen.
 - Say at once when something will take long, and why.
@@ -46,7 +47,6 @@ Update this page at the end of every work session. Last updated 2026-12-07, even
 
 ## Waiting on Tom
 - Try on his phone: the map at reach 8; the Clear board password box (does it still jump or hide behind the keyboard).
-- Yes or no: batch call answers into one list at the end of a call.
 - He will re-tell the tile hunt challenge in full when it is time.
 
 ## Known rough edges
