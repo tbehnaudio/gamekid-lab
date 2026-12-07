@@ -301,16 +301,17 @@
      flags are. A TRIBE TOOL NEVER STAYS WITH THEM (Tom, 2026-12-07: "the bots never hide the machete or leave it somewhere"): it is
      taken for one job and walked back to where it lay; if the job is cut short it goes to the tribe's landing, as tools do. */
   const botPack = c => { const B = c.bot || (c.bot = { v: 0, t: Date.now(), fed: 0 }); return B.pack || (B.pack = {}); };
-  function botToolsBack(p) { const pk = botPack(p.cast); if (pk.flint > 0) { pk.flint = 0; layHome(p.tribe, 'flint'); p.tools = {}; quiet(); } }
-  function flintNear(p) {                                         // the tribe's flint within reach of camp: on the ground, on a table, in a crate or a sack
-    const g = (crew.ground || []).find(q => q.map === 'world' && q.item === 'flint' && nearHome(p, q));
-    if (g) return { x: g.x, y: g.y, take: () => { const i = crew.ground.indexOf(g); if (i < 0) return false; crew.ground.splice(i, 1); return true; }, put: () => { if ((crew.ground || []).some(q => q.map === 'world' && q.x === g.x && q.y === g.y) || thingAt('world', g.x, g.y)) layHome(p.tribe, 'flint'); else crew.ground.push(g); } };
+  function botToolsBack(p) { const pk = botPack(p.cast); ['flint', 'pot'].forEach(t => { if (pk[t] > 0) { pk[t] = 0; layHome(p.tribe, t); p.tools = {}; quiet(); } }); }
+  function toolNear(p, id) {                                         // one of the tribe's tools within reach of camp: on the ground, on a table, in a crate or a sack
+    const g = (crew.ground || []).find(q => q.map === 'world' && q.item === id && nearHome(p, q));
+    if (g) return { x: g.x, y: g.y, take: () => { const i = crew.ground.indexOf(g); if (i < 0) return false; crew.ground.splice(i, 1); return true; }, put: () => { if ((crew.ground || []).some(q => q.map === 'world' && q.x === g.x && q.y === g.y) || thingAt('world', g.x, g.y)) layHome(p.tribe, id); else crew.ground.push(g); } };
     for (const c of crew.things) { if (c.map !== 'world' || !nearHome(p, c)) continue;
-      if (c.kind === 'table' && (c.spots || []).includes('flint')) return { x: c.x, y: c.y, take: () => { const i = (c.spots || []).indexOf('flint'); if (i < 0) return false; c.spots.splice(i, 1); return true; }, put: () => { if (crew.things.includes(c) && c.kind === 'table') c.spots.push('flint'); else layHome(p.tribe, 'flint'); } };
-      const sl = Array.isArray(c.slots) ? c.slots.find(q => q && q[0] === 'flint' && q[1] > 0) : null;
-      if (sl) return { x: c.x, y: c.y, take: () => { if (!(sl[1] > 0)) return false; sl[1]--; if (!sl[1]) c.slots.splice(c.slots.indexOf(sl), 1); return true; }, put: () => { if (crew.things.includes(c) && Array.isArray(c.slots)) c.slots.push(['flint', 1]); else layHome(p.tribe, 'flint'); } }; }
+      if (c.kind === 'table' && (c.spots || []).includes(id)) return { x: c.x, y: c.y, take: () => { const i = (c.spots || []).indexOf(id); if (i < 0) return false; c.spots.splice(i, 1); return true; }, put: () => { if (crew.things.includes(c) && c.kind === 'table') c.spots.push(id); else layHome(p.tribe, id); } };
+      const sl = Array.isArray(c.slots) ? c.slots.find(q => q && q[0] === id && q[1] > 0) : null;
+      if (sl) return { x: c.x, y: c.y, take: () => { if (!(sl[1] > 0)) return false; sl[1]--; if (!sl[1]) c.slots.splice(c.slots.indexOf(sl), 1); return true; }, put: () => { if (crew.things.includes(c) && Array.isArray(c.slots)) c.slots.push([id, 1]); else layHome(p.tribe, id); } }; }
     return null;
   }
+  const flintNear = p => toolNear(p, 'flint');
   function hostFlintAgain(fx, fy) {                               // an island rock was spent: another turns up in that camp (as data.js, flintAgain)
     const camps = ((G.ISLAND_SET && G.ISLAND_SET.bounds) || []).filter(q => q.kind === 'camp').map(q => q.name), F0 = crew.flints || (crew.flints = {}), lying = n => (crew.ground || []).some(g => g.item === 'flintrock' && g.flint === n);
     const want = camps.filter(n => F0[n] != null && !lying(n)); if (!want.length || !G.survivorFlintSpot) return; const here = G.survivorCampOf ? G.survivorCampOf(fx, fy) : null, camp = here && want.includes(here) ? here : want[0];
@@ -337,6 +338,35 @@
     const t = near.find(c => c.kind === 'table' && (c.spots || (c.spots = [])).length < TABLECAP()); if (t) return { x: t.x, y: t.y, put: () => { if (!crew.things.includes(t) || t.spots.length >= TABLECAP()) return false; t.spots.push(id); return true; } };
     const b = near.find(c => c.kind === 'crate' && c.slots.length < BOXCAP(c)); if (b) return { x: b.x, y: b.y, put: () => { if (!crew.things.includes(b) || b.slots.length >= BOXCAP(b)) return false; b.slots.push([id, 1]); return true; } };
     return null;
+  }
+  /* RICE, AND THE POT (Tom, 2026-12-07: "Best case scenario, they would ration it. But there can also be the other side to that where
+     they eat it, not like gorge on it, but they definitely are always using it as their coconut replacement"; and of tying which
+     they are to the Tribe-minded dial: "Tie it to the dial"). By the game's own rules (data.js, fireUse): the pot sits on a burning
+     fire; a portion of rice takes one canteen of water; alone at the fire the pot takes one thing; it cooks FOOD.rice.cook minutes,
+     faster on a hotter fire; cooked rice fills the belly to 1.5. A computer player cooks ONE portion for itself and eats it from the
+     pot. The tribe-minded (dial 2 or 3) do it only when there is nothing else to eat; the others before they would go to a palm. */
+  function riceNear(p) { for (const c of crew.things) { if (c.map !== 'world' || !nearHome(p, c) || !Array.isArray(c.slots)) continue; const sl = c.slots.find(q => q && q[0] === 'rice' && q[1] > 0); if (sl) return { x: c.x, y: c.y, left: sl[1], take: () => { if (!(sl[1] > 0)) return false; sl[1]--; if (!sl[1]) c.slots.splice(c.slots.indexOf(sl), 1); return true; } }; } return null; }
+  function cookPlan(p, now) {                                     // everything rice needs, or null: a burning fire of the tribe's with the pot free, the pot, rice, and water (in the canteen, or a well to fill it at)
+    const f = crew.things.find(c => c.kind === 'firepit' && c.map === 'world' && fireTribe(c) === p.tribe && nearHome(p, c) && c.until > now + 600000 && !c.batch && !(c.food && c.food.length) && !botClaim['pot' + c.id]); if (!f) return null;
+    const pot = f.pot ? null : toolNear(p, 'pot'); if (!f.pot && !pot) return null; const rice = riceNear(p); if (!rice) return null;
+    const W = botThirst(p.cast, now), well = W.can ? null : crew.things.filter(c => c.kind === 'well' && c.map === 'world' && nearHome(p, c, BRAIN.well)).sort((a, b) => (Math.abs(a.x - p.x) + Math.abs(a.y - p.y)) - (Math.abs(b.x - p.x) + Math.abs(b.y - p.y)))[0]; if (!W.can && !well) return null;
+    return { f, pot, rice, well };
+  }
+  function botCook(p, plan) {
+    const f = plan.f, FD = ((G && G.SURVIVOR_FOOD) || {}).rice || { cooked: 1.5, cook: 5 }, SF = G.survivorFire, pk = botPack(p.cast), job = { kind: 'cook', claim: 'pot' + f.id, limit: 90000 };
+    const eat = () => { const t = Date.now(); if (!crew.things.includes(f) || !f.batch || !(f.food || []).some(q => q.by === p.who)) return botHome(p); if (SF) SF.settle(f, t);
+      if (!(f.until > t)) { f.batch = null; return botHome(p); }                                  // the fire went out under it: the rice waits in the pot, raw, for whoever lights it
+      if (SF && !SF.done(f, t)) { job.stage = 'work'; job.until = tick + Math.max(60, Math.ceil(SF.left(f, t) / 1000 * 60) + 30); job.at = eat; return; }   // not done yet: they stand by it
+      f.food = f.food.filter(q => q.by !== p.who); if (!f.food.length) f.batch = null; botAte(p, FD.cooked); deedOf(p.cast, 'food'); quiet(); botHome(p); };
+    const atFire = () => { const t = Date.now(), W = botThirst(p.cast, t); if (!crew.things.includes(f) || !(f.until > t) || f.batch || (f.food && f.food.length) || !(pk.rice > 0) || !W.can) return botHome(p); if (SF) SF.settle(f, t);
+      if (!f.pot) { if (!(pk.pot > 0)) return botHome(p); pk.pot = 0; p.tools = {}; f.pot = { loose: true }; }   // THE POT GOES ON THE FIRE AND STAYS THERE: that is its place
+      pk.rice--; W.can = 0; f.food = [{ id: 'rice', by: p.who }]; f.batch = { need: FD.cook * 60000, done: 0, last: t }; quiet();
+      job.stage = 'work'; job.until = tick + Math.max(60, Math.ceil((SF ? SF.left(f, t) : FD.cook * 60000) / 1000 * 60) + 30); job.at = eat; };
+    const toFire = () => botLeg(p, job, [f.x, f.y], 'carry', BOTS.work / 2, atFire);
+    const toPot = () => plan.pot ? botLeg(p, job, [plan.pot.x, plan.pot.y], 'go', BOTS.work / 2, () => { if (!plan.pot.take()) return botHome(p); pk.pot = 1; p.tools = { pot: 1 }; quiet(); toFire(); }) : toFire();
+    const gotRice = () => { if (!(pk.rice > 0)) { if (!plan.rice.take()) return botHome(p); pk.rice = 1; } quiet(); toPot(); };   // (a portion still in hand from a cook that fell through is used first)
+    if (plan.well) return botGo(p, job, [plan.well.x, plan.well.y], () => { botThirst(p.cast, Date.now()).can = 1; quiet(); botLeg(p, job, [plan.rice.x, plan.rice.y], 'go', BOTS.work / 2, gotRice); });
+    return botGo(p, job, [plan.rice.x, plan.rice.y], gotRice);
   }
   function botLeg(p, job, to, stage, work, at, stuck) {           // a later leg of a job: walk to beside a tile, work there, then "at"
     const there = () => { if (p.job !== job) return; botFace(p, to[0], to[1]); job.stage = 'work'; job.until = tick + work; job.at = at; };
@@ -409,6 +439,7 @@
       if (mode === 'free') { p.job = { kind: 'eat', stage: 'work', until: tick + BOTS.work, at: () => { botFed(p); quiet(); botDone(p); } }; return; }
       const mine = EATS.find(k => pk0[k] > 0);                   // FROM THEIR OWN BACKPACK FIRST, then what the tribe has put by, then the island
       if (mine) { p.job = { kind: 'eat', stage: 'work', until: tick + BOTS.work, at: () => { if (pk0[mine] > 0) { pk0[mine]--; botAte(p, 1); } quiet(); botDone(p); } }; return; }
+      const lean = (D.tribe == null ? 1 : D.tribe) < 2, plan = cookPlan(p, now); if (lean && plan) return botCook(p, plan);   // rice as their everyday food
       const put = foodNear(p); if (put) return botGo(p, { kind: 'larder', claim: 'store' + put.id }, [put.x, put.y], () => { if (put.take()) botAte(p, 1); quiet(); botHome(p); });
       const day = dayKey(), palm = nearestOf(p, L.palms, q => palmHas(q[0], q[1], now)), rock = nearestOf(p, L.rocks, q => (crew.rocks || {})[q[0] + ',' + q[1]] !== day);
       const d = q => q ? Math.abs(q[0] - p.x) + Math.abs(q[1] - p.y) : 1e9, pick = d(palm) <= d(rock) ? palm : rock;
@@ -423,6 +454,7 @@
         botLeg(p, job, [st.x, st.y], 'carry', BOTS.work / 2, () => { if (pk0.coconut > 0 && st.put()) pk0.coconut--; quiet(); botHome(p); }); });
       if (pick) return botGo(p, { kind: 'rock', claim: rock[0] + ',' + rock[1] }, rock, () => {
         const k = rock[0] + ',' + rock[1]; (crew.rocks = crew.rocks || {})[k] = dayKey(); if (G.survivorGrubToday && G.survivorGrubToday(rock[0], rock[1])) { botFed(p); } quiet(); botHome(p); });   // a grub, or damp sand: they cannot know which
+      if (plan) return botCook(p, plan);                         // nothing to be found: now the rice (rationed)
     });
     if (!island) return out;                                     // "Eat for free": the island is left alone
     /* fire */
