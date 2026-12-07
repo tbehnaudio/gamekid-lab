@@ -149,7 +149,9 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 - An hour: mat 0.25. Mat + woven pillow 0.375. Mat + real pillow 0.5. In a shelter 0.75. Shelter with tarp 1. Bare ground 0.
 - Chair by day 0.25. Sitting is only on a chair, bench or hammock, once one is built.
 - Mat: woven from 3 fronds. Woven pillow: 2 fronds. A real pillow is a reward.
-- Day 7 hours, night 5, in each 12-hour cycle. The host can change it. The night is the cap on sleep.
+- Day 7 hours, night 5, in each 12-hour cycle. The host can change it, or turn it to day or night now. The night is the cap on sleep. Clock BUILT.
+- Night on screen: tinted, warm at dusk, deep blue at night, a glow round fires and lit torches, a slow fade. Belly and map stay clear.
+- Weaving a mat is on the BUILD list: 3 fronds, made at once into the pack.
 
 ## Weather and storms (TODO)
 - One sky for everyone. Only the host sends it. It lasts while he has it on.

@@ -1174,6 +1174,34 @@
     if (f.canteen_f > 0) return G.toast('YOUR CANTEEN IS FULL');
     return say('A well. You have no canteen.');
   }
+  /* NIGHT ON THE SCREEN (Tom, 2026-12-07: "Industry standard for switching to night time in a game like this"). The way top-down pixel
+     games do it: the island is tinted, not blacked out, so it can still be walked; warm at dusk, then a deep blue; a soft, flickering
+     glow round every fire, lit trail torch, torch in the hand and Tribal torch; the change a slow fade, never a snap. The clock is the
+     season's (schedule.js, island). Drawn over the world and under everything on top of it (the belly, the pack, the map stay as they
+     are). Colours and glow sizes are Claude's (NIGHT). */
+  const NIGHT = { col: [58, 66, 128], warm: [255, 168, 112], glow: [255, 226, 180], fire: [2, 3, 4], torch: 2.5, flick: 1.5 };   // the full-night tint (multiplied), the dusk tint, the light's colour; glow radius in tiles by fire level, for a torch; flicker in dots
+  G.SURVIVOR_NIGHT = NIGHT;
+  let nightCv = null;
+  const nightNow = () => { const SC = window.SURVIVOR_SCHEDULE, S = crew.season; return SC && S && S.begun ? SC.island(S, Date.now()) : null; };
+  G.survivorNight = nightNow;
+  function drawNight() {
+    if (G.state.scene !== 'world' || !G.cam || !G.map || !G.map.world || !G.at) return;
+    const N = nightNow(); if (!N || N.dark <= 0.005) return;
+    if (!nightCv) { nightCv = document.createElement('canvas'); nightCv.width = 160; nightCv.height = 144; }
+    const x = nightCv.getContext('2d'), k = N.dark, w = N.dusk * (1 - k * 0.6), mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+    const tint = mix(mix([255, 255, 255], NIGHT.warm, Math.min(1, w * 1.4)), NIGHT.col, k);
+    x.globalCompositeOperation = 'source-over'; x.fillStyle = 'rgb(' + tint + ')'; x.fillRect(0, 0, 160, 144);
+    x.globalCompositeOperation = 'lighten';
+    const wx = G.map.world, glow = (tx, ty, r) => { const a = G.at(tx - wx.x0, ty - wx.y0), cx = a.x + 8, cy = a.y + 8, R = r * 16 + Math.sin(G.tick / 7 + tx * 3 + ty) * NIGHT.flick; if (cx < -R || cx > 160 + R || cy < -R || cy > 144 + R) return;
+      const g = x.createRadialGradient(cx, cy, 2, cx, cy, R); g.addColorStop(0, 'rgb(' + NIGHT.glow + ')'); g.addColorStop(0.55, 'rgba(' + mix(NIGHT.glow, tint, 0.55) + ',1)'); g.addColorStop(1, 'rgba(' + tint + ',1)'); x.fillStyle = g; x.fillRect(cx - R, cy - R, R * 2, R * 2); };
+    const now = Date.now();
+    (crew.things || []).forEach(c => { if (c.kind !== 'firepit' || c.map !== 'world') return; const l = lvlAt(c, now); if (l > 0) glow(c.x, c.y, NIGHT.fire[Math.min(3, l) - 1]); });
+    ground().forEach(g => { if (g.map === 'world' && g.item === 'ttorch_l') glow(g.x, g.y, NIGHT.torch); });
+    const P = G.player; if (P && (F().hand === 'ttorch_l' || F().hand === 'torch_l')) glow(wx.x0 + P.tx, wx.y0 + P.ty, NIGHT.torch);
+    if (P && typeof ts === 'function' && ts()) { const mx = wx.x0 + P.tx, my = wx.y0 + P.ty; if (ts().near(mx, my, ts().R + 12)) for (let y = my - 9; y <= my + 9; y++) for (let xx = mx - 10; xx <= mx + 10; xx++) { const q = ts().at(xx, y); if ((q && q[1] === 't') || q === 'Qo') glow(xx, y, NIGHT.torch); } }
+    const c = G.ctx; c.save(); c.globalCompositeOperation = 'multiply'; c.drawImage(nightCv, 0, 0); c.restore();
+  }
+  window.addEventListener('load', () => { const i = G.overlays.findIndex(f => f.name === 'drawThirst'); G.overlays.splice(i < 0 ? G.overlays.length : i, 0, drawNight); });   // over the world, under the belly and the rest
   G.overlays.push(function drawThirst() {                        // small, under the belly: three cells, water in as many as the level
     if (G.state.scene !== 'world' || !G.S || G.dlg || !G.cam) return; const lvl = thirstLvl();
     G.rect(2, 14, 14, 1, C.IN); G.rect(2, 18, 14, 1, C.IN); G.rect(2, 14, 1, 5, C.IN); G.rect(15, 14, 1, 5, C.IN);
