@@ -29,7 +29,7 @@
     ['Food, ready to eat', [['coconut_o', 'Open coconut'], ['fish_c', 'Cooked fish'], ['grub_c', 'Cooked grub'], ['snail_c', 'Cooked snail'], ['cassava_c', 'Cooked cassava'], ['chicken_c', 'Cooked chicken'], ['egg_c', 'Cooked egg'], ['rice_c', 'Cooked rice']]],
     ['Comfort', [['blanket', 'Blanket'], ['pillow', 'Pillow'], ['tarp', 'Tarp']]],
     ['Gear', [['torch', 'Torch'], ['machete', 'Machete'], ['sword', 'Sword'], ['pot', 'Pot'], ['flint', 'Flint'], ['fishgear', 'Fishing spear'], ['canteen', 'Canteen']]],
-    ['Materials', [['wood', 'Firewood'], ['bamboo', 'Bamboo']]],
+    ['Materials', [['wood', 'Firewood'], ['bamboo', 'Bamboo'], ['frond', 'Frond']]],
     ['Advantages', [['idol', 'Idol'], ['advantage', 'Advantage'], ['note', 'Note']]]
   ];
   const HOLDS = [['', 'Nothing']].concat(...CATS.map(c => c[1]));
@@ -288,7 +288,7 @@
     const rocks = camp && G.survivorLiveRocks ? G.survivorLiveRocks(camp).map(q => q.split(',').map(Number)).filter(q => Math.max(Math.abs(q[0] - h.x), Math.abs(q[1] - h.y)) <= 60) : [];
     return (botNear[p.cast.tribe] = { k, palms, trees, rocks });
   }
-  const palmHas = (x, y, now) => { const PM = (G && G.SURVIVOR_PALM) || { first: 2, more: 1, regrow: 60 }, q = (crew.palms || {})[x + ',' + y] || [0, 0]; return q[0] < PM.first || (q[0] < PM.first + PM.more && now - q[1] >= PM.regrow * 60000); };
+  const palmHas = (x, y, now) => { const PM = (G && G.SURVIVOR_PALM) || { first: 2, more: 1, regrow: 60 }, q = (crew.palms || {})[x + ',' + y] || [0, 0]; return !q[4] && (q[0] < PM.first || (q[0] < PM.first + PM.more && now - q[1] >= PM.regrow * 60000)); };   // a palm stripped of its fronds is dead and gives no coconuts (Tom, 2026-12-06)
   const botSkip = {};                                             // a fire nobody could walk to: not tried again until this tick
   const botClaim = {};                                            // one of them to a palm, a rock or a fire at a time
   const nearestOf = (p, list, ok) => { let best = null, bd = 1e9; list.forEach(q => { const k = q[0] + ',' + q[1]; if (botClaim[k] || !ok(q)) return; const d = Math.abs(q[0] - p.x) + Math.abs(q[1] - p.y); if (d < bd) { bd = d; best = q; } }); return best; };
@@ -317,7 +317,7 @@
       const palm = nearestOf(p, L.palms, q => palmHas(q[0], q[1], now)), rock = nearestOf(p, L.rocks, q => (crew.rocks || {})[q[0] + ',' + q[1]] !== day);
       const d = q => q ? Math.abs(q[0] - p.x) + Math.abs(q[1] - p.y) : 1e9, pick = d(palm) <= d(rock) ? palm : rock;
       if (pick && pick === palm) return botGo(p, { kind: 'palm', claim: palm[0] + ',' + palm[1] }, palm, () => {
-        const k = palm[0] + ',' + palm[1], q = (crew.palms = crew.palms || {})[k] || [0, 0]; if (palmHas(palm[0], palm[1], Date.now())) { crew.palms[k] = [q[0] + 1, Date.now()]; botAte(p, 1); quiet(); } botHome(p); });
+        const k = palm[0] + ',' + palm[1], q = (crew.palms = crew.palms || {})[k] || [0, 0]; if (palmHas(palm[0], palm[1], Date.now())) { const q2 = q.slice(); q2[0] = q[0] + 1; q2[1] = Date.now(); crew.palms[k] = q2; botAte(p, 1); quiet(); } botHome(p); });
       if (pick) return botGo(p, { kind: 'rock', claim: rock[0] + ',' + rock[1] }, rock, () => {
         const k = rock[0] + ',' + rock[1]; (crew.rocks = crew.rocks || {})[k] = dayKey(); if (G.survivorGrubToday && G.survivorGrubToday(rock[0], rock[1])) botAte(p, 1); quiet(); botHome(p); });   // a grub, or damp sand: they cannot know which
     }
