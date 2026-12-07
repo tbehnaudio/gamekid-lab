@@ -3333,7 +3333,16 @@
          line that summed the season up: "I literally said, stop putting so many stupid descriptions everywhere"). */
       if (!S.begun) sc.appendChild(line('Days', stepper(() => setup.days, v => { setup.days = v; lay(); }, 1, 39)));
       else { const d = make('b', '', String(crew.schedule.days.length)); d.id = 'scheddays'; sc.appendChild(line('Days', d)); }
-      el.appendChild(sc);
+      /* THE ISLAND CLOCK (Tom, 2026-12-03: "let's go seven and five"; "we should be able to shorten the day and night cycle no matter
+         what"; the host turning it by hand or the clock doing it, "The scoring should just adapt"). Hours of each, and which it is now:
+         pressing the other turns it now. Its own card, under the Schedule heading: the Schedule box is Days and nothing else
+         (Tom, 2026-12-05). */
+      el.appendChild(sc); const ck = make('div', 'card'); ck.id = 'set-clock'; ck.style.marginTop = '12px';
+      const CK = S.clock || (S.clock = {}), hrs = k => CK[k] != null ? CK[k] : SCH.ISLAND[k];
+      const dh = stepper(() => hrs('day'), v => { CK.day = v; quiet(); }, 1, 12); dh.id = 'clockday'; ck.appendChild(line('Day hours', dh));
+      const nh = stepper(() => hrs('night'), v => { CK.night = v; quiet(); }, 1, 12); nh.id = 'clocknight'; ck.appendChild(line('Night hours', nh));
+      if (S.begun) { const sg = segOf([['day', '☀ Day'], ['night', '☾ Night']], () => SCH.island(S, Date.now()).night ? 'night' : 'day', v => { SCH.islandTurn(S, v, Date.now()); save(); }); sg.id = 'clocknow'; ck.appendChild(line('Now', sg)); }
+      el.appendChild(ck);
     }
     /* 3. CAMPS: what is on the ground at each camp when a season begins, and what the pretend players do */
     el.appendChild(make('h2', '', num(3) + 'Camps'));

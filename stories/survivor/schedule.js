@@ -166,6 +166,28 @@
     }));
   }
 
-  const api = { KINDS, DEFAULTS, kind, shape, build, rebuildFrom, sum, dayName, dateOf, time12, clock, mins, forPlayers };
+  /* THE ISLAND CLOCK (Tom, 2026-12-03: "One clock, day and night for everyone"; "let's go seven and five": 7 hours of day and 5 of
+     night in each 12-hour cycle; "we should be able to shorten the day and night cycle no matter what"; "it shouldn't matter if
+     whether it's manual done by the host or if the host sets it to a clock. The scoring should just adapt"). A game day is still a
+     real day: the cycles are light and dark inside it. Kept with the season (season.clock): the hours of each, and the moment a
+     day began. The host can change the hours, or turn it to day or night now, which starts the cycle again from there.
+     dark: 0 in full day, 1 in full night, smooth between (Tom: "All transitions smooth, never a snap"): the fade is ISLAND.fade minutes, at the end of each part,
+     or a tenth of the shorter part when the cycle is short (Claude's numbers). dusk: 0 to 1 through the evening fade, for its warm
+     tint. Pure: the host's page and the game read the same answer from the same season. */
+  const ISLAND = { day: 7, night: 5, fade: 30 };
+  function island(season, now) {
+    const C = Object.assign({}, ISLAND, (season && season.clock) || {}), H = 3600000, t0 = C.start != null ? C.start : ((season && season.begunAt) || 0), t = now == null ? Date.now() : now;
+    const dayMs = Math.max(0.25, C.day) * H, nightMs = Math.max(0.25, C.night) * H, cyc = dayMs + nightMs, f = Math.min(C.fade * 60000, Math.min(dayMs, nightMs) / 10);
+    const into = (((t - t0) % cyc) + cyc) % cyc, night = into >= dayMs;
+    let dark, dusk = 0;
+    if (!night) { const left = dayMs - into; dark = left < f ? 1 - left / f : 0; dusk = dark; }   // dusk: the last minutes of the day fade to dark, warm first
+    else { const left = cyc - into; dark = left < f ? left / f : 1; }                       // dawn: the last minutes of the night fade to light, so a day begins in full light
+    dark = dark * dark * (3 - 2 * dark);                         // eased
+    const next = night ? cyc - into : dayMs - into;
+    return { night, dark, dusk, day: C.day, nightHours: C.night, start: t0, next };   // next: ms until it turns
+  }
+  /* turn it to day or night now: the cycle starts again from this moment */
+  function islandTurn(season, to, now) { const C = season.clock || (season.clock = {}), t = now == null ? Date.now() : now, d = (C.day != null ? C.day : ISLAND.day) * 3600000; C.start = to === 'night' ? t - d : t; return C; }
+  const api = { KINDS, DEFAULTS, kind, shape, build, rebuildFrom, sum, dayName, dateOf, time12, clock, mins, forPlayers, ISLAND, island, islandTurn };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SURVIVOR_SCHEDULE = api;
 })(typeof window !== 'undefined' ? window : globalThis);
