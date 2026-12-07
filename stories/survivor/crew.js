@@ -28,7 +28,7 @@
     ['Food', [['coconut', 'Coconut'], ['fish', 'Fish'], ['grub', 'Grub'], ['snail', 'Snail'], ['cassava', 'Cassava'], ['chicken', 'Chicken'], ['egg', 'Egg'], ['rice', 'Rice']]],
     ['Food, ready to eat', [['coconut_o', 'Open coconut'], ['fish_c', 'Cooked fish'], ['grub_c', 'Cooked grub'], ['snail_c', 'Cooked snail'], ['cassava_c', 'Cooked cassava'], ['chicken_c', 'Cooked chicken'], ['egg_c', 'Cooked egg'], ['rice_c', 'Cooked rice']]],
     ['Comfort', [['blanket', 'Blanket'], ['pillow', 'Pillow'], ['tarp', 'Tarp']]],
-    ['Gear', [['torch', 'Torch'], ['machete', 'Machete'], ['sword', 'Sword'], ['pot', 'Pot'], ['flint', 'Flint'], ['fishgear', 'Fishing spear'], ['canteen', 'Canteen']]],
+    ['Gear', [['torch', 'Torch'], ['ttorch', 'Trail torch'], ['machete', 'Machete'], ['sword', 'Sword'], ['pot', 'Pot'], ['flint', 'Flint'], ['fishgear', 'Fishing spear'], ['canteen', 'Canteen']]],
     ['Materials', [['wood', 'Firewood'], ['bamboo', 'Bamboo'], ['frond', 'Frond']]],
     ['Advantages', [['idol', 'Idol'], ['advantage', 'Advantage'], ['note', 'Note']]]
   ];
@@ -2975,8 +2975,8 @@
            buildable like furniture and torches". Usual is Claude's list (machete, pot, flint, rice). Nothing is taken out: the
            whole catalogue is still here (All, the last tab). */
         const pick = ids => ids.map(id => HOLDS.find(q => q[0] === id)).filter(Boolean), cat = n => (CATS.find(c => c[0] === n) || [n, []])[1];
-        const SC = [['Usual', pick(['machete', 'pot', 'flint', 'rice'])], ['Gear', cat('Gear').filter(q => q[0] !== 'torch')], ['Comfort', cat('Comfort')], ['Advantages', cat('Advantages')],
-          ['Food, ready to eat', cat('Food, ready to eat')], ['Food', cat('Food')], ['Materials', cat('Materials')], ['Buildable', pick(['torch'])]];
+        const SC = [['Usual', pick(['machete', 'pot', 'flint', 'rice'])], ['Gear', cat('Gear').filter(q => q[0] !== 'ttorch')], ['Comfort', cat('Comfort')], ['Advantages', cat('Advantages')],
+          ['Food, ready to eat', cat('Food, ready to eat')], ['Food', cat('Food')], ['Materials', cat('Materials')], ['Buildable', pick(['ttorch'])]];
         const kinds = SC.map(c => [c[0], c[0]]).concat([['', 'All']]), fl = make('div', 'kindtabs'); fl.id = 'startcats';
         kinds.forEach(([v, name]) => { const t = make('button', startCat === v ? 'on' : '', esc(name)); t.type = 'button'; t.addEventListener('click', () => { startCat = v; tabsAt = fl.scrollLeft; renderPanel(); }); fl.appendChild(t); }); box.appendChild(fl);
         const at = tabsAt; requestAnimationFrame(() => { fl.scrollLeft = at; const on = fl.querySelector('.on'); if (on) { const a = on.offsetLeft, b = a + on.offsetWidth; if (a < fl.scrollLeft) fl.scrollLeft = a - 8; else if (b > fl.scrollLeft + fl.clientWidth) fl.scrollLeft = b - fl.clientWidth + 8; } });

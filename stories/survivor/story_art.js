@@ -318,6 +318,9 @@
       p.px(6, 5, CR); p.px(5, 6, CR); p.px(6, 6, PW); p.px(4, 7, CR); p.px(5, 7, PW); p.px(4, 8, PW);           // the shine, on the lit face
       p.px(9, 7, PW); p.px(10, 8, LV); p.px(8, 9, LV); p.px(11, 10, PW); p.px(6, 11, LV); },                    // glints on the broken edges
     /* a torch stuck in the ground (Tom, 2026-12-04: "do the torches even need a base? Don't they just stick into the ground?") */
+    /* a trail torch planted in the ground: the bamboo cane green, the frond tip cold or burning */
+    ttorch: p => { p.rect(6, 14, 4, 1, IN); p.rect(7, 4, 2, 10, IN); p.rect(7, 5, 1, 9, EM); p.px(7, 8, TL); p.px(7, 11, TL); p.rect(5, 1, 6, 4, IN); p.rect(6, 2, 4, 2, EM); p.px(5, 1, EM); p.px(10, 1, EM); p.px(7, 2, TL); },
+    ttorch_l: p => { p.rect(6, 14, 4, 1, IN); p.rect(7, 5, 2, 9, IN); p.rect(7, 6, 1, 8, EM); p.px(7, 9, TL); p.px(7, 12, TL); p.rect(6, 4, 4, 2, IN); p.rect(5, 1, 6, 3, RB); p.rect(6, 0, 4, 3, AM); p.rect(7, 1, 2, 2, BT); p.px(8, 0, RB); },
     torch: p => { p.rect(6, 14, 4, 1, IN); p.rect(7, 4, 2, 10, IN); p.px(7, 6, WN); p.px(7, 9, WN); p.px(7, 12, WN); p.rect(6, 2, 4, 3, IN); p.rect(7, 3, 2, 1, AM); },
     torch_l: p => { p.rect(6, 14, 4, 1, IN); p.rect(7, 5, 2, 9, IN); p.px(7, 7, WN); p.px(7, 10, WN); p.rect(6, 4, 4, 2, IN); p.rect(6, 1, 4, 3, RB); p.rect(7, 0, 2, 3, AM); p.px(7, 2, BT); },
     torch_x: p => { p.rect(6, 14, 4, 1, IN); p.rect(7, 5, 2, 9, IN); p.px(7, 8, PW); p.px(7, 11, PW); p.rect(6, 3, 4, 3, IN); p.px(7, 4, PW); p.px(8, 1, LV); p.px(9, 0, LV); p.px(7, 2, LV); },   // a snuffed torch standing in the ground: black head, a thread of smoke
@@ -380,6 +383,9 @@
     note:    { name: 'NOTE', hold: false, icon: p => { p.rect(1, 0, 6, 8, IN); p.rect(2, 1, 4, 6, BT); p.rect(3, 2, 2, 1, WN); p.rect(3, 4, 2, 1, WN); } },
     coconut: { name: 'COCONUT', hold: false, icon: p => { p.disc(4, 4, 3, IN); p.disc(4, 4, 2, WN); p.px(3, 3, AM); p.px(5, 3, IN); } },
     wood:    { name: 'FIREWOOD', hold: false, icon: p => { p.rect(0, 2, 8, 2, IN); p.rect(1, 2, 6, 1, AM); p.rect(0, 5, 8, 2, IN); p.rect(1, 5, 6, 1, PE); p.px(7, 2, WN); p.px(0, 5, WN); p.px(3, 4, IN); p.px(5, 4, IN); } },
+    /* the trail torch (Tom, 2026-12-06 and 12-07): a green bamboo cane with a frond bound to its tip; lit, the frond burns */
+    ttorch:   { name: 'TRAIL TORCH', hold: false, icon: p => { p.rect(3, 3, 2, 5, IN); p.rect(3, 3, 1, 5, EM); p.px(3, 5, TL); p.rect(2, 0, 4, 3, IN); p.rect(3, 1, 2, 1, EM); p.px(2, 0, EM); p.px(5, 0, EM); } },
+    ttorch_l: { name: 'LIT TRAIL TORCH', hold: false, icon: p => { p.rect(3, 4, 2, 4, IN); p.rect(3, 4, 1, 4, EM); p.px(3, 6, TL); p.rect(2, 3, 4, 2, IN); p.rect(2, 1, 4, 2, RB); p.rect(3, 0, 2, 3, AM); p.px(3, 2, BT); } },
     torch:   { name: 'TORCH', hold: false, icon: p => { p.rect(3, 2, 2, 6, IN); p.px(4, 3, WN); p.px(4, 5, WN); p.rect(2, 0, 4, 3, IN); p.rect(3, 1, 2, 1, AM); } },   // a bamboo torch, its wick cold
     torch_l: { name: 'LIT TORCH', hold: false, icon: p => { p.rect(3, 4, 2, 4, IN); p.px(4, 5, WN); p.rect(2, 3, 4, 2, IN); p.rect(2, 1, 4, 2, RB); p.rect(3, 0, 2, 3, AM); p.px(3, 2, BT); } },
     torch_x: { name: 'SNUFFED TORCH', hold: false, icon: p => { p.rect(3, 2, 2, 6, IN); p.px(4, 4, PW); p.rect(2, 1, 4, 2, IN); p.px(3, 0, LV); p.px(5, 0, LV); } },   // snuffed: it stays at Tribal for good (the show keeps them in the background)
