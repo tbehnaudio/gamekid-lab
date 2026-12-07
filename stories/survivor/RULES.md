@@ -110,7 +110,7 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 - Points: trail torch 1, rack 1, chair 1. Bench 2, torch stand 2, table 2. Raft 3, shelter 3.
 - One of each kind counts, standing in your own camp. Flat, not a rate. They are the camp's floor.
 - Nothing built is ever taken apart. Materials never come back. Only a storm breaks things.
-- Buildable today: trail torch, firewood rack, torch stand, table.
+- Buildable today: trail torch, firewood rack, torch stand, table, chair. Woven: sleeping mat.
 - Rack: holds 16 sticks, firewood only. Table: 12 loose things. Torch stand: 6 tribal torches, your own only.
 - TODO carrying built things: 1 person = trail torch, rack, chair, raft. 2 = bench, torch stand, table. Whole tribe = shelter. First to grab steers.
 - TODO shelter: whole tribe logged in and at camp to set and fill it.
@@ -147,7 +147,7 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 ## Sleep and sitting (TODO)
 - Log off on your mat at night, in a chair by day. Something is always earning.
 - An hour: mat 0.25. Mat + woven pillow 0.375. Mat + real pillow 0.5. In a shelter 0.75. Shelter with tarp 1. Bare ground 0.
-- Chair by day 0.25. Sitting is only on a chair, bench or hammock, once one is built.
+- Chair by day 0.25. Sitting is only on a chair, bench or hammock, once one is built. Chair BUILT: 6 bamboo on BUILD, A to sit, a step off to stand, one to a chair.
 - Mat: woven from 3 fronds (BUILD, at once, onto the pack). One a player. BUILT. Woven pillow: 2 fronds. A real pillow is a reward.
 - Asleep: out of the game 30 s, on your own mat, at night, not on leave or a trip. Paid on night hours, so a late page catches up. BUILT for the mat rung.
 - Day 7 hours, night 5, in each 12-hour cycle. The host can change it, or turn it to day or night now. The night is the cap on sleep. Clock BUILT.
