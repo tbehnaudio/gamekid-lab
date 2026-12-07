@@ -2948,7 +2948,7 @@
   function clearRow() {
     const clean = isClean(), row = make('div', 'row pwrow'), z = make('button', 'btn warn', 'Clear board'), i = make('input');
     z.type = 'button'; z.id = 'resetall'; z.disabled = true; z.style.cssText = 'flex:none;min-height:52px;padding:0 14px;white-space:nowrap';
-    i.type = 'text'; i.id = 'hostpw'; i.placeholder = clean ? 'Nothing to clear' : 'Password'; i.disabled = clean; i.autocapitalize = 'characters'; i.autocomplete = 'off'; i.setAttribute('autocorrect', 'off'); i.spellcheck = false; i.className = 'grow';
+    i.type = 'text'; i.id = 'hostpw'; i.placeholder = clean ? 'All clear' : 'Password'; i.disabled = clean; i.autocapitalize = 'characters'; i.autocomplete = 'off'; i.setAttribute('autocorrect', 'off'); i.spellcheck = false; i.className = 'grow';
     i.style.cssText = 'text-transform:uppercase;font-size:16px;min-height:52px;min-width:0';
     const right = () => i.value.trim().toUpperCase() === 'HOST';
     i.addEventListener('input', () => { z.disabled = clean || !right(); });
@@ -2964,7 +2964,7 @@
   }
   let tabsAt = 0;                                                // how far along the row of kinds was scrolled, kept across a redraw
   function renderSeason() {
-    const el = $('#tab-cast'), S = crew.season; el.innerHTML = '';
+    const el = $('#tab-cast'), S = crew.season, was = el.querySelector(':scope > .setbody'), wasAt = was ? was.scrollTop : 0; el.innerHTML = ''; el.classList.remove('footed');
     if (inRoom()) return renderTribes(el);                         // the control room's Tribes (Tom, 2026-12-03: one card as three)
     if (S.begun) {                                              // Setup, opened from the control room with the gear: adjust, or end
       const top = make('div', 'card'), r = make('div', 'row'); r.appendChild(make('span', 'grow', '<b>Season running</b>')); r.appendChild(make('span', 'tag', 'Simulated on this device')); top.appendChild(r);
@@ -3044,12 +3044,17 @@
        season: Begin (Reshuffle joins it on the left when the shuffle is built). Once begun: Clear board and its password box. If the board
        needs clearing before Begin ("if clear ever is needed, then we can add it"), its row sits above Begin. END THE SEASON is the last thing
        in the list above, since the row is taken (Claude's placing). */
-    if (S.begun) { const e = make('button', 'btn warn', ending ? 'Tap again to end the season' : 'End the season'); e.type = 'button'; e.id = 'endseason'; e.style.cssText = 'width:100%;margin-top:16px'; e.addEventListener('click', () => { if (ending) endSeason(); else { ending = true; renderPanel(); } }); el.appendChild(e); }
     const foot = make('div', 'setfoot');
-    if (S.begun) foot.appendChild(clearRow());
+    if (S.begun) {                                               // END THE SEASON shares the row (Tom, 2026-12-07: "in the same lower box as clear board and the password. Just share that space, don't change it"; "fit them both equally in there")
+      const r = clearRow(), e = make('button', 'btn warn', ending ? 'Tap again to end' : 'End the season'); e.type = 'button'; e.id = 'endseason';
+      e.addEventListener('click', () => { if (ending) endSeason(); else { ending = true; renderPanel(); } }); r.insertBefore(e, r.firstChild);
+      [...r.children].forEach(c => { c.style.flex = '1 1 0'; c.style.minWidth = '0'; c.style.boxSizing = 'border-box'; c.style.width = 'auto'; c.style.letterSpacing = '0'; c.style.padding = '0 6px'; c.style.whiteSpace = 'normal'; c.style.lineHeight = '1.1'; });
+      r.style.display = 'grid'; r.style.gridTemplateColumns = 'repeat(3, minmax(0, 1fr))'; foot.appendChild(r); }
     else { if (!isClean()) { const r = clearRow(); r.style.marginBottom = '8px'; foot.appendChild(r); }
       const go = make('button', 'btn', 'Begin the season'); go.type = 'button'; go.id = 'begin'; go.style.cssText = 'width:100%;min-height:52px;font-size:17px'; go.disabled = !S.cast.length; go.addEventListener('click', begin); foot.appendChild(go); }   // grey with nobody in the cast: add players first (Players)
-    el.appendChild(foot);
+    /* THE FOOT NEVER MOVES (Tom, 2026-12-07: "make it so that that little bottom piece doesn't scroll up. Because I can scroll and it
+       scrolls up"): the list above scrolls in its own box, and the foot sits outside that box. */
+    const body = make('div', 'setbody'); while (el.firstChild) body.appendChild(el.firstChild); el.appendChild(body); el.appendChild(foot); el.classList.add('footed'); body.scrollTop = wasAt;
   }
   let schedOpen = false, startCat = 'Usual';
   /* THE PLAYERS TAB of Settings (Tom, 2026-12-02: "the players should be in a player tab"): the cast and the tribes. Once a
