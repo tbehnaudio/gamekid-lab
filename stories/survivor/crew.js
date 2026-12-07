@@ -2779,6 +2779,11 @@
   function campWells() {
     const S = crew.season; let n = 0;
     S.tribes.forEach((tr, ti) => { const size = S.cast.filter(c => c.tribe === ti).length, b = G.islandBeach && G.islandBeach(tr.camp); if (!size || !b) return;
+      /* THE WELL STANDS AT THE END OF ITS TRAIL (Tom, 2026-12-07: world.js, THE WELL TRAIL). Begin puts it there, and moves there a well an
+         earlier Begin left by the beach. A camp the land gave no trail to keeps the old spot at the edge of camp. */
+      const end = G.islandWell && G.islandWell(tr.camp), near = c => c.kind === 'well' && c.fixed && c.map === 'world' && Math.max(Math.abs(c.x - b.x), Math.abs(c.y - b.y)) <= 60;
+      if (end) { const old = crew.things.find(near); if (old) { if (old.x !== end.x || old.y !== end.y) { old.x = end.x; old.y = end.y; n++; } return; }
+        crew.things.push({ id: 't' + Date.now().toString(36) + 'w' + ti, map: 'world', x: end.x, y: end.y, kind: 'well', holds: null, need: 1, found: null, fixed: true }); n++; return; }
       if (crew.things.some(c => c.kind === 'well' && c.map === 'world' && Math.max(Math.abs(c.x - b.x), Math.abs(c.y - b.y)) <= 20)) return;
       const spots = campSpots(tr.camp, size + 16).slice(size + 8).filter(at => !thingAt('world', at.x, at.y)), at = spots[spots.length - 1]; if (!at) return;
       crew.things.push({ id: 't' + Date.now().toString(36) + 'w' + ti, map: 'world', x: at.x, y: at.y, kind: 'well', holds: null, need: 1, found: null, fixed: true }); n++; });
