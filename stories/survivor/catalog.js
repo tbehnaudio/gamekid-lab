@@ -76,18 +76,30 @@
   const CATEGORIES = ['Food', 'Food, ready to eat', 'Comfort', 'Gear', 'Materials', 'Advantages'];   // the host's catalogue, in this order
 
   /* ---------------------------------------------------------------- CONTAINERS ------------------------------------------------------------
-     cap: [slots, how many of one thing a slot holds]. one: only one kind in it. food: food only. */
-  const BOXES = {sack: {name: 'SACK', cap: [1, 18], one: true, food: true}, crate: {name: 'CRATE', cap: [4, 1]}, basket_s: {name: 'SMALL BASKET', cap: [3, 2], food: true}, basket_l: {name: 'BIG BASKET', cap: [3, 3], food: true}};
+     cap: [slots, how many of one thing a slot holds]. one: only one kind in it. food: food only. host: its name in the host's lists. */
+  const BOXES = {sack: {name: 'SACK', host: 'Sack', cap: [1, 18], one: true, food: true}, crate: {name: 'CRATE', host: 'Crate', cap: [4, 1]}, basket_s: {name: 'SMALL BASKET', host: 'Small basket', cap: [3, 2], food: true}, basket_l: {name: 'BIG BASKET', host: 'Big basket', cap: [3, 3], food: true}};
 
   /* ---------------------------------------------------------------- BUILDS AND CRAFTS -----------------------------------------------------
      needs: what it costs. pts: the points a tribe has for having one (one of each kind counts). holds, spots: what it carries.
-     lays: the thing it becomes when built (a trail torch is carried and planted). A craft is made at once, into the pack. */
-  const BUILDS = {ttorch: {name: 'TRAIL TORCH', needs: {bamboo: 1, frond: 1}, lays: 'ttorch', pts: 1}, woodrack: {name: 'FIREWOOD RACK', needs: {bamboo: 2}, holds: 16, pts: 1}, table: {name: 'TABLE', needs: {bamboo: 24}, spots: 12, pts: 2}, torchstand: {name: 'TORCH STAND', needs: {bamboo: 12}, holds: 6, pts: 2}, chair: {name: 'CHAIR', needs: {bamboo: 6}, pts: 1}};
+     lays: the thing it becomes when built (a trail torch is carried and planted). A craft is made at once, into the pack.
+     host: its name in the host's lists (one without is not placed by the host). */
+  const BUILDS = {ttorch: {name: 'TRAIL TORCH', needs: {bamboo: 1, frond: 1}, lays: 'ttorch', pts: 1}, woodrack: {name: 'FIREWOOD RACK', host: 'Firewood rack', needs: {bamboo: 2}, holds: 16, pts: 1}, table: {name: 'TABLE', host: 'Table', needs: {bamboo: 24}, spots: 12, pts: 2}, torchstand: {name: 'TORCH STAND', host: 'Torch stand', needs: {bamboo: 12}, holds: 6, pts: 2}, chair: {name: 'CHAIR', host: 'Chair', needs: {bamboo: 6}, pts: 1}};
   const CRAFTS = {mat: {name: 'SLEEPING MAT', needs: {leaf: 3}}};
+
+  /* ---------------------------------------------------------------- FIXTURES --------------------------------------------------------------
+     What the host places that is never carried. hides: something can be hidden in it, and this is the word for searching it.
+     camp: a camp has one. built: it sits with the builds in the host's lists. well: it is a well. */
+  const FIXTURES = {
+    bush: { host: 'Bush', hides: 'RUSTLE' }, fern: { host: 'Fern', hides: 'RUSTLE' }, rock: { host: 'Rock', hides: 'HEAVE' }, log: { host: 'Log', hides: 'ROLL' }, mound: { host: 'Sand mound', hides: 'DIG' },
+    firepit: { host: 'Fire pit', camp: true },
+    site: { host: 'Building site', built: true }, well: { host: 'Well', built: true, well: true }
+  };
 
   /* ---------------------------------------------------------------- WHAT THE ISLAND GIVES -------------------------------------------------
      camp: how many a camp has and the band they stand in, tiles from its beach (the same at every camp: camps start equal).
-     gives: what comes off one, how many it holds, and how it comes back. */
+     atLeast: the camp has this many or more (the rest have exactly n).
+     gives: what comes off one, how many it holds, and how it comes back (regrowHours: one comes back every so many hours;
+     allBackHours: all of them are back after so many). */
   const RESOURCES = {
     palm:   { name: 'Coconut palm', tile: ['P', 'Pg'], camp: { n: 24, band: [0, 25] },
               gives: { coconut: { first: 2, more: 1, moreAfterMin: 60 },                // 2 at once, 1 more an hour later, then none for the season
@@ -97,18 +109,90 @@
     bamboo: { name: 'Bamboo stand', tile: ['m'], camp: { n: 5, band: [20, 50], apart: 8 },
               gives: { bamboo: { each: 6, regrowHours: 2 } } },
     rock:   { name: 'Live rock', tile: ['r', 'rk'], camp: { n: 24, band: [10, 40] },
-              gives: { grub: { aDay: 6 } } }                                             // of a camp's live rocks, this many hide a grub each day
+              gives: { grub: { aDay: 6 } } },                                            // of a camp's live rocks, this many hide a grub each day
+    tree:   { name: 'Firewood tree', tile: ['t'], camp: { n: 40, band: [0, 36], atLeast: true },
+              gives: { wood: { each: 2, allBackHours: 8 } } }                             // sticks picked up under it; they have fallen again 8 hours after the first
   };
   const SPAWN_MAX = 60;                                             // nothing a camp's ground gives stands farther from its beach than this
+  const SPAWN_CLEAR = 9;                                            // nothing is planted nearer a camp's beach than this
 
   /* ---------------------------------------------------------------- THE BODY, THE FIRE, THE PACK ------------------------------------------ */
   const TUNE = {
     belly:  {hours: 12, steep: 2.5},                             // hours from full to empty; how many times faster it drains when full than when nearly empty
     thirst: {hours: 6, pts: [0, 0.1, 0.2, 0.3]},                  // hours from full to empty; the points each level pays
-    fire:   {hours: 8, stick: 1, pot: 3, carry: 6, perTree: 2, regrow: 8, near: 3, pts: [0, 1, 2, 3], cook: [0, 1, 1.5, 2]},   // hours a full fire burns; what a stick adds; ...; the points and the cooking speed of each level
+    fire:   {hours: 8, stick: 1, pot: 3, carry: 6, near: 3, pts: [0, 1, 2, 3], cook: [0, 1, 1.5, 2]},   // hours a full fire burns; what a stick adds; ...; the points and the cooking speed of each level (what a tree gives: RESOURCES.tree)
     pack:   {slots: 9},                                        // slots in the backpack
-    sleep:  {mat: 0.25, chair: 0.25}                              // points an hour of night asleep pays, on a mat, in a chair
+    sleep:  {mat: 0.25, chair: 0.25},                             // points an hour of night asleep pays, on a mat, in a chair
+    /* ---- reach: how far things can be done from */
+    reach:  {place: 3, magnet: 1.5, flint: [50, 60]},             // tiles a build can be placed from you; tiles a thing flies to your hand from; a camp's flint rock lies this far from its beach
+    /* ---- the night, as it is drawn */
+    night:  {col: [58, 66, 128], warm: [255, 168, 112], glow: [255, 226, 180], fire: [2, 3, 4], torch: 2.5, flick: 1.5},   // the full-night tint (multiplied), the dusk tint, the light's colour; glow radius in tiles by fire level, for a torch; flicker in dots
+    /* ---- fishing */
+    fishing: {gap: [60, 120], throws: 3, beat: 18, pace: [0.45, 0.75], reach: [9, 6]},   // seconds between fish; throws a trip; ticks the spear takes; how fast a fish swims (dots a tick); how near counts
+    /* ---- the island clock (the host can change it for a season) */
+    clock:  {day: 7, night: 5, fade: 30},                         // hours of light; hours of dark; minutes a fade takes
+    /* ---- the well and its path */
+    well:   {in: 2, sway: 4, from: 4},                            // tiles in from the camp's edge; how wide the path's S swings; tiles from the beach the S starts
+    /* ---- boats and the walk in (ticks, 60 a second, unless said) */
+    boats:  {ride: 270, walkIn: 100, boardGap: 7, outGap: 7, shoreFar: 14, min: 54, openSail: 160, openIn: 22, film1: 210, film2: 185},   // the ride; the walk in from the landing; between one person stepping in, and out; tiles from shore that count as inland; the smallest a boat is drawn (screen dots); the opening: the sail in, tiles out it starts, its two film shots
+    /* ---- away from the game */
+    away:   {graceMs: 30000}                                      // gone this long, a player's shared tools go home to the landing
   };
+
+  /* ---------------------------------------------------------------- THE COMPUTER PLAYERS --------------------------------------------------
+     body: when they eat, fetch and fish, and how long things take. brain: how they choose a job. dials, styles, values, hours:
+     who each one is. Every number here is Claude's (C). */
+  const BOTS = {
+    body:  {eatAt: 0, lazy: 8, woodAt: 1, reach: 60, work: 100, carry: 4, light: 420, press: 25, tile: 10, fishHit: 0.4, fishTries: 6, fishAt: 0.34},
+    brain: {go: 1, stick: 0.15, noise: 0.2, haul: 6, near: 9, sight: 10, keep: 2, larder: 6, explore: 8, company: 4, rest: 6, restFor: 10800, chat: 600, far: [20, 34], well: 110, want: ['woodrack', 'torchstand', 'table', 'chair']},   // (the chair: Claude's, last)
+    /* what they care about: a dial is 0 (never) to 3 (above all), 1 is ordinary; a style is a set of dials (season.js rolls and uses them) */
+    dials: [['food', 'Food'], ['water', 'Water'], ['fire', 'Fire'], ['build', 'Building'], ['explore', 'Exploring'], ['company', 'Company'], ['rest', 'Rest'], ['tribe', 'Tribe-minded']],
+    numbers: [['lazy', 'Lazy'], ['fickle', 'Fickle'], ['stubborn', 'Stubborn']],
+    efficient: ['efficient', 'Efficiency'],
+    styles: {
+    Provider:      { food: 3, water: 2, fire: 1, build: 1, explore: 1, company: 1, rest: 1, tribe: 2, lazy: 1, fickle: 1, stubborn: 2, efficient: 3 },
+    'Fire keeper': { food: 1, water: 1, fire: 3, build: 1, explore: 0, company: 1, rest: 1, tribe: 2, lazy: 1, fickle: 0, stubborn: 3, efficient: 2 },
+    Builder:       { food: 1, water: 1, fire: 1, build: 3, explore: 1, company: 0, rest: 1, tribe: 2, lazy: 0, fickle: 1, stubborn: 2, efficient: 3 },
+    Explorer:      { food: 1, water: 1, fire: 0, build: 1, explore: 3, company: 1, rest: 0, tribe: 0, lazy: 1, fickle: 3, stubborn: 1, efficient: 1 },
+    Talker:        { food: 1, water: 1, fire: 1, build: 0, explore: 1, company: 3, rest: 1, tribe: 1, lazy: 2, fickle: 2, stubborn: 0, efficient: 2 },
+    Loafer:        { food: 1, water: 1, fire: 0, build: 0, explore: 0, company: 2, rest: 3, tribe: 0, lazy: 3, fickle: 1, stubborn: 1, efficient: 1 }
+  },
+    /* what they value in the others, each 0 to 3; mild: valued at most this */
+    values: [['food', 'Food'], ['water', 'Water'], ['fire', 'Fire'], ['build', 'Building'], ['explore', 'Exploring'], ['company', 'Company'], ['rest', 'Rest']],
+    mild: { rest: 1 },
+    /* the hours they are in the game, by the local clock */
+    scheds: [['grinder', 'Grinder'], ['regular', 'Regular'], ['casual', 'Casual']],
+    hours: { grinder: [[7, 12], [13, 18], [19, 23.5]], regular: [[7, 8], [12, 13], [18, 21.5]], casual: [[19.5, 20.5]], lunch: [12.25, 12.75] },
+    eats:  ['coconut_o', 'grub', 'fish', 'coconut'],              // what they eat, the first they have
+    carry: {wood: 'wood', build: 'bamboo', site: 'bamboo', chair: 'bamboo', torch: 'bamboo', mat: 'mat', stock: 'coconut', serve: 'coconut', cook: 'grub', eat: 'coconut'}   // what is drawn in their hands on each job (a mat's leaves are in the pack while the machete is in the hands)
+  };
+
+  /* ---------------------------------------------------------------- WHAT EVERY NUMBER MEANS -----------------------------------------------
+     One line of plain words for every dial above (TUNE and BOTS), by its path. The balance page shows them; the check
+     (tools/check_survivor_catalog.js) fails if a dial has no line, so a number can never be added without saying what it is. */
+  const LABELS = {
+    'belly.hours': 'Hunger: hours from full to empty', 'belly.steep': 'Hunger: times faster it drains when full than when nearly empty',
+    'thirst.hours': 'Thirst: hours from full to empty', 'thirst.pts': 'Thirst: points an hour, by level (empty, low, medium, high)',
+    'fire.hours': 'Fire: hours a full fire burns', 'fire.stick': 'Fire: hours one stick adds', 'fire.pot': 'Fire: places in the pot, at most (one a person at the fire)', 'fire.carry': 'Fire: sticks carried at once',
+    'fire.near': 'Fire: steps away that still count as at the fire', 'fire.pts': 'Fire: points an hour, by level (out, low, steady, roaring)', 'fire.cook': 'Fire: cooking speed, by level (out, low, steady, roaring)',
+    'pack.slots': 'Backpack: slots', 'sleep.mat': 'Sleep: points an hour asleep on a mat, at night', 'sleep.chair': 'Sleep: points an hour asleep in a chair, at night',
+    'reach.place': 'Reach: tiles from you a build can be placed', 'reach.magnet': 'Reach: tiles from which a thing flies to your hand', 'reach.flint': 'Reach: tiles from a camp\'s beach to its flint rock (least, most)',
+    'night.col': 'Night: the full-night tint (red, green, blue)', 'night.warm': 'Night: the dusk tint', 'night.glow': 'Night: the colour of firelight', 'night.fire': 'Night: tiles a fire lights, by level (low, steady, roaring)', 'night.torch': 'Night: tiles a torch lights', 'night.flick': 'Night: how much the light flickers, in dots',
+    'fishing.gap': 'Fishing: seconds between fish (least, most)', 'fishing.throws': 'Fishing: throws a trip', 'fishing.beat': 'Fishing: ticks a throw takes', 'fishing.pace': 'Fishing: how fast a fish swims, dots a tick (slowest, fastest)', 'fishing.reach': 'Fishing: how near the spear must land, in dots (across, down)',
+    'clock.day': 'Island clock: hours of light in a cycle', 'clock.night': 'Island clock: hours of dark in a cycle', 'clock.fade': 'Island clock: minutes a fade between them takes',
+    'well.in': 'Well: tiles in from the camp\'s far edge', 'well.sway': 'Well: how wide its path swings', 'well.from': 'Well: tiles from the beach its path starts',
+    'boats.ride': 'Boats: ticks a boat ride lasts', 'boats.walkIn': 'Boats: ticks of the walk in from the landing', 'boats.boardGap': 'Boats: ticks between one person stepping in and the next', 'boats.outGap': 'Boats: ticks between one person stepping out and the next',
+    'boats.shoreFar': 'Boats: tiles from any shore that count as inland', 'boats.min': 'Boats: the smallest a boat is drawn, in screen dots', 'boats.openSail': 'The opening: ticks the boats sail in', 'boats.openIn': 'The opening: tiles out the boats start', 'boats.film1': 'The opening: ticks of the first film shot', 'boats.film2': 'The opening: ticks of the second film shot',
+    'away.graceMs': 'Away: milliseconds gone before a player\'s shared tools go home',
+    'bots.body.eatAt': 'They go for food at this belly step or under (0 is empty)', 'bots.body.lazy': 'They wait up to this many hours before going', 'bots.body.woodAt': 'They fetch wood when the fire is at this level or under', 'bots.body.reach': 'Tiles from camp they look for things',
+    'bots.body.work': 'Ticks spent at a task', 'bots.body.carry': 'Sticks carried a trip', 'bots.body.light': 'Ticks to light a cold fire by rubbing', 'bots.body.press': 'Ticks to open a coconut with a machete (six times this on a rock)', 'bots.body.tile': 'Ticks counted for a tile of walking, when choosing rock or machete',
+    'bots.body.fishHit': 'Chance a throw catches a fish', 'bots.body.fishTries': 'Throws before they give up', 'bots.body.fishAt': 'Chance they fish when food is not what they care for most',
+    'bots.brain.go': 'A job is worth doing when need times dial reaches this', 'bots.brain.stick': 'Stubborn: how much they lean to the job they did last', 'bots.brain.noise': 'Fickle: how much chance is added', 'bots.brain.haul': 'Bamboo carried to a site a trip, at most',
+    'bots.brain.near': 'Tiles from home they build within', 'bots.brain.sight': 'Tiles from which they see a flint rock', 'bots.brain.keep': 'Coconuts they keep on them', 'bots.brain.larder': 'A table or crate is stocked up to this many of one food',
+    'bots.brain.explore': 'Hours until a walk out is wanted again', 'bots.brain.company': 'Hours until company is wanted again', 'bots.brain.rest': 'Hours until a rest is wanted again', 'bots.brain.restFor': 'Ticks a rest lasts (half to one and a half times this)', 'bots.brain.chat': 'Ticks they stand with a tribemate',
+    'bots.brain.far': 'Tiles a walk out goes (least, most)', 'bots.brain.well': 'Tiles from home a well may be', 'bots.brain.want': 'What they build, in this order'
+  };
+
 
   /* ================================================================ VIEWS =================================================================
      The same data in the shapes the game has always used. Nothing below holds a value of its own. */
@@ -124,6 +208,14 @@
     NOT_HELD: () => having('secret'),
     HANDS_ONLY: () => having('handsOnly').sort((a, b) => THINGS[a].handsOnly - THINGS[b].handsOnly),
     OWNED: () => mapOf(having('owned'), id => THINGS[id].owned),
+    FIRE: () => { const f = TUNE.fire, w = RESOURCES.tree.gives.wood; return { hours: f.hours, stick: f.stick, pot: f.pot, carry: f.carry, perTree: w.each, regrow: w.allBackHours, near: f.near, pts: f.pts, cook: f.cook }; },
+    KIND: () => mapOf(Object.keys(FIXTURES).filter(k => FIXTURES[k].hides), k => FIXTURES[k].hides),
+    KINDS: () => Object.keys(FIXTURES).filter(k => FIXTURES[k].hides).map(k => [k, FIXTURES[k].host]),
+    CAMP: () => Object.keys(FIXTURES).filter(k => FIXTURES[k].camp).map(k => [k, FIXTURES[k].host]),
+    BOXK: () => Object.keys(BOXES).map(k => [k, BOXES[k].host]),
+    BUILT: () => Object.keys(BUILDS).filter(k => BUILDS[k].host).map(k => [k, BUILDS[k].host]).concat(Object.keys(FIXTURES).filter(k => FIXTURES[k].built).map(k => [k, FIXTURES[k].host])),
+    WELLS: () => Object.keys(FIXTURES).filter(k => FIXTURES[k].well).map(k => [k, FIXTURES[k].host]),
+    WORLD: () => { const c = RESOURCES.tree.camp; return { reach: c.band[1], trees: c.n, clear: SPAWN_CLEAR }; },
     PALM: () => { const c = RESOURCES.palm.gives.coconut; return { first: c.first, more: c.more, regrow: c.moreAfterMin }; },
     FROND: () => { const f = RESOURCES.palm.gives.frond; return { each: f.each, regrow: f.regrowHours }; },
     LEAF: () => { const f = RESOURCES.pine.gives.leaf; return { each: f.each, regrow: f.regrowHours }; },
@@ -131,7 +223,7 @@
     GRUB: () => ({ live: RESOURCES.rock.camp.n, grubs: RESOURCES.rock.gives.grub.aDay }),
     SPAWN: () => { const c = k => RESOURCES[k].camp; return { max: SPAWN_MAX, palms: { n: c('palm').n, band: c('palm').band }, rocks: { n: c('rock').n, band: c('rock').band }, bamboo: { n: c('bamboo').n, band: c('bamboo').band, apart: c('bamboo').apart }, pines: { n: c('pine').n, band: c('pine').band } }; }
   };
-  const CAT = { THINGS, CATEGORIES, BOXES, BUILDS, CRAFTS, RESOURCES, SPAWN_MAX, TUNE, VIEWS };
+  const CAT = { THINGS, CATEGORIES, BOXES, BUILDS, CRAFTS, FIXTURES, RESOURCES, SPAWN_MAX, SPAWN_CLEAR, TUNE, BOTS, LABELS, VIEWS };
   root.SURVIVOR_CATALOG = CAT; if (root.G) root.G.SURVIVOR_CATALOG = CAT;
   if (typeof module !== 'undefined' && module.exports) module.exports = CAT;
 })(typeof window !== 'undefined' ? window : globalThis);

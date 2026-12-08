@@ -16,7 +16,7 @@ with sync_playwright() as p:
     pg = cx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append("game: " + str(e)[:200]))
     pg.goto("http://localhost:8811/survivor.html"); pg.wait_for_timeout(3500)
     diff = pg.evaluate("""() => { const same = %s; const C = window.SURVIVOR_CATALOG, V = C.VIEWS, T = G.SURVIVOR_TABLES();
-        const want = { WORD: V.WORD(), PILE: V.PILE(), SMART_WORD: V.SMART_WORD(), BLADE: V.BLADE(), BOXES: C.BOXES, NEEDS_BOX: V.NEEDS_BOX(), FOUND: V.FOUND(), BUILDS: C.BUILDS, CRAFTS: C.CRAFTS, FOOD: V.FOOD(), BELLY: C.TUNE.belly, THIRST: C.TUNE.thirst, FIRE: C.TUNE.fire, PALM: V.PALM(), BAMBOO: V.BAMBOO(), FROND: V.FROND(), LEAF: V.LEAF(), GRUB: V.GRUB(), NOT_HELD: V.NOT_HELD(), TRAIL: V.TRAIL(), HANDS_ONLY: V.HANDS_ONLY(), OWNED: V.OWNED(), PACK: C.TUNE.pack, SPAWN: V.SPAWN() };
+        const want = { WORD: V.WORD(), PILE: V.PILE(), SMART_WORD: V.SMART_WORD(), BLADE: V.BLADE(), BOXES: C.BOXES, NEEDS_BOX: V.NEEDS_BOX(), FOUND: V.FOUND(), BUILDS: C.BUILDS, CRAFTS: C.CRAFTS, FOOD: V.FOOD(), BELLY: C.TUNE.belly, THIRST: C.TUNE.thirst, FIRE: V.FIRE(), NIGHT: C.TUNE.night, FISH: C.TUNE.fishing, REACH: C.TUNE.reach.place, MAGNET: C.TUNE.reach.magnet, FLINT: C.TUNE.reach.flint, KIND: V.KIND(), WORLD: Object.assign(V.WORLD(), { well: C.TUNE.well }), RIDE: C.TUNE.boats.ride, PALM: V.PALM(), BAMBOO: V.BAMBOO(), FROND: V.FROND(), LEAF: V.LEAF(), GRUB: V.GRUB(), NOT_HELD: V.NOT_HELD(), TRAIL: V.TRAIL(), HANDS_ONLY: V.HANDS_ONLY(), OWNED: V.OWNED(), PACK: C.TUNE.pack, SPAWN: V.SPAWN() };
         return [Object.keys(T).length, Object.keys(T).filter(k => !(k in want) || !same(T[k], want[k]))]; }""" % SAME)
     ok("the game's %d tables are the catalogue's, value for value" % diff[0], diff[0] >= 24 and not diff[1], diff[1])
     ok("the game has the same catalogue the page loaded (one copy)", pg.evaluate("() => G.SURVIVOR_CATALOG === window.SURVIVOR_CATALOG"))
@@ -30,7 +30,7 @@ with sync_playwright() as p:
     n = bp.evaluate("() => [BALANCE.rows().length, Object.keys(SURVIVOR_CATALOG.THINGS).length]")
     ok("Things: one row a thing (%s)" % n, n[0] == n[1] and n[0] >= 40)
     views = bp.evaluate("() => [...document.querySelectorAll('#views button')].map(b => b.textContent)")
-    ok("four views: Things, Builds, The island, Dials", views == ["Things", "Builds", "The island", "Dials"], views)
+    ok("seven views: Things, Builds, The island, Dials, Computer players, Play styles, Events", views == ["Things", "Builds", "The island", "Dials", "Computer players", "Play styles", "Events"], views)
     bp.click("#cats [data-cat='Food']"); bp.wait_for_timeout(200)
     ok("a filter: Food shows only food", bp.evaluate("() => BALANCE.rows().every(id => SURVIVOR_CATALOG.THINGS[id].cat === 'Food') && BALANCE.rows().length === 8"), bp.evaluate("() => BALANCE.rows()"))
     bp.click("#tbl th[data-col=cooked]"); bp.wait_for_timeout(200); top = bp.evaluate("() => BALANCE.rows()[0]")
@@ -48,6 +48,14 @@ with sync_playwright() as p:
     ok("the things have their pictures, from the game itself (%d)" % pics, pics >= 38)
     bp.screenshot(path=SH + "1_things.png", full_page=True)
     bp.click("#views [data-view=builds]"); bp.wait_for_timeout(300); bp.screenshot(path=SH + "2_builds.png")
+    # the rest of the framework (2026-12-08): every dial is in the catalogue with a line of plain words, and the page shows them all
+    bp.click("#views [data-view=dials]"); bp.wait_for_timeout(200)
+    nd = bp.evaluate("() => [BALANCE.rows().length, Object.keys(SURVIVOR_CATALOG.LABELS).filter(q => !/^bots\\./.test(q)).length, Object.keys(SURVIVOR_CATALOG.BOXES).length]")
+    ok("Dials: one row for every dial of TUNE, the containers, and the island's two", nd[0] == nd[1] + nd[2] + 2, nd)
+    bp.click("#views [data-view=bots]"); bp.wait_for_timeout(200); ok("Computer players: their body, brain and hours", "Chance a throw catches a fish" in bp.inner_text("#tbl") and "Grinder" in bp.inner_text("#tbl"))
+    bp.click("#views [data-view=styles]"); bp.wait_for_timeout(200); ok("Play styles: the six, a column a dial", bp.evaluate("() => BALANCE.rows().length") == 6 and "Tribe-minded" in bp.inner_text("#tbl"))
+    bp.click("#views [data-view=events]"); bp.wait_for_timeout(200); ok("Events: the seven, with their stages", bp.evaluate("() => BALANCE.rows().length") == 7 and "Send to Exile" in bp.inner_text("#tbl"))
+    bp.click("#views [data-view=island]"); bp.wait_for_timeout(200); ok("The island: the firewood tree is there, with what it gives", "Firewood tree" in bp.inner_text("#tbl") and "All back after 8 h" in bp.inner_text("#tbl"))
     ok("no page errors", not errs, errs)
     b.close()
 print("FAILS:", fails)

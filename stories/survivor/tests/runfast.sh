@@ -4,8 +4,10 @@
 # Use: bash runfast.sh            all tests
 #      N=3 bash runfast.sh        three at a time
 #      bash runfast.sh a_test.py b_test.py
+#      TAG=events bash runfast.sh  only the tests that cover events (python3 tags.py lists the tags)
 S=/home/claude/shots; export R=$S/runall.txt; cd /home/claude/tools; : > $R; t0=$(date +%s)
 ./srv.sh >/dev/null 2>&1
+if [ -n "$TAG" ]; then set -- $(python3 tags.py $TAG); [ $# -gt 0 ] || { echo "no tests for $TAG"; exit 1; }; fi
 ls ${@:-*_test.py} | xargs -P ${N:-2} -n 1 ./runone.sh
 again=$(grep -v '^PASS' $R | awk '{print $2}')
 if [ -n "$again" ]; then

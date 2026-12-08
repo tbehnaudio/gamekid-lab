@@ -45,24 +45,18 @@
      score from how much it is needed, and a player's dials tilt the scores. Eight dials ("Yes, those dials would be good to have") and
      three numbers. A STYLE is a set of dials; "a variety of play styles ... a unique play style on every single tribe". The numbers
      are Claude's, to be turned: a dial is 0 (never) to 3 (above all), 1 is ordinary. */
-  const DIALS = [['food', 'Food'], ['water', 'Water'], ['fire', 'Fire'], ['build', 'Building'], ['explore', 'Exploring'], ['company', 'Company'], ['rest', 'Rest'], ['tribe', 'Tribe-minded']];
-  const NUMBERS = [['lazy', 'Lazy'], ['fickle', 'Fickle'], ['stubborn', 'Stubborn']];
-  const STYLES = {
-    Provider:      { food: 3, water: 2, fire: 1, build: 1, explore: 1, company: 1, rest: 1, tribe: 2, lazy: 1, fickle: 1, stubborn: 2, efficient: 3 },
-    'Fire keeper': { food: 1, water: 1, fire: 3, build: 1, explore: 0, company: 1, rest: 1, tribe: 2, lazy: 1, fickle: 0, stubborn: 3, efficient: 2 },
-    Builder:       { food: 1, water: 1, fire: 1, build: 3, explore: 1, company: 0, rest: 1, tribe: 2, lazy: 0, fickle: 1, stubborn: 2, efficient: 3 },
-    Explorer:      { food: 1, water: 1, fire: 0, build: 1, explore: 3, company: 1, rest: 0, tribe: 0, lazy: 1, fickle: 3, stubborn: 1, efficient: 1 },
-    Talker:        { food: 1, water: 1, fire: 1, build: 0, explore: 1, company: 3, rest: 1, tribe: 1, lazy: 2, fickle: 2, stubborn: 0, efficient: 2 },
-    Loafer:        { food: 1, water: 1, fire: 0, build: 0, explore: 0, company: 2, rest: 3, tribe: 0, lazy: 3, fickle: 1, stubborn: 1, efficient: 1 }
-  };   // efficient: 1 to 3 (Tom, 2026-12-07: "most efficient, and then slightly less ... and then a little bit less ... So it is always fine"); the styles' numbers are Claude's
-  const EFFICIENT = ['efficient', 'Efficiency'];
+  const BOT = window.SURVIVOR_CATALOG.BOTS;                       // the lists and numbers below live in catalog.js (BOTS), with the rest of the computer players' data
+  const DIALS = BOT.dials;
+  const NUMBERS = BOT.numbers;
+  const STYLES = BOT.styles;   // efficient: 1 to 3 (Tom, 2026-12-07: "most efficient, and then slightly less ... and then a little bit less ... So it is always fine"); the styles' numbers are Claude's
+  const EFFICIENT = BOT.efficient;
   /* WHAT A COMPUTER PLAYER VALUES IN THE OTHERS (Tom, 2026-12-07: "some people value building a little more ... or kind of also
      randomize it a little bit"; "you could have a builder who also likes someone who is ... a food person ... just to make sure that you
      don't have a situation where people are just voting for the best version of themselves every time"). Six things a tribemate can
      be seen doing, each valued 0 to 3, rolled at random for each computer player. One time in two, the thing they do most themselves
      is valued one more (Claude's number). At Tribal they vote for whoever does least of what they value. */
-  const VALUES = [['food', 'Food'], ['water', 'Water'], ['fire', 'Fire'], ['build', 'Building'], ['explore', 'Exploring'], ['company', 'Company'], ['rest', 'Rest']];
-  const MILD = { rest: 1 };                                       // REST COUNTS FOR LITTLE (Tom, 2026-12-07: "Rest is still fairly low on the hierarchy of what's important in the game"; "nobody really cares that much how much other people sleep. That's a little bit nosy. But ... you can appreciate it if someone's getting good rest"): rolled 0 or 1, never more
+  const VALUES = BOT.values;
+  const MILD = BOT.mild;   // REST COUNTS FOR LITTLE (Tom, 2026-12-07: "Rest is still fairly low on the hierarchy of what's important in the game"; "nobody really cares that much how much other people sleep. That's a little bit nosy. But ... you can appreciate it if someone's getting good rest"): rolled 0 or 1, never more
   const rollLikes = d => { const o = {}; VALUES.forEach(v => { o[v[0]] = Math.floor(Math.random() * ((MILD[v[0]] || 3) + 1)); }); if (d && Math.random() < 0.5) { const top = VALUES.map(v => v[0]).filter(k => !MILD[k]).sort((a, b) => (d[b] || 0) - (d[a] || 0))[0]; o[top] = Math.min(3, o[top] + 1); } if (!VALUES.some(v => o[v[0]] > 0)) o[VALUES[Math.floor(Math.random() * VALUES.length)][0]] = 2; return o; };
   const likesOf = p => { const L = p.likes || (p.likes = rollLikes(dialsOf(p))); VALUES.forEach(v => { if (L[v[0]] == null) L[v[0]] = Math.floor(Math.random() * ((MILD[v[0]] || 3) + 1)); }); return L; };
   /* SCHEDULES (Tom, 2026-12-07: "sleeping schedules and sitting schedules that mirror what human play would be on all spectrums of
@@ -73,8 +67,8 @@
      about 1.6 times that): a regular is on about 5.5 hours, time for 2 or 3 meals; a grinder about 14.5, 4 or 5 meals, about 1.6
      times; a casual about an hour, one meal, with a lunch visit every other day. All of it is Claude's, to be turned.
      'always' is for the tests: in the game every hour. */
-  const SCHEDS = [['grinder', 'Grinder'], ['regular', 'Regular'], ['casual', 'Casual']];
-  const HOURS = { grinder: [[7, 12], [13, 18], [19, 23.5]], regular: [[7, 8], [12, 13], [18, 21.5]], casual: [[19.5, 20.5]], lunch: [12.25, 12.75] };
+  const SCHEDS = BOT.scheds;
+  const HOURS = BOT.hours;
   const rollSched = () => { const r = Math.random(); return r < 1 / 6 ? 'grinder' : r < 4 / 6 ? 'regular' : 'casual'; };   // most people are regular; a few grind
   const schedOf = p => p.sched || 'always';                     // (a season from before schedules: as it was, always on)
   function onlineAt(p, t) {

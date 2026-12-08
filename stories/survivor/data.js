@@ -238,7 +238,7 @@
      so the world can be put back exactly. They block the way until picked up, except the sleeping mat and any kind in WALK_OVER. */
   const SHADE = { s: C.PE, g: C.EM, p: C.AM, e: C.AM };
   /* big things the production crew can place, to hide something in: the word you see while you work at one */
-  const KIND = { bush: 'RUSTLE', fern: 'RUSTLE', rock: 'HEAVE', log: 'ROLL', mound: 'DIG' };
+  const KIND = CAT.VIEWS.KIND();                                   // (catalog.js, FIXTURES: what can hide something, and the word for searching it)
   G.ISLAND_KINDS = KIND;
   /* The kinds of thing that are picked up by WALKING INTO them (they lie flat; stepping on one collects it, as every small thing
      used to). The mechanic is kept whole; Survivor uses it for nothing right now. Put a kind here, e.g. ['coconut'], to use it. */
@@ -427,7 +427,7 @@
        4. The marker shows a bar for each thing it needs, tagged with that thing's picture, filling as it goes in. Anyone
           walks up and presses A to put in what they carry. Full: it is built.
      One system for everything that is built: a new thing is a line in BUILDS (its needs can name more than one resource). */
-  const REACH = 3;
+  const REACH = CAT.TUNE.reach.place;                           // (catalog.js, TUNE.reach)
   const needOf = c => typeof c.need === 'number' ? { bamboo: c.need } : (c.need || {});          // (a site marked out before 5 December counted bamboo only)
   const gotOf = c => typeof c.got === 'number' ? { bamboo: c.got } : (c.got || {});
   const costLine = id => Object.keys(BUILDS[id].needs).map(k => BUILDS[id].needs[k] + ' ' + (WORD[k] || k.toUpperCase())).join(', ');
@@ -827,7 +827,7 @@
   const parchment = g => G.panel(g.name, g.text || 'Nothing more is written on it.');
   const GIVEN = id => (id === 'torch' || id === 'ttorch') ? 'FOR YOUR HANDS: ' : 'IN YOUR BACKPACK: ';   // what the host hands over: a torch is carried by hand, and comes to hand when they are free
   const WORD = CAT.VIEWS.WORD();                                 // the game's word for every thing (catalog.js, THINGS: word)
-  G.SURVIVOR_TABLES = () => ({ WORD, PILE, SMART_WORD, BLADE, BOXES, NEEDS_BOX, FOUND, BUILDS, CRAFTS, FOOD, BELLY, THIRST, FIRE, PALM, BAMBOO, FROND, LEAF, GRUB, NOT_HELD, TRAIL, HANDS_ONLY, OWNED, PACK, SPAWN: G.SURVIVOR_SPAWN });   // every table the catalogue holds, as the game uses it (the catalogue's check compares them)
+  G.SURVIVOR_TABLES = () => ({ WORD, PILE, SMART_WORD, BLADE, BOXES, NEEDS_BOX, FOUND, BUILDS, CRAFTS, FOOD, BELLY, THIRST, FIRE, PALM, BAMBOO, FROND, LEAF, GRUB, NOT_HELD, TRAIL, HANDS_ONLY, OWNED, PACK, SPAWN: G.SURVIVOR_SPAWN, NIGHT, FISH, REACH, MAGNET, FLINT: [FLINT_NEAR, FLINT_REACH], KIND, WORLD: G.SURVIVOR_WORLD_T, RIDE: G.SURVIVOR_RIDE });   // every table the catalogue holds, as the game uses it (the catalogue's check compares them)
   G.SURVIVOR_WORD = WORD;                                        // the game's own word for every thing (the host's map names what lies on the ground by it)
   /* the host's catalogue (Tom, 2026-12-02): what the backpack calls a pile of each. They are carried and counted; what they DO (eating, tools) is not built. */
   const PILE = CAT.VIEWS.PILE();                                 // (catalog.js, THINGS: pile and pileAt)
@@ -1202,7 +1202,7 @@
      glow round every fire, lit trail torch, torch in the hand and Tribal torch; the change a slow fade, never a snap. The clock is the
      season's (schedule.js, island). Drawn over the world and under everything on top of it (the belly, the pack, the map stay as they
      are). Colours and glow sizes are Claude's (NIGHT). */
-  const NIGHT = { col: [58, 66, 128], warm: [255, 168, 112], glow: [255, 226, 180], fire: [2, 3, 4], torch: 2.5, flick: 1.5 };   // the full-night tint (multiplied), the dusk tint, the light's colour; glow radius in tiles by fire level, for a torch; flicker in dots
+  const NIGHT = CAT.TUNE.night;                                  // (catalog.js, TUNE.night)   // the full-night tint (multiplied), the dusk tint, the light's colour; glow radius in tiles by fire level, for a torch; flicker in dots
   G.SURVIVOR_NIGHT = NIGHT;
   let nightCv = null;
   const nightNow = () => { const SC = window.SURVIVOR_SCHEDULE, S = crew.season; return SC && S && S.begun ? SC.island(S, Date.now()) : null; };
@@ -1275,7 +1275,7 @@
      - Anyone at the fire can take the cooked food out. It never spoils.
      pts: points an hour at each level. cook: how fast it cooks at each level. near: how many steps away still counts as
      "at the fire". */
-  const FIRE = CAT.TUNE.fire;
+  const FIRE = CAT.VIEWS.FIRE();                                 // (catalog.js: TUNE.fire, and what a tree gives from RESOURCES.tree)
   G.SURVIVOR_FIRE = FIRE;
   const ON_FIRE = 'THE FIRE', HOUR = 3600000;
   const potOn = c => !!c.pot;                                    // is the pot on this fire?
@@ -1619,7 +1619,7 @@
      HOW (Claude's): it lies on the ground as a thing to pick up, tagged with its camp, somewhere within reach of the camp's beach. crew.flints counts, camp by camp, how many
      that camp has had, and the count decides the spot, so every device puts the next one in the same place. The host lays the
      first at Begin (crew.js). When one is spent on a fire, the camp that has none lying gets its next: the fire's own camp first. */
-  const FLINT_REACH = 60, FLINT_NEAR = 50;                    // (Tom, 2026-12-07, 21:59 call: "the flint rock ... should be the most punishing thing"; "60 is our max": it lies 50 to 60 from the beach, always the longest trip in camp. It was anywhere up to 50)                                      // (Tom, 2026-12-07, 19:31: "let's up that to 50"; it was 36, the reach of the camp's palms, rocks and bamboo, which stay at 36)
+  const FLINT_REACH = CAT.TUNE.reach.flint[1], FLINT_NEAR = CAT.TUNE.reach.flint[0];   // (catalog.js, TUNE.reach)                    // (Tom, 2026-12-07, 21:59 call: "the flint rock ... should be the most punishing thing"; "60 is our max": it lies 50 to 60 from the beach, always the longest trip in camp. It was anywhere up to 50)                                      // (Tom, 2026-12-07, 19:31: "let's up that to 50"; it was 36, the reach of the camp's palms, rocks and bamboo, which stay at 36)
   G.survivorFlintSpot = (camp, n) => {
     const b = ((G.ISLAND_SET && G.ISLAND_SET.bounds) || []).find(q => q.kind === 'camp' && q.name === camp); if (!b || !G.islandGround) return null;
     let xs = b.line.map(p => p[0]), ys = b.line.map(p => p[1]), x0 = Math.floor(Math.min.apply(null, xs)), y0 = Math.floor(Math.min.apply(null, ys)), w = Math.ceil(Math.max.apply(null, xs)) - x0 + 1, h = Math.ceil(Math.max.apply(null, ys)) - y0 + 1;
@@ -1770,7 +1770,7 @@
      beat to land. Up to three throws; a hit ends the trip and he goes back with the fish; a miss scares that fish off. The
      spear only ever brings in a small fish (the rod, not built, is the way to the bigger ones). Throw by tapping the water,
      or by moving the mark with the pad and pressing {A}. Numbers to be turned: FISH. */
-  const FISH = { gap: [60, 120], throws: 3, beat: 18, pace: [0.45, 0.75], reach: [9, 6] };   // seconds between fish; throws a trip; ticks the spear takes; how fast a fish swims (dots a tick); how near counts
+  const FISH = CAT.TUNE.fishing;                                 // (catalog.js, TUNE.fishing)   // seconds between fish; throws a trip; ticks the spear takes; how fast a fish swims (dots a tick); how near counts
   G.SURVIVOR_FISH = FISH;
   const seaTile = t => typeof t === 'string' && ['w', 'v', 'vs', 'vw', 've', 'L', 'W', 'K', 'R'].indexOf(t.split('~')[0]) >= 0;
   const WATER = { x0: 4, x1: 156, y0: 30, y1: 118 };             // the part of the screen that is water you can throw into
@@ -1936,7 +1936,7 @@
   }
   /* A2, MAGNET (Tom, 2026-12-02: "A2 to be tap out stretch and an item will magnet to your hand"). The nearest thing lying within
      MAGNET tiles (in front first) flies into your hands. Idols, notes and advantages go straight into the pack, as before. */
-  const MAGNET = 1.5;                                             // Tom, 2026-12-03: 2 "might be just a little bit too far". 1.5 reaches the tiles touching you, corners too, not two away
+  const MAGNET = CAT.TUNE.reach.magnet;                          // (catalog.js, TUNE.reach)                                             // Tom, 2026-12-03: 2 "might be just a little bit too far". 1.5 reaches the tiles touching you, corners too, not two away
   const inReach = (dx, dy) => (dx || dy) && Math.hypot(dx, dy) <= MAGNET;
   let flying = null;                                             // { item, from: [x, y], t0, n } while a thing flies to the hands
   /* A TORCH IS ITS OWNER'S (Tom, 2026-12-04: "we would make the torches smart items that can't be stolen or given away", and one

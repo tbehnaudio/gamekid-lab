@@ -12,6 +12,26 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 - A new item: one entry in `catalog.js` (THINGS) and its picture in `story_art.js`. Nothing else.
 - To tune: change the number in `catalog.js`. Look at it on `survivor_balance.html`.
 - After any change there: `node tools/check_survivor_catalog.js` must pass.
+- Every dial (TUNE, and the computer players' body and brain) has one line of plain words in LABELS. The check fails without it.
+- A thing's name is the catalogue's. The pictures in `story_art.js` carry no name for a thing or a container.
+
+## Where data lives
+Each kind of data has one home. Code files (`data.js`, `crew.js`, `world.js`, `cast.js`, `moves.js`) hold no game numbers of their own.
+
+| What | Home | Check |
+|---|---|---|
+| Things, containers, builds, crafts, fixtures the host places | `catalog.js`: THINGS, BOXES, BUILDS, CRAFTS, FIXTURES | `node tools/check_survivor_catalog.js` |
+| What the island gives (palm, pine, bamboo, rock, firewood tree) | `catalog.js`: RESOURCES, SPAWN_MAX, SPAWN_CLEAR | same |
+| Dials: hunger, thirst, fire, pack, sleep, reach, night, fishing, island clock, well, boats, away | `catalog.js`: TUNE, with LABELS | same |
+| Computer players: body, brain, what they eat and carry, dials, styles, values, hours | `catalog.js`: BOTS | same |
+| Events on the host's tab, standings, the usual places, prize boxes, trips | `events.js`: EVENTS, STANDINGS, PLACES, PRIZE_BOXES, TRIPS | `node tools/check_survivor_events.js` |
+| The season's set-up: rules, tribes, camps, slots | `season.js` | `tests/` |
+| The schedule: kinds of event, defaults | `schedule.js` | `node tools/check_survivor_schedule.js` |
+| Challenge games | `games.js` | same |
+| The set: islands, bounds, marks | `set_chart.js` (made by `tools/survivor_set_chart.js`) | |
+
+Not data, on purpose: where things sit on a screen, colours, how a picture is drawn, and how long a press is held. They stay beside the code that draws them.
+See it all on `survivor_balance.html`.
 
 ## Events are data
 - An event on the host's Events tab is one entry in `events.js` (EVENTS): its name, icon, who it leaves behind, its stages, and each stage's controls. Never written out by hand in `crew.js`.

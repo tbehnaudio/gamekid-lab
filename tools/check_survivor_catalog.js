@@ -27,15 +27,41 @@ Object.keys(C.CRAFTS).forEach(k => { const b = C.CRAFTS[k]; ok(!!b.name, 'craft 
 Object.keys(C.BOXES).forEach(k => { const b = C.BOXES[k]; ok(Array.isArray(b.cap) && b.cap.length === 2 && b.cap.every(n => Number.isInteger(n) && n > 0), 'container ' + k + ': cap is [slots, how many in a slot]'); });
 /* what the island gives: every camp the same, inside the most anything may stand, and it gives things that exist */
 Object.keys(C.RESOURCES).forEach(k => { const r = C.RESOURCES[k], c = r.camp;
-  ok(Number.isInteger(c.n) && c.n > 0, k + ': a camp has a whole number of them');
+  ok(Number.isInteger(c.n) && c.n > 0, k + ': a camp has a whole number of them'); ok(Array.isArray(r.tile) && r.tile.length > 0 && typeof r.name === 'string', k + ': a name and its tiles');
   ok(Array.isArray(c.band) && c.band[0] >= 0 && c.band[0] < c.band[1] && c.band[1] <= C.SPAWN_MAX, k + ': its band is [near, far], inside ' + C.SPAWN_MAX);
   Object.keys(r.gives).forEach(g => ok(has(g), k + ' gives "' + g + '", which is not a thing')); });
 /* everything a build or craft needs can be had: the island gives it, or the host can hand it out */
 { const given = new Set(); Object.keys(C.RESOURCES).forEach(k => Object.keys(C.RESOURCES[k].gives).forEach(g => given.add(g)));
   const all = Object.assign({}, C.BUILDS, C.CRAFTS); Object.keys(all).forEach(k => Object.keys(all[k].needs || {}).forEach(n => ok(given.has(n) || !!T[n].cat, k + ' needs "' + n + '", which nothing on the island gives and the host cannot hand out'))); }
+/* every top-level part of the catalogue is one this check knows (a new part needs its checks written here) */
+{ const PARTS = ['THINGS', 'CATEGORIES', 'BOXES', 'BUILDS', 'CRAFTS', 'FIXTURES', 'RESOURCES', 'SPAWN_MAX', 'SPAWN_CLEAR', 'TUNE', 'BOTS', 'LABELS', 'VIEWS'];
+  Object.keys(C).forEach(k => ok(PARTS.includes(k), 'the catalogue has a part "' + k + '" this check does not know')); PARTS.forEach(k => ok(C[k] != null, 'the catalogue has its part ' + k)); }
+/* the host's names: every container has one; a fixture has one and says what it is */
+Object.keys(C.BOXES).forEach(k => ok(typeof C.BOXES[k].host === 'string' && C.BOXES[k].host.length > 0, 'container ' + k + ': a host name'));
+ok(Object.keys(C.BUILDS).some(k => C.BUILDS[k].host), 'some build has a host name');
+Object.keys(C.FIXTURES).forEach(k => { const f = C.FIXTURES[k]; ok(typeof f.host === 'string' && f.host.length > 0, 'fixture ' + k + ': a host name');
+  ok(!!(f.hides || f.camp || f.built), 'fixture ' + k + ': it hides things, is a camp\'s, or is built'); ok(!f.hides || f.hides === f.hides.toUpperCase(), 'fixture ' + k + ': the word for searching it is in CAPITALS');
+  ok(!has(k) && !C.BOXES[k] && !C.BUILDS[k], 'fixture ' + k + ': its id is not also a thing, a container or a build'); });
+ok(Number.isInteger(C.SPAWN_CLEAR) && C.SPAWN_CLEAR >= 0 && C.SPAWN_CLEAR < C.SPAWN_MAX, 'SPAWN_CLEAR is a whole number under SPAWN_MAX');
+/* how a resource comes back is said one way */
+Object.keys(C.RESOURCES).forEach(k => Object.keys(C.RESOURCES[k].gives).forEach(g => { const q = C.RESOURCES[k].gives[g], ways = ['regrowHours', 'allBackHours', 'moreAfterMin', 'aDay'].filter(w => q[w] != null);
+  ok(ways.length === 1, k + ' gives ' + g + ': it comes back one way (' + ways.join(', ') + ')'); }));
+/* EVERY DIAL HAS ITS LINE OF PLAIN WORDS, and every line a dial (TUNE, and the computer players' body and brain) */
+{ const paths = [], walk = (o, p) => Object.keys(o).forEach(k => { const v = o[k]; if (v && typeof v === 'object' && !Array.isArray(v)) walk(v, p + k + '.'); else paths.push([p + k, v]); });
+  walk(C.TUNE, ''); walk({ body: C.BOTS.body, brain: C.BOTS.brain }, 'bots.');
+  paths.forEach(([q, v]) => { ok(typeof C.LABELS[q] === 'string' && C.LABELS[q].length > 8, 'dial ' + q + ' has a line in LABELS saying what it is');
+    ok(typeof v === 'number' || (Array.isArray(v) && v.length > 0 && v.every(n => typeof n === 'number' || typeof n === 'string')), 'dial ' + q + ' is a number or a short list'); });
+  Object.keys(C.LABELS).forEach(q => ok(paths.some(r => r[0] === q), 'LABELS has a line for "' + q + '", which is not a dial')); }
+/* the computer players: what they eat, carry and build exists; a style sets every dial */
+{ const B = C.BOTS; B.eats.forEach(id => ok(has(id), 'bots eat "' + id + '", which is not a thing')); Object.keys(B.carry).forEach(j => ok(has(B.carry[j]) || !!C.CRAFTS[B.carry[j]], 'bots carry "' + B.carry[j] + '" on the job ' + j + ', which is not a thing or a craft'));
+  B.brain.want.forEach(id => ok(!!C.BUILDS[id], 'bots want to build "' + id + '", which is not a build'));
+  const keys = B.dials.concat(B.numbers).map(q => q[0]).concat([B.efficient[0]]);
+  Object.keys(B.styles).forEach(n => { const st = B.styles[n]; keys.forEach(k => ok(Number.isInteger(st[k]) && st[k] >= 0 && st[k] <= 3, 'style ' + n + ': ' + k + ' is 0 to 3')); Object.keys(st).forEach(k => ok(keys.includes(k), 'style ' + n + ': "' + k + '" is not a dial')); });
+  B.values.forEach(v => ok(B.dials.some(d => d[0] === v[0]), 'value "' + v[0] + '" is one of the dials')); Object.keys(B.mild).forEach(k => ok(B.values.some(v => v[0] === k), 'mild "' + k + '" is one of the values'));
+  B.scheds.forEach(q => ok(Array.isArray(B.hours[q[0]]) && B.hours[q[0]].every(h => h.length === 2 && h[0] >= 0 && h[0] < h[1] && h[1] <= 24), 'schedule ' + q[0] + ': its hours are [from, to] pairs inside a day')); }
 /* the views hand back what they are made from */
 { const V = C.VIEWS; ok(Object.keys(V.WORD()).length === ids.filter(id => T[id].word).length, 'WORD has every thing with a word');
   ok(V.PILE().every((q, i, a) => !i || T[a[i - 1][0]].pileAt < T[q[0]].pileAt), 'PILE is in pileAt order');
   ok(V.CATS().reduce((n, c) => n + c[1].length, 0) === ids.filter(id => T[id].cat).length, 'CATS has every thing with a category, once'); }
-console.log(fails ? ('SURVIVOR CATALOGUE CHECK FAILED: ' + fails + ' of ' + count) : ('Survivor catalogue check passed (' + count + ' checks, ' + ids.length + ' things, ' + Object.keys(C.BUILDS).length + ' builds)'));
+console.log(fails ? ('SURVIVOR CATALOGUE CHECK FAILED: ' + fails + ' of ' + count) : ('Survivor catalogue check passed (' + count + ' checks, ' + Object.keys(C.LABELS).length + ' dials, ' + ids.length + ' things, ' + Object.keys(C.BUILDS).length + ' builds)'));
 process.exit(fails ? 1 : 0);
