@@ -3751,4 +3751,7 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - What the game does today, told to him: a building site stays where it was set, holds what has been put in, shows what is still needed, and scores nothing until it is full. A player cannot cancel one; only the host can remove it.
   - What the log says: nothing on cancelling. 2026-12-07: "I don't want things to be able to be deconstructed for materials after they're built. I want the materials to be a real investment cost."
   - **Open, his three questions:** is an upgrade built on top of the thing it upgrades; can a build be cancelled; what happens to what is already in it. Claude's suggestions (C): an upgrade is a site set on the thing itself, which keeps working meanwhile; a site can be taken back only while it is empty; once anything is in it, it is committed and stays until finished.
+- 14:12, typed, **cancelling a build, settled:** shown three ways (never; any time with everything back; only while empty), of the third: "C is good."
+  - So: a building site can be taken back only while it is empty. Once anything has been put in, it is committed: it stays until it is finished, and nothing comes back out. LOGGED, NOT BUILT (today a player cannot take a site back at all).
+  - Still open from 14:09: whether an upgrade is built on top of the thing it upgrades (Claude's suggestion, not answered).
 
