@@ -3724,4 +3724,8 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - It replaces the separate "rest" of 13:40 to 13:43: the curve does that job.
 - 13:51, typed, **the curve confirmed:** "Yes that's accurate." (slowest from bare, fastest when nearly full). And: "I think I was only thinking of the literal time [between] the fronds only. You seem to be suggesting that the amount of time it takes for it to start growing back, period, should also be longer, depending on what it was stripped at. But I guess we're saying the same thing in slightly different ways."
   - So: one list of waits a plant. The wait before the first unit on a bare plant is just the first number in it; there is no separate delay. The numbers (6, 4, 2) are Claude's, to be turned. NOT BUILT.
+- 13:52, typed, **one system for every plant:** "This system should be universal across all plants Is that correct? Because this can work for coconuts too, right?" Claude: yes.
+  - So: every plant uses the same rule (what it holds, and a list of waits for each unit to come back), and only the numbers differ. That covers a palm's fronds and its coconuts (each its own list), a screw pine's leaves, a bamboo stand's canes and a tree's sticks. LOGGED, NOT BUILT.
+  - This settles the open point of 13:47 (one rule for every plant) and makes coconuts grow back (13:40).
+  - Not plants, so not in it (C): the grubs under rocks (6 a camp a day, in rocks chosen at random) and fish.
 
