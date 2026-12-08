@@ -36,7 +36,10 @@ Into `catalog.js`, shown under Dials on the balance page: the computer players' 
 the play styles and schedules (`season.js`), fishing, night. And the pictures take their names from the catalogue, so a name
 lives in one place only (today the check only holds them equal).
 
-## Step 4: faster feedback
+## Done first: step 4, faster feedback (2026-12-08)
+Tom: "do 4 first to make things faster." Built: `tests/quick.sh` (about a minute) and `tests/runfast.sh` (two at a time:
+36 minutes against 68, measured, all 103 passing, none needed a second go). Still open: tagging tests by what they cover.
+The plan as written:
 The 103 tests take about 95 minutes, one at a time. That is the real brake on quick changes.
 - A **quick set** for an edit to `catalog.js`: the node check and `catalog_test.py`, under a minute.
 - Run the full set **two at a time** (this workspace has two cores): about half the time, to be measured. Tests already use

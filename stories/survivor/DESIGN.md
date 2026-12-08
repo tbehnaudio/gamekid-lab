@@ -3621,3 +3621,7 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - The plan's two checks changed it: the host's page cannot read the game's data while it loads, so the catalogue is a file both pages load by themselves; the backpack's order is not the host's order, so each thing says where it sits (pileAt); the pictures' names stay with the pictures for now, and the check holds them to the catalogue.
   - Found on the way: the idol is IDOL in the backpack and HIDDEN IDOL on its picture (kept as it was; noted in the catalogue as artName).
   - Not moved yet (the next steps of the framework): the computer players' numbers (BOTS, BRAIN), the island clock, the styles and schedules (`season.js`), the fishing and night numbers, and the pictures' names. The RULES list of builds has more than the game does (bench, raft, shelter are rules only).
+
+### 2026-12-08 07:38, the order of the framework steps
+- Tom, on doing faster tests before events as data: "do 4 first to make things faster." "Yes".
+- **BUILT 2026-12-08**: `tests/runfast.sh` runs the tests two at a time and runs any that did not pass again alone: 36 minutes against 68 (measured, 47% less). `tests/quick.sh` for an edit to a number: about a minute. Next: events as data, Exile first (`NEXT_FRAMEWORK.md`).
