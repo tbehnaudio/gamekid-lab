@@ -26,6 +26,7 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 - One shared world: the show's real islands in Fiji, at the game's own scale (`set_scale.json`). No isometric view.
 - The set research is a best guess; blanks are filled with creative liberty. Plants need not be native.
 - Camps: NE Tavua, SE Tavua, Monuriki, then South Tavua, Monu. No two tribes on one camp.
+- Camps start equal. Anything a camp's ground gives, now or later, gets the same count and band at every camp. Don't ask; do it.
 - One spawning rule, the same for every camp, counted from its beach. 60 tiles is the most for anything.
 - Palms: 24, within 25. Live rocks: 24, 10 to 40. Bamboo: 5 stands, 20 to 50, at random. Flint rock: 50 to 60. Bands are (C).
 - Other palms on a camp's ground are screw pines; other bamboo is trees. Land outside camps is left alone. 40+ firewood trees within 36.
