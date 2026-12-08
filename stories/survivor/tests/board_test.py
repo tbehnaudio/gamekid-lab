@@ -29,7 +29,7 @@ with sync_playwright() as p:
     bar = pg.inner_text("#tab-cast .movebar"); ok("move bar names the tribe and the player (%s)" % bar.replace("\n"," "), tribes[0] in bar and p2 in bar)
     pg.screenshot(path=SH+"board_1_ticked.png")
     pg.click("#movego"); pg.wait_for_timeout(400)
-    heads = ev("() => [...document.querySelectorAll('#tab-cast .chead')].map(h => h.textContent.trim())"); ok("the move panel: Who | To where | Go (%s)" % heads, heads[0].startswith('Who') and heads[1].startswith('To where') and heads[2].startswith('Go'))
+    heads = ev("() => [...document.querySelectorAll('#tab-cast .chead')].map(h => h.textContent.trim())"); ok("the move panel: Who | To where | Go (%s)" % heads, heads[0].endswith('Who') and heads[1].startswith('To where') and heads[2].startswith('Go'))
     pg.click("#tab-cast [data-quick='1']"); pg.wait_for_timeout(300)
     t = pg.inner_text("#tripto"); ok("Go: who and Tribal Council (%s)" % t.replace("\n"," "), tribes[0] in t and p2 in t and "Tribal" in t)
     ev("() => [...document.querySelectorAll('#tab-cast .seg button')].find(b => /Cinematic/.test(b.textContent)).click()")
