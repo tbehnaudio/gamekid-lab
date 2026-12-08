@@ -3767,4 +3767,9 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - His thoughts, not decisions: a pit being made bigger stops working until it is full; a tribe can let a fire go out and build another pit, small again, if it has the stones.
   - What is true today, told to him: players cannot build a fire pit at all; the host places them. A player-built pit (a stake, 8 carried stones) was decided on 2026-12-03 and is not built. The host can place more than one, and the score counts each fire, so two lit fires in a camp would pay twice.
   - Differs from 14:09 to 14:12 (Claude's suggestion that the fire keeps burning while it is upgraded, and "no way back"). To settle.
+- 14:40, by voice, **only one fire pays:** "it doesn't matter how many fires you put down, you only get points for one. I think the system already kind of works like that. But ... if it worked like that, then you could start halfway building a large pit, realize you don't want to do it anymore, and then go build another small pit, and use that. And you're only ever gonna get one point."
+  - So: a tribe is paid for one fire however many it has. A half-built big pit can be left, and a small one built beside it and used. LOGGED, NOT BUILT.
+  - Claude's correction, told to him: the game does not work like that today. The score counts every fire in a camp (`scoreSources` in `crew.js`), so two lit fires pay twice. What already counts once is a build ("one of each kind counts", 2026-12-07); that is likely what he had in mind.
+  - It fits 14:12 (a site with anything in it is committed and nothing comes back out): the half-filled big pit simply stays, with its stones lost to it.
+  - Open: which fire pays when more than one is lit (Claude's suggestion: the best one), and whether the pit being upgraded stops working until it is full (his thought at 14:38).
 
