@@ -26,7 +26,7 @@ with sync_playwright() as p:
     t0 = pg.inner_text("#tab-cast .tcol")
     ok("the first tribe's fire shows, earning 3 an hour", "+3/h" in t0, t0)
     ok("the feed says the fire went high", ("went high" in pg.inner_text("#tab-cast") or "lit, high") and "lit, high" in pg.inner_text("#tab-cast"), pg.inner_text("#tab-cast"))
-    ev("() => { const c = CREWVIEW.crew.things.find(q => q.id === 'tfire1'); c.score = 2.4; }"); pg.wait_for_timeout(1500)
+    ev("() => { const S = CREWVIEW.crew.season, n = S.tribes[0].name; CREWVIEW.scoreSources(); S.firePaid[n].v = 2.4; }"); pg.wait_for_timeout(1500)   # (one fire pays a tribe, 2026-12-08: a tribe's fire points are its own ledger, not each fire's)
     f = pg.inner_text("#tab-cast")
     ok("a whole point landing shows in the feed (+2)", "+2" in f, f)
     tot = ev("() => document.querySelector('#tab-cast .tcol .tscore b').textContent")
