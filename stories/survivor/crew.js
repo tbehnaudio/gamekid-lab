@@ -400,7 +400,11 @@
     let rock = null; (L.stones || []).forEach(q => { if (!rock || dist(here, q) < dist(here, rock)) rock = q; });
     const cR = rock ? dist(here, rock) * BOTS.tile + 6 * BOTS.press : 1e9, cM = mach ? dist(here, [mach.x, mach.y]) * BOTS.tile + BOTS.press : 1e9;
     if (effOf(p) >= 2 && cM < cR) return botLeg(p, job, [mach.x, mach.y], 'go', BOTS.press, () => { if (!mach.take()) return then(false); mach.put(); p.cast.bot.opened = 'machete'; open(); });   // used where it lies, and left there
-    if (rock) return botLeg(p, job, rock, 'go', 6 * BOTS.press, () => { p.cast.bot.opened = 'rock'; open(); });
+    /* the nearest rock that can be walked up to: a rock at the water's edge may have no side to stand on (2026-12-07: the camp's
+       rocks now lie 10 to 40 out, and the nearest was one of those), so a few are tried in turn */
+    const near = (L.stones || []).slice().sort((a, b) => dist(here, a) - dist(here, b)).slice(0, 6); let k = 0;
+    const tryRock = () => { const r = near[k++]; if (!r) { then(false); return true; } botLeg(p, job, r, 'go', 6 * BOTS.press, () => { p.cast.bot.opened = 'rock'; open(); }, tryRock); return true; };
+    if (rock) return tryRock();
     then(false);
   }
   function findPlan(p, id, now) {                                 // the tribe's fire burning long enough, its pot free and on it or near: or null
@@ -457,7 +461,7 @@
   }
   function botLeg(p, job, to, stage, work, at, stuck) {           // a later leg of a job: walk to beside a tile, work there, then "at"
     const there = () => { if (p.job !== job) return; botFace(p, to[0], to[1]); job.stage = 'work'; job.until = tick + work; job.at = at; };
-    if (Math.abs(p.x - to[0]) + Math.abs(p.y - to[1]) <= 1) return there(); if (!routeTo(p, { x: to[0], y: to[1] })) { if (stuck) stuck(); return botDone(p); }
+    if (Math.abs(p.x - to[0]) + Math.abs(p.y - to[1]) <= 1) return there(); if (!routeTo(p, { x: to[0], y: to[1] })) { if (stuck && stuck() === true) return; return botDone(p); }   // (stuck may try another way: true keeps the job)
     job.stage = stage; p.then = there;
   }
   function botDone(p) { botToolsBack(p); const j = p.job; if (j && j.claim) delete botClaim[j.claim]; p.job = null; p.botWait = (120 + Math.random() * 900) * lazyOf(p); }
