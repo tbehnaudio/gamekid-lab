@@ -85,6 +85,16 @@ function foodAgain(F) {
   return S.rows.map(q => { const land = q.camps * (R.rock.gives.grub.aDay + rate), plan = land + q.camps * PLAN.food.trees + (q.day >= 10 ? q.camps * (PLAN.food.garden + PLAN.food.trap) : 0);
     return { round: q.round, day: q.day, left: q.left, camps: q.camps, merged: q.merged, need: q.needADay, grubs: q.camps * R.rock.gives.grub.aDay, coconuts: r1(q.camps * rate), cover: Math.round(100 * land / q.needADay), coverPlan: Math.round(100 * plan / q.needADay) }; });
 }
+/* THE BIG FIRE AND ITS WOOD (Tom, 14:12: "a bigger fire needs more wood ... harder to keep a bigger fire lit"; 14:26: "see how a tribe would
+   need to handle the wood to achieve a large fire and also keep it going"). A tree holds 2 sticks; waits from bare 4 and 2 real days (C).
+   Three ways to treat a tree: care (take one from a full tree), strip (take both, wait until it is full), grab (take each stick the moment it is there).
+   The big fire burns a stick in half the time (C). */
+function fire(trees) {
+  const w = CURVES.find(q => q.id === 'wood'), g = w.gaps, small = 24 / C.TUNE.fire.stick, big = small * 2;
+  const rate = { care: trees / g[1], strip: trees * w.holds / (g[0] + g[1]), grab: trees / g[0] };
+  const row = k => ({ aDay: r1(rate[k]), smallFireHours: r1(Math.min(24, rate[k] / small * 24)), bigFireHours: r1(Math.min(24, rate[k] / big * 24)) });
+  return { trees, dayOne: trees * w.holds, smallNeeds: small, bigNeeds: big, care: row('care'), strip: row('strip'), grab: row('grab'), tripsADayBig: big / C.TUNE.fire.carry, rackHolds: B.woodrack.holds, aRackRunsBigFireHours: r1(B.woodrack.holds / big * 24) };
+}
 const today = { bambooOneEach: Object.keys(B).reduce((a, k) => a + (B[k].needs.bamboo || 0), 0) + 5 * B.chair.needs.bamboo, bambooADay: R.bamboo.camp.n * 24 / R.bamboo.gives.bamboo.regrowHours, bambooStart: R.bamboo.camp.n * R.bamboo.gives.bamboo.each };
-const out = { days: DAYS, today, plan: PLAN, building: building(), formats: FORMATS.map(F => Object.assign({ format: F }, season(F))), stocked: FORMATS.map(stocked), curves: CURVES, plants: FORMATS.map(F => ({ format: F.name, rows: plants(F) })), foodAgain: FORMATS.map(F => ({ format: F.name, rows: foodAgain(F) })) };
+const out = { days: DAYS, today, plan: PLAN, building: building(), formats: FORMATS.map(F => Object.assign({ format: F }, season(F))), stocked: FORMATS.map(stocked), curves: CURVES, plants: FORMATS.map(F => ({ format: F.name, rows: plants(F) })), fire: [60, 96].map(fire), foodAgain: FORMATS.map(F => ({ format: F.name, rows: foodAgain(F) })) };
 if (require.main === module) console.log(JSON.stringify(out, null, 1)); else module.exports = out;
