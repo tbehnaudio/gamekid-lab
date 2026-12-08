@@ -3806,4 +3806,11 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - What follows (C): a game day need not be the same length as the next (day 1 may run Monday to Wednesday, day 2 Thursday to Sunday), and everything slows or quickens with it. The players' schedule shows the real dates beside each day number.
   - **This reverses 2026-12-03** ("we probably still want to use the real world days as the day, and just consider one day having multiple day and night cycles in the game"). The sky's day and night stay a short loop of their own.
   - It replaces the four clocks of `SEASON_PLAN.md`, section 2, with one.
+- 14:55 to 15:00, by voice, **the frame, said yes to:**
+  - Old era: "we have new era. Do we need to think about old era?" Told: tune for 26, keep the day count as a setting, no sums for 39 until a host wants it. "Okay, let's try it."
+  - The slinky, checked at his asking: 26 coils, one a game day, the same happening inside each; each coil can be pulled to its own length.
+  - Episodes: "Have we been thinking of this all wrong in terms of days when we should be thinking in terms of episodes?" Told: both. The host sets dates for episodes (a challenge and a Tribal); the game days fall between them; the economy stays in days. "That kind of matches what I was picturing".
+  - The off time: camp life, confessionals, gathering and building happen while the game days run between the events. How often a player needs to log in follows the stretch (every couple of real days in Fantasy Live, nearly daily in Prime time): "yes, it does."
+  - **"I think we're on the right track here. And with that, I'm giving you my verbal yes that I want you to proceed with your actions."** Then: **"Build."**
+  - **DONE on that word, the season model:** `SEASON_PLAN.md`, section 11; `tools/survivor_season.js`, MODEL and `model`. A proposal; nothing in the game changed by it.
 
