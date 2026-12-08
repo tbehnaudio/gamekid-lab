@@ -29,6 +29,10 @@ Each kind of data has one home. Code files (`data.js`, `crew.js`, `world.js`, `c
 | The schedule: kinds of event, defaults | `schedule.js` | `node tools/check_survivor_schedule.js` |
 | Challenge games | `games.js` | same |
 | The set: islands, bounds, marks | `set_chart.js` (made by `tools/survivor_set_chart.js`) | |
+| The set: where the boats land | `set_landings.js` | `tests/landings_test.py` |
+| The kinds of idol and advantage the host can hand out | `catalog.js`: PRESETS | `node tools/check_survivor_catalog.js` |
+
+Inside `catalog.js` the order is: things, then what holds and is built from them, then what the island gives, then the dials (grouped: the body, the camp, carrying and reaching, getting food, the world, travel, away), then the computer players, then the words for every dial. A new entry goes in its group, never at the end.
 
 Not data, on purpose: where things sit on a screen, colours, how a picture is drawn, and how long a press is held. They stay beside the code that draws them.
 See it all on `survivor_balance.html`.

@@ -3655,3 +3655,12 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
 - Changed on the second check: the season's set-up, the schedule's kinds and the challenge games stay in `season.js`, `schedule.js` and `games.js`. Each already has one home and a check.
 - Not data, on purpose: where things sit on a screen, colours, how a picture is drawn, how long a press is held.
 
+### 2026-12-08 11:35, a sorting pass, then the economy sweep
+- Tom: "Great do a pass to make sure things are sorted and grouped in the industry standard and logical way. Then proceed to do the economy sweep".
+- **The sorting pass: BUILT 2026-12-08.** Values unchanged (the catalogue compared part by part before and after).
+  - The dials in `catalog.js` are grouped by what they are about: the body, the camp, carrying and reaching, getting food, the world, travel, away. The words for them follow the same order, and so does the balance page (it was alphabetical).
+  - Two lists that were still in the host's code moved to data: the 22 landings (`set_landings.js`, new) and the kinds of idol and advantage (`catalog.js`, PRESETS).
+  - `RULES.md`, "Where data lives", says the order inside the catalogue and that a new entry goes in its group.
+  - Caught by the check on the way: two labels (the opening's film shots) dropped out while reordering; the check failed until they were back.
+- **The economy sweep: DONE, NOTHING CHANGED.** Findings, tables and Claude's recommendations are in `ECONOMY_SWEEP.md`; the sums are `node tools/survivor_sweep.js`. Waiting on Tom: the palms (24, 36 or 72), wood, bamboo outside the bounds, the spear, the chair.
+

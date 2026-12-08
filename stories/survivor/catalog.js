@@ -74,6 +74,24 @@
     flintrock_g: { word: 'FLINT ROCK', pile: 'Flint rock', pileAt: 270 },
   };
   const CATEGORIES = ['Food', 'Food, ready to eat', 'Comfort', 'Gear', 'Materials', 'Advantages'];   // the host's catalogue, in this order
+  /* the kinds of idol and advantage the host can hand out: [its name, what it does]. He can also write his own. */
+  const PRESETS = {
+    idol: [
+      ['Hidden immunity idol', 'Play it at tribal council after the vote, before the votes are read. Votes against you do not count.'],
+      ['Idol nullifier', 'Play it in secret when you vote. Name a player. If an idol is played for them, it does nothing.'],
+      ['Beware idol', 'It is yours now, and you have no vote until its condition is met.'],
+      ['Half an idol', 'It has no power alone. Join it with the other half.']
+    ],
+    advantage: [
+      ['Extra vote', 'Cast a second vote at one tribal council.'],
+      ['Steal a vote', 'Take one player\'s vote at tribal council and cast it yourself.'],
+      ['Block a vote', 'Stop one player from voting at one tribal council.'],
+      ['Safety without power', 'Leave tribal council before the vote. You are safe, and you do not vote.'],
+      ['Knowledge is power', 'Ask one player if they hold an idol or an advantage. If they do, it is yours.'],
+      ['Bank your vote', 'Skip your vote now. Cast an extra vote at a later tribal council.'],
+      ['Challenge advantage', 'A head start in the next challenge.']
+    ]
+  };
 
   /* ---------------------------------------------------------------- CONTAINERS ------------------------------------------------------------
      cap: [slots, how many of one thing a slot holds]. one: only one kind in it. food: food only. host: its name in the host's lists. */
@@ -116,27 +134,28 @@
   const SPAWN_MAX = 60;                                             // nothing a camp's ground gives stands farther from its beach than this
   const SPAWN_CLEAR = 9;                                            // nothing is planted nearer a camp's beach than this
 
-  /* ---------------------------------------------------------------- THE BODY, THE FIRE, THE PACK ------------------------------------------ */
+  /* ---------------------------------------------------------------- THE DIALS ---------------------------------------------------------------
+     Every number that tunes how the game plays, grouped by what it is about. What each one means: LABELS, further down. */
   const TUNE = {
-    belly:  {hours: 12, steep: 2.5},                             // hours from full to empty; how many times faster it drains when full than when nearly empty
-    thirst: {hours: 6, pts: [0, 0.1, 0.2, 0.3]},                  // hours from full to empty; the points each level pays
+    /* ---- the player's body */
+    belly:  {hours: 12, steep: 2.5},   // hours from full to empty; how many times faster it drains when full than when nearly empty
+    thirst: {hours: 6, pts: [0, 0.1, 0.2, 0.3]},   // hours from full to empty; the points each level pays
+    sleep:  {mat: 0.25, chair: 0.25},   // points an hour of night asleep pays, on a mat, in a chair
+    /* ---- the camp */
     fire:   {hours: 8, stick: 1, pot: 3, carry: 6, near: 3, pts: [0, 1, 2, 3], cook: [0, 1, 1.5, 2]},   // hours a full fire burns; what a stick adds; ...; the points and the cooking speed of each level (what a tree gives: RESOURCES.tree)
-    pack:   {slots: 9},                                        // slots in the backpack
-    sleep:  {mat: 0.25, chair: 0.25},                             // points an hour of night asleep pays, on a mat, in a chair
-    /* ---- reach: how far things can be done from */
-    reach:  {place: 3, magnet: 1.5, flint: [50, 60]},             // tiles a build can be placed from you; tiles a thing flies to your hand from; a camp's flint rock lies this far from its beach
-    /* ---- the night, as it is drawn */
-    night:  {col: [58, 66, 128], warm: [255, 168, 112], glow: [255, 226, 180], fire: [2, 3, 4], torch: 2.5, flick: 1.5},   // the full-night tint (multiplied), the dusk tint, the light's colour; glow radius in tiles by fire level, for a torch; flicker in dots
-    /* ---- fishing */
+    /* ---- carrying and reaching */
+    pack:   {slots: 9},   // slots in the backpack
+    reach:  {place: 3, magnet: 1.5, flint: [50, 60]},   // tiles a build can be placed from you; tiles a thing flies to your hand from; a camp's flint rock lies this far from its beach
+    /* ---- getting food */
     fishing: {gap: [60, 120], throws: 3, beat: 18, pace: [0.45, 0.75], reach: [9, 6]},   // seconds between fish; throws a trip; ticks the spear takes; how fast a fish swims (dots a tick); how near counts
-    /* ---- the island clock (the host can change it for a season) */
-    clock:  {day: 7, night: 5, fade: 30},                         // hours of light; hours of dark; minutes a fade takes
-    /* ---- the well and its path */
-    well:   {in: 2, sway: 4, from: 4},                            // tiles in from the camp's edge; how wide the path's S swings; tiles from the beach the S starts
-    /* ---- boats and the walk in (ticks, 60 a second, unless said) */
+    /* ---- the world: its clock, its night, the well */
+    clock:  {day: 7, night: 5, fade: 30},   // hours of light; hours of dark; minutes a fade takes
+    night:  {col: [58, 66, 128], warm: [255, 168, 112], glow: [255, 226, 180], fire: [2, 3, 4], torch: 2.5, flick: 1.5},   // the full-night tint (multiplied), the dusk tint, the light's colour; glow radius in tiles by fire level, for a torch; flicker in dots
+    well:   {in: 2, sway: 4, from: 4},   // tiles in from the camp's edge; how wide the path's S swings; tiles from the beach the S starts
+    /* ---- travel: boats and the walk in (ticks, 60 a second, unless said) */
     boats:  {ride: 270, walkIn: 100, boardGap: 7, outGap: 7, shoreFar: 14, min: 54, openSail: 160, openIn: 22, film1: 210, film2: 185},   // the ride; the walk in from the landing; between one person stepping in, and out; tiles from shore that count as inland; the smallest a boat is drawn (screen dots); the opening: the sail in, tiles out it starts, its two film shots
     /* ---- away from the game */
-    away:   {graceMs: 30000}                                      // gone this long, a player's shared tools go home to the landing
+    away:   {graceMs: 30000}   // gone this long, a player's shared tools go home to the landing
   };
 
   /* ---------------------------------------------------------------- THE COMPUTER PLAYERS --------------------------------------------------
@@ -173,24 +192,18 @@
   const LABELS = {
     'belly.hours': 'Hunger: hours from full to empty', 'belly.steep': 'Hunger: times faster it drains when full than when nearly empty',
     'thirst.hours': 'Thirst: hours from full to empty', 'thirst.pts': 'Thirst: points an hour, by level (empty, low, medium, high)',
-    'fire.hours': 'Fire: hours a full fire burns', 'fire.stick': 'Fire: hours one stick adds', 'fire.pot': 'Fire: places in the pot, at most (one a person at the fire)', 'fire.carry': 'Fire: sticks carried at once',
-    'fire.near': 'Fire: steps away that still count as at the fire', 'fire.pts': 'Fire: points an hour, by level (out, low, steady, roaring)', 'fire.cook': 'Fire: cooking speed, by level (out, low, steady, roaring)',
-    'pack.slots': 'Backpack: slots', 'sleep.mat': 'Sleep: points an hour asleep on a mat, at night', 'sleep.chair': 'Sleep: points an hour asleep in a chair, at night',
+    'sleep.mat': 'Sleep: points an hour asleep on a mat, at night', 'sleep.chair': 'Sleep: points an hour asleep in a chair, at night',
+    'fire.hours': 'Fire: hours a full fire burns', 'fire.stick': 'Fire: hours one stick adds', 'fire.pot': 'Fire: places in the pot, at most (one a person at the fire)', 'fire.carry': 'Fire: sticks carried at once', 'fire.near': 'Fire: steps away that still count as at the fire', 'fire.pts': 'Fire: points an hour, by level (out, low, steady, roaring)', 'fire.cook': 'Fire: cooking speed, by level (out, low, steady, roaring)',
+    'pack.slots': 'Backpack: slots',
     'reach.place': 'Reach: tiles from you a build can be placed', 'reach.magnet': 'Reach: tiles from which a thing flies to your hand', 'reach.flint': 'Reach: tiles from a camp\'s beach to its flint rock (least, most)',
-    'night.col': 'Night: the full-night tint (red, green, blue)', 'night.warm': 'Night: the dusk tint', 'night.glow': 'Night: the colour of firelight', 'night.fire': 'Night: tiles a fire lights, by level (low, steady, roaring)', 'night.torch': 'Night: tiles a torch lights', 'night.flick': 'Night: how much the light flickers, in dots',
     'fishing.gap': 'Fishing: seconds between fish (least, most)', 'fishing.throws': 'Fishing: throws a trip', 'fishing.beat': 'Fishing: ticks a throw takes', 'fishing.pace': 'Fishing: how fast a fish swims, dots a tick (slowest, fastest)', 'fishing.reach': 'Fishing: how near the spear must land, in dots (across, down)',
     'clock.day': 'Island clock: hours of light in a cycle', 'clock.night': 'Island clock: hours of dark in a cycle', 'clock.fade': 'Island clock: minutes a fade between them takes',
+    'night.col': 'Night: the full-night tint (red, green, blue)', 'night.warm': 'Night: the dusk tint', 'night.glow': 'Night: the colour of firelight', 'night.fire': 'Night: tiles a fire lights, by level (low, steady, roaring)', 'night.torch': 'Night: tiles a torch lights', 'night.flick': 'Night: how much the light flickers, in dots',
     'well.in': 'Well: tiles in from the camp\'s far edge', 'well.sway': 'Well: how wide its path swings', 'well.from': 'Well: tiles from the beach its path starts',
-    'boats.ride': 'Boats: ticks a boat ride lasts', 'boats.walkIn': 'Boats: ticks of the walk in from the landing', 'boats.boardGap': 'Boats: ticks between one person stepping in and the next', 'boats.outGap': 'Boats: ticks between one person stepping out and the next',
-    'boats.shoreFar': 'Boats: tiles from any shore that count as inland', 'boats.min': 'Boats: the smallest a boat is drawn, in screen dots', 'boats.openSail': 'The opening: ticks the boats sail in', 'boats.openIn': 'The opening: tiles out the boats start', 'boats.film1': 'The opening: ticks of the first film shot', 'boats.film2': 'The opening: ticks of the second film shot',
+    'boats.ride': 'Boats: ticks a boat ride lasts', 'boats.walkIn': 'Boats: ticks of the walk in from the landing', 'boats.boardGap': 'Boats: ticks between one person stepping in and the next', 'boats.outGap': 'Boats: ticks between one person stepping out and the next', 'boats.shoreFar': 'Boats: tiles from any shore that count as inland', 'boats.min': 'Boats: the smallest a boat is drawn, in screen dots', 'boats.openSail': 'The opening: ticks the boats sail in', 'boats.openIn': 'The opening: tiles out the boats start', 'boats.film1': 'The opening: ticks of the first film shot', 'boats.film2': 'The opening: ticks of the second film shot',
     'away.graceMs': 'Away: milliseconds gone before a player\'s shared tools go home',
-    'bots.body.eatAt': 'They go for food at this belly step or under (0 is empty)', 'bots.body.lazy': 'They wait up to this many hours before going', 'bots.body.woodAt': 'They fetch wood when the fire is at this level or under', 'bots.body.reach': 'Tiles from camp they look for things',
-    'bots.body.work': 'Ticks spent at a task', 'bots.body.carry': 'Sticks carried a trip', 'bots.body.light': 'Ticks to light a cold fire by rubbing', 'bots.body.press': 'Ticks to open a coconut with a machete (six times this on a rock)', 'bots.body.tile': 'Ticks counted for a tile of walking, when choosing rock or machete',
-    'bots.body.fishHit': 'Chance a throw catches a fish', 'bots.body.fishTries': 'Throws before they give up', 'bots.body.fishAt': 'Chance they fish when food is not what they care for most',
-    'bots.brain.go': 'A job is worth doing when need times dial reaches this', 'bots.brain.stick': 'Stubborn: how much they lean to the job they did last', 'bots.brain.noise': 'Fickle: how much chance is added', 'bots.brain.haul': 'Bamboo carried to a site a trip, at most',
-    'bots.brain.near': 'Tiles from home they build within', 'bots.brain.sight': 'Tiles from which they see a flint rock', 'bots.brain.keep': 'Coconuts they keep on them', 'bots.brain.larder': 'A table or crate is stocked up to this many of one food',
-    'bots.brain.explore': 'Hours until a walk out is wanted again', 'bots.brain.company': 'Hours until company is wanted again', 'bots.brain.rest': 'Hours until a rest is wanted again', 'bots.brain.restFor': 'Ticks a rest lasts (half to one and a half times this)', 'bots.brain.chat': 'Ticks they stand with a tribemate',
-    'bots.brain.far': 'Tiles a walk out goes (least, most)', 'bots.brain.well': 'Tiles from home a well may be', 'bots.brain.want': 'What they build, in this order'
+    'bots.body.eatAt': 'They go for food at this belly step or under (0 is empty)', 'bots.body.lazy': 'They wait up to this many hours before going', 'bots.body.woodAt': 'They fetch wood when the fire is at this level or under', 'bots.body.reach': 'Tiles from camp they look for things', 'bots.body.work': 'Ticks spent at a task', 'bots.body.carry': 'Sticks carried a trip', 'bots.body.light': 'Ticks to light a cold fire by rubbing', 'bots.body.press': 'Ticks to open a coconut with a machete (six times this on a rock)', 'bots.body.tile': 'Ticks counted for a tile of walking, when choosing rock or machete', 'bots.body.fishHit': 'Chance a throw catches a fish', 'bots.body.fishTries': 'Throws before they give up', 'bots.body.fishAt': 'Chance they fish when food is not what they care for most',
+    'bots.brain.go': 'A job is worth doing when need times dial reaches this', 'bots.brain.stick': 'Stubborn: how much they lean to the job they did last', 'bots.brain.noise': 'Fickle: how much chance is added', 'bots.brain.haul': 'Bamboo carried to a site a trip, at most', 'bots.brain.near': 'Tiles from home they build within', 'bots.brain.sight': 'Tiles from which they see a flint rock', 'bots.brain.keep': 'Coconuts they keep on them', 'bots.brain.larder': 'A table or crate is stocked up to this many of one food', 'bots.brain.explore': 'Hours until a walk out is wanted again', 'bots.brain.company': 'Hours until company is wanted again', 'bots.brain.rest': 'Hours until a rest is wanted again', 'bots.brain.restFor': 'Ticks a rest lasts (half to one and a half times this)', 'bots.brain.chat': 'Ticks they stand with a tribemate', 'bots.brain.far': 'Tiles a walk out goes (least, most)', 'bots.brain.well': 'Tiles from home a well may be', 'bots.brain.want': 'What they build, in this order'
   };
 
 
@@ -223,7 +236,7 @@
     GRUB: () => ({ live: RESOURCES.rock.camp.n, grubs: RESOURCES.rock.gives.grub.aDay }),
     SPAWN: () => { const c = k => RESOURCES[k].camp; return { max: SPAWN_MAX, palms: { n: c('palm').n, band: c('palm').band }, rocks: { n: c('rock').n, band: c('rock').band }, bamboo: { n: c('bamboo').n, band: c('bamboo').band, apart: c('bamboo').apart }, pines: { n: c('pine').n, band: c('pine').band } }; }
   };
-  const CAT = { THINGS, CATEGORIES, BOXES, BUILDS, CRAFTS, FIXTURES, RESOURCES, SPAWN_MAX, SPAWN_CLEAR, TUNE, BOTS, LABELS, VIEWS };
+  const CAT = { THINGS, CATEGORIES, PRESETS, BOXES, BUILDS, CRAFTS, FIXTURES, RESOURCES, SPAWN_MAX, SPAWN_CLEAR, TUNE, BOTS, LABELS, VIEWS };
   root.SURVIVOR_CATALOG = CAT; if (root.G) root.G.SURVIVOR_CATALOG = CAT;
   if (typeof module !== 'undefined' && module.exports) module.exports = CAT;
 })(typeof window !== 'undefined' ? window : globalThis);

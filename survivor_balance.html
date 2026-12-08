@@ -84,18 +84,18 @@
     island: { name: 'The island', rows: () => [].concat(...Object.keys(R).map(k => { const r = R[k]; return Object.keys(r.gives).map(id => { const g = r.gives[id], s = supply[id];
         return { id, name: r.name + (r.camp.atLeast ? ' (or more)' : ''), cat: 'Island', gives: title(T[id].word), n: r.camp.n, near: r.camp.band[0], far: r.camp.band[1], each: g.each != null ? g.each : g.first != null ? g.first + ' + ' + g.more : '', back: g.allBackHours ? 'All back after ' + g.allBackHours + ' h' : g.regrowHours ? 'One every ' + g.regrowHours + ' h' : g.moreAfterMin ? 'One more after ' + g.moreAfterMin + ' min, then none' : g.aDay ? g.aDay + ' of the ' + r.camp.n + ' each day' : '', start: s.start, day: r1(s.day) }; }); })),
       cols: [['name', 'Plant or rock'], ['gives', 'Gives'], ['n', 'A camp has', 1], ['near', 'Nearest', 1], ['far', 'Farthest', 1], ['each', 'On each'], ['back', 'Comes back'], ['start', 'A camp, day one', 1], ['day', 'A camp, a day', 1]], sort: ['start', -1] },
-    dials: { name: 'Dials', rows: () => { const out = [], add = (g, n, v, w) => out.push({ id: null, name: n, cat: g, val: show(v), what: w });
+    dials: { name: 'Dials', rows: () => { const out = [], add = (g, n, v, w) => out.push({ id: null, name: n, cat: g, val: show(v), what: w, order: out.length });   // (order: as the catalogue groups them)
         /* every dial of TUNE, in the words the catalogue gives it (LABELS: "Group: what it is") */
         Object.keys(C.LABELS).filter(q => !/^bots\./.test(q)).forEach(q => { const L = C.LABELS[q], k = L.indexOf(': '); add(L.slice(0, k), L.slice(k + 2, k + 3).toUpperCase() + L.slice(k + 3), at(C.TUNE, q), ''); });
         Object.keys(C.BOXES).forEach(k => add('Containers', title(C.BOXES[k].name), C.BOXES[k].cap[0] + ' slots of ' + C.BOXES[k].cap[1], (C.BOXES[k].food ? 'food only' : '') + (C.BOXES[k].one ? ', one kind' : '')));
         add('The island', 'Farthest anything stands from a camp\'s beach', C.SPAWN_MAX + ' tiles', ''); add('The island', 'Nothing is planted nearer the beach than', C.SPAWN_CLEAR + ' tiles', ''); return out; },
-      cols: [['cat', 'Dial'], ['name', 'What'], ['val', 'Value', 1], ['what', 'Notes']], sort: ['cat', 1] },
+      cols: [['cat', 'Dial'], ['name', 'What'], ['val', 'Value', 1], ['what', 'Notes']], sort: ['order', 1] },
     bots: { name: 'Computer players', rows: () => { const B = C.BOTS, out = [];
         Object.keys(C.LABELS).filter(q => /^bots\./.test(q)).forEach(q => out.push({ id: null, name: C.LABELS[q], cat: /^bots\.body/.test(q) ? 'Body' : 'Brain', val: show(at({ bots: B }, q)), what: '(C)' }));
         B.scheds.forEach(([k, n]) => out.push({ id: null, name: n + ': hours in the game', cat: 'Hours', val: B.hours[k].map(h => clock(h[0]) + ' to ' + clock(h[1])).join(', '), what: '(C)' }));
         out.push({ id: null, name: 'Casual: the lunch visit, every other day', cat: 'Hours', val: clock(B.hours.lunch[0]) + ' to ' + clock(B.hours.lunch[1]), what: '(C)' });
-        out.push({ id: null, name: 'What they eat, the first they have', cat: 'Body', val: B.eats.map(id => title(T[id].word)).join(', '), what: '' }); return out; },
-      cols: [['cat', 'Part'], ['name', 'What'], ['val', 'Value', 1], ['what', 'Notes']], sort: ['cat', 1] },
+        out.push({ id: null, name: 'What they eat, the first they have', cat: 'Body', val: B.eats.map(id => title(T[id].word)).join(', '), what: '' }); const rank = { Body: 0, Brain: 1, Hours: 2 }; out.forEach((r, i) => { r.order = rank[r.cat] * 100 + i; }); return out; },
+      cols: [['cat', 'Part'], ['name', 'What'], ['val', 'Value', 1], ['what', 'Notes']], sort: ['order', 1] },
     styles: { name: 'Play styles', rows: () => { const B = C.BOTS; return Object.keys(B.styles).map(n => Object.assign({ id: null, name: n, cat: 'Style' }, B.styles[n])); },
       cols: [['name', 'Style']].concat(C.BOTS.dials.concat(C.BOTS.numbers, [C.BOTS.efficient]).map(q => [q[0], q[1], 1])), sort: ['name', 1] },
     events: { name: 'Events', rows: () => (window.SURVIVOR_EVENTS ? SURVIVOR_EVENTS.EVENTS : []).map(e => ({ id: null, name: e.icon + ' ' + e.name, cat: 'Event', stages: e.stages.map(q => q.name).join(' \u2192 '), n: e.stages.length,
