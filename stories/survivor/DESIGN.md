@@ -3741,4 +3741,9 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
 - 14:04, typed, **keep it tunable; easier, not faster:** "We also have to keep this tunable and think about other levers at our disposal, like creating new things to build, like fish traps, which can both make you use resources but also can make you gain resources faster, like fish, or not necessarily faster but easier. Maybe that's the key. We don't necessarily have to make the resources come faster. We can just make them come a little easier and a little more passive."
   - So: a second kind of lever beside counts, curves and costs. Things to build that cost resources and then bring resources in with less work (the fish trap is his example). Progress in a season is the same resources coming easier, not more of them. LOGGED, NOT BUILT; a direction, no thing chosen.
   - Claude's notes (C): this is the usual late-game step in such games (the work turns from doing to tending). Two cautions from the log: passive points were flagged on 2026-12-03 (the fire and sleep earn with nobody playing), so a passive build should bring in resources, not points; and a cap on what it holds until someone empties it keeps players coming back.
+- 14:07, typed: "Let's add fish traps for sure. They also can have a rate lol. No garden. Not on theme. We need on theme things."
+  - **Fish traps are in.** A thing to build that catches fish with nobody there, at a rate of its own. LOGGED, NOT BUILT: no cost, rate or limit chosen.
+  - **No garden.** It is not on theme. Struck from the proposal in `SEASON_PLAN.md` (it was Claude's idea, tier 3).
+  - **A rule for every idea from here: on theme.** What is added has to belong on a Survivor beach.
+  - Claude's note (C): a trap fits the one system of 13:52 as it stands (what it holds, and a list of waits for each fish), so it needs no rule of its own.
 

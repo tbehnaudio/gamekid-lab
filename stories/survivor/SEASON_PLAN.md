@@ -247,3 +247,11 @@ What the land gives each real day, with coconuts that grow back, against two mea
 - **At the merge it drops to 36 to 45%,** then climbs back as people go.
 - So food swings the wrong way for "exciting the whole time": slack, a crash, slack again. Two dials would flatten it (C): slower coconuts before the merge (waits of 36 and 18 days bring day one down to about 72%), and a merge camp with more plants than a tribe camp (twice as many lifts the merge to about 70%).
 - Day one's stock matters as much as the rate: 96 coconuts is 8 days of all a tribe's food. Starting the palms half grown would halve it.
+
+## 9. Since this was written (the same day)
+
+- **The garden is out** (Tom, 14:07: "No garden. Not on theme. We need on theme things."). Read sections 4, 5 and 8 without it: tier 3 is 6 bamboo and 2 points less, and the land gives 1.3 fewer meals a day from day 10.
+- **Fish traps are in** ("for sure"), with a rate of their own.
+- **Tune for perfect management** (13:59), and **costs are sized last and go up** (14:02): the costs in section 4 are placeholders.
+- **Easier, not faster** (14:04): later builds bring the same resources in with less work.
+
