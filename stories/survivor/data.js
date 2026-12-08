@@ -1310,6 +1310,9 @@
   const sticks = () => crew.sticks || (crew.sticks = {});
   const stickNow = (k, now) => { const q = sticks()[k] || [0, 0]; return CAT.grow(q[0], q[1], FIRE.perTree, FIRE.gaps, now, DAY_MS); };
   function sticksLeft(x, y) { return stickNow(treeKey(x, y), Date.now())[0] < FIRE.perTree; }
+  /* is it one of the firewood trees? On the island a camp has so many (catalog.js, RESOURCES.tree; world.js marks them); off it, every tree is. */
+  const woodTree = (x, y) => { const at = ISLAND.where(G.mapId, x, y); return at.map !== 'world' || !G.islandWood || G.islandWood(at.x, at.y); };
+  G.survivorSticks = (x, y) => (G.islandWood && !G.islandWood(x, y)) ? 0 : FIRE.perTree - stickNow('world:' + x + ',' + y, Date.now())[0];   // by island tile (tools, tests, the computer players)
   function sticksTook(x, y) { const k = treeKey(x, y), now = Date.now(), q = stickNow(k, now); sticks()[k] = CAT.take(q[0], q[1], now); crewSave(); }
   const mins = ms => Math.max(1, Math.ceil(ms / 60000));
   const burnWord = (c, now) => { const h = (c.until - now) / HOUR; return h >= 1 ? 'About ' + Math.round(h) + (Math.round(h) === 1 ? ' hour' : ' hours') + ' of wood left.' : 'Under an hour of wood left.'; };
@@ -1430,7 +1433,7 @@
   };
 
   /* the palms' numbers, to be turned: coconuts at first, how many more grow back, and after how many minutes */
-  const PALM = (q => K === 1 ? q : Object.assign({}, q, { regrow: q.regrow * K }))(CAT.VIEWS.PALM());
+  const PALM = CAT.VIEWS.PALM();                                 // coconuts on a palm, and the wait for one to come back (game days: the one regrowth rule)
   G.SURVIVOR_PALM = PALM;
   const palms = () => crew.palms || (crew.palms = {});
   let palmDo = { k: null, what: null };
@@ -1463,6 +1466,7 @@
   G.SURVIVOR_FROND = FROND;
   function palmNow(k, now) {                                     // the palm as it stands now, its fronds grown back as far as they have
     const q = (palms()[k] || [0, 0]).slice(); q[2] = q[2] || 0; q[3] = q[3] || 0; q[4] = q[4] || 0;
+    { const r = CAT.grow(q[0], q[1], PALM.each, PALM.gaps, now, DAY_MS); q[0] = r[0]; q[1] = r[1]; }   // its coconuts come back too (Tom, 2026-12-08: one system for every plant)
     if (!q[4]) { const r = CAT.grow(q[2], q[3], FROND.each, FROND.gaps, now, DAY_MS); q[2] = r[0]; q[3] = r[1]; }
     return q;
   }
@@ -1479,7 +1483,7 @@
     return q; }
   const leavesLeft = q => LEAF.each - q[0];
   G.survivorPine = (x, y) => ({ leaves: leavesLeft(pineNow(x + ',' + y, Date.now())) });   // tools and tests
-  G.survivorPalm = (x, y) => { const q = palmNow(x + ',' + y, Date.now()); return { coconuts: q[0], fronds: frondsLeft(q), dead: !!q[4] }; };   // tools and tests
+  G.survivorPalm = (x, y) => { const q = palmNow(x + ',' + y, Date.now()); return { coconuts: q[0], left: PALM.each - q[0], fronds: frondsLeft(q), dead: !!q[4] }; };   // tools and tests
   function deadIn(id) {                                          // show the bare palms of one built room (and the dead ones of a season from before palms rested)
     const r = G.maps[id]; if (!r || !r.world) return; const pm = palms();
     const now = Date.now(), ALIVE = { Px: 'P', Pgx: 'Pg' };
@@ -1517,10 +1521,9 @@
       return work(x, y, 3, 'SHAKE', async () => {
         const now = Date.now(), q = palmNow(k, now);
         if (frondsLeft(q) < 1) return say('A bare palm. Its fronds are growing back.');
-        if (q[0] >= PALM.first + PALM.more) return say('No coconuts left on this palm.');
-        if (q[0] >= PALM.first && now - q[1] < PALM.regrow * 60000) return say('No coconuts on this palm. One more is growing. Come back later.');
+        if (q[0] >= PALM.each) return say('No coconuts on this palm. One is growing. Come back later.');
         if (!await drop('coconut', x, y)) return say('Nothing falls. Pick up what is lying round the palm first.');
-        q[0]++; q[1] = now; palms()[k] = q; crewSave();
+        { const r = CAT.take(q[0], q[1], now); q[0] = r[0]; q[1] = r[1]; } palms()[k] = q; crewSave();
       });
     },
     /* a bare palm: stripped of its fronds, it gives nothing until one has grown back; then it is a palm again */
@@ -1539,11 +1542,13 @@
     F: () => say('The tribe flag.'),
     /* firewood: fallen sticks and driftwood, picked up by hand by anyone (Tom). Under any big tree, and among the mangroves */
     t: (x, y) => work(x, y, 3, 'GATHER', async () => {
+      if (!woodTree(x, y)) return say('A dakua, the Fiji kauri. No dry sticks under this one.');
       if (!sticksLeft(x, y)) return say('A dakua, the Fiji kauri. No more dry sticks under it for now.');
       if (!await drop('wood', x, y)) return say('Pick up what is lying about first.');
       sticksTook(x, y);
     }),
     D: (x, y) => work(x, y, 3, 'GATHER', async () => {
+      if (!woodTree(x, y)) return say('Mangrove: dogo and tiri. No driftwood in these roots.');
       if (!sticksLeft(x, y)) return say('Mangrove: dogo and tiri. No more driftwood in its roots for now.');
       if (!await drop('wood', x, y)) return say('Pick up what is lying about first.');
       sticksTook(x, y);
@@ -2329,7 +2334,7 @@
      tribe can see at a glance which palms have fronds to give and which is on its last. */
   G.overlays.unshift(function drawStands() {                      // a cut stand shows it: fewer canes, then stumps
     if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || !G.survivorBambooArt) return; const bm = stands(), now = Date.now();
-    Object.keys(bm).forEach(k => { if (!(bm[k] && bm[k][0] > 0)) return; const left = canesLeft(standNow(k, now)), n = left >= 5 ? 3 : left >= 3 ? 2 : left >= 1 ? 1 : 0; if (n >= 3) return;
+    Object.keys(bm).forEach(k => { if (!(bm[k] && bm[k][0] > 0)) return; const left = canesLeft(standNow(k, now)), n = Math.ceil(left * 3 / BAMBOO.each); if (n >= 3) return;
       const c = k.split(',').map(Number), r = ISLAND.rooms({ map: 'world', x: c[0], y: c[1] }).find(m => m[0] === G.mapId); if (!r) return;
       const at = G.at(r[1], r[2]); if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return; if (!(G.map.t[r[2]] && G.map.t[r[2]][r[1]] === 'm')) return;
       if (G.tiles && G.tiles.g) G.ctx.drawImage(G.tiles.g, at.x, at.y);
@@ -2343,8 +2348,17 @@
     if (!mTiles || mTiles.t !== G.map.t) { const l = []; G.map.t.forEach((row, y) => { for (let x = 0; x < row.length; x++) if (row[x] === 'm') l.push([x, y]); }); mTiles = { t: G.map.t, l }; }
     const bm = stands(), now = Date.now();
     mTiles.l.forEach(([x, y]) => { const at = G.at(x, y - 1); if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return;
-      const w = ISLAND.where(G.mapId, x, y), k = w.x + ',' + w.y, left = bm[k] && bm[k][0] > 0 ? canesLeft(standNow(k, now)) : BAMBOO.each, n = left >= 5 ? 3 : left >= 3 ? 2 : left >= 1 ? 1 : 0;
+      const w = ISLAND.where(G.mapId, x, y), k = w.x + ',' + w.y, left = bm[k] && bm[k][0] > 0 ? canesLeft(standNow(k, now)) : BAMBOO.each, n = Math.ceil(left * 3 / BAMBOO.each);
       if (n) G.ctx.drawImage(G.survivorBambooTopPic(n), Math.round(at.x), Math.round(at.y)); });
+  });
+  /* STICKS SHOW AT A FIREWOOD TREE'S FOOT, while it has any */
+  let tTiles = null;
+  G.overlays.unshift(function drawSticks() {
+    if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || !G.survivorSticksArt || !G.islandWood || packView) return;
+    if (!tTiles || tTiles.t !== G.map.t || tTiles.id !== G.mapId) { const l = []; G.map.t.forEach((row, y) => { for (let x = 0; x < row.length; x++) if (row[x] === 't' || row[x] === 'D') { const w = ISLAND.where(G.mapId, x, y); if (w.map === 'world' && G.islandWood(w.x, w.y)) l.push([x, y, 'world:' + w.x + ',' + w.y]); } }); tTiles = { t: G.map.t, id: G.mapId, l }; }
+    const now = Date.now();
+    tTiles.l.forEach(([x, y, k]) => { const at = G.at(x, y); if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return; const n = FIRE.perTree - stickNow(k, now)[0]; if (n < 1) return;
+      G.survivorSticksArt({ px: (i, j, col) => G.rect(at.x + i, at.y + j, 1, 1, col), rect: (i, j, w, h, col) => G.rect(at.x + i, at.y + j, w, h, col) }, n); });
   });
   G.overlays.unshift(function drawFronds() {
     if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || !G.survivorPalmArt) return; const pm = palms(), now = Date.now();
