@@ -53,10 +53,10 @@ with sync_playwright() as p:
     seats = {q[0]: (q[3], q[4]) for q in G()["marks"]}
     pg.click("#tools [data-tool=players]"); pg.wait_for_timeout(600)
     if ev("() => document.body.classList.contains('shut')"): pg.click("#tools [data-tool=players]"); pg.wait_for_timeout(500)
-    ok("Roam and Home are in the tribe's head, which does not scroll", ev("() => !!document.querySelector('#tab-cast .tcol .thead [data-roam]') && !document.querySelector('#tab-cast .tcol .cbody [data-roam]')"))
+    ok("Roam and Home are no longer on the tribe's head (they are in Events: Tom, 2026-12-07)", not ev("() => !!document.querySelector('#tab-cast .tcol [data-roam]')"))
     ok("the head is just the tribe's name (no beach, no island)", ev("() => !document.querySelector('#tab-cast .tcol h2 small')"))
     pg.screenshot(path=SH + "tr_5_tribes.png")
-    ev("() => document.querySelector('#tab-cast .tcol .thead [data-roam]').click()"); pg.wait_for_timeout(2500)
+    ev("() => CREWVIEW.tripGo('Tribal', 'roam')"); pg.wait_for_timeout(2500)   # as Events' Let them roam does
     now = ev("() => CREWVIEW.people.filter(p => p.cast && p.cast.tribe === 0 && !p.cast.out).map(p => [p.who, p.x, p.y, !!p.sat, !!p.hold])")
     ok("Let them roam: everyone is up off their stump and free", all((q[1], q[2]) != seats.get(q[0]) and not q[3] and not q[4] for q in now), now)
     pg.screenshot(path=SH + "tr_6_roam.png")

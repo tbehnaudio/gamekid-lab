@@ -39,6 +39,9 @@ Update this page at the end of every work session. Last updated 2026-12-07, even
   Schedules (grinder, regular, casual), their mat, logging off on the mat or in a chair, back when their hours begin.
 - The island clock (7 day, 5 night; Settings card under Schedule) and night on the screen. Mat woven on BUILD; sleep 0.25/h on your mat at night.
   The chair (6 bamboo), sitting by day 0.25/h. Sleep row in the score.
+- From the 19:29 call: flint rock within 50 tiles; Clear board tap then OK (no password), foot in halves; Roam/Reframe/Out on the chips row in words;
+  shorter search bar; tribe head = colour stripe, name that shrinks to fit, score and mail below, no place row; Send home stage on opening and
+  challenge (roam, then Send them home later); Efficiency 1 to 3 for computer players.
 
 ## Next, in Tom's order (mechanics first)
 1. Sleep, the rest of it: the woven and real pillow (set on the mat), the bench, the shelter and tarp rungs.
@@ -49,11 +52,10 @@ Update this page at the end of every work session. Last updated 2026-12-07, even
 6. Not for computer players, still owed: the storm, carrying built things, shelter, chair, bench, mats, the tile hunt challenge.
 
 ## Waiting on Tom
-- Try on his phone: the map at reach 8; the Clear board password box (does it still jump or hide behind the keyboard).
+- Try on his phone: the map at reach 8; what night looks like. (A home-screen link can hold an old copy: re-add it.)
 - He will re-tell the tile hunt challenge in full when it is time.
-- Which screen said "no item on the ground" when he attached the flint rock.
-- His note "about changing the way that the players worked": not in the repo or the log, and the Story Editor notes cannot be read from the cloud.
-- Confirm: for a trail torch the machete goes back after the frond, so the one cane is cut by hand (`DESIGN.md`, 7 December, coconuts and fishing).
+- The scope of the balance and fairness pass on resources (the count of every camp is in DESIGN.md, the 19:29 call).
+- Whether a plain Move trip should keep its two buttons on the tribe head (Claude's call while building).
 - The merged branch `tom/setup-fix` could not be deleted from the cloud (proxy refuses); delete it in GitHub Desktop or on github.com.
 
 ## Known rough edges

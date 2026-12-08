@@ -48,13 +48,14 @@
   const DIALS = [['food', 'Food'], ['water', 'Water'], ['fire', 'Fire'], ['build', 'Building'], ['explore', 'Exploring'], ['company', 'Company'], ['rest', 'Rest'], ['tribe', 'Tribe-minded']];
   const NUMBERS = [['lazy', 'Lazy'], ['fickle', 'Fickle'], ['stubborn', 'Stubborn']];
   const STYLES = {
-    Provider:      { food: 3, water: 2, fire: 1, build: 1, explore: 1, company: 1, rest: 1, tribe: 2, lazy: 1, fickle: 1, stubborn: 2 },
-    'Fire keeper': { food: 1, water: 1, fire: 3, build: 1, explore: 0, company: 1, rest: 1, tribe: 2, lazy: 1, fickle: 0, stubborn: 3 },
-    Builder:       { food: 1, water: 1, fire: 1, build: 3, explore: 1, company: 0, rest: 1, tribe: 2, lazy: 0, fickle: 1, stubborn: 2 },
-    Explorer:      { food: 1, water: 1, fire: 0, build: 1, explore: 3, company: 1, rest: 0, tribe: 0, lazy: 1, fickle: 3, stubborn: 1 },
-    Talker:        { food: 1, water: 1, fire: 1, build: 0, explore: 1, company: 3, rest: 1, tribe: 1, lazy: 2, fickle: 2, stubborn: 0 },
-    Loafer:        { food: 1, water: 1, fire: 0, build: 0, explore: 0, company: 2, rest: 3, tribe: 0, lazy: 3, fickle: 1, stubborn: 1 }
-  };
+    Provider:      { food: 3, water: 2, fire: 1, build: 1, explore: 1, company: 1, rest: 1, tribe: 2, lazy: 1, fickle: 1, stubborn: 2, efficient: 3 },
+    'Fire keeper': { food: 1, water: 1, fire: 3, build: 1, explore: 0, company: 1, rest: 1, tribe: 2, lazy: 1, fickle: 0, stubborn: 3, efficient: 2 },
+    Builder:       { food: 1, water: 1, fire: 1, build: 3, explore: 1, company: 0, rest: 1, tribe: 2, lazy: 0, fickle: 1, stubborn: 2, efficient: 3 },
+    Explorer:      { food: 1, water: 1, fire: 0, build: 1, explore: 3, company: 1, rest: 0, tribe: 0, lazy: 1, fickle: 3, stubborn: 1, efficient: 1 },
+    Talker:        { food: 1, water: 1, fire: 1, build: 0, explore: 1, company: 3, rest: 1, tribe: 1, lazy: 2, fickle: 2, stubborn: 0, efficient: 2 },
+    Loafer:        { food: 1, water: 1, fire: 0, build: 0, explore: 0, company: 2, rest: 3, tribe: 0, lazy: 3, fickle: 1, stubborn: 1, efficient: 1 }
+  };   // efficient: 1 to 3 (Tom, 2026-12-07: "most efficient, and then slightly less ... and then a little bit less ... So it is always fine"); the styles' numbers are Claude's
+  const EFFICIENT = ['efficient', 'Efficiency'];
   /* WHAT A COMPUTER PLAYER VALUES IN THE OTHERS (Tom, 2026-12-07: "some people value building a little more ... or kind of also
      randomize it a little bit"; "you could have a builder who also likes someone who is ... a food person ... just to make sure that you
      don't have a situation where people are just voting for the best version of themselves every time"). Six things a tribemate can
@@ -116,5 +117,5 @@
     a.forEach((p, i) => { p.tribe = i % s.tribes.length; }); return s;
   }
   const nextLook = p => p;                                       // (looks are the players' own to change, later: nothing to step through here)
-  window.SURVIVOR_SEASON = { SCHEDS, HOURS, schedOf, onlineAt, nextOnline, RULES, TRIBES, CAMPS, SLOTS, DIALS, NUMBERS, STYLES, VALUES, rollLikes, likesOf, styled, dialsOf, styleOf, fill, fresh, resize, add, drop, shuffle, nextLook, forSchedule: rules => { const o = {}; RULES.forEach(r => { if (r.sched) o[r.id] = rules[r.id]; }); return o; } };
+  window.SURVIVOR_SEASON = { EFFICIENT, SCHEDS, HOURS, schedOf, onlineAt, nextOnline, RULES, TRIBES, CAMPS, SLOTS, DIALS, NUMBERS, STYLES, VALUES, rollLikes, likesOf, styled, dialsOf, styleOf, fill, fresh, resize, add, drop, shuffle, nextLook, forSchedule: rules => { const o = {}; RULES.forEach(r => { if (r.sched) o[r.id] = rules[r.id]; }); return o; } };
 })();

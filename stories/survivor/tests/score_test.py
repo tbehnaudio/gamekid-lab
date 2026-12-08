@@ -14,7 +14,7 @@ with sync_playwright() as p:
     pg.evaluate("() => window.CREWVIEW && CREWVIEW.skipOpening && CREWVIEW.skipOpening(true)")  # the opening is opening_test's
     pg.click("#tools [data-tool=players]"); pg.wait_for_timeout(800)
     if "Tribes" not in ev("() => document.querySelector('#ptitle').textContent"): pg.click("#tools [data-tool=players]"); pg.wait_for_timeout(800)
-    cols = ev("() => [...document.querySelectorAll('#tab-cast .tcol .thead h2')].map(e => e.childNodes[2].textContent.trim())")
+    cols = ev("() => [...document.querySelectorAll('#tab-cast .tcol .thead h2')].map(e => e.querySelector('.tnm').textContent.trim())")
     tribes = ev("() => CREWVIEW.crew.season.tribes.map(t => t.name)")
     ok("one column a tribe, side by side (%s)" % cols, cols == tribes and len(cols) >= 2)
     # a fire at the first tribe's camp, lit full (high)

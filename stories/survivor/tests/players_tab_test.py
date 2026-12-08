@@ -36,7 +36,7 @@ with sync_playwright() as p:
     name = t1[0][0]
     ev("(n) => document.querySelector('.prow[data-player=\"' + n + '\"] .ptop').click()", name); pg.wait_for_timeout(500)
     d = ev("() => [...document.querySelectorAll('.prow.open .dial[data-dial]')].map(r => r.getAttribute('data-dial'))")
-    ok("open a computer player: eight dials and three numbers", d == ["food", "water", "fire", "build", "explore", "company", "rest", "tribe", "lazy", "fickle", "stubborn"], d)
+    ok("open a computer player: eight dials and four numbers (Efficiency, 2026-12-07)", d == ["food", "water", "fire", "build", "explore", "company", "rest", "tribe", "lazy", "fickle", "stubborn", "efficient"], d)
     ev("() => document.querySelector('.prow.open .dial[data-dial=build] .pip:nth-of-type(4)').click()"); pg.wait_for_timeout(300)
     ev("() => document.querySelector('.prow.open .dial[data-dial=food] .pip.zero').click()"); pg.wait_for_timeout(300)
     dv = ev("(n) => { const c = CREWVIEW.crew.season.cast.find(q => q.name === n); return [c.dials.build, c.dials.food]; }", name)

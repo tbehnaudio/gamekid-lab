@@ -225,7 +225,7 @@
      are taken: grass and its plants stay, so the beach keeps its edges. Each stage: the host's spot [x, y], which way the sea
      lies [vx, vy] (he walks in across it, from either side), how wide round him, and how far the walk-in runs. The spots are
      where crew.js stands him for each beach (startOpening); opening_stage_test.py fails if a beach moves and this does not. */
-  const STAGES = [[1717, 2352, 0.164, 0.986, 8, 17], [5832, 3370, -0.021, 1, 8, 17]];   // Monuriki's sand point; Yadua's sand triangle
+  const STAGES = [[1717, 2352, 0.164, 0.986, 8, 31], [5832, 3370, -0.021, 1, 8, 31]];   // the walk-in runs 31 (Tom, 2026-12-07: "from far enough out of frame ... a nice straight path"; it was 17)   // Monuriki's sand point; Yadua's sand triangle
   G.SURVIVOR_STAGES = STAGES;
   function onStage(gx, gy) {
     for (const [sx, sy, vx, vy, r, run] of STAGES) {
@@ -233,6 +233,7 @@
       if (dx * dx + dy * dy <= r * r) return true;                                  // round where he stands
       const along = dx * vx + dy * vy, across = -dx * vy + dy * vx;                 // toward the sea; along the beach
       if (Math.abs(across) <= run && along >= -2.5 && along <= 3.5) return true;    // the strip he walks in along
+      if (Math.abs(vy) >= Math.abs(vx) ? Math.abs(dy) <= 1 && Math.abs(dx) <= run : Math.abs(dx) <= 1 && Math.abs(dy) <= run) return true;   // and the straight row or column he walks in on (crew.js, startOpening), a step either side
     }
     return false;
   }
