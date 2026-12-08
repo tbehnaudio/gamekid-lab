@@ -1852,7 +1852,7 @@
   function exileSend(p) { const d = exileDest(); if (!p || !d) return say('There is no Exile on this set.'); const g = makeTrip([p], d, evSnap, p.who, { event: 'exile' }); if (!g) return; setStand(p, 'exile'); evSnap = false; quiet(); renderPanel(); }
   function joinTribe(p, ti) {                                       // one player into another tribe: its buff, a place at its camp (a swap of one)
     const S = crew.season, tr = S.tribes[ti]; if (!tr || p.cast.tribe === ti) return; p.cast.tribe = ti; p.tribe = tr; p.style = G.survivorLook(p.cast.look, tr.color, true, false); p.bare = G.survivorLook(p.cast.look, tr.color, false, false);
-    const taken = people.filter(q => q !== p && q.cast && q.cast.tribe === ti).map(q => q.home.x + ',' + q.home.y), spot = campSpots(tr.camp, 24).find(q => !taken.includes(q.x + ',' + q.y)); if (spot) p.home = spot;
+    const taken = people.filter(q => q !== p && q.cast && q.cast.tribe === ti).map(q => [q.home.x, q.home.y].join()), spot = campSpots(tr.camp, 24).find(q => !taken.includes([q.x, q.y].join())); if (spot) p.home = spot;
     lastCast = ''; sendJoin(); fillMe(); quiet();
   }
   function exileBack(p, to) {                                       // to: 'camp', 'challenge', or a tribe's number (joins it, then its camp)
