@@ -37,6 +37,11 @@ Inside `catalog.js` the order is: things, then what holds and is built from them
 Not data, on purpose: where things sit on a screen, colours, how a picture is drawn, and how long a press is held. They stay beside the code that draws them.
 See it all on `survivor_balance.html`.
 
+## Scoring controls (against farming)
+- One fire pays a tribe: the one at the highest level, moment by moment. More fires earn nothing more.
+- One of each kind of build counts. Sleep pays for at most 10 hours a day.
+- A new way to earn points is checked against this list before it goes in: can it be repeated for free?
+
 ## Events are data
 - An event on the host's Events tab is one entry in `events.js` (EVENTS): its name, icon, who it leaves behind, its stages, and each stage's controls. Never written out by hand in `crew.js`.
 - A stage is built from the standard controls (who, where, how, left behind, a pick, a line, a button). Only a stage that is truly its own gets a hand-built panel (`crew.js`, EVPANEL): today the challenge's set-up and result, the vote, reading the votes, tree mail.
@@ -45,6 +50,7 @@ See it all on `survivor_balance.html`.
 
 ## How we work
 - Nothing is decided until Tom says so. Guesses are called guesses.
+- The numbers are worked out together (Tom, 2026-12-08): Tom sets the direction; Claude works the numbers, says what the data shows and recommends. On "build", Claude's numbers go in as the starting point, marked (C) and kept where they can be turned. Claude does not wait for Tom to pick each number.
 - Check the log before asking. Flag conflicts with earlier decisions and with the show.
 - On a call: log each answer, build nothing until the call's decisions are done, then build in one go.
 - Match the show wherever possible. The host runs everything, like a dungeon master.

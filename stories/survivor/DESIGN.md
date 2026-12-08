@@ -3814,3 +3814,17 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - **"I think we're on the right track here. And with that, I'm giving you my verbal yes that I want you to proceed with your actions."** Then: **"Build."**
   - **DONE on that word, the season model:** `SEASON_PLAN.md`, section 11; `tools/survivor_season.js`, MODEL and `model`. A proposal; nothing in the game changed by it.
 
+### 2026-12-08 15:06, how the numbers are picked (by voice)
+- Claude had held back from building because the numbers were its own. Tom: "have you already forgotten that the numbers are being picked between me and you in a collaborative fashion? Because I am not capable of calculating these numbers and understanding what the curves need to be. So I'm relying on you to be my eyes into the data and the mouthpiece ... for the data to speak to me and to tell me where the data needs to go, where the economy needs to go. Please understand this."
+- **So, a working rule:** Tom sets the direction and says what the game should feel like. Claude works the numbers, says what the data shows, and recommends. When Tom says build, Claude's numbers go in as the starting point: marked (C), kept in `catalog.js` where they can be turned, and reported. Claude does not wait for Tom to choose each number.
+- **"Build" (15:00) covers the talk of 12:22 to 15:00,** with the numbers of the season model (`SEASON_PLAN.md`, section 11). The order, safest first, each with all tests passing: 1. one fire pays; an empty site can be taken back. 2. one regrowth system for every plant. 3. everything on game days. 4. the plant counts. 5. the costs and the fish trap. 6. the merge and what tribes bring.
+- 15:08, by voice, **the spear is won, not given at the start:** "It's a reward to win. I believe the ... official rules don't really let people start with spears."
+  - So: no tribe starts with a fishing spear; it comes as a reward. LOGGED. It answers the sweep's question (the spear decides whether coconuts matter) and fits the season model: before the merge a perfectly run tribe feeds itself without one; after it, the spear is what closes the gap. (What the show's rules say about starting gear was not checked; it is logged as his rule.)
+  - In the game today the spear is in the host's list and is not in the "Usual" starting set, so nothing needs changing for this.
+- **BUILT 2026-12-08, step 1 of the build: one fire pays a tribe.**
+  - Of a tribe's fires, the one at the highest level pays, moment by moment; the rest pay nothing. Two fires at high earn 3 an hour, not 6. A tribe's fire points are one line on the host's score ("NE Tavua fire"), however many pits it has.
+  - A season already running keeps what its fires had earned; the rule holds from then on.
+  - A fire away from any camp pays nobody, as before.
+  - Test: `tests/one_fire_test.py`.
+- **A correction (Claude): an empty site can already be taken back.** At 14:09 Claude told Tom a player cannot cancel a building site. That was wrong. The game has had it since the sites were built: the player who set a site can take it down while nothing is in it (A on the site, TAKE IT DOWN). Once anything is in, it stays. So the rule settled at 14:12 was already the game's, and nothing was built for it. One difference left open: only the player who set it can take it down, not a tribemate.
+

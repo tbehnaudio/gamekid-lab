@@ -1,6 +1,6 @@
 # SURVIVE tests
 
-Playwright scripts (Python) that play the real pages at phone size (390 by 844). 104 of them.
+Playwright scripts (Python) that play the real pages at phone size (390 by 844). 105 of them.
 
 - **Set up a fresh workspace:** `bash stories/survivor/tests/setup.sh`
 - **Run some:** `cd /home/claude/tools && ./runall.sh brain_test.py bots_test.py` then read `/home/claude/shots/runall.txt`.

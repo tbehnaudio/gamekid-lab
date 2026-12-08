@@ -1290,6 +1290,7 @@
   function settle(c, now) {                                      // bring the fire's score and the pot's cooking up to this moment (always before the wood changes)
     if (c.scored == null) c.scored = now;
     c.score = (c.score || 0) + burned(c, c.scored, now, FIRE.pts) / HOUR; c.scored = now;
+    c.until0 = c.until || 0; c.since = now;                           // how it burned up to now (the host's score pays one fire a tribe, and needs to know how each burned: crew.js, firePaid)
     if (c.batch) { c.batch.done = Math.min(c.batch.need, c.batch.done + burned(c, c.batch.last, now, FIRE.cook)); c.batch.last = now; }
     if (c.food) c.food = c.food.map(q => ({ id: q.id, by: q.by }));                                  // (food put in before batches came: its own clocks are dropped)
   }
