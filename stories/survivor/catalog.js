@@ -116,16 +116,16 @@
   /* ---------------------------------------------------------------- WHAT THE ISLAND GIVES -------------------------------------------------
      camp: how many a camp has and the band they stand in, tiles from its beach (the same at every camp: camps start equal).
      atLeast: the camp has this many or more (the rest have exactly n).
-     gives: what comes off one, how many it holds, and how it comes back (regrowHours: one comes back every so many hours;
+     gives: what comes off one, how many it holds, and how it comes back (gaps: the wait in days for each one, by how many are on the plant, from bare; one number: the same wait for all;
      allBackHours: all of them are back after so many). */
   const RESOURCES = {
     palm:   { name: 'Coconut palm', tile: ['P', 'Pg'], camp: { n: 24, band: [0, 25] },
               gives: { coconut: { first: 2, more: 1, moreAfterMin: 60 },                // 2 at once, 1 more an hour later, then none for the season
-                       frond:   { each: 3, regrowHours: 48, lastKills: true } } },       // cut with a blade; cutting the last kills the palm
+                       frond:   { each: 3, gaps: [2, 2, 2], lastKills: true } } },       // cut with a blade; cutting the last kills the palm
     pine:   { name: 'Screw pine', tile: ['V', 'Vg'], camp: { n: 12, band: [5, 35] },
-              gives: { leaf: { each: 3, regrowHours: 48 } } },                           // cut with a blade; a bare pine lives
+              gives: { leaf: { each: 3, gaps: [2, 2, 2] } } },                           // cut with a blade; a bare pine lives
     bamboo: { name: 'Bamboo stand', tile: ['m'], camp: { n: 5, band: [20, 50], apart: 8 },
-              gives: { bamboo: { each: 6, regrowHours: 2 } } },
+              gives: { bamboo: { each: 6, gaps: [1 / 12] } } },
     rock:   { name: 'Live rock', tile: ['r', 'rk'], camp: { n: 24, band: [10, 40] },
               gives: { grub: { aDay: 6 } } },                                            // of a camp's live rocks, this many hide a grub each day
     tree:   { name: 'Firewood tree', tile: ['t'], camp: { n: 40, band: [0, 36], atLeast: true },
@@ -230,13 +230,25 @@
     WELLS: () => Object.keys(FIXTURES).filter(k => FIXTURES[k].well).map(k => [k, FIXTURES[k].host]),
     WORLD: () => { const c = RESOURCES.tree.camp; return { reach: c.band[1], trees: c.n, clear: SPAWN_CLEAR }; },
     PALM: () => { const c = RESOURCES.palm.gives.coconut; return { first: c.first, more: c.more, regrow: c.moreAfterMin }; },
-    FROND: () => { const f = RESOURCES.palm.gives.frond; return { each: f.each, regrow: f.regrowHours }; },
-    LEAF: () => { const f = RESOURCES.pine.gives.leaf; return { each: f.each, regrow: f.regrowHours }; },
-    BAMBOO: () => { const f = RESOURCES.bamboo.gives.bamboo; return { each: f.each, regrow: f.regrowHours }; },
+    FROND: () => { const f = RESOURCES.palm.gives.frond; return { each: f.each, regrow: f.gaps[f.gaps.length - 1] * 24, gaps: f.gaps }; },   // (regrow: hours for one to come back to a nearly full plant; gaps: the whole curve, in days)
+    LEAF: () => { const f = RESOURCES.pine.gives.leaf; return { each: f.each, regrow: f.gaps[f.gaps.length - 1] * 24, gaps: f.gaps }; },
+    BAMBOO: () => { const f = RESOURCES.bamboo.gives.bamboo; return { each: f.each, regrow: f.gaps[f.gaps.length - 1] * 24, gaps: f.gaps }; },
     GRUB: () => ({ live: RESOURCES.rock.camp.n, grubs: RESOURCES.rock.gives.grub.aDay }),
     SPAWN: () => { const c = k => RESOURCES[k].camp; return { max: SPAWN_MAX, palms: { n: c('palm').n, band: c('palm').band }, rocks: { n: c('rock').n, band: c('rock').band }, bamboo: { n: c('bamboo').n, band: c('bamboo').band, apart: c('bamboo').apart }, pines: { n: c('pine').n, band: c('pine').band } }; }
   };
-  const CAT = { THINGS, CATEGORIES, PRESETS, BOXES, BUILDS, CRAFTS, FIXTURES, RESOURCES, SPAWN_MAX, SPAWN_CLEAR, TUNE, BOTS, LABELS, VIEWS };
+  /* ONE REGROWTH RULE FOR EVERY PLANT (Tom, 2026-12-08: "This system should be universal across all plants"; "More time between the first
+     and second than the second and third to grow back"). A plant holds `each` of a thing. `taken` of them are gone, the oldest gap running
+     since `since` (0 when the plant is full). gaps[n] is the wait, in days, for the plant to go from n on it to n + 1: gaps[0] is from bare.
+     Returns the plant as it stands at `now`: [how many are still gone, since when the next one has been growing]. Pure: the game and the
+     host page both call it, so they can never disagree. dayMs: the length of a day in milliseconds. */
+  function grow(taken, since, each, gaps, now, dayMs) {
+    let t = Math.max(0, Math.min(each, taken || 0)), s = since || 0; if (!t || !s) return [t, t ? s : 0];
+    for (;;) { const on = each - t, wait = (gaps[Math.min(on, gaps.length - 1)] || 0) * dayMs; if (wait <= 0 || now - s < wait) break; t--; s += wait; if (!t) { s = 0; break; } }
+    return [t, s];
+  }
+  /* taking one: the count goes up; a full plant starts its clock now, a plant already growing keeps the clock it has */
+  function take(taken, since, now) { return [(taken || 0) + 1, since || now]; }
+  const CAT = { THINGS, CATEGORIES, PRESETS, BOXES, BUILDS, CRAFTS, FIXTURES, RESOURCES, SPAWN_MAX, SPAWN_CLEAR, TUNE, BOTS, LABELS, VIEWS, grow, take };
   root.SURVIVOR_CATALOG = CAT; if (root.G) root.G.SURVIVOR_CATALOG = CAT;
   if (typeof module !== 'undefined' && module.exports) module.exports = CAT;
 })(typeof window !== 'undefined' ? window : globalThis);

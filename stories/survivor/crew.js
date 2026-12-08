@@ -419,13 +419,14 @@
     botGo(p, job, [spear.x, spear.y], () => { if (!spear.take()) return botHome(p); pk.fishgear = 1; p.tools = { fishgear: 1 }; quiet();
       if (p.x === plan.shore[0] && p.y === plan.shore[1]) return wait(); if (!routeTo(p, { x: plan.shore[0], y: plan.shore[1] })) return back(); job.stage = 'carry'; p.then = wait; });   // onto the shore itself, facing the sea
   }
+  const GROW = (taken, since, each, gaps, now) => window.SURVIVOR_CATALOG.grow(taken, since, each, gaps, now, 86400000);   // the one regrowth rule (catalog.js): the same sum the game does
   /* A PALM'S FRONDS, as the game counts them (data.js, palmNow): three, one back every FROND.regrow hours; the last one kills it. */
   function palmF0(k, now) { const FR = (G && G.SURVIVOR_FROND) || { each: 3, regrow: 48 }, q = ((crew.palms || {})[k] || [0, 0]).slice(); q[2] = q[2] || 0; q[3] = q[3] || 0; q[4] = q[4] || 0;
-    if (!q[4] && q[2] > 0 && q[3]) { const ms = FR.regrow * 3600000, n = Math.floor((now - q[3]) / ms); if (n > 0) { q[2] = Math.max(0, q[2] - n); q[3] = q[2] ? q[3] + n * ms : 0; } } return q; }
+    if (!q[4]) { const r = GROW(q[2], q[3], FR.each, FR.gaps || [FR.regrow / 24], now); q[2] = r[0]; q[3] = r[1]; } return q; }
   const frondsOf = (k, now) => { const q = palmF0(k, now); return q[4] ? 0 : ((G && G.SURVIVOR_FROND) || { each: 3 }).each - q[2]; };
   /* a screw pine's leaves, as the game counts them (data.js, LEAF): the mat is woven from them since 2026-12-08 */
   function pineF0(k, now) { const LF = (G && G.SURVIVOR_LEAF) || { each: 3, regrow: 48 }, q = ((crew.pines || {})[k] || [0, 0]).slice(); q[0] = q[0] || 0; q[1] = q[1] || 0;
-    if (q[0] > 0 && q[1]) { const ms = LF.regrow * 3600000, n = Math.floor((now - q[1]) / ms); if (n > 0) { q[0] = Math.max(0, q[0] - n); q[1] = q[0] ? q[1] + n * ms : 0; } } return q; }
+    const r = GROW(q[0], q[1], LF.each, LF.gaps || [LF.regrow / 24], now); q[0] = r[0]; q[1] = r[1]; return q; }
   const leavesOf = (k, now) => ((G && G.SURVIVOR_LEAF) || { each: 3 }).each - pineF0(k, now)[0];
   function cutLeaf(k, now) { const q = pineF0(k, now); if (leavesOf(k, now) < 1) return false; q[0]++; if (!q[1]) q[1] = now; (crew.pines = crew.pines || {})[k] = q; return true; }
   function cutFrond(k, now) { const q = palmF0(k, now); if (frondsOf(k, now) < 2) return false; q[2]++; if (!q[3]) q[3] = now; (crew.palms = crew.palms || {})[k] = q; return true; }   // never the last ("not destroying things")
@@ -489,7 +490,7 @@
   }
   const botFed = p => { botAte(p, 1); deedOf(p.cast, 'food'); };   // a meal they found themselves: eaten, and counted
   const sinceOf = (B, k, now, span) => { const A = B.at || (B.at = {}); if (A[k] == null) A[k] = now - Math.random() * span * 3600000; return (now - A[k]) / 3600000; };   // hours since they last did it (the first time: somewhere along the way)
-  const canesAt = (k, now) => { const BM = (G && G.SURVIVOR_BAMBOO) || { each: 6, regrow: 2 }, q = ((crew.bamboo || {})[k] || [0, 0]).slice(); if (q[0] > 0 && q[1]) { const ms = BM.regrow * 3600000, n = Math.floor((now - q[1]) / ms); if (n > 0) { q[0] = Math.max(0, q[0] - n); q[1] = q[0] ? q[1] + n * ms : 0; } } return { q, left: BM.each - q[0] }; };   // a bamboo stand, as the game counts it (data.js, standNow)
+  const canesAt = (k, now) => { const BM = (G && G.SURVIVOR_BAMBOO) || { each: 6, regrow: 2 }, q = ((crew.bamboo || {})[k] || [0, 0]).slice(); { const r = GROW(q[0], q[1], BM.each, BM.gaps || [BM.regrow / 24], now); q[0] = r[0]; q[1] = r[1]; } return { q, left: BM.each - q[0] }; };   // a bamboo stand, as the game counts it (data.js, standNow)
   const nearHome = (p, c, r) => Math.max(Math.abs(c.x - p.home.x), Math.abs(c.y - p.home.y)) <= (r || BOTS.reach);
   const siteWants = c => { const n = typeof c.need === 'number' ? { bamboo: c.need } : (c.need || {}), g = typeof c.got === 'number' ? { bamboo: c.got } : (c.got || {}); return Math.max(0, (n.bamboo || 0) - (g.bamboo || 0)); };
   const botSite = p => crew.things.find(c => c.kind === 'site' && c.map === 'world' && nearHome(p, c) && siteWants(c) > 0 && !botClaim['site' + c.id]) || null;

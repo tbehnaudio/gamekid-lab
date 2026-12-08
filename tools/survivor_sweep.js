@@ -11,7 +11,7 @@ const r1 = n => Math.round(n * 10) / 10, out = {};
 out.meals = [['Coconut, grub or fish, raw', 1], ['Cassava or rice, cooked', 1.5], ['Fish, grub or snail, cooked', 2], ['Egg, cooked', 2.5], ['Chicken, cooked', 3]].map(([n, l]) => { const m = meal(l); return { food: n, level: l, points: r1(m.pts), lastsHours: r1(m.hours), aDay2: r1(day(l, 2).pts), aDay3: r1(day(l, 3).pts), aDay5: r1(day(l, 5).pts) }; });
 const N = 6;                                                   // a tribe
 // what a camp gives
-const sup = {}; Object.keys(R).forEach(k => { const r = R[k], n = r.camp.n; Object.keys(r.gives).forEach(id => { const g = r.gives[id]; sup[id] = g.aDay != null ? { start: g.aDay, day: g.aDay } : g.first != null ? { start: n * (g.first + g.more), day: 0 } : g.allBackHours ? { start: n * g.each, day: n * g.each * 24 / g.allBackHours } : { start: n * g.each, day: n * 24 / g.regrowHours }; }); });
+const sup = {}; Object.keys(R).forEach(k => { const r = R[k], n = r.camp.n; Object.keys(r.gives).forEach(id => { const g = r.gives[id]; sup[id] = g.aDay != null ? { start: g.aDay, day: g.aDay } : g.first != null ? { start: n * (g.first + g.more), day: 0 } : g.allBackHours ? { start: n * g.each, day: n * g.each * 24 / g.allBackHours } : { start: n * g.each, day: n / g.gaps[g.gaps.length - 1] }; }); });
 out.supply = sup;
 // points a day, a tribe of six
 const night = T.clock.night / (T.clock.day + T.clock.night) * 24;
@@ -26,6 +26,6 @@ const oneEach = Object.keys(B).reduce((a, k) => a + (B[k].needs.bamboo || 0), 0)
 out.bamboo = { oneOfEach: oneEach, plusChairsForAll: oneEach + (N - 1) * B.chair.needs.bamboo, start: sup.bamboo.start, aDay: sup.bamboo.day, daysForAll: r1(Math.max(0, (oneEach + (N - 1) * B.chair.needs.bamboo - sup.bamboo.start) / sup.bamboo.day)) };
 out.fronds = { start: sup.frond.start, aDay: sup.frond.day, usedBy: 'trail torch (1 each)', leaves: { start: sup.leaf.start, aDay: sup.leaf.day, matsForAll: N * C.CRAFTS.mat.needs.leaf } };
 // Tom's palm options: keep the season's coconuts the same
-const opt = (name, palms, coco, fr) => ({ name, palms, coconuts: palms * coco, frondsStart: palms * fr, frondsADay: palms * 24 / R.palm.gives.frond.regrowHours });
+const opt = (name, palms, coco, fr) => ({ name, palms, coconuts: palms * coco, frondsStart: palms * fr, frondsADay: palms / R.palm.gives.frond.gaps[R.palm.gives.frond.gaps.length - 1] });
 out.palms = [opt('Now: 3 fronds, 3 coconuts', 24, 3, 3), opt('3 fronds, 2 coconuts', 36, 2, 3), opt('2 fronds, 1 coconut', 72, 1, 2)];
 console.log(JSON.stringify(out, null, 1));
