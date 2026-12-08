@@ -3671,4 +3671,8 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
 - After the merge: "once the merge happens then things are kind of really cooking ... a lot more baskets ... maybe ... a set of fishing gear for everyone to share still ... everyone kind of has this idea of how to play, and that's when things kind of like take off a little bit, and the game sort of is meant to stabilize. And be sort of just a bit of a ... commitment check".
 - So (Claude's reading): the season has a shape. Early: scarce, building. Middle: the tribe gets better step by step. After the merge: plenty, steady, and what counts is who keeps showing up.
 - Open, to ask: how many days a standard season is (Settings starts at 3 days today; this talks in weeks), and on which day the merge falls.
+- 12:24, the words: "I'm referring to weeks because that's how the survivor players interact with the game in a org online ... they do it by week ... But the game is measured in days ... what I need to do is start referring to the game in terms of days just like the show, and spread it out. So I think we should go with the amount of days that are truly in a show of Survivor, go with the official rules."
+  - So: the game is counted in days, like the show. A standard season is the show's number of days.
+  - The show has two (checked 2026-12-08, Entertainment Weekly and others): 39 days for seasons 1 to 40 (season 2 ran 42), and 26 days from season 41 on, which the host has said is here to stay; season 50 kept 26. Open: which of the two is ours.
+  - Open too: how long one game day lasts in real time for the players (today a game day is a real day).
 
