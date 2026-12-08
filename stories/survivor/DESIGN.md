@@ -3718,4 +3718,8 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - Claude's number (C): a rest of 12 game days. Stripped on day 1, back on day 13, the merge. That is about 48 real days in Fantasy Live and 17 in Prime time. A palm stripped later is still bare at the merge: early greed is forgiven, late greed is not.
 - 13:45 to 13:47, typed: "What would the industry standard way be?" Told: things that are gathered do not die; they go bare and come back on a timer, a unit at a time; one rule for every plant with only the numbers differing; stripping one bare may add a longer wait; the timer follows the game's own clock. Tom: "I like the slowly growing back aspect."
   - So: plants come back slowly, a unit at a time. LOGGED, NOT BUILT. Still open: one rule for every plant (palm, pine, bamboo, tree), and whether stripping one bare adds the longer rest on top.
+- 13:48, typed, on the longer rest for a plant stripped bare: "That should be its own curve. More time between the first and second than the second and third to grow back".
+  - So: regrowth is a curve, not one rate and not a separate rest. The emptier a plant is, the slower the next one comes; the nearer full, the faster. LOGGED, NOT BUILT.
+  - Claude's reading and numbers (C): for a palm of three fronds, from bare: 6 game days to the first, 4 to the second, 2 to the third. Take one from a full palm and it is back in 2; strip it and it is 12 to full, which is the merge for a palm stripped on day 1 (13:43). In the catalogue this is one list a resource (the wait for each unit, by how many are on it), so every plant can have its own curve.
+  - It replaces the separate "rest" of 13:40 to 13:43: the curve does that job.
 
