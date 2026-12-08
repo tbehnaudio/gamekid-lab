@@ -3567,3 +3567,4 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - "Two cards in one" (the tribe list and the Move screen sharing one tab): a thought of Tom's, no change decided.
   - Also agreed (03:50): in the next build, cut bamboo shows on the host's map, and the kick and punch show on other players' screens ("Those fixes sound good in the next build"). The plant check runs after this call.
   - Still open: whether plain Move trips keep the two buttons on the tribe head (they show only after Go, once the tribe has arrived); whether removed computer players' things drop at camp.
+  - 03:58: Move stays under Tribes (asked whether it should be its own screen). Tom: "I'm not sure that the move needs to be its own tab ... maybe it's fine to be under tribes, because when you go to tribes, like we have the check boxes on all the players, and then it's just a very easy thing to select move." So only the way back changes.
