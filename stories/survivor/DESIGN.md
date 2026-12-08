@@ -3850,3 +3850,7 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - Tests: `tests/gameday_test.py` (at 96, the belly after 8 real hours is the belly after 2 in a real-day season, as full and with the same points).
   - **Not in it yet:** game days of different lengths in one season (each coil its own length); the players' schedule showing real dates beside day numbers; a shortest length; the computer players' own waits (how long they rest, how often they explore) still count real hours; the words "1 AN HOUR" and the host's "+3/h" do not say whether an hour is a game hour.
 
+
+### 2026-12-08 17:17, the pace of a Fantasy Live season (by voice). LOGGED, A THOUGHT, NOT A DECISION
+- Tom: "The only thing is that I would have reservation is that a fantasy live game sounds like it might just draw out a little bit long, but that is kind of the nature of fantasy live. To be fair, there's a lot of time in between to just talk and hang out and maybe doing things slower over time more paced out is better."
+- Nothing changes. Where it bites (Claude): a Fantasy Live season is 15 rounds, 105 real days, against 26 game days, so a game day is about four real days. The game-day length is a setting, so the same season can run tighter (two rounds a week halves it) without touching any other number. The fast test season is where the pace can first be felt.

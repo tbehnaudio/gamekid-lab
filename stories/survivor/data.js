@@ -1305,12 +1305,12 @@
   const batchLeft = (c, now) => { if (!c.batch) return 0; const w = c.batch.need - c.batch.done - burned(c, c.batch.last, now, FIRE.cook); return Math.max(0, w / (FIRE.cook[lvlAt(c, now)] || 1)); };   // real time still to go, at the heat it has now
   G.survivorFire = { level: lvlAt, settle, done: batchDone, left: batchLeft, potOn, score: (c, now) => (c.score || 0) + burned(c, c.scored == null ? now : c.scored, now, FIRE.pts) / HOUR };
   const treeKey = (x, y) => { const at = ISLAND.where(G.mapId, x, y); return at.map + ':' + at.x + ',' + at.y; };
-  function sticksLeft(x, y) { const f = F(), s = (f.sticks || {})[treeKey(x, y)]; return !s || Date.now() - s[1] > FIRE.regrow * HOUR || s[0] < FIRE.perTree; }
-  function sticksTook(x, y) {
-    const f = F(), k = treeKey(x, y), now = Date.now(); f.sticks = f.sticks || {};
-    Object.keys(f.sticks).forEach(q => { if (now - f.sticks[q][1] > FIRE.regrow * HOUR) delete f.sticks[q]; });   // sticks have fallen again under the old ones
-    f.sticks[k] = [(f.sticks[k] ? f.sticks[k][0] : 0) + 1, now];
-  }
+  /* STICKS ARE SHARED, AND COME BACK LIKE EVERYTHING ELSE (Tom, 2026-12-08: one regrowth system for every plant). A tree's sticks were each
+     player's own record, so one player emptying a tree left it full for the next; they are the crew's now (crew.sticks), on the one rule. */
+  const sticks = () => crew.sticks || (crew.sticks = {});
+  const stickNow = (k, now) => { const q = sticks()[k] || [0, 0]; return CAT.grow(q[0], q[1], FIRE.perTree, FIRE.gaps, now, DAY_MS); };
+  function sticksLeft(x, y) { return stickNow(treeKey(x, y), Date.now())[0] < FIRE.perTree; }
+  function sticksTook(x, y) { const k = treeKey(x, y), now = Date.now(), q = stickNow(k, now); sticks()[k] = CAT.take(q[0], q[1], now); crewSave(); }
   const mins = ms => Math.max(1, Math.ceil(ms / 60000));
   const burnWord = (c, now) => { const h = (c.until - now) / HOUR; return h >= 1 ? 'About ' + Math.round(h) + (Math.round(h) === 1 ? ' hour' : ' hours') + ' of wood left.' : 'Under an hour of wood left.'; };
   const LVL_WORD = ['', 'The fire is burning low.', 'The fire burns steady.', 'The fire is roaring.'];
@@ -1480,9 +1480,11 @@
   const leavesLeft = q => LEAF.each - q[0];
   G.survivorPine = (x, y) => ({ leaves: leavesLeft(pineNow(x + ',' + y, Date.now())) });   // tools and tests
   G.survivorPalm = (x, y) => { const q = palmNow(x + ',' + y, Date.now()); return { coconuts: q[0], fronds: frondsLeft(q), dead: !!q[4] }; };   // tools and tests
-  function deadIn(id) {                                          // show the dead palms of one built room
+  function deadIn(id) {                                          // show the bare palms of one built room (and the dead ones of a season from before palms rested)
     const r = G.maps[id]; if (!r || !r.world) return; const pm = palms();
-    Object.keys(pm).forEach(k => { if (!pm[k][4]) return; const c = k.split(','), x = c[0] - r.world.x0, y = c[1] - r.world.y0, row = r.t[y]; if (row && DEAD[row[x]]) row[x] = DEAD[row[x]]; });
+    const now = Date.now(), ALIVE = { Px: 'P', Pgx: 'Pg' };
+    Object.keys(pm).forEach(k => { const q = palmNow(k, now), bare = !!q[4] || frondsLeft(q) < 1, c = k.split(','), x = c[0] - r.world.x0, y = c[1] - r.world.y0, row = r.t[y]; if (!row) return;
+      if (bare && DEAD[row[x]]) row[x] = DEAD[row[x]]; else if (!bare && ALIVE[row[x]]) row[x] = ALIVE[row[x]]; });   // bare while it has no fronds; a palm again once one is back
   }
   /* world.js calls this for each room it builds. What lies on the ground is laid in it too (2026-12-07): a thing lying where no
      room had been built yet (a flint rock far across the camp) used to stay unseen until something else redrew the island. */
@@ -1503,24 +1505,26 @@
         what = palmDo.what; if (!what) { palmDo = { k: null, what: null }; return; }
       } else palmDo = { k: null, what: null };
       if (what === 'cut') {
-        if (frondsLeft(q0) === 1 && (await G.ask(['CUT IT. THE PALM DIES', 'LEAVE IT'], { ui: 'su3' })) !== 0) return;
+        if (frondsLeft(q0) === 1 && (await G.ask(['CUT IT. IT GOES BARE', 'LEAVE IT'], { ui: 'su3' })) !== 0) return;
         return work(x, y, 1, 'CUT', async () => {
           const now = Date.now(), q = palmNow(k, now); if (frondsLeft(q) < 1) return;
           if (!await drop('frond', x, y)) return say('It will not fall. Pick up what is lying round the palm first.');
           q[2]++; if (!q[3]) q[3] = now;
-          if (q[2] >= FROND.each) { q[4] = 1; palms()[k] = q; G.toast('ITS LAST FROND. THE PALM IS DEAD'); crewSave(); G.syncIsland(); }
+          if (q[2] >= FROND.each) { palms()[k] = q; G.toast('ITS LAST FROND. THE PALM IS BARE'); crewSave(); G.syncIsland(); }   // (it rests and comes back: Tom, 2026-12-08; it used to die)
           else { palms()[k] = q; crewSave(); }
         });
       }
       return work(x, y, 3, 'SHAKE', async () => {
         const now = Date.now(), q = palmNow(k, now);
+        if (frondsLeft(q) < 1) return say('A bare palm. Its fronds are growing back.');
         if (q[0] >= PALM.first + PALM.more) return say('No coconuts left on this palm.');
         if (q[0] >= PALM.first && now - q[1] < PALM.regrow * 60000) return say('No coconuts on this palm. One more is growing. Come back later.');
         if (!await drop('coconut', x, y)) return say('Nothing falls. Pick up what is lying round the palm first.');
         q[0]++; q[1] = now; palms()[k] = q; crewSave();
       });
     },
-    Px: () => say('A dead palm.'),
+    /* a bare palm: stripped of its fronds, it gives nothing until one has grown back; then it is a palm again */
+    Px: async (x, y) => { const q = palmNow(palmKey(x, y), Date.now()); if (!q[4] && frondsLeft(q) > 0) { G.syncIsland(); return USE.P(x, y); } return say(q[4] ? 'A dead palm.' : 'A bare palm. Its fronds are growing back.'); },
     /* bamboo: slow by hand, quick with the machete (Tom: the slow way stays). A stand runs out and grows back (BAMBOO, below). */
     m: async (x, y) => {
       const k = palmKey(x, y); if (canesLeft(standNow(k, Date.now())) < 1) return say('Cut down. It grows back.');

@@ -275,7 +275,7 @@
     const rocks = camp && G.survivorLiveRocks ? G.survivorLiveRocks(camp).map(q => q.split(',').map(Number)).filter(q => Math.max(Math.abs(q[0] - h.x), Math.abs(q[1] - h.y)) <= 60) : [];
     return (botNear[p.cast.tribe] = { k, palms, trees, canes, rocks, stones, shore, pines });
   }
-  const palmHas = (x, y, now) => { const PM = (G && G.SURVIVOR_PALM) || { first: 2, more: 1, regrow: 60 }, q = (crew.palms || {})[x + ',' + y] || [0, 0]; return !q[4] && (q[0] < PM.first || (q[0] < PM.first + PM.more && now - q[1] >= PM.regrow * 60000)); };   // a palm stripped of its fronds is dead and gives no coconuts (Tom, 2026-12-06)
+  const palmHas = (x, y, now) => { const PM = (G && G.SURVIVOR_PALM) || { first: 2, more: 1, regrow: 60 }, q = (crew.palms || {})[x + ',' + y] || [0, 0]; return !q[4] && frondsOf(x + ',' + y, now) > 0 && (q[0] < PM.first || (q[0] < PM.first + PM.more && now - q[1] >= PM.regrow * 60000)); };   // a palm stripped of its fronds is dead and gives no coconuts (Tom, 2026-12-06)
   const botSkip = {};                                             // a fire nobody could walk to: not tried again until this tick
   const botClaim = {};                                            // one of them to a palm, a rock or a fire at a time
   const nearestOf = (p, list, ok) => { let best = null, bd = 1e9; list.forEach(q => { const k = q[0] + ',' + q[1]; if (botClaim[k] || !ok(q)) return; const d = Math.abs(q[0] - p.x) + Math.abs(q[1] - p.y); if (d < bd) { bd = d; best = q; } }); return best; };

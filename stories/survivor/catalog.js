@@ -117,7 +117,7 @@
      camp: how many a camp has and the band they stand in, tiles from its beach (the same at every camp: camps start equal).
      atLeast: the camp has this many or more (the rest have exactly n).
      gives: what comes off one, how many it holds, and how it comes back (gaps: the wait in days for each one, by how many are on the plant, from bare; one number: the same wait for all;
-     allBackHours: all of them are back after so many). */
+     aDay: so many a day; moreAfterMin: one more after so many minutes, then none). */
   const RESOURCES = {
     palm:   { name: 'Coconut palm', tile: ['P', 'Pg'], camp: { n: 24, band: [0, 25] },
               gives: { coconut: { first: 2, more: 1, moreAfterMin: 60 },                // 2 at once, 1 more an hour later, then none for the season
@@ -129,7 +129,7 @@
     rock:   { name: 'Live rock', tile: ['r', 'rk'], camp: { n: 24, band: [10, 40] },
               gives: { grub: { aDay: 6 } } },                                            // of a camp's live rocks, this many hide a grub each day
     tree:   { name: 'Firewood tree', tile: ['t'], camp: { n: 40, band: [0, 36], atLeast: true },
-              gives: { wood: { each: 2, allBackHours: 8 } } }                             // sticks picked up under it; they have fallen again 8 hours after the first
+              gives: { wood: { each: 2, gaps: [1 / 3] } } }                                // sticks picked up under it; one has fallen again every 8 hours
   };
   const SPAWN_MAX = 60;                                             // nothing a camp's ground gives stands farther from its beach than this
   const SPAWN_CLEAR = 9;                                            // nothing is planted nearer a camp's beach than this
@@ -221,7 +221,7 @@
     NOT_HELD: () => having('secret'),
     HANDS_ONLY: () => having('handsOnly').sort((a, b) => THINGS[a].handsOnly - THINGS[b].handsOnly),
     OWNED: () => mapOf(having('owned'), id => THINGS[id].owned),
-    FIRE: () => { const f = TUNE.fire, w = RESOURCES.tree.gives.wood; return { hours: f.hours, stick: f.stick, pot: f.pot, carry: f.carry, perTree: w.each, regrow: w.allBackHours, near: f.near, pts: f.pts, cook: f.cook }; },
+    FIRE: () => { const f = TUNE.fire, w = RESOURCES.tree.gives.wood; return { hours: f.hours, stick: f.stick, pot: f.pot, carry: f.carry, perTree: w.each, regrow: w.gaps[w.gaps.length - 1] * 24, gaps: w.gaps, near: f.near, pts: f.pts, cook: f.cook }; },
     KIND: () => mapOf(Object.keys(FIXTURES).filter(k => FIXTURES[k].hides), k => FIXTURES[k].hides),
     KINDS: () => Object.keys(FIXTURES).filter(k => FIXTURES[k].hides).map(k => [k, FIXTURES[k].host]),
     CAMP: () => Object.keys(FIXTURES).filter(k => FIXTURES[k].camp).map(k => [k, FIXTURES[k].host]),
