@@ -130,7 +130,7 @@
               gives: { bamboo: { each: 3, gaps: [3, 2, 1] } } },
     rock:   { name: 'Live rock', tile: ['r', 'rk'], camp: { n: 24, band: [10, 40] },
               gives: { grub: { aDay: 6 } } },                                            // of a camp's live rocks, this many hide a grub each day
-    tree:   { name: 'Firewood tree', tile: ['t', 'D'], camp: { n: 96, band: [0, 60] },   // 96 of a camp's trees drop sticks (they show at its foot); its other trees give none
+    tree:   { name: 'Firewood tree', tile: ['t', 'D'], camp: { n: 96, band: [0, 60], rings: [[20, 24], [40, 36], [60, 36]] },   // 96 of a camp's trees drop sticks (they show at its foot), so many in each ring out from the beach; its other trees give none
               gives: { wood: { each: 2, gaps: [4, 2] } } }                               // sticks picked up under it, shared by everyone
   };
   const SPAWN_MAX = 60;                                             // nothing a camp's ground gives stands farther from its beach than this
@@ -230,7 +230,7 @@
     BOXK: () => Object.keys(BOXES).map(k => [k, BOXES[k].host]),
     BUILT: () => Object.keys(BUILDS).filter(k => BUILDS[k].host).map(k => [k, BUILDS[k].host]).concat(Object.keys(FIXTURES).filter(k => FIXTURES[k].built).map(k => [k, FIXTURES[k].host])),
     WELLS: () => Object.keys(FIXTURES).filter(k => FIXTURES[k].well).map(k => [k, FIXTURES[k].host]),
-    WORLD: () => { const c = RESOURCES.tree.camp; return { reach: c.band[1], trees: c.n, clear: SPAWN_CLEAR }; },
+    WORLD: () => { const c = RESOURCES.tree.camp; return { reach: c.band[1], trees: c.n, rings: c.rings, clear: SPAWN_CLEAR }; },
     PALM: () => { const c = RESOURCES.palm.gives.coconut; return { each: c.each, gaps: c.gaps }; },
     FROND: () => { const f = RESOURCES.palm.gives.frond; return { each: f.each, regrow: f.gaps[f.gaps.length - 1] * 24, gaps: f.gaps }; },   // (regrow: hours for one to come back to a nearly full plant; gaps: the whole curve, in days)
     LEAF: () => { const f = RESOURCES.pine.gives.leaf; return { each: f.each, regrow: f.gaps[f.gaps.length - 1] * 24, gaps: f.gaps }; },

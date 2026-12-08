@@ -194,19 +194,23 @@
      band: how near and how far from the camp's beach it may stand (in tiles, the larger of across and down, as every reach here).
      The same bands for every camp, so luck cannot put a tribe's bamboo on its doorstep and another's out of reach; the rule only
      works inside a camp's own ground (its bounds, and any piece of it, like the North-East Pier); the land outside is left as it is.
-       palms    24 coconut palms within 25. Others on the camp's ground are casuarinas (they give nothing).
-       pines    12 screw pines from 5 to 35 (they give weaving leaves: data.js, LEAF). Others are casuarinas too.
+       (THE COUNTS AND BANDS ARE IN catalog.js, RESOURCES; these are the ones of 2026-12-08, when the numbers flipped together.)
+       palms    48 coconut palms within 60. Others on the camp's ground are casuarinas (they give nothing).
+       pines    20 screw pines from 5 to 60 (they give weaving leaves: data.js, LEAF). Others are casuarinas too.
        rocks    24 live rocks (the grub rocks) from 10 to 40 (data.js, campLive). Other rocks are only rocks.
-       bamboo   5 stands from 20 to 50, picked at random (the same on every device), spread apart. Others are trees.
+       bamboo   20 stands from 12 to 60, picked at random (the same on every device), spread apart. Others are trees.
+       firewood 96 trees that drop sticks: 24 within 20, 36 from 20 to 40, 36 from 40 to 60. The camp's other trees give none.
        flint    50 to 60 (data.js, FLINT_BAND): always the longest trip in camp.
-     60 is the most for anything (SPAWN.max). Firewood trees only need enough: at least 40 within 36, as before.
+     60 is the most for anything (SPAWN.max).
+     SINCE 2026-12-08 THE RULE ALSO WORKS ON THE WILD LAND within 60 of a camp's beach (Tom: "Yes, it needs to be evened out"), not only
+     inside the camp's bounds: see evenWork.
      THE BANDS ARE CLAUDE'S; THE MAX AND THE FLINT'S PLACE ARE TOM'S. */
   /* SCREW PINES GIVE WEAVING LEAVES (Tom, 2026-12-08: "we can actually ease up our economy on [fronds] a little bit. And use screw
      pines"; "the camps need to start equal"). So they are counted like the palms: 12 a camp, 5 to 35 from its beach (Claude's
      numbers: 12 pines of 3 leaves is 36 leaves, and six mats and six woven pillows are 30). The rest of a camp's screw pines, and
      the palms past its 24, stand as casuarinas (nokonoko, the tree of these beaches), which give nothing and look like neither. */
   const SPAWN = window.SURVIVOR_CATALOG.VIEWS.SPAWN();            // the counts and bands themselves are in catalog.js (RESOURCES: camp)
-  G.SURVIVOR_SPAWN = SPAWN; G.SURVIVOR_WORLD_T = { reach: EVEN.reach, trees: EVEN.trees, clear: EVEN.clear, well: WELL };   // (tests: the catalogue's check compares them)
+  G.SURVIVOR_SPAWN = SPAWN; G.SURVIVOR_WORLD_T = { reach: EVEN.reach, trees: EVEN.trees, rings: EVEN.rings, clear: EVEN.clear, well: WELL };   // (tests: the catalogue's check compares them)
   const campZones = name => ((SET && SET.bounds) || []).filter(q => (q.kind === 'camp' && q.name === name) || q.of === name);
   /* walking a whole camp takes a moment (more than half a second on a laptop), so what it works out is kept on the device and
      used again next time, as long as the rules and the set are the same (evenKey) */
@@ -259,9 +263,13 @@
       if (need > 0) { need -= put(sand, 'P', need, pOk); if (need > 0) put(grass, 'Pg', need, pOk); }
       { let nv = SPAWN.pines.n - keepV; const vOk = (x, y) => inBand(SPAWN.pines, x, y); if (nv > 0) { nv -= put(sand, 'V', nv, vOk); if (nv > 0) put(grass, 'Vg', nv, vOk); } }
       if (SPAWN.rocks.n > rocks.length) put(sand, 'r', SPAWN.rocks.n - rocks.length, (x, y) => inBand(SPAWN.rocks, x, y));   // enough rocks in the band for the live ones
-      /* firewood: EVEN.trees of the trees within reach drop sticks (the same ones every time); the camp's other trees give none. Short of that many, more are planted. */
-      trees.sort((p, q) => p[0] - q[0]); trees.slice(0, EVEN.trees).forEach(q => WOOD.add(q[1] + q[2] * 65536));
-      if (EVEN.trees > trees.length) { const before = new Set(EXTRA.keys()); put(grass, 't', EVEN.trees - trees.length); EXTRA.forEach((v, k) => { if (v === 't' && !before.has(k)) WOOD.add(k); }); }
+      /* firewood: so many of the trees in each ring round the beach drop sticks (EVEN.rings: out to this far, this many; the same trees every
+         time), so every camp walks as far for its wood as every other. The camp's other trees give none. A ring short of trees has more planted;
+         what it still lacks, the next ring makes up. */
+      { let lo = -1, owe = 0; EVEN.rings.forEach(([hi, n]) => { const inRing = (x, y) => { const d = far(x, y); return d > lo && d <= hi; }, want = n + owe;
+          const got = trees.filter(q => inRing(q[1], q[2])).sort((p, q) => p[0] - q[0]).slice(0, want); got.forEach(q => WOOD.add(q[1] + q[2] * 65536)); let have = got.length;
+          if (have < want) { const before = new Set(EXTRA.keys()); put(grass, 't', want - have, inRing); EXTRA.forEach((v, k) => { if (v === 't' && !before.has(k)) { WOOD.add(k); have++; } }); }
+          owe = want - have; lo = hi; }); }
       /* bamboo: every stand on the camp's ground goes (it stands as a tree, so the wood still looks like a wood), and five are
          planted at random in the band, at least SPAWN.bamboo.apart from each other */
       canes.forEach(q => EXTRA.set(q[1] + q[2] * 65536, 't'));
@@ -282,7 +290,7 @@
   G.islandCount = name => { if (!EXTRA && !evening) evenCamps(); const b = SET && SET.boat.find(q => q.name === name), c = b && beachNear(b), n = { palms: 0, pines: 0, bamboo: 0, wood: 0 }; if (!c) return n;   // what stands within SPAWN.max of a camp's beach (tests)
     for (let y = c.y - SPAWN.max; y <= c.y + SPAWN.max; y++) for (let x = c.x - SPAWN.max; x <= c.x + SPAWN.max; x++) { const t = ground(x, y); if (t === 'P' || t === 'Pg') n.palms++; else if (t === 'V' || t === 'Vg') n.pines++; else if (t === 'm') n.bamboo++; else if ((t === 't' || t === 'D') && WOOD.has(x + y * 65536)) n.wood++; }
     return n; };
-  G.islandStands = name => { if (!EXTRA && !evening) evenCamps(); return STANDS[name] || []; };   // a camp's five bamboo stands (tests)
+  G.islandStands = name => { if (!EXTRA && !evening) evenCamps(); return STANDS[name] || []; };   // a camp's bamboo stands (tests)
   function ground(gx, gy) {
     if (PIER.size && PIER.has(gx + gy * 65536)) return 'p';      // a pier stands over the water
     if (!EXTRA && !evening) evenCamps();

@@ -496,9 +496,10 @@
   /* STICKS ARE COUNTED FOR THE COMPUTER PLAYERS TOO (2026-12-08): they took an armful from one tree, any tree, without end. Now a tree must be
      a firewood tree with a stick under it, and an armful comes off that tree and the firewood trees nearest it (they walk to the one;
      the grove round it is gathered in the same stop). */
-  const stickN = (q, now) => (G && G.survivorSticks) ? G.survivorSticks(q[0], q[1]) : 2, stickTree = q => stickN(q) > 0;
+  const stickKey = q => ['world', [q[0], q[1]].join(',')].join(String.fromCharCode(58));   // the game's key for a tree (data.js, treeKey)
+  const stickN = q => { const FR = (G && G.SURVIVOR_FIRE) || { perTree: 2, gaps: [4, 2] }, o = (crew.sticks || {})[stickKey(q)] || [0, 0], off = G && G.islandWood && !G.islandWood(q[0], q[1]); if (off) return 0; return FR.perTree - GROW(o[0], o[1], FR.perTree, FR.gaps, Date.now())[0]; }, stickTree = q => stickN(q) > 0;   // (from the host's own list, as the palms and the bamboo)
   function botSticks(p, tree, want) { const L = botLand(p), now = Date.now(), FR = (G && G.SURVIVOR_FIRE) || { perTree: 2, gaps: [4, 2] }; let got = 0; if (!L || !tree) return want;
-    L.trees.map(q => [Math.abs(q[0] - tree[0]) + Math.abs(q[1] - tree[1]), q]).filter(q => q[0] <= 24).sort((a, b) => a[0] - b[0]).some(([, q]) => { const k = 'world:' + q[0] + ',' + q[1];
+    L.trees.map(q => [Math.abs(q[0] - tree[0]) + Math.abs(q[1] - tree[1]), q]).filter(q => q[0] <= 24).sort((a, b) => a[0] - b[0]).some(([, q]) => { const k = stickKey(q);
       while (got < want && stickN(q) > 0) { const o = (crew.sticks = crew.sticks || {})[k] || [0, 0], r = GROW(o[0], o[1], FR.perTree, FR.gaps, now); crew.sticks[k] = window.SURVIVOR_CATALOG.take(r[0], r[1], now); got++; }
       return got >= want; });
     return got; }
@@ -541,12 +542,13 @@
       const fp = fishPlan(p); if (fp && (!pick || dial('food') >= 2 || Math.random() < BOTS.fishAt)) return botFish(p, fp);   // the tribe's spear: the keen always fish, the rest now and then
       if (pick && pick === palm) return botGo(p, { kind: 'palm', claim: palm[0] + ',' + palm[1], limit: 1e9 }, palm, () => {
         const k = palm[0] + ',' + palm[1], q = (crew.palms = crew.palms || {})[k] || [0, 0]; if (!palmHas(palm[0], palm[1], Date.now())) return botHome(p);
-        const PM = (G && G.SURVIVOR_PALM) || { each: 1, gaps: [20] }, nut = () => { const t = Date.now(), o = (crew.palms[k] || [0, 0]).slice(), r = GROW(o[0], o[1], PM.each, PM.gaps, t), u = window.SURVIVOR_CATALOG.take(r[0], r[1], t); o[0] = u[0]; o[1] = u[1]; crew.palms[k] = o; };   // one coconut off it, by the one regrowth rule
-        nut(); pk0.coconut = (pk0.coconut || 0) + 1; deedOf(p.cast, 'food'); quiet();   // into the pack, whole: it has to be opened
+        const PM = (G && G.SURVIVOR_PALM) || { each: 1, gaps: [20] }, nut = k => { const t = Date.now(), o = (crew.palms[k] || [0, 0]).slice(), r = GROW(o[0], o[1], PM.each, PM.gaps, t), u = window.SURVIVOR_CATALOG.take(r[0], r[1], t); o[0] = u[0]; o[1] = u[1]; crew.palms[k] = o; };   // one coconut off a palm, by the one regrowth rule
+        nut(k); pk0.coconut = (pk0.coconut || 0) + 1; deedOf(p.cast, 'food'); quiet();   // into the pack, whole: it has to be opened
         /* ONE MORE FOR LATER, if the palm has it (Tom, 2026-12-07, the Tribe-minded dial: high, "food goes in the sack or on the table, for everyone"; low, "it keeps more in its own backpack and eats from that first"). */
         const share = (D.tribe == null ? 1 : D.tribe) >= 2, st = share ? storeNear(p, 'coconut') : null, job = p.job;
-        const more = palmHas(palm[0], palm[1], Date.now()) && (share ? !!st : (pk0.coconut || 0) - 1 < BRAIN.keep);
-        if (more) { nut(); pk0.coconut++; deedOf(p.cast, 'food'); quiet(); }
+        /* (a palm holds one coconut now, so the second comes off the nearest other palm of the grove, within a short walk, in the same stop) */
+        const palm2 = nearestOf({ x: palm[0], y: palm[1] }, L.palms, q => palmHas(q[0], q[1], Date.now()) && Math.abs(q[0] - palm[0]) + Math.abs(q[1] - palm[1]) <= 24), more = !!palm2 && (share ? !!st : (pk0.coconut || 0) - 1 < BRAIN.keep);
+        if (more) { nut(palm2[0] + ',' + palm2[1]); pk0.coconut++; deedOf(p.cast, 'food'); quiet(); }
         botOpen(p, job, ok => { if (ok) botAte(p, 1); quiet();          // the first one opened and eaten; the second stays whole
           if (!more || !share) return botHome(p);
           botLeg(p, job, [st.x, st.y], 'carry', BOTS.work / 2, () => { if (pk0.coconut > 0 && st.put()) pk0.coconut--; quiet(); botHome(p); }); }); });

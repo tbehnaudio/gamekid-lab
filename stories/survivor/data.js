@@ -1312,6 +1312,7 @@
   function sticksLeft(x, y) { return stickNow(treeKey(x, y), Date.now())[0] < FIRE.perTree; }
   /* is it one of the firewood trees? On the island a camp has so many (catalog.js, RESOURCES.tree; world.js marks them); off it, every tree is. */
   const woodTree = (x, y) => { const at = ISLAND.where(G.mapId, x, y); return at.map !== 'world' || !G.islandWood || G.islandWood(at.x, at.y); };
+  G.survivorCrew = () => crew;                                    // the crew's shared list (tests)
   G.survivorSticks = (x, y) => (G.islandWood && !G.islandWood(x, y)) ? 0 : FIRE.perTree - stickNow('world:' + x + ',' + y, Date.now())[0];   // by island tile (tools, tests, the computer players)
   function sticksTook(x, y) { const k = treeKey(x, y), now = Date.now(), q = stickNow(k, now); sticks()[k] = CAT.take(q[0], q[1], now); crewSave(); }
   const mins = ms => Math.max(1, Math.ceil(ms / 60000));
@@ -1461,7 +1462,9 @@
      leave one on it to keep it alive." "A dead palm would never give coconuts." And of its coconuts: "let's just make it so that it
      doesn't die": a palm out of coconuts lives on and keeps its fronds (it was "dead for good" after its third). Coconuts do not
      grow back past the three ("Yes. Keep it that way"). Fronds are cut with the machete (3 December).
-     A palm in the crew's list: [coconuts taken, when, fronds cut, when the next one started growing, 1 if it is dead]. */
+     A palm in the crew's list: [coconuts taken, when, fronds cut, when the next one started growing, 1 if it is dead].
+     SINCE 2026-12-08 (Tom, by voice): the palm rests instead of dying. Stripped, it stands bare and gives nothing until a frond is back
+     (the long wait from bare), then it is a palm again. Its coconut comes back too. The 1 is only for a season begun before that. */
   const FROND = CAT.VIEWS.FROND();   // fronds on a whole palm; hours for one to grow back (Tom, 2026-12-07: "For now, yes. One palm every two days"; it was one a day)
   G.SURVIVOR_FROND = FROND;
   function palmNow(k, now) {                                     // the palm as it stands now, its fronds grown back as far as they have
@@ -1473,7 +1476,7 @@
   const frondsLeft = q => q[4] ? 0 : FROND.each - q[2];
   /* SCREW PINE LEAVES (Tom, 2026-12-08, by voice: "we can actually ease up our economy on [fronds] a little bit. And use screw
      pines"; the mat and the woven pillow are made of them; baskets, the trail torch and the shelter's roof stay fronds). A camp
-     has 12 screw pines (world.js, SPAWN.pines). Three leaves a pine, one back every 2 days, as a palm's fronds; a pine cut bare
+     has its screw pines (catalog.js, RESOURCES.pine: 20 since 2026-12-08). Three leaves a pine, back on the palm's curve; a pine cut bare
      does not die. THE NUMBERS ARE CLAUDE'S. A pine in the crew's list: [leaves cut, when the next one started growing]. */
   const LEAF = CAT.VIEWS.LEAF();
   G.SURVIVOR_LEAF = LEAF;

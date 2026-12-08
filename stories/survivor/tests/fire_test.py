@@ -114,7 +114,7 @@ r = choose("TAKE THE POT"); check("and comes back", F("pot") == 1 and not fire()
 tl = ev("() => { const m = JSON.parse(JSON.stringify(G.survivorTools ? G.survivorTools() : null)); return m; }")
 check("the game tells the host what tools it carries", tl == {"pot": 1, "flint": 1}, tl)
 # firewood from a tree
-tr = ev("() => { const r = G.map.world, P = G.player, x0 = r.x0 + P.tx, y0 = r.y0 + P.ty; for (let q = 1; q < 400; q++) for (let dy = -q; dy <= q; dy++) for (let dx = -q; dx <= q; dx += (Math.abs(dy) === q ? 1 : 2 * q)) { const x = x0 + dx, y = y0 + dy, t = G.islandGround(x, y); if (['t', 'Tb', 'Tl', 'N', 'D'].includes(t) && 'sgp'.includes(G.islandGround(x, y + 1))) return [x, y + 1, t]; } return null; }")
+tr = ev("() => { const r = G.map.world, P = G.player, x0 = r.x0 + P.tx, y0 = r.y0 + P.ty; for (let q = 1; q < 400; q++) for (let dy = -q; dy <= q; dy++) for (let dx = -q; dx <= q; dx += (Math.abs(dy) === q ? 1 : 2 * q)) { const x = x0 + dx, y = y0 + dy, t = G.islandGround(x, y); if (['t', 'D'].includes(t) && G.islandWood(x, y) && 'sgp'.includes(G.islandGround(x, y + 1))) return [x, y + 1, t];   /* one of the camp's firewood trees (2026-12-08) */ } return null; }")
 print("   a tree:", tr)
 if tr:
     ev("([x, y]) => { G.ISLAND.go({ x, y }, 'TEST'); G.player.dir = 'up'; G.S.flags.wood = 0; }", tr); pg.wait_for_timeout(700)

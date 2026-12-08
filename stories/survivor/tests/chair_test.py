@@ -15,7 +15,7 @@ for i in range(60):
     pg.keyboard.press("z"); pg.wait_for_timeout(220)
 pg.wait_for_timeout(800)
 B = ev("() => G.SURVIVOR_BUILDS.chair")
-check("CHAIR is on the BUILD list: 6 bamboo, 1 point", B and B["needs"] == {"bamboo": 6} and B["pts"] == 1, B)
+check("CHAIR is on the BUILD list: 8 bamboo, 1 point", B and B["needs"] == {"bamboo": 8} and B["pts"] == 1, B)
 at = ev("() => G.survivorMap.at()")
 # a chair, built, one step to his right; he faces it
 ev("([x, y]) => { const c = JSON.parse(localStorage.getItem('survivor-crew-v1')) || {}; c.things = (c.things || []).filter(t => t.kind !== 'chair'); c.things.push({ id: 'tchair', map: 'world', x, y, kind: 'chair', holds: null, found: null }); localStorage.setItem('survivor-crew-v1', JSON.stringify(c)); new BroadcastChannel('survivor-island').postMessage({ t: 'crew', crew: c }); }", [at[0] + 1, at[1]]); pg.wait_for_timeout(1200)
