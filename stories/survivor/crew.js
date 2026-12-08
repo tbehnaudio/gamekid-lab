@@ -46,23 +46,7 @@
   /* An idol or an advantage has a type, a name and words that say what it does. The host picks a type from the
      show's own list (stories/survivor/DESIGN.md, "The rulebook") and may change the name and the words, or picks
      "My own" and types all of it. The player who finds it reads the name and the words in the game. */
-  const PRESETS = {
-    idol: [
-      ['Hidden immunity idol', 'Play it at tribal council after the vote, before the votes are read. Votes against you do not count.'],
-      ['Idol nullifier', 'Play it in secret when you vote. Name a player. If an idol is played for them, it does nothing.'],
-      ['Beware idol', 'It is yours now, and you have no vote until its condition is met.'],
-      ['Half an idol', 'It has no power alone. Join it with the other half.']
-    ],
-    advantage: [
-      ['Extra vote', 'Cast a second vote at one tribal council.'],
-      ['Steal a vote', 'Take one player\'s vote at tribal council and cast it yourself.'],
-      ['Block a vote', 'Stop one player from voting at one tribal council.'],
-      ['Safety without power', 'Leave tribal council before the vote. You are safe, and you do not vote.'],
-      ['Knowledge is power', 'Ask one player if they hold an idol or an advantage. If they do, it is yours.'],
-      ['Bank your vote', 'Skip your vote now. Cast an extra vote at a later tribal council.'],
-      ['Challenge advantage', 'A head start in the next challenge.']
-    ]
-  };
+  const PRESETS = window.SURVIVOR_CATALOG.PRESETS;               // the kinds of idol and advantage the host can pick from (catalog.js)
   const NAME_MAX = 24, TEXT_MAX = 160, OWN = 'My own';
   function setHold(state, id) {                                 // the Place tab or a card switches what is inside
     state.holds = id;
@@ -1030,39 +1014,7 @@
     return { spots: spots.slice(0, n), shore, at };
   }
   const isAre = g => (g.many && g.who !== 'Everyone') ? ' are' : ' is';
-  /* THE LANDINGS (Tom, 2026-12-03: "maybe to start, we can have one specific location at each spot the boat arrives at ...
-     if there's somewhere inland, the boat can't get there ... they would just walk there"; then "Let's go with it for now"
-     for this list). Every place on the set is reached by one landing: a pier where the set has one, otherwise a stretch of
-     its beach. A place inland lands at its landing and they walk the trail in (on Cinematic: a few steps, then movie magic,
-     they are there). This list is the one place landings are kept; DESIGN.md "Landings" says why each is where it is.
-       pier:  which of the set's piers (set_chart.js piers, in order)
-       beach: the area whose own shore is the landing (the sandy shore nearest its middle)
-       near:  the shore nearest that area's middle
-       serves: the places it is the landing for (any place not named goes to the nearest landing) */
-  const LANDINGS = [
-    { id: 'mana-challenge', name: 'Challenge Pier', pier: 1, serves: ['MANA: CHALLENGE BEACH', 'MANA: CHALLENGE PAD A', 'MANA: CHALLENGE PAD C', 'MANA: THE OVAL', 'MANA: CHALLENGE FIELD', 'MANA: CROSS HILL', 'MANA: HELIPAD', 'MANA: CHALLENGE PIER'] },
-    { id: 'mana-tribal', name: 'Tribal Council beach', near: 'MANA: TRIBAL COUNCIL', serves: ['MANA: TRIBAL COUNCIL'] },
-    { id: 'mana-tribal-east', name: 'Tribal Council East beach', near: 'MANA: TRIBAL COUNCIL EAST', serves: ['MANA: TRIBAL COUNCIL EAST'] },
-    { id: 'mana-north', name: 'North Pier', pier: 0, serves: ['MANA: NORTH PIER', 'MANA: NORTH POINT SET'] },
-    { id: 'mana-village', name: 'Village cove', beach: 'MANA: THE VILLAGE', serves: ['MANA: THE VILLAGE'] },
-    { id: 'mana-northbeach', name: 'North Beach', beach: 'MANA: NORTH BEACH SET', serves: ['MANA: NORTH BEACH SET', 'MANA: THE SANCTUARY', 'MANA: MOUNTAIN VIEW'] },
-    { id: 'mana-base', name: 'Base Camp beach', beach: 'MANA: BASE CAMP', serves: ['MANA: BASE CAMP', 'MANA: THE AIRSTRIP', 'MANA: THE CLOSED SIDE'] },
-    { id: 'mana-reef', name: 'Butterfly Reef', near: 'MANA: BUTTERFLY REEF', serves: ['MANA: BUTTERFLY REEF'] },
-    { id: 'tavua-ne', name: 'Tavua North-East Pier', pier: 2, serves: ['TAVUA: NORTH-EAST CAMP', 'TAVUA: NORTH-EAST PIER', 'TAVUA: THE BUSH'] },
-    { id: 'tavua-se', name: 'Tavua South-East Pier', pier: 3, serves: ['TAVUA: SOUTH-EAST CAMP', 'TAVUA: SOUTH-EAST PIER', 'TAVUA: FOREST CLEARING'] },
-    { id: 'tavua-s', name: 'Tavua South Camp beach', beach: 'TAVUA: SOUTH CAMP', serves: ['TAVUA: SOUTH CAMP'] },
-    { id: 'tavua-village', name: 'Tavua village beach', beach: 'TAVUA: THE VILLAGE', serves: ['TAVUA: THE VILLAGE'] },
-    { id: 'monuriki-west', name: 'Monuriki west beach', beach: 'MONURIKI: CAMP', serves: ['MONURIKI: CAMP'] },
-    { id: 'monuriki-east', name: 'Monuriki east beach', beach: 'MONURIKI: SAND POINT', serves: ['MONURIKI: SAND POINT'] },
-    { id: 'monuriki-landing', name: 'Monuriki Landing', near: 'MONURIKI: LANDING', serves: ['MONURIKI: LANDING', 'MONURIKI: CAMERA CAMP'] },
-    { id: 'monu-long', name: 'Monu Long Beach', beach: 'MONU: LONG BEACH', serves: ['MONU: LONG BEACH'] },
-    { id: 'monu-sw', name: 'Monu south-west beach', beach: 'MONU: SOUTH-WEST CAMP', serves: ['MONU: SOUTH-WEST CAMP'] },
-    { id: 'monu-ne', name: 'Monu north-east beach', beach: 'MONU: NORTH-EAST BEACH', serves: ['MONU: NORTH-EAST BEACH'] },
-    { id: 'yanuya', name: 'Exile Beach', beach: 'YANUYA: EXILE BEACH', serves: ['YANUYA: EXILE BEACH'] },
-    { id: 'yadua', name: 'Sand Triangle', beach: 'YADUA: SAND TRIANGLE', serves: ['YADUA: SAND TRIANGLE', 'YADUA: THE EDGE'] },
-    { id: 'sandbank', name: 'The Sandbank', beach: 'THE SANDBANK', serves: ['THE SANDBANK'] },
-    { id: 'ponderosa', name: 'Ponderosa jetty', pier: 4, serves: ['MALOLO: PONDEROSA', 'MALOLO: PONDEROSA JETTY', 'MALOLO: OFF LIMITS'] }   // the jury's resort on Malolo (Tom, 2026-12-03: DESIGN.md, "Where the jury stays")
-  ];
+  const LANDINGS = window.SURVIVOR_LANDINGS;                      // every landing on the set (set_landings.js; landingAt, below, works out where each one is and keeps it on the entry)
   const inPoly = (x, y, L) => { let c = false; for (let i = 0, j = L.length - 1; i < L.length; j = i++) { const [xi, yi] = L[i], [xj, yj] = L[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
   const boundOf = n => (G.ISLAND_SET.bounds || []).find(b => b.name === n);
   const midOf = b => { const xs = b.line.map(q => q[0]), ys = b.line.map(q => q[1]); return { x: Math.round(xs.reduce((a, v) => a + v, 0) / xs.length), y: Math.round(ys.reduce((a, v) => a + v, 0) / ys.length) }; };
