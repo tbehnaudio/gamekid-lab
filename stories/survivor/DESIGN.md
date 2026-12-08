@@ -3776,4 +3776,8 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - A thought that turns the line above round; neither is settled. It is how the game scores today.
   - Claude's sums (C), from section 10 of `SEASON_PLAN.md`: with 96 firewood trees, perfect care gives 48 sticks a day, which is one big fire all day or two small fires all day. So wood is the limit by itself, and a well-run tribe gets a real choice: two small fires for the points (up to 144 a day against 72), or one big fire for the faster cooking (his thought at 14:30). A tribe that strips its trees can hold only one.
   - To watch: the fire pays with nobody playing (flagged 2026-12-03), and this doubles it.
+- 14:40, by voice, **back to one fire pays, because of farming:** "But ... that's a way of farming. If you can get points for having lit fires, that's a way of farming. We put controls like that in so that people can't farm."
+  - So the thought of paying every lit fire is dropped, by his own catch. **One fire pays a tribe, however many are lit.** LOGGED, NOT BUILT (today every fire pays: to change).
+  - It is the same control as the ones already in: one of each kind of build counts (2026-12-07), and sleep pays for at most 10 hours a day (2026-12-03).
+  - Still open: which fire pays when two are lit (Claude: the one at the higher level).
 
