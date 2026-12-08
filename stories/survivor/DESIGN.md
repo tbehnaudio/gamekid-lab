@@ -3722,4 +3722,6 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - So: regrowth is a curve, not one rate and not a separate rest. The emptier a plant is, the slower the next one comes; the nearer full, the faster. LOGGED, NOT BUILT.
   - Claude's reading and numbers (C): for a palm of three fronds, from bare: 6 game days to the first, 4 to the second, 2 to the third. Take one from a full palm and it is back in 2; strip it and it is 12 to full, which is the merge for a palm stripped on day 1 (13:43). In the catalogue this is one list a resource (the wait for each unit, by how many are on it), so every plant can have its own curve.
   - It replaces the separate "rest" of 13:40 to 13:43: the curve does that job.
+- 13:51, typed, **the curve confirmed:** "Yes that's accurate." (slowest from bare, fastest when nearly full). And: "I think I was only thinking of the literal time [between] the fronds only. You seem to be suggesting that the amount of time it takes for it to start growing back, period, should also be longer, depending on what it was stripped at. But I guess we're saying the same thing in slightly different ways."
+  - So: one list of waits a plant. The wait before the first unit on a bare plant is just the first number in it; there is no separate delay. The numbers (6, 4, 2) are Claude's, to be turned. NOT BUILT.
 
