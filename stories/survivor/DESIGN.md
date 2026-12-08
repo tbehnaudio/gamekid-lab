@@ -3754,4 +3754,8 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
 - 14:12, typed, **cancelling a build, settled:** shown three ways (never; any time with everything back; only while empty), of the third: "C is good."
   - So: a building site can be taken back only while it is empty. Once anything has been put in, it is committed: it stays until it is finished, and nothing comes back out. LOGGED, NOT BUILT (today a player cannot take a site back at all).
   - Still open from 14:09: whether an upgrade is built on top of the thing it upgrades (Claude's suggestion, not answered).
+- 14:12, typed: "This needs to be part of our tuning. Also a bigger fire needs more wood. So you need more wood to keep it burning on its level 3. It should be harder to keep a bigger fire lit and get points from it. So if you try to commit to a big fire without being ready for it, then it needs to maybe somehow not be worth it, or I don't know, maybe penalize you. Just a thought."
+  - **Upgrades and taking a site back are part of the tuning.** LOGGED.
+  - **A bigger fire burns more wood and is harder to keep at its top level.** LOGGED, NOT BUILT. The penalty for committing unready is "just a thought", not a decision.
+  - Claude's suggestion (C): no separate penalty is needed. If a bigger fire burns each stick in half the time and pays more only at its top level, a tribe that cannot feed it earns less than it did with the small one (the same 24 sticks keep it lit half the day), and it cannot go back, because nothing built is taken apart. Being unready costs by itself.
 
