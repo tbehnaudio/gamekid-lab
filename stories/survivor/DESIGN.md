@@ -3695,4 +3695,6 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
 - 13:30, typed, on whether the fishing gear should come in at the merge: "It's fine however it goes. I was only theorizing. The game should be exciting the whole time lol."
   - So the shape of 12:22 (build early, take off at the merge, a commitment check after) is a thought, not a decision. Nothing is fixed about the spear or the merge camp. The one aim to tune to: exciting the whole time.
   - Standing from this talk: a standard season is 26 days; both ORG formats are to be served; after the merge one camp is in play.
+- 13:32, typed: "Think about adding other structures or things to upgrade etc. we can boost the economy with other plants and items and other things to add along the way like how other similar games might do it industry standard."
+  - A thing to think about, not to build. Claude's answer (ideas, marked as such) was given in the chat the same minute: tiers that each need the last one's output, upgrades to what stands, made materials, slow-growing food plants, and upkeep (the storm). What is already decided and not built (shelter, raft, bench, hammock, baskets, pillow, tarp, twine as an idea, the storm) comes first.
 
