@@ -3692,4 +3692,7 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
 - 13:28, typed, **the merge:** "Merging means the other camps are no longer in play and everyone now playes for the same stuff at one camp".
   - So after the merge there is one camp in play, and what it gives is all there is, for everyone left.
   - Claude's sums (C), with the merge at about six in ten of the cast left (the schedule's rule): Fantasy Live 11 players, Prime time 14. At two meals a day that is 22 and 28 meals a day from one camp, which gives 6 grubs a day and whatever is left of its 72 coconuts. Without fish that is the tightest moment of the season, not the plenty Tom described at 12:22. Fish (the shared spear he named) are what closes the gap: they never run out and cost time at the game.
+- 13:30, typed, on whether the fishing gear should come in at the merge: "It's fine however it goes. I was only theorizing. The game should be exciting the whole time lol."
+  - So the shape of 12:22 (build early, take off at the merge, a commitment check after) is a thought, not a decision. Nothing is fixed about the spear or the merge camp. The one aim to tune to: exciting the whole time.
+  - Standing from this talk: a standard season is 26 days; both ORG formats are to be served; after the merge one camp is in play.
 
