@@ -3716,4 +3716,6 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
 - 13:43, typed, to "should all palms come back when the host fires Merge?": "The reset can be tuned so that the early palms will be reset by merge."
   - So: not an event. A stripped palm rests for a set time, and that time is tuned so palms stripped early are back by the merge. LOGGED, NOT BUILT.
   - Claude's number (C): a rest of 12 game days. Stripped on day 1, back on day 13, the merge. That is about 48 real days in Fantasy Live and 17 in Prime time. A palm stripped later is still bare at the merge: early greed is forgiven, late greed is not.
+- 13:45 to 13:47, typed: "What would the industry standard way be?" Told: things that are gathered do not die; they go bare and come back on a timer, a unit at a time; one rule for every plant with only the numbers differing; stripping one bare may add a longer wait; the timer follows the game's own clock. Tom: "I like the slowly growing back aspect."
+  - So: plants come back slowly, a unit at a time. LOGGED, NOT BUILT. Still open: one rule for every plant (palm, pine, bamboo, tree), and whether stripping one bare adds the longer rest on top.
 
