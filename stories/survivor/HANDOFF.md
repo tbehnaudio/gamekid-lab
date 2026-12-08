@@ -30,6 +30,8 @@ Update this page at the end of every work session. Last updated 2026-12-07, even
 - `catalog.js` every thing and number of the game, defined once (see RULES, "The catalogue" and "Where data lives"). `survivor_balance.html` shows it.
 - `events.js` the events on the host's Events tab, as data (see RULES, "Events are data"); `crew.js` draws them (`drawStage`, EVCTL, EVPANEL).
 - `ECONOMY_SWEEP.md` the economy sweep of 2026-12-08: findings and open decisions (`node tools/survivor_sweep.js` works the sums again).
+- `NEXT_BUILD.md` **read this first while the build of 2026-12-08 is going:** where it stands and what each step is.
+- `SEASON_PLAN.md` the season laid out in numbers; section 11 is the model the build's numbers come from.
 - `NEXT_FRAMEWORK.md` the plan for the framework steps (events as data is next). Tests: `tests/quick.sh` after a number edit, `tests/runfast.sh` for all.
 - `data.js` the game. `season.js` cast, dials, styles, values. `world.js` the island. `story_art.js` drawings. `survivor_crew.html` host page styles.
 - State: `localStorage` key `survivor-crew-v1`; host page and games talk over BroadcastChannel `survivor-island`.
