@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SURVIVE: balance</title>
+<!-- THE BALANCE PAGE (Tom, 2026-12-08: "a giant view of all the items very simple and nice looking with all their values visible
+     ... see everything ordered in order of value and then have like filters maybe and then even have like a graph that goes with
+     the values for you to analyze to tune everything"). It reads stories/survivor/catalog.js, the same file the game reads, so
+     it cannot go out of date. It changes nothing: to tune, change a number in catalog.js and reload this page.
+     The pictures come from the game itself, loaded out of sight in a frame. -->
+<style>
+  :root { --bg: #f4f2ec; --card: #fff; --ink: #1c1c1e; --soft: #6b6b70; --line: #e0ddd3; --go: #0a66d8; --a: #1f8a4c; --b: #d9822b; --c: #7b5bd6; --d: #c2410c; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #131315; --card: #1d1d21; --ink: #f1f1f3; --soft: #a2a2aa; --line: #2d2d33; --go: #5aa2ff; --a: #4ccf85; --b: #f0a85a; --c: #a892ff; --d: #ff9a62; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 14px 12px 60px; }
+  h1 { font-size: 22px; margin: 0; } h2 { font-size: 17px; margin: 26px 0 8px; }
+  .sub { color: var(--soft); margin: 2px 0 12px; font-size: 13px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  .chips button { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 16px; padding: 6px 12px; font: inherit; font-weight: 600; font-size: 13px; }
+  .chips button.on { background: var(--go); border-color: var(--go); color: #fff; }
+  .wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { padding: 7px 10px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line); }
+  tr:last-child td { border-bottom: 0; }
+  th { position: sticky; top: 0; background: var(--card); font-size: 12px; color: var(--soft); cursor: pointer; user-select: none; }
+  th.on { color: var(--go); } th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  th:first-child, td:first-child { position: sticky; left: 0; background: var(--card); z-index: 1; box-shadow: 1px 0 0 var(--line); }   /* the name stays in view while the values scroll sideways */
+  td.nm { font-weight: 700; } td .ic { width: 24px; height: 24px; image-rendering: pixelated; vertical-align: middle; margin-right: 8px; background: var(--bg); border-radius: 4px; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 4px; padding: 1px 6px; background: var(--bg); color: var(--soft); margin-right: 4px; }
+  .bar { display: inline-block; height: 10px; border-radius: 3px; background: var(--go); vertical-align: middle; margin-right: 6px; min-width: 1px; }
+  .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .chart { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .chart h3 { margin: 0 0 2px; font-size: 14px; } .chart p { margin: 0 0 8px; font-size: 12px; color: var(--soft); }
+  .chart svg { width: 100%; height: auto; display: block; } .chart text { fill: var(--ink); font-size: 11px; } .chart .lg text { fill: var(--soft); }
+  .key { font-size: 12px; color: var(--soft); margin-top: 6px; } .key i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 4px 0 10px; vertical-align: middle; }
+  #game { position: absolute; width: 1px; height: 1px; left: -9999px; top: 0; border: 0; visibility: hidden; }
+</style>
+</head>
+<body>
+<main>
+  <h1>SURVIVE: balance</h1>
+  <p class="sub" id="sub"></p>
+  <div class="chips" id="views"></div>
+  <div class="chips" id="cats"></div>
+  <div class="wrap"><table id="tbl"></table></div>
+  <h2>Charts</h2>
+  <div class="charts" id="charts"></div>
+</main>
+<iframe id="game" title="the game, for its pictures" aria-hidden="true"></iframe>
+<script src="stories/survivor/catalog.js"></script>
+<script>
+(function () {
+  'use strict';
+  const C = window.SURVIVOR_CATALOG, T = C.THINGS, R = C.RESOURCES, $ = s => document.querySelector(s);
+  const make = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const title = s => s.charAt(0) + s.slice(1).toLowerCase();
+  const r1 = n => Math.round(n * 10) / 10;
+
+  /* ---------- worked out from the catalogue (nothing here is a number of its own) ---------- */
+  /* what a camp gets of each thing: on day one, and each day after */
+  const supply = {};
+  Object.keys(R).forEach(k => { const r = R[k], n = r.camp.n; Object.keys(r.gives).forEach(id => { const g = r.gives[id];
+    supply[id] = g.aDay != null ? { from: r.name, start: g.aDay, day: g.aDay } : g.first != null ? { from: r.name, start: n * g.first, day: 0, later: n * g.more, once: true } : { from: r.name, start: n * g.each, day: n * 24 / g.regrowHours }; }); });
+  const costOf = needs => Object.keys(needs || {}).map(k => needs[k] + ' ' + (T[k] ? T[k].host || title(T[k].word) : k).toLowerCase()).join(' + ');
+  /* how long a camp's own supply takes to pay for it: the slowest of its needs (days; 0 = from what stands on day one) */
+  const daysFor = needs => Math.max(0, ...Object.keys(needs || {}).map(k => { const s = supply[k]; if (!s) return 0; if (needs[k] <= s.start) return 0; return s.day ? (needs[k] - s.start) / s.day : Infinity; }));
+  const sizeOf = needs => Object.keys(needs || {}).reduce((a, k) => a + needs[k], 0);
+
+  /* ---------- the four tables ---------- */
+  const VIEWS = {
+    things: { name: 'Things', rows: () => Object.keys(T).map(id => { const t = T[id], f = t.food || (T[id.replace(/_[co]$/, '')] || {}).food, done = /_[co]$/.test(id), s = supply[id];
+        return { id, name: title(t.word), cat: t.cat || 'In the game only', raw: t.food ? t.food.raw : null, cooked: t.food ? (t.food.cooked || (t.food.open ? t.food.raw : null)) : (done && f ? (f.cooked || f.raw) : null), cook: t.food && t.food.cook || null,
+          start: s ? s.start : null, day: s ? r1(s.day) : null, from: s ? s.from : (t.cat ? 'The host' : ''), flags: ['found', 'blade', 'tribeTool', 'secret', 'needsBox', 'handsOnly', 'trail', 'owned'].filter(k => t[k]) }; }),
+      cols: [['name', 'Thing'], ['cat', 'Category'], ['raw', 'Raw (meals)', 1], ['cooked', 'Ready (meals)', 1], ['cook', 'Cook (min)', 1], ['start', 'A camp, day one', 1], ['day', 'A camp, a day', 1], ['from', 'Comes from'], ['flags', 'Notes']], sort: ['cat', 1] },
+    builds: { name: 'Builds', rows: () => Object.keys(C.BUILDS).map(id => { const b = C.BUILDS[id], n = sizeOf(b.needs); return { id: b.lays || id, name: title(b.name), cat: 'Build', cost: costOf(b.needs), size: n, pts: b.pts, per: b.pts ? r1(n / b.pts) : null, days: r1(daysFor(b.needs)), holds: b.holds || b.spots || null }; })
+        .concat(Object.keys(C.CRAFTS).map(id => { const b = C.CRAFTS[id], n = sizeOf(b.needs); return { id, name: title(b.name), cat: 'Craft', cost: costOf(b.needs), size: n, pts: b.pts || 0, per: null, days: r1(daysFor(b.needs)), holds: null }; })),
+      cols: [['name', 'Build'], ['cat', 'Kind'], ['cost', 'Costs'], ['size', 'Pieces', 1], ['pts', 'Points', 1], ['per', 'Pieces a point', 1], ['days', 'Days of a camp\'s supply', 1], ['holds', 'Holds', 1]], sort: ['size', 1] },
+    island: { name: 'The island', rows: () => [].concat(...Object.keys(R).map(k => { const r = R[k]; return Object.keys(r.gives).map(id => { const g = r.gives[id], s = supply[id];
+        return { id, name: r.name, cat: 'Island', gives: title(T[id].word), n: r.camp.n, near: r.camp.band[0], far: r.camp.band[1], each: g.each != null ? g.each : g.first != null ? g.first + ' + ' + g.more : '', back: g.regrowHours ? 'One every ' + g.regrowHours + ' h' : g.moreAfterMin ? 'One more after ' + g.moreAfterMin + ' min, then none' : g.aDay ? g.aDay + ' of the ' + r.camp.n + ' each day' : '', start: s.start, day: r1(s.day) }; }); })),
+      cols: [['name', 'Plant or rock'], ['gives', 'Gives'], ['n', 'A camp has', 1], ['near', 'Nearest', 1], ['far', 'Farthest', 1], ['each', 'On each'], ['back', 'Comes back'], ['start', 'A camp, day one', 1], ['day', 'A camp, a day', 1]], sort: ['start', -1] },
+    dials: { name: 'Dials', rows: () => { const U = C.TUNE, out = [], add = (g, n, v, w) => out.push({ id: null, name: n, cat: g, val: Array.isArray(v) ? v.join(' / ') : v, what: w });
+        add('Hunger', 'Hours from full to empty', U.belly.hours, ''); add('Hunger', 'Drains faster when full', U.belly.steep + ' times', '');
+        add('Thirst', 'Hours from full to empty', U.thirst.hours, ''); add('Thirst', 'Points an hour, by level', U.thirst.pts, 'empty / low / medium / high');
+        add('Fire', 'Hours a full fire burns', U.fire.hours, ''); add('Fire', 'Hours one stick adds', U.fire.stick, ''); add('Fire', 'Points an hour, by level', U.fire.pts, 'out / low / steady / roaring'); add('Fire', 'Cooking speed, by level', U.fire.cook, 'out / low / steady / roaring');
+        add('Fire', 'Sticks carried at once', U.fire.carry, ''); add('Fire', 'Sticks a tree gives', U.fire.perTree, ''); add('Fire', 'Hours for a tree to grow back', U.fire.regrow, '');
+        add('Sleep', 'Points an hour asleep on a mat', U.sleep.mat, 'at night'); add('Sleep', 'Points an hour asleep in a chair', U.sleep.chair, 'at night');
+        add('Backpack', 'Slots', U.pack.slots, ''); Object.keys(C.BOXES).forEach(k => add('Containers', title(C.BOXES[k].name), C.BOXES[k].cap[0] + ' slots of ' + C.BOXES[k].cap[1], (C.BOXES[k].food ? 'food only' : '') + (C.BOXES[k].one ? ', one kind' : '')));
+        add('The island', 'Farthest anything stands from a camp\'s beach', C.SPAWN_MAX + ' tiles', ''); return out; },
+      cols: [['cat', 'Dial'], ['name', 'What'], ['val', 'Value', 1], ['what', 'Notes']], sort: ['cat', 1] }
+  };
+  let view = 'things', cat = '', sortBy = null, dir = 1, pics = null;
+  const NOTE = { found: 'found', blade: 'blade', tribeTool: 'tribe tool', secret: 'secret', needsBox: 'needs a container', handsOnly: 'hands only', trail: 'trail torch', owned: 'everyone has one' };
+  function icon(id) { if (!pics || !id || !pics.items || !pics.items[id]) return ''; try { const c = pics.itemIcon(id); return '<img class="ic" alt="" src="' + c.toDataURL() + '">'; } catch (e) { return ''; } }
+  function render() {
+    const V = VIEWS[view]; if (!sortBy) { sortBy = V.sort[0]; dir = V.sort[1]; }
+    const vb = $('#views'); vb.innerHTML = ''; Object.keys(VIEWS).forEach(k => { const b = make('button', k === view ? 'on' : '', esc(VIEWS[k].name)); b.type = 'button'; b.setAttribute('data-view', k); b.addEventListener('click', () => { view = k; cat = ''; sortBy = null; render(); }); vb.appendChild(b); });
+    let rows = V.rows(); const cats = [...new Set(rows.map(r => r.cat))];
+    const cb = $('#cats'); cb.innerHTML = ''; if (cats.length > 1) [''].concat(cats).forEach(c => { const b = make('button', c === cat ? 'on' : '', esc(c || 'All')); b.type = 'button'; b.setAttribute('data-cat', c); b.addEventListener('click', () => { cat = c; render(); }); cb.appendChild(b); });
+    if (cat) rows = rows.filter(r => r.cat === cat);
+    const val = r => { const v = r[sortBy]; return v == null || v === '' ? null : Array.isArray(v) ? v.length : v; };
+    rows.sort((a, b) => { const x = val(a), y = val(b); if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y))) * dir; });
+    const numCols = V.cols.filter(c => c[2] && rows.some(r => typeof r[c[0]] === 'number')), max = {}; numCols.forEach(c => { max[c[0]] = Math.max(...rows.map(r => typeof r[c[0]] === 'number' && isFinite(r[c[0]]) ? r[c[0]] : 0)); });
+    const t = $('#tbl'); t.innerHTML = '';
+    const hr = make('tr'); V.cols.forEach(([k, n, num]) => { const th = make('th', (num ? 'num' : '') + (k === sortBy ? ' on' : ''), esc(n) + (k === sortBy ? (dir > 0 ? ' ▲' : ' ▼') : '')); th.setAttribute('data-col', k); th.addEventListener('click', () => { if (sortBy === k) dir = -dir; else { sortBy = k; dir = num ? -1 : 1; } render(); }); hr.appendChild(th); }); t.appendChild(hr);
+    rows.forEach(r => { const tr = make('tr'); tr.setAttribute('data-id', r.id || r.name);
+      V.cols.forEach(([k, n, num], i) => { let v = r[k], h;
+        if (k === 'flags') h = (v || []).map(f => '<span class="tag">' + NOTE[f] + '</span>').join('');
+        else if (v == null || v === '') h = '';
+        else if (v === Infinity) h = 'never';
+        else if (num && typeof v === 'number' && max[k] > 0 && k === sortBy) h = '<span class="bar" style="width:' + Math.round(60 * v / max[k]) + 'px"></span>' + v;
+        else h = esc(v);
+        tr.appendChild(make('td', (num ? 'num' : '') + (i === 0 ? ' nm' : ''), (i === 0 ? icon(r.id) : '') + h)); });
+      t.appendChild(tr); });
+    $('#sub').textContent = Object.keys(T).length + ' things, ' + Object.keys(C.BUILDS).length + ' builds, ' + Object.keys(R).length + ' kinds of plant and rock. Read from the game\'s own catalogue. Tap a column to sort.';
+  }
+
+  /* ---------- charts: plain bars, drawn here ---------- */
+  function bars(titleText, sub, items, series, unit) {       // items: [{ name, vals: [..] }]; series: [[label, cssVar]]
+    const W = 340, rowH = 16 * series.length + 8, left = 104, H = items.length * rowH + 6, max = Math.max(1, ...items.map(i => Math.max(...i.vals.map(v => isFinite(v) ? v : 0))));
+    let g = ''; items.forEach((it, i) => { const y = i * rowH + 4; g += '<text x="' + (left - 6) + '" y="' + (y + rowH / 2) + '" text-anchor="end" dominant-baseline="middle">' + esc(it.name) + '</text>';
+      it.vals.forEach((v, k) => { const w = isFinite(v) ? Math.max(1, (W - left - 44) * v / max) : (W - left - 44); g += '<rect x="' + left + '" y="' + (y + k * 16) + '" width="' + w + '" height="12" rx="2" fill="var(' + series[k][1] + ')"' + (isFinite(v) ? '' : ' opacity="0.3"') + '/><text x="' + (left + w + 4) + '" y="' + (y + k * 16 + 6) + '" dominant-baseline="middle">' + (isFinite(v) ? r1(v) : 'never') + '</text>'; }); });
+    const d = make('div', 'chart', '<h3>' + esc(titleText) + '</h3><p>' + esc(sub) + '</p><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(titleText) + '">' + g + '</svg>' + (series.length > 1 ? '<div class="key">' + series.map(s => '<i style="background:var(' + s[1] + ')"></i>' + esc(s[0])).join('') + '</div>' : ''));
+    $('#charts').appendChild(d);
+  }
+  function charts() {
+    $('#charts').innerHTML = '';
+    const B = Object.keys(C.BUILDS).map(k => C.BUILDS[k]).concat(Object.keys(C.CRAFTS).map(k => C.CRAFTS[k])).sort((a, b) => sizeOf(a.needs) - sizeOf(b.needs));
+    bars('What each build costs', 'Pieces of material, against the points it pays.', B.map(b => ({ name: title(b.name), vals: [sizeOf(b.needs), b.pts || 0] })), [['Pieces', '--go'], ['Points', '--a']]);
+    bars('How long a camp waits for it', 'Days of the camp\'s own supply, from day one. 0 is at once.', B.map(b => ({ name: title(b.name), vals: [daysFor(b.needs)] })), [['Days', '--b']]);
+    const S = Object.keys(supply);
+    bars('What a camp\'s ground gives', 'Standing on day one, and what comes back each day after.', S.map(id => ({ name: title(T[id].word), vals: [supply[id].start, supply[id].day] })), [['Day one', '--go'], ['A day after', '--a']]);
+    const all = Object.assign({}, C.BUILDS, C.CRAFTS), want = {}; Object.keys(all).forEach(k => Object.keys(all[k].needs).forEach(n => { want[n] = (want[n] || 0) + all[k].needs[n]; }));
+    bars('One of everything, against day one', 'What it takes to build one of each, and what a camp has standing on day one.', Object.keys(want).map(id => ({ name: title(T[id].word), vals: [want[id], supply[id] ? supply[id].start : 0] })), [['Needed', '--d'], ['Standing', '--go']]);
+    const F = Object.keys(T).filter(id => T[id].food);
+    bars('What food is worth', 'Meals: eaten raw, and cooked (or opened).', F.map(id => ({ name: title(T[id].word), vals: [T[id].food.raw, T[id].food.cooked || T[id].food.raw] })).sort((a, b) => b.vals[1] - a.vals[1]), [['Raw', '--b'], ['Ready', '--a']]);
+    const U = C.TUNE;
+    bars('Points an hour', 'What each thing pays a tribe or a player while it lasts.', [{ name: 'Fire, low', vals: [U.fire.pts[1]] }, { name: 'Fire, steady', vals: [U.fire.pts[2]] }, { name: 'Fire, roaring', vals: [U.fire.pts[3]] }, { name: 'Water, low', vals: [U.thirst.pts[1]] }, { name: 'Water, medium', vals: [U.thirst.pts[2]] }, { name: 'Water, high', vals: [U.thirst.pts[3]] }, { name: 'Asleep on a mat', vals: [U.sleep.mat] }, { name: 'Asleep in a chair', vals: [U.sleep.chair] }], [['Points', '--c']]);
+  }
+  render(); charts();
+  window.BALANCE = { rows: () => [...document.querySelectorAll('#tbl tr[data-id]')].map(r => r.getAttribute('data-id')), supply, daysFor, view: () => view };   // tests
+  /* the pictures: the game itself, out of sight; the table is drawn again once its pictures can be had */
+  try { const f = $('#game'); f.src = 'survivor.html'; let n = 0; const t = setInterval(() => { n++; try { const g = f.contentWindow.G; if (g && g.itemIcon && g.items && Object.keys(g.items).length > 10) { pics = g; clearInterval(t); render(); } } catch (e) { /* not ready */ } if (n > 80) clearInterval(t); }, 250); } catch (e) { /* no pictures: the table is whole without them */ }
+})();
+</script>
+</body>
+</html>

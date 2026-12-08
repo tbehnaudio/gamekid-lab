@@ -27,6 +27,7 @@ Update this page at the end of every work session. Last updated 2026-12-07, even
 
 ## Where the code is
 - `stories/survivor/crew.js` host page and the computer players (`BRAIN`, `botScores`, `botThink`, `CREWVIEW` test hooks at the end).
+- `catalog.js` every thing and number of the economy, defined once (see RULES, "The catalogue"). `survivor_balance.html` shows it.
 - `data.js` the game. `season.js` cast, dials, styles, values. `world.js` the island. `story_art.js` drawings. `survivor_crew.html` host page styles.
 - State: `localStorage` key `survivor-crew-v1`; host page and games talk over BroadcastChannel `survivor-island`.
 
