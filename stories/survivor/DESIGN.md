@@ -3783,4 +3783,10 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
 - 14:41, by voice, **the fire that pays is the one at the higher level:** to "when two fires are lit, the one at the higher level is the one that pays. Okay?": "Yes, they can have a higher level. They can have one fire be the fire that they keep as like their peak fire, and then the other ones could be ... their other little fires for whatever else they want. And actually, currently, we don't even have any incentive ... for anyone to make multiple fires. Like, I think making multiple fires is technically a waste according to how the game is".
   - So: of a tribe's lit fires, the one at the highest level pays. The rest pay nothing and are there for use. LOGGED, NOT BUILT.
   - On "a waste" (C): once one fire pays, a second one earns nothing, as he says. What a second fire is still good for: a second pot's worth of cooking (a pot has three places, and after the merge 11 to 14 people share a camp) and light at night. Players cannot build a fire today, so none of this shows yet.
+- 14:42, by voice, asked to look into whether more than one fire is a waste. What the game does today (checked in `data.js` and `crew.js`):
+  - **Points: not a waste today, the opposite.** Every fire in a camp pays, so a second fire the host places doubles a tribe's fire points. This is the farming gap that "one fire pays" (14:40) closes.
+  - **Cooking:** a fire cooks only with the pot on it, and a tribe has one pot unless the host gives another. So a second fire cooks nothing without a second pot.
+  - **Light:** every lit fire lights the ground round it at night.
+  - Players cannot build a fire; only the host places one. So a tribe has a second fire only if the host gives it one.
+  - Once one fire pays: a second fire is worth light, and a second pot's cooking if there is a second pot. Nothing else.
 
