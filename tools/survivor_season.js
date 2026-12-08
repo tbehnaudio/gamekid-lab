@@ -56,6 +56,35 @@ function stocked(F) {
   const preDays = pre.length * F.roundDays, postDays = post.length * F.roundDays;
   return { format: F.name, aCampBeforeTheMerge: camp(pd(pre) * MEALS / F.tribes, preDays, true), theMergeCampAfter: camp(pd(post) * MEALS, postDays, false), now: { palms: R.palm.camp.n, trees: R.tree.camp.n, stands: R.bamboo.camp.n, pines: R.pine.camp.n } };
 }
+/* RUN AGAIN WITH THE REGROWTH CURVE (Tom, 13:40 to 13:54: many plants for the fuller look, with regrowth; one system for every plant; "More
+   time between the first and second than the second and third to grow back"; "Let's think plants first. Then food. Please re run the
+   calculations with these new facts and ideas"). Each thing a plant gives: how many plants a camp has (n), how many one holds, and the
+   wait for each unit to come back, from bare (gaps), counted on a clock: 'game' days for building materials, 'real' days for food and fuel.
+   Every number in CURVES is Claude's (C). careful: take one from a full plant each time; greedy: strip it bare each time. */
+const CURVES = [
+  { id: 'frond', plant: 'Coconut palm', n: 48, holds: 3, gaps: [6, 4, 2], clock: 'game', use: 'building' },
+  { id: 'leaf', plant: 'Screw pine', n: 20, holds: 3, gaps: [6, 4, 2], clock: 'game', use: 'building' },
+  { id: 'bamboo', plant: 'Bamboo stand', n: 20, holds: 3, gaps: [3, 2, 1], clock: 'game', use: 'building' },
+  { id: 'wood', plant: 'Firewood tree', n: 60, holds: 2, gaps: [4, 2], clock: 'real', use: 'fire' },
+  { id: 'coconut', plant: 'Coconut palm', n: 48, holds: 2, gaps: [24, 12], clock: 'real', use: 'food' }
+];
+function plants(F) {
+  const S = season(F), g = S.realDaysAGameDay, need = {}; PLAN.tiers.forEach(t => t.things.forEach(q => Object.keys(q[1]).forEach(k => { need[k] = (need[k] || 0) + q[1][k]; })));
+  const toMerge = (S.mergeRound - 1) * F.roundDays, buildDays = 19;                    // real days before the merge; the ladder's last game day
+  return CURVES.map(c => { const k = c.clock === 'game' ? g : 1, full = c.gaps.reduce((a, b) => a + b, 0), last = c.gaps[c.gaps.length - 1];
+    const stock = c.n * c.holds, careful = c.n / (last * k), greedy = c.n * c.holds / (full * k);                 // a real day, the whole camp
+    const o = { id: c.id, plant: c.plant, n: c.n, holds: c.holds, gaps: c.gaps.join(', ') + ' ' + c.clock + ' days', stock, bareToFullReal: r1(full * k), carefulADay: r1(careful), greedyADay: r1(greedy) };
+    if (c.use === 'building') { const want = need[{ frond: 'f', leaf: 'l', bamboo: 'b' }[c.id]], days = buildDays * g; o.need = want + ' for the ladder'; o.careful = Math.round(stock + careful * days); o.greedy = Math.round(stock + greedy * days); o.verdict = o.greedy >= want ? 'enough either way' : o.careful >= want ? 'enough only if harvested with care' : 'short'; }
+    if (c.use === 'fire') { const want = 24 / C.TUNE.fire.stick; o.need = want + ' a real day, fire lit all day'; o.stockLastsDays = r1(stock / want); o.verdict = greedy >= want ? 'enough either way' : careful >= want ? 'enough only if harvested with care' : 'short'; }
+    if (c.use === 'food') { const want = 6 * MEALS; o.need = want + ' meals a real day for six (all food)'; o.shareCareful = Math.round(100 * careful / want) + '%'; o.shareGreedy = Math.round(100 * greedy / want) + '%'; o.stockAlone = r1(stock / want) + ' days of all their food'; o.toMergeCareful = Math.round(stock + careful * toMerge); }
+    return o; });
+}
+/* food again, with coconuts that grow back: what the land gives a real day, a camp, against two meals each */
+function foodAgain(F) {
+  const S = season(F), c = CURVES.find(q => q.id === 'coconut'), rate = c.n / c.gaps[c.gaps.length - 1], stock = c.n * c.holds;
+  return S.rows.map(q => { const land = q.camps * (R.rock.gives.grub.aDay + rate), plan = land + q.camps * PLAN.food.trees + (q.day >= 10 ? q.camps * (PLAN.food.garden + PLAN.food.trap) : 0);
+    return { round: q.round, day: q.day, left: q.left, camps: q.camps, merged: q.merged, need: q.needADay, grubs: q.camps * R.rock.gives.grub.aDay, coconuts: r1(q.camps * rate), cover: Math.round(100 * land / q.needADay), coverPlan: Math.round(100 * plan / q.needADay) }; });
+}
 const today = { bambooOneEach: Object.keys(B).reduce((a, k) => a + (B[k].needs.bamboo || 0), 0) + 5 * B.chair.needs.bamboo, bambooADay: R.bamboo.camp.n * 24 / R.bamboo.gives.bamboo.regrowHours, bambooStart: R.bamboo.camp.n * R.bamboo.gives.bamboo.each };
-const out = { days: DAYS, today, plan: PLAN, building: building(), formats: FORMATS.map(F => Object.assign({ format: F }, season(F))), stocked: FORMATS.map(stocked) };
+const out = { days: DAYS, today, plan: PLAN, building: building(), formats: FORMATS.map(F => Object.assign({ format: F }, season(F))), stocked: FORMATS.map(stocked), curves: CURVES, plants: FORMATS.map(F => ({ format: F.name, rows: plants(F) })), foodAgain: FORMATS.map(F => ({ format: F.name, rows: foodAgain(F) })) };
 if (require.main === module) console.log(JSON.stringify(out, null, 1)); else module.exports = out;
