@@ -7,6 +7,12 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 - Made 2026-12-07 from `DESIGN.md`, newest first, in two passes: 2 to 7 December entry by entry, older sections by their headlines. If a rule is missing here, check the log, then add it. The set's research
   (`SET_RESEARCH.md`) is facts about the show, not rules, and is not here.
 
+## The catalogue
+- Every thing and every number of the economy is defined once, in `catalog.js`. Never in `data.js`, `crew.js` or `world.js`.
+- A new item: one entry in `catalog.js` (THINGS) and its picture in `story_art.js`. Nothing else.
+- To tune: change the number in `catalog.js`. Look at it on `survivor_balance.html`.
+- After any change there: `node tools/check_survivor_catalog.js` must pass.
+
 ## How we work
 - Nothing is decided until Tom says so. Guesses are called guesses.
 - Check the log before asking. Flag conflicts with earlier decisions and with the show.
