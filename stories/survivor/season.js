@@ -64,7 +64,26 @@
   const MILD = { rest: 1 };                                       // REST COUNTS FOR LITTLE (Tom, 2026-12-07: "Rest is still fairly low on the hierarchy of what's important in the game"; "nobody really cares that much how much other people sleep. That's a little bit nosy. But ... you can appreciate it if someone's getting good rest"): rolled 0 or 1, never more
   const rollLikes = d => { const o = {}; VALUES.forEach(v => { o[v[0]] = Math.floor(Math.random() * ((MILD[v[0]] || 3) + 1)); }); if (d && Math.random() < 0.5) { const top = VALUES.map(v => v[0]).filter(k => !MILD[k]).sort((a, b) => (d[b] || 0) - (d[a] || 0))[0]; o[top] = Math.min(3, o[top] + 1); } if (!VALUES.some(v => o[v[0]] > 0)) o[VALUES[Math.floor(Math.random() * VALUES.length)][0]] = 2; return o; };
   const likesOf = p => { const L = p.likes || (p.likes = rollLikes(dialsOf(p))); VALUES.forEach(v => { if (L[v[0]] == null) L[v[0]] = Math.floor(Math.random() * ((MILD[v[0]] || 3) + 1)); }); return L; };
-  const styled = (p, name) => { p.cpu = true; p.style = name; p.dials = Object.assign({}, STYLES[name]); p.likes = rollLikes(p.dials); return p; };
+  /* SCHEDULES (Tom, 2026-12-07: "sleeping schedules and sitting schedules that mirror what human play would be on all spectrums of
+     grinder to casual"; three types, "rolled at random for each computer player and changeable"; "make sure that the low, medium,
+     and high setting makes sense with the economy and with what a real player would do"). The hours a computer player is in the game,
+     by the local clock; off them it logs off (crew.js). Each is shifted by up to 45 minutes so a tribe does not move as one.
+     Checked against the food economy (DESIGN.md, 2 December: an ordinary player is about 2 cooked meals a day; the hardest grinder
+     about 1.6 times that): a regular is on about 5.5 hours, time for 2 or 3 meals; a grinder about 14.5, 4 or 5 meals, about 1.6
+     times; a casual about an hour, one meal, with a lunch visit every other day. All of it is Claude's, to be turned.
+     'always' is for the tests: in the game every hour. */
+  const SCHEDS = [['grinder', 'Grinder'], ['regular', 'Regular'], ['casual', 'Casual']];
+  const HOURS = { grinder: [[7, 12], [13, 18], [19, 23.5]], regular: [[7, 8], [12, 13], [18, 21.5]], casual: [[19.5, 20.5]], lunch: [12.25, 12.75] };
+  const rollSched = () => { const r = Math.random(); return r < 1 / 6 ? 'grinder' : r < 4 / 6 ? 'regular' : 'casual'; };   // most people are regular; a few grind
+  const schedOf = p => p.sched || 'always';                     // (a season from before schedules: as it was, always on)
+  function onlineAt(p, t) {
+    const k = schedOf(p); if (k === 'always' || !HOURS[k]) return true;
+    const d = new Date(t), h = d.getHours() + d.getMinutes() / 60 - (p.shift || 0) / 60, day = Math.floor((t - d.getTimezoneOffset() * 60000) / 864e5);
+    const w = HOURS[k].slice(); if (k === 'casual' && ((day + String(p.name || '').length) % 2 === 0)) w.push(HOURS.lunch);
+    return w.some(([a, b]) => (h >= a && h < b) || (h + 24 >= a && h + 24 < b));
+  }
+  function nextOnline(p, t) { if (onlineAt(p, t)) return t; for (let m = 15; m <= 48 * 60; m += 15) if (onlineAt(p, t + m * 60000)) return t + m * 60000; return t + 864e5; }   // when it is next in the game
+  const styled = (p, name) => { p.cpu = true; p.style = name; p.dials = Object.assign({}, STYLES[name]); p.likes = rollLikes(p.dials); p.sched = rollSched(); p.shift = Math.round((Math.random() * 1.5 - 0.75) * 60); return p; };
   const dialsOf = p => p.dials || STYLES[p.style] || STYLES.Provider;   // (an old season's computer players have none of their own: ordinary ones)
   const styleOf = p => { const d = dialsOf(p); let best = null, far = 1e9; Object.keys(STYLES).forEach(k => { const q = STYLES[k], gap = DIALS.reduce((a, x) => a + Math.abs((d[x[0]] || 0) - q[x[0]]), 0); if (gap < far) { far = gap; best = k; } }); return best; };
   const deal = (cast, tribes) => { const per = Math.ceil(cast.length / tribes); cast.forEach((p, i) => { p.tribe = Math.min(tribes - 1, Math.floor(i / per)); }); return cast; };   // in order: the first six are tribe 1, the next six tribe 2
@@ -97,5 +116,5 @@
     a.forEach((p, i) => { p.tribe = i % s.tribes.length; }); return s;
   }
   const nextLook = p => p;                                       // (looks are the players' own to change, later: nothing to step through here)
-  window.SURVIVOR_SEASON = { RULES, TRIBES, CAMPS, SLOTS, DIALS, NUMBERS, STYLES, VALUES, rollLikes, likesOf, styled, dialsOf, styleOf, fill, fresh, resize, add, drop, shuffle, nextLook, forSchedule: rules => { const o = {}; RULES.forEach(r => { if (r.sched) o[r.id] = rules[r.id]; }); return o; } };
+  window.SURVIVOR_SEASON = { SCHEDS, HOURS, schedOf, onlineAt, nextOnline, RULES, TRIBES, CAMPS, SLOTS, DIALS, NUMBERS, STYLES, VALUES, rollLikes, likesOf, styled, dialsOf, styleOf, fill, fresh, resize, add, drop, shuffle, nextLook, forSchedule: rules => { const o = {}; RULES.forEach(r => { if (r.sched) o[r.id] = rules[r.id]; }); return o; } };
 })();

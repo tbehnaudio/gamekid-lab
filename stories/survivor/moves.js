@@ -67,6 +67,7 @@
   let strikeUntil = 0, kickUntil = 0;                    // a swing shows until this tick (the clock runs even while a scene plays)
   let crouchOn = false;                                  // a tap of B2 crouches him and he stays down till the next tap (Tom, 2026-12-03); held, he crouches while it is down
   const crouching = () => crouchOn || G.controls.state('b2').long;
+  G.survivorCrouching = () => !!(G.controls && crouching());   // told to the host's page with where he stands (data.js, tellCrew), so his map shows him down too
 
   /* THE THING ANSWERS: whatever is hit or kicked shimmies on the spot for a moment. Plants, big trees and loose things answer a hit or a
      kick; a rock answers a kick only. No words: a swing at nothing says nothing. */

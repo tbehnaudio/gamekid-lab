@@ -36,9 +36,12 @@ Update this page at the end of every work session. Last updated 2026-12-07, even
   sharing food and stocking the rack, cooking rice (and one more portion for the tribe), trail torches, values and votes,
   and the host's view of each (dials, Values in others, Thinks of).
   Opening coconuts (machete or six bashes), the machete on bamboo, cooking grubs and fish they find, fishing with the tribe's spear.
+  Schedules (grinder, regular, casual), their mat, logging off on the mat or in a chair, back when their hours begin.
+- The island clock (7 day, 5 night; Settings card under Schedule) and night on the screen. Mat woven on BUILD; sleep 0.25/h on your mat at night.
+  The chair (6 bamboo), sitting by day 0.25/h. Sleep row in the score.
 
 ## Next, in Tom's order (mechanics first)
-1. Sleep and sitting, with schedules (grinder, regular, casual; hours checked against the economy and real play).
+1. Sleep, the rest of it: the woven and real pillow (set on the mat), the bench, the shelter and tarp rungs.
 2. Living on while nobody is online (catch-up when the page opens).
 3. Carrying things in a real nine-square pack; then stealing (about 0.9 a season) and hidden powers.
 4. Challenge skill number; a way to simulate whole seasons; then the balance sweep on it.
@@ -48,6 +51,8 @@ Update this page at the end of every work session. Last updated 2026-12-07, even
 ## Waiting on Tom
 - Try on his phone: the map at reach 8; the Clear board password box (does it still jump or hide behind the keyboard).
 - He will re-tell the tile hunt challenge in full when it is time.
+- Which screen said "no item on the ground" when he attached the flint rock.
+- His note "about changing the way that the players worked": not in the repo or the log, and the Story Editor notes cannot be read from the cloud.
 - Confirm: for a trail torch the machete goes back after the frond, so the one cane is cut by hand (`DESIGN.md`, 7 December, coconuts and fishing).
 - The merged branch `tom/setup-fix` could not be deleted from the cloud (proxy refuses); delete it in GitHub Desktop or on github.com.
 
