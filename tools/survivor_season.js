@@ -95,6 +95,47 @@ function fire(trees) {
   const row = k => ({ aDay: r1(rate[k]), smallFireHours: r1(Math.min(24, rate[k] / small * 24)), bigFireHours: r1(Math.min(24, rate[k] / big * 24)) });
   return { trees, dayOne: trees * w.holds, smallNeeds: small, bigNeeds: big, care: row('care'), strip: row('strip'), grab: row('grab'), tripsADayBig: big / C.TUNE.fire.carry, rackHolds: B.woodrack.holds, aRackRunsBigFireHours: r1(B.woodrack.holds / big * 24) };
 }
+/* THE SEASON MODEL (Tom, 14:46 to 14:48: the levers, "the eliminations and that rate of people leaving and then the merge"; building
+   materials and tiers count game days; "Yes, let's do that"). One ladder for both formats, priced LAST against what a perfectly managed camp
+   can gather (13:59, 14:02). Every number in MODEL is Claude's (C). Materials: b bamboo, f fronds, l pine leaves, t twine, s stones. */
+const MODEL = {
+  /* a camp's plants: how many, what one holds, waits from bare. Building plants count game days; food and fuel count real days. */
+  plants: { b: { plant: 'Bamboo stand', n: 20, holds: 3, gaps: [3, 2, 1] }, f: { plant: 'Coconut palm (fronds)', n: 48, holds: 3, gaps: [6, 4, 2] }, l: { plant: 'Screw pine', n: 20, holds: 3, gaps: [6, 4, 2] },
+            t: { plant: 'Beach hibiscus, vau (bark for twine)', n: 12, holds: 2, gaps: [4, 2] } },
+  stones: 24, slack: 0.9,                                                              // a camp's loose rocks; things are priced to this share of what perfect play gathers
+  /* food, a game day (everything counts game days: Tom, 14:55, the slinky). Half the palms bear coconuts; one holds 2; waits from bare 36 and 18:
+     2 at the start and 1 more by the season's end, the 3 a palm of today. A trap holds 2 fish; waits half and a quarter of a day. */
+  food: { grubs: 6, bearing: 24, holds: 2, coconutGaps: [36, 18], trapGaps: [0.5, 0.25], traps: 2 },
+  /* the ladder. each: a tier opens on a game day; per: 'head' costs that much for each player in the camp */
+  tiers: [
+    { n: 1, name: 'Make camp', opens: 1, things: [['Trail torch', { b: 1, f: 1 }], ['Firewood rack', { b: 4 }], ['Sleeping mat', { l: 3 }, 'head'], ['Chair', { b: 8 }, 'head']] },
+    { n: 2, name: 'Furnish it', opens: 4, things: [['Table', { b: 36 }], ['Torch stand', { b: 18 }], ['Bench', { b: 18, t: 4 }], ['Drying rack', { b: 12, t: 4 }], ['Baskets, two', { f: 24, t: 2 }], ['Woven pillow', { l: 6 }, 'head']] },
+    { n: 3, name: 'The shelter', opens: 8, things: [['Shelter: frame', { b: 60, t: 24 }], ['Shelter: roof', { b: 20, f: 300, t: 16 }], ['Shelter: walls', { b: 30, l: 60, t: 16 }]] },
+    { n: 4, name: 'After the merge', opens: 13, merge: true, things: [['Fish traps, two', { b: 60, t: 24 }], ['Stone ring: the big fire', { s: 12 }], ['Raft', { b: 60, t: 20 }], ['Hammock', { l: 30, t: 12 }], ['Chair, for each newcomer', { b: 8 }, 'new'], ['Mat and pillow, for each newcomer', { l: 9 }, 'new'], ['Second table', { b: 36 }]] }
+  ]
+};
+function model(F) {
+  const S = season(F), g = S.realDaysAGameDay, M = MODEL, mergeDay = 13, keys = ['b', 'f', 'l', 't'];
+  const rate = k => M.plants[k].n / M.plants[k].gaps[M.plants[k].gaps.length - 1], stock = k => M.plants[k].n * M.plants[k].holds;   // a game day, with perfect care
+  const got = (k, from, to, start) => (start ? stock(k) : 0) + rate(k) * (to - from);
+  const heads = day => { const q = S.rows.filter(r => r.day <= day).pop() || S.rows[0]; return q.merged ? q.left : Math.ceil(q.left / F.tribes); };
+  const tribe = Math.ceil(F.players / F.tribes), atMerge = S.rows.find(q => q.merged).left, newcomers = atMerge - heads(mergeDay - 1);
+  const cost = (t, q) => { const mult = q[2] === 'head' ? tribe : q[2] === 'new' ? newcomers : 1, o = {}; Object.keys(q[1]).forEach(k => { o[k] = q[1][k] * mult; }); return o; };
+  const tiers = M.tiers.map(t => { const need = {}; t.things.forEach(q => { const c = cost(t, q); Object.keys(c).forEach(k => { need[k] = (need[k] || 0) + c[k]; }); }); return { n: t.n, name: t.name, opens: t.opens, merge: !!t.merge, need, things: t.things.map(q => [q[0], cost(t, q), q[2] || '']) }; });
+  /* before the merge: a tribe camp, days 1 to 12. after: the one camp, days 13 to 26. used / perfect play's gather */
+  const phase = (list, from, to, start) => { const o = {}; keys.forEach(k => { const have = got(k, from, to, start), used = list.reduce((a, t) => a + (t.need[k] || 0), 0); o[k] = { gather: Math.round(have), priced: used, share: Math.round(100 * used / have) }; }); return o; };
+  const pre = tiers.filter(t => !t.merge), post = tiers.filter(t => t.merge);
+  /* when each tier before the merge can be done, with perfect care */
+  let day = 1; const have = {}; keys.forEach(k => { have[k] = stock(k); }); const done = pre.map(t => { while (day < t.opens) { day++; keys.forEach(k => { have[k] += rate(k); }); } while (keys.some(k => have[k] < (t.need[k] || 0)) && day < 60) { day++; keys.forEach(k => { have[k] += rate(k); }); } keys.forEach(k => { have[k] -= (t.need[k] || 0); }); return { tier: t.n, opens: t.opens, done: day }; });
+  /* food, game day by game day, a camp managed perfectly: grubs first, then coconuts (stock, and what has grown back), then the traps after the
+     merge; what is still missing has to be speared, or they go hungry. Everyone eats twice a game day. */
+  const perCamp = M.food.bearing * M.food.holds, grow = M.food.bearing / M.food.coconutGaps[1], trap = M.food.traps / M.food.trapGaps[1]; let stockC = perCamp;
+  const food = []; for (let d = 1; d <= DAYS; d++) { const q = S.rows.filter(r => r.day <= d).pop() || S.rows[0], inCamp = q.merged ? q.left : q.left / q.camps, need = inCamp * MEALS;
+    const grubs = Math.min(need, M.food.grubs); stockC = Math.min(perCamp, stockC + grow); const coco = Math.min(stockC, need - grubs); stockC -= coco; const traps = q.merged ? Math.min(trap, need - grubs - coco) : 0;
+    food.push({ day: d, merged: q.merged, left: q.left, inCamp: r1(inCamp), need: r1(need), grubs: r1(grubs), coconuts: r1(coco), traps: r1(traps), spear: r1(need - grubs - coco - traps), cover: Math.round(100 * (grubs + coco + traps) / need), coconutsLeft: Math.round(stockC) }); }
+  const episodes = S.rounds, daysAnEpisode = r1(DAYS / S.rounds);
+  return { format: F.name, episodes, daysAnEpisode, realDaysAnEpisode: F.roundDays, realDays: S.realDays, realDaysAGameDay: g, tribe, atMerge, newcomers, tiers, done, before: phase(pre, 1, mergeDay - 1, true), after: phase(post, mergeDay, DAYS, false), stones: { have: M.stones, pit: 8, ring: 12 }, food };
+}
 const today = { bambooOneEach: Object.keys(B).reduce((a, k) => a + (B[k].needs.bamboo || 0), 0) + 5 * B.chair.needs.bamboo, bambooADay: R.bamboo.camp.n * 24 / R.bamboo.gives.bamboo.regrowHours, bambooStart: R.bamboo.camp.n * R.bamboo.gives.bamboo.each };
-const out = { days: DAYS, today, plan: PLAN, building: building(), formats: FORMATS.map(F => Object.assign({ format: F }, season(F))), stocked: FORMATS.map(stocked), curves: CURVES, plants: FORMATS.map(F => ({ format: F.name, rows: plants(F) })), fire: [60, 96].map(fire), foodAgain: FORMATS.map(F => ({ format: F.name, rows: foodAgain(F) })) };
+const out = { days: DAYS, today, plan: PLAN, building: building(), formats: FORMATS.map(F => Object.assign({ format: F }, season(F))), stocked: FORMATS.map(stocked), curves: CURVES, plants: FORMATS.map(F => ({ format: F.name, rows: plants(F) })), fire: [60, 96].map(fire), model: FORMATS.map(model), MODEL, foodAgain: FORMATS.map(F => ({ format: F.name, rows: foodAgain(F) })) };
 if (require.main === module) console.log(JSON.stringify(out, null, 1)); else module.exports = out;
