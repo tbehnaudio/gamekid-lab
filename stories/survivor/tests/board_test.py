@@ -90,9 +90,9 @@ with sync_playwright() as p:
     pg.screenshot(path=SH+"board_6_talk.png")
     # Events
     pg.click("#tools [data-tool=run]"); pg.wait_for_timeout(500)
-    evs = ev("() => [...document.querySelectorAll('#tab-live [data-ev]')].map(b => b.textContent.trim())"); ok("Events: a plain list, no times, The opening first (%s)" % evs, len(evs) == 6 and evs[0].startswith("The opening") and not any(':' in e for e in evs))
+    evs = ev("() => [...document.querySelectorAll('#tab-live [data-ev]')].map(b => b.textContent.trim())"); ok("Events: a plain list, no times, The opening first (%s)" % evs, len(evs) == 7 and evs[0].startswith("The opening") and not any(':' in e for e in evs))
     pg.click("#tab-live [data-ev=tribal]"); pg.wait_for_timeout(300)
-    st = ev("() => [...document.querySelectorAll('#tab-live [data-stage]')].map(b => b.getAttribute('data-stage'))"); ok("Tribal: no Bring them in, moving is Move (%s)" % st, 'in' not in st and st[0] == 'talk')
+    st = ev("() => [...document.querySelectorAll('#tab-live [data-stage]')].map(b => b.getAttribute('data-stage'))"); ok("Tribal: Bring them in is back, first (Tom, 2026-12-08: an event carries its own moves) (%s)" % st, st[:2] == ['in', 'talk'])
     pg.screenshot(path=SH+"board_7_events.png")
     # moving is Move: send everyone to Tribal Council from Tribes; there they line up on their marks
     pg.click("#tools [data-tool=players]"); pg.wait_for_timeout(500)
@@ -111,7 +111,7 @@ with sync_playwright() as p:
     real = ev("() => CREWVIEW.people.filter(p => p.real).map(p => p.who)"); off = [m for m in (g['marks'] if g else []) if (m[1], m[2]) != (m[3], m[4]) and m[0] not in real]; ok("everyone is on their mark (%d off)" % len(off), not off, off[:4])
     pg.wait_for_timeout(600); pg.screenshot(path=SH+"board_9_marks.png")
     dots = ev("() => [...document.querySelectorAll('#tab-live .stb')].map(b => [b.getAttribute('data-stage'), b.disabled, b.classList.contains('done')])")
-    ok("the step trail: Talk open, the rest locked, nothing done yet (%s)" % dots, dots[0][1] is False and all(d[1] for d in dots[1:]) and not any(d[2] for d in dots))
+    ok("the step trail: Bring them in ticked (they are there), Talk open, the rest locked (%s)" % dots, dots[0][2] and dots[1][1] is False and all(d[1] for d in dots[2:]) and not any(d[2] for d in dots[1:]))
     pg.click("#evtalkdone"); pg.wait_for_timeout(300)
     dots = ev("() => [...document.querySelectorAll('#tab-live .stb')].map(b => [b.getAttribute('data-stage'), b.disabled, b.classList.contains('done')])")
     ok("Done talking: Talk's dot is green and Vote opens, and is picked (%s)" % dots, dots[0][2] and not dots[1][1] and ev("() => document.querySelector('#tab-live .stb.on').getAttribute('data-stage')") == 'vote')
