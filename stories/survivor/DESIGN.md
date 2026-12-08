@@ -3664,3 +3664,11 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - Caught by the check on the way: two labels (the opening's film shots) dropped out while reordering; the check failed until they were back.
 - **The economy sweep: DONE, NOTHING CHANGED.** Findings, tables and Claude's recommendations are in `ECONOMY_SWEEP.md`; the sums are `node tools/survivor_sweep.js`. Waiting on Tom: the palms (24, 36 or 72), wood, bamboo outside the bounds, the spear, the chair.
 
+### 2026-12-08 12:22, the economy is tuned over a whole season (by voice). LOGGED, NOT BUILT
+- Tom, after the sweep: "I feel like there should be kind of an equal balance of all these things" (food, materials, time).
+- The frame first: "we're tuning the economy without knowing how long a season is supposed to be. So, what I think we should do is start by spreading out our economy over one season ... of the standard days and then using that to base our score to start with the widest frame and then fill in sort of the curve that we want".
+- Building lasts: "I want the first kind of like week almost, or the first few days to be spent building, and then maybe even the first couple weeks to be building, and the whole point is to kind of like incrementally get better as a tribe over the season".
+- After the merge: "once the merge happens then things are kind of really cooking ... a lot more baskets ... maybe ... a set of fishing gear for everyone to share still ... everyone kind of has this idea of how to play, and that's when things kind of like take off a little bit, and the game sort of is meant to stabilize. And be sort of just a bit of a ... commitment check".
+- So (Claude's reading): the season has a shape. Early: scarce, building. Middle: the tribe gets better step by step. After the merge: plenty, steady, and what counts is who keeps showing up.
+- Open, to ask: how many days a standard season is (Settings starts at 3 days today; this talks in weeks), and on which day the merge falls.
+
