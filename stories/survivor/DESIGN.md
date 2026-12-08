@@ -3702,4 +3702,8 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - Found: Fantasy Live runs out of coconuts in week 2 of 15; Prime time's last almost exactly to the merge; the merge is the hungriest moment in both.
 - 13:36, typed: "We could also try to calculate how it would be if each camp was just dumped with each resource it needed over a season with out growing back. Just as a start point for visual".
   - **DONE (sums only):** `SEASON_PLAN.md`, section 7; `tools/survivor_season.js`, `stocked`. A camp to the merge: 57 palms (Prime time) to 164 (Fantasy Live) in place of 24, 37 bamboo stands in place of 5, 20 screw pines in place of 12, and 210 to 588 firewood trees for a fire lit all day. The merge camp needs its own stock on top. Nothing in the game changed.
+- 13:37, typed: "Then dial back the yealds or the rates to control how much can be done week to week".
+  - Claude's reading (C): two dials for each resource. How many plants stand is for the look (section 7 of `SEASON_PLAN.md` is the full-season count). What each gives, and how fast it comes back, sets how much a tribe can do in a week. Regrowth days = plants x 7 / what a week should give.
+  - A week's budget for a camp of six (C): food 84 meals needed (the 6 grubs a day already cover 42, half); wood 168 sticks for a fire lit all day; bamboo about 57 a week in Prime time and 20 in Fantasy Live for the ladder to last to day 19.
+  - **A conflict to settle:** a stock that never grows back cannot be paced week to week, because a tribe can take it all on day one. Pacing needs things to come back at a rate. Coconuts were decided not to grow back (2026-12-06: "Yes. Keep it that way."). Fronds, leaves and bamboo already come back.
 
