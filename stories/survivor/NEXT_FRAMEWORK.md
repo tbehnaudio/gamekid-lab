@@ -9,7 +9,11 @@ updates." This page is the plan. `DESIGN.md` has the decisions; `RULES.md`, "The
 `catalog.js`: every thing, build, craft, container, what the island gives, hunger, thirst, fire, sleep. The game and the host
 page read it. `tools/check_survivor_catalog.js` checks it. `survivor_balance.html` shows it.
 
-## Step 2: events as data
+## Done: step 2, events as data (2026-12-08)
+Built as planned, all seven events at once (the page drew every stage the same before and after: 78 pictures compared,
+identical). One change on the second check: `STEPS`, the older list in `events.js`, was not folded in. The host page no
+longer plays it, and its kinds are the schedule's (reward, immunity, the auction), not the tab's events. It stays as the
+reference. The plan as written:
 **Why:** events are what will multiply (swap, merge, reward trips, the jury, an auction). Today the list of an event's stages
 is data (`EVSTAGES`), but what each stage shows is written out by hand in `renderEvents` (crew.js), about 130 lines of if / else.
 

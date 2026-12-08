@@ -13,6 +13,12 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 - To tune: change the number in `catalog.js`. Look at it on `survivor_balance.html`.
 - After any change there: `node tools/check_survivor_catalog.js` must pass.
 
+## Events are data
+- An event on the host's Events tab is one entry in `events.js` (EVENTS): its name, icon, who it leaves behind, its stages, and each stage's controls. Never written out by hand in `crew.js`.
+- A stage is built from the standard controls (who, where, how, left behind, a pick, a line, a button). Only a stage that is truly its own gets a hand-built panel (`crew.js`, EVPANEL): today the challenge's set-up and result, the vote, reading the votes, tree mail.
+- A new control kind is added only when a second event needs it.
+- After any change there: `node tools/check_survivor_events.js` must pass, and `tests/events_data_test.py`.
+
 ## How we work
 - Nothing is decided until Tom says so. Guesses are called guesses.
 - Check the log before asking. Flag conflicts with earlier decisions and with the show.
