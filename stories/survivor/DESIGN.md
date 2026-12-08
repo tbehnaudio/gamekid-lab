@@ -3560,3 +3560,4 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - Mat and woven pillow: screw pine leaves. Baskets, trail torch, shelter roof: fronds, as now.
   - "Things you sleep on come from screw pine" is a way to think about it, not a rule.
   - Open (Claude to work out from the economy, camps equal): leaves a screw pine gives, how fast they grow back, how many useful screw pines a camp gets and their band, and what the mat and pillow cost in leaves.
+- 2026-12-08: **An economy sweep, at some point. NOTED, NOT STARTED** (Tom, by voice, 03:48, after the screw pine leaves): "we'll have to do ... an economy sweep at some point, but just make a note of that." A pass over every resource's counts, costs and regrowth together (coconuts, fronds, screw pine leaves, bamboo, rocks, wood), once the leaves are in. When: not set.
