@@ -3697,4 +3697,7 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - Standing from this talk: a standard season is 26 days; both ORG formats are to be served; after the merge one camp is in play.
 - 13:32, typed: "Think about adding other structures or things to upgrade etc. we can boost the economy with other plants and items and other things to add along the way like how other similar games might do it industry standard."
   - A thing to think about, not to build. Claude's answer (ideas, marked as such) was given in the chat the same minute: tiers that each need the last one's output, upgrades to what stands, made materials, slow-growing food plants, and upkeep (the storm). What is already decided and not built (shelter, raft, bench, hammock, baskets, pillow, tarp, twine as an idea, the storm) comes first.
+- 13:32, typed: "Lay it all out too   Go."
+  - **DONE, AS A PROPOSAL. NOTHING IN THE GAME CHANGED.** `SEASON_PLAN.md`: a 26-day season laid out for Fantasy Live and Prime time, round by round (who is left, what they need, what the land gives), the rule of four clocks, a building ladder of four tiers, new food, and what Tom would need to decide. The sums: `node tools/survivor_season.js`. Every number in the plan is Claude's.
+  - Found: Fantasy Live runs out of coconuts in week 2 of 15; Prime time's last almost exactly to the merge; the merge is the hungriest moment in both.
 
