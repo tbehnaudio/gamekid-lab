@@ -4,7 +4,23 @@ Tom said "Build" at 15:00 for the talk of 12:22 to 15:35 (`DESIGN.md`, 2026-12-0
 model (`SEASON_PLAN.md`, section 11; `tools/survivor_season.js`, MODEL), and go in as the starting point. Safest first; every step on
 its own branch, all tests passing before it merges. This page says where the build stands, so any session can pick it up.
 
-## Done
+## The order (checked again at Tom's asking, 15:51: "I need to know what the best order is")
+
+Two rules decide it: what the rest stands on goes first, and supply and costs change together so the game is never out of balance between steps.
+
+1. **One fire pays.** DONE (PR 450).
+2. **The regrowth rule, wired in with today's waits.** One sum in place of six copies; the game plays the same. (branch `tom/regrowth`)
+3. **The game-day clock (the slinky).** Every rate goes through one length-of-a-day; it starts at one real day, so nothing changes until a host sets it. The schedule shows real dates beside day numbers.
+4. **The numbers flip, as one change:** the plant counts (evened out within 60 tiles), the curves (coconuts and firewood come back, the palm rests, trees are shared), and the prices of what can already be built.
+5. **What a tribe builds before the merge,** one thing at a time: the player-built fire pit, twine, the bench, the drying rack, the shelter in three steps with rain on its roof.
+6. **The merge:** tribes of up to 12, "Tribes merge with" in Settings, the Merge event (where they go, what they bring), one camp in play.
+7. **What matters after the merge:** the fish trap, the stone ring and the big fire, the raft, the hammock.
+
+Changed from the first order: the numbers flip together (they were split across two steps, which would have left the game out of balance in between), and the merge comes before the things that only matter after it.
+
+## Notes on the steps (written before the order was checked; the numbering above is the one to follow)
+
+### Done
 1. **One fire pays a tribe** (PR 450). The site take-back was already in the game.
 
 ## Step 2: one regrowth system for every plant (branch `tom/regrowth`)

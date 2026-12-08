@@ -46,8 +46,9 @@ Object.keys(C.FIXTURES).forEach(k => { const f = C.FIXTURES[k]; ok(typeof f.host
   ok(!has(k) && !C.BOXES[k] && !C.BUILDS[k], 'fixture ' + k + ': its id is not also a thing, a container or a build'); });
 ok(Number.isInteger(C.SPAWN_CLEAR) && C.SPAWN_CLEAR >= 0 && C.SPAWN_CLEAR < C.SPAWN_MAX, 'SPAWN_CLEAR is a whole number under SPAWN_MAX');
 /* how a resource comes back is said one way */
-Object.keys(C.RESOURCES).forEach(k => Object.keys(C.RESOURCES[k].gives).forEach(g => { const q = C.RESOURCES[k].gives[g], ways = ['regrowHours', 'allBackHours', 'moreAfterMin', 'aDay'].filter(w => q[w] != null);
-  ok(ways.length === 1, k + ' gives ' + g + ': it comes back one way (' + ways.join(', ') + ')'); }));
+Object.keys(C.RESOURCES).forEach(k => Object.keys(C.RESOURCES[k].gives).forEach(g => { const q = C.RESOURCES[k].gives[g], ways = ['gaps', 'allBackHours', 'moreAfterMin', 'aDay'].filter(w => q[w] != null);
+  ok(ways.length === 1, k + ' gives ' + g + ': it comes back one way (' + ways.join(', ') + ')');
+  if (q.gaps) ok(Array.isArray(q.gaps) && q.gaps.length >= 1 && q.gaps.length <= q.each && q.gaps.every(n => typeof n === 'number' && n > 0), k + ' gives ' + g + ': gaps is a list of waits in days, no longer than what the plant holds'); }));
 /* EVERY DIAL HAS ITS LINE OF PLAIN WORDS, and every line a dial (TUNE, and the computer players' body and brain) */
 { const paths = [], walk = (o, p) => Object.keys(o).forEach(k => { const v = o[k]; if (v && typeof v === 'object' && !Array.isArray(v)) walk(v, p + k + '.'); else paths.push([p + k, v]); });
   walk(C.TUNE, ''); walk({ body: C.BOTS.body, brain: C.BOTS.brain }, 'bots.');

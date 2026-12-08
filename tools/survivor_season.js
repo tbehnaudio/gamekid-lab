@@ -136,6 +136,6 @@ function model(F) {
   const episodes = S.rounds, daysAnEpisode = r1(DAYS / S.rounds);
   return { format: F.name, episodes, daysAnEpisode, realDaysAnEpisode: F.roundDays, realDays: S.realDays, realDaysAGameDay: g, tribe, atMerge, newcomers, tiers, done, before: phase(pre, 1, mergeDay - 1, true), after: phase(post, mergeDay, DAYS, false), stones: { have: M.stones, pit: 8, ring: 12 }, food };
 }
-const today = { bambooOneEach: Object.keys(B).reduce((a, k) => a + (B[k].needs.bamboo || 0), 0) + 5 * B.chair.needs.bamboo, bambooADay: R.bamboo.camp.n * 24 / R.bamboo.gives.bamboo.regrowHours, bambooStart: R.bamboo.camp.n * R.bamboo.gives.bamboo.each };
+const today = { bambooOneEach: Object.keys(B).reduce((a, k) => a + (B[k].needs.bamboo || 0), 0) + 5 * B.chair.needs.bamboo, bambooADay: R.bamboo.camp.n / R.bamboo.gives.bamboo.gaps[R.bamboo.gives.bamboo.gaps.length - 1], bambooStart: R.bamboo.camp.n * R.bamboo.gives.bamboo.each };
 const out = { days: DAYS, today, plan: PLAN, building: building(), formats: FORMATS.map(F => Object.assign({ format: F }, season(F))), stocked: FORMATS.map(stocked), curves: CURVES, plants: FORMATS.map(F => ({ format: F.name, rows: plants(F) })), fire: [60, 96].map(fire), model: FORMATS.map(model), MODEL, foodAgain: FORMATS.map(F => ({ format: F.name, rows: foodAgain(F) })) };
 if (require.main === module) console.log(JSON.stringify(out, null, 1)); else module.exports = out;

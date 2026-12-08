@@ -1434,12 +1434,13 @@
      making stuff"; "I just want to make sure that fronds and bamboo are balanced"; to "5 stands of 6 near each camp, one stalk back
      every 2 hours": "Yeah, let's do that."). A stand holds 6 canes, one backpack load. Kept with the crew's list like the palms,
      so a tribe shares its stands: [canes cut, when the next one started growing]. The five-a-camp is in world.js (SPAWN: 20 to 50 from the beach). */
+  const DAY_MS = 86400000;                                       // the length of a day for everything that grows back (one place: a game day will be set here)
   const BAMBOO = CAT.VIEWS.BAMBOO();   // canes in a whole stand; hours for one to grow back
   G.SURVIVOR_BAMBOO = BAMBOO;
   const stands = () => crew.bamboo || (crew.bamboo = {});
   function standNow(k, now) {
     const q = (stands()[k] || [0, 0]).slice();
-    if (q[0] > 0 && q[1]) { const ms = BAMBOO.regrow * 3600000, n = Math.floor((now - q[1]) / ms); if (n > 0) { q[0] = Math.max(0, q[0] - n); q[1] = q[0] ? q[1] + n * ms : 0; } }
+    const r = CAT.grow(q[0], q[1], BAMBOO.each, BAMBOO.gaps, now, DAY_MS); q[0] = r[0]; q[1] = r[1];   // (the one regrowth rule: catalog.js, grow)
     return q;
   }
   const canesLeft = q => BAMBOO.each - q[0];
@@ -1455,7 +1456,7 @@
   G.SURVIVOR_FROND = FROND;
   function palmNow(k, now) {                                     // the palm as it stands now, its fronds grown back as far as they have
     const q = (palms()[k] || [0, 0]).slice(); q[2] = q[2] || 0; q[3] = q[3] || 0; q[4] = q[4] || 0;
-    if (!q[4] && q[2] > 0 && q[3]) { const ms = FROND.regrow * 3600000, n = Math.floor((now - q[3]) / ms); if (n > 0) { q[2] = Math.max(0, q[2] - n); q[3] = q[2] ? q[3] + n * ms : 0; } }
+    if (!q[4]) { const r = CAT.grow(q[2], q[3], FROND.each, FROND.gaps, now, DAY_MS); q[2] = r[0]; q[3] = r[1]; }
     return q;
   }
   const frondsLeft = q => q[4] ? 0 : FROND.each - q[2];
@@ -1467,7 +1468,7 @@
   G.SURVIVOR_LEAF = LEAF;
   const pines = () => crew.pines || (crew.pines = {});
   function pineNow(k, now) { const q = (pines()[k] || [0, 0]).slice(); q[0] = q[0] || 0; q[1] = q[1] || 0;
-    if (q[0] > 0 && q[1]) { const ms = LEAF.regrow * 3600000, n = Math.floor((now - q[1]) / ms); if (n > 0) { q[0] = Math.max(0, q[0] - n); q[1] = q[0] ? q[1] + n * ms : 0; } }
+    const r = CAT.grow(q[0], q[1], LEAF.each, LEAF.gaps, now, DAY_MS); q[0] = r[0]; q[1] = r[1];
     return q; }
   const leavesLeft = q => LEAF.each - q[0];
   G.survivorPine = (x, y) => ({ leaves: leavesLeft(pineNow(x + ',' + y, Date.now())) });   // tools and tests
