@@ -14,7 +14,7 @@ for i in range(60):
     if ev("() => G.state.scene === 'world' && !G.busy && !G.dlg && !G.listUI && G.map && !!G.map.world"): break
     pg.keyboard.press("z"); pg.wait_for_timeout(220)
 pg.wait_for_timeout(800)
-ev("() => { G.S.flags.mat = 0; G.S.flags.matAt = null; G.S.flags.frond = 0; }")
+ev("() => { G.S.flags.mat = 0; G.S.flags.matAt = null; G.S.flags.frond = 3; G.S.flags.leaf = 0; }")
 check("nobody starts with a mat", not ev("() => G.survivorHasMat()"))
 pg.keyboard.press("Escape"); pg.wait_for_timeout(600); L.shot(o + "1_pack_no_mat.png")
 pg.keyboard.press("ArrowUp"); pg.wait_for_timeout(200); pg.keyboard.press("ArrowUp"); pg.wait_for_timeout(200)
@@ -25,17 +25,17 @@ def build_list():
     return ev("() => G.listUI ? G.listUI.items || G.listUI.options || null : null")
 items = build_list(); L.shot(o + "2_build_list.png")
 names = ev("() => Object.values(G.SURVIVOR_BUILDS).map(b => b.name)")
-check("SLEEPING MAT 3 FRONDS is on the BUILD list, after the things that are built", True if items is None else any("SLEEPING MAT" in str(t) for t in items), items)
+check("SLEEPING MAT is on the BUILD list, after the things that are built", True if items is None else any("SLEEPING MAT" in str(t) for t in items), items)
 for k in range(len(names)): pg.keyboard.press("ArrowDown"); pg.wait_for_timeout(120)
 pg.keyboard.press("z"); pg.wait_for_timeout(700)
-check("with no fronds nothing is woven", not ev("() => G.survivorHasMat()"))
+check("with no pine leaves nothing is woven, even with 3 fronds (2026-12-08: the mat is screw pine leaves)", not ev("() => G.survivorHasMat()"))
 for i in range(10):
     if not ev("() => !!(G.busy || G.dlg || G.listUI)"): break
     pg.keyboard.press("x"); pg.wait_for_timeout(250)
-ev("() => { G.S.flags.frond = 3; }"); build_list()
+ev("() => { G.S.flags.leaf = 3; }"); build_list()
 for k in range(len(names)): pg.keyboard.press("ArrowDown"); pg.wait_for_timeout(120)
 pg.keyboard.press("z"); pg.wait_for_timeout(800)
-check("with 3 fronds it is woven at once: the mat is yours, the fronds are gone", ev("() => G.survivorHasMat() && (G.S.flags.frond || 0) === 0"), ev("() => [G.S.flags.mat, G.S.flags.frond]"))
+check("with 3 pine leaves it is woven at once: the mat is yours, the leaves are gone, the fronds untouched", ev("() => G.survivorHasMat() && (G.S.flags.leaf || 0) === 0 && G.S.flags.frond === 3"), ev("() => [G.S.flags.mat, G.S.flags.leaf, G.S.flags.frond]"))
 for i in range(10):
     if not ev("() => !!(G.busy || G.dlg || G.listUI)"): break
     pg.keyboard.press("x"); pg.wait_for_timeout(250)

@@ -188,10 +188,11 @@
     [[2, 9, 5], [3, 8, 6], [5, 10, 4], [10, 3, 5], [11, 2, 6], [13, 4, 4], [7, 14, 2], [8, 13, 3], [14, 12, 4], [15, 13, 3], [0, 13, 3]].forEach(([x, y, n], i) => { p.rect(x, y, 1, n, i % 3 === 1 ? TL : EM); });
     [[3, 6], [11, 0], [8, 11], [14, 10]].forEach(([x, y]) => { p.rect(x, y, 1, 2, BT); p.px(x + 1, y + 1, BT); p.px(x - 1, y + 1, AM); }); };                // the plumes, bent over by the wind
   /* ---- the dry islands' own plants (2026-12-01, from SET_RESEARCH.md section 16). Drawn to be told apart at a glance. ---- */
-  TP['N'] = p => { grass(p);                                                                                                                          // nokonoko, the casuarina: the tree of burnt, broken country. A thin straight trunk, an open crown you can see through, grey-green needles that hang like hair
+  const casuarinaOn = ground => p => { ground(p);                                                                                                                          // nokonoko, the casuarina: the tree of burnt, broken country. A thin straight trunk, an open crown you can see through, grey-green needles that hang like hair
     p.rect(8, 4, 1, 12, WN); p.px(7, 15, IN); p.px(9, 15, IN); p.px(8, 15, IN);
     [[8, 0], [7, 1], [9, 2], [6, 3], [10, 3], [5, 5], [11, 5], [7, 5], [9, 6], [4, 7], [12, 7], [6, 8], [10, 9], [5, 10], [11, 10], [7, 11], [9, 12]].forEach(([x, y]) => { p.px(x, y, TL); p.px(x, y + 1, TL); p.px(x, y + 2, (x + y) & 1 ? EM : TL); });
     [[6, 4], [10, 4], [4, 8], [12, 8], [5, 11], [11, 11]].forEach(([x, y]) => p.px(x, y + 2, IN)); };                                                 // the hanging tips
+  TP['N'] = casuarinaOn(grass); TP['Ns'] = casuarinaOn(sand);        // Ns: the same tree on the sand of a beach (2026-12-08: where a camp's spare palms and screw pines stood)
   TP['Tv'] = p => { grass(p); p.rect(8, 10, 1, 6, IN); p.px(7, 15, IN); p.px(9, 15, IN);                                                               // vao: the small glossy tree that fills the worn forest floor. A thin dark stem, a tight round crown, pale flowers
     mass(p, [[8, 7, 3], [6, 9, 2], [10, 9, 2]], { mid: EM, dark: IN, light: MT }); p.px(7, 6, CR); p.px(10, 8, CR); p.px(6, 9, CR); };
   TP['Tb'] = p => { grass(p); p.rect(7, 8, 2, 8, PE); p.rect(8, 8, 1, 8, WN); p.px(6, 15, IN); p.px(9, 15, IN);                                         // a dry-forest tree that drops its leaves in the dry months: pale trunk, bare forked limbs, a few yellowing leaves left
@@ -415,6 +416,9 @@
     torch_l: { name: 'LIT TORCH', hold: false, icon: p => { p.rect(3, 2, 2, 6, IN); p.px(3, 4, WN); p.px(3, 6, WN); p.rect(2, 2, 4, 1, IN); p.rect(2, 0, 4, 2, RB); p.rect(3, 0, 2, 2, AM); p.px(3, 1, BT); } },
     torch_x: { name: 'SNUFFED TORCH', hold: false, icon: p => { p.rect(3, 2, 2, 6, IN); p.px(3, 4, PW); p.px(3, 6, PW); p.rect(2, 1, 4, 2, IN); p.px(3, 0, LV); p.px(5, 0, LV); } },   // snuffed: it stays at Tribal for good (the show keeps them in the background)
     /* a palm frond (Tom, 2026-12-06: one kind only): a long green leaf on its rib */
+    /* a screw pine leaf (voivoi): what the mat and the woven pillow are made of (Tom, 2026-12-08). A long sword of a leaf, folded
+       once, paler than a frond, with the saw edge of the real one. */
+    leaf:    { name: 'PINE LEAF', hold: false, icon: p => { [[0, 7], [1, 6], [2, 5], [3, 4], [4, 3], [5, 2], [6, 1], [7, 0]].forEach(([x, y]) => p.px(x, y, TL)); [[1, 7], [2, 6], [3, 5], [4, 4], [5, 3], [6, 2], [7, 1]].forEach(([x, y]) => p.px(x, y, MT)); [[0, 6], [2, 4], [4, 2], [6, 0]].forEach(([x, y]) => p.px(x, y, EM)); p.px(7, 2, EM); } },
     frond:   { name: 'FROND', hold: false, icon: p => { [[0, 6], [1, 5], [2, 4], [3, 3], [4, 2], [5, 1], [6, 0]].forEach(([x, y]) => p.px(x, y, WN)); [[1, 4], [2, 3], [3, 2], [4, 1], [2, 6], [3, 5], [4, 4], [5, 3], [6, 2], [3, 6], [5, 4]].forEach(([x, y]) => p.px(x, y, EM)); p.px(1, 3, MT); p.px(3, 1, MT); p.px(4, 5, TL); p.px(6, 3, TL); p.px(7, 1, EM); } },
     bamboo:  { name: 'BAMBOO', hold: false, icon: p => { p.rect(1, 0, 2, 8, MT); p.rect(4, 0, 2, 8, MT); p.rect(1, 3, 2, 1, EM); p.rect(4, 5, 2, 1, EM); p.px(6, 1, EM); } },
     /* the host's catalogue (Tom, 2026-12-02): food, comfort, gear. Pictures and names only for now: they can be hidden, found and carried. */

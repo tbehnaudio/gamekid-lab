@@ -46,11 +46,11 @@ with sync_playwright() as p:
     there = spots(); you1 = frame().evaluate("() => G.islandPlace()")
     moved = sum(1 for a, c in zip(home, there) if (a[1], a[2]) != (c[1], c[2]) or a[0] == 'YOU')
     ok("snap: everyone is there in a moment, standing (held)", moved == len(home) and all(c[3] and not c[4] for c in there), [moved, len(home)])
-    ok("the At card: let them roam, or send them home", ev("() => !!document.querySelector('[data-roam]') && !!document.querySelector('[data-home]')"), pg.inner_text("#tab-cast")[:160]); pg.screenshot(path=out+"3_there.png")
+    ok("they are there; no roam or home button on the tribe's head (Tom, 2026-12-08: Events only)", ev("() => CREWVIEW.thereAny() && !document.querySelector('[data-roam]') && !document.querySelector('[data-home]')"), pg.inner_text("#tab-cast")[:160]); pg.screenshot(path=out+"3_there.png")
     ok("the real player was set down there and is held", (you0["x"], you0["y"]) != (you1["x"], you1["y"]) and frame().evaluate("() => G.busy"), [you0, you1])
     pts = [(c[1], c[2]) for c in there if c[0] != 'YOU']; ok("no two land on one tile", len(set(pts)) == len(pts))
     for k in range(4):   # one tribe's Roam frees one tribe (Tom, 2026-12-04): press each
-        if not ev("() => { const b = document.querySelector('[data-roam]'); if (b) b.click(); return !!b; }"): break
+        if not ev("() => CREWVIEW.tripGo('', 'roam')"): break
         pg.wait_for_timeout(500)
     ok("Let them roam: free, and the card is ready for the next boat", ev("() => CREWVIEW.trips().length === 0") and frame().evaluate("() => !G.busy") and not any(c[3] for c in spots()))
     pg.wait_for_timeout(5000); later = spots(); far = max(max(abs(a[1]-c[1]), abs(a[2]-c[2])) for a, c in zip(there, later) if a[0] != 'YOU')

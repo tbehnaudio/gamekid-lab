@@ -37,7 +37,7 @@ with sync_playwright() as p:
             ok("tapping a landing's tag picks it", "Monuriki east beach" in ev("() => document.querySelector('#tripto').textContent"))
             pg.screenshot(path="/home/claude/shots/land_2_picked.png")
             ev("() => [...document.querySelectorAll('#tab-cast .seg button')].find(b => /Snap/.test(b.textContent)).click()"); pg.wait_for_timeout(200); pg.click("#gather"); pg.wait_for_timeout(2000)
-            ok("snap: they are there, standing", ev("() => !!document.querySelector('[data-roam]')")); pg.click("[data-roam]"); pg.wait_for_timeout(500)
+            ok("snap: they are there, standing", ev("() => CREWVIEW.thereAny()")); ev("() => CREWVIEW.tripGo('', 'roam')"); pg.wait_for_timeout(500)
     for isle in ["Mana", "Tavua"]:
         ev("(i) => CREWVIEW.goIsle(i)", isle); pg.wait_for_timeout(2200); pg.screenshot(path="/home/claude/shots/land_isle_%s.png" % isle)
     tags = [[L[0], 0, 0] for L in ev("() => CREWVIEW.landings()")]
@@ -45,8 +45,8 @@ with sync_playwright() as p:
     bad = []
     for q in tags:
         ev("(q) => { CREWVIEW.openMove(); CREWVIEW.pickLanding(q[0]); }", q); pg.wait_for_timeout(150); pg.click("#gather"); pg.wait_for_timeout(700)
-        if not ev("() => !!document.querySelector('[data-roam]')"): bad.append([q[0], ev("() => document.querySelector('#toast').textContent")]); continue
-        pg.click("[data-roam]"); pg.wait_for_timeout(150)
+        if not ev("() => CREWVIEW.thereAny()"): bad.append([q[0], ev("() => document.querySelector('#toast').textContent")]); continue
+        ev("() => CREWVIEW.tripGo('', 'roam')"); pg.wait_for_timeout(150)
     ok("everyone can be sent to every landing", not bad, bad)
     # inland, cinematic: Cross Hill via the Challenge Pier
     ev("() => { CREWVIEW.openMove(); CREWVIEW.pickArea('MANA: CROSS HILL'); }"); pg.wait_for_timeout(200)

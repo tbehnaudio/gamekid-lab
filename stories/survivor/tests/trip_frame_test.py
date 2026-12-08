@@ -45,11 +45,11 @@ with sync_playwright() as p:
     pg.wait_for_timeout(2500)
     # 2. tribes leaving different islands at once: one tribe waits at the Challenge on Mana, the others are sent home to Tavua, then all are called to Tribal
     for k in range(4):
-        if not ev("() => { const b = document.querySelector('[data-roam]'); if (b) b.click(); return !!b; }"): break
+        if not ev("() => CREWVIEW.tripGo('', 'roam')"): break
         pg.wait_for_timeout(400)
     send("own camp", "Snap", [1, 2]); pg.wait_for_timeout(1800); send("challenge", "Snap", [0]); pg.wait_for_timeout(1800)
     for k in range(4):
-        if not ev("() => { const b = document.querySelector('[data-roam]'); if (b) b.click(); return !!b; }"): break
+        if not ev("() => CREWVIEW.tripGo('', 'roam')"): break
         pg.wait_for_timeout(400)
     isles = ev("() => { const ps = CREWVIEW.people.filter(p => p.cast); const ys = ps.map(p => p.y); return Math.max(...ys) - Math.min(...ys); }")
     ok("set up: the tribes stand far apart (%d tiles)" % isles, isles > 300, isles)
@@ -58,7 +58,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(2500)
     # 3. home to each camp: at the end every tribe is in view, not only the first
     for k in range(4):
-        if not ev("() => { const b = document.querySelector('[data-roam]'); if (b) b.click(); return !!b; }"): break
+        if not ev("() => CREWVIEW.tripGo('', 'roam')"): break
         pg.wait_for_timeout(400)
     send("own camp", "Cinematic"); bad, n, ph = watch("home")
     ok("home: the whole journey in view at every stage (%d looks)" % n, n >= 6 and not bad, bad[:3])

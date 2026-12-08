@@ -194,13 +194,18 @@
      band: how near and how far from the camp's beach it may stand (in tiles, the larger of across and down, as every reach here).
      The same bands for every camp, so luck cannot put a tribe's bamboo on its doorstep and another's out of reach; the rule only
      works inside a camp's own ground (its bounds, and any piece of it, like the North-East Pier); the land outside is left as it is.
-       palms    24 coconut palms within 25. Others on the camp's ground are screw pines (they look the part and give nothing).
+       palms    24 coconut palms within 25. Others on the camp's ground are casuarinas (they give nothing).
+       pines    12 screw pines from 5 to 35 (they give weaving leaves: data.js, LEAF). Others are casuarinas too.
        rocks    24 live rocks (the grub rocks) from 10 to 40 (data.js, campLive). Other rocks are only rocks.
        bamboo   5 stands from 20 to 50, picked at random (the same on every device), spread apart. Others are trees.
        flint    50 to 60 (data.js, FLINT_BAND): always the longest trip in camp.
      60 is the most for anything (SPAWN.max). Firewood trees only need enough: at least 40 within 36, as before.
      THE BANDS ARE CLAUDE'S; THE MAX AND THE FLINT'S PLACE ARE TOM'S. */
-  const SPAWN = { max: 60, palms: { n: 24, band: [0, 25] }, rocks: { n: 24, band: [10, 40] }, bamboo: { n: 5, band: [20, 50], apart: 8 } };
+  /* SCREW PINES GIVE WEAVING LEAVES (Tom, 2026-12-08: "we can actually ease up our economy on [fronds] a little bit. And use screw
+     pines"; "the camps need to start equal"). So they are counted like the palms: 12 a camp, 5 to 35 from its beach (Claude's
+     numbers: 12 pines of 3 leaves is 36 leaves, and six mats and six woven pillows are 30). The rest of a camp's screw pines, and
+     the palms past its 24, stand as casuarinas (nokonoko, the tree of these beaches), which give nothing and look like neither. */
+  const SPAWN = { max: 60, palms: { n: 24, band: [0, 25] }, rocks: { n: 24, band: [10, 40] }, bamboo: { n: 5, band: [20, 50], apart: 8 }, pines: { n: 12, band: [5, 35] } };
   G.SURVIVOR_SPAWN = SPAWN;
   const campZones = name => ((SET && SET.bounds) || []).filter(q => (q.kind === 'camp' && q.name === name) || q.of === name);
   /* walking a whole camp takes a moment (more than half a second on a laptop), so what it works out is kept on the device and
@@ -222,7 +227,7 @@
             xs.sort((u, v) => u - v); for (let i = 0; i + 1 < xs.length; i += 2) spans.push([xs[i], xs[i + 1]]); }); }
         const X = x + 0.5; return spans.some(sp => X > sp[0] && X < sp[1]); };
       const far = (x, y) => Math.max(Math.abs(x - c.x), Math.abs(y - c.y)), inBand = (q, x, y) => { const d = far(x, y); return d >= q.band[0] && d <= q.band[1]; };
-      const R = EVEN.reach, n = { trees: 0 }, palms = [], canes = [], rocks = [], sand = [], grass = [];
+      const R = EVEN.reach, n = { trees: 0 }, palms = [], canes = [], rocks = [], sand = [], grass = [], pines = [];
       /* the whole of the camp's ground, out to its farthest edge: a palm or a stand anywhere on it is counted */
       let x0 = c.x - SPAWN.max, x1 = c.x + SPAWN.max, y0 = c.y - SPAWN.max, y1 = c.y + SPAWN.max;
       zones.forEach(z => z.line.forEach(q => { x0 = Math.min(x0, Math.floor(q[0])); x1 = Math.max(x1, Math.ceil(q[0])); y0 = Math.min(y0, Math.floor(q[1])); y1 = Math.max(y1, Math.ceil(q[1])); }));
@@ -230,6 +235,7 @@
         const d = far(x, y), near = d <= SPAWN.max, mine = inCamp(x, y); if (!near && !mine) continue; const t = ground(x, y);
         if (t === 'P' || t === 'Pg') { if (mine) palms.push([hash(x, y, 79), x, y, t]); }
         else if (t === 'm') { if (mine) canes.push([hash(x, y, 73), x, y]); }
+        else if (t === 'V' || t === 'Vg') { if (mine) pines.push([hash(x, y, 83), x, y, t]); }
         else if (t === 'r' || t === 'rk') { if (mine && inBand(SPAWN.rocks, x, y)) rocks.push([x, y]); }
         else if (t === 't' || t === 'D') { if (d <= R) n.trees++; }
         else if ((t === 's' || t === 'g') && mine && near && d >= EVEN.clear && !MARK.has(k) && !onStage(x, y)) (t === 's' ? sand : grass).push([hash(x, y, 71), x, y]); }
@@ -238,9 +244,13 @@
       const put = (list, tile, want, ok) => { let got = 0; for (let i = 0; i < list.length && got < want; i++) { const q = list[i]; if (!q || !lone(q[1], q[2]) || (ok && !ok(q[1], q[2]))) continue; EXTRA.set(q[1] + q[2] * 65536, tile); list[i] = null; got++; } return got; };
       /* palms: the ones already in the band are kept (24 at most, the same ones every time); the rest of the camp's become screw pines */
       palms.sort((p, q) => p[0] - q[0]); let keep = 0;
-      palms.forEach(q => { if (keep < SPAWN.palms.n && inBand(SPAWN.palms, q[1], q[2])) { keep++; return; } EXTRA.set(q[1] + q[2] * 65536, q[3] === 'P' ? 'V' : 'Vg'); });
+      palms.forEach(q => { if (keep < SPAWN.palms.n && inBand(SPAWN.palms, q[1], q[2])) { keep++; return; } EXTRA.set(q[1] + q[2] * 65536, q[3] === 'P' ? 'Ns' : 'N'); });
+      /* screw pines: the same way. 12 in their band are kept; the rest of the camp's become casuarinas; short of 12, more are planted */
+      pines.sort((p, q) => p[0] - q[0]); let keepV = 0;
+      pines.forEach(q => { if (keepV < SPAWN.pines.n && inBand(SPAWN.pines, q[1], q[2])) { keepV++; return; } EXTRA.set(q[1] + q[2] * 65536, q[3] === 'V' ? 'Ns' : 'N'); });
       let need = SPAWN.palms.n - keep; const pOk = (x, y) => inBand(SPAWN.palms, x, y);
       if (need > 0) { need -= put(sand, 'P', need, pOk); if (need > 0) put(grass, 'Pg', need, pOk); }
+      { let nv = SPAWN.pines.n - keepV; const vOk = (x, y) => inBand(SPAWN.pines, x, y); if (nv > 0) { nv -= put(sand, 'V', nv, vOk); if (nv > 0) put(grass, 'Vg', nv, vOk); } }
       if (SPAWN.rocks.n > rocks.length) put(sand, 'r', SPAWN.rocks.n - rocks.length, (x, y) => inBand(SPAWN.rocks, x, y));   // enough rocks in the band for the live ones
       if (EVEN.trees > n.trees) put(grass, 't', EVEN.trees - n.trees, (x, y) => far(x, y) <= R);
       /* bamboo: every stand on the camp's ground goes (it stands as a tree, so the wood still looks like a wood), and five are
@@ -262,7 +272,7 @@
     if (EXTRA && !evening) { const ex = EXTRA.get(gx + gy * 65536); if (ex) return ex; }
     const g = ground0(gx, gy), m = MARK.size ? MARK.get(gx + gy * 65536) : null;
     const q = TS && G.tribalTileAt(gx, gy); if (q && !'WKLRwe'.includes(g)) return q;   // the Tribal Council set (tribal_set.js), on land only
-    if (SET && !m && (g === 'r' || g === 'V' || g === 'P') && onStage(gx, gy)) return 's';   // the marooning's stage is swept clear
+    if (SET && !m && (g === 'r' || g === 'V' || g === 'P' || g === 'Ns') && onStage(gx, gy)) return 's';   // the marooning's stage is swept clear
     return (m && !'WKLR'.includes(g)) ? m : g;
   }
   /* THE STAGE ON THE OPENING BEACHES (Tom, 2026-12-04, from his own run: "the opening beach is cluttered": a rock in the

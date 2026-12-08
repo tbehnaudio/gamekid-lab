@@ -55,7 +55,7 @@ with sync_playwright() as p:
     tr = ev("() => CREWVIEW.trips()"); tc = [g for g in tr if 'Tribal' in g['name']]
     ok("the rest of that tribe joined the group at Tribal: one big group (%s)" % tr, len(tc) == 1 and tc[0]['groups'] == 2 and tc[0]['n'] == 12, tr)
     # home: each strip has roam and home
-    ok("there: Tribal's group has no roam or home on its head (that is Events'); the group a plain Move sent to the challenge keeps them", not ev("() => !!document.querySelectorAll('.tcol')[0].querySelector('[data-roam]')") and ev("() => !!document.querySelectorAll('.tcol')[1].querySelector('[data-home]')"))
+    ok("there: no tribe has roam or home on its head, an event's group or a plain Move's (Tom, 2026-12-08: those live in Events only)", not ev("() => !!document.querySelector('#tab-cast [data-roam], #tab-cast [data-home]')") and ev("() => CREWVIEW.thereAny()"))
     ok("the challenge group is sent home (as Events' Send home does)", ev("() => CREWVIEW.tripGo('hallenge', 'home') || CREWVIEW.tripGo('rena', 'home') || CREWVIEW.tripGo(CREWVIEW.trips().find(t => !/Tribal/.test(t.name)).name, 'home')")); pg.wait_for_timeout(1500)
     for i in range(40):
         tr = ev("() => CREWVIEW.trips()")
