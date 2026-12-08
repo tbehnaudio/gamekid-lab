@@ -3772,4 +3772,8 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - Claude's correction, told to him: the game does not work like that today. The score counts every fire in a camp (`scoreSources` in `crew.js`), so two lit fires pay twice. What already counts once is a build ("one of each kind counts", 2026-12-07); that is likely what he had in mind.
   - It fits 14:12 (a site with anything in it is committed and nothing comes back out): the half-filled big pit simply stays, with its stones lost to it.
   - Open: which fire pays when more than one is lit (Claude's suggestion: the best one), and whether the pit being upgraded stops working until it is full (his thought at 14:38).
+- 14:40, by voice, a moment later, **or every lit fire pays:** "Oh, wait a minute. That could be interesting though, right? Like if you have the ability to keep two fires lit, then sure, why shouldn't you get points for that, right?"
+  - A thought that turns the line above round; neither is settled. It is how the game scores today.
+  - Claude's sums (C), from section 10 of `SEASON_PLAN.md`: with 96 firewood trees, perfect care gives 48 sticks a day, which is one big fire all day or two small fires all day. So wood is the limit by itself, and a well-run tribe gets a real choice: two small fires for the points (up to 144 a day against 72), or one big fire for the faster cooking (his thought at 14:30). A tribe that strips its trees can hold only one.
+  - To watch: the fire pays with nobody playing (flagged 2026-12-03), and this doubles it.
 
