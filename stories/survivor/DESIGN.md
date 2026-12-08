@@ -3746,4 +3746,9 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - **No garden.** It is not on theme. Struck from the proposal in `SEASON_PLAN.md` (it was Claude's idea, tier 3).
   - **A rule for every idea from here: on theme.** What is added has to belong on a Survivor beach.
   - Claude's note (C): a trap fits the one system of 13:52 as it stands (what it holds, and a list of waits for each fish), so it needs no rule of its own.
+- 14:09, typed: "Making a fire bigger I like. [But] you have to build on top of your existing fire pit? what happens [when you] start a build and you don't have enough to finish it? Does that mean that it just stays there or can you cancel the build? What happens to the resources if you cancel the build with a bunch of resources in there already?"
+  - **Liked: making the fire bigger** (the stone ring idea). LOGGED, NOT BUILT.
+  - What the game does today, told to him: a building site stays where it was set, holds what has been put in, shows what is still needed, and scores nothing until it is full. A player cannot cancel one; only the host can remove it.
+  - What the log says: nothing on cancelling. 2026-12-07: "I don't want things to be able to be deconstructed for materials after they're built. I want the materials to be a real investment cost."
+  - **Open, his three questions:** is an upgrade built on top of the thing it upgrades; can a build be cancelled; what happens to what is already in it. Claude's suggestions (C): an upgrade is a site set on the thing itself, which keeps working meanwhile; a site can be taken back only while it is empty; once anything is in it, it is committed and stays until finished.
 
