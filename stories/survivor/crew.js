@@ -257,11 +257,14 @@
   function botBelly(c, now) {                                    // the game's belly (data.js, belly()), for someone this page plays
     const BL = (G && G.SURVIVOR_BELLY) || { hours: 12, steep: 2.5 }, kc = 1 / (BL.steep - 1), kb = Math.log(BL.steep) / BL.hours, t = now || Date.now();
     const B = c.bot || (c.bot = { v: 0, t, fed: 0 }); let h = Math.max(0, (t - B.t) / 3600000); B.t = t;
-    while (h > 0 && B.v > 0) { const lvl = stepOfV(B.v), edge = Math.max(0, (lvl - 0.5) / 2), tEdge = Math.log((B.v + kc) / (edge + kc)) / kb, d = Math.min(h, tEdge); B.fed += lvl * d; B.v = d >= tEdge ? edge : (B.v + kc) * Math.exp(-kb * d) - kc; h -= d; }
+    while (h > 0 && B.v > 0) { const lvl = stepOfV(B.v), edge = Math.max(0, (lvl - 0.5) / 2), tEdge = Math.log((B.v + kc) / (edge + kc)) / kb, d = Math.min(h, tEdge); B.fed += lvl * d / GK(); B.v = d >= tEdge ? edge : (B.v + kc) * Math.exp(-kb * d) - kc; h -= d; }
     return B;
   }
   const botAte = (p, lvl) => { const B = botBelly(p.cast); if (stepOfV(B.v) < lvl) B.v = lvl / 2; delete B.next; p.belly = stepOfV(B.v); p.fed = Math.round(B.fed * 10) / 10; };
-  const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };   // as data.js writes a turned rock
+  /* THE GAME DAY (data.js, GAMEDAY): how many real hours a game day lasts this season, as a stretch of a real day. The game scales its own
+     tables (G.SURVIVOR_BELLY and the rest), which this page reads; what this page sums for itself is scaled here. */
+  const GK = () => { const h = crew.season && crew.season.clock && crew.season.clock.gameDay; return h > 0 ? h / 24 : 1; };
+  const dayKey = () => { if (G && G.survivorToday) return G.survivorToday(); const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };   // as data.js writes a turned rock
   const SEA_T = t => typeof t === 'string' && ['w', 'v', 'vs', 'vw', 've', 'L', 'W', 'K', 'R'].includes(t.split('~')[0]);   // the sea, as data.js knows it (seaTile): what a spear is thrown into
   const botNear = {};                                             // what is in reach of each camp: found once (the island does not move)
   function botLand(p) {
@@ -419,7 +422,7 @@
     botGo(p, job, [spear.x, spear.y], () => { if (!spear.take()) return botHome(p); pk.fishgear = 1; p.tools = { fishgear: 1 }; quiet();
       if (p.x === plan.shore[0] && p.y === plan.shore[1]) return wait(); if (!routeTo(p, { x: plan.shore[0], y: plan.shore[1] })) return back(); job.stage = 'carry'; p.then = wait; });   // onto the shore itself, facing the sea
   }
-  const GROW = (taken, since, each, gaps, now) => window.SURVIVOR_CATALOG.grow(taken, since, each, gaps, now, 86400000);   // the one regrowth rule (catalog.js): the same sum the game does
+  const GROW = (taken, since, each, gaps, now) => window.SURVIVOR_CATALOG.grow(taken, since, each, gaps, now, 86400000 * GK());   // the one regrowth rule (catalog.js): the same sum the game does
   /* A PALM'S FRONDS, as the game counts them (data.js, palmNow): three, one back every FROND.regrow hours; the last one kills it. */
   function palmF0(k, now) { const FR = (G && G.SURVIVOR_FROND) || { each: 3, regrow: 48 }, q = ((crew.palms || {})[k] || [0, 0]).slice(); q[2] = q[2] || 0; q[3] = q[3] || 0; q[4] = q[4] || 0;
     if (!q[4]) { const r = GROW(q[2], q[3], FR.each, FR.gaps || [FR.regrow / 24], now); q[2] = r[0]; q[3] = r[1]; } return q; }
@@ -3439,7 +3442,7 @@
       const q = seen[tr.name]; if (q) { if (lvl > q.lvl) { q.lvl = lvl; q.rate = FR.pts[lvl] || 0; } q.fires++; return; }
       out.push(seen[tr.name] = { key: 'fire:' + tr.name, tribe: tr, cat: 'fire', what: cap((SEA.CAMPS.find(k => k[0] === tr.camp) || [0, 'camp'])[1]) + ' fire', v: (paid[tr.name] || { v: 0 }).v, rate: FR.pts[lvl] || 0, lvl, fires: 1 }); });
     people.forEach(p => { if (!p.real || p.fed == null) return; out.push({ key: 'food:' + p.who, tribe: p.tribe || null, cat: 'food', what: p.who, v: p.fed || 0, rate: p.belly || 0 }); });
-    people.forEach(p => { if (!(p.real || isBot(p)) || !p.cast || !p.cast.sleep) return; const night = SCH && SCH.island(crew.season, now).night; out.push({ key: 'sleep:' + p.who, tribe: p.tribe || null, cat: 'sleep', what: p.who, v: p.cast.sleep.v || 0, rate: night && asleep(p) ? sleepRate(p) : 0 }); if (p.cast.sit) out.push({ key: 'sit:' + p.who, tribe: p.tribe || null, cat: 'sleep', what: p.who + ' in a chair', v: p.cast.sit.v || 0, rate: !night && sitting(p) ? SLEEP.chair : 0 }); });   // sleep: what they have slept, and the rate while they sleep now
+    people.forEach(p => { if (!(p.real || isBot(p)) || !p.cast || !p.cast.sleep) return; const night = SCH && SCH.island(crew.season, now).night; out.push({ key: 'sleep:' + p.who, tribe: p.tribe || null, cat: 'sleep', what: p.who, v: p.cast.sleep.v || 0, rate: night && asleep(p) ? sleepRate(p) : 0 }); if (p.cast.sit) out.push({ key: 'sit:' + p.who, tribe: p.tribe || null, cat: 'sleep', what: p.who + ' in a chair', v: p.cast.sit.v || 0, rate: !night && sitting(p) ? SLEEP.chair / GK() : 0 }); });   // sleep: what they have slept, and the rate while they sleep now
     people.forEach(p => { if (!p.real || p.drank == null) return; out.push({ key: 'water:' + p.who, tribe: p.tribe || null, cat: 'water', what: p.who, v: p.drank || 0, rate: ((G.SURVIVOR_THIRST || { pts: [0, .1, .2, .3] }).pts[p.thirst || 0]) || 0 }); });   // thirst pays a little, by its level (Tom, 2026-12-04)
     /* CAMP: WHAT A TRIBE HAS BUILT (Tom, 2026-12-07: the points ladder, data.js BUILDS.pts). One of each kind standing inside the
        tribe's own camp counts, at its rung; more of a kind adds nothing. Flat points, not a rate: they are in the total for as
@@ -3459,7 +3462,7 @@
      the pillow, the shelter and the tarp are the rungs still to come. */
   const SLEEP = window.SURVIVOR_CATALOG.TUNE.sleep;   // the chair by day: "a chair should equal what a base mat does" (Tom, 2026-12-03), rain or shine
   const onOwnMat = p => !!(p.matAt && p.matAt.map === (p.map || 'world') && p.matAt.x === p.x && p.matAt.y === p.y);
-  const sleepRate = p => onOwnMat(p) ? SLEEP.mat : 0;
+  const sleepRate = p => onOwnMat(p) ? SLEEP.mat / GK() : 0;   // (points are paid by the game hour)
   const outOfGame = p => isBot(p) ? !!(p.cast.bot && p.cast.bot.off) : !!p.real && Date.now() - (lastAlive[p.who] || 0) > GRACE;   // a computer player is out of the game when it has logged off
   const asleep = p => !!(p.cast && outOfGame(p) && !onLeave(p) && !p.away && !tripOf(p) && sleepRate(p) > 0);
   /* IN A CHAIR BY DAY: the same, by day and in a chair of the camp's ("It pays on its own, not out of sleep's"). */
@@ -3469,7 +3472,7 @@
     const S = crew.season; if (!S || !S.begun || !SCH || !SCH.islandNight) return; const now = Date.now(); let any = false;
     people.forEach(p => { if (!p.cast || !(p.real || (isBot(p) && botsMode() !== 'off'))) return; if (isBot(p) && p.cast.bot && p.cast.bot.matAt) p.matAt = p.cast.bot.matAt; const z = p.cast.sleep || (p.cast.sleep = { v: 0, t: now }), d = p.cast.sit || (p.cast.sit = { v: 0, t: now });
       if (asleep(p)) { const h = SCH.islandNight(S, z.t, now); if (h > 0) { z.v += sleepRate(p) * h; any = true; } }
-      if (sitting(p)) { const h = (now - d.t) / 3600000 - SCH.islandNight(S, d.t, now); if (h > 0) { d.v += SLEEP.chair * h; any = true; } }
+      if (sitting(p)) { const h = (now - d.t) / 3600000 - SCH.islandNight(S, d.t, now); if (h > 0) { d.v += SLEEP.chair * h / GK(); any = true; } }
       z.t = now; d.t = now; });
     const sat = people.filter(p => p.chair && inChair(p)).map(p => ({ who: p.who, x: p.x, y: p.y })), was = JSON.stringify(crew.sitting || []);
     if (JSON.stringify(sat) !== was) { crew.sitting = sat; any = true; }   // who is in which chair: one to a chair (data.js, chairSit)
@@ -3595,6 +3598,9 @@
       const CK = S.clock || (S.clock = {}), hrs = k => CK[k] != null ? CK[k] : SCH.ISLAND[k];
       const dh = stepper(() => hrs('day'), v => { CK.day = v; quiet(); }, 1, 12); dh.id = 'clockday'; ck.appendChild(line('Day hours', dh));
       const nh = stepper(() => hrs('night'), v => { CK.night = v; quiet(); }, 1, 12); nh.id = 'clocknight'; ck.appendChild(line('Night hours', nh));
+      /* THE GAME DAY: how many real hours one of the season's days lasts (the slinky). Set before the season begins; the pages read it as they open. */
+      { const gd = make('input', 'camp'); gd.type = 'number'; gd.min = '1'; gd.max = '336'; gd.step = '1'; gd.id = 'gameday'; gd.value = CK.gameDay > 0 ? CK.gameDay : 24; gd.disabled = !!S.begun; gd.style.width = '5em';
+        gd.addEventListener('change', () => { const v = Math.max(1, Math.min(336, Math.round(+gd.value || 24))); if (v === 24) delete CK.gameDay; else CK.gameDay = v; save(); location.reload(); }); ck.appendChild(line('A game day, real hours', gd)); }
       if (S.begun) { const sg = segOf([['day', '☀ Day'], ['night', '☾ Night']], () => SCH.island(S, Date.now()).night ? 'night' : 'day', v => { SCH.islandTurn(S, v, Date.now()); save(); }); sg.id = 'clocknow'; ck.appendChild(line('Now', sg)); }
       el.appendChild(ck);
     }

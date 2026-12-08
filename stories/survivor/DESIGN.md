@@ -3841,4 +3841,12 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - "there's other ... design space for different variations": the bench is the first example, not the only one.
 - 15:51, by voice: "I need to know what the best order is that we need to start running things in right now." The order was checked again and changed in two places: the plant counts, the curves and the prices flip together in one step (so supply and costs never disagree between steps), and the merge is built before the things that only matter after it. The order is in `NEXT_BUILD.md`.
 - **BUILT 2026-12-08, step 2: the one regrowth rule is wired in.** `catalog.js` has the rule (`grow`) and each plant's waits as a list (`gaps`); the game and the host page both use it, in place of six copies of the same sum. The waits are today's (a frond or a pine leaf every 2 days, a cane every 2 hours), so the game plays the same. The curves themselves come in with the numbers, step 4.
+- **BUILT 2026-12-08, step 3: the game-day clock (the slinky).**
+  - A season has one number: how many real hours a game day lasts. Settings, Schedule box, "A game day, real hours": 24 to start with, set before the season begins. Fantasy Live's 26 days over 105 real days is 96; Prime time's is 34.
+  - Everything on the clock stretches with it: hunger, thirst, how long wood burns, what grows back, a coconut's wait, a rock's "today" and which rocks hide a grub. At 96 a full belly lasts 48 real hours.
+  - Points are paid by the game hour (the belly, thirst, the fire, sleep, the chair), so a season scores the same however long it runs.
+  - What is done at the screen does not stretch: cooking minutes, walking, the boats. The sky's day and night stay their own loop.
+  - Left at 24, nothing changes: every table is as it was.
+  - Tests: `tests/gameday_test.py` (at 96, the belly after 8 real hours is the belly after 2 in a real-day season, as full and with the same points).
+  - **Not in it yet:** game days of different lengths in one season (each coil its own length); the players' schedule showing real dates beside day numbers; a shortest length; the computer players' own waits (how long they rest, how often they explore) still count real hours; the words "1 AN HOUR" and the host's "+3/h" do not say whether an hour is a game hour.
 
