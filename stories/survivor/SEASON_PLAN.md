@@ -279,3 +279,131 @@ fill), **grab** (take each stick the moment it shows).
 - **To keep it going:** 8 trips a day at 6 sticks a trip, shared out, and nobody taking the second stick off a tree.
 - A tribe that upgrades and then cannot do that has a big fire lit part of the day, earning less than its small one did, and no way back.
 
+## 11. The season model (Tom, 14:46 to 15:00: "Yes, let's do that"; "I'm giving you my verbal yes")
+
+One model for both formats. What it rests on, all from the talk of 2026-12-08: a season is 26 game days; **everything counts game
+days** and the schedule pins them to real dates (the slinky); the host schedules **episodes** (a challenge and a Tribal), and the game
+days fall between them; one regrowth system for every plant, slowest from bare; tune for **perfect management**; costs sized last;
+fish traps in, no garden, on theme; one fire pays; after the merge one camp is in play and each tribe's things come with it.
+Every number is Claude's (C), in `tools/survivor_season.js` under MODEL. **Nothing in the game changed.**
+
+| | Fantasy Live | Prime time |
+|---|---|---|
+| Episodes | 15 | 21 |
+| Game days an episode | 1.7 | 1.2 |
+| Real days an episode | 7 | 1.75 |
+| Real days a game day | 4 | 1.4 |
+| Players at the merge (day 13) | 11 | 14 |
+
+### The plants (the look, then the pace)
+
+| Plant | A camp has | One holds | Waits from bare, game days | Day one | With perfect care, a game day |
+|---|---|---|---|---|---|
+| Bamboo stand | 20 | 3 | 3, 2, 1 | 60 | 20 |
+| Coconut palm (fronds) | 48 | 3 | 6, 4, 2 | 144 | 24 |
+| Screw pine | 20 | 3 | 6, 4, 2 | 60 | 10 |
+| Beach hibiscus, vau (bark for twine) | 12 | 2 | 4, 2 | 24 | 6 |
+
+Beach hibiscus (vau) is in the world already; its bark as the source of twine is from memory, to be checked in the plant sweep. It
+replaces twine from coconut husks so that twine counts game days like the other building plants.
+
+### The ladder, priced last
+
+**Tier 1: Make camp** (opens day 1, can be done by day 1 with perfect care)
+
+| Thing | Costs |
+|---|---|
+| Trail torch | 1 bamboo, 1 fronds |
+| Firewood rack | 4 bamboo |
+| Sleeping mat (for all 6) | 18 pine leaves |
+| Chair (for all 6) | 48 bamboo |
+
+**Tier 2: Furnish it** (opens day 4, can be done by day 5 with perfect care)
+
+| Thing | Costs |
+|---|---|
+| Table | 36 bamboo |
+| Torch stand | 18 bamboo |
+| Bench | 18 bamboo, 4 twine |
+| Drying rack | 12 bamboo, 4 twine |
+| Baskets, two | 24 fronds, 2 twine |
+| Woven pillow (for all 6) | 36 pine leaves |
+
+**Tier 3: The shelter** (opens day 8, can be done by day 11 with perfect care)
+
+| Thing | Costs |
+|---|---|
+| Shelter: frame | 60 bamboo, 24 twine |
+| Shelter: roof | 20 bamboo, 300 fronds, 16 twine |
+| Shelter: walls | 30 bamboo, 60 pine leaves, 16 twine |
+
+**Tier 4: After the merge** (opens day 13, at the merged camp)
+
+| Thing | Costs |
+|---|---|
+| Fish traps, two | 60 bamboo, 24 twine |
+| Stone ring: the big fire | 12 stones |
+| Raft | 60 bamboo, 20 twine |
+| Hammock | 30 pine leaves, 12 twine |
+| Chair, for each newcomer (7 in Fantasy Live, 10 in Prime time) | 56 bamboo in Fantasy Live |
+| Mat and pillow, for each newcomer (7 in Fantasy Live, 10 in Prime time) | 63 pine leaves in Fantasy Live |
+| Second table | 36 bamboo |
+
+What the ladder uses of what a perfectly managed camp can gather (priced to about 90%, the rest for trail torches and mistakes):
+
+| | Bamboo | Fronds | Pine leaves | Twine |
+|---|---|---|---|---|
+| Before the merge, a tribe camp (days 1 to 12) | 247 of 280 (88%) | 325 of 408 (80%) | 114 of 170 (67%) | 66 of 90 (73%) |
+| After, the one camp, Fantasy Live (days 13 to 26) | 212 of 260 (82%) | 0 of 312 (0%) | 93 of 130 (72%) | 56 of 78 (72%) |
+| After, the one camp, Prime time | 236 of 260 (91%) | 0 of 312 (0%) | 120 of 130 (92%) | 56 of 78 (72%) |
+
+- Before the merge the ladder is the same in both formats, as intended.
+- **Fronds have nothing to do after the merge.** A second roof, more baskets or a windbreak would use them; or the palms' fronds come back slower. Open.
+- Stones: a camp has 24 loose rocks; a fire pit takes 8 and the ring 12 more.
+
+### Food, by game day, managed perfectly
+
+Everyone eats twice a game day. Half a camp's palms bear coconuts (24), 2 each, the next after 18 game days: 3 a palm over a season, as today. Two traps after the merge, 4 fish a day each if emptied.
+
+**Fantasy Live**
+
+| Game day | Players left | In the camp | Meals needed | Grubs | Coconuts | Traps | Left for the spear | Covered without it |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 18 | 6 | 12 | 6 | 6 | 0 | 0 | 100% |
+| 4 | 16 | 5.3 | 10.7 | 6 | 4.7 | 0 | 0 | 100% |
+| 8 | 14 | 4.7 | 9.3 | 6 | 3.3 | 0 | 0 | 100% |
+| 12 | 12 | 4 | 8 | 6 | 2 | 0 | 0 | 100% |
+| 13 (merge) | 11 | 11 | 22 | 6 | 16 | 0 | 0 | 100% |
+| 14 | 11 | 11 | 22 | 6 | 1.3 | 8 | 6.7 | 70% |
+| 16 | 10 | 10 | 20 | 6 | 1.3 | 8 | 4.7 | 77% |
+| 19 | 8 | 8 | 16 | 6 | 1.3 | 8 | 0.7 | 96% |
+| 22 | 6 | 6 | 12 | 6 | 1.3 | 4.7 | 0 | 100% |
+| 26 | 4 | 4 | 8 | 6 | 1.3 | 0.7 | 0 | 100% |
+
+**Prime time**
+
+| Game day | Players left | In the camp | Meals needed | Grubs | Coconuts | Traps | Left for the spear | Covered without it |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 24 | 6 | 12 | 6 | 6 | 0 | 0 | 100% |
+| 4 | 22 | 5.5 | 11 | 6 | 5 | 0 | 0 | 100% |
+| 8 | 18 | 4.5 | 9 | 6 | 3 | 0 | 0 | 100% |
+| 12 | 15 | 3.8 | 7.5 | 6 | 1.5 | 0 | 0 | 100% |
+| 13 (merge) | 14 | 14 | 28 | 6 | 18.5 | 3.5 | 0 | 100% |
+| 14 | 14 | 14 | 28 | 6 | 1.3 | 8 | 12.7 | 55% |
+| 16 | 12 | 12 | 24 | 6 | 1.3 | 8 | 8.7 | 64% |
+| 19 | 10 | 10 | 20 | 6 | 1.3 | 8 | 4.7 | 77% |
+| 22 | 7 | 7 | 14 | 6 | 1.3 | 6.7 | 0 | 100% |
+| 26 | 4 | 4 | 8 | 6 | 1.3 | 0.7 | 0 | 100% |
+
+- **Before the merge a perfectly run tribe just feeds itself** from grubs and its coconuts, and ends with a few coconuts in hand. No spear needed; a tribe that wastes coconuts early needs one.
+- **The merge day eats the camp's coconuts in one day.** From day 14 the spear has to bring 7 meals a day in Fantasy Live and 13 in Prime time, with both traps working.
+- **It eases as people go:** by about day 19 to 22 the land and the traps cover everyone again.
+- So the hungry stretch is the week after the merge, and Prime time's is the harder (14 in the camp against 11).
+
+### Still Tom's to decide
+1. The plant counts (48 palms, 20 pines, 20 bamboo stands, 12 vau, 96 firewood trees) and their waits.
+2. The ladder's things, tiers and costs.
+3. The fish trap's numbers, and how many a camp may have.
+4. What becomes of what a tribe built when its camp goes out of play at the merge.
+5. What fronds are for after the merge.
+6. A shortest real length for a game day.
