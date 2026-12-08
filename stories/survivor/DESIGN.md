@@ -3713,4 +3713,7 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - So the leaning is the resting palm (a stripped palm stands bare, then comes back), with its rest as the lever, set so the palms are whole again by the merge. LOGGED, NOT BUILT. "Could be": a leaning, not yet a decision.
   - Claude's note (C): the merge falls on game day 13 in both formats (52 real days in Fantasy Live, 18 in Prime time), so the rest is best counted in game days or tied to the Merge event itself. It also answers the sweep's finding that the merge is the hungriest moment: the one camp left in play starts whole.
   - Open: a fixed rest, or everything comes back when the host fires Merge.
+- 13:43, typed, to "should all palms come back when the host fires Merge?": "The reset can be tuned so that the early palms will be reset by merge."
+  - So: not an event. A stripped palm rests for a set time, and that time is tuned so palms stripped early are back by the merge. LOGGED, NOT BUILT.
+  - Claude's number (C): a rest of 12 game days. Stripped on day 1, back on day 13, the merge. That is about 48 real days in Fantasy Live and 17 in Prime time. A palm stripped later is still bare at the merge: early greed is forgiven, late greed is not.
 
