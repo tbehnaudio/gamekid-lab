@@ -16,6 +16,7 @@
 (function () {
   'use strict';
   const G = window.G;
+  const CAT = window.SURVIVOR_CATALOG;                           // THE CATALOGUE (catalog.js): every thing and every number of the economy is defined there, once; the tables below are its views
   const C = G.C;
   const say = (t, o) => G.say(t, o);
   const F = () => G.S.flags;
@@ -278,7 +279,7 @@
      backpack or the hands. What is left of the old idea is that A SHARED TOOL NEVER LEAVES THE GAME WITH A PLAYER: when its holder is
      out of the game, or gone from it for more than 30 seconds, it goes home to the tribe's landing (the host's page does that:
      crew.js, THE TOOLS GO HOME; this game tells it what it carries, and drops what it is told went home). */
-  const SMART_WORD = { machete: 'MACHETE', pot: 'POT', flint: 'FLINT', fishgear: 'FISHING SPEAR' };
+  const SMART_WORD = CAT.VIEWS.SMART_WORD();
   const offset = (p, dx, dy) => ({ rect: (x, y, w, h, c) => p.rect(x + dx, y + dy, w, h, c), px: (x, y, c) => p.px(x + dx, y + dy, c), disc: (x, y, r, c) => p.disc(x + dx, y + dy, r, c) });
   function thingTile(c) {
     if (c.kind === 'firepit') { const l = lvlAt(c, Date.now()); return 'firepit' + (l ? '_lit' + l : c.wood ? '_w' : '') + (potOn(c) ? '_pot' : ''); }   // cold, laid with wood, or burning; with or without the pot
@@ -308,7 +309,7 @@
     Object.keys(h).forEach(t => { let n = h[t]; if (f.hand === t && n > 0) { f.hand = null; n--; } f[t] = Math.max(0, (f[t] || 0) - n); });
     delete crew.homed[meName()]; crewSave(); lastSent = ''; if (G.autosave) G.autosave(); }
   G.survivorHas = hasTool;
-  const BLADE = { sword: 1, machete: 1 };
+  const BLADE = CAT.VIEWS.BLADE();
   const cut = () => hasTool('machete') || hasTool('sword') || !!BLADE[F().hand];   // the host's sword cuts like a machete (Tom, 2026-12-03: "a sword for me, of course, instead of a machete")
   /* CONTAINERS (Tom, 2026-12-04: "Like the shulker boxes in Minecraft"; "a backpack is another container, basically").
      A container is a thing the crew places (or the season's start does) that HOLDS things in slots. Like things stack in a
@@ -322,12 +323,12 @@
      c.slots is [[item, n], ...]. A container never goes inside a container, and so not into a backpack.
      NEEDS A CONTAINER (Tom: loose rice on the ground "disappears ... it needs a container"): a switch on the item, not a rice
      rule. Such a thing can sit in a container, a backpack or the pot. Set down on the ground, it is gone. */
-  const BOXES = { sack: { name: 'SACK', cap: [1, 18], one: true, food: true }, crate: { name: 'CRATE', cap: [4, 1] }, basket_s: { name: 'SMALL BASKET', cap: [3, 2], food: true }, basket_l: { name: 'BIG BASKET', cap: [3, 3], food: true } };
+  const BOXES = CAT.BOXES;
   /* FOOD ONLY (Tom, 2026-12-06, by voice: "I want sacks to be food only"; of baskets, 2026-12-03: "a basket will be for food storage"). A sack
      emptied of its rice would have held 18 bamboo, 18 firewood or 18 fishing spears. Now a sack and a basket take food, raw, open or
      cooked, and nothing else; gear goes in a crate or on a table. What is already in one stays until it is taken out. */
   const isFood = id => !!FOOD[String(id).replace(/_[co]$/, '')];
-  const NEEDS_BOX = { rice: 1, rice_c: 1 };
+  const NEEDS_BOX = CAT.VIEWS.NEEDS_BOX();
   G.SURVIVOR_BOXES = BOXES; G.SURVIVOR_NEEDS_BOX = NEEDS_BOX;
   const boxKind = id => { const k = String(id || '').replace(/_e$/, ''); return BOXES[k] ? k : null; };
   /* A SMALL CRATE (Tom, 2026-12-06, by voice: "four slots with one thing in each ... even if it were to be a coconut, it would only be
@@ -366,7 +367,7 @@
      and only one item per slot. And the canteen and the map are items just like any other."). This replaces the limits of six
      firewood, six bamboo and six of a food. The hands are a tenth spot of their own. What the host gives always goes in: with
      no slot free it makes one more, which is gone again when the backpack is back to nine. */
-  const PACK = { slots: 9 };
+  const PACK = CAT.TUNE.pack;
   const packRoom = () => Math.max(0, PACK.slots - packSlots().length);
   /* WHAT YOU EARN NEEDS A FREE SQUARE OR A FREE HAND (Tom, 2026-12-07, of food from the pot and a fish on the spear going in past
      nine: "that breaks the rule about the tenth square being only for a gift from the host"). With both full: "Nothing happens."
@@ -375,7 +376,7 @@
      comes to the computer players"). Food found, wood put on the fire, what goes into a build, water drawn. It rides to the host's page
      with where they are. Nobody is shown it. */
   const deed = (k, n) => { const f = F(), d = f.deeds || (f.deeds = {}); d[k] = (d[k] || 0) + (n || 1); };
-  const FOUND = { coconut: 1, grub: 1, fish: 1 };
+  const FOUND = CAT.VIEWS.FOUND();
   const gain = id => { const f = F(); let ok = false; if (!f.packAt && packRoom() > 0) { f[id] = (f[id] || 0) + 1; ok = true; } else if (!f.hand && holdable(id)) { f.hand = id; ok = true; } if (ok && FOUND[id]) deed('food'); return ok; };
   G.survivorGain = id => gain(id);                             // (tests)
   /* A PLAYER CAN CARRY A CONTAINER (Tom, 2026-12-04, the shulker box: "the contents stay inside when the container is picked
@@ -412,7 +413,7 @@
      good for now": 1 for the trail torch, the rack and the chair; 2 for the bench, the torch stand and the table; 3 for the raft
      and the shelter. Points follow cost as a guide, not a formula ("These numbers can be tweaked to tune for flavor"). The host's
      page counts them (crew.js, THE SCORE): one of each kind standing in a tribe's camp. */
-  const BUILDS = { ttorch: { name: 'TRAIL TORCH', needs: { bamboo: 1, frond: 1 }, lays: 'ttorch', pts: 1 }, woodrack: { name: 'FIREWOOD RACK', needs: { bamboo: 2 }, holds: 16, pts: 1 }, table: { name: 'TABLE', needs: { bamboo: 24 }, spots: 12, pts: 2 }, torchstand: { name: 'TORCH STAND', needs: { bamboo: 12 }, holds: 6, pts: 2 }, chair: { name: 'CHAIR', needs: { bamboo: 6 }, pts: 1 } };   // the chair: "one full load for one person" (Tom, 2026-12-03); 1 point (the ladder, 2026-12-07)   // the torch stand: 12 bamboo, 6 tribal torches (Tom, 2026-12-07: "I think 12 sounds good to me. And it's a nice increment of six"; "Only tribal torches")   // the table: "Two benches worth" (Tom, 2026-12-06): a bench is 12 bamboo, so 24
+  const BUILDS = CAT.BUILDS;   // the chair: "one full load for one person" (Tom, 2026-12-03); 1 point (the ladder, 2026-12-07)   // the torch stand: 12 bamboo, 6 tribal torches (Tom, 2026-12-07: "I think 12 sounds good to me. And it's a nice increment of six"; "Only tribal torches")   // the table: "Two benches worth" (Tom, 2026-12-06): a bench is 12 bamboo, so 24
   G.SURVIVOR_BUILDS = BUILDS;
   /* PLACING A THING: THE MARKER (Tom, 2026-12-05: "we need some kind of system for placing"; "Using the d pad to move a hollow
      outline faded? A to place? Backpack to go back? Or like B to let it go?"; "The hollow outline on the ground should be like
@@ -448,7 +449,7 @@
   /* WOVEN, NOT BUILT (Tom, 2026-12-03: "Nobody starts with a mat: you craft it, 3 green fronds"; 2026-12-07, asked where: "In BUILD").
      On the BUILD list with the things that are built, but made at once from what you carry and kept: the mat rolls onto the top of
      the backpack. One mat a player: it is on the list only while you have none. */
-  const CRAFTS = { mat: { name: 'SLEEPING MAT', needs: { leaf: 3 } } };   // screw pine leaves since 2026-12-08 (it was 3 fronds): see LEAF
+  const CRAFTS = CAT.CRAFTS;   // screw pine leaves since 2026-12-08 (it was 3 fronds): see LEAF
   G.SURVIVOR_CRAFTS = CRAFTS;
   const hasMat = () => (F().mat || 0) > 0 || !!F().matAt;
   G.survivorHasMat = hasMat;
@@ -825,15 +826,11 @@
   const keep = (f, g, item) => { f.finds = (f.finds || []).concat([{ item, name: g.name, text: g.text || '' }]); };
   const parchment = g => G.panel(g.name, g.text || 'Nothing more is written on it.');
   const GIVEN = id => (id === 'torch' || id === 'ttorch') ? 'FOR YOUR HANDS: ' : 'IN YOUR BACKPACK: ';   // what the host hands over: a torch is carried by hand, and comes to hand when they are free
-  const WORD = { canteen: 'CANTEEN', canteen_f: 'FULL CANTEEN', map: 'MAP', coconut: 'COCONUT', bamboo: 'BAMBOO', wood: 'FIREWOOD', grub: 'GRUB', grub_c: 'COOKED GRUB', idol: 'IDOL', advantage: 'ADVANTAGE', note: 'NOTE',
-    fish: 'FISH', snail: 'SNAIL', cassava: 'CASSAVA', chicken: 'CHICKEN', egg: 'EGG', blanket: 'BLANKET', pillow: 'PILLOW', tarp: 'TARP',
-    machete: 'MACHETE', sword: 'SWORD', pot: 'POT', flint: 'FLINT', fishgear: 'FISHING SPEAR',
-    fish_c: 'COOKED FISH', snail_c: 'COOKED SNAIL', cassava_c: 'COOKED CASSAVA', egg_c: 'COOKED EGG', chicken_c: 'COOKED CHICKEN', coconut_o: 'OPEN COCONUT',
-    torch: 'TORCH', torch_l: 'LIT TORCH', ttorch: 'TRAIL TORCH', ttorch_l: 'LIT TRAIL TORCH', rice: 'RICE', rice_c: 'COOKED RICE', frond: 'FROND', leaf: 'PINE LEAF', flintrock: 'FLINT ROCK', flintrock_g: 'FLINT ROCK' };
+  const WORD = CAT.VIEWS.WORD();                                 // the game's word for every thing (catalog.js, THINGS: word)
+  G.SURVIVOR_TABLES = () => ({ WORD, PILE, SMART_WORD, BLADE, BOXES, NEEDS_BOX, FOUND, BUILDS, CRAFTS, FOOD, BELLY, THIRST, FIRE, PALM, BAMBOO, FROND, LEAF, GRUB, NOT_HELD, TRAIL, HANDS_ONLY, OWNED, PACK, SPAWN: G.SURVIVOR_SPAWN });   // every table the catalogue holds, as the game uses it (the catalogue's check compares them)
   G.SURVIVOR_WORD = WORD;                                        // the game's own word for every thing (the host's map names what lies on the ground by it)
   /* the host's catalogue (Tom, 2026-12-02): what the backpack calls a pile of each. They are carried and counted; what they DO (eating, tools) is not built. */
-  const PILE = [['canteen', 'Canteen, empty'], ['canteen_f', 'Canteen, full'], ['rice', 'Rice'], ['rice_c', 'Cooked rice'], ['coconut', 'Coconuts'], ['coconut_o', 'Open coconuts'], ['fish_c', 'Cooked fish'], ['grub_c', 'Cooked grubs'], ['snail_c', 'Cooked snails'], ['cassava_c', 'Cooked cassava'], ['egg_c', 'Cooked eggs'], ['chicken_c', 'Cooked chicken'], ['fish', 'Fish'], ['grub', 'Grubs'], ['snail', 'Snails'], ['cassava', 'Cassava'], ['chicken', 'Chicken'], ['egg', 'Eggs'], ['torch', 'Torches'], ['blanket', 'Blankets'], ['pillow', 'Pillows'], ['tarp', 'Tarps'],
-    ['machete', 'Machete'], ['sword', 'Sword'], ['pot', 'Pot'], ['flint', 'Flint'], ['flintrock_g', 'Flint rock'], ['flintrock', 'Flint rock'], ['fishgear', 'Fishing spear'], ['bamboo', 'Bamboo'], ['frond', 'Fronds'], ['leaf', 'Pine leaves'], ['wood', 'Firewood']];
+  const PILE = CAT.VIEWS.PILE();                                 // (catalog.js, THINGS: pile and pileAt)
   function collect(x, y, walked) {
     const f = F(), l = lyingAt(G.mapId, x, y);
     if (!l || !WORD[l.item]) return null;                        // the backpack, the mat and the crew's plants are not picked up this way
@@ -1108,17 +1105,8 @@
   /* Worked out against Tom's target (two meals a day for an ordinary player, four or five to stay in the upper half): from
      full, about 2 hours on FULL, 2.5 on HALF HIGH, 3 on LOW, 4 on HALF LOW. One good meal is worth about 13 points; two a
      day earns about 25; five a day about 40. */
-  const BELLY = { hours: 12, steep: 2.5 };                       // hours from full to empty; how many times faster it drains when full than when nearly empty
-  const FOOD = {
-    coconut: { raw: 1, open: true },                             // has to be opened first: at once with the machete, or bashed on a rock
-    fish:    { raw: 1, cooked: 2, cook: 3 },
-    snail:   { raw: 1, cooked: 2, cook: 3 },
-    grub:    { raw: 1, cooked: 2, cook: 3 },                     // the small catch on land: one meal, the same as a small fish
-    cassava: { raw: 0, cooked: 1.5, cook: 6 },
-    rice:    { raw: 0, cooked: 1.5, cook: 5 },                  // a plain food, cooked in the pot. Less than a fish (Tom, 2026-12-06: "Rice is worth 1.5 and cooks in five minutes"; it was 2 and 3, "one portion equals a fish", 2026-12-04)
-    egg:     { raw: 1.5, cooked: 2.5, cook: 2 },
-    chicken: { raw: 0, cooked: 3, cook: 5 }
-  };
+  const BELLY = CAT.TUNE.belly;   // hours from full to empty; how many times faster it drains when full than when nearly empty
+  const FOOD = CAT.VIEWS.FOOD();                                 // each food's worth, raw and cooked, and its minutes in the pot (catalog.js, THINGS: food)
   const STEP_NAME = { 0: 'EMPTY', 0.5: 'HALF LOW', 1: 'LOW', 1.5: 'HALF HIGH', 2: 'FULL', 2.5: 'HALF GREEN', 3: 'GREEN' };
   G.SURVIVOR_BELLY = BELLY; G.SURVIVOR_FOOD = FOOD;
   /* inside, the belly is one number: 1 is the full standard bar, 1.5 is full with all the green on top. A step is half of
@@ -1182,7 +1170,7 @@
      THE NUMBERS ARE CLAUDE'S, small so that food stays the main thing (Tom): a full thirst lasts THIRST.hours, and pays
      THIRST.pts an hour at low, medium, high. Three drinks a day earns about 3.6 points; never letting it drop about 7. Food
      earns about 25 on two meals. Not drinking never punishes anyone: an empty thirst only earns nothing. */
-  const THIRST = { hours: 6, pts: [0, 0.1, 0.2, 0.3] }, THIRST_NAME = ['EMPTY', 'LOW', 'MEDIUM', 'HIGH'];
+  const THIRST = CAT.TUNE.thirst, THIRST_NAME = ['EMPTY', 'LOW', 'MEDIUM', 'HIGH'];
   G.SURVIVOR_THIRST = THIRST;
   const lvlOfThirst = v => Math.max(0, Math.min(3, Math.ceil(v * 3 - 1e-9)));
   function thirst(now) {                                         // bring the thirst up to date; returns { v, t, fed: the score so far }
@@ -1287,7 +1275,7 @@
      - Anyone at the fire can take the cooked food out. It never spoils.
      pts: points an hour at each level. cook: how fast it cooks at each level. near: how many steps away still counts as
      "at the fire". */
-  const FIRE = { hours: 8, stick: 1, pot: 3, carry: 6, perTree: 2, regrow: 8, near: 3, pts: [0, 1, 2, 3], cook: [0, 1, 1.5, 2] };
+  const FIRE = CAT.TUNE.fire;
   G.SURVIVOR_FIRE = FIRE;
   const ON_FIRE = 'THE FIRE', HOUR = 3600000;
   const potOn = c => !!c.pot;                                    // is the pot on this fire?
@@ -1434,7 +1422,7 @@
   };
 
   /* the palms' numbers, to be turned: coconuts at first, how many more grow back, and after how many minutes */
-  const PALM = { first: 2, more: 1, regrow: 60 };
+  const PALM = CAT.VIEWS.PALM();
   G.SURVIVOR_PALM = PALM;
   const palms = () => crew.palms || (crew.palms = {});
   let palmDo = { k: null, what: null };
@@ -1445,7 +1433,7 @@
      making stuff"; "I just want to make sure that fronds and bamboo are balanced"; to "5 stands of 6 near each camp, one stalk back
      every 2 hours": "Yeah, let's do that."). A stand holds 6 canes, one backpack load. Kept with the crew's list like the palms,
      so a tribe shares its stands: [canes cut, when the next one started growing]. The five-a-camp is in world.js (SPAWN: 20 to 50 from the beach). */
-  const BAMBOO = { each: 6, regrow: 2 };                          // canes in a whole stand; hours for one to grow back
+  const BAMBOO = CAT.VIEWS.BAMBOO();   // canes in a whole stand; hours for one to grow back
   G.SURVIVOR_BAMBOO = BAMBOO;
   const stands = () => crew.bamboo || (crew.bamboo = {});
   function standNow(k, now) {
@@ -1462,7 +1450,7 @@
      doesn't die": a palm out of coconuts lives on and keeps its fronds (it was "dead for good" after its third). Coconuts do not
      grow back past the three ("Yes. Keep it that way"). Fronds are cut with the machete (3 December).
      A palm in the crew's list: [coconuts taken, when, fronds cut, when the next one started growing, 1 if it is dead]. */
-  const FROND = { each: 3, regrow: 48 };                          // fronds on a whole palm; hours for one to grow back (Tom, 2026-12-07: "For now, yes. One palm every two days"; it was one a day)
+  const FROND = CAT.VIEWS.FROND();   // fronds on a whole palm; hours for one to grow back (Tom, 2026-12-07: "For now, yes. One palm every two days"; it was one a day)
   G.SURVIVOR_FROND = FROND;
   function palmNow(k, now) {                                     // the palm as it stands now, its fronds grown back as far as they have
     const q = (palms()[k] || [0, 0]).slice(); q[2] = q[2] || 0; q[3] = q[3] || 0; q[4] = q[4] || 0;
@@ -1474,7 +1462,7 @@
      pines"; the mat and the woven pillow are made of them; baskets, the trail torch and the shelter's roof stay fronds). A camp
      has 12 screw pines (world.js, SPAWN.pines). Three leaves a pine, one back every 2 days, as a palm's fronds; a pine cut bare
      does not die. THE NUMBERS ARE CLAUDE'S. A pine in the crew's list: [leaves cut, when the next one started growing]. */
-  const LEAF = { each: 3, regrow: 48 };
+  const LEAF = CAT.VIEWS.LEAF();
   G.SURVIVOR_LEAF = LEAF;
   const pines = () => crew.pines || (crew.pines = {});
   function pineNow(k, now) { const q = (pines()[k] || [0, 0]).slice(); q[0] = q[0] || 0; q[1] = q[1] || 0;
@@ -1586,7 +1574,7 @@
      supply, the same in every camp: GRUB.live rocks in a camp can be turned over, and each day GRUB.grubs of them hide a
      grub. A turned rock gives nothing more until the next day. Which rocks are live is fixed (the ones nearest the middle of
      the camp), and which hide a grub today is the same for every player. A rock outside a camp is only a rock. */
-  const GRUB = { live: 24, grubs: 6 };
+  const GRUB = CAT.VIEWS.GRUB();
   G.SURVIVOR_GRUB = GRUB;
   let rockDo = { k: null, what: null };
   const rocks = () => crew.rocks || (crew.rocks = {});
@@ -1879,7 +1867,7 @@
            thing flew to your hands: Tom dropped that for the Zelda way. grabNear, below, is no longer called.)
      Your backpack's view (MENU) can TAKE OUT a thing into your hands. The first time you hold each kind of thing, one line
      tells you what it is for. Things set down stay where you put them, for you (on the shared server: later). */
-  const NOT_HELD = ['idol', 'note', 'advantage'];   // these go straight into the pack, kept secret (till 2026-12-07 the canteen was here too: it is a thing like any other now)
+  const NOT_HELD = CAT.VIEWS.NOT_HELD();   // these go straight into the pack, kept secret (till 2026-12-07 the canteen was here too: it is a thing like any other now)
   /* THE TRAIL TORCH (Tom, 2026-12-06 and 12-07, by voice). One bamboo and one frond, from the Build list. Built, it stands where it
      was built, unlit ("Starts unlit. You'd have to light it from another lit torch or light it from a campfire that's already
      lit"; "you would not be able to light a torch with a flint rock or a flint"). "You can plant a torch and then you can grab it
@@ -1888,13 +1876,13 @@
      Lit, planted or in your own hand, it lights the map a screen wide ("holding a torch while lit keeps the map lit around you").
      HOW: it is a thing like any other you hold: A in front of one picks it up, {A2} plants it in front of you. Holding one, A at a
      burning fire lights it, and A at another torch passes the flame whichever way it can go. */
-  const TRAIL = { ttorch: 1, ttorch_l: 1 };
+  const TRAIL = CAT.VIEWS.TRAIL();
   /* TORCHES THAT WAIT FOR FREE HANDS, AND THE TRIBAL TORCH GOING OUT AT CAMP (Tom, 2026-12-07). A torch the host gives, or one handed
      back at Tribal while the hands were full, cannot go in the backpack any more: it comes to hand the moment the hands are free.
      And: "It goes home with them after every tribal", and, a minute later, "tribal torch goes out as soon as they exit the set." So it
      burns only on the Tribal set (the set's own ground and a few tiles round it): lit at Tribal's fire, out as you leave. */
   const onSet = (x, y) => { for (let dy = -3; dy <= 3; dy += 3) for (let dx = -3; dx <= 3; dx += 3) if (G.tribalTileAt(x + dx, y + dy)) return true; return false; };
-  const HANDS_ONLY = ['torch_l', 'torch', 'ttorch_l', 'ttorch'];
+  const HANDS_ONLY = CAT.VIEWS.HANDS_ONLY();
   G.overlays.unshift(function torchTick() {
     if (G.tick % 20 || G.state.scene !== 'world' || !G.S || G.busy) return; const f = F();
     if (!f.hand) { const id = HANDS_ONLY.find(k => f[k] > 0); if (id) { f[id]--; f.hand = id; lastSent = ''; G.autosave(); } }
@@ -1956,7 +1944,7 @@
      picks up a second. true: this one is not yours to take (and it said so). */
   /* THE CANTEEN AND THE MAP ARE THEIR OWNER'S (Tom, 2026-12-07: "they can be dropped and picked up by the player. But they're smart
      items that can't be picked up or moved by another player"). true: not yours to take (and it said so). */
-  const OWNED = { canteen: 'CANTEEN', canteen_f: 'CANTEEN', map: 'MAP' };
+  const OWNED = CAT.VIEWS.OWNED();
   function notYours(here, item) {
     if (!OWNED[item]) return false; const g = ground().find(o => same(o, here));
     if (g && g.by && g.by !== 'HOST' && g.by !== 'ISLAND' && g.by !== meName()) { G.toast('THAT IS ' + String(g.by).toUpperCase() + '\'S ' + OWNED[item] + '.'); return true; }

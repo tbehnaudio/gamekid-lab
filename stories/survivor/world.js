@@ -205,7 +205,7 @@
      pines"; "the camps need to start equal"). So they are counted like the palms: 12 a camp, 5 to 35 from its beach (Claude's
      numbers: 12 pines of 3 leaves is 36 leaves, and six mats and six woven pillows are 30). The rest of a camp's screw pines, and
      the palms past its 24, stand as casuarinas (nokonoko, the tree of these beaches), which give nothing and look like neither. */
-  const SPAWN = { max: 60, palms: { n: 24, band: [0, 25] }, rocks: { n: 24, band: [10, 40] }, bamboo: { n: 5, band: [20, 50], apart: 8 }, pines: { n: 12, band: [5, 35] } };
+  const SPAWN = window.SURVIVOR_CATALOG.VIEWS.SPAWN();            // the counts and bands themselves are in catalog.js (RESOURCES: camp)
   G.SURVIVOR_SPAWN = SPAWN;
   const campZones = name => ((SET && SET.bounds) || []).filter(q => (q.kind === 'camp' && q.name === name) || q.of === name);
   /* walking a whole camp takes a moment (more than half a second on a laptop), so what it works out is kept on the device and
