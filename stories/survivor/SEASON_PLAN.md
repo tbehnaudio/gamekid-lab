@@ -157,3 +157,25 @@ With them the land gives about 11 meals a day at the merged camp in place of 6. 
 5. Which new things are in: stone ring, drying rack, fish trap, garden, food trees.
 6. Fantasy Live and the spear: without one, a tribe is short of food from week 2.
 7. Tribes of 8 or 12 for Prime time in 2 or 3 tribes.
+
+## 7. Stocked once, nothing grows back (Tom, 13:36)
+
+"We could also try to calculate how it would be if each camp was just dumped with each resource it needed over a season with out
+growing back. Just as a start point for visual". How many of each plant would stand at a camp on day one, at what one plant gives
+today (3 coconuts and 3 fronds a palm, 2 sticks a tree, 6 canes a stand, 3 leaves a pine). Two meals a day each; the building is
+the ladder of section 4.
+
+| Plant | Today | Fantasy Live, a camp to the merge | Fantasy Live, the merge camp after | Prime time, a camp to the merge | Prime time, the merge camp after |
+|---|---|---|---|---|---|
+| Coconut palms, all food from the land | 24 | 164 | 280 | 57 | 116 |
+| Coconut palms, half the food fished | 24 | 82 | 140 | 29 | 58 |
+| Firewood trees (fire lit all day) | 40 or more | 588 | 672 | 210 | 231 |
+| Bamboo stands (the whole ladder) | 5 | 37 | none more | 37 | none more |
+| Screw pines | 12 | 20 | none more | 20 | none more |
+
+- A Fantasy Live camp eats 490 meals before the merge; the merged camp 840 after. Prime time: 171 and 347.
+- **Wood is the big one.** A fire lit all day burns 24 sticks, so a season is hundreds of trees. The camps already have 226 to 1,064 trees within 60 tiles, so the land can carry Prime time as it stands.
+- **Palms: 57 to 164 a camp in place of 24.** That is the fuller island Tom wanted to see. Half the food fished halves it.
+- **Bamboo: 37 stands in place of 5.** Screw pines: 20 in place of 12.
+- The merge camp needs its own stock on top (it is one camp for everyone). If any camp can become the merge camp, either every camp carries both columns, or the merge is a fresh camp.
+- Room (C, from the sweep): every camp has 660 or more free tiles within 25 of its beach and far more within 60.
