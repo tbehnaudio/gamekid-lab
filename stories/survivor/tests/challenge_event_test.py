@@ -18,7 +18,7 @@ with sync_playwright() as p:
     if ev("() => document.body.classList.contains('shut')"): pg.click("#tools [data-tool=run]"); pg.wait_for_timeout(500)
     pg.click("#tab-live [data-ev=challenge]"); pg.wait_for_timeout(400)
     st = ev("() => [...document.querySelectorAll('#tab-live [data-stage]')].map(b => [b.getAttribute('data-stage'), b.disabled])")
-    ok("two steps: Set up (open with nobody there) and Who won (locked)", st == [["setup", False], ["result", True]], st)
+    ok("three steps: Set up (open with nobody there), Who won and Send home (locked) (Send home added 2026-12-07)", st == [["setup", False], ["result", True], ["home", True]], st)
     click = lambda sel: (ev("(s) => document.querySelector(s).click()", sel), pg.wait_for_timeout(250))
     click("#evgame"); n = ev("() => document.querySelectorAll('#evgames [data-game]').length"); ok("Game: Pick opens the games as chips (%d)" % n, n >= 10, n)
     ev("() => [...document.querySelectorAll('#evgamekinds button')].find(b => b.textContent === 'Race').click()"); pg.wait_for_timeout(250); g = ev("() => [...document.querySelectorAll('#evgames [data-game]')].map(b => b.textContent)")
@@ -39,7 +39,7 @@ with sync_playwright() as p:
     # advantages follow the season's rules
     ev("() => { CREWVIEW.crew.season.rules.idols = false; }"); click("#evaddprize"); ids = ev("() => [...document.querySelectorAll('#evprizegrid [data-addprize]')].map(b => b.getAttribute('data-addprize'))"); ok("a season without idols does not offer one as a prize", "idol" not in ids and "advantage" in ids, ids); ev("() => { CREWVIEW.crew.season.rules.idols = true; }"); click("#evaddprize")
     click("#evready"); st = ev("() => [...document.querySelectorAll('#tab-live [data-stage]')].map(b => [b.getAttribute('data-stage'), b.disabled, b.classList.contains('done')])")
-    ok("Ready: Set up is ticked; Who won waits until they are at a challenge", st == [["setup", False, True], ["result", True, False]], st)
+    ok("Ready: Set up is ticked; Who won waits until they are at a challenge", st == [["setup", False, True], ["result", True, False], ["home", True, False]], st)
     # send them
     ev("() => CREWVIEW.openMove()"); pg.wait_for_timeout(400); pg.click("#tab-cast [data-quick='0']"); pg.wait_for_timeout(200)
     ev("() => [...document.querySelectorAll('#tab-cast .seg button')].find(b => /Snap/.test(b.textContent)).click()"); pg.click("#gather"); pg.wait_for_timeout(2500)
@@ -47,7 +47,7 @@ with sync_playwright() as p:
     if ev("() => document.body.classList.contains('shut')"): pg.click("#tools [data-tool=run]"); pg.wait_for_timeout(500)
     ok("at the challenge: Who won is open, and the choices were kept", ev("() => !document.querySelector('#tab-live [data-stage=result]').disabled && !!document.querySelector('#evwon')") and "Course and puzzle" in pg.inner_text("#tab-live"), pg.inner_text("#tab-live")[-200:])
     g0 = ev("() => (CREWVIEW.crew.ground || []).length"); click("#evwon [data-won='0']"); ok("tap the winner: it says what they won, and offers the prizes", "reward and immunity" in pg.inner_text("#wonstat") and ev("() => document.querySelector('#evgive').textContent") == "Give the prizes", pg.inner_text("#wonstat")); pg.screenshot(path=SH+"3_won.png")
-    click("#evgive"); pg.wait_for_timeout(400)
+    click("#evgive"); pg.wait_for_timeout(400)   # (it moves on to Send home by itself, where the line stays in view)
     put = ev("""() => { const S = CREWVIEW.crew.season, g = document.querySelector('#game').contentWindow.G, win = CREWVIEW.people.filter(p => p.cast && p.cast.tribe === 0), cx = win.reduce((a, p) => a + p.x, 0) / win.length, cy = win.reduce((a, p) => a + p.y, 0) / win.length, camp = g.islandBeach(S.tribes[0].camp);
        return (CREWVIEW.crew.ground || []).filter(q => ['machete', 'idol', 'coconut'].includes(q.item)).map(q => [q.item, Math.round(Math.max(Math.abs(q.x - cx), Math.abs(q.y - cy))), Math.round(Math.max(Math.abs(q.x - camp.x), Math.abs(q.y - camp.y)))]); }""")
     d = {q[0]: q for q in put}

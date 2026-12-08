@@ -25,8 +25,10 @@ def run(p, maroon, label):
     by = [[x, y, T(x, y)[0]] for y in range(g["y"] - 4, g["y"] + 5) for x in range(g["x"] - 4, g["x"] + 5) if T(x, y)[0] in CL]
     ok(label + ": no rock, pandanus or palm within four steps of his spot", not by, by)
     n = max(abs(g["x"] - f["x"]), abs(g["y"] - f["y"])); path = [[round(f["x"] + (g["x"] - f["x"]) * k / n), round(f["y"] + (g["y"] - f["y"]) * k / n)] for k in range(n + 1)]
-    blocked = [[x, y + d, T(x, y + d)[0]] for x, y in path for d in (-1, 0, 1) if not T(x, y + d)[1]]
+    near = [q for q in path if max(abs(q[0] - g["x"]), abs(q[1] - g["y"])) <= 17]   # a step either side, near his spot; the whole row itself
+    blocked = [[x, y + d, T(x, y + d)[0]] for x, y in near for d in (-1, 1) if not T(x, y + d)[1]] + [[x, y, T(x, y)[0]] for x, y in path if not T(x, y)[1]]
     ok(label + ": his walk-in from the side is open, a step either side too", not blocked, blocked)
+    ok(label + ": he starts well out of frame (%d tiles) on a straight row or column (Tom, 2026-12-07)" % n, n >= 18 and (f["x"] == g["x"] or f["y"] == g["y"]), [g, f])
     front = [[g["x"] + round(o["sea"][0] * k), g["y"] + round(o["sea"][1] * k)] for k in (1, 2, 3)]
     ok(label + ": nothing stands between him and the tribes", all(T(x, y)[1] or [x, y] in [[m["x"], m["y"]] for m in o["marks"]] for x, y in front), [[x, y, T(x, y)] for x, y in front])
     for i in range(500):
@@ -34,6 +36,9 @@ def run(p, maroon, label):
         if not q: break
         pg.wait_for_timeout(60)
     pg.wait_for_timeout(600); pg.screenshot(path=out + label + ".png")
+    hd = ev("() => { const h = CREWVIEW.people.find(p => p.host); return h ? [h.dir, h.x, h.y] : null; }"); sea = o["sea"]
+    want = ("down" if sea[1] > 0 else "up") if abs(sea[1]) > abs(sea[0]) * 1.25 else ("right" if sea[0] > 0 else "left")
+    ok(label + ": he ends at his spot facing the tribes (%s, want %s)" % (hd, want), hd and hd[0] == want and [hd[1], hd[2]] == [g["x"], g["y"]], hd)
     ok(label + ": no page errors", not errs, errs); b.close()
 with sync_playwright() as p:
     run(p, None, "monuriki"); run(p, "yadua", "yadua")

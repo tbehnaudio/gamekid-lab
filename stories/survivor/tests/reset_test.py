@@ -45,9 +45,9 @@ with sync_playwright() as p:
     frame().evaluate("() => { G.S.flags.coconut = 4; G.S.flags.hand = 'fish'; }")
     pg.click("#tools [data-tool=gear]"); pg.wait_for_timeout(500)
     ev("() => document.querySelector('#resetall').click()"); pg.wait_for_timeout(200)
-    ok("Clear board asks for the host's password", ev("() => !!document.querySelector('#hostpw')"))
+    ok("Clear board turns to OK? (no password: 2026-12-07)", ev("() => document.querySelector('#resetall').textContent") == "OK?" and not ev("() => !!document.querySelector('#hostpw')"))
     pg.screenshot(path="/home/claude/shots/reset_2_confirm.png")
-    pg.fill("#hostpw", "host"); ev("() => document.querySelector('#resetall').click()"); pg.wait_for_timeout(2500)
+    ev("() => document.querySelector('#resetall').click()"); pg.wait_for_timeout(2500)
     for i in range(40):
         try:
             if frame().evaluate("() => !!(window.G && G.S && G.S.flags && G.state.scene === 'world')"): break

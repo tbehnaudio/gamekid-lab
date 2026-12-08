@@ -85,7 +85,7 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 ## Fire, pot, flint
 - One fire a camp. Three levels by wood. The camp's tribe earns 1 / 2 / 3 points an hour. A stick is an hour; a fire holds 8.
 - Only flint lights a fire. No rubbing sticks. Flint never lights a torch.
-- Flint (won or given): lights every time. Flint rock: one fire, spent, another turns up in that camp within 36 tiles of the beach.
+- Flint (won or given): lights every time. Flint rock: one fire, spent, another turns up in that camp within 50 tiles of the beach. One in the hands lights it too.
 - One island rock a camp. It can be kept in reserve. A rock the host gives: one fire, no new one.
 - Pot: one place per person at the fire (within 3 steps), three at most. A lone cook stockpiles, only slower. This stops one player farming.
 - Batches: load, start, nothing added while it cooks. One clock, set by the slowest thing. Stopping restarts it.
@@ -197,14 +197,16 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 ## Host page
 - Tools: Tribes, Items, Talk, Events, Settings. The map shows every item at every zoom.
 - The host is Zorro, with a sword. One host, never two. The Player switch is his own body in the same world.
-- Opens on the map, the filming islands in view. Chips: All, Bounds (red lines), Labels (place names, the Google Maps way).
+- Opens on the map, the filming islands in view. Chips: All, Bounds (red lines), Labels (place names, the Google Maps way), then Roam, Reframe, Out: plain words, chip size. A shorter search bar with its glass.
+- Tribe head: a colour stripe on top; tick and name (one line, shrinks to fit); score and tree mail below. No place row. Night is never drawn on the host's map.
 - Close up: a name tag a player. Far out: a tribe-colour dot.
 - No pop-up messages. The page never drags. Tight, data-heavy cards; each column scrolls on its own. One icon a thing.
 - Move: tick any mix of tribes and players, then where to, Filmed or Snap. Several trips at once. Boats go by water and never refuse.
+- Release is in Events: every gathering event ends with Send home (Send them home, or Let them roam; Send them home later). A plain Move trip keeps two buttons on the tribe head.
 - A player on a trip loses control, rides their own boat, and gets control back when released.
 - Player card: body, name, then Message, Move, Item, Call. Leave and Remove are in Settings, Players.
 - Talk: tree mail by tribe, confessionals, journal. No history of calls.
-- Settings foot never scrolls. Before Begin: Begin. After: End the season, Clear board, password box, in thirds. Password HOST.
+- Settings foot never scrolls. Before Begin: Begin. After: End the season and Clear board, in halves. Clear board: tap, it turns to OK?, tap again. No password.
 - Players tab starts empty. Plus adds a line. A tribe is six slots.
 - Tribes start with: Usual (machete, pot, flint, rice in a sack), then Gear, Comfort, Advantages.
 - Crate holds 4, table 12. The host can go one past full in a crate.
@@ -213,7 +215,8 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 ## Computer players
 - Rule: they do every mechanic a real player can. They play the ideal way: never destroy, never keep a tribe tool.
 - Brain: needs and scores. A job goes when need x dial reaches 1. An empty belly comes first. (C)
-- Dials 0 to 3: food, water, fire, building, exploring, company, rest, tribe-minded. Numbers: lazy, fickle, stubborn.
+- Dials 0 to 3: food, water, fire, building, exploring, company, rest, tribe-minded. Numbers: lazy, fickle, stubborn. Efficiency 1 to 3 (always sensible; 3 the tightest order). (C)
+- The machete: whoever holds it does all their cutting on that trip, then puts it back. Nobody hoards it.
 - Six styles are dial sets. Each tribe gets a mix. Real and computer players can share a tribe.
 - Eating order: own pack, cooked food in the tribe's pot, the tribe's table or crate, the island.
 - Tribe-minded (2 or 3): carry a second coconut to the table, stock the firewood rack, ration rice, cook one more portion for the tribe.

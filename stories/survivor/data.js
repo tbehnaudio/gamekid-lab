@@ -1602,7 +1602,7 @@
      HOW (Claude's): it lies on the ground as a thing to pick up, tagged with its camp, somewhere within reach of the camp's beach. crew.flints counts, camp by camp, how many
      that camp has had, and the count decides the spot, so every device puts the next one in the same place. The host lays the
      first at Begin (crew.js). When one is spent on a fire, the camp that has none lying gets its next: the fire's own camp first. */
-  const FLINT_REACH = 36;
+  const FLINT_REACH = 50;                                      // (Tom, 2026-12-07, 19:31: "let's up that to 50"; it was 36, the reach of the camp's palms, rocks and bamboo, which stay at 36)
   G.survivorFlintSpot = (camp, n) => {
     const b = ((G.ISLAND_SET && G.ISLAND_SET.bounds) || []).find(q => q.kind === 'camp' && q.name === camp); if (!b || !G.islandGround) return null;
     let xs = b.line.map(p => p[0]), ys = b.line.map(p => p[1]), x0 = Math.floor(Math.min.apply(null, xs)), y0 = Math.floor(Math.min.apply(null, ys)), w = Math.ceil(Math.max.apply(null, xs)) - x0 + 1, h = Math.ceil(Math.max.apply(null, ys)) - y0 + 1;

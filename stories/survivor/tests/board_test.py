@@ -37,7 +37,7 @@ with sync_playwright() as p:
     ev("() => CREWVIEW.torchesOut(20)"); pg.click("#gather"); pg.wait_for_timeout(600)
     ok("sent: back to Tribes, ticks cleared", ev("() => !document.querySelector('#movego') && document.querySelectorAll('#tab-cast [data-tt]').length") == len(tribes))
     tr = ev("() => CREWVIEW.trips()"); ok("one trip, two groups (%s)" % tr, len(tr) == 1 and tr[0]['groups'] == 2)
-    ok("the tribe column shows where it is going", "Tribal" in ev("() => document.querySelectorAll('.tcol')[0].querySelector('.tstrip').textContent"))
+    ok("the tribe's head has no place row for an event's group (Tom, 2026-12-07: no pin, no place name; release is in Events)", not ev("() => !!document.querySelectorAll('.tcol')[0].querySelector('.tstrip')"))
     # a second trip at once: tribe 1 to the challenge
     pg.click("#tab-cast [data-tt='1']"); pg.wait_for_timeout(200); pg.click("#movego"); pg.wait_for_timeout(300); pg.click("#tab-cast [data-quick='0']"); pg.wait_for_timeout(200); ev("() => CREWVIEW.torchesOut(20)"); pg.click("#gather"); pg.wait_for_timeout(600)
     tr = ev("() => CREWVIEW.trips()"); ok("two trips at once, no release first (%d)" % len(tr), len(tr) == 2)
@@ -55,16 +55,14 @@ with sync_playwright() as p:
     tr = ev("() => CREWVIEW.trips()"); tc = [g for g in tr if 'Tribal' in g['name']]
     ok("the rest of that tribe joined the group at Tribal: one big group (%s)" % tr, len(tc) == 1 and tc[0]['groups'] == 2 and tc[0]['n'] == 12, tr)
     # home: each strip has roam and home
-    ok("there: roam and home on the tribe", ev("() => !!document.querySelector('.tcol [data-roam]') && !!document.querySelector('.tcol [data-home]')"))
-    ev("() => document.querySelectorAll('.tcol')[1].querySelector('[data-home]').click()"); pg.wait_for_timeout(1500)
+    ok("there: Tribal's group has no roam or home on its head (that is Events'); the group a plain Move sent to the challenge keeps them", not ev("() => !!document.querySelectorAll('.tcol')[0].querySelector('[data-roam]')") and ev("() => !!document.querySelectorAll('.tcol')[1].querySelector('[data-home]')"))
+    ok("the challenge group is sent home (as Events' Send home does)", ev("() => CREWVIEW.tripGo('hallenge', 'home') || CREWVIEW.tripGo('rena', 'home') || CREWVIEW.tripGo(CREWVIEW.trips().find(t => !/Tribal/.test(t.name)).name, 'home')")); pg.wait_for_timeout(1500)
     for i in range(40):
         tr = ev("() => CREWVIEW.trips()")
         if len(tr) == 1: break
         pg.wait_for_timeout(250)
     ok("the challenge group went home; the Tribal group still there (%s)" % tr, len(tr) == 1 and 'Tribal' in tr[0]['name'])
-    for k in range(4):   # one tribe's Roam frees one tribe (Tom, 2026-12-04): press each
-        if not ev("() => { const b = document.querySelector('.tcol [data-roam]'); if (b) b.click(); return !!b; }"): break
-        pg.wait_for_timeout(400)
+    ev("() => CREWVIEW.tripGo('Tribal', 'roam')"); pg.wait_for_timeout(400)   # as Events' Let them roam does
     ok("roam: nobody held", ev("() => CREWVIEW.trips().length") == 0)
     # player card in column
     who = ev("() => [...document.querySelectorAll('.tcol [data-who]')].map(b => b.getAttribute('data-who')).find(w => !CREWVIEW.person(w).real)")

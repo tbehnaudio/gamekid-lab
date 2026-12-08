@@ -92,7 +92,7 @@ with sync_playwright() as p:
     ev("() => [...document.querySelectorAll('#tab-cast .seg button')].find(b => /Snap/.test(b.textContent)).click()"); pg.wait_for_timeout(200); pg.click("#gather"); pg.wait_for_timeout(2500)
     n = ev("() => CREWVIEW.people.filter(p => p.hold && p.cast).length"); held = ev("(w) => !!CREWVIEW.person(w).hold", name)
     ok("a boat leaves them out (%d brought of 18)" % n, n == 17 and not held, [n, held])
-    pg.click("[data-roam]"); pg.wait_for_timeout(800)
+    ev("() => { const b = document.querySelector('[data-roam]'); if (b) b.click(); else CREWVIEW.tripGo(CREWVIEW.trips()[0].name, 'roam'); }"); pg.wait_for_timeout(800)   # an event's group is let go in Events (2026-12-07)
     ok("it survives a reload", ev("() => Object.keys(JSON.parse(localStorage.getItem('survivor-crew-v1')).season.leave || {}).length") == 1)
     pg.click("#bar [data-show=game]"); pg.wait_for_timeout(500); ok("on the Player side the tools are gone", not vis("#tools")); pg.screenshot(path=out+"10_player_side.png")
     ok("no page errors", not errs, errs); print("FAILS:", fails); b.close()

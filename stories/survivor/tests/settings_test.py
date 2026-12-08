@@ -40,6 +40,6 @@ with sync_playwright() as p:
     ev("() => { window.CREWVIEW && CREWVIEW.fillAll && CREWVIEW.fillAll(); }"); pg.wait_for_timeout(300); ev("() => document.querySelector('#begin').click()"); pg.wait_for_timeout(1500); ev("() => { CREWVIEW.crew.season.cast.forEach(c => { delete c.unplaced; }); CREWVIEW.skipOpening(true); }"); pg.wait_for_timeout(600)
     pg.click("#tools [data-tool=gear]"); pg.wait_for_timeout(600)
     heads = ev("() => [...document.querySelectorAll('#tab-cast h2')].map(h => h.textContent)"); ok("a season running: the same four boxes", heads == ["Rules", "Schedule", "Camps", "The opening"], heads)
-    ok("the days are fixed while it runs, shown as a number; End the season is there, and the pinned row is Clear board's (2026-12-07)", not ev("() => !!document.querySelector('#set-sched .step')") and ev("() => document.querySelector('#scheddays').textContent") == "4" and ev("() => !!document.querySelector('#endseason') && !!document.querySelector('.setfoot #hostpw')")); pg.screenshot(path=SH+"2_running.png")
+    ok("the days are fixed while it runs, shown as a number; End the season is there, and the pinned row is Clear board's (2026-12-07)", not ev("() => !!document.querySelector('#set-sched .step')") and ev("() => document.querySelector('#scheddays').textContent") == "4" and ev("() => !!document.querySelector('#endseason') && !!document.querySelector('.setfoot #resetall')")); pg.screenshot(path=SH+"2_running.png")
     ok("no page errors", not errs, errs)
 print("FAILS:", fails)

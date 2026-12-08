@@ -14,7 +14,7 @@ ev("() => { CREWVIEW.crew.season.cast.forEach(c => { delete c.unplaced; }); CREW
 pg.click("#tools [data-tool=gear]"); pg.wait_for_timeout(600)
 H.shot(o + "1_foot.png")
 kids = ev("() => [...document.querySelector('.setfoot .pwrow').children].map(c => [c.id, Math.round(c.getBoundingClientRect().width), Math.round(c.getBoundingClientRect().height)])")
-ok("the row holds End the season, Clear board and the password", [k[0] for k in kids] == ["endseason", "resetall", "hostpw"], kids)
+ok("the row holds End the season and Clear board, in halves (no password: 2026-12-07)", [k[0] for k in kids] == ["endseason", "resetall"], kids)
 ok("in equal shares, 52 tall as before", max(k[1] for k in kids) - min(k[1] for k in kids) <= 1 and all(k[2] == 52 for k in kids), kids)
 ok("no word is cut off", ev("() => [...document.querySelectorAll('.setfoot button')].every(b => b.scrollWidth <= b.clientWidth + 1 && b.scrollHeight <= b.clientHeight + 1)"))
 a = ev("() => { const f = document.querySelector('.setfoot').getBoundingClientRect(); return [Math.round(f.top), Math.round(f.bottom)]; }")

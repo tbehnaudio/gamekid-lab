@@ -67,11 +67,11 @@ with sync_playwright() as p:
         pg.wait_for_timeout(300)
     ok("cinematic: on the boat", ev("() => CREWVIEW.trips().some(g => g.phase === 'boat')")); pg.wait_for_timeout(1500); pg.screenshot(path=out+"6_boat.png")
     for i in range(80):
-        if ev("() => !!document.querySelector('[data-roam]')"): break
+        if ev("() => CREWVIEW.trips().some(g => g.phase === 'there')"): break
         pg.wait_for_timeout(300)
-    t2 = spots(); ok("cinematic: landed, standing", ev("() => !!document.querySelector('[data-roam]')")); pg.wait_for_timeout(1200); pg.screenshot(path=out+"7_landed.png")
+    t2 = spots(); ok("cinematic: landed, standing", ev("() => CREWVIEW.trips().some(g => g.phase === 'there')"));   # (Tribal is an event: its release is in Events, 2026-12-07) pg.wait_for_timeout(1200); pg.screenshot(path=out+"7_landed.png")
     stay = sum(1 for a, c in zip(back, t2) if max(abs(a[1]-c[1]), abs(a[2]-c[2])) <= 10); ok("only that tribe went (%d stayed of %d)" % (stay, len(t2)), 0 < stay < len(t2))
-    pg.click("[data-home]"); pg.wait_for_timeout(300)
+    ev("() => CREWVIEW.tripGo('Tribal', 'home')"); pg.wait_for_timeout(300)   # as Events' Send home does
     for i in range(80):
         if ev("() => CREWVIEW.trips().length === 0"): break
         pg.wait_for_timeout(300)
@@ -85,8 +85,8 @@ with sync_playwright() as p:
         ev("(ix) => document.querySelector('#tab-cast [data-area=\"' + ix + '\"]').click()", ix); pg.wait_for_timeout(150)
         pg.click("#gather"); pg.wait_for_timeout(500)
         t = ev("() => document.querySelector('#toast').textContent")
-        if not ev("() => !!document.querySelector('[data-roam]')"): bad.append([nm, t]); continue
-        pg.click("[data-roam]"); pg.wait_for_timeout(150)
+        if not ev("() => CREWVIEW.trips().some(g => g.phase === 'there')"): bad.append([nm, t]); continue
+        ev("() => { const b = document.querySelector('[data-roam]'); if (b) b.click(); else { const g = CREWVIEW.trips().find(g => g.phase === 'there'); CREWVIEW.tripGo(g.name, 'roam'); } }"); pg.wait_for_timeout(150)   # (Tribal's group is let go in Events, 2026-12-07)
     ok("every one of the %d areas can be reached by everyone at once" % n, not bad, bad)
     # settings: the gear stays Settings and lights; the map is the corner button only
     pg.click("#tools [data-tool=gear]"); pg.wait_for_timeout(400)
