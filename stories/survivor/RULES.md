@@ -191,7 +191,14 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 
 ## Events and the season
 - Begin leaves the map empty. Players see only the logo until The opening brings them in.
-- Events are a ritual's own steps. Moving is Move.
+- Events carry their own usual moves (since 2026-12-08). Every move in an event has How: Cinematic by default, or Snap.
+- Challenge: Set up, Bring them in, Who won, Send home. Tribal: Bring them in, Talk, Vote, Read the votes, Send home.
+- Exile is an event: Send to Exile (one player, Exile Beach), then Rejoin (their camp, the challenge, or join another tribe).
+- Move under Tribes still moves anyone, any time. An event's buttons stay while any of its group is still there.
+- Where a player stands: in the game, voted out, on leave, on Exile, sitting out. One word a player.
+- Bring them in leaves behind anyone voted out, on leave or on Exile, lists them with why, and a tap adds one by hand (never someone voted out).
+- Sitting out: set in Settings, Players. They come along. It ends with that challenge.
+- Anyone moved off Exile, by an event or by Move, is back in the game.
 - Challenge event: pick the game, what it is for, and the prizes (Handed over, At camp, A trip away). Then Who won.
 - Immunity is always decided by the challenge.
 - Prizes are never a torch, furniture, containers or structures.
