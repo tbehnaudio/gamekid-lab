@@ -3709,4 +3709,8 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
 - 13:40, typed: "That's why we can control the rates too on top. So we can still have the filler look but with regrowth. This means our dying palm needs ti be reconsidered as well".
   - So: many plants for the fuller look, with regrowth, and the rates as the control. **This reverses 2026-12-06 ("Coconuts do not grow back ... Keep it that way"): coconuts may grow back.** LOGGED, NOT BUILT; no rate chosen.
   - **The dying palm is open again** (today: a palm that has given its 3 coconuts gives no more, and one stripped of all 3 fronds is dead for good). Claude's three options (C): palms never die; stripping still kills; a stripped palm rests bare for a set time and comes back (Claude's pick).
+- 13:43, typed, on the resting palm: "That could be the lever we use so palms reset by merge".
+  - So the leaning is the resting palm (a stripped palm stands bare, then comes back), with its rest as the lever, set so the palms are whole again by the merge. LOGGED, NOT BUILT. "Could be": a leaning, not yet a decision.
+  - Claude's note (C): the merge falls on game day 13 in both formats (52 real days in Fantasy Live, 18 in Prime time), so the rest is best counted in game days or tied to the Merge event itself. It also answers the sweep's finding that the merge is the hungriest moment: the one camp left in play starts whole.
+  - Open: a fixed rest, or everything comes back when the host fires Merge.
 
