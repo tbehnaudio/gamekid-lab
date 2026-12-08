@@ -3637,3 +3637,21 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - Removed: the unused Play stage and its two helpers (it had no way to be reached since 2026-12-03).
   - Not folded in (changed on the second check): the older STEPS lists. The host page does not play them any more; they stay as the reference of the show's order.
 
+### 2026-12-08 10:39, the framework complete
+- Tom: "I want the frame work complete. All data to be perfectly sorted and categorized as required. Do these steps in the best and cleanest and safest order. Remember events are loose right now and we have the operating ti shape them to be the best tool for us." (the last part, as typed; taken as: events are still loose, and we have the chance to shape them into the best tool for us. A note to keep, nothing to build from it yet.)
+- **BUILT 2026-12-08**, in this order (each step compared before and after; the values the game and the host page use are the same, value for value):
+  1. An inventory of every number still in the code files.
+  2. Into `catalog.js`: the computer players (body, brain, what they eat and carry, dials, styles, values, hours), reach (placing, the magnet, the flint rock), night, fishing, the island clock, the well, the boats' and the opening's timings, the grace before tools go home, and the fixtures the host places with their names.
+  3. Into `events.js`: the standings and their words, the usual places, the prize boxes and the trips.
+  4. A thing's name comes from the catalogue; the pictures no longer carry a second copy (44 names removed from `story_art.js`).
+  5. LABELS: one line of plain words for each of the 73 dials. The check fails if a dial has none.
+  6. The balance page: Dials shows every dial; new views Computer players, Play styles, Events.
+  7. Tests by what they cover (`tests/tags.py`, `TAG=events bash runfast.sh`).
+- Found on the way:
+  - The firewood tree was not in the catalogue. It is now (RESOURCES.tree: at least 40 a camp within 36 tiles, 2 sticks each, all back after 8 hours). Those numbers sat in two places (`world.js` and the fire's dials).
+  - `world.js` held a second copy of how many palms, rocks and bamboo a camp has (24, 24, 5). Nothing read it. Gone.
+  - The boat ride's length (270) was written in two files. One now.
+  - The sleeping mat is a craft but not a thing in THINGS. Left as it is; noted.
+- Changed on the second check: the season's set-up, the schedule's kinds and the challenge games stay in `season.js`, `schedule.js` and `games.js`. Each already has one home and a check.
+- Not data, on purpose: where things sit on a screen, colours, how a picture is drawn, how long a press is held.
+

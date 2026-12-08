@@ -35,7 +35,14 @@ event that gathers people has a way to send them home.
 
 **After it:** a new event with standard stages is about ten lines in `events.js`, and every event looks and works alike.
 
-## Step 3: the rest of the numbers
+## Done: step 3, the rest of the numbers (2026-12-08). The framework is complete.
+Tom: "I want the frame work complete. All data to be perfectly sorted and categorized as required." Built: everything listed
+below is in `catalog.js`, and more that the inventory found (the fixtures the host places and their names, reach, the well, the
+boats' timings, the firewood tree, which the catalogue did not have). Every dial has a line of plain words (LABELS) and the
+check fails without one. `RULES.md`, "Where data lives", is the map. Tests can be run by what they cover (`tests/tags.py`).
+Changed on the second check: the season's set-up, the schedule's kinds and the challenge games stay in their own data files
+(`season.js`, `schedule.js`, `games.js`). Each already had one home and a check; one giant file would be harder to edit, not easier.
+The plan as written:
 Into `catalog.js`, shown under Dials on the balance page: the computer players' numbers (`BOTS`, `BRAIN`), the island clock,
 the play styles and schedules (`season.js`), fishing, night. And the pictures take their names from the catalogue, so a name
 lives in one place only (today the check only holds them equal).

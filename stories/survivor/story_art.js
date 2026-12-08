@@ -404,60 +404,63 @@
   /* ================= ITEMS (8x8 icons) ================= */
   G.defineItems({
     pack:    { name: 'BACKPACK', hold: false, icon: p => pack(p, 0, 0) },
-    idol:    { name: 'HIDDEN IDOL', hold: false, icon: p => { p.rect(2, 0, 4, 8, IN); p.rect(3, 1, 2, 6, BT); p.px(3, 2, RB); p.rect(3, 5, 2, 1, AM); } },
-    advantage: { name: 'ADVANTAGE', hold: false, icon: p => { p.rect(1, 1, 6, 6, IN); p.rect(2, 2, 4, 4, CR); p.rect(3, 3, 2, 1, IN); p.px(4, 5, RB); p.px(3, 5, RB); } },
-    note:    { name: 'NOTE', hold: false, icon: p => { p.rect(1, 0, 6, 8, IN); p.rect(2, 1, 4, 6, BT); p.rect(3, 2, 2, 1, WN); p.rect(3, 4, 2, 1, WN); } },
-    coconut: { name: 'COCONUT', hold: false, icon: p => { p.disc(4, 4, 3, IN); p.disc(4, 4, 2, WN); p.px(3, 3, AM); p.px(5, 3, IN); } },
-    wood:    { name: 'FIREWOOD', hold: false, icon: p => { p.rect(0, 2, 8, 2, IN); p.rect(1, 2, 6, 1, AM); p.rect(0, 5, 8, 2, IN); p.rect(1, 5, 6, 1, PE); p.px(7, 2, WN); p.px(0, 5, WN); p.px(3, 4, IN); p.px(5, 4, IN); } },
+    idol:    { hold: false, icon: p => { p.rect(2, 0, 4, 8, IN); p.rect(3, 1, 2, 6, BT); p.px(3, 2, RB); p.rect(3, 5, 2, 1, AM); } },
+    advantage: { hold: false, icon: p => { p.rect(1, 1, 6, 6, IN); p.rect(2, 2, 4, 4, CR); p.rect(3, 3, 2, 1, IN); p.px(4, 5, RB); p.px(3, 5, RB); } },
+    note:    { hold: false, icon: p => { p.rect(1, 0, 6, 8, IN); p.rect(2, 1, 4, 6, BT); p.rect(3, 2, 2, 1, WN); p.rect(3, 4, 2, 1, WN); } },
+    coconut: { hold: false, icon: p => { p.disc(4, 4, 3, IN); p.disc(4, 4, 2, WN); p.px(3, 3, AM); p.px(5, 3, IN); } },
+    wood:    { hold: false, icon: p => { p.rect(0, 2, 8, 2, IN); p.rect(1, 2, 6, 1, AM); p.rect(0, 5, 8, 2, IN); p.rect(1, 5, 6, 1, PE); p.px(7, 2, WN); p.px(0, 5, WN); p.px(3, 4, IN); p.px(5, 4, IN); } },
     /* the trail torch (Tom, 2026-12-06 and 12-07): a green bamboo cane with a frond bound to its tip; lit, the frond burns */
-    ttorch:   { name: 'TRAIL TORCH', hold: false, icon: p => { p.rect(3, 3, 1, 5, EM); p.rect(4, 3, 1, 5, TL); p.px(3, 4, BT); p.px(3, 6, BT); p.rect(2, 0, 4, 3, IN); p.rect(3, 1, 2, 1, EM); } },
-    ttorch_l: { name: 'LIT TRAIL TORCH', hold: false, icon: p => { p.rect(3, 3, 1, 5, EM); p.rect(4, 3, 1, 5, TL); p.px(3, 4, BT); p.px(3, 6, BT); p.rect(2, 2, 4, 1, IN); p.rect(2, 0, 4, 2, RB); p.rect(3, 0, 2, 2, AM); p.px(3, 1, BT); } },
-    torch:   { name: 'TORCH', hold: false, icon: p => { p.rect(3, 2, 2, 6, IN); p.px(3, 4, WN); p.px(3, 6, WN); p.rect(2, 0, 4, 3, IN); p.rect(3, 1, 2, 1, AM); } },   // the tribal torch, cold
-    torch_l: { name: 'LIT TORCH', hold: false, icon: p => { p.rect(3, 2, 2, 6, IN); p.px(3, 4, WN); p.px(3, 6, WN); p.rect(2, 2, 4, 1, IN); p.rect(2, 0, 4, 2, RB); p.rect(3, 0, 2, 2, AM); p.px(3, 1, BT); } },
+    ttorch:   { hold: false, icon: p => { p.rect(3, 3, 1, 5, EM); p.rect(4, 3, 1, 5, TL); p.px(3, 4, BT); p.px(3, 6, BT); p.rect(2, 0, 4, 3, IN); p.rect(3, 1, 2, 1, EM); } },
+    ttorch_l: { hold: false, icon: p => { p.rect(3, 3, 1, 5, EM); p.rect(4, 3, 1, 5, TL); p.px(3, 4, BT); p.px(3, 6, BT); p.rect(2, 2, 4, 1, IN); p.rect(2, 0, 4, 2, RB); p.rect(3, 0, 2, 2, AM); p.px(3, 1, BT); } },
+    torch:   { hold: false, icon: p => { p.rect(3, 2, 2, 6, IN); p.px(3, 4, WN); p.px(3, 6, WN); p.rect(2, 0, 4, 3, IN); p.rect(3, 1, 2, 1, AM); } },   // the tribal torch, cold
+    torch_l: { hold: false, icon: p => { p.rect(3, 2, 2, 6, IN); p.px(3, 4, WN); p.px(3, 6, WN); p.rect(2, 2, 4, 1, IN); p.rect(2, 0, 4, 2, RB); p.rect(3, 0, 2, 2, AM); p.px(3, 1, BT); } },
     torch_x: { name: 'SNUFFED TORCH', hold: false, icon: p => { p.rect(3, 2, 2, 6, IN); p.px(3, 4, PW); p.px(3, 6, PW); p.rect(2, 1, 4, 2, IN); p.px(3, 0, LV); p.px(5, 0, LV); } },   // snuffed: it stays at Tribal for good (the show keeps them in the background)
     /* a palm frond (Tom, 2026-12-06: one kind only): a long green leaf on its rib */
     /* a screw pine leaf (voivoi): what the mat and the woven pillow are made of (Tom, 2026-12-08). A long sword of a leaf, folded
        once, paler than a frond, with the saw edge of the real one. */
-    leaf:    { name: 'PINE LEAF', hold: false, icon: p => { [[0, 7], [1, 6], [2, 5], [3, 4], [4, 3], [5, 2], [6, 1], [7, 0]].forEach(([x, y]) => p.px(x, y, TL)); [[1, 7], [2, 6], [3, 5], [4, 4], [5, 3], [6, 2], [7, 1]].forEach(([x, y]) => p.px(x, y, MT)); [[0, 6], [2, 4], [4, 2], [6, 0]].forEach(([x, y]) => p.px(x, y, EM)); p.px(7, 2, EM); } },
-    frond:   { name: 'FROND', hold: false, icon: p => { [[0, 6], [1, 5], [2, 4], [3, 3], [4, 2], [5, 1], [6, 0]].forEach(([x, y]) => p.px(x, y, WN)); [[1, 4], [2, 3], [3, 2], [4, 1], [2, 6], [3, 5], [4, 4], [5, 3], [6, 2], [3, 6], [5, 4]].forEach(([x, y]) => p.px(x, y, EM)); p.px(1, 3, MT); p.px(3, 1, MT); p.px(4, 5, TL); p.px(6, 3, TL); p.px(7, 1, EM); } },
-    bamboo:  { name: 'BAMBOO', hold: false, icon: p => { p.rect(1, 0, 2, 8, MT); p.rect(4, 0, 2, 8, MT); p.rect(1, 3, 2, 1, EM); p.rect(4, 5, 2, 1, EM); p.px(6, 1, EM); } },
+    leaf:    { hold: false, icon: p => { [[0, 7], [1, 6], [2, 5], [3, 4], [4, 3], [5, 2], [6, 1], [7, 0]].forEach(([x, y]) => p.px(x, y, TL)); [[1, 7], [2, 6], [3, 5], [4, 4], [5, 3], [6, 2], [7, 1]].forEach(([x, y]) => p.px(x, y, MT)); [[0, 6], [2, 4], [4, 2], [6, 0]].forEach(([x, y]) => p.px(x, y, EM)); p.px(7, 2, EM); } },
+    frond:   { hold: false, icon: p => { [[0, 6], [1, 5], [2, 4], [3, 3], [4, 2], [5, 1], [6, 0]].forEach(([x, y]) => p.px(x, y, WN)); [[1, 4], [2, 3], [3, 2], [4, 1], [2, 6], [3, 5], [4, 4], [5, 3], [6, 2], [3, 6], [5, 4]].forEach(([x, y]) => p.px(x, y, EM)); p.px(1, 3, MT); p.px(3, 1, MT); p.px(4, 5, TL); p.px(6, 3, TL); p.px(7, 1, EM); } },
+    bamboo:  { hold: false, icon: p => { p.rect(1, 0, 2, 8, MT); p.rect(4, 0, 2, 8, MT); p.rect(1, 3, 2, 1, EM); p.rect(4, 5, 2, 1, EM); p.px(6, 1, EM); } },
     /* the host's catalogue (Tom, 2026-12-02): food, comfort, gear. Pictures and names only for now: they can be hidden, found and carried. */
-    fish:    { name: 'FISH', hold: false, icon: p => { p.rect(0, 3, 6, 2, IN); p.rect(1, 2, 4, 4, IN); p.rect(1, 3, 4, 2, SK); p.rect(2, 4, 2, 1, CR); p.px(1, 3, IN); p.rect(6, 3, 1, 2, IN); p.px(6, 2, IN); p.px(7, 1, IN); p.px(6, 5, IN); p.px(7, 6, IN); } },
-    grub:    { name: 'GRUB', hold: false, icon: p => { p.rect(1, 2, 6, 4, IN); p.rect(0, 3, 8, 2, IN); p.rect(1, 3, 6, 2, CR); p.rect(2, 2, 4, 1, CR); p.px(2, 3, BT); p.px(4, 3, BT); p.px(6, 3, BT); p.px(1, 4, WN); p.px(0, 3, WN); p.rect(2, 5, 4, 1, PE); } },
-    snail:   { name: 'SNAIL', hold: false, icon: p => { p.rect(0, 6, 8, 2, IN); p.rect(1, 6, 6, 1, PE); p.px(0, 4, IN); p.px(0, 5, IN); p.disc(4, 3, 3, IN); p.disc(4, 3, 2, AM); p.px(4, 3, WN); p.px(3, 2, BT); } },
-    cassava: { name: 'CASSAVA', hold: false, icon: p => { p.rect(0, 4, 4, 4, IN); p.rect(2, 2, 4, 4, IN); p.rect(4, 0, 4, 4, IN); p.rect(1, 5, 2, 2, WN); p.rect(3, 3, 2, 2, WN); p.rect(5, 1, 2, 2, WN); p.px(6, 1, CR); p.px(2, 5, PE); } },
-    chicken: { name: 'CHICKEN', hold: false, icon: p => { p.disc(3, 3, 3, IN); p.disc(3, 3, 2, PE); p.px(2, 2, BT); p.px(3, 4, AM); p.rect(5, 5, 3, 3, IN); p.px(5, 5, CR); p.px(6, 6, CR); p.px(7, 6, CR); p.px(6, 7, CR); } },
-    egg:     { name: 'EGG', hold: false, icon: p => { p.rect(3, 0, 2, 1, IN); p.rect(2, 1, 4, 1, IN); p.rect(1, 2, 6, 4, IN); p.rect(2, 6, 4, 1, IN); p.rect(3, 7, 2, 1, IN); p.rect(3, 1, 2, 1, CR); p.rect(2, 2, 4, 4, CR); p.rect(3, 6, 2, 1, CR); p.px(3, 2, BT); p.px(5, 5, BT); } },
-    blanket: { name: 'BLANKET', hold: false, icon: p => { p.rect(0, 1, 8, 6, IN); p.rect(1, 2, 6, 4, RB); p.rect(1, 3, 6, 1, BT); p.rect(1, 5, 6, 1, WN); } },
-    pillow:  { name: 'PILLOW', hold: false, icon: p => { p.rect(1, 1, 6, 6, IN); p.rect(0, 2, 8, 4, IN); p.rect(1, 2, 6, 4, CR); p.rect(2, 3, 4, 2, LV); p.px(1, 2, IN); p.px(6, 2, IN); p.px(1, 5, IN); p.px(6, 5, IN); } },
-    tarp:    { name: 'TARP', hold: false, icon: p => { p.rect(0, 1, 8, 6, IN); p.rect(1, 2, 6, 4, SA); p.rect(1, 4, 6, 1, SK); p.px(1, 2, CR); p.px(6, 2, CR); p.px(1, 5, CR); p.px(6, 5, CR); } },
-    machete: { name: 'MACHETE', hold: false, icon: p => { [[7, 0], [6, 1], [5, 2], [4, 3], [3, 4]].forEach(q => { p.px(q[0], q[1], IN); p.px(q[0] - 1, q[1], LV); p.px(q[0] - 1, q[1] + 1, CR); }); p.px(7, 1, IN); p.px(2, 4, IN); p.px(3, 5, IN); p.px(1, 6, WN); p.px(2, 5, WN); p.px(0, 7, IN); p.px(1, 7, IN); p.px(0, 6, IN); } },
-    sword:   { name: 'SWORD', hold: false, icon: p => { [[7, 0], [6, 1], [5, 2], [4, 3], [3, 4]].forEach(q => { p.px(q[0], q[1], LV); }); p.px(7, 1, IN); p.px(6, 2, IN); p.px(5, 3, IN); p.px(4, 4, IN); p.px(1, 4, PW); p.px(2, 5, PW); p.px(3, 6, PW); p.px(2, 4, CR); p.px(3, 5, LV); p.px(1, 6, PW); p.px(0, 7, LV); p.px(1, 7, PW); } },   // the host's rapier: a thin blade, a silver hilt (Tom, 2026-12-03)
-    pot:     { name: 'POT', hold: false, icon: p => { p.rect(3, 0, 2, 1, IN); p.px(2, 1, IN); p.px(5, 1, IN); p.rect(0, 2, 8, 1, IN); p.rect(1, 3, 6, 5, IN); p.rect(2, 3, 4, 4, PW); p.px(2, 3, LV); p.px(2, 4, LV); } },
+    fish:    { hold: false, icon: p => { p.rect(0, 3, 6, 2, IN); p.rect(1, 2, 4, 4, IN); p.rect(1, 3, 4, 2, SK); p.rect(2, 4, 2, 1, CR); p.px(1, 3, IN); p.rect(6, 3, 1, 2, IN); p.px(6, 2, IN); p.px(7, 1, IN); p.px(6, 5, IN); p.px(7, 6, IN); } },
+    grub:    { hold: false, icon: p => { p.rect(1, 2, 6, 4, IN); p.rect(0, 3, 8, 2, IN); p.rect(1, 3, 6, 2, CR); p.rect(2, 2, 4, 1, CR); p.px(2, 3, BT); p.px(4, 3, BT); p.px(6, 3, BT); p.px(1, 4, WN); p.px(0, 3, WN); p.rect(2, 5, 4, 1, PE); } },
+    snail:   { hold: false, icon: p => { p.rect(0, 6, 8, 2, IN); p.rect(1, 6, 6, 1, PE); p.px(0, 4, IN); p.px(0, 5, IN); p.disc(4, 3, 3, IN); p.disc(4, 3, 2, AM); p.px(4, 3, WN); p.px(3, 2, BT); } },
+    cassava: { hold: false, icon: p => { p.rect(0, 4, 4, 4, IN); p.rect(2, 2, 4, 4, IN); p.rect(4, 0, 4, 4, IN); p.rect(1, 5, 2, 2, WN); p.rect(3, 3, 2, 2, WN); p.rect(5, 1, 2, 2, WN); p.px(6, 1, CR); p.px(2, 5, PE); } },
+    chicken: { hold: false, icon: p => { p.disc(3, 3, 3, IN); p.disc(3, 3, 2, PE); p.px(2, 2, BT); p.px(3, 4, AM); p.rect(5, 5, 3, 3, IN); p.px(5, 5, CR); p.px(6, 6, CR); p.px(7, 6, CR); p.px(6, 7, CR); } },
+    egg:     { hold: false, icon: p => { p.rect(3, 0, 2, 1, IN); p.rect(2, 1, 4, 1, IN); p.rect(1, 2, 6, 4, IN); p.rect(2, 6, 4, 1, IN); p.rect(3, 7, 2, 1, IN); p.rect(3, 1, 2, 1, CR); p.rect(2, 2, 4, 4, CR); p.rect(3, 6, 2, 1, CR); p.px(3, 2, BT); p.px(5, 5, BT); } },
+    blanket: { hold: false, icon: p => { p.rect(0, 1, 8, 6, IN); p.rect(1, 2, 6, 4, RB); p.rect(1, 3, 6, 1, BT); p.rect(1, 5, 6, 1, WN); } },
+    pillow:  { hold: false, icon: p => { p.rect(1, 1, 6, 6, IN); p.rect(0, 2, 8, 4, IN); p.rect(1, 2, 6, 4, CR); p.rect(2, 3, 4, 2, LV); p.px(1, 2, IN); p.px(6, 2, IN); p.px(1, 5, IN); p.px(6, 5, IN); } },
+    tarp:    { hold: false, icon: p => { p.rect(0, 1, 8, 6, IN); p.rect(1, 2, 6, 4, SA); p.rect(1, 4, 6, 1, SK); p.px(1, 2, CR); p.px(6, 2, CR); p.px(1, 5, CR); p.px(6, 5, CR); } },
+    machete: { hold: false, icon: p => { [[7, 0], [6, 1], [5, 2], [4, 3], [3, 4]].forEach(q => { p.px(q[0], q[1], IN); p.px(q[0] - 1, q[1], LV); p.px(q[0] - 1, q[1] + 1, CR); }); p.px(7, 1, IN); p.px(2, 4, IN); p.px(3, 5, IN); p.px(1, 6, WN); p.px(2, 5, WN); p.px(0, 7, IN); p.px(1, 7, IN); p.px(0, 6, IN); } },
+    sword:   { hold: false, icon: p => { [[7, 0], [6, 1], [5, 2], [4, 3], [3, 4]].forEach(q => { p.px(q[0], q[1], LV); }); p.px(7, 1, IN); p.px(6, 2, IN); p.px(5, 3, IN); p.px(4, 4, IN); p.px(1, 4, PW); p.px(2, 5, PW); p.px(3, 6, PW); p.px(2, 4, CR); p.px(3, 5, LV); p.px(1, 6, PW); p.px(0, 7, LV); p.px(1, 7, PW); } },   // the host's rapier: a thin blade, a silver hilt (Tom, 2026-12-03)
+    pot:     { hold: false, icon: p => { p.rect(3, 0, 2, 1, IN); p.px(2, 1, IN); p.px(5, 1, IN); p.rect(0, 2, 8, 1, IN); p.rect(1, 3, 6, 5, IN); p.rect(2, 3, 4, 4, PW); p.px(2, 3, LV); p.px(2, 4, LV); } },
     /* the flint rock (Tom, 2026-12-07: "totally unique, like a flint rock, black, maybe with a little bit of shine to it. And a little bit of jagged") */
-    flintrock: { name: 'FLINT ROCK', hold: false, icon: p => { [[3, 0, 2], [2, 1, 4], [1, 2, 6], [0, 3, 7], [0, 4, 8], [1, 5, 7], [1, 6, 5], [3, 7, 2]].forEach(([x, y, w]) => p.rect(x, y, w, 1, IN)); p.px(6, 1, IN); p.px(3, 2, CR); p.px(2, 3, CR); p.px(3, 3, PW); p.px(5, 4, PW); p.px(6, 5, LV); } },
-    flintrock_g: { name: 'FLINT ROCK', hold: false, icon: p => { [[3, 0, 2], [2, 1, 4], [1, 2, 6], [0, 3, 7], [0, 4, 8], [1, 5, 7], [1, 6, 5], [3, 7, 2]].forEach(([x, y, w]) => p.rect(x, y, w, 1, IN)); p.px(6, 1, IN); p.px(3, 2, CR); p.px(2, 3, CR); p.px(3, 3, PW); p.px(5, 4, PW); p.px(6, 5, LV); } },   // a flint rock the host gave: the same rock, but no other turns up when it is spent
-    flint:   { name: 'FLINT', hold: false, icon: p => { p.rect(0, 3, 5, 5, IN); p.rect(1, 4, 3, 3, PW); p.px(1, 4, LV); p.rect(4, 2, 3, 2, IN); p.px(5, 2, LV); p.px(6, 0, AM); p.px(7, 1, BT); p.px(5, 0, RB); p.px(7, 3, AM); } },
+    flintrock: { hold: false, icon: p => { [[3, 0, 2], [2, 1, 4], [1, 2, 6], [0, 3, 7], [0, 4, 8], [1, 5, 7], [1, 6, 5], [3, 7, 2]].forEach(([x, y, w]) => p.rect(x, y, w, 1, IN)); p.px(6, 1, IN); p.px(3, 2, CR); p.px(2, 3, CR); p.px(3, 3, PW); p.px(5, 4, PW); p.px(6, 5, LV); } },
+    flintrock_g: { hold: false, icon: p => { [[3, 0, 2], [2, 1, 4], [1, 2, 6], [0, 3, 7], [0, 4, 8], [1, 5, 7], [1, 6, 5], [3, 7, 2]].forEach(([x, y, w]) => p.rect(x, y, w, 1, IN)); p.px(6, 1, IN); p.px(3, 2, CR); p.px(2, 3, CR); p.px(3, 3, PW); p.px(5, 4, PW); p.px(6, 5, LV); } },   // a flint rock the host gave: the same rock, but no other turns up when it is spent
+    flint:   { hold: false, icon: p => { p.rect(0, 3, 5, 5, IN); p.rect(1, 4, 3, 3, PW); p.px(1, 4, LV); p.rect(4, 2, 3, 2, IN); p.px(5, 2, LV); p.px(6, 0, AM); p.px(7, 1, BT); p.px(5, 0, RB); p.px(7, 3, AM); } },
     /* a container in the hands (Tom, 2026-12-04: a player can carry one): the same four, small */
-    sack:     { name: 'SACK', hold: false, icon: p => { p.rect(1, 2, 6, 6, IN); p.rect(2, 3, 4, 4, BT); p.rect(1, 4, 6, 3, IN); p.rect(2, 4, 4, 3, BT); p.rect(2, 6, 4, 1, AM); p.rect(3, 0, 2, 2, IN); p.rect(2, 2, 4, 1, WN); p.px(3, 4, CR); } },
-    crate:    { name: 'CRATE', hold: false, icon: p => { p.rect(0, 1, 8, 7, IN); p.rect(1, 2, 6, 5, AM); p.rect(1, 4, 6, 1, WN); p.px(1, 2, WN); p.px(6, 2, WN); p.px(1, 6, WN); p.px(6, 6, WN); p.rect(1, 1, 6, 1, BT); } },
-    basket_s: { name: 'SMALL BASKET', hold: false, icon: p => { p.rect(1, 3, 6, 5, IN); p.rect(2, 4, 4, 3, AM); p.rect(1, 5, 6, 1, BT); p.px(3, 6, WN); p.px(5, 6, WN); p.rect(2, 3, 4, 1, CR); } },
-    basket_l: { name: 'BIG BASKET', hold: false, icon: p => { p.rect(0, 3, 8, 5, IN); p.rect(1, 4, 6, 3, AM); p.rect(0, 5, 8, 1, BT); p.px(2, 6, WN); p.px(4, 6, WN); p.px(6, 6, WN); p.rect(1, 3, 6, 1, CR); p.rect(2, 0, 1, 3, IN); p.rect(5, 0, 1, 3, IN); p.rect(3, 0, 2, 1, IN); } },
+    sack:     { hold: false, icon: p => { p.rect(1, 2, 6, 6, IN); p.rect(2, 3, 4, 4, BT); p.rect(1, 4, 6, 3, IN); p.rect(2, 4, 4, 3, BT); p.rect(2, 6, 4, 1, AM); p.rect(3, 0, 2, 2, IN); p.rect(2, 2, 4, 1, WN); p.px(3, 4, CR); } },
+    crate:    { hold: false, icon: p => { p.rect(0, 1, 8, 7, IN); p.rect(1, 2, 6, 5, AM); p.rect(1, 4, 6, 1, WN); p.px(1, 2, WN); p.px(6, 2, WN); p.px(1, 6, WN); p.px(6, 6, WN); p.rect(1, 1, 6, 1, BT); } },
+    basket_s: { hold: false, icon: p => { p.rect(1, 3, 6, 5, IN); p.rect(2, 4, 4, 3, AM); p.rect(1, 5, 6, 1, BT); p.px(3, 6, WN); p.px(5, 6, WN); p.rect(2, 3, 4, 1, CR); } },
+    basket_l: { hold: false, icon: p => { p.rect(0, 3, 8, 5, IN); p.rect(1, 4, 6, 3, AM); p.rect(0, 5, 8, 1, BT); p.px(2, 6, WN); p.px(4, 6, WN); p.px(6, 6, WN); p.rect(1, 3, 6, 1, CR); p.rect(2, 0, 1, 3, IN); p.rect(5, 0, 1, 3, IN); p.rect(3, 0, 2, 1, IN); } },
     /* the canteen (Tom, 2026-12-04): a round flask with a cap and a strap; water shows in it when it is full */
     /* the map (Tom, 2026-12-06): a folded sheet, white edge, a little land and sea, a red dot */
-    map:       { name: 'MAP', hold: false, icon: p => { p.rect(0, 1, 8, 6, IN); p.rect(1, 2, 6, 4, CR); p.rect(1, 2, 2, 4, SA); p.rect(3, 3, 3, 2, MT); p.px(5, 4, RB); p.px(3, 2, PW); p.px(3, 5, PW); p.px(0, 0, IN); p.px(7, 7, IN); } },
-    canteen:   { name: 'CANTEEN', hold: false, icon: p => { p.rect(3, 0, 2, 2, IN); p.rect(1, 2, 6, 6, IN); p.rect(2, 3, 4, 4, PW); p.px(2, 3, CR); p.px(6, 1, IN); p.px(7, 2, IN); } },
-    canteen_f: { name: 'FULL CANTEEN', hold: false, icon: p => { p.rect(3, 0, 2, 2, IN); p.rect(1, 2, 6, 6, IN); p.rect(2, 3, 4, 4, TL); p.rect(2, 3, 4, 1, CR); p.px(3, 5, CR); p.px(6, 1, IN); p.px(7, 2, IN); } },
-    rice:    { name: 'RICE', hold: false, icon: p => { p.rect(1, 4, 6, 3, IN); p.rect(2, 3, 4, 1, IN); p.rect(0, 5, 8, 2, IN); p.rect(1, 5, 6, 1, CR); p.rect(2, 4, 4, 1, CR); p.rect(1, 6, 6, 1, LV); p.px(3, 3, CR); p.px(2, 5, LV); p.px(5, 4, LV); p.px(4, 6, CR); } },   // a small heap of grains
-    fishgear: { name: 'FISHING SPEAR', hold: false, icon: p => { [[0, 7], [1, 6], [2, 5], [3, 4], [4, 3]].forEach(q => p.px(q[0], q[1], WN)); p.px(5, 2, IN); p.px(6, 1, LV); p.px(7, 0, LV); p.px(5, 0, LV); p.px(5, 1, IN); p.px(7, 2, LV); p.px(6, 2, IN); p.px(1, 7, IN); p.px(0, 6, IN); } }
+    map:       { hold: false, icon: p => { p.rect(0, 1, 8, 6, IN); p.rect(1, 2, 6, 4, CR); p.rect(1, 2, 2, 4, SA); p.rect(3, 3, 3, 2, MT); p.px(5, 4, RB); p.px(3, 2, PW); p.px(3, 5, PW); p.px(0, 0, IN); p.px(7, 7, IN); } },
+    canteen:   { hold: false, icon: p => { p.rect(3, 0, 2, 2, IN); p.rect(1, 2, 6, 6, IN); p.rect(2, 3, 4, 4, PW); p.px(2, 3, CR); p.px(6, 1, IN); p.px(7, 2, IN); } },
+    canteen_f: { hold: false, icon: p => { p.rect(3, 0, 2, 2, IN); p.rect(1, 2, 6, 6, IN); p.rect(2, 3, 4, 4, TL); p.rect(2, 3, 4, 1, CR); p.px(3, 5, CR); p.px(6, 1, IN); p.px(7, 2, IN); } },
+    rice:    { hold: false, icon: p => { p.rect(1, 4, 6, 3, IN); p.rect(2, 3, 4, 1, IN); p.rect(0, 5, 8, 2, IN); p.rect(1, 5, 6, 1, CR); p.rect(2, 4, 4, 1, CR); p.rect(1, 6, 6, 1, LV); p.px(3, 3, CR); p.px(2, 5, LV); p.px(5, 4, LV); p.px(4, 6, CR); } },   // a small heap of grains
+    fishgear: { hold: false, icon: p => { [[0, 7], [1, 6], [2, 5], [3, 4], [4, 3]].forEach(q => p.px(q[0], q[1], WN)); p.px(5, 2, IN); p.px(6, 1, LV); p.px(7, 0, LV); p.px(5, 0, LV); p.px(5, 1, IN); p.px(7, 2, LV); p.px(6, 2, IN); p.px(1, 7, IN); p.px(0, 6, IN); } }
   });
   G.ISLAND_ART.flintrock_g = G.ISLAND_ART.flintrock;
   /* cooked food, and a coconut that has been opened: the same picture with a mark (two wisps of steam; the white of the nut) */
   const steamed = id => p => { G.items[id].icon(p); p.px(6, 0, CR); p.px(7, 1, CR); p.px(5, 1, CR); };
   G.defineItems({
-    fish_c: { name: 'COOKED FISH', hold: false, icon: steamed('fish') }, grub_c: { name: 'COOKED GRUB', hold: false, icon: steamed('grub') }, snail_c: { name: 'COOKED SNAIL', hold: false, icon: steamed('snail') },
-    cassava_c: { name: 'COOKED CASSAVA', hold: false, icon: steamed('cassava') }, egg_c: { name: 'COOKED EGG', hold: false, icon: steamed('egg') },
-    chicken_c: { name: 'COOKED CHICKEN', hold: false, icon: steamed('chicken') }, rice_c: { name: 'COOKED RICE', hold: false, icon: steamed('rice') },
-    coconut_o: { name: 'OPEN COCONUT', hold: false, icon: p => { p.disc(4, 4, 3, IN); p.disc(4, 4, 2, WN); p.rect(3, 3, 3, 2, CR); p.px(4, 5, CR); } }
+    fish_c: { hold: false, icon: steamed('fish') }, grub_c: { hold: false, icon: steamed('grub') }, snail_c: { hold: false, icon: steamed('snail') },
+    cassava_c: { hold: false, icon: steamed('cassava') }, egg_c: { hold: false, icon: steamed('egg') },
+    chicken_c: { hold: false, icon: steamed('chicken') }, rice_c: { hold: false, icon: steamed('rice') },
+    coconut_o: { hold: false, icon: p => { p.disc(4, 4, 3, IN); p.disc(4, 4, 2, WN); p.rect(3, 3, 3, 2, CR); p.px(4, 5, CR); } }
   });
+  /* A THING'S NAME IS THE CATALOGUE'S (catalog.js, THINGS: its word, or artName where the picture is named apart). The pictures
+     above carry no name of their own for a thing or a container the catalogue has: one place for every name. */
+  { const C0 = window.SURVIVOR_CATALOG, T = C0.THINGS, B = C0.BOXES; Object.keys(T).forEach(id => { if (G.items[id]) G.items[id].name = T[id].artName || T[id].word; }); Object.keys(B).forEach(id => { if (G.items[id]) G.items[id].name = B[id].name; }); }
 })();

@@ -50,6 +50,7 @@
 </main>
 <iframe id="game" title="the game, for its pictures" aria-hidden="true"></iframe>
 <script src="stories/survivor/catalog.js"></script>
+<script src="stories/survivor/events.js"></script>
 <script>
 (function () {
   'use strict';
@@ -58,12 +59,14 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const title = s => s.charAt(0) + s.slice(1).toLowerCase();
   const r1 = n => Math.round(n * 10) / 10;
+  const at = (o, path) => path.split('.').reduce((a, k) => a == null ? a : a[k], o), show = v => Array.isArray(v) ? v.join(' / ') : v;
+  const clock = h => Math.floor(h) + ':' + String(Math.round((h % 1) * 60)).padStart(2, '0');
 
   /* ---------- worked out from the catalogue (nothing here is a number of its own) ---------- */
   /* what a camp gets of each thing: on day one, and each day after */
   const supply = {};
   Object.keys(R).forEach(k => { const r = R[k], n = r.camp.n; Object.keys(r.gives).forEach(id => { const g = r.gives[id];
-    supply[id] = g.aDay != null ? { from: r.name, start: g.aDay, day: g.aDay } : g.first != null ? { from: r.name, start: n * g.first, day: 0, later: n * g.more, once: true } : { from: r.name, start: n * g.each, day: n * 24 / g.regrowHours }; }); });
+    supply[id] = g.aDay != null ? { from: r.name, start: g.aDay, day: g.aDay } : g.first != null ? { from: r.name, start: n * g.first, day: 0, later: n * g.more, once: true } : g.allBackHours != null ? { from: r.name, start: n * g.each, day: n * g.each * 24 / g.allBackHours } : { from: r.name, start: n * g.each, day: n * 24 / g.regrowHours }; }); });
   const costOf = needs => Object.keys(needs || {}).map(k => needs[k] + ' ' + (T[k] ? T[k].host || title(T[k].word) : k).toLowerCase()).join(' + ');
   /* how long a camp's own supply takes to pay for it: the slowest of its needs (days; 0 = from what stands on day one) */
   const daysFor = needs => Math.max(0, ...Object.keys(needs || {}).map(k => { const s = supply[k]; if (!s) return 0; if (needs[k] <= s.start) return 0; return s.day ? (needs[k] - s.start) / s.day : Infinity; }));
@@ -79,17 +82,25 @@
         .concat(Object.keys(C.CRAFTS).map(id => { const b = C.CRAFTS[id], n = sizeOf(b.needs); return { id, name: title(b.name), cat: 'Craft', cost: costOf(b.needs), size: n, pts: b.pts || 0, per: null, days: r1(daysFor(b.needs)), holds: null }; })),
       cols: [['name', 'Build'], ['cat', 'Kind'], ['cost', 'Costs'], ['size', 'Pieces', 1], ['pts', 'Points', 1], ['per', 'Pieces a point', 1], ['days', 'Days of a camp\'s supply', 1], ['holds', 'Holds', 1]], sort: ['size', 1] },
     island: { name: 'The island', rows: () => [].concat(...Object.keys(R).map(k => { const r = R[k]; return Object.keys(r.gives).map(id => { const g = r.gives[id], s = supply[id];
-        return { id, name: r.name, cat: 'Island', gives: title(T[id].word), n: r.camp.n, near: r.camp.band[0], far: r.camp.band[1], each: g.each != null ? g.each : g.first != null ? g.first + ' + ' + g.more : '', back: g.regrowHours ? 'One every ' + g.regrowHours + ' h' : g.moreAfterMin ? 'One more after ' + g.moreAfterMin + ' min, then none' : g.aDay ? g.aDay + ' of the ' + r.camp.n + ' each day' : '', start: s.start, day: r1(s.day) }; }); })),
+        return { id, name: r.name + (r.camp.atLeast ? ' (or more)' : ''), cat: 'Island', gives: title(T[id].word), n: r.camp.n, near: r.camp.band[0], far: r.camp.band[1], each: g.each != null ? g.each : g.first != null ? g.first + ' + ' + g.more : '', back: g.allBackHours ? 'All back after ' + g.allBackHours + ' h' : g.regrowHours ? 'One every ' + g.regrowHours + ' h' : g.moreAfterMin ? 'One more after ' + g.moreAfterMin + ' min, then none' : g.aDay ? g.aDay + ' of the ' + r.camp.n + ' each day' : '', start: s.start, day: r1(s.day) }; }); })),
       cols: [['name', 'Plant or rock'], ['gives', 'Gives'], ['n', 'A camp has', 1], ['near', 'Nearest', 1], ['far', 'Farthest', 1], ['each', 'On each'], ['back', 'Comes back'], ['start', 'A camp, day one', 1], ['day', 'A camp, a day', 1]], sort: ['start', -1] },
-    dials: { name: 'Dials', rows: () => { const U = C.TUNE, out = [], add = (g, n, v, w) => out.push({ id: null, name: n, cat: g, val: Array.isArray(v) ? v.join(' / ') : v, what: w });
-        add('Hunger', 'Hours from full to empty', U.belly.hours, ''); add('Hunger', 'Drains faster when full', U.belly.steep + ' times', '');
-        add('Thirst', 'Hours from full to empty', U.thirst.hours, ''); add('Thirst', 'Points an hour, by level', U.thirst.pts, 'empty / low / medium / high');
-        add('Fire', 'Hours a full fire burns', U.fire.hours, ''); add('Fire', 'Hours one stick adds', U.fire.stick, ''); add('Fire', 'Points an hour, by level', U.fire.pts, 'out / low / steady / roaring'); add('Fire', 'Cooking speed, by level', U.fire.cook, 'out / low / steady / roaring');
-        add('Fire', 'Sticks carried at once', U.fire.carry, ''); add('Fire', 'Sticks a tree gives', U.fire.perTree, ''); add('Fire', 'Hours for a tree to grow back', U.fire.regrow, '');
-        add('Sleep', 'Points an hour asleep on a mat', U.sleep.mat, 'at night'); add('Sleep', 'Points an hour asleep in a chair', U.sleep.chair, 'at night');
-        add('Backpack', 'Slots', U.pack.slots, ''); Object.keys(C.BOXES).forEach(k => add('Containers', title(C.BOXES[k].name), C.BOXES[k].cap[0] + ' slots of ' + C.BOXES[k].cap[1], (C.BOXES[k].food ? 'food only' : '') + (C.BOXES[k].one ? ', one kind' : '')));
-        add('The island', 'Farthest anything stands from a camp\'s beach', C.SPAWN_MAX + ' tiles', ''); return out; },
-      cols: [['cat', 'Dial'], ['name', 'What'], ['val', 'Value', 1], ['what', 'Notes']], sort: ['cat', 1] }
+    dials: { name: 'Dials', rows: () => { const out = [], add = (g, n, v, w) => out.push({ id: null, name: n, cat: g, val: show(v), what: w });
+        /* every dial of TUNE, in the words the catalogue gives it (LABELS: "Group: what it is") */
+        Object.keys(C.LABELS).filter(q => !/^bots\./.test(q)).forEach(q => { const L = C.LABELS[q], k = L.indexOf(': '); add(L.slice(0, k), L.slice(k + 2, k + 3).toUpperCase() + L.slice(k + 3), at(C.TUNE, q), ''); });
+        Object.keys(C.BOXES).forEach(k => add('Containers', title(C.BOXES[k].name), C.BOXES[k].cap[0] + ' slots of ' + C.BOXES[k].cap[1], (C.BOXES[k].food ? 'food only' : '') + (C.BOXES[k].one ? ', one kind' : '')));
+        add('The island', 'Farthest anything stands from a camp\'s beach', C.SPAWN_MAX + ' tiles', ''); add('The island', 'Nothing is planted nearer the beach than', C.SPAWN_CLEAR + ' tiles', ''); return out; },
+      cols: [['cat', 'Dial'], ['name', 'What'], ['val', 'Value', 1], ['what', 'Notes']], sort: ['cat', 1] },
+    bots: { name: 'Computer players', rows: () => { const B = C.BOTS, out = [];
+        Object.keys(C.LABELS).filter(q => /^bots\./.test(q)).forEach(q => out.push({ id: null, name: C.LABELS[q], cat: /^bots\.body/.test(q) ? 'Body' : 'Brain', val: show(at({ bots: B }, q)), what: '(C)' }));
+        B.scheds.forEach(([k, n]) => out.push({ id: null, name: n + ': hours in the game', cat: 'Hours', val: B.hours[k].map(h => clock(h[0]) + ' to ' + clock(h[1])).join(', '), what: '(C)' }));
+        out.push({ id: null, name: 'Casual: the lunch visit, every other day', cat: 'Hours', val: clock(B.hours.lunch[0]) + ' to ' + clock(B.hours.lunch[1]), what: '(C)' });
+        out.push({ id: null, name: 'What they eat, the first they have', cat: 'Body', val: B.eats.map(id => title(T[id].word)).join(', '), what: '' }); return out; },
+      cols: [['cat', 'Part'], ['name', 'What'], ['val', 'Value', 1], ['what', 'Notes']], sort: ['cat', 1] },
+    styles: { name: 'Play styles', rows: () => { const B = C.BOTS; return Object.keys(B.styles).map(n => Object.assign({ id: null, name: n, cat: 'Style' }, B.styles[n])); },
+      cols: [['name', 'Style']].concat(C.BOTS.dials.concat(C.BOTS.numbers, [C.BOTS.efficient]).map(q => [q[0], q[1], 1])), sort: ['name', 1] },
+    events: { name: 'Events', rows: () => (window.SURVIVOR_EVENTS ? SURVIVOR_EVENTS.EVENTS : []).map(e => ({ id: null, name: e.icon + ' ' + e.name, cat: 'Event', stages: e.stages.map(q => q.name).join(' \u2192 '), n: e.stages.length,
+        leaves: (e.leaves || []).map(k => SURVIVOR_EVENTS.STANDINGS[k]).join(', '), own: e.stages.filter(q => q.panel).map(q => q.name).join(', ') })),
+      cols: [['name', 'Event'], ['stages', 'Stages'], ['n', 'How many', 1], ['leaves', 'Leaves behind'], ['own', 'Hand-built stages']], sort: ['n', -1] }
   };
   let view = 'things', cat = '', sortBy = null, dir = 1, pics = null;
   const NOTE = { found: 'found', blade: 'blade', tribeTool: 'tribe tool', secret: 'secret', needsBox: 'needs a container', handsOnly: 'hands only', trail: 'trail torch', owned: 'everyone has one' };

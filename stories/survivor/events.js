@@ -192,6 +192,13 @@
       { c: 'button', label: '🤝 Drop your buffs', id: 'evmerge', cls: 'quiet', do: 'mergeCut' }] }] }
   ];
   const CONTROLS = ['status', 'who', 'where', 'how', 'left', 'option', 'line', 'button'];
+  /* WHERE A PLAYER STANDS (Tom, 2026-12-08): each standing and the host's words for it. An event's "leaves" names these. */
+  const STANDINGS = { in: 'In the game', out: 'Voted out', leave: 'On leave', exile: 'On Exile', sit: 'Sitting out' };
+  /* THE USUAL PLACES an event gathers at: [the area on the set, its name for the host, the words on the players' screens] */
+  const PLACES = [['MANA OVAL', 'Challenge area', 'THE CHALLENGE'], ['MANA TRIBAL', 'Tribal Council', 'TRIBAL COUNCIL']];
+  /* A CHALLENGE'S PRIZES: the three boxes they are sorted into, and the trips that can be won */
+  const PRIZE_BOXES = [['hand', 'Handed over'], ['camp', 'At camp'], ['trip', 'A trip away']];
+  const TRIPS = [['trip:feast', 'Feast'], ['trip:picnic', 'Picnic'], ['trip:night', 'Night away']];
   /* THE ORDER THE VOTES ARE READ IN. The show's host puts them in order for suspense: the top two are kept level for
      as long as possible and the deciding vote comes last; once the result is certain the rest stay unread.
      votes: [{ by, for, ... }]  ->  { order: the votes to read, in order; out: who goes, or null on a tie; unread: how many are left unread; tie: [names] } */
@@ -214,6 +221,6 @@
        all and is shown where to stop: Tom, 2026-12-04) */
     return { order, out: top, unread: rest.length, tie: [], all: order.concat(rest), seal: order.length - 1 };
   }
-  const api = { STEPS, EVENTS, CONTROLS, readingOrder, stepsOf: kind => STEPS[kind] || STEPS.other };
+  const api = { STEPS, EVENTS, CONTROLS, STANDINGS, PLACES, PRIZE_BOXES, TRIPS, readingOrder, stepsOf: kind => STEPS[kind] || STEPS.other };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SURVIVOR_EVENTS = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -174,7 +174,8 @@
      dark: 0 in full day, 1 in full night, smooth between (Tom: "All transitions smooth, never a snap"): the fade is ISLAND.fade minutes, at the end of each part,
      or a tenth of the shorter part when the cycle is short (Claude's numbers). dusk: 0 to 1 through the evening fade, for its warm
      tint. Pure: the host's page and the game read the same answer from the same season. */
-  const ISLAND = { day: 7, night: 5, fade: 30 };
+  const CATALOG = root.SURVIVOR_CATALOG || (typeof require !== 'undefined' ? require('./catalog.js') : null);
+  const ISLAND = CATALOG.TUNE.clock;                             // (catalog.js, TUNE.clock)
   function island(season, now) {
     const C = Object.assign({}, ISLAND, (season && season.clock) || {}), H = 3600000, t0 = C.start != null ? C.start : ((season && season.begunAt) || 0), t = now == null ? Date.now() : now;
     const dayMs = Math.max(0.25, C.day) * H, nightMs = Math.max(0.25, C.night) * H, cyc = dayMs + nightMs, f = Math.min(C.fade * 60000, Math.min(dayMs, nightMs) / 10);

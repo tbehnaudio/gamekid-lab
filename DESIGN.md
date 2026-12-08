@@ -84,7 +84,7 @@ write a link or a short pointer instead.
 | Thing | Defined in | Described in |
 |-------|-----------|--------------|
 | The pause menu (ESC / MENU) | `src/engine_menu.js` (`HEAD` and `TAIL`) | "The pause menu" just below |
-| SURVIVE's things and numbers: every item, build, craft, container, what the island gives and how fast, hunger, thirst, fire, sleep | `stories/survivor/catalog.js` (check: `node tools/check_survivor_catalog.js`; seen on `survivor_balance.html`) | `stories/survivor/DESIGN.md`, 2026-12-08, "The catalogue" |
+| SURVIVE's things and numbers: every item, build, craft, container, fixture, what the island gives and how fast, every dial (with its line of plain words), the computer players (the map of what lives where: `stories/survivor/RULES.md`, "Where data lives") | `stories/survivor/catalog.js` (check: `node tools/check_survivor_catalog.js`; seen on `survivor_balance.html`) | `stories/survivor/DESIGN.md`, 2026-12-08, "The catalogue" |
 | SURVIVE's events on the host's Events tab: each event's stages and what each stage shows | `stories/survivor/events.js`, EVENTS (check: `node tools/check_survivor_events.js`) | `stories/survivor/DESIGN.md`, 2026-12-08, "events as data" |
 | Button names in text (`{A}`, `{B}`, `{MENU}`, `{MOVE}`; `{A2}`, `{B2}` for a story with the two extra buttons) | `src/core.js` (`G.btn`) | `README.md` |
 | The phone controls: D-pad, A, B, MENU, and A2 and B2 for a story that asks for them; a story's own console (GK_CONSOLE: the MENU button's label and size, extra buttons, the gear as the game's settings, how far the big button keeps below the screen) | `src/pad.js` (its top comment) | the decision log, 2026-11-29 on |

@@ -138,12 +138,12 @@
   /* EVERY CAMP HAS THE SAME TO LIVE ON (Tom, 2026-12-06: "I want all the islands to be balanced ... we can make them all equal right
      now to our best guess and then tune later"). Measured within a tribe's reach of its beach (36 tiles), the five camps ran
      from 7 palms to 23, 8 firewood trees to 251, no bamboo to 94, and 17 to 24 rocks. Now each camp is topped up to the same
-     floor: EVEN.palms coconut palms, EVEN.rocks loose rocks, and at least EVEN.trees firewood trees and EVEN.bamboo bamboo.
+     floor: SPAWN.palms.n coconut palms, SPAWN.rocks.n loose rocks, SPAWN.bamboo.n bamboo, and at least EVEN.trees firewood trees.
      The extra ones stand on clear sand or grass near the camp, the same places on every device (picked by a fixed scramble
      of the tile's place), never right where the tribe stands, never side by side, never on the marooning's stage.
      Palms and rocks decide food, so they are made equal; firewood only needs enough, so a camp with more keeps it. Bamboo
      is made equal since 2026-12-07 (five stands, below). THE NUMBERS ARE CLAUDE'S BEST GUESS, here to be turned. tools: /home/claude/tools/camp_balance.py measures them. */
-  const EVEN = { reach: 36, palms: 24, rocks: 24, trees: 40, bamboo: 5, clear: 9 };
+  const EVEN = window.SURVIVOR_CATALOG.VIEWS.WORLD();              // reach, trees, clear (catalog.js: RESOURCES.tree and SPAWN_CLEAR; palms, rocks, bamboo and pines are SPAWN, below)
   /* THE WELL TRAIL (Tom, 2026-12-07, by voice). Where the wells really stand could not be found (the camps are under tree cover on
      every picture). "that would be good if every camp had a little path or a little trail. We could just put the well at the end
      of it at about 40 meters in the map length, or proportionate ... The well isn't hidden." "if there's not already a trail
@@ -160,7 +160,7 @@
      The paths: "pretty good. They were just a little thick" ... "Yes, a bit thinner."). This replaces the 40 metres above.
      So for every camp: "back" is away from the water, leaning toward the middle of the camp's own bounds. The well stands where
      the camp's bounds end that way (WELL.in tiles in from the edge). A footpath ONE tile wide runs to it from the beach in an S. Where the S would cross water or leave the camp it is drawn flatter, and then straight. THE NUMBERS ARE CLAUDE'S. */
-  const WELL = { in: 2, sway: 4, from: 4 }, WELLS = {};
+  const WELL = window.SURVIVOR_CATALOG.TUNE.well, WELLS = {};       // (catalog.js, TUNE.well)
   const noPath = t => wet(t) || t === '#' || t === 'H';              // (wet: further down; this runs long after it is set)
   const inside = (pts, x, y) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[i], b = pts[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
   function wellTrail(b, c) {
@@ -206,7 +206,7 @@
      numbers: 12 pines of 3 leaves is 36 leaves, and six mats and six woven pillows are 30). The rest of a camp's screw pines, and
      the palms past its 24, stand as casuarinas (nokonoko, the tree of these beaches), which give nothing and look like neither. */
   const SPAWN = window.SURVIVOR_CATALOG.VIEWS.SPAWN();            // the counts and bands themselves are in catalog.js (RESOURCES: camp)
-  G.SURVIVOR_SPAWN = SPAWN;
+  G.SURVIVOR_SPAWN = SPAWN; G.SURVIVOR_WORLD_T = { reach: EVEN.reach, trees: EVEN.trees, clear: EVEN.clear, well: WELL };   // (tests: the catalogue's check compares them)
   const campZones = name => ((SET && SET.bounds) || []).filter(q => (q.kind === 'camp' && q.name === name) || q.of === name);
   /* walking a whole camp takes a moment (more than half a second on a laptop), so what it works out is kept on the device and
      used again next time, as long as the rules and the set are the same (evenKey) */

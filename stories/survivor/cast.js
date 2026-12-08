@@ -51,7 +51,8 @@
 
   /* ---------------- the host has you ---------------- */
   const todo = []; let held = false, wake = null, cut = null, dark = null, ride = null;
-  const RIDE = 270;                               // frames of the boat ride (about four and a half seconds)
+  const RIDE = window.SURVIVOR_CATALOG.TUNE.boats.ride; G.SURVIVOR_RIDE = RIDE;   // (catalog.js, TUNE.boats)
+                                // frames of the boat ride (about four and a half seconds)
   const riders = {};
   function rideStyle() {                          // the player as they look now, sitting in a boat
     const b = G.player.style; if (!b) return null; if ((b.addons || []).indexOf('boat') >= 0) return b;
