@@ -54,8 +54,8 @@ with sync_playwright() as p:
     ev("([n, camp]) => { const c = CREWVIEW.crew, w = CREWVIEW.whereIs(n); c.ground = c.ground.filter(q => q.item !== 'flint'); c.things = c.things.filter(q => q.id !== 'tcr'); const f = c.things.find(q => q.id === 'tfire'); f.until = 0; f.wood = 0; c.ground.push({ map: 'world', x: w.home.x + 3, y: w.home.y + 20, item: 'flintrock', by: 'ISLAND', flint: camp }); CREWVIEW.brain.sight = 80; }", [A, camp])
     sc = ev("(n) => CREWVIEW.botScores(n)", A); got = ev("(n) => CREWVIEW.botThink(n)", A)
     ok("the fire cold, no flint, a flint rock somewhere round camp: the hunt comes first (%s)" % sc, got == "hunt" and max(sc, key=lambda q: q["score"])["kind"] == "hunt", [sc, got])
-    k = wait("() => CREWVIEW.botPack('%s').flintrock > 0" % A); ok("they come on it and keep it (after %s s)" % k, k is not None and not ev("() => CREWVIEW.crew.ground.some(g => g.item === 'flintrock')"), ev("(n) => CREWVIEW.botPack(n)", A))
-    wait(idle, 40); got = ev("(n) => CREWVIEW.botThink(n)", A); k1 = wait("() => CREWVIEW.crew.things.find(c => c.id === 'tfire').until > Date.now()"); wait(idle, 30)
+    k = wait("() => CREWVIEW.botPack('%s').flintrock > 0" % A, 120);   # (the rock lies 50 to 60 out since the 21:59 call: a longer walk) ok("they come on it and keep it (after %s s)" % k, k is not None and not ev("() => CREWVIEW.crew.ground.some(g => g.item === 'flintrock')"), ev("(n) => CREWVIEW.botPack(n)", A))
+    wait(idle, 90); got = ev("(n) => CREWVIEW.botThink(n)", A); k1 = wait("() => CREWVIEW.crew.things.find(c => c.id === 'tfire').until > Date.now()"); wait(idle, 30)
     after = ev("() => CREWVIEW.crew.ground.filter(g => g.item === 'flintrock').map(g => [g.flint, g.by])")
     ok("with the rock they light the fire; it is spent, and another turns up in that camp", got == "wood" and k1 is not None and not ev("(n) => CREWVIEW.botPack(n).flintrock", A) and after == [[camp, "ISLAND"]], [got, k1, after])
     # keen on fire, the fire burning, the tribe has no need: still out looking

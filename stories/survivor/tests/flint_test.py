@@ -28,7 +28,7 @@ pg.wait_for_timeout(1200)
 ins = ev("(rs) => rs.map(g => G.survivorCampOf(g.x, g.y) === g.flint && 'sg'.includes(G.islandGround(g.x, g.y)))", rocks) if rocks else []
 check("each lies on open ground inside its own camp's bounds", bool(ins) and all(ins), ins)
 far = ev("(rs) => rs.map(g => { const n = { 'TAVUA: NORTH-EAST CAMP': 'TAVUA NE CAMP', 'TAVUA: SOUTH-EAST CAMP': 'TAVUA SE CAMP', 'MONURIKI: CAMP': 'MONURIKI CAMP', 'TAVUA: SOUTH CAMP': 'TAVUA SOUTH CAMP', 'MONU: SOUTH-WEST CAMP': 'MONU SW CAMP' }[g.flint], b = n && G.islandBeach(n); return b ? Math.max(Math.abs(g.x - b.x), Math.abs(g.y - b.y)) : 999; })", rocks)
-check("and within reach of its camp's beach, 50 tiles (%s) (Tom, 2026-12-07: \"let's up that to 50\")" % far, bool(far) and all(d <= 50 for d in far))
+check("and 50 to 60 tiles from its camp's beach (%s) (Tom, 2026-12-07, 21:59 call: \"the most punishing thing\"; \"60 is our max\")" % far, bool(far) and all(50 <= d <= 60 for d in far))
 mine = rocks[0] if rocks else None
 if mine:
     step = ev("([x, y]) => { for (const d of [[0, 1], [1, 0], [-1, 0], [0, -1]]) { if ('sgp'.includes(G.islandGround(x + d[0], y + d[1]))) { G.ISLAND.go({ x: x + d[0], y: y + d[1] }, 'TEST'); G.player.dir = { '0,1': 'up', '1,0': 'left', '-1,0': 'right', '0,-1': 'down' }[d + '']; return d; } } return null; }", [mine["x"], mine["y"]]); pg.wait_for_timeout(1200)

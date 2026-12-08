@@ -145,7 +145,11 @@ const MARKS = [], mark = (x, y, c) => MARKS.push([Math.round(x), Math.round(y), 
 /* what the game uses a place for, where that differs from what the picture shows there. The built pad by the east beach is where
    the newer "Survivor Tribal Council" pin sits (Tom, 2026-12-04: two Tribal sites, the host picks), so the game's second Tribal set stands on it. */
 const USE = { mana_pad_b: 'tribal' };
-const BOUNDS = W.zones.map(z => ({ name: names[codeOf[z.id]], kind: USE[z.id] || z.kind, line: round(z.shape) }));
+/* A PIECE OF A CAMP (Tom, 2026-12-07, 21:59 call, asked whether the whole North-East Pier should count as the North-East camp's:
+   "Yes, it should."). Such a zone keeps its own outline and name, and says whose camp it is part of (of): the game treats its
+   ground as that camp's. */
+const PART = { tavua_ne_landing: 'tavua_ne_camp' };
+const BOUNDS = W.zones.map(z => Object.assign({ name: names[codeOf[z.id]], kind: USE[z.id] || z.kind, line: round(z.shape) }, PART[z.id] ? { of: names[codeOf[PART[z.id]]] } : {}));
 /* BAMBOO ROUND EVERY CAMP (Tom, 2026-12-01: "bamboo should be the primary construction element, meaning bamboo plants
    should be readily available around camp"). Five stands a camp, set back from its beach, each a clump of canes with
    gaps to walk through. OUR CALL: where they stand is made up; that the show's shelters are bamboo is not. */

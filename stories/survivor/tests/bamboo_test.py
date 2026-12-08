@@ -12,8 +12,8 @@ for i in range(60):
     if ev("() => G.state.scene === 'world' && !G.busy && !G.dlg && !G.listUI && G.map && !!G.map.world"): break
     pg.keyboard.press("z"); pg.wait_for_timeout(220)
 pg.wait_for_timeout(1500)
-n = ev("""() => { const out = {}; ['TAVUA NE CAMP', 'TAVUA SE CAMP', 'MONURIKI CAMP', 'TAVUA SOUTH CAMP', 'MONU SW CAMP'].forEach(c => { const b = G.islandBeach(c); let k = 0; for (let y = b.y - 36; y <= b.y + 36; y++) for (let x = b.x - 36; x <= b.x + 36; x++) if (G.islandGround(x, y) === 'm') k++; out[c] = k; }); return out; }""")
-check("five stands within reach of every camp (%s)" % n, all(v == 5 for v in n.values()))
+n = ev("""() => { const out = {}; ['TAVUA NE CAMP', 'TAVUA SE CAMP', 'MONURIKI CAMP', 'TAVUA SOUTH CAMP', 'MONU SW CAMP'].forEach(c => { const b = G.islandBeach(c), camp = G.survivorCampOf(b.x, b.y); const st = G.islandStands(camp).map(q => Math.max(Math.abs(q[0] - b.x), Math.abs(q[1] - b.y))); let k = 0; for (let y = b.y - 400; y <= b.y + 400; y++) for (let x = b.x - 400; x <= b.x + 400; x++) if (G.islandGround(x, y) === 'm' && G.survivorCampOf(x, y) === camp) k++; out[c] = [k, Math.min(...st), Math.max(...st)]; }); return out; }""")
+check("every camp has exactly five stands on its ground, all 20 to 50 from its beach (21:59 call) (%s)" % n, all(v[0] == 5 and v[1] >= 20 and v[2] <= 50 for v in n.values()))
 b = ev("() => { const a = G.islandPlace(); for (let q = 1; q < 80; q++) for (let dy = -q; dy <= q; dy++) for (let dx = -q; dx <= q; dx++) { const x = a.x + dx, y = a.y + dy; if (G.islandGround(x, y) === 'm' && 'sgp'.includes(G.islandGround(x, y + 1))) return [x, y]; } return null; }")
 ev("([x, y]) => { G.ISLAND.go({ x, y: y + 1 }, 'TEST'); G.player.dir = 'up'; G.S.flags.hand = 'machete'; }", b); pg.wait_for_timeout(800)
 left = lambda: ev("([x, y]) => G.survivorStand(x, y)", b)
@@ -37,7 +37,7 @@ age(4); check("six hours: three", left() == 3, left())
 age(40); check("and never more than six", left() == 6, left())
 # six of a food in the backpack
 ev("() => { const f = G.S.flags; f.hand = null; f.coconut = 5; }")
-c0 = ev("() => { const a = G.islandPlace(); const c = JSON.parse(localStorage.getItem('survivor-crew-v1')); c.ground = (c.ground || []).filter(g => g.item !== 'coconut'); for (const d of [[1, 0], [-1, 0], [0, 1], [2, 0], [-2, 0]]) { if ('sgp'.includes(G.islandGround(a.x + d[0], a.y + d[1])) && c.ground.filter(g => g.item === 'coconut').length < 2) c.ground.push({ id: 'g' + Math.random(), map: 'world', x: a.x + d[0], y: a.y + d[1], item: 'coconut' }); } localStorage.setItem('survivor-crew-v1', JSON.stringify(c)); new BroadcastChannel('survivor-island').postMessage({ t: 'crew', crew: c }); return c.ground.filter(g => g.item === 'coconut').map(g => [g.x - a.x, g.y - a.y]); }")
+c0 = ev("() => { const a = G.islandPlace(); const c = JSON.parse(localStorage.getItem('survivor-crew-v1')); c.ground = (c.ground || []).filter(g => g.item !== 'coconut'); for (const d of [[1, 0], [-1, 0], [0, 1], [2, 0], [-2, 0]]) { if (['s', 'g', 'p', 'y', 'G'].includes(G.islandGround(a.x + d[0], a.y + d[1])) && c.ground.filter(g => g.item === 'coconut').length < 2) c.ground.push({ id: 'g' + Math.random(), map: 'world', x: a.x + d[0], y: a.y + d[1], item: 'coconut' }); } localStorage.setItem('survivor-crew-v1', JSON.stringify(c)); new BroadcastChannel('survivor-island').postMessage({ t: 'crew', crew: c }); return c.ground.filter(g => g.item === 'coconut').map(g => [g.x - a.x, g.y - a.y]); }")
 pg.wait_for_timeout(600)
 r = ev("() => { const B = G.survivorBox; return null; }")
 def grab(d):

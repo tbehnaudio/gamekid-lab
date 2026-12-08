@@ -197,6 +197,7 @@
   G.survivorHoldTop = style => { const P = G.partsOf('person'); return style && style.small ? P.headTop.small : style && style.kid ? P.headTop.kid : P.headTop.adult; };
   G.sprite = function (style, dir, f, pose) {
     let im = sprite(style, dir, f, pose);
+    if (style && style.low) return folded(im);                     // someone else crouched (cast.js): folded as he is (2026-12-07)
     const P = G.player;
     if (!P || style !== P.style || !G.state || G.state.scene !== 'world') return im;
     if (G.tick < kickUntil) im = sprite(style, dir, 1, 'kick');                                     // the kick, standing or on the move

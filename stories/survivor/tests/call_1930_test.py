@@ -16,7 +16,7 @@ with sync_playwright() as p:
     # THE FLINT ROCK: within 50 tiles of the camp's beach, inside its bounds, and some past the old 36
     d = ev("""() => { const G = %s, out = []; G.ISLAND_SET.bounds.filter(b => b.kind === 'camp').forEach(b => { const land = G.ISLAND_SET.boat.filter(q => /CAMP/.test(q.name)).map(q => G.islandBeach(q.name)).find(p => p && G.survivorCampOf(p.x, p.y) === b.name); if (!land) return;
       for (let n = 0; n < 40; n++) { const at = G.survivorFlintSpot(b.name, n); if (at) out.push([Math.max(Math.abs(at.x - land.x), Math.abs(at.y - land.y)), G.survivorCampOf(at.x, at.y) === b.name]); } }); return out; }""" % G)
-    ok("the flint rock lies within 50 tiles of its camp's beach, in its camp (%d spots tried)" % len(d), d and all(q[0] <= 50 and q[1] for q in d), d[:6])
+    ok("the flint rock lies 50 to 60 tiles from its camp's beach, in its camp (21:59 call: the far band) (%d spots tried)" % len(d), d and all(50 <= q[0] <= 60 and q[1] for q in d), d[:6])
     ok("and it can lie past the old 36 (farthest %d)" % max(q[0] for q in d), max(q[0] for q in d) > 36)
     pg.click("#tools [data-tool=gear]"); pg.wait_for_timeout(500)
     ev("() => { CREWVIEW.fillAll(); document.querySelector('#begin').click(); }"); pg.wait_for_timeout(800)
