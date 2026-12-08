@@ -746,7 +746,7 @@
     const P = G.player, f = F();
     const out = G.map.world ? { x: G.map.world.x0 + P.tx + P.mx, y: G.map.world.y0 + P.ty + P.my } : null;   // out on the big island: the place in whole-island tiles
     tellMine();
-    const msg = { t: 'pos', me: meName(), tools: toolsHeld(), who: G.HOSTMODE ? 'HOST' : 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, seat: f.seat || null, chair: f.chair || null, torch: f.hand === 'torch_l' ? 'lit' : f.hand === 'torch' ? 'hand' : (f.torch || 0) > 0 ? 'pack' : f.torchSet ? 'holder' : null, carry: BOXES[f.hand] ? f.hand : null, has: (f.finds || []).map(n => n.name), belly: stepOf(belly().v), fed: Math.round(belly().fed * 10) / 10, thirst: thirstLvl(), drank: Math.round(thirst().fed * 100) / 100, deeds: f.deeds || null };
+    const msg = { t: 'pos', me: meName(), tools: toolsHeld(), who: G.HOSTMODE ? 'HOST' : 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, seat: f.seat || null, chair: f.chair || null, crouch: !!(G.survivorCrouching && G.survivorCrouching()), torch: f.hand === 'torch_l' ? 'lit' : f.hand === 'torch' ? 'hand' : (f.torch || 0) > 0 ? 'pack' : f.torchSet ? 'holder' : null, carry: BOXES[f.hand] ? f.hand : null, has: (f.finds || []).map(n => n.name), belly: stepOf(belly().v), fed: Math.round(belly().fed * 10) / 10, thirst: thirstLvl(), drank: Math.round(thirst().fed * 100) / 100, deeds: f.deeds || null };
     const key = JSON.stringify(msg); if (key === lastSent) return;
     lastSent = key; msg.at = Date.now(); chan.postMessage(msg);
     if (!G.HOSTMODE) try { localStorage.setItem('survivor-presence', JSON.stringify(msg)); } catch (e) { /* fine */ }
@@ -832,7 +832,7 @@
     torch: 'TORCH', torch_l: 'LIT TORCH', ttorch: 'TRAIL TORCH', ttorch_l: 'LIT TRAIL TORCH', rice: 'RICE', rice_c: 'COOKED RICE', frond: 'FROND', flintrock: 'FLINT ROCK', flintrock_g: 'FLINT ROCK' };
   /* the host's catalogue (Tom, 2026-12-02): what the backpack calls a pile of each. They are carried and counted; what they DO (eating, tools) is not built. */
   const PILE = [['canteen', 'Canteen, empty'], ['canteen_f', 'Canteen, full'], ['rice', 'Rice'], ['rice_c', 'Cooked rice'], ['coconut', 'Coconuts'], ['coconut_o', 'Open coconuts'], ['fish_c', 'Cooked fish'], ['grub_c', 'Cooked grubs'], ['snail_c', 'Cooked snails'], ['cassava_c', 'Cooked cassava'], ['egg_c', 'Cooked eggs'], ['chicken_c', 'Cooked chicken'], ['fish', 'Fish'], ['grub', 'Grubs'], ['snail', 'Snails'], ['cassava', 'Cassava'], ['chicken', 'Chicken'], ['egg', 'Eggs'], ['torch', 'Torches'], ['blanket', 'Blankets'], ['pillow', 'Pillows'], ['tarp', 'Tarps'],
-    ['machete', 'Machete'], ['sword', 'Sword'], ['pot', 'Pot'], ['flint', 'Flint'], ['flintrock_g', 'Flint rock'], ['fishgear', 'Fishing spear'], ['bamboo', 'Bamboo'], ['frond', 'Fronds'], ['wood', 'Firewood']];
+    ['machete', 'Machete'], ['sword', 'Sword'], ['pot', 'Pot'], ['flint', 'Flint'], ['flintrock_g', 'Flint rock'], ['flintrock', 'Flint rock'], ['fishgear', 'Fishing spear'], ['bamboo', 'Bamboo'], ['frond', 'Fronds'], ['wood', 'Firewood']];
   function collect(x, y, walked) {
     const f = F(), l = lyingAt(G.mapId, x, y);
     if (!l || !WORD[l.item]) return null;                        // the backpack, the mat and the crew's plants are not picked up this way
@@ -1353,9 +1353,11 @@
          rock lights it once and is spent. Rubbing two sticks (30 presses) is gone. */
       /* THE MAP ONLY EVER SPAWNS ONE (Tom, 2026-12-07: "a host could give a flint rock ... it would be a one-time use" "but the map
          can only have one spawn in"). A rock the host gave is its own thing (flintrock_g): it is spent first, and no other turns up for it. */
-      const given = !mine && !(f.flint > 0) && f.flintrock_g > 0, rock = !mine && !(f.flint > 0) && (given || f.flintrock > 0);
+      /* A FLINT ROCK IN YOUR HANDS LIGHTS IT TOO (Tom, 2026-12-07, a bug: he held the camp's flint rock and could not use it). */
+      const held = f.hand === 'flintrock_g' ? 'g' : f.hand === 'flintrock' ? 'r' : null;
+      const given = !mine && !(f.flint > 0) && (f.flintrock_g > 0 || held === 'g'), rock = !mine && !(f.flint > 0) && (given || f.flintrock > 0 || held === 'r');
       if (!mine && !(f.flint > 0) && !rock) return say('No flint.');
-      if (given) f.flintrock_g--; else if (rock) f.flintrock--;                                   // the flint rock is good for one fire
+      if (given) { if (held === 'g') f.hand = null; else f.flintrock_g--; } else if (rock) { if (held === 'r' && !(f.flintrock > 0)) f.hand = null; else f.flintrock--; }   // the flint rock is good for one fire (the one in the pack first)
       c.until = now + c.wood * FIRE.stick * HOUR; c.wood = 0; G.audio.sfx('win'); G.toast(rock ? 'LIT. THE FLINT ROCK IS SPENT' : 'THE FIRE IS LIT'); G.unlock('fire');
       if (rock && !given) flintAgain(c.x, c.y);                            // and another turns up somewhere in the camp
       return done();

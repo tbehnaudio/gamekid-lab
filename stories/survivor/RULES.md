@@ -231,7 +231,9 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 - Votes: each values seven things in others, rolled at random (rest only 0 or 1), plus a small like or dislike. Lowest gets the vote. Real players are judged the same.
 - Host view: Players tab, open one: dials, Values in others, Thinks of.
 - Left alone whenever the host has them.
-- TODO: schedules (grinder, regular, casual; hours checked against the economy and real play). Off schedule means gone from the island unless sitting or sleeping.
+- Schedules BUILT: grinder ~14.5 h, regular ~5.5 h, casual ~1 h a day, local clock, each shifted up to 45 min. Rolled about 1:3:2; changeable on the card. (C)
+- Off its hours: to its mat if more night is ahead, a free chair if more day, else gone from the island. Back when its hours begin.
+- Their mat: Rest dial (0 never). Machete, 3 fronds by the frond rule, machete straight back, woven, laid near camp. A chair is last on their build list. (C)
 - TODO: live on while nobody is online. Stealing, all of them, about 0.9 thefts a season. Hidden powers: play when danger passes their nerve, always at the last chance.
 - TODO: challenge skill number. Sleep, map, idols.
 - TODO: a way to simulate whole seasons, replayable, to a merge, final three and jury vote. A simulated challenge is skill, nudged by condition, plus an equal random swing.
