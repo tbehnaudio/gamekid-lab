@@ -3675,4 +3675,8 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - So: the game is counted in days, like the show. A standard season is the show's number of days.
   - The show has two (checked 2026-12-08, Entertainment Weekly and others): 39 days for seasons 1 to 40 (season 2 ran 42), and 26 days from season 41 on, which the host has said is here to stay; season 50 kept 26. Open: which of the two is ours.
   - Open too: how long one game day lasts in real time for the players (today a game day is a real day).
+- 12:25, **a standard season is 26 days:** "Let's go with 26 for now, unfortunately, because it is the new era. So let's just try to stick with what is current." (Claude had picked 39 for the longer building stretch; Tom chose the current show.)
+  - By the rule of 2026-12-03 ("we probably still want to use the real world days as the day"), 26 game days are 26 real days. To confirm with Tom, since it sets every rate.
+  - Open: the day of the merge (said on the call as about day 12 to 14 for the new era: from memory, to be checked against a source before anything is built on it).
+  - NOT BUILT: Settings still starts a season at 3 days.
 
