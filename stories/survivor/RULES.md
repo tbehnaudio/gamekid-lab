@@ -42,6 +42,11 @@ See it all on `survivor_balance.html`.
 - While a tribe is together, helping the camp is helping yourself.
 - After the merge, a mechanic should offer three choices: help yourself, help the camp, or help a chosen few. Helping a chosen few is always seen by everyone. The bench is the model.
 
+## The game day
+- Everything on the clock counts game days. A season says how many real hours a game day lasts; 24 unless set.
+- A new rate is written in game hours or game days and goes through the game day (`data.js`, GAMEDAY and K). Points are paid by the game hour.
+- What a player does at the screen (cooking, walking) and the sky's day and night do not stretch.
+
 ## Scoring controls (against farming)
 - One fire pays a tribe: the one at the highest level, moment by moment. More fires earn nothing more.
 - One of each kind of build counts. Sleep pays for at most 10 hours a day.

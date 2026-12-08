@@ -1105,7 +1105,14 @@
   /* Worked out against Tom's target (two meals a day for an ordinary player, four or five to stay in the upper half): from
      full, about 2 hours on FULL, 2.5 on HALF HIGH, 3 on LOW, 4 on HALF LOW. One good meal is worth about 13 points; two a
      day earns about 25; five a day about 40. */
-  const BELLY = CAT.TUNE.belly;   // hours from full to empty; how many times faster it drains when full than when nearly empty
+  /* THE GAME DAY (Tom, 2026-12-08, the slinky: "If we have everything run on game days, then we can take that almost like a slinky ... and
+     put it between any number of real days"). A season has one number: how many real hours a game day lasts (season.clock.gameDay; 24
+     unless the host sets it). Everything that runs on the clock stretches by K = that / 24: hunger, thirst, how long wood burns, what
+     grows back, a rock's "today". Points are paid by the game hour, so a season scores the same however long it runs. What is done at
+     the screen does not stretch: cooking minutes, walking, the sky's day and night. It is read when the page opens. */
+  const GAMEDAY = (() => { try { const c = JSON.parse(localStorage.getItem('survivor-crew-v1')) || {}, h = c.season && c.season.clock && c.season.clock.gameDay; return h > 0 ? +h : 24; } catch (e) { return 24; } })(), K = GAMEDAY / 24;
+  G.SURVIVOR_GAMEDAY = { hours: GAMEDAY, k: K };
+  const BELLY = K === 1 ? CAT.TUNE.belly : { hours: CAT.TUNE.belly.hours * K, steep: CAT.TUNE.belly.steep };   // hours from full to empty; how many times faster it drains when full than when nearly empty
   const FOOD = CAT.VIEWS.FOOD();                                 // each food's worth, raw and cooked, and its minutes in the pot (catalog.js, THINGS: food)
   const STEP_NAME = { 0: 'EMPTY', 0.5: 'HALF LOW', 1: 'LOW', 1.5: 'HALF HIGH', 2: 'FULL', 2.5: 'HALF GREEN', 3: 'GREEN' };
   G.SURVIVOR_BELLY = BELLY; G.SURVIVOR_FOOD = FOOD;
@@ -1118,7 +1125,7 @@
     const B = f.belly; let h = Math.max(0, (t - B.t) / 3600000); B.t = t;
     while (h > 0 && B.v > 0) {                                   // step by step down: each step earns its own points for as long as he was on it
       const lvl = stepOf(B.v), edge = Math.max(0, (lvl - 0.5) / 2), tEdge = Math.log((B.v + kc) / (edge + kc)) / kb, d = Math.min(h, tEdge);
-      B.fed += lvl * d; B.v = d >= tEdge ? edge : (B.v + kc) * Math.exp(-kb * d) - kc; h -= d;
+      B.fed += lvl * d / K; B.v = d >= tEdge ? edge : (B.v + kc) * Math.exp(-kb * d) - kc; h -= d;
     }
     return B;
   }
@@ -1170,7 +1177,7 @@
      THE NUMBERS ARE CLAUDE'S, small so that food stays the main thing (Tom): a full thirst lasts THIRST.hours, and pays
      THIRST.pts an hour at low, medium, high. Three drinks a day earns about 3.6 points; never letting it drop about 7. Food
      earns about 25 on two meals. Not drinking never punishes anyone: an empty thirst only earns nothing. */
-  const THIRST = CAT.TUNE.thirst, THIRST_NAME = ['EMPTY', 'LOW', 'MEDIUM', 'HIGH'];
+  const THIRST = K === 1 ? CAT.TUNE.thirst : { hours: CAT.TUNE.thirst.hours * K, pts: CAT.TUNE.thirst.pts.map(p => p / K) }, THIRST_NAME = ['EMPTY', 'LOW', 'MEDIUM', 'HIGH'];
   G.SURVIVOR_THIRST = THIRST;
   const lvlOfThirst = v => Math.max(0, Math.min(3, Math.ceil(v * 3 - 1e-9)));
   function thirst(now) {                                         // bring the thirst up to date; returns { v, t, fed: the score so far }
@@ -1275,7 +1282,7 @@
      - Anyone at the fire can take the cooked food out. It never spoils.
      pts: points an hour at each level. cook: how fast it cooks at each level. near: how many steps away still counts as
      "at the fire". */
-  const FIRE = CAT.VIEWS.FIRE();                                 // (catalog.js: TUNE.fire, and what a tree gives from RESOURCES.tree)
+  const FIRE = (f => K === 1 ? f : Object.assign({}, f, { hours: f.hours * K, stick: f.stick * K, regrow: f.regrow * K, pts: f.pts.map(p => p / K) }))(CAT.VIEWS.FIRE());   // (a game day stretches how long wood burns and comes back, and pays by the game hour; cooking stays in real minutes)                                 // (catalog.js: TUNE.fire, and what a tree gives from RESOURCES.tree)
   G.SURVIVOR_FIRE = FIRE;
   const ON_FIRE = 'THE FIRE', HOUR = 3600000;
   const potOn = c => !!c.pot;                                    // is the pot on this fire?
@@ -1423,7 +1430,7 @@
   };
 
   /* the palms' numbers, to be turned: coconuts at first, how many more grow back, and after how many minutes */
-  const PALM = CAT.VIEWS.PALM();
+  const PALM = (q => K === 1 ? q : Object.assign({}, q, { regrow: q.regrow * K }))(CAT.VIEWS.PALM());
   G.SURVIVOR_PALM = PALM;
   const palms = () => crew.palms || (crew.palms = {});
   let palmDo = { k: null, what: null };
@@ -1434,7 +1441,7 @@
      making stuff"; "I just want to make sure that fronds and bamboo are balanced"; to "5 stands of 6 near each camp, one stalk back
      every 2 hours": "Yeah, let's do that."). A stand holds 6 canes, one backpack load. Kept with the crew's list like the palms,
      so a tribe shares its stands: [canes cut, when the next one started growing]. The five-a-camp is in world.js (SPAWN: 20 to 50 from the beach). */
-  const DAY_MS = 86400000;                                       // the length of a day for everything that grows back (one place: a game day will be set here)
+  const DAY_MS = 86400000 * K; G.SURVIVOR_DAY_MS = DAY_MS;                                       // the length of a day for everything that grows back (one place: a game day will be set here)
   const BAMBOO = CAT.VIEWS.BAMBOO();   // canes in a whole stand; hours for one to grow back
   G.SURVIVOR_BAMBOO = BAMBOO;
   const stands = () => crew.bamboo || (crew.bamboo = {});
@@ -1581,7 +1588,11 @@
   let rockDo = { k: null, what: null };
   const rocks = () => crew.rocks || (crew.rocks = {});
   const rockKey = (x, y) => { const at = ISLAND.where(G.mapId, x, y); return at.x + ',' + at.y; };
-  const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  /* a rock's "today", and which rocks hide a grub today: the calendar day when a game day is a real day; the game day's own number when it is not */
+  const gameDayNo = () => Math.floor((Date.now() - ((crew.season && crew.season.begunAt) || 0)) / (GAMEDAY * 3600000));
+  const today = () => { if (K !== 1) return 'g' + gameDayNo(); const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  const dayNo = () => { if (K !== 1) return gameDayNo(); const d = new Date(); return d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate(); };
+  G.survivorToday = today;
   const inPoly = (pts, x, y) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[i], b = pts[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
   const mix = (a, b, c) => { let h = (a * 73856093) ^ (b * 19349663) ^ (c * 83492791); h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   const liveOf = {};
@@ -1609,7 +1620,7 @@
   function liveRock(x, y) { const at = ISLAND.where(G.mapId, x, y), b = at.map === 'world' && campAt(at.x, at.y); return !!b && campLive(b).indexOf(at.x + ',' + at.y) >= 0; }
   function grubUnder(x, y) {                                     // today's grubs: the same few rocks for everyone, different each day
     const at = ISLAND.where(G.mapId, x, y), b = campAt(at.x, at.y); if (!b) return false;
-    const d = new Date(), day = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate();
+    const day = dayNo();
     const order = campLive(b).slice().sort((p, q) => { const a = p.split(','), c = q.split(','); return mix(+a[0], +a[1], day) - mix(+c[0], +c[1], day); });
     return order.slice(0, GRUB.grubs).indexOf(at.x + ',' + at.y) >= 0;
   }
@@ -1648,7 +1659,7 @@
   }
   G.survivorCampOf = (wx, wy) => { const b = campAt(wx, wy); return b ? b.name : null; };   // which camp's ground a tile is on (the host's page)
   G.survivorLiveRocks = name => { const b = ((G.ISLAND_SET && G.ISLAND_SET.bounds) || []).find(q => q.name === name); return b ? campLive(b) : []; };   // for the host's page and for tests
-  G.survivorGrubToday = (wx, wy) => { const b = campAt(wx, wy); if (!b) return false; const d = new Date(), day = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate(); return campLive(b).slice().sort((p, q) => { const a = p.split(','), c = q.split(','); return mix(+a[0], +a[1], day) - mix(+c[0], +c[1], day); }).slice(0, GRUB.grubs).indexOf(wx + ',' + wy) >= 0; };
+  G.survivorGrubToday = (wx, wy) => { const b = campAt(wx, wy); if (!b) return false; const day = dayNo(); return campLive(b).slice().sort((p, q) => { const a = p.split(','), c = q.split(','); return mix(+a[0], +a[1], day) - mix(+c[0], +c[1], day); }).slice(0, GRUB.grubs).indexOf(wx + ',' + wy) >= 0; };
   /* a coconut is opened on a rock the slow way: six bashes (the machete does it at once: see eat) */
   const bash = (x, y) => work(x, y, 6, 'BASH', async () => { const f = F(); f.coconut--; f.coconut_o = (f.coconut_o || 0) + 1; G.toast('COCONUT OPEN'); G.autosave(); });
   USE.rk = USE.r;
