@@ -1202,3 +1202,81 @@ Each with the box it starts in. The host can move any prize to the other box.
 - yahoo.com / Entertainment Weekly, Survivor 47 recap (the rice deal)
 - cheatsheet.com, Survivor 40: a reward given to another player
 - realitytvworld.com, the format (immunity can be assigned to someone else)
+
+## 25. The plant check (2026-12-08)
+
+Tom, by voice: "Is there any other plant life that we're missing in Fiji that we should have? ... run another check about
+the landscape and plant life and location of it, and then do another plant sweep"; "accuracy is important to me."
+
+This pass found the paper section 16 said we had not seen: the plant survey of Monuriki, inside the 2013 weed study.
+It names what stands where, belt by belt. Monuriki is one of our own islands, so this is the best single source we have.
+
+### The belts, from the sea inward (Monuriki, 2013 survey)
+1. **The top of the beach, on open sand: creepers and grasses.** Beach morning glory (wa vulavula), beach bean
+   (rautolu), beach bunchgrass, beach dodder.
+2. **The beach's edge, sheltered: shrubs and small trees.** Screw pine (vadra), coconut (niu), beach heliotrope (evo),
+   dredre (the beach naupaka), drala, wiriwiri (the portia tree), buevu, vesi. The survey calls screw pine
+   "occasional to common" here.
+3. **Open dunes: beach acacia (tagia)**, nearly on its own.
+4. **Behind the beach, on the flat: coastal forest.** Mostly vao and coconut palms (the palms were planted for
+   copra). Also tivi (the beach almond), vau (beach hibiscus), fig trees (baka).
+5. **The slopes: dry forest.** Marasa, tura, madora and others; vines, and the air yam.
+6. **Bare tops, cliffs, headlands and islets: casuarina (nokonoko)**, with little under it.
+7. **Weeds where people have been**: lantana, mile-a-minute, giant taro.
+
+### What each is used for (Thaman, "Batiri kei Baravi", the ethnobotany of Pacific coastal plants)
+- Coconut: the most uses of any plant, about 125. Food, drink, fuel, thatch, cord from the husk.
+- Screw pine: leaves for mats and baskets; cord; some fruit eaten.
+- Beach hibiscus (vau): the bark's fibre is THE cord and net plant; light wood for floats and paddles; firewood.
+- Dilo: canoe hulls, bailers, oil. Beach almond (tivi): the nuts are eaten.
+- Fish-poison tree (vutu): fish poison. Noni: medicine and dye; the fruit was eaten in hard times.
+- Casuarina: firewood and building timber. Beach morning glory: its leaves caulk canoes.
+
+### Against the game today
+| Plant | In the game | Where the survey puts it | Note |
+|---|---|---|---|
+| Coconut palm | yes | beach edge, flat behind it | right |
+| Screw pine | yes | beach edge, sheltered | right; 12 a camp now give leaves |
+| Beach hibiscus (vau) | yes (bush) | lower slopes, flat behind the beach | right; in life it gives cord |
+| Vao | yes (small tree) | the main tree of the flat behind the beach | right |
+| Casuarina | yes | tops, cliffs, headlands | **on the sand it is a stand-in** (see below) |
+| Mangrove, reed, Leucaena, tree fern | yes | (section 16) | unchanged |
+| Beach morning glory | **no** | open sand, top of the beach | scenery: a creeper with a purple flower; walk over it |
+| Dredre (beach naupaka) | **no** | beach edge | scenery: a low rounded shrub |
+| Beach heliotrope (evo) | **no** | beach edge | scenery: a small silver-leaved tree |
+| Beach acacia (tagia) | **no** | open dunes | scenery: our dunes have screw pine instead |
+| Beach almond (tivi) | **no** | flat behind the beach | could give nuts (food) |
+| Fig (baka), dry-forest trees | partly (one forest tree) | slopes | scenery |
+| Air yam, wild yam | **no** | forest vines | could give food |
+| Breadfruit, banana, papaya, taro | **no** | not in the Monuriki survey (nobody lives there) | village plants: right for Tavua, Yanuya, Mana, not for a wild camp |
+
+### What this says about what we built today
+- The **spare palms and screw pines on a camp's ground became casuarinas** (2026-12-08, so camps start equal). On
+  the slopes and headlands that is right. **On the beach sand it is not what the survey shows**: there the
+  stand-ins should be beach heliotrope and dredre, with beach morning glory on the open sand. The plant sweep
+  should swap them.
+- Our **dunes** carry screw pine; the survey says beach acacia.
+- Screw pine giving weaving leaves, and the torch staying a coconut frond, both agree with the sources.
+
+### Claude's proposal for the plant sweep (nothing decided)
+1. Scenery, three new drawings: beach morning glory (on sand, walked over), dredre (a low shrub), beach
+   heliotrope (a small tree). They take the casuarinas' places on the sand.
+2. Beach acacia on the dunes, in place of the screw pines there.
+3. Things that give something, for the economy sweep to price: vau gives cord (bark); beach almond gives nuts;
+   air yam gives a yam. Each with the same count at every camp.
+4. Village food plants (breadfruit, banana, papaya, taro) only where a village is, if ever.
+
+### How far to trust it
+- The belt list is one island's survey (Monuriki, 2012 to 2013). Tavua, Monu and the rest are assumed alike: same
+  group, same dry coast. No survey of them was found.
+- Fijian names differ by village; the ones here are the survey's.
+- The 2013 plant MAP of Monuriki (where each belt lies on the ground) was still not found. We know the belts, not
+  their outlines.
+
+### Sources for this section
+- Thaman and Niukula, "Monuriki Island Weed Control: Feasibility Study Report" (draft, 2013), Pacific Invasives
+  Initiative: the flora and vegetation section.
+- R. R. Thaman, "Batiri kei Baravi: the ethnobotany of Pacific island coastal plants", Atoll Research Bulletin 361
+  (1992).
+- International Iguana Foundation, 2025 Fijian crested iguana report (food plants replanted on Monuriki).
+- Gillespie, UCLA, "Tropical dry forests of the Pacific: Fiji" (Monu and Yadua Taba).

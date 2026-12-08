@@ -65,6 +65,7 @@
   const use = q => { const o = G.OBJECTS[G.mapId + ':' + q.x + ',' + q.y]; return o ? o() : null; };              // what pressing A there does, in the story's own words
 
   let strikeUntil = 0, kickUntil = 0;                    // a swing shows until this tick (the clock runs even while a scene plays)
+  let strikeWall = 0, kickWall = 0;                      // and when each began, by the clock: told to the other screens so they show it too (G.survivorPosed, below)
   let crouchOn = false;                                  // a tap of B2 crouches him and he stays down till the next tap (Tom, 2026-12-03); held, he crouches while it is down
   const crouching = () => crouchOn || G.controls.state('b2').long;
   G.survivorCrouching = () => !!(G.controls && crouching());   // told to the host's page with where he stands (data.js, tellCrew), so his map shows him down too
@@ -103,7 +104,7 @@
   function hitA() {
     const q0 = facing(null);                             // A never turns him: it acts on what he faces, as A always did
     if (q0.kind === 'loose' && H() && H().grab()) return;                      // a thing lying there: into the hands
-    strikeUntil = G.tick + SWING;
+    strikeUntil = G.tick + SWING; strikeWall = Date.now();
     const sc = H() && H().doIt(); if (sc) { G.runScript(sc); return; }         // a coconut in your hands at a rock, food to eat, the fire
     const q = q0;
     if (q.kind === 'loose') { shimmy(q, 8); G.runScript(() => use(q)); return; }  // a lying thing that cannot be held: its own use
@@ -143,7 +144,7 @@
     /* B KICKS THE MOMENT IT GOES DOWN (Tom, 2026-12-02: "crouch plus kick sometimes works sometimes leg won't come out"). A tap
        that waited for the let-go missed whenever he had moved, or held it a moment too long. Now: standing, or crouched, B
        kicks at once; walking or running, B is the run. */
-    if (n !== bSeen) { bSeen = n; if (!P.moving || crouching()) { kickUntil = G.tick + SWING; act('kick'); } }
+    if (n !== bSeen) { bSeen = n; if (!P.moving || crouching()) { kickUntil = G.tick + SWING; kickWall = Date.now(); act('kick'); } }
     world();                                             // the feet and the buttons are the engine's own (CONTROLS)
     if (crouching() && P.moving && P.speed > 1) P.speed = 1;   // crouched: a stroll, even with B held
   };
@@ -195,9 +196,22 @@
     return (m[dir] = s.c);
   }
   G.survivorHoldTop = style => { const P = G.partsOf('person'); return style && style.small ? P.headTop.small : style && style.kid ? P.headTop.kid : P.headTop.adult; };
+  /* ANYONE ELSE, POSED AS THEIR OWN SCREEN SHOWS THEM (Tom, 2026-12-07: the views must match; 2026-12-08: the kick and the punch on
+     the other screens too). q is their pose record (data.js, G.survivorPose): kick and hit are when the last one began, by the
+     clock; hand is what they hold; crouch. The same pictures the hero's own are made of, a little longer on the screen (SEEN),
+     since word of it takes a moment to arrive. */
+  const SEEN = 320;
+  G.survivorPosed = function (style, dir, f, q) {
+    let im = sprite(style, dir, f); if (!q) return im; const now = Date.now(), kick = q.kick && now - q.kick < SEEN, hit = q.hit && now - q.hit < SEEN;
+    if (kick) im = sprite(style, dir, 1, 'kick');
+    if (hit) im = armOver(sprite(style, dir, 1, 'hit'), im);
+    else if (q.hand && !kick && G.survivorHands && !(G.survivorBlade && G.survivorBlade(q.hand))) { const hs = G.survivorHands.style(); if (hs === 'up') im = armsUp(im, style, dir); else if (hs === 'float') im = noHands(im, style, dir); }
+    return q.crouch ? (kick ? foldedKick(im) : folded(im)) : im;
+  };
+  G.survivorActs = () => ({ kick: kickWall, hit: strikeWall });
   G.sprite = function (style, dir, f, pose) {
+    if (style && style.posed && style.base) return G.survivorPosed(style.base, dir, f, style.posed);   // someone else on this screen (cast.js)
     let im = sprite(style, dir, f, pose);
-    if (style && style.low) return folded(im);                     // someone else crouched (cast.js): folded as he is (2026-12-07)
     const P = G.player;
     if (!P || style !== P.style || !G.state || G.state.scene !== 'world') return im;
     if (G.tick < kickUntil) im = sprite(style, dir, 1, 'kick');                                     // the kick, standing or on the move

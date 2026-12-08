@@ -24,9 +24,9 @@
   /* THEY LOOK AS THEY DO ON THEIR OWN SCREEN AND THE HOST'S (Tom, 2026-12-07, 21:59 call: the views must match). Each one comes
      with a pose (crew.js, poseOf): the pack on or off, the boat, crouched, what is in the hands. The picture is made from it, and
      what they hold is drawn by the game's one drawing of it (data.js, G.survivorDrawHeld), as for the player himself. */
-  const lows = {};
-  const low = st => st && (lows[st.id] || (lows[st.id] = Object.assign({}, st, { id: st.id + '_low', low: true })));   // crouched: folded down (moves.js)
-  function styleOf(c) { const q = c.pose || {}; const st = c.host ? G.STYLES.host : G.survivorLook(c.look, c.buff, q.pack !== false, !!q.boat); return q.crouch ? low(st) : st; }
+  const posedOf = {};                                            // one posed picture-style a person, kept so the engine sees the same one each frame
+  function styleOf(c) { const q = c.pose || {}; const st = c.host ? G.STYLES.host : G.survivorLook(c.look, c.buff, q.pack !== false, !!q.boat); if (c.host || !c.pose) return st;
+    const k = c.id + '|' + st.id, v = posedOf[k] || (posedOf[k] = Object.assign({}, st, { id: st.id + '_posed_' + c.id, base: st })); v.posed = q; return v; }   // moves.js draws it from the pose: the kick, the punch, the arms up, crouched
   function syncCast() {
     if (G.state.scene !== 'world' || !G.map || !G.npcs) return;
     const w = G.map.world, fresh = G.mapId !== lastMap; lastMap = G.mapId;

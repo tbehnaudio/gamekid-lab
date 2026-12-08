@@ -30,7 +30,7 @@ with sync_playwright() as p:
     check("the host's page has this device's player", host_look() is not None, host_look())
 
     # 1. every kind of held thing reaches the host as the same record
-    for item in ["bamboo", "coconut", "frond", "wood", "flintrock", "machete", "torch", "pot", "canteen"]:
+    for item in ["bamboo", "coconut", "frond", "leaf", "wood", "flintrock", "machete", "torch", "pot", "canteen"]:
         hold(item)
         g, h = game_pose(), host_look()
         check("holding %s: the host's record is the game's" % item, h and g["hand"] == item and h["hand"] == item and h["side"] == g["side"], [g, h])
@@ -52,6 +52,20 @@ with sync_playwright() as p:
     for k in range(3):
         if G("() => !!G.dlg"): gp.keyboard.press("z"); gp.wait_for_timeout(300)
 
+    # 3b. the kick and the punch (2026-12-08): told to the host, and to everyone else's screen through it
+    hold(None); gp.keyboard.press("x"); gp.wait_for_timeout(500)
+    g, h = game_pose(), H("() => CREWVIEW.poseOf('YOU')")
+    check("a kick reaches the host's page, from the same moment", g["kick"] > 0 and h and h["kick"] == g["kick"], [g, h])
+    gp.keyboard.press("z"); gp.wait_for_timeout(500)
+    for k in range(3):
+        if G("() => !!G.dlg"): gp.keyboard.press("z"); gp.wait_for_timeout(300)
+    g, h = game_pose(), H("() => CREWVIEW.poseOf('YOU')")
+    check("a punch reaches the host's page too", g["hit"] > 0 and h and h["hit"] == g["hit"], [g, h])
+    same = G("""() => { const st = G.survivorLook(3, 2, true, false), t = Date.now(); const px = im => { const c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d'); x.drawImage(im, 0, 0); return x.getImageData(0, 0, 16, 16).data.join(','); };
+        const plain = px(G.survivorPosed(st, 'right', 0, {})), kick = px(G.survivorPosed(st, 'right', 0, { kick: t })), hit = px(G.survivorPosed(st, 'right', 0, { hit: t })), old = px(G.survivorPosed(st, 'right', 0, { kick: t - 5000, hit: t - 5000 })), low = px(G.survivorPosed(st, 'right', 0, { crouch: true }));
+        return [kick !== plain, hit !== plain, hit !== kick, old === plain, low !== plain]; }""")
+    check("someone else is drawn kicking, punching, crouched; and back to plain when it is over", all(same), same)
+
     # 4. the boat and the pack off
     G("() => { G.S.flags.boat = true; }"); gp.wait_for_timeout(900)
     h = host_look(); check("in the boat: the host draws him in it", h["boat"] and "boat" in (h["style"] or ""), h)
@@ -69,10 +83,10 @@ with sync_playwright() as p:
         { id: 'tA', name: 'ANA', tribe: 'T', look: 3, buff: 2, x: x + 2, y: y, dir: 'left', pose: { hand: 'bamboo', side: 'left', swing: 0, boat: false, crouch: false, pack: true } },
         { id: 'tB', name: 'BEN', tribe: 'T', look: 5, buff: 2, x: x - 2, y: y, dir: 'right', pose: { hand: 'machete', side: 'right', swing: 0, boat: false, crouch: true, pack: false } } ] })""", me)
     gp.wait_for_timeout(1200)
-    n = G("() => G.npcs.filter(n => n.cast && n.map === G.mapId).map(n => ({ id: n.id, hand: n.pose && n.pose.hand, low: !!(n.style && n.style.low), style: n.style && n.style.id }))")
+    n = G("() => G.npcs.filter(n => n.cast && n.map === G.mapId).map(n => ({ id: n.id, hand: n.pose && n.pose.hand, crouch: !!(n.style && n.style.posed && n.style.posed.crouch), style: n.style && n.style.id }))")
     a = [q for q in n if q["id"] == "cast_tA"]; bb = [q for q in n if q["id"] == "cast_tB"]
     check("another player holding bamboo: the game has what they hold", a and a[0]["hand"] == "bamboo", n)
-    check("another player crouched, pack off: drawn folded, without the pack", bb and bb[0]["low"] and bb[0]["hand"] == "machete", n)
+    check("another player crouched, pack off: drawn from that pose (folded), without the pack", bb and bb[0]["crouch"] and bb[0]["hand"] == "machete", n)
     gp.wait_for_timeout(300); gp.screenshot(path=o + "3_game_others.png")
     # pixels: the held bamboo shows over ANA's square on the screen (its picture is drawn there)
     seen = G("""([x, y]) => { const n = G.npcs.find(q => q.id === 'cast_tA'); const at = G.at(n.tx, n.ty), c = G.ctx.getImageData(Math.round(at.x) - 4, Math.round(at.y), 24, 16).data; const ic = G.itemIcon('bamboo'); let hit = 0;

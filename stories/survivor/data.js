@@ -32,7 +32,7 @@
 
   /* ---------------- tiles ---------------- */
   const HUT = [0, 1, 2, 3, 4, 5].map(k => 'H' + k), BURE = [0, 1, 2, 3, 4, 5].map(k => 'Hb' + k);   // the six tiles of the shelter, and of a village house (story_art.js)
-  G.SOLID = new Set('#tbBOmPwvWrHfMFXSLRKDVANC'.split('').concat(['vs', 'vw', 've', 'Pg', 'Vg', 'Tv', 'Tb', 'Tl', 'rk', 'Px', 'Pgx'], HUT, BURE));   // Pg Vg Tv Tb Tl rk: the real set's own plants and rock (story_art.js)
+  G.SOLID = new Set('#tbBOmPwvWrHfMFXSLRKDVANC'.split('').concat(['vs', 'vw', 've', 'Pg', 'Vg', 'Tv', 'Tb', 'Tl', 'rk', 'Px', 'Pgx', 'Ns'], HUT, BURE));   // Pg Vg Tv Tb Tl rk: the real set's own plants and rock (story_art.js)
   G.ENCOUNTER = new Set();
   /* for the iso view (src/engine_draw.js): which tiles are things standing on some ground, and which are blocks with height */
   G.STANDING = { t: 'g', b: 'g', B: 'g', O: 'g', m: 'g', A: 'g', P: 's', Px: 's', Pgx: 'g', V: 's', M: 's', F: 's', S: 's', r: 's', f: 'p', X: 'p', D: 'w', N: 'g' };
@@ -448,7 +448,7 @@
   /* WOVEN, NOT BUILT (Tom, 2026-12-03: "Nobody starts with a mat: you craft it, 3 green fronds"; 2026-12-07, asked where: "In BUILD").
      On the BUILD list with the things that are built, but made at once from what you carry and kept: the mat rolls onto the top of
      the backpack. One mat a player: it is on the list only while you have none. */
-  const CRAFTS = { mat: { name: 'SLEEPING MAT', needs: { frond: 3 } } };
+  const CRAFTS = { mat: { name: 'SLEEPING MAT', needs: { leaf: 3 } } };   // screw pine leaves since 2026-12-08 (it was 3 fronds): see LEAF
   G.SURVIVOR_CRAFTS = CRAFTS;
   const hasMat = () => (F().mat || 0) > 0 || !!F().matAt;
   G.survivorHasMat = hasMat;
@@ -829,11 +829,11 @@
     fish: 'FISH', snail: 'SNAIL', cassava: 'CASSAVA', chicken: 'CHICKEN', egg: 'EGG', blanket: 'BLANKET', pillow: 'PILLOW', tarp: 'TARP',
     machete: 'MACHETE', sword: 'SWORD', pot: 'POT', flint: 'FLINT', fishgear: 'FISHING SPEAR',
     fish_c: 'COOKED FISH', snail_c: 'COOKED SNAIL', cassava_c: 'COOKED CASSAVA', egg_c: 'COOKED EGG', chicken_c: 'COOKED CHICKEN', coconut_o: 'OPEN COCONUT',
-    torch: 'TORCH', torch_l: 'LIT TORCH', ttorch: 'TRAIL TORCH', ttorch_l: 'LIT TRAIL TORCH', rice: 'RICE', rice_c: 'COOKED RICE', frond: 'FROND', flintrock: 'FLINT ROCK', flintrock_g: 'FLINT ROCK' };
+    torch: 'TORCH', torch_l: 'LIT TORCH', ttorch: 'TRAIL TORCH', ttorch_l: 'LIT TRAIL TORCH', rice: 'RICE', rice_c: 'COOKED RICE', frond: 'FROND', leaf: 'PINE LEAF', flintrock: 'FLINT ROCK', flintrock_g: 'FLINT ROCK' };
   G.SURVIVOR_WORD = WORD;                                        // the game's own word for every thing (the host's map names what lies on the ground by it)
   /* the host's catalogue (Tom, 2026-12-02): what the backpack calls a pile of each. They are carried and counted; what they DO (eating, tools) is not built. */
   const PILE = [['canteen', 'Canteen, empty'], ['canteen_f', 'Canteen, full'], ['rice', 'Rice'], ['rice_c', 'Cooked rice'], ['coconut', 'Coconuts'], ['coconut_o', 'Open coconuts'], ['fish_c', 'Cooked fish'], ['grub_c', 'Cooked grubs'], ['snail_c', 'Cooked snails'], ['cassava_c', 'Cooked cassava'], ['egg_c', 'Cooked eggs'], ['chicken_c', 'Cooked chicken'], ['fish', 'Fish'], ['grub', 'Grubs'], ['snail', 'Snails'], ['cassava', 'Cassava'], ['chicken', 'Chicken'], ['egg', 'Eggs'], ['torch', 'Torches'], ['blanket', 'Blankets'], ['pillow', 'Pillows'], ['tarp', 'Tarps'],
-    ['machete', 'Machete'], ['sword', 'Sword'], ['pot', 'Pot'], ['flint', 'Flint'], ['flintrock_g', 'Flint rock'], ['flintrock', 'Flint rock'], ['fishgear', 'Fishing spear'], ['bamboo', 'Bamboo'], ['frond', 'Fronds'], ['wood', 'Firewood']];
+    ['machete', 'Machete'], ['sword', 'Sword'], ['pot', 'Pot'], ['flint', 'Flint'], ['flintrock_g', 'Flint rock'], ['flintrock', 'Flint rock'], ['fishgear', 'Fishing spear'], ['bamboo', 'Bamboo'], ['frond', 'Fronds'], ['leaf', 'Pine leaves'], ['wood', 'Firewood']];
   function collect(x, y, walked) {
     const f = F(), l = lyingAt(G.mapId, x, y);
     if (!l || !WORD[l.item]) return null;                        // the backpack, the mat and the crew's plants are not picked up this way
@@ -1470,6 +1470,18 @@
     return q;
   }
   const frondsLeft = q => q[4] ? 0 : FROND.each - q[2];
+  /* SCREW PINE LEAVES (Tom, 2026-12-08, by voice: "we can actually ease up our economy on [fronds] a little bit. And use screw
+     pines"; the mat and the woven pillow are made of them; baskets, the trail torch and the shelter's roof stay fronds). A camp
+     has 12 screw pines (world.js, SPAWN.pines). Three leaves a pine, one back every 2 days, as a palm's fronds; a pine cut bare
+     does not die. THE NUMBERS ARE CLAUDE'S. A pine in the crew's list: [leaves cut, when the next one started growing]. */
+  const LEAF = { each: 3, regrow: 48 };
+  G.SURVIVOR_LEAF = LEAF;
+  const pines = () => crew.pines || (crew.pines = {});
+  function pineNow(k, now) { const q = (pines()[k] || [0, 0]).slice(); q[0] = q[0] || 0; q[1] = q[1] || 0;
+    if (q[0] > 0 && q[1]) { const ms = LEAF.regrow * 3600000, n = Math.floor((now - q[1]) / ms); if (n > 0) { q[0] = Math.max(0, q[0] - n); q[1] = q[0] ? q[1] + n * ms : 0; } }
+    return q; }
+  const leavesLeft = q => LEAF.each - q[0];
+  G.survivorPine = (x, y) => ({ leaves: leavesLeft(pineNow(x + ',' + y, Date.now())) });   // tools and tests
   G.survivorPalm = (x, y) => { const q = palmNow(x + ',' + y, Date.now()); return { coconuts: q[0], fronds: frondsLeft(q), dead: !!q[4] }; };   // tools and tests
   function deadIn(id) {                                          // show the dead palms of one built room
     const r = G.maps[id]; if (!r || !r.world) return; const pm = palms();
@@ -1535,7 +1547,18 @@
       if (!await drop('wood', x, y)) return say('Pick up what is lying about first.');
       sticksTook(x, y);
     }),
-    V: () => say('A vadra, the screw pine. Its leaves are woven into mats.'),
+    /* A SCREW PINE GIVES WEAVING LEAVES (Tom, 2026-12-08, by voice; LEAF below the palms). With a blade, a leaf is cut and falls
+       beside it, as a frond does. Three a pine; one grows back every two days; cutting never kills it. */
+    V: async (x, y) => {
+      const k = palmKey(x, y), left = leavesLeft(pineNow(k, Date.now()));
+      if (!cut()) return say(left > 0 ? 'A vadra, the screw pine. Its leaves are woven into mats. A blade would cut one.' : 'A vadra, the screw pine. Its leaves are cut. They grow back.');
+      if (left < 1) return say('No leaves to cut. One grows back in two days.');
+      return work(x, y, 1, 'CUT', async () => {
+        const now = Date.now(), q = pineNow(k, now); if (leavesLeft(q) < 1) return;
+        if (!await drop('leaf', x, y)) return say('It will not fall. Pick up what is lying round the pine first.');
+        q[0]++; if (!q[1]) q[1] = now; pines()[k] = q; crewSave();
+      });
+    },
     A: () => say('A balabala. A tree fern, taller than you.'),
     w: () => say('The sea. Swimming and diving are not built yet.'),
     v: () => say('The sea. Swimming and diving are not built yet.'),
@@ -1835,13 +1858,13 @@
   G.JOURNAL = [
     { id: 'idol', title: 'The idol', text: 'A hidden immunity idol. In the real game production hides it on the map and chooses the rule for finding it, and the rule can be different every time.' },
     { id: 'island', title: 'The set', text: 'The real islands of the show, drawn from maps and pictures of them. Tavua, Monuriki, Monu and Mana. Walk anywhere. Face the sea and press {A} to take a boat. SET MAP in the menu shows where you are.' },
-    { id: 'mat', title: 'The sleeping mat', text: 'Woven from 3 fronds (BUILD). Yours, laid where you chose. You wake on it when you come back. At night, leave the game lying on it and you sleep. In the real game it is where your character appears when you join, and the crew can see every mat.' },
+    { id: 'mat', title: 'The sleeping mat', text: 'Woven from 3 screw pine leaves (BUILD). Yours, laid where you chose. You wake on it when you come back. At night, leave the game lying on it and you sleep. In the real game it is where your character appears when you join, and the crew can see every mat.' },
     { id: 'fish', title: 'Spearfishing', text: 'With the spear in your hands, face the sea and press {A}. A fish comes by now and then as a shadow. Throw where it is going, not where it is. Three throws. A hit and you go back with it.' },
     { id: 'fire', title: 'Fire and cooking', text: 'A fire burns the wood you give it and then goes out. Sticks lie under big trees. Only flint lights it: the tribe flint, or the flint rock lying somewhere in your camp. Put the pot on, put food in, and come back when it is done.' },
     { id: 'pack', title: 'The backpack', text: 'It is a thing in the world, not a menu. You wear it on your back. Set it down and it stays there. What you find only goes in if it is with you. Anyone can look inside one set down. Only its owner can take from it or move it.' }
   ];
   G.goalText = function (f) {
-    if (!hasMat()) return 'Weave a sleeping mat: BUILD, 3 fronds.';
+    if (!hasMat()) return 'Weave a sleeping mat: BUILD, 3 pine leaves.';
     if (!f.matAt) return 'Lay your sleeping mat on clear ground. It is in the backpack.';
     return 'The set is open. Explore it. The host will call you when the game needs you.';
   };
@@ -2162,7 +2185,8 @@
   /* THE RECORD OF HOW SOMEONE LOOKS, as their game sends it (tellCrew) and as the other screens keep it. swing: when the last swing
      began (the clock), so another screen can play it from the same moment. */
   let swingWall = 0;
-  G.survivorPose = () => { const f = F(), P = G.player; return { hand: hand() || null, side: holdSide, swing: swingWall, swingDir, crouch: !!(G.survivorCrouching && G.survivorCrouching()), pack: !f.packAt, boat: !!f.boat, dir: P ? P.dir : 'down' }; };
+  G.survivorPose = () => { const f = F(), P = G.player, a = G.survivorActs ? G.survivorActs() : {}; return { hand: hand() || null, side: holdSide, swing: swingWall, swingDir, crouch: !!(G.survivorCrouching && G.survivorCrouching()), pack: !f.packAt, boat: !!f.boat, dir: P ? P.dir : 'down', kick: a.kick || 0, hit: a.hit || 0 }; };
+  G.survivorBlade = id => !!BLADE[id];
   /* the same drawing for anyone else: who is { style, dir, side, hand, swing, swingDir }; b and out as drawHeld */
   G.survivorDrawHeld = (who, b, out) => { if (!who || !who.hand || !G.itemIcon) return; const sw = who.swing ? Math.floor((Date.now() - who.swing) / (1000 / 60)) : -1; drawHeld(Object.assign({}, who, { sw }), b, out); };
   G.overlays.push(function drawHands() {

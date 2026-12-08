@@ -28,8 +28,8 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 - Camps: NE Tavua, SE Tavua, Monuriki, then South Tavua, Monu. No two tribes on one camp.
 - Camps start equal. Anything a camp's ground gives, now or later, gets the same count and band at every camp. Don't ask; do it.
 - One spawning rule, the same for every camp, counted from its beach. 60 tiles is the most for anything.
-- Palms: 24, within 25. Live rocks: 24, 10 to 40. Bamboo: 5 stands, 20 to 50, at random. Flint rock: 50 to 60. Bands are (C).
-- Other palms on a camp's ground are screw pines; other bamboo is trees. Land outside camps is left alone. 40+ firewood trees within 36.
+- Palms: 24, within 25. Screw pines: 12, 5 to 35. Live rocks: 24, 10 to 40. Bamboo: 5 stands, 20 to 50, at random. Flint rock: 50 to 60. Bands are (C).
+- Other palms and screw pines on a camp's ground are casuarinas (they give nothing); other bamboo is trees. Land outside camps is left alone. 40+ firewood trees within 36.
 - The whole North-East Pier is the North-East camp's.
 - Bounds hold players in. At the edge you just stop, no words. The host moves people between areas.
 - Other tribes can never reach your camp. After the season: bounds off, free explore a day or two.
@@ -105,6 +105,9 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 ## Palms, fronds, bamboo
 - Fronds: 3 a palm, cut with a blade. One grows back every 2 days. Cutting the last kills the palm; it asks first.
 - A dead palm gives nothing.
+- Screw pine leaves: 3 a pine, cut with a blade, one back every 2 days. A bare pine does not die. (C)
+- Leaves make the mat and the woven pillow. Fronds make baskets, the trail torch and the shelter roof.
+- The screw pine's drawing stays as it is (Tom, 2026-12-08).
 - Bamboo: 5 stands a camp, 6 canes each, one back every 2 hours. The tribe shares them. Drawn two tiles tall, with clear joints.
 
 ## Building
@@ -152,11 +155,11 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 - Log off on your mat at night, in a chair by day. Something is always earning.
 - An hour: mat 0.25. Mat + woven pillow 0.375. Mat + real pillow 0.5. In a shelter 0.75. Shelter with tarp 1. Bare ground 0.
 - Chair by day 0.25. Sitting is only on a chair, bench or hammock, once one is built. Chair BUILT: 6 bamboo on BUILD, A to sit, a step off to stand, one to a chair.
-- Mat: woven from 3 fronds (BUILD, at once, onto the pack). One a player. BUILT. Woven pillow: 2 fronds. A real pillow is a reward.
+- Mat: woven from 3 pine leaves (BUILD, at once, onto the pack). One a player. BUILT. Woven pillow: 2 pine leaves (not built). A real pillow is a reward.
 - Asleep: out of the game 30 s, on your own mat, at night, not on leave or a trip. Paid on night hours, so a late page catches up. BUILT for the mat rung.
 - Day 7 hours, night 5, in each 12-hour cycle. The host can change it, or turn it to day or night now. The night is the cap on sleep. Clock BUILT.
 - Night on screen: tinted, warm at dusk, deep blue at night, a glow round fires and lit torches, a slow fade. Belly and map stay clear.
-- Weaving a mat is on the BUILD list: 3 fronds, made at once into the pack.
+- Weaving a mat is on the BUILD list: 3 pine leaves, made at once into the pack.
 
 ## Weather and storms (TODO)
 - One sky for everyone. Only the host sends it. It lasts while he has it on.
@@ -204,10 +207,12 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 - Opens on the map, the filming islands in view. Chips: All, Bounds (red lines), Labels (place names, the Google Maps way), then Roam, Reframe, Out: plain words, chip size. A shorter search bar with its glass.
 - Tribe head: a colour stripe on top; tick and name (one line, shrinks to fit); score and tree mail below. No place row. Night is never drawn on the host's map.
 - Close up: a name tag a player. Far out: a tribe-colour dot.
-- Every screen draws a person from one record: what is in the hands, the side, a swing, crouched, the pack, the boat. The player's own screen, the others on it, and the host's map match.
+- Every screen draws a person from one record: what is in the hands, the side, a swing, a kick, a punch, crouched, the pack, the boat. The player's own screen, the others on it, and the host's map match.
+- A cut bamboo stand shows cut on the host's map too.
 - No pop-up messages. The page never drags. Tight, data-heavy cards; each column scrolls on its own. One icon a thing.
 - Move: tick any mix of tribes and players, then where to, Filmed or Snap. Several trips at once. Boats go by water and never refuse.
-- Release is in Events: every gathering event ends with Send home (Send them home, or Let them roam; Send them home later). A plain Move trip keeps two buttons on the tribe head.
+- Move lives under Tribes. Back to the list: the back button at the top left, or tap the Tribes tab.
+- Release is in Events: every gathering event ends with Send home (Send them home, or Let them roam; Send them home later). No roam or camp button on a tribe's head, ever: a Move trip is moved again with Move.
 - A player on a trip loses control, rides their own boat, and gets control back when released.
 - Player card: body, name, then Message, Move, Item, Call. Leave and Remove are in Settings, Players.
 - Remove all computer players: one button under Computer players. A tap turns it to OK? for 4s; OK removes them all.
@@ -242,7 +247,7 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 - Left alone whenever the host has them.
 - Schedules BUILT: grinder ~14.5 h, regular ~5.5 h, casual ~1 h a day, local clock, each shifted up to 45 min. Rolled about 1:3:2; changeable on the card. (C)
 - Off its hours: to its mat if more night is ahead, a free chair if more day, else gone from the island. Back when its hours begin.
-- Their mat: Rest dial (0 never). Machete, 3 fronds by the frond rule, machete straight back, woven, laid near camp. A chair is last on their build list. (C)
+- Their mat: Rest dial (0 never). Machete, 3 pine leaves (the tribe-minded leave one on each pine), machete straight back, woven, laid near camp. A chair is last on their build list. (C)
 - TODO: live on while nobody is online. Stealing, all of them, about 0.9 thefts a season. Hidden powers: play when danger passes their nerve, always at the last chance.
 - TODO: challenge skill number. Sleep, map, idols.
 - TODO: a way to simulate whole seasons, replayable, to a merge, final three and jury vote. A simulated challenge is skill, nudged by condition, plus an equal random swing.

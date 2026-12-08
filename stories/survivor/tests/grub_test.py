@@ -16,6 +16,8 @@ camps = ev("() => G.ISLAND_SET.bounds.filter(b => b.kind === 'camp').map(b => { 
 print("   camps:", camps); check("every camp has 24 live rocks, and 6 of them hide a grub today", all(c[1] == 24 and c[2] == 6 for c in camps), camps)
 live = ev("() => G.survivorLiveRocks('TAVUA: NORTH-EAST CAMP').map(k => k.split(',').map(Number))")
 withg = [r for r in live if ev("([x, y]) => G.survivorGrubToday(x, y)", r)]; without = [r for r in live if r not in withg]
+reach = lambda r: ev("([x, y]) => [[0, 1], [1, 0], [-1, 0], [0, -1]].some(d => 'sgp'.includes(G.islandGround(x + d[0], y + d[1])))", r)   # a rock at the water's edge may have no side to stand on: use ones that do
+withg = [r for r in withg if reach(r)]; without = [r for r in without if reach(r)]
 def face(rock):
     return ev("([x, y]) => { for (const d of [[0, 1, 'up'], [1, 0, 'left'], [-1, 0, 'right'], [0, -1, 'down']]) { if ('sgp'.includes(G.islandGround(x + d[0], y + d[1]))) { G.ISLAND.go({ x: x + d[0], y: y + d[1] }, 'TEST'); G.player.dir = d[2]; return d[2]; } } return null; }", rock)
 said = lambda: ev("() => G.dlg ? (G.dlg.lines || []).join(' ') : ''")

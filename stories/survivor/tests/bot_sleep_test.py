@@ -31,7 +31,7 @@ with sync_playwright() as p:
     ev("([n, k]) => (%s)(n, { rest: 1, tribe: 3 })" % ONLY, [A, "x"]); got = ev("(n) => CREWVIEW.botThink(n)", A); took = idle(A)
     o = off(A); pk = ev("(n) => CREWVIEW.botPack(n)", A)
     ok("Rest 1, no mat, the machete at camp: they set about a mat", got == "mat", got)
-    ok("the mat is woven and laid near camp (after %s s)" % took, o and o["mat"] and not pk.get("mat") and not pk.get("frond"), [o, pk])
+    ok("the mat is woven and laid near camp (after %s s)" % took, o and o["mat"] and not pk.get("mat") and not pk.get("leaf") and not pk.get("frond"), [o, pk])
     ok("the machete is back where it lay", ev("() => CREWVIEW.crew.ground.filter(g => g.item === 'machete').map(g => [g.x, g.y])") == mach and not pk.get("machete"), mach)
     ev("([n, k]) => (%s)(n, { rest: 0, tribe: 1 })" % ONLY, [B2, "x"])
     ok("Rest 0: never a mat", "mat" not in [q["kind"] for q in ev("(n) => CREWVIEW.botScores(n)", B2)], ev("(n) => CREWVIEW.botScores(n)", B2))

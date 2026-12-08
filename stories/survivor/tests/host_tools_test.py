@@ -41,13 +41,13 @@ with sync_playwright() as p:
     ev("() => [...document.querySelectorAll('#tab-cast .seg button')].find(b => /Snap/.test(b.textContent)).click()"); pg.wait_for_timeout(300); pg.screenshot(path=out+"5_snap_ready.png")
     you0 = frame().evaluate("() => G.islandPlace()")
     pg.click("#gather"); pg.wait_for_timeout(300); print("   toast:", ev("() => document.querySelector('#toast').textContent")); pg.wait_for_timeout(2200)
-    txt = pg.inner_text("#tab-cast"); ok("snap: everyone is there within a moment, standing", ev("() => !!document.querySelector('[data-roam]')"), txt[:160]); pg.screenshot(path=out+"6_snapped.png")
+    txt = pg.inner_text("#tab-cast"); ok("snap: everyone is there within a moment, standing", ev("() => CREWVIEW.thereAny()"), txt[:160]); pg.screenshot(path=out+"6_snapped.png")
     you1 = frame().evaluate("() => G.islandPlace()"); zone = frame().evaluate("(p) => G.islandZone(p.x, p.y)", you1)
     ok("the real player was set down there too", (you0["x"], you0["y"]) != (you1["x"], you1["y"]) and "MANA" in zone, [you0, you1, zone])
     pg.click("#tools [data-tool=talk]"); pg.wait_for_timeout(400); ok("Talk is the feed of everything said", vis("#tab-talk [data-talk]") and "tree mail" in pg.inner_text("#tab-talk").lower()); pg.screenshot(path=out+"7_talk.png")
     ev("() => { CREWVIEW.openMove(); document.querySelector('#moveback').click(); }"); pg.wait_for_timeout(300)
     for k in range(4):   # one tribe's Home sends one tribe (Tom, 2026-12-04): press each
-        if not ev("() => { const b = document.querySelector('[data-home]'); if (b) b.click(); return !!b; }"): break
+        if not ev("() => CREWVIEW.tripGo('', 'home')"): break
         pg.wait_for_timeout(900)
     pg.wait_for_timeout(1800)
     ok("Send them home: back at camp quickly", ev("() => CREWVIEW.trips().length === 0"), ev("() => CREWVIEW.trips()"))
