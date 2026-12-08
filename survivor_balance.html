@@ -96,7 +96,7 @@
   function icon(id) { if (!pics || !id || !pics.items || !pics.items[id]) return ''; try { const c = pics.itemIcon(id); return '<img class="ic" alt="" src="' + c.toDataURL() + '">'; } catch (e) { return ''; } }
   function render() {
     const V = VIEWS[view]; if (!sortBy) { sortBy = V.sort[0]; dir = V.sort[1]; }
-    const vb = $('#views'); vb.innerHTML = ''; Object.keys(VIEWS).forEach(k => { const b = make('button', k === view ? 'on' : '', esc(VIEWS[k].name)); b.type = 'button'; b.setAttribute('data-view', k); b.addEventListener('click', () => { view = k; cat = ''; sortBy = null; render(); }); vb.appendChild(b); });
+    const vb = $('#views'); vb.innerHTML = ''; Object.keys(VIEWS).forEach(k => { const b = make('button', k === view ? 'on' : '', esc(VIEWS[k].name)); b.type = 'button'; b.setAttribute('data-view', k); b.addEventListener('click', () => { view = k; cat = ''; sortBy = null; render(); document.querySelector('.wrap').scrollLeft = 0; }); vb.appendChild(b); });
     let rows = V.rows(); const cats = [...new Set(rows.map(r => r.cat))];
     const cb = $('#cats'); cb.innerHTML = ''; if (cats.length > 1) [''].concat(cats).forEach(c => { const b = make('button', c === cat ? 'on' : '', esc(c || 'All')); b.type = 'button'; b.setAttribute('data-cat', c); b.addEventListener('click', () => { cat = c; render(); }); cb.appendChild(b); });
     if (cat) rows = rows.filter(r => r.cat === cat);
