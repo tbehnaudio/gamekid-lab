@@ -43,6 +43,19 @@ function building() {                                                           
     out.push({ tier: t.n, name: t.name, opens: t.opens, done: day, need, points: t.things.reduce((a, q) => a + q[2], 0) }); });
   return out;
 }
+/* STOCKED ONCE, NOTHING GROWS BACK (Tom, 13:36: "calculate how it would be if each camp was just dumped with each resource it needed
+   over a season with out growing back. Just as a start point for visual"). How many of each plant a camp would need standing on day one,
+   at what one gives today. Food is counted two ways: all of it from the land, and half of it fished. */
+function stocked(F) {
+  const S = season(F), pre = S.rows.filter(q => !q.merged), post = S.rows.filter(q => q.merged), pd = rows => rows.reduce((a, q) => a + q.left * F.roundDays, 0);
+  const perPalm = R.palm.gives.coconut.first + R.palm.gives.coconut.more, sticksADay = 24 / C.TUNE.fire.stick, perTree = R.tree.gives.wood.each;
+  const need = {}; PLAN.tiers.forEach(t => t.things.forEach(q => Object.keys(q[1]).forEach(k => { need[k] = (need[k] || 0) + q[1][k]; })));
+  const camp = (meals, days, builds) => { const coconuts = Math.ceil(meals), fronds = builds ? need.f : 0;
+    return { meals: Math.round(meals), palms: Math.max(Math.ceil(coconuts / perPalm), Math.ceil(fronds / R.palm.gives.frond.each)), palmsHalfFished: Math.max(Math.ceil(coconuts / 2 / perPalm), Math.ceil(fronds / R.palm.gives.frond.each)),
+      sticks: Math.round(sticksADay * days), trees: Math.ceil(sticksADay * days / perTree), bamboo: builds ? need.b : 0, stands: builds ? Math.ceil(need.b / R.bamboo.gives.bamboo.each) : 0, leaves: builds ? need.l : 0, pines: builds ? Math.ceil(need.l / R.pine.gives.leaf.each) : 0 }; };
+  const preDays = pre.length * F.roundDays, postDays = post.length * F.roundDays;
+  return { format: F.name, aCampBeforeTheMerge: camp(pd(pre) * MEALS / F.tribes, preDays, true), theMergeCampAfter: camp(pd(post) * MEALS, postDays, false), now: { palms: R.palm.camp.n, trees: R.tree.camp.n, stands: R.bamboo.camp.n, pines: R.pine.camp.n } };
+}
 const today = { bambooOneEach: Object.keys(B).reduce((a, k) => a + (B[k].needs.bamboo || 0), 0) + 5 * B.chair.needs.bamboo, bambooADay: R.bamboo.camp.n * 24 / R.bamboo.gives.bamboo.regrowHours, bambooStart: R.bamboo.camp.n * R.bamboo.gives.bamboo.each };
-const out = { days: DAYS, today, plan: PLAN, building: building(), formats: FORMATS.map(F => Object.assign({ format: F }, season(F))) };
+const out = { days: DAYS, today, plan: PLAN, building: building(), formats: FORMATS.map(F => Object.assign({ format: F }, season(F))), stocked: FORMATS.map(stocked) };
 if (require.main === module) console.log(JSON.stringify(out, null, 1)); else module.exports = out;

@@ -3700,4 +3700,6 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
 - 13:32, typed: "Lay it all out too   Go."
   - **DONE, AS A PROPOSAL. NOTHING IN THE GAME CHANGED.** `SEASON_PLAN.md`: a 26-day season laid out for Fantasy Live and Prime time, round by round (who is left, what they need, what the land gives), the rule of four clocks, a building ladder of four tiers, new food, and what Tom would need to decide. The sums: `node tools/survivor_season.js`. Every number in the plan is Claude's.
   - Found: Fantasy Live runs out of coconuts in week 2 of 15; Prime time's last almost exactly to the merge; the merge is the hungriest moment in both.
+- 13:36, typed: "We could also try to calculate how it would be if each camp was just dumped with each resource it needed over a season with out growing back. Just as a start point for visual".
+  - **DONE (sums only):** `SEASON_PLAN.md`, section 7; `tools/survivor_season.js`, `stocked`. A camp to the merge: 57 palms (Prime time) to 164 (Fantasy Live) in place of 24, 37 bamboo stands in place of 5, 20 screw pines in place of 12, and 210 to 588 firewood trees for a fire lit all day. The merge camp needs its own stock on top. Nothing in the game changed.
 
