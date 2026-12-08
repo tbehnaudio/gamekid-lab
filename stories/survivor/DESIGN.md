@@ -3728,4 +3728,7 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - So: every plant uses the same rule (what it holds, and a list of waits for each unit to come back), and only the numbers differ. That covers a palm's fronds and its coconuts (each its own list), a screw pine's leaves, a bamboo stand's canes and a tree's sticks. LOGGED, NOT BUILT.
   - This settles the open point of 13:47 (one rule for every plant) and makes coconuts grow back (13:40).
   - Not plants, so not in it (C): the grubs under rocks (6 a camp a day, in rocks chosen at random) and fish.
+- 13:54, typed: "Let's think plants first. Then food. Please re run the calculations with these new facts and ideas".
+  - **DONE (sums only; nothing in the game changed):** `SEASON_PLAN.md`, section 8; `tools/survivor_season.js`, CURVES, `plants`, `foodAgain`. Claude's numbers (C): 48 palms (3 fronds, waits 6, 4, 2 game days; 2 coconuts, waits 24, 12 real days), 20 screw pines (3 leaves, 6, 4, 2), 20 bamboo stands (3 canes, 3, 2, 1), 60 firewood trees (2 sticks, 4, 2 real days).
+  - Found: care pays double (a plant never stripped gives about twice as much); firewood becomes a real job; bamboo just covers the ladder; fronds are far too many (372 to 600 against 31 needed); food is too easy before the merge (the land covers 83%, then over 100% as tribes shrink) and crashes at the merge (36 to 45%).
 

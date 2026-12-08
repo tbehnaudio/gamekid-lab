@@ -179,3 +179,71 @@ the ladder of section 4.
 - **Bamboo: 37 stands in place of 5.** Screw pines: 20 in place of 12.
 - The merge camp needs its own stock on top (it is one camp for everyone). If any camp can become the merge camp, either every camp carries both columns, or the merge is a fresh camp.
 - Room (C, from the sweep): every camp has 660 or more free tiles within 25 of its beach and far more within 60.
+
+## 8. Run again with the regrowth curve (Tom, 13:40 to 13:54)
+
+"Let's think plants first. Then food. Please re run the calculations with these new facts and ideas". The facts: many plants for
+the fuller look, with regrowth; one system for every plant; the emptier a plant, the slower the next one comes ("More time between
+the first and second than the second and third"); palms stripped early are whole again by the merge. Every number here is Claude's (C),
+in `tools/survivor_season.js` under CURVES. Building materials count game days; food and firewood count real days (section 2).
+
+### Plants
+
+| Gives | Today | Proposed: plants, each holds, waits from bare | Day one | Bare to full, real days (Fantasy Live / Prime time) |
+|---|---|---|---|---|
+| Fronds | 24 palms, 3 each, one back every 2 real days | 48, 3, 6, 4, 2 game days | 144 | 48 / 16.8 |
+| Pine leaves | 12 pines, 3 each, one back every 2 real days | 20, 3, 6, 4, 2 game days | 60 | 48 / 16.8 |
+| Bamboo | 5 stands, 6 each, one back every 2 hours | 20, 3, 3, 2, 1 game days | 60 | 24 / 8.4 |
+| Firewood | 40 or more trees, 2 each, all back after 8 hours | 60, 2, 4, 2 real days | 120 | 6 / 6 |
+| Coconuts | 24 palms, 3 each, never back | 48, 2, 24, 12 real days | 96 | 36 / 36 |
+
+What a camp of six can get, against what it needs (the building ladder of section 4; a fire lit all day; two meals each):
+
+| Gives | Needed | With care | Stripping bare | Verdict |
+|---|---|---|---|---|
+| Fronds | 31 for the ladder | 600 by day 19 | 372 by day 19 | enough either way |
+| Pine leaves | 60 for the ladder | 250 by day 19 | 155 by day 19 | enough either way |
+| Bamboo | 221 for the ladder | 440 by day 19 | 250 by day 19 | enough either way |
+| Firewood | 24 a real day, fire lit all day | 30 a day | 20 a day | enough only if harvested with care |
+| Coconuts | 12 meals a real day for six (all food) | 4 a day (33%) | 2.7 a day (22%) | day one's stock alone is 8 days of all their food |
+
+- **Care pays double.** Taking one from a full plant brings it back in the shortest wait; stripping it bare starts the long one. Over a season a careful tribe gets about twice what a greedy one does.
+- **Firewood becomes a real job:** enough to keep the fire lit all day only if the trees are not stripped. 60 trees a camp are firewood trees; the rest of the forest is scenery, which also evens the camps out (today they have 226 to 1,064).
+- **Bamboo is right:** a tribe that strips every stand just finishes the ladder by day 19; a careful one has room for extra chairs and trail torches.
+- **Fronds are far too many:** 372 to 600 against 31 needed. Either the fronds' waits go up, or fronds get more to do (a thatched roof that costs more, baskets, mats for the floor). Tom, 05:28: "we could make things cost more".
+- A palm stripped of its fronds on day 1 is whole on day 13, the merge, in both formats.
+
+### Food
+
+What the land gives each real day, with coconuts that grow back, against two meals each. The rest is fished or won.
+
+**Fantasy Live**
+
+| Round | Game day | Players | Camps | Meals needed | Grubs | Coconuts | The land covers | With the plan's new food |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 1 | 18 | 3 | 36 | 18 | 12 | 83% | 96% |
+| 4 | 6 | 15 | 3 | 30 | 18 | 12 | 100% | 115% |
+| 7 | 11 | 12 | 3 | 24 | 18 | 12 | 125% | 185% |
+| 8 (merge) | 13 | 11 | 1 | 22 | 6 | 4 | 45% | 67% |
+| 10 | 17 | 9 | 1 | 18 | 6 | 4 | 56% | 82% |
+| 13 | 22 | 6 | 1 | 12 | 6 | 4 | 83% | 123% |
+| 15 | 25 | 4 | 1 | 8 | 6 | 4 | 125% | 185% |
+
+**Prime time**
+
+| Round | Game day | Players | Camps | Meals needed | Grubs | Coconuts | The land covers | With the plan's new food |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 1 | 24 | 4 | 48 | 24 | 16 | 83% | 96% |
+| 4 | 5 | 21 | 4 | 42 | 24 | 16 | 95% | 110% |
+| 7 | 8 | 18 | 4 | 36 | 24 | 16 | 111% | 128% |
+| 10 | 12 | 15 | 4 | 30 | 24 | 16 | 133% | 197% |
+| 11 (merge) | 13 | 14 | 1 | 28 | 6 | 4 | 36% | 53% |
+| 13 | 16 | 12 | 1 | 24 | 6 | 4 | 42% | 62% |
+| 16 | 20 | 9 | 1 | 18 | 6 | 4 | 56% | 82% |
+| 19 | 23 | 6 | 1 | 12 | 6 | 4 | 83% | 123% |
+| 21 | 26 | 4 | 1 | 8 | 6 | 4 | 125% | 185% |
+
+- **Before the merge it gets too easy.** The land covers 83% on day one and passes 100% as tribes shrink, because a camp gives the same however few live in it. Nobody would need to fish.
+- **At the merge it drops to 36 to 45%,** then climbs back as people go.
+- So food swings the wrong way for "exciting the whole time": slack, a crash, slack again. Two dials would flatten it (C): slower coconuts before the merge (waits of 36 and 18 days bring day one down to about 72%), and a merge camp with more plants than a tribe camp (twice as many lifts the merge to about 70%).
+- Day one's stock matters as much as the rate: 96 coconuts is 8 days of all a tribe's food. Starting the palms half grown would halve it.
