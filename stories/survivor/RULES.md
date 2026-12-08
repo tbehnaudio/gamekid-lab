@@ -37,6 +37,11 @@ Inside `catalog.js` the order is: things, then what holds and is built from them
 Not data, on purpose: where things sit on a screen, colours, how a picture is drawn, and how long a press is held. They stay beside the code that draws them.
 See it all on `survivor_balance.html`.
 
+## Self, alliance, camp (Tom, 2026-12-08)
+- A player keeps two things alive: their own character (belly, thirst, sleep) and the camp the tribe shares (fire, wood, shelter).
+- While a tribe is together, helping the camp is helping yourself.
+- After the merge, a mechanic should offer three choices: help yourself, help the camp, or help a chosen few. Helping a chosen few is always seen by everyone. The bench is the model.
+
 ## Scoring controls (against farming)
 - One fire pays a tribe: the one at the highest level, moment by moment. More fires earn nothing more.
 - One of each kind of build counts. Sleep pays for at most 10 hours a day.
