@@ -3625,3 +3625,15 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
 ### 2026-12-08 07:38, the order of the framework steps
 - Tom, on doing faster tests before events as data: "do 4 first to make things faster." "Yes".
 - **BUILT 2026-12-08**: `tests/runfast.sh` runs the tests two at a time and runs any that did not pass again alone: 36 minutes against 68 (measured, 47% less). `tests/quick.sh` for an edit to a number: about a minute. Next: events as data, Exile first (`NEXT_FRAMEWORK.md`).
+
+### 2026-12-08 09:46, events as data
+- Tom, on the plan in `NEXT_FRAMEWORK.md` (events as data, Exile first): "Go".
+- **BUILT 2026-12-08**:
+  - `events.js` now holds EVENTS: each event's name, icon, who it leaves behind, its stages, and for each stage its controls from a short standard list (status, who, where, how, left, option, line, button), or the name of a hand-built panel. `crew.js` draws them with one piece of code (`drawStage`); the 130 lines of if / else are gone.
+  - Hand-built panels kept, because they are truly their own: the challenge's set-up and result, the vote, reading the votes, tree mail (and the torches button on a locked Tribal).
+  - Bring them in and Send home are written once and shared by the events that have them.
+  - Nothing changed for the host: every stage in 78 states was compared before and after, identical.
+  - The checks: `node tools/check_survivor_events.js` (571 checks on the shape) and `tests/events_data_test.py` (every name exists; change the data and the page follows).
+  - Removed: the unused Play stage and its two helpers (it had no way to be reached since 2026-12-03).
+  - Not folded in (changed on the second check): the older STEPS lists. The host page does not play them any more; they stay as the reference of the show's order.
+

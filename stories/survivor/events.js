@@ -1,6 +1,8 @@
-/* events.js - STORY (Survivor). THE ORDER OF STEPS for every kind of event the schedule can hold, as the show runs it.
-   The one place these lists live. The host's timeline (crew.js, the Control room) plays whichever list belongs to
-   the event he picks, one press a step. One line is one step: to add or change a step, add or change a line.
+/* events.js - STORY (Survivor). Two things, both data:
+   EVENTS  the events on the host's Events tab: their stages, and what each stage shows (further down). The page draws these.
+   STEPS   the order of steps for every kind of event the schedule can hold, as the show runs it: the reference the stages
+           were cut from (the host page no longer plays these lists one press a step; it uses EVENTS).
+   One line is one step: to add or change a step, add or change a line.
 
    Where each order comes from is written in stories/survivor/DESIGN.md, "The order of steps". Steps marked
    call: true are not from a source: they are our choice (mostly because the show does them off camera).
@@ -101,6 +103,95 @@
     votes: [['Read the votes for the winner', 'note', 'Read aloud on the call. The winner is the Sole Survivor.']],
     other: [['Do it', 'note', 'Something of your own.']]
   };
+  /* THE EVENTS THE HOST CAN FIRE, AS DATA (Tom, 2026-12-08: "all the systems of the game are not unique one offs ... create a
+     framework and that way we can tune things and add things very easily"; "the structure of the game is coded with data").
+     One entry is one event on the host's Events tab; the page (crew.js, renderEvents) draws whatever is written here.
+
+     An event:  id, name, icon, and
+       leaves   who "bring them in" leaves behind, by where they stand (out, leave, exile, sit)
+       ready    when its later stages can be used at all (a named condition); without it, any time
+       stays    its trail does not reset while this still holds, even when "ready" has stopped
+       trip     which group on the map is this event's (a named finder)
+       free     true: the stages are picked by hand; the page never steps on to the next one by itself
+       over     an extra reason the finished trail resets;   reset  what else is cleared when it does
+       locked   an extra panel shown while a stage is still locked
+     A stage:  id, name, and
+       early    true: open even before the event is "ready" (the stage that gets them there, or sets it up)
+       arrive   true: it is done once the event is "ready", however they came
+       doneWhen a named condition that alone says whether it is done
+       undo     what Back a step also takes back
+       blocked  [a named condition, the words shown in place of the controls while it holds]
+       controls the standard controls, top to bottom (below);  or  panel: the name of a hand-built one (crew.js, EVPANEL)
+     A control ({ c: its kind }); when: a named condition, or a list of them, that must all hold ("!" in front: must not):
+       status   where the event's group is now
+       who      of: 'tribes' (everyone, or one tribe)  |  a named list of players, kept in key (as: 'chips' or 'seg')
+       where    place: 'arena' (the host picks) | 'tribal' | 'exile'
+       how      Cinematic or Snap
+       left     who is left behind and why; a tap adds them
+       option   a pick from a named list, kept in key
+       line     words: text (fixed) or line (a named, worked-out one); hint: true for the small grey kind
+       button   label, do: a named action, needs: a named condition (the button is off without it)
+     Every name (conditions, finders, lists, lines, actions, panels) is a function in crew.js: EVIS, EVTRIP, EVFROM, EVLINE, EVDO,
+     EVPANEL. tools/check_survivor_events.js checks the shape; tests/events_data_test.py checks every name exists. */
+  const BRING = place => [
+    { c: 'status' },
+    { c: 'who', of: 'tribes', when: '!trip' },
+    { c: 'where', place, when: '!trip' },
+    { c: 'how', when: '!trip' },
+    { c: 'left', when: '!trip' },
+    { c: 'button', label: 'Bring them in', id: 'evbring', do: 'bringIn', needs: 'someoneToBring', when: '!trip' },
+    { c: 'line', line: 'onTheWay', hint: true, when: 'trip' }
+  ];
+  const HOME = [
+    { c: 'line', line: 'whoWon', id: 'givenstat', when: 'prizesGiven' },
+    { c: 'status' },
+    { c: 'how', when: 'canSendHome' },
+    { c: 'button', label: '⛵ Send them home', id: 'release', do: 'sendHome', when: 'tripThere' },
+    { c: 'button', label: '🚶 Let them roam', id: 'evroam', cls: 'quiet', do: 'letRoam', when: 'tripThere' },
+    { c: 'button', label: '⛵ Send them home', id: 'evback', do: 'sendRoamersHome', when: ['!trip', 'roamersOut'] },
+    { c: 'line', line: 'nobodyOut', hint: true, when: ['!trip', '!roamersOut'] }
+  ];
+  const EVENTS = [
+    { id: 'opening', name: 'The opening', icon: '🎬', leaves: ['out', 'leave'], trip: 'opening', over: 'openingOver', stages: [
+      { id: 'do', name: 'Play the opening', controls: [
+        { c: 'line', line: 'maroonPlace', hint: true },
+        { c: 'button', label: '🎬 Play the opening', id: 'evopening', do: 'playOpening' }] },
+      { id: 'home', name: 'Send home', controls: HOME }] },
+    { id: 'challenge', name: 'Challenge', icon: '🏆', leaves: ['out', 'leave', 'exile'], ready: 'atChallenge', trip: 'challenge', reset: 'challenge', stages: [
+      { id: 'setup', name: 'Set up', early: true, panel: 'challengeSetup' },
+      { id: 'in', name: 'Bring them in', early: true, arrive: true, controls: BRING('arena') },
+      { id: 'result', name: 'Who won', undo: 'challengeResult', panel: 'challengeResult' },
+      { id: 'home', name: 'Send home', controls: HOME }] },
+    { id: 'tribal', name: 'Tribal Council', icon: '🔥', leaves: ['out', 'leave', 'exile'], ready: 'tribalSeated', stays: 'onTribalSet', trip: 'event', locked: 'tribalTorches', stages: [
+      { id: 'in', name: 'Bring them in', early: true, arrive: true, controls: BRING('tribal') },
+      { id: 'talk', name: 'Talk', controls: [
+        { c: 'button', label: '📞 Open the group call', id: 'evcall', do: 'groupCall' },
+        { c: 'button', label: 'Done talking ›', id: 'evtalkdone', do: 'talkDone' }] },
+      { id: 'vote', name: 'Vote', undo: 'tribalVote', panel: 'tribalVote' },
+      { id: 'read', name: 'Read the votes', undo: 'tribalRead', panel: 'tribalRead' },
+      { id: 'home', name: 'Send home', controls: HOME }] },
+    { id: 'exile', name: 'Exile', icon: '🏝️', leaves: ['out', 'leave', 'exile'], free: true, stages: [
+      { id: 'send', name: 'Send to Exile', early: true, doneWhen: 'someoneOnExile', blocked: ['!exilePlace', 'There is no Exile on this set.'], controls: [
+        { c: 'who', of: 'canBeExiled', key: 'who', as: 'chips', id: 'exwho', attr: 'data-exile' },
+        { c: 'where', place: 'exile' },
+        { c: 'how' },
+        { c: 'line', line: 'onExile', id: 'exstat', when: 'someoneOnExile' },
+        { c: 'button', label: '🏝️ Send to Exile', id: 'exsend', do: 'exileSend', needs: 'picked:who' }] },
+      { id: 'back', name: 'Rejoin', doneWhen: 'never', controls: [
+        { c: 'who', of: 'onExile', key: 'back', as: 'seg', id: 'exbackwho' },
+        { c: 'line', line: 'isOnExile', id: 'exstat', when: 'picked:back' },
+        { c: 'option', label: 'To where', from: 'rejoinPlaces', key: 'to', first: 'camp', id: 'exto', when: 'picked:back' },
+        { c: 'how', when: 'picked:back' },
+        { c: 'button', label: 'Rejoin', id: 'exback', do: 'exileBack', when: 'picked:back' },
+        { c: 'line', text: 'Nobody is on Exile.', hint: true, when: '!picked:back' }] }] },
+    { id: 'mail', name: 'Tree mail', icon: '🌴✉', stages: [{ id: 'do', name: 'Tree mail', panel: 'treeMail' }] },
+    { id: 'swap', name: 'Swap', icon: '🔀', stages: [{ id: 'do', name: 'Swap the tribes', controls: [
+      { c: 'button', label: 'Swap the tribes', id: 'evswap', cls: 'warn', do: 'swap' }] }] },
+    { id: 'merge', name: 'Merge', icon: '🤝', stages: [{ id: 'do', name: 'Merge', controls: [
+      { c: 'line', text: 'Not built yet.', hint: true },
+      { c: 'button', label: '🤝 Drop your buffs', id: 'evmerge', cls: 'quiet', do: 'mergeCut' }] }] }
+  ];
+  const CONTROLS = ['status', 'who', 'where', 'how', 'left', 'option', 'line', 'button'];
   /* THE ORDER THE VOTES ARE READ IN. The show's host puts them in order for suspense: the top two are kept level for
      as long as possible and the deciding vote comes last; once the result is certain the rest stay unread.
      votes: [{ by, for, ... }]  ->  { order: the votes to read, in order; out: who goes, or null on a tie; unread: how many are left unread; tie: [names] } */
@@ -123,6 +214,6 @@
        all and is shown where to stop: Tom, 2026-12-04) */
     return { order, out: top, unread: rest.length, tie: [], all: order.concat(rest), seal: order.length - 1 };
   }
-  const api = { STEPS, readingOrder, stepsOf: kind => STEPS[kind] || STEPS.other };
+  const api = { STEPS, EVENTS, CONTROLS, readingOrder, stepsOf: kind => STEPS[kind] || STEPS.other };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SURVIVOR_EVENTS = api;
 })(typeof window !== 'undefined' ? window : globalThis);
