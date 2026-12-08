@@ -41,16 +41,27 @@
     mass(p, [[8, 3, 2], [11, 4, 3], [4, 4, 3]], { mid: TL, dark: TL, light: EM }); p.rect(10, 5, 2, 1, EM); p.rect(3, 5, 2, 1, EM); };
   /* A BAMBOO STAND SHOWS WHAT IS LEFT (Tom, 2026-12-07: a stand holds six canes and grows them back). n: 3 is the whole clump, 2 has
      lost a cane, 1 has one left standing, 0 is cut down to stumps. data.js draws a cut stand over its tile with this. */
-  const bambooArt = (p, n) => {                                                                                                                      // bitu, the island bamboo: a clump of thin jointed canes. The outer ones lean and arch over; narrow leaves droop from the tips and joints
-    const up = (x, y0, y1) => { p.rect(x, y0, 1, y1 - y0 + 1, EM); p.rect(x + 1, y0, 1, y1 - y0 + 1, IN); };                                       // a cane: lit on the left, ink on the shaded side
-    const arch = pts => pts.forEach(([x, y]) => { p.px(x, y, EM); p.px(x, y + 1, IN); });
+  /* BAMBOO STANDS TALL (Tom, 2026-12-07, 21:59 call: "drawing it taller is a great idea. Let's go for that"; to stand out from the
+     grass). A stand is now two tiles high: bambooArt is its foot, on its own tile; bambooTop is its upper half, drawn over the
+     tile above it (data.js, drawBambooTops, in the game; crew.js on the host's map). Straight canes with clear joints (a dark
+     ring and a light node under it), and leaves at the top. */
+  const cane = (p, x, y0, y1, nodes) => { p.rect(x, y0, 1, y1 - y0 + 1, EM); p.rect(x + 1, y0, 1, y1 - y0 + 1, TL);                                   // lit on the left, shaded on the right
+    nodes.forEach(y => { if (y < y0 || y > y1) return; p.rect(x - 1, y, 4, 1, IN); p.px(x, y + 1, MT); }); };                                         // a joint: the ring sticks out a little, the node shines under it
+  const caneStump = (p, x) => { p.rect(x, 12, 1, 4, EM); p.rect(x + 1, 12, 1, 4, TL); p.rect(x - 1, 12, 4, 1, IN); };
+  const bambooArt = (p, n) => {                                                                                                                      // bitu, the island bamboo: the foot of the clump
+    if (n >= 3) cane(p, 3, 0, 15, [3, 9]); else caneStump(p, 3);
+    if (n >= 1) cane(p, 7, 0, 15, [1, 7, 13]); else caneStump(p, 7);
+    if (n >= 2) cane(p, 11, 0, 15, [4, 10]); else caneStump(p, 11);
+    if (n >= 1) { p.px(9, 5, EM); p.px(10, 6, EM); p.px(5, 11, EM); p.px(6, 12, TL); }                                                              // a leaf or two low down
+    p.rect(2, 15, 12, 1, IN); };
+  const bambooTop = (p, n) => {                                                                                                                      // the upper half, over the tile above
     const leaf = pts => pts.forEach(([x, y], i) => p.px(x, y, i === pts.length - 1 ? TL : EM));
-    const joints = l => l.forEach(([x, y]) => p.rect(x, y, 2, 1, TL)), stump = x => { p.rect(x, 13, 1, 3, EM); p.rect(x + 1, 13, 1, 3, IN); p.rect(x, 13, 2, 1, TL); };
-    if (n >= 3) { up(4, 7, 15); arch([[3, 5], [2, 4], [1, 3]]); p.px(3, 6, EM); p.px(4, 6, IN); joints([[4, 12], [4, 9]]); leaf([[0, 3], [0, 4], [0, 5]]); leaf([[2, 6], [2, 7], [1, 8]]); leaf([[3, 10], [2, 11], [2, 12]]); } else stump(4);
-    if (n >= 1) { up(7, 1, 15); joints([[7, 12], [7, 8], [7, 4]]); leaf([[6, 0], [5, 1], [5, 2]]); leaf([[9, 0], [9, 1], [10, 2]]); leaf([[9, 5], [10, 6], [10, 7]]); } else stump(7);
-    if (n >= 2) { up(11, 7, 15); arch([[12, 5], [13, 4], [14, 3]]); p.px(12, 6, EM); p.px(13, 6, IN); joints([[11, 12], [11, 9]]); leaf([[15, 3], [15, 4], [15, 5]]); leaf([[14, 6], [14, 7], [15, 8]]); leaf([[13, 10], [14, 11], [14, 12]]); } else stump(11);
-    p.rect(3, 15, 11, 1, IN); };
+    if (n >= 3) { cane(p, 3, 6, 15, [10]); p.px(2, 5, EM); p.px(1, 4, EM); p.px(1, 5, IN); leaf([[0, 3], [0, 4], [0, 6]]); leaf([[2, 7], [1, 8], [1, 9]]); }
+    if (n >= 1) { cane(p, 7, 1, 15, [5, 11]); leaf([[6, 0], [5, 1], [4, 2]]); leaf([[9, 0], [10, 1], [11, 2]]); leaf([[9, 4], [10, 5], [10, 6]]); leaf([[6, 8], [5, 9], [5, 10]]); }
+    if (n >= 2) { cane(p, 11, 6, 15, [10]); p.px(13, 5, EM); p.px(14, 4, EM); p.px(14, 5, IN); leaf([[15, 3], [15, 4], [15, 6]]); leaf([[13, 7], [14, 8], [14, 9]]); } };
   TP['m'] = p => { grass(p); bambooArt(p, 3); };
+  G.survivorBambooTop = bambooTop;
+  { const pics = []; G.survivorBambooTopPic = n => pics[n] || (pics[n] = (() => { const s = G.makeCanvas(16, 16); bambooTop(s.p, n); return s.c; })()); }   // the top as a picture: 3 whole, 2 and 1 cut down, 0 none
   G.survivorBambooArt = bambooArt;
   /* THE PALM SHOWS ITS FRONDS (Tom, 2026-12-03: "each one would be three. And every time you cut one, two go away"; 2026-12-06: one
      frond a cluster, three a palm). The crown is three pairs: the low pair, the high pair, the wide pair. n is how many fronds are

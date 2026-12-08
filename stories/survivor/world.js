@@ -190,25 +190,72 @@
   }
   G.islandWell = name => { if (!EXTRA && !evening) evenCamps(); return WELLS[name] || null; };   // where a camp's well stands (crew.js puts it there at Begin)
   let EXTRA = null, evening = false;
+  /* ONE SPAWNING RULE FOR EVERY CAMP (Tom, 2026-12-07, 21:59 call; DESIGN.md has his words). Every camp resource has a count and a
+     band: how near and how far from the camp's beach it may stand (in tiles, the larger of across and down, as every reach here).
+     The same bands for every camp, so luck cannot put a tribe's bamboo on its doorstep and another's out of reach; the rule only
+     works inside a camp's own ground (its bounds, and any piece of it, like the North-East Pier); the land outside is left as it is.
+       palms    24 coconut palms within 25. Others on the camp's ground are screw pines (they look the part and give nothing).
+       rocks    24 live rocks (the grub rocks) from 10 to 40 (data.js, campLive). Other rocks are only rocks.
+       bamboo   5 stands from 20 to 50, picked at random (the same on every device), spread apart. Others are trees.
+       flint    50 to 60 (data.js, FLINT_BAND): always the longest trip in camp.
+     60 is the most for anything (SPAWN.max). Firewood trees only need enough: at least 40 within 36, as before.
+     THE BANDS ARE CLAUDE'S; THE MAX AND THE FLINT'S PLACE ARE TOM'S. */
+  const SPAWN = { max: 60, palms: { n: 24, band: [0, 25] }, rocks: { n: 24, band: [10, 40] }, bamboo: { n: 5, band: [20, 50], apart: 8 } };
+  G.SURVIVOR_SPAWN = SPAWN;
+  const campZones = name => ((SET && SET.bounds) || []).filter(q => (q.kind === 'camp' && q.name === name) || q.of === name);
+  /* walking a whole camp takes a moment (more than half a second on a laptop), so what it works out is kept on the device and
+     used again next time, as long as the rules and the set are the same (evenKey) */
+  const evenKey = () => { let h = 0; const t = JSON.stringify([EVEN, SPAWN, WELL, STAGES, SET && SET.boat, SET && SET.across, SET && SET.down, SET && SET.bounds && SET.bounds.map(b => [b.name, b.of || '', b.line.length, b.line[0]])]) + evenWork + wellTrail + ground0 + ground + hash + beachNear + onStage;   // the rules, the set, and the code that works it out
+    for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return 'v1:' + h; };
   function evenCamps() {
+    try { const got = JSON.parse(localStorage.getItem('survivor-even') || 'null'); if (got && got.key === evenKey()) { EXTRA = new Map(got.extra); Object.assign(WELLS, got.wells); Object.assign(STANDS, got.stands); return; } } catch (e) { /* worked out afresh */ }
+    evenWork();
+    try { localStorage.setItem('survivor-even', JSON.stringify({ key: evenKey(), extra: Array.from(EXTRA.entries()), wells: WELLS, stands: STANDS })); } catch (e) { /* no room: worked out again next time */ }
+  }
+  function evenWork() {
     EXTRA = new Map(); if (!SET || !SET.boat) return; evening = true;
-    try { SET.boat.filter(b => /CAMP/.test(b.name)).forEach(b => { const c = beachNear(b); if (!c) return; wellTrail(b, c); const R = EVEN.reach, n = { palms: 0, rocks: 0, trees: 0, bamboo: 0 }, sand = [], grass = [];
-      const canes = [];
-      for (let y = c.y - R; y <= c.y + R; y++) for (let x = c.x - R; x <= c.x + R; x++) { const k = x + y * 65536; if (EXTRA.has(k)) continue; const t = ground(x, y);   // (the well trail is already laid: nothing is counted or planted on it)
-        if (t === 'P' || t === 'Pg') n.palms++; else if (t === 'r' || t === 'rk') n.rocks++; else if (t === 't' || t === 'D') n.trees++; else if (t === 'm') { n.bamboo++; canes.push([hash(x, y, 73), x, y]); }
-        else if ((t === 's' || t === 'g') && Math.max(Math.abs(x - c.x), Math.abs(y - c.y)) >= EVEN.clear && !MARK.has(k) && !onStage(x, y)) (t === 's' ? sand : grass).push([hash(x, y, 71), x, y]); }
+    try { SET.boat.filter(b => /CAMP/.test(b.name)).forEach(b => { const c = beachNear(b); if (!c) return; wellTrail(b, c);
+      const camp = ((SET && SET.bounds) || []).find(q => q.kind === 'camp' && inside(q.line, c.x + 0.5, c.y + 0.5)), zones = camp ? campZones(camp.name) : [];
+      /* inside the camp's ground, row by row (where each row crosses the outlines), so the whole camp is quick to walk through */
+      let rowY = null, spans = []; const inCamp = (x, y) => { if (y !== rowY) { rowY = y; spans = []; const Y = y + 0.5;
+          zones.forEach(z => { const L = z.line, xs = []; for (let i = 0, j = L.length - 1; i < L.length; j = i++) { const a = L[i], q = L[j]; if ((a[1] > Y) !== (q[1] > Y)) xs.push((q[0] - a[0]) * (Y - a[1]) / (q[1] - a[1]) + a[0]); }
+            xs.sort((u, v) => u - v); for (let i = 0; i + 1 < xs.length; i += 2) spans.push([xs[i], xs[i + 1]]); }); }
+        const X = x + 0.5; return spans.some(sp => X > sp[0] && X < sp[1]); };
+      const far = (x, y) => Math.max(Math.abs(x - c.x), Math.abs(y - c.y)), inBand = (q, x, y) => { const d = far(x, y); return d >= q.band[0] && d <= q.band[1]; };
+      const R = EVEN.reach, n = { trees: 0 }, palms = [], canes = [], rocks = [], sand = [], grass = [];
+      /* the whole of the camp's ground, out to its farthest edge: a palm or a stand anywhere on it is counted */
+      let x0 = c.x - SPAWN.max, x1 = c.x + SPAWN.max, y0 = c.y - SPAWN.max, y1 = c.y + SPAWN.max;
+      zones.forEach(z => z.line.forEach(q => { x0 = Math.min(x0, Math.floor(q[0])); x1 = Math.max(x1, Math.ceil(q[0])); y0 = Math.min(y0, Math.floor(q[1])); y1 = Math.max(y1, Math.ceil(q[1])); }));
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const k = x + y * 65536; if (EXTRA.has(k)) continue;   // (the well trail is already laid: nothing is counted or planted on it)
+        const d = far(x, y), near = d <= SPAWN.max, mine = inCamp(x, y); if (!near && !mine) continue; const t = ground(x, y);
+        if (t === 'P' || t === 'Pg') { if (mine) palms.push([hash(x, y, 79), x, y, t]); }
+        else if (t === 'm') { if (mine) canes.push([hash(x, y, 73), x, y]); }
+        else if (t === 'r' || t === 'rk') { if (mine && inBand(SPAWN.rocks, x, y)) rocks.push([x, y]); }
+        else if (t === 't' || t === 'D') { if (d <= R) n.trees++; }
+        else if ((t === 's' || t === 'g') && mine && near && d >= EVEN.clear && !MARK.has(k) && !onStage(x, y)) (t === 's' ? sand : grass).push([hash(x, y, 71), x, y]); }
       sand.sort((p, q) => p[0] - q[0]); grass.sort((p, q) => p[0] - q[0]);
       const lone = (x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (EXTRA.has((x + dx) + (y + dy) * 65536)) return false; return true; };
-      const put = (list, tile, want) => { let got = 0; for (let i = 0; i < list.length && got < want; i++) { const q = list[i]; if (!q || !lone(q[1], q[2])) continue; EXTRA.set(q[1] + q[2] * 65536, tile); list[i] = null; got++; } return got; };
-      let need = EVEN.palms - n.palms; if (need > 0) { need -= put(sand, 'P', need); if (need > 0) put(grass, 'Pg', need); }
-      if (EVEN.rocks > n.rocks) put(sand, 'r', EVEN.rocks - n.rocks);
-      if (EVEN.trees > n.trees) put(grass, 't', EVEN.trees - n.trees);
-      if (EVEN.bamboo > n.bamboo) put(grass, 'm', EVEN.bamboo - n.bamboo);
-      /* BAMBOO IS MADE EQUAL TOO (Tom, 2026-12-07: five stands near each camp). A camp with more than its five within reach keeps
-         five of them (the same five every time) and the rest stand as trees, so the wood still looks like a wood. Stands further
-         out than a tribe's reach are left as the land has them: bamboo for a tribe that walks for it. */
-      if (n.bamboo > EVEN.bamboo) { canes.sort((p, q) => p[0] - q[0]); canes.slice(EVEN.bamboo).forEach(q => EXTRA.set(q[1] + q[2] * 65536, 't')); } }); } finally { evening = false; }
+      const put = (list, tile, want, ok) => { let got = 0; for (let i = 0; i < list.length && got < want; i++) { const q = list[i]; if (!q || !lone(q[1], q[2]) || (ok && !ok(q[1], q[2]))) continue; EXTRA.set(q[1] + q[2] * 65536, tile); list[i] = null; got++; } return got; };
+      /* palms: the ones already in the band are kept (24 at most, the same ones every time); the rest of the camp's become screw pines */
+      palms.sort((p, q) => p[0] - q[0]); let keep = 0;
+      palms.forEach(q => { if (keep < SPAWN.palms.n && inBand(SPAWN.palms, q[1], q[2])) { keep++; return; } EXTRA.set(q[1] + q[2] * 65536, q[3] === 'P' ? 'V' : 'Vg'); });
+      let need = SPAWN.palms.n - keep; const pOk = (x, y) => inBand(SPAWN.palms, x, y);
+      if (need > 0) { need -= put(sand, 'P', need, pOk); if (need > 0) put(grass, 'Pg', need, pOk); }
+      if (SPAWN.rocks.n > rocks.length) put(sand, 'r', SPAWN.rocks.n - rocks.length, (x, y) => inBand(SPAWN.rocks, x, y));   // enough rocks in the band for the live ones
+      if (EVEN.trees > n.trees) put(grass, 't', EVEN.trees - n.trees, (x, y) => far(x, y) <= R);
+      /* bamboo: every stand on the camp's ground goes (it stands as a tree, so the wood still looks like a wood), and five are
+         planted at random in the band, at least SPAWN.bamboo.apart from each other */
+      canes.forEach(q => EXTRA.set(q[1] + q[2] * 65536, 't'));
+      const B = SPAWN.bamboo, at = [], spot = grass.concat(canes.map(q => [q[0], q[1], q[2]])).filter(q => q && inBand(B, q[1], q[2])).sort((p, q) => p[0] - q[0]);
+      for (let i = 0; i < spot.length && at.length < B.n; i++) { const [, x, y] = spot[i]; const k = x + y * 65536;
+        if (MARK.has(k) || onStage(x, y) || at.some(o => Math.max(Math.abs(o[0] - x), Math.abs(o[1] - y)) < B.apart)) continue;
+        if (EXTRA.has(k) && EXTRA.get(k) !== 't') continue; if (!lone2(x, y, k)) continue;
+        EXTRA.set(k, 'm'); at.push([x, y]); }
+      STANDS[camp ? camp.name : b.name] = at; }); } finally { evening = false; }
+    function lone2(x, y, self) { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const k = (x + dx) + (y + dy) * 65536; if (k !== self && EXTRA.has(k) && EXTRA.get(k) !== 't') return false; } return true; }
   }
+  const STANDS = {};
+  G.islandStands = name => { if (!EXTRA && !evening) evenCamps(); return STANDS[name] || []; };   // a camp's five bamboo stands (tests)
   function ground(gx, gy) {
     if (PIER.size && PIER.has(gx + gy * 65536)) return 'p';      // a pier stands over the water
     if (!EXTRA && !evening) evenCamps();

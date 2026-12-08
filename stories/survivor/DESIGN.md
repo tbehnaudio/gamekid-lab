@@ -3542,3 +3542,9 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
      - Rocks: about 10 to 40 (C).
      - Bamboo: 5 stands, 20 to 50 (C). (Item 7 had it anywhere within 50.)
      - Flint rock: 50 to 60 (C), always the longest trip in camp. This changes the 19:29 call's "anywhere in the camp, up to 50".
+- 2026-12-07: **The 21:59 call: BUILT** (Tom, by voice, 22:18: "Build now").
+  1. **Remove all computer players**: Settings, Players, under Computer players. A tap turns it to OK? for 4 seconds; OK takes every computer player out (in a season, the way Remove does: their torch goes too).
+  2. **The North-East Pier is the North-East camp's**: the chart tool (`tools/survivor_set_chart.js`, PART) marks the pier's landing zone as a piece of the camp (`of`); `campAt` counts its ground, pier tip included, as the camp's.
+  3. **The views match**: one record of how a person looks (`G.survivorPose`: hands, side, swing, crouched, pack, boat), sent with where they stand; one drawing from it (`G.survivorDrawHeld`, data.js). The game draws its own player with it; the host's map draws everyone with it (computer players from what they are doing); the game draws everyone else with it (cast.js, from crew.js's `poseOf`), folded when crouched and without the pack when it is off. `views_match_test.py` holds it.
+  4. **Bamboo two tiles tall**, with clear joints: its top half is drawn over the tile above (the game, after the people; the host's map too).
+  5. **One spawning rule** (`world.js`, SPAWN): palms 24 within 25 (the rest of a camp's palms are screw pines); live rocks 24, 10 to 40; bamboo 5 stands, 20 to 50, at random and spread apart (the rest are trees); the flint rock 50 to 60; 60 the most. Only inside a camp's ground. Computer players look out to 60. What it works out is kept on the device, so a page opens quickly the second time. `call_2159_test.py` holds it.

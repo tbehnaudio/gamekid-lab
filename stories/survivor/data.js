@@ -746,7 +746,7 @@
     const P = G.player, f = F();
     const out = G.map.world ? { x: G.map.world.x0 + P.tx + P.mx, y: G.map.world.y0 + P.ty + P.my } : null;   // out on the big island: the place in whole-island tiles
     tellMine();
-    const msg = { t: 'pos', me: meName(), tools: toolsHeld(), who: G.HOSTMODE ? 'HOST' : 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, seat: f.seat || null, chair: f.chair || null, crouch: !!(G.survivorCrouching && G.survivorCrouching()), torch: f.hand === 'torch_l' ? 'lit' : f.hand === 'torch' ? 'hand' : (f.torch || 0) > 0 ? 'pack' : f.torchSet ? 'holder' : null, carry: BOXES[f.hand] ? f.hand : null, has: (f.finds || []).map(n => n.name), belly: stepOf(belly().v), fed: Math.round(belly().fed * 10) / 10, thirst: thirstLvl(), drank: Math.round(thirst().fed * 100) / 100, deeds: f.deeds || null };
+    const msg = { t: 'pos', me: meName(), tools: toolsHeld(), who: G.HOSTMODE ? 'HOST' : 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, seat: f.seat || null, chair: f.chair || null, crouch: !!(G.survivorCrouching && G.survivorCrouching()), torch: f.hand === 'torch_l' ? 'lit' : f.hand === 'torch' ? 'hand' : (f.torch || 0) > 0 ? 'pack' : f.torchSet ? 'holder' : null, carry: BOXES[f.hand] ? f.hand : null, look: G.survivorPose ? G.survivorPose() : null, has: (f.finds || []).map(n => n.name), belly: stepOf(belly().v), fed: Math.round(belly().fed * 10) / 10, thirst: thirstLvl(), drank: Math.round(thirst().fed * 100) / 100, deeds: f.deeds || null };
     const key = JSON.stringify(msg); if (key === lastSent) return;
     lastSent = key; msg.at = Date.now(); chan.postMessage(msg);
     if (!G.HOSTMODE) try { localStorage.setItem('survivor-presence', JSON.stringify(msg)); } catch (e) { /* fine */ }
@@ -1444,7 +1444,7 @@
      to lower our bamboo math"; 2026-12-07, by voice: looser than Claude's one-every-4-hours, "I definitely want people to enjoy
      making stuff"; "I just want to make sure that fronds and bamboo are balanced"; to "5 stands of 6 near each camp, one stalk back
      every 2 hours": "Yeah, let's do that."). A stand holds 6 canes, one backpack load. Kept with the crew's list like the palms,
-     so a tribe shares its stands: [canes cut, when the next one started growing]. The five-a-camp is in world.js (EVEN). */
+     so a tribe shares its stands: [canes cut, when the next one started growing]. The five-a-camp is in world.js (SPAWN: 20 to 50 from the beach). */
   const BAMBOO = { each: 6, regrow: 2 };                          // canes in a whole stand; hours for one to grow back
   G.SURVIVOR_BAMBOO = BAMBOO;
   const stands = () => crew.bamboo || (crew.bamboo = {});
@@ -1582,12 +1582,17 @@
     for (let y = Math.min.apply(null, ys); y <= Math.max.apply(null, ys); y++) for (let x = Math.min.apply(null, xs); x <= Math.max.apply(null, xs); x++) {
       const t = G.islandGround(x, y); if (t !== 'r' && t !== 'rk') continue;
       if (!inPoly(b.line, x + 0.5, y + 0.5) || ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(d => PLAIN.includes(G.islandGround(x + d[0], y + d[1]) || '#'))) continue;   // inside the camp, and with somewhere to stand beside it
+      const d = Math.max(Math.abs(x - cx), Math.abs(y - cy)), RB = (G.SURVIVOR_SPAWN && G.SURVIVOR_SPAWN.rocks.band) || [0, 1e9]; if (d < RB[0] || d > RB[1]) continue;   // in the rocks' band (world.js, SPAWN: 10 to 40 from the beach)
       all.push([x, y, Math.hypot(x - cx, y - cy)]);
     }
     all.sort((p, q) => p[2] - q[2] || p[0] - q[0] || p[1] - q[1]);
     return (liveOf[b.name] = all.slice(0, GRUB.live).map(p => p[0] + ',' + p[1]));
   }
-  const campAt = (wx, wy) => ((G.ISLAND_SET && G.ISLAND_SET.bounds) || []).find(b => b.kind === 'camp' && inPoly(b.line, wx + 0.5, wy + 0.5));
+  const BOUNDS = () => (G.ISLAND_SET && G.ISLAND_SET.bounds) || [];
+  const campAt = (wx, wy) => { const B = BOUNDS(), b = B.find(q => q.kind === 'camp' && inPoly(q.line, wx + 0.5, wy + 0.5)); if (b) return b;
+    const near = (q, x, y) => [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2], [2, 2], [-2, -2], [2, -2], [-2, 2]].some(d => inPoly(q.line, x + d[0] + 0.5, y + d[1] + 0.5));   // a piece's outline runs along the pier's tip: the end tiles count
+    const part = B.find(q => q.of && near(q, wx, wy)); return part ? B.find(q => q.kind === 'camp' && q.name === part.of) || null : null; };   // a piece of a camp (the North-East Pier: Tom, 2026-12-07) is that camp's ground
+  const inCampOf = (b, x, y) => { const c = campAt(x, y); return !!c && c.name === b.name; };
   function liveRock(x, y) { const at = ISLAND.where(G.mapId, x, y), b = at.map === 'world' && campAt(at.x, at.y); return !!b && campLive(b).indexOf(at.x + ',' + at.y) >= 0; }
   function grubUnder(x, y) {                                     // today's grubs: the same few rocks for everyone, different each day
     const at = ISLAND.where(G.mapId, x, y), b = campAt(at.x, at.y); if (!b) return false;
@@ -1603,18 +1608,19 @@
      HOW (Claude's): it lies on the ground as a thing to pick up, tagged with its camp, somewhere within reach of the camp's beach. crew.flints counts, camp by camp, how many
      that camp has had, and the count decides the spot, so every device puts the next one in the same place. The host lays the
      first at Begin (crew.js). When one is spent on a fire, the camp that has none lying gets its next: the fire's own camp first. */
-  const FLINT_REACH = 50;                                      // (Tom, 2026-12-07, 19:31: "let's up that to 50"; it was 36, the reach of the camp's palms, rocks and bamboo, which stay at 36)
+  const FLINT_REACH = 60, FLINT_NEAR = 50;                    // (Tom, 2026-12-07, 21:59 call: "the flint rock ... should be the most punishing thing"; "60 is our max": it lies 50 to 60 from the beach, always the longest trip in camp. It was anywhere up to 50)                                      // (Tom, 2026-12-07, 19:31: "let's up that to 50"; it was 36, the reach of the camp's palms, rocks and bamboo, which stay at 36)
   G.survivorFlintSpot = (camp, n) => {
     const b = ((G.ISLAND_SET && G.ISLAND_SET.bounds) || []).find(q => q.kind === 'camp' && q.name === camp); if (!b || !G.islandGround) return null;
     let xs = b.line.map(p => p[0]), ys = b.line.map(p => p[1]), x0 = Math.floor(Math.min.apply(null, xs)), y0 = Math.floor(Math.min.apply(null, ys)), w = Math.ceil(Math.max.apply(null, xs)) - x0 + 1, h = Math.ceil(Math.max.apply(null, ys)) - y0 + 1;
     /* WITHIN REACH (Tom, 2026-12-07, told one lay about 190 tiles from the beach because camps differ so much in size: "Do you want the
        flint rock kept within reach?" "I do."). The same reach from the camp's own beach that its palms, rocks and bamboo are counted
-       in (FLINT_REACH, world.js's EVEN.reach), and still inside the camp's bounds: the same luck for every tribe. */
-    { const land = ((G.ISLAND_SET && G.ISLAND_SET.boat) || []).filter(q => /CAMP/.test(q.name)).map(q => G.islandBeach && G.islandBeach(q.name)).find(pt => pt && inPoly(b.line, pt.x + 0.5, pt.y + 0.5));
-      if (land) { x0 = land.x - FLINT_REACH; y0 = land.y - FLINT_REACH; w = h = FLINT_REACH * 2 + 1; } }
+       in (FLINT_REACH, world.js's EVEN.reach), and still inside the camp's bounds: the same luck for every tribe. Now the band 50 to 60 (FLINT_NEAR to FLINT_REACH). */
+    const land = ((G.ISLAND_SET && G.ISLAND_SET.boat) || []).filter(q => /CAMP/.test(q.name)).map(q => G.islandBeach && G.islandBeach(q.name)).find(pt => pt && inPoly(b.line, pt.x + 0.5, pt.y + 0.5));
+    { if (land) { x0 = land.x - FLINT_REACH; y0 = land.y - FLINT_REACH; w = h = FLINT_REACH * 2 + 1; } }
     let seed = 0; for (let i = 0; i < camp.length; i++) seed = (seed * 31 + camp.charCodeAt(i)) % 65521;
-    for (let i = 0; i < 600; i++) { const x = x0 + Math.floor(mix(seed, n * 977 + i, 311) * w), y = y0 + Math.floor(mix(seed, n * 977 + i, 733) * h);
-      if (!inPoly(b.line, x + 0.5, y + 0.5) || !'sg'.includes(G.islandGround(x, y)) || !'sgp'.includes(G.islandGround(x, y + 1))) continue;
+    for (let i = 0; i < 3000; i++) { const x = x0 + Math.floor(mix(seed, n * 977 + i, 311) * w), y = y0 + Math.floor(mix(seed, n * 977 + i, 733) * h);
+      if (land && Math.max(Math.abs(x - land.x), Math.abs(y - land.y)) < FLINT_NEAR) continue;   // never nearer than the band
+      if (!inCampOf(b, x, y) || !'sg'.includes(G.islandGround(x, y)) || !'sgp'.includes(G.islandGround(x, y + 1))) continue;
       if ((crew.things || []).some(c => c.map === 'world' && c.x === x && c.y === y) || ground().some(g => g.map === 'world' && g.x === x && g.y === y)) continue;
       return { x, y }; }
     return null;
@@ -2020,7 +2026,7 @@
     { const q0 = front(), l0 = lyingAt(G.mapId, q0.x, q0.y), it = l0 ? l0.item : ''; if (it === 'table' || it === 'site' || it === 'well' || it.indexOf('woodrack') === 0 || it.indexOf('torchstand') === 0 || boxKind(it)) return null; }   // furniture and containers open, whatever is in your hands: no swing, no bite
     /* the blade swings, and then the thing he faces is used. (Till 2026-12-06 the use never came: it was asked for from inside the
        swing's own script, and the engine starts no script while one runs. So a machete in the hands did not chop bamboo.) */
-    if (BLADE[id]) return async () => { swingAt = G.tick; swingDir = G.player.dir; G.audio.sfx('move'); const q = front(), o = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y) && G.objectAt ? G.objectAt(q.x, q.y) : null; if (o) await o(); };
+    if (BLADE[id]) return async () => { swingAt = G.tick; swingWall = Date.now(); swingDir = G.player.dir; lastSent = ''; G.audio.sfx('move'); const q = front(), o = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y) && G.objectAt ? G.objectAt(q.x, q.y) : null; if (o) await o(); };
     if (id === 'map') return () => openMap();                     // the map in the hands: A opens it
     if (id === 'canteen_f') return async () => { f.hand = 'canteen'; thirst().v = 1; G.audio.sfx('select'); lastSent = ''; G.toast('THIRST: HIGH. ' + THIRST.pts[3] + ' AN HOUR'); G.autosave(); };   // the canteen in the hands: A drinks
     const q = front(), lvl = eatLevel(id);
@@ -2057,9 +2063,9 @@
   const lifted = () => !!hand() && (!lifting || G.tick - lifting.t0 >= LIFT);
   let heldAt = null;                                             // where the held thing is drawn, relative to his body (it slides there when he turns)
   const hid = {};
-  function behind(id, ox, oy) {                                  // the thing with every dot his body covers taken out (his body is drawn first)
-    const k = id + '|' + ox + '|' + oy; if (hid[k]) return hid[k];
-    const P = G.player, icon = G.itemIcon(id), body = G.sprite(P.style, 'up', 0), s = G.makeCanvas(icon.width, icon.height);
+  function behind(id, ox, oy, style) {                           // the thing with every dot his body covers taken out (his body is drawn first)
+    style = style || G.player.style; const k = id + '|' + ox + '|' + oy + '|' + (style && style.id); if (hid[k]) return hid[k];
+    const icon = G.itemIcon(id), body = G.sprite(style, 'up', 0), s = G.makeCanvas(icon.width, icon.height);
     s.x.drawImage(icon, 0, 0); s.x.globalCompositeOperation = 'destination-out'; s.x.drawImage(body, -ox, -oy);
     return (hid[k] = s.c);
   }
@@ -2102,24 +2108,63 @@
      dot by dot (hilt, guard, steel, a bright tip) so it stays crisp at any angle. Eased: slow out of the wind-up, fast through
      the middle. */
   const SWEEP = { right: [-Math.PI / 2, Math.PI / 4], left: [-Math.PI / 2, -Math.PI * 5 / 4], down: [Math.PI, 0], up: [0, -Math.PI] };
-  function behindLeft(id, ox, oy) {                             // the blade turned to point left, with every dot of his left-facing body taken out
-    const k = 'L|' + id + '|' + ox + '|' + oy + '|' + G.player.style.id; if (hid[k]) return hid[k];
+  function behindLeft(id, ox, oy, style) {                      // the blade turned to point left, with every dot of his left-facing body taken out
+    style = style || G.player.style; const k = 'L|' + id + '|' + ox + '|' + oy + '|' + style.id; if (hid[k]) return hid[k];
     const icon = G.itemIcon(id), s2 = G.makeCanvas(icon.width, icon.height);
     s2.x.save(); s2.x.translate(icon.width, 0); s2.x.scale(-1, 1); s2.x.drawImage(icon, 0, 0); s2.x.restore();
-    s2.x.globalCompositeOperation = 'destination-out'; s2.x.drawImage(G.sprite(G.player.style, 'left', 0), -ox, -oy);
+    s2.x.globalCompositeOperation = 'destination-out'; s2.x.drawImage(G.sprite(style, 'left', 0), -ox, -oy);
     return (hid[k] = s2.c);
   }
-  function swing(b, sw) {
-    const d = SWEEP[swingDir] ? swingDir : 'down', v = DIRV[d] || [0, 1], px = b.x + 8 + v[0] * 3, py = b.y + 9 + v[1] * 2, ang = k => { const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; return Math.round((SWEEP[d][0] + (SWEEP[d][1] - SWEEP[d][0]) * e) / (Math.PI / 4)) * (Math.PI / 4); };   // the blade clicks through the eight clean directions (Tom, 2026-12-04: "lean into the fact that we have the ability to use 45-degree angles ... the animations"): a pixel line is only crisp flat, upright or on the slant
-    const k = sw / (SWING_N - 1), L = 10, dot = (x, y, c) => G.rect(Math.round(x), Math.round(y), 1, 1, c);
-    G.ctx.save();
-    for (let j = 1; j <= 5; j++) { const kk = Math.max(0, k - j * 0.06); if (kk === k) continue; G.ctx.globalAlpha = 0.8 - j * 0.14; const a = ang(kk); for (let r = L - 4; r <= L + 1; r++) dot(px + Math.cos(a) * r, py + Math.sin(a) * r, C.CR); }   // the slash, fading behind the blade
-    G.ctx.globalAlpha = 1; const a = ang(k), cx = Math.cos(a), cy = Math.sin(a);
+  function swing(b, sw, d0, out) {                               // out: where to draw ({ ctx, s }: another screen, s screen dots to a game dot); none: this screen
+    const d = SWEEP[d0 || swingDir] ? (d0 || swingDir) : 'down', v = DIRV[d] || [0, 1], px = 8 + v[0] * 3, py = 9 + v[1] * 2, ang = k => { const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; return Math.round((SWEEP[d][0] + (SWEEP[d][1] - SWEEP[d][0]) * e) / (Math.PI / 4)) * (Math.PI / 4); };
+    const k = sw / (SWING_N - 1), L = 10, X = out ? out.ctx : G.ctx, S = out ? out.s : 1, dot = (x, y, c) => { if (out) { X.fillStyle = G.PAL[c]; X.fillRect(b.x + Math.round(x) * S, b.y + Math.round(y) * S, Math.ceil(S), Math.ceil(S)); } else G.rect(b.x + Math.round(x), b.y + Math.round(y), 1, 1, c); };
+    X.save();
+    for (let j = 1; j <= 5; j++) { const kk = Math.max(0, k - j * 0.06); if (kk === k) continue; X.globalAlpha = 0.8 - j * 0.14; const a = ang(kk); for (let r = L - 4; r <= L + 1; r++) dot(px + Math.cos(a) * r, py + Math.sin(a) * r, C.CR); }   // the slash, fading behind the blade
+    X.globalAlpha = 1; const a = ang(k), cx = Math.cos(a), cy = Math.sin(a);
     for (let i = 0; i <= L; i++) dot(px + cx * i - cy, py + cy * i + cx, C.IN);                                       // a dark edge along one side, so the steel shows on sand
     for (let i = 0; i <= L; i++) dot(px + cx * i, py + cy * i, i < 2 ? C.PW : C.CR);                                 // hilt, then bright steel
     dot(px + cx * 2 - cy, py + cy * 2 + cx, C.IN); dot(px + cx * 2 + cy, py + cy * 2 - cx, C.IN);                    // the guard
-    G.ctx.restore();
+    X.restore();
   }
+  /* ONE DRAWING OF WHAT SOMEONE HOLDS (Tom, 2026-12-07, 21:59 call: "in the host view, I'm not holding a piece of bamboo. But in the
+     player view with the console, the character is holding bamboo"; "I don't understand why it can't just be the same"; "do a
+     sweep to make sure that these two views can match up ... using industry standard methods"). The standard way: one record of
+     how a person looks (G.survivorLook below: facing, the side a thing is held on, what is in the hands, a swing, crouched, the
+     pack, the boat), sent with where they stand, and ONE function that draws from it. This screen draws its own player with it,
+     the others on this screen with it (cast.js), and the host's map with it (crew.js), so the three cannot differ.
+     heldPose: where the thing sits on the body, in the body's own dots (no smoothing: this screen slides its own player's). */
+  function heldPose(look) {
+    const id = look.hand, d = look.dir || 'down', top = G.survivorHoldTop ? G.survivorHoldTop(look.style) : 1, by = top + 6, R = (look.side || 'right') === 'right';
+    if (BLADE[id]) return d === 'left' ? { x: -2, y: by - 1 } : d === 'right' ? { x: 10, y: by - 1 } : d === 'up' ? { x: 9, y: by } : { x: -1, y: by };   // THE RIGHT HAND (rightHand)
+    const st = holdStyle();
+    if (st === 'steady') return d === 'left' ? { x: 1, y: by } : d === 'right' ? { x: 7, y: by } : d === 'up' ? { x: 8, y: by } : { x: 5, y: by + 1 };
+    if (st === 'hand') return d === 'left' ? { x: -2, y: by - 1 } : d === 'right' ? { x: 10, y: by - 1 } : d === 'up' ? { x: R ? 8 : 0, y: by } : { x: R ? 9 : -1, y: by };
+    if (st === 'float') { const bob = Math.floor(Date.now() / 267) & 1; return d === 'left' ? { x: -5, y: by - 3 - bob } : d === 'right' ? { x: 13, y: by - 3 - bob } : { x: R ? 12 : -4, y: by - 3 - bob }; }
+    return { x: 4, y: top - 7 };
+  }
+  /* draw what look holds. b: the body's top left on the screen; out: { ctx, s } for another screen (none: this one); at: where it
+     sits on the body when the caller works that out itself (this screen's own player, which slides it when he turns) */
+  function drawHeld(look, b, out, at) {
+    const id = look.hand, icon = id && G.itemIcon(id); if (!icon) return;
+    const X = out ? out.ctx : G.ctx, S = out ? out.s : 1, o = at || heldPose(look), ox = o.x, oy = o.y, d = look.dir || 'down', st = look.style;
+    const img = (c, x, y) => { if (out) X.drawImage(c, b.x + x * S, b.y + y * S, c.width * S, c.height * S); else X.drawImage(c, b.x + x, b.y + y); };
+    const sw = look.sw == null ? -1 : look.sw, flip = BLADE[id] ? (d === 'left' || d === 'down') : (d === 'left' || (d !== 'right' && look.side === 'left'));   // a blade leans out from the right hand: left facing left, and facing us (his right hand is on our left)
+    if (BLADE[id] && sw >= 0 && sw < SWING_N) { swing(b, sw, look.swingDir || d, out);
+      /* FACING AWAY, THE BLADE IS ON HIS FAR SIDE (Tom, 2026-12-04: "the sword, when you're facing away, you can see the sword
+         swinging through the person ... it should be on the front of them. You shouldn't be able to see it through them"):
+         his body is drawn again over the swing, so only what shows past him is seen. */
+      if ((look.swingDir || d) === 'up') img(G.sprite(st, 'up', 0), 0, 0); return; }
+    if (BLADE[id] && d === 'left') img(behindLeft(id, ox, oy, st), ox, oy);   // facing left, the right hand is on his far side: the body hides part of the blade
+    else if (d === 'up' && holdStyle() !== 'up') img(behind(id, ox, oy, st), ox, oy);   // walking away: his body hides all but its edge
+    else if (flip) { X.save(); X.translate(b.x + (ox + 8) * S, b.y + oy * S); X.scale(-1, 1); X.drawImage(icon, 0, 0, icon.width * S, icon.height * S); X.restore(); }
+    else img(icon, ox, oy);
+  }
+  /* THE RECORD OF HOW SOMEONE LOOKS, as their game sends it (tellCrew) and as the other screens keep it. swing: when the last swing
+     began (the clock), so another screen can play it from the same moment. */
+  let swingWall = 0;
+  G.survivorPose = () => { const f = F(), P = G.player; return { hand: hand() || null, side: holdSide, swing: swingWall, swingDir, crouch: !!(G.survivorCrouching && G.survivorCrouching()), pack: !f.packAt, boat: !!f.boat, dir: P ? P.dir : 'down' }; };
+  /* the same drawing for anyone else: who is { style, dir, side, hand, swing, swingDir }; b and out as drawHeld */
+  G.survivorDrawHeld = (who, b, out) => { if (!who || !who.hand || !G.itemIcon) return; const sw = who.swing ? Math.floor((Date.now() - who.swing) / (1000 / 60)) : -1; drawHeld(Object.assign({}, who, { sw }), b, out); };
   G.overlays.push(function drawHands() {
     if (!G.player || !G.cam || G.state.scene !== 'world') return;
     if (G.player.dir === 'left' || G.player.dir === 'right') holdSide = G.player.dir;   // remembered even with nothing in his hands
@@ -2128,21 +2173,11 @@
       /* STEADY (Tom, 2026-12-02: "walking with an item is super jumpy, item shoots around a bit, jittery"): where it sits is kept
          relative to his body, so walking never shakes it; and when he turns, it slides to its new place over a few frames
          instead of jumping (a thumb wobbling on the stick no longer flicks it from side to side). */
-      const o = BLADE[id] ? rightHand() : overHead(), b = bodyAt(), want = [o.x - b.x, o.y - b.y];
+      const o = heldPose({ hand: id, dir: P.dir, side: holdSide, style: P.style }), b = bodyAt(), want = [o.x, o.y];   // the one pose (heldPose), slid to
       if (!heldAt || heldAt.id !== id) heldAt = { id, x: want[0], y: want[1] };
       const step = (a, z) => a === z ? a : a < z ? Math.min(z, a + 2) : Math.max(z, a - 2);
       heldAt.x = step(heldAt.x, want[0]); heldAt.y = step(heldAt.y, want[1]);
-      const ox = heldAt.x, oy = heldAt.y;
-      const sw = G.tick - swingAt, flip = BLADE[id] ? (P.dir === 'left' || P.dir === 'down') : (P.dir === 'left' || (P.dir !== 'right' && holdSide === 'left'));   // a blade leans out from the right hand: left facing left, and facing us (his right hand is on our left)
-      if (BLADE[id] && sw >= 0 && sw < SWING_N) { swing(b, sw);
-        /* FACING AWAY, THE BLADE IS ON HIS FAR SIDE (Tom, 2026-12-04: "the sword, when you're facing away, you can see the sword
-           swinging through the person ... it should be on the front of them. You shouldn't be able to see it through them"):
-           his body is drawn again over the swing, so only what shows past him is seen. */
-        if (swingDir === 'up') G.ctx.drawImage(G.sprite(P.style, 'up', 0), b.x, b.y); }
-      else if (BLADE[id] && P.dir === 'left') G.ctx.drawImage(behindLeft(id, ox, oy), b.x + ox, b.y + oy);   // facing left, the right hand is on his far side: the body hides part of the blade
-      else if (P.dir === 'up' && holdStyle() !== 'up') G.ctx.drawImage(behind(id, ox, oy), b.x + ox, b.y + oy);   // walking away: his body hides all but its edge
-      else if (flip) { G.ctx.save(); G.ctx.translate(b.x + ox + 8, b.y + oy); G.ctx.scale(-1, 1); G.ctx.drawImage(G.itemIcon(id), 0, 0); G.ctx.restore(); }
-      else G.ctx.drawImage(G.itemIcon(id), b.x + ox, b.y + oy);
+      drawHeld({ hand: id, dir: P.dir, side: holdSide, style: P.style, sw: G.tick - swingAt, swingDir }, b, null, { x: heldAt.x, y: heldAt.y });
     } else if (id) {                                             // just caught: it goes up from the hands in front to over the head
       const k = Math.min(1, (G.tick - lifting.t0) / LIFT), a = atHand(), b = overHead();
       G.ctx.drawImage(G.itemIcon(id), Math.round(a.x + (b.x - a.x) * k), Math.round(a.y + (b.y - a.y) * k));
@@ -2270,6 +2305,17 @@
       const at = G.at(r[1], r[2]); if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return; if (!(G.map.t[r[2]] && G.map.t[r[2]][r[1]] === 'm')) return;
       if (G.tiles && G.tiles.g) G.ctx.drawImage(G.tiles.g, at.x, at.y);
       G.survivorBambooArt({ px: (x, y, col) => G.rect(at.x + x, at.y + y, 1, 1, col), rect: (x, y, w, h, col) => G.rect(at.x + x, at.y + y, w, h, col) }, n); });
+  });
+  /* THE TOP HALF OF EVERY BAMBOO STAND (Tom, 2026-12-07: taller bamboo): drawn over the tile above the stand, after the people, so
+     someone just behind a stand is partly hidden by it. Cut canes are gone from the top too. */
+  let mTiles = null;
+  G.overlays.unshift(function drawBambooTops() {
+    if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || !G.survivorBambooTopPic || packView || (G.isIso && G.isIso())) return;
+    if (!mTiles || mTiles.t !== G.map.t) { const l = []; G.map.t.forEach((row, y) => { for (let x = 0; x < row.length; x++) if (row[x] === 'm') l.push([x, y]); }); mTiles = { t: G.map.t, l }; }
+    const bm = stands(), now = Date.now();
+    mTiles.l.forEach(([x, y]) => { const at = G.at(x, y - 1); if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return;
+      const w = ISLAND.where(G.mapId, x, y), k = w.x + ',' + w.y, left = bm[k] && bm[k][0] > 0 ? canesLeft(standNow(k, now)) : BAMBOO.each, n = left >= 5 ? 3 : left >= 3 ? 2 : left >= 1 ? 1 : 0;
+      if (n) G.ctx.drawImage(G.survivorBambooTopPic(n), Math.round(at.x), Math.round(at.y)); });
   });
   G.overlays.unshift(function drawFronds() {
     if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || !G.survivorPalmArt) return; const pm = palms(), now = Date.now();

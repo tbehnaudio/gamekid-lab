@@ -26,7 +26,10 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 - One shared world: the show's real islands in Fiji, at the game's own scale (`set_scale.json`). No isometric view.
 - The set research is a best guess; blanks are filled with creative liberty. Plants need not be native.
 - Camps: NE Tavua, SE Tavua, Monuriki, then South Tavua, Monu. No two tribes on one camp.
-- Camps are equal within 36 tiles of the beach: 24 palms, 24 live rocks, 40+ firewood trees, 5 bamboo stands. (C)
+- One spawning rule, the same for every camp, counted from its beach. 60 tiles is the most for anything.
+- Palms: 24, within 25. Live rocks: 24, 10 to 40. Bamboo: 5 stands, 20 to 50, at random. Flint rock: 50 to 60. Bands are (C).
+- Other palms on a camp's ground are screw pines; other bamboo is trees. Land outside camps is left alone. 40+ firewood trees within 36.
+- The whole North-East Pier is the North-East camp's.
 - Bounds hold players in. At the edge you just stop, no words. The host moves people between areas.
 - Other tribes can never reach your camp. After the season: bounds off, free explore a day or two.
 - Boats are set pieces. Players cannot take one.
@@ -85,7 +88,7 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 ## Fire, pot, flint
 - One fire a camp. Three levels by wood. The camp's tribe earns 1 / 2 / 3 points an hour. A stick is an hour; a fire holds 8.
 - Only flint lights a fire. No rubbing sticks. Flint never lights a torch.
-- Flint (won or given): lights every time. Flint rock: one fire, spent, another turns up in that camp within 50 tiles of the beach. One in the hands lights it too.
+- Flint (won or given): lights every time. Flint rock: one fire, spent, another turns up in that camp 50 to 60 tiles from the beach. One in the hands lights it too.
 - One island rock a camp. It can be kept in reserve. A rock the host gives: one fire, no new one.
 - Pot: one place per person at the fire (within 3 steps), three at most. A lone cook stockpiles, only slower. This stops one player farming.
 - Batches: load, start, nothing added while it cooks. One clock, set by the slowest thing. Stopping restarts it.
@@ -101,7 +104,7 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 ## Palms, fronds, bamboo
 - Fronds: 3 a palm, cut with a blade. One grows back every 2 days. Cutting the last kills the palm; it asks first.
 - A dead palm gives nothing.
-- Bamboo: 5 stands a camp, 6 canes each, one back every 2 hours. The tribe shares them.
+- Bamboo: 5 stands a camp, 6 canes each, one back every 2 hours. The tribe shares them. Drawn two tiles tall, with clear joints.
 
 ## Building
 - Backpack, BUILD. Marker: D-pad moves it, green ok, red no, reach 3 tiles. A sets, B lets go.
@@ -200,11 +203,13 @@ Tom's words, and wins if the two disagree: fix this page. **Look here before ask
 - Opens on the map, the filming islands in view. Chips: All, Bounds (red lines), Labels (place names, the Google Maps way), then Roam, Reframe, Out: plain words, chip size. A shorter search bar with its glass.
 - Tribe head: a colour stripe on top; tick and name (one line, shrinks to fit); score and tree mail below. No place row. Night is never drawn on the host's map.
 - Close up: a name tag a player. Far out: a tribe-colour dot.
+- Every screen draws a person from one record: what is in the hands, the side, a swing, crouched, the pack, the boat. The player's own screen, the others on it, and the host's map match.
 - No pop-up messages. The page never drags. Tight, data-heavy cards; each column scrolls on its own. One icon a thing.
 - Move: tick any mix of tribes and players, then where to, Filmed or Snap. Several trips at once. Boats go by water and never refuse.
 - Release is in Events: every gathering event ends with Send home (Send them home, or Let them roam; Send them home later). A plain Move trip keeps two buttons on the tribe head.
 - A player on a trip loses control, rides their own boat, and gets control back when released.
 - Player card: body, name, then Message, Move, Item, Call. Leave and Remove are in Settings, Players.
+- Remove all computer players: one button under Computer players. A tap turns it to OK? for 4s; OK removes them all.
 - Talk: tree mail by tribe, confessionals, journal. No history of calls.
 - Settings foot never scrolls. Before Begin: Begin. After: End the season and Clear board, in halves. Clear board: tap, it turns to OK?, tap again. No password.
 - Players tab starts empty. Plus adds a line. A tribe is six slots.

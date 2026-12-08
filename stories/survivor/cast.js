@@ -21,7 +21,12 @@
   const STEP = { '0,-1': 'up', '0,1': 'down', '-1,0': 'left', '1,0': 'right', '-1,-1': 'left', '1,-1': 'right', '-1,1': 'left', '1,1': 'right' };
 
   /* ---------------- the cast, as people in the room you are in ---------------- */
-  function styleOf(c) { return c.host ? G.STYLES.host : G.survivorLook(c.look, c.buff, true, false); }
+  /* THEY LOOK AS THEY DO ON THEIR OWN SCREEN AND THE HOST'S (Tom, 2026-12-07, 21:59 call: the views must match). Each one comes
+     with a pose (crew.js, poseOf): the pack on or off, the boat, crouched, what is in the hands. The picture is made from it, and
+     what they hold is drawn by the game's one drawing of it (data.js, G.survivorDrawHeld), as for the player himself. */
+  const lows = {};
+  const low = st => st && (lows[st.id] || (lows[st.id] = Object.assign({}, st, { id: st.id + '_low', low: true })));   // crouched: folded down (moves.js)
+  function styleOf(c) { const q = c.pose || {}; const st = c.host ? G.STYLES.host : G.survivorLook(c.look, c.buff, q.pack !== false, !!q.boat); return q.crouch ? low(st) : st; }
   function syncCast() {
     if (G.state.scene !== 'world' || !G.map || !G.npcs) return;
     const w = G.map.world, fresh = G.mapId !== lastMap; lastMap = G.mapId;
@@ -31,7 +36,7 @@
       const id = 'cast_' + c.id; seen[id] = true;
       let n = G.npcs.find(q => q.id === id);
       if (!n) { n = { id, tx: 0, ty: 0, dir: 'down', mx: 0, my: 0, prog: 0, moving: false, leg: 0, scripted: false, map: '-', cast: true }; G.npcs.push(n); }
-      n.style = styleOf(c); n.talk = () => G.say(c.host ? 'The host. He runs the game.' : c.name + ', of the ' + c.tribe + ' tribe.', { name: c.host ? 'THE HOST' : c.name });
+      n.style = styleOf(c); n.pose = c.pose || null; n.talk = () => G.say(c.host ? 'The host. He runs the game.' : c.name + ', of the ' + c.tribe + ' tribe.', { name: c.host ? 'THE HOST' : c.name });
       const x = w ? c.x - w.x0 : -1, y = w ? c.y - w.y0 : -1;
       if (!w || x < 0 || y < 0 || x >= G.map.w || y >= G.map.h) { n.map = '-'; n.moving = false; return; }       // somewhere else on the set
       const here = n.map === G.mapId && !fresh; n.map = G.mapId;
@@ -194,6 +199,9 @@
   };
   G.overlays.push(function castAndHost() {
     syncCast();
+    if (G.survivorDrawHeld && G.state.scene === 'world' && G.at && !(G.isIso && G.isIso())) G.npcs.forEach(n => { if (!n.cast || n.map !== G.mapId || !n.pose || !n.pose.hand) return;   // what each one holds, on top of them
+      const a = G.at(n.tx, n.ty), b = { x: Math.round(a.x + (n.mx || 0) * Math.round(n.prog || 0)), y: Math.round(a.y + (n.my || 0) * Math.round(n.prog || 0)) }; if (b.x < -24 || b.x > 184 || b.y < -24 || b.y > 168) return;
+      G.survivorDrawHeld(Object.assign({}, n.pose, { style: n.style, dir: n.dir }), b); });
     if (ride) { if (ride.route) drawSea(ride); else drawRide(ride); }
     if (dark) { G.rect(0, 0, 160, 144, C.IN); G.rect(52, 80, 56, 1, C.SA); G.rect(60, 84, 40, 1, C.SA); G.textCenter(dark, 62, C.CR, 1); }
     if (pen) { G.rect(0, 0, 160, 144, C.IN); G.textCenter('WRITE A NAME', 10, C.CR, 1); sheet(PX, PY, [...pen.ink], null); G.textCenter(G.btn('A') + ' DONE    ' + G.btn('B') + ' WIPE', 126, C.SK, 1); }
