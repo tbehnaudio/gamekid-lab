@@ -34,7 +34,7 @@ Object.keys(C.RESOURCES).forEach(k => { const r = C.RESOURCES[k], c = r.camp;
 { const given = new Set(); Object.keys(C.RESOURCES).forEach(k => Object.keys(C.RESOURCES[k].gives).forEach(g => given.add(g)));
   const all = Object.assign({}, C.BUILDS, C.CRAFTS); Object.keys(all).forEach(k => Object.keys(all[k].needs || {}).forEach(n => ok(given.has(n) || !!T[n].cat, k + ' needs "' + n + '", which nothing on the island gives and the host cannot hand out'))); }
 /* every top-level part of the catalogue is one this check knows (a new part needs its checks written here) */
-{ const PARTS = ['THINGS', 'CATEGORIES', 'PRESETS', 'BOXES', 'BUILDS', 'CRAFTS', 'FIXTURES', 'RESOURCES', 'SPAWN_MAX', 'SPAWN_CLEAR', 'TUNE', 'BOTS', 'LABELS', 'VIEWS'];
+{ const PARTS = ['grow', 'take', 'THINGS', 'CATEGORIES', 'PRESETS', 'BOXES', 'BUILDS', 'CRAFTS', 'FIXTURES', 'RESOURCES', 'SPAWN_MAX', 'SPAWN_CLEAR', 'TUNE', 'BOTS', 'LABELS', 'VIEWS'];
   Object.keys(C).forEach(k => ok(PARTS.includes(k), 'the catalogue has a part "' + k + '" this check does not know')); PARTS.forEach(k => ok(C[k] != null, 'the catalogue has its part ' + k)); }
 /* the kinds of idol and advantage: each belongs to a secret thing, and has a name and what it does */
 Object.keys(C.PRESETS).forEach(k => { ok(has(k) && T[k].secret, 'presets for "' + k + '", which is not a secret thing'); C.PRESETS[k].forEach(q => ok(Array.isArray(q) && q.length === 2 && q.every(t => typeof t === 'string' && t.length > 0) && q[0].length <= 24, 'preset ' + k + ' "' + q[0] + '": [a name of 24 letters at most, what it does]')); });
@@ -61,6 +61,15 @@ Object.keys(C.RESOURCES).forEach(k => Object.keys(C.RESOURCES[k].gives).forEach(
   Object.keys(B.styles).forEach(n => { const st = B.styles[n]; keys.forEach(k => ok(Number.isInteger(st[k]) && st[k] >= 0 && st[k] <= 3, 'style ' + n + ': ' + k + ' is 0 to 3')); Object.keys(st).forEach(k => ok(keys.includes(k), 'style ' + n + ': "' + k + '" is not a dial')); });
   B.values.forEach(v => ok(B.dials.some(d => d[0] === v[0]), 'value "' + v[0] + '" is one of the dials')); Object.keys(B.mild).forEach(k => ok(B.values.some(v => v[0] === k), 'mild "' + k + '" is one of the values'));
   B.scheds.forEach(q => ok(Array.isArray(B.hours[q[0]]) && B.hours[q[0]].every(h => h.length === 2 && h[0] >= 0 && h[0] < h[1] && h[1] <= 24), 'schedule ' + q[0] + ': its hours are [from, to] pairs inside a day')); }
+/* the one regrowth rule, against sums done by hand: a palm of 3 fronds, waits from bare 6, 4, 2 days */
+{ const D = 86400000, g = [6, 4, 2], at = (taken, days) => C.grow(taken, 1000, 3, g, 1000 + days * D, D)[0];
+  ok(at(1, 1.9) === 1 && at(1, 2) === 0, 'grow: one taken from a full plant is back after the last wait (2 days)');
+  ok(at(2, 3.9) === 2 && at(2, 4) === 1 && at(2, 5.9) === 1 && at(2, 6) === 0, 'grow: two taken come back after 4 days, then 2 more');
+  ok(at(3, 5.9) === 3 && at(3, 6) === 2 && at(3, 10) === 1 && at(3, 11.9) === 1 && at(3, 12) === 0, 'grow: stripped bare, 6 then 4 then 2: whole after 12 days');
+  ok(C.grow(0, 0, 3, g, 5 * D, D).join() === '0,0' && C.grow(2, 0, 3, g, 5 * D, D)[0] === 2, 'grow: a full plant stays full; no clock, nothing grows');
+  ok(C.grow(3, 1000, 3, g, 1000 + 400 * D, D).join() === '0,0', 'grow: a long time later it is full and its clock is clear');
+  ok(C.grow(1, 1000, 3, [1], 1000 + D, D)[0] === 0, 'grow: a short list of waits uses its last number for the rest');
+  ok(C.take(0, 0, 77).join() === '1,77' && C.take(1, 50, 77).join() === '2,50', 'take: a full plant starts its clock; a growing one keeps it'); }
 /* the views hand back what they are made from */
 { const V = C.VIEWS; ok(Object.keys(V.WORD()).length === ids.filter(id => T[id].word).length, 'WORD has every thing with a word');
   ok(V.PILE().every((q, i, a) => !i || T[a[i - 1][0]].pileAt < T[q[0]].pileAt), 'PILE is in pileAt order');

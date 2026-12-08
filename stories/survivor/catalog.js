@@ -236,7 +236,19 @@
     GRUB: () => ({ live: RESOURCES.rock.camp.n, grubs: RESOURCES.rock.gives.grub.aDay }),
     SPAWN: () => { const c = k => RESOURCES[k].camp; return { max: SPAWN_MAX, palms: { n: c('palm').n, band: c('palm').band }, rocks: { n: c('rock').n, band: c('rock').band }, bamboo: { n: c('bamboo').n, band: c('bamboo').band, apart: c('bamboo').apart }, pines: { n: c('pine').n, band: c('pine').band } }; }
   };
-  const CAT = { THINGS, CATEGORIES, PRESETS, BOXES, BUILDS, CRAFTS, FIXTURES, RESOURCES, SPAWN_MAX, SPAWN_CLEAR, TUNE, BOTS, LABELS, VIEWS };
+  /* ONE REGROWTH RULE FOR EVERY PLANT (Tom, 2026-12-08: "This system should be universal across all plants"; "More time between the first
+     and second than the second and third to grow back"). A plant holds `each` of a thing. `taken` of them are gone, the oldest gap running
+     since `since` (0 when the plant is full). gaps[n] is the wait, in days, for the plant to go from n on it to n + 1: gaps[0] is from bare.
+     Returns the plant as it stands at `now`: [how many are still gone, since when the next one has been growing]. Pure: the game and the
+     host page both call it, so they can never disagree. dayMs: the length of a day in milliseconds. */
+  function grow(taken, since, each, gaps, now, dayMs) {
+    let t = Math.max(0, Math.min(each, taken || 0)), s = since || 0; if (!t || !s) return [t, t ? s : 0];
+    for (;;) { const on = each - t, wait = (gaps[Math.min(on, gaps.length - 1)] || 0) * dayMs; if (wait <= 0 || now - s < wait) break; t--; s += wait; if (!t) { s = 0; break; } }
+    return [t, s];
+  }
+  /* taking one: the count goes up; a full plant starts its clock now, a plant already growing keeps the clock it has */
+  function take(taken, since, now) { return [(taken || 0) + 1, since || now]; }
+  const CAT = { THINGS, CATEGORIES, PRESETS, BOXES, BUILDS, CRAFTS, FIXTURES, RESOURCES, SPAWN_MAX, SPAWN_CLEAR, TUNE, BOTS, LABELS, VIEWS, grow, take };
   root.SURVIVOR_CATALOG = CAT; if (root.G) root.G.SURVIVOR_CATALOG = CAT;
   if (typeof module !== 'undefined' && module.exports) module.exports = CAT;
 })(typeof window !== 'undefined' ? window : globalThis);
