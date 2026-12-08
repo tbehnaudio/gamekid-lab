@@ -3758,4 +3758,6 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - **Upgrades and taking a site back are part of the tuning.** LOGGED.
   - **A bigger fire burns more wood and is harder to keep at its top level.** LOGGED, NOT BUILT. The penalty for committing unready is "just a thought", not a decision.
   - Claude's suggestion (C): no separate penalty is needed. If a bigger fire burns each stick in half the time and pays more only at its top level, a tribe that cannot feed it earns less than it did with the small one (the same 24 sticks keep it lit half the day), and it cannot go back, because nothing built is taken apart. Being unready costs by itself.
+- 14:25 to 14:26, typed: "Does firewood regenerate tho?" (told: today yes, 2 sticks a tree, all back 8 hours after the first; under today's one system, a stick at a time). Then: "So now we can tune and see how a tribe would need to handle the wood to achieve a large fire and also keep it going."
+  - **DONE (sums only):** `SEASON_PLAN.md`, section 10; `tools/survivor_season.js`, `fire`. With a tree of 2 sticks and waits of 4 and 2 real days (C), 96 firewood trees a camp is the number at which perfect care gives exactly the 48 sticks a big fire burns in a day; stripped trees keep it lit 16 hours; sticks grabbed as they show only just keep a small fire lit. Nothing in the game changed.
 

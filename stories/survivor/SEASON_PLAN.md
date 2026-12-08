@@ -255,3 +255,27 @@ What the land gives each real day, with coconuts that grow back, against two mea
 - **Tune for perfect management** (13:59), and **costs are sized last and go up** (14:02): the costs in section 4 are placeholders.
 - **Easier, not faster** (14:04): later builds bring the same resources in with less work.
 
+## 10. The big fire and its wood (Tom, 14:12 and 14:26)
+
+"a bigger fire needs more wood ... It should be harder to keep a bigger fire lit and get points from it"; "see how a tribe would need
+to handle the wood to achieve a large fire and also keep it going". Sums: `tools/survivor_season.js`, `fire`. All numbers (C): a
+firewood tree holds 2 sticks, waits from bare 4 and 2 real days; the small fire burns 24 sticks a day, the big one 48.
+
+Three ways to treat a tree: **care** (take one from a full tree, it is back in 2 days), **strip** (take both, wait 6 days for it to
+fill), **grab** (take each stick the moment it shows).
+
+| A camp's firewood trees | How they are treated | Sticks a day | Small fire lit | Big fire lit |
+|---|---|---|---|---|
+| 60 | care | 30 | all day | 15 hours |
+| 60 | strip | 20 | 20 hours | 10 hours |
+| 60 | grab | 15 | 15 hours | 7.5 hours |
+| 96 | care | 48 | all day | all day |
+| 96 | strip | 32 | all day | 16 hours |
+| 96 | grab | 24 | all day | 12 hours |
+
+- **96 trees is the number that fits "tune for perfect management":** with perfect care a camp gets exactly the 48 sticks a big fire burns in a day. Stripped, 16 hours. Grabbed, the same wood only just keeps a small fire lit.
+- So the small fire is what any tribe can hold; the big fire all day is what only a well-run tribe can.
+- **To achieve it:** the stones for the ring, then a stock. Day one the trees hold 192 sticks, but taking them all is stripping. A firewood rack holds 16, which runs a big fire for 8 hours: it covers a night, not a habit.
+- **To keep it going:** 8 trips a day at 6 sticks a trip, shared out, and nobody taking the second stick off a tree.
+- A tribe that upgrades and then cannot do that has a big fire lit part of the day, earning less than its small one did, and no way back.
+
