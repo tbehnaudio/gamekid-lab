@@ -3735,4 +3735,7 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - So: every number is sized so that a tribe that manages its plants perfectly gets exactly what a full season needs. A tribe that manages badly falls short, and that is meant. LOGGED, NOT BUILT.
   - It changes the run of 13:54 (section 8 of `SEASON_PLAN.md`): there bamboo was sized so even a tribe that strips everything finishes ("enough either way"). By this rule that is too generous. With care, a camp of the size tried gathers by day 19 about 440 bamboo, 600 fronds and 250 leaves, against a ladder that costs 221, 31 and 60.
   - Two ways to close that (C): fewer plants or slower waits (against the fuller look), or bigger costs (Tom's own idea, 05:28: "we could make things cost more ... bigger in the numbers").
+- 14:02, typed, **costs are sized last, and they go up:** to "Bigger costs, or fewer plants?": "Yes. Perfect idea. Our costs were guesses anyway. We always knew that we would need to retune the costs based on what we learned about our economy as we went, because we came up with the cost first. I like the direction we are headed."
+  - So the order of tuning is: 1. how many plants stand (the look); 2. the regrowth curve (the pace); 3. what things cost, sized to what a perfectly managed tribe can gather over a season. LOGGED, NOT BUILT.
+  - Every cost set so far is open to change by this, the decided ones too (the shelter's 72 bamboo and 24 fronds, the raft's 36, the bench's 12, the table's 24, and the rest). No new cost is chosen yet.
 
