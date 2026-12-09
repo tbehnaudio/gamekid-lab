@@ -4173,3 +4173,11 @@ What was said on the call reached this chat afterwards; it fills in the flag und
 - The facts (C): night is a look only. It darkens a real player's screen and a fire or torch lights it; no rule changes in the dark. Computer players do not see the dark at all, so they need no light. They make trail torches only because their Build dial says to and building counts.
 - Could be added: at night a computer player works only where there is light (a fire's glow, a lit trail torch), so torches would mark its way to palms and water. Not built; waits for his word.
 - The chart: true, and partly how it is counted (one look an hour, and most jobs take minutes). The need is small by design: a meal a day, a fire fed. Work that comes back is what fills it: the roof wearing, storm heaps, cooking with water, the drying rack. Those are next in the order.
+
+### 2026-12-09 13:21, typed: why each piece of work takes so long. ANSWERED; A CHANGE TO HOW WE WORK PROPOSED
+
+- Tom: "Is the game more complex than I give it credit for or just built in a way that is heavy? It feels slow how long each prompt takes to finish even tho I thought being an 8bit style game would simplify things for speed."
+- Claude's answer (C): both, and neither is the game running slowly. The 8-bit look makes the pictures cheap; it does nothing for the rules, and the rules are a lot: a shared island for many players, a host's page, computer players, an economy. The waiting is mostly the safety check: 117 tests that each open the real game in a browser, about 36 minutes, run in full after every change.
+- Proposed (C): small changes run only the tests for the part they touch (the tests are already tagged: bots, catalog, events, game, host, items, moves, world), a few minutes; the full 117 run once at the end of a batch and always before a restructure part is merged. And the two very large files (`data.js` 2,600 lines, `crew.js` 4,200) are split into smaller ones as the last part of the three-drawer pass, so a change touches less.
+- To be used from now unless Tom says no.
+- Tom, 13:24: "It should still be safe to make some changes and run some local tests then so sweeps later and repair right?" Yes: agreed, and in use. Small tests as the work goes, the full sweep at the end of a batch, repairs then. Rule in `RULES.md`, How we work.

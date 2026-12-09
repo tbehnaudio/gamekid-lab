@@ -487,6 +487,192 @@
     chicken_c: { hold: false, icon: steamed('chicken') }, rice_c: { hold: false, icon: steamed('rice') },
     coconut_o: { hold: false, icon: p => { p.disc(4, 4, 3, IN); p.disc(4, 4, 2, WN); p.rect(3, 3, 3, 2, CR); p.px(4, 5, CR); } }
   });
+  /* ---------------- WHAT PEOPLE WEAR, THE TRIBE BOATS, THE FILM OF THE ARRIVAL (moved here from data.js, 2026-12-09: the three drawers) ---------------- */
+  const C = G.C;
+  /* The backpack, worn: a named add-on on the shared person template, so anyone can wear one. All of it shows from
+     behind, its side from the side, only the straps from the front. The hero with it on is a style of its own
+     (you_pack) so the sprite store keeps both looks. */
+  G.addAddon('backpack', function (p, dir, f, m) {
+    const y = m.bodyY;                                           // the shoulders
+    if (dir === 'up') { p.rect(4, y, 8, 7, C.IN); p.rect(5, y + 1, 6, 5, C.AM); p.rect(5, y + 1, 6, 1, C.BT); p.rect(6, y + 3, 4, 2, C.WN); p.rect(7, y + 3, 2, 1, C.BT); }
+    else if (dir === 'down') { p.rect(6, y, 1, 3, C.WN); p.rect(9, y, 1, 3, C.WN); [3, 12].forEach(x => { p.px(x, y + 1, C.IN); p.rect(x, y + 2, 1, 2, C.AM); p.px(x, y + 4, C.IN); }); }
+    else { const x = dir === 'left' ? 11 : 2, inner = dir === 'left' ? x : x + 1; p.rect(x, y, 3, 7, C.IN); p.rect(inner, y + 1, 2, 5, C.AM); p.rect(inner, y + 1, 2, 1, C.BT); p.rect(dir === 'left' ? 9 : 6, y, 1, 2, C.WN); }
+  });
+  /* THE HOST IS ZORRO (Tom, 2026-12-03: "Can you update my host character to be Zorro?"). Drawn in code from the 1919 story's own
+     description, nothing from a film: all in black, a flat wide black hat, a black mask across the eyes, a black cape, and a
+     sword at his side. A thin pale edge keeps the cape from melting into the clothes. */
+  G.addAddon('zorro', function (p, dir, f, m) {
+    const t = m.top, y = m.bodyY, sway = f ? 1 : 0;
+    if (dir === 'up') { p.rect(3, y, 10, 9, C.IN); p.rect(3, y + 8, 10, 1, C.PW); p.px(3 + sway, y + 9, C.IN); p.px(12 - sway, y + 9, C.IN); }        // the cape, from behind
+    else if (dir === 'down') { p.rect(3, y + 1, 1, 7, C.IN); p.rect(12, y + 1, 1, 7, C.IN); p.px(3, y + 8, C.PW); p.px(12, y + 8, C.PW); p.px(13, y + 4, C.PW); p.rect(13, y + 4, 1, 5, C.PW); }   // its edges either side, the sword down his left
+    else { const back = dir === 'left' ? 11 : 2, edge = dir === 'left' ? 13 : 2; p.rect(back, y, 3, 8 + sway, C.IN); p.rect(edge, y + 1, 1, 7 + sway, C.PW); p.rect(dir === 'left' ? 4 : 11, y + 5, 1, 5, C.PW); }   // the cape out behind; the sword's blade at his hip
+    p.rect(2, t + 1, 12, 1, C.IN); p.rect(5, t - 1, 6, 2, C.IN);                                              // the hat: a wide flat brim and a low flat crown, all black (Tom: "Zorro's hat and his bandana need to be black")
+    if (dir === 'down') { p.rect(5, t + 3, 6, 1, C.IN); p.px(6, t + 3, C.CR); p.px(9, t + 3, C.CR); }                                     // the mask, the eyes showing through
+    else if (dir === 'left') { p.rect(4, t + 3, 5, 1, C.IN); p.px(6, t + 3, C.CR); }
+    else if (dir === 'right') { p.rect(7, t + 3, 5, 1, C.IN); p.px(9, t + 3, C.CR); }
+    else p.rect(5, t + 3, 6, 1, C.IN);                                                                                                   // its tie, from behind
+  });
+  /* The boat (the real set: world.js, "the boat you ride"). A small open boat drawn round the person, who sits in
+     it: an add-on like the backpack, so anyone can be put in one. Hull in the tribe's wood, a pale rim, a dark keel line. */
+  G.addAddon('boat', function (p, dir, f, m) {
+    const y = m.bodyY + 4, bob = f ? 1 : 0;                      // the hull covers him from the waist down; it rocks a dot as he moves
+    if (dir === 'left' || dir === 'right') {
+      p.rect(1, y + bob, 14, 5, C.IN); p.rect(2, y + bob, 12, 4, C.AM); p.rect(1, y + bob, 14, 1, C.BT); p.rect(3, y + 3 + bob, 10, 1, C.WN);
+      const bow = dir === 'left' ? 0 : 15; p.rect(bow, y + bob, 1, 2, C.IN); p.px(dir === 'left' ? 1 : 14, y + 4 + bob, C.SK);
+      p.rect(dir === 'left' ? 13 : 2, y - 2 + bob, 1, 3, C.WN);                                   // the tiller at the stern
+    } else {
+      p.rect(3, y + bob, 10, 6, C.IN); p.rect(4, y + bob, 8, 5, C.AM); p.rect(3, y + bob, 10, 1, C.BT); p.rect(5, y + 4 + bob, 6, 1, C.WN);
+      if (dir === 'down') { p.rect(6, y + 6 + bob, 4, 1, C.IN); p.px(4, y + 5 + bob, C.SK); p.px(11, y + 5 + bob, C.SK); } else p.rect(6, y - 1 + bob, 4, 1, C.IN);   // the bow
+    }
+  });
+  /* THE TRIBE BOATS (Tom, 2026-12-03: "real boats ... I want the design of these boats to be very nice and the little people to
+     look very good in them"; "they kind of look maybe a little bit islandy but they're still kind of normal little fishing
+     speedboats", "the boats might also just match the color of the tribe"). A Fijian open fibreglass boat with an outboard on
+     the stern: the hull in the tribe's colour, a cream gunwale, a stripe down the side (red on a light hull, cream on a dark
+     one), the bow raised, the motor's dark cowl hanging off the back. The tribe sits in a row inside, seen from the waist up.
+     One picture for the host's map and for a player's own screen: G.longboatPic(styles, seats, dir, colour).
+     styles: who is in it now (people's looks); seats: how long the boat is (a waiting boat has empty seats);
+     dir: 'left' or 'right' (the bow); colour: the tribe's colour (a palette number) or null for a plain boat. */
+  /* SNUG, WITH A PILOT (Tom, 2026-12-03: "they might be a little wide ... resized to be the bare minimum they need to be to fit all
+     six tribe members plus a pilot"; "the pilot should be sitting in the boat waiting. just like in the show"). The boat is only as
+     long as its seats: the pilot at the stern by the motor, then a seat a person, close together. The pilot is always in it,
+     waiting at the shore too. */
+  const boatPics = {}, SEAT = 8;
+  /* ISLAND SHORTS (Tom, 2026-12-03: "can the little boat drivers have a little island colored shorts"): teal, with a pink and a yellow
+     flower in the print. Sitting in the boat only the top of them shows, over the side. */
+  function islandShorts(x, px, py) {
+    const P = G.PAL, d = (a, b, w, h, c) => { x.fillStyle = P[c]; x.fillRect(px + a, py + b, w, h); };
+    d(5, 10, 6, 2, C.TL); d(6, 10, 1, 1, C.RO); d(9, 11, 1, 1, C.BT);
+  }
+  G.longboatPic = function (styles, seats, dir, col) {
+    const n = Math.max(1, seats || 1, styles.length), key = styles.map(s => s.id).join(',') + '|' + n + '|' + dir + '|' + col;
+    if (boatPics[key]) return boatPics[key];
+    const P = G.PAL, hullC = col == null ? C.CR : col, light = [C.CR, C.LV, C.RO, C.SK, C.MT, C.BT, C.PE, C.AM].indexOf(hullC) >= 0;
+    if (dir === 'up' || dir === 'down') return (boatPics[key] = endOn(styles, n, dir === 'down', hullC, light));
+    const W = 1 + SEAT * n + 16 + 5, H = 21, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const x = cv.getContext('2d'); x.imageSmoothingEnabled = false;
+    const r = (a, b, w, h, c) => { x.fillStyle = P[c]; x.fillRect(a, b, w, h); };
+    const bowX = W - 1;
+    r(4, 9, W - 10, 1, C.CR); r(4, 10, W - 9, 2, C.IN);                               // the far gunwale and the dark inside of the boat
+    r(5, 10, W - 12, 1, C.WN);                                                          // the bench seats, in wood
+    x.drawImage(G.sprite(G.STYLES.pilot, 'right', 0), 0, 0); islandShorts(x, 0, 0);    // the pilot at the stern, by the motor
+    styles.forEach((s, k) => { x.drawImage(G.sprite(s, 'right', 0), 1 + SEAT * (k + 1), 0); });   // the tribe, stern to bow
+    for (let row = 0; row < 8; row++) {                                                 // the near side of the hull, row by row
+      const y = 12 + row, xl = 3 + Math.max(0, row - 5), xr = bowX - Math.max(0, row * 2 - 3) - (row === 0 ? 0 : 1);
+      const c = row === 0 ? C.CR : row === 2 ? (light ? C.RB : C.CR) : row >= 6 ? C.IN : hullC;
+      r(xl, y, xr - xl + 1, 1, c); r(xl, y, 1, 1, C.IN); r(xr, y, 1, 1, C.IN);
+    }
+    r(bowX - 5, 10, 4, 2, C.CR); r(bowX - 2, 9, 2, 1, C.CR); r(bowX - 1, 9, 1, 3, C.IN);   // the bow, raised
+    r(0, 8, 3, 5, C.IN); r(1, 9, 1, 1, C.PW); r(1, 13, 2, 6, C.IN);                     // the outboard: its cowl, and its leg into the water
+    r(bowX - 9, 20, 6, 1, C.CR); r(bowX - 4, 19, 2, 1, C.CR); r(2, 19, 1, 1, C.CR); r(0, 20, 5, 1, C.CR);   // white water at the bow and behind the motor
+    let out = cv;
+    if (dir === 'left') { out = document.createElement('canvas'); out.width = W; out.height = H; const o = out.getContext('2d'); o.translate(W, 0); o.scale(-1, 1); o.drawImage(cv, 0, 0); }
+    return (boatPics[key] = out);
+  };
+  /* THE OPENING'S TWO SHOTS (Tom, 2026-12-03: "showed the boats from the side, from the side view with the horizon to start, like
+     they're on the water and there's three of them, and then you showed them on the water from above"). Drawn like the game, 160
+     by 144, into any 2D canvas (the host's map shows them letterboxed; a player's screen can show them too). k runs 0 to 1.
+       'side'  sky, a far-off line of islands, the sea; the tribes' boats race across it from left to right, side-on, one behind
+               another, spray behind each
+       'above' the open sea seen from above, rushing past; the boats side by side heading up the screen, a V of wake behind each;
+               at the end the shallows and the sand come into view at the top */
+  G.arrivalShot = function (x, shot, k, boats) {
+    const P = G.PAL, r = (a, b, w, h, c) => { x.fillStyle = P[c]; x.fillRect(Math.round(a), Math.round(b), w, h); }, f = Math.round(k * 300);
+    x.imageSmoothingEnabled = false;
+    if (shot === 'side') {
+      /* AN ART PASS ON THE SIDE VIEW (Tom, 2026-12-09: "I like everything ... do a bit of research on landscapes and apply pixel art effects
+         to the mountains etc. Leave the structure how it is"). Nothing has moved: the same sky bands, clouds, four islands, sea and boats.
+         What landscape pixel art does with them, in the game's own 16 colours:
+           - the sky's bands meet in a dither (two colours in a pattern read as the tone between), with a rose glow low on the horizon
+           - clouds have a lit top and a shaded, flat underside; thin streaks lie low and far
+           - AIR: the farther a hill, the paler and bluer it is and the less it shows; its foot fades into the haze at the water
+           - LIGHT from the left: the slopes facing it are warm, the slopes facing away go to cool shade, never just darker
+           - the sea is paler at the horizon and deepens toward us; the islands lay a broken reflection on it; glints come and go. */
+      const dth = (a, b, lvl) => { const m = (((a & 1) << 1) ^ ((b & 1) * 3)) & 3; return m < lvl; };   // a 2 by 2 ordered dither: lvl 0 (none) to 4 (all)
+      const band = (y0, n, c0, c1) => { for (let j = 0; j < n; j++) { const lvl = Math.round((j + 1) * 4 / (n + 1)); for (let i = 0; i < 160; i++) r(i, y0 + j, 1, 1, dth(i, y0 + j, lvl) ? c1 : c0); } };
+      r(0, 0, 160, 34, C.SK); r(0, 34, 160, 18, C.LV); r(0, 52, 160, 9, C.CR);                                              // the sky, paling to the horizon
+      band(31, 4, C.SK, C.LV); band(49, 4, C.LV, C.CR); for (let j = 0; j < 4; j++) for (let i = 0; i < 160; i++) if (dth(i, 57 + j, j < 2 ? 1 : 2)) r(i, 57 + j, 1, 1, C.RO);   // ... each band into the next, and a rose glow at the horizon
+      [[30, 44, 26], [118, 47, 34]].forEach(([cx, cy, w], i) => { const xx = ((cx - f * 0.02) % 200 + 200) % 200 - 30; r(xx, cy, w, 1, C.CR); r(xx + 5, cy + 1, w - 12, 1, C.RO); });   // thin streaks, low and far, hardly moving
+      [[18, 12, 22], [96, 20, 30], [140, 8, 16]].forEach(([cx, cy, w], i) => { const xx = Math.round(((cx - f * (0.08 + i * 0.03)) % 190 + 190) % 190 - 20);   // clouds, drifting
+        r(xx, cy, w, 3, C.CR); r(xx + 4, cy - 2, w - 9, 2, C.CR); r(xx + 7, cy - 3, Math.max(2, w - 17), 1, C.CR); r(xx - 2, cy + 1, 3, 2, C.CR); r(xx + w - 1, cy + 1, 3, 1, C.CR);   // a lit top, billowing
+        r(xx + 1, cy + 3, w - 2, 1, C.LV); for (let j = 2; j < w - 2; j++) if (dth(xx + j, cy + 2, 2)) r(xx + j, cy + 2, 1, 1, C.LV); });   // a flat, shaded underside
+      /* THE ISLANDS ON THE HORIZON (Tom, 2026-12-03: "a little bit more well drawn based on more references of realistic little
+         islands ... and the little palm trees look more like little palm trees"). Drawn from how the Mamanuca islands look from a
+         boat: steep green volcanic hills with ragged ridges, dark forest in the gullies, pale burnt grass on the open slopes, a
+         rock face or two, a thin white beach at the water, and coconut palms along it, leaning out over the sand. Far ones are
+         paler (the haze); the near one, the island they are heading for, slides a little as they come in. */
+      const hill = (x0, w, h, seed) => { const hs = []; for (let i = 0; i < w; i++) { const t = (i + 0.5) / w, edge = Math.min(1, Math.min(t, 1 - t) / 0.12);
+        const v = Math.pow(Math.sin(Math.PI * Math.pow(t, 0.9)), 0.75) + 0.16 * Math.sin(t * 11 + seed) + 0.08 * Math.sin(t * 29 + seed * 3); hs.push(Math.max(0, Math.round(h * v * edge))); } return hs; };
+      const palm = (px, py, ht, lean) => {                                       // a coconut palm: a thin trunk curving up, an umbrella of fronds drooping at the tips
+        let tx = px; for (let j = 0; j < ht; j++) { tx = px + Math.round(lean * Math.pow(j / (ht - 1), 1.5)); r(tx, py - j, 1, 1, C.WN); }
+        const cx = tx, cy = py - ht;
+        [[-1, 0], [0, 0], [1, 0], [-2, 0], [2, 0], [-3, 0], [3, 0], [-1, -1], [1, -1], [-2, -1], [2, -1], [-4, 1], [4, 1], [-5, 2], [5, 2], [0, -1]]
+          .forEach(([a, b]) => r(cx + a, cy + b, 1, 1, b < 0 ? C.MT : Math.abs(a) >= 4 ? C.TL : C.EM));          // sunlit on top, darker at the drooping tips
+      };
+      const hsh = (a, b) => { const n = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return n - Math.floor(n); };
+      const island = (x0, w, h, seed, far, palms, hazy) => {
+        x0 = Math.round(x0); const hs = hill(x0, w, h, seed), base = 60;
+        hs.forEach((hh, i) => { if (!hh) return; const xx = x0 + i, top = base - hh + 1;
+          if (far) { const dF = (hs[i + 1] || 0) - (hs[i - 1] || 0), rim = far === C.PW ? C.LV : C.CR;   // FAR OFF: a pale shape, a paler rim where the light catches the ridge, its foot lost in the haze
+            for (let y = top; y < base; y++) { const dp = y - top, low = base - y; let c = far; if (dp === 0 && dF >= 0) c = rim; else if (far === C.PW && dF < 0 && dp >= 1 && dth(xx, y, 1)) c = C.SA; if (low === 1 && dth(xx, y, 2)) c = C.RO; r(xx, y, 1, 1, c); } return; }
+          const d = (hs[i + 1] || 0) - (hs[i - 1] || 0);
+          for (let y = top; y < base; y++) { const dp = y - top; let c = hsh(i + seed * 7, dp) < 0.2 ? C.TL : C.EM;     // forest canopy, flecked with shade
+            if (dp > 1 && Math.sin((i - dp * 0.7) * 0.45 + seed * 2) < -0.62) c = C.TL;                         // a gully running down the slope
+            if (d >= 0 && dp >= 2 && dp < hh * 0.7 && Math.sin((i + dp * 0.5) * 0.3 + seed) > 0.15) { const q = hsh(i, dp + 9); c = q < 0.45 ? C.BT : q < 0.75 ? C.MT : C.EM; }   // open burnt grass on a slope facing the sun, patchy
+            if (d < -2 && hh > 6 && dp >= 1 && dp <= 4) c = C.WN;                                              // a rock face where it drops steeply
+            if (d < 0 && dp >= 2 && c !== C.WN) { const deep = dp > hh * 0.45; if (dth(xx, y, deep ? 2 : 1)) c = hazy ? C.PW : C.SA; else if (c === C.EM && deep) c = C.TL; }   // the slope facing away from the light: cool shade, deeper toward its foot
+            if (d > 0 && dp >= 1 && dp <= 2 && c === C.EM && dth(xx, y, 2)) c = C.MT;                          // the light catching the crowns just under a sunlit ridge
+            if (hazy) c = c === C.TL ? C.EM : c === C.EM ? (dth(xx, y, 1) ? C.MT : C.EM) : c === C.WN ? C.PE : c;   // the middle island stands in more air: paler, with less in it
+            if (y === base - 1) c = hazy ? C.EM : C.TL;                                                        // the shade of the trees along the shore
+            r(xx, y, 1, 1, c); }
+          r(xx, top, 1, 1, d > 0 ? C.BT : d === 0 ? C.MT : C.EM);                                              // the lit edge of the ridge, warm where it faces the sun
+        });
+        if (!far) { r(x0 + 1, 59, w - 2, 1, C.BT); r(x0 + 2, 60, w - 4, 1, C.CR); }                         // the beach: sand, then the white wash at the water
+        (palms || []).forEach(([o, ht, lean]) => palm(x0 + o, 59, ht, lean));
+      };
+      /* MORE AIR, MORE PARALLAX (Tom, 2026-12-03: "a little more air between the islands to show more parallax"): open water between
+         them, and each nearer one slides by faster than the one behind it. */
+      island(-4 - k * 3, 30, 6, 2, C.LV); island(48 - k * 7, 20, 4, 5, C.PW);                                   // far off, pale in the haze
+      island(84 - k * 15, 28, 9, 1, null, [[3, 5, -1], [24, 4, 1]], true);                                        // a nearer one, still in the haze
+      island(136 - k * 34, 60, 17, 4, null, [[3, 6, -1], [7, 7, -2], [11, 5, -1], [47, 6, 1], [52, 7, 2], [56, 5, 1]]);   // the island they are heading for
+      r(0, 61, 160, 83, C.SA); r(0, 61, 160, 2, C.TL); band(63, 3, C.TL, C.SA);                                             // the sea: pale at the horizon, deepening toward us
+      [[84 - k * 15, 28, 1, C.EM], [136 - k * 34, 60, 3, C.EM]].forEach(([ix, w, n, c]) => { ix = Math.round(ix); for (let j = 0; j < n; j++) for (let i = 2 + j * 2; i < w - 2 - j * 2; i++) if (dth(ix + i + ((f >> 4) & 1), 62 + j, j ? 1 : 2)) r(ix + i, 62 + j, 1, 1, j ? C.TL : c); });   // the near islands lie broken on the water
+      for (let i = 0; i < 14; i++) { const gx = (i * 47 + 9) % 160, gy = 62 + (i * 5) % 6; if (((f >> 3) + i * 3) % 7 < 2) r(gx, gy, 1 + (i & 1), 1, C.CR); }   // glints near the horizon, coming and going
+      for (let i = 0; i < 40; i++) { const row = 64 + (i * 37) % 78, sp = 0.5 + (row - 61) / 40, xx = (((i * 53) - f * sp) % 170 + 170) % 170 - 5; r(xx, row, 3 + (i % 3), 1, row > 100 ? C.CR : C.TL); }   // the water sliding by, faster close up
+      boats.forEach((b, i) => { const pic = G.longboatPic(b.styles, b.styles.length, 'right', b.col), y = 63 + i * 23, bx = -pic.width + k * (160 + pic.width + 40) - i * 22, bob = (f >> 3) + i & 1;   /* one behind another, a little apart */
+        for (let j = 1; j < 6; j++) r(bx - j * 6, y + 17 + (j & 1), 4, 1, C.CR);                                            // the spray behind
+        x.drawImage(pic, Math.round(bx), y + bob); });
+    } else {
+      r(0, 0, 160, 144, C.SA);
+      for (let i = 0; i < 48; i++) { const xx = (i * 37) % 157, yy = ((i * 29 + f * 2.2) % 160) - 8; r(xx, yy, 3, 1, i % 3 ? C.TL : C.SK); }   // the sea rushing past below
+      /* open water only (Tom, 2026-12-03: "it shows the shore, but then goes back to the water"): the shore first shows on the map */
+      const n = boats.length;
+      boats.forEach((b, i) => { const pic = G.longboatPic(b.styles, b.styles.length, 'up', b.col), bx = 80 + (i - (n - 1) / 2) * 40 - pic.width / 2, by = 60 - k * 14 + ((f >> 3) + i & 1);
+        for (let j = 1; j < 9; j++) { const wy = by + pic.height + j * 4; r(bx + pic.width / 2 - 3 - j * 2, wy, 2, 1, C.CR); r(bx + pic.width / 2 + 1 + j * 2, wy, 2, 1, C.CR); }   // the V of wake
+        x.drawImage(pic, Math.round(bx), Math.round(by)); });
+    }
+  };
+
+  /* GOING UP OR DOWN THE SCREEN (Tom, 2026-12-03: the boats "looked like they were going sideways ... backward and sideways"). A
+     boat heading up the screen is seen from behind, bow away, its motor nearest; heading down, bow first, the tribe's faces to
+     us. Two abreast, a bench a pair. */
+  function endOn(styles, n, down, hullC, light) {
+    const P = G.PAL, rows = Math.ceil(n / 2), BOW = 9, ROW = 6, L = rows * ROW + 9, W = 24, H = BOW + L + 3 + 5, mid = W / 2;   // two abreast, then the pilot's seat at the stern
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'); x.imageSmoothingEnabled = false;
+    const r = (a, b, w, h, c) => { x.fillStyle = P[c]; x.fillRect(a, down ? H - b - h : b, w, h); };    // drawn bow up, turned over for down
+    const side = (y, hw) => { r(mid - hw, y, hw * 2, 1, hullC); r(mid - hw, y, 1, 1, C.IN); r(mid + hw - 1, y, 1, 1, C.IN); if (hw > 5) { r(mid - hw + 2, y, 1, 1, C.CR); r(mid + hw - 3, y, 1, 1, C.CR); r(mid - hw + 3, y, hw * 2 - 6, 1, C.LV); } };
+    for (let k = 0; k < BOW; k++) side(k, Math.max(1, Math.round(mid * Math.sqrt((k + 1) / BOW))));                    // the bow, curving to a point
+    r(mid - 1, 0, 2, 1, C.CR);
+    for (let k = 0; k < L; k++) side(BOW + k, mid);                                                                  // the sides and the pale floor
+    r(1, BOW, 1, L, light ? C.RB : C.CR); r(W - 2, BOW, 1, L, light ? C.RB : C.CR);                                   // the stripe
+    for (let i = 0; i <= rows; i++) r(3, BOW + 4 + i * ROW, W - 6, 1, C.WN);                                         // a bench a pair, and the pilot's
+    r(0, BOW + L, W, 3, hullC); r(0, BOW + L, W, 1, C.CR); r(0, BOW + L + 2, W, 1, C.IN); r(0, BOW + L, 1, 3, C.IN); r(W - 1, BOW + L, 1, 3, C.IN);   // the stern
+    r(mid - 3, BOW + L + 3, 6, 5, C.IN); r(mid - 2, BOW + L + 4, 2, 1, C.PW);                                         // the outboard
+    const seats = styles.map((st, k) => ({ st, x: k % 2 ? mid - 3 : mid - 13, yu: BOW + Math.floor(k / 2) * ROW - 6 }));
+    seats.push({ st: G.STYLES.pilot, x: mid - 8, yu: BOW + rows * ROW - 5 });                                         // the pilot, at the motor
+    seats.map(q => Object.assign(q, { y: down ? H - q.yu - 12 : q.yu })).sort((a, b) => a.y - b.y).forEach(q => { x.drawImage(G.sprite(q.st, down ? 'down' : 'up', 0), 0, 0, 16, 12, q.x, q.y, 16, 12); if (q.st === G.STYLES.pilot) islandShorts(x, q.x, q.y); });   // from the waist up
+    return cv;
+  }
   /* ---------------- THE PICTURES THE RULES ASK FOR (the three drawers: Tom, 2026-12-09) ----------------
      Numbers are in catalog.js. Rules are in data.js and crew.js. What things look like is here. A rule never draws: it works out what
      is so (where, how full, which frame) and asks for the picture by name: G.SURVIVOR_VIEW.name(...). To change a look, change it
@@ -523,6 +709,92 @@
     flying(a, b, e, hop, f) { const x = a.x + (b.x - a.x) * e, y = a.y + (b.y - a.y) * e; if (f.shadow) G.rect(Math.round(x) + 2, Math.round(y) + 8, 4, 1, IN); G.ctx.drawImage(G.itemIcon(f.item), Math.round(x), Math.round(y - hop)); },
     /* what lies on a table, seen on the map: the first six things, piled and overlapping in two rows. ids: what is on it */
     tableTop(x, y, ids) { ids.slice(0, 6).forEach((id, i) => { const ic = G.itemIcon(id); if (ic) G.ctx.drawImage(ic, x + 1 + (i % 3) * 3 + (i > 2 ? 1 : 0), y - 1 + (i > 2 ? 3 : 0)); }); },
+    /* a torch's flame at Tribal: x, y where its foot is on the screen; ka, kb two frame counts that are out of step from one torch to the next, so they do not all flicker together */
+    flame(x, y, ka, kb) { G.rect(x - 1, y - 2 - (ka % 2), 3, 3, RB); G.rect(x, y - 3 - (kb % 2), 1, 3, AM); G.rect(x, y - 1, 1, 1, BT); },
+    /* a torch standing in its socket at Tribal: slim and dark, like the one in the hand. x, y its top */
+    torchShaft(x, y) { G.rect(x, y, 2, 10, IN); G.rect(x, y + 2, 1, 1, WN); G.rect(x, y + 6, 1, 1, WN); },
+    /* the smoke of a snuffed torch, rising and thinning: x, y the tile's place on the screen; t frames since it was snuffed (0 to 70) */
+    smoke(x, y, t) { for (let i = 0; i < 4; i++) { const r = 2 + Math.floor((t + i * 9) / 14), yy = y + 4 - Math.floor((t + i * 9) / 3), xx = x + 8 + Math.round(Math.sin((t + i * 20) / 9) * 3); if (yy > y - 22) G.rect(xx - r, yy - r, r * 2, r * 2, i % 2 ? LV : CR); } },
+    /* a rock that has been turned today: the bare ground over the upright stone, then the stone lying on its side. dark: it stands on dark ground; ground: that ground's tile picture, if there is one */
+    turnedRock(x, y, dark, ground) { if (ground) G.ctx.drawImage(ground, x, y); else G.rect(x, y, 16, 16, dark ? PE : BT); G.survivorRockArt((i, j, w, h, c) => G.rect(x + i, y + j, w, h, c), dark, true); },
+    /* THE BACKPACK, OPEN: the canvas of the pack, the mat strapped across the top, a square for each kind of thing, the hands and the two
+       pockets, the buttons down the side, and three lines at the foot. S: { at, r, c, k, s (where the mark is), top (rows scrolled),
+       slots, pockets ([{ icon }]), hand, gone (the pack is not with him), mat, PV (the layout), SIDE (the side buttons), SP (their
+       spacing), name, line, act (the three lines, already worded by the rules) } */
+    pack(S) { const q = S, PV = S.PV, SIDE = S.SIDE, SP = S.SP, gone = S.gone, blink = (G.tick >> 4) & 1, hi = on => on ? (blink ? AM : CR) : IN;
+    const icon = (id, x, y) => { G.ctx.imageSmoothingEnabled = false; const c = G.itemIcon(id); if (c) G.ctx.drawImage(c, x, y, c.width * 2, c.height * 2); };
+    G.rect(0, 0, 160, 144, WN); for (let i = 0; i < 26; i++) G.rect((i * 29) % 157, 15 + (i * 17) % 88, 3, 1, PE);             // the canvas of the pack
+    /* the mat, rolled and strapped across the top */
+    G.rect(0, 0, 160, 14, IN); G.rect(40, 1, 3, 12, WN); G.rect(117, 1, 3, 12, WN);                              // the straps, empty until you have a mat (you weave it: BUILD)
+    if (S.mat) { G.rect(16, 1, 128, 12, hi(q.at === 'mat')); G.rect(17, 2, 126, 10, EM); for (let i = 0; i < 9; i++) G.rect(24 + i * 14, 2, 1, 10, MT); G.rect(40, 1, 3, 12, WN); G.rect(117, 1, 3, 12, WN);
+      G.rect(54, 3, 52, 9, EM); G.text('MAT', 71, 3, CR); }
+    /* the inside: dark, with a square for each kind of thing */
+    G.rect(PV.gx - 2, PV.gy - 2, PV.cw * PV.cols + 2, PV.ch * PV.rows + 2, IN);
+    for (let i = 0; i < PV.cols * PV.rows; i++) { const c = i % PV.cols, r = Math.floor(i / PV.cols), x = PV.gx + c * PV.cw, y = PV.gy + r * PV.ch, on = q.at === 'grid' && q.r === r && q.c === c, sl = gone ? null : q.slots[q.top * PV.cols + i];
+      G.rect(x, y, PV.cw - 2, PV.ch - 2, on ? (blink ? AM : CR) : PW); G.rect(x + 1, y + 1, PV.cw - 4, PV.ch - 4, gone ? PW : on ? BT : LV);
+      if (sl) icon(sl.icon, x + 6, y + 4); }
+    G.rect(PV.hx - 2, PV.gy - 2, PV.cw + 2, PV.ch * 3 + 2, IN);                                  // the middle column: the hands, then the two pockets
+    if (!gone) { const x = PV.hx, y = PV.gy, on = q.at === 'hand'; G.rect(x, y, PV.cw - 2, PV.ch - 2, on ? (blink ? AM : CR) : AM); G.rect(x + 1, y + 1, PV.cw - 4, PV.ch - 4, CR); G.text('HAND', x + 3, y + PV.ch - 11, PW); if (S.hand) icon(S.hand, x + 6, y + 1); }
+    S.pockets.forEach((sl, k) => { const x = PV.hx, y = PV.gy + (k + 1) * PV.ch, on = q.at === 'pocket' && q.k === k; G.rect(x, y, PV.cw - 2, PV.ch - 2, on ? (blink ? AM : CR) : WN); G.rect(x + 1, y + 1, PV.cw - 4, PV.ch - 4, gone ? WN : PE); G.rect(x + 1, y + 1, PV.cw - 4, 3, WN); G.rect(x + 3, y + 2, PV.cw - 8, 1, BT); if (sl && !gone) icon(sl.icon, x + 6, y + 6); });   // a pocket: its flap and stitching
+    const maxTop = Math.max(0, Math.ceil(q.slots.length / PV.cols) - PV.rows); if (!gone && q.top < maxTop && blink) G.text('v', PV.gx + 60, PV.gy + PV.ch * PV.rows - 3, AM); if (!gone && q.top > 0 && blink) G.text('^', PV.gx + 60, PV.gy - 4, AM);
+    /* down the side: the schedule paper, the strap to set it down, and the rest */
+    SIDE.forEach((sd, i) => { const sx = PV.sx, sw = PV.sw, y = Math.round(PV.gy + i * SP), on = q.at === 'side' && q.s === i; G.rect(sx, y, sw, PV.sh, hi(on)); G.rect(sx + 1, y + 1, sw - 2, PV.sh - 2, sd[0] === 'sched' ? CR : sd[0] === 'down' ? PE : sd[0] === 'build' ? AM : LV);
+      if (sd[0] === 'sched') { for (let k = 0; k < 4; k++) G.rect(sx + 5, y + 5 + k * 3, k === 3 ? 9 : 17, 1, PW); G.rect(sx + 5, y + 3, 7, 1, RB); }
+      else if (sd[0] === 'build') {                               // a hammer and a ruler (Tom, 2026-12-07: "let's go hammer and ruler")
+        G.rect(sx + 4, y + 3, 9, 4, IN); G.rect(sx + 5, y + 4, 7, 2, PW); G.rect(sx + 7, y + 7, 3, 8, IN); G.rect(sx + 8, y + 7, 1, 7, WN);
+        G.rect(sx + 15, y + 3, 7, 12, IN); G.rect(sx + 16, y + 4, 5, 10, BT); for (let k = 0; k < 4; k++) G.rect(sx + 16, y + 5 + k * 3, k % 2 ? 2 : 3, 1, IN); }
+      else if (sd[0] === 'down') {                                // the backpack as it looks on the console, an arrow down, the ground ("the icon doesn't look like the actual backpack")
+        const bx = sx + 3, by = y + 2; G.rect(bx + 1, by, 2, 2, IN); G.rect(bx + 6, by, 2, 2, IN); G.rect(bx, by + 1, 9, 9, IN); G.rect(bx + 1, by + 2, 7, 7, WN); G.rect(bx + 1, by + 2, 7, 2, PE); G.rect(bx + 4, by + 4, 1, 2, BT); G.rect(bx + 2, by + 6, 5, 2, IN); G.rect(bx + 3, by + 6, 3, 1, WN);
+        const ax = sx + 18; G.rect(ax, y + 3, 2, 7, IN); G.rect(ax - 2, y + 8, 6, 1, IN); G.rect(ax - 1, y + 9, 4, 1, IN); G.rect(ax, y + 10, 2, 1, IN); G.rect(sx + 3, y + 14, sw - 6, 1, IN); }
+      else {                                                      // THE PAINTBRUSH (Tom, 2026-12-07, 09:53: "It needs to have the bristles. The handle look okay ... less like ... a lollipop with a wrapper"): a tapered head of bristles, strand by strand, wet paint on the tip, a metal band, the handle
+        const pal = PV.palette, cx = sx + (pal ? 8 : 14);
+        G.rect(cx - 4, y + 1, 8, 7, IN);                                                                                          // a flat head of bristles, ragged at the tip
+        for (let k = 0; k < 6; k++) { const x = cx - 3 + k, top = y + 2 + (k % 2); G.rect(x, top, 1, y + 8 - top, k % 2 ? AM : BT); G.rect(x, top, 1, 2, RB); }   // each strand, wet paint on its end
+        G.rect(cx - 2, y + 2, 1, 1, RO);
+        G.rect(cx - 4, y + 8, 8, 3, IN); G.rect(cx - 3, y + 9, 6, 1, PW); G.rect(cx - 3, y + 9, 2, 1, LV);                       // the metal band
+        G.rect(cx - 2, y + 11, 4, 5, IN); G.rect(cx - 1, y + 11, 2, 4, WN); G.rect(cx - 1, y + 11, 1, 3, PE);                    // the handle
+        if (pal) { const px = sx + 15, py = y + 5;                  // a palette beside it: a thumb hole and three dabs
+          G.rect(px + 1, py, 8, 1, IN); G.rect(px, py + 1, 10, 7, IN); G.rect(px + 1, py + 8, 8, 1, IN); G.rect(px + 1, py + 1, 8, 7, PE); G.rect(px + 6, py + 5, 2, 2, IN);
+          G.rect(px + 2, py + 2, 2, 2, RB); G.rect(px + 5, py + 2, 2, 2, SA); G.rect(px + 2, py + 5, 2, 2, EM); } } });
+      G.rect(0, 104, 160, 40, CR); G.rect(0, 104, 160, 1, IN);
+      G.text(S.name.slice(0, 25), 5, 108, IN); G.wrap(S.line, 25).slice(0, 1).forEach((l, i) => G.text(l, 5, 119 + i * 9, PW));
+      if (S.act) G.text(S.act, 5, 135, RB); G.text('B CLOSE', 113, 135, PW); },
+    /* THE TABLE, OPENED: its bamboo top, a square for each spot with what lies there, the hands at the side, two lines at the foot.
+       S: { at, r, k (where the mark is), spots (what lies on it), cap (how many spots), hand, PV, TV (the layout), name, act } */
+    table(S) { const q = S, PV = S.PV, TV = S.TV, cap = S.cap, blink = (G.tick >> 4) & 1;
+    const icon = (id, x, y) => { G.ctx.imageSmoothingEnabled = false; const ic = G.itemIcon(id); if (ic) G.ctx.drawImage(ic, x, y, ic.width * 2, ic.height * 2); };
+    G.rect(0, 0, 160, 144, AM); for (let i = 0; i < 9; i++) G.rect(0, 16 + i * 10, 160, 1, WN);                                    // the bamboo top of the table
+    G.rect(0, 0, 160, 14, IN); G.text('TABLE  ' + S.spots.length + ' OF ' + cap, 5, 3, CR);
+    G.rect(PV.gx - 3, PV.gy - 2, PV.cw * TV.cols + 4, PV.ch * TV.rows + 4, IN);
+    for (let i = 0; i < cap; i++) { const k = i % TV.cols, r = Math.floor(i / TV.cols), x = PV.gx + k * PV.cw, y = PV.gy + r * PV.ch, on = q.at === 'grid' && q.r === r && q.k === k, id = S.spots[i];
+      G.rect(x, y, PV.cw - 2, PV.ch - 2, on ? (blink ? AM : CR) : WN); G.rect(x + 1, y + 1, PV.cw - 4, PV.ch - 4, on ? CR : PE); if (id) icon(id, x + 7, y + 4); }
+    { const x = PV.sx, y = PV.gy, on = q.at === 'hand'; G.rect(x, y, 22, 25, on ? (blink ? AM : CR) : IN); G.rect(x + 1, y + 1, 20, 23, CR); if (S.hand) icon(S.hand, x + 3, y + 2); G.text('HAND', x - 3, y + 27, IN); }
+      G.rect(0, 104, 160, 40, CR); G.rect(0, 104, 160, 1, IN);
+      G.text(S.name.slice(0, 25), 5, 108, IN); if (S.act) G.text(S.act, 5, 135, RB); G.text('B CLOSE', 113, 135, PW); },
+    /* THE SET MAP: a sheet folded like an accordion and opened out; the ground round him, only where a light reaches; each fire as a flame;
+       himself a red dot in the middle. S: { W (the sheet's layout), at (where he is, and at.out: out on the island), lights ([x, y, kind]), lit(lights, x, y) } */
+    map(S) { const W = S.W, T = W.t, at = S.at, cols = W.w / T, rows = W.h / T, x0 = at.x - (cols >> 1), y0 = at.y - (rows >> 1), L = S.lights, mapLit = S.lit;
+    G.rect(0, 0, 160, 144, PW);
+    /* the sheet: a white border whose top and bottom edges zigzag a dot, panel by panel, like a map folded as an accordion and opened out */
+    G.rect(1, 1, 158, 142, CR);
+    for (let x = 1; x < 159; x++) { const u = (x - W.x + W.fold * 8) % (W.fold * 2), z = u < W.fold ? 0 : 1; G.rect(x, z ? 0 : 1, 1, 1, z ? CR : PW); G.rect(x, z ? 142 : 143, 1, 1, z ? PW : CR); }
+    G.rect(W.x, W.y, W.w, W.h, LV);                                                                            // blank paper (not the butter of the border's old sheet: sand is that colour)
+    G.ctx.imageSmoothingEnabled = false;
+    if (at.out) for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const wx = x0 + c, wy = y0 + r; if (!mapLit(L, wx, wy)) continue;
+      const pic = G.tiles && G.tiles[G.islandGround(wx, wy)]; if (pic) G.ctx.drawImage(pic, 0, 0, 16, 16, W.x + c * T, W.y + r * T, T, T); else G.rect(W.x + c * T, W.y + r * T, T, T, MT); }
+    L.forEach(q => { if (q[2] === 'hand') return; const c = q[0] - x0, r = q[1] - y0; if (c < 0 || r < 0 || c >= cols || r >= rows) return; const x = W.x + c * T, y = W.y + r * T;   // the fire itself: a flame (a torch in your own hand is where the red dot is)
+      G.rect(x + 2, y + 3, 4, 4, IN); G.rect(x + 3, y + 1, 2, 2, IN); G.rect(x + 3, y + 4, 2, 2, AM); G.rect(x + 3, y + 2, 2, 2, RB); G.rect(x + 3, y + 5, 2, 1, BT); });
+    for (let x = W.x + W.fold, n = 0; x < W.x + W.w; x += W.fold, n++) for (let y = W.y; y < W.y + W.h; y += 3) G.rect(x, y, 1, 1, n % 2 ? CR : PW);   // the creases: dotted, so the map under them stays clear
+    const dx = W.x + (cols >> 1) * T + 3, dy = W.y + (rows >> 1) * T + 3;                                       // you: a small red dot, steady, in the middle
+    G.rect(dx - 1, dy - 1, 4, 4, IN); G.rect(dx, dy, 2, 2, RB); },
+    /* THE MINI MAP in the corner: the sea chart round him, his tribe's camp as a cross in its colour, himself a blinking dot.
+       S: { pic (the whole chart), at (where he is), K (tiles to a dot of the chart), n (its size in dots), x, y (its corner), camp: { x, y, color } or null } */
+    mini(S) { const pic = S.pic, at = S.at, K = S.K, n = S.n, h = n >> 1, cx = Math.floor(at.x / K), cy = Math.floor(at.y / K), x0 = S.x, y0 = S.y, camp = S.camp;
+      G.rect(x0 - 1, y0 - 1, n + 2, n + 2, IN); G.rect(x0, y0, n, n, SA);
+      const sx = Math.max(0, cx - h), sy = Math.max(0, cy - h), ex = Math.min(pic.width, cx + h + 1), ey = Math.min(pic.height, cy + h + 1);
+      if (ex > sx && ey > sy) G.ctx.drawImage(pic, sx, sy, ex - sx, ey - sy, x0 + (sx - (cx - h)), y0 + (sy - (cy - h)), ex - sx, ey - sy);
+      if (camp) { const dx = Math.max(-h, Math.min(h, Math.floor(camp.x / K) - cx)), dy = Math.max(-h, Math.min(h, Math.floor(camp.y / K) - cy)); G.rect(x0 + h + dx - 1, y0 + h + dy - 1, 3, 3, IN); G.rect(x0 + h + dx, y0 + h + dy, 1, 1, camp.color); G.rect(x0 + h + dx - 1, y0 + h + dy, 3, 1, camp.color); G.rect(x0 + h + dx, y0 + h + dy - 1, 1, 3, camp.color); }
+      const on = (G.tick >> 4) & 1; G.rect(x0 + h - 1, y0 + h - 1, 3, 3, on ? IN : CR); G.rect(x0 + h, y0 + h, 1, 1, on ? CR : RB); },
   };
 
   /* ---------------- HOW FISHING LOOKS (Tom, 2026-12-09) ----------------
