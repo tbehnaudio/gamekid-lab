@@ -237,7 +237,7 @@
       const inCamp = spanIn(zones), inOther = spanIn(all.filter(o => o.c !== c).reduce((l, o) => l.concat(o.zones), []));
       const others = all.filter(o => o.c !== c).map(o => o.c);
       const far = (x, y) => Math.max(Math.abs(x - c.x), Math.abs(y - c.y)), inBand = (q, x, y) => { const d = far(x, y); return d >= q.band[0] && d <= q.band[1]; };
-      const palms = [], canes = [], rocks = [], sand = [], grass = [], pines = [], trees = []; let vaus = 0;
+      const palms = [], canes = [], rocks = [], sand = [], grass = [], pines = [], trees = []; let vaus = 0, nz = 0, nzg = 0;
       /* the whole of the camp's ground, out to its farthest edge: a palm or a stand anywhere on it is counted */
       let x0 = c.x - SPAWN.max, x1 = c.x + SPAWN.max, y0 = c.y - SPAWN.max, y1 = c.y + SPAWN.max;
       zones.forEach(z => z.line.forEach(q => { x0 = Math.min(x0, Math.floor(q[0])); x1 = Math.max(x1, Math.ceil(q[0])); y0 = Math.min(y0, Math.floor(q[1])); y1 = Math.max(y1, Math.ceil(q[1])); }));
@@ -248,6 +248,7 @@
         else if (t === 'm') canes.push([hash(x, y, 73), x, y]);
         else if (t === 'V' || t === 'Vg') pines.push([hash(x, y, 83), x, y, t]);
         else if (t === 'Y' || t === 'Yg') vaus++;
+        else if (t === 'z') nz++; else if (t === 'zg') nzg++;
         else if (t === 'r' || t === 'rk') { if (inBand(SPAWN.rocks, x, y)) rocks.push([x, y]); }
         else if (t === 't' || t === 'D') { if (near) trees.push([hash(x, y, 89), x, y]); }
         else if ((t === 's' || t === 'g') && near && d >= EVEN.clear && !MARK.has(k) && !onStage(x, y)) (t === 's' ? sand : grass).push([hash(x, y, 71), x, y]); }
@@ -264,6 +265,8 @@
       if (need > 0) { need -= put(sand, 'P', need, pOk); if (need > 0) put(grass, 'Pg', need, pOk); }
       { let nv = SPAWN.pines.n - keepV; const vOk = (x, y) => inBand(SPAWN.pines, x, y); if (nv > 0) { nv -= put(sand, 'V', nv, vOk); if (nv > 0) put(grass, 'Vg', nv, vOk); } }
       { let nu = SPAWN.vau.n - vaus; const uOk = (x, y) => inBand(SPAWN.vau, x, y); if (nu > 0) { nu -= put(grass, 'Yg', Math.ceil(nu / 2), uOk); if (nu > 0) nu -= put(sand, 'Y', nu, uOk); if (nu > 0) put(grass, 'Yg', nu, uOk); } }   // beach hibiscus (vau), for twine: none grows wild on the set, so a camp's are planted, half in the grass and half on the sand
+      if (SPAWN.shore.n > nz) put(sand, 'z', SPAWN.shore.n - nz, (x, y) => inBand(SPAWN.shore, x, y));     // loose stones on the beach (they come back), and
+      if (SPAWN.scree.n > nzg) put(grass, 'zg', SPAWN.scree.n - nzg, (x, y) => inBand(SPAWN.scree, x, y));  // inland, in the grass (there once): for the fire pit
       if (SPAWN.rocks.n > rocks.length) put(sand, 'r', SPAWN.rocks.n - rocks.length, (x, y) => inBand(SPAWN.rocks, x, y));   // enough rocks in the band for the live ones
       /* firewood: so many of the trees in each ring round the beach drop sticks (EVEN.rings: out to this far, this many; the same trees every
          time), so every camp walks as far for its wood as every other. The camp's other trees give none. A ring short of trees has more planted;
@@ -289,8 +292,8 @@
   G.islandWood = (x, y) => { if (!EXTRA && !evening) evenCamps(); if (WOOD.has(x + y * 65536)) return true;
     if (CAMPS.some(c => Math.max(Math.abs(x - c[0]), Math.abs(y - c[1])) <= SPAWN.max)) return false;
     return !((SET && SET.bounds) || []).some(q => (q.kind === 'camp' || q.of) && inside(q.line, x + 0.5, y + 0.5)); };
-  G.islandCount = name => { if (!EXTRA && !evening) evenCamps(); const b = SET && SET.boat.find(q => q.name === name), c = b && beachNear(b), n = { palms: 0, pines: 0, bamboo: 0, wood: 0, vau: 0 }; if (!c) return n;   // what stands within SPAWN.max of a camp's beach (tests)
-    for (let y = c.y - SPAWN.max; y <= c.y + SPAWN.max; y++) for (let x = c.x - SPAWN.max; x <= c.x + SPAWN.max; x++) { const t = ground(x, y); if (t === 'P' || t === 'Pg') n.palms++; else if (t === 'V' || t === 'Vg') n.pines++; else if (t === 'Y' || t === 'Yg') n.vau++; else if (t === 'm') n.bamboo++; else if ((t === 't' || t === 'D') && WOOD.has(x + y * 65536)) n.wood++; }
+  G.islandCount = name => { if (!EXTRA && !evening) evenCamps(); const b = SET && SET.boat.find(q => q.name === name), c = b && beachNear(b), n = { palms: 0, pines: 0, bamboo: 0, wood: 0, vau: 0, shore: 0, scree: 0 }; if (!c) return n;   // what stands within SPAWN.max of a camp's beach (tests)
+    for (let y = c.y - SPAWN.max; y <= c.y + SPAWN.max; y++) for (let x = c.x - SPAWN.max; x <= c.x + SPAWN.max; x++) { const t = ground(x, y); if (t === 'P' || t === 'Pg') n.palms++; else if (t === 'V' || t === 'Vg') n.pines++; else if (t === 'Y' || t === 'Yg') n.vau++; else if (t === 'z') n.shore++; else if (t === 'zg') n.scree++; else if (t === 'm') n.bamboo++; else if ((t === 't' || t === 'D') && WOOD.has(x + y * 65536)) n.wood++; }
     return n; };
   G.islandStands = name => { if (!EXTRA && !evening) evenCamps(); return STANDS[name] || []; };   // a camp's bamboo stands (tests)
   function ground(gx, gy) {

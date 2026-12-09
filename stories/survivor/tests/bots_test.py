@@ -17,7 +17,7 @@ def start(p, mode=None):
 def begin(pg, ev):
     ev("() => { window.CREWVIEW && CREWVIEW.fillAll && CREWVIEW.fillAll(); const b = document.querySelector('#begin'); b.scrollIntoView(); b.click(); }"); pg.wait_for_timeout(600)
     ev("() => { CREWVIEW.crew.season.cast.forEach(c => { delete c.unplaced; if (c.dials) Object.assign(c.dials, { water: 0, build: 0, explore: 0, company: 0, rest: 0, lazy: 1 }); }); CREWVIEW.crew.ground = (CREWVIEW.crew.ground || []).filter(g => g.item !== 'flintrock'); CREWVIEW.skipOpening(true); }"); pg.wait_for_timeout(1200)   # no flint rocks either (bot_flint_test has the hunt). This test is food and fire: the other dials are off (brain_test has them)
-    ev("() => { const G = document.querySelector('#game').contentWindow.G, st = (CREWVIEW.crew.stones = CREWVIEW.crew.stones || {}); (G.ISLAND_SET.bounds || []).filter(b => b.kind === 'camp').forEach(b => G.survivorLiveRocks(b.name).forEach(k => { st[k] = 1; })); }")   # no loose stones left: this test is not about ringing a fire pit (2026-12-09)
+    ev("() => { const G = document.querySelector('#game').contentWindow.G, st = (CREWVIEW.crew.stones = CREWVIEW.crew.stones || {}), t = Date.now(); G.ISLAND_SET.boat.filter(q => /CAMP/.test(q.name)).forEach(q => { const c = G.islandBeach(q.name); for (let y = c.y - 75; y <= c.y + 75; y++) for (let x = c.x - 75; x <= c.x + 75; x++) { const g = G.islandGround(x, y); if (g === 'z' || g === 'zg') st[x + ',' + y] = [1, t]; } }); }")   # no loose stones left: this test is not about ringing a fire pit (2026-12-09)
 def settle(pg, ev, secs=40):
     for k in range(secs):
         pg.wait_for_timeout(1000); bs = ev("() => CREWVIEW.bots()")

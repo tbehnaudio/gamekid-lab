@@ -33,7 +33,7 @@
 
   /* ---------------- tiles ---------------- */
   const HUT = [0, 1, 2, 3, 4, 5].map(k => 'H' + k), BURE = [0, 1, 2, 3, 4, 5].map(k => 'Hb' + k);   // the six tiles of the shelter, and of a village house (story_art.js)
-  G.SOLID = new Set('#tbBOmPwvWrHfMFXSLRKDVANC'.split('').concat(['vs', 'vw', 've', 'Pg', 'Vg', 'Y', 'Yg', 'Tv', 'Tb', 'Tl', 'rk', 'Px', 'Pgx', 'Ns'], HUT, BURE));   // Pg Vg Tv Tb Tl rk: the real set's own plants and rock (story_art.js)
+  G.SOLID = new Set('#tbBOmPwvWrHfMFXSLRKDVANC'.split('').concat(['vs', 'vw', 've', 'Pg', 'Vg', 'Y', 'Yg', 'z', 'zg', 'Tv', 'Tb', 'Tl', 'rk', 'Px', 'Pgx', 'Ns'], HUT, BURE));   // Pg Vg Tv Tb Tl rk: the real set's own plants and rock (story_art.js)
   G.ENCOUNTER = new Set();
   /* for the iso view (src/engine_draw.js): which tiles are things standing on some ground, and which are blocks with height */
   G.STANDING = { t: 'g', b: 'g', B: 'g', O: 'g', m: 'g', A: 'g', P: 's', Px: 's', Pgx: 'g', V: 's', M: 's', F: 's', S: 's', r: 's', f: 'p', X: 'p', D: 'w', N: 'g' };
@@ -1501,6 +1501,10 @@
   const LEAF = CAT.VIEWS.LEAF();
   G.SURVIVOR_LEAF = LEAF;
   const pines = () => crew.pines || (crew.pines = {});
+  const STONE = CAT.VIEWS.STONE(), stones = () => crew.stones || (crew.stones = {});
+  const stoneNow = (k, beach, now) => { const q = stones()[k] || [0, 0]; return beach ? CAT.grow(q[0], q[1], STONE.each, STONE.gaps, now, DAY_MS) : [q[0] ? 1 : 0, q[1] || 0]; };   // a beach stone comes back on the one regrowth rule; an inland one never
+  const stoneLeft = (k, beach, now) => STONE.each - stoneNow(k, beach, now)[0];
+  G.SURVIVOR_STONE = STONE; G.survivorStone = (x, y) => { const t = G.islandGround ? G.islandGround(x, y) : null; return (t === 'z' || t === 'zg') ? stoneLeft(x + ',' + y, t === 'z', Date.now()) : 0; };   // by island tile (the host's page, tests)
   const TWINE = CAT.VIEWS.TWINE(), vaus = () => crew.vau || (crew.vau = {}), vauNow = (k, now) => { const q = vaus()[k] || [0, 0]; return CAT.grow(q[0], q[1], TWINE.each, TWINE.gaps, now, DAY_MS); };   // the beach hibiscus: bark strips taken, and when (the one regrowth rule)
   G.SURVIVOR_TWINE = TWINE; G.survivorVau = (x, y) => ({ left: TWINE.each - vauNow(x + ',' + y, Date.now())[0] });   // by island tile (the host's page, tests)
   function pineNow(k, now) { const q = (pines()[k] || [0, 0]).slice(); q[0] = q[0] || 0; q[1] = q[1] || 0;
@@ -1590,6 +1594,15 @@
         q[0]++; if (!q[1]) q[1] = now; pines()[k] = q; crewSave();
       });
     },
+    /* LOOSE STONES, FOR THE FIRE PIT (Tom, 2026-12-09: "scattered and findable and something that you pick up"; "The fire pit stones must
+       not come from under the grub rocks"). A patch on the sand or in the grass with a stone to take: A picks it up. One on the beach comes
+       back (the tide); one inland is there once. Everyone shares them (crew.stones: taken, and when). */
+    z: async (x, y) => {
+      const at = ISLAND.where(G.mapId, x, y), k = at.x + ',' + at.y, beach = String(G.map.t[y][x]).split('+')[0] === 'z';
+      if (stoneLeft(k, beach, Date.now()) < 1) return say(beach ? 'Pebbles. The tide will bring another stone.' : 'Pebbles. The stones here are gone.');
+      if (!gain('stone')) return G.toast(F().packAt ? 'NO BACKPACK ON YOU' : 'BACKPACK FULL');
+      const q = stoneNow(k, beach, Date.now()); stones()[k] = CAT.take(q[0], q[1], Date.now()); G.audio.sfx('select'); G.toast('STONE +1'); crewSave(); lastSent = ''; G.autosave();
+    },
     /* A BEACH HIBISCUS GIVES TWINE (2026-12-09, step 5). Vau: the bark of its young branches is the Pacific's cordage. With a blade a
        strip is cut and twisted, and falls beside it as a frond does. Two a tree; they grow back, slowest from bare. */
     Y: async (x, y) => {
@@ -1612,22 +1625,14 @@
     r: async (x, y) => {
       const f = F(), k = rockKey(x, y), live = liveRock(x, y), turned = live && rocks()[k] === today();
       if (rockDo.k !== k) rockDo = { k, what: null };
-      /* A LOOSE STONE UNDER EACH OF THE CAMP'S LIVE ROCKS (2026-12-09, step 5: a tribe rings its own fire pit with 8). Turning the rock over
-         shows it: once the rock has been turned today, A again heaves the stone out. One a rock, once: stones do not come back. Everyone
-         shares them (crew.stones). Turning a rock is still one press with no list, as it was. */
-      const stoneHere = live && turned && !stones()[k];
-      if (!rockDo.what) { const opts = [], acts = []; if (f.coconut > 0) { opts.push('BASH A COCONUT'); acts.push('bash'); } if (live && !turned) { opts.push('TURN IT OVER'); acts.push('turn'); } if (stoneHere) { opts.push('TAKE A STONE'); acts.push('stone'); }
-        rockDo.what = acts.length > 1 ? (acts[await G.ask(opts.concat(['BACK']), { ui: 'su3' })] || null) : (acts[0] || 'turn'); }
+      if (!rockDo.what) rockDo.what = !(f.coconut > 0) ? 'turn' : (!live || turned) ? 'bash' : ['bash', 'turn', null][await G.ask(['BASH A COCONUT', 'TURN IT OVER', 'BACK'], { ui: 'su3' })] || null;
       if (rockDo.what === 'bash' && f.coconut > 0) return bash(x, y);
-      if (rockDo.what === 'stone') { if (!stoneHere) { rockDo = { k: null, what: null }; return say('No loose stone here now.'); }
-        return work(x, y, 3, 'HEAVE', async () => { rockDo = { k: null, what: null }; if (stones()[k]) return; if (!gain('stone')) return G.toast(F().packAt ? 'NO BACKPACK ON YOU' : 'BACKPACK FULL'); stones()[k] = 1; crewSave(); G.toast('STONE +1'); lastSent = ''; G.autosave(); }); }
       if (rockDo.what !== 'turn') return;
       if (!live) return say('Rock. Warm from the sun.');
       if (turned) return say('This rock was turned over today. Nothing more under it.');
       return work(x, y, 3, 'HEAVE', async () => {
         rocks()[k] = today(); Object.keys(rocks()).forEach(q => { if (rocks()[q] !== today()) delete rocks()[q]; }); crewSave();
-        rockDo = { k: null, what: null };                           // (so the next press looks again: the stone under it can be taken now)
-        if (!grubUnder(x, y)) return say(stones()[k] ? 'You turn it over. Damp sand, and nothing else.' : 'You turn it over. Damp sand, and a loose stone.');
+        if (!grubUnder(x, y)) return say('You turn it over. Damp sand, and nothing else.');
         if (!await drop('grub', x, y)) { if (gain('grub')) G.toast('GRUB +1'); return; }
         await say('A grub! Fat and white. It wriggles out onto the sand.');
       });
@@ -1640,7 +1645,7 @@
   const GRUB = CAT.VIEWS.GRUB();
   G.SURVIVOR_GRUB = GRUB;
   let rockDo = { k: null, what: null };
-  const rocks = () => crew.rocks || (crew.rocks = {}), stones = () => crew.stones || (crew.stones = {});   // rocks turned today; rocks whose loose stone is taken (for good)
+  const rocks = () => crew.rocks || (crew.rocks = {});
   const rockKey = (x, y) => { const at = ISLAND.where(G.mapId, x, y); return at.x + ',' + at.y; };
   /* a rock's "today", and which rocks hide a grub today: the calendar day when a game day is a real day; the game day's own number when it is not */
   const gameDayNo = () => Math.floor((Date.now() - ((crew.season && crew.season.begunAt) || 0)) / (GAMEDAY * 3600000));
@@ -1712,7 +1717,6 @@
     crewSave(); G.syncIsland && G.syncIsland();
   }
   G.survivorCampOf = (wx, wy) => { const b = campAt(wx, wy); return b ? b.name : null; };   // which camp's ground a tile is on (the host's page)
-  G.survivorStoneAt = (wx, wy) => { const b = campAt(wx, wy); return !!b && campLive(b).indexOf(wx + ',' + wy) >= 0 && !stones()[wx + ',' + wy]; };   // a loose stone still beside this rock (the host's page, tests)
   G.survivorLiveRocks = name => { const b = ((G.ISLAND_SET && G.ISLAND_SET.bounds) || []).find(q => q.name === name); return b ? campLive(b) : []; };   // for the host's page and for tests
   G.survivorGrubToday = (wx, wy) => { const b = campAt(wx, wy); if (!b) return false; const day = dayNo(); return campLive(b).slice().sort((p, q) => { const a = p.split(','), c = q.split(','); return mix(+a[0], +a[1], day) - mix(+c[0], +c[1], day); }).slice(0, GRUB.grubs).indexOf(wx + ',' + wy) >= 0; };
   /* a coconut is opened on a rock the slow way: six bashes (the machete does it at once: see eat) */
@@ -1720,7 +1724,7 @@
   USE.rk = USE.r;
   ['Tb', 'Tl', 'N'].forEach(id => { USE[id] = USE.t; });         // the other trees of the real set: sticks lie under them too
   HUT.concat(BURE).forEach(id => { USE[id] = USE.H; });
-  USE.Pg = USE.P; USE.Pgx = USE.Px; USE.Vg = USE.V; USE.Yg = USE.Y;                               // the same palm and the same screw pine, standing on grass (the real set's plants): they were drawn but could not be used
+  USE.Pg = USE.P; USE.Pgx = USE.Px; USE.Vg = USE.V; USE.Yg = USE.Y; USE.zg = USE.z;                               // the same palm and the same screw pine, standing on grass (the real set's plants): they were drawn but could not be used
   /* ---------------- TRIBAL COUNCIL (the set: tribal_set.js) ----------------
      Tom, 2026-12-03: "once everyone's in the area, they'll all have an opportunity to run around and look at some stuff and find
      the fire pit and dip their torch, and then take a seat once they're in their seat. They will be locked in place while the host
@@ -2396,6 +2400,15 @@
     mTiles.l.forEach(([x, y]) => { const at = G.at(x, y - 1); if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return;
       const w = ISLAND.where(G.mapId, x, y), k = w.x + ',' + w.y, left = bm[k] && bm[k][0] > 0 ? canesLeft(standNow(k, now)) : BAMBOO.each, n = Math.ceil(left * 3 / BAMBOO.each);
       if (n) G.ctx.drawImage(G.survivorBambooTopPic(n), Math.round(at.x), Math.round(at.y)); });
+  });
+  /* THE STONES SHOW ON THEIR PATCH, while there is one to take */
+  let zTiles = null;
+  G.overlays.unshift(function drawStones() {
+    if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || !G.survivorStonesArt || packView) return;
+    if (!zTiles || zTiles.t !== G.map.t || zTiles.id !== G.mapId) { const l = []; G.map.t.forEach((row, y) => { for (let x = 0; x < row.length; x++) { const t = String(row[x]).split('+')[0]; if (t === 'z' || t === 'zg') { const w = ISLAND.where(G.mapId, x, y); l.push([x, y, w.x + ',' + w.y, t === 'z']); } } }); zTiles = { t: G.map.t, id: G.mapId, l }; }
+    const now = Date.now();
+    zTiles.l.forEach(([x, y, k, beach]) => { const at = G.at(x, y); if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return; if (stoneLeft(k, beach, now) < 1) return;
+      G.survivorStonesArt({ px: (i, j, col) => G.rect(at.x + i, at.y + j, 1, 1, col), rect: (i, j, w, h, col) => G.rect(at.x + i, at.y + j, w, h, col) }); });
   });
   /* STICKS SHOW AT A FIREWOOD TREE'S FOOT, while it has any */
   let tTiles = null;

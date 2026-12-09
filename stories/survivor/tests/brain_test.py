@@ -32,7 +32,7 @@ with sync_playwright() as p:
     ev("() => { CREWVIEW.fillAll(); document.querySelector('#tabs [data-tab=cast]').click(); }"); pg.wait_for_timeout(400)
     ev("() => { const b = document.querySelector('#begin'); b.click(); }"); pg.wait_for_timeout(600)
     ev("() => { CREWVIEW.crew.season.cast.forEach(c => { delete c.unplaced; if (c.dials) Object.keys(c.dials).forEach(k => { c.dials[k] = 0; }); }); CREWVIEW.crew.ground = (CREWVIEW.crew.ground || []).filter(g => g.item !== 'flintrock'); CREWVIEW.skipOpening(true); }"); pg.wait_for_timeout(1500)
-    ev("() => { const G = document.querySelector('#game').contentWindow.G, st = (CREWVIEW.crew.stones = CREWVIEW.crew.stones || {}); (G.ISLAND_SET.bounds || []).filter(b => b.kind === 'camp').forEach(b => G.survivorLiveRocks(b.name).forEach(k => { st[k] = 1; })); }")   # no loose stones left: this test is not about ringing a fire pit (2026-12-09)
+    ev("() => { const G = document.querySelector('#game').contentWindow.G, st = (CREWVIEW.crew.stones = CREWVIEW.crew.stones || {}), t = Date.now(); G.ISLAND_SET.boat.filter(q => /CAMP/.test(q.name)).forEach(q => { const c = G.islandBeach(q.name); for (let y = c.y - 75; y <= c.y + 75; y++) for (let x = c.x - 75; x <= c.x + 75; x++) { const g = G.islandGround(x, y); if (g === 'z' || g === 'zg') st[x + ',' + y] = [1, t]; } }); }")   # no loose stones left: this test is not about ringing a fire pit (2026-12-09)
     bs = ev("() => CREWVIEW.bots()"); t0 = [q for q in bs if q["tribe"] == 0]; A, B2, C3 = t0[0]["who"], t0[1]["who"], t0[2]["who"]
     ok("every dial at 0: nothing is worth doing", ev("(n) => CREWVIEW.botScores(n)", A) == [], ev("(n) => CREWVIEW.botScores(n)", A))
     # one dial at a time

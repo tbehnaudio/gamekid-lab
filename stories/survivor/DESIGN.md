@@ -3979,3 +3979,12 @@ What was said on the call reached this chat afterwards; it fills in the flag und
 - **The net is a real item** with its own way of fishing. Tom: "add it as a real item, with its own method of fishing. And that method should be part of our fishing ladder and you should figure out where it needs to fit in the fishing ladder based on our economy." Offered (C): above the spear and the pole, below the raft; a bigger catch in one go, worked by two people.
 - **The fishing ladder, so far:** spear, pole, net, the raft with a pole for the big fish. The sums use one of each as the baseline. NOT BUILT (only the spear exists).
 - **"Build."** Tom, asked how to be sure it is built after he hangs up: "Build." Order (Claude): the stones first (it corrects today's build), then camps per player, then the bench, the drying rack, cooking with water, the shelter; the fishing ladder after those, priced with the test season.
+
+- **BUILT 2026-12-09: fire pit stones are their own thing to find** (the first thing from "Build."). It replaces the stone under each grub rock, built earlier the same day.
+  - **A grub rock gives grubs and nothing else.** Turning one is as it always was.
+  - **Stone patches:** a scuffed, pebbly patch with stones on it while there is one to take. A picks it up: one press.
+  - **8 on the beach, 16 inland, at every camp** (C), within 60 tiles. A beach stone comes back 6 game days after it is taken (C). An inland one is there once.
+  - 24 to start with, as before: a pit takes 8, the stone ring 12. The beach then gives 8 more every 6 days, so a tribe that gets stuck can recover.
+  - They are placed by the same rule as the plants, spread at random in their bands. **Where they ought to lie (rocky shore, outcrops) waits for the next pass over the island's topography**, as Tom said.
+  - Computer players ring their pit from the patches.
+  - **Not in it yet:** the host's map shows the patch but not whether its stone is there.

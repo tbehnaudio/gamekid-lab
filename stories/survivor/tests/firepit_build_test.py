@@ -26,22 +26,29 @@ def close():
         if not ev("() => !!G.dlg || !!G.listUI"): break
         pg.keyboard.press("x" if ev("() => !!G.listUI") else "z"); pg.wait_for_timeout(350)
 B = ev("() => G.SURVIVOR_BUILDS"); check("FIRE PIT is on the BUILD list: 8 stones, and it becomes the fire pit", B.get("pit", {}).get("needs") == {"stone": 8} and B["pit"]["becomes"] == "firepit", B.get("pit"))
-# a live rock with sand below it
-rk = ev("""() => { const r = G.map.world, P = G.player, x0 = r.x0 + P.tx, y0 = r.y0 + P.ty, camp = G.survivorCampOf(x0, y0), live = G.survivorLiveRocks(camp).map(q => q.split(',').map(Number));
-  const q = live.find(q => 'sgp'.includes(G.islandGround(q[0], q[1] + 1))); return q ? { n: live.length, at: q, camp } : { n: live.length }; }""")
-check("the camp's live rocks: 24, each with a loose stone", rk.get("n") == 24 and rk.get("at") and ev("([x, y]) => G.survivorStoneAt(x, y)", rk["at"]), rk)
-ev("([x, y]) => { G.ISLAND.go({ x, y: y + 1 }, 'TEST'); G.player.dir = 'up'; const f = G.S.flags; f.hand = null; f.coconut = 0; f.stone = 0; }", rk["at"]); pg.wait_for_timeout(900)
-for k in range(3): pg.keyboard.press("z"); pg.wait_for_timeout(750)
-pg.wait_for_timeout(1300); s0 = ev("() => G.dlg ? (G.dlg.lines || []).join(' ') : ''"); close()
-for k in range(4):
-    if not ev("() => !!G.dlg || !!G.listUI || !!G.busy"): break
-    pg.keyboard.press("z"); pg.wait_for_timeout(500)
-check("turning the rock over is one press with no list, as before; it shows the stone under it", "turn it over" in s0.lower() and (ev("([x, y]) => G.survivorStoneAt(x, y)", rk["at"])), s0); L.shot(o + "pit_1_rock.png")
-ev("() => { const f = G.S.flags; f.grub = 0; if (f.hand === 'grub') f.hand = null; }")
-for k in range(3): pg.keyboard.press("z"); pg.wait_for_timeout(750)
-pg.wait_for_timeout(900); close()
-check("A again, three heaves: the stone is mine; the rock has none now", F("stone") + (1 if ev("() => G.S.flags.hand === 'stone'") else 0) == 1 and not ev("([x, y]) => G.survivorStoneAt(x, y)", rk["at"]), [F("stone"), ev("() => G.S.flags.hand")])
-pg.keyboard.press("z"); pg.wait_for_timeout(700); s1 = ev("() => G.dlg ? (G.dlg.lines || []).join(' ') : ''"); check("no second stone there", "turned over today" in s1, s1); close()
+# the stone patches: on the beach (they come back) and inland (there once), never under the grub rocks
+SP = ev("() => { const R = window.SURVIVOR_CATALOG.RESOURCES; return { shore: R.shore.camp.n, scree: R.scree.camp.n, gaps: R.shore.gives.stone.gaps, rock: Object.keys(R.rock.gives) }; }")
+cnt = ev("() => { const o = {}; G.ISLAND_SET.boat.filter(q => /CAMP/.test(q.name)).forEach(q => { const n = G.islandCount(q.name); o[q.name] = [n.shore, n.scree]; }); return o; }")
+check("every camp has the catalogue's stone patches: 8 on the beach, 16 inland", len(cnt) >= 5 and all(v == [SP["shore"], SP["scree"]] for v in cnt.values()) and [SP["shore"], SP["scree"]] == [8, 16], cnt)
+check("a grub rock gives grubs and nothing else (Tom: the fire pit stones must not come from under the grub rocks)", SP["rock"] == ["grub"], SP["rock"])
+def patch(kind):
+    return ev("""(kind) => { const r = G.map.world, P = G.player, x0 = r.x0 + P.tx, y0 = r.y0 + P.ty; for (let q = 1; q < 75; q++) for (let dy = -q; dy <= q; dy++) for (let dx = -q; dx <= q; dx++) { const x = x0 + dx, y = y0 + dy;
+      if (G.islandGround(x, y) === kind && 'sgp'.includes(G.islandGround(x, y + 1))) return [x, y]; } return null; }""", kind)
+said = lambda: ev("() => G.dlg ? (G.dlg.lines || []).join(' ') : ''")
+def take(at):
+    ev("([x, y]) => { G.ISLAND.go({ x, y: y + 1 }, 'TEST'); G.player.dir = 'up'; const f = G.S.flags; f.hand = null; f.stone = 0; }", at); pg.wait_for_timeout(900)
+    pg.keyboard.press("z"); pg.wait_for_timeout(700); s = said(); close(); return s
+have = lambda: F("stone") + (1 if ev("() => G.S.flags.hand === 'stone'") else 0)
+left = lambda at: ev("([x, y]) => G.survivorStone(x, y)", at)
+bz = patch("z"); check("a beach patch near the landing has a stone", bz is not None and left(bz) == 1, bz)
+take(bz); L.shot(o + "pit_1_stone.png"); check("A picks it up: one press, the stone is mine, the patch has none", have() == 1 and left(bz) == 0, [have(), left(bz)])
+s = take(bz); check("again: nothing, and it says the tide will bring another", have() == 0 and "tide" in s, s)
+age = lambda h: (ev("(h) => { const v = G.survivorCrew().stones || {}; Object.keys(v).forEach(k => { v[k][1] -= h * 3600000; }); }", h), pg.wait_for_timeout(300))
+age(SP["gaps"][0] * 24 - 2); check("just short of six days: still none", left(bz) == 0, left(bz))
+age(3); check("past six days the beach has another", left(bz) == 1, left(bz))
+iz = patch("zg"); check("an inland patch has a stone", iz is not None and left(iz) == 1, iz)
+take(iz); check("A picks it up", have() == 1 and left(iz) == 0, [have(), left(iz)])
+age(400); s = take(iz); check("an inland stone never comes back, and it says they are gone", left(iz) == 0 and have() == 0 and "gone" in s, [left(iz), s])
 # ring the pit
 spot = ev("""() => { const P = G.player, t = G.map.t, ok = (x, y) => t[y] && 'sgp'.includes(t[y][x]);
   for (let r = 2; r < 10; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const x = P.tx + dx, y = P.ty + dy; if (ok(x, y) && ok(x, y - 1) && ok(x, y + 1) && ok(x - 1, y) && ok(x + 1, y)) { const w = G.ISLAND.where(G.mapId, x, y); return [w.x, w.y]; } } return null; }""")
@@ -81,7 +88,7 @@ with sync_playwright() as p:
         if not ev("(n) => CREWVIEW.botJob(n)", A): ev("(n) => CREWVIEW.botThink(n)", A)
         pg.wait_for_timeout(1000)
         if ev("(n) => { const h = CREWVIEW.whereIs(n).home; return CREWVIEW.crew.things.some(c => c.kind === 'firepit' && Math.abs(c.x - h.x) + Math.abs(c.y - h.y) < 30); }", A): done = k + 1; break
-    st = ev("() => Object.keys(CREWVIEW.crew.stones || {}).length")
+    st = ev("() => Object.values(CREWVIEW.crew.stones || {}).reduce((a, q) => a + q[0], 0)")
     check("they carry the stones and it becomes a fire pit (after %s s); 8 of the camp's stones are gone" % done, done is not None and st == 8, [done, st, ev("() => CREWVIEW.crew.things.filter(c => c.kind === 'site').map(c => [c.makes, c.got])")])
     sc = ev("(n) => CREWVIEW.botScores(n).map(q => q.kind)", A); check("with a pit standing, nobody rings another", "ring" not in sc, sc)
     ev("(n) => { const h = CREWVIEW.whereIs(n).home; CREWVIEW.showTile(h.x, h.y, 2.2); }", A); pg.wait_for_timeout(900); pg.screenshot(path=o + "pit_3_bots.png")

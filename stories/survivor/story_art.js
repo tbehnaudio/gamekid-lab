@@ -187,6 +187,11 @@
     [[2, 6], [6, 3], [11, 5], [8, 6], [4, 4], [12, 7]].forEach(([x, y]) => heart(p, x, y, TL)); [[3, 3], [9, 2], [13, 5], [6, 5]].forEach(([x, y]) => p.px(x, y, MT));
     [[5, 6], [10, 3], [12, 4]].forEach(([x, y]) => { p.rect(x, y, 2, 2, BT); p.px(x, y + 1, RB); }); p.px(1, 6, IN); p.px(14, 6, IN); p.px(4, 2, IN); p.px(11, 2, IN); };
   TP['Y'] = vauOn(sand); TP['Yg'] = vauOn(grass);
+  /* WHERE LOOSE STONES LIE (2026-12-09): a scuffed, pebbly patch, on the sand or in the grass. The stones themselves are drawn over it
+     while there are any to take (G.survivorStonesArt: data.js and the host's map), so a picked-clean patch shows only its pebbles. */
+  const stonyOn = (ground, c) => p => { ground(p); [[3, 11], [6, 13], [10, 12], [12, 10], [8, 9], [5, 9]].forEach(([x, y], i) => p.px(x, y, i % 2 ? c : PW)); p.rect(4, 12, 2, 1, c); p.rect(10, 13, 2, 1, c); };
+  TP['z'] = stonyOn(sand, PE); TP['zg'] = stonyOn(grass, TL);
+  G.survivorStonesArt = p => { p.rect(3, 8, 6, 5, IN); p.rect(4, 7, 4, 7, IN); p.rect(4, 8, 4, 5, PW); p.rect(4, 8, 3, 1, LV); p.px(4, 9, LV); p.rect(9, 10, 5, 4, IN); p.rect(10, 9, 3, 6, IN); p.rect(10, 10, 3, 4, PW); p.rect(10, 10, 2, 1, LV); p.rect(6, 12, 4, 3, IN); p.rect(7, 12, 2, 2, LV); };
   TP['V'] = pandanusOn(sand); TP['Vg'] = pandanusOn(grass);                 // the same plant standing on grass, for the back of a beach and inside a wood
   TP['A'] = p => { grass(p); p.rect(7, 7, 1, 9, WN); p.rect(8, 7, 1, 9, IN); p.px(6, 15, IN);                                                            // tree fern (balabala): a slim dark trunk, pale scales at the crown, long fronds arching out like an umbrella
     const frond = pts => pts.forEach(([x, y], i) => { p.px(x, y, i < 3 ? MT : EM); p.px(x, y + 1, i < 3 ? EM : TL); if (i % 2 && i > 2) p.px(x, y + 2, EM); });   // lit along the top, shaded and lacy underneath

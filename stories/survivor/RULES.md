@@ -172,7 +172,10 @@ See it all on `survivor_balance.html`.
 ## Building
 - Backpack, BUILD. Marker: D-pad moves it, green ok, red no, reach 3 tiles. A sets, B lets go.
 - A site shows a bar per resource. Anyone adds. Full means built.
-- A tribe builds its own fire pit: 8 stones (C). A loose stone lies under each of a camp's 24 live rocks, once. Turn the rock, then A again takes the stone.
+- A tribe builds its own fire pit: 8 stones (C).
+- Stones are their own thing to find, never under the grub rocks (Tom, 2026-12-09). A camp has 8 patches on the beach and 16 inland (C). A picks one up.
+- A beach stone comes back in 6 days (C). An inland stone is there once.
+- The fire's things (stones, sticks) and the eating things (grubs, coconuts) are kept apart.
 - The host can still place a fire pit.
 - Costs today (C, 2026-12-08): trail torch 1 bamboo + 1 frond. Rack 4. Chair 8. Torch stand 18. Table 36. Not built yet, prices in `tools/survivor_season.js`: bench, drying rack, shelter, raft.
 - Points: trail torch 1, rack 1, chair 1. Bench 2, torch stand 2, table 2. Raft 3, shelter 3.
