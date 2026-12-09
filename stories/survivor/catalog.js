@@ -56,6 +56,7 @@
     flint: { word: 'FLINT', cat: 'Gear', host: 'Flint', pile: 'Flint', pileAt: 260, tribeTool: true },
     fishgear: { word: 'FISHING SPEAR', cat: 'Gear', host: 'Fishing spear', pile: 'Fishing spear', pileAt: 290, tribeTool: true },
     pole: { word: 'BAMBOO POLE', cat: 'Gear', host: 'Bamboo pole (made)', pile: 'Bamboo pole', pileAt: 295 },   // the fishing pole a player makes: the slowest way to fish (Tom, 2026-12-09)
+    net: { word: 'TWINE NET', cat: 'Gear', host: 'Twine net (made)', pile: 'Twine net', pileAt: 297 },   // the net a player makes: worked by two (Tom, 2026-12-09)
     canteen: { word: 'CANTEEN', cat: 'Gear', host: 'Canteen', pile: 'Canteen, empty', pileAt: 10, owned: 'CANTEEN' },
     /* Materials */
     wood: { word: 'FIREWOOD', cat: 'Materials', host: 'Firewood', pile: 'Firewood', pileAt: 330 },
@@ -106,7 +107,7 @@
      host: its name in the host's lists (one without is not placed by the host). */
   /* pit (2026-12-09, step 5): the tribe rings its own fire pit, 8 stones (C). becomes: once built it is that fixture, the same fire pit the host can place. No points for standing: its fire is what pays. */
   const BUILDS = {pit: {name: 'FIRE PIT', needs: {stone: 8}, becomes: 'firepit', pts: 0}, ttorch: {name: 'TRAIL TORCH', needs: {bamboo: 1, frond: 1}, lays: 'ttorch', pts: 1}, woodrack: {name: 'FIREWOOD RACK', host: 'Firewood rack', needs: {bamboo: 4}, holds: 16, pts: 1}, table: {name: 'TABLE', host: 'Table', needs: {bamboo: 36}, spots: 12, pts: 2}, torchstand: {name: 'TORCH STAND', host: 'Torch stand', needs: {bamboo: 18}, holds: 6, pts: 2}, chair: {name: 'CHAIR', host: 'Chair', needs: {bamboo: 8}, pts: 1}};
-  const CRAFTS = {mat: {name: 'SLEEPING MAT', needs: {leaf: 3}}, pole: {name: 'BAMBOO POLE', needs: {bamboo: 2, twine: 3}, done: 'MADE'}};   // the pole: (C)
+  const CRAFTS = {mat: {name: 'SLEEPING MAT', needs: {leaf: 3}}, pole: {name: 'BAMBOO POLE', needs: {bamboo: 2, twine: 3}, done: 'MADE'}, net: {name: 'TWINE NET', needs: {twine: 30}, done: 'MADE'}};   // the pole: (C)
 
   /* ---------------------------------------------------------------- FIXTURES --------------------------------------------------------------
      What the host places that is never carried. hides: something can be hidden in it, and this is the word for searching it.
@@ -169,6 +170,7 @@
     pack:   {slots: 9},   // slots in the backpack
     reach:  {place: 3, magnet: 1.5, flint: [50, 60]},   // tiles a build can be placed from you; tiles a thing flies to your hand from; a camp's flint rock lies this far from its beach
     /* ---- getting food */
+    net:     {fish: [2, 4], casts: 2, near: 2, work: 6},   // the made net (C): fish a cast (least, most); casts a day in one camp's water; how near the second person stands; presses of A a cast takes
     pole:    {wait: [240, 720], quick: [30, 90], luck: 0.2, bite: 60},   // the made pole (C): seconds to a bite, most times; seconds when lucky; how often lucky; ticks to press A once it bites
     fishing: {gap: [60, 120], throws: 3, beat: 18, pace: [0.45, 0.75], reach: [9, 6]},   // seconds between fish; throws a trip; ticks the spear takes; how fast a fish swims (dots a tick); how near counts
     /* ---- the world: its clock, its night, the well */
@@ -185,7 +187,7 @@
      body: when they eat, fetch and fish, and how long things take. brain: how they choose a job. dials, styles, values, hours:
      who each one is. Every number here is Claude's (C). */
   const BOTS = {
-    body:  {eatAt: 0, lazy: 8, woodAt: 1, reach: 60, work: 100, carry: 4, light: 420, press: 25, tile: 10, fishHit: 0.4, fishTries: 6, fishAt: 0.34, poleHit: 0.85},
+    body:  {eatAt: 0, lazy: 8, woodAt: 1, reach: 60, work: 100, carry: 4, light: 420, press: 25, tile: 10, fishHit: 0.4, fishTries: 6, fishAt: 0.34, poleHit: 0.85, netAt: 30},
     brain: {go: 1, stick: 0.15, noise: 0.2, haul: 6, near: 9, sight: 10, keep: 2, larder: 6, explore: 8, company: 4, rest: 6, restFor: 10800, chat: 600, far: [20, 34], well: 110, want: ['woodrack', 'torchstand', 'table', 'chair']},   // (the chair: Claude's, last)
     /* what they care about: a dial is 0 (never) to 3 (above all), 1 is ordinary; a style is a set of dials (season.js rolls and uses them) */
     dials: [['food', 'Food'], ['water', 'Water'], ['fire', 'Fire'], ['build', 'Building'], ['explore', 'Exploring'], ['company', 'Company'], ['rest', 'Rest'], ['tribe', 'Tribe-minded']],
@@ -206,7 +208,7 @@
     scheds: [['grinder', 'Grinder'], ['regular', 'Regular'], ['casual', 'Casual']],
     hours: { grinder: [[7, 12], [13, 18], [19, 23.5]], regular: [[7, 8], [12, 13], [18, 21.5]], casual: [[19.5, 20.5]], lunch: [12.25, 12.75] },
     eats:  ['coconut_o', 'grub', 'fish', 'coconut'],              // what they eat, the first they have
-    carry: {wood: 'wood', build: 'bamboo', site: 'bamboo', chair: 'bamboo', torch: 'bamboo', mat: 'mat', pole: 'bamboo', polefish: 'pole', stock: 'coconut', serve: 'coconut', cook: 'grub', eat: 'coconut'}   // what is drawn in their hands on each job (a mat's leaves are in the pack while the machete is in the hands)
+    carry: {wood: 'wood', build: 'bamboo', site: 'bamboo', chair: 'bamboo', torch: 'bamboo', mat: 'mat', pole: 'bamboo', polefish: 'pole', net: 'twine', netfish: 'net', nethelp: 'net', stock: 'coconut', serve: 'coconut', cook: 'grub', eat: 'coconut'}   // what is drawn in their hands on each job (a mat's leaves are in the pack while the machete is in the hands)
   };
 
   /* ---------------------------------------------------------------- WHAT EVERY NUMBER MEANS -----------------------------------------------
@@ -219,6 +221,7 @@
     'fire.hours': 'Fire: hours a full fire burns', 'fire.stick': 'Fire: hours one stick adds', 'fire.pot': 'Fire: places in the pot, at most (one a person at the fire)', 'fire.carry': 'Fire: sticks carried at once', 'fire.near': 'Fire: steps away that still count as at the fire', 'fire.pts': 'Fire: points an hour, by level (out, low, steady, roaring)', 'fire.cook': 'Fire: cooking speed, by level (out, low, steady, roaring)',
     'pack.slots': 'Backpack: slots',
     'reach.place': 'Reach: tiles from you a build can be placed', 'reach.magnet': 'Reach: tiles from which a thing flies to your hand', 'reach.flint': 'Reach: tiles from a camp\'s beach to its flint rock (least, most)',
+    'net.fish': 'Made net: fish a cast (least, most)', 'net.casts': 'Made net: casts a day in one camp\'s water', 'net.near': 'Made net: how near the second person must stand, tiles', 'net.work': 'Made net: presses of A a cast takes',
     'pole.wait': 'Made pole: seconds to a bite (least, most)', 'pole.quick': 'Made pole: seconds to a bite when lucky (least, most)', 'pole.luck': 'Made pole: how often lucky (0 to 1)', 'pole.bite': 'Made pole: ticks to press A when it bites',
     'fishing.gap': 'Fishing: seconds between fish (least, most)', 'fishing.throws': 'Fishing: throws a trip', 'fishing.beat': 'Fishing: ticks a throw takes', 'fishing.pace': 'Fishing: how fast a fish swims, dots a tick (slowest, fastest)', 'fishing.reach': 'Fishing: how near the spear must land, in dots (across, down)',
     'clock.day': 'Island clock: hours of light in a cycle', 'clock.night': 'Island clock: hours of dark in a cycle', 'clock.fade': 'Island clock: minutes a fade between them takes',
@@ -226,7 +229,7 @@
     'well.in': 'Well: tiles in from the camp\'s far edge', 'well.sway': 'Well: how wide its path swings', 'well.from': 'Well: tiles from the beach its path starts',
     'boats.ride': 'Boats: ticks a boat ride lasts', 'boats.walkIn': 'Boats: ticks of the walk in from the landing', 'boats.boardGap': 'Boats: ticks between one person stepping in and the next', 'boats.outGap': 'Boats: ticks between one person stepping out and the next', 'boats.shoreFar': 'Boats: tiles from any shore that count as inland', 'boats.min': 'Boats: the smallest a boat is drawn, in screen dots', 'boats.openSail': 'The opening: ticks the boats sail in', 'boats.openIn': 'The opening: tiles out the boats start', 'boats.film1': 'The opening: ticks of the first film shot', 'boats.film2': 'The opening: ticks of the second film shot',
     'away.graceMs': 'Away: milliseconds gone before a player\'s shared tools go home',
-    'bots.body.eatAt': 'They go for food at this belly step or under (0 is empty)', 'bots.body.lazy': 'They wait up to this many hours before going', 'bots.body.woodAt': 'They fetch wood when the fire is at this level or under', 'bots.body.reach': 'Tiles from camp they look for things', 'bots.body.work': 'Ticks spent at a task', 'bots.body.carry': 'Sticks carried a trip', 'bots.body.light': 'Ticks to light a cold fire by rubbing', 'bots.body.press': 'Ticks to open a coconut with a machete (six times this on a rock)', 'bots.body.tile': 'Ticks counted for a tile of walking, when choosing rock or machete', 'bots.body.fishHit': 'Chance a throw catches a fish', 'bots.body.fishTries': 'Throws before they give up', 'bots.body.poleHit': 'Chance they land a fish that bites their bamboo pole', 'bots.body.fishAt': 'Chance they fish when food is not what they care for most',
+    'bots.body.eatAt': 'They go for food at this belly step or under (0 is empty)', 'bots.body.lazy': 'They wait up to this many hours before going', 'bots.body.woodAt': 'They fetch wood when the fire is at this level or under', 'bots.body.reach': 'Tiles from camp they look for things', 'bots.body.work': 'Ticks spent at a task', 'bots.body.carry': 'Sticks carried a trip', 'bots.body.light': 'Ticks to light a cold fire by rubbing', 'bots.body.press': 'Ticks to open a coconut with a machete (six times this on a rock)', 'bots.body.tile': 'Ticks counted for a tile of walking, when choosing rock or machete', 'bots.body.fishHit': 'Chance a throw catches a fish', 'bots.body.fishTries': 'Throws before they give up', 'bots.body.netAt': 'Twine they gather before they make a net', 'bots.body.poleHit': 'Chance they land a fish that bites their bamboo pole', 'bots.body.fishAt': 'Chance they fish when food is not what they care for most',
     'bots.brain.go': 'A job is worth doing when need times dial reaches this', 'bots.brain.stick': 'Stubborn: how much they lean to the job they did last', 'bots.brain.noise': 'Fickle: how much chance is added', 'bots.brain.haul': 'Bamboo carried to a site a trip, at most', 'bots.brain.near': 'Tiles from home they build within', 'bots.brain.sight': 'Tiles from which they see a flint rock', 'bots.brain.keep': 'Coconuts they keep on them', 'bots.brain.larder': 'A table or crate is stocked up to this many of one food', 'bots.brain.explore': 'Hours until a walk out is wanted again', 'bots.brain.company': 'Hours until company is wanted again', 'bots.brain.rest': 'Hours until a rest is wanted again', 'bots.brain.restFor': 'Ticks a rest lasts (half to one and a half times this)', 'bots.brain.chat': 'Ticks they stand with a tribemate', 'bots.brain.far': 'Tiles a walk out goes (least, most)', 'bots.brain.well': 'Tiles from home a well may be', 'bots.brain.want': 'What they build, in this order'
   };
 

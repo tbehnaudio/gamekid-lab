@@ -4048,3 +4048,15 @@ What was said on the call reached this chat afterwards; it fills in the flag und
 - **No day lock on the made net.** Tom: "the price alone will be fine, I think."
 - **The catch is not locked to anyone.** Tom: "Should we make it that the catch can go to anybody who is either given to or takes it? Because I believe we have the ability to take food. Anyone can. Obviously, if you're the one who caught it, you're the first in line to grab it, but I don't think the food needs to be locked to a person, if that's what you mean."
   - So (C): a cast's fish land on the sand by the two who cast. Whoever picks one up has it. No owner, no split rule.
+
+### 2026-12-09 08:04, typed: "Build". And 08:39: "Issue I notice the flint rock is not spawning in a random place."
+
+- **BUILT 2026-12-09: the twine net a player makes.** Numbers are Claude's (C).
+  - **Made:** BUILD, TWINE NET, 30 twine. A camp's 12 trees hold 24 strips at the start, so a net cannot be made before some twine has grown back.
+  - **Cast:** it takes two. With the net, face the sea, someone standing within 2 tiles, press A 6 times. 2 to 4 fish land on the sand. Whoever picks one up has it.
+  - **The guard against farming:** each camp's water gives 2 casts a day, whoever casts and however many nets there are. So a made net is about 6 fish a day at most.
+  - **Which gear is used at the sea:** the net if it is in his hands; else the spear; else the pole; else the net from the pack.
+  - **Computer players:** one who has a pole goes on gathering twine and makes the net when nobody in the tribe has one. Hungry, it calls an idle tribemate to the shore and they cast; the fish go to the two of them.
+  - Tests: `tests/net_test.py`, `tests/bot_net_test.py`.
+  - **Not in it:** the won net; made gear breaking; the net's own picture of the cast (it uses the work dots for now).
+- **FIXED 2026-12-09: the flint rock lies in a new place each time the rocks are laid** (Begin, or Clear board). It was worked out from the camp's name alone, so it was always the same tile. Still 50 to 60 tiles from the beach, and still the same on every device. Test: `tests/flint_place_test.py`.

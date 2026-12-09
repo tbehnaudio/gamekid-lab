@@ -1706,7 +1706,7 @@
      that camp has had, and the count decides the spot, so every device puts the next one in the same place. The host lays the
      first at Begin (crew.js). When one is spent on a fire, the camp that has none lying gets its next: the fire's own camp first. */
   const FLINT_REACH = CAT.TUNE.reach.flint[1], FLINT_NEAR = CAT.TUNE.reach.flint[0];   // (catalog.js, TUNE.reach)                    // (Tom, 2026-12-07, 21:59 call: "the flint rock ... should be the most punishing thing"; "60 is our max": it lies 50 to 60 from the beach, always the longest trip in camp. It was anywhere up to 50)                                      // (Tom, 2026-12-07, 19:31: "let's up that to 50"; it was 36, the reach of the camp's palms, rocks and bamboo, which stay at 36)
-  G.survivorFlintSpot = (camp, n) => {
+  G.survivorFlintSpot = (camp, n, at) => {
     const b = ((G.ISLAND_SET && G.ISLAND_SET.bounds) || []).find(q => q.kind === 'camp' && q.name === camp); if (!b || !G.islandGround) return null;
     let xs = b.line.map(p => p[0]), ys = b.line.map(p => p[1]), x0 = Math.floor(Math.min.apply(null, xs)), y0 = Math.floor(Math.min.apply(null, ys)), w = Math.ceil(Math.max.apply(null, xs)) - x0 + 1, h = Math.ceil(Math.max.apply(null, ys)) - y0 + 1;
     /* WITHIN REACH (Tom, 2026-12-07, told one lay about 190 tiles from the beach because camps differ so much in size: "Do you want the
@@ -1715,6 +1715,9 @@
     const land = ((G.ISLAND_SET && G.ISLAND_SET.boat) || []).filter(q => /CAMP/.test(q.name)).map(q => G.islandBeach && G.islandBeach(q.name)).find(pt => pt && inPoly(b.line, pt.x + 0.5, pt.y + 0.5));
     { if (land) { x0 = land.x - FLINT_REACH; y0 = land.y - FLINT_REACH; w = h = FLINT_REACH * 2 + 1; } }
     let seed = 0; for (let i = 0; i < camp.length; i++) seed = (seed * 31 + camp.charCodeAt(i)) % 65521;
+    /* A NEW PLACE EACH SEASON (Tom, 2026-12-09: "the flint rock is not spawning in a random place"). The place was worked out from the
+       camp's name and the count alone, so every season's first rock lay on the same tile. The moment the rocks were laid (Begin, or Clear board) is now part of it. */
+    seed = (seed + Math.floor((at || crew.flintSalt || 0) / 1000)) % 65521;   // (the host's page hands its own copy of the start: this page's may be a moment behind)
     for (let i = 0; i < 3000; i++) { const x = x0 + Math.floor(mix(seed, n * 977 + i, 311) * w), y = y0 + Math.floor(mix(seed, n * 977 + i, 733) * h);
       if (land && Math.max(Math.abs(x - land.x), Math.abs(y - land.y)) < FLINT_NEAR) continue;   // never nearer than the band
       if (!inCampOf(b, x, y) || !'sg'.includes(G.islandGround(x, y)) || !'sgp'.includes(G.islandGround(x, y + 1))) continue;
@@ -1842,8 +1845,10 @@
     if (l && l.item === 'mat') return () => say('Your sleeping mat. You wake here.');
     if (l && l.item === 'torch_x') { const g = ground().find(o => same(o, ISLAND.where(m[1], x, y))); return () => say((g && g.name ? g.name + '\'s' : 'A') + ' torch, snuffed. The tribe has spoken.'); }   // a record of who has gone: it cannot be taken
     if (l) return async () => { const scene = collect(x, y, false); if (scene) await scene(); };            // a small thing lying on the ground
+    if (row && seaTile(row[x]) && F().hand === 'net' && !F().boat) return () => netCast(x, y);                 // the net in his hands
     if (row && seaTile(row[x]) && hasTool('fishgear') && !F().boat) return () => (F().hand === 'pole' ? poleFish() : fish());                    // the spear in his hands, the sea in front of him
     if (row && seaTile(row[x]) && hasTool('pole') && !F().boat) return () => poleFish();                    // the pole he made, the sea in front of him
+    if (row && seaTile(row[x]) && hasTool('net') && !F().boat) return () => netCast(x, y);                    // only the net with him
     if (G.boat && row) { const b = G.boat.use(x, y, row[x]); if (b) return b; }                              // the real set: get into the boat from the shore, or out of it onto land (world.js)
     const fn = row && (USE[row[x]] || TRIBAL_USE(row[x]));
     return fn ? () => fn(x, y) : undefined;
@@ -1900,6 +1905,30 @@
     const got = q.got; fishing = null; G.input.clear(); lastSent = ''; G.autosave();
     if (got) G.toast('FISH +1');
   }
+  /* ---------------- THE NET HE MADE (Tom, 2026-12-09) ----------------
+     "I'm fine with a net you build too"; made gear fishes about half as well as won gear; "the price alone will be fine"; the catch is
+     "not locked to a person". 30 twine (BUILD). A net takes two: with it he faces the sea, someone standing by him, and works the cast
+     ({A} a few times). The fish land on the sand round him: whoever picks one up has it. One camp's water gives only so many casts a
+     day, whoever casts and however many nets there are: that, and the price, is what keeps it from being farmed. Numbers are Claude's
+     (catalog.js, TUNE.net). */
+  const NET = CAT.TUNE.net; G.SURVIVOR_NET = NET;
+  const nets = () => crew.nets || (crew.nets = {});
+  const waterOf = (wx, wy) => { let best = 'sea', bd = 1e9; ((G.ISLAND_SET && G.ISLAND_SET.boat) || []).filter(q => /CAMP/.test(q.name)).forEach(q => { const c = G.islandBeach(q.name); if (!c) return; const d = Math.abs(c.x - wx) + Math.abs(c.y - wy); if (d < bd) { bd = d; best = q.name; } }); return best; };   // whose water: the nearest camp's
+  const castsLeft = (wx, wy) => { const q = nets()[waterOf(wx, wy)]; return NET.casts - (q && q[0] === today() ? q[1] : 0); };
+  G.survivorNet = (wx, wy) => ({ water: waterOf(wx, wy), left: castsLeft(wx, wy) });
+  async function netCast(x, y) {
+    const P = G.player, w = ISLAND.where(G.mapId, P.tx, P.ty);
+    const mate = G.npcs.some(n => n.cast && !n.hidden && n.map === G.mapId && Math.max(Math.abs(n.tx - P.tx), Math.abs(n.ty - P.ty)) <= NET.near);
+    if (!mate) return say('A net takes two. Someone has to stand by you.');
+    if (castsLeft(w.x, w.y) < 1) return say('This water has been netted enough for today.');
+    await work(x, y, NET.work, 'CAST', async () => {
+      if (castsLeft(w.x, w.y) < 1) return;
+      const k = waterOf(w.x, w.y), q = nets()[k], n = NET.fish[0] + Math.floor(Math.random() * (NET.fish[1] - NET.fish[0] + 1));
+      nets()[k] = [today(), (q && q[0] === today() ? q[1] : 0) + 1]; crewSave(); G.unlock('net'); G.audio.sfx('win');
+      for (let i = 0; i < n; i++) await drop('fish', P.tx, P.ty);
+    });
+  }
+
   /* ---------------- THE POLE HE MADE (Tom, 2026-12-09) ----------------
      "Gear built from resources should be noticeably worse"; "The pole should be sometimes slower with the chance of being faster";
      "A built pole would be the slowest of them all". Bamboo and twine (BUILD). Facing the sea with it he presses {A}: the same water.
@@ -1989,6 +2018,7 @@
     { id: 'idol', title: 'The idol', text: 'A hidden immunity idol. In the real game production hides it on the map and chooses the rule for finding it, and the rule can be different every time.' },
     { id: 'island', title: 'The set', text: 'The real islands of the show, drawn from maps and pictures of them. Tavua, Monuriki, Monu and Mana. Walk anywhere. Face the sea and press {A} to take a boat. SET MAP in the menu shows where you are.' },
     { id: 'mat', title: 'The sleeping mat', text: 'Woven from 3 screw pine leaves (BUILD). Yours, laid where you chose. You wake on it when you come back. At night, leave the game lying on it and you sleep. In the real game it is where your character appears when you join, and the crew can see every mat.' },
+    { id: 'net', title: 'The twine net', text: 'Made from 30 twine (BUILD). A net takes two. Hold it, face the sea with someone standing by you, and press {A} until it is cast. The fish land on the sand. Whoever picks one up has it. Each camp\'s water gives two casts a day.' },
     { id: 'pole', title: 'The bamboo pole', text: 'Made from 2 bamboo and 3 twine (BUILD). Face the sea and press {A}. Drop the float and wait. The wait is long most times, short now and then. When the float goes under, press {A} at once. One fish a trip. Gear you win fishes better.' },
     { id: 'fish', title: 'Spearfishing', text: 'With the spear in your hands, face the sea and press {A}. A fish comes by now and then as a shadow. Throw where it is going, not where it is. Three throws. A hit and you go back with it.' },
     { id: 'fire', title: 'Fire and cooking', text: 'A fire burns the wood you give it and then goes out. Sticks lie under big trees. Only flint lights it: the tribe flint, or the flint rock lying somewhere in your camp. Put the pot on, put food in, and come back when it is done.' },
