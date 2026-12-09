@@ -4024,3 +4024,12 @@ What was said on the call reached this chat afterwards; it fills in the flag und
   - Tests: `tests/pole_test.py`, `tests/bot_pole_test.py`.
   - **Not in it:** the won pole (the reward; it should swing round the spear's rate) and bigger fish. The season model (`tools/survivor_season.js`) does not count pole fish yet.
   - **A CONFLICT to settle (C):** RULES had "rod: luck, about 22 an hour" against the spear's 16. Tom on 2026-12-09: "I see a pole and a spear to be fairly equal". The 22 is now out of date; the won pole will be built to about 16 on average unless he says otherwise.
+
+### 2026-12-09 07:56, typed, with two drawings: two ladders of fishing gear. LOGGED, QUESTIONS OUT, NOT BUILT
+
+- Tom: "The old rule for the pole was before our tuning. It needs to be tuned so ignore that." So the "rod about 22 an hour" line is dead.
+- Tom: "I'm fine with a net you build too but I feel like all the fishing gear you make should be worse than all the fishing gear that is a reward. So like two ladders? See those two pictures with the pink and blue lines? Those are like the two different ways to deal with the built gear and the gifted gear. give me more questions before building, and then I'll be ready to build."
+- The drawings (pink = made, blue = won, a longer bar fishes better; Claude's reading):
+  - Drawing 1: the bars alternate pink, blue, pink, blue, each pair longer than the last. Each made thing sits just under its won twin, and a higher made thing beats a lower won thing.
+  - Drawing 2: four pink bars growing, then four blue bars growing, each blue a bit longer than the pink of the same step. Two ladders side by side.
+- A catch (C): in both drawings the best made gear beats the worst won gear. His words say all made gear is worse than all won gear. These differ: asked.
