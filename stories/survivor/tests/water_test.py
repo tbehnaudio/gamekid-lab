@@ -78,6 +78,6 @@ with sync_playwright() as p:
     ev("(q) => { const v = CREWVIEW.view, w = CREWVIEW.wpx('world', q.x, q.y), r = document.querySelector('#map').getBoundingClientRect(); v.s = 2.2; v.x = r.width / 2 - w[0] * 2.2; v.y = r.height * 0.4 - w[1] * 2.2; }", W[0]); pg.wait_for_timeout(700); pg.screenshot(path=o + "water_4_camp.png")
     r = ev("() => { const r = document.querySelector('#map').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }")
     pg.touchscreen.tap(r[0] + r[2] / 2 + 17, r[1] + r[3] * 0.4 + 17); pg.wait_for_timeout(700)
-    check("the host can tap it: a card with Move and Remove", ev("() => !document.querySelector('#card').hidden && /Well/.test(document.querySelector('#card h3').textContent) && !!document.querySelector('#builtremove')"))
+    check("the host can tap it: Move and Remove, in the Items card's third column", ev("() => document.querySelector('#card').hidden && /Well/.test(document.querySelector('#tab-place .cardin h3').textContent) && !!document.querySelector('#tab-place .cardin #builtremove')"))
     check("no page errors (host)", not errs, errs)
 print("FAILS:", fails)

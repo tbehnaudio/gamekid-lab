@@ -1629,7 +1629,7 @@
       else if (g.phase === 'boat' && q.route) { const f = Math.min(1, g.t / RIDE); q.dir = heading(q.route, f, q.dir); drawLongboat(along(q.route, f), q.list.map(o => o.p), q.list.length, q.col, q.dir || 'right', true); }
     }); });
     docks.forEach(d => drawLongboat(d.at, d.list.filter(p => p.away && p.outAt), d.seats, d.col, d.dir, false));
-    if (opening) opening.boats.forEach(b => { if (b.at) drawLongboat(b.at, b.list.filter(p => p.away), b.list.length, b.col, b.dir, opening.phase === 'sail'); });
+    if (opening && opening.phase !== 'film1') opening.boats.forEach(b => { if (b.at) drawLongboat(b.at, b.list.filter(p => p.away), b.list.length, b.col, b.dir, opening.phase === 'sail'); });
     Object.keys(moored).forEach(k => { const m = moored[k], n = people.filter(p => p.cast && p.cast.tribe === +k).length; drawLongboat([m.x, m.y], [], Math.max(1, n), m.col, m.dir, false); });
   }
   const poseOf = p => { const l = lookOf(p); return { hand: l.hand, side: l.side, swing: l.swing, swingDir: l.swingDir, boat: l.boat, crouch: !!p.crouch, pack: !p.real || p.pack !== false, kick: (p.look || {}).kick || 0, hit: (p.look || {}).hit || 0 }; };   // the record another screen draws them from
@@ -2386,7 +2386,7 @@
     if (armed) {
       if (mode === 'island' && view.s * T < 6) { flyTo((sx - view.x) / view.s, (sy - view.y) / view.s, 2); return say('Closer now. Tap the exact spot.'); }   // too far out to aim: the first tap brings him in on that place
       const no = canPlace(r); if (no) return say(no);
-      if (armed.move) { const c = thing(armed.move); if (c) { c.map = r.map; c.x = r.x; c.y = r.y; sel = { thing: c.id }; say('Moved.'); } }
+      if (armed.move) { const c = thing(armed.move); if (c) { c.map = r.map; c.x = r.x; c.y = r.y; say('Moved.'); pickThing(c.id); } }
       else if (armed.kind === 'ground') {                        // straight onto the square he tapped; stays armed, so a row of torches is tap, tap, tap
         const h = holdOf(pick); if (!h) { disarm(); return say('Pick an item first.'); }
         if ((crew.ground || []).some(g => g.map === r.map && g.x === r.x && g.y === r.y)) return say('Something is already there.');
@@ -2412,13 +2412,13 @@
       for (let dy = -reach; dy <= reach; dy++) for (let dx = -reach; dx <= reach; dx++) near.push([r.x + dx, r.y + dy, dx * dx + dy * dy]);
       near.sort((a, b) => a[2] - b[2]);
       for (const [x, y] of near) {
-        const c = thingAt(r.map, x, y); if (c) { sel = { thing: c.id }; renderCard(); renderPanel(); return; }
+        const c = thingAt(r.map, x, y); if (c) { pickThing(c.id); return; }
         const g = groundList().find(q => q.x === x && q.y === y); if (g) { sel = { ground: [x, y, g.item, g.by || 'Someone'] }; renderCard(); return; }
         const m = matsList().find(q => q.x === x && q.y === y); if (m) { sel = { who: m.who, mat: true }; renderCard(); return; }
         const pk = packsList().find(q => q.x === x && q.y === y); if (pk) { sel = { who: pk.who, pack: true }; renderCard(); return; }
       }
       const c = thingAt(r.map, r.x, r.y);
-      if (c) { sel = { thing: c.id }; renderCard(); renderPanel(); return; }
+      if (c) { pickThing(c.id); return; }
       if (tileOf(r.map, r.x, r.y) === 'b' && (r.map !== 'world' || view.s * T >= 6)) { sel = { spot: [r.map, r.x, r.y] }; renderCard(); return; }
     }
     /* NO CARD FOR A BARE SPOT (Tom, 2026-12-03: "When you are just on the map and you touch the map a little box comes up about
@@ -3112,10 +3112,10 @@
       const groups = CATS.map(([cat, list]) => [cat, list, 'item']).concat([['Hiding places', KINDS, 'spot'], ['Camp', CAMP, 'camp'], ['Containers', BOXK, 'box'], ['Water', WELLS, 'well'], ['Placed', placed, 'placed']]);
       if (!groups.some(g => g[0] === itemCat)) itemCat = groups[0][0];
       const G3 = groups.find(g => g[0] === itemCat), cols = make('div', 'thirds items3'), c1 = make('div', 'c3'), c2 = make('div', 'c3'), c3 = make('div', 'c3 wide c3det');
-      c1.appendChild(make('div', 'ch', 'Kind')); groups.forEach(([cat, list]) => { const b = make('button', 'c3b' + (cat === itemCat ? ' on' : ''), esc(cat.replace('Food, ready to eat', 'Ready to eat')) + ' <small>' + list.length + '</small>'); b.type = 'button'; b.setAttribute('data-icat', cat); b.addEventListener('click', () => { itemCat = cat; itemSel = null; renderPanel(); }); c1.appendChild(b); });
+      c1.appendChild(make('div', 'ch', 'Kind')); groups.forEach(([cat, list]) => { const b = make('button', 'c3b' + (cat === itemCat ? ' on' : ''), esc(cat.replace('Food, ready to eat', 'Ready to eat')) + ' <small>' + list.length + '</small>'); b.type = 'button'; b.setAttribute('data-icat', cat); b.addEventListener('click', () => { itemCat = cat; itemSel = null; if (sel && sel.thing) sel = null; renderPanel(); }); c1.appendChild(b); });
       const picOf = (id, k, c) => k === 'placed' ? thumb(c.kind, c.holds && c.holds.type, tileOf(c.map, c.x, c.y) === 's' ? 's' : 'g') : k === 'spot' ? thumb(id, null, id === 'mound' || id === 'log' ? 's' : 'g') : k === 'camp' ? thumb(id + '_lit2', null, 's') : k === 'box' || k === 'well' ? thumb(id, null, 's') : icon(id);
       c2.appendChild(make('div', 'ch', 'Item')); G3[1].forEach(([id, name, thing]) => { const b = make('button', 'c3b' + (itemSel === id ? ' on' : '')); b.type = 'button'; b.setAttribute('data-item', id); b.appendChild(picOf(id, G3[2], thing)); b.appendChild(make('span', '', esc(name)));
-        b.addEventListener('click', () => { if (giveTo && G3[2] !== 'placed') { itemSel = id; return give(giveTo, id, name); } giveFor = false; itemSel = id; if (G3[2] === 'placed') { sel = { thing: id }; showSpot(thing.map, thing.x, thing.y); renderCard(); renderPanel(); return; } if (G3[2] === 'item') { setHold(pick, id); } else { pick.kind = id; setHold(pick, ''); } renderPanel(); }); c2.appendChild(b); });
+        b.addEventListener('click', () => { if (giveTo && G3[2] !== 'placed') { itemSel = id; return give(giveTo, id, name); } giveFor = false; itemSel = id; if (G3[2] === 'placed') { sel = { thing: id }; showSpot(thing.map, thing.x, thing.y); renderPanel(); return; } if (G3[2] === 'item') { setHold(pick, id); } else { pick.kind = id; setHold(pick, ''); } renderPanel(); }); c2.appendChild(b); });
       c3.appendChild(make('div', 'ch', 'Details'));
       const it = itemSel && G3[1].find(q => q[0] === itemSel);
       if (!it) c3.appendChild(make('p', 'hint', giveTo ? '' : G3[2] === 'placed' ? (placed.length ? 'Tap one: the map goes to it and its card opens.' : 'Nothing placed yet.') : 'Tap an item to see it here and put it on the map. Players find a hidden thing by shaking it the number of times you set.'));
@@ -3137,7 +3137,9 @@
           const ic = insideControls(pick, full => { if (armed && armed.kind) arm(armed); if (full) renderPanel(); }); ic.classList.add('inside'); c3.appendChild(ic);
           go(armed && armed.kind ? 'Now tap the map' : 'Put it on the map ›', pickUp);
         } else if (G3[2] === 'spot') { c3.appendChild(make('p', 'hint', 'Out on the map, empty.')); go(armed && armed.kind ? 'Now tap the map' : 'Put it out empty ›', pickUp); }
-        else if (G3[2] === 'placed') { const c = it[2]; c3.appendChild(make('p', 'hint', esc((c.holds ? (c.kind === 'rack' ? 'On its rack' : 'In a ' + kindName(c.kind)) + ' \u00b7 ' + c.need + (c.need === 1 ? ' shake' : ' shakes') : 'Empty') + ' \u00b7 ' + nameOf(c.map)))); c3.appendChild(make('span', 'tag' + (c.found ? ' found' : c.holds ? ' wait' : ''), c.found ? 'Found by ' + esc(c.found) : c.holds ? 'Hidden' : 'Empty')); go('Show on the map \u203a', () => { sel = { thing: c.id }; showSpot(c.map, c.x, c.y); renderCard(); }); }
+        else if (G3[2] === 'placed') { const c = it[2], host = make('div', 'cardin'); c3.innerHTML = ''; c3.appendChild(make('div', 'ch', 'Details')); c3.appendChild(host);   // its whole card, here in the column (one card, three columns)
+          const was = sel; sel = { thing: c.id }; cardHost = host; try { renderCard(); } finally { cardHost = null; } if (!thing(c.id)) sel = was && was.thing === c.id ? null : was;
+          go('Show on the map \u203a', () => { showSpot(c.map, c.x, c.y); }); }
         else if (G3[2] === 'well') go(armed && armed.kind ? 'Now tap the map' : 'Put it on the map ›', pickUp);
         else if (G3[2] === 'box') { const d = (G.SURVIVOR_BOXES || {})[it[0]]; if (d) c3.appendChild(make('p', 'hint', d.cap[0] + (d.cap[0] === 1 ? ' slot' : ' slots') + (d.cap[1] > 1 ? ' of ' + d.cap[1] : '') + (d.one ? ', one kind' : '') + (d.food ? ', food only' : ''))); go(armed && armed.kind ? 'Now tap the map' : 'Put it on the map ›', pickUp); }
         else { c3.appendChild(make('p', 'hint', 'Cold until it has firewood and a light.')); go(armed && armed.kind ? 'Now tap the map' : 'Put it on the map ›', pickUp); }
@@ -3156,7 +3158,7 @@
         const txt = make('div', 'grow', '<div class="t">' + esc(c.holds ? holdName(c.holds) + (c.kind === 'rack' ? ' on its rack' : ' in a ' + kindName(c.kind)) : cap(kindName(c.kind)) + ', empty') + '</div><div class="s">' + esc((c.holds && c.holds.name ? typeName(c.holds) + ' · ' : '') + nameOf(c.map) + (c.holds ? ' · ' + c.need + (c.need === 1 ? ' shake' : ' shakes') : '')) + '</div>');
         b.appendChild(txt);
         b.appendChild(make('span', 'tag' + (c.found ? ' found' : c.holds ? ' wait' : ''), c.found ? 'Found by ' + esc(c.found) : c.holds ? 'Hidden' : 'Empty'));
-        b.addEventListener('click', () => { sel = { thing: c.id }; showSpot(c.map, c.x, c.y); renderCard(); renderPanel(); });
+        b.addEventListener('click', () => { showSpot(c.map, c.x, c.y); pickThing(c.id); });
         list.appendChild(b);
       });
       el.appendChild(list);
@@ -3311,8 +3313,13 @@
       openingCam(o);                                             // the camera keeps up with this very frame's boats (no one-frame lag)
       if (k >= 1) { o.phase = 'out'; o.t = 0; }
     } else if (o.phase === 'out') {                                 // one by one onto the sand
-      let left = 0; o.boats.forEach(b => b.list.forEach((p, k) => { if (o.t >= 8 + k * OUT_GAP) { if (p.away) { p.away = false; p.x = p.land.x; p.y = p.land.y; p.dir = lookAt(p, o.centre); p.trail = []; snap(p); } } else left++; }));
-      if (!left && o.t > 8 + 6 * OUT_GAP + 14) { o.phase = 'walk'; o.t = 0; o.cast.forEach(p => { p.then = () => { p.dir = lookAt(p, o.centre); }; if (!routeTo(p, p.mark, 60)) { p.x = p.mark.x; p.y = p.mark.y; snap(p); p.dir = lookAt(p, o.centre); } }); }
+      /* THEY WALK FROM THE BOAT (Tom, 2026-12-09: "They just all kind of pop onto the beach ... a little bit more of a walking animation from
+         the boat to the beach that was a little more steady where everyone kind of walks to their position from the boats"). Each steps out
+         at the bow, walks straight up onto the sand, and goes on to their place in the ring without stopping. */
+      const lineTo = (p, to) => { const r = []; let x = p.x, y = p.y; while ((x !== to.x || y !== to.y) && r.length < 40) { const dx = to.x - x, dy = to.y - y; let d; if (Math.abs(dx) >= Math.abs(dy)) { x += Math.sign(dx); d = dx > 0 ? 'right' : 'left'; } else { y += Math.sign(dy); d = dy > 0 ? 'down' : 'up'; } r.push([x, y, d]); } return r; };
+      const toMark = p => { p.then = () => { p.dir = lookAt(p, o.centre); }; if (!routeTo(p, p.mark, 60)) { p.x = p.mark.x; p.y = p.mark.y; snap(p); p.dir = lookAt(p, o.centre); } };
+      let left = 0; o.boats.forEach(b => b.list.forEach((p, k) => { if (o.t >= 8 + k * OUT_GAP) { if (p.away) { p.away = false; p.x = Math.round(b.dock.x); p.y = Math.round(b.dock.y); p.trail = []; snap(p); p.route = lineTo(p, p.land); p.then = () => toMark(p); if (!p.route.length) toMark(p); } } else left++; }));
+      if (!left && o.t > 8 + 6 * OUT_GAP + 14) { o.phase = 'walk'; o.t = 0; }
     } else if (o.phase === 'walk') {                                // up the beach into a ring
       if ((o.t > 20 && o.cast.every(p => !p.route)) || o.t > 300) {
         o.cast.forEach(p => { if (p.route) { p.route = null; p.x = p.mark.x; p.y = p.mark.y; snap(p); } p.dir = lookAt(p, o.centre); });
@@ -3975,11 +3982,19 @@
     box.appendChild(make('p', 'hint', 'Belly: ' + (NAME[lvl] || lvl) + ' \u00b7 earning ' + lvl + ' an hour \u00b7 food score ' + (p.fed || 0).toFixed(1)));
     return box;
   }
+  /* ONE CARD, THREE COLUMNS (Tom, 2026-12-09, of the crate's card sliding up over the Items card: "I do not like the system where the card
+     pops up like that. I want everything in my user interface to follow that one card comes up and it has the three columns in it ... like
+     three tiny little screens"). A thing that stands on the map (a crate, a fire pit, a well, something built, a hiding place) no longer
+     gets a card of its own: tapping it opens Items at Placed with that thing chosen, and its controls are the Details column. cardHost is
+     that column while it is being filled. */
+  let cardHost = null;
+  function pickThing(id) { sel = { thing: id }; if (admin) openMenu(false); tab = 'place'; itemCat = 'Placed'; itemSel = id; giveTo = null; giveFor = false; if (document.body.classList.contains('shut') || sheet === 0) setSheet(1); $('#card').hidden = true; renderPanel(); }
   function renderCard() {
-    const card = $('#card');
+    if (!cardHost && G && sel && sel.thing && thing(sel.thing)) { $('#card').hidden = true; return; }
+    const card = cardHost || $('#card');
     if (!G || !sel) { card.hidden = true; return; }
     card.innerHTML = ''; card.hidden = false;
-    const x = make('button', 'x', '&times;'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.addEventListener('click', () => { sel = null; renderCard(); renderPanel(); }); card.appendChild(x);
+    if (!cardHost) { const x = make('button', 'x', '&times;'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.addEventListener('click', () => { sel = null; renderCard(); renderPanel(); }); card.appendChild(x); }
     if (sel.who && person(sel.who) && person(sel.who).cast && !sel.mat && !sel.pack) { const p = person(sel.who); sel = null; card.hidden = true; return openCardIn(p); }   // ONE PLAYER CARD (Tom, 2026-12-03: "I don't want a redundant card"): it is the one in their tribe's column
     if (sel.ground) {                                            // a thing a player left lying
       const [gx, gy, item, who] = sel.ground;
