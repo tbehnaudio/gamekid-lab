@@ -4280,3 +4280,9 @@ What was said on the call reached this chat afterwards; it fills in the flag und
 - So the pressure line comes off the economy's chart: the social game is not ours to meter.
 - Claude's answer (C): effort and scarcity are the two main ones. Three more that the game controls: upkeep (what you have runs down and must be tended: the fire, the roof, storm heaps), risk (how much luck and how dear a mistake: the pole's gamble, a stripped plant, a storm), and coordination (what takes two or more: the bench, the net, the shelter). Each is a set of dials in the catalogue.
 - Tom, 16:47, of the answer given on the call: "That works for me. I like that." (Logged here as: the economy's hardness meters are effort and scarcity first, with upkeep, risk and coordination as the others the game controls; the social game is left off the chart. Ideation still; the chart is redrawn that way.)
+
+### 2026-12-09, 16:51 to 16:54, by voice: the shape is a way of describing; and "go". LOGGED
+
+- Tom: "the shape of it is secondary to me. I just want you to sort of use what the shape looks like as a way to describe ... how the game is being played and the feeling and the way that kind of the economy is working. ... I think that just this discovery alone probably gets you in a really good starting point, doesn't it?" So the chart is a way to talk about the economy, not a target to hit. The meters (effort, scarcity, upkeep, risk, working together) are the starting point.
+- Tom: "only if it truly makes sense and it will work either way so are you ready to get building or are there more questions you have for me", then "Okay, go."
+- Taken as (C): carry on in the order already agreed. The clean-up to its end, then the queue logged on 2026-12-09 (the perfect tribe, the scoreboard, food that rewards care with the two phase dials, the drying rack and the rest). No new order was given.
