@@ -39,8 +39,8 @@ Tom agreed to start at 100, 85, 60 on 2026-12-09. To be measured, not assumed.
 8. **No fear of missing out.** The game does not punish being away.
 9. **Faucets and sinks.** What brings resources in (palms, shoals, regrowth) and what uses them up (eating, the fire, building, repairs). Sinks must keep going after the building is done, or resources pile up and stop mattering.
 10. **A budget from the top down.** Decide what a season should give each player for each game day, then make tribe size and season length scale it (per head; the slinky).
-11. **A progression curve, drawn first.** Three kinds of hard, all present all season, one leading in each phase: effort, scarcity, pressure. (Ideation, not decided.)
-12. **A perfect-play baseline.** One tribe that plays perfectly shows the ceiling. Every price is sized against it.
+11. **Two meters, and the X they make.** Effort (the work it takes; upkeep is effort that repeats, working together is effort that needs two) and scarcity (not enough to go round). Effort falls as the camp is built, scarcity rises to the merge, and they cross. Risk is how forgiving the dials are. The social game is left off: it will happen, and it is not ours to meter. The shape is a way of describing how the game feels, not a target. (Tom, 2026-12-09.)
+12. **A perfect-play baseline, from a fast simulator.** The rules run as numbers only, a season in seconds, reading the same catalogue. It shows the ceiling, and every price is sized against it. The slow test season in the real game checks it now and then.
 13. **Watch for a dominant strategy.** If one way of playing always wins, players stop choosing.
 14. **Feedback loops, on purpose.** Careful play is rewarded (a mild snowball), gently for food. There is no catch-up rule: falling behind at camp is part of the game, and it never knocks anyone out. (Tom)
 15. **Simulate, then tune.** The test season checks whether what happens matches what was meant. Every number is a dial.
