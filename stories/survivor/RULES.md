@@ -73,6 +73,7 @@ See it all on `survivor_balance.html`.
 - The game must not solve the island for the player. Finding takes effort and time, never just walking into it.
 - All transitions smooth, never a snap.
 - Three drawers (Tom, 2026-12-09). Numbers: `catalog.js`. Rules: `data.js`, `crew.js`. Pictures and animation: `story_art.js`, swappable without touching a rule. Drawing still inside a rules file moves out when next touched.
+- Testing (Tom, 2026-12-09): while working, run the tests for the part touched (`TAG=... bash runfast.sh`). The full run once at the end of a batch, and before each restructure part is merged. Repair what it finds then.
 
 ## The world
 - The game is SURVIVE. Slogan: GATHER . BUILD . ENDURE.
