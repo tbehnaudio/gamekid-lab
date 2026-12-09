@@ -16,7 +16,7 @@ for i in range(60):
 pg.wait_for_timeout(2600)
 F = lambda k: ev("(k) => G.S.flags[k] || 0", k); on = lambda: ev("() => !!G.survivorFishing()")
 SH = ev("() => G.SURVIVOR_SHOAL"); FI = ev("() => G.SURVIVOR_FISH")
-check("the dials: 3 shoals a camp, 6 fish in one, back after a quarter of a day, the wait halved on one and tripled in open water", SH == {"n": 3, "fish": 6, "back": 0.25, "band": 40, "reach": 2, "fast": 0.5, "open": 3}, SH)
+check("the dials: 3 shoals a camp, 6 fish in one, back after a quarter of a day, the wait halved on one and tripled in open water", SH == {"n": 3, "fish": 6, "back": 0.25, "stay": 2, "band": 40, "reach": 2, "fast": 0.5, "open": 3}, SH)
 A = ev("""() => { const out = {}, sea = t => typeof t === 'string' && ['w', 'v', 'vs', 'vw', 've', 'L', 'W', 'K', 'R'].includes(t.split('~')[0]), land = (x, y) => { const t = G.islandGround(x, y); return typeof t === 'string' && 'sgp'.includes(t); };
   G.ISLAND_SET.boat.filter(q => /CAMP/.test(q.name)).forEach(q => { const b = G.islandBeach(q.name); out[q.name] = G.survivorShoals(q.name).map(s => ({ left: s.left, far: Math.max(Math.abs(s.x - b.x), Math.abs(s.y - b.y)), sea: sea(G.islandGround(s.x, s.y)), shore: land(s.x + 1, s.y) || land(s.x - 1, s.y) || land(s.x, s.y + 1) || land(s.x, s.y - 1) })); }); return out; }""")
 check("every camp has 3 shoals, full, in the sea beside the shore, within 40 tiles of its beach", len(A) >= 5 and all(len(v) == 3 and all(s["left"] == 6 and s["sea"] and s["shore"] and s["far"] <= 40 for s in v) for v in A.values()), {k: [(s["left"], s["far"]) for s in v] for k, v in A.items()})
@@ -24,6 +24,7 @@ spots = ev("""() => { const r = G.map.world, P = G.player, camp = G.survivorWate
   let on = null; for (const s of G.survivorShoals(camp)) { for (const d of D) { const x = s.x + d[0], y = s.y + d[1]; if (land(x, y)) { on = [x, y, d[2], s.i, camp]; break; } } if (on) break; }
   const b = G.islandBeach(camp); let off = null; for (let q = 0; q < 60 && !off; q++) for (let dy = -q; dy <= q && !off; dy++) for (let dx = -q; dx <= q && !off; dx++) { const x = b.x + dx, y = b.y + dy; if (!land(x, y)) continue; for (const d of D) { const sx = x - d[0], sy = y - d[1], t = G.islandGround(sx, sy); if (typeof t === 'string' && ['w', 'v', 'vs', 'vw', 've', 'L', 'W'].includes(t.split('~')[0]) && !G.survivorShoalAt(sx, sy)) { off = [x, y, d[2]]; break; } } }
   return { on, off }; }""")
+spots["shoal"] = ev("([x, y, d, i, camp]) => { const s = G.survivorShoals(camp).find(q => q.i === i); return [s.x, s.y]; }", spots["on"])
 print("   spots:", spots)
 def stand(q): ev("([x, y, d]) => { G.ISLAND.go({ x, y }, 'TEST'); G.player.dir = d; G.S.flags.boat = false; }", q); pg.wait_for_timeout(900)
 left = lambda: ev("([x, y, d, i, camp]) => G.survivorShoals(camp).find(s => s.i === i).left", spots["on"])
@@ -54,10 +55,14 @@ check("the pole's float in the ripples: the bite is half the usual wait away", P
 pg.keyboard.press("z"); pg.wait_for_timeout(400); ev("() => { G.S.flags.biteNext = Date.now() + 200; }"); pg.wait_for_timeout(500); pg.keyboard.press("z"); pg.wait_for_timeout(2400)
 check("a fish landed there with the pole: 4 left in the shoal", left() == SH["fish"] - 2, left())
 # fished dry, and back somewhere else
-ev("([x, y, d, i, camp]) => { const c = G.survivorCrew(); c.shoals[camp + ':' + i] = [0, 6, Date.now()]; }", spots["on"])
+ev("([x, y, d, i, camp]) => { const c = G.survivorCrew(); c.shoals[camp + ':' + i] = [0, 6, Date.now(), G.survivorShoals(camp) && Math.floor(Math.max(0, Date.now() - (c.flintSalt || 0)) / (G.SURVIVOR_SHOAL.stay * G.SURVIVOR_DAY_MS))]; }", spots["on"])
 check("fished dry: no shoal there, and the water is open water", left() == 0 and not ev("([x, y]) => !!G.survivorShoalAt(x, y - 1) || !!G.survivorShoalAt(x, y + 1) || !!G.survivorShoalAt(x - 1, y) || !!G.survivorShoalAt(x + 1, y)", spots["on"][:2]) or left() == 0, left())
-was = ev("([x, y, d, i, camp]) => G.survivorShoalSpot(camp, i, 0)", spots["on"])
+was = {"x": ev("([x, y, d, i, camp]) => G.survivorShoals(camp, Date.now() - 1e12).length", spots["on"]) and spots["shoal"][0], "y": spots["shoal"][1]}
 ev("([x, y, d, i, camp]) => { const c = G.survivorCrew(); c.shoals[camp + ':' + i][2] -= 0.26 * G.SURVIVOR_DAY_MS; }", spots["on"])
 now = ev("([x, y, d, i, camp]) => G.survivorShoals(camp).find(s => s.i === i)", spots["on"])
 check("a quarter of a day later it is back, full, somewhere else along the shore", now["left"] == SH["fish"] and [now["x"], now["y"]] != [was["x"], was["y"]], [was, now])
+all0 = ev("([x, y, d, i, camp]) => G.survivorShoals(camp).map(s => [s.x, s.y, s.left])", spots["on"])
+ev("() => { const c = G.survivorCrew(); c.flintSalt = (c.flintSalt || 0) - 2.01 * G.SURVIVOR_DAY_MS; Object.keys(c.shoals).forEach(k => { c.shoals[k][2] = c.shoals[k][2] && c.shoals[k][2] - 2.01 * G.SURVIVOR_DAY_MS; }); }")
+all1 = ev("([x, y, d, i, camp]) => G.survivorShoals(camp).map(s => [s.x, s.y, s.left])", spots["on"])
+check("two days on, every shoal has moved on and is full again, fished or not", all(q[2] == SH["fish"] for q in all1) and sum(1 for a, b in zip(all0, all1) if a[:2] != b[:2]) >= 2, [all0, all1])
 check("no page errors", not errs, errs); print("FAILS:", fails)

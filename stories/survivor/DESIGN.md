@@ -4165,3 +4165,4 @@ What was said on the call reached this chat afterwards; it fills in the flag und
   - To look into: one tribe stopped fishing its shoals on day 13; one let its fire die on day 17.
 
 - **THE THREE-DRAWER PASS, begun 2026-12-09** (Tom: "Ya go"). The plan and what is left: `DRAWERS.md`. Part 1 of 7 done: six more pictures moved out of the rules into `story_art.js` (`G.SURVIVOR_VIEW`). Nothing plays differently, except that the seat drawn over someone sitting on a bench is now a bench's, not a chair's.
+- **FIXED 2026-12-09: shoals move on.** From the third test season: one tribe's shoals came to lie where nobody could stand beside them, were never fished, so never moved. Now every 2 days (C; TUNE.shoal.stay) all shoals move on, full again, fished or not. Test: `tests/shoal_test.py`.

@@ -1924,8 +1924,12 @@
     for (let y = c.y - SHOAL.band; y <= c.y + SHOAL.band; y++) for (let x = c.x - SHOAL.band; x <= c.x + SHOAL.band; x++) if (sea(x, y) && (land(x + 1, y) || land(x - 1, y) || land(x, y + 1) || land(x, y - 1))) out.push([x, y]);
     return (shallowMemo[camp] = out); };
   const shoalSpot = (camp, i, gen) => { const l = shallows(camp); if (!l.length) return null; let seed = 0; for (let k = 0; k < camp.length; k++) seed = (seed * 31 + camp.charCodeAt(k)) % 65521; seed = (seed + Math.floor((crew.flintSalt || 0) / 1000)) % 65521; const q = l[Math.floor(mix(seed, gen * 977 + i, 547) * l.length)]; return { x: q[0], y: q[1] }; };
-  const shoalNow = (camp, i, now) => { const q = shoals()[camp + ':' + i] || [0, 0, 0]; if (q[1] >= SHOAL.fish && now - q[2] >= SHOAL.back * DAY_MS) return [q[0] + 1, 0, 0]; return q; };   // [times it has come back, fish taken, when it was emptied]
-  const shoalList = (camp, now) => { const out = []; for (let i = 0; i < SHOAL.n; i++) { const q = shoalNow(camp, i, now), at = shoalSpot(camp, i, q[0]); if (at) out.push({ camp, i, x: at.x, y: at.y, left: Math.max(0, SHOAL.fish - q[1]) }); } return out; };
+  /* THEY MOVE ON (2026-12-09, from the third test season: one tribe's shoals came to lie where nobody could stand beside them, were never
+     fished, so never moved, and that tribe never fished a shoal again). Every SHOAL.stay days all the shoals move on, full again,
+     fished or not. So a bad place is never for long. */
+  const shoalAge = now => Math.floor(Math.max(0, now - (crew.flintSalt || 0)) / (SHOAL.stay * DAY_MS));
+  const shoalNow = (camp, i, now) => { const e = shoalAge(now); let q = shoals()[camp + ':' + i] || [0, 0, 0, e]; if ((q[3] || 0) !== e) q = [q[0], 0, 0, e]; if (q[1] >= SHOAL.fish && now - q[2] >= SHOAL.back * DAY_MS) return [q[0] + 1, 0, 0, e]; return q; };   // [times it has come back, fish taken, when it was emptied, which stay it belongs to]
+  const shoalList = (camp, now) => { const out = []; for (let i = 0; i < SHOAL.n; i++) { const q = shoalNow(camp, i, now), at = shoalSpot(camp, i, q[0] + (q[3] || 0) * 1000); if (at) out.push({ camp, i, x: at.x, y: at.y, left: Math.max(0, SHOAL.fish - q[1]) }); } return out; };
   const shoalAt = (wx, wy) => { const now = Date.now(); return shoalList(waterOf(wx, wy), now).filter(s => s.left > 0 && Math.max(Math.abs(s.x - wx), Math.abs(s.y - wy)) <= SHOAL.reach).sort((a, b) => (Math.abs(a.x - wx) + Math.abs(a.y - wy)) - (Math.abs(b.x - wx) + Math.abs(b.y - wy)))[0] || null; };
   const shoalTake = (s, n) => { const now = Date.now(), q = shoalNow(s.camp, s.i, now).slice(), m = Math.min(n, SHOAL.fish - q[1]); if (m <= 0) return 0; q[1] += m; if (q[1] >= SHOAL.fish) q[2] = now; shoals()[s.camp + ':' + s.i] = q; crewSave(); return m; };
   G.survivorShoals = (camp, now) => shoalList(camp, now || Date.now());   // by camp (the host's page, tests)
