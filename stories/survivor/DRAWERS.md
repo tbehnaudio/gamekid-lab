@@ -32,6 +32,7 @@ The picture is handed plain facts and nothing else. Each picture's comment says 
 5. `crew.js`, the host's page. The biggest piece, in steps:
    - **5a DONE 2026-12-09.** The page's beat is split in two: `draw()` moves time on (the rules), `paintMap()` paints what is so.
    - **5b DONE 2026-12-09.** `crew_paint.js`, loaded after `crew.js`, holds the painting of the host's map: the film frame, the island names, the boats, the travel board, the island and its trails, and the map itself (8 painters). They read what the rules keep through one doorway, `SURVIVOR_HOST` (74 names, each a getter: read, never changed). `crew.js` drew in 135 places; 5 are left (the sea name tags and the map labels, which also remember where they last put each label: next).
+   - **5b2 DONE 2026-12-09.** The sea name tags and the map labels moved too (10 painters). What they remember between frames sits in two boxes in the rules file (`tagBox`, `labBox`). `crew.js` now draws nowhere; it only measures text width (`textW`), which is not drawing.
    - 5c. The cards and the panels are page layout (HTML), styled in `survivor_crew.html`: already apart. The small pictures inside them (`bigPic`, the stage panels) move to `crew_paint.js` too.
 6. Numbers still written in the rules: sizes, timings and reaches that are not yet dials. Each goes into `catalog.js` TUNE with a label.
 7. `world.js` and `moves.js`.

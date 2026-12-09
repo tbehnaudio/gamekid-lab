@@ -168,8 +168,8 @@
     /* NO TRIBE BADGES (Tom, 2026-12-03: "I don't think we should have that anymore ... a lot of times the tribes are going to be
        like uh separated"). Far out, each player is a small dot in their tribe's colour (above), so a tribe split in two shows as
        two clumps, never one badge pointing at the empty ground between them. */
-    if (H.showLabels && H.mode === 'island' && H.G.ISLAND_SET && H.G.ISLAND_SET.bounds && !boatMode && !(H.tab === 'cast' && H.moveSheet && !document.body.classList.contains('shut'))) H.mapLabels(X, Y);
-    H.seaTags(farTags.filter(t => t.ax > -40 && t.ax < H.W + 40 && t.ay > -40 && t.ay < H.H + 40));
+    if (H.showLabels && H.mode === 'island' && H.G.ISLAND_SET && H.G.ISLAND_SET.bounds && !boatMode && !(H.tab === 'cast' && H.moveSheet && !document.body.classList.contains('shut'))) mapLabels(X, Y);
+    seaTags(farTags.filter(t => t.ax > -40 && t.ax < H.W + 40 && t.ay > -40 && t.ay < H.H + 40));
     if (H.opening && (H.opening.phase === 'film1' || H.opening.phase === 'film2')) drawFilm(H.opening);
     return painted;
   }
@@ -221,6 +221,70 @@
     H.ctx.globalAlpha = bA; const bar = Math.round(h * 0.09); H.ctx.fillRect(x0, y0, w, bar); H.ctx.fillRect(x0, y0 + h - bar, w, bar);   // the letterbox
     H.ctx.restore();
   }
+  function seaTags(tags) {                                       // tags: { id, text, ax, ay, r, col, dot }
+    const vk = Math.round(H.view.x) + ',' + Math.round(H.view.y) + ',' + H.view.s.toFixed(4) + ',' + H.W + ',' + H.H, now = performance.now();
+    if (vk !== H.tagBox.viewWas) { H.tagBox.viewWas = vk; H.tagBox.viewMoved = now; }
+    const still = now - H.tagBox.viewMoved > H.HOLD_TAGS && !H.pts.size && !H.fly;
+    if (!tags.length) { H.tagBox.memo = { at: {} }; return; }
+    H.ctx.save(); H.ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'; H.ctx.textAlign = 'center'; H.ctx.textBaseline = 'middle';
+    const keep = [[0, 0, 104, 112], [H.W - 104, 0, H.W, 112], [H.W - 104, H.H - 290, H.W, H.H]], hit = (R, q) => R[0] < q[2] && R[2] > q[0] && R[1] < q[3] && R[3] > q[1];
+    const mx = tags.reduce((a, t) => a + t.ax, 0) / tags.length, my = tags.reduce((a, t) => a + t.ay, 0) / tags.length, down = [], at = {};
+    const lands = tags.filter(t => t.r > 8).map(t => [t.ax - t.r, t.ay - t.r, t.ax + t.r, t.ay + t.r, t.id]);
+    const fits = (t, x, y, w, h) => { const R = [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
+      return !(R[0] < 4 || R[2] > H.W - 4 || R[1] < 4 || R[3] > H.H - 4 || keep.some(q => hit(R, q)) || down.some(q => hit(R, [q[0] - 4, q[1] - 4, q[2] + 4, q[3] + 4])) || lands.some(q => q[4] !== t.id && hit(R, q)))
+        && [[x, y], [R[0], R[1]], [R[2], R[1]], [R[0], R[3]], [R[2], R[3]]].every(q => H.onSea(q[0], q[1])); };
+    const place = (t, w, h) => { const a0 = (t.ax === mx && t.ay === my) ? -Math.PI / 2 : Math.atan2(t.ay - my, t.ax - mx);
+      for (let d = t.r + 16; d <= t.r + 150; d += 18) for (let k = 0; k < 12; k++) { const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 6, x = t.ax + Math.cos(a) * (d + w / 2 * Math.abs(Math.cos(a))), y = t.ay + Math.sin(a) * d; if (fits(t, x, y, w, h)) return [x, y]; }
+      return [Math.max(w / 2 + 6, Math.min(H.W - w / 2 - 6, t.ax)), Math.max(124, Math.min(H.H - 14, t.ay - t.r - 16))]; };
+    tags.forEach(t => { const w = H.ctx.measureText(t.text).width + (t.dot ? 24 : 12), h = 18; let o = H.tagOff[t.id];
+      if (!o) { const q = place(t, w, h); o = H.tagOff[t.id] = { ox: q[0] - t.ax, oy: q[1] - t.ay, gx: q[0] - t.ax, gy: q[1] - t.ay }; }
+      else if (still && !fits(t, t.ax + o.gx, t.ay + o.gy, w, h)) { const q = place(t, w, h); o.gx = q[0] - t.ax; o.gy = q[1] - t.ay; }   // settled, and its spot no longer works: a new goal
+      if (still) { const dx = o.gx - o.ox, dy = o.gy - o.oy, d = Math.hypot(dx, dy), step = Math.min(d, Math.max(1, Math.min(14, d * 0.2))); if (d < 0.5) { o.ox = o.gx; o.oy = o.gy; } else { o.ox += dx / d * step; o.oy += dy / d * step; } }   // slide to it, never jump (at most 14 px a frame)
+      const x = t.ax + o.ox, y = t.ay + o.oy; down.push([x - w / 2, y - h / 2, x + w / 2, y + h / 2]); at[t.id] = [x, y, w, h, t.ax, t.ay]; });
+    Object.keys(H.tagOff).forEach(k => { if (!at[k]) delete H.tagOff[k]; });   // a tag gone from the map forgets its spot
+    H.tagBox.memo = { at };
+    tags.forEach(t => { const q = at[t.id], x = q[0], y = q[1], w = q[2], h = q[3], ex = Math.max(x - w / 2, Math.min(x + w / 2, t.ax)), ey = Math.max(y - h / 2, Math.min(y + h / 2, t.ay));
+      H.ctx.globalAlpha = t.dim ? 0.45 : 1; H.ctx.strokeStyle = 'rgba(255,255,255,.95)'; H.ctx.lineWidth = 1; H.ctx.beginPath(); H.ctx.moveTo(ex, ey); H.ctx.lineTo(t.ax, t.ay); H.ctx.stroke(); H.ctx.fillStyle = '#fff'; H.ctx.beginPath(); H.ctx.arc(t.ax, t.ay, 2, 0, 6.3); H.ctx.fill();
+      H.ctx.fillStyle = t.dot ? '#fff' : t.col; H.ctx.beginPath(); H.ctx.roundRect ? H.ctx.roundRect(x - w / 2, y - h / 2, w, h, 9) : H.ctx.rect(x - w / 2, y - h / 2, w, h); H.ctx.fill(); if (!t.dot) { H.ctx.strokeStyle = '#fff'; H.ctx.lineWidth = 1; H.ctx.stroke(); }
+      if (t.dot) { H.ctx.fillStyle = t.col; H.ctx.beginPath(); H.ctx.arc(x - w / 2 + 9, y, 4.5, 0, 6.3); H.ctx.fill(); H.ctx.fillStyle = '#1c1c1e'; H.ctx.fillText(t.text, x + 6, y + 0.5); } else { H.ctx.fillStyle = '#fff'; H.ctx.fillText(t.text, x, y + 0.5); } });
+    H.ctx.restore();
+  }
+  function mapLabels(X, Y) {
+    if (!H.labelUI) H.readLabelUI();
+    const taken = H.labelUI.slice(), hit = R => R[0] < 2 || R[2] > H.W - 2 || R[1] < 2 || R[3] > H.H - 2 || taken.some(q => R[0] < q[2] && R[2] > q[0] && R[1] < q[3] && R[3] > q[1]);
+    if (H.layers.people) H.people.forEach(p => { if (!p.seen || p.away || p.map !== 'world') return; const px = X(p.px + 8), py = Y(p.py + 8), r = H.farOut ? 6 : Math.max(H.T * H.view.s, 18) * 0.6; taken.push([px - r, py - r - (H.farOut ? 0 : 22), px + r, py + r]); });   // never on a player, nor their name tag
+    const want = [];
+    H.AISLE.forEach(i => { const b = H.isleBox(i); if (b[0] > b[2]) return; const xa = X(b[0] * H.T), xb = X(b[2] * H.T), ya = Y(b[1] * H.T), yb = Y(b[3] * H.T); if (xb < -40 || xa > H.W + 40 || yb < -40 || ya > H.H + 40) return;
+      const size = Math.max(xb - xa, yb - ya); want.push({ id: 'i' + i, text: i, x: (xa + xb) / 2, y: (ya + yb) / 2, rank: 0, size, isle: true, speck: size < 18, op: 0.68 }); });
+    H.allAreas().forEach(ar => { if (ar.kind === 'closed') return; const big = H.BIG_KIND.includes(ar.kind), need = big ? 70 : 150, size = Math.max(ar.box[2] - ar.box[0], ar.box[3] - ar.box[1]) * H.T * H.view.s; if (size < need) return;
+      const x = X((ar.at.x + 0.5) * H.T), y = Y((ar.at.y + 0.5) * H.T); if (x < -20 || x > H.W + 20 || y < -20 || y > H.H + 20) return;
+      want.push({ id: 'a' + ar.isle + '|' + ar.name, text: ar.name, x, y, rank: big ? 1 : 2, size, op: Math.min(1, 0.35 + (size - need) / 80) }); });
+    want.sort((p, q) => p.rank - q.rank || ((H.labA[q.id] || 0) > 0.5) - ((H.labA[p.id] || 0) > 0.5) || q.size - p.size);
+    const shown = {}; H.labBox.dbg = want;
+    H.ctx.save(); H.ctx.textBaseline = 'middle'; H.ctx.lineJoin = 'round';
+    want.forEach(l => {
+      const big = l.isle && !l.speck, f = big ? H.LFONT.isle : H.LFONT.place, w = H.textW(f, l.text), h = big ? 18 : 15;
+      const spots = big ? [[Math.max(w / 2 + 6, Math.min(H.W - w / 2 - 6, l.x)), l.y, 'center']]
+        : [[l.x + 7, l.y, 'left'], [l.x - 7, l.y, 'right'], [l.x, l.y - h + 2, 'center'], [l.x, l.y + h - 2, 'center']];
+      /* ONE SIDE, KEPT (Tom, 2026-12-03: "the labels are kind of like swinging back and forth ... left and right justified ... as
+         I'm zooming ... a little more consistent on ... which side of the dot the text goes on"). A name keeps the side it was
+         given. If that side gets blocked while it shows, it fades out where it is rather than jumping to the other side; only
+         once it has faded away may it come back on another side. A new name tries right first, then left, above, below. */
+      let at = null; const was = H.labS[l.id], showing = (H.labA[l.id] || 0) > 0;
+      const order = was != null ? (showing ? [was] : [was].concat(spots.map((q, k) => k).filter(k => k !== was))) : spots.map((q, k) => k);
+      for (const k of order) { if (!spots[k]) continue; const [tx, ty, al] = spots[k], x0 = al === 'left' ? tx : al === 'right' ? tx - w : tx - w / 2, R = [x0 - 3, ty - h / 2, x0 + w + 3, ty + h / 2], D = big ? null : [l.x - 4, l.y - 4, l.x + 4, l.y + 4];
+        if (!hit(R) && !(D && hit(D))) { at = [tx, ty, al]; H.labS[l.id] = k; taken.push([R[0] - 4, R[1] - 3, R[2] + 4, R[3] + 3]); if (D) taken.push(D); break; } }
+      const a = H.labA[l.id] = Math.max(0, Math.min(1, (H.labA[l.id] || 0) + (at ? 0.2 : -0.2)));   // fade toward shown or hidden
+      l.at = at || (a > 0 ? spots[H.labS[l.id] || 0] : null);           // fading out: where it last stood, beside where the place is now
+      shown[l.id] = true;
+      if (!a || !l.at) return;
+      H.ctx.globalAlpha = a * l.op; H.ctx.font = f;
+      if (!big) { H.ctx.fillStyle = 'rgba(20,24,32,.75)'; H.ctx.beginPath(); H.ctx.arc(l.x, l.y, 3.6, 0, 6.3); H.ctx.fill(); H.ctx.fillStyle = '#fff'; H.ctx.beginPath(); H.ctx.arc(l.x, l.y, 2.2, 0, 6.3); H.ctx.fill(); }   // the place's dot
+      H.ctx.textAlign = l.at[2]; H.ctx.strokeStyle = 'rgba(20,24,32,.72)'; H.ctx.lineWidth = 3; H.ctx.strokeText(l.text, l.at[0], l.at[1]); H.ctx.fillStyle = '#fff'; H.ctx.fillText(l.text, l.at[0], l.at[1]);
+    });
+    Object.keys(H.labA).forEach(k => { if (!(k in shown)) { delete H.labA[k]; delete H.labS[k]; } });   // gone from view: forgotten
+    H.ctx.restore();
+  }
 /*PAINTERS*/
-  window.SURVIVOR_HOST_PAINT = { drawFilm, drawIsles, drawLongboat, drawBoats, drawRisk, drawTrails, drawIsland, paintMap /*EXPORTS*/ };
+  window.SURVIVOR_HOST_PAINT = { drawIsles, drawRisk, drawLongboat, drawBoats, paintMap, drawTrails, drawIsland, drawFilm, seaTags, mapLabels /*EXPORTS*/ };
 })();
