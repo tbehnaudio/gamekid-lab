@@ -4135,3 +4135,9 @@ What was said on the call reached this chat afterwards; it fills in the flag und
   - **The pictures are apart:** `story_art.js` has `G.survivorFishView` (the whole water view: spear, pole, float, fish) and `G.survivorShoalArt` (the ripples). The rules only say what is happening.
   - Tests: `tests/shoal_test.py`, and `net_test.py`, `bot_net_test.py`, `fish_test.py` changed to match.
   - **Not in it:** the host's map does not show the shoals; the net still has no cast picture of its own (it will be one more piece in `story_art.js`); shoals do not differ in size or kind of fish.
+
+### 2026-12-09 10:45, typed: a three-drawer pass over the whole game. A PLAN, WAITS FOR "go"
+
+- Tom: "After you are done let me know the results then we will talk about them. Then when I say go, Please do a pass to sort and organize and re write as needed the entire game to be built in the most data efficiently way possible using the three drawer method."
+- So: first the results of today's work, then a talk, then on "go" the pass. It is a restructure: its own branch, a `WORKING_ON.md` line first, every open pull request merged before it starts (the repo's rule), and Tyler told.
+- Not started.
