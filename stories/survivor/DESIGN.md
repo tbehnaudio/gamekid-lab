@@ -4264,3 +4264,25 @@ What was said on the call reached this chat afterwards; it fills in the flag und
   - **The numbers behind the map can differ by phase.** One set of dials while there are separate tribes, another once they are merged: how fast things grow back, how much a thing gives. The player sees the same island; it only bears differently.
 - With today's earlier word ("At merge I'd like to test first just keeping the supply as is"): the merged set starts as a copy of the first, and is changed only after a test.
 - To build after the clean-up (C): the catalogue's rates take a phase (`tribes`, `merged`); the test season runs through a merge.
+
+### 2026-12-09, about 16:00 to 16:10, by voice: the rest of that talk. LOGGED
+
+- **The order of the three kinds of hard: a leaning, not a commitment.** Effort, then scarcity round the merge, then pressure. Kept for now because it follows how his own rules play out (the merged camp's supply kept as is; every vote removes a mouth). Pressure also spikes at the merge. (Ideation.)
+- **Food at the very end: open.** Claude said the last few players eat comfortably; Tom: on the show "are they really hungry because a lot of times they got all the rice to themselves". Tom: "right now i'm still thinking about it". Nothing to build.
+- **Two dials for food, one for each phase. A DECISION** (the note he asked for, with the entry above). Tom: "I think I like the idea of tuning the rate that stuff is produced ... to the amount of players that are there. Isn't that ... the faucet and the sink?" Then, of the two phases: "Precisely. Make a note of that."
+  - Tribe phase: food for each player at one level (proposed: the land about three quarters of the need). Merged phase: its own level (proposed: about half). The trees never change; only the rate.
+  - Within a phase the rate can follow how many live there, so each player's share stays level as people leave.
+  - **This changes what is built** (C): today a camp's size is written down at Begin "for good" and does not shrink when someone is voted out. Following the head count is the new word. And "keep the supply as is at the merge, test first" still stands: the merged level starts as a copy.
+
+### 2026-12-09 16:44, by voice: the curve is for the economy only. LOGGED (ideation)
+
+- Tom, having seen the chart: "when it comes to pure economy, that's all we really need to be thinking about. I don't know that we need to be trying to quantify the graph of the votes and trust and the conniving and all that. That's going to happen. What we're looking for is the balance of the things that we can control. So ... effort and scarcity. Are those truly kind of our two main sort of hardness meters? Or can you think of others? And if so, what would they be mechanically?"
+- So the pressure line comes off the economy's chart: the social game is not ours to meter.
+- Claude's answer (C): effort and scarcity are the two main ones. Three more that the game controls: upkeep (what you have runs down and must be tended: the fire, the roof, storm heaps), risk (how much luck and how dear a mistake: the pole's gamble, a stripped plant, a storm), and coordination (what takes two or more: the bench, the net, the shelter). Each is a set of dials in the catalogue.
+- Tom, 16:47, of the answer given on the call: "That works for me. I like that." (Logged here as: the economy's hardness meters are effort and scarcity first, with upkeep, risk and coordination as the others the game controls; the social game is left off the chart. Ideation still; the chart is redrawn that way.)
+
+### 2026-12-09, 16:51 to 16:54, by voice: the shape is a way of describing; and "go". LOGGED
+
+- Tom: "the shape of it is secondary to me. I just want you to sort of use what the shape looks like as a way to describe ... how the game is being played and the feeling and the way that kind of the economy is working. ... I think that just this discovery alone probably gets you in a really good starting point, doesn't it?" So the chart is a way to talk about the economy, not a target to hit. The meters (effort, scarcity, upkeep, risk, working together) are the starting point.
+- Tom: "only if it truly makes sense and it will work either way so are you ready to get building or are there more questions you have for me", then "Okay, go."
+- Taken as (C): carry on in the order already agreed. The clean-up to its end, then the queue logged on 2026-12-09 (the perfect tribe, the scoreboard, food that rewards care with the two phase dials, the drying rack and the rest). No new order was given.
