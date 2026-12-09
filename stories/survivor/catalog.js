@@ -129,13 +129,20 @@
                        frond:   { each: 3, gaps: [6, 4, 2] } } },                        // cut with a blade; a bare palm rests and gives nothing until one is back
     pine:   { name: 'Screw pine', tile: ['V', 'Vg'], camp: { n: 20, band: [5, 60] },
               gives: { leaf: { each: 3, gaps: [6, 4, 2] } } },                           // cut with a blade; a bare pine lives
+    /* LOOSE STONES, FOR THE FIRE (Tom, 2026-12-09: "The fire pit stones must not come from under the grub rocks"; the fire's economy and the
+       eating economy are kept apart). Their own thing to find and pick up. Two kinds (Tom: inland "they don't come back when you find them";
+       "on the rocky shore or like on the beach, those rocks do pop back ... the high tide comes in and some more rocks wash in"). The counts,
+       bands and wait are Claude's (C), to be tuned; where they lie is for the next pass over the island's topography. */
+    shore:  { name: 'Beach stones', tile: ['z'], camp: { n: 8, band: [3, 30] },
+              gives: { stone: { each: 1, gaps: [6] } } },                                // on the sand: the tide brings another, 6 game days on
+    scree:  { name: 'Inland stones', tile: ['zg'], camp: { n: 16, band: [15, 60] },
+              gives: { stone: { once: 1 } } },                                           // in the grass: there once
     vau:    { name: 'Beach hibiscus', tile: ['Y', 'Yg'], camp: { n: 12, band: [5, 60] },   // vau: its bark is the Pacific's cordage. 12 a camp (C), planted where there is room
               gives: { twine: { each: 2, gaps: [4, 2] } } },                             // stripped with a blade; the bark grows back (C)
     bamboo: { name: 'Bamboo stand', tile: ['m'], camp: { n: 20, band: [12, 60], apart: 5 },
               gives: { bamboo: { each: 3, gaps: [3, 2, 1] } } },
     rock:   { name: 'Live rock', tile: ['r', 'rk'], camp: { n: 24, band: [10, 40] },
-              gives: { grub: { aDay: 6 },                                                // of a camp's live rocks, this many hide a grub each day
-                       stone: { once: 1 } } },                                           // and each has one loose stone beside it, once: stones do not come back (24 a camp)
+              gives: { grub: { aDay: 6 } } },                                            // of a camp's live rocks, this many hide a grub each day
     tree:   { name: 'Firewood tree', tile: ['t', 'D'], camp: { n: 96, band: [0, 60], rings: [[20, 24], [40, 36], [60, 36]] },   // 96 of a camp's trees drop sticks (they show at its foot), so many in each ring out from the beach; its other trees give none
               gives: { wood: { each: 2, gaps: [4, 2] } } }                               // sticks picked up under it, shared by everyone
   };
@@ -239,11 +246,12 @@
     WORLD: () => { const c = RESOURCES.tree.camp; return { reach: c.band[1], trees: c.n, rings: c.rings, clear: SPAWN_CLEAR }; },
     PALM: () => { const c = RESOURCES.palm.gives.coconut; return { each: c.each, gaps: c.gaps }; },
     FROND: () => { const f = RESOURCES.palm.gives.frond; return { each: f.each, regrow: f.gaps[f.gaps.length - 1] * 24, gaps: f.gaps }; },   // (regrow: hours for one to come back to a nearly full plant; gaps: the whole curve, in days)
+    STONE: () => { const s = RESOURCES.shore.gives.stone; return { each: s.each, gaps: s.gaps }; },   // a beach stone coming back; an inland one never does
     TWINE: () => { const f = RESOURCES.vau.gives.twine; return { each: f.each, gaps: f.gaps }; },
     LEAF: () => { const f = RESOURCES.pine.gives.leaf; return { each: f.each, regrow: f.gaps[f.gaps.length - 1] * 24, gaps: f.gaps }; },
     BAMBOO: () => { const f = RESOURCES.bamboo.gives.bamboo; return { each: f.each, regrow: f.gaps[f.gaps.length - 1] * 24, gaps: f.gaps }; },
     GRUB: () => ({ live: RESOURCES.rock.camp.n, grubs: RESOURCES.rock.gives.grub.aDay }),
-    SPAWN: () => { const c = k => RESOURCES[k].camp; return { max: SPAWN_MAX, palms: { n: c('palm').n, band: c('palm').band }, rocks: { n: c('rock').n, band: c('rock').band }, bamboo: { n: c('bamboo').n, band: c('bamboo').band, apart: c('bamboo').apart }, pines: { n: c('pine').n, band: c('pine').band }, vau: { n: c('vau').n, band: c('vau').band } }; }
+    SPAWN: () => { const c = k => RESOURCES[k].camp; return { max: SPAWN_MAX, palms: { n: c('palm').n, band: c('palm').band }, rocks: { n: c('rock').n, band: c('rock').band }, bamboo: { n: c('bamboo').n, band: c('bamboo').band, apart: c('bamboo').apart }, pines: { n: c('pine').n, band: c('pine').band }, vau: { n: c('vau').n, band: c('vau').band }, shore: { n: c('shore').n, band: c('shore').band }, scree: { n: c('scree').n, band: c('scree').band } }; }
   };
   /* ONE REGROWTH RULE FOR EVERY PLANT (Tom, 2026-12-08: "This system should be universal across all plants"; "More time between the first
      and second than the second and third to grow back"). A plant holds `each` of a thing. `taken` of them are gone, the oldest gap running

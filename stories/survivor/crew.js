@@ -269,11 +269,11 @@
   const botNear = {};                                             // what is in reach of each camp: found once (the island does not move)
   function botLand(p) {
     const h = p.home; if (!h) return null; const k = h.x + ',' + h.y + ':' + (p.cast.tribe); if (botNear[k]) return botNear[k];   // (kept by where they live: it was kept one a tribe, so tribemates with homes a step apart worked the whole camp out again at every thought)
-    const R = BOTS.reach, palms = [], trees = [], canes = [], stones = [], shore = [], pines = []; for (let y = h.y - R; y <= h.y + R; y++) for (let x = h.x - R; x <= h.x + R; x++) { const t = tileOf('world', x, y); if (t === 'P' || t === 'Pg') palms.push([x, y]); else if (t === 't' || t === 'D') trees.push([x, y]); else if (t === 'm') canes.push([x, y]); else if (t === 'V' || t === 'Vg') pines.push([x, y]); else if (t === 'r' || t === 'rk') stones.push([x, y]);
+    const R = BOTS.reach, palms = [], trees = [], canes = [], stones = [], shore = [], pines = [], pebbles = []; for (let y = h.y - R; y <= h.y + R; y++) for (let x = h.x - R; x <= h.x + R; x++) { const t = tileOf('world', x, y); if (t === 'P' || t === 'Pg') palms.push([x, y]); else if (t === 't' || t === 'D') trees.push([x, y]); else if (t === 'm') canes.push([x, y]); else if (t === 'V' || t === 'Vg') pines.push([x, y]); else if (t === 'r' || t === 'rk') stones.push([x, y]); else if (t === 'z' || t === 'zg') pebbles.push([x, y, t === 'z']);
       else if (walkable(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => SEA_T(tileOf('world', x + i, y + j)))) shore.push([x, y]); }   // rocks to bash a coconut on (any rock, as for a player); the shore to fish from
     const camp = G.survivorCampOf ? G.survivorCampOf(h.x, h.y) : null;                        // the camp whose ground they stand on
     const rocks = camp && G.survivorLiveRocks ? G.survivorLiveRocks(camp).map(q => q.split(',').map(Number)).filter(q => Math.max(Math.abs(q[0] - h.x), Math.abs(q[1] - h.y)) <= 60) : [];
-    return (botNear[k] = { k, palms, trees, canes, rocks, stones, shore, pines });
+    return (botNear[k] = { k, palms, trees, canes, rocks, stones, shore, pines, pebbles });   // (stones: rocks to bash a coconut on; pebbles: the patches with a loose stone for the fire pit, [x, y, on the beach])
   }
   const palmHas = (x, y, now) => { const PM = (G && G.SURVIVOR_PALM) || { each: 1, gaps: [8] }, q = (crew.palms || {})[x + ',' + y] || [0, 0]; return !q[4] && frondsOf(x + ',' + y, now) > 0 && GROW(q[0], q[1], PM.each, PM.gaps, now)[0] < PM.each; };   // a coconut on it (a bare palm gives none)
   const botSkip = {};                                             // a fire nobody could walk to: not tried again until this tick
@@ -634,19 +634,20 @@
         botLeg(p, job, q, 'go', BOTS.work / 2, () => { const k = q[0] + ',' + q[1]; while (pk1.machete > 0 && (pk1.leaf || 0) < 3 && ok1(q) && cutLeaf(k, Date.now())) { pk1.leaf = (pk1.leaf || 0) + 1; quiet(); }
           cut(); }, () => { (L.pines || []).splice((L.pines || []).indexOf(q), 1); cut(); return true; }); };   // (a pine that cannot be walked up to is passed over)
       return botGo(p, job, [machM.x, machM.y], () => { if (!machM.take()) return botHome(p); pk1.machete = 1; p.tools = { machete: 1 }; quiet(); cut(); }); });
-    /* THE TRIBE'S OWN FIRE PIT (2026-12-09, step 5). A tribe with no fire pit rings one: 8 loose stones (catalog.js, BUILDS.pit), one from
-       beside each of the camp's live rocks. It comes before the other building, and those who mind the fire help as well as the builders.
-       They carry an armful a trip, gathered from the rocks round the one they walk to (as the firewood is). */
-    const PIT = ((G && G.SURVIVOR_BUILDS) || {}).pit, ringD = Math.max(dial('build'), dial('fire')), stoneAt = q => !(crew.stones || {})[q[0] + ',' + q[1]];
+    /* THE TRIBE'S OWN FIRE PIT (2026-12-09, step 5). A tribe with no fire pit rings one: 8 loose stones (catalog.js, BUILDS.pit), picked up
+       from the stone patches round camp (on the beach, where they come back; inland, where they do not: never from under the grub rocks).
+       It comes before the other building, and those who mind the fire help as well as the builders. They carry an armful a trip, gathered
+       from the patches round the one they walk to (as the firewood is). */
+    const PIT = ((G && G.SURVIVOR_BUILDS) || {}).pit, ringD = Math.max(dial('build'), dial('fire')), STN = (G && G.SURVIVOR_STONE) || { each: 1, gaps: [6] }, stoneQ = q => { const o = (crew.stones || {})[q[0] + ',' + q[1]] || [0, 0]; return q[2] ? GROW(o[0], o[1], STN.each, STN.gaps, Date.now()) : [o[0] ? 1 : 0, o[1] || 0]; }, stoneAt = q => stoneQ(q)[0] < STN.each;
     const pitAny = !PIT || crew.things.some(c => c.map === 'world' && nearHome(p, c) && c.kind === 'firepit'), pitSite = PIT && !pitAny ? crew.things.find(c => c.kind === 'site' && c.makes === 'pit' && c.map === 'world' && nearHome(p, c)) : null;
-    const rockS = ringD > 0 && !pitAny && !(pitSite && botClaim['site' + pitSite.id]) ? nearestOf(p, L.rocks, stoneAt) : null;
+    const rockS = ringD > 0 && !pitAny && !(pitSite && botClaim['site' + pitSite.id]) ? nearestOf(p, L.pebbles || [], stoneAt) : null;
     add('ring', rockS ? 2 : 0, ringD * tilt, () => {
       let c = pitSite; if (!c) { const at = botSpot(p); if (!at) return; c = { id: 'b' + Date.now().toString(36) + Math.floor(Math.random() * 999), map: 'world', x: at.x, y: at.y, kind: 'site', makes: 'pit', need: Object.assign({}, PIT.needs), got: {}, holds: null, found: null, by: p.who }; crew.things.push(c); quiet(); }
       const job = { kind: 'ring', claim: 'site' + c.id, limit: 1e9 };
-      const cands = L.rocks.filter(stoneAt).map(q => [Math.abs(q[0] - p.x) + Math.abs(q[1] - p.y), q]).sort((a, b) => a[0] - b[0]).slice(0, 8).map(q => q[1]);   // the nearest that can be walked up to (some rocks stand where nobody can reach)
+      const cands = (L.pebbles || []).filter(stoneAt).map(q => [Math.abs(q[0] - p.x) + Math.abs(q[1] - p.y), q]).sort((a, b) => a[0] - b[0]).slice(0, 8).map(q => q[1]);   // the nearest that can be walked up to (some rocks stand where nobody can reach)
       for (const rockS of cands) { goRing(rockS); if (p.job === job) return; }
       function goRing(rockS) { botGo(p, job, rockS, () => { const want = Math.min(BRAIN.haul, c.need.stone - (c.got.stone || 0)); let n = 0; crew.stones = crew.stones || {};
-        L.rocks.map(q => [Math.abs(q[0] - rockS[0]) + Math.abs(q[1] - rockS[1]), q]).filter(q => q[0] <= 40).sort((a, b) => a[0] - b[0]).some(([, q]) => { if (n >= want) return true; const k = q[0] + ',' + q[1]; if (!crew.stones[k]) { crew.stones[k] = 1; n++; } return false; });
+        (L.pebbles || []).map(q => [Math.abs(q[0] - rockS[0]) + Math.abs(q[1] - rockS[1]), q]).filter(q => q[0] <= 40).sort((a, b) => a[0] - b[0]).some(([, q]) => { if (n >= want) return true; if (stoneAt(q)) { const r = stoneQ(q); crew.stones[q[0] + ',' + q[1]] = window.SURVIVOR_CATALOG.take(r[0], r[1], Date.now()); n++; } return false; });
         if (n < 1 || !crew.things.includes(c)) return botHome(p); quiet();
         botLeg(p, job, [c.x, c.y], 'carry', BOTS.work, () => { if (crew.things.includes(c) && c.kind === 'site') { c.got.stone = (c.got.stone || 0) + n; deedOf(p.cast, 'build', n);
             if (c.got.stone >= c.need.stone) { c.kind = PIT.becomes; delete c.makes; delete c.need; delete c.got; c.until = 0; c.wood = 0; c.score = 0; } }   // ringed: a fire pit, cold, as the game makes it (data.js, siteGive)
