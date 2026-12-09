@@ -4042,3 +4042,9 @@ What was said on the call reached this chat afterwards; it fills in the flag und
 - **Worse how: slower now, breaking later.** Tom: "I think the idea of slow rolling is fine, but I also like the idea of equipment breaking after a while. That could help with the downside because gear you get as a reward doesn't break. But we can add that later and balance it as needed."
   - So: gear that is won never breaks. Made gear breaking: later.
 - **What a player can make: the pole and the net.** Not the spear: the spear is won only.
+
+### 2026-12-09 08:03, typed: the net's price and its catch. DECISIONS, NOT BUILT
+
+- **No day lock on the made net.** Tom: "the price alone will be fine, I think."
+- **The catch is not locked to anyone.** Tom: "Should we make it that the catch can go to anybody who is either given to or takes it? Because I believe we have the ability to take food. Anyone can. Obviously, if you're the one who caught it, you're the first in line to grab it, but I don't think the food needs to be locked to a person, if that's what you mean."
+  - So (C): a cast's fish land on the sand by the two who cast. Whoever picks one up has it. No owner, no split rule.
