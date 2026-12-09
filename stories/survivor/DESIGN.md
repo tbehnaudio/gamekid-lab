@@ -4087,3 +4087,12 @@ What was said on the call reached this chat afterwards; it fills in the flag und
 - Tom: "I like the idea of fishing dry the spot."
 - This pulls against the entry just above (unlimited fish). A way to have both (C), put to him: the sea as a whole never runs out, but each stretch of shore holds a few fish and can be fished dry; it fills back by the one regrowth rule; the methods differ only by rate and chance. Fished dry here, you walk along the shore to fresh water. So the limit is the walk, not a counter.
 - Asked: a spot (a stretch of shore), or the whole camp's water? Not settled. Nothing built.
+
+### 2026-12-09 09:44, typed: "I need to know the best industry standard way to handle it for this type of game". ADVICE GIVEN, NOT DECIDED
+
+- What other games do (looked up 2026-12-09): the common pattern is two layers.
+  - Open water is endless but slow or poor (World of Warcraft, New World).
+  - Fishing spots are better and faster, hold a set number of fish, run dry, and come back on a timer, often somewhere else (WoW pools; New World hotspots: 30, 20 or 10 fish, back in about 20 to 90 minutes).
+  - The survival game nearest to this one, Don't Starve, has ponds with a few fish that grow back, and the fewer fish are left the longer a bite takes.
+- Claude's recommendation for SURVIVE (C): both layers. Any shore: endless, slow. Shoals near each camp, seen as ripples: fast bites, hold a few fish, run dry, come back later and not always in the same place. Gear only changes rate and chance. The net works only on a shoal and takes several at once. This replaces the 2 casts a day.
+- Waiting for "build".
