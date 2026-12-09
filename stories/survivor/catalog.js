@@ -102,8 +102,8 @@
      needs: what it costs. pts: the points a tribe has for having one (one of each kind counts). holds, spots: what it carries.
      lays: the thing it becomes when built (a trail torch is carried and planted). A craft is made at once, into the pack.
      host: its name in the host's lists (one without is not placed by the host). */
-  /* pit (2026-12-09, step 5): the tribe rings its own fire pit, 8 stones (C). becomes: once built it is that fixture, the same fire pit the host can place. */
-  const BUILDS = {pit: {name: 'FIRE PIT', needs: {stone: 8}, becomes: 'firepit', pts: 1}, ttorch: {name: 'TRAIL TORCH', needs: {bamboo: 1, frond: 1}, lays: 'ttorch', pts: 1}, woodrack: {name: 'FIREWOOD RACK', host: 'Firewood rack', needs: {bamboo: 4}, holds: 16, pts: 1}, table: {name: 'TABLE', host: 'Table', needs: {bamboo: 36}, spots: 12, pts: 2}, torchstand: {name: 'TORCH STAND', host: 'Torch stand', needs: {bamboo: 18}, holds: 6, pts: 2}, chair: {name: 'CHAIR', host: 'Chair', needs: {bamboo: 8}, pts: 1}};
+  /* pit (2026-12-09, step 5): the tribe rings its own fire pit, 8 stones (C). becomes: once built it is that fixture, the same fire pit the host can place. No points for standing: its fire is what pays. */
+  const BUILDS = {pit: {name: 'FIRE PIT', needs: {stone: 8}, becomes: 'firepit', pts: 0}, ttorch: {name: 'TRAIL TORCH', needs: {bamboo: 1, frond: 1}, lays: 'ttorch', pts: 1}, woodrack: {name: 'FIREWOOD RACK', host: 'Firewood rack', needs: {bamboo: 4}, holds: 16, pts: 1}, table: {name: 'TABLE', host: 'Table', needs: {bamboo: 36}, spots: 12, pts: 2}, torchstand: {name: 'TORCH STAND', host: 'Torch stand', needs: {bamboo: 18}, holds: 6, pts: 2}, chair: {name: 'CHAIR', host: 'Chair', needs: {bamboo: 8}, pts: 1}};
   const CRAFTS = {mat: {name: 'SLEEPING MAT', needs: {leaf: 3}}};
 
   /* ---------------------------------------------------------------- FIXTURES --------------------------------------------------------------
