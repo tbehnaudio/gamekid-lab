@@ -4248,3 +4248,8 @@ What was said on the call reached this chat afterwards; it fills in the flag und
 - This agrees with the standing rule (RULES, Score): "Three tiers in every mechanic: easy pays least, hard pays most."
 - The usual names (C): player segments (casual, mid-core, hardcore); passive income (the bench and the mat) and active income (a planned trip); diminishing returns (each extra hour pays less than the one before); a low floor and a high ceiling with a small gap; no fear of missing out.
 - A target to check in the test season (C): a casual player earns most of what a grinder earns at camp. Proposed for him to react to: casual about 60 in 100, involved about 85, grinder 100. Not set.
+
+### 2026-12-09 15:57, by voice: the gap between players; the objectives written down
+
+- Asked whether to start with a grinder at 100, an involved player at about 85 and a casual player at about 60, Tom: "Yes".
+- Tom: "can you commit all of what you were just telling me about the industry to our design log or whatever ... as a reminder of kind of like objectives". Done: `OBJECTIVES.md`, one page. It links here for the decisions and does not copy them.
