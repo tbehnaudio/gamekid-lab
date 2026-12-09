@@ -4264,3 +4264,12 @@ What was said on the call reached this chat afterwards; it fills in the flag und
   - **The numbers behind the map can differ by phase.** One set of dials while there are separate tribes, another once they are merged: how fast things grow back, how much a thing gives. The player sees the same island; it only bears differently.
 - With today's earlier word ("At merge I'd like to test first just keeping the supply as is"): the merged set starts as a copy of the first, and is changed only after a test.
 - To build after the clean-up (C): the catalogue's rates take a phase (`tribes`, `merged`); the test season runs through a merge.
+
+### 2026-12-09, about 16:00 to 16:10, by voice: the rest of that talk. LOGGED
+
+- **The order of the three kinds of hard: a leaning, not a commitment.** Effort, then scarcity round the merge, then pressure. Kept for now because it follows how his own rules play out (the merged camp's supply kept as is; every vote removes a mouth). Pressure also spikes at the merge. (Ideation.)
+- **Food at the very end: open.** Claude said the last few players eat comfortably; Tom: on the show "are they really hungry because a lot of times they got all the rice to themselves". Tom: "right now i'm still thinking about it". Nothing to build.
+- **Two dials for food, one for each phase. A DECISION** (the note he asked for, with the entry above). Tom: "I think I like the idea of tuning the rate that stuff is produced ... to the amount of players that are there. Isn't that ... the faucet and the sink?" Then, of the two phases: "Precisely. Make a note of that."
+  - Tribe phase: food for each player at one level (proposed: the land about three quarters of the need). Merged phase: its own level (proposed: about half). The trees never change; only the rate.
+  - Within a phase the rate can follow how many live there, so each player's share stays level as people leave.
+  - **This changes what is built** (C): today a camp's size is written down at Begin "for good" and does not shrink when someone is voted out. Following the head count is the new word. And "keep the supply as is at the merge, test first" still stands: the merged level starts as a copy.
