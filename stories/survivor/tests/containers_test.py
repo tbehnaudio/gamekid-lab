@@ -131,10 +131,9 @@ with sync_playwright() as p:
     check("- takes one; at none the row goes", ev("(id) => !CREWVIEW.crew.things.find(c => c.id === id).slots.some(q => q[0] === 'machete')", crates[0]["id"]))
     ev("() => { const s = document.querySelector('#boxadd'); s.value = 'coconut'; s.dispatchEvent(new Event('change')); }"); pg.wait_for_timeout(400)
     check("Put in: a coconut", ev("(id) => CREWVIEW.crew.things.find(c => c.id === id).slots.some(q => q[0] === 'coconut' && q[1] === 1)", crates[0]["id"]))
-    check("the card has its close button", ev("() => !!document.querySelector('#card .x')")); ev("() => document.querySelector('#card .x').click()"); pg.wait_for_timeout(300)
+    check("it is in the Items card's third column, not a card of its own (Tom, 2026-12-09: one card, three columns)", ev("() => document.querySelector('#card').hidden && !!document.querySelector('#tab-place .c3det .cardin #boxlist')"))
     # Items has a Containers kind
-    pg.click("#tools [data-tool=items]"); pg.wait_for_timeout(900)
-    if not ev("() => !!document.querySelector('#tab-place .items3')"): pg.click("#tools [data-tool=items]"); pg.wait_for_timeout(900)
+    if not ev("() => { const q = document.querySelector('#tab-place .items3'); return !!q && q.offsetParent !== null; }"): pg.click("#tools [data-tool=items]"); pg.wait_for_timeout(900)   # (Items is already open: the crate was shown in it)
     pg.click("#tab-place [data-icat=Containers]"); pg.wait_for_timeout(400)
     got = ev("() => [...document.querySelectorAll('#tab-place [data-item]')].map(b => b.getAttribute('data-item'))"); check("Items: Containers lists the four", got == ["sack", "crate", "basket_s", "basket_l"], got)
     pg.click("#tab-place [data-item=basket_l]"); pg.wait_for_timeout(300); check("details: 3 slots of 3", "3 slots of 3" in pg.inner_text("#tab-place .c3det"), pg.inner_text("#tab-place .c3det"))
