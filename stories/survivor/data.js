@@ -739,7 +739,7 @@
     else if (d.t === 'reset' && G.S) {
       const f = F();
       PILE.forEach(q => { f[q[0]] = 0; });
-      Object.assign(f, { belly: null, idol: 0, idolAt: null, packAt: null, nuts: {}, ground: [], matAt: null, advantage: 0, moreIdols: 0, notes: [], finds: [], hand: null, fishNext: 0, boat: false, view: 'top', torch: 0, torchFor: null, torchSet: null, seat: null });   // and the torch: a new season hands out a new one (sweep, 2026-12-04)
+      Object.assign(f, { belly: null, idol: 0, idolAt: null, packAt: null, nuts: {}, ground: [], matAt: null, advantage: 0, moreIdols: 0, notes: [], finds: [], hand: null, fishNext: 0, biteNext: 0, boat: false, view: 'top', torch: 0, torchFor: null, torchSet: null, seat: null });   // and the torch: a new season hands out a new one (sweep, 2026-12-04)
       if (d.crew) crew = d.crew;                                   // the host's emptied set comes with the order
       if (G.autosave) G.autosave(); setTimeout(() => location.reload(), 60);
     }

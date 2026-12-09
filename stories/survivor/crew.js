@@ -3631,6 +3631,10 @@
     crew.things = crew.things.filter(c => c.fixed); crew.palms = {}; crew.pines = {}; crew.rocks = {}; crew.bamboo = {}; crew.sticks = {}; crew.stones = {}; crew.vau = {}; crew.nets = {};   // the wells Begin put at the camps are part of the set, not of the board: they stay
     const S = crew.season; if (S) S.packs = {};
     crew.ground = []; crew.mats = {}; crew.packs = {};
+    /* THE COMPUTER PLAYERS' PACKS TOO (Tom, 2026-12-09: "Clearing the board should be clearing the flint rock"). A flint rock one of them had
+       picked up stayed in its pack through Clear board, with the pole, net and twine it had made; and its mat was still counted as laid. */
+    if (S) (S.cast || []).forEach(c => { if (c.bot) { c.bot.pack = {}; delete c.bot.matAt; delete c.bot.torches; } });
+    people.forEach(p => { p.tools = {}; });
     if (S && S.begun) campFlints();                              // each camp's flint rock is part of the set too: a fresh one is laid
     scoreFeed.length = 0; scoreSeen = {}; try { localStorage.removeItem(FEED_KEY); } catch (e) { /* fine */ }
     people.forEach(p => { p.matAt = null; p.packAt = null; p.has = []; delete p.torch; });
