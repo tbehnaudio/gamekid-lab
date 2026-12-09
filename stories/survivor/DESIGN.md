@@ -4105,3 +4105,7 @@ What was said on the call reached this chat afterwards; it fills in the flag und
   - 2 points on the ladder.
   - Tests: `tests/bench_test.py`.
   - **Not in it:** carried by two; a storm breaks it; computer players do not build one yet (their building job carries bamboo only), though they will sit on one. The sitter's picture still shows a chair's two posts.
+
+### 2026-12-09 09:50, typed: "What about casting a line into a shoal". ANSWERED, NOT DECIDED
+
+- Claude's answer (C): yes. Every method can use a shoal. The pole's float dropped into the ripples bites fast (and each fish landed is one off the shoal); the spear sees shadows often there; the net works only there. Away from a shoal the pole and spear still work, slowly.
