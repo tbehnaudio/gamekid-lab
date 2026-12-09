@@ -3874,3 +3874,13 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
   - **Computer players** take sticks and coconuts off the same counts as players. They used to take an armful from any tree, without end. They still walk to one tree or palm and gather the ones round it in the same stop.
   - Tests: `tests/numbers_test.py`; the bamboo, palm, fire, building and camp-count tests carry the new numbers.
   - **Not in it yet:** twine and the beach hibiscus; the new things to build (step 5); the host page still shows no count of what a camp has left.
+
+### 2026-12-08, about 17:00 to 19:10, the belly and the bucket (by voice). LOGGED, NOT BUILT
+What was said on the call reached this chat afterwards; it fills in the flag under 17:27.
+- **Two meals a game day feels right.** Tom: "I think it feels right." In Fantasy Live that is a meal about every two real days; in Prime time about every 17 hours. (C)
+- **A shortest game day of 24 real hours** (Claude's, with that rhythm): shorter and the belly wants feeding too often. Not built.
+- **The belly is one of several reasons to log in**, not the only one (Tom: "That's a good point, thinking about the belly as one of several"). Each wants its own rhythm: the belly, a fish trap that fills sooner, tree mail, the bench.
+- **The bucket.** Tom: "we just use 26 as our ... guidepost for the container size of a game of Survivor ... that's our bucket ... and we can map it to game days in real life. Is that what's happening?" Yes: the economy is tuned inside 26 game days; the schedule maps them onto real days (37 for Prime time, 105 for Fantasy Live).
+- **The slinky stretched a little too far.** Tom: "you stretch it out a little too far, so that there's just a bit too much space. But if you were to cut those spaces in half, then that would be good again."
+- **The rule he asked to log, for later:** keep meals about a real day apart, whatever the format. The way offered (C): camp days inside a game day, one dial (1 for Prime time, 2 for Fantasy Live); the belly and food run on camp days, building stays on game days, a meal pays half so a season scores the same. This is the "bifurcating" of 17:28: after everything is built and tuned on one clock, not before.
+- **Is the slinky a standard method?** Tom asked. Yes: a time scale, one multiplier between the game's clock and the real one, as speed servers do. Coils of different lengths (to match episode gaps) are possible but make hunger uneven; Claude's pick is even coils. Not decided.
