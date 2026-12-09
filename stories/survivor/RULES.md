@@ -219,6 +219,8 @@ See it all on `survivor_balance.html`.
 - The rate matters, not the total. Three tiers in every mechanic: easy pays least, hard pays most.
 - Players see no numbers between reveals. The score resets after each reveal.
 - TODO: score duration is a season setting; the reveal; the journal.
+- Camp points decide nothing by rule (Tom, 2026-12-09). Immunity challenges are where a tribe wins. What points are worth is the host's call each time. No catch-up rule.
+- TODO a scoreboard for host and crew only: season totals, since the last challenge, and where from. Players keep their own count in the journal.
 - TODO camp work as a challenge the host sets on the fly (most fish, most firewood); tribe totals, hidden from other tribes.
 
 ## Sleep and sitting (TODO)
