@@ -124,7 +124,13 @@
   const RESOURCES = {
     /* THE NUMBERS FLIPPED TOGETHER (2026-12-08, step 4 of the build; all Claude's (C), from the season model in tools/survivor_season.js):
        more plants for the fuller look, each slow to come back, slowest from bare. Waits are game days. */
-    palm:   { name: 'Coconut palm', tile: ['P', 'Pg'], camp: { n: 48, band: [0, 60] },
+    /* PER PLAYER (Tom, 2026-12-09: "Yes, per player"; "Yes, it should be scaled like that"). What goes in one mouth scales with how many live
+       at a camp: perHead. A camp's size is its tribe's at Begin (season.sizes), 6 where no tribe lives. The plants and rocks drawn on the island
+       are the same at every camp (48 palms, 24 grub rocks: what 6 players get at 8 palms and 4 rocks a head); what changes with the tribe's size
+       is what they give: a palm's coconut comes back in 8 days x (6 / the tribe's size), and one grub a head hides each day. So 6 get what they
+       always did, and every player has the same food at any size. (Counting trees out per head would mean redrawing the island on every
+       device at Begin: see DESIGN.md, 2026-12-09.) */
+    palm:   { name: 'Coconut palm', tile: ['P', 'Pg'], camp: { n: 48, band: [0, 60], perHead: 8 },
               gives: { coconut: { each: 1, gaps: [8] },                                  // one a palm; back 8 game days after it is shaken down (20 at first; the test season of 2026-12-08 showed a tribe of 6 on 6 grubs a day from day 5 to day 21. 48 palms / 8 days = 6 a day, with the grubs the 12 meals it needs)
                        frond:   { each: 3, gaps: [6, 4, 2] } } },                        // cut with a blade; a bare palm rests and gives nothing until one is back
     pine:   { name: 'Screw pine', tile: ['V', 'Vg'], camp: { n: 20, band: [5, 60] },
@@ -141,8 +147,8 @@
               gives: { twine: { each: 2, gaps: [4, 2] } } },                             // stripped with a blade; the bark grows back (C)
     bamboo: { name: 'Bamboo stand', tile: ['m'], camp: { n: 20, band: [12, 60], apart: 5 },
               gives: { bamboo: { each: 3, gaps: [3, 2, 1] } } },
-    rock:   { name: 'Live rock', tile: ['r', 'rk'], camp: { n: 24, band: [10, 40] },
-              gives: { grub: { aDay: 6 } } },                                            // of a camp's live rocks, this many hide a grub each day
+    rock:   { name: 'Live rock', tile: ['r', 'rk'], camp: { n: 24, band: [10, 40], perHead: 4 },
+              gives: { grub: { aDay: 6, perHead: 1 } } },                                            // of a camp's live rocks, this many hide a grub each day
     tree:   { name: 'Firewood tree', tile: ['t', 'D'], camp: { n: 96, band: [0, 60], rings: [[20, 24], [40, 36], [60, 36]] },   // 96 of a camp's trees drop sticks (they show at its foot), so many in each ring out from the beach; its other trees give none
               gives: { wood: { each: 2, gaps: [4, 2] } } }                               // sticks picked up under it, shared by everyone
   };
@@ -244,13 +250,13 @@
     BUILT: () => Object.keys(BUILDS).filter(k => BUILDS[k].host).map(k => [k, BUILDS[k].host]).concat(Object.keys(FIXTURES).filter(k => FIXTURES[k].built).map(k => [k, FIXTURES[k].host])),
     WELLS: () => Object.keys(FIXTURES).filter(k => FIXTURES[k].well).map(k => [k, FIXTURES[k].host]),
     WORLD: () => { const c = RESOURCES.tree.camp; return { reach: c.band[1], trees: c.n, rings: c.rings, clear: SPAWN_CLEAR }; },
-    PALM: () => { const c = RESOURCES.palm.gives.coconut; return { each: c.each, gaps: c.gaps }; },
+    PALM: () => { const c = RESOURCES.palm.gives.coconut, p = RESOURCES.palm.camp; return { each: c.each, gaps: c.gaps, n: p.n, perHead: p.perHead }; },
     FROND: () => { const f = RESOURCES.palm.gives.frond; return { each: f.each, regrow: f.gaps[f.gaps.length - 1] * 24, gaps: f.gaps }; },   // (regrow: hours for one to come back to a nearly full plant; gaps: the whole curve, in days)
     STONE: () => { const s = RESOURCES.shore.gives.stone; return { each: s.each, gaps: s.gaps }; },   // a beach stone coming back; an inland one never does
     TWINE: () => { const f = RESOURCES.vau.gives.twine; return { each: f.each, gaps: f.gaps }; },
     LEAF: () => { const f = RESOURCES.pine.gives.leaf; return { each: f.each, regrow: f.gaps[f.gaps.length - 1] * 24, gaps: f.gaps }; },
     BAMBOO: () => { const f = RESOURCES.bamboo.gives.bamboo; return { each: f.each, regrow: f.gaps[f.gaps.length - 1] * 24, gaps: f.gaps }; },
-    GRUB: () => ({ live: RESOURCES.rock.camp.n, grubs: RESOURCES.rock.gives.grub.aDay }),
+    GRUB: () => ({ live: RESOURCES.rock.camp.n, grubs: RESOURCES.rock.gives.grub.aDay, perHead: RESOURCES.rock.gives.grub.perHead, rocksAHead: RESOURCES.rock.camp.perHead }),
     SPAWN: () => { const c = k => RESOURCES[k].camp; return { max: SPAWN_MAX, palms: { n: c('palm').n, band: c('palm').band }, rocks: { n: c('rock').n, band: c('rock').band }, bamboo: { n: c('bamboo').n, band: c('bamboo').band, apart: c('bamboo').apart }, pines: { n: c('pine').n, band: c('pine').band }, vau: { n: c('vau').n, band: c('vau').band }, shore: { n: c('shore').n, band: c('shore').band }, scree: { n: c('scree').n, band: c('scree').band } }; }
   };
   /* ONE REGROWTH RULE FOR EVERY PLANT (Tom, 2026-12-08: "This system should be universal across all plants"; "More time between the first

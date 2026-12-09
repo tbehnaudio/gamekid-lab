@@ -1489,7 +1489,7 @@
   G.SURVIVOR_FROND = FROND;
   function palmNow(k, now) {                                     // the palm as it stands now, its fronds grown back as far as they have
     const q = (palms()[k] || [0, 0]).slice(); q[2] = q[2] || 0; q[3] = q[3] || 0; q[4] = q[4] || 0;
-    { const r = CAT.grow(q[0], q[1], PALM.each, PALM.gaps, now, DAY_MS); q[0] = r[0]; q[1] = r[1]; }   // its coconuts come back too (Tom, 2026-12-08: one system for every plant)
+    { const r = CAT.grow(q[0], q[1], PALM.each, palmGaps(k), now, DAY_MS); q[0] = r[0]; q[1] = r[1]; }   // its coconuts come back too (Tom, 2026-12-08: one system for every plant)
     if (!q[4]) { const r = CAT.grow(q[2], q[3], FROND.each, FROND.gaps, now, DAY_MS); q[2] = r[0]; q[3] = r[1]; }
     return q;
   }
@@ -1656,7 +1656,7 @@
   const mix = (a, b, c) => { let h = (a * 73856093) ^ (b * 19349663) ^ (c * 83492791); h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   const liveOf = {};
   function campLive(b) {                                          // the live rocks of one camp: worked out once, the same on every device
-    if (liveOf[b.name]) return liveOf[b.name];
+    const key = [b.name, liveAt(b)].join('|'); if (liveOf[key]) return liveOf[key];
     const xs = b.line.map(p => p[0]), ys = b.line.map(p => p[1]), all = []; let cx = xs.reduce((a, v) => a + v, 0) / xs.length, cy = ys.reduce((a, v) => a + v, 0) / ys.length;
     /* THE LIVE ROCKS ARE THE ONES NEAREST WHERE THE TRIBE LIVES (2026-12-05). They used to be the ones nearest the middle of the
        camp's ground; on Monuriki that ground is most of the island, so its live rocks were up in the hills, a long walk from
@@ -1669,9 +1669,23 @@
       all.push([x, y, Math.hypot(x - cx, y - cy)]);
     }
     all.sort((p, q) => p[2] - q[2] || p[0] - q[0] || p[1] - q[1]);
-    return (liveOf[b.name] = all.slice(0, GRUB.live).map(p => p[0] + ',' + p[1]));
+    return (liveOf[key] = all.slice(0, liveAt(b)).map(p => p[0] + ',' + p[1]));
   }
   const BOUNDS = () => (G.ISLAND_SET && G.ISLAND_SET.bounds) || [];
+  /* HOW MANY LIVE AT A CAMP (Tom, 2026-12-09: food is per player). The tribe's size at Begin (season.sizes, one a tribe, set by the host's
+     page and never shrunk: a camp does not change when someone is voted out). A place is the camp of the tribe whose beach is nearest,
+     within 80 tiles; where no tribe lives, 6. */
+  const HEADS = 6;
+  function sizeAt(wx, wy) { const S = crew.season, sz = S && S.begun && S.sizes; if (!sz || !G.islandBeach) return HEADS; let best = HEADS, bd = 81;
+    (S.tribes || []).forEach((tr, i) => { const c = tr.camp && G.islandBeach(tr.camp); if (!c || !(sz[i] > 0)) return; const d = Math.max(Math.abs(c.x - wx), Math.abs(c.y - wy)); if (d < bd) { bd = d; best = sz[i]; } }); return best; }
+  G.survivorSizeAt = sizeAt;
+  /* a coconut's wait at this palm: 8 days for 6 players, 4 for 12, 12 for 4 */
+  function palmGaps(k) { const c = String(k).split(','), n = sizeAt(+c[0], +c[1]); if (n === HEADS || !PALM.perHead) return PALM.gaps;
+    const by = PALM.n / (PALM.perHead * n); return PALM.gaps.map(g => g * by); }
+  G.survivorPalmGaps = (x, y) => palmGaps(x + ',' + y);
+  const grubsAt = b => { const n = sizeBound(b); return GRUB.perHead ? Math.max(1, Math.round(GRUB.perHead * n)) : GRUB.grubs; };   // grubs a day at this camp: one a head
+  const liveAt = b => GRUB.rocksAHead ? Math.min(GRUB.live, Math.round(GRUB.rocksAHead * sizeBound(b))) : GRUB.live;   // its live rocks: four a head, of the 24 that stand there
+  function sizeBound(b) { const land = ((G.ISLAND_SET && G.ISLAND_SET.boat) || []).filter(q => /CAMP/.test(q.name)).map(q => G.islandBeach && G.islandBeach(q.name)).find(pt => pt && inPoly(b.line, pt.x + 0.5, pt.y + 0.5)); return land ? sizeAt(land.x, land.y) : HEADS; }
   const campAt = (wx, wy) => { const B = BOUNDS(), b = B.find(q => q.kind === 'camp' && inPoly(q.line, wx + 0.5, wy + 0.5)); if (b) return b;
     const near = (q, x, y) => [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2], [2, 2], [-2, -2], [2, -2], [-2, 2]].some(d => inPoly(q.line, x + d[0] + 0.5, y + d[1] + 0.5));   // a piece's outline runs along the pier's tip: the end tiles count
     const part = B.find(q => q.of && near(q, wx, wy)); return part ? B.find(q => q.kind === 'camp' && q.name === part.of) || null : null; };   // a piece of a camp (the North-East Pier: Tom, 2026-12-07) is that camp's ground
@@ -1681,7 +1695,7 @@
     const at = ISLAND.where(G.mapId, x, y), b = campAt(at.x, at.y); if (!b) return false;
     const day = dayNo();
     const order = campLive(b).slice().sort((p, q) => { const a = p.split(','), c = q.split(','); return mix(+a[0], +a[1], day) - mix(+c[0], +c[1], day); });
-    return order.slice(0, GRUB.grubs).indexOf(at.x + ',' + at.y) >= 0;
+    return order.slice(0, grubsAt(b)).indexOf(at.x + ',' + at.y) >= 0;
   }
   /* THE FLINT ROCK (Tom, 2026-12-07, by voice). "each camp is supposed to have one flint rock that randomly spawns out in the jungle.
      That's a one time use. That every time you finish using it, it respawns back out there in another spot ... in order to start
@@ -1718,7 +1732,7 @@
   }
   G.survivorCampOf = (wx, wy) => { const b = campAt(wx, wy); return b ? b.name : null; };   // which camp's ground a tile is on (the host's page)
   G.survivorLiveRocks = name => { const b = ((G.ISLAND_SET && G.ISLAND_SET.bounds) || []).find(q => q.name === name); return b ? campLive(b) : []; };   // for the host's page and for tests
-  G.survivorGrubToday = (wx, wy) => { const b = campAt(wx, wy); if (!b) return false; const day = dayNo(); return campLive(b).slice().sort((p, q) => { const a = p.split(','), c = q.split(','); return mix(+a[0], +a[1], day) - mix(+c[0], +c[1], day); }).slice(0, GRUB.grubs).indexOf(wx + ',' + wy) >= 0; };
+  G.survivorGrubToday = (wx, wy) => { const b = campAt(wx, wy); if (!b) return false; const day = dayNo(); return campLive(b).slice().sort((p, q) => { const a = p.split(','), c = q.split(','); return mix(+a[0], +a[1], day) - mix(+c[0], +c[1], day); }).slice(0, grubsAt(b)).indexOf(wx + ',' + wy) >= 0; };
   /* a coconut is opened on a rock the slow way: six bashes (the machete does it at once: see eat) */
   const bash = (x, y) => work(x, y, 6, 'BASH', async () => { const f = F(); f.coconut--; f.coconut_o = (f.coconut_o || 0) + 1; G.toast('COCONUT OPEN'); G.autosave(); });
   USE.rk = USE.r;

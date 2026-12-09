@@ -3988,3 +3988,12 @@ What was said on the call reached this chat afterwards; it fills in the flag und
   - They are placed by the same rule as the plants, spread at random in their bands. **Where they ought to lie (rocky shore, outcrops) waits for the next pass over the island's topography**, as Tom said.
   - Computer players ring their pit from the patches.
   - **Not in it yet:** the host's map shows the patch but not whether its stone is there.
+
+- **BUILT 2026-12-09: food is per player.** Numbers are Claude's (C). **Built a different way from how it was put to Tom: see the flag.**
+  - **Begin writes down how many live at each camp** (`season.sizes`), for good. A camp does not change when someone is voted out. Where no tribe lives, 6.
+  - **Coconuts:** a palm's coconut comes back in 8 days for 6 players, 4 days for 12, 16 days for 3. That is one coconut a player a day at any size.
+  - **Grubs:** one a head hides each day, on four live rocks a head, of the 24 rocks that stand at a camp. So 3 players have 3 grubs on 12 rocks; 12 players have 12 grubs on 24.
+  - **Six players get exactly what they got before.**
+  - Tests: `tests/per_player_test.py`.
+  - **THE FLAG.** Tom was asked "8 palms for each player ... a tribe of 6 gets 48, a tribe of 12 gets 96" and said yes. What is built gives the same food a head, but the trees drawn on the island stay 48 at every camp: a bigger tribe's palms bear faster, a smaller tribe's slower. The reason: the island is worked out on every device from the set alone, before Begin; counting trees out per head means every device redrawing the island when the season begins (the host's page, each player's game, the caches of both). That can be done, as its own careful piece of work, if he wants the trees themselves to differ. The difference a player would see: a tribe of 12 starts with 48 coconuts on its palms, not 96 (4 each, not 8), and then gets them back twice as fast.
+  - **Not in it:** screw pines are not scaled (20 pines give 60 leaves, 20 mats: enough for 12). Tribes of more than 6 cannot be made yet (step 6), so the larger sizes are tested by setting the number, not by playing one. Rice as a reward sized per head: not built.
