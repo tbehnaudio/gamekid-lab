@@ -4232,3 +4232,4 @@ What was said on the call reached this chat afterwards; it fills in the flag und
   - This agrees with the standing rule (RULES, Score: "Players see no numbers between reveals").
   - To check with him (C): the standing rule also says the score resets after each reveal. The scoreboard would keep the season's total as well as the count since the last one. Both can be true: asked when it is built.
 - Queued after the clean-up, with the rest.
+- Tom, typed, 2026-12-09 15:44: "Only the host and the crew get to see the scoreboard". (Confirms the entry above.)
