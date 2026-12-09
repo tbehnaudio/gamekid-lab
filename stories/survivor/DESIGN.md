@@ -4067,3 +4067,10 @@ What was said on the call reached this chat afterwards; it fills in the flag und
 - Tom: "I don't think a cast limit is the right way of limiting it." "Shouldn't it be limited by the rate of fish?" "Perhaps, maybe".
 - Put to him (C): the water by a camp holds a shoal. A cast takes from it and it fills back over time, slowest from empty: the one regrowth rule the plants use. Then the net is limited by the sea, not by a counter. The shoal is for the net only; the spear and the pole stay limited by effort ("Fish is not scaled"), unless he says otherwise.
 - He has not said yes or build. Until he does, what is built stays: 2 casts a day in one camp's water (Claude's, and he does not think it right).
+
+### 2026-12-09 09:40, typed: one fishing system for every method? A QUESTION, NOT DECIDED
+
+- Tom: "Do you think that the fishing system should be universal and just tuned for the method?"
+- Claude's view (C): yes. One stock of fish in the water by each camp, filling back by the one regrowth rule. Every method takes from it; a method is only how fast and how surely it takes (spear steady, pole a gamble, net a lot at once for two people, made gear about half). A second, bigger stock out deep is what the raft reaches.
+- What it would change, to flag: today the spear and the pole never run out (2026-12-09 05:36, "not scaling the fish" still holds: the stock would be per camp, not per player). With one stock, fish near a camp can be fished out for the day. Won gear would then save time more than it adds food.
+- Waiting for his word. Nothing built.
