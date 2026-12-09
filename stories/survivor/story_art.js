@@ -513,6 +513,16 @@
     seated(x, y, kind) { const L = kind !== 'bench_r', R = kind !== 'bench';
       if (L) { G.rect(x + 3, y + 7, 2, 7, IN); G.rect(x + 3, y + 8, 1, 5, MT); G.rect(x + 4, y + 13, 1, 1, IN); } if (R) { G.rect(x + 11, y + 7, 2, 7, IN); G.rect(x + 11, y + 8, 1, 5, MT); G.rect(x + 11, y + 13, 1, 1, IN); }
       const x0 = L ? x + 2 : x, x1 = R ? x + 14 : x + 16; G.rect(x0, y + 11, x1 - x0, 2, IN); G.rect(x0 + (L ? 1 : 0), y + 11, x1 - x0 - (L ? 1 : 0) - (R ? 1 : 0), 1, AM); },
+    /* a thing falls from what gave it to the ground: a, b the two tiles' places on the screen; k frames since it left; f: { item, air, bounce } (frames in the air, frames of the one small bounce) */
+    fall(a, b, k, f) { const x0 = a.x + 4, y0 = a.y, x1 = b.x + 4, y1 = b.y + 5; let x, y;
+      if (k < f.air) { const u = k / f.air; x = x0 + (x1 - x0) * u; y = y0 + (y1 - y0) * u * u - Math.sin(u * Math.PI) * 5; } else { const u = Math.min(1, (k - f.air) / f.bounce); x = x1; y = y1 - Math.sin(u * Math.PI) * 4; }
+      G.ctx.drawImage(G.itemIcon(f.item), Math.round(x), Math.round(y)); },
+    /* what moves over a burning fire pit: steam off the pot while it cooks, or sparks, more of them the higher the fire. k the frame; f: { pot, cooking, lvl } */
+    fireLife(x, y, k, f) { if (f.pot) { if (f.cooking) { G.rect(x + 6 + (k % 3), y - 1 - (k % 4), 1, 1, CR); G.rect(x + 9 - (k % 2), y + 1 - ((k + 2) % 4), 1, 1, CR); } } else for (let n = 0; n < f.lvl; n++) G.rect(x + 4 + (k * (3 + n * 2)) % 8, y + 4 - n - ((k + n * 2) % 5), 1, 1, n % 2 ? AM : BT); },
+    /* a thing on its way between the ground and the hands: a to b on the screen, e how far along (0 to 1), hop how high it is off the line; f: { item, shadow } */
+    flying(a, b, e, hop, f) { const x = a.x + (b.x - a.x) * e, y = a.y + (b.y - a.y) * e; if (f.shadow) G.rect(Math.round(x) + 2, Math.round(y) + 8, 4, 1, IN); G.ctx.drawImage(G.itemIcon(f.item), Math.round(x), Math.round(y - hop)); },
+    /* what lies on a table, seen on the map: the first six things, piled and overlapping in two rows. ids: what is on it */
+    tableTop(x, y, ids) { ids.slice(0, 6).forEach((id, i) => { const ic = G.itemIcon(id); if (ic) G.ctx.drawImage(ic, x + 1 + (i % 3) * 3 + (i > 2 ? 1 : 0), y - 1 + (i > 2 ? 3 : 0)); }); },
   };
 
   /* ---------------- HOW FISHING LOOKS (Tom, 2026-12-09) ----------------

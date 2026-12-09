@@ -840,11 +840,7 @@
   G.overlays.push(function drawFall() {
     if (!fall || fall.map !== G.mapId || G.state.scene !== 'world' || !G.cam) return;
     const k = G.tick - fall.t0, a = G.at(fall.from[0], fall.from[1]), b = G.at(fall.to[0], fall.to[1]);       // from the tree to the ground, in either view
-    const x0 = a.x + 4, y0 = a.y, x1 = b.x + 4, y1 = b.y + 5;
-    let x, y;
-    if (k < fall.air) { const u = k / fall.air; x = x0 + (x1 - x0) * u; y = y0 + (y1 - y0) * u * u - Math.sin(u * Math.PI) * 5; }   // out and down, faster as it falls
-    else { const u = Math.min(1, (k - fall.air) / fall.bounce); x = x1; y = y1 - Math.sin(u * Math.PI) * 4; }                       // one small bounce
-    G.ctx.drawImage(G.itemIcon(fall.item), Math.round(x), Math.round(y));
+    G.SURVIVOR_VIEW.fall(a, b, k, fall);   // (the picture: story_art.js)
   });
 
   /* collecting: face a thing and reach for it or press the button (or, for a kind in WALK_OVER, walk over it). It goes into the backpack, if the backpack is
@@ -1431,8 +1427,7 @@
       const r = ISLAND.rooms(c).find(q => q[0] === G.mapId); if (!r) return;
       const at = G.at(r[1], r[2]), k = G.tick >> 2, pot = potOn(c), lvl = lvlAt(c, now);
       if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return;
-      if (pot) { if (c.batch) { G.rect(at.x + 6 + (k % 3), at.y - 1 - (k % 4), 1, 1, C.CR); G.rect(at.x + 9 - (k % 2), at.y + 1 - ((k + 2) % 4), 1, 1, C.CR); } }
-      else for (let n = 0; n < lvl; n++) G.rect(at.x + 4 + (k * (3 + n * 2)) % 8, at.y + 4 - n - ((k + n * 2) % 5), 1, 1, n % 2 ? C.AM : C.BT);
+      G.SURVIVOR_VIEW.fireLife(at.x, at.y, k, { pot, cooking: !!c.batch, lvl });   // (the picture: story_art.js)
     });
   });
 
@@ -2180,9 +2175,7 @@
     let a, b, hop = 0;
     if (q.down) { a = overHead(); const t = G.at(q.down[0], q.down[1]); b = { x: t.x + 4, y: t.y + 5 }; hop = 0; }            // set down: from over the head to the ground in front
     else { const t = G.at(q.from[0], q.from[1]); a = { x: t.x + 4, y: t.y + 5 }; b = atHand(); hop = Math.sin(k * Math.PI) * 7; }   // pulled in: an arc to the reaching hand
-    const x = a.x + (b.x - a.x) * e, y = a.y + (b.y - a.y) * e - hop;
-    if (!q.down) { G.rect(Math.round(a.x + (b.x - a.x) * e) + 2, Math.round(a.y + (b.y - a.y) * e) + 8, 4, 1, C.IN); }   // its shadow, along the ground
-    G.ctx.drawImage(G.itemIcon(q.item), Math.round(x), Math.round(y));
+    G.SURVIVOR_VIEW.flying(a, b, e, hop, { item: q.item, shadow: !q.down });   // (the picture: story_art.js)
   });
   function grabAhead() {                                         // pick up what lies right in front into your hands. false: nothing there to take
     const f = F(), q = front(), l = lyingAt(G.mapId, q.x, q.y);
@@ -2408,7 +2401,7 @@
     if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || packView || tableView) return;
     crew.things.forEach(c => { if (c.kind !== 'table' || !c.spots || !c.spots.length) return;
       const r = ISLAND.rooms(c).find(q => q[0] === G.mapId); if (!r) return; const at = G.at(r[1], r[2]); if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return;
-      c.spots.slice(0, 6).forEach((id, i) => { const ic = G.itemIcon(id); if (ic) G.ctx.drawImage(ic, at.x + 1 + (i % 3) * 3 + (i > 2 ? 1 : 0), at.y - 1 + (i > 2 ? 3 : 0)); }); });
+      G.SURVIVOR_VIEW.tableTop(at.x, at.y, c.spots); });   // (the picture: story_art.js)
   });
   /* every site shows what it needs: a bar for each resource, tagged with its picture, filling as it goes in */
   /* THE MINI MAP (Tom, 2026-12-06: "The mini map on the console view doesn't show ... It's very needed"). There was none: only the

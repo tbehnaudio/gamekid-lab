@@ -24,7 +24,7 @@ The picture is handed plain facts and nothing else. Each picture's comment says 
 ## The parts, in order. Each is tested and merged before the next. No part changes how the game plays.
 
 1. **DONE 2026-12-09.** The fishing view and the shoal ripples. The rustle, the belly bar, the thirst bar, a half-built thing's bars, the placing ghost, the seat's posts (and a bench's now look like a bench's).
-2. The rest of the game's small overlays: the falling item, fires and flames, the turned rock, the stands and tops, the table tops, the flying item, the prompt line, the hands.
+2. **Begun 2026-12-09.** Done: the falling item, the fire's sparks and steam, the flying item, the table tops. Left: the Tribal flames and torches, the turned rock's ground, the prompt line, the hands.
 3. The game's big views: the backpack, the table, the map and the mini map.
 4. `cast.js`: the other players' poses, the voting booth and the parchment.
 5. `crew.js`: the host's map markers, then the opening film (the boat ride), then the cards.
