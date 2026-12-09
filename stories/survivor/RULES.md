@@ -241,6 +241,9 @@ See it all on `survivor_balance.html`.
 - Needs the gear, and the gear is won.
 - Spear is skill: one shadow at a time, three throws. About 16 meals an hour.
 - TODO rod: luck, about 22 an hour. TODO raft: 1 in 3 big, about 30. Sizes: small 1, medium 2, big 3 meals.
+- Gear you make fishes noticeably worse than gear you win (Tom, 2026-12-09). TODO.
+- Won spear: steady. Won pole: swings, about the same on average. Made pole (bamboo and twine): the slowest. TODO.
+- At the merge the camp's supply stays as it was. A big camp's trees are spread wider, not more. TODO (the spreading).
 
 ## Tribal Council
 - Two sites on Mana. Move a tribe to either. Stumps match who was sent.

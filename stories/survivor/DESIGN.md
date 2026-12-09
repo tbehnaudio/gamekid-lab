@@ -4003,3 +4003,14 @@ What was said on the call reached this chat afterwards; it fills in the flag und
 - Tom, answering "the same food a player with 48 trees drawn, or more trees at a big camp": "Maybe not more trees, but just spread out. and more full, I guess, to look more full."
 - Claude's reading (C), to check with him: the count stays 48 at every camp. A big camp's palms are spread over more ground, and the camp is drawn to look fuller. "More full" could mean fuller palms (more coconuts showing on each) or a fuller-looking grove: not settled.
 - This keeps what is built (food per player by how fast the palms bear). Nothing is rebuilt until he says build.
+
+### 2026-12-09 07:33, typed: gear you make, the pole and the spear, the merge, a big camp. DECISIONS, NOT BUILT YET
+
+- **Made gear is worse than won gear.** Tom: "If we have gear you can make for fishing like a pole or net or spear then that cheapens the reward aspect of the gear. So the heals from gear built from resources should be noticeably worse. We need a reason for the gear."
+- **The first to build: a worse fishing pole you make.** Tom: "I like the idea of being able to build a worse version of a fishing pole for now. Let's start with that first with maybe with some amount of bamboo and some amount of twine."
+- **Spear and pole.** Tom: "The spear should be consistently slow but reliable. The pole should be sometimes slower with the chance of being faster is how I imagine it. I see a pole and a spear to be fairly equal in that regard with the decision being in your gamble. A built pole would be the slowest of them all".
+  - So, the order by fish an hour on average: won spear about the same as won pole; the made pole below both. The spear is steady, the pole swings.
+  - This answers the open question "is the pole made or won": both. The won one is a reward; the made one is the slow one.
+- **The merge.** Tom: "At merge I'd like to test first just keeping the supply as is. And see how that plays out in the meta." So a merged camp keeps the food it was sized for at Begin. That is what is built already (sizes are written down at Begin, for good).
+- **A big camp.** Tom: "Maybe at a big camp, the trees can just be a bit more spread apart. More walking but that's life. Some camps really are better than others." With the 07:33 voice entry above: same count of palms, spread wider at a big camp. Not built.
+- A catch for him (C): the net was logged at 05:44 as "a real item with its own method". By this entry a net you make must also fish worse than one that is won, or the net is won only. Not settled.
