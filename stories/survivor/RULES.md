@@ -256,6 +256,7 @@ See it all on `survivor_balance.html`.
 - Won spear: steady. Won pole: swings, about the same on average (TODO; the 22 an hour above is out of date).
 - Made pole: 2 bamboo, 3 twine. Float, wait, A when it goes under. Wait 4 to 12 min; 1 in 5 it is 30 to 90 s. About 9 an hour. One fish a trip. Own, not a tribe tool. (C)
 - Bots with Food 2 or 3 and no spear make a pole and fish with it; 85 in 100 bites landed. (C)
+- The map never changes in a season (Tom, 2026-12-09). The tuning may differ by phase: separate tribes, merged. TODO the phase dials.
 - At the merge the camp's supply stays as it was. A big camp's trees are spread wider, not more. TODO (the spreading).
 
 ## Tribal Council

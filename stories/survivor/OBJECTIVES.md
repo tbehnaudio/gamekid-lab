@@ -48,6 +48,8 @@ Tom agreed to start at 100, 85, 60 on 2026-12-09. To be measured, not assumed.
 
 ## What it must not become
 
+- A map that changes under the players. The island stays as it is; only the numbers behind it may be tuned by phase. (Tom)
+
 - A list of chores. "Survivor, a lot of times, is a bit of boring sitting on a beach." (Tom)
 - A game where camp points decide who wins.
 - A game that can be farmed in the open world. (A mini game is different: controlled farming, allowed.) (Tom)
