@@ -411,14 +411,14 @@
   }
   function fishPlan(p) {                                          // the tribe's spear, and the shore nearest it
     const spear = toolNear(p, 'fishgear'); if (!spear) return null; const L = botLand(p); if (!L || !L.shore || !L.shore.length) return null;
-    let shore = null; L.shore.forEach(q => { if (!shore || dist([spear.x, spear.y], q) < dist([spear.x, spear.y], shore)) shore = q; }); return { spear, shore };
+    const W = botWater(p, [spear.x, spear.y]); return W && W.shore ? { spear, shore: W.shore, W } : null;
   }
   function botFish(p, plan) {
     const pk = botPack(p.cast), FI = (G && G.SURVIVOR_FISH) || { gap: [60, 120] }, job = { kind: 'fish', limit: 1e9 }, spear = plan.spear; let tries = 0;
     const back = () => botLeg(p, job, [spear.x, spear.y], 'return', BOTS.work / 2, () => { if (pk.fishgear > 0) { pk.fishgear = 0; spear.put(); p.tools = {}; quiet(); } if (pk.fish > 0) return botCookFind(p, job, 'fish'); botHome(p); });   // THE SPEAR GOES STRAIGHT BACK
     const wait = () => { if (p.job !== job) return; const sea = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([i, j]) => SEA_T(tileOf('world', p.x + i, p.y + j))); if (sea) botFace(p, p.x + sea[0], p.y + sea[1]);
-      job.stage = 'work'; job.until = tick + Math.round((FI.gap[0] + Math.random() * (FI.gap[1] - FI.gap[0])) * 60); job.at = () => { tries++;   // a shadow comes by: three throws at it
-        if (Math.random() < BOTS.fishHit) { pk.fish = (pk.fish || 0) + 1; deedOf(p.cast, 'food'); quiet(); return back(); }
+      job.stage = 'work'; job.until = tick + Math.round((FI.gap[0] + Math.random() * (FI.gap[1] - FI.gap[0])) * 60 * waterMult(plan.W)); job.at = () => { tries++;   // a shadow comes by: three throws at it
+        if (Math.random() < BOTS.fishHit) { const sh = liveShoal(plan.W); if (sh) shoalOff(sh, 1); pk.fish = (pk.fish || 0) + 1; deedOf(p.cast, 'food'); quiet(); return back(); }
         if (tries >= BOTS.fishTries) return back(); wait(); }; };
     botGo(p, job, [spear.x, spear.y], () => { if (!spear.take()) return botHome(p); pk.fishgear = 1; p.tools = { fishgear: 1 }; quiet();
       if (p.x === plan.shore[0] && p.y === plan.shore[1]) return wait(); if (!routeTo(p, { x: plan.shore[0], y: plan.shore[1] })) return back(); job.stage = 'carry'; p.then = wait; });   // onto the shore itself, facing the sea
@@ -429,29 +429,38 @@
      One bite a trip. The pole is their own: it stays in their pack. */
   function botPoleFish(p) {
     const pk = botPack(p.cast), L = botLand(p), PL = window.SURVIVOR_CATALOG.TUNE.pole, job = { kind: 'polefish', limit: 1e9 }; if (!L || !L.shore || !L.shore.length) return false;
-    const shore = nearestOf(p, L.shore, () => true); if (!shore) return false;
+    const W = botWater(p, [p.x, p.y]); if (!W || !W.shore) return false; const shore = W.shore;
     const wait = () => { if (p.job !== job) return; const sea = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([i, j]) => SEA_T(tileOf('world', p.x + i, p.y + j))); if (sea) botFace(p, p.x + sea[0], p.y + sea[1]);
-      const r = Math.random() < PL.luck ? PL.quick : PL.wait; job.stage = 'work'; job.until = tick + Math.round((r[0] + Math.random() * (r[1] - r[0])) * 60);
-      job.at = () => { if (Math.random() < BOTS.poleHit) { pk.fish = (pk.fish || 0) + 1; deedOf(p.cast, 'food'); quiet(); return botCookFind(p, job, 'fish'); } botHome(p); }; };
+      const r = Math.random() < PL.luck ? PL.quick : PL.wait; job.stage = 'work'; job.until = tick + Math.round((r[0] + Math.random() * (r[1] - r[0])) * 60 * waterMult(W));
+      job.at = () => { if (Math.random() < BOTS.poleHit) { const sh = liveShoal(W); if (sh) shoalOff(sh, 1); pk.fish = (pk.fish || 0) + 1; deedOf(p.cast, 'food'); quiet(); return botCookFind(p, job, 'fish'); } botHome(p); }; };
     botGo(p, job, shore, wait); return true;
   }
   /* THE NET THEY MAKE (2026-12-09). Twine is gathered a trip at a time by those who already have a pole (the net job, in botScores),
      until there is enough (BOTS.netAt, the catalogue's price); then the net is made. To fish with it one of the tribe who is doing
      nothing is called to the shore: when both stand there the net is cast, if the camp's water has a cast left today (crew.nets, as
      the game counts it). The fish go to the two of them: the caster the bigger half. */
-  const netWater = p => (G && G.survivorNet) ? G.survivorNet(p.home.x, p.home.y).water : 'sea';
-  const netLeft = p => { const NT = window.SURVIVOR_CATALOG.TUNE.net, q = (crew.nets || {})[netWater(p)]; return NT.casts - (q && q[0] === dayKey() ? q[1] : 0); };
+  /* THE SEA, AS THE GAME COUNTS IT (data.js, SHOALS): the shoals by a camp, where they lie and what is left in them; a fish taken. */
+  const SHO = () => window.SURVIVOR_CATALOG.TUNE.shoal;
+  const shoalQ = (camp, i, now) => { const q = (crew.shoals || {})[camp + ':' + i] || [0, 0, 0]; if (q[1] >= SHO().fish && now - q[2] >= SHO().back * 86400000 * GK()) return [q[0] + 1, 0, 0]; return q; };
+  const botShoals = (p, now) => { if (!G || !G.survivorWater || !G.survivorShoalSpot) return []; const camp = G.survivorWater(p.home.x, p.home.y), out = []; for (let i = 0; i < SHO().n; i++) { const q = shoalQ(camp, i, now), at = G.survivorShoalSpot(camp, i, q[0]); if (at && q[1] < SHO().fish) out.push({ camp, i, x: at.x, y: at.y, left: SHO().fish - q[1] }); } return out; };
+  const shoalOff = (s, n) => { const now = Date.now(), q = shoalQ(s.camp, s.i, now).slice(), m = Math.min(n, SHO().fish - q[1]); if (m <= 0) return 0; q[1] += m; if (q[1] >= SHO().fish) q[2] = now; (crew.shoals = crew.shoals || {})[s.camp + ':' + s.i] = q; return m; };
+  /* where they fish: the shore beside the nearest shoal that has fish, if one can be stood beside; else the nearest shore, and open water */
+  function botWater(p, from) { const L = botLand(p), now = Date.now(); if (!L || !L.shore || !L.shore.length) return null; const R = SHO().reach;
+    let best = null; botShoals(p, now).forEach(s => { L.shore.forEach(q => { if (Math.max(Math.abs(q[0] - s.x), Math.abs(q[1] - s.y)) > R) return; const d = dist(from, q); if (!best || d < best.d) best = { d, shore: q, shoal: s }; }); });
+    if (best) return best; let shore = null; L.shore.forEach(q => { if (!shore || dist(from, q) < dist(from, shore)) shore = q; }); return { shore, shoal: null }; }
+  const liveShoal = w => w && w.shoal && shoalQ(w.shoal.camp, w.shoal.i, Date.now())[1] < SHO().fish ? w.shoal : null;   // still fish in it, now
+  const waterMult = w => liveShoal(w) ? SHO().fast : SHO().open;
   function botNetFish(p) {
-    const pk = botPack(p.cast), L = botLand(p), NT = window.SURVIVOR_CATALOG.TUNE.net, job = { kind: 'netfish', limit: 1e9 }; if (!L || !L.shore || !L.shore.length || netLeft(p) < 1) return false;
+    const pk = botPack(p.cast), L = botLand(p), NT = window.SURVIVOR_CATALOG.TUNE.net, job = { kind: 'netfish', limit: 1e9 }; if (!L || !L.shore || !L.shore.length) return false; const W = botWater(p, [p.x, p.y]); if (!W || !W.shoal) return false;   // a net is cast only on a shoal
     const mate = people.find(q => q !== p && isBot(q) && q.seen && q.tribe === p.tribe && !q.job && !(q.cast.bot && q.cast.bot.off)); if (!mate) return false;
-    const shore = nearestOf(p, L.shore, () => true); if (!shore) return false;
+    const shore = W.shore;
     const mjob = { kind: 'nethelp', limit: 1e9 }; botGo(mate, mjob, shore, () => { mjob.stage = 'work'; mjob.until = tick + 36000; mjob.at = () => botHome(mate); });
     const cast = () => { if (p.job !== job) return; job.stage = 'work'; job.until = tick + NT.work * BOTS.press; job.at = () => {
         const near = mate.job === mjob && Math.max(Math.abs(mate.x - p.x), Math.abs(mate.y - p.y)) <= NT.near + 1;
         if (!near) { if ((job.tries = (job.tries || 0) + 1) < 40 && mate.job === mjob) { job.until = tick + 120; return; } if (mate.job === mjob) botHome(mate); return botHome(p); }   // they wait for the other to come
-        if (netLeft(p) < 1) { botHome(mate); return botHome(p); }
-        const k = netWater(p), q = (crew.nets = crew.nets || {})[k], n = NT.fish[0] + Math.floor(Math.random() * (NT.fish[1] - NT.fish[0] + 1)), mine = Math.ceil(n / 2), mp = botPack(mate.cast);
-        crew.nets[k] = [dayKey(), (q && q[0] === dayKey() ? q[1] : 0) + 1]; pk.fish = (pk.fish || 0) + mine; mp.fish = (mp.fish || 0) + (n - mine); deedOf(p.cast, 'food'); quiet();
+        const sh = liveShoal(W); if (!sh) { botHome(mate); return botHome(p); }
+        const n = shoalOff(sh, NT.fish[0] + Math.floor(Math.random() * (NT.fish[1] - NT.fish[0] + 1))), mine = Math.ceil(n / 2), mp = botPack(mate.cast);
+        pk.fish = (pk.fish || 0) + mine; mp.fish = (mp.fish || 0) + (n - mine); deedOf(p.cast, 'food'); quiet();
         botHome(mate); botCookFind(p, job, 'fish'); }; };
     botGo(p, job, shore, cast); return true;
   }
@@ -3490,7 +3499,7 @@
   }
   function begin() {
     const S = crew.season; if (!S.cast.length) return;               // nobody to begin with (the button is grey)
-    S.begun = true; S.begunAt = Date.now(); S.sizes = S.tribes.map((t, i) => S.cast.filter(c => c.tribe === i).length);   /* how many live at each camp, for good: food is per player (Tom, 2026-12-09) */ admin = false; crew.palms = {}; crew.pines = {}; crew.rocks = {}; crew.bamboo = {}; crew.sticks = {}; crew.stones = {}; crew.vau = {}; crew.nets = {}; S.cast.forEach(c => { delete c.out; delete c.gone; delete c.bot; });   // a new season: nobody is voted out   // a new season: every palm is whole again, every rock unturned
+    S.begun = true; S.begunAt = Date.now(); S.sizes = S.tribes.map((t, i) => S.cast.filter(c => c.tribe === i).length);   /* how many live at each camp, for good: food is per player (Tom, 2026-12-09) */ admin = false; crew.palms = {}; crew.pines = {}; crew.rocks = {}; crew.bamboo = {}; crew.sticks = {}; crew.stones = {}; crew.vau = {}; crew.shoals = {}; S.cast.forEach(c => { delete c.out; delete c.gone; delete c.bot; });   // a new season: nobody is voted out   // a new season: every palm is whole again, every rock unturned
     document.body.classList.remove('menu'); tab = 'live'; if (!S.cast.some(c => c.id === S.me)) S.me = (S.cast.find(c => c.cpu === false) || S.cast[0]).id;   // this device's player: the first real one, if there is one
     if (!crew.schedule && SCH) { if (!setup) setup = Object.assign({}, SCH.DEFAULTS, { start: today() }); crew.schedule = SCH.build(Object.assign(setup, SEA.forSchedule(S.rules), { players: S.cast.length })); }
     /* on a phone the panel drops out of the way: the map is the news */
@@ -3634,7 +3643,7 @@
      the cast, the tribes and where everyone stands carry on, and nothing is deleted from the device. Ending a season is the other
      thing: it freezes everything where it is. */
   function resetAll() {
-    crew.things = crew.things.filter(c => c.fixed); crew.palms = {}; crew.pines = {}; crew.rocks = {}; crew.bamboo = {}; crew.sticks = {}; crew.stones = {}; crew.vau = {}; crew.nets = {};   // the wells Begin put at the camps are part of the set, not of the board: they stay
+    crew.things = crew.things.filter(c => c.fixed); crew.palms = {}; crew.pines = {}; crew.rocks = {}; crew.bamboo = {}; crew.sticks = {}; crew.stones = {}; crew.vau = {}; crew.shoals = {};   // the wells Begin put at the camps are part of the set, not of the board: they stay
     const S = crew.season; if (S) S.packs = {};
     crew.ground = []; crew.mats = {}; crew.packs = {};
     /* THE COMPUTER PLAYERS' PACKS TOO (Tom, 2026-12-09: "Clearing the board should be clearing the flint rock"). A flint rock one of them had

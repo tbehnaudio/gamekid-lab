@@ -67,8 +67,8 @@ with sync_playwright() as p:
         if j: seen.add(j["kind"])
         if any(x and x["kind"] == "nethelp" for x in jm): helped = True
         if "netfish" in seen and not j and cast(A)["belly"] >= 1: break
-    c = cast(A); nets = ev("() => CREWVIEW.crew.nets || {}")
+    c = cast(A); nets = ev("() => CREWVIEW.crew.shoals || {}")
     ok("hungry, with the net: they cast it, and one of the tribe comes to the shore to help", "netfish" in seen and helped, [sorted(seen), helped])
-    ok("the camp's water has one cast fewer today", any(v[1] == 1 for v in nets.values()), nets)
+    ok("the fish came off a shoal by the camp", any(2 <= v[1] <= 6 for v in nets.values()), nets)
     ok("the caster eats; the fish went to the two of them", c["belly"] >= 1 and c["deeds"].get("food", 0) >= 1, c)
     ok("no page errors", not errs, errs); print("FAILS:", fails); b.close()
