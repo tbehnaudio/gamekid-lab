@@ -4156,3 +4156,10 @@ What was said on the call reached this chat afterwards; it fills in the flag und
   5. Storm damage: a heap that waits for resources.
   6. The rest of fishing: the won pole and net, made gear breaking, the net's cast picture, shoals on the host's map.
   7. Trees spread wider at a big camp; computer players build the bench; then step 6 (the merge).
+
+- **THE THIRD TEST SEASON, 2026-12-09** (pole, net, bench and shoals in). Saved in `tests/season/run_2026-12-09b`.
+  - Every tribe made a pole on day 1 and a net by day 5.
+  - Fish did not flood the food: food found 214, 288, 248 (second run: 209, 284, 293). Fish off the shoals: 42, 159, 112 in 26 days.
+  - Food points up (a cooked fish is 2): 1,618, 2,235, 2,629 against 1,219, 1,671, 1,900. Scores: 4,204, 3,844, 5,120.
+  - Hunger no better: about 2 of 6 bellies empty at a day's end (2.15; it was 1.76).
+  - To look into: one tribe stopped fishing its shoals on day 13; one let its fire die on day 17.
