@@ -160,7 +160,7 @@ See it all on `survivor_balance.html`.
 - One regrowth rule for every plant. Slowest from bare. Leave some on and it comes back sooner.
 - Fronds: 3 a palm, cut with a blade. Waits from bare: 6, 4, 2 days.
 - A palm does not die. Stripped, it stands bare and gives nothing until a frond is back. Cutting the last asks first.
-- Coconuts: 1 a palm. Back 20 days after it is shaken down. A bare palm gives none.
+- Coconuts: 1 a palm. Back 8 days after it is shaken down (C; 20 until the test season of 2026-12-08). A bare palm gives none.
 - Screw pine leaves: 3 a pine, cut with a blade. Waits 6, 4, 2 days. (C)
 - Leaves make the mat and the woven pillow. Fronds make baskets, the trail torch and the shelter roof.
 - The screw pine's drawing stays as it is (Tom, 2026-12-08).
