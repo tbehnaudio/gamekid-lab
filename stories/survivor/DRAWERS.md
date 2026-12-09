@@ -26,6 +26,7 @@ The picture is handed plain facts and nothing else. Each picture's comment says 
 1. **DONE 2026-12-09.** The fishing view and the shoal ripples. The rustle, the belly bar, the thirst bar, a half-built thing's bars, the placing ghost, the seat's posts (and a bench's now look like a bench's).
 2. **DONE 2026-12-09.** The falling item, the fire's sparks and steam, the flying item, the table tops, the Tribal flames, torch shafts and smoke, the turned rock, the thing going up from the hands. (The prompt line under the screen is page text, styled in `style_sheet.js`: already apart. What is held in the hands was already one picture, `G.survivorDrawHeld`.)
 3. **DONE 2026-12-09.** The game's big views: the backpack, the table, the set map and the mini map. In each, the rules word the lines and say what is where; the art draws.
+3b. **DONE 2026-12-09.** What people wear (the backpack, the host's hat and cape, sitting in a boat), the tribe boats, and the whole film of the arrival moved from `data.js` to `story_art.js` as they were. `data.js` drew in 180 places; it now draws in 10. Left there: the thing held in the hands and its swing (`drawHeld`), the hand slots at the top right, the hold-to-walk demo.
 4. `cast.js`: the other players' poses, the voting booth and the parchment.
 5. `crew.js`: the host's map markers, then the opening film (the boat ride), then the cards.
 6. Numbers still written in the rules: sizes, timings and reaches that are not yet dials. Each goes into `catalog.js` TUNE with a label.
