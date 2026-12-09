@@ -3428,7 +3428,7 @@
   }
   function begin() {
     const S = crew.season; if (!S.cast.length) return;               // nobody to begin with (the button is grey)
-    S.begun = true; S.begunAt = Date.now(); admin = false; crew.palms = {}; crew.pines = {}; crew.rocks = {}; crew.bamboo = {}; crew.sticks = {}; crew.stones = {}; S.cast.forEach(c => { delete c.out; delete c.gone; delete c.bot; });   // a new season: nobody is voted out   // a new season: every palm is whole again, every rock unturned
+    S.begun = true; S.begunAt = Date.now(); admin = false; crew.palms = {}; crew.pines = {}; crew.rocks = {}; crew.bamboo = {}; crew.sticks = {}; crew.stones = {}; crew.vau = {}; S.cast.forEach(c => { delete c.out; delete c.gone; delete c.bot; });   // a new season: nobody is voted out   // a new season: every palm is whole again, every rock unturned
     document.body.classList.remove('menu'); tab = 'live'; if (!S.cast.some(c => c.id === S.me)) S.me = (S.cast.find(c => c.cpu === false) || S.cast[0]).id;   // this device's player: the first real one, if there is one
     if (!crew.schedule && SCH) { if (!setup) setup = Object.assign({}, SCH.DEFAULTS, { start: today() }); crew.schedule = SCH.build(Object.assign(setup, SEA.forSchedule(S.rules), { players: S.cast.length })); }
     /* on a phone the panel drops out of the way: the map is the news */
@@ -3566,7 +3566,7 @@
      the cast, the tribes and where everyone stands carry on, and nothing is deleted from the device. Ending a season is the other
      thing: it freezes everything where it is. */
   function resetAll() {
-    crew.things = crew.things.filter(c => c.fixed); crew.palms = {}; crew.pines = {}; crew.rocks = {}; crew.bamboo = {}; crew.sticks = {}; crew.stones = {};   // the wells Begin put at the camps are part of the set, not of the board: they stay
+    crew.things = crew.things.filter(c => c.fixed); crew.palms = {}; crew.pines = {}; crew.rocks = {}; crew.bamboo = {}; crew.sticks = {}; crew.stones = {}; crew.vau = {};   // the wells Begin put at the camps are part of the set, not of the board: they stay
     const S = crew.season; if (S) S.packs = {};
     crew.ground = []; crew.mats = {}; crew.packs = {};
     if (S && S.begun) campFlints();                              // each camp's flint rock is part of the set too: a fresh one is laid

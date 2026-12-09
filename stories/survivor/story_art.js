@@ -180,6 +180,13 @@
   const pandanusOn = ground => p => { ground(p); p.rect(7, 8, 2, 6, WN); p.px(6, 13, WN); p.px(5, 14, WN); p.px(9, 13, WN); p.px(10, 14, WN); p.rect(7, 14, 1, 2, WN);            // pandanus (vadra, the screw pine): stilt roots, a crown of sword leaves, an orange fruit
     [[8, 1, 1, 7], [2, 4, 6, 1], [9, 4, 6, 1], [3, 1, 1, 1], [4, 2, 1, 1], [5, 3, 2, 1], [12, 1, 1, 1], [11, 2, 1, 1], [9, 3, 2, 1], [3, 7, 1, 1], [4, 6, 1, 1], [5, 5, 2, 1], [12, 7, 1, 1], [11, 6, 1, 1], [9, 5, 2, 1]].forEach(([x, y, w, h]) => p.rect(x, y, w, h, EM));
     p.px(8, 1, IN); p.px(2, 4, IN); p.px(14, 4, IN); p.px(3, 1, IN); p.px(12, 1, IN); p.rect(9, 8, 2, 2, AM); p.px(9, 8, BT); };
+  /* BEACH HIBISCUS (vau, Hibiscus tiliaceus; 2026-12-09): the tree the Pacific makes its cordage from. Low and spreading, a crooked grey
+     trunk that forks near the ground, a wide crown of round heart-shaped leaves, and yellow flowers with a dark eye. */
+  const vauOn = ground => p => { ground(p); p.rect(7, 9, 2, 6, WN); p.px(6, 14, WN); p.px(9, 14, WN); p.px(8, 9, PW); p.px(8, 11, PW); p.rect(5, 8, 2, 1, WN); p.rect(9, 7, 2, 1, WN); p.px(4, 7, WN); p.px(11, 6, WN);
+    [[1, 5, 14, 3], [2, 3, 12, 2], [4, 2, 8, 1], [3, 8, 3, 1], [10, 8, 3, 1]].forEach(([x, y, w, h]) => p.rect(x, y, w, h, EM));
+    [[2, 6], [6, 3], [11, 5], [8, 6], [4, 4], [12, 7]].forEach(([x, y]) => heart(p, x, y, TL)); [[3, 3], [9, 2], [13, 5], [6, 5]].forEach(([x, y]) => p.px(x, y, MT));
+    [[5, 6], [10, 3], [12, 4]].forEach(([x, y]) => { p.rect(x, y, 2, 2, BT); p.px(x, y + 1, RB); }); p.px(1, 6, IN); p.px(14, 6, IN); p.px(4, 2, IN); p.px(11, 2, IN); };
+  TP['Y'] = vauOn(sand); TP['Yg'] = vauOn(grass);
   TP['V'] = pandanusOn(sand); TP['Vg'] = pandanusOn(grass);                 // the same plant standing on grass, for the back of a beach and inside a wood
   TP['A'] = p => { grass(p); p.rect(7, 7, 1, 9, WN); p.rect(8, 7, 1, 9, IN); p.px(6, 15, IN);                                                            // tree fern (balabala): a slim dark trunk, pale scales at the crown, long fronds arching out like an umbrella
     const frond = pts => pts.forEach(([x, y], i) => { p.px(x, y, i < 3 ? MT : EM); p.px(x, y + 1, i < 3 ? EM : TL); if (i % 2 && i > 2) p.px(x, y + 2, EM); });   // lit along the top, shaded and lacy underneath
@@ -423,6 +430,8 @@
        once, paler than a frond, with the saw edge of the real one. */
     leaf:    { hold: false, icon: p => { [[0, 7], [1, 6], [2, 5], [3, 4], [4, 3], [5, 2], [6, 1], [7, 0]].forEach(([x, y]) => p.px(x, y, TL)); [[1, 7], [2, 6], [3, 5], [4, 4], [5, 3], [6, 2], [7, 1]].forEach(([x, y]) => p.px(x, y, MT)); [[0, 6], [2, 4], [4, 2], [6, 0]].forEach(([x, y]) => p.px(x, y, EM)); p.px(7, 2, EM); } },
     frond:   { hold: false, icon: p => { [[0, 6], [1, 5], [2, 4], [3, 3], [4, 2], [5, 1], [6, 0]].forEach(([x, y]) => p.px(x, y, WN)); [[1, 4], [2, 3], [3, 2], [4, 1], [2, 6], [3, 5], [4, 4], [5, 3], [6, 2], [3, 6], [5, 4]].forEach(([x, y]) => p.px(x, y, EM)); p.px(1, 3, MT); p.px(3, 1, MT); p.px(4, 5, TL); p.px(6, 3, TL); p.px(7, 1, EM); } },
+    /* twine: a small hank of twisted hibiscus bark, pale, tied round the middle (2026-12-09) */
+    twine:   { hold: false, icon: p => { p.rect(1, 2, 6, 5, IN); p.rect(2, 1, 4, 7, IN); p.rect(2, 2, 4, 5, BT); p.rect(2, 3, 4, 1, PE); p.rect(2, 5, 4, 1, PE); p.rect(3, 2, 1, 5, CR); p.rect(1, 4, 6, 1, WN); } },
     /* a loose stone, for ringing a fire pit (2026-12-09): rounded, grey-lilac like the island's rocks, lit from above */
     stone:   { hold: false, icon: p => { p.rect(1, 3, 6, 4, IN); p.rect(2, 2, 4, 6, IN); p.rect(2, 3, 4, 4, PW); p.rect(2, 3, 3, 1, LV); p.px(2, 4, LV); p.px(5, 6, IN); } },
     bamboo:  { hold: false, icon: p => { p.rect(1, 0, 2, 8, MT); p.rect(4, 0, 2, 8, MT); p.rect(1, 3, 2, 1, EM); p.rect(4, 5, 2, 1, EM); p.px(6, 1, EM); } },

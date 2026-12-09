@@ -33,7 +33,7 @@
 
   /* ---------------- tiles ---------------- */
   const HUT = [0, 1, 2, 3, 4, 5].map(k => 'H' + k), BURE = [0, 1, 2, 3, 4, 5].map(k => 'Hb' + k);   // the six tiles of the shelter, and of a village house (story_art.js)
-  G.SOLID = new Set('#tbBOmPwvWrHfMFXSLRKDVANC'.split('').concat(['vs', 'vw', 've', 'Pg', 'Vg', 'Tv', 'Tb', 'Tl', 'rk', 'Px', 'Pgx', 'Ns'], HUT, BURE));   // Pg Vg Tv Tb Tl rk: the real set's own plants and rock (story_art.js)
+  G.SOLID = new Set('#tbBOmPwvWrHfMFXSLRKDVANC'.split('').concat(['vs', 'vw', 've', 'Pg', 'Vg', 'Y', 'Yg', 'Tv', 'Tb', 'Tl', 'rk', 'Px', 'Pgx', 'Ns'], HUT, BURE));   // Pg Vg Tv Tb Tl rk: the real set's own plants and rock (story_art.js)
   G.ENCOUNTER = new Set();
   /* for the iso view (src/engine_draw.js): which tiles are things standing on some ground, and which are blocks with height */
   G.STANDING = { t: 'g', b: 'g', B: 'g', O: 'g', m: 'g', A: 'g', P: 's', Px: 's', Pgx: 'g', V: 's', M: 's', F: 's', S: 's', r: 's', f: 'p', X: 'p', D: 'w', N: 'g' };
@@ -1501,6 +1501,8 @@
   const LEAF = CAT.VIEWS.LEAF();
   G.SURVIVOR_LEAF = LEAF;
   const pines = () => crew.pines || (crew.pines = {});
+  const TWINE = CAT.VIEWS.TWINE(), vaus = () => crew.vau || (crew.vau = {}), vauNow = (k, now) => { const q = vaus()[k] || [0, 0]; return CAT.grow(q[0], q[1], TWINE.each, TWINE.gaps, now, DAY_MS); };   // the beach hibiscus: bark strips taken, and when (the one regrowth rule)
+  G.SURVIVOR_TWINE = TWINE; G.survivorVau = (x, y) => ({ left: TWINE.each - vauNow(x + ',' + y, Date.now())[0] });   // by island tile (the host's page, tests)
   function pineNow(k, now) { const q = (pines()[k] || [0, 0]).slice(); q[0] = q[0] || 0; q[1] = q[1] || 0;
     const r = CAT.grow(q[0], q[1], LEAF.each, LEAF.gaps, now, DAY_MS); q[0] = r[0]; q[1] = r[1];
     return q; }
@@ -1581,11 +1583,23 @@
     V: async (x, y) => {
       const k = palmKey(x, y), left = leavesLeft(pineNow(k, Date.now()));
       if (!cut()) return say(left > 0 ? 'A vadra, the screw pine. Its leaves are woven into mats. A blade would cut one.' : 'A vadra, the screw pine. Its leaves are cut. They grow back.');
-      if (left < 1) return say('No leaves to cut. One grows back in two days.');
+      if (left < 1) return say('No leaves to cut. They grow back.');
       return work(x, y, 1, 'CUT', async () => {
         const now = Date.now(), q = pineNow(k, now); if (leavesLeft(q) < 1) return;
         if (!await drop('leaf', x, y)) return say('It will not fall. Pick up what is lying round the pine first.');
         q[0]++; if (!q[1]) q[1] = now; pines()[k] = q; crewSave();
+      });
+    },
+    /* A BEACH HIBISCUS GIVES TWINE (2026-12-09, step 5). Vau: the bark of its young branches is the Pacific's cordage. With a blade a
+       strip is cut and twisted, and falls beside it as a frond does. Two a tree; they grow back, slowest from bare. */
+    Y: async (x, y) => {
+      const k = palmKey(x, y), left = TWINE.each - vauNow(k, Date.now())[0];
+      if (!cut()) return say(left > 0 ? 'A vau, the beach hibiscus. Its bark twists into twine. A blade would strip some.' : 'A vau, the beach hibiscus. Its bark is stripped. It grows back.');
+      if (left < 1) return say('No bark to strip. It grows back.');
+      return work(x, y, 2, 'STRIP', async () => {
+        const now = Date.now(), q = vauNow(k, now); if (TWINE.each - q[0] < 1) return;
+        if (!await drop('twine', x, y)) return say('It will not fall. Pick up what is lying round the tree first.');
+        vaus()[k] = CAT.take(q[0], q[1], now); crewSave();
       });
     },
     A: () => say('A balabala. A tree fern, taller than you.'),
@@ -1706,7 +1720,7 @@
   USE.rk = USE.r;
   ['Tb', 'Tl', 'N'].forEach(id => { USE[id] = USE.t; });         // the other trees of the real set: sticks lie under them too
   HUT.concat(BURE).forEach(id => { USE[id] = USE.H; });
-  USE.Pg = USE.P; USE.Pgx = USE.Px; USE.Vg = USE.V;                               // the same palm and the same screw pine, standing on grass (the real set's plants): they were drawn but could not be used
+  USE.Pg = USE.P; USE.Pgx = USE.Px; USE.Vg = USE.V; USE.Yg = USE.Y;                               // the same palm and the same screw pine, standing on grass (the real set's plants): they were drawn but could not be used
   /* ---------------- TRIBAL COUNCIL (the set: tribal_set.js) ----------------
      Tom, 2026-12-03: "once everyone's in the area, they'll all have an opportunity to run around and look at some stuff and find
      the fire pit and dip their torch, and then take a seat once they're in their seat. They will be locked in place while the host

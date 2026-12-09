@@ -42,7 +42,7 @@ def cut():
     pg.keyboard.press("z"); pg.wait_for_timeout(2200); s = ev("() => G.dlg ? (G.dlg.lines || []).join(' ') : ''"); clear(); return s
 cut(); check("with the machete a leaf falls beside it; the pine has two left", leaves() == 1 and left() == 2, [leaves(), left()])
 cut(); cut(); check("three in all; the pine is bare and still stands (it does not die)", leaves() == 3 and left() == 0 and ev("([x, y]) => G.islandGround(x, y)", pine) in ("V", "Vg"), [leaves(), left()])
-s = cut(); check("bare: nothing more to cut, and it says they grow back", leaves() == 3 and "grows back" in s, s)
+s = cut(); check("bare: nothing more to cut, and it says they grow back", leaves() == 3 and "grow back" in s, s)
 L.shot(o + "2_leaves.png")
 ev("([x, y]) => { const c = JSON.parse(localStorage.getItem('survivor-crew-v1')); const q = c.pines[x + ',' + y]; q[1] -= 145 * 3600000; localStorage.setItem('survivor-crew-v1', JSON.stringify(c)); new BroadcastChannel('survivor-island').postMessage({ t: 'crew' }); }", pine); pg.wait_for_timeout(900)
 ev("() => location.reload()"); pg.wait_for_timeout(3000)

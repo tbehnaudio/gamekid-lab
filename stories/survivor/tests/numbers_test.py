@@ -11,10 +11,10 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: errs.append(str(e)[:300]))
     pg.goto("http://localhost:8811/survivor_crew.html"); pg.wait_for_timeout(2200); pg.evaluate("() => localStorage.clear()"); pg.reload(); pg.wait_for_timeout(2800)
     ev = pg.evaluate; G = "document.querySelector('#game').contentWindow.G"
-    r = ev("""() => { const G = %s, R = window.SURVIVOR_CATALOG.RESOURCES, out = { want: { palms: R.palm.camp.n, pines: R.pine.camp.n, bamboo: R.bamboo.camp.n, wood: R.tree.camp.n }, camps: {} };
+    r = ev("""() => { const G = %s, R = window.SURVIVOR_CATALOG.RESOURCES, out = { want: { palms: R.palm.camp.n, pines: R.pine.camp.n, bamboo: R.bamboo.camp.n, wood: R.tree.camp.n, vau: R.vau.camp.n }, camps: {} };
       G.ISLAND_SET.boat.filter(q => /CAMP/.test(q.name)).forEach(q => { out.camps[q.name] = G.islandCount(q.name); }); return out; }""" % G)
     ok("there are camps to count", len(r["camps"]) >= 2, list(r["camps"]))
-    for n, c in r["camps"].items(): ok(n + ": the catalogue's palms, pines, bamboo and firewood trees within 60 tiles of its beach", c == r["want"], c)
+    for n, c in r["camps"].items(): ok(n + ": the catalogue's palms, pines, bamboo, firewood trees and beach hibiscus within 60 tiles of its beach", c == r["want"], c)
     # one camp's plants, and the clock moved under them
     t = ev("""() => { const G = %s, C = window.SURVIVOR_CATALOG, D = G.SURVIVOR_DAY_MS, name = G.ISLAND_SET.boat.find(q => /CAMP/.test(q.name)).name, c = G.islandBeach(name), R = 60, out = {};
       let palm = null, wood = null, plain = null; for (let y = c.y - R; y <= c.y + R && !(palm && wood && plain); y++) for (let x = c.x - R; x <= c.x + R; x++) { const t = G.islandGround(x, y);

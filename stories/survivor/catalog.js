@@ -59,6 +59,7 @@
     /* Materials */
     wood: { word: 'FIREWOOD', cat: 'Materials', host: 'Firewood', pile: 'Firewood', pileAt: 330 },
     bamboo: { word: 'BAMBOO', cat: 'Materials', host: 'Bamboo', pile: 'Bamboo', pileAt: 300 },
+    twine: { word: 'TWINE', cat: 'Materials', host: 'Twine', pile: 'Twine', pileAt: 315 },   // bark of the beach hibiscus (vau), stripped and twisted: what lashes a bench, a rack, a shelter (2026-12-09)
     stone: { word: 'STONE', cat: 'Materials', host: 'Stone', pile: 'Stones', pileAt: 305 },   // a loose stone from beside one of the camp's live rocks: what a fire pit is ringed with (2026-12-09)
     frond: { word: 'FROND', cat: 'Materials', host: 'Frond', pile: 'Fronds', pileAt: 310 },
     leaf: { word: 'PINE LEAF', cat: 'Materials', host: 'Pine leaf', pile: 'Pine leaves', pileAt: 320 },
@@ -128,6 +129,8 @@
                        frond:   { each: 3, gaps: [6, 4, 2] } } },                        // cut with a blade; a bare palm rests and gives nothing until one is back
     pine:   { name: 'Screw pine', tile: ['V', 'Vg'], camp: { n: 20, band: [5, 60] },
               gives: { leaf: { each: 3, gaps: [6, 4, 2] } } },                           // cut with a blade; a bare pine lives
+    vau:    { name: 'Beach hibiscus', tile: ['Y', 'Yg'], camp: { n: 12, band: [5, 60] },   // vau: its bark is the Pacific's cordage. 12 a camp (C), planted where there is room
+              gives: { twine: { each: 2, gaps: [4, 2] } } },                             // stripped with a blade; the bark grows back (C)
     bamboo: { name: 'Bamboo stand', tile: ['m'], camp: { n: 20, band: [12, 60], apart: 5 },
               gives: { bamboo: { each: 3, gaps: [3, 2, 1] } } },
     rock:   { name: 'Live rock', tile: ['r', 'rk'], camp: { n: 24, band: [10, 40] },
@@ -236,10 +239,11 @@
     WORLD: () => { const c = RESOURCES.tree.camp; return { reach: c.band[1], trees: c.n, rings: c.rings, clear: SPAWN_CLEAR }; },
     PALM: () => { const c = RESOURCES.palm.gives.coconut; return { each: c.each, gaps: c.gaps }; },
     FROND: () => { const f = RESOURCES.palm.gives.frond; return { each: f.each, regrow: f.gaps[f.gaps.length - 1] * 24, gaps: f.gaps }; },   // (regrow: hours for one to come back to a nearly full plant; gaps: the whole curve, in days)
+    TWINE: () => { const f = RESOURCES.vau.gives.twine; return { each: f.each, gaps: f.gaps }; },
     LEAF: () => { const f = RESOURCES.pine.gives.leaf; return { each: f.each, regrow: f.gaps[f.gaps.length - 1] * 24, gaps: f.gaps }; },
     BAMBOO: () => { const f = RESOURCES.bamboo.gives.bamboo; return { each: f.each, regrow: f.gaps[f.gaps.length - 1] * 24, gaps: f.gaps }; },
     GRUB: () => ({ live: RESOURCES.rock.camp.n, grubs: RESOURCES.rock.gives.grub.aDay }),
-    SPAWN: () => { const c = k => RESOURCES[k].camp; return { max: SPAWN_MAX, palms: { n: c('palm').n, band: c('palm').band }, rocks: { n: c('rock').n, band: c('rock').band }, bamboo: { n: c('bamboo').n, band: c('bamboo').band, apart: c('bamboo').apart }, pines: { n: c('pine').n, band: c('pine').band } }; }
+    SPAWN: () => { const c = k => RESOURCES[k].camp; return { max: SPAWN_MAX, palms: { n: c('palm').n, band: c('palm').band }, rocks: { n: c('rock').n, band: c('rock').band }, bamboo: { n: c('bamboo').n, band: c('bamboo').band, apart: c('bamboo').apart }, pines: { n: c('pine').n, band: c('pine').band }, vau: { n: c('vau').n, band: c('vau').band } }; }
   };
   /* ONE REGROWTH RULE FOR EVERY PLANT (Tom, 2026-12-08: "This system should be universal across all plants"; "More time between the first
      and second than the second and third to grow back"). A plant holds `each` of a thing. `taken` of them are gone, the oldest gap running

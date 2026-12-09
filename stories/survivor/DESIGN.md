@@ -3943,3 +3943,29 @@ What was said on the call reached this chat afterwards; it fills in the flag und
   - **Computer players:** a tribe with no fire pit rings one before any other building; builders and fire-minders both carry stones, an armful a trip.
   - Tests: `tests/firepit_build_test.py`.
   - **Not in it yet:** "a stuck tribe may build another small pit" works (nothing stops a second pit, and only one fire pays), but the computer players never build a second.
+
+### 2026-12-09 05:33, stones (by voice). LOGGED, A DIRECTION, NOT BUILT
+- Claude had said 24 stones that never return is tight: a pit takes 8 and the big fire's ring 12, leaving 4.
+- Tom: "stones that slowly return ... when you do a research pass over the topography for our plant life again, because we'll have to do that again at some point ... we can add the stones, to find, and just put them anywhere in the correct number, and we can tune it later. But as far as where they spawn ... we can have them where they don't come back when you find them, like in the inland, but if you take a rock that's like on the rocky shore or like on the beach, those rocks do pop back ... sand gets kicked up and another one is revealed, or ... the high tide comes in and some more rocks wash in. So maybe we can have rocks that are like in a beach zone where the rocks kind of come in."
+- **The direction:** stones found inland are there once. Stones on the beach or a rocky shore come back slowly (the tide). Their number and places are set in the catalogue and tuned later, and where they lie is part of the next pass over where the island's plants and things stand.
+- **As built today (until then):** one stone under each of a camp's 24 grub rocks, never returning.
+
+### 2026-12-09, about 04:30 to 05:30, what was said by voice about the two answers. CORRECTS THE 04:20 ENTRY
+- **Camps per player: palms and grubs.** Tom asked: "Does using the rate of eight palms per person actually work? And if we need to tune it, will all of this be part of our data driven systems? and not complicated?" He was told: 8 palms a head with a coconut back every 8 days is one coconut a player a day, half their food at any tribe size; the other half is grubs, a flat 6 a camp a day today, so grubs must scale per player too; firewood and bamboo stay per camp (one fire, each thing built once); it is one dial in the catalogue. Tom: "Yes, it should be scaled like that."
+- **So the rule is:** palms and grubs per player (8 palms a head; one grub a head a day, on 4 grub rocks a head). Firewood and bamboo per camp. **This corrects the 04:20 entry, which also listed bamboo stands and screw pines per head: those were Claude's and were not what Tom was asked.** Screw pines (mats are one a person) are not decided either way.
+- **Cooking that needs water, when:** by voice Tom said "It should be built later. It should be built at the same time. Like", and was cut off. The tapped answer was "Yes, after the drying rack". The tapped answer stands until he says otherwise; **to confirm with him.**
+
+### 2026-12-09 05:34, what scales with players (by voice). A DECISION ON GRUBS; THE REST CLAUDE'S LIST
+- Tom: "That is about what I thought you were talking about with the grubs. So I think that's a good idea. And can you please tell me about other items that you recommend? And by the way, do you recommend that we do the grubs the same way as the palms and scale it with the number of players?"
+- **Grubs scale per player, as palms do** (Tom: "I think that's a good idea"): one grub a head a day, on 4 grub rocks a head (C).
+- **Claude's list, given to him, NOT YET ANSWERED.** The rule offered: what goes in one mouth or under one body scales with players; what the tribe shares does not. Per player: palms 8 (coconuts, and their fronds), grubs 1 a day, screw pines about 3 (a mat each). Per camp: firewood (one fire), bamboo (each thing built once), stones, twine. Chairs are one each on per-camp bamboo, left alone on purpose: a big tribe chooses who sits.
+- 05:36, Tom, of that list: "Yes, that sounds right to me. And I'd like to talk more about the fish and not scaling the fish." **So the list above is the rule:** palms, grubs and screw pines per player; firewood, bamboo, stones and twine per camp. Fish: to talk through.
+
+- **BUILT 2026-12-09, step 5, the second thing: twine.** Numbers are Claude's (C).
+  - **Its plant is the beach hibiscus, vau** (Hibiscus tiliaceus), checked: across the Pacific its inner bark is the fibre for rope, string and fishing line, and vau is its Fijian name. On theme.
+  - **12 a camp, within 60 tiles of the beach** (none grows wild on the set, so they are planted, half in grass, half on sand). Per camp: twine goes into what the tribe shares.
+  - **With a blade, two presses strip a length:** a hank of twine falls beside the tree. Two a tree. It grows back on the one rule: 4 days from bare, then 2.
+  - A new thing, TWINE (Materials), carried like bamboo. Nothing costs it yet: the bench is next.
+  - **Found and fixed on the way:** a blade in the hands did nothing at a palm or a screw pine that stood on grass (only at one on sand). A plant on grass now answers as it does on sand.
+  - Tests: `tests/twine_test.py`.
+  - **Not in it yet:** the computer players do not gather twine (nothing needs it yet); the tree's drawing is a first one.
