@@ -132,8 +132,22 @@
     const P = G.PAL, r = (a, b, w, h, c) => { x.fillStyle = P[c]; x.fillRect(Math.round(a), Math.round(b), w, h); }, f = Math.round(k * 300);
     x.imageSmoothingEnabled = false;
     if (shot === 'side') {
+      /* AN ART PASS ON THE SIDE VIEW (Tom, 2026-12-09: "I like everything ... do a bit of research on landscapes and apply pixel art effects
+         to the mountains etc. Leave the structure how it is"). Nothing has moved: the same sky bands, clouds, four islands, sea and boats.
+         What landscape pixel art does with them, in the game's own 16 colours:
+           - the sky's bands meet in a dither (two colours in a pattern read as the tone between), with a rose glow low on the horizon
+           - clouds have a lit top and a shaded, flat underside; thin streaks lie low and far
+           - AIR: the farther a hill, the paler and bluer it is and the less it shows; its foot fades into the haze at the water
+           - LIGHT from the left: the slopes facing it are warm, the slopes facing away go to cool shade, never just darker
+           - the sea is paler at the horizon and deepens toward us; the islands lay a broken reflection on it; glints come and go. */
+      const dth = (a, b, lvl) => { const m = (((a & 1) << 1) ^ ((b & 1) * 3)) & 3; return m < lvl; };   // a 2 by 2 ordered dither: lvl 0 (none) to 4 (all)
+      const band = (y0, n, c0, c1) => { for (let j = 0; j < n; j++) { const lvl = Math.round((j + 1) * 4 / (n + 1)); for (let i = 0; i < 160; i++) r(i, y0 + j, 1, 1, dth(i, y0 + j, lvl) ? c1 : c0); } };
       r(0, 0, 160, 34, C.SK); r(0, 34, 160, 18, C.LV); r(0, 52, 160, 9, C.CR);                                              // the sky, paling to the horizon
-      [[18, 12, 22], [96, 20, 30], [140, 8, 16]].forEach(([cx, cy, w], i) => { const xx = ((cx - f * (0.08 + i * 0.03)) % 190 + 190) % 190 - 20; r(xx, cy, w, 3, C.CR); r(xx + 4, cy - 2, w - 9, 2, C.CR); });   // clouds, drifting
+      band(31, 4, C.SK, C.LV); band(49, 4, C.LV, C.CR); for (let j = 0; j < 4; j++) for (let i = 0; i < 160; i++) if (dth(i, 57 + j, j < 2 ? 1 : 2)) r(i, 57 + j, 1, 1, C.RO);   // ... each band into the next, and a rose glow at the horizon
+      [[30, 44, 26], [118, 47, 34]].forEach(([cx, cy, w], i) => { const xx = ((cx - f * 0.02) % 200 + 200) % 200 - 30; r(xx, cy, w, 1, C.CR); r(xx + 5, cy + 1, w - 12, 1, C.RO); });   // thin streaks, low and far, hardly moving
+      [[18, 12, 22], [96, 20, 30], [140, 8, 16]].forEach(([cx, cy, w], i) => { const xx = Math.round(((cx - f * (0.08 + i * 0.03)) % 190 + 190) % 190 - 20);   // clouds, drifting
+        r(xx, cy, w, 3, C.CR); r(xx + 4, cy - 2, w - 9, 2, C.CR); r(xx + 7, cy - 3, Math.max(2, w - 17), 1, C.CR); r(xx - 2, cy + 1, 3, 2, C.CR); r(xx + w - 1, cy + 1, 3, 1, C.CR);   // a lit top, billowing
+        r(xx + 1, cy + 3, w - 2, 1, C.LV); for (let j = 2; j < w - 2; j++) if (dth(xx + j, cy + 2, 2)) r(xx + j, cy + 2, 1, 1, C.LV); });   // a flat, shaded underside
       /* THE ISLANDS ON THE HORIZON (Tom, 2026-12-03: "a little bit more well drawn based on more references of realistic little
          islands ... and the little palm trees look more like little palm trees"). Drawn from how the Mamanuca islands look from a
          boat: steep green volcanic hills with ragged ridges, dark forest in the gullies, pale burnt grass on the open slopes, a
@@ -148,18 +162,22 @@
           .forEach(([a, b]) => r(cx + a, cy + b, 1, 1, b < 0 ? C.MT : Math.abs(a) >= 4 ? C.TL : C.EM));          // sunlit on top, darker at the drooping tips
       };
       const hsh = (a, b) => { const n = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return n - Math.floor(n); };
-      const island = (x0, w, h, seed, far, palms) => {
-        const hs = hill(x0, w, h, seed), base = 60;
+      const island = (x0, w, h, seed, far, palms, hazy) => {
+        x0 = Math.round(x0); const hs = hill(x0, w, h, seed), base = 60;
         hs.forEach((hh, i) => { if (!hh) return; const xx = x0 + i, top = base - hh + 1;
-          if (far) { r(xx, top, 1, hh, far); return; }
+          if (far) { const dF = (hs[i + 1] || 0) - (hs[i - 1] || 0), rim = far === C.PW ? C.LV : C.CR;   // FAR OFF: a pale shape, a paler rim where the light catches the ridge, its foot lost in the haze
+            for (let y = top; y < base; y++) { const dp = y - top, low = base - y; let c = far; if (dp === 0 && dF >= 0) c = rim; else if (far === C.PW && dF < 0 && dp >= 1 && dth(xx, y, 1)) c = C.SA; if (low === 1 && dth(xx, y, 2)) c = C.RO; r(xx, y, 1, 1, c); } return; }
           const d = (hs[i + 1] || 0) - (hs[i - 1] || 0);
           for (let y = top; y < base; y++) { const dp = y - top; let c = hsh(i + seed * 7, dp) < 0.2 ? C.TL : C.EM;     // forest canopy, flecked with shade
             if (dp > 1 && Math.sin((i - dp * 0.7) * 0.45 + seed * 2) < -0.62) c = C.TL;                         // a gully running down the slope
             if (d >= 0 && dp >= 2 && dp < hh * 0.7 && Math.sin((i + dp * 0.5) * 0.3 + seed) > 0.15) { const q = hsh(i, dp + 9); c = q < 0.45 ? C.BT : q < 0.75 ? C.MT : C.EM; }   // open burnt grass on a slope facing the sun, patchy
             if (d < -2 && hh > 6 && dp >= 1 && dp <= 4) c = C.WN;                                              // a rock face where it drops steeply
-            if (y === base - 1) c = C.TL;                                                                      // the shade of the trees along the shore
+            if (d < 0 && dp >= 2 && c !== C.WN) { const deep = dp > hh * 0.45; if (dth(xx, y, deep ? 2 : 1)) c = hazy ? C.PW : C.SA; else if (c === C.EM && deep) c = C.TL; }   // the slope facing away from the light: cool shade, deeper toward its foot
+            if (d > 0 && dp >= 1 && dp <= 2 && c === C.EM && dth(xx, y, 2)) c = C.MT;                          // the light catching the crowns just under a sunlit ridge
+            if (hazy) c = c === C.TL ? C.EM : c === C.EM ? (dth(xx, y, 1) ? C.MT : C.EM) : c === C.WN ? C.PE : c;   // the middle island stands in more air: paler, with less in it
+            if (y === base - 1) c = hazy ? C.EM : C.TL;                                                        // the shade of the trees along the shore
             r(xx, y, 1, 1, c); }
-          r(xx, top, 1, 1, d > 0 ? C.MT : C.EM);                                                               // the lit edge of the ridge
+          r(xx, top, 1, 1, d > 0 ? C.BT : d === 0 ? C.MT : C.EM);                                              // the lit edge of the ridge, warm where it faces the sun
         });
         if (!far) { r(x0 + 1, 59, w - 2, 1, C.BT); r(x0 + 2, 60, w - 4, 1, C.CR); }                         // the beach: sand, then the white wash at the water
         (palms || []).forEach(([o, ht, lean]) => palm(x0 + o, 59, ht, lean));
@@ -167,9 +185,11 @@
       /* MORE AIR, MORE PARALLAX (Tom, 2026-12-03: "a little more air between the islands to show more parallax"): open water between
          them, and each nearer one slides by faster than the one behind it. */
       island(-4 - k * 3, 30, 6, 2, C.LV); island(48 - k * 7, 20, 4, 5, C.PW);                                   // far off, pale in the haze
-      island(84 - k * 15, 28, 9, 1, null, [[3, 5, -1], [24, 4, 1]]);                                              // a nearer one
+      island(84 - k * 15, 28, 9, 1, null, [[3, 5, -1], [24, 4, 1]], true);                                        // a nearer one, still in the haze
       island(136 - k * 34, 60, 17, 4, null, [[3, 6, -1], [7, 7, -2], [11, 5, -1], [47, 6, 1], [52, 7, 2], [56, 5, 1]]);   // the island they are heading for
-      r(0, 61, 160, 83, C.SA); r(0, 61, 160, 1, C.TL);                                                                      // the sea and the horizon
+      r(0, 61, 160, 83, C.SA); r(0, 61, 160, 2, C.TL); band(63, 3, C.TL, C.SA);                                             // the sea: pale at the horizon, deepening toward us
+      [[84 - k * 15, 28, 1, C.EM], [136 - k * 34, 60, 3, C.EM]].forEach(([ix, w, n, c]) => { ix = Math.round(ix); for (let j = 0; j < n; j++) for (let i = 2 + j * 2; i < w - 2 - j * 2; i++) if (dth(ix + i + ((f >> 4) & 1), 62 + j, j ? 1 : 2)) r(ix + i, 62 + j, 1, 1, j ? C.TL : c); });   // the near islands lie broken on the water
+      for (let i = 0; i < 14; i++) { const gx = (i * 47 + 9) % 160, gy = 62 + (i * 5) % 6; if (((f >> 3) + i * 3) % 7 < 2) r(gx, gy, 1 + (i & 1), 1, C.CR); }   // glints near the horizon, coming and going
       for (let i = 0; i < 40; i++) { const row = 64 + (i * 37) % 78, sp = 0.5 + (row - 61) / 40, xx = (((i * 53) - f * sp) % 170 + 170) % 170 - 5; r(xx, row, 3 + (i % 3), 1, row > 100 ? C.CR : C.TL); }   // the water sliding by, faster close up
       boats.forEach((b, i) => { const pic = G.longboatPic(b.styles, b.styles.length, 'right', b.col), y = 63 + i * 23, bx = -pic.width + k * (160 + pic.width + 40) - i * 22, bob = (f >> 3) + i & 1;   /* one behind another, a little apart */
         for (let j = 1; j < 6; j++) r(bx - j * 6, y + 17 + (j & 1), 4, 1, C.CR);                                            // the spray behind
