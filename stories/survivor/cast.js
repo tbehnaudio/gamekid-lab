@@ -58,22 +58,6 @@
     const b = G.player.style; if (!b) return null; if ((b.addons || []).indexOf('boat') >= 0) return b;
     return riders[b.id] || (riders[b.id] = Object.assign({}, b, { id: b.id + '_ride', addons: (b.addons || []).concat(['boat']) }));
   }
-  function isle(x, palms) {                       // a low island seen from the sea: sand, a green crown, a palm or two
-    G.rect(x, 52, 64, 6, C.BT); G.rect(x + 4, 50, 56, 2, C.BT); G.rect(x + 8, 42, 46, 8, C.EM); G.rect(x + 14, 38, 30, 4, C.EM); G.rect(x + 8, 49, 46, 1, C.MT);
-    palms.forEach(px => { G.rect(x + px, 30, 2, 14, C.WN); G.rect(x + px - 5, 29, 12, 2, C.EM); G.rect(x + px - 3, 27, 8, 2, C.EM); G.px(x + px - 6, 31, C.EM); G.px(x + px + 7, 31, C.EM); });
-  }
-  function beach(x, right) {                      // a shore close by: wet sand at the waterline, dry sand, then green and a palm
-    const w = 60, x0 = right ? x : x - w;
-    G.rect(x0, 70, w, 74, C.BT); G.rect(right ? x0 : x0 + w - 4, 70, 4, 74, C.SK);                          // the sand, its wet edge
-    for (let i = 0; i < 9; i++) G.rect(right ? x0 + 8 + (i * 13) % 50 : x0 + 4 + (i * 13) % 50, 78 + (i * 17) % 60, 2, 1, C.PE);
-    G.rect(right ? x0 + 26 : x0, 62, 34, 10, C.EM); G.rect(right ? x0 + 30 : x0, 58, 30, 4, C.EM);
-    const px = right ? x0 + 40 : x0 + 22; G.rect(px, 40, 2, 24, C.WN); G.rect(px - 7, 38, 16, 2, C.EM); G.rect(px - 4, 36, 10, 2, C.EM); G.px(px - 8, 40, C.EM); G.px(px + 9, 40, C.EM);
-  }
-  function pier(x) {                               // a wooden pier on posts, running out from the shore to meet the boat
-    G.rect(x + 30, 70, 60, 74, C.BT); G.rect(x + 30, 70, 4, 74, C.SK); G.rect(x + 40, 62, 50, 10, C.EM);         // the shore behind it
-    G.rect(x, 104, 44, 5, C.WN); G.rect(x, 103, 44, 1, C.BT); for (let i = 0; i < 6; i++) G.rect(x + 2 + i * 8, 104, 1, 5, C.IN);   // the planks
-    for (let i = 0; i < 3; i++) G.rect(x + 4 + i * 16, 109, 3, 14, C.WN);                                         // the posts down into the water
-  }
   /* YOUR OWN VIEW OF THE TRIP (Tom, 2026-12-03: "your view from your screen should be a fairly zoomed in view of you and your
      tribe mates all moving together as a group ... kind of a bird's eye view of you and your group all moving together. To the
      location. And that can be zoomed out in a pretty far way"). Seen from above: the sea and the islands, a dot a square of the
@@ -90,36 +74,14 @@
     const list = (r.riders || []).map(q => q.host ? G.STYLES.host : (q.look ? G.survivorLook(q.look, q.buff, true, false) : null)).filter(Boolean);
     return (r.styles = list.length ? list : [G.player.style].filter(Boolean));
   }
-  function drawSea(r) {
-    const t = G.tick - r.t0, k = Math.min(1, t / r.n), K = G.islandScale.K, P = SEA_ZOOM, at = along(r.route, k), ahead = along(r.route, Math.min(1, k + 0.01));
-    const cx = at[0] / K, cy = at[1] / K, sw = 160 / P, sh = 132 / P, pic = G.islandSeaPic();
-    G.rect(0, 0, 160, 144, C.SA); G.ctx.imageSmoothingEnabled = false; G.ctx.drawImage(pic, cx - sw / 2, cy - sh / 2, sw, sh, 0, 12, 160, 132);
-    for (let i = 0; i < 18; i++) { const x = ((i * 37 + (t >> 1)) % 170) - 5, y = 14 + (i * 23) % 128; G.rect(x, y, 2, 1, C.TL); }   // glints on the water
-    /* THE TRIBE IN ITS BOAT (Tom, 2026-12-03: "from their own personal little Game Boy view, they would be seeing that view of the
-       whole tribe kind of from a little bird's eye view. zoomed out just far enough to where they can all still be visible"):
-       the tribe's own boat (data.js, G.longboatPic) with everyone in it, bigger than the map under it so every face shows. */
+  function drawSea(r) {                            // where the boat is and which way it heads: the rules. The picture: story_art.js (G.SURVIVOR_VIEW.seaTrip)
+    const t = G.tick - r.t0, k = Math.min(1, t / r.n), at = along(r.route, k), ahead = along(r.route, Math.min(1, k + 0.01));
     const dx = ahead[0] - at[0], dy = ahead[1] - at[1], ax = Math.abs(dx), ay = Math.abs(dy), tall = r.dir === 'up' || r.dir === 'down';   // bow first, four ways (as on the host's map)
     if (ax + ay > 0.01) r.dir = (tall ? ay > ax * 0.8 : ay > ax * 1.25) ? (dy > 0 ? 'down' : 'up') : (dx > 0 ? 'right' : 'left');
-    const boat = G.longboatPic(riderStyles(r), (r.riders || []).length || r.mates || 1, r.dir || 'right', r.buff == null ? null : r.buff), bob = (t >> 4) & 1;
-    const by = r.dir === 'up' || r.dir === 'down' ? Math.round(78 - boat.height / 2) : 64;
-    for (let j = 1; j <= 7; j++) { const w = (j + (t >> 3)) & 1;                                                       // the wake, out behind the motor
-      if (r.dir === 'left' || r.dir === 'right') G.rect(Math.round(80 + (r.dir === 'left' ? 1 : -1) * (boat.width / 2 + j * 5)), 83 + w, 3, 1, C.CR);
-      else { const wy = r.dir === 'up' ? by + boat.height + j * 4 : by - j * 4; G.rect(80 - 10 - w - j, wy, 1, 3, C.CR); G.rect(80 + 10 + w + j, wy, 1, 3, C.CR); } }
-    G.ctx.drawImage(boat, Math.round(80 - boat.width / 2), by + bob);
-    G.rect(0, 0, 160, 12, C.IN); G.textCenter(r.text, 3, C.CR, 1);
+    G.SURVIVOR_VIEW.seaTrip({ t, at, K: G.islandScale.K, zoom: SEA_ZOOM, pic: G.islandSeaPic(), dir: r.dir || 'right', text: r.text,
+      boat: G.longboatPic(riderStyles(r), (r.riders || []).length || r.mates || 1, r.dir || 'right', r.buff == null ? null : r.buff) });
   }
-  function drawRide(r) {
-    const t = G.tick - r.t0, k = Math.min(1, t / r.n);
-    G.rect(0, 0, 160, 56, C.SK); G.rect(0, 56, 160, 88, C.SA); G.rect(0, 56, 160, 2, C.TL);               // sky, the far sea, the sea
-    for (let i = 0; i < 26; i++) { const x = ((i * 41 - t * (1 + (i % 3))) % 176 + 176) % 176 - 8, y = 62 + (i * 29) % 76; G.rect(x, y, 4 + (i % 3) * 2, 1, i % 4 ? C.TL : C.SK); }   // the water slides by
-    isle(Math.round(70 - k * 120), [22]);                                                                    // islands far off, drifting by
-    beach(Math.round(64 - Math.min(1, k / 0.3) * 80), false);                                            // the shore you left, close by
-    if (k > 0.6) { if (r.how === 'pier') pier(Math.round(166 - (k - 0.6) / 0.4 * 52)); else beach(Math.round(166 - (k - 0.6) / 0.4 * 52), true); }   // the shore you are going to: its pier, or its beach
-    const bx = Math.round(34 + (k < 0.2 ? k / 0.2 * 28 : k > 0.82 ? 28 + (k - 0.82) / 0.18 * 20 : 28)), by = 84 + (k < 0.97 ? (t >> 4) & 1 : 0);   // it pulls away, crosses, and runs up onto the sand
-    for (let i = 1; i < 6; i++) G.rect(bx - i * 7, by + 25 + (i & 1), 5, 1, C.CR);                        // the wake
-    const st = rideStyle(); if (st) { G.ctx.imageSmoothingEnabled = false; G.ctx.drawImage(G.sprite(st, 'right', (t >> 3) & 1 ? 1 : 0), bx, by, 32, 32); }
-    G.rect(0, 0, 160, 12, C.IN); G.textCenter(r.text, 3, C.CR, 1);
-  }
+  function drawRide(r) { const t = G.tick - r.t0; G.SURVIVOR_VIEW.boatRide({ t, k: Math.min(1, t / r.n), how: r.how, text: r.text, style: rideStyle() }); }   // (the picture: story_art.js)
   const next = () => new Promise(r => { if (todo.length) r(todo.shift()); else wake = () => { wake = null; r(todo.shift()); }; });
   async function hold() {                         // one long script: while it runs the engine takes no walking from the player
     held = true;
@@ -177,11 +139,6 @@
   G.cv.addEventListener('pointermove', e => { if (pen && pen.writing && last && (e.buttons || e.pointerType === 'touch')) { e.preventDefault(); dot(e); } }, true);
   ['pointerup', 'pointercancel'].forEach(k => G.cv.addEventListener(k, () => { last = null; }, true));
   if (G.cv.style) G.cv.style.touchAction = 'none';
-  function sheet(x, y, ink, name) {                // a parchment, PW by PH pen dots, drawn at x, y
-    G.rect(x - 6, y - 6, PW * 2 + 12, PH * 2 + 12, C.AM); G.rect(x - 4, y - 4, PW * 2 + 8, PH * 2 + 8, C.BT); G.rect(x - 4, y + PH * 2 + 2, PW * 2 + 8, 2, C.PE);
-    if (ink && ink.length) ink.forEach(n => G.rect(x + (n % PW) * 2, y + Math.floor(n / PW) * 2, 2, 2, C.IN));
-    else if (name) G.textCenter(name, y + PH - 8, C.IN, 2);
-  }
   function command(d) {
     if (!G.S || G.state.scene !== 'world') return;
     if (!held) {
@@ -204,14 +161,11 @@
       const a = G.at(n.tx, n.ty), b = { x: Math.round(a.x + (n.mx || 0) * Math.round(n.prog || 0)), y: Math.round(a.y + (n.my || 0) * Math.round(n.prog || 0)) }; if (b.x < -24 || b.x > 184 || b.y < -24 || b.y > 168) return;
       G.survivorDrawHeld(Object.assign({}, n.pose, { style: n.style, dir: n.dir }), b); });
     if (ride) { if (ride.route) drawSea(ride); else drawRide(ride); }
-    if (dark) { G.rect(0, 0, 160, 144, C.IN); G.rect(52, 80, 56, 1, C.SA); G.rect(60, 84, 40, 1, C.SA); G.textCenter(dark, 62, C.CR, 1); }
-    if (pen) { G.rect(0, 0, 160, 144, C.IN); G.textCenter('WRITE A NAME', 10, C.CR, 1); sheet(PX, PY, [...pen.ink], null); G.textCenter(G.btn('A') + ' DONE    ' + G.btn('B') + ' WIPE', 126, C.SK, 1); }
-    if (shown) { G.rect(0, 0, 160, 144, C.IN); G.textCenter(shown.title, 10, C.BT, 1); sheet(PX, PY, shown.ink, shown.name); G.textCenter(shown.name, 124, C.CR, 1); }
-    if (cut) {                                     // a cut scene: black bars close in, the words stand, the bars open
-      cut.t++; const k = Math.min(1, cut.t / 20, (210 - cut.t) / 20), h = Math.round(46 * Math.max(0, k));
-      G.rect(0, 0, 160, h, C.IN); G.rect(0, 144 - h, 160, h, C.IN);
-      if (cut.t > 20 && cut.t < 190) { G.rect(0, 58, 160, 28, C.IN); G.textCenter(cut.title, 62, C.BT, 1); if (cut.sub) G.textCenter(cut.sub, 74, C.CR, 1); }
-    }
+    const VW = G.SURVIVOR_VIEW, SH = { x: PX, y: PY, w: PW, h: PH };   // (the pictures: story_art.js)
+    if (dark) VW.darkTrip(dark);
+    if (pen) VW.voteWrite(SH, [...pen.ink]);
+    if (shown) VW.voteShown(SH, shown);
+    if (cut) { cut.t++; VW.cutScene(cut); }
   });
   /* SEATED AT TRIBAL (data.js): you sat down yourself; now the host has you, as if he had walked you there. Nothing moves you until
      he sends you to the booth (a walk and the booth) or lets you go. The script that sat you down may still be finishing: wait for it. */

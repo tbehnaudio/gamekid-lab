@@ -677,6 +677,26 @@
      Numbers are in catalog.js. Rules are in data.js and crew.js. What things look like is here. A rule never draws: it works out what
      is so (where, how full, which frame) and asks for the picture by name: G.SURVIVOR_VIEW.name(...). To change a look, change it
      here; the rule does not know or care. Each one says what it is handed. (Plan and what is left to move: DRAWERS.md.) */
+  /* what the boat ride passes (used by boatRide, below) */
+  function isle(x, palms) {                       // a low island seen from the sea: sand, a green crown, a palm or two
+    G.rect(x, 52, 64, 6, BT); G.rect(x + 4, 50, 56, 2, BT); G.rect(x + 8, 42, 46, 8, EM); G.rect(x + 14, 38, 30, 4, EM); G.rect(x + 8, 49, 46, 1, MT);
+    palms.forEach(px => { G.rect(x + px, 30, 2, 14, WN); G.rect(x + px - 5, 29, 12, 2, EM); G.rect(x + px - 3, 27, 8, 2, EM); G.px(x + px - 6, 31, EM); G.px(x + px + 7, 31, EM); });
+  }
+  function beach(x, right) {                      // a shore close by: wet sand at the waterline, dry sand, then green and a palm
+    const w = 60, x0 = right ? x : x - w;
+    G.rect(x0, 70, w, 74, BT); G.rect(right ? x0 : x0 + w - 4, 70, 4, 74, SK);                          // the sand, its wet edge
+    for (let i = 0; i < 9; i++) G.rect(right ? x0 + 8 + (i * 13) % 50 : x0 + 4 + (i * 13) % 50, 78 + (i * 17) % 60, 2, 1, PE);
+    G.rect(right ? x0 + 26 : x0, 62, 34, 10, EM); G.rect(right ? x0 + 30 : x0, 58, 30, 4, EM);
+    const px = right ? x0 + 40 : x0 + 22; G.rect(px, 40, 2, 24, WN); G.rect(px - 7, 38, 16, 2, EM); G.rect(px - 4, 36, 10, 2, EM); G.px(px - 8, 40, EM); G.px(px + 9, 40, EM);
+  }
+  function pier(x) {                               // a wooden pier on posts, running out from the shore to meet the boat
+    G.rect(x + 30, 70, 60, 74, BT); G.rect(x + 30, 70, 4, 74, SK); G.rect(x + 40, 62, 50, 10, EM);         // the shore behind it
+    G.rect(x, 104, 44, 5, WN); G.rect(x, 103, 44, 1, BT); for (let i = 0; i < 6; i++) G.rect(x + 2 + i * 8, 104, 1, 5, IN);   // the planks
+    for (let i = 0; i < 3; i++) G.rect(x + 4 + i * 16, 109, 3, 14, WN);                                         // the posts down into the water
+  }
+  function parchment(SH, ink, name) { const x = SH.x, y = SH.y, PW2 = SH.w, PH2 = SH.h;   // a parchment, so many pen dots wide and high, drawn at x, y: what is written on it, or a name set in type
+    G.rect(x - 6, y - 6, PW2 * 2 + 12, PH2 * 2 + 12, AM); G.rect(x - 4, y - 4, PW2 * 2 + 8, PH2 * 2 + 8, BT); G.rect(x - 4, y + PH2 * 2 + 2, PW2 * 2 + 8, 2, PE);
+    if (ink && ink.length) ink.forEach(n => G.rect(x + (n % PW2) * 2, y + Math.floor(n / PW2) * 2, 2, 2, IN)); else if (name) G.textCenter(name, y + PH2 - 8, IN, 2); }
   const ghost = {};
   G.SURVIVOR_VIEW = {
     /* leaves fly out of whatever is being shaken: sx, sy the middle of it on the screen; k the frame, 0 to 16 */
@@ -795,6 +815,42 @@
       if (ex > sx && ey > sy) G.ctx.drawImage(pic, sx, sy, ex - sx, ey - sy, x0 + (sx - (cx - h)), y0 + (sy - (cy - h)), ex - sx, ey - sy);
       if (camp) { const dx = Math.max(-h, Math.min(h, Math.floor(camp.x / K) - cx)), dy = Math.max(-h, Math.min(h, Math.floor(camp.y / K) - cy)); G.rect(x0 + h + dx - 1, y0 + h + dy - 1, 3, 3, IN); G.rect(x0 + h + dx, y0 + h + dy, 1, 1, camp.color); G.rect(x0 + h + dx - 1, y0 + h + dy, 3, 1, camp.color); G.rect(x0 + h + dx, y0 + h + dy - 1, 1, 3, camp.color); }
       const on = (G.tick >> 4) & 1; G.rect(x0 + h - 1, y0 + h - 1, 3, 3, on ? IN : CR); G.rect(x0 + h, y0 + h, 1, 1, on ? CR : RB); },
+    /* ---- the boat trips and the vote, as a player sees them (the rules: cast.js) ---- */
+    /* the trip by sea, seen from above: the chart sliding under the tribe's boat, its wake, the words along the top.
+       S: { t (frames), at ([x, y] in tiles), K (tiles to a chart dot), zoom (screen dots to a chart dot), pic (the chart), dir, boat (its picture), text } */
+    seaTrip(S) { const t = S.t, K = S.K, P = S.zoom, at = S.at, r = S, boat = S.boat, cx = at[0] / K, cy = at[1] / K, sw = 160 / P, sh = 132 / P;
+      G.rect(0, 0, 160, 144, SA); G.ctx.imageSmoothingEnabled = false; G.ctx.drawImage(S.pic, cx - sw / 2, cy - sh / 2, sw, sh, 0, 12, 160, 132);
+      for (let i = 0; i < 18; i++) { const x = ((i * 37 + (t >> 1)) % 170) - 5, y = 14 + (i * 23) % 128; G.rect(x, y, 2, 1, TL); }
+      const bob = (t >> 4) & 1, by = r.dir === 'up' || r.dir === 'down' ? Math.round(78 - boat.height / 2) : 64;
+      for (let j = 1; j <= 7; j++) { const w = (j + (t >> 3)) & 1;
+        if (r.dir === 'left' || r.dir === 'right') G.rect(Math.round(80 + (r.dir === 'left' ? 1 : -1) * (boat.width / 2 + j * 5)), 83 + w, 3, 1, CR);
+        else { const wy = r.dir === 'up' ? by + boat.height + j * 4 : by - j * 4; G.rect(80 - 10 - w - j, wy, 1, 3, CR); G.rect(80 + 10 + w + j, wy, 1, 3, CR); } }
+      G.ctx.drawImage(boat, Math.round(80 - boat.width / 2), by + bob);
+      G.rect(0, 0, 160, 12, IN); G.textCenter(S.text, 3, CR, 1); },
+    /* the short boat ride, seen from the side: sky and sea, an island drifting by, the shore left behind, the shore ahead (its pier or its
+       beach), the boat pulling away, crossing and running up the sand. S: { t (frames), k (0 to 1), how ('pier' or not), text, style (the rider, or null) } */
+    boatRide(S) { const t = S.t, k = S.k;
+      G.rect(0, 0, 160, 56, SK); G.rect(0, 56, 160, 88, SA); G.rect(0, 56, 160, 2, TL);
+      for (let i = 0; i < 26; i++) { const x = ((i * 41 - t * (1 + (i % 3))) % 176 + 176) % 176 - 8, y = 62 + (i * 29) % 76; G.rect(x, y, 4 + (i % 3) * 2, 1, i % 4 ? TL : SK); }
+      isle(Math.round(70 - k * 120), [22]); beach(Math.round(64 - Math.min(1, k / 0.3) * 80), false);
+      if (k > 0.6) { if (S.how === 'pier') pier(Math.round(166 - (k - 0.6) / 0.4 * 52)); else beach(Math.round(166 - (k - 0.6) / 0.4 * 52), true); }
+      const bx = Math.round(34 + (k < 0.2 ? k / 0.2 * 28 : k > 0.82 ? 28 + (k - 0.82) / 0.18 * 20 : 28)), by = 84 + (k < 0.97 ? (t >> 4) & 1 : 0);
+      for (let i = 1; i < 6; i++) G.rect(bx - i * 7, by + 25 + (i & 1), 5, 1, CR);
+      if (S.style) { G.ctx.imageSmoothingEnabled = false; G.ctx.drawImage(G.sprite(S.style, 'right', (t >> 3) & 1 ? 1 : 0), bx, by, 32, 32); }
+      G.rect(0, 0, 160, 12, IN); G.textCenter(S.text, 3, CR, 1); },
+    /* the screen gone dark for a moment, with a line of words ("the boat takes you to...") */
+    darkTrip(words) { G.rect(0, 0, 160, 144, IN); G.rect(52, 80, 56, 1, SA); G.rect(60, 84, 40, 1, SA); G.textCenter(words, 62, CR, 1); },
+    /* the voting booth: the parchment he writes a name on with a finger. SH: { x, y, w, h } the sheet's place and size in pen dots; ink: the dots written */
+    voteWrite(SH, ink) { G.rect(0, 0, 160, 144, IN); G.textCenter('WRITE A NAME', 10, CR, 1); parchment(SH, ink, null); G.textCenter(G.btn('A') + ' DONE    ' + G.btn('B') + ' WIPE', 126, SK, 1); },
+    /* a vote read out: its parchment held up for everyone. v: { title, name, ink } */
+    voteShown(SH, v) { G.rect(0, 0, 160, 144, IN); G.textCenter(v.title, 10, BT, 1); parchment(SH, v.ink, v.name); G.textCenter(v.name, 124, CR, 1); },
+    /* a cut scene: black bars close in, the words stand, the bars open. c: { t (frames, 0 to 210), title, sub } */
+    cutScene(c) { const k = Math.min(1, c.t / 20, (210 - c.t) / 20), h = Math.round(46 * Math.max(0, k)); G.rect(0, 0, 160, h, IN); G.rect(0, 144 - h, 160, h, IN);
+      if (c.t > 20 && c.t < 190) { G.rect(0, 58, 160, 28, IN); G.textCenter(c.title, 62, BT, 1); if (c.sub) G.textCenter(c.sub, 74, CR, 1); } },
+    /* a tribe tool he carries, shown in a small frame at the top right: x its left edge; id the tool */
+    toolSlot(x, id) { G.rect(x, 2, 12, 12, IN); G.rect(x + 1, 3, 10, 10, CR); G.ctx.drawImage(G.itemIcon(id), x + 2, 4); },
+    /* a dark band along the top of the screen with a line of words in it */
+    topBanner(words) { G.rect(0, 0, 160, 11, IN); G.textCenter(words, 2, AM, 1); },
   };
 
   /* ---------------- HOW FISHING LOOKS (Tom, 2026-12-09) ----------------

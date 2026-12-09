@@ -1053,7 +1053,7 @@
     /* in the top right: the backpack in the outside slot while it is on you, then what is in your hands, each new thing
        slotting in to its left. Set the backpack down and its slot goes; the rest move out to the edge. */
     let hx = 160 - 2 - 12;
-    const slot = id => { G.rect(hx, 2, 12, 12, C.IN); G.rect(hx + 1, 3, 10, 10, C.CR); G.ctx.drawImage(G.itemIcon(id), hx + 2, 4); hx -= 13; };
+    const slot = id => { G.SURVIVOR_VIEW.toolSlot(hx, id); hx -= 13; };   // (the picture: story_art.js)
     /* no backpack slot: the console's own backpack button says it (Tom, 2026-12-03: "a little symbol in the upper right corner ... I don't really understand what that does") */
     Object.keys(SMART_WORD).forEach(t => { if (hasTool(t)) slot(t); });
   });
@@ -2172,7 +2172,7 @@
         F().hand = 'coconut'; F().handSeen = Object.assign(F().handSeen || {}, { coconut: 1 }); lifting = null;
       }
       const name = (STY.find(q => q[0] === G.SURVIVOR_HOLD) || STY[0])[1];
-      G.rect(0, 0, 160, 11, C.IN); G.textCenter(name + ' - TAP HERE', 2, C.AM, 1);
+      G.SURVIVOR_VIEW.topBanner(name + ' - TAP HERE');
     });
     addEventListener('pointerdown', e => { if (e.target !== G.cv) return; const r = G.cv.getBoundingClientRect(); if ((e.clientY - r.top) * G.H / r.height < 14) { e.stopPropagation(); next(); } }, true);
     addEventListener('keydown', e => { if (e.key === 'Tab' || e.key === 'Shift') { e.preventDefault(); next(); } });
