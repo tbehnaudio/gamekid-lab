@@ -170,7 +170,7 @@
     pack:   {slots: 9},   // slots in the backpack
     reach:  {place: 3, magnet: 1.5, flint: [50, 60]},   // tiles a build can be placed from you; tiles a thing flies to your hand from; a camp's flint rock lies this far from its beach
     /* ---- getting food */
-    shoal:   {n: 3, fish: 6, back: 0.25, band: 40, reach: 2, fast: 0.5, open: 3},   // (C) shoals by a camp at a time; fish in one; days before an emptied one is back, elsewhere; how far from the camp's beach they may lie; how near the cast must land, tiles; the wait on a shoal, times; the wait in open water, times
+    shoal:   {n: 3, fish: 6, back: 0.25, stay: 2, band: 40, reach: 2, fast: 0.5, open: 3},   // (C) shoals by a camp at a time; fish in one; days before an emptied one is back, elsewhere; days before every shoal moves on and is full again, fished or not; how far from the camp's beach they may lie; how near the cast must land, tiles; the wait on a shoal, times; the wait in open water, times
     net:     {fish: [2, 4], near: 2, work: 6},   // the made net (C): fish a cast (least, most); casts a day in one camp's water; how near the second person stands; presses of A a cast takes
     pole:    {wait: [240, 720], quick: [30, 90], luck: 0.2, bite: 60},   // the made pole (C): seconds to a bite, most times; seconds when lucky; how often lucky; ticks to press A once it bites
     fishing: {gap: [60, 120], throws: 3, beat: 18, pace: [0.45, 0.75], reach: [9, 6]},   // seconds between fish; throws a trip; ticks the spear takes; how fast a fish swims (dots a tick); how near counts
@@ -222,6 +222,7 @@
     'fire.hours': 'Fire: hours a full fire burns', 'fire.stick': 'Fire: hours one stick adds', 'fire.pot': 'Fire: places in the pot, at most (one a person at the fire)', 'fire.carry': 'Fire: sticks carried at once', 'fire.near': 'Fire: steps away that still count as at the fire', 'fire.pts': 'Fire: points an hour, by level (out, low, steady, roaring)', 'fire.cook': 'Fire: cooking speed, by level (out, low, steady, roaring)',
     'pack.slots': 'Backpack: slots',
     'reach.place': 'Reach: tiles from you a build can be placed', 'reach.magnet': 'Reach: tiles from which a thing flies to your hand', 'reach.flint': 'Reach: tiles from a camp\'s beach to its flint rock (least, most)',
+    'shoal.stay': 'Shoals: days before they all move on, full again',
     'shoal.n': 'Shoals: how many by a camp at a time', 'shoal.fish': 'Shoals: fish in one', 'shoal.back': 'Shoals: days before an emptied one is back, somewhere else', 'shoal.band': 'Shoals: how far from the camp\'s beach, tiles', 'shoal.reach': 'Shoals: how near the cast must be, tiles', 'shoal.fast': 'Shoals: the wait for a fish on one, times', 'shoal.open': 'Open water: the wait for a fish, times',
     'net.fish': 'Made net: fish a cast (least, most)', 'net.near': 'Made net: how near the second person must stand, tiles', 'net.work': 'Made net: presses of A a cast takes',
     'pole.wait': 'Made pole: seconds to a bite (least, most)', 'pole.quick': 'Made pole: seconds to a bite when lucky (least, most)', 'pole.luck': 'Made pole: how often lucky (0 to 1)', 'pole.bite': 'Made pole: ticks to press A when it bites',

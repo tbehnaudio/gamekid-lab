@@ -840,11 +840,7 @@
   G.overlays.push(function drawFall() {
     if (!fall || fall.map !== G.mapId || G.state.scene !== 'world' || !G.cam) return;
     const k = G.tick - fall.t0, a = G.at(fall.from[0], fall.from[1]), b = G.at(fall.to[0], fall.to[1]);       // from the tree to the ground, in either view
-    const x0 = a.x + 4, y0 = a.y, x1 = b.x + 4, y1 = b.y + 5;
-    let x, y;
-    if (k < fall.air) { const u = k / fall.air; x = x0 + (x1 - x0) * u; y = y0 + (y1 - y0) * u * u - Math.sin(u * Math.PI) * 5; }   // out and down, faster as it falls
-    else { const u = Math.min(1, (k - fall.air) / fall.bounce); x = x1; y = y1 - Math.sin(u * Math.PI) * 4; }                       // one small bounce
-    G.ctx.drawImage(G.itemIcon(fall.item), Math.round(x), Math.round(y));
+    G.SURVIVOR_VIEW.fall(a, b, k, fall);   // (the picture: story_art.js)
   });
 
   /* collecting: face a thing and reach for it or press the button (or, for a kind in WALK_OVER, walk over it). It goes into the backpack, if the backpack is
@@ -1431,8 +1427,7 @@
       const r = ISLAND.rooms(c).find(q => q[0] === G.mapId); if (!r) return;
       const at = G.at(r[1], r[2]), k = G.tick >> 2, pot = potOn(c), lvl = lvlAt(c, now);
       if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return;
-      if (pot) { if (c.batch) { G.rect(at.x + 6 + (k % 3), at.y - 1 - (k % 4), 1, 1, C.CR); G.rect(at.x + 9 - (k % 2), at.y + 1 - ((k + 2) % 4), 1, 1, C.CR); } }
-      else for (let n = 0; n < lvl; n++) G.rect(at.x + 4 + (k * (3 + n * 2)) % 8, at.y + 4 - n - ((k + n * 2) % 5), 1, 1, n % 2 ? C.AM : C.BT);
+      G.SURVIVOR_VIEW.fireLife(at.x, at.y, k, { pot, cooking: !!c.batch, lvl });   // (the picture: story_art.js)
     });
   });
 
@@ -1924,8 +1919,12 @@
     for (let y = c.y - SHOAL.band; y <= c.y + SHOAL.band; y++) for (let x = c.x - SHOAL.band; x <= c.x + SHOAL.band; x++) if (sea(x, y) && (land(x + 1, y) || land(x - 1, y) || land(x, y + 1) || land(x, y - 1))) out.push([x, y]);
     return (shallowMemo[camp] = out); };
   const shoalSpot = (camp, i, gen) => { const l = shallows(camp); if (!l.length) return null; let seed = 0; for (let k = 0; k < camp.length; k++) seed = (seed * 31 + camp.charCodeAt(k)) % 65521; seed = (seed + Math.floor((crew.flintSalt || 0) / 1000)) % 65521; const q = l[Math.floor(mix(seed, gen * 977 + i, 547) * l.length)]; return { x: q[0], y: q[1] }; };
-  const shoalNow = (camp, i, now) => { const q = shoals()[camp + ':' + i] || [0, 0, 0]; if (q[1] >= SHOAL.fish && now - q[2] >= SHOAL.back * DAY_MS) return [q[0] + 1, 0, 0]; return q; };   // [times it has come back, fish taken, when it was emptied]
-  const shoalList = (camp, now) => { const out = []; for (let i = 0; i < SHOAL.n; i++) { const q = shoalNow(camp, i, now), at = shoalSpot(camp, i, q[0]); if (at) out.push({ camp, i, x: at.x, y: at.y, left: Math.max(0, SHOAL.fish - q[1]) }); } return out; };
+  /* THEY MOVE ON (2026-12-09, from the third test season: one tribe's shoals came to lie where nobody could stand beside them, were never
+     fished, so never moved, and that tribe never fished a shoal again). Every SHOAL.stay days all the shoals move on, full again,
+     fished or not. So a bad place is never for long. */
+  const shoalAge = now => Math.floor(Math.max(0, now - (crew.flintSalt || 0)) / (SHOAL.stay * DAY_MS));
+  const shoalNow = (camp, i, now) => { const e = shoalAge(now); let q = shoals()[camp + ':' + i] || [0, 0, 0, e]; if ((q[3] || 0) !== e) q = [q[0], 0, 0, e]; if (q[1] >= SHOAL.fish && now - q[2] >= SHOAL.back * DAY_MS) return [q[0] + 1, 0, 0, e]; return q; };   // [times it has come back, fish taken, when it was emptied, which stay it belongs to]
+  const shoalList = (camp, now) => { const out = []; for (let i = 0; i < SHOAL.n; i++) { const q = shoalNow(camp, i, now), at = shoalSpot(camp, i, q[0] + (q[3] || 0) * 1000); if (at) out.push({ camp, i, x: at.x, y: at.y, left: Math.max(0, SHOAL.fish - q[1]) }); } return out; };
   const shoalAt = (wx, wy) => { const now = Date.now(); return shoalList(waterOf(wx, wy), now).filter(s => s.left > 0 && Math.max(Math.abs(s.x - wx), Math.abs(s.y - wy)) <= SHOAL.reach).sort((a, b) => (Math.abs(a.x - wx) + Math.abs(a.y - wy)) - (Math.abs(b.x - wx) + Math.abs(b.y - wy)))[0] || null; };
   const shoalTake = (s, n) => { const now = Date.now(), q = shoalNow(s.camp, s.i, now).slice(), m = Math.min(n, SHOAL.fish - q[1]); if (m <= 0) return 0; q[1] += m; if (q[1] >= SHOAL.fish) q[2] = now; shoals()[s.camp + ':' + s.i] = q; crewSave(); return m; };
   G.survivorShoals = (camp, now) => shoalList(camp, now || Date.now());   // by camp (the host's page, tests)
@@ -2176,9 +2175,7 @@
     let a, b, hop = 0;
     if (q.down) { a = overHead(); const t = G.at(q.down[0], q.down[1]); b = { x: t.x + 4, y: t.y + 5 }; hop = 0; }            // set down: from over the head to the ground in front
     else { const t = G.at(q.from[0], q.from[1]); a = { x: t.x + 4, y: t.y + 5 }; b = atHand(); hop = Math.sin(k * Math.PI) * 7; }   // pulled in: an arc to the reaching hand
-    const x = a.x + (b.x - a.x) * e, y = a.y + (b.y - a.y) * e - hop;
-    if (!q.down) { G.rect(Math.round(a.x + (b.x - a.x) * e) + 2, Math.round(a.y + (b.y - a.y) * e) + 8, 4, 1, C.IN); }   // its shadow, along the ground
-    G.ctx.drawImage(G.itemIcon(q.item), Math.round(x), Math.round(y));
+    G.SURVIVOR_VIEW.flying(a, b, e, hop, { item: q.item, shadow: !q.down });   // (the picture: story_art.js)
   });
   function grabAhead() {                                         // pick up what lies right in front into your hands. false: nothing there to take
     const f = F(), q = front(), l = lyingAt(G.mapId, q.x, q.y);
@@ -2404,7 +2401,7 @@
     if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || packView || tableView) return;
     crew.things.forEach(c => { if (c.kind !== 'table' || !c.spots || !c.spots.length) return;
       const r = ISLAND.rooms(c).find(q => q[0] === G.mapId); if (!r) return; const at = G.at(r[1], r[2]); if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return;
-      c.spots.slice(0, 6).forEach((id, i) => { const ic = G.itemIcon(id); if (ic) G.ctx.drawImage(ic, at.x + 1 + (i % 3) * 3 + (i > 2 ? 1 : 0), at.y - 1 + (i > 2 ? 3 : 0)); }); });
+      G.SURVIVOR_VIEW.tableTop(at.x, at.y, c.spots); });   // (the picture: story_art.js)
   });
   /* every site shows what it needs: a bar for each resource, tagged with its picture, filling as it goes in */
   /* THE MINI MAP (Tom, 2026-12-06: "The mini map on the console view doesn't show ... It's very needed"). There was none: only the

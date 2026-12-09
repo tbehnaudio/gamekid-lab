@@ -4165,3 +4165,11 @@ What was said on the call reached this chat afterwards; it fills in the flag und
   - To look into: one tribe stopped fishing its shoals on day 13; one let its fire die on day 17.
 
 - **THE THREE-DRAWER PASS, begun 2026-12-09** (Tom: "Ya go"). The plan and what is left: `DRAWERS.md`. Part 1 of 7 done: six more pictures moved out of the rules into `story_art.js` (`G.SURVIVOR_VIEW`). Nothing plays differently, except that the seat drawn over someone sitting on a bench is now a bench's, not a chair's.
+- **FIXED 2026-12-09: shoals move on.** From the third test season: one tribe's shoals came to lie where nobody could stand beside them, were never fished, so never moved. Now every 2 days (C; TUNE.shoal.stay) all shoals move on, full again, fished or not. Test: `tests/shoal_test.py`.
+
+### 2026-12-09 12:47, typed, with the "How they spent their time" chart (98% nothing to do). QUESTIONS, ANSWERED, NOT DECIDED
+
+- Tom: "Do computer players have any reason to be making torches? Or do they cheat for navigation? Is that something that can be added? Does it need to be addressed? This chart has me nervous."
+- The facts (C): night is a look only. It darkens a real player's screen and a fire or torch lights it; no rule changes in the dark. Computer players do not see the dark at all, so they need no light. They make trail torches only because their Build dial says to and building counts.
+- Could be added: at night a computer player works only where there is light (a fire's glow, a lit trail torch), so torches would mark its way to palms and water. Not built; waits for his word.
+- The chart: true, and partly how it is counted (one look an hour, and most jobs take minutes). The need is small by design: a meal a day, a fire fed. Work that comes back is what fills it: the roof wearing, storm heaps, cooking with water, the drying rack. Those are next in the order.

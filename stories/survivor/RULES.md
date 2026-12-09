@@ -245,7 +245,7 @@ See it all on `survivor_balance.html`.
 - Spear is skill: one shadow at a time, three throws. About 16 meals an hour.
 - TODO rod: luck, about 22 an hour. TODO raft: 1 in 3 big, about 30. Sizes: small 1, medium 2, big 3 meals.
 - Two ladders (Tom, 2026-12-09). Made gear fishes about half as well as its won twin. Made: pole, net. Won only: spear.
-- Two layers (Tom, 2026-12-09). Open water: anywhere, never runs out, the wait times 3. Shoals: 3 a camp, within 40 of the beach, ripples; the wait halved; 6 fish; fished dry it is back in a quarter day, elsewhere. Dials: TUNE.shoal. (C)
+- Two layers (Tom, 2026-12-09). Open water: anywhere, never runs out, the wait times 3. Shoals: 3 a camp, within 40 of the beach, ripples; the wait halved; 6 fish; fished dry it is back in a quarter day, elsewhere. All move on every 2 days, full again. Dials: TUNE.shoal. (C)
 - Made net: 30 twine. Takes two (the second within 2 tiles). Only on a shoal. 2 to 4 fish a cast, onto the sand: whoever picks one up has it. No count of casts. (C)
 - At the sea: net in hands, else spear, else pole, else net from the pack.
 - Bots with a pole gather twine for a net; an idle tribemate helps cast. (C)
