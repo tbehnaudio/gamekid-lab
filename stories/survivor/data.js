@@ -462,7 +462,7 @@
     if (!siteWants(c).length && B.lays) {                       // a thing that is carried once built (the trail torch): it stands there, anyone's to pick up
       crew.things = crew.things.filter(q => q !== c); const rec = { map: c.map, x: c.x, y: c.y, item: B.lays }; groundAdd(rec); layAt(rec, B.lays);
       G.audio.sfx('win'); G.toast(B.name + ' BUILT'); crewSave(); lastSent = ''; G.autosave(); return; }
-    if (!siteWants(c).length) { c.kind = c.makes; delete c.makes; delete c.need; delete c.got; if (c.kind === 'woodrack') c.wood = 0; if (c.kind === 'table') c.spots = []; if (c.kind === 'torchstand') c.torches = []; G.audio.sfx('win'); G.toast(B.name + ' BUILT'); }
+    if (!siteWants(c).length) { c.kind = B.becomes || c.makes; delete c.makes; delete c.need; delete c.got; if (c.kind === 'firepit') { c.until = 0; c.wood = 0; c.score = 0; } if (c.kind === 'woodrack') c.wood = 0; if (c.kind === 'table') c.spots = []; if (c.kind === 'torchstand') c.torches = []; G.audio.sfx('win'); G.toast(B.name + ' BUILT'); }
     else G.audio.sfx(gave ? 'bump' : 'move');
     layAt(c, thingTile(c)); crewSave(); lastSent = ''; G.autosave();
   }
@@ -1598,14 +1598,22 @@
     r: async (x, y) => {
       const f = F(), k = rockKey(x, y), live = liveRock(x, y), turned = live && rocks()[k] === today();
       if (rockDo.k !== k) rockDo = { k, what: null };
-      if (!rockDo.what) rockDo.what = !(f.coconut > 0) ? 'turn' : (!live || turned) ? 'bash' : ['bash', 'turn', null][await G.ask(['BASH A COCONUT', 'TURN IT OVER', 'BACK'], { ui: 'su3' })] || null;
+      /* A LOOSE STONE UNDER EACH OF THE CAMP'S LIVE ROCKS (2026-12-09, step 5: a tribe rings its own fire pit with 8). Turning the rock over
+         shows it: once the rock has been turned today, A again heaves the stone out. One a rock, once: stones do not come back. Everyone
+         shares them (crew.stones). Turning a rock is still one press with no list, as it was. */
+      const stoneHere = live && turned && !stones()[k];
+      if (!rockDo.what) { const opts = [], acts = []; if (f.coconut > 0) { opts.push('BASH A COCONUT'); acts.push('bash'); } if (live && !turned) { opts.push('TURN IT OVER'); acts.push('turn'); } if (stoneHere) { opts.push('TAKE A STONE'); acts.push('stone'); }
+        rockDo.what = acts.length > 1 ? (acts[await G.ask(opts.concat(['BACK']), { ui: 'su3' })] || null) : (acts[0] || 'turn'); }
       if (rockDo.what === 'bash' && f.coconut > 0) return bash(x, y);
+      if (rockDo.what === 'stone') { if (!stoneHere) { rockDo = { k: null, what: null }; return say('No loose stone here now.'); }
+        return work(x, y, 3, 'HEAVE', async () => { rockDo = { k: null, what: null }; if (stones()[k]) return; if (!gain('stone')) return G.toast(F().packAt ? 'NO BACKPACK ON YOU' : 'BACKPACK FULL'); stones()[k] = 1; crewSave(); G.toast('STONE +1'); lastSent = ''; G.autosave(); }); }
       if (rockDo.what !== 'turn') return;
       if (!live) return say('Rock. Warm from the sun.');
       if (turned) return say('This rock was turned over today. Nothing more under it.');
       return work(x, y, 3, 'HEAVE', async () => {
         rocks()[k] = today(); Object.keys(rocks()).forEach(q => { if (rocks()[q] !== today()) delete rocks()[q]; }); crewSave();
-        if (!grubUnder(x, y)) return say('You turn it over. Damp sand, and nothing else.');
+        rockDo = { k: null, what: null };                           // (so the next press looks again: the stone under it can be taken now)
+        if (!grubUnder(x, y)) return say(stones()[k] ? 'You turn it over. Damp sand, and nothing else.' : 'You turn it over. Damp sand, and a loose stone.');
         if (!await drop('grub', x, y)) { if (gain('grub')) G.toast('GRUB +1'); return; }
         await say('A grub! Fat and white. It wriggles out onto the sand.');
       });
@@ -1618,7 +1626,7 @@
   const GRUB = CAT.VIEWS.GRUB();
   G.SURVIVOR_GRUB = GRUB;
   let rockDo = { k: null, what: null };
-  const rocks = () => crew.rocks || (crew.rocks = {});
+  const rocks = () => crew.rocks || (crew.rocks = {}), stones = () => crew.stones || (crew.stones = {});   // rocks turned today; rocks whose loose stone is taken (for good)
   const rockKey = (x, y) => { const at = ISLAND.where(G.mapId, x, y); return at.x + ',' + at.y; };
   /* a rock's "today", and which rocks hide a grub today: the calendar day when a game day is a real day; the game day's own number when it is not */
   const gameDayNo = () => Math.floor((Date.now() - ((crew.season && crew.season.begunAt) || 0)) / (GAMEDAY * 3600000));
@@ -1690,6 +1698,7 @@
     crewSave(); G.syncIsland && G.syncIsland();
   }
   G.survivorCampOf = (wx, wy) => { const b = campAt(wx, wy); return b ? b.name : null; };   // which camp's ground a tile is on (the host's page)
+  G.survivorStoneAt = (wx, wy) => { const b = campAt(wx, wy); return !!b && campLive(b).indexOf(wx + ',' + wy) >= 0 && !stones()[wx + ',' + wy]; };   // a loose stone still beside this rock (the host's page, tests)
   G.survivorLiveRocks = name => { const b = ((G.ISLAND_SET && G.ISLAND_SET.bounds) || []).find(q => q.name === name); return b ? campLive(b) : []; };   // for the host's page and for tests
   G.survivorGrubToday = (wx, wy) => { const b = campAt(wx, wy); if (!b) return false; const day = dayNo(); return campLive(b).slice().sort((p, q) => { const a = p.split(','), c = q.split(','); return mix(+a[0], +a[1], day) - mix(+c[0], +c[1], day); }).slice(0, GRUB.grubs).indexOf(wx + ',' + wy) >= 0; };
   /* a coconut is opened on a rock the slow way: six bashes (the machete does it at once: see eat) */
