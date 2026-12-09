@@ -3997,3 +3997,9 @@ What was said on the call reached this chat afterwards; it fills in the flag und
   - Tests: `tests/per_player_test.py`.
   - **THE FLAG.** Tom was asked "8 palms for each player ... a tribe of 6 gets 48, a tribe of 12 gets 96" and said yes. What is built gives the same food a head, but the trees drawn on the island stay 48 at every camp: a bigger tribe's palms bear faster, a smaller tribe's slower. The reason: the island is worked out on every device from the set alone, before Begin; counting trees out per head means every device redrawing the island when the season begins (the host's page, each player's game, the caches of both). That can be done, as its own careful piece of work, if he wants the trees themselves to differ. The difference a player would see: a tribe of 12 starts with 48 coconuts on its palms, not 96 (4 each, not 8), and then gets them back twice as fast.
   - **Not in it:** screw pines are not scaled (20 pines give 60 leaves, 20 mats: enough for 12). Tribes of more than 6 cannot be made yet (step 6), so the larger sizes are tested by setting the number, not by playing one. Rice as a reward sized per head: not built.
+
+### 2026-12-09 07:33, palms at a big camp (by voice). LOGGED, A DIRECTION, NOT BUILT
+
+- Tom, answering "the same food a player with 48 trees drawn, or more trees at a big camp": "Maybe not more trees, but just spread out. and more full, I guess, to look more full."
+- Claude's reading (C), to check with him: the count stays 48 at every camp. A big camp's palms are spread over more ground, and the camp is drawn to look fuller. "More full" could mean fuller palms (more coconuts showing on each) or a fuller-looking grove: not settled.
+- This keeps what is built (food per player by how fast the palms bear). Nothing is rebuilt until he says build.
