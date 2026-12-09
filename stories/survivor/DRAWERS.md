@@ -34,7 +34,12 @@ The picture is handed plain facts and nothing else. Each picture's comment says 
    - **5b DONE 2026-12-09.** `crew_paint.js`, loaded after `crew.js`, holds the painting of the host's map: the film frame, the island names, the boats, the travel board, the island and its trails, and the map itself (8 painters). They read what the rules keep through one doorway, `SURVIVOR_HOST` (74 names, each a getter: read, never changed). `crew.js` drew in 135 places; 5 are left (the sea name tags and the map labels, which also remember where they last put each label: next).
    - **5b2 DONE 2026-12-09.** The sea name tags and the map labels moved too (10 painters). What they remember between frames sits in two boxes in the rules file (`tagBox`, `labBox`). `crew.js` now draws nowhere; it only measures text width (`textW`), which is not drawing.
    - 5c. The cards and the panels are page layout (HTML), styled in `survivor_crew.html`: already apart. The small pictures inside them (`bigPic`, the stage panels) move to `crew_paint.js` too.
+5c. **DONE 2026-12-09.** The small pictures on the host's cards (thumbnails, icons, faces, the voting parchment, the mirror of the host's own game screen) are painted from `crew_paint.js`.
+5d. **DONE 2026-12-09.** `data.js`: the thing held in the hands and its swing, night and its glows, and things lying on the ground are pictures in `story_art.js`. `world.js`: the island chart. `moves.js`: the poses (arm over walking legs, crouch, arms up) and the shimmy.
+5e. **DONE 2026-12-09. The check.** `node tools/check_survivor_drawers.js` fails if `data.js`, `crew.js`, `cast.js`, `world.js` or `moves.js` puts a dot on a screen. Today: none does (it finds 437 places in the two picture files, which is where they belong). Measuring the width of text is not drawing.
+
+## What is left
+
 6. Numbers still written in the rules: sizes, timings and reaches that are not yet dials. Each goes into `catalog.js` TUNE with a label.
 7. `world.js` and `moves.js`.
 
-After part 7 a check is added to `tools/` that fails if a rules file draws.

@@ -72,7 +72,7 @@ See it all on `survivor_balance.html`.
 - Quick deploys: Survivor-only work merges once its checks pass. Ask first for `src/` or anything shared.
 - The game must not solve the island for the player. Finding takes effort and time, never just walking into it.
 - All transitions smooth, never a snap.
-- Three drawers (Tom, 2026-12-09). Numbers: `catalog.js`. Rules: `data.js`, `crew.js`. Pictures and animation: `story_art.js`, swappable without touching a rule. Drawing still inside a rules file moves out when next touched.
+- Three drawers (Tom, 2026-12-09). Numbers: `catalog.js`. Rules: `data.js`, `crew.js`, `cast.js`, `world.js`, `moves.js`. Pictures and animation: `story_art.js` (the game) and `crew_paint.js` (the host's page), swappable without touching a rule. A rules file never draws: `node tools/check_survivor_drawers.js` must pass. Plan and status: `DRAWERS.md`.
 - Testing (Tom, 2026-12-09): while working, run the tests for the part touched (`TAG=... bash runfast.sh`). The full run once at the end of a batch, and before each restructure part is merged. Repair what it finds then.
 
 ## The world

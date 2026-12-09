@@ -293,8 +293,8 @@
     c.style.cssText = 'width:' + w + 'px;height:' + Math.round(w * 36 / 68) + 'px;image-rendering:pixelated;border-radius:4px;flex:none'; return c;
   }
   function bigPic(kind) {                                       // a placed thing, on clear glass
-    if (!H.pics[kind]) { const c = H.G.makeCanvas(16, 16); H.G.ISLAND_ART[kind === 'spot' ? 'bush' : kind](c.p); H.pics[kind] = c.c; }
-    return H.pics[kind];
+    if (!pics[kind]) { const c = H.G.makeCanvas(16, 16); H.G.ISLAND_ART[kind === 'spot' ? 'bush' : kind](c.p); pics[kind] = c.c; }
+    return pics[kind];
   }
   function thumb(kind, hold, ground) {                          // a small picture for lists: the thing on its ground, and what is inside
     const c = document.createElement('canvas'); c.width = c.height = 16;
@@ -305,8 +305,8 @@
     return c;
   }
   function icon(id) { const c = document.createElement('canvas'); c.width = c.height = 8; c.getContext('2d').drawImage(H.G.itemIcon(id), 0, 0); return c; }
-  const cutStands = []; function cutStand(n) { return H.cutStands[n] || (H.cutStands[n] = (() => { const q = H.G.makeCanvas(16, 16); H.G.survivorBambooArt(q.p, n); return q.c; })()); }
-  function downIf(p, im) { if (!p.crouch || !im) return im; let c = H.folds.get(im); if (!c) { c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 16, 8, 0, 4, 16, 8); x.drawImage(im, 0, 12, 16, 4, 0, 12, 16, 4); H.folds.set(im, c); } return c; }
+  const pics = {}, folds = new WeakMap(), cutStands = []; function cutStand(n) { return cutStands[n] || (cutStands[n] = (() => { const q = H.G.makeCanvas(16, 16); H.G.survivorBambooArt(q.p, n); return q.c; })()); }
+  function downIf(p, im) { if (!p.crouch || !im) return im; let c = folds.get(im); if (!c) { c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 16, 8, 0, 4, 16, 8); x.drawImage(im, 0, 12, 16, 4, 0, 12, 16, 4); folds.set(im, c); } return c; }
   function face(p) { const c = document.createElement('canvas'); c.width = c.height = 16; c.getContext('2d').drawImage(H.G.sprite(p.real && !p.pack ? p.bare : p.style, 'down', 0), 0, 0); return c; }
 /*PAINTERS*/
   function spritePic(im) { const cv = document.createElement('canvas'); cv.width = cv.height = 16; cv.getContext('2d').drawImage(im, 0, 0); return cv; }   // a body's picture as a canvas of its own, for a card
