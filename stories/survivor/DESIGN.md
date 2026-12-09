@@ -4109,3 +4109,8 @@ What was said on the call reached this chat afterwards; it fills in the flag und
 ### 2026-12-09 09:50, typed: "What about casting a line into a shoal". ANSWERED, NOT DECIDED
 
 - Claude's answer (C): yes. Every method can use a shoal. The pole's float dropped into the ripples bites fast (and each fish landed is one off the shoal); the spear sees shadows often there; the net works only there. Away from a shoal the pole and spear still work, slowly.
+
+### 2026-12-09 09:53, typed: the two layers of fishing. A DECISION
+
+- Tom, of the plan put to him at 09:44 to 09:50 (fish anywhere, slowly; shoals with ripples that bite fast, run dry and come back, maybe somewhere else; gear sets how fast; the net only on a shoal; the pole and the spear can use a shoal too): "Ok that is a good system. It gives us good levers to tune for the economy sweep".
+- So the 2 casts a day goes when this is built. To build next, after the bench. Numbers will be Claude's (C), set as dials for the sweep.
