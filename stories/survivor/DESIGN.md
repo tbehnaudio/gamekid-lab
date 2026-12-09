@@ -4061,3 +4061,56 @@ What was said on the call reached this chat afterwards; it fills in the flag und
   - **Not in it:** the won net; made gear breaking; the net's own picture of the cast (it uses the work dots for now).
 - **FIXED 2026-12-09: the flint rock lies in a new place each time the rocks are laid** (Begin, or Clear board). It was worked out from the camp's name alone, so it was always the same tile. Still 50 to 60 tiles from the beach, and still the same on every device. Test: `tests/flint_place_test.py`.
 - **FIXED 2026-12-09 09:00: Clear board clears the flint rock.** Tom: "Clearing the board should be clearing the flint rock". Two things were wrong. The fresh rock was laid on the very tile the old one lay on, so it looked untouched (fixed above: a new place each laying). And a computer player that had picked one up kept it in its pack through Clear board, with anything it had made. Clear board now empties the computer players' packs as well, and forgets their mats and torches. Test: `tests/reset_test.py`.
+
+### 2026-12-09, about 09:40, by voice: how the net is limited. LOGGED, A DIRECTION, NOT BUILT
+
+- Tom: "I don't think a cast limit is the right way of limiting it." "Shouldn't it be limited by the rate of fish?" "Perhaps, maybe".
+- Put to him (C): the water by a camp holds a shoal. A cast takes from it and it fills back over time, slowest from empty: the one regrowth rule the plants use. Then the net is limited by the sea, not by a counter. The shoal is for the net only; the spear and the pole stay limited by effort ("Fish is not scaled"), unless he says otherwise.
+- He has not said yes or build. Until he does, what is built stays: 2 casts a day in one camp's water (Claude's, and he does not think it right).
+
+### 2026-12-09 09:40, typed: one fishing system for every method? A QUESTION, NOT DECIDED
+
+- Tom: "Do you think that the fishing system should be universal and just tuned for the method?"
+- Claude's view (C): yes. One stock of fish in the water by each camp, filling back by the one regrowth rule. Every method takes from it; a method is only how fast and how surely it takes (spear steady, pole a gamble, net a lot at once for two people, made gear about half). A second, bigger stock out deep is what the raft reaches.
+- What it would change, to flag: today the spear and the pole never run out (2026-12-09 05:36, "not scaling the fish" still holds: the stock would be per camp, not per player). With one stock, fish near a camp can be fished out for the day. Won gear would then save time more than it adds food.
+- Waiting for his word. Nothing built.
+
+### 2026-12-09 09:43, typed: unlimited fish, controlled by rate and chance. A QUESTION, NOT DECIDED
+
+- Tom: "What if we left the "stock" unlimited but used only the rates and probability of the fishing methods as the control?"
+- Claude's view (C): yes, and it is simpler than a stock. Every method is the same four numbers: how long to a fish, how likely, how many, how many people. The one measure is fish for each person for each hour. The net then needs no cast limit: after a cast the water needs a wait before it is worth casting again (the same kind of clock the spear's shadow and the pole's bite run on).
+- Proposed (C): made pole about 9 a person an hour; made net about 9 a person an hour too (about 3 fish a cast, a cast worth making about every 10 minutes, two people); won gear about double.
+- A flag (C): with no stock, time is the only limit. The spear's 16 an hour already feeds six for a day in about 25 minutes. Whether fish makes coconuts pointless is for the test season to show.
+
+### 2026-12-09 09:43, typed, a minute later: "I like the idea of fishing dry the spot." A DIRECTION, NOT DECIDED
+
+- Tom: "I like the idea of fishing dry the spot."
+- This pulls against the entry just above (unlimited fish). A way to have both (C), put to him: the sea as a whole never runs out, but each stretch of shore holds a few fish and can be fished dry; it fills back by the one regrowth rule; the methods differ only by rate and chance. Fished dry here, you walk along the shore to fresh water. So the limit is the walk, not a counter.
+- Asked: a spot (a stretch of shore), or the whole camp's water? Not settled. Nothing built.
+
+### 2026-12-09 09:44, typed: "I need to know the best industry standard way to handle it for this type of game". ADVICE GIVEN, NOT DECIDED
+
+- What other games do (looked up 2026-12-09): the common pattern is two layers.
+  - Open water is endless but slow or poor (World of Warcraft, New World).
+  - Fishing spots are better and faster, hold a set number of fish, run dry, and come back on a timer, often somewhere else (WoW pools; New World hotspots: 30, 20 or 10 fish, back in about 20 to 90 minutes).
+  - The survival game nearest to this one, Don't Starve, has ponds with a few fish that grow back, and the fewer fish are left the longer a bite takes.
+- Claude's recommendation for SURVIVE (C): both layers. Any shore: endless, slow. Shoals near each camp, seen as ripples: fast bites, hold a few fish, run dry, come back later and not always in the same place. Gear only changes rate and chance. The net works only on a shoal and takes several at once. This replaces the 2 casts a day.
+- Waiting for "build".
+
+- **BUILT 2026-12-09: the bench.** From Tom's words of 2026-12-04. Price is Claude's (C).
+  - **Made:** BUILD, BENCH, 18 bamboo and 4 twine. It takes two tiles side by side; both must be clear.
+  - **Two must build it:** no one gives more than half of each thing (9 bamboo, 2 twine). "YOUR HALF IS IN" when a player has given theirs.
+  - **Sitting:** each seat works as a chair does (0.25 an hour, by day, out of the game).
+  - **With a friend:** both seats filled, each earns 0.50 an hour, not 0.25, for at most 2 hours a day. After that, the chair's rate.
+  - 2 points on the ladder.
+  - Tests: `tests/bench_test.py`.
+  - **Not in it:** carried by two; a storm breaks it; computer players do not build one yet (their building job carries bamboo only), though they will sit on one. The sitter's picture still shows a chair's two posts.
+
+### 2026-12-09 09:50, typed: "What about casting a line into a shoal". ANSWERED, NOT DECIDED
+
+- Claude's answer (C): yes. Every method can use a shoal. The pole's float dropped into the ripples bites fast (and each fish landed is one off the shoal); the spear sees shadows often there; the net works only there. Away from a shoal the pole and spear still work, slowly.
+
+### 2026-12-09 09:53, typed: the two layers of fishing. A DECISION
+
+- Tom, of the plan put to him at 09:44 to 09:50 (fish anywhere, slowly; shoals with ripples that bite fast, run dry and come back, maybe somewhere else; gear sets how fast; the net only on a shoal; the pole and the spear can use a shoal too): "Ok that is a good system. It gives us good levers to tune for the economy sweep".
+- So the 2 casts a day goes when this is built. To build next, after the bench. Numbers will be Claude's (C), set as dials for the sweep.

@@ -106,7 +106,7 @@
      lays: the thing it becomes when built (a trail torch is carried and planted). A craft is made at once, into the pack.
      host: its name in the host's lists (one without is not placed by the host). */
   /* pit (2026-12-09, step 5): the tribe rings its own fire pit, 8 stones (C). becomes: once built it is that fixture, the same fire pit the host can place. No points for standing: its fire is what pays. */
-  const BUILDS = {pit: {name: 'FIRE PIT', needs: {stone: 8}, becomes: 'firepit', pts: 0}, ttorch: {name: 'TRAIL TORCH', needs: {bamboo: 1, frond: 1}, lays: 'ttorch', pts: 1}, woodrack: {name: 'FIREWOOD RACK', host: 'Firewood rack', needs: {bamboo: 4}, holds: 16, pts: 1}, table: {name: 'TABLE', host: 'Table', needs: {bamboo: 36}, spots: 12, pts: 2}, torchstand: {name: 'TORCH STAND', host: 'Torch stand', needs: {bamboo: 18}, holds: 6, pts: 2}, chair: {name: 'CHAIR', host: 'Chair', needs: {bamboo: 8}, pts: 1}};
+  const BUILDS = {pit: {name: 'FIRE PIT', needs: {stone: 8}, becomes: 'firepit', pts: 0}, ttorch: {name: 'TRAIL TORCH', needs: {bamboo: 1, frond: 1}, lays: 'ttorch', pts: 1}, woodrack: {name: 'FIREWOOD RACK', host: 'Firewood rack', needs: {bamboo: 4}, holds: 16, pts: 1}, table: {name: 'TABLE', host: 'Table', needs: {bamboo: 36}, spots: 12, pts: 2}, torchstand: {name: 'TORCH STAND', host: 'Torch stand', needs: {bamboo: 18}, holds: 6, pts: 2}, chair: {name: 'CHAIR', host: 'Chair', needs: {bamboo: 8}, pts: 1}, bench: {name: 'BENCH', host: 'Bench', needs: {bamboo: 18, twine: 4}, pts: 2, wide: 2, pair: true}};   // the bench: two tiles, and no one gives more than half of it (Tom, 2026-12-04); its price (C)
   const CRAFTS = {mat: {name: 'SLEEPING MAT', needs: {leaf: 3}}, pole: {name: 'BAMBOO POLE', needs: {bamboo: 2, twine: 3}, done: 'MADE'}, net: {name: 'TWINE NET', needs: {twine: 30}, done: 'MADE'}};   // the pole: (C)
 
   /* ---------------------------------------------------------------- FIXTURES --------------------------------------------------------------
@@ -163,7 +163,7 @@
     /* ---- the player's body */
     belly:  {hours: 12, steep: 2.5},   // hours from full to empty; how many times faster it drains when full than when nearly empty
     thirst: {hours: 6, pts: [0, 0.1, 0.2, 0.3]},   // hours from full to empty; the points each level pays
-    sleep:  {mat: 0.25, chair: 0.25},   // points an hour of night asleep pays, on a mat, in a chair
+    sleep:  {mat: 0.25, chair: 0.25, pair: 0.5, pairHours: 2},   // points an hour of night asleep pays, on a mat, in a chair
     /* ---- the camp */
     fire:   {hours: 8, stick: 1, pot: 3, carry: 6, near: 3, pts: [0, 1, 2, 3], cook: [0, 1, 1.5, 2]},   // hours a full fire burns; what a stick adds; ...; the points and the cooking speed of each level (what a tree gives: RESOURCES.tree)
     /* ---- carrying and reaching */
@@ -217,7 +217,7 @@
   const LABELS = {
     'belly.hours': 'Hunger: hours from full to empty', 'belly.steep': 'Hunger: times faster it drains when full than when nearly empty',
     'thirst.hours': 'Thirst: hours from full to empty', 'thirst.pts': 'Thirst: points an hour, by level (empty, low, medium, high)',
-    'sleep.mat': 'Sleep: points an hour asleep on a mat, at night', 'sleep.chair': 'Sleep: points an hour asleep in a chair, at night',
+    'sleep.mat': 'Sleep: points an hour asleep on a mat, at night', 'sleep.chair': 'Sleep: points an hour asleep in a chair, at night', 'sleep.pair': 'Bench: points an hour each when both seats are filled', 'sleep.pairHours': 'Bench: hours a day the two-seat rate pays',
     'fire.hours': 'Fire: hours a full fire burns', 'fire.stick': 'Fire: hours one stick adds', 'fire.pot': 'Fire: places in the pot, at most (one a person at the fire)', 'fire.carry': 'Fire: sticks carried at once', 'fire.near': 'Fire: steps away that still count as at the fire', 'fire.pts': 'Fire: points an hour, by level (out, low, steady, roaring)', 'fire.cook': 'Fire: cooking speed, by level (out, low, steady, roaring)',
     'pack.slots': 'Backpack: slots',
     'reach.place': 'Reach: tiles from you a build can be placed', 'reach.magnet': 'Reach: tiles from which a thing flies to your hand', 'reach.flint': 'Reach: tiles from a camp\'s beach to its flint rock (least, most)',
