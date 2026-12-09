@@ -3884,3 +3884,18 @@ What was said on the call reached this chat afterwards; it fills in the flag und
 - **The slinky stretched a little too far.** Tom: "you stretch it out a little too far, so that there's just a bit too much space. But if you were to cut those spaces in half, then that would be good again."
 - **The rule he asked to log, for later:** keep meals about a real day apart, whatever the format. The way offered (C): camp days inside a game day, one dial (1 for Prime time, 2 for Fantasy Live); the belly and food run on camp days, building stays on game days, a meal pays half so a season scores the same. This is the "bifurcating" of 17:28: after everything is built and tuned on one clock, not before.
 - **Is the slinky a standard method?** Tom asked. Yes: a time scale, one multiplier between the game's clock and the real one, as speed servers do. Coils of different lengths (to match episode gaps) are possible but make hunger uneven; Claude's pick is even coils. Not decided.
+
+### 2026-12-08 19:11, the test season (by voice). BUILT AND RUN
+- Tom: "Yes, let's start the test, get the data that we need, to start adding more data and of course I want a test page that I can see the view of the progress ... and I would like it to be visual if at all possible."
+- **What it is:** computer players only, a whole season on a fast clock (`tests/season`). 18 players, 3 tribes of 6, 26 game days of 24 hours, nobody voted out, no merge. Each tribe starts with a machete, a pot and a fire pit. About 3 to 4 minutes a game day at first, a minute once the players have little to do. A page shows a picture of the first camp for every day and a chart for each thing counted.
+- **What the first run found** (the numbers are in `tests/season/run_2026-12-08`):
+  - Building holds. Everything that can be built was built by day 7 (rack and torch stand day 1; chair and table day 1 to 7). The plan aimed for the first rung on day 1 and the second on day 4.
+  - After that there is nothing to do. Bamboo was all cut on day 1, whole again by day 7 to 13, and stayed whole. The players had nothing to do 98% of the hours checked.
+  - Food is the gap. Two tribes ate all 48 coconuts by day 5; they came back on day 21. In between a tribe had 6 grubs a day for 12 meals, and about 4 of 6 bellies were empty.
+  - Firewood is just enough for one fire: the tribe that kept its fire had no sticks in reserve from day 8 and burned each as it fell, about 21 hours a day.
+  - The fire decides the score: 4,277 points for the tribe with a fire; 2,018 and 1,168 for the two without.
+  - Fronds and pine leaves went almost unused.
+  - Two faults in the computer players: a player who picks up the camp's flint rock can keep it in the backpack all season, so the fire stays dark (two tribes of three); and one tribe barely ate with 30 coconuts on its palms (cause not found).
+- **Claude's reading, for the numbers (C), not built:** a tribe of 6 needs 12 meals a game day; before the fish trap it has 6 grubs. A coconut back every 8 days instead of 20 gives 6 a day from 48 palms: 12 in all, enough for perfect management and no more.
+- **Found on the way, fixed:** the host page worked out a whole camp's plants again at every thought of every computer player, and searched the shore for the camp's beach each time. Both are kept now (`crew.js` botLand, `world.js` islandBeach). The page is lighter for it; nothing plays differently.
+- **Not in it:** the merge and anyone leaving; real players; game days longer than 24 hours; a run is one roll of the dice, not an average.
