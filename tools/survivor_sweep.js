@@ -11,7 +11,7 @@ const r1 = n => Math.round(n * 10) / 10, out = {};
 out.meals = [['Coconut, grub or fish, raw', 1], ['Cassava or rice, cooked', 1.5], ['Fish, grub or snail, cooked', 2], ['Egg, cooked', 2.5], ['Chicken, cooked', 3]].map(([n, l]) => { const m = meal(l); return { food: n, level: l, points: r1(m.pts), lastsHours: r1(m.hours), aDay2: r1(day(l, 2).pts), aDay3: r1(day(l, 3).pts), aDay5: r1(day(l, 5).pts) }; });
 const N = 6;                                                   // a tribe
 // what a camp gives
-const sup = {}; Object.keys(R).forEach(k => { const r = R[k], n = r.camp.n; Object.keys(r.gives).forEach(id => { const g = r.gives[id]; sup[id] = g.aDay != null ? { start: g.aDay, day: g.aDay } : g.first != null ? { start: n * (g.first + g.more), day: 0 } : g.allBackHours ? { start: n * g.each, day: n * g.each * 24 / g.allBackHours } : { start: n * g.each, day: n / g.gaps[g.gaps.length - 1] }; }); });
+const sup = {}; Object.keys(R).forEach(k => { const r = R[k], n = r.camp.n; Object.keys(r.gives).forEach(id => { const g = r.gives[id]; sup[id] = g.once != null ? { start: n * g.once, day: 0 } : g.aDay != null ? { start: g.aDay, day: g.aDay } : g.first != null ? { start: n * (g.first + g.more), day: 0 } : g.allBackHours ? { start: n * g.each, day: n * g.each * 24 / g.allBackHours } : { start: n * g.each, day: n / g.gaps[g.gaps.length - 1] }; }); });
 out.supply = sup;
 // points a day, a tribe of six
 const night = T.clock.night / (T.clock.day + T.clock.night) * 24;

@@ -171,6 +171,8 @@ See it all on `survivor_balance.html`.
 ## Building
 - Backpack, BUILD. Marker: D-pad moves it, green ok, red no, reach 3 tiles. A sets, B lets go.
 - A site shows a bar per resource. Anyone adds. Full means built.
+- A tribe builds its own fire pit: 8 stones (C). A loose stone lies under each of a camp's 24 live rocks, once. Turn the rock, then A again takes the stone.
+- The host can still place a fire pit.
 - Costs today (C, 2026-12-08): trail torch 1 bamboo + 1 frond. Rack 4. Chair 8. Torch stand 18. Table 36. Not built yet, prices in `tools/survivor_season.js`: bench, drying rack, shelter, raft.
 - Points: trail torch 1, rack 1, chair 1. Bench 2, torch stand 2, table 2. Raft 3, shelter 3.
 - One of each kind counts, standing in your own camp. Flat, not a rate. They are the camp's floor.

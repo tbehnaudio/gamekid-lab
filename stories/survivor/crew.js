@@ -40,7 +40,7 @@
   const BX = () => (G && G.survivorBox) || null;
   const boxLine = c => { const B = BX(), sl = B ? B.slots(c) : (c.slots || []); return (c.held ? c.held + ' is carrying it. ' : '') + (sl.length ? sl.map(q => itemName(q[0]) + ' ' + q[1]).join(', ') : 'Empty'); };
   const catOf = id => (CATS.find(c => c[1].some(q => q[0] === id)) || CATS[CATS.length - 1]);
-  const kindName = k => k === 'spot' ? 'bush' : (KINDS.concat(CAMP, BOXK, BUILT).find(q => q[0] === k) || ['', k])[1].toLowerCase();
+  const kindName = k => k === 'spot' ? 'bush' : (KINDS.concat(CAMP, BOXK, BUILT).find(q => q[0] === k) || ['', (window.SURVIVOR_CATALOG.BUILDS[k] || {}).name || k])[1].toLowerCase();   // (a build the host cannot place, the players' fire pit, by its own name)
   const typeName = h => (HOLDS.find(q => q[0] === (h ? h.type : '')) || HOLDS[0])[1];
   const holdName = h => (h && h.name) || typeName(h);
   /* An idol or an advantage has a type, a name and words that say what it does. The host picks a type from the
@@ -634,6 +634,23 @@
         botLeg(p, job, q, 'go', BOTS.work / 2, () => { const k = q[0] + ',' + q[1]; while (pk1.machete > 0 && (pk1.leaf || 0) < 3 && ok1(q) && cutLeaf(k, Date.now())) { pk1.leaf = (pk1.leaf || 0) + 1; quiet(); }
           cut(); }, () => { (L.pines || []).splice((L.pines || []).indexOf(q), 1); cut(); return true; }); };   // (a pine that cannot be walked up to is passed over)
       return botGo(p, job, [machM.x, machM.y], () => { if (!machM.take()) return botHome(p); pk1.machete = 1; p.tools = { machete: 1 }; quiet(); cut(); }); });
+    /* THE TRIBE'S OWN FIRE PIT (2026-12-09, step 5). A tribe with no fire pit rings one: 8 loose stones (catalog.js, BUILDS.pit), one from
+       beside each of the camp's live rocks. It comes before the other building, and those who mind the fire help as well as the builders.
+       They carry an armful a trip, gathered from the rocks round the one they walk to (as the firewood is). */
+    const PIT = ((G && G.SURVIVOR_BUILDS) || {}).pit, ringD = Math.max(dial('build'), dial('fire')), stoneAt = q => !(crew.stones || {})[q[0] + ',' + q[1]];
+    const pitAny = !PIT || crew.things.some(c => c.map === 'world' && nearHome(p, c) && c.kind === 'firepit'), pitSite = PIT && !pitAny ? crew.things.find(c => c.kind === 'site' && c.makes === 'pit' && c.map === 'world' && nearHome(p, c)) : null;
+    const rockS = ringD > 0 && !pitAny && !(pitSite && botClaim['site' + pitSite.id]) ? nearestOf(p, L.rocks, stoneAt) : null;
+    add('ring', rockS ? 2 : 0, ringD * tilt, () => {
+      let c = pitSite; if (!c) { const at = botSpot(p); if (!at) return; c = { id: 'b' + Date.now().toString(36) + Math.floor(Math.random() * 999), map: 'world', x: at.x, y: at.y, kind: 'site', makes: 'pit', need: Object.assign({}, PIT.needs), got: {}, holds: null, found: null, by: p.who }; crew.things.push(c); quiet(); }
+      const job = { kind: 'ring', claim: 'site' + c.id, limit: 1e9 };
+      const cands = L.rocks.filter(stoneAt).map(q => [Math.abs(q[0] - p.x) + Math.abs(q[1] - p.y), q]).sort((a, b) => a[0] - b[0]).slice(0, 8).map(q => q[1]);   // the nearest that can be walked up to (some rocks stand where nobody can reach)
+      for (const rockS of cands) { goRing(rockS); if (p.job === job) return; }
+      function goRing(rockS) { botGo(p, job, rockS, () => { const want = Math.min(BRAIN.haul, c.need.stone - (c.got.stone || 0)); let n = 0; crew.stones = crew.stones || {};
+        L.rocks.map(q => [Math.abs(q[0] - rockS[0]) + Math.abs(q[1] - rockS[1]), q]).filter(q => q[0] <= 40).sort((a, b) => a[0] - b[0]).some(([, q]) => { if (n >= want) return true; const k = q[0] + ',' + q[1]; if (!crew.stones[k]) { crew.stones[k] = 1; n++; } return false; });
+        if (n < 1 || !crew.things.includes(c)) return botHome(p); quiet();
+        botLeg(p, job, [c.x, c.y], 'carry', BOTS.work, () => { if (crew.things.includes(c) && c.kind === 'site') { c.got.stone = (c.got.stone || 0) + n; deedOf(p.cast, 'build', n);
+            if (c.got.stone >= c.need.stone) { c.kind = PIT.becomes; delete c.makes; delete c.need; delete c.got; c.until = 0; c.wood = 0; c.score = 0; } }   // ringed: a fire pit, cold, as the game makes it (data.js, siteGive)
+          quiet(); botHome(p); }); }); } });
     /* build */
     const site = dial('build') > 0 ? botSite(p) : null, next = dial('build') > 0 && !site ? botNext(p) : null, cane = (site || next) ? nearestOf(p, L.canes, q => canesAt(q[0] + ',' + q[1], now).left > 0) : null;
     add('build', cane ? (site ? 1 : 0.8) : 0, dial('build') * tilt, () => {
@@ -649,7 +666,7 @@
       const toSite = () => {
         const there = () => { if (p.job !== job) return; botFace(p, c.x, c.y); job.stage = 'work'; job.until = tick + BOTS.work;
           job.at = () => { if (crew.things.includes(c) && c.kind === 'site') { const m = Math.min(job.canes, siteWants(c)); c.need = typeof c.need === 'number' ? { bamboo: c.need } : c.need; c.got = typeof c.got === 'number' ? { bamboo: c.got } : (c.got || {}); c.got.bamboo = (c.got.bamboo || 0) + m; deedOf(p.cast, 'build', m);
-              if (Object.keys(c.need).every(r => (c.got[r] || 0) >= c.need[r])) { c.kind = c.makes; delete c.makes; delete c.need; delete c.got; if (c.kind === 'woodrack') c.wood = 0; if (c.kind === 'table') c.spots = []; if (c.kind === 'torchstand') c.torches = []; } }   // built: as the game does it (data.js, siteGive)
+              if (Object.keys(c.need).every(r => (c.got[r] || 0) >= c.need[r])) { c.kind = (((G && G.SURVIVOR_BUILDS) || {})[c.makes] || {}).becomes || c.makes; delete c.makes; delete c.need; delete c.got; if (c.kind === 'firepit') { c.until = 0; c.wood = 0; c.score = 0; } if (c.kind === 'woodrack') c.wood = 0; if (c.kind === 'table') c.spots = []; if (c.kind === 'torchstand') c.torches = []; } }   // built: as the game does it (data.js, siteGive)
             quiet(); botHome(p); }; };
         if (Math.abs(p.x - c.x) + Math.abs(p.y - c.y) <= 1) return there(); if (!routeTo(p, { x: c.x, y: c.y })) return botDone(p);
         job.stage = 'carry'; p.then = there; };
@@ -3411,7 +3428,7 @@
   }
   function begin() {
     const S = crew.season; if (!S.cast.length) return;               // nobody to begin with (the button is grey)
-    S.begun = true; S.begunAt = Date.now(); admin = false; crew.palms = {}; crew.pines = {}; crew.rocks = {}; crew.bamboo = {}; S.cast.forEach(c => { delete c.out; delete c.gone; delete c.bot; });   // a new season: nobody is voted out   // a new season: every palm is whole again, every rock unturned
+    S.begun = true; S.begunAt = Date.now(); admin = false; crew.palms = {}; crew.pines = {}; crew.rocks = {}; crew.bamboo = {}; crew.sticks = {}; crew.stones = {}; S.cast.forEach(c => { delete c.out; delete c.gone; delete c.bot; });   // a new season: nobody is voted out   // a new season: every palm is whole again, every rock unturned
     document.body.classList.remove('menu'); tab = 'live'; if (!S.cast.some(c => c.id === S.me)) S.me = (S.cast.find(c => c.cpu === false) || S.cast[0]).id;   // this device's player: the first real one, if there is one
     if (!crew.schedule && SCH) { if (!setup) setup = Object.assign({}, SCH.DEFAULTS, { start: today() }); crew.schedule = SCH.build(Object.assign(setup, SEA.forSchedule(S.rules), { players: S.cast.length })); }
     /* on a phone the panel drops out of the way: the map is the news */
@@ -3549,7 +3566,7 @@
      the cast, the tribes and where everyone stands carry on, and nothing is deleted from the device. Ending a season is the other
      thing: it freezes everything where it is. */
   function resetAll() {
-    crew.things = crew.things.filter(c => c.fixed); crew.palms = {}; crew.pines = {}; crew.rocks = {}; crew.bamboo = {};   // the wells Begin put at the camps are part of the set, not of the board: they stay
+    crew.things = crew.things.filter(c => c.fixed); crew.palms = {}; crew.pines = {}; crew.rocks = {}; crew.bamboo = {}; crew.sticks = {}; crew.stones = {};   // the wells Begin put at the camps are part of the set, not of the board: they stay
     const S = crew.season; if (S) S.packs = {};
     crew.ground = []; crew.mats = {}; crew.packs = {};
     if (S && S.begun) campFlints();                              // each camp's flint rock is part of the set too: a fresh one is laid

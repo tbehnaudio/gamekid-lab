@@ -59,6 +59,7 @@
     /* Materials */
     wood: { word: 'FIREWOOD', cat: 'Materials', host: 'Firewood', pile: 'Firewood', pileAt: 330 },
     bamboo: { word: 'BAMBOO', cat: 'Materials', host: 'Bamboo', pile: 'Bamboo', pileAt: 300 },
+    stone: { word: 'STONE', cat: 'Materials', host: 'Stone', pile: 'Stones', pileAt: 305 },   // a loose stone from beside one of the camp's live rocks: what a fire pit is ringed with (2026-12-09)
     frond: { word: 'FROND', cat: 'Materials', host: 'Frond', pile: 'Fronds', pileAt: 310 },
     leaf: { word: 'PINE LEAF', cat: 'Materials', host: 'Pine leaf', pile: 'Pine leaves', pileAt: 320 },
     /* Advantages */
@@ -101,7 +102,8 @@
      needs: what it costs. pts: the points a tribe has for having one (one of each kind counts). holds, spots: what it carries.
      lays: the thing it becomes when built (a trail torch is carried and planted). A craft is made at once, into the pack.
      host: its name in the host's lists (one without is not placed by the host). */
-  const BUILDS = {ttorch: {name: 'TRAIL TORCH', needs: {bamboo: 1, frond: 1}, lays: 'ttorch', pts: 1}, woodrack: {name: 'FIREWOOD RACK', host: 'Firewood rack', needs: {bamboo: 4}, holds: 16, pts: 1}, table: {name: 'TABLE', host: 'Table', needs: {bamboo: 36}, spots: 12, pts: 2}, torchstand: {name: 'TORCH STAND', host: 'Torch stand', needs: {bamboo: 18}, holds: 6, pts: 2}, chair: {name: 'CHAIR', host: 'Chair', needs: {bamboo: 8}, pts: 1}};
+  /* pit (2026-12-09, step 5): the tribe rings its own fire pit, 8 stones (C). becomes: once built it is that fixture, the same fire pit the host can place. */
+  const BUILDS = {pit: {name: 'FIRE PIT', needs: {stone: 8}, becomes: 'firepit', pts: 1}, ttorch: {name: 'TRAIL TORCH', needs: {bamboo: 1, frond: 1}, lays: 'ttorch', pts: 1}, woodrack: {name: 'FIREWOOD RACK', host: 'Firewood rack', needs: {bamboo: 4}, holds: 16, pts: 1}, table: {name: 'TABLE', host: 'Table', needs: {bamboo: 36}, spots: 12, pts: 2}, torchstand: {name: 'TORCH STAND', host: 'Torch stand', needs: {bamboo: 18}, holds: 6, pts: 2}, chair: {name: 'CHAIR', host: 'Chair', needs: {bamboo: 8}, pts: 1}};
   const CRAFTS = {mat: {name: 'SLEEPING MAT', needs: {leaf: 3}}};
 
   /* ---------------------------------------------------------------- FIXTURES --------------------------------------------------------------
@@ -129,7 +131,8 @@
     bamboo: { name: 'Bamboo stand', tile: ['m'], camp: { n: 20, band: [12, 60], apart: 5 },
               gives: { bamboo: { each: 3, gaps: [3, 2, 1] } } },
     rock:   { name: 'Live rock', tile: ['r', 'rk'], camp: { n: 24, band: [10, 40] },
-              gives: { grub: { aDay: 6 } } },                                            // of a camp's live rocks, this many hide a grub each day
+              gives: { grub: { aDay: 6 },                                                // of a camp's live rocks, this many hide a grub each day
+                       stone: { once: 1 } } },                                           // and each has one loose stone beside it, once: stones do not come back (24 a camp)
     tree:   { name: 'Firewood tree', tile: ['t', 'D'], camp: { n: 96, band: [0, 60], rings: [[20, 24], [40, 36], [60, 36]] },   // 96 of a camp's trees drop sticks (they show at its foot), so many in each ring out from the beach; its other trees give none
               gives: { wood: { each: 2, gaps: [4, 2] } } }                               // sticks picked up under it, shared by everyone
   };

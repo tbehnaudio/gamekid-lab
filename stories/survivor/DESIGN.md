@@ -3934,3 +3934,12 @@ What was said on the call reached this chat afterwards; it fills in the flag und
 ### 2026-12-09 04:20, two answers (by voice, from the two questions put to him). DECISIONS
 - **Camps are sized per player.** Asked: "Should a camp be sized by how many players live there, 8 palms for each player, set once when the season begins?" Tom: "Yes, per player." The per-head numbers are Claude's (C): 8 palms, 4 grub rocks, about 3 bamboo stands and 3 screw pines a head; firewood trees stay per camp (one fire a tribe); not shrunk when someone leaves. A tribe's standing to be shown per head. **This changes 2026-12-08 step 4 ("every camp has the same"): every camp has the same per player.** NOT BUILT YET.
 - **Cooking that needs water goes in, after the drying rack.** Asked: "Should I build cooking that needs water: two canteens fill the pot, for rice and cassava?" Tom: "Yes, after the drying rack." Shape (C): anything boiled in the pot needs it filled, two canteen loads a batch; fish and grubs as they are; the bucket later. To be priced and run through the test season. NOT BUILT YET.
+
+- **BUILT 2026-12-09, step 5, the first thing: the fire pit a tribe builds.** Numbers are Claude's (C).
+  - **FIRE PIT is on the BUILD list: 8 stones.** Built, it is the same fire pit the host can place: cold, no wood, and from then on everything a fire pit does.
+  - **Where stones come from:** a loose stone lies under each of a camp's 24 live rocks (the grub rocks). Turn the rock over as always, one press and no list; if its stone is still there the game says so, and A again heaves it out (three presses). One a rock, once: stones do not come back. Everyone shares them. 24 a camp: a pit takes 8, so 16 are left for the stone ring of the big fire (12) later.
+  - **Already true, and it holds for the pit:** a marker can be taken down only while empty and only by whoever set it; once a stone is in, stones never come out; a pit that is not finished is not a fire pit and cannot be lit. (Tom, 2026-12-08.)
+  - **The host can still place a fire pit.** Nothing is taken away.
+  - **Computer players:** a tribe with no fire pit rings one before any other building; builders and fire-minders both carry stones, an armful a trip.
+  - Tests: `tests/firepit_build_test.py`.
+  - **Not in it yet:** "a stuck tribe may build another small pit" works (nothing stops a second pit, and only one fire pays), but the computer players never build a second.

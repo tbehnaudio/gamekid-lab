@@ -27,10 +27,10 @@ with sync_playwright() as p:
     pg.goto("http://localhost:8811/survivor_crew.html"); pg.wait_for_timeout(2200); pg.evaluate("() => localStorage.clear()"); pg.reload(); pg.wait_for_timeout(2800)
     ev = pg.evaluate
     pg.click("#tools [data-tool=gear]"); pg.wait_for_timeout(500)
-    # as a host would set it up: a machete and a pot a tribe (the show's standing kit), every tribe starts with a fire pit (players cannot build one yet)
+    # as a host would set it up: a machete and a pot a tribe (the show's standing kit)
     ev("() => { CREWVIEW.fillAll(); CREWVIEW.crew.season.rules.startItems = ['machete', 'pot']; const b = document.querySelector('#begin'); b.scrollIntoView(); b.click(); }"); pg.wait_for_timeout(600)
     ev("() => { CREWVIEW.crew.season.cast.forEach(c => { delete c.unplaced; }); CREWVIEW.skipOpening(true); }"); pg.wait_for_timeout(1500)
-    setup = ev("""() => { const C = CREWVIEW.crew, S = C.season, bots = CREWVIEW.bots(); S.tribes.forEach((t, i) => { const h = bots.find(q => q.tribe === i).home; C.things.push({ id: 'pit' + i, map: 'world', x: h.x + 1, y: h.y + 3, kind: 'firepit', until: 0, wood: 0, score: 0 }); });
+    setup = ev("""() => { const C = CREWVIEW.crew, S = C.season, bots = CREWVIEW.bots(); /* (no fire pit is given since 2026-12-09: a tribe rings its own) */
       return { tribes: S.tribes.map(t => t.name), cast: S.cast.map(c => ({ name: c.name, tribe: c.tribe, style: c.style || null, dials: c.dials })), ground: (C.ground || []).map(g => g.item), cat: (() => { const R = window.SURVIVOR_CATALOG.RESOURCES, o = {}; Object.keys(R).forEach(k => { o[k] = { n: R[k].camp.n, gives: R[k].gives }; }); return o; })(), builds: window.SURVIVOR_CATALOG.BUILDS, home: bots[0].home }; }""")
     data = {"setup": setup, "days": [], "hours": [], "started": time.strftime("%H:%M"), "of": DAYS, "state": "running", "errs": []}
     def save(): json.dump(data, open(OUT + "data.tmp", "w")); os.replace(OUT + "data.tmp", OUT + "data.json")
