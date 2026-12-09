@@ -421,7 +421,10 @@
         if (Math.random() < BOTS.fishHit) { const sh = liveShoal(plan.W); if (sh) shoalOff(sh, 1); pk.fish = (pk.fish || 0) + 1; deedOf(p.cast, 'food'); quiet(); return back(); }
         if (tries >= BOTS.fishTries) return back(); wait(); }; };
     botGo(p, job, [spear.x, spear.y], () => { if (!spear.take()) return botHome(p); pk.fishgear = 1; p.tools = { fishgear: 1 }; quiet();
-      if (p.x === plan.shore[0] && p.y === plan.shore[1]) return wait(); if (!routeTo(p, { x: plan.shore[0], y: plan.shore[1] })) return back(); job.stage = 'carry'; p.then = wait; });   // onto the shore itself, facing the sea
+      if (p.x === plan.shore[0] && p.y === plan.shore[1]) return wait(); if (!routeTo(p, { x: plan.shore[0], y: plan.shore[1] })) {   /* THE SHOAL CANNOT BE WALKED TO (2026-12-09: a shoal lay off a shore nobody could reach, and they gave up fishing): open water, the nearest shore, instead */
+        const W2 = plan.W && plan.W.shoal ? botWater(p, [p.x, p.y], true) : null; if (!W2 || !W2.shore) return back(); plan.W = W2; plan.shore = W2.shore;
+        if (p.x === plan.shore[0] && p.y === plan.shore[1]) return wait(); if (!routeTo(p, { x: plan.shore[0], y: plan.shore[1] })) return back(); }
+      job.stage = 'carry'; p.then = wait; });   // onto the shore itself, facing the sea
   }
   /* THE BAMBOO POLE THEY MAKE (Tom, 2026-12-09: "a worse version of a fishing pole"; "a built pole would be the slowest of them all").
      A tribe with no spear: the keen on food make one each (the pole job, in botScores) and fish with it. To the nearest shore, the float
@@ -433,7 +436,9 @@
     const wait = () => { if (p.job !== job) return; const sea = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([i, j]) => SEA_T(tileOf('world', p.x + i, p.y + j))); if (sea) botFace(p, p.x + sea[0], p.y + sea[1]);
       const r = Math.random() < PL.luck ? PL.quick : PL.wait; job.stage = 'work'; job.until = tick + Math.round((r[0] + Math.random() * (r[1] - r[0])) * 60 * waterMult(W));
       job.at = () => { if (Math.random() < BOTS.poleHit) { const sh = liveShoal(W); if (sh) shoalOff(sh, 1); pk.fish = (pk.fish || 0) + 1; deedOf(p.cast, 'food'); quiet(); return botCookFind(p, job, 'fish'); } botHome(p); }; };
-    botGo(p, job, shore, wait); return true;
+    botGo(p, job, shore, wait);
+    if (p.job !== job && W.shoal) { const W2 = botWater(p, [p.x, p.y], true); if (W2 && W2.shore) { W.shore = W2.shore; W.shoal = null; botGo(p, job, W2.shore, wait); } }   // the shoal cannot be walked to: open water instead
+    return true;
   }
   /* THE NET THEY MAKE (2026-12-09). Twine is gathered a trip at a time by those who already have a pole (the net job, in botScores),
      until there is enough (BOTS.netAt, the catalogue's price); then the net is made. To fish with it one of the tribe who is doing
@@ -445,8 +450,8 @@
   const botShoals = (p, now) => { if (!G || !G.survivorWater || !G.survivorShoalSpot) return []; const camp = G.survivorWater(p.home.x, p.home.y), out = []; for (let i = 0; i < SHO().n; i++) { const q = shoalQ(camp, i, now), at = G.survivorShoalSpot(camp, i, q[0] + (q[3] || 0) * 1000); if (at && q[1] < SHO().fish) out.push({ camp, i, x: at.x, y: at.y, left: SHO().fish - q[1] }); } return out; };
   const shoalOff = (s, n) => { const now = Date.now(), q = shoalQ(s.camp, s.i, now).slice(), m = Math.min(n, SHO().fish - q[1]); if (m <= 0) return 0; q[1] += m; if (q[1] >= SHO().fish) q[2] = now; (crew.shoals = crew.shoals || {})[s.camp + ':' + s.i] = q; return m; };
   /* where they fish: the shore beside the nearest shoal that has fish, if one can be stood beside; else the nearest shore, and open water */
-  function botWater(p, from) { const L = botLand(p), now = Date.now(); if (!L || !L.shore || !L.shore.length) return null; const R = SHO().reach;
-    let best = null; botShoals(p, now).forEach(s => { L.shore.forEach(q => { if (Math.max(Math.abs(q[0] - s.x), Math.abs(q[1] - s.y)) > R) return; const d = dist(from, q); if (!best || d < best.d) best = { d, shore: q, shoal: s }; }); });
+  function botWater(p, from, open) { const L = botLand(p), now = Date.now(); if (!L || !L.shore || !L.shore.length) return null; const R = SHO().reach;
+    let best = null; if (!open) botShoals(p, now).forEach(s => { L.shore.forEach(q => { if (Math.max(Math.abs(q[0] - s.x), Math.abs(q[1] - s.y)) > R) return; const d = dist(from, q); if (!best || d < best.d) best = { d, shore: q, shoal: s }; }); });
     if (best) return best; let shore = null; L.shore.forEach(q => { if (!shore || dist(from, q) < dist(from, shore)) shore = q; }); return { shore, shoal: null }; }
   const liveShoal = w => w && w.shoal && shoalQ(w.shoal.camp, w.shoal.i, Date.now())[1] < SHO().fish ? w.shoal : null;   // still fish in it, now
   const waterMult = w => liveShoal(w) ? SHO().fast : SHO().open;

@@ -4220,3 +4220,4 @@ What was said on the call reached this chat afterwards; it fills in the flag und
 - **IDEATION ONLY** (Tom: "that's just sort of me spitballing. So I don't want you to take it too too seriously. We are just in ideation phase"):
   - "Day one is hard." Perhaps "a bit of a bell curve ... where the front is still a little higher than the tail".
   - Hard can mean effort, scarcity, risk, or pressure. Perhaps three curves: effort leads early, scarcity in the middle round the merge, pressure in the end game; "the different aspects of hard still need to be present in ... each aspect? They're just less emphasized."
+- **FIXED 2026-12-09: a shoal nobody can walk to no longer stops a computer player fishing.** Found by the full sweep (it failed now and then, by where the shoals lay that hour). If the shore beside the shoal cannot be reached, it fishes the nearest shore in open water.
