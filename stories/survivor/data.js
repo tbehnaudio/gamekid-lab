@@ -1051,44 +1051,11 @@
     else if (x >= PV.hx - 2 && !F().packAt) { const row = Math.max(0, Math.min(2, Math.floor((y - PV.gy) / PV.ch))); q.tap = row ? { at: 'pocket', k: row - 1 } : { at: 'hand' }; }
     else if (!F().packAt) q.tap = { at: 'grid', c: Math.max(0, Math.min(PV.cols - 1, Math.floor((x - PV.gx) / PV.cw))), r: Math.max(0, Math.min(PV.rows - 1, Math.floor((y - PV.gy) / PV.ch))) };
   }, true);
+  /* THE BACKPACK VIEW. The rules here say what is so: where the mark is, what is in each square, and the three lines at the foot (what it
+     is, what it does, what A does). story_art.js draws it (G.SURVIVOR_VIEW.pack). */
   G.overlays.push(function drawPack() {
-    const q = packView; if (!q) return; const f = F(), gone = !!f.packAt, blink = (G.tick >> 4) & 1, hi = on => on ? (blink ? C.AM : C.CR) : C.IN;
-    const icon = (id, x, y) => { G.ctx.imageSmoothingEnabled = false; const c = G.itemIcon(id); if (c) G.ctx.drawImage(c, x, y, c.width * 2, c.height * 2); };
-    G.rect(0, 0, 160, 144, C.WN); for (let i = 0; i < 26; i++) G.rect((i * 29) % 157, 15 + (i * 17) % 88, 3, 1, C.PE);             // the canvas of the pack
-    /* the mat, rolled and strapped across the top */
-    G.rect(0, 0, 160, 14, C.IN); G.rect(40, 1, 3, 12, C.WN); G.rect(117, 1, 3, 12, C.WN);                              // the straps, empty until you have a mat (you weave it: BUILD)
-    if (hasMat()) { G.rect(16, 1, 128, 12, hi(q.at === 'mat')); G.rect(17, 2, 126, 10, C.EM); for (let i = 0; i < 9; i++) G.rect(24 + i * 14, 2, 1, 10, C.MT); G.rect(40, 1, 3, 12, C.WN); G.rect(117, 1, 3, 12, C.WN);
-      G.rect(54, 3, 52, 9, C.EM); G.text('MAT', 71, 3, C.CR); }
-    /* the inside: dark, with a square for each kind of thing */
-    G.rect(PV.gx - 2, PV.gy - 2, PV.cw * PV.cols + 2, PV.ch * PV.rows + 2, C.IN);
-    for (let i = 0; i < PV.cols * PV.rows; i++) { const c = i % PV.cols, r = Math.floor(i / PV.cols), x = PV.gx + c * PV.cw, y = PV.gy + r * PV.ch, on = q.at === 'grid' && q.r === r && q.c === c, sl = gone ? null : q.slots[q.top * PV.cols + i];
-      G.rect(x, y, PV.cw - 2, PV.ch - 2, on ? (blink ? C.AM : C.CR) : C.PW); G.rect(x + 1, y + 1, PV.cw - 4, PV.ch - 4, gone ? C.PW : on ? C.BT : C.LV);
-      if (sl) icon(sl.icon, x + 6, y + 4); }
-    G.rect(PV.hx - 2, PV.gy - 2, PV.cw + 2, PV.ch * 3 + 2, C.IN);                                  // the middle column: the hands, then the two pockets
-    if (!gone) { const x = PV.hx, y = PV.gy, on = q.at === 'hand'; G.rect(x, y, PV.cw - 2, PV.ch - 2, on ? (blink ? C.AM : C.CR) : C.AM); G.rect(x + 1, y + 1, PV.cw - 4, PV.ch - 4, C.CR); G.text('HAND', x + 3, y + PV.ch - 11, C.PW); if (f.hand) icon(f.hand, x + 6, y + 1); }
-    pockets().forEach((sl, k) => { const x = PV.hx, y = PV.gy + (k + 1) * PV.ch, on = q.at === 'pocket' && q.k === k; G.rect(x, y, PV.cw - 2, PV.ch - 2, on ? (blink ? C.AM : C.CR) : C.WN); G.rect(x + 1, y + 1, PV.cw - 4, PV.ch - 4, gone ? C.WN : C.PE); G.rect(x + 1, y + 1, PV.cw - 4, 3, C.WN); G.rect(x + 3, y + 2, PV.cw - 8, 1, C.BT); if (sl && !gone) icon(sl.icon, x + 6, y + 6); });   // a pocket: its flap and stitching
-    const maxTop = Math.max(0, Math.ceil(q.slots.length / PV.cols) - PV.rows); if (!gone && q.top < maxTop && blink) G.text('v', PV.gx + 60, PV.gy + PV.ch * PV.rows - 3, C.AM); if (!gone && q.top > 0 && blink) G.text('^', PV.gx + 60, PV.gy - 4, C.AM);
-    /* down the side: the schedule paper, the strap to set it down, and the rest */
-    SIDE.forEach((sd, i) => { const sx = PV.sx, sw = PV.sw, y = Math.round(PV.gy + i * SP), on = q.at === 'side' && q.s === i; G.rect(sx, y, sw, PV.sh, hi(on)); G.rect(sx + 1, y + 1, sw - 2, PV.sh - 2, sd[0] === 'sched' ? C.CR : sd[0] === 'down' ? C.PE : sd[0] === 'build' ? C.AM : C.LV);
-      if (sd[0] === 'sched') { for (let k = 0; k < 4; k++) G.rect(sx + 5, y + 5 + k * 3, k === 3 ? 9 : 17, 1, C.PW); G.rect(sx + 5, y + 3, 7, 1, C.RB); }
-      else if (sd[0] === 'build') {                               // a hammer and a ruler (Tom, 2026-12-07: "let's go hammer and ruler")
-        G.rect(sx + 4, y + 3, 9, 4, C.IN); G.rect(sx + 5, y + 4, 7, 2, C.PW); G.rect(sx + 7, y + 7, 3, 8, C.IN); G.rect(sx + 8, y + 7, 1, 7, C.WN);
-        G.rect(sx + 15, y + 3, 7, 12, C.IN); G.rect(sx + 16, y + 4, 5, 10, C.BT); for (let k = 0; k < 4; k++) G.rect(sx + 16, y + 5 + k * 3, k % 2 ? 2 : 3, 1, C.IN); }
-      else if (sd[0] === 'down') {                                // the backpack as it looks on the console, an arrow down, the ground ("the icon doesn't look like the actual backpack")
-        const bx = sx + 3, by = y + 2; G.rect(bx + 1, by, 2, 2, C.IN); G.rect(bx + 6, by, 2, 2, C.IN); G.rect(bx, by + 1, 9, 9, C.IN); G.rect(bx + 1, by + 2, 7, 7, C.WN); G.rect(bx + 1, by + 2, 7, 2, C.PE); G.rect(bx + 4, by + 4, 1, 2, C.BT); G.rect(bx + 2, by + 6, 5, 2, C.IN); G.rect(bx + 3, by + 6, 3, 1, C.WN);
-        const ax = sx + 18; G.rect(ax, y + 3, 2, 7, C.IN); G.rect(ax - 2, y + 8, 6, 1, C.IN); G.rect(ax - 1, y + 9, 4, 1, C.IN); G.rect(ax, y + 10, 2, 1, C.IN); G.rect(sx + 3, y + 14, sw - 6, 1, C.IN); }
-      else {                                                      // THE PAINTBRUSH (Tom, 2026-12-07, 09:53: "It needs to have the bristles. The handle look okay ... less like ... a lollipop with a wrapper"): a tapered head of bristles, strand by strand, wet paint on the tip, a metal band, the handle
-        const pal = PV.palette, cx = sx + (pal ? 8 : 14);
-        G.rect(cx - 4, y + 1, 8, 7, C.IN);                                                                                          // a flat head of bristles, ragged at the tip
-        for (let k = 0; k < 6; k++) { const x = cx - 3 + k, top = y + 2 + (k % 2); G.rect(x, top, 1, y + 8 - top, k % 2 ? C.AM : C.BT); G.rect(x, top, 1, 2, C.RB); }   // each strand, wet paint on its end
-        G.rect(cx - 2, y + 2, 1, 1, C.RO);
-        G.rect(cx - 4, y + 8, 8, 3, C.IN); G.rect(cx - 3, y + 9, 6, 1, C.PW); G.rect(cx - 3, y + 9, 2, 1, C.LV);                       // the metal band
-        G.rect(cx - 2, y + 11, 4, 5, C.IN); G.rect(cx - 1, y + 11, 2, 4, C.WN); G.rect(cx - 1, y + 11, 1, 3, C.PE);                    // the handle
-        if (pal) { const px = sx + 15, py = y + 5;                  // a palette beside it: a thumb hole and three dabs
-          G.rect(px + 1, py, 8, 1, C.IN); G.rect(px, py + 1, 10, 7, C.IN); G.rect(px + 1, py + 8, 8, 1, C.IN); G.rect(px + 1, py + 1, 8, 7, C.PE); G.rect(px + 6, py + 5, 2, 2, C.IN);
-          G.rect(px + 2, py + 2, 2, 2, C.RB); G.rect(px + 5, py + 2, 2, 2, C.SA); G.rect(px + 2, py + 5, 2, 2, C.EM); } } });
+    const q = packView; if (!q) return; const f = F(), gone = !!f.packAt;
     /* the bottom lines: what it is, and what A does */
-    G.rect(0, 104, 160, 40, C.CR); G.rect(0, 104, 160, 1, C.IN);
     const w = pvAt(q); let name = '', line = '', act = '';
     const handName = () => WORD[f.hand] || (BOXES[f.hand] || {}).name || (G.items[f.hand] || {}).name || 'THING';
     if (gone && w.kind === 'slot') { name = 'NOT WITH YOU'; line = 'You left it on the set.'; }
@@ -1099,8 +1066,7 @@
     else if (w.kind === 'hand') { name = f.hand ? 'IN HAND: ' + handName() : 'EMPTY HANDS'; const big = BOXES[f.hand] || HANDS_ONLY.indexOf(f.hand) >= 0; line = !f.hand ? '' : big ? 'Carried by hand.' : ''; act = f.hand && !big ? 'A PUT AWAY' : ''; }
     else if (w.slot) { const sl = w.slot; name = sl.name; if (sl.eat) { const base = sl.eat.replace(/_[co]$/, ''), d = FOOD[base], lvl = /_c$/.test(sl.eat) ? d.cooked : /_o$/.test(sl.eat) ? d.raw : d.open ? -1 : d.raw; line = lvl === -1 ? 'Shut. Crack it on a rock.' : !lvl ? 'Cook it first.' : 'Eat it: belly ' + STEP_NAME[lvl].toLowerCase() + '.'; act = 'A TAKE OUT'; } else { line = sl.read ? 'Something is written.' : sl.says; act = sl.read ? 'A READ' : sl.take ? 'A TAKE OUT' : ''; } }
     else { name = q.slots.length ? 'EMPTY' : 'EMPTY BACKPACK'; line = q.slots.length ? '' : 'Apart from sand.'; }
-    G.text(name.slice(0, 25), 5, 108, C.IN); G.wrap(line, 25).slice(0, 1).forEach((l, i) => G.text(l, 5, 119 + i * 9, C.PW));
-    if (act) G.text(act, 5, 135, C.RB); G.text('B CLOSE', 113, 135, C.PW);
+    G.SURVIVOR_VIEW.pack({ at: q.at, r: q.r, c: q.c, k: q.k, s: q.s, top: q.top, slots: q.slots, gone, mat: hasMat(), hand: f.hand, pockets: pockets(), PV, SIDE, SP, name, line, act });
   });
 
   /* ---------------- the belly (Tom, 2026-12-02) ----------------
@@ -1810,12 +1776,11 @@
   G.overlays.push(function tribalFlames() {
     if (!ts() || G.state.scene !== 'world' || !G.map || !G.map.world || !G.at) return;
     const w = G.map.world, P = G.player, mx = w.x0 + P.tx, my = w.y0 + P.ty; if (!ts().near(mx, my, ts().R + 12)) return;
-    const k = G.tick >> 3, f = F(), flame = (x, y, n) => { const a = G.at(x - w.x0, y - w.y0); if (a.x < -16 || a.x > 160 || a.y < -16 || a.y > 144) return; const sx = a.x, sy = a.y;
-      G.rect(sx + n[0] - 1, sy + n[1] - 2 - ((k + x) % 2), 3, 3, C.RB); G.rect(sx + n[0], sy + n[1] - 3 - ((k + y) % 2), 1, 3, C.AM); G.rect(sx + n[0], sy + n[1] - 1, 1, 1, C.BT); };
+    const k = G.tick >> 3, f = F(), flame = (x, y, n) => { const a = G.at(x - w.x0, y - w.y0); if (a.x < -16 || a.x > 160 || a.y < -16 || a.y > 144) return; G.SURVIVOR_VIEW.flame(a.x + n[0], a.y + n[1], k + x, k + y); };   // (the picture: story_art.js)
     for (let y = my - 6; y <= my + 6; y++) for (let x = mx - 6; x <= mx + 6; x++) { const q = ts().at(x, y); if (q && q[1] === 't') flame(x, y, [8, 1]); else if (q === 'Qo') flame(x, y, [8, 4]); }
     const HOLD = { left: [14, 3], right: [0, 3], up: [7, 6], down: [7, -8] };   // the top of a torch standing in the socket behind the stump
-    const shaft = (x, y, n) => { const a = G.at(x - w.x0, y - w.y0); if (a.x < -16 || a.x > 160 || a.y < -24 || a.y > 144) return; G.rect(a.x + n[0], a.y + n[1], 2, 10, C.IN); G.rect(a.x + n[0], a.y + n[1] + 2, 1, 1, C.WN); G.rect(a.x + n[0], a.y + n[1] + 6, 1, 1, C.WN); };   // slim and dark, like the torch in the hand
-    if (puff && ++puff.t < 70) { const a = G.at(puff.x - w.x0, puff.y - w.y0), k2 = puff.t; for (let i = 0; i < 4; i++) { const r = 2 + Math.floor((k2 + i * 9) / 14), yy = a.y + 4 - Math.floor((k2 + i * 9) / 3), xx = a.x + 8 + Math.round(Math.sin((k2 + i * 20) / 9) * 3); if (yy > a.y - 22) G.rect(xx - r, yy - r, r * 2, r * 2, i % 2 ? C.LV : C.CR); } }   // the smoke of a snuffed torch
+    const shaft = (x, y, n) => { const a = G.at(x - w.x0, y - w.y0); if (a.x < -16 || a.x > 160 || a.y < -24 || a.y > 144) return; G.SURVIVOR_VIEW.torchShaft(a.x + n[0], a.y + n[1]); };   // slim and dark, like the torch in the hand
+    if (puff && ++puff.t < 70) { const a = G.at(puff.x - w.x0, puff.y - w.y0); G.SURVIVOR_VIEW.smoke(a.x, a.y, puff.t); }   // the smoke of a snuffed torch
     else if (puff) puff = null;
     ts().seats.forEach(s => {
       const mine = f.torchSet && f.torchSet.x === s.x && f.torchSet.y === s.y;
@@ -2363,7 +2328,7 @@
       drawHeld({ hand: id, dir: P.dir, side: holdSide, style: P.style, sw: G.tick - swingAt, swingDir }, b, null, { x: heldAt.x, y: heldAt.y });
     } else if (id) {                                             // just caught: it goes up from the hands in front to over the head
       const k = Math.min(1, (G.tick - lifting.t0) / LIFT), a = atHand(), b = overHead();
-      G.ctx.drawImage(G.itemIcon(id), Math.round(a.x + (b.x - a.x) * k), Math.round(a.y + (b.y - a.y) * k));
+      G.SURVIVOR_VIEW.flying(a, b, k, 0, { item: id, shadow: false });   // (the same picture as a thing on its way to the hands)
     }
   });
   /* THE HOLDING DEMO (Tom, 2026-12-03: "could you build me a demo so I can test it out without having to set up a whole scenario
@@ -2438,33 +2403,17 @@
     finally { mapView = null; G.input.clear(); G.audio.sfx('select'); }
   }
   G.survivorMap = { open: openMap, view: () => mapView, win: MAPW, light: LIGHT, lights: mapLights, lit: (x, y) => mapLit(mapLights(), x, y), at: () => { const at = G.islandPlace(); return [at.x, at.y]; } };
+  /* THE SET MAP. The rules say where he is and what is lit; story_art.js draws the sheet (G.SURVIVOR_VIEW.map). */
   G.overlays.push(function drawMap() {
-    if (!mapView || !G.ISLAND_SET || !G.islandGround) return; const W = MAPW, T = W.t, at = G.islandPlace(), cols = W.w / T, rows = W.h / T, x0 = at.x - (cols >> 1), y0 = at.y - (rows >> 1), L = mapLights();
-    G.rect(0, 0, 160, 144, C.PW);
-    /* the sheet: a white border whose top and bottom edges zigzag a dot, panel by panel, like a map folded as an accordion and opened out */
-    G.rect(1, 1, 158, 142, C.CR);
-    for (let x = 1; x < 159; x++) { const u = (x - W.x + W.fold * 8) % (W.fold * 2), z = u < W.fold ? 0 : 1; G.rect(x, z ? 0 : 1, 1, 1, z ? C.CR : C.PW); G.rect(x, z ? 142 : 143, 1, 1, z ? C.PW : C.CR); }
-    G.rect(W.x, W.y, W.w, W.h, C.LV);                                                                            // blank paper (not the butter of the border's old sheet: sand is that colour)
-    G.ctx.imageSmoothingEnabled = false;
-    if (at.out) for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const wx = x0 + c, wy = y0 + r; if (!mapLit(L, wx, wy)) continue;
-      const pic = G.tiles && G.tiles[G.islandGround(wx, wy)]; if (pic) G.ctx.drawImage(pic, 0, 0, 16, 16, W.x + c * T, W.y + r * T, T, T); else G.rect(W.x + c * T, W.y + r * T, T, T, C.MT); }
-    L.forEach(q => { if (q[2] === 'hand') return; const c = q[0] - x0, r = q[1] - y0; if (c < 0 || r < 0 || c >= cols || r >= rows) return; const x = W.x + c * T, y = W.y + r * T;   // the fire itself: a flame (a torch in your own hand is where the red dot is)
-      G.rect(x + 2, y + 3, 4, 4, C.IN); G.rect(x + 3, y + 1, 2, 2, C.IN); G.rect(x + 3, y + 4, 2, 2, C.AM); G.rect(x + 3, y + 2, 2, 2, C.RB); G.rect(x + 3, y + 5, 2, 1, C.BT); });
-    for (let x = W.x + W.fold, n = 0; x < W.x + W.w; x += W.fold, n++) for (let y = W.y; y < W.y + W.h; y += 3) G.rect(x, y, 1, 1, n % 2 ? C.CR : C.PW);   // the creases: dotted, so the map under them stays clear
-    const dx = W.x + (cols >> 1) * T + 3, dy = W.y + (rows >> 1) * T + 3;                                       // you: a small red dot, steady, in the middle
-    G.rect(dx - 1, dy - 1, 4, 4, C.IN); G.rect(dx, dy, 2, 2, C.RB);
+    if (!mapView || !G.ISLAND_SET || !G.islandGround) return;
+    G.SURVIVOR_VIEW.map({ W: MAPW, at: G.islandPlace(), lights: mapLights(), lit: mapLit });
   });
   const MINI = { n: 33, x: 3, y: 144 - 33 - 3, on: false };                 // bottom left (Tom, 2026-12-06: "Mini map lower left in my mind")
   G.overlays.unshift(function drawMini() {
     if (!MINI.on) return;
     if (G.state.scene !== 'world' || !G.S || G.dlg || !G.cam || !G.islandSeaPic || !G.ISLAND_SET) return;
-    const pic = G.islandSeaPic(), at = G.islandPlace(), K = G.ISLAND_SET.k || 6, n = MINI.n, h = n >> 1, cx = Math.floor(at.x / K), cy = Math.floor(at.y / K), x0 = MINI.x, y0 = MINI.y;
-    G.rect(x0 - 1, y0 - 1, n + 2, n + 2, C.IN); G.rect(x0, y0, n, n, C.SA);
-    const sx = Math.max(0, cx - h), sy = Math.max(0, cy - h), ex = Math.min(pic.width, cx + h + 1), ey = Math.min(pic.height, cy + h + 1);
-    if (ex > sx && ey > sy) G.ctx.drawImage(pic, sx, sy, ex - sx, ey - sy, x0 + (sx - (cx - h)), y0 + (sy - (cy - h)), ex - sx, ey - sy);
     const S = crew.season, me = S && Array.isArray(S.cast) && S.cast.find(c => c.name === meName()), tr = me && S.tribes && S.tribes[me.tribe], camp = tr && G.islandBeach && G.islandBeach(tr.camp);
-    if (camp) { const dx = Math.max(-h, Math.min(h, Math.floor(camp.x / K) - cx)), dy = Math.max(-h, Math.min(h, Math.floor(camp.y / K) - cy)); G.rect(x0 + h + dx - 1, y0 + h + dy - 1, 3, 3, C.IN); G.rect(x0 + h + dx, y0 + h + dy, 1, 1, tr.color); G.rect(x0 + h + dx - 1, y0 + h + dy, 3, 1, tr.color); G.rect(x0 + h + dx, y0 + h + dy - 1, 1, 3, tr.color); }
-    const on = (G.tick >> 4) & 1; G.rect(x0 + h - 1, y0 + h - 1, 3, 3, on ? C.IN : C.CR); G.rect(x0 + h, y0 + h, 1, 1, on ? C.CR : C.RB);
+    G.SURVIVOR_VIEW.mini({ pic: G.islandSeaPic(), at: G.islandPlace(), K: G.ISLAND_SET.k || 6, n: MINI.n, x: MINI.x, y: MINI.y, camp: camp ? { x: camp.x, y: camp.y, color: tr.color } : null });   // (the picture: story_art.js)
   });
   /* A TURNED ROCK LOOKS TURNED (Tom, 2026-12-06: "When a rock is turned over, it needs to turn over"; later the same day: "when you
      flip it, now it's like an upside down half dome with a flat top and a rounded bottom"). For the rest of the day a rock that
@@ -2476,8 +2425,7 @@
     Object.keys(R).forEach(k => { if (R[k] !== day) return; const q = k.split(',').map(Number), r = ISLAND.rooms({ map: 'world', x: q[0], y: q[1] }).find(m => m[0] === G.mapId); if (!r) return;
       const at = G.at(r[1], r[2]); if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return;
       const dark = G.map.t[r[2]] && G.map.t[r[2]][r[1]] === 'rk', gt = G.tiles && G.tiles[dark ? 'p' : 's'];
-      if (gt) G.ctx.drawImage(gt, at.x, at.y); else G.rect(at.x, at.y, 16, 16, dark ? C.PE : C.BT);            // the bare ground, over the upright stone
-      G.survivorRockArt((x, y, w, h, c) => G.rect(at.x + x, at.y + y, w, h, c), dark, true); });
+      G.SURVIVOR_VIEW.turnedRock(at.x, at.y, dark, gt); });   // (the picture: story_art.js)
   });
   /* A CUT PALM SHOWS IT (FRONDS, above): a living palm short of fronds is drawn over its tile with the pairs it has lost gone, so a
      tribe can see at a glance which palms have fronds to give and which is on its last. */
@@ -2541,20 +2489,13 @@
     const q = placing; if (!q || G.state.scene !== 'world') return; const at = G.at(q.x, q.y);
     G.SURVIVOR_VIEW.placing(at.x, at.y, { id: q.id, ok: q.ok, t: q.t, name: BUILDS[q.id].name });   // (the picture: story_art.js)
   });
+  /* THE TABLE VIEW. The rules say what lies where and word the lines at the foot; story_art.js draws it (G.SURVIVOR_VIEW.table). */
   G.overlays.push(function drawTable() {
-    const q = tableView; if (!q) return; const f = F(), c = q.c, blink = (G.tick >> 4) & 1, cap = BUILDS.table.spots;
-    const icon = (id, x, y) => { G.ctx.imageSmoothingEnabled = false; const ic = G.itemIcon(id); if (ic) G.ctx.drawImage(ic, x, y, ic.width * 2, ic.height * 2); };
-    G.rect(0, 0, 160, 144, C.AM); for (let i = 0; i < 9; i++) G.rect(0, 16 + i * 10, 160, 1, C.WN);                                    // the bamboo top of the table
-    G.rect(0, 0, 160, 14, C.IN); G.text('TABLE  ' + c.spots.length + ' OF ' + cap, 5, 3, C.CR);
-    G.rect(PV.gx - 3, PV.gy - 2, PV.cw * TV.cols + 4, PV.ch * TV.rows + 4, C.IN);
-    for (let i = 0; i < cap; i++) { const k = i % TV.cols, r = Math.floor(i / TV.cols), x = PV.gx + k * PV.cw, y = PV.gy + r * PV.ch, on = q.at === 'grid' && q.r === r && q.k === k, id = c.spots[i];
-      G.rect(x, y, PV.cw - 2, PV.ch - 2, on ? (blink ? C.AM : C.CR) : C.WN); G.rect(x + 1, y + 1, PV.cw - 4, PV.ch - 4, on ? C.CR : C.PE); if (id) icon(id, x + 7, y + 4); }
-    { const x = PV.sx, y = PV.gy, on = q.at === 'hand'; G.rect(x, y, 22, 25, on ? (blink ? C.AM : C.CR) : C.IN); G.rect(x + 1, y + 1, 20, 23, C.CR); if (f.hand) icon(f.hand, x + 3, y + 2); G.text('HAND', x - 3, y + 27, C.IN); }
-    G.rect(0, 104, 160, 40, C.CR); G.rect(0, 104, 160, 1, C.IN);
+    const q = tableView; if (!q) return; const f = F(), c = q.c, cap = BUILDS.table.spots;
     let name = '', act = ''; const nm = id => WORD[id] || (G.items[id] || {}).name || 'THING';
     if (q.at === 'hand') { name = f.hand ? 'IN HAND: ' + (BOXES[f.hand] ? BOXES[f.hand].name : nm(f.hand)) : 'EMPTY HANDS'; act = f.hand && !BOXES[f.hand] && !NEEDS_BOX[f.hand] && c.spots.length < cap ? 'A PUT ON TABLE' : ''; }
     else { const id = c.spots[q.r * TV.cols + q.k]; name = id ? nm(id) : 'EMPTY SPOT'; act = id ? 'A TAKE' : ''; }
-    G.text(name.slice(0, 25), 5, 108, C.IN); if (act) G.text(act, 5, 135, C.RB); G.text('B CLOSE', 113, 135, C.PW);
+    G.SURVIVOR_VIEW.table({ at: q.at, r: q.r, k: q.k, spots: c.spots, cap, hand: f.hand, PV, TV, name, act });
   });
 })();
 
