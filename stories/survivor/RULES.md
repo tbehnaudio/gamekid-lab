@@ -228,6 +228,8 @@ See it all on `survivor_balance.html`.
 - Day 7 hours, night 5, in each 12-hour cycle. The host can change it, or turn it to day or night now. The night is the cap on sleep. Clock BUILT.
 - Night on screen: tinted, warm at dusk, deep blue at night, a glow round fires and lit torches, a slow fade. Belly and map stay clear.
 - Weaving a mat is on the BUILD list: 3 pine leaves, made at once into the pack.
+- Bench: 18 bamboo, 4 twine (C), two tiles, 2 points. No one gives more than half. Each seat is a chair. Both seats filled: 0.50 an hour each, at most 2 hours a day.
+- TODO bench: carried by two; a storm breaks it; bots build one.
 
 ## Weather and storms (TODO)
 - One sky for everyone. Only the host sends it. It lasts while he has it on.

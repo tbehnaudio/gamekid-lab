@@ -4096,3 +4096,12 @@ What was said on the call reached this chat afterwards; it fills in the flag und
   - The survival game nearest to this one, Don't Starve, has ponds with a few fish that grow back, and the fewer fish are left the longer a bite takes.
 - Claude's recommendation for SURVIVE (C): both layers. Any shore: endless, slow. Shoals near each camp, seen as ripples: fast bites, hold a few fish, run dry, come back later and not always in the same place. Gear only changes rate and chance. The net works only on a shoal and takes several at once. This replaces the 2 casts a day.
 - Waiting for "build".
+
+- **BUILT 2026-12-09: the bench.** From Tom's words of 2026-12-04. Price is Claude's (C).
+  - **Made:** BUILD, BENCH, 18 bamboo and 4 twine. It takes two tiles side by side; both must be clear.
+  - **Two must build it:** no one gives more than half of each thing (9 bamboo, 2 twine). "YOUR HALF IS IN" when a player has given theirs.
+  - **Sitting:** each seat works as a chair does (0.25 an hour, by day, out of the game).
+  - **With a friend:** both seats filled, each earns 0.50 an hour, not 0.25, for at most 2 hours a day. After that, the chair's rate.
+  - 2 points on the ladder.
+  - Tests: `tests/bench_test.py`.
+  - **Not in it:** carried by two; a storm breaks it; computer players do not build one yet (their building job carries bamboo only), though they will sit on one. The sitter's picture still shows a chair's two posts.
