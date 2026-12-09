@@ -4253,3 +4253,4 @@ What was said on the call reached this chat afterwards; it fills in the flag und
 
 - Asked whether to start with a grinder at 100, an involved player at about 85 and a casual player at about 60, Tom: "Yes".
 - Tom: "can you commit all of what you were just telling me about the industry to our design log or whatever ... as a reminder of kind of like objectives". Done: `OBJECTIVES.md`, one page. It links here for the decisions and does not copy them.
+- Tom, by voice, 15:59, of the above: "I think that kind of sits right with me. I don't want to commit too hard to anything though right away. But I do think that it lends itself to the realism of the flow of the game, and that's kind of my ultimate goal." So the gap and the lessons are a starting point, held loosely. **His ultimate goal, in his words: the realism of the flow of the game.**

@@ -2558,13 +2558,14 @@
     const risk = riskOn(); if (cineOn()) cineCam(); if (risk) keepJourney(); else if (!trips.some(g => !g.snap && travelling(g))) journeySig = '';
     if (fly) { fly.t += 1 / 20; const k = Math.min(1, fly.t), e = 1 - Math.pow(1 - k, 3); ['s', 'x', 'y'].forEach(a => { view[a] = fly.from[a] + (fly.to[a] - fly.from[a]) * e; }); if (k >= 1) { fly = null; clamp(); } }
     if (follow) { const p = person(follow); if (p && p.seen) { view.x += (W / 2 - (p.px + 8) * view.s - view.x) * 0.15; view.y += (H / 2 - (p.py + 8) * view.s - view.y) * 0.15; } }
-    paintMap(risk);
+    { const z = T * view.s; if (z < 4.6) farOut = true; else if (z > 5.4) farOut = false; }   // far or close, with a little give between, so a pinch near the line does not flicker between the two
+    if (hostPuff && ++hostPuff.t > 90) hostPuff = null;            // the smoke of a snuffed torch: its clock (the painting only reads it)
+    drawnTags = paintMap(risk) || drawnTags;                      // what was painted over people (name_tags_test.py)
   }
   /* THE HOST'S MAP, PAINTED (the three drawers, 2026-12-09). draw() above is the rules' beat of the page: time moves on, people walk, the
-     camera follows. This only paints what is so. It changes nothing but which of "far" and "close" the zoom counts as. */
+     camera follows. This only paints what is so. It changes nothing: it hands back what it painted over people, for the tests. */
   function paintMap(risk) {
     const s = view.s, X = wx => Math.round(view.x + wx * s), Y = wy => Math.round(view.y + wy * s);
-    if (T * s < 4.6) farOut = true; else if (T * s > 5.4) farOut = false;   // far or close, with a little give between, so a pinch near the line does not flicker between the two
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = mode === 'island' ? '#2866a8' : '#1d5c57'; ctx.fillRect(0, 0, W, H);
     drawIsland(s, X, Y);
@@ -2591,7 +2592,7 @@
     const you = person('YOU');
     if (you && you.seen && you.packAt && inMode(you.packAt.map) && (you.packAt.map === 'world' || maps[you.packAt.map])) { const q = wpx(you.packAt.map, you.packAt.x, you.packAt.y); ctx.drawImage(G.itemIcon('pack'), X(q[0] + 4), Y(q[1] + 5), Math.ceil(8 * s), Math.ceil(8 * s)); }
     /* what players have left lying about (a coconut that fell, a grub, a thing set down): the host sees it and can take it away */
-    if (hostPuff) { hostPuff.t++; const q = wpx('world', hostPuff.x, hostPuff.y), k = hostPuff.t / 90; for (let i = 0; i < 5; i++) { ctx.globalAlpha = Math.max(0, 0.75 - k) * (1 - i * 0.12); ctx.fillStyle = i % 2 ? '#c2c3c7' : '#fff1e8'; ctx.beginPath(); ctx.arc(X(q[0] + 8 + Math.sin(hostPuff.t / 9 + i * 2) * (3 + i)), Y(q[1] - 2 - k * 26 - i * 4), Math.max(2, (3 + i * 1.2 + k * 5) * s), 0, 6.3); ctx.fill(); } ctx.globalAlpha = 1; if (hostPuff.t > 90) hostPuff = null; }   // the snuff's smoke
+    if (hostPuff) { const q = wpx('world', hostPuff.x, hostPuff.y), k = hostPuff.t / 90; for (let i = 0; i < 5; i++) { ctx.globalAlpha = Math.max(0, 0.75 - k) * (1 - i * 0.12); ctx.fillStyle = i % 2 ? '#c2c3c7' : '#fff1e8'; ctx.beginPath(); ctx.arc(X(q[0] + 8 + Math.sin(hostPuff.t / 9 + i * 2) * (3 + i)), Y(q[1] - 2 - k * 26 - i * 4), Math.max(2, (3 + i * 1.2 + k * 5) * s), 0, 6.3); ctx.fill(); } ctx.globalAlpha = 1; }   // the snuff's smoke
     groundList().forEach(g => { const q = wpx('world', g.x, g.y), ic = G.itemIcon(g.item), z = Math.max(11, Math.ceil(8 * s)), o = (z - Math.ceil(8 * s)) / 2; if (ic) ctx.drawImage(ic, X(q[0] + 4) - o, Y(q[1] + 5) - o, z, z); });   // never smaller than 11 dots: found at any zoom
     if (layers.mats) packsList().forEach(m => tile(bigPic('pack'), m.map, m.x, m.y));
     if (sel && sel.ground) ring('world', sel.ground[0], sel.ground[1], '#0a66d8');
@@ -2645,7 +2646,7 @@
       nameTags.push({ name, lx, ly: Y(p.py) - 9, w, col: p.tribe ? pinCol(p.tribe.color) : null, real: p.real, alpha: on ? 1 : 0.5 });
       ctx.globalAlpha = 1;
     });
-    drawnTags = { names: nameTags.map(t => t.name), dots: farDots, farOut };
+    const painted = { names: nameTags.map(t => t.name), dots: farDots, farOut };
     nameTags.forEach(t => { if (!t.col) return; ctx.globalAlpha = t.alpha; ctx.fillStyle = t.col; ctx.beginPath(); ctx.arc(t.lx - t.w / 2 - 6, t.ly, 3.4, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#000'; ctx.lineWidth = 1.2; ctx.stroke(); });
     nameTags.forEach(t => { ctx.globalAlpha = t.alpha; ctx.fillStyle = t.real ? '#0a66d8' : 'rgba(28,28,30,.82)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(t.lx - t.w / 2, t.ly - 7, t.w, 14, 7) : ctx.rect(t.lx - t.w / 2, t.ly - 7, t.w, 14); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(t.name, t.lx, t.ly + 0.5); });
     ctx.globalAlpha = 1;
@@ -2671,6 +2672,7 @@
     if (showLabels && mode === 'island' && G.ISLAND_SET && G.ISLAND_SET.bounds && !boatMode && !(tab === 'cast' && moveSheet && !document.body.classList.contains('shut'))) mapLabels(X, Y);
     seaTags(farTags.filter(t => t.ax > -40 && t.ax < W + 40 && t.ay > -40 && t.ay < H + 40));
     if (opening && (opening.phase === 'film1' || opening.phase === 'film2')) drawFilm(opening);
+    return painted;
   }
 
   /* the big island, like a phone map: the chart when you are far out, the real tiles as you come in close.

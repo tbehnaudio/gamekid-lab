@@ -5,6 +5,10 @@ kind of like objectives". It is the short list to check a new idea against. The 
 (2026-12-09); the rules are in `RULES.md`. The lessons here are common practice in game design as Claude knows it: rules of thumb, not
 published figures. Any number marked (C) is Claude's and is to be measured in the test season.
 
+## The goal above the rest
+
+"The realism of the flow of the game ... that's kind of my ultimate goal." (Tom, 2026-12-09.) Everything below is held loosely: "I don't want to commit too hard to anything though right away."
+
 ## What the game is
 
 - **The core game is the immunity challenges.** That is where a tribe wins. (Tom)
