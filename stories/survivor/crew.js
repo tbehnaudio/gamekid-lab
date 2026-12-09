@@ -275,7 +275,7 @@
     const rocks = camp && G.survivorLiveRocks ? G.survivorLiveRocks(camp).map(q => q.split(',').map(Number)).filter(q => Math.max(Math.abs(q[0] - h.x), Math.abs(q[1] - h.y)) <= 60) : [];
     return (botNear[p.cast.tribe] = { k, palms, trees, canes, rocks, stones, shore, pines });
   }
-  const palmHas = (x, y, now) => { const PM = (G && G.SURVIVOR_PALM) || { first: 2, more: 1, regrow: 60 }, q = (crew.palms || {})[x + ',' + y] || [0, 0]; return !q[4] && (q[0] < PM.first || (q[0] < PM.first + PM.more && now - q[1] >= PM.regrow * 60000)); };   // a palm stripped of its fronds is dead and gives no coconuts (Tom, 2026-12-06)
+  const palmHas = (x, y, now) => { const PM = (G && G.SURVIVOR_PALM) || { each: 1, gaps: [20] }, q = (crew.palms || {})[x + ',' + y] || [0, 0]; return !q[4] && frondsOf(x + ',' + y, now) > 0 && GROW(q[0], q[1], PM.each, PM.gaps, now)[0] < PM.each; };   // a coconut on it (a bare palm gives none)
   const botSkip = {};                                             // a fire nobody could walk to: not tried again until this tick
   const botClaim = {};                                            // one of them to a palm, a rock or a fire at a time
   const nearestOf = (p, list, ok) => { let best = null, bd = 1e9; list.forEach(q => { const k = q[0] + ',' + q[1]; if (botClaim[k] || !ok(q)) return; const d = Math.abs(q[0] - p.x) + Math.abs(q[1] - p.y); if (d < bd) { bd = d; best = q; } }); return best; };
@@ -493,6 +493,16 @@
   }
   const botFed = p => { botAte(p, 1); deedOf(p.cast, 'food'); };   // a meal they found themselves: eaten, and counted
   const sinceOf = (B, k, now, span) => { const A = B.at || (B.at = {}); if (A[k] == null) A[k] = now - Math.random() * span * 3600000; return (now - A[k]) / 3600000; };   // hours since they last did it (the first time: somewhere along the way)
+  /* STICKS ARE COUNTED FOR THE COMPUTER PLAYERS TOO (2026-12-08): they took an armful from one tree, any tree, without end. Now a tree must be
+     a firewood tree with a stick under it, and an armful comes off that tree and the firewood trees nearest it (they walk to the one;
+     the grove round it is gathered in the same stop). */
+  const stickKey = q => ['world', [q[0], q[1]].join(',')].join(String.fromCharCode(58));   // the game's key for a tree (data.js, treeKey)
+  const stickN = q => { const FR = (G && G.SURVIVOR_FIRE) || { perTree: 2, gaps: [4, 2] }, o = (crew.sticks || {})[stickKey(q)] || [0, 0], off = G && G.islandWood && !G.islandWood(q[0], q[1]); if (off) return 0; return FR.perTree - GROW(o[0], o[1], FR.perTree, FR.gaps, Date.now())[0]; }, stickTree = q => stickN(q) > 0;   // (from the host's own list, as the palms and the bamboo)
+  function botSticks(p, tree, want) { const L = botLand(p), now = Date.now(), FR = (G && G.SURVIVOR_FIRE) || { perTree: 2, gaps: [4, 2] }; let got = 0; if (!L || !tree) return want;
+    L.trees.map(q => [Math.abs(q[0] - tree[0]) + Math.abs(q[1] - tree[1]), q]).filter(q => q[0] <= 24).sort((a, b) => a[0] - b[0]).some(([, q]) => { const k = stickKey(q);
+      while (got < want && stickN(q) > 0) { const o = (crew.sticks = crew.sticks || {})[k] || [0, 0], r = GROW(o[0], o[1], FR.perTree, FR.gaps, now); crew.sticks[k] = window.SURVIVOR_CATALOG.take(r[0], r[1], now); got++; }
+      return got >= want; });
+    return got; }
   const canesAt = (k, now) => { const BM = (G && G.SURVIVOR_BAMBOO) || { each: 6, regrow: 2 }, q = ((crew.bamboo || {})[k] || [0, 0]).slice(); { const r = GROW(q[0], q[1], BM.each, BM.gaps || [BM.regrow / 24], now); q[0] = r[0]; q[1] = r[1]; } return { q, left: BM.each - q[0] }; };   // a bamboo stand, as the game counts it (data.js, standNow)
   const nearHome = (p, c, r) => Math.max(Math.abs(c.x - p.home.x), Math.abs(c.y - p.home.y)) <= (r || BOTS.reach);
   const siteWants = c => { const n = typeof c.need === 'number' ? { bamboo: c.need } : (c.need || {}), g = typeof c.got === 'number' ? { bamboo: c.got } : (c.got || {}); return Math.max(0, (n.bamboo || 0) - (g.bamboo || 0)); };
@@ -532,11 +542,13 @@
       const fp = fishPlan(p); if (fp && (!pick || dial('food') >= 2 || Math.random() < BOTS.fishAt)) return botFish(p, fp);   // the tribe's spear: the keen always fish, the rest now and then
       if (pick && pick === palm) return botGo(p, { kind: 'palm', claim: palm[0] + ',' + palm[1], limit: 1e9 }, palm, () => {
         const k = palm[0] + ',' + palm[1], q = (crew.palms = crew.palms || {})[k] || [0, 0]; if (!palmHas(palm[0], palm[1], Date.now())) return botHome(p);
-        const q2 = q.slice(); q2[0] = q[0] + 1; q2[1] = Date.now(); crew.palms[k] = q2; pk0.coconut = (pk0.coconut || 0) + 1; deedOf(p.cast, 'food'); quiet();   // into the pack, whole: it has to be opened
+        const PM = (G && G.SURVIVOR_PALM) || { each: 1, gaps: [20] }, nut = k => { const t = Date.now(), o = (crew.palms[k] || [0, 0]).slice(), r = GROW(o[0], o[1], PM.each, PM.gaps, t), u = window.SURVIVOR_CATALOG.take(r[0], r[1], t); o[0] = u[0]; o[1] = u[1]; crew.palms[k] = o; };   // one coconut off a palm, by the one regrowth rule
+        nut(k); pk0.coconut = (pk0.coconut || 0) + 1; deedOf(p.cast, 'food'); quiet();   // into the pack, whole: it has to be opened
         /* ONE MORE FOR LATER, if the palm has it (Tom, 2026-12-07, the Tribe-minded dial: high, "food goes in the sack or on the table, for everyone"; low, "it keeps more in its own backpack and eats from that first"). */
         const share = (D.tribe == null ? 1 : D.tribe) >= 2, st = share ? storeNear(p, 'coconut') : null, job = p.job;
-        const more = palmHas(palm[0], palm[1], Date.now()) && (share ? !!st : (pk0.coconut || 0) - 1 < BRAIN.keep);
-        if (more) { const q3 = crew.palms[k].slice(); q3[0]++; q3[1] = Date.now(); crew.palms[k] = q3; pk0.coconut++; deedOf(p.cast, 'food'); quiet(); }
+        /* (a palm holds one coconut now, so the second comes off the nearest other palm of the grove, within a short walk, in the same stop) */
+        const palm2 = nearestOf({ x: palm[0], y: palm[1] }, L.palms, q => palmHas(q[0], q[1], Date.now()) && Math.abs(q[0] - palm[0]) + Math.abs(q[1] - palm[1]) <= 24), more = !!palm2 && (share ? !!st : (pk0.coconut || 0) - 1 < BRAIN.keep);
+        if (more) { nut(palm2[0] + ',' + palm2[1]); pk0.coconut++; deedOf(p.cast, 'food'); quiet(); }
         botOpen(p, job, ok => { if (ok) botAte(p, 1); quiet();          // the first one opened and eaten; the second stays whole
           if (!more || !share) return botHome(p);
           botLeg(p, job, [st.x, st.y], 'carry', BOTS.work / 2, () => { if (pk0.coconut > 0 && st.put()) pk0.coconut--; quiet(); botHome(p); }); }); });
@@ -549,7 +561,7 @@
     /* fire */
     const f = dial('fire') > 0 ? botFire(p, dial('fire') >= 3 ? 2 : BOTS.woodAt) : null, cold = !!f && !(f.until > now), pk = botPack(p.cast);
     const rockIn = (pk.flintrock || 0) + (pk.flintrock_g || 0) > 0, src = cold && !rockIn ? flintNear(p) : null, canLight = !cold || rockIn || !!src;
-    add('fire', !f ? 0 : canLight ? 1 : ((f.wood || 0) < BOTS.carry ? 1 : 0), dial('fire') * tilt, () => { const tree = nearestOf(p, L.trees, () => true) || (crew.things.some(c => c.kind === 'woodrack' && c.map === 'world' && nearHome(p, c) && c.wood > 0) ? [p.x, p.y] : null); if (!tree) return;   // (no flint anywhere: the sticks are laid once, ready, and the pit waits)
+    add('fire', !f ? 0 : canLight ? 1 : ((f.wood || 0) < BOTS.carry ? 1 : 0), dial('fire') * tilt, () => { const tree = nearestOf(p, L.trees, stickTree) || (crew.things.some(c => c.kind === 'woodrack' && c.map === 'world' && nearHome(p, c) && c.wood > 0) ? [p.x, p.y] : null); if (!tree) return;   // (no flint anywhere: the sticks are laid once, ready, and the pit waits)
       const job = { kind: 'wood', claim: 'fire' + f.id, limit: 21600 };
       const back = () => { const S0 = job.src; if (!S0 || !(pk.flint > 0)) return botHome(p);          // THE FLINT GOES BACK WHERE IT WAS (Tom: "Just use it and then go put it back")
         botLeg(p, job, [S0.x, S0.y], 'return', BOTS.work / 2, () => { pk.flint = 0; S0.put(); p.tools = {}; quiet(); botHome(p); }); };
@@ -557,7 +569,7 @@
         if (f.until > t) f.until = Math.min(t + FR.hours * H, f.until + job.sticks * FR.stick * H);   // onto a burning fire
         else { f.wood = Math.min(FR.hours / FR.stick, (f.wood || 0) + job.sticks); botLight(p, f, t); }   // into a cold pit, and lit if they carry a flint or a flint rock
         deedOf(p.cast, 'fire', job.sticks); quiet(); back(); };
-      const toFire = () => { job.sticks = job.had || BOTS.carry; botClaim[job.claim] = p.who; botLeg(p, job, [f.x, f.y], 'carry', BOTS.work, atFire, () => { botSkip['fire' + f.id] = tick + 36000; }); };
+      const toFire = () => { job.sticks = job.had || botSticks(p, tree, BOTS.carry); if (job.sticks < 1) return botHome(p); botClaim[job.claim] = p.who; botLeg(p, job, [f.x, f.y], 'carry', BOTS.work, atFire, () => { botSkip['fire' + f.id] = tick + 36000; }); };
       const toTree = () => botLeg(p, job, tree, 'go', BOTS.work, toFire);
       const rack = crew.things.find(c => c.kind === 'woodrack' && c.map === 'world' && nearHome(p, c) && c.wood > 0);
       if (rack && !src) return botGo(p, job, [rack.x, rack.y], () => { const n = Math.min(BOTS.carry, rack.wood || 0); if (n < 1) return botHome(p); rack.wood -= n; job.had = n; quiet(); toFire(); });   // the tribe's firewood rack first: that is what it is for
@@ -565,9 +577,9 @@
       return botGo(p, job, [src.x, src.y], () => { if (src.take()) { pk.flint = 1; job.src = src; p.tools = { flint: 1 }; quiet(); } toTree(); }); });   // the tribe's flint first, from wherever it lies; then the wood
     /* stock: firewood onto the tribe's rack (Tom, 2026-12-07: the tribe-minded put "firewood on the rack ... for everyone"). The emptier the rack, the more it calls; the Tribe-minded dial is the weight: at 1 only an empty rack, at 2 under half, at 3 under two thirds, at 0 never. */
     const RK = ((G && G.SURVIVOR_BUILDS) || {}).woodrack || { holds: 16 }, lowRack = (D.tribe || 0) > 0 ? crew.things.find(c => c.kind === 'woodrack' && c.map === 'world' && nearHome(p, c) && (c.wood || 0) < RK.holds && !botClaim['rack' + c.id]) : null;
-    add('stock', lowRack ? 1 - (lowRack.wood || 0) / RK.holds : 0, D.tribe || 0, () => { const tree = nearestOf(p, L.trees, () => true); if (!tree) return;
+    add('stock', lowRack ? 1 - (lowRack.wood || 0) / RK.holds : 0, D.tribe || 0, () => { const tree = nearestOf(p, L.trees, stickTree); if (!tree) return;
       const job = { kind: 'stock', claim: 'rack' + lowRack.id, limit: 14400 };
-      return botGo(p, job, tree, () => { botClaim[job.claim] = p.who; botLeg(p, job, [lowRack.x, lowRack.y], 'carry', BOTS.work / 2, () => { if (crew.things.includes(lowRack)) { const n = Math.min(BOTS.carry, RK.holds - (lowRack.wood || 0)); lowRack.wood = (lowRack.wood || 0) + n; deedOf(p.cast, 'fire', n); } quiet(); botHome(p); }); }); });
+      return botGo(p, job, tree, () => { job.got = botSticks(p, tree, BOTS.carry); if (job.got < 1) return botHome(p); botClaim[job.claim] = p.who; botLeg(p, job, [lowRack.x, lowRack.y], 'carry', BOTS.work / 2, () => { if (crew.things.includes(lowRack)) { const n = Math.min(job.got || 0, RK.holds - (lowRack.wood || 0)); lowRack.wood = (lowRack.wood || 0) + n; deedOf(p.cast, 'fire', n); } quiet(); botHome(p); }); }); });
     /* trail torches (Tom, 2026-12-07). "It would just be your working area that you light": about 15 torches light the 36 tiles round the
        beach, "two or three each" for a tribe of six, so each computer player makes its share (3 with the Building dial at 3, else 2) and
        stops. Spaced evenly; none past the working area; none along the well trail ("already marked by being a trail"). By the game's own
@@ -2460,7 +2472,7 @@
        build"). The game draws a stand short of canes with fewer canes, then stumps (data.js, drawStands and drawBambooTops); this
        map drew every stand whole. The same drawing, from the same count. */
     if (mode === 'island' && !farOut && G.survivorBambooArt && G.tiles && G.tiles.g) { const now = Date.now(), bm = crew.bamboo || {};
-      Object.keys(bm).forEach(k => { if (!(bm[k] && bm[k][0] > 0)) return; const left = canesAt(k, now).left, n = left >= 5 ? 3 : left >= 3 ? 2 : left >= 1 ? 1 : 0; if (n >= 3) return;
+      Object.keys(bm).forEach(k => { if (!(bm[k] && bm[k][0] > 0)) return; const left = canesAt(k, now).left, n = Math.ceil(left * 3 / (((G && G.SURVIVOR_BAMBOO) || { each: 3 }).each)); if (n >= 3) return;
         const c = k.split(',').map(Number); if (tileOf('world', c[0], c[1]) !== 'm') return;
         tile(G.tiles.g, 'world', c[0], c[1]); tile(cutStand(n), 'world', c[0], c[1]);
         const up = tileOf('world', c[0], c[1] - 1); if (up && G.tiles[up]) tile(G.tiles[up], 'world', c[0], c[1] - 1); if (n && G.survivorBambooTopPic) tile(G.survivorBambooTopPic(n), 'world', c[0], c[1] - 1); }); }

@@ -1305,12 +1305,16 @@
   const batchLeft = (c, now) => { if (!c.batch) return 0; const w = c.batch.need - c.batch.done - burned(c, c.batch.last, now, FIRE.cook); return Math.max(0, w / (FIRE.cook[lvlAt(c, now)] || 1)); };   // real time still to go, at the heat it has now
   G.survivorFire = { level: lvlAt, settle, done: batchDone, left: batchLeft, potOn, score: (c, now) => (c.score || 0) + burned(c, c.scored == null ? now : c.scored, now, FIRE.pts) / HOUR };
   const treeKey = (x, y) => { const at = ISLAND.where(G.mapId, x, y); return at.map + ':' + at.x + ',' + at.y; };
-  function sticksLeft(x, y) { const f = F(), s = (f.sticks || {})[treeKey(x, y)]; return !s || Date.now() - s[1] > FIRE.regrow * HOUR || s[0] < FIRE.perTree; }
-  function sticksTook(x, y) {
-    const f = F(), k = treeKey(x, y), now = Date.now(); f.sticks = f.sticks || {};
-    Object.keys(f.sticks).forEach(q => { if (now - f.sticks[q][1] > FIRE.regrow * HOUR) delete f.sticks[q]; });   // sticks have fallen again under the old ones
-    f.sticks[k] = [(f.sticks[k] ? f.sticks[k][0] : 0) + 1, now];
-  }
+  /* STICKS ARE SHARED, AND COME BACK LIKE EVERYTHING ELSE (Tom, 2026-12-08: one regrowth system for every plant). A tree's sticks were each
+     player's own record, so one player emptying a tree left it full for the next; they are the crew's now (crew.sticks), on the one rule. */
+  const sticks = () => crew.sticks || (crew.sticks = {});
+  const stickNow = (k, now) => { const q = sticks()[k] || [0, 0]; return CAT.grow(q[0], q[1], FIRE.perTree, FIRE.gaps, now, DAY_MS); };
+  function sticksLeft(x, y) { return stickNow(treeKey(x, y), Date.now())[0] < FIRE.perTree; }
+  /* is it one of the firewood trees? On the island a camp has so many (catalog.js, RESOURCES.tree; world.js marks them); off it, every tree is. */
+  const woodTree = (x, y) => { const at = ISLAND.where(G.mapId, x, y); return at.map !== 'world' || !G.islandWood || G.islandWood(at.x, at.y); };
+  G.survivorCrew = () => crew;                                    // the crew's shared list (tests)
+  G.survivorSticks = (x, y) => (G.islandWood && !G.islandWood(x, y)) ? 0 : FIRE.perTree - stickNow('world:' + x + ',' + y, Date.now())[0];   // by island tile (tools, tests, the computer players)
+  function sticksTook(x, y) { const k = treeKey(x, y), now = Date.now(), q = stickNow(k, now); sticks()[k] = CAT.take(q[0], q[1], now); crewSave(); }
   const mins = ms => Math.max(1, Math.ceil(ms / 60000));
   const burnWord = (c, now) => { const h = (c.until - now) / HOUR; return h >= 1 ? 'About ' + Math.round(h) + (Math.round(h) === 1 ? ' hour' : ' hours') + ' of wood left.' : 'Under an hour of wood left.'; };
   const LVL_WORD = ['', 'The fire is burning low.', 'The fire burns steady.', 'The fire is roaring.'];
@@ -1430,7 +1434,7 @@
   };
 
   /* the palms' numbers, to be turned: coconuts at first, how many more grow back, and after how many minutes */
-  const PALM = (q => K === 1 ? q : Object.assign({}, q, { regrow: q.regrow * K }))(CAT.VIEWS.PALM());
+  const PALM = CAT.VIEWS.PALM();                                 // coconuts on a palm, and the wait for one to come back (game days: the one regrowth rule)
   G.SURVIVOR_PALM = PALM;
   const palms = () => crew.palms || (crew.palms = {});
   let palmDo = { k: null, what: null };
@@ -1458,18 +1462,21 @@
      leave one on it to keep it alive." "A dead palm would never give coconuts." And of its coconuts: "let's just make it so that it
      doesn't die": a palm out of coconuts lives on and keeps its fronds (it was "dead for good" after its third). Coconuts do not
      grow back past the three ("Yes. Keep it that way"). Fronds are cut with the machete (3 December).
-     A palm in the crew's list: [coconuts taken, when, fronds cut, when the next one started growing, 1 if it is dead]. */
+     A palm in the crew's list: [coconuts taken, when, fronds cut, when the next one started growing, 1 if it is dead].
+     SINCE 2026-12-08 (Tom, by voice): the palm rests instead of dying. Stripped, it stands bare and gives nothing until a frond is back
+     (the long wait from bare), then it is a palm again. Its coconut comes back too. The 1 is only for a season begun before that. */
   const FROND = CAT.VIEWS.FROND();   // fronds on a whole palm; hours for one to grow back (Tom, 2026-12-07: "For now, yes. One palm every two days"; it was one a day)
   G.SURVIVOR_FROND = FROND;
   function palmNow(k, now) {                                     // the palm as it stands now, its fronds grown back as far as they have
     const q = (palms()[k] || [0, 0]).slice(); q[2] = q[2] || 0; q[3] = q[3] || 0; q[4] = q[4] || 0;
+    { const r = CAT.grow(q[0], q[1], PALM.each, PALM.gaps, now, DAY_MS); q[0] = r[0]; q[1] = r[1]; }   // its coconuts come back too (Tom, 2026-12-08: one system for every plant)
     if (!q[4]) { const r = CAT.grow(q[2], q[3], FROND.each, FROND.gaps, now, DAY_MS); q[2] = r[0]; q[3] = r[1]; }
     return q;
   }
   const frondsLeft = q => q[4] ? 0 : FROND.each - q[2];
   /* SCREW PINE LEAVES (Tom, 2026-12-08, by voice: "we can actually ease up our economy on [fronds] a little bit. And use screw
      pines"; the mat and the woven pillow are made of them; baskets, the trail torch and the shelter's roof stay fronds). A camp
-     has 12 screw pines (world.js, SPAWN.pines). Three leaves a pine, one back every 2 days, as a palm's fronds; a pine cut bare
+     has its screw pines (catalog.js, RESOURCES.pine: 20 since 2026-12-08). Three leaves a pine, back on the palm's curve; a pine cut bare
      does not die. THE NUMBERS ARE CLAUDE'S. A pine in the crew's list: [leaves cut, when the next one started growing]. */
   const LEAF = CAT.VIEWS.LEAF();
   G.SURVIVOR_LEAF = LEAF;
@@ -1479,10 +1486,12 @@
     return q; }
   const leavesLeft = q => LEAF.each - q[0];
   G.survivorPine = (x, y) => ({ leaves: leavesLeft(pineNow(x + ',' + y, Date.now())) });   // tools and tests
-  G.survivorPalm = (x, y) => { const q = palmNow(x + ',' + y, Date.now()); return { coconuts: q[0], fronds: frondsLeft(q), dead: !!q[4] }; };   // tools and tests
-  function deadIn(id) {                                          // show the dead palms of one built room
+  G.survivorPalm = (x, y) => { const q = palmNow(x + ',' + y, Date.now()); return { coconuts: q[0], left: PALM.each - q[0], fronds: frondsLeft(q), dead: !!q[4] }; };   // tools and tests
+  function deadIn(id) {                                          // show the bare palms of one built room (and the dead ones of a season from before palms rested)
     const r = G.maps[id]; if (!r || !r.world) return; const pm = palms();
-    Object.keys(pm).forEach(k => { if (!pm[k][4]) return; const c = k.split(','), x = c[0] - r.world.x0, y = c[1] - r.world.y0, row = r.t[y]; if (row && DEAD[row[x]]) row[x] = DEAD[row[x]]; });
+    const now = Date.now(), ALIVE = { Px: 'P', Pgx: 'Pg' };
+    Object.keys(pm).forEach(k => { const q = palmNow(k, now), bare = !!q[4] || frondsLeft(q) < 1, c = k.split(','), x = c[0] - r.world.x0, y = c[1] - r.world.y0, row = r.t[y]; if (!row) return;
+      if (bare && DEAD[row[x]]) row[x] = DEAD[row[x]]; else if (!bare && ALIVE[row[x]]) row[x] = ALIVE[row[x]]; });   // bare while it has no fronds; a palm again once one is back
   }
   /* world.js calls this for each room it builds. What lies on the ground is laid in it too (2026-12-07): a thing lying where no
      room had been built yet (a flint rock far across the camp) used to stay unseen until something else redrew the island. */
@@ -1503,24 +1512,25 @@
         what = palmDo.what; if (!what) { palmDo = { k: null, what: null }; return; }
       } else palmDo = { k: null, what: null };
       if (what === 'cut') {
-        if (frondsLeft(q0) === 1 && (await G.ask(['CUT IT. THE PALM DIES', 'LEAVE IT'], { ui: 'su3' })) !== 0) return;
+        if (frondsLeft(q0) === 1 && (await G.ask(['CUT IT. IT GOES BARE', 'LEAVE IT'], { ui: 'su3' })) !== 0) return;
         return work(x, y, 1, 'CUT', async () => {
           const now = Date.now(), q = palmNow(k, now); if (frondsLeft(q) < 1) return;
           if (!await drop('frond', x, y)) return say('It will not fall. Pick up what is lying round the palm first.');
           q[2]++; if (!q[3]) q[3] = now;
-          if (q[2] >= FROND.each) { q[4] = 1; palms()[k] = q; G.toast('ITS LAST FROND. THE PALM IS DEAD'); crewSave(); G.syncIsland(); }
+          if (q[2] >= FROND.each) { palms()[k] = q; G.toast('ITS LAST FROND. THE PALM IS BARE'); crewSave(); G.syncIsland(); }   // (it rests and comes back: Tom, 2026-12-08; it used to die)
           else { palms()[k] = q; crewSave(); }
         });
       }
       return work(x, y, 3, 'SHAKE', async () => {
         const now = Date.now(), q = palmNow(k, now);
-        if (q[0] >= PALM.first + PALM.more) return say('No coconuts left on this palm.');
-        if (q[0] >= PALM.first && now - q[1] < PALM.regrow * 60000) return say('No coconuts on this palm. One more is growing. Come back later.');
+        if (frondsLeft(q) < 1) return say('A bare palm. Its fronds are growing back.');
+        if (q[0] >= PALM.each) return say('No coconuts on this palm. One is growing. Come back later.');
         if (!await drop('coconut', x, y)) return say('Nothing falls. Pick up what is lying round the palm first.');
-        q[0]++; q[1] = now; palms()[k] = q; crewSave();
+        { const r = CAT.take(q[0], q[1], now); q[0] = r[0]; q[1] = r[1]; } palms()[k] = q; crewSave();
       });
     },
-    Px: () => say('A dead palm.'),
+    /* a bare palm: stripped of its fronds, it gives nothing until one has grown back; then it is a palm again */
+    Px: async (x, y) => { const q = palmNow(palmKey(x, y), Date.now()); if (!q[4] && frondsLeft(q) > 0) { G.syncIsland(); return USE.P(x, y); } return say(q[4] ? 'A dead palm.' : 'A bare palm. Its fronds are growing back.'); },
     /* bamboo: slow by hand, quick with the machete (Tom: the slow way stays). A stand runs out and grows back (BAMBOO, below). */
     m: async (x, y) => {
       const k = palmKey(x, y); if (canesLeft(standNow(k, Date.now())) < 1) return say('Cut down. It grows back.');
@@ -1535,11 +1545,13 @@
     F: () => say('The tribe flag.'),
     /* firewood: fallen sticks and driftwood, picked up by hand by anyone (Tom). Under any big tree, and among the mangroves */
     t: (x, y) => work(x, y, 3, 'GATHER', async () => {
+      if (!woodTree(x, y)) return say('A dakua, the Fiji kauri. No dry sticks under this one.');
       if (!sticksLeft(x, y)) return say('A dakua, the Fiji kauri. No more dry sticks under it for now.');
       if (!await drop('wood', x, y)) return say('Pick up what is lying about first.');
       sticksTook(x, y);
     }),
     D: (x, y) => work(x, y, 3, 'GATHER', async () => {
+      if (!woodTree(x, y)) return say('Mangrove: dogo and tiri. No driftwood in these roots.');
       if (!sticksLeft(x, y)) return say('Mangrove: dogo and tiri. No more driftwood in its roots for now.');
       if (!await drop('wood', x, y)) return say('Pick up what is lying about first.');
       sticksTook(x, y);
@@ -2325,7 +2337,7 @@
      tribe can see at a glance which palms have fronds to give and which is on its last. */
   G.overlays.unshift(function drawStands() {                      // a cut stand shows it: fewer canes, then stumps
     if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || !G.survivorBambooArt) return; const bm = stands(), now = Date.now();
-    Object.keys(bm).forEach(k => { if (!(bm[k] && bm[k][0] > 0)) return; const left = canesLeft(standNow(k, now)), n = left >= 5 ? 3 : left >= 3 ? 2 : left >= 1 ? 1 : 0; if (n >= 3) return;
+    Object.keys(bm).forEach(k => { if (!(bm[k] && bm[k][0] > 0)) return; const left = canesLeft(standNow(k, now)), n = Math.ceil(left * 3 / BAMBOO.each); if (n >= 3) return;
       const c = k.split(',').map(Number), r = ISLAND.rooms({ map: 'world', x: c[0], y: c[1] }).find(m => m[0] === G.mapId); if (!r) return;
       const at = G.at(r[1], r[2]); if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return; if (!(G.map.t[r[2]] && G.map.t[r[2]][r[1]] === 'm')) return;
       if (G.tiles && G.tiles.g) G.ctx.drawImage(G.tiles.g, at.x, at.y);
@@ -2339,8 +2351,17 @@
     if (!mTiles || mTiles.t !== G.map.t) { const l = []; G.map.t.forEach((row, y) => { for (let x = 0; x < row.length; x++) if (row[x] === 'm') l.push([x, y]); }); mTiles = { t: G.map.t, l }; }
     const bm = stands(), now = Date.now();
     mTiles.l.forEach(([x, y]) => { const at = G.at(x, y - 1); if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return;
-      const w = ISLAND.where(G.mapId, x, y), k = w.x + ',' + w.y, left = bm[k] && bm[k][0] > 0 ? canesLeft(standNow(k, now)) : BAMBOO.each, n = left >= 5 ? 3 : left >= 3 ? 2 : left >= 1 ? 1 : 0;
+      const w = ISLAND.where(G.mapId, x, y), k = w.x + ',' + w.y, left = bm[k] && bm[k][0] > 0 ? canesLeft(standNow(k, now)) : BAMBOO.each, n = Math.ceil(left * 3 / BAMBOO.each);
       if (n) G.ctx.drawImage(G.survivorBambooTopPic(n), Math.round(at.x), Math.round(at.y)); });
+  });
+  /* STICKS SHOW AT A FIREWOOD TREE'S FOOT, while it has any */
+  let tTiles = null;
+  G.overlays.unshift(function drawSticks() {
+    if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || !G.survivorSticksArt || !G.islandWood || packView) return;
+    if (!tTiles || tTiles.t !== G.map.t || tTiles.id !== G.mapId) { const l = []; G.map.t.forEach((row, y) => { for (let x = 0; x < row.length; x++) if (row[x] === 't' || row[x] === 'D') { const w = ISLAND.where(G.mapId, x, y); if (w.map === 'world' && G.islandWood(w.x, w.y)) l.push([x, y, 'world:' + w.x + ',' + w.y]); } }); tTiles = { t: G.map.t, id: G.mapId, l }; }
+    const now = Date.now();
+    tTiles.l.forEach(([x, y, k]) => { const at = G.at(x, y); if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return; const n = FIRE.perTree - stickNow(k, now)[0]; if (n < 1) return;
+      G.survivorSticksArt({ px: (i, j, col) => G.rect(at.x + i, at.y + j, 1, 1, col), rect: (i, j, w, h, col) => G.rect(at.x + i, at.y + j, w, h, col) }, n); });
   });
   G.overlays.unshift(function drawFronds() {
     if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || !G.survivorPalmArt) return; const pm = palms(), now = Date.now();

@@ -21,8 +21,9 @@ r = ev("""() => { const out = {}; ['TAVUA NE CAMP', 'TAVUA SE CAMP', 'MONURIKI C
     for (let y = b.y - 400; y <= b.y + 400; y++) for (let x = b.x - 400; x <= b.x + 400; x++) { const t = G.islandGround(x, y); if (G.survivorCampOf(x, y) !== camp) continue; if (t === 'V' || t === 'Vg') pines.push(far(x, y)); else if (t === 'P' || t === 'Pg') palms.push(far(x, y)); else if (t === 'N' || t === 'Ns') cas++; }
     out[n] = { pines: [pines.length, Math.min(...pines), Math.max(...pines)], palms: [palms.length, Math.max(...palms)], casuarinas: cas }; }); return out; }""")
 for k, v in r.items(): print("   ", k, v)
-check("every camp: 12 screw pines, 5 to 35 from its beach", len(r) == 5 and all(v["pines"][0] == 12 and v["pines"][1] >= 5 and v["pines"][2] <= 35 for v in r.values()))
-check("every camp: still 24 palms within 25", all(v["palms"] == [24, v["palms"][1]] and v["palms"][1] <= 25 for v in r.values()))
+cnt = ev("() => { const o = {}; ['TAVUA NE CAMP', 'TAVUA SE CAMP', 'MONURIKI CAMP', 'TAVUA SOUTH CAMP', 'MONU SW CAMP'].forEach(n => { o[n] = G.islandCount(n); }); return o; }")
+check("every camp: 20 screw pines within 60 of its beach, none nearer than 5 (2026-12-08; it was 12, 5 to 35)", len(r) == 5 and all(c["pines"] == 20 for c in cnt.values()) and all(v["pines"][1] >= 5 and v["pines"][2] <= 60 for v in r.values()), cnt)
+check("every camp: 48 palms within 60 (it was 24 within 25)", all(c["palms"] == 48 for c in cnt.values()) and all(v["palms"][1] <= 60 for v in r.values()), cnt)
 check("the rest stand as casuarinas", all(v["casuarinas"] > 0 for v in r.values()))
 # A LEAF IS CUT WITH A BLADE
 pine = ev("() => { const r = G.map.world, P = G.player, x0 = r.x0 + P.tx, y0 = r.y0 + P.ty; for (let q = 1; q < 60; q++) for (let dy = -q; dy <= q; dy++) for (let dx = -q; dx <= q; dx++) { const x = x0 + dx, y = y0 + dy, t = G.islandGround(x, y); if ((t === 'V' || t === 'Vg') && [[0,1],[-1,1],[1,1],[-1,0],[1,0],[0,2]].every(d => 'sgp'.includes(G.islandGround(x + d[0], y + d[1])))) return [x, y, t]; } return null; }")
@@ -43,12 +44,12 @@ cut(); check("with the machete a leaf falls beside it; the pine has two left", l
 cut(); cut(); check("three in all; the pine is bare and still stands (it does not die)", leaves() == 3 and left() == 0 and ev("([x, y]) => G.islandGround(x, y)", pine) in ("V", "Vg"), [leaves(), left()])
 s = cut(); check("bare: nothing more to cut, and it says they grow back", leaves() == 3 and "grows back" in s, s)
 L.shot(o + "2_leaves.png")
-ev("([x, y]) => { const c = JSON.parse(localStorage.getItem('survivor-crew-v1')); const q = c.pines[x + ',' + y]; q[1] -= 49 * 3600000; localStorage.setItem('survivor-crew-v1', JSON.stringify(c)); new BroadcastChannel('survivor-island').postMessage({ t: 'crew' }); }", pine); pg.wait_for_timeout(900)
+ev("([x, y]) => { const c = JSON.parse(localStorage.getItem('survivor-crew-v1')); const q = c.pines[x + ',' + y]; q[1] -= 145 * 3600000; localStorage.setItem('survivor-crew-v1', JSON.stringify(c)); new BroadcastChannel('survivor-island').postMessage({ t: 'crew' }); }", pine); pg.wait_for_timeout(900)
 ev("() => location.reload()"); pg.wait_for_timeout(3000)
 for i in range(40):
     if ev("() => G.state.scene === 'world' && !G.busy && !G.dlg && !G.listUI && G.map && !!G.map.world"): break
     pg.keyboard.press("z"); pg.wait_for_timeout(220)
-check("two days on, one leaf has grown back", left() == 1, left())
+check("six days on (the long wait from bare), one leaf has grown back", left() == 1, left())
 check("no page errors (game)", not errs, errs)
 L.close() if hasattr(L, "close") else None
 

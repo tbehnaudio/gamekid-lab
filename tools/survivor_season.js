@@ -24,7 +24,7 @@ const PLAN = {
 };
 function season(F) {
   const rounds = F.players - 3, real = rounds * F.roundDays, perGame = real / DAYS, mergeAt = Math.round(F.players * 0.6), rows = [];
-  let coco = F.tribes * (R.palm.gives.coconut.first + R.palm.gives.coconut.more) * R.palm.camp.n, merged = false;
+  let coco = F.tribes * R.palm.gives.coconut.each * R.palm.camp.n, merged = false;
   for (let r = 1; r <= rounds; r++) {
     const left = F.players - (r - 1); if (!merged && left <= mergeAt) { merged = true; coco = coco / F.tribes; }   // the other camps are out of play: only one camp's share is left
     const camps = merged ? 1 : F.tribes, day = Math.max(1, Math.round((r - 1) / rounds * DAYS) + 1), need = left * MEALS;
@@ -48,7 +48,7 @@ function building() {                                                           
    at what one gives today. Food is counted two ways: all of it from the land, and half of it fished. */
 function stocked(F) {
   const S = season(F), pre = S.rows.filter(q => !q.merged), post = S.rows.filter(q => q.merged), pd = rows => rows.reduce((a, q) => a + q.left * F.roundDays, 0);
-  const perPalm = R.palm.gives.coconut.first + R.palm.gives.coconut.more, sticksADay = 24 / C.TUNE.fire.stick, perTree = R.tree.gives.wood.each;
+  const perPalm = R.palm.gives.coconut.each, sticksADay = 24 / C.TUNE.fire.stick, perTree = R.tree.gives.wood.each;
   const need = {}; PLAN.tiers.forEach(t => t.things.forEach(q => Object.keys(q[1]).forEach(k => { need[k] = (need[k] || 0) + q[1][k]; })));
   const camp = (meals, days, builds) => { const coconuts = Math.ceil(meals), fronds = builds ? need.f : 0;
     return { meals: Math.round(meals), palms: Math.max(Math.ceil(coconuts / perPalm), Math.ceil(fronds / R.palm.gives.frond.each)), palmsHalfFished: Math.max(Math.ceil(coconuts / 2 / perPalm), Math.ceil(fronds / R.palm.gives.frond.each)),
@@ -105,7 +105,8 @@ const MODEL = {
   stones: 24, slack: 0.9,                                                              // a camp's loose rocks; things are priced to this share of what perfect play gathers
   /* food, a game day (everything counts game days: Tom, 14:55, the slinky). Half the palms bear coconuts; one holds 2; waits from bare 36 and 18:
      2 at the start and 1 more by the season's end, the 3 a palm of today. A trap holds 2 fish; waits half and a quarter of a day. */
-  food: { grubs: 6, bearing: 24, holds: 2, coconutGaps: [36, 18], trapGaps: [0.5, 0.25], traps: 2 },
+  food: { grubs: 6, bearing: 48, holds: 1, coconutGaps: [20],   /* as built in step 4: every palm bears one, back after 20 (it was half the palms bearing 2, waits 36 and 18: that needed palms of two kinds) */
+          trapGaps: [0.5, 0.25], traps: 2 },
   /* the ladder. each: a tier opens on a game day; per: 'head' costs that much for each player in the camp */
   tiers: [
     { n: 1, name: 'Make camp', opens: 1, things: [['Trail torch', { b: 1, f: 1 }], ['Firewood rack', { b: 4 }], ['Sleeping mat', { l: 3 }, 'head'], ['Chair', { b: 8 }, 'head']] },
@@ -129,7 +130,7 @@ function model(F) {
   let day = 1; const have = {}; keys.forEach(k => { have[k] = stock(k); }); const done = pre.map(t => { while (day < t.opens) { day++; keys.forEach(k => { have[k] += rate(k); }); } while (keys.some(k => have[k] < (t.need[k] || 0)) && day < 60) { day++; keys.forEach(k => { have[k] += rate(k); }); } keys.forEach(k => { have[k] -= (t.need[k] || 0); }); return { tier: t.n, opens: t.opens, done: day }; });
   /* food, game day by game day, a camp managed perfectly: grubs first, then coconuts (stock, and what has grown back), then the traps after the
      merge; what is still missing has to be speared, or they go hungry. Everyone eats twice a game day. */
-  const perCamp = M.food.bearing * M.food.holds, grow = M.food.bearing / M.food.coconutGaps[1], trap = M.food.traps / M.food.trapGaps[1]; let stockC = perCamp;
+  const perCamp = M.food.bearing * M.food.holds, grow = M.food.bearing / M.food.coconutGaps[M.food.coconutGaps.length - 1], trap = M.food.traps / M.food.trapGaps[1]; let stockC = perCamp;
   const food = []; for (let d = 1; d <= DAYS; d++) { const q = S.rows.filter(r => r.day <= d).pop() || S.rows[0], inCamp = q.merged ? q.left : q.left / q.camps, need = inCamp * MEALS;
     const grubs = Math.min(need, M.food.grubs); stockC = Math.min(perCamp, stockC + grow); const coco = Math.min(stockC, need - grubs); stockC -= coco; const traps = q.merged ? Math.min(trap, need - grubs - coco) : 0;
     food.push({ day: d, merged: q.merged, left: q.left, inCamp: r1(inCamp), need: r1(need), grubs: r1(grubs), coconuts: r1(coco), traps: r1(traps), spear: r1(need - grubs - coco - traps), cover: Math.round(100 * (grubs + coco + traps) / need), coconutsLeft: Math.round(stockC) }); }

@@ -101,7 +101,7 @@
      needs: what it costs. pts: the points a tribe has for having one (one of each kind counts). holds, spots: what it carries.
      lays: the thing it becomes when built (a trail torch is carried and planted). A craft is made at once, into the pack.
      host: its name in the host's lists (one without is not placed by the host). */
-  const BUILDS = {ttorch: {name: 'TRAIL TORCH', needs: {bamboo: 1, frond: 1}, lays: 'ttorch', pts: 1}, woodrack: {name: 'FIREWOOD RACK', host: 'Firewood rack', needs: {bamboo: 2}, holds: 16, pts: 1}, table: {name: 'TABLE', host: 'Table', needs: {bamboo: 24}, spots: 12, pts: 2}, torchstand: {name: 'TORCH STAND', host: 'Torch stand', needs: {bamboo: 12}, holds: 6, pts: 2}, chair: {name: 'CHAIR', host: 'Chair', needs: {bamboo: 6}, pts: 1}};
+  const BUILDS = {ttorch: {name: 'TRAIL TORCH', needs: {bamboo: 1, frond: 1}, lays: 'ttorch', pts: 1}, woodrack: {name: 'FIREWOOD RACK', host: 'Firewood rack', needs: {bamboo: 4}, holds: 16, pts: 1}, table: {name: 'TABLE', host: 'Table', needs: {bamboo: 36}, spots: 12, pts: 2}, torchstand: {name: 'TORCH STAND', host: 'Torch stand', needs: {bamboo: 18}, holds: 6, pts: 2}, chair: {name: 'CHAIR', host: 'Chair', needs: {bamboo: 8}, pts: 1}};
   const CRAFTS = {mat: {name: 'SLEEPING MAT', needs: {leaf: 3}}};
 
   /* ---------------------------------------------------------------- FIXTURES --------------------------------------------------------------
@@ -117,19 +117,21 @@
      camp: how many a camp has and the band they stand in, tiles from its beach (the same at every camp: camps start equal).
      atLeast: the camp has this many or more (the rest have exactly n).
      gives: what comes off one, how many it holds, and how it comes back (gaps: the wait in days for each one, by how many are on the plant, from bare; one number: the same wait for all;
-     allBackHours: all of them are back after so many). */
+     aDay: so many a day). */
   const RESOURCES = {
-    palm:   { name: 'Coconut palm', tile: ['P', 'Pg'], camp: { n: 24, band: [0, 25] },
-              gives: { coconut: { first: 2, more: 1, moreAfterMin: 60 },                // 2 at once, 1 more an hour later, then none for the season
-                       frond:   { each: 3, gaps: [2, 2, 2], lastKills: true } } },       // cut with a blade; cutting the last kills the palm
-    pine:   { name: 'Screw pine', tile: ['V', 'Vg'], camp: { n: 12, band: [5, 35] },
-              gives: { leaf: { each: 3, gaps: [2, 2, 2] } } },                           // cut with a blade; a bare pine lives
-    bamboo: { name: 'Bamboo stand', tile: ['m'], camp: { n: 5, band: [20, 50], apart: 8 },
-              gives: { bamboo: { each: 6, gaps: [1 / 12] } } },
+    /* THE NUMBERS FLIPPED TOGETHER (2026-12-08, step 4 of the build; all Claude's (C), from the season model in tools/survivor_season.js):
+       more plants for the fuller look, each slow to come back, slowest from bare. Waits are game days. */
+    palm:   { name: 'Coconut palm', tile: ['P', 'Pg'], camp: { n: 48, band: [0, 60] },
+              gives: { coconut: { each: 1, gaps: [20] },                                 // one a palm; back 20 game days after it is shaken down (it never came back before)
+                       frond:   { each: 3, gaps: [6, 4, 2] } } },                        // cut with a blade; a bare palm rests and gives nothing until one is back
+    pine:   { name: 'Screw pine', tile: ['V', 'Vg'], camp: { n: 20, band: [5, 60] },
+              gives: { leaf: { each: 3, gaps: [6, 4, 2] } } },                           // cut with a blade; a bare pine lives
+    bamboo: { name: 'Bamboo stand', tile: ['m'], camp: { n: 20, band: [12, 60], apart: 5 },
+              gives: { bamboo: { each: 3, gaps: [3, 2, 1] } } },
     rock:   { name: 'Live rock', tile: ['r', 'rk'], camp: { n: 24, band: [10, 40] },
               gives: { grub: { aDay: 6 } } },                                            // of a camp's live rocks, this many hide a grub each day
-    tree:   { name: 'Firewood tree', tile: ['t'], camp: { n: 40, band: [0, 36], atLeast: true },
-              gives: { wood: { each: 2, allBackHours: 8 } } }                             // sticks picked up under it; they have fallen again 8 hours after the first
+    tree:   { name: 'Firewood tree', tile: ['t', 'D'], camp: { n: 96, band: [0, 60], rings: [[20, 24], [40, 36], [60, 36]] },   // 96 of a camp's trees drop sticks (they show at its foot), so many in each ring out from the beach; its other trees give none
+              gives: { wood: { each: 2, gaps: [4, 2] } } }                               // sticks picked up under it, shared by everyone
   };
   const SPAWN_MAX = 60;                                             // nothing a camp's ground gives stands farther from its beach than this
   const SPAWN_CLEAR = 9;                                            // nothing is planted nearer a camp's beach than this
@@ -221,15 +223,15 @@
     NOT_HELD: () => having('secret'),
     HANDS_ONLY: () => having('handsOnly').sort((a, b) => THINGS[a].handsOnly - THINGS[b].handsOnly),
     OWNED: () => mapOf(having('owned'), id => THINGS[id].owned),
-    FIRE: () => { const f = TUNE.fire, w = RESOURCES.tree.gives.wood; return { hours: f.hours, stick: f.stick, pot: f.pot, carry: f.carry, perTree: w.each, regrow: w.allBackHours, near: f.near, pts: f.pts, cook: f.cook }; },
+    FIRE: () => { const f = TUNE.fire, w = RESOURCES.tree.gives.wood; return { hours: f.hours, stick: f.stick, pot: f.pot, carry: f.carry, perTree: w.each, regrow: w.gaps[w.gaps.length - 1] * 24, gaps: w.gaps, near: f.near, pts: f.pts, cook: f.cook }; },
     KIND: () => mapOf(Object.keys(FIXTURES).filter(k => FIXTURES[k].hides), k => FIXTURES[k].hides),
     KINDS: () => Object.keys(FIXTURES).filter(k => FIXTURES[k].hides).map(k => [k, FIXTURES[k].host]),
     CAMP: () => Object.keys(FIXTURES).filter(k => FIXTURES[k].camp).map(k => [k, FIXTURES[k].host]),
     BOXK: () => Object.keys(BOXES).map(k => [k, BOXES[k].host]),
     BUILT: () => Object.keys(BUILDS).filter(k => BUILDS[k].host).map(k => [k, BUILDS[k].host]).concat(Object.keys(FIXTURES).filter(k => FIXTURES[k].built).map(k => [k, FIXTURES[k].host])),
     WELLS: () => Object.keys(FIXTURES).filter(k => FIXTURES[k].well).map(k => [k, FIXTURES[k].host]),
-    WORLD: () => { const c = RESOURCES.tree.camp; return { reach: c.band[1], trees: c.n, clear: SPAWN_CLEAR }; },
-    PALM: () => { const c = RESOURCES.palm.gives.coconut; return { first: c.first, more: c.more, regrow: c.moreAfterMin }; },
+    WORLD: () => { const c = RESOURCES.tree.camp; return { reach: c.band[1], trees: c.n, rings: c.rings, clear: SPAWN_CLEAR }; },
+    PALM: () => { const c = RESOURCES.palm.gives.coconut; return { each: c.each, gaps: c.gaps }; },
     FROND: () => { const f = RESOURCES.palm.gives.frond; return { each: f.each, regrow: f.gaps[f.gaps.length - 1] * 24, gaps: f.gaps }; },   // (regrow: hours for one to come back to a nearly full plant; gaps: the whole curve, in days)
     LEAF: () => { const f = RESOURCES.pine.gives.leaf; return { each: f.each, regrow: f.gaps[f.gaps.length - 1] * 24, gaps: f.gaps }; },
     BAMBOO: () => { const f = RESOURCES.bamboo.gives.bamboo; return { each: f.each, regrow: f.gaps[f.gaps.length - 1] * 24, gaps: f.gaps }; },

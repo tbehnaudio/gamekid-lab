@@ -63,6 +63,9 @@
   G.survivorBambooTop = bambooTop;
   { const pics = []; G.survivorBambooTopPic = n => pics[n] || (pics[n] = (() => { const s = G.makeCanvas(16, 16); bambooTop(s.p, n); return s.c; })()); }   // the top as a picture: 3 whole, 2 and 1 cut down, 0 none
   G.survivorBambooArt = bambooArt;
+  /* DRY STICKS AT A FIREWOOD TREE'S FOOT (2026-12-08): data.js draws them over the tile while the tree has any, so a tribe can see which
+     trees to gather from and which are picked clean. Two sticks, then one. */
+  G.survivorSticksArt = (p, n) => { if (n >= 1) { p.rect(2, 14, 5, 1, WN); p.px(6, 13, WN); p.px(2, 15, IN); } if (n >= 2) { p.rect(9, 15, 5, 1, WN); p.px(10, 14, WN); p.px(13, 14, IN); } };
   /* THE PALM SHOWS ITS FRONDS (Tom, 2026-12-03: "each one would be three. And every time you cut one, two go away"; 2026-12-06: one
      frond a cluster, three a palm). The crown is three pairs: the low pair, the high pair, the wide pair. n is how many fronds are
      left to cut: 3 is the whole crown, 2 has lost the low pair, 1 has only the wide pair. (With none it is a dead palm.) */

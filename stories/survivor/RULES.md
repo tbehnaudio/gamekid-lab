@@ -154,18 +154,24 @@ See it all on `survivor_balance.html`.
 - A fills the canteen. One fill is one drink.
 - Thirst: full lasts 6 hours. Pays 0.3 / 0.2 / 0.1 an hour by level. Empty never punishes. (C)
 
-## Palms, fronds, bamboo
-- Fronds: 3 a palm, cut with a blade. One grows back every 2 days. Cutting the last kills the palm; it asks first.
-- A dead palm gives nothing.
-- Screw pine leaves: 3 a pine, cut with a blade, one back every 2 days. A bare pine does not die. (C)
+## Palms, fronds, bamboo, firewood
+- The counts, bands and waits are in `catalog.js`, RESOURCES. These are the numbers of 2026-12-08, all (C). Waits are game days.
+- Every camp has the same within 60 tiles of its beach, wild land included: 48 palms, 20 screw pines, 20 bamboo stands, 96 firewood trees.
+- One regrowth rule for every plant. Slowest from bare. Leave some on and it comes back sooner.
+- Fronds: 3 a palm, cut with a blade. Waits from bare: 6, 4, 2 days.
+- A palm does not die. Stripped, it stands bare and gives nothing until a frond is back. Cutting the last asks first.
+- Coconuts: 1 a palm. Back 20 days after it is shaken down. A bare palm gives none.
+- Screw pine leaves: 3 a pine, cut with a blade. Waits 6, 4, 2 days. (C)
 - Leaves make the mat and the woven pillow. Fronds make baskets, the trail torch and the shelter roof.
 - The screw pine's drawing stays as it is (Tom, 2026-12-08).
-- Bamboo: 5 stands a camp, 6 canes each, one back every 2 hours. The tribe shares them. Drawn two tiles tall, with clear joints.
+- Bamboo: 3 canes a stand. Waits 3, 2, 1 days. The tribe shares them. Drawn two tiles tall, with clear joints.
+- Firewood: 2 sticks a tree. Waits 4, 2 days. Everyone shares a tree's sticks. Sticks show at its foot.
+- Only a camp's 96 firewood trees drop sticks: 24 within 20 tiles, 36 out to 40, 36 out to 60. Its other trees give none. Trees far from every camp give as before.
 
 ## Building
 - Backpack, BUILD. Marker: D-pad moves it, green ok, red no, reach 3 tiles. A sets, B lets go.
 - A site shows a bar per resource. Anyone adds. Full means built.
-- Costs: trail torch 1 bamboo + 1 frond. Rack 2. Chair 6. Bench 12. Torch stand 12. Table 24. Raft 36. Shelter 72 + 24 fronds.
+- Costs today (C, 2026-12-08): trail torch 1 bamboo + 1 frond. Rack 4. Chair 8. Torch stand 18. Table 36. Not built yet, prices in `tools/survivor_season.js`: bench, drying rack, shelter, raft.
 - Points: trail torch 1, rack 1, chair 1. Bench 2, torch stand 2, table 2. Raft 3, shelter 3.
 - One of each kind counts, standing in your own camp. Flat, not a rate. They are the camp's floor.
 - Nothing built is ever taken apart. Materials never come back. Only a storm breaks things.

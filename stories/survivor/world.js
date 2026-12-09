@@ -194,51 +194,62 @@
      band: how near and how far from the camp's beach it may stand (in tiles, the larger of across and down, as every reach here).
      The same bands for every camp, so luck cannot put a tribe's bamboo on its doorstep and another's out of reach; the rule only
      works inside a camp's own ground (its bounds, and any piece of it, like the North-East Pier); the land outside is left as it is.
-       palms    24 coconut palms within 25. Others on the camp's ground are casuarinas (they give nothing).
-       pines    12 screw pines from 5 to 35 (they give weaving leaves: data.js, LEAF). Others are casuarinas too.
+       (THE COUNTS AND BANDS ARE IN catalog.js, RESOURCES; these are the ones of 2026-12-08, when the numbers flipped together.)
+       palms    48 coconut palms within 60. Others on the camp's ground are casuarinas (they give nothing).
+       pines    20 screw pines from 5 to 60 (they give weaving leaves: data.js, LEAF). Others are casuarinas too.
        rocks    24 live rocks (the grub rocks) from 10 to 40 (data.js, campLive). Other rocks are only rocks.
-       bamboo   5 stands from 20 to 50, picked at random (the same on every device), spread apart. Others are trees.
+       bamboo   20 stands from 12 to 60, picked at random (the same on every device), spread apart. Others are trees.
+       firewood 96 trees that drop sticks: 24 within 20, 36 from 20 to 40, 36 from 40 to 60. The camp's other trees give none.
        flint    50 to 60 (data.js, FLINT_BAND): always the longest trip in camp.
-     60 is the most for anything (SPAWN.max). Firewood trees only need enough: at least 40 within 36, as before.
+     60 is the most for anything (SPAWN.max).
+     SINCE 2026-12-08 THE RULE ALSO WORKS ON THE WILD LAND within 60 of a camp's beach (Tom: "Yes, it needs to be evened out"), not only
+     inside the camp's bounds: see evenWork.
      THE BANDS ARE CLAUDE'S; THE MAX AND THE FLINT'S PLACE ARE TOM'S. */
   /* SCREW PINES GIVE WEAVING LEAVES (Tom, 2026-12-08: "we can actually ease up our economy on [fronds] a little bit. And use screw
      pines"; "the camps need to start equal"). So they are counted like the palms: 12 a camp, 5 to 35 from its beach (Claude's
      numbers: 12 pines of 3 leaves is 36 leaves, and six mats and six woven pillows are 30). The rest of a camp's screw pines, and
      the palms past its 24, stand as casuarinas (nokonoko, the tree of these beaches), which give nothing and look like neither. */
   const SPAWN = window.SURVIVOR_CATALOG.VIEWS.SPAWN();            // the counts and bands themselves are in catalog.js (RESOURCES: camp)
-  G.SURVIVOR_SPAWN = SPAWN; G.SURVIVOR_WORLD_T = { reach: EVEN.reach, trees: EVEN.trees, clear: EVEN.clear, well: WELL };   // (tests: the catalogue's check compares them)
+  G.SURVIVOR_SPAWN = SPAWN; G.SURVIVOR_WORLD_T = { reach: EVEN.reach, trees: EVEN.trees, rings: EVEN.rings, clear: EVEN.clear, well: WELL };   // (tests: the catalogue's check compares them)
   const campZones = name => ((SET && SET.bounds) || []).filter(q => (q.kind === 'camp' && q.name === name) || q.of === name);
   /* walking a whole camp takes a moment (more than half a second on a laptop), so what it works out is kept on the device and
      used again next time, as long as the rules and the set are the same (evenKey) */
   const evenKey = () => { let h = 0; const t = JSON.stringify([EVEN, SPAWN, WELL, STAGES, SET && SET.boat, SET && SET.across, SET && SET.down, SET && SET.bounds && SET.bounds.map(b => [b.name, b.of || '', b.line.length, b.line[0]])]) + evenWork + wellTrail + ground0 + ground + hash + beachNear + onStage;   // the rules, the set, and the code that works it out
     for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return 'v1:' + h; };
   function evenCamps() {
-    try { const got = JSON.parse(localStorage.getItem('survivor-even') || 'null'); if (got && got.key === evenKey()) { EXTRA = new Map(got.extra); Object.assign(WELLS, got.wells); Object.assign(STANDS, got.stands); return; } } catch (e) { /* worked out afresh */ }
+    try { const got = JSON.parse(localStorage.getItem('survivor-even') || 'null'); if (got && got.key === evenKey()) { EXTRA = new Map(got.extra); Object.assign(WELLS, got.wells); Object.assign(STANDS, got.stands); WOOD = new Set(got.wood); CAMPS = got.camps; return; } } catch (e) { /* worked out afresh */ }
     evenWork();
-    try { localStorage.setItem('survivor-even', JSON.stringify({ key: evenKey(), extra: Array.from(EXTRA.entries()), wells: WELLS, stands: STANDS })); } catch (e) { /* no room: worked out again next time */ }
+    try { localStorage.setItem('survivor-even', JSON.stringify({ key: evenKey(), extra: Array.from(EXTRA.entries()), wells: WELLS, stands: STANDS, wood: Array.from(WOOD), camps: CAMPS })); } catch (e) { /* no room: worked out again next time */ }
   }
   function evenWork() {
-    EXTRA = new Map(); if (!SET || !SET.boat) return; evening = true;
-    try { SET.boat.filter(b => /CAMP/.test(b.name)).forEach(b => { const c = beachNear(b); if (!c) return; wellTrail(b, c);
-      const camp = ((SET && SET.bounds) || []).find(q => q.kind === 'camp' && inside(q.line, c.x + 0.5, c.y + 0.5)), zones = camp ? campZones(camp.name) : [];
-      /* inside the camp's ground, row by row (where each row crosses the outlines), so the whole camp is quick to walk through */
-      let rowY = null, spans = []; const inCamp = (x, y) => { if (y !== rowY) { rowY = y; spans = []; const Y = y + 0.5;
+    EXTRA = new Map(); WOOD = new Set(); CAMPS = []; if (!SET || !SET.boat) return; evening = true;
+    /* a row-by-row test of "inside these outlines" (where each row crosses them), so a whole camp is quick to walk through */
+    const spanIn = zones => { let rowY = null, spans = []; return (x, y) => { if (y !== rowY) { rowY = y; spans = []; const Y = y + 0.5;
           zones.forEach(z => { const L = z.line, xs = []; for (let i = 0, j = L.length - 1; i < L.length; j = i++) { const a = L[i], q = L[j]; if ((a[1] > Y) !== (q[1] > Y)) xs.push((q[0] - a[0]) * (Y - a[1]) / (q[1] - a[1]) + a[0]); }
             xs.sort((u, v) => u - v); for (let i = 0; i + 1 < xs.length; i += 2) spans.push([xs[i], xs[i + 1]]); }); }
-        const X = x + 0.5; return spans.some(sp => X > sp[0] && X < sp[1]); };
+        const X = x + 0.5; return spans.some(sp => X > sp[0] && X < sp[1]); }; };
+    const all = SET.boat.filter(b => /CAMP/.test(b.name)).map(b => ({ b, c: beachNear(b) })).filter(q => q.c);
+    all.forEach(q => { const camp = ((SET && SET.bounds) || []).find(z => z.kind === 'camp' && inside(z.line, q.c.x + 0.5, q.c.y + 0.5)); q.camp = camp; q.zones = camp ? campZones(camp.name) : []; CAMPS.push([q.c.x, q.c.y]); });
+    try { all.forEach(({ b, c, camp, zones }) => { wellTrail(b, c);
+      /* THE CAMP'S GROUND, AND THE LAND ROUND IT (Tom, 2026-12-08: "Yes, it needs to be evened out"; one camp had 31 bamboo stands within
+         60 tiles of its beach, in the wild land outside its bounds, where the rule did not reach). So the rule now works on the camp's own
+         ground and on everything within SPAWN.max of its beach that is not another camp's ground and not nearer another camp's beach. */
+      const inCamp = spanIn(zones), inOther = spanIn(all.filter(o => o.c !== c).reduce((l, o) => l.concat(o.zones), []));
+      const others = all.filter(o => o.c !== c).map(o => o.c);
       const far = (x, y) => Math.max(Math.abs(x - c.x), Math.abs(y - c.y)), inBand = (q, x, y) => { const d = far(x, y); return d >= q.band[0] && d <= q.band[1]; };
-      const R = EVEN.reach, n = { trees: 0 }, palms = [], canes = [], rocks = [], sand = [], grass = [], pines = [];
+      const palms = [], canes = [], rocks = [], sand = [], grass = [], pines = [], trees = [];
       /* the whole of the camp's ground, out to its farthest edge: a palm or a stand anywhere on it is counted */
       let x0 = c.x - SPAWN.max, x1 = c.x + SPAWN.max, y0 = c.y - SPAWN.max, y1 = c.y + SPAWN.max;
       zones.forEach(z => z.line.forEach(q => { x0 = Math.min(x0, Math.floor(q[0])); x1 = Math.max(x1, Math.ceil(q[0])); y0 = Math.min(y0, Math.floor(q[1])); y1 = Math.max(y1, Math.ceil(q[1])); }));
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const k = x + y * 65536; if (EXTRA.has(k)) continue;   // (the well trail is already laid: nothing is counted or planted on it)
-        const d = far(x, y), near = d <= SPAWN.max, mine = inCamp(x, y); if (!near && !mine) continue; const t = ground(x, y);
-        if (t === 'P' || t === 'Pg') { if (mine) palms.push([hash(x, y, 79), x, y, t]); }
-        else if (t === 'm') { if (mine) canes.push([hash(x, y, 73), x, y]); }
-        else if (t === 'V' || t === 'Vg') { if (mine) pines.push([hash(x, y, 83), x, y, t]); }
-        else if (t === 'r' || t === 'rk') { if (mine && inBand(SPAWN.rocks, x, y)) rocks.push([x, y]); }
-        else if (t === 't' || t === 'D') { if (d <= R) n.trees++; }
-        else if ((t === 's' || t === 'g') && mine && near && d >= EVEN.clear && !MARK.has(k) && !onStage(x, y)) (t === 's' ? sand : grass).push([hash(x, y, 71), x, y]); }
+        const d = far(x, y), near = d <= SPAWN.max, own = inCamp(x, y); if (!near && !own) continue;
+        const mine = own || (!inOther(x, y) && !others.some(o => Math.max(Math.abs(x - o.x), Math.abs(y - o.y)) < d)); if (!mine) continue; const t = ground(x, y);
+        if (t === 'P' || t === 'Pg') palms.push([hash(x, y, 79), x, y, t]);
+        else if (t === 'm') canes.push([hash(x, y, 73), x, y]);
+        else if (t === 'V' || t === 'Vg') pines.push([hash(x, y, 83), x, y, t]);
+        else if (t === 'r' || t === 'rk') { if (inBand(SPAWN.rocks, x, y)) rocks.push([x, y]); }
+        else if (t === 't' || t === 'D') { if (near) trees.push([hash(x, y, 89), x, y]); }
+        else if ((t === 's' || t === 'g') && near && d >= EVEN.clear && !MARK.has(k) && !onStage(x, y)) (t === 's' ? sand : grass).push([hash(x, y, 71), x, y]); }
       sand.sort((p, q) => p[0] - q[0]); grass.sort((p, q) => p[0] - q[0]);
       const lone = (x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (EXTRA.has((x + dx) + (y + dy) * 65536)) return false; return true; };
       const put = (list, tile, want, ok) => { let got = 0; for (let i = 0; i < list.length && got < want; i++) { const q = list[i]; if (!q || !lone(q[1], q[2]) || (ok && !ok(q[1], q[2]))) continue; EXTRA.set(q[1] + q[2] * 65536, tile); list[i] = null; got++; } return got; };
@@ -252,7 +263,13 @@
       if (need > 0) { need -= put(sand, 'P', need, pOk); if (need > 0) put(grass, 'Pg', need, pOk); }
       { let nv = SPAWN.pines.n - keepV; const vOk = (x, y) => inBand(SPAWN.pines, x, y); if (nv > 0) { nv -= put(sand, 'V', nv, vOk); if (nv > 0) put(grass, 'Vg', nv, vOk); } }
       if (SPAWN.rocks.n > rocks.length) put(sand, 'r', SPAWN.rocks.n - rocks.length, (x, y) => inBand(SPAWN.rocks, x, y));   // enough rocks in the band for the live ones
-      if (EVEN.trees > n.trees) put(grass, 't', EVEN.trees - n.trees, (x, y) => far(x, y) <= R);
+      /* firewood: so many of the trees in each ring round the beach drop sticks (EVEN.rings: out to this far, this many; the same trees every
+         time), so every camp walks as far for its wood as every other. The camp's other trees give none. A ring short of trees has more planted;
+         what it still lacks, the next ring makes up. */
+      { let lo = -1, owe = 0; EVEN.rings.forEach(([hi, n]) => { const inRing = (x, y) => { const d = far(x, y); return d > lo && d <= hi; }, want = n + owe;
+          const got = trees.filter(q => inRing(q[1], q[2])).sort((p, q) => p[0] - q[0]).slice(0, want); got.forEach(q => WOOD.add(q[1] + q[2] * 65536)); let have = got.length;
+          if (have < want) { const before = new Set(EXTRA.keys()); put(grass, 't', want - have, inRing); EXTRA.forEach((v, k) => { if (v === 't' && !before.has(k)) { WOOD.add(k); have++; } }); }
+          owe = want - have; lo = hi; }); }
       /* bamboo: every stand on the camp's ground goes (it stands as a tree, so the wood still looks like a wood), and five are
          planted at random in the band, at least SPAWN.bamboo.apart from each other */
       canes.forEach(q => EXTRA.set(q[1] + q[2] * 65536, 't'));
@@ -264,8 +281,16 @@
       STANDS[camp ? camp.name : b.name] = at; }); } finally { evening = false; }
     function lone2(x, y, self) { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const k = (x + dx) + (y + dy) * 65536; if (k !== self && EXTRA.has(k) && EXTRA.get(k) !== 't') return false; } return true; }
   }
-  const STANDS = {};
-  G.islandStands = name => { if (!EXTRA && !evening) evenCamps(); return STANDS[name] || []; };   // a camp's five bamboo stands (tests)
+  const STANDS = {}; let WOOD = new Set(), CAMPS = [];
+  /* does this tree drop sticks? One of a camp's firewood trees does. So does any tree far from every camp (more than SPAWN.max from
+     every camp's beach and on no camp's ground): the wild land is left as it was. */
+  G.islandWood = (x, y) => { if (!EXTRA && !evening) evenCamps(); if (WOOD.has(x + y * 65536)) return true;
+    if (CAMPS.some(c => Math.max(Math.abs(x - c[0]), Math.abs(y - c[1])) <= SPAWN.max)) return false;
+    return !((SET && SET.bounds) || []).some(q => (q.kind === 'camp' || q.of) && inside(q.line, x + 0.5, y + 0.5)); };
+  G.islandCount = name => { if (!EXTRA && !evening) evenCamps(); const b = SET && SET.boat.find(q => q.name === name), c = b && beachNear(b), n = { palms: 0, pines: 0, bamboo: 0, wood: 0 }; if (!c) return n;   // what stands within SPAWN.max of a camp's beach (tests)
+    for (let y = c.y - SPAWN.max; y <= c.y + SPAWN.max; y++) for (let x = c.x - SPAWN.max; x <= c.x + SPAWN.max; x++) { const t = ground(x, y); if (t === 'P' || t === 'Pg') n.palms++; else if (t === 'V' || t === 'Vg') n.pines++; else if (t === 'm') n.bamboo++; else if ((t === 't' || t === 'D') && WOOD.has(x + y * 65536)) n.wood++; }
+    return n; };
+  G.islandStands = name => { if (!EXTRA && !evening) evenCamps(); return STANDS[name] || []; };   // a camp's bamboo stands (tests)
   function ground(gx, gy) {
     if (PIER.size && PIER.has(gx + gy * 65536)) return 'p';      // a pier stands over the water
     if (!EXTRA && !evening) evenCamps();

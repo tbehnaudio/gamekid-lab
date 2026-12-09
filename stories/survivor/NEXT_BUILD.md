@@ -11,7 +11,7 @@ Two rules decide it: what the rest stands on goes first, and supply and costs ch
 1. **One fire pays.** DONE (PR 450).
 2. **The regrowth rule, wired in with today's waits.** One sum in place of six copies; the game plays the same. (branch `tom/regrowth`)
 3. **The game-day clock (the slinky).** DONE in its first form (one length for the whole season; see DESIGN.md for what is not in it yet). Was: Every rate goes through one length-of-a-day; it starts at one real day, so nothing changes until a host sets it. The schedule shows real dates beside day numbers.
-4. **The numbers flip, as one change:** the plant counts (evened out within 60 tiles), the curves (coconuts and firewood come back, the palm rests, trees are shared), and the prices of what can already be built.
+4. **The numbers flip, as one change.** DONE (branch `tom/numbers`; see DESIGN.md, BUILT 2026-12-08, step 4). Was: the plant counts (evened out within 60 tiles), the curves (coconuts and firewood come back, the palm rests, trees are shared), and the prices of what can already be built.
 5. **What a tribe builds before the merge,** one thing at a time: the player-built fire pit, twine, the bench, the drying rack, the shelter in three steps with rain on its roof.
 6. **The merge:** tribes of up to 12, "Tribes merge with" in Settings, the Merge event (where they go, what they bring), one camp in play.
 7. **What matters after the merge:** the fish trap, the stone ring and the big fire, the raft, the hammock.
