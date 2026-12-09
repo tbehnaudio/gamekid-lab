@@ -4114,3 +4114,24 @@ What was said on the call reached this chat afterwards; it fills in the flag und
 
 - Tom, of the plan put to him at 09:44 to 09:50 (fish anywhere, slowly; shoals with ripples that bite fast, run dry and come back, maybe somewhere else; gear sets how fast; the net only on a shoal; the pole and the spear can use a shoal too): "Ok that is a good system. It gives us good levers to tune for the economy sweep".
 - So the 2 casts a day goes when this is built. To build next, after the bench. Numbers will be Claude's (C), set as dials for the sweep.
+
+### 2026-12-09 10:31, typed: numbers, rules and pictures kept apart. A RULE FOR HOW WE BUILD
+
+- Tom: "The shoal locations and timing needs to all be robust and data driven so we can make fast changes. All the art needs to be kept separate so that we can change art for different things as needed. The only word I can think of is modular ... the animations for casting the net and casting the line and spearing the fish also need to be built in a way that they could be substituted, and that the art and animations and visuals are separated from the data and the way that we control everything. This should be true just in general for how we build the game, I would think".
+- The usual names for it: **data-driven** (numbers live in one table, not in the code) and **keeping the rules apart from how it looks** (often called separating logic from presentation). Three drawers:
+  - **Numbers:** `catalog.js`. Every dial, price and rate. Change a number there and nothing else.
+  - **Rules:** `data.js` (the game) and `crew.js` (the host's page). What happens, and the state of it.
+  - **Pictures and animation:** `story_art.js`. What it looks like. A picture can be swapped without touching a rule.
+- Where the game already does this: the catalogue; item and tile pictures. Where it did not: the fishing view was drawn inside the rules file. Moved today (below). Other drawing still inside `data.js` (the chair's posts, the build site's bars, the film of the opening in `crew.js`) is to be moved as each is next touched.
+
+- **BUILT 2026-12-09: fishing in two layers, open water and shoals.** Numbers are Claude's (C), all dials in `catalog.js`, TUNE.shoal.
+  - **Open water:** anywhere on the shore. Never runs out. The wait for a fish is 3 times the method's own.
+  - **Shoals:** 3 by each camp at a time, within 40 tiles of its beach, in the sea beside the shore. Seen as ripples. The wait there is half the method's own. A shoal holds 6 fish. Each fish caught on it is one fewer.
+  - **Fished dry:** it is gone, and a quarter of a day later one is back somewhere else along that shore.
+  - **Every method uses the same sea:** the spear, the pole (the float dropped into the ripples), and the net, which works only on a shoal and takes 2 to 4 at a cast.
+  - **The 2 casts a day is gone.**
+  - **What that makes the rates (C):** on a shoal, twice the old rate; in open water, a third of it. The next test season will show what a tribe really catches.
+  - **Computer players** fish beside a shoal when one can be stood beside, else in open water; their catch comes off the shoal.
+  - **The pictures are apart:** `story_art.js` has `G.survivorFishView` (the whole water view: spear, pole, float, fish) and `G.survivorShoalArt` (the ripples). The rules only say what is happening.
+  - Tests: `tests/shoal_test.py`, and `net_test.py`, `bot_net_test.py`, `fish_test.py` changed to match.
+  - **Not in it:** the host's map does not show the shoals; the net still has no cast picture of its own (it will be one more piece in `story_art.js`); shoals do not differ in size or kind of fish.

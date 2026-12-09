@@ -487,6 +487,49 @@
     chicken_c: { hold: false, icon: steamed('chicken') }, rice_c: { hold: false, icon: steamed('rice') },
     coconut_o: { hold: false, icon: p => { p.disc(4, 4, 3, IN); p.disc(4, 4, 2, WN); p.rect(3, 3, 3, 2, CR); p.px(4, 5, CR); } }
   });
+  /* ---------------- HOW FISHING LOOKS (Tom, 2026-12-09) ----------------
+     "The animations for casting the net and casting the line and spearing the fish also need to be built in a way that they could be
+     substituted ... the art and animations and visuals are separated from the data and the way that we control everything."
+     data.js runs a fishing trip and keeps its state; these draw it, and nothing else. To change how fishing looks, change these.
+       G.survivorFishView(q, { FISH, WATER })   the water view: q is the trip (q.pole: the float and the cane; else the spear, the mark, the fish)
+       G.survivorShoalArt(x, y, k, shoal)       the ripples on the map where a shoal lies; k is the frame, 0 to 3 */
+  G.survivorShoalArt = (x, y, k) => { G.rect(x + 5 - k, y + 7, 6 + k * 2, 1, CR); G.rect(x + 3 - k, y + 9, 2, 1, CR); G.rect(x + 11 + k, y + 9, 2, 1, CR); G.rect(x + 6, y + 11 + (k >> 1), 4, 1, SA); if (k === 1) G.rect(x + 8, y + 4, 1, 2, CR); };
+  G.survivorFishView = function (q, T) {
+    const FISH = T.FISH, WATER = T.WATER;
+    const k = G.tick >> 3;
+    G.rect(0, 0, 160, 144, SK); G.rect(0, 0, 160, 14, SA); G.rect(0, 14, 160, 3, CR);                 // sky, and the line of the reef far out
+    G.rect(0, 17, 160, 8, TL); G.rect(0, 25, 160, 100, SK);                                             // deep water beyond, the shallows in front
+    for (let i = 0; i < 22; i++) { const x = (i * 37 + (k % 2) * 3) % 156, y = 28 + (i * 23) % 92; G.rect(x, y, 6 + (i % 3) * 2, 1, SA); if (i % 4 === 0) G.rect(x + 2, y + 1, 3, 1, CR); }   // light on the water
+    G.rect(0, 125, 160, 19, BT); for (let i = 0; i < 9; i++) G.rect((i * 19 + 5) % 156, 128 + (i * 7) % 14, 2, 1, PE);                                  // the sand he stands on
+    G.rect(0, 123, 160, 2, CR);
+    if (q.fish) { const s = q.fish, x = Math.round(s.x), y = Math.round(s.y), d = s.vx > 0 ? 1 : -1;       // a fish: a dark shape under the surface, nose first
+      [[-2, 4], [-1, 6], [0, 7], [1, 6], [2, 4]].forEach(([j, w]) => G.rect(x - w, y + j, w * 2 + 1, 1, TL));                                  // the body
+      G.rect(x - d * 8, y, 2, 1, TL); G.rect(x - d * 10, y - 2, 2, 5, TL); G.rect(x - d * 9, y - 1, 1, 3, TL);                                   // the tail, behind
+      G.rect(x + d * 4, y - 1, 1, 1, SK); if ((G.tick >> 3) & 1) G.rect(x - d * 11, y + (((G.tick >> 4) & 1) ? 2 : -2), 1, 1, TL); }                   // an eye catching the light; the tail flicks
+    if (q.splash) { const r = 14 - q.splash.t, x = Math.round(q.splash.x), y = Math.round(q.splash.y); G.rect(x - r, y, 2, 1, CR); G.rect(x + r - 1, y, 2, 1, CR); G.rect(x - (r >> 1), y - (r >> 1), 1, 1, CR); G.rect(x + (r >> 1), y - (r >> 1), 1, 1, CR); G.rect(x, y - r, 1, 2, CR); }
+    if (q.pole) {                                                 // THE POLE: the cane from his hands, the line, the float
+      const fx = q.float ? Math.round(q.float.x) : Math.round(q.mx), fy = q.float ? Math.round(q.float.y) : Math.round(q.my), under = q.bite > 0, bob = q.float && !under ? ((G.tick >> 4) & 1) : 0;
+      for (let i = 0; i <= 14; i++) G.rect(Math.round(70 + i * 1.6), 142 - i * 4, 2, 4, i % 5 === 4 ? IN : BT);                          // the cane, knots and all, up from the bottom of the screen
+      if (q.float) { const tx = 93, ty = 84; for (let i = 0; i <= 16; i++) G.rect(Math.round(tx + (fx - tx) * i / 16), Math.round(ty + (fy - ty) * i / 16 + Math.sin(i / 16 * 3.14) * 6), 1, 1, CR);   // the line, hanging slack
+        if (under) { G.rect(fx - 4, fy, 9, 1, CR); G.rect(fx - 6, fy + 1, 2, 1, CR); G.rect(fx + 5, fy + 1, 2, 1, CR); }               // pulled under: only the ring it left
+        else { G.rect(fx - 1, fy - 2 + bob, 3, 2, RB); G.rect(fx - 1, fy + bob, 3, 1, CR); G.rect(fx, fy - 4 + bob, 1, 2, IN); } }
+      else if (!q.over) { const on = (G.tick >> 3) & 1 ? IN : CR; G.rect(fx - 4, fy, 3, 1, on); G.rect(fx + 2, fy, 3, 1, on); G.rect(fx, fy - 4, 1, 3, on); G.rect(fx, fy + 2, 1, 3, on); }
+      G.rect(0, 0, 160, 12, IN); G.text(G.btn('B') + ' BACK', 160 - 4 - (G.btn('B').length + 5) * 6, 3, SK);
+      if (q.over) { const w = q.over.text.length * 6 + 10; G.rect(80 - w / 2, 64, w, 16, IN); G.rect(80 - w / 2 + 1, 65, w - 2, 14, CR); G.text(q.over.text, 80 - w / 2 + 5, 69, IN); }
+      else if (under) G.text(G.btn('A') + '!', 74, 132, RB);
+      else if (q.missed > 0) G.text('GOT AWAY', 56, 132, WN);
+      else if (!q.float) G.text('DROP THE FLOAT', 38, 132, WN);
+      return; }
+    if (q.spear) { const u = q.spear.t / FISH.beat, sx = 80 + (q.spear.x - 80) * u, sy = 136 + (q.spear.y - 136) * u, bx = 80 + (q.spear.x - 80) * Math.max(0, u - 0.35), by = 136 + (q.spear.y - 136) * Math.max(0, u - 0.35);
+      for (let i = 0; i <= 10; i++) G.rect(bx + (sx - bx) * i / 10, by + (sy - by) * i / 10, 2, 2, i > 8 ? LV : WN); }
+    else if (!q.over) { const x = Math.round(q.mx), y = Math.round(q.my), on = (G.tick >> 3) & 1 ? IN : CR; G.rect(x - 4, y, 3, 1, on); G.rect(x + 2, y, 3, 1, on); G.rect(x, y - 4, 1, 3, on); G.rect(x, y + 2, 1, 3, on);   // the mark
+      for (let i = 0; i < 8; i++) G.rect(78 + i * 0.25, 142 - i * 2, 2, 2, WN); }                          // the spear in his hands, ready
+    G.rect(0, 0, 160, 12, IN);
+    for (let i = 0; i < FISH.throws; i++) { const on = i < q.left; G.rect(4 + i * 9, 3, 6, 1, on ? WN : PW); G.rect(9 + i * 9, 2, 2, 3, on ? LV : PW); }                    // the throws he has left
+    G.text(G.btn('B') + ' BACK', 160 - 4 - (G.btn('B').length + 5) * 6, 3, SK);
+    if (q.over) { const w = q.over.text.length * 6 + 10; G.rect(80 - w / 2, 64, w, 16, IN); G.rect(80 - w / 2 + 1, 65, w - 2, 14, CR); G.text(q.over.text, 80 - w / 2 + 5, 69, IN); }
+    else if (!q.fish && q.t > 90 && ((G.tick >> 5) & 3) !== 0) G.text('WATCH THE WATER', 35, 132, WN);
+  };
   /* A THING'S NAME IS THE CATALOGUE'S (catalog.js, THINGS: its word, or artName where the picture is named apart). The pictures
      above carry no name of their own for a thing or a container the catalogue has: one place for every name. */
   { const C0 = window.SURVIVOR_CATALOG, T = C0.THINGS, B = C0.BOXES; Object.keys(T).forEach(id => { if (G.items[id]) G.items[id].name = T[id].artName || T[id].word; }); Object.keys(B).forEach(id => { if (G.items[id]) G.items[id].name = B[id].name; }); }

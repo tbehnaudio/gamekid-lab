@@ -1876,7 +1876,7 @@
   const WATER = { x0: 4, x1: 156, y0: 30, y1: 118 };             // the part of the screen that is water you can throw into
   let fishing = null;
   G.survivorFishing = () => fishing;                             // for tests
-  const nextFish = () => Date.now() + (FISH.gap[0] + Math.random() * (FISH.gap[1] - FISH.gap[0])) * 1000;
+  const nextFish = () => Date.now() + (FISH.gap[0] + Math.random() * (FISH.gap[1] - FISH.gap[0])) * 1000 * waitMult();   // (longer in open water, shorter on a shoal: SHOALS, below)
   function throwAt(x, y) { const q = fishing; if (!q || q.spear || q.over || q.left <= 0) return; q.mx = Math.max(WATER.x0, Math.min(WATER.x1, x)); q.my = Math.max(WATER.y0, Math.min(WATER.y1, y)); q.spear = { x: q.mx, y: q.my, t: 0 }; q.left--; G.audio.sfx('move'); }
   addEventListener('pointerdown', e => {                          // a tap on the water throws there
     if (!fishing || fishing.pole || e.target !== G.cv) return; e.stopPropagation(); e.preventDefault();
@@ -1886,6 +1886,7 @@
   async function fish() {
     const f = F();
     if (f.packAt) return say('Your backpack is not with you. You would have nowhere to put a fish.');
+    castAt = seaAhead(); { const on = hereShoal() ? 1 : 0; if (f.fishOn !== on) { f.fishOn = on; f.fishNext = 0; } }   // other water than last time: its own wait
     if (!f.fishNext) f.fishNext = nextFish();                    // the first time: the wait starts now
     else if (f.fishNext < Date.now()) f.fishNext = Date.now() + 2500 + Math.random() * 2500;   // one has had time to come while he was away: it shows soon
     const q = fishing = { mx: 80, my: 78, left: FISH.throws, spear: null, fish: null, splash: null, over: null, got: false, t: 0 };
@@ -1906,13 +1907,48 @@
       if (q.spear && ++q.spear.t >= FISH.beat) {                 // the spear lands
         const s = q.fish, hit = s && !s.fled && Math.abs(s.x - q.spear.x) <= FISH.reach[0] && Math.abs(s.y - q.spear.y) <= FISH.reach[1];
         q.splash = { x: q.spear.x, y: q.spear.y, t: 14 }; q.spear = null;
-        if (hit && gain('fish')) { q.got = true; q.fish = null; f.fishNext = nextFish(); G.audio.sfx('win'); G.unlock('fish'); q.over = { t: 70, text: 'A FISH!' }; }
+        if (hit && gain('fish')) { q.got = true; q.fish = null; { const sh = hereShoal(); if (sh) shoalTake(sh, 1); } f.fishNext = nextFish(); G.audio.sfx('win'); G.unlock('fish'); q.over = { t: 70, text: 'A FISH!' }; }
         else { G.audio.sfx('bump'); if (s) s.fled = true; if (q.left <= 0) q.over = { t: 70, text: 'NO THROWS LEFT' }; }
       }
     }
     const got = q.got; fishing = null; G.input.clear(); lastSent = ''; G.autosave();
     if (got) G.toast('FISH +1');
   }
+  /* ---------------- SHOALS (Tom, 2026-12-09) ----------------
+     "Ok that is a good system. It gives us good levers to tune for the economy sweep". Two layers, as other games do it. Anywhere on the
+     shore the sea never runs out, but a fish is a long wait (SHOAL.open times the method's own wait). By each camp a few shoals lie in
+     the shallows, seen as ripples: there the wait is short (SHOAL.fast times). A shoal holds so many fish; every fish caught on it is
+     one fewer; fished dry it is gone, and after a while one is back somewhere else along that shore. Every method uses the same sea:
+     the spear, the pole, and the net, which works only on a shoal. Where a shoal lies is worked out from the camp, its place in the
+     row and how many times it has come back, so every device sees the same ripples. Numbers are Claude's (catalog.js, TUNE.shoal). */
+  const SHOAL = CAT.TUNE.shoal; G.SURVIVOR_SHOAL = SHOAL;
+  const shoals = () => crew.shoals || (crew.shoals = {});
+  const waterOf = (wx, wy) => { let best = 'sea', bd = 1e9; ((G.ISLAND_SET && G.ISLAND_SET.boat) || []).filter(q => /CAMP/.test(q.name)).forEach(q => { const c = G.islandBeach(q.name); if (!c) return; const d = Math.abs(c.x - wx) + Math.abs(c.y - wy); if (d < bd) { bd = d; best = q.name; } }); return best; };   // whose water: the nearest camp's
+  const shallowMemo = {};
+  const shallows = camp => {                                     // the sea tiles a cast from the shore can reach, round one camp's beach
+    if (shallowMemo[camp]) return shallowMemo[camp]; const c = G.islandBeach && G.islandBeach(camp), out = []; if (!c || !G.islandGround) return out;
+    const sea = (x, y) => seaTile(G.islandGround(x, y)), land = (x, y) => { const t = G.islandGround(x, y); return typeof t === 'string' && 'sgp'.includes(t); };
+    for (let y = c.y - SHOAL.band; y <= c.y + SHOAL.band; y++) for (let x = c.x - SHOAL.band; x <= c.x + SHOAL.band; x++) if (sea(x, y) && (land(x + 1, y) || land(x - 1, y) || land(x, y + 1) || land(x, y - 1))) out.push([x, y]);
+    return (shallowMemo[camp] = out); };
+  const shoalSpot = (camp, i, gen) => { const l = shallows(camp); if (!l.length) return null; let seed = 0; for (let k = 0; k < camp.length; k++) seed = (seed * 31 + camp.charCodeAt(k)) % 65521; seed = (seed + Math.floor((crew.flintSalt || 0) / 1000)) % 65521; const q = l[Math.floor(mix(seed, gen * 977 + i, 547) * l.length)]; return { x: q[0], y: q[1] }; };
+  const shoalNow = (camp, i, now) => { const q = shoals()[camp + ':' + i] || [0, 0, 0]; if (q[1] >= SHOAL.fish && now - q[2] >= SHOAL.back * DAY_MS) return [q[0] + 1, 0, 0]; return q; };   // [times it has come back, fish taken, when it was emptied]
+  const shoalList = (camp, now) => { const out = []; for (let i = 0; i < SHOAL.n; i++) { const q = shoalNow(camp, i, now), at = shoalSpot(camp, i, q[0]); if (at) out.push({ camp, i, x: at.x, y: at.y, left: Math.max(0, SHOAL.fish - q[1]) }); } return out; };
+  const shoalAt = (wx, wy) => { const now = Date.now(); return shoalList(waterOf(wx, wy), now).filter(s => s.left > 0 && Math.max(Math.abs(s.x - wx), Math.abs(s.y - wy)) <= SHOAL.reach).sort((a, b) => (Math.abs(a.x - wx) + Math.abs(a.y - wy)) - (Math.abs(b.x - wx) + Math.abs(b.y - wy)))[0] || null; };
+  const shoalTake = (s, n) => { const now = Date.now(), q = shoalNow(s.camp, s.i, now).slice(), m = Math.min(n, SHOAL.fish - q[1]); if (m <= 0) return 0; q[1] += m; if (q[1] >= SHOAL.fish) q[2] = now; shoals()[s.camp + ':' + s.i] = q; crewSave(); return m; };
+  G.survivorShoals = (camp, now) => shoalList(camp, now || Date.now());   // by camp (the host's page, tests)
+  G.survivorShoalSpot = (camp, i, gen) => shoalSpot(camp, i, gen);
+  G.survivorWater = (wx, wy) => waterOf(wx, wy);
+  G.survivorShoalAt = (wx, wy) => shoalAt(wx, wy);
+  let castAt = null;                                             // the sea tile he fishes at, in whole-set tiles (set as he starts)
+  const seaAhead = () => { const P = G.player, d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[P.dir] || [0, 1]; return ISLAND.where(G.mapId, P.tx + d[0], P.ty + d[1]); };
+  const hereShoal = () => castAt ? shoalAt(castAt.x, castAt.y) : null;
+  const waitMult = () => hereShoal() ? SHOAL.fast : SHOAL.open;
+  G.overlays.unshift(function drawShoals() {                     // where a shoal lies, its picture is asked for (story_art.js draws the ripples)
+    if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || !G.map.world || !G.at || packView || !G.islandPlace) return; const r = G.map.world, me = G.islandPlace(), now = Date.now(), k = (G.tick >> 3) % 4;
+    shoalList(waterOf(me.x, me.y), now).forEach(s => { if (s.left < 1) return; const at = G.at(s.x - r.x0, s.y - r.y0), x = Math.round(at.x), y = Math.round(at.y); if (x < -16 || x > 160 || y < -16 || y > 144) return;
+      if (G.survivorShoalArt) G.survivorShoalArt(x, y, k, s); });   // (the picture: story_art.js)
+  });
+
   /* ---------------- THE NET HE MADE (Tom, 2026-12-09) ----------------
      "I'm fine with a net you build too"; made gear fishes about half as well as won gear; "the price alone will be fine"; the catch is
      "not locked to a person". 30 twine (BUILD). A net takes two: with it he faces the sea, someone standing by him, and works the cast
@@ -1920,19 +1956,14 @@
      day, whoever casts and however many nets there are: that, and the price, is what keeps it from being farmed. Numbers are Claude's
      (catalog.js, TUNE.net). */
   const NET = CAT.TUNE.net; G.SURVIVOR_NET = NET;
-  const nets = () => crew.nets || (crew.nets = {});
-  const waterOf = (wx, wy) => { let best = 'sea', bd = 1e9; ((G.ISLAND_SET && G.ISLAND_SET.boat) || []).filter(q => /CAMP/.test(q.name)).forEach(q => { const c = G.islandBeach(q.name); if (!c) return; const d = Math.abs(c.x - wx) + Math.abs(c.y - wy); if (d < bd) { bd = d; best = q.name; } }); return best; };   // whose water: the nearest camp's
-  const castsLeft = (wx, wy) => { const q = nets()[waterOf(wx, wy)]; return NET.casts - (q && q[0] === today() ? q[1] : 0); };
-  G.survivorNet = (wx, wy) => ({ water: waterOf(wx, wy), left: castsLeft(wx, wy) });
   async function netCast(x, y) {
-    const P = G.player, w = ISLAND.where(G.mapId, P.tx, P.ty);
+    const P = G.player, w = ISLAND.where(G.mapId, x, y);
     const mate = G.npcs.some(n => n.cast && !n.hidden && n.map === G.mapId && Math.max(Math.abs(n.tx - P.tx), Math.abs(n.ty - P.ty)) <= NET.near);
     if (!mate) return say('A net takes two. Someone has to stand by you.');
-    if (castsLeft(w.x, w.y) < 1) return say('This water has been netted enough for today.');
+    if (!shoalAt(w.x, w.y)) return say('No fish here to net. Cast where the water ripples.');
     await work(x, y, NET.work, 'CAST', async () => {
-      if (castsLeft(w.x, w.y) < 1) return;
-      const k = waterOf(w.x, w.y), q = nets()[k], n = NET.fish[0] + Math.floor(Math.random() * (NET.fish[1] - NET.fish[0] + 1));
-      nets()[k] = [today(), (q && q[0] === today() ? q[1] : 0) + 1]; crewSave(); G.unlock('net'); G.audio.sfx('win');
+      const sh = shoalAt(w.x, w.y); if (!sh) return;
+      const n = shoalTake(sh, NET.fish[0] + Math.floor(Math.random() * (NET.fish[1] - NET.fish[0] + 1))); G.unlock('net'); G.audio.sfx('win');
       for (let i = 0; i < n; i++) await drop('fish', P.tx, P.ty);
     });
   }
@@ -1944,10 +1975,11 @@
      The clock runs whether he watches or not, as the spear's does. When the float goes under he presses {A} at once: a fish. Too
      slow and it is gone, and the wait begins again. One fish a trip. Numbers are Claude's (catalog.js, TUNE.pole). */
   const POLE = CAT.TUNE.pole; G.SURVIVOR_POLE = POLE;
-  const nextBite = () => { const r = Math.random() < POLE.luck ? POLE.quick : POLE.wait; return Date.now() + (r[0] + Math.random() * (r[1] - r[0])) * 1000; };
+  const nextBite = () => { const r = Math.random() < POLE.luck ? POLE.quick : POLE.wait; return Date.now() + (r[0] + Math.random() * (r[1] - r[0])) * 1000 * waitMult(); };
   async function poleFish() {
     const f = F();
     if (f.packAt) return say('Your backpack is not with you. You would have nowhere to put a fish.');
+    castAt = seaAhead(); { const on = hereShoal() ? 1 : 0; if (f.biteOn !== on) { f.biteOn = on; f.biteNext = 0; } }
     if (!f.biteNext) f.biteNext = nextBite();
     else if (f.biteNext < Date.now()) f.biteNext = Date.now() + 2500 + Math.random() * 2500;   // one has had time to come while he was away: it bites soon
     const q = fishing = { pole: true, mx: 80, my: 78, float: null, bite: 0, splash: null, over: null, got: false, t: 0 };
@@ -1965,7 +1997,7 @@
         continue;
       }
       if (q.bite > 0) {                                          // it is under: now
-        if (b === 'a') { if (gain('fish')) { q.got = true; G.audio.sfx('win'); G.unlock('pole'); q.over = { t: 70, text: 'A FISH!' }; } else q.over = { t: 70, text: 'NO ROOM' }; f.biteNext = nextBite(); q.bite = 0; continue; }
+        if (b === 'a') { if (gain('fish')) { q.got = true; { const sh = hereShoal(); if (sh) shoalTake(sh, 1); } G.audio.sfx('win'); G.unlock('pole'); q.over = { t: 70, text: 'A FISH!' }; } else q.over = { t: 70, text: 'NO ROOM' }; f.biteNext = nextBite(); q.bite = 0; continue; }
         if (--q.bite <= 0) { f.biteNext = nextBite(); G.audio.sfx('bump'); q.splash = { x: q.float.x, y: q.float.y, t: 14 }; q.missed = 90; }
       } else { if (q.missed > 0) q.missed--; if (b === 'a') { q.float = null; continue; }   // {A} with nothing on it: he pulls it in, to drop it again
         if (Date.now() >= f.biteNext) { q.bite = POLE.bite; G.audio.sfx('select'); } }
@@ -1979,42 +2011,10 @@
     if (!q.float && y >= WATER.y0 - 6 && y <= WATER.y1 + 6) { q.mx = Math.max(WATER.x0, Math.min(WATER.x1, x)); q.my = Math.max(WATER.y0, Math.min(WATER.y1, y)); }
     q.tap = true; e.stopPropagation(); e.preventDefault();
   }, true);
-  G.overlays.push(function drawFishing() {
-    const q = fishing; if (!q) return;
-    const k = G.tick >> 3;
-    G.rect(0, 0, 160, 144, C.SK); G.rect(0, 0, 160, 14, C.SA); G.rect(0, 14, 160, 3, C.CR);                 // sky, and the line of the reef far out
-    G.rect(0, 17, 160, 8, C.TL); G.rect(0, 25, 160, 100, C.SK);                                             // deep water beyond, the shallows in front
-    for (let i = 0; i < 22; i++) { const x = (i * 37 + (k % 2) * 3) % 156, y = 28 + (i * 23) % 92; G.rect(x, y, 6 + (i % 3) * 2, 1, C.SA); if (i % 4 === 0) G.rect(x + 2, y + 1, 3, 1, C.CR); }   // light on the water
-    G.rect(0, 125, 160, 19, C.BT); for (let i = 0; i < 9; i++) G.rect((i * 19 + 5) % 156, 128 + (i * 7) % 14, 2, 1, C.PE);                                  // the sand he stands on
-    G.rect(0, 123, 160, 2, C.CR);
-    if (q.fish) { const s = q.fish, x = Math.round(s.x), y = Math.round(s.y), d = s.vx > 0 ? 1 : -1;       // a fish: a dark shape under the surface, nose first
-      [[-2, 4], [-1, 6], [0, 7], [1, 6], [2, 4]].forEach(([j, w]) => G.rect(x - w, y + j, w * 2 + 1, 1, C.TL));                                  // the body
-      G.rect(x - d * 8, y, 2, 1, C.TL); G.rect(x - d * 10, y - 2, 2, 5, C.TL); G.rect(x - d * 9, y - 1, 1, 3, C.TL);                                   // the tail, behind
-      G.rect(x + d * 4, y - 1, 1, 1, C.SK); if ((G.tick >> 3) & 1) G.rect(x - d * 11, y + (((G.tick >> 4) & 1) ? 2 : -2), 1, 1, C.TL); }                   // an eye catching the light; the tail flicks
-    if (q.splash) { const r = 14 - q.splash.t, x = Math.round(q.splash.x), y = Math.round(q.splash.y); G.rect(x - r, y, 2, 1, C.CR); G.rect(x + r - 1, y, 2, 1, C.CR); G.rect(x - (r >> 1), y - (r >> 1), 1, 1, C.CR); G.rect(x + (r >> 1), y - (r >> 1), 1, 1, C.CR); G.rect(x, y - r, 1, 2, C.CR); }
-    if (q.pole) {                                                 // THE POLE: the cane from his hands, the line, the float
-      const fx = q.float ? Math.round(q.float.x) : Math.round(q.mx), fy = q.float ? Math.round(q.float.y) : Math.round(q.my), under = q.bite > 0, bob = q.float && !under ? ((G.tick >> 4) & 1) : 0;
-      for (let i = 0; i <= 14; i++) G.rect(Math.round(70 + i * 1.6), 142 - i * 4, 2, 4, i % 5 === 4 ? C.IN : C.BT);                          // the cane, knots and all, up from the bottom of the screen
-      if (q.float) { const tx = 93, ty = 84; for (let i = 0; i <= 16; i++) G.rect(Math.round(tx + (fx - tx) * i / 16), Math.round(ty + (fy - ty) * i / 16 + Math.sin(i / 16 * 3.14) * 6), 1, 1, C.CR);   // the line, hanging slack
-        if (under) { G.rect(fx - 4, fy, 9, 1, C.CR); G.rect(fx - 6, fy + 1, 2, 1, C.CR); G.rect(fx + 5, fy + 1, 2, 1, C.CR); }               // pulled under: only the ring it left
-        else { G.rect(fx - 1, fy - 2 + bob, 3, 2, C.RB); G.rect(fx - 1, fy + bob, 3, 1, C.CR); G.rect(fx, fy - 4 + bob, 1, 2, C.IN); } }
-      else if (!q.over) { const on = (G.tick >> 3) & 1 ? C.IN : C.CR; G.rect(fx - 4, fy, 3, 1, on); G.rect(fx + 2, fy, 3, 1, on); G.rect(fx, fy - 4, 1, 3, on); G.rect(fx, fy + 2, 1, 3, on); }
-      G.rect(0, 0, 160, 12, C.IN); G.text(G.btn('B') + ' BACK', 160 - 4 - (G.btn('B').length + 5) * 6, 3, C.SK);
-      if (q.over) { const w = q.over.text.length * 6 + 10; G.rect(80 - w / 2, 64, w, 16, C.IN); G.rect(80 - w / 2 + 1, 65, w - 2, 14, C.CR); G.text(q.over.text, 80 - w / 2 + 5, 69, C.IN); }
-      else if (under) G.text(G.btn('A') + '!', 74, 132, C.RB);
-      else if (q.missed > 0) G.text('GOT AWAY', 56, 132, C.WN);
-      else if (!q.float) G.text('DROP THE FLOAT', 38, 132, C.WN);
-      return; }
-    if (q.spear) { const u = q.spear.t / FISH.beat, sx = 80 + (q.spear.x - 80) * u, sy = 136 + (q.spear.y - 136) * u, bx = 80 + (q.spear.x - 80) * Math.max(0, u - 0.35), by = 136 + (q.spear.y - 136) * Math.max(0, u - 0.35);
-      for (let i = 0; i <= 10; i++) G.rect(bx + (sx - bx) * i / 10, by + (sy - by) * i / 10, 2, 2, i > 8 ? C.LV : C.WN); }
-    else if (!q.over) { const x = Math.round(q.mx), y = Math.round(q.my), on = (G.tick >> 3) & 1 ? C.IN : C.CR; G.rect(x - 4, y, 3, 1, on); G.rect(x + 2, y, 3, 1, on); G.rect(x, y - 4, 1, 3, on); G.rect(x, y + 2, 1, 3, on);   // the mark
-      for (let i = 0; i < 8; i++) G.rect(78 + i * 0.25, 142 - i * 2, 2, 2, C.WN); }                          // the spear in his hands, ready
-    G.rect(0, 0, 160, 12, C.IN);
-    for (let i = 0; i < FISH.throws; i++) { const on = i < q.left; G.rect(4 + i * 9, 3, 6, 1, on ? C.WN : C.PW); G.rect(9 + i * 9, 2, 2, 3, on ? C.LV : C.PW); }                    // the throws he has left
-    G.text(G.btn('B') + ' BACK', 160 - 4 - (G.btn('B').length + 5) * 6, 3, C.SK);
-    if (q.over) { const w = q.over.text.length * 6 + 10; G.rect(80 - w / 2, 64, w, 16, C.IN); G.rect(80 - w / 2 + 1, 65, w - 2, 14, C.CR); G.text(q.over.text, 80 - w / 2 + 5, 69, C.IN); }
-    else if (!q.fish && q.t > 90 && ((G.tick >> 5) & 3) !== 0) G.text('WATCH THE WATER', 35, 132, C.WN);
-  });
+  /* WHAT THE FISHING LOOKS LIKE IS NOT HERE (Tom, 2026-12-09: "the art and animations and visuals are separated from the data and the way
+     that we control everything"). This file keeps the rules and the state of a trip (the mark, the fish, the throw, the float, the bite);
+     story_art.js draws it (G.survivorFishView), and can be swapped without touching a rule. */
+  G.overlays.push(function drawFishing() { const q = fishing; if (q && G.survivorFishView) G.survivorFishView(q, { FISH, WATER }); });
 
   /* ---------------- people ---------------- */
   /* The host and the cast you meet are the real ones, put in the world by the host's page (cast.js). The two
@@ -2026,8 +2026,8 @@
     { id: 'idol', title: 'The idol', text: 'A hidden immunity idol. In the real game production hides it on the map and chooses the rule for finding it, and the rule can be different every time.' },
     { id: 'island', title: 'The set', text: 'The real islands of the show, drawn from maps and pictures of them. Tavua, Monuriki, Monu and Mana. Walk anywhere. Face the sea and press {A} to take a boat. SET MAP in the menu shows where you are.' },
     { id: 'mat', title: 'The sleeping mat', text: 'Woven from 3 screw pine leaves (BUILD). Yours, laid where you chose. You wake on it when you come back. At night, leave the game lying on it and you sleep. In the real game it is where your character appears when you join, and the crew can see every mat.' },
-    { id: 'net', title: 'The twine net', text: 'Made from 30 twine (BUILD). A net takes two. Hold it, face the sea with someone standing by you, and press {A} until it is cast. The fish land on the sand. Whoever picks one up has it. Each camp\'s water gives two casts a day.' },
-    { id: 'pole', title: 'The bamboo pole', text: 'Made from 2 bamboo and 3 twine (BUILD). Face the sea and press {A}. Drop the float and wait. The wait is long most times, short now and then. When the float goes under, press {A} at once. One fish a trip. Gear you win fishes better.' },
+    { id: 'net', title: 'The twine net', text: 'Made from 30 twine (BUILD). A net takes two. Hold it, face the sea with someone standing by you, and press {A} until it is cast. The fish land on the sand. Whoever picks one up has it. It works only where the water ripples.' },
+    { id: 'pole', title: 'The bamboo pole', text: 'Made from 2 bamboo and 3 twine (BUILD). Face the sea and press {A}. Drop the float and wait. The wait is long most times, short now and then. When the float goes under, press {A} at once. One fish a trip. Where the water ripples the wait is short.' },
     { id: 'fish', title: 'Spearfishing', text: 'With the spear in your hands, face the sea and press {A}. A fish comes by now and then as a shadow. Throw where it is going, not where it is. Three throws. A hit and you go back with it.' },
     { id: 'fire', title: 'Fire and cooking', text: 'A fire burns the wood you give it and then goes out. Sticks lie under big trees. Only flint lights it: the tribe flint, or the flint rock lying somewhere in your camp. Put the pot on, put food in, and come back when it is done.' },
     { id: 'pack', title: 'The backpack', text: 'It is a thing in the world, not a menu. You wear it on your back. Set it down and it stays there. What you find only goes in if it is with you. Anyone can look inside one set down. Only its owner can take from it or move it.' }
