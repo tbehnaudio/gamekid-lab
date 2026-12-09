@@ -3899,3 +3899,16 @@ What was said on the call reached this chat afterwards; it fills in the flag und
 - **Claude's reading, for the numbers (C), not built:** a tribe of 6 needs 12 meals a game day; before the fish trap it has 6 grubs. A coconut back every 8 days instead of 20 gives 6 a day from 48 palms: 12 in all, enough for perfect management and no more.
 - **Found on the way, fixed:** the host page worked out a whole camp's plants again at every thought of every computer player, and searched the shore for the camp's beach each time. Both are kept now (`crew.js` botLand, `world.js` islandBeach). The page is lighter for it; nothing plays differently.
 - **Not in it:** the merge and anyone leaving; real players; game days longer than 24 hours; a run is one roll of the dice, not an average.
+
+### 2026-12-09 01:23, the fixes and the second test season (by voice: "Go."). BUILT AND RUN
+- Tom was offered two ways on: fix the two computer-player faults and the coconut wait and run the season again, or go on to step 5. Claude recommended the first. Tom: "Go."
+- **Fixed, the flint rock:** whoever holds the flint rock lights the tribe's cold fire, whatever their taste for fire-tending. Anyone who stumbles on the rock keeps it; a player who never tends fires kept it all season.
+- **Found and fixed, the hungry tribe:** its rocks lay nearer than its palms. A hungry player went to whichever was nearer, so it turned rocks all season, mostly for damp sand (6 rocks of 24 hide a grub), and never walked to its coconuts. Now the walk to a rock is weighed by those odds: a sure coconut first, unless a rock is four times nearer.
+- **Changed, the coconut wait:** 8 game days, from 20 (C). 48 palms / 8 = 6 a day; with 6 grubs, the 12 meals six players need.
+- **The second run** (`tests/season/run_2026-12-09`; same setup as the first):
+  - All three tribes kept a fire: 24, 18 and 22 hours a day. Points: 3,874, 3,871 and 4,379 (the first run: 1,168, 2,018, 4,277).
+  - Food comes in feasts and famines: every tribe ate all 48 coconuts in 3 days, went hungry for about 5, and the palms were all back at once; three times over the season. About 3 of 6 bellies empty on an average day from day 4 (the first run: 4 or more).
+  - The supply is enough by the sums if it is spread; the computer players do not spread it. Nothing in the game rewards one player for leaving a coconut on the palm.
+  - Firewood: the two tribes that kept their fire all season had no sticks in reserve from day 8.
+  - Building as before: everything by day 7, bamboo whole again by day 10 to 13, nothing to do 98% of the hours checked.
+- **Still one run each, not an average.**
