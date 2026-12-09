@@ -46,3 +46,4 @@ with sync_playwright() as p:
         except Exception as e: day["shot"] = False; data["errs"].append(str(e)[:200])
         data["days"].append(day); data["errs"] = (data["errs"] + errs)[-10:]; save(); print("day", d, day["took"], "s", flush=True)
     data["state"] = "done"; data["ended"] = time.strftime("%H:%M"); save()
+    json.dump(ev("() => ({ crew: CREWVIEW.crew, bots: CREWVIEW.bots() })"), open(OUT + "crew_end.json", "w"))   # the whole crew list as it ended, to look into anything odd

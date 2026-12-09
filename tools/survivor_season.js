@@ -105,7 +105,7 @@ const MODEL = {
   stones: 24, slack: 0.9,                                                              // a camp's loose rocks; things are priced to this share of what perfect play gathers
   /* food, a game day (everything counts game days: Tom, 14:55, the slinky). Half the palms bear coconuts; one holds 2; waits from bare 36 and 18:
      2 at the start and 1 more by the season's end, the 3 a palm of today. A trap holds 2 fish; waits half and a quarter of a day. */
-  food: { grubs: 6, bearing: 48, holds: 1, coconutGaps: [20],   /* as built in step 4: every palm bears one, back after 20 (it was half the palms bearing 2, waits 36 and 18: that needed palms of two kinds) */
+  food: { grubs: 6, bearing: 48, holds: 1, coconutGaps: [8],   /* as built in step 4: every palm bears one, back after 20 (it was half the palms bearing 2, waits 36 and 18: that needed palms of two kinds) */
           trapGaps: [0.5, 0.25], traps: 2 },
   /* the ladder. each: a tier opens on a game day; per: 'head' costs that much for each player in the camp */
   tiers: [

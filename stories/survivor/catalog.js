@@ -122,7 +122,7 @@
     /* THE NUMBERS FLIPPED TOGETHER (2026-12-08, step 4 of the build; all Claude's (C), from the season model in tools/survivor_season.js):
        more plants for the fuller look, each slow to come back, slowest from bare. Waits are game days. */
     palm:   { name: 'Coconut palm', tile: ['P', 'Pg'], camp: { n: 48, band: [0, 60] },
-              gives: { coconut: { each: 1, gaps: [20] },                                 // one a palm; back 20 game days after it is shaken down (it never came back before)
+              gives: { coconut: { each: 1, gaps: [8] },                                  // one a palm; back 8 game days after it is shaken down (20 at first; the test season of 2026-12-08 showed a tribe of 6 on 6 grubs a day from day 5 to day 21. 48 palms / 8 days = 6 a day, with the grubs the 12 meals it needs)
                        frond:   { each: 3, gaps: [6, 4, 2] } } },                        // cut with a blade; a bare palm rests and gives nothing until one is back
     pine:   { name: 'Screw pine', tile: ['V', 'Vg'], camp: { n: 20, band: [5, 60] },
               gives: { leaf: { each: 3, gaps: [6, 4, 2] } } },                           // cut with a blade; a bare pine lives
