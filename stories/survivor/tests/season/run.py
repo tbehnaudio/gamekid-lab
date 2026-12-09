@@ -19,7 +19,8 @@ DAY = """() => { const C = CREWVIEW.crew, S = C.season, now = Date.now(), bots =
     const lying = {}; (C.ground || []).forEach(g => { if (near(g)) lying[g.item] = (lying[g.item] || 0) + 1; });
     const packs = {}; cast.forEach(c => Object.keys((c.bot && c.bot.pack) || {}).forEach(k => { if (c.bot.pack[k] > 0) packs[k] = (packs[k] || 0) + c.bot.pack[k]; }));
     const wood = C.things.filter(c => near(c) && (c.kind === 'woodrack' || c.kind === 'firepit')).reduce((a, c) => a + (c.wood || 0), 0);
-    return { name: t.name, stock: CREWVIEW.simStock(i), belly: mine.map(q => q.belly), thirst: mine.map(q => q.thirst == null ? null : q.thirst), pts, deeds, built, sites, lying, packs, wood, mats: cast.filter(c => c.bot && c.bot.matAt).length }; }); }"""
+    const camp = G.survivorWater ? G.survivorWater(h.x, h.y) : ''; let shoalFish = 0; Object.keys(C.shoals || {}).forEach(k => { if (k.indexOf(camp + ':') === 0) shoalFish += C.shoals[k][0] * 6 + C.shoals[k][1]; });
+    return { name: t.name, shoalFish, stock: CREWVIEW.simStock(i), belly: mine.map(q => q.belly), thirst: mine.map(q => q.thirst == null ? null : q.thirst), pts, deeds, built, sites, lying, packs, wood, mats: cast.filter(c => c.bot && c.bot.matAt).length }; }); }"""
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", headless=True, args=["--no-sandbox"])
     cx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True); cx.add_init_script(CLOCK); pg = cx.new_page(); errs = []

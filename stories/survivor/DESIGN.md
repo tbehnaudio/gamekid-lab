@@ -4141,3 +4141,25 @@ What was said on the call reached this chat afterwards; it fills in the flag und
 - Tom: "After you are done let me know the results then we will talk about them. Then when I say go, Please do a pass to sort and organize and re write as needed the entire game to be built in the most data efficiently way possible using the three drawer method."
 - So: first the results of today's work, then a talk, then on "go" the pass. It is a restructure: its own branch, a `WORKING_ON.md` line first, every open pull request merged before it starts (the repo's rule), and Tyler told.
 - Not started.
+
+### 2026-12-09 11:15, typed: storm damage, the roof, and "do everything". DECISIONS, and the go-ahead
+
+- **What a storm breaks becomes a heap to repair.** Tom: "When things break due to a storm, they should be an art heap and wait for more resources to be put in to repair."
+  - So (C): a broken thing is not gone. It lies as a heap where it stood, and takes resources again (how much: a dial) to stand again. The heap is a picture in the art drawer.
+- **The roof.** Tom: "Also the system for wearing out shelter fronds and replacing them." (As logged: rain wears the roof, fronds mend it.)
+- **The go-ahead.** Tom: "I want you to do everything including the three drawer pass in the correct order that you recommend."
+- **The order (C), and why:**
+  1. The test season now running: its results first, since they may change numbers.
+  2. The three-drawer pass, before anything more is built, so the shelter, the heap and the rest are built the tidy way once. Its own branch; open pull requests merged first; Tyler told.
+  3. The drying rack, then cooking that needs water.
+  4. The shelter in three steps, with the roof wearing in rain and mended with fronds.
+  5. Storm damage: a heap that waits for resources.
+  6. The rest of fishing: the won pole and net, made gear breaking, the net's cast picture, shoals on the host's map.
+  7. Trees spread wider at a big camp; computer players build the bench; then step 6 (the merge).
+
+- **THE THIRD TEST SEASON, 2026-12-09** (pole, net, bench and shoals in). Saved in `tests/season/run_2026-12-09b`.
+  - Every tribe made a pole on day 1 and a net by day 5.
+  - Fish did not flood the food: food found 214, 288, 248 (second run: 209, 284, 293). Fish off the shoals: 42, 159, 112 in 26 days.
+  - Food points up (a cooked fish is 2): 1,618, 2,235, 2,629 against 1,219, 1,671, 1,900. Scores: 4,204, 3,844, 5,120.
+  - Hunger no better: about 2 of 6 bellies empty at a day's end (2.15; it was 1.76).
+  - To look into: one tribe stopped fishing its shoals on day 13; one let its fire die on day 17.
