@@ -166,6 +166,7 @@ See it all on `survivor_balance.html`.
 - The screw pine's drawing stays as it is (Tom, 2026-12-08).
 - Bamboo: 3 canes a stand. Waits 3, 2, 1 days. The tribe shares them. Drawn two tiles tall, with clear joints.
 - Firewood: 2 sticks a tree. Waits 4, 2 days. Everyone shares a tree's sticks. Sticks show at its foot.
+- Twine: from the beach hibiscus (vau). 12 trees a camp, 2 lengths a tree, stripped with a blade. Waits 4, 2 days. (C)
 - Only a camp's 96 firewood trees drop sticks: 24 within 20 tiles, 36 out to 40, 36 out to 60. Its other trees give none. Trees far from every camp give as before.
 
 ## Building

@@ -35,9 +35,10 @@
      'person' somebody stands there,  'look' it only reads when you press A (a big tree, tree mail),  'rock' a rock.  null: a plain barrier or open ground.
      It goes by the KIND of thing, never by whether something is hidden in it: every bush and every tree answers alike,
      so being helped to face one gives nothing away. */
-  const LOOKED = 'tAVM';                                 // the dakua, the tree fern, the pandanus, tree mail
+  const LOOKED = 'tAVMY';                                // the dakua, the tree fern, the pandanus, tree mail, the beach hibiscus
+  const ON_GRASS = { Pg: 'P', Vg: 'V', Yg: 'Y' };         // the same plant standing on grass answers as it does on sand (2026-12-09: a blade in the hands did nothing at a palm, a screw pine or a hibiscus that stood on grass)
   function kindAt(x, y) {
-    const t = G.map.t[y] && G.map.t[y][x];
+    let t = G.map.t[y] && G.map.t[y][x]; if (ON_GRASS[t]) t = ON_GRASS[t];
     if (G.npcs.some(n => n.map === G.mapId && !n.hidden && n.tx === x && n.ty === y)) return 'person';
     if (typeof t !== 'string') return null;
     const i = t.indexOf('+'), item = i < 0 ? null : t.slice(i + 1);
