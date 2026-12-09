@@ -3912,3 +3912,4 @@ What was said on the call reached this chat afterwards; it fills in the flag und
   - Firewood: the two tribes that kept their fire all season had no sticks in reserve from day 8.
   - Building as before: everything by day 7, bamboo whole again by day 10 to 13, nothing to do 98% of the hours checked.
 - **Still one run each, not an average.**
+- **A test made steady (2026-12-09):** `bot_torch_test.py` failed now and then since step 4. A stand holds three canes now, and a tribemate cutting bamboo for a building could empty the stand the torch-maker was walking to. The game is right (they race for canes); the test now stands the rest of the tribe still for that part. All 107 tests pass.
