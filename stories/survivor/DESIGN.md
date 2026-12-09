@@ -4141,3 +4141,18 @@ What was said on the call reached this chat afterwards; it fills in the flag und
 - Tom: "After you are done let me know the results then we will talk about them. Then when I say go, Please do a pass to sort and organize and re write as needed the entire game to be built in the most data efficiently way possible using the three drawer method."
 - So: first the results of today's work, then a talk, then on "go" the pass. It is a restructure: its own branch, a `WORKING_ON.md` line first, every open pull request merged before it starts (the repo's rule), and Tyler told.
 - Not started.
+
+### 2026-12-09 11:15, typed: storm damage, the roof, and "do everything". DECISIONS, and the go-ahead
+
+- **What a storm breaks becomes a heap to repair.** Tom: "When things break due to a storm, they should be an art heap and wait for more resources to be put in to repair."
+  - So (C): a broken thing is not gone. It lies as a heap where it stood, and takes resources again (how much: a dial) to stand again. The heap is a picture in the art drawer.
+- **The roof.** Tom: "Also the system for wearing out shelter fronds and replacing them." (As logged: rain wears the roof, fronds mend it.)
+- **The go-ahead.** Tom: "I want you to do everything including the three drawer pass in the correct order that you recommend."
+- **The order (C), and why:**
+  1. The test season now running: its results first, since they may change numbers.
+  2. The three-drawer pass, before anything more is built, so the shelter, the heap and the rest are built the tidy way once. Its own branch; open pull requests merged first; Tyler told.
+  3. The drying rack, then cooking that needs water.
+  4. The shelter in three steps, with the roof wearing in rain and mended with fronds.
+  5. Storm damage: a heap that waits for resources.
+  6. The rest of fishing: the won pole and net, made gear breaking, the net's cast picture, shoals on the host's map.
+  7. Trees spread wider at a big camp; computer players build the bench; then step 6 (the merge).
