@@ -141,7 +141,7 @@ See it all on `survivor_balance.html`.
 ## Fire, pot, flint
 - One fire a camp. Three levels by wood. The camp's tribe earns 1 / 2 / 3 points an hour. A stick is an hour; a fire holds 8.
 - Only flint lights a fire. No rubbing sticks. Flint never lights a torch.
-- Flint (won or given): lights every time. Flint rock: one fire, spent, another turns up in that camp 50 to 60 tiles from the beach. One in the hands lights it too.
+- Flint (won or given): lights every time. Flint rock: one fire, spent, another turns up in that camp 50 to 60 tiles from the beach. A new place each time the rocks are laid. One in the hands lights it too.
 - One island rock a camp. It can be kept in reserve. A rock the host gives: one fire, no new one.
 - Pot: one place per person at the fire (within 3 steps), three at most. A lone cook stockpiles, only slower. This stops one player farming.
 - Batches: load, start, nothing added while it cooks. One clock, set by the slowest thing. Stopping restarts it.
@@ -242,7 +242,9 @@ See it all on `survivor_balance.html`.
 - Spear is skill: one shadow at a time, three throws. About 16 meals an hour.
 - TODO rod: luck, about 22 an hour. TODO raft: 1 in 3 big, about 30. Sizes: small 1, medium 2, big 3 meals.
 - Two ladders (Tom, 2026-12-09). Made gear fishes about half as well as its won twin. Made: pole, net. Won only: spear.
-- Made net: no day lock, the price is the brake. Its fish land on the sand: whoever picks one up has it. TODO.
+- Made net: 30 twine, no day lock. Takes two (the second within 2 tiles). 2 to 4 fish a cast, onto the sand: whoever picks one up has it. 2 casts a day in one camp's water, whoever casts. (C)
+- At the sea: net in hands, else spear, else pole, else net from the pack.
+- Bots with a pole gather twine for a net; an idle tribemate helps cast. (C)
 - Won gear never breaks. TODO made gear breaks after a while. TODO made net must not come early (cost and two people).
 - Won spear: steady. Won pole: swings, about the same on average (TODO; the 22 an hour above is out of date).
 - Made pole: 2 bamboo, 3 twine. Float, wait, A when it goes under. Wait 4 to 12 min; 1 in 5 it is 30 to 90 s. About 9 an hour. One fish a trip. Own, not a tribe tool. (C)

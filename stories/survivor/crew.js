@@ -302,7 +302,7 @@
   function hostFlintAgain(fx, fy) {                               // an island rock was spent: another turns up in that camp (as data.js, flintAgain)
     const camps = ((G.ISLAND_SET && G.ISLAND_SET.bounds) || []).filter(q => q.kind === 'camp').map(q => q.name), F0 = crew.flints || (crew.flints = {}), lying = n => (crew.ground || []).some(g => g.item === 'flintrock' && g.flint === n);
     const want = camps.filter(n => F0[n] != null && !lying(n)); if (!want.length || !G.survivorFlintSpot) return; const here = G.survivorCampOf ? G.survivorCampOf(fx, fy) : null, camp = here && want.includes(here) ? here : want[0];
-    F0[camp] = (F0[camp] || 0) + 1; const at = G.survivorFlintSpot(camp, F0[camp]); if (at) (crew.ground = crew.ground || []).push({ map: 'world', x: at.x, y: at.y, item: 'flintrock', by: 'ISLAND', flint: camp });
+    F0[camp] = (F0[camp] || 0) + 1; const at = G.survivorFlintSpot(camp, F0[camp], crew.flintSalt); if (at) (crew.ground = crew.ground || []).push({ map: 'world', x: at.x, y: at.y, item: 'flintrock', by: 'ISLAND', flint: camp });
   }
   /* ONLY FLINT LIGHTS A FIRE, FOR THEM TOO (Tom's rule of 2026-12-07; they lit one by rubbing sticks until now). The tribe's flint
      lights it and is kept. A flint rock lights one fire and is spent: one the host gave first, and for the island's own another turns up. */
@@ -435,6 +435,26 @@
       job.at = () => { if (Math.random() < BOTS.poleHit) { pk.fish = (pk.fish || 0) + 1; deedOf(p.cast, 'food'); quiet(); return botCookFind(p, job, 'fish'); } botHome(p); }; };
     botGo(p, job, shore, wait); return true;
   }
+  /* THE NET THEY MAKE (2026-12-09). Twine is gathered a trip at a time by those who already have a pole (the net job, in botScores),
+     until there is enough (BOTS.netAt, the catalogue's price); then the net is made. To fish with it one of the tribe who is doing
+     nothing is called to the shore: when both stand there the net is cast, if the camp's water has a cast left today (crew.nets, as
+     the game counts it). The fish go to the two of them: the caster the bigger half. */
+  const netWater = p => (G && G.survivorNet) ? G.survivorNet(p.home.x, p.home.y).water : 'sea';
+  const netLeft = p => { const NT = window.SURVIVOR_CATALOG.TUNE.net, q = (crew.nets || {})[netWater(p)]; return NT.casts - (q && q[0] === dayKey() ? q[1] : 0); };
+  function botNetFish(p) {
+    const pk = botPack(p.cast), L = botLand(p), NT = window.SURVIVOR_CATALOG.TUNE.net, job = { kind: 'netfish', limit: 1e9 }; if (!L || !L.shore || !L.shore.length || netLeft(p) < 1) return false;
+    const mate = people.find(q => q !== p && isBot(q) && q.seen && q.tribe === p.tribe && !q.job && !(q.cast.bot && q.cast.bot.off)); if (!mate) return false;
+    const shore = nearestOf(p, L.shore, () => true); if (!shore) return false;
+    const mjob = { kind: 'nethelp', limit: 1e9 }; botGo(mate, mjob, shore, () => { mjob.stage = 'work'; mjob.until = tick + 36000; mjob.at = () => botHome(mate); });
+    const cast = () => { if (p.job !== job) return; job.stage = 'work'; job.until = tick + NT.work * BOTS.press; job.at = () => {
+        const near = mate.job === mjob && Math.max(Math.abs(mate.x - p.x), Math.abs(mate.y - p.y)) <= NT.near + 1;
+        if (!near) { if ((job.tries = (job.tries || 0) + 1) < 40 && mate.job === mjob) { job.until = tick + 120; return; } if (mate.job === mjob) botHome(mate); return botHome(p); }   // they wait for the other to come
+        if (netLeft(p) < 1) { botHome(mate); return botHome(p); }
+        const k = netWater(p), q = (crew.nets = crew.nets || {})[k], n = NT.fish[0] + Math.floor(Math.random() * (NT.fish[1] - NT.fish[0] + 1)), mine = Math.ceil(n / 2), mp = botPack(mate.cast);
+        crew.nets[k] = [dayKey(), (q && q[0] === dayKey() ? q[1] : 0) + 1]; pk.fish = (pk.fish || 0) + mine; mp.fish = (mp.fish || 0) + (n - mine); deedOf(p.cast, 'food'); quiet();
+        botHome(mate); botCookFind(p, job, 'fish'); }; };
+    botGo(p, job, shore, cast); return true;
+  }
   const twineAt = (q, now) => { const TW = window.SURVIVOR_CATALOG.VIEWS.TWINE(), o = (crew.vau || {})[q[0] + ',' + q[1]] || [0, 0]; return TW.each - GROW(o[0], o[1], TW.each, TW.gaps, now)[0]; };   // strips of bark on a beach hibiscus, as the game counts them (data.js, vauNow)
   const twineCut = (q, now) => { const TW = window.SURVIVOR_CATALOG.VIEWS.TWINE(), k = q[0] + ',' + q[1], o = (crew.vau = crew.vau || {})[k] || [0, 0], r = GROW(o[0], o[1], TW.each, TW.gaps, now); if (TW.each - r[0] < 1) return false; crew.vau[k] = window.SURVIVOR_CATALOG.take(r[0], r[1], now); return true; };
   const GROW = (taken, since, each, gaps, now) => window.SURVIVOR_CATALOG.grow(taken, since, each, gaps, now, 86400000 * GK());   // the one regrowth rule (catalog.js): the same sum the game does
@@ -559,6 +579,7 @@
       const RK0 = window.SURVIVOR_CATALOG.RESOURCES.rock, odds = Math.max(0.05, RK0.gives.grub.aDay / RK0.camp.n);
       const d = q => q ? Math.abs(q[0] - p.x) + Math.abs(q[1] - p.y) : 1e9, pick = !rock || (palm && d(palm) <= d(rock) / odds) ? (palm || rock) : rock;
       const fp = fishPlan(p); if (fp && (!pick || dial('food') >= 2 || Math.random() < BOTS.fishAt)) return botFish(p, fp);
+      if (!fp && pk0.net > 0 && (!pick || dial('food') >= 2 || Math.random() < BOTS.fishAt) && botNetFish(p)) return;   // the net they made, and someone to cast it with
       if (!fp && pk0.pole > 0 && (!pick || dial('food') >= 2 || Math.random() < BOTS.fishAt) && botPoleFish(p)) return;   // no spear: the pole they made   // the tribe's spear: the keen always fish, the rest now and then
       if (pick && pick === palm) return botGo(p, { kind: 'palm', claim: palm[0] + ',' + palm[1], limit: 1e9 }, palm, () => {
         const k = palm[0] + ',' + palm[1], q = (crew.palms = crew.palms || {})[k] || [0, 0]; if (!palmHas(palm[0], palm[1], Date.now())) return botHome(p);
@@ -662,6 +683,16 @@
         botLeg(p, job, q, 'go', BOTS.work / 2, () => { while ((pk1.twine || 0) < PC.twine && twineCut(q, Date.now())) { pk1.twine = (pk1.twine || 0) + 1; quiet(); } strip(); }, () => { L.vaus.splice(L.vaus.indexOf(q), 1); strip(); return true; }); };
       const cane = () => botLeg(p, job, caneP, 'go', BOTS.press * PC.bamboo, () => { const k = caneP[0] + ',' + caneP[1], t = Date.now(), st = canesAt(k, t); if (st.left < PC.bamboo) return back(); st.q[0] += PC.bamboo; if (!st.q[1]) st.q[1] = t; (crew.bamboo = crew.bamboo || {})[k] = st.q; pk1.bamboo = (pk1.bamboo || 0) + PC.bamboo; quiet(); strip(); });
       return botGo(p, job, [machP.x, machP.y], () => { if (!machP.take()) return botHome(p); pk1.machete = 1; p.tools = { machete: 1 }; quiet(); cane(); }); });
+    /* THEIR TWINE NET (2026-12-09). Those who have made their pole go on to a net when nobody in the tribe has one: the machete, every
+       strip of twine they can reach, the machete back; made once they hold the price. */
+    const NC = window.SURVIVOR_CATALOG.CRAFTS.net.needs, tribeNet = people.some(q => q.tribe === p.tribe && q.cast && botPack(q.cast).net > 0);
+    const wantNet = pk0.pole > 0 && !tribeNet && dial('food') >= 2 && !toolNear(p, 'fishgear'), machN = wantNet && (pk0.twine || 0) < NC.twine ? toolNear(p, 'machete') : null, vauN = machN ? nearestOf(p, L.vaus || [], q => twineAt(q, now) > 0) : null;
+    if (wantNet && (pk0.twine || 0) >= NC.twine) { pk0.twine -= NC.twine; pk0.net = 1; deedOf(p.cast, 'build', 1); quiet(); }
+    add('net', vauN ? 0.6 : 0, dial('food') * tilt, () => { const job = { kind: 'net', limit: 1e9 }, pk1 = botPack(p.cast);
+      const back = () => botLeg(p, job, [machN.x, machN.y], 'return', BOTS.work / 2, () => { if (pk1.machete > 0) { pk1.machete = 0; machN.put(); p.tools = {}; quiet(); } botHome(p); });   // THE MACHETE GOES STRAIGHT BACK
+      const strip = () => { if ((pk1.twine || 0) >= NC.twine || !(pk1.machete > 0)) return back(); const q = nearestOf(p, L.vaus || [], v => twineAt(v, Date.now()) > 0); if (!q) return back();
+        botLeg(p, job, q, 'go', BOTS.work / 2, () => { while ((pk1.twine || 0) < NC.twine && twineCut(q, Date.now())) { pk1.twine = (pk1.twine || 0) + 1; quiet(); } strip(); }, () => { L.vaus.splice(L.vaus.indexOf(q), 1); strip(); return true; }); };
+      return botGo(p, job, [machN.x, machN.y], () => { if (!machN.take()) return botHome(p); pk1.machete = 1; p.tools = { machete: 1 }; quiet(); strip(); }); });
     /* THE TRIBE'S OWN FIRE PIT (2026-12-09, step 5). A tribe with no fire pit rings one: 8 loose stones (catalog.js, BUILDS.pit), picked up
        from the stone patches round camp (on the beach, where they come back; inland, where they do not: never from under the grub rocks).
        It comes before the other building, and those who mind the fire help as well as the builders. They carry an armful a trip, gathered
@@ -2261,6 +2292,7 @@
     if (pk.machete > 0) return 'machete';
     if (pk.fishgear > 0 && j.kind === 'fish') return 'fishgear';
     if (pk.pole > 0 && j.kind === 'polefish') return 'pole';
+    if (pk.net > 0 && j.kind === 'netfish') return 'net';
     return null;
   }
   function lookOf(p) {
@@ -3427,9 +3459,9 @@
   /* A FLINT ROCK AT EVERY TRIBE'S CAMP (Tom, 2026-12-07: "each camp is supposed to have one flint rock that randomly spawns"). Begin lays
      the first, anywhere inside the camp's bounds; the game lays the next each time one is spent (data.js, THE FLINT ROCK). */
   function campFlints() {
-    const S = crew.season; crew.flints = {}; crew.ground = (crew.ground || []).filter(g => g.item !== 'flintrock'); if (!G || !G.survivorFlintSpot) return 0; let n = 0;
+    const S = crew.season; crew.flints = {}; crew.flintSalt = Date.now();   /* a new place each time they are laid (Tom, 2026-12-09) */ crew.ground = (crew.ground || []).filter(g => g.item !== 'flintrock'); if (!G || !G.survivorFlintSpot) return 0; let n = 0;
     S.tribes.forEach((tr, ti) => { if (!S.cast.some(c => c.tribe === ti)) return; const b = G.islandBeach && G.islandBeach(tr.camp), camp = b && G.survivorCampOf(b.x, b.y); if (!camp || crew.flints[camp] != null) return;
-      const at = G.survivorFlintSpot(camp, 0); if (!at) return; crew.flints[camp] = 0; crew.ground.push({ map: 'world', x: at.x, y: at.y, item: 'flintrock', by: 'ISLAND', flint: camp }); n++; });   // the island's, as every one after it (data.js, flintAgain)
+      const at = G.survivorFlintSpot(camp, 0, crew.flintSalt); if (!at) return; crew.flints[camp] = 0; crew.ground.push({ map: 'world', x: at.x, y: at.y, item: 'flintrock', by: 'ISLAND', flint: camp }); n++; });   // the island's, as every one after it (data.js, flintAgain)
     return n;
   }
   function campWells() {
@@ -3458,7 +3490,7 @@
   }
   function begin() {
     const S = crew.season; if (!S.cast.length) return;               // nobody to begin with (the button is grey)
-    S.begun = true; S.begunAt = Date.now(); S.sizes = S.tribes.map((t, i) => S.cast.filter(c => c.tribe === i).length);   /* how many live at each camp, for good: food is per player (Tom, 2026-12-09) */ admin = false; crew.palms = {}; crew.pines = {}; crew.rocks = {}; crew.bamboo = {}; crew.sticks = {}; crew.stones = {}; crew.vau = {}; S.cast.forEach(c => { delete c.out; delete c.gone; delete c.bot; });   // a new season: nobody is voted out   // a new season: every palm is whole again, every rock unturned
+    S.begun = true; S.begunAt = Date.now(); S.sizes = S.tribes.map((t, i) => S.cast.filter(c => c.tribe === i).length);   /* how many live at each camp, for good: food is per player (Tom, 2026-12-09) */ admin = false; crew.palms = {}; crew.pines = {}; crew.rocks = {}; crew.bamboo = {}; crew.sticks = {}; crew.stones = {}; crew.vau = {}; crew.nets = {}; S.cast.forEach(c => { delete c.out; delete c.gone; delete c.bot; });   // a new season: nobody is voted out   // a new season: every palm is whole again, every rock unturned
     document.body.classList.remove('menu'); tab = 'live'; if (!S.cast.some(c => c.id === S.me)) S.me = (S.cast.find(c => c.cpu === false) || S.cast[0]).id;   // this device's player: the first real one, if there is one
     if (!crew.schedule && SCH) { if (!setup) setup = Object.assign({}, SCH.DEFAULTS, { start: today() }); crew.schedule = SCH.build(Object.assign(setup, SEA.forSchedule(S.rules), { players: S.cast.length })); }
     /* on a phone the panel drops out of the way: the map is the news */
@@ -3596,9 +3628,13 @@
      the cast, the tribes and where everyone stands carry on, and nothing is deleted from the device. Ending a season is the other
      thing: it freezes everything where it is. */
   function resetAll() {
-    crew.things = crew.things.filter(c => c.fixed); crew.palms = {}; crew.pines = {}; crew.rocks = {}; crew.bamboo = {}; crew.sticks = {}; crew.stones = {}; crew.vau = {};   // the wells Begin put at the camps are part of the set, not of the board: they stay
+    crew.things = crew.things.filter(c => c.fixed); crew.palms = {}; crew.pines = {}; crew.rocks = {}; crew.bamboo = {}; crew.sticks = {}; crew.stones = {}; crew.vau = {}; crew.nets = {};   // the wells Begin put at the camps are part of the set, not of the board: they stay
     const S = crew.season; if (S) S.packs = {};
     crew.ground = []; crew.mats = {}; crew.packs = {};
+    /* THE COMPUTER PLAYERS' PACKS TOO (Tom, 2026-12-09: "Clearing the board should be clearing the flint rock"). A flint rock one of them had
+       picked up stayed in its pack through Clear board, with the pole, net and twine it had made; and its mat was still counted as laid. */
+    if (S) (S.cast || []).forEach(c => { if (c.bot) { c.bot.pack = {}; delete c.bot.matAt; delete c.bot.torches; } });
+    people.forEach(p => { p.tools = {}; });
     if (S && S.begun) campFlints();                              // each camp's flint rock is part of the set too: a fresh one is laid
     scoreFeed.length = 0; scoreSeen = {}; try { localStorage.removeItem(FEED_KEY); } catch (e) { /* fine */ }
     people.forEach(p => { p.matAt = null; p.packAt = null; p.has = []; delete p.torch; });
