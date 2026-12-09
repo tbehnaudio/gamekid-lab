@@ -4061,3 +4061,9 @@ What was said on the call reached this chat afterwards; it fills in the flag und
   - **Not in it:** the won net; made gear breaking; the net's own picture of the cast (it uses the work dots for now).
 - **FIXED 2026-12-09: the flint rock lies in a new place each time the rocks are laid** (Begin, or Clear board). It was worked out from the camp's name alone, so it was always the same tile. Still 50 to 60 tiles from the beach, and still the same on every device. Test: `tests/flint_place_test.py`.
 - **FIXED 2026-12-09 09:00: Clear board clears the flint rock.** Tom: "Clearing the board should be clearing the flint rock". Two things were wrong. The fresh rock was laid on the very tile the old one lay on, so it looked untouched (fixed above: a new place each laying). And a computer player that had picked one up kept it in its pack through Clear board, with anything it had made. Clear board now empties the computer players' packs as well, and forgets their mats and torches. Test: `tests/reset_test.py`.
+
+### 2026-12-09, about 09:40, by voice: how the net is limited. LOGGED, A DIRECTION, NOT BUILT
+
+- Tom: "I don't think a cast limit is the right way of limiting it." "Shouldn't it be limited by the rate of fish?" "Perhaps, maybe".
+- Put to him (C): the water by a camp holds a shoal. A cast takes from it and it fills back over time, slowest from empty: the one regrowth rule the plants use. Then the net is limited by the sea, not by a counter. The shoal is for the net only; the spear and the pole stay limited by effort ("Fish is not scaled"), unless he says otherwise.
+- He has not said yes or build. Until he does, what is built stays: 2 casts a day in one camp's water (Claude's, and he does not think it right).
