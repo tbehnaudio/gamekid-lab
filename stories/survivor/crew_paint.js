@@ -81,19 +81,19 @@
     if (H.mode === 'island' && !H.farOut && H.G.survivorBambooArt && H.G.tiles && H.G.tiles.g) { const now = Date.now(), bm = H.crew.bamboo || {};
       Object.keys(bm).forEach(k => { if (!(bm[k] && bm[k][0] > 0)) return; const left = H.canesAt(k, now).left, n = Math.ceil(left * 3 / (((H.G && H.G.SURVIVOR_BAMBOO) || { each: 3 }).each)); if (n >= 3) return;
         const c = k.split(',').map(Number); if (H.tileOf('world', c[0], c[1]) !== 'm') return;
-        tile(H.G.tiles.g, 'world', c[0], c[1]); tile(H.cutStand(n), 'world', c[0], c[1]);
+        tile(H.G.tiles.g, 'world', c[0], c[1]); tile(cutStand(n), 'world', c[0], c[1]);
         const up = H.tileOf('world', c[0], c[1] - 1); if (up && H.G.tiles[up]) tile(H.G.tiles[up], 'world', c[0], c[1] - 1); if (n && H.G.survivorBambooTopPic) tile(H.G.survivorBambooTopPic(n), 'world', c[0], c[1] - 1); }); }
     /* sleeping mats */
-    if (H.layers.mats) H.matsList().forEach(m => tile(H.bigPic('mat'), m.map, m.x, m.y, null, true));
+    if (H.layers.mats) H.matsList().forEach(m => tile(bigPic('mat'), m.map, m.x, m.y, null, true));
     /* what the crew has placed */
-    H.crew.things.forEach(c => { if (c.kind !== 'spot' && H.inMode(c.map)) tile(H.bigPic((c.kind === 'rack' || H.isCamp(c.kind) || H.isBox(c.kind) || H.isBuilt(c.kind)) && H.G.ISLAND.lays ? H.G.ISLAND.lays(c) : c.kind), c.map, c.x, c.y, null, true); });
+    H.crew.things.forEach(c => { if (c.kind !== 'spot' && H.inMode(c.map)) tile(bigPic((c.kind === 'rack' || H.isCamp(c.kind) || H.isBox(c.kind) || H.isBuilt(c.kind)) && H.G.ISLAND.lays ? H.G.ISLAND.lays(c) : c.kind), c.map, c.x, c.y, null, true); });
     /* a backpack the player has set down */
     const you = H.person('YOU');
     if (you && you.seen && you.packAt && H.inMode(you.packAt.map) && (you.packAt.map === 'world' || H.maps[you.packAt.map])) { const q = H.wpx(you.packAt.map, you.packAt.x, you.packAt.y); H.ctx.drawImage(H.G.itemIcon('pack'), X(q[0] + 4), Y(q[1] + 5), Math.ceil(8 * s), Math.ceil(8 * s)); }
     /* what players have left lying about (a coconut that fell, a grub, a thing set down): the host sees it and can take it away */
     if (H.hostPuff) { const q = H.wpx('world', H.hostPuff.x, H.hostPuff.y), k = H.hostPuff.t / 90; for (let i = 0; i < 5; i++) { H.ctx.globalAlpha = Math.max(0, 0.75 - k) * (1 - i * 0.12); H.ctx.fillStyle = i % 2 ? '#c2c3c7' : '#fff1e8'; H.ctx.beginPath(); H.ctx.arc(X(q[0] + 8 + Math.sin(H.hostPuff.t / 9 + i * 2) * (3 + i)), Y(q[1] - 2 - k * 26 - i * 4), Math.max(2, (3 + i * 1.2 + k * 5) * s), 0, 6.3); H.ctx.fill(); } H.ctx.globalAlpha = 1; }   // the snuff's smoke
     H.groundList().forEach(g => { const q = H.wpx('world', g.x, g.y), ic = H.G.itemIcon(g.item), z = Math.max(11, Math.ceil(8 * s)), o = (z - Math.ceil(8 * s)) / 2; if (ic) H.ctx.drawImage(ic, X(q[0] + 4) - o, Y(q[1] + 5) - o, z, z); });   // never smaller than 11 dots: found at any zoom
-    if (H.layers.mats) H.packsList().forEach(m => tile(H.bigPic('pack'), m.map, m.x, m.y));
+    if (H.layers.mats) H.packsList().forEach(m => tile(bigPic('pack'), m.map, m.x, m.y));
     if (H.sel && H.sel.ground) ring('world', H.sel.ground[0], H.sel.ground[1], '#0a66d8');
     /* hidden things: a badge only the crew sees */
     if (H.layers.hidden) H.crew.things.forEach(c => {
@@ -104,7 +104,7 @@
       H.ctx.globalAlpha = c.found ? 0.45 : 1; H.ctx.drawImage(H.G.itemIcon(c.holds.type), Math.round(bx - R * 0.62), Math.round(by - R * 0.62), Math.round(R * 1.24), Math.round(R * 1.24)); H.ctx.globalAlpha = 1;
     });
     /* a ghost of the thing being placed, under a mouse */
-    if (H.armed && H.hover && !H.pts.size) { const r = H.spotOf(H.hover[0], H.hover[1]); if (r) { tile(H.bigPic(H.armed.move ? (H.thing(H.armed.move) || {}).kind || 'bush' : H.armed.kind), r.map, r.x, r.y, 0.6); ring(r.map, r.x, r.y, H.canPlace(r) ? '#c9302c' : '#1f8a4c'); } }
+    if (H.armed && H.hover && !H.pts.size) { const r = H.spotOf(H.hover[0], H.hover[1]); if (r) { tile(bigPic(H.armed.move ? (H.thing(H.armed.move) || {}).kind || 'bush' : H.armed.kind), r.map, r.x, r.y, 0.6); ring(r.map, r.x, r.y, H.canPlace(r) ? '#c9302c' : '#1f8a4c'); } }
     /* what is selected */
     if (H.sel && H.sel.thing && H.thing(H.sel.thing) && H.inMode(H.thing(H.sel.thing).map)) { const c = H.thing(H.sel.thing); ring(c.map, c.x, c.y, '#0a66d8'); }
     if (H.sel && H.sel.spot && H.inMode(H.sel.spot[0])) ring(H.sel.spot[0], H.sel.spot[1], H.sel.spot[2], '#0a66d8');
@@ -129,12 +129,12 @@
          hung off the torch instead: close up, everyone not carrying a torch got the far-out dot on their body and no name.
          The torch now sits inside the close-up branch, and the far-out dot is far out only again. name_tags_test.py holds it. */
       if (!H.farOut) { const lk = H.lookOf(p), st = lk.style || style, bx = X(p.px + 8) - big / 2, by = Y(p.py + 16) - big;
-        H.ctx.drawImage(H.G.survivorPosed && p.real ? H.G.survivorPosed(st, p.dir, frame, { kick: (p.look || {}).kick, hit: (p.look || {}).hit, hand: lk.hand, crouch: p.crouch }) : H.downIf(p, H.G.sprite(st, p.dir, frame)), bx, by, big, big);   // a player: posed as their own screen shows them (the kick, the punch, the arms up, crouched)
+        H.ctx.drawImage(H.G.survivorPosed && p.real ? H.G.survivorPosed(st, p.dir, frame, { kick: (p.look || {}).kick, hit: (p.look || {}).hit, hand: lk.hand, crouch: p.crouch }) : downIf(p, H.G.sprite(st, p.dir, frame)), bx, by, big, big);   // a player: posed as their own screen shows them (the kick, the punch, the arms up, crouched)
         /* WHAT THEY HOLD, DRAWN AS THEIR OWN SCREEN DRAWS IT (Tom, 2026-12-07, 21:59 call: the views must match). The game's own
            drawing (data.js, G.survivorDrawHeld) from the same record, at this map's size. It replaced a container over the head
            and a torch at a fixed spot, which were all this map used to show. */
         if (H.G.survivorDrawHeld && lk.hand) H.G.survivorDrawHeld(Object.assign({}, lk, { style: st, dir: p.dir }), { x: bx, y: by }, { ctx: H.ctx, s: big / 16 }); }
-      else if (!(p.tribe && !p.real && !picked)) H.ctx.drawImage(H.downIf(p, H.G.sprite(style, p.dir, frame)), X(p.px + 8) - big / 2, Y(p.py + 16) - big, big, big);
+      else if (!(p.tribe && !p.real && !picked)) H.ctx.drawImage(downIf(p, H.G.sprite(style, p.dir, frame)), X(p.px + 8) - big / 2, Y(p.py + 16) - big, big, big);
       else { if (p.tribe && !p.real && !picked) { farDots++; H.ctx.fillStyle = H.pinCol(p.tribe.color); H.ctx.beginPath(); H.ctx.arc(X(p.px + 8), Y(p.py + 8), 3.7, 0, 6.3); H.ctx.fill(); H.ctx.strokeStyle = '#000'; H.ctx.lineWidth = 1.4; H.ctx.stroke(); H.ctx.globalAlpha = 1; return; }   /* a bright dot with a black edge (pinCol) */ H.ctx.fillStyle = '#0a66d8'; H.ctx.beginPath(); H.ctx.arc(X(p.px + 8), Y(p.py + 8), 6, 0, 6.3); H.ctx.fill(); H.ctx.strokeStyle = '#fff'; H.ctx.lineWidth = 2; H.ctx.stroke(); }   // far out: a dot for each player, in their tribe's colour; the player on this device and whoever is picked, blue
       const name = p.who + (p.real && !on ? ' (last seen)' : ''), w = H.ctx.measureText(name).width + 10, lx = X(p.px + 8);
       /* NAME TAGS STAY PUT (Tom, 2026-12-03: "I liked it better when the dots were outside the name ... I also liked it better when
@@ -285,6 +285,31 @@
     Object.keys(H.labA).forEach(k => { if (!(k in shown)) { delete H.labA[k]; delete H.labS[k]; } });   // gone from view: forgotten
     H.ctx.restore();
   }
+  function parch(v, w) {                                         // a parchment, as the host sees it: the player's own pen strokes, or (for the ones this page plays) the name
+    const c = document.createElement('canvas'); c.width = 68; c.height = 36; const x = c.getContext('2d'); x.fillStyle = H.G.PAL[H.G.C.BT]; x.fillRect(0, 0, 68, 36); x.fillStyle = H.G.PAL[H.G.C.AM]; x.fillRect(0, 0, 68, 1); x.fillRect(0, 35, 68, 1);
+    x.fillStyle = H.G.PAL[H.G.C.IN];
+    if (v.ink && v.ink.length) v.ink.forEach(n => x.fillRect(n % 68, Math.floor(n / 68), 1, 1));
+    else { x.font = 'bold 13px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.save(); x.translate(34, 19); x.rotate(((v.by || '').length % 5 - 2) * 0.04); x.fillText(v.for, 0, 0, 62); x.restore(); }
+    c.style.cssText = 'width:' + w + 'px;height:' + Math.round(w * 36 / 68) + 'px;image-rendering:pixelated;border-radius:4px;flex:none'; return c;
+  }
+  function bigPic(kind) {                                       // a placed thing, on clear glass
+    if (!H.pics[kind]) { const c = H.G.makeCanvas(16, 16); H.G.ISLAND_ART[kind === 'spot' ? 'bush' : kind](c.p); H.pics[kind] = c.c; }
+    return H.pics[kind];
+  }
+  function thumb(kind, hold, ground) {                          // a small picture for lists: the thing on its ground, and what is inside
+    const c = document.createElement('canvas'); c.width = c.height = 16;
+    const x = c.getContext('2d');
+    x.drawImage(H.G.tiles[ground || 'g'], 0, 0);
+    if (kind) x.drawImage(bigPic(kind), 0, 0);
+    if (hold) x.drawImage(H.G.itemIcon(hold), kind ? 8 : 4, kind ? 0 : 4);
+    return c;
+  }
+  function icon(id) { const c = document.createElement('canvas'); c.width = c.height = 8; c.getContext('2d').drawImage(H.G.itemIcon(id), 0, 0); return c; }
+  const cutStands = []; function cutStand(n) { return H.cutStands[n] || (H.cutStands[n] = (() => { const q = H.G.makeCanvas(16, 16); H.G.survivorBambooArt(q.p, n); return q.c; })()); }
+  function downIf(p, im) { if (!p.crouch || !im) return im; let c = H.folds.get(im); if (!c) { c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 16, 8, 0, 4, 16, 8); x.drawImage(im, 0, 12, 16, 4, 0, 12, 16, 4); H.folds.set(im, c); } return c; }
+  function face(p) { const c = document.createElement('canvas'); c.width = c.height = 16; c.getContext('2d').drawImage(H.G.sprite(p.real && !p.pack ? p.bare : p.style, 'down', 0), 0, 0); return c; }
 /*PAINTERS*/
-  window.SURVIVOR_HOST_PAINT = { drawIsles, drawRisk, drawLongboat, drawBoats, paintMap, drawTrails, drawIsland, drawFilm, seaTags, mapLabels /*EXPORTS*/ };
+  function spritePic(im) { const cv = document.createElement('canvas'); cv.width = cv.height = 16; cv.getContext('2d').drawImage(im, 0, 0); return cv; }   // a body's picture as a canvas of its own, for a card
+  function mirror(c, src) { const x = c.getContext('2d'); x.imageSmoothingEnabled = false; try { x.drawImage(src, 0, 0, c.width, c.height); } catch (e) { /* not ready */ } }   // the host's own game screen, shown big
+  window.SURVIVOR_HOST_PAINT = { drawIsles, drawRisk, drawLongboat, drawBoats, paintMap, drawTrails, drawIsland, drawFilm, seaTags, mapLabels, parch, bigPic, thumb, icon, cutStand, downIf, face, spritePic, mirror /*EXPORTS*/ };
 })();

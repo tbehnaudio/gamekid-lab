@@ -598,17 +598,13 @@
   const INK = { '~': C.SA, '.': C.MT, j: C.EM, d: C.BT, h: C.LV, u: C.SK, l: C.SK, r: C.PE, w: C.TL, v: C.WN, f: C.RO, a: C.CR, k: C.PE, x: C.IN };
   G.overlays.push(function drawIslandMap() {
     if (!mapOn) return;
-    if (!chartPic) { const c = G.makeCanvas(MW, MH); for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { let ink = null; for (let j = 0; j < ST && ink == null; j++) for (let i = 0; i < ST; i++) { const q = sq(x * ST + i, y * ST + j); if (q !== '~') { ink = INK[q] == null ? C.MT : INK[q]; break; } } c.p.px(x, y, ink == null ? C.SA : ink); } chartPic = c.c; }   // a big chart is shrunk: a dot is land if any square under it is
-    G.rect(0, 0, 160, 144, C.IN); G.rect(9, 17, MW + 2, MH + 2, C.CR);
-    G.ctx.drawImage(chartPic, 10, 18);
-    G.text(SET ? SET.name : 'THE ISLAND', 10, 5, C.CR); G.text(G.btn('B') + ' BACK', 160 - 10 - (G.btn('B').length + 5) * 6, 5, C.SK);
-    const at = G.islandPlace(), mx = 10 + Math.floor(at.x / K / ST), my = 18 + Math.floor(at.y / K / ST), on = (G.tick >> 3) & 1;
-    G.rect(mx - 2, my - 2, 5, 5, on ? C.IN : C.CR); G.rect(mx - 1, my - 1, 3, 3, on ? C.CR : C.RB);   // you
-    G.text(zoneOf(at.x, at.y), 10, 136, C.CR);
+    if (!chartPic) chartPic = G.SURVIVOR_VIEW.chartPic(MW, MH, ST, sq, INK);
+    const at = G.islandPlace();
+    G.SURVIVOR_VIEW.chart({ pic: chartPic, w: MW, h: MH, name: SET ? SET.name : 'THE ISLAND', mx: Math.floor(at.x / K / ST), my: Math.floor(at.y / K / ST), zone: zoneOf(at.x, at.y) });
   });
   /* the whole chart, a dot a square, for the player's own view of a boat trip (cast.js: "a bird's eye view of you and your group") */
   let seaPic = null;
-  G.islandSeaPic = function () { if (!seaPic) { const c = G.makeCanvas(CW, CH); for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) { const q = sq(x, y); c.p.px(x, y, q === '~' ? C.SA : INK[q] == null ? C.MT : INK[q]); } seaPic = c.c; } return seaPic; };
+  G.islandSeaPic = function () { if (!seaPic) { seaPic = G.SURVIVOR_VIEW.chartPic(CW, CH, 1, sq, INK); } return seaPic; };
   G.islandMap = async function () {
     mapOn = true; G.input.clear();
     while (true) { await G.frame(); const b = G.input.pop(); if (b === 'a' || b === 'b' || b === 'start') break; }

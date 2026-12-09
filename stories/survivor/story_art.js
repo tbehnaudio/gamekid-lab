@@ -698,7 +698,88 @@
     G.rect(x - 6, y - 6, PW2 * 2 + 12, PH2 * 2 + 12, AM); G.rect(x - 4, y - 4, PW2 * 2 + 8, PH2 * 2 + 8, BT); G.rect(x - 4, y + PH2 * 2 + 2, PW2 * 2 + 8, 2, PE);
     if (ink && ink.length) ink.forEach(n => G.rect(x + (n % PW2) * 2, y + Math.floor(n / PW2) * 2, 2, 2, IN)); else if (name) G.textCenter(name, y + PH2 - 8, IN, 2); }
   const ghost = {};
+  /* POSES MADE FROM THE BODY'S OWN PICTURES (the arm over walking legs, the crouch, arms up, no hands): moved whole from
+     moves.js, 2026-12-09. moves.js chooses which; these make the picture. */
+  G.SURVIVOR_POSES = (function () {
+  const pairs = new WeakMap(), low = new WeakMap();
+  function armOver(top, legs) {                          // the top twelve rows of one picture over the bottom four of another
+    let m = pairs.get(top); if (!m) pairs.set(top, m = new WeakMap());
+    let c = m.get(legs);
+    if (!c) { const s = G.makeCanvas(16, 16); s.x.drawImage(legs, 0, 0); s.x.clearRect(0, 0, 16, 12); s.x.drawImage(top, 0, 0, 16, 12, 0, 0, 16, 12); c = s.c; m.set(legs, c); }
+    return c;
+  }
+  const lowKick = new WeakMap();
+  function foldedKick(im) {                              // crouched and kicking: fold the body but keep the bottom five rows whole, where the kicking foot is
+    let c = lowKick.get(im);
+    if (!c) { const s = G.makeCanvas(16, 16); s.x.drawImage(im, 0, 0, 16, 8, 0, 3, 16, 8); s.x.drawImage(im, 0, 11, 16, 5, 0, 11, 16, 5); c = s.c; lowKick.set(im, c); }
+    return c;
+  }
+  function folded(im) {
+    let c = low.get(im);
+    if (!c) { const s = G.makeCanvas(16, 16); s.x.drawImage(im, 0, 0, 16, 8, 0, 4, 16, 8); s.x.drawImage(im, 0, 12, 16, 4, 0, 12, 16, 4); c = s.c; low.set(im, c); }
+    return c;
+  }
+  /* HOLDING UP (Tom, 2026-12-02: "make sure the visual is very clean and the holding looks good per industry standard").
+     The way the classic top-down games show a thing being carried: both arms straight up beside the head, the hands at the top,
+     and the thing resting on them, right on top of the head (no gap, and no bob of its own: it moves only as he does). Seen
+     from the side, the near arm only. The arms are thin (one dot of sleeve, one of outline) like the punching arm. */
+  const up = new WeakMap();
+  function armsUp(im, style, dir) {
+    let m = up.get(im); if (!m) up.set(im, m = {});
+    if (m[dir]) return m[dir];
+    const s = G.makeCanvas(16, 16), p = s.p, P = G.partsOf('person'), top = style.small ? P.headTop.small : style.kid ? P.headTop.kid : P.headTop.adult, by = top + P.headToBody;
+    const skin = style.skin == null ? G.C.PE : style.skin, cloth = style.cloth == null ? G.C.PW : style.cloth, IN = G.C.IN, side = dir === 'left' || dir === 'right';
+    s.x.drawImage(im, 0, 0);
+    [3, 12].forEach(x => s.x.clearRect(x, by, 1, 5));                     // hands that hung or pumped beside the body
+    if (side) { const near = dir === 'left' ? 5 : 10; p.px(near, by + 2, cloth); } else { p.px(4, by + 2, IN); p.px(11, by + 2, IN); }   // the hanging hands go: the body's outline (or the sleeve) is back
+    const arm = (x, out) => { p.rect(out, top + 1, 1, by - top, IN); p.rect(x, top + 2, 1, by - top - 1, cloth); p.px(x, top + 1, skin); p.px(out, top, IN); p.px(x, top, IN); };
+    if (!side || dir === 'left') arm(3, 2);
+    if (!side || dir === 'right') arm(12, 13);
+    return (m[dir] = s.c);
+  }
+  const bare = new WeakMap();
+  function noHands(im, style, dir) {                     // VeggieTales: no hands at all, the thing floats beside him
+    let m = bare.get(im); if (!m) bare.set(im, m = {}); if (m[dir]) return m[dir];
+    const s = G.makeCanvas(16, 16), p = s.p, P = G.partsOf('person'), top = style.small ? P.headTop.small : style.kid ? P.headTop.kid : P.headTop.adult, by = top + P.headToBody;
+    const cloth = style.cloth == null ? G.C.PW : style.cloth, side = dir === 'left' || dir === 'right';
+    s.x.drawImage(im, 0, 0); [3, 12].forEach(x => s.x.clearRect(x, by, 1, 5));
+    if (side) p.px(dir === 'left' ? 5 : 10, by + 2, cloth); else { p.px(4, by + 2, G.C.IN); p.px(11, by + 2, G.C.IN); }
+    return (m[dir] = s.c);
+  }
+    return { armOver, foldedKick, folded, armsUp, noHands };
+  })();
+  let nightCv = null;
   G.SURVIVOR_VIEW = {
+    /* the torch stand with n cold torches standing in it */
+    standWith(n) { return p => { G.ISLAND_ART.torchstand(p); for (let i = 0; i < n; i++) { const x = 2 + i * 2 + (i > 2 ? 1 : 0); p.rect(x, 2, 1, 7, C.IN); p.rect(x, 1, 1, 2, C.AM); } }; },
+    /* NIGHT: the world tinted (multiplied), with a warm glow round every light. m.dark, m.dusk: 0 to 1; m.lights: [tile x, tile y
+       (this room's), radius in tiles, a number that sets its flicker apart]; m.NIGHT: the colours and sizes (catalog.js, TUNE.night) */
+    night(m) { const NIGHT = m.NIGHT;
+      if (!nightCv) { nightCv = document.createElement('canvas'); nightCv.width = 160; nightCv.height = 144; }
+      const x = nightCv.getContext('2d'), k = m.dark, w = m.dusk * (1 - k * 0.6), mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+      const tint = mix(mix([255, 255, 255], NIGHT.warm, Math.min(1, w * 1.4)), NIGHT.col, k);
+      x.globalCompositeOperation = 'source-over'; x.fillStyle = 'rgb(' + tint + ')'; x.fillRect(0, 0, 160, 144);
+      x.globalCompositeOperation = 'lighten';
+      m.lights.forEach(([tx, ty, r, ph]) => { const a = G.at(tx, ty), cx = a.x + 8, cy = a.y + 8, R = r * 16 + Math.sin(G.tick / 7 + ph) * NIGHT.flick; if (cx < -R || cx > 160 + R || cy < -R || cy > 144 + R) return;
+        const g = x.createRadialGradient(cx, cy, 2, cx, cy, R); g.addColorStop(0, 'rgb(' + NIGHT.glow + ')'); g.addColorStop(0.55, 'rgba(' + mix(NIGHT.glow, tint, 0.55) + ',1)'); g.addColorStop(1, 'rgba(' + tint + ',1)'); x.fillStyle = g; x.fillRect(cx - R, cy - R, R * 2, R * 2); });
+      const c = G.ctx; c.save(); c.globalCompositeOperation = 'multiply'; c.drawImage(nightCv, 0, 0); c.restore(); },
+    /* a thing that was hit shakes on the spot: one dot left, one dot right */
+    shimmy(pic, base, cut, at, dx, iso) { if (iso) { if (cut) G.ctx.drawImage(cut, at.x + dx, at.y); return; }
+      if (cut) { G.ctx.drawImage(base, at.x, at.y); G.ctx.drawImage(cut, at.x + dx, at.y); } else G.ctx.drawImage(pic, at.x + dx, at.y); },
+    /* the island chart, shrunk: a dot is land if any square under it is */
+    chartPic(MW, MH, ST, sq, INK) { const c = G.makeCanvas(MW, MH); for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { let ink = null; for (let j = 0; j < ST && ink == null; j++) for (let i = 0; i < ST; i++) { const q = sq(x * ST + i, y * ST + j); if (q !== '~') { ink = INK[q] == null ? C.MT : INK[q]; break; } } c.p.px(x, y, ink == null ? C.SA : ink); } return c.c; },
+    /* the island map screen: the chart, its name, where you are (blinking), the name of the place */
+    chart(m) { G.rect(0, 0, 160, 144, C.IN); G.rect(9, 17, m.w + 2, m.h + 2, C.CR); G.ctx.drawImage(m.pic, 10, 18);
+      G.text(m.name, 10, 5, C.CR); G.text(G.btn('B') + ' BACK', 160 - 10 - (G.btn('B').length + 5) * 6, 5, C.SK);
+      const mx = 10 + m.mx, my = 18 + m.my, on = (G.tick >> 3) & 1;
+      G.rect(mx - 2, my - 2, 5, 5, on ? C.IN : C.CR); G.rect(mx - 1, my - 1, 3, 3, on ? C.CR : C.RB); G.text(m.zone, 10, 136, C.CR); },
+    /* a pen that draws at a place on the screen, for the tile pictures (bamboo, palm, stones, sticks) */
+    pen(at) { return { px: (x, y, col) => G.rect(at.x + x, at.y + y, 1, 1, col), rect: (x, y, w, h, col) => G.rect(at.x + x, at.y + y, w, h, col) }; },
+    /* a ready picture put on the screen */
+    put(pic, x, y) { G.ctx.drawImage(pic, x, y); },
+    /* a thing lying on a ground tile: a whole-tile picture, or a small thing and its shadow */
+    lyingPic(base, item, shade) { const t = G.makeCanvas(16, 16), big = G.ISLAND_ART[item]; t.x.drawImage(G.tiles[base], 0, 0);
+      if (big) big(t.p); else { t.p.rect(4, 13, 8, 1, shade); t.x.drawImage(G.itemIcon(item), 4, 5); } return t.c; },
     /* leaves fly out of whatever is being shaken: sx, sy the middle of it on the screen; k the frame, 0 to 16 */
     rustle(sx, sy, k) { [[-1, -1], [1, -1], [-1, 0.4], [1, 0.5], [0, -1.3]].forEach(([dx, dy], i) => { G.rect(Math.round(sx + dx * (3 + k * 0.6) + ((k + i) & 1)), Math.round(sy + dy * (3 + k * 0.5) + k * 0.15), 2, 1, i % 2 ? EM : MT); }); },
     /* the thirst bar: small, under the belly; three cells, water in as many as the level */
@@ -853,6 +934,78 @@
     topBanner(words) { G.rect(0, 0, 160, 11, IN); G.textCenter(words, 2, AM, 1); },
   };
 
+  /* WHAT SOMEONE HOLDS, AND THE SWING (drawers part 6: moved whole from data.js, 2026-12-09). The rules hand in what they keep:
+       G.survivorHeldArt({ BLADE, SWING_N, hold, swingDir })  ->  { heldPose, drawHeld }
+     BLADE: which things are blades; SWING_N: frames in a swing; hold(): the hold style; swingDir(): the way the last swing went. */
+  G.survivorHeldArt = function (T) {
+  const DIRV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+  const hid = {};
+  function behind(id, ox, oy, style) {                           // the thing with every dot his body covers taken out (his body is drawn first)
+    style = style || G.player.style; const k = id + '|' + ox + '|' + oy + '|' + (style && style.id); if (hid[k]) return hid[k];
+    const icon = G.itemIcon(id), body = G.sprite(style, 'up', 0), s = G.makeCanvas(icon.width, icon.height);
+    s.x.drawImage(icon, 0, 0); s.x.globalCompositeOperation = 'destination-out'; s.x.drawImage(body, -ox, -oy);
+    return (hid[k] = s.c);
+  }
+  /* THE SWING, THE ZELDA WAY (Tom, 2026-12-03: "the sword swinging needs to be a little bit better ... look up how Link swings his
+     sword and uh, use that as inspiration"). As in the top-down Zelda games, A sweeps the blade in a quick arc in front of him,
+     with a white slash trailing it: facing right or left it starts raised and comes over and down in front; facing us it
+     starts at his right side and crosses in front to his left; facing away, from his right over to his left. The blade is drawn
+     dot by dot (hilt, guard, steel, a bright tip) so it stays crisp at any angle. Eased: slow out of the wind-up, fast through
+     the middle. */
+  const SWEEP = { right: [-Math.PI / 2, Math.PI / 4], left: [-Math.PI / 2, -Math.PI * 5 / 4], down: [Math.PI, 0], up: [0, -Math.PI] };
+  function behindLeft(id, ox, oy, style) {                      // the blade turned to point left, with every dot of his left-facing body taken out
+    style = style || G.player.style; const k = 'L|' + id + '|' + ox + '|' + oy + '|' + style.id; if (hid[k]) return hid[k];
+    const icon = G.itemIcon(id), s2 = G.makeCanvas(icon.width, icon.height);
+    s2.x.save(); s2.x.translate(icon.width, 0); s2.x.scale(-1, 1); s2.x.drawImage(icon, 0, 0); s2.x.restore();
+    s2.x.globalCompositeOperation = 'destination-out'; s2.x.drawImage(G.sprite(style, 'left', 0), -ox, -oy);
+    return (hid[k] = s2.c);
+  }
+  function swing(b, sw, d0, out) {                               // out: where to draw ({ ctx, s }: another screen, s screen dots to a game dot); none: this screen
+    const d = SWEEP[d0 || T.swingDir()] ? (d0 || T.swingDir()) : 'down', v = DIRV[d] || [0, 1], px = 8 + v[0] * 3, py = 9 + v[1] * 2, ang = k => { const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; return Math.round((SWEEP[d][0] + (SWEEP[d][1] - SWEEP[d][0]) * e) / (Math.PI / 4)) * (Math.PI / 4); };
+    const k = sw / (T.SWING_N - 1), L = 10, X = out ? out.ctx : G.ctx, S = out ? out.s : 1, dot = (x, y, c) => { if (out) { X.fillStyle = G.PAL[c]; X.fillRect(b.x + Math.round(x) * S, b.y + Math.round(y) * S, Math.ceil(S), Math.ceil(S)); } else G.rect(b.x + Math.round(x), b.y + Math.round(y), 1, 1, c); };
+    X.save();
+    for (let j = 1; j <= 5; j++) { const kk = Math.max(0, k - j * 0.06); if (kk === k) continue; X.globalAlpha = 0.8 - j * 0.14; const a = ang(kk); for (let r = L - 4; r <= L + 1; r++) dot(px + Math.cos(a) * r, py + Math.sin(a) * r, C.CR); }   // the slash, fading behind the blade
+    X.globalAlpha = 1; const a = ang(k), cx = Math.cos(a), cy = Math.sin(a);
+    for (let i = 0; i <= L; i++) dot(px + cx * i - cy, py + cy * i + cx, C.IN);                                       // a dark edge along one side, so the steel shows on sand
+    for (let i = 0; i <= L; i++) dot(px + cx * i, py + cy * i, i < 2 ? C.PW : C.CR);                                 // hilt, then bright steel
+    dot(px + cx * 2 - cy, py + cy * 2 + cx, C.IN); dot(px + cx * 2 + cy, py + cy * 2 - cx, C.IN);                    // the guard
+    X.restore();
+  }
+  /* ONE DRAWING OF WHAT SOMEONE HOLDS (Tom, 2026-12-07, 21:59 call: "in the host view, I'm not holding a piece of bamboo. But in the
+     player view with the console, the character is holding bamboo"; "I don't understand why it can't just be the same"; "do a
+     sweep to make sure that these two views can match up ... using industry standard methods"). The standard way: one record of
+     how a person looks (G.survivorLook below: facing, the side a thing is held on, what is in the hands, a swing, crouched, the
+     pack, the boat), sent with where they stand, and ONE function that draws from it. This screen draws its own player with it,
+     the others on this screen with it (cast.js), and the host's map with it (crew.js), so the three cannot differ.
+     heldPose: where the thing sits on the body, in the body's own dots (no smoothing: this screen slides its own player's). */
+  function heldPose(look) {
+    const id = look.hand, d = look.dir || 'down', top = G.survivorHoldTop ? G.survivorHoldTop(look.style) : 1, by = top + 6, R = (look.side || 'right') === 'right';
+    if (T.BLADE[id]) return d === 'left' ? { x: -2, y: by - 1 } : d === 'right' ? { x: 10, y: by - 1 } : d === 'up' ? { x: 9, y: by } : { x: -1, y: by };   // THE RIGHT HAND (rightHand)
+    const st = T.hold();
+    if (st === 'steady') return d === 'left' ? { x: 1, y: by } : d === 'right' ? { x: 7, y: by } : d === 'up' ? { x: 8, y: by } : { x: 5, y: by + 1 };
+    if (st === 'hand') return d === 'left' ? { x: -2, y: by - 1 } : d === 'right' ? { x: 10, y: by - 1 } : d === 'up' ? { x: R ? 8 : 0, y: by } : { x: R ? 9 : -1, y: by };
+    if (st === 'float') { const bob = Math.floor(Date.now() / 267) & 1; return d === 'left' ? { x: -5, y: by - 3 - bob } : d === 'right' ? { x: 13, y: by - 3 - bob } : { x: R ? 12 : -4, y: by - 3 - bob }; }
+    return { x: 4, y: top - 7 };
+  }
+  /* draw what look holds. b: the body's top left on the screen; out: { ctx, s } for another screen (none: this one); at: where it
+     sits on the body when the caller works that out itself (this screen's own player, which slides it when he turns) */
+  function drawHeld(look, b, out, at) {
+    const id = look.hand, icon = id && G.itemIcon(id); if (!icon) return;
+    const X = out ? out.ctx : G.ctx, S = out ? out.s : 1, o = at || heldPose(look), ox = o.x, oy = o.y, d = look.dir || 'down', st = look.style;
+    const img = (c, x, y) => { if (out) X.drawImage(c, b.x + x * S, b.y + y * S, c.width * S, c.height * S); else X.drawImage(c, b.x + x, b.y + y); };
+    const sw = look.sw == null ? -1 : look.sw, flip = T.BLADE[id] ? (d === 'left' || d === 'down') : (d === 'left' || (d !== 'right' && look.side === 'left'));   // a blade leans out from the right hand: left facing left, and facing us (his right hand is on our left)
+    if (T.BLADE[id] && sw >= 0 && sw < T.SWING_N) { swing(b, sw, look.swingDir || d, out);
+      /* FACING AWAY, THE BLADE IS ON HIS FAR SIDE (Tom, 2026-12-04: "the sword, when you're facing away, you can see the sword
+         swinging through the person ... it should be on the front of them. You shouldn't be able to see it through them"):
+         his body is drawn again over the swing, so only what shows past him is seen. */
+      if ((look.swingDir || d) === 'up') img(G.sprite(st, 'up', 0), 0, 0); return; }
+    if (T.BLADE[id] && d === 'left') img(behindLeft(id, ox, oy, st), ox, oy);   // facing left, the right hand is on his far side: the body hides part of the blade
+    else if (d === 'up' && T.hold() !== 'up') img(behind(id, ox, oy, st), ox, oy);   // walking away: his body hides all but its edge
+    else if (flip) { X.save(); X.translate(b.x + (ox + 8) * S, b.y + oy * S); X.scale(-1, 1); X.drawImage(icon, 0, 0, icon.width * S, icon.height * S); X.restore(); }
+    else img(icon, ox, oy);
+  }
+  return { heldPose, drawHeld };
+  };
   /* ---------------- HOW FISHING LOOKS (Tom, 2026-12-09) ----------------
      "The animations for casting the net and casting the line and spearing the fish also need to be built in a way that they could be
      substituted ... the art and animations and visuals are separated from the data and the way that we control everything."

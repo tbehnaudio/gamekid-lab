@@ -932,7 +932,7 @@
     if (steerPend && !steer && pts.size === 1 && performance.now() - steerPend.t > 170) steer = spotOf(steerPend.x, steerPend.y);   // held still long enough: steer
     const con = $('#hostcon'), ask = !bodyFree() && !(hostSeat() && $('main').getAttribute('data-show') !== 'crew');
     if (con.hidden !== !ask) { con.hidden = !ask; if (ask) { hush(); roamTo = steer = null; } }
-    if (ask) { const c = $('#hostscreen'), x = c.getContext('2d'); x.imageSmoothingEnabled = false; try { x.drawImage(HG.cv, 0, 0, c.width, c.height); } catch (e) { /* not ready */ } return; }
+    if (ask) { PAINT().mirror($('#hostscreen'), HG.cv); return; }
     const t = HG.toastUI && HG.toastUI.t > 0 ? HG.toastUI.text : ''; if (t && t !== lastSay) say(t.charAt(0) + t.slice(1).toLowerCase()); lastSay = t;
     const at = bodyAt(), to = steer || roamTo; if (!at || !roamer) return hush();
     if (!to) return hush();
@@ -1743,18 +1743,11 @@
     renderPanel();
   }
   function readNext() { const o = tc && tc.order; if (!o) return; const r = readOf(); for (let i = 0; i < o.all.length; i++) if (!r.includes(i)) return readVote(i); }
-  function parch(v, w) {                                         // a parchment, as the host sees it: the player's own pen strokes, or (for the ones this page plays) the name
-    const c = document.createElement('canvas'); c.width = 68; c.height = 36; const x = c.getContext('2d'); x.fillStyle = G.PAL[G.C.BT]; x.fillRect(0, 0, 68, 36); x.fillStyle = G.PAL[G.C.AM]; x.fillRect(0, 0, 68, 1); x.fillRect(0, 35, 68, 1);
-    x.fillStyle = G.PAL[G.C.IN];
-    if (v.ink && v.ink.length) v.ink.forEach(n => x.fillRect(n % 68, Math.floor(n / 68), 1, 1));
-    else { x.font = 'bold 13px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.save(); x.translate(34, 19); x.rotate(((v.by || '').length % 5 - 2) * 0.04); x.fillText(v.for, 0, 0, 62); x.restore(); }
-    c.style.cssText = 'width:' + w + 'px;height:' + Math.round(w * 36 / 68) + 'px;image-rendering:pixelated;border-radius:4px;flex:none'; return c;
-  }
   function voteList() {                                          // who has voted, and a button for each who has not: tap them in any order. Only this list scrolls
     const box = make('div', ''), g = gath;
     const list = make('div', 'list vote');   // small faces, so the names have room on a phone (Tom saw MAYA cut to "M")
     g.list.forEach(o => {
-      const v = tc.votes.find(q => q.by === o.p.who), row = make('div', 'item'), col = make('div', 'grow'); row.appendChild(face(o.p));
+      const v = tc.votes.find(q => q.by === o.p.who), row = make('div', 'item'), col = make('div', 'grow'); row.appendChild(PAINT().face(o.p));
       col.appendChild(make('div', 't', esc(o.p.who))); row.appendChild(col);                     // the name on its own line, the button under it: names fit on a phone
       if (tc.tied && tc.tied.includes(o.p.who)) { col.appendChild(make('span', 'tag', 'Tied: no vote')); list.appendChild(row); return; }
       if (v) col.appendChild(make('span', 'tag found', 'Voted'));
@@ -1769,7 +1762,7 @@
     o.all.forEach((v, i) => {
       const read = r.includes(i), boot = !!o.out && i === o.seal, past = !!o.out && i > o.seal, row = make('button', 'item vrow' + (read ? ' read' : '') + (boot ? ' boot' : '') + (past ? ' past' : '') + (!done && i === next ? ' next' : ''));
       row.type = 'button'; row.disabled = read || done; row.setAttribute('data-vote', i); if (!done && i === next) row.id = 'readnext';
-      row.appendChild(parch(v, 96));
+      row.appendChild(PAINT().parch(v, 96));
       const col = make('div', 'grow'); row.setAttribute('aria-label', v.for);   // the parchment says the name: no second copy beside it, so more votes fit on a phone
       col.appendChild(make('span', 'tag' + (read ? ' found' : boot ? ' bootag' : ''), read ? 'Read ' + (r.indexOf(i) + 1) : boot ? 'THE BOOT' : past ? 'Unread' : (i === next ? 'Tap' : '')));
       row.appendChild(col); row.addEventListener('click', () => readVote(i)); list.appendChild(row);
@@ -2040,7 +2033,7 @@
              and the buttons stay put. */
           if (!tc.order.out) {
             const tie = tiedNow(), dr = drawers(), again = () => { delete done.vote; revote = tie.slice(); tc = null; go(['Open the vote', 'vote']); evStage = 'vote'; renderPanel(); };
-            const pickList = (names, attr, tag, fn) => { const l = make('div', 'list vote'); names.forEach(n => { const p = people.find(q => q.who === n), row = make('button', 'item'); row.type = 'button'; row.setAttribute(attr, n); if (p) row.appendChild(face(p)); const col = make('div', 'grow'); col.appendChild(make('div', 't', esc(n))); const tg = tag(n); if (tg) col.appendChild(make('span', 'tag ' + tg[1], tg[0])); row.appendChild(col); row.addEventListener('click', () => fn(n)); l.appendChild(row); }); c3.appendChild(l); };
+            const pickList = (names, attr, tag, fn) => { const l = make('div', 'list vote'); names.forEach(n => { const p = people.find(q => q.who === n), row = make('button', 'item'); row.type = 'button'; row.setAttribute(attr, n); if (p) row.appendChild(PAINT().face(p)); const col = make('div', 'grow'); col.appendChild(make('div', 't', esc(n))); const tg = tag(n); if (tg) col.appendChild(make('span', 'tag ' + tg[1], tg[0])); row.appendChild(col); row.addEventListener('click', () => fn(n)); l.appendChild(row); }); c3.appendChild(l); };
             if (tc.round !== 2 && dr.length) { big('Revote \u203a', '', again, 'evrevote'); }
             else if (!dr.length) { stat('Who goes?', 'tiestat'); pickList(tie, 'data-agree', () => null, n => tieOut(n, 'agreed')); }
             else if (!tc.dead) { stat('<b>Deadlock.</b>', 'tiestat'); big('They agreed \u203a', '', () => { tc.dead = 'agree'; renderPanel(); }, 'evagree'); big('🪨 No: draw rocks \u203a', 'warn', () => { tc.dead = 'rocks'; tc.safe = []; renderPanel(); }, 'evrocks'); }
@@ -2183,7 +2176,7 @@
         if (!ks.length) c.appendChild(make('p', 'hint', 'No tree mail yet.'));
         ks.forEach(d => { const b = make('button', 'c3b dayb', '<b>Day ' + d + '</b> <small>' + (days[d] > 1 ? days[d] + ' letters' : '') + '</small>'); b.type = 'button'; b.setAttribute('data-day', ti + ':' + d); b.addEventListener('click', () => { readMail = { kind: 'mail', ti, day: d }; renderPanel(); }); c.appendChild(b); });
       } else people.filter(p => p.cast && p.cast.tribe === ti).forEach(p => {
-        const n = ofPlayer(talkOnly, p.who).length, b = make('button', 'c3b dayb' + (n ? '' : ' none')); b.type = 'button'; b.setAttribute('data-who', p.who); b.appendChild(face(p)); b.appendChild(make('span', 'grow', esc(p.who))); if (n) b.appendChild(make('small', 'cnt', String(n)));
+        const n = ofPlayer(talkOnly, p.who).length, b = make('button', 'c3b dayb' + (n ? '' : ' none')); b.type = 'button'; b.setAttribute('data-who', p.who); b.appendChild(PAINT().face(p)); b.appendChild(make('span', 'grow', esc(p.who))); if (n) b.appendChild(make('small', 'cnt', String(n)));
         b.addEventListener('click', () => { readMail = { kind: talkOnly, who: p.who }; renderPanel(); }); c.appendChild(b); });
       framed(c, 'talk:' + talkOnly + ':' + ti); grid.appendChild(c);
     });
@@ -2194,19 +2187,6 @@
 
   /* ---------------- pictures ---------------- */
   const pics = {};
-  function bigPic(kind) {                                       // a placed thing, on clear glass
-    if (!pics[kind]) { const c = G.makeCanvas(16, 16); G.ISLAND_ART[kind === 'spot' ? 'bush' : kind](c.p); pics[kind] = c.c; }
-    return pics[kind];
-  }
-  function thumb(kind, hold, ground) {                          // a small picture for lists: the thing on its ground, and what is inside
-    const c = document.createElement('canvas'); c.width = c.height = 16;
-    const x = c.getContext('2d');
-    x.drawImage(G.tiles[ground || 'g'], 0, 0);
-    if (kind) x.drawImage(bigPic(kind), 0, 0);
-    if (hold) x.drawImage(G.itemIcon(hold), kind ? 8 : 4, kind ? 0 : 4);
-    return c;
-  }
-  function icon(id) { const c = document.createElement('canvas'); c.width = c.height = 8; c.getContext('2d').drawImage(G.itemIcon(id), 0, 0); return c; }
   /* CROUCHED ON THE HOST'S MAP TOO (Tom, 2026-12-07: "you can make him crouch in the player view, but in host view, he's not crouched.
      That is a problem with syncing the views"). The game says when its hero is down; he is drawn folded the way the game draws him
      (moves.js, folded): the top half over the feet. */
@@ -2232,9 +2212,7 @@
     else if (L.boat && G.STYLES) style = G.STYLES[(p.pack === false ? 'you' : 'you_pack') + '_boat'] || style;
     return { hand, side: L.side || 'right', swing: real ? (L.swing || 0) : 0, swingDir: L.swingDir || p.dir, boat: !!L.boat, style };
   }
-  const cutStands = []; function cutStand(n) { return cutStands[n] || (cutStands[n] = (() => { const q = G.makeCanvas(16, 16); G.survivorBambooArt(q.p, n); return q.c; })()); }   // a stand with n of its three canes left, as the game draws it
-  function downIf(p, im) { if (!p.crouch || !im) return im; let c = folds.get(im); if (!c) { c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d'); x.drawImage(im, 0, 0, 16, 8, 0, 4, 16, 8); x.drawImage(im, 0, 12, 16, 4, 0, 12, 16, 4); folds.set(im, c); } return c; }
-  function face(p) { const c = document.createElement('canvas'); c.width = c.height = 16; c.getContext('2d').drawImage(G.sprite(p.real && !p.pack ? p.bare : p.style, 'down', 0), 0, 0); return c; }
+   // a stand with n of its three canes left, as the game draws it
 
   /* ---------------- the map view: drag, pinch, wheel, buttons ---------------- */
   let W = 0, H = 0, dpr = 1;
@@ -2606,7 +2584,7 @@
   function insideControls(state, onChange) {
     const box = make('div');
     const seg = make('div', 'seg');
-    [['', 'Nothing']].concat(catOf(state.holds)[1]).forEach(([id, name]) => { const b = make('button', state.holds === id ? 'on' : ''); b.type = 'button'; if (id) b.appendChild(icon(id)); b.appendChild(document.createTextNode(name)); b.addEventListener('click', () => { setHold(state, id); onChange(true); }); seg.appendChild(b); });
+    [['', 'Nothing']].concat(catOf(state.holds)[1]).forEach(([id, name]) => { const b = make('button', state.holds === id ? 'on' : ''); b.type = 'button'; if (id) b.appendChild(PAINT().icon(id)); b.appendChild(document.createTextNode(name)); b.addEventListener('click', () => { setHold(state, id); onChange(true); }); seg.appendChild(b); });
     box.appendChild(seg);
     const field = (label, el) => { const f = make('label', 'field'); f.appendChild(make('span', '', label)); f.appendChild(el); box.appendChild(f); return el; };
     if (state.holds === 'note') { const inp = make('input'); inp.type = 'text'; inp.maxLength = 60; inp.placeholder = 'What the note says'; inp.value = state.text || ''; inp.addEventListener('input', () => { state.text = inp.value; onChange(false); }); field('The note <small>(the finder reads this)</small>', inp); }
@@ -2880,7 +2858,7 @@
           const on = movePick.has(ti) || pickPeople.has(p.who), row = make('div', 'prow');
           const t = make('button', 'ptick', tk(on)); t.type = 'button'; t.setAttribute('data-tp', p.who); t.setAttribute('aria-label', 'Tick ' + p.who); t.disabled = onLeave(p);
           t.addEventListener('click', e => { e.stopPropagation(); if (movePick.has(ti)) { movePick.delete(ti); ps.forEach(q => { if (q !== p && !onLeave(q)) pickPeople.add(q.who); }); } else if (pickPeople.has(p.who)) pickPeople.delete(p.who); else pickPeople.add(p.who); renderPanel(); }); row.appendChild(t);
-          const b = make('button', 'item'); b.type = 'button'; b.setAttribute('data-who', p.who); b.appendChild(face(p));
+          const b = make('button', 'item'); b.type = 'button'; b.setAttribute('data-who', p.who); b.appendChild(PAINT().face(p));
           b.appendChild(make('div', 'grow', '<div class="t">' + esc(p.who) + '</div><div class="s">' + esc(p.cast.real || 'No real name yet') + '</div>'));
           if (onLeave(p)) b.appendChild(make('span', 'tag wait', p.cast.gone ? 'Gone' : p.cast.out ? 'Voted out' : 'Leave')); if (p.real) b.appendChild(make('span', 'tag' + (live() ? ' live' : ''), 'You'));
           b.addEventListener('click', () => { cardIn[ti] = p.who; scoreOpen = scoreOpen === ti ? null : scoreOpen; follow = p.who; if (p.seen) { flyTo(p.px + 8, p.py + 8, closeUp()); } renderChips(); renderPanel(); });   // the column becomes their card, and the map flies to them (Tom: "Yes, still fly to them")
@@ -2909,7 +2887,7 @@
   function playerIn(colEl, p, ti) {
     /* LEAN (Tom, 2026-12-03: "The player cards have too much text on them"; "I like their body. I like their name"; "An X right next
        to the name"; "maybe message can be a button just like the others"): their body and name, an X, and four buttons. */
-    const box = make('div', 'pcard'), r = make('div', 'pchead'), f = face(p); f.className = 'pbody'; r.appendChild(f);
+    const box = make('div', 'pcard'), r = make('div', 'pchead'), f = PAINT().face(p); f.className = 'pbody'; r.appendChild(f);
     r.appendChild(make('b', 'grow', esc(p.who) + (onLeave(p) ? ' <span class="tag wait">Leave</span>' : '')));
     const x = make('button', 'px', '\u2715'); x.type = 'button'; x.id = 'cardx' + ti; x.setAttribute('aria-label', 'Close'); x.addEventListener('click', () => { delete cardIn[ti]; msgOpen = null; follow = null; renderPanel(); }); r.appendChild(x); box.appendChild(r);
     const acts = make('div', 'acts'), act = (label, fn, id, on) => { const b = make('button', 'btn quiet small' + (on ? ' on' : ''), label); b.type = 'button'; if (id) b.id = id; b.addEventListener('click', fn); acts.appendChild(b); };
@@ -2950,7 +2928,7 @@
       if (!groups.some(g => g[0] === itemCat)) itemCat = groups[0][0];
       const G3 = groups.find(g => g[0] === itemCat), cols = make('div', 'thirds items3'), c1 = make('div', 'c3'), c2 = make('div', 'c3'), c3 = make('div', 'c3 wide c3det');
       c1.appendChild(make('div', 'ch', 'Kind')); groups.forEach(([cat, list]) => { const b = make('button', 'c3b' + (cat === itemCat ? ' on' : ''), esc(cat.replace('Food, ready to eat', 'Ready to eat')) + ' <small>' + list.length + '</small>'); b.type = 'button'; b.setAttribute('data-icat', cat); b.addEventListener('click', () => { itemCat = cat; itemSel = null; if (sel && sel.thing) sel = null; renderPanel(); }); c1.appendChild(b); });
-      const picOf = (id, k, c) => k === 'placed' ? thumb(c.kind, c.holds && c.holds.type, tileOf(c.map, c.x, c.y) === 's' ? 's' : 'g') : k === 'spot' ? thumb(id, null, id === 'mound' || id === 'log' ? 's' : 'g') : k === 'camp' ? thumb(id + '_lit2', null, 's') : k === 'box' || k === 'well' ? thumb(id, null, 's') : icon(id);
+      const picOf = (id, k, c) => k === 'placed' ? PAINT().thumb(c.kind, c.holds && c.holds.type, tileOf(c.map, c.x, c.y) === 's' ? 's' : 'g') : k === 'spot' ? PAINT().thumb(id, null, id === 'mound' || id === 'log' ? 's' : 'g') : k === 'camp' ? PAINT().thumb(id + '_lit2', null, 's') : k === 'box' || k === 'well' ? PAINT().thumb(id, null, 's') : PAINT().icon(id);
       c2.appendChild(make('div', 'ch', 'Item')); G3[1].forEach(([id, name, thing]) => { const b = make('button', 'c3b' + (itemSel === id ? ' on' : '')); b.type = 'button'; b.setAttribute('data-item', id); b.appendChild(picOf(id, G3[2], thing)); b.appendChild(make('span', '', esc(name)));
         b.addEventListener('click', () => { if (giveTo && G3[2] !== 'placed') { itemSel = id; return give(giveTo, id, name); } giveFor = false; itemSel = id; if (G3[2] === 'placed') { sel = { thing: id }; showSpot(thing.map, thing.x, thing.y); renderPanel(); return; } if (G3[2] === 'item') { setHold(pick, id); } else { pick.kind = id; setHold(pick, ''); } renderPanel(); }); c2.appendChild(b); });
       c3.appendChild(make('div', 'ch', 'Details'));
@@ -2991,7 +2969,7 @@
       const list = make('div', 'list');
       crew.things.forEach(c => {
         const b = make('button', 'item' + (sel && sel.thing === c.id ? ' sel' : '')); b.type = 'button';
-        b.appendChild(thumb(c.kind, c.holds && c.holds.type, tileOf(c.map, c.x, c.y) === 's' ? 's' : 'g'));
+        b.appendChild(PAINT().thumb(c.kind, c.holds && c.holds.type, tileOf(c.map, c.x, c.y) === 's' ? 's' : 'g'));
         const txt = make('div', 'grow', '<div class="t">' + esc(c.holds ? holdName(c.holds) + (c.kind === 'rack' ? ' on its rack' : ' in a ' + kindName(c.kind)) : cap(kindName(c.kind)) + ', empty') + '</div><div class="s">' + esc((c.holds && c.holds.name ? typeName(c.holds) + ' · ' : '') + nameOf(c.map) + (c.holds ? ' · ' + c.need + (c.need === 1 ? ' shake' : ' shakes') : '')) + '</div>');
         b.appendChild(txt);
         b.appendChild(make('span', 'tag' + (c.found ? ' found' : c.holds ? ' wait' : ''), c.found ? 'Found by ' + esc(c.found) : c.holds ? 'Hidden' : 'Empty'));
@@ -3014,7 +2992,7 @@
       const list = make('div', 'list');
       people.forEach(p => {
         const row = make('div', 'item' + (sel && sel.who === p.who ? ' sel' : ''));
-        row.appendChild(face(p));
+        row.appendChild(PAINT().face(p));
         const where = !p.seen ? 'Not in the game yet' : nameOf(p.map) + (p.real ? (p.pack ? '' : ' · backpack set down') : '') + (p.has && p.has.length ? ' · holds ' + p.has.join(', ') : '');
         row.appendChild(make('div', 'grow', '<div class="t">' + esc(p.who) + '</div><div class="s">' + esc(where) + '</div>'));
         row.appendChild(make('span', 'tag' + (p.real && live() ? ' live' : ''), p.real ? (live() ? 'Live' : p.seen ? 'Last seen' : 'Away') : 'Pretend'));
@@ -3033,7 +3011,7 @@
       el.appendChild(make('p', 'hint', 'Or zoom in on ' + big() + ', tap a clear spot, and move the player there.'));
       el.appendChild(make('h2', '', 'Sleeping mats'));
       const mats = make('div', 'list');
-      matsList().forEach(m => { const b = make('button', 'item'); b.type = 'button'; b.appendChild(thumb('mat', null, 's')); b.appendChild(make('div', 'grow', '<div class="t">' + esc(m.who) + '’s mat</div><div class="s">Camp. ' + esc(m.who) + ' wakes here.</div>')); b.addEventListener('click', () => { sel = { who: m.who, mat: true }; showSpot(m.map, m.x, m.y); renderCard(); }); mats.appendChild(b); });
+      matsList().forEach(m => { const b = make('button', 'item'); b.type = 'button'; b.appendChild(PAINT().thumb('mat', null, 's')); b.appendChild(make('div', 'grow', '<div class="t">' + esc(m.who) + '’s mat</div><div class="s">Camp. ' + esc(m.who) + ' wakes here.</div>')); b.addEventListener('click', () => { sel = { who: m.who, mat: true }; showSpot(m.map, m.x, m.y); renderCard(); }); mats.appendChild(b); });
       if (!mats.children.length) mats.appendChild(make('div', 'empty', 'No mats laid yet.'));
       el.appendChild(mats);
       el.appendChild(make('p', 'note', 'YOU is the real player: the game on this page. Each player lays their own mat in camp from the game menu.'));
@@ -3044,7 +3022,7 @@
      There is no server yet: a season is kept on this device and its other players are walked by this page. */
   let ending = false;
   const dot = color => { const d = make('i'); d.style.cssText = 'display:inline-block;width:12px;height:12px;border-radius:50%;flex:none;background:' + G.PAL[color]; return d; };
-  const faceOf = (c, tr) => { const cv = document.createElement('canvas'); cv.width = cv.height = 16; cv.getContext('2d').drawImage(G.sprite(G.survivorLook(c.look, tr.color, false, false), 'down', 0), 0, 0); return cv; };
+  const faceOf = (c, tr) => PAINT().spritePic(G.sprite(G.survivorLook(c.look, tr.color, false, false), 'down', 0));
   /* a tribe's name changes everywhere as it is typed (Tom, 2026-12-02: "it should all change live, no delay"): every list on
      this page that shows it, the map, and the player's own game. The box being typed in is left alone. */
   function renamed() {
@@ -3494,7 +3472,7 @@
         const at = tabsAt; requestAnimationFrame(() => { fl.scrollLeft = at; const on = fl.querySelector('.on'); if (on) { const a = on.offsetLeft, b = a + on.offsetWidth; if (a < fl.scrollLeft) fl.scrollLeft = a - 8; else if (b > fl.scrollLeft + fl.clientWidth) fl.scrollLeft = b - fl.clientWidth + 8; } });
         const grid = make('div', ''); grid.id = 'startgrid';
         SC.forEach(([cat, items]) => { if (startCat ? cat !== startCat : cat === 'Usual') return; grid.appendChild(make('div', 'kindhead', esc(cat))); const row = make('div', 'tiles');
-          items.forEach(([id, name]) => { const on = have.includes(id), c = make('button', 'tile' + (on ? ' on' : '')); c.type = 'button'; c.setAttribute('data-start', id); c.setAttribute('aria-pressed', on ? 'true' : 'false'); c.appendChild(icon(id)); c.appendChild(make('span', '', esc(name))); c.addEventListener('click', () => { tabsAt = fl.scrollLeft; tgl(id); }); row.appendChild(c); }); grid.appendChild(row); });
+          items.forEach(([id, name]) => { const on = have.includes(id), c = make('button', 'tile' + (on ? ' on' : '')); c.type = 'button'; c.setAttribute('data-start', id); c.setAttribute('aria-pressed', on ? 'true' : 'false'); c.appendChild(PAINT().icon(id)); c.appendChild(make('span', '', esc(name))); c.addEventListener('click', () => { tabsAt = fl.scrollLeft; tgl(id); }); row.appendChild(c); }); grid.appendChild(row); });
         box.appendChild(grid); cc.appendChild(box); } }
     /* COMPUTER PLAYERS (Tom, 2026-12-04): what the pretend players do by themselves. See COMPUTER PLAYERS, by wander(). */
     el.appendChild(cc);
@@ -3872,7 +3850,7 @@
       const B = BX(), sl = B ? B.slots(c) : [], capN = B ? B.cap(c) : [1, 1], D = (G.SURVIVOR_BOXES || {})[c.kind] || {};
       card.appendChild(make('h3', '', esc(cap(kindName(c.kind))) + ' <span class="tag">' + sl.length + ' of ' + capN[0] + (capN[0] === 1 ? ' slot' : ' slots') + '</span>'));
       const list = make('div', 'boxlist'); list.id = 'boxlist';
-      sl.forEach(q => { const r = make('div', 'row'); r.appendChild(icon(q[0])); r.appendChild(make('span', 'grow', esc(itemName(q[0])) + ' <b>' + q[1] + '</b>'));
+      sl.forEach(q => { const r = make('div', 'row'); r.appendChild(PAINT().icon(q[0])); r.appendChild(make('span', 'grow', esc(itemName(q[0])) + ' <b>' + q[1] + '</b>'));
         const m = make('button', 'btn small quiet', '−'); m.type = 'button'; m.setAttribute('data-boxless', q[0]); m.addEventListener('click', () => { B.take(c, q[0], 1); save(); }); r.appendChild(m);
         const pl = make('button', 'btn small quiet', '+'); pl.type = 'button'; pl.setAttribute('data-boxmore', q[0]); pl.disabled = !B.hostRoom(c, q[0]); pl.addEventListener('click', () => { B.hostPut(c, q[0], 1); save(); }); r.appendChild(pl); list.appendChild(r); });
       if (!sl.length) list.appendChild(make('span', 'tag', 'Empty')); card.appendChild(list);
@@ -3970,6 +3948,6 @@
      getter: the painter sees the value as it is now and cannot put another in its place. A new thing for the painter to read is
      added here by name. */
   const PAINT = () => window.SURVIVOR_HOST_PAINT;
-  window.SURVIVOR_HOST = { get tagBox() { return tagBox; }, get HOLD_TAGS() { return HOLD_TAGS; }, get fly() { return fly; }, get onSea() { return onSea; }, get tagOff() { return tagOff; }, get labelUI() { return labelUI; }, get readLabelUI() { return readLabelUI; }, get allAreas() { return allAreas; }, get BIG_KIND() { return BIG_KIND; }, get labA() { return labA; }, get labBox() { return labBox; }, get LFONT() { return LFONT; }, get textW() { return textW; }, get labS() { return labS; }, get ctx() { return ctx; }, get AISLE() { return AISLE; }, get isleBox() { return isleBox; }, get T() { return T; }, get W() { return W; }, get H() { return H; }, get isleOnly() { return isleOnly; }, get isleCol() { return isleCol; }, get pts() { return pts; }, get trips() { return trips; }, get travelling() { return travelling; }, get RIDE() { return RIDE; }, get along() { return along; }, get pinCol() { return pinCol; }, get G() { return G; }, get farOut() { return farOut; }, get riskOn() { return riskOn; }, get styleIn() { return styleIn; }, get view() { return view; }, get tick() { return tick; }, get dir4() { return dir4; }, get heading() { return heading; }, get docks() { return docks; }, get opening() { return opening; }, get moored() { return moored; }, get people() { return people; }, get dpr() { return dpr; }, get mode() { return mode; }, get wpx() { return wpx; }, get crew() { return crew; }, get canesAt() { return canesAt; }, get tileOf() { return tileOf; }, get cutStand() { return cutStand; }, get layers() { return layers; }, get matsList() { return matsList; }, get bigPic() { return bigPic; }, get inMode() { return inMode; }, get isCamp() { return isCamp; }, get isBox() { return isBox; }, get isBuilt() { return isBuilt; }, get person() { return person; }, get maps() { return maps; }, get hostPuff() { return hostPuff; }, get groundList() { return groundList; }, get packsList() { return packsList; }, get sel() { return sel; }, get armed() { return armed; }, get hover() { return hover; }, get spotOf() { return spotOf; }, get thing() { return thing; }, get canPlace() { return canPlace; }, get queued() { return queued; }, get live() { return live; }, get lookOf() { return lookOf; }, get downIf() { return downIf; }, get areaSel() { return areaSel; }, get boatPicking() { return boatPicking; }, get tab() { return tab; }, get moveSheet() { return moveSheet; }, get isleTags() { return isleTags; }, get landingTags() { return landingTags; }, get showBounds() { return showBounds; }, get showLabels() { return showLabels; }, get chartBox() { return chartBox; }, get INK() { return INK; }, get SEA_SET() { return SEA_SET; }, get FAR() { return FAR; }, get cache() { return cache; }, get islandRoom() { return islandRoom; }, get filmBox() { return filmBox; }, get FILM1() { return FILM1; }, get FILM2() { return FILM2; } };
+  window.SURVIVOR_HOST = { get pics() { return pics; }, get cutStands() { return cutStands; }, get folds() { return folds; }, get tagBox() { return tagBox; }, get HOLD_TAGS() { return HOLD_TAGS; }, get fly() { return fly; }, get onSea() { return onSea; }, get tagOff() { return tagOff; }, get labelUI() { return labelUI; }, get readLabelUI() { return readLabelUI; }, get allAreas() { return allAreas; }, get BIG_KIND() { return BIG_KIND; }, get labA() { return labA; }, get labBox() { return labBox; }, get LFONT() { return LFONT; }, get textW() { return textW; }, get labS() { return labS; }, get ctx() { return ctx; }, get AISLE() { return AISLE; }, get isleBox() { return isleBox; }, get T() { return T; }, get W() { return W; }, get H() { return H; }, get isleOnly() { return isleOnly; }, get isleCol() { return isleCol; }, get pts() { return pts; }, get trips() { return trips; }, get travelling() { return travelling; }, get RIDE() { return RIDE; }, get along() { return along; }, get pinCol() { return pinCol; }, get G() { return G; }, get farOut() { return farOut; }, get riskOn() { return riskOn; }, get styleIn() { return styleIn; }, get view() { return view; }, get tick() { return tick; }, get dir4() { return dir4; }, get heading() { return heading; }, get docks() { return docks; }, get opening() { return opening; }, get moored() { return moored; }, get people() { return people; }, get dpr() { return dpr; }, get mode() { return mode; }, get wpx() { return wpx; }, get crew() { return crew; }, get canesAt() { return canesAt; }, get tileOf() { return tileOf; }, get layers() { return layers; }, get matsList() { return matsList; }, get inMode() { return inMode; }, get isCamp() { return isCamp; }, get isBox() { return isBox; }, get isBuilt() { return isBuilt; }, get person() { return person; }, get maps() { return maps; }, get hostPuff() { return hostPuff; }, get groundList() { return groundList; }, get packsList() { return packsList; }, get sel() { return sel; }, get armed() { return armed; }, get hover() { return hover; }, get spotOf() { return spotOf; }, get thing() { return thing; }, get canPlace() { return canPlace; }, get queued() { return queued; }, get live() { return live; }, get lookOf() { return lookOf; }, get areaSel() { return areaSel; }, get boatPicking() { return boatPicking; }, get tab() { return tab; }, get moveSheet() { return moveSheet; }, get isleTags() { return isleTags; }, get landingTags() { return landingTags; }, get showBounds() { return showBounds; }, get showLabels() { return showLabels; }, get chartBox() { return chartBox; }, get INK() { return INK; }, get SEA_SET() { return SEA_SET; }, get FAR() { return FAR; }, get cache() { return cache; }, get islandRoom() { return islandRoom; }, get filmBox() { return filmBox; }, get FILM1() { return FILM1; }, get FILM2() { return FILM2; } };
   requestAnimationFrame(draw);
 })();
