@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SURVIVE: the test season</title>
+<meta name="claude:search" content="A results page for a test season of the game SURVIVE, played by computer players over 26 game days. It shows a picture of one camp for each day, and line charts of what each of three tribes had left on its plants, how fed they were, their fire, their points and what they built. A game balance test report, a simulation dashboard.">
+<style>
+/* plain report: system type, one accent per tribe, cards on a quiet ground */
+:root{--bg:#f4f1ea;--card:#fff;--ink:#1d2428;--dim:#667078;--line:#dcd6c8;--a:#c2410c;--b:#0f766e;--c:#6d28d9;--ok:#15803d;--bad:#b91c1c}
+@media(prefers-color-scheme:dark){:root{--bg:#14181b;--card:#1d2327;--ink:#e9ecee;--dim:#98a3aa;--line:#2e373d;--a:#fb923c;--b:#2dd4bf;--c:#a78bfa;--ok:#4ade80;--bad:#f87171}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:760px;margin:0 auto;padding:14px}h1{font-size:22px;margin:6px 0 2px}h2{font-size:17px;margin:0 0 2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}.dim{color:var(--dim);font-size:14px}
+svg{display:block;width:100%;height:auto}button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-width:48px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<h1>SURVIVE: the test season</h1>
+<div class="dim" id="sub"></div>
+<style>#bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:10px 0 4px}#bar i{display:block;height:100%;background:var(--b)}.key{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-top:8px}.key b{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}</style>
+<div id="bar"><i id="fill"></i></div>
+<div class="key" id="key"></div>
+
+<div class="card" id="findcard"><h2 id="findhead"></h2><ul id="find" style="margin:8px 0 0;padding-left:20px"></ul></div>
+
+<style>#pic{width:100%;max-width:390px;display:block;margin:10px auto;border-radius:10px;border:1px solid var(--line);image-rendering:pixelated}.row{display:flex;gap:10px;align-items:center;justify-content:center}#dayn{min-width:110px;text-align:center;font-weight:600}</style>
+<div class="card"><h2>The first camp, day by day</h2>
+<img id="pic" alt="A picture of the first tribe's camp on the chosen day">
+<div class="row"><button id="prev" aria-label="Day before">&#9664;</button><div id="dayn"></div><button id="next" aria-label="Day after">&#9654;</button></div>
+<input id="slide" type="range" min="1" max="1" value="1" style="width:100%;margin-top:10px" aria-label="Day"></div>
+
+<div id="charts"></div>
+
+<div class="card"><h2>What each tribe has built</h2><div class="dim">The day it first stood. A dash: not built.</div><div style="overflow-x:auto"><table id="built"></table></div></div>
+<div class="card"><h2>How they spent their time</h2><div class="dim">Share of the hours checked, all tribes.</div><div id="time"></div></div>
+<div class="card"><h2>How the test was set up</h2><ul class="dim" style="padding-left:20px;margin:8px 0 0">
+<li>18 computer players in 3 tribes of 6. Nobody is voted out, and there is no merge.</li>
+<li>A game day is 24 real hours, the shortest a season can have, so this is the hardest case for getting things done.</li>
+<li>Each tribe starts with a machete, a pot and a fire pit. Its flint rock lies on its island.</li>
+<li>The players have the game's usual mix of play styles. They are not perfect managers.</li>
+<li>The numbers come from the game itself, played on a fast clock.</li></ul></div>
+<script>
+const D=/*DATA*/null, C=['var(--a)','var(--b)','var(--c)'], n=D.days.length-1, $=s=>document.querySelector(s);
+$('#sub').textContent=(D.state==='done'?'Finished. ':'Running now. ')+'Day '+n+' of '+D.of+'. Started '+D.started+'.';
+$('#fill').style.width=(100*n/D.of)+'%';
+$('#key').innerHTML=D.tribes.map((t,i)=>'<span><b style="background:'+C[i]+'"></b>'+t+'</span>').join('');
+if(D.find.items.length){$('#findhead').textContent=D.find.head;$('#find').innerHTML=D.find.items.map(x=>'<li>'+x+'</li>').join('');}else{$('#findhead').textContent='What it found';$('#find').innerHTML='<li class="dim">Written when the season has played through.</li>';}
+function chart(title,note,get,opt){opt=opt||{};const W=700,H=250,L=44,R=12,T=14,B=30,xs=D.days.map(d=>d.day),series=D.tribes.map((t,i)=>D.days.map(d=>get(d.t[i],d)));
+  let max=opt.max||Math.max(1,...series.flat());const X=d=>L+(W-L-R)*d/D.of,Y=v=>T+(H-T-B)*(1-v/max);let s='';
+  for(let g=0;g<=4;g++){const v=max*g/4;s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="12" fill="var(--dim)">'+(Math.round(v*10)/10)+'</text>';}
+  for(let d=0;d<=D.of;d+=(D.of>13?2:1))s+='<text x="'+X(d)+'" y="'+(H-8)+'" text-anchor="middle" font-size="12" fill="var(--dim)">'+d+'</text>';
+  if(opt.line!=null)s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(opt.line)+'" y2="'+Y(opt.line)+'" stroke="var(--dim)" stroke-dasharray="5 4"/><text x="'+(W-R)+'" y="'+(Y(opt.line)-5)+'" text-anchor="end" font-size="12" fill="var(--dim)">'+opt.lineName+'</text>';
+  series.forEach((v,i)=>{s+='<polyline fill="none" stroke="'+C[i]+'" stroke-width="2.5" stroke-linejoin="round" points="'+v.map((y,k)=>X(xs[k])+','+Y(Math.min(y,max))).join(' ')+'"/>';if(v.length)s+='<circle r="4" fill="'+C[i]+'" cx="'+X(xs[v.length-1])+'" cy="'+Y(Math.min(v[v.length-1],max))+'"/>';});
+  const c=document.createElement('div');c.className='card';c.innerHTML='<h2>'+title+'</h2><div class="dim">'+note+'</div><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+title+'">'+s+'</svg><div class="dim">Game day</div>';$('#charts').appendChild(c);}
+chart('Bamboo left on the stands','A camp has 60 canes when whole.',t=>t.s[0],{max:60});
+chart('Coconuts left on the palms','A camp has 48 when whole.',t=>t.s[1],{max:48});
+chart('Sticks left under the firewood trees','A camp has 192 when whole.',t=>t.s[2],{max:192});
+chart('Fronds left on the palms','A camp has 144 when whole.',t=>t.s[3],{max:144});
+chart('Pine leaves left','A camp has 60 when whole.',t=>t.s[4],{max:60});
+chart('Empty bellies','Players of the 6 with an empty belly, averaged over the day.',t=>t.empty,{max:6});
+chart('Hours the fire was lit','Out of 24, checked every hour.',t=>t.lit,{max:24});
+chart('Points, the whole tribe','Everything it has earned so far.',t=>Object.values(t.pts).reduce((a,b)=>a+b,0));
+chart('Points from food','So far.',t=>t.pts.food||0);
+chart('Points from the fire','So far.',t=>t.pts.fire||0);
+{const kinds=Object.keys(D.builds).concat(['mat']),names={ttorch:'Trail torches',woodrack:'Firewood rack',table:'Table',torchstand:'Torch stand',chair:'Chair',mat:'Sleeping mats'};
+ const first=(i,k)=>{for(const d of D.days){const t=d.t[i],v=k==='ttorch'?t.torch:k==='mat'?t.mats:(t.built[k]||0);if(v>0)return 'day '+d.day;}return '&ndash;';},last=D.days[n];
+ const now=(i,k)=>{const t=last.t[i];return k==='ttorch'?t.torch:k==='mat'?t.mats:(t.built[k]||0);};
+ $('#built').innerHTML='<tr><th></th>'+D.tribes.map((t,i)=>'<th style="color:'+C[i]+'">'+t+'</th>').join('')+'</tr>'+kinds.map(k=>'<tr><td>'+names[k]+(D.builds[k]?' <span class="dim">'+Object.entries(D.builds[k]).map(e=>e[1]+' '+e[0]).join(', ')+'</span>':'')+'</td>'+D.tribes.map((t,i)=>'<td>'+first(i,k)+(now(i,k)>1?' <span class="dim">('+now(i,k)+' now)</span>':'')+'</td>').join('')+'</tr>').join('')
+  +'<tr><td>Still being built</td>'+D.tribes.map((t,i)=>'<td class="dim">'+(last.t[i].sites.map(s=>s[0]+' '+s[1]+'/'+s[2]).join(', ')||'&ndash;')+'</td>').join('')+'</tr>';}
+{const tot={};let all=0;D.days.forEach(d=>d.t.forEach(t=>Object.entries(t.jobs).forEach(([k,v])=>{tot[k]=(tot[k]||0)+v;all+=v;})));const nm={idle:'Nothing to do',off:'Logged off',palm:'Getting a coconut',rock:'Turning a rock for a grub',wood:'Wood for the fire',stock:'Wood for the rack',build:'Building',water:'Water',rest:'Resting',company:'Keeping company',explore:'Exploring',torch:'Trail torches',cook:'Cooking',hunt:'Looking for food',fish:'Fishing',bed:'Going to bed',relight:'Lighting torches',mat:'Weaving a mat',sit:'Sitting',sleep:'Sleeping'};
+ $('#time').innerHTML=Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([k,v])=>'<div style="display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px"><span style="width:150px">'+(nm[k]||k)+'</span><span style="flex:1;height:10px;background:var(--line);border-radius:5px;overflow:hidden"><i style="display:block;height:100%;width:'+(100*v/all)+'%;background:var(--b)"></i></span><span style="width:44px;text-align:right">'+Math.round(100*v/all)+'%</span></div>').join('')||'<div class="dim">Nothing yet.</div>';}
+{const sh=D.shots,sl=$('#slide');let at=sh.length-1;function show(){if(!sh.length){$('#dayn').textContent='No picture yet';return;}$('#pic').src='day_'+String(sh[at]).padStart(2,'0')+'.png';$('#dayn').textContent='Day '+sh[at];sl.value=at+1;}
+ sl.max=Math.max(1,sh.length);sl.oninput=()=>{at=sl.value-1;show();};$('#prev').onclick=()=>{at=Math.max(0,at-1);show();};$('#next').onclick=()=>{at=Math.min(sh.length-1,at+1);show();};
+ document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')$('#prev').click();if(e.key==='ArrowRight')$('#next').click();});show();}
+</script></main></body></html>
