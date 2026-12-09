@@ -4033,3 +4033,12 @@ What was said on the call reached this chat afterwards; it fills in the flag und
   - Drawing 1: the bars alternate pink, blue, pink, blue, each pair longer than the last. Each made thing sits just under its won twin, and a higher made thing beats a lower won thing.
   - Drawing 2: four pink bars growing, then four blue bars growing, each blue a bit longer than the pink of the same step. Two ladders side by side.
 - A catch (C): in both drawings the best made gear beats the worst won gear. His words say all made gear is worse than all won gear. These differ: asked.
+
+### 2026-12-09, about 08:00, Tom's answers on the two ladders. DECISIONS, NOT BUILT
+
+- **Ladder shape: pairs, with care.** Tom: "As long as we have a way of balancing it, because it seems wrong to be able to build fishing gear too soon that beats even the basic gear that you get as a gift, we need to make sure that it can't be abused or farmed I'm not opposed to the pairs if it's recommended, but I wanna be cautious".
+  - Claude's guard (C), to check with him: a made net must not come early. Its cost (a lot of twine, which grows back slowly: 12 trees, 2 strips, 4 days from bare) and its need for two people are the brake. The test season shows the day a tribe can first afford one.
+- **How much worse: about half.** The made pole stays at about 9 an hour against 16.
+- **Worse how: slower now, breaking later.** Tom: "I think the idea of slow rolling is fine, but I also like the idea of equipment breaking after a while. That could help with the downside because gear you get as a reward doesn't break. But we can add that later and balance it as needed."
+  - So: gear that is won never breaks. Made gear breaking: later.
+- **What a player can make: the pole and the net.** Not the spear: the spear is won only.
