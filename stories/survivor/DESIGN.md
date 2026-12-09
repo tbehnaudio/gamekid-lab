@@ -4221,3 +4221,46 @@ What was said on the call reached this chat afterwards; it fills in the flag und
   - "Day one is hard." Perhaps "a bit of a bell curve ... where the front is still a little higher than the tail".
   - Hard can mean effort, scarcity, risk, or pressure. Perhaps three curves: effort leads early, scarcity in the middle round the merge, pressure in the end game; "the different aspects of hard still need to be present in ... each aspect? They're just less emphasized."
 - **FIXED 2026-12-09: a shoal nobody can walk to no longer stops a computer player fishing.** Found by the full sweep (it failed now and then, by where the shoals lay that hour). If the shore beside the shoal cannot be reached, it fishes the nearest shore in open water.
+
+### 2026-12-09, about 15:45 to 16:10, by voice: camp life is a layer round the challenges; a scoreboard. DECISIONS, NOT BUILT
+
+- **Falling behind at camp is part of the game. No catch-up rule.** Tom: "I think falling behind is going to be just part of the game because ... this game within the game is still just a veneer skin over the reality of what's happening with winning immunity ... immunity challenges still are like basically the core of how you ultimately win and win immunity. The mini games of building a fire and earning points and all that stuff, that's just like data and spreadsheet tracking ... for some sort of means which can be determined ... a system of data that can be used to trigger things".
+- **An example, in his words:** the tile hunt (one caller who can see, the rest blindfolded, fetching tiles and arranging them) is an immunity challenge, "really where the tribe wins". A tribe that "earned more camp life points ... get ... one tile flipped up for them in the right position. And that's their little advantage ... that doesn't mean that they're going to win because their tribe could totally fall apart and the other tribe could completely roll them."
+- **What the points are worth is the host's call each time.** Asked whether a bigger lead earns more, Tom: "it's kind of overthinking it ... the host can just take whatever they want from those scores and say, if you win by this many points, then you get this. They can have a tiered reward if they want." So the game tracks the points honestly and shows them clearly; no advantage is built into the rules.
+- **A scoreboard.** Tom, asked which number the host wants (since the last challenge, or the season): "I think that they're going to want everything ... we should probably implement an actual scoreboard". Put to him and agreed ("exactly"): everything in one place, season totals, points since the last challenge, and where they came from.
+- **Who sees it.** Tom: "only the host and the crew and if ... the players want to keep track of the score then they're going to have to use their journal which they can do that".
+  - This agrees with the standing rule (RULES, Score: "Players see no numbers between reveals").
+  - To check with him (C): the standing rule also says the score resets after each reveal. The scoreboard would keep the season's total as well as the count since the last one. Both can be true: asked when it is built.
+- Queued after the clean-up, with the rest.
+- Tom, typed, 2026-12-09 15:44: "Only the host and the crew get to see the scoreboard". (Confirms the entry above.)
+
+### 2026-12-09 15:51, by voice: how long players are really in it. LOGGED, A VIEW, NOTHING TO BUILD
+
+- Asked how long one visit should be, Tom: "this system is more than just a Tamagotchi. This is a system where you have to go into it to talk to your other tribe mates. And I've seen people play this game where they are contacting their alliances and they're making calls and messaging like almost all day ... multiple 30 minute sessions, like basically multiple hours a day ... Communicating and getting into like scheming ... and then there's also players who play ... more like myself ... 30 minutes a day throughout the day ... maybe like an hour at the end of the day ... or maybe like ... 15 minutes here or there at work ... on a lunch break and then ... just checking in on people ... five minutes here, five minutes there."
+- So two kinds of player, both to be served: the all-day schemer (hours, mostly talking) and the checker-in (five to fifteen minutes at a time, perhaps an hour in the evening).
+- What follows (C): the camp chores must fit a five-minute check-in. Everything beyond that is talk, and the island should be a good place to do the talking (the bench, the fire), not a list of jobs.
+
+### 2026-12-09 15:54, by voice: the hours can pay at camp too, if you are intentional; three kinds of player. LOGGED, A VIEW, NOTHING TO BUILD
+
+- Asked whether an all-day player's edge should be only social, Tom: "I think that the hours can also pay off for camp, but in a way that sort of makes you have to be intentional ... yes, you can kind of always be doing a little something to be getting a point here or there. But you never really feel like you're missing out on ... a shit ton of points in any one area by not doing that."
+- His two pictures. The grinder plans the trip: "first I need to go gather wood to go make a fire. But I want to make sure that I eat ... get a coconut, eat, get their canteen, fill it with water, get a couple loads of water, put it in the pot ... to try to get their stuff to always be at max." The casual one: "I'm going to go fishing for a little bit. That's fun ... And then I'm going to sit on this bench ... anytime I log in to send a message, check a message, chat, like my player is just going to be on the bench until ... the time changes ... now i'm going to put my guy on the mat".
+- "maybe we can call it a three tiered system of your casual player your involved player and then your grinder player".
+- This agrees with the standing rule (RULES, Score): "Three tiers in every mechanic: easy pays least, hard pays most."
+- The usual names (C): player segments (casual, mid-core, hardcore); passive income (the bench and the mat) and active income (a planned trip); diminishing returns (each extra hour pays less than the one before); a low floor and a high ceiling with a small gap; no fear of missing out.
+- A target to check in the test season (C): a casual player earns most of what a grinder earns at camp. Proposed for him to react to: casual about 60 in 100, involved about 85, grinder 100. Not set.
+
+### 2026-12-09 15:57, by voice: the gap between players; the objectives written down
+
+- Asked whether to start with a grinder at 100, an involved player at about 85 and a casual player at about 60, Tom: "Yes".
+- Tom: "can you commit all of what you were just telling me about the industry to our design log or whatever ... as a reminder of kind of like objectives". Done: `OBJECTIVES.md`, one page. It links here for the decisions and does not copy them.
+- Tom, by voice, 15:59, of the above: "I think that kind of sits right with me. I don't want to commit too hard to anything though right away. But I do think that it lends itself to the realism of the flow of the game, and that's kind of my ultimate goal." So the gap and the lessons are a starting point, held loosely. **His ultimate goal, in his words: the realism of the flow of the game.**
+
+### 2026-12-09, 16:03 to 16:06, by voice: the map does not change; the tuning may, by phase. A DECISION, NOT BUILT
+
+- Tom: "one reservation i have to changing the amount of for example palm trees in during the merge or whatever or like any time different is that I don't really like the idea of the map changing."
+- Tom: "You might be missing the point that the tuning can be different between three separate tribes and a merged tribe." And, when it was said back to him: "Precisely. Make a note of that."
+- So:
+  - **The map never changes during a season.** No tree, rock or stand appears or goes because of the merge or anything else. What stands at Begin stands at the end.
+  - **The numbers behind the map can differ by phase.** One set of dials while there are separate tribes, another once they are merged: how fast things grow back, how much a thing gives. The player sees the same island; it only bears differently.
+- With today's earlier word ("At merge I'd like to test first just keeping the supply as is"): the merged set starts as a copy of the first, and is changed only after a test.
+- To build after the clean-up (C): the catalogue's rates take a phase (`tribes`, `merged`); the test season runs through a merge.

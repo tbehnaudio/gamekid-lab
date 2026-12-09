@@ -28,7 +28,10 @@ The picture is handed plain facts and nothing else. Each picture's comment says 
 3. **DONE 2026-12-09.** The game's big views: the backpack, the table, the set map and the mini map. In each, the rules word the lines and say what is where; the art draws.
 3b. **DONE 2026-12-09.** What people wear (the backpack, the host's hat and cape, sitting in a boat), the tribe boats, and the whole film of the arrival moved from `data.js` to `story_art.js` as they were. `data.js` drew in 180 places; it now draws in 10. Left there: the thing held in the hands and its swing (`drawHeld`), the hand slots at the top right, the hold-to-walk demo.
 4. **DONE 2026-12-09.** `cast.js` draws nothing now: the sea trip, the boat ride and what it passes, the dark screen, the voting parchment, the cut scene are pictures in `story_art.js`. Also the tool slots and the top banner from `data.js`. **Left in `data.js` (4 places): the thing held in the hands and its swing (`drawHeld`, `swing`): one tightly knit piece, to be moved whole and tested on its own.**
-5. `crew.js`: the host's map markers, then the opening film (the boat ride), then the cards.
+5. `crew.js`, the host's page. The biggest piece, in steps:
+   - **5a DONE 2026-12-09.** The page's beat is split in two: `draw()` moves time on (the rules), `paintMap()` paints what is so.
+   - 5b. A new file, `crew_paint.js`, loaded after `crew.js`. The painting moves into it one function at a time: the film frame, the island names, the boats, the travel board, the island and its trails, and last the map itself. The painting reads about 70 things the rules keep (the people, the camera, what is selected, the layers). The rules hand those over through one object, `SURVIVOR_HOST`, so the painter can read them and cannot change them. (Done 2026-12-09: the three things the painter used to set, far or close, which name tags were drawn and the puff's clock, are back with the rules. `paintMap` changes nothing now.)
+   - 5c. The cards and the panels are page layout (HTML), styled in `survivor_crew.html`: already apart. The small pictures inside them (`bigPic`, the stage panels) move to `crew_paint.js` too.
 6. Numbers still written in the rules: sizes, timings and reaches that are not yet dials. Each goes into `catalog.js` TUNE with a label.
 7. `world.js` and `moves.js`.
 
