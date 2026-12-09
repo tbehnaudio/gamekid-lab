@@ -5,7 +5,6 @@ Add a line when you begin, delete it when your branch is merged.
 
 | Who | Branch | Files / area | Started |
 |-----|--------|--------------|---------|
-| Tom | tom/numbers | SURVIVE: the numbers flip (`catalog.js` counts, curves, prices; `world.js` the camps; `data.js` coconuts, sticks, the resting palm; `crew.js` the computer players; many tests) | 2026-12-08 |
 | (example) Tom | tom/audio-tweaks | src/audio.js | 2026-11-28 |
 
 Rules of thumb:
