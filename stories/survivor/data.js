@@ -566,8 +566,7 @@
     if (!G.S || !G.S.flags || G.state.scene !== 'world' || !G.islandPlace) return; const f = F(); if (!f.chair) return; const at = G.islandPlace();
     if (at.x !== f.chair.x || at.y !== f.chair.y) { f.chair = null; lastSent = ''; G.autosave(); return; }
     const P = G.player; if (!P || !G.at) return; const a = G.at(P.tx, P.ty), x = Math.round(a.x), y = Math.round(a.y);
-    G.rect(x + 3, y + 7, 2, 7, C.IN); G.rect(x + 11, y + 7, 2, 7, C.IN); G.rect(x + 3, y + 8, 1, 5, C.MT); G.rect(x + 11, y + 8, 1, 5, C.MT);
-    G.rect(x + 2, y + 11, 12, 2, C.IN); G.rect(x + 3, y + 11, 10, 1, C.AM); G.rect(x + 4, y + 13, 1, 1, C.IN); G.rect(x + 11, y + 13, 1, 1, C.IN);
+    { const c = crew.things.find(q => q.map === f.chair.map && q.x === f.chair.x && q.y === f.chair.y); G.SURVIVOR_VIEW.seated(x, y, c && c.kind === 'bench' ? (c.of ? 'bench_r' : 'bench') : 'chair'); }   // (the picture: story_art.js)
   });
   async function tableUse(x, y) {
     const c = crewAt(G.mapId, x, y); if (!c) return; c.spots = c.spots || [];
@@ -910,9 +909,7 @@
   G.overlays.push(function drawRustle() {                         // leaves fly out of whatever is being shaken
     if (!fx || fx.map !== G.mapId || G.state.scene !== 'world' || !G.cam || G.tick >= fx.until) return;
     const k = 16 - (fx.until - G.tick), at = G.at(fx.x, fx.y), sx = at.x + 8, sy = at.y + 7;     // G.at: the right spot on the screen in either view
-    [[-1, -1], [1, -1], [-1, 0.4], [1, 0.5], [0, -1.3]].forEach(([dx, dy], i) => {
-      G.rect(Math.round(sx + dx * (3 + k * 0.6) + ((k + i) & 1)), Math.round(sy + dy * (3 + k * 0.5) + k * 0.15), 2, 1, i % 2 ? C.EM : C.MT);
-    });
+    G.SURVIVOR_VIEW.rustle(sx, sy, k);   // (the picture: story_art.js)
   });
 
   /* ---------------- the backpack: a thing in the world ---------------- */
@@ -1262,8 +1259,7 @@
   window.addEventListener('load', () => { const i = G.overlays.findIndex(f => f.name === 'drawThirst'); G.overlays.splice(i < 0 ? G.overlays.length : i, 0, drawNight); });   // over the world, under the belly and the rest
   G.overlays.push(function drawThirst() {                        // small, under the belly: three cells, water in as many as the level
     if (G.state.scene !== 'world' || !G.S || G.dlg || !G.cam) return; const lvl = thirstLvl();
-    G.rect(2, 14, 14, 1, C.IN); G.rect(2, 18, 14, 1, C.IN); G.rect(2, 14, 1, 5, C.IN); G.rect(15, 14, 1, 5, C.IN);
-    for (let k = 0; k < lvl; k++) G.rect(3 + k * 4, 15, 4, 3, C.TL);
+    G.SURVIVOR_VIEW.thirst(lvl);   // (the picture: story_art.js)
   });
   G.overlays.push(function drawBelly() {
     if (G.state.scene !== 'world' || !G.S || G.dlg || !G.cam) return;
@@ -1273,10 +1269,7 @@
        outlined wedge of 3 December. Separate bars, short to tall from left to right, a gap between each. A bar is there or it
        is not: one for each half step of the belly, four when full. Past full, a fifth and sixth stand in green. An empty bar
        is only its foot, so the island still shows through. */
-    const bars = filled > 4 ? 6 : 4;
-    for (let n = 0; n < bars; n++) { const h = 3 + n, x = 2 + n * 5;
-      if (n < filled) { G.rect(x, base - h, 4, h + 1, C.IN); G.rect(x + 1, base - h + 1, 2, h - 1, n >= 4 ? C.EM : C.AM); }
-      else G.rect(x, base, 4, 1, C.IN); }
+    G.SURVIVOR_VIEW.belly(filled, base);   // (the picture: story_art.js)
     /* in the top right: the backpack in the outside slot while it is on you, then what is in your hands, each new thing
        slotting in to its left. Set the backpack down and its slot goes; the rest move out to the edge. */
     let hx = 160 - 2 - 12;
@@ -2544,17 +2537,12 @@
       const n = needOf(c), g = gotOf(c), ks = Object.keys(n);
       /* inside the marked-out square: a row for each resource, its picture then its bar. One row sits in the middle, two fill
          the square, a third stands on top. */
-      ks.forEach((k, i) => { const y = ks.length === 1 ? at.y + 4 : at.y + 8 - (ks.length - 1 - i) * 8, ic = G.itemIcon(k), w = 6, fill = Math.round(w * Math.min(1, (g[k] || 0) / n[k]));
-        G.rect(at.x, y, 16, 8, C.CR); if (ic) G.ctx.drawImage(ic, at.x, y); G.rect(at.x + 8, y + 2, w + 2, 4, C.IN); G.rect(at.x + 9, y + 3, w, 2, C.PW); if (fill) G.rect(at.x + 9, y + 3, fill, 2, C.EM); }); });
+      G.SURVIVOR_VIEW.site(at.x, at.y, ks.map(k => ({ id: k, part: Math.min(1, (g[k] || 0) / n[k]) }))); });   // (the picture: story_art.js)
   });
   /* the marker in the hand: a faded picture of the thing in a hollow outline, green where it can go and red where it cannot */
   G.overlays.push(function drawPlacing() {
-    const q = placing; if (!q || G.state.scene !== 'world') return; const at = G.at(q.x, q.y), col = q.ok ? C.EM : C.RB, pic = G.ISLAND_ART[q.id];
-    if (pic) { if (!drawPlacing.art) drawPlacing.art = {}; let cv = drawPlacing.art[q.id]; if (!cv) { const t = G.makeCanvas(16, 16); pic(t.p); cv = drawPlacing.art[q.id] = t.c; } G.ctx.globalAlpha = 0.45; G.ctx.drawImage(cv, at.x, at.y); G.ctx.globalAlpha = 1; }
-    const on = (q.t >> 3) & 1, o = on ? 0 : 1;                  // the outline breathes in and out by a dot
-    G.rect(at.x - o, at.y - o, 16 + 2 * o, 1, col); G.rect(at.x - o, at.y + 15 + o, 16 + 2 * o, 1, col); G.rect(at.x - o, at.y - o, 1, 16 + 2 * o, col); G.rect(at.x + 15 + o, at.y - o, 1, 16 + 2 * o, col);
-    if (!q.ok) { for (let k = 3; k < 13; k++) { G.rect(at.x + k, at.y + k, 1, 1, col); G.rect(at.x + 15 - k, at.y + k, 1, 1, col); } }      // and a cross where it cannot go
-    const P = G.player, me = G.at(P.tx, P.ty); G.rect(0, 132, 160, 12, C.IN); G.text(BUILDS[q.id].name.slice(0, 13), 3, 134, C.CR); G.text(q.ok ? 'A SET' : 'NO ROOM', 100, 134, q.ok ? C.EM : C.RB);
+    const q = placing; if (!q || G.state.scene !== 'world') return; const at = G.at(q.x, q.y);
+    G.SURVIVOR_VIEW.placing(at.x, at.y, { id: q.id, ok: q.ok, t: q.t, name: BUILDS[q.id].name });   // (the picture: story_art.js)
   });
   G.overlays.push(function drawTable() {
     const q = tableView; if (!q) return; const f = F(), c = q.c, blink = (G.tick >> 4) & 1, cap = BUILDS.table.spots;

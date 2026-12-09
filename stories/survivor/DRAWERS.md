@@ -1,0 +1,34 @@
+# The three drawers
+
+Tom, 2026-12-09: numbers, rules and pictures are kept apart, so any one can be changed without the others.
+
+| Drawer | File | Holds |
+|---|---|---|
+| Numbers | `catalog.js` | Every price, rate, timer and dial. |
+| Rules | `data.js` (the game), `crew.js` (the host's page), `world.js`, `moves.js` | What happens, and the state of it. A rule never draws. |
+| Pictures and animation | `story_art.js` | What it looks like. `G.SURVIVOR_VIEW.name(...)`, `G.survivorFishView`, the item and tile pictures. |
+
+How a rule asks for a picture: it works out what is so (where on the screen, how full, which frame) and calls the picture by name.
+The picture is handed plain facts and nothing else. Each picture's comment says what it is handed.
+
+## The size of the job (counted 2026-12-09)
+
+| File | Lines | Places that draw | Pieces |
+|---|---|---|---|
+| `data.js` | 2,642 | 180 | 30 overlays |
+| `crew.js` | 4,237 | 135 | the host's map, the opening film, the cards |
+| `cast.js` | 224 | 54 | the other players, the voting booth |
+| `world.js` | 617 | 8 | 1 |
+| `moves.js` | 231 | 4 | 1 |
+
+## The parts, in order. Each is tested and merged before the next. No part changes how the game plays.
+
+1. **DONE 2026-12-09.** The fishing view and the shoal ripples. The rustle, the belly bar, the thirst bar, a half-built thing's bars, the placing ghost, the seat's posts (and a bench's now look like a bench's).
+2. The rest of the game's small overlays: the falling item, fires and flames, the turned rock, the stands and tops, the table tops, the flying item, the prompt line, the hands.
+3. The game's big views: the backpack, the table, the map and the mini map.
+4. `cast.js`: the other players' poses, the voting booth and the parchment.
+5. `crew.js`: the host's map markers, then the opening film (the boat ride), then the cards.
+6. Numbers still written in the rules: sizes, timings and reaches that are not yet dials. Each goes into `catalog.js` TUNE with a label.
+7. `world.js` and `moves.js`.
+
+After part 7 a check is added to `tools/` that fails if a rules file draws.

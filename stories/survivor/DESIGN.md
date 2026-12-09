@@ -4163,3 +4163,5 @@ What was said on the call reached this chat afterwards; it fills in the flag und
   - Food points up (a cooked fish is 2): 1,618, 2,235, 2,629 against 1,219, 1,671, 1,900. Scores: 4,204, 3,844, 5,120.
   - Hunger no better: about 2 of 6 bellies empty at a day's end (2.15; it was 1.76).
   - To look into: one tribe stopped fishing its shoals on day 13; one let its fire die on day 17.
+
+- **THE THREE-DRAWER PASS, begun 2026-12-09** (Tom: "Ya go"). The plan and what is left: `DRAWERS.md`. Part 1 of 7 done: six more pictures moved out of the rules into `story_art.js` (`G.SURVIVOR_VIEW`). Nothing plays differently, except that the seat drawn over someone sitting on a bench is now a bench's, not a chair's.

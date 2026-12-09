@@ -487,6 +487,34 @@
     chicken_c: { hold: false, icon: steamed('chicken') }, rice_c: { hold: false, icon: steamed('rice') },
     coconut_o: { hold: false, icon: p => { p.disc(4, 4, 3, IN); p.disc(4, 4, 2, WN); p.rect(3, 3, 3, 2, CR); p.px(4, 5, CR); } }
   });
+  /* ---------------- THE PICTURES THE RULES ASK FOR (the three drawers: Tom, 2026-12-09) ----------------
+     Numbers are in catalog.js. Rules are in data.js and crew.js. What things look like is here. A rule never draws: it works out what
+     is so (where, how full, which frame) and asks for the picture by name: G.SURVIVOR_VIEW.name(...). To change a look, change it
+     here; the rule does not know or care. Each one says what it is handed. (Plan and what is left to move: DRAWERS.md.) */
+  const ghost = {};
+  G.SURVIVOR_VIEW = {
+    /* leaves fly out of whatever is being shaken: sx, sy the middle of it on the screen; k the frame, 0 to 16 */
+    rustle(sx, sy, k) { [[-1, -1], [1, -1], [-1, 0.4], [1, 0.5], [0, -1.3]].forEach(([dx, dy], i) => { G.rect(Math.round(sx + dx * (3 + k * 0.6) + ((k + i) & 1)), Math.round(sy + dy * (3 + k * 0.5) + k * 0.15), 2, 1, i % 2 ? EM : MT); }); },
+    /* the thirst bar: small, under the belly; three cells, water in as many as the level */
+    thirst(lvl) { G.rect(2, 14, 14, 1, IN); G.rect(2, 18, 14, 1, IN); G.rect(2, 14, 1, 5, IN); G.rect(15, 14, 1, 5, IN); for (let k = 0; k < lvl; k++) G.rect(3 + k * 4, 15, 4, 3, TL); },
+    /* the belly bar, like a phone's signal bars (Tom, 2026-12-06): filled is how many bars stand (one a half step, four when full, a fifth and sixth in green past full); base is the line they stand on */
+    belly(filled, base) { const bars = filled > 4 ? 6 : 4; for (let n = 0; n < bars; n++) { const h = 3 + n, x = 2 + n * 5; if (n < filled) { G.rect(x, base - h, 4, h + 1, IN); G.rect(x + 1, base - h + 1, 2, h - 1, n >= 4 ? EM : AM); } else G.rect(x, base, 4, 1, IN); } },
+    /* a thing half built: inside its marked-out square a row for each resource, its picture then its bar. rows: [{ id, part: 0 to 1 }] */
+    site(x, y0, rows) { rows.forEach((r, i) => { const y = rows.length === 1 ? y0 + 4 : y0 + 8 - (rows.length - 1 - i) * 8, ic = G.itemIcon(r.id), w = 6, fill = Math.round(w * r.part);
+      G.rect(x, y, 16, 8, CR); if (ic) G.ctx.drawImage(ic, x, y); G.rect(x + 8, y + 2, w + 2, 4, IN); G.rect(x + 9, y + 3, w, 2, PW); if (fill) G.rect(x + 9, y + 3, fill, 2, EM); }); },
+    /* choosing where a thing will be built: its ghost, an outline that breathes (green where it can go, red and crossed where it cannot), and the line at the foot of the screen. q: { id, ok, t, name } */
+    placing(x, y, q) { const col = q.ok ? EM : RB, pic = G.ISLAND_ART[q.id], at = { x, y };
+      if (pic) { let cv = ghost[q.id]; if (!cv) { const t = G.makeCanvas(16, 16); pic(t.p); cv = ghost[q.id] = t.c; } G.ctx.globalAlpha = 0.45; G.ctx.drawImage(cv, at.x, at.y); G.ctx.globalAlpha = 1; }
+      const on = (q.t >> 3) & 1, o = on ? 0 : 1;
+      G.rect(at.x - o, at.y - o, 16 + 2 * o, 1, col); G.rect(at.x - o, at.y + 15 + o, 16 + 2 * o, 1, col); G.rect(at.x - o, at.y - o, 1, 16 + 2 * o, col); G.rect(at.x + 15 + o, at.y - o, 1, 16 + 2 * o, col);
+      if (!q.ok) { for (let k = 3; k < 13; k++) { G.rect(at.x + k, at.y + k, 1, 1, col); G.rect(at.x + 15 - k, at.y + k, 1, 1, col); } }
+      G.rect(0, 132, 160, 12, IN); G.text(q.name.slice(0, 13), 3, 134, CR); G.text(q.ok ? 'A SET' : 'NO ROOM', 100, 134, q.ok ? EM : RB); },
+    /* sitting: the seat's posts and front edge, drawn over the sitter so he is in it, not on it. kind: 'chair', or a bench's left half 'bench' or right half 'bench_r' (a bench has a post only at its outer end) */
+    seated(x, y, kind) { const L = kind !== 'bench_r', R = kind !== 'bench';
+      if (L) { G.rect(x + 3, y + 7, 2, 7, IN); G.rect(x + 3, y + 8, 1, 5, MT); G.rect(x + 4, y + 13, 1, 1, IN); } if (R) { G.rect(x + 11, y + 7, 2, 7, IN); G.rect(x + 11, y + 8, 1, 5, MT); G.rect(x + 11, y + 13, 1, 1, IN); }
+      const x0 = L ? x + 2 : x, x1 = R ? x + 14 : x + 16; G.rect(x0, y + 11, x1 - x0, 2, IN); G.rect(x0 + (L ? 1 : 0), y + 11, x1 - x0 - (L ? 1 : 0) - (R ? 1 : 0), 1, AM); },
+  };
+
   /* ---------------- HOW FISHING LOOKS (Tom, 2026-12-09) ----------------
      "The animations for casting the net and casting the line and spearing the fish also need to be built in a way that they could be
      substituted ... the art and animations and visuals are separated from the data and the way that we control everything."
