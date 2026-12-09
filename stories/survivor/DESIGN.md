@@ -4081,3 +4081,9 @@ What was said on the call reached this chat afterwards; it fills in the flag und
 - Claude's view (C): yes, and it is simpler than a stock. Every method is the same four numbers: how long to a fish, how likely, how many, how many people. The one measure is fish for each person for each hour. The net then needs no cast limit: after a cast the water needs a wait before it is worth casting again (the same kind of clock the spear's shadow and the pole's bite run on).
 - Proposed (C): made pole about 9 a person an hour; made net about 9 a person an hour too (about 3 fish a cast, a cast worth making about every 10 minutes, two people); won gear about double.
 - A flag (C): with no stock, time is the only limit. The spear's 16 an hour already feeds six for a day in about 25 minutes. Whether fish makes coconuts pointless is for the test season to show.
+
+### 2026-12-09 09:43, typed, a minute later: "I like the idea of fishing dry the spot." A DIRECTION, NOT DECIDED
+
+- Tom: "I like the idea of fishing dry the spot."
+- This pulls against the entry just above (unlimited fish). A way to have both (C), put to him: the sea as a whole never runs out, but each stretch of shore holds a few fish and can be fished dry; it fills back by the one regrowth rule; the methods differ only by rate and chance. Fished dry here, you walk along the shore to fresh water. So the limit is the walk, not a counter.
+- Asked: a spot (a stretch of shore), or the whole camp's water? Not settled. Nothing built.
