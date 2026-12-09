@@ -269,11 +269,11 @@
   const botNear = {};                                             // what is in reach of each camp: found once (the island does not move)
   function botLand(p) {
     const h = p.home; if (!h) return null; const k = h.x + ',' + h.y + ':' + (p.cast.tribe); if (botNear[k]) return botNear[k];   // (kept by where they live: it was kept one a tribe, so tribemates with homes a step apart worked the whole camp out again at every thought)
-    const R = BOTS.reach, palms = [], trees = [], canes = [], stones = [], shore = [], pines = [], pebbles = []; for (let y = h.y - R; y <= h.y + R; y++) for (let x = h.x - R; x <= h.x + R; x++) { const t = tileOf('world', x, y); if (t === 'P' || t === 'Pg') palms.push([x, y]); else if (t === 't' || t === 'D') trees.push([x, y]); else if (t === 'm') canes.push([x, y]); else if (t === 'V' || t === 'Vg') pines.push([x, y]); else if (t === 'r' || t === 'rk') stones.push([x, y]); else if (t === 'z' || t === 'zg') pebbles.push([x, y, t === 'z']);
+    const R = BOTS.reach, palms = [], trees = [], canes = [], stones = [], shore = [], pines = [], pebbles = [], vaus = []; for (let y = h.y - R; y <= h.y + R; y++) for (let x = h.x - R; x <= h.x + R; x++) { const t = tileOf('world', x, y); if (t === 'P' || t === 'Pg') palms.push([x, y]); else if (t === 't' || t === 'D') trees.push([x, y]); else if (t === 'm') canes.push([x, y]); else if (t === 'V' || t === 'Vg') pines.push([x, y]); else if (t === 'r' || t === 'rk') stones.push([x, y]); else if (t === 'z' || t === 'zg') pebbles.push([x, y, t === 'z']); else if (t === 'Y' || t === 'Yg') vaus.push([x, y]);
       else if (walkable(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => SEA_T(tileOf('world', x + i, y + j)))) shore.push([x, y]); }   // rocks to bash a coconut on (any rock, as for a player); the shore to fish from
     const camp = G.survivorCampOf ? G.survivorCampOf(h.x, h.y) : null;                        // the camp whose ground they stand on
     const rocks = camp && G.survivorLiveRocks ? G.survivorLiveRocks(camp).map(q => q.split(',').map(Number)).filter(q => Math.max(Math.abs(q[0] - h.x), Math.abs(q[1] - h.y)) <= 60) : [];
-    return (botNear[k] = { k, palms, trees, canes, rocks, stones, shore, pines, pebbles });   // (stones: rocks to bash a coconut on; pebbles: the patches with a loose stone for the fire pit, [x, y, on the beach])
+    return (botNear[k] = { k, palms, trees, canes, rocks, stones, shore, pines, pebbles, vaus });   // (stones: rocks to bash a coconut on; pebbles: the patches with a loose stone for the fire pit, [x, y, on the beach])
   }
   const palmGapsAt = (x, y, PM) => (G && G.survivorPalmGaps) ? G.survivorPalmGaps(x, y) : PM.gaps;   // a coconut's wait depends on how many live at the camp (data.js, palmGaps)
   const palmHas = (x, y, now) => { const PM = (G && G.SURVIVOR_PALM) || { each: 1, gaps: [8] }, q = (crew.palms || {})[x + ',' + y] || [0, 0]; return !q[4] && frondsOf(x + ',' + y, now) > 0 && GROW(q[0], q[1], PM.each, palmGapsAt(x, y, PM), now)[0] < PM.each; };   // a coconut on it (a bare palm gives none)
@@ -423,6 +423,20 @@
     botGo(p, job, [spear.x, spear.y], () => { if (!spear.take()) return botHome(p); pk.fishgear = 1; p.tools = { fishgear: 1 }; quiet();
       if (p.x === plan.shore[0] && p.y === plan.shore[1]) return wait(); if (!routeTo(p, { x: plan.shore[0], y: plan.shore[1] })) return back(); job.stage = 'carry'; p.then = wait; });   // onto the shore itself, facing the sea
   }
+  /* THE BAMBOO POLE THEY MAKE (Tom, 2026-12-09: "a worse version of a fishing pole"; "a built pole would be the slowest of them all").
+     A tribe with no spear: the keen on food make one each (the pole job, in botScores) and fish with it. To the nearest shore, the float
+     in, the game's own wait for a bite (long most times, short when lucky: catalog.js, TUNE.pole), a fish BOTS.poleHit of the time.
+     One bite a trip. The pole is their own: it stays in their pack. */
+  function botPoleFish(p) {
+    const pk = botPack(p.cast), L = botLand(p), PL = window.SURVIVOR_CATALOG.TUNE.pole, job = { kind: 'polefish', limit: 1e9 }; if (!L || !L.shore || !L.shore.length) return false;
+    const shore = nearestOf(p, L.shore, () => true); if (!shore) return false;
+    const wait = () => { if (p.job !== job) return; const sea = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([i, j]) => SEA_T(tileOf('world', p.x + i, p.y + j))); if (sea) botFace(p, p.x + sea[0], p.y + sea[1]);
+      const r = Math.random() < PL.luck ? PL.quick : PL.wait; job.stage = 'work'; job.until = tick + Math.round((r[0] + Math.random() * (r[1] - r[0])) * 60);
+      job.at = () => { if (Math.random() < BOTS.poleHit) { pk.fish = (pk.fish || 0) + 1; deedOf(p.cast, 'food'); quiet(); return botCookFind(p, job, 'fish'); } botHome(p); }; };
+    botGo(p, job, shore, wait); return true;
+  }
+  const twineAt = (q, now) => { const TW = window.SURVIVOR_CATALOG.VIEWS.TWINE(), o = (crew.vau || {})[q[0] + ',' + q[1]] || [0, 0]; return TW.each - GROW(o[0], o[1], TW.each, TW.gaps, now)[0]; };   // strips of bark on a beach hibiscus, as the game counts them (data.js, vauNow)
+  const twineCut = (q, now) => { const TW = window.SURVIVOR_CATALOG.VIEWS.TWINE(), k = q[0] + ',' + q[1], o = (crew.vau = crew.vau || {})[k] || [0, 0], r = GROW(o[0], o[1], TW.each, TW.gaps, now); if (TW.each - r[0] < 1) return false; crew.vau[k] = window.SURVIVOR_CATALOG.take(r[0], r[1], now); return true; };
   const GROW = (taken, since, each, gaps, now) => window.SURVIVOR_CATALOG.grow(taken, since, each, gaps, now, 86400000 * GK());   // the one regrowth rule (catalog.js): the same sum the game does
   /* A PALM'S FRONDS, as the game counts them (data.js, palmNow): three, one back every FROND.regrow hours; the last one kills it. */
   function palmF0(k, now) { const FR = (G && G.SURVIVOR_FROND) || { each: 3, regrow: 48 }, q = ((crew.palms || {})[k] || [0, 0]).slice(); q[2] = q[2] || 0; q[3] = q[3] || 0; q[4] = q[4] || 0;
@@ -544,7 +558,8 @@
          of a camp's rocks, so many hide a grub (catalog.js, RESOURCES.rock). */
       const RK0 = window.SURVIVOR_CATALOG.RESOURCES.rock, odds = Math.max(0.05, RK0.gives.grub.aDay / RK0.camp.n);
       const d = q => q ? Math.abs(q[0] - p.x) + Math.abs(q[1] - p.y) : 1e9, pick = !rock || (palm && d(palm) <= d(rock) / odds) ? (palm || rock) : rock;
-      const fp = fishPlan(p); if (fp && (!pick || dial('food') >= 2 || Math.random() < BOTS.fishAt)) return botFish(p, fp);   // the tribe's spear: the keen always fish, the rest now and then
+      const fp = fishPlan(p); if (fp && (!pick || dial('food') >= 2 || Math.random() < BOTS.fishAt)) return botFish(p, fp);
+      if (!fp && pk0.pole > 0 && (!pick || dial('food') >= 2 || Math.random() < BOTS.fishAt) && botPoleFish(p)) return;   // no spear: the pole they made   // the tribe's spear: the keen always fish, the rest now and then
       if (pick && pick === palm) return botGo(p, { kind: 'palm', claim: palm[0] + ',' + palm[1], limit: 1e9 }, palm, () => {
         const k = palm[0] + ',' + palm[1], q = (crew.palms = crew.palms || {})[k] || [0, 0]; if (!palmHas(palm[0], palm[1], Date.now())) return botHome(p);
         const PM = (G && G.SURVIVOR_PALM) || { each: 1, gaps: [8] }, nut = k => { const t = Date.now(), o = (crew.palms[k] || [0, 0]).slice(), r = GROW(o[0], o[1], PM.each, palmGapsAt(+k.split(',')[0], +k.split(',')[1], PM), t), u = window.SURVIVOR_CATALOG.take(r[0], r[1], t); o[0] = u[0]; o[1] = u[1]; crew.palms[k] = o; };   // one coconut off a palm, by the one regrowth rule
@@ -635,6 +650,18 @@
         botLeg(p, job, q, 'go', BOTS.work / 2, () => { const k = q[0] + ',' + q[1]; while (pk1.machete > 0 && (pk1.leaf || 0) < 3 && ok1(q) && cutLeaf(k, Date.now())) { pk1.leaf = (pk1.leaf || 0) + 1; quiet(); }
           cut(); }, () => { (L.pines || []).splice((L.pines || []).indexOf(q), 1); cut(); return true; }); };   // (a pine that cannot be walked up to is passed over)
       return botGo(p, job, [machM.x, machM.y], () => { if (!machM.take()) return botHome(p); pk1.machete = 1; p.tools = { machete: 1 }; quiet(); cut(); }); });
+    /* THEIR BAMBOO POLE (2026-12-09). With no spear in the tribe, those who care most for food (the dial at 2 or 3) make a pole: the
+       machete fetched, two canes cut, twine stripped from the beach hibiscus (two a tree), the machete walked straight back, the pole
+       made. What it takes is the catalogue's (CRAFTS.pole). */
+    const PC = window.SURVIVOR_CATALOG.CRAFTS.pole.needs, wantPole = !(pk0.pole > 0) && dial('food') >= 2 && !toolNear(p, 'fishgear') && L.shore && L.shore.length, machP = wantPole ? toolNear(p, 'machete') : null;
+    const caneP = machP ? nearestOf(p, L.canes, q => canesAt(q[0] + ',' + q[1], now).left >= PC.bamboo) : null, vauP = caneP ? nearestOf(p, L.vaus || [], q => twineAt(q, now) > 0) : null;
+    add('pole', vauP ? 1 : 0, dial('food') * tilt, () => { const job = { kind: 'pole', limit: 1e9 }, pk1 = botPack(p.cast);
+      const make = () => { if ((pk1.bamboo || 0) >= PC.bamboo && (pk1.twine || 0) >= PC.twine) { pk1.bamboo -= PC.bamboo; pk1.twine -= PC.twine; pk1.pole = 1; deedOf(p.cast, 'build', 1); quiet(); } botHome(p); };
+      const back = () => botLeg(p, job, [machP.x, machP.y], 'return', BOTS.work / 2, () => { if (pk1.machete > 0) { pk1.machete = 0; machP.put(); p.tools = {}; quiet(); } make(); });   // THE MACHETE GOES STRAIGHT BACK
+      const strip = () => { if ((pk1.twine || 0) >= PC.twine || !(pk1.machete > 0)) return back(); const q = nearestOf(p, L.vaus || [], v => twineAt(v, Date.now()) > 0); if (!q) return back();
+        botLeg(p, job, q, 'go', BOTS.work / 2, () => { while ((pk1.twine || 0) < PC.twine && twineCut(q, Date.now())) { pk1.twine = (pk1.twine || 0) + 1; quiet(); } strip(); }, () => { L.vaus.splice(L.vaus.indexOf(q), 1); strip(); return true; }); };
+      const cane = () => botLeg(p, job, caneP, 'go', BOTS.press * PC.bamboo, () => { const k = caneP[0] + ',' + caneP[1], t = Date.now(), st = canesAt(k, t); if (st.left < PC.bamboo) return back(); st.q[0] += PC.bamboo; if (!st.q[1]) st.q[1] = t; (crew.bamboo = crew.bamboo || {})[k] = st.q; pk1.bamboo = (pk1.bamboo || 0) + PC.bamboo; quiet(); strip(); });
+      return botGo(p, job, [machP.x, machP.y], () => { if (!machP.take()) return botHome(p); pk1.machete = 1; p.tools = { machete: 1 }; quiet(); cane(); }); });
     /* THE TRIBE'S OWN FIRE PIT (2026-12-09, step 5). A tribe with no fire pit rings one: 8 loose stones (catalog.js, BUILDS.pit), picked up
        from the stone patches round camp (on the beach, where they come back; inland, where they do not: never from under the grub rocks).
        It comes before the other building, and those who mind the fire help as well as the builders. They carry an armful a trip, gathered
@@ -2233,6 +2260,7 @@
     if (j.stage === 'carry') { const want = BOT_CARRY[j.kind]; if (want && (pk[want] > 0 || want === 'wood')) return want; return ['bamboo', 'frond', 'coconut', 'grub', 'fish', 'pot'].find(k => pk[k] > 0) || null; }
     if (pk.machete > 0) return 'machete';
     if (pk.fishgear > 0 && j.kind === 'fish') return 'fishgear';
+    if (pk.pole > 0 && j.kind === 'polefish') return 'pole';
     return null;
   }
   function lookOf(p) {

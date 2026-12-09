@@ -4014,3 +4014,13 @@ What was said on the call reached this chat afterwards; it fills in the flag und
 - **The merge.** Tom: "At merge I'd like to test first just keeping the supply as is. And see how that plays out in the meta." So a merged camp keeps the food it was sized for at Begin. That is what is built already (sizes are written down at Begin, for good).
 - **A big camp.** Tom: "Maybe at a big camp, the trees can just be a bit more spread apart. More walking but that's life. Some camps really are better than others." With the 07:33 voice entry above: same count of palms, spread wider at a big camp. Not built.
 - A catch for him (C): the net was logged at 05:44 as "a real item with its own method". By this entry a net you make must also fish worse than one that is won, or the net is won only. Not settled.
+
+- **BUILT 2026-12-09: the bamboo pole a player makes.** Numbers are Claude's (C).
+  - **Made:** BUILD, BAMBOO POLE, 2 bamboo and 3 twine. It is the player's own, not a tribe tool.
+  - **Fishing with it:** face the sea, press A. Drop the float. Wait. When the float goes under, press A at once: a fish. Too slow and it gets away. One fish a trip.
+  - **The wait:** 4 to 12 minutes most times; 1 time in 5 it is 30 to 90 seconds. On average about 9 bites an hour, against the spear's about 16 meals an hour. The clock runs while he is away, as the spear's does.
+  - **Spear and pole together:** the spear is used, unless the pole is the one in his hands.
+  - **Computer players:** with no spear in the tribe, those with Food at 2 or 3 make one (machete fetched, 2 canes, 3 strips of twine, machete back) and fish with it when hungry. They land 85 in 100 bites.
+  - Tests: `tests/pole_test.py`, `tests/bot_pole_test.py`.
+  - **Not in it:** the won pole (the reward; it should swing round the spear's rate) and bigger fish. The season model (`tools/survivor_season.js`) does not count pole fish yet.
+  - **A CONFLICT to settle (C):** RULES had "rod: luck, about 22 an hour" against the spear's 16. Tom on 2026-12-09: "I see a pole and a spear to be fairly equal". The 22 is now out of date; the won pole will be built to about 16 on average unless he says otherwise.

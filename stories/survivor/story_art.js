@@ -468,6 +468,8 @@
     canteen:   { hold: false, icon: p => { p.rect(3, 0, 2, 2, IN); p.rect(1, 2, 6, 6, IN); p.rect(2, 3, 4, 4, PW); p.px(2, 3, CR); p.px(6, 1, IN); p.px(7, 2, IN); } },
     canteen_f: { hold: false, icon: p => { p.rect(3, 0, 2, 2, IN); p.rect(1, 2, 6, 6, IN); p.rect(2, 3, 4, 4, TL); p.rect(2, 3, 4, 1, CR); p.px(3, 5, CR); p.px(6, 1, IN); p.px(7, 2, IN); } },
     rice:    { hold: false, icon: p => { p.rect(1, 4, 6, 3, IN); p.rect(2, 3, 4, 1, IN); p.rect(0, 5, 8, 2, IN); p.rect(1, 5, 6, 1, CR); p.rect(2, 4, 4, 1, CR); p.rect(1, 6, 6, 1, LV); p.px(3, 3, CR); p.px(2, 5, LV); p.px(5, 4, LV); p.px(4, 6, CR); } },   // a small heap of grains
+    /* the bamboo pole a player makes (Tom, 2026-12-09): a cane corner to corner, a line hanging from its tip, a red float */
+    pole: { hold: false, icon: p => { [[0, 7], [1, 6], [2, 5], [3, 4], [4, 3], [5, 2], [6, 1]].forEach(q => p.px(q[0], q[1], q[0] % 3 === 2 ? IN : BT)); p.px(7, 0, BT); p.rect(7, 1, 1, 4, CR); p.px(7, 5, RB); p.px(7, 6, RB); } },
     fishgear: { hold: false, icon: p => { [[0, 7], [1, 6], [2, 5], [3, 4], [4, 3]].forEach(q => p.px(q[0], q[1], WN)); p.px(5, 2, IN); p.px(6, 1, LV); p.px(7, 0, LV); p.px(5, 0, LV); p.px(5, 1, IN); p.px(7, 2, LV); p.px(6, 2, IN); p.px(1, 7, IN); p.px(0, 6, IN); } }
   });
   G.ISLAND_ART.flintrock_g = G.ISLAND_ART.flintrock;
