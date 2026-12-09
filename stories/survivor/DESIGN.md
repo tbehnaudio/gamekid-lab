@@ -4273,3 +4273,10 @@ What was said on the call reached this chat afterwards; it fills in the flag und
   - Tribe phase: food for each player at one level (proposed: the land about three quarters of the need). Merged phase: its own level (proposed: about half). The trees never change; only the rate.
   - Within a phase the rate can follow how many live there, so each player's share stays level as people leave.
   - **This changes what is built** (C): today a camp's size is written down at Begin "for good" and does not shrink when someone is voted out. Following the head count is the new word. And "keep the supply as is at the merge, test first" still stands: the merged level starts as a copy.
+
+### 2026-12-09 16:44, by voice: the curve is for the economy only. LOGGED (ideation)
+
+- Tom, having seen the chart: "when it comes to pure economy, that's all we really need to be thinking about. I don't know that we need to be trying to quantify the graph of the votes and trust and the conniving and all that. That's going to happen. What we're looking for is the balance of the things that we can control. So ... effort and scarcity. Are those truly kind of our two main sort of hardness meters? Or can you think of others? And if so, what would they be mechanically?"
+- So the pressure line comes off the economy's chart: the social game is not ours to meter.
+- Claude's answer (C): effort and scarcity are the two main ones. Three more that the game controls: upkeep (what you have runs down and must be tended: the fire, the roof, storm heaps), risk (how much luck and how dear a mistake: the pole's gamble, a stripped plant, a storm), and coordination (what takes two or more: the bench, the net, the shelter). Each is a set of dials in the catalogue.
+- Tom, 16:47, of the answer given on the call: "That works for me. I like that." (Logged here as: the economy's hardness meters are effort and scarcity first, with upkeep, risk and coordination as the others the game controls; the social game is left off the chart. Ideation still; the chart is redrawn that way.)

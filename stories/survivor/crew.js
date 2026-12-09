@@ -1586,12 +1586,6 @@
     return hit;
   }
   function isleTags(X, Y) { const out = []; AISLE.forEach(i => { const b = isleBox(i); if (b[0] > b[2]) return; const xa = X(b[0] * T), xb = X(b[2] * T), ya = Y(b[1] * T), yb = Y(b[3] * T); if (xb < 0 || xa > W || yb < 0 || ya > H) return; out.push({ id: 'i' + i, text: i, ax: (xa + xb) / 2, ay: (ya + yb) / 2, r: Math.max(10, Math.min(90, Math.max(xb - xa, yb - ya) / 2)), col: isleCol(i), dim: isleOnly && isleOnly !== i }); }); return out; }
-  function drawIsles(X, Y) {                                     // close in: the island's name, small, at the top of what he sees of it
-    ctx.save(); ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    AISLE.forEach(i => { const b = isleBox(i); if (b[0] > b[2]) return; const w = ctx.measureText(i).width + 12, xa = X(b[0] * T), xb = X(b[2] * T), ya = Y(b[1] * T), yb = Y(b[3] * T); if (xb < 0 || xa > W || yb < 0 || ya > H) return; const x = Math.max(w / 2 + 110, Math.min(W - w / 2 - 110, (xa + xb) / 2)), y = Math.max(16, Math.min(H - 20, ya - 14));
-      ctx.globalAlpha = isleOnly && isleOnly !== i ? 0.45 : 1; ctx.fillStyle = isleCol(i); ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y - 9, w, 18, 9) : ctx.rect(x - w / 2, y - 9, w, 18); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = '#fff'; ctx.fillText(i, x, y + 0.5); });
-    ctx.restore();
-  }
   /* THE BOAT GOES BY WATER (Tom, 2026-12-03: "one time I even saw a boat cross land"). Its way on the host's map is found
      through the sea, in steps of 8 tiles, from the water nearest where they board to the water nearest where they land. */
   const SEA_CH = '~ulw';                                         // the chart's water (deep, lagoon, shallow, reef channel)
@@ -1657,31 +1651,6 @@
     if (x1 - x0 > 60 || y1 - y0 > 60) return fitRoom([x0, y0, x1, y1]);   // gone to places apart (home to each camp): every group in view, centred on the middle of them (Tom, 2026-12-04)
     fitBox([x0, y0, x1, y1], 6);
   }
-  function drawRisk(X, Y) {                                       // every group on every trip under way: a marker, then its boat, and a flag where it is going
-    if (pts.size) { boardFree = true; return; }
-    const font = '700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
-    ctx.save(); ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const all = []; trips.forEach(g => { if (!g.snap && travelling(g)) g.groups.forEach(q => all.push([g, q])); });
-    all.forEach(([g, q], gi) => {
-      const f = Math.min(1, g.t / RIDE), off = (gi - (all.length - 1) / 2) * 30;     // groups side by side, so boats going the same way do not hide each other
-      const dx = X((q.end[0] + 0.5) * T), dy = Y((q.end[1] + 0.5) * T);
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(dx, dy); ctx.lineTo(dx, dy - 16); ctx.stroke(); ctx.fillStyle = q.color; ctx.beginPath(); ctx.moveTo(dx, dy - 16); ctx.lineTo(dx + 10, dy - 12); ctx.lineTo(dx, dy - 8); ctx.closePath(); ctx.fill();
-      let at, boat = false, waiting = false;
-      if (g.phase === 'board' && q.dock && q.list.some(o => !o.p.real && o.p.away)) { at = [q.dock.x, q.dock.y]; waiting = true; }   // getting in: the boat at the water's edge
-      else if (g.phase === 'boat' && q.route) { at = along(q.route, f); boat = true;
-        ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.5; ctx.beginPath(); const rest = q.route.filter((p2, k) => k / (q.route.length - 1) >= f); ctx.moveTo(X(at[0] * T), Y(at[1] * T)); rest.forEach(p2 => ctx.lineTo(X(p2[0] * T), Y(p2[1] * T))); ctx.stroke(); ctx.setLineDash([]);
-      } else { const ps = q.list.map(o => o.p).filter(p => !p.away); if (!ps.length) return; at = [ps.reduce((a, p) => a + p.x, 0) / ps.length + 0.5, ps.reduce((a, p) => a + p.y, 0) / ps.length + 0.5]; }
-      let x = X(at[0] * T) + off, y = Y(at[1] * T), r = boat ? 13 : 11;
-      /* PIECES ON THE BOARD (Tom, 2026-12-03: "the map is zoomed all the way out, but the boats are full size ... it would be better
-         to just have it be like the board game risk movement"; "only the players need to be the ones who see their own boat"). Far
-         out, a group is one piece in its tribe's colour: a boat on it while they are in the boat, how many they are while on foot. */
-      ctx.fillStyle = q.col == null ? q.color : pinCol(q.col); ctx.beginPath(); ctx.arc(x, y, r, 0, 6.3); ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#000'; ctx.stroke();
-      if (boat || waiting) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(x - 7, y + 1); ctx.lineTo(x + 7, y + 1); ctx.lineTo(x + 4, y + 5); ctx.lineTo(x - 4, y + 5); ctx.closePath(); ctx.fill(); ctx.fillRect(x - 0.5, y - 7, 1.5, 7); ctx.beginPath(); ctx.moveTo(x + 1, y - 7); ctx.lineTo(x + 6, y - 1); ctx.lineTo(x + 1, y - 1); ctx.closePath(); ctx.fill(); }
-      else { ctx.fillStyle = '#fff'; ctx.fillText(String(q.list.length), x, y + 0.5); }
-      const label = q.name || g.who, w = ctx.measureText(label).width + 10; ctx.fillStyle = 'rgba(28,28,30,.85)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y + r + 3, w, 15, 7) : ctx.rect(x - w / 2, y + r + 3, w, 15); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(label, x, y + r + 10.5);
-    });
-    ctx.restore();
-  }
   /* A BOAT ON THE MAP: the tribe's own boat (G.longboatPic, data.js) with whoever is in it. Close in it is its true size; far
      out it never shrinks below BOAT_MIN screen dots, like a person (Tom: "if they have to be a little bigger than what is
      actually proportionate then that's fine"). at: tiles. */
@@ -1693,36 +1662,11 @@
   const pinCol = c => PIN[c] || G.PAL[c] || '#888';
   const BOAT_MIN = BT.min;
   const styleIn = p => p.host ? G.STYLES.host : (p.real && !p.pack ? p.bare : p.style);
-  function drawLongboat(at, ps, seats, col, dir, moving, offX) {
-    if (!G.longboatPic || (farOut && !riskOn())) return null;       // far out the boats are not drawn (Tom, 2026-12-03: "when you zoom out when the boats are there ... they're so big. They should probably just not render"); a boat under way is its piece instead (drawBoats)
-    const pic = G.longboatPic(ps.map(styleIn), seats, dir, col), k = Math.max(T * view.s, 18) / 16,   // the people in it the size of people on the map
-      w = pic.width * k, h = pic.height * k;
-    const x = view.x + (at[0] + 0.5) * T * view.s + (offX || 0), y = view.y + (at[1] + 0.5) * T * view.s + (((tick >> 4) & 1) ? Math.round(k * 0.5) : 0);
-    const tall = dir === 'up' || dir === 'down', top = tall ? y - h / 2 : y - h * 0.7, d = Math.max(1, Math.round(k / 2));
-    if (moving) { ctx.fillStyle = 'rgba(255,255,255,.8)'; for (let i = 1; i <= 5; i++) { const j = (i + (tick >> 3)) & 1;   // the wake, out behind the motor
-      if (!tall) { const bx = dir === 'right' ? x - w / 2 - i * 5 * k / 2 : x + w / 2 + i * 5 * k / 2 - 4 * k / 2; ctx.fillRect(Math.round(bx), Math.round(y + h * 0.3 + j * k), Math.max(2, Math.round(3 * k / 2)), d); }
-      else { const by = dir === 'up' ? top + h + i * 5 * k / 2 : top - i * 5 * k / 2; ctx.fillRect(Math.round(x - w * 0.3 - j * k - i * k / 2), Math.round(by), d, Math.max(2, Math.round(3 * k / 2))); ctx.fillRect(Math.round(x + w * 0.3 + j * k + i * k / 2), Math.round(by), d, Math.max(2, Math.round(3 * k / 2))); } } }
-    ctx.imageSmoothingEnabled = false; ctx.drawImage(pic, Math.round(x - w / 2), Math.round(top), Math.round(w), Math.round(h));
-    return [x, top + h];
-  }
   /* BOW FIRST (Tom, 2026-12-03: "the boat should be going ... the way the boat goes forward they looked like they were going
      sideways ... backward and sideways"). A boat is drawn facing the way it is going, in four ways: across the screen from the
      side, up the screen from behind, down the screen bow first. */
   const dir4 = (dx, dy, was) => { const ax = Math.abs(dx), ay = Math.abs(dy); if (ax + ay < 1e-6) return was || 'right'; if (was === 'up' || was === 'down' ? ay > ax * 0.8 : ay > ax * 1.25) return dy > 0 ? 'down' : 'up'; return dx > 0 ? 'right' : 'left'; };   // a little give, so a boat on a slant does not flick between the two
   const heading = (r, f, was) => { const a = along(r, Math.max(0, f - 0.015)), b = along(r, Math.min(1, f + 0.015)); return Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.05 ? (was || null) : dir4(b[0] - a[0], b[1] - a[1], was); };
-  function drawBoats(X, Y) {                                    // every boat out now: waiting at the shore, crossing, or emptying at the landing
-    trips.forEach(g => { if (g.snap) return; g.groups.forEach(q => {
-      const ps = q.list.map(o => o.p).filter(p => !p.real);
-      if ((g.phase === 'called' || g.phase === 'board') && q.dock) { q.dir = q.dir || (q.muster ? dir4(q.muster.x - q.dock.x, q.muster.y - q.dock.y) : 'right'); /* waiting at the shore, bow to the sand; it turns round as it sets off */ drawLongboat([q.dock.x, q.dock.y], ps.filter(p => p.away), q.list.length, q.col, q.dir, false); }
-      else if (g.phase === 'boat' && q.route && farOut) { const at = along(q.route, Math.min(1, g.t / RIDE)), x = view.x + (at[0] + 0.5) * T * view.s, y = view.y + (at[1] + 0.5) * T * view.s;   /* far out, a boat under way is its piece, as on the board */
-        ctx.fillStyle = q.col == null ? q.color : pinCol(q.col); ctx.beginPath(); ctx.arc(x, y, 9, 0, 6.3); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.stroke();
-        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(x - 5, y + 1); ctx.lineTo(x + 5, y + 1); ctx.lineTo(x + 3, y + 4); ctx.lineTo(x - 3, y + 4); ctx.closePath(); ctx.fill(); ctx.fillRect(x - 0.5, y - 5, 1.5, 5); }
-      else if (g.phase === 'boat' && q.route) { const f = Math.min(1, g.t / RIDE); q.dir = heading(q.route, f, q.dir); drawLongboat(along(q.route, f), q.list.map(o => o.p), q.list.length, q.col, q.dir || 'right', true); }
-    }); });
-    docks.forEach(d => drawLongboat(d.at, d.list.filter(p => p.away && p.outAt), d.seats, d.col, d.dir, false));
-    if (opening && opening.phase !== 'film1') opening.boats.forEach(b => { if (b.at) drawLongboat(b.at, b.list.filter(p => p.away), b.list.length, b.col, b.dir, opening.phase === 'sail'); });
-    Object.keys(moored).forEach(k => { const m = moored[k], n = people.filter(p => p.cast && p.cast.tribe === +k).length; drawLongboat([m.x, m.y], [], Math.max(1, n), m.col, m.dir, false); });
-  }
   const poseOf = p => { const l = lookOf(p); return { hand: l.hand, side: l.side, swing: l.swing, swingDir: l.swingDir, boat: l.boat, crouch: !!p.crouch, pack: !p.real || p.pack !== false, kick: (p.look || {}).kick || 0, hit: (p.look || {}).hit || 0 }; };   // the record another screen draws them from
   function tellCast() {                                         // the stand-in for a server: tell the game where everyone else is
     if (!chan || !SEA || !crew.season.begun) { if (lastCast && chan) { lastCast = ''; chan.postMessage({ t: 'cast', list: [] }); } return; }
@@ -2560,162 +2504,19 @@
     if (follow) { const p = person(follow); if (p && p.seen) { view.x += (W / 2 - (p.px + 8) * view.s - view.x) * 0.15; view.y += (H / 2 - (p.py + 8) * view.s - view.y) * 0.15; } }
     { const z = T * view.s; if (z < 4.6) farOut = true; else if (z > 5.4) farOut = false; }   // far or close, with a little give between, so a pinch near the line does not flicker between the two
     if (hostPuff && ++hostPuff.t > 90) hostPuff = null;            // the smoke of a snuffed torch: its clock (the painting only reads it)
-    drawnTags = paintMap(risk) || drawnTags;                      // what was painted over people (name_tags_test.py)
-  }
-  /* THE HOST'S MAP, PAINTED (the three drawers, 2026-12-09). draw() above is the rules' beat of the page: time moves on, people walk, the
-     camera follows. This only paints what is so. It changes nothing: it hands back what it painted over people, for the tests. */
-  function paintMap(risk) {
-    const s = view.s, X = wx => Math.round(view.x + wx * s), Y = wy => Math.round(view.y + wy * s);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = false;
-    ctx.fillStyle = mode === 'island' ? '#2866a8' : '#1d5c57'; ctx.fillRect(0, 0, W, H);
-    drawIsland(s, X, Y);
-    if (risk) { drawRisk(X, Y); return; }   // the board view while people travel: only them
-    /* EVERYTHING PLACED SHOWS AT EVERY ZOOM (Tom, 2026-12-06: "In the host view on the map, all items need to be visible, even when zoomed
-       out all the way with their icons"). A thing is never drawn smaller than SEE dots across: zoomed out past that, it keeps
-       that size, centred on its tile, so it can still be found and tapped. */
-    const SEE = 14, wide = Math.ceil(T * s);
-    const tile = (pic, map, x, y, a, keep) => { const q = wpx(map, x, y), z = keep ? Math.max(wide, SEE) : wide, o = (z - wide) / 2; if (a != null) ctx.globalAlpha = a; ctx.drawImage(pic, X(q[0]) - o, Y(q[1]) - o, z, z); ctx.globalAlpha = 1; };
-    const ring = (map, x, y, color) => { const q = wpx(map, x, y); ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.strokeRect(X(q[0]) - 2, Y(q[1]) - 2, Math.ceil(T * s) + 4, Math.ceil(T * s) + 4); };
-    /* A CUT BAMBOO STAND SHOWS IT HERE TOO (Tom, 2026-12-07, the views must match; 2026-12-08: "Those fixes sound good in the next
-       build"). The game draws a stand short of canes with fewer canes, then stumps (data.js, drawStands and drawBambooTops); this
-       map drew every stand whole. The same drawing, from the same count. */
-    if (mode === 'island' && !farOut && G.survivorBambooArt && G.tiles && G.tiles.g) { const now = Date.now(), bm = crew.bamboo || {};
-      Object.keys(bm).forEach(k => { if (!(bm[k] && bm[k][0] > 0)) return; const left = canesAt(k, now).left, n = Math.ceil(left * 3 / (((G && G.SURVIVOR_BAMBOO) || { each: 3 }).each)); if (n >= 3) return;
-        const c = k.split(',').map(Number); if (tileOf('world', c[0], c[1]) !== 'm') return;
-        tile(G.tiles.g, 'world', c[0], c[1]); tile(cutStand(n), 'world', c[0], c[1]);
-        const up = tileOf('world', c[0], c[1] - 1); if (up && G.tiles[up]) tile(G.tiles[up], 'world', c[0], c[1] - 1); if (n && G.survivorBambooTopPic) tile(G.survivorBambooTopPic(n), 'world', c[0], c[1] - 1); }); }
-    /* sleeping mats */
-    if (layers.mats) matsList().forEach(m => tile(bigPic('mat'), m.map, m.x, m.y, null, true));
-    /* what the crew has placed */
-    crew.things.forEach(c => { if (c.kind !== 'spot' && inMode(c.map)) tile(bigPic((c.kind === 'rack' || isCamp(c.kind) || isBox(c.kind) || isBuilt(c.kind)) && G.ISLAND.lays ? G.ISLAND.lays(c) : c.kind), c.map, c.x, c.y, null, true); });
-    /* a backpack the player has set down */
-    const you = person('YOU');
-    if (you && you.seen && you.packAt && inMode(you.packAt.map) && (you.packAt.map === 'world' || maps[you.packAt.map])) { const q = wpx(you.packAt.map, you.packAt.x, you.packAt.y); ctx.drawImage(G.itemIcon('pack'), X(q[0] + 4), Y(q[1] + 5), Math.ceil(8 * s), Math.ceil(8 * s)); }
-    /* what players have left lying about (a coconut that fell, a grub, a thing set down): the host sees it and can take it away */
-    if (hostPuff) { const q = wpx('world', hostPuff.x, hostPuff.y), k = hostPuff.t / 90; for (let i = 0; i < 5; i++) { ctx.globalAlpha = Math.max(0, 0.75 - k) * (1 - i * 0.12); ctx.fillStyle = i % 2 ? '#c2c3c7' : '#fff1e8'; ctx.beginPath(); ctx.arc(X(q[0] + 8 + Math.sin(hostPuff.t / 9 + i * 2) * (3 + i)), Y(q[1] - 2 - k * 26 - i * 4), Math.max(2, (3 + i * 1.2 + k * 5) * s), 0, 6.3); ctx.fill(); } ctx.globalAlpha = 1; }   // the snuff's smoke
-    groundList().forEach(g => { const q = wpx('world', g.x, g.y), ic = G.itemIcon(g.item), z = Math.max(11, Math.ceil(8 * s)), o = (z - Math.ceil(8 * s)) / 2; if (ic) ctx.drawImage(ic, X(q[0] + 4) - o, Y(q[1] + 5) - o, z, z); });   // never smaller than 11 dots: found at any zoom
-    if (layers.mats) packsList().forEach(m => tile(bigPic('pack'), m.map, m.x, m.y));
-    if (sel && sel.ground) ring('world', sel.ground[0], sel.ground[1], '#0a66d8');
-    /* hidden things: a badge only the crew sees */
-    if (layers.hidden) crew.things.forEach(c => {
-      if (!c.holds || !inMode(c.map) || c.kind === 'rack') return;   // a smart item is in plain sight on its rack: no "hidden" bubble
-      const q = wpx(c.map, c.x, c.y), R = Math.max(9, 5.5 * s), bx = X(q[0] + 13), by = Y(q[1] + 3);
-      ctx.beginPath(); ctx.arc(bx, by, R, 0, 6.3); ctx.fillStyle = c.found ? '#e3f4ea' : '#fff'; ctx.fill();
-      ctx.lineWidth = 2; ctx.strokeStyle = c.found ? '#1f8a4c' : '#e8a020'; ctx.stroke();
-      ctx.globalAlpha = c.found ? 0.45 : 1; ctx.drawImage(G.itemIcon(c.holds.type), Math.round(bx - R * 0.62), Math.round(by - R * 0.62), Math.round(R * 1.24), Math.round(R * 1.24)); ctx.globalAlpha = 1;
-    });
-    /* a ghost of the thing being placed, under a mouse */
-    if (armed && hover && !pts.size) { const r = spotOf(hover[0], hover[1]); if (r) { tile(bigPic(armed.move ? (thing(armed.move) || {}).kind || 'bush' : armed.kind), r.map, r.x, r.y, 0.6); ring(r.map, r.x, r.y, canPlace(r) ? '#c9302c' : '#1f8a4c'); } }
-    /* what is selected */
-    if (sel && sel.thing && thing(sel.thing) && inMode(thing(sel.thing).map)) { const c = thing(sel.thing); ring(c.map, c.x, c.y, '#0a66d8'); }
-    if (sel && sel.spot && inMode(sel.spot[0])) ring(sel.spot[0], sel.spot[1], sel.spot[2], '#0a66d8');
-    if (sel && sel.place && mode === 'island') ring('world', sel.place[0], sel.place[1], '#0a66d8');
-    /* people: where they have been, where they are, who they are */
-    ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';   // name tags a touch smaller (Tom, 2026-12-03)
-    const nameTags = []; let farDots = 0;
-    if (layers.people) people.forEach(p => {
-      if (!p.seen || p.away || !inMode(p.map)) return;
-      const on = !p.real || queued(p) || live(), picked = sel && sel.who === p.who;
-      p.trail.forEach((t, i) => { if (t[0] !== p.map) return; const q = wpx(t[0], t[1], t[2]); ctx.globalAlpha = (i + 1) / p.trail.length * 0.75; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(X(q[0] + 8), Y(q[1] + 12), Math.max(2, 1.6 * s), 0, 6.3); ctx.fill(); });
-      ctx.globalAlpha = on ? 1 : 0.5;
-      const style = p.real && !p.pack ? p.bare : p.style, frame = p.moving ? ((Math.floor(tick / 9) & 1) ? 1 : 2) : 0;
-      if (picked) { ctx.strokeStyle = '#0a66d8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X(p.px + 8), Y(p.py + 9), 12 * s, 0, 6.3); ctx.stroke(); }
-      const big = Math.max(Math.ceil(T * s), 18);                     // a person never shrinks below 18 px on the screen: far out they stand taller than the land, like a pin on a phone map
-      if (!farOut && p.torch) {                                      // their torch: standing behind the stump while they sit, behind them while they walk away from us
-        const ic = G.itemIcon(p.torch === 'lit' ? 'torch_l' : 'torch'), v = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[p.dir] || [0, 1], z = Math.max(6, Math.ceil(10 * s));
-        if (ic && p.sat) ctx.drawImage(ic, X(p.px + 8 - v[0] * 13) - z / 2, Y(p.py + 6 - v[1] * 13) - z / 2, z, z);
-        else if (ic && p.dir === 'up') ctx.drawImage(ic, X(p.px + 13) - z / 2, Y(p.py + 2) - z / 2, z, z); }
-      /* THE NAME TAGS WENT MISSING (Tom, 2026-12-04: "their name tags were gone and they just had a dot on their body"). The
-         torch-in-the-hand line was put between "close up: draw them" and its "else: far out, a dot and no name", so the else
-         hung off the torch instead: close up, everyone not carrying a torch got the far-out dot on their body and no name.
-         The torch now sits inside the close-up branch, and the far-out dot is far out only again. name_tags_test.py holds it. */
-      if (!farOut) { const lk = lookOf(p), st = lk.style || style, bx = X(p.px + 8) - big / 2, by = Y(p.py + 16) - big;
-        ctx.drawImage(G.survivorPosed && p.real ? G.survivorPosed(st, p.dir, frame, { kick: (p.look || {}).kick, hit: (p.look || {}).hit, hand: lk.hand, crouch: p.crouch }) : downIf(p, G.sprite(st, p.dir, frame)), bx, by, big, big);   // a player: posed as their own screen shows them (the kick, the punch, the arms up, crouched)
-        /* WHAT THEY HOLD, DRAWN AS THEIR OWN SCREEN DRAWS IT (Tom, 2026-12-07, 21:59 call: the views must match). The game's own
-           drawing (data.js, G.survivorDrawHeld) from the same record, at this map's size. It replaced a container over the head
-           and a torch at a fixed spot, which were all this map used to show. */
-        if (G.survivorDrawHeld && lk.hand) G.survivorDrawHeld(Object.assign({}, lk, { style: st, dir: p.dir }), { x: bx, y: by }, { ctx, s: big / 16 }); }
-      else if (!(p.tribe && !p.real && !picked)) ctx.drawImage(downIf(p, G.sprite(style, p.dir, frame)), X(p.px + 8) - big / 2, Y(p.py + 16) - big, big, big);
-      else { if (p.tribe && !p.real && !picked) { farDots++; ctx.fillStyle = pinCol(p.tribe.color); ctx.beginPath(); ctx.arc(X(p.px + 8), Y(p.py + 8), 3.7, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#000'; ctx.lineWidth = 1.4; ctx.stroke(); ctx.globalAlpha = 1; return; }   /* a bright dot with a black edge (pinCol) */ ctx.fillStyle = '#0a66d8'; ctx.beginPath(); ctx.arc(X(p.px + 8), Y(p.py + 8), 6, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); }   // far out: a dot for each player, in their tribe's colour; the player on this device and whoever is picked, blue
-      const name = p.who + (p.real && !on ? ' (last seen)' : ''), w = ctx.measureText(name).width + 10, lx = X(p.px + 8);
-      /* NAME TAGS STAY PUT (Tom, 2026-12-03: "I liked it better when the dots were outside the name ... I also liked it better when
-         the name tags didn't raise up and down. It was fine when they ... overlapped each other, because they move so frequently.
-         What was bothering me was when the dot was overlapping the name tag next to it"). Each tag sits right over its player, the
-         tribe's dot just outside its left end. All the dots are drawn first and all the tags after, so a tag may cover a
-         neighbour's dot but a dot never lies on a tag. */
-      nameTags.push({ name, lx, ly: Y(p.py) - 9, w, col: p.tribe ? pinCol(p.tribe.color) : null, real: p.real, alpha: on ? 1 : 0.5 });
-      ctx.globalAlpha = 1;
-    });
-    const painted = { names: nameTags.map(t => t.name), dots: farDots, farOut };
-    nameTags.forEach(t => { if (!t.col) return; ctx.globalAlpha = t.alpha; ctx.fillStyle = t.col; ctx.beginPath(); ctx.arc(t.lx - t.w / 2 - 6, t.ly, 3.4, 0, 6.3); ctx.fill(); ctx.strokeStyle = '#000'; ctx.lineWidth = 1.2; ctx.stroke(); });
-    nameTags.forEach(t => { ctx.globalAlpha = t.alpha; ctx.fillStyle = t.real ? '#0a66d8' : 'rgba(28,28,30,.82)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(t.lx - t.w / 2, t.ly - 7, t.w, 14, 7) : ctx.rect(t.lx - t.w / 2, t.ly - 7, t.w, 14); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(t.name, t.lx, t.ly + 0.5); });
-    ctx.globalAlpha = 1;
-    /* the hard bounds of every area, in red, while he is in Setup (Tom, 2026-12-01: "show me with those red lines the HARD BOUNDS of every area. then we can start refining them") */
-    let farTags = [];
-    if (areaSel) { ctx.beginPath(); areaSel.b.line.forEach((q, i) => { const x = X(q[0] * T), y = Y(q[1] * T); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.closePath(); ctx.globalAlpha = 0.32; ctx.fillStyle = isleCol(areaSel.isle); ctx.fill(); ctx.globalAlpha = 1; ctx.lineJoin = 'round'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.stroke(); ctx.strokeStyle = '#e02020'; ctx.lineWidth = 3.5; ctx.stroke(); }
-    const boatMode = boatPicking();
-    if (mode === 'island' && G.ISLAND_SET && G.ISLAND_SET.bounds && (tab === 'cast' && moveSheet) && !document.body.classList.contains('shut') && !document.body.classList.contains('menu') && !boatMode) { if (farOut) farTags = isleTags(X, Y); else drawIsles(X, Y); }
-    if (boatMode) farTags = farTags.concat(landingTags(X, Y));   // the area chosen in the Areas tool
-    if (mode === 'island' && G.ISLAND_SET && G.ISLAND_SET.bounds && showBounds) {
-      ctx.lineJoin = 'round'; ctx.strokeStyle = '#e02020'; ctx.lineWidth = 2; ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      G.ISLAND_SET.bounds.forEach(b => {
-        let x0 = 1e9, y0 = 1e9, x1 = -1e9; ctx.beginPath();
-        b.line.forEach((q, i) => { const x = X(q[0] * T), y = Y(q[1] * T); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
-        ctx.closePath(); if (x1 - x0 > 14) ctx.stroke();                 // far out a small area is only a red knot: leave it off until it can be read
-        if (false && x1 - x0 > 56 && x1 > 0 && x0 < W && !showLabels) {   /* THE BOUNDS ARE LINES ONLY (Tom, 2026-12-06: "The boundaries have labels too. Red ones. Not sure they are even needed. Plus google map style labels"): their red names are off; Labels is the one set of names */ ctx.globalAlpha = Math.min(1, (x1 - x0 - 56) / 28);   /* with Labels on, the names are the labels: the bounds are only their red lines */ const name = b.name.replace(/^[A-Z]+: /, ''), w = ctx.measureText(name).width + 8; ctx.fillStyle = '#e02020'; ctx.fillRect((x0 + x1) / 2 - w / 2, y0 - 8, w, 15); ctx.fillStyle = '#fff'; ctx.fillText(name, (x0 + x1) / 2, y0); ctx.globalAlpha = 1; }   // an area's name fades in as the area grows, not pops
-      });
-    }
-    drawBoats(X, Y);
-    /* NO TRIBE BADGES (Tom, 2026-12-03: "I don't think we should have that anymore ... a lot of times the tribes are going to be
-       like uh separated"). Far out, each player is a small dot in their tribe's colour (above), so a tribe split in two shows as
-       two clumps, never one badge pointing at the empty ground between them. */
-    if (showLabels && mode === 'island' && G.ISLAND_SET && G.ISLAND_SET.bounds && !boatMode && !(tab === 'cast' && moveSheet && !document.body.classList.contains('shut'))) mapLabels(X, Y);
-    seaTags(farTags.filter(t => t.ax > -40 && t.ax < W + 40 && t.ay > -40 && t.ay < H + 40));
-    if (opening && (opening.phase === 'film1' || opening.phase === 'film2')) drawFilm(opening);
-    return painted;
+    if (risk && pts.size) boardFree = true;                       // a finger on the travel board frees it (cineOn)
+    if (PAINT()) drawnTags = PAINT().paintMap(risk) || drawnTags;   // (crew_paint.js loads just after this file: for a frame or two there is no painter yet)                      // what was painted over people (name_tags_test.py)
   }
 
   /* the big island, like a phone map: the chart when you are far out, the real tiles as you come in close.
      Tiles are worked out a few rooms a frame and kept, so new ground fills in as you look at it. */
-  let chartPic = null; const cache = new Map();
+  const chartBox = { pic: null }, cache = new Map();
   const INK = { '~': '#2866a8', '.': '#c8ebc0', j: '#259b6c', c: '#8cc47c', o: '#dcd98f', d: '#b4e09a', h: '#b9a79c', u: '#8ad3ee', l: '#8ad3ee', r: '#f3b48e', w: '#1c8a94', v: '#7a4e32', f: '#f9c9d4', a: '#f8e3a1', k: '#f3b48e', x: '#231f45' };
   function SEA_SET() { return !!(G && G.ISLAND_SET); }
   /* SMART ZOOM (Tom, 2026-12-01). Far out, single trees are noise: the map shows what KIND of country each place is,
      in flat colour, with the trails drawn over it so they never vanish. The real tiles only come in once a tile is
      FAR px wide, big enough to read. People never shrink below a size you can see (see the people, in draw). */
   const FAR = 6;
-  function drawTrails(s, X, Y) {
-    const set = G.ISLAND_SET; if (!set || !set.trails) return;
-    ctx.lineJoin = ctx.lineCap = 'round';
-    [['rgba(60,40,20,.55)', 2], ['#f4dfae', 0]].forEach(([ink, more]) => {
-      ctx.strokeStyle = ink; ctx.lineWidth = Math.max(1.5, 2 * T * s) + more; ctx.beginPath();
-      set.trails.concat(set.piers || []).forEach(t => t.forEach((q, i) => { const x = X((q[0] + 0.5) * T), y = Y((q[1] + 0.5) * T); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }));
-      ctx.stroke();
-    });
-  }
-  function drawIsland(s, X, Y) {
-    const S = G.islandScale, CH = G.islandChart;
-    if (!chartPic) { chartPic = document.createElement('canvas'); chartPic.width = CH[0].length; chartPic.height = CH.length; const c = chartPic.getContext('2d'); CH.forEach((row, y) => { for (let x = 0; x < row.length; x++) { c.fillStyle = INK[row[x]] || '#c8ebc0'; c.fillRect(x, y, 1, 1); } }); }
-    ctx.drawImage(chartPic, X(0), Y(0), Math.round(S.across * T * s), Math.round(S.down * T * s));
-    const tp = T * s; if (tp < (SEA_SET() ? FAR : 2.5)) { drawTrails(s, X, Y); return; }
-    const lod = tp >= 9 ? 16 : 4, block = S.CS * T;
-    const cx0 = Math.max(0, Math.floor(-view.x / s / block)), cy0 = Math.max(0, Math.floor(-view.y / s / block));
-    const cx1 = Math.min(Math.floor(S.across / S.CS), Math.floor((W - view.x) / s / block)), cy1 = Math.min(Math.floor(S.down / S.CS), Math.floor((H - view.y) / s / block));
-    let budget = 3;
-    for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) {
-      const key = lod + ':' + cx + ',' + cy; let pic = cache.get(key);
-      if (!pic && budget > 0) {
-        budget--; const r = islandRoom(cx, cy); pic = document.createElement('canvas'); pic.width = pic.height = S.CS * lod;
-        const c = pic.getContext('2d'); c.imageSmoothingEnabled = false;
-        for (let y = 0; y < S.CS; y++) for (let x = 0; x < S.CS; x++) c.drawImage(G.tiles[r.t[y + S.MG][x + S.MG]] || G.tiles['#'], x * lod, y * lod, lod, lod);
-        if (G.survivorBambooTopPic) for (let y = 0; y < S.CS; y++) for (let x = 0; x < S.CS; x++) if ((r.t[y + 1 + S.MG] || [])[x + S.MG] === 'm') c.drawImage(G.survivorBambooTopPic(3), x * lod, y * lod, lod, lod);   // bamboo stands two tiles tall, as in the game (2026-12-07)
-        cache.set(key, pic);
-        const mine = [...cache.keys()].filter(k => k.startsWith(lod + ':'));
-        if (mine.length > (lod === 16 ? 36 : 400)) cache.delete(mine[0]);
-      }
-      if (pic) { cache.delete(key); cache.set(key, pic); ctx.drawImage(pic, X(cx * block), Y(cy * block), Math.ceil(block * s) + 1, Math.ceil(block * s) + 1); }
-    }
-  }
 
   /* ---------------- the side panel ---------------- */
   function setTab(t) { tab = t; renderPanel(); }
@@ -3435,23 +3236,7 @@
       if ((o.t > 10 && !o.host.route) || o.t > 900) { if (o.host.route) { o.host.route = null; o.host.x = o.gap.x; o.host.y = o.gap.y; snap(o.host); } o.host.dir = dir4(o.sea[0], o.sea[1]); if (o.t > 40 || !o.host.route) finishOpening(); }
     }
   }
-  let filmCv = null;
-  function drawFilm(o) {                                           // a shot of the opening, 160 by 144 like the game's screen, over the whole map, with black bars
-    if (!G.arrivalShot) return;
-    if (!filmCv) { filmCv = document.createElement('canvas'); filmCv.width = 160; filmCv.height = 144; }
-    const fx = filmCv.getContext('2d'), k = o.t / (o.phase === 'film1' ? FILM1 : FILM2); fx.imageSmoothingEnabled = false;
-    G.arrivalShot(fx, o.phase === 'film1' ? 'side' : 'above', Math.min(1, k), o.boats.map(b => ({ styles: b.list.map(p => p.style), col: b.col })));
-    const sc = Math.min(W / 160, H / 144), w = 160 * sc, h = 144 * sc, x0 = (W - w) / 2, y0 = (H - h) / 2;
-    /* THROUGH BLACK (Tom, 2026-12-03: "a frame jumps ... the sequences to be cleaner"): the map dims to black, then the first shot comes
-       up; a straight cut to the second shot; it goes down to black, then the map comes up under it. Never one picture showing
-       through another. */
-    const D = 10, cl = v => Math.max(0, Math.min(1, v));
-    const bA = o.phase === 'film1' ? cl(o.t / D) : cl((FILM2 - o.t) / D), pA = o.phase === 'film1' ? cl((o.t - D) / D) : cl((FILM2 - D - o.t) / D);
-    ctx.save(); ctx.fillStyle = '#000'; ctx.globalAlpha = bA; ctx.fillRect(0, 0, W, H);
-    ctx.globalAlpha = pA; ctx.imageSmoothingEnabled = false; ctx.drawImage(filmCv, Math.round(x0), Math.round(y0), Math.round(w), Math.round(h));
-    ctx.globalAlpha = bA; const bar = Math.round(h * 0.09); ctx.fillRect(x0, y0, w, bar); ctx.fillRect(x0, y0 + h - bar, w, bar);   // the letterbox
-    ctx.restore();
-  }
+  const filmBox = { cv: null };                                    // the film's own small canvas, made by the painter when first wanted
   /* HIS OWN BODY TURNED TO FACE THE CAST (Tom, 2026-12-07: "notice the host is facing the wrong way?": his body walked in from the side and
      was left facing along the beach) */
   function faceBody(d) { if (HG && HG.player) { HG.player.dir = d; if (HG.player.facing !== undefined) HG.player.facing = d; } if (roamer) roamer.dir = d; }
@@ -4245,5 +4030,10 @@
     landings() { return LANDINGS.map(L => [L.id, landingAt(L)]); },
     goIsle(i) { fitLandings(i); },
     get roamer() { return roamer; }, get centred() { return centred(); }, get body() { return HG; }, get crew() { return crew; }, get mode() { return mode; }, view, people, tap, wpx, layers, person, tileOf, setMode };   // for tests
+  /* WHAT THE PAINTER MAY READ (the three drawers, 2026-12-09). crew_paint.js paints the map from these and nothing else. Each is a
+     getter: the painter sees the value as it is now and cannot put another in its place. A new thing for the painter to read is
+     added here by name. */
+  const PAINT = () => window.SURVIVOR_HOST_PAINT;
+  window.SURVIVOR_HOST = { get ctx() { return ctx; }, get AISLE() { return AISLE; }, get isleBox() { return isleBox; }, get T() { return T; }, get W() { return W; }, get H() { return H; }, get isleOnly() { return isleOnly; }, get isleCol() { return isleCol; }, get pts() { return pts; }, get trips() { return trips; }, get travelling() { return travelling; }, get RIDE() { return RIDE; }, get along() { return along; }, get pinCol() { return pinCol; }, get G() { return G; }, get farOut() { return farOut; }, get riskOn() { return riskOn; }, get styleIn() { return styleIn; }, get view() { return view; }, get tick() { return tick; }, get dir4() { return dir4; }, get heading() { return heading; }, get docks() { return docks; }, get opening() { return opening; }, get moored() { return moored; }, get people() { return people; }, get dpr() { return dpr; }, get mode() { return mode; }, get wpx() { return wpx; }, get crew() { return crew; }, get canesAt() { return canesAt; }, get tileOf() { return tileOf; }, get cutStand() { return cutStand; }, get layers() { return layers; }, get matsList() { return matsList; }, get bigPic() { return bigPic; }, get inMode() { return inMode; }, get isCamp() { return isCamp; }, get isBox() { return isBox; }, get isBuilt() { return isBuilt; }, get person() { return person; }, get maps() { return maps; }, get hostPuff() { return hostPuff; }, get groundList() { return groundList; }, get packsList() { return packsList; }, get sel() { return sel; }, get armed() { return armed; }, get hover() { return hover; }, get spotOf() { return spotOf; }, get thing() { return thing; }, get canPlace() { return canPlace; }, get queued() { return queued; }, get live() { return live; }, get lookOf() { return lookOf; }, get downIf() { return downIf; }, get areaSel() { return areaSel; }, get boatPicking() { return boatPicking; }, get tab() { return tab; }, get moveSheet() { return moveSheet; }, get isleTags() { return isleTags; }, get landingTags() { return landingTags; }, get showBounds() { return showBounds; }, get showLabels() { return showLabels; }, get mapLabels() { return mapLabels; }, get seaTags() { return seaTags; }, get chartBox() { return chartBox; }, get INK() { return INK; }, get SEA_SET() { return SEA_SET; }, get FAR() { return FAR; }, get cache() { return cache; }, get islandRoom() { return islandRoom; }, get filmBox() { return filmBox; }, get FILM1() { return FILM1; }, get FILM2() { return FILM2; } };
   requestAnimationFrame(draw);
 })();

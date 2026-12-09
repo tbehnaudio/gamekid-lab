@@ -1,0 +1,226 @@
+/* THE HOST'S PAGE, PAINTED (the three drawers, 2026-12-09: numbers in catalog.js, rules in crew.js, pictures here).
+   crew.js keeps what is so and moves time on. Everything here only paints it on the map's canvas. A painter reads what the rules
+   keep through H (window.SURVIVOR_HOST, which crew.js fills: each name there is read-only from here), and changes none of it.
+   To change how the host's map looks, change it here. */
+(function () {
+  'use strict';
+  const H = window.SURVIVOR_HOST;
+  function drawIsles(X, Y) {                                     // close in: the island's name, small, at the top of what he sees of it
+    H.ctx.save(); H.ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'; H.ctx.textAlign = 'center'; H.ctx.textBaseline = 'middle';
+    H.AISLE.forEach(i => { const b = H.isleBox(i); if (b[0] > b[2]) return; const w = H.ctx.measureText(i).width + 12, xa = X(b[0] * H.T), xb = X(b[2] * H.T), ya = Y(b[1] * H.T), yb = Y(b[3] * H.T); if (xb < 0 || xa > H.W || yb < 0 || ya > H.H) return; const x = Math.max(w / 2 + 110, Math.min(H.W - w / 2 - 110, (xa + xb) / 2)), y = Math.max(16, Math.min(H.H - 20, ya - 14));
+      H.ctx.globalAlpha = H.isleOnly && H.isleOnly !== i ? 0.45 : 1; H.ctx.fillStyle = H.isleCol(i); H.ctx.beginPath(); H.ctx.roundRect ? H.ctx.roundRect(x - w / 2, y - 9, w, 18, 9) : H.ctx.rect(x - w / 2, y - 9, w, 18); H.ctx.fill(); H.ctx.strokeStyle = '#fff'; H.ctx.lineWidth = 1; H.ctx.stroke(); H.ctx.fillStyle = '#fff'; H.ctx.fillText(i, x, y + 0.5); });
+    H.ctx.restore();
+  }
+  function drawRisk(X, Y) {                                       // every group on every trip under way: a marker, then its boat, and a flag where it is going
+    if (H.pts.size) return;
+    const font = '700 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+    H.ctx.save(); H.ctx.font = font; H.ctx.textAlign = 'center'; H.ctx.textBaseline = 'middle';
+    const all = []; H.trips.forEach(g => { if (!g.snap && H.travelling(g)) g.groups.forEach(q => all.push([g, q])); });
+    all.forEach(([g, q], gi) => {
+      const f = Math.min(1, g.t / H.RIDE), off = (gi - (all.length - 1) / 2) * 30;     // groups side by side, so boats going the same way do not hide each other
+      const dx = X((q.end[0] + 0.5) * H.T), dy = Y((q.end[1] + 0.5) * H.T);
+      H.ctx.strokeStyle = '#fff'; H.ctx.lineWidth = 2; H.ctx.beginPath(); H.ctx.moveTo(dx, dy); H.ctx.lineTo(dx, dy - 16); H.ctx.stroke(); H.ctx.fillStyle = q.color; H.ctx.beginPath(); H.ctx.moveTo(dx, dy - 16); H.ctx.lineTo(dx + 10, dy - 12); H.ctx.lineTo(dx, dy - 8); H.ctx.closePath(); H.ctx.fill();
+      let at, boat = false, waiting = false;
+      if (g.phase === 'board' && q.dock && q.list.some(o => !o.p.real && o.p.away)) { at = [q.dock.x, q.dock.y]; waiting = true; }   // getting in: the boat at the water's edge
+      else if (g.phase === 'boat' && q.route) { at = H.along(q.route, f); boat = true;
+        H.ctx.setLineDash([3, 4]); H.ctx.strokeStyle = 'rgba(255,255,255,.55)'; H.ctx.lineWidth = 1.5; H.ctx.beginPath(); const rest = q.route.filter((p2, k) => k / (q.route.length - 1) >= f); H.ctx.moveTo(X(at[0] * H.T), Y(at[1] * H.T)); rest.forEach(p2 => H.ctx.lineTo(X(p2[0] * H.T), Y(p2[1] * H.T))); H.ctx.stroke(); H.ctx.setLineDash([]);
+      } else { const ps = q.list.map(o => o.p).filter(p => !p.away); if (!ps.length) return; at = [ps.reduce((a, p) => a + p.x, 0) / ps.length + 0.5, ps.reduce((a, p) => a + p.y, 0) / ps.length + 0.5]; }
+      let x = X(at[0] * H.T) + off, y = Y(at[1] * H.T), r = boat ? 13 : 11;
+      /* PIECES ON THE BOARD (Tom, 2026-12-03: "the map is zoomed all the way out, but the boats are full size ... it would be better
+         to just have it be like the board game risk movement"; "only the players need to be the ones who see their own boat"). Far
+         out, a group is one piece in its tribe's colour: a boat on it while they are in the boat, how many they are while on foot. */
+      H.ctx.fillStyle = q.col == null ? q.color : H.pinCol(q.col); H.ctx.beginPath(); H.ctx.arc(x, y, r, 0, 6.3); H.ctx.fill(); H.ctx.lineWidth = 2.5; H.ctx.strokeStyle = '#000'; H.ctx.stroke();
+      if (boat || waiting) { H.ctx.fillStyle = '#fff'; H.ctx.beginPath(); H.ctx.moveTo(x - 7, y + 1); H.ctx.lineTo(x + 7, y + 1); H.ctx.lineTo(x + 4, y + 5); H.ctx.lineTo(x - 4, y + 5); H.ctx.closePath(); H.ctx.fill(); H.ctx.fillRect(x - 0.5, y - 7, 1.5, 7); H.ctx.beginPath(); H.ctx.moveTo(x + 1, y - 7); H.ctx.lineTo(x + 6, y - 1); H.ctx.lineTo(x + 1, y - 1); H.ctx.closePath(); H.ctx.fill(); }
+      else { H.ctx.fillStyle = '#fff'; H.ctx.fillText(String(q.list.length), x, y + 0.5); }
+      const label = q.name || g.who, w = H.ctx.measureText(label).width + 10; H.ctx.fillStyle = 'rgba(28,28,30,.85)'; H.ctx.beginPath(); H.ctx.roundRect ? H.ctx.roundRect(x - w / 2, y + r + 3, w, 15, 7) : H.ctx.rect(x - w / 2, y + r + 3, w, 15); H.ctx.fill(); H.ctx.fillStyle = '#fff'; H.ctx.fillText(label, x, y + r + 10.5);
+    });
+    H.ctx.restore();
+  }
+  function drawLongboat(at, ps, seats, col, dir, moving, offX) {
+    if (!H.G.longboatPic || (H.farOut && !H.riskOn())) return null;       // far out the boats are not drawn (Tom, 2026-12-03: "when you zoom out when the boats are there ... they're so big. They should probably just not render"); a boat under way is its piece instead (drawBoats)
+    const pic = H.G.longboatPic(ps.map(H.styleIn), seats, dir, col), k = Math.max(H.T * H.view.s, 18) / 16,   // the people in it the size of people on the map
+      w = pic.width * k, h = pic.height * k;
+    const x = H.view.x + (at[0] + 0.5) * H.T * H.view.s + (offX || 0), y = H.view.y + (at[1] + 0.5) * H.T * H.view.s + (((H.tick >> 4) & 1) ? Math.round(k * 0.5) : 0);
+    const tall = dir === 'up' || dir === 'down', top = tall ? y - h / 2 : y - h * 0.7, d = Math.max(1, Math.round(k / 2));
+    if (moving) { H.ctx.fillStyle = 'rgba(255,255,255,.8)'; for (let i = 1; i <= 5; i++) { const j = (i + (H.tick >> 3)) & 1;   // the wake, out behind the motor
+      if (!tall) { const bx = dir === 'right' ? x - w / 2 - i * 5 * k / 2 : x + w / 2 + i * 5 * k / 2 - 4 * k / 2; H.ctx.fillRect(Math.round(bx), Math.round(y + h * 0.3 + j * k), Math.max(2, Math.round(3 * k / 2)), d); }
+      else { const by = dir === 'up' ? top + h + i * 5 * k / 2 : top - i * 5 * k / 2; H.ctx.fillRect(Math.round(x - w * 0.3 - j * k - i * k / 2), Math.round(by), d, Math.max(2, Math.round(3 * k / 2))); H.ctx.fillRect(Math.round(x + w * 0.3 + j * k + i * k / 2), Math.round(by), d, Math.max(2, Math.round(3 * k / 2))); } } }
+    H.ctx.imageSmoothingEnabled = false; H.ctx.drawImage(pic, Math.round(x - w / 2), Math.round(top), Math.round(w), Math.round(h));
+    return [x, top + h];
+  }
+  function drawBoats(X, Y) {                                    // every boat out now: waiting at the shore, crossing, or emptying at the landing
+    H.trips.forEach(g => { if (g.snap) return; g.groups.forEach(q => {
+      const ps = q.list.map(o => o.p).filter(p => !p.real);
+      if ((g.phase === 'called' || g.phase === 'board') && q.dock) { q.dir = q.dir || (q.muster ? H.dir4(q.muster.x - q.dock.x, q.muster.y - q.dock.y) : 'right'); /* waiting at the shore, bow to the sand; it turns round as it sets off */ drawLongboat([q.dock.x, q.dock.y], ps.filter(p => p.away), q.list.length, q.col, q.dir, false); }
+      else if (g.phase === 'boat' && q.route && H.farOut) { const at = H.along(q.route, Math.min(1, g.t / H.RIDE)), x = H.view.x + (at[0] + 0.5) * H.T * H.view.s, y = H.view.y + (at[1] + 0.5) * H.T * H.view.s;   /* far out, a boat under way is its piece, as on the board */
+        H.ctx.fillStyle = q.col == null ? q.color : H.pinCol(q.col); H.ctx.beginPath(); H.ctx.arc(x, y, 9, 0, 6.3); H.ctx.fill(); H.ctx.lineWidth = 2; H.ctx.strokeStyle = '#000'; H.ctx.stroke();
+        H.ctx.fillStyle = '#fff'; H.ctx.beginPath(); H.ctx.moveTo(x - 5, y + 1); H.ctx.lineTo(x + 5, y + 1); H.ctx.lineTo(x + 3, y + 4); H.ctx.lineTo(x - 3, y + 4); H.ctx.closePath(); H.ctx.fill(); H.ctx.fillRect(x - 0.5, y - 5, 1.5, 5); }
+      else if (g.phase === 'boat' && q.route) { const f = Math.min(1, g.t / H.RIDE); q.dir = H.heading(q.route, f, q.dir); drawLongboat(H.along(q.route, f), q.list.map(o => o.p), q.list.length, q.col, q.dir || 'right', true); }
+    }); });
+    H.docks.forEach(d => drawLongboat(d.at, d.list.filter(p => p.away && p.outAt), d.seats, d.col, d.dir, false));
+    if (H.opening && H.opening.phase !== 'film1') H.opening.boats.forEach(b => { if (b.at) drawLongboat(b.at, b.list.filter(p => p.away), b.list.length, b.col, b.dir, H.opening.phase === 'sail'); });
+    Object.keys(H.moored).forEach(k => { const m = H.moored[k], n = H.people.filter(p => p.cast && p.cast.tribe === +k).length; drawLongboat([m.x, m.y], [], Math.max(1, n), m.col, m.dir, false); });
+  }
+  /* THE HOST'S MAP, PAINTED (the three drawers, 2026-12-09). draw() above is the rules' beat of the page: time moves on, people walk, the
+     camera follows. This only paints what is so. It changes nothing: it hands back what it painted over people, for the tests. */
+  function paintMap(risk) {
+    const s = H.view.s, X = wx => Math.round(H.view.x + wx * s), Y = wy => Math.round(H.view.y + wy * s);
+    H.ctx.setTransform(H.dpr, 0, 0, H.dpr, 0, 0); H.ctx.imageSmoothingEnabled = false;
+    H.ctx.fillStyle = H.mode === 'island' ? '#2866a8' : '#1d5c57'; H.ctx.fillRect(0, 0, H.W, H.H);
+    drawIsland(s, X, Y);
+    if (risk) { drawRisk(X, Y); return; }   // the board view while people travel: only them
+    /* EVERYTHING PLACED SHOWS AT EVERY ZOOM (Tom, 2026-12-06: "In the host view on the map, all items need to be visible, even when zoomed
+       out all the way with their icons"). A thing is never drawn smaller than SEE dots across: zoomed out past that, it keeps
+       that size, centred on its tile, so it can still be found and tapped. */
+    const SEE = 14, wide = Math.ceil(H.T * s);
+    const tile = (pic, map, x, y, a, keep) => { const q = H.wpx(map, x, y), z = keep ? Math.max(wide, SEE) : wide, o = (z - wide) / 2; if (a != null) H.ctx.globalAlpha = a; H.ctx.drawImage(pic, X(q[0]) - o, Y(q[1]) - o, z, z); H.ctx.globalAlpha = 1; };
+    const ring = (map, x, y, color) => { const q = H.wpx(map, x, y); H.ctx.strokeStyle = color; H.ctx.lineWidth = 2.5; H.ctx.strokeRect(X(q[0]) - 2, Y(q[1]) - 2, Math.ceil(H.T * s) + 4, Math.ceil(H.T * s) + 4); };
+    /* A CUT BAMBOO STAND SHOWS IT HERE TOO (Tom, 2026-12-07, the views must match; 2026-12-08: "Those fixes sound good in the next
+       build"). The game draws a stand short of canes with fewer canes, then stumps (data.js, drawStands and drawBambooTops); this
+       map drew every stand whole. The same drawing, from the same count. */
+    if (H.mode === 'island' && !H.farOut && H.G.survivorBambooArt && H.G.tiles && H.G.tiles.g) { const now = Date.now(), bm = H.crew.bamboo || {};
+      Object.keys(bm).forEach(k => { if (!(bm[k] && bm[k][0] > 0)) return; const left = H.canesAt(k, now).left, n = Math.ceil(left * 3 / (((H.G && H.G.SURVIVOR_BAMBOO) || { each: 3 }).each)); if (n >= 3) return;
+        const c = k.split(',').map(Number); if (H.tileOf('world', c[0], c[1]) !== 'm') return;
+        tile(H.G.tiles.g, 'world', c[0], c[1]); tile(H.cutStand(n), 'world', c[0], c[1]);
+        const up = H.tileOf('world', c[0], c[1] - 1); if (up && H.G.tiles[up]) tile(H.G.tiles[up], 'world', c[0], c[1] - 1); if (n && H.G.survivorBambooTopPic) tile(H.G.survivorBambooTopPic(n), 'world', c[0], c[1] - 1); }); }
+    /* sleeping mats */
+    if (H.layers.mats) H.matsList().forEach(m => tile(H.bigPic('mat'), m.map, m.x, m.y, null, true));
+    /* what the crew has placed */
+    H.crew.things.forEach(c => { if (c.kind !== 'spot' && H.inMode(c.map)) tile(H.bigPic((c.kind === 'rack' || H.isCamp(c.kind) || H.isBox(c.kind) || H.isBuilt(c.kind)) && H.G.ISLAND.lays ? H.G.ISLAND.lays(c) : c.kind), c.map, c.x, c.y, null, true); });
+    /* a backpack the player has set down */
+    const you = H.person('YOU');
+    if (you && you.seen && you.packAt && H.inMode(you.packAt.map) && (you.packAt.map === 'world' || H.maps[you.packAt.map])) { const q = H.wpx(you.packAt.map, you.packAt.x, you.packAt.y); H.ctx.drawImage(H.G.itemIcon('pack'), X(q[0] + 4), Y(q[1] + 5), Math.ceil(8 * s), Math.ceil(8 * s)); }
+    /* what players have left lying about (a coconut that fell, a grub, a thing set down): the host sees it and can take it away */
+    if (H.hostPuff) { const q = H.wpx('world', H.hostPuff.x, H.hostPuff.y), k = H.hostPuff.t / 90; for (let i = 0; i < 5; i++) { H.ctx.globalAlpha = Math.max(0, 0.75 - k) * (1 - i * 0.12); H.ctx.fillStyle = i % 2 ? '#c2c3c7' : '#fff1e8'; H.ctx.beginPath(); H.ctx.arc(X(q[0] + 8 + Math.sin(H.hostPuff.t / 9 + i * 2) * (3 + i)), Y(q[1] - 2 - k * 26 - i * 4), Math.max(2, (3 + i * 1.2 + k * 5) * s), 0, 6.3); H.ctx.fill(); } H.ctx.globalAlpha = 1; }   // the snuff's smoke
+    H.groundList().forEach(g => { const q = H.wpx('world', g.x, g.y), ic = H.G.itemIcon(g.item), z = Math.max(11, Math.ceil(8 * s)), o = (z - Math.ceil(8 * s)) / 2; if (ic) H.ctx.drawImage(ic, X(q[0] + 4) - o, Y(q[1] + 5) - o, z, z); });   // never smaller than 11 dots: found at any zoom
+    if (H.layers.mats) H.packsList().forEach(m => tile(H.bigPic('pack'), m.map, m.x, m.y));
+    if (H.sel && H.sel.ground) ring('world', H.sel.ground[0], H.sel.ground[1], '#0a66d8');
+    /* hidden things: a badge only the crew sees */
+    if (H.layers.hidden) H.crew.things.forEach(c => {
+      if (!c.holds || !H.inMode(c.map) || c.kind === 'rack') return;   // a smart item is in plain sight on its rack: no "hidden" bubble
+      const q = H.wpx(c.map, c.x, c.y), R = Math.max(9, 5.5 * s), bx = X(q[0] + 13), by = Y(q[1] + 3);
+      H.ctx.beginPath(); H.ctx.arc(bx, by, R, 0, 6.3); H.ctx.fillStyle = c.found ? '#e3f4ea' : '#fff'; H.ctx.fill();
+      H.ctx.lineWidth = 2; H.ctx.strokeStyle = c.found ? '#1f8a4c' : '#e8a020'; H.ctx.stroke();
+      H.ctx.globalAlpha = c.found ? 0.45 : 1; H.ctx.drawImage(H.G.itemIcon(c.holds.type), Math.round(bx - R * 0.62), Math.round(by - R * 0.62), Math.round(R * 1.24), Math.round(R * 1.24)); H.ctx.globalAlpha = 1;
+    });
+    /* a ghost of the thing being placed, under a mouse */
+    if (H.armed && H.hover && !H.pts.size) { const r = H.spotOf(H.hover[0], H.hover[1]); if (r) { tile(H.bigPic(H.armed.move ? (H.thing(H.armed.move) || {}).kind || 'bush' : H.armed.kind), r.map, r.x, r.y, 0.6); ring(r.map, r.x, r.y, H.canPlace(r) ? '#c9302c' : '#1f8a4c'); } }
+    /* what is selected */
+    if (H.sel && H.sel.thing && H.thing(H.sel.thing) && H.inMode(H.thing(H.sel.thing).map)) { const c = H.thing(H.sel.thing); ring(c.map, c.x, c.y, '#0a66d8'); }
+    if (H.sel && H.sel.spot && H.inMode(H.sel.spot[0])) ring(H.sel.spot[0], H.sel.spot[1], H.sel.spot[2], '#0a66d8');
+    if (H.sel && H.sel.place && H.mode === 'island') ring('world', H.sel.place[0], H.sel.place[1], '#0a66d8');
+    /* people: where they have been, where they are, who they are */
+    H.ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'; H.ctx.textAlign = 'center'; H.ctx.textBaseline = 'middle';   // name tags a touch smaller (Tom, 2026-12-03)
+    const nameTags = []; let farDots = 0;
+    if (H.layers.people) H.people.forEach(p => {
+      if (!p.seen || p.away || !H.inMode(p.map)) return;
+      const on = !p.real || H.queued(p) || H.live(), picked = H.sel && H.sel.who === p.who;
+      p.trail.forEach((t, i) => { if (t[0] !== p.map) return; const q = H.wpx(t[0], t[1], t[2]); H.ctx.globalAlpha = (i + 1) / p.trail.length * 0.75; H.ctx.fillStyle = '#fff'; H.ctx.beginPath(); H.ctx.arc(X(q[0] + 8), Y(q[1] + 12), Math.max(2, 1.6 * s), 0, 6.3); H.ctx.fill(); });
+      H.ctx.globalAlpha = on ? 1 : 0.5;
+      const style = p.real && !p.pack ? p.bare : p.style, frame = p.moving ? ((Math.floor(H.tick / 9) & 1) ? 1 : 2) : 0;
+      if (picked) { H.ctx.strokeStyle = '#0a66d8'; H.ctx.lineWidth = 3; H.ctx.beginPath(); H.ctx.arc(X(p.px + 8), Y(p.py + 9), 12 * s, 0, 6.3); H.ctx.stroke(); }
+      const big = Math.max(Math.ceil(H.T * s), 18);                     // a person never shrinks below 18 px on the screen: far out they stand taller than the land, like a pin on a phone map
+      if (!H.farOut && p.torch) {                                      // their torch: standing behind the stump while they sit, behind them while they walk away from us
+        const ic = H.G.itemIcon(p.torch === 'lit' ? 'torch_l' : 'torch'), v = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[p.dir] || [0, 1], z = Math.max(6, Math.ceil(10 * s));
+        if (ic && p.sat) H.ctx.drawImage(ic, X(p.px + 8 - v[0] * 13) - z / 2, Y(p.py + 6 - v[1] * 13) - z / 2, z, z);
+        else if (ic && p.dir === 'up') H.ctx.drawImage(ic, X(p.px + 13) - z / 2, Y(p.py + 2) - z / 2, z, z); }
+      /* THE NAME TAGS WENT MISSING (Tom, 2026-12-04: "their name tags were gone and they just had a dot on their body"). The
+         torch-in-the-hand line was put between "close up: draw them" and its "else: far out, a dot and no name", so the else
+         hung off the torch instead: close up, everyone not carrying a torch got the far-out dot on their body and no name.
+         The torch now sits inside the close-up branch, and the far-out dot is far out only again. name_tags_test.py holds it. */
+      if (!H.farOut) { const lk = H.lookOf(p), st = lk.style || style, bx = X(p.px + 8) - big / 2, by = Y(p.py + 16) - big;
+        H.ctx.drawImage(H.G.survivorPosed && p.real ? H.G.survivorPosed(st, p.dir, frame, { kick: (p.look || {}).kick, hit: (p.look || {}).hit, hand: lk.hand, crouch: p.crouch }) : H.downIf(p, H.G.sprite(st, p.dir, frame)), bx, by, big, big);   // a player: posed as their own screen shows them (the kick, the punch, the arms up, crouched)
+        /* WHAT THEY HOLD, DRAWN AS THEIR OWN SCREEN DRAWS IT (Tom, 2026-12-07, 21:59 call: the views must match). The game's own
+           drawing (data.js, G.survivorDrawHeld) from the same record, at this map's size. It replaced a container over the head
+           and a torch at a fixed spot, which were all this map used to show. */
+        if (H.G.survivorDrawHeld && lk.hand) H.G.survivorDrawHeld(Object.assign({}, lk, { style: st, dir: p.dir }), { x: bx, y: by }, { ctx: H.ctx, s: big / 16 }); }
+      else if (!(p.tribe && !p.real && !picked)) H.ctx.drawImage(H.downIf(p, H.G.sprite(style, p.dir, frame)), X(p.px + 8) - big / 2, Y(p.py + 16) - big, big, big);
+      else { if (p.tribe && !p.real && !picked) { farDots++; H.ctx.fillStyle = H.pinCol(p.tribe.color); H.ctx.beginPath(); H.ctx.arc(X(p.px + 8), Y(p.py + 8), 3.7, 0, 6.3); H.ctx.fill(); H.ctx.strokeStyle = '#000'; H.ctx.lineWidth = 1.4; H.ctx.stroke(); H.ctx.globalAlpha = 1; return; }   /* a bright dot with a black edge (pinCol) */ H.ctx.fillStyle = '#0a66d8'; H.ctx.beginPath(); H.ctx.arc(X(p.px + 8), Y(p.py + 8), 6, 0, 6.3); H.ctx.fill(); H.ctx.strokeStyle = '#fff'; H.ctx.lineWidth = 2; H.ctx.stroke(); }   // far out: a dot for each player, in their tribe's colour; the player on this device and whoever is picked, blue
+      const name = p.who + (p.real && !on ? ' (last seen)' : ''), w = H.ctx.measureText(name).width + 10, lx = X(p.px + 8);
+      /* NAME TAGS STAY PUT (Tom, 2026-12-03: "I liked it better when the dots were outside the name ... I also liked it better when
+         the name tags didn't raise up and down. It was fine when they ... overlapped each other, because they move so frequently.
+         What was bothering me was when the dot was overlapping the name tag next to it"). Each tag sits right over its player, the
+         tribe's dot just outside its left end. All the dots are drawn first and all the tags after, so a tag may cover a
+         neighbour's dot but a dot never lies on a tag. */
+      nameTags.push({ name, lx, ly: Y(p.py) - 9, w, col: p.tribe ? H.pinCol(p.tribe.color) : null, real: p.real, alpha: on ? 1 : 0.5 });
+      H.ctx.globalAlpha = 1;
+    });
+    const painted = { names: nameTags.map(t => t.name), dots: farDots, farOut: H.farOut };
+    nameTags.forEach(t => { if (!t.col) return; H.ctx.globalAlpha = t.alpha; H.ctx.fillStyle = t.col; H.ctx.beginPath(); H.ctx.arc(t.lx - t.w / 2 - 6, t.ly, 3.4, 0, 6.3); H.ctx.fill(); H.ctx.strokeStyle = '#000'; H.ctx.lineWidth = 1.2; H.ctx.stroke(); });
+    nameTags.forEach(t => { H.ctx.globalAlpha = t.alpha; H.ctx.fillStyle = t.real ? '#0a66d8' : 'rgba(28,28,30,.82)'; H.ctx.beginPath(); H.ctx.roundRect ? H.ctx.roundRect(t.lx - t.w / 2, t.ly - 7, t.w, 14, 7) : H.ctx.rect(t.lx - t.w / 2, t.ly - 7, t.w, 14); H.ctx.fill(); H.ctx.fillStyle = '#fff'; H.ctx.fillText(t.name, t.lx, t.ly + 0.5); });
+    H.ctx.globalAlpha = 1;
+    /* the hard bounds of every area, in red, while he is in Setup (Tom, 2026-12-01: "show me with those red lines the HARD BOUNDS of every area. then we can start refining them") */
+    let farTags = [];
+    if (H.areaSel) { H.ctx.beginPath(); H.areaSel.b.line.forEach((q, i) => { const x = X(q[0] * H.T), y = Y(q[1] * H.T); if (i) H.ctx.lineTo(x, y); else H.ctx.moveTo(x, y); }); H.ctx.closePath(); H.ctx.globalAlpha = 0.32; H.ctx.fillStyle = H.isleCol(H.areaSel.isle); H.ctx.fill(); H.ctx.globalAlpha = 1; H.ctx.lineJoin = 'round'; H.ctx.strokeStyle = '#fff'; H.ctx.lineWidth = 6; H.ctx.stroke(); H.ctx.strokeStyle = '#e02020'; H.ctx.lineWidth = 3.5; H.ctx.stroke(); }
+    const boatMode = H.boatPicking();
+    if (H.mode === 'island' && H.G.ISLAND_SET && H.G.ISLAND_SET.bounds && (H.tab === 'cast' && H.moveSheet) && !document.body.classList.contains('shut') && !document.body.classList.contains('menu') && !boatMode) { if (H.farOut) farTags = H.isleTags(X, Y); else drawIsles(X, Y); }
+    if (boatMode) farTags = farTags.concat(H.landingTags(X, Y));   // the area chosen in the Areas tool
+    if (H.mode === 'island' && H.G.ISLAND_SET && H.G.ISLAND_SET.bounds && H.showBounds) {
+      H.ctx.lineJoin = 'round'; H.ctx.strokeStyle = '#e02020'; H.ctx.lineWidth = 2; H.ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'; H.ctx.textAlign = 'center'; H.ctx.textBaseline = 'middle';
+      H.G.ISLAND_SET.bounds.forEach(b => {
+        let x0 = 1e9, y0 = 1e9, x1 = -1e9; H.ctx.beginPath();
+        b.line.forEach((q, i) => { const x = X(q[0] * H.T), y = Y(q[1] * H.T); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); if (i) H.ctx.lineTo(x, y); else H.ctx.moveTo(x, y); });
+        H.ctx.closePath(); if (x1 - x0 > 14) H.ctx.stroke();                 // far out a small area is only a red knot: leave it off until it can be read
+        if (false && x1 - x0 > 56 && x1 > 0 && x0 < H.W && !H.showLabels) {   /* THE BOUNDS ARE LINES ONLY (Tom, 2026-12-06: "The boundaries have labels too. Red ones. Not sure they are even needed. Plus google map style labels"): their red names are off; Labels is the one set of names */ H.ctx.globalAlpha = Math.min(1, (x1 - x0 - 56) / 28);   /* with Labels on, the names are the labels: the bounds are only their red lines */ const name = b.name.replace(/^[A-Z]+: /, ''), w = H.ctx.measureText(name).width + 8; H.ctx.fillStyle = '#e02020'; H.ctx.fillRect((x0 + x1) / 2 - w / 2, y0 - 8, w, 15); H.ctx.fillStyle = '#fff'; H.ctx.fillText(name, (x0 + x1) / 2, y0); H.ctx.globalAlpha = 1; }   // an area's name fades in as the area grows, not pops
+      });
+    }
+    drawBoats(X, Y);
+    /* NO TRIBE BADGES (Tom, 2026-12-03: "I don't think we should have that anymore ... a lot of times the tribes are going to be
+       like uh separated"). Far out, each player is a small dot in their tribe's colour (above), so a tribe split in two shows as
+       two clumps, never one badge pointing at the empty ground between them. */
+    if (H.showLabels && H.mode === 'island' && H.G.ISLAND_SET && H.G.ISLAND_SET.bounds && !boatMode && !(H.tab === 'cast' && H.moveSheet && !document.body.classList.contains('shut'))) H.mapLabels(X, Y);
+    H.seaTags(farTags.filter(t => t.ax > -40 && t.ax < H.W + 40 && t.ay > -40 && t.ay < H.H + 40));
+    if (H.opening && (H.opening.phase === 'film1' || H.opening.phase === 'film2')) drawFilm(H.opening);
+    return painted;
+  }
+  function drawTrails(s, X, Y) {
+    const set = H.G.ISLAND_SET; if (!set || !set.trails) return;
+    H.ctx.lineJoin = H.ctx.lineCap = 'round';
+    [['rgba(60,40,20,.55)', 2], ['#f4dfae', 0]].forEach(([ink, more]) => {
+      H.ctx.strokeStyle = ink; H.ctx.lineWidth = Math.max(1.5, 2 * H.T * s) + more; H.ctx.beginPath();
+      set.trails.concat(set.piers || []).forEach(t => t.forEach((q, i) => { const x = X((q[0] + 0.5) * H.T), y = Y((q[1] + 0.5) * H.T); if (i) H.ctx.lineTo(x, y); else H.ctx.moveTo(x, y); }));
+      H.ctx.stroke();
+    });
+  }
+  function drawIsland(s, X, Y) {
+    const S = H.G.islandScale, CH = H.G.islandChart;
+    if (!H.chartBox.pic) { H.chartBox.pic = document.createElement('canvas'); H.chartBox.pic.width = CH[0].length; H.chartBox.pic.height = CH.length; const c = H.chartBox.pic.getContext('2d'); CH.forEach((row, y) => { for (let x = 0; x < row.length; x++) { c.fillStyle = H.INK[row[x]] || '#c8ebc0'; c.fillRect(x, y, 1, 1); } }); }
+    H.ctx.drawImage(H.chartBox.pic, X(0), Y(0), Math.round(S.across * H.T * s), Math.round(S.down * H.T * s));
+    const tp = H.T * s; if (tp < (H.SEA_SET() ? H.FAR : 2.5)) { drawTrails(s, X, Y); return; }
+    const lod = tp >= 9 ? 16 : 4, block = S.CS * H.T;
+    const cx0 = Math.max(0, Math.floor(-H.view.x / s / block)), cy0 = Math.max(0, Math.floor(-H.view.y / s / block));
+    const cx1 = Math.min(Math.floor(S.across / S.CS), Math.floor((H.W - H.view.x) / s / block)), cy1 = Math.min(Math.floor(S.down / S.CS), Math.floor((H.H - H.view.y) / s / block));
+    let budget = 3;
+    for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) {
+      const key = lod + ':' + cx + ',' + cy; let pic = H.cache.get(key);
+      if (!pic && budget > 0) {
+        budget--; const r = H.islandRoom(cx, cy); pic = document.createElement('canvas'); pic.width = pic.height = S.CS * lod;
+        const c = pic.getContext('2d'); c.imageSmoothingEnabled = false;
+        for (let y = 0; y < S.CS; y++) for (let x = 0; x < S.CS; x++) c.drawImage(H.G.tiles[r.t[y + S.MG][x + S.MG]] || H.G.tiles['#'], x * lod, y * lod, lod, lod);
+        if (H.G.survivorBambooTopPic) for (let y = 0; y < S.CS; y++) for (let x = 0; x < S.CS; x++) if ((r.t[y + 1 + S.MG] || [])[x + S.MG] === 'm') c.drawImage(H.G.survivorBambooTopPic(3), x * lod, y * lod, lod, lod);   // bamboo stands two tiles tall, as in the game (2026-12-07)
+        H.cache.set(key, pic);
+        const mine = [...H.cache.keys()].filter(k => k.startsWith(lod + ':'));
+        if (mine.length > (lod === 16 ? 36 : 400)) H.cache.delete(mine[0]);
+      }
+      if (pic) { H.cache.delete(key); H.cache.set(key, pic); H.ctx.drawImage(pic, X(cx * block), Y(cy * block), Math.ceil(block * s) + 1, Math.ceil(block * s) + 1); }
+    }
+  }
+  function drawFilm(o) {                                           // a shot of the opening, 160 by 144 like the game's screen, over the whole map, with black bars
+    if (!H.G.arrivalShot) return;
+    if (!H.filmBox.cv) { H.filmBox.cv = document.createElement('canvas'); H.filmBox.cv.width = 160; H.filmBox.cv.height = 144; }
+    const fx = H.filmBox.cv.getContext('2d'), k = o.t / (o.phase === 'film1' ? H.FILM1 : H.FILM2); fx.imageSmoothingEnabled = false;
+    H.G.arrivalShot(fx, o.phase === 'film1' ? 'side' : 'above', Math.min(1, k), o.boats.map(b => ({ styles: b.list.map(p => p.style), col: b.col })));
+    const sc = Math.min(H.W / 160, H.H / 144), w = 160 * sc, h = 144 * sc, x0 = (H.W - w) / 2, y0 = (H.H - h) / 2;
+    /* THROUGH BLACK (Tom, 2026-12-03: "a frame jumps ... the sequences to be cleaner"): the map dims to black, then the first shot comes
+       up; a straight cut to the second shot; it goes down to black, then the map comes up under it. Never one picture showing
+       through another. */
+    const D = 10, cl = v => Math.max(0, Math.min(1, v));
+    const bA = o.phase === 'film1' ? cl(o.t / D) : cl((H.FILM2 - o.t) / D), pA = o.phase === 'film1' ? cl((o.t - D) / D) : cl((H.FILM2 - D - o.t) / D);
+    H.ctx.save(); H.ctx.fillStyle = '#000'; H.ctx.globalAlpha = bA; H.ctx.fillRect(0, 0, H.W, H.H);
+    H.ctx.globalAlpha = pA; H.ctx.imageSmoothingEnabled = false; H.ctx.drawImage(H.filmBox.cv, Math.round(x0), Math.round(y0), Math.round(w), Math.round(h));
+    H.ctx.globalAlpha = bA; const bar = Math.round(h * 0.09); H.ctx.fillRect(x0, y0, w, bar); H.ctx.fillRect(x0, y0 + h - bar, w, bar);   // the letterbox
+    H.ctx.restore();
+  }
+/*PAINTERS*/
+  window.SURVIVOR_HOST_PAINT = { drawFilm, drawIsles, drawLongboat, drawBoats, drawRisk, drawTrails, drawIsland, paintMap /*EXPORTS*/ };
+})();
