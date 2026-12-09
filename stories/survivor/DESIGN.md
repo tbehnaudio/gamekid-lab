@@ -4074,3 +4074,10 @@ What was said on the call reached this chat afterwards; it fills in the flag und
 - Claude's view (C): yes. One stock of fish in the water by each camp, filling back by the one regrowth rule. Every method takes from it; a method is only how fast and how surely it takes (spear steady, pole a gamble, net a lot at once for two people, made gear about half). A second, bigger stock out deep is what the raft reaches.
 - What it would change, to flag: today the spear and the pole never run out (2026-12-09 05:36, "not scaling the fish" still holds: the stock would be per camp, not per player). With one stock, fish near a camp can be fished out for the day. Won gear would then save time more than it adds food.
 - Waiting for his word. Nothing built.
+
+### 2026-12-09 09:43, typed: unlimited fish, controlled by rate and chance. A QUESTION, NOT DECIDED
+
+- Tom: "What if we left the "stock" unlimited but used only the rates and probability of the fishing methods as the control?"
+- Claude's view (C): yes, and it is simpler than a stock. Every method is the same four numbers: how long to a fish, how likely, how many, how many people. The one measure is fish for each person for each hour. The net then needs no cast limit: after a cast the water needs a wait before it is worth casting again (the same kind of clock the spear's shadow and the pole's bite run on).
+- Proposed (C): made pole about 9 a person an hour; made net about 9 a person an hour too (about 3 fish a cast, a cast worth making about every 10 minutes, two people); won gear about double.
+- A flag (C): with no stock, time is the only limit. The spear's 16 an hour already feeds six for a day in about 25 minutes. Whether fish makes coconuts pointless is for the test season to show.
