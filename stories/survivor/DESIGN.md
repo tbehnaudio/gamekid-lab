@@ -3997,3 +3997,54 @@ What was said on the call reached this chat afterwards; it fills in the flag und
   - Tests: `tests/per_player_test.py`.
   - **THE FLAG.** Tom was asked "8 palms for each player ... a tribe of 6 gets 48, a tribe of 12 gets 96" and said yes. What is built gives the same food a head, but the trees drawn on the island stay 48 at every camp: a bigger tribe's palms bear faster, a smaller tribe's slower. The reason: the island is worked out on every device from the set alone, before Begin; counting trees out per head means every device redrawing the island when the season begins (the host's page, each player's game, the caches of both). That can be done, as its own careful piece of work, if he wants the trees themselves to differ. The difference a player would see: a tribe of 12 starts with 48 coconuts on its palms, not 96 (4 each, not 8), and then gets them back twice as fast.
   - **Not in it:** screw pines are not scaled (20 pines give 60 leaves, 20 mats: enough for 12). Tribes of more than 6 cannot be made yet (step 6), so the larger sizes are tested by setting the number, not by playing one. Rice as a reward sized per head: not built.
+
+### 2026-12-09 07:33, palms at a big camp (by voice). LOGGED, A DIRECTION, NOT BUILT
+
+- Tom, answering "the same food a player with 48 trees drawn, or more trees at a big camp": "Maybe not more trees, but just spread out. and more full, I guess, to look more full."
+- Claude's reading (C), to check with him: the count stays 48 at every camp. A big camp's palms are spread over more ground, and the camp is drawn to look fuller. "More full" could mean fuller palms (more coconuts showing on each) or a fuller-looking grove: not settled.
+- This keeps what is built (food per player by how fast the palms bear). Nothing is rebuilt until he says build.
+
+### 2026-12-09 07:33, typed: gear you make, the pole and the spear, the merge, a big camp. DECISIONS, NOT BUILT YET
+
+- **Made gear is worse than won gear.** Tom: "If we have gear you can make for fishing like a pole or net or spear then that cheapens the reward aspect of the gear. So the heals from gear built from resources should be noticeably worse. We need a reason for the gear."
+- **The first to build: a worse fishing pole you make.** Tom: "I like the idea of being able to build a worse version of a fishing pole for now. Let's start with that first with maybe with some amount of bamboo and some amount of twine."
+- **Spear and pole.** Tom: "The spear should be consistently slow but reliable. The pole should be sometimes slower with the chance of being faster is how I imagine it. I see a pole and a spear to be fairly equal in that regard with the decision being in your gamble. A built pole would be the slowest of them all".
+  - So, the order by fish an hour on average: won spear about the same as won pole; the made pole below both. The spear is steady, the pole swings.
+  - This answers the open question "is the pole made or won": both. The won one is a reward; the made one is the slow one.
+- **The merge.** Tom: "At merge I'd like to test first just keeping the supply as is. And see how that plays out in the meta." So a merged camp keeps the food it was sized for at Begin. That is what is built already (sizes are written down at Begin, for good).
+- **A big camp.** Tom: "Maybe at a big camp, the trees can just be a bit more spread apart. More walking but that's life. Some camps really are better than others." With the 07:33 voice entry above: same count of palms, spread wider at a big camp. Not built.
+- A catch for him (C): the net was logged at 05:44 as "a real item with its own method". By this entry a net you make must also fish worse than one that is won, or the net is won only. Not settled.
+
+- **BUILT 2026-12-09: the bamboo pole a player makes.** Numbers are Claude's (C).
+  - **Made:** BUILD, BAMBOO POLE, 2 bamboo and 3 twine. It is the player's own, not a tribe tool.
+  - **Fishing with it:** face the sea, press A. Drop the float. Wait. When the float goes under, press A at once: a fish. Too slow and it gets away. One fish a trip.
+  - **The wait:** 4 to 12 minutes most times; 1 time in 5 it is 30 to 90 seconds. On average about 9 bites an hour, against the spear's about 16 meals an hour. The clock runs while he is away, as the spear's does.
+  - **Spear and pole together:** the spear is used, unless the pole is the one in his hands.
+  - **Computer players:** with no spear in the tribe, those with Food at 2 or 3 make one (machete fetched, 2 canes, 3 strips of twine, machete back) and fish with it when hungry. They land 85 in 100 bites.
+  - Tests: `tests/pole_test.py`, `tests/bot_pole_test.py`.
+  - **Not in it:** the won pole (the reward; it should swing round the spear's rate) and bigger fish. The season model (`tools/survivor_season.js`) does not count pole fish yet.
+  - **A CONFLICT to settle (C):** RULES had "rod: luck, about 22 an hour" against the spear's 16. Tom on 2026-12-09: "I see a pole and a spear to be fairly equal". The 22 is now out of date; the won pole will be built to about 16 on average unless he says otherwise.
+
+### 2026-12-09 07:56, typed, with two drawings: two ladders of fishing gear. LOGGED, QUESTIONS OUT, NOT BUILT
+
+- Tom: "The old rule for the pole was before our tuning. It needs to be tuned so ignore that." So the "rod about 22 an hour" line is dead.
+- Tom: "I'm fine with a net you build too but I feel like all the fishing gear you make should be worse than all the fishing gear that is a reward. So like two ladders? See those two pictures with the pink and blue lines? Those are like the two different ways to deal with the built gear and the gifted gear. give me more questions before building, and then I'll be ready to build."
+- The drawings (pink = made, blue = won, a longer bar fishes better; Claude's reading):
+  - Drawing 1: the bars alternate pink, blue, pink, blue, each pair longer than the last. Each made thing sits just under its won twin, and a higher made thing beats a lower won thing.
+  - Drawing 2: four pink bars growing, then four blue bars growing, each blue a bit longer than the pink of the same step. Two ladders side by side.
+- A catch (C): in both drawings the best made gear beats the worst won gear. His words say all made gear is worse than all won gear. These differ: asked.
+
+### 2026-12-09, about 08:00, Tom's answers on the two ladders. DECISIONS, NOT BUILT
+
+- **Ladder shape: pairs, with care.** Tom: "As long as we have a way of balancing it, because it seems wrong to be able to build fishing gear too soon that beats even the basic gear that you get as a gift, we need to make sure that it can't be abused or farmed I'm not opposed to the pairs if it's recommended, but I wanna be cautious".
+  - Claude's guard (C), to check with him: a made net must not come early. Its cost (a lot of twine, which grows back slowly: 12 trees, 2 strips, 4 days from bare) and its need for two people are the brake. The test season shows the day a tribe can first afford one.
+- **How much worse: about half.** The made pole stays at about 9 an hour against 16.
+- **Worse how: slower now, breaking later.** Tom: "I think the idea of slow rolling is fine, but I also like the idea of equipment breaking after a while. That could help with the downside because gear you get as a reward doesn't break. But we can add that later and balance it as needed."
+  - So: gear that is won never breaks. Made gear breaking: later.
+- **What a player can make: the pole and the net.** Not the spear: the spear is won only.
+
+### 2026-12-09 08:03, typed: the net's price and its catch. DECISIONS, NOT BUILT
+
+- **No day lock on the made net.** Tom: "the price alone will be fine, I think."
+- **The catch is not locked to anyone.** Tom: "Should we make it that the catch can go to anybody who is either given to or takes it? Because I believe we have the ability to take food. Anyone can. Obviously, if you're the one who caught it, you're the first in line to grab it, but I don't think the food needs to be locked to a person, if that's what you mean."
+  - So (C): a cast's fish land on the sand by the two who cast. Whoever picks one up has it. No owner, no split rule.
