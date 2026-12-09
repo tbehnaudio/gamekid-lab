@@ -2558,6 +2558,11 @@
     const risk = riskOn(); if (cineOn()) cineCam(); if (risk) keepJourney(); else if (!trips.some(g => !g.snap && travelling(g))) journeySig = '';
     if (fly) { fly.t += 1 / 20; const k = Math.min(1, fly.t), e = 1 - Math.pow(1 - k, 3); ['s', 'x', 'y'].forEach(a => { view[a] = fly.from[a] + (fly.to[a] - fly.from[a]) * e; }); if (k >= 1) { fly = null; clamp(); } }
     if (follow) { const p = person(follow); if (p && p.seen) { view.x += (W / 2 - (p.px + 8) * view.s - view.x) * 0.15; view.y += (H / 2 - (p.py + 8) * view.s - view.y) * 0.15; } }
+    paintMap(risk);
+  }
+  /* THE HOST'S MAP, PAINTED (the three drawers, 2026-12-09). draw() above is the rules' beat of the page: time moves on, people walk, the
+     camera follows. This only paints what is so. It changes nothing but which of "far" and "close" the zoom counts as. */
+  function paintMap(risk) {
     const s = view.s, X = wx => Math.round(view.x + wx * s), Y = wy => Math.round(view.y + wy * s);
     if (T * s < 4.6) farOut = true; else if (T * s > 5.4) farOut = false;   // far or close, with a little give between, so a pinch near the line does not flicker between the two
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = false;
