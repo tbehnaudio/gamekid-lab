@@ -84,11 +84,7 @@
   function lying(base, item) {
     const id = base + '+' + item;
     if (!G.tiles[id]) {
-      const t = G.makeCanvas(16, 16), big = G.ISLAND_ART[item];
-      t.x.drawImage(G.tiles[base], 0, 0);
-      if (big) big(t.p);                                                         // a whole-tile picture (a plant, a rock, the sleeping mat)
-      else { t.p.rect(4, 13, 8, 1, SHADE[base] == null ? C.IN : SHADE[base]); t.x.drawImage(G.itemIcon(item), 4, 5); }   // a small thing and its shadow
-      G.tiles[id] = t.c;
+      G.tiles[id] = G.SURVIVOR_VIEW.lyingPic(base, item, SHADE[base] == null ? C.IN : SHADE[base]);
     }
     if (item !== 'mat' && item !== 'chair' && item !== 'bench' && item !== 'bench_r' && WALK_OVER.indexOf(item) < 0) G.SOLID.add(id);   // (a chair is sat in: you step onto it)          // a thing on the ground blocks the way until it is picked up, unless its kind is picked up by walking into it
     if (item !== 'mat') G.STANDING[id] = base;                                   // in the iso view it stands on its ground (the mat lies flat)
@@ -118,7 +114,6 @@
      out of the game, or gone from it for more than 30 seconds, it goes home to the tribe's landing (the host's page does that:
      crew.js, THE TOOLS GO HOME; this game tells it what it carries, and drops what it is told went home). */
   const SMART_WORD = CAT.VIEWS.SMART_WORD();
-  const offset = (p, dx, dy) => ({ rect: (x, y, w, h, c) => p.rect(x + dx, y + dy, w, h, c), px: (x, y, c) => p.px(x + dx, y + dy, c), disc: (x, y, r, c) => p.disc(x + dx, y + dy, r, c) });
   function thingTile(c) {
     if (c.kind === 'firepit') { const l = lvlAt(c, Date.now()); return 'firepit' + (l ? '_lit' + l : c.wood ? '_w' : '') + (potOn(c) ? '_pot' : ''); }   // cold, laid with wood, or burning; with or without the pot
     if (c.kind === 'well') return 'well';
@@ -128,7 +123,7 @@
     if (c.kind === 'table') return 'table';
     if (c.kind === 'chair') return 'chair';
     if (c.kind === 'torchstand') { const n = Math.min(BUILDS.torchstand.holds, (c.torches || []).length), id = 'torchstand' + (n ? '_' + n : '');
-      if (n && !G.ISLAND_ART[id]) G.ISLAND_ART[id] = p => { G.ISLAND_ART.torchstand(p); for (let i = 0; i < n; i++) { const x = 2 + i * 2 + (i > 2 ? 1 : 0); p.rect(x, 2, 1, 7, C.IN); p.rect(x, 1, 1, 2, C.AM); } };   // a cold torch standing in it for each one left there
+      if (n && !G.ISLAND_ART[id]) G.ISLAND_ART[id] = G.SURVIVOR_VIEW.standWith(n);   // a cold torch standing in it for each one left there
       return id; }
     if (BOXES[c.kind]) return c.held ? null : c.kind + (!boxCount(c) && G.ISLAND_ART[c.kind + '_e'] ? '_e' : '');   // a container: slumped or open when it is empty
     return KIND[c.kind] ? c.kind : null;
@@ -1016,25 +1011,18 @@
      are). Colours and glow sizes are Claude's (NIGHT). */
   const NIGHT = CAT.TUNE.night;                                  // (catalog.js, TUNE.night)   // the full-night tint (multiplied), the dusk tint, the light's colour; glow radius in tiles by fire level, for a torch; flicker in dots
   G.SURVIVOR_NIGHT = NIGHT;
-  let nightCv = null;
   const nightNow = () => { const SC = window.SURVIVOR_SCHEDULE, S = crew.season; return SC && S && S.begun ? SC.island(S, Date.now()) : null; };
   G.survivorNight = nightNow;
   function drawNight() {
     if (G.state.scene !== 'world' || !G.cam || !G.map || !G.map.world || !G.at) return;
     const N = nightNow(); if (!N || N.dark <= 0.005) return;
-    if (!nightCv) { nightCv = document.createElement('canvas'); nightCv.width = 160; nightCv.height = 144; }
-    const x = nightCv.getContext('2d'), k = N.dark, w = N.dusk * (1 - k * 0.6), mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
-    const tint = mix(mix([255, 255, 255], NIGHT.warm, Math.min(1, w * 1.4)), NIGHT.col, k);
-    x.globalCompositeOperation = 'source-over'; x.fillStyle = 'rgb(' + tint + ')'; x.fillRect(0, 0, 160, 144);
-    x.globalCompositeOperation = 'lighten';
-    const wx = G.map.world, glow = (tx, ty, r) => { const a = G.at(tx - wx.x0, ty - wx.y0), cx = a.x + 8, cy = a.y + 8, R = r * 16 + Math.sin(G.tick / 7 + tx * 3 + ty) * NIGHT.flick; if (cx < -R || cx > 160 + R || cy < -R || cy > 144 + R) return;
-      const g = x.createRadialGradient(cx, cy, 2, cx, cy, R); g.addColorStop(0, 'rgb(' + NIGHT.glow + ')'); g.addColorStop(0.55, 'rgba(' + mix(NIGHT.glow, tint, 0.55) + ',1)'); g.addColorStop(1, 'rgba(' + tint + ',1)'); x.fillStyle = g; x.fillRect(cx - R, cy - R, R * 2, R * 2); };
+    const wx = G.map.world, lights = [], glow = (tx, ty, r) => lights.push([tx - wx.x0, ty - wx.y0, r, tx * 3 + ty]);   // the rules say where a light is and how big; story_art.js paints the dark
     const now = Date.now();
     (crew.things || []).forEach(c => { if (c.kind !== 'firepit' || c.map !== 'world') return; const l = lvlAt(c, now); if (l > 0) glow(c.x, c.y, NIGHT.fire[Math.min(3, l) - 1]); });
     ground().forEach(g => { if (g.map === 'world' && g.item === 'ttorch_l') glow(g.x, g.y, NIGHT.torch); });
     const P = G.player; if (P && (F().hand === 'ttorch_l' || F().hand === 'torch_l')) glow(wx.x0 + P.tx, wx.y0 + P.ty, NIGHT.torch);
     if (P && typeof ts === 'function' && ts()) { const mx = wx.x0 + P.tx, my = wx.y0 + P.ty; if (ts().near(mx, my, ts().R + 12)) for (let y = my - 9; y <= my + 9; y++) for (let xx = mx - 10; xx <= mx + 10; xx++) { const q = ts().at(xx, y); if ((q && q[1] === 't') || q === 'Qo') glow(xx, y, NIGHT.torch); } }
-    const c = G.ctx; c.save(); c.globalCompositeOperation = 'multiply'; c.drawImage(nightCv, 0, 0); c.restore();
+    G.SURVIVOR_VIEW.night({ dark: N.dark, dusk: N.dusk, lights, NIGHT });
   }
   window.addEventListener('load', () => { const i = G.overlays.findIndex(f => f.name === 'drawThirst'); G.overlays.splice(i < 0 ? G.overlays.length : i, 0, drawNight); });   // over the world, under the belly and the rest
   G.overlays.push(function drawThirst() {                        // small, under the belly: three cells, water in as many as the level
@@ -2027,13 +2015,6 @@
   }
   const lifted = () => !!hand() && (!lifting || G.tick - lifting.t0 >= LIFT);
   let heldAt = null;                                             // where the held thing is drawn, relative to his body (it slides there when he turns)
-  const hid = {};
-  function behind(id, ox, oy, style) {                           // the thing with every dot his body covers taken out (his body is drawn first)
-    style = style || G.player.style; const k = id + '|' + ox + '|' + oy + '|' + (style && style.id); if (hid[k]) return hid[k];
-    const icon = G.itemIcon(id), body = G.sprite(style, 'up', 0), s = G.makeCanvas(icon.width, icon.height);
-    s.x.drawImage(icon, 0, 0); s.x.globalCompositeOperation = 'destination-out'; s.x.drawImage(body, -ox, -oy);
-    return (hid[k] = s.c);
-  }
   /* THE PROMPT LEAVES THE SCREEN (Tom, 2026-12-03: "I do like the little prompt though, like A2 to drop or pick up ... What if
      the prompt for what to do was above the screen in that blank space?"). What each button does now is a small line on the
      console itself, off the game screen: above it where the phone leaves room, otherwise just under it. */
@@ -2066,64 +2047,7 @@
     const b = bodyAt(), P = G.player, top = G.survivorHoldTop ? G.survivorHoldTop(P.style) : 1, by = top + 6, d = P.dir;
     return d === 'left' ? { x: b.x - 2, y: b.y + by - 1 } : d === 'right' ? { x: b.x + 10, y: b.y + by - 1 } : d === 'up' ? { x: b.x + 9, y: b.y + by } : { x: b.x - 1, y: b.y + by };
   }
-  /* THE SWING, THE ZELDA WAY (Tom, 2026-12-03: "the sword swinging needs to be a little bit better ... look up how Link swings his
-     sword and uh, use that as inspiration"). As in the top-down Zelda games, A sweeps the blade in a quick arc in front of him,
-     with a white slash trailing it: facing right or left it starts raised and comes over and down in front; facing us it
-     starts at his right side and crosses in front to his left; facing away, from his right over to his left. The blade is drawn
-     dot by dot (hilt, guard, steel, a bright tip) so it stays crisp at any angle. Eased: slow out of the wind-up, fast through
-     the middle. */
-  const SWEEP = { right: [-Math.PI / 2, Math.PI / 4], left: [-Math.PI / 2, -Math.PI * 5 / 4], down: [Math.PI, 0], up: [0, -Math.PI] };
-  function behindLeft(id, ox, oy, style) {                      // the blade turned to point left, with every dot of his left-facing body taken out
-    style = style || G.player.style; const k = 'L|' + id + '|' + ox + '|' + oy + '|' + style.id; if (hid[k]) return hid[k];
-    const icon = G.itemIcon(id), s2 = G.makeCanvas(icon.width, icon.height);
-    s2.x.save(); s2.x.translate(icon.width, 0); s2.x.scale(-1, 1); s2.x.drawImage(icon, 0, 0); s2.x.restore();
-    s2.x.globalCompositeOperation = 'destination-out'; s2.x.drawImage(G.sprite(style, 'left', 0), -ox, -oy);
-    return (hid[k] = s2.c);
-  }
-  function swing(b, sw, d0, out) {                               // out: where to draw ({ ctx, s }: another screen, s screen dots to a game dot); none: this screen
-    const d = SWEEP[d0 || swingDir] ? (d0 || swingDir) : 'down', v = DIRV[d] || [0, 1], px = 8 + v[0] * 3, py = 9 + v[1] * 2, ang = k => { const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; return Math.round((SWEEP[d][0] + (SWEEP[d][1] - SWEEP[d][0]) * e) / (Math.PI / 4)) * (Math.PI / 4); };
-    const k = sw / (SWING_N - 1), L = 10, X = out ? out.ctx : G.ctx, S = out ? out.s : 1, dot = (x, y, c) => { if (out) { X.fillStyle = G.PAL[c]; X.fillRect(b.x + Math.round(x) * S, b.y + Math.round(y) * S, Math.ceil(S), Math.ceil(S)); } else G.rect(b.x + Math.round(x), b.y + Math.round(y), 1, 1, c); };
-    X.save();
-    for (let j = 1; j <= 5; j++) { const kk = Math.max(0, k - j * 0.06); if (kk === k) continue; X.globalAlpha = 0.8 - j * 0.14; const a = ang(kk); for (let r = L - 4; r <= L + 1; r++) dot(px + Math.cos(a) * r, py + Math.sin(a) * r, C.CR); }   // the slash, fading behind the blade
-    X.globalAlpha = 1; const a = ang(k), cx = Math.cos(a), cy = Math.sin(a);
-    for (let i = 0; i <= L; i++) dot(px + cx * i - cy, py + cy * i + cx, C.IN);                                       // a dark edge along one side, so the steel shows on sand
-    for (let i = 0; i <= L; i++) dot(px + cx * i, py + cy * i, i < 2 ? C.PW : C.CR);                                 // hilt, then bright steel
-    dot(px + cx * 2 - cy, py + cy * 2 + cx, C.IN); dot(px + cx * 2 + cy, py + cy * 2 - cx, C.IN);                    // the guard
-    X.restore();
-  }
-  /* ONE DRAWING OF WHAT SOMEONE HOLDS (Tom, 2026-12-07, 21:59 call: "in the host view, I'm not holding a piece of bamboo. But in the
-     player view with the console, the character is holding bamboo"; "I don't understand why it can't just be the same"; "do a
-     sweep to make sure that these two views can match up ... using industry standard methods"). The standard way: one record of
-     how a person looks (G.survivorLook below: facing, the side a thing is held on, what is in the hands, a swing, crouched, the
-     pack, the boat), sent with where they stand, and ONE function that draws from it. This screen draws its own player with it,
-     the others on this screen with it (cast.js), and the host's map with it (crew.js), so the three cannot differ.
-     heldPose: where the thing sits on the body, in the body's own dots (no smoothing: this screen slides its own player's). */
-  function heldPose(look) {
-    const id = look.hand, d = look.dir || 'down', top = G.survivorHoldTop ? G.survivorHoldTop(look.style) : 1, by = top + 6, R = (look.side || 'right') === 'right';
-    if (BLADE[id]) return d === 'left' ? { x: -2, y: by - 1 } : d === 'right' ? { x: 10, y: by - 1 } : d === 'up' ? { x: 9, y: by } : { x: -1, y: by };   // THE RIGHT HAND (rightHand)
-    const st = holdStyle();
-    if (st === 'steady') return d === 'left' ? { x: 1, y: by } : d === 'right' ? { x: 7, y: by } : d === 'up' ? { x: 8, y: by } : { x: 5, y: by + 1 };
-    if (st === 'hand') return d === 'left' ? { x: -2, y: by - 1 } : d === 'right' ? { x: 10, y: by - 1 } : d === 'up' ? { x: R ? 8 : 0, y: by } : { x: R ? 9 : -1, y: by };
-    if (st === 'float') { const bob = Math.floor(Date.now() / 267) & 1; return d === 'left' ? { x: -5, y: by - 3 - bob } : d === 'right' ? { x: 13, y: by - 3 - bob } : { x: R ? 12 : -4, y: by - 3 - bob }; }
-    return { x: 4, y: top - 7 };
-  }
-  /* draw what look holds. b: the body's top left on the screen; out: { ctx, s } for another screen (none: this one); at: where it
-     sits on the body when the caller works that out itself (this screen's own player, which slides it when he turns) */
-  function drawHeld(look, b, out, at) {
-    const id = look.hand, icon = id && G.itemIcon(id); if (!icon) return;
-    const X = out ? out.ctx : G.ctx, S = out ? out.s : 1, o = at || heldPose(look), ox = o.x, oy = o.y, d = look.dir || 'down', st = look.style;
-    const img = (c, x, y) => { if (out) X.drawImage(c, b.x + x * S, b.y + y * S, c.width * S, c.height * S); else X.drawImage(c, b.x + x, b.y + y); };
-    const sw = look.sw == null ? -1 : look.sw, flip = BLADE[id] ? (d === 'left' || d === 'down') : (d === 'left' || (d !== 'right' && look.side === 'left'));   // a blade leans out from the right hand: left facing left, and facing us (his right hand is on our left)
-    if (BLADE[id] && sw >= 0 && sw < SWING_N) { swing(b, sw, look.swingDir || d, out);
-      /* FACING AWAY, THE BLADE IS ON HIS FAR SIDE (Tom, 2026-12-04: "the sword, when you're facing away, you can see the sword
-         swinging through the person ... it should be on the front of them. You shouldn't be able to see it through them"):
-         his body is drawn again over the swing, so only what shows past him is seen. */
-      if ((look.swingDir || d) === 'up') img(G.sprite(st, 'up', 0), 0, 0); return; }
-    if (BLADE[id] && d === 'left') img(behindLeft(id, ox, oy, st), ox, oy);   // facing left, the right hand is on his far side: the body hides part of the blade
-    else if (d === 'up' && holdStyle() !== 'up') img(behind(id, ox, oy, st), ox, oy);   // walking away: his body hides all but its edge
-    else if (flip) { X.save(); X.translate(b.x + (ox + 8) * S, b.y + oy * S); X.scale(-1, 1); X.drawImage(icon, 0, 0, icon.width * S, icon.height * S); X.restore(); }
-    else img(icon, ox, oy);
-  }
+  const { heldPose, drawHeld } = G.survivorHeldArt({ BLADE, SWING_N, hold: () => holdStyle(), swingDir: () => swingDir });   // the pictures: story_art.js
   /* THE RECORD OF HOW SOMEONE LOOKS, as their game sends it (tellCrew) and as the other screens keep it. swing: when the last swing
      began (the clock), so another screen can play it from the same moment. */
   let swingWall = 0;
@@ -2252,8 +2176,8 @@
     Object.keys(bm).forEach(k => { if (!(bm[k] && bm[k][0] > 0)) return; const left = canesLeft(standNow(k, now)), n = Math.ceil(left * 3 / BAMBOO.each); if (n >= 3) return;
       const c = k.split(',').map(Number), r = ISLAND.rooms({ map: 'world', x: c[0], y: c[1] }).find(m => m[0] === G.mapId); if (!r) return;
       const at = G.at(r[1], r[2]); if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return; if (!(G.map.t[r[2]] && G.map.t[r[2]][r[1]] === 'm')) return;
-      if (G.tiles && G.tiles.g) G.ctx.drawImage(G.tiles.g, at.x, at.y);
-      G.survivorBambooArt({ px: (x, y, col) => G.rect(at.x + x, at.y + y, 1, 1, col), rect: (x, y, w, h, col) => G.rect(at.x + x, at.y + y, w, h, col) }, n); });
+      if (G.tiles && G.tiles.g) G.SURVIVOR_VIEW.put(G.tiles.g, at.x, at.y);
+      G.survivorBambooArt(G.SURVIVOR_VIEW.pen(at), n); });
   });
   /* THE TOP HALF OF EVERY BAMBOO STAND (Tom, 2026-12-07: taller bamboo): drawn over the tile above the stand, after the people, so
      someone just behind a stand is partly hidden by it. Cut canes are gone from the top too. */
@@ -2264,7 +2188,7 @@
     const bm = stands(), now = Date.now();
     mTiles.l.forEach(([x, y]) => { const at = G.at(x, y - 1); if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return;
       const w = ISLAND.where(G.mapId, x, y), k = w.x + ',' + w.y, left = bm[k] && bm[k][0] > 0 ? canesLeft(standNow(k, now)) : BAMBOO.each, n = Math.ceil(left * 3 / BAMBOO.each);
-      if (n) G.ctx.drawImage(G.survivorBambooTopPic(n), Math.round(at.x), Math.round(at.y)); });
+      if (n) G.SURVIVOR_VIEW.put(G.survivorBambooTopPic(n), Math.round(at.x), Math.round(at.y)); });
   });
   /* THE STONES SHOW ON THEIR PATCH, while there is one to take */
   let zTiles = null;
@@ -2273,7 +2197,7 @@
     if (!zTiles || zTiles.t !== G.map.t || zTiles.id !== G.mapId) { const l = []; G.map.t.forEach((row, y) => { for (let x = 0; x < row.length; x++) { const t = String(row[x]).split('+')[0]; if (t === 'z' || t === 'zg') { const w = ISLAND.where(G.mapId, x, y); l.push([x, y, w.x + ',' + w.y, t === 'z']); } } }); zTiles = { t: G.map.t, id: G.mapId, l }; }
     const now = Date.now();
     zTiles.l.forEach(([x, y, k, beach]) => { const at = G.at(x, y); if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return; if (stoneLeft(k, beach, now) < 1) return;
-      G.survivorStonesArt({ px: (i, j, col) => G.rect(at.x + i, at.y + j, 1, 1, col), rect: (i, j, w, h, col) => G.rect(at.x + i, at.y + j, w, h, col) }); });
+      G.survivorStonesArt(G.SURVIVOR_VIEW.pen(at)); });
   });
   /* STICKS SHOW AT A FIREWOOD TREE'S FOOT, while it has any */
   let tTiles = null;
@@ -2282,7 +2206,7 @@
     if (!tTiles || tTiles.t !== G.map.t || tTiles.id !== G.mapId) { const l = []; G.map.t.forEach((row, y) => { for (let x = 0; x < row.length; x++) if (row[x] === 't' || row[x] === 'D') { const w = ISLAND.where(G.mapId, x, y); if (w.map === 'world' && G.islandWood(w.x, w.y)) l.push([x, y, 'world:' + w.x + ',' + w.y]); } }); tTiles = { t: G.map.t, id: G.mapId, l }; }
     const now = Date.now();
     tTiles.l.forEach(([x, y, k]) => { const at = G.at(x, y); if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return; const n = FIRE.perTree - stickNow(k, now)[0]; if (n < 1) return;
-      G.survivorSticksArt({ px: (i, j, col) => G.rect(at.x + i, at.y + j, 1, 1, col), rect: (i, j, w, h, col) => G.rect(at.x + i, at.y + j, w, h, col) }, n); });
+      G.survivorSticksArt(G.SURVIVOR_VIEW.pen(at), n); });
   });
   G.overlays.unshift(function drawFronds() {
     if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || !G.survivorPalmArt) return; const pm = palms(), now = Date.now();
@@ -2290,8 +2214,8 @@
       const c = k.split(',').map(Number), r = ISLAND.rooms({ map: 'world', x: c[0], y: c[1] }).find(m => m[0] === G.mapId); if (!r) return;
       const at = G.at(r[1], r[2]); if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return;
       const t = G.map.t[r[2]] && G.map.t[r[2]][r[1]], gt = G.tiles && G.tiles[t === 'Pg' ? 'g' : 's']; if (t !== 'P' && t !== 'Pg') return;
-      if (gt) G.ctx.drawImage(gt, at.x, at.y);
-      G.survivorPalmArt({ px: (x, y, col) => G.rect(at.x + x, at.y + y, 1, 1, col), rect: (x, y, w, h, col) => G.rect(at.x + x, at.y + y, w, h, col) }, left); });
+      if (gt) G.SURVIVOR_VIEW.put(gt, at.x, at.y);
+      G.survivorPalmArt(G.SURVIVOR_VIEW.pen(at), left); });
   });
   G.overlays.unshift(function drawSites() {
     if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || packView || tableView) return;
