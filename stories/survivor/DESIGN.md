@@ -4233,3 +4233,9 @@ What was said on the call reached this chat afterwards; it fills in the flag und
   - To check with him (C): the standing rule also says the score resets after each reveal. The scoreboard would keep the season's total as well as the count since the last one. Both can be true: asked when it is built.
 - Queued after the clean-up, with the rest.
 - Tom, typed, 2026-12-09 15:44: "Only the host and the crew get to see the scoreboard". (Confirms the entry above.)
+
+### 2026-12-09 15:51, by voice: how long players are really in it. LOGGED, A VIEW, NOTHING TO BUILD
+
+- Asked how long one visit should be, Tom: "this system is more than just a Tamagotchi. This is a system where you have to go into it to talk to your other tribe mates. And I've seen people play this game where they are contacting their alliances and they're making calls and messaging like almost all day ... multiple 30 minute sessions, like basically multiple hours a day ... Communicating and getting into like scheming ... and then there's also players who play ... more like myself ... 30 minutes a day throughout the day ... maybe like an hour at the end of the day ... or maybe like ... 15 minutes here or there at work ... on a lunch break and then ... just checking in on people ... five minutes here, five minutes there."
+- So two kinds of player, both to be served: the all-day schemer (hours, mostly talking) and the checker-in (five to fifteen minutes at a time, perhaps an hour in the evening).
+- What follows (C): the camp chores must fit a five-minute check-in. Everything beyond that is talk, and the island should be a good place to do the talking (the bench, the fire), not a list of jobs.
