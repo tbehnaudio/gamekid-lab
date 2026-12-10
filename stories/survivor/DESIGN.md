@@ -5206,3 +5206,12 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - Asked whether woven baskets earn a camp point, and only those players weave. Tom: "That's right. A camp point would only come from something that you build, not a host gift."
 - **So:** a woven basket earns 1 camp point (C), one of each kind standing at camp as with builds; a basket the host gives earns none.
 - **As a rule for everything:** camp points come from what players build; a thing the host places or gives (a reward, starting gear) never scores. To check when built: whether a build the host places today (from the host's Items) is counted, and leave it out if so.
+
+### 2026-12-10 18:16, by voice: how short a tribe of 12 runs, and when. RUN
+- Tom: "I'd like to see the data on exactly how short it runs ... maybe ... toward the end, that's when you really want to have people show commitment, so the people with the real commitment will come in and be eating."
+- **Run (ten seasons, a tribe living together all season, no boots), meals a player a day:**
+  - all grinders, 6: days 1-6 7.3, 7-12 7.2, 13-18 8.0, 19-26 8.0. **12: 6.7, 6.1, 6.7, 8.0.**
+  - mixed, 6: 6.0 all season. **12: 5.0, 5.6, 6.0, 6.0.**
+- **So a tribe of 12 runs short early, not late:** about 10 to 17% fewer meals in the first half of the season, ending when its net comes (about day 19 for all grinders, day 13 for a mixed tribe). From then on it eats as well as a tribe of 6. Same per-player work (73 minutes a day for grinders).
+- Why: the land's food is sized per player but the shoals are not, so early on 12 share what 6 would; the net (open-water casts and shoal hauls) is what lifts them, and a big tribe gets it later because twine is not sized per player either.
+- **Tom's idea (late in the season, commitment decides who eats) is a different thing:** today nothing squeezes the end of the season; that would be its own lever (for example the land's food per player shrinking as players leave; see 11:10, set aside at 14:14). Asked of Tom.
