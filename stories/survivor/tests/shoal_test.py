@@ -16,7 +16,7 @@ for i in range(60):
 pg.wait_for_timeout(2600)
 F = lambda k: ev("(k) => G.S.flags[k] || 0", k); on = lambda: ev("() => !!G.survivorFishing()")
 SH = ev("() => G.SURVIVOR_SHOAL"); FI = ev("() => G.SURVIVOR_FISH")
-check("the dials: 3 shoals a camp, 6 fish in one, back after two days, the wait halved on one and tripled in open water", SH == {"n": 3, "fish": 6, "back": 2, "stay": 2, "band": 40, "reach": 2, "fast": 0.5, "open": 3}, SH)
+check("the dials: 3 shoals a camp, 6 fish in one, back after two days, the wait halved on one and doubled in open water (2026-12-10; it was tripled)", SH == {"n": 3, "fish": 6, "back": 2, "stay": 2, "band": 40, "reach": 2, "fast": 0.5, "open": 2}, SH)
 A = ev("""() => { const out = {}, sea = t => typeof t === 'string' && ['w', 'v', 'vs', 'vw', 've', 'L', 'W', 'K', 'R'].includes(t.split('~')[0]), land = (x, y) => { const t = G.islandGround(x, y); return typeof t === 'string' && 'sgp'.includes(t); };
   G.ISLAND_SET.boat.filter(q => /CAMP/.test(q.name)).forEach(q => { const b = G.islandBeach(q.name); out[q.name] = G.survivorShoals(q.name).map(s => ({ left: s.left, far: Math.max(Math.abs(s.x - b.x), Math.abs(s.y - b.y)), sea: sea(G.islandGround(s.x, s.y)), shore: land(s.x + 1, s.y) || land(s.x - 1, s.y) || land(s.x, s.y + 1) || land(s.x, s.y - 1) })); }); return out; }""")
 check("every camp has 3 shoals, full, in the sea beside the shore, within 40 tiles of its beach", len(A) >= 5 and all(len(v) == 3 and all(s["left"] == 6 and s["sea"] and s["shore"] and s["far"] <= 40 for s in v) for v in A.values()), {k: [(s["left"], s["far"]) for s in v] for k, v in A.items()})

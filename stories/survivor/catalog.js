@@ -188,9 +188,10 @@
     pack:   {slots: 9},   // slots in the backpack
     reach:  {place: 3, magnet: 1.5, flint: [90, 110]},   // tiles a build can be placed from you; tiles a thing flies to your hand from; a camp's flint rock lies this far from its beach
     /* ---- getting food */
-    shoal:   {n: 3, fish: 6, back: 2, stay: 2, band: 40, reach: 2, fast: 0.5, open: 3},   // (C) shoals by a camp at a time; fish in one; days before an emptied one is back, elsewhere; days before every shoal moves on and is full again, fished or not; how far from the camp's beach they may lie; how near the cast must land, tiles; the wait on a shoal, times; the wait in open water, times
+    shoal:   {n: 3, fish: 6, back: 2, stay: 2, band: 40, reach: 2, fast: 0.5, open: 2},   // open 2 (was 3): the two-hour grinder's tribe stays fed (Tom, 2026-12-10, 14:18; C, from the simulator window)
+      // (C) shoals by a camp at a time; fish in one; days before an emptied one is back, elsewhere; days before every shoal moves on and is full again, fished or not; how far from the camp's beach they may lie; how near the cast must land, tiles; the wait on a shoal, times; the wait in open water, times
     net:     {fish: [3, 3], near: 2, work: 6, open: 1, rest: 270, empty: 0.5, lasts: 20, mend: 0.5},   // the made net: fish a cast on a shoal (three, every time: Tom, 2026-12-09); how near the second person stands; presses of A a cast takes; (C) fish a cast in open water; seconds of standing at the water with it before the next cast there (the spear's pace: 90 seconds, times three); how often an open-water cast comes up empty; casts before it is worn out; the share of its price that mends it
-    pole:    {wait: [240, 720], quick: [30, 90], luck: 0.2, bite: 60, lasts: 30, mend: 0.5},   // the made pole (C): seconds to a bite, most times; seconds when lucky; how often lucky; ticks to press A once it bites
+    pole:    {wait: [220, 660], quick: [30, 90], luck: 0.2, bite: 60, lasts: 30, mend: 0.5},   // the made pole (C; 220 to 660 was 240 to 720, Tom 2026-12-10 14:32: "a very gentle nudge"): seconds to a bite, most times; seconds when lucky; how often lucky; ticks to press A once it bites
     fishing: {gap: [60, 120], throws: 3, beat: 18, pace: [0.45, 0.75], reach: [9, 6]},   // seconds between fish; throws a trip; ticks the spear takes; how fast a fish swims (dots a tick); how near counts
     /* ---- the world: its clock, its night, the well */
     clock:  {day: 7, night: 5, fade: 30},   // hours of light; hours of dark; minutes a fade takes

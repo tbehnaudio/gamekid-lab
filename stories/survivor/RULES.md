@@ -286,7 +286,7 @@ See it all on `survivor_balance.html`.
 - Spear is skill: one shadow at a time, three throws. About 16 meals an hour.
 - TODO rod: luck, about 22 an hour. TODO raft: 1 in 3 big, about 30. Sizes: small 1, medium 2, big 3 meals.
 - Two ladders (Tom, 2026-12-09). Made gear fishes about half as well as its won twin. Made: pole, net. Won only: spear.
-- Two layers (Tom, 2026-12-09). Open water: anywhere, never runs out, the wait times 3. Shoals: 3 a camp, within 40 of the beach, ripples; the wait halved; 6 fish; fished dry it is back in a quarter day, elsewhere. All move on every 2 days, full again. Dials: TUNE.shoal. (C)
+- Two layers (Tom, 2026-12-09). Open water: anywhere, never runs out, the wait times 2 (3 until 2026-12-10). Shoals: 3 a camp, within 40 of the beach, ripples; the wait halved; 6 fish; fished dry it is back in a quarter day, elsewhere. All move on every 2 days, full again. Dials: TUNE.shoal. (C)
 - Made net: 30 twine. Takes two (the second within 2 tiles). On a shoal: 3 fish a cast, every time, onto the sand; whoever picks one up has it. In open water: 1 fish a cast or none, then 270 seconds (C) at the water before the next there. No count of casts. (Tom, 2026-12-09, night; replaces "only on a shoal".)
 - The wait for a fish or a bite counts only while you stand at the water (Tom, 2026-12-09, night; replaces the clock that ran while you were away). Leave, and the wait stands still until you are back. The net's rest in open water counts the same way: facing the sea with the net.
 - An open-water net cast comes up empty half the time (C). A shoal cast is three, every time.
@@ -404,3 +404,7 @@ See it all on `survivor_balance.html`.
 
 ## The merge (simulator, 2026-12-10)
 - The merge squeezes time, not food: open-water fishing never runs out and every player is another fisher, so the merged tribe eats if it puts the hours in. No cap on open-water fish.
+
+## Time
+- A grinder gives about 2 hours of camp work a game day (Tom, 2026-12-10); the economy is tuned so that is enough to stay fed. The simulator gives core and casual their share of that.
+- The made pole: a bite in 220 to 660 seconds most times (2026-12-10; was 240 to 720).

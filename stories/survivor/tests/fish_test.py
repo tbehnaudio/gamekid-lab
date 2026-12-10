@@ -46,7 +46,7 @@ check("three misses: back on the beach with nothing", not on() and F("fish") == 
 ev("() => { G.S.flags.fishAway = 0; G.S.flags.fishNext = Date.now() + 700; }"); pg.keyboard.press("z"); pg.wait_for_timeout(700)
 f = wait_fish(); beat = ev("() => G.SURVIVOR_FISH.beat"); f = ev("() => { const q = G.survivorFishing(); return [q.fish.x, q.fish.y, q.fish.vx]; }"); tap(f[0] + f[2] * (beat + 1), f[1]); pg.wait_for_timeout(450); L.shot(o + "4_hit.png")
 pg.wait_for_timeout(1900); check("thrown ahead of the fish: a hit, one fish, and the trip is over", not on() and F("fish") == 1, [on(), F("fish")])
-check("the next fish is a wait away (open water: three times 60 to 120 seconds)", 175 < ev("() => (G.S.flags.fishNext - Date.now()) / 1000") <= 361, ev("() => (G.S.flags.fishNext - Date.now()) / 1000"))
+check("the next fish is a wait away (open water: twice 60 to 120 seconds, 2026-12-10; it was three times)", 115 < ev("() => (G.S.flags.fishNext - Date.now()) / 1000") <= 241, ev("() => (G.S.flags.fishNext - Date.now()) / 1000"))
 # a hit with the pad and A
 ev("() => { G.S.flags.fishAway = 0; G.S.flags.fishNext = Date.now() + 700; }"); pg.keyboard.press("z"); pg.wait_for_timeout(700)
 f = wait_fish(); ev("([b]) => { const q = G.survivorFishing(); q.mx = q.fish.x + q.fish.vx * (b + 1); q.my = q.fish.y; }", [beat]); pg.keyboard.press("z"); pg.wait_for_timeout(2400)
