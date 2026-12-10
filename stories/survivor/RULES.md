@@ -136,6 +136,7 @@ See it all on `survivor_balance.html`.
 ## Food and the belly
 - Belly runs day and night. Shown as signal bars. Target: about two meals a day, four or five to stay high.
 - Not eating never punishes; an empty belly only earns nothing. The fuller, the more it pays; it drains fastest when full.
+- A full belly empties in 8 game hours (12 until 2026-12-10; Tom, 08:44: "yes"). So the player who keeps it full earns clearly more than one who checks in now and then.
 - Chicken and eggs are reward only. Eating is private; the host sees everything.
 - Worth raw / cooked, and minutes in the pot: fish, snail, grub 1 / 2, 3. Egg 1.5 / 2.5, 2. Cassava 0 / 1.5, 6. Rice 0 / 1.5, 5. Chicken 0 / 3, 5. Coconut 1.
 - Coconut: six bashes on a rock, or the machete at once.
@@ -242,6 +243,7 @@ See it all on `survivor_balance.html`.
 ## The shelter (two tiers BUILT 2026-12-10; roof wear BUILT 2026-12-10)
 - Shelter platform: 20 bamboo, 30 fronds (C). Three tiles; one mat a tile, first come, first served. 2 points (C).
 - Shelter roof: 20 bamboo, 60 fronds, 30 twine (C). Goes up on a platform, which keeps working until the last piece is in. 3 points (C).
+- Sitting (a chair, a bench) pays at most 2 game hours a day a player (`TUNE.sleep.chairHours`; Tom, 2026-12-10, 08:44). The bench's pair rate counts inside those 2 hours.
 - Sleep, an hour of night (dials): mat on the ground 0.25, on the platform 0.35, under a full roof 0.5, a little sparse 0.45, totally sparse 0.4. A standing roof pays in rain and storm alike.
 - The frond roof wears: a step every 6 game hours of rain, every 3 of storm (dials, `TUNE.roof`). Three looks: full, a little sparse, totally sparse. 6 fronds mend a step (A at the roof).
 - Worn right through it falls: the platform again, the roof to put back for half its price, as after Break. Keeping it up costs fronds only.

@@ -4916,3 +4916,12 @@ Built on Tom's "Build now" (07:12), from the decisions of 06:43 to 07:11.
   - belly 8, chair capped at 2 hours a day: 100 / 89 / 80. Food 100 / 85 / 74; sleep and sitting 100 / 102 / 104.
   - belly 8, no chair pay at all: 100 / 88 / 79.
 - **Claude's reading (C):** inside one tribe the chair cap does what it could not do between tribes: it stops the casual player out-earning the hardcore one on sitting. What still flattens the step is what everyone gets alike: the shared fire and a night's sleep. To reach about 60 for casual, some points would have to go to the doer.
+
+### 2026-12-10 08:44, by voice: "yes". BUILT: the belly empties in 8 hours; sitting pays at most 2 hours a day
+
+- Tom had been asked whether to set the belly to 8 hours and cap the chair at 2 hours a day, after the player-by-player trial. His reasoning on the call, before saying yes: the belly's gradient was meant to make the step, "the hardcore player min maxing filling the belly to keep it in the top but the less casual player keeps it in the lower end". Claude: it does, but at 12 hours to empty it is forgiving; a faster drain sharpens it.
+- **The belly:** a full belly empties in 8 game hours (`TUNE.belly.hours`, was 12). **A number already in the game changed.**
+- **Sitting:** a chair or a bench pays a player at most 2 game hours a day (`TUNE.sleep.chairHours`). The bench's pair rate (2 hours a day) now counts inside those same 2 hours, so sitting with a friend still pays more, but no longer for longer.
+- **What the simulator says now** (C): one mixed tribe, player by player, hardcore / core / casual: 100 / 89 / 80 (was 100 / 94 / 89). Food 100 / 85 / 74; sleep and sitting 100 / 102 / 104 (was 100 / 118 / 145). The perfect tribe of six eats about 7.8 meals a day a player (6 before), points each 1,497 (1,660).
+- **To watch (Claude's catch):** bigger tribes go hungrier at 8 hours. Empty bellies a player a day in the perfect tribe: 0.6 at six, 1.4 at eight, 4.4 at twelve (it was 2.9 at twelve). The merged tribe will feel it most. The land's food is per head, so this is the meals' pace, not their count. To look at with the merge.
+- Still to try: a small share of points that only the doer earns, to bring casual toward 60.

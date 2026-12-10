@@ -60,7 +60,7 @@ with sync_playwright() as p:
     clock(4); since(A, 1); since(M, 1); hev("() => CREWVIEW.sleepTick()"); s = hev("(n) => CREWVIEW.sitOf(n)", A); s2 = hev("(n) => CREWVIEW.sitOf(n)", M)
     check("one hour together: 0.50 each, not 0.25", s and abs(s["v"] - 0.5) < 0.01 and s2 and abs(s2["v"] - 0.5) < 0.01, [s, s2])
     clock(5); since(A, 3); since(M, 3); hev("() => CREWVIEW.sleepTick()"); s = hev("(n) => CREWVIEW.sitOf(n)", A)
-    check("three hours more the same day: only one more hour at the pair rate (2 a day), the rest at the chair's: 1.0", s and abs(s["v"] - (3 * 0.25 + 1 * 0.25)) < 0.01, s)
+    check("three hours more the same day: sitting pays 2 hours a day in all (2026-12-10), so one more hour, at the pair rate: 0.5 more, 1.0 in all", s and abs(s["v"] - 0.5) < 0.01, s)
     hev("(m) => CREWVIEW.benchUp(m)", M); clock(4); hev("(n) => { const c = CREWVIEW.crew.season.cast.find(q => q.name === n); c.sit = { v: 0, t: Date.now() - 2 * 3600000 }; }", A); hev("() => CREWVIEW.sleepTick()"); s = hev("(n) => CREWVIEW.sitOf(n)", A)
     check("alone on the bench: the chair's rate, 0.25 an hour", s and abs(s["v"] - 0.5) < 0.01, s)
     check("no page errors on the host's page", not herr, herr)
