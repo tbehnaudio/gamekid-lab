@@ -4555,3 +4555,23 @@ Tom: "I am thinking that maybe this is too complicated or this could get too com
 - **The cap on traps stays a dial, left at none,** to see in the simulator whether wear alone holds it.
 - **A WAY OF TUNING (Tom):** "maybe we should just kind of keep that as our base for things wearing out faster to start and then ease up as we need." Start on the strict side and loosen when the numbers or play show it is too hard. (Taken to mean new wear numbers from here on. The pole at 30 fish and the net at 20 casts were set a few hours ago as "fine to start with" and are built; the simulator already shows twine tight with them, so Claude's read is to leave those two and ask.)
 
+### 2026-12-10 01:35, by voice: should the pole and net wear faster too? SETTLED BY THE SIMULATOR: no
+
+Tom's intuition was to dial them back a little; Claude's read was to leave them. Tom: "Yes, settle it that way, that sounds logical." The perfect tribe, three settings, three sizes (C):
+
+| Wear | Players | Net made | Mends in the season | Empty bellies at day's end |
+|---|---|---|---|---|
+| As built (pole 30 fish, net 20 casts) | 6 | day 13 | 22 | 0.3 |
+| | 8 | never | 34 | 0 |
+| | 12 | never | 37 | 2.9 |
+| Tighter (20 and 12) | 6 | never | 38 | 0 |
+| | 8 | never | 43 | 1.7 |
+| | 12 | never | 44 | 4.7 |
+| Much tighter (12 and 8) | 6 | never | 44 | 1.7 |
+| | 8 | never | 44 | 4.4 |
+| | 12 | never | 44 | 7.4 |
+
+- **Leave the pole and net as built.** Twine is already the tight thing: at eight and twelve players the tribe never saves the 30 twine for a net even as built, because mending the pole takes it first. Tighter wear takes the net away at six as well and people go hungry.
+- One caution on the simulator: its tribe always mends before it saves for a net. A canny tribe would save first, so "never" is a little harsh. The direction is not in doubt.
+- "Start strict" stands for new wear numbers (the trap). If anything, this says twine wants watching once the roof, the bench and the trap ask for it too.
+
