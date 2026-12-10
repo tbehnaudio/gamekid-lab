@@ -93,6 +93,15 @@
     /* what players have left lying about (a coconut that fell, a grub, a thing set down): the host sees it and can take it away */
     if (H.hostPuff) { const q = H.wpx('world', H.hostPuff.x, H.hostPuff.y), k = H.hostPuff.t / 90; for (let i = 0; i < 5; i++) { H.ctx.globalAlpha = Math.max(0, 0.75 - k) * (1 - i * 0.12); H.ctx.fillStyle = i % 2 ? '#c2c3c7' : '#fff1e8'; H.ctx.beginPath(); H.ctx.arc(X(q[0] + 8 + Math.sin(H.hostPuff.t / 9 + i * 2) * (3 + i)), Y(q[1] - 2 - k * 26 - i * 4), Math.max(2, (3 + i * 1.2 + k * 5) * s), 0, 6.3); H.ctx.fill(); } H.ctx.globalAlpha = 1; }   // the snuff's smoke
     H.groundList().forEach(g => { const q = H.wpx('world', g.x, g.y), ic = H.G.itemIcon(g.item), z = Math.max(11, Math.ceil(8 * s)), o = (z - Math.ceil(8 * s)) / 2; if (ic) H.ctx.drawImage(ic, X(q[0] + 4) - o, Y(q[1] + 5) - o, z, z); });   // never smaller than 11 dots: found at any zoom
+    /* THE HOST SEES EVERYTHING (Tom, 2026-12-10, 11:31: "The host map basically just sees the entire map as it is, and the player map is the one
+       that has the restricted view"). Plain markers (C): each shoal by a camp, a ring with the fish left in it; each fish trap, the fish waiting in it. */
+    if (H.G.survivorShoals && H.G.ISLAND_SET && H.G.islandBeach && H.G.survivorWater) { const seen = {}, now = Date.now(); H.ctx.font = 'bold ' + Math.max(9, Math.round(7 * s)) + 'px system-ui'; H.ctx.textAlign = 'center'; H.ctx.textBaseline = 'middle';
+      (H.G.ISLAND_SET.boat || []).filter(q => /CAMP/.test(q.name)).forEach(q => { const b = H.G.islandBeach(q.name), w = b && H.G.survivorWater(b.x, b.y); if (!w || seen[w]) return; seen[w] = 1;
+        H.G.survivorShoals(w, now).forEach(sh => { const c = H.wpx('world', sh.x, sh.y), cx = X(c[0] + 8), cy = Y(c[1] + 8), r = Math.max(7, 6 * s);
+          H.ctx.globalAlpha = sh.left > 0 ? 0.9 : 0.4; H.ctx.fillStyle = '#0a5fa8'; H.ctx.beginPath(); H.ctx.arc(cx, cy, r, 0, 6.3); H.ctx.fill(); H.ctx.strokeStyle = '#fff'; H.ctx.lineWidth = 1.5; H.ctx.stroke();
+          H.ctx.fillStyle = '#fff'; H.ctx.fillText(String(sh.left), cx, cy + 0.5); H.ctx.globalAlpha = 1; }); }); }
+    if (H.G.survivorTrapFish) (H.crew.things || []).filter(c => c.kind === 'trap' && c.map === 'world' && c.t).forEach(c => { const n = H.G.survivorTrapFish(c), q = H.wpx('world', c.x, c.y), cx = X(q[0] + 14), cy = Y(q[1] + 2), r = Math.max(6, 5 * s);
+      H.ctx.fillStyle = n ? '#e8590c' : 'rgba(28,28,30,.7)'; H.ctx.beginPath(); H.ctx.arc(cx, cy, r, 0, 6.3); H.ctx.fill(); H.ctx.fillStyle = '#fff'; H.ctx.font = 'bold ' + Math.max(9, Math.round(6 * s)) + 'px system-ui'; H.ctx.textAlign = 'center'; H.ctx.textBaseline = 'middle'; H.ctx.fillText(String(n), cx, cy + 0.5); });
     if (H.layers.mats) H.packsList().forEach(m => tile(bigPic('pack'), m.map, m.x, m.y));
     if (H.sel && H.sel.ground) ring('world', H.sel.ground[0], H.sel.ground[1], '#0a66d8');
     /* hidden things: a badge only the crew sees */

@@ -395,3 +395,6 @@ See it all on `survivor_balance.html`.
 - Bugs before logins. Server and Discord sign-in. Crew logins. Journal with private notes. Avatar builder. Buffs as real items. Confessionals.
 - Art: several passes, 45-degree lines, more colours and shades. Tom's drawings are inspiration only.
 - The game works offline on one phone for the host with computer players.
+
+## The host's map
+- The host sees the whole map as it is; only players' views are limited (2026-12-10). Shoals show with the fish left; traps with the fish waiting; the flint rock where it lies.
