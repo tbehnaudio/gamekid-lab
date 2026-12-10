@@ -5087,3 +5087,9 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
   - Why: after the merge the tribe lives on open-water fishing (58 to 80 fish a day at 10 to 12 players; shoals give 18 every other day, land a handful). Open water never runs out, and every new mouth is also a new pair of hands to fish. So more players never means less food, only more fishing.
   - The mixed tribe's 19% is the same in every trial: it is core and casual players being away at meal times, not a lack of food.
   - **So the merge squeezes time, not food:** a perfect player works about 140 to 160 minutes a game day after the merge. To squeeze food it would take a limit on open water (for instance, so many open-water fish a camp a day). Asked of Tom.
+
+### 2026-12-10 14:14, by voice: the merge squeezes time, not food. A DECISION
+- Claude: after the merge there is still enough food for everyone, but it takes longer to get; with 12 mouths a perfect player works about 2 and a half hours a game day to keep everyone fed; those who put the time in stay full, those who do not go hungry. The other way (a cap on open-water fish) would make food run out however hard people work.
+- Tom: "Yes, that's perfect for the merge because that's when it's individual and people should be rewarded more for their individual efforts."
+- **So no cap on open-water fish,** and no extra food squeeze at the merge. The squeeze is the work.
+- **Flag (Claude's catch):** this sets aside the 11:10 leaning that food tightens with the head count at the very end of the season, and the 2026-12-09 leaning of fish about half the diet after the merge. With open water feeding the tribe, shrinking the land changes nothing. Both are left as notes, not to be built.

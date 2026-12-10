@@ -401,3 +401,6 @@ See it all on `survivor_balance.html`.
 
 ## Computer players: building and repair
 - They build everything a player can: the list runs woodrack, torch stand, table, chair, platform, bench, trap, drying rack, roof. They fill heaps after Break and put the roof up on a platform. Bamboo, twine and fronds, an armful a trip; the machete straight back. The bench: half each.
+
+## The merge (simulator, 2026-12-10)
+- The merge squeezes time, not food: open-water fishing never runs out and every player is another fisher, so the merged tribe eats if it puts the hours in. No cap on open-water fish.
