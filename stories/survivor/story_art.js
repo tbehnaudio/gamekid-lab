@@ -517,7 +517,7 @@
   /* cooked food, and a coconut that has been opened: the same picture with a mark (two wisps of steam; the white of the nut) */
   const steamed = id => p => { G.items[id].icon(p); p.px(6, 0, CR); p.px(7, 1, CR); p.px(5, 1, CR); };
   G.defineItems({
-    fish_c: { hold: false, icon: steamed('fish') }, fish_d: { hold: false, icon: p => { G.items.fish.icon(p); p.px(2, 4, WN); p.px(4, 4, WN); p.px(6, 4, WN); } },   // dried: the fish with its scored, dried flank grub_c: { hold: false, icon: steamed('grub') }, snail_c: { hold: false, icon: steamed('snail') },
+    fish_c: { hold: false, icon: steamed('fish') }, fish_d: { hold: false, icon: p => { G.items.fish.icon(p); p.px(2, 4, WN); p.px(4, 4, WN); p.px(6, 4, WN); } },   grub_c: { hold: false, icon: steamed('grub') }, snail_c: { hold: false, icon: steamed('snail') },   // dried: the fish with its scored, dried flank
     cassava_c: { hold: false, icon: steamed('cassava') }, egg_c: { hold: false, icon: steamed('egg') },
     chicken_c: { hold: false, icon: steamed('chicken') }, rice_c: { hold: false, icon: steamed('rice') },
     coconut_o: { hold: false, icon: p => { p.disc(4, 4, 3, IN); p.disc(4, 4, 2, WN); p.rect(3, 3, 3, 2, CR); p.px(4, 5, CR); } }
