@@ -98,7 +98,8 @@
     const row = G.maps[map] && G.maps[map].t[y], t = row && row[x], i = typeof t === 'string' ? t.indexOf('+') : -1;
     return i < 0 ? null : { base: t.slice(0, i), item: t.slice(i + 1) };
   };
-  function lay(map, x, y, item) { const t = G.maps[map].t; if (PLAIN.includes(t[y][x])) t[y][x] = lying(t[y][x], item); }
+  const SHALLOWS = ['w', 'v', 'vs', 'vw', 've'];               // the water close to shore, where a fish trap is set (and its marked-out site, and its heap when worn) (Tom, 2026-12-10, 11:11: "in the water. Close to shore. Not on the beach")
+  function lay(map, x, y, item) { const t = G.maps[map].t; if (PLAIN.includes(t[y][x]) || (/^(trap|site|heap)/.test(item) && SHALLOWS.includes(t[y][x]))) t[y][x] = lying(t[y][x], item); }
   function lift(map, x, y) { const l = lyingAt(map, x, y); if (l) G.maps[map].t[y][x] = l.base; return l; }
 
   /* A place is { map, x, y }. In the hand-made rooms that is simply the room and the tile. The big island
@@ -342,7 +343,7 @@
         const wide = BUILDS[id].wide || 1, on = BUILDS[id].on;
         if (on) { const b = crewAt(G.mapId, q.x, q.y); q.ok = !!b && b.kind === on && !bedRoot(b).up; }   // (a roof goes up on a platform that has none going up)
         else { q.ok = true; for (let i = 0; i < wide; i++) q.ok = q.ok && clearAhead({ x: q.x + i, y: q.y }) && !(q.x + i === P.tx && q.y === P.ty); }
-        if (BUILDS[id].shore) q.ok = q.ok && !!trapSea(ISLAND.where(G.mapId, q.x, q.y));   // (the fish trap: on the shore, beside the water)   // (a bench is two tiles, a platform three: those to its right must be clear too)
+        if (BUILDS[id].shore) { const ch = G.map.t[q.y] && G.map.t[q.y][q.x], w = ISLAND.where(G.mapId, q.x, q.y); let land = false; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if ('esg'.includes(G.islandGround(w.x + dx, w.y + dy))) land = true; q.ok = SHALLOWS.includes(ch) && land && !(q.x === P.tx && q.y === P.ty); }   // (the fish trap: in the shallows, close to shore; not on the beach)   // (a bench is two tiles, a platform three: those to its right must be clear too)
         await G.frame(); q.t++; const b = G.input.pop(); if (!b) continue;
         if (MV[b]) { const x = q.x + MV[b][0], y = q.y + MV[b][1]; if (Math.max(Math.abs(x - P.tx), Math.abs(y - P.ty)) <= REACH && G.map.t[y] && G.map.t[y][x] != null) { q.x = x; q.y = y; G.audio.sfx('move'); } else G.audio.sfx('bump'); continue; }
         if (b === 'b') { G.audio.sfx('move'); return 'let go'; }

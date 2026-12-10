@@ -21,15 +21,15 @@ def close():
 B = ev("() => G.SURVIVOR_BUILDS.trap"); T = ev("() => window.SURVIVOR_CATALOG.TUNE.trap"); ids = ev("() => Object.keys(G.SURVIVOR_BUILDS)")
 check("FISH TRAP is on the BUILD list from the start: 4 bamboo, 8 twine (C)", B and B["needs"] == {"bamboo": 4, "twine": 8} and B["shore"], B)
 check("its dials: first fish after a third of a day, the second two thirds after; 8 fish before it wears out; mended for half", T == {"gaps": [0.33, 0.67], "lasts": 8, "mend": 0.5}, T)
-# a sand tile with the sea to its right, and a sand tile to its left to stand on
-spot = ev("""() => { const r = G.map.world, P = G.player, x0 = r.x0 + P.tx, y0 = r.y0 + P.ty, sea = t => 'WKLRwe'.includes(t), plain = (x, y) => { const row = G.map.t[y - r.y0], t = row && row[x - r.x0]; return typeof t === 'string' && 'sg'.includes(t); };
-  for (let q = 0; q < 60; q++) for (let dy = -q; dy <= q; dy++) for (let dx = -q; dx <= q; dx++) { const x = x0 + dx, y = y0 + dy; if (plain(x, y) && plain(x - 1, y) && plain(x - 2, y) && plain(x - 3, y) && plain(x - 4, y) && sea(G.islandGround(x + 2, y))) return [x, y]; } return null; }""")
+# a shallows tile close to shore, with plain sand to its left to stand on (Tom, 11:11: the trap goes "in the water. Close to shore. Not on the beach")
+spot = ev("""() => { const r = G.map.world, P = G.player, x0 = r.x0 + P.tx, y0 = r.y0 + P.ty, at = (x, y) => { const row = G.map.t[y - r.y0]; return row && row[x - r.x0]; }, plain = (x, y) => { const t = at(x, y); return typeof t === 'string' && 'sg'.includes(t); };
+  for (let q = 0; q < 60; q++) for (let dy = -q; dy <= q; dy++) for (let dx = -q; dx <= q; dx++) { const x = x0 + dx, y = y0 + dy; if (['w', 'v', 'vs', 'vw', 've'].includes(at(x, y)) && plain(x - 1, y) && plain(x - 2, y) && plain(x - 3, y) && plain(x - 4, y)) return [x, y]; } return null; }""")
 check("found a beach to test on", spot is not None, spot)
 ev("([x, y]) => { G.ISLAND.go({ x: x - 1, y }, 'TEST'); G.player.dir = 'right'; const f = G.S.flags; f.hand = null; f.bamboo = 4; f.twine = 8; f.fish = 0; f.doer = null; }", spot); pg.wait_for_timeout(900)
 ev("() => { G.runScript(G.survivorBuild); }"); pg.wait_for_timeout(700)
 for k in range(ids.index("trap")): pg.keyboard.press("ArrowDown"); pg.wait_for_timeout(120)
 pg.keyboard.press("z"); pg.wait_for_timeout(600); ok1 = ev("() => G.survivorPlacing()")
-check("beside the water the marker is green", ok1 and ok1["ok"] is True, ok1)
+check("in the shallows close to shore the marker is green", ok1 and ok1["ok"] is True, ok1)
 pg.keyboard.press("z"); pg.wait_for_timeout(900); close()
 ev("() => { G.player.dir = 'right'; }"); pg.keyboard.press("z"); pg.wait_for_timeout(1200); close()
 c = ev("([x, y]) => { const c = G.survivorCrew().things.find(q => q.x === x && q.y === y); return c ? { kind: c.kind, t: c.t, wear: c.wear } : null; }", spot)
@@ -50,14 +50,14 @@ check("the eighth fish wears it out: a heap, put right for half its price (2 bam
 ev("() => { const f = G.S.flags; f.bamboo = 2; f.twine = 4; G.player.dir = 'right'; }"); pg.keyboard.press("z"); pg.wait_for_timeout(1200); close()
 c = ev("([x, y]) => { const c = G.survivorCrew().things.find(q => q.x === x && q.y === y); return { kind: c.kind, wear: c.wear, fish: G.survivorTrapFish(c) }; }", spot)
 check("mended: a trap again, as good as new", c == {"kind": "trap", "wear": 0, "fish": 0}, c)
-# away from the water it cannot be set
+# on the beach it cannot be set
 inl = ev("""([x0, y0]) => { const r = G.map.world, sea = t => 'WKLRwe'.includes(t), plain = (x, y) => { const row = G.map.t[y - r.y0], t = row && row[x - r.x0]; return typeof t === 'string' && 'sg'.includes(t); }, dry = (x, y) => { for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) if (sea(G.islandGround(x + dx, y + dy))) return false; return true; };
   for (let q = 0; q < 40; q++) for (let dy = -q; dy <= q; dy++) for (let dx = -q; dx <= q; dx++) { const x = x0 + dx, y = y0 + dy; if (plain(x, y) && plain(x + 1, y) && dry(x, y)) return [x, y]; } return null; }""", spot)
 ev("([x, y]) => { G.ISLAND.go({ x: x + 1, y }, 'TEST'); G.player.dir = 'left'; const f = G.S.flags; f.bamboo = 4; f.twine = 8; }", inl); pg.wait_for_timeout(800)
 ev("() => { G.runScript(G.survivorBuild); }"); pg.wait_for_timeout(700)
 for k in range(ids.index("trap")): pg.keyboard.press("ArrowDown"); pg.wait_for_timeout(120)
 pg.keyboard.press("z"); pg.wait_for_timeout(600); ok2 = ev("() => G.survivorPlacing()"); L.shot(o + "3_inland.png")
-check("away from the water the marker is red", ok2 and ok2["ok"] is False, ok2)
+check("on dry land the marker is red (not on the beach)", ok2 and ok2["ok"] is False, ok2)
 pg.keyboard.press("x"); pg.wait_for_timeout(500); close()
 check("no page errors in the game", not errs, errs)
 L.close()
