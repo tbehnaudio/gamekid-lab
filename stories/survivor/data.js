@@ -18,6 +18,9 @@
   const G = window.G;
   const CAT = window.SURVIVOR_CATALOG;                           // THE CATALOGUE (catalog.js): every thing and every number of the economy is defined there, once; the tables below are its views
   const C = G.C;
+  const wire = {};                                               // a box other files may read and set: wire.lastSent (what the host was last told; '' to tell it again)
+  /* THE DOORWAY for the game's other files (game_body.js, game_fire.js, game_fishing.js): what they read of this one, each a getter, read when used */
+  const GAME = { get wire() { return wire; }, get F() { return F; }, get ISLAND() { return ISLAND; }, get gain() { return gain; }, get crew() { return crew; }, get crewSave() { return crewSave; }, get drop() { return drop; }, get work() { return work; }, get packView() { return packView; }, get DAY_MS() { return DAY_MS; }, get mix() { return mix; }, get thingTile() { return thingTile; }, get meName() { return meName; }, get hasTool() { return hasTool; }, get deed() { return deed; }, get crewAt() { return crewAt; }, get WORD() { return WORD; }, get K() { return K; }, get FOOD() { return FOOD; }, get flintAgain() { return flintAgain; }, get SMART_WORD() { return SMART_WORD; }, get cut() { return cut; }, get ground() { return ground; }, get lvlAt() { return lvlAt; }, get ts() { return ts; } };
   const say = (t, o) => G.say(t, o);
   const F = () => G.S.flags;
   G.overlays = G.overlays || [];
@@ -141,7 +144,7 @@
   /* what the host's page sent home while this game was away: it is not in this backpack any more */
   function homedCheck() { const h = crew.homed && crew.homed[meName()]; if (!h || !G.S) return; const f = F();
     Object.keys(h).forEach(t => { let n = h[t]; if (f.hand === t && n > 0) { f.hand = null; n--; } f[t] = Math.max(0, (f[t] || 0) - n); });
-    delete crew.homed[meName()]; crewSave(); lastSent = ''; if (G.autosave) G.autosave(); }
+    delete crew.homed[meName()]; crewSave(); wire.lastSent = ''; if (G.autosave) G.autosave(); }
   G.survivorHas = hasTool;
   const BLADE = CAT.VIEWS.BLADE();
   const cut = () => hasTool('machete') || hasTool('sword') || !!BLADE[F().hand];   // the host's sword cuts like a machete (Tom, 2026-12-03: "a sword for me, of course, instead of a machete")
@@ -219,13 +222,13 @@
   function boxLift(c) {
     const f = F(); if (f.hand && !stow(true)) return;   // full hands that cannot be emptied: nothing happens, no words (Tom, 2026-12-07)
     liftAt(c); c.was = { map: c.map, x: c.x, y: c.y }; c.map = 'held'; c.held = meName();
-    f.hand = c.kind; f.boxId = c.id; lifting = { t0: G.tick }; G.audio.sfx('select'); crewSave(); lastSent = ''; G.autosave();
+    f.hand = c.kind; f.boxId = c.id; lifting = { t0: G.tick }; G.audio.sfx('select'); crewSave(); wire.lastSent = ''; G.autosave();
   }
   function boxDown(q) {                                          // onto the clear ground in front
     const f = F(), c = crew.things.find(o => o.id === f.boxId), here = ISLAND.where(G.mapId, q.x, q.y);
     f.hand = null; f.boxId = null;
     if (c) { c.map = here.map; c.x = here.x; c.y = here.y; delete c.held; delete c.was; layAt(c, thingTile(c)); crewSave(); }
-    G.audio.sfx('bump'); lastSent = ''; G.autosave();
+    G.audio.sfx('bump'); wire.lastSent = ''; G.autosave();
   }
   function boxMend() {                                           // a container marked as carried by me that is not in my hands goes back where it was lifted
     const f = F(), me = meName(); let n = 0;
@@ -278,11 +281,11 @@
     c.need = n; c.got = g; const B = BUILDS[c.makes]; liftAt(c); if (gave) deed('build', gave);
     if (!siteWants(c).length && B.lays) {                       // a thing that is carried once built (the trail torch): it stands there, anyone's to pick up
       crew.things = crew.things.filter(q => q !== c); const rec = { map: c.map, x: c.x, y: c.y, item: B.lays }; groundAdd(rec); layAt(rec, B.lays);
-      G.audio.sfx('win'); G.toast(B.name + ' BUILT'); crewSave(); lastSent = ''; G.autosave(); return; }
+      G.audio.sfx('win'); G.toast(B.name + ' BUILT'); crewSave(); wire.lastSent = ''; G.autosave(); return; }
     if (capped && !gave) G.toast('YOUR HALF IS IN');
     if (!siteWants(c).length) { c.kind = B.becomes || c.makes; delete c.makes; delete c.need; delete c.got; delete c.gave; crew.things.filter(q => q.of === c.id).forEach(q => { q.kind = c.kind; liftAt(q); layAt(q, thingTile(q)); }); if (c.kind === 'firepit') { c.until = 0; c.wood = 0; c.score = 0; } if (c.kind === 'woodrack') c.wood = 0; if (c.kind === 'table') c.spots = []; if (c.kind === 'torchstand') c.torches = []; G.audio.sfx('win'); G.toast(B.name + ' BUILT'); }
     else G.audio.sfx(gave ? 'bump' : 'move');
-    layAt(c, thingTile(c)); crewSave(); lastSent = ''; G.autosave();
+    layAt(c, thingTile(c)); crewSave(); wire.lastSent = ''; G.autosave();
   }
   /* WOVEN, NOT BUILT (Tom, 2026-12-03: "Nobody starts with a mat: you craft it, 3 green fronds"; 2026-12-07, asked where: "In BUILD").
      On the BUILD list with the things that are built, but made at once from what you carry and kept: the mat rolls onto the top of
@@ -296,7 +299,7 @@
     const C0 = CRAFTS[id], f = F(); if (!Object.keys(C0.needs).every(k => carried(k) >= C0.needs[k])) { G.audio.sfx('bump'); return G.toast(craftLine(id)); }   // what it takes, and nothing happens
     Object.keys(C0.needs).forEach(k => { let m = C0.needs[k]; if (f.hand === k) { f.hand = null; m--; } f[k] = (f[k] || 0) - m; });
     if (id === 'mat') f.mat = 1; else f[id] = (f[id] || 0) + 1;   // (what it was made of took more room in the backpack than it does)
-    deed('build', 1); G.audio.sfx('select'); G.toast(C0.name + ' ' + (C0.done || 'WOVEN')); lastSent = ''; G.autosave();
+    deed('build', 1); G.audio.sfx('select'); G.toast(C0.name + ' ' + (C0.done || 'WOVEN')); wire.lastSent = ''; G.autosave();
   }
   const buildPick = async () => { const crafts = Object.keys(CRAFTS).filter(k => k !== 'mat' || !hasMat()), ids = Object.keys(BUILDS).concat(crafts), i = await G.ask(ids.map(k => BUILDS[k] ? BUILDS[k].name + ' ' + costLine(k) : CRAFTS[k].name + ' ' + craftLine(k)).concat(['BACK'])); return i != null && i >= 0 && i < ids.length ? ids[i] : null; };
   let placing = null;                                            // { id, x, y, ok }: the marker being moved about
@@ -316,7 +319,7 @@
           const c = Object.assign(ISLAND.where(G.mapId, q.x, q.y), { id: 'b' + Date.now().toString(36) + Math.floor(Math.random() * 999), kind: 'site', makes: id, need: Object.assign({}, BUILDS[id].needs), got: {}, holds: null, found: null, by: meName() });
           crew.things.push(c); layAt(c, thingTile(c));
           if (BUILDS[id].wide) { const e = Object.assign(ISLAND.where(G.mapId, q.x + 1, q.y), { id: c.id + 'r', kind: 'siteend', of: c.id, holds: null, found: null }); crew.things.push(e); layAt(e, thingTile(e)); }
-          G.audio.sfx('select'); crewSave(); lastSent = ''; G.autosave(); return 'placed';
+          G.audio.sfx('select'); crewSave(); wire.lastSent = ''; G.autosave(); return 'placed';
         }
       }
     } finally { placing = null; G.input.clear(); }
@@ -331,7 +334,7 @@
     if (!c || c.kind !== 'site') return;
     if (canGive(c)) return siteGive(c);
     const g = gotOf(c), empty = !Object.keys(g).some(k => g[k] > 0);
-    if (empty && c.by === meName()) { const i = await G.ask(['TAKE IT DOWN', 'BACK']); if (i === 0) { crew.things.filter(q => q.of === c.id).forEach(q => { liftAt(q); crew.things.splice(crew.things.indexOf(q), 1); }); liftAt(c); crew.things.splice(crew.things.indexOf(c), 1); G.audio.sfx('move'); crewSave(); lastSent = ''; G.autosave(); } return; }
+    if (empty && c.by === meName()) { const i = await G.ask(['TAKE IT DOWN', 'BACK']); if (i === 0) { crew.things.filter(q => q.of === c.id).forEach(q => { liftAt(q); crew.things.splice(crew.things.indexOf(q), 1); }); liftAt(c); crew.things.splice(crew.things.indexOf(c), 1); G.audio.sfx('move'); crewSave(); wire.lastSent = ''; G.autosave(); } return; }
     const n = needOf(c); return say('A ' + BUILDS[c.makes].name.toLowerCase() + ', not built yet. ' + Object.keys(n).map(k => (g[k] || 0) + ' of ' + n[k] + ' ' + (WORD[k] || k).toLowerCase()).join(', ') + '.');
   }
   async function woodrackUse(x, y) {
@@ -344,7 +347,7 @@
     else if (!c.wood) return say('An empty firewood rack.');
     else if (mine > 0) return G.toast('THE RACK IS FULL. ' + cap + ' OF ' + cap);
     else return G.toast(f.packAt ? 'NO BACKPACK ON YOU' : 'BACKPACK FULL');
-    liftAt(c); layAt(c, thingTile(c)); G.toast('FIREWOOD RACK ' + c.wood + ' OF ' + cap); crewSave(); lastSent = ''; G.autosave();
+    liftAt(c); layAt(c, thingTile(c)); G.toast('FIREWOOD RACK ' + c.wood + ' OF ' + cap); crewSave(); wire.lastSent = ''; G.autosave();
   }
   /* THE TABLE, LOOKED AT LIKE AN INVENTORY. Twelve squares; the square at the side is your hands. A on your hands sets the thing
      on the table; A on a thing on the table takes it into your hands (what you held goes into your backpack, as everywhere).
@@ -358,7 +361,7 @@
   async function standUse(x, y) {
     const here = ISLAND.where(G.mapId, x, y), c = crew.things.find(q => q.kind === 'torchstand' && same(q, here)); if (!c) return;
     const f = F(), me = meName(), T = c.torches || (c.torches = []), cap = BUILDS.torchstand.holds, mine = T.indexOf(me);
-    const done = () => { liftAt(c); layAt(c, thingTile(c)); crewSave(); lastSent = ''; G.autosave(); };
+    const done = () => { liftAt(c); layAt(c, thingTile(c)); crewSave(); wire.lastSent = ''; G.autosave(); };
     if (/^torch/.test(f.hand || '')) { if (T.length >= cap) return say('The torch stand is full.'); f.hand = null; T.push(me); G.audio.sfx('move'); G.toast('TORCH IN THE STAND ' + T.length + ' OF ' + cap); return done(); }
     if (TRAIL[f.hand]) return say('The stand is for tribal torches.');
     if (mine >= 0) { if (f.hand && !stow(true)) return; T.splice(mine, 1); f.hand = 'torch'; G.audio.sfx('select'); G.toast('YOUR TORCH'); return done(); }
@@ -373,17 +376,17 @@
     if ((crew.sitting || []).some(q => q.x === w.x && q.y === w.y && q.who !== meName())) { G.audio.sfx('bump'); return; }   // someone is in it
     const P = G.player, dx = x - P.tx, dy = y - P.ty; G.audio.sfx('select');
     await G.walk(P, dx > 0 ? 'r' : dx < 0 ? 'l' : dy > 0 ? 'd' : 'u'); G.islandStep && G.islandStep();
-    f.chair = { map: w.map, x: w.x, y: w.y }; P.dir = 'down'; lastSent = ''; G.autosave();
+    f.chair = { map: w.map, x: w.x, y: w.y }; P.dir = 'down'; wire.lastSent = ''; G.autosave();
   }
   G.overlays.push(function chairUp() {                           // a step off the chair and you are up; while you sit, the chair's posts and seat edge are drawn in front of you
     if (!G.S || !G.S.flags || G.state.scene !== 'world' || !G.islandPlace) return; const f = F(); if (!f.chair) return; const at = G.islandPlace();
-    if (at.x !== f.chair.x || at.y !== f.chair.y) { f.chair = null; lastSent = ''; G.autosave(); return; }
+    if (at.x !== f.chair.x || at.y !== f.chair.y) { f.chair = null; wire.lastSent = ''; G.autosave(); return; }
     const P = G.player; if (!P || !G.at) return; const a = G.at(P.tx, P.ty), x = Math.round(a.x), y = Math.round(a.y);
     { const c = crew.things.find(q => q.map === f.chair.map && q.x === f.chair.x && q.y === f.chair.y); G.SURVIVOR_VIEW.seated(x, y, c && c.kind === 'bench' ? (c.of ? 'bench_r' : 'bench') : 'chair'); }   // (the picture: story_art.js)
   });
   async function tableUse(x, y) {
     const c = crewAt(G.mapId, x, y); if (!c) return; c.spots = c.spots || [];
-    const f = F(), q = tableView = { c, at: f.hand ? 'hand' : 'grid', r: 0, k: 0, t: 0 }, cap = BUILDS.table.spots, done = () => { crewSave(); lastSent = ''; G.autosave(); };
+    const f = F(), q = tableView = { c, at: f.hand ? 'hand' : 'grid', r: 0, k: 0, t: 0 }, cap = BUILDS.table.spots, done = () => { crewSave(); wire.lastSent = ''; G.autosave(); };
     G.input.clear(); G.audio.sfx('select');
     try {
       while (true) {
@@ -409,7 +412,7 @@
   }
   async function boxUse(x, y) {
     const c = crewAt(G.mapId, x, y); if (!c || !BOXES[c.kind]) return;
-    const f = F(), name = BOXES[c.kind].name, done = () => { crewSave(); G.syncIsland(); lastSent = ''; G.autosave(); };
+    const f = F(), name = BOXES[c.kind].name, done = () => { crewSave(); G.syncIsland(); wire.lastSent = ''; G.autosave(); };
     for (;;) {
       const sl = boxSlots(c), cap = boxCap(c), mine = PILE.map(q => q[0]).filter(id => f[id] > 0 && !BOXES[id] && NOT_HELD.indexOf(id) < 0 && !OWNED[id] && !/^torch/.test(id) && boxRoom(c, id) > 0);
       const opts = sl.map(q => 'TAKE ' + (WORD[q[0]] || q[0].toUpperCase()) + ' X' + q[1]); if (mine.length) opts.push('PUT IN'); opts.push('CARRY IT'); opts.push('BACK');
@@ -488,7 +491,7 @@
      server, the two pages talk inside one browser: the crew's list is kept in the browser's storage, and a
      message tells the other page to look again. The game tells the crew view where the hero is. */
   const CREW_KEY = 'survivor-crew-v1';
-  let crew = { things: [] }, lastSent = '', joining = null, joinId;
+  let crew = { things: [] }; wire.lastSent = ''; let joining = null; let joinId;
   /* THE QUEUE (Tom, 2026-12-03: "pressing begin to basically start the game, and all the players will just be waiting in the queue
      effectively. to be released into the island ... the queue, as far as the players concerned, will be just the logo"). From Begin
      until The opening brings them in, a player's screen is the logo and nothing else: no PRESS A, no walking, no menu. When they are
@@ -532,12 +535,12 @@
          a whole item"). What the game knows counts as itself; anything else (a fire pit, a fern) is carried whole, by name. */
       const f = F(); if (d.item === 'idol') f.moreIdols = (f.moreIdols || 0) + 1; else if (d.item === 'note') f.notes = (f.notes || []).concat(['']); else if (WORD[d.item]) f[d.item] = (f[d.item] || 0) + 1;
       else { f.carry = f.carry || {}; const c = f.carry[d.item] = f.carry[d.item] || { name: d.name || d.item, n: 0 }; c.n++; }
-      const w = WORD[d.item] || String(d.name || d.item).toUpperCase(); G.toast(GIVEN(d.item) + w); G.audio.sfx('select'); lastSent = ''; if (G.autosave) G.autosave();
+      const w = WORD[d.item] || String(d.name || d.item).toUpperCase(); G.toast(GIVEN(d.item) + w); G.audio.sfx('select'); wire.lastSent = ''; if (G.autosave) G.autosave();
     }
     else if (d.t === 'rename' && G.S && !G.HOSTMODE) {           // the host retyped a name: it changes here at once, and nobody is moved
-      const me = F().me; if (me && d.me && me.id === d.me.id) { me.name = d.me.name; me.tribe = d.me.tribe; lastSent = ''; if (G.autosave) G.autosave(); }
+      const me = F().me; if (me && d.me && me.id === d.me.id) { me.name = d.me.name; me.tribe = d.me.tribe; wire.lastSent = ''; if (G.autosave) G.autosave(); }
     }
-    else if (d.t === 'hello') lastSent = '';                     // a crew view has just opened: tell it where the hero is
+    else if (d.t === 'hello') wire.lastSent = '';                     // a crew view has just opened: tell it where the hero is
     /* THE HOST'S HAND ON WHAT LIES ABOUT (Tom, 2026-12-02: "things need to be easier to grab and remove one by one ... when I'm in
        host mode I want to be able to have total control"). 'lift': one thing this player left lying (a dropped coconut, a grub,
        their mat, their backpack) is taken away. 'reset': everything this player has and has left about goes, and the game
@@ -547,14 +550,14 @@
       if (d.mat && f.matAt) { liftAt(f.matAt); f.matAt = null; }
       else if (d.pack && f.packAt) { liftAt(f.packAt); f.packAt = null; wear(); }
       else if (d.x != null) { const here = { map: 'world', x: d.x, y: d.y }; liftAt(here); if (ground().some(o => same(o, here))) groundTake(here); }
-      lastSent = ''; if (G.autosave) G.autosave();
+      wire.lastSent = ''; if (G.autosave) G.autosave();
     }
     else if (d.t === 'strip' && G.S && (!d.me || d.me === meName())) {   // OUT OF THE GAME (Tom, 2026-12-07: "one rule for eliminating a player. regardless of the situation": everything they hold leaves with them)
       const f = F(), me = meName();
       PILE.forEach(q => { f[q[0]] = 0; });
       Object.assign(f, { idol: 0, idolAt: null, packAt: null, matAt: null, advantage: 0, moreIdols: 0, notes: [], finds: [], hand: null, boxId: null, map: 0, torch: 0, torchSet: null });
       crew.ground = ground().filter(g => !(g.by === me && (OWNED[g.item] || /^torch/.test(g.item)))); if (crew.mats) delete crew.mats[me]; if (crew.packs) delete crew.packs[me];   // and what was theirs alone, wherever they left it
-      crewSave(); lastSent = ''; if (G.maps) G.syncIsland(); if (G.autosave) G.autosave();
+      crewSave(); wire.lastSent = ''; if (G.maps) G.syncIsland(); if (G.autosave) G.autosave();
     }
     else if (d.t === 'reset' && G.S) {
       const f = F();
@@ -579,7 +582,7 @@
       if (me && me.waiting) { /* in the queue: they are set down when they are let in */ }
       else if (letIn && ISLAND.go && (me.here || me.at)) ISLAND.go(me.here || me.at, 'YOU ARE ' + me.name + ' OF ' + me.tribe);
       else if (me && me.at && ISLAND.go && (!was || was.id !== me.id || was.tribe !== me.tribe)) ISLAND.go(me.at, 'YOU ARE ' + me.name + ' OF ' + me.tribe);
-      wear(); lastSent = ''; if (G.autosave) G.autosave();
+      wear(); wire.lastSent = ''; if (G.autosave) G.autosave();
     }
     if (G.inQueue()) { if (!G.busy) G.runScript(holdQueue); return; }   // waiting: held still, and nothing to tell the host
     if (!chan) return;
@@ -588,8 +591,8 @@
     const out = G.map.world ? { x: G.map.world.x0 + P.tx + P.mx, y: G.map.world.y0 + P.ty + P.my } : null;   // out on the big island: the place in whole-island tiles
     tellMine();
     const msg = { t: 'pos', me: meName(), tools: toolsHeld(), who: G.HOSTMODE ? 'HOST' : 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, seat: f.seat || null, chair: f.chair || null, crouch: !!(G.survivorCrouching && G.survivorCrouching()), torch: f.hand === 'torch_l' ? 'lit' : f.hand === 'torch' ? 'hand' : (f.torch || 0) > 0 ? 'pack' : f.torchSet ? 'holder' : null, carry: BOXES[f.hand] ? f.hand : null, look: G.survivorPose ? G.survivorPose() : null, has: (f.finds || []).map(n => n.name), belly: stepOf(belly().v), fed: Math.round(belly().fed * 10) / 10, thirst: thirstLvl(), drank: Math.round(thirst().fed * 100) / 100, deeds: f.deeds || null };
-    const key = JSON.stringify(msg); if (key === lastSent) return;
-    lastSent = key; msg.at = Date.now(); chan.postMessage(msg);
+    const key = JSON.stringify(msg); if (key === wire.lastSent) return;
+    wire.lastSent = key; msg.at = Date.now(); chan.postMessage(msg);
     if (!G.HOSTMODE) try { localStorage.setItem('survivor-presence', JSON.stringify(msg)); } catch (e) { /* fine */ }
   });
   /* SCHEDULE in the menu: the season as the host has laid it out, with the surprises left out (schedule.js) */
@@ -882,327 +885,8 @@
     G.SURVIVOR_VIEW.pack({ at: q.at, r: q.r, c: q.c, k: q.k, s: q.s, top: q.top, slots: q.slots, gone, mat: hasMat(), hand: f.hand, pockets: pockets(), PV, SIDE, SP, name, line, act });
   });
 
-  /* ---------------- the belly (Tom, 2026-12-02) ----------------
-     "The fuller you keep the character the higher score rate you get. Empty stomach just means no score building."
-     - Eating fills the belly. It drains by itself, in real time, whether the game is open or not.
-     - FOOD COMES IN LEVELS: the level is how high that food can fill the belly. Low: coconut, cassava. High: fish, snail (the
-       best you can earn by your own work: the top of the standard bar). Special: chicken, egg (reward food, from the host):
-       the only food that goes past full, into the green zone.
-     - The player sees the STANDARD BAR, low and high. Green shows only after special food, and it drains first.
-     - The food score is how full you were, added up over time. It is the host's to see.
-     - NOT DECIDED, so they are numbers in one place, BELLY, for Tom to turn: how long a full belly lasts (his sketch said 2
-       hours), and the shape of the drain (his sketches draw it fast at the top with a slow tail; that is what is used).
-     Not eating never punishes anyone: an empty belly only earns nothing. */
-  /* THE NUMBERS (Tom, 2026-12-02, after talking the economy through: "players have to eat like 2 times a day. And a hard core
-     player maybe like 4 or 5 to stay in that full zone ... tough but not needlessly annoying. But also not abundant.").
-     All of it is here to be turned later.
-     - The belly lasts BELLY.hours from full to empty.
-     - It goes in HALF STEPS ("I think belly should go half steps too"): 0, half low, low, half high, high (full), half green,
-       green. The number of a step is also what it earns: points an hour.
-     - Raw food is worth less and cooking boosts it ("could some food be eaten raw for less points and cooking boosts it").
-       Snail and fish are the same ("snail and fish maybe should be equivalent"). Cassava and chicken cannot be eaten raw.
-     - cook: minutes in the pot (the pot and the fire are the next thing to be built; the numbers wait here). */
-  /* Worked out against Tom's target (two meals a day for an ordinary player, four or five to stay in the upper half): from
-     full, about 2 hours on FULL, 2.5 on HALF HIGH, 3 on LOW, 4 on HALF LOW. One good meal is worth about 13 points; two a
-     day earns about 25; five a day about 40. */
-  /* THE GAME DAY (Tom, 2026-12-08, the slinky: "If we have everything run on game days, then we can take that almost like a slinky ... and
-     put it between any number of real days"). A season has one number: how many real hours a game day lasts (season.clock.gameDay; 24
-     unless the host sets it). Everything that runs on the clock stretches by K = that / 24: hunger, thirst, how long wood burns, what
-     grows back, a rock's "today". Points are paid by the game hour, so a season scores the same however long it runs. What is done at
-     the screen does not stretch: cooking minutes, walking, the sky's day and night. It is read when the page opens. */
-  const GAMEDAY = (() => { try { const c = JSON.parse(localStorage.getItem('survivor-crew-v1')) || {}, h = c.season && c.season.clock && c.season.clock.gameDay; return h > 0 ? +h : 24; } catch (e) { return 24; } })(), K = GAMEDAY / 24;
-  G.SURVIVOR_GAMEDAY = { hours: GAMEDAY, k: K };
-  const BELLY = K === 1 ? CAT.TUNE.belly : { hours: CAT.TUNE.belly.hours * K, steep: CAT.TUNE.belly.steep };   // hours from full to empty; how many times faster it drains when full than when nearly empty
-  const FOOD = CAT.VIEWS.FOOD();                                 // each food's worth, raw and cooked, and its minutes in the pot (catalog.js, THINGS: food)
-  const STEP_NAME = { 0: 'EMPTY', 0.5: 'HALF LOW', 1: 'LOW', 1.5: 'HALF HIGH', 2: 'FULL', 2.5: 'HALF GREEN', 3: 'GREEN' };
-  G.SURVIVOR_BELLY = BELLY; G.SURVIVOR_FOOD = FOOD;
-  /* inside, the belly is one number: 1 is the full standard bar, 1.5 is full with all the green on top. A step is half of
-     that again: step = that number times two, rounded up to the next half. The drain: rate = a + b * fullness. */
-  const kc = 1 / (BELLY.steep - 1), kb = Math.log(BELLY.steep) / BELLY.hours;
-  const stepOf = v => Math.max(0, Math.ceil(v * 4 - 1e-9)) / 2;
-  function belly(now) {                                          // bring the belly up to date; returns { v, t, fed: the score so far }
-    const f = F(), t = now || Date.now(); if (!f.belly) f.belly = { v: 0, t, fed: 0 };
-    const B = f.belly; let h = Math.max(0, (t - B.t) / 3600000); B.t = t;
-    while (h > 0 && B.v > 0) {                                   // step by step down: each step earns its own points for as long as he was on it
-      const lvl = stepOf(B.v), edge = Math.max(0, (lvl - 0.5) / 2), tEdge = Math.log((B.v + kc) / (edge + kc)) / kb, d = Math.min(h, tEdge);
-      B.fed += lvl * d / K; B.v = d >= tEdge ? edge : (B.v + kc) * Math.exp(-kb * d) - kc; h -= d;
-    }
-    return B;
-  }
-  G.survivorBelly = belly; G.survivorStep = () => stepOf(belly().v);
-  async function eat(one) {
-    const f = F(), list = [];
-    Object.keys(FOOD).forEach(id => {
-      const d = FOOD[id];
-      if (f[id + '_c'] > 0) list.push([id + '_c', WORD[id] + ', COOKED X' + f[id + '_c'], d.cooked]);
-      if (d.open) { if (f[id + '_o'] > 0) list.push([id + '_o', WORD[id] + ', OPEN X' + f[id + '_o'], d.raw]); if (f[id] > 0) list.push([id, WORD[id] + ', WHOLE X' + f[id], -1]); }
-      else if (f[id] > 0) list.push([id, WORD[id] + ', RAW X' + f[id], d.raw]);
-    });
-    if (!list.length) return say('Nothing to eat in your backpack.');
-    const i = one ? list.findIndex(q => q[0] === one) : await G.ask(list.map(q => q[1]), { ui: 'journal', rows: Math.min(list.length, 6) });
-    if (i < 0) return;
-    let [key, , lvl] = list[i];
-    if (lvl === -1) {                                            // a whole coconut: it has to be opened
-      if (!cut()) return say('It is shut tight. Bash it open on a rock, or use the machete.');
-      f[key]--; key = key + '_o'; f[key] = (f[key] || 0) + 1; lvl = FOOD.coconut.raw;
-    }
-    if (!lvl) return say('That has to be cooked first.');
-    const B = belly();
-    if (stepOf(B.v) >= lvl) return say('You are too full for that. It would not fill you any more.');
-    f[key]--; B.v = lvl / 2; G.audio.sfx('select'); lastSent = '';
-    G.toast('BELLY: ' + STEP_NAME[lvl] + '. ' + lvl + ' AN HOUR');
-    G.autosave();
-  }
-  /* the belly on the player's screen: the standard bar, and green past its end after special food */
-  /* THE WEDGE (Tom, 2026-12-02: "make the food bar a wedge shape like I had before ... Do A. That's sweet. Then as the level
-     drops the bar goes down too"). His sketch: tall on the left, a thin tail on the right. Six cells, a half step each; the two
-     tallest are the green ones and only show while there is green. What is filled is what is left of the meal, and it empties
-     from the tall end. The cell being used up sinks as it goes, so the bar is always moving, not only at each half step. */
-  /* SMALL, IN THE CORNERS (Tom, 2026-12-02: "Food bar can be fairly small up in the upper left corner ... and maybe the item
-     that you're holding shows up on the right side, the right corner"; "Your backpack could be in upper right too. Pack in
-     the most right slot ... as things come in, they slot next to it to the left"). The wedge sits small in the top left
-     corner. The backpack and what you are holding (a tribe tool from its rack, or one the host gave) show top right. */
-  /* the toast sits below the corners (Tom, 2026-12-03: the food bar "looks like ... is in front of something": a message at the top
-     covered it). Survivor's own place for the toast box; one set in the Menu Editor still wins. */
-  { const D = G.DRAWN = G.DRAWN || {}, k = 'story/survivor/ui/toast'; if (!D[k]) D[k] = '-,17,-,-'; }
-  const WEDGE = [8, 7, 6, 5, 4, 3];                               // the height of each cell, left to right
-  /* ---------------- WATER AND THIRST (Tom, 2026-12-04; built 2026-12-05) ----------------
-     "Let's put a thirst bar anyway." "Yes, simple." It works like the belly: it drains over time, a drink fills it, and it earns
-     points while it is up. "The thirst bar needs to not be a consistent score ... when it's full, it gives you more points, and
-     as it goes down, you get less. So it's a moving rate": three levels, high, medium, low, as the fire has.
-     - THE CANTEEN: everyone starts with one, EMPTY ("And an empty canteen"). It is its owner's: it lives in the backpack and is
-       never set down. A well fills it. A drink (the backpack, the canteen, A) empties it and fills your thirst to the top.
-     - THE WELL: face it, press A: the canteen is filled.
-     - RICE needs one canteen of water in the pot (the fire's own choices).
-     THE NUMBERS ARE CLAUDE'S, small so that food stays the main thing (Tom): a full thirst lasts THIRST.hours, and pays
-     THIRST.pts an hour at low, medium, high. Three drinks a day earns about 3.6 points; never letting it drop about 7. Food
-     earns about 25 on two meals. Not drinking never punishes anyone: an empty thirst only earns nothing. */
-  const THIRST = K === 1 ? CAT.TUNE.thirst : { hours: CAT.TUNE.thirst.hours * K, pts: CAT.TUNE.thirst.pts.map(p => p / K) }, THIRST_NAME = ['EMPTY', 'LOW', 'MEDIUM', 'HIGH'];
-  G.SURVIVOR_THIRST = THIRST;
-  const lvlOfThirst = v => Math.max(0, Math.min(3, Math.ceil(v * 3 - 1e-9)));
-  function thirst(now) {                                         // bring the thirst up to date; returns { v, t, fed: the score so far }
-    const f = F(), t = now || Date.now(); if (!f.thirst) f.thirst = { v: 0, t, fed: 0 };
-    if (!f.gotMap) { f.gotMap = 1; f.map = 1; }                  // and a map (2026-12-07: a thing like any other now)
-    if (!f.gotCanteen) { f.gotCanteen = 1; if (!(f.canteen || 0) && !(f.canteen_f || 0)) f.canteen = 1; }   // everyone starts with a canteen, empty
-    const T = f.thirst; let h = Math.max(0, (t - T.t) / 3600000); T.t = t;
-    while (h > 0 && T.v > 0) { const lvl = lvlOfThirst(T.v), edge = (lvl - 1) / 3, tEdge = (T.v - edge) * THIRST.hours, d = Math.min(h, tEdge); T.fed += THIRST.pts[lvl] * d; T.v = d >= tEdge ? edge : T.v - d / THIRST.hours; h -= d; }
-    return T;
-  }
-  const thirstLvl = () => lvlOfThirst(thirst().v);
-  G.survivorThirst = thirst; G.survivorThirstLvl = thirstLvl;
-  function drink() {
-    const f = F(); if (!(f.canteen_f > 0)) return false;
-    f.canteen_f--; f.canteen = (f.canteen || 0) + 1; thirst().v = 1; G.audio.sfx('select'); lastSent = ''; G.toast('THIRST: HIGH. ' + THIRST.pts[3] + ' AN HOUR'); G.autosave(); return true;
-  }
-  G.survivorDrink = drink;
-  async function wellUse() {
-    const f = F(); thirst();
-    if (f.packAt) return say('Your backpack is not with you.');
-    if (f.hand === 'canteen') { f.hand = 'canteen_f'; deed('water'); G.audio.sfx('win'); G.toast('CANTEEN FULL'); lastSent = ''; G.autosave(); return; }
-    if (f.hand === 'canteen_f') return G.toast('YOUR CANTEEN IS FULL');
-    if (f.canteen > 0) { f.canteen--; f.canteen_f = (f.canteen_f || 0) + 1; G.audio.sfx('win'); G.toast('CANTEEN FULL'); lastSent = ''; G.autosave(); return; }
-    if (f.canteen_f > 0) return G.toast('YOUR CANTEEN IS FULL');
-    return say('A well. You have no canteen.');
-  }
-  /* NIGHT ON THE SCREEN (Tom, 2026-12-07: "Industry standard for switching to night time in a game like this"). The way top-down pixel
-     games do it: the island is tinted, not blacked out, so it can still be walked; warm at dusk, then a deep blue; a soft, flickering
-     glow round every fire, lit trail torch, torch in the hand and Tribal torch; the change a slow fade, never a snap. The clock is the
-     season's (schedule.js, island). Drawn over the world and under everything on top of it (the belly, the pack, the map stay as they
-     are). Colours and glow sizes are Claude's (NIGHT). */
-  const NIGHT = CAT.TUNE.night;                                  // (catalog.js, TUNE.night)   // the full-night tint (multiplied), the dusk tint, the light's colour; glow radius in tiles by fire level, for a torch; flicker in dots
-  G.SURVIVOR_NIGHT = NIGHT;
-  const nightNow = () => { const SC = window.SURVIVOR_SCHEDULE, S = crew.season; return SC && S && S.begun ? SC.island(S, Date.now()) : null; };
-  G.survivorNight = nightNow;
-  function drawNight() {
-    if (G.state.scene !== 'world' || !G.cam || !G.map || !G.map.world || !G.at) return;
-    const N = nightNow(); if (!N || N.dark <= 0.005) return;
-    const wx = G.map.world, lights = [], glow = (tx, ty, r) => lights.push([tx - wx.x0, ty - wx.y0, r, tx * 3 + ty]);   // the rules say where a light is and how big; story_art.js paints the dark
-    const now = Date.now();
-    (crew.things || []).forEach(c => { if (c.kind !== 'firepit' || c.map !== 'world') return; const l = lvlAt(c, now); if (l > 0) glow(c.x, c.y, NIGHT.fire[Math.min(3, l) - 1]); });
-    ground().forEach(g => { if (g.map === 'world' && g.item === 'ttorch_l') glow(g.x, g.y, NIGHT.torch); });
-    const P = G.player; if (P && (F().hand === 'ttorch_l' || F().hand === 'torch_l')) glow(wx.x0 + P.tx, wx.y0 + P.ty, NIGHT.torch);
-    if (P && typeof ts === 'function' && ts()) { const mx = wx.x0 + P.tx, my = wx.y0 + P.ty; if (ts().near(mx, my, ts().R + 12)) for (let y = my - 9; y <= my + 9; y++) for (let xx = mx - 10; xx <= mx + 10; xx++) { const q = ts().at(xx, y); if ((q && q[1] === 't') || q === 'Qo') glow(xx, y, NIGHT.torch); } }
-    G.SURVIVOR_VIEW.night({ dark: N.dark, dusk: N.dusk, lights, NIGHT });
-  }
-  window.addEventListener('load', () => { const i = G.overlays.findIndex(f => f.name === 'drawThirst'); G.overlays.splice(i < 0 ? G.overlays.length : i, 0, drawNight); });   // over the world, under the belly and the rest
-  G.overlays.push(function drawThirst() {                        // small, under the belly: three cells, water in as many as the level
-    if (G.state.scene !== 'world' || !G.S || G.dlg || !G.cam) return; const lvl = thirstLvl();
-    G.SURVIVOR_VIEW.thirst(lvl);   // (the picture: story_art.js)
-  });
-  G.overlays.push(function drawBelly() {
-    if (G.state.scene !== 'world' || !G.S || G.dlg || !G.cam) return;
-    const v = belly().v, half = v * 4, filled = Math.ceil(half - 1e-9), base = 11;
-    /* LIKE A PHONE'S SIGNAL BARS, AND CLEAN (Tom, 2026-12-06: "The belly bar needs to be like a cell signal and clean"; "I think I like
-       the food belly bar when it is actually divided up cleanly into actual bars, not like one outline"). This replaces the one
-       outlined wedge of 3 December. Separate bars, short to tall from left to right, a gap between each. A bar is there or it
-       is not: one for each half step of the belly, four when full. Past full, a fifth and sixth stand in green. An empty bar
-       is only its foot, so the island still shows through. */
-    G.SURVIVOR_VIEW.belly(filled, base);   // (the picture: story_art.js)
-    /* in the top right: the backpack in the outside slot while it is on you, then what is in your hands, each new thing
-       slotting in to its left. Set the backpack down and its slot goes; the rest move out to the edge. */
-    let hx = 160 - 2 - 12;
-    const slot = id => { G.SURVIVOR_VIEW.toolSlot(hx, id); hx -= 13; };   // (the picture: story_art.js)
-    /* no backpack slot: the console's own backpack button says it (Tom, 2026-12-03: "a little symbol in the upper right corner ... I don't really understand what that does") */
-    Object.keys(SMART_WORD).forEach(t => { if (hasTool(t)) slot(t); });
-  });
-
-  /* ---------------- FIRE AND COOKING (Tom, 2026-12-01 and 02) ----------------
-     "The pot actually has function." "Fire goes out when it is not fed firewood. A fully fuelled fire lasts 8 real hours."
-     "Every tribe must be able to start a fire without the tribe flint, but painstakingly." The pattern: the tool makes it
-     quick; there is always a slow way without.
-     - A FIRE PIT is a thing the host places (building one from stone comes with building). It belongs to everyone who can
-       reach it. What it holds is kept with it: sticks waiting (wood), the time it burns until (until), the pot (pot) and
-       what is in the pot (food). So every player sees the same fire.
-     - FIREWOOD is gathered by hand under big trees and among mangroves. Each stick burns FIRE.stick hours; a fire holds
-       FIRE.hours at most.
-     - LIGHTING: the tribe's flint (a smart item) lights it at once, any time. A loose flint (one the host hid or gave: the
-       "wild flint") lights it once and is used up. With no flint: no fire (rubbing sticks went on 2026-12-07; see THE FLINT ROCK).
-     - THE POT goes on the fire and stays there. It holds FIRE.pot things. Each cooks for its own minutes (FOOD.cook), and
-       only while the fire burns: if the fire goes out the cooking waits. Cooked food is taken out into the backpack.
-     All the numbers are here to be turned. */
-  /* THE FIRE KEEPS SCORE, AND THE POT COOKS IN BATCHES (Tom, 2026-12-02, by voice).
-     - THREE LEVELS, by how much wood is in it: low, medium, high (thirds of a full fire). The tribe earns 1, 2 or 3 points
-       an hour while it burns: "the keeping the fire burning in itself could be sort of like a belly." Around the clock:
-       "The server is the server."
-     - A HOTTER FIRE COOKS FASTER: today's time on low, quicker on medium, twice as fast on high. Never slower.
-     - THE POT HAS ONE PLACE FOR EACH PERSON AT THE FIRE, up to three. The count is taken when food goes in.
-     - BATCHES: load the pot, start it, and nothing can be added while it cooks. Anyone at the fire can stop it: that takes
-       it off the flame and the clock starts over. One clock for the whole pot, set by its slowest thing.
-     - Anyone at the fire can take the cooked food out. It never spoils.
-     pts: points an hour at each level. cook: how fast it cooks at each level. near: how many steps away still counts as
-     "at the fire". */
-  const FIRE = (f => K === 1 ? f : Object.assign({}, f, { hours: f.hours * K, stick: f.stick * K, regrow: f.regrow * K, pts: f.pts.map(p => p / K) }))(CAT.VIEWS.FIRE());   // (a game day stretches how long wood burns and comes back, and pays by the game hour; cooking stays in real minutes)                                 // (catalog.js: TUNE.fire, and what a tree gives from RESOURCES.tree)
-  G.SURVIVOR_FIRE = FIRE;
-  const ON_FIRE = 'THE FIRE', HOUR = 3600000;
-  const potOn = c => !!c.pot;                                    // is the pot on this fire?
-  const lvlAt = (c, now) => { const h = ((c.until || 0) - now) / HOUR; return h <= 0 ? 0 : h > FIRE.hours * 2 / 3 ? 3 : h > FIRE.hours / 3 ? 2 : 1; };
-  /* how much burning there was between two moments, each bit of time weighed by the level the fire was at then (W: a weight
-     for each level). The fire only ever burns down between feedings, so its level at any past moment is known from "until". */
-  function burned(c, t0, t1, W) {
-    const u = c.until || 0; t1 = Math.min(t1, u); if (!(t1 > t0)) return 0;
-    const tH = u - FIRE.hours * 2 / 3 * HOUR, tM = u - FIRE.hours / 3 * HOUR, seg = (a, b) => Math.max(0, Math.min(b, t1) - Math.max(a, t0));
-    return W[3] * seg(-Infinity, tH) + W[2] * seg(tH, tM) + W[1] * seg(tM, u);
-  }
-  function settle(c, now) {                                      // bring the fire's score and the pot's cooking up to this moment (always before the wood changes)
-    if (c.scored == null) c.scored = now;
-    c.score = (c.score || 0) + burned(c, c.scored, now, FIRE.pts) / HOUR; c.scored = now;
-    c.until0 = c.until || 0; c.since = now;                           // how it burned up to now (the host's score pays one fire a tribe, and needs to know how each burned: crew.js, firePaid)
-    if (c.batch) { c.batch.done = Math.min(c.batch.need, c.batch.done + burned(c, c.batch.last, now, FIRE.cook)); c.batch.last = now; }
-    if (c.food) c.food = c.food.map(q => ({ id: q.id, by: q.by }));                                  // (food put in before batches came: its own clocks are dropped)
-  }
-  const batchDone = (c, now) => !!c.batch && c.batch.done + burned(c, c.batch.last, now, FIRE.cook) >= c.batch.need - 1;
-  const batchLeft = (c, now) => { if (!c.batch) return 0; const w = c.batch.need - c.batch.done - burned(c, c.batch.last, now, FIRE.cook); return Math.max(0, w / (FIRE.cook[lvlAt(c, now)] || 1)); };   // real time still to go, at the heat it has now
-  G.survivorFire = { level: lvlAt, settle, done: batchDone, left: batchLeft, potOn, score: (c, now) => (c.score || 0) + burned(c, c.scored == null ? now : c.scored, now, FIRE.pts) / HOUR };
-  const treeKey = (x, y) => { const at = ISLAND.where(G.mapId, x, y); return at.map + ':' + at.x + ',' + at.y; };
-  /* STICKS ARE SHARED, AND COME BACK LIKE EVERYTHING ELSE (Tom, 2026-12-08: one regrowth system for every plant). A tree's sticks were each
-     player's own record, so one player emptying a tree left it full for the next; they are the crew's now (crew.sticks), on the one rule. */
-  const sticks = () => crew.sticks || (crew.sticks = {});
-  const stickNow = (k, now) => { const q = sticks()[k] || [0, 0]; return CAT.grow(q[0], q[1], FIRE.perTree, FIRE.gaps, now, DAY_MS); };
-  function sticksLeft(x, y) { return stickNow(treeKey(x, y), Date.now())[0] < FIRE.perTree; }
-  /* is it one of the firewood trees? On the island a camp has so many (catalog.js, RESOURCES.tree; world.js marks them); off it, every tree is. */
-  const woodTree = (x, y) => { const at = ISLAND.where(G.mapId, x, y); return at.map !== 'world' || !G.islandWood || G.islandWood(at.x, at.y); };
-  G.survivorCrew = () => crew;                                    // the crew's shared list (tests)
-  G.survivorSticks = (x, y) => (G.islandWood && !G.islandWood(x, y)) ? 0 : FIRE.perTree - stickNow('world:' + x + ',' + y, Date.now())[0];   // by island tile (tools, tests, the computer players)
-  function sticksTook(x, y) { const k = treeKey(x, y), now = Date.now(), q = stickNow(k, now); sticks()[k] = CAT.take(q[0], q[1], now); crewSave(); }
-  const mins = ms => Math.max(1, Math.ceil(ms / 60000));
-  const burnWord = (c, now) => { const h = (c.until - now) / HOUR; return h >= 1 ? 'About ' + Math.round(h) + (Math.round(h) === 1 ? ' hour' : ' hours') + ' of wood left.' : 'Under an hour of wood left.'; };
-  const LVL_WORD = ['', 'The fire is burning low.', 'The fire burns steady.', 'The fire is roaring.'];
-  async function fireUse(x, y) {
-    const c = crewAt(G.mapId, x, y); if (!c) return;
-    const f = F(), now = Date.now(), lit = c.until > now, key = treeKey(x, y), done = () => { crewSave(); G.syncIsland(); lastSent = ''; G.autosave(); };
-    if (c.pot && !potOn(c)) c.pot = null;
-    c.food = c.food || []; settle(c, now);
-    const pot = potOn(c), cooking = !!c.batch, cooked = batchDone(c, now), raw = Object.keys(FOOD).filter(id => FOOD[id].cooked && f[id] > 0), opts = [];
-    const here = 1 + G.npcs.filter(n => n.cast && n.map === G.mapId && Math.max(Math.abs(n.tx - x), Math.abs(n.ty - y)) <= FIRE.near).length, places = Math.min(FIRE.pot, here);   // one place in the pot for each person at the fire
-    if (!lit && c.wood > 0) opts.push('LIGHT IT');
-    if (f.wood > 0) opts.push('ADD FIREWOOD');
-    if (pot && cooked) opts.push('TAKE FOOD OUT');
-    else if (pot && cooking) opts.push('STOP COOKING');
-    else if (pot) {
-      if (raw.length && c.food.length < FIRE.pot) opts.push('PUT FOOD IN');
-      if (c.food.length) opts.push('START COOKING', 'EMPTY THE POT'); else opts.push('TAKE THE POT');
-    }
-    else if (hasTool('pot')) opts.push('PUT THE POT ON');
-    opts.push('LOOK', 'BACK');
-    const i = await G.ask(opts, { ui: 'journal', rows: Math.min(opts.length, 6) }), pickd = i < 0 ? 'BACK' : opts[i];
-    if (pickd === 'LOOK') {
-      await say(lit ? LVL_WORD[lvlAt(c, now)] + ' ' + burnWord(c, now) : c.wood > 0 ? 'A cold fire pit. Sticks in it: ' + c.wood + '. It needs lighting.' : 'A cold fire pit. It needs firewood.');
-      if (pot && !c.food.length) await say('The pot is on it, empty.');
-      if (pot && c.food.length) await G.panel('IN THE POT', c.food.map(q => WORD[q.id]).join('\n') + '\n\n' + (cooked ? 'DONE. TAKE IT OUT.' : !cooking ? 'NOT STARTED YET.' : lit ? 'COOKING. ABOUT ' + mins(batchLeft(c, now)) + ' MIN.' : 'WAITING. THE FIRE IS OUT.'));
-      return;
-    }
-    if (pickd === 'ADD FIREWOOD') {
-      if (lit) { if (c.until - now > (FIRE.hours - FIRE.stick / 2) * HOUR) return say('The fire is piled high. It will take no more.'); c.until = Math.min(now + FIRE.hours * HOUR, c.until + FIRE.stick * HOUR); }
-      else { if (c.wood >= FIRE.hours / FIRE.stick) return say('The pit is full of sticks. Light it.'); c.wood = (c.wood || 0) + 1; }
-      f.wood--; deed('fire'); G.audio.sfx('move'); G.toast(lit ? 'WOOD ON THE FIRE' : 'STICKS IN THE PIT: ' + c.wood); return done();
-    }
-    if (pickd === 'LIGHT IT') {
-      const mine = hasTool('flint');                            // THE FLINT IS KEPT (2026-12-07: with the rack gone, the flint a tribe is given is its flint for good; only the flint ROCK is spent)
-      /* ONLY FLINT LIGHTS A FIRE (Tom, 2026-12-07: "rubbing sticks goes away because only the flint is going to be the mechanic, whether it
-         be the hidden flint or the flint that you have"). The tribe's flint lights it any time; a loose flint or the camp's flint
-         rock lights it once and is spent. Rubbing two sticks (30 presses) is gone. */
-      /* THE MAP ONLY EVER SPAWNS ONE (Tom, 2026-12-07: "a host could give a flint rock ... it would be a one-time use" "but the map
-         can only have one spawn in"). A rock the host gave is its own thing (flintrock_g): it is spent first, and no other turns up for it. */
-      /* A FLINT ROCK IN YOUR HANDS LIGHTS IT TOO (Tom, 2026-12-07, a bug: he held the camp's flint rock and could not use it). */
-      const held = f.hand === 'flintrock_g' ? 'g' : f.hand === 'flintrock' ? 'r' : null;
-      const given = !mine && !(f.flint > 0) && (f.flintrock_g > 0 || held === 'g'), rock = !mine && !(f.flint > 0) && (given || f.flintrock > 0 || held === 'r');
-      if (!mine && !(f.flint > 0) && !rock) return say('No flint.');
-      if (given) { if (held === 'g') f.hand = null; else f.flintrock_g--; } else if (rock) { if (held === 'r' && !(f.flintrock > 0)) f.hand = null; else f.flintrock--; }   // the flint rock is good for one fire (the one in the pack first)
-      c.until = now + c.wood * FIRE.stick * HOUR; c.wood = 0; G.audio.sfx('win'); G.toast(rock ? 'LIT. THE FLINT ROCK IS SPENT' : 'THE FIRE IS LIT'); G.unlock('fire');
-      if (rock && !given) flintAgain(c.x, c.y);                            // and another turns up somewhere in the camp
-      return done();
-    }
-    if (pickd === 'PUT THE POT ON') {
-      if (f.hand === 'pot') f.hand = null; else f.pot--; c.pot = { loose: true };
-      G.audio.sfx('move'); G.toast('THE POT IS ON THE FIRE'); return done();
-    }
-    if (pickd === 'TAKE THE POT') {
-      if (!gain('pot')) return done();                             // no free square, no free hand: nothing happens
-      c.pot = null; G.audio.sfx('select'); G.toast('YOU TAKE THE POT'); return done();
-    }
-    if (pickd === 'PUT FOOD IN') {
-      if (c.food.length >= places) return say(here === 1 ? 'Alone at the fire, the pot takes one thing at a time. With more of you here it takes more.' : 'The pot takes one thing for each of you at the fire. It is full for now.');
-      const j = await G.ask(raw.map(id => WORD[id] + ' X' + f[id]), { ui: 'journal', rows: Math.min(raw.length, 6) }); if (j < 0) return;
-      const id = raw[j];
-      if (id === 'rice') { if (!(f.canteen_f > 0)) return say('Rice needs a canteen of water in the pot. Yours is empty.'); f.canteen_f--; f.canteen = (f.canteen || 0) + 1; }   // one canteen of water a portion (Tom, 2026-12-04)
-      f[id]--; c.food.push({ id, by: meName() });
-      G.audio.sfx('move'); G.toast(WORD[id] + ' IN THE POT'); return done();
-    }
-    if (pickd === 'START COOKING') {
-      if (!lit) return say('Light the fire first. Nothing cooks on a cold fire.');
-      const need = Math.max.apply(null, c.food.map(q => FOOD[q.id].cook)) * 60000;      // one clock, set by the slowest thing in the pot
-      c.batch = { need, done: 0, last: now }; G.audio.sfx('select'); G.toast('COOKING. ABOUT ' + mins(batchLeft(c, now)) + ' MIN'); return done();
-    }
-    if (pickd === 'STOP COOKING') { c.batch = null; G.audio.sfx('move'); G.toast('POT OFF THE FLAME'); await say('The clock starts over. Put more in if you like, then start it again.'); return done(); }
-    if (pickd === 'EMPTY THE POT') {
-      if (f.packAt) return say('Your backpack is not with you. It stays in the pot.');
-      let n = 0; while (c.food.length && gain(c.food[0].id)) { c.food.shift(); n++; } if (!n) return done();   // what does not fit stays in the pot
-      G.audio.sfx('select'); G.toast('YOU TAKE IT BACK OUT, RAW'); return done();
-    }
-    if (pickd === 'TAKE FOOD OUT') {
-      if (f.packAt) return say('Your backpack is not with you. The food stays in the pot.');
-      const one = c.food[0]; let n = 0; while (c.food.length && gain(c.food[0].id + '_c')) { c.food.shift(); n++; } if (!n) return done();   // what does not fit stays in the pot, cooked
-      if (!c.food.length) c.batch = null;
-      G.audio.sfx('select'); G.toast(n === 1 ? WORD[one.id + '_c'] + ' +1' : 'COOKED FOOD +' + n); return done();
-    }
-  }
-  /* a fire is alive: sparks over the flames, steam over a pot that is cooking. And when a fire sinks a level, dies, or the
-     food is done, the picture is put right. */
-  let fireShown = '';
-  G.overlays.push(function drawFires() {
-    if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map) return;
-    const now = Date.now(), pits = crew.things.filter(c => c.kind === 'firepit');
-    if (!pits.length) return;
-    if (!(G.tick % 30) && !G.busy && !G.dlg) { const sig = pits.map(thingTile).join(); if (sig !== fireShown) { fireShown = sig; G.syncIsland(); } }
-    pits.forEach(c => {
-      if (!(c.until > now)) return;
-      const r = ISLAND.rooms(c).find(q => q[0] === G.mapId); if (!r) return;
-      const at = G.at(r[1], r[2]), k = G.tick >> 2, pot = potOn(c), lvl = lvlAt(c, now);
-      if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return;
-      G.SURVIVOR_VIEW.fireLife(at.x, at.y, k, { pot, cooking: !!c.batch, lvl });   // (the picture: story_art.js)
-    });
-  });
-
+  const { GAMEDAY, K, BELLY, FOOD, STEP_NAME, stepOf, belly, eat, THIRST, THIRST_NAME, thirst, thirstLvl, drink, wellUse, NIGHT } = window.SURVIVOR_G_BODY(GAME);   // (game_body.js, loaded before this file; it runs here)
+  const { FIRE, potOn, lvlAt, stickNow, sticksLeft, woodTree, sticksTook, fireUse } = window.SURVIVOR_G_FIRE(GAME);   // (game_fire.js, loaded before this file; it runs here)
   /* ---------------- the sleeping mat: where you wake ---------------- */
   /* Every player has a mat. You lay it where you like in camp, and when you come back to the game you wake on it.
      (With more players, it is where your character appears when you join.) */
@@ -1369,7 +1053,7 @@
       const at = ISLAND.where(G.mapId, x, y), k = at.x + ',' + at.y, beach = String(G.map.t[y][x]).split('+')[0] === 'z';
       if (stoneLeft(k, beach, Date.now()) < 1) return say(beach ? 'Pebbles. The tide will bring another stone.' : 'Pebbles. The stones here are gone.');
       if (!gain('stone')) return G.toast(F().packAt ? 'NO BACKPACK ON YOU' : 'BACKPACK FULL');
-      const q = stoneNow(k, beach, Date.now()); stones()[k] = CAT.take(q[0], q[1], Date.now()); G.audio.sfx('select'); G.toast('STONE +1'); crewSave(); lastSent = ''; G.autosave();
+      const q = stoneNow(k, beach, Date.now()); stones()[k] = CAT.take(q[0], q[1], Date.now()); G.audio.sfx('select'); G.toast('STONE +1'); crewSave(); wire.lastSent = ''; G.autosave();
     },
     /* A BEACH HIBISCUS GIVES TWINE (2026-12-09, step 5). Vau: the bark of its young branches is the Pacific's cordage. With a blade a
        strip is cut and twisted, and falls beside it as a frond does. Two a tree; they grow back, slowest from bare. */
@@ -1538,13 +1222,13 @@
     if (f.torchSet && !mine) return say('Your torch is in the holder of another seat. Sit there.');
     if (!mine) {                                                   // step one: the torch into the holder
       if (hand() !== 'torch_l') return say(hand() === 'torch' ? 'Light your torch at the fire first. Then put it in the holder behind a seat.' : (f.torch || 0) > 0 ? 'Put down what you hold, and light your torch at the fire.' : 'You need a torch. Pick one up, or is yours back at camp?');
-      f.hand = null; f.torchSet = { x: seat.x, y: seat.y, lit: true }; G.audio.sfx('select'); G.toast('TORCH IN ITS HOLDER. {A} TO SIT'); lastSent = ''; G.autosave();
+      f.hand = null; f.torchSet = { x: seat.x, y: seat.y, lit: true }; G.audio.sfx('select'); G.toast('TORCH IN ITS HOLDER. {A} TO SIT'); wire.lastSent = ''; G.autosave();
       return;
     }
     f.seat = { x: seat.x, y: seat.y };                             // step two: sit down
     const P = G.player, dx = x - P.tx, dy = y - P.ty; G.audio.sfx('select');
     await G.walk(P, dx > 0 ? 'r' : dx < 0 ? 'l' : dy > 0 ? 'd' : 'u'); G.islandStep();
-    P.dir = seat.face; lastSent = ''; G.autosave();
+    P.dir = seat.face; wire.lastSent = ''; G.autosave();
     if (G.castSit) G.castSit();                                    // held in place until the host lets you go
   }
   /* THE SNUFF (Tom, 2026-12-03: "The host triggers the snuffing: the voted-out player gets up, brings their torch over and it is
@@ -1557,7 +1241,7 @@
     else if (stage === 'leave') { if (/^torch/.test(f.hand || '')) f.hand = null; f.torch = 0; f.torch_l = 0; }   // it stays at Tribal: you walk out without it (the show; Tom, 2026-12-04)
     else if (stage === 'back') { if (!f.hand) f.hand = 'torch_l'; }                                                // Back a step: it is yours and alight again
     else { f.hand = null; f.torchSet = null; f.seat = null; }
-    lastSent = ''; G.autosave();
+    wire.lastSent = ''; G.autosave();
   };
   /* BACK AFTER A RELOAD (sweep, 2026-12-04): still seated at Tribal means still held, and the gates still shut. Without this a
      player who refreshed their phone could get up and walk out. */
@@ -1566,7 +1250,7 @@
     const f = F(); if (!f.seat && !f.torchSet) return;
     const t = f.torchSet; f.seat = null; f.torchSet = null;
     if (t) { if (f.hand) stow(true); if (!f.hand) f.hand = t.lit ? 'torch_l' : 'torch'; else f.torch = (f.torch || 0) + 1; }   // (hands that cannot be emptied: it waits, and comes to hand the moment they are free: handsOnly, below)
-    lastSent = ''; G.autosave();
+    wire.lastSent = ''; G.autosave();
   };
   function TRIBAL_USE(t) {
     if (!ts() || typeof t !== 'string' || t[0] !== 'Q') return null;
@@ -1621,164 +1305,7 @@
     return fn ? () => fn(x, y) : undefined;
   } });
 
-  /* ---------------- SPEARFISHING (Tom, 2026-12-02, by voice) ----------------
-     "A mini game ... where you stand on the shore and then you enter like first person mode where you're kind of looking out
-     at the water." With the tribe's spear in his hands he faces the sea and presses: the screen becomes the water. A fish
-     comes by as a shadow, one at a time and not often ("it shouldn't just be teeming with tons of fish"): about every 90
-     seconds, and that clock keeps running whether he is watching or not. He throws where the fish WILL be: the spear takes a
-     beat to land. Up to three throws; a hit ends the trip and he goes back with the fish; a miss scares that fish off. The
-     spear only ever brings in a small fish (the rod, not built, is the way to the bigger ones). Throw by tapping the water,
-     or by moving the mark with the pad and pressing {A}. Numbers to be turned: FISH. */
-  const FISH = CAT.TUNE.fishing;                                 // (catalog.js, TUNE.fishing)   // seconds between fish; throws a trip; ticks the spear takes; how fast a fish swims (dots a tick); how near counts
-  G.SURVIVOR_FISH = FISH;
-  const seaTile = t => typeof t === 'string' && ['w', 'v', 'vs', 'vw', 've', 'L', 'W', 'K', 'R'].indexOf(t.split('~')[0]) >= 0;
-  const WATER = { x0: 4, x1: 156, y0: 30, y1: 118 };             // the part of the screen that is water you can throw into
-  let fishing = null;
-  G.survivorFishing = () => fishing;                             // for tests
-  const nextFish = () => Date.now() + (FISH.gap[0] + Math.random() * (FISH.gap[1] - FISH.gap[0])) * 1000 * waitMult();   // (longer in open water, shorter on a shoal: SHOALS, below)
-  function throwAt(x, y) { const q = fishing; if (!q || q.spear || q.over || q.left <= 0) return; q.mx = Math.max(WATER.x0, Math.min(WATER.x1, x)); q.my = Math.max(WATER.y0, Math.min(WATER.y1, y)); q.spear = { x: q.mx, y: q.my, t: 0 }; q.left--; G.audio.sfx('move'); }
-  addEventListener('pointerdown', e => {                          // a tap on the water throws there
-    if (!fishing || fishing.pole || e.target !== G.cv) return; e.stopPropagation(); e.preventDefault();
-    const r = G.cv.getBoundingClientRect(), x = (e.clientX - r.left) * G.W / r.width, y = (e.clientY - r.top) * G.H / r.height;
-    if (y >= WATER.y0 - 6 && y <= WATER.y1 + 6) throwAt(x, y);
-  }, true);
-  async function fish() {
-    const f = F();
-    if (f.packAt) return say('Your backpack is not with you. You would have nowhere to put a fish.');
-    castAt = seaAhead(); { const on = hereShoal() ? 1 : 0; if (f.fishOn !== on) { f.fishOn = on; f.fishNext = 0; } }   // other water than last time: its own wait
-    if (!f.fishNext) f.fishNext = nextFish();                    // the first time: the wait starts now
-    else if (f.fishNext < Date.now()) f.fishNext = Date.now() + 2500 + Math.random() * 2500;   // one has had time to come while he was away: it shows soon
-    const q = fishing = { mx: 80, my: 78, left: FISH.throws, spear: null, fish: null, splash: null, over: null, got: false, t: 0 };
-    G.input.clear(); G.audio.sfx('select');
-    while (true) {
-      await G.frame(); q.t++;
-      const b = G.input.pop();
-      if (q.over) { if (--q.over.t <= 0) break; continue; }
-      if (b === 'b' || b === 'start') break;
-      if (b === 'a') throwAt(q.mx, q.my);
-      if (!q.spear) { const sp = G.input.held('b') ? 3 : 2; if (G.input.held('left')) q.mx -= sp; if (G.input.held('right')) q.mx += sp; if (G.input.held('up')) q.my -= sp; if (G.input.held('down')) q.my += sp; q.mx = Math.max(WATER.x0, Math.min(WATER.x1, q.mx)); q.my = Math.max(WATER.y0, Math.min(WATER.y1, q.my)); }
-      if (!q.fish && Date.now() >= f.fishNext) {                 // a fish comes in from one side
-        const left = Math.random() < 0.5, v = FISH.pace[0] + Math.random() * (FISH.pace[1] - FISH.pace[0]);
-        q.fish = { x: left ? -12 : 172, y: WATER.y0 + 12 + Math.random() * (WATER.y1 - WATER.y0 - 24), vx: left ? v : -v, ph: Math.random() * 6, fled: false };
-      }
-      if (q.fish) { const s = q.fish; s.x += s.vx * (s.fled ? 4 : 1); s.y += Math.sin(q.t / 14 + s.ph) * 0.25; if (s.x < -16 || s.x > 176) { q.fish = null; f.fishNext = nextFish(); } }   // gone by: the next is a wait away
-      if (q.splash && --q.splash.t <= 0) q.splash = null;
-      if (q.spear && ++q.spear.t >= FISH.beat) {                 // the spear lands
-        const s = q.fish, hit = s && !s.fled && Math.abs(s.x - q.spear.x) <= FISH.reach[0] && Math.abs(s.y - q.spear.y) <= FISH.reach[1];
-        q.splash = { x: q.spear.x, y: q.spear.y, t: 14 }; q.spear = null;
-        if (hit && gain('fish')) { q.got = true; q.fish = null; { const sh = hereShoal(); if (sh) shoalTake(sh, 1); } f.fishNext = nextFish(); G.audio.sfx('win'); G.unlock('fish'); q.over = { t: 70, text: 'A FISH!' }; }
-        else { G.audio.sfx('bump'); if (s) s.fled = true; if (q.left <= 0) q.over = { t: 70, text: 'NO THROWS LEFT' }; }
-      }
-    }
-    const got = q.got; fishing = null; G.input.clear(); lastSent = ''; G.autosave();
-    if (got) G.toast('FISH +1');
-  }
-  /* ---------------- SHOALS (Tom, 2026-12-09) ----------------
-     "Ok that is a good system. It gives us good levers to tune for the economy sweep". Two layers, as other games do it. Anywhere on the
-     shore the sea never runs out, but a fish is a long wait (SHOAL.open times the method's own wait). By each camp a few shoals lie in
-     the shallows, seen as ripples: there the wait is short (SHOAL.fast times). A shoal holds so many fish; every fish caught on it is
-     one fewer; fished dry it is gone, and after a while one is back somewhere else along that shore. Every method uses the same sea:
-     the spear, the pole, and the net, which works only on a shoal. Where a shoal lies is worked out from the camp, its place in the
-     row and how many times it has come back, so every device sees the same ripples. Numbers are Claude's (catalog.js, TUNE.shoal). */
-  const SHOAL = CAT.TUNE.shoal; G.SURVIVOR_SHOAL = SHOAL;
-  const shoals = () => crew.shoals || (crew.shoals = {});
-  const waterOf = (wx, wy) => { let best = 'sea', bd = 1e9; ((G.ISLAND_SET && G.ISLAND_SET.boat) || []).filter(q => /CAMP/.test(q.name)).forEach(q => { const c = G.islandBeach(q.name); if (!c) return; const d = Math.abs(c.x - wx) + Math.abs(c.y - wy); if (d < bd) { bd = d; best = q.name; } }); return best; };   // whose water: the nearest camp's
-  const shallowMemo = {};
-  const shallows = camp => {                                     // the sea tiles a cast from the shore can reach, round one camp's beach
-    if (shallowMemo[camp]) return shallowMemo[camp]; const c = G.islandBeach && G.islandBeach(camp), out = []; if (!c || !G.islandGround) return out;
-    const sea = (x, y) => seaTile(G.islandGround(x, y)), land = (x, y) => { const t = G.islandGround(x, y); return typeof t === 'string' && 'sgp'.includes(t); };
-    for (let y = c.y - SHOAL.band; y <= c.y + SHOAL.band; y++) for (let x = c.x - SHOAL.band; x <= c.x + SHOAL.band; x++) if (sea(x, y) && (land(x + 1, y) || land(x - 1, y) || land(x, y + 1) || land(x, y - 1))) out.push([x, y]);
-    return (shallowMemo[camp] = out); };
-  const shoalSpot = (camp, i, gen) => { const l = shallows(camp); if (!l.length) return null; let seed = 0; for (let k = 0; k < camp.length; k++) seed = (seed * 31 + camp.charCodeAt(k)) % 65521; seed = (seed + Math.floor((crew.flintSalt || 0) / 1000)) % 65521; const q = l[Math.floor(mix(seed, gen * 977 + i, 547) * l.length)]; return { x: q[0], y: q[1] }; };
-  /* THEY MOVE ON (2026-12-09, from the third test season: one tribe's shoals came to lie where nobody could stand beside them, were never
-     fished, so never moved, and that tribe never fished a shoal again). Every SHOAL.stay days all the shoals move on, full again,
-     fished or not. So a bad place is never for long. */
-  const shoalAge = now => Math.floor(Math.max(0, now - (crew.flintSalt || 0)) / (SHOAL.stay * DAY_MS));
-  const shoalNow = (camp, i, now) => { const e = shoalAge(now); let q = shoals()[camp + ':' + i] || [0, 0, 0, e]; if ((q[3] || 0) !== e) q = [q[0], 0, 0, e]; if (q[1] >= SHOAL.fish && now - q[2] >= SHOAL.back * DAY_MS) return [q[0] + 1, 0, 0, e]; return q; };   // [times it has come back, fish taken, when it was emptied, which stay it belongs to]
-  const shoalList = (camp, now) => { const out = []; for (let i = 0; i < SHOAL.n; i++) { const q = shoalNow(camp, i, now), at = shoalSpot(camp, i, q[0] + (q[3] || 0) * 1000); if (at) out.push({ camp, i, x: at.x, y: at.y, left: Math.max(0, SHOAL.fish - q[1]) }); } return out; };
-  const shoalAt = (wx, wy) => { const now = Date.now(); return shoalList(waterOf(wx, wy), now).filter(s => s.left > 0 && Math.max(Math.abs(s.x - wx), Math.abs(s.y - wy)) <= SHOAL.reach).sort((a, b) => (Math.abs(a.x - wx) + Math.abs(a.y - wy)) - (Math.abs(b.x - wx) + Math.abs(b.y - wy)))[0] || null; };
-  const shoalTake = (s, n) => { const now = Date.now(), q = shoalNow(s.camp, s.i, now).slice(), m = Math.min(n, SHOAL.fish - q[1]); if (m <= 0) return 0; q[1] += m; if (q[1] >= SHOAL.fish) q[2] = now; shoals()[s.camp + ':' + s.i] = q; crewSave(); return m; };
-  G.survivorShoals = (camp, now) => shoalList(camp, now || Date.now());   // by camp (the host's page, tests)
-  G.survivorShoalSpot = (camp, i, gen) => shoalSpot(camp, i, gen);
-  G.survivorWater = (wx, wy) => waterOf(wx, wy);
-  G.survivorShoalAt = (wx, wy) => shoalAt(wx, wy);
-  let castAt = null;                                             // the sea tile he fishes at, in whole-set tiles (set as he starts)
-  const seaAhead = () => { const P = G.player, d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[P.dir] || [0, 1]; return ISLAND.where(G.mapId, P.tx + d[0], P.ty + d[1]); };
-  const hereShoal = () => castAt ? shoalAt(castAt.x, castAt.y) : null;
-  const waitMult = () => hereShoal() ? SHOAL.fast : SHOAL.open;
-  G.overlays.unshift(function drawShoals() {                     // where a shoal lies, its picture is asked for (story_art.js draws the ripples)
-    if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || !G.map.world || !G.at || packView || !G.islandPlace) return; const r = G.map.world, me = G.islandPlace(), now = Date.now(), k = (G.tick >> 3) % 4;
-    shoalList(waterOf(me.x, me.y), now).forEach(s => { if (s.left < 1) return; const at = G.at(s.x - r.x0, s.y - r.y0), x = Math.round(at.x), y = Math.round(at.y); if (x < -16 || x > 160 || y < -16 || y > 144) return;
-      if (G.survivorShoalArt) G.survivorShoalArt(x, y, k, s); });   // (the picture: story_art.js)
-  });
-
-  /* ---------------- THE NET HE MADE (Tom, 2026-12-09) ----------------
-     "I'm fine with a net you build too"; made gear fishes about half as well as won gear; "the price alone will be fine"; the catch is
-     "not locked to a person". 30 twine (BUILD). A net takes two: with it he faces the sea, someone standing by him, and works the cast
-     ({A} a few times). The fish land on the sand round him: whoever picks one up has it. One camp's water gives only so many casts a
-     day, whoever casts and however many nets there are: that, and the price, is what keeps it from being farmed. Numbers are Claude's
-     (catalog.js, TUNE.net). */
-  const NET = CAT.TUNE.net; G.SURVIVOR_NET = NET;
-  async function netCast(x, y) {
-    const P = G.player, w = ISLAND.where(G.mapId, x, y);
-    const mate = G.npcs.some(n => n.cast && !n.hidden && n.map === G.mapId && Math.max(Math.abs(n.tx - P.tx), Math.abs(n.ty - P.ty)) <= NET.near);
-    if (!mate) return say('A net takes two. Someone has to stand by you.');
-    if (!shoalAt(w.x, w.y)) return say('No fish here to net. Cast where the water ripples.');
-    await work(x, y, NET.work, 'CAST', async () => {
-      const sh = shoalAt(w.x, w.y); if (!sh) return;
-      const n = shoalTake(sh, NET.fish[0] + Math.floor(Math.random() * (NET.fish[1] - NET.fish[0] + 1))); G.unlock('net'); G.audio.sfx('win');
-      for (let i = 0; i < n; i++) await drop('fish', P.tx, P.ty);
-    });
-  }
-
-  /* ---------------- THE POLE HE MADE (Tom, 2026-12-09) ----------------
-     "Gear built from resources should be noticeably worse"; "The pole should be sometimes slower with the chance of being faster";
-     "A built pole would be the slowest of them all". Bamboo and twine (BUILD). Facing the sea with it he presses {A}: the same water.
-     He drops the float where he likes and waits. Most times the wait is long; now and then a fish bites soon: that is the gamble.
-     The clock runs whether he watches or not, as the spear's does. When the float goes under he presses {A} at once: a fish. Too
-     slow and it is gone, and the wait begins again. One fish a trip. Numbers are Claude's (catalog.js, TUNE.pole). */
-  const POLE = CAT.TUNE.pole; G.SURVIVOR_POLE = POLE;
-  const nextBite = () => { const r = Math.random() < POLE.luck ? POLE.quick : POLE.wait; return Date.now() + (r[0] + Math.random() * (r[1] - r[0])) * 1000 * waitMult(); };
-  async function poleFish() {
-    const f = F();
-    if (f.packAt) return say('Your backpack is not with you. You would have nowhere to put a fish.');
-    castAt = seaAhead(); { const on = hereShoal() ? 1 : 0; if (f.biteOn !== on) { f.biteOn = on; f.biteNext = 0; } }
-    if (!f.biteNext) f.biteNext = nextBite();
-    else if (f.biteNext < Date.now()) f.biteNext = Date.now() + 2500 + Math.random() * 2500;   // one has had time to come while he was away: it bites soon
-    const q = fishing = { pole: true, mx: 80, my: 78, float: null, bite: 0, splash: null, over: null, got: false, t: 0 };
-    G.input.clear(); G.audio.sfx('select');
-    while (true) {
-      await G.frame(); q.t++;
-      let b = G.input.pop(); if (q.tap) { q.tap = false; if (!b) b = 'a'; }
-      if (q.over) { if (--q.over.t <= 0) break; continue; }
-      if (b === 'b' || b === 'start') break;
-      if (q.splash && --q.splash.t <= 0) q.splash = null;
-      if (!q.float) {                                            // where to drop the float
-        const sp = G.input.held('b') ? 3 : 2; if (G.input.held('left')) q.mx -= sp; if (G.input.held('right')) q.mx += sp; if (G.input.held('up')) q.my -= sp; if (G.input.held('down')) q.my += sp;
-        q.mx = Math.max(WATER.x0, Math.min(WATER.x1, q.mx)); q.my = Math.max(WATER.y0, Math.min(WATER.y1, q.my));
-        if (b === 'a') { q.float = { x: q.mx, y: q.my }; q.splash = { x: q.mx, y: q.my, t: 14 }; G.audio.sfx('move'); }
-        continue;
-      }
-      if (q.bite > 0) {                                          // it is under: now
-        if (b === 'a') { if (gain('fish')) { q.got = true; { const sh = hereShoal(); if (sh) shoalTake(sh, 1); } G.audio.sfx('win'); G.unlock('pole'); q.over = { t: 70, text: 'A FISH!' }; } else q.over = { t: 70, text: 'NO ROOM' }; f.biteNext = nextBite(); q.bite = 0; continue; }
-        if (--q.bite <= 0) { f.biteNext = nextBite(); G.audio.sfx('bump'); q.splash = { x: q.float.x, y: q.float.y, t: 14 }; q.missed = 90; }
-      } else { if (q.missed > 0) q.missed--; if (b === 'a') { q.float = null; continue; }   // {A} with nothing on it: he pulls it in, to drop it again
-        if (Date.now() >= f.biteNext) { q.bite = POLE.bite; G.audio.sfx('select'); } }
-    }
-    const got = q.got; fishing = null; G.input.clear(); lastSent = ''; G.autosave();
-    if (got) G.toast('FISH +1');
-  }
-  addEventListener('pointerdown', e => {                          // a tap is {A} with the pole: it drops the float there, or strikes
-    const q = fishing; if (!q || !q.pole || e.target !== G.cv) return;
-    const r = G.cv.getBoundingClientRect(), x = (e.clientX - r.left) * G.W / r.width, y = (e.clientY - r.top) * G.H / r.height;
-    if (!q.float && y >= WATER.y0 - 6 && y <= WATER.y1 + 6) { q.mx = Math.max(WATER.x0, Math.min(WATER.x1, x)); q.my = Math.max(WATER.y0, Math.min(WATER.y1, y)); }
-    q.tap = true; e.stopPropagation(); e.preventDefault();
-  }, true);
-  /* WHAT THE FISHING LOOKS LIKE IS NOT HERE (Tom, 2026-12-09: "the art and animations and visuals are separated from the data and the way
-     that we control everything"). This file keeps the rules and the state of a trip (the mark, the fish, the throw, the float, the bite);
-     story_art.js draws it (G.survivorFishView), and can be swapped without touching a rule. */
-  G.overlays.push(function drawFishing() { const q = fishing; if (q && G.survivorFishView) G.survivorFishView(q, { FISH, WATER }); });
-
+  const { fishBox, FISH, seaTile, fish, netCast, poleFish } = window.SURVIVOR_G_FISH(GAME);   // (game_fishing.js, loaded before this file; it runs here)
   /* ---------------- people ---------------- */
   /* The host and the cast you meet are the real ones, put in the world by the host's page (cast.js). The two
      scripted people of the hand-drawn camp went with it. */
@@ -1829,8 +1356,8 @@
   const HANDS_ONLY = CAT.VIEWS.HANDS_ONLY();
   G.overlays.unshift(function torchTick() {
     if (G.tick % 20 || G.state.scene !== 'world' || !G.S || G.busy) return; const f = F();
-    if (!f.hand) { const id = HANDS_ONLY.find(k => f[k] > 0); if (id) { f[id]--; f.hand = id; lastSent = ''; G.autosave(); } }
-    if (f.hand === 'torch_l' && G.islandPlace && !f.seat && G.tribalTileAt) { const at = G.islandPlace(); if (at.out && !onSet(at.x, at.y)) { f.hand = 'torch'; G.audio.sfx('bump'); G.toast('YOUR TORCH IS OUT'); lastSent = ''; G.autosave(); } }
+    if (!f.hand) { const id = HANDS_ONLY.find(k => f[k] > 0); if (id) { f[id]--; f.hand = id; wire.lastSent = ''; G.autosave(); } }
+    if (f.hand === 'torch_l' && G.islandPlace && !f.seat && G.tribalTileAt) { const at = G.islandPlace(); if (at.out && !onSet(at.x, at.y)) { f.hand = 'torch'; G.audio.sfx('bump'); G.toast('YOUR TORCH IS OUT'); wire.lastSent = ''; G.autosave(); } }
   });
   const holdable = id => !!WORD[id] && NOT_HELD.indexOf(id) < 0;
   const HAND_HINT = {
@@ -1956,7 +1483,7 @@
       const here0 = ISLAND.where(G.mapId, q.x, q.y);
       if (f.hand === 'ttorch_l') { const g = ground().find(o => same(o, here0)); if (g) { liftAt(here0); g.item = 'ttorch_l'; layAt(g, 'ttorch_l'); crewSave(); } }
       else f.hand = 'ttorch_l';
-      G.audio.sfx('select'); G.flash && G.flash(2); G.toast('LIT'); lastSent = ''; G.autosave(); return true; }
+      G.audio.sfx('select'); G.flash && G.flash(2); G.toast('LIT'); wire.lastSent = ''; G.autosave(); return true; }
     const here = ISLAND.where(G.mapId, q.x, q.y);
     if (notYourTorch(here, l.item) || notYours(here, l.item)) return true;
     /* FULL HANDS (Tom, 2026-12-07): what you hold slips into the backpack when it can. When it cannot (no slot free, or a thing
@@ -1979,15 +1506,15 @@
     { const q0 = front(), l0 = lyingAt(G.mapId, q0.x, q0.y), it = l0 ? l0.item : ''; if (it === 'table' || it === 'site' || it === 'well' || it.indexOf('woodrack') === 0 || it.indexOf('torchstand') === 0 || boxKind(it)) return null; }   // furniture and containers open, whatever is in your hands: no swing, no bite
     /* the blade swings, and then the thing he faces is used. (Till 2026-12-06 the use never came: it was asked for from inside the
        swing's own script, and the engine starts no script while one runs. So a machete in the hands did not chop bamboo.) */
-    if (BLADE[id]) return async () => { swingAt = G.tick; swingWall = Date.now(); swingDir = G.player.dir; lastSent = ''; G.audio.sfx('move'); const q = front(), o = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y) && G.objectAt ? G.objectAt(q.x, q.y) : null; if (o) await o(); };
+    if (BLADE[id]) return async () => { swingAt = G.tick; swingWall = Date.now(); swingDir = G.player.dir; wire.lastSent = ''; G.audio.sfx('move'); const q = front(), o = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y) && G.objectAt ? G.objectAt(q.x, q.y) : null; if (o) await o(); };
     if (id === 'map') return () => openMap();                     // the map in the hands: A opens it
-    if (id === 'canteen_f') return async () => { f.hand = 'canteen'; thirst().v = 1; G.audio.sfx('select'); lastSent = ''; G.toast('THIRST: HIGH. ' + THIRST.pts[3] + ' AN HOUR'); G.autosave(); };   // the canteen in the hands: A drinks
+    if (id === 'canteen_f') return async () => { f.hand = 'canteen'; thirst().v = 1; G.audio.sfx('select'); wire.lastSent = ''; G.toast('THIRST: HIGH. ' + THIRST.pts[3] + ' AN HOUR'); G.autosave(); };   // the canteen in the hands: A drinks
     const q = front(), lvl = eatLevel(id);
     if (id === 'coconut' && rockAhead(q)) return () => work(q.x, q.y, 6, 'CRACK', async () => { f.hand = 'coconut_o'; G.audio.sfx('win'); G.toast(HAND_HINT.coconut_o); G.autosave(); });
     if (/^torch/.test(id) && fireAhead(q)) return async () => { G.audio.sfx('bump'); G.toast('IT LIGHTS AT TRIBAL'); };   // the tribal torch is lit only at Tribal's fire (Tom, 2026-12-07)
     if (TRAIL[id] && fireAhead(q)) {                            // a trail torch at the camp fire: a burning fire lights it. No flint lights a torch (Tom, 2026-12-07)
       const w = ISLAND.where(G.mapId, q.x, q.y), pit = (crew.things || []).find(c => c.kind === 'firepit' && same(c, w)), lit = !!pit && lvlAt(pit, Date.now()) > 0;
-      if (id === 'ttorch' && lit) return async () => { f.hand = 'ttorch_l'; G.audio.sfx('select'); G.flash && G.flash(2); G.toast('LIT'); lastSent = ''; G.autosave(); };
+      if (id === 'ttorch' && lit) return async () => { f.hand = 'ttorch_l'; G.audio.sfx('select'); G.flash && G.flash(2); G.toast('LIT'); wire.lastSent = ''; G.autosave(); };
       if (id === 'ttorch') return async () => { G.audio.sfx('bump'); G.toast('THE FIRE IS COLD'); };
       return async () => { await fireUse(q.x, q.y); }; }
     if (fireAhead(q)) return async () => { stow(true); await fireUse(q.x, q.y); };          // the fire's own choices: feed it, cook
@@ -1996,13 +1523,13 @@
       if (lvl === -1) { if (!cut()) return say('Shut tight. Crack it on a rock first.'); f.hand = 'coconut_o'; G.toast('OPEN.'); return; }
       if (!lvl) return say('That has to be cooked first. Take it to the fire.');
       const B = belly(); if (stepOf(B.v) >= lvl) return say('You are too full for that. It would not fill you any more.');
-      f.hand = null; B.v = lvl / 2; G.audio.sfx('select'); lastSent = ''; G.toast('BELLY: ' + STEP_NAME[lvl] + '. ' + lvl + ' AN HOUR'); G.autosave();
+      f.hand = null; B.v = lvl / 2; G.audio.sfx('select'); wire.lastSent = ''; G.toast('BELLY: ' + STEP_NAME[lvl] + '. ' + lvl + ' AN HOUR'); G.autosave();
     };
     return null;
   }
   /* the line along the bottom: what each button does right now. Shown while something is in your hands, or when something lies in front to grab */
   function handLine() {
-    if (!G.player || G.busy || G.dlg || packView || tableView || placing || fishing || G.state.scene !== 'world') return '';
+    if (!G.player || G.busy || G.dlg || packView || tableView || placing || fishBox.fishing || G.state.scene !== 'world') return '';
     const id = hand(), q = front();
     if (!id) { const l = lyingAt(G.mapId, q.x, q.y); if (l && WORD[l.item]) return '{A} TAKE'; return ''; }
     const lvl = eatLevel(id), solid = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y);
