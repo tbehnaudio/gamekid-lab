@@ -4584,3 +4584,9 @@ Claude had picked "the fish trap comes in after the merge". Tom chose otherwise.
 - **And choosing it early is the players' call to get right or wrong:** "if a tribe sees fish trap on the list ... and they want to invest their resources in it and they don't really realize that skipping other things along the way is costing them points, then I think that is kind of what we're looking for when it comes to playing optimally versus playing suboptimally."
 - **So, as a rule: things are gated by what they cost, not by the day.** This sets aside the idea in Claude's season model (`SEASON_PLAN.md`, the tiers that "open" on game days 1, 5, 10 and 16): those days are when a well-run tribe can afford a tier, not locks. `NEXT_BUILD.md`'s "after the merge" for the trap is the order to build it in, not when players may have it.
 
+### 2026-12-10 01:39, by voice: the net is a late thing a well-run tribe can still reach before the merge. A LEANING, a target for tuning
+
+- Asked whether every well-run tribe should be able to afford a net before the merge. Tom: "yes, but I do kind of like it being some soft gated, as you say, to being more of a late game item."
+- **Target for tuning (C):** a well-run tribe of six can afford its net around day 10 to 12, close to the merge, not day 5. A bigger tribe later, or by choosing it over other things.
+- **This moves an earlier aim.** On 9 December the net arriving on day 5 was "as meant" (its 30 twine held it back about four days). With mending and the wait at the water in, the simulator has it on day 13 at six players and never at eight and twelve. So the tuning is to bring it in a little, not a lot, through the net's price or the camp's twine (per camp, not per player), once the roof and the trap are asking for twine too.
+
