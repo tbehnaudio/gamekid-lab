@@ -4844,3 +4844,12 @@ Tom: "the storm takes the roof and leaves the platform"; "start with half price 
 
 - Claude's pick, Tom: "Yes." **10 fronds tops the roof up one look** (a dial): a little sparse back to full, 10; totally sparse back to full, 20. Nothing else.
 - Against that, a roof let fall costs half its price to put back: 10 bamboo, 30 fronds, 15 twine. The gap is what makes keeping up with it worth doing.
+
+### 2026-12-10 07:05 to 07:09, by voice: how fast the roof wears, and its mending price. DECISIONS, NOT BUILT. REPLACES 10 FRONDS A STEP (07:05)
+
+- Tom on the first pace Claude offered (a step every 12 hours of rain, 6 of storm): "a little slow ... the storm may only be like a one day event. So you may want people to kind of have to check in and coordinate a little bit better." Then, on fronds running out: "you could still lower the number of fronds. You can make it like six instead of ten." Tunings meet in the middle again: a cheaper step, faster wear.
+- **Mending: 6 fronds a step** (a dial). Totally sparse back to full: 12. **Replaces 10 a step, logged at 07:05.**
+- **Wear (dials, game hours):** rain, one step every 6 hours; a storm, twice as fast, one every 3. Left alone, a full roof falls after 18 hours of rain, or 9 of storm.
+- So a day of storm wants three or four mends (about 48 fronds); a day of rain about 24. A fallen roof costs half price: 10 bamboo, 30 fronds, 15 twine.
+- **Claude's caution, answered:** rain had been "flavor, not punishing" (said of the fire, 01:25). At this pace a roof left alone in plain rain falls in 18 hours. Tom: "Let's start with a little punishing." (The same as "start strict, then ease up".)
+- To check in the simulator when it is built: whether a tribe that keeps its roof up still has fronds for the rest (mats are leaves; fronds go to the platform, the roof, trail torches and mending). If not, fronds grow back faster or the wear slows.
