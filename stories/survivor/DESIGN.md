@@ -4952,3 +4952,72 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - **Computer players** who care for food empty it. They do not build one yet (they gather only bamboo for builds).
 - **The simulator first** (C; the perfect tribe; traps come after the pole and the net): with 8 twine a trap first comes on day 19 at six players, day 25 at eight, never at twelve, and it brings 15 to 22 fish a season at six. Allowing more traps changes nothing: twine runs out first (roof, net, poles, mends). At 4 twine six traps would bring 54 fish at six players; at 2 twine 75. **So the farming worry does not arise at today's price;** if anything the trap comes too late to matter. Left strict, as Tom said ("start strict, then ease up"); the twine pass after this (roof, net, trap together) is where to move it.
 - Not built: a storm or Break doing anything to traps (not decided); the drying rack (next).
+
+### 2026-12-10, about 10:21, by voice: the merge's hunger stays as it is for now. A DECISION
+
+- The issue (Claude): with the 8-hour belly a perfect tribe of twelve has about 4.4 empty bellies a day (2.9 before), because the shoals do not grow with the tribe (decided so on purpose). Claude's pick was to trim it back to about 3 with a little more food at the merged camp.
+- Tom: "Let's leave the hunger and the food as it is for the merge. And let's just see how the squeeze ends up being once we have it programmed and we can actually do tests."
+- **So nothing changes now.** The merge's food is tuned when the merge is built and can be tested. The fish trap (built today) is not yet in that 4.4; it may bring it down by itself.
+
+### 2026-12-10, about 10:23 to 10:35, by voice: torches. A DECISION (Tom: "Let's log that as what we decide"); TO BUILD WHEN NIGHT MATTERS
+
+- **How many:** no cap, no count per player. Tom: "Why not soft gate it with resources?" (his rule: gated by price, not by a count). Anyone can make as many as they can pay for and plant them anywhere.
+- **One in the hand at a time** (Tom: "I was thinking they could only carry one in their hand").
+- **Made of bamboo, one piece a torch.** Tom on wood: "I feel like wood is the wrong material to pay for a torch." Claude agreed: wood is the fire's, so torches in wood would fight the fire's points; bamboo makes a torch something you make. Tom: "we have an economy of bamboo under tighter control than wood."
+- **It burns out each night and is relit by carrying flame from another torch or the fire** (Tom: "What if they just burn out? and you have to relight them with another torch?").
+- **Fed a coconut husk each night** (Tom asked for an island material instead of fronds; Claude: the husk, the dry fibre left when a coconut is eaten, the islands' old torch fuel). A by-product of eating, not a new thing to farm, so a hungry tribe ends up with a dark camp. Replaces Claude's earlier ideas of five burns' wear, or a frond a night.
+- **Claude's read on scores and data (C):** almost nothing to the score until night does something (a torch earns nothing by itself); a small bamboo drain (a trail of six is 6 bamboo against 20 for a platform); twine untouched; one new item to track (the husk). **To be built together with whatever makes night matter**; built before, it is cost with no payoff.
+- **Conflicts with what is built (Claude's catch):** today's trail torch costs 1 bamboo and 1 frond (`BUILDS.ttorch`), never burns out, and computer players make 2 or 3 each by their Build dial. All three change when this is built.
+
+### 2026-12-10 11:10, by voice: food at the very end of the season tightens with the head count. A LEANING ("for now"), NOT BUILT; A CONFLICT TO SETTLE
+
+- Claude: by the final days only a handful are left, so the camp's food is suddenly plentiful and hunger stops mattering just when it should be hardest; pick: the land's food follows the head count, so a final four eats like four. Tom: "It's possible that that should be the case. We can do it for now."
+- **Conflict (Claude's catch):** on 9 December the land's food per player was "sized at Begin from the tribe's size ... not shrunk when someone leaves". This leaning undoes that for the end of the season. Asked of Tom: shrink with every boot, only after the merge, or only for the last days.
+- Not built; the merge and the end of the season are built later.
+- Tom, 11:10: "But it's all tunable." So when it is built, when the food shrinks is a dial (with every boot, after the merge, the last days), not a rule; Claude's pick to start: after the merge.
+- Tom, 11:11: "There's still no merge added." True: the merge is not built, so the merge's hunger and the end-of-season shrink both wait on it. Claude asked whether to move the merge up, to right after the drying rack (its pick).
+
+### 2026-12-10 11:11, by voice: the fish trap goes in the water, with a bobber. A CORRECTION, NOT BUILT YET
+
+- Tom: "The fish trap should be in the water. Close to shore. Not on the beach." "And there should be a bobber."
+- **Replaces** Claude's call of earlier today (built in PR #488): the trap set on dry sand with water within two tiles. Now: set on a water tile next to the shore (shallow water), a bobber floating over it to show where it is.
+- To build next, right after the drying rack. What it needs: a placed thing standing on a water tile (today everything placed stands on land); A at the water's edge facing the trap empties it before any fishing starts there; the marker is green only on water beside the shore.
+- Tom, 11:14, on moving the merge up to right after the drying rack (and the trap's move into the water): "Yes, I like that." **The order now:** the drying rack and the trap in the water (under way), then the merge, then the twine pass, the raft, the big fire, the scoreboard.
+
+### 2026-12-10, BUILT: the drying rack, and the fish trap moved into the water
+
+- **The drying rack** (decided 01:56 and 01:58): DRYING RACK on the BUILD list, 6 bamboo and 2 twine (C), 1 point (C), holds 4. A hangs the raw fish you carry (up to the room left) and takes down what has dried; with both to do, it asks which. A fish dries in one game day (`TUNE.dry.days`). Dried fish: a new thing in the backpack, worth 1.5 (raw 1, cooked 2). Checked against today's numbers: no conflict (a cooked fish is still 2).
+- **The simulator:** the perfect tribe cooks every fish, so a rack gives it nothing, and building one first only spends twine (it pushed the net from day 13 to 15 when tried). It is left out of the simulator's tribe. The rack is for the tribe with more fish than time; the core and casual levels share the cooking today, so they do not dry either. To look at when players' own habits are modelled.
+- **The trap in the water** (Tom, 11:11): set on a shallows tile close to shore, a bobber over it; its marked-out site and its heap stand in the water too. The marker is red on the beach. A from the shore facing it empties it. The picture: the basket's rim under the water, a line up to a red and white bobber, a ring round the bobber for each fish in it.
+- Not done: computer players using the rack, or building the trap.
+
+### 2026-12-10, about 11:15 to 11:19, by voice: the flint rock and Clear board, and where it hides. A FIX (BUILT) AND A DIRECTION (NOT BUILT)
+- Tom: "the flint rock should clear when the board clears. And it should be hidden in a new random spot at the beginning of the season." And: "It doesn't clear when the board clears ... when you press clear it just resets to the same spot every time."
+- **FIXED: Clear board removes the flint rocks and lays none.** Begin hides one in each camp at a new random spot. (Before, Clear board laid a fresh rock straight away, so it looked like it never cleared.) Test: `tests/reset_test.py`.
+- Tom on losing the flint: "that's the downside when a team doesn't have their flint ... hunt for your flint rock." He thought about making the made ones more fragile, then: "Never mind then."
+- **A DIRECTION, NOT BUILT: hide it far.** Tom: "I think the hiding spot should be far too ... all the way out to the outer boundaries of the map or of the camp within like five blocks of the outer boundary ... even on a big camp, it just means it's even more punishing, which is fine cause that's survivor. It's not always symmetrical."
+  - **CONFLICT, ASKED:** 2026-12-07 kept it within reach, 50 to 60 from the beach ("60 is our max"), the same luck for every tribe. This would replace that.
+  - Measured (tiles from the beach to camp-edge spots at least 50 out; nearest / middle / farthest): Tavua NE 50/97/196, Tavua SE 50/143/191, Tavua S 51/109/230, Monu SW 50/129/202, Monuriki 61/174/351.
+  - Proposed (C): within 5 tiles of the camp's edge, at least 50 from the beach, as a dial. Waiting on "build".
+- **2026-12-10 11:30, by voice: SETTLED, 90 to 110 from the beach. A DECISION, NOT BUILT (waits on "build").** Tom: "What if we increased it just to 100 from the beach?" Claude proposed a band so players can't walk a fixed circle. Tom: "Ninety to one hundred and ten is fine."
+  - This replaces the camp-edge idea and keeps the 2026-12-07 rule of the same luck for every tribe; only the band moves (TUNE.reach.flint, [50, 60] to [90, 110]). Every camp has land that far out (the smallest reaches about 190).
+  - To check when built: the computer players' flint hunt (bots.body.huntMins) may need longer for the farther walk.
+
+### 2026-12-10 11:31, by voice: the host's map shows everything. A DECISION, NOT BUILT (waits on "build")
+- Claude asked: the host sees the shoals as they move, every trap and how full it is, and the flint rock. Tom: "Yes, that suits me." And: "The host map basically just sees the entire map as it is, and the player map is the one that has the restricted view."
+- The rule: the host's map is the whole truth; only the players' view is limited.
+- Today: the flint rock shows (a small dark rock; a clearer icon waits for the art pass). The shoals and the traps do not show on the host's map yet. Plain markers (C) to start.
+
+### 2026-12-10 11:32 to 11:34, by voice: the flint hunt's bite, and the trap a little earlier. DECISIONS, NOT BUILT
+- Flint hunt: Tom: "A bigger flint hunt is good because with 3 people, it's actually probably pretty easy, especially if you have torches." This backs the 90 to 110 band above. (Torches only matter once night does; for now the hunt is the same day or night.)
+- Fish trap timing: the simulator has a perfect tribe of six getting its first trap on day 19, twelve never. Claude proposed the twine pass bring it in around the merge, a little cheaper in twine. Tom: "It suits me for the trap to come in a little earlier. That's fine."
+  - So the twine pass (roof, net, trap together) aims the trap at about the merge. Record which numbers land which days; no hard tuning (target days wait on the host).
+
+### 2026-12-10 11:40 to 11:48, by voice: active and passive points; the fire trial. A DIRECTION TO TEST, NOT A DECISION
+- Claude asked whether the fire stays shared or pays only who is there. Tom: "the only thing that you can get from being passive is rest points maybe, and then all other points come from being logged on." On the belly: "I don't know how that ... messes up the belly." Claude: a full belly pays while away, but you filled it by being on, so it is earned. Tom: "Yes, I want you to run it. I like that. I like the flavor of it too." And: "if you're logged on, then you're at camp and ... I consider that to be getting the points."
+- The rule being tested: logged on means at camp and earning. Away, only the body's states pay (a full belly, water drunk, rest). The fire pays only the players logged on that hour.
+- The simulator, one tribe of two hardcore, two core, two casual (share of hardcore):
+  - Fire shared (today): 100 / 89-90 / 83-84.
+  - Fire on only: 100 / 84-86 / 74-75. Hardcore lose about 95 points a season too, as nobody is on at night.
+  - The aim was about 100 / 85 / 60, so this steps closer.
+- Simulator fix (C): core and casual hours now shift by a day each day. Before, the same hours every day put one core player on at the good fishing times all season (96% of hardcore by luck).

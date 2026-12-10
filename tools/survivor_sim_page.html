@@ -2,8 +2,8 @@
 <meta name="claude:search" content="The fast simulator for SURVIVE, a Survivor-style camp game. It shows one season of 26 game days for a tribe, worked out as numbers: points, food found, effort and scarcity day by day, for a perfect tribe and for the computer players, checked against a slow test season. Line charts, bars and a table.">
 <style>
 /* plan: a quiet report page. Two series colours (blue: perfect tribe, orange: computer players), aqua for the slow season. */
-:root{--bg:#f9f9f9;--card:#fff;--fg:#191919;--mut:#666;--line:#e6e6e6;--s1:#257de0;--s2:#f47230;--s3:#00b894}
-@media (prefers-color-scheme:dark){:root{--bg:#0b0b0b;--card:#191919;--fg:#efefef;--mut:#9c9c9c;--line:#333;--s1:#338ced;--s2:#e76624;--s3:#00a888}}
+:root{--bg:#f9f9f9;--card:#fff;--fg:#191919;--mut:#666;--line:#e6e6e6;--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0b0b;--card:#191919;--fg:#efefef;--mut:#9c9c9c;--line:#333;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23}}
 *{box-sizing:border-box}body{margin:0 auto;max-width:760px;padding:18px 14px 48px;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 h1{font-size:22px;margin:0 0 2px}h2{font-size:16px;margin:0 0 2px}p{margin:4px 0;color:var(--mut);font-size:14px}
 section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0;overflow-x:auto}
@@ -16,6 +16,9 @@ section{background:var(--card);border:1px solid var(--line);border-radius:12px;p
 <div class="tiles" id="tiles"></div>
 
 <style>svg{width:100%;height:auto;display:block;touch-action:pan-y}.grid{stroke:var(--line);stroke-width:1}.ax{fill:var(--mut);font-size:10px}.lab{font-size:11px;fill:var(--fg)}.ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;margin:6px 0 2px}.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.15);display:none;white-space:nowrap}.wrap{position:relative}</style>
+<section><h2>Each player, where the points come from</h2><p>One tribe: two hardcore, two core, two casual, today's dials. Fire and camp are the tribe's, split evenly.</p><div class="leg" id="legp"></div><div class="wrap" id="cp"></div></section>
+<section><h2>Trial: the fire pays only who is on</h2><p>Same tribe. Shared: the fire pays everyone. On only: it pays a player for the hours they are on; only the belly, water and rest pay while away. Points each, share of hardcore.</p><div class="leg" id="legf"></div><div class="wrap" id="cf"></div></section>
+<section><h2>Each kind of point, player by player</h2><p>Same tribe. Bar length is points; the number after it is the share of the best player.</p><div class="wrap" id="ct"></div></section>
 <section><h2>Effort: minutes of work, a player, a game day</h2><p>Finding food, cooking, wood, water, building. Everything else is free time.</p><div class="leg" id="leg1"></div><div class="wrap" id="c1"></div></section>
 <section><h2>Scarcity: share of the food on offer that was taken</h2><p>Grubs, coconuts ready on the palms, and fish in the shoals, each day.</p><div class="leg" id="leg2"></div><div class="wrap" id="c2"></div></section>
 <section><h2>Points at the end, by where they came from</h2><div class="leg" id="leg3"></div><div class="wrap" id="c3"></div></section>
@@ -50,6 +53,25 @@ const leg = (id, names) => { $(id).innerHTML = names.map((n, i) => '<span><i cla
 /* tiles */
 $('#tiles').innerHTML = R.map((r, i) => '<div class="tile"><span><i class="dot" style="background:var(' + COL[i] + ')"></i>' + r.name + '</span><b>' + fmt(last(r).total) + '</b><span>points. ' + (sum(r, d => d.effort) / DATA.days).toFixed(0) + ' min of work a day each, ' + fmt(sum(r, d => d.found.grub + d.found.coconut + d.found.fish)) + ' food found</span></div>').join('') +
   (DATA.check ? '<div class="tile"><span><i class="dot" style="background:var(--s3)"></i>The slow test season</span><b>' + fmt(Math.min(...DATA.check.map(t => Object.values(t.pts).reduce((a, b) => a + b, 0)))) + ' to ' + fmt(Math.max(...DATA.check.map(t => Object.values(t.pts).reduce((a, b) => a + b, 0)))) + '</b><span>points, three tribes of computer players</span></div>' : '');
+/* each player: one stacked bar a player, a segment a kind of point (2 px gap between segments) */
+if (DATA.eachPlayer) { const E = DATA.eachPlayer, K = [['food', 'Food', '--s1'], ['water', 'Water', '--s2'], ['sleep', 'Sleep and sitting', '--s3'], ['doer', 'Doer', '--s4'], ['fire', 'Fire (shared)', '--s5'], ['camp', 'Camp (shared)', '--s6']], tot = q => K.reduce((a, [k]) => a + q[k], 0), best = Math.max(...E.map(tot));
+  $('#legp').innerHTML = K.map(([, n, c]) => '<span><i class="dot" style="background:var(' + c + ')"></i>' + n + '</span>').join('');
+  { const W = 340, L = 74, rowH = 24, Hh = E.length * rowH + 4, span = W - L - 44; let s = '<svg viewBox="0 0 ' + W + ' ' + Hh + '" role="img">';
+    E.forEach((q, i) => { const y = i * rowH + 4; let x = L; s += '<text class="lab" x="0" y="' + (y + 13) + '">' + q.name + '</text>';
+      K.forEach(([k, n, c]) => { const w = q[k] / best * span; if (w > 0.5) s += '<rect x="' + x.toFixed(1) + '" y="' + y + '" width="' + Math.max(0.5, w - 2).toFixed(1) + '" height="16" rx="2" fill="' + css(c) + '"><title>' + q.name + ', ' + n + ': ' + fmt(q[k]) + '</title></rect>'; x += w; });
+      s += '<text class="ax" x="' + (x + 2) + '" y="' + (y + 12) + '">' + fmt(tot(q)) + '</text>'; if (i % 2 && i < E.length - 1) s += '<line class="grid" x1="0" x2="' + W + '" y1="' + (y + rowH - 2) + '" y2="' + (y + rowH - 2) + '"/>'; });
+    $('#cp').innerHTML = s + '</svg>'; }
+  { const W = 340, L = 74, rowH = 13, gap = 22, Hh = K.length * (E.length * rowH + gap), span = W - L - 64; let s = '<svg viewBox="0 0 ' + W + ' ' + Hh + '" role="img">';
+    K.forEach(([k, n, c], ci) => { const y0 = ci * (E.length * rowH + gap), top = Math.max(...E.map(q => q[k])) || 1; s += '<text class="lab" x="0" y="' + (y0 + 12) + '" style="font-weight:600">' + n + '</text>';
+      E.forEach((q, i) => { const y = y0 + 16 + i * rowH, w = Math.max(1, q[k] / top * span); s += '<text class="ax" x="0" y="' + (y + 8) + '">' + q.name + '</text><rect x="' + L + '" y="' + y + '" width="' + w.toFixed(1) + '" height="' + (rowH - 3) + '" rx="2" fill="' + css(c) + '"><title>' + q.name + ', ' + n + ': ' + fmt(q[k]) + '</title></rect><text class="ax" x="' + (L + w + 4) + '" y="' + (y + 8) + '">' + fmt(q[k]) + ' (' + Math.round(100 * q[k] / top) + '%)</text>'; }); });
+    $('#ct').innerHTML = s + '</svg>'; } }
+/* the fire trial: two bars a player, shared and on only */
+if (DATA.fireTrial && DATA.eachPlayer) { const K = ['food', 'water', 'sleep', 'doer', 'fire', 'camp'], tot = q => K.reduce((a, k) => a + q[k], 0), S2 = [['Fire shared (today)', DATA.eachPlayer, '--s1'], ['Fire on only', DATA.fireTrial, '--s2']], top = Math.max(...S2.flatMap(([, E]) => E.map(tot)));
+  $('#legf').innerHTML = S2.map(([n, , c]) => '<span><i class="dot" style="background:var(' + c + ')"></i>' + n + '</span>').join('');
+  const W = 340, L = 74, rowH = 12, gap = 10, E0 = DATA.eachPlayer, Hh = E0.length * (2 * rowH + gap), span = W - L - 70; let s = '<svg viewBox="0 0 ' + W + ' ' + Hh + '" role="img">';
+  E0.forEach((q, i) => { const y0 = i * (2 * rowH + gap); s += '<text class="lab" x="0" y="' + (y0 + rowH + 3) + '">' + q.name + '</text>';
+    S2.forEach(([n, E, c], j) => { const v = tot(E[i]), b = tot(E[0]), w = v / top * span, y = y0 + j * rowH; s += '<rect x="' + L + '" y="' + y + '" width="' + w.toFixed(1) + '" height="' + (rowH - 2) + '" rx="2" fill="' + css(c) + '"><title>' + q.name + ', ' + n + ': ' + fmt(v) + ' (fire ' + fmt(E[i].fire) + ')</title></rect><text class="ax" x="' + (L + w + 4) + '" y="' + (y + 8) + '">' + fmt(v) + ' (' + Math.round(100 * v / b) + '%)</text>'; }); });
+  $('#cf').innerHTML = s + '</svg>'; }
 /* a line chart: one axis, a crosshair and a tooltip */
 function lines(id, f, unit, max) {
   const W = 340, Hh = 170, L = 30, Rr = 8, Tp = 8, Bt = 22, n = DATA.days, top = max || Math.max(1, ...R.flatMap(r => r.days.map(f))) * 1.1;

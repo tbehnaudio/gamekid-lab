@@ -181,9 +181,10 @@ window.SURVIVOR_G_FISH = function (HOST) {
      longer"): the first after TRAP.gaps[0] game days, the second TRAP.gaps[1] after that, counted from when it was last emptied. Where a shoal
      is beside it, both waits are as short as a shoal makes any wait, and its fish come out of the shoal's own six. Worn out after TRAP.lasts
      fish ("set the trap to wear out a little faster"), it becomes a heap to put right for half its price, like anything broken. Its fish pay
-     whoever empties it as doer points (the catch is theirs to carry home). */
+     whoever empties it as doer points (the catch is theirs to carry home). It stands in the shallows close to shore, a bobber over it (Tom,
+     11:11: "in the water. Close to shore. Not on the beach"; "there should be a bobber"). */
   const TRAP = CAT.TUNE.trap;
-  const trapSea = c => { for (let r = 1; r <= 2; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const q = { x: c.x + dx, y: c.y + dy }; if (seaTile(G.islandGround(q.x, q.y))) return q; } return null; };   // the water beside it: within two tiles (the sand at the water's very edge is a shoreline tile, where nothing can stand)
+  const trapSea = c => { if (seaTile(G.islandGround(c.x, c.y))) return c; for (let r = 1; r <= 2; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const q = { x: c.x + dx, y: c.y + dy }; if (seaTile(G.islandGround(q.x, q.y))) return q; } return null; };   // the water beside it: within two tiles (the sand at the water's very edge is a shoreline tile, where nothing can stand)
   const trapShoal = c => { const s = trapSea(c); return s ? shoalAt(s.x, s.y) : null; };
   function trapFish(c, now) { if (c.kind !== 'trap' || !c.t) return 0; const m = trapShoal(c) ? SHOAL.fast : 1, w0 = TRAP.gaps[0] * HOST.DAY_MS * m, w1 = TRAP.gaps[1] * HOST.DAY_MS * m, a = now - c.t;
     return a >= w0 + w1 ? 2 : a >= w0 ? 1 : 0; }
