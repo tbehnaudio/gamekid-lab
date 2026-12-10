@@ -51,7 +51,7 @@ function plants(n, give) { const each = give.each || give.once || 1, gaps = give
    happens if a season is like rainy or not rainy"). A season's rain is a list of hours, true where it falls. rainPlan makes one: about `share`
    of the hours wet, in spells of about `spell` hours (C), from a seed, so a run can be made again. Rain does what the game does: nobody
    without a roof earns sleep, and a fire pays and cooks no higher than T.rain.fire. No roof is in the simulator yet, so every sleeper is wet. */
-let WX = null, STORMS = null, TRAPS = 1, FIREON = false;   // FIREON: a trial switch, the fire pays only those on and at camp that hour (Tom, 2026-12-10, 11:47)
+let WX = null, STORMS = null, TRAPS = 1, FIREON = false, FIREAWAY = 0;   // FIREON: a trial switch, the fire pays only those on and at camp that hour (Tom, 2026-12-10, 11:47)
    // TRAPS: how many fish traps a tribe sets, at most (a trial dial; the game's cap is none)   // STORMS: { storm: game days (1 is the first) of a day-long storm, brk: game days the host presses Break, at first light }
 function rainPlan(share, spell, seed) { let s = seed * 9301 + 49297; const rnd = () => (s = (s * 233280 + 49297) % 2147483647) / 2147483647, hrs = new Array(DAYS * 24).fill(false);
   if (share <= 0) return hrs; const pStart = share / (spell * (1 - share)); let left = 0;
@@ -174,7 +174,7 @@ function season(playId, n) {
       /* DOER POINTS (Tom, 2026-12-10, 08:47): this hour's jobs pay those who were on, shared evenly among them (the simulator does not say who did which) */
       if (up.length) { const dp = (HD.fish * T.doer.fish + HD.wood * T.doer.wood + HD.build * T.doer.build) / up.length; up.forEach(p => { p.doer = (p.doer || 0) + dp; }); }
       people.forEach((p, i) => { bellyRun(p, 1); thirstRun(p, 1); if (night && p.mat && PL.nights === 'asleep') { const bed = (PL.mix ? (i + d) % n : i) < C.BUILDS.platform.wide ? (S.built.shelter ? 'roof' : S.built.platform ? 'platform' : 'mat') : 'mat', look = Math.floor(S.wear); if (!wet || bed === 'roof') p.slept += bed === 'roof' && look > 0 ? T.sleep.worn[look - 1] : T.sleep[bed]; } });   // a worn roof pays less, rain or shine   // the first three have the shelter's spots (its inside, with room for all, is not built yet)
-      { let h = 1; while (h > 0) { const l = lvlRaw(); if (!l) break; const edge = l === 3 ? T.fire.hours * 2 / 3 : l === 2 ? T.fire.hours / 3 : 0, dt = Math.min(h, S.fire - edge || h); const hp = T.fire.pts[Math.min(l, cap)] * dt; if (FIREON) { up.forEach(p => { p.fire = (p.fire || 0) + hp / n; }); S.firePts += hp * up.length / n; } else S.firePts += hp; S.fire -= dt; h -= dt; if (dt <= 0) break; } }
+      { let h = 1; while (h > 0) { const l = lvlRaw(); if (!l) break; const edge = l === 3 ? T.fire.hours * 2 / 3 : l === 2 ? T.fire.hours / 3 : 0, dt = Math.min(h, S.fire - edge || h); const hp = T.fire.pts[Math.min(l, cap)] * dt; if (FIREON) { people.forEach(p => { const k = up.includes(p) ? 1 : FIREAWAY; p.fire = (p.fire || 0) + k * hp / n; S.firePts += k * hp / n; }); } else S.firePts += hp; S.fire -= dt; h -= dt; if (dt <= 0) break; } }
       if (PL.sits && S.built.bench && hr < T.sleep.pairHours) people.slice(0, 2).forEach(p => { p.sat += T.sleep.pair; });
     }
     D.work = Object.values(D.mins).reduce((a, b) => a + b, 0);
@@ -254,9 +254,11 @@ const eachPlayer = eachAt();
 /* THE FIRE TRIAL (Tom, 2026-12-10, 11:47, "Yes, I want you to run it. I like that. I like the flavor of it too."): active and passive points.
    Only the body's states (a full belly, water drunk, rest) pay while you are away; the fire pays only the players on that hour. */
 const fireTrial = (() => { FIREON = true; try { return eachAt(); } finally { FIREON = false; } })();
+/* away at a quarter (Tom, 2026-12-10, 12:36: "a lower payout, like the sleeping went by quarter points") */
+const fireAway = [0, 0.25, 0.5].map(a => { FIREON = true; FIREAWAY = a; try { return { away: a, each: eachAt() }; } finally { FIREON = false; FIREAWAY = 0; } });
 /* CHECK: the slow test season of 2026-12-09 (run_2026-12-09b), three tribes of six computer players, 26 days */
 const CHECK = (() => { try { const d = require('../stories/survivor/tests/season/run_2026-12-09b/data.json'), last = d.days[d.days.length - 1].tribes; return last.map(t => ({ name: t.name, food: t.deeds.food, pts: t.pts, shoalFish: t.shoalFish })); } catch (e) { return null; } })();
-const out = { made: new Date().toISOString().slice(0, 16).replace('T', ' '), players: N, days: DAYS, runs, check: CHECK, sizes, sweep, aim: AIM, weather, shelterTrial, stormTrial, levels: LEVELS, levelAim: [100, 85, 60], stairTrial, mixedTrial, doerTrial, trapTrial, eachPlayer, fireTrial };
+const out = { made: new Date().toISOString().slice(0, 16).replace('T', ' '), players: N, days: DAYS, runs, check: CHECK, sizes, sweep, aim: AIM, weather, shelterTrial, stormTrial, levels: LEVELS, levelAim: [100, 85, 60], stairTrial, mixedTrial, doerTrial, trapTrial, eachPlayer, fireTrial, fireAway };
 out.notes = ['Two numbers in the computer players\' way are fitted to the slow season, not taken from the game: an extra ' + LATE + ' hours before they eat, and that they cook about 4 in 10 of what they find.',
   'Water points run about a fifth high: the real computer players drink later than this assumes.',
   'Sleep shows 0 in both: the slow season ran them with no hours set, so they never logged off.',

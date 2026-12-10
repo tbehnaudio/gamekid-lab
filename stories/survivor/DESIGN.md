@@ -5028,3 +5028,6 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - This changes 2026-12-08 "one fire pays a tribe": still one fire a tribe pays, but now per logged-on player, not to the tribe as a whole.
 - Simulator (share of hardcore): casual 83-84 to 74-75, core 89-90 to 84-86. Hardcore lose about 95 points a season (no one is on at night).
 - Open for the build: what counts as logged on (the game page open, or also idle?), and whether the computer players count as logged on all the time.
+- **12:36, by voice: away earns a lower share, not nothing. A PROPOSAL, ASKED.** Tom: "what if ... it was just a different, a lower payout, like the sleeping went by quarter points. So maybe it can still earn something, and then that would still incentivize keeping the fire lit." (Against Claude's worry that tribes would let the fire die overnight to save wood.)
+  - Simulator (share of hardcore, hardcore / core / casual): shared 100 / 90 / 83; away nothing 100 / 86 / 74; away a quarter 100 / 87 / 76; away a half 100 / 88 / 78.
+  - A quarter keeps nearly all the staircase and gives the overnight fire a reason. It still needs "logged on" defined.
