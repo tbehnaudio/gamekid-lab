@@ -86,7 +86,7 @@
     /* sleeping mats */
     if (H.layers.mats) H.matsList().forEach(m => tile(bigPic('mat'), m.map, m.x, m.y, null, true));
     /* what the crew has placed */
-    H.crew.things.forEach(c => { if (c.kind !== 'spot' && H.inMode(c.map)) tile(bigPic((c.kind === 'rack' || H.isCamp(c.kind) || H.isBox(c.kind) || H.isBuilt(c.kind)) && H.G.ISLAND.lays ? H.G.ISLAND.lays(c) : c.kind), c.map, c.x, c.y, null, true); });
+    H.crew.things.forEach(c => { if (c.kind !== 'spot' && H.inMode(c.map)) tile(bigPic((c.kind === 'rack' || H.isCamp(c.kind) || H.isBox(c.kind) || H.isBuilt(c.kind) || c.kind === 'siteend') && H.G.ISLAND.lays ? H.G.ISLAND.lays(c) : c.kind), c.map, c.x, c.y, null, true); });
     /* a backpack the player has set down */
     const you = H.person('YOU');
     if (you && you.seen && you.packAt && H.inMode(you.packAt.map) && (you.packAt.map === 'world' || H.maps[you.packAt.map])) { const q = H.wpx(you.packAt.map, you.packAt.x, you.packAt.y); H.ctx.drawImage(H.G.itemIcon('pack'), X(q[0] + 4), Y(q[1] + 5), Math.ceil(8 * s), Math.ceil(8 * s)); }

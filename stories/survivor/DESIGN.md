@@ -4716,3 +4716,45 @@ Tom: "let's start with the two-tier system"; the platform "made of bamboo and fr
   - **the beach hibiscus grows back twice as fast** (2 days and 1, it was 4 and 2). This is a change to a number already in the game.
   - With both: platform day 1, roof day 5, net day 11 to 15 by tribe size (aims: day 1 to 2, day 6 to 8, day 10 to 12). The roof is a day early and the net a little late for big tribes. Near enough to start; to be tuned.
 - **Not built, and said so:** the inside view with room for 14 (so for now the roof covers only its three tiles: three sleepers); the roof wearing in rain and mended with fronds; the tarp; the storm. The computer players do not build or use the shelter yet. Pictures are plain stand-ins.
+
+### 2026-12-10 05:47, by voice: a chair in the rain stops paying. A DECISION, BUILT
+
+- Asked which stands, "rain or shine" (3 December) or rain stopping rest (10 December), Tom: "Yes, a chair in the rain should stop paying. It's the cleaner option."
+- **So rain stops all rest that has no roof over it:** a mat on the ground, a mat on the platform, a chair, a bench (the pair's extra too). Only the dry hours count. **This replaces "a chair equals a bare mat, rain or shine" of 3 December.**
+- Built in `crew_score.js` (sleepTick); `tests/rain_test.py` checks it.
+
+### 2026-12-10 05:51, by voice: twine stays plentiful; tunings can meet in the middle. A DECISION (the principle); the numbers not changed yet
+
+- Asked whether to keep the faster vine or go back, Tom: "I think it's probably good to keep the twine more plentiful and ... it doesn't have to be one or the other, right? ... We can make the cost a little less and make the twine a little more. Like you can kind of meet in the middle on these tunings."
+- **The principle, for all tuning:** not one dial pushed all the way. A bit of each: supply a little up, prices a little down, until the days land.
+- **Tried in the simulator at once (C)**, the perfect tribe at 6, 8 and 12 players:
+  - today (vine back in 2 days and 1; roof 30 twine, net 30): roof day 5; net day 11, 13, 15.
+  - a middle vine (2.5 days and 1.25), roof 30, net 30: roof day 6, 6, 8, on the aim; net day 16, 18, 23, late.
+  - a middle vine, roof 28, net 28: roof day 3, 6, 6; net day 13, 16, 18.
+  - a net under 30 with any vine: bought with the twine a camp starts with, in the first days. Too early.
+- **Claude's reading:** the roof's day and the net's day pull against each other through the one vine. The fish trap will want twine too. So the numbers stay as built until the trap is in, then roof, net and trap are tuned together, meeting in the middle as Tom says.
+
+### 2026-12-10 05:52, by voice: the target days are not final. A NOTE
+
+- Tom: "these target days, by the way, are still subject to change. So the fact that you're able to kind of find these tunings to understand where things land where, I think is good just to keep track of because I need to discuss with the host what his ideal pacing is for the game because I'm going off right now my best information."
+- **So:** the aims (platform day 1 to 2, roof day 6 to 8, net day 10 to 12, and the rest) are Tom's best guess, to be settled with the host. Claude keeps a record of which numbers land which days (the simulator's trials, on its view page and in this log), so that when the pacing is set the numbers can be picked from it. No number is tuned hard to a target until then.
+
+### 2026-12-10 05:54, by voice: what the economy work is for. A DIRECTION, NOT BUILT
+
+- Tom: "you're coming up with our data sheet ... the blends and the recipes for how this system kind of works because that's what it is. It's an economy, it's a system, and it requires adjustment to the number of players, sort of what day you want things to happen on. ... we're building almost like a robust economy setting system so that we could even have a situation where we could have a 15 day blitz round and ... run that 15 day blitz round in a weekend."
+- **In the trade's words (Claude's, at Tom's asking):** a data-driven, tunable economy. The numbers live in one balance sheet (`catalog.js`); the simulator is the balancing tool; a set of numbers that goes together is a **preset** (a "recipe"): a season format. Its inputs are the season's length in game days, how long a game day lasts in real time, the tribe sizes, and the pacing curve (the day each milestone should land: platform, roof, net, big fire, trap, raft). The simulator's job is to find the numbers that hit a given curve, so a format is picked, not rebuilt.
+- **Example Tom gave:** a 15-day blitz season played over a weekend.
+- What exists toward it: every number in one file and on the host's dials; a game-day length the season already scales by; the simulator's trials (sizes, rain, shelter, storms). What does not: named presets, a pacing curve as an input, the simulator searching for numbers by itself.
+
+### 2026-12-10, BUILT: the storm, heaps and repairs (fourth piece, part three of three)
+
+Tom: "the storm takes the roof and leaves the platform"; "start with half price and then tune it from there"; chairs and benches too, "yes, for the breaking and the repairing"; each thing says in the catalogue whether a storm breaks it; a stone fire pit does not, "though its fire goes out"; "Two heap pictures to start, a small and a large".
+
+- **The host fires it:** Events, Weather, Storm; a second tap on OK? within four seconds. It hits every camp at once, in a moment. Players see A STORM HIT THE CAMP.
+- **What breaks** carries `storm: true` beside its price in `catalog.js`: the chair, the bench, the shelter's roof. Nothing else.
+- **A broken chair or bench is a heap where it stood.** It asks half its price, rounded up (one dial, `TUNE.storm.repair`, 0.5): a chair 4 bamboo, a bench 9 bamboo and 2 twine. Anyone walks up and puts it in, as with anything being built. It pays no points while broken, and cannot be carried or taken down.
+- **The roof comes off; the platform stays,** mats and all. The roof goes back for half: 10 bamboo, 30 fronds, 15 twine.
+- **Fires go out** (the pit stands; any pot waits). **Lit trail torches go out.**
+- **The simulator first** (the storm trial; C): the perfect tribe of six, points a player at the end. No storm 1,660. One on day 8: 1,640. One on day 16: 1,609. Days 8 and 20: 1,606. Three (6, 13, 20): 1,598. So a storm costs 1 to 3 in 100; a late one costs more, because twine for the roof is short by then.
+- **How it is built:** a heap is the same building site every build uses, marked as a heap, so the bars, the giving and the finishing are one system. The roof's repair is the same "going up on the platform" the first roof uses.
+- **Not built:** a storm that lasts (the old rule "no fires lit and no mending during a storm"), the tarp (blows away, findable), the storm's own pictures (angled rain, a wiggle then a collapse). The two heap pictures are stand-ins, and the bars for what a heap needs sit over them. The computer players mend a heap only where they already build that thing (the chair).
