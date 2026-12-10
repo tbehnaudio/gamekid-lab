@@ -4806,6 +4806,13 @@ Tom: "the storm takes the roof and leaves the platform"; "start with half price 
 
 - **Three host buttons: Rain, Storm, Break. DECIDED.** Tom: "the break button breaks everything. That's just a trigger that breaks everything, roof included, at the host whim." **This replaces 06:46** ("the storm will just destroy everything with the push of a button"): the storm now breaks nothing by itself. Break can be pressed in a storm, in rain or on a clear day, or never (the fake-out). Today's Storm button (built 10 December, which breaks at once) becomes Break; a Storm that lasts is added beside Rain.
 - **A standing roof pays in a storm. DECIDED.** Tom: "Yes, a standing roof would still pay in a storm as long as you kept your fronds healthy."
-- **Wear never breaks a roof. DECIDED.** Tom: "your roof couldn't break by itself just from taking rain damage, or storm damage twice as fast." Wear lowers what the roof pays; only Break turns it into a heap.
+- **Wear never breaks a roof. CORRECTED at 06:54, see below.** Tom: "your roof couldn't break by itself just from taking rain damage, or storm damage twice as fast." Wear lowers what the roof pays; only Break turns it into a heap.
 - **The tarp stops all wear, rain and storm** (Claude's pick from how games do it: the better cover ignores slow wear and only the big event hurts it; Tom put it back in his own words, "the tarp would protect the shelter in rain or storm, but if they didn't have the tarp, then the frond roof would take damage faster and need to be repaired"). Break still takes the roof off and the tarp blows away, findable.
 - **Open, asked of Tom (C):** what a fully worn roof pays. Claude's pick: it falls to the platform's rate (0.35 dry, nothing in rain) and stands there until mended with fronds.
+
+### 2026-12-10 06:54, by voice: a roof worn to zero falls, and costs half its price. A DECISION, NOT BUILT. CORRECTS 06:53
+
+- Claude had logged "wear never breaks a roof" from Tom's words at 06:53. Tom: "No, I was saying that the roof could fully go to zero, right? If you never repaired it while the storm or the rain brought it down." Asked whether at zero it still stands (a few fronds fix it) or falls into a heap: "Right. It would need half its price. That's what I'm thinking."
+- **So:** rain wears a frond roof; a storm wears it twice as fast (C); a tarp stops both. Mended with fronds before it runs out, it is cheap to keep. **Left to run out, it falls into a heap like Break's**, and goes back for half its price (today 10 bamboo, 30 fronds, 15 twine), the same as after Break.
+- So a tribe has two ways to lose a roof: the host's Break, and its own neglect. The cheap fix is to mend it in time.
+- Claude's pick at 06:53 (a worn-out roof stands at the platform's rate) is set aside.
