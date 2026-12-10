@@ -4644,3 +4644,11 @@ The simulator reports the day each is built whenever prices change, against this
 - **The drying rack is programmed after the fish trap; the order of the work is Claude's to choose** (Tom, 01:55: "Yeah, and I want you to build it in the best way that you think is the best for success"). Cleared up on the way: this is the order things are programmed in, not when a tribe may build them. Once a thing is in the game it is on the build list from day one and only its price paces it (01:37).
 - **The order of the work, as it stands:** the belly bar's new look; the build list with cost pictures; cooking with water; the storm, heaps and repairs with the two-tier shelter, rain and the sleep ladder; the fish trap; the drying rack; the simulator catching up (shelter, weather seasons, the trap, the merge and people leaving on the researched baseline, the day each thing is built). Then the raft, the big fire, the scoreboard. Swimming is an idea.
 
+### 2026-12-10 01:56, by voice: what the drying rack does. A DECISION, NOT BUILT
+
+- Tom: "Yes, that's how I imagined the drying rack to fit in."
+- **Fish hung on the rack dry by themselves, in about a day, with nobody standing there.** A dried fish can be carried and eaten anywhere.
+- **It is worth a little less than a cooked one.** So cooking pays best and costs your time at the pot; drying pays a little less and costs none. (C, to start: raw 1, dried 1.5, cooked 2, on the belly's half steps; about one game day to dry. Dials.)
+- It is for the tribe with more fish than time, and it helps a casual player eat well without sitting at the fire.
+- To settle when it is built: how many fish a rack holds (C: four), and whether grubs dry too (C: no, fish only, to start).
+
