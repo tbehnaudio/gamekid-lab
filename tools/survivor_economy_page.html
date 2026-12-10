@@ -19,7 +19,8 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 <style>#pick button{font:inherit;font-size:14px;padding:6px 12px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--fg)}#pick button.on{background:var(--fg);color:var(--card)}</style>
 <section><h2>How much of the land is used</h2><p>Each material: what the tribe took, out of what the camp's ground can give in a season if picked the moment it grows back.</p><div class="meters" id="meters"></div></section>
 <section><h2>Faucets and sinks: building materials</h2><p>Left: what the land gives in a season. Right: where it went. Band width is pieces. Grey is left on the land.</p><div class="leg" id="legs"></div><div id="sankey"></div></section>
-<section><h2>Food: where meals come from</h2><p>Pieces of food found in a season, against what was there.</p><div id="food"></div></section>
+<section><h2>Faucets and sinks: food</h2><p>Left: where food comes from. Middle: what it is. Right: whose belly it goes into. Band width is pieces of food in a season. Grey: never eaten.</p><div id="foodflow"></div></section>
+<section><h2>Food: found against what was there</h2><div id="food"></div></section>
 <section><h2>The build ladder</h2><p>Each thing in the column of the game day it is first paid for (mean of ten seasons). Dashed: goes up on top of another. Below the line: upkeep.</p><div style="overflow-x:auto"><div class="cols" id="tree"></div></div></section>
 <section><h2>Value ladder</h2><p>Every build and craft: its price, what that costs in pieces, the camp points it is worth, and the day the tribe first pays for it.</p><table id="ladder"></table></section>
 <script>
@@ -33,19 +34,38 @@ const used = k => k === 'wood' ? DATA.found.wood : Object.values(DATA.spent).red
 /* meters */
 $('#meters').innerHTML = MAT.map(([k, n, c]) => { const have = DATA.supply[k] ? DATA.supply[k].n : 0, u = used(k), p = have ? Math.min(100, 100 * u / have) : 0, tight = p >= 85;
   return '<div class="m"><b>' + n + '</b> <span>' + fmt(u) + ' of ' + fmt(have) + ' (' + Math.round(p) + '%)' + (tight ? ' · <span style="color:var(--warn)">tight</span>' : '') + '</span><div class="bar"><i style="width:' + p + '%;background:var(' + c + ')"></i></div></div>'; }).join('');
-/* sankey: materials (left) to sinks (right) */
-{ const M = MAT.filter(([k]) => k !== 'wood'), sinks = Object.keys(DATA.spent).filter(w => M.some(([k]) => DATA.spent[w][k] > 0));
+/* sankey: materials (left) to sinks (right), drawn by flow() below */
+function matFlow() { const M = MAT.filter(([k]) => k !== 'wood'), sinks = Object.keys(DATA.spent).filter(w => M.some(([k]) => DATA.spent[w][k] > 0)), gray = css('--gray');
   sinks.sort((a, b) => (a.startsWith('mend') - b.startsWith('mend')) || ((DATA.buildDays[a] || {}).day || 99) - ((DATA.buildDays[b] || {}).day || 99));
-  const left = M.map(([k, n, c]) => ({ k, n, c, v: DATA.supply[k].n })), right = sinks.map(w => ({ w, v: M.reduce((a, [k]) => a + (DATA.spent[w][k] || 0), 0) })).concat([{ w: 'left', v: left.reduce((a, q) => a + Math.max(0, q.v - used(q.k)), 0) }]);
-  const W = 380, L = 84, R = 124, gap = 5, totalL = left.reduce((a, q) => a + q.v, 0), H = 520, sc = (H - gap * (Math.max(left.length, right.length) - 1)) / totalL;
-  let y = 0; left.forEach(q => { q.y = y; q.h = q.v * sc; q.o = 0; y += q.h + gap; }); y = 0; right.forEach(q => { q.y = y; q.h = q.v * sc; q.o = 0; y += Math.max(q.h, 12) + gap; });   // (a label needs 12 of height)
-  const Hh = Math.max(left[left.length - 1].y + left[left.length - 1].h, right[right.length - 1].y + right[right.length - 1].h) + 4, x0 = L, x1 = W - R;
-  let s = '<svg viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="Materials from the land to what they are spent on">';
-  const band = (a, b, h, col, tip) => { const ya = a.y + a.o + h / 2, yb = b.y + b.o + h / 2, mx = (x0 + 8 + x1) / 2; a.o += h; b.o += h; return '<path d="M' + (x0 + 8) + ' ' + ya + ' C' + mx + ' ' + ya + ' ' + mx + ' ' + yb + ' ' + x1 + ' ' + yb + '" stroke="' + col + '" stroke-width="' + Math.max(0.8, h).toFixed(2) + '" fill="none" stroke-opacity=".55"><title>' + tip + '</title></path>'; };
-  left.forEach(q => { sinks.forEach(w => { const v = DATA.spent[w][q.k] || 0; if (v > 0) s += band(q, right.find(r => r.w === w), v * sc, css(q.c), q.n + ' into ' + NAME(w).toLowerCase() + ': ' + fmt(v)); }); const rest = Math.max(0, q.v - used(q.k)); if (rest > 0) s += band(q, right[right.length - 1], rest * sc, css('--gray'), q.n + ' left on the land: ' + fmt(rest)); });
-  left.forEach(q => { s += '<rect x="' + x0 + '" y="' + q.y + '" width="8" height="' + Math.max(1, q.h) + '" rx="2" fill="' + css(q.c) + '"/><text class="lab" x="' + (x0 - 4) + '" y="' + (q.y + q.h / 2 + 4) + '" text-anchor="end">' + q.n + ' ' + fmt(q.v) + '</text>'; });
-  right.forEach(q => { const nm = q.w === 'left' ? 'Left' : NAME(q.w); s += '<rect x="' + x1 + '" y="' + q.y + '" width="6" height="' + Math.max(1, q.h) + '" rx="2" fill="' + (q.w === 'left' ? css('--gray') : css('--fg')) + '"/><text class="lab" x="' + (x1 + 9) + '" y="' + (q.y + Math.max(q.h, 12) / 2 + 4) + '">' + nm + ' ' + fmt(q.v) + '</text>'; });
-  $('#sankey').innerHTML = s + '</svg>'; $('#legs').innerHTML = left.map(q => '<span><i class="dot" style="background:var(' + q.c + ')"></i>' + q.n + '</span>').join('') + '<span><i class="dot" style="background:var(--gray)"></i>Left on the land</span>'; }
+  const links = []; M.forEach(([k, n, c]) => { sinks.forEach(w => { const v = DATA.spent[w][k] || 0; if (v > 0) links.push({ s: k, t: w, v, c: css(c) }); }); const rest = DATA.supply[k].n - used(k); if (rest > 0.5) links.push({ s: k, t: 'left', v: rest, c: gray }); });
+  flow($('#sankey'), [M.map(([k, n, c]) => ({ id: k, name: n, c: css(c) })), sinks.map(w => ({ id: w, name: NAME(w) })).concat([{ id: 'left', name: 'Left', c: gray }])], links, 520);
+  $('#legs').innerHTML = M.map(([k, n, c]) => '<span><i class="dot" style="background:var(' + c + ')"></i>' + n + '</span>').join('') + '<span><i class="dot" style="background:var(--gray)"></i>Left on the land</span>'; }
+/* a layered faucets-and-sinks chart: nodes in columns, bands between them */
+function flow(el, cols, links, H0) { links = links.filter(l => l.v > 0.5); const W = 400, colX = cols.length === 3 ? [96, 196, 292] : [86, 256], gap = 5, nodes = {};
+  cols.forEach((col, ci) => col.forEach(n => { nodes[n.id] = Object.assign({ ci, inV: 0, outV: 0, io: 0, oo: 0 }, n); }));
+  links.forEach(l => { nodes[l.s].outV += l.v; nodes[l.t].inV += l.v; });
+  const tot = Math.max(...cols.map(col => col.reduce((a, n) => a + Math.max(nodes[n.id].inV, nodes[n.id].outV), 0))), sc = (H0 || 420) / tot;
+  let Hh = 0; cols.forEach(col => { let y = 0; col.forEach(n => { const q = nodes[n.id]; q.v = Math.max(q.inV, q.outV); q.y = y; q.h = q.v * sc; y += Math.max(q.h, 12) + gap; }); Hh = Math.max(Hh, y); });
+  let s = '<svg viewBox="0 0 ' + W + ' ' + (Hh + 4) + '" role="img">';
+  links.sort((p, q) => (nodes[p.s].ci - nodes[q.s].ci) || (nodes[p.s].y - nodes[q.s].y) || (nodes[p.t].y - nodes[q.t].y));   // bands leave a node in the order of where they go: fewer crossings
+  links.forEach(l => { const a = nodes[l.s], b = nodes[l.t], h = Math.max(0.6, l.v * sc), xa = colX[a.ci] + 7, xb = colX[b.ci], ya = a.y + a.oo, yb = b.y + b.io, mx = (xa + xb) / 2; a.oo += l.v * sc; b.io += l.v * sc;
+    s += '<path d="M' + xa + ' ' + ya + ' C' + mx + ' ' + ya + ' ' + mx + ' ' + yb + ' ' + xb + ' ' + yb + ' L' + xb + ' ' + (yb + h) + ' C' + mx + ' ' + (yb + h) + ' ' + mx + ' ' + (ya + h) + ' ' + xa + ' ' + (ya + h) + ' Z" fill="' + l.c + '" fill-opacity=".5"><title>' + a.name + ' to ' + b.name.toLowerCase() + ': ' + fmt(l.v) + '</title></path>'; });   // a ribbon, filled (a thick stroke bends badly)
+  Object.values(nodes).forEach(q => { const x = colX[q.ci], last = q.ci === cols.length - 1, first = q.ci === 0;
+    s += '<rect x="' + x + '" y="' + q.y + '" width="7" height="' + Math.max(1, q.h) + '" rx="2" fill="' + (q.c || css('--fg')) + '"/><text class="lab" x="' + (first ? x - 4 : x + 10) + '" y="' + (q.y + Math.max(q.h, 12) / 2 + 4) + '" text-anchor="' + (first ? 'end' : 'start') + '">' + q.name + ' ' + fmt(q.v) + '</text>'; });
+  el.innerHTML = s + '</svg>'; }
+matFlow();
+/* food: sources to foods to bellies */
+{ const F = DATA.found, ab = DATA.ateBy, fishFound = F.shoalFish + F.openFish + F.trapFish, gray = css('--gray'), FC = { coconut: css('--s4'), grub: css('--s5'), fish: css('--s1') };
+  const groups = DATA.play === 'mixed' ? [['g0', 'Grinders'], ['g1', 'Core'], ['g2', 'Casual']] : [['g0', 'The tribe\'s bellies']], ateOf = (g, f) => DATA.play === 'mixed' ? ab[g][f] : ab.reduce((a, q) => a + q[f], 0);
+  const ate = f => ab.reduce((a, q) => a + q[f], 0), got = { coconut: F.coconut, grub: F.grub, fish: fishFound };
+  const L = [['palm', 'Palms'], ['rock', 'Live rocks'], ['shoal', 'Shoals'], ['open', 'Open water'], ['trap', 'Traps']].map(([id, name]) => ({ id, name, c: css('--fg') }));
+  const M = [['coconut', 'Coconuts'], ['grub', 'Grubs'], ['fish', 'Fish']].map(([id, name]) => ({ id, name, c: FC[id] }));
+  const Rr = groups.map(([id, name]) => ({ id, name })).concat([{ id: 'left', name: 'Never eaten', c: gray }]);
+  const links = [{ s: 'palm', t: 'coconut', v: F.coconut, c: FC.coconut }, { s: 'rock', t: 'grub', v: F.grub, c: FC.grub }, { s: 'shoal', t: 'fish', v: F.shoalFish, c: FC.fish }, { s: 'open', t: 'fish', v: F.openFish, c: FC.fish }, { s: 'trap', t: 'fish', v: F.trapFish, c: FC.fish }];
+  const leftPalm = Math.max(0, DATA.supply.coconut.n - F.coconut); if (leftPalm > 0.5) links.push({ s: 'palm', t: 'left', v: leftPalm, c: gray });
+  M.forEach(m => { groups.forEach(([g], gi) => { const v = ateOf(gi, m.id); if (v > 0.5) links.push({ s: m.id, t: g, v, c: FC[m.id] }); }); const rest = got[m.id] - ate(m.id); if (rest > 0.5) links.push({ s: m.id, t: 'left', v: rest, c: gray }); });
+  const used = new Set(links.filter(l => l.v > 0.5).flatMap(l => [l.s, l.t]));
+  flow($('#foodflow'), [L.filter(n => used.has(n.id)), M.filter(n => used.has(n.id)), Rr.filter(n => used.has(n.id))], links, 460); }
 /* food */
 { const F = [['Open-water fish', DATA.found.openFish, null], ['Shoal fish', DATA.found.shoalFish, DATA.supply.shoalFish.n], ['Grubs', DATA.found.grub, DATA.supply.grub.n], ['Coconuts', DATA.found.coconut, DATA.supply.coconut.n], ['Trap fish', DATA.found.trapFish, null]], top = Math.max(...F.map(f => Math.max(f[1], f[2] || 0)));
   const W = 360, L = 104, rowH = 26; let s = '<svg viewBox="0 0 ' + W + ' ' + (F.length * rowH + 4) + '" role="img" aria-label="Food found against food there">';

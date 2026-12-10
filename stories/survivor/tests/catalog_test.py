@@ -38,7 +38,7 @@ with sync_playwright() as p:
     bp.click("#tbl th[data-col=cooked]"); bp.wait_for_timeout(200); ok("tap again: the other way", bp.evaluate("() => BALANCE.rows()[0]") != "chicken")
     bp.click("#views [data-view=builds]"); bp.wait_for_timeout(200)
     rows = bp.evaluate("() => [...document.querySelectorAll('#tbl tr[data-id]')].map(r => [...r.children].map(c => c.textContent))")
-    ok("Builds: every build and craft, with cost, points and days (%d rows)" % len(rows), len(rows) == bp.evaluate("() => Object.keys(SURVIVOR_CATALOG.BUILDS).length + Object.keys(SURVIVOR_CATALOG.CRAFTS).length") and any("36 bamboo" in r[2] for r in rows), rows[:2])
+    ok("Builds: every build and craft, with cost, points and days (%d rows)" % len(rows), len(rows) == bp.evaluate("() => Object.keys(SURVIVOR_CATALOG.BUILDS).length + Object.keys(SURVIVOR_CATALOG.CRAFTS).length") and any("40 bamboo" in r[2] for r in rows), rows[:2])
     bp.click("#views [data-view=island]"); bp.wait_for_timeout(200)
     isl = bp.evaluate("() => [...document.querySelectorAll('#tbl tr[data-id]')].map(r => [...r.children].map(c => c.textContent))")
     ok("The island: palms give 48 coconuts on day one, bamboo 60 canes and 20 a day (the numbers of 2026-12-08)", any(r[1] == "Coconut" and r[7].strip().endswith("48") for r in isl) and any(r[1] == "Bamboo" and r[7].strip().endswith("60") and r[8].strip().endswith("20") for r in isl), isl)

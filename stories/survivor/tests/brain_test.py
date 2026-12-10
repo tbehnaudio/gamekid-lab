@@ -77,7 +77,7 @@ with sync_playwright() as p:
         cut = ev("() => Object.values(CREWVIEW.crew.bamboo || {}).reduce((a, q) => a + q[0], 0)"); ok("the bamboo came off the island: 4 canes cut", cut == 4, cut)
         ok("and it is counted as theirs (build: 4)", ev("(n) => (CREWVIEW.crew.season.cast.find(q => q.name === n).deeds || {}).build", B2) == 4)
         pg.wait_for_timeout(1500); nxt = ev("(n) => CREWVIEW.botThink(n)", B2); s2 = ev("() => CREWVIEW.crew.things.filter(c => c.kind === 'site').map(c => [c.makes, c.need])")
-        ok("next the torch stand, 18 bamboo: one of each thing, not a second rack", nxt == "build" and s2 == [["torchstand", {"bamboo": 18}]], [nxt, s2])
+        ok("next the torch stand, 20 bamboo: one of each thing, not a second rack", nxt == "build" and s2 == [["torchstand", {"bamboo": 20}]], [nxt, s2])
         ev("([n, k]) => { (%s)(n, {}); }" % ONLY, [B2, "x"]); ev("(n) => CREWVIEW.botThink(n)", B2)
         ev("([n, k]) => { (%s)(n, { build: 1, tribe: 0 }); }" % ONLY, [C3, "x"]); ok("an ordinary builder who is not tribe-minded leaves it", ev("(n) => CREWVIEW.botThink(n)", C3) is None, ev("(n) => CREWVIEW.botScores(n)", C3))
         ev("([n, k]) => { (%s)(n, { build: 1, tribe: 1 }); }" % ONLY, [C3, "x"]); ok("an ordinary one who is: helps with the site that is waiting", ev("(n) => CREWVIEW.botThink(n)", C3) == "build")

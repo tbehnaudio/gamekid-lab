@@ -1,6 +1,6 @@
 """The bench (Tom, 2026-12-04): "seats two, each gets the chair rate"; "a bench should be a piece of furniture where you both have to put in
 the resources"; sitting with a friend "you both can get a little boost to your score", capped: both seats filled each earns 0.50 an hour, not
-0.25, for at most 2 hours a day. 18 bamboo and 4 twine (C), 2 points. Two tiles wide."""
+0.25, for at most 2 hours a day. 20 bamboo and 4 twine (C; 18 until the price ladder, 2026-12-10), 2 points. Two tiles wide."""
 import sys, os; sys.path.insert(0, "/home/claude/tools")
 from lab import Lab
 o = "/home/claude/shots/bench/"; os.makedirs(o, exist_ok=True); fails = []
@@ -15,7 +15,7 @@ for i in range(60):
     pg.keyboard.press("z"); pg.wait_for_timeout(220)
 pg.wait_for_timeout(800)
 B = ev("() => G.SURVIVOR_BUILDS.bench"); ids = ev("() => Object.keys(G.SURVIVOR_BUILDS)")
-check("BENCH is on the BUILD list: 18 bamboo and 4 twine, 2 points", B and B["needs"] == {"bamboo": 18, "twine": 4} and B["pts"] == 2, B)
+check("BENCH is on the BUILD list: 20 bamboo and 4 twine, 2 points", B and B["needs"] == {"bamboo": 20, "twine": 4} and B["pts"] == 2, B)
 def close():
     for i in range(10):
         if not ev("() => !!(G.busy || G.dlg || G.listUI)"): break
@@ -23,7 +23,7 @@ def close():
 things = lambda: ev("() => G.survivorCrew().things.filter(c => /site|bench/.test(c.kind)).map(c => ({ kind: c.kind, x: c.x, y: c.y, of: c.of || null, got: c.got || null, gave: c.gave || null }))")
 # a clear place: sand with two clear tiles to his right
 spot = ev("""() => { const r = G.map.world, P = G.player, x0 = r.x0 + P.tx, y0 = r.y0 + P.ty, ok = (x, y) => 'sg'.includes(G.islandGround(x, y)); for (let q = 0; q < 30; q++) for (let dy = -q; dy <= q; dy++) for (let dx = -q; dx <= q; dx++) { const x = x0 + dx, y = y0 + dy; if ([0, 1, 2, 3].every(i => ok(x + i, y)) && [0, 1, 2, 3].every(i => ok(x + i, y + 1))) return [x, y]; } return null; }""")
-ev("([x, y]) => { G.ISLAND.go({ x, y }, 'TEST'); G.player.dir = 'right'; const f = G.S.flags; f.hand = null; f.bamboo = 18; f.twine = 4; }", spot); pg.wait_for_timeout(900)
+ev("([x, y]) => { G.ISLAND.go({ x, y }, 'TEST'); G.player.dir = 'right'; const f = G.S.flags; f.hand = null; f.bamboo = 20; f.twine = 4; }", spot); pg.wait_for_timeout(900)
 ev("() => { G.runScript(G.survivorBuild); }"); pg.wait_for_timeout(700)
 for k in range(ids.index("bench")): pg.keyboard.press("ArrowDown"); pg.wait_for_timeout(120)
 pg.keyboard.press("z"); pg.wait_for_timeout(600); pg.keyboard.press("z"); pg.wait_for_timeout(900); close()
@@ -32,9 +32,9 @@ check("placed: the site takes two tiles side by side", len(t) == 2 and sorted(q[
 F = lambda k: ev("(k) => G.S.flags[k] || 0", k)
 ev("() => { G.player.dir = 'right'; }"); pg.keyboard.press("z"); pg.wait_for_timeout(900); close()
 site = [q for q in things() if q["kind"] == "site"][0]
-check("he has all 18 bamboo and 4 twine, but only half goes in: 9 and 2", site["got"] == {"bamboo": 9, "twine": 2} and F("bamboo") == 9 and F("twine") == 2, [site, F("bamboo"), F("twine")])
+check("he has all 20 bamboo and 4 twine, but only half goes in: 10 and 2", site["got"] == {"bamboo": 10, "twine": 2} and F("bamboo") == 10 and F("twine") == 2, [site, F("bamboo"), F("twine")])
 pg.keyboard.press("z"); pg.wait_for_timeout(900); close(); site = [q for q in things() if q["kind"] == "site"][0]
-check("pressing again gives no more: his half is in", site["got"] == {"bamboo": 9, "twine": 2} and F("bamboo") == 9, site)
+check("pressing again gives no more: his half is in", site["got"] == {"bamboo": 10, "twine": 2} and F("bamboo") == 10, site)
 ev("() => { G.S.flags.me = Object.assign({}, G.S.flags.me || {}, { id: 'other', name: 'SECOND' }); }"); who = ev("() => G.survivorCrew().things.find(c => c.kind === 'site').gave")
 pg.keyboard.press("z"); pg.wait_for_timeout(1200); close(); t = things()
 check("a second player gives the other half: BUILT, both tiles are the bench", len(t) == 2 and all(q["kind"] == "bench" for q in t), [t, who]); L.shot(o + "2_bench.png")

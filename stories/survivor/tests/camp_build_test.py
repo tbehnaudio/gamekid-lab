@@ -30,7 +30,7 @@ def close():
         if not ev("() => !!G.dlg || !!G.listUI"): break
         pg.keyboard.press("x" if ev("() => !!G.listUI") else "z"); pg.wait_for_timeout(350)
 face = lambda d: (ev("(d) => { G.player.dir = d; }", d), pg.wait_for_timeout(250))
-B = ev("() => G.SURVIVOR_BUILDS"); check("the list: rack 4 bamboo holds 16, table 36 bamboo 12 spots (the prices of 2026-12-08)", B["woodrack"]["needs"] == {"bamboo": 4} and B["woodrack"]["holds"] == 16 and B["table"]["needs"] == {"bamboo": 36} and B["table"]["spots"] == 12, B)
+B = ev("() => G.SURVIVOR_BUILDS"); check("the list: rack 4 bamboo holds 16, table 40 bamboo 12 spots (the price ladder of 2026-12-10)", B["woodrack"]["needs"] == {"bamboo": 4} and B["woodrack"]["holds"] == 16 and B["table"]["needs"] == {"bamboo": 40} and B["table"]["spots"] == 12, B)
 # ---- placing: the marker (Tom, 2026-12-05) ----
 P = lambda: ev("() => G.survivorPlacing()")
 def build(name):
@@ -75,10 +75,10 @@ check("heaped when full", tile(0, -1).endswith("+woodrack_3"), tile(0, -1))
 ev("() => { const f = G.S.flags; f.hand = null; f.bamboo = 0; f.wood = 0; }"); face("left")
 build("TABLE"); pg.keyboard.press("z"); pg.wait_for_timeout(500)
 ev("() => { const f = G.S.flags; f.hand = 'bamboo'; f.bamboo = 5; }"); pg.keyboard.press("z"); pg.wait_for_timeout(600)
-t = [c for c in things() if c["kind"] == "site"]; check("six bamboo of thirty-six go in: the marker is a sixth full", len(t) == 1 and t[0]["makes"] == "table" and t[0]["got"] == {"bamboo": 6} and t[0]["need"] == {"bamboo": 36} and F("bamboo") == 0, t)
+t = [c for c in things() if c["kind"] == "site"]; check("six bamboo of forty go in", len(t) == 1 and t[0]["makes"] == "table" and t[0]["got"] == {"bamboo": 6} and t[0]["need"] == {"bamboo": 40} and F("bamboo") == 0, t)
 check("the site shows on the ground", tile(-1, 0).endswith("+site"), tile(-1, 0)); pg.wait_for_timeout(300); L.shot(o + "build_3_site.png")
 pg.keyboard.press("z"); pg.wait_for_timeout(500); check("no bamboo: it says how far along", ev("() => !!G.dlg")); close()
-ev("() => { const c = JSON.parse(localStorage.getItem('survivor-crew-v1')); c.things.find(q => q.kind === 'site').got = { bamboo: 30 }; localStorage.setItem('survivor-crew-v1', JSON.stringify(c)); new BroadcastChannel('survivor-island').postMessage({ t: 'crew', crew: c }); }"); pg.wait_for_timeout(600)   # two more trips by the tribe
+ev("() => { const c = JSON.parse(localStorage.getItem('survivor-crew-v1')); c.things.find(q => q.kind === 'site').got = { bamboo: 34 }; localStorage.setItem('survivor-crew-v1', JSON.stringify(c)); new BroadcastChannel('survivor-island').postMessage({ t: 'crew', crew: c }); }"); pg.wait_for_timeout(600)   # two more trips by the tribe
 ev("() => { const f = G.S.flags; f.hand = 'bamboo'; f.bamboo = 6; }"); check("the line says A adds", "ADD" in line(), line())
 pg.keyboard.press("z"); pg.wait_for_timeout(700)
 t = [c for c in things() if c["kind"] == "table"]; check("the fourth trip finishes it: one bamboo left over", len(t) == 1 and t[0]["spots"] == [] and "got" not in t[0] and F("bamboo") + (1 if ev("() => G.S.flags.hand") == "bamboo" else 0) == 1, [t, F("bamboo")])

@@ -33,7 +33,7 @@ with sync_playwright() as p:
     T = {q["id"]: q for q in hev("() => CREWVIEW.crew.things.filter(c => /^t[a-z0-9]+$/.test(c.id)).map(c => ({ id: c.id, kind: c.kind, makes: c.makes || null, heap: !!c.heap, need: c.need || null, up: c.up || null, until: c.until || 0 }))")}
     check("the second tap breaks: it is on the crew's record", hev("() => CREWVIEW.crew.weather.breaks.length") == 1)
     check("the chair is a heap, repaired for half its price: 4 bamboo", T["tc"]["kind"] == "site" and T["tc"]["makes"] == "chair" and T["tc"]["heap"] and T["tc"]["need"] == {"bamboo": 4}, T["tc"])
-    check("the bench is a heap across both its tiles: 9 bamboo and 2 twine", T["tb"]["kind"] == "site" and T["tb"]["makes"] == "bench" and T["tb"]["need"] == {"bamboo": 9, "twine": 2} and T["tbr"]["kind"] == "siteend" and T["tbr"]["heap"], [T["tb"], T["tbr"]])
+    check("the bench is a heap across both its tiles: 10 bamboo and 2 twine (half of 20 and 4)", T["tb"]["kind"] == "site" and T["tb"]["makes"] == "bench" and T["tb"]["need"] == {"bamboo": 10, "twine": 2} and T["tbr"]["kind"] == "siteend" and T["tbr"]["heap"], [T["tb"], T["tbr"]])
     check("the roof is off and the platform stays, all three tiles", [T[k]["kind"] for k in ["ts", "tsr", "tsr2"]] == ["platform"] * 3, T["ts"])
     check("the roof goes back for half its price: 10 bamboo, 30 fronds, 15 twine", T["ts"]["up"] and T["ts"]["up"]["makes"] == "shelter" and T["ts"]["up"]["need"] == {"bamboo": 10, "frond": 30, "twine": 15}, T["ts"]["up"])
     check("the stone fire pit stands, and its fire is out", T["tf"]["kind"] == "firepit" and T["tf"]["until"] <= hev("() => Date.now()"), T["tf"])
