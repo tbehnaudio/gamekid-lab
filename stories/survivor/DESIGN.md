@@ -4651,4 +4651,5 @@ The simulator reports the day each is built whenever prices change, against this
 - **It is worth a little less than a cooked one.** So cooking pays best and costs your time at the pot; drying pays a little less and costs none. (C, to start: raw 1, dried 1.5, cooked 2, on the belly's half steps; about one game day to dry. Dials.)
 - It is for the tribe with more fish than time, and it helps a casual player eat well without sitting at the fire.
 - To settle when it is built: how many fish a rack holds (C: four), and whether grubs dry too (C: no, fish only, to start).
+- **A dried fish is worth three quarters of a cooked one: confirmed** (Tom, 01:58: "I agree with your first assessment then, three quarters"). He asked about two thirds; that is 1.33 and falls between the belly's half steps, while three quarters of 2 is 1.5, the one step between raw (1) and cooked (2). So: raw 1, dried 1.5, cooked 2.
 
