@@ -4636,3 +4636,9 @@ The simulator reports the day each is built whenever prices change, against this
 - **Proposed baseline for the simulator:** exactly that. Other shapes (two tribes, 24 players) run after.
 - **Confirmed** (Tom, 01:52: "Yes, that research pass suits me"). The simulator's baseline season: 18 players, three tribes of six, 26 days; all on one beach on day 12 with 13 left, 12 after that vote; a final three on day 26.
 
+### 2026-12-10 01:53, by voice: cooking with water comes early in the build order. A DECISION (the order)
+
+- Claude had put the drying rack and cooking with water after the fish trap. Tom: "Cooking with water would have to be earlier because you can have rice as early as day one."
+- **So cooking with water is built early,** before the shelter and storm piece: rice cannot be eaten raw, and a host can hand a tribe rice on day one.
+- The drying rack was not answered; it stays after the fish trap (its job is a surplus of fish) unless Tom says otherwise.
+
