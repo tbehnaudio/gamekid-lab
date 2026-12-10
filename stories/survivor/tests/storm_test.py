@@ -1,4 +1,5 @@
-"""The storm (Tom, 2026-12-10: "the storm takes the roof and leaves the platform"; "one rule for everything a storm breaks": a heap where it
+"""Break (Tom, 2026-12-10, 06:53: "the break button breaks everything ... roof included, at the host whim"; before that it was the storm's
+own doing: "the storm takes the roof and leaves the platform"; "one rule for everything a storm breaks": a heap where it
 stood, repaired for half its price to start; a stone fire pit does not break "though its fire goes out"). The host fires it."""
 import sys, os; sys.path.insert(0, "/home/claude/tools")
 from lab import Lab
@@ -26,11 +27,11 @@ with sync_playwright() as p:
     before = camp()
     check("before: the chair, the bench, the shelter and the table all count at camp", all(k in before for k in ["chair", "bench", "shelter", "table"]), before)
     hp.click("#tools [data-tool=run]"); hp.wait_for_timeout(800)
-    t0 = hp.inner_text("#stormbtn"); hp.click("#stormbtn"); hp.wait_for_timeout(400); t1 = hp.inner_text("#stormbtn"); n0 = hev("() => ((CREWVIEW.crew.weather || {}).storms || []).length")
-    check("Events, Weather has a Storm button; one tap only asks OK?", "Storm" in t0 and "OK?" in t1 and n0 == 0, [t0, t1, n0]); hp.screenshot(path=o + "1_host_ok.png")
-    hp.click("#stormbtn"); hp.wait_for_timeout(600)
+    t0 = hp.inner_text("#breakbtn"); hp.click("#breakbtn"); hp.wait_for_timeout(400); t1 = hp.inner_text("#breakbtn"); n0 = hev("() => ((CREWVIEW.crew.weather || {}).breaks || []).length")
+    check("Events, Weather has a Break button; one tap only asks OK?", "Break" in t0 and "OK?" in t1 and n0 == 0, [t0, t1, n0]); hp.screenshot(path=o + "1_host_ok.png")
+    hp.click("#breakbtn"); hp.wait_for_timeout(600)
     T = {q["id"]: q for q in hev("() => CREWVIEW.crew.things.filter(c => /^t[a-z0-9]+$/.test(c.id)).map(c => ({ id: c.id, kind: c.kind, makes: c.makes || null, heap: !!c.heap, need: c.need || null, up: c.up || null, until: c.until || 0 }))")}
-    check("the second tap fires it: the storm is on the crew's record", hev("() => CREWVIEW.crew.weather.storms.length") == 1)
+    check("the second tap breaks: it is on the crew's record", hev("() => CREWVIEW.crew.weather.breaks.length") == 1)
     check("the chair is a heap, repaired for half its price: 4 bamboo", T["tc"]["kind"] == "site" and T["tc"]["makes"] == "chair" and T["tc"]["heap"] and T["tc"]["need"] == {"bamboo": 4}, T["tc"])
     check("the bench is a heap across both its tiles: 9 bamboo and 2 twine", T["tb"]["kind"] == "site" and T["tb"]["makes"] == "bench" and T["tb"]["need"] == {"bamboo": 9, "twine": 2} and T["tbr"]["kind"] == "siteend" and T["tbr"]["heap"], [T["tb"], T["tbr"]])
     check("the roof is off and the platform stays, all three tiles", [T[k]["kind"] for k in ["ts", "tsr", "tsr2"]] == ["platform"] * 3, T["ts"])
@@ -61,11 +62,11 @@ ev("([x, y]) => { G.ISLAND.go({ x, y }, 'TEST'); G.player.dir = 'right'; G.S.fla
 ev("""([x, y]) => { const c = JSON.parse(localStorage.getItem('survivor-crew-v1') || '{"things":[]}'), T = (id, dx, dy, more) => c.things.push(Object.assign({ id, map: 'world', x: x + dx, y: y + dy, holds: null, found: null }, more));
   T('hc', 1, 0, { kind: 'site', makes: 'chair', heap: true, need: { bamboo: 4 }, got: {}, by: 'STORM' });
   T('hb', 1, 1, { kind: 'site', makes: 'bench', heap: true, need: { bamboo: 9, twine: 2 }, got: {}, by: 'STORM' }); T('hbr', 2, 1, { kind: 'siteend', of: 'hb', heap: true });
-  c.weather = { rain: [], storms: [Date.now()] }; new BroadcastChannel('survivor-island').postMessage({ t: 'crew', crew: c }); }""", spot); pg.wait_for_timeout(900)
+  c.weather = { rain: [], breaks: [Date.now()] }; new BroadcastChannel('survivor-island').postMessage({ t: 'crew', crew: c }); }""", spot); pg.wait_for_timeout(900)
 toast = ev("() => (G.toastText || (G.toasts && G.toasts.map(t => t.text || t).join(' ')) || '')"); L.shot(o + "2_heaps.png")
 tile = lambda dx, dy: ev("([x, y]) => { const r = G.map.world, t = G.map.t[y - r.y0][x - r.x0]; return t.slice(t.indexOf('+') + 1); }", [spot[0] + dx, spot[1] + dy])
 check("the broken chair lies as a small heap; the bench as a large one over its two tiles", [tile(1, 0), tile(1, 1), tile(2, 1)] == ["heap", "heap_l", "heap_r"], [tile(1, 0), tile(1, 1), tile(2, 1)])
-check("the game has noted the storm", ev("() => G.S.flags.stormSeen > 0"), toast)
+check("the game has noted the break", ev("() => G.S.flags.breakSeen > 0"), toast)
 ev("() => { G.player.dir = 'right'; }"); pg.keyboard.press("z"); pg.wait_for_timeout(900); said = ev("() => G.dlg ? (G.dlg.lines || []).join(' ') : ''"); opts = ev("() => G.listUI ? G.listUI.items.map(String) : []"); close()
 check("A with nothing to give: it says it is a broken chair and what it wants; it cannot be taken down", "broken chair" in said.lower() and "TAKE IT DOWN" not in opts, [said, opts])
 ev("() => { G.S.flags.bamboo = 3; G.player.dir = 'right'; }"); pg.keyboard.press("z"); pg.wait_for_timeout(900); close()

@@ -168,9 +168,10 @@
     /* ---- the player's body */
     belly:  {hours: 12, steep: 2.5},   // hours from full to empty; how many times faster it drains when full than when nearly empty
     thirst: {hours: 6, pts: [0, 0.1, 0.2, 0.3]},   // hours from full to empty; the points each level pays
-    storm:  {repair: 0.5},   // the share of its price that repairs what a storm broke, rounded up (Tom, 2026-12-10: "start with half price and then tune it from there")
+    storm:  {repair: 0.5, fire: 1},   // fire: in a storm a fire burns no higher than this (1 is low: Tom, 2026-12-10, 06:46 "the fire only can be at level 1")   // the share of its price that repairs what a storm broke, rounded up (Tom, 2026-12-10: "start with half price and then tune it from there")
     rain:   {fire: 2},   // (C) in rain a fire burns no higher than this level (2 is steady: Tom, 2026-12-10, "I think steady sounds right")
-    sleep:  {mat: 0.25, platform: 0.35, roof: 0.5, chair: 0.25, pair: 0.5, pairHours: 2},   // points an hour of night asleep pays: on a mat on the ground, on the shelter platform, under the roof (C: 0.35, 0.5; Tom, 2026-12-10, "that ladder sounds correct"); in a chair
+    roof:   {rain: 6, storm: 3, steps: 3, mend: 6},   // the frond roof wears (Tom, 2026-12-10, 07:05 to 07:09): a step every 6 game hours of rain, every 3 of storm; it falls after 3 steps; 6 fronds mend a step
+    sleep:  {mat: 0.25, platform: 0.35, roof: 0.5, worn: [0.45, 0.4], chair: 0.25, pair: 0.5, pairHours: 2},   // points an hour of night asleep pays: on a mat on the ground, on the shelter platform, under the roof (C: 0.35, 0.5; Tom, 2026-12-10, "that ladder sounds correct"); in a chair
     /* ---- the camp */
     fire:   {hours: 8, stick: 1, pot: 3, carry: 6, near: 3, water: 2, pts: [0, 1, 2, 3], cook: [0, 1, 1.5, 2]},   // hours a full fire burns; what a stick adds; ...; the points and the cooking speed of each level (what a tree gives: RESOURCES.tree)
     /* ---- carrying and reaching */
@@ -199,7 +200,7 @@
      who each one is. Every number here is Claude's (C). */
   const BOTS = {
     body:  {eatAt: 0, lazy: 8, woodAt: 1, reach: 60, work: 100, carry: 4, light: 420, press: 25, tile: 10, fishHit: 0.4, fishTries: 6, fishAt: 0.34, poleHit: 0.85, netAt: 30, jobMins: 10, cookMins: 25, woodMins: 6, waterMins: 6, stockMins: 4, exploreMins: 4, huntMins: 4, fireSpare: 10, cookSpare: 5},
-    brain: {go: 1, needFood: 10, needCold: 3, needTorch: 0.8, needRelight: 0.6, needMat: 1.2, needPole: 1, needNet: 0.6, needRing: 2, needBuild: 1, needNew: 0.8, stick: 0.15, noise: 0.2, haul: 6, near: 9, sight: 10, keep: 2, larder: 6, explore: 8, company: 4, rest: 6, restFor: 10800, chat: 600, far: [20, 34], well: 110, want: ['woodrack', 'torchstand', 'table', 'chair']},   // (the chair: Claude's, last)
+    brain: {go: 1, needFood: 10, needCold: 3, needRoof: 1.5, needTorch: 0.8, needRelight: 0.6, needMat: 1.2, needPole: 1, needNet: 0.6, needRing: 2, needBuild: 1, needNew: 0.8, stick: 0.15, noise: 0.2, haul: 6, near: 9, sight: 10, keep: 2, larder: 6, explore: 8, company: 4, rest: 6, restFor: 10800, chat: 600, far: [20, 34], well: 110, want: ['woodrack', 'torchstand', 'table', 'chair']},   // (the chair: Claude's, last)
     /* what they care about: a dial is 0 (never) to 3 (above all), 1 is ordinary; a style is a set of dials (season.js rolls and uses them) */
     dials: [['food', 'Food'], ['water', 'Water'], ['fire', 'Fire'], ['build', 'Building'], ['explore', 'Exploring'], ['company', 'Company'], ['rest', 'Rest'], ['tribe', 'Tribe-minded']],
     numbers: [['lazy', 'Lazy'], ['fickle', 'Fickle'], ['stubborn', 'Stubborn']],
@@ -229,7 +230,7 @@
     'belly.hours': 'Hunger: hours from full to empty', 'belly.steep': 'Hunger: times faster it drains when full than when nearly empty',
     'thirst.hours': 'Thirst: hours from full to empty', 'thirst.pts': 'Thirst: points an hour, by level (empty, low, medium, high)',
     'sleep.mat': 'Sleep: points an hour asleep on a mat, at night', 'sleep.platform': 'Sleep: points an hour of night on a mat on the shelter platform', 'sleep.roof': 'Sleep: points an hour of night on a mat under the shelter roof', 'sleep.chair': 'Sleep: points an hour asleep in a chair, at night', 'sleep.pair': 'Bench: points an hour each when both seats are filled', 'sleep.pairHours': 'Bench: hours a day the two-seat rate pays',
-    'fire.hours': 'Fire: hours a full fire burns', 'fire.stick': 'Fire: hours one stick adds', 'fire.pot': 'Fire: places in the pot, at most (one a person at the fire)', 'fire.carry': 'Fire: sticks carried at once', 'storm.repair': 'Storm: share of its price to repair a thing', 'rain.fire': 'Rain: the highest level a fire burns at while it falls (2 is steady)', 'fire.water': 'Pot: canteens of water a batch of boiled food needs (rice, cassava)', 'fire.near': 'Fire: steps away that still count as at the fire', 'fire.pts': 'Fire: points an hour, by level (out, low, steady, roaring)', 'fire.cook': 'Fire: cooking speed, by level (out, low, steady, roaring)',
+    'fire.hours': 'Fire: hours a full fire burns', 'fire.stick': 'Fire: hours one stick adds', 'fire.pot': 'Fire: places in the pot, at most (one a person at the fire)', 'fire.carry': 'Fire: sticks carried at once', 'storm.repair': 'Storm: share of its price to repair a thing', 'storm.fire': 'Storm: highest level a fire burns at (1 is low)', 'roof.rain': 'Roof: game hours of rain to wear one step', 'roof.storm': 'Roof: game hours of storm to wear one step', 'roof.steps': 'Roof: steps of wear before it falls', 'roof.mend': 'Roof: fronds that mend one step', 'sleep.worn': 'Sleep: an hour under a roof a little, then totally sparse', 'rain.fire': 'Rain: the highest level a fire burns at while it falls (2 is steady)', 'fire.water': 'Pot: canteens of water a batch of boiled food needs (rice, cassava)', 'fire.near': 'Fire: steps away that still count as at the fire', 'fire.pts': 'Fire: points an hour, by level (out, low, steady, roaring)', 'fire.cook': 'Fire: cooking speed, by level (out, low, steady, roaring)',
     'pack.slots': 'Backpack: slots',
     'reach.place': 'Reach: tiles from you a build can be placed', 'reach.magnet': 'Reach: tiles from which a thing flies to your hand', 'reach.flint': 'Reach: tiles from a camp\'s beach to its flint rock (least, most)',
     'shoal.stay': 'Shoals: days before they all move on, full again',
@@ -248,7 +249,7 @@
     'bots.body.woodMins': 'They give fetching wood up after this many minutes', 'bots.body.waterMins': 'They give fetching water up after this many minutes', 'bots.body.stockMins': 'They give stocking the rack up after this many minutes', 'bots.body.exploreMins': 'An exploring walk lasts at most this many minutes', 'bots.body.huntMins': 'A hunt for the flint lasts at most this many minutes',
     'bots.body.jobMins': 'They give a job up after this many minutes', 'bots.body.cookMins': 'They give cooking up after this many minutes', 'bots.body.fireSpare': 'They heat water only if the fire has this many minutes left', 'bots.body.cookSpare': 'They cook only if the fire outlasts the pot by this many minutes',
     'bots.body.eatAt': 'They go for food at this belly step or under (0 is empty)', 'bots.body.lazy': 'They wait up to this many hours before going', 'bots.body.woodAt': 'They fetch wood when the fire is at this level or under', 'bots.body.reach': 'Tiles from camp they look for things', 'bots.body.work': 'Ticks spent at a task', 'bots.body.carry': 'Sticks carried a trip', 'bots.body.light': 'Ticks to light a cold fire by rubbing', 'bots.body.press': 'Ticks to open a coconut with a machete (six times this on a rock)', 'bots.body.tile': 'Ticks counted for a tile of walking, when choosing rock or machete', 'bots.body.fishHit': 'Chance a throw catches a fish', 'bots.body.fishTries': 'Throws before they give up', 'bots.body.netAt': 'Twine they gather before they make a net', 'bots.body.poleHit': 'Chance they land a fish that bites their bamboo pole', 'bots.body.fishAt': 'Chance they fish when food is not what they care for most',
-    'bots.brain.needFood': 'How hard an empty belly pulls (other jobs pull about 1)', 'bots.brain.needCold': 'How hard a cold fire pulls when they hold a flint', 'bots.brain.needTorch': 'How hard making a trail torch pulls', 'bots.brain.needRelight': 'How hard relighting a dead trail torch pulls', 'bots.brain.needMat': 'How hard making a sleeping mat pulls', 'bots.brain.needPole': 'How hard making a fishing pole pulls', 'bots.brain.needNet': 'How hard making a net pulls', 'bots.brain.needRing': 'How hard laying the fire ring pulls', 'bots.brain.needBuild': 'How hard a started build pulls', 'bots.brain.needNew': 'How hard starting a new build pulls',
+    'bots.brain.needRoof': 'How hard a thinning roof pulls (mend it)', 'bots.brain.needFood': 'How hard an empty belly pulls (other jobs pull about 1)', 'bots.brain.needCold': 'How hard a cold fire pulls when they hold a flint', 'bots.brain.needTorch': 'How hard making a trail torch pulls', 'bots.brain.needRelight': 'How hard relighting a dead trail torch pulls', 'bots.brain.needMat': 'How hard making a sleeping mat pulls', 'bots.brain.needPole': 'How hard making a fishing pole pulls', 'bots.brain.needNet': 'How hard making a net pulls', 'bots.brain.needRing': 'How hard laying the fire ring pulls', 'bots.brain.needBuild': 'How hard a started build pulls', 'bots.brain.needNew': 'How hard starting a new build pulls',
     'bots.brain.go': 'A job is worth doing when need times dial reaches this', 'bots.brain.stick': 'Stubborn: how much they lean to the job they did last', 'bots.brain.noise': 'Fickle: how much chance is added', 'bots.brain.haul': 'Bamboo carried to a site a trip, at most', 'bots.brain.near': 'Tiles from home they build within', 'bots.brain.sight': 'Tiles from which they see a flint rock', 'bots.brain.keep': 'Coconuts they keep on them', 'bots.brain.larder': 'A table or crate is stocked up to this many of one food', 'bots.brain.explore': 'Hours until a walk out is wanted again', 'bots.brain.company': 'Hours until company is wanted again', 'bots.brain.rest': 'Hours until a rest is wanted again', 'bots.brain.restFor': 'Ticks a rest lasts (half to one and a half times this)', 'bots.brain.chat': 'Ticks they stand with a tribemate', 'bots.brain.far': 'Tiles a walk out goes (least, most)', 'bots.brain.well': 'Tiles from home a well may be', 'bots.brain.want': 'What they build, in this order'
   };
 
@@ -267,7 +268,7 @@
     NOT_HELD: () => having('secret'),
     HANDS_ONLY: () => having('handsOnly').sort((a, b) => THINGS[a].handsOnly - THINGS[b].handsOnly),
     OWNED: () => mapOf(having('owned'), id => THINGS[id].owned),
-    FIRE: () => { const f = TUNE.fire, w = RESOURCES.tree.gives.wood; return { hours: f.hours, stick: f.stick, pot: f.pot, carry: f.carry, perTree: w.each, regrow: w.gaps[w.gaps.length - 1] * 24, gaps: w.gaps, near: f.near, water: f.water, rain: TUNE.rain.fire, pts: f.pts, cook: f.cook }; },
+    FIRE: () => { const f = TUNE.fire, w = RESOURCES.tree.gives.wood; return { hours: f.hours, stick: f.stick, pot: f.pot, carry: f.carry, perTree: w.each, regrow: w.gaps[w.gaps.length - 1] * 24, gaps: w.gaps, near: f.near, water: f.water, rain: TUNE.rain.fire, storm: TUNE.storm.fire, pts: f.pts, cook: f.cook }; },
     KIND: () => mapOf(Object.keys(FIXTURES).filter(k => FIXTURES[k].hides), k => FIXTURES[k].hides),
     KINDS: () => Object.keys(FIXTURES).filter(k => FIXTURES[k].hides).map(k => [k, FIXTURES[k].host]),
     CAMP: () => Object.keys(FIXTURES).filter(k => FIXTURES[k].camp).map(k => [k, FIXTURES[k].host]),
@@ -300,12 +301,23 @@
      weather = { rain: [[from, to], ...] }, the last one open (to: 0) while it falls. Scores are counted back over time (a fire's, a
      sleeper's), so they ask here when it was wet. at: is it raining at t; parts: the time from t0 to t1 cut where rain starts or stops,
      [[a, b, wet], ...]; set: turn it on or off now. */
-  const rain = {
-    at(W, t) { return !!(W && W.rain && W.rain.some(s => t >= s[0] && (!s[1] || t < s[1]))); },
-    parts(W, t0, t1) { if (!(t1 > t0)) return []; const cuts = [t0, t1]; ((W && W.rain) || []).forEach(s => [s[0], s[1]].forEach(u => { if (u > t0 && u < t1) cuts.push(u); }));
-      cuts.sort((a, b) => a - b); const out = []; for (let i = 1; i < cuts.length; i++) out.push([cuts[i - 1], cuts[i], rain.at(W, (cuts[i - 1] + cuts[i]) / 2)]); return out; },
-    set(W, on, now) { W = W || {}; W.rain = W.rain || []; const last = W.rain[W.rain.length - 1], open = !!last && !last[1]; if (on && !open) W.rain.push([now, 0]); if (!on && open) last[1] = now; return W; }
-  };
+  const rain = {};
+  /* THE STORM, A STATE (Tom, 2026-12-10, 06:43: "it needs to have a start and an end"; 06:49: "a clear ladder"). A second list beside the
+     rain's, storm: [[from, to], ...]. level: 0 clear, 1 rain, 2 storm (a storm is rain and more). at: is it wet (rain or storm). parts now
+     also says each stretch's level: [a, b, wet, level]. set(W, on, now, 'storm') turns the storm on or off. */
+  const inSpan = (L, t) => !!L && L.some(s => t >= s[0] && (!s[1] || t < s[1]));
+  Object.assign(rain, {
+    level(W, t) { return !W ? 0 : inSpan(W.storm, t) ? 2 : inSpan(W.rain, t) ? 1 : 0; },
+    at(W, t) { return rain.level(W, t) > 0; },
+    parts(W, t0, t1) { if (!(t1 > t0)) return []; const cuts = [t0, t1]; ((W && W.rain) || []).concat((W && W.storm) || []).forEach(s => [s[0], s[1]].forEach(u => { if (u > t0 && u < t1) cuts.push(u); }));
+      cuts.sort((a, b) => a - b); const out = []; for (let i = 1; i < cuts.length; i++) { if (cuts[i] <= cuts[i - 1]) continue; const l = rain.level(W, (cuts[i - 1] + cuts[i]) / 2); out.push([cuts[i - 1], cuts[i], l > 0, l]); } return out; },
+    set(W, on, now, key) { key = key || 'rain'; W = W || {}; W[key] = W[key] || []; const L = W[key], last = L[L.length - 1], open = !!last && !last[1]; if (on && !open) L.push([now, 0]); if (!on && open) last[1] = now; return W; },
+    /* THE FROND ROOF WEARS (Tom, 2026-12-10, 06:57 to 07:09): steps of wear from 0 (full of fronds) to TUNE.roof.steps (it falls); a step
+       every TUNE.roof.rain game hours of rain, every TUNE.roof.storm of storm. w: { v: steps at t, t }. K: real hours in a game hour. */
+    wear(W, w, now, K) { const R = TUNE.roof, H = 3600000 * (K || 1); w = w || { v: 0, t: now };
+      return rain.parts(W, w.t, now).reduce((v, q) => v + (q[3] === 2 ? (q[1] - q[0]) / H / R.storm : q[3] === 1 ? (q[1] - q[0]) / H / R.rain : 0), w.v || 0); },
+    look(v) { return Math.min(TUNE.roof.steps, Math.floor(v + 1e-9)); }    // 0 full, 1 a little sparse, 2 totally sparse, 3 fallen
+  });
   const CAT = { THINGS, CATEGORIES, PRESETS, BOXES, BUILDS, CRAFTS, FIXTURES, RESOURCES, SPAWN_MAX, SPAWN_CLEAR, TUNE, BOTS, LABELS, VIEWS, grow, take, rain };
   root.SURVIVOR_CATALOG = CAT; if (root.G) root.G.SURVIVOR_CATALOG = CAT;
   if (typeof module !== 'undefined' && module.exports) module.exports = CAT;

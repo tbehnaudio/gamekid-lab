@@ -4758,3 +4758,118 @@ Tom: "the storm takes the roof and leaves the platform"; "start with half price 
 - **The simulator first** (the storm trial; C): the perfect tribe of six, points a player at the end. No storm 1,660. One on day 8: 1,640. One on day 16: 1,609. Days 8 and 20: 1,606. Three (6, 13, 20): 1,598. So a storm costs 1 to 3 in 100; a late one costs more, because twine for the roof is short by then.
 - **How it is built:** a heap is the same building site every build uses, marked as a heap, so the bars, the giving and the finishing are one system. The roof's repair is the same "going up on the platform" the first roof uses.
 - **Not built:** a storm that lasts (the old rule "no fires lit and no mending during a storm"), the tarp (blows away, findable), the storm's own pictures (angled rain, a wiggle then a collapse). The two heap pictures are stand-ins, and the bars for what a heap needs sit over them. The computer players mend a heap only where they already build that thing (the chair).
+
+### 2026-12-10, about 06:00, by voice: the roof on day 5 is fine for now. A NOTE
+
+- Tom, told the roof lands on day 5 for the perfect tribe against an aim of day 6 to 8: "this is for perfect play and ... a real tribe would actually go slower, so it's probably fine to be on the lowest end of the target, is that correct?" Claude: yes. Perfect play is the earliest it can happen, a floor.
+- **So the roof's numbers stand.** How much later a real tribe lands is not measured yet: that is what the three-level breakdown (perfect, core, casual) is for.
+
+### 2026-12-10 06:43, by voice: the storm is a state, with a start and an end. A DECISION, NOT BUILT
+
+- Asked whether the storm should last, Tom: "Yes, it needs to have a start and an end." (As built on 10 December it is one moment. This changes that.)
+- **Its look:** "it would look like rain, but more intense ... the raindrops would come straight down. And then the storm drops would come at a 45 degree angle."
+- **Plants:** "in the rain, none of the plants would do anything. But in a storm, the plants would have a bit of a swaying, blowing animation. Different from the punching or whatever, the kicking or the harvesting animations."
+- **To fix when built:** the stand-in rain of 10 December falls on a slight slant. Rain is to fall straight down.
+- **Claude's suggestions for the rules (C), not answered:**
+  - The host turns the storm on and off, as he does rain. The damage lands when it starts.
+  - While it is on, it counts as rain (no rest without a roof, and with the roof gone that is everyone), no fire can be lit, and nothing can be mended. This is the old rule "no fires lit and no mending during a storm", which needs a storm that lasts.
+  - Tribal Council is untouched, as the old rule says.
+- **Order (Tom's own rule, game before pictures):** the start and end and their rules first, with slanted streaks as a stand-in. The swaying plants are art and come with the art pass, unless Tom wants them sooner.
+
+### 2026-12-10 06:46, by voice: the storm hits at the push of the button, then rains harder. A DECISION, NOT BUILT
+
+- Claude had suggested a warning and the damage partway through (how many games do it). Tom pushed back: "I like it that the storm will just destroy everything with the push of a button. That's sort of the mechanic here. And then the rest of the storm is just sort of like added rain on top of that."
+- **So:** the damage lands the moment the host starts the storm (as built). The storm then stays on, a state, until the host ends it. While it is on it does everything rain does, and more.
+- **The fire penalty is greater in a storm:** "maybe we can make the fire penalty greater so that the fire only can be at level 1." Rain holds a fire to steady (2); a storm holds it to low (1). (C: a dial beside the rain's.)
+- **The warning is the host's to give, if he wants:** "if the host wants, they can start the rain cycle and that could be warning enough. Players might realize, oh, a storm could come." No warning is built in.
+- **A conflict to settle (Claude's catch):** the old rule says "no fires lit ... during a storm". A fire held to low only matters if one can burn. Either fires can be relit in a storm and burn no higher than low, or they cannot be lit at all and the low cap does nothing. Asked of Tom.
+- The old rule's "no mending during a storm" is not touched by this; it stands unless Tom says.
+
+### 2026-12-10 06:49, by voice: the weather ladder; Break as its own button. A DECISION AND A SPITBALL, NOT BUILT
+
+- **The fire in a storm: relit, held to low. DECIDED.** Claude laid out no fire at all against a fire relit at level 1 (a total ban takes the players' choices away and could starve a tribe in a long storm; survival games mostly let you light one in bad weather). Tom: "Okay, let's do that. Let's do a clear clear ladder." **This replaces "no fires lit during a storm"** in the old rule.
+- **The ladder:** clear, a fire can roar (3); rain, held to steady (2); storm, held to low (1). The storm still puts every fire out when it breaks things, so the tribe relights it in the storm.
+- **A SPITBALL (Tom: "I'm just spitballing here"), with Claude asked to weigh it:** "What if destroy the stuff was its own button? That way the host could run rain, then he could run a storm, and then for flavor at any point he could either break everything or he could even fake everyone out and not break everything. That could be even funnier."
+- **Sleep in a storm, a spitball:** "we could add some points back to sleeping ... in the light rain as long as you have a shelter but maybe the shelter doesn't work in a storm i don't know".
+- **Claude's recommendation (C), asked of Tom:**
+  - Break as its own button: yes. Three host controls, Rain, Storm, Break. Each one thing. The fake-out comes free.
+  - Sleep: keep one rule for rain and storm. A roof keeps you earning in both. In a fake-out storm the tribe that built its roof is rewarded for it; when the host presses Break, the roof is gone anyway and everyone is on 0. The storm's own sting is the fire, and the Break.
+  - Light rain already pays under a roof (built today); nothing to add back.
+
+### 2026-12-10 06:49, by voice: a storm wears the roof faster than rain. AN IDEA, NOT BUILT
+
+- Tom: "we could have the storm break the roof faster than the rain and then that means that players would have to maybe go out and repair the roof that could be another tuning".
+- **Fits what is decided (checked):** 9 December, "it should just be the rain that wears it down", mended with fronds. Roof wear is not built yet. This adds a second, faster rate for a storm.
+- **Claude's reading (C):** one wear rate a weather, as dials: rain wears the roof, a storm wears it faster (to start, twice as fast). A worn roof pays less until mended with fronds. Break still takes the roof off whole. So a fake-out storm still costs a tribe fronds, and a long one costs more. To be built with roof wear, after the fish trap and the drying rack.
+
+### 2026-12-10 06:50 to 06:53, by voice: three weather buttons; wear never breaks a roof. DECISIONS, NOT BUILT
+
+- **Three host buttons: Rain, Storm, Break. DECIDED.** Tom: "the break button breaks everything. That's just a trigger that breaks everything, roof included, at the host whim." **This replaces 06:46** ("the storm will just destroy everything with the push of a button"): the storm now breaks nothing by itself. Break can be pressed in a storm, in rain or on a clear day, or never (the fake-out). Today's Storm button (built 10 December, which breaks at once) becomes Break; a Storm that lasts is added beside Rain.
+- **A standing roof pays in a storm. DECIDED.** Tom: "Yes, a standing roof would still pay in a storm as long as you kept your fronds healthy."
+- **Wear never breaks a roof. CORRECTED at 06:54, see below.** Tom: "your roof couldn't break by itself just from taking rain damage, or storm damage twice as fast." Wear lowers what the roof pays; only Break turns it into a heap.
+- **The tarp stops all wear, rain and storm** (Claude's pick from how games do it: the better cover ignores slow wear and only the big event hurts it; Tom put it back in his own words, "the tarp would protect the shelter in rain or storm, but if they didn't have the tarp, then the frond roof would take damage faster and need to be repaired"). Break still takes the roof off and the tarp blows away, findable.
+- **Open, asked of Tom (C):** what a fully worn roof pays. Claude's pick: it falls to the platform's rate (0.35 dry, nothing in rain) and stands there until mended with fronds.
+
+### 2026-12-10 06:54, by voice: a roof worn to zero falls, and costs half its price. A DECISION, NOT BUILT. CORRECTS 06:53
+
+- Claude had logged "wear never breaks a roof" from Tom's words at 06:53. Tom: "No, I was saying that the roof could fully go to zero, right? If you never repaired it while the storm or the rain brought it down." Asked whether at zero it still stands (a few fronds fix it) or falls into a heap: "Right. It would need half its price. That's what I'm thinking."
+- **So:** rain wears a frond roof; a storm wears it twice as fast (C); a tarp stops both. Mended with fronds before it runs out, it is cheap to keep. **Left to run out, it falls into a heap like Break's**, and goes back for half its price (today 10 bamboo, 30 fronds, 15 twine), the same as after Break.
+- So a tribe has two ways to lose a roof: the host's Break, and its own neglect. The cheap fix is to mend it in time.
+- Claude's pick at 06:53 (a worn-out roof stands at the platform's rate) is set aside.
+
+### 2026-12-10 06:57, by voice: the roof shows its wear in three looks, then a heap. A DECISION (the look), NOT BUILT
+
+- Claude had said the roof's wear must be visible, "so a tribe can see it slipping before it falls". Tom: "We could have like a three-tiered visual. Like full of fronds, a little bit sparse, and then totally sparse. And then completely gone and in a heap. And that would be what when you have to pay half price."
+- **So the roof has four states a player can see:**
+  1. full of fronds;
+  2. a little sparse;
+  3. totally sparse;
+  4. gone, a heap: half its price to put back (as after Break).
+- (C, to start) The wear is a number from full to nothing, cut in thirds for the three looks; what the roof pays slides down with it; a few fronds put it back up while it stands. At nothing, it falls. Stand-in pictures first (game before pictures).
+- Also on this call, checked with Tom: the roof differs from the fishing gear (gear works until worn out; the roof pays less as it wears), and that is fine because they do different jobs. What players learn is the same everywhere: worn out costs half to put right.
+
+### 2026-12-10 06:58 to 07:03, by voice: what the roof costs to keep and pays as it wears. DECISIONS, NOT BUILT
+
+- **Keeping it up costs fronds only; letting it fall costs half price.** Tom floated a fallen roof needing only fronds back ("Maybe the twine isn't something that you need to re-add"), then settled it himself: "if you stay on top of your roof, then all you need to do is just nurse it with new fronds now and then. But if you let it break totally, then you have to also reinvest a bit of twine for half price." Asked if the fronds-only rebuild drops out: "Yeah, that's right." **So the heap from neglect is half price, twine included, the same as after Break.**
+- **The roof's pay, an hour of night, by its look** (Tom, 07:03: "Yes, those are good starting"; dials):
+  - full of fronds: 0.5
+  - a little sparse: 0.45 (C)
+  - totally sparse: 0.4 (C)
+  - gone, a heap: the roof pays nothing; sleepers are on the bare platform, 0.35 dry, 0 in rain or a storm.
+- A standing roof pays its rate in rain and in a storm alike. A tarp holds it at the full 0.5 and stops it wearing.
+- For comparison: a mat on the ground 0.25, nothing in rain.
+- Tom may have more questions on this; he asked for time to think.
+
+### 2026-12-10 07:05, by voice: mending the roof costs 10 fronds a step. A DECISION, NOT BUILT
+
+- Claude's pick, Tom: "Yes." **10 fronds tops the roof up one look** (a dial): a little sparse back to full, 10; totally sparse back to full, 20. Nothing else.
+- Against that, a roof let fall costs half its price to put back: 10 bamboo, 30 fronds, 15 twine. The gap is what makes keeping up with it worth doing.
+
+### 2026-12-10 07:05 to 07:09, by voice: how fast the roof wears, and its mending price. DECISIONS, NOT BUILT. REPLACES 10 FRONDS A STEP (07:05)
+
+- Tom on the first pace Claude offered (a step every 12 hours of rain, 6 of storm): "a little slow ... the storm may only be like a one day event. So you may want people to kind of have to check in and coordinate a little bit better." Then, on fronds running out: "you could still lower the number of fronds. You can make it like six instead of ten." Tunings meet in the middle again: a cheaper step, faster wear.
+- **Mending: 6 fronds a step** (a dial). Totally sparse back to full: 12. **Replaces 10 a step, logged at 07:05.**
+- **Wear (dials, game hours):** rain, one step every 6 hours; a storm, twice as fast, one every 3. Left alone, a full roof falls after 18 hours of rain, or 9 of storm.
+- So a day of storm wants three or four mends (about 48 fronds); a day of rain about 24. A fallen roof costs half price: 10 bamboo, 30 fronds, 15 twine.
+- **Claude's caution, answered:** rain had been "flavor, not punishing" (said of the fire, 01:25). At this pace a roof left alone in plain rain falls in 18 hours. Tom: "Let's start with a little punishing." (The same as "start strict, then ease up".)
+- To check in the simulator when it is built: whether a tribe that keeps its roof up still has fronds for the rest (mats are leaves; fronds go to the platform, the roof, trail torches and mending). If not, fronds grow back faster or the wear slows.
+
+### 2026-12-10 07:11, by voice: computer players use the shelter. A DECISION, NOT BUILT
+
+- Claude's pick: computer players take a free mat tile on the platform at night (first come, first served, like anyone), and the ones with a Build dial top the roof up when it reaches a little sparse. Tom: "Yes, having the computer players the access to do everything that a real player would do is good, in my opinion."
+- This is the rule of 7 December again ("simulate every mechanic that is available for real players"): without it the slow test seasons have nobody on the platform and nobody mending, and their numbers come out wrong.
+- Still owed under the same rule: computer players building the platform and the roof, repairing heaps after Break, mending benches, building the bench, using the fish trap once it is in.
+
+### 2026-12-10, BUILT: Rain, Storm and Break; the roof wears and is mended; computer players use the shelter
+
+Built on Tom's "Build now" (07:12), from the decisions of 06:43 to 07:11.
+
+- **Three host buttons** under Events, Weather: Rain (on and off), Storm (on and off), Break (a moment, asks OK?). Today's single storm button became Break; a storm now breaks nothing by itself.
+- **The ladder:** clear 3, rain 2, storm 1. A fire can be lit in a storm and burns low.
+- **A storm is rain and more:** no rest without a roof, no chair paying, the roof wearing twice as fast.
+- **The roof wears** a step every 6 game hours of rain, every 3 of storm, through three looks (full, a little sparse, totally sparse: 0.5, 0.45, 0.4 an hour of night, rain or storm alike). A at the roof with 6 fronds mends a step. Worn right through, it falls: the platform again, the roof to put back for half its price (10 bamboo, 30 fronds, 15 twine). The host's page makes it fall.
+- **Computer players** lay their mat on a free tile of their tribe's platform or roof at night (a roofed one first), and builders mend the roof once it shows wear (machete fetched, 6 fronds cut by their palm rule, machete back).
+- **Pictures (stand-ins):** rain straight down; a storm darker, its drops at 45 degrees; the roof's two worn looks show the bamboo frame through gaps.
+- **Two old rules replaced, and said so:** "no fires lit ... during a storm" (Tom chose the fire held low, 06:49), and "no mending during a storm" (Claude's reading: the roof wears fastest in a storm and Tom wants tribes to "check in and coordinate" to mend it, 07:05; so mending must go on in one). Flagged to Tom.
+- **The simulator first** (C), the perfect tribe of six. Rain trial: with the roof wearing, a quarter of the hours wet costs about 134 fronds a season in mending, half wet about 266; no roof fell and no mend was missed for want of fronds. Storm trial (a storm lasts the day): no storm 1,660 points each; a storm on day 8 and no Break 1,652; with Break 1,632; one on day 16 with Break 1,600; two 1,589; three 1,570.
+- **Not built:** the tarp; plants swaying in a storm (art pass); the inside view. Computer players do not yet build the platform or roof, repair heaps, or build and mend the bench.

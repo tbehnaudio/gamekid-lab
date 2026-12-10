@@ -450,6 +450,17 @@
     add('relight', hot1 ? BRAIN.needRelight : 0, Math.max(dial('build'), dial('fire')) * tilt, () => { const job = { kind: 'relight', claim: 'torch' + dim.x + ',' + dim.y, limit: 21600 }, pk1 = botPack(p.cast);
       return botGo(p, job, [dim.x, dim.y], () => { const i = (HOST.crew.ground || []).indexOf(dim); if (i < 0) return botHome(p); HOST.crew.ground.splice(i, 1); pk1.ttorch = 1; HOST.quiet();
         botLeg(p, job, [hot1.x, hot1.y], 'carry', BOTS.work / 2, () => { if (hot1.until > Date.now()) { pk1.ttorch = 0; pk1.ttorch_l = 1; } botLeg(p, job, [dim.x, dim.y], 'carry', BOTS.work / 2, () => { const it = pk1.ttorch_l > 0 ? 'ttorch_l' : 'ttorch'; pk1.ttorch = 0; pk1.ttorch_l = 0; HOST.crew.ground.push({ map: 'world', x: dim.x, y: dim.y, item: it, by: dim.by || p.who }); HOST.quiet(); botHome(p); }); }); }); });
+    /* THE ROOF (Tom, 2026-12-10, 07:11: computer players do "everything that a real player would do"). When the tribe's roof shows wear (a
+       little sparse), one who cares for building fetches the machete, cuts TUNE.roof.mend fronds by their palm rule, walks the machete back
+       and mends a step. */
+    const RF = window.SURVIVOR_CATALOG.TUNE.roof, RC = window.SURVIVOR_CATALOG.rain, roofT = dial('build') > 0 ? HOST.crew.things.find(c => c.kind === 'shelter' && !c.of && c.map === 'world' && nearHome(p, c) && c.wear && RC.look(RC.wear(HOST.crew.weather, c.wear, now, GK())) >= 1 && !botClaim['roof' + c.id]) : null;
+    const machR = roofT ? toolNear(p, 'machete') : null, palmR = machR ? nearestOf(p, L.palms, frondOk) : null;
+    add('roof', palmR ? BRAIN.needRoof : 0, dial('build') * tilt, () => { const job = { kind: 'roof', claim: 'roof' + roofT.id, limit: BOTS.jobMins * 3600 }, pk1 = botPack(p.cast);
+      const mend = () => botLeg(p, job, [roofT.x, roofT.y], 'carry', BOTS.work, () => { const t = Date.now(); if (roofT.kind === 'shelter' && roofT.wear && (pk1.frond || 0) >= RF.mend) { pk1.frond -= RF.mend; roofT.wear = { v: Math.max(0, RC.wear(HOST.crew.weather, roofT.wear, t, GK()) - 1), t }; deedOf(p.cast, 'build', RF.mend); HOST.quiet(); } botHome(p); });
+      const back = () => botLeg(p, job, [machR.x, machR.y], 'return', BOTS.work / 2, () => { if (pk1.machete > 0) { pk1.machete = 0; machR.put(); p.tools = {}; HOST.quiet(); } (pk1.frond || 0) >= RF.mend ? mend() : botHome(p); });   // THE MACHETE GOES STRAIGHT BACK
+      const cut = () => { if ((pk1.frond || 0) >= RF.mend || !(pk1.machete > 0)) return back(); const q = nearestOf(p, L.palms, frondOk); if (!q) return back();
+        botLeg(p, job, q, 'go', BOTS.work / 2, () => { const k = q[0] + ',' + q[1]; while (pk1.machete > 0 && (pk1.frond || 0) < RF.mend && frondOk(q) && cutFrond(k, Date.now())) { pk1.frond = (pk1.frond || 0) + 1; HOST.quiet(); } cut(); }); };
+      return botGo(p, job, [machR.x, machR.y], () => { if (!machR.take()) return botHome(p); pk1.machete = 1; p.tools = { machete: 1 }; HOST.quiet(); cut(); }); });
     /* THEIR MAT (Tom, 2026-12-03: "Nobody starts with a mat: you craft it, 3 green fronds"; "weaving a mat is the first job of the
        season"; 2026-12-07: computer players do every mechanic a real player can). The Rest dial is how much they care to sleep well:
        at 0 they never weave one. The tribe's machete is fetched, three fronds cut by the frond rule of their Tribe-minded dial (never
@@ -588,8 +599,13 @@
     const B = p.cast.bot || {}, back = HOST.SEA.nextOnline(p.cast, now), night = HOST.SCH.islandNight(HOST.crew.season, now, back), day = (back - now) / 3600000 - night;
     const taken = (x, y) => HOST.people.some(q => q !== p && q.chair && q.chair.x === x && q.chair.y === y);
     const chair = day > night ? HOST.crew.things.filter(c => (c.kind === 'chair' || c.kind === 'bench') && c.map === 'world' && nearHome(p, c) && !taken(c.x, c.y)).sort((a, b) => (Math.abs(a.x - p.x) + Math.abs(a.y - p.y)) - (Math.abs(b.x - p.x) + Math.abs(b.y - p.y)))[0] : null;
-    if (chair) return [chair.x, chair.y, 'chair']; if (B.matAt) return [B.matAt.x, B.matAt.y, 'mat']; return null;
+    if (chair) return [chair.x, chair.y, 'chair']; if (B.matAt) { const t = bedFree(p); if (t) { B.matAt = { map: 'world', x: t.x, y: t.y }; p.matAt = B.matAt; HOST.quiet(); } return [B.matAt.x, B.matAt.y, 'mat']; } return null;
   }
+  /* THE SHELTER'S TILES (Tom, 2026-12-10, 07:11: computer players do "everything that a real player would do"). Going to bed with a mat, they
+     lay it on a free tile of their tribe's platform or roofed shelter, first come, first served: one with nobody's mat on it. A roofed one first. */
+  function bedFree(p) { const B = p.cast.bot || {}, mats = Object.values(HOST.crew.mats || {}).concat(HOST.people.filter(q => q !== p && q.matAt).map(q => q.matAt)), on = c => mats.some(m => m && m.map === c.map && m.x === c.x && m.y === c.y);
+    if (B.matAt && HOST.crew.things.some(c => (c.kind === 'platform' || c.kind === 'shelter') && c.map === B.matAt.map && c.x === B.matAt.x && c.y === B.matAt.y)) return null;   // already on one
+    return HOST.crew.things.filter(c => (c.kind === 'platform' || c.kind === 'shelter') && c.map === 'world' && nearHome(p, c) && !on(c)).sort((a, b) => (b.kind === 'shelter') - (a.kind === 'shelter') || (Math.abs(a.x - p.x) + Math.abs(a.y - p.y)) - (Math.abs(b.x - p.x) + Math.abs(b.y - p.y)))[0] || null; }
   function botShift(p) {
     const c = p.cast, B = c.bot || (c.bot = { v: 0, t: Date.now(), fed: 0 }), now = Date.now(), on = !HOST.SEA.onlineAt || HOST.SEA.onlineAt(c, now);
     if (on) { if (B.off) { B.off = null; p.chair = null; if (!p.seen && !p.away) { p.seen = true; p.x = p.home.x; p.y = p.home.y; HOST.snap(p); } p.botWait = 60 + Math.random() * 600; HOST.quiet(); } return false; }   // its hours have begun: back
@@ -623,5 +639,5 @@
       botThink(p);
     });
   }
-  window.SURVIVOR_BOTS = { BOTS, botsMode, isBot, botFree, stepOfV, botBelly, GK, dayKey, botLand, palmGapsAt, botClaim, nearestOf, botPack, botToolsBack, EATS, cookPlan, botCook, GROW, frondsOf, leavesOf, torchSpot, botDone, BRAIN, lvlOfW, botThirst, stickN, canesAt, botSpot, botScores, botThink, botRegard, botPick, stepBots };
+  window.SURVIVOR_BOTS = { bedFree, BOTS, botsMode, isBot, botFree, stepOfV, botBelly, GK, dayKey, botLand, palmGapsAt, botClaim, nearestOf, botPack, botToolsBack, EATS, cookPlan, botCook, GROW, frondsOf, leavesOf, torchSpot, botDone, BRAIN, lvlOfW, botThirst, stickN, canesAt, botSpot, botScores, botThink, botRegard, botPick, stepBots };
 })();

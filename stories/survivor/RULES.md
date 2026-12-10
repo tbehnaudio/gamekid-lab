@@ -239,24 +239,26 @@ See it all on `survivor_balance.html`.
 - Bench: 18 bamboo, 4 twine (C), two tiles, 2 points. No one gives more than half. Each seat is a chair. Both seats filled: 0.50 an hour each, at most 2 hours a day.
 - TODO bench: carried by two; a storm breaks it; bots build one.
 
-## The shelter (two tiers BUILT 2026-12-10)
+## The shelter (two tiers BUILT 2026-12-10; roof wear BUILT 2026-12-10)
 - Shelter platform: 20 bamboo, 30 fronds (C). Three tiles; one mat a tile, first come, first served. 2 points (C).
 - Shelter roof: 20 bamboo, 60 fronds, 30 twine (C). Goes up on a platform, which keeps working until the last piece is in. 3 points (C).
-- Sleep, an hour of night (C, dials): mat on the ground 0.25, on the platform 0.35, under the roof 0.5. In rain only the roof pays.
-- TODO: the inside view (room for 14), roof wear and mending with fronds, the tarp, walls (held back).
+- Sleep, an hour of night (dials): mat on the ground 0.25, on the platform 0.35, under a full roof 0.5, a little sparse 0.45, totally sparse 0.4. A standing roof pays in rain and storm alike.
+- The frond roof wears: a step every 6 game hours of rain, every 3 of storm (dials, `TUNE.roof`). Three looks: full, a little sparse, totally sparse. 6 fronds mend a step (A at the roof).
+- Worn right through it falls: the platform again, the roof to put back for half its price, as after Break. Keeping it up costs fronds only.
+- Computer players lay their mat on a free tile of their tribe's platform or roof at night, and those with a Build dial mend the roof once it shows wear.
+- TODO: the tarp (holds the roof at full and stops its wear; blows away at Break, findable), the inside view (room for 14), walls (held back).
 
-## Weather and storms (rain and the storm BUILT 2026-12-10)
-- One sky for everyone. Only the host sends it. It lasts while he has it on. (Host: Events, Weather, Rain on or off.)
-- Rain: a fire is no higher than steady (level 2) (C, a dial: `TUNE.rain.fire`). It pays and cooks at that level. Wood burns as usual. (Tom, 2026-12-10.)
-- Rain: sleeping on a mat pays 0 (Tom, 2026-12-10). Only a roof will keep you earning; none is built yet. This replaces "without a tarp everyone sleeps at 0.25".
-- Rain: a chair or bench stops paying too (Tom, 2026-12-10: "It's the cleaner option"; replaces "rain or shine" of 3 December). Only the dry hours of day count.
-- When it rained is kept with the crew (`crew.weather`), so scores counted later still know which hours were wet.
-- Storm (BUILT 2026-12-10): the host fires it (Events, Weather, Storm, then OK?). Every camp at once, in a moment.
-- What it breaks says so in `catalog.js` (`storm: true`): chair, bench, the shelter's roof. Not the platform, the table, the racks, the stone fire pit.
-- A broken chair or bench is a heap where it stood. It is repaired for half its price, rounded up (`TUNE.storm.repair`). No points while broken. It cannot be carried or taken down.
-- The roof comes off and the platform stays. The roof goes back for half its price.
-- Fires and lit trail torches go out.
-- TODO: a storm that lasts (no lighting or mending during it), the tarp blowing away, the storm's own pictures.
+## Weather (Rain, Storm and Break BUILT 2026-12-10)
+- One sky for everyone. Only the host sends it. Three buttons under Events, Weather: Rain and Storm stay on until he turns them off; Break is a moment and asks OK? first (Tom, 2026-12-10, 06:53).
+- The ladder (06:49): clear, a fire can roar (3); rain holds it to steady (2, `TUNE.rain.fire`); a storm to low (1, `TUNE.storm.fire`). It pays and cooks at that level. Wood burns as usual. A fire can be lit in a storm (this replaces "no fires lit during a storm").
+- Rain or storm: no rest without a roof. A mat on the ground or the platform pays 0; a chair or bench pays 0 (replaces "rain or shine" of 3 December).
+- A storm wears the roof twice as fast as rain. Mending goes on in a storm (it has to: the roof wears fastest then). This replaces "no mending during a storm".
+- Break (any weather, or never: the fake-out). What it breaks says so in `catalog.js` (`storm: true`): chair, bench, the shelter's roof. Not the platform, the table, the racks, the stone fire pit.
+- A broken chair or bench is a heap where it stood, repaired for half its price, rounded up (`TUNE.storm.repair`). No points while broken. It cannot be carried or taken down. The roof comes off and the platform stays; the roof goes back for half.
+- Break puts fires and lit trail torches out. Players see THE CAMP IS WRECKED.
+- No warning is built in. If the host wants one, he starts rain first.
+- When it rained and stormed is kept with the crew (`crew.weather`), so scores counted later know the wet hours.
+- Pictures (stand-ins): rain falls straight down; a storm is darker, its drops at 45 degrees. TODO: plants swaying in a storm (art pass).
 
 ## Fishing
 - Needs the gear, and the gear is won.

@@ -347,11 +347,13 @@
     [[2, 4], [7, 6], [11, 4], [4, 9], [9, 10], [13, 8]].forEach(([x, y]) => { p.rect(x, y, 3, 1, EM); p.px(x + 1, y + 1, EM); });       // fronds laid on it
     if (side === 'l') p.rect(1, 12, 2, 3, IN); if (side === 'r') p.rect(13, 12, 2, 3, IN); };
   const bedMat = p => { p.rect(3, 4, 10, 8, IN); p.rect(4, 5, 8, 6, CR); p.rect(4, 7, 8, 1, WN); p.rect(4, 9, 8, 1, WN); };
-  const roofPic = (p, side) => { const x0 = side === 'l' ? 1 : 0, x1 = side === 'r' ? 15 : 16;
+  const roofPic = (p, side, sparse) => { const x0 = side === 'l' ? 1 : 0, x1 = side === 'r' ? 15 : 16;
     p.rect(x0, 14, x1 - x0, 1, PE); p.rect(x0, 1, x1 - x0, 11, IN); p.rect(x0 + (side === 'l' ? 1 : 0), 2, x1 - x0 - (side === 'm' ? 0 : 1), 9, EM);
     for (let y = 3; y < 11; y += 2) for (let x = x0 + 1 + (y % 4 === 3 ? 0 : 2); x < x1 - 1; x += 4) p.rect(x, y, 2, 1, TL);                // the thatch
     p.rect(x0, 6, x1 - x0, 1, MT);                                                                                         // the ridge
-    if (side === 'l') p.rect(1, 11, 2, 4, IN); if (side === 'r') p.rect(13, 11, 2, 4, IN); if (side === 'm') p.rect(0, 12, 16, 1, WN); };
+    if (side === 'l') p.rect(1, 11, 2, 4, IN); if (side === 'r') p.rect(13, 11, 2, 4, IN); if (side === 'm') p.rect(0, 12, 16, 1, WN);
+    /* worn thin (Tom, 2026-12-10, 06:57: "full of fronds, a little bit sparse, and then totally sparse"): gaps where the bamboo frame shows */
+    if (sparse) [[3, 3], [10, 8], [6, 9], [12, 3], [1, 8], [8, 2], [4, 5], [13, 9]].slice(0, sparse * 4).forEach(([x, y]) => { if (x >= x0 && x + 3 <= x1) { p.rect(x, y, 3, 2, AM); p.rect(x, y + 1, 3, 1, WN); } }); };
   const heapPic = (p, x0, x1) => { p.rect(x0, 13, x1 - x0, 2, PE); [[x0, 10, 7], [x0 + 4, 8, 8], [x0 + 1, 6, 6], [x0 + 5, 11, 7]].forEach(([x, y, w], i) => { const ww = Math.min(w, x1 - x); if (ww <= 0) return; p.rect(x, y, ww, 2, IN); p.rect(x, y, ww, 1, i % 2 ? AM : WN); p.px(x + (ww >> 1), y, IN); }); p.rect(x0 + 3, 4, 1, 4, IN); p.rect(Math.min(x1 - 2, x0 + 9), 5, 1, 5, IN); };
   G.ISLAND_ART = {
     /* the flint rock where it lies: black, jagged, a glint on it; nothing else on the island looks like it */
@@ -391,6 +393,8 @@
     platform: p => bedPic(p, 'l'), platform_m: p => bedPic(p, 'm'), platform_r: p => bedPic(p, 'r'),
     platform_mat: p => { bedPic(p, 'l'); bedMat(p); }, platform_m_mat: p => { bedPic(p, 'm'); bedMat(p); }, platform_r_mat: p => { bedPic(p, 'r'); bedMat(p); },
     shelter: p => roofPic(p, 'l'), shelter_m: p => roofPic(p, 'm'), shelter_r: p => roofPic(p, 'r'),
+    shelter_s1: p => roofPic(p, 'l', 1), shelter_s1_m: p => roofPic(p, 'm', 1), shelter_s1_r: p => roofPic(p, 'r', 1),
+    shelter_s2: p => roofPic(p, 'l', 2), shelter_s2_m: p => roofPic(p, 'm', 2), shelter_s2_r: p => roofPic(p, 'r', 2),
     /* WHAT A STORM BROKE (Tom, 2026-12-10: "Two heap pictures to start, a small and a large"). Stand-ins: a pile of snapped bamboo. The
        large one is two tiles, its left and right halves. */
     heap: p => heapPic(p, 2, 14), heap_l: p => heapPic(p, 2, 16), heap_r: p => heapPic(p, 0, 14),
@@ -782,8 +786,11 @@
     /* NIGHT: the world tinted (multiplied), with a warm glow round every light. m.dark, m.dusk: 0 to 1; m.lights: [tile x, tile y
        (this room's), radius in tiles, a number that sets its flicker apart]; m.NIGHT: the colours and sizes (catalog.js, TUNE.night) */
     /* RAIN: a plain stand-in (the game before the pictures). The world a shade greyer, and short slanting streaks falling across it. */
-    rain() { const c = G.ctx, t = G.tick; c.save(); c.globalCompositeOperation = 'multiply'; c.fillStyle = 'rgb(206,214,226)'; c.fillRect(0, 0, 160, 144); c.restore();
-      c.fillStyle = 'rgba(232,240,250,0.75)'; for (let i = 0; i < 46; i++) { const x = (i * 53 + t * 2) % 172 - 6, y = (i * 97 + t * 5) % 156 - 6; c.fillRect(x, y, 1, 2); c.fillRect(x - 1, y + 2, 1, 2); } },
+    /* RAIN falls straight down; A STORM is heavier, darker, and its drops come in at 45 degrees (Tom, 2026-12-10, 06:43). Stand-ins. level: 1 or 2 */
+    rain(level) { const c = G.ctx, t = G.tick, storm = level === 2; c.save(); c.globalCompositeOperation = 'multiply'; c.fillStyle = storm ? 'rgb(176,186,204)' : 'rgb(206,214,226)'; c.fillRect(0, 0, 160, 144); c.restore();
+      c.fillStyle = storm ? 'rgba(236,242,252,0.85)' : 'rgba(232,240,250,0.75)';
+      if (!storm) { for (let i = 0; i < 46; i++) { const x = (i * 53) % 166 - 3, y = (i * 97 + t * 5) % 156 - 6; c.fillRect(x, y, 1, 4); } return; }
+      for (let i = 0; i < 90; i++) { const s = t * 6, x = (i * 53 + s) % 190 - 20, y = (i * 97 + s) % 170 - 14; for (let k = 0; k < 4; k++) c.fillRect(x + k, y + k, 1, 1); } },
     night(m) { const NIGHT = m.NIGHT;
       if (!nightCv) { nightCv = document.createElement('canvas'); nightCv.width = 160; nightCv.height = 144; }
       const x = nightCv.getContext('2d'), k = m.dark, w = m.dusk * (1 - k * 0.6), mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));

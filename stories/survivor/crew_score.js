@@ -33,8 +33,8 @@
     Object.keys(by).forEach(n => { const fs = by[n]; if (!L[n]) { L[n] = { v: fs.reduce((a, c) => a + SF.score(c, now), 0), t: now }; return; }
       const q = L[n]; if (now <= q.t) return; const cuts = [q.t, now];
       fs.forEach(c => { if (c.since > q.t && c.since < now) cuts.push(c.since); [c.until || 0, c.until0 || 0].forEach(u => [0, 1, 2].forEach(k => { const t = u - k * FR.hours * H / 3; if (t > q.t && t < now) cuts.push(t); })); });
-      ((HOST.crew.weather && HOST.crew.weather.rain) || []).forEach(s => [s[0], s[1]].forEach(t => { if (t > q.t && t < now) cuts.push(t); }));   // where rain started or stopped: in rain a fire pays no higher than FR.rain
-      cuts.sort((a, b) => a - b); for (let i = 1; i < cuts.length; i++) { const mid = (cuts[i - 1] + cuts[i]) / 2, top = Math.min(Math.max(0, ...fs.map(c => lvl(c, mid))), RAINCAT.at(HOST.crew.weather, mid) ? FR.rain : 3); q.v += (FR.pts[top] || 0) * (cuts[i] - cuts[i - 1]) / H; }
+      ((HOST.crew.weather && HOST.crew.weather.rain) || []).concat((HOST.crew.weather && HOST.crew.weather.storm) || []).forEach(s => [s[0], s[1]].forEach(t => { if (t > q.t && t < now) cuts.push(t); }));   // where rain started or stopped: in rain a fire pays no higher than FR.rain
+      cuts.sort((a, b) => a - b); for (let i = 1; i < cuts.length; i++) { const mid = (cuts[i - 1] + cuts[i]) / 2, top = Math.min(Math.max(0, ...fs.map(c => lvl(c, mid))), [3, FR.rain, FR.storm][RAINCAT.level(HOST.crew.weather, mid)]); q.v += (FR.pts[top] || 0) * (cuts[i] - cuts[i - 1]) / H; }
       q.t = now; });
     return L;
   }
@@ -74,7 +74,22 @@
      a mat under the roof. What stands under the mat decides. Only the roof keeps you earning in rain. */
   const bedUnder = p => (p.matAt && HOST.crew.things.find(c => (c.kind === 'platform' || c.kind === 'shelter') && c.map === p.matAt.map && c.x === p.matAt.x && c.y === p.matAt.y)) || null;
   const roofed = p => { const b = bedUnder(p); return !!b && b.kind === 'shelter'; };
-  const sleepRate = p => { if (!onOwnMat(p)) return 0; const b = bedUnder(p); return (!b ? SLEEP.mat : b.kind === 'shelter' ? SLEEP.roof : SLEEP.platform) / HOST.GK(); };   // (points are paid by the game hour)
+  /* THE ROOF WEARS (Tom, 2026-12-10, 06:57 to 07:09): full 0.5, a little sparse 0.45, totally sparse 0.4 (TUNE.sleep.worn), rain or storm alike.
+     Worn right through it falls (below, roofTick): sleepers are on the bare platform again. Its wear is kept on its first tile. */
+  const bedRoot = c => c && c.of ? HOST.crew.things.find(q => q.id === c.of) || c : c;
+  const roofWear = (c, t) => RAINCAT.wear(HOST.crew.weather, bedRoot(c).wear, t, HOST.GK());
+  const roofRate = (c, t, wet) => { const l = RAINCAT.look(roofWear(c, t)); return l <= 0 ? SLEEP.roof : SLEEP.worn[l - 1] != null ? SLEEP.worn[l - 1] : wet ? 0 : SLEEP.platform; };   // (fallen: the bare platform, nothing in the wet)
+  const sleepRate = p => { if (!onOwnMat(p)) return 0; const b = bedUnder(p); return (!b ? SLEEP.mat : b.kind === 'shelter' ? roofRate(b, Date.now(), RAINCAT.at(HOST.crew.weather, Date.now())) : SLEEP.platform) / HOST.GK(); };   // (points are paid by the game hour)
+  /* the points of night slept from t0 to t1 under this roof: cut where the weather changes and every quarter hour, each piece at the roof's look then */
+  function roofSleep(p, S, t0, t1) { const b = bedUnder(p); let v = 0;
+    RAINCAT.parts(HOST.crew.weather, t0, t1).forEach(q => { for (let a = q[0]; a < q[1]; a += 900000) { const e = Math.min(q[1], a + 900000); v += roofRate(b, (a + e) / 2, q[2]) * HOST.SCH.islandNight(S, a, e); } });
+    return v / HOST.GK(); }
+  /* a roof worn right through falls (Tom, 06:54: "It would need half its price"): its tiles are the platform again and the roof goes back up
+     for TUNE.storm.repair of its price, as after Break. Run by the host's page, the island's server. */
+  function roofTick(now) { const B = window.SURVIVOR_CATALOG.BUILDS, K = window.SURVIVOR_CATALOG.TUNE, part = n => { const o = {}; Object.keys(n).forEach(k => { o[k] = Math.ceil(n[k] * K.storm.repair); }); return o; }; let any = false;
+    HOST.crew.things.forEach(c => { if (c.kind !== 'shelter' || c.of) return; if (!c.wear) { c.wear = { v: 0, t: now }; any = true; return; }
+      if (roofWear(c, now) < K.roof.steps - 1e-9) return; HOST.crew.things.forEach(q => { if (q === c || q.of === c.id) q.kind = 'platform'; }); delete c.wear; c.up = { makes: 'shelter', need: part(B.shelter.needs), got: {}, by: 'WEAR', fix: true }; any = true; });
+    return any; }
   const outOfGame = p => HOST.isBot(p) ? !!(p.cast.bot && p.cast.bot.off) : !!p.real && Date.now() - (HOST.lastAlive[p.who] || 0) > HOST.GRACE;   // a computer player is out of the game when it has logged off
   const asleep = p => !!(p.cast && outOfGame(p) && !HOST.onLeave(p) && !p.away && !HOST.tripOf(p) && sleepRate(p) > 0);
   /* IN A CHAIR BY DAY: the same, by day and in a chair of the camp's ("It pays on its own, not out of sleep's"). */
@@ -86,7 +101,7 @@
     HOST.people.forEach(p => { if (!p.cast || !(p.real || (HOST.isBot(p) && HOST.botsMode() !== 'off'))) return; if (HOST.isBot(p) && p.cast.bot && p.cast.bot.matAt) p.matAt = p.cast.bot.matAt; const z = p.cast.sleep || (p.cast.sleep = { v: 0, t: now }), d = p.cast.sit || (p.cast.sit = { v: 0, t: now });
       /* SLEEPING IN THE RAIN PAYS 0 (Tom, 2026-12-10: "the rain should make sleeping, if you're in the rain, 0 points"). Without a roof
          only the dry hours of night count; under the shelter's roof every hour does. */
-      if (asleep(p)) { const h = roofed(p) ? HOST.SCH.islandNight(S, z.t, now) : RAINCAT.parts(HOST.crew.weather, z.t, now).reduce((a, q) => a + (q[2] ? 0 : HOST.SCH.islandNight(S, q[0], q[1])), 0); if (h > 0) { z.v += sleepRate(p) * h; any = true; } }
+      if (asleep(p)) { if (roofed(p)) { const v = roofSleep(p, S, z.t, now); if (v > 0) { z.v += v; any = true; } } else { const h = RAINCAT.parts(HOST.crew.weather, z.t, now).reduce((a, q) => a + (q[2] ? 0 : HOST.SCH.islandNight(S, q[0], q[1])), 0); if (h > 0) { z.v += sleepRate(p) * h; any = true; } } }
       /* A CHAIR IN THE RAIN STOPS PAYING (Tom, 2026-12-10, 05:47: "Yes, a chair in the rain should stop paying. It's the cleaner option"; it
          replaces "rain or shine" of 3 December). Only the dry hours of day count, for the chair and for two on a bench. */
       const dryDay = RAINCAT.parts(HOST.crew.weather, d.t, now).reduce((a, q) => a + (q[2] ? 0 : (q[1] - q[0]) / 3600000 - HOST.SCH.islandNight(S, q[0], q[1])), 0);
@@ -98,7 +113,8 @@
         const hp = Math.min(h, SLEEP.pairHours - d.pairH); if (hp > 0) { d.v += (SLEEP.pair - SLEEP.chair) * hp; d.pairH += hp; any = true; } }
       z.t = now; d.t = now; });
     const sat = HOST.people.filter(p => p.chair && inChair(p)).map(p => ({ who: p.who, x: p.x, y: p.y })), was = JSON.stringify(HOST.crew.sitting || []);
-    if (JSON.stringify(sat) !== was) { HOST.crew.sitting = sat; any = true; }   // who is in which chair: one to a chair (data.js, chairSit)
+    if (JSON.stringify(sat) !== was) { HOST.crew.sitting = sat; any = true; }
+    if (roofTick(now)) any = true;   // who is in which chair: one to a chair (data.js, chairSit)
     if (any) HOST.quiet();
   }
   const LVLWORD = ['out', 'low', 'medium', 'high'];

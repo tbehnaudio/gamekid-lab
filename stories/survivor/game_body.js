@@ -147,8 +147,8 @@ window.SURVIVOR_G_BODY = function (HOST) {
     G.SURVIVOR_VIEW.night({ dark: N.dark, dusk: N.dusk, lights, NIGHT });
   }
   /* RAIN falls on the island when the host says so (crew.weather; catalog.js, rain). The rules say whether; story_art.js paints it. */
-  G.survivorRain = () => CAT.rain.at(HOST.crew.weather, Date.now());
-  function drawRain() { if (G.state.scene !== 'world' || !G.map || !G.map.world || !G.survivorRain()) return; G.SURVIVOR_VIEW.rain(); }
+  G.survivorRain = () => CAT.rain.level(HOST.crew.weather, Date.now());   // 0 clear, 1 rain, 2 storm
+  function drawRain() { if (G.state.scene !== 'world' || !G.map || !G.map.world) return; const l = G.survivorRain(); if (l) G.SURVIVOR_VIEW.rain(l); }
   window.addEventListener('load', () => { const i = G.overlays.findIndex(f => f.name === 'drawThirst'); G.overlays.splice(i < 0 ? G.overlays.length : i, 0, drawRain, drawNight); });   // over the world, under the belly and the rest
   G.overlays.push(function drawThirst() {                        // small, under the belly: three cells, water in as many as the level
     if (G.state.scene !== 'world' || !G.S || G.dlg || !G.cam) return; const lvl = thirstLvl();
