@@ -5179,3 +5179,11 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - **Why:** someone is on most hours, so the trap is emptied before it ever holds more than one; what limits it is how quickly a fish comes, not how many it holds. And the empty bellies do not come from too little food: they are core and casual players away at meal times. More food at camp, from a trap or a basket, does not reach a belly that is not there to eat.
 - **So (Claude):** the trap cannot fix that hunger. What would is the belly itself (a slower drain while away, or a full belly lasting longer). The trap stays as it is, a small passive extra; its makeover can wait for real play.
 - The simulator's trap now fills one fish a gap for as many gaps as it has (it held 2 by rule before).
+
+### 2026-12-10 18:04 to 18:05, by voice: is eating the easy part? A trial: everyone keeps fed
+- Tom: "isn't eating kind of like ... one of the easiest things that you can do to just keep your belly full and earn passive points ... Or ... you have nothing to eat, so you have to grind, and that's where the grinder comes into play?" Claude: mostly the first; food is rarely short, the belly is a clock (8 hours full to empty), so food points mostly measure how often you check in; Claude's pick, leave the belly as it is. Tom: "Could you run a simulation where everybody does a good job at keeping their belly full and see how much better the grinder does just off of his doer points?"
+- **Run (mixed tribe, ten seasons; everyone comes on to eat when due, by day):**
+  - as today: grades 100 / 86 / 76; food 988 / 864 / 813; doer 338 / 234 / 103; water 156 / 128 / 118.
+  - **everyone keeps fed: grades 100 / 91 / 80**; food 924 / 911 / 881 (nearly level); doer 405 / 266 / 113; water 155 / 127 / 117.
+- **So:** with bellies kept full, food stops separating players; the steps come from doer points (a grinder about 3 and a half times a casual player) and water. A staircase remains, a little flatter (B 91, C 80 against the aim of 85 and 75). Today about a third of the step comes from meals missed while away, and two thirds from what players do.
+- Simulator switch: EATALL (a trial only).

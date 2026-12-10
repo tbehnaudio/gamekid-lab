@@ -57,7 +57,7 @@ function plants(n, give) { const each = give.each || give.once || 1, gaps = give
    happens if a season is like rainy or not rainy"). A season's rain is a list of hours, true where it falls. rainPlan makes one: about `share`
    of the hours wet, in spells of about `spell` hours (C), from a seed, so a run can be made again. Rain does what the game does: nobody
    without a roof earns sleep, and a fire pays and cooks no higher than T.rain.fire. No roof is in the simulator yet, so every sleeper is wet. */
-let WX = null, STORMS = null, MERGE = null, OFFSET = 0, BUDGET = BUDGET0, TRAPS = 1, FIREON = false, FIREAWAY = 0;   // FIREON: a trial switch, the fire pays only those on and at camp that hour (Tom, 2026-12-10, 11:47)
+let WX = null, STORMS = null, MERGE = null, EATALL = false, OFFSET = 0, BUDGET = BUDGET0, TRAPS = 1, FIREON = false, FIREAWAY = 0;   // FIREON: a trial switch, the fire pays only those on and at camp that hour (Tom, 2026-12-10, 11:47)
    // TRAPS: how many fish traps a tribe sets, at most (a trial dial; the game's cap is none)   // STORMS: { storm: game days (1 is the first) of a day-long storm, brk: game days the host presses Break, at first light }
 function rainPlan(share, spell, seed) { let s = seed * 9301 + 49297; const rnd = () => (s = (s * 233280 + 49297) % 2147483647) / 2147483647, hrs = new Array(DAYS * 24).fill(false);
   if (share <= 0) return hrs; const pStart = share / (spell * (1 - share)); let left = 0;
@@ -146,7 +146,8 @@ function season(playId, n) {
       /* cook what is raw, if the fire is lit: so many minutes in the pot, quicker on a higher fire */
       if (lvlF() > 0) { let rawN = Math.round((S.raw.grub + S.raw.fish) * PL.cooks); while (rawN > 0 && spend(FOOD.fish.cook * 60 / T.fire.cook[lvlF()], 'cook')) { if (S.raw.fish > 0) { S.raw.fish--; S.cookedQ.push('fish'); } else { S.raw.grub--; S.cookedQ.push('grub'); } S.cooked++; rawN--; } }
       /* eat */
-      up.forEach(p => { if (!due(p)) return; const st = stepOf(p.v);
+      (EATALL && !night ? people : up).forEach(p => { if (!due(p)) return; const st = stepOf(p.v);   // EATALL: a trial, everyone comes on to eat when due (Tom, 2026-12-10, 18:05)
+
         if (st < Math.min(PL.eatBelow, FOOD.fish.cooked) && S.cooked > 0) { S.cooked--; { const k = S.cookedQ.shift() || 'fish'; (p.ate = p.ate || {})[k] = (p.ate[k] || 0) + 1; } p.v = FOOD.fish.cooked / 2; D.eaten++; }
         else if (st < Math.min(PL.eatBelow, FOOD.coconut.raw) && PL.order && S.nutsOpen > 0) { S.nutsOpen--; (p.ate = p.ate || {})['coconut'] = (p.ate['coconut'] || 0) + 1; p.v = FOOD.coconut.raw / 2; D.eaten++; }
         else if (st < Math.min(PL.eatBelow, FOOD.fish.raw) && (lvlF() === 0 || PL.cooks < 1) && (S.raw.grub + S.raw.fish) > 0) { if (S.raw.grub) { S.raw.grub--; (p.ate = p.ate || {})['grub'] = (p.ate['grub'] || 0) + 1; } else { S.raw.fish--; (p.ate = p.ate || {})['fish'] = (p.ate['fish'] || 0) + 1; } p.v = FOOD.fish.raw / 2; D.eaten++; }
