@@ -4575,3 +4575,12 @@ Tom's intuition was to dial them back a little; Claude's read was to leave them.
 - One caution on the simulator: its tribe always mends before it saves for a net. A canny tribe would save first, so "never" is a little harsh. The direction is not in doubt.
 - "Start strict" stands for new wear numbers (the trap). If anything, this says twine wants watching once the roof, the bench and the trap ask for it too.
 
+### 2026-12-10, 01:35 to 01:37, by voice: nothing on the build list is held back by the calendar. A DECISION, NOT BUILT
+
+Claude had picked "the fish trap comes in after the merge". Tom chose otherwise.
+
+- Tom: "I don't know that it's a good idea to limit items that they have access to." Not including it, or greying it out, "and then all of a sudden adding it later, that could seem a little glitchy."
+- **The fish trap is on the build list from the start.** What makes it a later thing is its price: "maybe just the cost structure in general will lend itself to being something that more commonly happens later."
+- **And choosing it early is the players' call to get right or wrong:** "if a tribe sees fish trap on the list ... and they want to invest their resources in it and they don't really realize that skipping other things along the way is costing them points, then I think that is kind of what we're looking for when it comes to playing optimally versus playing suboptimally."
+- **So, as a rule: things are gated by what they cost, not by the day.** This sets aside the idea in Claude's season model (`SEASON_PLAN.md`, the tiers that "open" on game days 1, 5, 10 and 16): those days are when a well-run tribe can afford a tier, not locks. `NEXT_BUILD.md`'s "after the merge" for the trap is the order to build it in, not when players may have it.
+
