@@ -1,0 +1,173 @@
+/* THE BODY: BELLY, THIRST, NIGHT (split out of data.js, 2026-12-10: one subject, one file). How the belly and thirst drain,
+   what eating and drinking do, the well, and when it is night. Rules only: the pictures are in story_art.js, the numbers
+   in catalog.js (TUNE.belly, thirst, night, well). data.js calls this where the lines used to stand (window.SURVIVOR_G_BODY),
+   so everything runs in the order it always did. HOST: what this file reads of data.js. */
+window.SURVIVOR_G_BODY = function (HOST) {
+  'use strict';
+  const G = window.G; const CAT = window.SURVIVOR_CATALOG; const C = G.C; const say = (t, o) => G.say(t, o);
+  /* ---------------- the belly (Tom, 2026-12-02) ----------------
+     "The fuller you keep the character the higher score rate you get. Empty stomach just means no score building."
+     - Eating fills the belly. It drains by itself, in real time, whether the game is open or not.
+     - FOOD COMES IN LEVELS: the level is how high that food can fill the belly. Low: coconut, cassava. High: fish, snail (the
+       best you can earn by your own work: the top of the standard bar). Special: chicken, egg (reward food, from the host):
+       the only food that goes past full, into the green zone.
+     - The player sees the STANDARD BAR, low and high. Green shows only after special food, and it drains first.
+     - The food score is how full you were, added up over time. It is the host's to see.
+     - NOT DECIDED, so they are numbers in one place, BELLY, for Tom to turn: how long a full belly lasts (his sketch said 2
+       hours), and the shape of the drain (his sketches draw it fast at the top with a slow tail; that is what is used).
+     Not eating never punishes anyone: an empty belly only earns nothing. */
+  /* THE NUMBERS (Tom, 2026-12-02, after talking the economy through: "players have to eat like 2 times a day. And a hard core
+     player maybe like 4 or 5 to stay in that full zone ... tough but not needlessly annoying. But also not abundant.").
+     All of it is here to be turned later.
+     - The belly lasts BELLY.hours from full to empty.
+     - It goes in HALF STEPS ("I think belly should go half steps too"): 0, half low, low, half high, high (full), half green,
+       green. The number of a step is also what it earns: points an hour.
+     - Raw food is worth less and cooking boosts it ("could some food be eaten raw for less points and cooking boosts it").
+       Snail and fish are the same ("snail and fish maybe should be equivalent"). Cassava and chicken cannot be eaten raw.
+     - cook: minutes in the pot (the pot and the fire are the next thing to be built; the numbers wait here). */
+  /* Worked out against Tom's target (two meals a day for an ordinary player, four or five to stay in the upper half): from
+     full, about 2 hours on FULL, 2.5 on HALF HIGH, 3 on LOW, 4 on HALF LOW. One good meal is worth about 13 points; two a
+     day earns about 25; five a day about 40. */
+  /* THE GAME DAY (Tom, 2026-12-08, the slinky: "If we have everything run on game days, then we can take that almost like a slinky ... and
+     put it between any number of real days"). A season has one number: how many real hours a game day lasts (season.clock.gameDay; 24
+     unless the host sets it). Everything that runs on the clock stretches by K = that / 24: hunger, thirst, how long wood burns, what
+     grows back, a rock's "today". Points are paid by the game hour, so a season scores the same however long it runs. What is done at
+     the screen does not stretch: cooking minutes, walking, the sky's day and night. It is read when the page opens. */
+  const GAMEDAY = (() => { try { const c = JSON.parse(localStorage.getItem('survivor-crew-v1')) || {}, h = c.season && c.season.clock && c.season.clock.gameDay; return h > 0 ? +h : 24; } catch (e) { return 24; } })(), K = GAMEDAY / 24;
+  G.SURVIVOR_GAMEDAY = { hours: GAMEDAY, k: K };
+  const BELLY = K === 1 ? CAT.TUNE.belly : { hours: CAT.TUNE.belly.hours * K, steep: CAT.TUNE.belly.steep };   // hours from full to empty; how many times faster it drains when full than when nearly empty
+  const FOOD = CAT.VIEWS.FOOD();                                 // each food's worth, raw and cooked, and its minutes in the pot (catalog.js, THINGS: food)
+  const STEP_NAME = { 0: 'EMPTY', 0.5: 'HALF LOW', 1: 'LOW', 1.5: 'HALF HIGH', 2: 'FULL', 2.5: 'HALF GREEN', 3: 'GREEN' };
+  G.SURVIVOR_BELLY = BELLY; G.SURVIVOR_FOOD = FOOD;
+  /* inside, the belly is one number: 1 is the full standard bar, 1.5 is full with all the green on top. A step is half of
+     that again: step = that number times two, rounded up to the next half. The drain: rate = a + b * fullness. */
+  const kc = 1 / (BELLY.steep - 1), kb = Math.log(BELLY.steep) / BELLY.hours;
+  const stepOf = v => Math.max(0, Math.ceil(v * 4 - 1e-9)) / 2;
+  function belly(now) {                                          // bring the belly up to date; returns { v, t, fed: the score so far }
+    const f = HOST.F(), t = now || Date.now(); if (!f.belly) f.belly = { v: 0, t, fed: 0 };
+    const B = f.belly; let h = Math.max(0, (t - B.t) / 3600000); B.t = t;
+    while (h > 0 && B.v > 0) {                                   // step by step down: each step earns its own points for as long as he was on it
+      const lvl = stepOf(B.v), edge = Math.max(0, (lvl - 0.5) / 2), tEdge = Math.log((B.v + kc) / (edge + kc)) / kb, d = Math.min(h, tEdge);
+      B.fed += lvl * d / K; B.v = d >= tEdge ? edge : (B.v + kc) * Math.exp(-kb * d) - kc; h -= d;
+    }
+    return B;
+  }
+  G.survivorBelly = belly; G.survivorStep = () => stepOf(belly().v);
+  async function eat(one) {
+    const f = HOST.F(), list = [];
+    Object.keys(FOOD).forEach(id => {
+      const d = FOOD[id];
+      if (f[id + '_c'] > 0) list.push([id + '_c', HOST.WORD[id] + ', COOKED X' + f[id + '_c'], d.cooked]);
+      if (d.open) { if (f[id + '_o'] > 0) list.push([id + '_o', HOST.WORD[id] + ', OPEN X' + f[id + '_o'], d.raw]); if (f[id] > 0) list.push([id, HOST.WORD[id] + ', WHOLE X' + f[id], -1]); }
+      else if (f[id] > 0) list.push([id, HOST.WORD[id] + ', RAW X' + f[id], d.raw]);
+    });
+    if (!list.length) return say('Nothing to eat in your backpack.');
+    const i = one ? list.findIndex(q => q[0] === one) : await G.ask(list.map(q => q[1]), { ui: 'journal', rows: Math.min(list.length, 6) });
+    if (i < 0) return;
+    let [key, , lvl] = list[i];
+    if (lvl === -1) {                                            // a whole coconut: it has to be opened
+      if (!HOST.cut()) return say('It is shut tight. Bash it open on a rock, or use the machete.');
+      f[key]--; key = key + '_o'; f[key] = (f[key] || 0) + 1; lvl = FOOD.coconut.raw;
+    }
+    if (!lvl) return say('That has to be cooked first.');
+    const B = belly();
+    if (stepOf(B.v) >= lvl) return say('You are too full for that. It would not fill you any more.');
+    f[key]--; B.v = lvl / 2; G.audio.sfx('select'); HOST.wire.lastSent = '';
+    G.toast('BELLY: ' + STEP_NAME[lvl] + '. ' + lvl + ' AN HOUR');
+    G.autosave();
+  }
+  /* the belly on the player's screen: the standard bar, and green past its end after special food */
+  /* THE WEDGE (Tom, 2026-12-02: "make the food bar a wedge shape like I had before ... Do A. That's sweet. Then as the level
+     drops the bar goes down too"). His sketch: tall on the left, a thin tail on the right. Six cells, a half step each; the two
+     tallest are the green ones and only show while there is green. What is filled is what is left of the meal, and it empties
+     from the tall end. The cell being used up sinks as it goes, so the bar is always moving, not only at each half step. */
+  /* SMALL, IN THE CORNERS (Tom, 2026-12-02: "Food bar can be fairly small up in the upper left corner ... and maybe the item
+     that you're holding shows up on the right side, the right corner"; "Your backpack could be in upper right too. Pack in
+     the most right slot ... as things come in, they slot next to it to the left"). The wedge sits small in the top left
+     corner. The backpack and what you are holding (a tribe tool from its rack, or one the host gave) show top right. */
+  /* the toast sits below the corners (Tom, 2026-12-03: the food bar "looks like ... is in front of something": a message at the top
+     covered it). Survivor's own place for the toast box; one set in the Menu Editor still wins. */
+  { const D = G.DRAWN = G.DRAWN || {}, k = 'story/survivor/ui/toast'; if (!D[k]) D[k] = '-,17,-,-'; }
+  const WEDGE = [8, 7, 6, 5, 4, 3];                               // the height of each cell, left to right
+  /* ---------------- WATER AND THIRST (Tom, 2026-12-04; built 2026-12-05) ----------------
+     "Let's put a thirst bar anyway." "Yes, simple." It works like the belly: it drains over time, a drink fills it, and it earns
+     points while it is up. "The thirst bar needs to not be a consistent score ... when it's full, it gives you more points, and
+     as it goes down, you get less. So it's a moving rate": three levels, high, medium, low, as the fire has.
+     - THE CANTEEN: everyone starts with one, EMPTY ("And an empty canteen"). It is its owner's: it lives in the backpack and is
+       never set down. A well fills it. A drink (the backpack, the canteen, A) empties it and fills your thirst to the top.
+     - THE WELL: face it, press A: the canteen is filled.
+     - RICE needs one canteen of water in the pot (the fire's own choices).
+     THE NUMBERS ARE CLAUDE'S, small so that food stays the main thing (Tom): a full thirst lasts THIRST.hours, and pays
+     THIRST.pts an hour at low, medium, high. Three drinks a day earns about 3.6 points; never letting it drop about 7. Food
+     earns about 25 on two meals. Not drinking never punishes anyone: an empty thirst only earns nothing. */
+  const THIRST = K === 1 ? CAT.TUNE.thirst : { hours: CAT.TUNE.thirst.hours * K, pts: CAT.TUNE.thirst.pts.map(p => p / K) }, THIRST_NAME = ['EMPTY', 'LOW', 'MEDIUM', 'HIGH'];
+  G.SURVIVOR_THIRST = THIRST;
+  const lvlOfThirst = v => Math.max(0, Math.min(3, Math.ceil(v * 3 - 1e-9)));
+  function thirst(now) {                                         // bring the thirst up to date; returns { v, t, fed: the score so far }
+    const f = HOST.F(), t = now || Date.now(); if (!f.thirst) f.thirst = { v: 0, t, fed: 0 };
+    if (!f.gotMap) { f.gotMap = 1; f.map = 1; }                  // and a map (2026-12-07: a thing like any other now)
+    if (!f.gotCanteen) { f.gotCanteen = 1; if (!(f.canteen || 0) && !(f.canteen_f || 0)) f.canteen = 1; }   // everyone starts with a canteen, empty
+    const T = f.thirst; let h = Math.max(0, (t - T.t) / 3600000); T.t = t;
+    while (h > 0 && T.v > 0) { const lvl = lvlOfThirst(T.v), edge = (lvl - 1) / 3, tEdge = (T.v - edge) * THIRST.hours, d = Math.min(h, tEdge); T.fed += THIRST.pts[lvl] * d; T.v = d >= tEdge ? edge : T.v - d / THIRST.hours; h -= d; }
+    return T;
+  }
+  const thirstLvl = () => lvlOfThirst(thirst().v);
+  G.survivorThirst = thirst; G.survivorThirstLvl = thirstLvl;
+  function drink() {
+    const f = HOST.F(); if (!(f.canteen_f > 0)) return false;
+    f.canteen_f--; f.canteen = (f.canteen || 0) + 1; thirst().v = 1; G.audio.sfx('select'); HOST.wire.lastSent = ''; G.toast('THIRST: HIGH. ' + THIRST.pts[3] + ' AN HOUR'); G.autosave(); return true;
+  }
+  G.survivorDrink = drink;
+  async function wellUse() {
+    const f = HOST.F(); thirst();
+    if (f.packAt) return say('Your backpack is not with you.');
+    if (f.hand === 'canteen') { f.hand = 'canteen_f'; HOST.deed('water'); G.audio.sfx('win'); G.toast('CANTEEN FULL'); HOST.wire.lastSent = ''; G.autosave(); return; }
+    if (f.hand === 'canteen_f') return G.toast('YOUR CANTEEN IS FULL');
+    if (f.canteen > 0) { f.canteen--; f.canteen_f = (f.canteen_f || 0) + 1; G.audio.sfx('win'); G.toast('CANTEEN FULL'); HOST.wire.lastSent = ''; G.autosave(); return; }
+    if (f.canteen_f > 0) return G.toast('YOUR CANTEEN IS FULL');
+    return say('A well. You have no canteen.');
+  }
+  /* NIGHT ON THE SCREEN (Tom, 2026-12-07: "Industry standard for switching to night time in a game like this"). The way top-down pixel
+     games do it: the island is tinted, not blacked out, so it can still be walked; warm at dusk, then a deep blue; a soft, flickering
+     glow round every fire, lit trail torch, torch in the hand and Tribal torch; the change a slow fade, never a snap. The clock is the
+     season's (schedule.js, island). Drawn over the world and under everything on top of it (the belly, the pack, the map stay as they
+     are). Colours and glow sizes are Claude's (NIGHT). */
+  const NIGHT = CAT.TUNE.night;                                  // (catalog.js, TUNE.night)   // the full-night tint (multiplied), the dusk tint, the light's colour; glow radius in tiles by fire level, for a torch; flicker in dots
+  G.SURVIVOR_NIGHT = NIGHT;
+  const nightNow = () => { const SC = window.SURVIVOR_SCHEDULE, S = HOST.crew.season; return SC && S && S.begun ? SC.island(S, Date.now()) : null; };
+  G.survivorNight = nightNow;
+  function drawNight() {
+    if (G.state.scene !== 'world' || !G.cam || !G.map || !G.map.world || !G.at) return;
+    const N = nightNow(); if (!N || N.dark <= 0.005) return;
+    const wx = G.map.world, lights = [], glow = (tx, ty, r) => lights.push([tx - wx.x0, ty - wx.y0, r, tx * 3 + ty]);   // the rules say where a light is and how big; story_art.js paints the dark
+    const now = Date.now();
+    (HOST.crew.things || []).forEach(c => { if (c.kind !== 'firepit' || c.map !== 'world') return; const l = HOST.lvlAt(c, now); if (l > 0) glow(c.x, c.y, NIGHT.fire[Math.min(3, l) - 1]); });
+    HOST.ground().forEach(g => { if (g.map === 'world' && g.item === 'ttorch_l') glow(g.x, g.y, NIGHT.torch); });
+    const P = G.player; if (P && (HOST.F().hand === 'ttorch_l' || HOST.F().hand === 'torch_l')) glow(wx.x0 + P.tx, wx.y0 + P.ty, NIGHT.torch);
+    if (P && typeof HOST.ts === 'function' && HOST.ts()) { const mx = wx.x0 + P.tx, my = wx.y0 + P.ty; if (HOST.ts().near(mx, my, HOST.ts().R + 12)) for (let y = my - 9; y <= my + 9; y++) for (let xx = mx - 10; xx <= mx + 10; xx++) { const q = HOST.ts().at(xx, y); if ((q && q[1] === 't') || q === 'Qo') glow(xx, y, NIGHT.torch); } }
+    G.SURVIVOR_VIEW.night({ dark: N.dark, dusk: N.dusk, lights, NIGHT });
+  }
+  window.addEventListener('load', () => { const i = G.overlays.findIndex(f => f.name === 'drawThirst'); G.overlays.splice(i < 0 ? G.overlays.length : i, 0, drawNight); });   // over the world, under the belly and the rest
+  G.overlays.push(function drawThirst() {                        // small, under the belly: three cells, water in as many as the level
+    if (G.state.scene !== 'world' || !G.S || G.dlg || !G.cam) return; const lvl = thirstLvl();
+    G.SURVIVOR_VIEW.thirst(lvl);   // (the picture: story_art.js)
+  });
+  G.overlays.push(function drawBelly() {
+    if (G.state.scene !== 'world' || !G.S || G.dlg || !G.cam) return;
+    const v = belly().v, half = v * 4, filled = Math.ceil(half - 1e-9), base = 11;
+    /* LIKE A PHONE'S SIGNAL BARS, AND CLEAN (Tom, 2026-12-06: "The belly bar needs to be like a cell signal and clean"; "I think I like
+       the food belly bar when it is actually divided up cleanly into actual bars, not like one outline"). This replaces the one
+       outlined wedge of 3 December. Separate bars, short to tall from left to right, a gap between each. A bar is there or it
+       is not: one for each half step of the belly, four when full. Past full, a fifth and sixth stand in green. An empty bar
+       is only its foot, so the island still shows through. */
+    G.SURVIVOR_VIEW.belly(filled, base);   // (the picture: story_art.js)
+    /* in the top right: the backpack in the outside slot while it is on you, then what is in your hands, each new thing
+       slotting in to its left. Set the backpack down and its slot goes; the rest move out to the edge. */
+    let hx = 160 - 2 - 12;
+    const slot = id => { G.SURVIVOR_VIEW.toolSlot(hx, id); hx -= 13; };   // (the picture: story_art.js)
+    /* no backpack slot: the console's own backpack button says it (Tom, 2026-12-03: "a little symbol in the upper right corner ... I don't really understand what that does") */
+    Object.keys(HOST.SMART_WORD).forEach(t => { if (HOST.hasTool(t)) slot(t); });
+  });
+
+  return { GAMEDAY, K, BELLY, FOOD, STEP_NAME, stepOf, belly, eat, THIRST, THIRST_NAME, thirst, thirstLvl, drink, wellUse, NIGHT };
+};

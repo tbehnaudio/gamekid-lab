@@ -1,0 +1,105 @@
+/* THE SCORE (split out of crew.js, 2026-12-10: one subject, one file). Where camp points come from and how they are
+   counted: what is earning now (scoreSources), sleep and sitting (sleepTick), and the beat that notes each point as it
+   lands (scoreTick). Rules only: the Score screen itself is drawn by crew.js (renderScore). Numbers: catalog.js.
+   Loaded BEFORE crew.js, which takes what it needs from window.SURVIVOR_SCORE. */
+(function () {
+  'use strict';
+  /* what this file reads from crew.js: each a getter, read when it is used, never changed from here */
+  const HOST = {}; ["G","TAB","isCamp","crew","SEA","people","botsMode","isBot","stepOfV","botBelly","GK","dayKey","lvlOfW","botThirst","onLeave","GRACE","lastAlive","tripOf","cap","SCH","quiet"].forEach(n => Object.defineProperty(HOST, n, { get: () => window.SURVIVOR_HOST[n] }));
+  /* THE SCORE (Tom, 2026-12-03: "i want the host to be able to see the score break down as it goes for each category and
+     where each point comes form as it comes. and a running total ... for each tribe side by side"). One column a tribe:
+     its running total, then each category with its points so far and what it is earning an hour now. Under them, the feed:
+     every whole point as it lands, and every change in what something earns, newest first.
+     Where points come from today: FOOD is each real player's food score (from the game, his belly); FIRE is each fire's
+     score, and a fire belongs to the tribe whose camp it is in (the nearest camp, within 40 tiles). CAMP is the points ladder
+     for what stands built in the tribe's camp (2026-12-07). SLEEP is decided but not built, so it shows as such. */
+  const FEED_KEY = 'survivor-score-feed-v1', CATS3 = [['food', '🍞', 'Food'], ['water', '💧', 'Water'], ['fire', '🔥', 'Fire'], ['camp', '🛖', 'Camp'], ['sleep', '🛌', 'Sleep']];
+  const scoreBox = {};                                           // what the score remembers between beats: the feed, what was last seen, whether it has begun
+  scoreBox.feed = (() => { try { return JSON.parse(localStorage.getItem(FEED_KEY)) || []; } catch (e) { return []; } })(); scoreBox.seen = {}; scoreBox.seeded = false;
+  function fireTribe(c) {                                        // the tribe whose camp this fire is in, if any
+    const S = HOST.crew.season; if (!S || !S.tribes || c.map !== 'world') return null; let best = null, bd = 41;
+    S.tribes.forEach(tr => { const b = HOST.G.islandBeach && HOST.G.islandBeach(tr.camp); if (!b) return; const d = Math.max(Math.abs(b.x - c.x), Math.abs(b.y - c.y)); if (d < bd) { bd = d; best = tr; } });
+    return best;
+  }
+  /* what each tribe's fires have paid: one ledger a tribe (season.firePaid), brought up to now by adding, stretch by stretch, the points of
+     whichever of its fires stood highest. A season from before this rule starts its ledger at what its fires had earned, so no total drops. */
+  function firePaid(now) {
+    const S = HOST.crew.season, SF = HOST.G && HOST.G.survivorFire, FR = HOST.TAB('FIRE'), H = 3600000; if (!S || !SF) return {};
+    const L = S.firePaid = S.firePaid || {}, by = {};
+    HOST.crew.things.forEach(c => { if (!HOST.isCamp(c.kind) || c.map !== 'world') return; const tr = fireTribe(c); if (tr) (by[tr.name] = by[tr.name] || []).push(c); });
+    const untilAt = (c, t) => (c.since != null && t < c.since) ? (c.until0 || 0) : (c.until || 0);
+    const lvl = (c, t) => { const h = (untilAt(c, t) - t) / H; return h <= 0 ? 0 : h > FR.hours * 2 / 3 ? 3 : h > FR.hours / 3 ? 2 : 1; };
+    Object.keys(by).forEach(n => { const fs = by[n]; if (!L[n]) { L[n] = { v: fs.reduce((a, c) => a + SF.score(c, now), 0), t: now }; return; }
+      const q = L[n]; if (now <= q.t) return; const cuts = [q.t, now];
+      fs.forEach(c => { if (c.since > q.t && c.since < now) cuts.push(c.since); [c.until || 0, c.until0 || 0].forEach(u => [0, 1, 2].forEach(k => { const t = u - k * FR.hours * H / 3; if (t > q.t && t < now) cuts.push(t); })); });
+      cuts.sort((a, b) => a - b); for (let i = 1; i < cuts.length; i++) { const mid = (cuts[i - 1] + cuts[i]) / 2, top = Math.max(0, ...fs.map(c => lvl(c, mid))); q.v += (FR.pts[top] || 0) * (cuts[i] - cuts[i - 1]) / H; }
+      q.t = now; });
+    return L;
+  }
+  function scoreSources() {                                      // every thing earning points now: { key, tribe, cat, what, v (so far), rate (an hour) }
+    const out = [], now = Date.now(), SF = HOST.G.survivorFire, FR = HOST.TAB('FIRE');
+    /* ONE FIRE PAYS A TRIBE (Tom, 2026-12-08, by voice: "it doesn't matter how many fires you put down, you only get points for one"; paying
+       every lit fire "is a way of farming. We put controls like that in so that people can't farm"; "one fire be the fire that they keep as
+       like their peak fire, and then the other ones could be ... their other little fires for whatever else they want"). The one at the
+       highest level pays, moment by moment (firePaid). A fire away from any camp pays nobody, as before. */
+    const paid = firePaid(now), seen = {};
+    HOST.crew.things.forEach(c => { if (!HOST.isCamp(c.kind)) return; const lvl = SF ? SF.level(c, now) : 0, tr = fireTribe(c);
+      if (!tr) { out.push({ key: 'fire:' + c.id, tribe: null, cat: 'fire', what: 'Fire away from camp fire', v: SF ? SF.score(c, now) : (c.score || 0), rate: FR.pts[lvl] || 0, lvl }); return; }
+      const q = seen[tr.name]; if (q) { if (lvl > q.lvl) { q.lvl = lvl; q.rate = FR.pts[lvl] || 0; } q.fires++; return; }
+      out.push(seen[tr.name] = { key: 'fire:' + tr.name, tribe: tr, cat: 'fire', what: HOST.cap((HOST.SEA.CAMPS.find(k => k[0] === tr.camp) || [0, 'camp'])[1]) + ' fire', v: (paid[tr.name] || { v: 0 }).v, rate: FR.pts[lvl] || 0, lvl, fires: 1 }); });
+    HOST.people.forEach(p => { if (!p.real || p.fed == null) return; out.push({ key: 'food:' + p.who, tribe: p.tribe || null, cat: 'food', what: p.who, v: p.fed || 0, rate: p.belly || 0 }); });
+    HOST.people.forEach(p => { if (!(p.real || HOST.isBot(p)) || !p.cast || !p.cast.sleep) return; const night = HOST.SCH && HOST.SCH.island(HOST.crew.season, now).night; out.push({ key: 'sleep:' + p.who, tribe: p.tribe || null, cat: 'sleep', what: p.who, v: p.cast.sleep.v || 0, rate: night && asleep(p) ? sleepRate(p) : 0 }); if (p.cast.sit) out.push({ key: 'sit:' + p.who, tribe: p.tribe || null, cat: 'sleep', what: p.who + ' in a chair', v: p.cast.sit.v || 0, rate: !night && sitting(p) ? SLEEP.chair / HOST.GK() : 0 }); });   // sleep: what they have slept, and the rate while they sleep now
+    HOST.people.forEach(p => { if (!p.real || p.drank == null) return; out.push({ key: 'water:' + p.who, tribe: p.tribe || null, cat: 'water', what: p.who, v: p.drank || 0, rate: ((HOST.TAB('THIRST')).pts[p.thirst || 0]) || 0 }); });   // thirst pays a little, by its level (Tom, 2026-12-04)
+    /* CAMP: WHAT A TRIBE HAS BUILT (Tom, 2026-12-07: the points ladder, data.js BUILDS.pts). One of each kind standing inside the
+       tribe's own camp counts, at its rung; more of a kind adds nothing. Flat points, not a rate: they are in the total for as
+       long as the thing stands there. A trail torch counts planted, lit or not, not in somebody's hands. */
+    { const BL = HOST.TAB('BUILDS'), S = HOST.crew.season, campOf = tr => { const b = HOST.G.islandBeach && HOST.G.islandBeach(tr.camp); return b && HOST.G.survivorCampOf ? HOST.G.survivorCampOf(b.x, b.y) : null; };
+      ((S && S.tribes) || []).forEach(tr => { const camp = campOf(tr); if (!camp) return; const here = o => o.map === 'world' && HOST.G.survivorCampOf(o.x, o.y) === camp, got = {};
+        HOST.crew.things.forEach(c => { if (BL[c.kind] && BL[c.kind].pts && here(c)) got[c.kind] = 1; });
+        (HOST.crew.ground || []).forEach(g => { if ((g.item === 'ttorch' || g.item === 'ttorch_l') && here(g)) got.ttorch = 1; });
+        Object.keys(got).forEach(k => out.push({ key: 'camp:' + tr.name + ':' + k, tribe: tr, cat: 'camp', what: HOST.cap(BL[k].name.toLowerCase()), v: BL[k].pts, rate: 0 })); }); }
+    if (HOST.botsMode() !== 'off') HOST.people.forEach(p => { if (!HOST.isBot(p) || !p.cast.bot || HOST.onLeave(p)) return; const B = HOST.botBelly(p.cast, now); out.push({ key: 'food:' + p.who, tribe: p.tribe || null, cat: 'food', what: p.who, v: B.fed || 0, rate: HOST.stepOfV(B.v) }); const W = HOST.botThirst(p.cast, now); out.push({ key: 'water:' + p.who, tribe: p.tribe || null, cat: 'water', what: p.who, v: Math.round(W.fed * 100) / 100, rate: ((HOST.TAB('THIRST')).pts[HOST.lvlOfW(W.v)]) || 0 }); });   // the computer players eat by the same belly (Tom, 2026-12-04)
+    return out;
+  }
+  /* SLEEP (Tom, 2026-12-03: "Log off on your mat at night, in a chair by day"; "the night itself is the cap"; "Bare ground gives you no
+     benefit for sleeping"). Paid here, on the host's page, because a sleeper's own game is closed. Asleep: the game left (no word
+     from it for GRACE), lying on your own mat, at night by the island clock, not on leave or on a trip. Paid on the hours of night
+     since it was last counted, so a page opened later catches up. A mat alone is the bottom rung of the ladder (RULES: 0.25 an hour);
+     the pillow, the shelter and the tarp are the rungs still to come. */
+  const SLEEP = window.SURVIVOR_CATALOG.TUNE.sleep;   // the chair by day: "a chair should equal what a base mat does" (Tom, 2026-12-03), rain or shine
+  const onOwnMat = p => !!(p.matAt && p.matAt.map === (p.map || 'world') && p.matAt.x === p.x && p.matAt.y === p.y);
+  const sleepRate = p => onOwnMat(p) ? SLEEP.mat / HOST.GK() : 0;   // (points are paid by the game hour)
+  const outOfGame = p => HOST.isBot(p) ? !!(p.cast.bot && p.cast.bot.off) : !!p.real && Date.now() - (HOST.lastAlive[p.who] || 0) > HOST.GRACE;   // a computer player is out of the game when it has logged off
+  const asleep = p => !!(p.cast && outOfGame(p) && !HOST.onLeave(p) && !p.away && !HOST.tripOf(p) && sleepRate(p) > 0);
+  /* IN A CHAIR BY DAY: the same, by day and in a chair of the camp's ("It pays on its own, not out of sleep's"). */
+  const inChair = p => !!(p.chair && p.chair.x === p.x && p.chair.y === p.y && HOST.crew.things.some(c => (c.kind === 'chair' || c.kind === 'bench') && c.map === p.chair.map && c.x === p.x && c.y === p.y));
+  const benchMate = p => { const c = HOST.crew.things.find(q => q.kind === 'bench' && q.map === 'world' && q.x === p.x && q.y === p.y); if (!c) return null; const o = HOST.crew.things.find(q => q.kind === 'bench' && q !== c && (q.of === c.id || c.of === q.id)); return (o && HOST.people.find(q => q !== p && q.x === o.x && q.y === o.y && sitting(q))) || null; };   // who sits in the other seat of the bench
+  const sitting = p => !!(p.cast && outOfGame(p) && !HOST.onLeave(p) && !p.away && !HOST.tripOf(p) && inChair(p));
+  function sleepTick() {
+    const S = HOST.crew.season; if (!S || !S.begun || !HOST.SCH || !HOST.SCH.islandNight) return; const now = Date.now(); let any = false;
+    HOST.people.forEach(p => { if (!p.cast || !(p.real || (HOST.isBot(p) && HOST.botsMode() !== 'off'))) return; if (HOST.isBot(p) && p.cast.bot && p.cast.bot.matAt) p.matAt = p.cast.bot.matAt; const z = p.cast.sleep || (p.cast.sleep = { v: 0, t: now }), d = p.cast.sit || (p.cast.sit = { v: 0, t: now });
+      if (asleep(p)) { const h = HOST.SCH.islandNight(S, z.t, now); if (h > 0) { z.v += sleepRate(p) * h; any = true; } }
+      if (sitting(p)) { const h = (now - d.t) / 3600000 - HOST.SCH.islandNight(S, d.t, now); if (h > 0) { d.v += SLEEP.chair * h / HOST.GK(); any = true; } }
+      /* TWO ON A BENCH (Tom, 2026-12-04: "you both can get a little boost to your score"; capped, so pairs cannot "roll over everybody by
+         sitting in a chair with somebody for too long"). With both seats filled each earns SLEEP.pair an hour, not the chair's rate, for
+         at most SLEEP.pairHours a day. */
+      if (sitting(p) && benchMate(p)) { const h = ((now - d.t) / 3600000 - HOST.SCH.islandNight(S, d.t, now)) / HOST.GK(), day = HOST.dayKey(); if (d.pairDay !== day) { d.pairDay = day; d.pairH = 0; }
+        const hp = Math.min(h, SLEEP.pairHours - d.pairH); if (hp > 0) { d.v += (SLEEP.pair - SLEEP.chair) * hp; d.pairH += hp; any = true; } }
+      z.t = now; d.t = now; });
+    const sat = HOST.people.filter(p => p.chair && inChair(p)).map(p => ({ who: p.who, x: p.x, y: p.y })), was = JSON.stringify(HOST.crew.sitting || []);
+    if (JSON.stringify(sat) !== was) { HOST.crew.sitting = sat; any = true; }   // who is in which chair: one to a chair (data.js, chairSit)
+    if (any) HOST.quiet();
+  }
+  const LVLWORD = ['out', 'low', 'medium', 'high'];
+  function scoreTick() {                                         // note each whole point as it lands, and each change in what a thing earns
+    if (!HOST.crew.season || !HOST.crew.season.begun) return; sleepTick(); const add = [];
+    scoreSources().forEach(q => { const was = scoreBox.seen[q.key]; scoreBox.seen[q.key] = { v: q.v, rate: q.rate };
+      if (!was && q.cat === 'camp') { if (scoreBox.seeded) add.push({ t: Date.now(), tribe: q.tribe ? q.tribe.name : '', cat: 'camp', what: q.what + ' built', pts: q.v }); return; }   // a new kind of thing stands at camp: its points, once
+      if (!was) { if (scoreBox.seeded && q.rate) add.push({ t: Date.now(), tribe: q.tribe ? q.tribe.name : '', cat: q.cat, what: q.cat === 'fire' ? q.what + ' lit, ' + LVLWORD[q.lvl] + ': ' + q.rate + ' an hour' : q.what + ' earns ' + q.rate + ' an hour', pts: 0, note: 1 }); return; }   // new since the page opened
+      const gain = Math.floor(q.v) - Math.floor(was.v); if (gain > 0) add.push({ t: Date.now(), tribe: q.tribe ? q.tribe.name : '', cat: q.cat, what: q.what, pts: gain });
+      else if (q.v < was.v - 0.05) add.push({ t: Date.now(), tribe: q.tribe ? q.tribe.name : '', cat: q.cat, what: q.what + ': score set to zero', pts: 0 });
+      if (q.rate !== was.rate) add.push({ t: Date.now(), tribe: q.tribe ? q.tribe.name : '', cat: q.cat, what: q.cat === 'fire' ? q.what + ' went ' + LVLWORD[q.lvl] + ': ' + q.rate + ' an hour' : q.what + ' now earns ' + q.rate + ' an hour', pts: 0, note: 1 }); });
+    scoreBox.seeded = true; if (!add.length) return; scoreBox.feed = add.reverse().concat(scoreBox.feed).slice(0, 60); try { localStorage.setItem(FEED_KEY, JSON.stringify(scoreBox.feed)); } catch (e) { /* fine */ }
+  }
+  window.SURVIVOR_SCORE = { FEED_KEY, CATS3, scoreBox, fireTribe, scoreSources, SLEEP, onOwnMat, asleep, sitting, sleepTick, scoreTick };
+})();

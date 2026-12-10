@@ -37,9 +37,27 @@ The picture is handed plain facts and nothing else. Each picture's comment says 
 5c. **DONE 2026-12-09.** The small pictures on the host's cards (thumbnails, icons, faces, the voting parchment, the mirror of the host's own game screen) are painted from `crew_paint.js`.
 5d. **DONE 2026-12-09.** `data.js`: the thing held in the hands and its swing, night and its glows, and things lying on the ground are pictures in `story_art.js`. `world.js`: the island chart. `moves.js`: the poses (arm over walking legs, crouch, arms up) and the shimmy.
 5e. **DONE 2026-12-09. The check.** `node tools/check_survivor_drawers.js` fails if `data.js`, `crew.js`, `cast.js`, `world.js` or `moves.js` puts a dot on a screen. Today: none does (it finds 437 places in the two picture files, which is where they belong). Measuring the width of text is not drawing.
+7. **DONE 2026-12-10. The big files split by subject**, where a subject stands on its own:
+
+| New file | Lines | What is in it | Came out of |
+|---|---|---|---|
+| `crew_bots.js` | 622 | the computer players: belly, jobs, how they choose, their beat | `crew.js` |
+| `crew_score.js` | 105 | where camp points come from, sleep and sitting, the score's beat | `crew.js` |
+| `game_body.js` | 173 | belly, thirst, the well, night | `data.js` |
+| `game_fire.js` | 165 | fire, wood, the pot, cooking | `data.js` |
+| `game_fishing.js` | 167 | spear, shoals, net, pole | `data.js` |
+
+`crew.js` is 3,249 lines (it was 4,237 before the clean-up), `data.js` 1,837 (it was 2,642). A split file reads the big file through one doorway of read-only names (`HOST`), and hands back what the big file uses. The three `game_` files are called by `data.js` at the place their lines used to stand, so everything still runs in the same order.
+
+**Not split, on purpose.** The host's tabs (Tribes, Items, Events, Season, Schedule, Games) and the hands in the game all set the same few pieces of screen state (what is selected, which tab, what is followed). Cutting them apart today would mean a doorway of a hundred names each: more to read, not less. They split cleanly once that screen state is one object; do that when one of those tabs is next rebuilt.
+
+The tools that did the moving are in `tools/refactor/`.
 
 ## What is left
 
+Nothing of the plan above. Next time a host tab is rebuilt: its screen state into one object, then its own file.
+
+## Done since the plan was written
+
 6. **DONE 2026-12-10 (first pass).** Numbers out of the rules and into `catalog.js`, each with its line of plain words: how long a computer player keeps at each job, how much fire it wants left before cooking, how hard each job pulls on it (20 dials); the hands (lift, swing, strike), the touch stick, the paper map's light, the tribe size regrowth is written for (11 dials). 122 dials now, 92 before. The host's page also kept its own copy of some numbers for the moment before the game loads (fire 8 hours, belly 12 hours, and so on, 36 places): it reads the catalogue now (`TAB`), so no number is written twice. **Not moved, on purpose:** where things sit on a screen (layout is the picture's business) and unit sums (60 minutes in an hour).
-7. `world.js` and `moves.js`.
 
