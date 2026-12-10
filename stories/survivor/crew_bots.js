@@ -200,7 +200,7 @@
     const back = () => botLeg(p, job, [spear.x, spear.y], 'return', BOTS.work / 2, () => { if (pk.fishgear > 0) { pk.fishgear = 0; spear.put(); p.tools = {}; HOST.quiet(); } if (pk.fish > 0) return botCookFind(p, job, 'fish'); botHome(p); });   // THE SPEAR GOES STRAIGHT BACK
     const wait = () => { if (p.job !== job) return; const sea = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([i, j]) => SEA_T(HOST.tileOf('world', p.x + i, p.y + j))); if (sea) botFace(p, p.x + sea[0], p.y + sea[1]);
       job.stage = 'work'; job.until = HOST.tick + Math.round((FI.gap[0] + Math.random() * (FI.gap[1] - FI.gap[0])) * 60 * waterMult(plan.W)); job.at = () => { tries++;   // a shadow comes by: three throws at it
-        if (Math.random() < BOTS.fishHit) { const sh = liveShoal(plan.W); if (sh) shoalOff(sh, 1); pk.fish = (pk.fish || 0) + 1; deedOf(p.cast, 'food'); HOST.quiet(); return back(); }
+        if (Math.random() < BOTS.fishHit) { const sh = liveShoal(plan.W); if (sh) shoalOff(sh, 1); pk.fish = (pk.fish || 0) + 1; deedOf(p.cast, 'food'); doerOf(p.cast, 'fish'); HOST.quiet(); return back(); }
         if (tries >= BOTS.fishTries) return back(); wait(); }; };
     botGo(p, job, [spear.x, spear.y], () => { if (!spear.take()) return botHome(p); pk.fishgear = 1; p.tools = { fishgear: 1 }; HOST.quiet();
       if (p.x === plan.shore[0] && p.y === plan.shore[1]) return wait(); if (!HOST.routeTo(p, { x: plan.shore[0], y: plan.shore[1] })) {   /* THE SHOAL CANNOT BE WALKED TO (2026-12-09: a shoal lay off a shore nobody could reach, and they gave up fishing): open water, the nearest shore, instead */
@@ -217,7 +217,7 @@
     const W = botWater(p, [p.x, p.y]); if (!W || !W.shore) return false; const shore = W.shore;
     const wait = () => { if (p.job !== job) return; const sea = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([i, j]) => SEA_T(HOST.tileOf('world', p.x + i, p.y + j))); if (sea) botFace(p, p.x + sea[0], p.y + sea[1]);
       const r = Math.random() < PL.luck ? PL.quick : PL.wait; job.stage = 'work'; job.until = HOST.tick + Math.round((r[0] + Math.random() * (r[1] - r[0])) * 60 * waterMult(W));
-      job.at = () => { if (Math.random() < BOTS.poleHit) { const sh = liveShoal(W); if (sh) shoalOff(sh, 1); pk.fish = (pk.fish || 0) + 1; deedOf(p.cast, 'food'); HOST.quiet(); return botCookFind(p, job, 'fish'); } botHome(p); }; };
+      job.at = () => { if (Math.random() < BOTS.poleHit) { const sh = liveShoal(W); if (sh) shoalOff(sh, 1); pk.fish = (pk.fish || 0) + 1; deedOf(p.cast, 'food'); doerOf(p.cast, 'fish'); HOST.quiet(); return botCookFind(p, job, 'fish'); } botHome(p); }; };
     botGo(p, job, shore, wait);
     if (p.job !== job && W.shoal) { const W2 = botWater(p, [p.x, p.y], true); if (W2 && W2.shore) { W.shore = W2.shore; W.shoal = null; botGo(p, job, W2.shore, wait); } }   // the shoal cannot be walked to: open water instead
     return true;
@@ -247,7 +247,7 @@
         if (!near) { if ((job.tries = (job.tries || 0) + 1) < 40 && mate.job === mjob) { job.until = HOST.tick + 120; return; } if (mate.job === mjob) botHome(mate); return botHome(p); }   // they wait for the other to come
         const sh = liveShoal(W); if (!sh) { botHome(mate); return botHome(p); }
         const n = shoalOff(sh, NT.fish[0] + Math.floor(Math.random() * (NT.fish[1] - NT.fish[0] + 1))), mine = Math.ceil(n / 2), mp = botPack(mate.cast);
-        pk.fish = (pk.fish || 0) + mine; mp.fish = (mp.fish || 0) + (n - mine); deedOf(p.cast, 'food'); HOST.quiet();
+        pk.fish = (pk.fish || 0) + mine; mp.fish = (mp.fish || 0) + (n - mine); deedOf(p.cast, 'food'); doerOf(p.cast, 'fish', n); HOST.quiet();
         botHome(mate); botCookFind(p, job, 'fish'); }; };
     botGo(p, job, shore, cast); return true;
   }
@@ -311,6 +311,7 @@
      What each does is counted on their cast line (deeds), for the votes (botPick, below). */
   const BRAIN = window.SURVIVOR_CATALOG.BOTS.brain;               // (catalog.js, BOTS.brain)
   const deedOf = (c, k, n) => { const d = c.deeds || (c.deeds = {}); d[k] = (d[k] || 0) + (n || 1); };
+  const doerOf = (c, k, n) => { const d = c.doer || (c.doer = {}); d[k] = (d[k] || 0) + (n == null ? 1 : n); };   // DOER POINTS (Tom, 2026-12-10, 08:47): a computer player's jobs, paid as a player's
   /* THEIR THIRST IS THE GAME'S OWN (Tom, 2026-12-07: "I want computer players to simulate every mechanic that is available for real
      players. And that should be a rule"). The same drain, the same levels, the same points an hour (data.js, thirst()), kept with
      the cast (cast.bot.w). Each has a canteen, empty at first (w.can: 1 when it is full). A full canteen is one drink, anywhere;
@@ -410,7 +411,7 @@
       const atFire = () => { const t = Date.now(), FR = HOST.TAB('FIRE'), H = 3600000, SF = HOST.G.survivorFire; if (SF) SF.settle(f, t);
         if (f.until > t) f.until = Math.min(t + FR.hours * H, f.until + job.sticks * FR.stick * H);   // onto a burning fire
         else { f.wood = Math.min(FR.hours / FR.stick, (f.wood || 0) + job.sticks); botLight(p, f, t); }   // into a cold pit, and lit if they carry a flint or a flint rock
-        deedOf(p.cast, 'fire', job.sticks); HOST.quiet(); back(); };
+        deedOf(p.cast, 'fire', job.sticks); doerOf(p.cast, 'wood', job.sticks); HOST.quiet(); back(); };
       const toFire = () => { job.sticks = job.had || botSticks(p, tree, BOTS.carry); if (job.sticks < 1) return botHome(p); botClaim[job.claim] = p.who; botLeg(p, job, [f.x, f.y], 'carry', BOTS.work, atFire, () => { botSkip['fire' + f.id] = HOST.tick + BOTS.jobMins * 3600; }); };
       const toTree = () => botLeg(p, job, tree, 'go', BOTS.work, toFire);
       const rack = HOST.crew.things.find(c => c.kind === 'woodrack' && c.map === 'world' && nearHome(p, c) && c.wood > 0);
@@ -456,7 +457,7 @@
     const RF = window.SURVIVOR_CATALOG.TUNE.roof, RC = window.SURVIVOR_CATALOG.rain, roofT = dial('build') > 0 ? HOST.crew.things.find(c => c.kind === 'shelter' && !c.of && c.map === 'world' && nearHome(p, c) && c.wear && RC.look(RC.wear(HOST.crew.weather, c.wear, now, GK())) >= 1 && !botClaim['roof' + c.id]) : null;
     const machR = roofT ? toolNear(p, 'machete') : null, palmR = machR ? nearestOf(p, L.palms, frondOk) : null;
     add('roof', palmR ? BRAIN.needRoof : 0, dial('build') * tilt, () => { const job = { kind: 'roof', claim: 'roof' + roofT.id, limit: BOTS.jobMins * 3600 }, pk1 = botPack(p.cast);
-      const mend = () => botLeg(p, job, [roofT.x, roofT.y], 'carry', BOTS.work, () => { const t = Date.now(); if (roofT.kind === 'shelter' && roofT.wear && (pk1.frond || 0) >= RF.mend) { pk1.frond -= RF.mend; roofT.wear = { v: Math.max(0, RC.wear(HOST.crew.weather, roofT.wear, t, GK()) - 1), t }; deedOf(p.cast, 'build', RF.mend); HOST.quiet(); } botHome(p); });
+      const mend = () => botLeg(p, job, [roofT.x, roofT.y], 'carry', BOTS.work, () => { const t = Date.now(); if (roofT.kind === 'shelter' && roofT.wear && (pk1.frond || 0) >= RF.mend) { pk1.frond -= RF.mend; roofT.wear = { v: Math.max(0, RC.wear(HOST.crew.weather, roofT.wear, t, GK()) - 1), t }; deedOf(p.cast, 'build', RF.mend); doerOf(p.cast, 'build', RF.mend); HOST.quiet(); } botHome(p); });
       const back = () => botLeg(p, job, [machR.x, machR.y], 'return', BOTS.work / 2, () => { if (pk1.machete > 0) { pk1.machete = 0; machR.put(); p.tools = {}; HOST.quiet(); } (pk1.frond || 0) >= RF.mend ? mend() : botHome(p); });   // THE MACHETE GOES STRAIGHT BACK
       const cut = () => { if ((pk1.frond || 0) >= RF.mend || !(pk1.machete > 0)) return back(); const q = nearestOf(p, L.palms, frondOk); if (!q) return back();
         botLeg(p, job, q, 'go', BOTS.work / 2, () => { const k = q[0] + ',' + q[1]; while (pk1.machete > 0 && (pk1.frond || 0) < RF.mend && frondOk(q) && cutFrond(k, Date.now())) { pk1.frond = (pk1.frond || 0) + 1; HOST.quiet(); } cut(); }); };
@@ -515,7 +516,7 @@
       function goRing(rockS) { botGo(p, job, rockS, () => { const want = Math.min(BRAIN.haul, c.need.stone - (c.got.stone || 0)); let n = 0; HOST.crew.stones = HOST.crew.stones || {};
         (L.pebbles || []).map(q => [Math.abs(q[0] - rockS[0]) + Math.abs(q[1] - rockS[1]), q]).filter(q => q[0] <= 40).sort((a, b) => a[0] - b[0]).some(([, q]) => { if (n >= want) return true; if (stoneAt(q)) { const r = stoneQ(q); HOST.crew.stones[q[0] + ',' + q[1]] = window.SURVIVOR_CATALOG.take(r[0], r[1], Date.now()); n++; } return false; });
         if (n < 1 || !HOST.crew.things.includes(c)) return botHome(p); HOST.quiet();
-        botLeg(p, job, [c.x, c.y], 'carry', BOTS.work, () => { if (HOST.crew.things.includes(c) && c.kind === 'site') { c.got.stone = (c.got.stone || 0) + n; deedOf(p.cast, 'build', n);
+        botLeg(p, job, [c.x, c.y], 'carry', BOTS.work, () => { if (HOST.crew.things.includes(c) && c.kind === 'site') { c.got.stone = (c.got.stone || 0) + n; deedOf(p.cast, 'build', n); doerOf(p.cast, 'build', n);
             if (c.got.stone >= c.need.stone) { c.kind = PIT.becomes; delete c.makes; delete c.need; delete c.got; c.until = 0; c.wood = 0; c.score = 0; } }   // ringed: a fire pit, cold, as the game makes it (data.js, siteGive)
           HOST.quiet(); botHome(p); }); }); } });
     /* build */
@@ -532,7 +533,7 @@
         st.q[0] += n; if (!st.q[1]) st.q[1] = t; (HOST.crew.bamboo = HOST.crew.bamboo || {})[k] = st.q; job.canes = n; if (job.claim) botClaim[job.claim] = p.who; HOST.quiet(); return true; };
       const toSite = () => {
         const there = () => { if (p.job !== job) return; botFace(p, c.x, c.y); job.stage = 'work'; job.until = HOST.tick + BOTS.work;
-          job.at = () => { if (HOST.crew.things.includes(c) && c.kind === 'site') { const m = Math.min(job.canes, siteWants(c)); c.need = typeof c.need === 'number' ? { bamboo: c.need } : c.need; c.got = typeof c.got === 'number' ? { bamboo: c.got } : (c.got || {}); c.got.bamboo = (c.got.bamboo || 0) + m; deedOf(p.cast, 'build', m);
+          job.at = () => { if (HOST.crew.things.includes(c) && c.kind === 'site') { const m = Math.min(job.canes, siteWants(c)); c.need = typeof c.need === 'number' ? { bamboo: c.need } : c.need; c.got = typeof c.got === 'number' ? { bamboo: c.got } : (c.got || {}); c.got.bamboo = (c.got.bamboo || 0) + m; deedOf(p.cast, 'build', m); doerOf(p.cast, 'build', m);
               if (Object.keys(c.need).every(r => (c.got[r] || 0) >= c.need[r])) { c.kind = ((HOST.TAB('BUILDS'))[c.makes] || {}).becomes || c.makes; delete c.makes; delete c.need; delete c.got; if (c.kind === 'firepit') { c.until = 0; c.wood = 0; c.score = 0; } if (c.kind === 'woodrack') c.wood = 0; if (c.kind === 'table') c.spots = []; if (c.kind === 'torchstand') c.torches = []; } }   // built: as the game does it (data.js, siteGive)
             HOST.quiet(); botHome(p); }; };
         if (Math.abs(p.x - c.x) + Math.abs(p.y - c.y) <= 1) return there(); if (!HOST.routeTo(p, { x: c.x, y: c.y })) return botDone(p);

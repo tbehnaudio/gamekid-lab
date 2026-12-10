@@ -13,7 +13,7 @@
      Where points come from today: FOOD is each real player's food score (from the game, his belly); FIRE is each fire's
      score, and a fire belongs to the tribe whose camp it is in (the nearest camp, within 40 tiles). CAMP is the points ladder
      for what stands built in the tribe's camp (2026-12-07). SLEEP is decided but not built, so it shows as such. */
-  const FEED_KEY = 'survivor-score-feed-v1', CATS3 = [['food', '🍞', 'Food'], ['water', '💧', 'Water'], ['fire', '🔥', 'Fire'], ['camp', '🛖', 'Camp'], ['sleep', '🛌', 'Sleep']];
+  const FEED_KEY = 'survivor-score-feed-v1', CATS3 = [['food', '🍞', 'Food'], ['water', '💧', 'Water'], ['fire', '🔥', 'Fire'], ['camp', '🛖', 'Camp'], ['sleep', '🛌', 'Sleep'], ['doer', '💪', 'Doer']];
   const scoreBox = {};                                           // what the score remembers between beats: the feed, what was last seen, whether it has begun
   scoreBox.feed = (() => { try { return JSON.parse(localStorage.getItem(FEED_KEY)) || []; } catch (e) { return []; } })(); scoreBox.seen = {}; scoreBox.seeded = false;
   function fireTribe(c) {                                        // the tribe whose camp this fire is in, if any
@@ -52,6 +52,10 @@
     HOST.people.forEach(p => { if (!p.real || p.fed == null) return; out.push({ key: 'food:' + p.who, tribe: p.tribe || null, cat: 'food', what: p.who, v: p.fed || 0, rate: p.belly || 0 }); });
     HOST.people.forEach(p => { if (!(p.real || HOST.isBot(p)) || !p.cast || !p.cast.sleep) return; const night = HOST.SCH && HOST.SCH.island(HOST.crew.season, now).night; out.push({ key: 'sleep:' + p.who, tribe: p.tribe || null, cat: 'sleep', what: p.who, v: p.cast.sleep.v || 0, rate: night && asleep(p) && (roofed(p) || !RAINCAT.at(HOST.crew.weather, now)) ? sleepRate(p) : 0 }); if (p.cast.sit) out.push({ key: 'sit:' + p.who, tribe: p.tribe || null, cat: 'sleep', what: p.who + ' in a chair', v: p.cast.sit.v || 0, rate: !night && sitting(p) && !RAINCAT.at(HOST.crew.weather, now) ? SLEEP.chair / HOST.GK() : 0 }); });   // sleep: what they have slept, and the rate while they sleep now
     HOST.people.forEach(p => { if (!p.real || p.drank == null) return; out.push({ key: 'water:' + p.who, tribe: p.tribe || null, cat: 'water', what: p.who, v: p.drank || 0, rate: ((HOST.TAB('THIRST')).pts[p.thirst || 0]) || 0 }); });   // thirst pays a little, by its level (Tom, 2026-12-04)
+    /* DOER POINTS (Tom, 2026-12-10, 08:47: "if they catch the fish and they build something ... they did the work, but the tribe gets the points.
+       So actually, a doer bonus may be the way"; low to start). Each player's own jobs, counted by their game (a computer player's by the host's
+       page), paid at TUNE.doer: a fish caught, a stick on the fire, a piece into a build. Flat points, no rate. */
+    { const DO = window.SURVIVOR_CATALOG.TUNE.doer; HOST.people.forEach(p => { if (!(p.real || HOST.isBot(p)) || !p.cast || !p.cast.doer) return; const d = p.cast.doer, v = (d.fish || 0) * DO.fish + (d.wood || 0) * DO.wood + (d.build || 0) * DO.build; if (v > 0) out.push({ key: 'doer:' + p.who, tribe: p.tribe || null, cat: 'doer', what: p.who, v, rate: 0 }); }); }
     /* CAMP: WHAT A TRIBE HAS BUILT (Tom, 2026-12-07: the points ladder, data.js BUILDS.pts). One of each kind standing inside the
        tribe's own camp counts, at its rung; more of a kind adds nothing. Flat points, not a rate: they are in the total for as
        long as the thing stands there. A trail torch counts planted, lit or not, not in somebody's hands. */

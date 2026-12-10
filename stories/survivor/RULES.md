@@ -250,6 +250,11 @@ See it all on `survivor_balance.html`.
 - Computer players lay their mat on a free tile of their tribe's platform or roof at night, and those with a Build dial mend the roof once it shows wear.
 - TODO: the tarp (holds the roof at full and stops its wear; blows away at Break, findable), the inside view (room for 14), walls (held back).
 
+## Doer points (BUILT 2026-12-10)
+- A small extra to whoever does a job, on top of what the tribe shares (Tom, 2026-12-10, 08:47). Low to start (C, dials, `TUNE.doer`): a fish caught 0.5; a stick put on the fire 0.05; a piece put into a build or a roof mend 0.05.
+- A net's catch is the caster's to be paid for; whoever picks a fish up eats it.
+- Counted by each player's game, paid on the host's page; a computer player's the same. Shown as Doer in the tribe's score.
+
 ## Weather (Rain, Storm and Break BUILT 2026-12-10)
 - One sky for everyone. Only the host sends it. Three buttons under Events, Weather: Rain and Storm stay on until he turns them off; Break is a moment and asks OK? first (Tom, 2026-12-10, 06:53).
 - The ladder (06:49): clear, a fire can roar (3); rain holds it to steady (2, `TUNE.rain.fire`); a storm to low (1, `TUNE.storm.fire`). It pays and cooks at that level. Wood burns as usual. A fire can be lit in a storm (this replaces "no fires lit during a storm").
