@@ -86,7 +86,7 @@ See it all on `survivor_balance.html`.
 - Camps: NE Tavua, SE Tavua, Monuriki, then South Tavua, Monu. No two tribes on one camp.
 - Camps start equal. Anything a camp's ground gives, now or later, gets the same count and band at every camp. Don't ask; do it.
 - One spawning rule, the same for every camp, counted from its beach. 60 tiles is the most for anything.
-- Palms: 24, within 25. Screw pines: 12, 5 to 35. Live rocks: 24, 10 to 40. Bamboo: 5 stands, 20 to 50, at random. Flint rock: 50 to 60. Bands are (C).
+- Palms: 24, within 25. Screw pines: 12, 5 to 35. Live rocks: 24, 10 to 40. Bamboo: 5 stands, 20 to 50, at random. Flint rock: 90 to 110 (2026-12-10; was 50 to 60). Bands are (C).
 - Other palms and screw pines on a camp's ground are casuarinas (they give nothing); other bamboo is trees. Land outside camps is left alone. 40+ firewood trees within 36.
 - The whole North-East Pier is the North-East camp's.
 - Bounds hold players in. At the edge you just stop, no words. The host moves people between areas.
@@ -149,7 +149,7 @@ See it all on `survivor_balance.html`.
 - DECIDED, NOT BUILT (2026-12-10): the fire pays only players who are logged on. Anyone can feed it.
 - One fire a camp. Three levels by wood. The camp's tribe earns 1 / 2 / 3 points an hour. A stick is an hour; a fire holds 8.
 - Only flint lights a fire. No rubbing sticks. Flint never lights a torch.
-- Flint (won or given): lights every time. Flint rock: one fire, spent, another turns up in that camp 50 to 60 tiles from the beach. A new place each Begin. Clear board removes it and lays none. One in the hands lights it too.
+- Flint (won or given): lights every time. Flint rock: one fire, spent, another turns up in that camp 90 to 110 tiles from the beach. A new place each Begin. Clear board removes it and lays none. One in the hands lights it too.
 - One island rock a camp. It can be kept in reserve. A rock the host gives: one fire, no new one.
 - Pot: one place per person at the fire (within 3 steps), three at most. A lone cook stockpiles, only slower. This stops one player farming.
 - Batches: load, start, nothing added while it cooks. One clock, set by the slowest thing. Stopping restarts it.
