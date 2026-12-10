@@ -4515,3 +4515,10 @@ Tom: "I am thinking that maybe this is too complicated or this could get too com
 - **A tarp on the roof blows away in a storm and is findable.** Tom: "It should not be lost for good. It should be findable." It lands somewhere on the camp's land (C), to be found and put back.
 - **Chairs and benches too: one rule for everything a storm breaks** (Tom, 01:19: "yes, for the breaking and the repairing"). Whatever a storm breaks becomes a heap where it stood and is repaired for half its price (a chair of 8 bamboo for 4; a bench of 18 bamboo and 4 twine for 9 and 2). Checked in the code: there is no storm in the game yet, so nothing breaks today; all of it is to be built together.
 
+### 2026-12-10, 01:19 to 01:23, by voice: how storm damage is built. A DECISION (the plan), NOT BUILT
+
+- **Each buildable thing says in the catalogue whether a storm breaks it** (a yes or no beside its price). A chair and a bench: yes. The shelter: its roof breaks, its platform does not. A stone fire pit: no, though its fire goes out.
+- **One shared dial for what a repair costs,** set at half; a single thing can have its own later.
+- **Two heap pictures to start, a small and a large,** by the thing's footprint, so nothing is without one. A heap of its own for a particular thing is art to add later. Tom: "Sure. Because to me right now, the artwork is pretty arbitrary."
+- Tom's caution, agreed: ticking the box is not the whole job. "Even if you tick a box, that doesn't mean that that item will be destructible ... you would still have to program it." The storm itself is built once (it reads the setting, swaps the thing for a heap, opens a repair); after that, for an ordinary thing, the setting is enough. Special cases, like the shelter, are their own work.
+
