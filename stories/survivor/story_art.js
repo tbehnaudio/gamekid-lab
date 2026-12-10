@@ -759,6 +759,9 @@
     standWith(n) { return p => { G.ISLAND_ART.torchstand(p); for (let i = 0; i < n; i++) { const x = 2 + i * 2 + (i > 2 ? 1 : 0); p.rect(x, 2, 1, 7, C.IN); p.rect(x, 1, 1, 2, C.AM); } }; },
     /* NIGHT: the world tinted (multiplied), with a warm glow round every light. m.dark, m.dusk: 0 to 1; m.lights: [tile x, tile y
        (this room's), radius in tiles, a number that sets its flicker apart]; m.NIGHT: the colours and sizes (catalog.js, TUNE.night) */
+    /* RAIN: a plain stand-in (the game before the pictures). The world a shade greyer, and short slanting streaks falling across it. */
+    rain() { const c = G.ctx, t = G.tick; c.save(); c.globalCompositeOperation = 'multiply'; c.fillStyle = 'rgb(206,214,226)'; c.fillRect(0, 0, 160, 144); c.restore();
+      c.fillStyle = 'rgba(232,240,250,0.75)'; for (let i = 0; i < 46; i++) { const x = (i * 53 + t * 2) % 172 - 6, y = (i * 97 + t * 5) % 156 - 6; c.fillRect(x, y, 1, 2); c.fillRect(x - 1, y + 2, 1, 2); } },
     night(m) { const NIGHT = m.NIGHT;
       if (!nightCv) { nightCv = document.createElement('canvas'); nightCv.width = 160; nightCv.height = 144; }
       const x = nightCv.getContext('2d'), k = m.dark, w = m.dusk * (1 - k * 0.6), mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));

@@ -33,13 +33,20 @@ window.SURVIVOR_G_FIRE = function (HOST) {
   G.SURVIVOR_FIRE = FIRE;
   const HOUR = 3600000;
   const potOn = c => !!c.pot;                                    // is the pot on this fire?
-  const lvlAt = (c, now) => { const h = ((c.until || 0) - now) / HOUR; return h <= 0 ? 0 : h > FIRE.hours * 2 / 3 ? 3 : h > FIRE.hours / 3 ? 2 : 1; };
+  /* RAIN KNOCKS THE FIRE DOWN (Tom, 2026-12-10: "It knocks it down, so it can't get to full power"; "I think steady sounds right"; "It's not
+     too punishing, but it's flavor"). While it rains a fire is no higher than FIRE.rain: it pays and cooks at that level. Wood burns as usual. */
+  const lvlWood = (c, now) => { const h = ((c.until || 0) - now) / HOUR; return h <= 0 ? 0 : h > FIRE.hours * 2 / 3 ? 3 : h > FIRE.hours / 3 ? 2 : 1; };   // what the wood makes of it
+  const rainNow = now => CAT.rain.at(HOST.crew.weather, now);
+  const lvlAt = (c, now) => { const l = lvlWood(c, now); return l > FIRE.rain && rainNow(now) ? FIRE.rain : l; };
   /* how much burning there was between two moments, each bit of time weighed by the level the fire was at then (W: a weight
      for each level). The fire only ever burns down between feedings, so its level at any past moment is known from "until". */
   function burned(c, t0, t1, W) {
     const u = c.until || 0; t1 = Math.min(t1, u); if (!(t1 > t0)) return 0;
-    const tH = u - FIRE.hours * 2 / 3 * HOUR, tM = u - FIRE.hours / 3 * HOUR, seg = (a, b) => Math.max(0, Math.min(b, t1) - Math.max(a, t0));
-    return W[3] * seg(-Infinity, tH) + W[2] * seg(tH, tM) + W[1] * seg(tM, u);
+    const tH = u - FIRE.hours * 2 / 3 * HOUR, tM = u - FIRE.hours / 3 * HOUR;
+    const one = (p0, p1, W) => { const seg = (a, b) => Math.max(0, Math.min(b, p1) - Math.max(a, p0)); return W[3] * seg(-Infinity, tH) + W[2] * seg(tH, tM) + W[1] * seg(tM, u); };
+    const WX = HOST.crew.weather; if (!WX || !WX.rain || !WX.rain.length) return one(t0, t1, W);
+    const Wr = W.map((w, i) => W[Math.min(i, FIRE.rain)]);                                            // in rain: each level weighs as the rain's top level at most
+    return CAT.rain.parts(WX, t0, t1).reduce((a, p) => a + one(p[0], p[1], p[2] ? Wr : W), 0);
   }
   function settle(c, now) {                                      // bring the fire's score and the pot's cooking up to this moment (always before the wood changes)
     if (c.scored == null) c.scored = now;
@@ -85,6 +92,7 @@ window.SURVIVOR_G_FIRE = function (HOST) {
     opts.push('LOOK', 'BACK');
     const i = await G.ask(opts, { ui: 'journal', rows: Math.min(opts.length, 6) }), pickd = i < 0 ? 'BACK' : opts[i];
     if (pickd === 'LOOK') {
+      if (lit && rainNow(now) && lvlWood(c, now) > FIRE.rain) await say('The rain holds it down.');
       await say(lit ? LVL_WORD[lvlAt(c, now)] + ' ' + burnWord(c, now) : c.wood > 0 ? 'A cold fire pit. Sticks in it: ' + c.wood + '. It needs lighting.' : 'A cold fire pit. It needs firewood.');
       if (pot && !c.food.length) await say((c.water || 0) > 0 ? 'The pot is on it. Water in it: ' + c.water + ' of ' + FIRE.water + '.' : 'The pot is on it, empty.');
       if (pot && c.food.length) await G.panel('IN THE POT', c.food.map(q => HOST.WORD[q.id]).join('\n') + '\n\n' + (cooked ? 'DONE. TAKE IT OUT.' : !cooking ? 'NOT STARTED YET.' : lit ? 'COOKING. ABOUT ' + mins(batchLeft(c, now)) + ' MIN.' : 'WAITING. THE FIRE IS OUT.'));
