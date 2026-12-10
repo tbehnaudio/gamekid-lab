@@ -321,8 +321,12 @@
   const craftNeeds = id => { if (!worn(id)) return CRAFTS[id].needs; const o = {}; Object.keys(CRAFTS[id].needs).forEach(k => { o[k] = Math.ceil(CRAFTS[id].needs[k] * CAT.TUNE[id].mend); }); return o; };
   function weave(id) {
     const C0 = CRAFTS[id], f = F(), mend = worn(id), needs = craftNeeds(id); if (!Object.keys(needs).every(k => carried(k) >= needs[k])) { G.audio.sfx('bump'); return G.toast(craftLine(id)); }   // what it takes, and nothing happens
+    /* a woven basket is set down in front of you, empty (catalog.js, CRAFTS: box); with no room there, nothing is used */
+    const P = G.player, dv = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[P.dir], spot = { x: P.tx + dv[0], y: P.ty + dv[1] };
+    if (C0.box && !clearAhead(spot)) { G.audio.sfx('bump'); return G.toast('NO ROOM TO SET IT DOWN'); }
     Object.keys(needs).forEach(k => { let m = needs[k]; if (f.hand === k) { f.hand = null; m--; } f[k] = (f[k] || 0) - m; });
-    if (mend) f[WEARS[id]] = 0; else if (id === 'mat') f.mat = 1; else f[id] = (f[id] || 0) + 1;   // (what it was made of took more room in the backpack than it does)
+    if (C0.box) { const c = Object.assign(ISLAND.where(G.mapId, spot.x, spot.y), { id: 'w' + Date.now().toString(36) + Math.floor(Math.random() * 999), kind: id, holds: null, need: 1, found: null, cap: BOXES[id].cap.slice(), slots: [], by: meName() }); crew.things.push(c); layAt(c, thingTile(c)); crewSave(); }
+    else if (mend) f[WEARS[id]] = 0; else if (id === 'mat') f.mat = 1; else f[id] = (f[id] || 0) + 1;   // (what it was made of took more room in the backpack than it does)
     deed('build', 1); G.audio.sfx('select'); G.toast(C0.name + ' ' + (mend ? 'MENDED' : C0.done || 'WOVEN')); wire.lastSent = ''; G.autosave();
   }
   /* THE BUILD LIST SHOWS WHAT A THING COSTS IN PICTURES (Tom, 2026-12-10: "it should have them in picture form icons with a little X ... X2,
