@@ -4939,3 +4939,16 @@ Built on Tom's "Build now" (07:12), from the decisions of 06:43 to 07:11.
 - **In the game:** each player's game counts their jobs and sends them; the host's page pays them, a computer player's too. The tribe's score has a sixth row, Doer.
 - **The simulator first** (C), the mixed tribe, player by player (hardcore / core / casual): none 100 / 89 / 80; today's 100 / 88 / 77; twice 100 / 87 / 75; four times 100 / 86 / 70. At today's strength doer points are about 6% of a hardcore player's season (about 95 points of 1,591). The simulator shares an hour's jobs evenly among those on that hour; in play the grinder who does more of them gets more, so the real step should be a little steeper.
 - **Claude's reading:** low doer points nudge it; to reach about 60 for casual they would need four times today's or more. Left low as Tom said, to raise once played.
+
+### 2026-12-10, BUILT: the fish trap (fifth piece of the "Build" order)
+
+Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on a shoal from its six; wears out fast, mended at half; on the list from the start, held back by its price; cap left at none). Tom, 10:20, by voice: "Yes, it should be built."
+
+- **On the BUILD list:** FISH TRAP, 4 bamboo and 8 twine (C), 1 camp point (C). Set on sand with water within two tiles (the sand at the water's very edge is a shoreline tile where nothing can stand; Claude's call). The marker is red anywhere else.
+- **It fills by itself:** the first fish a third of a game day after it was emptied, the second two thirds of a day after that (`TUNE.trap.gaps`, C); 2 at most. With a shoal beside it both waits shrink as a shoal shrinks any wait, and the fish come out of the shoal's six.
+- **Emptying:** A takes what is in it into the backpack; those fish pay the one who empties them as doer points (Claude's call: the catcher of a fish is whoever brings it in). A fish that does not fit stays in the trap.
+- **Wear:** after 8 fish (C) it is a heap, put right for half its price (2 bamboo, 4 twine): the one rule for anything worn out or broken.
+- **Pictures:** a stand-in basket, empty, with one fish, with two.
+- **Computer players** who care for food empty it. They do not build one yet (they gather only bamboo for builds).
+- **The simulator first** (C; the perfect tribe; traps come after the pole and the net): with 8 twine a trap first comes on day 19 at six players, day 25 at eight, never at twelve, and it brings 15 to 22 fish a season at six. Allowing more traps changes nothing: twine runs out first (roof, net, poles, mends). At 4 twine six traps would bring 54 fish at six players; at 2 twine 75. **So the farming worry does not arise at today's price;** if anything the trap comes too late to matter. Left strict, as Tom said ("start strict, then ease up"); the twine pass after this (roof, net, trap together) is where to move it.
+- Not built: a storm or Break doing anything to traps (not decided); the drying rack (next).

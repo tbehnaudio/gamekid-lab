@@ -20,7 +20,7 @@
   const C = G.C;
   const wire = {};                                               // a box other files may read and set: wire.lastSent (what the host was last told; '' to tell it again)
   /* THE DOORWAY for the game's other files (game_body.js, game_fire.js, game_fishing.js): what they read of this one, each a getter, read when used */
-  const GAME = { get wire() { return wire; }, get F() { return F; }, get ISLAND() { return ISLAND; }, get gain() { return gain; }, get crew() { return crew; }, get crewSave() { return crewSave; }, get drop() { return drop; }, get work() { return work; }, get packView() { return packView; }, get DAY_MS() { return DAY_MS; }, get mix() { return mix; }, get thingTile() { return thingTile; }, get meName() { return meName; }, get hasTool() { return hasTool; }, get deed() { return deed; }, get doer() { return doer; }, get crewAt() { return crewAt; }, get WORD() { return WORD; }, get K() { return K; }, get FOOD() { return FOOD; }, get flintAgain() { return flintAgain; }, get SMART_WORD() { return SMART_WORD; }, get cut() { return cut; }, get ground() { return ground; }, get lvlAt() { return lvlAt; }, get ts() { return ts; } };
+  const GAME = { get wire() { return wire; }, get F() { return F; }, get ISLAND() { return ISLAND; }, get gain() { return gain; }, get crew() { return crew; }, get crewSave() { return crewSave; }, get drop() { return drop; }, get work() { return work; }, get packView() { return packView; }, get DAY_MS() { return DAY_MS; }, get mix() { return mix; }, get thingTile() { return thingTile; }, get meName() { return meName; }, get hasTool() { return hasTool; }, get deed() { return deed; }, get layAt() { return layAt; }, get liftAt() { return liftAt; }, get doer() { return doer; }, get crewAt() { return crewAt; }, get WORD() { return WORD; }, get K() { return K; }, get FOOD() { return FOOD; }, get flintAgain() { return flintAgain; }, get SMART_WORD() { return SMART_WORD; }, get cut() { return cut; }, get ground() { return ground; }, get lvlAt() { return lvlAt; }, get ts() { return ts; } };
   const say = (t, o) => G.say(t, o);
   const F = () => G.S.flags;
   G.overlays = G.overlays || [];
@@ -137,6 +137,7 @@
     if (c.kind === 'site' || c.kind === 'siteend') return 'site';
     if (c.kind === 'bench') return c.of ? 'bench_r' : 'bench';
     if (isBed(c)) return c.kind + (c.kind === 'shelter' && roofLook(c) > 0 ? '_s' + Math.min(2, roofLook(c)) : '') + (!c.of ? '' : c.n === BUILDS.platform.wide - 1 ? '_r' : '_m') + (c.kind === 'platform' && matOn(c) ? '_mat' : '');   // its left, middle and right tile; a mat on the platform shows (under the roof it does not)
+    if (c.kind === 'trap') { const n = trapFish(c, Date.now()); return 'trap' + (n ? '_' + n : ''); }   // the fish trap, with what is in it
     if (c.kind === 'woodrack') return 'woodrack' + (c.wood >= 11 ? '_3' : c.wood >= 5 ? '_2' : c.wood > 0 ? '_1' : '');
     if (c.kind === 'table') return 'table';
     if (c.kind === 'chair') return 'chair';
@@ -300,7 +301,7 @@
       crew.things = crew.things.filter(q => q !== c); const rec = { map: c.map, x: c.x, y: c.y, item: B.lays }; groundAdd(rec); layAt(rec, B.lays);
       G.audio.sfx('win'); G.toast(B.name + ' BUILT'); crewSave(); wire.lastSent = ''; G.autosave(); return; }
     if (capped && !gave) G.toast('YOUR HALF IS IN');
-    if (!siteWants(c).length) { c.kind = B.becomes || c.makes; delete c.makes; delete c.need; delete c.got; delete c.gave; delete c.heap; crew.things.filter(q => q.of === c.id).forEach(q => { q.kind = c.kind; delete q.heap; liftAt(q); layAt(q, thingTile(q)); }); if (c.kind === 'firepit') { c.until = 0; c.wood = 0; c.score = 0; } if (c.kind === 'woodrack') c.wood = 0; if (c.kind === 'table') c.spots = []; if (c.kind === 'torchstand') c.torches = []; G.audio.sfx('win'); G.toast(B.name + ' BUILT'); }
+    if (!siteWants(c).length) { c.kind = B.becomes || c.makes; delete c.makes; delete c.need; delete c.got; delete c.gave; delete c.heap; crew.things.filter(q => q.of === c.id).forEach(q => { q.kind = c.kind; delete q.heap; liftAt(q); layAt(q, thingTile(q)); }); if (c.kind === 'firepit') { c.until = 0; c.wood = 0; c.score = 0; } if (c.kind === 'trap') { c.t = Date.now(); c.wear = 0; } if (c.kind === 'woodrack') c.wood = 0; if (c.kind === 'table') c.spots = []; if (c.kind === 'torchstand') c.torches = []; G.audio.sfx('win'); G.toast(B.name + ' BUILT'); }
     else G.audio.sfx(gave ? 'bump' : 'move');
     layAt(c, thingTile(c)); crewSave(); wire.lastSent = ''; G.autosave();
   }
@@ -339,7 +340,8 @@
       while (true) {
         const wide = BUILDS[id].wide || 1, on = BUILDS[id].on;
         if (on) { const b = crewAt(G.mapId, q.x, q.y); q.ok = !!b && b.kind === on && !bedRoot(b).up; }   // (a roof goes up on a platform that has none going up)
-        else { q.ok = true; for (let i = 0; i < wide; i++) q.ok = q.ok && clearAhead({ x: q.x + i, y: q.y }) && !(q.x + i === P.tx && q.y === P.ty); }   // (a bench is two tiles, a platform three: those to its right must be clear too)
+        else { q.ok = true; for (let i = 0; i < wide; i++) q.ok = q.ok && clearAhead({ x: q.x + i, y: q.y }) && !(q.x + i === P.tx && q.y === P.ty); }
+        if (BUILDS[id].shore) q.ok = q.ok && !!trapSea(ISLAND.where(G.mapId, q.x, q.y));   // (the fish trap: on the shore, beside the water)   // (a bench is two tiles, a platform three: those to its right must be clear too)
         await G.frame(); q.t++; const b = G.input.pop(); if (!b) continue;
         if (MV[b]) { const x = q.x + MV[b][0], y = q.y + MV[b][1]; if (Math.max(Math.abs(x - P.tx), Math.abs(y - P.ty)) <= REACH && G.map.t[y] && G.map.t[y][x] != null) { q.x = x; q.y = y; G.audio.sfx('move'); } else G.audio.sfx('bump'); continue; }
         if (b === 'b') { G.audio.sfx('move'); return 'let go'; }
@@ -1343,6 +1345,7 @@
     if (l && l.item === 'table') return () => tableUse(x, y);
     if (l && (l.item === 'chair' || l.item === 'bench' || l.item === 'bench_r')) return () => chairSit(x, y);                                                        // a sack, a crate, a basket
     if (l && KIND[l.item]) return () => search(x, y, KIND[l.item], () => say('Nothing in there.'));         // something the crew placed
+    if (l && /^trap/.test(l.item)) return () => trapUse(crewAt(G.mapId, x, y));                                   // the fish trap: what is in it comes out
     if (l && /^(platform|shelter)/.test(l.item)) return () => bedUse(x, y);                                    // the shelter: a roof going up takes what you carry
     if (l && l.item === 'mat') return () => say('Your sleeping mat. You wake here.');
     if (l && l.item === 'torch_x') { const g = ground().find(o => same(o, ISLAND.where(m[1], x, y))); return () => say((g && g.name ? g.name + '\'s' : 'A') + ' torch, snuffed. The tribe has spoken.'); }   // a record of who has gone: it cannot be taken
@@ -1356,7 +1359,7 @@
     return fn ? () => fn(x, y) : undefined;
   } });
 
-  const { fishBox, FISH, seaTile, fish, netCast, poleFish } = window.SURVIVOR_G_FISH(GAME);   // (game_fishing.js, loaded before this file; it runs here)
+  const { fishBox, FISH, seaTile, fish, netCast, poleFish, trapFish, trapUse, trapSea } = window.SURVIVOR_G_FISH(GAME);   // (game_fishing.js, loaded before this file; it runs here)
   /* ---------------- people ---------------- */
   /* The host and the cast you meet are the real ones, put in the world by the host's page (cast.js). The two
      scripted people of the hand-drawn camp went with it. */
@@ -1794,7 +1797,7 @@
   });
   /* the roof's look changes with the weather, with nobody touching it: look again every few seconds and lay it afresh when it has */
   let roofSeen = '';
-  G.overlays.unshift(function roofWatch() { if (!G.S || (G.tick % 90)) return; const k = crew.things.filter(c => c.kind === 'shelter' && !c.of).map(c => c.id + roofLook(c)).join(); if (k !== roofSeen) { roofSeen = k; bedsRelay(); } });
+  G.overlays.unshift(function roofWatch() { if (!G.S || (G.tick % 90)) return; const k = crew.things.filter(c => (c.kind === 'shelter' && !c.of) || c.kind === 'trap').map(c => c.id + (c.kind === 'trap' ? 't' + trapFish(c, Date.now()) : roofLook(c))).join(); if (k !== roofSeen) { roofSeen = k; bedsRelay(); crew.things.forEach(c => { if (c.kind === 'trap') { liftAt(c); layAt(c, thingTile(c)); } }); } });
   G.overlays.unshift(function drawSites() {
     if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || packView || tableView) return;
     crew.things.forEach(c0 => { const c = c0.kind === 'site' ? c0 : isBed(c0) && c0.up ? Object.assign({ map: c0.map, x: c0.x, y: c0.y }, c0.up) : null; if (!c) return;   // a thing marked out, or a roof going up on a platform

@@ -51,7 +51,7 @@ function plants(n, give) { const each = give.each || give.once || 1, gaps = give
    happens if a season is like rainy or not rainy"). A season's rain is a list of hours, true where it falls. rainPlan makes one: about `share`
    of the hours wet, in spells of about `spell` hours (C), from a seed, so a run can be made again. Rain does what the game does: nobody
    without a roof earns sleep, and a fire pays and cooks no higher than T.rain.fire. No roof is in the simulator yet, so every sleeper is wet. */
-let WX = null, STORMS = null;   // STORMS: { storm: game days (1 is the first) of a day-long storm, brk: game days the host presses Break, at first light }
+let WX = null, STORMS = null, TRAPS = 1;   // TRAPS: how many fish traps a tribe sets, at most (a trial dial; the game's cap is none)   // STORMS: { storm: game days (1 is the first) of a day-long storm, brk: game days the host presses Break, at first light }
 function rainPlan(share, spell, seed) { let s = seed * 9301 + 49297; const rnd = () => (s = (s * 233280 + 49297) % 2147483647) / 2147483647, hrs = new Array(DAYS * 24).fill(false);
   if (share <= 0) return hrs; const pStart = share / (spell * (1 - share)); let left = 0;
   for (let i = 0; i < hrs.length; i++) { if (left <= 0 && rnd() < pStart) left = Math.max(1, Math.round(spell * (0.5 + rnd()))); if (left > 0) { hrs[i] = true; left--; } }
@@ -67,7 +67,7 @@ function season(playId, n) {
   let stones = R.shore.camp.n + R.scree.camp.n;
   const grubsADay = R.rock.gives.grub.perHead ? R.rock.gives.grub.perHead * n : R.rock.gives.grub.aDay, rocks = R.rock.camp.n;
   const people = Array.from({ length: n }, (_, i) => ({ v: 0, fed: 0, w: 0, drank: 0, slept: 0, sat: 0, next: 0, mat: false }));
-  const S = { fire: T.fire.hours, firePts: 0, raw: { grub: 0, fish: 0 }, cooked: 0, nutsOpen: 0, built: {}, have: { bamboo: 0, twine: 0, leaf: 0, frond: 0 }, pole: 0, net: false, pit: false, fishTurn: 0, frac: 0, poleUse: 0, poleDebt: 0, netUse: 0, netWorn: false, mends: 0, heap: {}, roofFix: false, wear: 0, mendFronds: 0, mendMissed: 0 };
+  const S = { fire: T.fire.hours, firePts: 0, raw: { grub: 0, fish: 0 }, cooked: 0, nutsOpen: 0, built: {}, have: { bamboo: 0, twine: 0, leaf: 0, frond: 0 }, pole: 0, net: false, pit: false, fishTurn: 0, frac: 0, poleUse: 0, poleDebt: 0, netUse: 0, netWorn: false, mends: 0, heap: {}, roofFix: false, wear: 0, mendFronds: 0, mendMissed: 0, traps: [], trapFish: 0 };
   const shoals = Array.from({ length: T.shoal.n }, () => ({ left: T.shoal.fish, empty: -1 }));
   const days = [], want = ['pit', 'ttorch', 'woodrack', 'chair', 'torchstand', 'table', 'bench'];
   const cyc = T.clock.day + T.clock.night, isNight = h => (h % cyc) >= T.clock.day;
@@ -153,6 +153,9 @@ function season(playId, n) {
         ['chair', 'bench'].forEach(k => { if (!S.heap[k] || S.built.platform) return; const fix = Object.fromEntries(Object.entries(C.BUILDS[k].needs).map(([a, v]) => [a, Math.ceil(v * T.storm.repair) * S.heap[k]])); if (need(fix)) { pay(fix); S.built[k] = S.heap[k]; delete S.heap[k]; } });   // (the roof first, then the seats)
         if (!S.net && PL.net && S.pole && need(C.CRAFTS.net.needs)) { pay(C.CRAFTS.net.needs); S.net = true; D.netMade = true; }
         while (S.net && S.pole < Math.min(PL.poles, n) && need(C.CRAFTS.pole.needs)) { pay(C.CRAFTS.pole.needs); S.pole++; }
+        /* THE FISH TRAP: once there is a net (a perfect tribe would not pick it before the pole and the net), up to TRAPS; a worn one mended for half */
+        S.traps.forEach(q => { if (q.worn && need(half(C.BUILDS.trap.needs, T.trap.mend))) { pay(half(C.BUILDS.trap.needs, T.trap.mend)); q.worn = false; q.wear = 0; q.age = 0; } });
+        while (PL.builds && S.net && S.traps.length < TRAPS && need(C.BUILDS.trap.needs)) { pay(C.BUILDS.trap.needs); S.traps.push({ age: 0, wear: 0, worn: false }); if (!S.trapDay) { S.trapDay = d; D.trapMade = true; } }
         if (PL.builds && !S.built.platform) for (const k of want) {   // (while the roof is going up, what they carry is kept for it: the furniture waits)
           if (S.built[k] || S.heap[k] || k === 'pit') continue; if (k === 'bench' && playId === 'bots') continue;   // the computer players cannot build the bench yet
           const times = k === 'chair' && PL.sits ? n : 1; if (!need(Object.fromEntries(Object.entries(C.BUILDS[k].needs).map(([a, v]) => [a, v * times])))) break;
@@ -164,6 +167,9 @@ function season(playId, n) {
       if (PL.sits && !PL.mix && S.built.chair && !wet) { const sit = Math.min(idleH, S.built.chair); people.slice(0, 1).forEach(p => sitFor(p, sit)); }   // (in a mixed tribe the hardcore are on all day: a chair pays only off-line)
       if ((PL.on || PL.mix) && !night && S.built.chair && !wet) people.forEach((p, i) => { if (!onNow(p, i) && i < S.built.chair) sitFor(p, 1); });   // off by day: in a chair of the camp's
       /* the hour passes: bellies, thirst, the fire, sleep */
+      /* the traps fill with nobody there: the first fish after gaps[0] game days, the second gaps[1] after that; whoever is on empties them (open water: the simulator has no shoal over a trap) */
+      S.traps.forEach(q => { if (q.worn) return; q.age++; const g = T.trap.gaps.map(x => x * 24), have = q.age >= g[0] + g[1] ? 2 : q.age >= g[0] ? 1 : 0;
+        if (have && up.length && spend(PRESS * 4 + walk([0, T.shoal.band]) / 4, 'food')) { S.raw.fish += have; D.found.fish += have; D.found.openFish += have; HD.fish += have; S.trapFish += have; q.wear += have; q.age = 0; if (q.wear >= T.trap.lasts) q.worn = true; } });
       /* DOER POINTS (Tom, 2026-12-10, 08:47): this hour's jobs pay those who were on, shared evenly among them (the simulator does not say who did which) */
       if (up.length) { const dp = (HD.fish * T.doer.fish + HD.wood * T.doer.wood + HD.build * T.doer.build) / up.length; up.forEach(p => { p.doer = (p.doer || 0) + dp; }); }
       people.forEach((p, i) => { bellyRun(p, 1); thirstRun(p, 1); if (night && p.mat && PL.nights === 'asleep') { const bed = (PL.mix ? (i + d) % n : i) < C.BUILDS.platform.wide ? (S.built.shelter ? 'roof' : S.built.platform ? 'platform' : 'mat') : 'mat', look = Math.floor(S.wear); if (!wet || bed === 'roof') p.slept += bed === 'roof' && look > 0 ? T.sleep.worn[look - 1] : T.sleep[bed]; } });   // a worn roof pays less, rain or shine   // the first three have the shelter's spots (its inside, with room for all, is not built yet)
@@ -181,14 +187,14 @@ function season(playId, n) {
     D.woodShare = D.offered.wood ? D.took.wood / D.offered.wood : 0;
     days.push(D);
   }
-  return { play: playId, name: PL.name, say: PL.say, players: n, days, mendFronds: S.mendFronds, mendMissed: S.mendMissed, each: people.map(p => ({ food: p.fed, water: p.drank, sleep: p.slept + p.sat, doer: p.doer || 0 })) };
+  return { play: playId, name: PL.name, say: PL.say, players: n, days, trapFish: S.trapFish, mendFronds: S.mendFronds, mendMissed: S.mendMissed, each: people.map(p => ({ food: p.fed, water: p.drank, sleep: p.slept + p.sat, doer: p.doer || 0 })) };
 }
 
 /* TRYING OTHER NUMBERS (Tom, 2026-12-09: "lots of different tuning and maybe even experimenting. And you could find a really good tuning").
    A dial of the catalogue is set to another value for one run and put back after. The catalogue's file is not touched. */
 function withDials(over, fn) { const old = {}; Object.keys(over).forEach(k => { const [g, d] = k.split('.'); old[k] = T[g][d]; T[g][d] = over[k]; }); try { return fn(); } finally { Object.keys(old).forEach(k => { const [g, d] = k.split('.'); T[g][d] = old[k]; }); } }
 const digest = r => { const d2 = r.days.slice(5), per = f => d2.reduce((a, d) => a + f(d), 0) / d2.length, n = r.players, meals = per(d => d.eaten);   // from day 6 on: after the camp is made
-  return { players: n, points: Math.round(r.days[r.days.length - 1].total / n), effort: Math.round(per(d => d.effort)), meals: r1(meals / n), platformDay: (r.days.find(d => d.platformMade) || {}).day || 0, roofDay: (r.days.find(d => d.roofMade) || {}).day || 0, netDay: (r.days.find(d => d.netMade) || {}).day || 0, shoalShare: meals ? Math.round(100 * per(d => d.found.shoalFish) / meals) : 0, openShare: meals ? Math.round(100 * per(d => d.found.openFish) / meals) : 0, landShare: meals ? Math.round(100 * per(d => d.found.grub + d.found.coconut) / meals) : 0, hungry: r1(per(d => d.hungry)), mends: r.days[r.days.length - 1].mends, fishMin: Math.round(per(d => d.mins.food) / n) }; };
+  return { players: n, points: Math.round(r.days[r.days.length - 1].total / n), effort: Math.round(per(d => d.effort)), meals: r1(meals / n), trapDay: (r.days.find(d => d.trapMade) || {}).day || 0, platformDay: (r.days.find(d => d.platformMade) || {}).day || 0, roofDay: (r.days.find(d => d.roofMade) || {}).day || 0, netDay: (r.days.find(d => d.netMade) || {}).day || 0, shoalShare: meals ? Math.round(100 * per(d => d.found.shoalFish) / meals) : 0, openShare: meals ? Math.round(100 * per(d => d.found.openFish) / meals) : 0, landShare: meals ? Math.round(100 * per(d => d.found.grub + d.found.coconut) / meals) : 0, hungry: r1(per(d => d.hungry)), mends: r.days[r.days.length - 1].mends, fishMin: Math.round(per(d => d.mins.food) / n) }; };
 const N = +(arg('--players') || 6), runs = ['perfect', 'bots'].map(p => season(p, N));
 const SIZES = [6, 8, 12], sizes = SIZES.map(n => digest(season('perfect', n)));
 /* the first sweep: the shoals (how many, how long away) and how slow open water is. Marked against two aims, both Claude's reading of Tom (C):
@@ -236,9 +242,12 @@ const mixedTrial = [12, 10, 8].map(bh => { const L = withDials({ 'belly.hours': 
 /* the doer points at a few strengths: none, today's, twice, four times */
 const doerTrial = [0, 1, 2, 4].map(m => { const o = {}; ['fish', 'wood', 'build'].forEach(k => { o['doer.' + k] = T.doer[k] * m; }); const L = withDials(o, mixedAt), P = L[0], pc = (v, b) => b ? Math.round(100 * v / b) : 0;
   return { times: m, fish: T.doer.fish * m, points: L.map(q => Math.round(q.total)), all: L.map(q => pc(q.total, P.total)), doerPts: L.map(q => Math.round(q.doer)), share: Math.round(100 * P.doer / P.total) }; });
+/* THE TRAP TRIAL (Tom, 2026-12-10, 01:28: "does the balance shift actually mean that it matters?" with many traps). The perfect tribe at three
+   sizes, allowed 0 to 6 traps (the game's cap is none). When the net, the roof and the first trap come; fish from traps; points; empty bellies. */
+const trapTrial = [0, 1, 2, 4, 6].map(k => { TRAPS = k; try { return { traps: k, by: SIZES.map(n => { const r = season('perfect', n), g = digest(r); return { players: n, points: g.points, netDay: g.netDay, roofDay: g.roofDay, trapDay: g.trapDay, trapFish: r.trapFish, hungry: g.hungry, meals: g.meals, effort: g.effort }; }) }; } finally { TRAPS = 1; } });
 /* CHECK: the slow test season of 2026-12-09 (run_2026-12-09b), three tribes of six computer players, 26 days */
 const CHECK = (() => { try { const d = require('../stories/survivor/tests/season/run_2026-12-09b/data.json'), last = d.days[d.days.length - 1].tribes; return last.map(t => ({ name: t.name, food: t.deeds.food, pts: t.pts, shoalFish: t.shoalFish })); } catch (e) { return null; } })();
-const out = { made: new Date().toISOString().slice(0, 16).replace('T', ' '), players: N, days: DAYS, runs, check: CHECK, sizes, sweep, aim: AIM, weather, shelterTrial, stormTrial, levels: LEVELS, levelAim: [100, 85, 60], stairTrial, mixedTrial, doerTrial };
+const out = { made: new Date().toISOString().slice(0, 16).replace('T', ' '), players: N, days: DAYS, runs, check: CHECK, sizes, sweep, aim: AIM, weather, shelterTrial, stormTrial, levels: LEVELS, levelAim: [100, 85, 60], stairTrial, mixedTrial, doerTrial, trapTrial };
 out.notes = ['Two numbers in the computer players\' way are fitted to the slow season, not taken from the game: an extra ' + LATE + ' hours before they eat, and that they cook about 4 in 10 of what they find.',
   'Water points run about a fifth high: the real computer players drink later than this assumes.',
   'Sleep shows 0 in both: the slow season ran them with no hours set, so they never logged off.',

@@ -451,6 +451,11 @@
     add('relight', hot1 ? BRAIN.needRelight : 0, Math.max(dial('build'), dial('fire')) * tilt, () => { const job = { kind: 'relight', claim: 'torch' + dim.x + ',' + dim.y, limit: 21600 }, pk1 = botPack(p.cast);
       return botGo(p, job, [dim.x, dim.y], () => { const i = (HOST.crew.ground || []).indexOf(dim); if (i < 0) return botHome(p); HOST.crew.ground.splice(i, 1); pk1.ttorch = 1; HOST.quiet();
         botLeg(p, job, [hot1.x, hot1.y], 'carry', BOTS.work / 2, () => { if (hot1.until > Date.now()) { pk1.ttorch = 0; pk1.ttorch_l = 1; } botLeg(p, job, [dim.x, dim.y], 'carry', BOTS.work / 2, () => { const it = pk1.ttorch_l > 0 ? 'ttorch_l' : 'ttorch'; pk1.ttorch = 0; pk1.ttorch_l = 0; HOST.crew.ground.push({ map: 'world', x: dim.x, y: dim.y, item: it, by: dim.by || p.who }); HOST.quiet(); botHome(p); }); }); }); });
+    /* THE FISH TRAP (2026-12-10: computer players do "everything that a real player would do"). One who cares for food empties the tribe's trap
+       when there is a fish in it: into their pack, to be cooked and eaten like any fish they catch. */
+    const GG = HOST.G, trapT = dial('food') > 0 && GG && GG.survivorTrapFish ? HOST.crew.things.find(c => c.kind === 'trap' && c.map === 'world' && nearHome(p, c) && GG.survivorTrapFish(c) > 0 && !botClaim['trap' + c.id]) : null;
+    add('trap', trapT ? BRAIN.needTrap : 0, dial('food') * tilt, () => { const job = { kind: 'trap', claim: 'trap' + trapT.id, limit: BOTS.jobMins * 3600 }, pk1 = botPack(p.cast);
+      return botGo(p, job, [trapT.x, trapT.y], () => { const n = trapT.kind === 'trap' ? GG.survivorTrapFish(trapT) : 0; if (n > 0) { pk1.fish = (pk1.fish || 0) + n; GG.survivorTrapTake(trapT, n); deedOf(p.cast, 'food', n); doerOf(p.cast, 'fish', n); HOST.quiet(); } botHome(p); }); });
     /* THE ROOF (Tom, 2026-12-10, 07:11: computer players do "everything that a real player would do"). When the tribe's roof shows wear (a
        little sparse), one who cares for building fetches the machete, cuts TUNE.roof.mend fronds by their palm rule, walks the machete back
        and mends a step. */
