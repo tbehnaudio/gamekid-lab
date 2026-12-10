@@ -4607,3 +4607,10 @@ Claude had picked "the fish trap comes in after the merge". Tom chose otherwise.
 - Design note for when it is built: it should be watchable from the beach, since being seen is half of what it is for.
 - **The raft on the list from day one is part of the fun** (Tom, 01:45): "that could be something funny for them to be all looking at together is like, how do we build a raft? And then kind of slowly realizing as they collect materials ... that it ain't gonna happen, and the only way to build it is to make it all the way, and then it kind of gives people that arcade game reward feeling of like, 'Oh, man, I gotta make it to see this raft.'" So its price shows on the list from the start, out of one tribe's reach, as the thing to last for.
 
+### 2026-12-10 01:47, by voice: the build list shows what a thing costs in pictures. A DECISION, NOT BUILT
+
+- Tom: "the build list should include the resources needed, and it should have them in picture form icons with a little X ... X2, X20 or whatever. Like Settlers of Catan sort of does with their resources."
+- **So each line of BUILD shows the thing's name, then each resource's own small picture with its count** (the bamboo picture and x18, the twine picture and x4), in place of the words it has today ("BENCH 18 BAMBOO, 4 TWINE"). The pictures are the ones the game already has for those things. Fewer words, as Tom wants on screens.
+- It serves the raft: its whole price is there to be read from day one.
+- To settle when it is built: whether a count the tribe already has enough of looks different from one it is short of (C: yes, the short ones dimmer or marked, so "what are we missing" is read at a glance).
+
