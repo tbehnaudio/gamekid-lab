@@ -338,14 +338,42 @@
   const canesAt = (k, now) => { const BM = HOST.TAB('BAMBOO'), q = ((HOST.crew.bamboo || {})[k] || [0, 0]).slice(); { const r = GROW(q[0], q[1], BM.each, BM.gaps || [BM.regrow / 24], now); q[0] = r[0]; q[1] = r[1]; } return { q, left: BM.each - q[0] }; };   // a bamboo stand, as the game counts it (data.js, standNow)
   const FLINTR = () => window.SURVIVOR_CATALOG.TUNE.reach.flint;   // the band the flint rock lies in, tiles from the beach
   const nearHome = (p, c, r) => Math.max(Math.abs(c.x - p.home.x), Math.abs(c.y - p.home.y)) <= (r || BOTS.reach);
-  const siteWants = c => { const n = typeof c.need === 'number' ? { bamboo: c.need } : (c.need || {}), g = typeof c.got === 'number' ? { bamboo: c.got } : (c.got || {}); return Math.max(0, (n.bamboo || 0) - (g.bamboo || 0)); };
-  const botSite = p => HOST.crew.things.find(c => c.kind === 'site' && c.map === 'world' && nearHome(p, c) && siteWants(c) > 0 && !botClaim['site' + c.id]) || null;
-  const botNext = p => BRAIN.want.find(id => !HOST.crew.things.some(c => c.map === 'world' && nearHome(p, c) && (c.kind === id || (c.kind === 'site' && c.makes === id)))) || null;
-  function botSpot(p) {                                           // where to build: open sand or grass by the landing, a step clear of everything else
+  /* BUILD AND REPAIR, ALL OF IT (Tom, 2026-12-10, 12:40: "Teach the computer players to build and repair. because they're supposed to be able
+     to do everything that a normal non computer player can do."). A project is a marked-out site (a heap after Break is one too), or a roof
+     going up on a platform. What it still lacks, of bamboo, twine and fronds; a thing two must build (the bench) takes no more than half
+     of each from one player, as in the game (data.js, siteGive). */
+  const PROJ = ['bamboo', 'twine', 'frond'];
+  const projOf = c => c.kind === 'site' ? c : (c.up && (c.kind === 'platform') && !c.of ? c.up : null);   // the record that holds need and got
+  const lackOf = (c, who) => { const u = projOf(c); if (!u) return {}; const B = (HOST.TAB('BUILDS'))[u.makes] || {}, n = typeof u.need === 'number' ? { bamboo: u.need } : (u.need || {}), g = typeof u.got === 'number' ? { bamboo: u.got } : (u.got || {}), mine = B.pair && who ? ((u.gave || {})[who] || {}) : null, out = {};
+    PROJ.forEach(k => { let m = (n[k] || 0) - (g[k] || 0); if (mine) m = Math.min(m, Math.ceil((n[k] || 0) / 2) - (mine[k] || 0)); if (m > 0) out[k] = m; }); return out; };
+  const botProject = p => HOST.crew.things.find(c => c.map === 'world' && !c.of && nearHome(p, c) && projOf(c) && Object.keys(lackOf(c, p.who)).length && !botClaim['site' + c.id]) || null;
+  /* in, as the game does it: the pieces given, the deeds and the doer points; finished when nothing is lacking (data.js, siteGive and upGive) */
+  function projGive(c, p, k, m) { const u = projOf(c); if (!u || m <= 0) return 0; m = Math.min(m, lackOf(c, p.who)[k] || 0); if (m <= 0) return 0;
+    u.need = typeof u.need === 'number' ? { bamboo: u.need } : u.need; u.got = typeof u.got === 'number' ? { bamboo: u.got } : (u.got || {}); u.got[k] = (u.got[k] || 0) + m;
+    const B = (HOST.TAB('BUILDS'))[u.makes] || {}; if (B.pair) { const gv = u.gave = u.gave || {}, mine = gv[p.who] = gv[p.who] || {}; mine[k] = (mine[k] || 0) + m; }
+    deedOf(p.cast, 'build', m); doerOf(p.cast, 'build', m);
+    if (!Object.keys(lackOf(c)).length) { if (c.kind === 'site') { if (B.lays) { HOST.crew.things = HOST.crew.things.filter(q => q !== c); (HOST.crew.ground = HOST.crew.ground || []).push({ map: c.map, x: c.x, y: c.y, item: B.lays }); }
+        else { c.kind = B.becomes || c.makes; delete c.makes; delete c.need; delete c.got; delete c.gave; delete c.heap; HOST.crew.things.filter(q => q.of === c.id).forEach(q => { q.kind = c.kind; delete q.heap; });
+          if (c.kind === 'firepit') { c.until = 0; c.wood = 0; c.score = 0; } if (c.kind === 'trap') { c.t = Date.now(); c.wear = 0; } if (c.kind === 'dryrack') c.fish = []; if (c.kind === 'woodrack') c.wood = 0; if (c.kind === 'table') c.spots = []; if (c.kind === 'torchstand') c.torches = []; } }
+      else { const mk = u.makes; delete c.up; c.kind = mk; if (mk === 'shelter') c.wear = { v: 0, t: Date.now() }; HOST.crew.things.filter(q => q.of === c.id).forEach(q => { q.kind = mk; }); } }
+    HOST.quiet(); return m; }
+  const startedNear = (p, id) => HOST.crew.things.some(c => c.map === 'world' && nearHome(p, c) && (c.kind === id || (c.kind === 'site' && c.makes === id) || (c.up && c.up.makes === id)));
+  const botNext = p => BRAIN.want.find(id => { const B = (HOST.TAB('BUILDS'))[id]; if (!B || startedNear(p, id)) return false; if (B.on) return HOST.crew.things.some(c => c.map === 'world' && c.kind === B.on && !c.of && !c.up && nearHome(p, c)); return true; }) || null;
+  /* where a new one goes: on a platform with no roof going up (the roof); in the shallows close to shore (the trap); else open ground by the landing, as wide as it is */
+  function botPlace(p, id) { const B = (HOST.TAB('BUILDS'))[id], mk = { id: 'b' + Date.now().toString(36) + Math.floor(Math.random() * 999), kind: 'site', makes: id, need: Object.assign({}, B.needs), got: {}, holds: null, found: null, by: p.who };
+    if (B.on) { const r = HOST.crew.things.find(c => c.map === 'world' && c.kind === B.on && !c.of && !c.up && nearHome(p, c)); if (!r) return null; r.up = { makes: id, need: Object.assign({}, B.needs), got: {}, by: p.who }; HOST.quiet(); return r; }
+    let at = null;
+    if (B.shore) { const GG = HOST.G, SH = ['w', 'v', 'vs', 'vw', 've'], ok = (x, y) => { if (!SH.includes(HOST.tileOf('world', x, y)) || HOST.thingAt('world', x, y)) return false; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (GG && GG.islandGround && 'esg'.includes(GG.islandGround(x + dx, y + dy))) return true; return false; };
+      at = HOST.nearest(p.home.x, p.home.y, ok, BRAIN.near * 3); }
+    else at = botSpot(p, B.wide || 1);
+    if (!at) return null; const c = Object.assign(mk, { map: 'world', x: at.x, y: at.y }); HOST.crew.things.push(c);
+    for (let i = 1; i < (B.wide || 1); i++) HOST.crew.things.push({ id: c.id + 'r' + (i > 1 ? i : ''), map: 'world', x: at.x + i, y: at.y, kind: 'siteend', of: c.id, n: i, holds: null, found: null });
+    HOST.quiet(); return c; }
+  function botSpot(p, wide) {                                     // where to build: open sand or grass by the landing, a step clear of everything else (as wide as the build)
     const clear = (x, y) => { const t = HOST.tileOf('world', x, y); if (!(t === 's' || t === 'g') || !HOST.walkable(x, y)) return false; if (Math.max(Math.abs(x - p.home.x), Math.abs(y - p.home.y)) < 2) return false;
       for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { if (HOST.thingAt('world', x + i, y + j)) return false; const u = HOST.tileOf('world', x + i, y + j); if (u === 'p') return false; }
       return !HOST.people.some(q => q.home && q.home.x === x && q.home.y === y) && !(HOST.crew.ground || []).some(g => g.map === 'world' && g.x === x && g.y === y); };
-    return HOST.nearest(p.home.x, p.home.y, clear, BRAIN.near);
+    return HOST.nearest(p.home.x, p.home.y, (x, y) => { for (let i = 0; i < (wide || 1); i++) if (!clear(x + i, y)) return false; return true; }, BRAIN.near);
   }
   function botScores(p, now) {
     const mode = botsMode(), B = botBelly(p.cast, now), D = (HOST.SEA && HOST.SEA.dialsOf) ? HOST.SEA.dialsOf(p.cast) : { food: 1, fire: 1, lazy: 1, tribe: 1 }, out = [];
@@ -525,29 +553,36 @@
         botLeg(p, job, [c.x, c.y], 'carry', BOTS.work, () => { if (HOST.crew.things.includes(c) && c.kind === 'site') { c.got.stone = (c.got.stone || 0) + n; deedOf(p.cast, 'build', n); doerOf(p.cast, 'build', n);
             if (c.got.stone >= c.need.stone) { c.kind = PIT.becomes; delete c.makes; delete c.need; delete c.got; c.until = 0; c.wood = 0; c.score = 0; } }   // ringed: a fire pit, cold, as the game makes it (data.js, siteGive)
           HOST.quiet(); botHome(p); }); }); } });
-    /* build */
-    const site = dial('build') > 0 ? botSite(p) : null, next = dial('build') > 0 && !site ? botNext(p) : null, cane = (site || next) ? nearestOf(p, L.canes, q => canesAt(q[0] + ',' + q[1], now).left > 0) : null;
-    add('build', cane ? (site ? BRAIN.needBuild : BRAIN.needNew) : 0, dial('build') * tilt, () => {
-      let c = site; if (!c) { const at = botSpot(p), BD = HOST.TAB('BUILDS'); if (!at || !BD[next]) return;
-        c = { id: 'b' + Date.now().toString(36) + Math.floor(Math.random() * 999), map: 'world', x: at.x, y: at.y, kind: 'site', makes: next, need: Object.assign({}, BD[next].needs), got: {}, holds: null, found: null, by: p.who }; HOST.crew.things.push(c); HOST.quiet(); }
-      /* THE MACHETE ON BAMBOO (Tom: "slow by hand, quick with the machete"; a cane is five presses by hand, one with the blade). They fetch the
-         tribe's machete when the walk there and back costs less than the presses it saves, cut, and walk it straight back. */
-      const job = { kind: 'build', claim: 'site' + c.id, limit: 1e9 }, n0 = Math.max(1, Math.min(BRAIN.haul, canesAt(cane[0] + ',' + cane[1], now).left, siteWants(c))), mach = toolNear(p, 'machete'), pk2 = botPack(p.cast);
-      const here = [p.x, p.y], m = mach ? [mach.x, mach.y] : null, at = [c.x, c.y], useM = m && effOf(p) >= 2 && (dist(here, m) + 2 * dist(m, cane) + dist(m, at) - dist(here, cane) - dist(cane, at)) * BOTS.tile < n0 * 4 * BOTS.press;
-      const cutHere = () => { const k = cane[0] + ',' + cane[1], t = Date.now(), st = canesAt(k, t), n = Math.min(BRAIN.haul, st.left, siteWants(c));
-        if (n < 1 || !HOST.crew.things.includes(c)) return false;
-        st.q[0] += n; if (!st.q[1]) st.q[1] = t; (HOST.crew.bamboo = HOST.crew.bamboo || {})[k] = st.q; job.canes = n; if (job.claim) botClaim[job.claim] = p.who; HOST.quiet(); return true; };
-      const toSite = () => {
-        const there = () => { if (p.job !== job) return; botFace(p, c.x, c.y); job.stage = 'work'; job.until = HOST.tick + BOTS.work;
-          job.at = () => { if (HOST.crew.things.includes(c) && c.kind === 'site') { const m = Math.min(job.canes, siteWants(c)); c.need = typeof c.need === 'number' ? { bamboo: c.need } : c.need; c.got = typeof c.got === 'number' ? { bamboo: c.got } : (c.got || {}); c.got.bamboo = (c.got.bamboo || 0) + m; deedOf(p.cast, 'build', m); doerOf(p.cast, 'build', m);
-              if (Object.keys(c.need).every(r => (c.got[r] || 0) >= c.need[r])) { c.kind = ((HOST.TAB('BUILDS'))[c.makes] || {}).becomes || c.makes; delete c.makes; delete c.need; delete c.got; if (c.kind === 'firepit') { c.until = 0; c.wood = 0; c.score = 0; } if (c.kind === 'woodrack') c.wood = 0; if (c.kind === 'table') c.spots = []; if (c.kind === 'torchstand') c.torches = []; } }   // built: as the game does it (data.js, siteGive)
-            HOST.quiet(); botHome(p); }; };
-        if (Math.abs(p.x - c.x) + Math.abs(p.y - c.y) <= 1) return there(); if (!HOST.routeTo(p, { x: c.x, y: c.y })) return botDone(p);
-        job.stage = 'carry'; p.then = there; };
-      if (!useM) { job.work = n0 * 5 * BOTS.press; return botGo(p, job, cane, () => cutHere() ? toSite() : botHome(p)); }
-      return botGo(p, job, m, () => { if (!mach.take()) { job.stage = 'go'; return botLeg(p, job, cane, 'go', n0 * 5 * BOTS.press, () => cutHere() ? toSite() : botHome(p)); }
-        pk2.machete = 1; p.tools = { machete: 1 }; HOST.quiet();
-        botLeg(p, job, cane, 'go', n0 * BOTS.press, () => { const ok = cutHere(); botLeg(p, job, m, 'return', BOTS.work / 2, () => { if (pk2.machete > 0) { pk2.machete = 0; mach.put(); p.tools = {}; HOST.quiet(); } ok ? toSite() : botHome(p); }); }); }); });
+    /* build and repair (2026-12-10): the project they are on, or the next on their list (BRAIN.want), started where it goes; then what it
+       lacks first, of bamboo, twine and fronds, that can be had: bamboo cut from a stand (the machete if it saves presses), twine and fronds
+       with the tribe's machete, walked straight back. One armful a trip (BRAIN.haul), carried in. */
+    const proj = dial('build') > 0 ? botProject(p) : null, next = dial('build') > 0 && !proj ? botNext(p) : null, BDS = HOST.TAB('BUILDS');
+    const lack = proj ? lackOf(proj, p.who) : next ? Object.fromEntries(PROJ.filter(k => (BDS[next].needs || {})[k]).map(k => [k, BDS[next].needs[k]])) : {};
+    const machB = (lack.twine || lack.frond) ? toolNear(p, 'machete') : null;
+    const srcOf = k => k === 'bamboo' ? nearestOf(p, L.canes, q => canesAt(q[0] + ',' + q[1], now).left > 0) : !machB ? null : k === 'twine' ? nearestOf(p, L.vaus || [], q => twineAt(q, now) > 0) : nearestOf(p, L.palms, frondOk);
+    const kind = PROJ.find(k => lack[k] > 0 && srcOf(k)), srcB = kind ? srcOf(kind) : null;
+    add('build', srcB ? (proj ? BRAIN.needBuild : BRAIN.needNew) : 0, dial('build') * tilt, () => {
+      const c = proj || botPlace(p, next); if (!c) return;
+      const job = { kind: 'build', claim: 'site' + c.id, limit: 1e9 }, pk2 = botPack(p.cast), at = [c.x, c.y];
+      const want = () => Math.min(BRAIN.haul, lackOf(c, p.who)[kind] || 0);
+      const carryIn = n => { if (n < 1) return botHome(p); job.canes = n; botLeg(p, job, at, 'carry', BOTS.work, () => { if (HOST.crew.things.includes(c)) projGive(c, p, kind, job.canes); HOST.quiet(); botHome(p); }); };
+      if (kind === 'bamboo') {
+        /* THE MACHETE ON BAMBOO (Tom: "slow by hand, quick with the machete"; a cane is five presses by hand, one with the blade). They fetch the
+           tribe's machete when the walk there and back costs less than the presses it saves, cut, and walk it straight back. */
+        const cane = srcB, n0 = Math.max(1, Math.min(want(), canesAt(cane[0] + ',' + cane[1], now).left)), mach = toolNear(p, 'machete'), here = [p.x, p.y], m = mach ? [mach.x, mach.y] : null;
+        const useM = m && effOf(p) >= 2 && (dist(here, m) + 2 * dist(m, cane) + dist(m, at) - dist(here, cane) - dist(cane, at)) * BOTS.tile < n0 * 4 * BOTS.press;
+        const cutHere = () => { const k = cane[0] + ',' + cane[1], t = Date.now(), st = canesAt(k, t), n = Math.min(want(), st.left); if (n < 1 || !HOST.crew.things.includes(c)) return 0;
+          st.q[0] += n; if (!st.q[1]) st.q[1] = t; (HOST.crew.bamboo = HOST.crew.bamboo || {})[k] = st.q; if (job.claim) botClaim[job.claim] = p.who; HOST.quiet(); return n; };
+        if (!useM) { job.work = n0 * 5 * BOTS.press; return botGo(p, job, cane, () => carryIn(cutHere())); }
+        return botGo(p, job, m, () => { if (!mach.take()) { job.stage = 'go'; return botLeg(p, job, cane, 'go', n0 * 5 * BOTS.press, () => carryIn(cutHere())); }
+          pk2.machete = 1; p.tools = { machete: 1 }; HOST.quiet();
+          botLeg(p, job, cane, 'go', n0 * BOTS.press, () => { const got = cutHere(); botLeg(p, job, m, 'return', BOTS.work / 2, () => { if (pk2.machete > 0) { pk2.machete = 0; mach.put(); p.tools = {}; HOST.quiet(); } carryIn(got); }); }); }); }
+      /* twine from the vines, fronds from the palms (by their palm rule): the machete fetched, an armful cut, the machete straight back */
+      let got = 0; const take = q => kind === 'twine' ? twineCut(q, Date.now()) : (frondOk(q) && cutFrond(q[0] + ',' + q[1], Date.now()));
+      const back = () => botLeg(p, job, [machB.x, machB.y], 'return', BOTS.work / 2, () => { if (pk2.machete > 0) { pk2.machete = 0; machB.put(); p.tools = {}; HOST.quiet(); } carryIn(got); });   // THE MACHETE GOES STRAIGHT BACK
+      const cut = () => { if (got >= want() || !(pk2.machete > 0)) return back(); const q = srcOf(kind); if (!q) return back();
+        botLeg(p, job, q, 'go', BOTS.work / 2, () => { while (got < want() && take(q)) { got++; HOST.quiet(); } if (got < want() && !(kind === 'twine' ? twineAt(q, Date.now()) > 0 : frondOk(q))) { const arr = kind === 'twine' ? (L.vaus || []) : L.palms, ix = arr.indexOf(q); if (ix >= 0 && got === 0) arr.splice(ix, 1); } cut(); }); };
+      return botGo(p, job, [machB.x, machB.y], () => { if (!machB.take()) return botHome(p); pk2.machete = 1; p.tools = { machete: 1 }; HOST.quiet(); if (job.claim) botClaim[job.claim] = p.who; cut(); }); });
     /* water */
     const well = dial('water') > 0 ? HOST.crew.things.filter(c => c.kind === 'well' && c.map === 'world' && nearHome(p, c, BRAIN.well)).sort((a, b) => (Math.abs(a.x - p.x) + Math.abs(a.y - p.y)) - (Math.abs(b.x - p.x) + Math.abs(b.y - p.y)))[0] : null;
     const W = botThirst(p.cast, now), dry = [1, 0.5, 0.34, 0][lvlOfW(W.v)];   // EMPTY: anyone who drinks at all goes. LOW: those who care (2). MEDIUM: only the keenest (3). And never with a full canteen in hand: that is drunk first (botThink)
@@ -646,5 +681,5 @@
       botThink(p);
     });
   }
-  window.SURVIVOR_BOTS = { bedFree, BOTS, botsMode, isBot, botFree, stepOfV, botBelly, GK, dayKey, botLand, palmGapsAt, botClaim, nearestOf, botPack, botToolsBack, EATS, cookPlan, botCook, GROW, frondsOf, leavesOf, torchSpot, botDone, BRAIN, lvlOfW, botThirst, stickN, canesAt, botSpot, botScores, botThink, botRegard, botPick, stepBots };
+  window.SURVIVOR_BOTS = { bedFree, BOTS, botsMode, isBot, botFree, stepOfV, botBelly, GK, dayKey, botLand, palmGapsAt, botClaim, nearestOf, botPack, botToolsBack, EATS, cookPlan, botCook, GROW, frondsOf, leavesOf, torchSpot, botDone, BRAIN, lvlOfW, botThirst, stickN, canesAt, botSpot, botPlace, botNext, lackOf, botScores, botThink, botRegard, botPick, stepBots };
 })();
