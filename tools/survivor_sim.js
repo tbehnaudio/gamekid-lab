@@ -10,6 +10,13 @@
      node tools/survivor_sim.js --players 12    another tribe size
    The slow test season (stories/survivor/tests/season) stays the reality check: see CHECK at the bottom. */
 const C = require('../stories/survivor/catalog.js'), R = C.RESOURCES, T = C.TUNE, B = C.BOTS.body, BR = C.BOTS.brain, FOOD = C.VIEWS.FOOD();
+/* THE SIMULATOR-ONLY WINDOW (Tom, 2026-12-10): changes tried here first, not yet in the game. Each is laid over the catalogue's numbers for
+   every run; the catch-up build at the end of the window puts them into catalog.js. (C) unless Tom has said otherwise. */
+const WINDOW = {
+  'shoal.open': 2,   // open-water bites half as long again as quick (was 3): a two-hour grinder's tribe stays fed (2026-12-10, 14:20, C)
+};
+Object.entries(WINDOW).forEach(([k, v]) => { const [g, d] = k.split('.'); T[g][d] = v; });
+const BUDGET0 = 7200;   // a hardcore player's camp work a game day, in seconds (Tom, 14:18: "a grinder is a 2 hour a day person")
 const arg = k => { const i = process.argv.indexOf(k); return i < 0 ? null : process.argv[i + 1]; };
 const LATE = +(process.env.LATE || 2), DAYS = 26, H = 3600000, DAY = 24 * H, mean = a => (a[0] + a[1]) / 2, r1 = v => Math.round(v * 10) / 10;
 
@@ -51,7 +58,7 @@ function plants(n, give) { const each = give.each || give.once || 1, gaps = give
    happens if a season is like rainy or not rainy"). A season's rain is a list of hours, true where it falls. rainPlan makes one: about `share`
    of the hours wet, in spells of about `spell` hours (C), from a seed, so a run can be made again. Rain does what the game does: nobody
    without a roof earns sleep, and a fire pays and cooks no higher than T.rain.fire. No roof is in the simulator yet, so every sleeper is wet. */
-let WX = null, STORMS = null, MERGE = null, OFFSET = 0, TRAPS = 1, FIREON = false, FIREAWAY = 0;   // FIREON: a trial switch, the fire pays only those on and at camp that hour (Tom, 2026-12-10, 11:47)
+let WX = null, STORMS = null, MERGE = null, OFFSET = 0, BUDGET = BUDGET0, TRAPS = 1, FIREON = false, FIREAWAY = 0;   // FIREON: a trial switch, the fire pays only those on and at camp that hour (Tom, 2026-12-10, 11:47)
    // TRAPS: how many fish traps a tribe sets, at most (a trial dial; the game's cap is none)   // STORMS: { storm: game days (1 is the first) of a day-long storm, brk: game days the host presses Break, at first light }
 function rainPlan(share, spell, seed) { let s = seed * 9301 + 49297; const rnd = () => (s = (s * 233280 + 49297) % 2147483647) / 2147483647, hrs = new Array(DAYS * 24).fill(false);
   if (share <= 0) return hrs; const pStart = share / (spell * (1 - share)); let left = 0;
@@ -91,7 +98,12 @@ function season(playId, n) {
       const t = d * DAY + hr * H, night = isNight(hr), onNow = p => { const i = p.k, on = PL.mix ? PL.mix[i % PL.mix.length] : PL.on; return !on || on >= 1 || ((hr + i + d + OFFSET) % 3) < Math.round(on * 3); }, up = night && PL.nights === 'asleep' ? [] : people.filter(onNow);   // (core and casual: on that share of the hours, staggered so someone is often about)
       shoals.forEach(s => { if (s.left <= 0 && s.empty >= 0 && t - s.empty >= T.shoal.back * DAY) { s.left = T.shoal.fish; s.empty = -1; D.offered.shoalFish += T.shoal.fish; } });
       const effI = p => { const i = p.k; return PL.effs ? PL.effs[i % PL.effs.length] : (PL.eff || 1); };   // SLOPPIER PLAY (Tom, 2026-12-10: "Give the simulator's core players about 90% efficiency and the casuals about 75"; placeholders, C): an hour of a core player's does 0.9 of a hardcore hour's work
-      let pool = up.reduce((a, p) => a + 3600 * effI(p), 0); D.awake += up.length; const HD = { fish: 0, wood: 0, build: 0 };   // this hour's jobs, for the doer points                       // seconds of hands this hour
+      /* A DAY'S WORK HAS A LIMIT (Tom, 2026-12-10, 14:18: "let's say that a grinder is a 2 hour a day person. When it comes to pure camp game
+         work"). BUDGET: seconds of camp work a hardcore player gives a game day; core and casual that times their share of the hours (C). */
+      if (hr === 0) people.forEach(p => { p.spent = 0; });
+      const capOf = p => { const hrW = 3600 * effI(p); if (!BUDGET) return hrW; const on = PL.mix ? PL.mix[p.k % PL.mix.length] : (PL.on || 1); return Math.max(0, Math.min(hrW, BUDGET * Math.min(1, on) * effI(p) - (p.spent || 0))); };
+      const caps = up.map(capOf), pool0 = caps.reduce((a, c) => a + c, 0);
+      let pool = pool0; D.awake += up.length; const HD = { fish: 0, wood: 0, build: 0 };   // this hour's jobs, for the doer points                       // seconds of hands this hour
       const spend = (s, what) => { if (s > pool) return false; pool -= s; D.mins[what] += s / 60; return true; };
       /* 1. the fire: wood before it drops a level */
       /* the weather this hour: 0 clear, 1 rain, 2 storm (Tom, 2026-12-10: "a clear ladder"). A storm is rain and more. */
@@ -172,6 +184,7 @@ function season(playId, n) {
           const times = k === 'chair' && PL.sits ? people.length : 1; if (!need(Object.fromEntries(Object.entries(C.BUILDS[k].needs).map(([a, v]) => [a, v * times])))) break;
           pay(Object.fromEntries(Object.entries(C.BUILDS[k].needs).map(([a, v]) => [a, v * times]))); S.built[k] = times; } }
       /* 5. what is left of the hour: sitting (which pays, in a chair) or nothing */
+      if (BUDGET && pool0 > 0) { const used = pool0 - pool; up.forEach((p, j) => { p.spent = (p.spent || 0) + used * caps[j] / pool0; }); }
       const idleH = pool / 3600; D.idle += idleH;
       /* a cap on sitting, an experiment (C): T.sleep.chairHours, hours a day a chair pays a player; none in the catalogue means no cap */
       const sitFor = (p, h) => { const cap = T.sleep.chairHours == null ? Infinity : T.sleep.chairHours; if (p.sitDay !== d) { p.sitDay = d; p.sitH = 0; } const g = Math.max(0, Math.min(h, cap - p.sitH)); p.sitH += g; p.sat += g * T.sleep.chair; };
@@ -293,10 +306,16 @@ const mergeOpenTrial = [1, 1.5, 2, 3].map(f => { const R = avg10(() => { MERGE =
     const rate = [0, 0, 0], cnt = [0, 0, 0]; r.all.filter(p => p.to > MERGE0.day).forEach(p => { const k = KIND(p.k), days = p.to - Math.max(p.from, MERGE0.day); if (days < 1) return; rate[k] += (p.pts - p.atMerge) / days; cnt[k]++; });
     return { hungry: sum(after, d => d.hungry) / sum(after, d => d.players), effort: sum(after, d => d.effort) / after.length, rate: rate.map((v, k) => cnt[k] ? v / cnt[k] : 0) }; } finally { MERGE = null; } });
   return { open: f, hungry: R.hungry, effort: R.effort, perDay: R.rate.map(v => Math.round(v)), grades: R.rate.map(v => Math.round(100 * v / R.rate[0])) }; });
+/* THE TWO-HOUR GRINDER (14:18): the mixed tribe with the merge, a hardcore player giving at most 2 hours of camp work a game day (core about
+   80 minutes, casual 40). Grades after the merge, empty bellies, and with open water slower after the merge. */
+const budgetTrial = [null, BUDGET0].flatMap(bg => [1, 1.5, 2].map(f => { BUDGET = bg; try { const R = avg10(() => { MERGE = Object.assign({}, MERGE0, { open: f }); try { const r = season('mixed', 6), after = r.days.filter(d => d.day >= MERGE0.day), before = r.days.filter(d => d.day < MERGE0.day), sum = (A, g) => A.reduce((a, d) => a + g(d), 0);
+    const rate = [0, 0, 0], cnt = [0, 0, 0]; r.all.filter(p => p.to > MERGE0.day).forEach(p => { const k = KIND(p.k), days = p.to - Math.max(p.from, MERGE0.day); if (days < 1) return; rate[k] += (p.pts - p.atMerge) / days; cnt[k]++; });
+    return { hungry: sum(after, d => d.hungry) / sum(after, d => d.players), hungryBefore: sum(before, d => d.hungry) / sum(before, d => d.players), effort: sum(after, d => d.effort) / after.length, rate: rate.map((v, k) => cnt[k] ? v / cnt[k] : 0), net: (r.days.find(d => d.netMade) || {}).day || 0 }; } finally { MERGE = null; } });
+  return { budget: bg, open: f, hungry: R.hungry, hungryBefore: R.hungryBefore, effort: R.effort, net: R.net, perDay: R.rate.map(v => Math.round(v)), grades: R.rate.map(v => Math.round(100 * v / R.rate[0])) }; } finally { BUDGET = BUDGET0; } }));
 const eachPlayer10 = avg10(eachAt), doerTrial10 = [0, 1, 2, 3, 4, 6].map(m => { const o = {}; ['fish', 'wood', 'build'].forEach(k => { o['doer.' + k] = T.doer[k] * m; }); const L = avg10(() => withDials(o, mixedAt)), P = L[0], pc = (v, b) => b ? Math.round(100 * v / b) : 0; return { times: m, all: L.map(q => pc(q.total, P.total)), doerPts: L.map(q => Math.round(q.doer)) }; });
 /* CHECK: the slow test season of 2026-12-09 (run_2026-12-09b), three tribes of six computer players, 26 days */
 const CHECK = (() => { try { const d = require('../stories/survivor/tests/season/run_2026-12-09b/data.json'), last = d.days[d.days.length - 1].tribes; return last.map(t => ({ name: t.name, food: t.deeds.food, pts: t.pts, shoalFish: t.shoalFish })); } catch (e) { return null; } })();
-const out = { made: new Date().toISOString().slice(0, 16).replace('T', ' '), players: N, days: DAYS, runs, check: CHECK, sizes, sweep, aim: AIM, weather, shelterTrial, stormTrial, levels: LEVELS, levelAim: [100, 85, 60], stairTrial, mixedTrial, doerTrial, trapTrial, eachPlayer, fireTrial, fireAway, mergeTrial, mergeLand, mergeOpen, mergeFish, mergeOpenTrial, eachPlayer10, doerTrial10 };
+const out = { window: WINDOW, budget: BUDGET0, made: new Date().toISOString().slice(0, 16).replace('T', ' '), players: N, days: DAYS, runs, check: CHECK, sizes, sweep, aim: AIM, weather, shelterTrial, stormTrial, levels: LEVELS, levelAim: [100, 85, 60], stairTrial, mixedTrial, doerTrial, trapTrial, eachPlayer, fireTrial, fireAway, mergeTrial, mergeLand, mergeOpen, mergeFish, mergeOpenTrial, budgetTrial, eachPlayer10, doerTrial10 };
 out.notes = ['Two numbers in the computer players\' way are fitted to the slow season, not taken from the game: an extra ' + LATE + ' hours before they eat, and that they cook about 4 in 10 of what they find.',
   'Water points run about a fifth high: the real computer players drink later than this assumes.',
   'Sleep shows 0 in both: the slow season ran them with no hours set, so they never logged off.',
