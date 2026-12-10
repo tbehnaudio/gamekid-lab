@@ -4357,3 +4357,11 @@ Tom was shown what the fast simulator found: a perfect tribe with a net takes ab
 - **A net cast on a shoal takes three fish, every time.** Tom: "don't you think it should only take three fish, not two to four?" (It is 2 to 4 today.) So two casts take a shoal's 6.
 - To do when Tom says build: the dials (`catalog.js`: shoal.back, net.fish, a net pace for open water), the rule in `RULES.md`, then the simulator run again to see what the perfect tribe gets.
 
+### 2026-12-09 23:03, by voice: "Build." BUILT 2026-12-10 (the net and the shoals)
+
+- **A shoal is back two days after it is emptied** (`catalog.js`, shoal.back: 2; it was a quarter of a day). (C) Two, not one and a half: every shoal also moves on and fills every two days, so anything shorter gave a camp two fills in two days. Now a camp's three shoals give 18 fish every two days: 9 a day.
+- **A net cast on a shoal takes 3, every time** (net.fish: 3 to 3).
+- **The net works in open water:** 1 fish a cast (net.open), then that caster's open water wants 270 seconds before the next (net.rest, C: the spear's pace there). It still takes two. The words when it is too soon: "Nothing in the net. Give the water time, or cast where it ripples."
+- Not built: the computer players still net only on a shoal.
+- **The simulator, run again (perfect tribe):** fish off the shoals fell from 912 to 234 over the season. But the tribe is fed just the same: 702 fish from open water, for about 10 minutes of work a player a day. **Why:** the wait for a bite runs while the player is away (the pole and the spear have always worked so), so open water costs a perfect player almost no time. If the wait only ran while he stood there, the same tribe would work about 50 minutes a player a day (30 to 110). For Tom to decide.
+
