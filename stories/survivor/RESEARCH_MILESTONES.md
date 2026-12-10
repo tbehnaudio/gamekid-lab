@@ -34,3 +34,15 @@ together from episode recaps. Each line says how sure it is.
 - monstersandcritics.com (Survivor 48: fishing gear with the day 5 challenge; the merge episode on day 12), paramountplus.com and sportskeeda.com (Survivor 47 episode 2: fishing gear), fubo.tv (Survivor 45: fishing gear with an immunity challenge)
 - monstersandcritics.com, Survivor 46 episode 6 recap (day 13, 13 players, earning the merge)
 - imdb.com, Survivor 44 episode list (rice earned by negotiation)
+
+## The shape of a new-era season (looked up 2026-12-10, for the simulator's baseline)
+
+Tom asked for the most common shape, not an average. "New era" is season 41 on.
+
+- **18 players in three tribes of six, 26 days.** Seasons 41 to 48 all start this way. Season 49 is the exception among ordinary seasons (two tribes, the merge at 11). Season 50 is a special returning-player season of 24.
+- **Everyone comes to one beach about day 12, with 13 left.** That is the "earn the merge" stage: one more is voted out, and 12 make the merge proper. (Seasons 46 and 48: 13 at that stage; season 48's began on day 12. Season 41: the tribes merged after 12 days.)
+- **It ends with a final three on day 26.**
+- Some seasons swap tribes before the merge (season 48, on day 8, into three tribes of five); seasons 41 to 43 did not.
+
+Sources: tomsguide.com (season 41: 18 players, three tribes of six, 26 days); survivor.fandom.com/wiki/Survivor_48 (three tribes of six; swap on day 8); monstersandcritics.com (season 48: 13 left, day 12); ca.news.yahoo.com (season 46: 13 earn the merge); aol.com (season 49: two tribes, final 11 at the merge; season 50: day 26 final three); cbs.com (season 41, merge after 12 days).
+
