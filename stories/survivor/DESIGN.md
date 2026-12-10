@@ -4763,3 +4763,15 @@ Tom: "the storm takes the roof and leaves the platform"; "start with half price 
 
 - Tom, told the roof lands on day 5 for the perfect tribe against an aim of day 6 to 8: "this is for perfect play and ... a real tribe would actually go slower, so it's probably fine to be on the lowest end of the target, is that correct?" Claude: yes. Perfect play is the earliest it can happen, a floor.
 - **So the roof's numbers stand.** How much later a real tribe lands is not measured yet: that is what the three-level breakdown (perfect, core, casual) is for.
+
+### 2026-12-10 06:43, by voice: the storm is a state, with a start and an end. A DECISION, NOT BUILT
+
+- Asked whether the storm should last, Tom: "Yes, it needs to have a start and an end." (As built on 10 December it is one moment. This changes that.)
+- **Its look:** "it would look like rain, but more intense ... the raindrops would come straight down. And then the storm drops would come at a 45 degree angle."
+- **Plants:** "in the rain, none of the plants would do anything. But in a storm, the plants would have a bit of a swaying, blowing animation. Different from the punching or whatever, the kicking or the harvesting animations."
+- **To fix when built:** the stand-in rain of 10 December falls on a slight slant. Rain is to fall straight down.
+- **Claude's suggestions for the rules (C), not answered:**
+  - The host turns the storm on and off, as he does rain. The damage lands when it starts.
+  - While it is on, it counts as rain (no rest without a roof, and with the roof gone that is everyone), no fire can be lit, and nothing can be mended. This is the old rule "no fires lit and no mending during a storm", which needs a storm that lasts.
+  - Tribal Council is untouched, as the old rule says.
+- **Order (Tom's own rule, game before pictures):** the start and end and their rules first, with slanted streaks as a stand-in. The swaying plants are art and come with the art pass, unless Tom wants them sooner.
