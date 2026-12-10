@@ -4974,3 +4974,4 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - Claude: by the final days only a handful are left, so the camp's food is suddenly plentiful and hunger stops mattering just when it should be hardest; pick: the land's food follows the head count, so a final four eats like four. Tom: "It's possible that that should be the case. We can do it for now."
 - **Conflict (Claude's catch):** on 9 December the land's food per player was "sized at Begin from the tribe's size ... not shrunk when someone leaves". This leaning undoes that for the end of the season. Asked of Tom: shrink with every boot, only after the merge, or only for the last days.
 - Not built; the merge and the end of the season are built later.
+- Tom, 11:10: "But it's all tunable." So when it is built, when the food shrinks is a dial (with every boot, after the merge, the last days), not a rule; Claude's pick to start: after the merge.
