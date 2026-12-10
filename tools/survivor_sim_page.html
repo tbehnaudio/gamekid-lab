@@ -17,6 +17,7 @@ section{background:var(--card);border:1px solid var(--line);border-radius:12px;p
 
 <style>svg{width:100%;height:auto;display:block;touch-action:pan-y}.grid{stroke:var(--line);stroke-width:1}.ax{fill:var(--mut);font-size:10px}.lab{font-size:11px;fill:var(--fg)}.ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;margin:6px 0 2px}.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.15);display:none;white-space:nowrap}.wrap{position:relative}</style>
 <section><h2>Each player, where the points come from</h2><p>One tribe: two hardcore, two core, two casual, today's dials. Fire and camp are the tribe's, split evenly.</p><div class="leg" id="legp"></div><div class="wrap" id="cp"></div></section>
+<section><h2>Trial: the fire pays only who is on</h2><p>Same tribe. Shared: the fire pays everyone. On only: it pays a player for the hours they are on; only the belly, water and rest pay while away. Points each, share of hardcore.</p><div class="leg" id="legf"></div><div class="wrap" id="cf"></div></section>
 <section><h2>Each kind of point, player by player</h2><p>Same tribe. Bar length is points; the number after it is the share of the best player.</p><div class="wrap" id="ct"></div></section>
 <section><h2>Effort: minutes of work, a player, a game day</h2><p>Finding food, cooking, wood, water, building. Everything else is free time.</p><div class="leg" id="leg1"></div><div class="wrap" id="c1"></div></section>
 <section><h2>Scarcity: share of the food on offer that was taken</h2><p>Grubs, coconuts ready on the palms, and fish in the shoals, each day.</p><div class="leg" id="leg2"></div><div class="wrap" id="c2"></div></section>
@@ -64,6 +65,13 @@ if (DATA.eachPlayer) { const E = DATA.eachPlayer, K = [['food', 'Food', '--s1'],
     K.forEach(([k, n, c], ci) => { const y0 = ci * (E.length * rowH + gap), top = Math.max(...E.map(q => q[k])) || 1; s += '<text class="lab" x="0" y="' + (y0 + 12) + '" style="font-weight:600">' + n + '</text>';
       E.forEach((q, i) => { const y = y0 + 16 + i * rowH, w = Math.max(1, q[k] / top * span); s += '<text class="ax" x="0" y="' + (y + 8) + '">' + q.name + '</text><rect x="' + L + '" y="' + y + '" width="' + w.toFixed(1) + '" height="' + (rowH - 3) + '" rx="2" fill="' + css(c) + '"><title>' + q.name + ', ' + n + ': ' + fmt(q[k]) + '</title></rect><text class="ax" x="' + (L + w + 4) + '" y="' + (y + 8) + '">' + fmt(q[k]) + ' (' + Math.round(100 * q[k] / top) + '%)</text>'; }); });
     $('#ct').innerHTML = s + '</svg>'; } }
+/* the fire trial: two bars a player, shared and on only */
+if (DATA.fireTrial && DATA.eachPlayer) { const K = ['food', 'water', 'sleep', 'doer', 'fire', 'camp'], tot = q => K.reduce((a, k) => a + q[k], 0), S2 = [['Fire shared (today)', DATA.eachPlayer, '--s1'], ['Fire on only', DATA.fireTrial, '--s2']], top = Math.max(...S2.flatMap(([, E]) => E.map(tot)));
+  $('#legf').innerHTML = S2.map(([n, , c]) => '<span><i class="dot" style="background:var(' + c + ')"></i>' + n + '</span>').join('');
+  const W = 340, L = 74, rowH = 12, gap = 10, E0 = DATA.eachPlayer, Hh = E0.length * (2 * rowH + gap), span = W - L - 70; let s = '<svg viewBox="0 0 ' + W + ' ' + Hh + '" role="img">';
+  E0.forEach((q, i) => { const y0 = i * (2 * rowH + gap); s += '<text class="lab" x="0" y="' + (y0 + rowH + 3) + '">' + q.name + '</text>';
+    S2.forEach(([n, E, c], j) => { const v = tot(E[i]), b = tot(E[0]), w = v / top * span, y = y0 + j * rowH; s += '<rect x="' + L + '" y="' + y + '" width="' + w.toFixed(1) + '" height="' + (rowH - 2) + '" rx="2" fill="' + css(c) + '"><title>' + q.name + ', ' + n + ': ' + fmt(v) + ' (fire ' + fmt(E[i].fire) + ')</title></rect><text class="ax" x="' + (L + w + 4) + '" y="' + (y + 8) + '">' + fmt(v) + ' (' + Math.round(100 * v / b) + '%)</text>'; }); });
+  $('#cf').innerHTML = s + '</svg>'; }
 /* a line chart: one axis, a crosshair and a tooltip */
 function lines(id, f, unit, max) {
   const W = 340, Hh = 170, L = 30, Rr = 8, Tp = 8, Bt = 22, n = DATA.days, top = max || Math.max(1, ...R.flatMap(r => r.days.map(f))) * 1.1;

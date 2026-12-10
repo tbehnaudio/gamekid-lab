@@ -5012,3 +5012,12 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - Flint hunt: Tom: "A bigger flint hunt is good because with 3 people, it's actually probably pretty easy, especially if you have torches." This backs the 90 to 110 band above. (Torches only matter once night does; for now the hunt is the same day or night.)
 - Fish trap timing: the simulator has a perfect tribe of six getting its first trap on day 19, twelve never. Claude proposed the twine pass bring it in around the merge, a little cheaper in twine. Tom: "It suits me for the trap to come in a little earlier. That's fine."
   - So the twine pass (roof, net, trap together) aims the trap at about the merge. Record which numbers land which days; no hard tuning (target days wait on the host).
+
+### 2026-12-10 11:40 to 11:48, by voice: active and passive points; the fire trial. A DIRECTION TO TEST, NOT A DECISION
+- Claude asked whether the fire stays shared or pays only who is there. Tom: "the only thing that you can get from being passive is rest points maybe, and then all other points come from being logged on." On the belly: "I don't know how that ... messes up the belly." Claude: a full belly pays while away, but you filled it by being on, so it is earned. Tom: "Yes, I want you to run it. I like that. I like the flavor of it too." And: "if you're logged on, then you're at camp and ... I consider that to be getting the points."
+- The rule being tested: logged on means at camp and earning. Away, only the body's states pay (a full belly, water drunk, rest). The fire pays only the players logged on that hour.
+- The simulator, one tribe of two hardcore, two core, two casual (share of hardcore):
+  - Fire shared (today): 100 / 89-90 / 83-84.
+  - Fire on only: 100 / 84-86 / 74-75. Hardcore lose about 95 points a season too, as nobody is on at night.
+  - The aim was about 100 / 85 / 60, so this steps closer.
+- Simulator fix (C): core and casual hours now shift by a day each day. Before, the same hours every day put one core player on at the good fishing times all season (96% of hardcore by luck).
