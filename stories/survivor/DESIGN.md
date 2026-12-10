@@ -5112,3 +5112,11 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
   - 2.5: perfect 2% / 14%; mixed 46% / 49%.
   - **2: perfect 0% / 3%; mixed 24% / 21%** (back to where it was), grades 100 / 85 / 72.
 - **Set in the simulator window (C): open water 2** (bites half as long again as quick). Listed in the simulator's WINDOW, for the catch-up build. With it: grades 100 / 86 / 76; net day 13 / 11, roof day 5, trap day 23 / 19 (perfect / mixed).
+
+### 2026-12-10 14:25 to 14:32, by voice: levers for even A, B, C steps under the two-hour grinder
+- Tom likes the shape: food steps (100 / 87 / 82), water steps, the shared things level. He asked for the gentlest lever to fine-tune the steps.
+- **Tom's catch:** the belly's top two green bars are reached only with reward food (2026-12-10, 00:49), so paying more for them rewards challenges, not camp effort. That lever is out.
+- **A very gentle nudge on the pole** (Tom: "let's do a very gentle nudge on what you suggest and then run another simulation"): the made pole's wait to a bite 240 to 720 seconds becomes 220 to 660 (C), in the simulator's WINDOW.
+  - Result: the grades do not move (100 / 86 / 76; food 100 / 87 / 82); empty bellies a little down (mixed 24% / 21% to 23% / 19%), work a little down (59 to 56 minutes a player a day).
+  - **What it shows:** a faster pole is a comfort for everyone, not a step-maker. The steps come from hours present and being there at meal times, not from how fast a fish bites. Levers that would move the steps: doer points, and how much the shared fire and camp weigh. Both are close to aim already.
+- The "points at the end, by where they came from" chart (perfect tribe vs computer players vs the slow season) is off the simulator page (Tom: "that data is not helping me with anything").
