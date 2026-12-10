@@ -21,11 +21,11 @@ thirst = "(h) => { const f = G.S.flags, t0 = Date.now(); f.thirst = { v: 1, t: t
 tables = "() => ({ k: G.SURVIVOR_GAMEDAY.k, belly: G.SURVIVOR_BELLY.hours, thirst: G.SURVIVOR_THIRST.hours, tpts: G.SURVIVOR_THIRST.pts, fire: G.SURVIVOR_FIRE.hours, stick: G.SURVIVOR_FIRE.stick, fpts: G.SURVIVOR_FIRE.pts, cook: G.SURVIVOR_FIRE.cook, day: G.SURVIVOR_DAY_MS, gaps: G.SURVIVOR_FROND.gaps, today: G.survivorToday() })"
 # ---- a game day is a real day (nothing set): as it always was
 start(0); t1 = ev(tables); b1 = ev(belly, 2); w1 = ev(thirst, 1.5)
-check("nothing set: a game day is a real day, and every table is the catalogue's", t1["k"] == 1 and t1["belly"] == 12 and t1["thirst"] == 6 and t1["fire"] == 8 and t1["stick"] == 1 and t1["fpts"] == [0, 1, 2, 3] and t1["day"] == 86400000, t1)
+check("nothing set: a game day is a real day, and every table is the catalogue's", t1["k"] == 1 and t1["belly"] == 8 and t1["thirst"] == 6 and t1["fire"] == 8 and t1["stick"] == 1 and t1["fpts"] == [0, 1, 2, 3] and t1["day"] == 86400000, t1)
 check("a rock's today is the calendar day", "-" in t1["today"], t1["today"])
 # ---- a game day is four real days
 start(96); t4 = ev(tables); b4 = ev(belly, 8); w4 = ev(thirst, 6)
-check("96 hours set: everything stretches by four", t4["k"] == 4 and t4["belly"] == 48 and t4["thirst"] == 24 and t4["fire"] == 32 and t4["stick"] == 4 and t4["day"] == 4 * 86400000, t4)
+check("96 hours set: everything stretches by four", t4["k"] == 4 and t4["belly"] == 32 and t4["thirst"] == 24 and t4["fire"] == 32 and t4["stick"] == 4 and t4["day"] == 4 * 86400000, t4)
 check("points are paid by the game hour (a fire at high: 3 a game hour, 0.75 a real hour)", t4["fpts"] == [0, 0.25, 0.5, 0.75] and t4["tpts"] == [p / 4 for p in t1["tpts"]], [t4["fpts"], t4["tpts"]])
 check("cooking does not stretch, and the curve's waits are the same in days", t4["cook"] == t1["cook"] and t4["gaps"] == t1["gaps"], [t4["cook"], t4["gaps"]])
 check("the belly after 8 real hours is the belly after 2 in a real-day season: as full, and the same points", b4 == b1, [b1, b4])

@@ -4873,3 +4873,55 @@ Built on Tom's "Build now" (07:12), from the decisions of 06:43 to 07:11.
 - **Two old rules replaced, and said so:** "no fires lit ... during a storm" (Tom chose the fire held low, 06:49), and "no mending during a storm" (Claude's reading: the roof wears fastest in a storm and Tom wants tribes to "check in and coordinate" to mend it, 07:05; so mending must go on in one). Flagged to Tom.
 - **The simulator first** (C), the perfect tribe of six. Rain trial: with the roof wearing, a quarter of the hours wet costs about 134 fronds a season in mending, half wet about 266; no roof fell and no mend was missed for want of fronds. Storm trial (a storm lasts the day): no storm 1,660 points each; a storm on day 8 and no Break 1,652; with Break 1,632; one on day 16 with Break 1,600; two 1,589; three 1,570.
 - **Not built:** the tarp; plants swaying in a storm (art pass); the inside view. Computer players do not yet build the platform or roof, repair heaps, or build and mend the bench.
+
+### 2026-12-10 08:09 to 08:15, typed with two sketches: each kind of point should step down evenly with effort. A DIRECTION, NOT BUILT
+
+- Tom: "food accounts for a lot of points with perfect play." Then, with hand-drawn bar charts (hardcore, core, casual, each bar a step shorter than the one above, an even slope): "see how there's a pretty clear and incremental step up for the different levels of effort versus what it looks like the food graph is, which perfect tribes absolutely dominate and it's not even close, and then the other graphs like fire, water ... there's like no difference between a perfect tribe and a computer player, same with camp ... sleep and sitting is another absolute blowout with the perfect tribe totally lopsided. Maybe these graphs are something we can start thinking about how to tune as well."
+- **The aim, in Tom's sketch:** every kind of point (food, water, fire, sleep and sitting, camp) shows the same even staircase from hardcore to core to casual. None a blowout, none flat. (It agrees with the season aim of about 100, 85 and 60 logged earlier.)
+- **What the simulator shows today (C),** the perfect tribe of six against the computer players' way, points a tribe over the season: food 6,405 against 1,902 (64% of the perfect tribe's points); fire 1,664 against 1,251; water 936 and 936; sleep and sitting 941 against 0; camp 12 and 10.
+- **Claude's reading of why (C):** food pays by how full the belly is and the perfect tribe keeps it high, so effort multiplies it; water is one drink that fills you, so nothing more is gained by trying harder; sleep is all or nothing in the comparison (the slow season's computer players never logged off); camp points are flat and few.
+- **What has to come first:** the comparison is perfect against computer players, not the three levels Tom drew. The core and casual levels in the simulator (planned) make the real staircase; then each kind of point is tuned toward the even step.
+
+### 2026-12-10 08:36, by voice: "Yes, do that." BUILT: hardcore, core and casual in the simulator
+
+- **The three levels** (`tools/survivor_sim.js`, PLAYS; C): all play as well as the perfect tribe (the min-maxer, "hardcore"); core is on two hours in three of light, casual one in three, staggered so someone in the tribe is usually about. Off by day they sit in a chair if the camp has one and it is dry; every night they sleep on their mat. These are assumptions about people, to be checked against real play.
+- **What it shows, points a player at the end of the season, as a share of hardcore** (aim about 100, 85, 60):
+  - all: 1,660 / 1,554 / 1,488, so 100 / 94 / 90. **Far too flat.**
+  - food: 100 / 92 / 87. Drops, but little: a belly takes 12 hours to empty, so a player on a third of the time still eats most meals.
+  - water: 100 / 82 / 76. The closest to the aim.
+  - fire: 100 / 100 / 100. Flat: one fire for the tribe, and somebody is always about to feed it.
+  - sleep and sitting: 100 / 104 / 107. **Upside down:** the less you play, the longer you sit in a chair off-line, and a chair pays.
+  - camp: equal, and too small to matter.
+- Tom's earlier sketch compared hardcore with the computer players and saw food as a blowout. Against core and casual the opposite shows: effort barely matters. Both are true; the first is skill (eating early, sharing), the second is time.
+- Asked whether this is the setting to tune toward, and which levers; nothing tuned yet.
+
+### 2026-12-10 08:38, typed: "Yes, try them." The chair cap and a faster belly, tried in the simulator. FINDINGS, NOTHING CHANGED IN THE GAME
+
+- **Tried** (C): a cap on the hours a chair pays a player a day (none, 3, 2, 1) against the belly's hours from full to empty (12 today, 10, 8, 6). Then, beyond what was asked, two more: everyone in a core or casual tribe on at the same hours, and scarcer fish (shoals of 2 or 3, the pole's wait doubled or tripled).
+- **What they do to the staircase** (share of hardcore, hardcore / core / casual; aim 100 / 85 / 60):
+  - today: 100 / 94 / 90.
+  - belly 8 hours: 100 / 91 / 86. Belly 6: 100 / 88 / 83, but every level goes hungry about once a day.
+  - the chair cap barely moves it (a point at most), and it does not turn sleep the right way up: a player on all day never sits (a chair pays only off-line), so sitting is pay for being away by its nature.
+  - scarcer fish makes it flatter, not steeper (100 / 96 / 92): hardcore is held back by the fish, not by hands.
+  - a core or casual tribe on at the same hours: flatter still (100 / 99 / 95 today).
+- **Claude's reading (C):** the staircase is flat because nearly every point is shared or passive. Sleep at night is the same for everyone; the fire is the tribe's; food is caught for the tribe and a belly empties slowly; and the work is light (hardcore spends about 83 minutes a day), so two people on at a time can feed six. Effort is rewarded only through what a player eats while on.
+- **Three ways forward, asked of Tom:** (1) a faster belly, 8 hours (cheap, a dial, gets to about 91 / 86); (2) some points that only the doer earns (a point a fish caught, a stick carried: a design change, the one that would make a real staircase); (3) accept a gentler staircase on purpose, so casual players are not shut out (Tom, earlier: not to "make the game lame and boring for the early players").
+
+### 2026-12-10 08:41, by voice: look for the step player by player, not tribe by tribe. A DIRECTION; TRIED IN THE SIMULATOR
+
+- Tom: "Maybe you need to start taking into account the individual players and not just look at the tribe totals ... break it down and try to find that gradient or find that step within the players themselves."
+- **Built** (`tools/survivor_sim.js`, the mixed tribe; C): one tribe of two hardcore, two core and two casual. Food, water and sleep are each player's own; the fire and the camp are the tribe's, the same for all six (about 279 points each, near a fifth of what a player earns). Shelter beds go round fairly; a player on all day never sits (a chair pays only off-line).
+- **The step is clearer this way** (share of the hardcore pair, hardcore / core / casual; aim 100 / 85 / 60):
+  - today (belly 12, no chair cap): 100 / 94 / 89. Food 100 / 93 / 83; water 100 / 80 / 67; sleep and sitting 100 / 118 / 145 (upside down).
+  - belly 8, chair capped at 2 hours a day: 100 / 89 / 80. Food 100 / 85 / 74; sleep and sitting 100 / 102 / 104.
+  - belly 8, no chair pay at all: 100 / 88 / 79.
+- **Claude's reading (C):** inside one tribe the chair cap does what it could not do between tribes: it stops the casual player out-earning the hardcore one on sitting. What still flattens the step is what everyone gets alike: the shared fire and a night's sleep. To reach about 60 for casual, some points would have to go to the doer.
+
+### 2026-12-10 08:44, by voice: "yes". BUILT: the belly empties in 8 hours; sitting pays at most 2 hours a day
+
+- Tom had been asked whether to set the belly to 8 hours and cap the chair at 2 hours a day, after the player-by-player trial. His reasoning on the call, before saying yes: the belly's gradient was meant to make the step, "the hardcore player min maxing filling the belly to keep it in the top but the less casual player keeps it in the lower end". Claude: it does, but at 12 hours to empty it is forgiving; a faster drain sharpens it.
+- **The belly:** a full belly empties in 8 game hours (`TUNE.belly.hours`, was 12). **A number already in the game changed.**
+- **Sitting:** a chair or a bench pays a player at most 2 game hours a day (`TUNE.sleep.chairHours`). The bench's pair rate (2 hours a day) now counts inside those same 2 hours, so sitting with a friend still pays more, but no longer for longer.
+- **What the simulator says now** (C): one mixed tribe, player by player, hardcore / core / casual: 100 / 89 / 80 (was 100 / 94 / 89). Food 100 / 85 / 74; sleep and sitting 100 / 102 / 104 (was 100 / 118 / 145). The perfect tribe of six eats about 7.8 meals a day a player (6 before), points each 1,497 (1,660).
+- **To watch (Claude's catch):** bigger tribes go hungrier at 8 hours. Empty bellies a player a day in the perfect tribe: 0.6 at six, 1.4 at eight, 4.4 at twelve (it was 2.9 at twelve). The merged tribe will feel it most. The land's food is per head, so this is the meals' pace, not their count. To look at with the merge.
+- Still to try: a small share of points that only the doer earns, to bring casual toward 60.

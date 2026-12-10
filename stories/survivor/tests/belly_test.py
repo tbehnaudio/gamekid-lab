@@ -37,11 +37,12 @@ r = eat("CHICKEN, COOKED"); check("cooked chicken fills all the green (3)", step
 # the clock
 def after(hours, start):
     return ev("([h, v]) => { const f = G.S.flags, t0 = Date.now(); f.belly = { v, t: t0, fed: 0 }; const b = G.survivorBelly(t0 + h * 3600000); const out = [Math.ceil(b.v * 4 - 1e-9) / 2, Math.round(b.fed * 100) / 100]; f.belly = { v, t: Date.now(), fed: 0 }; return out; }", [hours, start])
-tl = [after(h, 1) for h in (1, 3, 6, 9, 12, 13)]; print("   from full, after 1 3 6 9 12 13 h (step, score):", tl)
-check("full to empty takes 12 hours", tl[4][0] == 0 and tl[3][0] > 0 and tl[5][1] == tl[4][1], tl)
+BH = ev("() => window.SURVIVOR_CATALOG.TUNE.belly.hours")
+tl = [after(h, 1) for h in (1, BH / 4, BH / 2, BH * 3 / 4, BH, BH + 1)]; print("   from full, after 1, a quarter, a half, three quarters, all of %s h, and one more (step, score):" % BH, tl)
+check("full to empty takes %s hours (8 since 2026-12-10)" % BH, tl[4][0] == 0 and tl[3][0] > 0 and tl[5][1] == tl[4][1], tl)
 check("the score is points an hour for the step he is on", abs(after(0.5, 1)[1] - 1.0) < 0.02, after(0.5, 1))
 day = ev("() => { const f = G.S.flags, t0 = Date.now(); f.belly = { v: 0, t: t0, fed: 0 }; const run = meals => { f.belly = { v: 0, t: t0, fed: 0 }; let t = t0; const at = meals.map(h => t0 + h * 3600000); for (const a of at) { G.survivorBelly(a); f.belly.v = 1; } G.survivorBelly(t0 + 24 * 3600000); return Math.round(f.belly.fed * 10) / 10; }; const r = [run([8, 22 - 8 + 8 - 0].slice(0, 1).concat([20])), run([8, 11.5, 15, 18.5, 22])]; f.belly = { v: 0, t: Date.now(), fed: 0 }; return r; }")
-print("   points in a day: 2 cooked-fish meals", day[0], " 5 meals", day[1]); check("two meals a day earns well; five earns more, not wildly more", 18 < day[0] < 30 and day[0] < day[1] < day[0] * 2, day)
+print("   points in a day: 2 cooked-fish meals", day[0], " 5 meals", day[1]); check("two meals a day earns fairly (less since the 8-hour belly of 2026-12-10); five earns more, not wildly more", 12 < day[0] < 30 and day[0] < day[1] < day[0] * 2, day)
 # bashing a coconut open on a rock: six bashes
 rk = ev("() => { const r = G.map.world, P = G.player, x0 = r.x0 + P.tx, y0 = r.y0 + P.ty; for (let q = 1; q < 300; q++) for (let dy = -q; dy <= q; dy++) for (let dx = -q; dx <= q; dx += (Math.abs(dy) === q ? 1 : 2 * q)) { const x = x0 + dx, y = y0 + dy, t = G.islandGround(x, y); if ((t === 'r' || t === 'rk') && 'sgp'.includes(G.islandGround(x, y + 1))) return [x, y + 1]; } return null; }")
 if rk:

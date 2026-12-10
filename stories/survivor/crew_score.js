@@ -105,12 +105,14 @@
       /* A CHAIR IN THE RAIN STOPS PAYING (Tom, 2026-12-10, 05:47: "Yes, a chair in the rain should stop paying. It's the cleaner option"; it
          replaces "rain or shine" of 3 December). Only the dry hours of day count, for the chair and for two on a bench. */
       const dryDay = RAINCAT.parts(HOST.crew.weather, d.t, now).reduce((a, q) => a + (q[2] ? 0 : (q[1] - q[0]) / 3600000 - HOST.SCH.islandNight(S, q[0], q[1])), 0);
-      if (sitting(p)) { const h = dryDay; if (h > 0) { d.v += SLEEP.chair * h / HOST.GK(); any = true; } }
+      /* A CHAIR PAYS AT MOST SLEEP.chairHours GAME HOURS A DAY (Tom, 2026-12-10, 08:44, "yes"): sitting off-line had paid the casual player more than
+         the one who played all day (the simulator's player-by-player trial). Counted like the bench's pair hours. */
       /* TWO ON A BENCH (Tom, 2026-12-04: "you both can get a little boost to your score"; capped, so pairs cannot "roll over everybody by
-         sitting in a chair with somebody for too long"). With both seats filled each earns SLEEP.pair an hour, not the chair's rate, for
-         at most SLEEP.pairHours a day. */
-      if (sitting(p) && benchMate(p)) { const h = dryDay / HOST.GK(), day = HOST.dayKey(); if (d.pairDay !== day) { d.pairDay = day; d.pairH = 0; }
-        const hp = Math.min(h, SLEEP.pairHours - d.pairH); if (hp > 0) { d.v += (SLEEP.pair - SLEEP.chair) * hp; d.pairH += hp; any = true; } }
+         sitting in a chair with somebody for too long"). With both seats filled each earns SLEEP.pair an hour, not the chair's rate, for at
+         most SLEEP.pairHours a day, inside the same daily cap. */
+      if (sitting(p)) { const day = HOST.dayKey(); if (d.sitDay !== day) { d.sitDay = day; d.sitH = 0; } if (d.pairDay !== day) { d.pairDay = day; d.pairH = 0; }
+        const h = Math.min(dryDay / HOST.GK(), Math.max(0, (SLEEP.chairHours == null ? Infinity : SLEEP.chairHours) - d.sitH)), hp = benchMate(p) ? Math.max(0, Math.min(h, SLEEP.pairHours - d.pairH)) : 0;
+        if (h > 0) { d.v += SLEEP.pair * hp + SLEEP.chair * (h - hp); d.sitH += h; d.pairH += hp; any = true; } }
       z.t = now; d.t = now; });
     const sat = HOST.people.filter(p => p.chair && inChair(p)).map(p => ({ who: p.who, x: p.x, y: p.y })), was = JSON.stringify(HOST.crew.sitting || []);
     if (JSON.stringify(sat) !== was) { HOST.crew.sitting = sat; any = true; }
