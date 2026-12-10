@@ -4894,3 +4894,15 @@ Built on Tom's "Build now" (07:12), from the decisions of 06:43 to 07:11.
   - camp: equal, and too small to matter.
 - Tom's earlier sketch compared hardcore with the computer players and saw food as a blowout. Against core and casual the opposite shows: effort barely matters. Both are true; the first is skill (eating early, sharing), the second is time.
 - Asked whether this is the setting to tune toward, and which levers; nothing tuned yet.
+
+### 2026-12-10 08:38, typed: "Yes, try them." The chair cap and a faster belly, tried in the simulator. FINDINGS, NOTHING CHANGED IN THE GAME
+
+- **Tried** (C): a cap on the hours a chair pays a player a day (none, 3, 2, 1) against the belly's hours from full to empty (12 today, 10, 8, 6). Then, beyond what was asked, two more: everyone in a core or casual tribe on at the same hours, and scarcer fish (shoals of 2 or 3, the pole's wait doubled or tripled).
+- **What they do to the staircase** (share of hardcore, hardcore / core / casual; aim 100 / 85 / 60):
+  - today: 100 / 94 / 90.
+  - belly 8 hours: 100 / 91 / 86. Belly 6: 100 / 88 / 83, but every level goes hungry about once a day.
+  - the chair cap barely moves it (a point at most), and it does not turn sleep the right way up: a player on all day never sits (a chair pays only off-line), so sitting is pay for being away by its nature.
+  - scarcer fish makes it flatter, not steeper (100 / 96 / 92): hardcore is held back by the fish, not by hands.
+  - a core or casual tribe on at the same hours: flatter still (100 / 99 / 95 today).
+- **Claude's reading (C):** the staircase is flat because nearly every point is shared or passive. Sleep at night is the same for everyone; the fire is the tribe's; food is caught for the tribe and a belly empties slowly; and the work is light (hardcore spends about 83 minutes a day), so two people on at a time can feed six. Effort is rewarded only through what a player eats while on.
+- **Three ways forward, asked of Tom:** (1) a faster belly, 8 hours (cheap, a dial, gets to about 91 / 86); (2) some points that only the doer earns (a point a fish caught, a stick carried: a design change, the one that would make a real staircase); (3) accept a gentler staircase on purpose, so casual players are not shut out (Tom, earlier: not to "make the game lame and boring for the early players").
