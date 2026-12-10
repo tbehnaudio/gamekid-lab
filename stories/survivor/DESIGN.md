@@ -4952,3 +4952,19 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - **Computer players** who care for food empty it. They do not build one yet (they gather only bamboo for builds).
 - **The simulator first** (C; the perfect tribe; traps come after the pole and the net): with 8 twine a trap first comes on day 19 at six players, day 25 at eight, never at twelve, and it brings 15 to 22 fish a season at six. Allowing more traps changes nothing: twine runs out first (roof, net, poles, mends). At 4 twine six traps would bring 54 fish at six players; at 2 twine 75. **So the farming worry does not arise at today's price;** if anything the trap comes too late to matter. Left strict, as Tom said ("start strict, then ease up"); the twine pass after this (roof, net, trap together) is where to move it.
 - Not built: a storm or Break doing anything to traps (not decided); the drying rack (next).
+
+### 2026-12-10, about 10:21, by voice: the merge's hunger stays as it is for now. A DECISION
+
+- The issue (Claude): with the 8-hour belly a perfect tribe of twelve has about 4.4 empty bellies a day (2.9 before), because the shoals do not grow with the tribe (decided so on purpose). Claude's pick was to trim it back to about 3 with a little more food at the merged camp.
+- Tom: "Let's leave the hunger and the food as it is for the merge. And let's just see how the squeeze ends up being once we have it programmed and we can actually do tests."
+- **So nothing changes now.** The merge's food is tuned when the merge is built and can be tested. The fish trap (built today) is not yet in that 4.4; it may bring it down by itself.
+
+### 2026-12-10, about 10:23 to 10:35, by voice: torches. A DECISION (Tom: "Let's log that as what we decide"); TO BUILD WHEN NIGHT MATTERS
+
+- **How many:** no cap, no count per player. Tom: "Why not soft gate it with resources?" (his rule: gated by price, not by a count). Anyone can make as many as they can pay for and plant them anywhere.
+- **One in the hand at a time** (Tom: "I was thinking they could only carry one in their hand").
+- **Made of bamboo, one piece a torch.** Tom on wood: "I feel like wood is the wrong material to pay for a torch." Claude agreed: wood is the fire's, so torches in wood would fight the fire's points; bamboo makes a torch something you make. Tom: "we have an economy of bamboo under tighter control than wood."
+- **It burns out each night and is relit by carrying flame from another torch or the fire** (Tom: "What if they just burn out? and you have to relight them with another torch?").
+- **Fed a coconut husk each night** (Tom asked for an island material instead of fronds; Claude: the husk, the dry fibre left when a coconut is eaten, the islands' old torch fuel). A by-product of eating, not a new thing to farm, so a hungry tribe ends up with a dark camp. Replaces Claude's earlier ideas of five burns' wear, or a frond a night.
+- **Claude's read on scores and data (C):** almost nothing to the score until night does something (a torch earns nothing by itself); a small bamboo drain (a trail of six is 6 bamboo against 20 for a platform); twine untouched; one new item to track (the husk). **To be built together with whatever makes night matter**; built before, it is cost with no payoff.
+- **Conflicts with what is built (Claude's catch):** today's trail torch costs 1 bamboo and 1 frond (`BUILDS.ttorch`), never burns out, and computer players make 2 or 3 each by their Build dial. All three change when this is built.
