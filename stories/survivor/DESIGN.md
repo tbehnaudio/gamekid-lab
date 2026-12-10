@@ -4490,3 +4490,11 @@ Tom: "I am thinking that maybe this is too complicated or this could get too com
 - **Swimming would be another. AN IDEA, NOT DECIDED, a big build.** Tom: "I wanted to do, like, a swimming mechanic ... you would sort of wade out as far as you could walk, and then, like, press B or something to dive, and then it would go into a sort of side scroller platformer, that would show you swimming left and right, up and down the shore, and you could see stuff down there." Claude's cautions, for when it is taken up: it is a second way of moving with its own art and controls; and Tom's own caution of 9 December that too much to do changes what Survivor is. The shelter's inside is the small first test of the pattern.
 - **Swimming, one more piece of the idea (Tom, 01:11): you surface where you swam to.** "Surfacing to where you swim matches what I pictured." Not back where you dived. Two things follow, for when it is built: your place on the map moves along the shore as you swim, so the host still sees where you are (unlike the shelter's inside, where you stay at the door); and the swim has edges at the camp's bounds, so it is not a way onto another tribe's beach. Still an idea, not decided to build.
 
+### 2026-12-10 01:12, by voice: the shelter is two tiers. A DECISION, NOT BUILT
+
+- Tom: "Yes, let's start with the two-tier system, keeping the third tier as a potential option that we can explore later if we desire."
+- **Tier 1, the shelter platform:** bamboo and fronds, no twine. Fits the mats its picture shows (three, C), first come, first served. No roof: rain gets you wet.
+- **Tier 2, the roofed shelter,** built on the platform's own ground, which keeps working while it goes up (the one upgrade rule): adds twine. An interior view inside with room for 14 (a dial). A frond roof keeps you dry, wears, and is mended with fronds; a won tarp on it keeps you fully dry and does not wear.
+- **Held back, an option for later:** walls (screw pine leaves), whose job would be standing up to a storm.
+- This is the shelter to build. It replaces the three tiers and the spots of 3, 6 and 8 logged on 9 December.
+
