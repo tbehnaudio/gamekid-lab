@@ -4976,3 +4976,9 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - Not built; the merge and the end of the season are built later.
 - Tom, 11:10: "But it's all tunable." So when it is built, when the food shrinks is a dial (with every boot, after the merge, the last days), not a rule; Claude's pick to start: after the merge.
 - Tom, 11:11: "There's still no merge added." True: the merge is not built, so the merge's hunger and the end-of-season shrink both wait on it. Claude asked whether to move the merge up, to right after the drying rack (its pick).
+
+### 2026-12-10 11:11, by voice: the fish trap goes in the water, with a bobber. A CORRECTION, NOT BUILT YET
+
+- Tom: "The fish trap should be in the water. Close to shore. Not on the beach." "And there should be a bobber."
+- **Replaces** Claude's call of earlier today (built in PR #488): the trap set on dry sand with water within two tiles. Now: set on a water tile next to the shore (shallow water), a bobber floating over it to show where it is.
+- To build next, right after the drying rack. What it needs: a placed thing standing on a water tile (today everything placed stands on land); A at the water's edge facing the trap empties it before any fishing starts there; the marker is green only on water beside the shore.
