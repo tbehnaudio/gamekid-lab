@@ -4533,4 +4533,5 @@ Tom: "I am thinking that maybe this is too complicated or this could get too com
 - **So rain has two jobs:** it stops rest for anyone without a roof, and while it falls a fire cannot be at its top level.
 - (C, to start, a dial) In rain the fire is held to "steady", one level under "roaring": it pays 2 points an hour, not 3, and cooks at the steady speed. Wood burns as usual. When the rain stops it can roar again. A storm still puts fires out.
 - **Held to steady: confirmed** (Tom, 01:25: "I think steady sounds right"). In rain a fire tops out at steady. The number stays a dial.
+- Tom, on why steady is right: "It's not too punishing, but it's flavor." Rain is meant to be felt, not to hurt much.
 
