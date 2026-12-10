@@ -4448,3 +4448,9 @@ Asked because the simulator showed about three of twelve ending the day empty: s
 - On everyone in a big tribe having a pole: Tom: "I don't think I like everyone being able to have a pole necessarily." So gear staying short at a big camp is fine too.
 - Tom, on why: "I believe that fits with our idea of scarcity. And difficulty." A bigger tribe sharing the same water is the scarcity meter at work, by size.
 
+### 2026-12-10, about 00:40 to 00:47, by voice: meals, and how the belly bar reads. LOGGED, NOTHING TO BUILD
+
+- **Two meals against six** (the simulator, a tribe of six, C): six meals a day each is 80 minutes of work and 9,788 points; three meals, 17 minutes and 8,597 (88%); two meals, 6 minutes and 7,723 (79%). The two-meal tribe still kept fire, water and sleep perfect, so a real casual lands lower. Tom: "I think that the belly is probably fine." The belly's rules stay.
+- **How the bar reads.** Tom: "make each bar be a half point band so that as the bar fills up or goes down ... I don't have to wonder what range it's in."
+- **Checked in the code: it already is that.** (`story_art.js`, `belly`.) One bar stands for each half step: one bar is half a point an hour, two is 1, three is 1.5, four is a full belly at 2, and a fifth and sixth in green are 2.5 and 3. A bar is never half height. Claude had told Tom on the call that a bar could be half full and a full bar paid a whole point: that was wrong, and is corrected here.
+
