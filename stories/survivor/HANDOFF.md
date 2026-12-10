@@ -58,7 +58,7 @@ The list of files and what each holds is in `DRAWERS.md` (one place; not copied 
 - The clean-up of 9 and 10 December (three drawers, numbers, files by subject): `DRAWERS.md`.
 
 ## Next, in Tom's order (decided 2026-12-09)
-1. **The fast simulator:** the rules as numbers only, reading `catalog.js`, a season in seconds. First job: the perfect tribe. It draws the two meters (effort, scarcity). The slow test season stays as the reality check.
+1. **The fast simulator: first version built 2026-12-10** (`node tools/survivor_sim.js`, `--page out.html` for the view page; findings in `DESIGN.md`, 2026-12-10). Next for it: Tom's reaction to what the perfect tribe shows (food is not scarce once the net is made; the two meters go flat), then the three kinds of player and the merge.
 2. **The scoreboard,** for the host and crew only: season totals, since the last challenge, where points came from.
 3. Food dials by phase (tribes, merged; can follow head count), careful play paid gently in food.
 4. The test season's chart split (resting that earns, idle; minutes worked).

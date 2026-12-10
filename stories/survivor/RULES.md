@@ -72,6 +72,7 @@ See it all on `survivor_balance.html`.
 - Quick deploys: Survivor-only work merges once its checks pass. Ask first for `src/` or anything shared.
 - The game must not solve the island for the player. Finding takes effort and time, never just walking into it.
 - All transitions smooth, never a snap.
+- The fast simulator (Tom, 2026-12-09): `node tools/survivor_sim.js`. It reads every number from `catalog.js` and copies none; how a tribe plays is an assumption written in its PLAYS table, marked (C). After a change to the economy's numbers, run it and look at the page. The slow test season (`tests/season`) stays the reality check.
 - Three drawers (Tom, 2026-12-09). Numbers: `catalog.js`. Rules: `data.js`, `crew.js`, `cast.js`, `world.js`, `moves.js`. Pictures and animation: `story_art.js` (the game) and `crew_paint.js` (the host's page), swappable without touching a rule. A rules file never draws: `node tools/check_survivor_drawers.js` must pass. Plan and status: `DRAWERS.md`.
 - Testing (Tom, 2026-12-09): while working, run the tests for the part touched (`TAG=... bash runfast.sh`). The full run once at the end of a batch, and before each restructure part is merged. Repair what it finds then.
 

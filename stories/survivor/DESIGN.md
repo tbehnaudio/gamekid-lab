@@ -4329,3 +4329,20 @@ Nothing plays differently. What changed is where things are kept.
 - Tested: all 117, after each of the four steps.
 - **Next, as decided 2026-12-09:** the fast simulator, then the scoreboard.
 
+### 2026-12-10, the fast simulator, first version. BUILT (Tom, 2026-12-09 16:54: "Okay, go")
+
+`node tools/survivor_sim.js` works a 26-day season for one tribe as numbers only, in under a second. Every number of the game is read from `catalog.js`; none is copied. `--page out.html` writes the view page (charts). View page: https://claude.ai/artifact/Q27RtXKY2in7e8u5JQhYWp
+
+**Two ways of playing in it, both assumptions and Claude's (C):** the perfect tribe (six players, on for every hour of light, asleep on a mat every night, all food shared, taken from the fullest plant), and the computer players' way (eat only when empty, after a wait; no hours set).
+
+**Checked against the slow test season** (`tests/season/run_2026-12-09b`). The computer players' way in the simulator, then the slow season's three tribes: food found 247 (214 to 288); fish off the shoals 139 (42 to 159); food points 1,952 (1,618 to 2,629); fire points 1,251 (823 to 1,799); all points 4,146 (3,844 to 5,120). Water points run a fifth high (936 against 779). Two numbers were fitted to make it match, and are marked so: two extra hours before they eat, and that they cook 4 in 10 of what they find.
+
+**What the perfect tribe shows (all C, for Tom to react to):**
+- **About 10,000 points**, against about 4,100 for the computer players: 2.4 times.
+- **Work is about 11 minutes a player a game day** once the net is made on day 5 (27 minutes before it). Most of that is standing at the pot. The rest of the day is free.
+- **Food is not scarce for them.** The net empties a shoal in two casts and a shoal is back six hours later: 912 fish over the season, 35 a day. They take a third of the food on offer and never touch a coconut.
+- **So the X is not there today.** Both meters go flat from day 5: effort low, scarcity at a third. Nothing gets harder as the season goes on.
+- Camp builds are 9 points of 10,000.
+
+**Not in it yet:** challenges, storms, the merge, people leaving, the hours real players keep (casual, involved, grinder), hunting about for things.
+
