@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SURVIVE: the economy</title>
+<style>
+/* the economy page: faucets (what a camp's ground gives) and sinks (what it goes into), and the build ladder. Drawn from the simulator's numbers. */
+:root{--bg:#f9f9f9;--card:#fff;--fg:#191919;--mut:#666;--line:#e6e6e6;--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--gray:#b5b5b5;--warn:#c2410c}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0b0b;--card:#191919;--fg:#efefef;--mut:#9c9c9c;--line:#333;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--gray:#555;--warn:#fb923c}}
+*{box-sizing:border-box}body{margin:0 auto;max-width:760px;padding:18px 14px 48px;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1{font-size:22px;margin:0 0 2px}h2{font-size:16px;margin:0 0 4px}p{margin:4px 0;color:var(--mut);font-size:14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0;overflow-x:auto}
+svg{width:100%;height:auto;display:block}.lab{font-size:11px;fill:var(--fg)}.ax{font-size:10px;fill:var(--mut)}
+.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px}.m b{font-variant-numeric:tabular-nums}.m .bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:4px}.m .bar i{display:block;height:100%;border-radius:5px}.m span{font-size:13px;color:var(--mut)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin:6px 0}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.cols{display:grid;grid-template-columns:repeat(6,minmax(110px,1fr));gap:8px;min-width:680px}.col h3{font-size:12px;color:var(--mut);margin:0 0 6px;font-weight:600}
+.card{border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-bottom:6px;font-size:13px}.card b{display:block}.card span{color:var(--mut);font-size:12px}.card.up{border-style:dashed}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:6px;border-top:1px solid var(--line)}th{color:var(--mut);font-weight:600;border-top:0}td:first-child,th:first-child{text-align:left}
+</style></head><body>
+<h1>The economy</h1>
+<p id="sub"></p>
+<div id="pick" style="display:flex;gap:8px;margin:10px 0"><button data-k="perfect">All grinders</button><button data-k="mixed">Mixed tribe</button></div>
+<style>#pick button{font:inherit;font-size:14px;padding:6px 12px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--fg)}#pick button.on{background:var(--fg);color:var(--card)}</style>
+<section><h2>How much of the land is used</h2><p>Each material: what the tribe took, out of what the camp's ground can give in a season if picked the moment it grows back.</p><div class="meters" id="meters"></div></section>
+<section><h2>Faucets and sinks: building materials</h2><p>Left: what the land gives in a season. Right: where it went. Band width is pieces. Grey is left on the land.</p><div class="leg" id="legs"></div><div id="sankey"></div></section>
+<section><h2>Food: where meals come from</h2><p>Pieces of food found in a season, against what was there.</p><div id="food"></div></section>
+<section><h2>The build ladder</h2><p>Each thing in the column of the game day it is first paid for (mean of ten seasons). Dashed: goes up on top of another. Below the line: upkeep.</p><div style="overflow-x:auto"><div class="cols" id="tree"></div></div></section>
+<section><h2>Value ladder</h2><p>Every build and craft: its price, what that costs in pieces, the camp points it is worth, and the day the tribe first pays for it.</p><table id="ladder"></table></section>
+<script>
+const ALL = /*DATA*/null; let DATA;
+function draw(k) { DATA = ALL[k]; document.querySelectorAll('#pick button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); document.querySelectorAll('#tree ~ p').forEach(e => e.remove());
+const $ = s => document.querySelector(s), css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), fmt = v => Math.round(v).toLocaleString('en-US');
+const MAT = [['bamboo', 'Bamboo', '--s1'], ['twine', 'Twine', '--s2'], ['frond', 'Fronds', '--s3'], ['leaf', 'Pine leaves', '--s4'], ['stone', 'Stones', '--s5'], ['wood', 'Firewood', '--s6']];
+const NAME = k => k.startsWith('mend: ') ? 'Mend ' + k.slice(6) : ((DATA.builds[k] || DATA.crafts[k] || {}).name || k).toLowerCase().replace(/^./, c => c.toUpperCase());
+$('#sub').textContent = DATA.who + ', a tribe of ' + DATA.players + ', ' + DATA.days + ' game days, two hours of camp work a day at most, ten seasons averaged. Made ' + DATA.made + ' UTC.';
+const used = k => k === 'wood' ? DATA.found.wood : Object.values(DATA.spent).reduce((a, w) => a + (w[k] || 0), 0);
+/* meters */
+$('#meters').innerHTML = MAT.map(([k, n, c]) => { const have = DATA.supply[k] ? DATA.supply[k].n : 0, u = used(k), p = have ? Math.min(100, 100 * u / have) : 0, tight = p >= 85;
+  return '<div class="m"><b>' + n + '</b> <span>' + fmt(u) + ' of ' + fmt(have) + ' (' + Math.round(p) + '%)' + (tight ? ' · <span style="color:var(--warn)">tight</span>' : '') + '</span><div class="bar"><i style="width:' + p + '%;background:var(' + c + ')"></i></div></div>'; }).join('');
+/* sankey: materials (left) to sinks (right) */
+{ const M = MAT.filter(([k]) => k !== 'wood'), sinks = Object.keys(DATA.spent).filter(w => M.some(([k]) => DATA.spent[w][k] > 0));
+  sinks.sort((a, b) => (a.startsWith('mend') - b.startsWith('mend')) || ((DATA.buildDays[a] || {}).day || 99) - ((DATA.buildDays[b] || {}).day || 99));
+  const left = M.map(([k, n, c]) => ({ k, n, c, v: DATA.supply[k].n })), right = sinks.map(w => ({ w, v: M.reduce((a, [k]) => a + (DATA.spent[w][k] || 0), 0) })).concat([{ w: 'left', v: left.reduce((a, q) => a + Math.max(0, q.v - used(q.k)), 0) }]);
+  const W = 380, L = 84, R = 124, gap = 5, totalL = left.reduce((a, q) => a + q.v, 0), H = 520, sc = (H - gap * (Math.max(left.length, right.length) - 1)) / totalL;
+  let y = 0; left.forEach(q => { q.y = y; q.h = q.v * sc; q.o = 0; y += q.h + gap; }); y = 0; right.forEach(q => { q.y = y; q.h = q.v * sc; q.o = 0; y += Math.max(q.h, 12) + gap; });   // (a label needs 12 of height)
+  const Hh = Math.max(left[left.length - 1].y + left[left.length - 1].h, right[right.length - 1].y + right[right.length - 1].h) + 4, x0 = L, x1 = W - R;
+  let s = '<svg viewBox="0 0 ' + W + ' ' + Hh + '" role="img" aria-label="Materials from the land to what they are spent on">';
+  const band = (a, b, h, col, tip) => { const ya = a.y + a.o + h / 2, yb = b.y + b.o + h / 2, mx = (x0 + 8 + x1) / 2; a.o += h; b.o += h; return '<path d="M' + (x0 + 8) + ' ' + ya + ' C' + mx + ' ' + ya + ' ' + mx + ' ' + yb + ' ' + x1 + ' ' + yb + '" stroke="' + col + '" stroke-width="' + Math.max(0.8, h).toFixed(2) + '" fill="none" stroke-opacity=".55"><title>' + tip + '</title></path>'; };
+  left.forEach(q => { sinks.forEach(w => { const v = DATA.spent[w][q.k] || 0; if (v > 0) s += band(q, right.find(r => r.w === w), v * sc, css(q.c), q.n + ' into ' + NAME(w).toLowerCase() + ': ' + fmt(v)); }); const rest = Math.max(0, q.v - used(q.k)); if (rest > 0) s += band(q, right[right.length - 1], rest * sc, css('--gray'), q.n + ' left on the land: ' + fmt(rest)); });
+  left.forEach(q => { s += '<rect x="' + x0 + '" y="' + q.y + '" width="8" height="' + Math.max(1, q.h) + '" rx="2" fill="' + css(q.c) + '"/><text class="lab" x="' + (x0 - 4) + '" y="' + (q.y + q.h / 2 + 4) + '" text-anchor="end">' + q.n + ' ' + fmt(q.v) + '</text>'; });
+  right.forEach(q => { const nm = q.w === 'left' ? 'Left' : NAME(q.w); s += '<rect x="' + x1 + '" y="' + q.y + '" width="6" height="' + Math.max(1, q.h) + '" rx="2" fill="' + (q.w === 'left' ? css('--gray') : css('--fg')) + '"/><text class="lab" x="' + (x1 + 9) + '" y="' + (q.y + Math.max(q.h, 12) / 2 + 4) + '">' + nm + ' ' + fmt(q.v) + '</text>'; });
+  $('#sankey').innerHTML = s + '</svg>'; $('#legs').innerHTML = left.map(q => '<span><i class="dot" style="background:var(' + q.c + ')"></i>' + q.n + '</span>').join('') + '<span><i class="dot" style="background:var(--gray)"></i>Left on the land</span>'; }
+/* food */
+{ const F = [['Open-water fish', DATA.found.openFish, null], ['Shoal fish', DATA.found.shoalFish, DATA.supply.shoalFish.n], ['Grubs', DATA.found.grub, DATA.supply.grub.n], ['Coconuts', DATA.found.coconut, DATA.supply.coconut.n], ['Trap fish', DATA.found.trapFish, null]], top = Math.max(...F.map(f => Math.max(f[1], f[2] || 0)));
+  const W = 360, L = 104, rowH = 26; let s = '<svg viewBox="0 0 ' + W + ' ' + (F.length * rowH + 4) + '" role="img" aria-label="Food found against food there">';
+  F.forEach(([n, got, have], i) => { const y = i * rowH + 4, sp = W - L - 70, wg = got / top * sp, wh = have ? have / top * sp : 0;
+    s += '<text class="lab" x="0" y="' + (y + 13) + '">' + n + '</text>' + (have ? '<rect x="' + L + '" y="' + y + '" width="' + wh.toFixed(1) + '" height="16" rx="3" fill="' + css('--line') + '"/>' : '') + '<rect x="' + L + '" y="' + y + '" width="' + Math.max(1, wg).toFixed(1) + '" height="16" rx="3" fill="' + css('--s1') + '"><title>' + n + ': ' + fmt(got) + (have ? ' of ' + fmt(have) : ' (never runs out)') + '</title></rect><text class="ax" x="' + (L + Math.max(wg, wh) + 4) + '" y="' + (y + 12) + '">' + fmt(got) + (have ? ' of ' + fmt(have) : ', no limit') + '</text>'; });
+  $('#food').innerHTML = s + '</svg><p>Blue: found. Grey behind: what was there.</p>'; }
+/* build ladder */
+{ const COL = [['Day 1', 1, 1], ['Days 2 to 5', 2, 5], ['Days 6 to 10', 6, 10], ['Days 11 to 15', 11, 15], ['Days 16 to 20', 16, 20], ['Days 21 to 26', 21, 26]];
+  const cost = n => Object.entries(n || {}).map(([k, v]) => Math.round(v) + ' ' + ((MAT.find(m => m[0] === k) || [0, k])[1]).toLowerCase()).join(' · ');
+  const items = Object.keys(DATA.buildDays).map(w => ({ w, day: DATA.buildDays[w].day, mend: w.startsWith('mend') }));
+  const never = Object.keys(DATA.builds).filter(k => !DATA.buildDays[k]).map(k => ({ w: k, day: 99 })).concat(Object.keys(DATA.crafts).filter(k => !DATA.buildDays[k]).map(k => ({ w: k, day: 99 })));
+  $('#tree').innerHTML = COL.map(([t, a, b]) => '<div class="col"><h3>' + t + '</h3>' + items.filter(q => !q.mend && q.day >= a - 0.5 && q.day < b + 0.5).sort((x, y) => x.day - y.day).map(q => { const B = DATA.builds[q.w] || DATA.crafts[q.w] || {};
+      return '<div class="card' + (B.on ? ' up' : '') + '"><b>' + NAME(q.w) + '</b><span>' + cost(B.needs) + (B.pts ? ' · ' + B.pts + ' pt' : '') + (B.on ? ' · on the ' + B.on : '') + '</span></div>'; }).join('')
+    + '<div style="border-top:1px solid var(--line);margin:8px 0 6px"></div>' + items.filter(q => q.mend && q.day >= a - 0.5 && q.day < b + 0.5).map(q => '<div class="card"><b>' + NAME(q.w) + '</b><span>' + cost(DATA.spent[q.w]) + ' a season</span></div>').join('') + '</div>').join('')
+    + (never.length ? '' : ''); if (never.length) $('#tree').insertAdjacentHTML('afterend', '<p>Not reached: ' + never.map(q => NAME(q.w)).join(', ') + '.</p>'); }
+/* value ladder */
+{ const rows = Object.keys(DATA.builds).map(k => [k, DATA.builds[k]]).concat(Object.keys(DATA.crafts).map(k => [k, DATA.crafts[k]])).map(([k, B]) => { const pieces = Object.values(B.needs || {}).reduce((a, v) => a + v, 0); return { k, B, pieces, day: (DATA.buildDays[k] || {}).day }; }).sort((a, b) => a.pieces - b.pieces);
+  const cost = n => Object.entries(n || {}).map(([k, v]) => v + ' ' + ((MAT.find(m => m[0] === k) || [0, k])[1]).toLowerCase()).join(', ');
+  $('#ladder').innerHTML = '<tr><th>Thing</th><th>Price</th><th>Pieces</th><th>Camp pts</th><th>Day</th></tr>' + rows.map(q => '<tr><td>' + NAME(q.k) + '</td><td style="text-align:left">' + cost(q.B.needs) + '</td><td>' + q.pieces + '</td><td>' + (q.B.pts == null ? '-' : q.B.pts) + '</td><td>' + (q.day ? Math.round(q.day) : 'not reached') + '</td></tr>').join(''); }
+}
+document.querySelectorAll('#pick button').forEach(b => b.onclick = () => draw(b.dataset.k)); draw('perfect');
+</script></body></html>
