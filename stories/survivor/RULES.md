@@ -250,9 +250,14 @@ See it all on `survivor_balance.html`.
 - Computer players lay their mat on a free tile of their tribe's platform or roof at night, and those with a Build dial mend the roof once it shows wear.
 - TODO: the tarp (holds the roof at full and stops its wear; blows away at Break, findable), the inside view (room for 14), walls (held back).
 
+## The drying rack (BUILT 2026-12-10)
+- On the BUILD list: 6 bamboo, 2 twine (C), 1 point (C). Holds 4 raw fish. A hangs the raw fish you carry and takes down what has dried.
+- A fish dries in one game day (`TUNE.dry.days`) with nobody there. Raw 1, dried 1.5, cooked 2: three quarters of a cooked one (Tom, 2026-12-10, 01:58). Eaten anywhere.
+- Fish only. Computer players do not use it yet.
+
 ## The fish trap (BUILT 2026-12-10)
 - On the BUILD list from the start; only its price holds it back: 4 bamboo, 8 twine (C). 1 camp point (C).
-- Set on plain sand with water within two tiles. It catches with nobody there. Holds 2.
+- Set in the shallows close to shore, not on the beach (Tom, 2026-12-10, 11:11), a bobber over it. It catches with nobody there. Holds 2.
 - The reversed curve: the first fish after a third of a game day, the second two thirds of a day after that, counted from when it was last emptied (`TUNE.trap.gaps`). A shoal beside it makes both waits as short as a shoal makes any wait, and its fish come out of the shoal's six.
 - A empties it into your backpack; the fish pay you as doer points. Worn out after 8 fish (`TUNE.trap.lasts`) it is a heap, put right for half its price (2 bamboo, 4 twine).
 - Computer players who care for food empty it. They do not build one yet.
