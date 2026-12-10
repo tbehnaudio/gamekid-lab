@@ -4659,4 +4659,5 @@ The simulator reports the day each is built whenever prices change, against this
 - **Claude's reading, to confirm:** a tribe that sets out for the big fire can just have it by the end of its time as a tribe, about day 11 to 13, and only by picking up nearly every stone. A tribe that does not chase it gets it after the merge.
 - **The sum (C):** a camp has 8 beach stones (back 6 days after they are taken) and 16 inland stones that are there once. By day 12 that is about 40 stones in all, 8 of them in the pit, so about 32 to spare. A price near 30 is "just barely". To be set in the simulator.
 - In the table of targets (01:50) the big fire moves from "after the merge" to "day 11 to 13 for a tribe that chases it".
+- **The reading is confirmed** (Tom, 02:00: "Yep. Let's start there"). The big fire is a stretch goal for a tribe: one that commits to it can just about finish before the merge, about day 11 or 12; most will not. The stone price is tuned to that in the simulator (about 30, C). It does not crowd the net: the net wants twine, the fire wants stones.
 
