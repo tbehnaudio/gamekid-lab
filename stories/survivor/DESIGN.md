@@ -4999,3 +4999,16 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
   - **CONFLICT, ASKED:** 2026-12-07 kept it within reach, 50 to 60 from the beach ("60 is our max"), the same luck for every tribe. This would replace that.
   - Measured (tiles from the beach to camp-edge spots at least 50 out; nearest / middle / farthest): Tavua NE 50/97/196, Tavua SE 50/143/191, Tavua S 51/109/230, Monu SW 50/129/202, Monuriki 61/174/351.
   - Proposed (C): within 5 tiles of the camp's edge, at least 50 from the beach, as a dial. Waiting on "build".
+- **2026-12-10 11:30, by voice: SETTLED, 90 to 110 from the beach. A DECISION, NOT BUILT (waits on "build").** Tom: "What if we increased it just to 100 from the beach?" Claude proposed a band so players can't walk a fixed circle. Tom: "Ninety to one hundred and ten is fine."
+  - This replaces the camp-edge idea and keeps the 2026-12-07 rule of the same luck for every tribe; only the band moves (TUNE.reach.flint, [50, 60] to [90, 110]). Every camp has land that far out (the smallest reaches about 190).
+  - To check when built: the computer players' flint hunt (bots.body.huntMins) may need longer for the farther walk.
+
+### 2026-12-10 11:31, by voice: the host's map shows everything. A DECISION, NOT BUILT (waits on "build")
+- Claude asked: the host sees the shoals as they move, every trap and how full it is, and the flint rock. Tom: "Yes, that suits me." And: "The host map basically just sees the entire map as it is, and the player map is the one that has the restricted view."
+- The rule: the host's map is the whole truth; only the players' view is limited.
+- Today: the flint rock shows (a small dark rock; a clearer icon waits for the art pass). The shoals and the traps do not show on the host's map yet. Plain markers (C) to start.
+
+### 2026-12-10 11:32 to 11:34, by voice: the flint hunt's bite, and the trap a little earlier. DECISIONS, NOT BUILT
+- Flint hunt: Tom: "A bigger flint hunt is good because with 3 people, it's actually probably pretty easy, especially if you have torches." This backs the 90 to 110 band above. (Torches only matter once night does; for now the hunt is the same day or night.)
+- Fish trap timing: the simulator has a perfect tribe of six getting its first trap on day 19, twelve never. Claude proposed the twine pass bring it in around the merge, a little cheaper in twine. Tom: "It suits me for the trap to come in a little earlier. That's fine."
+  - So the twine pass (roof, net, trap together) aims the trap at about the merge. Record which numbers land which days; no hard tuning (target days wait on the host).

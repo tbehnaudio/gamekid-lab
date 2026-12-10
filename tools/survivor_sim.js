@@ -245,9 +245,13 @@ const doerTrial = [0, 1, 2, 4].map(m => { const o = {}; ['fish', 'wood', 'build'
 /* THE TRAP TRIAL (Tom, 2026-12-10, 01:28: "does the balance shift actually mean that it matters?" with many traps). The perfect tribe at three
    sizes, allowed 0 to 6 traps (the game's cap is none). When the net, the roof and the first trap come; fish from traps; points; empty bellies. */
 const trapTrial = [0, 1, 2, 4, 6].map(k => { TRAPS = k; try { return { traps: k, by: SIZES.map(n => { const r = season('perfect', n), g = digest(r); return { players: n, points: g.points, netDay: g.netDay, roofDay: g.roofDay, trapDay: g.trapDay, trapFish: r.trapFish, hungry: g.hungry, meals: g.meals, effort: g.effort }; }) }; } finally { TRAPS = 1; } });
+/* EACH PLAYER (Tom, 2026-12-10, 11:38: "broken down by bars and type and player for easy quick comparison"). The mixed tribe at today's
+   dials, one row a player: food, water, sleep and doer points are their own; the fire and the camp are the tribe's, split six ways. */
+const eachPlayer = (() => { const r = season('mixed', 6), last = r.days[r.days.length - 1], n = r.each.length, kinds = ['Hardcore', 'Hardcore', 'Core', 'Core', 'Casual', 'Casual'];
+  return r.each.map((e, i) => ({ name: kinds[i] + ' ' + (i % 2 + 1), food: e.food, water: e.water, sleep: e.sleep, doer: e.doer, fire: last.pts.fire / n, camp: last.pts.camp / n })); })();
 /* CHECK: the slow test season of 2026-12-09 (run_2026-12-09b), three tribes of six computer players, 26 days */
 const CHECK = (() => { try { const d = require('../stories/survivor/tests/season/run_2026-12-09b/data.json'), last = d.days[d.days.length - 1].tribes; return last.map(t => ({ name: t.name, food: t.deeds.food, pts: t.pts, shoalFish: t.shoalFish })); } catch (e) { return null; } })();
-const out = { made: new Date().toISOString().slice(0, 16).replace('T', ' '), players: N, days: DAYS, runs, check: CHECK, sizes, sweep, aim: AIM, weather, shelterTrial, stormTrial, levels: LEVELS, levelAim: [100, 85, 60], stairTrial, mixedTrial, doerTrial, trapTrial };
+const out = { made: new Date().toISOString().slice(0, 16).replace('T', ' '), players: N, days: DAYS, runs, check: CHECK, sizes, sweep, aim: AIM, weather, shelterTrial, stormTrial, levels: LEVELS, levelAim: [100, 85, 60], stairTrial, mixedTrial, doerTrial, trapTrial, eachPlayer };
 out.notes = ['Two numbers in the computer players\' way are fitted to the slow season, not taken from the game: an extra ' + LATE + ' hours before they eat, and that they cook about 4 in 10 of what they find.',
   'Water points run about a fifth high: the real computer players drink later than this assumes.',
   'Sleep shows 0 in both: the slow season ran them with no hours set, so they never logged off.',
