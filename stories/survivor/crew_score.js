@@ -50,7 +50,7 @@
       const q = seen[tr.name]; if (q) { if (lvl > q.lvl) { q.lvl = lvl; q.rate = FR.pts[lvl] || 0; } q.fires++; return; }
       out.push(seen[tr.name] = { key: 'fire:' + tr.name, tribe: tr, cat: 'fire', what: HOST.cap((HOST.SEA.CAMPS.find(k => k[0] === tr.camp) || [0, 'camp'])[1]) + ' fire', v: (paid[tr.name] || { v: 0 }).v, rate: FR.pts[lvl] || 0, lvl, fires: 1 }); });
     HOST.people.forEach(p => { if (!p.real || p.fed == null) return; out.push({ key: 'food:' + p.who, tribe: p.tribe || null, cat: 'food', what: p.who, v: p.fed || 0, rate: p.belly || 0 }); });
-    HOST.people.forEach(p => { if (!(p.real || HOST.isBot(p)) || !p.cast || !p.cast.sleep) return; const night = HOST.SCH && HOST.SCH.island(HOST.crew.season, now).night; out.push({ key: 'sleep:' + p.who, tribe: p.tribe || null, cat: 'sleep', what: p.who, v: p.cast.sleep.v || 0, rate: night && asleep(p) && !RAINCAT.at(HOST.crew.weather, now) ? sleepRate(p) : 0 }); if (p.cast.sit) out.push({ key: 'sit:' + p.who, tribe: p.tribe || null, cat: 'sleep', what: p.who + ' in a chair', v: p.cast.sit.v || 0, rate: !night && sitting(p) ? SLEEP.chair / HOST.GK() : 0 }); });   // sleep: what they have slept, and the rate while they sleep now
+    HOST.people.forEach(p => { if (!(p.real || HOST.isBot(p)) || !p.cast || !p.cast.sleep) return; const night = HOST.SCH && HOST.SCH.island(HOST.crew.season, now).night; out.push({ key: 'sleep:' + p.who, tribe: p.tribe || null, cat: 'sleep', what: p.who, v: p.cast.sleep.v || 0, rate: night && asleep(p) && (roofed(p) || !RAINCAT.at(HOST.crew.weather, now)) ? sleepRate(p) : 0 }); if (p.cast.sit) out.push({ key: 'sit:' + p.who, tribe: p.tribe || null, cat: 'sleep', what: p.who + ' in a chair', v: p.cast.sit.v || 0, rate: !night && sitting(p) ? SLEEP.chair / HOST.GK() : 0 }); });   // sleep: what they have slept, and the rate while they sleep now
     HOST.people.forEach(p => { if (!p.real || p.drank == null) return; out.push({ key: 'water:' + p.who, tribe: p.tribe || null, cat: 'water', what: p.who, v: p.drank || 0, rate: ((HOST.TAB('THIRST')).pts[p.thirst || 0]) || 0 }); });   // thirst pays a little, by its level (Tom, 2026-12-04)
     /* CAMP: WHAT A TRIBE HAS BUILT (Tom, 2026-12-07: the points ladder, data.js BUILDS.pts). One of each kind standing inside the
        tribe's own camp counts, at its rung; more of a kind adds nothing. Flat points, not a rate: they are in the total for as
@@ -70,7 +70,11 @@
      the pillow, the shelter and the tarp are the rungs still to come. */
   const SLEEP = window.SURVIVOR_CATALOG.TUNE.sleep;   // the chair by day: "a chair should equal what a base mat does" (Tom, 2026-12-03), rain or shine
   const onOwnMat = p => !!(p.matAt && p.matAt.map === (p.map || 'world') && p.matAt.x === p.x && p.matAt.y === p.y);
-  const sleepRate = p => onOwnMat(p) ? SLEEP.mat / HOST.GK() : 0;   // (points are paid by the game hour)
+  /* THE SLEEP LADDER (Tom, 2026-12-10: "that ladder sounds correct"): a mat on the ground, a mat on the shelter platform "up off the sand",
+     a mat under the roof. What stands under the mat decides. Only the roof keeps you earning in rain. */
+  const bedUnder = p => (p.matAt && HOST.crew.things.find(c => (c.kind === 'platform' || c.kind === 'shelter') && c.map === p.matAt.map && c.x === p.matAt.x && c.y === p.matAt.y)) || null;
+  const roofed = p => { const b = bedUnder(p); return !!b && b.kind === 'shelter'; };
+  const sleepRate = p => { if (!onOwnMat(p)) return 0; const b = bedUnder(p); return (!b ? SLEEP.mat : b.kind === 'shelter' ? SLEEP.roof : SLEEP.platform) / HOST.GK(); };   // (points are paid by the game hour)
   const outOfGame = p => HOST.isBot(p) ? !!(p.cast.bot && p.cast.bot.off) : !!p.real && Date.now() - (HOST.lastAlive[p.who] || 0) > HOST.GRACE;   // a computer player is out of the game when it has logged off
   const asleep = p => !!(p.cast && outOfGame(p) && !HOST.onLeave(p) && !p.away && !HOST.tripOf(p) && sleepRate(p) > 0);
   /* IN A CHAIR BY DAY: the same, by day and in a chair of the camp's ("It pays on its own, not out of sleep's"). */
@@ -80,9 +84,9 @@
   function sleepTick() {
     const S = HOST.crew.season; if (!S || !S.begun || !HOST.SCH || !HOST.SCH.islandNight) return; const now = Date.now(); let any = false;
     HOST.people.forEach(p => { if (!p.cast || !(p.real || (HOST.isBot(p) && HOST.botsMode() !== 'off'))) return; if (HOST.isBot(p) && p.cast.bot && p.cast.bot.matAt) p.matAt = p.cast.bot.matAt; const z = p.cast.sleep || (p.cast.sleep = { v: 0, t: now }), d = p.cast.sit || (p.cast.sit = { v: 0, t: now });
-      /* SLEEPING IN THE RAIN PAYS 0 (Tom, 2026-12-10: "the rain should make sleeping, if you're in the rain, 0 points"). No roof is built yet, so
-         every mat is in the rain: only the dry hours of night count. The chair is as it was, rain or shine (Tom, 2026-12-03). */
-      if (asleep(p)) { const h = RAINCAT.parts(HOST.crew.weather, z.t, now).reduce((a, q) => a + (q[2] ? 0 : HOST.SCH.islandNight(S, q[0], q[1])), 0); if (h > 0) { z.v += sleepRate(p) * h; any = true; } }
+      /* SLEEPING IN THE RAIN PAYS 0 (Tom, 2026-12-10: "the rain should make sleeping, if you're in the rain, 0 points"). Without a roof
+         only the dry hours of night count; under the shelter's roof every hour does. The chair is as it was, rain or shine (Tom, 2026-12-03). */
+      if (asleep(p)) { const h = roofed(p) ? HOST.SCH.islandNight(S, z.t, now) : RAINCAT.parts(HOST.crew.weather, z.t, now).reduce((a, q) => a + (q[2] ? 0 : HOST.SCH.islandNight(S, q[0], q[1])), 0); if (h > 0) { z.v += sleepRate(p) * h; any = true; } }
       if (sitting(p)) { const h = (now - d.t) / 3600000 - HOST.SCH.islandNight(S, d.t, now); if (h > 0) { d.v += SLEEP.chair * h / HOST.GK(); any = true; } }
       /* TWO ON A BENCH (Tom, 2026-12-04: "you both can get a little boost to your score"; capped, so pairs cannot "roll over everybody by
          sitting in a chair with somebody for too long"). With both seats filled each earns SLEEP.pair an hour, not the chair's rate, for

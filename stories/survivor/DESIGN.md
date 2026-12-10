@@ -4701,3 +4701,18 @@ Tom: "the host should be in full control of the weather, including the rain" (20
 - **The picture** is a plain stand-in: the world a shade greyer, light streaks falling. Art later.
 - **The simulator first** (`tools/survivor_sim.js`, the weather trial; C): the perfect tribe of six, no roof, five seasons at each amount of rain. Points a player at the end: no rain 1,631; a tenth of the hours wet 1,614; a quarter 1,592; half 1,559. So a season that rains half the time costs about 4 in 100. Felt, not punishing, as Tom asked. Meals are unchanged (5.9 a day).
 - Not in this piece: the two-tier shelter and the sleep ladder (next), the storm with heaps and repairs (after), rain wearing the roof, the tarp. The computer players do not yet change what they do when it rains.
+
+### 2026-12-10, BUILT: the shelter in two tiers, and the sleep ladder (fourth piece, part two of three)
+
+Tom: "let's start with the two-tier system"; the platform "made of bamboo and fronds ... like a palm bed"; "a platform that only fits what it shows"; "Yes, first come, first serve"; "I want one consistent rule" (a thing being upgraded keeps working); the ladder "sounds correct".
+
+- **SHELTER PLATFORM** on the BUILD list: 20 bamboo, 30 fronds, no twine (C). Three tiles in a row. 2 points (C).
+- **A mat goes on each tile.** Lay it from the backpack, facing the tile. One mat a tile: "A mat is there already." You step onto the platform to lie down.
+- **SHELTER ROOF** on the BUILD list: 20 bamboo, 60 fronds, 30 twine (C). Its marker is green only on a platform. While it goes up the platform is still a platform, mats and all; the last piece in makes it the roofed shelter. 3 points (C), in place of the platform's 2.
+- **The sleep ladder** (points an hour of night; C; dials): mat on the ground 0.25, on the platform 0.35, under the roof 0.5.
+- **In rain** only a mat under the roof keeps earning.
+- **The simulator first, and what it changed** (the shelter trial; C). The first prices (roof 12 bamboo, 24 fronds, 6 twine) put platform and roof both up on day 1. Twine is what holds a roof back: a camp starts with 24 strips. At the old pace of the vine (back in 4 and 2 days) no tribe of 8 or 12 ever made a net, with or without a roof. So two numbers moved together:
+  - the roof takes 30 twine, the same as the net;
+  - **the beach hibiscus grows back twice as fast** (2 days and 1, it was 4 and 2). This is a change to a number already in the game.
+  - With both: platform day 1, roof day 5, net day 11 to 15 by tribe size (aims: day 1 to 2, day 6 to 8, day 10 to 12). The roof is a day early and the net a little late for big tribes. Near enough to start; to be tuned.
+- **Not built, and said so:** the inside view with room for 14 (so for now the roof covers only its three tiles: three sleepers); the roof wearing in rain and mended with fronds; the tarp; the storm. The computer players do not build or use the shelter yet. Pictures are plain stand-ins.

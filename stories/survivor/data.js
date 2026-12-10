@@ -89,7 +89,8 @@
     if (!G.tiles[id]) {
       G.tiles[id] = G.SURVIVOR_VIEW.lyingPic(base, item, SHADE[base] == null ? C.IN : SHADE[base]);
     }
-    if (item !== 'mat' && item !== 'chair' && item !== 'bench' && item !== 'bench_r' && WALK_OVER.indexOf(item) < 0) G.SOLID.add(id);   // (a chair is sat in: you step onto it)          // a thing on the ground blocks the way until it is picked up, unless its kind is picked up by walking into it
+    if (item !== 'mat' && item !== 'chair' && item !== 'bench' && item !== 'bench_r' && !/^(platform|shelter)/.test(item) && WALK_OVER.indexOf(item) < 0) G.SOLID.add(id);   // (the shelter's platform is stepped onto, to lie on your mat)
+      // (a chair is sat in: you step onto it)          // a thing on the ground blocks the way until it is picked up, unless its kind is picked up by walking into it
     if (item !== 'mat') G.STANDING[id] = base;                                   // in the iso view it stands on its ground (the mat lies flat)
     return id;
   }
@@ -117,11 +118,20 @@
      out of the game, or gone from it for more than 30 seconds, it goes home to the tribe's landing (the host's page does that:
      crew.js, THE TOOLS GO HOME; this game tells it what it carries, and drops what it is told went home). */
   const SMART_WORD = CAT.VIEWS.SMART_WORD();
+  /* THE SHELTER'S BEDS (Tom, 2026-12-10). A platform or a roofed shelter is three tiles, and a mat goes on each: "a platform that only fits
+     what it shows"; "first come, first serve". isBed: is this placed thing one; bedAt: the one at a place; matOn: is anyone's mat on it
+     (mine from my save, the others' from the crew's list); bedRoot: its first tile, which carries a roof going up (up). */
+  const isBed = c => !!c && (c.kind === 'platform' || c.kind === 'shelter');
+  const bedAt = p => crew.things.find(c => isBed(c) && c.map === p.map && c.x === p.x && c.y === p.y) || null;
+  const matOn = c => { const f = G.S ? F() : {}, me = G.S ? meName() : '',   /* (the host's own map has no player of its own) */ at = m => !!m && m.map === c.map && m.x === c.x && m.y === c.y; return at(f.matAt) || Object.keys(crew.mats || {}).some(w => w !== me && at(crew.mats[w])); };
+  const bedRoot = c => c.of ? crew.things.find(q => q.id === c.of) || c : c;
+  const bedsRelay = () => crew.things.forEach(c => { if (isBed(c)) { liftAt(c); layAt(c, thingTile(c)); } });
   function thingTile(c) {
     if (c.kind === 'firepit') { const l = lvlAt(c, Date.now()); return 'firepit' + (l ? '_lit' + l : c.wood ? '_w' : '') + (potOn(c) ? '_pot' : ''); }   // cold, laid with wood, or burning; with or without the pot
     if (c.kind === 'well') return 'well';
     if (c.kind === 'site' || c.kind === 'siteend') return 'site';
     if (c.kind === 'bench') return c.of ? 'bench_r' : 'bench';
+    if (isBed(c)) return c.kind + (!c.of ? '' : c.n === BUILDS.platform.wide - 1 ? '_r' : '_m') + (c.kind === 'platform' && matOn(c) ? '_mat' : '');   // its left, middle and right tile; a mat on the platform shows (under the roof it does not)
     if (c.kind === 'woodrack') return 'woodrack' + (c.wood >= 11 ? '_3' : c.wood >= 5 ? '_2' : c.wood > 0 ? '_1' : '');
     if (c.kind === 'table') return 'table';
     if (c.kind === 'chair') return 'chair';
@@ -320,16 +330,19 @@
     G.input.clear();
     try {
       while (true) {
-        q.ok = clearAhead(q) && !(q.x === P.tx && q.y === P.ty) && (!BUILDS[id].wide || (clearAhead({ x: q.x + 1, y: q.y }) && !(q.x + 1 === P.tx && q.y === P.ty)));   // (a bench is two tiles: the one to its right must be clear too)
+        const wide = BUILDS[id].wide || 1, on = BUILDS[id].on;
+        if (on) { const b = crewAt(G.mapId, q.x, q.y); q.ok = !!b && b.kind === on && !bedRoot(b).up; }   // (a roof goes up on a platform that has none going up)
+        else { q.ok = true; for (let i = 0; i < wide; i++) q.ok = q.ok && clearAhead({ x: q.x + i, y: q.y }) && !(q.x + i === P.tx && q.y === P.ty); }   // (a bench is two tiles, a platform three: those to its right must be clear too)
         await G.frame(); q.t++; const b = G.input.pop(); if (!b) continue;
         if (MV[b]) { const x = q.x + MV[b][0], y = q.y + MV[b][1]; if (Math.max(Math.abs(x - P.tx), Math.abs(y - P.ty)) <= REACH && G.map.t[y] && G.map.t[y][x] != null) { q.x = x; q.y = y; G.audio.sfx('move'); } else G.audio.sfx('bump'); continue; }
         if (b === 'b') { G.audio.sfx('move'); return 'let go'; }
         if (b === 'start') return 'list';
         if (b === 'a') {
           if (!q.ok) { G.audio.sfx('bump'); continue; }
+          if (BUILDS[id].on) { const r = bedRoot(crewAt(G.mapId, q.x, q.y)); r.up = { makes: id, need: Object.assign({}, BUILDS[id].needs), got: {}, by: meName() }; G.audio.sfx('select'); crewSave(); wire.lastSent = ''; G.autosave(); return 'placed'; }   // an upgrade: what stands there keeps working while it goes up
           const c = Object.assign(ISLAND.where(G.mapId, q.x, q.y), { id: 'b' + Date.now().toString(36) + Math.floor(Math.random() * 999), kind: 'site', makes: id, need: Object.assign({}, BUILDS[id].needs), got: {}, holds: null, found: null, by: meName() });
           crew.things.push(c); layAt(c, thingTile(c));
-          if (BUILDS[id].wide) { const e = Object.assign(ISLAND.where(G.mapId, q.x + 1, q.y), { id: c.id + 'r', kind: 'siteend', of: c.id, holds: null, found: null }); crew.things.push(e); layAt(e, thingTile(e)); }
+          for (let i = 1; i < (BUILDS[id].wide || 1); i++) { const e = Object.assign(ISLAND.where(G.mapId, q.x + i, q.y), { id: c.id + 'r' + (i > 1 ? i : ''), kind: 'siteend', of: c.id, n: i, holds: null, found: null }); crew.things.push(e); layAt(e, thingTile(e)); }
           G.audio.sfx('select'); crewSave(); wire.lastSent = ''; G.autosave(); return 'placed';
         }
       }
@@ -348,6 +361,18 @@
     if (empty && c.by === meName()) { const i = await G.ask(['TAKE IT DOWN', 'BACK']); if (i === 0) { crew.things.filter(q => q.of === c.id).forEach(q => { liftAt(q); crew.things.splice(crew.things.indexOf(q), 1); }); liftAt(c); crew.things.splice(crew.things.indexOf(c), 1); G.audio.sfx('move'); crewSave(); wire.lastSent = ''; G.autosave(); } return; }
     const n = needOf(c); return say('A ' + BUILDS[c.makes].name.toLowerCase() + ', not built yet. ' + Object.keys(n).map(k => (g[k] || 0) + ' of ' + n[k] + ' ' + (WORD[k] || k).toLowerCase()).join(', ') + '.');
   }
+  /* A ROOF GOING UP ON A PLATFORM (Tom, 2026-12-09: "I want one consistent rule": a thing being upgraded keeps working at its old level until
+     the last piece is in; what goes in does not come out). The platform's first tile carries the job (up: what it makes, needs, has). */
+  const upWants = u => Object.keys(u.need).filter(k => (u.got[k] || 0) < u.need[k]);
+  function upGive(c) { const u = c.up, f = F(); let gave = 0;
+    upWants(u).forEach(k => { let m = Math.min(u.need[k] - (u.got[k] || 0), carried(k)); if (m <= 0) return; u.got[k] = (u.got[k] || 0) + m; gave += m; if (f.hand === k) { f.hand = null; m--; } f[k] = (f[k] || 0) - m; });
+    if (gave) deed('build', gave);
+    if (!upWants(u).length) { delete c.up; c.kind = u.makes; crew.things.filter(q => q.of === c.id).forEach(q => { q.kind = c.kind; }); G.audio.sfx('win'); G.toast(BUILDS[u.makes].name + ' BUILT'); } else G.audio.sfx(gave ? 'bump' : 'move');
+    bedsRelay(); crewSave(); wire.lastSent = ''; G.autosave(); }
+  async function bedUse(x, y) { const b = crewAt(G.mapId, x, y); if (!isBed(b)) return; const r = bedRoot(b), u = r.up;
+    if (u && upWants(u).some(k => carried(k) > 0)) return upGive(r);
+    if (u) return say('The roof is going up. ' + Object.keys(u.need).map(k => (u.got[k] || 0) + ' of ' + u.need[k] + ' ' + (WORD[k] || k).toLowerCase()).join(', ') + '.');
+    return say(b.kind === 'shelter' ? 'The shelter. Lay your mat under its roof.' : 'The shelter platform. Lay your mat on it.'); }
   async function woodrackUse(x, y) {
     const c = crewAt(G.mapId, x, y); if (!c) return; c.wood = c.wood || 0;
     const f = F(), cap = BUILDS.woodrack.holds, mine = (f.wood || 0) + (f.hand === 'wood' ? 1 : 0), canPut = Math.min(mine, cap - c.wood), canTake = Math.min(c.wood, packRoom());
@@ -475,7 +500,7 @@
     othersPacks().forEach(w => layAt(crew.packs[w], 'pack'));
     boxMend();     // the others' backpacks, set down: there to be looked in
     if (f.matAt && f.matAt.map !== 'world') f.matAt = null;       // a mat from the old hand-drawn camp: that camp is gone
-    if (f.matAt) layAt(f.matAt, 'mat');
+    if (f.matAt && !bedAt(f.matAt)) layAt(f.matAt, 'mat');                                  // (on the shelter's platform the platform's own picture shows it)
     crew.things.forEach(c => { const t = thingTile(c); if (t) layAt(c, t); });   // what the crew has placed
     Object.keys(M).forEach(deadIn);                               // palms that have given their last
     f.view = 'top'; G.setView('top');                               // the iso view is put away for Survivor (Tom, 2026-12-03: "the isometric stuff just removed completely for now ... a side project"); a save that chose it comes back top-down
@@ -558,7 +583,7 @@
        starts again from where they stand (who they are, and where, are kept). */
     else if (d.t === 'lift' && G.S && (!d.who || d.who === meName())) {
       const f = F();
-      if (d.mat && f.matAt) { liftAt(f.matAt); f.matAt = null; }
+      if (d.mat && f.matAt) { liftAt(f.matAt); f.matAt = null; bedsRelay(); }
       else if (d.pack && f.packAt) { liftAt(f.packAt); f.packAt = null; wear(); }
       else if (d.x != null) { const here = { map: 'world', x: d.x, y: d.y }; liftAt(here); if (ground().some(o => same(o, here))) groundTake(here); }
       wire.lastSent = ''; if (G.autosave) G.autosave();
@@ -908,11 +933,13 @@
     if (i !== 0) return;
     const P = G.player, d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[P.dir], x = P.tx + d[0], y = P.ty + d[1];
     const ch = G.map.t[y] && G.map.t[y][x];
-    const clear = typeof ch === 'string' && PLAIN.includes(ch) && !G.npcs.some(n => n.map === G.mapId && n.tx === x && n.ty === y) &&
-      !(G.WARPS[G.mapId] || []).some(w => w.x === x && w.y === y);
+    const bed = crewAt(G.mapId, x, y), onBed = isBed(bed);                                    // on the shelter's platform: one mat a tile, first come, first served (Tom, 2026-12-10)
+    if (onBed && matOn(bed) && !(f.matAt && same(f.matAt, bed))) return say('A mat is there already.');
+    const clear = onBed || (typeof ch === 'string' && PLAIN.includes(ch) && !G.npcs.some(n => n.map === G.mapId && n.tx === x && n.ty === y) &&
+      !(G.WARPS[G.mapId] || []).some(w => w.x === x && w.y === y));
     if (!clear) return say('No room there. Face a clear spot and try again.');
     if (f.matAt) ISLAND.rooms(f.matAt).forEach(r => { const l = lyingAt(r[0], r[1], r[2]); if (l && l.item === 'mat') lift(r[0], r[1], r[2]); });
-    f.matAt = ISLAND.where(G.mapId, x, y); layAt(f.matAt, 'mat');
+    f.matAt = ISLAND.where(G.mapId, x, y); if (!onBed) layAt(f.matAt, 'mat'); bedsRelay(); tellMine();
     G.audio.sfx('move'); G.toast('MAT LAID. YOU WAKE HERE.'); G.unlock('mat'); G.autosave();
   };
 
@@ -1304,6 +1331,7 @@
     if (l && l.item === 'table') return () => tableUse(x, y);
     if (l && (l.item === 'chair' || l.item === 'bench' || l.item === 'bench_r')) return () => chairSit(x, y);                                                        // a sack, a crate, a basket
     if (l && KIND[l.item]) return () => search(x, y, KIND[l.item], () => say('Nothing in there.'));         // something the crew placed
+    if (l && /^(platform|shelter)/.test(l.item)) return () => bedUse(x, y);                                    // the shelter: a roof going up takes what you carry
     if (l && l.item === 'mat') return () => say('Your sleeping mat. You wake here.');
     if (l && l.item === 'torch_x') { const g = ground().find(o => same(o, ISLAND.where(m[1], x, y))); return () => say((g && g.name ? g.name + '\'s' : 'A') + ' torch, snuffed. The tribe has spoken.'); }   // a record of who has gone: it cannot be taken
     if (l) return async () => { const scene = collect(x, y, false); if (scene) await scene(); };            // a small thing lying on the ground
@@ -1546,6 +1574,7 @@
     const lvl = eatLevel(id), solid = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y);
     let a = '';
     if ((lyingAt(G.mapId, q.x, q.y) || {}).item === 'site') { const c = crewAt(G.mapId, q.x, q.y); a = c && canGive(c) ? 'ADD' : ''; }
+    else if (isBed(crewAt(G.mapId, q.x, q.y))) { const u = bedRoot(crewAt(G.mapId, q.x, q.y)).up; a = u && upWants(u).some(k => carried(k) > 0) ? 'ADD' : ''; }
     else if (id === 'coconut' && rockAhead(q)) a = 'CRACK'; else if (fireAhead(q)) a = id === 'wood' ? 'FIRE' : lvl != null ? 'COOK' : 'FIRE';
     else if (lvl != null && !solid) a = lvl > 0 ? 'EAT' : '';
     { const l = lyingAt(G.mapId, q.x, q.y); if (l && WORD[l.item]) a = 'TAKE'; }                       // a thing lying in front comes first: A picks it up
@@ -1753,7 +1782,7 @@
   });
   G.overlays.unshift(function drawSites() {
     if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || packView || tableView) return;
-    crew.things.forEach(c => { if (c.kind !== 'site') return;
+    crew.things.forEach(c0 => { const c = c0.kind === 'site' ? c0 : isBed(c0) && c0.up ? Object.assign({ map: c0.map, x: c0.x, y: c0.y }, c0.up) : null; if (!c) return;   // a thing marked out, or a roof going up on a platform
       const r = ISLAND.rooms(c).find(q => q[0] === G.mapId); if (!r) return; const at = G.at(r[1], r[2]); if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return;
       const n = needOf(c), g = gotOf(c), ks = Object.keys(n);
       /* inside the marked-out square: a row for each resource, its picture then its bar. One row sits in the middle, two fill
