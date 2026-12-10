@@ -4440,3 +4440,10 @@ Tom asked for Claude's open questions one at a time ("Next question"). Numbers a
 - **The sweep** (shoals 2 or 3; back in 1, 2 or 3 days; open water 3, 5 or 8 times the wait), marked against two aims of Claude's (C): shoal fish a quarter of the diet, and 30 to 60 minutes of work. Today's numbers rank third of 18. Nearest: two shoals back in one day (33%, 25%, 19% at 6, 8, 12 players; 65 to 85 minutes). Making open water slower only adds work. No setting reaches 30 to 60 minutes while the tribe eats six meals a day each: the work is the eating.
 - Still not in it: weather and the shelter (so no storm seasons yet), challenges, the merge, people leaving.
 
+### 2026-12-10, about 00:30 to 00:40, by voice: a big tribe may be a little hungrier. A DECISION, NOTHING TO BUILD
+
+Asked because the simulator showed about three of twelve ending the day empty: should shoals and twine grow with the tribe's size, as grubs and coconuts do?
+
+- **No. Shoals and twine stay the same at every camp, whatever the tribe's size.** Tom: "I feel like it's fine for people to be a little hungrier. Because in reality, there's going to be people who don't log on as much and so on and so forth." This keeps the earlier decisions that fish is not scaled and twine is per camp.
+- On everyone in a big tribe having a pole: Tom: "I don't think I like everyone being able to have a pole necessarily." So gear staying short at a big camp is fine too.
+
