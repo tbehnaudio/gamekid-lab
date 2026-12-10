@@ -4975,3 +4975,4 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - **Conflict (Claude's catch):** on 9 December the land's food per player was "sized at Begin from the tribe's size ... not shrunk when someone leaves". This leaning undoes that for the end of the season. Asked of Tom: shrink with every boot, only after the merge, or only for the last days.
 - Not built; the merge and the end of the season are built later.
 - Tom, 11:10: "But it's all tunable." So when it is built, when the food shrinks is a dial (with every boot, after the merge, the last days), not a rule; Claude's pick to start: after the merge.
+- Tom, 11:11: "There's still no merge added." True: the merge is not built, so the merge's hunger and the end-of-season shrink both wait on it. Claude asked whether to move the merge up, to right after the drying rack (its pick).
