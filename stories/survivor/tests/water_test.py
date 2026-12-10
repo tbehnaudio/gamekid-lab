@@ -65,7 +65,7 @@ check("it will not start without water: the pot wants 2 canteens", s0 and not po
 pg.keyboard.press("z"); pg.wait_for_timeout(700); it = ev("() => G.listUI ? G.listUI.items.map(String) : []"); close()
 check("with an empty canteen there is nothing to pour", not any(t.startswith("POUR WATER IN") for t in it), it)
 for k in (1, 2):
-    ev("() => { const f = G.S.flags; f.canteen = 0; f.canteen_f = 1; }"); pg.keyboard.press("z"); pg.wait_for_timeout(700); pick("POUR WATER IN"); pg.wait_for_timeout(300); close()
+    ev("() => { const f = G.S.flags; f.canteen = 0; f.canteen_f = 1; }"); pg.keyboard.press("z"); pg.wait_for_timeout(700); L.shot(o + "water_4_pour_%d.png" % k); pick("POUR WATER IN"); pg.wait_for_timeout(300); close()
     check("a full canteen pours in: %d of 2, and the canteen is empty" % k, pot()["water"] == k and F("canteen_f") == 0 and F("canteen") == 1, [pot(), F("canteen_f")])
 ev("() => { const f = G.S.flags; f.canteen = 0; f.canteen_f = 1; }"); pg.keyboard.press("z"); pg.wait_for_timeout(700); it = ev("() => G.listUI ? G.listUI.items.map(String) : []"); close()
 check("a full pot takes no more water", not any(t.startswith("POUR WATER IN") for t in it), it)
