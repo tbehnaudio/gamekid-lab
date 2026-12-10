@@ -415,3 +415,6 @@ See it all on `survivor_balance.html`.
 ## Woven baskets
 - On BUILD: small basket 6 pine leaves, big basket 12. Set down in front of you, empty. Food only (small 3 slots of 2, big 3 slots of 3). The host's baskets as before.
 - A worn pole is mended for 1 bamboo and 1 twine (2026-12-10).
+
+## The test for a new chore
+- Does it feel like tending the fire? Easy to do, better done together, a reason to stay at camp. Camp points reward commitment, not skill (Tom, 2026-12-10).

@@ -5192,3 +5192,10 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - Tom asked whether data could get closer than the 90% / 75% guesses: "Only if you think that it would benefit us." Claude ran a sensitivity sweep (mixed tribe, ten seasons).
 - **Core at 70% to 100% gives core 83 to 88; casual at 50% to 100% gives casual 73 to 78.** The grades hardly move.
 - **So the efficiency guesses barely matter. What sets the B and C steps is how many hours core and casual players are on** (two thirds and one third of the light, also guesses). That is the number a real test season needs to measure: how often each kind of player is logged in.
+
+### 2026-12-10 18:09 to 18:12, by voice: points reward commitment; the fire-tending test. A DESIGN PRINCIPLE
+- Tom: "really to reward yourself, you just have to get on and do some stuff. And you don't even have to really grind ... you can just eat and get most of the points you need. And then anything from there is grinding to try to get that edge on your opponent."
+- Claude: time counts for much more than skill here (the sweep). Tom: "No, this is more, I think, about commitment ... some of these points are basically a bit of a test on you just sticking around and doing some ... fetch quest little things ... as a way of just logging time and being at camp, and talking to somebody else who might be there doing the same thing you are, like, 'Hey, let's go get some wood.'"
+- Tom: "Chores ... I think the fire tending is almost very emblematic of the type of game that I'm going for here." / "You should log that."
+- **The principle:** camp points reward commitment, not skill. Showing up and eating earns most of a player's points; the grind is the edge over an opponent. Chores are a reason to be at camp, be seen pulling your weight, and run into someone; the social game happens there.
+- **The fire-tending test (for every new chore or mechanic):** does it feel like tending the fire? Easy to do; better done together (nobody can keep it going alone forever); a reason to stay at camp.
