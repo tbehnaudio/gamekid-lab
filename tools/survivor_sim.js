@@ -1,0 +1,156 @@
+#!/usr/bin/env node
+/* survivor_sim.js - THE FAST SIMULATOR (Tom, 2026-12-09: "a fast headless simulator"; first job, the perfect tribe).
+   A season of camp life for one tribe, worked out as numbers only: no screen, no map, no walking drawn. Seconds, not hours.
+   EVERY NUMBER OF THE GAME IS READ FROM stories/survivor/catalog.js. None is copied here. What this file adds is only
+   how a tribe is assumed to PLAY (the PLAYS table below), and every number there is Claude's (C).
+   It changes nothing in the game.
+     node tools/survivor_sim.js                 the perfect tribe and the computer players' way, side by side, as a table
+     node tools/survivor_sim.js --page out.html the view page (charts), one file
+     node tools/survivor_sim.js --json out.json the same numbers, day by day
+     node tools/survivor_sim.js --players 12    another tribe size
+   The slow test season (stories/survivor/tests/season) stays the reality check: see CHECK at the bottom. */
+const C = require('../stories/survivor/catalog.js'), R = C.RESOURCES, T = C.TUNE, B = C.BOTS.body, BR = C.BOTS.brain, FOOD = C.VIEWS.FOOD();
+const arg = k => { const i = process.argv.indexOf(k); return i < 0 ? null : process.argv[i + 1]; };
+const LATE = +(process.env.LATE || 2), DAYS = 26, H = 3600000, DAY = 24 * H, mean = a => (a[0] + a[1]) / 2, r1 = v => Math.round(v * 10) / 10;
+
+/* ---------------- HOW A TRIBE PLAYS (C: these are assumptions about people, not numbers of the game) ---------------- */
+const PLAYS = {
+  perfect: { name: 'The perfect tribe', say: 'Everyone is on for every hour of light, sleeps on a mat every night, shares everything, wastes nothing.',
+    hit: 1, poleHit: 1, careful: true, share: true, eatBelow: 2, lazy: 0, carry: T.fire.carry, fireAt: 3, drinkAt: 3, builds: true, sits: true, net: true, nights: 'asleep', cooks: 1 },
+  bots: { name: 'The computer players\' way', say: 'As the computer players play today: eat only when empty, after a wait; strip what is nearest; fish alone.',
+    hit: B.fishHit, poleHit: B.poleHit, careful: false, share: false, eatBelow: B.eatAt + 0.5, lazy: B.lazy / 2 + LATE /* the catalogue's wait (half of 'up to lazy'), plus LATE hours FITTED to the slow season (C): the time they lose walking, giving jobs up and waiting on each other */, carry: B.carry, fireAt: B.woodAt + 1, drinkAt: 2, builds: true, sits: false, net: true, fishAt: B.fishAt, nights: 'up', cooks: 0.4, order: ['coconut', 'grub', 'net', 'pole'] }   // nights 'up': the slow test season ran them with no hours set, so they never logged off. cooks: the share of what they find that they cook, FITTED to that season (C)
+};
+
+/* ---------------- time: what a thing costs in seconds, from the catalogue's own ticks and tiles ---------------- */
+const TICK = 1 / 60, walk = band => 2 * mean(band) * B.tile * TICK;            // there and back, to the middle of where it grows
+const PRESS = B.press * TICK, WORK = B.work * TICK;
+const poleWait = () => (1 - T.pole.luck) * mean(T.pole.wait) + T.pole.luck * mean(T.pole.quick);   // seconds to a bite, on average
+
+/* ---------------- the belly and thirst: the game's own sums (game_body.js), with the catalogue's numbers ---------------- */
+const kc = 1 / (T.belly.steep - 1), kb = Math.log(T.belly.steep) / T.belly.hours, stepOf = v => Math.max(0, Math.ceil(v * 4 - 1e-9)) / 2;
+function bellyRun(p, h) { while (h > 0 && p.v > 0) { const lvl = stepOf(p.v), edge = Math.max(0, (lvl - 0.5) / 2), tE = Math.log((p.v + kc) / (edge + kc)) / kb, d = Math.min(h, tE); p.fed += lvl * d; p.v = d >= tE ? edge : (p.v + kc) * Math.exp(-kb * d) - kc; h -= d; } }
+const thirstLvl = v => v <= 0 ? 0 : Math.min(3, Math.ceil(v * 3 - 1e-9));
+function thirstRun(p, h) { while (h > 0 && p.w > 0) { const lvl = thirstLvl(p.w), edge = (lvl - 1) / 3, tE = (p.w - edge) * T.thirst.hours, d = Math.min(h, tE); p.drank += T.thirst.pts[lvl] * d; p.w = d >= tE ? edge : p.w - d / T.thirst.hours; h -= d; } }
+
+/* ---------------- a plant that grows back: the catalogue's one rule (grow, take) ---------------- */
+function plants(n, give) { const each = give.each || give.once || 1, gaps = give.gaps || [1e9]; const P = Array.from({ length: n }, () => [0, 0]);
+  const now = t => P.forEach((q, i) => { P[i] = C.grow(q[0], q[1], each, gaps, t, DAY); });
+  return { each, n, ready(t) { now(t); return P.reduce((a, q) => a + each - q[0], 0); },
+    take(t, careful) { now(t); let best = -1; P.forEach((q, i) => { const on = each - q[0]; if (on <= 0) return; if (best < 0 || (careful ? on > each - P[best][0] : false)) best = i; });   // careful: off the fullest plant, so none is stripped bare; else the first that has any
+      if (best < 0) return false; P[best] = C.take(P[best][0], P[best][1], t); return true; } };
+}
+
+function season(playId, n) {
+  const PL = PLAYS[playId], K = n / T.map.heads;
+  /* what the camp has (RESOURCES). perHead: what goes in a mouth scales with the tribe, as the game does it */
+  const nuts = plants(R.palm.camp.n, { each: R.palm.gives.coconut.each, gaps: R.palm.gives.coconut.gaps.map(g => g / K) });
+  const fronds = plants(R.palm.camp.n, R.palm.gives.frond), leaves = plants(R.pine.camp.n, R.pine.gives.leaf), canes = plants(R.bamboo.camp.n, R.bamboo.gives.bamboo);
+  const twine = plants(R.vau.camp.n, R.vau.gives.twine), wood = plants(R.tree.camp.n, R.tree.gives.wood);
+  let stones = R.shore.camp.n + R.scree.camp.n;
+  const grubsADay = R.rock.gives.grub.perHead ? R.rock.gives.grub.perHead * n : R.rock.gives.grub.aDay, rocks = R.rock.camp.n;
+  const people = Array.from({ length: n }, (_, i) => ({ v: 0, fed: 0, w: 0, drank: 0, slept: 0, sat: 0, next: 0, mat: false }));
+  const S = { fire: T.fire.hours, firePts: 0, raw: { grub: 0, fish: 0 }, cooked: 0, nutsOpen: 0, built: {}, have: { bamboo: 0, twine: 0, leaf: 0, frond: 0 }, pole: 0, net: false, pit: false, fishTurn: 0 };
+  const shoals = Array.from({ length: T.shoal.n }, () => ({ left: T.shoal.fish, empty: -1 }));
+  const days = [], want = ['pit', 'ttorch', 'woodrack', 'chair', 'torchstand', 'table', 'bench'];
+  const cyc = T.clock.day + T.clock.night, isNight = h => (h % cyc) >= T.clock.day;
+  for (let d = 1; d <= DAYS; d++) {
+    const D = { day: d, work: 0, found: { grub: 0, coconut: 0, fish: 0, shoalFish: 0, openFish: 0 }, eaten: 0, offered: { grub: grubsADay, coconut: 0, shoalFish: 0, wood: 0 }, took: { wood: 0 }, mins: { food: 0, fire: 0, water: 0, build: 0, cook: 0 }, idle: 0, awake: 0, hungry: 0 };
+    let rocksLeft = rocks, grubsLeft = grubsADay;
+    D.offered.coconut = nuts.ready(d * DAY); D.offered.wood = wood.ready(d * DAY);
+    if ((d - 1) % T.shoal.stay === 0) shoals.forEach(s => { s.left = T.shoal.fish; s.empty = -1; });
+    D.offered.shoalFish = shoals.reduce((a, s) => a + s.left, 0);
+    for (let hr = 0; hr < 24; hr++) {
+      const t = d * DAY + hr * H, night = isNight(hr), up = night && PL.nights === 'asleep' ? [] : people;
+      shoals.forEach(s => { if (s.left <= 0 && s.empty >= 0 && t - s.empty >= T.shoal.back * DAY) { s.left = T.shoal.fish; s.empty = -1; D.offered.shoalFish += T.shoal.fish; } });
+      let pool = up.length * 3600; D.awake += up.length;                       // seconds of hands this hour
+      const spend = (s, what) => { if (s > pool) return false; pool -= s; D.mins[what] += s / 60; return true; };
+      /* 1. the fire: wood before it drops a level */
+      const lvlF = () => S.fire <= 0 ? 0 : S.fire > T.fire.hours * 2 / 3 ? 3 : S.fire > T.fire.hours / 3 ? 2 : 1;
+      if (up.length && S.pit && lvlF() < PL.fireAt + (PL.careful ? 1 : 0)) { let got = 0; const room = Math.floor((T.fire.hours - S.fire) / T.fire.stick);
+        while (got < Math.min(room, PL.carry * (PL.share ? up.length : 1)) && wood.ready(t) > 0 && spend(PRESS + (got % PL.carry === 0 ? walk(R.tree.camp.band) : 0), 'fire')) { wood.take(t, PL.careful); got++; D.took.wood++; }
+        if (got && S.fire <= 0) spend(B.light * TICK, 'fire'); S.fire = Math.min(T.fire.hours, S.fire + got * T.fire.stick); }
+      /* 2. water: a drink when the level drops */
+      up.forEach(p => { if (thirstLvl(p.w) < PL.drinkAt && spend(WORK + BR.well * B.tile * TICK * 2 / 10, 'water')) p.w = 1; });
+      /* 3. food: find it (cheapest seconds first), cook it, eat it */
+      const due = p => !PL.lazy || (p.next > 0 && t >= p.next), meal = () => S.cooked + S.raw.grub + S.raw.fish, hungryNow = up.filter(p => stepOf(p.v) < PL.eatBelow && due(p)).length, byCost = (a, b) => a.s / a.n - b.s / b.n;
+      const target = PL.share ? up.length * 2 : hungryNow;                     // the perfect tribe keeps two meals a head by; the others fetch when hungry
+      const sources = () => { const L = [], sh = shoals.find(s => s.left > 0);
+        if (S.net && sh && up.length >= 2 && PL.net) L.push({ k: 'net', s: 2 * (T.net.work * PRESS + walk([0, T.shoal.band])), n: Math.min(sh.left, mean(T.net.fish)), sh });
+        if (rocksLeft > 0 && grubsLeft > 0) L.push({ k: 'grub', s: (WORK + walk(R.rock.camp.band) / 4) / (grubsLeft / rocksLeft), n: 1 });
+        if (S.pole && sh) L.push({ k: 'pole', s: poleWait() * T.shoal.fast / PL.poleHit + T.pole.bite * TICK, n: 1, sh });
+        if (S.pole && !sh && (!PL.fishAt || true)) L.push({ k: 'open', s: poleWait() * T.shoal.open / PL.poleHit + T.pole.bite * TICK, n: 1 });
+        if (PL.order && nuts.ready(t) > 0) L.push({ k: 'coconut', s: WORK + PRESS + walk(R.palm.camp.band) / 4, n: 1 });
+        if (!PL.order) return L.sort(byCost);
+        const fishy = q => q.k === 'net' || q.k === 'pole' || q.k === 'open', turn = S.fishTurn >= 1;   // they fish for about fishAt of their meals (the catalogue's chance), whatever else there is
+        return L.sort((a, b) => (fishy(a) === turn ? 0 : 1) - (fishy(b) === turn ? 0 : 1) || byCost(a, b)); };
+      for (let guard = 0; guard < 200 && up.length && meal() + (PL.order ? S.nutsOpen : 0) < target; guard++) { const L = sources(), q = L[0]; if (!q || !spend(q.s, 'food')) break; if (PL.fishAt) S.fishTurn = (S.fishTurn >= 1 ? S.fishTurn - 1 : S.fishTurn) + PL.fishAt;
+        if (q.k === 'coconut') { nuts.take(t, PL.careful); S.nutsOpen++; D.found.coconut++; continue; }
+        if (q.k === 'grub') { const turned = Math.min(rocksLeft, Math.max(1, Math.round(rocksLeft / grubsLeft))); rocksLeft -= turned; grubsLeft--; S.raw.grub++; D.found.grub++; }
+        else { const got = Math.round(q.n); S.raw.fish += got; D.found.fish += got; if (q.sh) { q.sh.left -= got; D.found.shoalFish += got; if (q.sh.left <= 0) q.sh.empty = t; } else D.found.openFish += got; } }
+      /* coconuts: a raw one is worth half a cooked meal, so they are for when there is nothing better (or, the computer players' way, always) */
+      const nutWant = PL.order ? 0 : up.filter(p => stepOf(p.v) < FOOD.coconut.raw).length - meal();
+      for (let i = 0; i < nutWant && nuts.ready(t) > 0 && spend(WORK + PRESS + walk(R.palm.camp.band) / 4, 'food'); i++) { nuts.take(t, PL.careful); S.nutsOpen++; D.found.coconut++; }
+      /* cook what is raw, if the fire is lit: so many minutes in the pot, quicker on a higher fire */
+      if (lvlF() > 0) { let rawN = Math.round((S.raw.grub + S.raw.fish) * PL.cooks); while (rawN > 0 && spend(FOOD.fish.cook * 60 / T.fire.cook[lvlF()], 'cook')) { if (S.raw.fish > 0) S.raw.fish--; else S.raw.grub--; S.cooked++; rawN--; } }
+      /* eat */
+      up.forEach(p => { if (!due(p)) return; const st = stepOf(p.v);
+        if (st < Math.min(PL.eatBelow, FOOD.fish.cooked) && S.cooked > 0) { S.cooked--; p.v = FOOD.fish.cooked / 2; D.eaten++; }
+        else if (st < Math.min(PL.eatBelow, FOOD.coconut.raw) && PL.order && S.nutsOpen > 0) { S.nutsOpen--; p.v = FOOD.coconut.raw / 2; D.eaten++; }
+        else if (st < Math.min(PL.eatBelow, FOOD.fish.raw) && (lvlF() === 0 || PL.cooks < 1) && (S.raw.grub + S.raw.fish) > 0) { if (S.raw.grub) S.raw.grub--; else S.raw.fish--; p.v = FOOD.fish.raw / 2; D.eaten++; }
+        else if (st < Math.min(PL.eatBelow, FOOD.coconut.raw) && S.nutsOpen > 0) { S.nutsOpen--; p.v = FOOD.coconut.raw / 2; D.eaten++; }
+        else return; p.next = 0; });
+      if (PL.lazy) people.forEach(p => { if (stepOf(p.v) < PL.eatBelow && !p.next) p.next = t + PL.lazy * H; });   // empty: they get round to it in their own time
+      /* 4. making and building, with what hands are left: mats, the pole, the net, then the ladder of builds */
+      const fetch = (pl, k, band) => { if (pl.ready(t) <= 0 || !spend(WORK + walk(band) / BR.haul, 'build')) return false; pl.take(t, PL.careful); S.have[k]++; return true; };
+      const need = (needs) => Object.keys(needs).every(k => { const src = { bamboo: [canes, R.bamboo.camp.band], twine: [twine, R.vau.camp.band], leaf: [leaves, R.pine.camp.band], frond: [fronds, R.palm.camp.band] }[k];
+        if (k === 'stone') { while ((S.have.stone || 0) < needs.stone && stones > 0 && spend(WORK + walk(R.shore.camp.band) / BR.haul, 'build')) { stones--; S.have.stone = (S.have.stone || 0) + 1; } return (S.have.stone || 0) >= needs.stone; }
+        while (S.have[k] < needs[k]) if (!fetch(src[0], k, src[1])) return false; return true; });
+      const pay = needs => Object.keys(needs).forEach(k => { S.have[k] -= needs[k]; });
+      if (up.length) {
+        if (!S.pit && need(C.BUILDS.pit.needs)) { pay(C.BUILDS.pit.needs); S.pit = true; spend(B.light * TICK, 'fire'); }
+        people.forEach(p => { if (!p.mat && need(C.CRAFTS.mat.needs)) { pay(C.CRAFTS.mat.needs); p.mat = true; } });
+        if (!S.pole && need(C.CRAFTS.pole.needs)) { pay(C.CRAFTS.pole.needs); S.pole = 1; }
+        if (!S.net && PL.net && S.pole && need(C.CRAFTS.net.needs)) { pay(C.CRAFTS.net.needs); S.net = true; D.netMade = true; }
+        if (PL.builds) for (const k of want) { if (S.built[k] || k === 'pit') continue; if (k === 'bench' && playId === 'bots') continue;   // the computer players cannot build the bench yet
+          const times = k === 'chair' && PL.sits ? n : 1; if (!need(Object.fromEntries(Object.entries(C.BUILDS[k].needs).map(([a, v]) => [a, v * times])))) break;
+          pay(Object.fromEntries(Object.entries(C.BUILDS[k].needs).map(([a, v]) => [a, v * times]))); S.built[k] = times; } }
+      /* 5. what is left of the hour: sitting (which pays, in a chair) or nothing */
+      const idleH = pool / 3600; D.idle += idleH;
+      if (PL.sits && S.built.chair) { const sit = Math.min(idleH, S.built.chair); people.slice(0, 1).forEach(p => { p.sat += sit * T.sleep.chair; }); }
+      /* the hour passes: bellies, thirst, the fire, sleep */
+      people.forEach(p => { bellyRun(p, 1); thirstRun(p, 1); if (night && p.mat && PL.nights === 'asleep') p.slept += T.sleep.mat; });
+      { let h = 1; while (h > 0) { const l = lvlF(); if (!l) break; const edge = l === 3 ? T.fire.hours * 2 / 3 : l === 2 ? T.fire.hours / 3 : 0, dt = Math.min(h, S.fire - edge || h); S.firePts += T.fire.pts[l] * dt; S.fire -= dt; h -= dt; if (dt <= 0) break; } }
+      if (PL.sits && S.built.bench && hr < T.sleep.pairHours) people.slice(0, 2).forEach(p => { p.sat += T.sleep.pair; });
+    }
+    D.work = Object.values(D.mins).reduce((a, b) => a + b, 0);
+    const campPts = Object.keys(S.built).reduce((a, k) => a + (C.BUILDS[k].pts || 0), 0);
+    D.pts = { food: people.reduce((a, p) => a + p.fed, 0), water: people.reduce((a, p) => a + p.drank, 0), fire: S.firePts, sleep: people.reduce((a, p) => a + p.slept + p.sat, 0), camp: campPts };
+    D.total = Object.values(D.pts).reduce((a, b) => a + b, 0);
+    D.hungry = people.filter(p => stepOf(p.v) === 0).length; D.built = Object.keys(S.built).length; D.net = S.net; D.pole = !!S.pole;
+    D.effort = D.work / n;                                                    // minutes of work, a player, this game day
+    const off = D.offered.grub + D.offered.coconut + D.offered.shoalFish, got = D.found.grub + D.found.coconut + D.found.shoalFish;
+    D.scarcity = off ? got / off : 0;                                         // the share taken of the food the land and the shoals offered today
+    D.woodShare = D.offered.wood ? D.took.wood / D.offered.wood : 0;
+    days.push(D);
+  }
+  return { play: playId, name: PL.name, say: PL.say, players: n, days };
+}
+
+const N = +(arg('--players') || 6), runs = ['perfect', 'bots'].map(p => season(p, N));
+/* CHECK: the slow test season of 2026-12-09 (run_2026-12-09b), three tribes of six computer players, 26 days */
+const CHECK = (() => { try { const d = require('../stories/survivor/tests/season/run_2026-12-09b/data.json'), last = d.days[d.days.length - 1].tribes; return last.map(t => ({ name: t.name, food: t.deeds.food, pts: t.pts, shoalFish: t.shoalFish })); } catch (e) { return null; } })();
+const out = { made: new Date().toISOString().slice(0, 16).replace('T', ' '), players: N, days: DAYS, runs, check: CHECK };
+out.notes = ['Two numbers in the computer players\' way are fitted to the slow season, not taken from the game: an extra ' + LATE + ' hours before they eat, and that they cook about 4 in 10 of what they find.',
+  'Water points run about a fifth high: the real computer players drink later than this assumes.',
+  'Sleep shows 0 in both: the slow season ran them with no hours set, so they never logged off.',
+  'The simulator finds no grubs for them; the real ones do turn rocks. Coconuts stand in for those meals.'];
+const jf = arg('--json'); if (jf) require('fs').writeFileSync(jf, JSON.stringify(out));
+const pf = arg('--page'); if (pf) require('fs').writeFileSync(pf, require('fs').readFileSync(__dirname + '/survivor_sim_page.html', 'utf8').replace('/*DATA*/null', () => JSON.stringify(out)));   // the view page: one file, the numbers inside it
+const sum = (r, f) => r.days.reduce((a, d) => a + f(d), 0), last = r => r.days[r.days.length - 1];
+console.log('SURVIVE, a season in numbers: ' + N + ' players, ' + DAYS + ' game days\n');
+runs.forEach(r => { const L = last(r); console.log(r.name + '\n  ' + r.say);
+  console.log('  points: ' + Math.round(L.total) + '  (food ' + Math.round(L.pts.food) + ', fire ' + Math.round(L.pts.fire) + ', water ' + Math.round(L.pts.water) + ', sleep and sitting ' + Math.round(L.pts.sleep) + ', camp ' + L.pts.camp + ')');
+  console.log('  food found: ' + sum(r, d => d.found.grub + d.found.coconut + d.found.fish) + '  (grubs ' + sum(r, d => d.found.grub) + ', coconuts ' + sum(r, d => d.found.coconut) + ', shoal fish ' + sum(r, d => d.found.shoalFish) + ', open water fish ' + sum(r, d => d.found.openFish) + ')');
+  console.log('  effort: ' + r1(sum(r, d => d.effort) / DAYS) + ' minutes of work a player a day;  scarcity: ' + Math.round(100 * sum(r, d => d.scarcity) / DAYS) + '% of the food on offer was taken;  empty bellies at day\'s end: ' + r1(sum(r, d => d.hungry) / DAYS) + ' of ' + N);
+  console.log('  net made on day ' + ((r.days.find(d => d.netMade) || {}).day || 'never') + '; built ' + L.built + ' kinds\n'); });
+if (CHECK) { console.log('The slow test season, for comparison (three tribes of computer players):'); CHECK.forEach(t => console.log('  ' + t.name + ': food found ' + t.food + ', shoal fish ' + t.shoalFish + ', points food ' + Math.round(t.pts.food) + ', fire ' + Math.round(t.pts.fire) + ', water ' + Math.round(t.pts.water) + ', sleep ' + Math.round(t.pts.sleep) + ', camp ' + t.pts.camp)); }

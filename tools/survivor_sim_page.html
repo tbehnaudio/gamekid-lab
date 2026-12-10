@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SURVIVE: the fast simulator</title>
+<meta name="claude:search" content="The fast simulator for SURVIVE, a Survivor-style camp game. It shows one season of 26 game days for a tribe, worked out as numbers: points, food found, effort and scarcity day by day, for a perfect tribe and for the computer players, checked against a slow test season. Line charts, bars and a table.">
+<style>
+/* plan: a quiet report page. Two series colours (blue: perfect tribe, orange: computer players), aqua for the slow season. */
+:root{--bg:#f9f9f9;--card:#fff;--fg:#191919;--mut:#666;--line:#e6e6e6;--s1:#257de0;--s2:#f47230;--s3:#00b894}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0b0b;--card:#191919;--fg:#efefef;--mut:#9c9c9c;--line:#333;--s1:#338ced;--s2:#e76624;--s3:#00a888}}
+*{box-sizing:border-box}body{margin:0 auto;max-width:760px;padding:18px 14px 48px;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1{font-size:22px;margin:0 0 2px}h2{font-size:16px;margin:0 0 2px}p{margin:4px 0;color:var(--mut);font-size:14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<h1>The fast simulator</h1>
+<p id="sub"></p>
+
+<style>.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}.tile b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.tile span{font-size:13px;color:var(--mut)}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}</style>
+<div class="tiles" id="tiles"></div>
+
+<style>svg{width:100%;height:auto;display:block;touch-action:pan-y}.grid{stroke:var(--line);stroke-width:1}.ax{fill:var(--mut);font-size:10px}.lab{font-size:11px;fill:var(--fg)}.ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;margin:6px 0 2px}.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.15);display:none;white-space:nowrap}.wrap{position:relative}</style>
+<section><h2>Effort: minutes of work, a player, a game day</h2><p>Finding food, cooking, wood, water, building. Everything else is free time.</p><div class="leg" id="leg1"></div><div class="wrap" id="c1"></div></section>
+<section><h2>Scarcity: share of the food on offer that was taken</h2><p>Grubs, coconuts ready on the palms, and fish in the shoals, each day.</p><div class="leg" id="leg2"></div><div class="wrap" id="c2"></div></section>
+<section><h2>Points at the end, by where they came from</h2><div class="leg" id="leg3"></div><div class="wrap" id="c3"></div></section>
+
+<style>table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:6px;border-top:1px solid var(--line)}th{color:var(--mut);font-weight:600;border-top:0}td:first-child,th:first-child{text-align:left}ul{margin:6px 0 0 18px;padding:0;font-size:14px}li{margin:4px 0}</style>
+<section><h2>Does it match the slow test season?</h2><p>The slow season is the real game played by computer players, about two hours a run. Three tribes; lowest to highest shown.</p><table id="chk"></table><ul id="notes"></ul></section>
+<section><h2>The numbers behind the charts</h2><table id="tbl"></table></section>
+<section><h2>What it assumes</h2><ul>
+<li>Every number of the game is read from the catalogue. None is copied.</li>
+<li>How a tribe plays is an assumption, and Claude's (C): the perfect tribe is on for every hour of light, sleeps on a mat every night, shares all food, takes from the fullest plant.</li>
+<li>Walking is the straight distance. No hunting about, no menus, no mistakes. Real play is slower.</li>
+<li>Challenges, storms, the merge and people leaving are not in it yet.</li>
+</ul></section>
+
+<script>
+const DATA = /*DATA*/null;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), $ = s => document.querySelector(s), fmt = v => Math.round(v).toLocaleString('en-US');
+const R = DATA.runs, COL = ['--s1', '--s2', '--s3'], last = r => r.days[r.days.length - 1], sum = (r, f) => r.days.reduce((a, d) => a + f(d), 0);
+$('#sub').textContent = DATA.players + ' players, ' + DATA.days + ' game days, worked out in under a second. Made ' + DATA.made + ' UTC.';
+const leg = (id, names) => { $(id).innerHTML = names.map((n, i) => '<span><i class="dot" style="background:var(' + COL[i] + ')"></i>' + n + '</span>').join(''); };
+/* tiles */
+$('#tiles').innerHTML = R.map((r, i) => '<div class="tile"><span><i class="dot" style="background:var(' + COL[i] + ')"></i>' + r.name + '</span><b>' + fmt(last(r).total) + '</b><span>points. ' + (sum(r, d => d.effort) / DATA.days).toFixed(0) + ' min of work a day each, ' + fmt(sum(r, d => d.found.grub + d.found.coconut + d.found.fish)) + ' food found</span></div>').join('') +
+  (DATA.check ? '<div class="tile"><span><i class="dot" style="background:var(--s3)"></i>The slow test season</span><b>' + fmt(Math.min(...DATA.check.map(t => Object.values(t.pts).reduce((a, b) => a + b, 0)))) + ' to ' + fmt(Math.max(...DATA.check.map(t => Object.values(t.pts).reduce((a, b) => a + b, 0)))) + '</b><span>points, three tribes of computer players</span></div>' : '');
+/* a line chart: one axis, a crosshair and a tooltip */
+function lines(id, f, unit, max) {
+  const W = 340, Hh = 170, L = 30, Rr = 8, Tp = 8, Bt = 22, n = DATA.days, top = max || Math.max(1, ...R.flatMap(r => r.days.map(f))) * 1.1;
+  const X = d => L + (d - 1) / (n - 1) * (W - L - Rr), Y = v => Tp + (1 - v / top) * (Hh - Tp - Bt);
+  let s = '<svg viewBox="0 0 ' + W + ' ' + Hh + '" role="img">';
+  [0, 0.5, 1].forEach(k => { s += '<line class="grid" x1="' + L + '" x2="' + (W - Rr) + '" y1="' + Y(top * k) + '" y2="' + Y(top * k) + '"/><text class="ax" x="' + (L - 4) + '" y="' + (Y(top * k) + 3) + '" text-anchor="end">' + Math.round(top * k) + '</text>'; });
+  [1, 5, 10, 15, 20, 26].forEach(d => { s += '<text class="ax" x="' + X(d) + '" y="' + (Hh - 6) + '" text-anchor="middle">' + (d === 1 ? 'day 1' : d) + '</text>'; });
+  R.forEach((r, i) => { s += '<path class="ln" stroke="' + css(COL[i]) + '" d="' + r.days.map((d, k) => (k ? 'L' : 'M') + X(d.day).toFixed(1) + ' ' + Y(f(d)).toFixed(1)).join('') + '"/>'; });
+  s += '<line id="x' + id + '" class="grid" y1="' + Tp + '" y2="' + (Hh - Bt) + '" style="display:none;stroke:var(--mut)"/></svg><div class="tip"></div>';
+  const box = $('#' + id); box.innerHTML = s; const svg = box.querySelector('svg'), tip = box.querySelector('.tip'), xl = box.querySelector('line[id]');
+  const move = e => { const b = svg.getBoundingClientRect(), px = ((e.touches ? e.touches[0].clientX : e.clientX) - b.left) / b.width * W, d = Math.max(1, Math.min(n, Math.round((px - L) / (W - L - Rr) * (n - 1)) + 1));
+    xl.setAttribute('x1', X(d)); xl.setAttribute('x2', X(d)); xl.style.display = ''; tip.style.display = 'block';
+    tip.innerHTML = '<b>Day ' + d + '</b><br>' + R.map((r, i) => '<i class="dot" style="background:var(' + COL[i] + ')"></i>' + r.name + ': ' + f(r.days[d - 1]).toFixed(unit === '%' ? 0 : 1) + (unit === '%' ? '%' : ' ' + unit)).join('<br>');
+    const tx = X(d) / W * b.width; tip.style.left = Math.min(b.width - tip.offsetWidth - 4, Math.max(4, tx + 8)) + 'px'; tip.style.top = '4px'; };
+  svg.addEventListener('pointermove', move); svg.addEventListener('pointerdown', move); svg.addEventListener('pointerleave', () => { xl.style.display = 'none'; tip.style.display = 'none'; });
+}
+leg('#leg1', R.map(r => r.name)); lines('c1', d => d.effort, 'min');
+leg('#leg2', R.map(r => r.name)); lines('c2', d => Math.min(100, d.scarcity * 100), '%', 100);
+/* bars: points by source, one group a source */
+{ const cats = [['food', 'Food'], ['fire', 'Fire'], ['water', 'Water'], ['sleep', 'Sleep and sitting'], ['camp', 'Camp builds']];
+  const ser = R.map(r => ({ name: r.name, v: last(r).pts })); if (DATA.check) { const m = {}; cats.forEach(([k]) => { m[k] = DATA.check.reduce((a, t) => a + t.pts[k], 0) / DATA.check.length; }); ser.push({ name: 'The slow test season (average of three)', v: m }); }
+  leg('#leg3', ser.map(q => q.name));
+  const W = 340, rowH = 11, gap = 14, L = 96, top = Math.max(...ser.flatMap(q => cats.map(([k]) => q.v[k]))) * 1.12, Hh = cats.length * (ser.length * rowH + gap) + 6; let s = '<svg viewBox="0 0 ' + W + ' ' + Hh + '" role="img">';
+  cats.forEach(([k, nm], ci) => { const y0 = ci * (ser.length * rowH + gap) + 4; s += '<text class="lab" x="0" y="' + (y0 + ser.length * rowH / 2 + 3) + '">' + nm + '</text>';
+    ser.forEach((q, i) => { const w = Math.max(1, q.v[k] / top * (W - L - 40)); s += '<rect x="' + L + '" y="' + (y0 + i * rowH) + '" width="' + w.toFixed(1) + '" height="' + (rowH - 2) + '" rx="3" fill="' + css(COL[i]) + '"><title>' + q.name + ', ' + nm + ': ' + fmt(q.v[k]) + '</title></rect><text class="ax" x="' + (L + w + 4) + '" y="' + (y0 + i * rowH + 8) + '">' + fmt(q.v[k]) + '</text>'; }); });
+  $('#c3').innerHTML = s + '</svg>'; }
+/* the check */
+if (DATA.check) { const b = R.find(r => r.play === 'bots'), rng = f => { const v = DATA.check.map(f); return fmt(Math.min(...v)) + ' to ' + fmt(Math.max(...v)); }, tot = t => Object.values(t.pts).reduce((a, c) => a + c, 0);
+  const rows = [['Food found', sum(b, d => d.found.grub + d.found.coconut + d.found.fish), rng(t => t.food)], ['Fish off the shoals', sum(b, d => d.found.shoalFish), rng(t => t.shoalFish)], ['Food points', last(b).pts.food, rng(t => t.pts.food)], ['Fire points', last(b).pts.fire, rng(t => t.pts.fire)], ['Water points', last(b).pts.water, rng(t => t.pts.water)], ['All points', last(b).total, rng(tot)]];
+  $('#chk').innerHTML = '<tr><th></th><th>Simulator</th><th>Slow season</th></tr>' + rows.map(r => '<tr><td>' + r[0] + '</td><td>' + fmt(r[1]) + '</td><td>' + r[2] + '</td></tr>').join('');
+  $('#notes').innerHTML = (DATA.notes || []).map(n => '<li>' + n + '</li>').join(''); }
+$('#tbl').innerHTML = '<tr><th>Day</th>' + R.map(r => '<th>' + r.name + ': work min</th><th>taken %</th><th>points</th>').join('') + '</tr>' + R[0].days.map((d, k) => '<tr><td>' + d.day + '</td>' + R.map(r => '<td>' + r.days[k].effort.toFixed(1) + '</td><td>' + Math.round(r.days[k].scarcity * 100) + '</td><td>' + fmt(r.days[k].total) + '</td>').join('') + '</tr>').join('');
+</script></body></html>
