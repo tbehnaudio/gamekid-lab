@@ -4968,3 +4968,9 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - **Fed a coconut husk each night** (Tom asked for an island material instead of fronds; Claude: the husk, the dry fibre left when a coconut is eaten, the islands' old torch fuel). A by-product of eating, not a new thing to farm, so a hungry tribe ends up with a dark camp. Replaces Claude's earlier ideas of five burns' wear, or a frond a night.
 - **Claude's read on scores and data (C):** almost nothing to the score until night does something (a torch earns nothing by itself); a small bamboo drain (a trail of six is 6 bamboo against 20 for a platform); twine untouched; one new item to track (the husk). **To be built together with whatever makes night matter**; built before, it is cost with no payoff.
 - **Conflicts with what is built (Claude's catch):** today's trail torch costs 1 bamboo and 1 frond (`BUILDS.ttorch`), never burns out, and computer players make 2 or 3 each by their Build dial. All three change when this is built.
+
+### 2026-12-10 11:10, by voice: food at the very end of the season tightens with the head count. A LEANING ("for now"), NOT BUILT; A CONFLICT TO SETTLE
+
+- Claude: by the final days only a handful are left, so the camp's food is suddenly plentiful and hunger stops mattering just when it should be hardest; pick: the land's food follows the head count, so a final four eats like four. Tom: "It's possible that that should be the case. We can do it for now."
+- **Conflict (Claude's catch):** on 9 December the land's food per player was "sized at Begin from the tribe's size ... not shrunk when someone leaves". This leaning undoes that for the end of the season. Asked of Tom: shrink with every boot, only after the merge, or only for the last days.
+- Not built; the merge and the end of the season are built later.
