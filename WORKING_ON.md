@@ -11,3 +11,4 @@ Rules of thumb:
 - Two people in the same file is fine if you touch different parts. Say so in the Area column.
 - If you need a file someone has listed, message them first.
 - Keep your branch short-lived. Merge back within a day or two when you can.
+| Tom | tom/numbers2 | SURVIVE clean-up: stray numbers into catalog.js (catalog.js, crew.js, data.js, moves.js) |
