@@ -4634,4 +4634,5 @@ The simulator reports the day each is built whenever prices change, against this
 - Tom, asked about a baseline of 18 in three tribes: "Did you get those numbers from a research pass? Can you do a research pass on ... the seasons that are considered new era and just go with ... the most common and typical?"
 - **Looked up** (`RESEARCH_MILESTONES.md`, "The shape of a new-era season"): the typical new-era season is 18 players in three tribes of six over 26 days; all on one beach about day 12 with 13 left, 12 after that vote; a final three on day 26. Claude's earlier numbers were from memory and were right but for one thing: 13 reach the one beach, not 12.
 - **Proposed baseline for the simulator:** exactly that. Other shapes (two tribes, 24 players) run after.
+- **Confirmed** (Tom, 01:52: "Yes, that research pass suits me"). The simulator's baseline season: 18 players, three tribes of six, 26 days; all on one beach on day 12 with 13 left, 12 after that vote; a final three on day 26.
 
