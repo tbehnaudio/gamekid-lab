@@ -4677,3 +4677,14 @@ The simulator reports the day each is built whenever prices change, against this
 - **The build list shows costs in pictures** (`data.js`, `buildPick`; `story_art.js`, `costs`): a line is the thing's name, then each resource's own small picture with x and its count. Every cost looks the same. A worn pole or net reads MEND POLE, MEND NET, at half price.
 - Next, in the order logged at 01:55: cooking with water; the storm, heaps and repairs with the two-tier shelter, rain and the sleep ladder; the fish trap; the drying rack. Each goes into the simulator as numbers first.
 
+
+### 2026-12-10, BUILT: cooking with water (third piece of the "Build" order)
+
+Tom, 2026-12-09, by voice: more things cooked should need water, the pot taking two canteen loads, "a reason to go to the well with somebody"; and 2026-12-10: "Cooking with water would have to be earlier because you can have rice as early as day one."
+
+- **What is boiled needs the pot filled first.** Rice and cassava carry `boil: true` in `catalog.js`. A batch with either in it needs 2 canteens in the pot (C) (`TUNE.fire.water`, on the host's dials). Fish, grubs and eggs cook as they did.
+- **POUR WATER IN** is on the fire's list while the pot is on, your canteen is full and the pot is not: one canteen a pour, by anyone. LOOK says how much is in it.
+- START COOKING without enough says what is missing. Stopping gives the water back to the pot. Taking the pot off tips it out.
+- **This replaces** rice's one canteen a portion (2026-12-04, line "Rice needs one canteen of water in the pot"): rice now goes in dry and the water is the batch's, not the portion's. Three portions cost 2 canteens, where they cost 3.
+- The computer players do the same: pot on, pour, back to the well for the second, then cook (`crew_bots.js`).
+- The bucket (one carry fills the pot) is later. The simulator has no rice or cassava in it yet, so this piece changes none of its numbers; that is noted, not hidden.

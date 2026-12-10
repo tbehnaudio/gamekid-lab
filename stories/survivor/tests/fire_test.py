@@ -77,6 +77,10 @@ print("   people near:", ev("() => G.npcs.filter(n => n.cast && n.map === G.mapI
 r1 = choose("PUT FOOD IN", "FISH"); r2 = choose("PUT FOOD IN", "CASSAVA"); r3 = choose("PUT FOOD IN", "EGG"); f = fire()
 check("three at the fire: three things go in", [q["id"] for q in f["food"]] == ["fish", "cassava", "egg"], [r1, r2, r3, f.get("food")])
 m = menu(); check("a full pot offers no more room", "PUT FOOD IN" not in m and "START COOKING" in m, m); pg.keyboard.press("x"); pg.wait_for_timeout(400)
+r = choose("START COOKING"); check("cassava is boiled: no water in the pot, no start", fire()["batch"] is None, fire()["batch"])
+for k in range(4):
+    if ev("() => !!G.dlg || !!G.listUI"): pg.keyboard.press("x" if ev("() => !!G.listUI") else "z"); pg.wait_for_timeout(350)
+ev("() => { G.survivorCrew().things.find(q => q.id === 'f1').water = 2; }")
 r = choose("START COOKING"); bt = fire()["batch"]; check("the clock is the slowest thing: cassava, 6 minutes", round(bt["need"] / 60000) == 6, bt)
 ev("() => new BroadcastChannel('survivor-island').postMessage({ t: 'cast', list: [] })"); pg.wait_for_timeout(500)
 things("const f = c.things.find(q => q.kind === 'firepit'); const now = Date.now(); f.until = now - 60000; f.batch.last = now - 2 * 60000; f.scored = now;")     # it burned one more minute (low), then died a minute ago

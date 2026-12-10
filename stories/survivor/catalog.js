@@ -30,10 +30,10 @@
     fish: { word: 'FISH', cat: 'Food', host: 'Fish', pile: 'Fish', pileAt: 130, food: {raw: 1, cooked: 2, cook: 3}, found: true },
     grub: { word: 'GRUB', cat: 'Food', host: 'Grub', pile: 'Grubs', pileAt: 140, food: {raw: 1, cooked: 2, cook: 3}, found: true },
     snail: { word: 'SNAIL', cat: 'Food', host: 'Snail', pile: 'Snails', pileAt: 150, food: {raw: 1, cooked: 2, cook: 3} },
-    cassava: { word: 'CASSAVA', cat: 'Food', host: 'Cassava', pile: 'Cassava', pileAt: 160, food: {raw: 0, cooked: 1.5, cook: 6} },
+    cassava: { word: 'CASSAVA', cat: 'Food', host: 'Cassava', pile: 'Cassava', pileAt: 160, food: {raw: 0, cooked: 1.5, cook: 6, boil: true} },
     chicken: { word: 'CHICKEN', cat: 'Food', host: 'Chicken', pile: 'Chicken', pileAt: 170, food: {raw: 0, cooked: 3, cook: 5} },
     egg: { word: 'EGG', cat: 'Food', host: 'Egg', pile: 'Eggs', pileAt: 180, food: {raw: 1.5, cooked: 2.5, cook: 2} },
-    rice: { word: 'RICE', cat: 'Food', host: 'Rice', pile: 'Rice', pileAt: 30, food: {raw: 0, cooked: 1.5, cook: 5}, needsBox: true },
+    rice: { word: 'RICE', cat: 'Food', host: 'Rice', pile: 'Rice', pileAt: 30, food: {raw: 0, cooked: 1.5, cook: 5, boil: true}, needsBox: true },
     /* Food, ready to eat */
     coconut_o: { word: 'OPEN COCONUT', cat: 'Food, ready to eat', host: 'Open coconut', pile: 'Open coconuts', pileAt: 60 },
     fish_c: { word: 'COOKED FISH', cat: 'Food, ready to eat', host: 'Cooked fish', pile: 'Cooked fish', pileAt: 70 },
@@ -165,7 +165,7 @@
     thirst: {hours: 6, pts: [0, 0.1, 0.2, 0.3]},   // hours from full to empty; the points each level pays
     sleep:  {mat: 0.25, chair: 0.25, pair: 0.5, pairHours: 2},   // points an hour of night asleep pays, on a mat, in a chair
     /* ---- the camp */
-    fire:   {hours: 8, stick: 1, pot: 3, carry: 6, near: 3, pts: [0, 1, 2, 3], cook: [0, 1, 1.5, 2]},   // hours a full fire burns; what a stick adds; ...; the points and the cooking speed of each level (what a tree gives: RESOURCES.tree)
+    fire:   {hours: 8, stick: 1, pot: 3, carry: 6, near: 3, water: 2, pts: [0, 1, 2, 3], cook: [0, 1, 1.5, 2]},   // hours a full fire burns; what a stick adds; ...; the points and the cooking speed of each level (what a tree gives: RESOURCES.tree)
     /* ---- carrying and reaching */
     pack:   {slots: 9},   // slots in the backpack
     reach:  {place: 3, magnet: 1.5, flint: [50, 60]},   // tiles a build can be placed from you; tiles a thing flies to your hand from; a camp's flint rock lies this far from its beach
@@ -222,7 +222,7 @@
     'belly.hours': 'Hunger: hours from full to empty', 'belly.steep': 'Hunger: times faster it drains when full than when nearly empty',
     'thirst.hours': 'Thirst: hours from full to empty', 'thirst.pts': 'Thirst: points an hour, by level (empty, low, medium, high)',
     'sleep.mat': 'Sleep: points an hour asleep on a mat, at night', 'sleep.chair': 'Sleep: points an hour asleep in a chair, at night', 'sleep.pair': 'Bench: points an hour each when both seats are filled', 'sleep.pairHours': 'Bench: hours a day the two-seat rate pays',
-    'fire.hours': 'Fire: hours a full fire burns', 'fire.stick': 'Fire: hours one stick adds', 'fire.pot': 'Fire: places in the pot, at most (one a person at the fire)', 'fire.carry': 'Fire: sticks carried at once', 'fire.near': 'Fire: steps away that still count as at the fire', 'fire.pts': 'Fire: points an hour, by level (out, low, steady, roaring)', 'fire.cook': 'Fire: cooking speed, by level (out, low, steady, roaring)',
+    'fire.hours': 'Fire: hours a full fire burns', 'fire.stick': 'Fire: hours one stick adds', 'fire.pot': 'Fire: places in the pot, at most (one a person at the fire)', 'fire.carry': 'Fire: sticks carried at once', 'fire.water': 'Pot: canteens of water a batch of boiled food needs (rice, cassava)', 'fire.near': 'Fire: steps away that still count as at the fire', 'fire.pts': 'Fire: points an hour, by level (out, low, steady, roaring)', 'fire.cook': 'Fire: cooking speed, by level (out, low, steady, roaring)',
     'pack.slots': 'Backpack: slots',
     'reach.place': 'Reach: tiles from you a build can be placed', 'reach.magnet': 'Reach: tiles from which a thing flies to your hand', 'reach.flint': 'Reach: tiles from a camp\'s beach to its flint rock (least, most)',
     'shoal.stay': 'Shoals: days before they all move on, full again',
@@ -260,7 +260,7 @@
     NOT_HELD: () => having('secret'),
     HANDS_ONLY: () => having('handsOnly').sort((a, b) => THINGS[a].handsOnly - THINGS[b].handsOnly),
     OWNED: () => mapOf(having('owned'), id => THINGS[id].owned),
-    FIRE: () => { const f = TUNE.fire, w = RESOURCES.tree.gives.wood; return { hours: f.hours, stick: f.stick, pot: f.pot, carry: f.carry, perTree: w.each, regrow: w.gaps[w.gaps.length - 1] * 24, gaps: w.gaps, near: f.near, pts: f.pts, cook: f.cook }; },
+    FIRE: () => { const f = TUNE.fire, w = RESOURCES.tree.gives.wood; return { hours: f.hours, stick: f.stick, pot: f.pot, carry: f.carry, perTree: w.each, regrow: w.gaps[w.gaps.length - 1] * 24, gaps: w.gaps, near: f.near, water: f.water, pts: f.pts, cook: f.cook }; },
     KIND: () => mapOf(Object.keys(FIXTURES).filter(k => FIXTURES[k].hides), k => FIXTURES[k].hides),
     KINDS: () => Object.keys(FIXTURES).filter(k => FIXTURES[k].hides).map(k => [k, FIXTURES[k].host]),
     CAMP: () => Object.keys(FIXTURES).filter(k => FIXTURES[k].camp).map(k => [k, FIXTURES[k].host]),

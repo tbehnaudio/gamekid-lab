@@ -114,7 +114,10 @@
     const f = HOST.crew.things.find(c => c.kind === 'firepit' && c.map === 'world' && HOST.fireTribe(c) === p.tribe && nearHome(p, c) && c.until > now + BOTS.fireSpare * 60000 && !c.batch && !(c.food && c.food.length) && !botClaim['pot' + c.id]); if (!f) return null;
     const pot = f.pot ? null : toolNear(p, 'pot'); if (!f.pot && !pot) return null; const rice = riceNear(p); if (!rice) return null;
     const W = botThirst(p.cast, now), well = W.can ? null : HOST.crew.things.filter(c => c.kind === 'well' && c.map === 'world' && nearHome(p, c, BRAIN.well)).sort((a, b) => (Math.abs(a.x - p.x) + Math.abs(a.y - p.y)) - (Math.abs(b.x - p.x) + Math.abs(b.y - p.y)))[0]; if (!W.can && !well) return null;
-    return { f, pot, rice, well };
+    /* the pot wants FIRE.water canteens for rice (2026-12-10): they carry one, so a well is needed unless the pot and the canteen already hold enough */
+    const anyWell = well || HOST.crew.things.filter(c => c.kind === 'well' && c.map === 'world' && nearHome(p, c, BRAIN.well)).sort((a, b) => (Math.abs(a.x - p.x) + Math.abs(a.y - p.y)) - (Math.abs(b.x - p.x) + Math.abs(b.y - p.y)))[0] || null;
+    if ((f.water || 0) + (W.can ? 1 : 0) < HOST.TAB('FIRE').water && !anyWell) return null;
+    return { f, pot, rice, well, anyWell };
   }
   function botCook(p, plan, leave) {
     const f = plan.f, FD = HOST.TAB('FOOD').rice, SF = HOST.G.survivorFire, pk = botPack(p.cast), job = { kind: 'cook', claim: 'pot' + f.id, limit: BOTS.cookMins * 3600 };
@@ -127,9 +130,11 @@
       if (((HOST.SEA.dialsOf(p.cast) || {}).tribe || 0) < 2) return botHome(p);
       delete botClaim[job.claim]; const more = cookPlan(p, Date.now()); if (!more) { botClaim[job.claim] = p.who; return botHome(p); }
       p.job = null; botCook(p, more, true); if (!p.job) { p.job = job; botHome(p); } };
-    const atFire = () => { const t = Date.now(), W = botThirst(p.cast, t); if (!HOST.crew.things.includes(f) || !(f.until > t) || f.batch || (f.food && f.food.length) || !(pk.rice > 0) || !W.can) return botHome(p); if (SF) SF.settle(f, t);
+    const atFire = () => { const t = Date.now(), W = botThirst(p.cast, t); if (!HOST.crew.things.includes(f) || !(f.until > t) || f.batch || (f.food && f.food.length) || !(pk.rice > 0)) return botHome(p); if (SF) SF.settle(f, t);
       if (!f.pot) { if (!(pk.pot > 0)) return botHome(p); pk.pot = 0; p.tools = {}; f.pot = { loose: true }; }   // THE POT GOES ON THE FIRE AND STAYS THERE: that is its place
-      pk.rice--; W.can = 0; f.food = [{ id: 'rice', by: p.who }]; f.batch = { need: FD.cook * 60000, done: 0, last: t }; HOST.quiet();
+      const NEED = HOST.TAB('FIRE').water; if ((f.water || 0) < NEED && W.can) { W.can = 0; f.water = (f.water || 0) + 1; HOST.quiet(); }   // they pour their canteen in
+      if ((f.water || 0) < NEED) { const w = plan.anyWell; if (!w) return botHome(p); return botLeg(p, job, [w.x, w.y], 'go', BOTS.work / 2, () => { botThirst(p.cast, Date.now()).can = 1; HOST.quiet(); toFire(); }); }   // not enough yet: to the well and back with another
+      pk.rice--; f.water -= NEED; f.food = [{ id: 'rice', by: p.who }]; f.batch = { need: FD.cook * 60000, done: 0, last: t, wet: true }; HOST.quiet();
       job.stage = 'work'; job.until = HOST.tick + Math.max(60, Math.ceil((SF ? SF.left(f, t) : FD.cook * 60000) / 1000 * 60) + 30); job.at = eat; };
     const toFire = () => botLeg(p, job, [f.x, f.y], 'carry', BOTS.work / 2, atFire);
     const toPot = () => plan.pot ? botLeg(p, job, [plan.pot.x, plan.pot.y], 'go', BOTS.work / 2, () => { if (!plan.pot.take()) return botHome(p); pk.pot = 1; p.tools = { pot: 1 }; HOST.quiet(); toFire(); }) : toFire();

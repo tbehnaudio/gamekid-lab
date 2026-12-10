@@ -78,6 +78,7 @@ window.SURVIVOR_G_FIRE = function (HOST) {
     else if (pot && cooking) opts.push('STOP COOKING');
     else if (pot) {
       if (raw.length && c.food.length < FIRE.pot) opts.push('PUT FOOD IN');
+      if (f.canteen_f > 0 && (c.water || 0) < FIRE.water) opts.push('POUR WATER IN');
       if (c.food.length) opts.push('START COOKING', 'EMPTY THE POT'); else opts.push('TAKE THE POT');
     }
     else if (HOST.hasTool('pot')) opts.push('PUT THE POT ON');
@@ -85,7 +86,7 @@ window.SURVIVOR_G_FIRE = function (HOST) {
     const i = await G.ask(opts, { ui: 'journal', rows: Math.min(opts.length, 6) }), pickd = i < 0 ? 'BACK' : opts[i];
     if (pickd === 'LOOK') {
       await say(lit ? LVL_WORD[lvlAt(c, now)] + ' ' + burnWord(c, now) : c.wood > 0 ? 'A cold fire pit. Sticks in it: ' + c.wood + '. It needs lighting.' : 'A cold fire pit. It needs firewood.');
-      if (pot && !c.food.length) await say('The pot is on it, empty.');
+      if (pot && !c.food.length) await say((c.water || 0) > 0 ? 'The pot is on it. Water in it: ' + c.water + ' of ' + FIRE.water + '.' : 'The pot is on it, empty.');
       if (pot && c.food.length) await G.panel('IN THE POT', c.food.map(q => HOST.WORD[q.id]).join('\n') + '\n\n' + (cooked ? 'DONE. TAKE IT OUT.' : !cooking ? 'NOT STARTED YET.' : lit ? 'COOKING. ABOUT ' + mins(batchLeft(c, now)) + ' MIN.' : 'WAITING. THE FIRE IS OUT.'));
       return;
     }
@@ -116,22 +117,32 @@ window.SURVIVOR_G_FIRE = function (HOST) {
     }
     if (pickd === 'TAKE THE POT') {
       if (!HOST.gain('pot')) return done();                             // no free square, no free hand: nothing happens
-      c.pot = null; G.audio.sfx('select'); G.toast('YOU TAKE THE POT'); return done();
+      c.pot = null; c.water = 0; G.audio.sfx('select'); G.toast('YOU TAKE THE POT'); return done();   // (any water in it is tipped out)
     }
     if (pickd === 'PUT FOOD IN') {
       if (c.food.length >= places) return say(here === 1 ? 'Alone at the fire, the pot takes one thing at a time. With more of you here it takes more.' : 'The pot takes one thing for each of you at the fire. It is full for now.');
       const j = await G.ask(raw.map(id => HOST.WORD[id] + ' X' + f[id]), { ui: 'journal', rows: Math.min(raw.length, 6) }); if (j < 0) return;
       const id = raw[j];
-      if (id === 'rice') { if (!(f.canteen_f > 0)) return say('Rice needs a canteen of water in the pot. Yours is empty.'); f.canteen_f--; f.canteen = (f.canteen || 0) + 1; }   // one canteen of water a portion (Tom, 2026-12-04)
       f[id]--; c.food.push({ id, by: HOST.meName() });
       G.audio.sfx('move'); G.toast(HOST.WORD[id] + ' IN THE POT'); return done();
     }
+    /* COOKING THAT NEEDS WATER (Tom, 2026-12-09: "What if more things is cooking required water and the pot required two canteen loads of
+       water ... a reason to go to the well with somebody"; built 2026-12-10). What is boiled (rice, cassava: catalog.js, food.boil) needs the
+       pot filled first: FIRE.water canteens a batch, poured in one at a time by anyone. Fish and grubs cook as they did. It replaces
+       rice's one canteen a portion. */
+    if (pickd === 'POUR WATER IN') {
+      f.canteen_f--; f.canteen = (f.canteen || 0) + 1; c.water = (c.water || 0) + 1;
+      G.audio.sfx('move'); G.toast('WATER IN THE POT: ' + c.water + ' OF ' + FIRE.water); return done();
+    }
     if (pickd === 'START COOKING') {
       if (!lit) return say('Light the fire first. Nothing cooks on a cold fire.');
+      const wet = c.food.some(q => HOST.FOOD[q.id].boil);
+      if (wet && (c.water || 0) < FIRE.water) return say('That needs water in the pot: ' + FIRE.water + ' canteens. It has ' + (c.water || 0) + '.');
+      if (wet) c.water -= FIRE.water;
       const need = Math.max.apply(null, c.food.map(q => HOST.FOOD[q.id].cook)) * 60000;      // one clock, set by the slowest thing in the pot
-      c.batch = { need, done: 0, last: now }; G.audio.sfx('select'); G.toast('COOKING. ABOUT ' + mins(batchLeft(c, now)) + ' MIN'); return done();
+      c.batch = { need, done: 0, last: now, wet }; G.audio.sfx('select'); G.toast('COOKING. ABOUT ' + mins(batchLeft(c, now)) + ' MIN'); return done();
     }
-    if (pickd === 'STOP COOKING') { c.batch = null; G.audio.sfx('move'); G.toast('POT OFF THE FLAME'); await say('The clock starts over. Put more in if you like, then start it again.'); return done(); }
+    if (pickd === 'STOP COOKING') { if (c.batch && c.batch.wet) c.water = (c.water || 0) + FIRE.water; c.batch = null; G.audio.sfx('move'); G.toast('POT OFF THE FLAME'); await say('The clock starts over. Put more in if you like, then start it again.'); return done(); }
     if (pickd === 'EMPTY THE POT') {
       if (f.packAt) return say('Your backpack is not with you. It stays in the pot.');
       let n = 0; while (c.food.length && HOST.gain(c.food[0].id)) { c.food.shift(); n++; } if (!n) return done();   // what does not fit stays in the pot

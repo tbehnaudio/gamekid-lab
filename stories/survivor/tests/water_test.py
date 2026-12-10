@@ -48,7 +48,7 @@ check("an hour on: still high, 0.3 earned", ago(1) == [3, 0.3], ago(1))
 check("three hours on: medium, 0.6 + 0.2 = 0.8", ago(3) == [2, 0.8], ago(3))
 check("five hours on: low, 0.6 + 0.4 + 0.1 = 1.1", ago(5) == [1, 1.1], ago(5))
 check("six hours on: empty, 1.2 in all, and it stops there", ago(6) == [0, 1.2] and ago(30) == [0, 1.2], [ago(6), ago(30)])
-# rice needs a canteen of water in the pot
+# what is boiled (rice, cassava) needs the pot filled first: 2 canteens a batch (2026-12-10)
 things("c.things = [{ id: 'f1', map: 'world', x: spot[0], y: spot[1] - 1, kind: 'firepit', holds: null, need: 3, found: null, wood: 4, until: Date.now() + 3 * 3600000, pot: { loose: true }, food: [] }];")
 ev("() => { const f = G.S.flags; f.rice = 2; f.canteen = 1; f.canteen_f = 0; G.player.dir = 'up'; }"); pg.wait_for_timeout(300)
 def pick(label):
@@ -57,10 +57,24 @@ def pick(label):
     if idx is None: return False
     for k in range(idx): pg.keyboard.press("ArrowDown"); pg.wait_for_timeout(130)
     pg.keyboard.press("z"); pg.wait_for_timeout(700); return True
-pg.keyboard.press("z"); pg.wait_for_timeout(700); a = pick("PUT FOOD IN"); b = pick("RICE"); pg.wait_for_timeout(300)
-check("rice with an empty canteen does not go in the pot", a and b and F("rice") == 2 and ev("() => !!G.dlg"), [a, b, F("rice")]); close()
-ev("() => { const f = G.S.flags; f.canteen = 0; f.canteen_f = 1; }"); pg.keyboard.press("z"); pg.wait_for_timeout(700); pick("PUT FOOD IN"); pick("RICE"); pg.wait_for_timeout(300)
-check("with a full canteen it goes in, and the water is used", F("rice") == 1 and F("canteen_f") == 0 and F("canteen") == 1, [F("rice"), F("canteen_f"), F("canteen")]); close()
+pot = lambda: ev("() => { const c = G.survivorCrew().things.find(q => q.id === 'f1'); return { water: c.water || 0, food: (c.food || []).length, batch: !!c.batch }; }")
+pg.keyboard.press("z"); pg.wait_for_timeout(700); a = pick("PUT FOOD IN"); b = pick("RICE"); pg.wait_for_timeout(300); close()
+check("rice goes in the pot dry: the water is the pot's, not a portion's", a and b and F("rice") == 1 and pot()["food"] == 1, [a, b, F("rice"), pot()])
+pg.keyboard.press("z"); pg.wait_for_timeout(700); s0 = pick("START COOKING"); pg.wait_for_timeout(300)
+check("it will not start without water: the pot wants 2 canteens", s0 and not pot()["batch"] and ev("() => !!G.dlg"), pot()); close()
+pg.keyboard.press("z"); pg.wait_for_timeout(700); it = ev("() => G.listUI ? G.listUI.items.map(String) : []"); close()
+check("with an empty canteen there is nothing to pour", not any(t.startswith("POUR WATER IN") for t in it), it)
+for k in (1, 2):
+    ev("() => { const f = G.S.flags; f.canteen = 0; f.canteen_f = 1; }"); pg.keyboard.press("z"); pg.wait_for_timeout(700); pick("POUR WATER IN"); pg.wait_for_timeout(300); close()
+    check("a full canteen pours in: %d of 2, and the canteen is empty" % k, pot()["water"] == k and F("canteen_f") == 0 and F("canteen") == 1, [pot(), F("canteen_f")])
+ev("() => { const f = G.S.flags; f.canteen = 0; f.canteen_f = 1; }"); pg.keyboard.press("z"); pg.wait_for_timeout(700); it = ev("() => G.listUI ? G.listUI.items.map(String) : []"); close()
+check("a full pot takes no more water", not any(t.startswith("POUR WATER IN") for t in it), it)
+pg.keyboard.press("z"); pg.wait_for_timeout(700); pick("START COOKING"); pg.wait_for_timeout(400); close()
+check("now it cooks, and the water is used", pot()["batch"] and pot()["water"] == 0, pot())
+pg.keyboard.press("z"); pg.wait_for_timeout(700); pick("STOP COOKING"); pg.wait_for_timeout(400); close(); close()
+check("stopped, the water is still in the pot", not pot()["batch"] and pot()["water"] == 2, pot())
+ev("() => { const c = G.survivorCrew().things.find(q => q.id === 'f1'); c.food = [{ id: 'fish', by: 'YOU' }]; c.water = 0; }"); pg.keyboard.press("z"); pg.wait_for_timeout(700); pick("START COOKING"); pg.wait_for_timeout(400); close()
+check("a fish cooks with no water, as before", pot()["batch"], pot())
 check("no page errors (player)", not errs, errs)
 L.close() if hasattr(L, 'close') else None
 # ---------- the host ----------
