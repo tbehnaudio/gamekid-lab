@@ -18,8 +18,8 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 <div id="pick" style="display:flex;gap:8px;margin:10px 0"><button data-k="perfect">All grinders</button><button data-k="mixed">Mixed tribe</button></div>
 <style>#pick button{font:inherit;font-size:14px;padding:6px 12px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--fg)}#pick button.on{background:var(--fg);color:var(--card)}</style>
 <section><h2>How much of the land is used</h2><p>Each material: what the tribe took, out of what the camp's ground can give in a season if picked the moment it grows back.</p><div class="meters" id="meters"></div></section>
-<section><h2>Faucets and sinks: building materials</h2><p>Left: what the land gives in a season. Right: where it went. Band width is pieces. Grey is left on the land.</p><div class="leg" id="legs"></div><div id="sankey"></div></section>
-<section><h2>Faucets and sinks: food</h2><p>Left: where food comes from. Middle: what it is. Right: whose belly it goes into. Band width is pieces of food in a season. Grey: never eaten.</p><div id="foodflow"></div></section>
+<section><h2>Faucets and sinks: building materials</h2><p>Left: what the land gives in a season. Right: where it went. Band width is pieces. Grey is left on the land.</p><div class="leg" id="legs"></div><div id="sankey"></div><p style="margin-top:12px">Firewood, on its own scale (a stick a piece):</p><div id="woodflow"></div></section>
+<section><h2>Faucets and sinks: food</h2><p>Left: where food comes from. Middle: the food. Right: whose belly it goes into. Band width is pieces of food in a season. Grey: never eaten.</p><div id="foodflow"></div></section>
 <section><h2>Food: found against what was there</h2><div id="food"></div></section>
 <section><h2>The build ladder</h2><p>Each thing in the column of the game day it is first paid for (mean of ten seasons). Dashed: goes up on top of another. Below the line: upkeep.</p><div style="overflow-x:auto"><div class="cols" id="tree"></div></div></section>
 <section><h2>Value ladder</h2><p>Every build and craft: its price, what that costs in pieces, the camp points it is worth, and the day the tribe first pays for it.</p><table id="ladder"></table></section>
@@ -39,6 +39,8 @@ function matFlow() { const M = MAT.filter(([k]) => k !== 'wood'), sinks = Object
   sinks.sort((a, b) => (a.startsWith('mend') - b.startsWith('mend')) || ((DATA.buildDays[a] || {}).day || 99) - ((DATA.buildDays[b] || {}).day || 99));
   const links = []; M.forEach(([k, n, c]) => { sinks.forEach(w => { const v = DATA.spent[w][k] || 0; if (v > 0) links.push({ s: k, t: w, v, c: css(c) }); }); const rest = DATA.supply[k].n - used(k); if (rest > 0.5) links.push({ s: k, t: 'left', v: rest, c: gray }); });
   flow($('#sankey'), [M.map(([k, n, c]) => ({ id: k, name: n, c: css(c) })), sinks.map(w => ({ id: w, name: NAME(w) })).concat([{ id: 'left', name: 'Left', c: gray }])], links, 520);
+  /* firewood: its own small chart, into the fire (Tom, 2026-12-10: "You don't even have firewood listed here"); in the one above it would dwarf the rest */
+  flow($('#woodflow'), [[{ id: 'wood', name: 'Firewood', c: css('--s6') }], [{ id: 'fire', name: 'The fire' }, { id: 'left', name: 'Left', c: gray }]], [{ s: 'wood', t: 'fire', v: DATA.found.wood, c: css('--s6') }, { s: 'wood', t: 'left', v: Math.max(0, DATA.supply.wood.n - DATA.found.wood), c: gray }], 110);
   $('#legs').innerHTML = M.map(([k, n, c]) => '<span><i class="dot" style="background:var(' + c + ')"></i>' + n + '</span>').join('') + '<span><i class="dot" style="background:var(--gray)"></i>Left on the land</span>'; }
 /* a layered faucets-and-sinks chart: nodes in columns, bands between them */
 function flow(el, cols, links, H0) { links = links.filter(l => l.v > 0.5); const W = 400, colX = cols.length === 3 ? [96, 196, 292] : [86, 256], gap = 5, nodes = {};
@@ -60,9 +62,11 @@ matFlow();
   const ate = f => ab.reduce((a, q) => a + q[f], 0), got = { coconut: F.coconut, grub: F.grub, fish: fishFound };
   const L = [['palm', 'Palms'], ['rock', 'Live rocks'], ['shoal', 'Shoals'], ['open', 'Open water'], ['trap', 'Traps']].map(([id, name]) => ({ id, name, c: css('--fg') }));
   const M = [['coconut', 'Coconuts'], ['grub', 'Grubs'], ['fish', 'Fish']].map(([id, name]) => ({ id, name, c: FC[id] }));
-  const Rr = groups.map(([id, name]) => ({ id, name })).concat([{ id: 'left', name: 'Never eaten', c: gray }]);
-  const links = [{ s: 'palm', t: 'coconut', v: F.coconut, c: FC.coconut }, { s: 'rock', t: 'grub', v: F.grub, c: FC.grub }, { s: 'shoal', t: 'fish', v: F.shoalFish, c: FC.fish }, { s: 'open', t: 'fish', v: F.openFish, c: FC.fish }, { s: 'trap', t: 'fish', v: F.trapFish, c: FC.fish }];
-  const leftPalm = Math.max(0, DATA.supply.coconut.n - F.coconut); if (leftPalm > 0.5) links.push({ s: 'palm', t: 'left', v: leftPalm, c: gray });
+  /* (Tom, 2026-12-10, 16:42: "palms aren't eaten, they produce coconuts. Coconuts are eaten": every coconut the palms give goes through Coconuts;
+     those never picked end on the right as left on the palms, apart from food picked and never eaten) */
+  const Rr = groups.map(([id, name]) => ({ id, name })).concat([{ id: 'tree', name: 'On the palms', c: gray }, { id: 'left', name: 'Not eaten', c: gray }]);
+  const links = [{ s: 'palm', t: 'coconut', v: DATA.supply.coconut.n, c: FC.coconut }, { s: 'rock', t: 'grub', v: F.grub, c: FC.grub }, { s: 'shoal', t: 'fish', v: F.shoalFish, c: FC.fish }, { s: 'open', t: 'fish', v: F.openFish, c: FC.fish }, { s: 'trap', t: 'fish', v: F.trapFish, c: FC.fish }];
+  const onTree = Math.max(0, DATA.supply.coconut.n - F.coconut); if (onTree > 0.5) links.push({ s: 'coconut', t: 'tree', v: onTree, c: gray });
   M.forEach(m => { groups.forEach(([g], gi) => { const v = ateOf(gi, m.id); if (v > 0.5) links.push({ s: m.id, t: g, v, c: FC[m.id] }); }); const rest = got[m.id] - ate(m.id); if (rest > 0.5) links.push({ s: m.id, t: 'left', v: rest, c: gray }); });
   const used = new Set(links.filter(l => l.v > 0.5).flatMap(l => [l.s, l.t]));
   flow($('#foodflow'), [L.filter(n => used.has(n.id)), M.filter(n => used.has(n.id)), Rr.filter(n => used.has(n.id))], links, 460); }
