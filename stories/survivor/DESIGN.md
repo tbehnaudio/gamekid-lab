@@ -4733,3 +4733,8 @@ Tom: "let's start with the two-tier system"; the platform "made of bamboo and fr
   - a middle vine, roof 28, net 28: roof day 3, 6, 6; net day 13, 16, 18.
   - a net under 30 with any vine: bought with the twine a camp starts with, in the first days. Too early.
 - **Claude's reading:** the roof's day and the net's day pull against each other through the one vine. The fish trap will want twine too. So the numbers stay as built until the trap is in, then roof, net and trap are tuned together, meeting in the middle as Tom says.
+
+### 2026-12-10 05:52, by voice: the target days are not final. A NOTE
+
+- Tom: "these target days, by the way, are still subject to change. So the fact that you're able to kind of find these tunings to understand where things land where, I think is good just to keep track of because I need to discuss with the host what his ideal pacing is for the game because I'm going off right now my best information."
+- **So:** the aims (platform day 1 to 2, roof day 6 to 8, net day 10 to 12, and the rest) are Tom's best guess, to be settled with the host. Claude keeps a record of which numbers land which days (the simulator's trials, on its view page and in this log), so that when the pacing is set the numbers can be picked from it. No number is tuned hard to a target until then.
