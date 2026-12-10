@@ -4365,3 +4365,11 @@ Tom was shown what the fast simulator found: a perfect tribe with a net takes ab
 - Not built: the computer players still net only on a shoal.
 - **The simulator, run again (perfect tribe):** fish off the shoals fell from 912 to 234 over the season. But the tribe is fed just the same: 702 fish from open water, for about 10 minutes of work a player a day. **Why:** the wait for a bite runs while the player is away (the pole and the spear have always worked so), so open water costs a perfect player almost no time. If the wait only ran while he stood there, the same tribe would work about 50 minutes a player a day (30 to 110). For Tom to decide.
 
+### 2026-12-09, 23:11 to 23:15, by voice: the wait at the water, tribe sizes, and what the simulator is for. DECISIONS AND IDEAS, NOT BUILT
+
+- **The wait for a bite counts only while you stand at the water.** Tom: "Yeah, let's do that then. I think that it was not a final decision to have the timer run independently. That was just the idea." This replaces the pole's and the spear's clock that runs while the player is away. (Asked because the simulator showed a perfect tribe fed from open water for ten minutes of work a day.)
+- **The perfect tribe is worked out at several sizes: six, eight and twelve.** Tom: "Yeah, let's do the multiple." "Six, eight, and twelve is a good."
+- **Shoals back after two days: start there.** Tom: "Yeah, start at two days. But also we could consider having only two shoals instead." Two shoals: an idea to try in the simulator, not decided.
+- **What the simulator is for.** Tom: "It sounds like you could do lots of combinations. That's sort of what I want this testing to be. Is for lots of different tuning and maybe even experimenting. And you could find a really good tuning." So: it tries many settings of the dials and reports the good ones; Claude proposes, Tom reacts.
+- **A way of thinking, not a rule.** Tom, on sorting activities by the kinds of player (casual, involved, grinder): "almost in a way mentally categorizing these activities as part of that hierarchy." Then: "This is only a mental thought of how to categorize it. I just don't think that it needs to be blanket applied here." Not to be applied across the board.
+
