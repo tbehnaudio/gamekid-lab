@@ -5120,3 +5120,11 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
   - Result: the grades do not move (100 / 86 / 76; food 100 / 87 / 82); empty bellies a little down (mixed 24% / 21% to 23% / 19%), work a little down (59 to 56 minutes a player a day).
   - **What it shows:** a faster pole is a comfort for everyone, not a step-maker. The steps come from hours present and being there at meal times, not from how fast a fish bites. Levers that would move the steps: doer points, and how much the shared fire and camp weigh. Both are close to aim already.
 - The "points at the end, by where they came from" chart (perfect tribe vs computer players vs the slow season) is off the simulator page (Tom: "that data is not helping me with anything").
+
+### 2026-12-10 14:35, typed: "Build". THE CATCH-UP BUILD; THE SIMULATOR WINDOW ENDS
+- Claude's list (14:34): finish the build-day check, look at empty bellies, end the window with one catch-up build and a full test run, then a real test season.
+- **Build days (perfect tribe, two-hour grinder, ten seasons):** roof day 5 (7 at 12 players); net day 13 / 17 / 19 at 6 / 8 / 12 players.
+- **The trap, aimed at the merge:** in the simulator a perfect tribe now builds its trap right after the net, before more poles (C: the passive fish first). At 8 twine (unchanged) it lands on day 15 for 6 players, 19 for 8; 12 never. Cheaper twine did not move it: the order did. So the price stays.
+- **Into the game (catalog.js):** open water 2 (was 3); the made pole 220 to 660 seconds (was 240 to 720). The simulator's WINDOW is empty again.
+- **Flag (Claude):** a tribe of 12 (Prime time's two tribes of twelve) is hungry under the two-hour grinder: about 5 of 12 empty bellies a day, and no trap all season. Logged 2026-12-10: "fine for people in a bigger tribe to be a little hungrier"; this is more than a little. Left as it is; to look at with the host's format in hand.
+- Empty bellies in a mixed tribe stay about 1 in 5 (core and casual away at meal times). Left as it is; a slower belly drain is the gentle fix if play shows it harsh.

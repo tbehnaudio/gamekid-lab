@@ -12,9 +12,7 @@
 const C = require('../stories/survivor/catalog.js'), R = C.RESOURCES, T = C.TUNE, B = C.BOTS.body, BR = C.BOTS.brain, FOOD = C.VIEWS.FOOD();
 /* THE SIMULATOR-ONLY WINDOW (Tom, 2026-12-10): changes tried here first, not yet in the game. Each is laid over the catalogue's numbers for
    every run; the catch-up build at the end of the window puts them into catalog.js. (C) unless Tom has said otherwise. */
-const WINDOW = {
-  'shoal.open': 2,   // open-water bites half as long again as quick (was 3): a two-hour grinder's tribe stays fed (2026-12-10, 14:20, C)
-  'pole.wait': [220, 660],   // the made pole a touch quicker (was 240 to 720 seconds): Tom, 14:32, "a very gentle nudge" (C)
+const WINDOW = {   // (2026-12-10 14:35, the catch-up build: open water 2 and the pole 220 to 660 are now in catalog.js; empty)
 };
 Object.entries(WINDOW).forEach(([k, v]) => { const [g, d] = k.split('.'); T[g][d] = v; });
 const BUDGET0 = 7200;   // a hardcore player's camp work a game day, in seconds (Tom, 14:18: "a grinder is a 2 hour a day person")
@@ -176,10 +174,10 @@ function season(playId, n) {
           if (PL.builds && S.built.platform && need(roofNeeds)) { pay(roofNeeds); delete S.built.platform; S.built.shelter = 1; if (S.roofFix) S.roofFix = false; else D.roofMade = true; } }
         ['chair', 'bench'].forEach(k => { if (!S.heap[k] || S.built.platform) return; const fix = Object.fromEntries(Object.entries(C.BUILDS[k].needs).map(([a, v]) => [a, Math.ceil(v * T.storm.repair) * S.heap[k]])); if (need(fix)) { pay(fix); S.built[k] = S.heap[k]; delete S.heap[k]; } });   // (the roof first, then the seats)
         if (!S.net && PL.net && S.pole && need(C.CRAFTS.net.needs)) { pay(C.CRAFTS.net.needs); S.net = true; D.netMade = true; }
-        while (S.net && S.pole < Math.min(PL.poles, people.length) && need(C.CRAFTS.pole.needs)) { pay(C.CRAFTS.pole.needs); S.pole++; }
-        /* THE FISH TRAP: once there is a net (a perfect tribe would not pick it before the pole and the net), up to TRAPS; a worn one mended for half */
+        /* THE FISH TRAP: once there is a net, before more poles (2026-12-10: the trap aimed at about the merge; a perfect tribe takes the passive fish first, C), up to TRAPS; a worn one mended for half */
         S.traps.forEach(q => { if (q.worn && need(half(C.BUILDS.trap.needs, T.trap.mend))) { pay(half(C.BUILDS.trap.needs, T.trap.mend)); q.worn = false; q.wear = 0; q.age = 0; } });
         while (PL.builds && S.net && S.traps.length < TRAPS && need(C.BUILDS.trap.needs)) { pay(C.BUILDS.trap.needs); S.traps.push({ age: 0, wear: 0, worn: false }); if (!S.trapDay) { S.trapDay = d; D.trapMade = true; } }
+        while (S.net && S.pole < Math.min(PL.poles, people.length) && need(C.CRAFTS.pole.needs)) { pay(C.CRAFTS.pole.needs); S.pole++; }
         if (PL.builds && !S.built.platform) for (const k of want) {   // (while the roof is going up, what they carry is kept for it: the furniture waits)
           if (S.built[k] || S.heap[k] || k === 'pit') continue; if (k === 'bench' && playId === 'bots') continue;   // the computer players cannot build the bench yet
           const times = k === 'chair' && PL.sits ? people.length : 1; if (!need(Object.fromEntries(Object.entries(C.BUILDS[k].needs).map(([a, v]) => [a, v * times])))) break;
