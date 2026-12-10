@@ -4410,4 +4410,5 @@ Tom asked for Claude's open questions one at a time ("Next question"). Numbers a
 
 **The weather (same call)**
 - **The host is in full control of the weather, rain included.** Tom: "Yeah, the host should be in full control of the weather, including the rain." A storm is the host's to fire; rain does not fall at a rate of its own. (Claude had suggested steady rain by itself; Tom chose the host for both.)
+- **Weather in the simulator: try many seasons, not a couple.** Tom, 23:49: "maybe you can be part of your tuning and your simulations running different games with multiple storms and at different timings and what happens if a season is like rainy or not rainy ... you don't have to just do it a couple times, you can kind of experiment." So the simulator takes a weather plan (how many storms, on which days; how many rainy days) and runs many of them: dry seasons, wet ones, an early storm, a late one, several. In the game the host still decides the weather; the simulator only asks what each choice would do.
 
