@@ -5067,3 +5067,12 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - A project is a marked-out site, a heap after Break, or a roof going up on a platform. They bring what it lacks first, of bamboo, twine and fronds: bamboo from the stands; twine and fronds with the tribe's machete, walked straight back; one armful (BRAIN.haul) a trip.
 - As in the game: the platform is laid three wide; the roof goes up on a platform; the trap is marked out in the shallows close to shore; the bench takes no more than half of each from one player; a finished trap starts its clock, a finished roof starts with no wear.
 - Test: `tests/bot_build_test.py`. Full set: 128 of 128 pass.
+
+### 2026-12-10, SIMULATOR WINDOW, first results: ten seasons, sloppier play, the merge
+- **Ten seasons averaged:** each with its own rain (a tenth of the hours wet, C) and its own turn of who is on which hours.
+- **Core plays at 90%, casual at 75%** of hardcore's pace (Tom's placeholders): an hour of theirs does that much work, and doer points go by the work done.
+- **The grades land on the aim:** 100 / 85-87 / 74-77 (aim 100 / 85 / 75), with doer points as they are (three times the first setting). Nothing to tune there for now.
+- **The merge (C shape):** three tribes of six; this tribe loses one on days 3 and 9; on day 13 the four left are joined by eight (bringing two poles); then one leaves on days 14, 15, 17, 18, 20, 21, 23, 24, 25.
+  - It barely squeezes: a perfect tribe is short one day (day 14, 45% empty), then full again; the mixed tribe stays at about 20% empty bellies all season, merge or not. With two boots before it, the camp (sized for six) has food stored up by day 13, and the boots after it come fast.
+  - Net, roof, trap (perfect / mixed): days 13, 5, 23 / 11, 5, 19.
+- To decide with Tom: whether the merge should squeeze harder (and how: the merge camp's food, or the fish), and whether the boot schedule above is the shape to tune to.
