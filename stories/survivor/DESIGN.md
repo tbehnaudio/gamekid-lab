@@ -4722,3 +4722,14 @@ Tom: "let's start with the two-tier system"; the platform "made of bamboo and fr
 - Asked which stands, "rain or shine" (3 December) or rain stopping rest (10 December), Tom: "Yes, a chair in the rain should stop paying. It's the cleaner option."
 - **So rain stops all rest that has no roof over it:** a mat on the ground, a mat on the platform, a chair, a bench (the pair's extra too). Only the dry hours count. **This replaces "a chair equals a bare mat, rain or shine" of 3 December.**
 - Built in `crew_score.js` (sleepTick); `tests/rain_test.py` checks it.
+
+### 2026-12-10 05:51, by voice: twine stays plentiful; tunings can meet in the middle. A DECISION (the principle); the numbers not changed yet
+
+- Asked whether to keep the faster vine or go back, Tom: "I think it's probably good to keep the twine more plentiful and ... it doesn't have to be one or the other, right? ... We can make the cost a little less and make the twine a little more. Like you can kind of meet in the middle on these tunings."
+- **The principle, for all tuning:** not one dial pushed all the way. A bit of each: supply a little up, prices a little down, until the days land.
+- **Tried in the simulator at once (C)**, the perfect tribe at 6, 8 and 12 players:
+  - today (vine back in 2 days and 1; roof 30 twine, net 30): roof day 5; net day 11, 13, 15.
+  - a middle vine (2.5 days and 1.25), roof 30, net 30: roof day 6, 6, 8, on the aim; net day 16, 18, 23, late.
+  - a middle vine, roof 28, net 28: roof day 3, 6, 6; net day 13, 16, 18.
+  - a net under 30 with any vine: bought with the twine a camp starts with, in the first days. Too early.
+- **Claude's reading:** the roof's day and the net's day pull against each other through the one vine. The fish trap will want twine too. So the numbers stay as built until the trap is in, then roof, net and trap are tuned together, meeting in the middle as Tom says.
