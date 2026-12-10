@@ -4827,3 +4827,15 @@ Tom: "the storm takes the roof and leaves the platform"; "start with half price 
   4. gone, a heap: half its price to put back (as after Break).
 - (C, to start) The wear is a number from full to nothing, cut in thirds for the three looks; what the roof pays slides down with it; a few fronds put it back up while it stands. At nothing, it falls. Stand-in pictures first (game before pictures).
 - Also on this call, checked with Tom: the roof differs from the fishing gear (gear works until worn out; the roof pays less as it wears), and that is fine because they do different jobs. What players learn is the same everywhere: worn out costs half to put right.
+
+### 2026-12-10 06:58 to 07:03, by voice: what the roof costs to keep and pays as it wears. DECISIONS, NOT BUILT
+
+- **Keeping it up costs fronds only; letting it fall costs half price.** Tom floated a fallen roof needing only fronds back ("Maybe the twine isn't something that you need to re-add"), then settled it himself: "if you stay on top of your roof, then all you need to do is just nurse it with new fronds now and then. But if you let it break totally, then you have to also reinvest a bit of twine for half price." Asked if the fronds-only rebuild drops out: "Yeah, that's right." **So the heap from neglect is half price, twine included, the same as after Break.**
+- **The roof's pay, an hour of night, by its look** (Tom, 07:03: "Yes, those are good starting"; dials):
+  - full of fronds: 0.5
+  - a little sparse: 0.45 (C)
+  - totally sparse: 0.4 (C)
+  - gone, a heap: the roof pays nothing; sleepers are on the bare platform, 0.35 dry, 0 in rain or a storm.
+- A standing roof pays its rate in rain and in a storm alike. A tarp holds it at the full 0.5 and stops it wearing.
+- For comparison: a mat on the ground 0.25, nothing in rain.
+- Tom may have more questions on this; he asked for time to think.
