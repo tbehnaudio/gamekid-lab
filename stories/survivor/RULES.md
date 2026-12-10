@@ -290,7 +290,7 @@ See it all on `survivor_balance.html`.
 - Made net: 30 twine. Takes two (the second within 2 tiles). On a shoal: 3 fish a cast, every time, onto the sand; whoever picks one up has it. In open water: 1 fish a cast or none, then 270 seconds (C) at the water before the next there. No count of casts. (Tom, 2026-12-09, night; replaces "only on a shoal".)
 - The wait for a fish or a bite counts only while you stand at the water (Tom, 2026-12-09, night; replaces the clock that ran while you were away). Leave, and the wait stands still until you are back. The net's rest in open water counts the same way: facing the sea with the net.
 - An open-water net cast comes up empty half the time (C). A shoal cast is three, every time.
-- Made gear wears out by use: a made pole after 30 fish, a made net after 20 casts (C). Worn out, it is mended on BUILD for half its price. Won gear never breaks. (The computer players' gear does not wear yet.)
+- Made gear wears out by use: a made pole after 30 fish, a made net after 20 casts (C). Worn out, it is mended on BUILD: the pole for 1 bamboo and 1 twine (2026-12-10), the net for half its price. Won gear never breaks. (The computer players' gear does not wear yet.)
 - ONE RULE FOR EVERY UPGRADE (Tom, 2026-12-09, night: "I want one consistent rule"): a thing being upgraded keeps working at its old level until the last piece is in; what goes in does not come out. This holds for the fire pit's stone ring too (it replaces "the fire is out from the first stone to the last") and for the shelter's tiers.
 - The host controls all weather, rain included (Tom, 2026-12-09, night). Nothing falls by itself.
 - The fishing ladder is about time, not more fish (Tom, 2026-12-09, night): the limit is the shoal coming back, two days after it is emptied (C), whatever the gear. Better gear gets the same fish in less of your time.
@@ -411,3 +411,7 @@ See it all on `survivor_balance.html`.
 
 ## Prices
 - Every price, yield and regrowth time is one of 1, 2, 3, 4, 6, 8, 12, 16, 20, 30, 40, 60 (2026-12-10). Table 40 bamboo, torch stand 20, bench 20 bamboo and 4 twine.
+
+## Woven baskets
+- On BUILD: small basket 6 pine leaves, big basket 12. Set down in front of you, empty. Food only (small 3 slots of 2, big 3 slots of 3). The host's baskets as before.
+- A worn pole is mended for 1 bamboo and 1 twine (2026-12-10).

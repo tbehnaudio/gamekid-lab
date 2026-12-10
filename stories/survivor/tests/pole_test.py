@@ -76,7 +76,7 @@ pg.wait_for_timeout(1500); check("and at the water it runs: the time it is due d
 # made gear wears out and is mended
 ev("() => { const f = G.S.flags; f.poleWear = %d; }" % T["lasts"]); pg.keyboard.press("z"); pg.wait_for_timeout(800)
 s = ev("() => (G.dlg && (G.dlg.text || G.dlg.t || '')) || (G.toastUI && G.toastUI.text) || ''"); 
-check("after 30 fish the pole is worn out: it will not fish, and says to mend it", not on() and T["lasts"] == 30 and T["mend"] == 0.5, [on(), s]); close()
-ev("() => { const f = G.S.flags; f.hand = null; f.pole = 1; f.bamboo = 1; f.twine = 2; }"); make()
-check("mended on BUILD for half its price (1 bamboo, 2 twine): it fishes again", F("poleWear") == 0 and F("pole") == 1 and F("bamboo") == 0 and F("twine") == 0, [F("poleWear"), F("pole"), F("bamboo"), F("twine")])
+check("after 30 fish the pole is worn out: it will not fish, and says to mend it", not on() and T["lasts"] == 30 and T["mend"] == 0.3, [on(), s]); close()
+ev("() => { const f = G.S.flags; f.hand = null; f.pole = 1; f.bamboo = 1; f.twine = 1; }"); make()
+check("mended on BUILD for 1 bamboo and 1 twine (2026-12-10; it was half its price, 1 and 2): it fishes again", F("poleWear") == 0 and F("pole") == 1 and F("bamboo") == 0 and F("twine") == 0, [F("poleWear"), F("pole"), F("bamboo"), F("twine")])
 check("no page errors", not errs, errs); print("FAILS:", fails)

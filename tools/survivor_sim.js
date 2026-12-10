@@ -191,7 +191,7 @@ function season(playId, n) {
       if ((PL.on || PL.mix) && !night && S.built.chair && !wet) people.forEach((p, i) => { if (!onNow(p, i) && i < S.built.chair) sitFor(p, 1); });   // off by day: in a chair of the camp's
       /* the hour passes: bellies, thirst, the fire, sleep */
       /* the traps fill with nobody there: the first fish after gaps[0] game days, the second gaps[1] after that; whoever is on empties them (open water: the simulator has no shoal over a trap) */
-      S.traps.forEach(q => { if (q.worn) return; q.age++; const g = T.trap.gaps.map(x => x * 24), have = q.age >= g[0] + g[1] ? 2 : q.age >= g[0] ? 1 : 0;
+      S.traps.forEach(q => { if (q.worn) return; q.age++; let acc = 0, have = 0; T.trap.gaps.forEach(x => { acc += x * 24; if (q.age >= acc) have++; });   // one fish more for each gap passed (as many as it holds: gaps.length)
         if (have && up.length && spend(PRESS * 4 + walk([0, T.shoal.band]) / 4, 'food')) { S.raw.fish += have; D.found.fish += have; D.found.openFish += have; HD.fish += have; S.trapFish += have; q.wear += have; q.age = 0; if (q.wear >= T.trap.lasts) q.worn = true; } });
       /* DOER POINTS (Tom, 2026-12-10, 08:47): this hour's jobs pay those who were on, shared evenly among them (the simulator does not say who did which) */
       if (up.length) { const all = HD.fish * T.doer.fish + HD.wood * T.doer.wood + HD.build * T.doer.build, we = up.reduce((a, p) => a + effI(p), 0); up.forEach(p => { p.doer = (p.doer || 0) + all * effI(p) / we; }); }
@@ -333,9 +333,10 @@ const ef = arg('--economy'); if (ef) { const SUP = {}; [['palm', 'coconut'], ['p
   const E = { play, made: out.made, players: 6, days: DAYS, supply: SUP, spent: spentAvg, found: meanOf(runsE.map(q => q.found)), eaten: meanOf(runsE.map(q => q.eaten)), ateBy: [0, 1, 2].map(g => { const o = {}; ['coconut', 'grub', 'fish'].forEach(f => { o[f] = runsE.reduce((a, q) => a + (q.ateBy[g][f] || 0), 0) / runsE.length; }); return o; }), times: (() => { const o = {}; keys.forEach(w => { o[w] = runsE.reduce((a, q) => a + (q.times[w] || 0), 0) / runsE.length; }); return o; })(), buildDays: (() => { const o = {}; keys.forEach(w => { const ds = runsE.map(q => q.first[w]).filter(Boolean); if (ds.length) o[w] = { day: ds.reduce((a, b) => a + b, 0) / ds.length, of: ds.length }; }); return o; })(), builds: C.BUILDS, crafts: C.CRAFTS, food: FOOD, tune: { roof: T.roof, pole: T.pole, net: T.net, trap: T.trap, shoal: T.shoal, sleep: T.sleep, fire: T.fire } };
   return E; };
   /* TRIALS on the page (Tom, 2026-12-10, 16:47: "show me the chart based off of the simulation data, not the game"): the same, with a trial's dials laid over */
-  const TRIAL = { say: 'Pole mended for 1 bamboo and 1 twine', dials: { 'pole.mend': 0.3 } };
+  const TRIAL = null;   // (the pole-mend trial went into the game, 2026-12-10 16:58; a new trial: { say, dials })
   const EE = { perfect: Object.assign(econOf('perfect'), { who: 'All grinders' }), mixed: Object.assign(econOf('mixed'), { who: 'Mixed: 2 grinders, 2 core, 2 casual' }),
-    perfect_t: Object.assign(withDials(TRIAL.dials, () => econOf('perfect')), { who: 'All grinders', trial: TRIAL.say }), mixed_t: Object.assign(withDials(TRIAL.dials, () => econOf('mixed')), { who: 'Mixed: 2 grinders, 2 core, 2 casual', trial: TRIAL.say }) };
+  };
+  if (TRIAL) { EE.perfect_t = Object.assign(withDials(TRIAL.dials, () => econOf('perfect')), { who: 'All grinders', trial: TRIAL.say }); EE.mixed_t = Object.assign(withDials(TRIAL.dials, () => econOf('mixed')), { who: 'Mixed: 2 grinders, 2 core, 2 casual', trial: TRIAL.say }); }
   require('fs').writeFileSync(ef, require('fs').readFileSync(__dirname + '/survivor_economy_page.html', 'utf8').replace('/*DATA*/null', () => JSON.stringify(EE))); }
 const pf = arg('--page'); if (pf) require('fs').writeFileSync(pf, require('fs').readFileSync(__dirname + '/survivor_sim_page.html', 'utf8').replace('/*DATA*/null', () => JSON.stringify(out)));   // the view page: one file, the numbers inside it
 const sum = (r, f) => r.days.reduce((a, d) => a + f(d), 0), last = r => r.days[r.days.length - 1];

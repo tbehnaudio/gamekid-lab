@@ -121,7 +121,10 @@
     dryrack: {name: 'DRYING RACK', host: 'Drying rack', needs: {bamboo: 6, twine: 2}, pts: 1, holds: 4},
     trap: {name: 'FISH TRAP', host: 'Fish trap', needs: {bamboo: 4, twine: 8}, pts: 1, shore: true},
     shelter: {name: 'SHELTER ROOF', host: 'Roofed shelter', needs: {bamboo: 20, frond: 60, twine: 30}, pts: 3, on: 'platform', bed: true, roof: true, storm: true}};   // (a storm takes the roof and leaves the platform)   // the bench: two tiles, and no one gives more than half of it (Tom, 2026-12-04); its price (C)
-  const CRAFTS = {mat: {name: 'SLEEPING MAT', needs: {leaf: 3}}, pole: {name: 'BAMBOO POLE', needs: {bamboo: 2, twine: 3}, done: 'MADE'}, net: {name: 'TWINE NET', needs: {twine: 30}, done: 'MADE'}};   // the pole: (C)
+  /* WOVEN BASKETS (Tom, 2026-12-10, 16:53 and 16:58: "making baskets is something that I've wanted from the beginning"; from pine leaves,
+     the pandanus a finer basket is woven from; "6 pine leaves for small and 12 for the big is good"). box: woven, it is set down in front of
+     you as an empty container (BOXES). The host's baskets stay as they are. */
+  const CRAFTS = {mat: {name: 'SLEEPING MAT', needs: {leaf: 3}}, basket_s: {name: 'SMALL BASKET', needs: {leaf: 6}, done: 'WOVEN', box: true}, basket_l: {name: 'BIG BASKET', needs: {leaf: 12}, done: 'WOVEN', box: true}, pole: {name: 'BAMBOO POLE', needs: {bamboo: 2, twine: 3}, done: 'MADE'}, net: {name: 'TWINE NET', needs: {twine: 30}, done: 'MADE'}};   // the pole: (C)
 
   /* ---------------------------------------------------------------- FIXTURES --------------------------------------------------------------
      What the host places that is never carried. hides: something can be hidden in it, and this is the word for searching it.
@@ -193,7 +196,8 @@
     shoal:   {n: 3, fish: 6, back: 2, stay: 2, band: 40, reach: 2, fast: 0.5, open: 2},   // open 2 (was 3): the two-hour grinder's tribe stays fed (Tom, 2026-12-10, 14:18; C, from the simulator window)
       // (C) shoals by a camp at a time; fish in one; days before an emptied one is back, elsewhere; days before every shoal moves on and is full again, fished or not; how far from the camp's beach they may lie; how near the cast must land, tiles; the wait on a shoal, times; the wait in open water, times
     net:     {fish: [3, 3], near: 2, work: 6, open: 1, rest: 270, empty: 0.5, lasts: 20, mend: 0.5},   // the made net: fish a cast on a shoal (three, every time: Tom, 2026-12-09); how near the second person stands; presses of A a cast takes; (C) fish a cast in open water; seconds of standing at the water with it before the next cast there (the spear's pace: 90 seconds, times three); how often an open-water cast comes up empty; casts before it is worn out; the share of its price that mends it
-    pole:    {wait: [220, 660], quick: [30, 90], luck: 0.2, bite: 60, lasts: 30, mend: 0.5},   // the made pole (C; 220 to 660 was 240 to 720, Tom 2026-12-10 14:32: "a very gentle nudge"): seconds to a bite, most times; seconds when lucky; how often lucky; ticks to press A once it bites
+    pole:    {wait: [220, 660], quick: [30, 90], luck: 0.2, bite: 60, lasts: 30, mend: 0.3},   // mend 0.3: 1 bamboo and 1 twine, rounded up (Tom, 2026-12-10, 16:58: "I want to go with the 58 ... the one and the one"; it was half, 1 and 2)
+      // the made pole (C; 220 to 660 was 240 to 720, Tom 2026-12-10 14:32: "a very gentle nudge"): seconds to a bite, most times; seconds when lucky; how often lucky; ticks to press A once it bites
     fishing: {gap: [60, 120], throws: 3, beat: 18, pace: [0.45, 0.75], reach: [9, 6]},   // seconds between fish; throws a trip; ticks the spear takes; how fast a fish swims (dots a tick); how near counts
     /* ---- the world: its clock, its night, the well */
     clock:  {day: 7, night: 5, fade: 30},   // hours of light; hours of dark; minutes a fade takes
