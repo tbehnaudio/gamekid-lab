@@ -4373,3 +4373,38 @@ Tom was shown what the fast simulator found: a perfect tribe with a net takes ab
 - **What the simulator is for.** Tom: "It sounds like you could do lots of combinations. That's sort of what I want this testing to be. Is for lots of different tuning and maybe even experimenting. And you could find a really good tuning." So: it tries many settings of the dials and reports the good ones; Claude proposes, Tom reacts.
 - **A way of thinking, not a rule.** Tom, on sorting activities by the kinds of player (casual, involved, grinder): "almost in a way mentally categorizing these activities as part of that hierarchy." Then: "This is only a mental thought of how to categorize it. I just don't think that it needs to be blanket applied here." Not to be applied across the board.
 
+### 2026-12-09, 23:15 to about 23:55, by voice: the rest of the night call. DECISIONS, LEANINGS AND PARKED THINGS. NOT BUILT
+
+Tom asked for Claude's open questions one at a time ("Next question"). Numbers are Claude's (C) and are dials.
+
+**Fishing**
+- Counting the wait at the water is the standard way (a cast time). Kept as decided at 23:11.
+- A fishing trip is a sit of about fifteen minutes, not a five-minute check-in (C). Tom: "That's a good idea."
+- **Made gear wears out by use, not by time.** A made pole lasts about 30 fish, a made net about 20 casts, then it is mended with about half its materials. Won gear never breaks. Tom: "those numbers sound fine to start with."
+- **A net cast can come up empty, in open water only.** Tom: "Shouldn't there at least be some odds of nothing coming up? and wasting a cast." In open water a cast brings one fish or nothing, half the time each (C). On a shoal it is three every time, as decided. Tom: "Yeah, that sounds about right. Those numbers can be tuned, of course."
+
+**The scoreboard**
+- Both counts are shown: points since the last challenge (resets at each reveal, the older rule) and the season total under it, host and crew only. Tom: "you're just talking about how the scoreboard view looks." Start simple, tune after he sees it. Going deeper is by taps.
+- A separate "Report" screen was Tom's illustration only: "It's just a hyperbolic example ... not something to take super seriously." Not a design.
+
+**Events**
+- The stage list for each event: left until the events are rebuilt.
+- **Events can run inside one another, and several at once.** Tom: an advantage played at Tribal that takes a player out "would have to use an event"; "multiple people in the same tribal" may do it; and of Exile: "while one player is away, that event is still open." So each event keeps its own players and its own place in its stages. To be built in from the start when events are rebuilt.
+
+**The season's shape**
+- Effort and scarcity cross just before the merge, about day 10 or 11. Tom: "Yeah, that sounds right." In practice: before it the problem is work (building camp); after it, food.
+
+**The shelter, in tiers**
+- Tom: "a three tiered shelter ... you could build at least have one earlier and then you could upgrade it as resources become available."
+- Tier 1, early: Tom: "the first shelter is just like a bamboo platform with a back wall that kind of leans over ... a little platform that three mats fit on." Tier 2, the proper shelter. Tier 3, walls.
+- **It sleeps a limited number, and each tier fits more:** 3, 6, 8 (C). Tom: "Sounds fine." His reason: players cannot see points, so "to fit everybody" is a reason to upgrade they can see. Whoever does not fit sleeps on a mat beside it at the mat's rate.
+- **Rain.** Tom: "No fronds for a roof means that you get wet. If you have a roof of fronds, then they keep you dry but wear out, and keep you less dry. And if you have a tarp, that keeps you all the way dry and doesn't wear out." "This ladder can be tuned with our economy."
+- **The tarp is won, not made,** like the spear, and goes on any frond roof. The third tier is walls the tribe builds. Tom: "Yep. That sounds right."
+- **Parked, to tune later:** a second shelter at a camp (Tom is "not opposed", but the whole tribe building one after a merge "doesn't seem like a reasonable ask", and the show hardly ever builds another); who must be there to build (Claude's suggestion: everyone gives a share to the first, two builders for anything after). Tom: "we don't need to worry about it right now."
+
+**ONE RULE FOR EVERY UPGRADE (a decision)**
+- Tom: "Yes. I want one consistent rule." Anything being upgraded keeps working at its old level until the last piece is in. What goes in does not come out.
+- **This replaces the fire pit rule that the first stone puts the fire out.** Tom: "Replacing that rule was just a stand in anyway."
+
+**A thought, not a rule:** the kinds of player (casual, involved, grinder) as a way to think about activities. Not to be applied across the board (logged at 23:15).
+
