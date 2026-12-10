@@ -5187,3 +5187,8 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
   - **everyone keeps fed: grades 100 / 91 / 80**; food 924 / 911 / 881 (nearly level); doer 405 / 266 / 113; water 155 / 127 / 117.
 - **So:** with bellies kept full, food stops separating players; the steps come from doer points (a grinder about 3 and a half times a casual player) and water. A staircase remains, a little flatter (B 91, C 80 against the aim of 85 and 75). Today about a third of the step comes from meals missed while away, and two thirds from what players do.
 - Simulator switch: EATALL (a trial only).
+
+### 2026-12-10 18:08: how much the efficiency guesses matter (a sweep). RUN
+- Tom asked whether data could get closer than the 90% / 75% guesses: "Only if you think that it would benefit us." Claude ran a sensitivity sweep (mixed tribe, ten seasons).
+- **Core at 70% to 100% gives core 83 to 88; casual at 50% to 100% gives casual 73 to 78.** The grades hardly move.
+- **So the efficiency guesses barely matter. What sets the B and C steps is how many hours core and casual players are on** (two thirds and one third of the light, also guesses). That is the number a real test season needs to measure: how often each kind of player is logged in.
