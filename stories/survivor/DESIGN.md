@@ -4758,3 +4758,8 @@ Tom: "the storm takes the roof and leaves the platform"; "start with half price 
 - **The simulator first** (the storm trial; C): the perfect tribe of six, points a player at the end. No storm 1,660. One on day 8: 1,640. One on day 16: 1,609. Days 8 and 20: 1,606. Three (6, 13, 20): 1,598. So a storm costs 1 to 3 in 100; a late one costs more, because twine for the roof is short by then.
 - **How it is built:** a heap is the same building site every build uses, marked as a heap, so the bars, the giving and the finishing are one system. The roof's repair is the same "going up on the platform" the first roof uses.
 - **Not built:** a storm that lasts (the old rule "no fires lit and no mending during a storm"), the tarp (blows away, findable), the storm's own pictures (angled rain, a wiggle then a collapse). The two heap pictures are stand-ins, and the bars for what a heap needs sit over them. The computer players mend a heap only where they already build that thing (the chair).
+
+### 2026-12-10, about 06:00, by voice: the roof on day 5 is fine for now. A NOTE
+
+- Tom, told the roof lands on day 5 for the perfect tribe against an aim of day 6 to 8: "this is for perfect play and ... a real tribe would actually go slower, so it's probably fine to be on the lowest end of the target, is that correct?" Claude: yes. Perfect play is the earliest it can happen, a floor.
+- **So the roof's numbers stand.** How much later a real tribe lands is not measured yet: that is what the three-level breakdown (perfect, core, casual) is for.
