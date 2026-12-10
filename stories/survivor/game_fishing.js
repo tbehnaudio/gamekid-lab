@@ -176,5 +176,29 @@ window.SURVIVOR_G_FISH = function (HOST) {
      story_art.js draws it (G.survivorFishView), and can be swapped without touching a rule. */
   G.overlays.push(function drawFishing() { const q = fishBox.fishing; if (q && G.survivorFishView) G.survivorFishView(q, { FISH, WATER }); });
 
-  return { fishBox, FISH, seaTile, fish, netCast, poleFish };
+  /* THE FISH TRAP (Tom, 2026-12-10, 01:25 to 01:37). Set on the shore beside the water, it catches with nobody there: the one piece of gear whose
+     wait runs while you are away. It holds 2. It fills on the reversed curve ("the first fish comes a little sooner, second fish will take
+     longer"): the first after TRAP.gaps[0] game days, the second TRAP.gaps[1] after that, counted from when it was last emptied. Where a shoal
+     is beside it, both waits are as short as a shoal makes any wait, and its fish come out of the shoal's own six. Worn out after TRAP.lasts
+     fish ("set the trap to wear out a little faster"), it becomes a heap to put right for half its price, like anything broken. Its fish pay
+     whoever empties it as doer points (the catch is theirs to carry home). */
+  const TRAP = CAT.TUNE.trap;
+  const trapSea = c => { for (let r = 1; r <= 2; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const q = { x: c.x + dx, y: c.y + dy }; if (seaTile(G.islandGround(q.x, q.y))) return q; } return null; };   // the water beside it: within two tiles (the sand at the water's very edge is a shoreline tile, where nothing can stand)
+  const trapShoal = c => { const s = trapSea(c); return s ? shoalAt(s.x, s.y) : null; };
+  function trapFish(c, now) { if (c.kind !== 'trap' || !c.t) return 0; const m = trapShoal(c) ? SHOAL.fast : 1, w0 = TRAP.gaps[0] * HOST.DAY_MS * m, w1 = TRAP.gaps[1] * HOST.DAY_MS * m, a = now - c.t;
+    return a >= w0 + w1 ? 2 : a >= w0 ? 1 : 0; }
+  G.survivorTrapFish = c => trapFish(c, Date.now());
+  async function trapUse(c) { const now = Date.now(), n = trapFish(c, now); if (!n) return say('The fish trap. Nothing in it yet.');
+    let got = 0; while (got < n && HOST.gain('fish')) got++; if (!got) return G.toast('BACKPACK FULL');
+    HOST.doer('fish', got); HOST.deed('food', got); G.audio.sfx('win'); G.toast('FISH +' + got);
+    if (trapTake(c, got, n, now)) G.toast('THE TRAP IS WORN OUT');
+    HOST.liftAt(c); HOST.layAt(c, HOST.thingTile(c)); HOST.crewSave(); HOST.wire.lastSent = ''; G.autosave(); }
+  /* got of the n fish in it taken out (by a player, or a computer player on the host's page): the shoal gives them up, the clock starts again,
+     it wears; worn out, it becomes a heap. Says whether it wore out. */
+  function trapTake(c, got, n, now) { const sh = trapShoal(c); if (sh) shoalTake(sh, got);
+    const m = sh ? SHOAL.fast : 1; c.t = got < n ? now - TRAP.gaps[0] * HOST.DAY_MS * m : now;   // (a fish left in it stays: the first wait is already done)
+    c.wear = (c.wear || 0) + got; if (c.wear < TRAP.lasts) return false;
+    const need = {}, B = CAT.BUILDS.trap; Object.keys(B.needs).forEach(k => { need[k] = Math.ceil(B.needs[k] * TRAP.mend); }); Object.assign(c, { kind: 'site', makes: 'trap', heap: true, need, got: {}, by: 'WEAR' }); delete c.t; delete c.wear; return true; }
+  G.survivorTrapTake = (c, got) => trapTake(c, got, trapFish(c, Date.now()), Date.now());
+  return { fishBox, FISH, seaTile, fish, netCast, poleFish, trapFish, trapUse, trapSea };
 };

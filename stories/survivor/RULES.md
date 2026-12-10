@@ -250,6 +250,14 @@ See it all on `survivor_balance.html`.
 - Computer players lay their mat on a free tile of their tribe's platform or roof at night, and those with a Build dial mend the roof once it shows wear.
 - TODO: the tarp (holds the roof at full and stops its wear; blows away at Break, findable), the inside view (room for 14), walls (held back).
 
+## The fish trap (BUILT 2026-12-10)
+- On the BUILD list from the start; only its price holds it back: 4 bamboo, 8 twine (C). 1 camp point (C).
+- Set on plain sand with water within two tiles. It catches with nobody there. Holds 2.
+- The reversed curve: the first fish after a third of a game day, the second two thirds of a day after that, counted from when it was last emptied (`TUNE.trap.gaps`). A shoal beside it makes both waits as short as a shoal makes any wait, and its fish come out of the shoal's six.
+- A empties it into your backpack; the fish pay you as doer points. Worn out after 8 fish (`TUNE.trap.lasts`) it is a heap, put right for half its price (2 bamboo, 4 twine).
+- Computer players who care for food empty it. They do not build one yet.
+- No cap on how many (a dial to add if needed).
+
 ## Doer points (BUILT 2026-12-10)
 - A small extra to whoever does a job, on top of what the tribe shares (Tom, 2026-12-10, 08:47). Low to start (C, dials, `TUNE.doer`): a fish caught 0.5; a stick put on the fire 0.05; a piece put into a build or a roof mend 0.05.
 - A net's catch is the caster's to be paid for; whoever picks a fish up eats it.
