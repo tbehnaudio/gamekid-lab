@@ -4590,3 +4590,10 @@ Claude had picked "the fish trap comes in after the merge". Tom chose otherwise.
 - **Target for tuning (C):** a well-run tribe of six can afford its net around day 10 to 12, close to the merge, not day 5. A bigger tribe later, or by choosing it over other things.
 - **This moves an earlier aim.** On 9 December the net arriving on day 5 was "as meant" (its 30 twine held it back about four days). With mending and the wait at the water in, the simulator has it on day 13 at six players and never at eight and twelve. So the tuning is to bring it in a little, not a lot, through the net's price or the camp's twine (per camp, not per player), once the roof and the trap are asking for twine too.
 
+### 2026-12-10 01:41, by voice: the net is mid game; and lasting in the game is how you get to see it. A DECISION (the net's place) AND AN OBJECTIVE
+
+- **The net is a mid-game thing** (Claude had said "late"; Tom: "that would be considered maybe more mid game"; "I think mid game is better"). Day 10 to 12 of 26, just before the merge on day 13, as the target stands (C).
+- **Why it should not come early.** Tom: "the net being sort of like almost one of the best fishing options. That shouldn't be something that you can just get ... you kind of want it to be something where there's been several eliminations already and those players don't even get to experience a net."
+- **AN OBJECTIVE: the game is seen by lasting in it.** Tom: "for a game like this it's kind of like an arcade game where it doesn't exist anywhere else except for me and the host are gonna have the game. So if somebody wants to play it and see all of its secrets and get all the way through it, then they're gonna have to not get voted out. And if you get voted out, then that's sort of the game over screen for you. And you sadly just don't get to experience it."
+- So the better things arriving in the middle and late season is wanted, not a fault to tune away. It sits with "gated by cost, not by the day" (01:37): nothing is locked, the price and the season's pace put the good things later.
+
