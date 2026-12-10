@@ -23,7 +23,7 @@ C = ev("() => ({ craft: G.SURVIVOR_CRAFTS.net, tune: G.SURVIVOR_NET, builds: Obj
 T = C["tune"]; start = C["vau"]["camp"]["n"] * C["vau"]["gives"]["twine"]["each"]
 check("the catalogue: a twine net is made of 30 twine", C["craft"]["needs"] == {"twine": 30}, C["craft"])
 check("the price is the brake: it is more twine than a camp's trees hold at the start (%d)" % start, C["craft"]["needs"]["twine"] > start, start)
-check("3 fish a cast on a shoal, 1 in open water with a rest between; the second person within 2 tiles; no count of casts", T["fish"] == [3, 3] and T["open"] == 1 and T["rest"] == 270 and "casts" not in T and T["near"] == 2, T)
+check("3 fish a cast on a shoal, 1 in open water with a rest between; the second person within 2 tiles; no count of casts", T["fish"] == [3, 3] and T["open"] == 1 and T["rest"] == 270 and T["empty"] == 0.5 and T["lasts"] == 20 and "casts" not in T and T["near"] == 2, T)
 def make():
     ev("() => { G.runScript(G.survivorBuild); }"); pg.wait_for_timeout(700)
     for k in range(C["builds"] + C["crafts"].index("net")): pg.keyboard.press("ArrowDown"); pg.wait_for_timeout(120)
@@ -59,10 +59,16 @@ for k in range(4):
     if left() == 0: break
     close("z"); tot += cast()
 check("cast after cast, no count kept, until the shoal is fished dry: %d fish in all" % SH["fish"], tot == SH["fish"] and left() == 0, [tot, left()])
-close("z"); n2 = cast()
-check("fished dry it is open water: a cast brings one fish", n2 == T["open"] and lying() == tot + 1, [n2, lying()])
+ev("() => { window.__rnd = Math.random; Math.random = () => 0.9; }"); close("z"); n2 = cast()
+check("fished dry it is open water: a cast brings one fish (when it is not an empty one)", n2 == T["open"] and lying() == tot + 1, [n2, lying()])
 close("z"); pg.keyboard.press("z"); pg.wait_for_timeout(800); s = said(); close("z")
 check("and the next cast there has to wait: nothing, and it says so", "Give the water time" in s and lying() == tot + 1, [s, lying()])
-ev("() => { G.S.flags.fishgear = 1; G.S.flags.net = 1; G.S.flags.hand = null; G.S.flags.fishNext = Date.now() + 600000; }"); pg.keyboard.press("z"); pg.wait_for_timeout(900)
+w0 = F("netWait"); pg.wait_for_timeout(1500); w1 = F("netWait")
+check("the wait runs down while he stands at the water with the net", 0 < w1 < w0 <= T["rest"] * 1000, [w0, w1])
+ev("() => { G.S.flags.netWait = 0; Math.random = () => 0.1; }"); n3 = cast(); close("z")
+check("half the time an open-water cast is empty: nothing on the sand, and the wait begins again", n3 == 0 and lying() == tot + 1 and F("netWait") > 0, [n3, lying(), F("netWait")])
+ev("() => { Math.random = window.__rnd; G.S.flags.netWait = 0; G.S.flags.netWear = %d; }" % T["lasts"]); pg.keyboard.press("z"); pg.wait_for_timeout(800); s = said(); close("z")
+check("after 20 casts the net is worn out, and says to mend it", "worn out" in s, s)
+ev("() => { G.S.flags.fishgear = 1; G.S.flags.net = 1; G.S.flags.hand = null; G.S.flags.fishAway = 0; G.S.flags.fishNext = Date.now() + 600000; }"); pg.keyboard.press("z"); pg.wait_for_timeout(900)
 check("with the spear in the pack too, the spear is what he fishes with unless the net is in his hands", ev("() => !!G.survivorFishing()")); pg.keyboard.press("x"); pg.wait_for_timeout(500)
 check("no page errors", not errs, errs); print("FAILS:", fails)

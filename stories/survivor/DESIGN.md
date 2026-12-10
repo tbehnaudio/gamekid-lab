@@ -4412,3 +4412,12 @@ Tom asked for Claude's open questions one at a time ("Next question"). Numbers a
 - **The host is in full control of the weather, rain included.** Tom: "Yeah, the host should be in full control of the weather, including the rain." A storm is the host's to fire; rain does not fall at a rate of its own. (Claude had suggested steady rain by itself; Tom chose the host for both.)
 - **Weather in the simulator: try many seasons, not a couple.** Tom, 23:49: "maybe you can be part of your tuning and your simulations running different games with multiple storms and at different timings and what happens if a season is like rainy or not rainy ... you don't have to just do it a couple times, you can kind of experiment." So the simulator takes a weather plan (how many storms, on which days; how many rainy days) and runs many of them: dry seasons, wet ones, an early storm, a late one, several. In the game the host still decides the weather; the simulator only asks what each choice would do.
 
+### 2026-12-09 23:49, by voice: "build". BUILT 2026-12-10 (the game's part)
+
+- **The wait counts only at the water.** The spear's fish and the pole's bite are due at a clock time while he fishes; when he leaves, the time he left is noted, and when he is back the due time moves on by as long as he was gone. The old "one has had time to come while he was away" is gone.
+- **The net:** an open-water cast is empty half the time (net.empty 0.5, C), says AN EMPTY NET, and the 270 seconds before the next open-water cast run down only while he faces the sea with the net.
+- **Wear:** the made pole is worn out after 30 fish (pole.lasts), the made net after 20 casts (net.lasts). Worn out, it will not fish and says to mend it; its line on BUILD reads MEND, at half its price (mend 0.5: the pole 1 bamboo and 2 twine, the net 15 twine). The spear does not wear.
+- **One rule for every upgrade:** written into `RULES.md`. No code yet: the stone ring and the shelter tiers are not built, and will be built to it.
+- Not built: the computer players' gear does not wear, and they still net only on a shoal.
+- 128 dials. Tests: `pole_test`, `net_test`, `shoal_test`, `fish_test` updated; the whole sweep before merge.
+
