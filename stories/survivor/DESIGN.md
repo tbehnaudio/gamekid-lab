@@ -4507,3 +4507,10 @@ Tom: "I am thinking that maybe this is too complicated or this could get too com
 - **Sleeping in the rain pays 0** (Tom, 01:14: "my intuition is that the rain should make sleeping, if you're in the rain, 0 points"). On the ground and on the platform. Only a roof keeps you earning.
 - **The tarp protects the score, it does not raise it** (Tom, 01:15: "That suits me"). Under a fresh frond roof you earn the roof's full rate; rain wears the roof and a worn one pays less in the rain until it is mended with fronds (how much less: a dial, not set). Under a tarp you earn the full rate through any rain and nobody spends fronds mending. No extra points for having one.
 
+### 2026-12-10, 01:15 to 01:18, by voice: what a storm does to the shelter. A DECISION, NOT BUILT
+
+- **A storm takes the roof and leaves the platform.** Tom: "Yes, the storm takes the roof and leaves the platform." The tribe is back on tier one until the roof is repaired.
+- **The roof becomes a heap, repaired for half its price to start.** Tom first thought of the roof simply gone ("just for flavor ... not in a heap"), then chose the heap: "I agree with you about the heap ... I think the repair cost is better. ... We should start with half price and then tune it from there." So the heap rule of 9 December stands for the shelter too. (C: the same half as mending worn gear, so one number says what a repair costs; a dial.)
+- **A tarp does not protect from a storm.** It only stops rain wearing the roof.
+- **A tarp on the roof blows away in a storm and is findable.** Tom: "It should not be lost for good. It should be findable." It lands somewhere on the camp's land (C), to be found and put back.
+
