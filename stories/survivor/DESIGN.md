@@ -4467,3 +4467,15 @@ Asked because the simulator showed about three of twelve ending the day empty: s
 - **So the upgrade reads as building up from the base:** the platform, then the shelter on it, then walls. It fits the one upgrade rule.
 - Cost, Claude's suggestion, not answered yet: bamboo and fronds only, no twine (20 bamboo, 30 fronds, C), so it can go up on day one or two; twine first comes in at the proper shelter.
 
+### 2026-12-10, 00:52 to 01:03, by voice: the shelter made simpler. DECISIONS AND A SPITBALL, NOT BUILT
+
+Tom: "I am thinking that maybe this is too complicated or this could get too complicated so I want to be careful."
+
+- **Two tiers to start: the shelter platform, then the roofed shelter on it.** Walls are held back as a possible later add. Tom: "That would match the fire" (a small pit and a big fire). "That does sound more in line with what I'm thinking."
+- **No limit on who sleeps there, to start, with a dial for one.** Tom: "just for data collection and testing purposes to start with, we set no occupancy cap in our shelters and platforms, but we added the dial so that we can run simulations and tests and tune it. And get data on how it affects the game." His reason for dropping the cap: "putting an occupancy cap may be that extra sentence that we want to get rid of." **This replaces, for now, the spots of 3, 6 and 8 logged on 9 December.** First come, first served (00:50) stays as the rule for when the dial is set to a number.
+- **What each tier is for, in one sentence:** a platform gets you off the ground, a roof keeps you dry. Rain is the reason players can see.
+- **Materials climb with the tiers** (Tom's idea of a ladder of materials): the platform is bamboo and fronds; the shelter adds twine. If walls come later they add screw pine leaves. The tarp is won, not built (9 December). **No twine in the platform:** Claude's judgment, asked for by Tom ("I'm going to have to rely on your calculations and also I would like a bit of feedback and your judgment on the twine"): players meet twine on day one through the pole, and a camp's 24 strips are already wanted by poles, the bench and the net. Numbers to come from the simulator (C: 20 bamboo, 30 fronds to start).
+- Claude's suggestions, not answered: a slightly better sleep rate under a roof, so the roof pays even in a season where the host sends no rain; walls, if added, make a shelter stand up to a storm (it loses roof fronds but is not a heap).
+- **Not decided: the footprint.** Tom thought of the shelter growing, then: "what if you build it in a location to start with, and if it grows, then it might not be able to grow if there's something there. So I think I need to rethink that thought." Claude's suggestion: the platform takes the shelter's full ground from the day it is placed, and the roof builds upward.
+- **A spitball, logged as one** (Tom: "Log it as a spitball"): platforms in sizes for two, four, six, up to twelve, or one two-mat section placed side by side, so "the building system can just be a little bit more robust." Not the plan. To look at again after the simple version has been played.
+
