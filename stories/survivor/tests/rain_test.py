@@ -1,7 +1,7 @@
 """Rain (Tom, 2026-12-09: "the host should be in full control of the weather, including the rain"; 2026-12-10: "the rain should make
 sleeping, if you're in the rain, 0 points"; rain "knocks [the fire] down, so it can't get to full power", "I think steady sounds right").
 The host turns rain on and off. While it falls a fire is no higher than steady (level 2) and a sleeper on a mat earns nothing.
-The chair pays as it did, rain or shine (Tom, 2026-12-03)."""
+A chair in the rain stops paying too (Tom, 2026-12-10)."""
 import sys, os; sys.path.insert(0, "/home/claude/tools")
 from lab import Lab
 o = "/home/claude/shots/rain/"; os.makedirs(o, exist_ok=True); fails = []
@@ -77,6 +77,14 @@ with sync_playwright() as p:
     check("rain for the second hour only: the dry hour pays, 0.25", a and abs(a["v"] - 0.25) < 0.01, a)
     rain([[2, 1.5]]); clock(10); since(A, 2); a = slept()
     check("half an hour of rain in two hours of night: 0.375", a and abs(a["v"] - 0.375) < 0.01, a)
+    # a chair in the rain stops paying (Tom, 2026-12-10, 05:47: "It's the cleaner option")
+    hev("(n) => CREWVIEW.sitter(n)", A)
+    def sat(spans, into=4, hours=2):
+        rain(spans); clock(into); hev("([n, h]) => { const c = CREWVIEW.crew.season.cast.find(q => q.name === n); c.sit = Object.assign(c.sit || {}, { v: 0, t: Date.now() - h * 3600000 }); }", [A, hours])
+        hev("() => CREWVIEW.sleepTick()"); return hev("(n) => CREWVIEW.sitOf(n)", A)
+    a = sat([]); check("dry: two hours of day in a chair pay 0.5", a and abs(a["v"] - 0.5) < 0.01, a)
+    a = sat([[3, 0]]); check("raining all through: the chair pays 0", a and a["v"] == 0, a)
+    a = sat([[1, 0]]); check("rain for the second hour only: the dry hour pays, 0.25", a and abs(a["v"] - 0.25) < 0.01, a)
     check("no page errors on the host's page", not herr, herr)
     b.close()
 print("FAILS:", fails)

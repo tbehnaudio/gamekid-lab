@@ -249,7 +249,7 @@ See it all on `survivor_balance.html`.
 - One sky for everyone. Only the host sends it. It lasts while he has it on. (Host: Events, Weather, Rain on or off.)
 - Rain: a fire is no higher than steady (level 2) (C, a dial: `TUNE.rain.fire`). It pays and cooks at that level. Wood burns as usual. (Tom, 2026-12-10.)
 - Rain: sleeping on a mat pays 0 (Tom, 2026-12-10). Only a roof will keep you earning; none is built yet. This replaces "without a tarp everyone sleeps at 0.25".
-- Rain: a chair pays as it did, rain or shine (Tom, 2026-12-03). Checked against the 10 December words ("rest on the ground and on the platform"): the chair was not named, so the older rule stands until Tom says.
+- Rain: a chair or bench stops paying too (Tom, 2026-12-10: "It's the cleaner option"; replaces "rain or shine" of 3 December). Only the dry hours of day count.
 - When it rained is kept with the crew (`crew.weather`), so scores counted later still know which hours were wet.
 - Storm: every camp at once. Breaks the shelter, chairs and bench (a per-item setting). Fires and torches go out.
 - A wreck stays where it stood. Repair costs half, rounded up. No points while broken. It cannot be carried.

@@ -4716,3 +4716,9 @@ Tom: "let's start with the two-tier system"; the platform "made of bamboo and fr
   - **the beach hibiscus grows back twice as fast** (2 days and 1, it was 4 and 2). This is a change to a number already in the game.
   - With both: platform day 1, roof day 5, net day 11 to 15 by tribe size (aims: day 1 to 2, day 6 to 8, day 10 to 12). The roof is a day early and the net a little late for big tribes. Near enough to start; to be tuned.
 - **Not built, and said so:** the inside view with room for 14 (so for now the roof covers only its three tiles: three sleepers); the roof wearing in rain and mended with fronds; the tarp; the storm. The computer players do not build or use the shelter yet. Pictures are plain stand-ins.
+
+### 2026-12-10 05:47, by voice: a chair in the rain stops paying. A DECISION, BUILT
+
+- Asked which stands, "rain or shine" (3 December) or rain stopping rest (10 December), Tom: "Yes, a chair in the rain should stop paying. It's the cleaner option."
+- **So rain stops all rest that has no roof over it:** a mat on the ground, a mat on the platform, a chair, a bench (the pair's extra too). Only the dry hours count. **This replaces "a chair equals a bare mat, rain or shine" of 3 December.**
+- Built in `crew_score.js` (sleepTick); `tests/rain_test.py` checks it.
