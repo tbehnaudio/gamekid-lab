@@ -1,7 +1,7 @@
 # SURVIVE: handoff for a fresh chat
 
 Read this, then `RULES.md` (the rules that stand). `DESIGN.md` is the history: search it, do not read it whole.
-Update this page at the end of every work session. Last updated 2026-12-10.
+Update this page at the end of every work session. Last updated 2026-12-10 (after the night call of 9 December: its decisions are in `DESIGN.md`; built so far: the net and shoals, the wait at the water, gear wear).
 
 ## Start
 1. Pull `main`. Run `bash stories/survivor/tests/setup.sh` (tests: `tests/README.md`).
@@ -58,7 +58,7 @@ The list of files and what each holds is in `DRAWERS.md` (one place; not copied 
 - The clean-up of 9 and 10 December (three drawers, numbers, files by subject): `DRAWERS.md`.
 
 ## Next, in Tom's order (decided 2026-12-09)
-1. **The fast simulator: first version built 2026-12-10** (`node tools/survivor_sim.js`, `--page out.html` for the view page; findings in `DESIGN.md`, 2026-12-10). Next for it: Tom's reaction to what the perfect tribe shows (food is not scarce once the net is made; the two meters go flat), then the three kinds of player and the merge.
+1. **The fast simulator: first version built 2026-12-10** (`node tools/survivor_sim.js`, `--page out.html` for the view page; findings in `DESIGN.md`, 2026-12-10). It runs the perfect tribe at 6, 8 and 12 and sweeps dials (`DESIGN.md`, 2026-12-10, "three sizes and the first sweep"). Next for it: the shelter and weather (so storm and rain seasons can be tried), then the merge and people leaving.
 2. **The scoreboard,** for the host and crew only: season totals, since the last challenge, where points came from.
 3. Food dials by phase (tribes, merged; can follow head count), careful play paid gently in food.
 4. The test season's chart split (resting that earns, idle; minutes worked).

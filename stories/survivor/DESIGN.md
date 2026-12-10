@@ -4421,3 +4421,22 @@ Tom asked for Claude's open questions one at a time ("Next question"). Numbers a
 - Not built: the computer players' gear does not wear, and they still net only on a shoal.
 - 128 dials. Tests: `pole_test`, `net_test`, `shoal_test`, `fish_test` updated; the whole sweep before merge.
 
+### 2026-12-10, the simulator after the build: three sizes and the first sweep. BUILT (tools only)
+
+`node tools/survivor_sim.js` now also runs the perfect tribe at 6, 8 and 12 players, and tries 18 settings of the shoals and open water at each size. It follows the game's new rules: a wait is time standing at the water, an open-water net cast is empty half the time, made gear wears and is mended. The perfect tribe makes a pole each when the twine is there. View page: https://claude.ai/artifact/Q27RtXKY2in7e8u5JQhYWp
+
+**The perfect tribe now, a player a game day, from day 6 on** (all C):
+
+| Players | Work | Meals | Fish off the shoals | Open water | Land (grubs, coconuts) | Empty bellies at day's end |
+|---|---|---|---|---|---|---|
+| 6 | 80 min | 5.9 | 24% | 57% | 19% | 0.3 |
+| 8 | 92 min | 6.0 | 18% | 65% | 17% | 0 |
+| 12 | 66 min | 4.8 | 15% | 58% | 27% | 2.9 |
+
+- **Counting the wait at the water did what was wanted:** work went from about 10 minutes a player a day to about 80. Open water is the slow floor now.
+- **At six, shoal fish are a quarter of what is eaten,** with three shoals back in two days: today's numbers.
+- **A tribe of twelve goes short.** Three shoals and twelve hibiscus are the same at every camp, so twelve players share the shoals and cannot all have a pole. About three of twelve end the day empty. Grubs and coconuts scale by head; fish and twine do not.
+- **Twine has a job now.** The net came on day 13, not day 5, because poles and mending take twine first. Gear was mended 22 times in the season at six players.
+- **The sweep** (shoals 2 or 3; back in 1, 2 or 3 days; open water 3, 5 or 8 times the wait), marked against two aims of Claude's (C): shoal fish a quarter of the diet, and 30 to 60 minutes of work. Today's numbers rank third of 18. Nearest: two shoals back in one day (33%, 25%, 19% at 6, 8, 12 players; 65 to 85 minutes). Making open water slower only adds work. No setting reaches 30 to 60 minutes while the tribe eats six meals a day each: the work is the eating.
+- Still not in it: weather and the shelter (so no storm seasons yet), challenges, the merge, people leaving.
+
