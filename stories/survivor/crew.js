@@ -2673,7 +2673,7 @@
        picked up stayed in its pack through Clear board, with the pole, net and twine it had made; and its mat was still counted as laid. */
     if (S) (S.cast || []).forEach(c => { if (c.bot) { c.bot.pack = {}; delete c.bot.matAt; delete c.bot.torches; } });
     people.forEach(p => { p.tools = {}; });
-    if (S && S.begun) campFlints();                              // each camp's flint rock is part of the set too: a fresh one is laid
+    crew.flints = {};                                             // CLEAR BOARD CLEARS THE FLINT ROCKS (Tom, 2026-12-10, 11:15: "the flint rock should clear when the board clears. And it should be hidden in a new random spot at the beginning of the season"; till now Clear board laid a fresh one). None turns up again until a season begins (campFlints, at Begin)
     scoreBox.feed.length = 0; scoreBox.seen = {}; try { localStorage.removeItem(FEED_KEY); } catch (e) { /* fine */ }
     people.forEach(p => { p.matAt = null; p.packAt = null; p.has = []; delete p.torch; });
     sel = null; save(); made.clear(); cache.clear();

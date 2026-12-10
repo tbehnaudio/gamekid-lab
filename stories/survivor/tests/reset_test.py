@@ -57,9 +57,9 @@ with sync_playwright() as p:
         except Exception: pass
         pg.wait_for_timeout(250)
     st = frame().evaluate("() => [G.survivorGround().filter(g => g.item !== 'flintrock').length, G.S.flags.coconut, G.S.flags.hand, G.S.flags.matAt, G.S.flags.packAt]")
-    ok("the game is emptied: nothing lying but the flint rocks, nothing carried", st == [0, 0, None, None, None], st)
+    ok("the game is emptied: nothing lying, nothing carried", st == [0, 0, None, None, None], st)
     ok("the computer players' packs are emptied too: no flint rock, pole or net left in one (2026-12-09)", ev("() => CREWVIEW.crew.season.cast.every(c => !c.bot || !c.bot.pack || Object.keys(c.bot.pack).every(k => !(c.bot.pack[k] > 0)))"))
-    ok("one flint rock lies at each camp that has a tribe, and no more", ev("() => { const g = CREWVIEW.crew.ground.filter(q => q.item === 'flintrock'), camps = new Set(g.map(q => q.flint)); return g.length === camps.size && g.length >= 1; }"), ev("() => CREWVIEW.crew.ground.filter(q => q.item === 'flintrock').map(q => q.flint)"))
+    ok("Clear board clears the flint rocks: none lies after it (Tom, 2026-12-10)", ev("() => !CREWVIEW.crew.ground.some(q => q.item === 'flintrock')"), ev("() => CREWVIEW.crew.ground.filter(q => q.item === 'flintrock').map(q => [q.flint, q.x, q.y])"))
     ok("placed things, palms and rocks are gone; the season carries on", ev("() => CREWVIEW.crew.things.filter(c => !c.fixed).length === 0 && CREWVIEW.crew.season.begun && Object.keys(CREWVIEW.crew.palms || {}).length === 0"))
     ok("no page errors", not errs, errs); b.close()
 print("FAILS:", fails)

@@ -4990,3 +4990,12 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - **The simulator:** the perfect tribe cooks every fish, so a rack gives it nothing, and building one first only spends twine (it pushed the net from day 13 to 15 when tried). It is left out of the simulator's tribe. The rack is for the tribe with more fish than time; the core and casual levels share the cooking today, so they do not dry either. To look at when players' own habits are modelled.
 - **The trap in the water** (Tom, 11:11): set on a shallows tile close to shore, a bobber over it; its marked-out site and its heap stand in the water too. The marker is red on the beach. A from the shore facing it empties it. The picture: the basket's rim under the water, a line up to a red and white bobber, a ring round the bobber for each fish in it.
 - Not done: computer players using the rack, or building the trap.
+
+### 2026-12-10, about 11:15 to 11:19, by voice: the flint rock and Clear board, and where it hides. A FIX (BUILT) AND A DIRECTION (NOT BUILT)
+- Tom: "the flint rock should clear when the board clears. And it should be hidden in a new random spot at the beginning of the season." And: "It doesn't clear when the board clears ... when you press clear it just resets to the same spot every time."
+- **FIXED: Clear board removes the flint rocks and lays none.** Begin hides one in each camp at a new random spot. (Before, Clear board laid a fresh rock straight away, so it looked like it never cleared.) Test: `tests/reset_test.py`.
+- Tom on losing the flint: "that's the downside when a team doesn't have their flint ... hunt for your flint rock." He thought about making the made ones more fragile, then: "Never mind then."
+- **A DIRECTION, NOT BUILT: hide it far.** Tom: "I think the hiding spot should be far too ... all the way out to the outer boundaries of the map or of the camp within like five blocks of the outer boundary ... even on a big camp, it just means it's even more punishing, which is fine cause that's survivor. It's not always symmetrical."
+  - **CONFLICT, ASKED:** 2026-12-07 kept it within reach, 50 to 60 from the beach ("60 is our max"), the same luck for every tribe. This would replace that.
+  - Measured (tiles from the beach to camp-edge spots at least 50 out; nearest / middle / farthest): Tavua NE 50/97/196, Tavua SE 50/143/191, Tavua S 51/109/230, Monu SW 50/129/202, Monuriki 61/174/351.
+  - Proposed (C): within 5 tiles of the camp's edge, at least 50 from the beach, as a dial. Waiting on "build".

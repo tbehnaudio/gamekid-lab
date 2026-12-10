@@ -148,7 +148,7 @@ See it all on `survivor_balance.html`.
 ## Fire, pot, flint
 - One fire a camp. Three levels by wood. The camp's tribe earns 1 / 2 / 3 points an hour. A stick is an hour; a fire holds 8.
 - Only flint lights a fire. No rubbing sticks. Flint never lights a torch.
-- Flint (won or given): lights every time. Flint rock: one fire, spent, another turns up in that camp 50 to 60 tiles from the beach. A new place each time the rocks are laid. One in the hands lights it too.
+- Flint (won or given): lights every time. Flint rock: one fire, spent, another turns up in that camp 50 to 60 tiles from the beach. A new place each Begin. Clear board removes it and lays none. One in the hands lights it too.
 - One island rock a camp. It can be kept in reserve. A rock the host gives: one fire, no new one.
 - Pot: one place per person at the fire (within 3 steps), three at most. A lone cook stockpiles, only slower. This stops one player farming.
 - Batches: load, start, nothing added while it cooks. One clock, set by the slowest thing. Stopping restarts it.
