@@ -37,7 +37,7 @@ with sync_playwright() as p:
         if f["batch"] and "cooking" not in seen: seen["cooking"] = [k, f, w["can"], ev(RICE), ev("() => CREWVIEW.crew.ground.filter(g => g.item === 'pot').length")]
         if not ev("(n) => CREWVIEW.botJob(n)", A): break
     c = cast(A); f = ev(FIRE)
-    ok("by the pot's rules: water fetched from the well, the pot put on the fire, one portion in with a canteen of water, and it cooks (%s)" % seen.get("cooking"), "cooking" in seen and seen["cooking"][1] == {"pot": True, "food": 1, "batch": True} and seen["cooking"][2] == 0 and seen["cooking"][3] == 17 and seen["cooking"][4] == 0, seen)
+    ok("by the pot's rules: water fetched from the well, the pot put on the fire, the pot filled with two canteens, one portion in, and it cooks (%s)" % seen.get("cooking"), "cooking" in seen and seen["cooking"][1] == {"pot": True, "food": 1, "batch": True} and seen["cooking"][2] == 0 and seen["cooking"][3] == 17 and seen["cooking"][4] == 0, seen)
     ok("they stand by it, take it out cooked and eat: the belly at HALF HIGH (1.5), as cooked rice gives a player (after %d s)" % (k + 1), c["belly"] == 1.5 and f == {"pot": True, "food": 0, "batch": False} and c["deeds"].get("food") == 1, [c, f])
     ok("the pot stays on the fire; no coconut was touched", f["pot"] and palms() == 0 and not c["pack"].get("pot") and not c["pack"].get("rice"), [f, palms(), c["pack"]])
     # tribe-minded: rationed

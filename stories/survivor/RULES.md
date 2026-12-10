@@ -152,7 +152,7 @@ See it all on `survivor_balance.html`.
 - Pot: one place per person at the fire (within 3 steps), three at most. A lone cook stockpiles, only slower. This stops one player farming.
 - Batches: load, start, nothing added while it cooks. One clock, set by the slowest thing. Stopping restarts it.
 - Hotter fire cooks faster: x1, x1.5, x2. Anyone at the fire can take cooked food out.
-- Rice needs a canteen of water in the pot, and a container to carry it.
+- What is boiled (rice, cassava) needs water in the pot first: 2 canteens a batch (C), poured in one at a time by anyone at the fire (POUR WATER IN). Fish and grubs cook without. Taking the pot off tips the water out. Rice still needs a container to carry it. (Tom, 2026-12-09; built 2026-12-10; replaces one canteen a portion.)
 - TODO: players build the pit from 8 loose stones, one carried at a time.
 
 ## Water
