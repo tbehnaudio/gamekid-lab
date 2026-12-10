@@ -4784,3 +4784,14 @@ Tom: "the storm takes the roof and leaves the platform"; "start with half price 
 - **The warning is the host's to give, if he wants:** "if the host wants, they can start the rain cycle and that could be warning enough. Players might realize, oh, a storm could come." No warning is built in.
 - **A conflict to settle (Claude's catch):** the old rule says "no fires lit ... during a storm". A fire held to low only matters if one can burn. Either fires can be relit in a storm and burn no higher than low, or they cannot be lit at all and the low cap does nothing. Asked of Tom.
 - The old rule's "no mending during a storm" is not touched by this; it stands unless Tom says.
+
+### 2026-12-10 06:49, by voice: the weather ladder; Break as its own button. A DECISION AND A SPITBALL, NOT BUILT
+
+- **The fire in a storm: relit, held to low. DECIDED.** Claude laid out no fire at all against a fire relit at level 1 (a total ban takes the players' choices away and could starve a tribe in a long storm; survival games mostly let you light one in bad weather). Tom: "Okay, let's do that. Let's do a clear clear ladder." **This replaces "no fires lit during a storm"** in the old rule.
+- **The ladder:** clear, a fire can roar (3); rain, held to steady (2); storm, held to low (1). The storm still puts every fire out when it breaks things, so the tribe relights it in the storm.
+- **A SPITBALL (Tom: "I'm just spitballing here"), with Claude asked to weigh it:** "What if destroy the stuff was its own button? That way the host could run rain, then he could run a storm, and then for flavor at any point he could either break everything or he could even fake everyone out and not break everything. That could be even funnier."
+- **Sleep in a storm, a spitball:** "we could add some points back to sleeping ... in the light rain as long as you have a shelter but maybe the shelter doesn't work in a storm i don't know".
+- **Claude's recommendation (C), asked of Tom:**
+  - Break as its own button: yes. Three host controls, Rain, Storm, Break. Each one thing. The fake-out comes free.
+  - Sleep: keep one rule for rain and storm. A roof keeps you earning in both. In a fake-out storm the tribe that built its roof is rewarded for it; when the host presses Break, the roof is gone anyway and everyone is on 0. The storm's own sting is the fire, and the Break.
+  - Light rain already pays under a roof (built today); nothing to add back.
