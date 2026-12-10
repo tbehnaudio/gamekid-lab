@@ -5155,3 +5155,4 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
   - a pole that lasts 60 casts (not 30), mended for half: 30 / 20 twine; net 9, trap 12.
   - The freed twine brings the net about 4 days sooner, a little before the mid-game target (days 10 to 12). **Claude's pick: mend for 1 bamboo and 1 twine; if the net then feels early, nudge its price.** NOT BUILT, asked.
 - Price ladder: full set 128 of 128 pass (storm_test updated: a broken bench needs 10 bamboo and 2 twine, half of 20 and 4).
+- **16:42, Tom on the food chart: "palms are left over for food. But palms aren't eaten, they produce coconuts. Coconuts are eaten."** Fixed: every coconut the palms give flows through Coconuts; those never picked end as "On the palms". Firewood now has its own small chart into the fire (on the materials chart it dwarfed everything else).
