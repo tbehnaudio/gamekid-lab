@@ -5083,3 +5083,7 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - So this conflicts with 2026-12-09 ("fish about a quarter before the merge and about half after"): today fish are about nine tenths after it.
 - Open water slower (the fish that never runs out): it bites before the merge (perfect 0% to 17% empty at one and a half times the wait; mixed 19% to 30%) but not after it, where the net and the shoals carry the tribe.
 - **Who leaves (Tom, 14:03: "how are you deciding who gets eliminated"):** it was the last on the list (so casual first, and at the merge the newcomers first). Now anyone, by each season's draw, averaged over the ten. The results above did not change.
+- **14:05, the fish after the merge, run:** the net resting two or four times as long, and shoals back in 3 or 4 days (not 2): **no change at all** (perfect 5% empty after the merge, mixed 19%).
+  - Why: after the merge the tribe lives on open-water fishing (58 to 80 fish a day at 10 to 12 players; shoals give 18 every other day, land a handful). Open water never runs out, and every new mouth is also a new pair of hands to fish. So more players never means less food, only more fishing.
+  - The mixed tribe's 19% is the same in every trial: it is core and casual players being away at meal times, not a lack of food.
+  - **So the merge squeezes time, not food:** a perfect player works about 140 to 160 minutes a game day after the merge. To squeeze food it would take a limit on open water (for instance, so many open-water fish a camp a day). Asked of Tom.
