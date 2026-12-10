@@ -4460,3 +4460,10 @@ Asked because the simulator showed about three of twelve ending the day empty: s
 
 - **First come, first served.** Tom: "Yes, first come, first serve." Whoever lays their mat on the platform has the spot until they get up. Nobody can reserve one. (The lean-to sleeps 3, a tribe has 6 or more; the rest sleep on a mat beside it at the mat's rate, as logged on 9 December.)
 
+### 2026-12-10, 00:50 to 00:52, by voice: the first tier is the SHELTER PLATFORM. A DECISION (the name and the look), NOT BUILT
+
+- **Its name: the shelter platform.** Tom first said sleeping platform, then: "maybe instead we just call it shelter platform because we can almost imagine that it's the base of the shelter." (Not "lean-to".)
+- **Its look:** "made of bamboo and fronds, and it just kind of looked like a palm bed or something." A raised bamboo bed with fronds laid on it. No roof, so nobody expects it to keep rain off (the rain ladder of 9 December stands).
+- **So the upgrade reads as building up from the base:** the platform, then the shelter on it, then walls. It fits the one upgrade rule.
+- Cost, Claude's suggestion, not answered yet: bamboo and fronds only, no twine (20 bamboo, 30 fronds, C), so it can go up on day one or two; twine first comes in at the proper shelter.
+
