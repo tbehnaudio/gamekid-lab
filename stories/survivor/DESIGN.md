@@ -4906,3 +4906,13 @@ Built on Tom's "Build now" (07:12), from the decisions of 06:43 to 07:11.
   - a core or casual tribe on at the same hours: flatter still (100 / 99 / 95 today).
 - **Claude's reading (C):** the staircase is flat because nearly every point is shared or passive. Sleep at night is the same for everyone; the fire is the tribe's; food is caught for the tribe and a belly empties slowly; and the work is light (hardcore spends about 83 minutes a day), so two people on at a time can feed six. Effort is rewarded only through what a player eats while on.
 - **Three ways forward, asked of Tom:** (1) a faster belly, 8 hours (cheap, a dial, gets to about 91 / 86); (2) some points that only the doer earns (a point a fish caught, a stick carried: a design change, the one that would make a real staircase); (3) accept a gentler staircase on purpose, so casual players are not shut out (Tom, earlier: not to "make the game lame and boring for the early players").
+
+### 2026-12-10 08:41, by voice: look for the step player by player, not tribe by tribe. A DIRECTION; TRIED IN THE SIMULATOR
+
+- Tom: "Maybe you need to start taking into account the individual players and not just look at the tribe totals ... break it down and try to find that gradient or find that step within the players themselves."
+- **Built** (`tools/survivor_sim.js`, the mixed tribe; C): one tribe of two hardcore, two core and two casual. Food, water and sleep are each player's own; the fire and the camp are the tribe's, the same for all six (about 279 points each, near a fifth of what a player earns). Shelter beds go round fairly; a player on all day never sits (a chair pays only off-line).
+- **The step is clearer this way** (share of the hardcore pair, hardcore / core / casual; aim 100 / 85 / 60):
+  - today (belly 12, no chair cap): 100 / 94 / 89. Food 100 / 93 / 83; water 100 / 80 / 67; sleep and sitting 100 / 118 / 145 (upside down).
+  - belly 8, chair capped at 2 hours a day: 100 / 89 / 80. Food 100 / 85 / 74; sleep and sitting 100 / 102 / 104.
+  - belly 8, no chair pay at all: 100 / 88 / 79.
+- **Claude's reading (C):** inside one tribe the chair cap does what it could not do between tribes: it stops the casual player out-earning the hardcore one on sitting. What still flattens the step is what everyone gets alike: the shared fire and a night's sleep. To reach about 60 for casual, some points would have to go to the doer.
