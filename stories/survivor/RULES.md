@@ -146,6 +146,7 @@ See it all on `survivor_balance.html`.
 - TODO: snail under a log two people lift (2 meals). Giant clams by diving.
 
 ## Fire, pot, flint
+- DECIDED, NOT BUILT (2026-12-10): the fire pays only players who are logged on. Anyone can feed it.
 - One fire a camp. Three levels by wood. The camp's tribe earns 1 / 2 / 3 points an hour. A stick is an hour; a fire holds 8.
 - Only flint lights a fire. No rubbing sticks. Flint never lights a torch.
 - Flint (won or given): lights every time. Flint rock: one fire, spent, another turns up in that camp 50 to 60 tiles from the beach. A new place each Begin. Clear board removes it and lays none. One in the hands lights it too.

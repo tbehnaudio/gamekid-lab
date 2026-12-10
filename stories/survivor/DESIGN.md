@@ -5021,3 +5021,10 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
   - Fire on only: 100 / 84-86 / 74-75. Hardcore lose about 95 points a season too, as nobody is on at night.
   - The aim was about 100 / 85 / 60, so this steps closer.
 - Simulator fix (C): core and casual hours now shift by a day each day. Before, the same hours every day put one core player on at the good fishing times all season (96% of hardcore by luck).
+
+### 2026-12-10 12:34, by voice: the fire pays only players who are logged on. A DECISION, NOT BUILT (waits on "build")
+- Tom: "Fire should only pay players who are logged on." Before, at 11:48: "if you're logged on, then you're at camp and ... I consider that to be getting the points", "around the fire" as a figure of speech. And: the fire "still is a communal asset because anybody can feed the fire and keep it going. But in order to actually benefit from it, you have to be online."
+- The rule: anyone can feed the tribe's fire; its points go to each player of the tribe for the time they are logged on, wherever they are on the map. Away, only the body's states pay (a full belly, water drunk, rest).
+- This changes 2026-12-08 "one fire pays a tribe": still one fire a tribe pays, but now per logged-on player, not to the tribe as a whole.
+- Simulator (share of hardcore): casual 83-84 to 74-75, core 89-90 to 84-86. Hardcore lose about 95 points a season (no one is on at night).
+- Open for the build: what counts as logged on (the game page open, or also idle?), and whether the computer players count as logged on all the time.
