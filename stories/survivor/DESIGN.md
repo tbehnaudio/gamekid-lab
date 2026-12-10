@@ -4615,3 +4615,17 @@ Claude had picked "the fish trap comes in after the merge". Tom chose otherwise.
 - To settle when it is built: whether a count the tribe already has enough of looks different from one it is short of (C: yes, the short ones dimmer or marked, so "what are we missing" is read at a glance).
 - **Every cost looks the same** (Tom, 01:49; Claude had picked marking the ones you are short of). "Every cost should just look the same. And if we want to make it smarter, then we could work on that." His worry: it "would have to keep track of like every piece of wood that was collected and brought into the vicinity ... an extra layer of tracking things that doesn't really have much of a payoff. We can just keep it simple." (For the record: the game already knows what is in your own pack and what a started build site still needs, so marking against those would need no new tracking; marking against what the whole camp holds would. Kept simple, as he says: no marking.)
 
+### 2026-12-10 01:50, by voice: the build order through a season, as targets. AGREED, to tune as we go
+
+Tom: "that sounds about right to me, we can tune it as we go." For a well-run tribe (C; the prices are tuned to land these, nothing is locked by day):
+
+| When | What |
+|---|---|
+| Day 1 or 2 | the shelter platform, a pole |
+| Day 6 to 8 | the roof |
+| Day 10 to 12 | the net |
+| After the merge (day 13) | the fish trap, the big fire |
+| Day 18 to 20 | the raft |
+
+The simulator reports the day each is built whenever prices change, against this table.
+
