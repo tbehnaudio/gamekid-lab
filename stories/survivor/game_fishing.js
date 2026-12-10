@@ -54,7 +54,7 @@ window.SURVIVOR_G_FISH = function (HOST) {
       if (q.spear && ++q.spear.t >= FISH.beat) {                 // the spear lands
         const s = q.fish, hit = s && !s.fled && Math.abs(s.x - q.spear.x) <= FISH.reach[0] && Math.abs(s.y - q.spear.y) <= FISH.reach[1];
         q.splash = { x: q.spear.x, y: q.spear.y, t: 14 }; q.spear = null;
-        if (hit && HOST.gain('fish')) { q.got = true; q.fish = null; { const sh = hereShoal(); if (sh) shoalTake(sh, 1); } f.fishNext = nextFish(); G.audio.sfx('win'); G.unlock('fish'); q.over = { t: 70, text: 'A FISH!' }; }
+        if (hit && HOST.gain('fish')) { q.got = true; HOST.doer('fish'); q.fish = null; { const sh = hereShoal(); if (sh) shoalTake(sh, 1); } f.fishNext = nextFish(); G.audio.sfx('win'); G.unlock('fish'); q.over = { t: 70, text: 'A FISH!' }; }
         else { G.audio.sfx('bump'); if (s) s.fled = true; if (q.left <= 0) q.over = { t: 70, text: 'NO THROWS LEFT' }; }
       }
     }
@@ -119,6 +119,7 @@ window.SURVIVOR_G_FISH = function (HOST) {
       const sh = shoalAt(w.x, w.y), f1 = HOST.F(); if (!sh) f1.netWait = NET.rest * 1000; f1.netWear = (f1.netWear || 0) + 1;
       const n = sh ? shoalTake(sh, NET.fish[0] + Math.floor(Math.random() * (NET.fish[1] - NET.fish[0] + 1))) : (Math.random() < NET.empty ? 0 : NET.open);   // open water: one fish or none (Tom, 2026-12-09: "some odds of nothing coming up")
       G.unlock('net'); G.audio.sfx(n ? 'win' : 'bump'); if (!n) G.toast('AN EMPTY NET'); if (f1.netWear >= NET.lasts) G.toast('THE NET IS WORN OUT');
+      if (n) HOST.doer('fish', n);   // (the net's catch is the caster's to be paid for; whoever picks a fish up eats it)
       for (let i = 0; i < n; i++) await HOST.drop('fish', P.tx, P.ty);
     });
   }
@@ -156,7 +157,7 @@ window.SURVIVOR_G_FISH = function (HOST) {
         continue;
       }
       if (q.bite > 0) {                                          // it is under: now
-        if (b === 'a') { if (HOST.gain('fish')) { q.got = true; f.poleWear = (f.poleWear || 0) + 1; { const sh = hereShoal(); if (sh) shoalTake(sh, 1); } G.audio.sfx('win'); G.unlock('pole'); q.over = { t: 70, text: 'A FISH!' }; } else q.over = { t: 70, text: 'NO ROOM' }; f.biteNext = nextBite(); q.bite = 0; continue; }
+        if (b === 'a') { if (HOST.gain('fish')) { q.got = true; HOST.doer('fish'); f.poleWear = (f.poleWear || 0) + 1; { const sh = hereShoal(); if (sh) shoalTake(sh, 1); } G.audio.sfx('win'); G.unlock('pole'); q.over = { t: 70, text: 'A FISH!' }; } else q.over = { t: 70, text: 'NO ROOM' }; f.biteNext = nextBite(); q.bite = 0; continue; }
         if (--q.bite <= 0) { f.biteNext = nextBite(); G.audio.sfx('bump'); q.splash = { x: q.float.x, y: q.float.y, t: 14 }; q.missed = 90; }
       } else { if (q.missed > 0) q.missed--; if (b === 'a') { q.float = null; continue; }   // {A} with nothing on it: he pulls it in, to drop it again
         if (Date.now() >= f.biteNext) { q.bite = POLE.bite; G.audio.sfx('select'); } }

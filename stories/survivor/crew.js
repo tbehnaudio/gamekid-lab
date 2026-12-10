@@ -183,7 +183,8 @@
     const p = person('YOU'); if (!p || queued(p)) return;          // still in the queue: their screen is only the logo, so what it says is old
     if (m.world) { m = Object.assign({}, m, { map: 'world', x: m.world.x, y: m.world.y }); }   // out on the big island: the place is in whole-island tiles
     else return;
-    if (m.deeds && p.cast) p.cast.deeds = Object.assign(p.cast.deeds || {}, m.deeds);   // what they have done for the tribe, as their game counts it (the computer players' votes)
+    if (m.deeds && p.cast) p.cast.deeds = Object.assign(p.cast.deeds || {}, m.deeds);
+    if (m.doer && p.cast) p.cast.doer = Object.assign({}, m.doer);   // the jobs that pay their doer, as their game counts them   // what they have done for the tribe, as their game counts it (the computer players' votes)
     p.tools = m.tools || {}; p.gameName = m.me || 'YOU';              // what tools ride with them, and what their game calls itself (THE TOOLS GO HOME)
     const moved = !p.seen || p.map !== m.map || p.x !== m.x || p.y !== m.y;
     if (p.seen && moved) p.trail.push([p.map, p.x, p.y]);

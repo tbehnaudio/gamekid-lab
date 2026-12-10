@@ -4932,3 +4932,10 @@ Built on Tom's "Build now" (07:12), from the decisions of 06:43 to 07:11.
 - **Doer points:** a small number of points to the player who does a job: catching a fish, carrying wood to the fire, putting a piece into something being built. Most points stay shared.
 - **Low to start** (Tom: "you're gonna make them low ... to start with?"; Claude: yes, about half a point a fish caught and small amounts for other jobs; "It's easier to add a bit than to take points away from players").
 - Why it matters for the merge (Tom): the individual game needs a way to reward individual work, and this is it, ready.
+
+### 2026-12-10, BUILT: doer points
+
+- **The numbers** (low to start, C, `TUNE.doer`): a fish caught 0.5; a stick put on the fire 0.05; a piece put into a build (or a roof mend) 0.05. A net's catch pays the caster.
+- **In the game:** each player's game counts their jobs and sends them; the host's page pays them, a computer player's too. The tribe's score has a sixth row, Doer.
+- **The simulator first** (C), the mixed tribe, player by player (hardcore / core / casual): none 100 / 89 / 80; today's 100 / 88 / 77; twice 100 / 87 / 75; four times 100 / 86 / 70. At today's strength doer points are about 6% of a hardcore player's season (about 95 points of 1,591). The simulator shares an hour's jobs evenly among those on that hour; in play the grinder who does more of them gets more, so the real step should be a little steeper.
+- **Claude's reading:** low doer points nudge it; to reach about 60 for casual they would need four times today's or more. Left low as Tom said, to raise once played.
