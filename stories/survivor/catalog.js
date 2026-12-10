@@ -186,7 +186,7 @@
     fire:   {hours: 8, stick: 1, pot: 3, carry: 6, near: 3, water: 2, pts: [0, 1, 2, 3], cook: [0, 1, 1.5, 2]},   // hours a full fire burns; what a stick adds; ...; the points and the cooking speed of each level (what a tree gives: RESOURCES.tree)
     /* ---- carrying and reaching */
     pack:   {slots: 9},   // slots in the backpack
-    reach:  {place: 3, magnet: 1.5, flint: [50, 60]},   // tiles a build can be placed from you; tiles a thing flies to your hand from; a camp's flint rock lies this far from its beach
+    reach:  {place: 3, magnet: 1.5, flint: [90, 110]},   // tiles a build can be placed from you; tiles a thing flies to your hand from; a camp's flint rock lies this far from its beach
     /* ---- getting food */
     shoal:   {n: 3, fish: 6, back: 2, stay: 2, band: 40, reach: 2, fast: 0.5, open: 3},   // (C) shoals by a camp at a time; fish in one; days before an emptied one is back, elsewhere; days before every shoal moves on and is full again, fished or not; how far from the camp's beach they may lie; how near the cast must land, tiles; the wait on a shoal, times; the wait in open water, times
     net:     {fish: [3, 3], near: 2, work: 6, open: 1, rest: 270, empty: 0.5, lasts: 20, mend: 0.5},   // the made net: fish a cast on a shoal (three, every time: Tom, 2026-12-09); how near the second person stands; presses of A a cast takes; (C) fish a cast in open water; seconds of standing at the water with it before the next cast there (the spear's pace: 90 seconds, times three); how often an open-water cast comes up empty; casts before it is worn out; the share of its price that mends it

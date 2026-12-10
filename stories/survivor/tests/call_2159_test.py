@@ -25,7 +25,7 @@ with sync_playwright() as p:
     ok("every camp: 48 coconut palms within 60 of its beach (2026-12-08; it was 24 within 25)", len(r) == 5 and all(c["palms"] == 48 for c in cnt.values()) and all(v["palms"][1] <= 60 for v in r.values()), cnt)
     ok("every camp: 24 live rocks, 10 to 40 out", all(v["rocks"][0] == 24 and v["rocks"][1] >= 10 and v["rocks"][2] <= 40 for v in r.values()))
     ok("every camp: 20 bamboo stands, 12 to 60 out (it was 5, 20 to 50)", all(c["bamboo"] == 20 for c in cnt.values()) and all(v["stands"][0] == 20 and v["stands"][1] >= 12 and v["stands"][2] <= 60 for v in r.values()), cnt)
-    ok("every camp: the flint rock 50 to 60 out, the longest trip", all(v["flint"][0] >= 50 and v["flint"][1] <= 60 for v in r.values()))
+    ok("every camp: the flint rock 90 to 110 out, the longest trip (2026-12-10; it was 50 to 60)", all(v["flint"][0] >= 90 and v["flint"][1] <= 110 for v in r.values()))
     # THE NORTH-EAST PIER is the North-East camp's
     pier = ev("() => { const G = %s, P = G.ISLAND_SET.piers[2]; const out = []; for (let k = 0; k <= 10; k++) { const x = Math.round(P[0][0] + (P[1][0] - P[0][0]) * k / 10), y = Math.round(P[0][1] + (P[1][1] - P[0][1]) * k / 10); out.push(G.survivorCampOf(x, y)); } return out; }" % G)
     ok("the whole North-East Pier is the North-East camp's ground, shore to end", all(q == "TAVUA: NORTH-EAST CAMP" for q in pier), pier)

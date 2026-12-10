@@ -336,6 +336,7 @@
       return got >= want; });
     return got; }
   const canesAt = (k, now) => { const BM = HOST.TAB('BAMBOO'), q = ((HOST.crew.bamboo || {})[k] || [0, 0]).slice(); { const r = GROW(q[0], q[1], BM.each, BM.gaps || [BM.regrow / 24], now); q[0] = r[0]; q[1] = r[1]; } return { q, left: BM.each - q[0] }; };   // a bamboo stand, as the game counts it (data.js, standNow)
+  const FLINTR = () => window.SURVIVOR_CATALOG.TUNE.reach.flint;   // the band the flint rock lies in, tiles from the beach
   const nearHome = (p, c, r) => Math.max(Math.abs(c.x - p.home.x), Math.abs(c.y - p.home.y)) <= (r || BOTS.reach);
   const siteWants = c => { const n = typeof c.need === 'number' ? { bamboo: c.need } : (c.need || {}), g = typeof c.got === 'number' ? { bamboo: c.got } : (c.got || {}); return Math.max(0, (n.bamboo || 0) - (g.bamboo || 0)); };
   const botSite = p => HOST.crew.things.find(c => c.kind === 'site' && c.map === 'world' && nearHome(p, c) && siteWants(c) > 0 && !botClaim['site' + c.id]) || null;
@@ -560,8 +561,8 @@
        hunting for it. whether or not they have ... the reward flint"). They do not know where it lies: a walk to somewhere round the
        camp, and a look about. With the fire cold and no flint to hand, everyone goes; otherwise only the keenest on fire. */
     const pit = HOST.crew.things.find(c => c.kind === 'firepit' && c.map === 'world' && HOST.fireTribe(c) === p.tribe && nearHome(p, c)), dark = !!pit && !(pit.until > now) && !rockIn && !flintNear(p);
-    add('hunt', rockIn || !(HOST.crew.ground || []).some(g => g.map === 'world' && (g.item === 'flintrock' || g.item === 'flintrock_g') && nearHome(p, g, 60)) ? 0 : dark ? 3 : 0.34, 0.34 + dial('fire'), () => { for (let i = 0; i < 8 && !p.job; i++) {
-      const a = Math.random() * Math.PI * 2, r = 6 + Math.random() * (BOTS.reach - 6), to = HOST.nearest(Math.round(p.home.x + Math.cos(a) * r), Math.round(p.home.y + Math.sin(a) * r), HOST.walkable, 6); if (!to) continue;
+    add('hunt', rockIn || !(HOST.crew.ground || []).some(g => g.map === 'world' && (g.item === 'flintrock' || g.item === 'flintrock_g') && nearHome(p, g, FLINTR()[1] * 2)) ? 0 : dark ? 3 : 0.34, 0.34 + dial('fire'), () => { for (let i = 0; i < 8 && !p.job; i++) {
+      const a = Math.random() * Math.PI * 2, FB = FLINTR(), r = 6 + Math.random() * (FB[1] + 10 - 6), to = HOST.nearest(Math.round(p.home.x + Math.cos(a) * r), Math.round(p.home.y + Math.sin(a) * r), HOST.walkable, 6); if (!to) continue;   // anywhere out to the far edge of the rock's band (catalog.js, TUNE.reach.flint): they do not know where it lies
       botGo(p, { kind: 'hunt', limit: BOTS.huntMins * 3600 }, [to.x, to.y], () => { botFind(p); HOST.quiet(); botHome(p); }); } });
     /* company */
     const mate = dial('company') > 0 ? HOST.people.filter(q => q !== p && q.cast && q.cast.tribe === p.cast.tribe && q.seen && !q.away && q.map === 'world' && Math.abs(q.x - p.x) + Math.abs(q.y - p.y) <= 40).sort((a, b) => (Math.abs(a.x - p.x) + Math.abs(a.y - p.y)) - (Math.abs(b.x - p.x) + Math.abs(b.y - p.y)))[0] : null;

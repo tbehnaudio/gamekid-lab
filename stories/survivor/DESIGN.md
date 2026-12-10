@@ -5040,3 +5040,8 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
   - Correction: on the call Claude said two to three times would bring casual to about 76; the run shows 79 to 81. Four times gives 77.
 - **Built (C): three times today's.** A fish 1.5, a stick 0.15, a piece into a build 0.15. Middle of the range, still under a fifth of a hardcore season.
 - What the doer points cannot do: core barely moves (90 to 86 even at six times). Doer points split casual from the rest; the core step has to come from elsewhere (the belly, or what core players do with their hours).
+
+### 2026-12-10 12:38, by voice: "Yes, those should be built." The flint rock 90 to 110 out: BUILT. The host's map: waits on the simulator-window question
+- `TUNE.reach.flint` is [90, 110]. Every camp has land that far out.
+- The computer players' hunt walks anywhere out to the far edge of the band (they do not know where it lies), and they count a rock as theirs to hunt up to twice the band out. Before, both were a fixed 60.
+- Tests: flint_test, call_1930_test, call_2159_test (the band), bot_flint_test.
