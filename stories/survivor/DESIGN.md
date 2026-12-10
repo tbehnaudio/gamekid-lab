@@ -4527,3 +4527,9 @@ Tom: "I am thinking that maybe this is too complicated or this could get too com
 - Tom: "I'm definitely design minded and visual, and I care about the visual art. But I'm also very technical minded, and I'm an engineer at heart. And I respect engineering and the plumbing and the core bones and structure of a game. And I believe that even a game that has no pictures at all can be a better game than a bad game that has beautiful pictures. So I care more about the game working and being balanced and then I do the artwork later and don't labor it in the meantime."
 - **So:** rules and balance first. A new thing gets a plain stand-in picture, good enough to read, and no more time than that. The art pass comes later, and the three drawers mean it can be swapped in without touching a rule. This is not "art does not matter".
 
+### 2026-12-10 01:24, by voice: rain knocks the fire down. A DECISION, NOT BUILT
+
+- Tom (Claude had suggested rain leave the fire alone): "You know, the rain does do something to the fire. It knocks it down, so it can't get to full power."
+- **So rain has two jobs:** it stops rest for anyone without a roof, and while it falls a fire cannot be at its top level.
+- (C, to start, a dial) In rain the fire is held to "steady", one level under "roaring": it pays 2 points an hour, not 3, and cooks at the steady speed. Wood burns as usual. When the rain stops it can roar again. A storm still puts fires out.
+
