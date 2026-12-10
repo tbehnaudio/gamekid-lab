@@ -5093,3 +5093,12 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - Tom: "Yes, that's perfect for the merge because that's when it's individual and people should be rewarded more for their individual efforts."
 - **So no cap on open-water fish,** and no extra food squeeze at the merge. The squeeze is the work.
 - **Flag (Claude's catch):** this sets aside the 11:10 leaning that food tightens with the head count at the very end of the season, and the 2026-12-09 leaning of fish about half the diet after the merge. With open water feeding the tribe, shrinking the land changes nothing. Both are left as notes, not to be built.
+
+### 2026-12-10 14:16 to 14:17, by voice: open water slower after the merge (run); who leaves when (kept)
+- Tom: "You still could reduce fishing rates as well after the merge, and that would put even more of a clamp on it." / "I believe that would be a good thing to check."
+- **Run (mixed tribe, ten seasons, the wait for an open-water bite times 1, 1.5, 2, 3 from the merge on):** the work goes up (89, 125, 161, 234 minutes a player a game day), but nothing else moves: empty bellies 18% every time, and the grades after the merge stay 100 / 85 / 72 (points a day present: 60 / 51 / 43).
+  - Why: in the simulator everyone who is on has spare time, so a slower fish is just more of their hour spent fishing; the food still comes in. The clamp only bites once the hours run out (about three times as slow), and then it is the work, not the grades, that shows it.
+  - Caution (Claude): the simulator's players never tire of fishing. Real players will; a slower fish may thin the grades in real play where it does not here. A first real season will tell.
+  - Not set: left at today's rate unless Tom wants it.
+- **Who leaves when:** Claude's pick, keep the made-up schedule (three tribes of six; two leave this tribe before day 13; eight join at the merge; nine leave after, to a final three) until Tom has talked pacing with the host. Tom: "Yeah. Keep it as it is."
+- The simulator now keeps each player's own place in the mix when others leave, and who leaves is drawn at random.
