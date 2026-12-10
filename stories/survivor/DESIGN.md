@@ -4446,4 +4446,5 @@ Asked because the simulator showed about three of twelve ending the day empty: s
 
 - **No. Shoals and twine stay the same at every camp, whatever the tribe's size.** Tom: "I feel like it's fine for people to be a little hungrier. Because in reality, there's going to be people who don't log on as much and so on and so forth." This keeps the earlier decisions that fish is not scaled and twine is per camp.
 - On everyone in a big tribe having a pole: Tom: "I don't think I like everyone being able to have a pole necessarily." So gear staying short at a big camp is fine too.
+- Tom, on why: "I believe that fits with our idea of scarcity. And difficulty." A bigger tribe sharing the same water is the scarcity meter at work, by size.
 
