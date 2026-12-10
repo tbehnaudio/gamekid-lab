@@ -241,7 +241,7 @@ const mixedAt = () => { const r = season('mixed', 6), last = r.days[r.days.lengt
 const mixedTrial = [12, 10, 8].map(bh => { const L = withDials({ 'belly.hours': bh }, mixedAt), P = L[0], pc = (v, b) => b ? Math.round(100 * v / b) : 0;
   return { bellyHours: bh, now: bh === T.belly.hours, points: L.map(q => Math.round(q.total)), all: L.map(q => pc(q.total, P.total)), own: L.map(q => pc(q.total - q.shared, P.total - P.shared)), food: L.map(q => pc(q.food, P.food)), water: L.map(q => pc(q.water, P.water)), sleep: L.map(q => pc(q.sleep, P.sleep)), doer: L.map(q => pc(q.doer, P.doer)), doerPts: L.map(q => Math.round(q.doer)), shared: Math.round(P.shared) }; });
 /* the doer points at a few strengths: none, today's, twice, four times */
-const doerTrial = [0, 1, 2, 4].map(m => { const o = {}; ['fish', 'wood', 'build'].forEach(k => { o['doer.' + k] = T.doer[k] * m; }); const L = withDials(o, mixedAt), P = L[0], pc = (v, b) => b ? Math.round(100 * v / b) : 0;
+const doerTrial = [0, 1, 2, 3, 4, 6].map(m => { const o = {}; ['fish', 'wood', 'build'].forEach(k => { o['doer.' + k] = T.doer[k] * m; }); const L = withDials(o, mixedAt), P = L[0], pc = (v, b) => b ? Math.round(100 * v / b) : 0;
   return { times: m, fish: T.doer.fish * m, points: L.map(q => Math.round(q.total)), all: L.map(q => pc(q.total, P.total)), doerPts: L.map(q => Math.round(q.doer)), share: Math.round(100 * P.doer / P.total) }; });
 /* THE TRAP TRIAL (Tom, 2026-12-10, 01:28: "does the balance shift actually mean that it matters?" with many traps). The perfect tribe at three
    sizes, allowed 0 to 6 traps (the game's cap is none). When the net, the roof and the first trap come; fish from traps; points; empty bellies. */

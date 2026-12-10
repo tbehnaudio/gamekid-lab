@@ -5031,3 +5031,12 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - **12:36, by voice: away earns a lower share, not nothing. A PROPOSAL, ASKED.** Tom: "what if ... it was just a different, a lower payout, like the sleeping went by quarter points. So maybe it can still earn something, and then that would still incentivize keeping the fire lit." (Against Claude's worry that tribes would let the fire die overnight to save wood.)
   - Simulator (share of hardcore, hardcore / core / casual): shared 100 / 90 / 83; away nothing 100 / 86 / 74; away a quarter 100 / 87 / 76; away a half 100 / 88 / 78.
   - A quarter keeps nearly all the staircase and gives the overnight fire a reason. It still needs "logged on" defined.
+
+### 2026-12-10 12:37 to 12:38, by voice: tune the doer points first; the fire stays shared for now. A DECISION, BUILT
+- Tom asked whether tracking who is logged on adds complication, and whether tuning could do it instead. Claude: a little (idle players, dropped connections, how computer players count), and paying for being logged on rewards presence, not play; doer points reward doing. Tom: "Yeah, it suits me. Let's start by tuning doer points first."
+- So the fire stays shared. The logged-on fire (with a quarter for players away) stays logged above as a flavor idea, to come back to if tuning falls short.
+- Simulator, the mixed tribe (share of hardcore, hardcore / core / casual; doer points as a share of a hardcore season):
+  - none 100 / 90 / 86; today x1 100 / 89 / 83 (6%); x2 100 / 89 / 81 (12%); **x3 100 / 88 / 79 (17%)**; x4 100 / 87 / 77 (21%); x6 100 / 86 / 73 (29%).
+  - Correction: on the call Claude said two to three times would bring casual to about 76; the run shows 79 to 81. Four times gives 77.
+- **Built (C): three times today's.** A fish 1.5, a stick 0.15, a piece into a build 0.15. Middle of the range, still under a fifth of a hardcore season.
+- What the doer points cannot do: core barely moves (90 to 86 even at six times). Doer points split casual from the rest; the core step has to come from elsewhere (the belly, or what core players do with their hours).

@@ -265,7 +265,7 @@ See it all on `survivor_balance.html`.
 - No cap on how many (a dial to add if needed).
 
 ## Doer points (BUILT 2026-12-10)
-- A small extra to whoever does a job, on top of what the tribe shares (Tom, 2026-12-10, 08:47). Low to start (C, dials, `TUNE.doer`): a fish caught 0.5; a stick put on the fire 0.05; a piece put into a build or a roof mend 0.05.
+- A small extra to whoever does a job, on top of what the tribe shares (Tom, 2026-12-10, 08:47). (C, dials, `TUNE.doer`; tripled 2026-12-10 12:38): a fish caught 1.5; a stick put on the fire 0.15; a piece put into a build or a roof mend 0.15.
 - A net's catch is the caster's to be paid for; whoever picks a fish up eats it.
 - Counted by each player's game, paid on the host's page; a computer player's the same. Shown as Doer in the tribe's score.
 
