@@ -4881,3 +4881,16 @@ Built on Tom's "Build now" (07:12), from the decisions of 06:43 to 07:11.
 - **What the simulator shows today (C),** the perfect tribe of six against the computer players' way, points a tribe over the season: food 6,405 against 1,902 (64% of the perfect tribe's points); fire 1,664 against 1,251; water 936 and 936; sleep and sitting 941 against 0; camp 12 and 10.
 - **Claude's reading of why (C):** food pays by how full the belly is and the perfect tribe keeps it high, so effort multiplies it; water is one drink that fills you, so nothing more is gained by trying harder; sleep is all or nothing in the comparison (the slow season's computer players never logged off); camp points are flat and few.
 - **What has to come first:** the comparison is perfect against computer players, not the three levels Tom drew. The core and casual levels in the simulator (planned) make the real staircase; then each kind of point is tuned toward the even step.
+
+### 2026-12-10 08:36, by voice: "Yes, do that." BUILT: hardcore, core and casual in the simulator
+
+- **The three levels** (`tools/survivor_sim.js`, PLAYS; C): all play as well as the perfect tribe (the min-maxer, "hardcore"); core is on two hours in three of light, casual one in three, staggered so someone in the tribe is usually about. Off by day they sit in a chair if the camp has one and it is dry; every night they sleep on their mat. These are assumptions about people, to be checked against real play.
+- **What it shows, points a player at the end of the season, as a share of hardcore** (aim about 100, 85, 60):
+  - all: 1,660 / 1,554 / 1,488, so 100 / 94 / 90. **Far too flat.**
+  - food: 100 / 92 / 87. Drops, but little: a belly takes 12 hours to empty, so a player on a third of the time still eats most meals.
+  - water: 100 / 82 / 76. The closest to the aim.
+  - fire: 100 / 100 / 100. Flat: one fire for the tribe, and somebody is always about to feed it.
+  - sleep and sitting: 100 / 104 / 107. **Upside down:** the less you play, the longer you sit in a chair off-line, and a chair pays.
+  - camp: equal, and too small to matter.
+- Tom's earlier sketch compared hardcore with the computer players and saw food as a blowout. Against core and casual the opposite shows: effort barely matters. Both are true; the first is skill (eating early, sharing), the second is time.
+- Asked whether this is the setting to tune toward, and which levers; nothing tuned yet.
