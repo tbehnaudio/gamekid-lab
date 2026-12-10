@@ -16,9 +16,9 @@ const LATE = +(process.env.LATE || 2), DAYS = 26, H = 3600000, DAY = 24 * H, mea
 /* ---------------- HOW A TRIBE PLAYS (C: these are assumptions about people, not numbers of the game) ---------------- */
 const PLAYS = {
   perfect: { name: 'The perfect tribe', say: 'Everyone is on for every hour of light, sleeps on a mat every night, shares everything, wastes nothing.',
-    hit: 1, poleHit: 1, careful: true, share: true, eatBelow: 2, lazy: 0, carry: T.fire.carry, fireAt: 3, drinkAt: 3, builds: true, sits: true, net: true, nights: 'asleep', cooks: 1 },
+    hit: 1, poleHit: 1, careful: true, share: true, eatBelow: 2, lazy: 0, carry: T.fire.carry, fireAt: 3, drinkAt: 3, builds: true, sits: true, net: true, nights: 'asleep', cooks: 1, attends: false },   // attends false: the wait for a bite runs while he is away (as the game has it), so he comes back only to strike
   bots: { name: 'The computer players\' way', say: 'As the computer players play today: eat only when empty, after a wait; strip what is nearest; fish alone.',
-    hit: B.fishHit, poleHit: B.poleHit, careful: false, share: false, eatBelow: B.eatAt + 0.5, lazy: B.lazy / 2 + LATE /* the catalogue's wait (half of 'up to lazy'), plus LATE hours FITTED to the slow season (C): the time they lose walking, giving jobs up and waiting on each other */, carry: B.carry, fireAt: B.woodAt + 1, drinkAt: 2, builds: true, sits: false, net: true, fishAt: B.fishAt, nights: 'up', cooks: 0.4, order: ['coconut', 'grub', 'net', 'pole'] }   // nights 'up': the slow test season ran them with no hours set, so they never logged off. cooks: the share of what they find that they cook, FITTED to that season (C)
+    hit: B.fishHit, poleHit: B.poleHit, careful: false, share: false, eatBelow: B.eatAt + 0.5, lazy: B.lazy / 2 + LATE /* the catalogue's wait (half of 'up to lazy'), plus LATE hours FITTED to the slow season (C): the time they lose walking, giving jobs up and waiting on each other */, carry: B.carry, fireAt: B.woodAt + 1, drinkAt: 2, builds: true, sits: false, net: true, fishAt: B.fishAt, attends: true, nights: 'up', cooks: 0.4, order: ['coconut', 'grub', 'net', 'pole'] }   // nights 'up': the slow test season ran them with no hours set, so they never logged off. cooks: the share of what they find that they cook, FITTED to that season (C)
 };
 
 /* ---------------- time: what a thing costs in seconds, from the catalogue's own ticks and tiles ---------------- */
@@ -74,19 +74,23 @@ function season(playId, n) {
       /* 3. food: find it (cheapest seconds first), cook it, eat it */
       const due = p => !PL.lazy || (p.next > 0 && t >= p.next), meal = () => S.cooked + S.raw.grub + S.raw.fish, hungryNow = up.filter(p => stepOf(p.v) < PL.eatBelow && due(p)).length, byCost = (a, b) => a.s / a.n - b.s / b.n;
       const target = PL.share ? up.length * 2 : hungryNow;                     // the perfect tribe keeps two meals a head by; the others fetch when hungry
+      /* the clocks: a bite comes after a wait whether or not he stands there (game_fishing.js). So a pole gives at most an hour of waiting an hour, a head; the net in open water, an hour a net */
+      let poleClock = up.length * 3600 * (S.pole ? 1 : 0), netClock = S.net ? 3600 : 0; const strike = T.pole.bite * TICK + walk([0, T.shoal.band]) / 4, wait = w => PL.attends ? w : 0;
       const sources = () => { const L = [], sh = shoals.find(s => s.left > 0);
         if (S.net && sh && up.length >= 2 && PL.net) L.push({ k: 'net', s: 2 * (T.net.work * PRESS + walk([0, T.shoal.band])), n: Math.min(sh.left, mean(T.net.fish)), sh });
         if (rocksLeft > 0 && grubsLeft > 0) L.push({ k: 'grub', s: (WORK + walk(R.rock.camp.band) / 4) / (grubsLeft / rocksLeft), n: 1 });
-        if (S.pole && sh) L.push({ k: 'pole', s: poleWait() * T.shoal.fast / PL.poleHit + T.pole.bite * TICK, n: 1, sh });
-        if (S.pole && !sh && (!PL.fishAt || true)) L.push({ k: 'open', s: poleWait() * T.shoal.open / PL.poleHit + T.pole.bite * TICK, n: 1 });
+        const wS = poleWait() * T.shoal.fast / PL.poleHit, wO = poleWait() * T.shoal.open / PL.poleHit;
+        if (S.pole && sh && poleClock >= wS) L.push({ k: 'pole', s: wait(wS) + strike, n: 1, sh, clock: wS });
+        if (S.pole && !sh && poleClock >= wO) L.push({ k: 'open', s: wait(wO) + strike, n: 1, clock: wO });
+        if (S.net && !sh && up.length >= 2 && PL.net && netClock >= T.net.rest) L.push({ k: 'netopen', s: 2 * (T.net.work * PRESS + wait(T.net.rest)) + strike, n: T.net.open, net: T.net.rest });
         if (PL.order && nuts.ready(t) > 0) L.push({ k: 'coconut', s: WORK + PRESS + walk(R.palm.camp.band) / 4, n: 1 });
         if (!PL.order) return L.sort(byCost);
-        const fishy = q => q.k === 'net' || q.k === 'pole' || q.k === 'open', turn = S.fishTurn >= 1;   // they fish for about fishAt of their meals (the catalogue's chance), whatever else there is
+        const fishy = q => q.k === 'net' || q.k === 'pole' || q.k === 'open' || q.k === 'netopen', turn = S.fishTurn >= 1;   // they fish for about fishAt of their meals (the catalogue's chance), whatever else there is
         return L.sort((a, b) => (fishy(a) === turn ? 0 : 1) - (fishy(b) === turn ? 0 : 1) || byCost(a, b)); };
       for (let guard = 0; guard < 200 && up.length && meal() + (PL.order ? S.nutsOpen : 0) < target; guard++) { const L = sources(), q = L[0]; if (!q || !spend(q.s, 'food')) break; if (PL.fishAt) S.fishTurn = (S.fishTurn >= 1 ? S.fishTurn - 1 : S.fishTurn) + PL.fishAt;
         if (q.k === 'coconut') { nuts.take(t, PL.careful); S.nutsOpen++; D.found.coconut++; continue; }
         if (q.k === 'grub') { const turned = Math.min(rocksLeft, Math.max(1, Math.round(rocksLeft / grubsLeft))); rocksLeft -= turned; grubsLeft--; S.raw.grub++; D.found.grub++; }
-        else { const got = Math.round(q.n); S.raw.fish += got; D.found.fish += got; if (q.sh) { q.sh.left -= got; D.found.shoalFish += got; if (q.sh.left <= 0) q.sh.empty = t; } else D.found.openFish += got; } }
+        else { const got = Math.round(q.n); if (q.clock) poleClock -= q.clock; if (q.net) netClock -= q.net; S.raw.fish += got; D.found.fish += got; if (q.sh) { q.sh.left -= got; D.found.shoalFish += got; if (q.sh.left <= 0) q.sh.empty = t; } else D.found.openFish += got; } }
       /* coconuts: a raw one is worth half a cooked meal, so they are for when there is nothing better (or, the computer players' way, always) */
       const nutWant = PL.order ? 0 : up.filter(p => stepOf(p.v) < FOOD.coconut.raw).length - meal();
       for (let i = 0; i < nutWant && nuts.ready(t) > 0 && spend(WORK + PRESS + walk(R.palm.camp.band) / 4, 'food'); i++) { nuts.take(t, PL.careful); S.nutsOpen++; D.found.coconut++; }

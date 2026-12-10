@@ -250,7 +250,8 @@ See it all on `survivor_balance.html`.
 - TODO rod: luck, about 22 an hour. TODO raft: 1 in 3 big, about 30. Sizes: small 1, medium 2, big 3 meals.
 - Two ladders (Tom, 2026-12-09). Made gear fishes about half as well as its won twin. Made: pole, net. Won only: spear.
 - Two layers (Tom, 2026-12-09). Open water: anywhere, never runs out, the wait times 3. Shoals: 3 a camp, within 40 of the beach, ripples; the wait halved; 6 fish; fished dry it is back in a quarter day, elsewhere. All move on every 2 days, full again. Dials: TUNE.shoal. (C)
-- Made net: 30 twine. Takes two (the second within 2 tiles). Only on a shoal. 2 to 4 fish a cast, onto the sand: whoever picks one up has it. No count of casts. (C)
+- Made net: 30 twine. Takes two (the second within 2 tiles). On a shoal: 3 fish a cast, every time, onto the sand; whoever picks one up has it. In open water: 1 fish a cast, then a rest of 270 seconds (C) before the next there. No count of casts. (Tom, 2026-12-09, night; replaces "only on a shoal".)
+- The fishing ladder is about time, not more fish (Tom, 2026-12-09, night): the limit is the shoal coming back, two days after it is emptied (C), whatever the gear. Better gear gets the same fish in less of your time.
 - At the sea: net in hands, else spear, else pole, else net from the pack.
 - Bots with a pole gather twine for a net; an idle tribemate helps cast. (C)
 - Won gear never breaks. TODO made gear breaks after a while. TODO made net must not come early (cost and two people).

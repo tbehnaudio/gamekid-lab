@@ -107,10 +107,12 @@ window.SURVIVOR_G_FISH = function (HOST) {
     const P = G.player, w = HOST.ISLAND.where(G.mapId, x, y);
     const mate = G.npcs.some(n => n.cast && !n.hidden && n.map === G.mapId && Math.max(Math.abs(n.tx - P.tx), Math.abs(n.ty - P.ty)) <= NET.near);
     if (!mate) return say('A net takes two. Someone has to stand by you.');
-    if (!shoalAt(w.x, w.y)) return say('No fish here to net. Cast where the water ripples.');
+    /* OPEN WATER TOO (Tom, 2026-12-09, night: "for the net to be able to be used on the shore and the shoals, just like how everything else").
+       No shoal here: one fish a cast, and the water wants a rest before the next (NET.rest), so two people with a net do not beat the slow floor. */
+    const f0 = HOST.F(); if (!shoalAt(w.x, w.y) && Date.now() < (f0.netNext || 0)) return say('Nothing in the net. Give the water time, or cast where it ripples.');
     await HOST.work(x, y, NET.work, 'CAST', async () => {
-      const sh = shoalAt(w.x, w.y); if (!sh) return;
-      const n = shoalTake(sh, NET.fish[0] + Math.floor(Math.random() * (NET.fish[1] - NET.fish[0] + 1))); G.unlock('net'); G.audio.sfx('win');
+      const sh = shoalAt(w.x, w.y); if (!sh) HOST.F().netNext = Date.now() + NET.rest * 1000;
+      const n = sh ? shoalTake(sh, NET.fish[0] + Math.floor(Math.random() * (NET.fish[1] - NET.fish[0] + 1))) : NET.open; G.unlock('net'); G.audio.sfx('win');
       for (let i = 0; i < n; i++) await HOST.drop('fish', P.tx, P.ty);
     });
   }

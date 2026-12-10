@@ -23,7 +23,7 @@ C = ev("() => ({ craft: G.SURVIVOR_CRAFTS.net, tune: G.SURVIVOR_NET, builds: Obj
 T = C["tune"]; start = C["vau"]["camp"]["n"] * C["vau"]["gives"]["twine"]["each"]
 check("the catalogue: a twine net is made of 30 twine", C["craft"]["needs"] == {"twine": 30}, C["craft"])
 check("the price is the brake: it is more twine than a camp's trees hold at the start (%d)" % start, C["craft"]["needs"]["twine"] > start, start)
-check("2 to 4 fish a cast, the second person within 2 tiles; no count of casts (the shoal is the limit)", T["fish"] == [2, 4] and "casts" not in T and T["near"] == 2, T)
+check("3 fish a cast on a shoal, 1 in open water with a rest between; the second person within 2 tiles; no count of casts", T["fish"] == [3, 3] and T["open"] == 1 and T["rest"] == 270 and "casts" not in T and T["near"] == 2, T)
 def make():
     ev("() => { G.runScript(G.survivorBuild); }"); pg.wait_for_timeout(700)
     for k in range(C["builds"] + C["crafts"].index("net")): pg.keyboard.press("ArrowDown"); pg.wait_for_timeout(120)
@@ -52,15 +52,17 @@ def cast():
         if ev("() => !!G.dlg"): break
     pg.wait_for_timeout(2600); return lying() - n0
 n1 = cast(); L.shot(o + "1_cast.png")
-check("with someone standing by, on a shoal: the cast brings 2 to 4 fish onto the sand, and they are gone from the shoal", 2 <= n1 <= 4 and left() == SH["fish"] - n1, [n1, left()])
+check("with someone standing by, on a shoal: the cast brings 3 fish onto the sand, and they are gone from the shoal", n1 == 3 and left() == SH["fish"] - n1, [n1, left()])
 check("the fish are not in his pack: they lie there for whoever picks them up", F("fish") == 0, F("fish"))
 tot = n1
 for k in range(4):
     if left() == 0: break
     close("z"); tot += cast()
 check("cast after cast, no count kept, until the shoal is fished dry: %d fish in all" % SH["fish"], tot == SH["fish"] and left() == 0, [tot, left()])
+close("z"); n2 = cast()
+check("fished dry it is open water: a cast brings one fish", n2 == T["open"] and lying() == tot + 1, [n2, lying()])
 close("z"); pg.keyboard.press("z"); pg.wait_for_timeout(800); s = said(); close("z")
-check("fished dry: the net brings nothing there, and says to cast where the water ripples", "ripples" in s and lying() == tot, [s, lying()])
+check("and the next cast there has to wait: nothing, and it says so", "Give the water time" in s and lying() == tot + 1, [s, lying()])
 ev("() => { G.S.flags.fishgear = 1; G.S.flags.net = 1; G.S.flags.hand = null; G.S.flags.fishNext = Date.now() + 600000; }"); pg.keyboard.press("z"); pg.wait_for_timeout(900)
 check("with the spear in the pack too, the spear is what he fishes with unless the net is in his hands", ev("() => !!G.survivorFishing()")); pg.keyboard.press("x"); pg.wait_for_timeout(500)
 check("no page errors", not errs, errs); print("FAILS:", fails)
