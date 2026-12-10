@@ -74,6 +74,8 @@ See it all on `survivor_balance.html`.
 - All transitions smooth, never a snap.
 - The fast simulator (Tom, 2026-12-09): `node tools/survivor_sim.js`. It reads every number from `catalog.js` and copies none; how a tribe plays is an assumption written in its PLAYS table, marked (C). After a change to the economy's numbers, run it and look at the page. The slow test season (`tests/season`) stays the reality check.
 - The game working and balanced comes before its pictures (Tom, 2026-12-10). A new thing gets a plain stand-in picture and no more time than that; the art pass comes later.
+- The BUILD list shows a thing's price as pictures with a count (x18), every cost looking the same (Tom, 2026-12-10). Things are on the list from the start: what paces them is their price, never the day.
+- The belly bar: one bar a half-point band; four always stand as frames, the top one's fill sinks as the belly drains; two green ones appear only when reached (Tom, 2026-12-10).
 - Three drawers (Tom, 2026-12-09). Numbers: `catalog.js`. Rules: `data.js`, `crew.js`, `cast.js`, `world.js`, `moves.js`. Pictures and animation: `story_art.js` (the game) and `crew_paint.js` (the host's page), swappable without touching a rule. A rules file never draws: `node tools/check_survivor_drawers.js` must pass. Plan and status: `DRAWERS.md`.
 - Testing (Tom, 2026-12-09): while working, run the tests for the part touched (`TAG=... bash runfast.sh`). The full run once at the end of a batch, and before each restructure part is merged. Repair what it finds then.
 

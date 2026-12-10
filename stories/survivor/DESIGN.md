@@ -4671,3 +4671,9 @@ The simulator reports the day each is built whenever prices change, against this
 - Also said, 02:02: loose stones can simply be left in a pile at camp, or put into the big fire's site as they come; either works. (A pile can be picked up by anyone; stones in the site are safe.)
 - **The breakdown, made exact (Tom, 02:05). This is the version to build; it sharpens the line above.** "you have the perfect player, which is effectively the min maxer, the hardcore person, and then you would have whatever the spread is from there ... for that particular run, and then you could just kind of break it down by the three levels." So each run reports three players measured against that run's own perfect player: the perfect one (hardcore); one doing about two thirds of the perfect one's camp work (core); one doing about a third (casual). The levels move with the game as prices change; nothing is pinned in minutes. For each: minutes a day, points, and points against the perfect one (to hold up against 100, 85, 60).
 
+### 2026-12-10 02:07, typed: "Build". BUILT, first two pieces
+
+- **The belly bar's new look** (`story_art.js`, `belly`; a picture only): the four bars always stand as empty frames; a bar is filled while the belly is in or above its band; the top one's fill sinks as the belly drains through its band; the two green bars show only once reached. Thinner (three dots wide), six fit in about the old space.
+- **The build list shows costs in pictures** (`data.js`, `buildPick`; `story_art.js`, `costs`): a line is the thing's name, then each resource's own small picture with x and its count. Every cost looks the same. A worn pole or net reads MEND POLE, MEND NET, at half price.
+- Next, in the order logged at 01:55: cooking with water; the storm, heaps and repairs with the two-tier shelter, rain and the sleep ladder; the fish trap; the drying rack. Each goes into the simulator as numbers first.
+

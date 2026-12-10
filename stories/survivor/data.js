@@ -305,7 +305,14 @@
     if (mend) f[WEARS[id]] = 0; else if (id === 'mat') f.mat = 1; else f[id] = (f[id] || 0) + 1;   // (what it was made of took more room in the backpack than it does)
     deed('build', 1); G.audio.sfx('select'); G.toast(C0.name + ' ' + (mend ? 'MENDED' : C0.done || 'WOVEN')); wire.lastSent = ''; G.autosave();
   }
-  const buildPick = async () => { const crafts = Object.keys(CRAFTS).filter(k => k !== 'mat' || !hasMat()), ids = Object.keys(BUILDS).concat(crafts), i = await G.ask(ids.map(k => BUILDS[k] ? BUILDS[k].name + ' ' + costLine(k) : (worn(k) ? 'MEND ' : '') + CRAFTS[k].name + ' ' + craftLine(k)).concat(['BACK'])); return i != null && i >= 0 && i < ids.length ? ids[i] : null; };
+  /* THE BUILD LIST SHOWS WHAT A THING COSTS IN PICTURES (Tom, 2026-12-10: "it should have them in picture form icons with a little X ... X2,
+     X20 or whatever"; "Every cost should just look the same"). A line is the thing's name; beside it each resource's own small picture and
+     its count. The list is the engine's; the pictures are laid over it every frame (story_art.js, costs). */
+  const buildPick = async () => { const crafts = Object.keys(CRAFTS).filter(k => k !== 'mat' || !hasMat()), ids = Object.keys(BUILDS).concat(crafts);
+    const lines = ids.map(k => ({ name: BUILDS[k] ? BUILDS[k].name : worn(k) ? 'MEND ' + CRAFTS[k].name.split(' ').pop() : CRAFTS[k].name, needs: BUILDS[k] ? BUILDS[k].needs : craftNeeds(k) }));
+    const wide = Math.max.apply(null, lines.map(l => l.name.length)), most = Math.max.apply(null, lines.map(l => Object.keys(l.needs).length));
+    const i = await G.ask(lines.map(l => l.name + ' '.repeat(wide - l.name.length + 1 + most * 5)).concat(['BACK']), { preview: (idx, L) => G.SURVIVOR_VIEW.costs(L, lines, wide) });
+    return i != null && i >= 0 && i < ids.length ? ids[i] : null; };
   let placing = null;                                            // { id, x, y, ok }: the marker being moved about
   async function placeMode(id) {                                 // 'placed', 'let go', or 'list' (back to the list)
     const P = G.player, d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[P.dir], q = placing = { id, x: P.tx + d[0], y: P.ty + d[1], ok: false, t: 0 };

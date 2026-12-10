@@ -58,7 +58,7 @@ for k in range(8):
     if ev("() => { const v = G.survivorPackAt(); return v && v.at === 'side' && v.side === 'build'; }"): break
     pg.keyboard.press("ArrowRight" if not ev("() => G.survivorPackAt().at === 'side'") else ("ArrowDown" if ev("() => ['sched'].includes(G.survivorPackAt().side)") else "ArrowUp")); pg.wait_for_timeout(150)
 pg.keyboard.press("z"); pg.wait_for_timeout(600); it = items()
-check("BACKPACK, BUILD lists FIRE PIT 8 STONE", any(t.startswith("FIRE PIT 8 STONE") for t in (it or [])), it)
+check("BACKPACK, BUILD lists FIRE PIT; its price (8 stones) is shown in pictures beside it, not in words", any(t.strip() == "FIRE PIT" for t in (it or [])) and ev("() => G.SURVIVOR_BUILDS.pit.needs.stone") == 8, it)
 pick("FIRE PIT"); pg.keyboard.press("z"); pg.wait_for_timeout(600)
 t = [c for c in things() if c.get("makes") == "pit"]; check("its marker goes down: a site that needs 8 stones", len(t) == 1 and t[0]["kind"] == "site" and t[0]["need"] == {"stone": 8}, t)
 ev("() => { const f = G.S.flags; f.stone = 5; }"); pg.keyboard.press("z"); pg.wait_for_timeout(700)

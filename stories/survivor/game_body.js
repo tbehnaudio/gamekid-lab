@@ -159,7 +159,8 @@ window.SURVIVOR_G_BODY = function (HOST) {
        outlined wedge of 3 December. Separate bars, short to tall from left to right, a gap between each. A bar is there or it
        is not: one for each half step of the belly, four when full. Past full, a fifth and sixth stand in green. An empty bar
        is only its foot, so the island still shows through. */
-    G.SURVIVOR_VIEW.belly(filled, base);   // (the picture: story_art.js)
+    /* Since 2026-12-10 the four bars are always there as frames and the top one's fill sinks as the belly drains (story_art.js, belly). */
+    G.SURVIVOR_VIEW.belly(filled, base, half - (filled - 1));   // (the picture: story_art.js) the last number: how much of the top bar's band is left
     /* in the top right: the backpack in the outside slot while it is on you, then what is in your hands, each new thing
        slotting in to its left. Set the backpack down and its slot goes; the rest move out to the edge. */
     let hx = 160 - 2 - 12;

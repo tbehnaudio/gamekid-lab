@@ -750,6 +750,11 @@
   })();
   let nightCv = null;
   G.SURVIVOR_VIEW = {
+    /* what each line of the BUILD list costs: each resource's own picture, then x and how many. L: the engine's list box (its place, the
+       row at its top, how many rows); lines: [{ needs: { bamboo: 18, ... } }]; wide: letters in the longest name (the costs start after it) */
+    costs(L, lines, wide) { const ink = G.UI.ink(L.fill == null ? 0 : L.fill);
+      for (let i = 0; i < L.rows; i++) { const l = lines[L.top + i]; if (!l) continue; let x = L.x + 12 + (wide + 1) * 6; const y = L.y + 5 + i * 10;
+        Object.keys(l.needs).forEach(k => { const ic = G.itemIcon(k); if (ic) G.ctx.drawImage(ic, x, y - 1); G.text('x' + l.needs[k], x + 9, y, ink); x += 9 + (String(l.needs[k]).length + 1) * 6 + 3; }); } },
     /* the torch stand with n cold torches standing in it */
     standWith(n) { return p => { G.ISLAND_ART.torchstand(p); for (let i = 0; i < n; i++) { const x = 2 + i * 2 + (i > 2 ? 1 : 0); p.rect(x, 2, 1, 7, C.IN); p.rect(x, 1, 1, 2, C.AM); } }; },
     /* NIGHT: the world tinted (multiplied), with a warm glow round every light. m.dark, m.dusk: 0 to 1; m.lights: [tile x, tile y
@@ -784,8 +789,14 @@
     rustle(sx, sy, k) { [[-1, -1], [1, -1], [-1, 0.4], [1, 0.5], [0, -1.3]].forEach(([dx, dy], i) => { G.rect(Math.round(sx + dx * (3 + k * 0.6) + ((k + i) & 1)), Math.round(sy + dy * (3 + k * 0.5) + k * 0.15), 2, 1, i % 2 ? EM : MT); }); },
     /* the thirst bar: small, under the belly; three cells, water in as many as the level */
     thirst(lvl) { G.rect(2, 14, 14, 1, IN); G.rect(2, 18, 14, 1, IN); G.rect(2, 14, 1, 5, IN); G.rect(15, 14, 1, 5, IN); for (let k = 0; k < lvl; k++) G.rect(3 + k * 4, 15, 4, 3, TL); },
-    /* the belly bar, like a phone's signal bars (Tom, 2026-12-06): filled is how many bars stand (one a half step, four when full, a fifth and sixth in green past full); base is the line they stand on */
-    belly(filled, base) { const bars = filled > 4 ? 6 : 4; for (let n = 0; n < bars; n++) { const h = 3 + n, x = 2 + n * 5; if (n < filled) { G.rect(x, base - h, 4, h + 1, IN); G.rect(x + 1, base - h + 1, 2, h - 1, n >= 4 ? EM : AM); } else G.rect(x, base, 4, 1, IN); } },
+    /* the belly bar, like a phone's signal bars (Tom, 2026-12-06), as he asked for it on 2026-12-10: "I want the bars to just always be
+       there, and they'll fill up when they're in their zone, and then they'll slowly drop down"; "a little thinner". One bar a half-point
+       band. The four ordinary bars always stand as empty frames; the two green ones show only once the belly reaches them ("Only when
+       reached"). filled: how many bars the belly is in or above; part: how much of the top one is left (0 to 1), so its fill sinks as the
+       belly drains toward the next band; base: the line they stand on. */
+    belly(filled, base, part) { const bars = filled > 4 ? 6 : 4; for (let n = 0; n < bars; n++) { const h = 4 + n, x = 2 + n * 4;
+      G.rect(x, base - h, 3, 1, IN); G.rect(x, base, 3, 1, IN); G.rect(x, base - h, 1, h + 1, IN); G.rect(x + 2, base - h, 1, h + 1, IN);   // the frame, always
+      if (n < filled) { const inner = h - 1, fill = n === filled - 1 ? Math.max(1, Math.round(inner * (part == null ? 1 : part))) : inner; G.rect(x + 1, base - fill, 1, fill, n >= 4 ? EM : AM); } } },
     /* a thing half built: inside its marked-out square a row for each resource, its picture then its bar. rows: [{ id, part: 0 to 1 }] */
     site(x, y0, rows) { rows.forEach((r, i) => { const y = rows.length === 1 ? y0 + 4 : y0 + 8 - (rows.length - 1 - i) * 8, ic = G.itemIcon(r.id), w = 6, fill = Math.round(w * r.part);
       G.rect(x, y, 16, 8, CR); if (ic) G.ctx.drawImage(ic, x, y); G.rect(x + 8, y + 2, w + 2, 4, IN); G.rect(x + 9, y + 3, w, 2, PW); if (fill) G.rect(x + 9, y + 3, fill, 2, EM); }); },
