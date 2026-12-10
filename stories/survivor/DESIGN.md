@@ -5220,3 +5220,10 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 ### 2026-12-10 18:22, by voice: the belly stays as it is. A DECISION
 - Asked whether about 1 in 5 empty bellies in a mixed tribe stands as the fair cost of being away. Tom: "Yes, because when everybody's belly's full, then they're all pretty much on an equal playing field. And then it's just a matter of who does more, and who's more present and who logs in more ... somebody who is not logging in as much is naturally just going to be hungrier and that's just going to have to be how the game works."
 - **So:** no slower belly while away. Hunger is the cost of absence.
+
+### 2026-12-10 18:23, by voice: the end of the season stays as it is. A DECISION, with a rundown
+- Tom: "Let's have it stay as it is. But can you give me a bit of a rundown on exactly how tight it is?"
+- **Run (the merge shape, ten seasons), by stretch: players, meals a player a day (8 is full), empty bellies, minutes of work a player a day:**
+  - all grinders: days 1-12 (5 on average): 7.6, 17%, 69 min; days 13-15 (11): 8.0, 0%, 95 min; 16-20 (8): 8.0, 0%, 92 min; 21-24 (5): 8.0, 0%, 72 min; 25-26 (3): 8.0, 0%, 45 min.
+  - mixed: days 1-12: 6.0, 23%, 50 min; 13-15: 6.3, 19%, 71 min; 16-20: 6.3, 19%, 66 min; 21-24: 6.5, 16%, 53 min; 25-26: 6.6, 17%, 31 min.
+- **So:** the tightest stretch is the start of the merge, and it is tight in work, not food (a grinder's work peaks near an hour and a half a day). Food never runs short after the merge; the work falls to well under an hour by the final three. Hunger left is the cost of being away (about 1 in 5 in a mixed tribe, easing a little to the end).
