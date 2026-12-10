@@ -4839,3 +4839,8 @@ Tom: "the storm takes the roof and leaves the platform"; "start with half price 
 - A standing roof pays its rate in rain and in a storm alike. A tarp holds it at the full 0.5 and stops it wearing.
 - For comparison: a mat on the ground 0.25, nothing in rain.
 - Tom may have more questions on this; he asked for time to think.
+
+### 2026-12-10 07:05, by voice: mending the roof costs 10 fronds a step. A DECISION, NOT BUILT
+
+- Claude's pick, Tom: "Yes." **10 fronds tops the roof up one look** (a dial): a little sparse back to full, 10; totally sparse back to full, 20. Nothing else.
+- Against that, a roof let fall costs half its price to put back: 10 bamboo, 30 fronds, 15 twine. The gap is what makes keeping up with it worth doing.
