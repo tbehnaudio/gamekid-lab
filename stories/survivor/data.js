@@ -1443,7 +1443,7 @@
   /* HOW MANY LIVE AT A CAMP (Tom, 2026-12-09: food is per player). The tribe's size at Begin (season.sizes, one a tribe, set by the host's
      page and never shrunk: a camp does not change when someone is voted out). A place is the camp of the tribe whose beach is nearest,
      within 80 tiles; where no tribe lives, 6. */
-  const HEADS = 6;
+  const HEADS = CAT.TUNE.map.heads;                              // (catalog.js, TUNE.map)
   function sizeAt(wx, wy) { const S = crew.season, sz = S && S.begun && S.sizes; if (!sz || !G.islandBeach) return HEADS; let best = HEADS, bd = 81;
     (S.tribes || []).forEach((tr, i) => { const c = tr.camp && G.islandBeach(tr.camp); if (!c || !(sz[i] > 0)) return; const d = Math.max(Math.abs(c.x - wx), Math.abs(c.y - wy)); if (d < bd) { bd = d; best = sz[i]; } }); return best; }
   G.survivorSizeAt = sizeAt;
@@ -1940,7 +1940,7 @@
   };
   const atHand = () => { const b = bodyAt(), d = DIRV[G.player.dir] || [0, 1]; return { x: b.x + 4 + d[0] * 9, y: b.y + 5 + d[1] * 7 }; };
   let lifting = null;                                            // { t0 }: a thing just came into the hands and is going up over the head
-  const LIFT = 6;
+  const LIFT = CAT.TUNE.hands.lift;                              // (catalog.js, TUNE.hands)
   G.overlays.push(function drawFlying() {
     const q = flying; if (!q || !G.player || !G.cam) return; const k = Math.min(1, (G.tick - q.t0) / q.n), e = 1 - (1 - k) * (1 - k);
     let a, b, hop = 0;
@@ -1973,7 +1973,7 @@
   /* A with something in your hands. Returns a scene to play, or null for A's ordinary job */
   /* A BLADE IN THE HANDS SWINGS (Tom, 2026-12-03: "when you're holding a sword or a machete, pressing A needs to swing it"). The
      swing shows for SWING_N frames; whatever he faces gets the blade (a palm, a plant: the game's own use, as A always did). */
-  let swingAt = -99, swingDir = 'down'; const SWING_N = 12;
+  let swingAt = -99, swingDir = 'down'; const SWING_N = CAT.TUNE.hands.swing;
   function handDo() {
     const f = F(), id = f.hand; if (!id) return null;
     { const q0 = front(), l0 = lyingAt(G.mapId, q0.x, q0.y), it = l0 ? l0.item : ''; if (it === 'table' || it === 'site' || it === 'well' || it.indexOf('woodrack') === 0 || it.indexOf('torchstand') === 0 || boxKind(it)) return null; }   // furniture and containers open, whatever is in your hands: no swing, no bite
@@ -2128,7 +2128,7 @@
        You are "a small red dot that doesn't blink". "a nice, cute little white border on it", "and a crease line", "a bit of a zigzag
        pattern to show it's an accordion". No sliding ("sliding the map might come later, depending on if the view looks a little
        rough"). A or B puts it away. */
-  const MAPW = { x: 4, y: 4, w: 152, h: 136, t: 8, fold: 38 }, LIGHT = { r: 8 };   // the sheet on the screen; t: screen dots to a tile (half size); r: tiles a fire or a lit trail torch lights each way. 8 (Tom, 2026-12-07: "I want the fifteen one": about 15 torches light a camp's working area; the camp fire "should match the torches"). It was 5, "one screen per torch"
+  const MAPW = { x: 4, y: 4, w: 152, h: 136, t: 8, fold: 38 }, LIGHT = { r: CAT.TUNE.map.light };   // (catalog.js, TUNE.map)   // the sheet on the screen; t: screen dots to a tile (half size); r: tiles a fire or a lit trail torch lights each way. 8 (Tom, 2026-12-07: "I want the fifteen one": about 15 torches light a camp's working area; the camp fire "should match the torches"). It was 5, "one screen per torch"
   G.SURVIVOR_LIGHT = LIGHT;
   let mapView = null;
   function mapLights() {                                          // every fire that lights the map now: [x, y] on the world
@@ -2252,7 +2252,7 @@
 (function () {
   'use strict';
   const G = window.G, cv = G.cv, DIRS = ['up', 'down', 'left', 'right'];
-  const HOLD_MS = 170, SLIP = 5, STILL = 9, RUN = 50;          // ms before a press is a hold; dots of slide that make it one at once; dead middle; how far out is a run
+  const { hold: HOLD_MS, slip: SLIP, still: STILL, run: RUN } = window.SURVIVOR_CATALOG.TUNE.touch;   // (catalog.js, TUNE.touch)          // ms before a press is a hold; dots of slide that make it one at once; dead middle; how far out is a run
   let hold = null;
   const spot = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * G.W / r.width, (e.clientY - r.top) * G.H / r.height]; };
   const free = () => !!(G.cam && !G.cam.iso && !G.pointerGrab && !G.busy && !G.dlg && !G.listUI && G.state && G.state.scene === 'world' && G.player);

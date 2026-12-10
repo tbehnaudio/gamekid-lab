@@ -17,6 +17,8 @@
   const KEY = 'survivor-crew-v1', T = 16;
   const cv = $('#map'), ctx = cv.getContext('2d'), wrap = $('#mapwrap');
   let G = null, maps = null, base = null;
+  /* THE GAME'S TABLES, OR THE CATALOGUE'S (before the hidden game has loaded): one place, so no number is written twice here */
+  const TAB0 = {}, TAB = n => (G && G['SURVIVOR_' + n]) || TAB0[n] || (TAB0[n] = (C => ({ BELLY: () => C.TUNE.belly, THIRST: () => C.TUNE.thirst, FISH: () => C.TUNE.fishing, FIRE: C.VIEWS.FIRE, FOOD: C.VIEWS.FOOD, PALM: C.VIEWS.PALM, FROND: C.VIEWS.FROND, LEAF: C.VIEWS.LEAF, BAMBOO: C.VIEWS.BAMBOO, STONE: C.VIEWS.STONE, WORD: C.VIEWS.WORD, BUILDS: () => C.BUILDS, BOXES: () => C.BOXES, LIGHT: () => ({ r: C.TUNE.map.light }) })[n]())(window.SURVIVOR_CATALOG));
 
   /* ---------------- what can be placed, and what can be hidden inside ---------------- */
   const KINDS = window.SURVIVOR_CATALOG.VIEWS.KINDS();            // what something can be hidden in (catalog.js, FIXTURES)
@@ -36,7 +38,7 @@
   const BUILT = window.SURVIVOR_CATALOG.VIEWS.BUILT();            // (catalog.js: BUILDS with a host name, then FIXTURES marked built)   // (the well is the host's, not built: it shares their card and their place on the map)
   const WELLS = window.SURVIVOR_CATALOG.VIEWS.WELLS();
   const isBuilt = k => BUILT.some(q => q[0] === k);
-  const builtLine = c => c.kind === 'well' ? 'Water' : c.kind === 'site' ? cap(kindName(c.makes)) + ', ' + (() => { const n = typeof c.need === 'number' ? { bamboo: c.need } : (c.need || {}), g = typeof c.got === 'number' ? { bamboo: c.got } : (c.got || {}); return Object.keys(n).map(k => (g[k] || 0) + ' of ' + n[k] + ' ' + itemName(k).toLowerCase()).join(', '); })() : c.kind === 'torchstand' ? (c.torches || []).length + ' of 6 torches' + ((c.torches || []).length ? ': ' + c.torches.join(', ') : '') : c.kind === 'woodrack' ? (c.wood || 0) + ' of ' + (((G && G.SURVIVOR_BUILDS) || {}).woodrack || { holds: 16 }).holds + ' firewood' : (c.spots && c.spots.length ? c.spots.map(itemName).join(', ') : 'Nothing on it');
+  const builtLine = c => c.kind === 'well' ? 'Water' : c.kind === 'site' ? cap(kindName(c.makes)) + ', ' + (() => { const n = typeof c.need === 'number' ? { bamboo: c.need } : (c.need || {}), g = typeof c.got === 'number' ? { bamboo: c.got } : (c.got || {}); return Object.keys(n).map(k => (g[k] || 0) + ' of ' + n[k] + ' ' + itemName(k).toLowerCase()).join(', '); })() : c.kind === 'torchstand' ? (c.torches || []).length + ' of 6 torches' + ((c.torches || []).length ? ': ' + c.torches.join(', ') : '') : c.kind === 'woodrack' ? (c.wood || 0) + ' of ' + ((TAB('BUILDS')).woodrack || { holds: 16 }).holds + ' firewood' : (c.spots && c.spots.length ? c.spots.map(itemName).join(', ') : 'Nothing on it');
   const BX = () => (G && G.survivorBox) || null;
   const boxLine = c => { const B = BX(), sl = B ? B.slots(c) : (c.slots || []); return (c.held ? c.held + ' is carrying it. ' : '') + (sl.length ? sl.map(q => itemName(q[0]) + ' ' + q[1]).join(', ') : 'Empty'); };
   const catOf = id => (CATS.find(c => c[1].some(q => q[0] === id)) || CATS[CATS.length - 1]);
@@ -255,7 +257,7 @@
   const botFree = p => isBot(p) && p.seen && !p.away && !p.hold && !onLeave(p) && !p.cast.unplaced && !tripOf(p) && !(gath && gath.list.some(o => o.p === p));
   const stepOfV = v => Math.max(0, Math.ceil(v * 4 - 1e-9)) / 2;
   function botBelly(c, now) {                                    // the game's belly (data.js, belly()), for someone this page plays
-    const BL = (G && G.SURVIVOR_BELLY) || { hours: 12, steep: 2.5 }, kc = 1 / (BL.steep - 1), kb = Math.log(BL.steep) / BL.hours, t = now || Date.now();
+    const BL = TAB('BELLY'), kc = 1 / (BL.steep - 1), kb = Math.log(BL.steep) / BL.hours, t = now || Date.now();
     const B = c.bot || (c.bot = { v: 0, t, fed: 0 }); let h = Math.max(0, (t - B.t) / 3600000); B.t = t;
     while (h > 0 && B.v > 0) { const lvl = stepOfV(B.v), edge = Math.max(0, (lvl - 0.5) / 2), tEdge = Math.log((B.v + kc) / (edge + kc)) / kb, d = Math.min(h, tEdge); B.fed += lvl * d / GK(); B.v = d >= tEdge ? edge : (B.v + kc) * Math.exp(-kb * d) - kc; h -= d; }
     return B;
@@ -276,7 +278,7 @@
     return (botNear[k] = { k, palms, trees, canes, rocks, stones, shore, pines, pebbles, vaus });   // (stones: rocks to bash a coconut on; pebbles: the patches with a loose stone for the fire pit, [x, y, on the beach])
   }
   const palmGapsAt = (x, y, PM) => (G && G.survivorPalmGaps) ? G.survivorPalmGaps(x, y) : PM.gaps;   // a coconut's wait depends on how many live at the camp (data.js, palmGaps)
-  const palmHas = (x, y, now) => { const PM = (G && G.SURVIVOR_PALM) || { each: 1, gaps: [8] }, q = (crew.palms || {})[x + ',' + y] || [0, 0]; return !q[4] && frondsOf(x + ',' + y, now) > 0 && GROW(q[0], q[1], PM.each, palmGapsAt(x, y, PM), now)[0] < PM.each; };   // a coconut on it (a bare palm gives none)
+  const palmHas = (x, y, now) => { const PM = TAB('PALM'), q = (crew.palms || {})[x + ',' + y] || [0, 0]; return !q[4] && frondsOf(x + ',' + y, now) > 0 && GROW(q[0], q[1], PM.each, palmGapsAt(x, y, PM), now)[0] < PM.each; };   // a coconut on it (a bare palm gives none)
   const botSkip = {};                                             // a fire nobody could walk to: not tried again until this tick
   const botClaim = {};                                            // one of them to a palm, a rock or a fire at a time
   const nearestOf = (p, list, ok) => { let best = null, bd = 1e9; list.forEach(q => { const k = q[0] + ',' + q[1]; if (botClaim[k] || !ok(q)) return; const d = Math.abs(q[0] - p.x) + Math.abs(q[1] - p.y); if (d < bd) { bd = d; best = q; } }); return best; };
@@ -306,13 +308,13 @@
   }
   /* ONLY FLINT LIGHTS A FIRE, FOR THEM TOO (Tom's rule of 2026-12-07; they lit one by rubbing sticks until now). The tribe's flint
      lights it and is kept. A flint rock lights one fire and is spent: one the host gave first, and for the island's own another turns up. */
-  function botLight(p, f, t) { const pk = botPack(p.cast), FR = (G && G.SURVIVOR_FIRE) || { hours: 8, stick: 1 }, how = pk.flint > 0 ? 'flint' : pk.flintrock_g > 0 ? 'given' : pk.flintrock > 0 ? 'rock' : null; if (!how || !(f.wood > 0)) return false;
+  function botLight(p, f, t) { const pk = botPack(p.cast), FR = TAB('FIRE'), how = pk.flint > 0 ? 'flint' : pk.flintrock_g > 0 ? 'given' : pk.flintrock > 0 ? 'rock' : null; if (!how || !(f.wood > 0)) return false;
     if (how === 'given') pk.flintrock_g--; if (how === 'rock') pk.flintrock--; f.until = t + Math.min(FR.hours, f.wood * FR.stick) * 3600000; f.wood = 0; if (how === 'rock') hostFlintAgain(f.x, f.y); return true; }
   function botFind(p) {                                           // a flint rock lying within sight of where they stand is picked up and kept ("whoever stumbles on it holds on to it")
     const i = (crew.ground || []).findIndex(g => g.map === 'world' && (g.item === 'flintrock' || g.item === 'flintrock_g') && Math.max(Math.abs(g.x - p.x), Math.abs(g.y - p.y)) <= BRAIN.sight); if (i < 0) return false;
     const g = crew.ground.splice(i, 1)[0], pk = botPack(p.cast); pk[g.item] = (pk[g.item] || 0) + 1; return true; }
   /* WHAT THE TRIBE HAS PUT BY: food on a table or in a crate near camp. An open coconut is eaten; a whole one is opened first; a grub or a fish goes in the pot if it can. */
-  const EATS = window.SURVIVOR_CATALOG.BOTS.eats, BOXCAP = c => (Array.isArray(c.cap) ? c.cap[0] : 4), TABLECAP = () => (((G && G.SURVIVOR_BUILDS) || {}).table || { spots: 12 }).spots;
+  const EATS = window.SURVIVOR_CATALOG.BOTS.eats, BOXCAP = c => (Array.isArray(c.cap) ? c.cap[0] : 4), TABLECAP = () => ((TAB('BUILDS')).table || { spots: 12 }).spots;
   function foodNear(p) {
     for (const c of crew.things) { if (c.map !== 'world' || !nearHome(p, c) || botClaim['store' + c.id]) continue;
       if (c.kind === 'table') { const id = EATS.find(k => (c.spots || []).includes(k)); if (id) return { id: c.id, food: id, x: c.x, y: c.y, take: () => { const i = (c.spots || []).indexOf(id); if (i < 0) return false; c.spots.splice(i, 1); return true; } }; }
@@ -334,13 +336,13 @@
      pot. The tribe-minded (dial 2 or 3) do it only when there is nothing else to eat; the others before they would go to a palm. */
   function riceNear(p) { for (const c of crew.things) { if (c.map !== 'world' || !nearHome(p, c) || !Array.isArray(c.slots)) continue; const sl = c.slots.find(q => q && q[0] === 'rice' && q[1] > 0); if (sl) return { x: c.x, y: c.y, left: sl[1], take: () => { if (!(sl[1] > 0)) return false; sl[1]--; if (!sl[1]) c.slots.splice(c.slots.indexOf(sl), 1); return true; } }; } return null; }
   function cookPlan(p, now) {                                     // everything rice needs, or null: a burning fire of the tribe's with the pot free, the pot, rice, and water (in the canteen, or a well to fill it at)
-    const f = crew.things.find(c => c.kind === 'firepit' && c.map === 'world' && fireTribe(c) === p.tribe && nearHome(p, c) && c.until > now + 600000 && !c.batch && !(c.food && c.food.length) && !botClaim['pot' + c.id]); if (!f) return null;
+    const f = crew.things.find(c => c.kind === 'firepit' && c.map === 'world' && fireTribe(c) === p.tribe && nearHome(p, c) && c.until > now + BOTS.fireSpare * 60000 && !c.batch && !(c.food && c.food.length) && !botClaim['pot' + c.id]); if (!f) return null;
     const pot = f.pot ? null : toolNear(p, 'pot'); if (!f.pot && !pot) return null; const rice = riceNear(p); if (!rice) return null;
     const W = botThirst(p.cast, now), well = W.can ? null : crew.things.filter(c => c.kind === 'well' && c.map === 'world' && nearHome(p, c, BRAIN.well)).sort((a, b) => (Math.abs(a.x - p.x) + Math.abs(a.y - p.y)) - (Math.abs(b.x - p.x) + Math.abs(b.y - p.y)))[0]; if (!W.can && !well) return null;
     return { f, pot, rice, well };
   }
   function botCook(p, plan, leave) {
-    const f = plan.f, FD = ((G && G.SURVIVOR_FOOD) || {}).rice || { cooked: 1.5, cook: 5 }, SF = G.survivorFire, pk = botPack(p.cast), job = { kind: 'cook', claim: 'pot' + f.id, limit: 90000 };
+    const f = plan.f, FD = TAB('FOOD').rice, SF = G.survivorFire, pk = botPack(p.cast), job = { kind: 'cook', claim: 'pot' + f.id, limit: BOTS.cookMins * 3600 };
     const eat = () => { const t = Date.now(); if (!crew.things.includes(f) || !f.batch || !(f.food || []).some(q => q.by === p.who)) return botHome(p); if (SF) SF.settle(f, t);
       if (!(f.until > t)) { f.batch = null; return botHome(p); }                                  // the fire went out under it: the rice waits in the pot, raw, for whoever lights it
       if (SF && !SF.done(f, t)) { job.stage = 'work'; job.until = tick + Math.max(60, Math.ceil(SF.left(f, t) / 1000 * 60) + 30); job.at = eat; return; }   // not done yet: they stand by it
@@ -389,12 +391,12 @@
     then(false);
   }
   function findPlan(p, id, now) {                                 // the tribe's fire burning long enough, its pot free and on it or near: or null
-    const FD = ((G && G.SURVIVOR_FOOD) || {})[id]; if (!FD || !FD.cooked) return null;
-    const f = crew.things.find(c => c.kind === 'firepit' && c.map === 'world' && fireTribe(c) === p.tribe && nearHome(p, c) && c.until > now + FD.cook * 60000 + 300000 && !c.batch && !(c.food && c.food.length) && !botClaim['pot' + c.id]); if (!f) return null;
+    const FD = (TAB('FOOD'))[id]; if (!FD || !FD.cooked) return null;
+    const f = crew.things.find(c => c.kind === 'firepit' && c.map === 'world' && fireTribe(c) === p.tribe && nearHome(p, c) && c.until > now + (FD.cook + BOTS.cookSpare) * 60000 && !c.batch && !(c.food && c.food.length) && !botClaim['pot' + c.id]); if (!f) return null;
     const pot = f.pot ? null : toolNear(p, 'pot'); if (!f.pot && !pot) return null; return { f, pot, FD };
   }
   function botCookFind(p, job, id) {                              // a find in their pack: into the pot if it can be, else eaten raw
-    const pk = botPack(p.cast), raw = () => { if (pk[id] > 0) { pk[id]--; botAte(p, (((G && G.SURVIVOR_FOOD) || {})[id] || { raw: 1 }).raw); } quiet(); botHome(p); };
+    const pk = botPack(p.cast), raw = () => { if (pk[id] > 0) { pk[id]--; botAte(p, ((TAB('FOOD'))[id] || { raw: 1 }).raw); } quiet(); botHome(p); };
     if (!(pk[id] > 0)) return botHome(p); const pl = findPlan(p, id, Date.now()); if (!pl) return raw();
     const f = pl.f, SF = G.survivorFire; if (job.claim) delete botClaim[job.claim]; job.claim = 'pot' + f.id; botClaim[job.claim] = p.who; job.limit = 1e9;
     const eat = () => { const t = Date.now(); if (!crew.things.includes(f) || !f.batch || !(f.food || []).some(q => q.by === p.who)) return botHome(p); if (SF) SF.settle(f, t);
@@ -414,7 +416,7 @@
     const W = botWater(p, [spear.x, spear.y]); return W && W.shore ? { spear, shore: W.shore, W } : null;
   }
   function botFish(p, plan) {
-    const pk = botPack(p.cast), FI = (G && G.SURVIVOR_FISH) || { gap: [60, 120] }, job = { kind: 'fish', limit: 1e9 }, spear = plan.spear; let tries = 0;
+    const pk = botPack(p.cast), FI = TAB('FISH'), job = { kind: 'fish', limit: 1e9 }, spear = plan.spear; let tries = 0;
     const back = () => botLeg(p, job, [spear.x, spear.y], 'return', BOTS.work / 2, () => { if (pk.fishgear > 0) { pk.fishgear = 0; spear.put(); p.tools = {}; quiet(); } if (pk.fish > 0) return botCookFind(p, job, 'fish'); botHome(p); });   // THE SPEAR GOES STRAIGHT BACK
     const wait = () => { if (p.job !== job) return; const sea = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([i, j]) => SEA_T(tileOf('world', p.x + i, p.y + j))); if (sea) botFace(p, p.x + sea[0], p.y + sea[1]);
       job.stage = 'work'; job.until = tick + Math.round((FI.gap[0] + Math.random() * (FI.gap[1] - FI.gap[0])) * 60 * waterMult(plan.W)); job.at = () => { tries++;   // a shadow comes by: three throws at it
@@ -459,7 +461,7 @@
     const pk = botPack(p.cast), L = botLand(p), NT = window.SURVIVOR_CATALOG.TUNE.net, job = { kind: 'netfish', limit: 1e9 }; if (!L || !L.shore || !L.shore.length) return false; const W = botWater(p, [p.x, p.y]); if (!W || !W.shoal) return false;   // a net is cast only on a shoal
     const mate = people.find(q => q !== p && isBot(q) && q.seen && q.tribe === p.tribe && !q.job && !(q.cast.bot && q.cast.bot.off)); if (!mate) return false;
     const shore = W.shore;
-    const mjob = { kind: 'nethelp', limit: 1e9 }; botGo(mate, mjob, shore, () => { mjob.stage = 'work'; mjob.until = tick + 36000; mjob.at = () => botHome(mate); });
+    const mjob = { kind: 'nethelp', limit: 1e9 }; botGo(mate, mjob, shore, () => { mjob.stage = 'work'; mjob.until = tick + BOTS.jobMins * 3600; mjob.at = () => botHome(mate); });
     const cast = () => { if (p.job !== job) return; job.stage = 'work'; job.until = tick + NT.work * BOTS.press; job.at = () => {
         const near = mate.job === mjob && Math.max(Math.abs(mate.x - p.x), Math.abs(mate.y - p.y)) <= NT.near + 1;
         if (!near) { if ((job.tries = (job.tries || 0) + 1) < 40 && mate.job === mjob) { job.until = tick + 120; return; } if (mate.job === mjob) botHome(mate); return botHome(p); }   // they wait for the other to come
@@ -473,19 +475,19 @@
   const twineCut = (q, now) => { const TW = window.SURVIVOR_CATALOG.VIEWS.TWINE(), k = q[0] + ',' + q[1], o = (crew.vau = crew.vau || {})[k] || [0, 0], r = GROW(o[0], o[1], TW.each, TW.gaps, now); if (TW.each - r[0] < 1) return false; crew.vau[k] = window.SURVIVOR_CATALOG.take(r[0], r[1], now); return true; };
   const GROW = (taken, since, each, gaps, now) => window.SURVIVOR_CATALOG.grow(taken, since, each, gaps, now, 86400000 * GK());   // the one regrowth rule (catalog.js): the same sum the game does
   /* A PALM'S FRONDS, as the game counts them (data.js, palmNow): three, one back every FROND.regrow hours; the last one kills it. */
-  function palmF0(k, now) { const FR = (G && G.SURVIVOR_FROND) || { each: 3, regrow: 48 }, q = ((crew.palms || {})[k] || [0, 0]).slice(); q[2] = q[2] || 0; q[3] = q[3] || 0; q[4] = q[4] || 0;
+  function palmF0(k, now) { const FR = TAB('FROND'), q = ((crew.palms || {})[k] || [0, 0]).slice(); q[2] = q[2] || 0; q[3] = q[3] || 0; q[4] = q[4] || 0;
     if (!q[4]) { const r = GROW(q[2], q[3], FR.each, FR.gaps || [FR.regrow / 24], now); q[2] = r[0]; q[3] = r[1]; } return q; }
-  const frondsOf = (k, now) => { const q = palmF0(k, now); return q[4] ? 0 : ((G && G.SURVIVOR_FROND) || { each: 3 }).each - q[2]; };
+  const frondsOf = (k, now) => { const q = palmF0(k, now); return q[4] ? 0 : (TAB('FROND')).each - q[2]; };
   /* a screw pine's leaves, as the game counts them (data.js, LEAF): the mat is woven from them since 2026-12-08 */
-  function pineF0(k, now) { const LF = (G && G.SURVIVOR_LEAF) || { each: 3, regrow: 48 }, q = ((crew.pines || {})[k] || [0, 0]).slice(); q[0] = q[0] || 0; q[1] = q[1] || 0;
+  function pineF0(k, now) { const LF = TAB('LEAF'), q = ((crew.pines || {})[k] || [0, 0]).slice(); q[0] = q[0] || 0; q[1] = q[1] || 0;
     const r = GROW(q[0], q[1], LF.each, LF.gaps || [LF.regrow / 24], now); q[0] = r[0]; q[1] = r[1]; return q; }
-  const leavesOf = (k, now) => ((G && G.SURVIVOR_LEAF) || { each: 3 }).each - pineF0(k, now)[0];
+  const leavesOf = (k, now) => (TAB('LEAF')).each - pineF0(k, now)[0];
   function cutLeaf(k, now) { const q = pineF0(k, now); if (leavesOf(k, now) < 1) return false; q[0]++; if (!q[1]) q[1] = now; (crew.pines = crew.pines || {})[k] = q; return true; }
   function cutFrond(k, now) { const q = palmF0(k, now); if (frondsOf(k, now) < 2) return false; q[2]++; if (!q[3]) q[3] = now; (crew.palms = crew.palms || {})[k] = q; return true; }   // never the last ("not destroying things")
   /* WHERE THE NEXT TRAIL TORCH GOES: the working area (BOTS.reach of home, inside the camp) on an even lattice, the nearest point to home
      that no fire or torch of the camp already lights. The lattice step is what makes circles of the light's reach just meet. */
   function torchSpot(p) {
-    const r = ((G && G.SURVIVOR_LIGHT) || { r: 8 }).r, step = Math.round((r + 0.5) * 1.6), row = Math.round(step * 0.87), camp = G.survivorCampOf ? G.survivorCampOf(p.home.x, p.home.y) : null;
+    const r = (TAB('LIGHT')).r, step = Math.round((r + 0.5) * 1.6), row = Math.round(step * 0.87), camp = G.survivorCampOf ? G.survivorCampOf(p.home.x, p.home.y) : null;
     const lights = crew.things.filter(c => c.kind === 'firepit' && c.map === 'world' && nearHome(p, c, BOTS.reach + r)).map(c => [c.x, c.y]).concat((crew.ground || []).filter(g => g.map === 'world' && (g.item === 'ttorch' || g.item === 'ttorch_l') && nearHome(p, g, BOTS.reach + r)).map(g => [g.x, g.y]));
     const free = (x, y) => { const t = tileOf('world', x, y); return (t === 's' || t === 'g') && walkable(x, y) && !thingAt('world', x, y) && !(crew.ground || []).some(g => g.map === 'world' && g.x === x && g.y === y) && !people.some(q => q.home && q.home.x === x && q.home.y === y); };
     let best = null, bd = 1e9;
@@ -535,7 +537,7 @@
      it is filled at the camp's well. At the well they do what a player who knows the game does: drink, and leave with it full. */
   const lvlOfW = v => Math.max(0, Math.min(3, Math.ceil(v * 3 - 1e-9)));
   function botThirst(c, now) {
-    const TH = (G && G.SURVIVOR_THIRST) || { hours: 6, pts: [0, 0.1, 0.2, 0.3] }, t = now || Date.now(), B = c.bot || (c.bot = { v: 0, t, fed: 0 }), W = B.w || (B.w = { v: 0, t, fed: 0, can: 0 });
+    const TH = TAB('THIRST'), t = now || Date.now(), B = c.bot || (c.bot = { v: 0, t, fed: 0 }), W = B.w || (B.w = { v: 0, t, fed: 0, can: 0 });
     let h = Math.max(0, (t - W.t) / 3600000); W.t = t;
     while (h > 0 && W.v > 0) { const lvl = lvlOfW(W.v), edge = (lvl - 1) / 3, tEdge = (W.v - edge) * TH.hours, d = Math.min(h, tEdge); W.fed += TH.pts[lvl] * d; W.v = d >= tEdge ? edge : W.v - d / TH.hours; h -= d; }
     return W;
@@ -546,13 +548,13 @@
      a firewood tree with a stick under it, and an armful comes off that tree and the firewood trees nearest it (they walk to the one;
      the grove round it is gathered in the same stop). */
   const stickKey = q => ['world', [q[0], q[1]].join(',')].join(String.fromCharCode(58));   // the game's key for a tree (data.js, treeKey)
-  const stickN = q => { const FR = (G && G.SURVIVOR_FIRE) || { perTree: 2, gaps: [4, 2] }, o = (crew.sticks || {})[stickKey(q)] || [0, 0], off = G && G.islandWood && !G.islandWood(q[0], q[1]); if (off) return 0; return FR.perTree - GROW(o[0], o[1], FR.perTree, FR.gaps, Date.now())[0]; }, stickTree = q => stickN(q) > 0;   // (from the host's own list, as the palms and the bamboo)
-  function botSticks(p, tree, want) { const L = botLand(p), now = Date.now(), FR = (G && G.SURVIVOR_FIRE) || { perTree: 2, gaps: [4, 2] }; let got = 0; if (!L || !tree) return want;
+  const stickN = q => { const FR = TAB('FIRE'), o = (crew.sticks || {})[stickKey(q)] || [0, 0], off = G && G.islandWood && !G.islandWood(q[0], q[1]); if (off) return 0; return FR.perTree - GROW(o[0], o[1], FR.perTree, FR.gaps, Date.now())[0]; }, stickTree = q => stickN(q) > 0;   // (from the host's own list, as the palms and the bamboo)
+  function botSticks(p, tree, want) { const L = botLand(p), now = Date.now(), FR = TAB('FIRE'); let got = 0; if (!L || !tree) return want;
     L.trees.map(q => [Math.abs(q[0] - tree[0]) + Math.abs(q[1] - tree[1]), q]).filter(q => q[0] <= 24).sort((a, b) => a[0] - b[0]).some(([, q]) => { const k = stickKey(q);
       while (got < want && stickN(q) > 0) { const o = (crew.sticks = crew.sticks || {})[k] || [0, 0], r = GROW(o[0], o[1], FR.perTree, FR.gaps, now); crew.sticks[k] = window.SURVIVOR_CATALOG.take(r[0], r[1], now); got++; }
       return got >= want; });
     return got; }
-  const canesAt = (k, now) => { const BM = (G && G.SURVIVOR_BAMBOO) || { each: 6, regrow: 2 }, q = ((crew.bamboo || {})[k] || [0, 0]).slice(); { const r = GROW(q[0], q[1], BM.each, BM.gaps || [BM.regrow / 24], now); q[0] = r[0]; q[1] = r[1]; } return { q, left: BM.each - q[0] }; };   // a bamboo stand, as the game counts it (data.js, standNow)
+  const canesAt = (k, now) => { const BM = TAB('BAMBOO'), q = ((crew.bamboo || {})[k] || [0, 0]).slice(); { const r = GROW(q[0], q[1], BM.each, BM.gaps || [BM.regrow / 24], now); q[0] = r[0]; q[1] = r[1]; } return { q, left: BM.each - q[0] }; };   // a bamboo stand, as the game counts it (data.js, standNow)
   const nearHome = (p, c, r) => Math.max(Math.abs(c.x - p.home.x), Math.abs(c.y - p.home.y)) <= (r || BOTS.reach);
   const siteWants = c => { const n = typeof c.need === 'number' ? { bamboo: c.need } : (c.need || {}), g = typeof c.got === 'number' ? { bamboo: c.got } : (c.got || {}); return Math.max(0, (n.bamboo || 0) - (g.bamboo || 0)); };
   const botSite = p => crew.things.find(c => c.kind === 'site' && c.map === 'world' && nearHome(p, c) && siteWants(c) > 0 && !botClaim['site' + c.id]) || null;
@@ -571,7 +573,7 @@
     /* food */
     const eatAt = dial('food') >= 3 ? 1 : BOTS.eatAt, lazy = BOTS.lazy * [0.25, 1, 1.75, 2.5][Math.max(0, Math.min(3, Math.round(dial('lazy'))))];
     if (dial('food') > 0 && p.belly <= eatAt && B.next == null) B.next = now + Math.random() * lazy * 3600000;   // empty: they get round to it in their own time
-    add('food', dial('food') > 0 && p.belly <= eatAt && now >= B.next ? 10 : 0,   /* an empty belly comes before everything else */ Math.max(1, dial('food')), () => {
+    add('food', dial('food') > 0 && p.belly <= eatAt && now >= B.next ? BRAIN.needFood : 0,   /* an empty belly comes before everything else */ Math.max(1, dial('food')), () => {
       if (mode === 'free') { p.job = { kind: 'eat', stage: 'work', until: tick + BOTS.work, at: () => { botFed(p); quiet(); botDone(p); } }; return; }
       const mine = EATS.find(k => pk0[k] > 0);                   // FROM THEIR OWN BACKPACK FIRST, then what the tribe has put by, then the island
       if (mine) { const job = { kind: 'eat', limit: 1e9 }; return botGo(p, job, [p.x, p.y], () => {
@@ -579,7 +581,7 @@
         if (mine === 'coconut_o') { pk0[mine]--; botAte(p, 1); quiet(); return botHome(p); }
         botCookFind(p, job, mine); }); }   // a grub or a fish: into the pot if it can be
       const SF0 = G.survivorFire, hot = SF0 ? crew.things.find(c => c.kind === 'firepit' && c.map === 'world' && fireTribe(c) === p.tribe && nearHome(p, c) && c.batch && c.food && c.food.length && SF0.done(c, now) && !botClaim['pot' + c.id]) : null;
-      if (hot) return botGo(p, { kind: 'serve', claim: 'pot' + hot.id }, [hot.x, hot.y], () => { const t = Date.now(), FD = (G && G.SURVIVOR_FOOD) || {}; if (hot.batch && hot.food && hot.food.length && SF0.done(hot, t)) { const q = hot.food.shift(); if (!hot.food.length) hot.batch = null; botAte(p, (FD[q.id] || {}).cooked || 1); } quiet(); botHome(p); });   // cooked food waiting in the tribe's pot: "Anyone at the fire can take cooked food out"
+      if (hot) return botGo(p, { kind: 'serve', claim: 'pot' + hot.id }, [hot.x, hot.y], () => { const t = Date.now(), FD = TAB('FOOD'); if (hot.batch && hot.food && hot.food.length && SF0.done(hot, t)) { const q = hot.food.shift(); if (!hot.food.length) hot.batch = null; botAte(p, (FD[q.id] || {}).cooked || 1); } quiet(); botHome(p); });   // cooked food waiting in the tribe's pot: "Anyone at the fire can take cooked food out"
       const lean = (D.tribe == null ? 1 : D.tribe) < 2, plan = cookPlan(p, now); if (lean && plan) return botCook(p, plan);   // rice as their everyday food
       const put = foodNear(p); if (put) return botGo(p, { kind: 'larder', claim: 'store' + put.id, limit: 1e9 }, [put.x, put.y], () => { const job = p.job; if (!put.take()) return botHome(p);
         pk0[put.food] = (pk0[put.food] || 0) + 1; quiet();
@@ -597,7 +599,7 @@
       if (!fp && pk0.pole > 0 && (!pick || dial('food') >= 2 || Math.random() < BOTS.fishAt) && botPoleFish(p)) return;   // no spear: the pole they made   // the tribe's spear: the keen always fish, the rest now and then
       if (pick && pick === palm) return botGo(p, { kind: 'palm', claim: palm[0] + ',' + palm[1], limit: 1e9 }, palm, () => {
         const k = palm[0] + ',' + palm[1], q = (crew.palms = crew.palms || {})[k] || [0, 0]; if (!palmHas(palm[0], palm[1], Date.now())) return botHome(p);
-        const PM = (G && G.SURVIVOR_PALM) || { each: 1, gaps: [8] }, nut = k => { const t = Date.now(), o = (crew.palms[k] || [0, 0]).slice(), r = GROW(o[0], o[1], PM.each, palmGapsAt(+k.split(',')[0], +k.split(',')[1], PM), t), u = window.SURVIVOR_CATALOG.take(r[0], r[1], t); o[0] = u[0]; o[1] = u[1]; crew.palms[k] = o; };   // one coconut off a palm, by the one regrowth rule
+        const PM = TAB('PALM'), nut = k => { const t = Date.now(), o = (crew.palms[k] || [0, 0]).slice(), r = GROW(o[0], o[1], PM.each, palmGapsAt(+k.split(',')[0], +k.split(',')[1], PM), t), u = window.SURVIVOR_CATALOG.take(r[0], r[1], t); o[0] = u[0]; o[1] = u[1]; crew.palms[k] = o; };   // one coconut off a palm, by the one regrowth rule
         nut(k); pk0.coconut = (pk0.coconut || 0) + 1; deedOf(p.cast, 'food'); quiet();   // into the pack, whole: it has to be opened
         /* ONE MORE FOR LATER, if the palm has it (Tom, 2026-12-07, the Tribe-minded dial: high, "food goes in the sack or on the table, for everyone"; low, "it keeps more in its own backpack and eats from that first"). */
         const share = (D.tribe == null ? 1 : D.tribe) >= 2, st = share ? storeNear(p, 'coconut') : null, job = p.job;
@@ -621,24 +623,24 @@
     const fireD = rockIn && dial('fire') < 1 && crew.things.some(c => c.kind === 'firepit' && c.map === 'world' && fireTribe(c) === p.tribe && nearHome(p, c) && !(c.until > now)) ? 1 : dial('fire');
     const f = fireD > 0 ? botFire(p, fireD >= 3 ? 2 : BOTS.woodAt) : null, cold = !!f && !(f.until > now);
     const src = cold && !rockIn ? flintNear(p) : null, canLight = !cold || rockIn || !!src;
-    add('fire', !f ? 0 : cold && rockIn ? 3 : canLight ? 1 : ((f.wood || 0) < BOTS.carry ? 1 : 0), fireD * tilt, () => { const tree = nearestOf(p, L.trees, stickTree) || (crew.things.some(c => c.kind === 'woodrack' && c.map === 'world' && nearHome(p, c) && c.wood > 0) ? [p.x, p.y] : null); if (!tree) return;   // (no flint anywhere: the sticks are laid once, ready, and the pit waits)
-      const job = { kind: 'wood', claim: 'fire' + f.id, limit: 21600 };
+    add('fire', !f ? 0 : cold && rockIn ? BRAIN.needCold : canLight ? 1 : ((f.wood || 0) < BOTS.carry ? 1 : 0), fireD * tilt, () => { const tree = nearestOf(p, L.trees, stickTree) || (crew.things.some(c => c.kind === 'woodrack' && c.map === 'world' && nearHome(p, c) && c.wood > 0) ? [p.x, p.y] : null); if (!tree) return;   // (no flint anywhere: the sticks are laid once, ready, and the pit waits)
+      const job = { kind: 'wood', claim: 'fire' + f.id, limit: BOTS.woodMins * 3600 };
       const back = () => { const S0 = job.src; if (!S0 || !(pk.flint > 0)) return botHome(p);          // THE FLINT GOES BACK WHERE IT WAS (Tom: "Just use it and then go put it back")
         botLeg(p, job, [S0.x, S0.y], 'return', BOTS.work / 2, () => { pk.flint = 0; S0.put(); p.tools = {}; quiet(); botHome(p); }); };
-      const atFire = () => { const t = Date.now(), FR = (G && G.SURVIVOR_FIRE) || { hours: 8, stick: 1 }, H = 3600000, SF = G.survivorFire; if (SF) SF.settle(f, t);
+      const atFire = () => { const t = Date.now(), FR = TAB('FIRE'), H = 3600000, SF = G.survivorFire; if (SF) SF.settle(f, t);
         if (f.until > t) f.until = Math.min(t + FR.hours * H, f.until + job.sticks * FR.stick * H);   // onto a burning fire
         else { f.wood = Math.min(FR.hours / FR.stick, (f.wood || 0) + job.sticks); botLight(p, f, t); }   // into a cold pit, and lit if they carry a flint or a flint rock
         deedOf(p.cast, 'fire', job.sticks); quiet(); back(); };
-      const toFire = () => { job.sticks = job.had || botSticks(p, tree, BOTS.carry); if (job.sticks < 1) return botHome(p); botClaim[job.claim] = p.who; botLeg(p, job, [f.x, f.y], 'carry', BOTS.work, atFire, () => { botSkip['fire' + f.id] = tick + 36000; }); };
+      const toFire = () => { job.sticks = job.had || botSticks(p, tree, BOTS.carry); if (job.sticks < 1) return botHome(p); botClaim[job.claim] = p.who; botLeg(p, job, [f.x, f.y], 'carry', BOTS.work, atFire, () => { botSkip['fire' + f.id] = tick + BOTS.jobMins * 3600; }); };
       const toTree = () => botLeg(p, job, tree, 'go', BOTS.work, toFire);
       const rack = crew.things.find(c => c.kind === 'woodrack' && c.map === 'world' && nearHome(p, c) && c.wood > 0);
       if (rack && !src) return botGo(p, job, [rack.x, rack.y], () => { const n = Math.min(BOTS.carry, rack.wood || 0); if (n < 1) return botHome(p); rack.wood -= n; job.had = n; quiet(); toFire(); });   // the tribe's firewood rack first: that is what it is for
       if (!src) return botGo(p, job, tree, toFire);
       return botGo(p, job, [src.x, src.y], () => { if (src.take()) { pk.flint = 1; job.src = src; p.tools = { flint: 1 }; quiet(); } toTree(); }); });   // the tribe's flint first, from wherever it lies; then the wood
     /* stock: firewood onto the tribe's rack (Tom, 2026-12-07: the tribe-minded put "firewood on the rack ... for everyone"). The emptier the rack, the more it calls; the Tribe-minded dial is the weight: at 1 only an empty rack, at 2 under half, at 3 under two thirds, at 0 never. */
-    const RK = ((G && G.SURVIVOR_BUILDS) || {}).woodrack || { holds: 16 }, lowRack = (D.tribe || 0) > 0 ? crew.things.find(c => c.kind === 'woodrack' && c.map === 'world' && nearHome(p, c) && (c.wood || 0) < RK.holds && !botClaim['rack' + c.id]) : null;
+    const RK = (TAB('BUILDS')).woodrack || { holds: 16 }, lowRack = (D.tribe || 0) > 0 ? crew.things.find(c => c.kind === 'woodrack' && c.map === 'world' && nearHome(p, c) && (c.wood || 0) < RK.holds && !botClaim['rack' + c.id]) : null;
     add('stock', lowRack ? 1 - (lowRack.wood || 0) / RK.holds : 0, D.tribe || 0, () => { const tree = nearestOf(p, L.trees, stickTree); if (!tree) return;
-      const job = { kind: 'stock', claim: 'rack' + lowRack.id, limit: 14400 };
+      const job = { kind: 'stock', claim: 'rack' + lowRack.id, limit: BOTS.stockMins * 3600 };
       return botGo(p, job, tree, () => { job.got = botSticks(p, tree, BOTS.carry); if (job.got < 1) return botHome(p); botClaim[job.claim] = p.who; botLeg(p, job, [lowRack.x, lowRack.y], 'carry', BOTS.work / 2, () => { if (crew.things.includes(lowRack)) { const n = Math.min(job.got || 0, RK.holds - (lowRack.wood || 0)); lowRack.wood = (lowRack.wood || 0) + n; deedOf(p.cast, 'fire', n); } quiet(); botHome(p); }); }); });
     /* trail torches (Tom, 2026-12-07). "It would just be your working area that you light": about 15 torches light the 36 tiles round the
        beach, "two or three each" for a tribe of six, so each computer player makes its share (3 with the Building dial at 3, else 2) and
@@ -648,7 +650,7 @@
        cut only from a palm with all three and take one; at 0 or 1 they will take a palm down to one. Never the last. */
     const TB = B.torches || 0, share = dial('build') >= 3 ? 3 : dial('build') > 0 ? 2 : 0, mach = TB < share ? toolNear(p, 'machete') : null, spot = mach ? torchSpot(p) : null;
     const frondOk = q => { const f = frondsOf(q[0] + ',' + q[1], now); return (D.tribe == null ? 1 : D.tribe) >= 2 ? f >= 3 : f >= 2; }, palmF = spot ? nearestOf(p, L.palms, frondOk) : null, caneT = palmF ? nearestOf(p, L.canes, q => canesAt(q[0] + ',' + q[1], now).left > 0) : null;
-    add('torch', caneT ? 0.8 : 0, dial('build') * tilt, () => { const job = { kind: 'torch', claim: 'torch' + spot.x + ',' + spot.y, limit: 36000 }, pk1 = botPack(p.cast);
+    add('torch', caneT ? BRAIN.needTorch : 0, dial('build') * tilt, () => { const job = { kind: 'torch', claim: 'torch' + spot.x + ',' + spot.y, limit: BOTS.jobMins * 3600 }, pk1 = botPack(p.cast);
       const light = () => { const f1 = crew.things.find(c => c.kind === 'firepit' && c.map === 'world' && fireTribe(c) === p.tribe && nearHome(p, c) && c.until > Date.now()), g = (crew.ground || []).find(q => q.map === 'world' && q.x === spot.x && q.y === spot.y && q.item === 'ttorch'); if (!f1 || !g) return botHome(p);
         crew.ground.splice(crew.ground.indexOf(g), 1); pk1.ttorch = 1; quiet();                      // picked up again, carried to the fire, lit, carried back and planted
         botLeg(p, job, [f1.x, f1.y], 'carry', BOTS.work / 2, () => { if (f1.until > Date.now()) { pk1.ttorch = 0; pk1.ttorch_l = 1; } botLeg(p, job, [spot.x, spot.y], 'carry', BOTS.work / 2, () => { const it = pk1.ttorch_l > 0 ? 'ttorch_l' : 'ttorch'; pk1.ttorch = 0; pk1.ttorch_l = 0; crew.ground.push({ map: 'world', x: spot.x, y: spot.y, item: it, by: p.who }); quiet(); botHome(p); }); }); };
@@ -665,7 +667,7 @@
       return botGo(p, job, [mach.x, mach.y], () => { if (!mach.take()) return botHome(p); pk1.machete = 1; p.tools = { machete: 1 }; quiet(); toPalm(); }); });
     /* an unlit torch of the camp's, and the fire burning: someone who cares for building or for fire lights it */
     const dim = (dial('build') > 0 || dial('fire') > 0) ? (crew.ground || []).find(q => q.map === 'world' && q.item === 'ttorch' && nearHome(p, q) && !botClaim['torch' + q.x + ',' + q.y]) : null, hot1 = dim ? crew.things.find(c => c.kind === 'firepit' && c.map === 'world' && fireTribe(c) === p.tribe && nearHome(p, c) && c.until > now) : null;
-    add('relight', hot1 ? 0.6 : 0, Math.max(dial('build'), dial('fire')) * tilt, () => { const job = { kind: 'relight', claim: 'torch' + dim.x + ',' + dim.y, limit: 21600 }, pk1 = botPack(p.cast);
+    add('relight', hot1 ? BRAIN.needRelight : 0, Math.max(dial('build'), dial('fire')) * tilt, () => { const job = { kind: 'relight', claim: 'torch' + dim.x + ',' + dim.y, limit: 21600 }, pk1 = botPack(p.cast);
       return botGo(p, job, [dim.x, dim.y], () => { const i = (crew.ground || []).indexOf(dim); if (i < 0) return botHome(p); crew.ground.splice(i, 1); pk1.ttorch = 1; quiet();
         botLeg(p, job, [hot1.x, hot1.y], 'carry', BOTS.work / 2, () => { if (hot1.until > Date.now()) { pk1.ttorch = 0; pk1.ttorch_l = 1; } botLeg(p, job, [dim.x, dim.y], 'carry', BOTS.work / 2, () => { const it = pk1.ttorch_l > 0 ? 'ttorch_l' : 'ttorch'; pk1.ttorch = 0; pk1.ttorch_l = 0; crew.ground.push({ map: 'world', x: dim.x, y: dim.y, item: it, by: dim.by || p.who }); quiet(); botHome(p); }); }); }); });
     /* THEIR MAT (Tom, 2026-12-03: "Nobody starts with a mat: you craft it, 3 green fronds"; "weaving a mat is the first job of the
@@ -676,7 +678,7 @@
        leave one leaf on each pine for the others; the rest take all three.) */
     const leafOk = q => leavesOf(q[0] + ',' + q[1], now) >= ((D.tribe == null ? 1 : D.tribe) >= 2 ? 2 : 1);
     const noMat = !B.matAt && !(pk0.mat > 0), machM = noMat && dial('rest') > 0 ? toolNear(p, 'machete') : null, pineM = machM ? nearestOf(p, L.pines || [], leafOk) : null;
-    add('mat', pineM ? 1.2 : 0, dial('rest'), () => { const job = { kind: 'mat', limit: 1e9 }, pk1 = botPack(p.cast);
+    add('mat', pineM ? BRAIN.needMat : 0, dial('rest'), () => { const job = { kind: 'mat', limit: 1e9 }, pk1 = botPack(p.cast);
       const lay = () => { if (!(pk1.mat > 0)) return botHome(p); const at = botSpot(p); if (!at) return botHome(p); botLeg(p, job, [at.x, at.y], 'carry', BOTS.work / 2, () => { pk1.mat = 0; B.matAt = { map: 'world', x: at.x, y: at.y }; p.matAt = B.matAt; deedOf(p.cast, 'build', 1); quiet(); botHome(p); }); };
       const weave = () => { if ((pk1.leaf || 0) >= 3) { pk1.leaf -= 3; pk1.mat = 1; quiet(); return lay(); } botHome(p); };
       const back = () => botLeg(p, job, [machM.x, machM.y], 'return', BOTS.work / 2, () => { if (pk1.machete > 0) { pk1.machete = 0; machM.put(); p.tools = {}; quiet(); } weave(); });   // THE MACHETE GOES STRAIGHT BACK
@@ -690,7 +692,7 @@
        made. What it takes is the catalogue's (CRAFTS.pole). */
     const PC = window.SURVIVOR_CATALOG.CRAFTS.pole.needs, wantPole = !(pk0.pole > 0) && dial('food') >= 2 && !toolNear(p, 'fishgear') && L.shore && L.shore.length, machP = wantPole ? toolNear(p, 'machete') : null;
     const caneP = machP ? nearestOf(p, L.canes, q => canesAt(q[0] + ',' + q[1], now).left >= PC.bamboo) : null, vauP = caneP ? nearestOf(p, L.vaus || [], q => twineAt(q, now) > 0) : null;
-    add('pole', vauP ? 1 : 0, dial('food') * tilt, () => { const job = { kind: 'pole', limit: 1e9 }, pk1 = botPack(p.cast);
+    add('pole', vauP ? BRAIN.needPole : 0, dial('food') * tilt, () => { const job = { kind: 'pole', limit: 1e9 }, pk1 = botPack(p.cast);
       const make = () => { if ((pk1.bamboo || 0) >= PC.bamboo && (pk1.twine || 0) >= PC.twine) { pk1.bamboo -= PC.bamboo; pk1.twine -= PC.twine; pk1.pole = 1; deedOf(p.cast, 'build', 1); quiet(); } botHome(p); };
       const back = () => botLeg(p, job, [machP.x, machP.y], 'return', BOTS.work / 2, () => { if (pk1.machete > 0) { pk1.machete = 0; machP.put(); p.tools = {}; quiet(); } make(); });   // THE MACHETE GOES STRAIGHT BACK
       const strip = () => { if ((pk1.twine || 0) >= PC.twine || !(pk1.machete > 0)) return back(); const q = nearestOf(p, L.vaus || [], v => twineAt(v, Date.now()) > 0); if (!q) return back();
@@ -702,7 +704,7 @@
     const NC = window.SURVIVOR_CATALOG.CRAFTS.net.needs, tribeNet = people.some(q => q.tribe === p.tribe && q.cast && botPack(q.cast).net > 0);
     const wantNet = pk0.pole > 0 && !tribeNet && dial('food') >= 2 && !toolNear(p, 'fishgear'), machN = wantNet && (pk0.twine || 0) < NC.twine ? toolNear(p, 'machete') : null, vauN = machN ? nearestOf(p, L.vaus || [], q => twineAt(q, now) > 0) : null;
     if (wantNet && (pk0.twine || 0) >= NC.twine) { pk0.twine -= NC.twine; pk0.net = 1; deedOf(p.cast, 'build', 1); quiet(); }
-    add('net', vauN ? 0.6 : 0, dial('food') * tilt, () => { const job = { kind: 'net', limit: 1e9 }, pk1 = botPack(p.cast);
+    add('net', vauN ? BRAIN.needNet : 0, dial('food') * tilt, () => { const job = { kind: 'net', limit: 1e9 }, pk1 = botPack(p.cast);
       const back = () => botLeg(p, job, [machN.x, machN.y], 'return', BOTS.work / 2, () => { if (pk1.machete > 0) { pk1.machete = 0; machN.put(); p.tools = {}; quiet(); } botHome(p); });   // THE MACHETE GOES STRAIGHT BACK
       const strip = () => { if ((pk1.twine || 0) >= NC.twine || !(pk1.machete > 0)) return back(); const q = nearestOf(p, L.vaus || [], v => twineAt(v, Date.now()) > 0); if (!q) return back();
         botLeg(p, job, q, 'go', BOTS.work / 2, () => { while ((pk1.twine || 0) < NC.twine && twineCut(q, Date.now())) { pk1.twine = (pk1.twine || 0) + 1; quiet(); } strip(); }, () => { L.vaus.splice(L.vaus.indexOf(q), 1); strip(); return true; }); };
@@ -711,10 +713,10 @@
        from the stone patches round camp (on the beach, where they come back; inland, where they do not: never from under the grub rocks).
        It comes before the other building, and those who mind the fire help as well as the builders. They carry an armful a trip, gathered
        from the patches round the one they walk to (as the firewood is). */
-    const PIT = ((G && G.SURVIVOR_BUILDS) || {}).pit, ringD = Math.max(dial('build'), dial('fire')), STN = (G && G.SURVIVOR_STONE) || { each: 1, gaps: [6] }, stoneQ = q => { const o = (crew.stones || {})[q[0] + ',' + q[1]] || [0, 0]; return q[2] ? GROW(o[0], o[1], STN.each, STN.gaps, Date.now()) : [o[0] ? 1 : 0, o[1] || 0]; }, stoneAt = q => stoneQ(q)[0] < STN.each;
+    const PIT = (TAB('BUILDS')).pit, ringD = Math.max(dial('build'), dial('fire')), STN = TAB('STONE'), stoneQ = q => { const o = (crew.stones || {})[q[0] + ',' + q[1]] || [0, 0]; return q[2] ? GROW(o[0], o[1], STN.each, STN.gaps, Date.now()) : [o[0] ? 1 : 0, o[1] || 0]; }, stoneAt = q => stoneQ(q)[0] < STN.each;
     const pitAny = !PIT || crew.things.some(c => c.map === 'world' && nearHome(p, c) && c.kind === 'firepit'), pitSite = PIT && !pitAny ? crew.things.find(c => c.kind === 'site' && c.makes === 'pit' && c.map === 'world' && nearHome(p, c)) : null;
     const rockS = ringD > 0 && !pitAny && !(pitSite && botClaim['site' + pitSite.id]) ? nearestOf(p, L.pebbles || [], stoneAt) : null;
-    add('ring', rockS ? 2 : 0, ringD * tilt, () => {
+    add('ring', rockS ? BRAIN.needRing : 0, ringD * tilt, () => {
       let c = pitSite; if (!c) { const at = botSpot(p); if (!at) return; c = { id: 'b' + Date.now().toString(36) + Math.floor(Math.random() * 999), map: 'world', x: at.x, y: at.y, kind: 'site', makes: 'pit', need: Object.assign({}, PIT.needs), got: {}, holds: null, found: null, by: p.who }; crew.things.push(c); quiet(); }
       const job = { kind: 'ring', claim: 'site' + c.id, limit: 1e9 };
       const cands = (L.pebbles || []).filter(stoneAt).map(q => [Math.abs(q[0] - p.x) + Math.abs(q[1] - p.y), q]).sort((a, b) => a[0] - b[0]).slice(0, 8).map(q => q[1]);   // the nearest that can be walked up to (some rocks stand where nobody can reach)
@@ -727,8 +729,8 @@
           quiet(); botHome(p); }); }); } });
     /* build */
     const site = dial('build') > 0 ? botSite(p) : null, next = dial('build') > 0 && !site ? botNext(p) : null, cane = (site || next) ? nearestOf(p, L.canes, q => canesAt(q[0] + ',' + q[1], now).left > 0) : null;
-    add('build', cane ? (site ? 1 : 0.8) : 0, dial('build') * tilt, () => {
-      let c = site; if (!c) { const at = botSpot(p), BD = (G && G.SURVIVOR_BUILDS) || {}; if (!at || !BD[next]) return;
+    add('build', cane ? (site ? BRAIN.needBuild : BRAIN.needNew) : 0, dial('build') * tilt, () => {
+      let c = site; if (!c) { const at = botSpot(p), BD = TAB('BUILDS'); if (!at || !BD[next]) return;
         c = { id: 'b' + Date.now().toString(36) + Math.floor(Math.random() * 999), map: 'world', x: at.x, y: at.y, kind: 'site', makes: next, need: Object.assign({}, BD[next].needs), got: {}, holds: null, found: null, by: p.who }; crew.things.push(c); quiet(); }
       /* THE MACHETE ON BAMBOO (Tom: "slow by hand, quick with the machete"; a cane is five presses by hand, one with the blade). They fetch the
          tribe's machete when the walk there and back costs less than the presses it saves, cut, and walk it straight back. */
@@ -740,7 +742,7 @@
       const toSite = () => {
         const there = () => { if (p.job !== job) return; botFace(p, c.x, c.y); job.stage = 'work'; job.until = tick + BOTS.work;
           job.at = () => { if (crew.things.includes(c) && c.kind === 'site') { const m = Math.min(job.canes, siteWants(c)); c.need = typeof c.need === 'number' ? { bamboo: c.need } : c.need; c.got = typeof c.got === 'number' ? { bamboo: c.got } : (c.got || {}); c.got.bamboo = (c.got.bamboo || 0) + m; deedOf(p.cast, 'build', m);
-              if (Object.keys(c.need).every(r => (c.got[r] || 0) >= c.need[r])) { c.kind = (((G && G.SURVIVOR_BUILDS) || {})[c.makes] || {}).becomes || c.makes; delete c.makes; delete c.need; delete c.got; if (c.kind === 'firepit') { c.until = 0; c.wood = 0; c.score = 0; } if (c.kind === 'woodrack') c.wood = 0; if (c.kind === 'table') c.spots = []; if (c.kind === 'torchstand') c.torches = []; } }   // built: as the game does it (data.js, siteGive)
+              if (Object.keys(c.need).every(r => (c.got[r] || 0) >= c.need[r])) { c.kind = ((TAB('BUILDS'))[c.makes] || {}).becomes || c.makes; delete c.makes; delete c.need; delete c.got; if (c.kind === 'firepit') { c.until = 0; c.wood = 0; c.score = 0; } if (c.kind === 'woodrack') c.wood = 0; if (c.kind === 'table') c.spots = []; if (c.kind === 'torchstand') c.torches = []; } }   // built: as the game does it (data.js, siteGive)
             quiet(); botHome(p); }; };
         if (Math.abs(p.x - c.x) + Math.abs(p.y - c.y) <= 1) return there(); if (!routeTo(p, { x: c.x, y: c.y })) return botDone(p);
         job.stage = 'carry'; p.then = there; };
@@ -751,11 +753,11 @@
     /* water */
     const well = dial('water') > 0 ? crew.things.filter(c => c.kind === 'well' && c.map === 'world' && nearHome(p, c, BRAIN.well)).sort((a, b) => (Math.abs(a.x - p.x) + Math.abs(a.y - p.y)) - (Math.abs(b.x - p.x) + Math.abs(b.y - p.y)))[0] : null;
     const W = botThirst(p.cast, now), dry = [1, 0.5, 0.34, 0][lvlOfW(W.v)];   // EMPTY: anyone who drinks at all goes. LOW: those who care (2). MEDIUM: only the keenest (3). And never with a full canteen in hand: that is drunk first (botThink)
-    add('water', well && !W.can ? dry : 0, dial('water'), () => botGo(p, { kind: 'water', limit: 21600 }, [well.x, well.y], () => { const w = botThirst(p.cast, Date.now()); if (lvlOfW(w.v) < 3) w.v = 1; w.can = 1; A.water = Date.now(); deedOf(p.cast, 'water'); quiet(); botHome(p); }));
+    add('water', well && !W.can ? dry : 0, dial('water'), () => botGo(p, { kind: 'water', limit: BOTS.waterMins * 3600 }, [well.x, well.y], () => { const w = botThirst(p.cast, Date.now()); if (lvlOfW(w.v) < 3) w.v = 1; w.can = 1; A.water = Date.now(); deedOf(p.cast, 'water'); quiet(); botHome(p); }));
     /* explore */
     add('explore', Math.min(2, sinceOf(B, 'explore', now, BRAIN.explore) / BRAIN.explore), dial('explore'), () => { for (let i = 0; i < 8 && !p.job; i++) {   // a way out there that can be walked: the sea is on one side of every camp
       const a = Math.random() * Math.PI * 2, r = BRAIN.far[0] + Math.random() * (BRAIN.far[1] - BRAIN.far[0]), to = nearest(Math.round(p.home.x + Math.cos(a) * r), Math.round(p.home.y + Math.sin(a) * r), walkable, 6); if (!to) continue;
-      botGo(p, { kind: 'explore', limit: 14400 }, [to.x, to.y], () => { A.explore = Date.now(); deedOf(p.cast, 'explore'); botFind(p); quiet(); botHome(p); }); } });
+      botGo(p, { kind: 'explore', limit: BOTS.exploreMins * 3600 }, [to.x, to.y], () => { A.explore = Date.now(); deedOf(p.cast, 'explore'); botFind(p); quiet(); botHome(p); }); } });
     /* the hunt for the flint rock (Tom, 2026-12-07: "the computer players should ... on some level, help look for it, even if they barely
        help because they aren't really the fire type ... if somebody is ... really into making fires, they're definitely going to be out
        hunting for it. whether or not they have ... the reward flint"). They do not know where it lies: a walk to somewhere round the
@@ -763,7 +765,7 @@
     const pit = crew.things.find(c => c.kind === 'firepit' && c.map === 'world' && fireTribe(c) === p.tribe && nearHome(p, c)), dark = !!pit && !(pit.until > now) && !rockIn && !flintNear(p);
     add('hunt', rockIn || !(crew.ground || []).some(g => g.map === 'world' && (g.item === 'flintrock' || g.item === 'flintrock_g') && nearHome(p, g, 60)) ? 0 : dark ? 3 : 0.34, 0.34 + dial('fire'), () => { for (let i = 0; i < 8 && !p.job; i++) {
       const a = Math.random() * Math.PI * 2, r = 6 + Math.random() * (BOTS.reach - 6), to = nearest(Math.round(p.home.x + Math.cos(a) * r), Math.round(p.home.y + Math.sin(a) * r), walkable, 6); if (!to) continue;
-      botGo(p, { kind: 'hunt', limit: 14400 }, [to.x, to.y], () => { botFind(p); quiet(); botHome(p); }); } });
+      botGo(p, { kind: 'hunt', limit: BOTS.huntMins * 3600 }, [to.x, to.y], () => { botFind(p); quiet(); botHome(p); }); } });
     /* company */
     const mate = dial('company') > 0 ? people.filter(q => q !== p && q.cast && q.cast.tribe === p.cast.tribe && q.seen && !q.away && q.map === 'world' && Math.abs(q.x - p.x) + Math.abs(q.y - p.y) <= 40).sort((a, b) => (Math.abs(a.x - p.x) + Math.abs(a.y - p.y)) - (Math.abs(b.x - p.x) + Math.abs(b.y - p.y)))[0] : null;
     add('company', mate ? Math.min(2, sinceOf(B, 'company', now, BRAIN.company) / BRAIN.company) : 0, dial('company'), () => botGo(p, { kind: 'company', work: BRAIN.chat }, [mate.x, mate.y], () => { A.company = Date.now(); deedOf(p.cast, 'company'); quiet(); botHome(p); }));
@@ -2379,7 +2381,7 @@
         save(); say(cap(typeName(h)) + ' on the ground. Tap again for another, or Done.'); return;
       }
       else {
-        const c = { id: 't' + Date.now().toString(36) + Math.floor(Math.random() * 99), map: r.map, x: r.x, y: r.y, kind: armed.kind, holds: isCamp(armed.kind) || isBox(armed.kind) || isBuilt(armed.kind) ? null : holdOf(pick), need: pick.need, found: null }; if (isBox(c.kind)) { c.slots = []; c.cap = ((G.SURVIVOR_BOXES || {})[c.kind] || { cap: [1, 1] }).cap.slice(); }   // a container keeps its own two numbers, so one can be changed later
+        const c = { id: 't' + Date.now().toString(36) + Math.floor(Math.random() * 99), map: r.map, x: r.x, y: r.y, kind: armed.kind, holds: isCamp(armed.kind) || isBox(armed.kind) || isBuilt(armed.kind) ? null : holdOf(pick), need: pick.need, found: null }; if (isBox(c.kind)) { c.slots = []; c.cap = ((TAB('BOXES'))[c.kind] || { cap: [1, 1] }).cap.slice(); }   // a container keeps its own two numbers, so one can be changed later
         crew.things.push(c); sel = null;                            // no card after a drop: the map stays clear for the next one. Tap the thing to see its card
         say(c.kind === 'well' ? 'Well placed.' : isBox(c.kind) ? cap(kindName(c.kind)) + ' placed, empty.' : isCamp(c.kind) ? cap(kindName(c.kind)) + ' placed. It is cold: it needs firewood and a light.' : cap(kindName(c.kind)) + ' placed ' + 'on ' + big() + (c.holds ? '. It hides ' + aHold(c.holds) + '.' : '. Nothing inside yet.'));
       }
@@ -2954,7 +2956,7 @@
           const was = sel; sel = { thing: c.id }; cardHost = host; try { renderCard(); } finally { cardHost = null; } if (!thing(c.id)) sel = was && was.thing === c.id ? null : was;
           go('Show on the map \u203a', () => { showSpot(c.map, c.x, c.y); }); }
         else if (G3[2] === 'well') go(armed && armed.kind ? 'Now tap the map' : 'Put it on the map ›', pickUp);
-        else if (G3[2] === 'box') { const d = (G.SURVIVOR_BOXES || {})[it[0]]; if (d) c3.appendChild(make('p', 'hint', d.cap[0] + (d.cap[0] === 1 ? ' slot' : ' slots') + (d.cap[1] > 1 ? ' of ' + d.cap[1] : '') + (d.one ? ', one kind' : '') + (d.food ? ', food only' : ''))); go(armed && armed.kind ? 'Now tap the map' : 'Put it on the map ›', pickUp); }
+        else if (G3[2] === 'box') { const d = (TAB('BOXES'))[it[0]]; if (d) c3.appendChild(make('p', 'hint', d.cap[0] + (d.cap[0] === 1 ? ' slot' : ' slots') + (d.cap[1] > 1 ? ' of ' + d.cap[1] : '') + (d.one ? ', one kind' : '') + (d.food ? ', food only' : ''))); go(armed && armed.kind ? 'Now tap the map' : 'Put it on the map ›', pickUp); }
         else { c3.appendChild(make('p', 'hint', 'Cold until it has firewood and a light.')); go(armed && armed.kind ? 'Now tap the map' : 'Put it on the map ›', pickUp); }
       }
       if (it && !giveTo && !giveFor && G3[2] !== 'placed' && G3[2] !== 'box' && G3[2] !== 'well' && crew.season.begun) { const b = make('button', 'btn small quiet', '🎒 Into a backpack ›'); b.type = 'button'; b.id = 'intopack'; b.addEventListener('click', () => { giveFor = true; renderPanel(); }); c3.appendChild(b); }
@@ -3197,7 +3199,7 @@
   }
   function startItems() {
     const S = crew.season, ids = (S.rules.startItems || []).filter(id => HOLDS.some(q => q[0] === id)); if (!ids.length) return 0;
-    const DEF = (G && G.SURVIVOR_BOXES) || { crate: { cap: [4, 1] }, sack: { cap: [1, 18] } }, sacked = ids.filter(id => (G.SURVIVOR_NEEDS_BOX || {})[id]), gear = ids.filter(id => !sacked.includes(id)), per = DEF.crate.cap[0];
+    const DEF = TAB('BOXES'), sacked = ids.filter(id => (G.SURVIVOR_NEEDS_BOX || {})[id]), gear = ids.filter(id => !sacked.includes(id)), per = DEF.crate.cap[0];
     const crates = []; for (let k = 0; k < gear.length; k += per) crates.push(gear.slice(k, k + per));
     let n = 0, seq = 0; const id0 = () => 't' + Date.now().toString(36) + (seq++) + Math.floor(Math.random() * 99);
     S.tribes.forEach((tr, ti) => { const size = S.cast.filter(c => c.tribe === ti).length; if (!size) return;
@@ -3243,7 +3245,7 @@
   /* what each tribe's fires have paid: one ledger a tribe (season.firePaid), brought up to now by adding, stretch by stretch, the points of
      whichever of its fires stood highest. A season from before this rule starts its ledger at what its fires had earned, so no total drops. */
   function firePaid(now) {
-    const S = crew.season, SF = G && G.survivorFire, FR = (G && G.SURVIVOR_FIRE) || { pts: [0, 1, 2, 3], hours: 8 }, H = 3600000; if (!S || !SF) return {};
+    const S = crew.season, SF = G && G.survivorFire, FR = TAB('FIRE'), H = 3600000; if (!S || !SF) return {};
     const L = S.firePaid = S.firePaid || {}, by = {};
     crew.things.forEach(c => { if (!isCamp(c.kind) || c.map !== 'world') return; const tr = fireTribe(c); if (tr) (by[tr.name] = by[tr.name] || []).push(c); });
     const untilAt = (c, t) => (c.since != null && t < c.since) ? (c.until0 || 0) : (c.until || 0);
@@ -3256,7 +3258,7 @@
     return L;
   }
   function scoreSources() {                                      // every thing earning points now: { key, tribe, cat, what, v (so far), rate (an hour) }
-    const out = [], now = Date.now(), SF = G.survivorFire, FR = G.SURVIVOR_FIRE || { pts: [0, 1, 2, 3] };
+    const out = [], now = Date.now(), SF = G.survivorFire, FR = TAB('FIRE');
     /* ONE FIRE PAYS A TRIBE (Tom, 2026-12-08, by voice: "it doesn't matter how many fires you put down, you only get points for one"; paying
        every lit fire "is a way of farming. We put controls like that in so that people can't farm"; "one fire be the fire that they keep as
        like their peak fire, and then the other ones could be ... their other little fires for whatever else they want"). The one at the
@@ -3268,16 +3270,16 @@
       out.push(seen[tr.name] = { key: 'fire:' + tr.name, tribe: tr, cat: 'fire', what: cap((SEA.CAMPS.find(k => k[0] === tr.camp) || [0, 'camp'])[1]) + ' fire', v: (paid[tr.name] || { v: 0 }).v, rate: FR.pts[lvl] || 0, lvl, fires: 1 }); });
     people.forEach(p => { if (!p.real || p.fed == null) return; out.push({ key: 'food:' + p.who, tribe: p.tribe || null, cat: 'food', what: p.who, v: p.fed || 0, rate: p.belly || 0 }); });
     people.forEach(p => { if (!(p.real || isBot(p)) || !p.cast || !p.cast.sleep) return; const night = SCH && SCH.island(crew.season, now).night; out.push({ key: 'sleep:' + p.who, tribe: p.tribe || null, cat: 'sleep', what: p.who, v: p.cast.sleep.v || 0, rate: night && asleep(p) ? sleepRate(p) : 0 }); if (p.cast.sit) out.push({ key: 'sit:' + p.who, tribe: p.tribe || null, cat: 'sleep', what: p.who + ' in a chair', v: p.cast.sit.v || 0, rate: !night && sitting(p) ? SLEEP.chair / GK() : 0 }); });   // sleep: what they have slept, and the rate while they sleep now
-    people.forEach(p => { if (!p.real || p.drank == null) return; out.push({ key: 'water:' + p.who, tribe: p.tribe || null, cat: 'water', what: p.who, v: p.drank || 0, rate: ((G.SURVIVOR_THIRST || { pts: [0, .1, .2, .3] }).pts[p.thirst || 0]) || 0 }); });   // thirst pays a little, by its level (Tom, 2026-12-04)
+    people.forEach(p => { if (!p.real || p.drank == null) return; out.push({ key: 'water:' + p.who, tribe: p.tribe || null, cat: 'water', what: p.who, v: p.drank || 0, rate: ((TAB('THIRST')).pts[p.thirst || 0]) || 0 }); });   // thirst pays a little, by its level (Tom, 2026-12-04)
     /* CAMP: WHAT A TRIBE HAS BUILT (Tom, 2026-12-07: the points ladder, data.js BUILDS.pts). One of each kind standing inside the
        tribe's own camp counts, at its rung; more of a kind adds nothing. Flat points, not a rate: they are in the total for as
        long as the thing stands there. A trail torch counts planted, lit or not, not in somebody's hands. */
-    { const BL = G.SURVIVOR_BUILDS || {}, S = crew.season, campOf = tr => { const b = G.islandBeach && G.islandBeach(tr.camp); return b && G.survivorCampOf ? G.survivorCampOf(b.x, b.y) : null; };
+    { const BL = TAB('BUILDS'), S = crew.season, campOf = tr => { const b = G.islandBeach && G.islandBeach(tr.camp); return b && G.survivorCampOf ? G.survivorCampOf(b.x, b.y) : null; };
       ((S && S.tribes) || []).forEach(tr => { const camp = campOf(tr); if (!camp) return; const here = o => o.map === 'world' && G.survivorCampOf(o.x, o.y) === camp, got = {};
         crew.things.forEach(c => { if (BL[c.kind] && BL[c.kind].pts && here(c)) got[c.kind] = 1; });
         (crew.ground || []).forEach(g => { if ((g.item === 'ttorch' || g.item === 'ttorch_l') && here(g)) got.ttorch = 1; });
         Object.keys(got).forEach(k => out.push({ key: 'camp:' + tr.name + ':' + k, tribe: tr, cat: 'camp', what: cap(BL[k].name.toLowerCase()), v: BL[k].pts, rate: 0 })); }); }
-    if (botsMode() !== 'off') people.forEach(p => { if (!isBot(p) || !p.cast.bot || onLeave(p)) return; const B = botBelly(p.cast, now); out.push({ key: 'food:' + p.who, tribe: p.tribe || null, cat: 'food', what: p.who, v: B.fed || 0, rate: stepOfV(B.v) }); const W = botThirst(p.cast, now); out.push({ key: 'water:' + p.who, tribe: p.tribe || null, cat: 'water', what: p.who, v: Math.round(W.fed * 100) / 100, rate: ((G.SURVIVOR_THIRST || { pts: [0, .1, .2, .3] }).pts[lvlOfW(W.v)]) || 0 }); });   // the computer players eat by the same belly (Tom, 2026-12-04)
+    if (botsMode() !== 'off') people.forEach(p => { if (!isBot(p) || !p.cast.bot || onLeave(p)) return; const B = botBelly(p.cast, now); out.push({ key: 'food:' + p.who, tribe: p.tribe || null, cat: 'food', what: p.who, v: B.fed || 0, rate: stepOfV(B.v) }); const W = botThirst(p.cast, now); out.push({ key: 'water:' + p.who, tribe: p.tribe || null, cat: 'water', what: p.who, v: Math.round(W.fed * 100) / 100, rate: ((TAB('THIRST')).pts[lvlOfW(W.v)]) || 0 }); });   // the computer players eat by the same belly (Tom, 2026-12-04)
     return out;
   }
   /* SLEEP (Tom, 2026-12-03: "Log off on your mat at night, in a chair by day"; "the night itself is the cap"; "Bare ground gives you no
@@ -3807,7 +3809,7 @@
       const [gx, gy, item, who] = sel.ground;
       /* NAMED BY THE GAME'S OWN WORD when the host's catalogue has none (Tom, 2026-12-07, a bug: the camp's flint rock showed as "Nothing on
          the ground", and "ISLAND left it here"). What the island lays itself says so. */
-      const word = HOLDS.some(q => q[0] === item) ? typeName({ type: item }) : ((G.SURVIVOR_WORD || {})[item] || item).toLowerCase();
+      const word = HOLDS.some(q => q[0] === item) ? typeName({ type: item }) : ((TAB('WORD'))[item] || item).toLowerCase();
       card.appendChild(make('h3', '', esc(cap(word)) + ' on the ground'));
       card.appendChild(make('p', '', who === 'ISLAND' ? 'Laid by the island.' : esc(who === 'HOST' ? 'You' : who) + ' left it here (it fell from a tree or a bush, came out from under a rock, or was set down).'));
       const b = make('button', 'btn warn small', 'Remove'); b.type = 'button';
@@ -3845,7 +3847,7 @@
       card.appendChild(row); return;
     }
     if (c && isBox(c.kind)) {                                    // a container: what is in it, and the host's hand on it
-      const B = BX(), sl = B ? B.slots(c) : [], capN = B ? B.cap(c) : [1, 1], D = (G.SURVIVOR_BOXES || {})[c.kind] || {};
+      const B = BX(), sl = B ? B.slots(c) : [], capN = B ? B.cap(c) : [1, 1], D = (TAB('BOXES'))[c.kind] || {};
       card.appendChild(make('h3', '', esc(cap(kindName(c.kind))) + ' <span class="tag">' + sl.length + ' of ' + capN[0] + (capN[0] === 1 ? ' slot' : ' slots') + '</span>'));
       const list = make('div', 'boxlist'); list.id = 'boxlist';
       sl.forEach(q => { const r = make('div', 'row'); r.appendChild(PAINT().icon(q[0])); r.appendChild(make('span', 'grow', esc(itemName(q[0])) + ' <b>' + q[1] + '</b>'));
@@ -3862,7 +3864,7 @@
       card.appendChild(row); return;
     }
     if (c && isCamp(c.kind)) {                                   // the fire: how it stands, its score, and the host's hand on it
-      const now = Date.now(), SF = G.survivorFire, FR = G.SURVIVOR_FIRE || { hours: 8, pts: [0, 1, 2, 3] }, lvl = SF ? SF.level(c, now) : (c.until > now ? 2 : 0), lit = lvl > 0, hrs = lit ? (c.until - now) / 3600000 : 0;
+      const now = Date.now(), SF = G.survivorFire, FR = TAB('FIRE'), lvl = SF ? SF.level(c, now) : (c.until > now ? 2 : 0), lit = lvl > 0, hrs = lit ? (c.until - now) / 3600000 : 0;
       const potOn = !!c.pot, food = c.food || [], cooked = SF && SF.done(c, now);
       const touch = () => { if (SF) SF.settle(c, Date.now()); };    // the score and the cooking are brought up to date before the host changes the fire
       card.appendChild(make('h3', '', 'Fire pit ' + (lit ? '<span class="tag found">' + ['', 'Low', 'Medium', 'High'][lvl] + '</span>' : '<span class="tag wait">Cold</span>')));
@@ -3932,7 +3934,7 @@
       tick++; T.__vt += 1000 / 60; movePeople(); stepRoutes(); stepBots(); n++; }
     return n; }
   function simStock(tribe) { const p = people.find(q => isBot(q) && q.cast.tribe === tribe && q.home), L = p && botLand(p), now = Date.now(); if (!L) return null;
-    const PM = (G && G.SURVIVOR_PALM) || { each: 1, gaps: [8] }, pm = crew.palms || {}; let nuts = 0, fronds = 0, bare = 0, leaves = 0, canes = 0, sticks = 0;
+    const PM = TAB('PALM'), pm = crew.palms || {}; let nuts = 0, fronds = 0, bare = 0, leaves = 0, canes = 0, sticks = 0;
     L.palms.forEach(q => { const k = q[0] + ',' + q[1], o = pm[k] || [0, 0], f = frondsOf(k, now); fronds += f; if (f < 1) bare++; else nuts += PM.each - GROW(o[0], o[1], PM.each, palmGapsAt(q[0], q[1], PM), now)[0]; });
     L.pines.forEach(q => { leaves += leavesOf(q[0] + ',' + q[1], now); }); L.canes.forEach(q => { canes += canesAt(q[0] + ',' + q[1], now).left; }); L.trees.forEach(q => { sticks += stickN(q); });
     return { nuts, fronds, bare, leaves, canes, sticks, palms: L.palms.length, pines: L.pines.length, stands: L.canes.length }; }

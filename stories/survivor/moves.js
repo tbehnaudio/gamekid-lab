@@ -25,8 +25,8 @@
 (function () {
   'use strict';
   const G = window.G; if (!G || !G.updateWorld || !G.sprite) return;
-  const HOLD_MS = 200;                                   // still down after this long: it is a hold, not a tap
-  const SWING = 9;                                       // frames a strike shows
+  const HOLD_MS = window.SURVIVOR_CATALOG.TUNE.touch.tap;                                   // still down after this long: it is a hold, not a tap
+  const SWING = window.SURVIVOR_CATALOG.TUNE.hands.strike;                                       // frames a strike shows
   const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
   const SHAKEN = 'bBOPm';                                // Survivor's tiles that are worked at: bushes, the old tree, palms, bamboo (stories/survivor/data.js, USE)
   const now = () => performance.now();
@@ -156,7 +156,7 @@
      the other screens too). q is their pose record (data.js, G.survivorPose): kick and hit are when the last one began, by the
      clock; hand is what they hold; crouch. The same pictures the hero's own are made of, a little longer on the screen (SEEN),
      since word of it takes a moment to arrive. */
-  const SEEN = 320;
+  const SEEN = window.SURVIVOR_CATALOG.TUNE.hands.seen;
   G.survivorPosed = function (style, dir, f, q) {
     let im = sprite(style, dir, f); if (!q) return im; const now = Date.now(), kick = q.kick && now - q.kick < SEEN, hit = q.hit && now - q.hit < SEEN;
     if (kick) im = sprite(style, dir, 1, 'kick');

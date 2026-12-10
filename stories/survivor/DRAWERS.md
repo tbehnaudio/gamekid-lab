@@ -40,6 +40,6 @@ The picture is handed plain facts and nothing else. Each picture's comment says 
 
 ## What is left
 
-6. Numbers still written in the rules: sizes, timings and reaches that are not yet dials. Each goes into `catalog.js` TUNE with a label.
+6. **DONE 2026-12-10 (first pass).** Numbers out of the rules and into `catalog.js`, each with its line of plain words: how long a computer player keeps at each job, how much fire it wants left before cooking, how hard each job pulls on it (20 dials); the hands (lift, swing, strike), the touch stick, the paper map's light, the tribe size regrowth is written for (11 dials). 122 dials now, 92 before. The host's page also kept its own copy of some numbers for the moment before the game loads (fire 8 hours, belly 12 hours, and so on, 36 places): it reads the catalogue now (`TAB`), so no number is written twice. **Not moved, on purpose:** where things sit on a screen (layout is the picture's business) and unit sums (60 minutes in an hour).
 7. `world.js` and `moves.js`.
 
