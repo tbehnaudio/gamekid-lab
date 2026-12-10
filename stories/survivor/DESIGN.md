@@ -4408,3 +4408,6 @@ Tom asked for Claude's open questions one at a time ("Next question"). Numbers a
 
 **A thought, not a rule:** the kinds of player (casual, involved, grinder) as a way to think about activities. Not to be applied across the board (logged at 23:15).
 
+**The weather (same call)**
+- **The host is in full control of the weather, rain included.** Tom: "Yeah, the host should be in full control of the weather, including the rain." A storm is the host's to fire; rain does not fall at a rate of its own. (Claude had suggested steady rain by itself; Tom chose the host for both.)
+
