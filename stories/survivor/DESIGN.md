@@ -7,6 +7,25 @@ it on record. Tom's own points are written plainly. Anything marked *(Claude's n
 has not confirmed. What is actually built is listed under "What is built" just below; everything else on
 this page is vision.
 
+## Index: where to look on this page
+
+This page is long (over 4,000 lines). Do not read it whole: search it. The headings, top to bottom:
+
+| Looking for | Search for this heading |
+|---|---|
+| What the game is, the two sides, a round | `## What it is`, `## Two sides`, `## One round`, `## The parts` |
+| The open world and the real set | `## Open world, all in`, `## The real set is the main world`, `## The game scale` |
+| The schedule, day and night | `## The schedule`, `## Day and night` |
+| The boat, the host's loop | `## The boat`, `## The host demo loop` |
+| Hands, legs, how people move | `## Added in sketch 5`, `## How people move` |
+| Discord, calls, messages | `## Discord: only in the background`, `## Notifications` |
+| The rulebook to encode | `## The rulebook` |
+| The first long voice call | `## The morning drive` |
+| The name and emblem | `## The name and the emblem` |
+| **Every decision since, by date** | `## Decision log`, then `### 2026-12-09` (or any date). Each entry's heading ends with what it is: A DECISION, LOGGED, NOT BUILT, BUILT |
+
+Other pages, each the one place for its subject: `RULES.md` (the rules that stand), `HANDOFF.md` (start here in a fresh chat), `OBJECTIVES.md` (what the game is for), `DRAWERS.md` (how the code is laid out), `NEXT_BUILD.md` (the build order), `ECONOMY_SWEEP.md` and `SEASON_PLAN.md` (the numbers), `RESEARCH_MILESTONES.md` (the show's own days).
+
 ## Open world, all in (Tom, 2026-12-02)
 
 Tom: "I think for now I want the hand drawn camp and stuff removed. Archive it of course as an alternate method.
@@ -4297,3 +4316,16 @@ What was said on the call reached this chat afterwards; it fills in the flag und
 - **The shape is a way of describing, not a target.** Tom: "the shape of it is secondary to me ... use what the shape looks like as a way to describe ... how the game is being played and the feeling". And: "then it's no longer speculation ... we can set a new rate and we can run the simulation ... and then see how ... the X turns out. game to game."
 - **A fast simulator. A DECISION, queued right after the clean-up.** Tom: "what if you were to design a harness or some kind of like ultra efficient fast just data crunching simulator to just push through our perfect play". And: "doesn't this in a way replace the super tribe". Agreed: one tool. The rules run as numbers only, no screen and no walking, reading the same `catalog.js`; a season in seconds, so hundreds can be run. Its first job is the perfect tribe. The slow test season in the real game stays as the now-and-then check against it (it is what found the flint rock and the shoal nobody could reach). Tom: "only if it truly makes sense and it will work either way", then "Okay, go."
   - Cautions given (C): it is a model and can drift from the real game, so it is checked against a full season now and then; walking is estimated, not played.
+
+### 2026-12-10, the clean-up, BUILT (Tom, 2026-12-09 14:50: "finish all the behind the scenes passes ... the proper way")
+
+Nothing plays differently. What changed is where things are kept.
+
+- **No rules file draws.** Every picture is in `story_art.js` (the game) or `crew_paint.js` (the host's page). `node tools/check_survivor_drawers.js` fails if a rules file puts a dot on a screen.
+- **Numbers.** 29 numbers that were written inside the rules are dials in `catalog.js` with a line of plain words each (121 dials). The host's page reads the catalogue where it kept its own copy.
+- **Files by subject.** Out of `crew.js`: `crew_bots.js` (the computer players), `crew_score.js` (camp points and sleep). Out of `data.js`: `game_body.js` (belly, thirst, night), `game_fire.js`, `game_fishing.js`. The host's tabs stay together until one is rebuilt (`DRAWERS.md` says why).
+- **Dead code out:** ten leftovers nothing called (old roam and trip helpers, an old hand rule, a link, a list of cut scenes). The recorder is kept though no button calls it: it is a decided feature.
+- **Guides:** `HANDOFF.md` brought up to date; this page has an index at the top.
+- Tested: all 117, after each of the four steps.
+- **Next, as decided 2026-12-09:** the fast simulator, then the scoreboard.
+

@@ -4,7 +4,7 @@
    so everything runs in the order it always did. HOST: what this file reads of data.js. */
 window.SURVIVOR_G_BODY = function (HOST) {
   'use strict';
-  const G = window.G; const CAT = window.SURVIVOR_CATALOG; const C = G.C; const say = (t, o) => G.say(t, o);
+  const G = window.G; const CAT = window.SURVIVOR_CATALOG;  const say = (t, o) => G.say(t, o);
   /* ---------------- the belly (Tom, 2026-12-02) ----------------
      "The fuller you keep the character the higher score rate you get. Empty stomach just means no score building."
      - Eating fills the belly. It drains by itself, in real time, whether the game is open or not.
@@ -88,7 +88,6 @@ window.SURVIVOR_G_BODY = function (HOST) {
   /* the toast sits below the corners (Tom, 2026-12-03: the food bar "looks like ... is in front of something": a message at the top
      covered it). Survivor's own place for the toast box; one set in the Menu Editor still wins. */
   { const D = G.DRAWN = G.DRAWN || {}, k = 'story/survivor/ui/toast'; if (!D[k]) D[k] = '-,17,-,-'; }
-  const WEDGE = [8, 7, 6, 5, 4, 3];                               // the height of each cell, left to right
   /* ---------------- WATER AND THIRST (Tom, 2026-12-04; built 2026-12-05) ----------------
      "Let's put a thirst bar anyway." "Yes, simple." It works like the belly: it drains over time, a drink fills it, and it earns
      points while it is up. "The thirst bar needs to not be a consistent score ... when it's full, it gives you more points, and

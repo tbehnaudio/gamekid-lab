@@ -182,7 +182,7 @@
     boats:  {ride: 270, walkIn: 100, boardGap: 7, outGap: 7, shoreFar: 14, min: 54, openSail: 160, openIn: 22, film1: 210, film2: 185},   // the ride; the walk in from the landing; between one person stepping in, and out; tiles from shore that count as inland; the smallest a boat is drawn (screen dots); the opening: the sail in, tiles out it starts, its two film shots
     /* ---- away from the game */
     hands:  {lift: 6, swing: 12, strike: 9, seen: 320},   // ticks to lift a thing overhead; frames a blade's swing shows; frames a strike shows; ms another screen shows a move
-    touch:  {hold: 170, slip: 5, still: 9, run: 50, tap: 200},   // the touch stick: ms before a press is a hold; dots of slide that make it one at once; dead middle; how far out is a run. tap: ms before a button press is a hold
+    touch:  {hold: 170, slip: 5, still: 9, run: 50},   // the touch stick: ms before a press is a hold; dots of slide that make it one at once; dead middle; how far out is a run
     map:    {light: 8, heads: 6},   // tiles a fire or lit trail torch shows on the paper map; the tribe size the regrowth numbers are written for
     away:   {graceMs: 30000}   // gone this long, a player's shared tools go home to the landing
   };
@@ -235,7 +235,7 @@
     'well.in': 'Well: tiles in from the camp\'s far edge', 'well.sway': 'Well: how wide its path swings', 'well.from': 'Well: tiles from the beach its path starts',
     'boats.ride': 'Boats: ticks a boat ride lasts', 'boats.walkIn': 'Boats: ticks of the walk in from the landing', 'boats.boardGap': 'Boats: ticks between one person stepping in and the next', 'boats.outGap': 'Boats: ticks between one person stepping out and the next', 'boats.shoreFar': 'Boats: tiles from any shore that count as inland', 'boats.min': 'Boats: the smallest a boat is drawn, in screen dots', 'boats.openSail': 'The opening: ticks the boats sail in', 'boats.openIn': 'The opening: tiles out the boats start', 'boats.film1': 'The opening: ticks of the first film shot', 'boats.film2': 'The opening: ticks of the second film shot',
     'hands.lift': 'Hands: ticks to lift a thing overhead', 'hands.swing': 'Hands: frames a blade\'s swing shows', 'hands.strike': 'Hands: frames a hit or kick shows', 'hands.seen': 'Hands: milliseconds another screen shows a move',
-    'touch.hold': 'Touch stick: milliseconds before a press is a hold', 'touch.slip': 'Touch stick: dots of slide that make it a hold at once', 'touch.still': 'Touch stick: the dead middle, in dots', 'touch.run': 'Touch stick: dots out that make a run', 'touch.tap': 'Buttons: milliseconds before a press is a hold, not a tap',
+    'touch.hold': 'Touch stick: milliseconds before a press is a hold', 'touch.slip': 'Touch stick: dots of slide that make it a hold at once', 'touch.still': 'Touch stick: the dead middle, in dots', 'touch.run': 'Touch stick: dots out that make a run',
     'map.light': 'Paper map: tiles a fire or a lit trail torch shows each way', 'map.heads': 'Regrowth: the tribe size the numbers are written for',
     'away.graceMs': 'Away: milliseconds gone before a player\'s shared tools go home',
     'bots.body.woodMins': 'They give fetching wood up after this many minutes', 'bots.body.waterMins': 'They give fetching water up after this many minutes', 'bots.body.stockMins': 'They give stocking the rack up after this many minutes', 'bots.body.exploreMins': 'An exploring walk lasts at most this many minutes', 'bots.body.huntMins': 'A hunt for the flint lasts at most this many minutes',

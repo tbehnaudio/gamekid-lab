@@ -3,7 +3,7 @@
    net, pole). data.js calls this where the lines used to stand (window.SURVIVOR_G_FISH). HOST: what this file reads of data.js. */
 window.SURVIVOR_G_FISH = function (HOST) {
   'use strict';
-  const G = window.G; const CAT = window.SURVIVOR_CATALOG; const C = G.C; const say = (t, o) => G.say(t, o);
+  const G = window.G; const CAT = window.SURVIVOR_CATALOG;  const say = (t, o) => G.say(t, o);
   /* ---------------- SPEARFISHING (Tom, 2026-12-02, by voice) ----------------
      "A mini game ... where you stand on the shore and then you enter like first person mode where you're kind of looking out
      at the water." With the tribe's spear in his hands he faces the sea and presses: the screen becomes the water. A fish
