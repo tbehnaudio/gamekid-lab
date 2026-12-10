@@ -4498,3 +4498,10 @@ Tom: "I am thinking that maybe this is too complicated or this could get too com
 - **Held back, an option for later:** walls (screw pine leaves), whose job would be standing up to a storm.
 - This is the shelter to build. It replaces the three tiers and the spots of 3, 6 and 8 logged on 9 December.
 
+### 2026-12-10 01:13, by voice: the sleep ladder with the shelter in it. A DECISION, NOT BUILT
+
+- Tom: "Yes, that ladder sounds correct."
+- **Three steps of sleep pay:** a mat on the ground pays least (0.25 an hour of night today); a mat on the shelter platform pays a bit more, "up off the sand"; a mat under the roof pays most. (C, to start: 0.25, 0.35, 0.5. Dials. The pillow rungs decided earlier still sit on top of whichever of these you are on.)
+- **Rain** stops rest on the ground and on the platform. Only a roof keeps you resting through it: a frond roof less so as it wears, a tarp fully (the rain ladder of 9 December).
+- Bare ground with no mat still pays nothing, as before.
+
