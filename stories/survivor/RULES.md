@@ -419,3 +419,6 @@ See it all on `survivor_balance.html`.
 ## The test for a new chore
 - Does it feel like tending the fire? Easy to do, better done together, a reason to stay at camp. Camp points reward commitment, not skill (Tom, 2026-12-10).
 - Does it feel like the chair and the bench? A points choice that is also a social move: alone is easy and private; together pays more, is seen, and pays the other player too (it means one thing in a tribe, another after the merge).
+
+## Hunger
+- The belly drains the same whether you are on or away (8 hours full to empty). A player who logs in less is hungrier; that is how the game works (Tom, 2026-12-10).
