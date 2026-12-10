@@ -4853,3 +4853,9 @@ Tom: "the storm takes the roof and leaves the platform"; "start with half price 
 - So a day of storm wants three or four mends (about 48 fronds); a day of rain about 24. A fallen roof costs half price: 10 bamboo, 30 fronds, 15 twine.
 - **Claude's caution, answered:** rain had been "flavor, not punishing" (said of the fire, 01:25). At this pace a roof left alone in plain rain falls in 18 hours. Tom: "Let's start with a little punishing." (The same as "start strict, then ease up".)
 - To check in the simulator when it is built: whether a tribe that keeps its roof up still has fronds for the rest (mats are leaves; fronds go to the platform, the roof, trail torches and mending). If not, fronds grow back faster or the wear slows.
+
+### 2026-12-10 07:11, by voice: computer players use the shelter. A DECISION, NOT BUILT
+
+- Claude's pick: computer players take a free mat tile on the platform at night (first come, first served, like anyone), and the ones with a Build dial top the roof up when it reaches a little sparse. Tom: "Yes, having the computer players the access to do everything that a real player would do is good, in my opinion."
+- This is the rule of 7 December again ("simulate every mechanic that is available for real players"): without it the slow test seasons have nobody on the platform and nobody mending, and their numbers come out wrong.
+- Still owed under the same rule: computer players building the platform and the roof, repairing heaps after Break, mending benches, building the bench, using the fish trap once it is in.
