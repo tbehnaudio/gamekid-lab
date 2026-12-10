@@ -239,6 +239,12 @@ See it all on `survivor_balance.html`.
 - Bench: 18 bamboo, 4 twine (C), two tiles, 2 points. No one gives more than half. Each seat is a chair. Both seats filled: 0.50 an hour each, at most 2 hours a day.
 - TODO bench: carried by two; a storm breaks it; bots build one.
 
+## The shelter (two tiers BUILT 2026-12-10)
+- Shelter platform: 20 bamboo, 30 fronds (C). Three tiles; one mat a tile, first come, first served. 2 points (C).
+- Shelter roof: 20 bamboo, 60 fronds, 30 twine (C). Goes up on a platform, which keeps working until the last piece is in. 3 points (C).
+- Sleep, an hour of night (C, dials): mat on the ground 0.25, on the platform 0.35, under the roof 0.5. In rain only the roof pays.
+- TODO: the inside view (room for 14), roof wear and mending with fronds, the tarp, walls (held back).
+
 ## Weather and storms (rain BUILT 2026-12-10; the storm TODO)
 - One sky for everyone. Only the host sends it. It lasts while he has it on. (Host: Events, Weather, Rain on or off.)
 - Rain: a fire is no higher than steady (level 2) (C, a dial: `TUNE.rain.fire`). It pays and cooks at that level. Wood burns as usual. (Tom, 2026-12-10.)

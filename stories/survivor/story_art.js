@@ -340,6 +340,18 @@
   /* a torch standing in the ground: foot, handle (two colours side by side, and the joints' colour), top. burn: the flame on the top */
   const stick = (p, a, b, joint) => { p.rect(6, 14, 4, 1, IN); p.rect(7, 5, 1, 9, a); p.rect(8, 5, 1, 9, b); [6, 9, 12].forEach(y => p.px(7, y, joint)); p.rect(6, 2, 4, 3, IN); };
   const burn = p => { p.rect(6, 0, 4, 3, RB); p.rect(7, 0, 2, 3, AM); p.rect(7, 2, 2, 2, BT); p.px(8, 0, RB); };
+  /* the shelter's tiles (stand-ins). side: 'l', 'm' or 'r': which end has a post and an edge */
+  const bedPic = (p, side) => { const x0 = side === 'l' ? 1 : 0, x1 = side === 'r' ? 15 : 16;
+    p.rect(x0, 13, x1 - x0, 2, PE); p.rect(x0, 3, x1 - x0, 10, IN); p.rect(x0 + (side === 'l' ? 1 : 0), 4, x1 - x0 - (side === 'm' ? 0 : 1), 8, AM);
+    [5, 8, 11].forEach(y => p.rect(x0 + (side === 'l' ? 1 : 0), y, x1 - x0 - (side === 'm' ? 0 : 1), 1, WN));                 // the bamboo slats
+    [[2, 4], [7, 6], [11, 4], [4, 9], [9, 10], [13, 8]].forEach(([x, y]) => { p.rect(x, y, 3, 1, EM); p.px(x + 1, y + 1, EM); });       // fronds laid on it
+    if (side === 'l') p.rect(1, 12, 2, 3, IN); if (side === 'r') p.rect(13, 12, 2, 3, IN); };
+  const bedMat = p => { p.rect(3, 4, 10, 8, IN); p.rect(4, 5, 8, 6, CR); p.rect(4, 7, 8, 1, WN); p.rect(4, 9, 8, 1, WN); };
+  const roofPic = (p, side) => { const x0 = side === 'l' ? 1 : 0, x1 = side === 'r' ? 15 : 16;
+    p.rect(x0, 14, x1 - x0, 1, PE); p.rect(x0, 1, x1 - x0, 11, IN); p.rect(x0 + (side === 'l' ? 1 : 0), 2, x1 - x0 - (side === 'm' ? 0 : 1), 9, EM);
+    for (let y = 3; y < 11; y += 2) for (let x = x0 + 1 + (y % 4 === 3 ? 0 : 2); x < x1 - 1; x += 4) p.rect(x, y, 2, 1, TL);                // the thatch
+    p.rect(x0, 6, x1 - x0, 1, MT);                                                                                         // the ridge
+    if (side === 'l') p.rect(1, 11, 2, 4, IN); if (side === 'r') p.rect(13, 11, 2, 4, IN); if (side === 'm') p.rect(0, 12, 16, 1, WN); };
   G.ISLAND_ART = {
     /* the flint rock where it lies: black, jagged, a glint on it; nothing else on the island looks like it */
     flintrock: p => { [[7, 3, 2], [6, 4, 4], [4, 5, 7], [3, 6, 9], [3, 7, 10], [2, 8, 11], [2, 9, 12], [1, 10, 13], [2, 11, 12], [2, 12, 11], [4, 13, 8]].forEach(([x, y, w]) => p.rect(x, y, w, 1, IN));
@@ -372,6 +384,12 @@
     mound: p => { p.rect(5, 8, 6, 1, AM); p.rect(3, 9, 10, 1, AM); p.rect(2, 10, 12, 4, AM); p.rect(5, 9, 6, 1, BT); p.rect(3, 10, 10, 3, BT); p.px(6, 10, CR); p.px(9, 11, PE); p.px(5, 12, PE); p.px(11, 12, PE); },
     /* a rack: where a smart item lives (Tom, 2026-12-01: "a fixed rack players cannot move"). Two posts and a bar; data.js hangs the tool on it */
     rack: p => { p.rect(3, 14, 10, 1, PE); p.rect(2, 3, 2, 12, IN); p.rect(12, 3, 2, 12, IN); p.rect(2, 4, 1, 10, WN); p.rect(12, 4, 1, 10, WN); p.rect(1, 3, 14, 2, IN); p.rect(2, 3, 12, 1, AM); },
+    /* THE SHELTER (Tom, 2026-12-10: the platform "made of bamboo and fronds ... looked like a palm bed"). Plain stand-ins, the game before the
+       pictures: three tiles (left, middle _m, right _r) of one raised bamboo bed with fronds laid on it; with a mat on it (_mat); and under
+       a frond roof (shelter), which hides the mats. */
+    platform: p => bedPic(p, 'l'), platform_m: p => bedPic(p, 'm'), platform_r: p => bedPic(p, 'r'),
+    platform_mat: p => { bedPic(p, 'l'); bedMat(p); }, platform_m_mat: p => { bedPic(p, 'm'); bedMat(p); }, platform_r_mat: p => { bedPic(p, 'r'); bedMat(p); },
+    shelter: p => roofPic(p, 'l'), shelter_m: p => roofPic(p, 'm'), shelter_r: p => roofPic(p, 'r'),
     mat: p => { p.rect(2, 1, 12, 14, IN); p.rect(3, 2, 10, 12, AM); [4, 7, 10].forEach(y => p.rect(3, y + 1, 10, 1, WN)); p.rect(4, 2, 8, 3, CR); p.rect(4, 4, 8, 1, LV); },
     /* CONTAINERS (Tom, 2026-12-04): drawn fresh, in the island's own colours.
        A sack: burlap, tied at the neck, plump when it holds something and slumped when it does not.

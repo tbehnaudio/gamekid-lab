@@ -216,7 +216,7 @@
   function blocked(map, x, y) {
     const t = tileOf(map, x, y);
     if (t == null || solid(t)) return true;
-    const c = thingAt(map, x, y); if (c && c.kind !== 'spot' && c.kind !== 'chair' && c.kind !== 'bench') return true;
+    const c = thingAt(map, x, y); if (c && c.kind !== 'spot' && c.kind !== 'chair' && c.kind !== 'bench' && c.kind !== 'platform' && c.kind !== 'shelter') return true;
     return people.some(p => p.seen && p.map === map && p.x === x && p.y === y);
   }
   function wander(p) {
@@ -298,7 +298,7 @@
   let path = null, pathTo = '', tries = 0, faceTo = null, faceN = 0; const learned = new Set();
   const pk = (x, y) => x * 65536 + y;
   function findPath(a, to) {
-    const things = new Set(crew.things.filter(c => c.map === 'world' && c.kind !== 'chair' && c.kind !== 'bench').map(c => pk(c.x, c.y)));   // (a chair is stepped onto, to sit)
+    const things = new Set(crew.things.filter(c => c.map === 'world' && c.kind !== 'chair' && c.kind !== 'bench' && c.kind !== 'platform' && c.kind !== 'shelter').map(c => pk(c.x, c.y)));   // (a chair is stepped onto, to sit)
     const open = (x, y) => { const t = HG ? HG.islandGround(x, y) : tileOf('world', x, y); return t != null && !(HG ? HG.SOLID : (G.FOOT_SOLID || G.SOLID)).has(t) && !learned.has(pk(x, y)) && !things.has(pk(x, y)); };   // the host's own game knows the ground best; without it, this page's copy of the island
     const M = 24, x0 = Math.min(a.x, to.x) - M, y0 = Math.min(a.y, to.y) - M, w = Math.abs(a.x - to.x) + 2 * M + 1, h = Math.abs(a.y - to.y) + 2 * M + 1;
     const from = new Int32Array(w * h).fill(-1), q = new Int32Array(w * h), solid = !open(to.x, to.y); let qh = 0, qt = 0, end = -1;
@@ -497,7 +497,7 @@
      Once there they STAND where they landed, and the host decides then (the "At" card): let them roam, or send them home. */
   const BT = window.SURVIVOR_CATALOG.TUNE.boats;                  // boats and the walk in (catalog.js, TUNE.boats)
   const WET = /^[WKLRwv]/, SHORE_FAR = BT.shoreFar, RIDE = BT.ride;
-  const walkable = (x, y) => { const t = tileOf('world', x, y); if (!t || solid(t)) return false; const c = thingAt('world', x, y); return !c || c.kind === 'chair' || c.kind === 'bench'; };   // a chair is stepped onto to sit (data.js)
+  const walkable = (x, y) => { const t = tileOf('world', x, y); if (!t || solid(t)) return false; const c = thingAt('world', x, y); return !c || c.kind === 'chair' || c.kind === 'bench' || c.kind === 'platform' || c.kind === 'shelter'; };   // a chair is stepped onto to sit (data.js)
   const wet = (x, y) => { const t = tileOf('world', x, y); return !!t && WET.test(t); };
   function nearest(cx, cy, test, lim) {                          // the nearest tile, ring by ring, that passes the test
     for (let r = 0; r <= lim; r++) { let best = null, bd = 1e9;
