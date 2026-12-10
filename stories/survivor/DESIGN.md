@@ -5102,3 +5102,13 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
   - Not set: left at today's rate unless Tom wants it.
 - **Who leaves when:** Claude's pick, keep the made-up schedule (three tribes of six; two leave this tribe before day 13; eight join at the merge; nine leave after, to a final three) until Tom has talked pacing with the host. Tom: "Yeah. Keep it as it is."
 - The simulator now keeps each player's own place in the mix when others leave, and who leaves is drawn at random.
+
+### 2026-12-10 14:18 to 14:20, by voice: a grinder works two hours a day; open water as it was after the merge
+- Tom: "two and a half hours is a long time for even a grinder to spend." / "let's say that a grinder is a 2 hour a day person. When it comes to pure camp game work."
+- Tom, on the slower open water after the merge (up to 4 hours of work): "I like the pure time squeeze, but I think the experiment shows that that was too much. 4 hours is crazy. So let's leave it as it was and keep tuning as we already decided." **Open water after the merge stays as it was.**
+- **In the simulator now:** a hardcore player gives at most 2 hours of camp work a game day; core about 80 minutes, casual about 40 (their share of the hours, C).
+- **What that showed:** at today's numbers a tribe of two-hour grinders goes hungry (29% empty bellies before the merge, 60% after); the economy was asking about two and a half hours. Open water was the lever that fixed it:
+  - open-water wait 3 (today): perfect 29% / 60% empty; mixed 58% / 69%.
+  - 2.5: perfect 2% / 14%; mixed 46% / 49%.
+  - **2: perfect 0% / 3%; mixed 24% / 21%** (back to where it was), grades 100 / 85 / 72.
+- **Set in the simulator window (C): open water 2** (bites half as long again as quick). Listed in the simulator's WINDOW, for the catch-up build. With it: grades 100 / 86 / 76; net day 13 / 11, roof day 5, trap day 23 / 19 (perfect / mixed).
