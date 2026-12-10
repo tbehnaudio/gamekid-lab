@@ -4346,3 +4346,14 @@ Nothing plays differently. What changed is where things are kept.
 
 **Not in it yet:** challenges, storms, the merge, people leaving, the hours real players keep (casual, involved, grinder), hunting about for things.
 
+### 2026-12-09, about 22:50 to 23:05, by voice: the net, the shoals and the fishing ladder. DECISIONS, NOT BUILT
+
+Tom was shown what the fast simulator found: a perfect tribe with a net takes about 35 fish a day, because a shoal holds 6, two casts empty it, and it is back six hours later.
+
+- Tom: "The net emptying the shoal doesn't sound right."
+- **The limit on fish is the shoal coming back, whoever fishes it and with whatever gear.** A shoal is a bucket of 6 that refills only once every day or two (C: the wait; it is six hours today). Tom: "Yeah, that sounds better."
+- **The ladder is about time, not more fish.** Made pole slowest, spear steady and quicker, net quickest with a partner. Better gear gets the same fish for less of your time. Won gear is faster than made gear on each rung. A cooked fish stays worth 2.
+- **The net works in both waters, like all other gear.** Tom: "Don't you think it makes sense for the net to be able to be used on the shore and the shoals, just like how everything else can be used for both." **This replaces the decision of 2026-12-09 09:53 that the net works only on a shoal.** In open water: one fish a cast, at about the spear's pace (C), so two people with a net do not beat the slow floor.
+- **A net cast on a shoal takes three fish, every time.** Tom: "don't you think it should only take three fish, not two to four?" (It is 2 to 4 today.) So two casts take a shoal's 6.
+- To do when Tom says build: the dials (`catalog.js`: shoal.back, net.fish, a net pace for open water), the rule in `RULES.md`, then the simulator run again to see what the perfect tribe gets.
+
