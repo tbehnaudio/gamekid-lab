@@ -5076,3 +5076,10 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
   - It barely squeezes: a perfect tribe is short one day (day 14, 45% empty), then full again; the mixed tribe stays at about 20% empty bellies all season, merge or not. With two boots before it, the camp (sized for six) has food stored up by day 13, and the boots after it come fast.
   - Net, roof, trap (perfect / mixed): days 13, 5, 23 / 11, 5, 19.
 - To decide with Tom: whether the merge should squeeze harder (and how: the merge camp's food, or the fish), and whether the boot schedule above is the shape to tune to.
+
+### 2026-12-10, about 14:00, by voice: the merge squeeze from the land. RUN IN THE SIMULATOR; IT DOES NOT WORK
+- Tom asked whether lowering fish or land resources would squeeze the merge. Claude picked the land (fish are the effort lever). Tom: "That's true." / "Yeah, that'd be great."
+- **Result: the land is only about a tenth of what is eaten after the merge** (perfect 10%, mixed 13%); fish are the rest. Cutting the land to half or a third changes nothing (empty bellies 5% / 19% either way); tribes just fish a little more.
+- So this conflicts with 2026-12-09 ("fish about a quarter before the merge and about half after"): today fish are about nine tenths after it.
+- Open water slower (the fish that never runs out): it bites before the merge (perfect 0% to 17% empty at one and a half times the wait; mixed 19% to 30%) but not after it, where the net and the shoals carry the tribe.
+- **Who leaves (Tom, 14:03: "how are you deciding who gets eliminated"):** it was the last on the list (so casual first, and at the merge the newcomers first). Now anyone, by each season's draw, averaged over the ten. The results above did not change.
