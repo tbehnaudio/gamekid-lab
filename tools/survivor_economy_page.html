@@ -16,7 +16,8 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 <h1>The economy</h1>
 <p id="sub"></p>
 <div id="pick" style="display:flex;gap:8px;margin:10px 0"><button data-k="perfect">All grinders</button><button data-k="mixed">Mixed tribe</button></div>
-<style>#pick button{font:inherit;font-size:14px;padding:6px 12px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--fg)}#pick button.on{background:var(--fg);color:var(--card)}</style>
+<div id="pickT" style="display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap"><button data-t="">The game today</button><button data-t="_t" id="trialBtn">Trial</button></div>
+<style>#pick button,#pickT button{font:inherit;font-size:14px;padding:6px 12px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--fg)}#pick button.on,#pickT button.on{background:var(--fg);color:var(--card)}</style>
 <section><h2>How much of the land is used</h2><p>Each material: what the tribe took, out of what the camp's ground can give in a season if picked the moment it grows back.</p><div class="meters" id="meters"></div></section>
 <section><h2>Faucets and sinks: building materials</h2><p>Left: what the land gives in a season. Right: where it went. Band width is pieces. Grey is left on the land.</p><div class="leg" id="legs"></div><div id="sankey"></div><p style="margin-top:12px">Firewood, on its own scale (a stick a piece):</p><div id="woodflow"></div></section>
 <section><h2>Faucets and sinks: food</h2><p>Left: where food comes from. Middle: the food. Right: whose belly it goes into. Band width is pieces of food in a season. Grey: never eaten.</p><div id="foodflow"></div></section>
@@ -25,11 +26,12 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 <section><h2>Value ladder</h2><p>Every build and craft: its price, what that costs in pieces, the camp points it is worth, and the day the tribe first pays for it.</p><table id="ladder"></table></section>
 <script>
 const ALL = /*DATA*/null; let DATA;
-function draw(k) { DATA = ALL[k]; document.querySelectorAll('#pick button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); document.querySelectorAll('#tree ~ p').forEach(e => e.remove());
+let WHO = 'perfect', TR = '';
+function draw(k) { DATA = ALL[k]; document.querySelectorAll('#pick button').forEach(b => b.classList.toggle('on', b.dataset.k === WHO)); document.querySelectorAll('#pickT button').forEach(b => b.classList.toggle('on', b.dataset.t === TR)); document.querySelectorAll('#tree ~ p').forEach(e => e.remove());
 const $ = s => document.querySelector(s), css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), fmt = v => Math.round(v).toLocaleString('en-US');
 const MAT = [['bamboo', 'Bamboo', '--s1'], ['twine', 'Twine', '--s2'], ['frond', 'Fronds', '--s3'], ['leaf', 'Pine leaves', '--s4'], ['stone', 'Stones', '--s5'], ['wood', 'Firewood', '--s6']];
 const NAME = k => k.startsWith('mend: ') ? 'Mend ' + k.slice(6) : ((DATA.builds[k] || DATA.crafts[k] || {}).name || k).toLowerCase().replace(/^./, c => c.toUpperCase());
-$('#sub').textContent = DATA.who + ', a tribe of ' + DATA.players + ', ' + DATA.days + ' game days, two hours of camp work a day at most, ten seasons averaged. Made ' + DATA.made + ' UTC.';
+$('#sub').textContent = (DATA.trial ? 'SIMULATOR TRIAL, not in the game: ' + DATA.trial + '. ' : 'The game as it is today. ') + DATA.who + ', a tribe of ' + DATA.players + ', ' + DATA.days + ' game days, two hours of camp work a day at most, ten seasons averaged. Made ' + DATA.made + ' UTC.';
 const used = k => k === 'wood' ? DATA.found.wood : Object.values(DATA.spent).reduce((a, w) => a + (w[k] || 0), 0);
 /* meters */
 $('#meters').innerHTML = MAT.map(([k, n, c]) => { const have = DATA.supply[k] ? DATA.supply[k].n : 0, u = used(k), p = have ? Math.min(100, 100 * u / have) : 0, tight = p >= 85;
@@ -90,5 +92,5 @@ matFlow();
   const cost = n => Object.entries(n || {}).map(([k, v]) => v + ' ' + ((MAT.find(m => m[0] === k) || [0, k])[1]).toLowerCase()).join(', ');
   $('#ladder').innerHTML = '<tr><th>Thing</th><th>Price</th><th>Pieces</th><th>Camp pts</th><th>Day</th></tr>' + rows.map(q => '<tr><td>' + NAME(q.k) + '</td><td style="text-align:left">' + cost(q.B.needs) + '</td><td>' + q.pieces + '</td><td>' + (q.B.pts == null ? '-' : q.B.pts) + '</td><td>' + (q.day ? Math.round(q.day) : 'not reached') + '</td></tr>').join(''); }
 }
-document.querySelectorAll('#pick button').forEach(b => b.onclick = () => draw(b.dataset.k)); draw('perfect');
+document.querySelectorAll('#pick button').forEach(b => b.onclick = () => { WHO = b.dataset.k; draw(WHO + TR); }); document.querySelectorAll('#pickT button').forEach(b => b.onclick = () => { TR = b.dataset.t; draw(WHO + TR); }); { const tb = document.querySelector('#trialBtn'); if (ALL.perfect_t) tb.textContent = 'Trial: ' + ALL.perfect_t.trial.toLowerCase(); else tb.remove(); } draw('perfect');
 </script></body></html>
