@@ -2252,7 +2252,7 @@
 (function () {
   'use strict';
   const G = window.G, cv = G.cv, DIRS = ['up', 'down', 'left', 'right'];
-  const { hold: HOLD_MS, slip: SLIP, still: STILL, run: RUN } = CAT.TUNE.touch;   // (catalog.js, TUNE.touch)          // ms before a press is a hold; dots of slide that make it one at once; dead middle; how far out is a run
+  const { hold: HOLD_MS, slip: SLIP, still: STILL, run: RUN } = window.SURVIVOR_CATALOG.TUNE.touch;   // (catalog.js, TUNE.touch)          // ms before a press is a hold; dots of slide that make it one at once; dead middle; how far out is a run
   let hold = null;
   const spot = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * G.W / r.width, (e.clientY - r.top) * G.H / r.height]; };
   const free = () => !!(G.cam && !G.cam.iso && !G.pointerGrab && !G.busy && !G.dlg && !G.listUI && G.state && G.state.scene === 'world' && G.player);
