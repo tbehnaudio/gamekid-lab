@@ -129,6 +129,7 @@
   function thingTile(c) {
     if (c.kind === 'firepit') { const l = lvlAt(c, Date.now()); return 'firepit' + (l ? '_lit' + l : c.wood ? '_w' : '') + (potOn(c) ? '_pot' : ''); }   // cold, laid with wood, or burning; with or without the pot
     if (c.kind === 'well') return 'well';
+    if ((c.kind === 'site' || c.kind === 'siteend') && c.heap) return c.kind === 'siteend' ? 'heap_r' : (BUILDS[c.makes] || {}).wide > 1 ? 'heap_l' : 'heap';   // what a storm broke: a heap where it stood (small, or the two halves of a large one)
     if (c.kind === 'site' || c.kind === 'siteend') return 'site';
     if (c.kind === 'bench') return c.of ? 'bench_r' : 'bench';
     if (isBed(c)) return c.kind + (!c.of ? '' : c.n === BUILDS.platform.wide - 1 ? '_r' : '_m') + (c.kind === 'platform' && matOn(c) ? '_mat' : '');   // its left, middle and right tile; a mat on the platform shows (under the roof it does not)
@@ -293,7 +294,7 @@
       crew.things = crew.things.filter(q => q !== c); const rec = { map: c.map, x: c.x, y: c.y, item: B.lays }; groundAdd(rec); layAt(rec, B.lays);
       G.audio.sfx('win'); G.toast(B.name + ' BUILT'); crewSave(); wire.lastSent = ''; G.autosave(); return; }
     if (capped && !gave) G.toast('YOUR HALF IS IN');
-    if (!siteWants(c).length) { c.kind = B.becomes || c.makes; delete c.makes; delete c.need; delete c.got; delete c.gave; crew.things.filter(q => q.of === c.id).forEach(q => { q.kind = c.kind; liftAt(q); layAt(q, thingTile(q)); }); if (c.kind === 'firepit') { c.until = 0; c.wood = 0; c.score = 0; } if (c.kind === 'woodrack') c.wood = 0; if (c.kind === 'table') c.spots = []; if (c.kind === 'torchstand') c.torches = []; G.audio.sfx('win'); G.toast(B.name + ' BUILT'); }
+    if (!siteWants(c).length) { c.kind = B.becomes || c.makes; delete c.makes; delete c.need; delete c.got; delete c.gave; delete c.heap; crew.things.filter(q => q.of === c.id).forEach(q => { q.kind = c.kind; delete q.heap; liftAt(q); layAt(q, thingTile(q)); }); if (c.kind === 'firepit') { c.until = 0; c.wood = 0; c.score = 0; } if (c.kind === 'woodrack') c.wood = 0; if (c.kind === 'table') c.spots = []; if (c.kind === 'torchstand') c.torches = []; G.audio.sfx('win'); G.toast(B.name + ' BUILT'); }
     else G.audio.sfx(gave ? 'bump' : 'move');
     layAt(c, thingTile(c)); crewSave(); wire.lastSent = ''; G.autosave();
   }
@@ -359,7 +360,7 @@
     if (canGive(c)) return siteGive(c);
     const g = gotOf(c), empty = !Object.keys(g).some(k => g[k] > 0);
     if (empty && c.by === meName()) { const i = await G.ask(['TAKE IT DOWN', 'BACK']); if (i === 0) { crew.things.filter(q => q.of === c.id).forEach(q => { liftAt(q); crew.things.splice(crew.things.indexOf(q), 1); }); liftAt(c); crew.things.splice(crew.things.indexOf(c), 1); G.audio.sfx('move'); crewSave(); wire.lastSent = ''; G.autosave(); } return; }
-    const n = needOf(c); return say('A ' + BUILDS[c.makes].name.toLowerCase() + ', not built yet. ' + Object.keys(n).map(k => (g[k] || 0) + ' of ' + n[k] + ' ' + (WORD[k] || k).toLowerCase()).join(', ') + '.');
+    const n = needOf(c); return say((c.heap ? 'A broken ' + BUILDS[c.makes].name.toLowerCase() + '. ' : 'A ' + BUILDS[c.makes].name.toLowerCase() + ', not built yet. ') + Object.keys(n).map(k => (g[k] || 0) + ' of ' + n[k] + ' ' + (WORD[k] || k).toLowerCase()).join(', ') + '.');
   }
   /* A ROOF GOING UP ON A PLATFORM (Tom, 2026-12-09: "I want one consistent rule": a thing being upgraded keeps working at its old level until
      the last piece is in; what goes in does not come out). The platform's first tile carries the job (up: what it makes, needs, has). */
@@ -562,6 +563,7 @@
     const d = e.data || {};
     if (d.t === 'crew') {                                        // the list travels in the message: storage can lag behind it
       if (d.crew && Array.isArray(d.crew.things)) crew = d.crew; else crewLoad();
+      { const st = (crew.weather && crew.weather.storms) || [], last = st[st.length - 1] || 0; if (G.S && last > (F().stormSeen || 0)) { const first = F().stormSeen == null; F().stormSeen = last; if (!first || Date.now() - last < 60000) { G.audio.sfx('bump'); G.toast('A STORM HIT THE CAMP'); } } }   // the host's storm: said once
       if (G.survivorNoRacks(crew)) crewSave();
       homedCheck();
       if (G.maps && G.S) G.syncIsland();
@@ -1325,7 +1327,7 @@
     if (l && l.item.indexOf('firepit') === 0) return () => fireUse(x, y);                                     // the fire
     if (l && boxKind(l.item)) return () => boxUse(x, y);
     if (l && l.item === 'well') return () => wellUse();
-    if (l && l.item === 'site') return () => siteUse(x, y);                                                    // a thing half built
+    if (l && (l.item === 'site' || /^heap/.test(l.item))) return () => siteUse(x, y);                                                    // a thing half built
     if (l && l.item.indexOf('woodrack') === 0) return () => woodrackUse(x, y);
     if (l && l.item.indexOf('torchstand') === 0) return () => standUse(x, y);
     if (l && l.item === 'table') return () => tableUse(x, y);
@@ -1573,7 +1575,7 @@
     if (!id) { const l = lyingAt(G.mapId, q.x, q.y); if (l && WORD[l.item]) return '{A} TAKE'; return ''; }
     const lvl = eatLevel(id), solid = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y);
     let a = '';
-    if ((lyingAt(G.mapId, q.x, q.y) || {}).item === 'site') { const c = crewAt(G.mapId, q.x, q.y); a = c && canGive(c) ? 'ADD' : ''; }
+    if (/^(site|heap)/.test((lyingAt(G.mapId, q.x, q.y) || {}).item || '')) { let c = crewAt(G.mapId, q.x, q.y); if (c && c.kind === 'siteend') c = crew.things.find(k => k.id === c.of); a = c && c.kind === 'site' && canGive(c) ? 'ADD' : ''; }
     else if (isBed(crewAt(G.mapId, q.x, q.y))) { const u = bedRoot(crewAt(G.mapId, q.x, q.y)).up; a = u && upWants(u).some(k => carried(k) > 0) ? 'ADD' : ''; }
     else if (id === 'coconut' && rockAhead(q)) a = 'CRACK'; else if (fireAhead(q)) a = id === 'wood' ? 'FIRE' : lvl != null ? 'COOK' : 'FIRE';
     else if (lvl != null && !solid) a = lvl > 0 ? 'EAT' : '';

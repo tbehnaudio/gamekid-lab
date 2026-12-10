@@ -4745,3 +4745,16 @@ Tom: "let's start with the two-tier system"; the platform "made of bamboo and fr
 - **In the trade's words (Claude's, at Tom's asking):** a data-driven, tunable economy. The numbers live in one balance sheet (`catalog.js`); the simulator is the balancing tool; a set of numbers that goes together is a **preset** (a "recipe"): a season format. Its inputs are the season's length in game days, how long a game day lasts in real time, the tribe sizes, and the pacing curve (the day each milestone should land: platform, roof, net, big fire, trap, raft). The simulator's job is to find the numbers that hit a given curve, so a format is picked, not rebuilt.
 - **Example Tom gave:** a 15-day blitz season played over a weekend.
 - What exists toward it: every number in one file and on the host's dials; a game-day length the season already scales by; the simulator's trials (sizes, rain, shelter, storms). What does not: named presets, a pacing curve as an input, the simulator searching for numbers by itself.
+
+### 2026-12-10, BUILT: the storm, heaps and repairs (fourth piece, part three of three)
+
+Tom: "the storm takes the roof and leaves the platform"; "start with half price and then tune it from there"; chairs and benches too, "yes, for the breaking and the repairing"; each thing says in the catalogue whether a storm breaks it; a stone fire pit does not, "though its fire goes out"; "Two heap pictures to start, a small and a large".
+
+- **The host fires it:** Events, Weather, Storm; a second tap on OK? within four seconds. It hits every camp at once, in a moment. Players see A STORM HIT THE CAMP.
+- **What breaks** carries `storm: true` beside its price in `catalog.js`: the chair, the bench, the shelter's roof. Nothing else.
+- **A broken chair or bench is a heap where it stood.** It asks half its price, rounded up (one dial, `TUNE.storm.repair`, 0.5): a chair 4 bamboo, a bench 9 bamboo and 2 twine. Anyone walks up and puts it in, as with anything being built. It pays no points while broken, and cannot be carried or taken down.
+- **The roof comes off; the platform stays,** mats and all. The roof goes back for half: 10 bamboo, 30 fronds, 15 twine.
+- **Fires go out** (the pit stands; any pot waits). **Lit trail torches go out.**
+- **The simulator first** (the storm trial; C): the perfect tribe of six, points a player at the end. No storm 1,660. One on day 8: 1,640. One on day 16: 1,609. Days 8 and 20: 1,606. Three (6, 13, 20): 1,598. So a storm costs 1 to 3 in 100; a late one costs more, because twine for the roof is short by then.
+- **How it is built:** a heap is the same building site every build uses, marked as a heap, so the bars, the giving and the finishing are one system. The roof's repair is the same "going up on the platform" the first roof uses.
+- **Not built:** a storm that lasts (the old rule "no fires lit and no mending during a storm"), the tarp (blows away, findable), the storm's own pictures (angled rain, a wiggle then a collapse). The two heap pictures are stand-ins, and the bars for what a heap needs sit over them. The computer players mend a heap only where they already build that thing (the chair).

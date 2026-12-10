@@ -352,6 +352,7 @@
     for (let y = 3; y < 11; y += 2) for (let x = x0 + 1 + (y % 4 === 3 ? 0 : 2); x < x1 - 1; x += 4) p.rect(x, y, 2, 1, TL);                // the thatch
     p.rect(x0, 6, x1 - x0, 1, MT);                                                                                         // the ridge
     if (side === 'l') p.rect(1, 11, 2, 4, IN); if (side === 'r') p.rect(13, 11, 2, 4, IN); if (side === 'm') p.rect(0, 12, 16, 1, WN); };
+  const heapPic = (p, x0, x1) => { p.rect(x0, 13, x1 - x0, 2, PE); [[x0, 10, 7], [x0 + 4, 8, 8], [x0 + 1, 6, 6], [x0 + 5, 11, 7]].forEach(([x, y, w], i) => { const ww = Math.min(w, x1 - x); if (ww <= 0) return; p.rect(x, y, ww, 2, IN); p.rect(x, y, ww, 1, i % 2 ? AM : WN); p.px(x + (ww >> 1), y, IN); }); p.rect(x0 + 3, 4, 1, 4, IN); p.rect(Math.min(x1 - 2, x0 + 9), 5, 1, 5, IN); };
   G.ISLAND_ART = {
     /* the flint rock where it lies: black, jagged, a glint on it; nothing else on the island looks like it */
     flintrock: p => { [[7, 3, 2], [6, 4, 4], [4, 5, 7], [3, 6, 9], [3, 7, 10], [2, 8, 11], [2, 9, 12], [1, 10, 13], [2, 11, 12], [2, 12, 11], [4, 13, 8]].forEach(([x, y, w]) => p.rect(x, y, w, 1, IN));
@@ -390,6 +391,9 @@
     platform: p => bedPic(p, 'l'), platform_m: p => bedPic(p, 'm'), platform_r: p => bedPic(p, 'r'),
     platform_mat: p => { bedPic(p, 'l'); bedMat(p); }, platform_m_mat: p => { bedPic(p, 'm'); bedMat(p); }, platform_r_mat: p => { bedPic(p, 'r'); bedMat(p); },
     shelter: p => roofPic(p, 'l'), shelter_m: p => roofPic(p, 'm'), shelter_r: p => roofPic(p, 'r'),
+    /* WHAT A STORM BROKE (Tom, 2026-12-10: "Two heap pictures to start, a small and a large"). Stand-ins: a pile of snapped bamboo. The
+       large one is two tiles, its left and right halves. */
+    heap: p => heapPic(p, 2, 14), heap_l: p => heapPic(p, 2, 16), heap_r: p => heapPic(p, 0, 14),
     mat: p => { p.rect(2, 1, 12, 14, IN); p.rect(3, 2, 10, 12, AM); [4, 7, 10].forEach(y => p.rect(3, y + 1, 10, 1, WN)); p.rect(4, 2, 8, 3, CR); p.rect(4, 4, 8, 1, LV); },
     /* CONTAINERS (Tom, 2026-12-04): drawn fresh, in the island's own colours.
        A sack: burlap, tied at the neck, plump when it holds something and slumped when it does not.
