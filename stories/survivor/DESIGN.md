@@ -4816,3 +4816,14 @@ Tom: "the storm takes the roof and leaves the platform"; "start with half price 
 - **So:** rain wears a frond roof; a storm wears it twice as fast (C); a tarp stops both. Mended with fronds before it runs out, it is cheap to keep. **Left to run out, it falls into a heap like Break's**, and goes back for half its price (today 10 bamboo, 30 fronds, 15 twine), the same as after Break.
 - So a tribe has two ways to lose a roof: the host's Break, and its own neglect. The cheap fix is to mend it in time.
 - Claude's pick at 06:53 (a worn-out roof stands at the platform's rate) is set aside.
+
+### 2026-12-10 06:57, by voice: the roof shows its wear in three looks, then a heap. A DECISION (the look), NOT BUILT
+
+- Claude had said the roof's wear must be visible, "so a tribe can see it slipping before it falls". Tom: "We could have like a three-tiered visual. Like full of fronds, a little bit sparse, and then totally sparse. And then completely gone and in a heap. And that would be what when you have to pay half price."
+- **So the roof has four states a player can see:**
+  1. full of fronds;
+  2. a little sparse;
+  3. totally sparse;
+  4. gone, a heap: half its price to put back (as after Break).
+- (C, to start) The wear is a number from full to nothing, cut in thirds for the three looks; what the roof pays slides down with it; a few fronds put it back up while it stands. At nothing, it falls. Stand-in pictures first (game before pictures).
+- Also on this call, checked with Tom: the roof differs from the fishing gear (gear works until worn out; the roof pays less as it wears), and that is fine because they do different jobs. What players learn is the same everywhere: worn out costs half to put right.
