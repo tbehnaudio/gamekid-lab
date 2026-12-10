@@ -4535,3 +4535,11 @@ Tom: "I am thinking that maybe this is too complicated or this could get too com
 - **Held to steady: confirmed** (Tom, 01:25: "I think steady sounds right"). In rain a fire tops out at steady. The number stays a dial.
 - Tom, on why steady is right: "It's not too punishing, but it's flavor." Rain is meant to be felt, not to hurt much.
 
+### 2026-12-10, 01:25 to 01:28, by voice: the fish trap. DECISIONS, NOT BUILT
+
+- **The far end of the ladder:** fish for almost none of your time, so it is slow and small. About two fish a day in open water (C). Made from bamboo and twine; it wears out like other made gear. Tom: "It does" (sound like the trap he had in mind).
+- **If a shoal comes over it:** like all gear, slow in open water and fast on a shoal. It fills quickly, and those fish come out of the shoal's own six. Tom: "No, that works. And it fits accuracy and it fits fishing luck."
+- **It holds two.** Tom: "Yes, log the trap is holding two." (His gut said two; three "could work". Claude's reason for two: a net cast is a sure three and takes two people, so a trap that needs nobody sits a step under it. A dial.) Full, it catches no more until it is emptied.
+- It is the one piece of gear whose wait runs while nobody stands there: that is its point, and its slow rate is the price.
+- To settle when it is built: how many traps a camp may have (C: one to start), and when it comes in. `NEXT_BUILD.md` has the fish trap among the things that matter after the merge.
+
