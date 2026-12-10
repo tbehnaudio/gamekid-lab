@@ -126,13 +126,17 @@
   const matOn = c => { const f = G.S ? F() : {}, me = G.S ? meName() : '',   /* (the host's own map has no player of its own) */ at = m => !!m && m.map === c.map && m.x === c.x && m.y === c.y; return at(f.matAt) || Object.keys(crew.mats || {}).some(w => w !== me && at(crew.mats[w])); };
   const bedRoot = c => c.of ? crew.things.find(q => q.id === c.of) || c : c;
   const bedsRelay = () => crew.things.forEach(c => { if (isBed(c)) { liftAt(c); layAt(c, thingTile(c)); } });
+  /* THE ROOF WEARS in rain, twice as fast in a storm, and is mended with fronds a step at a time (Tom, 2026-12-10, 06:57 to 07:09). Its wear is
+     kept on its first tile (wear: { v, t }); catalog.js works out how far it has gone since. Looks: 0 full, 1 a little sparse, 2 totally sparse. */
+  const roofWear = c => CAT.rain.wear(crew.weather, bedRoot(c).wear, Date.now(), K);
+  const roofLook = c => CAT.rain.look(roofWear(c));
   function thingTile(c) {
     if (c.kind === 'firepit') { const l = lvlAt(c, Date.now()); return 'firepit' + (l ? '_lit' + l : c.wood ? '_w' : '') + (potOn(c) ? '_pot' : ''); }   // cold, laid with wood, or burning; with or without the pot
     if (c.kind === 'well') return 'well';
     if ((c.kind === 'site' || c.kind === 'siteend') && c.heap) return c.kind === 'siteend' ? 'heap_r' : (BUILDS[c.makes] || {}).wide > 1 ? 'heap_l' : 'heap';   // what a storm broke: a heap where it stood (small, or the two halves of a large one)
     if (c.kind === 'site' || c.kind === 'siteend') return 'site';
     if (c.kind === 'bench') return c.of ? 'bench_r' : 'bench';
-    if (isBed(c)) return c.kind + (!c.of ? '' : c.n === BUILDS.platform.wide - 1 ? '_r' : '_m') + (c.kind === 'platform' && matOn(c) ? '_mat' : '');   // its left, middle and right tile; a mat on the platform shows (under the roof it does not)
+    if (isBed(c)) return c.kind + (c.kind === 'shelter' && roofLook(c) > 0 ? '_s' + Math.min(2, roofLook(c)) : '') + (!c.of ? '' : c.n === BUILDS.platform.wide - 1 ? '_r' : '_m') + (c.kind === 'platform' && matOn(c) ? '_mat' : '');   // its left, middle and right tile; a mat on the platform shows (under the roof it does not)
     if (c.kind === 'woodrack') return 'woodrack' + (c.wood >= 11 ? '_3' : c.wood >= 5 ? '_2' : c.wood > 0 ? '_1' : '');
     if (c.kind === 'table') return 'table';
     if (c.kind === 'chair') return 'chair';
@@ -368,11 +372,15 @@
   function upGive(c) { const u = c.up, f = F(); let gave = 0;
     upWants(u).forEach(k => { let m = Math.min(u.need[k] - (u.got[k] || 0), carried(k)); if (m <= 0) return; u.got[k] = (u.got[k] || 0) + m; gave += m; if (f.hand === k) { f.hand = null; m--; } f[k] = (f[k] || 0) - m; });
     if (gave) deed('build', gave);
-    if (!upWants(u).length) { delete c.up; c.kind = u.makes; crew.things.filter(q => q.of === c.id).forEach(q => { q.kind = c.kind; }); G.audio.sfx('win'); G.toast(BUILDS[u.makes].name + ' BUILT'); } else G.audio.sfx(gave ? 'bump' : 'move');
+    if (!upWants(u).length) { delete c.up; c.kind = u.makes; if (c.kind === 'shelter') c.wear = { v: 0, t: Date.now() }; crew.things.filter(q => q.of === c.id).forEach(q => { q.kind = c.kind; }); G.audio.sfx('win'); G.toast(BUILDS[u.makes].name + ' BUILT'); } else G.audio.sfx(gave ? 'bump' : 'move');
     bedsRelay(); crewSave(); wire.lastSent = ''; G.autosave(); }
   async function bedUse(x, y) { const b = crewAt(G.mapId, x, y); if (!isBed(b)) return; const r = bedRoot(b), u = r.up;
     if (u && upWants(u).some(k => carried(k) > 0)) return upGive(r);
     if (u) return say('The roof is going up. ' + Object.keys(u.need).map(k => (u.got[k] || 0) + ' of ' + u.need[k] + ' ' + (WORD[k] || k).toLowerCase()).join(', ') + '.');
+    if (b.kind === 'shelter' && roofLook(b) > 0) { const R = CAT.TUNE.roof;
+      if (carried('frond') < R.mend) return say('The roof is wearing thin. ' + R.mend + ' fronds mend it a step.');
+      let m = R.mend; const f = F(); if (f.hand === 'frond') { f.hand = null; m--; } f.frond = (f.frond || 0) - m; r.wear = { v: Math.max(0, roofWear(r) - 1), t: Date.now() };
+      deed('build', R.mend); G.audio.sfx('bump'); G.toast('ROOF MENDED'); bedsRelay(); crewSave(); wire.lastSent = ''; G.autosave(); return; }
     return say(b.kind === 'shelter' ? 'The shelter. Lay your mat under its roof.' : 'The shelter platform. Lay your mat on it.'); }
   async function woodrackUse(x, y) {
     const c = crewAt(G.mapId, x, y); if (!c) return; c.wood = c.wood || 0;
@@ -563,7 +571,7 @@
     const d = e.data || {};
     if (d.t === 'crew') {                                        // the list travels in the message: storage can lag behind it
       if (d.crew && Array.isArray(d.crew.things)) crew = d.crew; else crewLoad();
-      { const st = (crew.weather && crew.weather.storms) || [], last = st[st.length - 1] || 0; if (G.S && last > (F().stormSeen || 0)) { const first = F().stormSeen == null; F().stormSeen = last; if (!first || Date.now() - last < 60000) { G.audio.sfx('bump'); G.toast('A STORM HIT THE CAMP'); } } }   // the host's storm: said once
+      { const st = (crew.weather && crew.weather.breaks) || [], last = st[st.length - 1] || 0; if (G.S && last > (F().breakSeen || 0)) { const first = F().breakSeen == null; F().breakSeen = last; if (!first || Date.now() - last < 60000) { G.audio.sfx('bump'); G.toast('THE CAMP IS WRECKED'); } } }   // the host's Break: said once
       if (G.survivorNoRacks(crew)) crewSave();
       homedCheck();
       if (G.maps && G.S) G.syncIsland();
@@ -1576,7 +1584,7 @@
     const lvl = eatLevel(id), solid = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y);
     let a = '';
     if (/^(site|heap)/.test((lyingAt(G.mapId, q.x, q.y) || {}).item || '')) { let c = crewAt(G.mapId, q.x, q.y); if (c && c.kind === 'siteend') c = crew.things.find(k => k.id === c.of); a = c && c.kind === 'site' && canGive(c) ? 'ADD' : ''; }
-    else if (isBed(crewAt(G.mapId, q.x, q.y))) { const u = bedRoot(crewAt(G.mapId, q.x, q.y)).up; a = u && upWants(u).some(k => carried(k) > 0) ? 'ADD' : ''; }
+    else if (isBed(crewAt(G.mapId, q.x, q.y))) { const b0 = crewAt(G.mapId, q.x, q.y), u = bedRoot(b0).up; a = u && upWants(u).some(k => carried(k) > 0) ? 'ADD' : b0.kind === 'shelter' && roofLook(b0) > 0 && carried('frond') >= CAT.TUNE.roof.mend ? 'MEND' : ''; }
     else if (id === 'coconut' && rockAhead(q)) a = 'CRACK'; else if (fireAhead(q)) a = id === 'wood' ? 'FIRE' : lvl != null ? 'COOK' : 'FIRE';
     else if (lvl != null && !solid) a = lvl > 0 ? 'EAT' : '';
     { const l = lyingAt(G.mapId, q.x, q.y); if (l && WORD[l.item]) a = 'TAKE'; }                       // a thing lying in front comes first: A picks it up
@@ -1782,6 +1790,9 @@
       if (gt) G.SURVIVOR_VIEW.put(gt, at.x, at.y);
       G.survivorPalmArt(G.SURVIVOR_VIEW.pen(at), left); });
   });
+  /* the roof's look changes with the weather, with nobody touching it: look again every few seconds and lay it afresh when it has */
+  let roofSeen = '';
+  G.overlays.unshift(function roofWatch() { if (!G.S || (G.tick % 90)) return; const k = crew.things.filter(c => c.kind === 'shelter' && !c.of).map(c => c.id + roofLook(c)).join(); if (k !== roofSeen) { roofSeen = k; bedsRelay(); } });
   G.overlays.unshift(function drawSites() {
     if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || packView || tableView) return;
     crew.things.forEach(c0 => { const c = c0.kind === 'site' ? c0 : isBed(c0) && c0.up ? Object.assign({ map: c0.map, x: c0.x, y: c0.y }, c0.up) : null; if (!c) return;   // a thing marked out, or a roof going up on a platform

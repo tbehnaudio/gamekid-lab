@@ -21,7 +21,7 @@ ev("([x, y]) => { G.ISLAND.go({ x, y }, 'TEST'); }", spot); pg.wait_for_timeout(
 # the crew as the host would send it: a full fire scored two hours ago, and when it rained (hours ago: from, to; to 0 = still falling)
 SET = """([spot, rain]) => { const now = Date.now(), H = 3600000, F = G.SURVIVOR_FIRE; const c = JSON.parse(localStorage.getItem('survivor-crew-v1') || '{"things":[]}');
   c.things = [{ id: 'f1', map: 'world', x: spot[0], y: spot[1] - 1, kind: 'firepit', holds: null, need: 3, found: null, wood: 0, until: now + F.hours * H, scored: now - 2 * H, score: 0, food: [] }];
-  c.weather = { rain: rain.map(q => [now - q[0] * H, q[1] ? now - q[1] * H : 0]) };
+  c.weather = { rain: rain.filter(q => !q[2]).map(q => [now - q[0] * H, q[1] ? now - q[1] * H : 0]), storm: rain.filter(q => q[2]).map(q => [now - q[0] * H, q[1] ? now - q[1] * H : 0]) };
   new BroadcastChannel('survivor-island').postMessage({ t: 'crew', crew: c }); }"""
 GET = "() => { const c = G.survivorCrew().things.find(q => q.id === 'f1'), F = G.SURVIVOR_FIRE; return { lvl: G.survivorFire.level(c, Date.now()), v: G.survivorFire.score(c, Date.now()), pts: F.pts, top: F.rain, rain: G.survivorRain() }; }"
 def at(rain): ev(SET, [spot, rain]); pg.wait_for_timeout(700); return ev(GET)
@@ -42,6 +42,18 @@ a = at([[1, 0.5]])
 check("the rain stopped half an hour ago: it roars again, and only the wet half hour paid less", a["lvl"] == 3 and not a["rain"] and abs(a["v"] - (1.5 * P[3] + 0.5 * P[2])) < 0.02, a)
 a = at([[9, 5]])
 check("rain that ended before the count began changes nothing", abs(a["v"] - 2 * P[3]) < 0.02, a)
+# the ladder (Tom, 2026-12-10, 06:49): a storm holds the fire to low (1)
+a = at([[1, 0, "storm"]])
+check("a storm for the last hour: the fire is held to low (1)", a["lvl"] == 1 and a["rain"] == 2, a)
+check("and it paid 3 for the dry hour, 1 for the stormy one", abs(a["v"] - (P[3] + P[1])) < 0.02, a); L.shot(o + "5_storm.png")
+pg.keyboard.press("z"); pg.wait_for_timeout(600); items = ev("() => G.listUI ? G.listUI.items.map(String) : []")
+for k in range(items.index("LOOK") if "LOOK" in items else 0): pg.keyboard.press("ArrowDown"); pg.wait_for_timeout(130)
+pg.keyboard.press("z"); pg.wait_for_timeout(600); said = ev("() => G.dlg ? (G.dlg.lines || []).join(' ') : ''")
+for k in range(6):
+    if ev("() => !!G.dlg || !!G.listUI"): pg.keyboard.press("x" if ev("() => !!G.listUI") else "z"); pg.wait_for_timeout(350)
+check("LOOK says the storm holds it down", "storm" in said.lower(), said)
+a = at([[2, 1], [1, 0, "storm"]])
+check("an hour of rain then an hour of storm: 2 then 1", abs(a["v"] - (P[2] + P[1])) < 0.02 and a["lvl"] == 1, a)
 check("no page errors in the game", not errs, errs)
 L.close()
 
@@ -64,6 +76,10 @@ with sync_playwright() as p:
     check("the crew carries when it fell, for the players' games", hev("() => { const r = CREWVIEW.crew.weather.rain; return r.length === 1 && r[0][0] > 0 && r[0][1] === 0; }"), hev("() => CREWVIEW.crew.weather"))
     hp.click("#rainbtn"); hp.wait_for_timeout(500)
     check("and off again: the spell is closed", hev("() => CREWVIEW.rain()") is False and hev("() => CREWVIEW.crew.weather.rain[0][1] > 0"), hev("() => CREWVIEW.crew.weather"))
+    s0 = hp.inner_text("#stormbtn"); hp.click("#stormbtn"); hp.wait_for_timeout(500); s1 = hp.inner_text("#stormbtn"); hp.screenshot(path=o + "6_host_storm.png")
+    check("Storm is its own button, on until turned off, and breaks nothing (Tom, 06:53)", "off" in s0.lower() and "on" in s1.lower() and hev("() => CREWVIEW.storm()") is True and hev("() => CREWVIEW.rain()") is False and not hev("() => (CREWVIEW.crew.weather.breaks || []).length"), [s0, s1, hev("() => CREWVIEW.crew.weather")])
+    hp.click("#stormbtn"); hp.wait_for_timeout(500)
+    check("and off again", hev("() => CREWVIEW.storm()") is False)
     def clock(h): hev("(h) => { const S = CREWVIEW.crew.season; S.clock = { day: 7, night: 5, start: Date.now() - h * 3600000 }; }", h)
     def since(n, h): hev("([n, h]) => { const c = CREWVIEW.crew.season.cast.find(q => q.name === n); c.sleep = { v: 0, t: Date.now() - h * 3600000 }; }", [n, h])
     def rain(spans): hev("(r) => { const now = Date.now(); CREWVIEW.crew.weather = { rain: r.map(q => [now - q[0] * 3600000, q[1] ? now - q[1] * 3600000 : 0]) }; }", spans)
@@ -85,6 +101,9 @@ with sync_playwright() as p:
     a = sat([]); check("dry: two hours of day in a chair pay 0.5", a and abs(a["v"] - 0.5) < 0.01, a)
     a = sat([[3, 0]]); check("raining all through: the chair pays 0", a and a["v"] == 0, a)
     a = sat([[1, 0]]); check("rain for the second hour only: the dry hour pays, 0.25", a and abs(a["v"] - 0.25) < 0.01, a)
+    def stormy(spans): hev("(r) => { const now = Date.now(); CREWVIEW.crew.weather = { rain: [], storm: r.map(q => [now - q[0] * 3600000, q[1] ? now - q[1] * 3600000 : 0]) }; }", spans)
+    stormy([[3, 0]]); clock(4); hev("([n, h]) => { const c = CREWVIEW.crew.season.cast.find(q => q.name === n); c.sit = Object.assign(c.sit || {}, { v: 0, t: Date.now() - h * 3600000 }); }", [A, 2]); hev("() => CREWVIEW.sleepTick()"); a = hev("(n) => CREWVIEW.sitOf(n)", A)
+    check("a storm is rain and more: the chair pays 0 in it", a and a["v"] == 0, a)
     check("no page errors on the host's page", not herr, herr)
     b.close()
 print("FAILS:", fails)

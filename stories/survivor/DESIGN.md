@@ -4859,3 +4859,17 @@ Tom: "the storm takes the roof and leaves the platform"; "start with half price 
 - Claude's pick: computer players take a free mat tile on the platform at night (first come, first served, like anyone), and the ones with a Build dial top the roof up when it reaches a little sparse. Tom: "Yes, having the computer players the access to do everything that a real player would do is good, in my opinion."
 - This is the rule of 7 December again ("simulate every mechanic that is available for real players"): without it the slow test seasons have nobody on the platform and nobody mending, and their numbers come out wrong.
 - Still owed under the same rule: computer players building the platform and the roof, repairing heaps after Break, mending benches, building the bench, using the fish trap once it is in.
+
+### 2026-12-10, BUILT: Rain, Storm and Break; the roof wears and is mended; computer players use the shelter
+
+Built on Tom's "Build now" (07:12), from the decisions of 06:43 to 07:11.
+
+- **Three host buttons** under Events, Weather: Rain (on and off), Storm (on and off), Break (a moment, asks OK?). Today's single storm button became Break; a storm now breaks nothing by itself.
+- **The ladder:** clear 3, rain 2, storm 1. A fire can be lit in a storm and burns low.
+- **A storm is rain and more:** no rest without a roof, no chair paying, the roof wearing twice as fast.
+- **The roof wears** a step every 6 game hours of rain, every 3 of storm, through three looks (full, a little sparse, totally sparse: 0.5, 0.45, 0.4 an hour of night, rain or storm alike). A at the roof with 6 fronds mends a step. Worn right through, it falls: the platform again, the roof to put back for half its price (10 bamboo, 30 fronds, 15 twine). The host's page makes it fall.
+- **Computer players** lay their mat on a free tile of their tribe's platform or roof at night (a roofed one first), and builders mend the roof once it shows wear (machete fetched, 6 fronds cut by their palm rule, machete back).
+- **Pictures (stand-ins):** rain straight down; a storm darker, its drops at 45 degrees; the roof's two worn looks show the bamboo frame through gaps.
+- **Two old rules replaced, and said so:** "no fires lit ... during a storm" (Tom chose the fire held low, 06:49), and "no mending during a storm" (Claude's reading: the roof wears fastest in a storm and Tom wants tribes to "check in and coordinate" to mend it, 07:05; so mending must go on in one). Flagged to Tom.
+- **The simulator first** (C), the perfect tribe of six. Rain trial: with the roof wearing, a quarter of the hours wet costs about 134 fronds a season in mending, half wet about 266; no roof fell and no mend was missed for want of fronds. Storm trial (a storm lasts the day): no storm 1,660 points each; a storm on day 8 and no Break 1,652; with Break 1,632; one on day 16 with Break 1,600; two 1,589; three 1,570.
+- **Not built:** the tarp; plants swaying in a storm (art pass); the inside view. Computer players do not yet build the platform or roof, repair heaps, or build and mend the bench.
