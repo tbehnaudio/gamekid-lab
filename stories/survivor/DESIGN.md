@@ -4522,3 +4522,8 @@ Tom: "I am thinking that maybe this is too complicated or this could get too com
 - **Two heap pictures to start, a small and a large,** by the thing's footprint, so nothing is without one. A heap of its own for a particular thing is art to add later. Tom: "Sure. Because to me right now, the artwork is pretty arbitrary."
 - Tom's caution, agreed: ticking the box is not the whole job. "Even if you tick a box, that doesn't mean that that item will be destructible ... you would still have to program it." The storm itself is built once (it reads the setting, swaps the thing for a heap, opens a repair); after that, for an ordinary thing, the setting is enough. Special cases, like the shelter, are their own work.
 
+### 2026-12-10 01:24, by voice: the game working comes before its pictures. HOW WE WORK
+
+- Tom: "I'm definitely design minded and visual, and I care about the visual art. But I'm also very technical minded, and I'm an engineer at heart. And I respect engineering and the plumbing and the core bones and structure of a game. And I believe that even a game that has no pictures at all can be a better game than a bad game that has beautiful pictures. So I care more about the game working and being balanced and then I do the artwork later and don't labor it in the meantime."
+- **So:** rules and balance first. A new thing gets a plain stand-in picture, good enough to read, and no more time than that. The art pass comes later, and the three drawers mean it can be swapped in without touching a rule. This is not "art does not matter".
+
