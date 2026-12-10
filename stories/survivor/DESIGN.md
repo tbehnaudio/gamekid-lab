@@ -4653,3 +4653,10 @@ The simulator reports the day each is built whenever prices change, against this
 - To settle when it is built: how many fish a rack holds (C: four), and whether grubs dry too (C: no, fish only, to start).
 - **A dried fish is worth three quarters of a cooked one: confirmed** (Tom, 01:58: "I agree with your first assessment then, three quarters"). He asked about two thirds; that is 1.33 and falls between the belly's half steps, while three quarters of 2 is 1.5, the one step between raw (1) and cooked (2). So: raw 1, dried 1.5, cooked 2.
 
+### 2026-12-10 01:59, by voice: the big fire is mid game, just barely reachable. A LEANING, a target for tuning (changes the table of 01:50)
+
+- Claude had caught that the big fire at 12 stones could be built in the first week (a camp has 16 stones left once its pit is ringed), and picked pricing it to land after the merge. Tom: "Or instead of after the merge, maybe think of it more like mid game, where if a big fire is something that a tribe wanted to do, it could be achievable by the end, but maybe sort of like just barely."
+- **Claude's reading, to confirm:** a tribe that sets out for the big fire can just have it by the end of its time as a tribe, about day 11 to 13, and only by picking up nearly every stone. A tribe that does not chase it gets it after the merge.
+- **The sum (C):** a camp has 8 beach stones (back 6 days after they are taken) and 16 inland stones that are there once. By day 12 that is about 40 stones in all, 8 of them in the pit, so about 32 to spare. A price near 30 is "just barely". To be set in the simulator.
+- In the table of targets (01:50) the big fire moves from "after the merge" to "day 11 to 13 for a tribe that chases it".
+
