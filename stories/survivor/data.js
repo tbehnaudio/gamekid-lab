@@ -138,6 +138,7 @@
     if (c.kind === 'bench') return c.of ? 'bench_r' : 'bench';
     if (isBed(c)) return c.kind + (c.kind === 'shelter' && roofLook(c) > 0 ? '_s' + Math.min(2, roofLook(c)) : '') + (!c.of ? '' : c.n === BUILDS.platform.wide - 1 ? '_r' : '_m') + (c.kind === 'platform' && matOn(c) ? '_mat' : '');   // its left, middle and right tile; a mat on the platform shows (under the roof it does not)
     if (c.kind === 'trap') { const n = trapFish(c, Date.now()); return 'trap' + (n ? '_' + n : ''); }   // the fish trap, with what is in it
+    if (c.kind === 'dryrack') { const n = Math.min(BUILDS.dryrack.holds, (c.fish || []).length); return 'dryrack' + (n ? '_' + n : ''); }   // the drying rack, with a fish hanging for each one on it
     if (c.kind === 'woodrack') return 'woodrack' + (c.wood >= 11 ? '_3' : c.wood >= 5 ? '_2' : c.wood > 0 ? '_1' : '');
     if (c.kind === 'table') return 'table';
     if (c.kind === 'chair') return 'chair';
@@ -301,7 +302,7 @@
       crew.things = crew.things.filter(q => q !== c); const rec = { map: c.map, x: c.x, y: c.y, item: B.lays }; groundAdd(rec); layAt(rec, B.lays);
       G.audio.sfx('win'); G.toast(B.name + ' BUILT'); crewSave(); wire.lastSent = ''; G.autosave(); return; }
     if (capped && !gave) G.toast('YOUR HALF IS IN');
-    if (!siteWants(c).length) { c.kind = B.becomes || c.makes; delete c.makes; delete c.need; delete c.got; delete c.gave; delete c.heap; crew.things.filter(q => q.of === c.id).forEach(q => { q.kind = c.kind; delete q.heap; liftAt(q); layAt(q, thingTile(q)); }); if (c.kind === 'firepit') { c.until = 0; c.wood = 0; c.score = 0; } if (c.kind === 'trap') { c.t = Date.now(); c.wear = 0; } if (c.kind === 'woodrack') c.wood = 0; if (c.kind === 'table') c.spots = []; if (c.kind === 'torchstand') c.torches = []; G.audio.sfx('win'); G.toast(B.name + ' BUILT'); }
+    if (!siteWants(c).length) { c.kind = B.becomes || c.makes; delete c.makes; delete c.need; delete c.got; delete c.gave; delete c.heap; crew.things.filter(q => q.of === c.id).forEach(q => { q.kind = c.kind; delete q.heap; liftAt(q); layAt(q, thingTile(q)); }); if (c.kind === 'firepit') { c.until = 0; c.wood = 0; c.score = 0; } if (c.kind === 'trap') { c.t = Date.now(); c.wear = 0; } if (c.kind === 'dryrack') c.fish = []; if (c.kind === 'woodrack') c.wood = 0; if (c.kind === 'table') c.spots = []; if (c.kind === 'torchstand') c.torches = []; G.audio.sfx('win'); G.toast(B.name + ' BUILT'); }
     else G.audio.sfx(gave ? 'bump' : 'move');
     layAt(c, thingTile(c)); crewSave(); wire.lastSent = ''; G.autosave();
   }
@@ -386,6 +387,20 @@
       let m = R.mend; const f = F(); if (f.hand === 'frond') { f.hand = null; m--; } f.frond = (f.frond || 0) - m; r.wear = { v: Math.max(0, roofWear(r) - 1), t: Date.now() };
       deed('build', R.mend); doer('build', R.mend); G.audio.sfx('bump'); G.toast('ROOF MENDED'); bedsRelay(); crewSave(); wire.lastSent = ''; G.autosave(); return; }
     return say(b.kind === 'shelter' ? 'The shelter. Lay your mat under its roof.' : 'The shelter platform. Lay your mat on it.'); }
+  /* THE DRYING RACK (Tom, 2026-12-10, 01:56): raw fish hung on it dry by themselves in TUNE.dry.days game days, with nobody there; a dried fish
+     is worth three quarters of a cooked one and is eaten anywhere. Fish only; it holds BUILDS.dryrack.holds. c.fish: when each was hung. A on it
+     hangs the raw fish you carry, and takes down what has dried. */
+  async function dryUse(x, y) {
+    const c = crewAt(G.mapId, x, y); if (!c) return; c.fish = c.fish || []; const f = F(), now = Date.now(), cap = BUILDS.dryrack.holds, wait = CAT.TUNE.dry.days * DAY_MS;
+    const ready = c.fish.filter(t => now - t >= wait).length, raw = carried('fish'), room = cap - c.fish.length;
+    let pick = ready > 0 ? 'TAKE' : raw > 0 && room > 0 ? 'HANG' : null;
+    if (ready > 0 && raw > 0 && room > 0) { const i = await G.ask(['TAKE DRIED FISH', 'HANG FISH', 'BACK']); if (i !== 0 && i !== 1) return; pick = i === 0 ? 'TAKE' : 'HANG'; }
+    if (pick === 'TAKE') { let n = 0; const keep = []; c.fish.forEach(t => { if (now - t >= wait && gain('fish_d')) n++; else keep.push(t); }); c.fish = keep; if (!n) return G.toast('BACKPACK FULL'); G.audio.sfx('select'); G.toast('DRIED FISH +' + n); }
+    else if (pick === 'HANG') { let n = Math.min(raw, room); if (f.hand === 'fish' && n > 0) { f.hand = null; n--; c.fish.push(now); } if (n > 0) { f.fish = (f.fish || 0) - n; for (let i = 0; i < n; i++) c.fish.push(now); } G.audio.sfx('bump'); G.toast('FISH ON THE RACK ' + c.fish.length + ' OF ' + cap); }
+    else if (!c.fish.length) return say('A drying rack. Hang raw fish on it; they dry in about a day.');
+    else { const h = Math.max(1, Math.round(Math.max(0, wait - (now - Math.min.apply(null, c.fish))) / (DAY_MS / 24))); return say('Fish drying: ' + c.fish.length + ' of ' + cap + '. The first is ready in about ' + h + (h === 1 ? ' hour.' : ' hours.')); }
+    liftAt(c); layAt(c, thingTile(c)); crewSave(); wire.lastSent = ''; G.autosave();
+  }
   async function woodrackUse(x, y) {
     const c = crewAt(G.mapId, x, y); if (!c) return; c.wood = c.wood || 0;
     const f = F(), cap = BUILDS.woodrack.holds, mine = (f.wood || 0) + (f.hand === 'wood' ? 1 : 0), canPut = Math.min(mine, cap - c.wood), canTake = Math.min(c.wood, packRoom());
@@ -930,7 +945,7 @@
     else if (w.slot && w.slot.drink != null) { name = w.slot.name; line = 'Thirst: ' + THIRST_NAME[thirstLvl()].toLowerCase() + '.'; act = 'A USE'; }
     else if (w.slot && w.slot.map) { name = 'MAP'; act = 'A USE'; }
     else if (w.kind === 'hand') { name = f.hand ? 'IN HAND: ' + handName() : 'EMPTY HANDS'; const big = BOXES[f.hand] || HANDS_ONLY.indexOf(f.hand) >= 0; line = !f.hand ? '' : big ? 'Carried by hand.' : ''; act = f.hand && !big ? 'A PUT AWAY' : ''; }
-    else if (w.slot) { const sl = w.slot; name = sl.name; if (sl.eat) { const base = sl.eat.replace(/_[co]$/, ''), d = FOOD[base], lvl = /_c$/.test(sl.eat) ? d.cooked : /_o$/.test(sl.eat) ? d.raw : d.open ? -1 : d.raw; line = lvl === -1 ? 'Shut. Crack it on a rock.' : !lvl ? 'Cook it first.' : 'Eat it: belly ' + STEP_NAME[lvl].toLowerCase() + '.'; act = 'A TAKE OUT'; } else { line = sl.read ? 'Something is written.' : sl.says; act = sl.read ? 'A READ' : sl.take ? 'A TAKE OUT' : ''; } }
+    else if (w.slot) { const sl = w.slot; name = sl.name; if (sl.eat) { const base = sl.eat.replace(/_[cod]$/, ''), d = FOOD[base], lvl = /_c$/.test(sl.eat) ? d.cooked : /_d$/.test(sl.eat) ? d.dried : /_o$/.test(sl.eat) ? d.raw : d.open ? -1 : d.raw; line = lvl === -1 ? 'Shut. Crack it on a rock.' : !lvl ? 'Cook it first.' : 'Eat it: belly ' + STEP_NAME[lvl].toLowerCase() + '.'; act = 'A TAKE OUT'; } else { line = sl.read ? 'Something is written.' : sl.says; act = sl.read ? 'A READ' : sl.take ? 'A TAKE OUT' : ''; } }
     else { name = q.slots.length ? 'EMPTY' : 'EMPTY BACKPACK'; line = q.slots.length ? '' : 'Apart from sand.'; }
     G.SURVIVOR_VIEW.pack({ at: q.at, r: q.r, c: q.c, k: q.k, s: q.s, top: q.top, slots: q.slots, gone, mat: hasMat(), hand: f.hand, pockets: pockets(), PV, SIDE, SP, name, line, act });
   });
@@ -1340,6 +1355,7 @@
     if (l && boxKind(l.item)) return () => boxUse(x, y);
     if (l && l.item === 'well') return () => wellUse();
     if (l && (l.item === 'site' || /^heap/.test(l.item))) return () => siteUse(x, y);                                                    // a thing half built
+    if (l && l.item.indexOf('dryrack') === 0) return () => dryUse(x, y);
     if (l && l.item.indexOf('woodrack') === 0) return () => woodrackUse(x, y);
     if (l && l.item.indexOf('torchstand') === 0) return () => standUse(x, y);
     if (l && l.item === 'table') return () => tableUse(x, y);
@@ -1426,7 +1442,7 @@
   const front = () => { const P = G.player, d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[P.dir]; return { x: P.tx + d[0], y: P.ty + d[1] }; };
   const fireAhead = q => { const l = lyingAt(G.mapId, q.x, q.y); return !!(l && l.item.indexOf('firepit') === 0); };
   const rockAhead = q => { const row = G.map.t[q.y]; return !!row && row[q.x] === 'r'; };
-  const eatLevel = id => { const base = id.replace(/_[co]$/, ''), d = FOOD[base]; if (!d) return null; return /_c$/.test(id) ? d.cooked : /_o$/.test(id) ? d.raw : d.open ? -1 : d.raw; };
+  const eatLevel = id => { const base = id.replace(/_[cod]$/, ''), d = FOOD[base]; if (!d) return null; return /_c$/.test(id) ? d.cooked : /_d$/.test(id) ? d.dried : /_o$/.test(id) ? d.raw : d.open ? -1 : d.raw; };
   function toHand(id) {                                          // a thing comes into your hands (what was in them goes in the pack first)
     const f = F();
     if (f.hand && !stow(true)) return false;
@@ -1557,7 +1573,7 @@
   let swingAt = -99, swingDir = 'down'; const SWING_N = CAT.TUNE.hands.swing;
   function handDo() {
     const f = F(), id = f.hand; if (!id) return null;
-    { const q0 = front(), l0 = lyingAt(G.mapId, q0.x, q0.y), it = l0 ? l0.item : ''; if (it === 'table' || it === 'site' || it === 'well' || it.indexOf('woodrack') === 0 || it.indexOf('torchstand') === 0 || boxKind(it)) return null; }   // furniture and containers open, whatever is in your hands: no swing, no bite
+    { const q0 = front(), l0 = lyingAt(G.mapId, q0.x, q0.y), it = l0 ? l0.item : ''; if (it === 'table' || it === 'site' || it === 'well' || it.indexOf('dryrack') === 0 || it.indexOf('woodrack') === 0 || it.indexOf('torchstand') === 0 || boxKind(it)) return null; }   // furniture and containers open, whatever is in your hands: no swing, no bite
     /* the blade swings, and then the thing he faces is used. (Till 2026-12-06 the use never came: it was asked for from inside the
        swing's own script, and the engine starts no script while one runs. So a machete in the hands did not chop bamboo.) */
     if (BLADE[id]) return async () => { swingAt = G.tick; swingWall = Date.now(); swingDir = G.player.dir; wire.lastSent = ''; G.audio.sfx('move'); const q = front(), o = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y) && G.objectAt ? G.objectAt(q.x, q.y) : null; if (o) await o(); };
