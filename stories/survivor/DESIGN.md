@@ -5128,3 +5128,8 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - **Into the game (catalog.js):** open water 2 (was 3); the made pole 220 to 660 seconds (was 240 to 720). The simulator's WINDOW is empty again.
 - **Flag (Claude):** a tribe of 12 (Prime time's two tribes of twelve) is hungry under the two-hour grinder: about 5 of 12 empty bellies a day, and no trap all season. Logged 2026-12-10: "fine for people in a bigger tribe to be a little hungrier"; this is more than a little. Left as it is; to look at with the host's format in hand.
 - Empty bellies in a mixed tribe stay about 1 in 5 (core and casual away at meal times). Left as it is; a slower belly drain is the gentle fix if play shows it harsh.
+
+### 2026-12-10 15:32, by voice: the economy page (faucets and sinks, the build ladder). BUILT
+- Tom asked for an industry-standard visual chart of the economy, "the sinks and the faucets", a hierarchy to scroll through. Claude: a Sankey (faucets to sinks) and a build tree. Tom: "yes make that". And (15:35): "Check it to see if it's all grinders": it was; it now switches between all grinders and a mixed tribe.
+- `node tools/survivor_sim.js --economy out.html`: drawn from the simulator's ten seasons, so it follows every change to catalog.js.
+- **What it shows (all grinders, tribe of 6):** bamboo 99% and twine 96% of what the land gives are used (the tight ones); fronds 43%, pine leaves 13%, stones 14%, firewood 80%. **Mending the pole takes 64 twine and 32 bamboo a season, about 40% of all twine**: the biggest single sink after the roof. Food: open-water fish 778, shoal fish 234 (all of them), grubs 156 (all), coconuts 28 of 192, trap fish 19. The drying rack is never built.
