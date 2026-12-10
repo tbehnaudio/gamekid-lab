@@ -14,6 +14,7 @@ const C = require('../stories/survivor/catalog.js'), R = C.RESOURCES, T = C.TUNE
    every run; the catch-up build at the end of the window puts them into catalog.js. (C) unless Tom has said otherwise. */
 const WINDOW = {
   'shoal.open': 2,   // open-water bites half as long again as quick (was 3): a two-hour grinder's tribe stays fed (2026-12-10, 14:20, C)
+  'pole.wait': [220, 660],   // the made pole a touch quicker (was 240 to 720 seconds): Tom, 14:32, "a very gentle nudge" (C)
 };
 Object.entries(WINDOW).forEach(([k, v]) => { const [g, d] = k.split('.'); T[g][d] = v; });
 const BUDGET0 = 7200;   // a hardcore player's camp work a game day, in seconds (Tom, 14:18: "a grinder is a 2 hour a day person")

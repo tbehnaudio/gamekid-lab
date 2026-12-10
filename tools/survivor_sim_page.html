@@ -22,7 +22,7 @@ section{background:var(--card);border:1px solid var(--line);border-radius:12px;p
 <section><h2>Each kind of point, player by player</h2><p>Same tribe, ten seasons. Bar length is points; the number after it is the share of the best player.</p><div class="wrap" id="ct"></div></section>
 <section><h2>Effort: minutes of work, a player, a game day</h2><p>Finding food, cooking, wood, water, building. Everything else is free time.</p><div class="leg" id="leg1"></div><div class="wrap" id="c1"></div></section>
 <section><h2>Scarcity: share of the food on offer that was taken</h2><p>Grubs, coconuts ready on the palms, and fish in the shoals, each day.</p><div class="leg" id="leg2"></div><div class="wrap" id="c2"></div></section>
-<section><h2>Points at the end, by where they came from</h2><div class="leg" id="leg3"></div><div class="wrap" id="c3"></div></section>
+
 
 <style>table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:6px;border-top:1px solid var(--line)}th{color:var(--mut);font-weight:600;border-top:0}td:first-child,th:first-child{text-align:left}ul{margin:6px 0 0 18px;padding:0;font-size:14px}li{margin:4px 0}</style>
 <section><h2>Hardcore, core, casual: kind by kind</h2><p>A tribe of six of each, the same smart play; core is on two hours in three of light, casual one in three. Points a player at the end, and as a share of hardcore. Aim: about 100, 85, 60.</p><table id="lv"></table></section>
@@ -93,8 +93,8 @@ function lines(id, f, unit, max) {
 }
 leg('#leg1', R.map(r => r.name)); lines('c1', d => d.effort, 'min');
 leg('#leg2', R.map(r => r.name)); lines('c2', d => Math.min(100, d.scarcity * 100), '%', 100);
-/* bars: points by source, one group a source */
-{ const cats = [['food', 'Food'], ['fire', 'Fire'], ['water', 'Water'], ['sleep', 'Sleep and sitting'], ['camp', 'Camp builds']];
+/* bars: points by source, one group a source (taken off the page, Tom 2026-12-10: "that data is not helping me") */
+if ($('#c3')) { const cats = [['food', 'Food'], ['fire', 'Fire'], ['water', 'Water'], ['sleep', 'Sleep and sitting'], ['camp', 'Camp builds']];
   const ser = R.map(r => ({ name: r.name, v: last(r).pts })); if (DATA.check) { const m = {}; cats.forEach(([k]) => { m[k] = DATA.check.reduce((a, t) => a + t.pts[k], 0) / DATA.check.length; }); ser.push({ name: 'The slow test season (average of three)', v: m }); }
   leg('#leg3', ser.map(q => q.name));
   const W = 340, rowH = 11, gap = 14, L = 96, top = Math.max(...ser.flatMap(q => cats.map(([k]) => q.v[k]))) * 1.12, Hh = cats.length * (ser.length * rowH + gap) + 6; let s = '<svg viewBox="0 0 ' + W + ' ' + Hh + '" role="img">';
