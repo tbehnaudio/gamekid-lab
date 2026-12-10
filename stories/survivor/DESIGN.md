@@ -4775,3 +4775,12 @@ Tom: "the storm takes the roof and leaves the platform"; "start with half price 
   - While it is on, it counts as rain (no rest without a roof, and with the roof gone that is everyone), no fire can be lit, and nothing can be mended. This is the old rule "no fires lit and no mending during a storm", which needs a storm that lasts.
   - Tribal Council is untouched, as the old rule says.
 - **Order (Tom's own rule, game before pictures):** the start and end and their rules first, with slanted streaks as a stand-in. The swaying plants are art and come with the art pass, unless Tom wants them sooner.
+
+### 2026-12-10 06:46, by voice: the storm hits at the push of the button, then rains harder. A DECISION, NOT BUILT
+
+- Claude had suggested a warning and the damage partway through (how many games do it). Tom pushed back: "I like it that the storm will just destroy everything with the push of a button. That's sort of the mechanic here. And then the rest of the storm is just sort of like added rain on top of that."
+- **So:** the damage lands the moment the host starts the storm (as built). The storm then stays on, a state, until the host ends it. While it is on it does everything rain does, and more.
+- **The fire penalty is greater in a storm:** "maybe we can make the fire penalty greater so that the fire only can be at level 1." Rain holds a fire to steady (2); a storm holds it to low (1). (C: a dial beside the rain's.)
+- **The warning is the host's to give, if he wants:** "if the host wants, they can start the rain cycle and that could be warning enough. Players might realize, oh, a storm could come." No warning is built in.
+- **A conflict to settle (Claude's catch):** the old rule says "no fires lit ... during a storm". A fire held to low only matters if one can burn. Either fires can be relit in a storm and burn no higher than low, or they cannot be lit at all and the low cap does nothing. Asked of Tom.
+- The old rule's "no mending during a storm" is not touched by this; it stands unless Tom says.
