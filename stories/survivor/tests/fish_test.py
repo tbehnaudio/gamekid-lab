@@ -25,7 +25,7 @@ pg.reload(); pg.wait_for_timeout(2500)
 for i in range(40):
     if ev("() => G.state.scene === 'world' && !G.busy && !G.dlg && !G.listUI && G.map && !!G.map.world"): break
     pg.keyboard.press("z"); pg.wait_for_timeout(220)
-ev("() => { G.S.flags.boat = false; G.S.flags.fishgear = 1; G.S.flags.fish = 0; G.S.flags.fishNext = Date.now() + 600000; }"); stand()
+ev("() => { G.S.flags.boat = false; G.S.flags.fishgear = 1; G.S.flags.fish = 0; G.S.flags.fishAway = 0; G.S.flags.fishNext = Date.now() + 600000; }"); stand()
 pg.keyboard.press("z"); pg.wait_for_timeout(900); check("with the spear, facing the sea opens the water view", on()); pg.wait_for_timeout(1700); L.shot(o + "1_empty.png")
 check("no fish yet: the water is empty", ev("() => !G.survivorFishing().fish"))
 pg.keyboard.press("x"); pg.wait_for_timeout(500); check("B goes back to the beach", not on() and ev("() => G.state.scene === 'world' && !G.busy"))
@@ -37,21 +37,21 @@ def wait_fish():
         if f: return f
         pg.wait_for_timeout(120)
 # three misses
-ev("() => { G.S.flags.fishNext = Date.now() + 700; }"); pg.keyboard.press("z"); pg.wait_for_timeout(700)
+ev("() => { G.S.flags.fishAway = 0; G.S.flags.fishNext = Date.now() + 700; }"); pg.keyboard.press("z"); pg.wait_for_timeout(700)
 f = wait_fish(); L.shot(o + "2_fish.png"); check("a fish comes by as a shadow", bool(f), f)
 tap(20, 40); pg.wait_for_timeout(700); q = ev("() => { const q = G.survivorFishing(); return [q.left, q.fish && q.fish.fled]; }"); check("a miss costs a throw and scares the fish off", q == [2, True], q)
 tap(140, 110); pg.wait_for_timeout(600); tap(80, 60); pg.wait_for_timeout(600); L.shot(o + "3_no_throws.png"); pg.wait_for_timeout(1800)
 check("three misses: back on the beach with nothing", not on() and F("fish") == 0, [on(), F("fish")])
 # a hit, by tapping where the fish will be
-ev("() => { G.S.flags.fishNext = Date.now() + 700; }"); pg.keyboard.press("z"); pg.wait_for_timeout(700)
+ev("() => { G.S.flags.fishAway = 0; G.S.flags.fishNext = Date.now() + 700; }"); pg.keyboard.press("z"); pg.wait_for_timeout(700)
 f = wait_fish(); beat = ev("() => G.SURVIVOR_FISH.beat"); f = ev("() => { const q = G.survivorFishing(); return [q.fish.x, q.fish.y, q.fish.vx]; }"); tap(f[0] + f[2] * (beat + 1), f[1]); pg.wait_for_timeout(450); L.shot(o + "4_hit.png")
 pg.wait_for_timeout(1900); check("thrown ahead of the fish: a hit, one fish, and the trip is over", not on() and F("fish") == 1, [on(), F("fish")])
 check("the next fish is a wait away (open water: three times 60 to 120 seconds)", 175 < ev("() => (G.S.flags.fishNext - Date.now()) / 1000") <= 361, ev("() => (G.S.flags.fishNext - Date.now()) / 1000"))
 # a hit with the pad and A
-ev("() => { G.S.flags.fishNext = Date.now() + 700; }"); pg.keyboard.press("z"); pg.wait_for_timeout(700)
+ev("() => { G.S.flags.fishAway = 0; G.S.flags.fishNext = Date.now() + 700; }"); pg.keyboard.press("z"); pg.wait_for_timeout(700)
 f = wait_fish(); ev("([b]) => { const q = G.survivorFishing(); q.mx = q.fish.x + q.fish.vx * (b + 1); q.my = q.fish.y; }", [beat]); pg.keyboard.press("z"); pg.wait_for_timeout(2400)
 check("the pad and A work the same", not on() and F("fish") == 2, [on(), F("fish")])
 stand()
-ev("() => { G.S.flags.fishNext = Date.now() + 600000; }"); pg.keyboard.press("z"); pg.wait_for_timeout(700); m0 = ev("() => G.survivorFishing().mx"); pg.keyboard.down("ArrowRight"); pg.wait_for_timeout(500); pg.keyboard.up("ArrowRight"); m1 = ev("() => G.survivorFishing().mx"); check("the pad moves the mark", m1 > m0 + 10, [m0, m1]); pg.keyboard.press("x"); pg.wait_for_timeout(500)
+ev("() => { G.S.flags.fishAway = 0; G.S.flags.fishNext = Date.now() + 600000; }"); pg.keyboard.press("z"); pg.wait_for_timeout(700); m0 = ev("() => G.survivorFishing().mx"); pg.keyboard.down("ArrowRight"); pg.wait_for_timeout(500); pg.keyboard.up("ArrowRight"); m1 = ev("() => G.survivorFishing().mx"); check("the pad moves the mark", m1 > m0 + 10, [m0, m1]); pg.keyboard.press("x"); pg.wait_for_timeout(500)
 stand(); ev("() => { G.S.flags.packAt = { map: 'world', x: 1, y: 1 }; }"); pg.keyboard.press("z"); pg.wait_for_timeout(800); s = ev("() => G.dlg ? (G.dlg.lines || []).join(' ') : ''"); check("no backpack: no fishing", "backpack" in s and not on(), s)
 check("no page errors", not errs, errs); print("FAILS:", fails)

@@ -53,7 +53,7 @@ Changed from the first order: the numbers flip together (they were split across 
 ## Step 5: the costs and the new things
 - Reprice what exists (ladder in `SEASON_PLAN.md`, section 11). Then, each its own piece of work with a picture drawn in code:
   twine, the bench, the drying rack, the shelter in three steps (rain wears the roof, fronds mend it), the fish trap, the stone
-  ring (the big fire: burns a stick in half the time, cooks faster, no more points; the fire is out from the first stone to the
+  ring (the big fire: burns a stick in half the time, cooks faster, no more points; (SUPERSEDED 2026-12-09 night by the one upgrade rule in RULES.md: it burns on until the last stone is in) the fire is out from the first stone to the
   last), the player-built fire pit (8 stones), the raft, the hammock.
 
 ## Step 6: the merge

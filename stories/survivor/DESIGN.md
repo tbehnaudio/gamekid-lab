@@ -4373,3 +4373,70 @@ Tom was shown what the fast simulator found: a perfect tribe with a net takes ab
 - **What the simulator is for.** Tom: "It sounds like you could do lots of combinations. That's sort of what I want this testing to be. Is for lots of different tuning and maybe even experimenting. And you could find a really good tuning." So: it tries many settings of the dials and reports the good ones; Claude proposes, Tom reacts.
 - **A way of thinking, not a rule.** Tom, on sorting activities by the kinds of player (casual, involved, grinder): "almost in a way mentally categorizing these activities as part of that hierarchy." Then: "This is only a mental thought of how to categorize it. I just don't think that it needs to be blanket applied here." Not to be applied across the board.
 
+### 2026-12-09, 23:15 to about 23:55, by voice: the rest of the night call. DECISIONS, LEANINGS AND PARKED THINGS. NOT BUILT
+
+Tom asked for Claude's open questions one at a time ("Next question"). Numbers are Claude's (C) and are dials.
+
+**Fishing**
+- Counting the wait at the water is the standard way (a cast time). Kept as decided at 23:11.
+- A fishing trip is a sit of about fifteen minutes, not a five-minute check-in (C). Tom: "That's a good idea."
+- **Made gear wears out by use, not by time.** A made pole lasts about 30 fish, a made net about 20 casts, then it is mended with about half its materials. Won gear never breaks. Tom: "those numbers sound fine to start with."
+- **A net cast can come up empty, in open water only.** Tom: "Shouldn't there at least be some odds of nothing coming up? and wasting a cast." In open water a cast brings one fish or nothing, half the time each (C). On a shoal it is three every time, as decided. Tom: "Yeah, that sounds about right. Those numbers can be tuned, of course."
+
+**The scoreboard**
+- Both counts are shown: points since the last challenge (resets at each reveal, the older rule) and the season total under it, host and crew only. Tom: "you're just talking about how the scoreboard view looks." Start simple, tune after he sees it. Going deeper is by taps.
+- A separate "Report" screen was Tom's illustration only: "It's just a hyperbolic example ... not something to take super seriously." Not a design.
+
+**Events**
+- The stage list for each event: left until the events are rebuilt.
+- **Events can run inside one another, and several at once.** Tom: an advantage played at Tribal that takes a player out "would have to use an event"; "multiple people in the same tribal" may do it; and of Exile: "while one player is away, that event is still open." So each event keeps its own players and its own place in its stages. To be built in from the start when events are rebuilt.
+
+**The season's shape**
+- Effort and scarcity cross just before the merge, about day 10 or 11. Tom: "Yeah, that sounds right." In practice: before it the problem is work (building camp); after it, food.
+
+**The shelter, in tiers**
+- Tom: "a three tiered shelter ... you could build at least have one earlier and then you could upgrade it as resources become available."
+- Tier 1, early: Tom: "the first shelter is just like a bamboo platform with a back wall that kind of leans over ... a little platform that three mats fit on." Tier 2, the proper shelter. Tier 3, walls.
+- **It sleeps a limited number, and each tier fits more:** 3, 6, 8 (C). Tom: "Sounds fine." His reason: players cannot see points, so "to fit everybody" is a reason to upgrade they can see. Whoever does not fit sleeps on a mat beside it at the mat's rate.
+- **Rain.** Tom: "No fronds for a roof means that you get wet. If you have a roof of fronds, then they keep you dry but wear out, and keep you less dry. And if you have a tarp, that keeps you all the way dry and doesn't wear out." "This ladder can be tuned with our economy."
+- **The tarp is won, not made,** like the spear, and goes on any frond roof. The third tier is walls the tribe builds. Tom: "Yep. That sounds right."
+- **Parked, to tune later:** a second shelter at a camp (Tom is "not opposed", but the whole tribe building one after a merge "doesn't seem like a reasonable ask", and the show hardly ever builds another); who must be there to build (Claude's suggestion: everyone gives a share to the first, two builders for anything after). Tom: "we don't need to worry about it right now."
+
+**ONE RULE FOR EVERY UPGRADE (a decision)**
+- Tom: "Yes. I want one consistent rule." Anything being upgraded keeps working at its old level until the last piece is in. What goes in does not come out.
+- **This replaces the fire pit rule that the first stone puts the fire out.** Tom: "Replacing that rule was just a stand in anyway."
+
+**A thought, not a rule:** the kinds of player (casual, involved, grinder) as a way to think about activities. Not to be applied across the board (logged at 23:15).
+
+**The weather (same call)**
+- **The host is in full control of the weather, rain included.** Tom: "Yeah, the host should be in full control of the weather, including the rain." A storm is the host's to fire; rain does not fall at a rate of its own. (Claude had suggested steady rain by itself; Tom chose the host for both.)
+- **Weather in the simulator: try many seasons, not a couple.** Tom, 23:49: "maybe you can be part of your tuning and your simulations running different games with multiple storms and at different timings and what happens if a season is like rainy or not rainy ... you don't have to just do it a couple times, you can kind of experiment." So the simulator takes a weather plan (how many storms, on which days; how many rainy days) and runs many of them: dry seasons, wet ones, an early storm, a late one, several. In the game the host still decides the weather; the simulator only asks what each choice would do.
+
+### 2026-12-09 23:49, by voice: "build". BUILT 2026-12-10 (the game's part)
+
+- **The wait counts only at the water.** The spear's fish and the pole's bite are due at a clock time while he fishes; when he leaves, the time he left is noted, and when he is back the due time moves on by as long as he was gone. The old "one has had time to come while he was away" is gone.
+- **The net:** an open-water cast is empty half the time (net.empty 0.5, C), says AN EMPTY NET, and the 270 seconds before the next open-water cast run down only while he faces the sea with the net.
+- **Wear:** the made pole is worn out after 30 fish (pole.lasts), the made net after 20 casts (net.lasts). Worn out, it will not fish and says to mend it; its line on BUILD reads MEND, at half its price (mend 0.5: the pole 1 bamboo and 2 twine, the net 15 twine). The spear does not wear.
+- **One rule for every upgrade:** written into `RULES.md`. No code yet: the stone ring and the shelter tiers are not built, and will be built to it.
+- Not built: the computer players' gear does not wear, and they still net only on a shoal.
+- 128 dials. Tests: `pole_test`, `net_test`, `shoal_test`, `fish_test` updated; the whole sweep before merge.
+
+### 2026-12-10, the simulator after the build: three sizes and the first sweep. BUILT (tools only)
+
+`node tools/survivor_sim.js` now also runs the perfect tribe at 6, 8 and 12 players, and tries 18 settings of the shoals and open water at each size. It follows the game's new rules: a wait is time standing at the water, an open-water net cast is empty half the time, made gear wears and is mended. The perfect tribe makes a pole each when the twine is there. View page: https://claude.ai/artifact/Q27RtXKY2in7e8u5JQhYWp
+
+**The perfect tribe now, a player a game day, from day 6 on** (all C):
+
+| Players | Work | Meals | Fish off the shoals | Open water | Land (grubs, coconuts) | Empty bellies at day's end |
+|---|---|---|---|---|---|---|
+| 6 | 80 min | 5.9 | 24% | 57% | 19% | 0.3 |
+| 8 | 92 min | 6.0 | 18% | 65% | 17% | 0 |
+| 12 | 66 min | 4.8 | 15% | 58% | 27% | 2.9 |
+
+- **Counting the wait at the water did what was wanted:** work went from about 10 minutes a player a day to about 80. Open water is the slow floor now.
+- **At six, shoal fish are a quarter of what is eaten,** with three shoals back in two days: today's numbers.
+- **A tribe of twelve goes short.** Three shoals and twelve hibiscus are the same at every camp, so twelve players share the shoals and cannot all have a pole. About three of twelve end the day empty. Grubs and coconuts scale by head; fish and twine do not.
+- **Twine has a job now.** The net came on day 13, not day 5, because poles and mending take twine first. Gear was mended 22 times in the season at six players.
+- **The sweep** (shoals 2 or 3; back in 1, 2 or 3 days; open water 3, 5 or 8 times the wait), marked against two aims of Claude's (C): shoal fish a quarter of the diet, and 30 to 60 minutes of work. Today's numbers rank third of 18. Nearest: two shoals back in one day (33%, 25%, 19% at 6, 8, 12 players; 65 to 85 minutes). Making open water slower only adds work. No setting reaches 30 to 60 minutes while the tribe eats six meals a day each: the work is the eating.
+- Still not in it: weather and the shelter (so no storm seasons yet), challenges, the merge, people leaving.
+

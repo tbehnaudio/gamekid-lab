@@ -29,14 +29,14 @@ print("   spots:", spots)
 def stand(q): ev("([x, y, d]) => { G.ISLAND.go({ x, y }, 'TEST'); G.player.dir = d; G.S.flags.boat = false; }", q); pg.wait_for_timeout(900)
 left = lambda: ev("([x, y, d, i, camp]) => G.survivorShoals(camp).find(s => s.i === i).left", spots["on"])
 wait = lambda k: ev("(k) => (G.S.flags[k] - Date.now()) / 1000", k)
-ev("() => { const f = G.S.flags; f.fishgear = 1; f.pole = 0; f.net = 0; f.fish = 0; f.hand = null; f.fishNext = 0; f.fishOn = null; }")
+ev("() => { const f = G.S.flags; f.fishgear = 1; f.pole = 0; f.net = 0; f.fish = 0; f.hand = null; f.fishAway = 0; f.fishNext = 0; f.fishOn = null; }")
 stand(spots["on"]); pg.wait_for_timeout(600); L.shot(o + "1_ripples.png")
 pg.keyboard.press("z"); pg.wait_for_timeout(900); w1 = wait("fishNext"); pg.keyboard.press("x"); pg.wait_for_timeout(500)
 check("the spear on a shoal: the next shadow is half the usual wait away (30 to 60 s)", FI["gap"][0] * SH["fast"] - 2 <= w1 <= FI["gap"][1] * SH["fast"], w1)
 stand(spots["off"]); pg.keyboard.press("z"); pg.wait_for_timeout(900); w2 = wait("fishNext"); on2 = ev("() => !!G.survivorFishing()"); pg.keyboard.press("x"); pg.wait_for_timeout(500)
 check("the spear in open water: it still fishes, but the wait is three times the usual (180 to 360 s)", on2 and FI["gap"][0] * SH["open"] - 2 <= w2 <= FI["gap"][1] * SH["open"], w2)
 # a fish speared on the shoal is one fewer in it
-stand(spots["on"]); pg.keyboard.press("z"); pg.wait_for_timeout(900); ev("() => { G.S.flags.fishNext = Date.now() + 300; }")
+stand(spots["on"]); pg.keyboard.press("z"); pg.wait_for_timeout(900); ev("() => { G.S.flags.fishAway = 0; G.S.flags.fishNext = Date.now() + 300; }")
 box = ev("() => { const r = G.cv.getBoundingClientRect(); return [r.left, r.top, r.width / 160, r.height / 144]; }")
 got = False
 for i in range(80):
@@ -44,15 +44,15 @@ for i in range(80):
     if f:
         pg.mouse.click(box[0] + (f[0] + f[2] * (FI["beat"] + 7)) * box[2], box[1] + f[1] * box[3]); pg.wait_for_timeout(900)
         if ev("() => (G.S.flags.fish || 0) > 0"): got = True; break
-        ev("() => { const q = G.survivorFishing(); if (q) { q.left = 3; q.fish = null; } G.S.flags.fishNext = Date.now() + 200; }")
+        ev("() => { const q = G.survivorFishing(); if (q) { q.left = 3; q.fish = null; } G.S.flags.fishAway = 0; G.S.flags.fishNext = Date.now() + 200; }")
     pg.wait_for_timeout(120)
 pg.wait_for_timeout(1800)
 check("a fish speared on the shoal: 5 left in it", got and left() == SH["fish"] - 1, [got, left()])
 # the pole
 PL = ev("() => G.SURVIVOR_POLE")
-ev("() => { const f = G.S.flags; f.fishgear = 0; f.pole = 1; f.biteNext = 0; f.biteOn = null; }"); stand(spots["on"]); pg.keyboard.press("z"); pg.wait_for_timeout(900); w3 = wait("biteNext")
+ev("() => { const f = G.S.flags; f.fishgear = 0; f.pole = 1; f.biteAway = 0; f.biteNext = 0; f.biteOn = null; }"); stand(spots["on"]); pg.keyboard.press("z"); pg.wait_for_timeout(900); w3 = wait("biteNext")
 check("the pole's float in the ripples: the bite is half the usual wait away", PL["quick"][0] * SH["fast"] - 2 <= w3 <= PL["wait"][1] * SH["fast"], w3)
-pg.keyboard.press("z"); pg.wait_for_timeout(400); ev("() => { G.S.flags.biteNext = Date.now() + 200; }"); pg.wait_for_timeout(500); pg.keyboard.press("z"); pg.wait_for_timeout(2400)
+pg.keyboard.press("z"); pg.wait_for_timeout(400); ev("() => { G.S.flags.biteAway = 0; G.S.flags.biteNext = Date.now() + 200; }"); pg.wait_for_timeout(500); pg.keyboard.press("z"); pg.wait_for_timeout(2400)
 check("a fish landed there with the pole: 4 left in the shoal", left() == SH["fish"] - 2, left())
 # fished dry, and back somewhere else
 ev("([x, y, d, i, camp]) => { const c = G.survivorCrew(); c.shoals[camp + ':' + i] = [0, 6, Date.now(), G.survivorShoals(camp) && Math.floor(Math.max(0, Date.now() - (c.flintSalt || 0)) / (G.SURVIVOR_SHOAL.stay * G.SURVIVOR_DAY_MS))]; }", spots["on"])

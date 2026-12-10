@@ -19,6 +19,11 @@ window.SURVIVOR_G_FISH = function (HOST) {
   const WATER = { x0: 4, x1: 156, y0: 30, y1: 118 };             // the part of the screen that is water you can throw into
   fishBox.fishing = null;
   G.survivorFishing = () => fishBox.fishing;                             // for tests
+  /* THE WAIT COUNTS ONLY AT THE WATER (Tom, 2026-12-09, night: "it was not a final decision to have the timer run independently. That
+     was just the idea"). The time a fish or a bite is due stays a clock time while he fishes. When he leaves the water the clock stops:
+     it is noted when he was last there (away), and when he is back the due time moves on by as long as he was gone. */
+  const backAt = (f, next, away) => { if (f[away] && f[next]) f[next] += Math.max(0, Date.now() - f[away]); f[away] = 0; };
+  const leftAt = (f, away) => { f[away] = Date.now(); };
   const nextFish = () => Date.now() + (FISH.gap[0] + Math.random() * (FISH.gap[1] - FISH.gap[0])) * 1000 * waitMult();   // (longer in open water, shorter on a shoal: SHOALS, below)
   function throwAt(x, y) { const q = fishBox.fishing; if (!q || q.spear || q.over || q.left <= 0) return; q.mx = Math.max(WATER.x0, Math.min(WATER.x1, x)); q.my = Math.max(WATER.y0, Math.min(WATER.y1, y)); q.spear = { x: q.mx, y: q.my, t: 0 }; q.left--; G.audio.sfx('move'); }
   addEventListener('pointerdown', e => {                          // a tap on the water throws there
@@ -30,8 +35,7 @@ window.SURVIVOR_G_FISH = function (HOST) {
     const f = HOST.F();
     if (f.packAt) return say('Your backpack is not with you. You would have nowhere to put a fish.');
     castAt = seaAhead(); { const on = hereShoal() ? 1 : 0; if (f.fishOn !== on) { f.fishOn = on; f.fishNext = 0; } }   // other water than last time: its own wait
-    if (!f.fishNext) f.fishNext = nextFish();                    // the first time: the wait starts now
-    else if (f.fishNext < Date.now()) f.fishNext = Date.now() + 2500 + Math.random() * 2500;   // one has had time to come while he was away: it shows soon
+    backAt(f, 'fishNext', 'fishAway'); if (!f.fishNext) f.fishNext = nextFish();                    // the first time: the wait starts now
     const q = fishBox.fishing = { mx: 80, my: 78, left: FISH.throws, spear: null, fish: null, splash: null, over: null, got: false, t: 0 };
     G.input.clear(); G.audio.sfx('select');
     while (true) {
@@ -54,7 +58,7 @@ window.SURVIVOR_G_FISH = function (HOST) {
         else { G.audio.sfx('bump'); if (s) s.fled = true; if (q.left <= 0) q.over = { t: 70, text: 'NO THROWS LEFT' }; }
       }
     }
-    const got = q.got; fishBox.fishing = null; G.input.clear(); HOST.wire.lastSent = ''; G.autosave();
+    const got = q.got; fishBox.fishing = null; leftAt(f, 'fishAway'); G.input.clear(); HOST.wire.lastSent = ''; G.autosave();
     if (got) G.toast('FISH +1');
   }
   /* ---------------- SHOALS (Tom, 2026-12-09) ----------------
@@ -109,14 +113,20 @@ window.SURVIVOR_G_FISH = function (HOST) {
     if (!mate) return say('A net takes two. Someone has to stand by you.');
     /* OPEN WATER TOO (Tom, 2026-12-09, night: "for the net to be able to be used on the shore and the shoals, just like how everything else").
        No shoal here: one fish a cast, and the water wants a rest before the next (NET.rest), so two people with a net do not beat the slow floor. */
-    const f0 = HOST.F(); if (!shoalAt(w.x, w.y) && Date.now() < (f0.netNext || 0)) return say('Nothing in the net. Give the water time, or cast where it ripples.');
+    const f0 = HOST.F(); if ((f0.netWear || 0) >= NET.lasts) return say('The net is worn out. Mend it on BUILD.');
+    if (!shoalAt(w.x, w.y) && (f0.netWait || 0) > 0) return say('Nothing in the net. Give the water time, or cast where it ripples.');
     await HOST.work(x, y, NET.work, 'CAST', async () => {
-      const sh = shoalAt(w.x, w.y); if (!sh) HOST.F().netNext = Date.now() + NET.rest * 1000;
-      const n = sh ? shoalTake(sh, NET.fish[0] + Math.floor(Math.random() * (NET.fish[1] - NET.fish[0] + 1))) : NET.open; G.unlock('net'); G.audio.sfx('win');
+      const sh = shoalAt(w.x, w.y), f1 = HOST.F(); if (!sh) f1.netWait = NET.rest * 1000; f1.netWear = (f1.netWear || 0) + 1;
+      const n = sh ? shoalTake(sh, NET.fish[0] + Math.floor(Math.random() * (NET.fish[1] - NET.fish[0] + 1))) : (Math.random() < NET.empty ? 0 : NET.open);   // open water: one fish or none (Tom, 2026-12-09: "some odds of nothing coming up")
+      G.unlock('net'); G.audio.sfx(n ? 'win' : 'bump'); if (!n) G.toast('AN EMPTY NET'); if (f1.netWear >= NET.lasts) G.toast('THE NET IS WORN OUT');
       for (let i = 0; i < n; i++) await HOST.drop('fish', P.tx, P.ty);
     });
   }
 
+  /* the open water's rest after a net cast runs down only while he stands facing the sea with the net (in his hands or his pack) */
+  G.overlays.push(function netRest() { const f = G.S && G.S.flags; if (!f || !(f.netWait > 0) || !G.player || !G.map || G.state.scene !== 'world') return;
+    if (!(f.hand === 'net' || f.net > 0)) return; const P = G.player, d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[P.dir] || [0, 1], row = G.map.t[P.ty + d[1]];
+    if (row && seaTile(String(row[P.tx + d[0]]).split('+')[0])) f.netWait = Math.max(0, f.netWait - 1000 / 60); });
   /* ---------------- THE POLE HE MADE (Tom, 2026-12-09) ----------------
      "Gear built from resources should be noticeably worse"; "The pole should be sometimes slower with the chance of being faster";
      "A built pole would be the slowest of them all". Bamboo and twine (BUILD). Facing the sea with it he presses {A}: the same water.
@@ -129,8 +139,8 @@ window.SURVIVOR_G_FISH = function (HOST) {
     const f = HOST.F();
     if (f.packAt) return say('Your backpack is not with you. You would have nowhere to put a fish.');
     castAt = seaAhead(); { const on = hereShoal() ? 1 : 0; if (f.biteOn !== on) { f.biteOn = on; f.biteNext = 0; } }
-    if (!f.biteNext) f.biteNext = nextBite();
-    else if (f.biteNext < Date.now()) f.biteNext = Date.now() + 2500 + Math.random() * 2500;   // one has had time to come while he was away: it bites soon
+    if ((f.poleWear || 0) >= POLE.lasts) return say('The pole is worn out. Mend it on BUILD.');
+    backAt(f, 'biteNext', 'biteAway'); if (!f.biteNext) f.biteNext = nextBite();
     const q = fishBox.fishing = { pole: true, mx: 80, my: 78, float: null, bite: 0, splash: null, over: null, got: false, t: 0 };
     G.input.clear(); G.audio.sfx('select');
     while (true) {
@@ -146,13 +156,13 @@ window.SURVIVOR_G_FISH = function (HOST) {
         continue;
       }
       if (q.bite > 0) {                                          // it is under: now
-        if (b === 'a') { if (HOST.gain('fish')) { q.got = true; { const sh = hereShoal(); if (sh) shoalTake(sh, 1); } G.audio.sfx('win'); G.unlock('pole'); q.over = { t: 70, text: 'A FISH!' }; } else q.over = { t: 70, text: 'NO ROOM' }; f.biteNext = nextBite(); q.bite = 0; continue; }
+        if (b === 'a') { if (HOST.gain('fish')) { q.got = true; f.poleWear = (f.poleWear || 0) + 1; { const sh = hereShoal(); if (sh) shoalTake(sh, 1); } G.audio.sfx('win'); G.unlock('pole'); q.over = { t: 70, text: 'A FISH!' }; } else q.over = { t: 70, text: 'NO ROOM' }; f.biteNext = nextBite(); q.bite = 0; continue; }
         if (--q.bite <= 0) { f.biteNext = nextBite(); G.audio.sfx('bump'); q.splash = { x: q.float.x, y: q.float.y, t: 14 }; q.missed = 90; }
       } else { if (q.missed > 0) q.missed--; if (b === 'a') { q.float = null; continue; }   // {A} with nothing on it: he pulls it in, to drop it again
         if (Date.now() >= f.biteNext) { q.bite = POLE.bite; G.audio.sfx('select'); } }
     }
-    const got = q.got; fishBox.fishing = null; G.input.clear(); HOST.wire.lastSent = ''; G.autosave();
-    if (got) G.toast('FISH +1');
+    const got = q.got; fishBox.fishing = null; leftAt(f, 'biteAway'); G.input.clear(); HOST.wire.lastSent = ''; G.autosave();
+    if (got) G.toast((f.poleWear || 0) >= POLE.lasts ? 'FISH +1. THE POLE IS WORN OUT' : 'FISH +1');
   }
   addEventListener('pointerdown', e => {                          // a tap is {A} with the pole: it drops the float there, or strikes
     const q = fishBox.fishing; if (!q || !q.pole || e.target !== G.cv) return;

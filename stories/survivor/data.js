@@ -294,14 +294,18 @@
   G.SURVIVOR_CRAFTS = CRAFTS;
   const hasMat = () => (F().mat || 0) > 0 || !!F().matAt;
   G.survivorHasMat = hasMat;
-  const craftLine = id => Object.keys(CRAFTS[id].needs).map(k => CRAFTS[id].needs[k] + ' ' + (WORD[k] || k.toUpperCase())).join(', ');
+  const craftLine = id => { const n = craftNeeds(id); return Object.keys(n).map(k => n[k] + ' ' + (WORD[k] || k.toUpperCase())).join(', '); };
+  /* MADE GEAR WEARS OUT BY USE AND IS MENDED (Tom, 2026-12-09, night: a made pole about 30 fish, a made net about 20 casts, mended with
+     about half its materials; won gear never breaks). Worn out, its line on BUILD is MEND, at that share of its price (catalog.js: lasts, mend). */
+  const WEARS = { pole: 'poleWear', net: 'netWear' }, worn = id => !!WEARS[id] && (F()[WEARS[id]] || 0) >= CAT.TUNE[id].lasts && ((F()[id] || 0) > 0 || F().hand === id);
+  const craftNeeds = id => { if (!worn(id)) return CRAFTS[id].needs; const o = {}; Object.keys(CRAFTS[id].needs).forEach(k => { o[k] = Math.ceil(CRAFTS[id].needs[k] * CAT.TUNE[id].mend); }); return o; };
   function weave(id) {
-    const C0 = CRAFTS[id], f = F(); if (!Object.keys(C0.needs).every(k => carried(k) >= C0.needs[k])) { G.audio.sfx('bump'); return G.toast(craftLine(id)); }   // what it takes, and nothing happens
-    Object.keys(C0.needs).forEach(k => { let m = C0.needs[k]; if (f.hand === k) { f.hand = null; m--; } f[k] = (f[k] || 0) - m; });
-    if (id === 'mat') f.mat = 1; else f[id] = (f[id] || 0) + 1;   // (what it was made of took more room in the backpack than it does)
-    deed('build', 1); G.audio.sfx('select'); G.toast(C0.name + ' ' + (C0.done || 'WOVEN')); wire.lastSent = ''; G.autosave();
+    const C0 = CRAFTS[id], f = F(), mend = worn(id), needs = craftNeeds(id); if (!Object.keys(needs).every(k => carried(k) >= needs[k])) { G.audio.sfx('bump'); return G.toast(craftLine(id)); }   // what it takes, and nothing happens
+    Object.keys(needs).forEach(k => { let m = needs[k]; if (f.hand === k) { f.hand = null; m--; } f[k] = (f[k] || 0) - m; });
+    if (mend) f[WEARS[id]] = 0; else if (id === 'mat') f.mat = 1; else f[id] = (f[id] || 0) + 1;   // (what it was made of took more room in the backpack than it does)
+    deed('build', 1); G.audio.sfx('select'); G.toast(C0.name + ' ' + (mend ? 'MENDED' : C0.done || 'WOVEN')); wire.lastSent = ''; G.autosave();
   }
-  const buildPick = async () => { const crafts = Object.keys(CRAFTS).filter(k => k !== 'mat' || !hasMat()), ids = Object.keys(BUILDS).concat(crafts), i = await G.ask(ids.map(k => BUILDS[k] ? BUILDS[k].name + ' ' + costLine(k) : CRAFTS[k].name + ' ' + craftLine(k)).concat(['BACK'])); return i != null && i >= 0 && i < ids.length ? ids[i] : null; };
+  const buildPick = async () => { const crafts = Object.keys(CRAFTS).filter(k => k !== 'mat' || !hasMat()), ids = Object.keys(BUILDS).concat(crafts), i = await G.ask(ids.map(k => BUILDS[k] ? BUILDS[k].name + ' ' + costLine(k) : (worn(k) ? 'MEND ' : '') + CRAFTS[k].name + ' ' + craftLine(k)).concat(['BACK'])); return i != null && i >= 0 && i < ids.length ? ids[i] : null; };
   let placing = null;                                            // { id, x, y, ok }: the marker being moved about
   async function placeMode(id) {                                 // 'placed', 'let go', or 'list' (back to the list)
     const P = G.player, d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[P.dir], q = placing = { id, x: P.tx + d[0], y: P.ty + d[1], ok: false, t: 0 };
