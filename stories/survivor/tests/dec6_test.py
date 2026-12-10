@@ -16,7 +16,7 @@ px = lambda x, y: ev("([x, y]) => { const d = G.ctx.getImageData(x, y, 1, 1).dat
 check("the mini map is switched off for now (Tom, 2026-12-06, later: the backpack map is tried in its place)", ev("() => G.overlays.some(f => f.name === 'drawMini')") and not (px(2, 108) == px(2, 130) and px(2, 108)[0] < 60 and px(20, 141) == px(2, 108)), [px(2, 108), px(2, 130)])
 # the belly: separate bars like a phone's signal (Tom, 2026-12-06)
 ev("() => { const b = G.S.flags.belly; b.v = 0.5; b.t = Date.now(); }"); pg.wait_for_timeout(300)
-dark = px(2, 11); check("half a belly: two bars stand, with a gap between them, and the third is only its foot", px(2, 9) == dark and px(7, 8) == dark and px(6, 9) != dark and px(12, 7) != dark and px(12, 11) == dark, [px(2, 9), px(6, 9), px(12, 7), px(12, 11)])
+dark = px(2, 11); check("half a belly: two bars are filled, with a gap between them, and the third stands as an empty frame", px(2, 9) == dark and px(5, 9) != dark and px(3, 9) != dark and px(7, 8) == px(3, 9) and px(10, 8) == dark and px(11, 8) != px(7, 8), [px(2, 9), px(5, 9), px(3, 9), px(7, 8), px(10, 8), px(11, 8)])
 # Zorro and the machete (Tom, 2026-12-06: "The host character, Zorro, cannot hold the machete")
 ev("() => { const f = G.S.flags; f.sword = 0; f.hand = null; f.machete = 1; f.coconut = 0; }"); pg.keyboard.press("Escape"); pg.wait_for_timeout(600); pg.keyboard.press("z"); pg.wait_for_timeout(500)
 check("the host takes a machete out of the backpack into his hands", ev("() => G.S.flags.hand") == "machete" and ev("() => G.S.flags.machete") == 0 and not ev("() => !!G.dlg"), ev("() => JSON.stringify([G.S.flags.hand, G.S.flags.machete])"))

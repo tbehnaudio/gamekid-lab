@@ -4440,3 +4440,240 @@ Tom asked for Claude's open questions one at a time ("Next question"). Numbers a
 - **The sweep** (shoals 2 or 3; back in 1, 2 or 3 days; open water 3, 5 or 8 times the wait), marked against two aims of Claude's (C): shoal fish a quarter of the diet, and 30 to 60 minutes of work. Today's numbers rank third of 18. Nearest: two shoals back in one day (33%, 25%, 19% at 6, 8, 12 players; 65 to 85 minutes). Making open water slower only adds work. No setting reaches 30 to 60 minutes while the tribe eats six meals a day each: the work is the eating.
 - Still not in it: weather and the shelter (so no storm seasons yet), challenges, the merge, people leaving.
 
+### 2026-12-10, about 00:30 to 00:40, by voice: a big tribe may be a little hungrier. A DECISION, NOTHING TO BUILD
+
+Asked because the simulator showed about three of twelve ending the day empty: should shoals and twine grow with the tribe's size, as grubs and coconuts do?
+
+- **No. Shoals and twine stay the same at every camp, whatever the tribe's size.** Tom: "I feel like it's fine for people to be a little hungrier. Because in reality, there's going to be people who don't log on as much and so on and so forth." This keeps the earlier decisions that fish is not scaled and twine is per camp.
+- On everyone in a big tribe having a pole: Tom: "I don't think I like everyone being able to have a pole necessarily." So gear staying short at a big camp is fine too.
+- Tom, on why: "I believe that fits with our idea of scarcity. And difficulty." A bigger tribe sharing the same water is the scarcity meter at work, by size.
+
+### 2026-12-10, about 00:40 to 00:47, by voice: meals, and how the belly bar reads. LOGGED, NOTHING TO BUILD
+
+- **Two meals against six** (the simulator, a tribe of six, C): six meals a day each is 80 minutes of work and 9,788 points; three meals, 17 minutes and 8,597 (88%); two meals, 6 minutes and 7,723 (79%). The two-meal tribe still kept fire, water and sleep perfect, so a real casual lands lower. Tom: "I think that the belly is probably fine." The belly's rules stay.
+- **How the bar reads.** Tom: "make each bar be a half point band so that as the bar fills up or goes down ... I don't have to wonder what range it's in."
+- **Checked in the code: it already is that.** (`story_art.js`, `belly`.) One bar stands for each half step: one bar is half a point an hour, two is 1, three is 1.5, four is a full belly at 2, and a fifth and sixth in green are 2.5 and 3. A bar is never half height. Claude had told Tom on the call that a bar could be half full and a full bar paid a whole point: that was wrong, and is corrected here.
+- **The belly bar's picture, to change (Tom, 00:47). NOT BUILT.** "The bars can be a little thinner, so we can try to keep approximately the same footprint." "Right now, it's like lines, and then the bars build off of that. I want the bars to just always be there, and they'll fill up when they're in their zone, and then they'll slowly drop down as they drop down." So: every bar is always drawn as an empty frame (today an empty one is only a line at the foot). A bar is filled while the belly is in or above its band, and the top one's fill sinks slowly as the belly drains toward the next band. Six bars (four, and two green), a little thinner, in about the space it takes now. A picture only: `story_art.js`, `belly`; the rule hands it how far through the band the belly is.
+- **The two green bars show only when reached** (Tom, 00:49: "Yes, log that. Only when reached."). He weighed the other way first: empty green frames could make players wonder "how come I can't fill my belly?" until a reward food fills them, "the aha moment"; but "it may just come across as a problem or a bug." So the four ordinary bars are always there as frames; the green pair appears when a food reaches it.
+
+### 2026-12-10 00:50, typed: who gets a spot in the shelter. A DECISION, NOT BUILT
+
+- **First come, first served.** Tom: "Yes, first come, first serve." Whoever lays their mat on the platform has the spot until they get up. Nobody can reserve one. (The lean-to sleeps 3, a tribe has 6 or more; the rest sleep on a mat beside it at the mat's rate, as logged on 9 December.)
+
+### 2026-12-10, 00:50 to 00:52, by voice: the first tier is the SHELTER PLATFORM. A DECISION (the name and the look), NOT BUILT
+
+- **Its name: the shelter platform.** Tom first said sleeping platform, then: "maybe instead we just call it shelter platform because we can almost imagine that it's the base of the shelter." (Not "lean-to".)
+- **Its look:** "made of bamboo and fronds, and it just kind of looked like a palm bed or something." A raised bamboo bed with fronds laid on it. No roof, so nobody expects it to keep rain off (the rain ladder of 9 December stands).
+- **So the upgrade reads as building up from the base:** the platform, then the shelter on it, then walls. It fits the one upgrade rule.
+- Cost, Claude's suggestion, not answered yet: bamboo and fronds only, no twine (20 bamboo, 30 fronds, C), so it can go up on day one or two; twine first comes in at the proper shelter.
+
+### 2026-12-10, 00:52 to 01:03, by voice: the shelter made simpler. DECISIONS AND A SPITBALL, NOT BUILT
+
+Tom: "I am thinking that maybe this is too complicated or this could get too complicated so I want to be careful."
+
+- **Two tiers to start: the shelter platform, then the roofed shelter on it.** Walls are held back as a possible later add. Tom: "That would match the fire" (a small pit and a big fire). "That does sound more in line with what I'm thinking."
+- **No limit on who sleeps there, to start, with a dial for one.** Tom: "just for data collection and testing purposes to start with, we set no occupancy cap in our shelters and platforms, but we added the dial so that we can run simulations and tests and tune it. And get data on how it affects the game." His reason for dropping the cap: "putting an occupancy cap may be that extra sentence that we want to get rid of." **This replaces, for now, the spots of 3, 6 and 8 logged on 9 December.** First come, first served (00:50) stays as the rule for when the dial is set to a number.
+- **What each tier is for, in one sentence:** a platform gets you off the ground, a roof keeps you dry. Rain is the reason players can see.
+- **Materials climb with the tiers** (Tom's idea of a ladder of materials): the platform is bamboo and fronds; the shelter adds twine. If walls come later they add screw pine leaves. The tarp is won, not built (9 December). **No twine in the platform:** Claude's judgment, asked for by Tom ("I'm going to have to rely on your calculations and also I would like a bit of feedback and your judgment on the twine"): players meet twine on day one through the pole, and a camp's 24 strips are already wanted by poles, the bench and the net. Numbers to come from the simulator (C: 20 bamboo, 30 fronds to start).
+- Claude's suggestions, not answered: a slightly better sleep rate under a roof, so the roof pays even in a season where the host sends no rain; walls, if added, make a shelter stand up to a storm (it loses roof fronds but is not a heap).
+- **Not decided: the footprint.** Tom thought of the shelter growing, then: "what if you build it in a location to start with, and if it grows, then it might not be able to grow if there's something there. So I think I need to rethink that thought." Claude's suggestion: the platform takes the shelter's full ground from the day it is placed, and the roof builds upward.
+- **A spitball, logged as one** (Tom: "Log it as a spitball"): platforms in sizes for two, four, six, up to twelve, or one two-mat section placed side by side, so "the building system can just be a little bit more robust." Not the plan. To look at again after the simple version has been played.
+- **The platform fits what it shows (Tom, 01:05). A LEANING, AMENDS THE LINE ABOVE.** His catch: under a roof "you won't be able to see the mats ... you can fake the size being bigger. But if it's a platform, you can't fake it ... you would have a hard time trying to illustrate six sleeping pads on a shelter platform." Then: "I think that a platform that only fits what it shows sounds right." So the cap dial is per tier: the platform's is the number of mats its picture holds (three to start, C); the roofed shelter's starts at none, and it fits everyone. The limit is something a player can see, not a rule to remember. First come, first served applies on the platform.
+- **The footprint is settled (Tom, 01:06: "That settles it for me").** The platform claims its ground the day it is placed; the roof goes up on that same ground. Nothing can be in the way later.
+- **Inside the roofed shelter: a room. AN IDEA, to check before building.** Tom: "when you walk under [it] in the game, we can design it so that you actually walk into like a room and then that room will always have enough to fit 12." (He said "under the platform"; taken to mean the roofed shelter, since the platform shows its mats.) **Two things to weigh against earlier decisions:** (1) on 2026-12-02 the game went "open world, all in" and the separate rooms were taken out, so a room you step into would be the first one back; the other way is to stay on the one map and simply not draw the mats under the roof. (2) A merged camp is 11 to 14 people, so "fits 12" may be one or two short.
+
+### 2026-12-10, 01:06 to 01:10, by voice: INTERIOR VIEWS. The open world stays. A DECISION (the pattern), NOT BUILT
+
+- **The open world does not change.** Tom: "yes, of course, everything is still in the open world map, that decision does not change." He used the word "room" only to describe what he means.
+- **An interior view** (Claude's name for it; Tom: "that describes it better"): a view you enter from one spot on the map. To the host and to everyone else you are still at that spot. The island is not split into rooms again.
+- **The roofed shelter has one.** Tom: "being able to walk into a little space and then be able to see inside of it, like, under the roof, and then also being able to leverage that in taking a footprint that only can hold, let's say, 8, or 10, and then having an inside view of it, that can be 14." So: a small footprint on the map, and inside it room for 14 (a dial; a merged camp is 11 to 14). Tom: "A room for 14 works."
+- **Swimming would be another. AN IDEA, NOT DECIDED, a big build.** Tom: "I wanted to do, like, a swimming mechanic ... you would sort of wade out as far as you could walk, and then, like, press B or something to dive, and then it would go into a sort of side scroller platformer, that would show you swimming left and right, up and down the shore, and you could see stuff down there." Claude's cautions, for when it is taken up: it is a second way of moving with its own art and controls; and Tom's own caution of 9 December that too much to do changes what Survivor is. The shelter's inside is the small first test of the pattern.
+- **Swimming, one more piece of the idea (Tom, 01:11): you surface where you swam to.** "Surfacing to where you swim matches what I pictured." Not back where you dived. Two things follow, for when it is built: your place on the map moves along the shore as you swim, so the host still sees where you are (unlike the shelter's inside, where you stay at the door); and the swim has edges at the camp's bounds, so it is not a way onto another tribe's beach. Still an idea, not decided to build.
+
+### 2026-12-10 01:12, by voice: the shelter is two tiers. A DECISION, NOT BUILT
+
+- Tom: "Yes, let's start with the two-tier system, keeping the third tier as a potential option that we can explore later if we desire."
+- **Tier 1, the shelter platform:** bamboo and fronds, no twine. Fits the mats its picture shows (three, C), first come, first served. No roof: rain gets you wet.
+- **Tier 2, the roofed shelter,** built on the platform's own ground, which keeps working while it goes up (the one upgrade rule): adds twine. An interior view inside with room for 14 (a dial). A frond roof keeps you dry, wears, and is mended with fronds; a won tarp on it keeps you fully dry and does not wear.
+- **Held back, an option for later:** walls (screw pine leaves), whose job would be standing up to a storm.
+- This is the shelter to build. It replaces the three tiers and the spots of 3, 6 and 8 logged on 9 December.
+
+### 2026-12-10 01:13, by voice: the sleep ladder with the shelter in it. A DECISION, NOT BUILT
+
+- Tom: "Yes, that ladder sounds correct."
+- **Three steps of sleep pay:** a mat on the ground pays least (0.25 an hour of night today); a mat on the shelter platform pays a bit more, "up off the sand"; a mat under the roof pays most. (C, to start: 0.25, 0.35, 0.5. Dials. The pillow rungs decided earlier still sit on top of whichever of these you are on.)
+- **Rain** stops rest on the ground and on the platform. Only a roof keeps you resting through it: a frond roof less so as it wears, a tarp fully (the rain ladder of 9 December).
+- Bare ground with no mat still pays nothing, as before.
+- **Sleeping in the rain pays 0** (Tom, 01:14: "my intuition is that the rain should make sleeping, if you're in the rain, 0 points"). On the ground and on the platform. Only a roof keeps you earning.
+- **The tarp protects the score, it does not raise it** (Tom, 01:15: "That suits me"). Under a fresh frond roof you earn the roof's full rate; rain wears the roof and a worn one pays less in the rain until it is mended with fronds (how much less: a dial, not set). Under a tarp you earn the full rate through any rain and nobody spends fronds mending. No extra points for having one.
+
+### 2026-12-10, 01:15 to 01:18, by voice: what a storm does to the shelter. A DECISION, NOT BUILT
+
+- **A storm takes the roof and leaves the platform.** Tom: "Yes, the storm takes the roof and leaves the platform." The tribe is back on tier one until the roof is repaired.
+- **The roof becomes a heap, repaired for half its price to start.** Tom first thought of the roof simply gone ("just for flavor ... not in a heap"), then chose the heap: "I agree with you about the heap ... I think the repair cost is better. ... We should start with half price and then tune it from there." So the heap rule of 9 December stands for the shelter too. (C: the same half as mending worn gear, so one number says what a repair costs; a dial.)
+- **A tarp does not protect from a storm.** It only stops rain wearing the roof.
+- **A tarp on the roof blows away in a storm and is findable.** Tom: "It should not be lost for good. It should be findable." It lands somewhere on the camp's land (C), to be found and put back.
+- **Chairs and benches too: one rule for everything a storm breaks** (Tom, 01:19: "yes, for the breaking and the repairing"). Whatever a storm breaks becomes a heap where it stood and is repaired for half its price (a chair of 8 bamboo for 4; a bench of 18 bamboo and 4 twine for 9 and 2). Checked in the code: there is no storm in the game yet, so nothing breaks today; all of it is to be built together.
+
+### 2026-12-10, 01:19 to 01:23, by voice: how storm damage is built. A DECISION (the plan), NOT BUILT
+
+- **Each buildable thing says in the catalogue whether a storm breaks it** (a yes or no beside its price). A chair and a bench: yes. The shelter: its roof breaks, its platform does not. A stone fire pit: no, though its fire goes out.
+- **One shared dial for what a repair costs,** set at half; a single thing can have its own later.
+- **Two heap pictures to start, a small and a large,** by the thing's footprint, so nothing is without one. A heap of its own for a particular thing is art to add later. Tom: "Sure. Because to me right now, the artwork is pretty arbitrary."
+- Tom's caution, agreed: ticking the box is not the whole job. "Even if you tick a box, that doesn't mean that that item will be destructible ... you would still have to program it." The storm itself is built once (it reads the setting, swaps the thing for a heap, opens a repair); after that, for an ordinary thing, the setting is enough. Special cases, like the shelter, are their own work.
+
+### 2026-12-10 01:24, by voice: the game working comes before its pictures. HOW WE WORK
+
+- Tom: "I'm definitely design minded and visual, and I care about the visual art. But I'm also very technical minded, and I'm an engineer at heart. And I respect engineering and the plumbing and the core bones and structure of a game. And I believe that even a game that has no pictures at all can be a better game than a bad game that has beautiful pictures. So I care more about the game working and being balanced and then I do the artwork later and don't labor it in the meantime."
+- **So:** rules and balance first. A new thing gets a plain stand-in picture, good enough to read, and no more time than that. The art pass comes later, and the three drawers mean it can be swapped in without touching a rule. This is not "art does not matter".
+
+### 2026-12-10 01:24, by voice: rain knocks the fire down. A DECISION, NOT BUILT
+
+- Tom (Claude had suggested rain leave the fire alone): "You know, the rain does do something to the fire. It knocks it down, so it can't get to full power."
+- **So rain has two jobs:** it stops rest for anyone without a roof, and while it falls a fire cannot be at its top level.
+- (C, to start, a dial) In rain the fire is held to "steady", one level under "roaring": it pays 2 points an hour, not 3, and cooks at the steady speed. Wood burns as usual. When the rain stops it can roar again. A storm still puts fires out.
+- **Held to steady: confirmed** (Tom, 01:25: "I think steady sounds right"). In rain a fire tops out at steady. The number stays a dial.
+- Tom, on why steady is right: "It's not too punishing, but it's flavor." Rain is meant to be felt, not to hurt much.
+
+### 2026-12-10, 01:25 to 01:28, by voice: the fish trap. DECISIONS, NOT BUILT
+
+- **The far end of the ladder:** fish for almost none of your time, so it is slow and small. About two fish a day in open water (C). Made from bamboo and twine; it wears out like other made gear. Tom: "It does" (sound like the trap he had in mind).
+- **If a shoal comes over it:** like all gear, slow in open water and fast on a shoal. It fills quickly, and those fish come out of the shoal's own six. Tom: "No, that works. And it fits accuracy and it fits fishing luck."
+- **It holds two.** Tom: "Yes, log the trap is holding two." (His gut said two; three "could work". Claude's reason for two: a net cast is a sure three and takes two people, so a trap that needs nobody sits a step under it. A dial.) Full, it catches no more until it is emptied.
+- It is the one piece of gear whose wait runs while nobody stands there: that is its point, and its slow rate is the price.
+- To settle when it is built: how many traps a camp may have (C: one to start), and when it comes in. `NEXT_BUILD.md` has the fish trap among the things that matter after the merge.
+
+### 2026-12-10, 01:28 to 01:30, by voice: the trap fills on a reversed curve; would many traps be farmed? ONE DECISION, ONE OPEN QUESTION
+
+- **The reversed curve (logged at Tom's word).** Tom: "What if we made the fish catching in a trap sort of the reverse variable of like things growing back? So that the first fish comes a little sooner, second fish will take longer." The plants' curve with the waits turned round: an empty trap catches soonest. (C, to start: the first fish after a third of a day, the second two thirds of a day after that. Left alone, two a day; emptied as soon as the first is in, about three.) It rewards checking in, a little.
+- **Open: do the materials stop a tribe farming many traps?** Tom: "you would be slowed down by being able to get the materials. And then ... you would be using all those materials for a trap and not something else that you need. Like, does the balance shift actually mean that it matters?"
+- **Claude's rough sum (C), to be checked in the simulator:** a camp's hibiscus give about 4 to 6 twine a day. If a trap costs about 8 twine and wears out after about 20 fish (mended for half), then building is slowed as Tom says (each trap is a day and a half or two of all the camp's twine, taken from poles, the net and the bench), but keeping one going is cheap: under half a twine a day for two or three fish. So the materials delay it and do not stop it. A tribe that chose traps over a net could have about six by the merge: 12 to 18 fish a day for no work, which feeds six people. So either the cap dial stays (one or two a camp), or the trap is priced and wears so that it stops paying. To decide from the simulator's numbers, not from this sum.
+
+### 2026-12-10, 01:30 to 01:32, by voice: wear is the brake on traps; start strict and ease up. A DECISION AND A WAY OF TUNING, NOT BUILT
+
+- **The trap wears out fast.** Tom: "We could make the wear more punishing." "Yes, set the trap to wear out a little faster." (C, to start: about 8 fish, then mended for half. At two or three fish a day that is a mend every three days or so, about one and a third twine a day a trap; a camp grows 4 to 6 twine a day, so one or two traps are comfortable and six would take all its twine and more.) Wear is a rate, like the shoal's return: the same kind of limit Tom chose for the net over a count.
+- **The cap on traps stays a dial, left at none,** to see in the simulator whether wear alone holds it.
+- **A WAY OF TUNING (Tom):** "maybe we should just kind of keep that as our base for things wearing out faster to start and then ease up as we need." Start on the strict side and loosen when the numbers or play show it is too hard. (Taken to mean new wear numbers from here on. The pole at 30 fish and the net at 20 casts were set a few hours ago as "fine to start with" and are built; the simulator already shows twine tight with them, so Claude's read is to leave those two and ask.)
+
+### 2026-12-10 01:35, by voice: should the pole and net wear faster too? SETTLED BY THE SIMULATOR: no
+
+Tom's intuition was to dial them back a little; Claude's read was to leave them. Tom: "Yes, settle it that way, that sounds logical." The perfect tribe, three settings, three sizes (C):
+
+| Wear | Players | Net made | Mends in the season | Empty bellies at day's end |
+|---|---|---|---|---|
+| As built (pole 30 fish, net 20 casts) | 6 | day 13 | 22 | 0.3 |
+| | 8 | never | 34 | 0 |
+| | 12 | never | 37 | 2.9 |
+| Tighter (20 and 12) | 6 | never | 38 | 0 |
+| | 8 | never | 43 | 1.7 |
+| | 12 | never | 44 | 4.7 |
+| Much tighter (12 and 8) | 6 | never | 44 | 1.7 |
+| | 8 | never | 44 | 4.4 |
+| | 12 | never | 44 | 7.4 |
+
+- **Leave the pole and net as built.** Twine is already the tight thing: at eight and twelve players the tribe never saves the 30 twine for a net even as built, because mending the pole takes it first. Tighter wear takes the net away at six as well and people go hungry.
+- One caution on the simulator: its tribe always mends before it saves for a net. A canny tribe would save first, so "never" is a little harsh. The direction is not in doubt.
+- "Start strict" stands for new wear numbers (the trap). If anything, this says twine wants watching once the roof, the bench and the trap ask for it too.
+
+### 2026-12-10, 01:35 to 01:37, by voice: nothing on the build list is held back by the calendar. A DECISION, NOT BUILT
+
+Claude had picked "the fish trap comes in after the merge". Tom chose otherwise.
+
+- Tom: "I don't know that it's a good idea to limit items that they have access to." Not including it, or greying it out, "and then all of a sudden adding it later, that could seem a little glitchy."
+- **The fish trap is on the build list from the start.** What makes it a later thing is its price: "maybe just the cost structure in general will lend itself to being something that more commonly happens later."
+- **And choosing it early is the players' call to get right or wrong:** "if a tribe sees fish trap on the list ... and they want to invest their resources in it and they don't really realize that skipping other things along the way is costing them points, then I think that is kind of what we're looking for when it comes to playing optimally versus playing suboptimally."
+- **So, as a rule: things are gated by what they cost, not by the day.** This sets aside the idea in Claude's season model (`SEASON_PLAN.md`, the tiers that "open" on game days 1, 5, 10 and 16): those days are when a well-run tribe can afford a tier, not locks. `NEXT_BUILD.md`'s "after the merge" for the trap is the order to build it in, not when players may have it.
+
+### 2026-12-10 01:39, by voice: the net is a late thing a well-run tribe can still reach before the merge. A LEANING, a target for tuning
+
+- Asked whether every well-run tribe should be able to afford a net before the merge. Tom: "yes, but I do kind of like it being some soft gated, as you say, to being more of a late game item."
+- **Target for tuning (C):** a well-run tribe of six can afford its net around day 10 to 12, close to the merge, not day 5. A bigger tribe later, or by choosing it over other things.
+- **This moves an earlier aim.** On 9 December the net arriving on day 5 was "as meant" (its 30 twine held it back about four days). With mending and the wait at the water in, the simulator has it on day 13 at six players and never at eight and twelve. So the tuning is to bring it in a little, not a lot, through the net's price or the camp's twine (per camp, not per player), once the roof and the trap are asking for twine too.
+
+### 2026-12-10 01:41, by voice: the net is mid game; and lasting in the game is how you get to see it. A DECISION (the net's place) AND AN OBJECTIVE
+
+- **The net is a mid-game thing** (Claude had said "late"; Tom: "that would be considered maybe more mid game"; "I think mid game is better"). Day 10 to 12 of 26, just before the merge on day 13, as the target stands (C).
+- **Why it should not come early.** Tom: "the net being sort of like almost one of the best fishing options. That shouldn't be something that you can just get ... you kind of want it to be something where there's been several eliminations already and those players don't even get to experience a net."
+- **AN OBJECTIVE: the game is seen by lasting in it.** Tom: "for a game like this it's kind of like an arcade game where it doesn't exist anywhere else except for me and the host are gonna have the game. So if somebody wants to play it and see all of its secrets and get all the way through it, then they're gonna have to not get voted out. And if you get voted out, then that's sort of the game over screen for you. And you sadly just don't get to experience it."
+- So the better things arriving in the middle and late season is wanted, not a fault to tune away. It sits with "gated by cost, not by the day" (01:37): nothing is locked, the price and the season's pace put the good things later.
+- Tom, right after: "it doesn't mean that we want to make the game lame and boring for the early players. But it just means that we can kind of have a feeling and an objective to kind of work toward." The early days stay good in their own right; the later things are something to reach for.
+- **A red flag, in Tom's words (01:43):** "building being over in the first week is definitely a red flag for me that something is wrong. There should be ... that tiered progression or whatever, soft gates." So the build list is to be priced so that building runs through the season: something to finish early, something in the middle, something late. A thing the simulator is to check every time the prices change: the day each thing is built.
+
+### 2026-12-10 01:45, by voice: the raft is the big late build, a moment for the merged tribe. A DECISION (its place), NOT BUILT
+
+- Asked whether the raft should be the season's capstone build (the dearest thing on the list; out past the reef for the big fish; a well-run merged camp reaching it about day 18 to 20, C). Tom: "I think so."
+- **His reason, which is the point of it:** "somebody building a raft and using a raft, I think would be fun to be like a tribe moment for the merged people to all ... have either seen it or heard about it and all be on the beach ... somebody to be on the raft catching fish and somebody to be watching them in the game and then messaging everyone like, oh man, so and so's on a raft and he's fishing, let's go watch ... it's just a something that happens and then people can join in. Whereas if you allow for the raft to come in during pre merge, then a raft story is isolated to one beach."
+- **So the raft belongs after the merge.** To square that with "gated by cost, not by the day" (01:37): it is on the list from the start and priced so that one tribe cannot reasonably afford it before the merge (C: the dearest build, in bamboo and twine). No lock. The simulator is to confirm no tribe of six, eight or twelve reaches it before day 13 without giving up nearly everything else.
+- Design note for when it is built: it should be watchable from the beach, since being seen is half of what it is for.
+- **The raft on the list from day one is part of the fun** (Tom, 01:45): "that could be something funny for them to be all looking at together is like, how do we build a raft? And then kind of slowly realizing as they collect materials ... that it ain't gonna happen, and the only way to build it is to make it all the way, and then it kind of gives people that arcade game reward feeling of like, 'Oh, man, I gotta make it to see this raft.'" So its price shows on the list from the start, out of one tribe's reach, as the thing to last for.
+
+### 2026-12-10 01:47, by voice: the build list shows what a thing costs in pictures. A DECISION, NOT BUILT
+
+- Tom: "the build list should include the resources needed, and it should have them in picture form icons with a little X ... X2, X20 or whatever. Like Settlers of Catan sort of does with their resources."
+- **So each line of BUILD shows the thing's name, then each resource's own small picture with its count** (the bamboo picture and x18, the twine picture and x4), in place of the words it has today ("BENCH 18 BAMBOO, 4 TWINE"). The pictures are the ones the game already has for those things. Fewer words, as Tom wants on screens.
+- It serves the raft: its whole price is there to be read from day one.
+- To settle when it is built: whether a count the tribe already has enough of looks different from one it is short of (C: yes, the short ones dimmer or marked, so "what are we missing" is read at a glance).
+- **Every cost looks the same** (Tom, 01:49; Claude had picked marking the ones you are short of). "Every cost should just look the same. And if we want to make it smarter, then we could work on that." His worry: it "would have to keep track of like every piece of wood that was collected and brought into the vicinity ... an extra layer of tracking things that doesn't really have much of a payoff. We can just keep it simple." (For the record: the game already knows what is in your own pack and what a started build site still needs, so marking against those would need no new tracking; marking against what the whole camp holds would. Kept simple, as he says: no marking.)
+
+### 2026-12-10 01:50, by voice: the build order through a season, as targets. AGREED, to tune as we go
+
+Tom: "that sounds about right to me, we can tune it as we go." For a well-run tribe (C; the prices are tuned to land these, nothing is locked by day):
+
+| When | What |
+|---|---|
+| Day 1 or 2 | the shelter platform, a pole |
+| Day 6 to 8 | the roof |
+| Day 10 to 12 | the net |
+| After the merge (day 13) | the fish trap, the big fire |
+| Day 18 to 20 | the raft |
+
+The simulator reports the day each is built whenever prices change, against this table.
+
+### 2026-12-10 01:51, by voice: the simulator's baseline season comes from the show. RESEARCHED, to confirm
+
+- Tom, asked about a baseline of 18 in three tribes: "Did you get those numbers from a research pass? Can you do a research pass on ... the seasons that are considered new era and just go with ... the most common and typical?"
+- **Looked up** (`RESEARCH_MILESTONES.md`, "The shape of a new-era season"): the typical new-era season is 18 players in three tribes of six over 26 days; all on one beach about day 12 with 13 left, 12 after that vote; a final three on day 26. Claude's earlier numbers were from memory and were right but for one thing: 13 reach the one beach, not 12.
+- **Proposed baseline for the simulator:** exactly that. Other shapes (two tribes, 24 players) run after.
+- **Confirmed** (Tom, 01:52: "Yes, that research pass suits me"). The simulator's baseline season: 18 players, three tribes of six, 26 days; all on one beach on day 12 with 13 left, 12 after that vote; a final three on day 26.
+
+### 2026-12-10 01:53, by voice: cooking with water comes early in the build order. A DECISION (the order)
+
+- Claude had put the drying rack and cooking with water after the fish trap. Tom: "Cooking with water would have to be earlier because you can have rice as early as day one."
+- **So cooking with water is built early,** before the shelter and storm piece: rice cannot be eaten raw, and a host can hand a tribe rice on day one.
+- The drying rack was not answered; it stays after the fish trap (its job is a surplus of fish) unless Tom says otherwise.
+- **The drying rack is programmed after the fish trap; the order of the work is Claude's to choose** (Tom, 01:55: "Yeah, and I want you to build it in the best way that you think is the best for success"). Cleared up on the way: this is the order things are programmed in, not when a tribe may build them. Once a thing is in the game it is on the build list from day one and only its price paces it (01:37).
+- **The order of the work, as it stands:** the belly bar's new look; the build list with cost pictures; cooking with water; the storm, heaps and repairs with the two-tier shelter, rain and the sleep ladder; the fish trap; the drying rack; the simulator catching up (shelter, weather seasons, the trap, the merge and people leaving on the researched baseline, the day each thing is built). Then the raft, the big fire, the scoreboard. Swimming is an idea.
+
+### 2026-12-10 01:56, by voice: what the drying rack does. A DECISION, NOT BUILT
+
+- Tom: "Yes, that's how I imagined the drying rack to fit in."
+- **Fish hung on the rack dry by themselves, in about a day, with nobody standing there.** A dried fish can be carried and eaten anywhere.
+- **It is worth a little less than a cooked one.** So cooking pays best and costs your time at the pot; drying pays a little less and costs none. (C, to start: raw 1, dried 1.5, cooked 2, on the belly's half steps; about one game day to dry. Dials.)
+- It is for the tribe with more fish than time, and it helps a casual player eat well without sitting at the fire.
+- To settle when it is built: how many fish a rack holds (C: four), and whether grubs dry too (C: no, fish only, to start).
+- **A dried fish is worth three quarters of a cooked one: confirmed** (Tom, 01:58: "I agree with your first assessment then, three quarters"). He asked about two thirds; that is 1.33 and falls between the belly's half steps, while three quarters of 2 is 1.5, the one step between raw (1) and cooked (2). So: raw 1, dried 1.5, cooked 2.
+
+### 2026-12-10 01:59, by voice: the big fire is mid game, just barely reachable. A LEANING, a target for tuning (changes the table of 01:50)
+
+- Claude had caught that the big fire at 12 stones could be built in the first week (a camp has 16 stones left once its pit is ringed), and picked pricing it to land after the merge. Tom: "Or instead of after the merge, maybe think of it more like mid game, where if a big fire is something that a tribe wanted to do, it could be achievable by the end, but maybe sort of like just barely."
+- **Claude's reading, to confirm:** a tribe that sets out for the big fire can just have it by the end of its time as a tribe, about day 11 to 13, and only by picking up nearly every stone. A tribe that does not chase it gets it after the merge.
+- **The sum (C):** a camp has 8 beach stones (back 6 days after they are taken) and 16 inland stones that are there once. By day 12 that is about 40 stones in all, 8 of them in the pit, so about 32 to spare. A price near 30 is "just barely". To be set in the simulator.
+- In the table of targets (01:50) the big fire moves from "after the merge" to "day 11 to 13 for a tribe that chases it".
+- **The reading is confirmed** (Tom, 02:00: "Yep. Let's start there"). The big fire is a stretch goal for a tribe: one that commits to it can just about finish before the merge, about day 11 or 12; most will not. The stone price is tuned to that in the simulator (about 30, C). It does not crowd the net: the net wants twine, the fire wants stones.
+- **How a tribe gets there, in Tom's words (02:01), and it matches the game as built:** "they would have to stay on top of harvesting the stones from the shores that would replenish, because they're not going to replenish and just add stones to the shore. You have to extract them and then ... put them at your tribe camp and save them." (`catalog.js`: a beach stone spot holds one stone, back 6 days after it is taken; stones do not pile up on the shore.) So a stone left lying on the beach is a wasted six days. That is the careful play the big fire rewards. By the one upgrade rule the stones can go straight into the ring as they are found: what goes in stays in, and the small fire keeps burning until the last one.
+
+### 2026-12-10, 02:01 to 02:04, by voice: the kinds of player are read off each run, not fixed beforehand. A DECISION (for the simulator)
+
+- Claude had picked fixed work for the three kinds (a casual 10 minutes of camp work a game day, an involved player 30, a grinder perfect play). Tom asked whether those were tunable (yes: they are simulator settings only, not in the game), then: "What if instead of trying to define it right now, we just looked at it for each run in terms of like a third breakdown percentage, sort of like this is how much the casual player played, this is the core, and this is the hardcore."
+- **So the simulator runs a tribe whose players differ in how much they do, and reports each run in thirds:** the third who played least, the middle third, the third who played most. For each: minutes of camp work a day, points, and points against the top third (to hold up against the 100, 85, 60 gap). The minutes are a result to look at, not a definition.
+- "Work" here is camp work only: walking to things, fishing, cooking, hauling, building. Talking and standing about are not counted (Tom: "So that's 30 minutes of action, not just ... walking around and ... chatting"; agreed).
+- Tom's names in this exchange: casual, core, hardcore. (He has also said casual, involved, grinder. The same three.)
+- Also said, 02:02: loose stones can simply be left in a pile at camp, or put into the big fire's site as they come; either works. (A pile can be picked up by anyone; stones in the site are safe.)
+- **The breakdown, made exact (Tom, 02:05). This is the version to build; it sharpens the line above.** "you have the perfect player, which is effectively the min maxer, the hardcore person, and then you would have whatever the spread is from there ... for that particular run, and then you could just kind of break it down by the three levels." So each run reports three players measured against that run's own perfect player: the perfect one (hardcore); one doing about two thirds of the perfect one's camp work (core); one doing about a third (casual). The levels move with the game as prices change; nothing is pinned in minutes. For each: minutes a day, points, and points against the perfect one (to hold up against 100, 85, 60).
+
+### 2026-12-10 02:07, typed: "Build". BUILT, first two pieces
+
+- **The belly bar's new look** (`story_art.js`, `belly`; a picture only): the four bars always stand as empty frames; a bar is filled while the belly is in or above its band; the top one's fill sinks as the belly drains through its band; the two green bars show only once reached. Thinner (three dots wide), six fit in about the old space.
+- **The build list shows costs in pictures** (`data.js`, `buildPick`; `story_art.js`, `costs`): a line is the thing's name, then each resource's own small picture with x and its count. Every cost looks the same. A worn pole or net reads MEND POLE, MEND NET, at half price.
+- Next, in the order logged at 01:55: cooking with water; the storm, heaps and repairs with the two-tier shelter, rain and the sleep ladder; the fish trap; the drying rack. Each goes into the simulator as numbers first.
+

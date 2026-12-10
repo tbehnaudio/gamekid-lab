@@ -16,7 +16,10 @@ px = lambda x, y: ev("([x,y]) => { const c = document.querySelector('canvas'); c
 def setv(v): ev("(v) => { G.S.flags.belly = { v, t: Date.now(), fed: 0 }; }", v); pg.wait_for_timeout(300)
 for name, v in (("empty", 0), ("low", 0.5), ("full", 1), ("green", 1.5)):
     setv(v); L.shot(o + name + ".png")
-setv(1); a = px(13, 8); setv(0); b = px(13, 8)   # inside the third bar
+setv(1); a = px(11, 8); setv(0); b = px(11, 8)   # inside the third bar
+setv(0.74); c = px(11, 6); setv(0.52); d = px(11, 6); e = px(11, 10)   # the top of the third bar's fill: there just under three bars, gone when the band is nearly spent
+check("the top bar's fill sinks as the belly drains through its band, and its frame stays", c != d and e == a, [c, d, e, a])
+setv(0); f = px(10, 8); check("an empty bar is still there as a frame", f != px(13, 8), [f, px(13, 8)])
 check("the bar is in the top left corner and fills", a != b, [a, b])
 r0 = px(152, 8); ev("() => { G.S.flags.machete = 1; }"); pg.wait_for_timeout(300); r1 = px(152, 4)
 check("a held tool shows top right", px(147, 2) != r0 or r1 != r0, [r0, r1]); L.shot(o + "held1.png")

@@ -53,3 +53,9 @@ Tom agreed to start at 100, 85, 60 on 2026-12-09. To be measured, not assumed.
 - A list of chores. "Survivor, a lot of times, is a bit of boring sitting on a beach." (Tom)
 - A game where camp points decide who wins.
 - A game that can be farmed in the open world. (A mini game is different: controlled farming, allowed.) (Tom)
+
+## The game is seen by lasting in it (Tom, 2026-12-10)
+
+"It's kind of like an arcade game ... if somebody wants to play it and see all of its secrets and get all the way through it, then they're gonna have to not get voted out. And if you get voted out, then that's sort of the game over screen for you." The better things come in the middle and late season, by their price and not by a lock. Early boots do not see everything, and that is meant.
+
+The other half (Tom, same call): "it doesn't mean that we want to make the game lame and boring for the early players. But it just means that we can kind of have a feeling and an objective to kind of work toward." The first days have to be good in their own right.
