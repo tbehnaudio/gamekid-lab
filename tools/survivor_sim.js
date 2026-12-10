@@ -40,6 +40,16 @@ function plants(n, give) { const each = give.each || give.once || 1, gaps = give
       if (best < 0) return false; P[best] = C.take(P[best][0], P[best][1], t); return true; } };
 }
 
+/* WEATHER (Tom, 2026-12-09: "the host should be in full control of the weather, including the rain"; 23:49: "running different games ... what
+   happens if a season is like rainy or not rainy"). A season's rain is a list of hours, true where it falls. rainPlan makes one: about `share`
+   of the hours wet, in spells of about `spell` hours (C), from a seed, so a run can be made again. Rain does what the game does: nobody
+   without a roof earns sleep, and a fire pays and cooks no higher than T.rain.fire. No roof is in the simulator yet, so every sleeper is wet. */
+let WX = null;
+function rainPlan(share, spell, seed) { let s = seed * 9301 + 49297; const rnd = () => (s = (s * 233280 + 49297) % 2147483647) / 2147483647, hrs = new Array(DAYS * 24).fill(false);
+  if (share <= 0) return hrs; const pStart = share / (spell * (1 - share)); let left = 0;
+  for (let i = 0; i < hrs.length; i++) { if (left <= 0 && rnd() < pStart) left = Math.max(1, Math.round(spell * (0.5 + rnd()))); if (left > 0) { hrs[i] = true; left--; } }
+  return hrs; }
+function withRain(plan, fn) { WX = plan; try { return fn(); } finally { WX = null; } }
 function season(playId, n) {
   const PL = PLAYS[playId], K = n / T.map.heads;
   /* what the camp has (RESOURCES). perHead: what goes in a mouth scales with the tribe, as the game does it */
@@ -54,7 +64,7 @@ function season(playId, n) {
   const days = [], want = ['pit', 'ttorch', 'woodrack', 'chair', 'torchstand', 'table', 'bench'];
   const cyc = T.clock.day + T.clock.night, isNight = h => (h % cyc) >= T.clock.day;
   for (let d = 1; d <= DAYS; d++) {
-    const D = { day: d, work: 0, found: { grub: 0, coconut: 0, fish: 0, shoalFish: 0, openFish: 0 }, eaten: 0, offered: { grub: grubsADay, coconut: 0, shoalFish: 0, wood: 0 }, took: { wood: 0 }, mins: { food: 0, fire: 0, water: 0, build: 0, cook: 0 }, idle: 0, awake: 0, hungry: 0 };
+    const D = { day: d, work: 0, found: { grub: 0, coconut: 0, fish: 0, shoalFish: 0, openFish: 0 }, eaten: 0, offered: { grub: grubsADay, coconut: 0, shoalFish: 0, wood: 0 }, took: { wood: 0 }, mins: { food: 0, fire: 0, water: 0, build: 0, cook: 0 }, rain: 0, idle: 0, awake: 0, hungry: 0 };
     let rocksLeft = rocks, grubsLeft = grubsADay;
     D.offered.coconut = nuts.ready(d * DAY); D.offered.wood = wood.ready(d * DAY);
     if ((d - 1) % T.shoal.stay === 0) shoals.forEach(s => { s.left = T.shoal.fish; s.empty = -1; });
@@ -65,8 +75,9 @@ function season(playId, n) {
       let pool = up.length * 3600; D.awake += up.length;                       // seconds of hands this hour
       const spend = (s, what) => { if (s > pool) return false; pool -= s; D.mins[what] += s / 60; return true; };
       /* 1. the fire: wood before it drops a level */
-      const lvlF = () => S.fire <= 0 ? 0 : S.fire > T.fire.hours * 2 / 3 ? 3 : S.fire > T.fire.hours / 3 ? 2 : 1;
-      if (up.length && S.pit && lvlF() < PL.fireAt + (PL.careful ? 1 : 0)) { let got = 0; const room = Math.floor((T.fire.hours - S.fire) / T.fire.stick);
+      const wet = !!(WX && WX[d * 24 + hr]); if (wet) D.rain++;
+      const lvlRaw = () => S.fire <= 0 ? 0 : S.fire > T.fire.hours * 2 / 3 ? 3 : S.fire > T.fire.hours / 3 ? 2 : 1, lvlF = () => wet ? Math.min(lvlRaw(), T.rain.fire) : lvlRaw();   // what the wood makes of it; what the rain lets it be
+      if (up.length && S.pit && lvlRaw() < PL.fireAt + (PL.careful ? 1 : 0)) { let got = 0; const room = Math.floor((T.fire.hours - S.fire) / T.fire.stick);
         while (got < Math.min(room, PL.carry * (PL.share ? up.length : 1)) && wood.ready(t) > 0 && spend(PRESS + (got % PL.carry === 0 ? walk(R.tree.camp.band) : 0), 'fire')) { wood.take(t, PL.careful); got++; D.took.wood++; }
         if (got && S.fire <= 0) spend(B.light * TICK, 'fire'); S.fire = Math.min(T.fire.hours, S.fire + got * T.fire.stick); }
       /* 2. water: a drink when the level drops */
@@ -127,8 +138,8 @@ function season(playId, n) {
       const idleH = pool / 3600; D.idle += idleH;
       if (PL.sits && S.built.chair) { const sit = Math.min(idleH, S.built.chair); people.slice(0, 1).forEach(p => { p.sat += sit * T.sleep.chair; }); }
       /* the hour passes: bellies, thirst, the fire, sleep */
-      people.forEach(p => { bellyRun(p, 1); thirstRun(p, 1); if (night && p.mat && PL.nights === 'asleep') p.slept += T.sleep.mat; });
-      { let h = 1; while (h > 0) { const l = lvlF(); if (!l) break; const edge = l === 3 ? T.fire.hours * 2 / 3 : l === 2 ? T.fire.hours / 3 : 0, dt = Math.min(h, S.fire - edge || h); S.firePts += T.fire.pts[l] * dt; S.fire -= dt; h -= dt; if (dt <= 0) break; } }
+      people.forEach(p => { bellyRun(p, 1); thirstRun(p, 1); if (night && p.mat && PL.nights === 'asleep' && !wet) p.slept += T.sleep.mat; });
+      { let h = 1; while (h > 0) { const l = lvlRaw(); if (!l) break; const edge = l === 3 ? T.fire.hours * 2 / 3 : l === 2 ? T.fire.hours / 3 : 0, dt = Math.min(h, S.fire - edge || h); S.firePts += T.fire.pts[wet ? Math.min(l, T.rain.fire) : l] * dt; S.fire -= dt; h -= dt; if (dt <= 0) break; } }
       if (PL.sits && S.built.bench && hr < T.sleep.pairHours) people.slice(0, 2).forEach(p => { p.sat += T.sleep.pair; });
     }
     D.work = Object.values(D.mins).reduce((a, b) => a + b, 0);
@@ -160,9 +171,14 @@ const AIM = { shoalShare: 25, effort: [30, 60] }, sweep = [];
   const miss = by.reduce((a, q) => a + Math.abs(q.shoalShare - AIM.shoalShare) / 25 + (q.effort < AIM.effort[0] ? (AIM.effort[0] - q.effort) / 30 : q.effort > AIM.effort[1] ? (q.effort - AIM.effort[1]) / 30 : 0) + q.hungry, 0) / by.length;
   sweep.push({ shoals: sn, back, open, by, miss: r1(miss), now: sn === T.shoal.n && back === T.shoal.back && open === T.shoal.open }); })));
 sweep.sort((a, b) => a.miss - b.miss);
+/* THE WEATHER TRIAL: the perfect tribe of six through seasons with no rain, a little, a fair bit and a lot, five seasons of each (different
+   hours wet). What a player ends on, and what the rain took from sleep and from the fire. */
+const WSHARES = [0, 0.1, 0.25, 0.5], WSPELL = 6, weather = WSHARES.map(sh => { const rs = [1, 2, 3, 4, 5].map(seed => withRain(rainPlan(sh, WSPELL, seed), () => season('perfect', 6)));
+  const last = r => r.days[r.days.length - 1], avg = f => rs.reduce((a, r) => a + f(r), 0) / rs.length;
+  return { share: sh, wetHours: Math.round(avg(r => r.days.reduce((a, d) => a + d.rain, 0))), points: Math.round(avg(r => last(r).total / 6)), least: Math.round(Math.min(...rs.map(r => last(r).total / 6))), most: Math.round(Math.max(...rs.map(r => last(r).total / 6))), sleep: Math.round(avg(r => last(r).pts.sleep / 6)), fire: Math.round(avg(r => last(r).pts.fire / 6)), meals: r1(avg(r => r.days.slice(5).reduce((a, d) => a + d.eaten, 0) / (r.days.length - 5) / 6)) }; });
 /* CHECK: the slow test season of 2026-12-09 (run_2026-12-09b), three tribes of six computer players, 26 days */
 const CHECK = (() => { try { const d = require('../stories/survivor/tests/season/run_2026-12-09b/data.json'), last = d.days[d.days.length - 1].tribes; return last.map(t => ({ name: t.name, food: t.deeds.food, pts: t.pts, shoalFish: t.shoalFish })); } catch (e) { return null; } })();
-const out = { made: new Date().toISOString().slice(0, 16).replace('T', ' '), players: N, days: DAYS, runs, check: CHECK, sizes, sweep, aim: AIM };
+const out = { made: new Date().toISOString().slice(0, 16).replace('T', ' '), players: N, days: DAYS, runs, check: CHECK, sizes, sweep, aim: AIM, weather };
 out.notes = ['Two numbers in the computer players\' way are fitted to the slow season, not taken from the game: an extra ' + LATE + ' hours before they eat, and that they cook about 4 in 10 of what they find.',
   'Water points run about a fifth high: the real computer players drink later than this assumes.',
   'Sleep shows 0 in both: the slow season ran them with no hours set, so they never logged off.',

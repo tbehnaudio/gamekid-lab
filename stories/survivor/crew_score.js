@@ -23,6 +23,7 @@
   }
   /* what each tribe's fires have paid: one ledger a tribe (season.firePaid), brought up to now by adding, stretch by stretch, the points of
      whichever of its fires stood highest. A season from before this rule starts its ledger at what its fires had earned, so no total drops. */
+  const RAINCAT = window.SURVIVOR_CATALOG.rain;
   function firePaid(now) {
     const S = HOST.crew.season, SF = HOST.G && HOST.G.survivorFire, FR = HOST.TAB('FIRE'), H = 3600000; if (!S || !SF) return {};
     const L = S.firePaid = S.firePaid || {}, by = {};
@@ -32,7 +33,8 @@
     Object.keys(by).forEach(n => { const fs = by[n]; if (!L[n]) { L[n] = { v: fs.reduce((a, c) => a + SF.score(c, now), 0), t: now }; return; }
       const q = L[n]; if (now <= q.t) return; const cuts = [q.t, now];
       fs.forEach(c => { if (c.since > q.t && c.since < now) cuts.push(c.since); [c.until || 0, c.until0 || 0].forEach(u => [0, 1, 2].forEach(k => { const t = u - k * FR.hours * H / 3; if (t > q.t && t < now) cuts.push(t); })); });
-      cuts.sort((a, b) => a - b); for (let i = 1; i < cuts.length; i++) { const mid = (cuts[i - 1] + cuts[i]) / 2, top = Math.max(0, ...fs.map(c => lvl(c, mid))); q.v += (FR.pts[top] || 0) * (cuts[i] - cuts[i - 1]) / H; }
+      ((HOST.crew.weather && HOST.crew.weather.rain) || []).forEach(s => [s[0], s[1]].forEach(t => { if (t > q.t && t < now) cuts.push(t); }));   // where rain started or stopped: in rain a fire pays no higher than FR.rain
+      cuts.sort((a, b) => a - b); for (let i = 1; i < cuts.length; i++) { const mid = (cuts[i - 1] + cuts[i]) / 2, top = Math.min(Math.max(0, ...fs.map(c => lvl(c, mid))), RAINCAT.at(HOST.crew.weather, mid) ? FR.rain : 3); q.v += (FR.pts[top] || 0) * (cuts[i] - cuts[i - 1]) / H; }
       q.t = now; });
     return L;
   }
@@ -48,7 +50,7 @@
       const q = seen[tr.name]; if (q) { if (lvl > q.lvl) { q.lvl = lvl; q.rate = FR.pts[lvl] || 0; } q.fires++; return; }
       out.push(seen[tr.name] = { key: 'fire:' + tr.name, tribe: tr, cat: 'fire', what: HOST.cap((HOST.SEA.CAMPS.find(k => k[0] === tr.camp) || [0, 'camp'])[1]) + ' fire', v: (paid[tr.name] || { v: 0 }).v, rate: FR.pts[lvl] || 0, lvl, fires: 1 }); });
     HOST.people.forEach(p => { if (!p.real || p.fed == null) return; out.push({ key: 'food:' + p.who, tribe: p.tribe || null, cat: 'food', what: p.who, v: p.fed || 0, rate: p.belly || 0 }); });
-    HOST.people.forEach(p => { if (!(p.real || HOST.isBot(p)) || !p.cast || !p.cast.sleep) return; const night = HOST.SCH && HOST.SCH.island(HOST.crew.season, now).night; out.push({ key: 'sleep:' + p.who, tribe: p.tribe || null, cat: 'sleep', what: p.who, v: p.cast.sleep.v || 0, rate: night && asleep(p) ? sleepRate(p) : 0 }); if (p.cast.sit) out.push({ key: 'sit:' + p.who, tribe: p.tribe || null, cat: 'sleep', what: p.who + ' in a chair', v: p.cast.sit.v || 0, rate: !night && sitting(p) ? SLEEP.chair / HOST.GK() : 0 }); });   // sleep: what they have slept, and the rate while they sleep now
+    HOST.people.forEach(p => { if (!(p.real || HOST.isBot(p)) || !p.cast || !p.cast.sleep) return; const night = HOST.SCH && HOST.SCH.island(HOST.crew.season, now).night; out.push({ key: 'sleep:' + p.who, tribe: p.tribe || null, cat: 'sleep', what: p.who, v: p.cast.sleep.v || 0, rate: night && asleep(p) && !RAINCAT.at(HOST.crew.weather, now) ? sleepRate(p) : 0 }); if (p.cast.sit) out.push({ key: 'sit:' + p.who, tribe: p.tribe || null, cat: 'sleep', what: p.who + ' in a chair', v: p.cast.sit.v || 0, rate: !night && sitting(p) ? SLEEP.chair / HOST.GK() : 0 }); });   // sleep: what they have slept, and the rate while they sleep now
     HOST.people.forEach(p => { if (!p.real || p.drank == null) return; out.push({ key: 'water:' + p.who, tribe: p.tribe || null, cat: 'water', what: p.who, v: p.drank || 0, rate: ((HOST.TAB('THIRST')).pts[p.thirst || 0]) || 0 }); });   // thirst pays a little, by its level (Tom, 2026-12-04)
     /* CAMP: WHAT A TRIBE HAS BUILT (Tom, 2026-12-07: the points ladder, data.js BUILDS.pts). One of each kind standing inside the
        tribe's own camp counts, at its rung; more of a kind adds nothing. Flat points, not a rate: they are in the total for as
@@ -78,7 +80,9 @@
   function sleepTick() {
     const S = HOST.crew.season; if (!S || !S.begun || !HOST.SCH || !HOST.SCH.islandNight) return; const now = Date.now(); let any = false;
     HOST.people.forEach(p => { if (!p.cast || !(p.real || (HOST.isBot(p) && HOST.botsMode() !== 'off'))) return; if (HOST.isBot(p) && p.cast.bot && p.cast.bot.matAt) p.matAt = p.cast.bot.matAt; const z = p.cast.sleep || (p.cast.sleep = { v: 0, t: now }), d = p.cast.sit || (p.cast.sit = { v: 0, t: now });
-      if (asleep(p)) { const h = HOST.SCH.islandNight(S, z.t, now); if (h > 0) { z.v += sleepRate(p) * h; any = true; } }
+      /* SLEEPING IN THE RAIN PAYS 0 (Tom, 2026-12-10: "the rain should make sleeping, if you're in the rain, 0 points"). No roof is built yet, so
+         every mat is in the rain: only the dry hours of night count. The chair is as it was, rain or shine (Tom, 2026-12-03). */
+      if (asleep(p)) { const h = RAINCAT.parts(HOST.crew.weather, z.t, now).reduce((a, q) => a + (q[2] ? 0 : HOST.SCH.islandNight(S, q[0], q[1])), 0); if (h > 0) { z.v += sleepRate(p) * h; any = true; } }
       if (sitting(p)) { const h = (now - d.t) / 3600000 - HOST.SCH.islandNight(S, d.t, now); if (h > 0) { d.v += SLEEP.chair * h / HOST.GK(); any = true; } }
       /* TWO ON A BENCH (Tom, 2026-12-04: "you both can get a little boost to your score"; capped, so pairs cannot "roll over everybody by
          sitting in a chair with somebody for too long"). With both seats filled each earns SLEEP.pair an hour, not the chair's rate, for

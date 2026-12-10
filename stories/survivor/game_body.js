@@ -146,7 +146,10 @@ window.SURVIVOR_G_BODY = function (HOST) {
     if (P && typeof HOST.ts === 'function' && HOST.ts()) { const mx = wx.x0 + P.tx, my = wx.y0 + P.ty; if (HOST.ts().near(mx, my, HOST.ts().R + 12)) for (let y = my - 9; y <= my + 9; y++) for (let xx = mx - 10; xx <= mx + 10; xx++) { const q = HOST.ts().at(xx, y); if ((q && q[1] === 't') || q === 'Qo') glow(xx, y, NIGHT.torch); } }
     G.SURVIVOR_VIEW.night({ dark: N.dark, dusk: N.dusk, lights, NIGHT });
   }
-  window.addEventListener('load', () => { const i = G.overlays.findIndex(f => f.name === 'drawThirst'); G.overlays.splice(i < 0 ? G.overlays.length : i, 0, drawNight); });   // over the world, under the belly and the rest
+  /* RAIN falls on the island when the host says so (crew.weather; catalog.js, rain). The rules say whether; story_art.js paints it. */
+  G.survivorRain = () => CAT.rain.at(HOST.crew.weather, Date.now());
+  function drawRain() { if (G.state.scene !== 'world' || !G.map || !G.map.world || !G.survivorRain()) return; G.SURVIVOR_VIEW.rain(); }
+  window.addEventListener('load', () => { const i = G.overlays.findIndex(f => f.name === 'drawThirst'); G.overlays.splice(i < 0 ? G.overlays.length : i, 0, drawRain, drawNight); });   // over the world, under the belly and the rest
   G.overlays.push(function drawThirst() {                        // small, under the belly: three cells, water in as many as the level
     if (G.state.scene !== 'world' || !G.S || G.dlg || !G.cam) return; const lvl = thirstLvl();
     G.SURVIVOR_VIEW.thirst(lvl);   // (the picture: story_art.js)

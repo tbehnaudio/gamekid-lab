@@ -4688,3 +4688,16 @@ Tom, 2026-12-09, by voice: more things cooked should need water, the pot taking 
 - **This replaces** rice's one canteen a portion (2026-12-04, line "Rice needs one canteen of water in the pot"): rice now goes in dry and the water is the batch's, not the portion's. Three portions cost 2 canteens, where they cost 3.
 - The computer players do the same: pot on, pour, back to the well for the second, then cook (`crew_bots.js`).
 - The bucket (one carry fills the pot) is later. The simulator has no rice or cassava in it yet, so this piece changes none of its numbers; that is noted, not hidden.
+
+### 2026-12-10, BUILT: rain (fourth piece of the "Build" order, part one of three)
+
+Tom: "the host should be in full control of the weather, including the rain" (2026-12-09); "the rain should make sleeping, if you're in the rain, 0 points"; rain "knocks [the fire] down, so it can't get to full power"; "I think steady sounds right"; "It's not too punishing, but it's flavor" (2026-12-10).
+
+- **The host turns it on and off.** Events has a Weather heading with one button, Rain: off / Rain: on. Nothing falls by itself. A new season starts dry.
+- **In rain a fire is no higher than steady** (level 2) (C; `TUNE.rain.fire`, on the host's dials). It pays 2 an hour, not 3, and cooks at the steady speed. Wood burns as usual. LOOK says "The rain holds it down." When the rain stops it can roar again.
+- **In rain a sleeper on a mat earns 0.** Only the dry hours of night are paid. No roof exists yet, so every mat is in the rain.
+- **The chair pays as before.** Tom, 3 December: a chair equals a bare mat "rain or shine", "even sitting in a chair at a camp ... in the rain is still a little relaxing". The 10 December words stop "rest on the ground and on the platform" and do not name the chair. Claude kept the older rule and flags it: if Tom wants chairs to stop in rain too, it is one line.
+- **How it is kept:** the crew carries when it rained (`crew.weather.rain`, a list of from and to). Fire and sleep scores are counted back over time, so they ask which hours were wet (`catalog.js`, `rain`). A host page opened later still pays the right hours.
+- **The picture** is a plain stand-in: the world a shade greyer, light streaks falling. Art later.
+- **The simulator first** (`tools/survivor_sim.js`, the weather trial; C): the perfect tribe of six, no roof, five seasons at each amount of rain. Points a player at the end: no rain 1,631; a tenth of the hours wet 1,614; a quarter 1,592; half 1,559. So a season that rains half the time costs about 4 in 100. Felt, not punishing, as Tom asked. Meals are unchanged (5.9 a day).
+- Not in this piece: the two-tier shelter and the sleep ladder (next), the storm with heaps and repairs (after), rain wearing the roof, the tarp. The computer players do not yet change what they do when it rains.
