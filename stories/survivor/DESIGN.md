@@ -5060,3 +5060,10 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - Each shoal by a camp: a blue ring with the fish left in it (faded when empty). Each fish trap: an orange badge with the fish waiting in it (grey at 0). Plain markers (C); a picture pass can replace them.
 - Test: `tests/host_sees_test.py`.
 - Next (Tom, 12:40: "Teach the computer players to build and repair. because they're supposed to be able to do everything that a normal non computer player can do."): then the simulator-only window.
+
+### 2026-12-10, BUILT: the computer players build and repair everything
+- Tom, 12:40: "Teach the computer players to build and repair. because they're supposed to be able to do everything that a normal non computer player can do."
+- Their list (BOTS.brain.want) runs on past the chair: platform, bench, trap, drying rack, roof (C, this order).
+- A project is a marked-out site, a heap after Break, or a roof going up on a platform. They bring what it lacks first, of bamboo, twine and fronds: bamboo from the stands; twine and fronds with the tribe's machete, walked straight back; one armful (BRAIN.haul) a trip.
+- As in the game: the platform is laid three wide; the roof goes up on a platform; the trap is marked out in the shallows close to shore; the bench takes no more than half of each from one player; a finished trap starts its clock, a finished roof starts with no wear.
+- Test: `tests/bot_build_test.py`. Full set: 128 of 128 pass.

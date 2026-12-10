@@ -398,3 +398,6 @@ See it all on `survivor_balance.html`.
 
 ## The host's map
 - The host sees the whole map as it is; only players' views are limited (2026-12-10). Shoals show with the fish left; traps with the fish waiting; the flint rock where it lies.
+
+## Computer players: building and repair
+- They build everything a player can: the list runs woodrack, torch stand, table, chair, platform, bench, trap, drying rack, roof. They fill heaps after Break and put the roof up on a platform. Bamboo, twine and fronds, an armful a trip; the machete straight back. The bench: half each.

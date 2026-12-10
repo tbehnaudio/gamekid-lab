@@ -210,7 +210,7 @@
      who each one is. Every number here is Claude's (C). */
   const BOTS = {
     body:  {eatAt: 0, lazy: 8, woodAt: 1, reach: 60, work: 100, carry: 4, light: 420, press: 25, tile: 10, fishHit: 0.4, fishTries: 6, fishAt: 0.34, poleHit: 0.85, netAt: 30, jobMins: 10, cookMins: 25, woodMins: 6, waterMins: 6, stockMins: 4, exploreMins: 4, huntMins: 4, fireSpare: 10, cookSpare: 5},
-    brain: {go: 1, needFood: 10, needCold: 3, needRoof: 1.5, needTrap: 1.2, needTorch: 0.8, needRelight: 0.6, needMat: 1.2, needPole: 1, needNet: 0.6, needRing: 2, needBuild: 1, needNew: 0.8, stick: 0.15, noise: 0.2, haul: 6, near: 9, sight: 10, keep: 2, larder: 6, explore: 8, company: 4, rest: 6, restFor: 10800, chat: 600, far: [20, 34], well: 110, want: ['woodrack', 'torchstand', 'table', 'chair']},   // (the chair: Claude's, last)
+    brain: {go: 1, needFood: 10, needCold: 3, needRoof: 1.5, needTrap: 1.2, needTorch: 0.8, needRelight: 0.6, needMat: 1.2, needPole: 1, needNet: 0.6, needRing: 2, needBuild: 1, needNew: 0.8, stick: 0.15, noise: 0.2, haul: 6, near: 9, sight: 10, keep: 2, larder: 6, explore: 8, company: 4, rest: 6, restFor: 10800, chat: 600, far: [20, 34], well: 110, want: ['woodrack', 'torchstand', 'table', 'chair', 'platform', 'bench', 'trap', 'dryrack', 'shelter']},   // (the chair: Claude's, last)
     /* what they care about: a dial is 0 (never) to 3 (above all), 1 is ordinary; a style is a set of dials (season.js rolls and uses them) */
     dials: [['food', 'Food'], ['water', 'Water'], ['fire', 'Fire'], ['build', 'Building'], ['explore', 'Exploring'], ['company', 'Company'], ['rest', 'Rest'], ['tribe', 'Tribe-minded']],
     numbers: [['lazy', 'Lazy'], ['fickle', 'Fickle'], ['stubborn', 'Stubborn']],
