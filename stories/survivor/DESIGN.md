@@ -5045,3 +5045,18 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - `TUNE.reach.flint` is [90, 110]. Every camp has land that far out.
 - The computer players' hunt walks anywhere out to the far edge of the band (they do not know where it lies), and they count a rock as theirs to hunt up to twice the band out. Before, both were a fixed 60.
 - Tests: flint_test, call_1930_test, call_2159_test (the band), bot_flint_test.
+
+### 2026-12-10 12:40 to 12:55, by voice: the grading system, a simulator-only window, and sloppier core and casual players. DECISIONS
+- **The grading system.** Tom: "I've been thinking of it in terms of like a school grade ... an A and a B student, and a C student, but you don't want the C student to be like in the 60s." Claude: hardcore the A, core the B, casual the C. Tom: "Yes. Log that as the new grading system."
+  - **The aim is now 100 / 85 / 75** (hardcore / core / casual, a player's season as a share of hardcore). It was about 100 / 85 / 60.
+  - Doer points stay at three times (Claude: four times only moves casual 79 to 77, and more makes it grindy). Today: 100 / 88 / 79.
+- **A simulator-only window.** Tom: "everything that we do for a certain window period ... totally data driven ... simulations ... that only take a minute or a couple minutes to run ... every mechanic we add we just add it as the item and we don't do all those passes that take so long ... I feel like there's a lot of friction right now." And: "as long as it doesn't interrupt anything. And we can just let what's going finish up."
+  - While it lasts, changes go into the simulator (tools/survivor_sim.js), not the game. It ends on results, not the calendar (Tom: "Yeah, that works"): when the grades land near 100 / 85 / 75 and the builds land near their target days for tribes of 6, 8 and 12. Then one catch-up build into the game, with one full test run.
+  - First in it: the merge in the simulator, and every result averaged over ten seasons (Tom: "It does suit me").
+  - Cautions (Claude): the two can drift apart, and the simulator's versions are simplified.
+- **Sloppier core and casual players in the simulator.** Tom: "Give the simulator's core players about 90% efficiency and the casuals about 75." Placeholders (C) until a real test season calibrates them. (Tom asked whether it is industry standard: the method is common practice, modelling player types with a skill or efficiency setting; the numbers are guesses until real play.)
+
+### 2026-12-10, BUILT: the host's map shows the shoals and the traps
+- Each shoal by a camp: a blue ring with the fish left in it (faded when empty). Each fish trap: an orange badge with the fish waiting in it (grey at 0). Plain markers (C); a picture pass can replace them.
+- Test: `tests/host_sees_test.py`.
+- Next (Tom, 12:40: "Teach the computer players to build and repair. because they're supposed to be able to do everything that a normal non computer player can do."): then the simulator-only window.
