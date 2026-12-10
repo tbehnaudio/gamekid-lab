@@ -4504,4 +4504,6 @@ Tom: "I am thinking that maybe this is too complicated or this could get too com
 - **Three steps of sleep pay:** a mat on the ground pays least (0.25 an hour of night today); a mat on the shelter platform pays a bit more, "up off the sand"; a mat under the roof pays most. (C, to start: 0.25, 0.35, 0.5. Dials. The pillow rungs decided earlier still sit on top of whichever of these you are on.)
 - **Rain** stops rest on the ground and on the platform. Only a roof keeps you resting through it: a frond roof less so as it wears, a tarp fully (the rain ladder of 9 December).
 - Bare ground with no mat still pays nothing, as before.
+- **Sleeping in the rain pays 0** (Tom, 01:14: "my intuition is that the rain should make sleeping, if you're in the rain, 0 points"). On the ground and on the platform. Only a roof keeps you earning.
+- **The tarp protects the score, it does not raise it** (Tom, 01:15: "That suits me"). Under a fresh frond roof you earn the roof's full rate; rain wears the roof and a worn one pays less in the rain until it is mended with fronds (how much less: a dial, not set). Under a tarp you earn the full rate through any rain and nobody spends fronds mending. No extra points for having one.
 
