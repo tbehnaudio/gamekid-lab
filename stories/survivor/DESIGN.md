@@ -4795,3 +4795,9 @@ Tom: "the storm takes the roof and leaves the platform"; "start with half price 
   - Break as its own button: yes. Three host controls, Rain, Storm, Break. Each one thing. The fake-out comes free.
   - Sleep: keep one rule for rain and storm. A roof keeps you earning in both. In a fake-out storm the tribe that built its roof is rewarded for it; when the host presses Break, the roof is gone anyway and everyone is on 0. The storm's own sting is the fire, and the Break.
   - Light rain already pays under a roof (built today); nothing to add back.
+
+### 2026-12-10 06:49, by voice: a storm wears the roof faster than rain. AN IDEA, NOT BUILT
+
+- Tom: "we could have the storm break the roof faster than the rain and then that means that players would have to maybe go out and repair the roof that could be another tuning".
+- **Fits what is decided (checked):** 9 December, "it should just be the rain that wears it down", mended with fronds. Roof wear is not built yet. This adds a second, faster rate for a storm.
+- **Claude's reading (C):** one wear rate a weather, as dials: rain wears the roof, a storm wears it faster (to start, twice as fast). A worn roof pays less until mended with fronds. Break still takes the roof off whole. So a fake-out storm still costs a tribe fronds, and a long one costs more. To be built with roof wear, after the fish trap and the drying rack.
