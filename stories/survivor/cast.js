@@ -14,7 +14,7 @@
    and one this page sends back:  { t: 'voted', by, for, ink }   (ink: the pen strokes, as cell numbers on a 68 by 36 sheet) */
 (function () {
   'use strict';
-  const G = window.G, C = G.C;
+  const G = window.G;
   const chan = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('survivor-island') : null;
   const F = () => G.S.flags;
   let cast = [], lastMap = null;

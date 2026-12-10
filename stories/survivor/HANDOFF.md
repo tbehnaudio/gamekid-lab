@@ -1,7 +1,7 @@
 # SURVIVE: handoff for a fresh chat
 
 Read this, then `RULES.md` (the rules that stand). `DESIGN.md` is the history: search it, do not read it whole.
-Update this page at the end of every work session. Last updated 2026-12-07, evening.
+Update this page at the end of every work session. Last updated 2026-12-10.
 
 ## Start
 1. Pull `main`. Run `bash stories/survivor/tests/setup.sh` (tests: `tests/README.md`).
@@ -10,8 +10,10 @@ Update this page at the end of every work session. Last updated 2026-12-07, even
 
 ## How Tom wants the work done
 - Branch `tom/topic`, never `main`. Survivor-only work merges once its checks pass; no approval needed. Ask first for `src/`.
-- Before merging: `node tools/check_dialogue.js stories/survivor` must end "OK". Run the tests that cover the change.
-  The full run (45 to 50 minutes) once a day, or before anything that touches many files.
+- Before merging: `node tools/check_dialogue.js stories/survivor` must end "OK"; `node tools/check_survivor_catalog.js` and `node tools/check_survivor_drawers.js` must pass.
+  Tests in batches: the tagged ones while working (`TAG=host bash runfast.sh`), **five or six by hand before any full sweep**, the full sweep (about 37 minutes, 117 tests) before a merge.
+- Three drawers: numbers in `catalog.js`, rules in the rules files, pictures in the picture files. A rules file never draws. Layout and status: `DRAWERS.md`.
+- Numbers are picked together: Claude proposes and builds with its numbers, marked (C); Tom reacts.
 - Every decision goes in `DESIGN.md` in Tom's words with the date, and the rule goes in `RULES.md` in the same branch.
 - **Check `RULES.md` before asking Tom anything.** Ask only what is truly open, with options, pros and cons, and a pick.
 - Floated ideas are things to weigh, not orders. Flag conflicts with earlier decisions and with the show.
@@ -26,14 +28,14 @@ Update this page at the end of every work session. Last updated 2026-12-07, even
 - "Turn this into a prompt": hold decisions as one copyable list, build nothing, until he pastes it back.
 
 ## Where the code is
-- `stories/survivor/crew.js` host page and the computer players (`BRAIN`, `botScores`, `botThink`, `CREWVIEW` test hooks at the end).
-- `catalog.js` every thing and number of the game, defined once (see RULES, "The catalogue" and "Where data lives"). `survivor_balance.html` shows it.
-- `events.js` the events on the host's Events tab, as data (see RULES, "Events are data"); `crew.js` draws them (`drawStage`, EVCTL, EVPANEL).
-- `ECONOMY_SWEEP.md` the economy sweep of 2026-12-08: findings and open decisions (`node tools/survivor_sweep.js` works the sums again).
-- `NEXT_BUILD.md` **read this first while the build of 2026-12-08 is going:** where it stands and what each step is.
-- `SEASON_PLAN.md` the season laid out in numbers; section 11 is the model the build's numbers come from.
-- `NEXT_FRAMEWORK.md` the plan for the framework steps (events as data is next). Tests: `tests/quick.sh` after a number edit, `tests/runfast.sh` for all.
-- `data.js` the game. `season.js` cast, dials, styles, values. `world.js` the island. `story_art.js` drawings. `survivor_crew.html` host page styles.
+The list of files and what each holds is in `DRAWERS.md` (one place; not copied here). In short:
+- **Numbers:** `catalog.js` (every thing and dial; `survivor_balance.html` shows it).
+- **Rules, the game:** `data.js`, with `game_body.js`, `game_fire.js`, `game_fishing.js`; `world.js`, `moves.js`, `cast.js`.
+- **Rules, the host's page:** `crew.js`, with `crew_bots.js` (computer players: `BRAIN`, `botScores`, `botThink`) and `crew_score.js`. Test hooks: `CREWVIEW` at the end of `crew.js`.
+- **Pictures:** `story_art.js` (the game), `crew_paint.js` (the host's map and cards).
+- `events.js`, `season.js`, `schedule.js`, `games.js`: lists as data (see RULES, "Where data lives").
+- `OBJECTIVES.md` what the game is for. `NEXT_BUILD.md` the build order. `ECONOMY_SWEEP.md`, `SEASON_PLAN.md` the numbers. `tests/season/` the slow test season.
+- `tools/refactor/` the tools that move code between files safely.
 - State: `localStorage` key `survivor-crew-v1`; host page and games talk over BroadcastChannel `survivor-island`.
 
 ## Live (7 December)
@@ -49,22 +51,32 @@ Update this page at the end of every work session. Last updated 2026-12-07, even
   shorter search bar; tribe head = colour stripe, name that shrinks to fit, score and mail below, no place row; Send home stage on opening and
   challenge (roam, then Send them home later); Efficiency 1 to 3 for computer players.
 
-## Next, in Tom's order (mechanics first)
-1. Sleep, the rest of it: the woven and real pillow (set on the mat), the bench, the shelter and tarp rungs.
-2. Living on while nobody is online (catch-up when the page opens).
-3. Carrying things in a real nine-square pack; then stealing (about 0.9 a season) and hidden powers.
-4. Challenge skill number; a way to simulate whole seasons; then the balance sweep on it.
-5. Side quests: the name mixer; the Reshuffle button (needs the resource shuffle); torch and character editors in EDIT.
-6. Not for computer players, still owed: the storm, carrying built things, shelter, chair, bench, mats, the tile hunt challenge.
+## Since 7 December (the log has each: `DESIGN.md`, 2026-12-08 and 2026-12-09)
+- The economy build (`NEXT_BUILD.md`, steps 1 to 5 so far): one fire pays, one regrowth rule, the game-day clock, the fuller island, the fire pit, twine, the bench.
+- Fishing in two layers: open water (endless, slow) and shoals (fast, run dry, move on). A pole and a net a player makes; won gear is better and never breaks.
+- Three test seasons run by computer players (`tests/season/`).
+- The clean-up of 9 and 10 December (three drawers, numbers, files by subject): `DRAWERS.md`.
 
-## Waiting on Tom
-- Try on his phone: the map at reach 8; what night looks like. (A home-screen link can hold an old copy: re-add it.)
+## Next, in Tom's order (decided 2026-12-09)
+1. **The fast simulator:** the rules as numbers only, reading `catalog.js`, a season in seconds. First job: the perfect tribe. It draws the two meters (effort, scarcity). The slow test season stays as the reality check.
+2. **The scoreboard,** for the host and crew only: season totals, since the last challenge, where points came from.
+3. Food dials by phase (tribes, merged; can follow head count), careful play paid gently in food.
+4. The test season's chart split (resting that earns, idle; minutes worked).
+5. The drying rack, cooking with water, the shelter and its roof wearing, storm heaps awaiting repair.
+6. The rest of fishing (won pole and net, made gear breaking, the net's picture, shoals on the host's map).
+7. Trees spread wider at a big camp; computer players build the bench; camp mini games; the tile hunt; then the merge (`NEXT_BUILD.md`, step 6).
+
+## Waiting on Tom (none blocks the work)
+- Does the cross of the two meters come before the merge or at it?
+- The perfect tribe: at six players, or at several sizes?
+- Is two or three torches a player about right?
+- Food at the very end of a season.
+- An older rule says the score resets after each reveal; the scoreboard keeps season totals. Which stands?
+- A flint-lost penalty, as on the show?
 - He will re-tell the tile hunt challenge in full when it is time.
-- The scope of the balance and fairness pass on resources (the count of every camp is in DESIGN.md, the 19:29 call).
-- Whether a plain Move trip should keep its two buttons on the tribe head (Claude's call while building).
-- The merged branch `tom/setup-fix` could not be deleted from the cloud (proxy refuses); delete it in GitHub Desktop or on github.com.
+- Old merged branches cannot be deleted from the cloud (the proxy refuses): delete them in GitHub Desktop or on github.com.
 
 ## Known rough edges
 - `RULES.md` was made from the log's entries of 2 to 7 December one by one and older sections by headline; add a missing rule when found.
-- `bots_test.py` wobbles on chance. Old debug scripts were left behind in the first chat's workspace; only tests came across.
+- `bots_test.py` wobbles on chance. The host's tabs in `crew.js` share screen state and are not split yet (`DRAWERS.md`). Old debug scripts were left behind in the first chat's workspace; only tests came across.
 - The progress page for the 7 December list is an artifact: https://claude.ai/artifact/JqiHKmCh33WxFDGaPkH7dc

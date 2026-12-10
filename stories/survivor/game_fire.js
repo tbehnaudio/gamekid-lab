@@ -3,7 +3,7 @@
    data.js calls this where the lines used to stand (window.SURVIVOR_G_FIRE). HOST: what this file reads of data.js. */
 window.SURVIVOR_G_FIRE = function (HOST) {
   'use strict';
-  const G = window.G; const CAT = window.SURVIVOR_CATALOG; const C = G.C; const say = (t, o) => G.say(t, o);
+  const G = window.G; const CAT = window.SURVIVOR_CATALOG;  const say = (t, o) => G.say(t, o);
   /* ---------------- FIRE AND COOKING (Tom, 2026-12-01 and 02) ----------------
      "The pot actually has function." "Fire goes out when it is not fed firewood. A fully fuelled fire lasts 8 real hours."
      "Every tribe must be able to start a fire without the tribe flint, but painstakingly." The pattern: the tool makes it
@@ -31,7 +31,7 @@ window.SURVIVOR_G_FIRE = function (HOST) {
      "at the fire". */
   const FIRE = (f => HOST.K === 1 ? f : Object.assign({}, f, { hours: f.hours * HOST.K, stick: f.stick * HOST.K, regrow: f.regrow * HOST.K, pts: f.pts.map(p => p / HOST.K) }))(CAT.VIEWS.FIRE());   // (a game day stretches how long wood burns and comes back, and pays by the game hour; cooking stays in real minutes)                                 // (catalog.js: TUNE.fire, and what a tree gives from RESOURCES.tree)
   G.SURVIVOR_FIRE = FIRE;
-  const ON_FIRE = 'THE FIRE', HOUR = 3600000;
+  const HOUR = 3600000;
   const potOn = c => !!c.pot;                                    // is the pot on this fire?
   const lvlAt = (c, now) => { const h = ((c.until || 0) - now) / HOUR; return h <= 0 ? 0 : h > FIRE.hours * 2 / 3 ? 3 : h > FIRE.hours / 3 ? 2 : 1; };
   /* how much burning there was between two moments, each bit of time weighed by the level the fire was at then (W: a weight

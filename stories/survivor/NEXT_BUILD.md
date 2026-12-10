@@ -4,6 +4,8 @@ Tom said "Build" at 15:00 for the talk of 12:22 to 15:35 (`DESIGN.md`, 2026-12-0
 model (`SEASON_PLAN.md`, section 11; `tools/survivor_season.js`, MODEL), and go in as the starting point. Safest first; every step on
 its own branch, all tests passing before it merges. This page says where the build stands, so any session can pick it up.
 
+**2026-12-10:** the build paused at step 5 for the clean-up (`DRAWERS.md`), which is done. Tom's order from here (2026-12-09) is in `HANDOFF.md`, "Next": the fast simulator and the scoreboard come before the rest of step 5.
+
 ## The order (checked again at Tom's asking, 15:51: "I need to know what the best order is")
 
 Two rules decide it: what the rest stands on goes first, and supply and costs change together so the game is never out of balance between steps.

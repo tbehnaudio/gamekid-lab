@@ -25,7 +25,6 @@
 (function () {
   'use strict';
   const G = window.G; if (!G || !G.updateWorld || !G.sprite) return;
-  const HOLD_MS = window.SURVIVOR_CATALOG.TUNE.touch.tap;                                   // still down after this long: it is a hold, not a tap
   const SWING = window.SURVIVOR_CATALOG.TUNE.hands.strike;                                       // frames a strike shows
   const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
   const SHAKEN = 'bBOPm';                                // Survivor's tiles that are worked at: bushes, the old tree, palms, bamboo (stories/survivor/data.js, USE)
@@ -84,12 +83,6 @@
   /* THE BUTTONS (Tom, 2026-12-02: "A = do it, B = hold run / tap stow, A2 = grab or set down, B2 = tap kick / hold crouch").
      Given to the engine as Survivor's controls (src/engine_world.js, CONTROLS); what the hands do is data.js, HANDS. */
   const H = () => G.survivorHands;
-  function hands() {                                     // A2: grab what is in front, or set down what you hold
-    const h = H(); if (!h) return;
-    if (h.hand()) { h.setDown(); return; }
-    facing(['loose']);                                   // forgiving aim: a thing lying right beside him, he turns to it
-    h.grab();
-  }
   /* Tom, 2026-12-02, 20:44-20:46: "A to be push or hit and A2 to be tap out stretch and an item will magnet to your hand",
      "B to be kick", "hitting items is what puts them in your bag. extending and holding out is what goes right to your hand.
      and then dropping too". So: A hits (a thing lying in front goes into the bag; a plant shakes; a person talks, as A did);

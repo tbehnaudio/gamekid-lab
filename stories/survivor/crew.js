@@ -348,7 +348,6 @@
   }
   $('#hostcon').addEventListener('click', e => { const b = e.target.closest('[data-k]'); bodyKey(b ? b.getAttribute('data-k') : 'a'); });
   const bodyKey = k => { if (!HG) return; HG.input.press('map:' + k, k); setTimeout(() => { if (HG) HG.input.release('map:' + k); }, 110); };
-  function roamUse() { if (!bodyUp) return; hush(); roamTo = null; bodyKey('a'); }   // the game's own {A}, on whatever its hero faces
   function movePeople() {
     if (roamer && !people.includes(roamer)) people.push(roamer);  // a new season rebuilds the list: he stays in
     driveBody();
@@ -1038,7 +1037,7 @@
     if (bodyUp) { const hl = people.filter(p => !p.roam && !p.host && p.seen && !p.away && p.map === 'world' && p.cast).map(p => p.host ? { id: 'host', host: true, x: p.x, y: p.y, dir: p.dir } : { id: p.cast.id, name: p.who, tribe: p.tribe.name, look: p.cast.look, buff: p.tribe.color, x: p.x, y: p.y, dir: p.dir }), hk = JSON.stringify(hl) + challenge; if (hk !== lastHostCast || !(tick % 120)) { lastHostCast = hk; chan.postMessage({ t: 'cast', to: 'host', challenge, list: hl }); } }   // the host's own game sees everyone, the player on this device too
     const key = JSON.stringify(list) + challenge; if (key === lastCast && tick % 120) return; lastCast = key; chan.postMessage({ t: 'cast', list, challenge });
   }
-  /* RECORD. The player's game screen on this device, as a video. No sound, and not the calls: see DESIGN.md. */
+  /* RECORD. The player's game screen on this device, as a video. No sound, and not the calls: see DESIGN.md. (Not on a button today: kept, it is a decided feature.) */
   function recToggle() {
     if (rec) { rec.r.stop(); return; }
     let cv2 = null; try { cv2 = $('#game').contentDocument.getElementById('screen'); } catch (e) { cv2 = null; }
@@ -1048,7 +1047,6 @@
     r.onstop = () => { const blob = new Blob(chunks, { type: r.mimeType || 'video/webm' }); if (clip) URL.revokeObjectURL(clip.url); clip = { url: URL.createObjectURL(blob), secs: Math.max(1, Math.round((Date.now() - me.t0) / 1000)), ext: /mp4/.test(blob.type) ? 'mp4' : 'webm', kb: Math.round(blob.size / 1024) }; rec = null; renderPanel(); };
     r.start(500); rec = me; renderPanel();
   }
-  const CUTS = [['COME ON IN', ''], ['TREE MAIL', 'SOMETHING WAITS AT CAMP'], ['TRIBAL COUNCIL', 'ONE OF YOU GOES HOME']];
 
   /* ---------------- today's timeline: the schedule, played one press a step (the lists: events.js) ---------------- */
   const EV = window.SURVIVOR_EVENTS || null, ORD = ['FIRST', 'SECOND', 'THIRD', 'FOURTH', 'FIFTH', 'SIXTH', 'SEVENTH', 'EIGHTH', 'NINTH', 'TENTH', 'ELEVENTH', 'TWELFTH'];
@@ -1058,7 +1056,6 @@
   const dayOf = n => crew.schedule ? crew.schedule.days.find(d => d.n === n) : null;
   const eventNow = () => { const d = dayOf(run().day); return d ? d.events.find(e => e.id === run().ev) || null : null; };
   function advance() { const r = run(); r.step++; r.wait = null; quiet(); renderPanel(); }
-  function pickEvent(e) { const r = run(); if (r.wait) return; r.ev = e ? e.id : null; r.step = 0; tc = null; quiet(); renderPanel(); }
   /* someone the host page walks follows a route, a tile at a time */
   function routeFrom(x, y, path) { const out = []; for (const ch of path) { if (ch === 'u') y--; else if (ch === 'd') y++; else if (ch === 'l') x--; else x++; out.push([x, y, { u: 'up', d: 'down', l: 'left', r: 'right' }[ch]]); } return out; }
   function stepRoutes() { people.forEach(p => { if (!p.route || p.moving || p.away) return; if (p.route.length) { const q = p.route.shift(); p.x = q[0]; p.y = q[1]; p.dir = q[2]; p.pace = 2; } else { p.route = null; if (p.then) { const f = p.then; p.then = null; f(); } } }); }
@@ -1133,7 +1130,6 @@
     if (sealed()) { run().wait = null; run().step++; quiet(); }
     renderPanel();
   }
-  function readNext() { const o = tc && tc.order; if (!o) return; const r = readOf(); for (let i = 0; i < o.all.length; i++) if (!r.includes(i)) return readVote(i); }
   function voteList() {                                          // who has voted, and a button for each who has not: tap them in any order. Only this list scrolls
     const box = make('div', ''), g = gath;
     const list = make('div', 'list vote');   // small faces, so the names have room on a phone (Tom saw MAYA cut to "M")
@@ -1656,7 +1652,6 @@
     const seen = pr && pr.top > c0.top + 80 && pr.top < c0.bottom ? pr.top - c0.top : H, s = Math.min(2, W / ((b[2] - b[0] + pad * 2) * T), seen / ((b[3] - b[1] + pad * 2) * T));
     flyTo((b[0] + b[2]) / 2 * T, (b[1] + b[3]) / 2 * T + (H - seen) / 2 / Math.max(minS, s), s, now); };
   function setMode() {}                                         // there was a second map once (the camp rooms); callers are left as they were
-  const SET_MAP = 'https://claude.ai/artifact/EX7G4Gjqz9hkWK52RL6iMB';   // Tom's own page: the real filming islands, camps, Mana HQ and a camp layout, with sources
   /* THE SMALL BUTTONS ON THE MAP (Tom, 2026-12-02: "the controls for the map sprite need to be more compact and better. Upper
      right out of the way. All top buttons should be small like the bottom bar."). Each is an emoji with one small word, like
      the tools. Top left: the red bounds, and who is being followed. Top right, in a column: Roam and, once his sprite is in,
@@ -2189,13 +2184,6 @@
   /* A TRIP, SHOWN ON THE TRIBE (the piece says where it is): on its way, or there with Roam and Home */
   /* ONE TRIBE'S BUTTONS MOVE ONE TRIBE (Tom, 2026-12-04: "even though the buttons are per tribe, they all work together"). A trip can
      hold several tribes; a tribe's Roam and Home take only that tribe's people out of it. */
-  const tribeIn = (g, ti) => g.list.map(o => o.p).filter(p => p.cast && p.cast.tribe === ti && !onLeave(p));
-  function tribeRoam(g, ti) {
-    const ps = tribeIn(g, ti); if (!ps.length) return; if (g.list.every(o => ps.includes(o.p) || onLeave(o.p))) return tripRoam(g);
-    ps.forEach(p => { standUp(p); offGather(p); unTrip(p); p.hold = false; }); if (ps.some(p => p.real)) hostCmd({ cmd: 'free' });
-    renderPanel(); say(tribeLabel(ps) + ' ' + (ps.length === 1 ? 'is' : 'are') + ' free to roam.');
-  }
-  function tribeHome(g, ti) { const ps = tribeIn(g, ti); if (!ps.length) return; if (g.list.every(o => ps.includes(o.p) || onLeave(o.p))) return tripHome(g); makeTrip(ps, 'camp', snapMove, tribeLabel(ps)); renderPanel(); }
   /* a pretend player gets up off their stump when let go (Tom, 2026-12-04: after Let them roam "Everyone's still on the stump") */
   function standUp(p) {
     const S = TSET(); if (p.real || !S || !p.sat) { p.sat = false; return; } p.sat = false;
@@ -2207,7 +2195,6 @@
      gone because it's not needed. The only real needed system for moving is the standard system that we have ... those buttons
      should only really live in the events area"). A group sent with Move is moved again with Move; an event's group is let go
      or sent home in Events. */
-  const eventTrip = g => !!(g.event || g.opening);   // a trip an event started (a plain Move to a challenge area is not one)
   function tripStrip() { return null; }
   function fitNames() { document.querySelectorAll('#panel .tcol .tnm').forEach(n => { n.style.fontSize = ''; let f = parseFloat(getComputedStyle(n).fontSize) || 14; while (n.scrollWidth > n.clientWidth + 0.5 && f > 4) { f -= 0.5; n.style.fontSize = f + 'px'; } }); }   // a long name shrinks until it fits, on one line
   let mailOpen = null; const cardIn = {};                          // the tribe whose tree mail is being written; the player whose card is open in each tribe's column

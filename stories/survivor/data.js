@@ -1570,10 +1570,6 @@
      machete) is held in the right hand whichever way he faces: on our left when he faces us, on our right when he faces away,
      out in front facing right, and on his far side facing left, where his body hides part of it. Other things are held as
      before (G.SURVIVOR_HOLD). */
-  function rightHand() {
-    const b = bodyAt(), P = G.player, top = G.survivorHoldTop ? G.survivorHoldTop(P.style) : 1, by = top + 6, d = P.dir;
-    return d === 'left' ? { x: b.x - 2, y: b.y + by - 1 } : d === 'right' ? { x: b.x + 10, y: b.y + by - 1 } : d === 'up' ? { x: b.x + 9, y: b.y + by } : { x: b.x - 1, y: b.y + by };
-  }
   const { heldPose, drawHeld } = G.survivorHeldArt({ BLADE, SWING_N, hold: () => holdStyle(), swingDir: () => swingDir });   // the pictures: story_art.js
   /* THE RECORD OF HOW SOMEONE LOOKS, as their game sends it (tellCrew) and as the other screens keep it. swing: when the last swing
      began (the clock), so another screen can play it from the same moment. */
