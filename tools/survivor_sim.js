@@ -74,7 +74,7 @@ function season(playId, n) {
   let stones = R.shore.camp.n + R.scree.camp.n;
   const grubsADay = R.rock.gives.grub.perHead ? R.rock.gives.grub.perHead * n : R.rock.gives.grub.aDay, rocks = R.rock.camp.n;
   const people = Array.from({ length: n }, (_, i) => ({ k: i, from: 1, v: 0, fed: 0, w: 0, drank: 0, slept: 0, sat: 0, next: 0, mat: false })), gone = [];   // k: the player's own place in the mix, kept when others leave
-  const S = { fire: T.fire.hours, firePts: 0, raw: { grub: 0, fish: 0 }, cooked: 0, nutsOpen: 0, built: {}, have: { bamboo: 0, twine: 0, leaf: 0, frond: 0 }, pole: 0, net: false, pit: false, fishTurn: 0, frac: 0, poleUse: 0, poleDebt: 0, netUse: 0, netWorn: false, mends: 0, heap: {}, roofFix: false, wear: 0, mendFronds: 0, mendMissed: 0, traps: [], trapFish: 0, spent: {}, first: {} };
+  const S = { fire: T.fire.hours, firePts: 0, raw: { grub: 0, fish: 0 }, cooked: 0, nutsOpen: 0, built: {}, have: { bamboo: 0, twine: 0, leaf: 0, frond: 0 }, pole: 0, net: false, pit: false, fishTurn: 0, frac: 0, poleUse: 0, poleDebt: 0, netUse: 0, netWorn: false, mends: 0, heap: {}, roofFix: false, wear: 0, mendFronds: 0, mendMissed: 0, traps: [], trapFish: 0, spent: {}, first: {}, cookedQ: [] };
   const shoals = Array.from({ length: T.shoal.n }, () => ({ left: T.shoal.fish, empty: -1 }));
   const days = [], want = ['pit', 'ttorch', 'woodrack', 'chair', 'torchstand', 'table', 'bench'];
   const cyc = T.clock.day + T.clock.night, isNight = h => (h % cyc) >= T.clock.day;
@@ -144,13 +144,13 @@ function season(playId, n) {
       const nutWant = PL.order ? 0 : up.filter(p => stepOf(p.v) < FOOD.coconut.raw).length - meal();
       for (let i = 0; i < nutWant && nuts.ready(t) > 0 && nutsLeft > 0 && spend(WORK + PRESS + walk(R.palm.camp.band) / 4, 'food'); i++) { nuts.take(t, PL.careful); nutsLeft--; S.nutsOpen++; D.found.coconut++; }
       /* cook what is raw, if the fire is lit: so many minutes in the pot, quicker on a higher fire */
-      if (lvlF() > 0) { let rawN = Math.round((S.raw.grub + S.raw.fish) * PL.cooks); while (rawN > 0 && spend(FOOD.fish.cook * 60 / T.fire.cook[lvlF()], 'cook')) { if (S.raw.fish > 0) S.raw.fish--; else S.raw.grub--; S.cooked++; rawN--; } }
+      if (lvlF() > 0) { let rawN = Math.round((S.raw.grub + S.raw.fish) * PL.cooks); while (rawN > 0 && spend(FOOD.fish.cook * 60 / T.fire.cook[lvlF()], 'cook')) { if (S.raw.fish > 0) { S.raw.fish--; S.cookedQ.push('fish'); } else { S.raw.grub--; S.cookedQ.push('grub'); } S.cooked++; rawN--; } }
       /* eat */
       up.forEach(p => { if (!due(p)) return; const st = stepOf(p.v);
-        if (st < Math.min(PL.eatBelow, FOOD.fish.cooked) && S.cooked > 0) { S.cooked--; p.v = FOOD.fish.cooked / 2; D.eaten++; }
-        else if (st < Math.min(PL.eatBelow, FOOD.coconut.raw) && PL.order && S.nutsOpen > 0) { S.nutsOpen--; p.v = FOOD.coconut.raw / 2; D.eaten++; }
-        else if (st < Math.min(PL.eatBelow, FOOD.fish.raw) && (lvlF() === 0 || PL.cooks < 1) && (S.raw.grub + S.raw.fish) > 0) { if (S.raw.grub) S.raw.grub--; else S.raw.fish--; p.v = FOOD.fish.raw / 2; D.eaten++; }
-        else if (st < Math.min(PL.eatBelow, FOOD.coconut.raw) && S.nutsOpen > 0) { S.nutsOpen--; p.v = FOOD.coconut.raw / 2; D.eaten++; }
+        if (st < Math.min(PL.eatBelow, FOOD.fish.cooked) && S.cooked > 0) { S.cooked--; { const k = S.cookedQ.shift() || 'fish'; (p.ate = p.ate || {})[k] = (p.ate[k] || 0) + 1; } p.v = FOOD.fish.cooked / 2; D.eaten++; }
+        else if (st < Math.min(PL.eatBelow, FOOD.coconut.raw) && PL.order && S.nutsOpen > 0) { S.nutsOpen--; (p.ate = p.ate || {})['coconut'] = (p.ate['coconut'] || 0) + 1; p.v = FOOD.coconut.raw / 2; D.eaten++; }
+        else if (st < Math.min(PL.eatBelow, FOOD.fish.raw) && (lvlF() === 0 || PL.cooks < 1) && (S.raw.grub + S.raw.fish) > 0) { if (S.raw.grub) { S.raw.grub--; (p.ate = p.ate || {})['grub'] = (p.ate['grub'] || 0) + 1; } else { S.raw.fish--; (p.ate = p.ate || {})['fish'] = (p.ate['fish'] || 0) + 1; } p.v = FOOD.fish.raw / 2; D.eaten++; }
+        else if (st < Math.min(PL.eatBelow, FOOD.coconut.raw) && S.nutsOpen > 0) { S.nutsOpen--; (p.ate = p.ate || {})['coconut'] = (p.ate['coconut'] || 0) + 1; p.v = FOOD.coconut.raw / 2; D.eaten++; }
         else return; p.next = 0; });
       if (PL.lazy) people.forEach(p => { if (stepOf(p.v) < PL.eatBelow && !p.next) p.next = t + PL.lazy * H; });   // empty: they get round to it in their own time
       /* 4. making and building, with what hands are left: mats, the pole, the net, then the ladder of builds */
@@ -210,7 +210,7 @@ function season(playId, n) {
     D.woodShare = D.offered.wood ? D.took.wood / D.offered.wood : 0;
     days.push(D);
   }
-  return { play: playId, name: PL.name, say: PL.say, players: n, days, spent: S.spent, first: S.first, trapFish: S.trapFish, mendFronds: S.mendFronds, mendMissed: S.mendMissed, all: people.concat(gone).map(p => ({ k: p.k, from: p.from, to: p.to || DAYS + 1, atMerge: p.atMerge || 0, pts: p.fed + p.drank + p.slept + p.sat + (p.doer || 0) })), each: people.map(p => ({ food: p.fed, water: p.drank, sleep: p.slept + p.sat, doer: p.doer || 0, fire: p.fire })) };
+  return { play: playId, name: PL.name, say: PL.say, players: n, days, spent: S.spent, first: S.first, trapFish: S.trapFish, mendFronds: S.mendFronds, mendMissed: S.mendMissed, all: people.concat(gone).map(p => ({ k: p.k, from: p.from, to: p.to || DAYS + 1, atMerge: p.atMerge || 0, ate: p.ate || {}, pts: p.fed + p.drank + p.slept + p.sat + (p.doer || 0) })), each: people.map(p => ({ food: p.fed, water: p.drank, sleep: p.slept + p.sat, doer: p.doer || 0, fire: p.fire })) };
 }
 
 /* TRYING OTHER NUMBERS (Tom, 2026-12-09: "lots of different tuning and maybe even experimenting. And you could find a really good tuning").
@@ -327,10 +327,10 @@ const ef = arg('--economy'); if (ef) { const SUP = {}; [['palm', 'coconut'], ['p
   SUP.stone = { from: 'shore', n: R.shore.camp.n * (1 + Math.floor(DAYS / R.shore.gives.stone.gaps[0])) + R.scree.camp.n }; SUP.grub = { from: 'rock', n: (R.rock.gives.grub.perHead ? R.rock.gives.grub.perHead * 6 : R.rock.gives.grub.aDay) * DAYS };
   SUP.shoalFish = { from: 'shoal', n: T.shoal.n * T.shoal.fish * Math.ceil(DAYS / Math.min(T.shoal.stay, T.shoal.back)) };
   const econOf = play => { const one = () => { const r = season(play, 6), tot = f => r.days.reduce((a, d) => a + f(d), 0); return { spent: r.spent, found: { coconut: tot(d => d.found.coconut), grub: tot(d => d.found.grub), shoalFish: tot(d => d.found.shoalFish), openFish: tot(d => d.found.openFish) - r.trapFish, trapFish: r.trapFish, wood: tot(d => d.took.wood) }, eaten: tot(d => d.eaten),
-    first: r.first }; };
+    first: r.first, ateBy: [0, 1, 2].map(g => { const o = {}; r.all.filter(q => [0, 0, 1, 1, 2, 2][q.k % 6] === g).forEach(q => Object.entries(q.ate).forEach(([f, v]) => { o[f] = (o[f] || 0) + v; })); return o; }) }; };
   const runsE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(seed => { const w0 = WX, o0 = OFFSET; WX = rainPlan(0.1, 6, seed); OFFSET = seed; try { return one(); } finally { WX = w0; OFFSET = o0; } });
   const keys = new Set(); runsE.forEach(q => Object.keys(q.spent).forEach(w => keys.add(w))); const spentAvg = {}; keys.forEach(w => { spentAvg[w] = {}; const ks = new Set(); runsE.forEach(q => Object.keys(q.spent[w] || {}).forEach(k => ks.add(k))); ks.forEach(k => { spentAvg[w][k] = runsE.reduce((a, q) => a + ((q.spent[w] || {})[k] || 0), 0) / runsE.length; }); });
-  const E = { play, made: out.made, players: 6, days: DAYS, supply: SUP, spent: spentAvg, found: meanOf(runsE.map(q => q.found)), eaten: meanOf(runsE.map(q => q.eaten)), buildDays: (() => { const o = {}; keys.forEach(w => { const ds = runsE.map(q => q.first[w]).filter(Boolean); if (ds.length) o[w] = { day: ds.reduce((a, b) => a + b, 0) / ds.length, of: ds.length }; }); return o; })(), builds: C.BUILDS, crafts: C.CRAFTS, food: FOOD, tune: { roof: T.roof, pole: T.pole, net: T.net, trap: T.trap, shoal: T.shoal, sleep: T.sleep, fire: T.fire } };
+  const E = { play, made: out.made, players: 6, days: DAYS, supply: SUP, spent: spentAvg, found: meanOf(runsE.map(q => q.found)), eaten: meanOf(runsE.map(q => q.eaten)), ateBy: [0, 1, 2].map(g => { const o = {}; ['coconut', 'grub', 'fish'].forEach(f => { o[f] = runsE.reduce((a, q) => a + (q.ateBy[g][f] || 0), 0) / runsE.length; }); return o; }), buildDays: (() => { const o = {}; keys.forEach(w => { const ds = runsE.map(q => q.first[w]).filter(Boolean); if (ds.length) o[w] = { day: ds.reduce((a, b) => a + b, 0) / ds.length, of: ds.length }; }); return o; })(), builds: C.BUILDS, crafts: C.CRAFTS, food: FOOD, tune: { roof: T.roof, pole: T.pole, net: T.net, trap: T.trap, shoal: T.shoal, sleep: T.sleep, fire: T.fire } };
   return E; };
   const EE = { perfect: Object.assign(econOf('perfect'), { who: 'All grinders' }), mixed: Object.assign(econOf('mixed'), { who: 'Mixed: 2 grinders, 2 core, 2 casual' }) };
   require('fs').writeFileSync(ef, require('fs').readFileSync(__dirname + '/survivor_economy_page.html', 'utf8').replace('/*DATA*/null', () => JSON.stringify(EE))); }

@@ -5139,3 +5139,19 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - **The ladder (C): 1, 2, 3, 4, 6, 8, 12, 16, 20, 30, 40, 60.** Every price, yield and regrowth time a player sees snaps to the nearest step. (Season totals on the economy page are sums and stay uneven.)
 - Checked against today's catalogue: the yields and regrowth times are already on it. Three prices are not: **table 36 to 40 bamboo, torch stand 18 to 20, bench 18 to 20 (twine 4 stays).**
 - Simulator (ten seasons): no build day moves and the grades stay 100 / 86 / 76; the one change is that an all-grinder tribe's bench slips past the end of the season (it was day 23). Bamboo is the tight one, so 6 more of it shows there first.
+- **15:46, Tom: "let's just do the test run".** Built: table 40, torch stand 20, bench 20 (catalog.js). Tests updated to the new prices: bench, torch_stand, camp_build, brain, catalog. Grades in the simulator unchanged (100 / 86 / 76), so no tuning follows from it.
+
+### 2026-12-10 15:50, by voice: a husked coconut is still a coconut. AN IDEA, NOT BUILT (with the torches, when night matters)
+- Tom: "after you husk it, it would still look like a coconut, and you don't have to crack it. You could put it in your backpack and take it back to camp, and then store it in a basket."
+- So, with the decision of earlier today (husking is a required step and drops the husk into your pack): the steps are knock it down, husk it (a husk in your pack, a husked coconut in your hand), then crack it whenever you like; a husked coconut can be carried and stored in a basket or crate until then. No conflict with what is logged.
+- Note (Claude): husks come only from coconuts a tribe husks; the economy page shows a tribe eats about 28 coconuts a season, about one husk a day. If husking is its own step, a tribe could husk and store coconuts it does not eat yet, which would make husks easier to come by for torches. To weigh when the torches are built.
+
+### 2026-12-10 15:54 to 15:56, by voice: a food faucets-and-sinks chart; the pole's mending twine
+- Tom: "how cool it would be to have a faucet and sinks chart for the food items. And then flowing into the bellies." **Built on the economy page:** palms, live rocks, shoals, open water, traps; then coconuts, grubs, fish; then into the bellies of grinders, core and casual (one tribe's bellies for all grinders), and what was never eaten.
+  - Mixed tribe, a season: open water 525 fish, shoals 234, traps 23, grubs 156; no coconuts eaten (the palms' 192 all left); grinders eat 415, core 277, casual 242; 196 pieces never eaten.
+- Tom: "I want the simulator to try ... making the twine cost for mending the pole less because ... the only other thing that comes close to it is the whole shelter." **Run (ten seasons):**
+  - today (half its price: 1 bamboo, 2 twine): pole mending 62 twine a season (grinders), 46 (mixed); net day 13 / 11, trap day 15 / 13.
+  - 1 bamboo and 1 twine: 29 / 21 twine; net day 9 / 9, trap day 11 / 11; grades unchanged (100 / 86 / 76).
+  - a pole that lasts 60 casts (not 30), mended for half: 30 / 20 twine; net 9, trap 12.
+  - The freed twine brings the net about 4 days sooner, a little before the mid-game target (days 10 to 12). **Claude's pick: mend for 1 bamboo and 1 twine; if the net then feels early, nudge its price.** NOT BUILT, asked.
+- Price ladder: full set 128 of 128 pass (storm_test updated: a broken bench needs 10 bamboo and 2 twine, half of 20 and 4).

@@ -39,7 +39,7 @@ def build(name):
     pg.keyboard.press("z"); pg.wait_for_timeout(600); return pick(name)
 
 hand = lambda: ev("() => G.S.flags.hand")
-B = ev("() => G.SURVIVOR_BUILDS"); check("the Build list has the torch stand: 18 bamboo, holds 6", B.get("torchstand", {}).get("needs") == {"bamboo": 18} and B["torchstand"]["holds"] == 6, B.get("torchstand"))
+B = ev("() => G.SURVIVOR_BUILDS"); check("the Build list has the torch stand: 20 bamboo, holds 6", B.get("torchstand", {}).get("needs") == {"bamboo": 20} and B["torchstand"]["holds"] == 6, B.get("torchstand"))
 # hands only
 ev("() => { const f = G.S.flags; f.hand = 'torch'; f.torch = 0; }")
 pg.keyboard.press("Escape"); pg.wait_for_timeout(600); pg.keyboard.press("z"); pg.wait_for_timeout(700); pg.keyboard.press("Escape"); pg.wait_for_timeout(500)
@@ -58,11 +58,11 @@ ev("() => { const c = JSON.parse(localStorage.getItem('survivor-crew-v1')); c.th
 # build a stand
 ev("() => { const f = G.S.flags; f.hand = null; f.bamboo = 0; }"); face("up")
 check("TORCH STAND is in the list", build("TORCH STAND")); pg.keyboard.press("z"); pg.wait_for_timeout(600)
-ev("() => { const c = JSON.parse(localStorage.getItem('survivor-crew-v1')); const s = c.things.find(t => t.kind === 'site'); s.got = { bamboo: 17 }; localStorage.setItem('survivor-crew-v1', JSON.stringify(c)); new BroadcastChannel('survivor-island').postMessage({ t: 'crew', crew: c }); }"); pg.wait_for_timeout(900)
+ev("() => { const c = JSON.parse(localStorage.getItem('survivor-crew-v1')); const s = c.things.find(t => t.kind === 'site'); s.got = { bamboo: 19 }; localStorage.setItem('survivor-crew-v1', JSON.stringify(c)); new BroadcastChannel('survivor-island').postMessage({ t: 'crew', crew: c }); }"); pg.wait_for_timeout(900)
 ev("() => { const f = G.S.flags; f.bamboo = 1; }"); face("up"); pg.keyboard.press("z"); pg.wait_for_timeout(800)
 if items(): pick("GIVE") or pick("ADD") or pg.keyboard.press("z"); pg.wait_for_timeout(600)
 close()
-t = things(); check("with its 18 bamboo it is built: an empty torch stand", len(t) == 1 and t[0]["kind"] == "torchstand" and t[0].get("torches") == [], t); pg.wait_for_timeout(300); L.shot(o + "1_empty.png")
+t = things(); check("with its 20 bamboo it is built: an empty torch stand", len(t) == 1 and t[0]["kind"] == "torchstand" and t[0].get("torches") == [], t); pg.wait_for_timeout(300); L.shot(o + "1_empty.png")
 check("it is drawn", tile(0, -1).endswith("+torchstand"), tile(0, -1))
 pg.keyboard.press("z"); pg.wait_for_timeout(800); s = ev("() => G.dlg ? (G.dlg.lines || []).join(' ') : ''"); close(); check("empty-handed at an empty stand: it says what it is (%s)" % s, "0 of 6" in s)
 ev("() => { G.S.flags.hand = 'torch'; }"); face("up"); pg.keyboard.press("z"); pg.wait_for_timeout(900); close()

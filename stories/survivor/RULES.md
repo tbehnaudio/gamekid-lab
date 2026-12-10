@@ -189,7 +189,7 @@ See it all on `survivor_balance.html`.
 - Grubs: one a head a day, on 4 live rocks a head. (C)
 - Per camp, whatever the tribe's size: firewood, bamboo, stones, twine. Fish is not scaled.
 - The host can still place a fire pit.
-- Costs today (C, 2026-12-08): trail torch 1 bamboo + 1 frond. Rack 4. Chair 8. Torch stand 18. Table 36. Not built yet, prices in `tools/survivor_season.js`: bench, drying rack, shelter, raft.
+- Costs today (C, 2026-12-08): trail torch 1 bamboo + 1 frond. Rack 4. Chair 8. Torch stand 20. Table 40 (the price ladder, 2026-12-10; were 18 and 36). Not built yet, prices in `tools/survivor_season.js`: bench, drying rack, shelter, raft.
 - Points: trail torch 1, rack 1, chair 1. Bench 2, torch stand 2, table 2. Raft 3, shelter 3.
 - One of each kind counts, standing in your own camp. Flat, not a rate. They are the camp's floor.
 - Nothing built is ever taken apart. Materials never come back. Only a storm breaks things.
@@ -238,7 +238,7 @@ See it all on `survivor_balance.html`.
 - Day 7 hours, night 5, in each 12-hour cycle. The host can change it, or turn it to day or night now. The night is the cap on sleep. Clock BUILT.
 - Night on screen: tinted, warm at dusk, deep blue at night, a glow round fires and lit torches, a slow fade. Belly and map stay clear.
 - Weaving a mat is on the BUILD list: 3 pine leaves, made at once into the pack.
-- Bench: 18 bamboo, 4 twine (C), two tiles, 2 points. No one gives more than half. Each seat is a chair. Both seats filled: 0.50 an hour each, at most 2 hours a day.
+- Bench: 20 bamboo, 4 twine (C; 18 until 2026-12-10), two tiles, 2 points. No one gives more than half. Each seat is a chair. Both seats filled: 0.50 an hour each, at most 2 hours a day.
 - TODO bench: carried by two; a storm breaks it; bots build one.
 
 ## The shelter (two tiers BUILT 2026-12-10; roof wear BUILT 2026-12-10)
@@ -408,3 +408,6 @@ See it all on `survivor_balance.html`.
 ## Time
 - A grinder gives about 2 hours of camp work a game day (Tom, 2026-12-10); the economy is tuned so that is enough to stay fed. The simulator gives core and casual their share of that.
 - The made pole: a bite in 220 to 660 seconds most times (2026-12-10; was 240 to 720).
+
+## Prices
+- Every price, yield and regrowth time is one of 1, 2, 3, 4, 6, 8, 12, 16, 20, 30, 40, 60 (2026-12-10). Table 40 bamboo, torch stand 20, bench 20 bamboo and 4 twine.
