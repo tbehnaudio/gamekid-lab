@@ -5390,3 +5390,4 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 
 ### 2026-12-11 03:23, by voice: pinch points, one at a time
 - **New recipes come from the slack materials** (fronds, pine leaves, stones), not bamboo and twine, which pace the game. Tom: "Yes, that sounds right to me." A DECISION (a rule for new things).
+- **Raft saving: leave it as is for now** (Tom, 03:23). If it feels harsh in play, the gentle fix (C): cap what goes into the pot a day, so poles get mended first.
