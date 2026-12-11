@@ -459,4 +459,5 @@ See it all on `survivor_balance.html`.
 - The journey dig (risk your vote): on the sandbank, 100 piles one every 4 tiles in a roped 40 by 40, 2 minutes, start in the middle, dug piles flatten. Found: the host's advantage note. Not found: a LOST VOTE that cannot be dropped or given; the host handles the vote by hand.
 - A demo season (beside Begin): every tribe filled with computer players, always on, everyone at camp.
 - A backpack set down inside the hut is look only, like anywhere else: looked in, never moved, nothing taken out (Tom, 2026-12-11 08:45). The hut itself: decided, NOT BUILT.
+- The hut (decided 2026-12-11, NOT BUILT): platform, then WALLS (fronds; 20 (C), 1 pt (C); never wear), then ROOF. Strict order. The BUILD list shows only the next step: WALLS once a platform stands, ROOF once it is walled. Only the roof wears in rain. No roof: holds the 3 it shows. The finished hut: 13 inside (C, a dial).
 
