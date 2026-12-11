@@ -52,5 +52,19 @@ if rk:
     for k in range(4): pg.keyboard.press("z"); pg.wait_for_timeout(800)
     n5 = F("coconut_o"); pg.keyboard.press("z"); pg.wait_for_timeout(1200); check("a coconut opens on a rock on the sixth bash", n5 == 0 and F("coconut_o") == 1 and F("coconut") == 0, [n5, F("coconut_o"), F("coconut")])
     check("opening it gives a husk (2026-12-10: for the trail torches)", F("husk") == 1, F("husk"))
+    # HUSKING, A STEP OF ITS OWN (2026-12-11): a coconut in the hand is husked on the rock (the husk to the pack), then cracked
+    def six(want):
+        for k in range(8):
+            if ev("() => G.S.flags.hand") == want: return k
+            pg.keyboard.press("z"); pg.wait_for_timeout(700)
+            if ev("() => !!G.listUI"): pg.keyboard.press("z"); pg.wait_for_timeout(700)
+        return None
+    ev("() => { const f = G.S.flags; f.hand = 'coconut'; }"); pg.wait_for_timeout(300)
+    lab = ev("() => G.survivorHandLine ? G.survivorHandLine() : ''")
+    k1 = six("coconut_h")
+    check("a coconut in the hand, at a rock: husked (the husk to the pack), and still shut", k1 is not None and ev("() => G.S.flags.hand") == "coconut_h" and F("husk") == 2, [k1, ev("() => G.S.flags.hand"), F("husk")])
+    k2 = six("coconut_o")
+    check("the husked one cracked on the rock: open, no second husk", k2 is not None and F("husk") == 2, [k2, ev("() => G.S.flags.hand"), F("husk")])
+    check("a husked coconut is food, and goes in a basket like one", ev("() => !!window.SURVIVOR_CATALOG.THINGS.coconut_h.food"))
 else: print("   no rock found near: bashing not checked")
 check("no page errors", not errs, errs); print("FAILS:", fails)

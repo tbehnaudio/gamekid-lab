@@ -35,6 +35,7 @@
     egg: { word: 'EGG', cat: 'Food', host: 'Egg', pile: 'Eggs', pileAt: 180, food: {raw: 1.5, cooked: 2.5, cook: 2} },
     rice: { word: 'RICE', cat: 'Food', host: 'Rice', pile: 'Rice', pileAt: 30, food: {raw: 0, cooked: 1.5, cook: 5, boil: true}, needsBox: true },
     /* Food, ready to eat */
+    coconut_h: { word: 'HUSKED COCONUT', cat: 'Food', host: 'Husked coconut', pile: 'Husked coconuts', pileAt: 55, food: {raw: 1, open: true, openTo: 'coconut_o'} },   // husked on a rock, the husk in your pack; still shut: crack it on a rock to eat; keeps, and goes in a basket (Tom, 2026-12-10 and 12-11)
     coconut_o: { word: 'OPEN COCONUT', cat: 'Food, ready to eat', host: 'Open coconut', pile: 'Open coconuts', pileAt: 60 },
     fish_d: { word: 'DRIED FISH', cat: 'Food, ready to eat', host: 'Dried fish', pile: 'Dried fish', pileAt: 72 },
     fish_c: { word: 'COOKED FISH', cat: 'Food, ready to eat', host: 'Cooked fish', pile: 'Cooked fish', pileAt: 70 },

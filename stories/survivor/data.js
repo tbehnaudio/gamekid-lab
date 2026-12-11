@@ -1443,7 +1443,7 @@
   const holdable = id => !!WORD[id] && NOT_HELD.indexOf(id) < 0;
   const HAND_HINT = {
     ttorch: 'A trail torch. A fire and a husk light it.', ttorch_l: 'Lit. {A2} plants it.',
-    coconut: 'Shut tight. Face a rock and press {A} to crack it.', coconut_o: 'Open. Press {A} to drink and eat it.',
+    coconut: 'In its husk. Face a rock and press {A} to husk it.', coconut_h: 'Husked. Face a rock and press {A} to crack it.', coconut_o: 'Open. Press {A} to drink and eat it.',
     fish: 'Cook it at the fire for a fuller belly.', grub: 'Cook it at the fire, or press {A} to eat it raw.', snail: 'Cook it at the fire.',
     cassava: 'It has to be cooked. Take it to the fire.', chicken: 'It has to be cooked. Take it to the fire.', egg: 'Cook it at the fire.',
     wood: 'For the fire. Face it and press {A}.', bamboo: 'For building. BUILD is in the backpack.',
@@ -1593,7 +1593,8 @@
     if (id === 'map') return () => openMap();                     // the map in the hands: A opens it
     if (id === 'canteen_f') return async () => { f.hand = 'canteen'; thirst().v = 1; G.audio.sfx('select'); wire.lastSent = ''; G.toast('THIRST: HIGH. ' + THIRST.pts[3] + ' AN HOUR'); G.autosave(); };   // the canteen in the hands: A drinks
     const q = front(), lvl = eatLevel(id);
-    if (id === 'coconut' && rockAhead(q)) return () => work(q.x, q.y, 6, 'CRACK', async () => { f.hand = 'coconut_o'; f.husk = (f.husk || 0) + 1; G.audio.sfx('win'); G.toast('HUSK +1. ' + HAND_HINT.coconut_o); G.autosave(); });
+    if (id === 'coconut' && rockAhead(q)) return () => work(q.x, q.y, 6, 'HUSK', async () => { f.hand = 'coconut_h'; f.husk = (f.husk || 0) + 1; G.audio.sfx('select'); G.toast('HUSK +1'); G.autosave(); });   // HUSKING, A STEP OF ITS OWN (Tom, 2026-12-10, 2026-12-11): the husk to your pack, the husked coconut kept or cracked
+    if (id === 'coconut_h' && rockAhead(q)) return () => work(q.x, q.y, 6, 'CRACK', async () => { f.hand = 'coconut_o'; G.audio.sfx('win'); G.toast(HAND_HINT.coconut_o); G.autosave(); });
     if (/^torch/.test(id) && fireAhead(q)) return async () => { G.audio.sfx('bump'); G.toast('IT LIGHTS AT TRIBAL'); };   // the tribal torch is lit only at Tribal's fire (Tom, 2026-12-07)
     if (TRAIL[id] && fireAhead(q)) {                            // a trail torch at the camp fire: a burning fire lights it. No flint lights a torch (Tom, 2026-12-07)
       const w = ISLAND.where(G.mapId, q.x, q.y), pit = (crew.things || []).find(c => c.kind === 'firepit' && same(c, w)), lit = !!pit && lvlAt(pit, Date.now()) > 0;
@@ -1604,7 +1605,7 @@
     if (fireAhead(q)) { const c0 = crewAt(G.mapId, q.x, q.y); if (c0 && c0.up && upWants(c0.up).some(k => carried(k) > 0)) return async () => upGive(c0); return async () => { stow(true); await fireUse(q.x, q.y); }; }          // the fire's own choices: feed it, cook
     const P = G.player, solid = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y);
     if (lvl != null && !solid) return async () => {
-      if (lvl === -1) { if (!cut()) return say('Shut tight. Crack it on a rock first.'); f.hand = 'coconut_o'; f.husk = (f.husk || 0) + 1; G.toast('OPEN. HUSK +1'); return; }
+      if (lvl === -1) { if (!cut()) return say(id === 'coconut_h' ? 'Shut tight. Crack it on a rock first.' : 'In its husk. Husk it on a rock first.'); const whole = id === 'coconut'; f.hand = 'coconut_o'; if (whole) f.husk = (f.husk || 0) + 1; G.toast(whole ? 'OPEN. HUSK +1' : 'OPEN.'); return; }
       if (!lvl) return say('That has to be cooked first. Take it to the fire.');
       const B = belly(); if (stepOf(B.v) >= lvl) return say('You are too full for that. It would not fill you any more.');
       f.hand = null; B.v = lvl / 2; G.audio.sfx('select'); wire.lastSent = ''; G.toast('BELLY: ' + STEP_NAME[lvl] + '. ' + lvl + ' AN HOUR'); G.autosave();
@@ -1620,7 +1621,7 @@
     let a = '';
     if (/^(site|heap)/.test((lyingAt(G.mapId, q.x, q.y) || {}).item || '')) { let c = crewAt(G.mapId, q.x, q.y); if (c && c.kind === 'siteend') c = crew.things.find(k => k.id === c.of); a = c && c.kind === 'site' && canGive(c) ? 'ADD' : ''; }
     else if (isBed(crewAt(G.mapId, q.x, q.y))) { const b0 = crewAt(G.mapId, q.x, q.y), u = bedRoot(b0).up; a = u && upWants(u).some(k => carried(k) > 0) ? 'ADD' : b0.kind === 'shelter' && roofLook(b0) > 0 && carried('frond') >= CAT.TUNE.roof.mend ? 'MEND' : ''; }
-    else if (id === 'coconut' && rockAhead(q)) a = 'CRACK'; else if (fireAhead(q) && (crewAt(G.mapId, q.x, q.y) || {}).up && upWants(crewAt(G.mapId, q.x, q.y).up).some(k => carried(k) > 0)) a = 'ADD'; else if (fireAhead(q)) a = id === 'wood' ? 'FIRE' : lvl != null ? 'COOK' : 'FIRE';
+    else if (id === 'coconut' && rockAhead(q)) a = 'HUSK'; else if (id === 'coconut_h' && rockAhead(q)) a = 'CRACK'; else if (fireAhead(q) && (crewAt(G.mapId, q.x, q.y) || {}).up && upWants(crewAt(G.mapId, q.x, q.y).up).some(k => carried(k) > 0)) a = 'ADD'; else if (fireAhead(q)) a = id === 'wood' ? 'FIRE' : lvl != null ? 'COOK' : 'FIRE';
     else if (lvl != null && !solid) a = lvl > 0 ? 'EAT' : '';
     { const l = lyingAt(G.mapId, q.x, q.y); if (l && WORD[l.item]) a = 'TAKE'; }                       // a thing lying in front comes first: A picks it up
     return (a ? '{A} ' + a + '  ' : '') + '{A2} DROP';
