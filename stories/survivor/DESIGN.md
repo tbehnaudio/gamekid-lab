@@ -5670,3 +5670,13 @@ All eleven, as decided above (07:41 to 08:39). Claude's own calls are marked (C)
 - **Flint, as decided 08:12:** with In play's Take and Give to there is no flint button. Not built: showing a flint left at camp on the challenge's page.
 - **Run:** the four checks (dialogue 1095 sentences; catalogue 1561 checks, 185 dials; drawers, 12 rules files; events 614 checks); the two new tests (`small_things_test.py`, `novote_play_test.py`); 31 tests of what was touched, all pass, 13 of them updated for the new defaults and names (the foot, 26 days, starting gear, Backpack, In play, the shoal). **Not run: the full sweep** (after build 4, as Tom asked). Known to be stale until then: other computer-player tests that assume a tribe starts with nothing.
 
+### 2026-12-11, build 2 of 4: one way of building. BUILT
+- **Everything on BUILD is set down with the marker and filled.** The sleeping mat, the two baskets, the bamboo pole and the twine net used to be made at once from the backpack; now each is picked on BUILD, its marker set down, and what you carry put in with A, a load at a time, by anyone. A mat, a pole or a net then lies there and A picks it up; a basket stands there, an empty container.
+- **This mends the fault found at 09:11:** a net is three loads of ten twine, a big basket two loads of leaves. Before, a player could make neither.
+- **MAT is always on the list** (Tom, 09:08). A second mat lies where it was made; you carry one, so A at it says "A sleeping mat. You have one." (Mats changing hands is build 3.)
+- **Mending the same way** (C): with a worn pole or net its line is MEND POLE or MEND NET; the worn one goes into the marker, which wants the mending's share; filled, a sound one lies there. Taking an empty marker down gives the worn one back.
+- **No economy number changed.** These five still pay one deed when done and no doer points (C: so the grades cannot move; the chair and bench pay doer points a piece, these never did). Grades not re-run: no number the simulator reads has changed.
+- **Computer players do it the same way:** they set the marker down at camp and carry their leaves, canes and twine to it, ten at a time (a big basket takes them two trips, a net three). The builders haul bamboo and twine to a pole or a net going up, as to any marker, and whoever wants it picks up the finished one.
+- **Where the numbers live:** still `CRAFTS` in catalog.js (now with how each ends: lays, becomes). The game's site code reads both lists as one.
+- **Run:** the four checks; the new `one_build_test.py`; 13 tests of what was touched, all pass, 6 updated to build the marker's way (`tests/mk.py` is the shared helper). The full sweep: after build 4.
+

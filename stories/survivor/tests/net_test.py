@@ -24,14 +24,12 @@ T = C["tune"]; start = C["vau"]["camp"]["n"] * C["vau"]["gives"]["twine"]["each"
 check("the catalogue: a twine net is made of 30 twine", C["craft"]["needs"] == {"twine": 30}, C["craft"])
 check("the price is the brake: it is more twine than a camp's trees hold at the start (%d)" % start, C["craft"]["needs"]["twine"] > start, start)
 check("3 fish a cast on a shoal, 1 in open water with a rest between; the second person within 2 tiles; no count of casts", T["fish"] == [3, 3] and T["open"] == 1 and T["rest"] == 270 and T["empty"] == 0.5 and T["lasts"] == 20 and "casts" not in T and T["near"] == 2, T)
-def make():
-    ev("() => { G.runScript(G.survivorBuild); }"); pg.wait_for_timeout(700)
-    for k in range(C["builds"] + C["crafts"].index("net")): pg.keyboard.press("ArrowDown"); pg.wait_for_timeout(120)
-    pg.keyboard.press("z"); pg.wait_for_timeout(700)
-ev("() => { const f = G.S.flags; f.hand = null; f.twine = 29; f.net = 0; f.pole = 0; f.fishgear = 0; f.fish = 0; }"); make(); close()
-check("with 29 twine nothing is made", F("net") == 0 and F("twine") == 29, [F("net"), F("twine")])
-ev("() => { G.S.flags.twine = 30; }"); make(); close()
-check("with 30 it is made, and the twine is spent", F("net") == 1 and F("twine") == 0, [F("net"), F("twine")])
+import mk   # (one way of building, 2026-12-11: the net is set down with the marker and filled; how a load of ten goes in: one_build_test.py)
+ev("() => { const f = G.S.flags; f.hand = null; f.twine = 29; f.net = 0; f.pole = 0; f.fishgear = 0; f.fish = 0; }"); mk.make(pg, ev, "TWINE NET")
+st = mk.ahead(ev)["thing"]
+check("with 29 twine no net yet: the marker holds them and waits for one more", F("net") == 0 and F("twine") == 0 and st and st["makes"] == "net" and st["got"] == {"twine": 29}, [F("net"), F("twine"), st])
+ev("() => { G.S.flags.twine = 1; }"); mk.press_a(pg, ev); lies = (mk.ahead(ev)["ground"] or {}).get("item"); mk.press_a(pg, ev); mk.pack_it(ev, "net")
+check("with the 30th it is made: it lies there, is picked up, and the twine is spent", lies == "net" and F("net") == 1 and F("twine") == 0, [lies, F("net"), F("twine")])
 SH = ev("() => G.SURVIVOR_SHOAL")
 shore = ev("""() => { const r = G.map.world, P = G.player, camp = G.survivorWater(r.x0 + P.tx, r.y0 + P.ty), land = (x, y) => { const t = G.islandGround(x, y); return typeof t === 'string' && 'sgp'.includes(t[0]) && t.length === 1; };
   for (const s of G.survivorShoals(camp)) for (const d of [[0, 1, 'up'], [-1, 0, 'right'], [1, 0, 'left'], [0, -1, 'down']]) { const x = s.x + d[0], y = s.y + d[1]; if (land(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => land(x + i, y + j))) return [x, y, d[2], s.i, camp]; } return null; }""")

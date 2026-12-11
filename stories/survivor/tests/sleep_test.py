@@ -26,21 +26,16 @@ def build_list():
 items = build_list(); L.shot(o + "2_build_list.png")
 names = ev("() => Object.values(G.SURVIVOR_BUILDS).map(b => b.name)")
 check("SLEEPING MAT is on the BUILD list, after the things that are built", True if items is None else any("SLEEPING MAT" in str(t) for t in items), items)
-for k in range(len(names)): pg.keyboard.press("ArrowDown"); pg.wait_for_timeout(120)
-pg.keyboard.press("z"); pg.wait_for_timeout(700)
-check("with no pine leaves nothing is woven, even with 3 fronds (2026-12-08: the mat is screw pine leaves)", not ev("() => G.survivorHasMat()"))
 for i in range(10):
     if not ev("() => !!(G.busy || G.dlg || G.listUI)"): break
     pg.keyboard.press("x"); pg.wait_for_timeout(250)
-ev("() => { G.S.flags.leaf = 3; }"); build_list()
-for k in range(len(names)): pg.keyboard.press("ArrowDown"); pg.wait_for_timeout(120)
-pg.keyboard.press("z"); pg.wait_for_timeout(800)
-check("with 3 pine leaves it is woven at once: the mat is yours, the leaves are gone, the fronds untouched", ev("() => G.survivorHasMat() && (G.S.flags.leaf || 0) === 0 && G.S.flags.frond === 3"), ev("() => [G.S.flags.mat, G.S.flags.leaf, G.S.flags.frond]"))
-for i in range(10):
-    if not ev("() => !!(G.busy || G.dlg || G.listUI)"): break
-    pg.keyboard.press("x"); pg.wait_for_timeout(250)
+import mk   # (one way of building, 2026-12-11: the mat is set down with the marker, filled, and picked up from where it lies)
+mk.make(pg, ev, "SLEEPING MAT"); st = mk.ahead(ev)["thing"]
+check("with no pine leaves nothing is woven, even with 3 fronds (2026-12-08: the mat is screw pine leaves): its marker waits, empty", not ev("() => G.survivorHasMat()") and st and st["makes"] == "mat" and not st["got"] and ev("() => G.S.flags.frond") == 3, st)
+ev("() => { G.S.flags.leaf = 3; }"); mk.press_a(pg, ev); lies = (mk.ahead(ev)["ground"] or {}).get("item"); mk.press_a(pg, ev)
+check("with 3 pine leaves it is woven: it lies there, you pick it up, the mat is yours, the leaves are gone, the fronds untouched", lies == "mat" and ev("() => G.survivorHasMat() && (G.S.flags.leaf || 0) === 0 && G.S.flags.frond === 3"), [lies, ev("() => [G.S.flags.mat, G.S.flags.leaf, G.S.flags.frond]")])
 items = build_list()
-check("one mat a player: it is off the list now", items is None or not any("SLEEPING MAT" in str(t) for t in items), items)
+check("with a mat, SLEEPING MAT stays on the list (Tom, 2026-12-11: \"it's fine if you build a mat while you have one\")", any("SLEEPING MAT" in str(t) for t in items or []), items)
 for i in range(10):
     if not ev("() => !!(G.busy || G.dlg || G.listUI)"): break
     pg.keyboard.press("x"); pg.wait_for_timeout(250)

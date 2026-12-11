@@ -136,7 +136,11 @@
   /* WOVEN BASKETS (Tom, 2026-12-10, 16:53 and 16:58: "making baskets is something that I've wanted from the beginning"; from pine leaves,
      the pandanus a finer basket is woven from; "6 pine leaves for small and 12 for the big is good"). box: woven, it is set down in front of
      you as an empty container (BOXES). The host's baskets stay as they are. */
-  const CRAFTS = {mat: {name: 'SLEEPING MAT', needs: {leaf: 3}}, basket_s: {name: 'SMALL BASKET', needs: {leaf: 6}, done: 'WOVEN', box: true, pts: 1}, basket_l: {name: 'BIG BASKET', needs: {leaf: 12}, done: 'WOVEN', box: true, pts: 1}, pole: {name: 'BAMBOO POLE', needs: {bamboo: 2, twine: 3}, done: 'MADE'}, net: {name: 'TWINE NET', needs: {twine: 30}, done: 'MADE'}};   // the pole: (C)
+  /* ONE WAY OF BUILDING (Tom, 2026-12-11: "Yes, I want one build, one way of building"). These used to be made at once from the backpack, which
+     held 10 at most: the net (30 twine) and the big basket (12 leaves) could not be made by a player at all. Now each is set down with the
+     marker and filled like anything in BUILDS, a few at a time, by anyone. lays: finished, it lies there to be picked up. becomes: finished, it
+     stands there (a basket). done: the word the game says. They stay a list of their own only because they pay no doer points (as before). */
+  const CRAFTS = {mat: {name: 'SLEEPING MAT', needs: {leaf: 3}, done: 'WOVEN', lays: 'mat'}, basket_s: {name: 'SMALL BASKET', needs: {leaf: 6}, done: 'WOVEN', box: true, pts: 1, becomes: 'basket_s'}, basket_l: {name: 'BIG BASKET', needs: {leaf: 12}, done: 'WOVEN', box: true, pts: 1, becomes: 'basket_l'}, pole: {name: 'BAMBOO POLE', needs: {bamboo: 2, twine: 3}, done: 'MADE', lays: 'pole'}, net: {name: 'TWINE NET', needs: {twine: 30}, done: 'MADE', lays: 'net'}};   // the pole: (C)
 
   /* ---------------------------------------------------------------- FIXTURES --------------------------------------------------------------
      What the host places that is never carried. hides: something can be hidden in it, and this is the word for searching it.

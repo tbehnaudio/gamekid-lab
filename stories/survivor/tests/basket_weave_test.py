@@ -26,23 +26,19 @@ def close():
     for i in range(10):
         if not ev("() => !!(G.busy || G.dlg || G.listUI)"): break
         pg.keyboard.press("x"); pg.wait_for_timeout(250)
-# open ground ahead
-spot = ev("() => { const P = G.player; for (let r = 3; r < 40; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const x = P.tx + dx, y = P.ty + dy; const ok = q => { const ch = G.map.t[q[1]] && G.map.t[q[1]][q[0]]; return ch === 's' || ch === 'g'; }; if (ok([x, y]) && ok([x + 1, y]) && ok([x - 1, y]) && ok([x - 2, y]) && ok([x - 3, y])) return [x, y]; } return null; }")
-ev("([x, y]) => { G.ISLAND.go({ x, y }, 'TEST'); G.player.dir = 'right'; const f = G.S.flags; f.hand = null; f.leaf = 6; }", spot); pg.wait_for_timeout(900)
+import mk   # (one way of building, 2026-12-11: a basket is set down with the marker and filled; two loads for the big one: one_build_test.py)
 things = lambda: ev("() => (JSON.parse(localStorage.getItem('survivor-crew-v1')) || {}).things || []")
 n0 = len([t for t in things() if t["kind"] == "basket_s"])
-weave("basket_s"); close()
+ev("() => { const f = G.S.flags; f.hand = null; f.leaf = 6; }"); mk.make(pg, ev, "SMALL BASKET")
 b = [t for t in things() if t["kind"] == "basket_s"]
 check("6 leaves: a small basket stands in front of you, empty, and the leaves are used", len(b) == n0 + 1 and F("leaf") == 0 and b[-1].get("slots") == [] and b[-1]["cap"] == C["cap"][0], [b[-1:] , F("leaf")])
 L.shot(o + "1_small.png")
-ev("() => { const f = G.S.flags; f.leaf = 11; }"); weave("basket_l"); close()
-check("11 leaves are not enough for a big one: nothing is used", F("leaf") == 11 and not [t for t in things() if t["kind"] == "basket_l"])
-for d in ["up", "down", "left"]:
-    ev("(d) => { G.player.dir = d; G.S.flags.leaf = 12; }", d); weave("basket_l"); close()
-    if [t for t in things() if t["kind"] == "basket_l"]: break
+ev("() => { const f = G.S.flags; f.leaf = 11; }"); mk.make(pg, ev, "BIG BASKET"); st = mk.ahead(ev)["thing"]
+check("11 leaves are not enough for a big one: its marker holds them and waits", F("leaf") == 0 and st and st["makes"] == "basket_l" and st["got"] == {"leaf": 11} and not [t for t in things() if t["kind"] == "basket_l"], st)
+ev("() => { G.S.flags.leaf = 1; }"); mk.press_a(pg, ev)
 bl = [t for t in things() if t["kind"] == "basket_l"]
-check("12 leaves: a big basket", len(bl) == 1 and F("leaf") == 0 and bl[0]["cap"] == C["cap"][1], [bl, F("leaf")])
-ev("() => { G.player.dir = 'right'; G.S.flags.leaf = 6; }"); weave("basket_s"); close()
-check("no room ahead (a basket stands there): nothing is used", F("leaf") == 6 and len([t for t in things() if t["kind"] == "basket_s"]) == n0 + 1, F("leaf"))
+check("the 12th: a big basket", len(bl) == 1 and F("leaf") == 0 and bl[0]["cap"] == C["cap"][1] and bl[0].get("slots") == [], [bl, F("leaf")])
+ev("() => { G.S.flags.leaf = 6; }"); n1 = len(things()); mk.make(pg, ev, "SMALL BASKET", give=False, move=False)
+check("no room ahead (a basket stands there): no marker goes down and nothing is used", F("leaf") == 6 and len(things()) == n1, [F("leaf"), len(things()), n1])
 L.shot(o + "2_both.png")
 check("no page errors", not errs, errs); print("FAILS:", fails)
