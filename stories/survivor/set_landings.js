@@ -11,6 +11,7 @@
 (function (root) {
   'use strict';
   const LANDINGS = [
+    { id: 'sandbank', name: 'The sandbank', islet: 'sandbank', serves: ['THE SANDBANK'] },   // the journey's islet (challenges.js, ISLETS; Tom, 2026-12-11)
     { id: 'mana-challenge', name: 'Challenge Pier', pier: 1, serves: ['MANA: CHALLENGE BEACH', 'MANA: CHALLENGE PAD A', 'MANA: CHALLENGE PAD C', 'MANA: THE OVAL', 'MANA: CHALLENGE FIELD', 'MANA: CROSS HILL', 'MANA: HELIPAD', 'MANA: CHALLENGE PIER'] },
     { id: 'mana-tribal', name: 'Tribal Council beach', near: 'MANA: TRIBAL COUNCIL', serves: ['MANA: TRIBAL COUNCIL'] },
     { id: 'mana-tribal-east', name: 'Tribal Council East beach', near: 'MANA: TRIBAL COUNCIL EAST', serves: ['MANA: TRIBAL COUNCIL EAST'] },

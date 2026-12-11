@@ -703,6 +703,33 @@
     p.then = () => { if (p.job !== j) return; p.job = null; off(p.x === bed[0] && p.y === bed[1] ? bed[2] : null); };
     return false;
   }
+  /* THE GAMES THAT PLUG IN (challenges.js; Tom, 2026-12-11): computer players play them as a player would.
+     The tile hunt: fetch the tribe's nearest tile to the board; once all are in, the board is put right a swap at a time, every
+     TUNE.tiles.every seconds a tribe (as their caller calls it). The journey dig: a pile at a time, the nearest not dug yet, till the clock runs out. */
+  const playAt = {};
+  function playBot(p) {
+    const C = HOST.crew, S = C.season, pl = C.play, j = C.jour, t = S && S.tribes[p.cast.tribe], tn = t && t.name, T = window.SURVIVOR_CATALOG.TUNE;
+    const slots = () => C.things.filter(c => c.kind === 'tslot' && c.tribe === tn).sort((a, b) => a.i - b.i);
+    if (pl && pl.phase === 'on' && tn && (pl.tribes || []).includes(tn) && pl.callers[tn] !== p.who && !HOST.tripOf(p)) {
+      if (p.ctile) { const sl = slots().find(c => !c.tile); if (!sl) { p.ctile = null; return true; }
+        botGo(p, { kind: 'tiles', limit: 3600 }, [sl.x, sl.y + 1], () => { if (!sl.tile && p.ctile) { sl.tile = p.ctile; p.ctile = null; HOST.quiet(); } botDone(p); p.botWait = 20; }); return true; }
+      const all = slots(), full = all.length && all.every(c => c.tile);
+      if (!full) { const g = (C.ground || []).filter(q => q.ctile && q.tribe === tn && !botClaim['tile' + q.x + ',' + q.y]).sort((a, b) => (Math.abs(a.x - p.x) + Math.abs(a.y - p.y)) - (Math.abs(b.x - p.x) + Math.abs(b.y - p.y)))[0];
+        if (!g) { p.botWait = 60; return true; }
+        botGo(p, { kind: 'tiles', claim: 'tile' + g.x + ',' + g.y, limit: 3600 }, [g.x, g.y], () => { const i = (C.ground || []).indexOf(g); if (i >= 0) { C.ground.splice(i, 1); p.ctile = g.ctile; HOST.quiet(); } botDone(p); p.botWait = 10; }); return true; }
+      const wrong = all.find(c => c.tile !== c.i + 1), now = Date.now();
+      if (!wrong || (playAt[tn] || 0) > now) { p.botWait = 60; return true; }
+      playAt[tn] = now + T.tiles.every * 1000; const right = all.find(c => c.tile === wrong.i + 1);
+      botGo(p, { kind: 'tiles', limit: 3600 }, [wrong.x, wrong.y + 1], () => { if (right && wrong.tile !== wrong.i + 1) { const k = wrong.tile; wrong.tile = right.tile; right.tile = k; HOST.quiet(); } botDone(p); p.botWait = 30; }); return true;
+    }
+    if (j && j.phase === 'dig' && j.t0 && (j.who || []).includes(p.who) && j.answers[p.who] === 'risk' && !j.result[p.who] && !HOST.tripOf(p)) {
+      if (Date.now() > j.t0 + T.dig.secs * 1000) return false;
+      const m = C.things.filter(c => c.jour && c.dig && !c.dug && !botClaim['dig' + c.id]).sort((a, b) => (Math.abs(a.x - p.x) + Math.abs(a.y - p.y)) - (Math.abs(b.x - p.x) + Math.abs(b.y - p.y)))[0];
+      if (!m) { p.botWait = 60; return true; }
+      botGo(p, { kind: 'dig', claim: 'dig' + m.id, limit: 3600, work: 60 }, [m.x, m.y + 1], () => { m.dug = true; if (m.holds && !m.found && Date.now() <= j.t0 + T.dig.secs * 1000) { m.found = p.who; j.result[p.who] = 'won'; } HOST.quiet(); botDone(p); p.botWait = 10; }); return true;
+    }
+    return false;
+  }
   function stepBots() {
     const S = HOST.crew.season; if (!S || !S.begun || HOST.opening) return;
     if (HOST.tick % 36000 === 0) HOST.people.forEach(p => { if (!p.real || !p.seen || p.away || !p.cast || !p.home || p.map !== 'world') return;   // a real player, every ten minutes: out past the camp counts as exploring, beside a tribemate as company
@@ -716,6 +743,7 @@
       if (j) { if (j.stage === 'work' && HOST.tick >= j.until && !p.moving) { const at = j.at; j.at = null; j.stage = 'done'; if (at) at(); else botDone(p); }
         else if (HOST.tick - (j.t0 || HOST.tick) > (j.limit || 7200)) { p.route = null; botDone(p); }   // two minutes and still not there: give it up
         return; }
+      if (playBot(p)) return;                                       // at the tile hunt or on the journey dig: that is all they do (below)
       if (p.botWait == null) p.botWait = 10800 + Math.random() * 10800;   // each starts at a moment of its own, three to six minutes after the page opens: the host has the island to himself first
       if (p.botWait-- > 0) return;
       botThink(p);

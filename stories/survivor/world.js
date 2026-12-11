@@ -296,8 +296,13 @@
     for (let y = c.y - SPAWN.max; y <= c.y + SPAWN.max; y++) for (let x = c.x - SPAWN.max; x <= c.x + SPAWN.max; x++) { const t = ground(x, y); if (t === 'P' || t === 'Pg') n.palms++; else if (t === 'V' || t === 'Vg') n.pines++; else if (t === 'Y' || t === 'Yg') n.vau++; else if (t === 'z') n.shore++; else if (t === 'zg') n.scree++; else if (t === 'm') n.bamboo++; else if ((t === 't' || t === 'D') && WOOD.has(x + y * 65536)) n.wood++; }
     return n; };
   G.islandStands = name => { if (!EXTRA && !evening) evenCamps(); return STANDS[name] || []; };   // a camp's bamboo stands (tests)
+  /* THE ISLETS the game map does not have (challenges.js, ISLETS; Tom, 2026-12-11: the journey's sandbank east of Mana): sand, a strip
+     of wet sand round it, then the lagoon, over the deep water the map has there */
+  const ISLETS = Object.values((window.SURVIVOR_PLAYS && window.SURVIVOR_PLAYS.ISLETS) || {});
+  const islet = (gx, gy) => { for (const I of ISLETS) { const d = Math.hypot((gx - I.x) / I.rx, (gy - I.y) / I.ry); if (d < 1) return 's'; if (d < 1.12) return 'w'; if (d < 1.45) return 'L'; } return null; };
   function ground(gx, gy) {
     if (PIER.size && PIER.has(gx + gy * 65536)) return 'p';      // a pier stands over the water
+    if (ISLETS.length) { const i = islet(gx, gy); if (i) return i; }
     if (!EXTRA && !evening) evenCamps();
     if (EXTRA && !evening) { const ex = EXTRA.get(gx + gy * 65536); if (ex) return ex; }
     const g = ground0(gx, gy), m = MARK.size ? MARK.get(gx + gy * 65536) : null;

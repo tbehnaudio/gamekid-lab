@@ -160,6 +160,7 @@
     { id: 'challenge', name: 'Challenge', icon: '🏆', leaves: ['out', 'leave', 'exile'], ready: 'atChallenge', trip: 'challenge', reset: 'challenge', stages: [
       { id: 'setup', name: 'Set up', early: true, panel: 'challengeSetup' },
       { id: 'in', name: 'Bring them in', early: true, arrive: true, controls: BRING('arena') },
+      { id: 'play', name: 'Play', panel: 'challengePlay' },   // the game that plugs in (challenges.js; Tom, 2026-12-11)
       { id: 'result', name: 'Who won', undo: 'challengeResult', panel: 'challengeResult' },
       { id: 'home', name: 'Send home', controls: HOME }] },
     { id: 'tribal', name: 'Tribal Council', icon: '🔥', leaves: ['out', 'leave', 'exile'], ready: 'tribalSeated', stays: 'onTribalSet', trip: 'event', locked: 'tribalTorches', stages: [
@@ -184,6 +185,12 @@
         { c: 'how', when: 'picked:back' },
         { c: 'button', label: 'Rejoin', id: 'exback', do: 'exileBack', when: 'picked:back' },
         { c: 'line', text: 'Nobody is on Exile.', hint: true, when: '!picked:back' }] }] },
+    /* THE JOURNEY (Tom, 2026-12-11, 03:37 to 05:48): who goes, by boat to the sandbank; there a game that plugs in (challenges.js): today
+       risk your vote with the dig. Stages are picked by hand, in any order (Tom, 05:50: "I can show the host in any order"). */
+    { id: 'journey', name: 'Journey', icon: '⛵', leaves: ['out', 'leave', 'exile'], free: true, stages: [
+      { id: 'send', name: 'Who goes', early: true, panel: 'journeySend' },
+      { id: 'game', name: 'The game', early: true, panel: 'journeyGame' },
+      { id: 'back', name: 'Back to camp', early: true, panel: 'journeyBack' }] },
     { id: 'mail', name: 'Tree mail', icon: '🌴✉', stages: [{ id: 'do', name: 'Tree mail', panel: 'treeMail' }] },
     { id: 'swap', name: 'Swap', icon: '🔀', stages: [{ id: 'do', name: 'Swap the tribes', controls: [
       { c: 'button', label: 'Swap the tribes', id: 'evswap', cls: 'warn', do: 'swap' }] }] },
