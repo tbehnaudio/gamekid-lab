@@ -5646,4 +5646,5 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
   - Fine: mat (3), small basket (6), bamboo pole (5), mending a pole (2).
   - Why the tests passed: `net_test.py` sets 30 twine straight into the player's count, past the backpack; the computer players do not go through the nine slots. The nine-slot rule (2026-12-07) came before the net (2026-12-09) and nobody checked one against the other. Claude's miss.
 - So the case for one build system is no longer taste: with the marker, materials go in a few at a time and by several people, and nothing has to fit in one backpack.
+- **One way of building** (Tom, 09:12: "Yes, I want one build, one way of building."). NOT BUILT. Everything on BUILD is set down with the marker and filled; nothing is made at once from the backpack. A finished thing you carry (mat, pole, net) lies there to be picked up. Mending a worn pole or net is the same: materials go into it where it lies (C). Where it sits in the order of builds: asked, not yet answered (Claude's pick: second, before the hut, since the net cannot be made today).
 
