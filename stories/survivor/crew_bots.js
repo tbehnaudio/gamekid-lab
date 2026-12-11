@@ -708,7 +708,10 @@
      lay it on a free tile of their tribe's platform or roofed shelter, first come, first served: one with nobody's mat on it. A roofed one first. */
   function bedFree(p) { const B = p.cast.bot || {}, mats = Object.values(HOST.crew.mats || {}).concat(HOST.people.filter(q => q !== p && q.matAt).map(q => q.matAt)), on = c => mats.some(m => m && m.map === c.map && m.x === c.x && m.y === c.y);
     if (B.matAt && HOST.crew.things.some(c => (c.kind === 'platform' || c.kind === 'shelter') && c.map === B.matAt.map && c.x === B.matAt.x && c.y === B.matAt.y)) return null;   // already on one
-    return HOST.crew.things.filter(c => (c.kind === 'platform' || c.kind === 'shelter') && c.map === 'world' && nearHome(p, c) && !on(c)).sort((a, b) => (b.kind === 'shelter') - (a.kind === 'shelter') || (Math.abs(a.x - p.x) + Math.abs(a.y - p.y)) - (Math.abs(b.x - p.x) + Math.abs(b.y - p.y)))[0] || null; }
+    /* a finished hut takes many mats, up to its beds, several to a tile (Tom, 2026-12-11); a platform one a tile */
+    const HB = window.SURVIVOR_CATALOG.TUNE.hut.beds, rootOf = c => c.of ? HOST.crew.things.find(q => q.id === c.of) || c : c, hut = c => c.kind === 'shelter' && !!rootOf(c).walls,
+      hutN = c => { const r = rootOf(c), T = [r].concat(HOST.crew.things.filter(q => q.of === r.id)); return mats.filter(m => m && T.some(t => t.map === m.map && t.x === m.x && t.y === m.y)).length; };
+    return HOST.crew.things.filter(c => (c.kind === 'platform' || c.kind === 'shelter') && c.map === 'world' && nearHome(p, c) && (hut(c) ? hutN(c) < HB : !on(c))).sort((a, b) => (b.kind === 'shelter') - (a.kind === 'shelter') || (Math.abs(a.x - p.x) + Math.abs(a.y - p.y)) - (Math.abs(b.x - p.x) + Math.abs(b.y - p.y)))[0] || null; }
   function botShift(p) {
     const c = p.cast, B = c.bot || (c.bot = { v: 0, t: Date.now(), fed: 0 }), now = Date.now(), on = !HOST.SEA.onlineAt || HOST.SEA.onlineAt(c, now);
     if (on) { if (B.off) { B.off = null; p.chair = null; if (!p.seen && !p.away) { p.seen = true; p.x = p.home.x; p.y = p.home.y; HOST.snap(p); } p.botWait = 60 + Math.random() * 600; HOST.quiet(); } return false; }   // its hours have begun: back

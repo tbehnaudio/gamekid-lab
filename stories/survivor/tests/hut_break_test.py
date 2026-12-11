@@ -23,7 +23,14 @@ with sync_playwright() as p:
     T = lambda i: ev("(i) => CREWVIEW.crew.things.find(c => c.id === i)", i)
     ev("() => { CREWVIEW.rain(true); }"); pg.wait_for_timeout(800); ev("() => { CREWVIEW.rain(false); }")
     ok("rain leaves the walls alone: only the roof wears", T("hut1")["walls"] is True and T("wal1")["walls"] is True)
+    # inside the hut before it breaks: two players' mats, a backpack set down, and a computer player lying on its own mat
+    ev("""(at) => { const c = CREWVIEW.crew, [x, y] = at; c.mats = Object.assign(c.mats || {}, { GHOST1: { map: 'world', x, y }, GHOST2: { map: 'world', x: x + 1, y } }); c.packs = Object.assign(c.packs || {}, { GHOST1: { map: 'world', x: x + 2, y, inside: 'A coconut' } });
+      const P = CREWVIEW.people.find(q => q.cast); window.__bot = P.who; P.x = x + 1; P.y = y; P.seen = true; (P.cast.bot = P.cast.bot || {}).matAt = { map: 'world', x: x + 2, y }; P.matAt = P.cast.bot.matAt; }""", at)
     did = ev("() => CREWVIEW.brk()"); pg.wait_for_timeout(500)
+    sp = ev("""(at) => { const c = CREWVIEW.crew, [x, y] = at, on = m => !!m && m.y === y && m.x >= x && m.x <= x + 2, P = CREWVIEW.people.find(q => q.who === window.__bot);
+      const all = [c.mats.GHOST1, c.mats.GHOST2, c.packs.GHOST1, P.cast.bot.matAt, { x: P.x, y: P.y }]; return { on: all.map(on), far: all.map(m => Math.max(Math.abs(m.x - (x + 1)), Math.abs(m.y - y))), same: new Set(all.map(m => m.x + ',' + m.y)).size, inside: c.packs.GHOST1.inside }; }""", at)
+    ok("everything spills out: the two mats, the backpack and the computer player's mat are off the platform, and it is stood beside it (%s)" % sp, not any(sp["on"]), sp)
+    ok("each on its own free square near by, nothing lost (what was in the backpack is still in it)", sp["same"] == 5 and max(sp["far"]) <= 6 and sp["inside"] == "A coconut", sp)
     h = T("hut1"); ends = ev("() => CREWVIEW.crew.things.filter(c => c.of === 'hut1').map(c => c.kind)")
     ok("Break on a hut: the roof and the walls are gone, the platform stays, all three tiles of it", h["kind"] == "platform" and h["walls"] is False and "wear" not in h and ends == ["platform", "platform"], [h, ends])
     ok("the walls are what goes back first, for half (%s)" % half(B["walls"]["needs"]), h["up"]["makes"] == "walls" and h["up"]["need"] == half(B["walls"]["needs"]) and h["up"]["got"] == {} and h["up"].get("fix"), h.get("up"))
