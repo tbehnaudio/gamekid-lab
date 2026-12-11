@@ -576,6 +576,10 @@
   }
   function makeTrip(who, dest, snap, label, opt) {                 // dest: 'camp', or { name, at, area?, landing? }
     if (opening) finishOpening();                                  // sent off before the opening is over: it ends where it would have
+    /* THE WALK TO TRIBAL BRINGS ON DUSK (Tom, 2026-12-10, 20:33 to 20:36: "the dusk when the event of tribal happens. And that dusk happens for
+       the entire game"; "just the trip to tribal"; "the sun is still out, but it's a little bit going down"). The shared island clock is set to
+       the evening fade for everyone, faded in; night follows, and the 7-and-5 rhythm carries on from there. */
+    if (opt && opt.event === 'tribal' && crew.season && crew.season.begun && SCH && SCH.islandDusk) { SCH.islandDusk(crew.season, Date.now()); save(); }
     const onBoat = who.filter(p => { const g = tripOf(p); return g && travelling(g); });
     who = who.filter(p => !onBoat.includes(p));
     if (!who.length) { say(onBoat.length ? 'They are still on their way. Send them again once they land.' : 'Nobody to send.'); return null; }
