@@ -5583,3 +5583,7 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
   - Claude's shape (C), not settled: yes, a spill, with the rule the game already has for a thing that needs a place (`landing()`, the nearest free square, rings 1 to 4). The first three mats stay on the platform's three tiles (it holds the 3 it shows); every other mat and every backpack inside lands on the nearest free square around the platform. Nothing is lost; packs stay look only; a mat is still its owner's. Anyone lying inside is stood up beside it. Rebuilt, nothing moves back by itself: players carry their things in again.
 - **When the hut breaks, everything spills out** (Tom, 08:50: "Let's have everything spill out." And: "something would have to happen to players too."). NOT BUILT. Every mat and every backpack inside lands on the nearest free square around the platform (the game's own landing rule); the platform is left bare. Anyone lying inside is stood up beside it (C). Nothing is lost; packs stay look only; a mat is its owner's. After the rebuild nothing moves back by itself (C).
 
+### 2026-12-11 08:52, by voice: a "how to add a game" sheet
+- Tom: "You can make that sheet, but I have a feeling that we're gonna figure out that it's not gonna cover enough, and or covering the wrong things, and we're gonna need to change it. So keep that in mind."
+- Written in `HANDOFF.md` as a first draft that says so, with the rule that whoever finds a gap fixes the sheet in the same branch.
+

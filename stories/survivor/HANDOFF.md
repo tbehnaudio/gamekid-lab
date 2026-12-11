@@ -80,6 +80,22 @@ The list of files and what each holds is in `DRAWERS.md` (one place; not copied 
 - He will re-tell the tile hunt challenge in full when it is time.
 - Old merged branches cannot be deleted from the cloud (the proxy refuses): delete them in GitHub Desktop or on github.com.
 
+## How to add a game (first draft, 2026-12-11)
+
+Tom expects this sheet to be wrong or thin in places ("it's not gonna cover enough ... we're gonna need to change it"). When adding a game shows a gap, fix the sheet in the same branch.
+
+Copy the tile hunt (`tiles`) or the sandbank dig (`dig`). A game is five things:
+
+1. **Its numbers:** a `TUNE.<id>` line in `catalog.js`. Run `node tools/check_survivor_catalog.js`.
+2. **Its layout:** `GAMES.<id>` in `challenges.js` (where it is, and `lay()` that puts its pieces down from a seed).
+3. **The host's hands:** `PLAYCTL.<id>` in `crew.js`. The host moves and flips the game's own pieces, no confirmations. Scores never hand out an advantage by themselves.
+4. **The player's side:** in `game_play.js` (what A does at a piece; what is drawn comes from `story_art.js`, never from the rules files).
+5. **One line in `games.js`** with `play: '<id>'` and `status: 'built'`.
+
+Then: computer players play it too (`playBot` in `crew_bots.js`); one test of the game and one of a real play in `tests/`; a line in `RULES.md`.
+
+It runs inside an event (the challenge's Play stage, or the journey). The event does not change for a new game.
+
 ## Known rough edges
 - `RULES.md` was made from the log's entries of 2 to 7 December one by one and older sections by headline; add a missing rule when found.
 - `bots_test.py` wobbles on chance. The host's tabs in `crew.js` share screen state and are not split yet (`DRAWERS.md`). Old debug scripts were left behind in the first chat's workspace; only tests came across.
