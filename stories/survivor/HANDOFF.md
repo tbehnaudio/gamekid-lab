@@ -80,6 +80,8 @@ The list of files and what each holds is in `DRAWERS.md` (one place; not copied 
 - He will re-tell the tile hunt challenge in full when it is time.
 - Old merged branches cannot be deleted from the cloud (the proxy refuses): delete them in GitHub Desktop or on github.com.
 
+- **Live before the long check** (Tom, 2026-12-11): a build is merged as soon as its checks and its own tests pass; a full sweep, when one is due, runs after it is live, so Tom can play meanwhile. What the sweep finds is repaired in a follow-up.
+
 ## How to add a game (first draft, 2026-12-11)
 
 Tom expects this sheet to be wrong or thin in places ("it's not gonna cover enough ... we're gonna need to change it"). When adding a game shows a gap, fix the sheet in the same branch.
