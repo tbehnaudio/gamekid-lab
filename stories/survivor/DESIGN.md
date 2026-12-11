@@ -5467,3 +5467,8 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - So: a shoal is a small wave icon that, like the flint and the crates, never shrinks past a least size; the bare number goes. Tap a shoal, a tree or a plant: a small card with what it is, what is left on it, and when it comes back.
 - **Only while the host is looking at the map, not walking in it** (Tom, 07:45: "it should only work ... when the host isn't in the map because then when I press roam and then put the host into the map, then tapping needs to just be navigation ... at least for now").
 - **The same pop-up card as crates and things on the ground** (Tom, 07:47: "Yes. Great idea."): a title and two lines, no buttons (e.g. "Shoal. 4 of 6 fish left. Full again in about a day.").
+
+### 2026-12-11 07:48, by voice: rain and storm need a day look and a night look. BEING TALKED THROUGH
+- Tom: "I think the storm and the rain need to have day and night modes because it looks like the storm and rain are only in night mode."
+- As built: rain has one look at any hour, a blue-grey shade over the whole screen (the storm's is darker and bluer) and pale streaks; it is not tied to the island clock, and at night it is laid on top of the night's dark. The storm's shade is dark and blue enough to read as night by day.
+- Claude's offer (C): by day, a lighter and greyer shade (overcast, not dusk; the storm darker but still grey) with the streaks; by night, no extra shade at all (the night is dark already), only the streaks, a little dimmer.
