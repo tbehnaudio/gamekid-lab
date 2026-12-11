@@ -5,7 +5,7 @@
    Run: node tools/check_survivor_drawers.js */
 const fs = require('fs'), path = require('path');
 const DIR = path.join(__dirname, '..', 'stories', 'survivor');
-const RULES = ['data.js', 'game_body.js', 'game_fire.js', 'game_fishing.js', 'game_play.js', 'challenges.js', 'crew.js', 'crew_bots.js', 'crew_score.js', 'cast.js', 'world.js', 'moves.js'];
+const RULES = ['data.js', 'game_body.js', 'game_fire.js', 'game_fishing.js', 'game_journal.js', 'game_play.js', 'challenges.js', 'crew.js', 'crew_bots.js', 'crew_score.js', 'cast.js', 'world.js', 'moves.js'];
 const PICTURES = ['story_art.js', 'crew_paint.js'];
 /* what counts as drawing: a canvas call that leaves a mark, or one of the engine's pens */
 const DRAWS = [

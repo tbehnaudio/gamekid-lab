@@ -410,8 +410,13 @@ See it all on `survivor_balance.html`.
 - TODO: a way to simulate whole seasons, replayable, to a merge, final three and jury vote. A simulated challenge is skill, nudged by condition, plus an equal random swing.
 - TODO: name mixer from Survivor names, never a real name.
 
+## The journal (built 2026-12-11)
+- Every player has one, in the backpack, after their things; it takes none of the nine squares and can never be taken out, held, laid or stolen. Nor can the map or the canteen be stolen.
+- Four pages to write on, 240 letters each; then the players' key: WHAT PAYS and WHAT THINGS COST, read from the catalogue.
+- The key shows what each activity pays and what each build costs, and nothing else.
+- The host and crew read a player's journal on their card, under Backpack. Anyone who looks into a set-down backpack reads it too. No instruction says so.
+
 ## Decided on 2026-12-11, not built
-- The journal: simple, a few pages of a player's own notes, the players' key on its last two pages. The host and crew can read it; so can anyone who looks into its owner's set-down backpack. It, the map and the canteen can never be stolen.
 - The shelter is a real room: big as a cabin, walked around in, 13 mats laid anywhere and any way round, backpacks beside them; still three tiles on the island.
 - Swimming: from above like the rest of the island, with buoys at the edge of the swim area; a dive is a side view, with breath that runs out and pops you back up unharmed; spear fishing, and wrecks to search for idols with the lock system.
 - The hut room and the dive share one piece of wiring (agreed): a place stepped into from one spot on the map. The hut room is built first; the dive waits for it.
