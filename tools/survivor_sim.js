@@ -183,7 +183,11 @@ function season(playId, n) {
         /* the ladder of builds, in order (one not yet affordable holds up those after it); then the side builds, each on its own: the woven
            baskets (leaves, which nothing else wants) and the stretch builds, saved up for (the big fire's stones, the raft) */
         const buildOne = k => { const times = k === 'chair' && PL.sits ? people.length : 1, nd = Object.fromEntries(Object.entries(BC(k).needs).map(([a, v]) => [a, v * times])); if (!need(nd)) return false; pay(nd, k); S.built[k] = times; return true; };
-        if (PL.builds && !S.built.platform && !S.built.raft && d >= RAFTFROM && S.net) buildOne('raft');   // from the merge on the raft comes before the furniture: the merged tribe's project (C)
+        /* SAVING UP FOR THE RAFT (Tom, 2026-12-10, 19:59 to 20:04: the raft is the goal just after the merge, saved for in the late pre-merge days).
+           From RAFTFROM, once the net is made, what is left after upkeep goes into a pot kept for the raft, which nothing else may touch (C). */
+        if (PL.builds && !S.built.raft && d >= RAFTFROM && S.net) { const nd = BC('raft').needs, pot = S.pot = S.pot || {}; need(Object.fromEntries(Object.keys(nd).map(k => [k, nd[k] - (pot[k] || 0)])));
+          Object.keys(nd).forEach(k => { const m = Math.max(0, Math.min(S.have[k] || 0, nd[k] - (pot[k] || 0))); S.have[k] -= m; pot[k] = (pot[k] || 0) + m; });
+          if (Object.keys(nd).every(k => (pot[k] || 0) >= nd[k])) { Object.keys(nd).forEach(k => { S.have[k] += pot[k]; }); S.pot = {}; pay(nd, 'raft'); S.built.raft = 1; } }
         if (PL.builds && !S.built.platform) { for (const k of want) {   // (while the roof is going up, what they carry is kept for it: the furniture waits)
           if (S.built[k] || S.heap[k] || k === 'pit' || SIDE.includes(k)) continue; if (k === 'bench' && playId === 'bots') continue;   // the computer players cannot build the bench yet
           if (!buildOne(k)) break; }

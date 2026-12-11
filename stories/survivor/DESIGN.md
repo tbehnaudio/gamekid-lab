@@ -5242,3 +5242,13 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
   - **raft: never built**, at any size, merge or not. After the merge every piece of bamboo and twine goes to upkeep (poles for 12, mends) and furniture. Cheaper prices barely help: 20 bamboo and 10 twine lands it day 19 to 21 after the merge, but before the merge that price is reached by day 7. The camp is richer in spare bamboo before the merge than after it, so a price alone cannot make the raft a merged tribe's build. **A question for Tom.**
 - Economy page republished with the new sinks.
 - Known: `net_test.py` fails 3 checks on main too (not from this build).
+
+### 2026-12-10 19:59 to 20:04, by voice: the raft is the goal just after the merge. A DECISION; a price run (NOT BUILT, waits on "build")
+- Tom asked what happens if one player saves up for it; when it would matter most. Claude: right after the merge, when the game squeezes time; the raft's gift is time. Tom: "That's kind of when I was thinking about it too." Asked to log it and find a price that lands it just after the merge: "Yes, as long as that doesn't put it below the other fishing equipment. But maybe if we find out it does put it below, eh, maybe that's not a bad thing. I don't know."
+- **So:** the raft is the post-merge goal, saved for in the late pre-merge days.
+- **Simulator:** saving is now real: from a set day, once the net is made, what is left after upkeep goes into a pot only the raft may use (C). Without a pot the raft is never built (the pile is spent on mends and poles first).
+- **Run (the merge shape, ten seasons), the day the raft lands:**
+  - saving from day 9: 60 bamboo + 40 twine (today's price): day 22 to 23; 40 + 30: day 21; 30 + 30: day 21; 30 + 20: day 17.
+  - saving from day 5 or 7 changes nothing at 30 twine: day 21. **Twine coming back is the clock**, not when saving starts.
+  - **The cost:** while the pot fills, grinders' empty bellies go from 6% to about 19% (40 + 30) or 28% (30 + 30); a mixed tribe from 20% to about 25%. The pot takes twine the poles would have been mended with.
+- **So:** at the net's own twine price (30) the raft lands about day 21, a week after the merge. To land it in the first days after the merge it would need 20 twine or less, below the net. **Claude's pick: 40 bamboo and 30 twine** (not below the net, a little dearer in bamboo; about day 21, at a real hunger cost to whoever saves, which is the "private payoff, public cost" Tom liked). Asked of Tom.
