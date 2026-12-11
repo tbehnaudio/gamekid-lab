@@ -47,6 +47,8 @@ The picture is handed plain facts and nothing else. Each picture's comment says 
 | `game_fire.js` | 165 | fire, wood, the pot, cooking | `data.js` |
 | `game_fishing.js` | 167 | spear, shoals, net, pole | `data.js` |
 | `game_journal.js` | 75 | the journal: pages, the key's two sheets | `data.js` |
+| `game_places.js` | 40 | a place you step into: the loop (the hut's room; the dive next) | `data.js` |
+| `hut_room.js` | 40 | the hut's floor: a spot for each mat | `data.js`, `crew_score.js`, `crew.js` |
 
 `crew.js` is 3,249 lines (it was 4,237 before the clean-up), `data.js` 1,837 (it was 2,642). A split file reads the big file through one doorway of read-only names (`HOST`), and hands back what the big file uses. The three `game_` files are called by `data.js` at the place their lines used to stand, so everything still runs in the same order.
 

@@ -150,6 +150,14 @@
         else { const o = HOST.people.find(q => q.who === k || q.gameName === k); m = (C.mats || {})[k] || (o && o.matAt) || null; }
         if (m && (m.map || 'world') === r.map && m.x === r.x && m.y === r.y) return;
         (C.ground = C.ground || []).push({ map: r.map, x: r.x, y: r.y, item: r.item, by: 'HOST' }); delete PO[k]; any = true; }); }
+    /* THE HUT'S ROOM (2026-12-11; hut_room.js): every mat lying in a finished hut has a spot on its room's floor. A computer player's is found
+       for it here (the back wall first), and so is any mat that got in without one; a spot whose mat has left the hut goes. */
+    { const C = HOST.crew, HR = window.SURVIVOR_HUTROOM, T = C.things, rootOf = c => c.of ? T.find(q => q.id === c.of) || c : c;
+      const hutAt = m => { if (!m || (m.map || 'world') !== 'world') return null; const c = T.find(q => q.kind === 'shelter' && q.map === 'world' && q.x === m.x && q.y === m.y), r = c && rootOf(c); return r && r.walls ? r.id : null; };
+      if (HR) { const own = {}, names = Object.keys(HR.all(C));
+        Object.keys(C.mats || {}).forEach(w => { names.push(w); const h = hutAt(C.mats[w]); if (h) own[w] = h; });
+        HOST.people.forEach(p => { const B = p.cast && HOST.isBot(p) && p.cast.bot; if (!B) return; names.push(p.who); const h = hutAt(B.matAt); if (h) own[p.who] = h; });
+        if (HR.sync(C, own, names)) any = true; } }
     const sat = HOST.people.filter(p => p.chair && inChair(p)).map(p => ({ who: p.who, x: p.x, y: p.y })), was = JSON.stringify(HOST.crew.sitting || []);
     if (JSON.stringify(sat) !== was) { HOST.crew.sitting = sat; any = true; }
     if (roofTick(now)) any = true;

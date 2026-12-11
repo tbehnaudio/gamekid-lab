@@ -334,5 +334,15 @@
 /*PAINTERS*/
   function spritePic(im) { const cv = document.createElement('canvas'); cv.width = cv.height = 16; cv.getContext('2d').drawImage(im, 0, 0); return cv; }   // a body's picture as a canvas of its own, for a card
   function mirror(c, src) { const x = c.getContext('2d'); x.imageSmoothingEnabled = false; try { x.drawImage(src, 0, 0, c.width, c.height); } catch (e) { /* not ready */ } }   // the host's own game screen, shown big
-  window.SURVIVOR_HOST_PAINT = { drawIsles, drawRisk, drawLongboat, drawBoats, paintMap, drawTrails, drawIsland, drawFilm, seaTags, mapLabels, parch, bigPic, thumb, icon, cutStand, downIf, face, spritePic, mirror /*EXPORTS*/ };
+  /* THE HUT'S ROOM, FOR THE HOST (Tom, 2026-12-11; the host must see inside): its floor from above, each mat where it lies with the first letters
+     of whose it is, and a dot on a mat somebody is lying on. A stand-in. list: [{ who, x, y, d, here, pillow }]. */
+  function room(W, Hh, door, list) { const k = 24, c = document.createElement('canvas'); c.width = W * k + 8; c.height = Hh * k + 12; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+    x.fillStyle = '#3a2c1c'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#8a6a44'; x.fillRect(4, 4, W * k, Hh * k); x.fillStyle = '#d8c090'; x.fillRect(4 + door.x * k, 4 + Hh * k, k, 8);
+    x.strokeStyle = 'rgba(0,0,0,.18)'; for (let i = 1; i < Hh; i++) { x.beginPath(); x.moveTo(4, 4 + i * k + .5); x.lineTo(4 + W * k, 4 + i * k + .5); x.stroke(); }
+    x.font = 'bold 9px ui-monospace, Menlo, monospace'; x.textBaseline = 'middle'; x.textAlign = 'center';
+    list.forEach(q => { const px = 4 + q.x * k, py = 4 + q.y * k; x.fillStyle = '#4a7a3a'; x.fillRect(px + 2, py + 2, k - 4, k - 4);
+      if (q.pillow) { x.fillStyle = q.pillow === 'pillow' ? '#f4ecd0' : '#e0a030'; const r = q.d === 'up' ? [5, 3, k - 10, 5] : q.d === 'down' ? [5, k - 8, k - 10, 5] : q.d === 'left' ? [3, 5, 5, k - 10] : [k - 8, 5, 5, k - 10]; x.fillRect(px + r[0], py + r[1], r[2], r[3]); }
+      x.fillStyle = q.here ? '#fff' : '#cfe0b8'; x.fillText(String(q.who).replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase(), px + k / 2, py + k / 2 + 1); if (q.here) { x.fillStyle = '#e04040'; x.fillRect(px + k - 7, py + 3, 4, 4); } });
+    return c; }
+  window.SURVIVOR_HOST_PAINT = { drawIsles, drawRisk, drawLongboat, drawBoats, paintMap, drawTrails, drawIsland, drawFilm, seaTags, mapLabels, parch, bigPic, thumb, icon, cutStand, downIf, face, spritePic, mirror, room /*EXPORTS*/ };
 })();

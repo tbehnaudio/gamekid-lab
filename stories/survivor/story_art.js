@@ -821,6 +821,26 @@
   G.SURVIVOR_VIEW = {
     /* THE SHELTER'S INSIDE VIEW (2026-12-11), a stand-in picture: the underside of the frond roof, bamboo posts, the floor of poles, and each
        bed: its mat (if one lies there) and its owner's name; one lying there now is drawn asleep on it. Worn roof: light comes through. */
+    /* THE HUT'S ROOM (stand-in art; the rules: data.js, THE HUT IS A ROOM). m: W, H, door, look, me, mats, people. A frond wall at the back, a
+       plank floor, the doorway in the near wall. Each mat is drawn a little smaller than its square, so a thin strip of floor always shows
+       between two (Tom, 2026-12-11: "the little gap is fine"). No words: the room is the surprise. */
+    room(m) { const C2 = G.C, fw = m.W * 16, fh = m.H * 16, ox = Math.round((160 - fw) / 2), oy = 34;
+      G.rect(0, 0, 160, 144, C2.IN);
+      G.rect(ox - 8, oy - 24, fw + 16, 24, C2.MT); for (let x = ox - 8; x < ox + fw + 8; x += 8) { G.rect(x, oy - 22, 6, 17, C2.EM); G.rect(x + 2, oy - 6, 2, 4, C2.EM); }   // the back wall: fronds
+      for (let k = 0; k < m.look * 6; k++) G.rect(ox + (k * 37) % (fw - 4), oy - 21 + (k * 11) % 15, 3, 2, C2.CR);   // (light through a worn roof)
+      G.rect(ox, oy, fw, fh, C2.WN); for (let y = 0; y < m.H; y++) { G.rect(ox, oy + y * 16 + 15, fw, 1, C2.AM); for (let x = (y % 2) * 24 + 12; x < fw; x += 48) G.rect(ox + x, oy + y * 16, 1, 15, C2.AM); }   // the floor: planks
+      G.rect(ox - 8, oy - 2, fw + 16, 2, C2.AM); G.rect(ox - 8, oy, 8, fh + 8, C2.MT); G.rect(ox + fw, oy, 8, fh + 8, C2.MT); G.rect(ox - 6, oy, 2, fh + 8, C2.EM); G.rect(ox + fw + 4, oy, 2, fh + 8, C2.EM);   // the side walls
+      const dx = ox + m.door.x * 16; G.rect(ox - 8, oy + fh, fw + 16, 8, C2.MT); for (let x = ox - 8; x < ox + fw + 8; x += 8) G.rect(x, oy + fh + 1, 6, 6, C2.EM);                                               // the near wall
+      G.rect(dx - 1, oy + fh, 18, 8, C2.AM); G.rect(dx, oy + fh, 16, 24, C2.PE); G.rect(dx, oy + fh, 16, 2, C2.WN);                                                                                              // the doorway, and the sand outside it
+      m.mats.forEach(q => { const x = ox + q.x * 16, y = oy + q.y * 16, flat = q.d === 'left' || q.d === 'right';
+        G.rect(x + 1, y + 1, 14, 14, q.mine ? C2.CR : C2.IN); G.rect(x + 2, y + 2, 12, 12, C2.MT);
+        for (let k = 4; k < 13; k += 3) { if (flat) G.rect(x + k, y + 2, 1, 12, C2.EM); else G.rect(x + 2, y + k, 12, 1, C2.EM); }
+        if (q.pillow) { const c = q.pillow === 'pillow' ? C2.CR : C2.AM, r = q.d === 'up' ? [3, 2, 10, 4] : q.d === 'down' ? [3, 10, 10, 4] : q.d === 'left' ? [2, 3, 4, 10] : [10, 3, 4, 10]; G.rect(x + r[0], y + r[1], r[2], r[3], C2.IN); G.rect(x + r[0] + 1, y + r[1] + 1, r[2] - 2, r[3] - 2, c); } });
+      const body = q => { const x = ox + q.x * 16 + (q.step ? q.step[0] * q.off : 0), y = oy + q.y * 16 + (q.step ? q.step[1] * q.off : 0);
+        if (q.lying) { const h = q.dir === 'up' ? [5, 2, 6, 5, 4, 7, 8, 7] : q.dir === 'down' ? [5, 9, 6, 5, 4, 2, 8, 7] : q.dir === 'left' ? [2, 5, 5, 6, 7, 4, 7, 8] : [9, 5, 5, 6, 2, 4, 7, 8];   // lying on the mat, head where the mat's head is
+          G.rect(x + h[4], y + h[5], h[6], h[7], C2.PW); G.rect(x + h[0], y + h[1], h[2], h[3], C2.PE); return; }
+        const c = q.style ? G.sprite(q.style, q.dir, q.step ? 1 + (q.leg & 1) : 0) : null; if (c) { G.ctx.imageSmoothingEnabled = false; G.ctx.drawImage(c, x, y + 16 - c.height); } else { G.rect(x + 5, y + 1, 6, 6, C2.PE); G.rect(x + 4, y + 7, 8, 8, C2.PW); } };
+      m.people.concat([m.me]).sort((a, b) => a.y - b.y).forEach(body); },
     inside(m) { const C2 = G.C; G.rect(0, 0, 160, 144, C2.IN); G.rect(0, 0, 160, 34, C2.MT); for (let x = -8; x < 168; x += 8) { G.rect(x, 8, 6, 22, C2.EM); G.rect(x + 2, 28, 2, 6, C2.EM); }
       for (let k = 0; k < m.look * 6; k++) G.rect(12 + (k * 37) % 136, 4 + (k * 11) % 24, 3, 2, C2.CR);   // (light through a worn roof)
       [6, 150].forEach(x => G.rect(x, 30, 4, 100, C2.WN)); G.rect(0, 30, 160, 4, C2.AM); G.rect(0, 112, 160, 32, C2.WN); for (let y = 114; y < 144; y += 4) G.rect(0, y, 160, 1, C2.AM);
