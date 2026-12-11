@@ -5850,3 +5850,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **The real pillow: 0.2 an hour** (Tom, 15:59, on Claude's concern that at 0.1 it was too weak to fight over: "Yes, it should. Let's test it at 0.2."; and "that's the reward pillow you're talking about being better than a bench you can just make yourself"). `TUNE.sleep.pillowReal` 0.1 to 0.2: about 52 points over a season at 10 hours a night, about 3% of a score, a little under what two on a bench can earn (2 a day). Not in the simulator, which weaves and hands out no pillows, so the grades are unchanged by it: 100 / 87 / 76.
 - **No full sweep for this** (Tom, 15:56: "that giant check doesn't happen until we've built up"). Run: the four checks; `pillow_test.py` (22 checks) and `hut_inside_test.py` (two new checks) pass; sleep, sleep_any_mat, one_build, hut_break, bot_sleep, hands pass.
 - **NOT BUILT:** a pillow on the host's map (it shows in Items, In play, once it is loose); the simulator's pillows.
+
+### 2026-12-11, 16:00 to 16:01: a swap can change the number of tribes. DECIDED, NOT BUILT
+- Claude's concern, put to Tom: a swap keeps the number of tribes, and seasons will want three down to two. Tom: "Yes, in both directions, either more tribes or less tribes."
+- Why: "In these orgs, sometimes they do swaps in a unique way just to kind of make it fun. So there's been times where they will take a large game with like three tribes and then they'll swap everyone into small tribes of four." "Or it'll be two tribes. And then they'll swap everyone into ... tribes of four."
+- On where the new tribes live: "the camp [could] just [be] set up manually." So the host sets the camps by hand; nothing is worked out for him.
