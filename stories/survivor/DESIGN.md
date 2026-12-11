@@ -5591,4 +5591,5 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - Claude's pick: the small things first, the hut second with its own economy check. Tom: "Yes. Two builds sounds good to me. If that's what sounds good to you."
 - Build 1 (on "build"): Day and Night on Events; the shoal icon; tap to inspect; Always on the Schedule picker; the host's hands on the tiles; the Settings foot; 26 days; pot, machete and flint by default (the grade check); Backpack on the player card; In play; no vote at Tribal.
 - Build 2: the hut (walls, the order shown a step at a time, 13 inside, Break and the spill, mats and backpacks left inside), with the simulator setting the wall's price.
+- **One full sweep, after build 2** (Tom, 08:53: "the first build, just do local checks, and then ... after you finish the second build, then do the full check."). Build 1: the four checks, the tests for what changed, and the simulator's grade check (minutes, not the sweep) since the default gear is an economy input. Build 2: the same, then the full sweep.
 
