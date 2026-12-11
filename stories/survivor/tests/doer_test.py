@@ -43,11 +43,11 @@ with sync_playwright() as p:
     hev("() => { CREWVIEW.fillAll(); document.querySelector('#begin').click(); }"); hp.wait_for_timeout(600)
     hev("() => { CREWVIEW.crew.season.rules.bots = 'off'; CREWVIEW.crew.season.cast.forEach(c => { delete c.unplaced; }); CREWVIEW.skipOpening(true); }"); hp.wait_for_timeout(1200)
     DO = hev("() => window.SURVIVOR_CATALOG.TUNE.doer")
-    check("a quarter more (2026-12-11, 03:30): 1.9 a fish, 0.19 a stick or a piece, 0.31 a torch lit, 1.25 a snail or crab", DO == {"fish": 1.9, "wood": 0.19, "build": 0.19, "torch": 0.31, "snail": 1.25, "crab": 1.25}, DO)
+    check("the dials: 1 a fish (halved, 2026-12-11, 13:35), 0.19 a stick or a piece, 0.31 a torch lit, 1.25 a snail or crab", DO == {"fish": 1, "wood": 0.19, "build": 0.19, "torch": 0.31, "snail": 1.25, "crab": 1.25}, DO)
     A = hev("() => CREWVIEW.bots()[0].who")
     hev("(n) => { CREWVIEW.crew.season.cast.find(q => q.name === n).doer = { fish: 2, wood: 10, build: 4 }; }", A)
     q = [s for s in hev("() => CREWVIEW.scoreSources()") if s["key"] == "doer:" + A]
-    check("the host pays them: 2 fish, 10 sticks, 4 pieces is 6.46", q and abs(q[0]["v"] - 6.46) < 0.001 and q[0]["cat"] == "doer", q)
+    check("the host pays them: 2 fish, 10 sticks, 4 pieces is 4.66", q and abs(q[0]["v"] - 4.66) < 0.001 and q[0]["cat"] == "doer", q)
     hp.click("#tools [data-tool=players]"); hp.wait_for_timeout(1500); hp.click("#tab-cast [data-tot='0']"); hp.wait_for_timeout(1000)
     rows = hev("() => [...document.querySelectorAll('.srow')].map(r => r.textContent)"); hp.screenshot(path=o + "1_score.png")
     check("the tribe's score has a Doer row", rows and any("Doer" in r for r in rows), rows[:8] if rows else rows)

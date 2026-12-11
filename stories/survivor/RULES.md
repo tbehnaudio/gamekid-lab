@@ -223,6 +223,7 @@ See it all on `survivor_balance.html`.
 - A torch in someone else's hand does not light your map. The mini map is off.
 
 ## Score
+- What points are (Tom, 2026-12-11, 13:22 to 13:27): a measure of a camp member's involvement, first. Eating, fishing, building and resting are all involvement. They give a player something to do at camp while the real game (mingling, plotting) happens. The host can also turn them into an advantage whenever he likes: at a challenge, for a player after the merge, or at Tribal. Points are never spent; resources are (a husk for a torch).
 - Sources: food, water, fire, camp (built things), sleep.
 - The rate matters, not the total. Three tiers in every mechanic: easy pays least, hard pays most.
 - Players see no numbers between reveals. The score resets after each reveal.
@@ -466,7 +467,9 @@ See it all on `survivor_balance.html`.
 - 0.35 a player come out at low tide (2 game hours into the day, for 2 hours) on sand beside the water, 5 to 80 tiles from camp; picked up singly, cooked like a snail; the tide takes the rest. They took the place of half the rock grubs (net zero on food).
 
 ## Doer points (2026-12-11)
-- A fish 1.9, a stick on the fire 0.19, a piece into a build 0.19, a torch lit 0.31, a snail or crab picked up 1.25 (C). Aim: grades 100 / 85 / 75.
+- A fish 1 (Tom, 2026-12-11, 13:35; was 1.9), a stick on the fire 0.19, a piece into a build 0.19, a torch lit 0.31, a snail or crab picked up 1.25 (C). Aim: grades 100 / 85 / 75.
+- Fishing has no limit, on purpose (Tom, 2026-12-11, 13:29): the slow pace is its cap, nobody ties, and it shows commitment. What a fish pays is the dial, never how fast fish come: that one feeds bellies.
+- No one activity should be worth ten times another (Tom, 2026-12-11, 13:26).
 
 ## Games that plug in (BUILT 2026-12-11)
 - The plumbing is the same for every game: the host sets it out and starts it; it reports the finish order or a win or a loss. Each game brings its own host controls.  Those give the host hands-on control of the game's own pieces, with no confirmations: an advantage is the host using them (Tom, 2026-12-11). A game without its own module is played on the call.
