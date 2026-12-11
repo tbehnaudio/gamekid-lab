@@ -529,6 +529,7 @@
     fish_c: { hold: false, icon: steamed('fish') }, fish_d: { hold: false, icon: p => { G.items.fish.icon(p); p.px(2, 4, WN); p.px(4, 4, WN); p.px(6, 4, WN); } },   grub_c: { hold: false, icon: steamed('grub') }, snail_c: { hold: false, icon: steamed('snail') },   // dried: the fish with its scored, dried flank
     cassava_c: { hold: false, icon: steamed('cassava') }, egg_c: { hold: false, icon: steamed('egg') },
     chicken_c: { hold: false, icon: steamed('chicken') }, rice_c: { hold: false, icon: steamed('rice') },
+    coconut_h: { hold: false, icon: p => { p.disc(4, 4, 2, IN); p.disc(4, 4, 1, AM); p.px(3, 3, WN); p.px(4, 5, IN); } },   // husked: smaller and paler, the brown shell bare (stand-in)
     coconut_o: { hold: false, icon: p => { p.disc(4, 4, 3, IN); p.disc(4, 4, 2, WN); p.rect(3, 3, 3, 2, CR); p.px(4, 5, CR); } }
   });
   /* ---------------- WHAT PEOPLE WEAR, THE TRIBE BOATS, THE FILM OF THE ARRIVAL (moved here from data.js, 2026-12-09: the three drawers) ---------------- */

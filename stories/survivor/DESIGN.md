@@ -5319,3 +5319,8 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 ### 2026-12-11 01:23, by voice: a torch burns three nights on one husk. A DECISION, BUILT
 - Tom, after Claude offered three or four nights (relighting twelve torches every night was a chore; "How bad would it be if they never burned out?"; Claude: the upkeep and the husks' job would go): "Yes. Let's make it last three nights."
 - **Built:** TUNE.ttorch.nights 3 (was 2). Simulator: torch-nights lit about 63 to 75% for a tribe of six or eight, 94% at twelve; coconuts used about 144 of 192. Grades unchanged.
+
+### 2026-12-11 01:34, by voice: stand-in art; torches stay on or off; the husked coconut. BUILT
+- Tom: "Yes, let's use stand-in art. but let's keep the torches just on or off. Don't make them like the fire." **So no burning-down looks for the trail torch:** lit or dark.
+- **Built: husking is a step of its own.** A coconut in your hand at a rock: HUSK (the husk to your pack, the coconut now husked and still shut). A husked coconut at a rock: CRACK (open, no second husk). A husked coconut is food that keeps: carry it, or put it in a basket; the machete opens either kind (a whole one gives its husk as it opens). Bashing one from the pack still opens it in one go, husk and all. Stand-in picture: a smaller, paler coconut. Test: `belly_test.py`.
+- Catalogue check: a food's opened form may be named (openTo): the husked coconut opens to an open coconut.

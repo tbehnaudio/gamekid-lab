@@ -15,7 +15,7 @@ ids.forEach(id => { const t = T[id];
   ok(!!t.pile === (typeof t.pileAt === 'number'), id + ': pile and pileAt go together');
   if (t.food) { const f = t.food; ok(typeof f.raw === 'number' && f.raw >= 0, id + ': food.raw is a number, 0 or more');
     ok(f.open || (typeof f.cooked === 'number' && f.cooked >= f.raw && f.cook > 0), id + ': cooked is worth at least raw, and takes minutes to cook');
-    ok(f.open ? has(id + '_o') : has(id + '_c'), id + ': its ' + (f.open ? 'opened' : 'cooked') + ' form is a thing too (' + id + (f.open ? '_o' : '_c') + ')'); }
+    const oid = f.open ? (f.openTo || id + '_o') : id + '_c'; ok(has(oid), id + ': its ' + (f.open ? 'opened' : 'cooked') + ' form is a thing too (' + oid + ')'); }   // (openTo: a husked coconut opens to an open coconut)
 });
 { const at = ids.filter(id => T[id].pile).map(id => T[id].pileAt); ok(new Set(at).size === at.length, 'every pileAt is different (the backpack list has one order)'); }
 { const h = ids.filter(id => T[id].handsOnly).map(id => T[id].handsOnly); ok(new Set(h).size === h.length, 'every handsOnly number is different'); }
