@@ -482,6 +482,7 @@
     pack:    { name: 'BACKPACK', hold: false, icon: p => pack(p, 0, 0) },
     idol:    { hold: false, icon: p => { p.rect(2, 0, 4, 8, IN); p.rect(3, 1, 2, 6, BT); p.px(3, 2, RB); p.rect(3, 5, 2, 1, AM); } },
     advantage: { hold: false, icon: p => { p.rect(1, 1, 6, 6, IN); p.rect(2, 2, 4, 4, CR); p.rect(3, 3, 2, 1, IN); p.px(4, 5, RB); p.px(3, 5, RB); } },
+    journal: { hold: false, icon: p => { p.rect(1, 0, 7, 8, IN); p.rect(2, 1, 5, 6, RB); p.rect(1, 0, 2, 8, IN); p.rect(3, 2, 3, 1, CR); p.rect(3, 4, 3, 1, CR); p.px(7, 7, PW); } },   // a small bound book (a stand-in)
     note:    { hold: false, icon: p => { p.rect(1, 0, 6, 8, IN); p.rect(2, 1, 4, 6, BT); p.rect(3, 2, 2, 1, WN); p.rect(3, 4, 2, 1, WN); } },
     coconut: { hold: false, icon: p => { p.disc(4, 4, 3, IN); p.disc(4, 4, 2, WN); p.px(3, 3, AM); p.px(5, 3, IN); } },
     wood:    { hold: false, icon: p => { p.rect(0, 2, 8, 2, IN); p.rect(1, 2, 6, 1, AM); p.rect(0, 5, 8, 2, IN); p.rect(1, 5, 6, 1, PE); p.px(7, 2, WN); p.px(0, 5, WN); p.px(3, 4, IN); p.px(5, 4, IN); } },

@@ -5914,3 +5914,14 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - Tom: "we can leave the table, call it a luxury, and also maybe call it a red herring ... maybe the table's not worth it. Maybe it doesn't do anything. But the players are learning the economy and if they build a table, they just wasted some time. But hey, they got a table and the table gave them a camp point, and they can put their stuff on it ... right now, it just being a distraction is kind of funny enough, and I'm good with it." Closed: left as it is.
 
 **Still open:** tribe names and colours on the scoreboard; Discord.
+
+### 2026-12-11, about 17:40: the journal. BUILT
+- Tom: "Yes, simple journal would be good." "The journal is open to the host and the crew. But I think the journal is also viewable to anyone who looks in your backpack, just like in real life." "The journal would not be something that could be stolen."
+- **What it is:** every player has a journal in the backpack. A on it opens a list: four pages, then WHAT PAYS and WHAT THINGS COST. A on a page opens a box to type in (the phone's own keyboard), 240 letters a page, DONE keeps it. (C: four pages, 240 letters; `TUNE.journal`.)
+- **The key** is the last two sheets (Tom: "first two pages ... or maybe the last two"). Its numbers are read from the catalogue when the sheet opens, so a changed dial changes the sheet. It says what each activity pays and what each build costs, and nothing else.
+- **Who reads it:** the host and crew, on the player's card under Backpack. Anyone who looks into the backpack when it is set down: the written pages follow the things.
+- **It cannot be taken:** there is no way to take it out, hold it or lay it.
+- **Where it sits, a stand-in (C):** the square after a player's things, and it takes none of the nine. The two pockets under the hand hold the map and the canteen and there is no room for a third at this size. TO DECIDE WHEN TOM SEES IT: leave it there, or redraw the pockets as three.
+- **The guide** (`G.JOURNAL`, "The backpack") no longer says a backpack can be looked into.
+- New file `game_journal.js` (rules; the picture is in `story_art.js`). New test `journal_test.py` (20 checks); a host check added to `backpack_test.py`.
+- NOT BUILT: the real pillow and other reward rates are left off the key on purpose (C); the old engine guide is still behind GAME MENU for the host only.

@@ -20,7 +20,7 @@
   const C = G.C;
   const wire = {};                                               // a box other files may read and set: wire.lastSent (what the host was last told; '' to tell it again)
   /* THE DOORWAY for the game's other files (game_body.js, game_fire.js, game_fishing.js): what they read of this one, each a getter, read when used */
-  const GAME = { get wire() { return wire; }, get F() { return F; }, get ISLAND() { return ISLAND; }, get gain() { return gain; }, get crew() { return crew; }, get crewSave() { return crewSave; }, get drop() { return drop; }, get work() { return work; }, get packView() { return packView; }, get DAY_MS() { return DAY_MS; }, get mix() { return mix; }, get thingTile() { return thingTile; }, get meName() { return meName; }, get hasTool() { return hasTool; }, get deed() { return deed; }, get layAt() { return layAt; }, get liftAt() { return liftAt; }, get doer() { return doer; }, get onRaft() { return () => { const P = G.player, c = P && crewAt(G.mapId, P.tx, P.ty); return !!c && c.kind === 'raft'; }; }, get crewAt() { return crewAt; }, get WORD() { return WORD; }, get K() { return K; }, get FOOD() { return FOOD; }, get flintAgain() { return flintAgain; }, get SMART_WORD() { return SMART_WORD; }, get cut() { return cut; }, get ground() { return ground; }, get lvlAt() { return lvlAt; }, get ts() { return ts; }, get groundTake() { return groundTake; }, get keep() { return keep; }, get lyingAt() { return lyingAt; }, get tell() { return m => { if (chan) chan.postMessage(m); }; }, get say() { return say; } };
+  const GAME = { get wire() { return wire; }, get F() { return F; }, get ISLAND() { return ISLAND; }, get gain() { return gain; }, get crew() { return crew; }, get crewSave() { return crewSave; }, get drop() { return drop; }, get work() { return work; }, get packView() { return packView; }, get DAY_MS() { return DAY_MS; }, get mix() { return mix; }, get thingTile() { return thingTile; }, get meName() { return meName; }, get hasTool() { return hasTool; }, get deed() { return deed; }, get layAt() { return layAt; }, get liftAt() { return liftAt; }, get doer() { return doer; }, get onRaft() { return () => { const P = G.player, c = P && crewAt(G.mapId, P.tx, P.ty); return !!c && c.kind === 'raft'; }; }, get crewAt() { return crewAt; }, get WORD() { return WORD; }, get K() { return K; }, get FOOD() { return FOOD; }, get flintAgain() { return flintAgain; }, get SMART_WORD() { return SMART_WORD; }, get cut() { return cut; }, get ground() { return ground; }, get lvlAt() { return lvlAt; }, get ts() { return ts; }, get groundTake() { return groundTake; }, get keep() { return keep; }, get lyingAt() { return lyingAt; }, get tell() { return m => { if (chan) chan.postMessage(m); }; }, get say() { return say; }, get tellMine() { return tellMine; }, get STEP_NAME() { return STEP_NAME; }, get THIRST_NAME() { return THIRST_NAME; } };
   const say = (t, o) => G.say(t, o);
   const F = () => G.S.flags;
   G.overlays = G.overlays || [];
@@ -247,7 +247,7 @@
      firewood, six bamboo and six of a food. The hands are a tenth spot of their own. What the host gives always goes in: with
      no slot free it makes one more, which is gone again when the backpack is back to nine. */
   const PACK = CAT.TUNE.pack;
-  const packRoom = () => Math.max(0, PACK.slots - packSlots().length);
+  const packRoom = () => Math.max(0, PACK.slots - packSlots().filter(q => !q.free).length);   // the journal takes none of the nine
   /* WHAT YOU EARN NEEDS A FREE SQUARE OR A FREE HAND (Tom, 2026-12-07, of food from the pot and a fish on the spear going in past
      nine: "that breaks the rule about the tenth square being only for a gift from the host"). With both full: "Nothing happens."
      No words. true: it went in (a square first, then the hands). */
@@ -726,7 +726,7 @@
     const P = G.player, f = F();
     const out = G.map.world ? { x: G.map.world.x0 + P.tx + P.mx, y: G.map.world.y0 + P.ty + P.my } : null;   // out on the big island: the place in whole-island tiles
     tellMine();
-    const msg = { t: 'pos', me: meName(), tools: toolsHeld(), holds: holdsList(), who: G.HOSTMODE ? 'HOST' : 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, seat: f.seat || null, chair: f.chair || null, crouch: !!(G.survivorCrouching && G.survivorCrouching()), torch: f.hand === 'torch_l' ? 'lit' : f.hand === 'torch' ? 'hand' : (f.torch || 0) > 0 ? 'pack' : f.torchSet ? 'holder' : null, carry: BOXES[f.hand] ? f.hand : null, look: G.survivorPose ? G.survivorPose() : null, has: (f.finds || []).map(n => n.name), belly: stepOf(belly().v), fed: Math.round(belly().fed * 10) / 10, thirst: thirstLvl(), drank: Math.round(thirst().fed * 100) / 100, deeds: f.deeds || null, doer: f.doer || null };
+    const msg = { t: 'pos', me: meName(), tools: toolsHeld(), holds: holdsList(), who: G.HOSTMODE ? 'HOST' : 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, seat: f.seat || null, chair: f.chair || null, crouch: !!(G.survivorCrouching && G.survivorCrouching()), torch: f.hand === 'torch_l' ? 'lit' : f.hand === 'torch' ? 'hand' : (f.torch || 0) > 0 ? 'pack' : f.torchSet ? 'holder' : null, carry: BOXES[f.hand] ? f.hand : null, look: G.survivorPose ? G.survivorPose() : null, has: (f.finds || []).map(n => n.name), belly: stepOf(belly().v), fed: Math.round(belly().fed * 10) / 10, thirst: thirstLvl(), drank: Math.round(thirst().fed * 100) / 100, deeds: f.deeds || null, doer: f.doer || null, diary: JOURNAL.written() ? f.diary : null };
     const key = JSON.stringify(msg); if (key === wire.lastSent) return;
     wire.lastSent = key; msg.at = Date.now(); chan.postMessage(msg);
     if (!G.HOSTMODE) try { localStorage.setItem('survivor-presence', JSON.stringify(msg)); } catch (e) { /* fine */ }
@@ -877,6 +877,7 @@
     if (f.notes && f.notes.length) l.push('Notes: ' + f.notes.length);
     PILE.forEach(q => { if (f[q[0]]) l.push(q[1] + ': ' + f[q[0]]); });
     Object.keys(f.carry || {}).forEach(k => { const c = f.carry[k]; if (c.n) l.push(c.name + ': ' + c.n); });   // carried whole, by name
+    if (JOURNAL.written()) l.push('\nJOURNAL\n' + JOURNAL.text(f.diary));   // whoever looks in the backpack can read it (Tom, 2026-12-11)
     return l.length ? l.join('\n') : 'Empty, apart from sand.';
   }
   G.packInside = inside;
@@ -932,6 +933,7 @@
     each(f.advantage || 0, { icon: 'advantage', n: 1, name: 'ADVANTAGE', says: 'Keep it secret.' });
     (f.finds || []).forEach(n => out.push(n.item === 'wbuff' ? { icon: 'wbuff', n: 1, name: 'WRAPPED BUFF', wbuff: true, says: 'Open it.' } : { icon: n.item === 'idol' || n.item === 'advantage' || n.item === 'note' ? n.item : 'note', n: 1, name: String(n.name || 'A FIND').toUpperCase(), read: [n.name, n.text || ''] }));
     (f.notes || []).forEach(t => out.push({ icon: 'note', n: 1, name: 'NOTE', read: ['NOTE', t || 'Nothing is written on it.'] }));
+    out.push(JOURNAL.slot());                                      // THE JOURNAL (game_journal.js): always there, after the things, and it takes no square of the nine
     return out;
   }
   /* THE POCKETS (Tom, 2026-12-07, 08:45: "like how backpacks have a little water bottle spot"; "I want the map in its own pocket above
@@ -975,6 +977,7 @@
        A on it in the backpack opens it: it is gone from the backpack, the host's page is told, and it sends this player's new look. */
     if (sl.wbuff) { const f = F(), i = (f.finds || []).findIndex(n => n.item === 'wbuff'); if (i >= 0) f.finds.splice(i, 1); G.audio.sfx('win');
       if (chan) chan.postMessage({ t: 'play', what: 'buff', who: meName() }); wire.lastSent = ''; G.autosave(); G.toast('YOUR NEW BUFF'); return true; }
+    if (sl.journal) { await JOURNAL.open(); return false; }
     if (sl.read) { await G.panel(String(sl.read[0]).toUpperCase(), sl.read[1]); return false; }
     await say(sl.says); return false;
   }
@@ -1006,6 +1009,7 @@
     if (q.then === 'map') await openMap();
   }
   G.openPack = openPack;
+  G.survivorPackSlots = packSlots; G.survivorPackRoom = packRoom;   // (tests)
   addEventListener('pointerdown', e => {                          // a tap picks a thing; a second tap on it is A; a tap on the bottom lines shuts the pack
     const q = packView; if (!q || e.target !== G.cv || G.dlg || G.listUI) return; e.stopPropagation(); e.preventDefault();
     const r = G.cv.getBoundingClientRect(), x = (e.clientX - r.left) * G.W / r.width, y = (e.clientY - r.top) * G.H / r.height;
@@ -1028,11 +1032,13 @@
     else if (w.slot && w.slot.drink != null) { name = w.slot.name; line = 'Thirst: ' + THIRST_NAME[thirstLvl()].toLowerCase() + '.'; act = 'A USE'; }
     else if (w.slot && w.slot.map) { name = 'MAP'; act = 'A USE'; }
     else if (w.kind === 'hand') { name = f.hand ? 'IN HAND: ' + handName() : 'EMPTY HANDS'; const big = BOXES[f.hand] || HANDS_ONLY.indexOf(f.hand) >= 0; line = !f.hand ? '' : big ? 'Carried by hand.' : ''; act = f.hand && !big ? 'A PUT AWAY' : ''; }
-    else if (w.slot) { const sl = w.slot; name = sl.name; if (sl.eat) { const base = sl.eat.replace(/_[cod]$/, ''), d = FOOD[base], lvl = /_c$/.test(sl.eat) ? d.cooked : /_d$/.test(sl.eat) ? d.dried : /_o$/.test(sl.eat) ? d.raw : d.open ? -1 : d.raw; line = lvl === -1 ? 'Shut. Crack it on a rock.' : !lvl ? 'Cook it first.' : 'Eat it: belly ' + STEP_NAME[lvl].toLowerCase() + '.'; act = 'A TAKE OUT'; } else { line = sl.read ? 'Something is written.' : sl.says; act = sl.read ? 'A READ' : sl.take ? 'A TAKE OUT' : ''; } }
+    else if (w.slot) { const sl = w.slot; name = sl.name; if (sl.eat) { const base = sl.eat.replace(/_[cod]$/, ''), d = FOOD[base], lvl = /_c$/.test(sl.eat) ? d.cooked : /_d$/.test(sl.eat) ? d.dried : /_o$/.test(sl.eat) ? d.raw : d.open ? -1 : d.raw; line = lvl === -1 ? 'Shut. Crack it on a rock.' : !lvl ? 'Cook it first.' : 'Eat it: belly ' + STEP_NAME[lvl].toLowerCase() + '.'; act = 'A TAKE OUT'; } else if (sl.journal) { line = 'Yours to write in.'; act = 'A OPEN'; } else { line = sl.read ? 'Something is written.' : sl.says; act = sl.read ? 'A READ' : sl.take ? 'A TAKE OUT' : ''; } }
     else { name = q.slots.length ? 'EMPTY' : 'EMPTY BACKPACK'; line = q.slots.length ? '' : 'Apart from sand.'; }
     G.SURVIVOR_VIEW.pack({ at: q.at, r: q.r, c: q.c, k: q.k, s: q.s, top: q.top, slots: q.slots, gone, mat: hasMat(), hand: f.hand, pockets: pockets(), PV, SIDE, SP, name, line, act });
   });
 
+  const JOURNAL = window.SURVIVOR_G_JOURNAL(GAME);   // (game_journal.js, loaded before this file; it runs here)
+  G.survivorJournal = JOURNAL;                                   // (tests)
   const { GAMEDAY, K, BELLY, FOOD, STEP_NAME, stepOf, belly, eat, THIRST, THIRST_NAME, thirst, thirstLvl, drink, wellUse, NIGHT } = window.SURVIVOR_G_BODY(GAME);   // (game_body.js, loaded before this file; it runs here)
   const { FIRE, potOn, lvlAt, stickNow, sticksLeft, woodTree, sticksTook, fireUse } = window.SURVIVOR_G_FIRE(GAME);   // (game_fire.js, loaded before this file; it runs here)
   /* ---------------- the sleeping mat: where you wake ---------------- */
@@ -1531,7 +1537,7 @@
     { id: 'pole', title: 'The bamboo pole', text: 'Made from 2 bamboo and 3 twine (BUILD). Face the sea and press {A}. Drop the float and wait. The wait is long most times, short now and then. When the float goes under, press {A} at once. One fish a trip. Where the water ripples the wait is short.' },
     { id: 'fish', title: 'Spearfishing', text: 'With the spear in your hands, face the sea and press {A}. A fish comes by now and then as a shadow. Throw where it is going, not where it is. Three throws. A hit and you go back with it.' },
     { id: 'fire', title: 'Fire and cooking', text: 'A fire burns the wood you give it and then goes out. Sticks lie under big trees. Only flint lights it: the tribe flint, or the flint rock lying somewhere in your camp. Put the pot on, put food in, and come back when it is done.' },
-    { id: 'pack', title: 'The backpack', text: 'It is a thing in the world, not a menu. You wear it on your back. Set it down and it stays there. What you find only goes in if it is with you. Anyone can look inside one set down. Only its owner can take from it or move it.' }
+    { id: 'pack', title: 'The backpack', text: 'It is a thing in the world, not a menu. You wear it on your back. Set it down and it stays there. What you find only goes in if it is with you. Only its owner can take from it or move it.' }
   ];
   G.goalText = function (f) {
     if (!hasMat()) return 'Weave a sleeping mat: BUILD, 3 pine leaves.';

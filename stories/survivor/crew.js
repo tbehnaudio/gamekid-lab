@@ -189,7 +189,7 @@
     else return;
     if (m.deeds && p.cast) p.cast.deeds = Object.assign(p.cast.deeds || {}, m.deeds);
     if (m.doer && p.cast) p.cast.doer = Object.assign({}, m.doer);   // the jobs that pay their doer, as their game counts them   // what they have done for the tribe, as their game counts it (the computer players' votes)
-    p.tools = m.tools || {}; p.gameName = m.me || 'YOU'; p.holds = Array.isArray(m.holds) ? m.holds : [];              // what tools ride with them, and what their game calls itself (THE TOOLS GO HOME)
+    p.tools = m.tools || {}; p.gameName = m.me || 'YOU'; p.holds = Array.isArray(m.holds) ? m.holds : []; p.diary = Array.isArray(m.diary) ? m.diary : null;              // what tools ride with them, and what their game calls itself (THE TOOLS GO HOME)
     const moved = !p.seen || p.map !== m.map || p.x !== m.x || p.y !== m.y;
     if (p.seen && moved) p.trail.push([p.map, p.x, p.y]);
     if (p.trail.length > 14) p.trail.shift();
@@ -2651,6 +2651,8 @@
       if (p.packAt) bx.appendChild(make('div', 'tag', 'Set down'));
       if (!L.length) bx.appendChild(make('div', 'hint', 'Empty'));
       L.forEach(h => { const r = make('div', 'row'); r.setAttribute('data-hold', h.k); r.appendChild(PAINT().icon(h.find ? (h.find.item || 'note') : h.k)); r.appendChild(make('span', 'grow', esc(h.name) + (h.hand ? ' <small>in hands</small>' : ''))); r.appendChild(make('b', '', h.n > 1 ? '\u00d7' + h.n : '')); bx.appendChild(r); });
+      /* THEIR JOURNAL (Tom, 2026-12-11, 16:12: "the journal is open to the host and the crew"): the pages with words on them, to read */
+      (p.diary || []).forEach((t, i) => { if (!t || !String(t).trim()) return; const r = make('div', 'jpage'); r.setAttribute('data-jpage', i + 1); r.appendChild(make('b', '', 'Journal, page ' + (i + 1))); r.appendChild(make('div', '', esc(String(t)).replace(/\n/g, '<br>'))); bx.appendChild(r); });
       box.appendChild(bx); }
     colEl.appendChild(box);
   }
