@@ -53,13 +53,12 @@ window.SURVIVOR_G_BODY = function (HOST) {
     return B;
   }
   G.survivorBelly = belly; G.survivorStep = () => stepOf(belly().v);
-  G.survivorEat = one => eat(one);   // (tests: eat one thing by its key, e.g. 'fish_d')
+  G.survivorEat = one => eat(one);   // (tests: eat one thing by its key, e.g. 'fish_c')
   async function eat(one) {
     const f = HOST.F(), list = [];
     Object.keys(FOOD).forEach(id => {
       const d = FOOD[id];
       if (f[id + '_c'] > 0) list.push([id + '_c', HOST.WORD[id] + ', COOKED X' + f[id + '_c'], d.cooked]);
-      if (d.dried && f[id + '_d'] > 0) list.push([id + '_d', HOST.WORD[id] + ', DRIED X' + f[id + '_d'], d.dried]);   // (the drying rack)
       if (d.open) { if (f[id + '_o'] > 0) list.push([id + '_o', HOST.WORD[id] + ', OPEN X' + f[id + '_o'], d.raw]); if (f[id] > 0) list.push([id, HOST.WORD[id] + ', WHOLE X' + f[id], -1]); }
       else if (f[id] > 0) list.push([id, HOST.WORD[id] + ', RAW X' + f[id], d.raw]);
     });

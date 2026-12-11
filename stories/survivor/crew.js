@@ -2664,6 +2664,32 @@
           if (!SN.ground.includes(G.islandGround(x, y)) || !shaded || thingAt('world', x, y) || crew.ground.some(g => g.map === 'world' && g.x === x && g.y === y)) continue;
           crew.ground.push({ map: 'world', x, y, item: 'snail', by: 'ISLAND', snail: k }); N.n[k] = (N.n[k] || 0) + 1; any = true; } }); }
     if (any) save();
+    crabTick(now, S, I);
+  }
+  /* SHORE CRABS (Tom, 2026-12-11, 03:28: "do the crabs, make that part of the build"; 03:31: "a net zero on the food supply. Even
+     considering this being land"). The night snail's daytime twin: each day TUNE.crab.perHead a player come out round each tribe's camp,
+     at low tide (TUNE.crab.tide game hours into the day, for TUNE.crab.stay hours), each on a sand tile right beside the water, between band tiles of the camp's beach. Picked up singly,
+     cooked like a snail, a doer point. The tide takes those left. Net zero: they took the place of half the rock grubs. */
+  const crabMemo = {};
+  function crabSpots(camp, b, CB) {
+    if (crabMemo[camp]) return crabMemo[camp]; const out = [], R = CB.band[1];
+    for (let y = b.y - R; y <= b.y + R; y++) for (let x = b.x - R; x <= b.x + R; x++) { const d = Math.hypot(x - b.x, y - b.y); if (d < CB.band[0] || d > R || !CB.ground.includes(G.islandGround(x, y))) continue;
+      if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => CB.shore.includes(String(G.islandGround(x + i, y + j)).split('~')[0]))) out.push([x, y]); }
+    return (crabMemo[camp] = out);
+  }
+  function crabTick(now, S, I) {
+    const CB = window.SURVIVOR_CATALOG.TUNE.crab; if (!CB || !(CB.perHead > 0)) return; let any = false;
+    const dawn = SCH.islandDawn(S, now), st = crew.crabDay || (crew.crabDay = {});
+    const into = I.night ? -1 : I.day - I.next / 3600000, low = into >= CB.tide && into < CB.tide + CB.stay;   // game hours into the day; the low tide
+    if (!low || st.dawn !== dawn) { const n0 = crew.ground.length; crew.ground = crew.ground.filter(g => !g.crab); any = crew.ground.length !== n0; if (st.dawn !== dawn) crew.crabDay = { dawn, n: {} }; }
+    if (low) { const N = crew.crabDay, frac = 1;
+      S.tribes.forEach((tr, ti) => { const players = S.cast.filter(c => c.tribe === ti).length; if (!players) return; const quota = Math.round(CB.perHead * players), due = Math.min(quota, Math.ceil(quota * frac)), k = tr.name;
+        const b = G.islandBeach(tr.camp); if (!b) return;
+        const spots = crabSpots(tr.camp, b, CB);   // the sand by the water within the band (worked out once a camp: a ring of random tries seldom lands on a thin beach)
+        for (let tries = 0; (N.n[k] || 0) < due && tries < 40 && spots.length; tries++) { const [x, y] = spots[Math.floor(Math.random() * spots.length)];
+          if (thingAt('world', x, y) || crew.ground.some(g => g.map === 'world' && g.x === x && g.y === y)) continue;
+          crew.ground.push({ map: 'world', x, y, item: 'crab', by: 'ISLAND', crab: k }); N.n[k] = (N.n[k] || 0) + 1; any = true; } }); }
+    if (any) save();
   }
   const { FEED_KEY, CATS3, scoreBox, fireTribe, scoreSources, SLEEP, onOwnMat, asleep, sitting, sleepTick, scoreTick } = window.SURVIVOR_SCORE;   // (crew_score.js, loaded before this file)
   const nice = v => (Math.round(v * 10) / 10).toFixed(1);

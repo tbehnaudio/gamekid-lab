@@ -13,7 +13,7 @@ for i in range(60):
     pg.keyboard.press("z"); pg.wait_for_timeout(220)
 pg.wait_for_timeout(2600)
 camps = ev("() => G.ISLAND_SET.bounds.filter(b => b.kind === 'camp').map(b => { const l = G.survivorLiveRocks(b.name); return [b.name, l.length, l.filter(k => G.survivorGrubToday(+k.split(',')[0], +k.split(',')[1])).length]; })")
-print("   camps:", camps); check("every camp has 24 live rocks, and 6 of them hide a grub today", all(c[1] == 24 and c[2] == 6 for c in camps), camps)
+print("   camps:", camps); check("every camp has 24 live rocks, and 3 of them hide a grub today (half a grub a player: the shore crabs took the other half, 2026-12-11)", all(c[1] == 24 and c[2] == 3 for c in camps), camps)
 live = ev("() => G.survivorLiveRocks('TAVUA: NORTH-EAST CAMP').map(k => k.split(',').map(Number))")
 withg = [r for r in live if ev("([x, y]) => G.survivorGrubToday(x, y)", r)]; without = [r for r in live if r not in withg]
 reach = lambda r: ev("([x, y]) => [[0, 1], [1, 0], [-1, 0], [0, -1]].some(d => 'sgp'.includes(G.islandGround(x + d[0], y + d[1])))", r)   # a rock at the water's edge may have no side to stand on: use ones that do

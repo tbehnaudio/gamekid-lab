@@ -102,7 +102,7 @@ function season(playId, n) {
       if (hr === 0) people.forEach(p => { p.spent = 0; });
       const capOf = p => { const hrW = 3600 * effI(p); if (!BUDGET) return hrW; const on = PL.mix ? PL.mix[p.k % PL.mix.length] : (PL.on || 1); return Math.max(0, Math.min(hrW, BUDGET * Math.min(1, on) * effI(p) - (p.spent || 0))); };
       const caps = up.map(capOf), pool0 = caps.reduce((a, c) => a + c, 0);
-      let pool = pool0; D.awake += up.length; const HD = { fish: 0, wood: 0, build: 0, torch: 0 };   // this hour's jobs, for the doer points                       // seconds of hands this hour
+      let pool = pool0; D.awake += up.length; const HD = { fish: 0, wood: 0, build: 0, torch: 0, snail: 0, crab: 0 };   // this hour's jobs, for the doer points                       // seconds of hands this hour
       const spend = (s, what) => { if (s > pool) return false; pool -= s; D.mins[what] += s / 60; return true; };
       /* 1. the fire: wood before it drops a level */
       /* the weather this hour: 0 clear, 1 rain, 2 storm (Tom, 2026-12-10: "a clear ladder"). A storm is rain and more. */
@@ -196,7 +196,11 @@ function season(playId, n) {
       /* NIGHT SNAILS (Tom, 2026-12-11): T.snail.perHead a player come out each night on damp ground; whoever is on as the light goes walks out and
          picks them up one by one (as food they are a grub's equal: raw 1, cooked 2); those not picked crawl away by dawn */
       if (T.snail && T.snail.perHead > 0 && !night && isNight((hr + 1) % cyc) && up.length) { let q = Math.round(T.snail.perHead * people.length);
-        while (q > 0 && spend(WORK + walk(T.snail.band) / 4, 'food')) { q--; S.raw.grub++; D.found.snail++; } }
+        while (q > 0 && spend(WORK + walk(T.snail.band) / 4, 'food')) { q--; S.raw.grub++; D.found.snail++; HD.snail++; } }
+      /* SHORE CRABS (Tom, 2026-12-11): T.crab.perHead a player come out at low tide, T.crab.tide game hours into the day, on the sand by the water;
+         whoever is on then walks out and picks them up (a grub's equal as food); the tide takes the rest. */
+      if (T.crab && T.crab.perHead > 0 && (hr % cyc) === (T.crab.tide || 0) && up.length) { let q = Math.round(T.crab.perHead * people.length);
+        while (q > 0 && spend(WORK + (T.crab.catch || 0) * TICK / 60 + walk(T.crab.band) / 4, 'food')) { q--; S.raw.grub++; D.found.crab = (D.found.crab || 0) + 1; HD.crab++; } }
       /* THE TRAIL TORCHES (Tom, 2026-12-10): each burns a coconut husk a night. In the last hour of light whoever is on lights them, a husk each; with too few
          husks they knock down and open coconuts for more (the open coconut is food for later). TORCHN: torches a player (C, "two or three each"). */
       if (PL.builds && S.built.ttorch && !night && isNight((hr + 1) % cyc) && up.length) { const want = Math.ceil(TORCHN * people.length / T.ttorch.nights); let lit = 0;   // (a lit one burns T.ttorch.nights nights: each dusk only those that have gone out)
@@ -215,7 +219,7 @@ function season(playId, n) {
       S.traps.forEach(q => { if (q.worn) return; q.age++; let acc = 0, have = 0; T.trap.gaps.forEach(x => { acc += x * 24; if (q.age >= acc) have++; });   // one fish more for each gap passed (as many as it holds: gaps.length)
         if (have && up.length && spend(PRESS * 4 + walk([0, T.shoal.band]) / 4, 'food')) { S.raw.fish += have; D.found.fish += have; D.found.openFish += have; HD.fish += have; S.trapFish += have; q.wear += have; q.age = 0; if (q.wear >= T.trap.lasts) q.worn = true; } });
       /* DOER POINTS (Tom, 2026-12-10, 08:47): this hour's jobs pay those who were on, shared evenly among them (the simulator does not say who did which) */
-      if (up.length) { const all = HD.fish * T.doer.fish + HD.wood * T.doer.wood + HD.build * T.doer.build + HD.torch * (T.doer.torch || 0), we = up.reduce((a, p) => a + effI(p), 0); up.forEach(p => { p.doer = (p.doer || 0) + all * effI(p) / we; }); }
+      if (up.length) { const all = HD.fish * T.doer.fish + HD.wood * T.doer.wood + HD.build * T.doer.build + HD.torch * (T.doer.torch || 0) + HD.snail * (T.doer.snail || 0) + HD.crab * (T.doer.crab || 0), we = up.reduce((a, p) => a + effI(p), 0); up.forEach(p => { p.doer = (p.doer || 0) + all * effI(p) / we; }); }
       people.forEach((p, i) => { bellyRun(p, 1); thirstRun(p, 1); if (night && p.mat && PL.nights === 'asleep') { const bed = (PL.mix ? (i + d) % people.length : i) < C.BUILDS.platform.wide ? (S.built.shelter ? 'roof' : S.built.platform ? 'platform' : 'mat') : 'mat', look = Math.floor(S.wear); if (!wet || bed === 'roof') p.slept += bed === 'roof' && look > 0 ? T.sleep.worn[look - 1] : T.sleep[bed]; } });   // a worn roof pays less, rain or shine   // the first three have the shelter's spots (its inside, with room for all, is not built yet)
       { let h = 1; while (h > 0) { const l = lvlRaw(); if (!l) break; const edge = l === 3 ? T.fire.hours * 2 / 3 : l === 2 ? T.fire.hours / 3 : 0, dt = Math.min(h, S.fire - edge || h); const hp = T.fire.pts[Math.min(l, cap)] * dt; if (FIREON) { people.forEach(p => { const k = up.includes(p) ? 1 : FIREAWAY; p.fire = (p.fire || 0) + k * hp / people.length; S.firePts += k * hp / people.length; }); } else S.firePts += hp; S.fire -= dt; h -= dt; if (dt <= 0) break; } }
       if (PL.sits && S.built.bench && hr < T.sleep.pairHours) people.slice(0, 2).forEach(p => { p.sat += T.sleep.pair; });

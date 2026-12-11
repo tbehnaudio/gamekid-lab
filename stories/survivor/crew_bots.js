@@ -358,7 +358,7 @@
     deedOf(p.cast, 'build', m); doerOf(p.cast, 'build', m);
     if (!Object.keys(lackOf(c)).length) { if (c.kind === 'site') { if (B.lays) { HOST.crew.things = HOST.crew.things.filter(q => q !== c); (HOST.crew.ground = HOST.crew.ground || []).push({ map: c.map, x: c.x, y: c.y, item: B.lays }); }
         else { c.kind = B.becomes || c.makes; delete c.makes; delete c.need; delete c.got; delete c.gave; delete c.heap; HOST.crew.things.filter(q => q.of === c.id).forEach(q => { q.kind = c.kind; delete q.heap; });
-          if (c.kind === 'firepit') { c.until = 0; c.wood = 0; c.score = 0; } if (c.kind === 'trap') { c.t = Date.now(); c.wear = 0; } if (c.kind === 'dryrack') c.fish = []; if (c.kind === 'woodrack') c.wood = 0; if (c.kind === 'table') c.spots = []; if (c.kind === 'torchstand') c.torches = []; } }
+          if (c.kind === 'firepit') { c.until = 0; c.wood = 0; c.score = 0; } if (c.kind === 'trap') { c.t = Date.now(); c.wear = 0; } if (c.kind === 'woodrack') c.wood = 0; if (c.kind === 'table') c.spots = []; if (c.kind === 'torchstand') c.torches = []; } }
       else { const mk = u.makes; delete c.up; if (B.sets) { c[B.sets] = true; HOST.quiet(); return m; } c.kind = mk; if (mk === 'shelter') c.wear = { v: 0, t: Date.now() }; HOST.crew.things.filter(q => q.of === c.id).forEach(q => { q.kind = mk; }); } }
     HOST.quiet(); return m; }
   const startedNear = (p, id) => { const B = (HOST.TAB('BUILDS'))[id] || {}; return HOST.crew.things.some(c => c.map === 'world' && nearHome(p, c) && (c.kind === id || (B.sets && c.kind === B.on && c[B.sets]) || (c.kind === 'site' && c.makes === id) || (c.up && c.up.makes === id))); };
@@ -492,7 +492,11 @@
     /* NIGHT SNAILS (catalog.js, TUNE.snail; Tom, 2026-12-11): one lying out round camp is picked up and cooked or eaten, as a grub is */
     const snailG = dial('food') > 0 ? (HOST.crew.ground || []).filter(g => g.snail && g.map === 'world' && nearHome(p, g, 70) && !botClaim['snail' + g.x + ',' + g.y]).map(g => [Math.abs(g.x - p.x) + Math.abs(g.y - p.y), g]).sort((a, b) => a[0] - b[0]).map(q => q[1])[0] : null;
     add('snail', snailG ? BRAIN.needSnail : 0, dial('food') * tilt, () => { const g = snailG, job = { kind: 'snail', claim: 'snail' + g.x + ',' + g.y, limit: BOTS.jobMins * 3600 }, pk1 = botPack(p.cast);
-      return botGo(p, job, [g.x, g.y], () => { const i = (HOST.crew.ground || []).indexOf(g); if (i < 0) return botHome(p); HOST.crew.ground.splice(i, 1); pk1.snail = (pk1.snail || 0) + 1; deedOf(p.cast, 'food'); HOST.quiet(); botCookFind(p, p.job, 'snail'); }); });
+      return botGo(p, job, [g.x, g.y], () => { const i = (HOST.crew.ground || []).indexOf(g); if (i < 0) return botHome(p); HOST.crew.ground.splice(i, 1); pk1.snail = (pk1.snail || 0) + 1; deedOf(p.cast, 'food'); doerOf(p.cast, 'snail'); HOST.quiet(); botCookFind(p, p.job, 'snail'); }); });
+    /* SHORE CRABS (catalog.js, TUNE.crab; Tom, 2026-12-11): the day's twin of the snail, picked up the same way */
+    const crabG = dial('food') > 0 ? (HOST.crew.ground || []).filter(g => g.crab && g.map === 'world' && nearHome(p, g, 90) && !botClaim['crab' + g.x + ',' + g.y]).map(g => [Math.abs(g.x - p.x) + Math.abs(g.y - p.y), g]).sort((a, b) => a[0] - b[0]).map(q => q[1])[0] : null;
+    add('crab', crabG ? BRAIN.needSnail : 0, dial('food') * tilt, () => { const g = crabG, job = { kind: 'crab', claim: 'crab' + g.x + ',' + g.y, limit: BOTS.jobMins * 3600 }, pk1 = botPack(p.cast);
+      return botGo(p, job, [g.x, g.y], () => { const i = (HOST.crew.ground || []).indexOf(g); if (i < 0) return botHome(p); HOST.crew.ground.splice(i, 1); pk1.crab = (pk1.crab || 0) + 1; deedOf(p.cast, 'food'); doerOf(p.cast, 'crab'); HOST.quiet(); botCookFind(p, p.job, 'crab'); }); });
     add('trap', trapT ? BRAIN.needTrap : 0, dial('food') * tilt, () => { const job = { kind: 'trap', claim: 'trap' + trapT.id, limit: BOTS.jobMins * 3600 }, pk1 = botPack(p.cast);
       return botGo(p, job, [trapT.x, trapT.y], () => { const n = trapT.kind === 'trap' ? GG.survivorTrapFish(trapT) : 0; if (n > 0) { pk1.fish = (pk1.fish || 0) + n; GG.survivorTrapTake(trapT, n); deedOf(p.cast, 'food', n); doerOf(p.cast, 'fish', n); HOST.quiet(); } botHome(p); }); });
     /* THE ROOF (Tom, 2026-12-10, 07:11: computer players do "everything that a real player would do"). When the tribe's roof shows wear (a
