@@ -510,7 +510,7 @@
      map shows them all and can take them away. */
   const ground = () => (Array.isArray(crew.ground) ? crew.ground : (crew.ground = []));
   G.survivorGround = () => ground();                              // for tests and tools: the one list
-  function groundAdd(rec) { rec.by = meName(); ground().push(rec); crewSave(); }
+  function groundAdd(rec) { rec.by = meName(); if (rec.item === 'ttorch_l' && rec.lit == null) rec.lit = F().handLit || Date.now(); ground().push(rec); crewSave(); }   // (a lit torch keeps when it was lit: it burns out at the next dawn)
   function groundTake(here) { const g = ground().find(o => same(o, here)) || null; crew.ground = ground().filter(o => !same(o, here)); crewSave(); return g; }
   function tellMine() {                                          // this player's mat and set-down backpack, as the crew knows them
     const f = F(), me = meName(), m = crew.mats || (crew.mats = {}), k = crew.packs || (crew.packs = {}), was = JSON.stringify([m[me], k[me]]);
@@ -1262,7 +1262,7 @@
   G.survivorLiveRocks = name => { const b = ((G.ISLAND_SET && G.ISLAND_SET.bounds) || []).find(q => q.name === name); return b ? campLive(b) : []; };   // for the host's page and for tests
   G.survivorGrubToday = (wx, wy) => { const b = campAt(wx, wy); if (!b) return false; const day = dayNo(); return campLive(b).slice().sort((p, q) => { const a = p.split(','), c = q.split(','); return mix(+a[0], +a[1], day) - mix(+c[0], +c[1], day); }).slice(0, grubsAt(b)).indexOf(wx + ',' + wy) >= 0; };
   /* a coconut is opened on a rock the slow way: six bashes (the machete does it at once: see eat) */
-  const bash = (x, y) => work(x, y, 6, 'BASH', async () => { const f = F(); f.coconut--; f.coconut_o = (f.coconut_o || 0) + 1; G.toast('COCONUT OPEN'); G.autosave(); });
+  const bash = (x, y) => work(x, y, 6, 'BASH', async () => { const f = F(); f.coconut--; f.coconut_o = (f.coconut_o || 0) + 1; f.husk = (f.husk || 0) + 1; G.toast('COCONUT OPEN. HUSK +1'); G.autosave(); });   // (the husk comes off first: every coconut opened gives one, Tom, 2026-12-10)
   USE.rk = USE.r;
   ['Tb', 'Tl', 'N'].forEach(id => { USE[id] = USE.t; });         // the other trees of the real set: sticks lie under them too
   HUT.concat(BURE).forEach(id => { USE[id] = USE.H; });
@@ -1415,15 +1415,20 @@
      Your backpack's view (MENU) can TAKE OUT a thing into your hands. The first time you hold each kind of thing, one line
      tells you what it is for. Things set down stay where you put them, for you (on the shared server: later). */
   const NOT_HELD = CAT.VIEWS.NOT_HELD();   // these go straight into the pack, kept secret (till 2026-12-07 the canteen was here too: it is a thing like any other now)
-  /* THE TRAIL TORCH (Tom, 2026-12-06 and 12-07, by voice). One bamboo and one frond, from the Build list. Built, it stands where it
+  /* THE TRAIL TORCH (Tom, 2026-12-06 and 12-07, by voice). One bamboo (2026-12-10; it was one bamboo and one frond), from the Build list. Built, it stands where it
      was built, unlit ("Starts unlit. You'd have to light it from another lit torch or light it from a campfire that's already
      lit"; "you would not be able to light a torch with a flint rock or a flint"). "You can plant a torch and then you can grab it
      and walk with it lit"; "picked up and moved and used but they just can't be destroyed"; "anyone can pick it up. That's the
-     survivor way." Hands only: it never goes in a backpack. It never burns out (a storm will put it out, when storms come).
+     survivor way." Hands only: it never goes in a backpack. It burns out at dawn and is lit again with a husk (2026-12-10, below; it never burnt out before).
      Lit, planted or in your own hand, it lights the map a screen wide ("holding a torch while lit keeps the map lit around you").
      HOW: it is a thing like any other you hold: A in front of one picks it up, {A2} plants it in front of you. Holding one, A at a
      burning fire lights it, and A at another torch passes the flame whichever way it can go. */
   const TRAIL = CAT.VIEWS.TRAIL();
+  /* IT BURNS OUT EACH NIGHT (Tom, 2026-12-10, 10:23 to 10:35: "What if they just burn out? and you have to relight them with another torch?";
+     fed a coconut husk each night). A torch lit before the island's last dawn is out: the one in your hand here, the planted ones on the
+     host's page (crew_score.js, torchTick). Lighting one burns a husk from the lighter's pack. */
+  G.overlays.push(function torchOut() { if (G.tick % 30) return; const f = G.S && F(), S = crew.season, SC = window.SURVIVOR_SCHEDULE; if (!f || f.hand !== 'ttorch_l' || !S || !S.begun || !SC) return;
+    if ((f.handLit || 0) < SC.islandDawn(S, Date.now())) { f.hand = 'ttorch'; wire.lastSent = ''; G.toast('THE TORCH BURNT OUT'); G.autosave(); } });
   /* TORCHES THAT WAIT FOR FREE HANDS, AND THE TRIBAL TORCH GOING OUT AT CAMP (Tom, 2026-12-07). A torch the host gives, or one handed
      back at Tribal while the hands were full, cannot go in the backpack any more: it comes to hand the moment the hands are free.
      And: "It goes home with them after every tribal", and, a minute later, "tribal torch goes out as soon as they exit the set." So it
@@ -1437,7 +1442,7 @@
   });
   const holdable = id => !!WORD[id] && NOT_HELD.indexOf(id) < 0;
   const HAND_HINT = {
-    ttorch: 'A trail torch. A burning fire lights it.', ttorch_l: 'Lit. {A2} plants it.',
+    ttorch: 'A trail torch. A fire and a husk light it.', ttorch_l: 'Lit. {A2} plants it.',
     coconut: 'Shut tight. Face a rock and press {A} to crack it.', coconut_o: 'Open. Press {A} to drink and eat it.',
     fish: 'Cook it at the fire for a fuller belly.', grub: 'Cook it at the fire, or press {A} to eat it raw.', snail: 'Cook it at the fire.',
     cassava: 'It has to be cooked. Take it to the fire.', chicken: 'It has to be cooked. Take it to the fire.', egg: 'Cook it at the fire.',
@@ -1557,8 +1562,10 @@
     if (!holdable(l.item)) { const o = G.OBJECTS[G.mapId + ':' + q.x + ',' + q.y]; if (o) G.runScript(o); return true; }   // an idol, a note: into the pack, as before
     if (TRAIL[l.item] && TRAIL[f.hand] && l.item !== f.hand) {   // one of the two is burning: flame passes from torch to torch
       const here0 = ISLAND.where(G.mapId, q.x, q.y);
-      if (f.hand === 'ttorch_l') { const g = ground().find(o => same(o, here0)); if (g) { liftAt(here0); g.item = 'ttorch_l'; layAt(g, 'ttorch_l'); crewSave(); } }
-      else f.hand = 'ttorch_l';
+      if (carried('husk') < 1) { G.audio.sfx('bump'); G.toast('IT NEEDS A HUSK'); return true; }   // the one being lit burns a husk (Tom, 2026-12-10)
+      f.husk--;
+      if (f.hand === 'ttorch_l') { const g = ground().find(o => same(o, here0)); if (g) { liftAt(here0); g.item = 'ttorch_l'; g.lit = Date.now(); layAt(g, 'ttorch_l'); crewSave(); } }
+      else { f.hand = 'ttorch_l'; f.handLit = Date.now(); }
       G.audio.sfx('select'); G.flash && G.flash(2); G.toast('LIT'); wire.lastSent = ''; G.autosave(); return true; }
     const here = ISLAND.where(G.mapId, q.x, q.y);
     if (notYourTorch(here, l.item) || notYours(here, l.item)) return true;
@@ -1569,7 +1576,7 @@
     if (held && !stow(true)) { if (NEEDS_BOX[held]) return true;   // it would spill: nothing happens
       if (BOXES[held]) { liftAt(here); groundTake(here); boxDown(q); toHand(l.item); return true; }   // A CONTAINER SWAPS TOO (Tom, 2026-12-07: "Let's follow the same rule. Let's do the swap"; "I don't want the messages for sure")
       swap = held; f.hand = null; }
-    liftAt(here); groundTake(here);
+    const g0 = ground().find(o => same(o, here)); liftAt(here); groundTake(here); if (l.item === 'ttorch_l') f.handLit = (g0 && g0.lit) || Date.now();
     if (swap) { const rec = Object.assign(ISLAND.where(G.mapId, q.x, q.y), { item: swap }); groundAdd(rec); layAt(rec, swap); }
     toHand(l.item); return true;
   }
@@ -1586,17 +1593,18 @@
     if (id === 'map') return () => openMap();                     // the map in the hands: A opens it
     if (id === 'canteen_f') return async () => { f.hand = 'canteen'; thirst().v = 1; G.audio.sfx('select'); wire.lastSent = ''; G.toast('THIRST: HIGH. ' + THIRST.pts[3] + ' AN HOUR'); G.autosave(); };   // the canteen in the hands: A drinks
     const q = front(), lvl = eatLevel(id);
-    if (id === 'coconut' && rockAhead(q)) return () => work(q.x, q.y, 6, 'CRACK', async () => { f.hand = 'coconut_o'; G.audio.sfx('win'); G.toast(HAND_HINT.coconut_o); G.autosave(); });
+    if (id === 'coconut' && rockAhead(q)) return () => work(q.x, q.y, 6, 'CRACK', async () => { f.hand = 'coconut_o'; f.husk = (f.husk || 0) + 1; G.audio.sfx('win'); G.toast('HUSK +1. ' + HAND_HINT.coconut_o); G.autosave(); });
     if (/^torch/.test(id) && fireAhead(q)) return async () => { G.audio.sfx('bump'); G.toast('IT LIGHTS AT TRIBAL'); };   // the tribal torch is lit only at Tribal's fire (Tom, 2026-12-07)
     if (TRAIL[id] && fireAhead(q)) {                            // a trail torch at the camp fire: a burning fire lights it. No flint lights a torch (Tom, 2026-12-07)
       const w = ISLAND.where(G.mapId, q.x, q.y), pit = (crew.things || []).find(c => c.kind === 'firepit' && same(c, w)), lit = !!pit && lvlAt(pit, Date.now()) > 0;
-      if (id === 'ttorch' && lit) return async () => { f.hand = 'ttorch_l'; G.audio.sfx('select'); G.flash && G.flash(2); G.toast('LIT'); wire.lastSent = ''; G.autosave(); };
+      if (id === 'ttorch' && lit && carried('husk') < 1) return async () => { G.audio.sfx('bump'); G.toast('IT NEEDS A HUSK'); };   // a torch burns a coconut husk a night (Tom, 2026-12-10)
+      if (id === 'ttorch' && lit) return async () => { f.husk--; f.hand = 'ttorch_l'; f.handLit = Date.now(); G.audio.sfx('select'); G.flash && G.flash(2); G.toast('LIT'); wire.lastSent = ''; G.autosave(); };
       if (id === 'ttorch') return async () => { G.audio.sfx('bump'); G.toast('THE FIRE IS COLD'); };
       return async () => { await fireUse(q.x, q.y); }; }
     if (fireAhead(q)) { const c0 = crewAt(G.mapId, q.x, q.y); if (c0 && c0.up && upWants(c0.up).some(k => carried(k) > 0)) return async () => upGive(c0); return async () => { stow(true); await fireUse(q.x, q.y); }; }          // the fire's own choices: feed it, cook
     const P = G.player, solid = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y);
     if (lvl != null && !solid) return async () => {
-      if (lvl === -1) { if (!cut()) return say('Shut tight. Crack it on a rock first.'); f.hand = 'coconut_o'; G.toast('OPEN.'); return; }
+      if (lvl === -1) { if (!cut()) return say('Shut tight. Crack it on a rock first.'); f.hand = 'coconut_o'; f.husk = (f.husk || 0) + 1; G.toast('OPEN. HUSK +1'); return; }
       if (!lvl) return say('That has to be cooked first. Take it to the fire.');
       const B = belly(); if (stepOf(B.v) >= lvl) return say('You are too full for that. It would not fill you any more.');
       f.hand = null; B.v = lvl / 2; G.audio.sfx('select'); wire.lastSent = ''; G.toast('BELLY: ' + STEP_NAME[lvl] + '. ' + lvl + ' AN HOUR'); G.autosave();

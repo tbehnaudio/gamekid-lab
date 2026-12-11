@@ -196,6 +196,11 @@
     for (; t0 + k * cyc < b; k++) { const n0 = t0 + k * cyc + dayMs, n1 = t0 + (k + 1) * cyc; sum += Math.max(0, Math.min(b, n1) - Math.max(a, n0)); }
     return sum / H;
   }
-  const api = { KINDS, DEFAULTS, kind, shape, build, rebuildFrom, sum, dayName, dateOf, time12, clock, mins, forPlayers, ISLAND, island, islandTurn, islandNight };
+  /* the moment the island's present day began (the last dawn): a trail torch lit before it has burnt out (Tom, 2026-12-10) */
+  function islandDawn(season, now) {
+    const C = Object.assign({}, ISLAND, (season && season.clock) || {}), H = 3600000, t0 = C.start != null ? C.start : ((season && season.begunAt) || 0), t = now == null ? Date.now() : now;
+    const cyc = (Math.max(0.25, C.day) + Math.max(0.25, C.night)) * H; return t0 + Math.floor((t - t0) / cyc) * cyc;
+  }
+  const api = { islandDawn, KINDS, DEFAULTS, kind, shape, build, rebuildFrom, sum, dayName, dateOf, time12, clock, mins, forPlayers, ISLAND, island, islandTurn, islandNight };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SURVIVOR_SCHEDULE = api;
 })(typeof window !== 'undefined' ? window : globalThis);

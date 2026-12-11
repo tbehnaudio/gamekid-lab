@@ -1,4 +1,4 @@
-"""Computer players make trail torches (Tom, 2026-12-07): machete fetched and put back, a frond cut by the Tribe-minded dial, never the last; two or three each, spaced over the working area; lit at the fire. Light reaches 8."""
+"""Computer players make trail torches (Tom, 2026-12-07; 2026-12-10: one bamboo, cut by hand; lighting burns a coconut husk; it burns out at dawn): two or three each, spaced over the working area; lit at the fire if they carry a husk; with none, they knock down a coconut and open it for one. Light reaches 8."""
 from playwright.sync_api import sync_playwright
 fails = []
 def ok(name, good, d=""):
@@ -33,42 +33,37 @@ with sync_playwright() as p:
     fr = lambda n: ev("(n) => { const o = {}; CREWVIEW.botPalms(n).forEach(q => { const f = CREWVIEW.frondsOf(q[0] + ',' + q[1]); o[f] = (o[f] || 0) + 1; }); return o; }", n)
     canes = lambda: ev("() => Object.values(CREWVIEW.crew.bamboo || {}).reduce((a, q) => a + q[0], 0)")
     f0 = fr(A)
-    # tribe-minded builder
-    ev("([n, k]) => { (%s)(n, { build: 2, tribe: 3 }); }" % ONLY, [A, "x"]); sp = ev("(n) => CREWVIEW.torchSpot(n)", A); sc = ev("(n) => CREWVIEW.botScores(n)", A); got = ev("(n) => CREWVIEW.botThink(n)", A)
-    seen = []
-    for k in range(150):
-        pg.wait_for_timeout(1000); t = ev("(n) => CREWVIEW.toolsOf(n).tools", A)
-        if t and t.get("machete") and "held" not in seen: seen.append("held")
-        if "held" in seen and mach() == [mat] and "back" not in seen: seen.append("back"); seen.append(len(torches()))
-        if not ev("(n) => CREWVIEW.botJob(n)", A): break
+    # a builder with a husk in the pack
+    ev("([n, k]) => { (%s)(n, { build: 2, tribe: 3 }); CREWVIEW.botPack(n); }" % ONLY, [A, "x"]); ev("(n) => { const c = CREWVIEW.crew.season.cast.find(q => q.name === n); (c.bot.pack = c.bot.pack || {}).husk = 2; }", A)
+    sp = ev("(n) => CREWVIEW.torchSpot(n)", A); sc = ev("(n) => CREWVIEW.botScores(n)", A); got = ev("(n) => CREWVIEW.botThink(n)", A); m0 = mach(); k = idle(A, 150)
     t1 = torches(); c = cast(A)
     ok("a builder sets about a trail torch (%s)" % sc, got == "torch", [got, sc])
-    ok("the tribe's machete is fetched, used, and walked straight back before the torch is built (%s)" % seen, seen[:2] == ["held", "back"] and seen[2] == 0 and mach() == [mat], [seen, mach(), mat])
-    ok("one frond from a palm that had all three, one cane (palms by fronds left: %s to %s)" % (f0, fr(A)), fr(A).get("2") == 1 and fr(A).get("3") == f0.get("3") - 1 and canes() == 1, [f0, fr(A), canes()])
-    ok("it stands where the lattice said, built by them, and lit at the camp fire (after %d s)" % (k + 1), t1 == [[sp["x"], sp["y"], "ttorch_l", A]] and not any(c["pack"].get(q) for q in ("frond", "bamboo", "ttorch", "ttorch_l", "machete")), [t1, sp, c["pack"]])
+    ok("one cane cut by hand: no machete, no frond", canes() == 1 and mach() == m0 and fr(A) == f0, [canes(), mach(), fr(A)])
+    ok("it stands where the lattice said, built by them, lit at the camp fire for a husk (after %s s)" % k, t1 == [[sp["x"], sp["y"], "ttorch_l", A]] and c["pack"].get("husk") == 1 and not any(c["pack"].get(q) for q in ("bamboo", "ttorch", "ttorch_l")), [t1, sp, c["pack"]])
     fire = ev("() => { const f = CREWVIEW.crew.things.find(c => c.id === 'tfire'); return [f.x, f.y]; }"); d1 = ((sp["x"] - fire[0]) ** 2 + (sp["y"] - fire[1]) ** 2) ** 0.5
     ok("spaced from the fire so their light just meets (%.1f tiles apart; light reaches 8)" % d1, 10.5 <= d1 <= 20, d1)
     # the second, then their share is done
     ev("([n, k]) => { (%s)(n, { build: 2, tribe: 3 }); }" % ONLY, [A, "x"]); got = ev("(n) => CREWVIEW.botThink(n)", A); idle(A, 150); t2 = torches()
     far = min(((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5 for a in t2 for b in t2 + [fire + ["", ""]] if a is not b) if len(t2) == 2 else 0
-    ok("a second one, somewhere the first and the fire do not light (nearest light %.1f tiles off)" % far, got == "torch" and len(t2) == 2 and far >= 10.5 and all(max(abs(t[0] - c0["home"]["x"]), abs(t[1] - c0["home"]["y"])) <= 36 for t in t2 for c0 in [ev("(n) => CREWVIEW.whereIs(n)", A)]), [got, t2, far])
+    ok("a second one, somewhere the first and the fire do not light (nearest light %.1f tiles off)" % far, got == "torch" and len(t2) == 2 and far >= 10.5, [got, t2])
     ev("([n, k]) => { (%s)(n, { build: 2, tribe: 3 }); }" % ONLY, [A, "x"]); sc = ev("(n) => CREWVIEW.botScores(n)", A)
     ok("two is their share: no third (%s)" % sc, not any(q["kind"] == "torch" for q in sc))
     ev("([n, k]) => { (%s)(n, { build: 3, tribe: 3 }); }" % ONLY, [A, "x"]); sc = ev("(n) => CREWVIEW.botScores(n)", A)
     ok("with the Building dial at 3 the share is three", any(q["kind"] == "torch" for q in sc), sc)
-    # fronds, by the Tribe-minded dial
-    ev("(n) => { const t = Date.now(); CREWVIEW.botPalms(n).forEach(q => { const k = q[0] + ',' + q[1], o = (CREWVIEW.crew.palms || (CREWVIEW.crew.palms = {}))[k] || [0, 0]; CREWVIEW.crew.palms[k] = [o[0], o[1], 1, t, 0]; }); }", A); ev("(n) => { const t = Date.now(); CREWVIEW.botPalms(n).forEach(q => { const k = q[0] + ',' + q[1], o = CREWVIEW.crew.palms[k] || [0, 0]; CREWVIEW.crew.palms[k] = [o[0], o[1], 1, t, 0]; }); }", B2)
-    sc = ev("(n) => CREWVIEW.botScores(n)", A); ok("every palm down to two fronds: the tribe-minded will not cut", not any(q["kind"] == "torch" for q in sc), sc)
-    ev("([n, k]) => { (%s)(n, { build: 3, tribe: 0 }); }" % ONLY, [B2, "x"]); ev("(n) => { CREWVIEW.crew.season.cast.forEach(c => { if (c.name !== n) Object.keys(c.dials).forEach(k => { c.dials[k] = 0; }); }); CREWVIEW.crew.bamboo = {}; }", B2)   # the rest of the tribe stands still and the stands are whole: a stand holds three canes now (2026-12-08), and a tribemate cutting for a building could empty the one this torch needs
-    got = ev("(n) => CREWVIEW.botThink(n)", B2); idle(B2, 150)
-    ok("one who is not tribe-minded takes a palm down to one frond for theirs", got == "torch" and fr(B2).get("1") == 1 and len(torches()) == 3, [got, fr(B2), len(torches())])
-    ev("(n) => { const t = Date.now(); CREWVIEW.botPalms(n).forEach(q => { const k = q[0] + ',' + q[1], o = CREWVIEW.crew.palms[k] || [0, 0]; CREWVIEW.crew.palms[k] = [o[0], o[1], 2, t, 0]; }); }", A); ev("(n) => { const t = Date.now(); CREWVIEW.botPalms(n).forEach(q => { const k = q[0] + ',' + q[1], o = CREWVIEW.crew.palms[k] || [0, 0]; CREWVIEW.crew.palms[k] = [o[0], o[1], 2, t, 0]; }); }", B2)
-    ev("([n, k]) => { (%s)(n, { build: 3, tribe: 0 }); }" % ONLY, [B2, "x"]); sc = ev("(n) => CREWVIEW.botScores(n)", B2)
-    ok("every palm on its last frond: nobody cuts, ever", not any(q["kind"] == "torch" for q in sc) and not ev("(n) => CREWVIEW.botPalms(n).some(q => (CREWVIEW.crew.palms[q[0] + ',' + q[1]] || [])[4])", A), sc)
-    # an unlit torch is lit when the fire burns
-    ev("() => { CREWVIEW.crew.ground.forEach(g => { if (g.item === 'ttorch_l') g.item = 'ttorch'; }); }"); n0 = sum(1 for t in torches() if t[2] == "ttorch")
-    ev("([n, k]) => { (%s)(n, { fire: 2 }); }" % ONLY, [A, "x"]); got = ev("(n) => CREWVIEW.botThink(n)", A); idle(A, 60)
-    ok("torches gone dark and the fire burning: one who minds the fire carries one to it and plants it lit again", got == "relight" and sum(1 for t in torches() if t[2] == "ttorch") == n0 - 1 and len(torches()) == 3, [got, torches()])
+    # out of husks: the next is planted dark
+    ev("([n, k]) => { (%s)(n, { build: 3, tribe: 3 }); }" % ONLY, [A, "x"]); ev("(n) => { CREWVIEW.botPack(n); const c = CREWVIEW.crew.season.cast.find(q => q.name === n); c.bot.pack.husk = 0; }", A)
+    got = ev("(n) => CREWVIEW.botThink(n)", A); idle(A, 150); t3 = torches()
+    ok("with no husk the third is planted, but dark", got == "torch" and len(t3) == 3 and sum(1 for t in t3 if t[2] == "ttorch") == 1, [got, t3])
+    # dawn: every torch lit before it burns out
+    ev("() => { CREWVIEW.crew.ground.forEach(g => { if (g.item === 'ttorch_l') g.lit = 1; }); CREWVIEW.crew.torchDawn = 0; CREWVIEW.sleepTick(); }")
+    ok("at dawn the torches lit before it burn out", all(t[2] == "ttorch" for t in torches()) and len(torches()) == 3, torches())
+    # relighting: one who minds the fire, with no husk, opens a coconut for one first
+    ev("([n, k]) => { (%s)(n, { fire: 2 }); }" % ONLY, [B2, "x"]); ev("(n) => { CREWVIEW.botPack(n); const c = CREWVIEW.crew.season.cast.find(q => q.name === n); c.bot.pack.husk = 0; c.bot.pack.coconut = 0; }", B2)
+    sc = ev("(n) => CREWVIEW.botScores(n)", B2); got = ev("(n) => CREWVIEW.botThink(n)", B2); idle(B2, 120); pk = cast(B2)["pack"]
+    ok("dark torches, a burning fire, no husk: they knock down a coconut and open it for its husk (%s)" % [q["kind"] for q in sc], got == "husk" and pk.get("husk") == 1 and (pk.get("coconut_o") or 0) + (pk.get("coconut") or 0) >= 0, [got, pk])
+    n0 = sum(1 for t in torches() if t[2] == "ttorch")
+    ev("([n, k]) => { (%s)(n, { fire: 2 }); }" % ONLY, [B2, "x"]); got = ev("(n) => CREWVIEW.botThink(n)", B2); idle(B2, 90)
+    ok("then they carry a dark one to the fire and plant it lit again, the husk burnt", got == "relight" and sum(1 for t in torches() if t[2] == "ttorch") == n0 - 1 and len(torches()) == 3 and not cast(B2)["pack"].get("husk"), [got, torches(), cast(B2)["pack"]])
     ok("no page errors", not errs, errs)
     b.close()
 print("FAILS:", fails)

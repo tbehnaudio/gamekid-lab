@@ -60,7 +60,7 @@ with sync_playwright() as p:
     ev("(n) => { const c = CREWVIEW.crew.season.cast.find(q => q.name === n); c.bot.w.t -= 7 * 3600000; }", A); ok("empty again, and the canteen empty: back to the well", ev("(n) => CREWVIEW.botThink(n)", A) == "water")
     ev("([n, k]) => { (%s)(n, {}); }" % ONLY, [A, "x"]); ev("(n) => CREWVIEW.botThink(n)", A)
     # BUILDING, by the beach
-    ev("([n, k]) => { (%s)(n, { build: 3 }); }" % ONLY, [B2, "x"]); sc = ev("(n) => CREWVIEW.botScores(n)", B2); got = ev("(n) => CREWVIEW.botThink(n)", B2)
+    ev("([n, k]) => { (%s)(n, { build: 3 }); const c = CREWVIEW.crew.season.cast.find(q => q.name === n); c.bot.torches = 3; }" % ONLY, [B2, "x"]); sc = ev("(n) => CREWVIEW.botScores(n)", B2); got = ev("(n) => CREWVIEW.botThink(n)", B2)   # (its torches made already: since 2026-12-10 a torch needs no machete, and would come first)
     site = ev("() => CREWVIEW.crew.things.find(c => c.kind === 'site')")
     me = ev("(n) => CREWVIEW.whereIs(n)", B2)
     ok("a builder with nothing built: they start the first thing the camp lacks, a firewood rack (%s)" % sc, got == "build" and site and site["makes"] == "woodrack" and site["by"] == B2, [got, site])

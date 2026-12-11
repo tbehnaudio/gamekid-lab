@@ -481,6 +481,8 @@
        once, paler than a frond, with the saw edge of the real one. */
     leaf:    { hold: false, icon: p => { [[0, 7], [1, 6], [2, 5], [3, 4], [4, 3], [5, 2], [6, 1], [7, 0]].forEach(([x, y]) => p.px(x, y, TL)); [[1, 7], [2, 6], [3, 5], [4, 4], [5, 3], [6, 2], [7, 1]].forEach(([x, y]) => p.px(x, y, MT)); [[0, 6], [2, 4], [4, 2], [6, 0]].forEach(([x, y]) => p.px(x, y, EM)); p.px(7, 2, EM); } },
     frond:   { hold: false, icon: p => { [[0, 6], [1, 5], [2, 4], [3, 3], [4, 2], [5, 1], [6, 0]].forEach(([x, y]) => p.px(x, y, WN)); [[1, 4], [2, 3], [3, 2], [4, 1], [2, 6], [3, 5], [4, 4], [5, 3], [6, 2], [3, 6], [5, 4]].forEach(([x, y]) => p.px(x, y, EM)); p.px(1, 3, MT); p.px(3, 1, MT); p.px(4, 5, TL); p.px(6, 3, TL); p.px(7, 1, EM); } },
+    /* a coconut husk (2026-12-10): a wedge of brown fibre, frayed at the edges; a trail torch burns one a night (stand-in) */
+    husk:    { hold: false, icon: p => { p.rect(1, 2, 6, 4, IN); p.rect(2, 3, 4, 2, WN); p.px(3, 3, AM); p.px(5, 4, AM); [[0, 3], [7, 4], [2, 1], [5, 6], [1, 6], [6, 1]].forEach(([x, y]) => p.px(x, y, WN)); } },
     /* twine: a small hank of twisted hibiscus bark, pale, tied round the middle (2026-12-09) */
     twine:   { hold: false, icon: p => { p.rect(1, 2, 6, 5, IN); p.rect(2, 1, 4, 7, IN); p.rect(2, 2, 4, 5, BT); p.rect(2, 3, 4, 1, PE); p.rect(2, 5, 4, 1, PE); p.rect(3, 2, 1, 5, CR); p.rect(1, 4, 6, 1, WN); } },
     /* a loose stone, for ringing a fire pit (2026-12-09): rounded, grey-lilac like the island's rocks, lit from above */

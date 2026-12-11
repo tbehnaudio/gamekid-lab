@@ -51,5 +51,6 @@ if rk:
     if ev("() => !!G.listUI"): pg.keyboard.press("z"); pg.wait_for_timeout(800)      # a live rock asks first: bash, or turn it over. Bash is the first choice and is the first bash
     for k in range(4): pg.keyboard.press("z"); pg.wait_for_timeout(800)
     n5 = F("coconut_o"); pg.keyboard.press("z"); pg.wait_for_timeout(1200); check("a coconut opens on a rock on the sixth bash", n5 == 0 and F("coconut_o") == 1 and F("coconut") == 0, [n5, F("coconut_o"), F("coconut")])
+    check("opening it gives a husk (2026-12-10: for the trail torches)", F("husk") == 1, F("husk"))
 else: print("   no rock found near: bashing not checked")
 check("no page errors", not errs, errs); print("FAILS:", fails)

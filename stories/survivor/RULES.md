@@ -209,7 +209,8 @@ See it all on `survivor_balance.html`.
 ## Torches
 - Tribal torch: one a player in the whole world. Hands only. Lit only on the Tribal set, out as it leaves. Goes home with its player.
 - A snuffed torch stays at Tribal as a record. The host can bring a forgotten torch.
-- Trail torch: starts unlit. Lit at a camp fire or from another lit trail torch. Never burns out. Cannot be destroyed. Hands only. Anyone can pick it up.
+- Trail torch: one bamboo (2026-12-10). Starts unlit. Lit at a camp fire or from another lit trail torch; each lighting burns one coconut husk from the lighter's pack. Burns out at the island's next dawn. Cannot be destroyed. Hands only. Anyone can pick it up.
+- Husks: every coconut opened (on a rock, with the machete, or bashed) gives one husk into the pack. Computer players with no husk and a dark torch at camp knock down a coconut and open it for one.
 - Drawing: slim, one shape, handle never changes length, flame on top. Trail torch is the same shape in green.
 - No torch on the map. Lose it and you ask the host.
 - TODO: the player designs their own torch.
