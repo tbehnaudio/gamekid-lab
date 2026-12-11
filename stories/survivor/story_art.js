@@ -389,6 +389,11 @@
       p.rect(6, 13, 6, 1, IN); p.rect(7, 12, 4, 1, TL); },
     rock: p => { p.disc(7, 9, 5, IN); p.disc(7, 9, 4, LV); p.disc(12, 12, 3, IN); p.disc(12, 12, 2, PW); p.px(5, 7, CR); p.px(6, 7, CR); p.px(11, 11, LV); p.rect(4, 13, 6, 1, PW); },
     log: p => { p.rect(1, 7, 14, 7, IN); p.rect(2, 8, 12, 5, WN); p.rect(2, 8, 12, 1, AM); p.rect(11, 8, 3, 5, PE); p.rect(12, 9, 1, 3, AM); p.px(5, 10, IN); p.px(8, 11, IN); p.px(4, 12, AM); },
+    /* landmarks (2026-12-11), stand-in pictures */
+    ruin: p => { p.rect(1, 9, 14, 6, IN); p.rect(2, 10, 12, 4, WN); p.rect(2, 4, 2, 6, IN); p.rect(2, 5, 1, 4, AM); p.rect(12, 6, 2, 4, IN); p.rect(12, 7, 1, 2, AM); [[4, 8], [7, 9], [10, 8]].forEach(([x, y]) => { p.rect(x, y, 2, 1, BT); p.px(x + 2, y - 1, AM); }); p.rect(5, 11, 2, 3, IN); },
+    canoe: p => { p.rect(1, 10, 14, 3, IN); p.rect(2, 9, 12, 1, IN); p.rect(2, 10, 12, 2, WN); p.rect(3, 9, 10, 1, AM); p.px(1, 9, IN); p.px(14, 9, IN); p.rect(2, 13, 12, 1, PE); },
+    tiki: p => { p.rect(4, 1, 8, 14, IN); p.rect(5, 2, 6, 12, WN); p.rect(5, 4, 2, 2, IN); p.rect(9, 4, 2, 2, IN); p.px(5, 4, BT); p.px(10, 4, BT); p.rect(7, 7, 2, 3, AM); p.rect(5, 11, 6, 2, IN); p.rect(6, 11, 4, 1, BT); p.rect(4, 1, 8, 1, AM); p.rect(3, 14, 10, 1, PE); },
+    wreck: p => { p.rect(0, 9, 16, 5, IN); p.rect(1, 10, 13, 3, WN); p.rect(1, 9, 13, 1, AM); [[4, 10], [8, 11], [11, 10]].forEach(([x, y]) => p.rect(x, y, 1, 3, IN)); p.rect(9, 2, 1, 8, IN); p.rect(10, 3, 4, 4, CR); p.rect(10, 3, 4, 1, PW); p.px(13, 6, IN); p.rect(0, 14, 16, 1, PE); },
     mound: p => { p.rect(5, 8, 6, 1, AM); p.rect(3, 9, 10, 1, AM); p.rect(2, 10, 12, 4, AM); p.rect(5, 9, 6, 1, BT); p.rect(3, 10, 10, 3, BT); p.px(6, 10, CR); p.px(9, 11, PE); p.px(5, 12, PE); p.px(11, 12, PE); },
     /* a rack: where a smart item lives (Tom, 2026-12-01: "a fixed rack players cannot move"). Two posts and a bar; data.js hangs the tool on it */
     rack: p => { p.rect(3, 14, 10, 1, PE); p.rect(2, 3, 2, 12, IN); p.rect(12, 3, 2, 12, IN); p.rect(2, 4, 1, 10, WN); p.rect(12, 4, 1, 10, WN); p.rect(1, 3, 14, 2, IN); p.rect(2, 3, 12, 1, AM); },
@@ -793,8 +798,24 @@
   }
     return { armOver, foldedKick, folded, armsUp, noHands };
   })();
-  let nightDs = null, nightCv = null;
+  let nightDs = null, nightCv = null; const SHAPES = {};
+  const shapeOf = item => { if (SHAPES[item]) return SHAPES[item]; const c = document.createElement('canvas'); c.width = 8; c.height = 8; const x = c.getContext('2d'); x.drawImage(G.itemIcon(item), 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = 'rgba(20,22,40,0.55)'; x.fillRect(0, 0, 8, 8); return (SHAPES[item] = c); };
   G.SURVIVOR_VIEW = {
+    /* THE SHELTER'S INSIDE VIEW (2026-12-11), a stand-in picture: the underside of the frond roof, bamboo posts, the floor of poles, and each
+       bed: its mat (if one lies there) and its owner's name; one lying there now is drawn asleep on it. Worn roof: light comes through. */
+    inside(m) { const C2 = G.C; G.rect(0, 0, 160, 144, C2.IN); G.rect(0, 0, 160, 34, C2.MT); for (let x = -8; x < 168; x += 8) { G.rect(x, 8, 6, 22, C2.EM); G.rect(x + 2, 28, 2, 6, C2.EM); }
+      for (let k = 0; k < m.look * 6; k++) G.rect(12 + (k * 37) % 136, 4 + (k * 11) % 24, 3, 2, C2.CR);   // (light through a worn roof)
+      [6, 150].forEach(x => G.rect(x, 30, 4, 100, C2.WN)); G.rect(0, 30, 160, 4, C2.AM); G.rect(0, 112, 160, 32, C2.WN); for (let y = 114; y < 144; y += 4) G.rect(0, y, 160, 1, C2.AM);
+      const n = m.beds.length, w = 40, gap = (160 - n * w) / (n + 1);
+      m.beds.forEach((b, i) => { const x = Math.round(gap + i * (w + gap)), y = 70; G.rect(x, y, w, 36, C2.AM); G.rect(x + 1, y + 1, w - 2, 34, C2.WN);
+        if (b.who) { G.rect(x + 3, y + 4, w - 6, 28, C2.MT); for (let yy = y + 6; yy < y + 30; yy += 4) G.rect(x + 4, yy, w - 8, 1, C2.EM);
+          if (b.here) { G.rect(x + 12, y + 8, 8, 8, C2.PE); G.rect(x + 11, y + 16, 18, 10, C2.PW); G.rect(x + 13, y + 10, 2, 1, C2.IN); G.rect(x + 17, y + 10, 2, 1, C2.IN); }
+          G.text(b.who.slice(0, 6), x + 2, y + 40, C2.CR); } else G.text('FREE', x + 8, y + 40, C2.SK); });
+      G.text(G.btn('B') + ' OUT', 160 - 8 - (G.btn('B').length + 4) * 6, 132, C2.SK); },
+    /* LIZARDS AND SNAKES (2026-12-11), stand-in pictures: a small green lizard with a curled tail, legs stepping; a brown snake in waves */
+    critter(kind, x, y, t, dir) { const X = Math.round(x), Y = Math.round(y), r = (a, b, w, h, col) => G.rect(X + a, Y + b, w, h, col), f = (t >> 3) & 1;
+      if (kind === 'lizard') { r(5, 8, 6, 3, G.C.IN); r(6, 9, 4, 1, G.C.MT); r(10, 8, 3, 2, G.C.IN); r(11, 8, 1, 1, G.C.EM); r(2, 10, 4, 1, G.C.IN); r(1, 9, 1, 1, G.C.IN); r(5 + f, 11, 1, 1, G.C.IN); r(9 - f, 11, 1, 1, G.C.IN); r(5 + f, 7, 1, 1, G.C.IN); r(9 - f, 7, 1, 1, G.C.IN); return; }
+      for (let i = 0; i < 10; i++) { const yy = 10 + Math.round(Math.sin((i + t / 4) / 1.6) * 1.5); r(3 + i, yy, 1, 2, G.C.IN); r(3 + i, yy, 1, 1, i % 3 ? G.C.WN : G.C.AM); } const hx = dir === 'left' ? 2 : 13; r(hx, 9 + Math.round(Math.sin((dir === 'left' ? 0 : 9 + t / 4) / 1.6) * 1.5), 2, 2, G.C.IN); },
     /* what each line of the BUILD list costs: each resource's own picture, then x and how many. L: the engine's list box (its place, the
        row at its top, how many rows); lines: [{ needs: { bamboo: 18, ... } }]; wide: letters in the longest name (the costs start after it) */
     costs(L, lines, wide) { const ink = G.UI.ink(L.fill == null ? 0 : L.fill);
@@ -814,7 +835,7 @@
       /* THE INDUSTRY WAY (2026-12-11): small things outside the light are painted over with their bare ground first; then the colour outside
          the light is drained (a grey laid on in 'saturation', with the lights cut out of it); then the tint multiplied over all, its lights
          in stepped rings (NIGHT.steps) so the edge keeps the pixel look; never black (NIGHT.col is the floor), so shapes still read. */
-      (m.covers || []).forEach(([tx, ty, base]) => { const a = G.at(tx, ty); G.ctx.drawImage(G.tiles[base], a.x, a.y); });
+      (m.covers || []).forEach(([tx, ty, base, item]) => { const a = G.at(tx, ty); G.ctx.drawImage(G.tiles[base], a.x, a.y); if (item) G.ctx.drawImage(shapeOf(item), a.x + 4, a.y + 5); });   // a faint dark shape near you: something is there, not what
       if (!nightCv) { nightCv = document.createElement('canvas'); nightCv.width = 160; nightCv.height = 144; }
       if (!nightDs) { nightDs = document.createElement('canvas'); nightDs.width = 160; nightDs.height = 144; }
       const x = nightCv.getContext('2d'), d = nightDs.getContext('2d'), k = m.dark, w = m.dusk * (1 - k * 0.6), mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));

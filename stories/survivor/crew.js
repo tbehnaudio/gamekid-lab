@@ -1799,7 +1799,7 @@
         save(); say(cap(typeName(h)) + ' on the ground. Tap again for another, or Done.'); return;
       }
       else {
-        const c = { id: 't' + Date.now().toString(36) + Math.floor(Math.random() * 99), map: r.map, x: r.x, y: r.y, kind: armed.kind, holds: isCamp(armed.kind) || isBox(armed.kind) || isBuilt(armed.kind) ? null : holdOf(pick), need: pick.need, found: null, gift: true };   /* gift: the host placed it, so it never scores (Tom, 2026-12-10, 18:15) */ if (isBox(c.kind)) { c.slots = []; c.cap = ((TAB('BOXES'))[c.kind] || { cap: [1, 1] }).cap.slice(); }   // a container keeps its own two numbers, so one can be changed later
+        const c = { id: 't' + Date.now().toString(36) + Math.floor(Math.random() * 99), map: r.map, x: r.x, y: r.y, kind: armed.kind, holds: isCamp(armed.kind) || isBox(armed.kind) || isBuilt(armed.kind) ? null : holdOf(pick), need: pick.need, found: null, gift: true }; if (pick.lock && Object.keys(pick.lock).length && !isCamp(armed.kind) && !isBox(armed.kind) && !isBuilt(armed.kind)) c.lock = Object.assign({}, pick.lock);   /* gift: the host placed it, so it never scores (Tom, 2026-12-10, 18:15) */ if (isBox(c.kind)) { c.slots = []; c.cap = ((TAB('BOXES'))[c.kind] || { cap: [1, 1] }).cap.slice(); }   // a container keeps its own two numbers, so one can be changed later
         crew.things.push(c); sel = null;                            // no card after a drop: the map stays clear for the next one. Tap the thing to see its card
         say(c.kind === 'well' ? 'Well placed.' : isBox(c.kind) ? cap(kindName(c.kind)) + ' placed, empty.' : isCamp(c.kind) ? cap(kindName(c.kind)) + ' placed. It is cold: it needs firewood and a light.' : cap(kindName(c.kind)) + ' placed ' + 'on ' + big() + (c.holds ? '. It hides ' + aHold(c.holds) + '.' : '. Nothing inside yet.'));
       }
@@ -1999,6 +1999,7 @@
   }
 
   /* the "what is inside" controls, used in the Place tab and on a selected thing's card */
+  const LOCK_HANDS = ['machete', 'ttorch_l', 'torch_l', 'husk', 'coconut', 'canteen_f', 'shell', 'stone'].filter(k => window.SURVIVOR_CATALOG.THINGS[k]), HOST_NAME = k => (window.SURVIVOR_CATALOG.THINGS[k].host || k) + (/_l$/.test(k) ? ', lit' : '');
   function insideControls(state, onChange) {
     const box = make('div');
     const seg = make('div', 'seg');
@@ -2033,6 +2034,14 @@
       minus.addEventListener('click', () => { state.need = Math.max(1, state.need - 1); onChange(true); });
       plus.addEventListener('click', () => { state.need = Math.min(9, state.need + 1); onChange(true); });
       st.appendChild(minus); st.appendChild(n); st.appendChild(plus); r.appendChild(st); box.appendChild(r);
+      /* KNOWLEDGE LOCKS (Tom, 2026-12-11, 01:55 to 02:06: "the clue ... a type of bush you're looking for ... shake that bush ten times";
+         "people figuring out, like, hey, if you find a landmark, just shake every bush 10 times around it"; "put that in the notes, about
+         knowledge locks"). It gives up what it hides only when the clue's condition is met: at night, with a certain thing in your hands,
+         facing a certain way. Missed, the search finds nothing, the same as an empty one, so searching everything teaches nothing. */
+      const L = state.lock = state.lock || {}, sel = (label, opts, key) => { const s = make('select'); opts.forEach(([v, t]) => { const o = make('option'); o.value = v; o.textContent = t; if ((L[key] || '') === v) o.selected = true; s.appendChild(o); }); s.addEventListener('change', () => { if (s.value) L[key] = s.value; else delete L[key]; onChange(false); }); field(label, s); };
+      sel('Only when', [['', 'Any time'], ['night', 'At night']], 'when');
+      sel('Only holding', [['', 'Anything']].concat(LOCK_HANDS.map(k => [k, HOST_NAME(k)])), 'hand');
+      sel('Only facing', [['', 'Any way'], ['up', 'North'], ['down', 'South'], ['left', 'West'], ['right', 'East']], 'face');
     }
     return box;
   }
@@ -3171,7 +3180,7 @@
     if (sel.thing && !c) { sel = null; card.hidden = true; return; }
     const map = c ? c.map : sel.spot[0], isSpot = !c || c.kind === 'spot';
     const h0 = (c && c.holds) || {};
-    const state = { holds: h0.type || '', preset: h0.kind || '', name: h0.name || '', text: h0.text || '', need: c ? c.need || 3 : 3 };
+    const state = { holds: h0.type || '', preset: h0.kind || '', name: h0.name || '', text: h0.text || '', need: c ? c.need || 3 : 3, lock: Object.assign({}, (c && c.lock) || {}) };
     if (c && isBuilt(c.kind)) {                                  // something the players built: what it is and how it stands
       card.appendChild(make('h3', '', esc(cap(kindName(c.kind)))));
       const pl = make('p', 'tag', esc(builtLine(c))); pl.id = 'builtline'; pl.style.cssText = 'display:block;white-space:normal;margin:0 0 8px'; card.appendChild(pl);
@@ -3221,7 +3230,7 @@
     card.appendChild(insideControls(state, full => {
       if (!c && state.holds) { c = { id: 's' + Date.now().toString(36), map: sel.spot[0], x: sel.spot[1], y: sel.spot[2], kind: 'spot', holds: null, need: 3, found: null }; crew.things.push(c); }
       if (c) {
-        c.holds = holdOf(state); c.need = state.need;
+        c.holds = holdOf(state); c.need = state.need; if (state.lock && Object.keys(state.lock).length) c.lock = Object.assign({}, state.lock); else delete c.lock;
         if (full) c.found = null;                               // changing what is inside hides it afresh
         if (c.kind === 'spot' && !c.holds) { crew.things = crew.things.filter(o => o !== c); c = null; }
       }

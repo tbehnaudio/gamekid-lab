@@ -153,7 +153,8 @@ window.SURVIVOR_G_BODY = function (HOST) {
     const covers = []; if (N.dark >= NIGHT.hide) { const c0 = G.cam || { x: 0, y: 0 }, tx0 = Math.floor(c0.x / 16) - 1, ty0 = Math.floor(c0.y / 16) - 1;
       for (let ty = ty0; ty < ty0 + 11; ty++) for (let tx = tx0; tx < tx0 + 12; tx++) { const id = G.map.t[ty] && G.map.t[ty][tx]; if (typeof id !== 'string' || id.indexOf('+') < 0) continue; const k = id.indexOf('+'), base = id.slice(0, k), item = id.slice(k + 1);
         if (G.ISLAND_ART[item] || !G.tiles[base]) continue;   // (whole-tile things, builds and the like, stay: only small things hide)
-        if (lights.some(([lx, ly, r]) => (lx - tx) * (lx - tx) + (ly - ty) * (ly - ty) <= r * r)) continue; covers.push([tx, ty, base]); } }
+        if (lights.some(([lx, ly, r, ph, dim]) => !dim && (lx - tx) * (lx - tx) + (ly - ty) * (ly - ty) <= r * r)) continue; const near = P && Math.max(Math.abs(P.tx - tx), Math.abs(P.ty - ty)) <= NIGHT.shape; covers.push([tx, ty, base, near ? item : null]); } }   // (near you: a faint dark shape, not what it is; Tom, 2026-12-11, 02:08)
+    G.survivorCovers = covers;   // (tests: what the dark covered this frame)
     G.SURVIVOR_VIEW.night({ dark: N.dark, dusk: N.dusk, lights, NIGHT, covers });
   }
   /* RAIN falls on the island when the host says so (crew.weather; catalog.js, rain). The rules say whether; story_art.js paints it. */
@@ -182,5 +183,38 @@ window.SURVIVOR_G_BODY = function (HOST) {
     Object.keys(HOST.SMART_WORD).forEach(t => { if (HOST.hasTool(t)) slot(t); });
   });
 
+  /* LIZARDS AND SNAKES (Tom, 2026-12-11, 01:50 to 02:06: "Lizard is a good idea"; "Lizards and snakes ... show up"; "make the lizards skittish
+     so you can't actually catch them ... they'll just like run up to you within grabbing distance, but as soon as you try to grab them, they
+     run away"; a snake slides across your path, "Yes, that's how I imagine it"). Life on the island, by day, each player's own (not shared,
+     nothing to score): now and then a lizard scurries up and waits beside you, and darts off the moment you press {A} at it; or a snake
+     slides across your path and away. Neither can be caught. Numbers: TUNE.critters (C). The pictures: story_art.js, critter. */
+  const CR = CAT.TUNE.critters; let crit = null; const critStill = { at: '', t: Date.now() }; let nextCrit = Date.now() + 1000 * (CR.every[0] + Math.random() * (CR.every[1] - CR.every[0]));
+  const plainAt = (x, y) => { const t = G.map && G.map.t[y] && G.map.t[y][x]; return typeof t === 'string' && 'sgpGqy'.includes(t) && t.length === 1; };
+  function critSpawn(kind) {
+    const P = G.player; if (!P || !G.map || !G.map.world) return false; const r = CR.near[0] + Math.floor(Math.random() * (CR.near[1] - CR.near[0] + 1));
+    for (let k = 0; k < 30; k++) { const a = Math.random() * 6.2832, x = Math.round(P.tx + Math.cos(a) * r), y = Math.round(P.ty + Math.sin(a) * r); if (!plainAt(x, y)) continue;
+      if (kind === 'snake') { const dx = Math.sign(P.tx - x) || 1; crit = { kind, x, y, vx: dx * 0.06, vy: 0, left: 2 * r + 2, t: 0 }; }
+      else crit = { kind: 'lizard', x, y, t: 0, wait: 0 };
+      return true; }
+    return false;
+  }
+  G.survivorCritterSpawn = critSpawn; G.survivorCritter = () => crit;   // (tests)
+  function critGone() { if (crit && crit.key) delete G.OBJECTS[crit.key]; crit = null; nextCrit = Date.now() + 1000 * (CR.every[0] + Math.random() * (CR.every[1] - CR.every[0])); }
+  function critFlee() { if (!crit || crit.kind !== 'lizard') return; const P = G.player, dx = crit.x - P.tx, dy = crit.y - P.ty, n = Math.hypot(dx, dy) || 1; if (crit.key) delete G.OBJECTS[crit.key]; crit.key = null; crit.flee = { vx: dx / n * 0.3, vy: dy / n * 0.3, left: 7 }; G.audio.sfx('move'); }
+  G.survivorCritterGrab = critFlee;
+  G.survivorCritterAhead = () => { if (!crit || crit.kind !== 'lizard' || crit.flee || !crit.key) return false; const P = G.player, gx = P.tx + ({ left: -1, right: 1 }[P.dir] || 0), gy = P.ty + ({ up: -1, down: 1 }[P.dir] || 0); return Math.round(crit.x) === gx && Math.round(crit.y) === gy; };
+  G.overlays.push(function critters() {
+    if (G.state.scene !== 'world' || !G.map || !G.map.world || !G.player) return; const N = nightNow(), dark = N ? N.dark : 0;
+    const here = G.player.tx + ',' + G.player.ty + G.player.dir; if (here !== critStill.at) { critStill.at = here; critStill.t = Date.now(); }   // (they come out to someone standing still a while)
+    if (!crit) { if (Date.now() >= nextCrit && Date.now() - critStill.t > 4000 && !G.dlg && !G.busy && !G.listUI && dark < 0.3) { if (!critSpawn(Math.random() < CR.snake ? 'snake' : 'lizard')) nextCrit = Date.now() + 15000; } return; }
+    const P = G.player; crit.t++;
+    if (crit.kind === 'snake') { crit.x += crit.vx; crit.left -= Math.abs(crit.vx); if (crit.left <= 0) return critGone(); }
+    else if (crit.flee) { crit.x += crit.flee.vx; crit.y += crit.flee.vy; crit.flee.left -= 0.3; if (crit.flee.left <= 0) return critGone(); }
+    else { const gx = P.tx + ({ left: -1, right: 1 }[P.dir] || 0), gy = P.ty + ({ up: -1, down: 1 }[P.dir] || 0), tx = plainAt(gx, gy) ? gx : P.tx + 1, ty = plainAt(gx, gy) ? gy : P.ty, dx = tx - crit.x, dy = ty - crit.y, d = Math.hypot(dx, dy);
+      if (d > 0.05) { crit.x += dx / d * Math.min(d, 0.07); crit.y += dy / d * Math.min(d, 0.07); if (crit.key) { delete G.OBJECTS[crit.key]; crit.key = null; } }
+      else { crit.x = tx; crit.y = ty; const key = G.mapId + ':' + tx + ',' + ty; if (crit.key !== key) { if (crit.key) delete G.OBJECTS[crit.key]; if (!G.OBJECTS[key]) { G.OBJECTS[key] = async () => critFlee(); crit.key = key; } } crit.wait++; if (crit.wait > CR.lizardWait * 60) critFlee(); } }   // (it comes to the spot in front of you: within grabbing distance)
+    if (Math.abs(crit.x - P.tx) > 12 || Math.abs(crit.y - P.ty) > 10) return critGone();
+    const a = G.at(Math.floor(crit.x), Math.floor(crit.y)); G.SURVIVOR_VIEW.critter(crit.kind, a.x + (crit.x % 1) * 16, a.y + (crit.y % 1) * 16, crit.t, crit.kind === 'snake' ? (crit.vx < 0 ? 'left' : 'right') : null);
+  });
   return { GAMEDAY, K, BELLY, FOOD, STEP_NAME, stepOf, belly, eat, THIRST, THIRST_NAME, thirst, thirstLvl, drink, wellUse, NIGHT };
 };

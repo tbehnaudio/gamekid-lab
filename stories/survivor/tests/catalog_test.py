@@ -32,7 +32,7 @@ with sync_playwright() as p:
     views = bp.evaluate("() => [...document.querySelectorAll('#views button')].map(b => b.textContent)")
     ok("seven views: Things, Builds, The island, Dials, Computer players, Play styles, Events", views == ["Things", "Builds", "The island", "Dials", "Computer players", "Play styles", "Events"], views)
     bp.click("#cats [data-cat='Food']"); bp.wait_for_timeout(200)
-    ok("a filter: Food shows only food", bp.evaluate("() => BALANCE.rows().every(id => SURVIVOR_CATALOG.THINGS[id].cat === 'Food') && BALANCE.rows().length === 8"), bp.evaluate("() => BALANCE.rows()"))
+    ok("a filter: Food shows only food", bp.evaluate("() => BALANCE.rows().every(id => SURVIVOR_CATALOG.THINGS[id].cat === 'Food') && BALANCE.rows().length === 9"), bp.evaluate("() => BALANCE.rows()"))
     bp.click("#tbl th[data-col=cooked]"); bp.wait_for_timeout(200); top = bp.evaluate("() => BALANCE.rows()[0]")
     ok("sorted by what it is worth cooked: chicken first (highest first)", top == "chicken", top)
     bp.click("#tbl th[data-col=cooked]"); bp.wait_for_timeout(200); ok("tap again: the other way", bp.evaluate("() => BALANCE.rows()[0]") != "chicken")

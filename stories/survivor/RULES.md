@@ -239,8 +239,8 @@ See it all on `survivor_balance.html`.
 - Asleep: out of the game 30 s, on your own mat, at night, not on leave or a trip. Paid on night hours, so a late page catches up. BUILT for the mat rung.
 - Day 7 hours, night 5, in each 12-hour cycle. The host can change it, or turn it to day or night now. The night is the cap on sleep. Clock BUILT.
 - Night on screen: tinted, warm at dusk, deep blue at night, a glow round fires and lit torches, a slow fade. Belly and map stay clear.
-- Darker night (2026-12-11): never black (shapes and silhouettes read); colour drains outside the light; a light's edge in steps; a dim circle round you. Once it is half dark, small things lying on the ground show only inside a light.
-- Night snails (2026-12-11): 0.35 a player a night (C) come out round each camp, one by one, on open ground beside a bush, tree or bamboo, 10 to 60 tiles out; picked up singly, cooked like a grub; gone at dawn.
+- Darker night (2026-12-11): never black (shapes and silhouettes read); colour drains outside the light; a light's edge in steps; a dim circle round you. Once it is half dark, a small thing on the ground outside any light shows as a faint dark shape, no colour or detail, within 4 tiles of you (C); further off, nothing. In light it shows as it is.
+- Night snails (2026-12-11): 0.35 a player a night (C) come out round each camp, one by one, on open ground beside a bush, tree or bamboo, 20 to 80 tiles out; picked up singly, cooked like a grub; gone at dawn.
 - The walk to Tribal brings on dusk for the whole game, every camp included (Tom, 2026-12-10): the island clock is set to the evening fade and held there while Tribal runs (dusk counts as day). Night falls when the host sends them home from Tribal (2026-12-11), or when the host turns the clock by hand; then the 7-and-5 rhythm carries on. Every change fades in over a minute. Only the trip to Tribal does this.
 - Weaving a mat is on the BUILD list: 3 pine leaves, made at once into the pack.
 - Bench: 20 bamboo, 4 twine (C; 18 until 2026-12-10), two tiles, 2 points. No one gives more than half. Each seat is a chair. Both seats filled: 0.50 an hour each, at most 2 hours a day.
@@ -254,7 +254,8 @@ See it all on `survivor_balance.html`.
 - The frond roof wears: a step every 6 game hours of rain, every 3 of storm (dials, `TUNE.roof`). Three looks: full, a little sparse, totally sparse. 6 fronds mend a step (A at the roof).
 - Worn right through it falls: the platform again, the roof to put back for half its price, as after Break. Keeping it up costs fronds only.
 - Computer players lay their mat on a free tile of their tribe's platform or roof at night, and those with a Build dial mend the roof once it shows wear.
-- TODO: the tarp (holds the roof at full and stops its wear; blows away at Break, findable), the inside view (room for 14), walls (held back).
+- TODO: the tarp (holds the roof at full and stops its wear; blows away at Break, findable), walls (held back).
+- The inside view (BUILT 2026-12-11): {A} at the roofed shelter, empty-handed, looks inside: its beds, whose mat lies on each, who is lying there now. {B} comes out. You never leave your spot on the map. One bed per tile (3 now); room for 14 waits on a bigger shelter.
 
 ## The drying rack (BUILT 2026-12-10)
 - On the BUILD list: 6 bamboo, 2 twine (C), 1 point (C). Holds 4 raw fish. A hangs the raw fish you carry and takes down what has dried.
@@ -433,3 +434,10 @@ See it all on `survivor_balance.html`.
 
 ## Hunger
 - The belly drains the same whether you are on or away (8 hours full to empty). A player who logs in less is hungrier; that is how the game works (Tom, 2026-12-10).
+
+## Life on the island (BUILT 2026-12-11)
+- Lizards and snakes show up on their own, by day, now and then (every 90 to 240 seconds you stand still, C). A lizard comes within grabbing distance; press to grab and it darts off. It can never be caught. A snake (1 in 4, C) slides across your path and away: a scare, harmless, not catchable.
+- Landmarks: a ruined hut, an overturned canoe, a tiki head, a shipwreck. Placed by the host only, never spawned. Each is also a hiding place.
+
+## Knowledge locks (BUILT 2026-12-11)
+- Any host hiding place can carry locks: only at night, only holding a certain thing, only facing a certain way. A search that misses a lock looks the same as an empty search. The clue is a note the host writes and hands out.

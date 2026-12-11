@@ -392,7 +392,22 @@
       if (carried('frond') < R.mend) return say('The roof is wearing thin. ' + R.mend + ' fronds mend it a step.');
       let m = R.mend; const f = F(); if (f.hand === 'frond') { f.hand = null; m--; } f.frond = (f.frond || 0) - m; r.wear = { v: Math.max(0, roofWear(r) - 1), t: Date.now() };
       deed('build', R.mend); doer('build', R.mend); G.audio.sfx('bump'); G.toast('ROOF MENDED'); bedsRelay(); crewSave(); wire.lastSent = ''; G.autosave(); return; }
-    return say(b.kind === 'shelter' ? 'The shelter. Lay your mat under its roof.' : 'The shelter platform. Lay your mat on it.'); }
+    if (b.kind === 'shelter') return insideView(r);   // THE INSIDE VIEW (below)
+    return say('The shelter platform. Lay your mat on it.'); }
+  /* THE SHELTER'S INSIDE VIEW (Tom, 2026-12-10, 01:06 to 01:10: "being able to walk into a little space and then be able to see inside of it,
+     like, under the roof"; an INTERIOR VIEW: "a view you enter from one spot on the map. To the host and to everyone else you are still at
+     that spot"). {A} at the roofed shelter, empty-handed, looks inside: under the roof, its beds, whose mat lies on each and who is lying
+     there now; {B} or {A} comes back out. You never leave your spot on the map. The picture: story_art.js, inside. */
+  async function insideView(r) {
+    const tiles = [r].concat(crew.things.filter(q => q.of === r.id)).sort((a, b) => a.x - b.x || a.y - b.y), f = F(), me = meName();
+    const beds = tiles.map(c => { const at = m => !!m && m.map === c.map && m.x === c.x && m.y === c.y; const who = at(f.matAt) ? me : Object.keys(crew.mats || {}).find(w => w !== me && at(crew.mats[w])) || null;
+      const wx = G.map.world || { x0: 0, y0: 0 }, lx = c.x - wx.x0, ly = c.y - wx.y0, someone = G.npcs.some(n => n.map === G.mapId && !n.hidden && n.tx === lx && n.ty === ly);
+      return { who, here: (G.player && wherePlayer(c)) || someone }; });   // (here: someone is lying on it now)
+    G.survivorInsideNow = { beds, look: roofLook(r) }; G.busy = true; G.input.clear(); G.audio.sfx('select');
+    try { while (true) { await G.frame(); const b = G.input.pop(); if (b === 'b' || b === 'a' || b === 'start') break; } } finally { G.survivorInsideNow = null; G.busy = false; G.input.clear(); }
+  }
+  const wherePlayer = c => { const w = ISLAND.where(G.mapId, G.player.tx, G.player.ty); return w.x === c.x && w.y === c.y; };
+  G.overlays.push(function drawInside() { if (G.survivorInsideNow) G.SURVIVOR_VIEW.inside(G.survivorInsideNow); });
   /* THE DRYING RACK (Tom, 2026-12-10, 01:56): raw fish hung on it dry by themselves in TUNE.dry.days game days, with nobody there; a dried fish
      is worth three quarters of a cooked one and is eaten anywhere. Fish only; it holds BUILDS.dryrack.holds. c.fish: when each was hung. A on it
      hangs the raw fish you carry, and takes down what has dried. */
@@ -680,7 +695,11 @@
     c.found = G.HOSTMODE ? 'HOST' : 'YOU'; crewSave();
     await say('Something drops out!');
   }
-  const search = (x, y, word, nothing) => { const c = crewAt(G.mapId, x, y); return work(x, y, hidden(c) ? (c.need || 3) : 3, word, () => hidden(c) ? reveal(c, x, y) : nothing()); };
+  /* A KNOWLEDGE LOCK (crew.js, insideControls): what is hidden gives itself up only when the clue's condition is met; missed, the search is
+     the same as an empty one (the same shakes, the same nothing) */
+  const unlocked = c => { const L = c && c.lock; if (!L) return true; const N = G.survivorNight && G.survivorNight(); if (L.when === 'night' && !(N && N.night)) return false; if (L.hand && F().hand !== L.hand) return false; if (L.face && G.player && G.player.dir !== L.face) return false; return true; };
+  const findable = c => hidden(c) && unlocked(c);
+  const search = (x, y, word, nothing) => { const c = crewAt(G.mapId, x, y); return work(x, y, findable(c) ? (c.need || 3) : 3, word, () => findable(c) ? reveal(c, x, y) : nothing()); };
   /* A cast member's look (season.js): the shared person, in their own hair, skin and shirt, with their tribe's buff.
      Each look is a style of its own, so the sprite store keeps them apart. The host page uses this too. */
   G.survivorLook = function (look, buff, pack, boat) {
