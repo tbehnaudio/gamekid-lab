@@ -140,13 +140,21 @@ window.SURVIVOR_G_BODY = function (HOST) {
   function drawNight() {
     if (G.state.scene !== 'world' || !G.cam || !G.map || !G.map.world || !G.at) return;
     const N = nightNow(); if (!N || N.dark <= 0.005) return;
-    const wx = G.map.world, lights = [], glow = (tx, ty, r) => lights.push([tx - wx.x0, ty - wx.y0, r, tx * 3 + ty]);   // the rules say where a light is and how big; story_art.js paints the dark
+    const wx = G.map.world, lights = [], glow = (tx, ty, r, dim) => lights.push([tx - wx.x0, ty - wx.y0, r, tx * 3 + ty, dim ? 1 : 0]);   // the rules say where a light is and how big; story_art.js paints the dark
     const now = Date.now();
     (HOST.crew.things || []).forEach(c => { if (c.kind !== 'firepit' || c.map !== 'world') return; const l = HOST.lvlAt(c, now); if (l > 0) glow(c.x, c.y, NIGHT.fire[Math.min(3, l) - 1]); });
     HOST.ground().forEach(g => { if (g.map === 'world' && g.item === 'ttorch_l') glow(g.x, g.y, NIGHT.torch); });
     const P = G.player; if (P && (HOST.F().hand === 'ttorch_l' || HOST.F().hand === 'torch_l')) glow(wx.x0 + P.tx, wx.y0 + P.ty, NIGHT.torch);
     if (P && typeof HOST.ts === 'function' && HOST.ts()) { const mx = wx.x0 + P.tx, my = wx.y0 + P.ty; if (HOST.ts().near(mx, my, HOST.ts().R + 12)) for (let y = my - 9; y <= my + 9; y++) for (let xx = mx - 10; xx <= mx + 10; xx++) { const q = HOST.ts().at(xx, y); if ((q && q[1] === 't') || q === 'Qo') glow(xx, y, NIGHT.torch); } }
-    G.SURVIVOR_VIEW.night({ dark: N.dark, dusk: N.dusk, lights, NIGHT });
+    /* A DARKER NIGHT THAT NEEDS LIGHT (Tom, 2026-12-11, 01:41: "a nice looking darkness that requires light ... you should still be able to
+       see like silhouettes"). A dim circle round you (NIGHT.self); once it is NIGHT.hide dark, small things lying on the ground (pickups,
+       snails, coconuts, stones) show only inside a light: outside it you see the land but not what is on it. */
+    if (P) glow(wx.x0 + P.tx, wx.y0 + P.ty, NIGHT.self, true);   // (dim: you see your feet, not a glow)
+    const covers = []; if (N.dark >= NIGHT.hide) { const c0 = G.cam || { x: 0, y: 0 }, tx0 = Math.floor(c0.x / 16) - 1, ty0 = Math.floor(c0.y / 16) - 1;
+      for (let ty = ty0; ty < ty0 + 11; ty++) for (let tx = tx0; tx < tx0 + 12; tx++) { const id = G.map.t[ty] && G.map.t[ty][tx]; if (typeof id !== 'string' || id.indexOf('+') < 0) continue; const k = id.indexOf('+'), base = id.slice(0, k), item = id.slice(k + 1);
+        if (G.ISLAND_ART[item] || !G.tiles[base]) continue;   // (whole-tile things, builds and the like, stay: only small things hide)
+        if (lights.some(([lx, ly, r]) => (lx - tx) * (lx - tx) + (ly - ty) * (ly - ty) <= r * r)) continue; covers.push([tx, ty, base]); } }
+    G.SURVIVOR_VIEW.night({ dark: N.dark, dusk: N.dusk, lights, NIGHT, covers });
   }
   /* RAIN falls on the island when the host says so (crew.weather; catalog.js, rain). The rules say whether; story_art.js paints it. */
   G.survivorRain = () => CAT.rain.level(HOST.crew.weather, Date.now());   // 0 clear, 1 rain, 2 storm
