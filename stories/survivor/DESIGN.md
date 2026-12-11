@@ -5457,3 +5457,7 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - (C) all stand-in pictures; the swap pace; computer players' risk rule. The sand piles now have a darker outline (they were faint on sand).
 - **A stone patch never blocks the way** (Tom, 2026-12-11, 06:47, typed: "When I pick up a stone, something is still on the ground blocking my path."). The patch is pebbles drawn on the ground; it was counted as solid, with a stone or without. It is walked over now; A still takes the stone. Test: `firepit_build_test.py`.
 - The Play stage ticks itself once they are there when the game has no module of its own (played on the call), so the older flow is one tap shorter, not longer.
+
+### 2026-12-11 07:41, by voice: "Always" as a fourth Schedule choice. A DECISION, NOT BUILT (waits on "build")
+- The demo season sets every computer player always on, but the Schedule picker on a player's card offers only Grinder, Regular and Casual, so it cannot be set by hand or set back.
+- Tom: "Yes, I would like to have it as an option. Because then you could just plop one player in there and have them always on if you wanted." So: Always, a fourth button on the Schedule row, for any computer player in any season.
