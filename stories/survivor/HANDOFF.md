@@ -28,7 +28,7 @@ Update this page at the end of every work session. Last updated 2026-12-10 (afte
 - "Turn this into a prompt": hold decisions as one copyable list, build nothing, until he pastes it back.
 - Tests (Tom, 2026-12-11): on each build run the checks and the tests for what changed, then merge; run the full sweep (about 50 minutes) once after a few builds or at the end of a session, not on every small build. Say in the report which was run.
 - After every build, say whether a full sweep is due (Tom, 2026-12-11: "make a determination like hey I recommend that we do a full test"). Recommend one when any of these holds (C): 3 builds since the last sweep; a build touched a shared file (`data.js`, `crew.js`, `world.js`, `catalog.js` numbers, `events.js`); a number in the economy changed; before Tom shows the game to anyone. Keep the count on the line below.
-- Since the last full sweep (2026-12-11, 152 tests, all pass, at PR 547): 5 builds (the fish point, 1.9 to 1; the player card's buttons; the host's Score tab and splits: `renderScore` in `crew.js`, `scoreTable`, `takeSplit`, `scoreView` in `crew_score.js`; deleting a split; the doer points by job).
+- Since the last full sweep (2026-12-11, 152 tests, all pass, at PR 547): 6 builds (the fish point, 1.9 to 1; the player card's buttons; the host's Score tab and splits: `renderScore` in `crew.js`, `scoreTable`, `takeSplit`, `scoreView` in `crew_score.js`; deleting a split; the doer points by job; two on a bench pay 1 an hour).
 - Every build report gives the three grades (simulator, mixed tribe, ten seasons) beside the tests; the aim is 100 / 85 / 75 (Tom, 2026-12-11).
 
 ## Where the code is
