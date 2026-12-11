@@ -1428,7 +1428,7 @@
      fed a coconut husk each night). A torch lit before the island's last dawn is out: the one in your hand here, the planted ones on the
      host's page (crew_score.js, torchTick). Lighting one burns a husk from the lighter's pack. */
   G.overlays.push(function torchOut() { if (G.tick % 30) return; const f = G.S && F(), S = crew.season, SC = window.SURVIVOR_SCHEDULE; if (!f || f.hand !== 'ttorch_l' || !S || !S.begun || !SC) return;
-    if ((f.handLit || 0) < SC.islandDawn(S, Date.now())) { f.hand = 'ttorch'; wire.lastSent = ''; G.toast('THE TORCH BURNT OUT'); G.autosave(); } });
+    if ((f.handLit || 0) < SC.islandDawn(S, Date.now(), CAT.TUNE.ttorch.nights)) { f.hand = 'ttorch'; wire.lastSent = ''; G.toast('THE TORCH BURNT OUT'); G.autosave(); } });
   /* TORCHES THAT WAIT FOR FREE HANDS, AND THE TRIBAL TORCH GOING OUT AT CAMP (Tom, 2026-12-07). A torch the host gives, or one handed
      back at Tribal while the hands were full, cannot go in the backpack any more: it comes to hand the moment the hands are free.
      And: "It goes home with them after every tribal", and, a minute later, "tribal torch goes out as soon as they exit the set." So it

@@ -576,9 +576,9 @@
   }
   function makeTrip(who, dest, snap, label, opt) {                 // dest: 'camp', or { name, at, area?, landing? }
     if (opening) finishOpening();                                  // sent off before the opening is over: it ends where it would have
-    /* THE WALK TO TRIBAL BRINGS ON DUSK (Tom, 2026-12-10, 20:33 to 20:36: "the dusk when the event of tribal happens. And that dusk happens for
+    /* THE WALK TO TRIBAL BRINGS ON DUSK, HELD UNTIL THE HOST RELEASES THEM (Tom, 2026-12-10, 20:33 to 20:36; 2026-12-11, 01:17; the host's Day or Night button also ends it: "the dusk when the event of tribal happens. And that dusk happens for
        the entire game"; "just the trip to tribal"; "the sun is still out, but it's a little bit going down"). The shared island clock is set to
-       the evening fade for everyone, faded in; night follows, and the 7-and-5 rhythm carries on from there. */
+       the evening fade for everyone, faded in, and held there; night falls when they are released, and the 7-and-5 rhythm carries on from there. */
     if (opt && opt.event === 'tribal' && crew.season && crew.season.begun && SCH && SCH.islandDusk) { SCH.islandDusk(crew.season, Date.now()); save(); }
     const onBoat = who.filter(p => { const g = tripOf(p); return g && travelling(g); });
     who = who.filter(p => !onBoat.includes(p));
@@ -736,7 +736,8 @@
     g.list.forEach(o => { o.p.hold = false; }); if (g.list.some(o => o.p.real)) hostCmd({ cmd: 'free' });
     trips = trips.filter(x => x !== g); renderPanel(); say(g.who + isAre(g) + ' free to roam ' + g.name + '.');
   }
-  function tripHome(g, how) {                                     // the boat takes them back, a boat a tribe (how: an event's own Cinematic or Snap; Move's, when not said)
+  function tripHome(g, how) { if (g && g.event === 'tribal' && crew.season && SCH.islandNightfall && crew.season.clock && crew.season.clock.hold != null) { SCH.islandNightfall(crew.season, Date.now()); save(); }   // RELEASED FROM TRIBAL: night falls for the whole island (Tom, 2026-12-11)
+                                     // the boat takes them back, a boat a tribe (how: an event's own Cinematic or Snap; Move's, when not said)
     g = g || trips.find(x => x.phase === 'there'); if (!g || g.phase !== 'there') return;
     if (gath && gath.trip === g) endGather();
     const ps = g.list.map(o => o.p); trips = trips.filter(x => x !== g); makeTrip(ps, 'camp', how == null ? snapMove : how, g.who);
@@ -1076,7 +1077,7 @@
     if (act === 'out' && gath && gath.set && tc && tc.order && tc.order.out) { const name = tc.order.out, c = crew.season.cast.find(q => q.name === name); if (c) { c.out = true; stripPlayer(name); } snuffBring(name); say(name + ' is voted out.'); renderPanel(); return; }
     if (act === 'out') { const o = tc && tc.order; if (o && o.out) { hostCmd({ cmd: 'cut', title: 'THE TRIBE HAS SPOKEN', sub: o.out }); const c = crew.season.cast.find(q => q.name === o.out); if (c) { c.out = true; stripPlayer(o.out); } say(o.out + ' is voted out.'); } else hostCmd({ cmd: 'cut', title: 'THE TRIBE HAS SPOKEN', sub: '' }); return advance(); }
     if (act === 'swap') { reTribe(); return advance(); }
-    if (act === 'release') { if (gath && gath.trip) tripHome(gath.trip); return advance(); }
+    if (act === 'release') { if (gath && gath.trip) { if (gath.trip.event === 'tribal' && crew.season && SCH.islandNightfall) { SCH.islandNightfall(crew.season, Date.now()); save(); } tripHome(gath.trip); } return advance(); }   // (released from Tribal: night falls for the whole island)
     advance();                                                   // a note: the host does it himself
   }
   function reTribe() {                                           // a swap: everyone is dealt into new tribes, and goes home to a new camp

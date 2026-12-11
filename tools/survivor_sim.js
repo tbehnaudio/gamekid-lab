@@ -195,7 +195,7 @@ function season(playId, n) {
           for (const k of SIDE) if (!S.built[k] && (k !== 'bigfire' || S.pit) && (k !== 'raft' || ladderDone || d >= RAFTFROM)) buildOne(k); } }   // (the raft, the dearest thing: once the rest of the list stands, or from the merge on, the merged tribe's project: C)
       /* THE TRAIL TORCHES (Tom, 2026-12-10): each burns a coconut husk a night. In the last hour of light whoever is on lights them, a husk each; with too few
          husks they knock down and open coconuts for more (the open coconut is food for later). TORCHN: torches a player (C, "two or three each"). */
-      if (PL.builds && S.built.ttorch && !night && isNight((hr + 1) % cyc) && up.length) { const want = TORCHN * people.length; let lit = 0;
+      if (PL.builds && S.built.ttorch && !night && isNight((hr + 1) % cyc) && up.length) { const want = Math.ceil(TORCHN * people.length / T.ttorch.nights); let lit = 0;   // (a lit one burns T.ttorch.nights nights: each dusk only those that have gone out)
         while (lit < want) { if ((S.husk || 0) < 1) { if (!(nuts.ready(t) > 0 && nutsLeft > 0 && spend(WORK + PRESS + walk(R.palm.camp.band) / 4, 'fire'))) break; nuts.take(t, PL.careful); nutsLeft--; S.nutsOpen++; S.husk = (S.husk || 0) + 1; D.found.coconut++; D.huskNuts = (D.huskNuts || 0) + 1; }
           if (!spend(PRESS * 2 + walk([0, 12]) / 4, 'fire')) break; S.husk--; lit++; }
         D.lit = lit; D.torches = want; }

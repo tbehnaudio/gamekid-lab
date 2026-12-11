@@ -177,30 +177,31 @@
   const CATALOG = root.SURVIVOR_CATALOG || (typeof require !== 'undefined' ? require('./catalog.js') : null);
   const ISLAND = CATALOG.TUNE.clock;                             // (catalog.js, TUNE.clock)
   function island(season, now) {
-    const C = Object.assign({}, ISLAND, (season && season.clock) || {}), H = 3600000, t0 = C.start != null ? C.start : ((season && season.begunAt) || 0), t = now == null ? Date.now() : now;
+    const C = Object.assign({}, ISLAND, (season && season.clock) || {}), H = 3600000, t0 = C.start != null ? C.start : ((season && season.begunAt) || 0), t1 = now == null ? Date.now() : now, t = C.hold != null && t1 > C.hold ? C.hold : t1;   // (held at dusk while Tribal runs)
     const dayMs = Math.max(0.25, C.day) * H, nightMs = Math.max(0.25, C.night) * H, cyc = dayMs + nightMs, f = Math.min(C.fade * 60000, Math.min(dayMs, nightMs) / 10);
     const into = (((t - t0) % cyc) + cyc) % cyc, night = into >= dayMs;
     let dark, dusk = 0;
     if (!night) { const left = dayMs - into; dark = left < f ? 1 - left / f : 0; dusk = dark; }   // dusk: the last minutes of the day fade to dark, warm first
     else { const left = cyc - into; dark = left < f ? left / f : 1; }                       // dawn: the last minutes of the night fade to light, so a day begins in full light
     dark = dark * dark * (3 - 2 * dark);                         // eased
-    if (C.blend && t >= C.blend.t && t - C.blend.t < BLEND) { const k = (t - C.blend.t) / BLEND; dark = C.blend.from + (dark - C.blend.from) * k; }   // a reset of the clock fades in
+    if (C.blend && t1 >= C.blend.t && t1 - C.blend.t < BLEND) { const k = (t1 - C.blend.t) / BLEND; dark = C.blend.from + (dark - C.blend.from) * k; }   // a reset of the clock fades in
     const next = night ? cyc - into : dayMs - into;
     return { night, dark, dusk, day: C.day, nightHours: C.night, start: t0, next };   // next: ms until it turns
   }
   /* turn it to day or night now: the cycle starts again from this moment */
-  function islandTurn(season, to, now) { const C = season.clock || (season.clock = {}), t = now == null ? Date.now() : now, d = (C.day != null ? C.day : ISLAND.day) * 3600000; C.start = to === 'night' ? t - d : t; return C; }
+  function islandTurn(season, to, now) { const C = season.clock || (season.clock = {}), t = now == null ? Date.now() : now, d = (C.day != null ? C.day : ISLAND.day) * 3600000; delete C.hold; C.start = to === 'night' ? t - d : t; return C; }
   /* how much of the time from a to b was night, in hours: what sleep is paid on ("the night itself is the cap") */
+  const C0hold = season => season && season.clock && season.clock.hold != null ? season.clock.hold : null;   // while held at dusk no night is counted
   function islandNight(season, a, b) {
-    if (!(b > a)) return 0; const C = Object.assign({}, ISLAND, (season && season.clock) || {}), H = 3600000, t0 = C.start != null ? C.start : ((season && season.begunAt) || 0);
+    if (C0hold(season) != null) b = Math.min(b, C0hold(season)); if (!(b > a)) return 0; const C = Object.assign({}, ISLAND, (season && season.clock) || {}), H = 3600000, t0 = C.start != null ? C.start : ((season && season.begunAt) || 0);
     const dayMs = Math.max(0.25, C.day) * H, cyc = dayMs + Math.max(0.25, C.night) * H; let k = Math.floor((a - t0) / cyc), sum = 0;
     for (; t0 + k * cyc < b; k++) { const n0 = t0 + k * cyc + dayMs, n1 = t0 + (k + 1) * cyc; sum += Math.max(0, Math.min(b, n1) - Math.max(a, n0)); }
     return sum / H;
   }
   /* the moment the island's present day began (the last dawn): a trail torch lit before it has burnt out (Tom, 2026-12-10) */
-  function islandDawn(season, now) {
+  function islandDawn(season, now, back) {   // back: how many dawns back (1, the last; 2, the one before it)
     const C = Object.assign({}, ISLAND, (season && season.clock) || {}), H = 3600000, t0 = C.start != null ? C.start : ((season && season.begunAt) || 0), t = now == null ? Date.now() : now;
-    const cyc = (Math.max(0.25, C.day) + Math.max(0.25, C.night)) * H; return t0 + Math.floor((t - t0) / cyc) * cyc;
+    const cyc = (Math.max(0.25, C.day) + Math.max(0.25, C.night)) * H, t2 = C.hold != null && t > C.hold ? C.hold : t; return t0 + (Math.floor((t2 - t0) / cyc) - Math.max(0, (back || 1) - 1)) * cyc;
   }
   /* THE WALK TO TRIBAL (Tom, 2026-12-10): the clock is set so the evening fade begins now and night falls as it ends; the change itself
      fades in over BLEND ms from how dark it was (never a snap) */
@@ -208,8 +209,14 @@
   function islandDusk(season, now) {
     const t = now == null ? Date.now() : now, was = island(season, t).dark, C = season.clock || (season.clock = {}), H = 3600000;
     const day = (C.day != null ? C.day : ISLAND.day) * H, night = (C.night != null ? C.night : ISLAND.night) * H, f = Math.min((C.fade != null ? C.fade : ISLAND.fade) * 60000, Math.min(day, night) / 10);
-    C.start = t - (day - f); C.blend = { from: was, t }; return C;
+    C.start = t - (day - f); C.blend = { from: was, t }; C.hold = t + f / 3; return C;   // HELD AT DUSK a third of the way into the fade, for as long as Tribal runs (Tom, 2026-12-11, 01:17)
   }
-  const api = { islandDusk, islandDawn, KINDS, DEFAULTS, kind, shape, build, rebuildFrom, sum, dayName, dateOf, time12, clock, mins, forPlayers, ISLAND, island, islandTurn, islandNight };
+  /* RELEASED FROM TRIBAL, NIGHT FALLS for the whole island (Tom, 2026-12-11, 01:17 to 01:18: "the nighttime should happen ... only when the host
+     releases everyone from tribal"; "when the other team sees it turn to night, that's when they can know tribal's over"). Faded in. */
+  function islandNightfall(season, now) {
+    const t = now == null ? Date.now() : now, C = season.clock || (season.clock = {}); if (C.hold == null) return C; const was = island(season, t).dark, day = (C.day != null ? C.day : ISLAND.day) * 3600000;
+    delete C.hold; C.start = t - day; C.blend = { from: was, t }; return C;
+  }
+  const api = { islandNightfall, islandDusk, islandDawn, KINDS, DEFAULTS, kind, shape, build, rebuildFrom, sum, dayName, dateOf, time12, clock, mins, forPlayers, ISLAND, island, islandTurn, islandNight };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SURVIVOR_SCHEDULE = api;
 })(typeof window !== 'undefined' ? window : globalThis);
