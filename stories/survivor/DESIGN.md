@@ -5264,3 +5264,7 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
   - (today's price, 60 and 40: day 22 to 23.)
 - **So:** 60 bamboo and 20 twine lands it about day 18, five days after the merge, and it is still the dearest thing on the list (80 pieces against the net's 30). Past 60 bamboo, bamboo becomes the clock and it slips late. The net comes on day 9 either way. Saving costs grinders the same hunger as other prices.
 - **Claude's pick: 60 bamboo and 20 twine.** Asked of Tom.
+
+### 2026-12-10 20:14, by voice: the raft is 60 bamboo and 20 twine. A DECISION, BUILT
+- Tom (20:10): "Flavor-wise, it makes more sense for the net to use more twine, doesn't it?" Then: "Yes, let's cut the twine in half."
+- **Built:** the raft costs 60 bamboo and 20 twine (was 40 twine). The simulator's tribe saves for it from day 9; it lands about day 18. Test: `tests/bigfire_raft_test.py`.

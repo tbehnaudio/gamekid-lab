@@ -421,7 +421,7 @@ See it all on `survivor_balance.html`.
 - An upgrade on the fire pit: 30 stones (C). Stones go in while the small fire burns on; what goes in stays in. Done, it cooks twice as fast (C). No more points.
 
 ## The raft (BUILT 2026-12-10)
-- 60 bamboo and 40 twine (C), 3 camp points (C). Set in the shallows, one step from land. Stood on, a pole or spear reaches the deep water: fish come twice as often and each catch is a big one, 2 fish (C).
+- 60 bamboo and 20 twine (Tom, 2026-12-10), 3 camp points (C). The goal just after the merge, saved for in the late pre-merge days (about day 18). Set in the shallows, one step from land. Stood on, a pole or spear reaches the deep water: fish come twice as often and each catch is a big one, 2 fish (C).
 
 ## The test for a new chore
 - Does it feel like tending the fire? Easy to do, better done together, a reason to stay at camp. Camp points reward commitment, not skill (Tom, 2026-12-10).
