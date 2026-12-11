@@ -452,3 +452,10 @@ See it all on `survivor_balance.html`.
 
 ## Doer points (2026-12-11)
 - A fish 1.9, a stick on the fire 0.19, a piece into a build 0.19, a torch lit 0.31, a snail or crab picked up 1.25 (C). Aim: grades 100 / 85 / 75.
+
+## Games that plug in (BUILT 2026-12-11)
+- The plumbing is the same for every game: the host sets it out and starts it; it reports the finish order or a win or a loss. Each game brings its own host controls. A game without its own module is played on the call.
+- The tile hunt (challenge): 10 blank tiles a tribe in a roped 60 by 40 area of Mana's Challenge field; one caller a tribe on the perch sees the numbers; fetch all ten to the board, then the board opens and the order is called (swap or lift); first in order wins.
+- The journey dig (risk your vote): on the sandbank, 100 piles one every 4 tiles in a roped 40 by 40, 2 minutes, start in the middle, dug piles flatten. Found: the host's advantage note. Not found: a LOST VOTE that cannot be dropped or given; the host handles the vote by hand.
+- A demo season (beside Begin): every tribe filled with computer players, always on, everyone at camp.
+

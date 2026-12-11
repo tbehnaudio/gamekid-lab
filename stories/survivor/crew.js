@@ -1361,6 +1361,7 @@
     prizesGiven: x => x.K === 'challenge' && !!(x.es.won && x.es.given),
     someoneToBring: x => evCall(x.K, evWho).who.length > 0,
     someoneOnExile: () => onExile().length > 0,
+    onJourney: () => !!crew.jour,
     exilePlace: () => !!exileDest(),
     onTribalSet: () => people.some(p => p.cast && !p.away && !onLeave(p) && (G.TRIBAL_SETS || []).some(q => q.inside(p.x, p.y))),
     openingOver: x => !trips.some(g => g.opening) && !roamersOut(x.es).length,

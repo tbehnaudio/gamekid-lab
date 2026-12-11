@@ -188,8 +188,8 @@
     /* THE JOURNEY (Tom, 2026-12-11, 03:37 to 05:48): who goes, by boat to the sandbank; there a game that plugs in (challenges.js): today
        risk your vote with the dig. Stages are picked by hand, in any order (Tom, 05:50: "I can show the host in any order"). */
     { id: 'journey', name: 'Journey', icon: '⛵', leaves: ['out', 'leave', 'exile'], free: true, stages: [
-      { id: 'send', name: 'Who goes', early: true, panel: 'journeySend' },
-      { id: 'game', name: 'The game', early: true, panel: 'journeyGame' },
+      { id: 'send', name: 'Who goes', early: true, doneWhen: 'onJourney', panel: 'journeySend' },
+      { id: 'game', name: 'The game', early: true, doneWhen: 'onJourney', panel: 'journeyGame' },
       { id: 'back', name: 'Back to camp', early: true, panel: 'journeyBack' }] },
     { id: 'mail', name: 'Tree mail', icon: '🌴✉', stages: [{ id: 'do', name: 'Tree mail', panel: 'treeMail' }] },
     { id: 'swap', name: 'Swap', icon: '🔀', stages: [{ id: 'do', name: 'Swap the tribes', controls: [
