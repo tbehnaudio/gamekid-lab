@@ -242,7 +242,7 @@
   .tab.footed:not([hidden]) { display: flex; flex-direction: column; overflow: hidden; }
   .tab.footed > .setbody { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
   .tab.footed > .setfoot { position: static; flex: none; touch-action: none; }
-  .setfoot { position: sticky; bottom: -12px; margin: 14px -12px -12px; padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); z-index: 2; }
+  .setfoot { position: sticky; bottom: -12px; margin: 14px -12px -12px; padding: 4px 12px; background: var(--bg); border-top: 1px solid var(--line); z-index: 2; }   /* as slim as the Season / Players row at the top (Tom, 2026-12-11, 11:17: "still looks a lot bigger than the top"): no room left under it for the phone's home bar, the tool bar below already keeps clear of that */
   .sw { display: flex; align-items: center; gap: 10px; min-height: 38px; cursor: pointer; } .sw input { width: 20px; height: 20px; margin: 0; accent-color: var(--blue); } .sw span { flex: 1; }
   .item .when { font-weight: 600; width: 62px; flex: none; font-variant-numeric: tabular-nums; }
   .edit { padding: 2px 12px 12px; border-bottom: 1px solid var(--line); background: var(--blue-soft); }

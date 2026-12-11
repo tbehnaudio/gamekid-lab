@@ -5701,3 +5701,10 @@ All eleven, as decided above (07:41 to 08:39). Claude's own calls are marked (C)
 - **NOT BUILT, said plainly:** a second mat carried in the hands (Tom, 09:06: "Or in a player's hand because they pick it up"): today the second goes in the mat's place only while your own is laid. The pillow (not built at all). Computer players do not take mats, and their own laid mats cannot be taken (they are not in the crew's list of mats): against "computer players do everything a real player does", to do. Looking into a backpack from the hut's inside view.
 - **Run:** the four checks; three new tests (`hut_inside_test.py`, `sleep_any_mat_test.py`, and the spill in `hut_break_test.py`); 18 tests of what was touched, all pass (one flaked once under load and passed alone). The full sweep: after build 4.
 
+
+### 2026-12-11, 11:17, a repair of build 1: Settings Tom still saw as it was. BUILT
+Tom: "Looks like the default days for the season and the day and the night button are still in the settings ... The lower margin with the demo button and all that still looks a lot bigger than the top."
+- **Days.** The default became 26, but a season already set up on his phone kept its stored 3. A season that has not begun and is still at the old defaults takes the new ones, once (Days 26; starts with pot, machete, flint). After that, what the host sets is kept.
+- **Day and Night** were added to Events but never taken out of Settings. Taken out: they are on Events only.
+- **The foot** (Begin, Demo, Clear board): its padding kept room for the phone's home bar, which the tool bar below it already does. It is 41 high now (it was about 70), buttons 32, like the Season / Players row at the top.
+- **Run:** the four checks; small_things, foot, settings, night, start_items, schedule tests pass.
