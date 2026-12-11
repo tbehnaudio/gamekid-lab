@@ -5593,3 +5593,7 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - Build 2: the hut (walls, the order shown a step at a time, 13 inside, Break and the spill, mats and backpacks left inside), with the simulator setting the wall's price.
 - **One full sweep, after build 2** (Tom, 08:53: "the first build, just do local checks, and then ... after you finish the second build, then do the full check."). Build 1: the four checks, the tests for what changed, and the simulator's grade check (minutes, not the sweep) since the default gear is an economy input. Build 2: the same, then the full sweep.
 
+### 2026-12-11 08:54, by voice: the merge, the move
+- Claude asked: at the merge, do players walk to the new beach themselves, or does the host move them all at once? Tom: "The host moves them." NOT BUILT.
+- What is so now: the host has Move on a player's card, one player at a time. Open (C): one button that moves a whole tribe; which beach the merged tribe lives on; what becomes of the camp left behind.
+
