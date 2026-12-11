@@ -5302,3 +5302,8 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - Tom: "I'm ready to have this all built into the game." / "But everything else should be."
 - **Built:** sending a group to Tribal (an Events trip to Tribal) sets the shared island clock to the start of the evening fade (C: the fade, 30 minutes), for every camp; night falls as the fade ends, lasts its 5 hours, and the 7-and-5 rhythm carries on from there. The change fades in over a minute (C) from how dark it was. Other trips leave the sky alone. Sleep and the chair follow the clock as always. Test: `tests/tribal_dusk_test.py`.
 - (Built earlier tonight: the torches and husks, the raft at 60 bamboo and 20 twine.)
+
+### 2026-12-11 01:17, by voice: night falls when the host releases everyone from Tribal. A DECISION, NOT BUILT (waits on "build")
+- Tom: "I think the nighttime should happen ... only when the host releases everyone from tribal. Because sometimes tribal took longer than a half hour."
+- **So (replaces "night falls 30 minutes after the walk begins", built 2026-12-10):** the walk to Tribal brings on dusk for the whole island as now, and the sky **holds at dusk** for as long as Tribal runs. When the host releases them (the Tribal event's send-home), night falls for everyone; it lasts its 5 hours, dawn comes, and the 7-and-5 rhythm carries on from there.
+- Claude's notes: while held at dusk it counts as day (the chair pays, sleep does not), for every camp; a Tribal that runs 3 hours keeps the other camps at dusk 3 hours too. If the host never releases, the dusk would hold: a limit (say 3 hours, then night falls anyway) is Claude's suggestion, asked of Tom.
