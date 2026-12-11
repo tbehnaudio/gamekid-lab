@@ -128,8 +128,8 @@
     /* THE RAFT (Tom, 2026-12-10, 01:45: "the big late build, a moment for the merged tribe"; on the list from day one, out of one tribe's reach by
        its price alone). Set in the shallows with land beside it (board: one step from land, so it can be stepped onto). Stood on, a pole or a
        spear reaches the deep water: fish come TUNE.raft.wait times as often and each is a big one, TUNE.raft.fish fish. Price, points and
-       the deep water's numbers (C); the simulator to check no tribe reaches it before the merge. */
-    raft: {name: 'RAFT', host: 'Raft', needs: {bamboo: 60, twine: 40}, pts: 3, shore: true, board: true},
+       the deep water's numbers (C); the simulator to check no tribe reaches it before the merge. Twine cut to 20 (Tom, 2026-12-10, 20:14: "let's cut the twine in half"): mostly poles, lashed; saved for from the late pre-merge days it lands about day 18. */
+    raft: {name: 'RAFT', host: 'Raft', needs: {bamboo: 60, twine: 20}, pts: 3, shore: true, board: true},
     shelter: {name: 'SHELTER ROOF', host: 'Roofed shelter', needs: {bamboo: 20, frond: 60, twine: 30}, pts: 3, on: 'platform', bed: true, roof: true, storm: true}};   // (a storm takes the roof and leaves the platform)   // the bench: two tiles, and no one gives more than half of it (Tom, 2026-12-04); its price (C)
   /* WOVEN BASKETS (Tom, 2026-12-10, 16:53 and 16:58: "making baskets is something that I've wanted from the beginning"; from pine leaves,
      the pandanus a finer basket is woven from; "6 pine leaves for small and 12 for the big is good"). box: woven, it is set down in front of
