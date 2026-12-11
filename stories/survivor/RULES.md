@@ -408,6 +408,7 @@ See it all on `survivor_balance.html`.
 - They build everything a player can: the list runs woodrack, torch stand, table, chair, platform, bench, trap, roof, big fire, raft. Builders with their mat weave the tribe's baskets, one of each kind. The big fire's stones are carried an armful a trip. With no shoal to fish, they fish from the tribe's raft. They fill heaps after Break and put the roof up on a platform. Bamboo, twine and fronds, an armful a trip; the machete straight back. The bench: half each.
 
 ## The merge (simulator, 2026-12-10)
+- The players name the merged tribe among themselves and tell the host, who types it in (Tom, 2026-12-11). No naming screen. NOT BUILT.
 - The Merge event's stages (decided 2026-12-11, NOT BUILT): Bring them in, Drop your buffs, Hand out buffs (wrapped; each player opens theirs; the merge colour is a secret until then), To the new camp. Swap gets the same Hand out buffs stage.
 - At the merge the host moves the players to the merged beach; they do not walk it themselves (Tom, 2026-12-11). NOT BUILT.
 - The merge squeezes time, not food: open-water fishing never runs out and every player is another fisher, so the merged tribe eats if it puts the hours in. No cap on open-water fish.
