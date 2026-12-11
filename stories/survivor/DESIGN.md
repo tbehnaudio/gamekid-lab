@@ -5819,3 +5819,6 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **No "two hours a day" line on the players' score sheet** (Tom): "No, that line shouldn't go on there. Too much text."
 - **The 39 minutes** (Tom asked: is that "because they take most efficient routes and they're really fast at like never pausing to look at their phone"?). Yes: it is the simulator's perfect player, the work a camp needs done by the best route with no pauses. A real player takes longer, and it leaves out the open-ended things (fishing on, sitting, talking).
 - **The full sweep follows Swap by itself** (Tom: "Yes, it should. That sounds like a great build strategy, and I want to do it."). Then the pillow and the second mat in the hands. Tom: "we should probably stop asking questions now and just let it run."
+
+### 2026-12-11, the full sweep after seven small builds. DONE
+154 tests at PR 570 (the fish point, the card's buttons, the Score tab, deleting a split, the doer points by job, the bench's pair rate, the Swap event). 153 pass. `hut_break_test` failed once while the machine was busy (two of the five spilled things on one square) and passed three times alone; `hands_test`, the usual one, passed. Nothing needed repair. To watch: if the spill's check fails again, a computer player may be walking onto a spilled mat's square before the test looks.
