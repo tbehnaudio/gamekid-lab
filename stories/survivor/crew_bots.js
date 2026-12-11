@@ -536,13 +536,16 @@
        leave one leaf on each pine for the others; the rest take all three.) */
     const leafOk = q => leavesOf(q[0] + ',' + q[1], now) >= ((D.tribe == null ? 1 : D.tribe) >= 2 ? 2 : 1);
     const noMat = !B.matAt && !(pk0.mat > 0), machM = noMat && dial('rest') > 0 ? toolNear(p, 'machete') : null, pineM = machM ? nearestOf(p, L.pines || [], leafOk) : null;
+    /* THE WOVEN PILLOW (2026-12-11; computer players do what a player can): those who care most for rest (Rest 2 or 3) cut two more leaves on the
+       same trip and weave a pillow with their mat. Those who have their mat already do not go back for one (C). */
+    const PILLOW = dial('rest') >= 2 && window.SURVIVOR_CATALOG.CRAFTS.wpillow ? window.SURVIVOR_CATALOG.CRAFTS.wpillow.needs.leaf : 0, LEAVES = 3 + PILLOW;
     add('mat', pineM ? BRAIN.needMat : 0, dial('rest'), () => { const job = { kind: 'mat', limit: 1e9 }, pk1 = botPack(p.cast);
       const lay = () => { if (!(pk1.mat > 0)) return botHome(p); const at = botSpot(p); if (!at) return botHome(p); botLeg(p, job, [at.x, at.y], 'carry', BOTS.work / 2, () => { pk1.mat = 0; B.matAt = { map: 'world', x: at.x, y: at.y }; p.matAt = B.matAt; HOST.quiet(); botHome(p); }); };
-      const weave = () => { if (botCraft(p, 'mat')) return lay(); botHome(p); };   // the marker, the leaves in, and the mat that lies there is theirs
+      const weave = () => { if (botCraft(p, 'mat')) { if (PILLOW && (pk1.leaf || 0) >= PILLOW && !(pk1.wpillow > 0) && !(pk1.pillow > 0)) botCraft(p, 'wpillow'); return lay(); } botHome(p); };   // the marker, the leaves in, and the mat that lies there is theirs
       const back = () => botLeg(p, job, [machM.x, machM.y], 'return', BOTS.work / 2, () => { if (pk1.machete > 0) { pk1.machete = 0; machM.put(); p.tools = {}; HOST.quiet(); } weave(); });   // THE MACHETE GOES STRAIGHT BACK
       const ok1 = q => leavesOf(q[0] + ',' + q[1], Date.now()) >= ((D.tribe == null ? 1 : D.tribe) >= 2 ? 2 : 1);
-      const cut = () => { if ((pk1.leaf || 0) >= 3 || !(pk1.machete > 0)) return back(); const q = nearestOf(p, L.pines || [], ok1); if (!q) return back();
-        botLeg(p, job, q, 'go', BOTS.work / 2, () => { const k = q[0] + ',' + q[1]; while (pk1.machete > 0 && (pk1.leaf || 0) < 3 && ok1(q) && cutLeaf(k, Date.now())) { pk1.leaf = (pk1.leaf || 0) + 1; HOST.quiet(); }
+      const cut = () => { if ((pk1.leaf || 0) >= LEAVES || !(pk1.machete > 0)) return back(); const q = nearestOf(p, L.pines || [], ok1); if (!q) return back();
+        botLeg(p, job, q, 'go', BOTS.work / 2, () => { const k = q[0] + ',' + q[1]; while (pk1.machete > 0 && (pk1.leaf || 0) < LEAVES && ok1(q) && cutLeaf(k, Date.now())) { pk1.leaf = (pk1.leaf || 0) + 1; HOST.quiet(); }
           cut(); }, () => { (L.pines || []).splice((L.pines || []).indexOf(q), 1); cut(); return true; }); };   // (a pine that cannot be walked up to is passed over)
       return botGo(p, job, [machM.x, machM.y], () => { if (!machM.take()) return botHome(p); pk1.machete = 1; p.tools = { machete: 1 }; HOST.quiet(); cut(); }); });
     /* THE TRIBE'S WOVEN BASKETS (Tom, 2026-12-10, 16:57 and 18:15: woven from screw pine leaves, 6 small and 12 big; a woven basket is worth a

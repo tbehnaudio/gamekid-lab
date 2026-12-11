@@ -47,7 +47,8 @@ check("the D-pad goes from bed to bed", ev("() => G.survivorInsideNow.sel") == 2
 pg.keyboard.press("z"); pg.wait_for_timeout(900); mk.close(pg, ev); c = crew()
 check("A at a bed with a mat on it: the mat is mine now (a stolen mat is the thief's), and its owner is told it is gone", F("mat") == 1 and "P3" not in c["mats"] and "P3" in (c.get("matGone") or {}) and len(c["mats"]) == 4, [F("mat"), list(c["mats"]), c.get("matGone")])
 ev("() => { G.player.dir = 'down'; }"); pg.keyboard.press("z"); pg.wait_for_timeout(700); pg.keyboard.press("z"); pg.wait_for_timeout(900); mk.close(pg, ev); c = crew()
-check("carrying one, I cannot take another: a backpack has one place for a mat", F("mat") == 1 and not F("mat2") and len(c["mats"]) == 4, [F("mat"), F("mat2"), list(c["mats"])])
+check("carrying one, a second goes in my hands (2026-12-11): still one in the backpack, which has one place for a mat", F("mat") == 1 and not F("mat2") and ev("() => G.S.flags.hand") == "mat" and len(c["mats"]) == 3, [F("mat"), F("mat2"), ev("() => G.S.flags.hand"), list(c["mats"])])
+ev("() => { G.S.flags.hand = null; }")
 # ---- on open ground: another player's laid mat, a second mat while mine is laid, and my own mat taken
 g = mk.spot(pg, ev)
 ev("([x, y]) => { const c = G.survivorCrew(); c.mats.OTHER = { map: 'world', x, y: y + 1 }; localStorage.setItem('survivor-crew-v1', JSON.stringify(c)); G.syncIsland(); const f = G.S.flags; f.mat = 1; f.matAt = { map: 'world', x: x + 5, y }; f.mat2 = 0; }", g); pg.wait_for_timeout(500)

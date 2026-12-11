@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   /* what this file reads from crew.js: each a getter, read when it is used, never changed from here */
-  const HOST = {}; ["G","TAB","isCamp","crew","SEA","people","botsMode","isBot","stepOfV","botBelly","GK","dayKey","lvlOfW","botThirst","onLeave","GRACE","lastAlive","tripOf","cap","SCH","quiet"].forEach(n => Object.defineProperty(HOST, n, { get: () => window.SURVIVOR_HOST[n] }));
+  const HOST = {}; ["G","TAB","isCamp","crew","SEA","people","botsMode","isBot","stepOfV","botBelly","GK","dayKey","lvlOfW","botThirst","onLeave","GRACE","lastAlive","tripOf","cap","SCH","quiet","holdsOf"].forEach(n => Object.defineProperty(HOST, n, { get: () => window.SURVIVOR_HOST[n] }));
   /* THE SCORE (Tom, 2026-12-03: "i want the host to be able to see the score break down as it goes for each category and
      where each point comes form as it comes. and a running total ... for each tribe side by side"). One column a tribe:
      its running total, then each category with its points so far and what it is earning an hour now. Under them, the feed:
@@ -96,10 +96,14 @@
   const bedRoot = c => c && c.of ? HOST.crew.things.find(q => q.id === c.of) || c : c;
   const roofWear = (c, t) => RAINCAT.wear(HOST.crew.weather, bedRoot(c).wear, t, HOST.GK());
   const roofRate = (c, t, wet) => { const l = RAINCAT.look(roofWear(c, t)); return l <= 0 ? SLEEP.roof : SLEEP.worn[l - 1] != null ? SLEEP.worn[l - 1] : wet ? 0 : SLEEP.platform; };   // (fallen: the bare platform, nothing in the wet)
-  const sleepRate = p => { if (!onOwnMat(p)) return 0; const b = bedUnder(p); return (!b ? SLEEP.mat : b.kind === 'shelter' ? roofRate(b, Date.now(), RAINCAT.at(HOST.crew.weather, Date.now())) : SLEEP.platform) / HOST.GK(); };   // (points are paid by the game hour)
+  /* A PILLOW (Tom, 3 December and 2026-12-11: "that's what a pillow should do"; "the tier system ... for a woven pillow versus a [real] pillow is
+     correct"): with one on you when you sleep on a mat, each hour pays a little more: the woven one SLEEP.pillowWoven, the real one
+     SLEEP.pillowReal; the better of the two, never both (C). You sleep with your backpack on, so a pillow in it counts (C). */
+  const pillowOf = p => { const L = (HOST.holdsOf && HOST.holdsOf(p)) || [], has = k => L.some(h => h.k === k && h.n > 0); return has('pillow') ? (SLEEP.pillowReal || 0) : has('wpillow') ? (SLEEP.pillowWoven || 0) : 0; };
+  const sleepRate = p => { if (!onOwnMat(p)) return 0; const b = bedUnder(p), base = !b ? SLEEP.mat : b.kind === 'shelter' ? roofRate(b, Date.now(), RAINCAT.at(HOST.crew.weather, Date.now())) : SLEEP.platform; return (base > 0 ? base + pillowOf(p) : 0) / HOST.GK(); };   // (points are paid by the game hour)
   /* the points of night slept from t0 to t1 under this roof: cut where the weather changes and every quarter hour, each piece at the roof's look then */
   function roofSleep(p, S, t0, t1) { const b = bedUnder(p); let v = 0;
-    RAINCAT.parts(HOST.crew.weather, t0, t1).forEach(q => { for (let a = q[0]; a < q[1]; a += 900000) { const e = Math.min(q[1], a + 900000); v += roofRate(b, (a + e) / 2, q[2]) * HOST.SCH.islandNight(S, a, e); } });
+    RAINCAT.parts(HOST.crew.weather, t0, t1).forEach(q => { for (let a = q[0]; a < q[1]; a += 900000) { const e = Math.min(q[1], a + 900000); const r = roofRate(b, (a + e) / 2, q[2]); v += (r > 0 ? r + pillowOf(p) : 0) * HOST.SCH.islandNight(S, a, e); } });
     return v / HOST.GK(); }
   /* a roof worn right through falls (Tom, 06:54: "It would need half its price"): its tiles are the platform again and the roof goes back up
      for TUNE.storm.repair of its price, as after Break. Run by the host's page, the island's server. */
@@ -182,5 +186,5 @@
     Object.keys(cur.tribes).forEach(n => { const o = sub(cur.tribes[n], prev && prev.tribes[n], SHARED), mine = Object.keys(out.players).filter(w => out.players[w].tribe === n); OWN.forEach(k => { o[k] = mine.reduce((a, w) => a + out.players[w][k], 0); }); o.total = OWN.concat(SHARED).reduce((a, k) => a + o[k], 0); out.tribes[n] = o; });
     return out;
   }
-  window.SURVIVOR_SCORE = { FEED_KEY, CATS3, scoreBox, fireTribe, scoreSources, SLEEP, onOwnMat, asleep, sitting, sleepTick, scoreTick, scoreTable, takeSplit, scoreView, OWN, SHARED, DOER };
+  window.SURVIVOR_SCORE = { FEED_KEY, CATS3, scoreBox, fireTribe, scoreSources, SLEEP, onOwnMat, asleep, sitting, sleepTick, scoreTick, scoreTable, takeSplit, scoreView, OWN, SHARED, DOER, pillowOf, sleepRate };
 })();
