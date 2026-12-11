@@ -137,7 +137,7 @@
     if (G.survivorPlayTile) { const pt = G.survivorPlayTile(c); if (pt) return pt; }   // a board slot, the caller's perch, a dug pile (game_play.js)
     if (c.kind === 'raft') return 'raft';   // cold, laid with wood, or burning; with or without the pot
     if (c.kind === 'well') return 'well';
-    if ((c.kind === 'site' || c.kind === 'siteend') && c.heap) return c.kind === 'siteend' ? 'heap_r' : (BUILDS[c.makes] || {}).wide > 1 ? 'heap_l' : 'heap';   // what a storm broke: a heap where it stood (small, or the two halves of a large one)
+    if ((c.kind === 'site' || c.kind === 'siteend') && c.heap) return c.kind === 'siteend' ? 'heap_r' : (MK(c.makes) || {}).wide > 1 ? 'heap_l' : 'heap';   // what a storm broke: a heap where it stood (small, or the two halves of a large one)
     if (c.kind === 'site' || c.kind === 'siteend') return 'site';
     if (c.kind === 'bench') return c.of ? 'bench_r' : 'bench';
     if (isBed(c)) return c.kind + (c.kind === 'shelter' && roofLook(c) > 0 ? '_s' + Math.min(2, roofLook(c)) : '') + (!c.of ? '' : c.n === BUILDS.platform.wide - 1 ? '_r' : '_m') + (c.kind === 'platform' && matOn(c) ? '_mat' : '');   // its left, middle and right tile; a mat on the platform shows (under the roof it does not)
@@ -299,9 +299,10 @@
           walks up and presses A to put in what they carry. Full: it is built.
      One system for everything that is built: a new thing is a line in BUILDS (its needs can name more than one resource). */
   const REACH = CAT.TUNE.reach.place;                           // (catalog.js, TUNE.reach)
+  const MK = id => BUILDS[id] || CAT.CRAFTS[id];                 // ONE WAY OF BUILDING (Tom, 2026-12-11): what was woven or made at once is set down and filled like the rest
   const needOf = c => typeof c.need === 'number' ? { bamboo: c.need } : (c.need || {});          // (a site marked out before 5 December counted bamboo only)
   const gotOf = c => typeof c.got === 'number' ? { bamboo: c.got } : (c.got || {});
-  const costLine = id => Object.keys(BUILDS[id].needs).map(k => BUILDS[id].needs[k] + ' ' + (WORD[k] || k.toUpperCase())).join(', ');
+  const costLine = id => Object.keys(MK(id).needs).map(k => MK(id).needs[k] + ' ' + (WORD[k] || k.toUpperCase())).join(', ');
   const carried = id => (F()[id] || 0) + (F().hand === id ? 1 : 0);
   const siteWants = c => { const n = needOf(c), g = gotOf(c); return Object.keys(n).filter(k => (g[k] || 0) < n[k]); };
   const canGive = c => siteWants(c).some(k => carried(k) > 0);
@@ -310,20 +311,22 @@
     const f = F(), n = needOf(c), g = Object.assign({}, gotOf(c)); let gave = 0;
     /* A THING TWO MUST BUILD (Tom, 2026-12-04, of the bench: "a piece of furniture where you both have to put in the resources"). No one
        gives more than half of each thing it needs; who gave what is kept on the site. */
-    const B0 = BUILDS[c.makes], me = meName(), mine = B0.pair ? ((c.gave = c.gave || {})[me] = c.gave[me] || {}) : null; let capped = false;
+    const B0 = MK(c.makes), me = meName(), mine = B0.pair ? ((c.gave = c.gave || {})[me] = c.gave[me] || {}) : null; let capped = false;
     siteWants(c).forEach(k => { let m = Math.min(n[k] - (g[k] || 0), carried(k)); if (mine) { const room = Math.ceil(n[k] / 2) - (mine[k] || 0); if (m > room) { m = Math.max(0, room); capped = true; } if (m > 0) mine[k] = (mine[k] || 0) + m; } if (m <= 0) return; g[k] = (g[k] || 0) + m; gave += m; if (f.hand === k) { f.hand = null; m--; } f[k] = (f[k] || 0) - m; });
-    c.need = n; c.got = g; const B = BUILDS[c.makes]; liftAt(c); if (gave) { deed('build', gave); doer('build', gave); }
+    c.need = n; c.got = g; const B = MK(c.makes), craft = !!CAT.CRAFTS[c.makes]; liftAt(c); if (gave && !craft) { deed('build', gave); doer('build', gave); }   // (a mat, a basket, a pole, a net: one deed when it is done and no doer points, as when they were made at once)
+    if (craft && !siteWants(c).length) deed('build', 1);
     if (!siteWants(c).length && B.lays) {                       // a thing that is carried once built (the trail torch): it stands there, anyone's to pick up
       crew.things = crew.things.filter(q => q !== c); const rec = { map: c.map, x: c.x, y: c.y, item: B.lays }; groundAdd(rec); layAt(rec, B.lays);
-      G.audio.sfx('win'); G.toast(B.name + ' BUILT'); crewSave(); wire.lastSent = ''; G.autosave(); return; }
+      G.audio.sfx('win'); G.toast(B.name + ' ' + (B.done || 'BUILT')); crewSave(); wire.lastSent = ''; G.autosave(); return; }
     if (capped && !gave) G.toast('YOUR HALF IS IN');
-    if (!siteWants(c).length) { c.kind = B.becomes || c.makes; delete c.makes; delete c.need; delete c.got; delete c.gave; delete c.heap; crew.things.filter(q => q.of === c.id).forEach(q => { q.kind = c.kind; delete q.heap; liftAt(q); layAt(q, thingTile(q)); }); if (c.kind === 'firepit') { c.until = 0; c.wood = 0; c.score = 0; } if (c.kind === 'trap') { c.t = Date.now(); c.wear = 0; } if (c.kind === 'woodrack') c.wood = 0; if (c.kind === 'table') c.spots = []; if (c.kind === 'torchstand') c.torches = []; G.audio.sfx('win'); G.toast(B.name + ' BUILT'); }
+    if (!siteWants(c).length) { c.kind = B.becomes || c.makes; delete c.makes; delete c.need; delete c.got; delete c.gave; delete c.heap; crew.things.filter(q => q.of === c.id).forEach(q => { q.kind = c.kind; delete q.heap; liftAt(q); layAt(q, thingTile(q)); }); if (c.kind === 'firepit') { c.until = 0; c.wood = 0; c.score = 0; } if (c.kind === 'trap') { c.t = Date.now(); c.wear = 0; } if (c.kind === 'woodrack') c.wood = 0; if (c.kind === 'table') c.spots = []; if (c.kind === 'torchstand') c.torches = []; if (BOXES[c.kind]) { c.need = 1; c.cap = BOXES[c.kind].cap.slice(); c.slots = []; c.holds = null; c.found = null; }   /* a woven basket: a container, empty */ G.audio.sfx('win'); G.toast(B.name + ' ' + (B.done || 'BUILT')); }
     else G.audio.sfx(gave ? 'bump' : 'move');
     layAt(c, thingTile(c)); crewSave(); wire.lastSent = ''; G.autosave();
   }
-  /* WOVEN, NOT BUILT (Tom, 2026-12-03: "Nobody starts with a mat: you craft it, 3 green fronds"; 2026-12-07, asked where: "In BUILD").
-     On the BUILD list with the things that are built, but made at once from what you carry and kept: the mat rolls onto the top of
-     the backpack. One mat a player: it is on the list only while you have none. */
+  /* WOVEN AND MADE THINGS ARE BUILT LIKE THE REST (Tom, 2026-12-11: "one build, one way of building"; it was "made at once from what you
+     carry", 2026-12-03 and 2026-12-07). The mat, the baskets, the pole and the net are on BUILD, set down with the marker and filled. A mat,
+     a pole or a net then lies there to be picked up; a basket stands there. MAT is always on the list (Tom, 2026-12-11: "it's fine if you
+     build a mat while you have one ... it's harmless"). */
   const CRAFTS = CAT.CRAFTS;   // screw pine leaves since 2026-12-08 (it was 3 fronds): see LEAF
   G.SURVIVOR_CRAFTS = CRAFTS;
   const hasMat = () => (F().mat || 0) > 0 || !!F().matAt;
@@ -333,20 +336,10 @@
      about half its materials; won gear never breaks). Worn out, its line on BUILD is MEND, at that share of its price (catalog.js: lasts, mend). */
   const WEARS = { pole: 'poleWear', net: 'netWear' }, worn = id => !!WEARS[id] && (F()[WEARS[id]] || 0) >= CAT.TUNE[id].lasts && ((F()[id] || 0) > 0 || F().hand === id);
   const craftNeeds = id => { if (!worn(id)) return CRAFTS[id].needs; const o = {}; Object.keys(CRAFTS[id].needs).forEach(k => { o[k] = Math.ceil(CRAFTS[id].needs[k] * CAT.TUNE[id].mend); }); return o; };
-  function weave(id) {
-    const C0 = CRAFTS[id], f = F(), mend = worn(id), needs = craftNeeds(id); if (!Object.keys(needs).every(k => carried(k) >= needs[k])) { G.audio.sfx('bump'); return G.toast(craftLine(id)); }   // what it takes, and nothing happens
-    /* a woven basket is set down in front of you, empty (catalog.js, CRAFTS: box); with no room there, nothing is used */
-    const P = G.player, dv = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[P.dir], spot = { x: P.tx + dv[0], y: P.ty + dv[1] };
-    if (C0.box && !clearAhead(spot)) { G.audio.sfx('bump'); return G.toast('NO ROOM TO SET IT DOWN'); }
-    Object.keys(needs).forEach(k => { let m = needs[k]; if (f.hand === k) { f.hand = null; m--; } f[k] = (f[k] || 0) - m; });
-    if (C0.box) { const c = Object.assign(ISLAND.where(G.mapId, spot.x, spot.y), { id: 'w' + Date.now().toString(36) + Math.floor(Math.random() * 999), kind: id, holds: null, need: 1, found: null, cap: BOXES[id].cap.slice(), slots: [], by: meName() }); crew.things.push(c); layAt(c, thingTile(c)); crewSave(); }
-    else if (mend) f[WEARS[id]] = 0; else if (id === 'mat') f.mat = 1; else f[id] = (f[id] || 0) + 1;   // (what it was made of took more room in the backpack than it does)
-    deed('build', 1); G.audio.sfx('select'); G.toast(C0.name + ' ' + (mend ? 'MENDED' : C0.done || 'WOVEN')); wire.lastSent = ''; G.autosave();
-  }
   /* THE BUILD LIST SHOWS WHAT A THING COSTS IN PICTURES (Tom, 2026-12-10: "it should have them in picture form icons with a little X ... X2,
      X20 or whatever"; "Every cost should just look the same"). A line is the thing's name; beside it each resource's own small picture and
      its count. The list is the engine's; the pictures are laid over it every frame (story_art.js, costs). */
-  const buildPick = async () => { const crafts = Object.keys(CRAFTS).filter(k => k !== 'mat' || !hasMat()), ids = Object.keys(BUILDS).concat(crafts);
+  const buildPick = async () => { const ids = Object.keys(BUILDS).concat(Object.keys(CRAFTS));
     const lines = ids.map(k => ({ name: BUILDS[k] ? BUILDS[k].name : worn(k) ? 'MEND ' + CRAFTS[k].name.split(' ').pop() : CRAFTS[k].name, needs: BUILDS[k] ? BUILDS[k].needs : craftNeeds(k) }));
     const wide = Math.max.apply(null, lines.map(l => l.name.length)), most = Math.max.apply(null, lines.map(l => Object.keys(l.needs).length));
     const i = await G.ask(lines.map(l => l.name + ' '.repeat(wide - l.name.length + 1 + most * 5)).concat(['BACK']), { preview: (idx, L) => G.SURVIVOR_VIEW.costs(L, lines, wide) });
@@ -358,26 +351,29 @@
     G.input.clear();
     try {
       while (true) {
-        const wide = BUILDS[id].wide || 1, on = BUILDS[id].on;
-        if (on) { const b = crewAt(G.mapId, q.x, q.y); q.ok = !!b && b.kind === on && !bedRoot(b).up && !(BUILDS[id].sets && b[BUILDS[id].sets]); }   // (a roof goes up on a platform that has none going up)
+        const wide = MK(id).wide || 1, on = MK(id).on;
+        if (on) { const b = crewAt(G.mapId, q.x, q.y); q.ok = !!b && b.kind === on && !bedRoot(b).up && !(MK(id).sets && b[MK(id).sets]); }   // (a roof goes up on a platform that has none going up)
         else { q.ok = true; for (let i = 0; i < wide; i++) q.ok = q.ok && clearAhead({ x: q.x + i, y: q.y }) && !(q.x + i === P.tx && q.y === P.ty); }
-        if (BUILDS[id].shore) { const ch = G.map.t[q.y] && G.map.t[q.y][q.x], w = ISLAND.where(G.mapId, q.x, q.y); let land = false; const R0 = BUILDS[id].board ? 1 : 2; for (let dy = -R0; dy <= R0; dy++) for (let dx = -R0; dx <= R0; dx++) if ('esg'.includes(G.islandGround(w.x + dx, w.y + dy))) land = true; q.ok = SHALLOWS.includes(ch) && land && !(q.x === P.tx && q.y === P.ty); }   // (the fish trap: in the shallows, close to shore; not on the beach)   // (a bench is two tiles, a platform three: those to its right must be clear too)
+        if (MK(id).shore) { const ch = G.map.t[q.y] && G.map.t[q.y][q.x], w = ISLAND.where(G.mapId, q.x, q.y); let land = false; const R0 = MK(id).board ? 1 : 2; for (let dy = -R0; dy <= R0; dy++) for (let dx = -R0; dx <= R0; dx++) if ('esg'.includes(G.islandGround(w.x + dx, w.y + dy))) land = true; q.ok = SHALLOWS.includes(ch) && land && !(q.x === P.tx && q.y === P.ty); }   // (the fish trap: in the shallows, close to shore; not on the beach)   // (a bench is two tiles, a platform three: those to its right must be clear too)
         await G.frame(); q.t++; const b = G.input.pop(); if (!b) continue;
         if (MV[b]) { const x = q.x + MV[b][0], y = q.y + MV[b][1]; if (Math.max(Math.abs(x - P.tx), Math.abs(y - P.ty)) <= REACH && G.map.t[y] && G.map.t[y][x] != null) { q.x = x; q.y = y; G.audio.sfx('move'); } else G.audio.sfx('bump'); continue; }
         if (b === 'b') { G.audio.sfx('move'); return 'let go'; }
         if (b === 'start') return 'list';
         if (b === 'a') {
           if (!q.ok) { G.audio.sfx('bump'); continue; }
-          if (BUILDS[id].on) { const r = bedRoot(crewAt(G.mapId, q.x, q.y)); r.up = { makes: id, need: Object.assign({}, BUILDS[id].needs), got: {}, by: meName() }; G.audio.sfx('select'); crewSave(); wire.lastSent = ''; G.autosave(); return 'placed'; }   // an upgrade: what stands there keeps working while it goes up
-          const c = Object.assign(ISLAND.where(G.mapId, q.x, q.y), { id: 'b' + Date.now().toString(36) + Math.floor(Math.random() * 999), kind: 'site', makes: id, need: Object.assign({}, BUILDS[id].needs), got: {}, holds: null, found: null, by: meName() });
+          if (MK(id).on) { const r = bedRoot(crewAt(G.mapId, q.x, q.y)); r.up = { makes: id, need: Object.assign({}, MK(id).needs), got: {}, by: meName() }; G.audio.sfx('select'); crewSave(); wire.lastSent = ''; G.autosave(); return 'placed'; }   // an upgrade: what stands there keeps working while it goes up
+          const c = Object.assign(ISLAND.where(G.mapId, q.x, q.y), { id: 'b' + Date.now().toString(36) + Math.floor(Math.random() * 999), kind: 'site', makes: id, need: Object.assign({}, MK(id).needs), got: {}, holds: null, found: null, by: meName() });
+          /* MENDING IS THE SAME WAY (2026-12-11, C): a worn pole or net goes into the marker, which then wants the mending's share of its price;
+             filled, a sound one lies there */
+          if (worn(id)) { const f = F(); c.need = Object.assign({}, craftNeeds(id)); c.mend = true; if (f.hand === id) f.hand = null; else f[id] = Math.max(0, (f[id] || 0) - 1); f[WEARS[id]] = 0; }
           crew.things.push(c); layAt(c, thingTile(c));
-          for (let i = 1; i < (BUILDS[id].wide || 1); i++) { const e = Object.assign(ISLAND.where(G.mapId, q.x + i, q.y), { id: c.id + 'r' + (i > 1 ? i : ''), kind: 'siteend', of: c.id, n: i, holds: null, found: null }); crew.things.push(e); layAt(e, thingTile(e)); }
+          for (let i = 1; i < (MK(id).wide || 1); i++) { const e = Object.assign(ISLAND.where(G.mapId, q.x + i, q.y), { id: c.id + 'r' + (i > 1 ? i : ''), kind: 'siteend', of: c.id, n: i, holds: null, found: null }); crew.things.push(e); layAt(e, thingTile(e)); }
           G.audio.sfx('select'); crewSave(); wire.lastSent = ''; G.autosave(); return 'placed';
         }
       }
     } finally { placing = null; G.input.clear(); }
   }
-  async function buildFlow() { let id = await buildPick(); while (id) { if (CRAFTS[id]) return weave(id); const r = await placeMode(id); if (r !== 'list') return; id = await buildPick(); } }
+  async function buildFlow() { let id = await buildPick(); while (id) { const r = await placeMode(id); if (r !== 'list') return; id = await buildPick(); } }
   G.survivorBuild = buildFlow;
   G.survivorPlacing = () => placing ? { id: placing.id, ok: placing.ok, dx: placing.x - G.player.tx, dy: placing.y - G.player.ty } : null;   // tests
   G.survivorPackSlot = () => { if (packView && packView.at === 'hand') return { name: 'HAND', n: 1, hand: F().hand || null }; if (packView && packView.at === 'pocket') { const sl = pockets()[packView.k]; return { name: sl ? sl.name : 'POCKET', n: sl ? 1 : 0, pocket: packView.k }; } if (!packView || packView.at !== 'grid') return null; const sl = packView.slots[(packView.top + packView.r) * PV.cols + packView.c]; return sl ? { name: sl.name, n: sl.n } : null; };   // the square under the cursor (tests)
@@ -387,8 +383,8 @@
     if (!c || c.kind !== 'site') return;
     if (canGive(c)) return siteGive(c);
     const g = gotOf(c), empty = !Object.keys(g).some(k => g[k] > 0);
-    if (empty && c.by === meName()) { const i = await G.ask(['TAKE IT DOWN', 'BACK']); if (i === 0) { crew.things.filter(q => q.of === c.id).forEach(q => { liftAt(q); crew.things.splice(crew.things.indexOf(q), 1); }); liftAt(c); crew.things.splice(crew.things.indexOf(c), 1); G.audio.sfx('move'); crewSave(); wire.lastSent = ''; G.autosave(); } return; }
-    const n = needOf(c); return say((c.heap ? 'A broken ' + BUILDS[c.makes].name.toLowerCase() + '. ' : 'A ' + BUILDS[c.makes].name.toLowerCase() + ', not built yet. ') + Object.keys(n).map(k => (g[k] || 0) + ' of ' + n[k] + ' ' + (WORD[k] || k).toLowerCase()).join(', ') + '.');
+    if (empty && c.by === meName()) { const i = await G.ask(['TAKE IT DOWN', 'BACK']); if (i === 0) { crew.things.filter(q => q.of === c.id).forEach(q => { liftAt(q); crew.things.splice(crew.things.indexOf(q), 1); }); liftAt(c); crew.things.splice(crew.things.indexOf(c), 1); if (c.mend && WEARS[c.makes]) { const f = F(); f[c.makes] = (f[c.makes] || 0) + 1; f[WEARS[c.makes]] = CAT.TUNE[c.makes].lasts; }   /* the worn one comes back out, still worn */ G.audio.sfx('move'); crewSave(); wire.lastSent = ''; G.autosave(); } return; }
+    const n = needOf(c); return say((c.heap ? 'A broken ' + MK(c.makes).name.toLowerCase() + '. ' : 'A ' + MK(c.makes).name.toLowerCase() + ', not built yet. ') + Object.keys(n).map(k => (g[k] || 0) + ' of ' + n[k] + ' ' + (WORD[k] || k).toLowerCase()).join(', ') + '.');
   }
   /* A ROOF GOING UP ON A PLATFORM (Tom, 2026-12-09: "I want one consistent rule": a thing being upgraded keeps working at its old level until
      the last piece is in; what goes in does not come out). The platform's first tile carries the job (up: what it makes, needs, has). */
@@ -1412,7 +1408,9 @@
     if (l && KIND[l.item]) return () => search(x, y, KIND[l.item], () => say('Nothing in there.'));         // something the crew placed
     if (l && /^trap/.test(l.item)) return () => trapUse(crewAt(G.mapId, x, y));                                   // the fish trap: what is in it comes out
     if (l && /^(platform|shelter)/.test(l.item)) return () => bedUse(x, y);                                    // the shelter: a roof going up takes what you carry
-    if (l && l.item === 'mat') return () => say('Your sleeping mat. You wake here.');
+    if (l && l.item === 'mat') { const here = ISLAND.where(m[1], x, y), made = ground().find(o => same(o, here) && o.item === 'mat');   // a mat just woven lies where it was made (one way of building, 2026-12-11): yours if you have none
+      if (made) return () => { if (hasMat()) return say('A sleeping mat. You have one.'); liftAt(here); groundTake(here); F().mat = 1; G.audio.sfx('select'); G.toast('SLEEPING MAT'); wire.lastSent = ''; G.autosave(); };
+      return () => say('Your sleeping mat. You wake here.'); }
     if (l && l.item === 'torch_x') { const g = ground().find(o => same(o, ISLAND.where(m[1], x, y))); return () => say((g && g.name ? g.name + '\'s' : 'A') + ' torch, snuffed. The tribe has spoken.'); }   // a record of who has gone: it cannot be taken
     if (l) return async () => { const scene = collect(x, y, false); if (scene) await scene(); };            // a small thing lying on the ground
     if (row && seaTile(row[x]) && F().hand === 'net' && !F().boat) return () => netCast(x, y);                 // the net in his hands
@@ -1885,7 +1883,7 @@
   /* the marker in the hand: a faded picture of the thing in a hollow outline, green where it can go and red where it cannot */
   G.overlays.push(function drawPlacing() {
     const q = placing; if (!q || G.state.scene !== 'world') return; const at = G.at(q.x, q.y);
-    G.SURVIVOR_VIEW.placing(at.x, at.y, { id: q.id, ok: q.ok, t: q.t, name: BUILDS[q.id].name });   // (the picture: story_art.js)
+    G.SURVIVOR_VIEW.placing(at.x, at.y, { id: q.id, ok: q.ok, t: q.t, name: MK(q.id).name });   // (the picture: story_art.js)
   });
   /* THE TABLE VIEW. The rules say what lies where and word the lines at the foot; story_art.js draws it (G.SURVIVOR_VIEW.table). */
   G.overlays.push(function drawTable() {

@@ -346,19 +346,37 @@
      to do everything that a normal non computer player can do."). A project is a marked-out site (a heap after Break is one too), or a roof
      going up on a platform. What it still lacks, of bamboo, twine and fronds; a thing two must build (the bench) takes no more than half
      of each from one player, as in the game (data.js, siteGive). */
-  const PROJ = ['bamboo', 'twine', 'frond'];
+  const PROJ = ['bamboo', 'twine', 'frond'];   // what the builders haul to any marker (so a pole or a net going up at camp gets their bamboo and twine too; leaves are cut by whoever weaves)
+  /* ONE WAY OF BUILDING (Tom, 2026-12-11): a mat, a basket, a pole and a net are set down with the marker and filled, for the computer players
+     as for anyone. MK: what a marker makes, whichever list it is on. A craft pays one deed when done and no doer points (as before). */
+  const CRAFTS0 = window.SURVIVOR_CATALOG.CRAFTS, MK = id => (HOST.TAB('BUILDS'))[id] || CRAFTS0[id] || {};
+  const HOLD = window.SURVIVOR_CATALOG.TUNE.pack.slots + 1;        // what anyone carries in one go: nine slots and the hands
+  const craftSite = (p, id) => HOST.crew.things.find(c => c.kind === 'site' && c.makes === id && c.map === 'world' && nearHome(p, c)) || null;
+  const craftLack = (p, id, k) => { const c = craftSite(p, id), n = (MK(id).needs || {})[k] || 0; return Math.max(0, n - ((c && c.got && c.got[k]) || 0)); };
+  const boxed = c => { const BX = window.SURVIVOR_CATALOG.BOXES[c.kind]; if (BX) { c.need = 1; c.cap = BX.cap.slice(); c.slots = []; c.holds = null; c.found = null; } };
+  /* what they carry that it wants goes in; true once it is finished. Finished, a thing that is carried (lays) is in their pack: they pick it up. */
+  function botCraft(p, id, at) { const pk = botPack(p.cast), B = MK(id); let c = craftSite(p, id);
+    if (!c) { at = at || botSpot(p); if (!at || HOST.thingAt('world', at.x, at.y)) return false; c = { id: 'b' + Date.now().toString(36) + Math.floor(Math.random() * 999), map: 'world', x: at.x, y: at.y, kind: 'site', makes: id, need: Object.assign({}, B.needs), got: {}, holds: null, found: null, by: p.who }; HOST.crew.things.push(c); }
+    Object.keys(c.need).forEach(k => { const m = Math.min(pk[k] || 0, c.need[k] - ((c.got || {})[k] || 0)); if (m > 0) { pk[k] -= m; (c.got = c.got || {})[k] = (c.got[k] || 0) + m; } });
+    if (Object.keys(c.need).some(k => ((c.got || {})[k] || 0) < c.need[k])) { HOST.quiet(); return false; }
+    deedOf(p.cast, 'build', 1);
+    if (B.lays) { HOST.crew.things.splice(HOST.crew.things.indexOf(c), 1); pk[B.lays] = (pk[B.lays] || 0) + 1; }
+    else { c.kind = B.becomes || id; delete c.makes; delete c.need; delete c.got; c.by = p.who; boxed(c); }
+    HOST.quiet(); return true; }
+  /* one that a tribemate finished lies at camp: theirs to pick up */
+  const pickMade = (p, item) => { const g = (HOST.crew.ground || []).find(q => q.map === 'world' && q.item === item && nearHome(p, q)); if (!g) return false; HOST.crew.ground.splice(HOST.crew.ground.indexOf(g), 1); const pk = botPack(p.cast); pk[item] = (pk[item] || 0) + 1; HOST.quiet(); return true; };
   const projOf = c => c.kind === 'site' ? c : (c.up && !c.of ? c.up : null);   // (an upgrade: the roof on a platform, the big fire on a pit)   // the record that holds need and got
-  const lackOf = (c, who) => { const u = projOf(c); if (!u) return {}; const B = (HOST.TAB('BUILDS'))[u.makes] || {}, n = typeof u.need === 'number' ? { bamboo: u.need } : (u.need || {}), g = typeof u.got === 'number' ? { bamboo: u.got } : (u.got || {}), mine = B.pair && who ? ((u.gave || {})[who] || {}) : null, out = {};
+  const lackOf = (c, who) => { const u = projOf(c); if (!u) return {}; const B = MK(u.makes), n = typeof u.need === 'number' ? { bamboo: u.need } : (u.need || {}), g = typeof u.got === 'number' ? { bamboo: u.got } : (u.got || {}), mine = B.pair && who ? ((u.gave || {})[who] || {}) : null, out = {};
     PROJ.forEach(k => { let m = (n[k] || 0) - (g[k] || 0); if (mine) m = Math.min(m, Math.ceil((n[k] || 0) / 2) - (mine[k] || 0)); if (m > 0) out[k] = m; }); return out; };
   const botProject = p => HOST.crew.things.find(c => c.map === 'world' && !c.of && nearHome(p, c) && projOf(c) && Object.keys(lackOf(c, p.who)).length && !botClaim['site' + c.id]) || null;
   /* in, as the game does it: the pieces given, the deeds and the doer points; finished when nothing is lacking (data.js, siteGive and upGive) */
   function projGive(c, p, k, m) { const u = projOf(c); if (!u || m <= 0) return 0; m = Math.min(m, lackOf(c, p.who)[k] || 0); if (m <= 0) return 0;
     u.need = typeof u.need === 'number' ? { bamboo: u.need } : u.need; u.got = typeof u.got === 'number' ? { bamboo: u.got } : (u.got || {}); u.got[k] = (u.got[k] || 0) + m;
-    const B = (HOST.TAB('BUILDS'))[u.makes] || {}; if (B.pair) { const gv = u.gave = u.gave || {}, mine = gv[p.who] = gv[p.who] || {}; mine[k] = (mine[k] || 0) + m; }
-    deedOf(p.cast, 'build', m); doerOf(p.cast, 'build', m);
+    const B = MK(u.makes), craft = !!CRAFTS0[u.makes]; if (B.pair) { const gv = u.gave = u.gave || {}, mine = gv[p.who] = gv[p.who] || {}; mine[k] = (mine[k] || 0) + m; }
+    if (!craft) { deedOf(p.cast, 'build', m); doerOf(p.cast, 'build', m); } else if (!Object.keys(lackOf(c)).length) deedOf(p.cast, 'build', 1);
     if (!Object.keys(lackOf(c)).length) { if (c.kind === 'site') { if (B.lays) { HOST.crew.things = HOST.crew.things.filter(q => q !== c); (HOST.crew.ground = HOST.crew.ground || []).push({ map: c.map, x: c.x, y: c.y, item: B.lays }); }
         else { c.kind = B.becomes || c.makes; delete c.makes; delete c.need; delete c.got; delete c.gave; delete c.heap; HOST.crew.things.filter(q => q.of === c.id).forEach(q => { q.kind = c.kind; delete q.heap; });
-          if (c.kind === 'firepit') { c.until = 0; c.wood = 0; c.score = 0; } if (c.kind === 'trap') { c.t = Date.now(); c.wear = 0; } if (c.kind === 'woodrack') c.wood = 0; if (c.kind === 'table') c.spots = []; if (c.kind === 'torchstand') c.torches = []; } }
+          if (c.kind === 'firepit') { c.until = 0; c.wood = 0; c.score = 0; } if (c.kind === 'trap') { c.t = Date.now(); c.wear = 0; } if (c.kind === 'woodrack') c.wood = 0; if (c.kind === 'table') c.spots = []; if (c.kind === 'torchstand') c.torches = []; boxed(c); } }
       else { const mk = u.makes; delete c.up; if (B.sets) { c[B.sets] = true; HOST.quiet(); return m; } c.kind = mk; if (mk === 'shelter') c.wear = { v: 0, t: Date.now() }; HOST.crew.things.filter(q => q.of === c.id).forEach(q => { q.kind = mk; }); } }
     HOST.quiet(); return m; }
   const startedNear = (p, id) => { const B = (HOST.TAB('BUILDS'))[id] || {}; return HOST.crew.things.some(c => c.map === 'world' && nearHome(p, c) && (c.kind === id || (B.sets && c.kind === B.on && c[B.sets]) || (c.kind === 'site' && c.makes === id) || (c.up && c.up.makes === id))); };
@@ -519,8 +537,8 @@
     const leafOk = q => leavesOf(q[0] + ',' + q[1], now) >= ((D.tribe == null ? 1 : D.tribe) >= 2 ? 2 : 1);
     const noMat = !B.matAt && !(pk0.mat > 0), machM = noMat && dial('rest') > 0 ? toolNear(p, 'machete') : null, pineM = machM ? nearestOf(p, L.pines || [], leafOk) : null;
     add('mat', pineM ? BRAIN.needMat : 0, dial('rest'), () => { const job = { kind: 'mat', limit: 1e9 }, pk1 = botPack(p.cast);
-      const lay = () => { if (!(pk1.mat > 0)) return botHome(p); const at = botSpot(p); if (!at) return botHome(p); botLeg(p, job, [at.x, at.y], 'carry', BOTS.work / 2, () => { pk1.mat = 0; B.matAt = { map: 'world', x: at.x, y: at.y }; p.matAt = B.matAt; deedOf(p.cast, 'build', 1); HOST.quiet(); botHome(p); }); };
-      const weave = () => { if ((pk1.leaf || 0) >= 3) { pk1.leaf -= 3; pk1.mat = 1; HOST.quiet(); return lay(); } botHome(p); };
+      const lay = () => { if (!(pk1.mat > 0)) return botHome(p); const at = botSpot(p); if (!at) return botHome(p); botLeg(p, job, [at.x, at.y], 'carry', BOTS.work / 2, () => { pk1.mat = 0; B.matAt = { map: 'world', x: at.x, y: at.y }; p.matAt = B.matAt; HOST.quiet(); botHome(p); }); };
+      const weave = () => { if (botCraft(p, 'mat')) return lay(); botHome(p); };   // the marker, the leaves in, and the mat that lies there is theirs
       const back = () => botLeg(p, job, [machM.x, machM.y], 'return', BOTS.work / 2, () => { if (pk1.machete > 0) { pk1.machete = 0; machM.put(); p.tools = {}; HOST.quiet(); } weave(); });   // THE MACHETE GOES STRAIGHT BACK
       const ok1 = q => leavesOf(q[0] + ',' + q[1], Date.now()) >= ((D.tribe == null ? 1 : D.tribe) >= 2 ? 2 : 1);
       const cut = () => { if ((pk1.leaf || 0) >= 3 || !(pk1.machete > 0)) return back(); const q = nearestOf(p, L.pines || [], ok1); if (!q) return back();
@@ -533,9 +551,9 @@
        empty. One weaver a kind a tribe at a time. */
     const CRB = window.SURVIVOR_CATALOG.CRAFTS, kindB = ['basket_s', 'basket_l'].find(k => CRB[k] && !HOST.crew.things.some(c => c.kind === k && c.by && c.map === 'world' && nearHome(p, c)) && !botClaim['weave' + (p.tribe && p.tribe.name) + k]);
     const machB2 = kindB && B.matAt && dial('build') >= 1 ? toolNear(p, 'machete') : null, pineB = machB2 ? nearestOf(p, L.pines || [], leafOk) : null;
-    add('basket', pineB ? BRAIN.needBasket : 0, dial('build'), () => { const N = CRB[kindB].needs.leaf, job = { kind: 'basket', claim: 'weave' + (p.tribe && p.tribe.name) + kindB, limit: 1e9 }, pk1 = botPack(p.cast); botClaim[job.claim] = p.who;
-      const set = () => { delete botClaim[job.claim]; if ((pk1.leaf || 0) < N) return botHome(p); const at = botSpot(p); if (!at) return botHome(p);
-        botLeg(p, job, [at.x, at.y], 'carry', BOTS.work / 2, () => { if (HOST.thingAt('world', at.x, at.y)) return botHome(p); pk1.leaf -= N; HOST.crew.things.push({ id: 'w' + Date.now().toString(36) + Math.floor(Math.random() * 999), map: 'world', x: at.x, y: at.y, kind: kindB, holds: null, need: 1, found: null, cap: window.SURVIVOR_CATALOG.BOXES[kindB].cap.slice(), slots: [], by: p.who }); deedOf(p.cast, 'build', 1); HOST.quiet(); botHome(p); }); };
+    add('basket', pineB ? BRAIN.needBasket : 0, dial('build'), () => { const N = Math.min(HOLD, craftLack(p, kindB, 'leaf')), job = { kind: 'basket', claim: 'weave' + (p.tribe && p.tribe.name) + kindB, limit: 1e9 }, pk1 = botPack(p.cast); botClaim[job.claim] = p.who;
+      const set = () => { delete botClaim[job.claim]; if (!(pk1.leaf > 0)) return botHome(p); const st = craftSite(p, kindB), at = st || botSpot(p); if (!at) return botHome(p);
+        botLeg(p, job, [at.x, at.y], 'carry', BOTS.work / 2, () => { botCraft(p, kindB, at); botHome(p); }); };   // to the marker (set down the first time), the leaves in; a big basket takes two loads
       const back = () => botLeg(p, job, [machB2.x, machB2.y], 'return', BOTS.work / 2, () => { if (pk1.machete > 0) { pk1.machete = 0; machB2.put(); p.tools = {}; HOST.quiet(); } set(); });   // THE MACHETE GOES STRAIGHT BACK
       const leafNow = v => leavesOf(v[0] + ',' + v[1], Date.now()) >= ((D.tribe == null ? 1 : D.tribe) >= 2 ? 2 : 1);
       const cut = () => { if ((pk1.leaf || 0) >= N || !(pk1.machete > 0)) return back(); const q = nearestOf(p, L.pines || [], leafNow); if (!q) return back();
@@ -547,8 +565,9 @@
        made. What it takes is the catalogue's (CRAFTS.pole). */
     const PC = window.SURVIVOR_CATALOG.CRAFTS.pole.needs, wantPole = !(pk0.pole > 0) && dial('food') >= 2 && !toolNear(p, 'fishgear') && L.shore && L.shore.length, machP = wantPole ? toolNear(p, 'machete') : null;
     const caneP = machP ? nearestOf(p, L.canes, q => canesAt(q[0] + ',' + q[1], now).left >= PC.bamboo) : null, vauP = caneP ? nearestOf(p, L.vaus || [], q => twineAt(q, now) > 0) : null;
+    if (wantPole) pickMade(p, 'pole');                              // one the builders finished at the marker lies at camp
     add('pole', vauP ? BRAIN.needPole : 0, dial('food') * tilt, () => { const job = { kind: 'pole', limit: 1e9 }, pk1 = botPack(p.cast);
-      const make = () => { if ((pk1.bamboo || 0) >= PC.bamboo && (pk1.twine || 0) >= PC.twine) { pk1.bamboo -= PC.bamboo; pk1.twine -= PC.twine; pk1.pole = 1; deedOf(p.cast, 'build', 1); HOST.quiet(); } botHome(p); };
+      const make = () => { botCraft(p, 'pole'); botHome(p); };   // the marker, the canes and the bark in; the pole that lies there is theirs
       const back = () => botLeg(p, job, [machP.x, machP.y], 'return', BOTS.work / 2, () => { if (pk1.machete > 0) { pk1.machete = 0; machP.put(); p.tools = {}; HOST.quiet(); } make(); });   // THE MACHETE GOES STRAIGHT BACK
       const strip = () => { if ((pk1.twine || 0) >= PC.twine || !(pk1.machete > 0)) return back(); const q = nearestOf(p, L.vaus || [], v => twineAt(v, Date.now()) > 0); if (!q) return back();
         botLeg(p, job, q, 'go', BOTS.work / 2, () => { while ((pk1.twine || 0) < PC.twine && twineCut(q, Date.now())) { pk1.twine = (pk1.twine || 0) + 1; HOST.quiet(); } strip(); }, () => { L.vaus.splice(L.vaus.indexOf(q), 1); strip(); return true; }); };
@@ -557,12 +576,14 @@
     /* THEIR TWINE NET (2026-12-09). Those who have made their pole go on to a net when nobody in the tribe has one: the machete, every
        strip of twine they can reach, the machete back; made once they hold the price. */
     const NC = window.SURVIVOR_CATALOG.CRAFTS.net.needs, tribeNet = HOST.people.some(q => q.tribe === p.tribe && q.cast && botPack(q.cast).net > 0);
-    const wantNet = pk0.pole > 0 && !tribeNet && dial('food') >= 2 && !toolNear(p, 'fishgear'), machN = wantNet && (pk0.twine || 0) < NC.twine ? toolNear(p, 'machete') : null, vauN = machN ? nearestOf(p, L.vaus || [], q => twineAt(q, now) > 0) : null;
-    if (wantNet && (pk0.twine || 0) >= NC.twine) { pk0.twine -= NC.twine; pk0.net = 1; deedOf(p.cast, 'build', 1); HOST.quiet(); }
+    const wantNet = pk0.pole > 0 && !tribeNet && dial('food') >= 2 && !toolNear(p, 'fishgear'), machN = wantNet && !(pk0.net > 0) && craftLack(p, 'net', 'twine') > 0 ? toolNear(p, 'machete') : null, vauN = machN ? nearestOf(p, L.vaus || [], q => twineAt(q, now) > 0) : null;
+    if (wantNet && (pk0.twine || 0) > 0) botCraft(p, 'net');         // each load of twine goes into the marker at camp; filled, the net is theirs
+    if (wantNet && !(pk0.net > 0)) pickMade(p, 'net');
     add('net', vauN ? BRAIN.needNet : 0, dial('food') * tilt, () => { const job = { kind: 'net', limit: 1e9 }, pk1 = botPack(p.cast);
       const back = () => botLeg(p, job, [machN.x, machN.y], 'return', BOTS.work / 2, () => { if (pk1.machete > 0) { pk1.machete = 0; machN.put(); p.tools = {}; HOST.quiet(); } botHome(p); });   // THE MACHETE GOES STRAIGHT BACK
-      const strip = () => { if ((pk1.twine || 0) >= NC.twine || !(pk1.machete > 0)) return back(); const q = nearestOf(p, L.vaus || [], v => twineAt(v, Date.now()) > 0); if (!q) return back();
-        botLeg(p, job, q, 'go', BOTS.work / 2, () => { while ((pk1.twine || 0) < NC.twine && twineCut(q, Date.now())) { pk1.twine = (pk1.twine || 0) + 1; HOST.quiet(); } strip(); }, () => { L.vaus.splice(L.vaus.indexOf(q), 1); strip(); return true; }); };
+      const load = Math.min(HOLD, craftLack(p, 'net', 'twine'));     // a load is what anyone carries: ten
+      const strip = () => { if ((pk1.twine || 0) >= load || !(pk1.machete > 0)) return back(); const q = nearestOf(p, L.vaus || [], v => twineAt(v, Date.now()) > 0); if (!q) return back();
+        botLeg(p, job, q, 'go', BOTS.work / 2, () => { while ((pk1.twine || 0) < load && twineCut(q, Date.now())) { pk1.twine = (pk1.twine || 0) + 1; HOST.quiet(); } strip(); }, () => { L.vaus.splice(L.vaus.indexOf(q), 1); strip(); return true; }); };
       return botGo(p, job, [machN.x, machN.y], () => { if (!machN.take()) return botHome(p); pk1.machete = 1; p.tools = { machete: 1 }; HOST.quiet(); strip(); }); });
     /* THE TRIBE'S OWN FIRE PIT (2026-12-09, step 5). A tribe with no fire pit rings one: 8 loose stones (catalog.js, BUILDS.pit), picked up
        from the stone patches round camp (on the beach, where they come back; inland, where they do not: never from under the grub rocks).

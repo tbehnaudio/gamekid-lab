@@ -28,7 +28,7 @@ Update this page at the end of every work session. Last updated 2026-12-10 (afte
 - "Turn this into a prompt": hold decisions as one copyable list, build nothing, until he pastes it back.
 - Tests (Tom, 2026-12-11): on each build run the checks and the tests for what changed, then merge; run the full sweep (about 50 minutes) once after a few builds or at the end of a session, not on every small build. Say in the report which was run.
 - After every build, say whether a full sweep is due (Tom, 2026-12-11: "make a determination like hey I recommend that we do a full test"). Recommend one when any of these holds (C): 3 builds since the last sweep; a build touched a shared file (`data.js`, `crew.js`, `world.js`, `catalog.js` numbers, `events.js`); a number in the economy changed; before Tom shows the game to anyone. Keep the count on the line below.
-- Since the last full sweep (2026-12-11, 143 tests, all pass, at PR 540): 1 build (the small things). Tom's order (2026-12-11): the one full sweep runs after the fourth of these four builds: the small things, one way of building, the hut, the merge.
+- Since the last full sweep (2026-12-11, 143 tests, all pass, at PR 540): 2 builds (the small things; one way of building). Tom's order (2026-12-11): the one full sweep runs after the fourth of these four builds: the small things, one way of building, the hut, the merge.
 - Every build report gives the three grades (simulator, mixed tribe, ten seasons) beside the tests; the aim is 100 / 85 / 75 (Tom, 2026-12-11).
 
 ## Where the code is
@@ -99,7 +99,7 @@ Then: computer players play it too (`playBot` in `crew_bots.js`); one test of th
 It runs inside an event (the challenge's Play stage, or the journey). The event does not change for a new game.
 
 ## Known rough edges
-- **FOUND 2026-12-11, not fixed:** a player cannot make the twine net (30 twine), mend it (15) or weave the big basket (12 pine leaves): things made at once need everything carried at once, and a player holds 10 (nine slots and the hands). Tests and bots pass because they set counts past the backpack. The fix Tom is leaning to: one build system, the marker, for everything.
+- (Fixed 2026-12-11, one way of building: the net, mending it and the big basket could not be made by a player, who holds 10. A test that sets a count straight into `G.S.flags` goes past the backpack: prefer loads a player could carry, as `one_build_test.py` does. `tests/mk.py` builds a thing the marker's way for other tests.)
 - `RULES.md` was made from the log's entries of 2 to 7 December one by one and older sections by headline; add a missing rule when found.
 - `bots_test.py` wobbles on chance. The host's tabs in `crew.js` share screen state and are not split yet (`DRAWERS.md`). Old debug scripts were left behind in the first chat's workspace; only tests came across.
 - The progress page for the 7 December list is an artifact: https://claude.ai/artifact/JqiHKmCh33WxFDGaPkH7dc

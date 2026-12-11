@@ -194,7 +194,7 @@ See it all on `survivor_balance.html`.
 - Points: trail torch 1, rack 1, chair 1. Bench 2, torch stand 2, table 2. Raft 3, shelter 3.
 - One of each kind counts, standing in your own camp. Flat, not a rate. They are the camp's floor.
 - Nothing built is ever taken apart. Materials never come back. Only a storm breaks things.
-- Buildable today: trail torch, firewood rack, torch stand, table, chair. Woven: sleeping mat.
+- Buildable today: trail torch, firewood rack, torch stand, table, chair. Woven, the same way: sleeping mat, baskets.
 - Rack: holds 16 sticks, firewood only. Table: 12 loose things. Torch stand: 6 tribal torches, your own only.
 - TODO carrying built things: 1 person = trail torch, rack, chair, raft. 2 = bench, torch stand, table. Whole tribe = shelter. First to grab steers.
 - TODO shelter: whole tribe logged in and at camp to set and fill it.
@@ -236,14 +236,14 @@ See it all on `survivor_balance.html`.
 - Log off on your mat at night, in a chair by day. Something is always earning.
 - An hour: mat 0.25. Mat + woven pillow 0.375. Mat + real pillow 0.5. In a shelter 0.75. Shelter with tarp 1. Bare ground 0.
 - Chair by day 0.25. Sitting is only on a chair, bench or hammock, once one is built. Chair BUILT: 6 bamboo on BUILD, A to sit, a step off to stand, one to a chair.
-- Mat: woven from 3 pine leaves (BUILD, at once, onto the pack). One a player. BUILT. Woven pillow: 2 pine leaves (not built). A real pillow is a reward.
+- Mat: woven from 3 pine leaves, on BUILD, with the marker like anything else; it lies where it was made and is picked up (2026-12-11). Always on the list. A player carries one. BUILT. Woven pillow: 2 pine leaves (not built). A real pillow is a reward.
 - Asleep: out of the game 30 s, on your own mat, at night, not on leave or a trip. Paid on night hours, so a late page catches up. BUILT for the mat rung.
 - Day 7 hours, night 5, in each 12-hour cycle. The host can change it, or turn it to day or night now. The night is the cap on sleep. Clock BUILT.
 - Night on screen: tinted, warm at dusk, deep blue at night, a glow round fires and lit torches, a slow fade. Belly and map stay clear.
 - Darker night (2026-12-11): never black (shapes and silhouettes read); colour drains outside the light; a light's edge in steps; a dim circle round you. Once it is half dark, a small thing on the ground outside any light shows as a faint dark shape, no colour or detail, within 4 tiles of you (C); further off, nothing. In light it shows as it is.
 - Night snails (2026-12-11): 0.35 a player a night (C) come out round each camp, one by one, on open ground beside a bush, tree or bamboo, 20 to 80 tiles out; picked up singly, cooked like a grub; gone at dawn.
 - The walk to Tribal brings on dusk for the whole game, every camp included (Tom, 2026-12-10): the island clock is set to the evening fade and held there while Tribal runs (dusk counts as day). Night falls when the host sends them home from Tribal (2026-12-11), or when the host turns the clock by hand; then the 7-and-5 rhythm carries on. Every change fades in over a minute. Only the trip to Tribal does this.
-- Weaving a mat is on the BUILD list: 3 pine leaves, made at once into the pack.
+- Weaving a mat is on the BUILD list: 3 pine leaves into its marker.
 - Bench: 20 bamboo, 4 twine (C; 18 until 2026-12-10), two tiles, 2 points. No one gives more than half. Each seat is a chair. Both seats filled: 0.50 an hour each, at most 2 hours a day.
 - TODO bench: carried by two; a storm breaks it; bots build one.
 
@@ -295,7 +295,7 @@ See it all on `survivor_balance.html`.
 - Made net: 30 twine. Takes two (the second within 2 tiles). On a shoal: 3 fish a cast, every time, onto the sand; whoever picks one up has it. In open water: 1 fish a cast or none, then 270 seconds (C) at the water before the next there. No count of casts. (Tom, 2026-12-09, night; replaces "only on a shoal".)
 - The wait for a fish or a bite counts only while you stand at the water (Tom, 2026-12-09, night; replaces the clock that ran while you were away). Leave, and the wait stands still until you are back. The net's rest in open water counts the same way: facing the sea with the net.
 - An open-water net cast comes up empty half the time (C). A shoal cast is three, every time.
-- Made gear wears out by use: a made pole after 30 fish, a made net after 20 casts (C). Worn out, it is mended on BUILD: the pole for 1 bamboo and 1 twine (2026-12-10), the net for half its price. Won gear never breaks. (The computer players' gear does not wear yet.)
+- Made gear wears out by use: a made pole after 30 fish, a made net after 20 casts (C). Worn out, it is mended on BUILD (MEND POLE, MEND NET: the worn one goes into a marker, which wants the mending's share; filled, a sound one lies there): the pole for 1 bamboo and 1 twine (2026-12-10), the net for half its price. Won gear never breaks. (The computer players' gear does not wear yet.)
 - ONE RULE FOR EVERY UPGRADE (Tom, 2026-12-09, night: "I want one consistent rule"): a thing being upgraded keeps working at its old level until the last piece is in; what goes in does not come out. This holds for the fire pit's stone ring too (it replaces "the fire is out from the first stone to the last") and for the shelter's tiers.
 - The host controls all weather, rain included (Tom, 2026-12-09, night). Nothing falls by itself.
 - The fishing ladder is about time, not more fish (Tom, 2026-12-09, night): the limit is the shoal coming back, two days after it is emptied (C), whatever the gear. Better gear gets the same fish in less of your time.
@@ -478,5 +478,5 @@ See it all on `survivor_balance.html`.
 - The hut and Break (decided 2026-12-11, NOT BUILT): Break takes the roof and the walls; the platform stays (it is low). Walls never wear; only the roof does. Rebuilt in order, at half price.
 - The hut breaks (decided 2026-12-11, NOT BUILT): everything inside spills: every mat and backpack to the nearest free square, the platform left bare; anyone inside is stood up beside it (C). Nothing lost. Nothing moves back by itself (C).
 - A mat and a pillow can be stolen (Tom, 3 December; said again 2026-12-11 09:02). A stolen mat is the thief's to sleep on; the victim weaves a new one. A stolen pillow is the thief's to use as well. A player carries one mat, in the mat's own place, never two; a picked-up mat is in the hands, like any other thing; other mats are ones lying laid. Weaving: 3 pine leaves as now, whenever the mat's place is empty. A mat left laid is anyone's to lie on, first come (this replaces "on your own mat"). NOT BUILT: today only its owner can lay or move a mat. Everything in a backpack is safe (look only); idols and advantages are never stolen.
-- One way of building (decided 2026-12-11, NOT BUILT): everything on BUILD is set down with the marker and filled, the mat, baskets, pole and net too. Nothing is made at once from the backpack. Until built, a player cannot make the net (30 twine) or the big basket (12 leaves): a player holds 10.
+- One way of building (BUILT 2026-12-11): everything on BUILD is set down with the marker and filled, a load at a time, by anyone: the mat, the baskets, the pole and the net too. Nothing is made at once from the backpack. A mat, a pole or a net then lies there to be picked up; a basket stands there. Mending is the same way (C). These five pay one deed when done and no doer points, as before (C). Computer players do it the same way, a load of ten at a time; the builders haul bamboo and twine to a pole or net going up.
 - Tile hunt, the host's hands (BUILT 2026-12-11): on the map a tap on a tile turns it face up or back (its tribe sees its number over it); that tile is then in hand: a tap on an empty slot of its tribe, or an empty spot inside the rope, moves it. A tile in the board the same. No confirmations. A tile a player handles is face down again.

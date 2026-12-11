@@ -23,17 +23,13 @@ check("the catalogue: a bamboo pole is made of 2 bamboo and 3 twine", C["craft"]
 T = C["tune"]; mean = (1 - T["luck"]) * sum(T["wait"]) / 2 + T["luck"] * sum(T["quick"]) / 2; sp = sum(C["spear"]["gap"]) / 2
 check("the made pole is the slowest: its wait for a bite is on average more than three times the spear's wait for a shadow", mean > 3 * sp, [round(mean), sp])
 check("it swings: a lucky bite comes sooner than any spear shadow can, an unlucky one far later", T["quick"][0] < C["spear"]["gap"][0] and T["wait"][1] > 3 * C["spear"]["gap"][1], T)
-def make():
-    ev("() => { G.runScript(G.survivorBuild); }"); pg.wait_for_timeout(700)
-    items = ev("() => G.listUI ? G.listUI.items || G.listUI.options || null : null")
-    for k in range(C["builds"] + C["crafts"].index("pole")): pg.keyboard.press("ArrowDown"); pg.wait_for_timeout(120)
-    pg.keyboard.press("z"); pg.wait_for_timeout(700); return items
+import mk   # (one way of building, 2026-12-11: the pole is set down with the marker and filled)
 ev("() => { const f = G.S.flags; f.hand = null; f.bamboo = 2; f.twine = 2; f.pole = 0; }")
-items = make(); L.shot(o + "1_list.png"); close()
-check("BAMBOO POLE is on the BUILD list with what it takes", items is None or any("BAMBOO POLE" in str(t) for t in items), items)
-check("short of twine nothing is made and nothing is spent", F("pole") == 0 and F("bamboo") == 2 and F("twine") == 2, [F("pole"), F("bamboo"), F("twine")])
-ev("() => { G.S.flags.twine = 3; }"); make(); close()
-check("with 2 bamboo and 3 twine it is made, and they are spent", F("pole") == 1 and F("bamboo") == 0 and F("twine") == 0, [F("pole"), F("bamboo"), F("twine")])
+items = mk.make(pg, ev, "BAMBOO POLE"); L.shot(o + "1_list.png"); st = mk.ahead(ev)["thing"]
+check("BAMBOO POLE is on the BUILD list with what it takes", any("BAMBOO POLE" in str(t) for t in items), items)
+check("short of twine there is no pole yet: the marker holds what went in", F("pole") == 0 and st and st["makes"] == "pole" and st["got"] == {"bamboo": 2, "twine": 2}, [F("pole"), st])
+ev("() => { G.S.flags.twine = 1; }"); mk.press_a(pg, ev); lies = (mk.ahead(ev)["ground"] or {}).get("item"); mk.press_a(pg, ev); mk.pack_it(ev, "pole")
+check("with 2 bamboo and 3 twine it is made: it lies there, is picked up, and they are spent", lies == "pole" and F("pole") == 1 and F("bamboo") == 0 and F("twine") == 0, [lies, F("pole"), F("bamboo"), F("twine")])
 shore = ev("() => { const r = G.map.world, P = G.player, x0 = r.x0 + P.tx, y0 = r.y0 + P.ty, sea = t => typeof t === 'string' && ['w', 'v', 'vs', 'vw', 've', 'L', 'W'].includes(t.split('~')[0]); for (let q = 1; q < 60; q++) for (let dy = -q; dy <= q; dy++) for (let dx = -q; dx <= q; dx++) { const x = x0 + dx, y = y0 + dy; if (!'sgp'.includes(G.islandGround(x, y))) continue; for (const d of [[0, -1, 'up'], [1, 0, 'right'], [-1, 0, 'left'], [0, 1, 'down']]) if (sea(G.islandGround(x + d[0], y + d[1]))) return [x, y, d[2]]; } return null; }")
 def stand(): ev("([x, y, d]) => { G.ISLAND.go({ x, y }, 'TEST'); G.player.dir = d; G.S.flags.boat = false; }", shore); pg.wait_for_timeout(900)
 Q = lambda: ev("() => { const q = G.survivorFishing(); return q ? { pole: !!q.pole, float: q.float, bite: q.bite, got: q.got } : null; }")
@@ -77,6 +73,6 @@ pg.wait_for_timeout(1500); check("and at the water it runs: the time it is due d
 ev("() => { const f = G.S.flags; f.poleWear = %d; }" % T["lasts"]); pg.keyboard.press("z"); pg.wait_for_timeout(800)
 s = ev("() => (G.dlg && (G.dlg.text || G.dlg.t || '')) || (G.toastUI && G.toastUI.text) || ''"); 
 check("after 30 fish the pole is worn out: it will not fish, and says to mend it", not on() and T["lasts"] == 30 and T["mend"] == 0.3, [on(), s]); close()
-ev("() => { const f = G.S.flags; f.hand = null; f.pole = 1; f.bamboo = 1; f.twine = 1; }"); make()
+ev("() => { const f = G.S.flags; f.hand = null; f.pole = 1; f.bamboo = 1; f.twine = 1; }"); mk.make(pg, ev, "MEND POLE", pick="pole")   # the worn pole into the marker, the mending's share in, the sound pole picked up
 check("mended on BUILD for 1 bamboo and 1 twine (2026-12-10; it was half its price, 1 and 2): it fishes again", F("poleWear") == 0 and F("pole") == 1 and F("bamboo") == 0 and F("twine") == 0, [F("poleWear"), F("pole"), F("bamboo"), F("twine")])
 check("no page errors", not errs, errs); print("FAILS:", fails)

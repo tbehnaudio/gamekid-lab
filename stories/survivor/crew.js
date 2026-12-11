@@ -42,7 +42,7 @@
   const BX = () => (G && G.survivorBox) || null;
   const boxLine = c => { const B = BX(), sl = B ? B.slots(c) : (c.slots || []); return (c.held ? c.held + ' is carrying it. ' : '') + (sl.length ? sl.map(q => itemName(q[0]) + ' ' + q[1]).join(', ') : 'Empty'); };
   const catOf = id => (CATS.find(c => c[1].some(q => q[0] === id)) || CATS[CATS.length - 1]);
-  const kindName = k => k === 'spot' ? 'bush' : (KINDS.concat(CAMP, BOXK, BUILT).find(q => q[0] === k) || ['', (window.SURVIVOR_CATALOG.BUILDS[k] || {}).name || k])[1].toLowerCase();   // (a build the host cannot place, the players' fire pit, by its own name)
+  const kindName = k => k === 'spot' ? 'bush' : (KINDS.concat(CAMP, BOXK, BUILT).find(q => q[0] === k) || ['', (window.SURVIVOR_CATALOG.BUILDS[k] || window.SURVIVOR_CATALOG.CRAFTS[k] || {}).name || k])[1].toLowerCase();   // (a build the host cannot place, the players' fire pit, by its own name)
   const typeName = h => (HOLDS.find(q => q[0] === (h ? h.type : '')) || HOLDS[0])[1];
   const holdName = h => (h && h.name) || typeName(h);
   /* An idol or an advantage has a type, a name and words that say what it does. The host picks a type from the
