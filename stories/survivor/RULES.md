@@ -427,7 +427,7 @@ See it all on `survivor_balance.html`.
 - The players name the merged tribe among themselves and tell the host, who types it in (Tom, 2026-12-11). No naming screen. NOT BUILT.
 - The Merge event's stages (decided 2026-12-11, NOT BUILT): Bring them in, Drop your buffs, Hand out buffs (wrapped; each player opens theirs; the merge colour is a secret until then), To the new camp. Swap gets the same Hand out buffs stage.
 - At the merge the host moves the players to the merged beach; they do not walk it themselves (Tom, 2026-12-11). NOT BUILT.
-- Swap (decided 2026-12-11, NOT BUILT; next to build): they drop their buffs and each draws a wrapped one; the colour inside is their tribe.
+- Swap (decided 2026-12-11, NOT BUILT; next to build): they drop their buffs and each draws a wrapped one; the colour inside is their tribe. The draw is random: an even number of each colour in the bag.
 - The merge squeezes time, not food: open-water fishing never runs out and every player is another fisher, so the merged tribe eats if it puts the hours in. No cap on open-water fish.
 
 ## Time

@@ -76,7 +76,7 @@ function season(playId, n) {
   const people = Array.from({ length: n }, (_, i) => ({ k: i, from: 1, v: 0, fed: 0, w: 0, drank: 0, slept: 0, sat: 0, next: 0, mat: false })), gone = [];   // k: the player's own place in the mix, kept when others leave
   const S = { fire: T.fire.hours, firePts: 0, raw: { grub: 0, fish: 0 }, cooked: 0, nutsOpen: 0, built: {}, have: { bamboo: 0, twine: 0, leaf: 0, frond: 0 }, pole: 0, net: false, pit: false, fishTurn: 0, frac: 0, poleUse: 0, poleDebt: 0, netUse: 0, netWorn: false, mends: 0, heap: {}, roofFix: false, wear: 0, mendFronds: 0, mendMissed: 0, traps: [], trapFish: 0, spent: {}, first: {}, times: {}, cookedQ: [] };
   const shoals = Array.from({ length: T.shoal.n }, () => ({ left: T.shoal.fish, empty: -1 }));
-  const days = [], want = ['pit', 'ttorch', 'woodrack', 'chair', 'torchstand', 'table', 'bench', 'basket_s', 'basket_l', 'bigfire', 'raft'], BC = k => C.BUILDS[k] || C.CRAFTS[k], SIDE = ['basket_s', 'basket_l', 'bigfire', 'raft'];   // (woven baskets: 2026-12-10; the big fire and the raft: stretch builds, saved up for without holding up the rest)
+  const days = [], want = ['pit', 'ttorch', 'woodrack', 'bench', 'chair', 'torchstand', 'table', 'basket_s', 'basket_l', 'bigfire', 'raft'], BC = k => C.BUILDS[k] || C.CRAFTS[k], SIDE = ['basket_s', 'basket_l', 'bigfire', 'raft'];   // (woven baskets: 2026-12-10; the big fire and the raft: stretch builds, saved up for without holding up the rest)
   const cyc = T.clock.day + T.clock.night, isNight = h => (h % cyc) >= T.clock.day;
   for (let d = 1; d <= DAYS; d++) {
     const D = { day: d, work: 0, found: { grub: 0, snail: 0, coconut: 0, fish: 0, shoalFish: 0, openFish: 0 }, eaten: 0, offered: { grub: grubsADay, coconut: 0, shoalFish: 0, wood: 0 }, took: { wood: 0 }, mins: { food: 0, fire: 0, water: 0, build: 0, cook: 0 }, rain: 0, idle: 0, awake: 0, hungry: 0 };
@@ -184,7 +184,8 @@ function season(playId, n) {
         while (S.net && S.pole < Math.min(PL.poles, people.length) && need(C.CRAFTS.pole.needs)) { pay(C.CRAFTS.pole.needs, 'pole'); S.pole++; }
         /* the ladder of builds, in order (one not yet affordable holds up those after it); then the side builds, each on its own: the woven
            baskets (leaves, which nothing else wants) and the stretch builds, saved up for (the big fire's stones, the raft) */
-        const buildOne = k => { const times = k === 'chair' && PL.sits ? people.length : 1, nd = Object.fromEntries(Object.entries(BC(k).needs).map(([a, v]) => [a, v * times])); if (!need(nd)) return false; pay(nd, k); S.built[k] = times; return true; };
+        /* THE BENCH COMES BEFORE THE CHAIRS (Tom, 2026-12-11, 13:45: "the bench is actually more important than the chair in my opinion because it can go with two players"): it seats two, so the chairs are for the rest (C). It had stood after a chair for every player and the table, and was never reached. */
+        const buildOne = k => { const times = k === 'chair' && PL.sits ? Math.max(1, people.length - (S.built.bench ? 2 : 0)) : 1, nd = Object.fromEntries(Object.entries(BC(k).needs).map(([a, v]) => [a, v * times])); if (!need(nd)) return false; pay(nd, k); S.built[k] = times; return true; };
         /* SAVING UP FOR THE RAFT (Tom, 2026-12-10, 19:59 to 20:04: the raft is the goal just after the merge, saved for in the late pre-merge days).
            From RAFTFROM, once the net is made, what is left after upkeep goes into a pot kept for the raft, which nothing else may touch (C). */
         if (PL.builds && !S.built.raft && d >= RAFTFROM && S.net) { const nd = BC('raft').needs, pot = S.pot = S.pot || {}; need(Object.fromEntries(Object.keys(nd).map(k => [k, nd[k] - (pot[k] || 0)])));
@@ -213,9 +214,14 @@ function season(playId, n) {
       if (BUDGET && pool0 > 0) { const used = pool0 - pool; up.forEach((p, j) => { p.spent = (p.spent || 0) + used * caps[j] / pool0; }); }
       const idleH = pool / 3600; D.idle += idleH;
       /* a cap on sitting, an experiment (C): T.sleep.chairHours, hours a day a chair pays a player; none in the catalogue means no cap */
-      const sitFor = (p, h) => { const cap = T.sleep.chairHours == null ? Infinity : T.sleep.chairHours; if (p.sitDay !== d) { p.sitDay = d; p.sitH = 0; } const g = Math.max(0, Math.min(h, cap - p.sitH)); p.sitH += g; p.sat += g * T.sleep.chair; };
-      if (PL.sits && !PL.mix && S.built.chair && !wet) { const sit = Math.min(idleH, S.built.chair); people.slice(0, 1).forEach(p => sitFor(p, sit)); }   // (in a mixed tribe the hardcore are on all day: a chair pays only off-line)
-      if ((PL.on || PL.mix) && !night && S.built.chair && !wet) people.forEach((p, i) => { if (!onNow(p, i) && i < S.built.chair) sitFor(p, 1); });   // off by day: in a chair of the camp's
+      /* TWO ON A BENCH (2026-12-11; it was not modelled): with a bench built and two sitting in the same hour, those two earn T.sleep.pair for at
+         most T.sleep.pairHours a day each; a pair's daily cap is the longer of the chair's and the pair's (C: the game today keeps the pair inside
+         the chair's cap, which is the same thing while both dials are 2). Everyone else sits in a chair as before. */
+      const sitFor = (p, h, paired) => { const capC = T.sleep.chairHours == null ? Infinity : T.sleep.chairHours, cap = paired ? Math.max(capC, T.sleep.pairHours) : capC; if (p.sitDay !== d) { p.sitDay = d; p.sitH = 0; p.pairH = 0; }
+        const g = Math.max(0, Math.min(h, cap - p.sitH)), gp = paired ? Math.max(0, Math.min(g, T.sleep.pairHours - p.pairH)) : 0; p.sitH += g; p.pairH += gp; p.sat += gp * T.sleep.pair + (g - gp) * T.sleep.chair; p.pairAll = (p.pairAll || 0) + gp; };
+      const seats = (S.built.chair || 0) + (S.built.bench ? 2 : 0);
+      if (PL.sits && !PL.mix && seats && !wet) { const two = !!S.built.bench && people.length > 1, sit = Math.min(idleH / (two ? 2 : 1), seats); people.slice(0, two ? 2 : 1).forEach(p => sitFor(p, sit, two)); }   // (all on all day: what is left of the hour is sat out, by two on the bench once there is one)   // (in a mixed tribe the hardcore are on all day: a chair pays only off-line)
+      if ((PL.on || PL.mix) && !night && seats && !wet) { const off = people.filter((p, i) => !onNow(p, i)).slice(0, seats), two = !!S.built.bench && off.length > 1; off.forEach((p, j) => sitFor(p, 1, two && j < 2)); }   // off by day: in a chair of the camp's
       /* the hour passes: bellies, thirst, the fire, sleep */
       /* the traps fill with nobody there: the first fish after gaps[0] game days, the second gaps[1] after that; whoever is on empties them (open water: the simulator has no shoal over a trap) */
       S.traps.forEach(q => { if (q.worn) return; q.age++; let acc = 0, have = 0; T.trap.gaps.forEach(x => { acc += x * 24; if (q.age >= acc) have++; });   // one fish more for each gap passed (as many as it holds: gaps.length)
