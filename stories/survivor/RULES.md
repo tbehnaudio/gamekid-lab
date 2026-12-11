@@ -461,4 +461,5 @@ See it all on `survivor_balance.html`.
 - A backpack set down inside the hut is look only, like anywhere else: looked in, never moved, nothing taken out (Tom, 2026-12-11 08:45). The hut itself: decided, NOT BUILT.
 - The hut (decided 2026-12-11, NOT BUILT): platform, then WALLS (fronds; 20 (C), 1 pt (C); never wear), then ROOF. Strict order. The BUILD list shows only the next step: WALLS once a platform stands, ROOF once it is walled. Only the roof wears in rain. No roof: holds the 3 it shows. The finished hut: 13 inside (C, a dial).
 - The hut and Break (decided 2026-12-11, NOT BUILT): Break takes the roof and the walls; the platform stays (it is low). Walls never wear; only the roof does. Rebuilt in order, at half price.
+- The hut breaks (decided 2026-12-11, NOT BUILT): everything inside spills: every mat and backpack to the nearest free square, the platform left bare; anyone inside is stood up beside it (C). Nothing lost. Nothing moves back by itself (C).
 
