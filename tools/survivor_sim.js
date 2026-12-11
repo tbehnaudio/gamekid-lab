@@ -79,7 +79,7 @@ function season(playId, n) {
   const days = [], want = ['pit', 'ttorch', 'woodrack', 'chair', 'torchstand', 'table', 'bench', 'basket_s', 'basket_l', 'bigfire', 'raft'], BC = k => C.BUILDS[k] || C.CRAFTS[k], SIDE = ['basket_s', 'basket_l', 'bigfire', 'raft'];   // (woven baskets: 2026-12-10; the big fire and the raft: stretch builds, saved up for without holding up the rest)
   const cyc = T.clock.day + T.clock.night, isNight = h => (h % cyc) >= T.clock.day;
   for (let d = 1; d <= DAYS; d++) {
-    const D = { day: d, work: 0, found: { grub: 0, coconut: 0, fish: 0, shoalFish: 0, openFish: 0 }, eaten: 0, offered: { grub: grubsADay, coconut: 0, shoalFish: 0, wood: 0 }, took: { wood: 0 }, mins: { food: 0, fire: 0, water: 0, build: 0, cook: 0 }, rain: 0, idle: 0, awake: 0, hungry: 0 };
+    const D = { day: d, work: 0, found: { grub: 0, snail: 0, coconut: 0, fish: 0, shoalFish: 0, openFish: 0 }, eaten: 0, offered: { grub: grubsADay, coconut: 0, shoalFish: 0, wood: 0 }, took: { wood: 0 }, mins: { food: 0, fire: 0, water: 0, build: 0, cook: 0 }, rain: 0, idle: 0, awake: 0, hungry: 0 };
     /* THE MERGE AND THE BOOTS (2026-12-10, the simulator-only window: "the merge in the simulator"). MERGE: { boots: game days on which one
        leaves this tribe (the last of the list), day: the merge, join: how many come from the other tribes, bring: their gear }. The camp stays
        sized as at Begin (the map does not change); the fish are not scaled. (C) */
@@ -193,6 +193,10 @@ function season(playId, n) {
           if (!buildOne(k)) break; }
           const ladderDone = want.every(k => S.built[k] || k === 'pit' || SIDE.includes(k) || (k === 'bench' && playId === 'bots'));
           for (const k of SIDE) if (!S.built[k] && (k !== 'bigfire' || S.pit) && (k !== 'raft' || ladderDone || d >= RAFTFROM)) buildOne(k); } }   // (the raft, the dearest thing: once the rest of the list stands, or from the merge on, the merged tribe's project: C)
+      /* NIGHT SNAILS (Tom, 2026-12-11): T.snail.perHead a player come out each night on damp ground; whoever is on as the light goes walks out and
+         picks them up one by one (as food they are a grub's equal: raw 1, cooked 2); those not picked crawl away by dawn */
+      if (T.snail && T.snail.perHead > 0 && !night && isNight((hr + 1) % cyc) && up.length) { let q = Math.round(T.snail.perHead * people.length);
+        while (q > 0 && spend(WORK + walk(T.snail.band) / 4, 'food')) { q--; S.raw.grub++; D.found.snail++; } }
       /* THE TRAIL TORCHES (Tom, 2026-12-10): each burns a coconut husk a night. In the last hour of light whoever is on lights them, a husk each; with too few
          husks they knock down and open coconuts for more (the open coconut is food for later). TORCHN: torches a player (C, "two or three each"). */
       if (PL.builds && S.built.ttorch && !night && isNight((hr + 1) % cyc) && up.length) { const want = Math.ceil(TORCHN * people.length / T.ttorch.nights); let lit = 0;   // (a lit one burns T.ttorch.nights nights: each dusk only those that have gone out)

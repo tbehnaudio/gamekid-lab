@@ -793,7 +793,7 @@
   }
     return { armOver, foldedKick, folded, armsUp, noHands };
   })();
-  let nightCv = null;
+  let nightDs = null, nightCv = null;
   G.SURVIVOR_VIEW = {
     /* what each line of the BUILD list costs: each resource's own picture, then x and how many. L: the engine's list box (its place, the
        row at its top, how many rows); lines: [{ needs: { bamboo: 18, ... } }]; wide: letters in the longest name (the costs start after it) */
@@ -811,13 +811,21 @@
       if (!storm) { for (let i = 0; i < 46; i++) { const x = (i * 53) % 166 - 3, y = (i * 97 + t * 5) % 156 - 6; c.fillRect(x, y, 1, 4); } return; }
       for (let i = 0; i < 90; i++) { const s = t * 6, x = (i * 53 + s) % 190 - 20, y = (i * 97 + s) % 170 - 14; for (let k = 0; k < 4; k++) c.fillRect(x + k, y + k, 1, 1); } },
     night(m) { const NIGHT = m.NIGHT;
+      /* THE INDUSTRY WAY (2026-12-11): small things outside the light are painted over with their bare ground first; then the colour outside
+         the light is drained (a grey laid on in 'saturation', with the lights cut out of it); then the tint multiplied over all, its lights
+         in stepped rings (NIGHT.steps) so the edge keeps the pixel look; never black (NIGHT.col is the floor), so shapes still read. */
+      (m.covers || []).forEach(([tx, ty, base]) => { const a = G.at(tx, ty); G.ctx.drawImage(G.tiles[base], a.x, a.y); });
       if (!nightCv) { nightCv = document.createElement('canvas'); nightCv.width = 160; nightCv.height = 144; }
-      const x = nightCv.getContext('2d'), k = m.dark, w = m.dusk * (1 - k * 0.6), mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
-      const tint = mix(mix([255, 255, 255], NIGHT.warm, Math.min(1, w * 1.4)), NIGHT.col, k);
+      if (!nightDs) { nightDs = document.createElement('canvas'); nightDs.width = 160; nightDs.height = 144; }
+      const x = nightCv.getContext('2d'), d = nightDs.getContext('2d'), k = m.dark, w = m.dusk * (1 - k * 0.6), mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+      const tint = mix(mix([255, 255, 255], NIGHT.warm, Math.min(1, w * 1.4)), NIGHT.col, k), S = Math.max(1, NIGHT.steps || 1);
+      const spots = m.lights.map(([tx, ty, r, ph, dim]) => { const a = G.at(tx, ty); return [a.x + 8, a.y + 8, r * 16 + (dim ? 0 : Math.sin(G.tick / 7 + ph) * NIGHT.flick), dim]; }).filter(([cx, cy, R]) => !(cx < -R || cx > 160 + R || cy < -R || cy > 144 + R));
       x.globalCompositeOperation = 'source-over'; x.fillStyle = 'rgb(' + tint + ')'; x.fillRect(0, 0, 160, 144);
       x.globalCompositeOperation = 'lighten';
-      m.lights.forEach(([tx, ty, r, ph]) => { const a = G.at(tx, ty), cx = a.x + 8, cy = a.y + 8, R = r * 16 + Math.sin(G.tick / 7 + ph) * NIGHT.flick; if (cx < -R || cx > 160 + R || cy < -R || cy > 144 + R) return;
-        const g = x.createRadialGradient(cx, cy, 2, cx, cy, R); g.addColorStop(0, 'rgb(' + NIGHT.glow + ')'); g.addColorStop(0.55, 'rgba(' + mix(NIGHT.glow, tint, 0.55) + ',1)'); g.addColorStop(1, 'rgba(' + tint + ',1)'); x.fillStyle = g; x.fillRect(cx - R, cy - R, R * 2, R * 2); });
+      spots.forEach(([cx, cy, R, dim]) => { for (let i = S; i >= 1; i--) { const t = i / S, col = mix(dim ? mix([150, 150, 160], tint, 0.35) : NIGHT.glow, tint, Math.pow(t, 1.6)); x.fillStyle = 'rgb(' + col + ')'; x.beginPath(); x.arc(Math.round(cx), Math.round(cy), Math.max(1, Math.round(R * t)), 0, 6.2832); x.fill(); } });
+      if (NIGHT.desat && k > 0.05) { d.globalCompositeOperation = 'source-over'; d.clearRect(0, 0, 160, 144); d.fillStyle = 'rgba(128,128,128,' + Math.min(1, NIGHT.desat * k) + ')'; d.fillRect(0, 0, 160, 144);
+        d.globalCompositeOperation = 'destination-out'; spots.forEach(([cx, cy, R, dim]) => { if (dim) return; d.fillStyle = 'rgba(0,0,0,1)'; d.beginPath(); d.arc(Math.round(cx), Math.round(cy), Math.max(1, Math.round(R)), 0, 6.2832); d.fill(); });
+        const c1 = G.ctx; c1.save(); c1.globalCompositeOperation = 'saturation'; c1.drawImage(nightDs, 0, 0); c1.restore(); }
       const c = G.ctx; c.save(); c.globalCompositeOperation = 'multiply'; c.drawImage(nightCv, 0, 0); c.restore(); },
     /* a thing that was hit shakes on the spot: one dot left, one dot right */
     shimmy(pic, base, cut, at, dx, iso) { if (iso) { if (cut) G.ctx.drawImage(cut, at.x + dx, at.y); return; }

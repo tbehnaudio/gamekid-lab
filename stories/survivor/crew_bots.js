@@ -489,6 +489,10 @@
     /* THE FISH TRAP (2026-12-10: computer players do "everything that a real player would do"). One who cares for food empties the tribe's trap
        when there is a fish in it: into their pack, to be cooked and eaten like any fish they catch. */
     const GG = HOST.G, trapT = dial('food') > 0 && GG && GG.survivorTrapFish ? HOST.crew.things.find(c => c.kind === 'trap' && c.map === 'world' && nearHome(p, c) && GG.survivorTrapFish(c) > 0 && !botClaim['trap' + c.id]) : null;
+    /* NIGHT SNAILS (catalog.js, TUNE.snail; Tom, 2026-12-11): one lying out round camp is picked up and cooked or eaten, as a grub is */
+    const snailG = dial('food') > 0 ? (HOST.crew.ground || []).filter(g => g.snail && g.map === 'world' && nearHome(p, g, 70) && !botClaim['snail' + g.x + ',' + g.y]).map(g => [Math.abs(g.x - p.x) + Math.abs(g.y - p.y), g]).sort((a, b) => a[0] - b[0]).map(q => q[1])[0] : null;
+    add('snail', snailG ? BRAIN.needSnail : 0, dial('food') * tilt, () => { const g = snailG, job = { kind: 'snail', claim: 'snail' + g.x + ',' + g.y, limit: BOTS.jobMins * 3600 }, pk1 = botPack(p.cast);
+      return botGo(p, job, [g.x, g.y], () => { const i = (HOST.crew.ground || []).indexOf(g); if (i < 0) return botHome(p); HOST.crew.ground.splice(i, 1); pk1.snail = (pk1.snail || 0) + 1; deedOf(p.cast, 'food'); HOST.quiet(); botCookFind(p, p.job, 'snail'); }); });
     add('trap', trapT ? BRAIN.needTrap : 0, dial('food') * tilt, () => { const job = { kind: 'trap', claim: 'trap' + trapT.id, limit: BOTS.jobMins * 3600 }, pk1 = botPack(p.cast);
       return botGo(p, job, [trapT.x, trapT.y], () => { const n = trapT.kind === 'trap' ? GG.survivorTrapFish(trapT) : 0; if (n > 0) { pk1.fish = (pk1.fish || 0) + n; GG.survivorTrapTake(trapT, n); deedOf(p.cast, 'food', n); doerOf(p.cast, 'fish', n); HOST.quiet(); } botHome(p); }); });
     /* THE ROOF (Tom, 2026-12-10, 07:11: computer players do "everything that a real player would do"). When the tribe's roof shows wear (a
