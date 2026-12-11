@@ -20,7 +20,7 @@
   const C = G.C;
   const wire = {};                                               // a box other files may read and set: wire.lastSent (what the host was last told; '' to tell it again)
   /* THE DOORWAY for the game's other files (game_body.js, game_fire.js, game_fishing.js): what they read of this one, each a getter, read when used */
-  const GAME = { get wire() { return wire; }, get F() { return F; }, get ISLAND() { return ISLAND; }, get gain() { return gain; }, get crew() { return crew; }, get crewSave() { return crewSave; }, get drop() { return drop; }, get work() { return work; }, get packView() { return packView; }, get DAY_MS() { return DAY_MS; }, get mix() { return mix; }, get thingTile() { return thingTile; }, get meName() { return meName; }, get hasTool() { return hasTool; }, get deed() { return deed; }, get layAt() { return layAt; }, get liftAt() { return liftAt; }, get doer() { return doer; }, get crewAt() { return crewAt; }, get WORD() { return WORD; }, get K() { return K; }, get FOOD() { return FOOD; }, get flintAgain() { return flintAgain; }, get SMART_WORD() { return SMART_WORD; }, get cut() { return cut; }, get ground() { return ground; }, get lvlAt() { return lvlAt; }, get ts() { return ts; } };
+  const GAME = { get wire() { return wire; }, get F() { return F; }, get ISLAND() { return ISLAND; }, get gain() { return gain; }, get crew() { return crew; }, get crewSave() { return crewSave; }, get drop() { return drop; }, get work() { return work; }, get packView() { return packView; }, get DAY_MS() { return DAY_MS; }, get mix() { return mix; }, get thingTile() { return thingTile; }, get meName() { return meName; }, get hasTool() { return hasTool; }, get deed() { return deed; }, get layAt() { return layAt; }, get liftAt() { return liftAt; }, get doer() { return doer; }, get onRaft() { return () => { const P = G.player, c = P && crewAt(G.mapId, P.tx, P.ty); return !!c && c.kind === 'raft'; }; }, get crewAt() { return crewAt; }, get WORD() { return WORD; }, get K() { return K; }, get FOOD() { return FOOD; }, get flintAgain() { return flintAgain; }, get SMART_WORD() { return SMART_WORD; }, get cut() { return cut; }, get ground() { return ground; }, get lvlAt() { return lvlAt; }, get ts() { return ts; } };
   const say = (t, o) => G.say(t, o);
   const F = () => G.S.flags;
   G.overlays = G.overlays || [];
@@ -89,8 +89,8 @@
     if (!G.tiles[id]) {
       G.tiles[id] = G.SURVIVOR_VIEW.lyingPic(base, item, SHADE[base] == null ? C.IN : SHADE[base]);
     }
-    if (item !== 'mat' && item !== 'chair' && item !== 'bench' && item !== 'bench_r' && !/^(platform|shelter)/.test(item) && WALK_OVER.indexOf(item) < 0) G.SOLID.add(id);   // (the shelter's platform is stepped onto, to lie on your mat)
-      // (a chair is sat in: you step onto it)          // a thing on the ground blocks the way until it is picked up, unless its kind is picked up by walking into it
+    if (item !== 'mat' && item !== 'chair' && item !== 'bench' && item !== 'bench_r' && item !== 'raft' && !/^(platform|shelter)/.test(item) && WALK_OVER.indexOf(item) < 0) G.SOLID.add(id);   // (the shelter's platform is stepped onto, to lie on your mat)
+      // (a chair is sat in: you step onto it; the raft is stood on, to fish the deep water)          // a thing on the ground blocks the way until it is picked up, unless its kind is picked up by walking into it
     if (item !== 'mat') G.STANDING[id] = base;                                   // in the iso view it stands on its ground (the mat lies flat)
     return id;
   }
@@ -99,7 +99,7 @@
     return i < 0 ? null : { base: t.slice(0, i), item: t.slice(i + 1) };
   };
   const SHALLOWS = ['w', 'v', 'vs', 'vw', 've'];               // the water close to shore, where a fish trap is set (and its marked-out site, and its heap when worn) (Tom, 2026-12-10, 11:11: "in the water. Close to shore. Not on the beach")
-  function lay(map, x, y, item) { const t = G.maps[map].t; if (PLAIN.includes(t[y][x]) || (/^(trap|site|heap)/.test(item) && SHALLOWS.includes(t[y][x]))) t[y][x] = lying(t[y][x], item); }
+  function lay(map, x, y, item) { const t = G.maps[map].t; if (PLAIN.includes(t[y][x]) || (/^(trap|site|heap|raft)/.test(item) && SHALLOWS.includes(t[y][x]))) t[y][x] = lying(t[y][x], item); }
   function lift(map, x, y) { const l = lyingAt(map, x, y); if (l) G.maps[map].t[y][x] = l.base; return l; }
 
   /* A place is { map, x, y }. In the hand-made rooms that is simply the room and the tile. The big island
@@ -132,7 +132,8 @@
   const roofWear = c => CAT.rain.wear(crew.weather, bedRoot(c).wear, Date.now(), K);
   const roofLook = c => CAT.rain.look(roofWear(c));
   function thingTile(c) {
-    if (c.kind === 'firepit') { const l = lvlAt(c, Date.now()); return 'firepit' + (l ? '_lit' + l : c.wood ? '_w' : '') + (potOn(c) ? '_pot' : ''); }   // cold, laid with wood, or burning; with or without the pot
+    if (c.kind === 'firepit') { const l = lvlAt(c, Date.now()); return 'firepit' + (l ? '_lit' + l : c.wood ? '_w' : '') + (potOn(c) ? '_pot' : '') + (c.big ? '_big' : c.up ? '_up' : ''); }   // (big: the big fire's wide ring; up: its stones going in round the small one)
+    if (c.kind === 'raft') return 'raft';   // cold, laid with wood, or burning; with or without the pot
     if (c.kind === 'well') return 'well';
     if ((c.kind === 'site' || c.kind === 'siteend') && c.heap) return c.kind === 'siteend' ? 'heap_r' : (BUILDS[c.makes] || {}).wide > 1 ? 'heap_l' : 'heap';   // what a storm broke: a heap where it stood (small, or the two halves of a large one)
     if (c.kind === 'site' || c.kind === 'siteend') return 'site';
@@ -345,9 +346,9 @@
     try {
       while (true) {
         const wide = BUILDS[id].wide || 1, on = BUILDS[id].on;
-        if (on) { const b = crewAt(G.mapId, q.x, q.y); q.ok = !!b && b.kind === on && !bedRoot(b).up; }   // (a roof goes up on a platform that has none going up)
+        if (on) { const b = crewAt(G.mapId, q.x, q.y); q.ok = !!b && b.kind === on && !bedRoot(b).up && !(BUILDS[id].sets && b[BUILDS[id].sets]); }   // (a roof goes up on a platform that has none going up)
         else { q.ok = true; for (let i = 0; i < wide; i++) q.ok = q.ok && clearAhead({ x: q.x + i, y: q.y }) && !(q.x + i === P.tx && q.y === P.ty); }
-        if (BUILDS[id].shore) { const ch = G.map.t[q.y] && G.map.t[q.y][q.x], w = ISLAND.where(G.mapId, q.x, q.y); let land = false; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if ('esg'.includes(G.islandGround(w.x + dx, w.y + dy))) land = true; q.ok = SHALLOWS.includes(ch) && land && !(q.x === P.tx && q.y === P.ty); }   // (the fish trap: in the shallows, close to shore; not on the beach)   // (a bench is two tiles, a platform three: those to its right must be clear too)
+        if (BUILDS[id].shore) { const ch = G.map.t[q.y] && G.map.t[q.y][q.x], w = ISLAND.where(G.mapId, q.x, q.y); let land = false; const R0 = BUILDS[id].board ? 1 : 2; for (let dy = -R0; dy <= R0; dy++) for (let dx = -R0; dx <= R0; dx++) if ('esg'.includes(G.islandGround(w.x + dx, w.y + dy))) land = true; q.ok = SHALLOWS.includes(ch) && land && !(q.x === P.tx && q.y === P.ty); }   // (the fish trap: in the shallows, close to shore; not on the beach)   // (a bench is two tiles, a platform three: those to its right must be clear too)
         await G.frame(); q.t++; const b = G.input.pop(); if (!b) continue;
         if (MV[b]) { const x = q.x + MV[b][0], y = q.y + MV[b][1]; if (Math.max(Math.abs(x - P.tx), Math.abs(y - P.ty)) <= REACH && G.map.t[y] && G.map.t[y][x] != null) { q.x = x; q.y = y; G.audio.sfx('move'); } else G.audio.sfx('bump'); continue; }
         if (b === 'b') { G.audio.sfx('move'); return 'let go'; }
@@ -382,7 +383,7 @@
   function upGive(c) { const u = c.up, f = F(); let gave = 0;
     upWants(u).forEach(k => { let m = Math.min(u.need[k] - (u.got[k] || 0), carried(k)); if (m <= 0) return; u.got[k] = (u.got[k] || 0) + m; gave += m; if (f.hand === k) { f.hand = null; m--; } f[k] = (f[k] || 0) - m; });
     if (gave) { deed('build', gave); doer('build', gave); }
-    if (!upWants(u).length) { delete c.up; c.kind = u.makes; if (c.kind === 'shelter') c.wear = { v: 0, t: Date.now() }; crew.things.filter(q => q.of === c.id).forEach(q => { q.kind = c.kind; }); G.audio.sfx('win'); G.toast(BUILDS[u.makes].name + ' BUILT'); } else G.audio.sfx(gave ? 'bump' : 'move');
+    if (!upWants(u).length) { delete c.up; if (BUILDS[u.makes].sets) c[BUILDS[u.makes].sets] = true; else c.kind = u.makes; if (c.kind === 'shelter') c.wear = { v: 0, t: Date.now() }; crew.things.filter(q => q.of === c.id).forEach(q => { q.kind = c.kind; }); G.audio.sfx('win'); G.toast(BUILDS[u.makes].name + ' BUILT'); } else { G.audio.sfx(gave ? 'bump' : 'move'); if (gave && !isBed(c)) G.toast(BUILDS[u.makes].name + ': ' + Object.keys(u.need).map(k => (u.got[k] || 0) + '/' + u.need[k]).join(' ')); }
     bedsRelay(); crewSave(); wire.lastSent = ''; G.autosave(); }
   async function bedUse(x, y) { const b = crewAt(G.mapId, x, y); if (!isBed(b)) return; const r = bedRoot(b), u = r.up;
     if (u && upWants(u).some(k => carried(k) > 0)) return upGive(r);
@@ -1356,7 +1357,7 @@
     if (!m || !G.maps || !G.maps[m[1]]) return undefined;
     const x = +m[2], y = +m[3], row = G.maps[m[1]].t[y], l = lyingAt(m[1], x, y);
     if (l && l.item === 'pack') { const here = ISLAND.where(m[1], x, y), f = F(), w = f.packAt && same(f.packAt, here) ? null : packOwner(here); return w ? () => lookInTheirs(w) : () => pickUp(x, y); }   // yours to pick up; anyone else's to look in, no more
-    if (l && l.item.indexOf('firepit') === 0) return () => fireUse(x, y);                                     // the fire
+    if (l && l.item.indexOf('firepit') === 0) return () => { const c = crewAt(G.mapId, x, y); return c && c.up && upWants(c.up).some(k => carried(k) > 0) ? upGive(c) : fireUse(x, y); };   // (the big fire going up takes the stones you carry)                                     // the fire
     if (l && boxKind(l.item)) return () => boxUse(x, y);
     if (l && l.item === 'well') return () => wellUse();
     if (l && (l.item === 'site' || /^heap/.test(l.item))) return () => siteUse(x, y);                                                    // a thing half built
@@ -1592,7 +1593,7 @@
       if (id === 'ttorch' && lit) return async () => { f.hand = 'ttorch_l'; G.audio.sfx('select'); G.flash && G.flash(2); G.toast('LIT'); wire.lastSent = ''; G.autosave(); };
       if (id === 'ttorch') return async () => { G.audio.sfx('bump'); G.toast('THE FIRE IS COLD'); };
       return async () => { await fireUse(q.x, q.y); }; }
-    if (fireAhead(q)) return async () => { stow(true); await fireUse(q.x, q.y); };          // the fire's own choices: feed it, cook
+    if (fireAhead(q)) { const c0 = crewAt(G.mapId, q.x, q.y); if (c0 && c0.up && upWants(c0.up).some(k => carried(k) > 0)) return async () => upGive(c0); return async () => { stow(true); await fireUse(q.x, q.y); }; }          // the fire's own choices: feed it, cook
     const P = G.player, solid = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y);
     if (lvl != null && !solid) return async () => {
       if (lvl === -1) { if (!cut()) return say('Shut tight. Crack it on a rock first.'); f.hand = 'coconut_o'; G.toast('OPEN.'); return; }
@@ -1611,7 +1612,7 @@
     let a = '';
     if (/^(site|heap)/.test((lyingAt(G.mapId, q.x, q.y) || {}).item || '')) { let c = crewAt(G.mapId, q.x, q.y); if (c && c.kind === 'siteend') c = crew.things.find(k => k.id === c.of); a = c && c.kind === 'site' && canGive(c) ? 'ADD' : ''; }
     else if (isBed(crewAt(G.mapId, q.x, q.y))) { const b0 = crewAt(G.mapId, q.x, q.y), u = bedRoot(b0).up; a = u && upWants(u).some(k => carried(k) > 0) ? 'ADD' : b0.kind === 'shelter' && roofLook(b0) > 0 && carried('frond') >= CAT.TUNE.roof.mend ? 'MEND' : ''; }
-    else if (id === 'coconut' && rockAhead(q)) a = 'CRACK'; else if (fireAhead(q)) a = id === 'wood' ? 'FIRE' : lvl != null ? 'COOK' : 'FIRE';
+    else if (id === 'coconut' && rockAhead(q)) a = 'CRACK'; else if (fireAhead(q) && (crewAt(G.mapId, q.x, q.y) || {}).up && upWants(crewAt(G.mapId, q.x, q.y).up).some(k => carried(k) > 0)) a = 'ADD'; else if (fireAhead(q)) a = id === 'wood' ? 'FIRE' : lvl != null ? 'COOK' : 'FIRE';
     else if (lvl != null && !solid) a = lvl > 0 ? 'EAT' : '';
     { const l = lyingAt(G.mapId, q.x, q.y); if (l && WORD[l.item]) a = 'TAKE'; }                       // a thing lying in front comes first: A picks it up
     return (a ? '{A} ' + a + '  ' : '') + '{A2} DROP';

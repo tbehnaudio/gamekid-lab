@@ -5227,3 +5227,18 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
   - all grinders: days 1-12 (5 on average): 7.6, 17%, 69 min; days 13-15 (11): 8.0, 0%, 95 min; 16-20 (8): 8.0, 0%, 92 min; 21-24 (5): 8.0, 0%, 72 min; 25-26 (3): 8.0, 0%, 45 min.
   - mixed: days 1-12: 6.0, 23%, 50 min; 13-15: 6.3, 19%, 71 min; 16-20: 6.3, 19%, 66 min; 21-24: 6.5, 16%, 53 min; 25-26: 6.6, 17%, 31 min.
 - **So:** the tightest stretch is the start of the merge, and it is tight in work, not food (a grinder's work peaks near an hour and a half a day). Food never runs short after the merge; the work falls to well under an hour by the final three. Hunger left is the cost of being away (about 1 in 5 in a mixed tribe, easing a little to the end).
+
+### 2026-12-10 18:33, by voice: build the outstanding stuff. BUILT
+- Tom: "Let's build the outstanding stuff. Then have more things to tune."
+- **Built:**
+  - **Camp points only from what players build** (18:15). A thing the host drops from Items is marked a gift; gifts and what a tribe starts with never score. A woven basket scores 1 (C), one of each kind at camp, only if a player wove it. Test: `tests/basket_point_test.py`.
+  - **Computer players weave baskets.** Builders who have their mat weave the kind the tribe lacks: the machete, the leaves, the machete back, the basket set down at camp. Test: `tests/bot_basket_test.py`.
+  - **The big fire** (decided 2026-12-08 and 2026-12-10, 01:59). On BUILD, BIG FIRE goes on the fire pit: 30 stones (C), put in while the small fire keeps burning; done, it cooks twice as fast (C), no more points. Computer players start it when it is next on their list and carry stones an armful a trip. Stand-in pictures: an outer ring of stones. Tests: `tests/bigfire_raft_test.py`, `tests/bot_bigfire_test.py`.
+  - **The raft** (decided 01:45). 60 bamboo, 40 twine, 3 camp points (C). Set in the shallows, one step from land, and stood on. From it fish come twice as often and each catch is a big one of 2 fish (C). Computer players fish from it when there is no shoal. Stand-in picture: lashed bamboo. Tests: the same two.
+- **Not built:** riding the raft out past the reef (for now you stand on it at the shore's edge); torches (still waiting on night mattering).
+- **The simulator now has all four** (baskets, big fire, raft; beach stones come back every 6 days as in the game). Grades unchanged: 100 / 86 / 76. Ten seasons:
+  - baskets: both woven by day 3 (6 players), day 5 (8 or 12).
+  - **big fire: day 13** at every size, with or without the merge: the beach stones coming back are what time it. On target (day 11 to 13 for a tribe that chases it).
+  - **raft: never built**, at any size, merge or not. After the merge every piece of bamboo and twine goes to upkeep (poles for 12, mends) and furniture. Cheaper prices barely help: 20 bamboo and 10 twine lands it day 19 to 21 after the merge, but before the merge that price is reached by day 7. The camp is richer in spare bamboo before the merge than after it, so a price alone cannot make the raft a merged tribe's build. **A question for Tom.**
+- Economy page republished with the new sinks.
+- Known: `net_test.py` fails 3 checks on main too (not from this build).

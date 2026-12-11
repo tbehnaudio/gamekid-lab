@@ -50,15 +50,16 @@ window.SURVIVOR_G_FIRE = function (HOST) {
     const capW = top => W.map((w, i) => W[Math.min(i, top)]);                                          // in rain or a storm: each level weighs as the weather's top level at most
     return CAT.rain.parts(WX, t0, t1).reduce((a, p) => a + one(p[0], p[1], p[3] ? capW([3, FIRE.rain, FIRE.storm][p[3]]) : W), 0);
   }
+  const BIG = CAT.TUNE.bigfire, cookW = c => c.big ? FIRE.cook.map(w => w * BIG.cook) : FIRE.cook;   // THE BIG FIRE COOKS FASTER, no more points (catalog.js, BUILDS.bigfire)
   function settle(c, now) {                                      // bring the fire's score and the pot's cooking up to this moment (always before the wood changes)
     if (c.scored == null) c.scored = now;
     c.score = (c.score || 0) + burned(c, c.scored, now, FIRE.pts) / HOUR; c.scored = now;
     c.until0 = c.until || 0; c.since = now;                           // how it burned up to now (the host's score pays one fire a tribe, and needs to know how each burned: crew.js, firePaid)
-    if (c.batch) { c.batch.done = Math.min(c.batch.need, c.batch.done + burned(c, c.batch.last, now, FIRE.cook)); c.batch.last = now; }
+    if (c.batch) { c.batch.done = Math.min(c.batch.need, c.batch.done + burned(c, c.batch.last, now, cookW(c))); c.batch.last = now; }
     if (c.food) c.food = c.food.map(q => ({ id: q.id, by: q.by }));                                  // (food put in before batches came: its own clocks are dropped)
   }
-  const batchDone = (c, now) => !!c.batch && c.batch.done + burned(c, c.batch.last, now, FIRE.cook) >= c.batch.need - 1;
-  const batchLeft = (c, now) => { if (!c.batch) return 0; const w = c.batch.need - c.batch.done - burned(c, c.batch.last, now, FIRE.cook); return Math.max(0, w / (FIRE.cook[lvlAt(c, now)] || 1)); };   // real time still to go, at the heat it has now
+  const batchDone = (c, now) => !!c.batch && c.batch.done + burned(c, c.batch.last, now, cookW(c)) >= c.batch.need - 1;
+  const batchLeft = (c, now) => { if (!c.batch) return 0; const w = c.batch.need - c.batch.done - burned(c, c.batch.last, now, cookW(c)); return Math.max(0, w / (cookW(c)[lvlAt(c, now)] || 1)); };   // real time still to go, at the heat it has now
   G.survivorFire = { level: lvlAt, settle, done: batchDone, left: batchLeft, potOn, score: (c, now) => (c.score || 0) + burned(c, c.scored == null ? now : c.scored, now, FIRE.pts) / HOUR };
   const treeKey = (x, y) => { const at = HOST.ISLAND.where(G.mapId, x, y); return at.map + ':' + at.x + ',' + at.y; };
   /* STICKS ARE SHARED, AND COME BACK LIKE EVERYTHING ELSE (Tom, 2026-12-08: one regrowth system for every plant). A tree's sticks were each
