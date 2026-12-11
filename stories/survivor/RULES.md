@@ -231,6 +231,7 @@ See it all on `survivor_balance.html`.
 - TODO: score duration is a season setting; the reveal; the journal.
 - The players' key (decided 2026-12-11, NOT BUILT): the last two pages of the journal. A score sheet (what each thing pays, in points an hour at that season's scale, the belly's steps spelled out) and what each thing is made of. Never anyone's score.
 - A tribe may take a worse road (Tom, 2026-12-11): spend on the middle things and miss the net or the raft, "that's just what happens." A tribe that wants one saves for it. The prices are there to be read.
+- The lean is toward the grinder, on purpose (Tom, 2026-12-11): a casual player's 70 after the merge is fine; each step up is a bit more effort, and the caps hold the top.
 - The chores are meant to run short late in a season: sleeping, sitting, eating and fishing never run out, and the anti-farming rules are the limit (Tom, 2026-12-11).
 - Camp points come only from what players build, never from a host gift: a thing the host places or a tribe starts with scores nothing (Tom, 2026-12-10).
 - Camp points decide nothing by rule (Tom, 2026-12-09). Immunity challenges are where a tribe wins. What points are worth is the host's call each time. No catch-up rule.
@@ -400,6 +401,7 @@ See it all on `survivor_balance.html`.
 - Votes: each values seven things in others, rolled at random (rest only 0 or 1), plus a small like or dislike. Lowest gets the vote. Real players are judged the same.
 - Host view: Players tab, open one: dials, Values in others, Thinks of.
 - Left alone whenever the host has them.
+- The host's page runs the island by the clock, not by the frame (2026-12-11): a slow screen does not slow the computer players. With that page closed or hidden, nothing moves.
 - Schedules BUILT: grinder ~14.5 h, regular ~5.5 h, casual ~1 h a day, local clock, each shifted up to 45 min. Rolled about 1:3:2; changeable on the card. (C)
 - Off its hours: to its mat if more night is ahead, a free chair if more day, else gone from the island. Back when its hours begin.
 - Their mat: Rest dial (0 never). Machete, 3 pine leaves (the tribe-minded leave one on each pine), machete straight back, woven, laid near camp. A chair is last on their build list. (C)
@@ -407,6 +409,12 @@ See it all on `survivor_balance.html`.
 - TODO: challenge skill number. Sleep, map, idols.
 - TODO: a way to simulate whole seasons, replayable, to a merge, final three and jury vote. A simulated challenge is skill, nudged by condition, plus an equal random swing.
 - TODO: name mixer from Survivor names, never a real name.
+
+## Decided on 2026-12-11, not built
+- The journal: simple, a few pages of a player's own notes, the players' key on its last two pages. The host and crew can read it; so can anyone who looks into its owner's set-down backpack. It, the map and the canteen can never be stolen.
+- The shelter is a real room: big as a cabin, walked around in, 13 mats laid anywhere and any way round, backpacks beside them; still three tiles on the island.
+- Swimming: from above like the rest of the island, with buoys at the edge of the swim area; a dive is a side view, with breath that runs out and pops you back up unharmed; spear fishing, and wrecks to search for idols with the lock system.
+- The hut room and the dive share one piece of wiring (Claude's proposal): a place stepped into from one spot on the map.
 
 ## Later
 - Discord stays in the background: text for sure, voice if seamless. Everything a player does is inside the game.

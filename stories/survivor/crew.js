@@ -1317,7 +1317,7 @@
   function jourHome() { const j = crew.jour; if (!j) return; const ps = j.who.map(person).filter(Boolean); if (ps.length) makeTrip(ps, 'camp', evSnap, ps.length > 1 ? 'The journey' : ps[0].who); evSnap = false; jourClear(); renderPanel(); }
   /* THE FLOOR (Tom, 2026-12-11, 03:38 to 03:43): the host hands the floor to one player; their screen says it is their turn and everyone
      sees who has it. A Discord bot will later make the same buttons mute and unmute; the host never has to open Discord. */
-  function demoSeason() { const S = crew.season; if (!S || S.begun || !SEA) return; S.tribes.forEach((t, ti) => SEA.fill(S, ti)); S.cast.forEach(c => { c.sched = 'always'; }); /* (always on: a demo shows every player) */ save(); begin(); setTimeout(() => { S.cast.forEach(c => { delete c.unplaced; }); window.CREWVIEW.skipOpening(true); save(); renderPanel(); say('A demo season: every event is ready.'); }, 300); }
+  function demoSeason() { const S = crew.season; if (!S || S.begun || !SEA) return; S.tribes.forEach((t, ti) => SEA.fill(S, ti)); S.cast.forEach(c => { c.sched = 'always'; }); /* (always on: a demo shows every player) */ save(); begin(); setTimeout(() => { S.cast.forEach(c => { delete c.unplaced; }); window.CREWVIEW.skipOpening(true); people.forEach(p => { if (isBot(p)) p.botWait = 120 + Math.random() * 1200; });   /* a demo is there to be watched: each sets about its day within 20 seconds, not after the three to six minutes a page gives the host to himself */ save(); renderPanel(); say('A demo season: every event is ready.'); }, 300); }
   function floorTo(who) { crew.floor = who && !(crew.floor && crew.floor.who === who) ? { who, t: Date.now() } : null; save(); renderPanel(); }
 
   /* THE CHALLENGE EVENT PICKS IT ALL (Tom, 2026-12-04: "take all the games out ... select the prize" in the event, "versus
@@ -2136,7 +2136,7 @@
   function say(text) { const t = $('#toast'); t.textContent = text; t.hidden = true; }
 
   /* ---------------- drawing ---------------- */
-  let tick = 0;
+  let tick = 0, stepAt = 0; const STEP = 1000 / 60;
   let farOut = true, panelTouch = false;
   let drawnTags = null;                                           // what the last frame drew over people: for name_tags_test.py
 
@@ -2144,13 +2144,21 @@
   function draw() {
     requestAnimationFrame(draw);
     if (!base) return;
-    tick++; movePeople(); stepGather(); stepTrips(); stepDocks(); stepOpening(); stepRoutes(); stepBots(); checkQueue(); if (!(tick % 12)) tellCast();
+    /* THE ISLAND RUNS BY THE CLOCK, NOT BY THE FRAME (2026-12-11; Tom, in a demo: "the players seem to just kind of all be staying in the same
+       clusters ... Nobody has any wood in their bags. Like nobody's got anything"). Everything here counts ticks of a sixtieth of a second, and a
+       tick was one drawn frame: on a screen drawing 10 frames a second the computer players lived six times slower, and waited half an hour
+       where three to six minutes was meant. Now each frame takes as many steps as the time since the last one calls for (eight at most: a page
+       too slow for that lets the rest go, and a page left hidden carries on from where it is, with no catching up). */
+    const nowT = performance.now(), tick0 = tick; if (!stepAt || nowT - stepAt > 2000) stepAt = nowT - STEP;
+    let stepsN = 0; while (nowT - stepAt >= STEP && stepsN < 8) { stepAt += STEP; stepsN++; tick++; movePeople(); stepGather(); stepTrips(); stepDocks(); stepOpening(); stepRoutes(); stepBots(); checkQueue(); if (!(tick % 12)) tellCast(); }
+    if (stepsN === 8 && nowT - stepAt >= STEP) stepAt = nowT;
+    const every = k => Math.floor(tick / k) !== Math.floor(tick0 / k);   // did the clock pass a multiple of k this frame
     if (wrap.clientWidth < 4) return;                            // only the game is showing
     resize();
-    if (!(tick % 120)) watchTools();
-    if (!(tick % 30)) { snailTick(Date.now()); scoreTick(); playTick(); jourTick(); if (tab === 'cast' && crew.season && crew.season.begun) { const src = scoreSources(); crew.season.tribes.forEach((tr, ti) => { const m = src.filter(q => q.tribe === tr), a = document.querySelector('#tab-cast [data-tot="' + ti + '"]'), b = document.querySelector('#tab-cast [data-rate="' + ti + '"]'); if (a) a.textContent = nice(m.reduce((x, q) => x + q.v, 0)); if (b) b.textContent = '+' + m.reduce((x, q) => x + q.rate, 0) + '/h'; }); }   // the score updates where it stands; the list is not redrawn (Tom: Tribes was "jumping")
- if (tab === 'score' && !document.body.classList.contains('shut') && !(tick % 120) && !panelTouch) renderScore(); }   // fresh every 2 s, never under a finger
-    if (!(tick % 30)) { const pill = $('#live'), on = live(), you2 = person('YOU'); pill.className = 'pill' + (on ? ' on' : ''); pill.textContent = on ? 'Game live' : 'Game not started'; const dot = $('#dot'); dot.className = on ? 'on' : ''; dot.title = pill.textContent; if (((tab === 'cast' && inRoom() && scoreOpen != null) || (tab === 'live' && (rec || gath || trips.length))) && !(tick % 60) && !panelTouch && !(document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))) renderPanel(); }
+    if (every(120)) watchTools();
+    if (every(30)) { snailTick(Date.now()); scoreTick(); playTick(); jourTick(); if (tab === 'cast' && crew.season && crew.season.begun) { const src = scoreSources(); crew.season.tribes.forEach((tr, ti) => { const m = src.filter(q => q.tribe === tr), a = document.querySelector('#tab-cast [data-tot="' + ti + '"]'), b = document.querySelector('#tab-cast [data-rate="' + ti + '"]'); if (a) a.textContent = nice(m.reduce((x, q) => x + q.v, 0)); if (b) b.textContent = '+' + m.reduce((x, q) => x + q.rate, 0) + '/h'; }); }   // the score updates where it stands; the list is not redrawn (Tom: Tribes was "jumping")
+ if (tab === 'score' && !document.body.classList.contains('shut') && every(120) && !panelTouch) renderScore(); }   // fresh every 2 s, never under a finger
+    if (every(30)) { const pill = $('#live'), on = live(), you2 = person('YOU'); pill.className = 'pill' + (on ? ' on' : ''); pill.textContent = on ? 'Game live' : 'Game not started'; const dot = $('#dot'); dot.className = on ? 'on' : ''; dot.title = pill.textContent; if (((tab === 'cast' && inRoom() && scoreOpen != null) || (tab === 'live' && (rec || gath || trips.length))) && !(tick % 60) && !panelTouch && !(document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))) renderPanel(); }
     const risk = riskOn(); if (cineOn()) cineCam(); if (risk) keepJourney(); else if (!trips.some(g => !g.snap && travelling(g))) journeySig = '';
     if (fly) { fly.t += 1 / 20; const k = Math.min(1, fly.t), e = 1 - Math.pow(1 - k, 3); ['s', 'x', 'y'].forEach(a => { view[a] = fly.from[a] + (fly.to[a] - fly.from[a]) * e; }); if (k >= 1) { fly = null; clamp(); } }
     if (follow) { const p = person(follow); if (p && p.seen) { view.x += (W / 2 - (p.px + 8) * view.s - view.x) * 0.15; view.y += (H / 2 - (p.py + 8) * view.s - view.y) * 0.15; } }
@@ -3156,8 +3164,9 @@
       /* A SEASON SET UP BEFORE 2026-12-11 TAKES THE NEW DEFAULTS, ONCE (Tom, 2026-12-11, 11:17: "the default days for the season ... are still in the
          settings"): its Days was the old default of 3, and "Tribes start with" was Nothing. Only while it has not begun, and only if they were
          still at the old defaults; what the host changes after that is kept. */
-      if (!S.begun && S.rules.dflt !== 2) { S.rules.dflt = 2; if (!(S.rules.startItems || []).length) S.rules.startItems = window.SURVIVOR_CATALOG.TUNE.start.items.slice();
-        if (crew.schedule && crew.schedule.set && crew.schedule.set.days === 3) { crew.schedule.set.days = SCH.DEFAULTS.days; setup = null; crew.schedule = SCH.build(Object.assign({}, crew.schedule.set)); } quiet(); }
+      if (!S.begun && S.rules.dflt !== 3) { S.rules.dflt = 3;   /* (3: the first pass, 2, only replaced a Days of exactly 3 and a start of exactly Nothing, and missed Tom's phone: "the flint is not starting by default ... And the default wasn't set to 26. I had to set that myself", 16:08. Once, and whatever was stored: Days 26, and the pot, the machete and the flint added to what the tribes start with.) */
+        const want = window.SURVIVOR_CATALOG.TUNE.start.items, have = S.rules.startItems || []; S.rules.startItems = have.concat(want.filter(k => !have.includes(k)));
+        if (crew.schedule && crew.schedule.set && crew.schedule.set.days !== SCH.DEFAULTS.days) { crew.schedule.set.days = SCH.DEFAULTS.days; setup = null; crew.schedule = SCH.build(Object.assign({}, crew.schedule.set)); } quiet(); }
       if (!setup) setup = Object.assign({}, SCH.DEFAULTS, { start: today() }, crew.schedule ? crew.schedule.set : {});
       const lay = () => { Object.assign(setup, SEA.forSchedule(S.rules), { players: S.cast.length }); delete setup.basic; crew.schedule = SCH.build(setup); openEv = null; quiet(); };
       if (!crew.schedule || (!S.begun && !crew.schedule.edited && (crew.schedule.set.players !== S.cast.length || crew.schedule.days.some(d => d.events.length)))) lay();   // none yet, the cast changed, or an old one with a timetable is still stored
