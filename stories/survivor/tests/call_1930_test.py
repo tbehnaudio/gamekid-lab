@@ -25,7 +25,7 @@ with sync_playwright() as p:
     pg.click("#tools [data-tool=gear]"); pg.wait_for_timeout(500)
     ev("() => CREWVIEW.crew.things.push({ id: 'tx', map: 'world', x: 1, y: 1, kind: 'bush', holds: null })"); ev("() => document.querySelector('#tabs [data-tab=cast]').click()"); pg.wait_for_timeout(400)
     k = ev("() => [...document.querySelector('.setfoot .pwrow').children].map(c => [c.id, Math.round(c.getBoundingClientRect().width)])")
-    ok("the bottom row: End the season and Clear board, in halves, no password box", [q[0] for q in k] == ["endseason", "resetall"] and abs(k[0][1] - k[1][1]) <= 1 and not ev("() => !!document.querySelector('#hostpw')"), k)
+    ok("the bottom row: End the season and Clear board, in halves, no password box", [q[0] for q in k] == ["endseason", "demo", "resetall"] and abs(k[0][1] - k[2][1]) <= 1 and not ev("() => !!document.querySelector('#hostpw')"), k)
     ev("() => document.querySelector('#resetall').click()"); pg.wait_for_timeout(300); pg.screenshot(path=SH + "1_ok.png")
     ok("one tap: the button turns to OK? and nothing is cleared yet", ev("() => document.querySelector('#resetall').textContent") == "OK?" and ev("() => CREWVIEW.crew.things.some(c => c.id === 'tx')"))
     ev("() => document.querySelector('#resetall').click()"); pg.wait_for_timeout(500)

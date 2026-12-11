@@ -36,6 +36,7 @@ window.SURVIVOR_G_PLAY = function (HOST) {
     const f = F(), p = play(), mine = myTribe(); if (!p || c.tribe !== mine) return bump();
     const all = slotsOf(mine), solving = all.every(q => q.tile) || all.some(q => q.open);   // the board unlocks once all are in (Tom, 05:40: "they could only start solving once they had all of them"), and stays open
     const held = f.hand === 'ctile' && f.ctile ? f.ctile.n : null;
+    if (held || c.tile) c.up = false;                              // a tile a player handles is face down again (the host's flip is for where it lies)
     if (held && !c.tile) { c.tile = held; f.hand = null; f.ctile = null; }
     else if (held && c.tile && solving) { const was = c.tile; c.tile = held; f.ctile = { n: was, tribe: mine }; }   // a swap
     else if (!held && c.tile && solving) { f.hand = 'ctile'; f.ctile = { n: c.tile, tribe: mine }; c.tile = null; }   // lifted out
@@ -54,6 +55,15 @@ window.SURVIVOR_G_PLAY = function (HOST) {
     (G.npcs || []).forEach(n => { if (!n.cast || n.hidden || !w) return; const q = { x: w.x0 + n.tx, y: w.y0 + n.ty }, c = cast.find(k => k.name === n.who || k.name === n.name); ((c && c.tribe === ti) ? mates : others).push(q); });
     if (w && G.player) mates.push({ x: w.x0 + G.player.tx, y: w.y0 + G.player.ty, me: true });
     V().perch({ x0, y0, W, H, tiles, mates, others, color: colourOf(t), slots: slotsOf(t).sort((a, b) => a.i - b.i).map(c => ({ tile: c.tile })) });
+  });
+
+  /* A TILE THE HOST TURNED FACE UP (Tom, 2026-12-11: "flip over tiles with my finger during the game"): its tribe sees its number, on the
+     ground or in the board, until he turns it back */
+  G.overlays.push(function faces() {
+    if (!G.S || G.state.scene !== 'world' || !G.map || !G.map.world || !G.at || amCaller()) return; const pl = crew().play; if (!pl || pl.game !== 'tiles') return;
+    const t = myTribe(), w = G.map.world, P = G.player, mx = w.x0 + P.tx, my = w.y0 + P.ty, seen = q => Math.abs(q.x - mx) <= 7 && Math.abs(q.y - my) <= 6;
+    (crew().ground || []).filter(g => g.ctile && g.up && g.tribe === t && g.map === 'world' && seen(g)).forEach(g => V().face(G.at(g.x - w.x0, g.y - w.y0), g.ctile));
+    slotsOf(t).filter(c => c.tile && c.up && seen(c)).forEach(c => V().face(G.at(c.x - w.x0, c.y - w.y0), c.tile));
   });
 
   /* ---------------- THE JOURNEY DIG ---------------- */

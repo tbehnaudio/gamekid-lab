@@ -154,6 +154,18 @@
   const meName = () => G.HOSTMODE ? 'HOST' : (F().me ? F().me.name : 'YOU');
   const hasTool = t => F()[t] > 0 || F().hand === t;            // in the backpack or in the hands
   const SHARED = Object.keys(SMART_WORD);                        // the tools a tribe shares: machete, pot, flint, fishing spear
+  /* WHAT THIS PLAYER TRULY HOLDS, FOR THE HOST (Tom, 2026-12-11: "the host and the crew are supposed to have access to everything, including the
+     players' backpacks"). One line a kind: [{ k, name, n, hand, find }]. The pack, the hands, and the finds (an advantage, a LOST VOTE). It
+     rides in the 'pos' message, so the host's Backpack view and In play are never a guess. A pack set down is still listed: it is theirs. */
+  const holdsList = () => { const f = F(), o = {}, add = (k, name, more) => { const e = o[k] || (o[k] = Object.assign({ k, name, n: 0 }, more || {})); e.n++; return e; };
+    PILE.forEach(q => { for (let i = 0; i < (f[q[0]] || 0); i++) add(q[0], WORD[q[0]] || String(q[1]).toUpperCase()); });
+    if (f.hand) add(f.hand, WORD[f.hand] || String(f.hand).toUpperCase()).hand = 1;
+    for (let i = 0; i < (f.idol === 2 ? 1 : 0) + (f.moreIdols || 0); i++) add('idol', 'HIDDEN IDOL');
+    for (let i = 0; i < (f.advantage || 0); i++) add('advantage', 'ADVANTAGE');
+    (f.finds || []).forEach(n => add('find:' + n.name, String(n.name || 'A FIND').toUpperCase(), { find: { name: n.name, text: n.text || '', item: n.item || 'note' } }));
+    (f.notes || []).forEach(() => add('note', 'NOTE'));
+    if (f.carry) Object.keys(f.carry).forEach(k => { for (let i = 0; i < (f.carry[k].n || 0); i++) add(k, String(f.carry[k].name || k).toUpperCase()); });
+    return Object.keys(o).map(k => o[k]); };
   const toolsHeld = () => { const f = F(), o = {}; SHARED.forEach(t => { const n = (f[t] || 0) + (f.hand === t ? 1 : 0); if (n) o[t] = n; }); return o; };
   G.survivorTools = toolsHeld;                                   // (tests)
   /* an old season's racks: a tool at home on one lies on the ground there; one that was out, or on a fire, is counted as home too */
@@ -606,9 +618,22 @@
     else if (d.t === 'give' && G.S) {                             // the host put something in this player's backpack (Tom, 2026-12-02: items reach a player "via their pack")
       /* ANY ITEM, WHOLE (Tom, 2026-12-03: "I want all items to be able to go into the backpack ... And be taken out of the backpack. As
          a whole item"). What the game knows counts as itself; anything else (a fire pit, a fern) is carried whole, by name. */
-      const f = F(); if (d.item === 'idol') f.moreIdols = (f.moreIdols || 0) + 1; else if (d.item === 'note') f.notes = (f.notes || []).concat(['']); else if (WORD[d.item]) f[d.item] = (f[d.item] || 0) + 1;
+      const f = F(); if (d.find) (f.finds = f.finds || []).push({ name: d.find.name, text: d.find.text || '', item: d.find.item || 'note' }); else if (d.item === 'idol') f.moreIdols = (f.moreIdols || 0) + 1; else if (d.item === 'note') f.notes = (f.notes || []).concat(['']); else if (WORD[d.item]) f[d.item] = (f[d.item] || 0) + 1;
       else { f.carry = f.carry || {}; const c = f.carry[d.item] = f.carry[d.item] || { name: d.name || d.item, n: 0 }; c.n++; }
       const w = WORD[d.item] || String(d.name || d.item).toUpperCase(); G.toast(GIVEN(d.item) + w); G.audio.sfx('select'); wire.lastSent = ''; if (G.autosave) G.autosave();
+    }
+    /* THE HOST TAKES ONE THING OUT OF THIS PLAYER'S BACKPACK OR HANDS (Tom, 2026-12-11, In play: Take, Remove, Give to). One of that kind goes;
+       where it goes next is the host's page's business. */
+    else if (d.t === 'take' && G.S && !G.HOSTMODE && (!d.me || d.me === meName())) {
+      const f = F(), k = d.key;
+      if (d.find) { const i = (f.finds || []).findIndex(n => n.name === d.find.name); if (i >= 0) f.finds.splice(i, 1); }
+      else if (k === 'idol') { if ((f.moreIdols || 0) > 0) f.moreIdols--; else if (f.idol === 2) f.idol = 0; }
+      else if (k === 'advantage') f.advantage = Math.max(0, (f.advantage || 0) - 1);
+      else if (k === 'note') (f.notes || []).pop();
+      else if ((f[k] || 0) > 0 && typeof f[k] === 'number') f[k]--;
+      else if (f.hand === k) { f.hand = null; if (k === 'ctile') f.ctile = null; }
+      else if (f.carry && f.carry[k] && f.carry[k].n > 0) { f.carry[k].n--; if (!f.carry[k].n) delete f.carry[k]; }
+      wire.lastSent = ''; if (G.autosave) G.autosave();
     }
     else if (d.t === 'rename' && G.S && !G.HOSTMODE) {           // the host retyped a name: it changes here at once, and nobody is moved
       const me = F().me; if (me && d.me && me.id === d.me.id) { me.name = d.me.name; me.tribe = d.me.tribe; wire.lastSent = ''; if (G.autosave) G.autosave(); }
@@ -663,7 +688,7 @@
     const P = G.player, f = F();
     const out = G.map.world ? { x: G.map.world.x0 + P.tx + P.mx, y: G.map.world.y0 + P.ty + P.my } : null;   // out on the big island: the place in whole-island tiles
     tellMine();
-    const msg = { t: 'pos', me: meName(), tools: toolsHeld(), who: G.HOSTMODE ? 'HOST' : 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, seat: f.seat || null, chair: f.chair || null, crouch: !!(G.survivorCrouching && G.survivorCrouching()), torch: f.hand === 'torch_l' ? 'lit' : f.hand === 'torch' ? 'hand' : (f.torch || 0) > 0 ? 'pack' : f.torchSet ? 'holder' : null, carry: BOXES[f.hand] ? f.hand : null, look: G.survivorPose ? G.survivorPose() : null, has: (f.finds || []).map(n => n.name), belly: stepOf(belly().v), fed: Math.round(belly().fed * 10) / 10, thirst: thirstLvl(), drank: Math.round(thirst().fed * 100) / 100, deeds: f.deeds || null, doer: f.doer || null };
+    const msg = { t: 'pos', me: meName(), tools: toolsHeld(), holds: holdsList(), who: G.HOSTMODE ? 'HOST' : 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, seat: f.seat || null, chair: f.chair || null, crouch: !!(G.survivorCrouching && G.survivorCrouching()), torch: f.hand === 'torch_l' ? 'lit' : f.hand === 'torch' ? 'hand' : (f.torch || 0) > 0 ? 'pack' : f.torchSet ? 'holder' : null, carry: BOXES[f.hand] ? f.hand : null, look: G.survivorPose ? G.survivorPose() : null, has: (f.finds || []).map(n => n.name), belly: stepOf(belly().v), fed: Math.round(belly().fed * 10) / 10, thirst: thirstLvl(), drank: Math.round(thirst().fed * 100) / 100, deeds: f.deeds || null, doer: f.doer || null };
     const key = JSON.stringify(msg); if (key === wire.lastSent) return;
     wire.lastSent = key; msg.at = Date.now(); chan.postMessage(msg);
     if (!G.HOSTMODE) try { localStorage.setItem('survivor-presence', JSON.stringify(msg)); } catch (e) { /* fine */ }
@@ -1045,6 +1070,17 @@
   const leavesLeft = q => LEAF.each - q[0];
   G.survivorPine = (x, y) => ({ leaves: leavesLeft(pineNow(x + ',' + y, Date.now())) });   // tools and tests
   G.survivorPalm = (x, y) => { const q = palmNow(x + ',' + y, Date.now()); return { coconuts: q[0], left: PALM.each - q[0], fronds: frondsLeft(q), dead: !!q[4] }; };   // tools and tests
+  /* WHAT A TREE OR A PLANT HAS LEFT, AND WHEN THE NEXT IS BACK (Tom, 2026-12-11: "tapping it ... would give me information on it"; "is that
+     too much data to keep track of all at once?" No: regrowth already runs on these lists; this only reads them). By island tile, for the
+     host's card. { kind, has: [[thing, left, of, ms until the next one or null]] }, or null where nothing grows. */
+  G.survivorPlantLook = (x, y) => { const t = G.islandGround ? G.islandGround(x, y) : null, k = x + ',' + y, now = Date.now();
+    const wait = (gone, since, each, gaps) => (gone > 0 && since) ? Math.max(0, (gaps[Math.min(each - gone, gaps.length - 1)] || 0) * DAY_MS - (now - since)) : null;
+    if (t === 'P' || t === 'Pg' || t === 'Px' || t === 'Pgx') { const q = palmNow(k, now), pg = palmGaps(k); return { kind: 'palm', has: [['coconut', PALM.each - q[0], PALM.each, wait(q[0], q[1], PALM.each, pg)], ['frond', frondsLeft(q), FROND.each, wait(q[2], q[3], FROND.each, FROND.gaps)]] }; }
+    if (t === 'V' || t === 'Vg') { const q = pineNow(k, now); return { kind: 'pine', has: [['leaf', leavesLeft(q), LEAF.each, wait(q[0], q[1], LEAF.each, LEAF.gaps)]] }; }
+    if (t === 'Y' || t === 'Yg') { const q = vauNow(k, now); return { kind: 'vau', has: [['twine', TWINE.each - q[0], TWINE.each, wait(q[0], q[1], TWINE.each, TWINE.gaps)]] }; }
+    if (t === 'm') { const q = standNow(k, now); return { kind: 'bamboo', has: [['bamboo', canesLeft(q), BAMBOO.each, wait(q[0], q[1], BAMBOO.each, BAMBOO.gaps)]] }; }
+    if ((t === 't' || t === 'D') && G.islandWood && G.islandWood(x, y)) { const q = stickNow('world:' + k, now); return { kind: 'tree', has: [['wood', FIRE.perTree - q[0], FIRE.perTree, wait(q[0], q[1], FIRE.perTree, FIRE.gaps)]] }; }
+    return null; };
   function deadIn(id) {                                          // show the bare palms of one built room (and the dead ones of a season from before palms rested)
     const r = G.maps[id]; if (!r || !r.world) return; const pm = palms();
     const now = Date.now(), ALIVE = { Px: 'P', Pgx: 'Pg' };

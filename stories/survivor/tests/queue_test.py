@@ -19,15 +19,14 @@ with sync_playwright() as p:
     pg.click("#tab-live [data-ev=challenge]"); pg.wait_for_timeout(300)
     st = ev("() => [...document.querySelectorAll('#tab-live [data-stage]')].map(b => b.textContent)"); ok("Events, Challenge: Set up, Bring them in, Who won and Send home (Bring them in is back: 2026-12-08) (%s)" % st, len(st) == 5 and 'Set up' in st[0] and 'Bring them in' in st[1] and 'Play' in st[2] and 'Who won' in st[3] and 'Send home' in st[4])   # (Play: 2026-12-11)
     pg.screenshot(path="/home/claude/shots/q_challenge.png")
-    # give banner
+    # the backpack view
     pg.click("#tools [data-tool=players]"); pg.wait_for_timeout(500)
     if ev("() => document.body.classList.contains('shut')"): pg.click("#tools [data-tool=players]"); pg.wait_for_timeout(500)
-    ev("() => document.querySelectorAll('#tab-cast .tcol .item')[1].click()"); pg.wait_for_timeout(600); pg.click("#pitem"); pg.wait_for_timeout(500)
-    h = ev("() => { const g = document.querySelector('.givebar'); return g ? [Math.round(g.getBoundingClientRect().height), g.textContent] : null; }")
-    ok("Items: the backpack banner is one thin line (%s)" % h, h and h[0] <= 40 and 'Tap any' not in h[1])
+    ev("() => document.querySelectorAll('#tab-cast .tcol .item')[1].click()"); pg.wait_for_timeout(600); pg.click("#pback"); pg.wait_for_timeout(500)
+    ok("a player's card: Backpack opens in the card; the give banner in Items is gone (2026-12-11)", ev("() => !!document.querySelector('#packview') && !document.querySelector('.givebar')"))
     pg.screenshot(path="/home/claude/shots/q_give.png")
     # head buttons narrower
-    pg.click("#givecancel"); pg.click("#tools [data-tool=players]"); pg.wait_for_timeout(400)
+    pg.click("#tools [data-tool=players]"); pg.wait_for_timeout(400)
     if ev("() => document.body.classList.contains('shut')"): pg.click("#tools [data-tool=players]"); pg.wait_for_timeout(500)
     ev("() => document.querySelectorAll('[id^=cardx]').forEach(b => b.click())"); pg.wait_for_timeout(300)
     w = ev("() => [Math.round(document.querySelector('.tcol [data-score]').getBoundingClientRect().width), Math.round(document.querySelector('#mailbtn0').getBoundingClientRect().width)]")

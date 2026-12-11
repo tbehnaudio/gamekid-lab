@@ -317,6 +317,8 @@ See it all on `survivor_balance.html`.
 - TODO: jury walks in after the tribe sits. Idol prompt fired by the host after the votes, before the read. First-person voting booth.
 - TODO necklace: worn at Tribal, cannot be stolen, the host may move it until Vote starts, taken back at the next Challenge.
 
+- No vote (BUILT 2026-12-11): a No vote switch on each row of the vote list, on by itself for one carrying a LOST VOTE. Sent up, they walk to the booth like anyone, read YOU HAVE NO VOTE, press OK when they choose, walk back. Nothing counted; "Everyone has voted" does not wait on them.
+
 ## Idols and advantages
 - Each has a type, a name and words that say what it does, picked or typed by the host. The finder reads them.
 - Idol: played after the vote, before the read; can be played for someone else. TODO the prompt on the player's screen, fired by the host.
@@ -355,12 +357,18 @@ See it all on `survivor_balance.html`.
 - Move lives under Tribes. Back to the list: the back button at the top left, or tap the Tribes tab.
 - Release is in Events: every gathering event ends with Send home (Send them home, or Let them roam; Send them home later). No roam or camp button on a tribe's head, ever: a Move trip is moved again with Move.
 - A player on a trip loses control, rides their own boat, and gets control back when released.
-- Player card: body, name, then Message, Move, Item, Call. Leave and Remove are in Settings, Players.
+- Player card: body, name, then Message, Move, Backpack, Call. Leave and Remove are in Settings, Players.
+- Backpack (BUILT 2026-12-11): opens in the card, in Tribes: what that player truly holds, to read. No buttons. A real player's game reports it; a computer player's pack is its own count.
+- Giving has one road: Items, an item, Into a backpack, pick the player.
 - Remove all computer players: one button under Computer players. A tap turns it to OK? for 4s; OK removes them all.
 - Talk: tree mail by tribe, confessionals, journal. No history of calls.
-- Settings foot never scrolls. Before Begin: Begin. After: End the season and Clear board, in halves. Clear board: tap, it turns to OK?, tap again. No password.
+- Settings foot never scrolls and never changes size (BUILT 2026-12-11): one row, 36 high, three fixed equal slots: Begin or End season; Demo; Clear board. What does not apply is greyed in its place. End season and Clear board turn to OK? for 4 s, in place. No password.
 - Players tab starts empty. Plus adds a line. A tribe is six slots.
 - Tribes start with: Usual (machete, pot, flint, rice in a sack), then Gear, Comfort, Advantages.
+- A new season: 26 days, and tribes start with a pot, a machete and a flint (BUILT 2026-12-11; `schedule.js` DEFAULTS, `TUNE.start.items`). The host can change both. The flint rock is unchanged.
+- Schedule on a player's card (Settings, Players): Grinder, Regular, Casual, Always (BUILT 2026-12-11). Always is never rolled.
+- Items, In play (was Placed; BUILT 2026-12-11): what stands on the map as before, and one line a kind with a count for everything loose: on the ground, in a crate or hiding place, in every backpack, with the host. Gear and advantages first (C). Not what the island lays (snails, crabs, the flint rock) nor a game's pieces. On each: Go to it, Take (into the host's backpack, no limit), Remove (OK? first (C)), Give to (pick a player).
+- The host's backpack is the host page's own list (`crew.hostPack`), not his roaming figure's pack (C).
 - Crate holds 4, table 12. The host can go one past full in a crate.
 - TODO: Reshuffle button before Begin.
 
@@ -403,6 +411,10 @@ See it all on `survivor_balance.html`.
 
 ## The host's map
 - The host sees the whole map as it is; only players' views are limited (2026-12-10). Shoals show with the fish left; traps with the fish waiting; the flint rock where it lies.
+
+- A shoal is a ring with three waves, never smaller than its least size; no number (BUILT 2026-12-11).
+- Tap a shoal, a tree or a plant: a card with what it is, what is left, when the next is back. A title and two lines, no buttons. Only while looking at the map: roaming, a tap is a step (BUILT 2026-12-11).
+- Day and Night are on Events under Weather, and in Settings (the Now row): one island clock (BUILT 2026-12-11).
 
 ## Computer players: building and repair
 - They build everything a player can: the list runs woodrack, torch stand, table, chair, platform, bench, trap, roof, big fire, raft. Builders with their mat weave the tribe's baskets, one of each kind. The big fire's stones are carried an armful a trip. With no shoal to fish, they fish from the tribe's raft. They fill heaps after Break and put the roof up on a platform. Bamboo, twine and fronds, an armful a trip; the machete straight back. The bench: half each.
@@ -467,4 +479,4 @@ See it all on `survivor_balance.html`.
 - The hut breaks (decided 2026-12-11, NOT BUILT): everything inside spills: every mat and backpack to the nearest free square, the platform left bare; anyone inside is stood up beside it (C). Nothing lost. Nothing moves back by itself (C).
 - A mat and a pillow can be stolen (Tom, 3 December; said again 2026-12-11 09:02). A stolen mat is the thief's to sleep on; the victim weaves a new one. A stolen pillow is the thief's to use as well. A player carries one mat, in the mat's own place, never two; a picked-up mat is in the hands, like any other thing; other mats are ones lying laid. Weaving: 3 pine leaves as now, whenever the mat's place is empty. A mat left laid is anyone's to lie on, first come (this replaces "on your own mat"). NOT BUILT: today only its owner can lay or move a mat. Everything in a backpack is safe (look only); idols and advantages are never stolen.
 - One way of building (decided 2026-12-11, NOT BUILT): everything on BUILD is set down with the marker and filled, the mat, baskets, pole and net too. Nothing is made at once from the backpack. Until built, a player cannot make the net (30 twine) or the big basket (12 leaves): a player holds 10.
-
+- Tile hunt, the host's hands (BUILT 2026-12-11): on the map a tap on a tile turns it face up or back (its tribe sees its number over it); that tile is then in hand: a tap on an empty slot of its tribe, or an empty spot inside the rope, moves it. A tile in the board the same. No confirmations. A tile a player handles is face down again.

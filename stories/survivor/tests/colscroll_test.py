@@ -29,7 +29,7 @@ with sync_playwright() as p:
     pg.screenshot(path="/home/claude/shots/col_areas.png")
     tool("items", "#tab-place .items3")
     ok("Items: the tab itself does not scroll", ev("() => { const t = document.querySelector('#tab-place'); return t.scrollHeight <= t.clientHeight + 1; }"))
-    ok("Items: Placed is a kind", ev("() => !!document.querySelector('#tab-place [data-icat=Placed]')"))
+    ok("Items: In play is a kind (was Placed: 2026-12-11)", ev("() => !!document.querySelector('#tab-place [data-icat=\"In play\"]')"))
     pg.click("#tab-place [data-item=coconut]"); pg.wait_for_timeout(400)
     ev("() => { document.querySelectorAll('#tab-place .c3 > .cbody')[0].scrollTop = 60; }"); pg.wait_for_timeout(200)
     pg.click("#tab-place [data-icat=Advantages]"); pg.wait_for_timeout(500); pg.click("#tab-place [data-item=idol]"); pg.wait_for_timeout(500)

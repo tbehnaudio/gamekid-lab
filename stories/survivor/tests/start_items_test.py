@@ -12,7 +12,8 @@ with sync_playwright() as p:
     pg.goto("http://localhost:8811/survivor_crew.html"); pg.wait_for_timeout(2200); pg.evaluate("() => localStorage.clear()"); pg.reload(); pg.wait_for_timeout(2800)
     ev = pg.evaluate
     pg.click("#tools [data-tool=gear]"); pg.wait_for_timeout(500)
-    ok("Rules has one line: Tribes start with, Nothing", "Nothing" in ev("() => document.querySelector('#startsum').textContent"), ev("() => document.querySelector('#startsum').textContent"))
+    d0 = ev("() => [...document.querySelectorAll('#startsum [data-have]')].map(b => b.getAttribute('data-have'))")
+    ok("Rules has one line: Tribes start with, and a new season has a pot, a machete and a flint on it (Tom, 2026-12-11)", d0 == ["pot", "machete", "flint"], d0)
     ev("() => { const b = document.querySelector('#startpick'); b.scrollIntoView({ block: 'center' }); b.click(); }"); pg.wait_for_timeout(300)
     u = ev("() => [...document.querySelectorAll('[data-start]')].map(b => b.getAttribute('data-start')).join()"); ok("Add opens on the short Usual list (Tom, 2026-12-06)", u == "machete,pot,flint,rice", u)
     tabs = ev("() => [...document.querySelectorAll('#startcats button')].map(b => b.textContent)"); ok("the order: Usual, Gear, Comfort ... food, materials and buildable things last, then All (%s)" % tabs, tabs[:3] == ['Usual', 'Gear', 'Comfort'] and tabs[-4:] == ['Food', 'Materials', 'Buildable', 'All'])
@@ -22,13 +23,12 @@ with sync_playwright() as p:
     ok("the filter: Gear shows only gear (%d)" % len(g), 3 <= len(g) < n and "Machete" in g and not any(x in g for x in ["Tarp", "Coconut"]), g)
     ev("() => [...document.querySelectorAll('#startcats button')].find(b => b.textContent === 'All').click()"); pg.wait_for_timeout(250)
     ok("kinds and things look different: the kinds are tabs, and each kind's things sit under its own heading", ev("() => document.querySelectorAll('#startbox .kindtabs button').length") >= 4 and ev("() => document.querySelectorAll('#startgrid .kindhead').length") == ev("() => document.querySelectorAll('#startbox .kindtabs button').length") - 2)
-    for it in ["machete", "tarp", "pot"]:
+    for it in ["tarp"]:
         ev("(it) => { const i = document.querySelector('[data-start=' + it + ']'); i.scrollIntoView({ block: 'center' }); i.click(); }", it); pg.wait_for_timeout(200)
     ev("() => document.querySelector('#startsum').scrollIntoView({ block: 'center' })"); pg.wait_for_timeout(200); pg.screenshot(path=SH + "start_1_pick.png")
-    have = ev("() => [...document.querySelectorAll('#startsum [data-have]')].map(b => b.getAttribute('data-have'))"); ok("what was picked shows as chips", have == ["machete", "tarp", "pot"], have)
-    ok("in the catalogue the picked ones are lit", ev("() => [...document.querySelectorAll('[data-start].on')].map(b => b.getAttribute('data-start')).sort().join()") == "machete,pot,tarp")
-    ev("() => document.querySelector('#startsum [data-have=tarp]').click()"); pg.wait_for_timeout(250); ok("tap a picked chip to take it off", ev("() => [...document.querySelectorAll('#startsum [data-have]')].map(b => b.getAttribute('data-have')).join()") == "machete,pot")
-    ev("() => document.querySelector('[data-start=tarp]').click()"); pg.wait_for_timeout(250)
+    have = ev("() => [...document.querySelectorAll('#startsum [data-have]')].map(b => b.getAttribute('data-have'))"); ok("what was picked shows as chips", have == ["pot", "machete", "flint", "tarp"], have)
+    ok("in the catalogue the picked ones are lit", ev("() => [...document.querySelectorAll('[data-start].on')].map(b => b.getAttribute('data-start')).sort().join()") == "flint,machete,pot,tarp")
+    ev("() => document.querySelector('#startsum [data-have=flint]').click()"); pg.wait_for_timeout(250); ok("tap a picked chip to take it off", ev("() => [...document.querySelectorAll('#startsum [data-have]')].map(b => b.getAttribute('data-have')).join()") == "pot,machete,tarp")
     ev("() => document.querySelector('#startpick').click()"); pg.wait_for_timeout(200)
     ok("Done folds the list away", ev("() => document.querySelectorAll('[data-start]').length") == 0)
     ev("() => { window.CREWVIEW && CREWVIEW.fillAll && CREWVIEW.fillAll(); const b = document.querySelector('#begin'); b.scrollIntoView(); b.click(); }"); pg.wait_for_timeout(1500)

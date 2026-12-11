@@ -79,7 +79,7 @@ with sync_playwright() as p:
     ev("() => [...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Players' && b.offsetWidth).click()"); pg.wait_for_timeout(600)
     ev("(n) => document.querySelector('.prow[data-player=\"' + n + '\"] .ptop').click()", C3); pg.wait_for_timeout(600)
     seg = ev("() => [...document.querySelectorAll('.schedseg button')].map(b => [b.textContent, b.className.includes('on')])")
-    ok("the card shows its schedule, Grinder Regular Casual, with its own lit (%s)" % seg, [q[0] for q in seg] == ["Grinder", "Regular", "Casual"] and [q[1] for q in seg] == [False, False, True], seg)
+    ok("the card shows its schedule, Grinder Regular Casual Always, with its own lit (%s)" % seg, [q[0] for q in seg] == ["Grinder", "Regular", "Casual", "Always"] and [q[1] for q in seg] == [False, False, True, False], seg)
     ev("() => { const s = document.querySelector('.schedseg'); if (s) s.scrollIntoView({ block: 'center' }); }"); pg.wait_for_timeout(400); pg.screenshot(path="/home/claude/shots/bot_sleep_card.png")
     ok("no page errors", not errs, errs)
     b.close()

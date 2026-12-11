@@ -83,7 +83,7 @@
   let crew = read();
   /* a game window writes the shared list too (one world: what lies about, mats, packs, palms). What only the host decides, the
      season and its schedule, stays the host's own whatever comes back from a game window */
-  const HOSTS = ['season', 'schedule', 'weather', 'play', 'jour', 'floor'];   // (a challenge game, a journey and the floor are the host's too: 2026-12-11)   // (the weather is the host's: Tom, 2026-12-09)
+  const HOSTS = ['season', 'schedule', 'weather', 'play', 'jour', 'floor', 'hostPack'];   // (a challenge game, a journey and the floor are the host's too: 2026-12-11)   // (the weather is the host's: Tom, 2026-12-09)
   function keepMine(c) { HOSTS.forEach(k => { if (crew && crew[k] !== undefined) c[k] = crew[k]; }); return c; }
   const SEA = window.SURVIVOR_SEASON || null;                  // setting up a season: rules, tribes, cast (season.js)
   if (SEA && !crew.season) crew.season = SEA.fresh();
@@ -185,7 +185,7 @@
     else return;
     if (m.deeds && p.cast) p.cast.deeds = Object.assign(p.cast.deeds || {}, m.deeds);
     if (m.doer && p.cast) p.cast.doer = Object.assign({}, m.doer);   // the jobs that pay their doer, as their game counts them   // what they have done for the tribe, as their game counts it (the computer players' votes)
-    p.tools = m.tools || {}; p.gameName = m.me || 'YOU';              // what tools ride with them, and what their game calls itself (THE TOOLS GO HOME)
+    p.tools = m.tools || {}; p.gameName = m.me || 'YOU'; p.holds = Array.isArray(m.holds) ? m.holds : [];              // what tools ride with them, and what their game calls itself (THE TOOLS GO HOME)
     const moved = !p.seen || p.map !== m.map || p.x !== m.x || p.y !== m.y;
     if (p.seen && moved) p.trail.push([p.map, p.x, p.y]);
     if (p.trail.length > 14) p.trail.shift();
@@ -206,7 +206,7 @@
       else if (d.t === 'pos') hear(d);
       else if (d.t === 'alive') { lastAlive[d.who] = Date.now(); }
       else if (d.t === 'play') playHeard(d);   // the tile hunt and the journey dig (below): a board done, an answer, a dig's end
-      else if (d.t === 'voted') { if (tc && tc.at === d.by) { const f = tc.backFace || 'up'; castVote(d.by, d.for, d.ink); hostCmd({ cmd: 'walk', path: tc.back, face: f }); } }   // the player on this device has written a name in the booth
+      else if (d.t === 'voted') { if (tc && tc.at === d.by) { const f = tc.backFace || 'up'; if (d.none) noVoteDone(d.by); else castVote(d.by, d.for, d.ink); hostCmd({ cmd: 'walk', path: tc.back, face: f }); } }   // the player on this device has written a name in the booth
       else if (d.t === 'crew') { crew = keepMine((d.crew && Array.isArray(d.crew.things)) ? d.crew : read()); if (!((tab === 'cast' || tab === 'roster') && admin)) renderPanel(); renderCard(); }   // the season is the host's: the game never changes it
     };
     setInterval(() => chan.postMessage({ t: 'hello' }), 2000);
@@ -1073,7 +1073,7 @@
     if (act === 'cut') { const a = arg.split('|'); hostCmd({ cmd: 'cut', title: a[0], sub: a[1] || '' }); return advance(); }
     if (act === 'call') { logTalk('call', gath ? gath.who : 'Everyone', 'Group call'); return advance(); }
     if (act === 'say') { hostCmd({ cmd: 'say', text: arg }); said.push(arg); if (said.length > 3) said.shift(); return advance(); }
-    if (act === 'vote') { if (!gath || gath.phase !== 'locked') return say('Gather them first.'); const names = gath.list.map(o => o.p.who), hot = names.slice().sort(() => Math.random() - 0.5).slice(0, 2); tc = revote ? { votes: [], at: null, order: null, read: 0, hot: revote.slice(), round: 2, tied: revote.slice() } : { votes: [], at: null, order: null, read: 0, hot, round: 1 }; revote = null; r.wait = 'vote'; return renderPanel(); }
+    if (act === 'vote') { if (!gath || gath.phase !== 'locked') return say('Gather them first.'); const names = gath.list.map(o => o.p.who), hot = names.slice().sort(() => Math.random() - 0.5).slice(0, 2); tc = revote ? { votes: [], at: null, order: null, read: 0, hot: revote.slice(), round: 2, tied: revote.slice() } : { votes: [], at: null, order: null, read: 0, hot, round: 1 }; tc.none = {}; tc.went = []; names.forEach(n => { if (lostVote(n)) tc.none[n] = true; }); revote = null; r.wait = 'vote'; return renderPanel(); }
     if (act === 'tally') { if (!tc || !tc.votes.length) return say('Nobody has voted yet.'); tc.order = EV.readingOrder(tc.votes); tc.read = 0; tc.readIdx = []; return advance(); }
     if (act === 'read') { if (!tc || !tc.order) return say('Tally the votes first.'); r.wait = 'read'; return renderPanel(); }
     if (act === 'out' && gath && gath.set && tc && tc.order && tc.order.out) { const name = tc.order.out, c = crew.season.cast.find(q => q.name === name); if (c) { c.out = true; stripPlayer(name); } snuffBring(name); say(name + ' is voted out.'); renderPanel(); return; }
@@ -1090,7 +1090,8 @@
   }
   /* the vote: one at a time to the booth, in whatever order the host taps them */
   function sendToBooth(o) {
-    const g = gath; if (!tc || tc.at || !g || tc.votes.some(v => v.by === o.p.who)) return;
+    const g = gath; if (!tc || tc.at || !g || tc.votes.some(v => v.by === o.p.who) || (tc.went || []).includes(o.p.who)) return;
+    const none = !!(tc.none && tc.none[o.p.who]);
     if (g.set && !o.mark) return say(o.p.who + ' has not sat down yet.');
     tc.at = o.p.who; const m = o.mark; let path, back, face = 'up', faceBack = 'up';
     if (g.set) {                                                   // the set: from their stump, round to the booth's step and up into it, and back again
@@ -1100,10 +1101,10 @@
     } else { path = 'd'.repeat(g.aisle - m.y) + 'r'.repeat(g.booth.x - m.x) + 'u'.repeat(g.aisle - g.booth.y); back = [...path].reverse().map(c => ({ u: 'd', d: 'u', l: 'r', r: 'l' }[c])).join(''); }
     const others = tc.tied ? tc.tied.slice() : g.list.filter(q => q !== o).map(q => q.p.who);   // a revote: only the tied players can be voted for
     tc.back = back; tc.backFace = faceBack;
-    if (o.p.real) { hostCmd({ cmd: 'walk', path, face }); hostCmd({ cmd: 'booth', by: o.p.who, names: others }); }
+    if (o.p.real) { hostCmd({ cmd: 'walk', path, face }); hostCmd({ cmd: 'booth', by: o.p.who, names: others, none }); }
     else {
       o.p.route = routeFrom(m.x, m.y, path);
-      o.p.then = () => { o.p.dir = face; snap(o.p); /* at the booth they face the parchment (Tom, 2026-12-04: "they don't face the right way they need to face the paper when they're voting") */ setTimeout(() => { if (!tc) return; const k = Math.random(), cpu = SEA && SEA.likesOf && isBot(o.p), pick = cpu ? (botPick(o.p, others) || others[0]) : tc.tied ? others[Math.floor(Math.random() * others.length)] : (k < 0.72 ? tc.hot[0] : k < 0.94 ? tc.hot[1] : others[Math.floor(Math.random() * others.length)]); castVote(o.p.who, pick === o.p.who ? tc.hot.find(n => n !== o.p.who) || others[0] : pick, null); o.p.route = routeFrom(g.booth.x, g.booth.y, back); o.p.then = () => { o.p.dir = faceBack; }; }, 1300); };
+      o.p.then = () => { o.p.dir = face; snap(o.p); /* at the booth they face the parchment (Tom, 2026-12-04: "they don't face the right way they need to face the paper when they're voting") */ setTimeout(() => { if (!tc) return; if (none) { noVoteDone(o.p.who); o.p.route = routeFrom(g.booth.x, g.booth.y, back); o.p.then = () => { o.p.dir = faceBack; }; return; } const k = Math.random(), cpu = SEA && SEA.likesOf && isBot(o.p), pick = cpu ? (botPick(o.p, others) || others[0]) : tc.tied ? others[Math.floor(Math.random() * others.length)] : (k < 0.72 ? tc.hot[0] : k < 0.94 ? tc.hot[1] : others[Math.floor(Math.random() * others.length)]); castVote(o.p.who, pick === o.p.who ? tc.hot.find(n => n !== o.p.who) || others[0] : pick, null); o.p.route = routeFrom(g.booth.x, g.booth.y, back); o.p.then = () => { o.p.dir = faceBack; }; }, 1300); };
     }
     renderPanel();
   }
@@ -1118,13 +1119,17 @@
      tc.safe: who he has marked safe from the rocks. tc.order.how: 'agreed' or 'rocks', when that is how the vote ended. */
   let revote = null;                                              // the tied names, between pressing Revote and the vote opening
   const tiedNow = () => (tc && tc.order && !tc.order.out && tc.order.tie) || [];
-  const votersNow = () => !gath ? [] : gath.list.filter(o => !(tc && tc.tied && tc.tied.includes(o.p.who)));   // who votes this round
+  const votersNow = () => !gath ? [] : gath.list.filter(o => !(tc && tc.tied && tc.tied.includes(o.p.who)) && !(tc && tc.none && tc.none[o.p.who]));   // who votes this round
   const drawers = () => { const t = tiedNow(); return !gath ? [] : gath.list.map(o => o.p.who).filter(n => !t.includes(n)); };   // who would draw a rock
   function tieOut(name, how) {                                    // the tie is settled: this one goes
     if (!tc || !tc.order || tc.order.out) return; tc.order.out = name; tc.order.how = how; tc.order.seal = -1; tc.dead = null;   // no single vote sealed it
     hostCmd({ cmd: 'cut', title: how === 'rocks' ? 'THE ODD ROCK' : 'THE TRIBE HAS SPOKEN', sub: name }); say(name + (how === 'rocks' ? ' drew the odd rock.' : ' goes: the others agreed.')); renderPanel();
   }
   function drawRocks() { if (!tc) return; const safe = tc.safe || [], d = drawers().filter(n => !safe.includes(n)); if (!d.length) return say('Nobody is left to draw.'); tieOut(d[Math.floor(Math.random() * d.length)], 'rocks'); }
+  /* NO VOTE (Tom, 2026-12-11): a switch on each player's row; on by itself for one carrying a LOST VOTE. Sent to the booth they walk up and
+     back like anyone; nothing is counted, and "everyone has voted" does not wait on them. */
+  const lostVote = who => !!(crew.jour && crew.jour.result && crew.jour.result[who] === 'lost') || packOfTrue(who).some(q => /^LOST VOTE$/i.test(q.name || ''));
+  function noVoteDone(by) { if (!tc) return; (tc.went = tc.went || []).push(by); tc.at = null; renderPanel(); }
   function castVote(by, name, ink) { if (!tc) return; tc.votes.push({ by, for: name, ink: ink || null }); tc.at = null; renderPanel(); }
   /* READING THE VOTES (Tom, 2026-12-04: "the host should see all the votes and then tap which one they read. And then ... the
      vote that's the boot should be sort of indicated that it's the boot so that he can know that he doesn't have to read further
@@ -1145,7 +1150,10 @@
       const v = tc.votes.find(q => q.by === o.p.who), row = make('div', 'item'), col = make('div', 'grow'); row.appendChild(PAINT().face(o.p));
       col.appendChild(make('div', 't', esc(o.p.who))); row.appendChild(col);                     // the name on its own line, the button under it: names fit on a phone
       if (tc.tied && tc.tied.includes(o.p.who)) { col.appendChild(make('span', 'tag', 'Tied: no vote')); list.appendChild(row); return; }
+      const none = !!(tc.none && tc.none[o.p.who]), went = (tc.went || []).includes(o.p.who);
+      if (!v && !went && tc.at !== o.p.who) { const nb = make('button', 'pick novote' + (none ? ' on' : ''), 'No vote'); nb.type = 'button'; nb.setAttribute('data-novote', o.p.who); nb.addEventListener('click', e => { e.stopPropagation(); tc.none = tc.none || {}; if (none) delete tc.none[o.p.who]; else tc.none[o.p.who] = true; renderPanel(); }); row.appendChild(nb); }
       if (v) col.appendChild(make('span', 'tag found', 'Voted'));
+      else if (went) col.appendChild(make('span', 'tag', 'No vote'));
       else if (tc.at === o.p.who) col.appendChild(make('span', 'tag wait', 'At the booth'));
       else { const b = make('button', 'btn small', 'Send'); b.type = 'button'; b.disabled = !!tc.at; b.className = 'btn small send'; b.addEventListener('click', e => { e.stopPropagation(); sendToBooth(o); }); col.appendChild(b); if (!tc.at) { row.style.cursor = 'pointer'; row.addEventListener('click', () => sendToBooth(o)); } }   // the whole row taps too
       list.appendChild(row);
@@ -1617,7 +1625,10 @@
     { c1.appendChild(make('div', 'ch', 'Weather')); const on = raining(), b = make('button', 'c3b evb' + (on ? ' on' : ''), '<span class="evn">' + (on ? 'Rain: on' : 'Rain: off') + '</span><span class="evi">&#127783;&#65039;</span>'); b.type = 'button'; b.id = 'rainbtn'; b.addEventListener('click', () => { setRain(!raining()); renderPanel(); }); c1.appendChild(b);
       const so = storming(), s = make('button', 'c3b evb' + (so ? ' on' : ''), '<span class="evn">' + (so ? 'Storm: on' : 'Storm: off') + '</span><span class="evi">&#127786;&#65039;</span>'); s.type = 'button'; s.id = 'stormbtn'; s.addEventListener('click', () => { setStorm(!storming()); renderPanel(); }); c1.appendChild(s);
       const armed = breakArmed > Date.now(), k = make('button', 'c3b evb' + (armed ? ' on' : ''), '<span class="evn">' + (armed ? 'OK?' : 'Break') + '</span><span class="evi">&#128165;</span>'); k.type = 'button'; k.id = 'breakbtn';   // (a tap turns it to OK? for 4 seconds, as Clear board does)
-      k.addEventListener('click', () => { if (breakArmed > Date.now()) { breakArmed = 0; breakHit(); say('Broken.'); } else { breakArmed = Date.now() + 4000; setTimeout(renderPanel, 4100); } renderPanel(); }); c1.appendChild(k); }
+      k.addEventListener('click', () => { if (breakArmed > Date.now()) { breakArmed = 0; breakHit(); say('Broken.'); } else { breakArmed = Date.now() + 4000; setTimeout(renderPanel, 4100); } renderPanel(); }); c1.appendChild(k);
+      /* DAY AND NIGHT, HERE WITH THE WEATHER (Tom, 2026-12-11: "Where do I change the time of day? ... This should probably be in events, right?").
+         The Now row in Settings stays; both turn the same island clock. */
+      { const S0 = crew.season; if (S0 && S0.begun) { const night = !!SCH.island(S0, Date.now()).night; [['day', 'Day', '&#9728;&#65039;'], ['night', 'Night', '&#127769;']].forEach(q => { const d = make('button', 'c3b evb' + ((q[0] === 'night') === night ? ' on' : ''), '<span class="evn">' + q[1] + '</span><span class="evi">' + q[2] + '</span>'); d.type = 'button'; d.id = 'ev' + q[0]; d.addEventListener('click', () => { SCH.islandTurn(S0, q[0], Date.now()); save(); renderPanel(); }); c1.appendChild(d); }); } } }
     /* THE FLOOR (Tom, 2026-12-11, 03:38: "a way to pass the mic cleanly to each player during an event"): whoever is gathered at an event or
        on the field; a tap gives one the floor, a second tap takes it back */
     { c1.appendChild(make('div', 'ch', 'Floor')); const at = people.filter(p => p.cast && (tripOf(p) || (crew.play && crew.play.phase === 'on' && standOf(p) === 'in')) && !onLeave(p)), row = make('div', 'chips'); row.id = 'floor';
@@ -1940,6 +1951,7 @@
       const p = people.find(q => q.seen && inMode(q.map) && wx >= q.px - 2 && wx < q.px + 18 && wy >= q.py - 4 && wy < q.py + 18);
       if (p) { if (p.cast) return openCardIn(p); sel = { who: p.who }; setTab('cast'); renderCard(); return; }   // a castaway: their card in their tribe's column, the only player card
     }
+    if (r && r.map === 'world' && tileTap(r)) return;
     if (r) {
       /* EASIER TO TAP (Tom, 2026-12-02: "things need to be easier to grab and remove one by one even when faded out"): a tap a little
          off still finds the nearest thing, a thing a player left lying, or a mat, within a finger's width */
@@ -1954,11 +1966,50 @@
       }
       const c = thingAt(r.map, r.x, r.y);
       if (c) { pickThing(c.id); return; }
+      /* TAP A SHOAL, A TREE OR A PLANT (Tom, 2026-12-11: "tapping it ... would give me information on it", "the same pop-up card"; only
+         while he looks at the map: roaming, a tap is a step, and never gets here). A title and two lines, no buttons. */
+      if (r.map === 'world' && G) { const lk = lookCard(r, near); if (lk) { sel = { look: lk }; renderCard(); return; } }
       if (tileOf(r.map, r.x, r.y) === 'b' && (r.map !== 'world' || view.s * T >= 6)) { sel = { spot: [r.map, r.x, r.y] }; renderCard(); return; }
     }
     /* NO CARD FOR A BARE SPOT (Tom, 2026-12-03: "When you are just on the map and you touch the map a little box comes up about
        moving a player to that spot, I think that's an old card left over from an old idea that should just go away"). */
     sel = null; renderCard(); renderPanel();
+  }
+  /* THE HOST'S HANDS ON THE TILES (Tom, 2026-12-11: "have the option to flip over tiles with my finger during the game"; "the host should be
+     able to have control over the tiles"; a slip is "part of the performance of a dungeon master"). In the tile hunt, on the map: a tap on a
+     tile turns it face up, or back (its tribe then sees its number); that tile is then in hand, and a tap on an empty slot of its tribe, or
+     on an empty spot inside the rope, moves it there. A tile in a slot is flipped and taken out the same way. No confirmations. */
+  let tilePick = null;                                           // { g: [x, y] } a tile on the ground, or { s: id } a tile in a slot
+  function tileTap(r) {
+    const pl = crew.play && crew.play.game === 'tiles' && crew.play.phase !== 'over' ? crew.play : null; if (!pl) { tilePick = null; return false; }
+    const reach = Math.max(0, Math.min(3, Math.round(10 / (T * view.s)))), d = q => Math.max(Math.abs(q.x - r.x), Math.abs(q.y - r.y)), nearest = L => L.filter(q => d(q) <= reach).sort((a, b) => d(a) - d(b))[0] || null;
+    const g = nearest((crew.ground || []).filter(q => q.map === 'world' && q.ctile)), slot = nearest(crew.things.filter(c => c.kind === 'tslot' && c.map === 'world'));
+    const held = tilePick && (tilePick.g ? (crew.ground || []).find(q => q.map === 'world' && q.ctile && q.x === tilePick.g[0] && q.y === tilePick.g[1]) : crew.things.find(c => c.id === tilePick.s && c.tile)) || null;
+    const card = (n, tribe, up, where) => { sel = { look: { title: 'Tile ' + n + ', ' + tribe, a: up ? 'Face up: ' + tribe + ' sees its number.' : 'Face down.', b: where } }; save(); renderCard(); return true; };
+    if (held && slot && !slot.tile && slot.tribe === held.tribe && slot !== held) {            // into an empty slot of its own tribe
+      slot.tile = held.ctile || held.tile; slot.up = !!held.up;
+      if (tilePick.g) crew.ground = crew.ground.filter(q => q !== held); else { held.tile = null; held.up = false; }
+      tilePick = { s: slot.id }; return card(slot.tile, slot.tribe, slot.up, 'In the board.'); }
+    if (g) { g.up = !g.up; tilePick = { g: [g.x, g.y] }; return card(g.ctile, g.tribe, g.up, 'Tap a slot or a spot to move it.'); }
+    if (slot && slot.tile) { slot.up = !slot.up; tilePick = { s: slot.id }; return card(slot.tile, slot.tribe, slot.up, 'Tap a slot or a spot to move it.'); }
+    if (held && pl.rope) { const [x0, y0, W, H] = pl.rope;                                  // onto an empty spot inside the rope
+      if (r.x >= x0 && r.x < x0 + W && r.y >= y0 && r.y < y0 + H && !thingAt('world', r.x, r.y) && !(crew.ground || []).some(q => q.map === 'world' && q.x === r.x && q.y === r.y)) {
+        const n = held.ctile || held.tile, tribe = held.tribe, up = !!held.up, tr = crew.season.tribes.find(t => t.name === tribe);
+        if (tilePick.g) crew.ground = crew.ground.filter(q => q !== held); else { held.tile = null; held.up = false; }
+        (crew.ground = crew.ground || []).push({ map: 'world', x: r.x, y: r.y, item: 'ctile_' + tr.color, ctile: n, tribe, by: 'HOST', play: true, up });
+        tilePick = { g: [r.x, r.y] }; return card(n, tribe, up, 'Moved.'); } }
+    tilePick = null; return false;
+  }
+  /* what the card of a shoal, a tree or a plant says. Waits are in game days, as the island counts them. */
+  const LOOKW = { coconut: ['coconut', 'coconuts'], frond: ['frond', 'fronds'], leaf: ['leaf', 'leaves'], twine: ['strip of bark', 'strips of bark'], bamboo: ['cane', 'canes'], wood: ['stick', 'sticks'], fish: ['fish', 'fish'] };
+  const waitWords = ms => { const d = ms / (G.SURVIVOR_DAY_MS || 86400000), h = Math.round(d * 24); return h < 1 ? 'under an hour' : h < 20 ? 'about ' + h + (h === 1 ? ' hour' : ' hours') : d < 1.5 ? 'about a day' : 'about ' + Math.round(d) + ' days'; };
+  function lookCard(r, near) {
+    if (G.survivorShoals && G.survivorWater) { const w = G.survivorWater(r.x, r.y), reach = Math.max(1, Math.min(6, Math.round(14 / (T * view.s)))), sh = w && G.survivorShoals(w, Date.now()).filter(q => Math.max(Math.abs(q.x - r.x), Math.abs(q.y - r.y)) <= reach).sort((a, b) => Math.hypot(a.x - r.x, a.y - r.y) - Math.hypot(b.x - r.x, b.y - r.y))[0];
+      if (sh) return { title: 'Shoal', a: sh.left + ' of ' + sh.of + ' fish left.', b: sh.back != null ? 'Full again in ' + waitWords(Math.min(sh.back, sh.moves)) + '.' : 'It moves on in ' + waitWords(sh.moves) + ', full.' }; }
+    if (!G.survivorPlantLook || !isFinite(r.x) || !isFinite(r.y)) return null;
+    for (const [x, y] of near) { const L = G.survivorPlantLook(x, y); if (!L) continue; const RS = window.SURVIVOR_CATALOG.RESOURCES[L.kind], next = L.has.filter(h => h[3] != null).sort((p, q) => p[3] - q[3])[0];
+      return { title: RS.name, a: L.has.map(h => h[1] + ' of ' + h[2] + ' ' + LOOKW[h[0]][h[2] === 1 ? 0 : 1]).join(', ') + ' left.', b: next ? 'The next ' + LOOKW[next[0]][0] + ' is back in ' + waitWords(next[3]) + '.' : 'Full.' }; }
+    return null;
   }
   /* the host moves the player without the walk */
   function sendPlayer(to) {
@@ -2283,9 +2334,46 @@
     const p = person(who); if (!p || !p.cast) { giveTo = null; return renderPanel(); }
     const S = crew.season; S.packs = S.packs || {}; const bag = S.packs[p.cast.id] = S.packs[p.cast.id] || {}; bag[id] = (bag[id] || 0) + 1;
     if (p.real && chan) chan.postMessage({ t: 'give', item: id, name });
+    if (isBot(p)) { const bot = p.cast.bot = p.cast.bot || {}, pk = bot.pack = bot.pack || {}; pk[id] = (pk[id] || 0) + 1; }   // a computer player's pack is its own count: what the host gives is truly in it (2026-12-11, so Backpack and In play show it)
     save(); say(name + ' put in ' + who + '\u2019s backpack.'); renderPanel(); renderCard();
   }
   const itemName = id => { for (const [, list] of CATS) { const q = list.find(e => e[0] === id); if (q) return q[1]; } const q = KINDS.concat(CAMP, BOXK, BUILT).find(e => e[0] === id); return q ? q[1] : id; };
+  /* WHAT A PLAYER TRULY HOLDS (Tom, 2026-12-11): a real player's game tells us (hear: holds); a computer player's pack is its own count.
+     [{ k, name, n, hand, find }], one line a kind. The host's own backpack (crew.hostPack) is the same shape: what he took, with no limit. */
+  const nice1 = (k, name) => { const n = itemName(k); return n !== k ? n : cap(String(name || k).toLowerCase()); };
+  function holdsOf(p) { if (!p || !p.cast) return [];
+    if (isBot(p)) { const pk = (p.cast.bot && p.cast.bot.pack) || {}; return Object.keys(pk).filter(k => pk[k] > 0).map(k => ({ k, name: nice1(k), n: Math.round(pk[k]) })); }
+    return (p.holds || []).map(h => ({ k: h.k, name: h.find ? cap(String(h.name).toLowerCase()) : nice1(h.k, h.name), n: h.n, hand: h.hand || 0, find: h.find || null })); }
+  const packOfTrue = who => holdsOf(person(who));
+  const hostPack = () => crew.hostPack || (crew.hostPack = []);
+  function hostKeep(k, name, find) { const e = hostPack().find(q => q.k === k && !find); if (e) e.n++; else hostPack().push({ k, name, n: 1, find: find || null }); }
+  /* one thing out of a pack: a real player's game is told; a computer player's count goes down */
+  function packTake(p, h) { if (isBot(p)) { const pk = p.cast.bot && p.cast.bot.pack; if (pk && pk[h.k] > 0) { pk[h.k]--; if (p.tools && p.tools[h.k]) p.tools = {}; } }
+    else { if (chan) chan.postMessage({ t: 'take', me: p.gameName || undefined, key: h.find ? null : h.k, find: h.find || null }); const e = (p.holds || []).find(q => q.k === h.k); if (e) { e.n--; if (e.n <= 0) p.holds = p.holds.filter(q => q !== e); } } }
+  /* one thing into a pack */
+  function packGive(p, h) { if (isBot(p)) { const bot = p.cast.bot = p.cast.bot || {}, pk = bot.pack = bot.pack || {}; pk[h.k] = (pk[h.k] || 0) + 1; }
+    else { if (chan) chan.postMessage({ t: 'give', item: h.find ? (h.find.item || 'note') : h.k, name: h.name, find: h.find || null }); (p.holds = p.holds || []).push({ k: h.k, name: h.name, n: 1, find: h.find || null }); } }
+  /* EVERYTHING IN PLAY (Tom, 2026-12-11: "let's just change the name to in play ... everything that is in people's backpacks should be listed
+     here ... It can say where it exists in the details"). One line a kind with a count: what lies loose on the ground, what is in a crate or a
+     hiding place, what is in every backpack, and what the host holds. Not what the island lays (snails, crabs, the flint rock), and not a
+     game's own pieces. Gear and advantages first (C). */
+  function inPlay() { const m = {}, add = (k, name, w) => { const key = w.find ? 'find:' + w.find.name : k, e = m[key] || (m[key] = { k: key, item: k, name, n: 0, where: [], find: w.find || null }); e.n += w.n; e.where.push(w); };
+    groundList().filter(g => g.by !== 'ISLAND' && !g.play).forEach(g => add(g.item, g.name ? cap(String(g.name).toLowerCase()) : nice1(g.item), { at: 'ground', x: g.x, y: g.y, n: 1, find: g.name ? { name: g.name, text: g.text || '', item: g.item } : null }));
+    crew.things.filter(c => c.map === 'world').forEach(c => { if (c.holds && c.holds.type && !c.found) add(c.holds.type, c.holds.name ? cap(String(c.holds.name).toLowerCase()) : nice1(c.holds.type), { at: 'thing', id: c.id, x: c.x, y: c.y, n: 1, in: kindName(c.kind), find: c.holds.name ? { name: c.holds.name, text: c.holds.text || '', item: c.holds.type } : null });
+      if (isBox(c.kind)) { const B = BX(), sl = B ? B.slots(c) : (c.slots || []); sl.forEach(q => { if (q[1] > 0) add(q[0], nice1(q[0]), { at: 'box', id: c.id, x: c.x, y: c.y, n: q[1], in: kindName(c.kind) }); }); } });
+    people.filter(p => p.cast && !p.cast.out).forEach(p => holdsOf(p).forEach(h => add(h.k, h.name, { at: 'pack', who: p.who, n: h.n, find: h.find })));
+    hostPack().forEach(h => add(h.k, h.name, { at: 'host', n: h.n, find: h.find }));
+    const TH = window.SURVIVOR_CATALOG.THINGS, rank = e => e.find || e.item === 'idol' || e.item === 'advantage' || e.item === 'note' ? 1 : (TH[e.item] && TH[e.item].cat === 'Gear') ? 0 : 2;
+    return Object.keys(m).map(k => m[k]).sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name)); }
+  /* the four controls on one thing in play: Go to it; Take (into the host's backpack); Remove (gone, after OK?); Give to (pick a player) */
+  let playArm = null, playGive = null;                              // Remove waiting on its OK?: 'key|index'; Give to: the same, while he picks who
+  function playOut(e, w) {                                          // take one of this thing from where it is; true if it came out
+    if (w.at === 'ground') { const n0 = (crew.ground || []).length; crew.ground = (crew.ground || []).filter(g => !(g.map === 'world' && g.x === w.x && g.y === w.y)); return crew.ground.length < n0; }
+    if (w.at === 'thing') { const c = thing(w.id); if (!c || !c.holds) return false; c.holds = null; return true; }
+    if (w.at === 'box') { const c = thing(w.id), q = c && (c.slots || []).find(s => s[0] === e.item && s[1] > 0); if (!q) return false; q[1]--; if (!q[1]) c.slots = c.slots.filter(s => s !== q); return true; }
+    if (w.at === 'pack') { const p = person(w.who); if (!p) return false; packTake(p, { k: e.item, find: e.find }); return true; }
+    if (w.at === 'host') { const h = hostPack().find(q => q.k === e.item && (!e.find || (q.find && q.find.name === e.find.name))); if (!h) return false; h.n--; if (h.n <= 0) crew.hostPack = hostPack().filter(q => q !== h); return true; }
+    return false; }
   const packOf = p => { const bag = (crew.season.packs || {})[p.cast.id] || {}; return Object.keys(bag).filter(k => bag[k]).map(k => itemName(k) + ' \u00d7' + bag[k]); };   // anything at all, whole (Tom, 2026-12-03)
 
   /* AREAS: THIRDS (Tom, 2026-12-03, from three test layouts: "C, for sure ... this is like turning one card into three cards.
@@ -2433,6 +2521,7 @@
     setSheet(1); renderChips(); renderPanel(); paintTools(); resize();
   }
   let msgOpen = null;                                              // the player whose Message box is open on their card
+  let packOpen = null;                                             // the player whose Backpack is open on their card
   function playerIn(colEl, p, ti) {
     /* LEAN (Tom, 2026-12-03: "The player cards have too much text on them"; "I like their body. I like their name"; "An X right next
        to the name"; "maybe message can be a button just like the others"): their body and name, an X, and four buttons. */
@@ -2442,11 +2531,16 @@
     const acts = make('div', 'acts'), act = (label, fn, id, on) => { const b = make('button', 'btn quiet small' + (on ? ' on' : ''), label); b.type = 'button'; if (id) b.id = id; b.addEventListener('click', fn); acts.appendChild(b); };
     act(IC.message + ' Message', () => { msgOpen = msgOpen === p.who ? null : p.who; renderPanel(); }, 'pmsg', msgOpen === p.who);
     act(IC.move + ' Move', () => { movePick.clear(); pickPeople.clear(); pickPeople.add(p.who); moveSheet = true; renderPanel(); }, 'pmove');
-    act(IC.items + ' Item', () => { giveTo = p.who; tab = 'place'; paintTools(); renderPanel(); }, 'pitem');
+    act(IC.items + ' Backpack', () => { packOpen = packOpen === p.who ? null : p.who; renderPanel(); }, 'pback', packOpen === p.who);   /* BACKPACK, NOT ITEM (Tom, 2026-12-11: "instead of item, it said backpack"; "the backpack view can be just for viewing"): what they truly hold, to read. Giving is done from Items; acting on a thing, from In play. The jump into the Items tab's give state is gone. */
     act(IC.call + ' Call', e => { const b = e.currentTarget; b.textContent = IC.call + ' Calling\u2026'; setTimeout(() => { if (b.isConnected) b.textContent = IC.call + ' Call'; }, 1600); }, 'pcall');   /* a call is not kept (Tom: no history of calls); the real call comes with Discord */
     box.appendChild(acts);
     if (msgOpen === p.who) { box.appendChild(writeLine('dm' + ti, 'Message ' + p.who, t => { logTalk('dm', p.who, t); renderPanel(); }));
       (crew.season.talk || []).filter(e => e.to === p.who && e.kind === 'dm').slice(0, 3).forEach(e => box.appendChild(talkRow(e))); }
+    if (packOpen === p.who) { const L = holdsOf(p), bx = make('div', 'packview'); bx.id = 'packview';
+      if (p.packAt) bx.appendChild(make('div', 'tag', 'Set down'));
+      if (!L.length) bx.appendChild(make('div', 'hint', 'Empty'));
+      L.forEach(h => { const r = make('div', 'row'); r.setAttribute('data-hold', h.k); r.appendChild(PAINT().icon(h.find ? (h.find.item || 'note') : h.k)); r.appendChild(make('span', 'grow', esc(h.name) + (h.hand ? ' <small>in hands</small>' : ''))); r.appendChild(make('b', '', h.n > 1 ? '\u00d7' + h.n : '')); bx.appendChild(r); });
+      box.appendChild(bx); }
     colEl.appendChild(box);
   }
 
@@ -2465,24 +2559,22 @@
       const pickUp = () => { if (!pick.kind) pick.kind = 'bush'; arm({ kind: pick.kind }); if (sheetOn()) { setSheet(0); resize(); } renderPanel(); };
       const tile = (pic, name, on, fn) => { const b = make('button', 'cat' + (on ? ' on' : '')); b.type = 'button'; b.appendChild(pic); b.appendChild(make('span', '', name)); b.addEventListener('click', fn); return b; };
       if (giveTo && !person(giveTo)) giveTo = null;
-      if (giveTo) {                                             /* one thin line (Tom, 2026-12-03: the banner took "so much space ... get rid of that little descriptor") */
-        const got = packOf(person(giveTo)), c = make('div', 'givebar'); c.appendChild(make('span', 'gb', '🎒 <b>' + esc(giveTo) + '</b> <small id="packnow">' + (got.length ? esc(got.join(', ')) : 'empty') + '</small>'));
-        const x = make('button', 'btn quiet small', 'Cancel'); x.type = 'button'; x.id = 'givecancel'; x.addEventListener('click', () => { giveTo = null; renderPanel(); }); c.appendChild(x); el.appendChild(c); }
+      giveTo = null;                                            /* the give state reached from a player's card is gone (Tom, 2026-12-11): giving is "Into a backpack", below */
       /* ITEMS AS THIRDS (Tom, 2026-12-03: "Let's apply that third system to the ... items tab as well"; before: "you have to
          scroll through the whole catalog of items until you get to the details"). What kind | Item | Details, side by side.
          Tap a kind, tap an item: its details are right there, and one button puts it on the map (or in a backpack). */
       el.classList.add('colmode');
       const placed = crew.things.map(c => [c.id, isBuilt(c.kind) ? cap(kindName(c.kind)) + ': ' + builtLine(c) : isBox(c.kind) ? cap(kindName(c.kind)) + ': ' + boxLine(c) : c.holds ? holdName(c.holds) : cap(kindName(c.kind)) + ', empty', c]);
-      const groups = CATS.map(([cat, list]) => [cat, list, 'item']).concat([['Hiding places', KINDS, 'spot'], ['Camp', CAMP, 'camp'], ['Containers', BOXK, 'box'], ['Water', WELLS, 'well'], ['Placed', placed, 'placed']]);
+      const groups = CATS.map(([cat, list]) => [cat, list, 'item']).concat([['Hiding places', KINDS, 'spot'], ['Camp', CAMP, 'camp'], ['Containers', BOXK, 'box'], ['Water', WELLS, 'well'], ['In play', inPlay().map(e => ['k:' + e.k, e.name, e]).concat(placed), 'placed']]);   /* IN PLAY, was Placed (Tom, 2026-12-11) */
       if (!groups.some(g => g[0] === itemCat)) itemCat = groups[0][0];
       const G3 = groups.find(g => g[0] === itemCat), cols = make('div', 'thirds items3'), c1 = make('div', 'c3'), c2 = make('div', 'c3'), c3 = make('div', 'c3 wide c3det');
       c1.appendChild(make('div', 'ch', 'Kind')); groups.forEach(([cat, list]) => { const b = make('button', 'c3b' + (cat === itemCat ? ' on' : ''), esc(cat.replace('Food, ready to eat', 'Ready to eat')) + ' <small>' + list.length + '</small>'); b.type = 'button'; b.setAttribute('data-icat', cat); b.addEventListener('click', () => { itemCat = cat; itemSel = null; if (sel && sel.thing) sel = null; renderPanel(); }); c1.appendChild(b); });
-      const picOf = (id, k, c) => k === 'placed' ? PAINT().thumb(c.kind, c.holds && c.holds.type, tileOf(c.map, c.x, c.y) === 's' ? 's' : 'g') : k === 'spot' ? PAINT().thumb(id, null, id === 'mound' || id === 'log' ? 's' : 'g') : k === 'camp' ? PAINT().thumb(id + '_lit2', null, 's') : k === 'box' || k === 'well' ? PAINT().thumb(id, null, 's') : PAINT().icon(id);
-      c2.appendChild(make('div', 'ch', 'Item')); G3[1].forEach(([id, name, thing]) => { const b = make('button', 'c3b' + (itemSel === id ? ' on' : '')); b.type = 'button'; b.setAttribute('data-item', id); b.appendChild(picOf(id, G3[2], thing)); b.appendChild(make('span', '', esc(name)));
-        b.addEventListener('click', () => { if (giveTo && G3[2] !== 'placed') { itemSel = id; return give(giveTo, id, name); } giveFor = false; itemSel = id; if (G3[2] === 'placed') { sel = { thing: id }; showSpot(thing.map, thing.x, thing.y); renderPanel(); return; } if (G3[2] === 'item') { setHold(pick, id); } else { pick.kind = id; setHold(pick, ''); } renderPanel(); }); c2.appendChild(b); });
+      const picOf = (id, k, c) => k === 'placed' && c.where ? PAINT().icon(c.find ? (c.find.item || 'note') : c.item) : k === 'placed' ? PAINT().thumb(c.kind, c.holds && c.holds.type, tileOf(c.map, c.x, c.y) === 's' ? 's' : 'g') : k === 'spot' ? PAINT().thumb(id, null, id === 'mound' || id === 'log' ? 's' : 'g') : k === 'camp' ? PAINT().thumb(id + '_lit2', null, 's') : k === 'box' || k === 'well' ? PAINT().thumb(id, null, 's') : PAINT().icon(id);
+      c2.appendChild(make('div', 'ch', 'Item')); G3[1].forEach(([id, name, thing]) => { const b = make('button', 'c3b' + (itemSel === id ? ' on' : '')); b.type = 'button'; b.setAttribute('data-item', id); b.appendChild(picOf(id, G3[2], thing)); b.appendChild(make('span', '', esc(name) + (thing && thing.where ? ' <small>' + thing.n + '</small>' : '')));
+        b.addEventListener('click', () => { if (giveTo && G3[2] !== 'placed') { itemSel = id; return give(giveTo, id, name); } giveFor = false; playArm = playGive = null; itemSel = id; if (G3[2] === 'placed' && thing.where) { sel = null; renderPanel(); return; } if (G3[2] === 'placed') { sel = { thing: id }; showSpot(thing.map, thing.x, thing.y); renderPanel(); return; } if (G3[2] === 'item') { setHold(pick, id); } else { pick.kind = id; setHold(pick, ''); } renderPanel(); }); c2.appendChild(b); });
       c3.appendChild(make('div', 'ch', 'Details'));
       const it = itemSel && G3[1].find(q => q[0] === itemSel);
-      if (!it) c3.appendChild(make('p', 'hint', giveTo ? '' : G3[2] === 'placed' ? (placed.length ? 'Tap one: the map goes to it and its card opens.' : 'Nothing placed yet.') : 'Tap an item to see it here and put it on the map. Players find a hidden thing by shaking it the number of times you set.'));
+      if (!it) c3.appendChild(make('p', 'hint', giveTo ? '' : G3[2] === 'placed' ? (G3[1].length ? '' : 'Nothing in play yet.') : 'Tap an item to see it here and put it on the map. Players find a hidden thing by shaking it the number of times you set.'));
       else {
         const hd = make('div', 'dhead'); hd.appendChild(picOf(it[0], G3[2], it[2])); hd.appendChild(make('b', '', esc(it[1]))); c3.appendChild(hd);
         const go = (label, fn) => { const b = make('button', 'btn small', label); b.type = 'button'; b.id = 'itemgo'; b.addEventListener('click', fn); c3.appendChild(b); };
@@ -2501,6 +2593,20 @@
           const ic = insideControls(pick, full => { if (armed && armed.kind) arm(armed); if (full) renderPanel(); }); ic.classList.add('inside'); c3.appendChild(ic);
           go(armed && armed.kind ? 'Now tap the map' : 'Put it on the map ›', pickUp);
         } else if (G3[2] === 'spot') { c3.appendChild(make('p', 'hint', 'Out on the map, empty.')); go(armed && armed.kind ? 'Now tap the map' : 'Put it out empty ›', pickUp); }
+        else if (G3[2] === 'placed' && it[2].where) {          // a kind of thing in play: each one, where it is, and the four controls
+          const e = it[2]; hd.appendChild(make('small', '', ' ' + e.n));
+          e.where.forEach((w, i) => { const id = e.k + '|' + i, bx = make('div', 'inplay'); bx.setAttribute('data-where', w.at);
+            bx.appendChild(make('div', 't', (w.at === 'ground' ? 'On the ground' : w.at === 'pack' ? 'With ' + esc(w.who) : w.at === 'host' ? 'With the host' : 'In a ' + esc(String(w.in).toLowerCase())) + (w.n > 1 ? ' <small>\u00d7' + w.n + '</small>' : '')));
+            const row = make('div', 'acts'), btn = (label, cls, fn, key) => { const b = make('button', 'btn small ' + cls, label); b.type = 'button'; b.setAttribute('data-play', key); b.addEventListener('click', fn); row.appendChild(b); return b; };
+            const out = () => { playArm = playGive = null; const ok = playOut(e, w); if (!ok) say('It is gone already.'); return ok; };
+            if (w.at !== 'host') btn('Go to it', 'quiet', () => { if (w.at === 'pack') { const p = person(w.who); if (p) { packOpen = p.who; openCardIn(p); } } else showSpot('world', w.x, w.y); }, 'go');
+            if (w.at !== 'host') btn('Take', 'quiet', () => { if (out()) { hostKeep(e.item, e.name, e.find); save(); say(e.name + ': with the host.'); } renderPanel(); }, 'take');
+            btn(playArm === id ? 'OK?' : 'Remove', 'warn', () => { if (playArm === id) { if (out()) { save(); say('Removed.'); } renderPanel(); } else { playArm = id; playGive = null; renderPanel(); setTimeout(() => { if (playArm === id) { playArm = null; renderPanel(); } }, 4100); } }, 'remove');
+            btn('Give to', playGive === id ? 'on' : 'quiet', () => { playGive = playGive === id ? null : id; playArm = null; renderPanel(); }, 'give');
+            bx.appendChild(row);
+            if (playGive === id) crew.season.tribes.forEach((tr, ti) => { bx.appendChild(make('div', 'sub', '<i class="dot" style="background:' + G.PAL[tr.color] + '"></i>' + esc(tr.name)));
+              people.filter(q => q.cast && q.cast.tribe === ti && !q.cast.out && !(w.at === 'pack' && q.who === w.who)).forEach(q => { const b = make('button', 'c3b', esc(q.who)); b.type = 'button'; b.setAttribute('data-playto', q.who); b.addEventListener('click', () => { if (out()) { packGive(q, { k: e.item, name: e.name, find: e.find }); save(); say(e.name + ': with ' + q.who + '.'); } renderPanel(); }); bx.appendChild(b); }); });
+            c3.appendChild(bx); }); }
         else if (G3[2] === 'placed') { const c = it[2], host = make('div', 'cardin'); c3.innerHTML = ''; c3.appendChild(make('div', 'ch', 'Details')); c3.appendChild(host);   // its whole card, here in the column (one card, three columns)
           const was = sel; sel = { thing: c.id }; cardHost = host; try { renderCard(); } finally { cardHost = null; } if (!thing(c.id)) sel = was && was.thing === c.id ? null : was;
           go('Show on the map \u203a', () => { showSpot(c.map, c.x, c.y); }); }
@@ -2983,17 +3089,19 @@
        season: Begin (Reshuffle joins it on the left when the shuffle is built). Once begun: Clear board and its password box. If the board
        needs clearing before Begin ("if clear ever is needed, then we can add it"), its row sits above Begin. END THE SEASON is the last thing
        in the list above, since the row is taken (Claude's placing). */
-    const foot = make('div', 'setfoot');
-    if (S.begun) {                                               // END THE SEASON shares the row (Tom, 2026-12-07: "in the same lower box as clear board and the password. Just share that space, don't change it"; "fit them both equally in there")
-      const r = clearRow(), e = make('button', 'btn warn', ending ? 'Tap again to end' : 'End the season'); e.type = 'button'; e.id = 'endseason';
-      e.addEventListener('click', () => { if (ending) endSeason(); else { ending = true; renderPanel(); } }); r.insertBefore(e, r.firstChild);
-      [...r.children].forEach(c => { c.style.flex = '1 1 0'; c.style.minWidth = '0'; c.style.boxSizing = 'border-box'; c.style.width = 'auto'; c.style.letterSpacing = '0'; c.style.padding = '0 6px'; c.style.whiteSpace = 'normal'; c.style.lineHeight = '1.1'; });
-      r.style.display = 'grid'; r.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))'; foot.appendChild(r); }   // in halves (Tom, 2026-12-07: "split it in half, no more thirds")
-    else { if (!isClean()) { const r = clearRow(); r.style.marginBottom = '8px'; foot.appendChild(r); }
-      const go = make('button', 'btn', 'Begin the season'); go.type = 'button'; go.id = 'begin'; go.style.cssText = 'width:100%;min-height:52px;font-size:17px'; go.disabled = !S.cast.length; go.addEventListener('click', begin); foot.appendChild(go);
-      /* A DEMO SEASON (Tom, 2026-12-11, 05:50: "just like a dungeon master tool"): every tribe filled with computer players, begun, everyone at
-         camp, so any event can be shown at once, in any order */
-      const dm = make('button', 'btn quiet', 'Demo season'); dm.type = 'button'; dm.id = 'demo'; dm.style.cssText = 'width:100%;margin-top:8px'; dm.addEventListener('click', demoSeason); foot.appendChild(dm); }   // grey with nobody in the cast: add players first (Players)
+    /* ONE SMALL ROW THAT NEVER CHANGES SIZE (Tom, 2026-12-11: "That's too big ... I want it a lot smaller to match the one that's on top. And I
+       don't want it to change sizes"; "Equal spacing fixed. No growing buttons."). Three fixed slots, equal: Begin or End the season; Demo;
+       Clear board. One that does not apply is greyed out in its place. End asks OK? in place, as Clear board does. */
+    const foot = make('div', 'setfoot'), r = clearRow(), z = r.firstChild;
+    const one = S.begun ? make('button', 'btn warn', ending ? 'OK?' : 'End season') : make('button', 'btn', 'Begin'); one.type = 'button'; one.id = S.begun ? 'endseason' : 'begin';
+    if (S.begun) one.addEventListener('click', () => { if (ending) endSeason(); else { ending = true; renderPanel(); setTimeout(() => { if (ending) { ending = false; renderPanel(); } }, 4100); } });
+    else { one.disabled = !S.cast.length; one.addEventListener('click', begin); }
+    /* A DEMO SEASON (Tom, 2026-12-11, 05:50: "just like a dungeon master tool"): every tribe filled with computer players, begun, everyone at
+       camp, so any event can be shown at once, in any order */
+    const dm = make('button', 'btn quiet', 'Demo'); dm.type = 'button'; dm.id = 'demo'; dm.disabled = !!S.begun; dm.addEventListener('click', demoSeason);
+    r.insertBefore(dm, z); r.insertBefore(one, dm);
+    [...r.children].forEach(c => { c.style.cssText = 'min-width:0;width:auto;height:36px;min-height:36px;box-sizing:border-box;padding:0 4px;font-size:13px;letter-spacing:0;white-space:nowrap;overflow:hidden;line-height:1'; });
+    r.style.cssText = 'display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:8px;margin:0'; foot.appendChild(r);
     /* THE FOOT NEVER MOVES (Tom, 2026-12-07: "make it so that that little bottom piece doesn't scroll up. Because I can scroll and it
        scrolls up"): the list above scrolls in its own box, and the foot sits outside that box. */
     const body = make('div', 'setbody'); while (el.firstChild) body.appendChild(el.firstChild); el.appendChild(body); el.appendChild(foot); el.classList.add('footed'); body.scrollTop = wasAt;
@@ -3079,7 +3187,7 @@
             { const k = SEA.EFFICIENT[0], r = make('div', 'dial'); r.setAttribute('data-dial', k); r.appendChild(make('span', 'grow', SEA.EFFICIENT[1]));   // EFFICIENCY, THREE LEVELS (Tom, 2026-12-07): no 0, every level plays sensibly
               const ev0 = D[k] >= 1 ? D[k] : 2; for (let v = 1; v <= 3; v++) { const b = make('button', 'pip' + (v <= ev0 ? ' on' : ''), ''); b.type = 'button'; b.setAttribute('aria-label', SEA.EFFICIENT[1] + ' ' + v); b.addEventListener('click', () => { D[k] = v; quiet(); renderPanel(); }); r.appendChild(b); }
               grid.appendChild(r); }
-            { const r = make('div', 'dial'); r.setAttribute('data-sched', c.sched || ''); r.appendChild(make('span', 'grow', 'Schedule')); const sg = segOf(SEA.SCHEDS, () => c.sched, v => { c.sched = v; quiet(); }); sg.classList.add('schedseg'); r.appendChild(sg); grid.appendChild(make('div', 'dsep')); grid.appendChild(r); }   // ITS HOURS (Tom, 2026-12-07: "rolled at random ... and changeable")
+            { const r = make('div', 'dial'); r.setAttribute('data-sched', c.sched || ''); r.appendChild(make('span', 'grow', 'Schedule')); const sg = segOf(SEA.SCHEDS.concat([window.SURVIVOR_CATALOG.BOTS.always]), () => c.sched, v => { c.sched = v; quiet(); });   /* ALWAYS, a fourth choice (Tom, 2026-12-11: "you could just plop one player in there and have them always on") */ sg.classList.add('schedseg'); r.appendChild(sg); grid.appendChild(make('div', 'dsep')); grid.appendChild(r); }   // ITS HOURS (Tom, 2026-12-07: "rolled at random ... and changeable")
             /* WHAT IT VALUES IN THE OTHERS, the same rows (Tom, 2026-12-07: "as long as it is very clear and ... doesn't clash with what we already have"; "I like tapping it and being able to see all of them") */
             const L = SEA.likesOf(c); grid.appendChild(make('div', 'dsep')); grid.appendChild(make('div', 'dvhead', 'Values in others'));
             SEA.VALUES.forEach(([k, name]) => { const r = make('div', 'dial'); r.setAttribute('data-like', k); r.appendChild(make('span', 'grow', name));
@@ -3300,7 +3408,7 @@
      gets a card of its own: tapping it opens Items at Placed with that thing chosen, and its controls are the Details column. cardHost is
      that column while it is being filled. */
   let cardHost = null;
-  function pickThing(id) { sel = { thing: id }; if (admin) openMenu(false); tab = 'place'; itemCat = 'Placed'; itemSel = id; giveTo = null; giveFor = false; if (document.body.classList.contains('shut') || sheet === 0) setSheet(1); $('#card').hidden = true; renderPanel(); }
+  function pickThing(id) { sel = { thing: id }; if (admin) openMenu(false); tab = 'place'; itemCat = 'In play'; itemSel = id; giveTo = null; giveFor = false; if (document.body.classList.contains('shut') || sheet === 0) setSheet(1); $('#card').hidden = true; renderPanel(); }
   function renderCard() {
     if (!cardHost && G && sel && sel.thing && thing(sel.thing)) { $('#card').hidden = true; return; }
     const card = cardHost || $('#card');
@@ -3308,6 +3416,7 @@
     card.innerHTML = ''; card.hidden = false;
     if (!cardHost) { const x = make('button', 'x', '&times;'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.addEventListener('click', () => { sel = null; renderCard(); renderPanel(); }); card.appendChild(x); }
     if (sel.who && person(sel.who) && person(sel.who).cast && !sel.mat && !sel.pack) { const p = person(sel.who); sel = null; card.hidden = true; return openCardIn(p); }   // ONE PLAYER CARD (Tom, 2026-12-03: "I don't want a redundant card"): it is the one in their tribe's column
+    if (sel.look) { card.appendChild(make('h3', '', esc(sel.look.title))); card.appendChild(make('p', '', esc(sel.look.a))); card.appendChild(make('p', '', esc(sel.look.b))); return; }   // a shoal, a tree or a plant: to read, no buttons
     if (sel.ground) {                                            // a thing a player left lying
       const [gx, gy, item, who] = sel.ground;
       /* NAMED BY THE GAME'S OWN WORD when the host's catalogue has none (Tom, 2026-12-07, a bug: the camp's flint rock showed as "Nothing on
@@ -3446,7 +3555,7 @@
     pickArea(n) { const a = allAreas().find(q => q.b.name === n); pickPlace = { name: a.name, at: a.at, area: a.b.name }; renderPanel(); },
     landings() { return LANDINGS.map(L => [L.id, landingAt(L)]); },
     goIsle(i) { fitLandings(i); },
-    get roamer() { return roamer; }, get centred() { return centred(); }, get body() { return HG; }, get crew() { return crew; }, get mode() { return mode; }, view, people, tap, wpx, layers, person, tileOf, setMode };   // for tests
+    get roamer() { return roamer; }, get centred() { return centred(); }, get body() { return HG; }, get crew() { return crew; }, get mode() { return mode; }, get tilePick() { return tilePick; }, view, people, tap, wpx, layers, person, tileOf, setMode };   // for tests
   /* WHAT THE PAINTER MAY READ (the three drawers, 2026-12-09). crew_paint.js paints the map from these and nothing else. Each is a
      getter: the painter sees the value as it is now and cannot put another in its place. A new thing for the painter to read is
      added here by name. */

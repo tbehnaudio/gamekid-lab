@@ -831,6 +831,8 @@
       m.slots.forEach((q, i) => { G.rect(bx + i * w, by, w - 1, 14, C2.WN); G.rect(bx + i * w + 1, by + 1, w - 3, 12, q.tile ? m.color : C2.BT); if (q.tile) G.text(String(q.tile), bx + i * w + (q.tile > 9 ? 1 : 4), by + 3, C2.CR); });
       for (let i = 0; i < n; i++) G.text(String(i + 1), bx + i * w + (i + 1 > 9 ? 1 : 4), by + 16, C2.SK); },
     /* the dig's clock, top right; and who has the floor, top middle (the host's floor buttons, 2026-12-11) */
+    /* a tile's number, shown over it while it lies face up (the host turned it) */
+    face(at, n) { const C2 = G.C, str = String(n), w = str.length * 6 + 3, x = at.x + 8 - Math.round(w / 2); G.rect(x - 1, at.y - 6, w + 2, 11, C2.IN); G.rect(x, at.y - 5, w, 9, C2.CR); G.text(str, x + 2, at.y - 4, C2.IN); },
     clock(secs) { const C2 = G.C, t = Math.max(0, Math.ceil(secs)), str = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); G.rect(118, 2, 40, 12, C2.IN); G.text(str, 122, 4, t <= 10 ? C2.RO : C2.CR); },
     floor(name, mine) { const C2 = G.C, str = mine ? 'YOUR TURN' : name, w = str.length * 6 + 16, x = Math.round((160 - w) / 2); G.rect(x, 2, w, 12, mine ? C2.AM : C2.IN);
       G.rect(x + 4, 5, 3, 5, C2.CR); G.rect(x + 3, 9, 5, 1, C2.CR); G.rect(x + 5, 10, 1, 2, C2.CR); G.text(str, x + 12, 4, mine ? C2.IN : C2.CR); },
