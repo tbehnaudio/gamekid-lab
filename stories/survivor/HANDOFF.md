@@ -26,6 +26,7 @@ Update this page at the end of every work session. Last updated 2026-12-10 (afte
 - Draw in code; no imported art. Never real people's names or likenesses as built-in cast.
 - No passwords handled. Tick Attack Toe's live database only on Tom's explicit go; staging first; never touch its data.
 - "Turn this into a prompt": hold decisions as one copyable list, build nothing, until he pastes it back.
+- Every build report gives the three grades (simulator, mixed tribe, ten seasons) beside the tests; the aim is 100 / 85 / 75 (Tom, 2026-12-11).
 
 ## Where the code is
 The list of files and what each holds is in `DRAWERS.md` (one place; not copied here). In short:
