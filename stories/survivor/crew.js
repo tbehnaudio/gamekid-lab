@@ -3003,7 +3003,7 @@
      to the right of tribes"). Tribes with their totals; that tribe's players in order of score, each with its place ("At every split, there
      needs to be a rank"); then a breakdown: a tribe's totals by category, a category's players in order, or one player's own. Along the top:
      which split is shown (Now is the running one), Stretch or Season, and Split, the stopwatch button. Its numbers: crew_score.js. */
-  const scv = { at: null, season: false, tribe: null, who: null, cat: null };
+  const scv = { at: null, season: false, tribe: null, who: null, cat: null, arm: 0 };
   function renderScore() {
     const el = $('#tab-score'); if (!el) return; const S = crew.season; el.innerHTML = ''; el.classList.add('colmode');
     if (!S || !S.begun || !S.tribes || !S.tribes.length) { el.appendChild(make('p', 'hint', 'No season yet.')); return; }
@@ -3015,6 +3015,10 @@
     bar.appendChild(Object.assign(make('b', 'sclabel', esc(scv.at == null ? 'Now' : L[scv.at].name)), { id: 'sclabel' }));
     btn('›', 'scnext', () => { scv.at = pos + 1 >= L.length ? null : pos + 1; }, scv.at == null);
     const sg = segOf([[false, 'Stretch'], [true, 'Season']], () => scv.season, v => { scv.season = v; renderScore(); }); sg.id = 'scmode'; bar.appendChild(sg);
+    /* DELETE A SPLIT (Tom, 2026-12-11, 14:16: "Do that"): on a kept split, a cross; a tap turns it to OK? for 4 seconds, OK takes that split out.
+       The counts are kept whole in every split, so the stretches on either side of it join by themselves. No names for hand splits. */
+    if (scv.at != null) { const armed = scv.arm > Date.now(), at = scv.at; btn(armed ? 'OK?' : '\u2715', 'scdel', () => { if (armed) { crew.splits.splice(at, 1); scv.arm = 0; scv.at = at < crew.splits.length ? at : null; save(); } else { scv.arm = Date.now() + 4000; setTimeout(() => { if (scv.arm && scv.arm <= Date.now() + 50) { scv.arm = 0; if (tab === 'score') renderScore(); } }, 4100); } }, false, ' warn'); }
+    else scv.arm = 0;
     btn('⏱ Split', 'scsplit', () => { takeSplit('Split', 'hand'); scv.at = null; }, false, ' go');
     el.appendChild(bar);
     const grid = make('div', 'thirds score3'), c1 = make('div', 'c3'), c2 = make('div', 'c3'), c3 = make('div', 'c3');

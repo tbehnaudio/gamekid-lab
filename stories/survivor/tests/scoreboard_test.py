@@ -70,6 +70,12 @@ with sync_playwright() as p:
     tool("score"); click("#scprev"); lab = pg.inner_text("#sclabel")
     ok("the Challenge's split shows the three fish, ranked (%s)" % lab, lab == "Challenge, day 1" and abs(tot(A) - 3 * FISH) < 0.3 and rows(1)[0][1] == A, [lab, tot(A), rows(1)[:1]])
     pg.screenshot(path=SH + "5_challenge_split.png")
+    # a split taken by mistake is deleted: a cross on a kept split, OK? first; the stretches either side join
+    click("#scnext"); ok("no cross on Now", ev("() => !document.querySelector('#scdel')") and pg.inner_text("#sclabel") == "Now")
+    click("#scprev"); click("#scprev"); lab = pg.inner_text("#sclabel"); click("#scdel")
+    ok("on a kept split (%s): a cross, and a tap turns it to OK? and deletes nothing" % lab, lab == "Split, day 1" and pg.inner_text("#scdel") == "OK?" and ev("() => CREWVIEW.crew.splits.length") == 2)
+    click("#scdel"); L = ev("() => CREWVIEW.crew.splits.map(s => s.name)"); lab = pg.inner_text("#sclabel")
+    ok("OK: that split is gone, the other is kept (%s), and its stretch now holds both halves (%s)" % (L, tot(A)), L == ["Challenge, day 1"] and lab == "Challenge, day 1" and abs(tot(A) - 13 * FISH) < 0.4, [L, lab, tot(A)])
     ok("the player's game never writes the splits back", "splits" in ev("() => JSON.parse(localStorage.getItem('survivor-crew-v1')).splits ? ['splits'] : []"))
     ok("no page errors", not errs, errs[:3])
     b.close()
