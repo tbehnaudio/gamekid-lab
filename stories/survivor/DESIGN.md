@@ -5252,3 +5252,15 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
   - saving from day 5 or 7 changes nothing at 30 twine: day 21. **Twine coming back is the clock**, not when saving starts.
   - **The cost:** while the pot fills, grinders' empty bellies go from 6% to about 19% (40 + 30) or 28% (30 + 30); a mixed tribe from 20% to about 25%. The pot takes twine the poles would have been mended with.
 - **So:** at the net's own twine price (30) the raft lands about day 21, a week after the merge. To land it in the first days after the merge it would need 20 twine or less, below the net. **Claude's pick: 40 bamboo and 30 twine** (not below the net, a little dearer in bamboo; about day 21, at a real hunger cost to whoever saves, which is the "private payoff, public cost" Tom liked). Asked of Tom.
+
+### 2026-12-10 20:05 to 20:09, by voice: the raft dearer in bamboo, cheaper in twine. A RUN (NOT BUILT, waits on "build")
+- Tom: "What if we made it cost more bamboo? ... And less twine?" Asked the simulator to try it.
+- **Run (the merge shape, saving from day 9, ten seasons): the day it lands; empty bellies, grinders / mixed:**
+  - 40 bamboo, 30 twine: day 21; 19% / 25%.
+  - **60 bamboo, 20 twine: day 18; 24% / 25%.**
+  - 80 bamboo, 20 twine: day 24; 24% / 26%.
+  - 60 bamboo, 16 twine: day 19 to 21; 24% / 25%.
+  - 40 bamboo, 20 twine: day 18 to 19; 19% / 25%.
+  - (today's price, 60 and 40: day 22 to 23.)
+- **So:** 60 bamboo and 20 twine lands it about day 18, five days after the merge, and it is still the dearest thing on the list (80 pieces against the net's 30). Past 60 bamboo, bamboo becomes the clock and it slips late. The net comes on day 9 either way. Saving costs grinders the same hunger as other prices.
+- **Claude's pick: 60 bamboo and 20 twine.** Asked of Tom.
