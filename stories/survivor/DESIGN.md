@@ -5940,3 +5940,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - NOT BUILT: taking a computer player's mat in the room (the player's game does not hold their mats); computer players walking about inside; choosing where a mat laid from outside goes; real art.
 - New files `game_places.js`, `hut_room.js`. New tests `hut_room_test.py` (24 checks), `hut_room_host_test.py`; `hut_inside_test.py` updated.
 - Tom, 17:40, asked whether the full test was needed before this went live: "Give me your honest assessment." Claude: worth running because the clock change touched all timing, but not before the room. Tom: "Yes. And then we can start doing more work on visuals or anything else." The room went live first; the full sweep runs after.
+
+### 2026-12-11, 17:41: the X goes left of the title. BUILT
+- Tom: "Can you put the buttons on the left side of ... the top of the card ... the X button for the card is right above the split button ... they're really close. That's just asking for an accident." Then: "Can I correct you? Put the X to the left of the titles, like Apple does it. And then put the buttons on the right, where your thumb is."
+- **The rule, for the host's page:** a card's X is at the left, before its title. The buttons that do things stay on the right.
+- Built for the tool's card (the X by Score, Tribes, Items and the rest) and for a player's card. NOT DONE: the X on a message being read, and the small X that clears a search (they are not above a button that does something).
+
+### 2026-12-11, about 19:00: the full sweep
+- 159 tests at PR 581 (the hut's room live): 156 pass in the sweep. `bot_net_test`, `hands_test` and `hut_break_test` each failed once with two tests running at a time, and each passes alone (`bot_net` three times). `hands` and `hut_break` have done this before; `bot_net` is new to the list. The clock change (PR 578) broke nothing.

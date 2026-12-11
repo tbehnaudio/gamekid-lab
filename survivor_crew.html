@@ -298,7 +298,8 @@
     main[data-show=game] ~ #tools { display: none; }
     body.shut:not(.menu) #panel { display: none; }
     body:not(.menu) #panel #tabs { display: none; }               /* the tool row does this job on a phone */
-    body:not(.menu) #phead { display: flex; align-items: center; padding: 0 14px 4px; flex: none; } #phead b { flex: 1; font-size: 16px; } #pshut { border: 0; background: none; color: var(--soft); font-size: 24px; line-height: 1; width: 34px; height: 30px; }
+    body:not(.menu) #phead { display: flex; align-items: center; padding: 0 14px 4px; flex: none; } #phead b { flex: 1; font-size: 16px; } #pshut { border: 0; background: none; color: var(--soft); font-size: 24px; line-height: 1; width: 34px; height: 30px; } #pshut { order: -1; margin: 0 2px 0 0; }   /* THE X IS LEFT OF THE TITLE (Tom, 2026-12-11, 17:41: "Put the X to the left of the titles ... like Apple does it. And then put the buttons on the right, where your thumb is"; in Score the X sat right above the Split button) */
+    .tcol .pcard .pchead .px { order: -1; margin-right: 2px; }
     #menubtn { display: none; }
     /* no line to pull the sheet taller or shorter (Tom, 2026-12-02: "not have that annoying line"): the cross shuts it. The grip stays in the page, unseen: crew.js tells a phone by it */
     #grip { display: flex; flex: none; width: 100%; height: 10px; border: 0; background: none; padding: 0; pointer-events: none; }
@@ -611,7 +612,7 @@
   </section>
   <aside id="panel">
     <button type="button" id="grip" aria-label="Make the panel bigger or smaller"><i></i></button>
-    <div id="phead"><b id="ptitle"></b><button type="button" id="pshut" aria-label="Close this tool">&times;</button></div>
+    <div id="phead"><button type="button" id="pshut" aria-label="Close this tool">&times;</button><b id="ptitle"></b></div>
     <nav class="tabs" id="tabs"><button type="button" data-tab="live" hidden>Run</button><button type="button" data-tab="score" hidden>Score</button><button type="button" data-tab="place">Items</button><button type="button" data-tab="cast" class="on">Season</button><button type="button" data-tab="talk" hidden>Talk</button><button type="button" data-tab="areas" hidden>Areas</button><button type="button" data-tab="hidden">Hidden</button><button type="button" data-tab="roster" hidden>Players</button><button type="button" data-tab="schedule" hidden>Schedule</button><button type="button" data-tab="games">Games</button><button type="button" id="gear" hidden aria-label="Setup">&#9881;</button></nav>
     <div class="tab" id="tab-live" hidden></div>
     <div class="tab" id="tab-score" hidden></div>
