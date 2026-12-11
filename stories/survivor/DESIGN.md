@@ -5295,3 +5295,10 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
   - Grades unchanged: 100 / 86 / 76.
 - **A question for Tom:** how many torches a camp should keep lit, or how long a husk lasts. Claude's read: one husk a torch a night makes the husk the brake (good, it is the coconut's job now), but it means most torches stand dark. A husk lasting a whole game day (two nights), or a camp lighting a few torches rather than two each, would match the supply.
 - Noted: the raft saving (from day 9, decided 20:14) makes the simulator's tribe hungrier in its days of saving (a perfect six: about 23% empty bellies across the season, 15% before), as the raft run showed.
+
+### 2026-12-10 20:36 to 20:38, by voice: the walk to Tribal at sunset; a cinematic walk (A THOUGHT); "build everything else". BUILT
+- Tom: "No, just the trip to tribal ... Just like in the show, when they're walking to tribal, a lot of times they're in a line. It's slow motion and the sun is still out, but it's a little bit going down."
+- **A THOUGHT, NOT TO BUILD:** "I'm even gonna have a cinematic walking scene, just like how I have it for the intro with the boats." "it would be cinematic shot for the people who are still at the tribes that are still at their island, so they get to watch the cinematic shot. They don't get to watch the tribal though, because that's not part of the rules." Tom: "Just add that as a thought though."
+- Tom: "I'm ready to have this all built into the game." / "But everything else should be."
+- **Built:** sending a group to Tribal (an Events trip to Tribal) sets the shared island clock to the start of the evening fade (C: the fade, 30 minutes), for every camp; night falls as the fade ends, lasts its 5 hours, and the 7-and-5 rhythm carries on from there. The change fades in over a minute (C) from how dark it was. Other trips leave the sky alone. Sleep and the chair follow the clock as always. Test: `tests/tribal_dusk_test.py`.
+- (Built earlier tonight: the torches and husks, the raft at 60 bamboo and 20 twine.)

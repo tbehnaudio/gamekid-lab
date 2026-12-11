@@ -239,6 +239,7 @@ See it all on `survivor_balance.html`.
 - Asleep: out of the game 30 s, on your own mat, at night, not on leave or a trip. Paid on night hours, so a late page catches up. BUILT for the mat rung.
 - Day 7 hours, night 5, in each 12-hour cycle. The host can change it, or turn it to day or night now. The night is the cap on sleep. Clock BUILT.
 - Night on screen: tinted, warm at dusk, deep blue at night, a glow round fires and lit torches, a slow fade. Belly and map stay clear.
+- The walk to Tribal brings on dusk for the whole game, every camp included (Tom, 2026-12-10): the island clock is set to the evening fade, night follows as it ends, and the 7-and-5 rhythm carries on. The change fades in over a minute. Only the trip to Tribal does this.
 - Weaving a mat is on the BUILD list: 3 pine leaves, made at once into the pack.
 - Bench: 20 bamboo, 4 twine (C; 18 until 2026-12-10), two tiles, 2 points. No one gives more than half. Each seat is a chair. Both seats filled: 0.50 an hour each, at most 2 hours a day.
 - TODO bench: carried by two; a storm breaks it; bots build one.

@@ -184,6 +184,7 @@
     if (!night) { const left = dayMs - into; dark = left < f ? 1 - left / f : 0; dusk = dark; }   // dusk: the last minutes of the day fade to dark, warm first
     else { const left = cyc - into; dark = left < f ? left / f : 1; }                       // dawn: the last minutes of the night fade to light, so a day begins in full light
     dark = dark * dark * (3 - 2 * dark);                         // eased
+    if (C.blend && t >= C.blend.t && t - C.blend.t < BLEND) { const k = (t - C.blend.t) / BLEND; dark = C.blend.from + (dark - C.blend.from) * k; }   // a reset of the clock fades in
     const next = night ? cyc - into : dayMs - into;
     return { night, dark, dusk, day: C.day, nightHours: C.night, start: t0, next };   // next: ms until it turns
   }
@@ -201,6 +202,14 @@
     const C = Object.assign({}, ISLAND, (season && season.clock) || {}), H = 3600000, t0 = C.start != null ? C.start : ((season && season.begunAt) || 0), t = now == null ? Date.now() : now;
     const cyc = (Math.max(0.25, C.day) + Math.max(0.25, C.night)) * H; return t0 + Math.floor((t - t0) / cyc) * cyc;
   }
-  const api = { islandDawn, KINDS, DEFAULTS, kind, shape, build, rebuildFrom, sum, dayName, dateOf, time12, clock, mins, forPlayers, ISLAND, island, islandTurn, islandNight };
+  /* THE WALK TO TRIBAL (Tom, 2026-12-10): the clock is set so the evening fade begins now and night falls as it ends; the change itself
+     fades in over BLEND ms from how dark it was (never a snap) */
+  const BLEND = 60000;
+  function islandDusk(season, now) {
+    const t = now == null ? Date.now() : now, was = island(season, t).dark, C = season.clock || (season.clock = {}), H = 3600000;
+    const day = (C.day != null ? C.day : ISLAND.day) * H, night = (C.night != null ? C.night : ISLAND.night) * H, f = Math.min((C.fade != null ? C.fade : ISLAND.fade) * 60000, Math.min(day, night) / 10);
+    C.start = t - (day - f); C.blend = { from: was, t }; return C;
+  }
+  const api = { islandDusk, islandDawn, KINDS, DEFAULTS, kind, shape, build, rebuildFrom, sum, dayName, dateOf, time12, clock, mins, forPlayers, ISLAND, island, islandTurn, islandNight };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SURVIVOR_SCHEDULE = api;
 })(typeof window !== 'undefined' ? window : globalThis);
