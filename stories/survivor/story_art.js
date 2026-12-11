@@ -827,12 +827,14 @@
         m.beds.forEach((b, i) => { const x = 4 + (i % 7) * 22, y = 40 + Math.floor(i / 7) * 36; if (i === m.sel) G.rect(x - 1, y - 1, 22, 26, C2.CR); G.rect(x, y, 20, 24, C2.AM); G.rect(x + 1, y + 1, 18, 22, C2.WN);
           if (b.who) { G.rect(x + 2, y + 2, 16, 20, C2.MT); for (let yy = y + 4; yy < y + 21; yy += 4) G.rect(x + 3, yy, 14, 1, C2.EM);
             if (b.here) { G.rect(x + 6, y + 4, 6, 6, C2.PE); G.rect(x + 5, y + 10, 10, 9, C2.PW); }
+            if (b.pillow) { G.rect(x + 4, y + 2, 12, 5, C2.IN); G.rect(x + 5, y + 3, 10, 3, b.pillow === 'pillow' ? C2.CR : C2.AM); }   // a pillow on this bed (the real one pale, the woven one straw)
             if (b.pack) { G.rect(x + 13, y + 15, 6, 7, C2.IN); G.rect(x + 14, y + 16, 4, 5, C2.BT || C2.AM); }
             G.text(b.who.replace(/[^A-Za-z0-9]/g, '').slice(0, 3), x + 1, y + 26, C2.CR); } });
         G.text(m.beds.filter(b => b.who).length + ' OF ' + m.beds.length, 6, 132, C2.SK); G.text(G.btn('B') + ' OUT', 160 - 8 - (G.btn('B').length + 4) * 6, 132, C2.SK); return; }
       const n = m.beds.length, w = 40, gap = (160 - n * w) / (n + 1);
       m.beds.forEach((b, i) => { const x = Math.round(gap + i * (w + gap)), y = 70; G.rect(x, y, w, 36, C2.AM); G.rect(x + 1, y + 1, w - 2, 34, C2.WN);
         if (b.who) { G.rect(x + 3, y + 4, w - 6, 28, C2.MT); for (let yy = y + 6; yy < y + 30; yy += 4) G.rect(x + 4, yy, w - 8, 1, C2.EM);
+          if (b.pillow) { G.rect(x + 9, y + 4, w - 18, 7, C2.IN); G.rect(x + 10, y + 5, w - 20, 5, b.pillow === 'pillow' ? C2.CR : C2.AM); }
           if (b.here) { G.rect(x + 12, y + 8, 8, 8, C2.PE); G.rect(x + 11, y + 16, 18, 10, C2.PW); G.rect(x + 13, y + 10, 2, 1, C2.IN); G.rect(x + 17, y + 10, 2, 1, C2.IN); }
           G.text(b.who.slice(0, 6), x + 2, y + 40, C2.CR); } else G.text('FREE', x + 8, y + 40, C2.SK); });
       G.text(G.btn('B') + ' OUT', 160 - 8 - (G.btn('B').length + 4) * 6, 132, C2.SK); },
@@ -855,6 +857,7 @@
       for (let i = 0; i < n; i++) G.text(String(i + 1), bx + i * w + (i + 1 > 9 ? 1 : 4), by + 16, C2.SK); },
     /* the dig's clock, top right; and who has the floor, top middle (the host's floor buttons, 2026-12-11) */
     /* a tile's number, shown over it while it lies face up (the host turned it) */
+    pillowOn(at, item) { const ic = G.itemIcon(item); if (ic) G.ctx.drawImage(ic, Math.round(at.x + 4), Math.round(at.y)); },   // a pillow lying on a laid mat, at its head (stand-in: the pillow's own picture)
     face(at, n) { const C2 = G.C, str = String(n), w = str.length * 6 + 3, x = at.x + 8 - Math.round(w / 2); G.rect(x - 1, at.y - 6, w + 2, 11, C2.IN); G.rect(x, at.y - 5, w, 9, C2.CR); G.text(str, x + 2, at.y - 4, C2.IN); },
     clock(secs) { const C2 = G.C, t = Math.max(0, Math.ceil(secs)), str = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); G.rect(118, 2, 40, 12, C2.IN); G.text(str, 122, 4, t <= 10 ? C2.RO : C2.CR); },
     floor(name, mine) { const C2 = G.C, str = mine ? 'YOUR TURN' : name, w = str.length * 6 + 16, x = Math.round((160 - w) / 2); G.rect(x, 2, w, 12, mine ? C2.AM : C2.IN);
