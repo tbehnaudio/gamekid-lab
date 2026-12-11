@@ -444,3 +444,6 @@ See it all on `survivor_balance.html`.
 
 ## New recipes
 - New things cost the slack materials (fronds, pine leaves, stones), not bamboo and twine, which pace the game (Tom, 2026-12-11).
+
+## The host and Discord
+- The host never has to open Discord: every control is on the host page. Discord is only the service underneath (Tom, 2026-12-11). Passing the mic: floor buttons on the host page; a bot wires them to Discord later.
