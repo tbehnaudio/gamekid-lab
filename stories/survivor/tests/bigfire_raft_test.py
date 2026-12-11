@@ -18,7 +18,7 @@ def close():
     for i in range(10):
         if not ev("() => !!(G.busy || G.dlg || G.listUI)"): break
         pg.keyboard.press("x"); pg.wait_for_timeout(250)
-B = ev("() => Object.keys(G.SURVIVOR_BUILDS)")
+B = ev("() => Object.keys(G.SURVIVOR_BUILDS).filter(k => G.survivorStepOpen(k))")   # the list shows a step only when it is next (2026-12-11)
 def build(k):
     ev("() => { G.runScript(G.survivorBuild); }"); pg.wait_for_timeout(700)
     for i in range(B.index(k)): pg.keyboard.press("ArrowDown"); pg.wait_for_timeout(110)

@@ -18,7 +18,7 @@ def close():
     for i in range(10):
         if not ev("() => !!(G.busy || G.dlg || G.listUI)"): break
         pg.keyboard.press("x"); pg.wait_for_timeout(300)
-B = ev("() => G.SURVIVOR_BUILDS.trap"); T = ev("() => window.SURVIVOR_CATALOG.TUNE.trap"); ids = ev("() => Object.keys(G.SURVIVOR_BUILDS)")
+B = ev("() => G.SURVIVOR_BUILDS.trap"); T = ev("() => window.SURVIVOR_CATALOG.TUNE.trap"); ids = ev("() => Object.keys(G.SURVIVOR_BUILDS).filter(k => G.survivorStepOpen(k))")
 check("FISH TRAP is on the BUILD list from the start: 4 bamboo, 8 twine (C)", B and B["needs"] == {"bamboo": 4, "twine": 8} and B["shore"], B)
 check("its dials: first fish after a third of a day, the second two thirds after; 8 fish before it wears out; mended for half", T == {"gaps": [0.33, 0.67], "lasts": 8, "mend": 0.5}, T)
 # a shallows tile close to shore, with plain sand to its left to stand on (Tom, 11:11: the trap goes "in the water. Close to shore. Not on the beach")
