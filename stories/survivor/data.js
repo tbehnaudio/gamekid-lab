@@ -750,9 +750,12 @@
   /* A cast member's look (season.js): the shared person, in their own hair, skin and shirt, with their tribe's buff.
      Each look is a style of its own, so the sprite store keeps them apart. The host page uses this too. */
   G.survivorLook = function (look, buff, pack, boat) {
-    const cloth = look.cloth === 'tribe' || look.cloth == null ? buff : look.cloth;      // a plain figure wears a shirt in its tribe's colour (Tom, 2026-12-05)
+    /* A BUFF DROPPED (Tom, 2026-12-04: "they have to actually drop their buffs"; the Merge event, 2026-12-11): buff given as 'b' and a colour
+       number means bare-headed, the shirt still in that colour, until a new buff is opened */
+    const bare = typeof buff === 'string' && buff[0] === 'b', col = bare ? +buff.slice(1) : buff;
+    const cloth = look.cloth === 'tribe' || look.cloth == null ? col : look.cloth;      // a plain figure wears a shirt in its tribe's colour (Tom, 2026-12-05)
     const id = 'cast_' + [look.hair, look.hairStyle, look.skin, cloth, buff, pack ? 1 : 0, boat ? 1 : 0].join('_');
-    if (!G.STYLES[id]) G.STYLES[id] = Object.assign({}, G.STYLES.you, { id, hair: look.hair, hairStyle: look.hairStyle, skin: look.skin, cloth, addons: [['buff', buff]].concat(pack ? ['backpack'] : [], boat ? ['boat'] : []) });
+    if (!G.STYLES[id]) G.STYLES[id] = Object.assign({}, G.STYLES.you, { id, hair: look.hair, hairStyle: look.hairStyle, skin: look.skin, cloth, addons: (bare ? [] : [['buff', col]]).concat(pack ? ['backpack'] : [], boat ? ['boat'] : []) });
     return G.STYLES[id];
   };
   function wear() {                                              // the hero's look: who he is this season (if the host has begun one), his backpack, the boat
@@ -924,7 +927,7 @@
     PILE.forEach(q => { if (f[q[0]] > 0 && !EDIBLE(q[0]) && q[0].indexOf('canteen') !== 0) each(f[q[0]], { icon: q[0], n: 1, name: WORD[q[0]] || q[1].toUpperCase(), says: 'Use it out on the set.', take: q[0] }); });
     each(idols, { icon: 'idol', n: 1, name: 'HIDDEN IDOL', says: 'Play it at Tribal Council.' });
     each(f.advantage || 0, { icon: 'advantage', n: 1, name: 'ADVANTAGE', says: 'Keep it secret.' });
-    (f.finds || []).forEach(n => out.push({ icon: n.item === 'idol' || n.item === 'advantage' || n.item === 'note' ? n.item : 'note', n: 1, name: String(n.name || 'A FIND').toUpperCase(), read: [n.name, n.text || ''] }));
+    (f.finds || []).forEach(n => out.push(n.item === 'wbuff' ? { icon: 'wbuff', n: 1, name: 'WRAPPED BUFF', wbuff: true, says: 'Open it.' } : { icon: n.item === 'idol' || n.item === 'advantage' || n.item === 'note' ? n.item : 'note', n: 1, name: String(n.name || 'A FIND').toUpperCase(), read: [n.name, n.text || ''] }));
     (f.notes || []).forEach(t => out.push({ icon: 'note', n: 1, name: 'NOTE', read: ['NOTE', t || 'Nothing is written on it.'] }));
     return out;
   }
@@ -965,6 +968,10 @@
     if (sl.map) { const i = await G.ask(['OPEN', 'TAKE OUT', 'BACK']); if (i === 0) { q.then = 'map'; return true; } if (i !== 1) return false; }
     else if (sl.drink != null) { const i = await G.ask([sl.drink ? 'DRINK' : 'EMPTY', 'TAKE OUT', 'BACK']); if (i === 0) { if (sl.drink) drink(); else await say('Empty. A well fills it.'); return false; } if (i !== 1) return false; }
     if (sl.take) { if (f[sl.take] > 0) { f[sl.take]--; if (!G.survivorHands.toHand(sl.take)) f[sl.take]++; } return true; }   // into your hands (HANDS, below): the view shuts so you can use it
+    /* A WRAPPED BUFF (Tom, 2026-12-03 and 2026-12-11: "they get to see their character unwrap ... a buff"; the colour is a secret until then).
+       A on it in the backpack opens it: it is gone from the backpack, the host's page is told, and it sends this player's new look. */
+    if (sl.wbuff) { const f = F(), i = (f.finds || []).findIndex(n => n.item === 'wbuff'); if (i >= 0) f.finds.splice(i, 1); G.audio.sfx('win');
+      if (chan) chan.postMessage({ t: 'play', what: 'buff', who: meName() }); wire.lastSent = ''; G.autosave(); G.toast('YOUR NEW BUFF'); return true; }
     if (sl.read) { await G.panel(String(sl.read[0]).toUpperCase(), sl.read[1]); return false; }
     await say(sl.says); return false;
   }
@@ -1471,6 +1478,7 @@
     if (l && /^(platform|shelter)/.test(l.item)) return () => bedUse(x, y);                                    // the shelter: a roof going up takes what you carry
     if (l && l.item === 'mat') { const here = ISLAND.where(m[1], x, y);
       return () => matPick(here); }                                   // any laid mat: yours, another's, or one left loose (MATS CHANGE HANDS, above)
+    if (l && l.item === 'buff') return () => say('A buff, dropped.');                                            // the host collects them (the Merge event)
     if (l && l.item === 'torch_x') { const g = ground().find(o => same(o, ISLAND.where(m[1], x, y))); return () => say((g && g.name ? g.name + '\'s' : 'A') + ' torch, snuffed. The tribe has spoken.'); }   // a record of who has gone: it cannot be taken
     if (l) return async () => { const scene = collect(x, y, false); if (scene) await scene(); };            // a small thing lying on the ground
     if (row && seaTile(row[x]) && F().hand === 'net' && !F().boat) return () => netCast(x, y);                 // the net in his hands
