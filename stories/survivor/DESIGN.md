@@ -5813,3 +5813,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **Claude's calls (C):** a swap keeps the number of tribes (three stay three; a swap down to two is not built); a camp's food stays sized for its tribe at Begin, as the rules say.
 - **NOT BUILT:** changing the number of tribes at a swap; a swap in the simulator.
 - **Run:** the four checks (events: 822 checks, 26 stages); `swap_event_test.py` new, all pass; merge, merge_buff, events_data, challenge_event, scoreboard, tribal_play pass.
+
+### 2026-12-11, about 14:22 to 14:26, the end of the call: the pillow, the score sheet's words, the sweep
+- **What a pillow does** (Claude's pick, put to Tom: a pillow on your mat makes sleep pay a little more an hour, a small lift for the woven one and about double that for the real one, which only comes as a reward). Tom: "Yes, that's what a pillow should do." "And the tier system you have for a woven pillow versus a [real] pillow is correct." (The ladder of 2026-12-03 in RULES: mat 0.25, mat and woven pillow 0.375, mat and real pillow 0.5; the numbers to be checked against today's roof rates.)
+- **No "two hours a day" line on the players' score sheet** (Tom): "No, that line shouldn't go on there. Too much text."
+- **The 39 minutes** (Tom asked: is that "because they take most efficient routes and they're really fast at like never pausing to look at their phone"?). Yes: it is the simulator's perfect player, the work a camp needs done by the best route with no pauses. A real player takes longer, and it leaves out the open-ended things (fishing on, sitting, talking).
+- **The full sweep follows Swap by itself** (Tom: "Yes, it should. That sounds like a great build strategy, and I want to do it."). Then the pillow and the second mat in the hands. Tom: "we should probably stop asking questions now and just let it run."
