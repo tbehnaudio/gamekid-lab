@@ -28,7 +28,7 @@ with sync_playwright() as p:
     said = hev("() => window.__said.slice(-400)")
     n = hev("() => { const G = " + G + "; return G.survivorTrapFish(CREWVIEW.crew.things.find(c => c.id === 'ttrap')); }")
     check("the trap holds 2 fish after a day or more", n == 2, n)
-    check("the map writes each shoal's fish left", str(sh[0][2]) in said, said[-30:])
+    check("a shoal is three waves, with no number written on it (2026-12-11: what is left is on its card)", sh[0][2] == 2 or str(sh[0][2]) not in said, said[-30:])
     check("and the trap's fish waiting", "2" in said, said[-30:])
     hp.screenshot(path=o + "1_host_map.png")
     check("no page errors", not herr, herr); b.close()

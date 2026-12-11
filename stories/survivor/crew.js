@@ -1151,11 +1151,13 @@
       col.appendChild(make('div', 't', esc(o.p.who))); row.appendChild(col);                     // the name on its own line, the button under it: names fit on a phone
       if (tc.tied && tc.tied.includes(o.p.who)) { col.appendChild(make('span', 'tag', 'Tied: no vote')); list.appendChild(row); return; }
       const none = !!(tc.none && tc.none[o.p.who]), went = (tc.went || []).includes(o.p.who);
-      if (!v && !went && tc.at !== o.p.who) { const nb = make('button', 'pick novote' + (none ? ' on' : ''), 'No vote'); nb.type = 'button'; nb.setAttribute('data-novote', o.p.who); nb.addEventListener('click', e => { e.stopPropagation(); tc.none = tc.none || {}; if (none) delete tc.none[o.p.who]; else tc.none[o.p.who] = true; renderPanel(); }); row.appendChild(nb); }
       if (v) col.appendChild(make('span', 'tag found', 'Voted'));
       else if (went) col.appendChild(make('span', 'tag', 'No vote'));
       else if (tc.at === o.p.who) col.appendChild(make('span', 'tag wait', 'At the booth'));
-      else { const b = make('button', 'btn small', 'Send'); b.type = 'button'; b.disabled = !!tc.at; b.className = 'btn small send'; b.addEventListener('click', e => { e.stopPropagation(); sendToBooth(o); }); col.appendChild(b); if (!tc.at) { row.style.cursor = 'pointer'; row.addEventListener('click', () => sendToBooth(o)); } }   // the whole row taps too
+      else { const b = make('button', 'btn small', 'Send'); b.type = 'button'; b.disabled = !!tc.at; b.className = 'btn small send'; b.addEventListener('click', e => { e.stopPropagation(); sendToBooth(o); });
+        /* Send and No vote side by side under the name, so the name keeps the whole line (Tom saw MAYA cut to "M") */
+        const nb = make('button', 'pick novote' + (none ? ' on' : ''), 'No vote'); nb.type = 'button'; nb.setAttribute('data-novote', o.p.who); nb.addEventListener('click', e => { e.stopPropagation(); tc.none = tc.none || {}; if (none) delete tc.none[o.p.who]; else tc.none[o.p.who] = true; renderPanel(); });
+        const two = make('div', 'sendrow'); two.appendChild(b); two.appendChild(nb); col.appendChild(two); if (!tc.at) { row.style.cursor = 'pointer'; row.addEventListener('click', () => sendToBooth(o)); } }   // the whole row taps too
       list.appendChild(row);
     });
     box.appendChild(list); return box;
