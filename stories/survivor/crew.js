@@ -2997,7 +2997,7 @@
           crew.ground.push({ map: 'world', x, y, item: 'crab', by: 'ISLAND', crab: k }); N.n[k] = (N.n[k] || 0) + 1; any = true; } }); }
     if (any) save();
   }
-  const { FEED_KEY, CATS3, scoreBox, fireTribe, scoreSources, SLEEP, onOwnMat, asleep, sitting, sleepTick, scoreTick, takeSplit, scoreView, OWN: SC_OWN, SHARED: SC_SHARED } = window.SURVIVOR_SCORE;   // (crew_score.js, loaded before this file)
+  const { FEED_KEY, CATS3, scoreBox, fireTribe, scoreSources, SLEEP, onOwnMat, asleep, sitting, sleepTick, scoreTick, takeSplit, scoreView, OWN: SC_OWN, SHARED: SC_SHARED, DOER: SC_DOER } = window.SURVIVOR_SCORE;   // (crew_score.js, loaded before this file)
   const nice = v => (Math.round(v * 10) / 10).toFixed(1);
   /* THE SCORE TAB (Tom, 2026-12-11, 13:35 to 14:04: "The scoreboard gets built next"; "its own tab"; "the same three column system"; "Put score
      to the right of tribes"). Tribes with their totals; that tribe's players in order of score, each with its place ("At every split, there
@@ -3035,7 +3035,8 @@
     /* 3. the breakdown */
     const cat = k => CATS3.find(q => q[0] === k);
     if (scv.who) { const o = V.players[scv.who]; c3.appendChild(make('div', 'ch', esc(scv.who)));
-      SC_OWN.forEach(k => row(c3, '<span>' + cat(k)[1] + ' ' + cat(k)[2] + '</span>', o[k]).setAttribute('data-scc', k));
+      SC_OWN.forEach(k => { row(c3, '<span>' + cat(k)[1] + ' ' + cat(k)[2] + '</span>', o[k], k === 'doer' && scv.doer, k === 'doer' ? () => { scv.doer = !scv.doer; } : null).setAttribute('data-scc', k);
+        if (k === 'doer' && scv.doer) SC_DOER.forEach(([j, word]) => { const b = row(c3, '<span>' + word + '</span>', (o.by || {})[j] || 0); b.classList.add('sub'); b.setAttribute('data-scd', j); }); });   // tap Doer: the same points by job (who fed the fire, who fished)
       if (o.tribe && V.tribes[o.tribe]) { c3.appendChild(make('div', 'ch', esc(o.tribe))); SC_SHARED.forEach(k => row(c3, '<span>' + cat(k)[1] + ' ' + cat(k)[2] + '</span>', V.tribes[o.tribe][k]).setAttribute('data-scc', k)); } }
     else if (scv.cat) { const k = scv.cat; c3.appendChild(make('div', 'ch', cat(k)[1] + ' ' + cat(k)[2]));
       row(c3, '<span>‹ ' + esc(scv.tribe || 'Everyone') + '</span>', sum(k), false, () => { scv.cat = null; }, 'sccatback');

@@ -45,6 +45,11 @@ with sync_playwright() as p:
     click("#sctall"); ev("(w) => document.querySelector('#tab-score [data-scp=\"' + w + '\"]').click()", A); pg.wait_for_timeout(300); R = rows(2)
     heads = ev("() => [...document.querySelectorAll('#tab-score .score3 .c3')[2].querySelectorAll('.ch')].map(e => e.textContent)")
     ok("tap a player: their own four, then their tribe's fire and camp (%s)" % heads, heads == [A, T[0]] and len(R) == 6 and any("Doer" in r[1] and abs(r[2] - 10 * FISH) < 0.06 for r in R), [heads, R])
+    # tap Doer on a player: the same points by job
+    ev("(w) => { Object.assign(CREWVIEW.people.find(p => p.who === w).cast.doer, { wood: 10, build: 5 }); }", A); ev("() => document.querySelector('#tab-score [data-scc=doer]').click()"); pg.wait_for_timeout(300)
+    D = ev("() => Object.fromEntries([...document.querySelectorAll('#tab-score [data-scd]')].map(b => [b.getAttribute('data-scd'), +b.querySelector('.n').textContent]))"); DO = ev("() => window.SURVIVOR_CATALOG.TUNE.doer")
+    ok("tap Doer: by job, fish, wood on the fire, pieces built and the rest (%s)" % D, list(D) == ["fish", "wood", "build", "torch", "snail", "crab"] and abs(D["fish"] - 10 * DO["fish"]) < 0.06 and abs(D["wood"] - 10 * DO["wood"]) < 0.06 and abs(D["build"] - 5 * DO["build"]) < 0.06, D)
+    ev("(w) => { const d = CREWVIEW.people.find(p => p.who === w).cast.doer; d.wood = 0; d.build = 0; }", A); ev("() => document.querySelector('#tab-score [data-scc=doer]').click()"); pg.wait_for_timeout(300)
     pg.screenshot(path=SH + "3_player.png")
     # the stopwatch: Split freezes this moment and the next count starts at once
     ok("no split yet: the view is Now", pg.inner_text("#sclabel") == "Now" and ev("() => (CREWVIEW.crew.splits || []).length") == 0)
