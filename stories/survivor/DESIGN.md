@@ -5380,3 +5380,6 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - Tom: "I want those tuned to be closer to our targets." (Now 100 / 87 / 77; the aim is 85 / 75.)
 - Run (mixed tribe, ten seasons), every doer point times: x1 gives 100 / 87 / 77; x1.5 gives 100 / 85 / 73; x2 gives 100 / 84 / 70; x3 gives 100 / 83 / 65.
 - Claude's pick (C): doer points x1.5 (core lands on 85, casual 2 under). The step is set mostly by the guessed hours each kind is on, so a real test season should settle it.
+- Tom (03:14 to 03:17): a snail could pay 1 doer point ("they are easier to find because they're just on land with a torch"), and run the one and a half times again. Run (ten seasons; the snail's point raised along with the rest):
+  - snail 1 alone: 100 / 86 / 76. x1.5 alone: 100 / 85 / 73. x1.5 with snail: 100 / 85 / 72. **x1.25 with snail: 100 / 85 / 74.** x1.75 with snail: 100 / 84 / 70.
+  - Claude's pick (C): every chore pays a quarter more (fish 1.5 to about 1.9) and a snail pays about 1.25. Closest to 85 / 75.
