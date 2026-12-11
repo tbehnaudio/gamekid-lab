@@ -140,7 +140,6 @@
     if (c.kind === 'bench') return c.of ? 'bench_r' : 'bench';
     if (isBed(c)) return c.kind + (c.kind === 'shelter' && roofLook(c) > 0 ? '_s' + Math.min(2, roofLook(c)) : '') + (!c.of ? '' : c.n === BUILDS.platform.wide - 1 ? '_r' : '_m') + (c.kind === 'platform' && matOn(c) ? '_mat' : '');   // its left, middle and right tile; a mat on the platform shows (under the roof it does not)
     if (c.kind === 'trap') { const n = trapFish(c, Date.now()); return 'trap' + (n ? '_' + n : ''); }   // the fish trap, with what is in it
-    if (c.kind === 'dryrack') { const n = Math.min(BUILDS.dryrack.holds, (c.fish || []).length); return 'dryrack' + (n ? '_' + n : ''); }   // the drying rack, with a fish hanging for each one on it
     if (c.kind === 'woodrack') return 'woodrack' + (c.wood >= 11 ? '_3' : c.wood >= 5 ? '_2' : c.wood > 0 ? '_1' : '');
     if (c.kind === 'table') return 'table';
     if (c.kind === 'chair') return 'chair';
@@ -304,7 +303,7 @@
       crew.things = crew.things.filter(q => q !== c); const rec = { map: c.map, x: c.x, y: c.y, item: B.lays }; groundAdd(rec); layAt(rec, B.lays);
       G.audio.sfx('win'); G.toast(B.name + ' BUILT'); crewSave(); wire.lastSent = ''; G.autosave(); return; }
     if (capped && !gave) G.toast('YOUR HALF IS IN');
-    if (!siteWants(c).length) { c.kind = B.becomes || c.makes; delete c.makes; delete c.need; delete c.got; delete c.gave; delete c.heap; crew.things.filter(q => q.of === c.id).forEach(q => { q.kind = c.kind; delete q.heap; liftAt(q); layAt(q, thingTile(q)); }); if (c.kind === 'firepit') { c.until = 0; c.wood = 0; c.score = 0; } if (c.kind === 'trap') { c.t = Date.now(); c.wear = 0; } if (c.kind === 'dryrack') c.fish = []; if (c.kind === 'woodrack') c.wood = 0; if (c.kind === 'table') c.spots = []; if (c.kind === 'torchstand') c.torches = []; G.audio.sfx('win'); G.toast(B.name + ' BUILT'); }
+    if (!siteWants(c).length) { c.kind = B.becomes || c.makes; delete c.makes; delete c.need; delete c.got; delete c.gave; delete c.heap; crew.things.filter(q => q.of === c.id).forEach(q => { q.kind = c.kind; delete q.heap; liftAt(q); layAt(q, thingTile(q)); }); if (c.kind === 'firepit') { c.until = 0; c.wood = 0; c.score = 0; } if (c.kind === 'trap') { c.t = Date.now(); c.wear = 0; } if (c.kind === 'woodrack') c.wood = 0; if (c.kind === 'table') c.spots = []; if (c.kind === 'torchstand') c.torches = []; G.audio.sfx('win'); G.toast(B.name + ' BUILT'); }
     else G.audio.sfx(gave ? 'bump' : 'move');
     layAt(c, thingTile(c)); crewSave(); wire.lastSent = ''; G.autosave();
   }
@@ -408,20 +407,6 @@
   }
   const wherePlayer = c => { const w = ISLAND.where(G.mapId, G.player.tx, G.player.ty); return w.x === c.x && w.y === c.y; };
   G.overlays.push(function drawInside() { if (G.survivorInsideNow) G.SURVIVOR_VIEW.inside(G.survivorInsideNow); });
-  /* THE DRYING RACK (Tom, 2026-12-10, 01:56): raw fish hung on it dry by themselves in TUNE.dry.days game days, with nobody there; a dried fish
-     is worth three quarters of a cooked one and is eaten anywhere. Fish only; it holds BUILDS.dryrack.holds. c.fish: when each was hung. A on it
-     hangs the raw fish you carry, and takes down what has dried. */
-  async function dryUse(x, y) {
-    const c = crewAt(G.mapId, x, y); if (!c) return; c.fish = c.fish || []; const f = F(), now = Date.now(), cap = BUILDS.dryrack.holds, wait = CAT.TUNE.dry.days * DAY_MS;
-    const ready = c.fish.filter(t => now - t >= wait).length, raw = carried('fish'), room = cap - c.fish.length;
-    let pick = ready > 0 ? 'TAKE' : raw > 0 && room > 0 ? 'HANG' : null;
-    if (ready > 0 && raw > 0 && room > 0) { const i = await G.ask(['TAKE DRIED FISH', 'HANG FISH', 'BACK']); if (i !== 0 && i !== 1) return; pick = i === 0 ? 'TAKE' : 'HANG'; }
-    if (pick === 'TAKE') { let n = 0; const keep = []; c.fish.forEach(t => { if (now - t >= wait && gain('fish_d')) n++; else keep.push(t); }); c.fish = keep; if (!n) return G.toast('BACKPACK FULL'); G.audio.sfx('select'); G.toast('DRIED FISH +' + n); }
-    else if (pick === 'HANG') { let n = Math.min(raw, room); if (f.hand === 'fish' && n > 0) { f.hand = null; n--; c.fish.push(now); } if (n > 0) { f.fish = (f.fish || 0) - n; for (let i = 0; i < n; i++) c.fish.push(now); } G.audio.sfx('bump'); G.toast('FISH ON THE RACK ' + c.fish.length + ' OF ' + cap); }
-    else if (!c.fish.length) return say('A drying rack. Hang raw fish on it; they dry in about a day.');
-    else { const h = Math.max(1, Math.round(Math.max(0, wait - (now - Math.min.apply(null, c.fish))) / (DAY_MS / 24))); return say('Fish drying: ' + c.fish.length + ' of ' + cap + '. The first is ready in about ' + h + (h === 1 ? ' hour.' : ' hours.')); }
-    liftAt(c); layAt(c, thingTile(c)); crewSave(); wire.lastSent = ''; G.autosave();
-  }
   async function woodrackUse(x, y) {
     const c = crewAt(G.mapId, x, y); if (!c) return; c.wood = c.wood || 0;
     const f = F(), cap = BUILDS.woodrack.holds, mine = (f.wood || 0) + (f.hand === 'wood' ? 1 : 0), canPut = Math.min(mine, cap - c.wood), canTake = Math.min(c.wood, packRoom());
@@ -719,7 +704,7 @@
   let fall = null;
   function landing(x, y) {
     const P = G.player, t = G.map.t;
-    for (let r = 1; r <= 2; r++) {
+    for (let r = 1; r <= 4; r++) {   // (out to 4: with the sand round him covered, a catch went nowhere and was lost; the net test caught it, 2026-12-11)
       const spots = [];
       for (let j = y - r; j <= y + r; j++) for (let i = x - r; i <= x + r; i++) {
         if (Math.max(Math.abs(i - x), Math.abs(j - y)) !== r || !t[j] || !PLAIN.includes(t[j][i])) continue;
@@ -772,6 +757,7 @@
     const here = ISLAND.where(G.mapId, x, y);
     liftAt(here);
     const g = groundTake(here) || {};
+    if (g.snail || g.crab) doer(g.snail ? 'snail' : 'crab');   // a night snail or a shore crab picked up pays a doer point (Tom, 2026-12-11)
     if (l.item === 'idol') {
       if (g.crew) f.moreIdols = (f.moreIdols || 0) + 1; else { f.idol = 2; f.idolAt = null; }
       G.audio.sfx('win');
@@ -1380,7 +1366,6 @@
     if (l && boxKind(l.item)) return () => boxUse(x, y);
     if (l && l.item === 'well') return () => wellUse();
     if (l && (l.item === 'site' || /^heap/.test(l.item))) return () => siteUse(x, y);                                                    // a thing half built
-    if (l && l.item.indexOf('dryrack') === 0) return () => dryUse(x, y);
     if (l && l.item.indexOf('woodrack') === 0) return () => woodrackUse(x, y);
     if (l && l.item.indexOf('torchstand') === 0) return () => standUse(x, y);
     if (l && l.item === 'table') return () => tableUse(x, y);
@@ -1463,7 +1448,7 @@
   const HAND_HINT = {
     ttorch: 'A trail torch. A fire and a husk light it.', ttorch_l: 'Lit. {A2} plants it.',
     coconut: 'In its husk. Face a rock and press {A} to husk it.', coconut_h: 'Husked. Face a rock and press {A} to crack it.', coconut_o: 'Open. Press {A} to drink and eat it.',
-    fish: 'Cook it at the fire for a fuller belly.', grub: 'Cook it at the fire, or press {A} to eat it raw.', snail: 'Cook it at the fire.',
+    fish: 'Cook it at the fire for a fuller belly.', grub: 'Cook it at the fire, or press {A} to eat it raw.', snail: 'Cook it at the fire.', crab: 'Cook it at the fire.',
     cassava: 'It has to be cooked. Take it to the fire.', chicken: 'It has to be cooked. Take it to the fire.', egg: 'Cook it at the fire.',
     wood: 'For the fire. Face it and press {A}.', bamboo: 'For building. BUILD is in the backpack.',
     torch: 'Your torch. Dip it in the fire at Tribal Council.', torch_l: 'Lit. At Tribal, put it in the holder behind a stump, then sit.'
@@ -1605,7 +1590,7 @@
   let swingAt = -99, swingDir = 'down'; const SWING_N = CAT.TUNE.hands.swing;
   function handDo() {
     const f = F(), id = f.hand; if (!id) return null;
-    { const q0 = front(), l0 = lyingAt(G.mapId, q0.x, q0.y), it = l0 ? l0.item : ''; if (it === 'table' || it === 'site' || it === 'well' || it.indexOf('dryrack') === 0 || it.indexOf('woodrack') === 0 || it.indexOf('torchstand') === 0 || boxKind(it)) return null; }   // furniture and containers open, whatever is in your hands: no swing, no bite
+    { const q0 = front(), l0 = lyingAt(G.mapId, q0.x, q0.y), it = l0 ? l0.item : ''; if (it === 'table' || it === 'site' || it === 'well' || it.indexOf('woodrack') === 0 || it.indexOf('torchstand') === 0 || boxKind(it)) return null; }   // furniture and containers open, whatever is in your hands: no swing, no bite
     /* the blade swings, and then the thing he faces is used. (Till 2026-12-06 the use never came: it was asked for from inside the
        swing's own script, and the engine starts no script while one runs. So a machete in the hands did not chop bamboo.) */
     if (BLADE[id]) return async () => { swingAt = G.tick; swingWall = Date.now(); swingDir = G.player.dir; wire.lastSent = ''; G.audio.sfx('move'); const q = front(), o = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y) && G.objectAt ? G.objectAt(q.x, q.y) : null; if (o) await o(); };

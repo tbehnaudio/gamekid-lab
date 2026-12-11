@@ -55,7 +55,7 @@
     /* DOER POINTS (Tom, 2026-12-10, 08:47: "if they catch the fish and they build something ... they did the work, but the tribe gets the points.
        So actually, a doer bonus may be the way"; low to start). Each player's own jobs, counted by their game (a computer player's by the host's
        page), paid at TUNE.doer: a fish caught, a stick on the fire, a piece into a build. Flat points, no rate. */
-    { const DO = window.SURVIVOR_CATALOG.TUNE.doer; HOST.people.forEach(p => { if (!(p.real || HOST.isBot(p)) || !p.cast || !p.cast.doer) return; const d = p.cast.doer, v = (d.fish || 0) * DO.fish + (d.wood || 0) * DO.wood + (d.build || 0) * DO.build + (d.torch || 0) * (DO.torch || 0); if (v > 0) out.push({ key: 'doer:' + p.who, tribe: p.tribe || null, cat: 'doer', what: p.who, v, rate: 0 }); }); }
+    { const DO = window.SURVIVOR_CATALOG.TUNE.doer; HOST.people.forEach(p => { if (!(p.real || HOST.isBot(p)) || !p.cast || !p.cast.doer) return; const d = p.cast.doer, v = (d.fish || 0) * DO.fish + (d.wood || 0) * DO.wood + (d.build || 0) * DO.build + (d.torch || 0) * (DO.torch || 0) + (d.snail || 0) * (DO.snail || 0) + (d.crab || 0) * (DO.crab || 0); if (v > 0) out.push({ key: 'doer:' + p.who, tribe: p.tribe || null, cat: 'doer', what: p.who, v, rate: 0 }); }); }
     /* CAMP: WHAT A TRIBE HAS BUILT (Tom, 2026-12-07: the points ladder, data.js BUILDS.pts). One of each kind standing inside the
        tribe's own camp counts, at its rung; more of a kind adds nothing. Flat points, not a rate: they are in the total for as
        long as the thing stands there. A trail torch counts planted, lit or not, not in somebody's hands. */

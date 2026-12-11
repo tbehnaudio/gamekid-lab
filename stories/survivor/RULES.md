@@ -141,8 +141,9 @@ See it all on `survivor_balance.html`.
 - Worth raw / cooked, and minutes in the pot: fish, snail, grub 1 / 2, 3. Egg 1.5 / 2.5, 2. Cassava 0 / 1.5, 6. Rice 0 / 1.5, 5. Chicken 0 / 3, 5. Coconut 1.
 - Coconut: six bashes on a rock, or the machete at once.
 - Palm: 2 coconuts, 1 more after an hour, then none for the season. Coconuts first, then fronds.
-- Rocks: half domes. A turned rock stays turned till the new day. 24 live a camp, about 6 grubs a day. You cannot tell before turning.
+- Rocks: half domes. A turned rock stays turned till the new day. 24 live a camp, half a grub a player a day (was one: the shore crabs took the other half, 2026-12-11). You cannot tell before turning.
 - Cooked food never spoils.
+- (The drying rack was dropped, 2026-12-11.)
 - TODO: snail under a log two people lift (2 meals). Giant clams by diving.
 
 ## Fire, pot, flint
@@ -257,10 +258,8 @@ See it all on `survivor_balance.html`.
 - TODO: the tarp (holds the roof at full and stops its wear; blows away at Break, findable), walls (held back).
 - The inside view (BUILT 2026-12-11): {A} at the roofed shelter, empty-handed, looks inside: its beds, whose mat lies on each, who is lying there now. {B} comes out. You never leave your spot on the map. One bed per tile (3 now); room for 14 waits on a bigger shelter.
 
-## The drying rack (BUILT 2026-12-10)
-- On the BUILD list: 6 bamboo, 2 twine (C), 1 point (C). Holds 4 raw fish. A hangs the raw fish you carry and takes down what has dried.
-- A fish dries in one game day (`TUNE.dry.days`) with nobody there. Raw 1, dried 1.5, cooked 2: three quarters of a cooked one (Tom, 2026-12-10, 01:58). Eaten anywhere.
-- Fish only. Computer players do not use it yet.
+## The drying rack: DROPPED (2026-12-11)
+- Clutter, and never on the show (they always cook it). Removed with dried fish.
 
 ## The fish trap (BUILT 2026-12-10)
 - On the BUILD list from the start; only its price holds it back: 4 bamboo, 8 twine (C). 1 camp point (C).
@@ -406,7 +405,7 @@ See it all on `survivor_balance.html`.
 - The host sees the whole map as it is; only players' views are limited (2026-12-10). Shoals show with the fish left; traps with the fish waiting; the flint rock where it lies.
 
 ## Computer players: building and repair
-- They build everything a player can: the list runs woodrack, torch stand, table, chair, platform, bench, trap, drying rack, roof, big fire, raft. Builders with their mat weave the tribe's baskets, one of each kind. The big fire's stones are carried an armful a trip. With no shoal to fish, they fish from the tribe's raft. They fill heaps after Break and put the roof up on a platform. Bamboo, twine and fronds, an armful a trip; the machete straight back. The bench: half each.
+- They build everything a player can: the list runs woodrack, torch stand, table, chair, platform, bench, trap, roof, big fire, raft. Builders with their mat weave the tribe's baskets, one of each kind. The big fire's stones are carried an armful a trip. With no shoal to fish, they fish from the tribe's raft. They fill heaps after Break and put the roof up on a platform. Bamboo, twine and fronds, an armful a trip; the machete straight back. The bench: half each.
 
 ## The merge (simulator, 2026-12-10)
 - The merge squeezes time, not food: open-water fishing never runs out and every player is another fisher, so the merged tribe eats if it puts the hours in. No cap on open-water fish.
@@ -447,3 +446,9 @@ See it all on `survivor_balance.html`.
 
 ## The host and Discord
 - The host never has to open Discord: every control is on the host page. Discord is only the service underneath (Tom, 2026-12-11). Passing the mic: floor buttons on the host page; a bot wires them to Discord later.
+
+## Shore crabs (BUILT 2026-12-11)
+- 0.35 a player come out at low tide (2 game hours into the day, for 2 hours) on sand beside the water, 5 to 80 tiles from camp; picked up singly, cooked like a snail; the tide takes the rest. They took the place of half the rock grubs (net zero on food).
+
+## Doer points (2026-12-11)
+- A fish 1.9, a stick on the fire 0.19, a piece into a build 0.19, a torch lit 0.31, a snail or crab picked up 1.25 (C). Aim: grades 100 / 85 / 75.

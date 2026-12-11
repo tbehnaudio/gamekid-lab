@@ -354,8 +354,6 @@
     if (side === 'l') p.rect(1, 11, 2, 4, IN); if (side === 'r') p.rect(13, 11, 2, 4, IN); if (side === 'm') p.rect(0, 12, 16, 1, WN);
     /* worn thin (Tom, 2026-12-10, 06:57: "full of fronds, a little bit sparse, and then totally sparse"): gaps where the bamboo frame shows */
     if (sparse) [[3, 3], [10, 8], [6, 9], [12, 3], [1, 8], [8, 2], [4, 5], [13, 9]].slice(0, sparse * 4).forEach(([x, y]) => { if (x >= x0 && x + 3 <= x1) { p.rect(x, y, 3, 2, AM); p.rect(x, y + 1, 3, 1, WN); } }); };
-  const dryPic = (p, n) => { p.rect(1, 14, 14, 1, PE); p.rect(1, 3, 2, 11, IN); p.rect(1, 4, 1, 9, MT); p.rect(13, 3, 2, 11, IN); p.rect(13, 4, 1, 9, MT); p.rect(0, 2, 16, 2, IN); p.rect(1, 2, 14, 1, AM);
-    for (let i = 0; i < n; i++) { const x = 4 + i * 3; p.px(x, 4, WN); p.rect(x - 1, 5, 2, 5, SK); p.rect(x - 1, 5, 1, 5, IN); p.px(x - 1, 10, IN); p.px(x, 10, IN); } };
   /* in the shallows (Tom, 2026-12-10, 11:11): the basket's rim just under the water, its line up to a bobber; a ring round the bobber for each fish in it */
   const trapPic = (p, n) => { [[3, 10, 10], [4, 13, 8]].forEach(([x, y, w]) => { p.rect(x, y, w, 1, TL); }); [4, 7, 10, 13].forEach(x => p.rect(x - 1, 10, 1, 3, TL)); p.rect(8, 5, 1, 5, IN);
     p.rect(6, 2, 4, 4, IN); p.rect(7, 2, 2, 2, RB); p.rect(7, 4, 2, 1, CR); if (n >= 1) { p.rect(4, 6, 8, 1, CR); } if (n >= 2) { p.rect(3, 8, 10, 1, CR); } };
@@ -408,8 +406,6 @@
     /* WHAT A STORM BROKE (Tom, 2026-12-10: "Two heap pictures to start, a small and a large"). Stand-ins: a pile of snapped bamboo. The
        large one is two tiles, its left and right halves. */
     /* THE FISH TRAP (stand-in): a woven bamboo basket on the wet sand, its mouth to the sea; a fish or two showing through the slats */
-    /* THE DRYING RACK (stand-in): two posts and a crossbar of bamboo, a fish hanging for each one on it */
-    dryrack: p => dryPic(p, 0), dryrack_1: p => dryPic(p, 1), dryrack_2: p => dryPic(p, 2), dryrack_3: p => dryPic(p, 3), dryrack_4: p => dryPic(p, 4),
     trap: p => trapPic(p, 0), trap_1: p => trapPic(p, 1), trap_2: p => trapPic(p, 2),
     heap: p => heapPic(p, 2, 14), heap_l: p => heapPic(p, 2, 16), heap_r: p => heapPic(p, 0, 14),
     mat: p => { p.rect(2, 1, 12, 14, IN); p.rect(3, 2, 10, 12, AM); [4, 7, 10].forEach(y => p.rect(3, y + 1, 10, 1, WN)); p.rect(4, 2, 8, 3, CR); p.rect(4, 4, 8, 1, LV); },
@@ -496,6 +492,7 @@
     /* the host's catalogue (Tom, 2026-12-02): food, comfort, gear. Pictures and names only for now: they can be hidden, found and carried. */
     fish:    { hold: false, icon: p => { p.rect(0, 3, 6, 2, IN); p.rect(1, 2, 4, 4, IN); p.rect(1, 3, 4, 2, SK); p.rect(2, 4, 2, 1, CR); p.px(1, 3, IN); p.rect(6, 3, 1, 2, IN); p.px(6, 2, IN); p.px(7, 1, IN); p.px(6, 5, IN); p.px(7, 6, IN); } },
     grub:    { hold: false, icon: p => { p.rect(1, 2, 6, 4, IN); p.rect(0, 3, 8, 2, IN); p.rect(1, 3, 6, 2, CR); p.rect(2, 2, 4, 1, CR); p.px(2, 3, BT); p.px(4, 3, BT); p.px(6, 3, BT); p.px(1, 4, WN); p.px(0, 3, WN); p.rect(2, 5, 4, 1, PE); } },
+    crab:    { hold: false, icon: p => { p.rect(1, 4, 6, 3, IN); p.rect(2, 4, 4, 2, PE); p.px(0, 3, IN); p.px(7, 3, IN); p.px(0, 2, PE); p.px(7, 2, PE); p.px(1, 7, IN); p.px(3, 7, IN); p.px(4, 7, IN); p.px(6, 7, IN); p.px(3, 4, CR); p.px(5, 4, CR); } },   // (stand-in)
     snail:   { hold: false, icon: p => { p.rect(0, 6, 8, 2, IN); p.rect(1, 6, 6, 1, PE); p.px(0, 4, IN); p.px(0, 5, IN); p.disc(4, 3, 3, IN); p.disc(4, 3, 2, AM); p.px(4, 3, WN); p.px(3, 2, BT); } },
     cassava: { hold: false, icon: p => { p.rect(0, 4, 4, 4, IN); p.rect(2, 2, 4, 4, IN); p.rect(4, 0, 4, 4, IN); p.rect(1, 5, 2, 2, WN); p.rect(3, 3, 2, 2, WN); p.rect(5, 1, 2, 2, WN); p.px(6, 1, CR); p.px(2, 5, PE); } },
     chicken: { hold: false, icon: p => { p.disc(3, 3, 3, IN); p.disc(3, 3, 2, PE); p.px(2, 2, BT); p.px(3, 4, AM); p.rect(5, 5, 3, 3, IN); p.px(5, 5, CR); p.px(6, 6, CR); p.px(7, 6, CR); p.px(6, 7, CR); } },
@@ -531,7 +528,7 @@
   /* cooked food, and a coconut that has been opened: the same picture with a mark (two wisps of steam; the white of the nut) */
   const steamed = id => p => { G.items[id].icon(p); p.px(6, 0, CR); p.px(7, 1, CR); p.px(5, 1, CR); };
   G.defineItems({
-    fish_c: { hold: false, icon: steamed('fish') }, fish_d: { hold: false, icon: p => { G.items.fish.icon(p); p.px(2, 4, WN); p.px(4, 4, WN); p.px(6, 4, WN); } },   grub_c: { hold: false, icon: steamed('grub') }, snail_c: { hold: false, icon: steamed('snail') },   // dried: the fish with its scored, dried flank
+    fish_c: { hold: false, icon: steamed('fish') },   grub_c: { hold: false, icon: steamed('grub') }, snail_c: { hold: false, icon: steamed('snail') }, crab_c: { hold: false, icon: steamed('crab') },   // dried: the fish with its scored, dried flank
     cassava_c: { hold: false, icon: steamed('cassava') }, egg_c: { hold: false, icon: steamed('egg') },
     chicken_c: { hold: false, icon: steamed('chicken') }, rice_c: { hold: false, icon: steamed('rice') },
     coconut_h: { hold: false, icon: p => { p.disc(4, 4, 2, IN); p.disc(4, 4, 1, AM); p.px(3, 3, WN); p.px(4, 5, IN); } },   // husked: smaller and paler, the brown shell bare (stand-in)
