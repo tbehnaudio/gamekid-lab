@@ -54,12 +54,12 @@ window.SURVIVOR_G_FISH = function (HOST) {
       if (q.spear && ++q.spear.t >= FISH.beat) {                 // the spear lands
         const s = q.fish, hit = s && !s.fled && Math.abs(s.x - q.spear.x) <= FISH.reach[0] && Math.abs(s.y - q.spear.y) <= FISH.reach[1];
         q.splash = { x: q.spear.x, y: q.spear.y, t: 14 }; q.spear = null;
-        if (hit && HOST.gain('fish')) { q.got = true; HOST.doer('fish'); q.fish = null; { const sh = hereShoal(); if (sh) shoalTake(sh, 1); } f.fishNext = nextFish(); G.audio.sfx('win'); G.unlock('fish'); q.over = { t: 70, text: 'A FISH!' }; }
+        if (hit && HOST.gain('fish')) { q.got = true; HOST.doer('fish'); q.fish = null; const big = bigCatch(); { const sh = !raftOn() && hereShoal(); if (sh) shoalTake(sh, 1); } f.fishNext = nextFish(); G.audio.sfx('win'); G.unlock('fish'); q.over = { t: 70, text: big ? 'A BIG ONE!' : 'A FISH!' }; q.n = 1 + big; }
         else { G.audio.sfx('bump'); if (s) s.fled = true; if (q.left <= 0) q.over = { t: 70, text: 'NO THROWS LEFT' }; }
       }
     }
     const got = q.got; fishBox.fishing = null; leftAt(f, 'fishAway'); G.input.clear(); HOST.wire.lastSent = ''; G.autosave();
-    if (got) G.toast('FISH +1');
+    if (got) G.toast('FISH +' + (q.n || 1));
   }
   /* ---------------- SHOALS (Tom, 2026-12-09) ----------------
      "Ok that is a good system. It gives us good levers to tune for the economy sweep". Two layers, as other games do it. Anywhere on the
@@ -93,7 +93,12 @@ window.SURVIVOR_G_FISH = function (HOST) {
   let castAt = null;                                             // the sea tile he fishes at, in whole-set tiles (set as he starts)
   const seaAhead = () => { const P = G.player, d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[P.dir] || [0, 1]; return HOST.ISLAND.where(G.mapId, P.tx + d[0], P.ty + d[1]); };
   const hereShoal = () => castAt ? shoalAt(castAt.x, castAt.y) : null;
-  const waitMult = () => hereShoal() ? SHOAL.fast : SHOAL.open;
+  /* THE RAFT (catalog.js, BUILDS.raft): stood on, a pole or a spear reaches the deep water: fish come RAFT.wait times as often, never run dry,
+     and each is a big one, RAFT.fish fish. */
+  const RAFT = CAT.TUNE.raft, raftOn = () => !!(HOST.onRaft && HOST.onRaft());
+  const waitMult = () => raftOn() ? SHOAL.open * RAFT.wait : hereShoal() ? SHOAL.fast : SHOAL.open;
+  G.survivorFishWait = () => waitMult();   // tests: the wait for a fish here, times the method's own
+  const bigCatch = () => { if (!raftOn()) return 0; let k = 0; while (k < RAFT.fish - 1 && HOST.gain('fish')) k++; if (k) HOST.doer('fish', k); return k; };   // the rest of a big one
   G.overlays.unshift(function drawShoals() {                     // where a shoal lies, its picture is asked for (story_art.js draws the ripples)
     if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || !G.map.world || !G.at || HOST.packView || !G.islandPlace) return; const r = G.map.world, me = G.islandPlace(), now = Date.now(), k = (G.tick >> 3) % 4;
     shoalList(waterOf(me.x, me.y), now).forEach(s => { if (s.left < 1) return; const at = G.at(s.x - r.x0, s.y - r.y0), x = Math.round(at.x), y = Math.round(at.y); if (x < -16 || x > 160 || y < -16 || y > 144) return;
@@ -157,13 +162,13 @@ window.SURVIVOR_G_FISH = function (HOST) {
         continue;
       }
       if (q.bite > 0) {                                          // it is under: now
-        if (b === 'a') { if (HOST.gain('fish')) { q.got = true; HOST.doer('fish'); f.poleWear = (f.poleWear || 0) + 1; { const sh = hereShoal(); if (sh) shoalTake(sh, 1); } G.audio.sfx('win'); G.unlock('pole'); q.over = { t: 70, text: 'A FISH!' }; } else q.over = { t: 70, text: 'NO ROOM' }; f.biteNext = nextBite(); q.bite = 0; continue; }
+        if (b === 'a') { if (HOST.gain('fish')) { q.got = true; HOST.doer('fish'); f.poleWear = (f.poleWear || 0) + 1; const big = bigCatch(); { const sh = !raftOn() && hereShoal(); if (sh) shoalTake(sh, 1); } G.audio.sfx('win'); G.unlock('pole'); q.over = { t: 70, text: big ? 'A BIG ONE!' : 'A FISH!' }; q.n = 1 + big; } else q.over = { t: 70, text: 'NO ROOM' }; f.biteNext = nextBite(); q.bite = 0; continue; }
         if (--q.bite <= 0) { f.biteNext = nextBite(); G.audio.sfx('bump'); q.splash = { x: q.float.x, y: q.float.y, t: 14 }; q.missed = 90; }
       } else { if (q.missed > 0) q.missed--; if (b === 'a') { q.float = null; continue; }   // {A} with nothing on it: he pulls it in, to drop it again
         if (Date.now() >= f.biteNext) { q.bite = POLE.bite; G.audio.sfx('select'); } }
     }
     const got = q.got; fishBox.fishing = null; leftAt(f, 'biteAway'); G.input.clear(); HOST.wire.lastSent = ''; G.autosave();
-    if (got) G.toast((f.poleWear || 0) >= POLE.lasts ? 'FISH +1. THE POLE IS WORN OUT' : 'FISH +1');
+    if (got) G.toast('FISH +' + (q.n || 1) + ((f.poleWear || 0) >= POLE.lasts ? '. THE POLE IS WORN OUT' : ''));
   }
   addEventListener('pointerdown', e => {                          // a tap is {A} with the pole: it drops the float there, or strikes
     const q = fishBox.fishing; if (!q || !q.pole || e.target !== G.cv) return;

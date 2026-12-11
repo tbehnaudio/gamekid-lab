@@ -59,11 +59,13 @@
     /* CAMP: WHAT A TRIBE HAS BUILT (Tom, 2026-12-07: the points ladder, data.js BUILDS.pts). One of each kind standing inside the
        tribe's own camp counts, at its rung; more of a kind adds nothing. Flat points, not a rate: they are in the total for as
        long as the thing stands there. A trail torch counts planted, lit or not, not in somebody's hands. */
-    { const BL = HOST.TAB('BUILDS'), S = HOST.crew.season, campOf = tr => { const b = HOST.G.islandBeach && HOST.G.islandBeach(tr.camp); return b && HOST.G.survivorCampOf ? HOST.G.survivorCampOf(b.x, b.y) : null; };
+    { const BL = HOST.TAB('BUILDS'), CR = window.SURVIVOR_CATALOG.CRAFTS, S = HOST.crew.season, campOf = tr => { const b = HOST.G.islandBeach && HOST.G.islandBeach(tr.camp); return b && HOST.G.survivorCampOf ? HOST.G.survivorCampOf(b.x, b.y) : null; };
       ((S && S.tribes) || []).forEach(tr => { const camp = campOf(tr); if (!camp) return; const here = o => o.map === 'world' && HOST.G.survivorCampOf(o.x, o.y) === camp, got = {};
-        HOST.crew.things.forEach(c => { if (BL[c.kind] && BL[c.kind].pts && here(c)) got[c.kind] = 1; });
+        /* ONLY WHAT PLAYERS BUILD SCORES (Tom, 2026-12-10, 18:15: "A camp point would only come from something that you build, not a host
+           gift"). A thing the host placed (gift) or a tribe started with (start) never counts; a woven basket counts only if a player wove it (by). */
+        HOST.crew.things.forEach(c => { if (c.gift || c.start != null || !here(c)) return; if (BL[c.kind] && BL[c.kind].pts) got[c.kind] = 1; else if (CR[c.kind] && CR[c.kind].pts && c.by) got[c.kind] = 1; });
         (HOST.crew.ground || []).forEach(g => { if ((g.item === 'ttorch' || g.item === 'ttorch_l') && here(g)) got.ttorch = 1; });
-        Object.keys(got).forEach(k => out.push({ key: 'camp:' + tr.name + ':' + k, tribe: tr, cat: 'camp', what: HOST.cap(BL[k].name.toLowerCase()), v: BL[k].pts, rate: 0 })); }); }
+        Object.keys(got).forEach(k => out.push({ key: 'camp:' + tr.name + ':' + k, tribe: tr, cat: 'camp', what: HOST.cap((BL[k] || CR[k]).name.toLowerCase()), v: (BL[k] || CR[k]).pts, rate: 0 })); }); }
     if (HOST.botsMode() !== 'off') HOST.people.forEach(p => { if (!HOST.isBot(p) || !p.cast.bot || HOST.onLeave(p)) return; const B = HOST.botBelly(p.cast, now); out.push({ key: 'food:' + p.who, tribe: p.tribe || null, cat: 'food', what: p.who, v: B.fed || 0, rate: HOST.stepOfV(B.v) }); const W = HOST.botThirst(p.cast, now); out.push({ key: 'water:' + p.who, tribe: p.tribe || null, cat: 'water', what: p.who, v: Math.round(W.fed * 100) / 100, rate: ((HOST.TAB('THIRST')).pts[HOST.lvlOfW(W.v)]) || 0 }); });   // the computer players eat by the same belly (Tom, 2026-12-04)
     return out;
   }

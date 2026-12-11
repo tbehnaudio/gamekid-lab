@@ -225,6 +225,7 @@ See it all on `survivor_balance.html`.
 - The rate matters, not the total. Three tiers in every mechanic: easy pays least, hard pays most.
 - Players see no numbers between reveals. The score resets after each reveal.
 - TODO: score duration is a season setting; the reveal; the journal.
+- Camp points come only from what players build, never from a host gift: a thing the host places or a tribe starts with scores nothing (Tom, 2026-12-10).
 - Camp points decide nothing by rule (Tom, 2026-12-09). Immunity challenges are where a tribe wins. What points are worth is the host's call each time. No catch-up rule.
 - TODO a scoreboard for host and crew only: season totals, since the last challenge, and where from. Players keep their own count in the journal.
 - TODO camp work as a challenge the host sets on the fly (most fish, most firewood); tribe totals, hidden from other tribes.
@@ -400,7 +401,7 @@ See it all on `survivor_balance.html`.
 - The host sees the whole map as it is; only players' views are limited (2026-12-10). Shoals show with the fish left; traps with the fish waiting; the flint rock where it lies.
 
 ## Computer players: building and repair
-- They build everything a player can: the list runs woodrack, torch stand, table, chair, platform, bench, trap, drying rack, roof. They fill heaps after Break and put the roof up on a platform. Bamboo, twine and fronds, an armful a trip; the machete straight back. The bench: half each.
+- They build everything a player can: the list runs woodrack, torch stand, table, chair, platform, bench, trap, drying rack, roof, big fire, raft. Builders with their mat weave the tribe's baskets, one of each kind. The big fire's stones are carried an armful a trip. With no shoal to fish, they fish from the tribe's raft. They fill heaps after Break and put the roof up on a platform. Bamboo, twine and fronds, an armful a trip; the machete straight back. The bench: half each.
 
 ## The merge (simulator, 2026-12-10)
 - The merge squeezes time, not food: open-water fishing never runs out and every player is another fisher, so the merged tribe eats if it puts the hours in. No cap on open-water fish.
@@ -413,8 +414,14 @@ See it all on `survivor_balance.html`.
 - Every price, yield and regrowth time is one of 1, 2, 3, 4, 6, 8, 12, 16, 20, 30, 40, 60 (2026-12-10). Table 40 bamboo, torch stand 20, bench 20 bamboo and 4 twine.
 
 ## Woven baskets
-- On BUILD: small basket 6 pine leaves, big basket 12. Set down in front of you, empty. Food only (small 3 slots of 2, big 3 slots of 3). The host's baskets as before.
+- On BUILD: small basket 6 pine leaves, big basket 12. Set down in front of you, empty. A woven basket is worth 1 camp point, one of each kind at camp (C). Food only (small 3 slots of 2, big 3 slots of 3). The host's baskets as before.
 - A worn pole is mended for 1 bamboo and 1 twine (2026-12-10).
+
+## The big fire (BUILT 2026-12-10)
+- An upgrade on the fire pit: 30 stones (C). Stones go in while the small fire burns on; what goes in stays in. Done, it cooks twice as fast (C). No more points.
+
+## The raft (BUILT 2026-12-10)
+- 60 bamboo and 40 twine (C), 3 camp points (C). Set in the shallows, one step from land. Stood on, a pole or spear reaches the deep water: fish come twice as often and each catch is a big one, 2 fish (C).
 
 ## The test for a new chore
 - Does it feel like tending the fire? Easy to do, better done together, a reason to stay at camp. Camp points reward commitment, not skill (Tom, 2026-12-10).

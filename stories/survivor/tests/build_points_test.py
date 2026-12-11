@@ -19,7 +19,7 @@ with sync_playwright() as p:
     pg.click("#tab-cast [data-score='0']"); pg.wait_for_timeout(600)
     G = "(window.G || document.querySelector('#game').contentWindow.G)"
     lad = ev("() => { const B = %s.SURVIVOR_BUILDS; return Object.keys(B).map(k => [k, B[k].pts]); }" % G)
-    ok("the ladder: torch 1, rack 1, table 2, stand 2, chair 1, bench 2, platform 2, drying rack 1, fish trap 1, roofed shelter 3; the fire pit 0 (its fire is what pays)", dict(lad) == {"pit": 0, "ttorch": 1, "woodrack": 1, "table": 2, "torchstand": 2, "chair": 1, "bench": 2, "platform": 2, "dryrack": 1, "trap": 1, "shelter": 3}, lad)
+    ok("the ladder: torch 1, rack 1, table 2, stand 2, chair 1, bench 2, platform 2, drying rack 1, fish trap 1, roofed shelter 3, raft 3; the fire pit and the big fire 0 (its fire is what pays)", dict(lad) == {"pit": 0, "ttorch": 1, "woodrack": 1, "table": 2, "torchstand": 2, "chair": 1, "bench": 2, "platform": 2, "dryrack": 1, "trap": 1, "bigfire": 0, "raft": 3, "shelter": 3}, lad)
     tot = lambda n=1: float(ev("n => document.querySelector('#tab-cast .tcol:nth-child(' + n + ') .tscore b').textContent", n))
     row = lambda: ev("() => [...document.querySelectorAll('#tab-cast .tcol .srow')].map(e => e.innerText.replace(/\\n/g, ' ')).find(t => t.indexOf('Camp') >= 0)")
     ok("a Camp row, empty to start", row() and "0.0" in row() and tot() == 0, row())

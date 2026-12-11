@@ -436,6 +436,8 @@
     table: p => { p.rect(2, 14, 12, 1, PE); p.rect(2, 8, 1, 6, IN); p.rect(13, 8, 1, 6, IN); p.rect(4, 9, 1, 4, IN); p.rect(11, 9, 1, 4, IN); p.rect(0, 3, 16, 6, IN); p.rect(1, 4, 14, 3, AM); [3, 6, 9, 12].forEach(x => p.rect(x, 4, 1, 3, WN)); p.rect(1, 4, 14, 1, BT); p.rect(1, 7, 14, 1, WN); },
     crate: p => { p.rect(2, 14, 12, 1, PE); p.rect(2, 4, 12, 10, IN); p.rect(3, 5, 10, 8, AM); [7, 10].forEach(y => p.rect(3, y, 10, 1, WN)); p.rect(3, 5, 1, 8, WN); p.rect(12, 5, 1, 8, WN); p.rect(2, 3, 12, 2, IN); p.rect(3, 3, 10, 1, BT); p.px(4, 6, BT); p.px(11, 6, BT); p.px(4, 12, WN); p.px(11, 12, WN); p.px(7, 8, CR); },
     crate_e: p => { p.rect(2, 14, 12, 1, PE); p.rect(2, 5, 12, 9, IN); p.rect(3, 6, 10, 7, AM); p.rect(4, 6, 8, 2, IN); [9, 11].forEach(y => p.rect(3, y, 10, 1, WN)); p.rect(3, 6, 1, 7, WN); p.rect(12, 6, 1, 7, WN); p.rect(11, 1, 4, 2, IN); p.rect(12, 1, 2, 1, BT); p.rect(13, 3, 1, 3, IN); },   // the lid off, leaning on a corner
+    /* the raft (BUILDS.raft): bamboo poles lashed side by side, sitting on the shallows (a stand-in picture) */
+    raft: p => { p.rect(1, 13, 14, 2, PE); [2, 5, 8, 11].forEach(x => { p.rect(x, 2, 3, 11, IN); p.rect(x + 1, 3, 1, 9, AM); p.px(x + 1, 2, BT); }); [4, 9].forEach(y => { p.rect(1, y, 14, 1, IN); p.rect(2, y, 12, 1, WN); }); },
     basket_s: p => { p.rect(4, 14, 8, 1, PE); p.rect(4, 8, 8, 6, IN); p.rect(3, 9, 10, 3, IN); p.rect(5, 9, 6, 4, AM); p.rect(4, 10, 8, 1, BT); p.rect(4, 12, 8, 1, WN); [5, 7, 9].forEach(x => p.px(x, 11, WN)); [6, 8, 10].forEach(x => p.px(x, 9, BT)); p.rect(4, 7, 8, 1, IN); p.rect(5, 7, 6, 1, CR); },
     basket_l: p => { p.rect(2, 14, 12, 1, PE); p.rect(2, 8, 12, 6, IN); p.rect(1, 9, 14, 3, IN); p.rect(3, 9, 10, 4, AM); p.rect(2, 10, 12, 1, BT); p.rect(2, 12, 12, 1, WN); [3, 5, 7, 9, 11].forEach(x => p.px(x, 11, WN)); [4, 6, 8, 10, 12].forEach(x => p.px(x, 9, BT)); p.rect(2, 7, 12, 1, IN); p.rect(3, 7, 10, 1, CR); p.rect(4, 3, 1, 4, IN); p.rect(11, 3, 1, 4, IN); p.rect(5, 2, 6, 1, IN); p.px(5, 3, WN); p.px(10, 3, WN); }
   };
@@ -447,11 +449,16 @@
     const wood = p => { p.rect(4, 11, 8, 1, AM); p.rect(5, 10, 6, 1, PE); p.px(4, 11, IN); p.px(11, 11, IN); p.px(6, 12, AM); p.px(9, 12, AM); };
     const flame = p => { p.rect(5, 7, 6, 5, RB); p.rect(6, 5, 4, 2, RB); p.px(7, 4, RB); p.px(9, 3, RB); p.rect(6, 8, 4, 4, AM); p.rect(7, 6, 2, 2, AM); p.rect(7, 9, 2, 3, BT); p.px(8, 8, BT); p.px(5, 6, AM); p.px(10, 6, AM); };
     const pot = p => { p.rect(6, 1, 4, 1, IN); p.px(5, 2, IN); p.px(10, 2, IN); p.rect(3, 3, 10, 1, IN); p.rect(4, 4, 8, 5, IN); p.rect(5, 4, 6, 4, PW); p.px(5, 4, LV); p.px(5, 5, LV); p.px(5, 6, LV); };
+    const OUT = [[0, 8], [0, 11], [0, 14], [3, 15], [6, 15], [9, 15], [12, 15], [14, 14], [14, 11], [14, 8], [1, 6], [5, 6], [9, 6], [13, 6]];
+    const outer = p => OUT.forEach(q => { p.rect(q[0], q[1], 2, 1, IN); p.px(q[0], q[1], LV); p.px(q[0] + 1, q[1], CR); });
+    const some = p => OUT.filter((q, i) => i % 3 === 0).forEach(q => { p.rect(q[0], q[1], 2, 1, IN); p.px(q[0], q[1], LV); p.px(q[0] + 1, q[1], CR); });
     const low = p => { p.rect(6, 9, 4, 3, RB); p.rect(7, 8, 2, 1, RB); p.rect(7, 10, 2, 2, AM); p.px(8, 11, BT); };                                      // a small flame, barely over the sticks
     const high = p => { flame(p); p.rect(6, 2, 4, 3, RB); p.px(7, 1, RB); p.px(9, 0, RB); p.px(5, 4, RB); p.px(10, 3, RB); p.rect(7, 3, 2, 3, AM); p.px(8, 4, BT); p.px(4, 7, AM); p.px(11, 8, AM); };   // a tall one, licking up
     [['', []], ['_w', [wood]], ['_lit1', [wood, low]], ['_lit2', [wood, flame]], ['_lit3', [wood, high]], ['_lit', [wood, flame]]].forEach(([n, parts]) => {
       G.ISLAND_ART['firepit' + n] = p => { ring(p); parts.forEach(d => d(p)); };
       G.ISLAND_ART['firepit' + n + '_pot'] = p => { ring(p); parts.forEach(d => d(p)); pot(p); };
+      /* the big fire (BUILDS.bigfire): an outer ring of stones round the small one; going up, a few of them already laid (stand-in pictures) */
+      [['_big', outer], ['_up', some]].forEach(([b, r]) => { G.ISLAND_ART['firepit' + n + b] = p => { r(p); ring(p); parts.forEach(d => d(p)); }; G.ISLAND_ART['firepit' + n + '_pot' + b] = p => { r(p); ring(p); parts.forEach(d => d(p)); pot(p); }; });
     });
   })();
 
