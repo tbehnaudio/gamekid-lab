@@ -5370,3 +5370,7 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - Snails 20 to 80 tiles out. Faint dark shapes in the dark within 4 tiles (C). Lizards and snakes on their own (a lizard every 90 to 240 s standing still by day, 1 in 4 a snake, C). Landmarks (ruined hut, overturned canoe, tiki head, shipwreck) as host hiding places, stand-in pictures. Knowledge locks on every hiding place (night, in hand, facing), set on the host's Inside card. The shelter's inside view: {A} at the roofed shelter.
 - Conflict to settle: the inside view was decided "room for 14", and later "it fits what it shows". Built as what it shows: 3 beds, one a tile. Room for 14 waits on a bigger shelter.
 - Raft past the reef: later (Tom).
+
+### 2026-12-11 03:10, by voice: a cleanup round next. A DECISION, NOT BUILT (waits on "build")
+- Claude asked: fix the failing net test and tidy up before anything new? Tom: "Yes, I want to do that."
+- Host scenery placing (Tom floated, still open): "it might be good if they could place it anywhere without restriction ... maybe it can go anywhere, except for a place where there's already another placed item." As built, the host can place only on clear ground and never on something already placed (a crate, a fire, a mat or a person), so nothing gets wiped. The canoe under a tree came from the test setting it down directly, not from the host screen.
