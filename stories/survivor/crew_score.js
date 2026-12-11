@@ -123,8 +123,8 @@
     const sat = HOST.people.filter(p => p.chair && inChair(p)).map(p => ({ who: p.who, x: p.x, y: p.y })), was = JSON.stringify(HOST.crew.sitting || []);
     if (JSON.stringify(sat) !== was) { HOST.crew.sitting = sat; any = true; }
     if (roofTick(now)) any = true;
-    /* THE TRAIL TORCHES BURN OUT AT DAWN (Tom, 2026-12-10): each planted one lit before the island's last dawn goes out; lit again with a husk */
-    { const dawn = HOST.SCH.islandDawn ? HOST.SCH.islandDawn(S, now) : 0, C = HOST.crew; if (dawn && (C.torchDawn || 0) < dawn) { (C.ground || []).forEach(g => { if (g.item === 'ttorch_l' && (g.lit || 0) < dawn) { g.item = 'ttorch'; delete g.lit; } }); C.torchDawn = dawn; any = true; } }   // who is in which chair: one to a chair (data.js, chairSit)
+    /* THE TRAIL TORCHES BURN OUT AT DAWN (Tom, 2026-12-10): each planted one that has burnt its nights (TUNE.ttorch.nights; 2026-12-11: longer) goes out; lit again with a husk */
+    { const dawn = HOST.SCH.islandDawn ? HOST.SCH.islandDawn(S, now) : 0, C = HOST.crew; if (dawn && (C.torchDawn || 0) < dawn) { const dawnN = HOST.SCH.islandDawn(S, now, window.SURVIVOR_CATALOG.TUNE.ttorch.nights); (C.ground || []).forEach(g => { if (g.item === 'ttorch_l' && (g.lit || 0) < dawnN) { g.item = 'ttorch'; delete g.lit; } }); C.torchDawn = dawn; any = true; } }   // who is in which chair: one to a chair (data.js, chairSit)
     if (any) HOST.quiet();
   }
   const LVLWORD = ['out', 'low', 'medium', 'high'];
