@@ -240,7 +240,7 @@ See it all on `survivor_balance.html`.
 
 ## Sleep and sitting (TODO)
 - Log off on your mat at night, in a chair by day. Something is always earning.
-- A pillow (BUILT 2026-12-11): it works only laid on a mat. Set down on a laid mat it lies there, its own thing; A takes the pillow first, into the hands, then the mat. Whoever sleeps on that mat earns a little more an hour: woven 0.05 (small on purpose: a fun thing to make), real 0.2 (Tom), on top of what is under the mat. In a backpack it does nothing. Woven pillow: 2 pine leaves on BUILD. The real one is a reward. (The ladder of 3 December, 0.25 / 0.375 / 0.5 and 0.75 in a shelter, is replaced by the dials in `TUNE.sleep`.)
+- A pillow (BUILT 2026-12-11): it works only laid on a mat. Set down on a laid mat it lies there, its own thing; A takes the pillow first, into the hands, then the mat. Whoever sleeps on that mat earns a little more an hour: woven 0.05 (small on purpose: a fun thing to make), real 0.25 (Tom), on top of what is under the mat. In a backpack it does nothing. Woven pillow: 2 pine leaves on BUILD. The real one is a reward. (The ladder of 3 December, 0.25 / 0.375 / 0.5 and 0.75 in a shelter, is replaced by the dials in `TUNE.sleep`.)
 - Chair by day 0.25. Sitting is only on a chair, bench or hammock, once one is built. Chair BUILT: 6 bamboo on BUILD, A to sit, a step off to stand, one to a chair.
 - Mat: woven from 3 pine leaves, on BUILD, with the marker like anything else; it lies where it was made and is picked up (2026-12-11). Always on the list. A player carries one. BUILT. Woven pillow: 2 pine leaves (not built). A real pillow is a reward.
 - Asleep: out of the game 30 s, on your own mat, at night, not on leave or a trip. Paid on night hours, so a late page catches up. BUILT for the mat rung.
@@ -429,7 +429,7 @@ See it all on `survivor_balance.html`.
 - The players name the merged tribe among themselves and tell the host, who types it in (Tom, 2026-12-11). No naming screen. NOT BUILT.
 - The Merge event's stages (decided 2026-12-11, NOT BUILT): Bring them in, Drop your buffs, Hand out buffs (wrapped; each player opens theirs; the merge colour is a secret until then), To the new camp. Swap gets the same Hand out buffs stage.
 - At the merge the host moves the players to the merged beach; they do not walk it themselves (Tom, 2026-12-11). NOT BUILT.
-- Swap (BUILT 2026-12-11): an event with four steps: Bring them in, Drop your buffs, Hand out buffs, Send home. They drop their buffs and each draws a wrapped one; the colour inside is their tribe. The draw is random: an even number of each colour in the bag. The tribes keep their names, colours and camps.
+- Swap (BUILT 2026-12-11): an event with four steps: Bring them in, Drop your buffs, Hand out buffs, Send home. They drop their buffs and each draws a wrapped one; the colour inside is their tribe. The draw is random: an even number of each colour in the bag. The host picks how many tribes come out, more or fewer (2 to 5); kept tribes keep their names, colours and camps; a new one gets the next colour and the next free camp beach, set up by hand. A swap and the merge each take a split on the scoreboard, and every split keeps the tribes and lineups of its moment.
 - The merge squeezes time, not food: open-water fishing never runs out and every player is another fisher, so the merged tribe eats if it puts the hours in. No cap on open-water fish.
 
 ## Time

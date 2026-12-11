@@ -17,7 +17,7 @@ for i in range(60):
 pg.wait_for_timeout(2600)
 C = ev("() => { const C = window.SURVIVOR_CATALOG; return { craft: C.CRAFTS.wpillow, thing: C.THINGS.wpillow, sl: C.TUNE.sleep }; }")
 check("the catalogue: WOVEN PILLOW, 2 pine leaves, lies where it is woven; a little more sleep for the woven one, more for the real one (%s, %s)" % (C["sl"]["pillowWoven"], C["sl"]["pillowReal"]),
-      C["craft"]["needs"] == {"leaf": 2} and C["craft"]["lays"] == "wpillow" and C["thing"]["word"] == "WOVEN PILLOW" and C["sl"]["pillowWoven"] == 0.05 and C["sl"]["pillowReal"] == 0.2, C)
+      C["craft"]["needs"] == {"leaf": 2} and C["craft"]["lays"] == "wpillow" and C["thing"]["word"] == "WOVEN PILLOW" and C["sl"]["pillowWoven"] == 0.05 and C["sl"]["pillowReal"] == 0.25, C)
 # weave one: the marker, two leaves in, and it lies there to pick up
 ev("() => { const f = G.S.flags; f.hand = null; f.leaf = 2; f.mat = 0; f.matAt = null; f.mat2 = 0; }")
 items = mk.make(pg, ev, "WOVEN PILLOW", give=True, pick=None)
