@@ -61,7 +61,8 @@ def fire(hours):
 fire(-1); face("up"); pg.keyboard.press("z"); pg.wait_for_timeout(800); close(); check("a cold fire does not light it", hand() == "ttorch", hand())
 ev("() => { G.S.flags.flint = 1; }"); check("a flint in the pack does not light it either (nothing offers to)", hand() == "ttorch")
 fire(3); face("up"); ev("() => { G.S.flags.husk = 0; }"); pg.keyboard.press("z"); pg.wait_for_timeout(800); close(); check("a burning fire does not light it without a husk", hand() == "ttorch", hand())
-ev("() => { G.S.flags.husk = 3; }"); pg.keyboard.press("z"); pg.wait_for_timeout(800); close(); check("with a husk a burning fire lights it, and the husk is burnt", hand() == "ttorch_l" and F("husk") == 2, [hand(), F("husk")]); pg.wait_for_timeout(300); L.shot(o + "3_lit_in_hand.png")
+ev("() => { G.S.flags.husk = 3; }"); pg.keyboard.press("z"); pg.wait_for_timeout(800); close(); check("with a husk a burning fire lights it, and the husk is burnt", hand() == "ttorch_l" and F("husk") == 2, [hand(), F("husk")])
+check("lighting it is a doer job: a quarter point (2026-12-11)", ev("() => (G.S.flags.doer || {}).torch") == 1 and ev("() => window.SURVIVOR_CATALOG.TUNE.doer.torch") == 0.25, ev("() => G.S.flags.doer")); pg.wait_for_timeout(300); L.shot(o + "3_lit_in_hand.png")
 # lit in the hand it lights the map round him
 check("lit in his hand, it lights the map where he stands", ev("() => G.survivorMap.lights().some(q => q[2] === 'hand')") and ev("() => { const a = G.islandPlace(); return G.survivorMap.lit(a.x - 4, a.y + 2); }"))
 # plant it; it stays lit; it lights the map; the fire can go cold

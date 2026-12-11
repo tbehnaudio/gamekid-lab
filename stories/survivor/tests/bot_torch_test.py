@@ -40,6 +40,7 @@ with sync_playwright() as p:
     ok("a builder sets about a trail torch (%s)" % sc, got == "torch", [got, sc])
     ok("one cane cut by hand: no machete, no frond", canes() == 1 and mach() == m0 and fr(A) == f0, [canes(), mach(), fr(A)])
     ok("it stands where the lattice said, built by them, lit at the camp fire for a husk (after %s s)" % k, t1 == [[sp["x"], sp["y"], "ttorch_l", A]] and c["pack"].get("husk") == 1 and not any(c["pack"].get(q) for q in ("bamboo", "ttorch", "ttorch_l")), [t1, sp, c["pack"]])
+    dz = ev("(n) => CREWVIEW.crew.season.cast.find(q => q.name === n).doer || null", A); ok("lighting it counted as a doer job (a quarter point)", (dz or {}).get("torch") == 1, dz)
     fire = ev("() => { const f = CREWVIEW.crew.things.find(c => c.id === 'tfire'); return [f.x, f.y]; }"); d1 = ((sp["x"] - fire[0]) ** 2 + (sp["y"] - fire[1]) ** 2) ** 0.5
     ok("spaced from the fire so their light just meets (%.1f tiles apart; light reaches 8)" % d1, 10.5 <= d1 <= 20, d1)
     # the second, then their share is done

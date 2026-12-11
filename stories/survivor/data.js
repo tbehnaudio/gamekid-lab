@@ -1563,7 +1563,7 @@
     if (TRAIL[l.item] && TRAIL[f.hand] && l.item !== f.hand) {   // one of the two is burning: flame passes from torch to torch
       const here0 = ISLAND.where(G.mapId, q.x, q.y);
       if (carried('husk') < 1) { G.audio.sfx('bump'); G.toast('IT NEEDS A HUSK'); return true; }   // the one being lit burns a husk (Tom, 2026-12-10)
-      f.husk--;
+      f.husk--; doer('torch');   // (a quarter doer point a lighting, 2026-12-11)
       if (f.hand === 'ttorch_l') { const g = ground().find(o => same(o, here0)); if (g) { liftAt(here0); g.item = 'ttorch_l'; g.lit = Date.now(); layAt(g, 'ttorch_l'); crewSave(); } }
       else { f.hand = 'ttorch_l'; f.handLit = Date.now(); }
       G.audio.sfx('select'); G.flash && G.flash(2); G.toast('LIT'); wire.lastSent = ''; G.autosave(); return true; }
@@ -1599,7 +1599,7 @@
     if (TRAIL[id] && fireAhead(q)) {                            // a trail torch at the camp fire: a burning fire lights it. No flint lights a torch (Tom, 2026-12-07)
       const w = ISLAND.where(G.mapId, q.x, q.y), pit = (crew.things || []).find(c => c.kind === 'firepit' && same(c, w)), lit = !!pit && lvlAt(pit, Date.now()) > 0;
       if (id === 'ttorch' && lit && carried('husk') < 1) return async () => { G.audio.sfx('bump'); G.toast('IT NEEDS A HUSK'); };   // a torch burns a coconut husk a night (Tom, 2026-12-10)
-      if (id === 'ttorch' && lit) return async () => { f.husk--; f.hand = 'ttorch_l'; f.handLit = Date.now(); G.audio.sfx('select'); G.flash && G.flash(2); G.toast('LIT'); wire.lastSent = ''; G.autosave(); };
+      if (id === 'ttorch' && lit) return async () => { f.husk--; doer('torch'); f.hand = 'ttorch_l'; f.handLit = Date.now(); G.audio.sfx('select'); G.flash && G.flash(2); G.toast('LIT'); wire.lastSent = ''; G.autosave(); };
       if (id === 'ttorch') return async () => { G.audio.sfx('bump'); G.toast('THE FIRE IS COLD'); };
       return async () => { await fireUse(q.x, q.y); }; }
     if (fireAhead(q)) { const c0 = crewAt(G.mapId, q.x, q.y); if (c0 && c0.up && upWants(c0.up).some(k => carried(k) > 0)) return async () => upGive(c0); return async () => { stow(true); await fireUse(q.x, q.y); }; }          // the fire's own choices: feed it, cook
