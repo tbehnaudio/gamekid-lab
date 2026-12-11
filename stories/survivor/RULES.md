@@ -410,6 +410,9 @@ See it all on `survivor_balance.html`.
 - TODO: a way to simulate whole seasons, replayable, to a merge, final three and jury vote. A simulated challenge is skill, nudged by condition, plus an equal random swing.
 - TODO: name mixer from Survivor names, never a real name.
 
+## The host's page: where buttons go (2026-12-11)
+- A card's X is at the left, before its title. Buttons that do things are on the right, by the thumb. Never an X right above a button that does something.
+
 ## The journal (built 2026-12-11)
 - Every player has one, in the backpack, after their things; it takes none of the nine squares and can never be taken out, held, laid or stolen. Nor can the map or the canteen be stolen.
 - Four pages to write on, 240 letters each; then the players' key: WHAT PAYS and WHAT THINGS COST, read from the catalogue.
