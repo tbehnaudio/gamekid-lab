@@ -5587,3 +5587,8 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - Tom: "You can make that sheet, but I have a feeling that we're gonna figure out that it's not gonna cover enough, and or covering the wrong things, and we're gonna need to change it. So keep that in mind."
 - Written in `HANDOFF.md` as a first draft that says so, with the rule that whoever finds a gap fixes the sheet in the same branch.
 
+### 2026-12-11 08:53, by voice: two builds
+- Claude's pick: the small things first, the hut second with its own economy check. Tom: "Yes. Two builds sounds good to me. If that's what sounds good to you."
+- Build 1 (on "build"): Day and Night on Events; the shoal icon; tap to inspect; Always on the Schedule picker; the host's hands on the tiles; the Settings foot; 26 days; pot, machete and flint by default (the grade check); Backpack on the player card; In play; no vote at Tribal.
+- Build 2: the hut (walls, the order shown a step at a time, 13 inside, Break and the spill, mats and backpacks left inside), with the simulator setting the wall's price.
+
