@@ -95,7 +95,8 @@
            ordinary job (shake, talk, open).
        A2  puts down what he holds. Empty-handed it picks up what he faces, the same as A. One press: nothing is held down, and
            nothing flies to him from a distance. */
-  function hitA() {
+  function hitA() { if (G.survivorCritterGrab && G.survivorCritterAhead && G.survivorCritterAhead()) { G.survivorCritterGrab(); return; }   // a lizard in front: it darts off (game_body.js, LIZARDS AND SNAKES)
+
     const q0 = facing(null);                             // A never turns him: it acts on what he faces, as A always did
     if (q0.kind === 'loose' && H() && H().grab()) return;                      // a thing lying there: into the hands
     strikeUntil = G.tick + SWING; strikeWall = Date.now();

@@ -13,7 +13,7 @@ with sync_playwright() as p:
     pg.click("#tools [data-tool=gear]"); pg.wait_for_timeout(500); ev("() => { CREWVIEW.fillAll(); document.querySelector('#begin').click(); }"); pg.wait_for_timeout(800)
     ev("() => { CREWVIEW.crew.season.cast.forEach(c => { delete c.unplaced; }); CREWVIEW.skipOpening(true); }"); pg.wait_for_timeout(2000)
     T = ev("() => window.SURVIVOR_CATALOG.TUNE.snail")
-    ok("the catalogue: 0.35 a player a night, 10 to 60 tiles out, on open ground beside a bush, a tree or bamboo", T["perHead"] == 0.35 and T["band"] == [10, 60] and "g" in T["ground"] and "b" in T["shade"], T)
+    ok("the catalogue: 0.35 a player a night, 20 to 80 tiles out, on open ground beside a bush, a tree or bamboo", T["perHead"] == 0.35 and T["band"] == [20, 80] and "g" in T["ground"] and "b" in T["shade"], T)
     SN = "() => (CREWVIEW.crew.ground || []).filter(g => g.snail).map(g => [g.x, g.y, g.snail])"
     H = 3600000; t0 = ev("() => Date.now()")
     ev("() => { const S = CREWVIEW.crew.season; window.SURVIVOR_SCHEDULE.islandTurn(S, 'day', Date.now()); }"); ev("() => CREWVIEW.snailTick(Date.now() + 1000)")
@@ -27,7 +27,7 @@ with sync_playwright() as p:
     for s in late: got[s[2]] = got.get(s[2], 0) + 1
     ok("one by one through the night: a few at first (%d), the night's share by its end (%s)" % (len(early), got), len(early) < len(late) and got == want, [early, got, want])
     where = ev("(L) => { const G = document.querySelector('#game').contentWindow.G; return L.map(([x, y, k]) => { const tr = CREWVIEW.crew.season.tribes.find(t => t.name === k), b = G.islandBeach(tr.camp); const SN = window.SURVIVOR_CATALOG.TUNE.snail; return [G.islandGround(x, y), Math.round(Math.hypot(x - b.x, y - b.y)), [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => SN.shade.includes(G.islandGround(x + i, y + j)))]; }); }", late)
-    ok("each on open ground beside a bush, tree or bamboo, 10 to 60 tiles from its camp (%s)" % where, len(where) > 0 and all(g in ("g", "G", "q", "y") and sh and 10 <= d <= 61 for g, d, sh in where), where)
+    ok("each on open ground beside a bush, tree or bamboo, 20 to 80 tiles from its camp (%s)" % where, len(where) > 0 and all(g in ("g", "G", "q", "y") and sh and 20 <= d <= 81 for g, d, sh in where), where)
     ev("() => { const S = CREWVIEW.crew.season; window.SURVIVOR_SCHEDULE.islandTurn(S, 'day', Date.now()); }"); ev("(t) => CREWVIEW.snailTick(t)", t0 + 5.5 * H)
     ok("at dawn those left crawl away", ev(SN) == [], ev(SN))
     # a computer player who minds food picks one up
