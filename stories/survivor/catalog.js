@@ -200,7 +200,7 @@
     sleep:  {mat: 0.25, platform: 0.35, roof: 0.5, worn: [0.45, 0.4], chair: 0.25, chairHours: 2, pair: 0.5, pairHours: 2},   // points an hour of night asleep pays: on a mat on the ground, on the shelter platform, under the roof (C: 0.35, 0.5; Tom, 2026-12-10, "that ladder sounds correct"); in a chair
     /* ---- the camp */
     fire:   {hours: 8, stick: 1, pot: 3, carry: 6, near: 3, water: 2, pts: [0, 1, 2, 3], cook: [0, 1, 1.5, 2]},   // hours a full fire burns; what a stick adds; ...; the points and the cooking speed of each level (what a tree gives: RESOURCES.tree)
-    ttorch: {nights: 2},   // a trail torch, lit with one husk, burns this many nights before it goes out at dawn (Tom, 2026-12-11, 01:20: "Let's have them stay lit longer"; C)
+    ttorch: {nights: 3},   // a trail torch, lit with one husk, burns this many nights before it goes out at dawn (Tom, 2026-12-11, 01:20: "Let's have them stay lit longer"; 01:23: "Let's make it last three nights")
     bigfire: {cook: 2},   // the big fire cooks this many times as fast (C)
     raft: {wait: 0.5, fish: 2},   // from the raft: the wait for a fish times this, and each catch is this many fish, a big one (C)
     /* ---- carrying and reaching */

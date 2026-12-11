@@ -5315,3 +5315,7 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - Tom (01:20), on husks running short: "Let's have them stay lit longer." (01:22) "That could be okay because if you put torches up on different days, it's sort of like you have to do a few torches on this night, a few on this night go out."
 - **Built:** one husk lights a trail torch for **2 nights** (C, TUNE.ttorch.nights); it goes out at the dawn after its second night. Torches lit on different nights go out on different mornings, so a camp relights a few each night.
 - **Simulator:** with two nights a husk, torch-nights lit rise from about a quarter to about half (45 to 55% at six or eight players, 66% at twelve); coconuts used stay about 144 of 192. Grades unchanged: 100 / 86 / 76.
+
+### 2026-12-11 01:23, by voice: a torch burns three nights on one husk. A DECISION, BUILT
+- Tom, after Claude offered three or four nights (relighting twelve torches every night was a chore; "How bad would it be if they never burned out?"; Claude: the upkeep and the husks' job would go): "Yes. Let's make it last three nights."
+- **Built:** TUNE.ttorch.nights 3 (was 2). Simulator: torch-nights lit about 63 to 75% for a tribe of six or eight, 94% at twelve; coconuts used about 144 of 192. Grades unchanged.
