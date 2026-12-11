@@ -194,9 +194,22 @@
     { id: 'mail', name: 'Tree mail', icon: '🌴✉', stages: [{ id: 'do', name: 'Tree mail', panel: 'treeMail' }] },
     { id: 'swap', name: 'Swap', icon: '🔀', stages: [{ id: 'do', name: 'Swap the tribes', controls: [
       { c: 'button', label: 'Swap the tribes', id: 'evswap', cls: 'warn', do: 'swap' }] }] },
-    { id: 'merge', name: 'Merge', icon: '🤝', stages: [{ id: 'do', name: 'Merge', controls: [
-      { c: 'line', text: 'Not built yet.', hint: true },
-      { c: 'button', label: '🤝 Drop your buffs', id: 'evmerge', cls: 'quiet', do: 'mergeCut' }] }] }
+    /* THE MERGE (Tom, 2026-12-11, 08:54 to 08:59: "The host moves them"; "that would be an event"; "another thing in the little timeline there
+       for handing out new buffs"; the colour "will stay a secret, and then they'll know ... what camp they're all going to"). Four steps:
+       bring them in; drop your buffs (they come off, and lie where each player stood for the host to collect); hand out buffs (wrapped;
+       each player opens their own, and only then sees the colour; once all are open they are one tribe); to the new camp (the host picks
+       the camp beach and sends them home to it). The players name the tribe among themselves; the host types it in (Settings). */
+    { id: 'merge', name: 'Merge', icon: '🤝', leaves: ['out', 'leave', 'exile'], ready: 'gathered', trip: 'event', stages: [
+      { id: 'in', name: 'Bring them in', early: true, arrive: true, controls: BRING('arena') },
+      { id: 'drop', name: 'Drop your buffs', early: true, panel: 'mergeDrop' },
+      { id: 'buffs', name: 'Hand out buffs', early: true, doneWhen: 'buffsOpen', panel: 'mergeBuffs' },
+      { id: 'camp', name: 'To the new camp', early: true, controls: [
+        { c: 'option', label: 'The camp', from: 'campBeaches', key: 'camp', first: 0, id: 'mergecamp' },
+        { c: 'status' },
+        { c: 'how', when: 'canSendHome' },
+        { c: 'button', label: '⛵ Send them to the new camp', id: 'mergesend', do: 'sendHome', when: 'tripThere' },
+        { c: 'button', label: '⛵ Send them to the new camp', id: 'mergeback', do: 'sendRoamersHome', when: ['!trip', 'roamersOut'] },
+        { c: 'line', line: 'nobodyOut', hint: true, when: ['!trip', '!roamersOut'] }] }] }
   ];
   const CONTROLS = ['status', 'who', 'where', 'how', 'left', 'option', 'line', 'button'];
   /* WHERE A PLAYER STANDS (Tom, 2026-12-08): each standing and the host's words for it. An event's "leaves" names these. */

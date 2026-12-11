@@ -83,7 +83,7 @@
   let crew = read();
   /* a game window writes the shared list too (one world: what lies about, mats, packs, palms). What only the host decides, the
      season and its schedule, stays the host's own whatever comes back from a game window */
-  const HOSTS = ['season', 'schedule', 'weather', 'play', 'jour', 'floor', 'hostPack'];   // (a challenge game, a journey and the floor are the host's too: 2026-12-11)   // (the weather is the host's: Tom, 2026-12-09)
+  const HOSTS = ['season', 'schedule', 'weather', 'play', 'jour', 'floor', 'hostPack', 'buffs'];   // (a challenge game, a journey and the floor are the host's too: 2026-12-11)   // (the weather is the host's: Tom, 2026-12-09)
   function keepMine(c) { HOSTS.forEach(k => { if (crew && crew[k] !== undefined) c[k] = crew[k]; }); return c; }
   const SEA = window.SURVIVOR_SEASON || null;                  // setting up a season: rules, tribes, cast (season.js)
   if (SEA && !crew.season) crew.season = SEA.fresh();
@@ -133,11 +133,15 @@
     return out;
   }
   const seatCast = () => { try { return localStorage.getItem('survivor-seat') === 'cast'; } catch (e) { return false; } };   // the Player side is the host (Tom, 2026-12-03): no castaway is this device's, except in the tests
+  /* WHAT BUFF A PLAYER WEARS NOW (the Merge event, 2026-12-11). Their tribe's colour; bare-headed ('b' and the colour) once they have dropped
+     it; the new colour once they have opened the wrapped one. crew.buffs is the host's: { color, bare: {id}, open: {id: colour}, out } */
+  const buffOf = c => { const B = crew.buffs, tr = crew.season.tribes[c.tribe] || crew.season.tribes[0]; if (B && B.open && B.open[c.id] != null) return B.open[c.id]; if (B && B.bare && B.bare[c.id]) return 'b' + tr.color; return tr.color; };
+  function restyle() { people.forEach(p => { if (!p.cast || !G.survivorLook) return; const b = buffOf(p.cast); p.style = G.survivorLook(p.cast.look, b, true, false); p.bare = G.survivorLook(p.cast.look, b, false, false); }); lastCast = ''; lastHostCast = ''; sendJoin(); }
   function castPeople() {
     const S = crew.season, was = people.find(p => p.real); people.length = 0; const spots = {};
     S.cast.forEach(c => {
       const tr = S.tribes[c.tribe], list = spots[c.tribe] || (spots[c.tribe] = campSpots(tr.camp, S.cast.filter(q => q.tribe === c.tribe).length + 2)), at = list.shift() || { x: 0, y: 0 };
-      const p = { who: c.name, cast: c, tribe: tr, style: G.survivorLook(c.look, tr.color, true, false), bare: G.survivorLook(c.look, tr.color, false, false), map: 'world', x: at.x, y: at.y, home: at, dir: 'down', seen: true, wait: 20 + Math.random() * 240, last: null, trail: [], has: [] };
+      const p = { who: c.name, cast: c, tribe: tr, style: G.survivorLook(c.look, buffOf(c), true, false), bare: G.survivorLook(c.look, buffOf(c), false, false), map: 'world', x: at.x, y: at.y, home: at, dir: 'down', seen: true, wait: 20 + Math.random() * 240, last: null, trail: [], has: [] };
       if (S.me === c.id && seatCast() && c.unplaced) p.mine = true;   // this device's player, waiting in the queue: moved like everyone else until let in
       else if (S.me === c.id && seatCast()) { p.real = true; p.seen = false; if (was && was.seen) Object.assign(p, { map: was.map, x: was.x, y: was.y, dir: was.dir, pack: was.pack, packAt: was.packAt, matAt: was.matAt, chair: was.chair || null, has: was.has || [], seen: true }); }
       if (c.cpu !== false && c.bot) { if (c.bot.matAt) p.matAt = c.bot.matAt; if (c.bot.off) { if (c.bot.off.where) { p.x = c.bot.off.x; p.y = c.bot.off.y; if (c.bot.off.where === 'chair') p.chair = { map: 'world', x: p.x, y: p.y }; } else p.seen = false; } }   // a computer player logged off stays on its mat or in its chair, or is gone
@@ -153,7 +157,7 @@
   function sendJoin() {                                         // tell the game who its player is this season (or nobody, when the season ends)
     const S = crew.season, c = S.begun ? S.cast.find(q => q.id === S.me) : null, p = c && people.find(q => q.cast === c);
     sentWait = !!(c && (c.unplaced || c.gone));                             // waiting: their screen shows only the logo. here: where they stand when they are let in
-    if (chan) chan.postMessage({ t: 'join', me: c ? { id: c.id, name: c.name, tribe: S.tribes[c.tribe].name, look: c.look, buff: S.tribes[c.tribe].color, at: p.home, waiting: sentWait, here: p.seen && p.map === 'world' && !p.away ? { x: p.x, y: p.y } : null } : null });
+    if (chan) chan.postMessage({ t: 'join', me: c ? { id: c.id, name: c.name, tribe: S.tribes[c.tribe].name, look: c.look, buff: buffOf(c), at: p.home, waiting: sentWait, here: p.seen && p.map === 'world' && !p.away ? { x: p.x, y: p.y } : null } : null });
   }
   const queued = p => !!(p && p.mine && p.cast && p.cast.unplaced);   // this device's player, still in the queue: moved like everyone else
   function checkQueue() {                                       // the player on this device was let in (by The opening, or a Move): from now on their game moves them
@@ -205,6 +209,7 @@
       if (d.t === 'pos' && d.who === 'HOST') hearHost(d);
       else if (d.t === 'pos') hear(d);
       else if (d.t === 'alive') { lastAlive[d.who] = Date.now(); }
+      else if (d.t === 'play' && d.what === 'buff') buffOpened(d.who);   // a player opened their wrapped buff (the Merge event)
       else if (d.t === 'play') playHeard(d);   // the tile hunt and the journey dig (below): a board done, an answer, a dig's end
       else if (d.t === 'voted') { if (tc && tc.at === d.by) { const f = tc.backFace || 'up'; if (d.none) noVoteDone(d.by); else castVote(d.by, d.for, d.ink); hostCmd({ cmd: 'walk', path: tc.back, face: f }); } }   // the player on this device has written a name in the booth
       else if (d.t === 'crew') { crew = keepMine((d.crew && Array.isArray(d.crew.things)) ? d.crew : read()); if (!((tab === 'cast' || tab === 'roster') && admin)) renderPanel(); renderCard(); }   // the season is the host's: the game never changes it
@@ -1040,9 +1045,9 @@
   const poseOf = p => { const l = lookOf(p); return { hand: l.hand, side: l.side, swing: l.swing, swingDir: l.swingDir, boat: l.boat, crouch: !!p.crouch, pack: !p.real || p.pack !== false, kick: (p.look || {}).kick || 0, hit: (p.look || {}).hit || 0 }; };   // the record another screen draws them from
   function tellCast() {                                         // the stand-in for a server: tell the game where everyone else is
     if (!chan || !SEA || !crew.season.begun) { if (lastCast && chan) { lastCast = ''; chan.postMessage({ t: 'cast', list: [] }); } return; }
-    const list = people.filter(p => !p.real && p.seen && !p.away && p.map === 'world').map(p => p.host ? { id: p.roam ? 'hostroam' : 'host', host: true, x: p.x, y: p.y, dir: p.dir } : { id: p.cast.id, name: p.who, tribe: p.tribe.name, look: p.cast.look, buff: p.tribe.color, x: p.x, y: p.y, dir: p.dir, pose: poseOf(p) });   // pose: how they look (the views match: 21:59 call)
+    const list = people.filter(p => !p.real && p.seen && !p.away && p.map === 'world').map(p => p.host ? { id: p.roam ? 'hostroam' : 'host', host: true, x: p.x, y: p.y, dir: p.dir } : { id: p.cast.id, name: p.who, tribe: p.tribe.name, look: p.cast.look, buff: buffOf(p.cast), x: p.x, y: p.y, dir: p.dir, pose: poseOf(p) });   // pose: how they look (the views match: 21:59 call)
     const ev = eventNow(), challenge = !!(ev && CHALLENGE.includes(ev.kind) && run().step > 0);     // a challenge is running: the game stops finding the way for the player
-    if (bodyUp) { const hl = people.filter(p => !p.roam && !p.host && p.seen && !p.away && p.map === 'world' && p.cast).map(p => p.host ? { id: 'host', host: true, x: p.x, y: p.y, dir: p.dir } : { id: p.cast.id, name: p.who, tribe: p.tribe.name, look: p.cast.look, buff: p.tribe.color, x: p.x, y: p.y, dir: p.dir }), hk = JSON.stringify(hl) + challenge; if (hk !== lastHostCast || !(tick % 120)) { lastHostCast = hk; chan.postMessage({ t: 'cast', to: 'host', challenge, list: hl }); } }   // the host's own game sees everyone, the player on this device too
+    if (bodyUp) { const hl = people.filter(p => !p.roam && !p.host && p.seen && !p.away && p.map === 'world' && p.cast).map(p => p.host ? { id: 'host', host: true, x: p.x, y: p.y, dir: p.dir } : { id: p.cast.id, name: p.who, tribe: p.tribe.name, look: p.cast.look, buff: buffOf(p.cast), x: p.x, y: p.y, dir: p.dir }), hk = JSON.stringify(hl) + challenge; if (hk !== lastHostCast || !(tick % 120)) { lastHostCast = hk; chan.postMessage({ t: 'cast', to: 'host', challenge, list: hl }); } }   // the host's own game sees everyone, the player on this device too
     const key = JSON.stringify(list) + challenge; if (key === lastCast && tick % 120) return; lastCast = key; chan.postMessage({ t: 'cast', list, challenge });
   }
   /* RECORD. The player's game screen on this device, as a video. No sound, and not the calls: see DESIGN.md. (Not on a button today: kept, it is a decided feature.) */
@@ -1343,6 +1348,7 @@
   /* when an event's steps can be used at all: Tribal once a tribe sits there on its marks; a challenge's Who won once someone
      is at a challenge place. The rest are a single press, open any time. */
   const EVREADY = {
+    gathered() { const ok = trips.some(g => g.phase === 'there' && !g.home); return { ok, why: ok ? '' : 'Nobody is gathered yet.' }; },   // the Merge: they are together somewhere, wherever the host brought them
     tribalSeated() { const ok = !!(gath && gath.phase === 'locked' && gath.trip && trips.includes(gath.trip) && gath.trip.event === 'tribal'); const no = gath && gath.set ? gath.list.filter(o => o.noTorch).length : 0; return { ok, why: ok ? '' : no ? no + (no === 1 ? ' player has' : ' players have') + ' no torch.' : 'Nobody is at Tribal yet.' }; },
     atChallenge() { const ok = (crew.play && crew.play.phase !== 'set') || trips.some(g => g.phase === 'there' && !g.home && (g.name === PLACES[0][1] || arenas().some(a => a.name === g.name)));   /* (a game on the field: they are at the challenge) */ return { ok, why: ok ? '' : 'Nobody is at a challenge yet.' }; }
   };
@@ -1376,6 +1382,7 @@
     exilePlace: () => !!exileDest(),
     onTribalSet: () => people.some(p => p.cast && !p.away && !onLeave(p) && (G.TRIBAL_SETS || []).some(q => q.inside(p.x, p.y))),
     openingOver: x => !trips.some(g => g.opening) && !roamersOut(x.es).length,
+    buffsOpen: () => { const B = crew.buffs; return !!crew.season.merged || !!(B && B.out && B.who.every(id => B.open[id] != null)); },   // (merged: the buffs are all open, and the hand-out's own note is gone)
     never: () => false
   };
   /* one condition, or a list that must all hold; "!" in front turns it round; "picked:key" is true once a player is picked */
@@ -1391,6 +1398,7 @@
   const EVFROM = {                                                // lists to pick from
     canBeExiled: () => evCall('exile', 'all').who,
     onExile: () => onExile(),
+    campBeaches: () => SEA.CAMPS.map((q, i) => [i, q[1]]),            // every camp beach on the map, for the merged tribe (the map never changes: he only picks one)
     rejoinPlaces: x => { const p = person(x.es.back); return [['camp', 'Their camp'], ['challenge', 'The challenge']].concat(x.S.tribes.map((t, i) => [i, 'Join ' + t.name]).filter(([i]) => i !== p.cast.tribe)); }
   };
   const EVLINE = {                                                // worked-out words
@@ -1403,9 +1411,9 @@
   };
   const EVDO = {                                                  // what a button does
     bringIn: x => bringIn(x.K),
-    sendHome: x => { x.done.home = true; x.es.roamers = null; tripHome(x.mine, evSnap); evSnap = false; renderPanel(); },
+    sendHome: x => { if (x.K === 'merge' && crew.season.merged) { mergeCamp(SEA.CAMPS[x.es.camp || 0][0]); x.done.camp = true; }   /* the merged tribe's camp is the one picked: home is there now */ x.done.home = true; x.es.roamers = null; tripHome(x.mine, evSnap); evSnap = false; renderPanel(); },
     letRoam: x => { x.done.home = true; x.es.roamers = x.mine.list.map(o => o.p.who); tripRoam(x.mine); renderPanel(); },
-    sendRoamersHome: x => { const out = roamersOut(x.es); x.es.roamers = null; if (x.K === 'challenge' && crew.play) playClear(); makeTrip(out, 'camp', evSnap, tribeLabel(out)); evSnap = false; renderPanel(); },   // let roam: Send them home, when the host is ready
+    sendRoamersHome: x => { const out = roamersOut(x.es); x.es.roamers = null; if (x.K === 'merge' && crew.season.merged) { mergeCamp(SEA.CAMPS[x.es.camp || 0][0]); x.done.camp = true; } if (x.K === 'challenge' && crew.play) playClear(); makeTrip(out, 'camp', evSnap, tribeLabel(out)); evSnap = false; renderPanel(); },   // let roam: Send them home, when the host is ready
     /* THE OPENING IS AN EVENT (Tom, 2026-12-03: "make the game intro an event that you can fire whenever ... if the game is first starting, obviously you press the start button and it begins ... but the intro doesn't actually fire until you press the event"; "imagine just firing it off randomly just for fun ... it's inconsequential, it's just flavor"). Everyone is boated in to the marooning beach (Settings, 4), and stands there as one group to send on. */
     playOpening: x => { x.done.do = true; x.es.roamers = null; endGather(); if (opening) finishOpening(); trips = []; docks = []; moored = {}; dropHost(); if (beginOpening()) { save(); say('Here come the boats.'); } else say('Nobody to bring in.'); renderPanel(); },
     /* VOICE ONLY (Tom, 2026-12-04: the Talk step "doesn't need something for typing ... it should all just be voice"). The call
@@ -1478,7 +1486,43 @@
       if (j.phase === 'dig') c3.appendChild(make('p', 'hint', Math.max(0, Math.ceil((j.t0 + window.SURVIVOR_CATALOG.TUNE.dig.secs * 1000 - Date.now()) / 1000)) + ' seconds left.'));
     }
   };
+  /* THE MERGE, THE HOST'S HANDS (Tom, 2026-12-11). Drop: every player in the game is bare-headed and a buff lies where they stand. Collect:
+     the dropped buffs are gone ("the host will pick up all the buffs and delete them"; one button for them all, C). Hand out: a wrapped buff
+     in every backpack; the colour is the host's secret until each opens their own. All open: one tribe. */
+  const mergeWho = () => crew.season.cast.filter(c => !c.out && !(crew.season.leave && crew.season.leave[c.id]));
+  const buffsLying = () => (crew.ground || []).filter(g => g.item === 'buff' && g.map === 'world');
+  function buffsDrop() { const S = crew.season, B = crew.buffs = { bare: {}, open: {}, who: [], out: false, color: null }; hostCmd({ cmd: 'cut', title: 'THE MERGE', sub: 'DROP YOUR BUFFS' });
+    mergeWho().forEach(c => { B.bare[c.id] = true; const p = people.find(q => q.cast === c); if (!p || !p.seen || (p.map || 'world') !== 'world') return;
+      const at = nearest(p.x, p.y, (x, y) => walkable(x, y) && !thingAt('world', x, y) && !(crew.ground || []).some(g => g.map === 'world' && g.x === x && g.y === y) && !people.some(q => q !== p && q.seen && q.x === x && q.y === y), 4);
+      if (at) (crew.ground = crew.ground || []).push({ map: 'world', x: at.x, y: at.y, item: 'buff', by: c.name, crew: true, color: S.tribes[c.tribe].color }); });
+    restyle(); save(); say('Buffs dropped.'); }
+  function buffsCollect() { crew.ground = (crew.ground || []).filter(g => g.item !== 'buff'); save(); say('Collected.'); }
+  function buffsOut(color) { const B = crew.buffs = crew.buffs || { bare: {}, open: {} }; B.color = color; B.out = true; B.who = mergeWho().map(c => c.id); B.open = B.open || {};
+    B.who.forEach(id => { B.bare[id] = true; const c = crew.season.cast.find(q => q.id === id), p = people.find(q => q.cast === c); if (!p) return;
+      if (p.real) { if (chan) chan.postMessage({ t: 'give', item: 'note', name: 'WRAPPED BUFF', find: { name: 'WRAPPED BUFF', text: '', item: 'wbuff' } }); }
+      else setTimeout(() => buffOpened(c.name), 1500 + Math.random() * 4000); });   // a computer player opens its own after a moment
+    restyle(); save(); say('Buffs handed out.'); }
+  function buffOpened(who) { const B = crew.buffs, p = person(who) || people.find(q => q.gameName === who); if (!B || !B.out || !p || !p.cast || B.open[p.cast.id] != null) return;
+    B.open[p.cast.id] = B.color; delete B.bare[p.cast.id]; restyle(); if (!crew.season.merged && B.who.every(id => B.open[id] != null)) mergeNow(); save(); renderPanel(); }
+  /* all open: they are one tribe. A stand-in name the host retypes when the players tell him theirs (Tom, 08:58); its camp is the first
+     tribe's until "To the new camp" picks one. Players voted out keep their place in the list (tribe 0). */
+  function mergeNow() { const S = crew.season, B = crew.buffs; if (S.merged || !B) return; const was = S.tribes.map(t => Object.assign({}, t));
+    S.tribes = [{ name: 'MERGED', color: B.color, camp: was[0].camp }]; S.cast.forEach(c => { c.tribe = 0; }); S.sizes = [S.cast.filter(c => !c.out).length]; S.merged = { at: Date.now(), from: was };
+    people.forEach(p => { if (p.cast) p.tribe = S.tribes[0]; }); crew.buffs = null; restyle(); fillMe(); say('One tribe.'); }
+  function mergeCamp(camp) { const S = crew.season, tr = S.tribes[0]; if (!tr) return; tr.camp = camp; const spots = campSpots(camp, people.length + 4); people.forEach(p => { if (p.cast) p.home = spots.shift() || p.home; }); sendJoin(); save(); }
   const EVPANEL = {
+    mergeDrop(x) { const { c3, done, big, stat } = x, B = crew.buffs, n = buffsLying().length;
+      if (crew.season.merged) { c3.appendChild(make('p', 'hint', 'Merged.')); return; }
+      if (!B || !Object.keys(B.bare || {}).length && !B.out) { big('🤝 Drop your buffs', '', () => { buffsDrop(); renderPanel(); }, 'evmerge'); return; }
+      stat(n ? n + (n === 1 ? ' buff' : ' buffs') + ' on the ground.' : 'No buffs on the ground.', 'buffstat');
+      if (n) big('Collect the buffs', '', () => { buffsCollect(); renderPanel(); }, 'buffcollect');
+      big('Next ›', n ? 'quiet' : '', () => { done.drop = true; evStage = 'buffs'; renderPanel(); }, 'buffnext'); },
+    mergeBuffs(x) { const { c3, es, big, stat } = x, S = crew.season, B = crew.buffs;
+      if (S.merged) { stat('<b>One tribe.</b>', 'buffstat'); big('Next ›', '', () => { x.done.buffs = true; evStage = 'camp'; renderPanel(); }, 'buffnext2'); return; }
+      if (B && B.out) { const open = B.who.filter(id => B.open[id] != null).length; stat(open + ' of ' + B.who.length + ' opened.', 'buffstat'); return; }
+      const used = S.tribes.map(t => t.color), free = [9, 12, 7, 11, 3, 5, 8, 10, 13, 14, 2, 4, 6].filter(c => !used.includes(c) && G.PAL[c]); if (es.color == null || used.includes(es.color)) es.color = free[0];
+      const f = make('div', 'field', '<span>The new colour</span>'), row = make('div', 'chips'); free.slice(0, 8).forEach(c => { const b = make('button', 'pick' + (es.color === c ? ' on' : ''), '<i class="dot" style="background:' + G.PAL[c] + ';width:16px;height:16px"></i>'); b.type = 'button'; b.setAttribute('data-buffcolor', c); b.addEventListener('click', () => { es.color = c; renderPanel(); }); row.appendChild(b); }); f.appendChild(row); c3.appendChild(f);
+      big('Hand out buffs', '', () => { buffsOut(es.color); renderPanel(); }, 'buffout'); },
     tribalTorches(x) { if (forgotten().length) x.big('🔥 Bring their torches (' + forgotten().length + ')', '', bringTorches, 'evtorches'); },
     challengeSetup(x) { const { c3, es, done, big, stat, S, K, here, foot } = x, go = evGo;
       es.kind = es.kind || 'both'; es.prizes = es.prizes || [];

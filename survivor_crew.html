@@ -256,6 +256,7 @@
   /* the Backpack view on a player's card, and one thing In play with its four controls (2026-12-11) */
   .packview { display: flex; flex-direction: column; gap: 2px; border-top: 1px solid var(--line); padding-top: 4px; } .packview .row { display: flex; align-items: center; gap: 6px; font-size: 12px; min-height: 22px; } .packview canvas, .packview img { width: 16px; height: 16px; image-rendering: pixelated; flex: none; } .packview small { color: var(--soft); }
   .inplay { border-top: 1px solid var(--line); padding: 6px 0; } .inplay .t { font-size: 13px; font-weight: 600; } .inplay .acts { grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 4px; } .inplay .acts .btn { min-height: 30px; font-size: 12px; padding: 0 6px; justify-content: center; }
+  #mergecamp { flex-wrap: wrap; } #mergecamp button { flex: 1 1 45%; }
   .sendrow { display: flex; gap: 3px; align-items: center; flex-wrap: wrap; } .sendrow .send { min-height: 28px; padding: 0 8px; font-size: 13px; flex: none; min-width: 0; } .sendrow .novote { flex: none; min-height: 26px; font-size: 11px; padding: 0 6px; margin: 0; white-space: nowrap; letter-spacing: 0; }
   .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; } .acts .btn { justify-content: flex-start; text-align: left; }
   .item.sel { background: var(--blue-soft); }
