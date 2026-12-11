@@ -63,6 +63,7 @@ with sync_playwright() as p:
     colsN = ev("() => [...document.querySelectorAll('#tab-cast .tcol .tnm')].map(e => e.textContent)")
     ok("Tribes shows the one tribe (%s)" % colsN, colsN == ["MERGED"], colsN)
     pg.screenshot(path=SH + "5_tribes.png")
+    ok("the merge took a split by itself", ev("() => (CREWVIEW.crew.splits || []).map(q => [q.name, q.by])") == [["Merge, day 1", "merge"]], ev("() => (CREWVIEW.crew.splits || []).map(q => q.name)"))
     ok("no page errors", not errs, errs[:3])
     b.close()
 print("\nthe merge: " + ("ALL PASS" if not fails else "%d FAILED: %s" % (len(fails), fails)))

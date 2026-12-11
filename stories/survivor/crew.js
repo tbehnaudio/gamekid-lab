@@ -1395,7 +1395,7 @@
     event: K => trips.find(g => g.event === K)
   };
   const EVRESET = {                                               // what else is cleared when a finished trail resets
-    swap(es) { es.swapped = null; },
+    swap(es) { es.swapped = null; es.tribes = null; },
     challenge(es) { es.won = null; es.played = false; es.game = null; es.kind = null; es.prizes = []; es.given = null; es.sel = null; es.add = false; es.pick = false; const st = crew.season.stand || {}; Object.keys(st).forEach(id => { if (st[id] === 'sit') delete st[id]; }); }   // (sitting out is one challenge: it ends with it)
   };
   const EVFROM = {                                                // lists to pick from
@@ -1506,24 +1506,34 @@
       else setTimeout(() => buffOpened(c.name), 1500 + Math.random() * 4000); });   // a computer player opens its own after a moment
     restyle(); save(); say('Buffs handed out.'); }
   function buffOpened(who) { const B = crew.buffs, p = person(who) || people.find(q => q.gameName === who); if (!B || !B.out || !p || !p.cast || B.open[p.cast.id] != null) return;
-    B.open[p.cast.id] = B.swap ? crew.season.tribes[B.draw[p.cast.id]].color : B.color; delete B.bare[p.cast.id]; restyle(); if (B.who.every(id => B.open[id] != null)) { if (B.swap) swapNow(); else if (!crew.season.merged) mergeNow(); } save(); renderPanel(); }
+    B.open[p.cast.id] = B.swap ? (B.tribes || crew.season.tribes)[B.draw[p.cast.id]].color : B.color; delete B.bare[p.cast.id]; restyle(); if (B.who.every(id => B.open[id] != null)) { if (B.swap) swapNow(); else if (!crew.season.merged) mergeNow(); } save(); renderPanel(); }
   /* THE SWAP'S DRAW (Tom, 2026-12-11, 14:15: "It needs to be random"): the bag holds an even number of each tribe's colour (C: even, as on the
      show; an odd one out lands by luck), shuffled; each player's wrapped buff is one of them. Nobody, the host included, chooses. Opened, a
      player wears the new colour; once all are open the tribes are the new ones and every home is at the new camp. */
-  function swapOut() { const S = crew.season, who = mergeWho().map(c => c.id), T = S.tribes.length, bag = who.map((id, i) => i % T);
+  /* INTO MORE TRIBES OR FEWER (Tom, 2026-12-11, 16:00 to 16:01: "in both directions, either more tribes or less tribes"; orgs "take a large game
+     with like three tribes and then they'll swap everyone into small tribes of four", or two tribes into four; a new tribe's camp can be "set
+     up manually"). The host picks how many tribes come out of the bag. Fewer: the first ones are kept and the rest end (their scores stay in
+     the splits). More: a tribe is added for each, in the next unused colour, with a plain name the host retypes and the next camp beach no
+     tribe has (C; the host sets that camp up by hand: nothing is built or dug there for them). */
+  function swapTribes(n) { const S = crew.season, list = S.tribes.slice(0, n).map(t => Object.assign({}, t)), cols = [9, 12, 7, 11, 3, 5, 8, 10, 13, 14, 2, 4, 6];
+    while (list.length < n) { const color = cols.find(c => G.PAL[c] && !list.some(t => t.color === c) && !S.tribes.some(t => t.color === c)), camp = (SEA.CAMPS.find(q => !list.some(t => t.camp === q[0])) || SEA.CAMPS[0])[0]; let k = list.length + 1; while (list.concat(S.tribes).some(t => t.name === 'TRIBE ' + k)) k++; list.push({ name: 'TRIBE ' + k, color: color != null ? color : 2, camp }); }
+    return list; }
+  function swapOut(n) { const S = crew.season, who = mergeWho().map(c => c.id), list = swapTribes(n || S.tribes.length), T = list.length, bag = who.map((id, i) => i % T);
     for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), t = bag[i]; bag[i] = bag[j]; bag[j] = t; }
-    const B = crew.buffs = crew.buffs || { bare: {}, open: {} }; B.swap = true; B.out = true; B.who = who; B.open = {}; B.draw = {}; who.forEach((id, i) => { B.draw[id] = bag[i]; B.bare[id] = true; });
+    const B = crew.buffs = crew.buffs || { bare: {}, open: {} }; B.swap = true; B.out = true; B.who = who; B.open = {}; B.draw = {}; B.tribes = list; who.forEach((id, i) => { B.draw[id] = bag[i]; B.bare[id] = true; });
     who.forEach(id => { const c = S.cast.find(q => q.id === id), p = people.find(q => q.cast === c); if (!p) return;
       if (p.real) { if (chan) chan.postMessage({ t: 'give', item: 'note', name: 'WRAPPED BUFF', find: { name: 'WRAPPED BUFF', text: '', item: 'wbuff' } }); }
       else setTimeout(() => buffOpened(c.name), 1500 + Math.random() * 4000); });
     restyle(); save(); say('Buffs handed out.'); }
-  function swapNow() { const S = crew.season, B = crew.buffs; if (!B || !B.swap) return; const spots = {};
-    S.cast.forEach(c => { if (B.draw[c.id] != null) c.tribe = B.draw[c.id]; });
-    people.forEach(p => { if (!p.cast) return; const tr = S.tribes[p.cast.tribe]; p.tribe = tr; const list = spots[p.cast.tribe] || (spots[p.cast.tribe] = campSpots(tr.camp, 14)); p.home = list.shift() || p.home; });
+  function swapNow() { const S = crew.season, B = crew.buffs; if (!B || !B.swap) return; const spots = {}, list = B.tribes || S.tribes, was = S.tribes.length;
+    takeSplit('Swap', 'swap');                                    // a split of its own, taken while the old tribes still stand: each new tribe counts from here (Tom, 2026-12-11, 16:03)
+    S.tribes = list; S.cast.forEach(c => { if (B.draw[c.id] != null) c.tribe = B.draw[c.id]; else if (c.tribe >= list.length) c.tribe = 0; });   // (someone voted out keeps a place in the list)
+    if (S.sizes && list.length !== was) { const each = Math.max(1, Math.round(S.cast.filter(c => !c.out).length / list.length)); S.sizes = list.map((t, i) => i < was && S.sizes[i] != null ? S.sizes[i] : each); }   // a new camp's food is sized for an even share (C)
+    people.forEach(p => { if (!p.cast) return; const tr = S.tribes[p.cast.tribe]; p.tribe = tr; const l = spots[p.cast.tribe] || (spots[p.cast.tribe] = campSpots(tr.camp, 14)); p.home = l.shift() || p.home; });
     crew.buffs = null; (evState.swap = evState.swap || {}).swapped = Date.now(); restyle(); fillMe(); say('New tribes.'); }
   /* all open: they are one tribe. A stand-in name the host retypes when the players tell him theirs (Tom, 08:58); its camp is the first
      tribe's until "To the new camp" picks one. Players voted out keep their place in the list (tribe 0). */
-  function mergeNow() { const S = crew.season, B = crew.buffs; if (S.merged || !B) return; const was = S.tribes.map(t => Object.assign({}, t));
+  function mergeNow() { const S = crew.season, B = crew.buffs; if (S.merged || !B) return; const was = S.tribes.map(t => Object.assign({}, t)); takeSplit('Merge', 'merge');   /* the merge marks the scoreboard: a split of its own, taken while the old tribes still stand (Tom, 2026-12-11, 16:03: "a designator at which point the merge happened") */
     S.tribes = [{ name: 'MERGED', color: B.color, camp: was[0].camp }]; S.cast.forEach(c => { c.tribe = 0; }); S.sizes = [S.cast.filter(c => !c.out).length]; S.merged = { at: Date.now(), from: was };
     people.forEach(p => { if (p.cast) p.tribe = S.tribes[0]; }); crew.buffs = null; restyle(); fillMe(); say('One tribe.'); }
   function mergeCamp(camp) { const S = crew.season, tr = S.tribes[0]; if (!tr) return; tr.camp = camp; const spots = campSpots(camp, people.length + 4); people.forEach(p => { if (p.cast) p.home = spots.shift() || p.home; }); sendJoin(); save(); }
@@ -1538,7 +1548,9 @@
       if (x.es.swapped) { stat('<b>New tribes.</b>', 'buffstat'); S.tribes.forEach((tr, ti) => stat('<i class="dot" style="background:' + G.PAL[tr.color] + '"></i> ' + esc(tr.name) + ': ' + S.cast.filter(c => !c.out && c.tribe === ti).length, 'swapn' + ti)); big('Next \u203A', '', () => { evStage = 'home'; renderPanel(); }, 'buffnext2'); return; }
       if (B && B.out) { const open = B.who.filter(id => B.open[id] != null).length; stat(open + ' of ' + B.who.length + ' opened.', 'buffstat'); return; }
       if (S.tribes.length < 2) { x.c3.appendChild(make('p', 'hint', 'One tribe.')); return; }
-      big('Hand out buffs', '', () => { swapOut(); renderPanel(); }, 'buffout'); },
+      { const live = mergeWho().length, top = Math.max(2, Math.min(SEA.CAMPS.length, Math.floor(live / 2))), opts = []; for (let n = 2; n <= top; n++) opts.push([n, String(n)]); if (x.es.tribes == null || x.es.tribes > top) x.es.tribes = Math.min(S.tribes.length, top);
+        const f = make('div', 'field', '<span>Tribes</span>'), sg = segOf(opts, () => x.es.tribes, v => { x.es.tribes = v; }); sg.id = 'swaptribes'; f.appendChild(sg); x.c3.appendChild(f); }   // how many tribes come out of the bag: it starts on today's number
+      big('Hand out buffs', '', () => { swapOut(x.es.tribes); renderPanel(); }, 'buffout'); },
     mergeBuffs(x) { const { c3, es, big, stat } = x, S = crew.season, B = crew.buffs;
       if (S.merged) { stat('<b>One tribe.</b>', 'buffstat'); big('Next ›', '', () => { x.done.buffs = true; evStage = 'camp'; renderPanel(); }, 'buffnext2'); return; }
       if (B && B.out) { const open = B.who.filter(id => B.open[id] != null).length; stat(open + ' of ' + B.who.length + ' opened.', 'buffstat'); return; }
@@ -3029,7 +3041,7 @@
     const el = $('#tab-score'); if (!el) return; const S = crew.season; el.innerHTML = ''; el.classList.add('colmode');
     if (!S || !S.begun || !S.tribes || !S.tribes.length) { el.appendChild(make('p', 'hint', 'No season yet.')); return; }
     const L = crew.splits || []; if (scv.at != null && !L[scv.at]) scv.at = null;
-    const V = scoreView(scv.at, scv.season), names = S.tribes.map(t => t.name); if (scv.tribe && !names.includes(scv.tribe)) scv.tribe = null; if (scv.who && !V.players[scv.who]) scv.who = null;
+    const V = scoreView(scv.at, scv.season), names = Object.keys(V.tribes); if (scv.tribe && !names.includes(scv.tribe)) scv.tribe = null;   // the tribes as they were at that split (Tom, 2026-12-11, 16:03: a tribe a swap has ended keeps its scores) if (scv.who && !V.players[scv.who]) scv.who = null;
     const bar = make('div', 'scbar'), btn = (label, id, fn, off, cls) => { const b = make('button', 'btn quiet small' + (cls || ''), label); b.type = 'button'; b.id = id; b.disabled = !!off; b.addEventListener('click', () => { fn(); renderScore(); }); bar.appendChild(b); return b; };
     const pos = scv.at == null ? L.length : scv.at;                // where the view stands in the list; past its end is Now
     btn('‹', 'scprev', () => { scv.at = pos - 1; }, pos <= 0);
@@ -3049,7 +3061,7 @@
     /* 1. the tribes */
     c1.appendChild(make('div', 'ch', 'Tribes'));
     row(c1, '<span>Everyone</span>', names.reduce((a, n) => a + V.tribes[n].total, 0), !scv.tribe, () => { scv.tribe = null; scv.who = null; scv.cat = null; }, 'sctall');
-    S.tribes.forEach((tr, ti) => row(c1, '<i style="background:' + G.PAL[tr.color] + '"></i><span>' + esc(tr.name) + '</span>', V.tribes[tr.name].total, scv.tribe === tr.name, () => { scv.tribe = tr.name; scv.who = null; scv.cat = null; }, 'sct' + ti));
+    names.forEach((n, ti) => { const now = S.tribes.find(t => t.name === n), col = V.tribes[n].color != null ? V.tribes[n].color : now ? now.color : null; row(c1, '<i style="background:' + (col != null ? G.PAL[col] : '#8e8e93') + '"></i><span>' + esc(n) + '</span>', V.tribes[n].total, scv.tribe === n, () => { scv.tribe = n; scv.who = null; scv.cat = null; }, 'sct' + ti); });
     /* 2. its players, in order of score */
     c2.appendChild(make('div', 'ch', 'Players'));
     ranked(o => o.total).forEach((w, i) => row(c2, '<small class="rk">' + (i + 1) + '</small><span>' + esc(w) + '</span>', V.players[w].total, scv.who === w, () => { scv.who = scv.who === w ? null : w; scv.cat = null; }).setAttribute('data-scp', w));
