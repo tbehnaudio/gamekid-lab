@@ -9,7 +9,7 @@
 (function (root) {
   'use strict';
   const GAMES = [
-    { id: 'tiles',   name: 'Tile hunt',          kind: 'Puzzle',    who: 'Tribes',         mins: 10, use: ['immunity', 'reward'], status: 'built', play: 'tiles', how: 'Tom’s game (2026-12-11). Ten blank tiles a tribe lie in a roped field. A caller on the perch sees the numbers and talks the tribe to them; once all ten are on the board, the order is called. First in order wins.' },
+    { id: 'tiles',   name: 'Tile hunt',          kind: 'Puzzle',    who: 'Tribes',         mins: 10, use: ['immunity', 'reward'], status: 'built', play: 'tiles', how: 'Tom’s game (2026-12-11). Ten blank tiles a tribe lie in a roped field. A caller on the perch sees the numbers. Fetch all ten, then call the order. First in order wins.' },
     { id: 'hold',    name: 'Hold on',            kind: 'Endurance', who: 'Everyone alone', mins: 15, use: ['immunity', 'final'],  status: 'idea', how: 'Everyone clings to a pole. A meter drifts and you tap to keep it in the green. It gets harder every minute. Last one on wins.' },
     { id: 'balance', name: 'Steady hand',        kind: 'Endurance', who: 'Everyone alone', mins: 12, use: ['immunity', 'final'],  status: 'idea', how: 'Keep a ball on a disc with small moves of the stick. The wind picks up. Drop it and you are out.' },
     { id: 'course',  name: 'Course and puzzle',  kind: 'Race',      who: 'Tribes',         mins: 10, use: ['immunity', 'reward'], status: 'idea', how: 'A side-on obstacle run, one player at a time. Each brings back a bag of pieces. Then the tribe solves the puzzle together.' },
