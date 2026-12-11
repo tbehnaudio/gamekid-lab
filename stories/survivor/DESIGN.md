@@ -5461,3 +5461,8 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 ### 2026-12-11 07:41, by voice: "Always" as a fourth Schedule choice. A DECISION, NOT BUILT (waits on "build")
 - The demo season sets every computer player always on, but the Schedule picker on a player's card offers only Grinder, Regular and Casual, so it cannot be set by hand or set back.
 - Tom: "Yes, I would like to have it as an option. Because then you could just plop one player in there and have them always on if you wanted." So: Always, a fourth button on the Schedule row, for any computer player in any season.
+
+### 2026-12-11 07:42 to 07:45, by voice: the host's map: a shoal icon, and tap to inspect. A DECISION, NOT BUILT (waits on "build")
+- Tom: "How come the shoals in the host view have little number sixes on them?" (The fish left in each shoal: the host's map shows everything.) He wants "a little fish icon or like a little three wave icon, and then tapping it ... would give me information on it", like tapping a crate or a player; and, of trees: "is that too much data to keep track of all at once? Will that balloon the game?" Claude: no; the game already keeps what each shoal, tree and plant has left (regrowth runs on it); a tap only reads it.
+- So: a shoal is a small wave icon that, like the flint and the crates, never shrinks past a least size; the bare number goes. Tap a shoal, a tree or a plant: a small card with what it is, what is left on it, and when it comes back.
+- **Only while the host is looking at the map, not walking in it** (Tom, 07:45: "it should only work ... when the host isn't in the map because then when I press roam and then put the host into the map, then tapping needs to just be navigation ... at least for now").
