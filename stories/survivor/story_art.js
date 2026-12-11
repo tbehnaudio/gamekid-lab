@@ -346,6 +346,12 @@
     [5, 8, 11].forEach(y => p.rect(x0 + (side === 'l' ? 1 : 0), y, x1 - x0 - (side === 'm' ? 0 : 1), 1, WN));                 // the bamboo slats
     [[2, 4], [7, 6], [11, 4], [4, 9], [9, 10], [13, 8]].forEach(([x, y]) => { p.rect(x, y, 3, 1, EM); p.px(x + 1, y + 1, EM); });       // fronds laid on it
     if (side === 'l') p.rect(1, 12, 2, 3, IN); if (side === 'r') p.rect(13, 12, 2, 3, IN); };
+  /* THE HUT'S WALLS (Tom, 2026-12-11: "more of like a little hut"). Stand-ins. On a platform: a low woven frond wall along the back and down the
+     two ends, the bed still open to the sky (its mats show). Under the roof: the wall closes the front too, with a dark doorway in the middle. */
+  const wallPic = (p, side) => { p.rect(0, 1, 16, 3, IN); p.rect(0, 2, 16, 1, EM); for (let x = 1; x < 16; x += 3) p.px(x, 2, TL);
+    if (side === 'l') { p.rect(0, 1, 3, 14, IN); p.rect(1, 2, 1, 12, EM); for (let y = 3; y < 14; y += 3) p.px(1, y, TL); }
+    if (side === 'r') { p.rect(13, 1, 3, 14, IN); p.rect(14, 2, 1, 12, EM); for (let y = 3; y < 14; y += 3) p.px(14, y, TL); } };
+  const hutFront = (p, side) => { p.rect(0, 11, 16, 4, IN); p.rect(0, 12, 16, 2, EM); for (let x = 1; x < 16; x += 3) p.px(x, 12, TL); if (side === 'm') { p.rect(5, 10, 6, 5, IN); p.rect(6, 11, 4, 4, WN); } };
   const bedMat = p => { p.rect(3, 4, 10, 8, IN); p.rect(4, 5, 8, 6, CR); p.rect(4, 7, 8, 1, WN); p.rect(4, 9, 8, 1, WN); };
   const roofPic = (p, side, sparse) => { const x0 = side === 'l' ? 1 : 0, x1 = side === 'r' ? 15 : 16;
     p.rect(x0, 14, x1 - x0, 1, PE); p.rect(x0, 1, x1 - x0, 11, IN); p.rect(x0 + (side === 'l' ? 1 : 0), 2, x1 - x0 - (side === 'm' ? 0 : 1), 9, EM);
@@ -403,6 +409,11 @@
        a frond roof (shelter), which hides the mats. */
     platform: p => bedPic(p, 'l'), platform_m: p => bedPic(p, 'm'), platform_r: p => bedPic(p, 'r'),
     platform_mat: p => { bedPic(p, 'l'); bedMat(p); }, platform_m_mat: p => { bedPic(p, 'm'); bedMat(p); }, platform_r_mat: p => { bedPic(p, 'r'); bedMat(p); },
+    platformw: p => { bedPic(p, 'l'); wallPic(p, 'l'); }, platformw_m: p => { bedPic(p, 'm'); wallPic(p, 'm'); }, platformw_r: p => { bedPic(p, 'r'); wallPic(p, 'r'); },
+    platformw_mat: p => { bedPic(p, 'l'); bedMat(p); wallPic(p, 'l'); }, platformw_m_mat: p => { bedPic(p, 'm'); bedMat(p); wallPic(p, 'm'); }, platformw_r_mat: p => { bedPic(p, 'r'); bedMat(p); wallPic(p, 'r'); },
+    shelterw: p => { roofPic(p, 'l'); hutFront(p, 'l'); }, shelterw_m: p => { roofPic(p, 'm'); hutFront(p, 'm'); }, shelterw_r: p => { roofPic(p, 'r'); hutFront(p, 'r'); },
+    shelterw_s1: p => { roofPic(p, 'l', 1); hutFront(p, 'l'); }, shelterw_s1_m: p => { roofPic(p, 'm', 1); hutFront(p, 'm'); }, shelterw_s1_r: p => { roofPic(p, 'r', 1); hutFront(p, 'r'); },
+    shelterw_s2: p => { roofPic(p, 'l', 2); hutFront(p, 'l'); }, shelterw_s2_m: p => { roofPic(p, 'm', 2); hutFront(p, 'm'); }, shelterw_s2_r: p => { roofPic(p, 'r', 2); hutFront(p, 'r'); },
     shelter: p => roofPic(p, 'l'), shelter_m: p => roofPic(p, 'm'), shelter_r: p => roofPic(p, 'r'),
     shelter_s1: p => roofPic(p, 'l', 1), shelter_s1_m: p => roofPic(p, 'm', 1), shelter_s1_r: p => roofPic(p, 'r', 1),
     shelter_s2: p => roofPic(p, 'l', 2), shelter_s2_m: p => roofPic(p, 'm', 2), shelter_s2_r: p => roofPic(p, 'r', 2),

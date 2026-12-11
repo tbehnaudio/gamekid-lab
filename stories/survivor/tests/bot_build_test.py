@@ -60,7 +60,7 @@ with sync_playwright() as p:
     # 6. a new platform: three tiles wide on clear ground
     c = ev("(n) => { const c = CREWVIEW.botPlace(n, 'platform'); return c && [c.id, CREWVIEW.crew.things.filter(q => q.of === c.id).length]; }", A)
     ok("a new platform is marked out three wide", c and c[1] == 2, c)
-    ok("the list they build from runs on to the platform, bench, trap, roof, big fire and raft (the drying rack dropped, 2026-12-11)", ev("() => window.SURVIVOR_CATALOG.BOTS.brain.want.slice(-6)") == ["platform", "bench", "trap", "shelter", "bigfire", "raft"])
+    ok("the list they build from runs on to the platform, bench, trap, walls, roof, big fire and raft (the drying rack dropped, 2026-12-11)", ev("() => window.SURVIVOR_CATALOG.BOTS.brain.want.slice(-7)") == ["platform", "bench", "trap", "walls", "shelter", "bigfire", "raft"])
     ok("no page errors", not errs, errs)
     b.close()
 print("FAILS:", fails)

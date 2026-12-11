@@ -118,6 +118,12 @@
        tiles, a mat on each ("a platform that only fits what it shows"). The roof goes up on a platform (on: 'platform') and adds twine; the
        platform keeps working until the last piece is in (the one upgrade rule). All the prices and points here are (C). */
     platform: {name: 'SHELTER PLATFORM', host: 'Shelter platform', needs: {bamboo: 20, frond: 30}, pts: 2, wide: 3, bed: true},
+    /* THE HUT'S WALLS (Tom, 2026-12-11, 08:43 to 08:49: "let's add walls ... a platform, and then walls, and then a roof"; "Let's do fronds for
+       the walls"; "more of like a little hut"). The second step of three, on a platform (on), marking it walled (sets). The roof then needs the
+       walls (shelter: after). Walls never wear; the host's Break takes them with the roof (storm) and only the platform stays, "because it's
+       low". step: on the BUILD list only when the tribe has something to put it on (Tom, 08:47: "they don't see all three at once").
+       20 fronds and 1 point are (C): the simulator's roof still goes up the same day. */
+    walls: {name: 'SHELTER WALLS', needs: {frond: 20}, pts: 1, on: 'platform', sets: 'walls', storm: true, step: true},
     /* THE FISH TRAP (Tom, 2026-12-10, 01:25 to 01:37): set at the water's edge, it catches with nobody there, holds 2, fills on the reversed curve
        (TUNE.trap), fast where a shoal is; on the list from the start, held back only by its price. Price and points (C). */
     /* (THE DRYING RACK was dropped, 2026-12-11: "I think it might be clutter"; on the show they always just cook it. DESIGN.md.) */
@@ -132,7 +138,7 @@
        spear reaches the deep water: fish come TUNE.raft.wait times as often and each is a big one, TUNE.raft.fish fish. Price, points and
        the deep water's numbers (C); the simulator to check no tribe reaches it before the merge. Twine cut to 20 (Tom, 2026-12-10, 20:14: "let's cut the twine in half"): mostly poles, lashed; saved for from the late pre-merge days it lands about day 18. */
     raft: {name: 'RAFT', host: 'Raft', needs: {bamboo: 60, twine: 20}, pts: 3, shore: true, board: true},
-    shelter: {name: 'SHELTER ROOF', host: 'Roofed shelter', needs: {bamboo: 20, frond: 60, twine: 30}, pts: 3, on: 'platform', bed: true, roof: true, storm: true}};   // (a storm takes the roof and leaves the platform)   // the bench: two tiles, and no one gives more than half of it (Tom, 2026-12-04); its price (C)
+    shelter: {name: 'SHELTER ROOF', host: 'Roofed shelter', needs: {bamboo: 20, frond: 60, twine: 30}, pts: 3, on: 'platform', after: 'walls', bed: true, roof: true, storm: true, step: true}};   // (a storm takes the roof and leaves the platform)   // the bench: two tiles, and no one gives more than half of it (Tom, 2026-12-04); its price (C)
   /* WOVEN BASKETS (Tom, 2026-12-10, 16:53 and 16:58: "making baskets is something that I've wanted from the beginning"; from pine leaves,
      the pandanus a finer basket is woven from; "6 pine leaves for small and 12 for the big is good"). box: woven, it is set down in front of
      you as an empty container (BOXES). The host's baskets stay as they are. */
@@ -247,7 +253,7 @@
      who each one is. Every number here is Claude's (C). */
   const BOTS = {
     body:  {eatAt: 0, lazy: 8, woodAt: 1, reach: 60, work: 100, carry: 4, light: 420, press: 25, tile: 10, fishHit: 0.4, fishTries: 6, fishAt: 0.34, poleHit: 0.85, netAt: 30, jobMins: 10, cookMins: 25, woodMins: 6, waterMins: 6, stockMins: 4, exploreMins: 4, huntMins: 4, fireSpare: 10, cookSpare: 5},
-    brain: {go: 1, needFood: 10, needCold: 3, needRoof: 1.5, needTrap: 1.2, needSnail: 0.9, needTorch: 0.8, needRelight: 0.6, needMat: 1.2, needBasket: 0.7, needPole: 1, needNet: 0.6, needRing: 2, needBuild: 1, needNew: 0.8, stick: 0.15, noise: 0.2, haul: 6, near: 9, sight: 10, keep: 2, larder: 6, explore: 8, company: 4, rest: 6, restFor: 10800, chat: 600, far: [20, 34], well: 110, want: ['woodrack', 'torchstand', 'table', 'chair', 'platform', 'bench', 'trap', 'shelter', 'bigfire', 'raft']},   // (the chair: Claude's, last)
+    brain: {go: 1, needFood: 10, needCold: 3, needRoof: 1.5, needTrap: 1.2, needSnail: 0.9, needTorch: 0.8, needRelight: 0.6, needMat: 1.2, needBasket: 0.7, needPole: 1, needNet: 0.6, needRing: 2, needBuild: 1, needNew: 0.8, stick: 0.15, noise: 0.2, haul: 6, near: 9, sight: 10, keep: 2, larder: 6, explore: 8, company: 4, rest: 6, restFor: 10800, chat: 600, far: [20, 34], well: 110, want: ['woodrack', 'torchstand', 'table', 'chair', 'platform', 'bench', 'trap', 'walls', 'shelter', 'bigfire', 'raft']},   // (the chair: Claude's, last)
     /* what they care about: a dial is 0 (never) to 3 (above all), 1 is ordinary; a style is a set of dials (season.js rolls and uses them) */
     dials: [['food', 'Food'], ['water', 'Water'], ['fire', 'Fire'], ['build', 'Building'], ['explore', 'Exploring'], ['company', 'Company'], ['rest', 'Rest'], ['tribe', 'Tribe-minded']],
     numbers: [['lazy', 'Lazy'], ['fickle', 'Fickle'], ['stubborn', 'Stubborn']],

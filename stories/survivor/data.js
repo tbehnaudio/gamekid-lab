@@ -140,7 +140,7 @@
     if ((c.kind === 'site' || c.kind === 'siteend') && c.heap) return c.kind === 'siteend' ? 'heap_r' : (MK(c.makes) || {}).wide > 1 ? 'heap_l' : 'heap';   // what a storm broke: a heap where it stood (small, or the two halves of a large one)
     if (c.kind === 'site' || c.kind === 'siteend') return 'site';
     if (c.kind === 'bench') return c.of ? 'bench_r' : 'bench';
-    if (isBed(c)) return c.kind + (c.kind === 'shelter' && roofLook(c) > 0 ? '_s' + Math.min(2, roofLook(c)) : '') + (!c.of ? '' : c.n === BUILDS.platform.wide - 1 ? '_r' : '_m') + (c.kind === 'platform' && matOn(c) ? '_mat' : '');   // its left, middle and right tile; a mat on the platform shows (under the roof it does not)
+    if (isBed(c)) return (bedRoot(c).walls ? (c.kind === 'shelter' ? 'shelterw' : 'platformw') : c.kind) + (c.kind === 'shelter' && roofLook(c) > 0 ? '_s' + Math.min(2, roofLook(c)) : '') + (!c.of ? '' : c.n === BUILDS.platform.wide - 1 ? '_r' : '_m') + (c.kind === 'platform' && matOn(c) ? '_mat' : '');   // its left, middle and right tile; a mat on the platform shows (under the roof it does not)
     if (c.kind === 'trap') { const n = trapFish(c, Date.now()); return 'trap' + (n ? '_' + n : ''); }   // the fish trap, with what is in it
     if (c.kind === 'woodrack') return 'woodrack' + (c.wood >= 11 ? '_3' : c.wood >= 5 ? '_2' : c.wood > 0 ? '_1' : '');
     if (c.kind === 'table') return 'table';
@@ -339,7 +339,15 @@
   /* THE BUILD LIST SHOWS WHAT A THING COSTS IN PICTURES (Tom, 2026-12-10: "it should have them in picture form icons with a little X ... X2,
      X20 or whatever"; "Every cost should just look the same"). A line is the thing's name; beside it each resource's own small picture and
      its count. The list is the engine's; the pictures are laid over it every frame (story_art.js, costs). */
-  const buildPick = async () => { const ids = Object.keys(BUILDS).concat(Object.keys(CRAFTS));
+  /* THE HUT GOES UP A STEP AT A TIME, AND THE LIST SHOWS ONLY THE NEXT STEP (Tom, 2026-12-11, 08:47: "all they see is platform ... So then they
+     build it. And then they see walls ... And then they'll see roof. So they don't see all three at once"). A step is on the list when the
+     tribe's camp has something it can go on: WALLS a bare platform, ROOF a walled one. Read from what stands at the camp, so every tribemate
+     sees the same next step. */
+  const myCampName = () => { const S = crew.season, t = S && F().me && (S.tribes || []).find(q => q.name === F().me.tribe), b = t && G.islandBeach && G.islandBeach(t.camp); if (b) return G.survivorCampOf(b.x, b.y); const w = G.map && G.map.world; return w && G.player ? G.survivorCampOf(w.x0 + G.player.tx, w.y0 + G.player.ty) : null; };
+  const stepOpen = id => { const B = MK(id); if (!B.step) return true; const camp = myCampName();
+    return crew.things.some(c => c.map === 'world' && !c.of && c.kind === B.on && !c.up && !(B.sets && c[B.sets]) && (!B.after || c[B.after]) && (!camp || G.survivorCampOf(c.x, c.y) === camp)); };
+  G.survivorStepOpen = stepOpen;                                  // (tests)
+  const buildPick = async () => { const ids = Object.keys(BUILDS).concat(Object.keys(CRAFTS)).filter(stepOpen);
     const lines = ids.map(k => ({ name: BUILDS[k] ? BUILDS[k].name : worn(k) ? 'MEND ' + CRAFTS[k].name.split(' ').pop() : CRAFTS[k].name, needs: BUILDS[k] ? BUILDS[k].needs : craftNeeds(k) }));
     const wide = Math.max.apply(null, lines.map(l => l.name.length)), most = Math.max.apply(null, lines.map(l => Object.keys(l.needs).length));
     const i = await G.ask(lines.map(l => l.name + ' '.repeat(wide - l.name.length + 1 + most * 5)).concat(['BACK']), { preview: (idx, L) => G.SURVIVOR_VIEW.costs(L, lines, wide) });
@@ -352,7 +360,7 @@
     try {
       while (true) {
         const wide = MK(id).wide || 1, on = MK(id).on;
-        if (on) { const b = crewAt(G.mapId, q.x, q.y); q.ok = !!b && b.kind === on && !bedRoot(b).up && !(MK(id).sets && b[MK(id).sets]); }   // (a roof goes up on a platform that has none going up)
+        if (on) { const b = crewAt(G.mapId, q.x, q.y), r0 = b && bedRoot(b); q.ok = !!b && b.kind === on && !r0.up && !(MK(id).sets && r0[MK(id).sets]) && (!MK(id).after || !!r0[MK(id).after]); }   // (a roof goes up on a platform that has none going up)
         else { q.ok = true; for (let i = 0; i < wide; i++) q.ok = q.ok && clearAhead({ x: q.x + i, y: q.y }) && !(q.x + i === P.tx && q.y === P.ty); }
         if (MK(id).shore) { const ch = G.map.t[q.y] && G.map.t[q.y][q.x], w = ISLAND.where(G.mapId, q.x, q.y); let land = false; const R0 = MK(id).board ? 1 : 2; for (let dy = -R0; dy <= R0; dy++) for (let dx = -R0; dx <= R0; dx++) if ('esg'.includes(G.islandGround(w.x + dx, w.y + dy))) land = true; q.ok = SHALLOWS.includes(ch) && land && !(q.x === P.tx && q.y === P.ty); }   // (the fish trap: in the shallows, close to shore; not on the beach)   // (a bench is two tiles, a platform three: those to its right must be clear too)
         await G.frame(); q.t++; const b = G.input.pop(); if (!b) continue;
@@ -392,17 +400,17 @@
   function upGive(c) { const u = c.up, f = F(); let gave = 0;
     upWants(u).forEach(k => { let m = Math.min(u.need[k] - (u.got[k] || 0), carried(k)); if (m <= 0) return; u.got[k] = (u.got[k] || 0) + m; gave += m; if (f.hand === k) { f.hand = null; m--; } f[k] = (f[k] || 0) - m; });
     if (gave) { deed('build', gave); doer('build', gave); }
-    if (!upWants(u).length) { delete c.up; if (BUILDS[u.makes].sets) c[BUILDS[u.makes].sets] = true; else c.kind = u.makes; if (c.kind === 'shelter') c.wear = { v: 0, t: Date.now() }; crew.things.filter(q => q.of === c.id).forEach(q => { q.kind = c.kind; }); G.audio.sfx('win'); G.toast(BUILDS[u.makes].name + ' BUILT'); } else { G.audio.sfx(gave ? 'bump' : 'move'); if (gave && !isBed(c)) G.toast(BUILDS[u.makes].name + ': ' + Object.keys(u.need).map(k => (u.got[k] || 0) + '/' + u.need[k]).join(' ')); }
+    if (!upWants(u).length) { delete c.up; if (c.owes && c.owes.length) { c.up = c.owes.shift(); if (!c.owes.length) delete c.owes; }   /* after a Break the walls go back first, then the roof (Tom, 2026-12-11) */ if (BUILDS[u.makes].sets) c[BUILDS[u.makes].sets] = true; else c.kind = u.makes; if (c.kind === 'shelter') c.wear = { v: 0, t: Date.now() }; crew.things.filter(q => q.of === c.id).forEach(q => { q.kind = c.kind; }); G.audio.sfx('win'); G.toast(BUILDS[u.makes].name + ' BUILT'); } else { G.audio.sfx(gave ? 'bump' : 'move'); if (gave && !isBed(c)) G.toast(BUILDS[u.makes].name + ': ' + Object.keys(u.need).map(k => (u.got[k] || 0) + '/' + u.need[k]).join(' ')); }
     bedsRelay(); crewSave(); wire.lastSent = ''; G.autosave(); }
   async function bedUse(x, y) { const b = crewAt(G.mapId, x, y); if (!isBed(b)) return; const r = bedRoot(b), u = r.up;
     if (u && upWants(u).some(k => carried(k) > 0)) return upGive(r);
-    if (u) return say('The roof is going up. ' + Object.keys(u.need).map(k => (u.got[k] || 0) + ' of ' + u.need[k] + ' ' + (WORD[k] || k).toLowerCase()).join(', ') + '.');
+    if (u) return say((u.makes === 'walls' ? 'The walls are' : 'The roof is') + ' going up. ' + Object.keys(u.need).map(k => (u.got[k] || 0) + ' of ' + u.need[k] + ' ' + (WORD[k] || k).toLowerCase()).join(', ') + '.');
     if (b.kind === 'shelter' && roofLook(b) > 0) { const R = CAT.TUNE.roof;
       if (carried('frond') < R.mend) return say('The roof is wearing thin. ' + R.mend + ' fronds mend it a step.');
       let m = R.mend; const f = F(); if (f.hand === 'frond') { f.hand = null; m--; } f.frond = (f.frond || 0) - m; r.wear = { v: Math.max(0, roofWear(r) - 1), t: Date.now() };
       deed('build', R.mend); doer('build', R.mend); G.audio.sfx('bump'); G.toast('ROOF MENDED'); bedsRelay(); crewSave(); wire.lastSent = ''; G.autosave(); return; }
     if (b.kind === 'shelter') return insideView(r);   // THE INSIDE VIEW (below)
-    return say('The shelter platform. Lay your mat on it.'); }
+    return say(r.walls ? 'The shelter, walled. It wants a roof.' : 'The shelter platform. Lay your mat on it.'); }
   /* THE SHELTER'S INSIDE VIEW (Tom, 2026-12-10, 01:06 to 01:10: "being able to walk into a little space and then be able to see inside of it,
      like, under the roof"; an INTERIOR VIEW: "a view you enter from one spot on the map. To the host and to everyone else you are still at
      that spot"). {A} at the roofed shelter, empty-handed, looks inside: under the roof, its beds, whose mat lies on each and who is lying

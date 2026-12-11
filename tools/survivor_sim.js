@@ -111,7 +111,7 @@ function season(playId, n) {
       /* THE FROND ROOF WEARS in rain, faster in a storm; left to wear out it falls, and goes back for half its price (Tom, 06:54 to 07:09) */
       if (S.built.shelter && wet) { S.wear += lvW === 2 ? 1 / T.roof.storm : 1 / T.roof.rain; if (S.wear >= T.roof.steps - 1e-9) { delete S.built.shelter; S.built.platform = 1; S.roofFix = true; S.wear = 0; D.roofFell = true; } }
       /* A STORM (Tom, 2026-12-10): the roof comes off and the platform stays; chairs and benches are heaps; the fire is out. Each is repaired for T.storm.repair of its price. */
-      if (STORMS && STORMS.brk && hr === 0 && STORMS.brk.includes(d + 1)) { D.storm = true; S.wear = 0; S.fire = 0; ['chair', 'bench'].forEach(k => { if (S.built[k]) { S.heap[k] = S.built[k]; delete S.built[k]; } }); if (S.built.shelter) { delete S.built.shelter; S.built.platform = 1; S.roofFix = true; } }
+      if (STORMS && STORMS.brk && hr === 0 && STORMS.brk.includes(d + 1)) { D.storm = true; S.wear = 0; S.fire = 0; ['chair', 'bench'].forEach(k => { if (S.built[k]) { S.heap[k] = S.built[k]; delete S.built[k]; } }); if (S.built.shelter) { delete S.built.shelter; S.built.platform = 1; S.roofFix = true; } if (S.built.walls) { delete S.built.walls; S.wallsFix = true; }   /* the walls go too (Tom, 2026-12-11); the platform stays */ }
       if (S.roofFix || S.heap.chair || S.heap.bench) D.broken = true;
       const lvlRaw = () => S.fire <= 0 ? 0 : S.fire > T.fire.hours * 2 / 3 ? 3 : S.fire > T.fire.hours / 3 ? 2 : 1, lvlF = () => Math.min(lvlRaw(), cap);   // what the wood makes of it; what the weather lets it be
       if (up.length && S.pit && lvlRaw() < PL.fireAt + (PL.careful ? 1 : 0)) { let got = 0; const room = Math.floor((T.fire.hours - S.fire) / T.fire.stick);
@@ -172,8 +172,10 @@ function season(playId, n) {
         if (PL.builds && S.pole && !S.built.platform && !S.built.shelter && need(C.BUILDS.platform.needs)) { pay(C.BUILDS.platform.needs, 'platform'); S.built.platform = 1; D.platformMade = true; }
         /* mending the roof: whoever is up tops it up a step for T.roof.mend fronds once it shows (a little sparse); a perfect tribe never lets it fall */
         while (S.built.shelter && S.wear >= 1 && PL.builds) { if (!need({ frond: T.roof.mend })) { S.mendMissed++; break; } pay({ frond: T.roof.mend }, 'mend: roof'); S.wear -= 1; S.mendFronds += T.roof.mend; }
+        /* the hut's walls (Tom, 2026-12-11): on the platform, before the roof; after a Break they go back first, for its share of their price */
+        if (PL.builds && C.BUILDS.walls && S.built.platform && !S.built.walls) { const wn = S.wallsFix ? half(C.BUILDS.walls.needs, T.storm.repair) : C.BUILDS.walls.needs; if (need(wn)) { pay(wn, S.wallsFix ? 'mend: storm' : 'walls'); S.built.walls = 1; if (S.wallsFix) S.wallsFix = false; else D.wallsMade = true; } }
         { const roofNeeds = S.roofFix ? half(C.BUILDS.shelter.needs, T.storm.repair) : C.BUILDS.shelter.needs;
-          if (PL.builds && S.built.platform && need(roofNeeds)) { pay(roofNeeds, S.roofFix ? 'mend: storm' : 'shelter'); delete S.built.platform; S.built.shelter = 1; if (S.roofFix) S.roofFix = false; else D.roofMade = true; } }
+          if (PL.builds && S.built.platform && (!C.BUILDS.walls || S.built.walls) && need(roofNeeds)) { pay(roofNeeds, S.roofFix ? 'mend: storm' : 'shelter'); delete S.built.platform; S.built.shelter = 1; if (S.roofFix) S.roofFix = false; else D.roofMade = true; } }
         ['chair', 'bench'].forEach(k => { if (!S.heap[k] || S.built.platform) return; const fix = Object.fromEntries(Object.entries(C.BUILDS[k].needs).map(([a, v]) => [a, Math.ceil(v * T.storm.repair) * S.heap[k]])); if (need(fix)) { pay(fix, 'mend: storm'); S.built[k] = S.heap[k]; delete S.heap[k]; } });   // (the roof first, then the seats)
         if (!S.net && PL.net && S.pole && need(C.CRAFTS.net.needs)) { pay(C.CRAFTS.net.needs, 'net'); S.net = true; D.netMade = true; }
         /* THE FISH TRAP: once there is a net, before more poles (2026-12-10: the trap aimed at about the merge; a perfect tribe takes the passive fish first, C), up to TRAPS; a worn one mended for half */

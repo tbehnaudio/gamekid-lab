@@ -1606,8 +1606,14 @@
   let breakArmed = 0;
   function breakHit() {
     const C0 = window.SURVIVOR_CATALOG, BL = C0.BUILDS, K = C0.TUNE.storm.repair, now = Date.now(), SF = G && G.survivorFire, part = needs => { const o = {}; Object.keys(needs).forEach(k => { o[k] = Math.ceil(needs[k] * K); }); return o; }, did = { heaps: 0, roofs: 0, fires: 0, torches: 0 };
-    crew.things.forEach(c => { if (c.map !== 'world' || c.of) return; const B = BL[c.kind]; if (!B || !B.storm) return;
-      if (B.on) { crew.things.forEach(q => { if (q === c || q.of === c.id) q.kind = B.on; }); delete c.wear; c.up = { makes: Object.keys(BL).find(k => BL[k] === B), need: part(B.needs), got: {}, by: 'BREAK', fix: true }; did.roofs++; return; }
+    crew.things.forEach(c => { if (c.map !== 'world' || c.of) return;
+      if (c.kind === 'platform' && c.walls && BL.walls) { c.walls = false; const was = c.up || null; c.up = { makes: 'walls', need: part(BL.walls.needs), got: {}, by: 'BREAK', fix: true }; if (was) c.owes = [was]; did.roofs++; return; }   // walled, no roof yet: the walls fall; a roof that was going up waits behind them
+      const B = BL[c.kind]; if (!B || !B.storm) return;
+      if (B.on) { crew.things.forEach(q => { if (q === c || q.of === c.id) q.kind = B.on; }); delete c.wear; const roof = { makes: Object.keys(BL).find(k => BL[k] === B), need: part(B.needs), got: {}, by: 'BREAK', fix: true };
+        /* THE WALLS GO TOO (Tom, 2026-12-11, 08:49: "the walls, if I press break, would break just like the chairs would. And maybe the only thing
+           left standing would be the platform because it's low"). They go back first, then the roof, each for the Break's share of its price. */
+        if (c.walls && BL.walls) { c.walls = false; c.up = { makes: 'walls', need: part(BL.walls.needs), got: {}, by: 'BREAK', fix: true }; c.owes = [roof]; } else c.up = roof;
+        did.roofs++; return; }
       crew.things.forEach(q => { if (q.of === c.id) { q.kind = 'siteend'; q.heap = true; } });
       Object.assign(c, { makes: c.kind, kind: 'site', heap: true, need: part(B.needs), got: {}, by: 'BREAK' }); delete c.gave; did.heaps++; });
     crew.things.forEach(c => { if (c.kind !== 'firepit' || !(c.until > now)) return; if (SF) SF.settle(c, now); c.until = now; did.fires++; });
