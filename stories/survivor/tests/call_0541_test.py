@@ -52,7 +52,7 @@ with sync_playwright() as p:
     total = ev("() => CREWVIEW.crew.season.cast.length")
     ok("everyone but the one on leave is at the challenge, the one from Exile too, back in the game", len(trip) == 1 and trip[0][1] == "there" and trip[0][2] == total - 1 and trip[0][3] == "challenge" and ev("(n) => CREWVIEW.standOf(n)", A) == "in", [trip, total])
     events(); st = ev("() => [...document.querySelectorAll('#tab-live [data-stage]')].map(b => [b.getAttribute('data-stage'), b.classList.contains('done'), b.disabled])")
-    ok("Bring them in is ticked; Who won is open", st[1] == ["in", True, False] and st[2][0] == "result" and not st[2][2], st)
+    ok("Bring them in is ticked; Who won is open", st[1] == ["in", True, False] and st[2][0] == "play" and st[3][0] == "result" and not st[3][2], st)   # (Play, ticked by itself for a game played on the call: 2026-12-11)
     click("#evwon [data-won='0']"); click("#evgive"); pg.wait_for_timeout(500)
     # ---- Send home: How; the buttons stay while any of the group is there
     ok("Send home: How (Cinematic), Send them home, Let them roam", ev("() => document.querySelector('#evhow .on').textContent") == "Cinematic" and ev("() => !!document.querySelector('#release') && !!document.querySelector('#evroam')"))

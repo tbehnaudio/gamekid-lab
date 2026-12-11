@@ -392,7 +392,10 @@
     canoe: p => { p.rect(1, 10, 14, 3, IN); p.rect(2, 9, 12, 1, IN); p.rect(2, 10, 12, 2, WN); p.rect(3, 9, 10, 1, AM); p.px(1, 9, IN); p.px(14, 9, IN); p.rect(2, 13, 12, 1, PE); },
     tiki: p => { p.rect(4, 1, 8, 14, IN); p.rect(5, 2, 6, 12, WN); p.rect(5, 4, 2, 2, IN); p.rect(9, 4, 2, 2, IN); p.px(5, 4, BT); p.px(10, 4, BT); p.rect(7, 7, 2, 3, AM); p.rect(5, 11, 6, 2, IN); p.rect(6, 11, 4, 1, BT); p.rect(4, 1, 8, 1, AM); p.rect(3, 14, 10, 1, PE); },
     wreck: p => { p.rect(0, 9, 16, 5, IN); p.rect(1, 10, 13, 3, WN); p.rect(1, 9, 13, 1, AM); [[4, 10], [8, 11], [11, 10]].forEach(([x, y]) => p.rect(x, y, 1, 3, IN)); p.rect(9, 2, 1, 8, IN); p.rect(10, 3, 4, 4, CR); p.rect(10, 3, 4, 1, PW); p.px(13, 6, IN); p.rect(0, 14, 16, 1, PE); },
-    mound: p => { p.rect(5, 8, 6, 1, AM); p.rect(3, 9, 10, 1, AM); p.rect(2, 10, 12, 4, AM); p.rect(5, 9, 6, 1, BT); p.rect(3, 10, 10, 3, BT); p.px(6, 10, CR); p.px(9, 11, PE); p.px(5, 12, PE); p.px(11, 12, PE); },
+    tslot: p => { p.rect(1, 9, 14, 6, WN); p.rect(2, 10, 12, 4, IN); },   // a slot of the tile hunt's board, as the host's map shows it (stand-in)
+    perch: p => { p.rect(2, 3, 12, 3, AM); p.rect(2, 3, 12, 1, CR); p.rect(3, 6, 2, 9, WN); p.rect(11, 6, 2, 9, WN); p.rect(5, 9, 6, 1, WN); p.rect(5, 12, 6, 1, WN); },   // the caller's perch: a little platform on legs (stand-in)
+    mound_dug: p => { p.rect(3, 11, 10, 3, BT); p.rect(4, 12, 8, 1, AM); p.px(3, 11, WN); p.px(12, 11, WN); p.rect(4, 14, 8, 1, WN); },   // a dug pile, flat (the journey dig, 2026-12-11; stand-in)
+    mound: p => { p.rect(5, 7, 6, 1, WN); p.rect(3, 8, 2, 1, WN); p.rect(11, 8, 2, 1, WN); p.rect(2, 9, 1, 1, WN); p.rect(13, 9, 1, 1, WN); p.rect(1, 10, 1, 4, WN); p.rect(14, 10, 1, 4, WN); p.rect(2, 14, 12, 1, WN); p.rect(5, 8, 6, 1, AM); p.rect(3, 9, 10, 1, AM); p.rect(2, 10, 12, 4, AM); p.rect(5, 9, 6, 1, BT); p.rect(3, 10, 10, 3, BT); p.px(6, 10, CR); p.px(9, 11, PE); p.px(5, 12, PE); p.px(11, 12, PE); },
     /* a rack: where a smart item lives (Tom, 2026-12-01: "a fixed rack players cannot move"). Two posts and a bar; data.js hangs the tool on it */
     rack: p => { p.rect(3, 14, 10, 1, PE); p.rect(2, 3, 2, 12, IN); p.rect(12, 3, 2, 12, IN); p.rect(2, 4, 1, 10, WN); p.rect(12, 4, 1, 10, WN); p.rect(1, 3, 14, 2, IN); p.rect(2, 3, 12, 1, AM); },
     /* THE SHELTER (Tom, 2026-12-10: the platform "made of bamboo and fronds ... looked like a palm bed"). Plain stand-ins, the game before the
@@ -492,6 +495,7 @@
     /* the host's catalogue (Tom, 2026-12-02): food, comfort, gear. Pictures and names only for now: they can be hidden, found and carried. */
     fish:    { hold: false, icon: p => { p.rect(0, 3, 6, 2, IN); p.rect(1, 2, 4, 4, IN); p.rect(1, 3, 4, 2, SK); p.rect(2, 4, 2, 1, CR); p.px(1, 3, IN); p.rect(6, 3, 1, 2, IN); p.px(6, 2, IN); p.px(7, 1, IN); p.px(6, 5, IN); p.px(7, 6, IN); } },
     grub:    { hold: false, icon: p => { p.rect(1, 2, 6, 4, IN); p.rect(0, 3, 8, 2, IN); p.rect(1, 3, 6, 2, CR); p.rect(2, 2, 4, 1, CR); p.px(2, 3, BT); p.px(4, 3, BT); p.px(6, 3, BT); p.px(1, 4, WN); p.px(0, 3, WN); p.rect(2, 5, 4, 1, PE); } },
+    ctile:   { hold: false, icon: p => { p.rect(0, 1, 8, 7, IN); p.rect(1, 2, 6, 5, BT); p.rect(1, 2, 6, 1, CR); } },   // a blank tile of the tile hunt, in the hands (stand-in)
     crab:    { hold: false, icon: p => { p.rect(1, 4, 6, 3, IN); p.rect(2, 4, 4, 2, PE); p.px(0, 3, IN); p.px(7, 3, IN); p.px(0, 2, PE); p.px(7, 2, PE); p.px(1, 7, IN); p.px(3, 7, IN); p.px(4, 7, IN); p.px(6, 7, IN); p.px(3, 4, CR); p.px(5, 4, CR); } },   // (stand-in)
     snail:   { hold: false, icon: p => { p.rect(0, 6, 8, 2, IN); p.rect(1, 6, 6, 1, PE); p.px(0, 4, IN); p.px(0, 5, IN); p.disc(4, 3, 3, IN); p.disc(4, 3, 2, AM); p.px(4, 3, WN); p.px(3, 2, BT); } },
     cassava: { hold: false, icon: p => { p.rect(0, 4, 4, 4, IN); p.rect(2, 2, 4, 4, IN); p.rect(4, 0, 4, 4, IN); p.rect(1, 5, 2, 2, WN); p.rect(3, 3, 2, 2, WN); p.rect(5, 1, 2, 2, WN); p.px(6, 1, CR); p.px(2, 5, PE); } },
@@ -809,6 +813,32 @@
           if (b.here) { G.rect(x + 12, y + 8, 8, 8, C2.PE); G.rect(x + 11, y + 16, 18, 10, C2.PW); G.rect(x + 13, y + 10, 2, 1, C2.IN); G.rect(x + 17, y + 10, 2, 1, C2.IN); }
           G.text(b.who.slice(0, 6), x + 2, y + 40, C2.CR); } else G.text('FREE', x + 8, y + 40, C2.SK); });
       G.text(G.btn('B') + ' OUT', 160 - 8 - (G.btn('B').length + 4) * 6, 132, C2.SK); },
+    /* THE TILE HUNT AND THE JOURNEY DIG (2026-12-11), stand-in pictures. The rope round a play area: stakes every four tiles and a
+       sagging rope between them (Tom, 04:28: "Rope"). a and b: the screen spots of the area's top-left and bottom-right tiles. */
+    rope(a, b) { const C2 = G.C, x0 = a.x, y0 = a.y, x1 = b.x + 16, y1 = b.y + 16, sag = (n, i) => Math.round(Math.sin(Math.PI * (i % 64) / 64) * 2);
+      const stake = (x, y) => { if (x < -4 || x > 164 || y < -12 || y > 148) return; G.rect(x - 1, y - 7, 3, 9, C2.IN); G.rect(x, y - 6, 1, 7, C2.WN); };
+      for (let x = Math.max(x0, -2); x <= Math.min(x1, 162); x++) { const i = x - x0; [y0, y1].forEach(y => { if (y > -4 && y < 148) G.rect(x, y - 3 + sag(0, i), 1, 1, C2.WN); }); }
+      for (let y = Math.max(y0, -2); y <= Math.min(y1, 146); y++) { const i = y - y0; [x0, x1].forEach(x => { if (x > -4 && x < 164) G.rect(x + sag(0, i), y - 3, 1, 1, C2.WN); }); }
+      for (let x = x0; x <= x1; x += 64) { stake(x, y0); stake(x, y1); } for (let y = y0; y <= y1; y += 64) { stake(x0, y); stake(x1, y); } },
+    /* THE CALLER'S PERCH (Tom, 2026-12-11, 03:35: "one player with a more zoomed out view where he can see the tiles"): the whole roped
+       area from above, his tribe's tiles with their numbers, his tribemates as dots, and the board along the bottom with what is in it. */
+    perch(m) { const C2 = G.C, s = Math.min(150 / m.W, 100 / m.H), ox = Math.round((160 - m.W * s) / 2), oy = 6, X = x => ox + (x - m.x0) * s, Y = y => oy + (y - m.y0) * s;
+      G.rect(0, 0, 160, 144, C2.IN); G.rect(ox - 2, oy - 2, m.W * s + 4, m.H * s + 4, C2.WN); G.rect(ox, oy, m.W * s, m.H * s, C2.BT);
+      m.others.forEach(q => G.rect(X(q.x), Y(q.y), 2, 2, C2.PE));
+      m.mates.forEach(q => { G.rect(X(q.x) - 1, Y(q.y) - 1, 3, 3, q.me ? C2.CR : C2.IN); });
+      m.tiles.forEach(q => { const x = Math.round(X(q.x)), y = Math.round(Y(q.y)); G.rect(x - 1, y - 1, 3, 3, m.color); G.text(String(q.n), x + 2, y - 4, C2.IN); });
+      const n = m.slots.length, w = Math.min(15, Math.floor(156 / Math.max(1, n))), bx = Math.round((160 - n * w) / 2), by = 116;
+      m.slots.forEach((q, i) => { G.rect(bx + i * w, by, w - 1, 14, C2.WN); G.rect(bx + i * w + 1, by + 1, w - 3, 12, q.tile ? m.color : C2.BT); if (q.tile) G.text(String(q.tile), bx + i * w + (q.tile > 9 ? 1 : 4), by + 3, C2.CR); });
+      for (let i = 0; i < n; i++) G.text(String(i + 1), bx + i * w + (i + 1 > 9 ? 1 : 4), by + 16, C2.SK); },
+    /* the dig's clock, top right; and who has the floor, top middle (the host's floor buttons, 2026-12-11) */
+    clock(secs) { const C2 = G.C, t = Math.max(0, Math.ceil(secs)), str = Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); G.rect(118, 2, 40, 12, C2.IN); G.text(str, 122, 4, t <= 10 ? C2.RO : C2.CR); },
+    floor(name, mine) { const C2 = G.C, str = mine ? 'YOUR TURN' : name, w = str.length * 6 + 16, x = Math.round((160 - w) / 2); G.rect(x, 2, w, 12, mine ? C2.AM : C2.IN);
+      G.rect(x + 4, 5, 3, 5, C2.CR); G.rect(x + 3, 9, 5, 1, C2.CR); G.rect(x + 5, 10, 1, 2, C2.CR); G.text(str, x + 12, 4, mine ? C2.IN : C2.CR); },
+    /* the pictures of the tile hunt's pieces, in each tribe's colour, made the first time they are wanted */
+    playTile(id) { const m = /^(ctile|tslot)_(\d+)(_f)?$/.exec(id); if (!m) return null; const c = +m[2], C2 = G.C;
+      G.ISLAND_ART[id] = m[1] === 'ctile' ? p => { p.rect(3, 6, 10, 9, C2.IN); p.rect(4, 7, 8, 7, c); p.rect(4, 7, 8, 1, C2.CR); }
+        : p => { p.rect(1, 9, 14, 6, C2.WN); p.rect(2, 10, 12, 4, C2.IN); p.rect(1, 15, 2, 1, C2.WN); p.rect(13, 15, 2, 1, C2.WN); if (m[3]) { p.rect(4, 5, 8, 8, C2.IN); p.rect(5, 6, 6, 6, c); p.rect(5, 6, 6, 1, C2.CR); } };
+      return id; },
     /* LIZARDS AND SNAKES (2026-12-11), stand-in pictures: a small green lizard with a curled tail, legs stepping; a brown snake in waves */
     critter(kind, x, y, t, dir) { const X = Math.round(x), Y = Math.round(y), r = (a, b, w, h, col) => G.rect(X + a, Y + b, w, h, col), f = (t >> 3) & 1;
       if (kind === 'lizard') { r(5, 8, 6, 3, G.C.IN); r(6, 9, 4, 1, G.C.MT); r(10, 8, 3, 2, G.C.IN); r(11, 8, 1, 1, G.C.EM); r(2, 10, 4, 1, G.C.IN); r(1, 9, 1, 1, G.C.IN); r(5 + f, 11, 1, 1, G.C.IN); r(9 - f, 11, 1, 1, G.C.IN); r(5 + f, 7, 1, 1, G.C.IN); r(9 - f, 7, 1, 1, G.C.IN); return; }

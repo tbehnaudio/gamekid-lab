@@ -18,7 +18,7 @@ with sync_playwright() as p:
     if ev("() => document.body.classList.contains('shut')"): pg.click("#tools [data-tool=run]"); pg.wait_for_timeout(500)
     pg.click("#tab-live [data-ev=challenge]"); pg.wait_for_timeout(400)
     st = ev("() => [...document.querySelectorAll('#tab-live [data-stage]')].map(b => [b.getAttribute('data-stage'), b.disabled])")
-    ok("four steps: Set up (open with nobody there), Bring them in, Who won and Send home (locked) (Bring them in is back: 2026-12-08)", st == [["setup", False], ["in", True], ["result", True], ["home", True]], st)
+    ok("four steps: Set up (open with nobody there), Bring them in, Who won and Send home (locked) (Bring them in is back: 2026-12-08)", st == [["setup", False], ["in", True], ["play", True], ["result", True], ["home", True]], st)   # (Play: 2026-12-11)
     click = lambda sel: (ev("(s) => document.querySelector(s).click()", sel), pg.wait_for_timeout(250))
     click("#evgame"); n = ev("() => document.querySelectorAll('#evgames [data-game]').length"); ok("Game: Pick opens the games as chips (%d)" % n, n >= 10, n)
     ev("() => [...document.querySelectorAll('#evgamekinds button')].find(b => b.textContent === 'Race').click()"); pg.wait_for_timeout(250); g = ev("() => [...document.querySelectorAll('#evgames [data-game]')].map(b => b.textContent)")
@@ -39,7 +39,7 @@ with sync_playwright() as p:
     # advantages follow the season's rules
     ev("() => { CREWVIEW.crew.season.rules.idols = false; }"); click("#evaddprize"); ids = ev("() => [...document.querySelectorAll('#evprizegrid [data-addprize]')].map(b => b.getAttribute('data-addprize'))"); ok("a season without idols does not offer one as a prize", "idol" not in ids and "advantage" in ids, ids); ev("() => { CREWVIEW.crew.season.rules.idols = true; }"); click("#evaddprize")
     click("#evready"); st = ev("() => [...document.querySelectorAll('#tab-live [data-stage]')].map(b => [b.getAttribute('data-stage'), b.disabled, b.classList.contains('done')])")
-    ok("Ready: Set up is ticked; Bring them in opens; Who won waits until they are at a challenge", st == [["setup", False, True], ["in", False, False], ["result", True, False], ["home", True, False]], st)
+    ok("Ready: Set up is ticked; Bring them in opens; Who won waits until they are at a challenge", st == [["setup", False, True], ["in", False, False], ["play", True, False], ["result", True, False], ["home", True, False]], st)   # (Play: ticked by itself, a game on the call)
     # send them
     ev("() => CREWVIEW.openMove()"); pg.wait_for_timeout(400); pg.click("#tab-cast [data-quick='0']"); pg.wait_for_timeout(200)
     ev("() => [...document.querySelectorAll('#tab-cast .seg button')].find(b => /Snap/.test(b.textContent)).click()"); pg.click("#gather"); pg.wait_for_timeout(2500)

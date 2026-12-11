@@ -17,7 +17,7 @@ with sync_playwright() as p:
     pg.click("#tools [data-tool=run]"); pg.wait_for_timeout(500)
     if ev("() => document.body.classList.contains('shut')"): pg.click("#tools [data-tool=run]"); pg.wait_for_timeout(500)
     pg.click("#tab-live [data-ev=challenge]"); pg.wait_for_timeout(300)
-    st = ev("() => [...document.querySelectorAll('#tab-live [data-stage]')].map(b => b.textContent)"); ok("Events, Challenge: Set up, Bring them in, Who won and Send home (Bring them in is back: 2026-12-08) (%s)" % st, len(st) == 4 and 'Set up' in st[0] and 'Bring them in' in st[1] and 'Who won' in st[2] and 'Send home' in st[3])
+    st = ev("() => [...document.querySelectorAll('#tab-live [data-stage]')].map(b => b.textContent)"); ok("Events, Challenge: Set up, Bring them in, Who won and Send home (Bring them in is back: 2026-12-08) (%s)" % st, len(st) == 5 and 'Set up' in st[0] and 'Bring them in' in st[1] and 'Play' in st[2] and 'Who won' in st[3] and 'Send home' in st[4])   # (Play: 2026-12-11)
     pg.screenshot(path="/home/claude/shots/q_challenge.png")
     # give banner
     pg.click("#tools [data-tool=players]"); pg.wait_for_timeout(500)
