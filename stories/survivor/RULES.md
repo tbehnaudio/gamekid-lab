@@ -441,3 +441,6 @@ See it all on `survivor_balance.html`.
 
 ## Knowledge locks (BUILT 2026-12-11)
 - Any host hiding place can carry locks: only at night, only holding a certain thing, only facing a certain way. A search that misses a lock looks the same as an empty search. The clue is a note the host writes and hands out.
+
+## New recipes
+- New things cost the slack materials (fronds, pine leaves, stones), not bamboo and twine, which pace the game (Tom, 2026-12-11).

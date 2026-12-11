@@ -5383,3 +5383,10 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - Tom (03:14 to 03:17): a snail could pay 1 doer point ("they are easier to find because they're just on land with a torch"), and run the one and a half times again. Run (ten seasons; the snail's point raised along with the rest):
   - snail 1 alone: 100 / 86 / 76. x1.5 alone: 100 / 85 / 73. x1.5 with snail: 100 / 85 / 72. **x1.25 with snail: 100 / 85 / 74.** x1.75 with snail: 100 / 84 / 70.
   - Claude's pick (C): every chore pays a quarter more (fish 1.5 to about 1.9) and a snail pays about 1.25. Closest to 85 / 75.
+- Tom asked again (03:19): "So you said instead of one and a half times, you're going one and a quarter more?" Claude: yes, plus the snail point. Not yet confirmed; waits on Tom.
+
+### 2026-12-11 03:18, by voice: tell players what perfect play takes. A THOUGHT
+- Tom: tell players ahead of time "the game was designed with about 2 hours of perfect play possible ... that sets the expectation ... somebody might accidentally think they got to grind for four hours." Claude: good practice (respecting player time); say "about", since the 2 hours comes from the simulator, and don't promise 2 hours gets everything (rain, tribe size, the merge).
+
+### 2026-12-11 03:23, by voice: pinch points, one at a time
+- **New recipes come from the slack materials** (fronds, pine leaves, stones), not bamboo and twine, which pace the game. Tom: "Yes, that sounds right to me." A DECISION (a rule for new things).
