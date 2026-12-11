@@ -1383,6 +1383,7 @@
     exilePlace: () => !!exileDest(),
     onTribalSet: () => people.some(p => p.cast && !p.away && !onLeave(p) && (G.TRIBAL_SETS || []).some(q => q.inside(p.x, p.y))),
     openingOver: x => !trips.some(g => g.opening) && !roamersOut(x.es).length,
+    swapDone: x => !!(x && x.es && x.es.swapped),                     // the swap's buffs are all open: the tribes are the new ones
     buffsOpen: () => { const B = crew.buffs; return !!crew.season.merged || !!(B && B.out && B.who.every(id => B.open[id] != null)); },   // (merged: the buffs are all open, and the hand-out's own note is gone)
     never: () => false
   };
@@ -1394,6 +1395,7 @@
     event: K => trips.find(g => g.event === K)
   };
   const EVRESET = {                                               // what else is cleared when a finished trail resets
+    swap(es) { es.swapped = null; },
     challenge(es) { es.won = null; es.played = false; es.game = null; es.kind = null; es.prizes = []; es.given = null; es.sel = null; es.add = false; es.pick = false; const st = crew.season.stand || {}; Object.keys(st).forEach(id => { if (st[id] === 'sit') delete st[id]; }); }   // (sitting out is one challenge: it ends with it)
   };
   const EVFROM = {                                                // lists to pick from
@@ -1492,7 +1494,7 @@
      in every backpack; the colour is the host's secret until each opens their own. All open: one tribe. */
   const mergeWho = () => crew.season.cast.filter(c => !c.out && !(crew.season.leave && crew.season.leave[c.id]));
   const buffsLying = () => (crew.ground || []).filter(g => g.item === 'buff' && g.map === 'world');
-  function buffsDrop() { const S = crew.season, B = crew.buffs = { bare: {}, open: {}, who: [], out: false, color: null }; hostCmd({ cmd: 'cut', title: 'THE MERGE', sub: 'DROP YOUR BUFFS' });
+  function buffsDrop(title) { const S = crew.season, B = crew.buffs = { bare: {}, open: {}, who: [], out: false, color: null }; hostCmd({ cmd: 'cut', title: title || 'THE MERGE', sub: 'DROP YOUR BUFFS' });
     mergeWho().forEach(c => { B.bare[c.id] = true; const p = people.find(q => q.cast === c); if (!p || !p.seen || (p.map || 'world') !== 'world') return;
       const at = nearest(p.x, p.y, (x, y) => walkable(x, y) && !thingAt('world', x, y) && !(crew.ground || []).some(g => g.map === 'world' && g.x === x && g.y === y) && !people.some(q => q !== p && q.seen && q.x === x && q.y === y), 4);
       if (at) (crew.ground = crew.ground || []).push({ map: 'world', x: at.x, y: at.y, item: 'buff', by: c.name, crew: true, color: S.tribes[c.tribe].color }); });
@@ -1504,7 +1506,21 @@
       else setTimeout(() => buffOpened(c.name), 1500 + Math.random() * 4000); });   // a computer player opens its own after a moment
     restyle(); save(); say('Buffs handed out.'); }
   function buffOpened(who) { const B = crew.buffs, p = person(who) || people.find(q => q.gameName === who); if (!B || !B.out || !p || !p.cast || B.open[p.cast.id] != null) return;
-    B.open[p.cast.id] = B.color; delete B.bare[p.cast.id]; restyle(); if (!crew.season.merged && B.who.every(id => B.open[id] != null)) mergeNow(); save(); renderPanel(); }
+    B.open[p.cast.id] = B.swap ? crew.season.tribes[B.draw[p.cast.id]].color : B.color; delete B.bare[p.cast.id]; restyle(); if (B.who.every(id => B.open[id] != null)) { if (B.swap) swapNow(); else if (!crew.season.merged) mergeNow(); } save(); renderPanel(); }
+  /* THE SWAP'S DRAW (Tom, 2026-12-11, 14:15: "It needs to be random"): the bag holds an even number of each tribe's colour (C: even, as on the
+     show; an odd one out lands by luck), shuffled; each player's wrapped buff is one of them. Nobody, the host included, chooses. Opened, a
+     player wears the new colour; once all are open the tribes are the new ones and every home is at the new camp. */
+  function swapOut() { const S = crew.season, who = mergeWho().map(c => c.id), T = S.tribes.length, bag = who.map((id, i) => i % T);
+    for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), t = bag[i]; bag[i] = bag[j]; bag[j] = t; }
+    const B = crew.buffs = crew.buffs || { bare: {}, open: {} }; B.swap = true; B.out = true; B.who = who; B.open = {}; B.draw = {}; who.forEach((id, i) => { B.draw[id] = bag[i]; B.bare[id] = true; });
+    who.forEach(id => { const c = S.cast.find(q => q.id === id), p = people.find(q => q.cast === c); if (!p) return;
+      if (p.real) { if (chan) chan.postMessage({ t: 'give', item: 'note', name: 'WRAPPED BUFF', find: { name: 'WRAPPED BUFF', text: '', item: 'wbuff' } }); }
+      else setTimeout(() => buffOpened(c.name), 1500 + Math.random() * 4000); });
+    restyle(); save(); say('Buffs handed out.'); }
+  function swapNow() { const S = crew.season, B = crew.buffs; if (!B || !B.swap) return; const spots = {};
+    S.cast.forEach(c => { if (B.draw[c.id] != null) c.tribe = B.draw[c.id]; });
+    people.forEach(p => { if (!p.cast) return; const tr = S.tribes[p.cast.tribe]; p.tribe = tr; const list = spots[p.cast.tribe] || (spots[p.cast.tribe] = campSpots(tr.camp, 14)); p.home = list.shift() || p.home; });
+    crew.buffs = null; (evState.swap = evState.swap || {}).swapped = Date.now(); restyle(); fillMe(); say('New tribes.'); }
   /* all open: they are one tribe. A stand-in name the host retypes when the players tell him theirs (Tom, 08:58); its camp is the first
      tribe's until "To the new camp" picks one. Players voted out keep their place in the list (tribe 0). */
   function mergeNow() { const S = crew.season, B = crew.buffs; if (S.merged || !B) return; const was = S.tribes.map(t => Object.assign({}, t));
@@ -1514,10 +1530,15 @@
   const EVPANEL = {
     mergeDrop(x) { const { c3, done, big, stat } = x, B = crew.buffs, n = buffsLying().length;
       if (crew.season.merged) { c3.appendChild(make('p', 'hint', 'Merged.')); return; }
-      if (!B || !Object.keys(B.bare || {}).length && !B.out) { big('🤝 Drop your buffs', '', () => { buffsDrop(); renderPanel(); }, 'evmerge'); return; }
+      if (!B || !Object.keys(B.bare || {}).length && !B.out) { big('🤝 Drop your buffs', '', () => { buffsDrop(x.K === 'swap' ? 'THE SWAP' : null); renderPanel(); }, 'evmerge'); return; }
       stat(n ? n + (n === 1 ? ' buff' : ' buffs') + ' on the ground.' : 'No buffs on the ground.', 'buffstat');
       if (n) big('Collect the buffs', '', () => { buffsCollect(); renderPanel(); }, 'buffcollect');
       big('Next ›', n ? 'quiet' : '', () => { done.drop = true; evStage = 'buffs'; renderPanel(); }, 'buffnext'); },
+    swapBuffs(x) { const { stat, big } = x, S = crew.season, B = crew.buffs;
+      if (x.es.swapped) { stat('<b>New tribes.</b>', 'buffstat'); S.tribes.forEach((tr, ti) => stat('<i class="dot" style="background:' + G.PAL[tr.color] + '"></i> ' + esc(tr.name) + ': ' + S.cast.filter(c => !c.out && c.tribe === ti).length, 'swapn' + ti)); big('Next \u203A', '', () => { evStage = 'home'; renderPanel(); }, 'buffnext2'); return; }
+      if (B && B.out) { const open = B.who.filter(id => B.open[id] != null).length; stat(open + ' of ' + B.who.length + ' opened.', 'buffstat'); return; }
+      if (S.tribes.length < 2) { x.c3.appendChild(make('p', 'hint', 'One tribe.')); return; }
+      big('Hand out buffs', '', () => { swapOut(); renderPanel(); }, 'buffout'); },
     mergeBuffs(x) { const { c3, es, big, stat } = x, S = crew.season, B = crew.buffs;
       if (S.merged) { stat('<b>One tribe.</b>', 'buffstat'); big('Next ›', '', () => { x.done.buffs = true; evStage = 'camp'; renderPanel(); }, 'buffnext2'); return; }
       if (B && B.out) { const open = B.who.filter(id => B.open[id] != null).length; stat(open + ' of ' + B.who.length + ' opened.', 'buffstat'); return; }
