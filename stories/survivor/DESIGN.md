@@ -5393,3 +5393,8 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - **Raft saving: leave it as is for now** (Tom, 03:23). If it feels harsh in play, the gentle fix (C): cap what goes into the pot a day, so poles get mended first.
 - **A grade check after every build round** (Tom, 03:24: "That sounds right"): the simulator's three grades (mixed tribe, ten seasons) go in each build report beside the tests, so a drift is caught at one point, not five.
 - **Night stays a small slice** (Tom, 03:24: "right now I'm only thinking about the snails, really"): snails are the only night-only reward; don't stack more without checking day players.
+
+### 2026-12-11 03:25 to 03:28, by voice: snails as flavour; crabs (A THOUGHT); the drying rack dropped
+- Tom on the snails: "there's so many free fish that maybe we can add a little bit of flavor to the game by shifting some of those free fish over to free snails ... I just kind of liked the idea of using ground critters as a replacement for the most basic fish."
+- **Crabs (A THOUGHT):** "another tenth of the food supply on little crabs ... tuned the same way to have a net zero effect." Claude: daytime on the shore (low tide), to balance the night snails; snails and crabs together a fifth of the food at most, since fish are the effort lever after the merge.
+- **The drying rack: dropped for now** (Tom, 03:28: "I think it might be clutter. Let's drop it for now."). Its job was banking food, but food rarely runs short (hunger comes from being away) and baskets now store food; it cost bamboo and twine. A DECISION, NOT BUILT (on "build": off the BUILD list and the computer players' list; dried fish goes with it).
