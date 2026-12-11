@@ -16,7 +16,7 @@ with sync_playwright() as p:
         frame().locator("body").press("z"); pg.wait_for_timeout(200)
     pg.evaluate("() => document.querySelector('#bar [data-show=crew]').click()"); pg.wait_for_timeout(600)
     ok("tools row shows, old tab row and menu button do not", vis("#tools") and not vis("#tabs") and not vis("#menubtn"))
-    tools = ev("() => [...document.querySelectorAll('#tools button')].map(b => b.textContent.replace(/[^A-Za-z]/g, ''))"); ok("the tools in order", tools == ["Tribes","Items","Talk","Events","Settings"], tools)
+    tools = ev("() => [...document.querySelectorAll('#tools button')].map(b => b.textContent.replace(/[^A-Za-z]/g, ''))"); ok("the tools in order", tools == ["Tribes","Score","Items","Talk","Events","Settings"], tools)
     ok("a fresh page opens on the map, nothing open (Tom, 2026-12-03)", pg.evaluate("() => document.body.classList.contains('shut')"))
     pg.click("#tools [data-tool=run]") if pg.query_selector("#tools [data-tool=run]") else pg.evaluate("() => [...document.querySelectorAll('#tools button')].find(b => /Events/.test(b.textContent)).click()"); pg.wait_for_timeout(500)
     ok("before a season Events opens with BEGIN", vis("#panel") and "BEGIN" in pg.inner_text("#tab-live")); pg.screenshot(path=out+"0_start.png")
