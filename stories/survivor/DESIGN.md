@@ -5680,3 +5680,14 @@ All eleven, as decided above (07:41 to 08:39). Claude's own calls are marked (C)
 - **Where the numbers live:** still `CRAFTS` in catalog.js (now with how each ends: lays, becomes). The game's site code reads both lists as one.
 - **Run:** the four checks; the new `one_build_test.py`; 13 tests of what was touched, all pass, 6 updated to build the marker's way (`tests/mk.py` is the shared helper). The full sweep: after build 4.
 
+### 2026-12-11, build 3 of 4, first part: the hut's three steps. BUILT
+- **Walls are a step of their own:** SHELTER WALLS, 20 fronds, 1 camp point, on a platform. The roof needs them: no roof on a bare platform (Tom, 08:48: "No, I don't like that").
+- **The BUILD list shows only the next step** (Tom, 08:47): the platform at first; WALLS once the tribe's camp has a bare platform; ROOF once it has a walled one. Read from what stands at the camp, so every tribemate sees the same.
+- **Break takes the walls too** (Tom, 08:49): the roof and the walls come off, the platform stays; the walls are owed first (10 fronds), then the roof (half), and A at the platform puts in what you carry, as with any upgrade. A walled platform with no roof loses its walls. A roof built before today (no walls) loses only its roof, as before.
+- **Only the roof wears** in rain and storm, as before.
+- **The price, with the simulator:** at 20 fronds the roof still goes up on day 3, as it did, and the grades are 100 / 85 / 73 (the walls add a camp point: 1927 / 1640 / 1406 points against 1926 / 1639 / 1405).
+- **Pictures (stand-ins):** a walled platform shows a low frond wall round its back and ends, its mats still in sight; the hut shows the wall across the front with a doorway.
+- **Computer players** build the walls before the roof (their list has walls before the roof) and put a Break's walls back.
+- **NOT BUILT in this part, still to come in build 3:** 13 beds inside the finished hut (it sleeps the 3 its tiles show, as the roofed shelter did); everything spilling out when it breaks; mats that anyone may lie on or carry off; a backpack set down at your mat inside.
+- **Run:** the four checks; two new tests (`hut_test.py`, `hut_break_test.py`); 7 tests of what was touched, 3 updated. The full sweep: after build 4.
+
