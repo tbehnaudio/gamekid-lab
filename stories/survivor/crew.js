@@ -1203,7 +1203,7 @@
      land. Everything is at hand and nothing runs by itself. The loose plan of what happens when lives in Settings. */
   let evSel = null, evStage = null, evWho = 'all';
   /* ONE ICON A THING (Tom, 2026-12-03: "Can we try to use the icons that are the same whenever we can?"): the same picture wherever the thing shows */
-  const IC = { camp: '🏕️', move: '⛵', items: '🛒', message: '💬', call: '📞', conf: '🎤', say: '📣' };
+  const IC = { camp: '🏕️', move: '⛵', pack: '🎒', items: '🛒', message: '💬', call: '📞', conf: '🎤', say: '📣' };
   /* THE EVENTS ARE DATA (events.js, EVENTS: Tom, 2026-12-08, "the structure of the game is coded with data"). This page draws them:
      the list, each event's stages, and each stage's controls. An event's icon is written there too, once. */
   const EVENTS = (EV && EV.EVENTS) || [], evDef = K => EVENTS.find(e => e.id === K) || null;
@@ -2597,10 +2597,10 @@
     const box = make('div', 'pcard'), r = make('div', 'pchead'), f = PAINT().face(p); f.className = 'pbody'; r.appendChild(f);
     r.appendChild(make('b', 'grow', esc(p.who) + (onLeave(p) ? ' <span class="tag wait">Leave</span>' : '')));
     const x = make('button', 'px', '\u2715'); x.type = 'button'; x.id = 'cardx' + ti; x.setAttribute('aria-label', 'Close'); x.addEventListener('click', () => { delete cardIn[ti]; msgOpen = null; follow = null; renderPanel(); }); r.appendChild(x); box.appendChild(r);
-    const acts = make('div', 'acts'), act = (label, fn, id, on) => { const b = make('button', 'btn quiet small' + (on ? ' on' : ''), label); b.type = 'button'; if (id) b.id = id; b.addEventListener('click', fn); acts.appendChild(b); };
+    const acts = make('div', 'acts'), act = (label, fn, id, on) => { const sp = label.indexOf(' '), b = make('button', 'btn quiet small' + (on ? ' on' : ''), '<span class="ic">' + label.slice(0, sp) + '</span><span class="lb">' + esc(label.slice(sp + 1)) + '</span>');   /* the picture over its word, both centred (Tom, 2026-12-11, 13:48: "those emojis are all crooked in the button ... they need to be centered") */ b.type = 'button'; if (id) b.id = id; b.addEventListener('click', fn); acts.appendChild(b); };
     act(IC.message + ' Message', () => { msgOpen = msgOpen === p.who ? null : p.who; renderPanel(); }, 'pmsg', msgOpen === p.who);
     act(IC.move + ' Move', () => { movePick.clear(); pickPeople.clear(); pickPeople.add(p.who); moveSheet = true; renderPanel(); }, 'pmove');
-    act(IC.items + ' Backpack', () => { packOpen = packOpen === p.who ? null : p.who; renderPanel(); }, 'pback', packOpen === p.who);   /* BACKPACK, NOT ITEM (Tom, 2026-12-11: "instead of item, it said backpack"; "the backpack view can be just for viewing"): what they truly hold, to read. Giving is done from Items; acting on a thing, from In play. The jump into the Items tab's give state is gone. */
+    act(IC.pack + ' Backpack', () => { packOpen = packOpen === p.who ? null : p.who; renderPanel(); }, 'pback', packOpen === p.who);   /* BACKPACK, NOT ITEM (Tom, 2026-12-11: "instead of item, it said backpack"; "the backpack view can be just for viewing"): what they truly hold, to read. Giving is done from Items; acting on a thing, from In play. The jump into the Items tab's give state is gone. */
     act(IC.call + ' Call', e => { const b = e.currentTarget; b.textContent = IC.call + ' Calling\u2026'; setTimeout(() => { if (b.isConnected) b.textContent = IC.call + ' Call'; }, 1600); }, 'pcall');   /* a call is not kept (Tom: no history of calls); the real call comes with Discord */
     box.appendChild(acts);
     if (msgOpen === p.who) { box.appendChild(writeLine('dm' + ti, 'Message ' + p.who, t => { logTalk('dm', p.who, t); renderPanel(); }));
