@@ -5596,4 +5596,7 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 ### 2026-12-11 08:54, by voice: the merge, the move
 - Claude asked: at the merge, do players walk to the new beach themselves, or does the host move them all at once? Tom: "The host moves them." NOT BUILT.
 - What is so now: the host has Move on a player's card, one player at a time. Open (C): one button that moves a whole tribe; which beach the merged tribe lives on; what becomes of the camp left behind.
+- Tom (08:54): "because it might be like on a different island. So the host will move them just like how he moves them everywhere. I guess that would be an event."
+- **So the move is part of the Merge event.** What is so now (read from events.js): a Merge event exists with one stage and one button, "Drop your buffs" (the title card). Nothing moves anyone or makes one tribe.
+- Claude's shape (C), not settled, in the pattern of the other events: Merge gets stages: Bring them in (the buttons the challenge uses), Drop your buffs (as now), then To the new camp: the host picks a landing from the list he already has (any island) and sends everyone there, the way "Send them home" works. It fits "the map never changes": the island is already on the map, the host only chooses it.
 
