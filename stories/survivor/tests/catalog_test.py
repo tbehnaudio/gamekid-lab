@@ -54,7 +54,7 @@ with sync_playwright() as p:
     ok("Dials: one row for every dial of TUNE, the containers, and the island's two", nd[0] == nd[1] + nd[2] + 2, nd)
     bp.click("#views [data-view=bots]"); bp.wait_for_timeout(200); ok("Computer players: their body, brain and hours", "Chance a throw catches a fish" in bp.inner_text("#tbl") and "Grinder" in bp.inner_text("#tbl"))
     bp.click("#views [data-view=styles]"); bp.wait_for_timeout(200); ok("Play styles: the six, a column a dial", bp.evaluate("() => BALANCE.rows().length") == 6 and "Tribe-minded" in bp.inner_text("#tbl"))
-    bp.click("#views [data-view=events]"); bp.wait_for_timeout(200); ok("Events: the seven, with their stages", bp.evaluate("() => BALANCE.rows().length") == 7 and "Send to Exile" in bp.inner_text("#tbl"))
+    bp.click("#views [data-view=events]"); bp.wait_for_timeout(200); ok("Events: the eight (the Journey, 2026-12-11), with their stages", bp.evaluate("() => BALANCE.rows().length") == 8 and "Send to Exile" in bp.inner_text("#tbl"))
     bp.click("#views [data-view=island]"); bp.wait_for_timeout(200); ok("The island: the firewood tree is there, with what it gives", "Firewood tree" in bp.inner_text("#tbl") and "Waits from bare: 4, 2 days" in bp.inner_text("#tbl"))
     ok("no page errors", not errs, errs)
     b.close()

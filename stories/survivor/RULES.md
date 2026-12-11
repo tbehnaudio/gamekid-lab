@@ -182,7 +182,7 @@ See it all on `survivor_balance.html`.
 - Backpack, BUILD. Marker: D-pad moves it, green ok, red no, reach 3 tiles. A sets, B lets go.
 - A site shows a bar per resource. Anyone adds. Full means built.
 - A tribe builds its own fire pit: 8 stones (C).
-- Stones are their own thing to find, never under the grub rocks (Tom, 2026-12-09). A camp has 8 patches on the beach and 16 inland (C). A picks one up.
+- Stones are their own thing to find, never under the grub rocks (Tom, 2026-12-09). A stone patch never blocks the way (2026-12-11). A camp has 8 patches on the beach and 16 inland (C). A picks one up.
 - A beach stone comes back in 6 days (C). An inland stone is there once.
 - The fire's things (stones, sticks) and the eating things (grubs, coconuts) are kept apart.
 - Food is per player (Tom, 2026-12-09). A camp's size is its tribe's at Begin, for good.

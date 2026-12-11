@@ -5455,3 +5455,5 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - **A demo season:** a button beside Begin fills every tribe with computer players (always on), begins, everyone at camp: any event can be shown at once, in any order.
 - Tests: `tile_hunt_test.py`, `tile_play_test.py`, `journey_dig_test.py`, `dig_play_test.py`, `floor_test.py`.
 - (C) all stand-in pictures; the swap pace; computer players' risk rule. The sand piles now have a darker outline (they were faint on sand).
+- **A stone patch never blocks the way** (Tom, 2026-12-11, 06:47, typed: "When I pick up a stone, something is still on the ground blocking my path."). The patch is pebbles drawn on the ground; it was counted as solid, with a stone or without. It is walked over now; A still takes the stone. Test: `firepit_build_test.py`.
+- The Play stage ticks itself once they are there when the game has no module of its own (played on the call), so the older flow is one tap shorter, not longer.

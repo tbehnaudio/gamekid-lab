@@ -36,7 +36,8 @@
 
   /* ---------------- tiles ---------------- */
   const HUT = [0, 1, 2, 3, 4, 5].map(k => 'H' + k), BURE = [0, 1, 2, 3, 4, 5].map(k => 'Hb' + k);   // the six tiles of the shelter, and of a village house (story_art.js)
-  G.SOLID = new Set('#tbBOmPwvWrHfMFXSLRKDVANC'.split('').concat(['vs', 'vw', 've', 'Pg', 'Vg', 'Y', 'Yg', 'z', 'zg', 'Tv', 'Tb', 'Tl', 'rk', 'Px', 'Pgx', 'Ns'], HUT, BURE));   // Pg Vg Tv Tb Tl rk: the real set's own plants and rock (story_art.js)
+  /* a stone patch (z, zg) is pebbles on the ground: it never blocks the way, with or without a stone to take (Tom, 2026-12-11, 06:47: "When I pick up a stone, something is still on the ground blocking my path") */
+  G.SOLID = new Set('#tbBOmPwvWrHfMFXSLRKDVANC'.split('').concat(['vs', 'vw', 've', 'Pg', 'Vg', 'Y', 'Yg', 'Tv', 'Tb', 'Tl', 'rk', 'Px', 'Pgx', 'Ns'], HUT, BURE));   // Pg Vg Tv Tb Tl rk: the real set's own plants and rock (story_art.js)
   G.ENCOUNTER = new Set();
   /* for the iso view (src/engine_draw.js): which tiles are things standing on some ground, and which are blocks with height */
   G.STANDING = { t: 'g', b: 'g', B: 'g', O: 'g', m: 'g', A: 'g', P: 's', Px: 's', Pgx: 'g', V: 's', M: 's', F: 's', S: 's', r: 's', f: 'p', X: 'p', D: 'w', N: 'g' };

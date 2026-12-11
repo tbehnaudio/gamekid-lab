@@ -47,6 +47,7 @@ with sync_playwright() as p:
     ev("(n) => { const c = CREWVIEW.crew.season.cast.find(q => q.name === n); Object.keys(c.dials).forEach(k => { c.dials[k] = 0; }); Object.assign(c.dials, { food: 3, tribe: 1, lazy: 0 }); c.bot = c.bot || { v: 1, t: Date.now(), fed: 0 }; c.bot.v = 1; c.bot.t = Date.now(); c.bot.w = { v: 1, t: Date.now(), fed: 0, can: 0 }; c.bot.at = { explore: Date.now(), company: Date.now(), rest: Date.now() }; const w = CREWVIEW.whereIs(n); CREWVIEW.crew.ground.push({ map: 'world', x: w.home.x + 6, y: w.home.y + 3, item: 'snail', by: 'ISLAND', snail: 'T' }); }", A)
     jobs = []
     for round_ in range(4):
+        ev("() => { CREWVIEW.crew.ground = CREWVIEW.crew.ground.filter(g => !g.snail); }")
         jobs.append(ev("(n) => CREWVIEW.botThink(n)", A))
         for k in range(120):
             pg.wait_for_timeout(1000)

@@ -90,7 +90,7 @@ with sync_playwright() as p:
     pg.screenshot(path=SH+"board_6_talk.png")
     # Events
     pg.click("#tools [data-tool=run]"); pg.wait_for_timeout(500)
-    evs = ev("() => [...document.querySelectorAll('#tab-live [data-ev]')].map(b => b.textContent.trim())"); ok("Events: a plain list, no times, The opening first (%s)" % evs, len(evs) == 7 and evs[0].startswith("The opening") and not any(':' in e for e in evs))
+    evs = ev("() => [...document.querySelectorAll('#tab-live [data-ev]')].map(b => b.textContent.trim())"); ok("Events: a plain list, no times, The opening first (%s)" % evs, len(evs) == 8 and any(e.startswith("Journey") for e in evs) and evs[0].startswith("The opening") and not any(':' in e for e in evs))
     pg.click("#tab-live [data-ev=tribal]"); pg.wait_for_timeout(300)
     st = ev("() => [...document.querySelectorAll('#tab-live [data-stage]')].map(b => b.getAttribute('data-stage'))"); ok("Tribal: Bring them in is back, first (Tom, 2026-12-08: an event carries its own moves) (%s)" % st, st[:2] == ['in', 'talk'])
     pg.screenshot(path=SH+"board_7_events.png")

@@ -160,7 +160,7 @@
     { id: 'challenge', name: 'Challenge', icon: '🏆', leaves: ['out', 'leave', 'exile'], ready: 'atChallenge', trip: 'challenge', reset: 'challenge', stages: [
       { id: 'setup', name: 'Set up', early: true, panel: 'challengeSetup' },
       { id: 'in', name: 'Bring them in', early: true, arrive: true, controls: BRING('arena') },
-      { id: 'play', name: 'Play', panel: 'challengePlay' },   // the game that plugs in (challenges.js; Tom, 2026-12-11)
+      { id: 'play', name: 'Play', doneWhen: 'playDone', panel: 'challengePlay' },   // (ticked by itself when the game is played on the call)   // the game that plugs in (challenges.js; Tom, 2026-12-11)
       { id: 'result', name: 'Who won', undo: 'challengeResult', panel: 'challengeResult' },
       { id: 'home', name: 'Send home', controls: HOME }] },
     { id: 'tribal', name: 'Tribal Council', icon: '🔥', leaves: ['out', 'leave', 'exile'], ready: 'tribalSeated', stays: 'onTribalSet', trip: 'event', locked: 'tribalTorches', stages: [

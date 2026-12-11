@@ -1362,6 +1362,7 @@
     someoneToBring: x => evCall(x.K, evWho).who.length > 0,
     someoneOnExile: () => onExile().length > 0,
     onJourney: () => !!crew.jour,
+    playDone: x => { const gm = GMS && x.es.game ? GMS.game(x.es.game) : null; return (!(gm && gm.play && PLAYS.game(gm.play)) && !!(x.es.done && x.es.done.in)) || !!x.es.played; },   // (ticked only once they are there, so the trail reads in order)   // a game with no module of its own is played on the call: nothing to do here
     exilePlace: () => !!exileDest(),
     onTribalSet: () => people.some(p => p.cast && !p.away && !onLeave(p) && (G.TRIBAL_SETS || []).some(q => q.inside(p.x, p.y))),
     openingOver: x => !trips.some(g => g.opening) && !roamersOut(x.es).length,
@@ -1375,7 +1376,7 @@
     event: K => trips.find(g => g.event === K)
   };
   const EVRESET = {                                               // what else is cleared when a finished trail resets
-    challenge(es) { es.won = null; es.game = null; es.kind = null; es.prizes = []; es.given = null; es.sel = null; es.add = false; es.pick = false; const st = crew.season.stand || {}; Object.keys(st).forEach(id => { if (st[id] === 'sit') delete st[id]; }); }   // (sitting out is one challenge: it ends with it)
+    challenge(es) { es.won = null; es.played = false; es.game = null; es.kind = null; es.prizes = []; es.given = null; es.sel = null; es.add = false; es.pick = false; const st = crew.season.stand || {}; Object.keys(st).forEach(id => { if (st[id] === 'sit') delete st[id]; }); }   // (sitting out is one challenge: it ends with it)
   };
   const EVFROM = {                                                // lists to pick from
     canBeExiled: () => evCall('exile', 'all').who,
@@ -1454,7 +1455,7 @@
       if (pl.phase === 'set') { const b = big('Go!', '', () => playGo(), 'plgo'); b.disabled = !tr.every(q => pl.callers[q.t.name]); big('Clear the field', 'quiet', () => { playClear(); renderPanel(); }, 'plclear'); return; }
       const over = pl.done.length >= tr.length;
       if (pl.done.length) stat('<b>' + esc(pl.done[0]) + '</b> is first.', 'plstat');
-      big(over ? 'Who won ›' : 'Stop: who won ›', over ? '' : 'quiet', () => { es.won = pl.done[0] || null; pl.phase = 'over'; done.play = true; trips.filter(g => g.playPerch && g.phase === 'there').forEach(g => tripRoam(g)); es.roamers = playTribes().reduce((a, q) => a.concat(q.ps.map(p => p.who)), []); crew.floor = null; save(); renderPanel(); }, 'plwon');
+      big(over ? 'Who won ›' : 'Stop: who won ›', over ? '' : 'quiet', () => { es.won = pl.done[0] || null; pl.phase = 'over'; done.play = true; es.played = true; trips.filter(g => g.playPerch && g.phase === 'there').forEach(g => tripRoam(g)); es.roamers = playTribes().reduce((a, q) => a.concat(q.ps.map(p => p.who)), []); crew.floor = null; save(); renderPanel(); }, 'plwon');
     },
     /* the journey dig: what they win (the host writes it), set out the piles, the offer, the dig, the clock and how it went */
     dig(x, P) { const { c3, es, big, stat } = x, j = crew.jour;
