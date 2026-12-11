@@ -5268,3 +5268,9 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 ### 2026-12-10 20:14, by voice: the raft is 60 bamboo and 20 twine. A DECISION, BUILT
 - Tom (20:10): "Flavor-wise, it makes more sense for the net to use more twine, doesn't it?" Then: "Yes, let's cut the twine in half."
 - **Built:** the raft costs 60 bamboo and 20 twine (was 40 twine). The simulator's tribe saves for it from day 9; it lands about day 18. Test: `tests/bigfire_raft_test.py`.
+
+### 2026-12-10, about 20:22 to 20:33, by voice: the island clock stays 12 hours; Tribal moves the clock. DECISIONS, NOT BUILT (waits on "build")
+- Asked how the industry handles day and night (Claude: a fast shared clock on real time, as SURVIVE has; each player's local time; tied to the game's calendar; driven by events). Tom liked the event-driven option, but: "if you leave tribal and it looks dark and you're back at camp and it's dark, but then the code thinks that it's daytime. then that would be annoying."
+- **So events move the clock itself, not just the look:** the travel to Tribal sets the island clock to dusk; night follows for its usual hours; dawn comes on its own. Back at camp it is dark and it really is night: the mat pays, the chair does not. (Claude: a cycle with Tribal in it runs a little shorter or longer than usual, so points shift slightly that day; the simulator can check it.) Tom: "I like that, and then that can play well with our automatic, uh, night for the travel."
+- **The cycle stays 7 hours of light and 5 of dark (12 hours, two a real day).** Tom floated 6 and 4, then: "the drift is a problem. Because then if you do a travel and you turn at night ... that can be jarring." A cycle that divides 24 evenly lands the same way every day. "Let's keep that."
+- Night stays what decides rest points: sleep on your mat at night (night itself is the cap, no 2-hour cap), a chair by day (2 hours a day). Confirmed, nothing to change.
