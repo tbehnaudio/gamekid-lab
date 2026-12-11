@@ -57,7 +57,7 @@ function plants(n, give) { const each = give.each || give.once || 1, gaps = give
    happens if a season is like rainy or not rainy"). A season's rain is a list of hours, true where it falls. rainPlan makes one: about `share`
    of the hours wet, in spells of about `spell` hours (C), from a seed, so a run can be made again. Rain does what the game does: nobody
    without a roof earns sleep, and a fire pays and cooks no higher than T.rain.fire. No roof is in the simulator yet, so every sleeper is wet. */
-let RAFTFROM = 9, WX = null, STORMS = null, MERGE = null, EATALL = false, OFFSET = 0, BUDGET = BUDGET0, TRAPS = 1, FIREON = false, FIREAWAY = 0;   // FIREON: a trial switch, the fire pays only those on and at camp that hour (Tom, 2026-12-10, 11:47)
+let TORCHN = 2, RAFTFROM = 9, WX = null, STORMS = null, MERGE = null, EATALL = false, OFFSET = 0, BUDGET = BUDGET0, TRAPS = 1, FIREON = false, FIREAWAY = 0;   // FIREON: a trial switch, the fire pays only those on and at camp that hour (Tom, 2026-12-10, 11:47)
    // TRAPS: how many fish traps a tribe sets, at most (a trial dial; the game's cap is none)   // STORMS: { storm: game days (1 is the first) of a day-long storm, brk: game days the host presses Break, at first light }
 function rainPlan(share, spell, seed) { let s = seed * 9301 + 49297; const rnd = () => (s = (s * 233280 + 49297) % 2147483647) / 2147483647, hrs = new Array(DAYS * 24).fill(false);
   if (share <= 0) return hrs; const pStart = share / (spell * (1 - share)); let left = 0;
@@ -138,12 +138,12 @@ function season(playId, n) {
         const fishy = q => q.k === 'net' || q.k === 'pole' || q.k === 'open' || q.k === 'netopen' || q.k === 'raft', turn = S.fishTurn >= 1;   // they fish for about fishAt of their meals (the catalogue's chance), whatever else there is
         return L.sort((a, b) => (fishy(a) === turn ? 0 : 1) - (fishy(b) === turn ? 0 : 1) || byCost(a, b)); };
       for (let guard = 0; guard < 200 && up.length && meal() + (PL.order ? S.nutsOpen : 0) < target; guard++) { const L = sources(), q = L[0]; if (!q || !spend(q.s, 'food')) break; if (PL.fishAt) S.fishTurn = (S.fishTurn >= 1 ? S.fishTurn - 1 : S.fishTurn) + PL.fishAt;
-        if (q.k === 'coconut') { nuts.take(t, PL.careful); nutsLeft--; S.nutsOpen++; D.found.coconut++; continue; }
+        if (q.k === 'coconut') { nuts.take(t, PL.careful); nutsLeft--; S.nutsOpen++; S.husk = (S.husk || 0) + 1; D.found.coconut++; continue; }
         if (q.k === 'grub') { const turned = Math.min(rocksLeft, Math.max(1, Math.round(rocksLeft / grubsLeft))); rocksLeft -= turned; grubsLeft--; S.raw.grub++; D.found.grub++; }
         else { S.frac += q.n; const got = Math.floor(S.frac + 1e-9); S.frac -= got; if (q.clock) { poleClock -= q.clock; if (++S.poleUse % T.pole.lasts === 0) S.poleDebt++; } if (q.net) netClock -= q.net; if (q.raft) { raftClock -= q.raft; D.found.raftFish = (D.found.raftFish || 0) + q.n; } if (q.cast && ++S.netUse % T.net.lasts === 0) S.netWorn = true; S.raw.fish += got; D.found.fish += got; HD.fish += got; if (q.sh) { q.sh.left -= got; D.found.shoalFish += got; if (q.sh.left <= 0) q.sh.empty = t; } else D.found.openFish += got; } }
       /* coconuts: a raw one is worth half a cooked meal, so they are for when there is nothing better (or, the computer players' way, always) */
       const nutWant = PL.order ? 0 : up.filter(p => stepOf(p.v) < FOOD.coconut.raw).length - meal();
-      for (let i = 0; i < nutWant && nuts.ready(t) > 0 && nutsLeft > 0 && spend(WORK + PRESS + walk(R.palm.camp.band) / 4, 'food'); i++) { nuts.take(t, PL.careful); nutsLeft--; S.nutsOpen++; D.found.coconut++; }
+      for (let i = 0; i < nutWant && nuts.ready(t) > 0 && nutsLeft > 0 && spend(WORK + PRESS + walk(R.palm.camp.band) / 4, 'food'); i++) { nuts.take(t, PL.careful); nutsLeft--; S.nutsOpen++; S.husk = (S.husk || 0) + 1; D.found.coconut++; }
       /* cook what is raw, if the fire is lit: so many minutes in the pot, quicker on a higher fire */
       if (lvlF() > 0) { let rawN = Math.round((S.raw.grub + S.raw.fish) * PL.cooks); while (rawN > 0 && spend(FOOD.fish.cook * 60 / (T.fire.cook[lvlF()] * (S.built.bigfire ? T.bigfire.cook : 1)), 'cook')) { if (S.raw.fish > 0) { S.raw.fish--; S.cookedQ.push('fish'); } else { S.raw.grub--; S.cookedQ.push('grub'); } S.cooked++; rawN--; } }
       /* eat */
@@ -189,10 +189,16 @@ function season(playId, n) {
           Object.keys(nd).forEach(k => { const m = Math.max(0, Math.min(S.have[k] || 0, nd[k] - (pot[k] || 0))); S.have[k] -= m; pot[k] = (pot[k] || 0) + m; });
           if (Object.keys(nd).every(k => (pot[k] || 0) >= nd[k])) { Object.keys(nd).forEach(k => { S.have[k] += pot[k]; }); S.pot = {}; pay(nd, 'raft'); S.built.raft = 1; } }
         if (PL.builds && !S.built.platform) { for (const k of want) {   // (while the roof is going up, what they carry is kept for it: the furniture waits)
-          if (S.built[k] || S.heap[k] || k === 'pit' || SIDE.includes(k)) continue; if (k === 'bench' && playId === 'bots') continue;   // the computer players cannot build the bench yet
+          if (S.built[k] || S.heap[k] || k === 'pit' || SIDE.includes(k)) continue; if (k === 'ttorch' && !S.torchesMade) { if (!need({ bamboo: TORCHN * people.length })) break; pay({ bamboo: TORCHN * people.length }, 'ttorch'); S.built.ttorch = 1; S.torchesMade = true; continue; }   // (a torch for every player twice over, one bamboo each: C) if (k === 'bench' && playId === 'bots') continue;   // the computer players cannot build the bench yet
           if (!buildOne(k)) break; }
           const ladderDone = want.every(k => S.built[k] || k === 'pit' || SIDE.includes(k) || (k === 'bench' && playId === 'bots'));
           for (const k of SIDE) if (!S.built[k] && (k !== 'bigfire' || S.pit) && (k !== 'raft' || ladderDone || d >= RAFTFROM)) buildOne(k); } }   // (the raft, the dearest thing: once the rest of the list stands, or from the merge on, the merged tribe's project: C)
+      /* THE TRAIL TORCHES (Tom, 2026-12-10): each burns a coconut husk a night. In the last hour of light whoever is on lights them, a husk each; with too few
+         husks they knock down and open coconuts for more (the open coconut is food for later). TORCHN: torches a player (C, "two or three each"). */
+      if (PL.builds && S.built.ttorch && !night && isNight((hr + 1) % cyc) && up.length) { const want = TORCHN * people.length; let lit = 0;
+        while (lit < want) { if ((S.husk || 0) < 1) { if (!(nuts.ready(t) > 0 && nutsLeft > 0 && spend(WORK + PRESS + walk(R.palm.camp.band) / 4, 'fire'))) break; nuts.take(t, PL.careful); nutsLeft--; S.nutsOpen++; S.husk = (S.husk || 0) + 1; D.found.coconut++; D.huskNuts = (D.huskNuts || 0) + 1; }
+          if (!spend(PRESS * 2 + walk([0, 12]) / 4, 'fire')) break; S.husk--; lit++; }
+        D.lit = lit; D.torches = want; }
       /* 5. what is left of the hour: sitting (which pays, in a chair) or nothing */
       if (BUDGET && pool0 > 0) { const used = pool0 - pool; up.forEach((p, j) => { p.spent = (p.spent || 0) + used * caps[j] / pool0; }); }
       const idleH = pool / 3600; D.idle += idleH;

@@ -65,6 +65,7 @@
     twine: { word: 'TWINE', cat: 'Materials', host: 'Twine', pile: 'Twine', pileAt: 315 },   // bark of the beach hibiscus (vau), stripped and twisted: what lashes a bench, a rack, a shelter (2026-12-09)
     stone: { word: 'STONE', cat: 'Materials', host: 'Stone', pile: 'Stones', pileAt: 305 },   // a loose stone from beside one of the camp's live rocks: what a fire pit is ringed with (2026-12-09)
     frond: { word: 'FROND', cat: 'Materials', host: 'Frond', pile: 'Fronds', pileAt: 310 },
+    husk: { word: 'HUSK', cat: 'Materials', host: 'Coconut husk', pile: 'Husks', pileAt: 325 },   // the dry fibre round a coconut: every coconut opened gives one; a trail torch burns one a night (Tom, 2026-12-10)
     leaf: { word: 'PINE LEAF', cat: 'Materials', host: 'Pine leaf', pile: 'Pine leaves', pileAt: 320 },
     /* Advantages */
     idol: { word: 'IDOL', cat: 'Advantages', host: 'Idol', secret: true, artName: 'HIDDEN IDOL' },
@@ -109,7 +110,7 @@
   /* pit (2026-12-09, step 5): the tribe rings its own fire pit, 8 stones (C). becomes: once built it is that fixture, the same fire pit the host can place. No points for standing: its fire is what pays. */
   /* THE PRICE LADDER (Tom, 2026-12-10, 15:43: "I do, let's do that"): every price, yield and regrowth time a player sees is one of
      1, 2, 3, 4, 6, 8, 12, 16, 20, 30, 40, 60 (C). Table 40 (was 36), torch stand 20 and bench 20 (were 18). */
-  const BUILDS = {pit: {name: 'FIRE PIT', needs: {stone: 8}, becomes: 'firepit', pts: 0}, ttorch: {name: 'TRAIL TORCH', needs: {bamboo: 1, frond: 1}, lays: 'ttorch', pts: 1}, woodrack: {name: 'FIREWOOD RACK', host: 'Firewood rack', needs: {bamboo: 4}, holds: 16, pts: 1}, table: {name: 'TABLE', host: 'Table', needs: {bamboo: 40}, spots: 12, pts: 2}, torchstand: {name: 'TORCH STAND', host: 'Torch stand', needs: {bamboo: 20}, holds: 6, pts: 2}, chair: {name: 'CHAIR', host: 'Chair', needs: {bamboo: 8}, pts: 1, storm: true}, bench: {name: 'BENCH', host: 'Bench', needs: {bamboo: 20, twine: 4}, pts: 2, wide: 2, pair: true, storm: true},   // storm: a storm breaks it into a heap, repaired at TUNE.storm.repair of its price (Tom, 2026-12-10: each thing says so "beside its price")
+  const BUILDS = {pit: {name: 'FIRE PIT', needs: {stone: 8}, becomes: 'firepit', pts: 0}, ttorch: {name: 'TRAIL TORCH', needs: {bamboo: 1}, lays: 'ttorch', pts: 1}, woodrack: {name: 'FIREWOOD RACK', host: 'Firewood rack', needs: {bamboo: 4}, holds: 16, pts: 1}, table: {name: 'TABLE', host: 'Table', needs: {bamboo: 40}, spots: 12, pts: 2}, torchstand: {name: 'TORCH STAND', host: 'Torch stand', needs: {bamboo: 20}, holds: 6, pts: 2}, chair: {name: 'CHAIR', host: 'Chair', needs: {bamboo: 8}, pts: 1, storm: true}, bench: {name: 'BENCH', host: 'Bench', needs: {bamboo: 20, twine: 4}, pts: 2, wide: 2, pair: true, storm: true},   // storm: a storm breaks it into a heap, repaired at TUNE.storm.repair of its price (Tom, 2026-12-10: each thing says so "beside its price")
     /* THE SHELTER, IN TWO TIERS (Tom, 2026-12-10: "let's start with the two-tier system"). The platform: bamboo and fronds, no twine; three
        tiles, a mat on each ("a platform that only fits what it shows"). The roof goes up on a platform (on: 'platform') and adds twine; the
        platform keeps working until the last piece is in (the one upgrade rule). All the prices and points here are (C). */

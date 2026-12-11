@@ -5280,3 +5280,18 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - Tom: "I like the reset. I want that to be decided. I like the night, the dusk when the event of tribal happens. And that dusk happens for the entire game, including the tribe that is not going to tribal."
 - **So:** when Tribal happens, the shared island clock is set to dusk for everyone, every camp included; night runs its usual hours and dawn comes on its own; the 7-and-5 cycle carries on from there. The change fades in (C). Sleep and the chair follow the clock as always.
 - 20:35, asked whether only Tribal turns the clock to dusk, or other trips too. Tom: "Just travel for now." (Read as the travel to Tribal; earlier he called it "our automatic night for the travel".) **So only the trip to Tribal resets the clock, for now;** other trips leave the sky alone.
+
+### 2026-12-10 20:36, by voice: the torches, with coconut husks. BUILT
+- Tom: "I want the torches built. And I want the coconut husks a part of the economy of torches." Built to the torch decisions of 10:23 to 10:35 and the husk decision (husking is a step that drops the husk into your pack):
+  - **The trail torch is one bamboo** (it was one bamboo and one frond).
+  - **Every coconut opened gives a husk** into the pack: cracked on a rock, opened with the machete, or bashed. (The husked-but-whole coconut that can be stored, 15:50, is not built: the husk comes off as the coconut is opened.)
+  - **Lighting a trail torch burns a husk** from the lighter's pack, at the fire or from another torch. Without one: "IT NEEDS A HUSK".
+  - **It burns out at the island's next dawn**, planted (the host's page puts them out) or in your hand.
+  - **Computer players:** a builder makes its torches from one cane cut by hand and lights them if it carries a husk; with dark torches at camp, a fire burning and no husk, those who mind building or the fire knock a coconut down and open it for its husk, then relight. Every coconut they open gives them a husk.
+  - Stand-in picture: a husk icon. Tests: `trail_torch_test.py`, `bot_torch_test.py`, `belly_test.py` (the husk), `brain_test.py`.
+- **Simulator:** each player keeps two torches (C), lit in the last hour of light, a husk each; short of husks they open coconuts for more (the open coconut is food for later). Ten seasons, a tribe of six:
+  - **Coconuts are used now: 144 of 192 a season** (all grinders 56 before; mixed 40 before). About 100 to 140 are opened for their husks.
+  - **But only about a quarter of torch-nights are lit** (19 to 25%; 46% at twelve players): twelve torches, two nights a real day, want about 24 husks a day, and the palms give about 7.
+  - Grades unchanged: 100 / 86 / 76.
+- **A question for Tom:** how many torches a camp should keep lit, or how long a husk lasts. Claude's read: one husk a torch a night makes the husk the brake (good, it is the coconut's job now), but it means most torches stand dark. A husk lasting a whole game day (two nights), or a camp lighting a few torches rather than two each, would match the supply.
+- Noted: the raft saving (from day 9, decided 20:14) makes the simulator's tribe hungrier in its days of saving (a perfect six: about 23% empty bellies across the season, 15% before), as the raft run showed.
