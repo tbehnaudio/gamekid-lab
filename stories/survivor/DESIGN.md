@@ -5793,3 +5793,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **A player's score is their own points** (Tom, 14:18, on fire and camp points shown as the tribe's): "only the personal points that that player earned for themselves need to go to their personal score, I guess." So the Score tab stays as built: food, water, sleep and doer are a player's; the fire's hourly points and what is built are the tribe's and are not shared out.
 - **Who fed the fire** (Tom): "we did want a way to see who fed the fire ... who fed the wood." "So doer points cover that." "The doer points could be broken up by how they earned their own personal doer points." Built: on a player's breakdown, a tap on Doer opens the same points by job: fish caught, wood on the fire, pieces built, torches lit, snails, crabs. Every split keeps them, so a stretch shows them too.
 - **Run:** the four checks; `scoreboard_test.py` (24 checks) passes.
+
+### 2026-12-11, 14:20: was it the bench that held up the net and the raft? Mostly not (a correction)
+- Tom: "Do you think that the bench really is what prevented the net and the raft?" Checked, perfect tribe of six, ten seasons, one thing changed at a time:
+  - no bench: net day 9, raft day 17, 44 minutes of work a day.
+  - the bench alone: net day 11, raft day 18, 53 minutes.
+  - the bench, then a chair for the other four straight after (the order Claude had put in): net day 11, raft day 24.
+- So the bench costs the net two days and the raft one. The week on the raft was the chairs (32 bamboo on day 10), which was the simulator's order and Claude's mistake to pin on the bench. Put right in `tools/survivor_sim.js` (C): the chairs wait for the raft. Now: bench day 6, net day 11, raft day 19, grades 100 / 86 / 77.
