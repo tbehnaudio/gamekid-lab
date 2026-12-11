@@ -5374,3 +5374,9 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 ### 2026-12-11 03:10, by voice: a cleanup round next. A DECISION, NOT BUILT (waits on "build")
 - Claude asked: fix the failing net test and tidy up before anything new? Tom: "Yes, I want to do that."
 - Host scenery placing (Tom floated, still open): "it might be good if they could place it anywhere without restriction ... maybe it can go anywhere, except for a place where there's already another placed item." As built, the host can place only on clear ground and never on something already placed (a crate, a fire, a mat or a person), so nothing gets wiped. The canoe under a tree came from the test setting it down directly, not from the host screen.
+- **Landmarks: clear ground only** (Tom, 03:12: "All right, let's go clear ground only"). As built: the host can't place them on trees, bushes, water, doorways, mats, people or anything already placed. No change needed.
+
+### 2026-12-11 03:11, by voice: grades back toward the aim. A DECISION, NOT BUILT (waits on "build")
+- Tom: "I want those tuned to be closer to our targets." (Now 100 / 87 / 77; the aim is 85 / 75.)
+- Run (mixed tribe, ten seasons), every doer point times: x1 gives 100 / 87 / 77; x1.5 gives 100 / 85 / 73; x2 gives 100 / 84 / 70; x3 gives 100 / 83 / 65.
+- Claude's pick (C): doer points x1.5 (core lands on 85, casual 2 under). The step is set mostly by the guessed hours each kind is on, so a real test season should settle it.
