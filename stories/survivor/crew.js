@@ -3051,6 +3051,11 @@
     if (SCH) {
       el.appendChild(make('h2', '', num(2) + 'Schedule'));
       const sc = make('div', 'card'); sc.id = 'set-sched';
+      /* A SEASON SET UP BEFORE 2026-12-11 TAKES THE NEW DEFAULTS, ONCE (Tom, 2026-12-11, 11:17: "the default days for the season ... are still in the
+         settings"): its Days was the old default of 3, and "Tribes start with" was Nothing. Only while it has not begun, and only if they were
+         still at the old defaults; what the host changes after that is kept. */
+      if (!S.begun && S.rules.dflt !== 2) { S.rules.dflt = 2; if (!(S.rules.startItems || []).length) S.rules.startItems = window.SURVIVOR_CATALOG.TUNE.start.items.slice();
+        if (crew.schedule && crew.schedule.set && crew.schedule.set.days === 3) { crew.schedule.set.days = SCH.DEFAULTS.days; setup = null; crew.schedule = SCH.build(Object.assign({}, crew.schedule.set)); } quiet(); }
       if (!setup) setup = Object.assign({}, SCH.DEFAULTS, { start: today() }, crew.schedule ? crew.schedule.set : {});
       const lay = () => { Object.assign(setup, SEA.forSchedule(S.rules), { players: S.cast.length }); delete setup.basic; crew.schedule = SCH.build(setup); openEv = null; quiet(); };
       if (!crew.schedule || (!S.begun && !crew.schedule.edited && (crew.schedule.set.players !== S.cast.length || crew.schedule.days.some(d => d.events.length)))) lay();   // none yet, the cast changed, or an old one with a timetable is still stored
@@ -3069,7 +3074,7 @@
       /* THE GAME DAY: how many real hours one of the season's days lasts (the slinky). Set before the season begins; the pages read it as they open. */
       { const gd = make('input', 'camp'); gd.type = 'number'; gd.min = '1'; gd.max = '336'; gd.step = '1'; gd.id = 'gameday'; gd.value = CK.gameDay > 0 ? CK.gameDay : 24; gd.disabled = !!S.begun; gd.style.width = '5em';
         gd.addEventListener('change', () => { const v = Math.max(1, Math.min(336, Math.round(+gd.value || 24))); if (v === 24) delete CK.gameDay; else CK.gameDay = v; save(); location.reload(); }); ck.appendChild(line('A game day, real hours', gd)); }
-      if (S.begun) { const sg = segOf([['day', '☀ Day'], ['night', '☾ Night']], () => SCH.island(S, Date.now()).night ? 'night' : 'day', v => { SCH.islandTurn(S, v, Date.now()); save(); }); sg.id = 'clocknow'; ck.appendChild(line('Now', sg)); }
+      /* (Day and Night are on the Events tab, under Weather, and not here any more: Tom, 2026-12-11, 07:49 and 11:17) */
       el.appendChild(ck);
     }
     /* 3. CAMPS: what is on the ground at each camp when a season begins, and what the pretend players do */
@@ -3125,7 +3130,7 @@
        camp, so any event can be shown at once, in any order */
     const dm = make('button', 'btn quiet', 'Demo'); dm.type = 'button'; dm.id = 'demo'; dm.disabled = !!S.begun; dm.addEventListener('click', demoSeason);
     r.insertBefore(dm, z); r.insertBefore(one, dm);
-    [...r.children].forEach(c => { c.style.cssText = 'min-width:0;width:auto;height:36px;min-height:36px;box-sizing:border-box;padding:0 4px;font-size:13px;letter-spacing:0;white-space:nowrap;overflow:hidden;line-height:1'; });
+    [...r.children].forEach(c => { c.style.cssText = 'min-width:0;width:auto;height:32px;min-height:32px;box-sizing:border-box;padding:0 4px;font-size:13px;letter-spacing:0;white-space:nowrap;overflow:hidden;line-height:1'; });
     r.style.cssText = 'display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:8px;margin:0'; foot.appendChild(r);
     /* THE FOOT NEVER MOVES (Tom, 2026-12-07: "make it so that that little bottom piece doesn't scroll up. Because I can scroll and it
        scrolls up"): the list above scrolls in its own box, and the foot sits outside that box. */
