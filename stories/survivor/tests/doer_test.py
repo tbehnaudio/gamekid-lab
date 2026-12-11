@@ -43,7 +43,7 @@ with sync_playwright() as p:
     hev("() => { CREWVIEW.fillAll(); document.querySelector('#begin').click(); }"); hp.wait_for_timeout(600)
     hev("() => { CREWVIEW.crew.season.rules.bots = 'off'; CREWVIEW.crew.season.cast.forEach(c => { delete c.unplaced; }); CREWVIEW.skipOpening(true); }"); hp.wait_for_timeout(1200)
     DO = hev("() => window.SURVIVOR_CATALOG.TUNE.doer")
-    check("tuned 2026-12-10 12:38: one and a half a fish, 0.15 a stick or a piece", DO == {"fish": 1.5, "wood": 0.15, "build": 0.15}, DO)
+    check("tuned 2026-12-10 12:38: one and a half a fish, 0.15 a stick or a piece; a quarter a torch lit (2026-12-11)", DO == {"fish": 1.5, "wood": 0.15, "build": 0.15, "torch": 0.25}, DO)
     A = hev("() => CREWVIEW.bots()[0].who")
     hev("(n) => { CREWVIEW.crew.season.cast.find(q => q.name === n).doer = { fish: 2, wood: 10, build: 4 }; }", A)
     q = [s for s in hev("() => CREWVIEW.scoreSources()") if s["key"] == "doer:" + A]
