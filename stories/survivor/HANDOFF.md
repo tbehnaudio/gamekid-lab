@@ -82,6 +82,20 @@ The list of files and what each holds is in `DRAWERS.md` (one place; not copied 
 
 - **Live before the long check** (Tom, 2026-12-11): a build is merged as soon as its checks and its own tests pass; a full sweep, when one is due, runs after it is live, so Tom can play meanwhile. What the sweep finds is repaired in a follow-up.
 
+## Where the four builds of 2026-12-11 stand (keep this current; delete it when all four and the sweep are done)
+
+Tom's order (DESIGN.md, 2026-12-11 09:13): the small things, one way of building, the hut, the merge; each goes live when its own tests pass; ONE full sweep after the fourth.
+
+1. The small things: LIVE (PR 541).
+2. One way of building: LIVE (PR 542).
+3. The hut: its three steps LIVE (PR 543). STILL TO BUILD, branch `tom/hut-inside`, all decided in DESIGN.md 08:39 to 09:09:
+   - 13 beds inside a finished hut (walled and roofed), a dial. Plan (C): a hut tile takes many mats, up to the hut's beds in all; anyone standing on a tile of a finished hut is inside and is not drawn to other players nor in their way; the inside view lists every bed; the simulator's beds under a roof go from 3 to the dial, so run the grades.
+   - When the hut breaks everything spills: every mat and set-down backpack inside to the nearest free square; anyone inside is stood beside it.
+   - Mats change hands: lie on any laid mat, first come; a laid mat is picked up into the HANDS by anyone; a player carries one in the mat's place, never two in the backpack; a stolen mat (and pillow, when built) is the thief's.
+   - A backpack set down inside lies at your mat and shows in the inside view; look only, as everywhere.
+4. The merge: NOT STARTED. Decided in DESIGN.md 08:54 to 08:59: the Merge event gets stages (Bring them in, Drop your buffs, Hand out buffs, To the new camp); buffs become real items (2026-12-04) that are dropped, collected by the host, handed out wrapped and opened by each player; the merge colour is a secret until opened; one tribe with a stand-in name the host retypes; Swap gets the same Hand out buffs stage.
+5. THE FULL SWEEP, after the fourth. Known stale until then: computer-player tests that assume a tribe starts with nothing (set `rules.startItems = []` before Begin, as `bots_test.py` does now).
+
 ## How to add a game (first draft, 2026-12-11)
 
 Tom expects this sheet to be wrong or thin in places ("it's not gonna cover enough ... we're gonna need to change it"). When adding a game shows a gap, fix the sheet in the same branch.
