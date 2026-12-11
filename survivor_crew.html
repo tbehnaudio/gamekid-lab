@@ -291,7 +291,7 @@
     #bar { order: -1; padding: 4px max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left)); }
     #bar .two button { min-height: 32px; }
     #tools { display: flex; flex: none; justify-content: space-around; align-items: center; background: #1c1c1e; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); z-index: 4; }
-    #tools button { border: 0; background: none; color: #e6e6ea; font-size: 10.5px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 50px; min-height: 56px; border-radius: 10px; padding: 0 4px; }
+    #tools button { border: 0; background: none; color: #e6e6ea; font-size: 10.5px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 46px; min-height: 56px; border-radius: 10px; padding: 0 4px; }
     #tools button i { font-style: normal; font-size: 24px; line-height: 1.1; height: 28px; pointer-events: none; }
     #tools button.on { background: var(--blue); color: #fff; }
     main[data-show=game] ~ #tools { display: none; }
@@ -338,6 +338,9 @@
   .sf b { color: #1a7f37; font-variant-numeric: tabular-nums; } .sf small { color: #8e8e93; font-size: 11px; } .sf.note .w { color: #6e6e73; }
   .gobar { position: sticky; bottom: -12px; display: flex; align-items: center; gap: 8px; background: rgba(242,242,247,.96); backdrop-filter: blur(6px); margin: 8px -12px -12px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid #e3e3e8; min-height: 48px; }
   .gobar .gn { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; font-size: 14px; white-space: nowrap; overflow: hidden; } .gobar .gn b { overflow: hidden; text-overflow: ellipsis; } .gobar .hint { margin: 0; }
+  /* the Score tab (2026-12-11): a slim bar (which split, Stretch or Season, Split), then the three columns; a row is a name and its number */
+  .scbar { display: flex; align-items: center; gap: 4px; margin: 0 0 4px; } .scbar .btn { min-height: 30px; min-width: 30px; padding: 0 8px; font-size: 13px; flex: none; } .scbar .sclabel { flex: 1 1 auto; min-width: 0; text-align: center; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .scbar .seg { flex: none; } .scbar .seg button { min-height: 30px; padding: 0 7px; font-size: 12px; }
+  .score3 { grid-template-columns: 1fr 1.1fr 1.1fr; } .score3 .c3b span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .score3 .c3b b.n { flex: none; margin-left: auto; font-variant-numeric: tabular-nums; font-size: 12px; } .score3 .c3b .rk { flex: none; width: 12px; color: #8e8e93; font-size: 10px; text-align: right; } .score3 .c3b.on .rk { color: #d1d1d6; } .score3 .c3b.flat { background: #f7f7f9; }
   .thirds { display: grid; grid-template-columns: 0.95fr 1fr 1.25fr; gap: 4px; } .c3 { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .c3 .ch { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--soft); margin: 0 0 1px 2px; }
   .c3b { display: flex; align-items: center; gap: 4px; text-align: left; border: 1px solid #e3e3e8; background: #fff; border-radius: 6px; min-height: 30px; padding: 2px 5px; font: inherit; font-size: 12px; line-height: 1.1; color: #1c1c1e; min-width: 0; overflow: hidden; } .c3b i { width: 7px; height: 7px; border-radius: 50%; flex: none; } .c3b small { margin-left: auto; color: var(--soft); font-size: 10.5px; } .c3b .aic { font-size: 13px; width: auto; flex: none; }
   .c3b.on { background: #1c1c1e; color: #fff; border-color: #1c1c1e; } .c3b.on small { color: #d1d1d6; }
@@ -624,7 +627,7 @@
 <!-- THE HOST'S TOOLS (Tom, 2026-12-02): on a phone the map is the work space and these sit along the bottom. Each slides its
      panel up. The gear is the full settings page (season, schedule, games). The icons are emoji, his picks. -->
 <nav id="tools" aria-label="Host tools">
-  <button type="button" data-tool="players"><i>&#128101;</i>Tribes</button><button type="button" data-tool="items"><i>&#128722;</i>Items</button><button type="button" data-tool="talk"><i>&#128172;</i>Talk</button><button type="button" data-tool="run"><i>&#127916;</i>Events</button><button type="button" data-tool="gear"><i>&#9881;&#65039;</i><span>Settings</span></button>
+  <button type="button" data-tool="players"><i>&#128101;</i>Tribes</button><button type="button" data-tool="score"><i>&#127941;</i>Score</button><button type="button" data-tool="items"><i>&#128722;</i>Items</button><button type="button" data-tool="talk"><i>&#128172;</i>Talk</button><button type="button" data-tool="run"><i>&#127916;</i>Events</button><button type="button" data-tool="gear"><i>&#9881;&#65039;</i><span>Settings</span></button>
 </nav>
 <!-- a phone shows one side at a time, the whole screen each: this bar is the switch, always in the same place -->
 <nav id="bar" aria-label="Player or host">

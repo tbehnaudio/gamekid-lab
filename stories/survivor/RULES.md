@@ -231,7 +231,7 @@ See it all on `survivor_balance.html`.
 - Camp points come only from what players build, never from a host gift: a thing the host places or a tribe starts with scores nothing (Tom, 2026-12-10).
 - Camp points decide nothing by rule (Tom, 2026-12-09). Immunity challenges are where a tribe wins. What points are worth is the host's call each time. No catch-up rule.
 - TODO a scoreboard for host and crew only: season totals, since the last challenge, and where from. Players keep their own count in the journal.
-- The scoreboard (decided 2026-12-11, NOT BUILT; next to build): its own tab on the host page, Score, to the right of Tribes (six tabs), the same three columns: tribes with totals; that tribe's players ranked; a breakdown (a tribe's totals by category, a category's players ranked, or one player's own). Splits like a stopwatch: one is taken when the host starts a Challenge, or when he presses Split on the scoreboard, and by nothing else for now; it freezes that moment for the whole game and the next count starts at once. Every split is kept and shows the players in order of points since the split before, with a switch to the season total, which never resets. Belly, thirst and a burning fire go on scoring while players are away.
+- The scoreboard (BUILT 2026-12-11): its own tab on the host page, Score, to the right of Tribes (six tabs), the same three columns: tribes with totals; that tribe's players ranked; a breakdown (a tribe's totals by category, a category's players ranked, or one player's own). Splits like a stopwatch: one is taken when the host starts a Challenge, or when he presses Split on the scoreboard, and by nothing else for now; it freezes that moment for the whole game and the next count starts at once. Every split is kept and shows the players in order of points since the split before, with a switch to the season total, which never resets. Belly, thirst and a burning fire go on scoring while players are away.
 - TODO camp work as a challenge the host sets on the fly (most fish, most firewood); tribe totals, hidden from other tribes.
 
 ## Sleep and sitting (TODO)
@@ -347,7 +347,7 @@ See it all on `survivor_balance.html`.
 - TODO challenges: the tile hunt first (a caller on a perch sees the numbers, the field is blindfolded).
 
 ## Host page
-- Tools: Tribes, Items, Talk, Events, Settings. The map shows every item at every zoom.
+- Tools: Tribes, Score, Items, Talk, Events, Settings. The map shows every item at every zoom.
 - The host is Zorro, with a sword. One host, never two. The Player switch is his own body in the same world.
 - Opens on the map, the filming islands in view. Chips: All, Bounds (red lines), Labels (place names, the Google Maps way), then Roam, Reframe, Out: plain words, chip size. A shorter search bar with its glass.
 - Tribe head: a colour stripe on top; tick and name (one line, shrinks to fit); score and tree mail below. No place row. Night is never drawn on the host's map.

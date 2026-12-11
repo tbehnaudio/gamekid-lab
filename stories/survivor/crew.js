@@ -83,7 +83,7 @@
   let crew = read();
   /* a game window writes the shared list too (one world: what lies about, mats, packs, palms). What only the host decides, the
      season and its schedule, stays the host's own whatever comes back from a game window */
-  const HOSTS = ['season', 'schedule', 'weather', 'play', 'jour', 'floor', 'hostPack', 'buffs'];   // (a challenge game, a journey and the floor are the host's too: 2026-12-11)   // (the weather is the host's: Tom, 2026-12-09)
+  const HOSTS = ['season', 'schedule', 'weather', 'play', 'jour', 'floor', 'hostPack', 'buffs', 'splits'];   // (a challenge game, a journey and the floor are the host's too: 2026-12-11)   // (the weather is the host's: Tom, 2026-12-09)
   function keepMine(c) { HOSTS.forEach(k => { if (crew && crew[k] !== undefined) c[k] = crew[k]; }); return c; }
   const SEA = window.SURVIVOR_SEASON || null;                  // setting up a season: rules, tribes, cast (season.js)
   if (SEA && !crew.season) crew.season = SEA.fresh();
@@ -113,7 +113,7 @@
   const srch = { open: false, text: '', isle: null, kind: null };   // the search line on the map (renderSearch)
   let admin = false, nest = false, showBounds = false, showLabels = (() => { try { return localStorage.getItem('survivor-labels') !== 'off'; } catch (e) { return true; } })();
   const inRoom = () => !!(SEA && G && G.ISLAND_SET && !admin);
-  const TABS = { room: [['cast', 'Tribes'], ['place', 'Items'], ['talk', 'Talk'], ['live', 'Events']], setup: [['cast', 'Season'], ['roster', 'Players']] };
+  const TABS = { room: [['cast', 'Tribes'], ['score', 'Score'], ['place', 'Items'], ['talk', 'Talk'], ['live', 'Events']], setup: [['cast', 'Season'], ['roster', 'Players']] };
   function openMenu(on, to) { admin = !!on; tab = admin ? (to || 'cast') : (crew.season.begun ? 'live' : 'place'); if (armed) disarm(); document.body.classList.toggle('menu', admin && !!(SEA && G && G.ISLAND_SET)); renderPanel(); if (!admin) { resize(); } }
   const layers = { people: true, hidden: true, mats: true };
   const view = { s: 2, x: 0, y: 0 }; let fly = null, minS = 0.5;
@@ -1227,6 +1227,7 @@
   const arenas = () => allAreas().filter(a => a.kind === 'arena');
   const evPlace = K => { const e = evDef(K), st = e && e.stages.find(q => q.arrive), w = st && (st.controls || []).find(q => q.c === 'where'); return w ? w.place : 'arena'; };
   function bringIn(K) {
+    if (K === 'challenge') takeSplit('Challenge', 'challenge');   // a split the moment a Challenge is started (Tom, 2026-12-11: "when the host presses the event for the challenge to bring everyone, that's when he can know who gets the advantage")
     const call = evCall(K, evWho), who = call.who;
     who.forEach(p => { if (standOf(p) === 'exile') setStand(p, 'in'); });   // added by hand from Exile: they are back in the game
     const place = evPlace(K), a = place === 'arena' && evArea ? arenas().find(q => q.b.name === evArea) : null;   // where: the event's own Where (events.js)
@@ -2934,7 +2935,7 @@
   }
   function begin() {
     const S = crew.season; if (!S.cast.length) return;               // nobody to begin with (the button is grey)
-    S.begun = true; S.begunAt = Date.now(); S.sizes = S.tribes.map((t, i) => S.cast.filter(c => c.tribe === i).length);   /* how many live at each camp, for good: food is per player (Tom, 2026-12-09) */ admin = false; crew.palms = {}; crew.pines = {}; crew.rocks = {}; crew.bamboo = {}; crew.sticks = {}; crew.stones = {}; crew.vau = {}; crew.shoals = {}; crew.weather = { rain: [] }; S.cast.forEach(c => { delete c.out; delete c.gone; delete c.bot; });   // a new season: nobody is voted out   // a new season: every palm is whole again, every rock unturned
+    S.begun = true; S.begunAt = Date.now(); crew.splits = [];   /* a new season's stopwatch starts clean */ S.sizes = S.tribes.map((t, i) => S.cast.filter(c => c.tribe === i).length);   /* how many live at each camp, for good: food is per player (Tom, 2026-12-09) */ admin = false; crew.palms = {}; crew.pines = {}; crew.rocks = {}; crew.bamboo = {}; crew.sticks = {}; crew.stones = {}; crew.vau = {}; crew.shoals = {}; crew.weather = { rain: [] }; S.cast.forEach(c => { delete c.out; delete c.gone; delete c.bot; });   // a new season: nobody is voted out   // a new season: every palm is whole again, every rock unturned
     document.body.classList.remove('menu'); tab = 'live'; if (!S.cast.some(c => c.id === S.me)) S.me = (S.cast.find(c => c.cpu === false) || S.cast[0]).id;   // this device's player: the first real one, if there is one
     if (!crew.schedule && SCH) { if (!setup) setup = Object.assign({}, SCH.DEFAULTS, { start: today() }); crew.schedule = SCH.build(Object.assign(setup, SEA.forSchedule(S.rules), { players: S.cast.length })); }
     /* on a phone the panel drops out of the way: the map is the news */
@@ -2996,31 +2997,49 @@
           crew.ground.push({ map: 'world', x, y, item: 'crab', by: 'ISLAND', crab: k }); N.n[k] = (N.n[k] || 0) + 1; any = true; } }); }
     if (any) save();
   }
-  const { FEED_KEY, CATS3, scoreBox, fireTribe, scoreSources, SLEEP, onOwnMat, asleep, sitting, sleepTick, scoreTick } = window.SURVIVOR_SCORE;   // (crew_score.js, loaded before this file)
+  const { FEED_KEY, CATS3, scoreBox, fireTribe, scoreSources, SLEEP, onOwnMat, asleep, sitting, sleepTick, scoreTick, takeSplit, scoreView, OWN: SC_OWN, SHARED: SC_SHARED } = window.SURVIVOR_SCORE;   // (crew_score.js, loaded before this file)
   const nice = v => (Math.round(v * 10) / 10).toFixed(1);
+  /* THE SCORE TAB (Tom, 2026-12-11, 13:35 to 14:04: "The scoreboard gets built next"; "its own tab"; "the same three column system"; "Put score
+     to the right of tribes"). Tribes with their totals; that tribe's players in order of score, each with its place ("At every split, there
+     needs to be a rank"); then a breakdown: a tribe's totals by category, a category's players in order, or one player's own. Along the top:
+     which split is shown (Now is the running one), Stretch or Season, and Split, the stopwatch button. Its numbers: crew_score.js. */
+  const scv = { at: null, season: false, tribe: null, who: null, cat: null };
   function renderScore() {
-    const el = $('#tab-score'); if (!el) return; const S = crew.season; el.innerHTML = '';
-    if (!S || !S.begun || !S.tribes || !S.tribes.length) { el.appendChild(make('p', 'hint', 'The score shows here once a season has begun: each tribe side by side, by category, with every point as it lands.')); return; }
-    /* SCORE AS FRAMES (Tom, 2026-12-03: "including the score tab ... a universal looking system"): one frame a tribe. Its head
-       never moves: name, running total, what it earns an hour. Its body scrolls: each category, then that tribe's points as
-       they come. */
-    el.classList.add('colmode');
-    const src = scoreSources(), grid = make('div', 'thirds scorecols'); grid.style.gridTemplateColumns = 'repeat(' + S.tribes.length + ', minmax(0, 1fr))';
-    S.tribes.forEach((tr, ti) => {
-      const mine = src.filter(q => q.tribe === tr), col = make('div', 'c3 scol'); col.style.borderTop = '3px solid ' + G.PAL[tr.color];
-      const tot = mine.reduce((a, q) => a + q.v, 0), rate = mine.reduce((a, q) => a + q.rate, 0);
-      col.appendChild(make('div', 'ch shead', '<div class="sname"><i style="background:' + G.PAL[tr.color] + '"></i>' + esc(tr.name) + '</div><div class="stot">' + nice(tot) + '</div><div class="srate">+' + rate + ' an hour</div>'));
-      CATS3.forEach(([k, ic, word]) => { const m = mine.filter(q => q.cat === k), v = m.reduce((a, q) => a + q.v, 0), r = m.reduce((a, q) => a + q.rate, 0);
-        col.appendChild(make('div', 'srow', '<span>' + ic + ' ' + word + '</span><b>' + nice(v) + '</b><small>' + (k === 'camp' ? m.length + (m.length === 1 ? ' kind' : ' kinds') : '+' + r + '/h') + '</small>')); });
-      if (!ti) { const loose = src.filter(q => !q.tribe && q.v > 0); if (loose.length) col.appendChild(make('p', 'hint', 'No tribe: ' + loose.map(q => esc(q.what) + ' ' + nice(q.v)).join(', '))); }
-      col.appendChild(make('div', 'sfh', 'As it comes'));
-      const f = scoreBox.feed.filter(e => e.tribe === tr.name).slice(0, 40);
-      if (!f.length) col.appendChild(make('p', 'hint', 'Nothing yet.'));
-      f.forEach(e => { const ic = (CATS3.find(c => c[0] === e.cat) || [0, ''])[1], hm = new Date(e.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-        col.appendChild(make('div', 'sf' + (e.note ? ' note' : ''), '<span class="w">' + ic + ' ' + esc(e.what) + '</span>' + (e.pts ? '<b>+' + e.pts + '</b>' : '') + '<small>' + hm + '</small>')); });
-      framed(col, 'score:' + tr.name); grid.appendChild(col);
-    });
-    el.appendChild(grid);
+    const el = $('#tab-score'); if (!el) return; const S = crew.season; el.innerHTML = ''; el.classList.add('colmode');
+    if (!S || !S.begun || !S.tribes || !S.tribes.length) { el.appendChild(make('p', 'hint', 'No season yet.')); return; }
+    const L = crew.splits || []; if (scv.at != null && !L[scv.at]) scv.at = null;
+    const V = scoreView(scv.at, scv.season), names = S.tribes.map(t => t.name); if (scv.tribe && !names.includes(scv.tribe)) scv.tribe = null; if (scv.who && !V.players[scv.who]) scv.who = null;
+    const bar = make('div', 'scbar'), btn = (label, id, fn, off, cls) => { const b = make('button', 'btn quiet small' + (cls || ''), label); b.type = 'button'; b.id = id; b.disabled = !!off; b.addEventListener('click', () => { fn(); renderScore(); }); bar.appendChild(b); return b; };
+    const pos = scv.at == null ? L.length : scv.at;                // where the view stands in the list; past its end is Now
+    btn('‹', 'scprev', () => { scv.at = pos - 1; }, pos <= 0);
+    bar.appendChild(Object.assign(make('b', 'sclabel', esc(scv.at == null ? 'Now' : L[scv.at].name)), { id: 'sclabel' }));
+    btn('›', 'scnext', () => { scv.at = pos + 1 >= L.length ? null : pos + 1; }, scv.at == null);
+    const sg = segOf([[false, 'Stretch'], [true, 'Season']], () => scv.season, v => { scv.season = v; renderScore(); }); sg.id = 'scmode'; bar.appendChild(sg);
+    btn('⏱ Split', 'scsplit', () => { takeSplit('Split', 'hand'); scv.at = null; }, false, ' go');
+    el.appendChild(bar);
+    const grid = make('div', 'thirds score3'), c1 = make('div', 'c3'), c2 = make('div', 'c3'), c3 = make('div', 'c3');
+    const row = (col, html, v, on, fn, id) => { const b = make('button', 'c3b' + (on ? ' on' : ''), html + '<b class="n">' + nice(v) + '</b>'); b.type = 'button'; if (id) b.id = id; if (fn) b.addEventListener('click', () => { fn(); renderScore(); }); else b.classList.add('flat'); col.appendChild(b); return b; };
+    const inT = w => !scv.tribe || V.players[w].tribe === scv.tribe, ranked = f => Object.keys(V.players).filter(inT).sort((a, b) => f(V.players[b]) - f(V.players[a]) || a.localeCompare(b));
+    const sum = (k) => scv.tribe ? V.tribes[scv.tribe][k] : names.reduce((a, n) => a + V.tribes[n][k], 0);
+    /* 1. the tribes */
+    c1.appendChild(make('div', 'ch', 'Tribes'));
+    row(c1, '<span>Everyone</span>', names.reduce((a, n) => a + V.tribes[n].total, 0), !scv.tribe, () => { scv.tribe = null; scv.who = null; scv.cat = null; }, 'sctall');
+    S.tribes.forEach((tr, ti) => row(c1, '<i style="background:' + G.PAL[tr.color] + '"></i><span>' + esc(tr.name) + '</span>', V.tribes[tr.name].total, scv.tribe === tr.name, () => { scv.tribe = tr.name; scv.who = null; scv.cat = null; }, 'sct' + ti));
+    /* 2. its players, in order of score */
+    c2.appendChild(make('div', 'ch', 'Players'));
+    ranked(o => o.total).forEach((w, i) => row(c2, '<small class="rk">' + (i + 1) + '</small><span>' + esc(w) + '</span>', V.players[w].total, scv.who === w, () => { scv.who = scv.who === w ? null : w; scv.cat = null; }).setAttribute('data-scp', w));
+    /* 3. the breakdown */
+    const cat = k => CATS3.find(q => q[0] === k);
+    if (scv.who) { const o = V.players[scv.who]; c3.appendChild(make('div', 'ch', esc(scv.who)));
+      SC_OWN.forEach(k => row(c3, '<span>' + cat(k)[1] + ' ' + cat(k)[2] + '</span>', o[k]).setAttribute('data-scc', k));
+      if (o.tribe && V.tribes[o.tribe]) { c3.appendChild(make('div', 'ch', esc(o.tribe))); SC_SHARED.forEach(k => row(c3, '<span>' + cat(k)[1] + ' ' + cat(k)[2] + '</span>', V.tribes[o.tribe][k]).setAttribute('data-scc', k)); } }
+    else if (scv.cat) { const k = scv.cat; c3.appendChild(make('div', 'ch', cat(k)[1] + ' ' + cat(k)[2]));
+      row(c3, '<span>‹ ' + esc(scv.tribe || 'Everyone') + '</span>', sum(k), false, () => { scv.cat = null; }, 'sccatback');
+      if (SC_SHARED.includes(k)) names.filter(n => !scv.tribe || n === scv.tribe).sort((a, b) => V.tribes[b][k] - V.tribes[a][k]).forEach((n, i) => row(c3, '<small class="rk">' + (i + 1) + '</small><span>' + esc(n) + '</span>', V.tribes[n][k]));   // a fire and what is built are the tribe's, not one player's
+      else ranked(o => o[k]).forEach((w, i) => row(c3, '<small class="rk">' + (i + 1) + '</small><span>' + esc(w) + '</span>', V.players[w][k]).setAttribute('data-sccp', w)); }
+    else { c3.appendChild(make('div', 'ch', esc(scv.tribe || 'Everyone')));
+      CATS3.forEach(([k, ic, word]) => row(c3, '<span>' + ic + ' ' + word + '</span>', sum(k), false, () => { scv.cat = k; }).setAttribute('data-scc', k)); }
+    [c1, c2, c3].forEach((c, i) => { framed(c, 'score3:' + i); grid.appendChild(c); }); el.appendChild(grid);
   }
   /* CLEAR BOARD (Tom, 2026-12-03: "clearing a board would only make sense to me if ... something gets so messed up. You just need to
      reset the whole board back to zero, but you don't want to end the season or send everyone out ... And you don't want to have
@@ -3029,6 +3048,7 @@
      the cast, the tribes and where everyone stands carry on, and nothing is deleted from the device. Ending a season is the other
      thing: it freezes everything where it is. */
   function resetAll() {
+    crew.splits = [];                                              // the scores go back to zero, so their splits go too
     crew.things = crew.things.filter(c => c.fixed); crew.palms = {}; crew.pines = {}; crew.rocks = {}; crew.bamboo = {}; crew.sticks = {}; crew.stones = {}; crew.vau = {}; crew.shoals = {}; crew.weather = { rain: [] };   // the wells Begin put at the camps are part of the set, not of the board: they stay
     const S = crew.season; if (S) S.packs = {};
     crew.ground = []; crew.mats = {}; crew.packs = {};

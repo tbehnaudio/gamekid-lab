@@ -149,5 +149,34 @@
       if (q.rate !== was.rate) add.push({ t: Date.now(), tribe: q.tribe ? q.tribe.name : '', cat: q.cat, what: q.cat === 'fire' ? q.what + ' went ' + LVLWORD[q.lvl] + ': ' + q.rate + ' an hour' : q.what + ' now earns ' + q.rate + ' an hour', pts: 0, note: 1 }); });
     scoreBox.seeded = true; if (!add.length) return; scoreBox.feed = add.reverse().concat(scoreBox.feed).slice(0, 60); try { localStorage.setItem(FEED_KEY, JSON.stringify(scoreBox.feed)); } catch (e) { /* fine */ }
   }
-  window.SURVIVOR_SCORE = { FEED_KEY, CATS3, scoreBox, fireTribe, scoreSources, SLEEP, onOwnMat, asleep, sitting, sleepTick, scoreTick };
+  /* THE SCOREBOARD'S NUMBERS AND ITS SPLITS (Tom, 2026-12-11, 13:35 to 14:04). Points are counted per player always; a tribe's total is its
+     players added up, plus what only a tribe earns (its fire, what it built). A SPLIT is one moment for the whole game, "just like a
+     stopwatch": it freezes every count as it stands and "the new score would begin as soon as the old score was frozen". One is taken when
+     the host starts a Challenge, or presses Split; by nothing else for now. Every split is kept (crew.splits, the host's own). A view is
+     either a STRETCH (what was earned between a split and the one before it; the running stretch is since the last split) or the SEASON
+     so far at that moment, which never resets. Rules only: the Score tab is drawn by crew.js. */
+  const OWN = ['food', 'water', 'sleep', 'doer'], SHARED = ['fire', 'camp'];   // a player's own categories; a tribe's alone
+  function scoreTable() {
+    const T = { players: {}, tribes: {} }, S = HOST.crew.season;
+    ((S && S.tribes) || []).forEach(tr => { T.tribes[tr.name] = { fire: 0, camp: 0 }; });
+    HOST.people.forEach(p => { if (p.cast && !p.cast.out) T.players[p.who] = { tribe: p.tribe ? p.tribe.name : '', food: 0, water: 0, sleep: 0, doer: 0 }; });
+    scoreSources().forEach(q => { if (SHARED.includes(q.cat)) { if (q.tribe && T.tribes[q.tribe.name]) T.tribes[q.tribe.name][q.cat] += q.v || 0; return; }
+      const cut = q.key.indexOf(':') + 1, who = q.key.slice(cut), blank = () => ({ tribe: '', food: 0, water: 0, sleep: 0, doer: 0 }), o = T.players[who] || (T.players[who] = blank());
+      if (o[q.cat] != null) o[q.cat] += q.v || 0; if (q.tribe) o.tribe = q.tribe.name; });
+    return T;
+  }
+  const gameDay = t => { const S = HOST.crew.season, t0 = (S && S.begunAt) || t; return Math.max(1, Math.floor((t - t0) / (24 * 3600000 * HOST.GK())) + 1); };
+  function takeSplit(what, by) {                                 // freeze this moment; the next count starts at once
+    const S = HOST.crew.season; if (!S || !S.begun) return null; sleepTick(); const now = Date.now(), L = HOST.crew.splits = HOST.crew.splits || [];
+    const sp = { t: now, name: (what || 'Split') + ', day ' + gameDay(now), by: by || 'hand', snap: scoreTable() }; L.push(sp); HOST.quiet(); return sp;
+  }
+  /* what a view shows: at = null (now) or a split's place in the list; season = true for the season so far at that moment */
+  function scoreView(at, season) {
+    const L = HOST.crew.splits || [], cur = at == null ? scoreTable() : (L[at] || {}).snap || scoreTable(), prev = season ? null : at == null ? (L[L.length - 1] || {}).snap : at > 0 ? L[at - 1].snap : null;
+    const out = { players: {}, tribes: {} }, sub = (a, b, ks) => { const o = {}; ks.forEach(k => { o[k] = Math.max(0, (a[k] || 0) - ((b && b[k]) || 0)); }); return o; };
+    Object.keys(cur.players).forEach(w => { const o = sub(cur.players[w], prev && prev.players[w], OWN); o.tribe = cur.players[w].tribe; o.total = OWN.reduce((a, k) => a + o[k], 0); out.players[w] = o; });
+    Object.keys(cur.tribes).forEach(n => { const o = sub(cur.tribes[n], prev && prev.tribes[n], SHARED), mine = Object.keys(out.players).filter(w => out.players[w].tribe === n); OWN.forEach(k => { o[k] = mine.reduce((a, w) => a + out.players[w][k], 0); }); o.total = OWN.concat(SHARED).reduce((a, k) => a + o[k], 0); out.tribes[n] = o; });
+    return out;
+  }
+  window.SURVIVOR_SCORE = { FEED_KEY, CATS3, scoreBox, fireTribe, scoreSources, SLEEP, onOwnMat, asleep, sitting, sleepTick, scoreTick, scoreTable, takeSplit, scoreView, OWN, SHARED };
 })();
