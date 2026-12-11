@@ -41,7 +41,7 @@
     { id: 'other',    name: 'Something else',               see: 'vague', vague: 'Be at camp' }
   ];
   const kind = id => KINDS.find(k => k.id === id) || KINDS[KINDS.length - 1];
-  const DEFAULTS = { days: 3, players: 12, end: 3, start: '', from: '10:00', to: '22:00', challenges: 'both', journeys: true, swap: true, auction: false, fire: true };   // challenges: 'both' one challenge for reward and immunity, 'separate' one of each, 'immunity' immunity only
+  const DEFAULTS = { days: 26, players: 12, end: 3, start: '', from: '10:00', to: '22:00', challenges: 'both', journeys: true, swap: true, auction: false, fire: true };   // challenges: 'both' one challenge for reward and immunity, 'separate' one of each, 'immunity' immunity only
   const clamp = (v, a, b) => Math.max(a, Math.min(b, Math.round(+v) || a));
   const mins = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? (+m[1]) * 60 + (+m[2]) : 600; };
   const clock = m => { m = Math.max(0, Math.min(23 * 60 + 55, Math.round(m / 5) * 5)); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };

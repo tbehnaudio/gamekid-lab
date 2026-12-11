@@ -84,6 +84,7 @@
   const deal = (cast, tribes) => { const per = Math.ceil(cast.length / tribes); cast.forEach((p, i) => { p.tribe = Math.min(tribes - 1, Math.floor(i / per)); }); return cast; };   // in order: the first six are tribe 1, the next six tribe 2
   function fresh() {
     const rules = {}; RULES.forEach(r => { rules[r.id] = r.def; });
+    rules.startItems = window.SURVIVOR_CATALOG.TUNE.start.items.slice();   // TRIBES START WITH a pot, a machete and a flint (Tom, 2026-12-11: "adding the flint to the default gear"); the host can change the list
     return { v: 2, rules, players: 0, tribes: TRIBES.slice(0, 3).map(t => Object.assign({}, t)), cast: [], begun: false, me: null };   // NOBODY TO START WITH (Tom, 2026-12-07: "I want it to start with nothing and then have a plus button to add these lines")
   }
   function resize(s, players, tribes) {                          // more or fewer players or tribes: keep everyone already typed in

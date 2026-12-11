@@ -20,7 +20,7 @@ with sync_playwright() as p:
     ok("the head buttons stay inside their column", not over)
     pg.screenshot(path="/home/claude/shots/small_ui.png")
     pg.click("#tools [data-tool=gear]"); pg.wait_for_timeout(500); ev("() => document.querySelector('#tabs [data-tab=cast]').click()"); pg.wait_for_timeout(300)
-    ok("a season running, nothing on the board: still nothing to clear", ev("() => document.querySelector('#resetall').disabled"))
+    ok("a season running: the tribes' starting crates are on the board (pot, machete, flint: 2026-12-11), so Clear board is ready", not ev("() => document.querySelector('#resetall').disabled") and ev("() => CREWVIEW.crew.things.some(c => c.kind === 'crate')"))
     ok("no page errors", not errs, errs)
     b.close()
 print("FAILS:", fails)

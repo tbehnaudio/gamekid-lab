@@ -253,6 +253,10 @@
   #grip, #bar, #tools, #phead { display: none; }
   .seg.two { background: #e3e3e8; border-radius: 10px; padding: 2px; gap: 0; flex-wrap: nowrap; } .seg.two button { flex: 1; border: 0; background: none; justify-content: center; font-weight: 600; color: var(--soft); min-height: 34px; } .seg.two button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .15); }
   .bellywrap { margin: 8px 0 2px; } .bellycells { display: flex; gap: 3px; align-items: flex-end; } .bellycells i { width: 24px; height: 14px; border-radius: 4px; background: #d9d9de; display: block; } .bellycells i.on { background: #e8a020; } .bellycells i.g { background: var(--green); } .bellycells i.gap { margin-left: 5px; }
+  /* the Backpack view on a player's card, and one thing In play with its four controls (2026-12-11) */
+  .packview { display: flex; flex-direction: column; gap: 2px; border-top: 1px solid var(--line); padding-top: 4px; } .packview .row { display: flex; align-items: center; gap: 6px; font-size: 12px; min-height: 22px; } .packview canvas, .packview img { width: 16px; height: 16px; image-rendering: pixelated; flex: none; } .packview small { color: var(--soft); }
+  .inplay { border-top: 1px solid var(--line); padding: 6px 0; } .inplay .t { font-size: 13px; font-weight: 600; } .inplay .acts { grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 4px; } .inplay .acts .btn { min-height: 30px; font-size: 12px; padding: 0 6px; justify-content: center; }
+  .sendrow { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; } .sendrow .novote { flex: none; min-height: 28px; font-size: 11px; padding: 0 7px; margin: 0; }
   .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; } .acts .btn { justify-content: flex-start; text-align: left; }
   .item.sel { background: var(--blue-soft); }
 

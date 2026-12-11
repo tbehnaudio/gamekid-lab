@@ -99,11 +99,21 @@
       (H.G.ISLAND_SET.boat || []).filter(q => /CAMP/.test(q.name)).forEach(q => { const b = H.G.islandBeach(q.name), w = b && H.G.survivorWater(b.x, b.y); if (!w || seen[w]) return; seen[w] = 1;
         H.G.survivorShoals(w, now).forEach(sh => { const c = H.wpx('world', sh.x, sh.y), cx = X(c[0] + 8), cy = Y(c[1] + 8), r = Math.max(7, 6 * s);
           H.ctx.globalAlpha = sh.left > 0 ? 0.9 : 0.4; H.ctx.fillStyle = '#0a5fa8'; H.ctx.beginPath(); H.ctx.arc(cx, cy, r, 0, 6.3); H.ctx.fill(); H.ctx.strokeStyle = '#fff'; H.ctx.lineWidth = 1.5; H.ctx.stroke();
-          H.ctx.fillStyle = '#fff'; H.ctx.fillText(String(sh.left), cx, cy + 0.5); H.ctx.globalAlpha = 1; }); }); }
+          /* THREE WAVES, NOT A NUMBER (Tom, 2026-12-11: "How come the shoals in the host view have little number sixes on them?" ... "a little
+             three wave icon"); the ring never shrinks past its least size; what is left is on its card (a tap) */
+          H.ctx.strokeStyle = '#fff'; H.ctx.lineWidth = Math.max(1.2, r * 0.17); H.ctx.lineCap = 'round'; for (let k = -1; k <= 1; k++) { const y0 = cy + k * r * 0.36, a = r * 0.56, h = r * 0.13; H.ctx.beginPath(); H.ctx.moveTo(cx - a, y0); H.ctx.quadraticCurveTo(cx - a / 2, y0 - h * 2, cx, y0); H.ctx.quadraticCurveTo(cx + a / 2, y0 + h * 2, cx + a, y0); H.ctx.stroke(); }
+          H.ctx.globalAlpha = 1; }); }); }
     if (H.G.survivorTrapFish) (H.crew.things || []).filter(c => c.kind === 'trap' && c.map === 'world' && c.t).forEach(c => { const n = H.G.survivorTrapFish(c), q = H.wpx('world', c.x, c.y), cx = X(q[0] + 14), cy = Y(q[1] + 2), r = Math.max(6, 5 * s);
       H.ctx.fillStyle = n ? '#e8590c' : 'rgba(28,28,30,.7)'; H.ctx.beginPath(); H.ctx.arc(cx, cy, r, 0, 6.3); H.ctx.fill(); H.ctx.fillStyle = '#fff'; H.ctx.font = 'bold ' + Math.max(9, Math.round(6 * s)) + 'px system-ui'; H.ctx.textAlign = 'center'; H.ctx.textBaseline = 'middle'; H.ctx.fillText(String(n), cx, cy + 0.5); });
     if (H.layers.mats) H.packsList().forEach(m => tile(bigPic('pack'), m.map, m.x, m.y));
     if (H.sel && H.sel.ground) ring('world', H.sel.ground[0], H.sel.ground[1], '#0a66d8');
+    /* THE TILE HUNT'S NUMBERS (the host sees everything): each tile's number on it, on the ground or in the board; a face-up one is lit; the
+       one in his hand is ringed */
+    { const pl = H.crew.play && H.crew.play.game === 'tiles' ? H.crew.play : null, tp = H.tilePick;
+      if (pl) { const lab = (x, y, n, up) => { const q = H.wpx('world', x, y), cx = X(q[0] + 8), cy = Y(q[1] + 1), r = Math.max(6, 4.5 * s); H.ctx.fillStyle = up ? '#f5c518' : 'rgba(28,28,30,.78)'; H.ctx.beginPath(); H.ctx.arc(cx, cy, r, 0, 6.3); H.ctx.fill(); H.ctx.fillStyle = up ? '#1c1c1e' : '#fff'; H.ctx.font = 'bold ' + Math.max(8, Math.round(5.5 * s)) + 'px system-ui'; H.ctx.textAlign = 'center'; H.ctx.textBaseline = 'middle'; H.ctx.fillText(String(n), cx, cy + 0.5); };
+        H.groundList().filter(g => g.ctile).forEach(g => lab(g.x, g.y, g.ctile, g.up));
+        H.crew.things.filter(c => c.kind === 'tslot' && c.tile && c.map === 'world').forEach(c => lab(c.x, c.y, c.tile, c.up));
+        if (tp && tp.g) ring('world', tp.g[0], tp.g[1], '#f5c518'); if (tp && tp.s) { const c = H.crew.things.find(q => q.id === tp.s); if (c) ring('world', c.x, c.y, '#f5c518'); } } }
     /* hidden things: a badge only the crew sees */
     if (H.layers.hidden) H.crew.things.forEach(c => {
       if (!c.holds || !H.inMode(c.map) || c.kind === 'rack') return;   // a smart item is in plain sight on its rack: no "hidden" bubble

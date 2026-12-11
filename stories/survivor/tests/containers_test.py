@@ -105,7 +105,7 @@ with sync_playwright() as p:
     ev("() => { const b = document.querySelector('#startpick'); b.scrollIntoView({ block: 'center' }); b.click(); }"); pg.wait_for_timeout(300)
     ev("() => [...document.querySelectorAll('#startcats button')].find(b => b.textContent === 'All').click()"); pg.wait_for_timeout(250)
     check("rice is in the catalogue", ev("() => !!document.querySelector('[data-start=rice]')"))
-    for it in ["machete", "tarp", "pot", "flint", "rice"]:
+    for it in ["tarp", "rice"]:   # (a pot, a machete and a flint are on the list already: 2026-12-11)
         ev("(it) => { const i = document.querySelector('[data-start=' + it + ']'); if (i) { i.scrollIntoView({ block: 'center' }); i.click(); } }", it); pg.wait_for_timeout(200)
     have = ev("() => [...document.querySelectorAll('#startsum [data-have]')].map(b => b.getAttribute('data-have'))")
     ev("() => document.querySelector('#startpick').click()"); pg.wait_for_timeout(200)

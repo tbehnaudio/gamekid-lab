@@ -26,6 +26,9 @@ Update this page at the end of every work session. Last updated 2026-12-10 (afte
 - Draw in code; no imported art. Never real people's names or likenesses as built-in cast.
 - No passwords handled. Tick Attack Toe's live database only on Tom's explicit go; staging first; never touch its data.
 - "Turn this into a prompt": hold decisions as one copyable list, build nothing, until he pastes it back.
+- Tests (Tom, 2026-12-11): on each build run the checks and the tests for what changed, then merge; run the full sweep (about 50 minutes) once after a few builds or at the end of a session, not on every small build. Say in the report which was run.
+- After every build, say whether a full sweep is due (Tom, 2026-12-11: "make a determination like hey I recommend that we do a full test"). Recommend one when any of these holds (C): 3 builds since the last sweep; a build touched a shared file (`data.js`, `crew.js`, `world.js`, `catalog.js` numbers, `events.js`); a number in the economy changed; before Tom shows the game to anyone. Keep the count on the line below.
+- Since the last full sweep (2026-12-11, 143 tests, all pass, at PR 540): 1 build (the small things). Tom's order (2026-12-11): the one full sweep runs after the fourth of these four builds: the small things, one way of building, the hut, the merge.
 - Every build report gives the three grades (simulator, mixed tribe, ten seasons) beside the tests; the aim is 100 / 85 / 75 (Tom, 2026-12-11).
 
 ## Where the code is
@@ -77,7 +80,26 @@ The list of files and what each holds is in `DRAWERS.md` (one place; not copied 
 - He will re-tell the tile hunt challenge in full when it is time.
 - Old merged branches cannot be deleted from the cloud (the proxy refuses): delete them in GitHub Desktop or on github.com.
 
+- **Live before the long check** (Tom, 2026-12-11): a build is merged as soon as its checks and its own tests pass; a full sweep, when one is due, runs after it is live, so Tom can play meanwhile. What the sweep finds is repaired in a follow-up.
+
+## How to add a game (first draft, 2026-12-11)
+
+Tom expects this sheet to be wrong or thin in places ("it's not gonna cover enough ... we're gonna need to change it"). When adding a game shows a gap, fix the sheet in the same branch.
+
+Copy the tile hunt (`tiles`) or the sandbank dig (`dig`). A game is five things:
+
+1. **Its numbers:** a `TUNE.<id>` line in `catalog.js`. Run `node tools/check_survivor_catalog.js`.
+2. **Its layout:** `GAMES.<id>` in `challenges.js` (where it is, and `lay()` that puts its pieces down from a seed).
+3. **The host's hands:** `PLAYCTL.<id>` in `crew.js`. The host moves and flips the game's own pieces, no confirmations. Scores never hand out an advantage by themselves.
+4. **The player's side:** in `game_play.js` (what A does at a piece; what is drawn comes from `story_art.js`, never from the rules files).
+5. **One line in `games.js`** with `play: '<id>'` and `status: 'built'`.
+
+Then: computer players play it too (`playBot` in `crew_bots.js`); one test of the game and one of a real play in `tests/`; a line in `RULES.md`.
+
+It runs inside an event (the challenge's Play stage, or the journey). The event does not change for a new game.
+
 ## Known rough edges
+- **FOUND 2026-12-11, not fixed:** a player cannot make the twine net (30 twine), mend it (15) or weave the big basket (12 pine leaves): things made at once need everything carried at once, and a player holds 10 (nine slots and the hands). Tests and bots pass because they set counts past the backpack. The fix Tom is leaning to: one build system, the marker, for everything.
 - `RULES.md` was made from the log's entries of 2 to 7 December one by one and older sections by headline; add a missing rule when found.
 - `bots_test.py` wobbles on chance. The host's tabs in `crew.js` share screen state and are not split yet (`DRAWERS.md`). Old debug scripts were left behind in the first chat's workspace; only tests came across.
 - The progress page for the 7 December list is an artifact: https://claude.ai/artifact/JqiHKmCh33WxFDGaPkH7dc

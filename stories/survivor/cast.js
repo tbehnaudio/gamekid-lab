@@ -9,7 +9,7 @@
      { t: 'cast', list: [{ id, name, tribe, look, buff, x, y, dir }] }     where everyone else is, in whole-set tiles
      { t: 'host', cmd: 'boat', text, to: {x, y} }   { t: 'host', cmd: 'walk', path: 'uuu', face }
      { t: 'host', cmd: 'say', text }   { t: 'host', cmd: 'cut', title, sub }   { t: 'host', cmd: 'free' }
-     { t: 'host', cmd: 'booth', by, names }   the voting booth: write a name on the parchment with a finger, then say who it is
+     { t: 'host', cmd: 'booth', by, names }   the voting booth: write a name on the parchment with a finger, then say who it is (none: true, no vote: a message, OK, and back)
      { t: 'host', cmd: 'vote', title, name, ink }   a vote is read out: its parchment, held up for everyone
    and one this page sends back:  { t: 'voted', by, for, ink }   (ink: the pen strokes, as cell numbers on a 68 by 36 sheet) */
 (function () {
@@ -122,6 +122,10 @@
   const PX = 12, PY = 34, PW = 68, PH = 36;       // where the sheet's writing area is on the screen, and its size in pen dots
   let pen = null, shown = null, last = null;
   async function booth(d) {
+    /* NO VOTE (Tom, 2026-12-11: "someone who loses their vote still gets up and pretends like they're going to go vote"; "a message that pops up
+       that says, 'You have no vote' ... And then they have to press OK, and then they go sit back down"). They walked up like anyone; the
+       pause at the booth is theirs. */
+    if (d.none) { await G.say('YOU HAVE NO VOTE'); if (chan) chan.postMessage({ t: 'voted', by: d.by, none: true }); return; }
     pen = { ink: new Set(), writing: true }; G.pointerGrab = true; G.input.clear();
     for (;;) { await G.frame(); const b = G.input.pop(); if (b === 'a') break; if (b === 'b') pen.ink.clear(); }
     pen.writing = false; let i = -1;
