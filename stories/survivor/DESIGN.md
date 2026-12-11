@@ -5648,3 +5648,8 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - So the case for one build system is no longer taste: with the marker, materials go in a few at a time and by several people, and nothing has to fit in one backpack.
 - **One way of building** (Tom, 09:12: "Yes, I want one build, one way of building."). NOT BUILT. Everything on BUILD is set down with the marker and filled; nothing is made at once from the backpack. A finished thing you carry (mat, pole, net) lies there to be picked up. Mending a worn pole or net is the same: materials go into it where it lies (C). Where it sits in the order of builds: asked, not yet answered (Claude's pick: second, before the hut, since the net cannot be made today).
 
+### 2026-12-11 09:13, typed: the order, and "begin the build"
+- Tom: "Yes, that order is right. And just before you do it, I want you to do a quick little double check and make sure you've got all the context and everything is clear to you. And then you can ask me any questions that you have and then begin the build."
+- The order: (1) the small things, (2) one way of building, (3) the hut, (4) the merge. Each goes live when its checks and its own tests pass; the one full sweep after build 4.
+- The double check: every entry from 07:41 re-read; no question blocks build 1. Claude's own calls in it (C): Remove in In play asks OK? in place (it destroys; Take, Give to and Go to act at once); gear and advantages first in In play; the grade check for the default gear.
+
