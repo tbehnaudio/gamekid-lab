@@ -26,6 +26,7 @@ Update this page at the end of every work session. Last updated 2026-12-10 (afte
 - Draw in code; no imported art. Never real people's names or likenesses as built-in cast.
 - No passwords handled. Tick Attack Toe's live database only on Tom's explicit go; staging first; never touch its data.
 - "Turn this into a prompt": hold decisions as one copyable list, build nothing, until he pastes it back.
+- Tests (Tom, 2026-12-11): on each build run the checks and the tests for what changed, then merge; run the full sweep (about 50 minutes) once after a few builds or at the end of a session, not on every small build. Say in the report which was run.
 - Every build report gives the three grades (simulator, mixed tribe, ten seasons) beside the tests; the aim is 100 / 85 / 75 (Tom, 2026-12-11).
 
 ## Where the code is

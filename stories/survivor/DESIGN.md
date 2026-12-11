@@ -5474,3 +5474,7 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - Claude's offer (C): by day, a lighter and greyer shade (overcast, not dusk; the storm darker but still grey) with the streaks; by night, no extra shade at all (the night is dark already), only the streaks, a little dimmer.
 - **Day and Night go on the Events tab** (Tom, 07:49: "Where do I change the time of day? Is that not in yet?" It is in Settings, Schedule, the clock card, the Now row; then: "This should probably be in events, right?"). So: Day and Night under Weather on the Events tab, beside Rain, Storm and Break; the Now row in Settings stays (C) with the day and night hours.
 - **The rain stays as it is** (Tom, 07:51: "No, I think it looks good ... I think I figured out the settings. I think just moving the day and night to events would have solved this."). It was night when he turned the rain on. Claude's day and night shades: dropped.
+
+### 2026-12-11 07:53 to 07:54, by voice: fewer full test sweeps. A DECISION (how the work is done)
+- Tom: "Are you still running long tests in between every change? ... it's taking a long time." The full sweep (143 tests, about 50 minutes) ran at the end of every build. Tom: "something small where I just say like, you know, add a crab ... we could add a few things and then do a sweep."
+- So: each build runs the checks and the tests for what changed, then merges. The full sweep runs once after a few builds or at the end of a session. The report says which was run. (HANDOFF.md.)
