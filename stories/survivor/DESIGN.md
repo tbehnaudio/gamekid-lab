@@ -5324,3 +5324,15 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 - Tom: "Yes, let's use stand-in art. but let's keep the torches just on or off. Don't make them like the fire." **So no burning-down looks for the trail torch:** lit or dark.
 - **Built: husking is a step of its own.** A coconut in your hand at a rock: HUSK (the husk to your pack, the coconut now husked and still shut). A husked coconut at a rock: CRACK (open, no second husk). A husked coconut is food that keeps: carry it, or put it in a basket; the machete opens either kind (a whole one gives its husk as it opens). Bashing one from the pack still opens it in one go, husk and all. Stand-in picture: a smaller, paler coconut. Test: `belly_test.py`.
 - Catalogue check: a food's opened form may be named (openTo): the husked coconut opens to an open coconut.
+
+### 2026-12-11 01:36, by voice: is the reason to make torches compelling enough? A RUN, nothing decided
+- Tom: "look into points for each torch ... and also look at doer points and how that would work into the economy but look at counting all torches as just one camp point ... I'm just trying to think of incentives for people to make torches"; resources maybe "within a hundred blocks" of camp, a torch kept at "a little pile of rocks they found" or "a cluster of bamboo they found"; "but if it's so close then they don't really need a torch ... is the reason compelling enough".
+- Today: all trail torches together are worth one camp point (one of a kind), lit or not; lighting one pays nothing; night on screen is a tint with a glow round torches and fires, and it hides nothing.
+- **Run (simulator, a mixed tribe of six, ten seasons): doer points for each lighting** (the simulator's tribe keeps two torches a player, a husk burning three nights):
+  - 0: grades 100 / 87 / 76; points 1798 / 1558 / 1371.
+  - 0.15 (a build piece's worth): +6 points a season for a grinder.
+  - 0.5: +20 (about 1%); grades 100 / 86 / 76.
+  - 1: +40 (about 2%); 100 / 86 / 75.
+  - 2: +80 (about 4%); 100 / 85 / 74.
+  - Torch-nights lit (74%) and coconuts used (144) do not change: the husks are the limit, not the will.
+- **Claude's read:** points can make relighting feel paid (0.5 to 1 a lighting keeps the grades on aim), but they are not what makes a torch matter. With everything a short walk away and night hiding nothing, a torch has no job a player feels. The compelling reasons would be a night that hides things (pickups, plants, rocks show only inside firelight or torchlight, so night gathering needs a torch), or a torch marking a spot (as Tom said, a pile of rocks or a stand of bamboo found further out). Asked of Tom.
