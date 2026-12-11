@@ -75,10 +75,21 @@
      since it was last counted, so a page opened later catches up. A mat alone is the bottom rung of the ladder (RULES: 0.25 an hour);
      the pillow, the shelter and the tarp are the rungs still to come. */
   const SLEEP = window.SURVIVOR_CATALOG.TUNE.sleep;   // the chair by day: "a chair should equal what a base mat does" (Tom, 2026-12-03); not in rain (2026-12-10)
-  const onOwnMat = p => !!(p.matAt && p.matAt.map === (p.map || 'world') && p.matAt.x === p.x && p.matAt.y === p.y);
+  /* LIE ON ANY LAID MAT, FIRST COME (Tom, 2026-12-11, 09:05: "if there's 3 mats ... on the platform, because somebody didn't put it back in their
+     backpack, they could just lay on that ... and then that leaves somebody without a mat. Which is funny"). A sleeper is on a mat when
+     one lies where they stand: their own, another player's, or one left loose. No more sleepers than mats: on one tile, or in one hut. */
+  const laidMats = () => { const out = [], seen = {}, add = m => { if (!m || m.map !== 'world') return; out.push({ x: m.x, y: m.y }); };
+    Object.keys(HOST.crew.mats || {}).forEach(w => { seen[w] = 1; add(HOST.crew.mats[w]); }); HOST.people.forEach(p => { if (p.matAt && !seen[p.who] && !seen[p.gameName]) add(p.matAt); });
+    (HOST.crew.ground || []).forEach(g => { if (g.item === 'mat') add(g); }); return out; };
+  const matGroup = p => { const c = HOST.crew.things.find(q => q.kind === 'shelter' && q.map === 'world' && q.x === p.x && q.y === p.y), r = c && (c.of ? HOST.crew.things.find(q => q.id === c.of) || c : c);
+    if (r && r.walls) { const T = [r].concat(HOST.crew.things.filter(q => q.of === r.id)); return (x, y) => T.some(t => t.x === x && t.y === y); } return (x, y) => x === p.x && y === p.y; };
+  const onOwnMat = p => { if ((p.map || 'world') !== 'world') return false; const inG = matGroup(p), n = laidMats().filter(m => inG(m.x, m.y)).length; if (!n) return false;
+    if (p.matAt && inG(p.matAt.x, p.matAt.y)) return true;        // their own mat is there: theirs
+    const others = HOST.people.filter(q => q.cast && q !== p && inG(q.x, q.y) && (q.map || 'world') === 'world'), own = others.filter(q => q.matAt && inG(q.matAt.x, q.matAt.y)).length, ahead = others.filter(q => !(q.matAt && inG(q.matAt.x, q.matAt.y)) && HOST.people.indexOf(q) < HOST.people.indexOf(p)).length;
+    return own + ahead < n; };
   /* THE SLEEP LADDER (Tom, 2026-12-10: "that ladder sounds correct"): a mat on the ground, a mat on the shelter platform "up off the sand",
      a mat under the roof. What stands under the mat decides. Only the roof keeps you earning in rain. */
-  const bedUnder = p => (p.matAt && HOST.crew.things.find(c => (c.kind === 'platform' || c.kind === 'shelter') && c.map === p.matAt.map && c.x === p.matAt.x && c.y === p.matAt.y)) || null;
+  const bedUnder = p => HOST.crew.things.find(c => (c.kind === 'platform' || c.kind === 'shelter') && c.map === (p.map || 'world') && c.x === p.x && c.y === p.y) || null;   // (what stands under the sleeper, whoever's mat it is)
   const roofed = p => { const b = bedUnder(p); return !!b && b.kind === 'shelter'; };
   /* THE ROOF WEARS (Tom, 2026-12-10, 06:57 to 07:09): full 0.5, a little sparse 0.45, totally sparse 0.4 (TUNE.sleep.worn), rain or storm alike.
      Worn right through it falls (below, roofTick): sleepers are on the bare platform again. Its wear is kept on its first tile. */
@@ -94,7 +105,7 @@
      for TUNE.storm.repair of its price, as after Break. Run by the host's page, the island's server. */
   function roofTick(now) { const B = window.SURVIVOR_CATALOG.BUILDS, K = window.SURVIVOR_CATALOG.TUNE, part = n => { const o = {}; Object.keys(n).forEach(k => { o[k] = Math.ceil(n[k] * K.storm.repair); }); return o; }; let any = false;
     HOST.crew.things.forEach(c => { if (c.kind !== 'shelter' || c.of) return; if (!c.wear) { c.wear = { v: 0, t: now }; any = true; return; }
-      if (roofWear(c, now) < K.roof.steps - 1e-9) return; HOST.crew.things.forEach(q => { if (q === c || q.of === c.id) q.kind = 'platform'; }); delete c.wear; c.up = { makes: 'shelter', need: part(B.shelter.needs), got: {}, by: 'WEAR', fix: true }; any = true; });
+      if (roofWear(c, now) < K.roof.steps - 1e-9) return; if (c.walls && HOST.hutSpill) HOST.hutSpill(c);   /* a hut's roof worn right through: it is a walled platform again, which holds three, so what was inside spills (2026-12-11) */ HOST.crew.things.forEach(q => { if (q === c || q.of === c.id) q.kind = 'platform'; }); delete c.wear; c.up = { makes: 'shelter', need: part(B.shelter.needs), got: {}, by: 'WEAR', fix: true }; any = true; });
     return any; }
   const outOfGame = p => HOST.isBot(p) ? !!(p.cast.bot && p.cast.bot.off) : !!p.real && Date.now() - (HOST.lastAlive[p.who] || 0) > HOST.GRACE;   // a computer player is out of the game when it has logged off
   const asleep = p => !!(p.cast && outOfGame(p) && !HOST.onLeave(p) && !p.away && !HOST.tripOf(p) && sleepRate(p) > 0);

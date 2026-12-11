@@ -818,6 +818,13 @@
     inside(m) { const C2 = G.C; G.rect(0, 0, 160, 144, C2.IN); G.rect(0, 0, 160, 34, C2.MT); for (let x = -8; x < 168; x += 8) { G.rect(x, 8, 6, 22, C2.EM); G.rect(x + 2, 28, 2, 6, C2.EM); }
       for (let k = 0; k < m.look * 6; k++) G.rect(12 + (k * 37) % 136, 4 + (k * 11) % 24, 3, 2, C2.CR);   // (light through a worn roof)
       [6, 150].forEach(x => G.rect(x, 30, 4, 100, C2.WN)); G.rect(0, 30, 160, 4, C2.AM); G.rect(0, 112, 160, 32, C2.WN); for (let y = 114; y < 144; y += 4) G.rect(0, y, 160, 1, C2.AM);
+      if (m.beds.length > 4) {                                   // THE HUT: a bed for every mat, seven to a row (stand-in): the mat, who lies on it, the pack set down beside it, the name's first letters
+        m.beds.forEach((b, i) => { const x = 4 + (i % 7) * 22, y = 40 + Math.floor(i / 7) * 36; if (i === m.sel) G.rect(x - 1, y - 1, 22, 26, C2.CR); G.rect(x, y, 20, 24, C2.AM); G.rect(x + 1, y + 1, 18, 22, C2.WN);
+          if (b.who) { G.rect(x + 2, y + 2, 16, 20, C2.MT); for (let yy = y + 4; yy < y + 21; yy += 4) G.rect(x + 3, yy, 14, 1, C2.EM);
+            if (b.here) { G.rect(x + 6, y + 4, 6, 6, C2.PE); G.rect(x + 5, y + 10, 10, 9, C2.PW); }
+            if (b.pack) { G.rect(x + 13, y + 15, 6, 7, C2.IN); G.rect(x + 14, y + 16, 4, 5, C2.BT || C2.AM); }
+            G.text(b.who.replace(/[^A-Za-z0-9]/g, '').slice(0, 3), x + 1, y + 26, C2.CR); } });
+        G.text(m.beds.filter(b => b.who).length + ' OF ' + m.beds.length, 6, 132, C2.SK); G.text(G.btn('B') + ' OUT', 160 - 8 - (G.btn('B').length + 4) * 6, 132, C2.SK); return; }
       const n = m.beds.length, w = 40, gap = (160 - n * w) / (n + 1);
       m.beds.forEach((b, i) => { const x = Math.round(gap + i * (w + gap)), y = 70; G.rect(x, y, w, 36, C2.AM); G.rect(x + 1, y + 1, w - 2, 34, C2.WN);
         if (b.who) { G.rect(x + 3, y + 4, w - 6, 28, C2.MT); for (let yy = y + 6; yy < y + 30; yy += 4) G.rect(x + 4, yy, w - 8, 1, C2.EM);

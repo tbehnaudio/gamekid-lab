@@ -36,6 +36,7 @@
       const id = 'cast_' + c.id; seen[id] = true;
       let n = G.npcs.find(q => q.id === id);
       if (!n) { n = { id, tx: 0, ty: 0, dir: 'down', mx: 0, my: 0, prog: 0, moving: false, leg: 0, scripted: false, map: '-', cast: true }; G.npcs.push(n); }
+      n.who = c.name; n.hidden = !!(G.survivorInHut && G.survivorInHut(c.x, c.y));   // INSIDE A HUT, OUT OF SIGHT (Tom, 2026-12-11: walls and a roof; nobody can see in): not drawn, and not in anyone's way
       n.style = styleOf(c); n.pose = c.pose || null; n.talk = () => G.say(c.host ? 'The host. He runs the game.' : c.name + ', of the ' + c.tribe + ' tribe.', { name: c.host ? 'THE HOST' : c.name });
       const x = w ? c.x - w.x0 : -1, y = w ? c.y - w.y0 : -1;
       if (!w || x < 0 || y < 0 || x >= G.map.w || y >= G.map.h) { n.map = '-'; n.moving = false; return; }       // somewhere else on the set
