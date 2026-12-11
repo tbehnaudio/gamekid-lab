@@ -5788,3 +5788,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - Claude's pick, put to Tom: add a delete for a split taken by mistake, leave hand splits unnamed. Tom: "Yes." "Do that."
 - On a kept split the Score tab's bar shows a cross. A tap turns it to OK? for 4 seconds; OK takes that split out. Every split holds the whole count, so the stretches on either side join by themselves. There is no cross on Now.
 - **Run:** the four checks; `scoreboard_test.py` (23 checks) passes.
+
+### 2026-12-11, 14:18: whose points are whose, and the doer points by job. BUILT (the doer view)
+- **A player's score is their own points** (Tom, 14:18, on fire and camp points shown as the tribe's): "only the personal points that that player earned for themselves need to go to their personal score, I guess." So the Score tab stays as built: food, water, sleep and doer are a player's; the fire's hourly points and what is built are the tribe's and are not shared out.
+- **Who fed the fire** (Tom): "we did want a way to see who fed the fire ... who fed the wood." "So doer points cover that." "The doer points could be broken up by how they earned their own personal doer points." Built: on a player's breakdown, a tap on Doer opens the same points by job: fish caught, wood on the fire, pieces built, torches lit, snails, crabs. Every split keeps them, so a stretch shows them too.
+- **Run:** the four checks; `scoreboard_test.py` (24 checks) passes.

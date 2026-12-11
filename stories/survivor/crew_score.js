@@ -163,8 +163,12 @@
     scoreSources().forEach(q => { if (SHARED.includes(q.cat)) { if (q.tribe && T.tribes[q.tribe.name]) T.tribes[q.tribe.name][q.cat] += q.v || 0; return; }
       const cut = q.key.indexOf(':') + 1, who = q.key.slice(cut), blank = () => ({ tribe: '', food: 0, water: 0, sleep: 0, doer: 0 }), o = T.players[who] || (T.players[who] = blank());
       if (o[q.cat] != null) o[q.cat] += q.v || 0; if (q.tribe) o.tribe = q.tribe.name; });
+    /* HOW EACH EARNED THEIR DOER POINTS (Tom, 2026-12-11, 14:18: "we did want a way to see who fed the fire ... who fed the wood"; "the doer points
+       could be broken up by how they earned their own personal doer points"): the same points, by job. Kept in every split. */
+    { const DO = window.SURVIVOR_CATALOG.TUNE.doer; HOST.people.forEach(p => { const o = p.cast && T.players[p.who], d = p.cast && p.cast.doer; if (!o || !d) return; o.by = {}; DOER.forEach(([k]) => { o.by[k] = (d[k] || 0) * (DO[k] || 0); }); }); }
     return T;
   }
+  const DOER = [['fish', 'Fish caught'], ['wood', 'Wood on the fire'], ['build', 'Pieces built'], ['torch', 'Torches lit'], ['snail', 'Snails'], ['crab', 'Crabs']];
   const gameDay = t => { const S = HOST.crew.season, t0 = (S && S.begunAt) || t; return Math.max(1, Math.floor((t - t0) / (24 * 3600000 * HOST.GK())) + 1); };
   function takeSplit(what, by) {                                 // freeze this moment; the next count starts at once
     const S = HOST.crew.season; if (!S || !S.begun) return null; sleepTick(); const now = Date.now(), L = HOST.crew.splits = HOST.crew.splits || [];
@@ -174,9 +178,9 @@
   function scoreView(at, season) {
     const L = HOST.crew.splits || [], cur = at == null ? scoreTable() : (L[at] || {}).snap || scoreTable(), prev = season ? null : at == null ? (L[L.length - 1] || {}).snap : at > 0 ? L[at - 1].snap : null;
     const out = { players: {}, tribes: {} }, sub = (a, b, ks) => { const o = {}; ks.forEach(k => { o[k] = Math.max(0, (a[k] || 0) - ((b && b[k]) || 0)); }); return o; };
-    Object.keys(cur.players).forEach(w => { const o = sub(cur.players[w], prev && prev.players[w], OWN); o.tribe = cur.players[w].tribe; o.total = OWN.reduce((a, k) => a + o[k], 0); out.players[w] = o; });
+    Object.keys(cur.players).forEach(w => { const o = sub(cur.players[w], prev && prev.players[w], OWN); o.tribe = cur.players[w].tribe; o.total = OWN.reduce((a, k) => a + o[k], 0); o.by = sub(cur.players[w].by || {}, prev && prev.players[w] && prev.players[w].by, DOER.map(q => q[0])); out.players[w] = o; });
     Object.keys(cur.tribes).forEach(n => { const o = sub(cur.tribes[n], prev && prev.tribes[n], SHARED), mine = Object.keys(out.players).filter(w => out.players[w].tribe === n); OWN.forEach(k => { o[k] = mine.reduce((a, w) => a + out.players[w][k], 0); }); o.total = OWN.concat(SHARED).reduce((a, k) => a + o[k], 0); out.tribes[n] = o; });
     return out;
   }
-  window.SURVIVOR_SCORE = { FEED_KEY, CATS3, scoreBox, fireTribe, scoreSources, SLEEP, onOwnMat, asleep, sitting, sleepTick, scoreTick, scoreTable, takeSplit, scoreView, OWN, SHARED };
+  window.SURVIVOR_SCORE = { FEED_KEY, CATS3, scoreBox, fireTribe, scoreSources, SLEEP, onOwnMat, asleep, sitting, sleepTick, scoreTick, scoreTable, takeSplit, scoreView, OWN, SHARED, DOER };
 })();
