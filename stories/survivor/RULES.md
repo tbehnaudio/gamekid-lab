@@ -228,6 +228,8 @@ See it all on `survivor_balance.html`.
 - The rate matters, not the total. Three tiers in every mechanic: easy pays least, hard pays most.
 - Players see no numbers between reveals. The score resets after each reveal.
 - TODO: score duration is a season setting; the reveal; the journal.
+- The players' key (decided 2026-12-11, NOT BUILT): the last two pages of the journal. A score sheet (what each thing pays, in points an hour at that season's scale, the belly's steps spelled out) and what each thing is made of. Never anyone's score.
+- The chores are meant to run short late in a season: sleeping, sitting, eating and fishing never run out, and the anti-farming rules are the limit (Tom, 2026-12-11).
 - Camp points come only from what players build, never from a host gift: a thing the host places or a tribe starts with scores nothing (Tom, 2026-12-10).
 - Camp points decide nothing by rule (Tom, 2026-12-09). Immunity challenges are where a tribe wins. What points are worth is the host's call each time. No catch-up rule.
 - TODO a scoreboard for host and crew only: season totals, since the last challenge, and where from. Players keep their own count in the journal.
@@ -375,7 +377,7 @@ See it all on `survivor_balance.html`.
 - TODO: Reshuffle button before Begin.
 
 ## Computer players
-- Rule: they do every mechanic a real player can. They play the ideal way: never destroy, never keep a tribe tool.
+- Rule: they do every mechanic a real player can. Except taking another player's mat: allowed for real players, never done by computer players (Tom, 2026-12-11). They play the ideal way: never destroy, never keep a tribe tool.
 - Brain: needs and scores. A job goes when need x dial reaches 1. An empty belly comes first. (C)
 - Dials 0 to 3: food, water, fire, building, exploring, company, rest, tribe-minded. Numbers: lazy, fickle, stubborn. Efficiency 1 to 3 (always sensible; 3 the tightest order). (C)
 - The machete: whoever holds it does all their cutting on that trip, then puts it back. Nobody hoards it.
@@ -425,6 +427,7 @@ See it all on `survivor_balance.html`.
 - The players name the merged tribe among themselves and tell the host, who types it in (Tom, 2026-12-11). No naming screen. NOT BUILT.
 - The Merge event's stages (decided 2026-12-11, NOT BUILT): Bring them in, Drop your buffs, Hand out buffs (wrapped; each player opens theirs; the merge colour is a secret until then), To the new camp. Swap gets the same Hand out buffs stage.
 - At the merge the host moves the players to the merged beach; they do not walk it themselves (Tom, 2026-12-11). NOT BUILT.
+- Swap (decided 2026-12-11, NOT BUILT; next to build): they drop their buffs and each draws a wrapped one; the colour inside is their tribe.
 - The merge squeezes time, not food: open-water fishing never runs out and every player is another fisher, so the merged tribe eats if it puts the hours in. No cap on open-water fish.
 
 ## Time
