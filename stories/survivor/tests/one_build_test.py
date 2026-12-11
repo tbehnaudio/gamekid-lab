@@ -69,7 +69,8 @@ check("with a mat, SLEEPING MAT is still on the list (Tom: \"it's fine if you bu
 place("SLEEPING MAT"); A()
 check("a second one is woven the same way", (ahead()["ground"] or {}).get("item") == "mat")
 pg.keyboard.press("z"); pg.wait_for_timeout(700); close("x")
-check("but you carry one mat, and a backpack has one place for a mat: it stays lying there", F("mat") == 1 and not ev("() => G.S.flags.mat2") and (ahead()["ground"] or {}).get("item") == "mat", ahead())
+check("you carry one mat and a backpack has one place for a mat, so the second is in your hands (2026-12-11)", F("mat") == 1 and not ev("() => G.S.flags.mat2") and ev("() => G.S.flags.hand") == "mat" and not ahead()["ground"], [ev("() => G.S.flags.hand"), ahead()])
+ev("() => { G.S.flags.hand = null; }")
 spot()
 # ---- THE BIG BASKET: two loads
 ev("() => { const f = G.S.flags; f.leaf = 9; f.hand = null; }")

@@ -120,6 +120,7 @@ See it all on `survivor_balance.html`.
 - Idols and advantages can be given away by their owner, not once votes are being read.
 - Items reach a player only through their backpack. The host can put any item in, whole.
 - Can be stolen: mats and pillows lying out. Nothing else.
+- A second mat is carried in the hands, never in the backpack (BUILT 2026-12-11): the backpack has one place for a mat.
 
 ## Tribe tools
 - Machete, pot, flint, fishing spear. No tool rack.
@@ -239,7 +240,7 @@ See it all on `survivor_balance.html`.
 
 ## Sleep and sitting (TODO)
 - Log off on your mat at night, in a chair by day. Something is always earning.
-- An hour: mat 0.25. Mat + woven pillow 0.375. Mat + real pillow 0.5. In a shelter 0.75. Shelter with tarp 1. Bare ground 0.
+- A pillow (BUILT 2026-12-11): with one on you, an hour asleep on a mat pays a little more: woven 0.05, real 0.1 (C), on top of what is under the mat. Woven pillow: 2 pine leaves on BUILD. The real one is a reward. (The ladder of 3 December, 0.25 / 0.375 / 0.5 and 0.75 in a shelter, is replaced by the dials in `TUNE.sleep`.)
 - Chair by day 0.25. Sitting is only on a chair, bench or hammock, once one is built. Chair BUILT: 6 bamboo on BUILD, A to sit, a step off to stand, one to a chair.
 - Mat: woven from 3 pine leaves, on BUILD, with the marker like anything else; it lies where it was made and is picked up (2026-12-11). Always on the list. A player carries one. BUILT. Woven pillow: 2 pine leaves (not built). A real pillow is a reward.
 - Asleep: out of the game 30 s, on your own mat, at night, not on leave or a trip. Paid on night hours, so a late page catches up. BUILT for the mat rung.

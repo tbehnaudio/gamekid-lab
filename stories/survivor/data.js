@@ -1043,7 +1043,14 @@
   const matCarried = () => { const f = F(); return ((f.mat || 0) > 0 && !f.matAt) || (f.mat2 || 0) > 0; };
   const matWhose = here => { const f = F(), me = meName(); if (f.matAt && same(f.matAt, here)) return { mine: true }; const w = Object.keys(crew.mats || {}).find(q => q !== me && crew.mats[q] && same(crew.mats[q], here)); if (w) return { owner: w }; return ground().some(o => same(o, here) && o.item === 'mat') ? { loose: true } : null; };
   function matTake(here, who) {                                  // true if it is in my mat's place now
-    const f = F(); if (matCarried()) { G.audio.sfx('bump'); G.toast('YOU CARRY A MAT'); return false; }
+    const f = F();
+    /* A SECOND MAT GOES IN THE HANDS (Tom, 2026-12-11, 09:06: "they can't have 2 mats in their backpack because there's only 1 mat slot. Or in a
+       player's hand because they pick it up"). With the mat's place taken, a mat picked up is carried by hand like anything else: {A2} puts it
+       down, loose, anyone's. With the hands full too, it stays where it lies. */
+    if (matCarried()) { if (f.hand) { G.audio.sfx('bump'); G.toast('YOUR HANDS ARE FULL'); return false; }
+      if (who.mine) { ISLAND.rooms(f.matAt).forEach(r => { const l = lyingAt(r[0], r[1], r[2]); if (l && l.item === 'mat') lift(r[0], r[1], r[2]); }); f.matAt = null; f.mat = 1; f.mat2 = 0; }   // my own laid one, with a spare carried: the spare was in the mat's place, so it stays there and this one is in my hands
+      else { if (who.owner) { delete crew.mats[who.owner]; (crew.matGone = crew.matGone || {})[who.owner] = Date.now(); } else groundTake(here); if (!bedAt(here)) liftAt(here); }
+      f.hand = 'mat'; G.audio.sfx('select'); G.toast('SLEEPING MAT'); bedsRelay(); tellMine(); crewSave(); wire.lastSent = ''; G.autosave(); return true; }
     if (who.mine) { ISLAND.rooms(f.matAt).forEach(r => { const l = lyingAt(r[0], r[1], r[2]); if (l && l.item === 'mat') lift(r[0], r[1], r[2]); }); f.matAt = null; f.mat = 1; }
     else { if (who.owner) { delete crew.mats[who.owner]; (crew.matGone = crew.matGone || {})[who.owner] = Date.now(); } else groundTake(here);
       if (!bedAt(here)) liftAt(here); if (f.matAt) f.mat2 = 1; else f.mat = 1; }
@@ -1580,6 +1587,7 @@
     /* A TORCH IS CARRIED BY HAND (Tom, 2026-12-07: "I want tribe torches hands only too ... that would just get rid of the extinguishing in
        backpack rule, which has always felt to me unrealistic and kind of a backdoor"). It was: a lit torch put in the pack went out. */
     if (/^torch/.test(id0)) { if (!quiet) G.toast('A TORCH IS CARRIED BY HAND'); return false; }
+    if (id0 === 'mat') { if (matCarried()) { if (!quiet) G.toast('ONE MAT IN A BACKPACK'); return false; } if (f.matAt) f.mat2 = 1; else f.mat = 1; f.hand = null; G.audio.sfx('select'); if (!quiet) G.toast('INTO YOUR BACKPACK: SLEEPING MAT'); G.autosave(); return true; }   // a mat in the hands goes to the mat's own place, if that is free: never a second one (2026-12-11)
     const id = id0;
     if (!OWNED[id] && packRoom() < 1) { if (!quiet) G.toast('BACKPACK FULL'); return false; }   // nine slots, by this door too (the map and the canteen go to their pockets)
     f[id] = (f[id] || 0) + 1; f.hand = null; G.audio.sfx('select'); if (!quiet) G.toast('INTO YOUR BACKPACK: ' + WORD[id]); G.autosave(); return true;
