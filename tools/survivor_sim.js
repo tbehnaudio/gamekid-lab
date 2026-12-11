@@ -102,7 +102,7 @@ function season(playId, n) {
       if (hr === 0) people.forEach(p => { p.spent = 0; });
       const capOf = p => { const hrW = 3600 * effI(p); if (!BUDGET) return hrW; const on = PL.mix ? PL.mix[p.k % PL.mix.length] : (PL.on || 1); return Math.max(0, Math.min(hrW, BUDGET * Math.min(1, on) * effI(p) - (p.spent || 0))); };
       const caps = up.map(capOf), pool0 = caps.reduce((a, c) => a + c, 0);
-      let pool = pool0; D.awake += up.length; const HD = { fish: 0, wood: 0, build: 0 };   // this hour's jobs, for the doer points                       // seconds of hands this hour
+      let pool = pool0; D.awake += up.length; const HD = { fish: 0, wood: 0, build: 0, torch: 0 };   // this hour's jobs, for the doer points                       // seconds of hands this hour
       const spend = (s, what) => { if (s > pool) return false; pool -= s; D.mins[what] += s / 60; return true; };
       /* 1. the fire: wood before it drops a level */
       /* the weather this hour: 0 clear, 1 rain, 2 storm (Tom, 2026-12-10: "a clear ladder"). A storm is rain and more. */
@@ -197,7 +197,7 @@ function season(playId, n) {
          husks they knock down and open coconuts for more (the open coconut is food for later). TORCHN: torches a player (C, "two or three each"). */
       if (PL.builds && S.built.ttorch && !night && isNight((hr + 1) % cyc) && up.length) { const want = Math.ceil(TORCHN * people.length / T.ttorch.nights); let lit = 0;   // (a lit one burns T.ttorch.nights nights: each dusk only those that have gone out)
         while (lit < want) { if ((S.husk || 0) < 1) { if (!(nuts.ready(t) > 0 && nutsLeft > 0 && spend(WORK + PRESS + walk(R.palm.camp.band) / 4, 'fire'))) break; nuts.take(t, PL.careful); nutsLeft--; S.nutsOpen++; S.husk = (S.husk || 0) + 1; D.found.coconut++; D.huskNuts = (D.huskNuts || 0) + 1; }
-          if (!spend(PRESS * 2 + walk([0, 12]) / 4, 'fire')) break; S.husk--; lit++; }
+          if (!spend(PRESS * 2 + walk([0, 12]) / 4, 'fire')) break; S.husk--; lit++; HD.torch++; }
         D.lit = lit; D.torches = want; }
       /* 5. what is left of the hour: sitting (which pays, in a chair) or nothing */
       if (BUDGET && pool0 > 0) { const used = pool0 - pool; up.forEach((p, j) => { p.spent = (p.spent || 0) + used * caps[j] / pool0; }); }
@@ -211,7 +211,7 @@ function season(playId, n) {
       S.traps.forEach(q => { if (q.worn) return; q.age++; let acc = 0, have = 0; T.trap.gaps.forEach(x => { acc += x * 24; if (q.age >= acc) have++; });   // one fish more for each gap passed (as many as it holds: gaps.length)
         if (have && up.length && spend(PRESS * 4 + walk([0, T.shoal.band]) / 4, 'food')) { S.raw.fish += have; D.found.fish += have; D.found.openFish += have; HD.fish += have; S.trapFish += have; q.wear += have; q.age = 0; if (q.wear >= T.trap.lasts) q.worn = true; } });
       /* DOER POINTS (Tom, 2026-12-10, 08:47): this hour's jobs pay those who were on, shared evenly among them (the simulator does not say who did which) */
-      if (up.length) { const all = HD.fish * T.doer.fish + HD.wood * T.doer.wood + HD.build * T.doer.build, we = up.reduce((a, p) => a + effI(p), 0); up.forEach(p => { p.doer = (p.doer || 0) + all * effI(p) / we; }); }
+      if (up.length) { const all = HD.fish * T.doer.fish + HD.wood * T.doer.wood + HD.build * T.doer.build + HD.torch * (T.doer.torch || 0), we = up.reduce((a, p) => a + effI(p), 0); up.forEach(p => { p.doer = (p.doer || 0) + all * effI(p) / we; }); }
       people.forEach((p, i) => { bellyRun(p, 1); thirstRun(p, 1); if (night && p.mat && PL.nights === 'asleep') { const bed = (PL.mix ? (i + d) % people.length : i) < C.BUILDS.platform.wide ? (S.built.shelter ? 'roof' : S.built.platform ? 'platform' : 'mat') : 'mat', look = Math.floor(S.wear); if (!wet || bed === 'roof') p.slept += bed === 'roof' && look > 0 ? T.sleep.worn[look - 1] : T.sleep[bed]; } });   // a worn roof pays less, rain or shine   // the first three have the shelter's spots (its inside, with room for all, is not built yet)
       { let h = 1; while (h > 0) { const l = lvlRaw(); if (!l) break; const edge = l === 3 ? T.fire.hours * 2 / 3 : l === 2 ? T.fire.hours / 3 : 0, dt = Math.min(h, S.fire - edge || h); const hp = T.fire.pts[Math.min(l, cap)] * dt; if (FIREON) { people.forEach(p => { const k = up.includes(p) ? 1 : FIREAWAY; p.fire = (p.fire || 0) + k * hp / people.length; S.firePts += k * hp / people.length; }); } else S.firePts += hp; S.fire -= dt; h -= dt; if (dt <= 0) break; } }
       if (PL.sits && S.built.bench && hr < T.sleep.pairHours) people.slice(0, 2).forEach(p => { p.sat += T.sleep.pair; });
