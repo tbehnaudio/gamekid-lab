@@ -5568,4 +5568,5 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
   - What is so now: the inside view already shows whose mat lies on each bed, and a backpack can be set down anywhere and lies there in every player's game.
   - **To flag against 2026-12-04:** a backpack set down is LOOK ONLY (Tom: "somebody could come up to it and look in it. But they wouldn't be able to relocate it. Or take something out of it"). So "go through it" means look, not take, unless Tom changes that.
   - Claude's shape (C), not settled: each bed in the hut is a player's spot: their mat stays on it while they are away, and a backpack set down inside lies at their mat and shows in the inside view; anyone inside can look in it (look only).
+- **Look only stands inside the hut** (Tom, 08:45: "Yeah, it does. That's why I was saying someone could look in it. And not move it."). No change to 2026-12-04: a backpack set down in the hut can be looked in, never moved and nothing taken out.
 
