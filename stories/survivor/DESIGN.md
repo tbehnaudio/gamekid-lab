@@ -5612,3 +5612,8 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
   - To flag (C): "Hand out buffs" rests on buffs being real items (decided 2026-12-04, not built), so build 3 carries that too: the buff as an item, dropping it, the host collecting them, the wrapped buff and opening it.
 - **Each build goes live as it is finished, before the long check** (Tom, 09:00: "deploy each one as you go, and before you run the check, so that way while you're running the check, I can at least play it on my side."). Claude's reading (C): the four checks and the tests for what changed are minutes and still run before the merge, so what he plays is not broken; the full sweep runs after the build is live, and anything it finds is repaired in a follow-up.
 
+### 2026-12-11 09:01, by voice: a mat and a pillow are their owner's
+- Claude asked whether mats and backpacks staying in the hut should go into build 2. Tom: "Well, right now, as it is, our mats, something that another player can pick up. That's yours. A mat and a pillow."
+- Claude's reading: a mat and a pillow belong to their owner and nobody else picks them up. What is so now (read from data.js): that is how the mat is built: it has its own place on the pack, only its owner lays or moves it (`matAt`, `crew.mats`), and no other player's A lifts it. The pillow is not built.
+- **This answers the question left open on 2026-12-04** ("On 3 December he decided a pillow, a mat and anything else in a backpack set down can be stolen ... Does that stand?"): it does not stand for the mat and the pillow. With the backpack look only, nothing of a player's is stolen.
+
