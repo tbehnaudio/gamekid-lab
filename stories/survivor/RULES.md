@@ -240,7 +240,7 @@ See it all on `survivor_balance.html`.
 
 ## Sleep and sitting (TODO)
 - Log off on your mat at night, in a chair by day. Something is always earning.
-- A pillow (BUILT 2026-12-11): with one on you, an hour asleep on a mat pays a little more: woven 0.05, real 0.1 (C), on top of what is under the mat. Woven pillow: 2 pine leaves on BUILD. The real one is a reward. (The ladder of 3 December, 0.25 / 0.375 / 0.5 and 0.75 in a shelter, is replaced by the dials in `TUNE.sleep`.)
+- A pillow (BUILT 2026-12-11): it works only laid on a mat. Set down on a laid mat it lies there, its own thing; A takes the pillow first, into the hands, then the mat. Whoever sleeps on that mat earns a little more an hour: woven 0.05 (small on purpose: a fun thing to make), real 0.2 (Tom), on top of what is under the mat. In a backpack it does nothing. Woven pillow: 2 pine leaves on BUILD. The real one is a reward. (The ladder of 3 December, 0.25 / 0.375 / 0.5 and 0.75 in a shelter, is replaced by the dials in `TUNE.sleep`.)
 - Chair by day 0.25. Sitting is only on a chair, bench or hammock, once one is built. Chair BUILT: 6 bamboo on BUILD, A to sit, a step off to stand, one to a chair.
 - Mat: woven from 3 pine leaves, on BUILD, with the marker like anything else; it lies where it was made and is picked up (2026-12-11). Always on the list. A player carries one. BUILT. Woven pillow: 2 pine leaves (not built). A real pillow is a reward.
 - Asleep: out of the game 30 s, on your own mat, at night, not on leave or a trip. Paid on night hours, so a late page catches up. BUILT for the mat rung.

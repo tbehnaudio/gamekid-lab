@@ -16,8 +16,8 @@ for i in range(60):
     pg.keyboard.press("z"); pg.wait_for_timeout(220)
 pg.wait_for_timeout(2600)
 C = ev("() => { const C = window.SURVIVOR_CATALOG; return { craft: C.CRAFTS.wpillow, thing: C.THINGS.wpillow, sl: C.TUNE.sleep }; }")
-check("the catalogue: WOVEN PILLOW, 2 pine leaves, lies where it is woven; a little more sleep, the woven one half the real one's (%s, %s)" % (C["sl"]["pillowWoven"], C["sl"]["pillowReal"]),
-      C["craft"]["needs"] == {"leaf": 2} and C["craft"]["lays"] == "wpillow" and C["thing"]["word"] == "WOVEN PILLOW" and 0 < C["sl"]["pillowWoven"] < C["sl"]["pillowReal"] <= 0.15, C)
+check("the catalogue: WOVEN PILLOW, 2 pine leaves, lies where it is woven; a little more sleep for the woven one, more for the real one (%s, %s)" % (C["sl"]["pillowWoven"], C["sl"]["pillowReal"]),
+      C["craft"]["needs"] == {"leaf": 2} and C["craft"]["lays"] == "wpillow" and C["thing"]["word"] == "WOVEN PILLOW" and C["sl"]["pillowWoven"] == 0.05 and C["sl"]["pillowReal"] == 0.2, C)
 # weave one: the marker, two leaves in, and it lies there to pick up
 ev("() => { const f = G.S.flags; f.hand = null; f.leaf = 2; f.mat = 0; f.matAt = null; f.mat2 = 0; }")
 items = mk.make(pg, ev, "WOVEN PILLOW", give=True, pick=None)
@@ -43,6 +43,17 @@ ev("() => { G.input.press('t:a2', 'a2'); setTimeout(() => G.input.release('t:a2'
 a = mk.ahead(ev); check("A2 puts it down: a loose mat on the ground, anyone's", ev("() => !G.S.flags.hand") and a["ground"] and a["ground"]["item"] == "mat", [ev("() => G.S.flags.hand"), a])
 ev("() => { const f = G.S.flags; f.mat = 0; f.matAt = null; f.mat2 = 0; f.hand = null; }"); mk.press_a(pg, ev); f = ev("() => { const f = G.S.flags; return [f.mat, f.hand]; }")
 check("with no mat on me, a mat picked up goes to the mat's place as before", f == [1, None], f)
+# ---- a pillow works only laid on a mat (2026-12-11, 15:53): set down on a laid mat it lies on it; A takes the pillow first, then the mat
+at = mk.spot(pg, ev)
+ev("([x, y]) => { const c = G.survivorCrew(); c.ground = (c.ground || []).filter(g => !(g.x === x && g.y === y + 1)); c.mats = Object.assign(c.mats || {}, { P9: { map: 'world', x, y: y + 1 } }); c.pillowOn = {}; localStorage.setItem('survivor-crew-v1', JSON.stringify(c)); G.syncIsland(); const f = G.S.flags; f.mat = 0; f.matAt = null; f.mat2 = 0; f.wpillow = 0; f.hand = 'wpillow'; G.player.dir = 'down'; }", at); pg.wait_for_timeout(500)
+ev("() => { G.input.press('t:a2', 'a2'); setTimeout(() => G.input.release('t:a2'), 90); }"); pg.wait_for_timeout(900); mk.close(pg, ev)
+PO = ev("() => G.survivorPillows()"); c = ev("() => G.survivorCrew()")
+check("A2 with a pillow, facing another player's laid mat: the pillow lies on that mat, and both are still there (%s)" % PO, PO.get("P9", {}).get("item") == "wpillow" and ev("() => !G.S.flags.hand") and "P9" in c["mats"] and not any(g["item"] == "wpillow" for g in c["ground"]), PO)
+pg.wait_for_timeout(300); pg.screenshot(path=o + "3_pillow_on_mat.png")
+mk.press_a(pg, ev); f = ev("() => [G.S.flags.hand, G.S.flags.mat || 0]"); c = ev("() => G.survivorCrew()")
+check("A at that mat: the pillow, into my hands; the mat stays where it is (%s)" % f, f == ["wpillow", 0] and "P9" in c["mats"] and "P9" not in ev("() => G.survivorPillows()"), [f, list(c["mats"])])
+ev("() => { G.S.flags.hand = null; G.S.flags.wpillow = 1; }"); mk.press_a(pg, ev); f = ev("() => [G.S.flags.hand, G.S.flags.mat || 0]"); c = ev("() => G.survivorCrew()")
+check("A again: now the mat (a stolen mat is the thief's)", f[1] == 1 and "P9" not in c["mats"], [f, list(c["mats"])])
 check("no page errors", not errs, errs[:3])
 if hasattr(L, "close"): L.close()
 # the host's page: what a pillow adds to an hour asleep
@@ -55,12 +66,20 @@ with sync_playwright() as p:
     hp.click("#tools [data-tool=gear]"); hp.wait_for_timeout(500)
     if hp.evaluate("() => document.body.classList.contains('shut')"): hp.click("#tools [data-tool=gear]"); hp.wait_for_timeout(500)
     hp.evaluate("() => document.querySelector('#demo').click()"); hp.wait_for_timeout(2500)
-    R = hp.evaluate("""() => { const SC = window.SURVIVOR_SCORE, P = CREWVIEW.people.find(q => q.cast), B = P.cast.bot = P.cast.bot || {}, K = 1; B.pack = B.pack || {}; B.matAt = { map: 'world', x: P.x, y: P.y }; P.matAt = B.matAt;
-      const at = (w, r) => { B.pack.wpillow = w; B.pack.pillow = r; return [SC.pillowOf(P), SC.sleepRate(P)]; }; return { none: at(0, 0), woven: at(1, 0), real: at(0, 1), both: at(1, 1), sl: window.SURVIVOR_CATALOG.TUNE.sleep }; }""")
+    R = hp.evaluate("""() => { const SC = window.SURVIVOR_SCORE, C = CREWVIEW.crew, P = CREWVIEW.people.find(q => q.cast), B = P.cast.bot = P.cast.bot || {}; B.pack = {}; B.matAt = { map: 'world', x: P.x, y: P.y }; P.matAt = B.matAt;
+      const on = it => { C.pillowOn = it ? { [P.who]: { item: it, map: 'world', x: P.x, y: P.y } } : {}; return [SC.pillowOf(P), SC.sleepRate(P)]; };
+      const none = on(null); B.pack = { wpillow: 1 }; C.pillowOn = {}; const packed = [SC.pillowOf(P), SC.sleepRate(P)]; B.pack = {};
+      const woven = on('wpillow'), real = on('pillow');
+      B.pack = { wpillow: 1 }; C.pillowOn = {}; CREWVIEW.sleepTick(); const laid = JSON.parse(JSON.stringify(C.pillowOn[P.who] || null)), left = B.pack.wpillow;
+      B.matAt = { map: 'world', x: P.x + 3, y: P.y }; P.matAt = B.matAt; CREWVIEW.sleepTick(); const moved = { on: !!C.pillowOn[P.who], ground: C.ground.filter(g => g.item === 'wpillow').map(g => [g.x - P.x, g.y - P.y]) };
+      return { none, packed, woven, real, laid, left, moved, sl: window.SURVIVOR_CATALOG.TUNE.sleep }; }""")
     sl = R["sl"]; base = R["none"][1]
     check("on a mat with no pillow: the mat's rate (%s)" % base, R["none"][0] == 0 and base > 0, R["none"])
-    check("with a woven pillow in the backpack: %s more an hour" % sl["pillowWoven"], R["woven"][0] == sl["pillowWoven"] and abs(R["woven"][1] / base - (sl["mat"] + sl["pillowWoven"]) / sl["mat"]) < 0.001, R["woven"])
-    check("with a real one: %s more; with both, the better one only" % sl["pillowReal"], R["real"][0] == sl["pillowReal"] and R["both"][0] == sl["pillowReal"] and R["real"][1] > R["woven"][1], [R["real"], R["both"]])
+    check("a pillow in the backpack does nothing", R["packed"] == R["none"], R["packed"])
+    check("a woven pillow lying on the mat: %s more an hour" % sl["pillowWoven"], R["woven"][0] == sl["pillowWoven"] and abs(R["woven"][1] / base - (sl["mat"] + sl["pillowWoven"]) / sl["mat"]) < 0.001, R["woven"])
+    check("a real one: %s more" % sl["pillowReal"], R["real"][0] == sl["pillowReal"] and R["real"][1] > R["woven"][1], R["real"])
+    check("a computer player with a pillow lays it on its own laid mat", R["laid"] and R["laid"]["item"] == "wpillow" and R["left"] == 0, [R["laid"], R["left"]])
+    check("a mat moved from under its pillow: the pillow is a loose thing where the mat was", not R["moved"]["on"] and R["moved"]["ground"] == [[0, 0]], R["moved"])
     check("no page errors on the host's page", not herr, herr[:3])
     b.close()
 print("\nthe pillow and the second mat: " + ("ALL PASS" if not fails else "%d FAILED: %s" % (len(fails), fails)))

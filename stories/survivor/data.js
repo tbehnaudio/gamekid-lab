@@ -420,7 +420,7 @@
       let m = R.mend; const f = F(); if (f.hand === 'frond') { f.hand = null; m--; } f.frond = (f.frond || 0) - m; r.wear = { v: Math.max(0, roofWear(r) - 1), t: Date.now() };
       deed('build', R.mend); doer('build', R.mend); G.audio.sfx('bump'); G.toast('ROOF MENDED'); bedsRelay(); crewSave(); wire.lastSent = ''; G.autosave(); return; }
     if (b.kind === 'shelter') return insideView(r);   // THE INSIDE VIEW (below)
-    { const here = { map: b.map, x: b.x, y: b.y }; if (matWhose(here)) return matPick(here); }   // a mat on this tile: anyone may pick it up
+    { const here = { map: b.map, x: b.x, y: b.y }; if (matWhose(here)) { const pl = pillowAt(here); if (pl) return void pillowGrab(pl.key); return matPick(here); } }   // a mat on this tile: anyone may pick it up (its pillow first)
     return say(r.walls ? 'The shelter, walled. It wants a roof.' : 'The shelter platform. Lay your mat on it.'); }
   /* THE SHELTER'S INSIDE VIEW (Tom, 2026-12-10, 01:06 to 01:10: "being able to walk into a little space and then be able to see inside of it,
      like, under the roof"; an INTERIOR VIEW: "a view you enter from one spot on the map. To the host and to everyone else you are still at
@@ -432,15 +432,18 @@
     let beds;
     if (isHut(r)) {                                              // the hut: a bed for every mat inside, then the free ones, up to its beds
       const inNow = w => w === me ? tiles.some(c => wherePlayer(c)) : G.npcs.some(n => n.cast && n.who === w && n.map === G.mapId && onT(wx.x0 + n.tx, wx.y0 + n.ty));
-      beds = hutMats(r).map(w => ({ who: w, here: inNow(w), pack: packIn(w) })); while (beds.length < HUTD.beds) beds.push({ who: null, here: false });
+      beds = hutMats(r).map(w => ({ who: w, here: inNow(w), pack: packIn(w), pillow: (pillows()[w] || {}).item || null })); while (beds.length < HUTD.beds) beds.push({ who: null, here: false });
     } else beds = tiles.map(c => { const at = m => !!m && m.map === c.map && m.x === c.x && m.y === c.y; const who = at(f.matAt) ? me : Object.keys(crew.mats || {}).find(w => w !== me && at(crew.mats[w])) || null;
       const lx = c.x - wx.x0, ly = c.y - wx.y0, someone = G.npcs.some(n => n.map === G.mapId && !n.hidden && n.tx === lx && n.ty === ly);
-      return { who, here: (G.player && wherePlayer(c)) || someone, pack: !!who && packIn(who) }; });   // (here: someone is lying on it now)
+      return { who, here: (G.player && wherePlayer(c)) || someone, pack: !!who && packIn(who), pillow: (who && (pillows()[who] || {}).item) || null }; });   // (here: someone is lying on it now)
     const V0 = G.survivorInsideNow = { beds, look: roofLook(r), sel: 0, hut: isHut(r) }; G.busy = true; G.input.clear(); G.audio.sfx('select'); let took = null;
     /* in the hut the D-pad goes from bed to bed, and A at a bed with a mat on it picks that mat up (MATS CHANGE HANDS); A at a free bed, or B, goes out */
     try { while (true) { await G.frame(); const b = G.input.pop(), N = beds.length; if (!b) continue;
         if (V0.hut && { left: 1, right: 1, up: 1, down: 1 }[b]) { V0.sel = (V0.sel + { left: N - 1, right: 1, up: N - 7, down: 7 }[b]) % N; if (V0.sel >= N) V0.sel = N - 1; G.audio.sfx('move'); continue; }
-        if (b === 'a' && V0.hut && beds[V0.sel] && beds[V0.sel].who) { took = beds[V0.sel].who; break; }
+        if (b === 'a' && V0.hut && beds[V0.sel] && beds[V0.sel].who) { const bd = beds[V0.sel], w = bd.who, mAt = w === me ? f.matAt : (crew.mats || {})[w];
+          if (PILLOWS[f.hand] && !bd.pillow && mAt) { const id = f.hand; if (pillowLay(w, mAt, id)) bd.pillow = id; continue; }   // a pillow in the hands goes on this bed
+          if (bd.pillow) { if (pillowGrab(w)) bd.pillow = null; continue; }                                                       // the pillow comes off first, into the hands
+          took = w; break; }
         if (b === 'b' || b === 'a' || b === 'start') break; } } finally { G.survivorInsideNow = null; G.busy = false; G.input.clear(); }
     if (took) { const here = took === me ? f.matAt : (crew.mats || {})[took]; if (here) await matPick({ map: here.map, x: here.x, y: here.y }); }
   }
@@ -1042,6 +1045,21 @@
      while my own is still laid somewhere. NOT BUILT: a second mat carried in the hands. */
   const matCarried = () => { const f = F(); return ((f.mat || 0) > 0 && !f.matAt) || (f.mat2 || 0) > 0; };
   const matWhose = here => { const f = F(), me = meName(); if (f.matAt && same(f.matAt, here)) return { mine: true }; const w = Object.keys(crew.mats || {}).find(q => q !== me && crew.mats[q] && same(crew.mats[q], here)); if (w) return { owner: w }; return ground().some(o => same(o, here) && o.item === 'mat') ? { loose: true } : null; };
+  /* A PILLOW WORKS ONLY LAID ON A MAT (Tom, 2026-12-11, 15:53 to 15:55: "the pillow only works when it's laid on the mat"; "still have them be
+     separate items"; "you would be able to grab a pillow off a mat without picking up the mat"; "it would go right into your hand"; "Yep, this
+     is how it should work"). Nothing is attached: a pillow set down on a laid mat lies there as its own thing (crew.pillowOn, by whose mat it
+     is, or by the square for a loose mat), and a mat with a pillow lying on it is a pillowed mat. {A} at such a mat takes the pillow, into the
+     hands; {A} again takes the mat. One pillow a mat. In a backpack a pillow does nothing. */
+  const PILLOWS = { pillow: 1, wpillow: 1 }, pillows = () => crew.pillowOn || (crew.pillowOn = {});
+  const matKey = (here, who) => who.mine ? meName() : who.owner ? who.owner : 'g:' + here.map + ',' + here.x + ',' + here.y;
+  const pillowAt = here => { const who = matWhose(here); if (!who) return null; const key = matKey(here, who), rec = pillows()[key]; return rec ? { key, rec } : null; };
+  function pillowLay(key, at, id) { if (pillows()[key]) return false; pillows()[key] = { item: id, map: at.map, x: at.x, y: at.y }; F().hand = null; G.audio.sfx('bump'); crewSave(); wire.lastSent = ''; G.autosave(); return true; }
+  function pillowGrab(key) { const rec = pillows()[key]; if (!rec) return false; if (!toHand(rec.item)) { G.audio.sfx('bump'); G.toast('YOUR HANDS ARE FULL'); return false; } delete pillows()[key]; crewSave(); wire.lastSent = ''; G.autosave(); return true; }
+  G.survivorPillows = () => pillows();                                // (tests)
+  G.overlays.push(function pillowsOnMats() {                        // drawn over the mat they lie on (not inside a hut: that is the inside view's)
+    if (!G.S || G.state.scene !== 'world' || !G.map || !G.map.world || !G.at || G.survivorInsideNow) return; const w = G.map.world, P = G.player, mx = w.x0 + P.tx, my = w.y0 + P.ty, PO = crew.pillowOn || {};
+    Object.keys(PO).forEach(k => { const q = PO[k]; if (!q || q.map !== 'world' || Math.abs(q.x - mx) > 7 || Math.abs(q.y - my) > 6 || G.survivorInHut(q.x, q.y)) return; G.SURVIVOR_VIEW.pillowOn(G.at(q.x - w.x0, q.y - w.y0), q.item); });
+  });
   function matTake(here, who) {                                  // true if it is in my mat's place now
     const f = F();
     /* A SECOND MAT GOES IN THE HANDS (Tom, 2026-12-11, 09:06: "they can't have 2 mats in their backpack because there's only 1 mat slot. Or in a
@@ -1484,7 +1502,7 @@
     if (l && /^trap/.test(l.item)) return () => trapUse(crewAt(G.mapId, x, y));                                   // the fish trap: what is in it comes out
     if (l && /^(platform|shelter)/.test(l.item)) return () => bedUse(x, y);                                    // the shelter: a roof going up takes what you carry
     if (l && l.item === 'mat') { const here = ISLAND.where(m[1], x, y);
-      return () => matPick(here); }                                   // any laid mat: yours, another's, or one left loose (MATS CHANGE HANDS, above)
+      return () => { const pl = pillowAt(here); if (pl) return void pillowGrab(pl.key); return matPick(here); }; }   // any laid mat: yours, another's, or one left loose (MATS CHANGE HANDS, above); the pillow on it comes off first
     if (l && l.item === 'buff') return () => say('A buff, dropped.');                                            // the host collects them (the Merge event)
     if (l && l.item === 'torch_x') { const g = ground().find(o => same(o, ISLAND.where(m[1], x, y))); return () => say((g && g.name ? g.name + '\'s' : 'A') + ' torch, snuffed. The tribe has spoken.'); }   // a record of who has gone: it cannot be taken
     if (l) return async () => { const scene = collect(x, y, false); if (scene) await scene(); };            // a small thing lying on the ground
@@ -1595,6 +1613,7 @@
   function setDownHand() {                                       // hands onto the ground in front
     const f = F(), id = f.hand; if (!id) return false;
     const q = front(), ch = G.map.t[q.y] && G.map.t[q.y][q.x];
+    if (PILLOWS[id]) { const here = ISLAND.where(G.mapId, q.x, q.y), who = matWhose(here); if (who && !G.survivorInHut(here.x, here.y) && pillowLay(matKey(here, who), here, id)) return true; }   // a pillow set down on a laid mat lies on it (in the hut: from the inside view)
     const clear = typeof ch === 'string' && PLAIN.includes(ch) && !G.npcs.some(n => n.map === G.mapId && n.tx === q.x && n.ty === q.y) && !(G.WARPS[G.mapId] || []).some(w => w.x === q.x && w.y === q.y);
     if (!clear) { G.toast('NO ROOM THERE. FACE CLEAR GROUND.'); return true; }
     if (BOXES[id]) { boxDown(q); return true; }

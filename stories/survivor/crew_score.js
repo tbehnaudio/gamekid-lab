@@ -98,8 +98,14 @@
   const roofRate = (c, t, wet) => { const l = RAINCAT.look(roofWear(c, t)); return l <= 0 ? SLEEP.roof : SLEEP.worn[l - 1] != null ? SLEEP.worn[l - 1] : wet ? 0 : SLEEP.platform; };   // (fallen: the bare platform, nothing in the wet)
   /* A PILLOW (Tom, 3 December and 2026-12-11: "that's what a pillow should do"; "the tier system ... for a woven pillow versus a [real] pillow is
      correct"): with one on you when you sleep on a mat, each hour pays a little more: the woven one SLEEP.pillowWoven, the real one
-     SLEEP.pillowReal; the better of the two, never both (C). You sleep with your backpack on, so a pillow in it counts (C). */
-  const pillowOf = p => { const L = (HOST.holdsOf && HOST.holdsOf(p)) || [], has = k => L.some(h => h.k === k && h.n > 0); return has('pillow') ? (SLEEP.pillowReal || 0) : has('wpillow') ? (SLEEP.pillowWoven || 0) : 0; };
+     SLEEP.pillowReal. ONLY LAID ON THE MAT (Tom, 2026-12-11, 15:53; this replaces "a pillow in the backpack counts"): the pillow lying on the mat
+     you sleep on is the one that counts, your own mat's or, on someone else's or a loose mat, that mat's (first come, as the mats are). */
+  const pillowOf = p => { const PO = HOST.crew.pillowOn || {}, inG = matGroup(p), val = r => r ? (r.item === 'pillow' ? (SLEEP.pillowReal || 0) : (SLEEP.pillowWoven || 0)) : 0;
+    if (p.matAt && inG(p.matAt.x, p.matAt.y)) return val(PO[p.who] || PO[p.gameName]);                 // on their own mat: the pillow lying on it, if any
+    const here = q => inG(q.x, q.y) && (q.map || 'world') === 'world', owner = k => HOST.people.find(q => q.who === k || q.gameName === k);
+    const free = Object.keys(PO).filter(k => PO[k] && PO[k].map === 'world' && inG(PO[k].x, PO[k].y) && !(owner(k) && here(owner(k)))).sort();   // pillowed mats here whose owner is not on them
+    const ahead = HOST.people.filter(q => q.cast && q !== p && here(q) && !(q.matAt && inG(q.matAt.x, q.matAt.y)) && HOST.people.indexOf(q) < HOST.people.indexOf(p)).length;
+    return val(PO[free[ahead]]); };
   const sleepRate = p => { if (!onOwnMat(p)) return 0; const b = bedUnder(p), base = !b ? SLEEP.mat : b.kind === 'shelter' ? roofRate(b, Date.now(), RAINCAT.at(HOST.crew.weather, Date.now())) : SLEEP.platform; return (base > 0 ? base + pillowOf(p) : 0) / HOST.GK(); };   // (points are paid by the game hour)
   /* the points of night slept from t0 to t1 under this roof: cut where the weather changes and every quarter hour, each piece at the roof's look then */
   function roofSleep(p, S, t0, t1) { const b = bedUnder(p); let v = 0;
@@ -135,6 +141,15 @@
         const h = Math.min(dryDay / HOST.GK(), Math.max(0, (SLEEP.chairHours == null ? Infinity : SLEEP.chairHours) - d.sitH)), hp = benchMate(p) ? Math.max(0, Math.min(h, SLEEP.pairHours - d.pairH)) : 0;
         if (h > 0) { d.v += SLEEP.pair * hp + SLEEP.chair * (h - hp); d.sitH += h; d.pairH += hp; any = true; } }
       z.t = now; d.t = now; });
+    /* PILLOWS (2026-12-11): a computer player with a pillow lays it on its own laid mat. And a pillow whose mat has gone or moved (taken, moved by
+       its owner, spilled from a hut) is a loose thing on the ground where the mat was. */
+    { const C = HOST.crew, PO = C.pillowOn = C.pillowOn || {};
+      HOST.people.forEach(p => { const B = p.cast && HOST.isBot(p) && p.cast.bot; if (!B || !B.matAt || !B.pack || PO[p.who]) return; const id = B.pack.pillow > 0 ? 'pillow' : B.pack.wpillow > 0 ? 'wpillow' : null; if (!id) return; B.pack[id]--; PO[p.who] = { item: id, map: 'world', x: B.matAt.x, y: B.matAt.y }; any = true; });
+      Object.keys(PO).forEach(k => { const r = PO[k]; if (!r) { delete PO[k]; return; } let m = null;
+        if (k.indexOf('g:') === 0) m = (C.ground || []).find(g => g.item === 'mat' && g.map === r.map && g.x === r.x && g.y === r.y) || null;
+        else { const o = HOST.people.find(q => q.who === k || q.gameName === k); m = (C.mats || {})[k] || (o && o.matAt) || null; }
+        if (m && (m.map || 'world') === r.map && m.x === r.x && m.y === r.y) return;
+        (C.ground = C.ground || []).push({ map: r.map, x: r.x, y: r.y, item: r.item, by: 'HOST' }); delete PO[k]; any = true; }); }
     const sat = HOST.people.filter(p => p.chair && inChair(p)).map(p => ({ who: p.who, x: p.x, y: p.y })), was = JSON.stringify(HOST.crew.sitting || []);
     if (JSON.stringify(sat) !== was) { HOST.crew.sitting = sat; any = true; }
     if (roofTick(now)) any = true;
