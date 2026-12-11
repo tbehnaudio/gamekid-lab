@@ -99,6 +99,7 @@ Then: computer players play it too (`playBot` in `crew_bots.js`); one test of th
 It runs inside an event (the challenge's Play stage, or the journey). The event does not change for a new game.
 
 ## Known rough edges
+- **FOUND 2026-12-11, not fixed:** a player cannot make the twine net (30 twine), mend it (15) or weave the big basket (12 pine leaves): things made at once need everything carried at once, and a player holds 10 (nine slots and the hands). Tests and bots pass because they set counts past the backpack. The fix Tom is leaning to: one build system, the marker, for everything.
 - `RULES.md` was made from the log's entries of 2 to 7 December one by one and older sections by headline; add a missing rule when found.
 - `bots_test.py` wobbles on chance. The host's tabs in `crew.js` share screen state and are not split yet (`DRAWERS.md`). Old debug scripts were left behind in the first chat's workspace; only tests came across.
 - The progress page for the 7 December list is an artifact: https://claude.ai/artifact/JqiHKmCh33WxFDGaPkH7dc
