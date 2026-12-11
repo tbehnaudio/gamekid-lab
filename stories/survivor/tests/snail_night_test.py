@@ -10,7 +10,7 @@ with sync_playwright() as p:
     cx = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True); pg = cx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:300]))
     pg.goto("http://localhost:8811/survivor_crew.html"); pg.wait_for_timeout(2200); pg.evaluate("() => localStorage.clear()"); pg.reload(); pg.wait_for_timeout(2800)
     ev = pg.evaluate
-    pg.click("#tools [data-tool=gear]"); pg.wait_for_timeout(500); ev("() => { CREWVIEW.fillAll(); document.querySelector('#begin').click(); }"); pg.wait_for_timeout(800)
+    pg.click("#tools [data-tool=gear]"); pg.wait_for_timeout(500); ev("() => { CREWVIEW.fillAll(); CREWVIEW.crew.season.rules.startItems = []; document.querySelector('#begin').click(); }"); pg.wait_for_timeout(800)
     ev("() => { CREWVIEW.crew.season.cast.forEach(c => { delete c.unplaced; }); CREWVIEW.skipOpening(true); }"); pg.wait_for_timeout(2000)
     T = ev("() => window.SURVIVOR_CATALOG.TUNE.snail")
     ok("the catalogue: 0.35 a player a night, 20 to 80 tiles out, on open ground beside a bush, a tree or bamboo", T["perHead"] == 0.35 and T["band"] == [20, 80] and "g" in T["ground"] and "b" in T["shade"], T)
