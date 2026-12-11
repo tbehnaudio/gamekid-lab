@@ -414,7 +414,11 @@ See it all on `survivor_balance.html`.
 - The journal: simple, a few pages of a player's own notes, the players' key on its last two pages. The host and crew can read it; so can anyone who looks into its owner's set-down backpack. It, the map and the canteen can never be stolen.
 - The shelter is a real room: big as a cabin, walked around in, 13 mats laid anywhere and any way round, backpacks beside them; still three tiles on the island.
 - Swimming: from above like the rest of the island, with buoys at the edge of the swim area; a dive is a side view, with breath that runs out and pops you back up unharmed; spear fishing, and wrecks to search for idols with the lock system.
-- The hut room and the dive share one piece of wiring (Claude's proposal): a place stepped into from one spot on the map.
+- The hut room and the dive share one piece of wiring (agreed): a place stepped into from one spot on the map. The hut room is built first; the dive waits for it.
+- The hut room, in full: sized for 13 mats, not for backpacks; a thin drawn gap between mats; mats and sleepers never block the way; you walk in through the doorway, no button; it opens only when the roof is on (the surprise); a broken hut puts its people by the door and its mats and pillows on free ground round it.
+- The dive, in full: the whole coast; one straight pool as long as the coast measured straight, joined to it at 10 to 15 pop-out spots a beach; swim anywhere on top, dive where you are and arrive at the nearest spot; shared, divers see each other; breath by belly (15, 30, 45 seconds to start), empty pops you up unharmed; no backpack in the water; a shoal seen from below is a school, the same fish on the same clock; a snorkel is an idea.
+- The players' key shows what each activity pays and what each build costs, and nothing else. Looking into packs, taking mats and pillows, the hut's room and what is under the water are for players to find.
+- The table is a luxury and a red herring, on purpose: a camp point and a place for things. Left as it is.
 
 ## Later
 - Discord stays in the background: text for sure, voice if seamless. Everything a player does is inside the game.
