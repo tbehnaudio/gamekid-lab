@@ -5620,4 +5620,5 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
   - What is so now (read from data.js): the mat is NOT built that way: only its owner can lay or move it. So this is a change to build. The pillow is not built.
   - To flag (2026-12-04, after the prize research): the show's rule protects everything a player owns; Tom took it for idols and advantages ("we got to change that") and made the backpack look only. A mat and a pillow that can be taken is his own rule, on purpose, and it only bites when they are out of the backpack: a mat laid out, a pillow on it.
   - Open (C): how a taken mat works with "one a player" and "asleep on your own mat"; whether a mat inside the hut can be taken too.
+- **A stolen mat is the thief's to sleep on; the victim weaves a new one** (Tom, 09:04, asked just that: "Of course."). NOT BUILT. So a mat is a thing that changes hands: whoever holds it lays it and sleeps on it. "One a player" stays (C): a player with a mat cannot take a second; taken, it goes onto the taker's pack in the mat's own place.
 
