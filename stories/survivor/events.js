@@ -192,8 +192,15 @@
       { id: 'game', name: 'The game', early: true, doneWhen: 'onJourney', panel: 'journeyGame' },
       { id: 'back', name: 'Back to camp', early: true, panel: 'journeyBack' }] },
     { id: 'mail', name: 'Tree mail', icon: '🌴✉', stages: [{ id: 'do', name: 'Tree mail', panel: 'treeMail' }] },
-    { id: 'swap', name: 'Swap', icon: '🔀', stages: [{ id: 'do', name: 'Swap the tribes', controls: [
-      { c: 'button', label: 'Swap the tribes', id: 'evswap', cls: 'warn', do: 'swap' }] }] },
+    /* THE SWAP (Tom, 2026-12-11, 14:05 to 14:22: "They still drop it ... and then they draw a new one from a bag"; "It needs to be random";
+       "Yes, start the build"). The merge's steps, for a swap: bring them in; drop your buffs; hand out buffs (wrapped, dealt at random and
+       evenly over the tribes; each player opens their own and the colour inside is their new tribe; once all are open the tribes are the
+       new ones); send them home, each to their new camp. */
+    { id: 'swap', name: 'Swap', icon: '🔀', leaves: ['out', 'leave', 'exile'], ready: 'gathered', trip: 'event', reset: 'swap', stages: [
+      { id: 'in', name: 'Bring them in', early: true, arrive: true, controls: BRING('arena') },
+      { id: 'drop', name: 'Drop your buffs', early: true, panel: 'mergeDrop' },
+      { id: 'buffs', name: 'Hand out buffs', early: true, doneWhen: 'swapDone', panel: 'swapBuffs' },
+      { id: 'home', name: 'Send home', controls: HOME }] },
     /* THE MERGE (Tom, 2026-12-11, 08:54 to 08:59: "The host moves them"; "that would be an event"; "another thing in the little timeline there
        for handing out new buffs"; the colour "will stay a secret, and then they'll know ... what camp they're all going to"). Four steps:
        bring them in; drop your buffs (they come off, and lie where each player stood for the host to collect); hand out buffs (wrapped;
