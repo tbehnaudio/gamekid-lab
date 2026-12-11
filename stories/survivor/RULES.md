@@ -198,7 +198,7 @@ See it all on `survivor_balance.html`.
 - Rack: holds 16 sticks, firewood only. Table: 12 loose things. Torch stand: 6 tribal torches, your own only.
 - TODO carrying built things: 1 person = trail torch, rack, chair, raft. 2 = bench, torch stand, table. Whole tribe = shelter. First to grab steers.
 - TODO shelter: whole tribe logged in and at camp to set and fill it.
-- TODO bench: seats two, built by two. Two seated earn 0.50 an hour each, 2 hours a day at most.
+- TODO bench: seats two, built by two. Two seated earn 1 an hour each (2026-12-11), 2 hours a day at most.
 - Hammock: reward only.
 
 ## Containers
@@ -229,6 +229,7 @@ See it all on `survivor_balance.html`.
 - Players see no numbers between reveals. The score resets after each reveal.
 - TODO: score duration is a season setting; the reveal; the journal.
 - The players' key (decided 2026-12-11, NOT BUILT): the last two pages of the journal. A score sheet (what each thing pays, in points an hour at that season's scale, the belly's steps spelled out) and what each thing is made of. Never anyone's score.
+- A tribe may take a worse road (Tom, 2026-12-11): spend on the middle things and miss the net or the raft, "that's just what happens." A tribe that wants one saves for it. The prices are there to be read.
 - The chores are meant to run short late in a season: sleeping, sitting, eating and fishing never run out, and the anti-farming rules are the limit (Tom, 2026-12-11).
 - Camp points come only from what players build, never from a host gift: a thing the host places or a tribe starts with scores nothing (Tom, 2026-12-10).
 - Camp points decide nothing by rule (Tom, 2026-12-09). Immunity challenges are where a tribe wins. What points are worth is the host's call each time. No catch-up rule.
@@ -248,7 +249,7 @@ See it all on `survivor_balance.html`.
 - Night snails (2026-12-11): 0.35 a player a night (C) come out round each camp, one by one, on open ground beside a bush, tree or bamboo, 20 to 80 tiles out; picked up singly, cooked like a grub; gone at dawn.
 - The walk to Tribal brings on dusk for the whole game, every camp included (Tom, 2026-12-10): the island clock is set to the evening fade and held there while Tribal runs (dusk counts as day). Night falls when the host sends them home from Tribal (2026-12-11), or when the host turns the clock by hand; then the 7-and-5 rhythm carries on. Every change fades in over a minute. Only the trip to Tribal does this.
 - Weaving a mat is on the BUILD list: 3 pine leaves into its marker.
-- Bench: 20 bamboo, 4 twine (C; 18 until 2026-12-10), two tiles, 2 points. No one gives more than half. Each seat is a chair. Both seats filled: 0.50 an hour each, at most 2 hours a day.
+- Bench: 20 bamboo, 4 twine (C; 18 until 2026-12-10), two tiles, 2 points. No one gives more than half. Each seat is a chair. Both seats filled: 1 an hour each (Tom, 2026-12-11; was 0.50), at most 2 hours a day.
 - TODO bench: carried by two; a storm breaks it; bots build one.
 
 ## The shelter (two tiers BUILT 2026-12-10; roof wear BUILT 2026-12-10)
