@@ -5498,3 +5498,8 @@ Built to the decisions of 01:25 to 01:37 (holds two; the reversed curve; fast on
 ### 2026-12-11 08:06, by voice: a new season is 26 days by default. A DECISION, NOT BUILT (waits on "build")
 - Tom: "shouldn't the days be by default? Twenty six days." Today a new season's Days is 3 (schedule.js, DEFAULTS, a test length from early on); the economy, the simulator and the season research are all built on 26 (confirmed 2026-12-10). So: Days starts at 26. A season already set up keeps what it has.
 - Asked just before: what camps start with. By default nothing ("Tribes start with": Nothing); every camp has its well, a flint rock out at 90 to 110 tiles, and what grows there. The host's Usual list is machete, pot, flint, rice.
+
+### 2026-12-11 08:07, by voice: a pot and a machete to start with? BEING TALKED THROUGH
+- Tom: "Pot and machete though are typically given to new era tribes when they start."
+- Our own research (SET_RESEARCH.md, "What a tribe starts with"): one pot, one machete, one flint, no rice; and they are EARNED: the first challenge's winner gets them, the others do a "sweat or savvy" task at camp; a tribe has failed to earn them at all (season 45); a tribe that loses the first immunity gives up its flint till it wins it back (season 41).
+- Today "Tribes start with" is Nothing by default. Claude's offer (C): the default becomes pot and machete (the host can still take them off or add to them); the flint stays out, since the game already has a flint rock to find at 90 to 110 tiles and fire is the first thing a tribe earns.
