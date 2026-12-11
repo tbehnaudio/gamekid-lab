@@ -89,7 +89,7 @@ Tom's order (DESIGN.md, 2026-12-11 09:13): the small things, one way of building
 1. The small things: LIVE (PR 541).
 2. One way of building: LIVE (PR 542).
 3. The hut: LIVE (PRs 543 and 544): the three steps, 13 inside, the spill, mats that change hands. Left over, small, said in DESIGN.md: a second mat in the hands; computer players and mats; looking into a backpack from the inside view; the pillow.
-4. The merge: NOT STARTED. Decided in DESIGN.md 08:54 to 08:59: the Merge event gets stages (Bring them in, Drop your buffs, Hand out buffs, To the new camp); buffs become real items (2026-12-04) that are dropped, collected by the host, handed out wrapped and opened by each player; the merge colour is a secret until opened; one tribe with a stand-in name the host retypes; Swap gets the same Hand out buffs stage.
+4. The merge: LIVE. The Merge event's four stages (`events.js`; `mergeDrop`, `mergeBuffs` panels and `buffsDrop/Collect/Out`, `buffOpened`, `mergeNow`, `mergeCamp` in `crew.js`); the wrapped buff in a player's pack (`data.js`). Left over, said in DESIGN.md: the Swap does not hand out buffs yet; a real player's dropped buff is drawn by the host only; the host types the tribe's name in Settings; the simulator's grades are still "no merge".
 5. THE FULL SWEEP, after the fourth. Known stale until then: computer-player tests that assume a tribe starts with nothing (set `rules.startItems = []` before Begin, as `bots_test.py` does now).
 
 ## How to add a game (first draft, 2026-12-11)

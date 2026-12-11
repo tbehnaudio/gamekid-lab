@@ -1348,6 +1348,7 @@
   /* when an event's steps can be used at all: Tribal once a tribe sits there on its marks; a challenge's Who won once someone
      is at a challenge place. The rest are a single press, open any time. */
   const EVREADY = {
+    gathered() { const ok = trips.some(g => g.phase === 'there' && !g.home); return { ok, why: ok ? '' : 'Nobody is gathered yet.' }; },   // the Merge: they are together somewhere, wherever the host brought them
     tribalSeated() { const ok = !!(gath && gath.phase === 'locked' && gath.trip && trips.includes(gath.trip) && gath.trip.event === 'tribal'); const no = gath && gath.set ? gath.list.filter(o => o.noTorch).length : 0; return { ok, why: ok ? '' : no ? no + (no === 1 ? ' player has' : ' players have') + ' no torch.' : 'Nobody is at Tribal yet.' }; },
     atChallenge() { const ok = (crew.play && crew.play.phase !== 'set') || trips.some(g => g.phase === 'there' && !g.home && (g.name === PLACES[0][1] || arenas().some(a => a.name === g.name)));   /* (a game on the field: they are at the challenge) */ return { ok, why: ok ? '' : 'Nobody is at a challenge yet.' }; }
   };
@@ -1381,7 +1382,7 @@
     exilePlace: () => !!exileDest(),
     onTribalSet: () => people.some(p => p.cast && !p.away && !onLeave(p) && (G.TRIBAL_SETS || []).some(q => q.inside(p.x, p.y))),
     openingOver: x => !trips.some(g => g.opening) && !roamersOut(x.es).length,
-    buffsOpen: () => { const B = crew.buffs; return !!(B && B.out && B.who.every(id => B.open[id] != null)); },
+    buffsOpen: () => { const B = crew.buffs; return !!crew.season.merged || !!(B && B.out && B.who.every(id => B.open[id] != null)); },   // (merged: the buffs are all open, and the hand-out's own note is gone)
     never: () => false
   };
   /* one condition, or a list that must all hold; "!" in front turns it round; "picked:key" is true once a player is picked */
@@ -1502,7 +1503,7 @@
       else setTimeout(() => buffOpened(c.name), 1500 + Math.random() * 4000); });   // a computer player opens its own after a moment
     restyle(); save(); say('Buffs handed out.'); }
   function buffOpened(who) { const B = crew.buffs, p = person(who) || people.find(q => q.gameName === who); if (!B || !B.out || !p || !p.cast || B.open[p.cast.id] != null) return;
-    B.open[p.cast.id] = B.color; delete B.bare[p.cast.id]; restyle(); if (EVIS.buffsOpen()) mergeNow(); save(); renderPanel(); }
+    B.open[p.cast.id] = B.color; delete B.bare[p.cast.id]; restyle(); if (!crew.season.merged && B.who.every(id => B.open[id] != null)) mergeNow(); save(); renderPanel(); }
   /* all open: they are one tribe. A stand-in name the host retypes when the players tell him theirs (Tom, 08:58); its camp is the first
      tribe's until "To the new camp" picks one. Players voted out keep their place in the list (tribe 0). */
   function mergeNow() { const S = crew.season, B = crew.buffs; if (S.merged || !B) return; const was = S.tribes.map(t => Object.assign({}, t));

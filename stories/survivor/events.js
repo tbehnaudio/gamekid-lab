@@ -199,7 +199,7 @@
        bring them in; drop your buffs (they come off, and lie where each player stood for the host to collect); hand out buffs (wrapped;
        each player opens their own, and only then sees the colour; once all are open they are one tribe); to the new camp (the host picks
        the camp beach and sends them home to it). The players name the tribe among themselves; the host types it in (Settings). */
-    { id: 'merge', name: 'Merge', icon: '🤝', leaves: ['out', 'leave', 'exile'], trip: 'event', stages: [
+    { id: 'merge', name: 'Merge', icon: '🤝', leaves: ['out', 'leave', 'exile'], ready: 'gathered', trip: 'event', stages: [
       { id: 'in', name: 'Bring them in', early: true, arrive: true, controls: BRING('arena') },
       { id: 'drop', name: 'Drop your buffs', early: true, panel: 'mergeDrop' },
       { id: 'buffs', name: 'Hand out buffs', early: true, doneWhen: 'buffsOpen', panel: 'mergeBuffs' },

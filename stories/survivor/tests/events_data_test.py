@@ -33,6 +33,6 @@ with sync_playwright() as p:
     click("#tab-live [data-ev=swap]"); click("#tab-live [data-ev=merge]")
     ok("change the data, the stage follows: a line, How and a button", "Made up for the test." in pg.inner_text("#tab-live") and ev("() => !!document.querySelector('#evhow') && document.querySelector('#madeup').textContent") == "Made up")
     ev("() => { SURVIVOR_EVENTS.EVENTS.find(q => q.id === 'merge').stages[0].controls.push({ c: 'button', label: 'x', id: 'x', do: 'noSuchAction' }); }")
-    ok("a name that does not exist is caught", ev("() => CREWVIEW.eventsMissing()") == ["merge.do noSuchAction"], ev("() => CREWVIEW.eventsMissing()"))
+    ok("a name that does not exist is caught", ev("() => CREWVIEW.eventsMissing()") == ["merge.in noSuchAction"], ev("() => CREWVIEW.eventsMissing()"))
     ok("no page errors", not errs, errs[:2]); b.close()
 print("\n%d FAILED: %s" % (len(fails), fails) if fails else "\nALL PASS")

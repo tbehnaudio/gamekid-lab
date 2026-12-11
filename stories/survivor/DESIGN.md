@@ -5708,3 +5708,13 @@ Tom: "Looks like the default days for the season and the day and the night butto
 - **Day and Night** were added to Events but never taken out of Settings. Taken out: they are on Events only.
 - **The foot** (Begin, Demo, Clear board): its padding kept room for the phone's home bar, which the tool bar below it already does. It is 41 high now (it was about 70), buttons 32, like the Season / Players row at the top.
 - **Run:** the four checks; small_things, foot, settings, night, start_items, schedule tests pass.
+
+### 2026-12-11, build 4 of 4: the merge. BUILT
+Tom, 08:54 to 08:59: "The host moves them"; "that would be an event"; "another thing in the little timeline there for handing out new buffs ... an event where people can open their buffs"; the colour "will stay a secret, and then they'll know ... what camp they're all going to."
+- **Four steps** on the Merge event: Bring them in; Drop your buffs; Hand out buffs; To the new camp. The trail opens once they are gathered anywhere (C: any place the host brought them, not only the challenge area).
+- **Drop your buffs:** every player's head is bare and a buff lies on its own square by each. "Collect the buffs" takes them up. Next works either way (C).
+- **Hand out buffs:** the host picks the new colour from those no tribe wears (C: up to eight shown). Each player gets a WRAPPED BUFF in the backpack; A on it opens it. Computer players open theirs after a moment (C: 1.5 to 5.5 seconds). The host sees "7 of 18 opened." When all are open: one tribe, named MERGED (C: a stand-in; the players name it and the host types it in), in that colour, and everyone wears it.
+- **To the new camp:** the host picks one of the map's camp beaches and sends them; that beach is the merged tribe's camp from then on.
+- **Pictures:** the buff and the wrapped buff are stand-ins.
+- **NOT BUILT:** the Swap handing out buffs the same way (decided, not started). A naming ballot (held back by Tom). The simulator still plays no merge. A real player's own dropped buff shows on the host's map; on their own screen it is their bare head only until the host's page says so.
+- **Run:** the four checks (events: 711 checks, 23 stages); `merge_test.py` and `merge_buff_test.py` new, all pass; events_data (updated), swap, challenge_event, tribal_play, novote_play, backpack, card_acts, host_tools, small_things pass. Grades 100 / 85 / 73, unchanged.
