@@ -312,7 +312,11 @@
     c.style.cssText = 'width:' + w + 'px;height:' + Math.round(w * 36 / 68) + 'px;image-rendering:pixelated;border-radius:4px;flex:none'; return c;
   }
   function bigPic(kind) {                                       // a placed thing, on clear glass
-    if (!pics[kind]) { const c = H.G.makeCanvas(16, 16); H.G.ISLAND_ART[kind === 'spot' ? 'bush' : kind](c.p); pics[kind] = c.c; }
+    if (!pics[kind]) { const c = H.G.makeCanvas(16, 16), art = H.G.ISLAND_ART[kind === 'spot' ? 'bush' : kind];
+      /* A THING WITH NO PICTURE OF ITS OWN ON THE GROUND (found 2026-12-11: a backpack set down has only its item picture, so the map's painter
+         threw on every frame while one lay anywhere): its item picture, drawn to the tile's size */
+      if (art) art(c.p); else { const ic = H.G.itemIcon && H.G.itemIcon(kind); if (ic) { const x = c.c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(ic, 0, 0, 16, 16); } }
+      pics[kind] = c.c; }
     return pics[kind];
   }
   function thumb(kind, hold, ground) {                          // a small picture for lists: the thing on its ground, and what is inside

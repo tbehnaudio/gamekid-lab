@@ -1612,13 +1612,14 @@
     const T = [c].concat(crew.things.filter(q => q.of === c.id)), onT = m => !!m && m.map === 'world' && T.some(t => t.x === m.x && t.y === m.y), used = new Set();
     const free = (x, y) => walkable(x, y) && !thingAt('world', x, y) && !used.has(x + ',' + y) && !(crew.ground || []).some(g => g.map === 'world' && g.x === x && g.y === y) && !Object.values(crew.mats || {}).some(m => m && m.x === x && m.y === y) && !Object.values(crew.packs || {}).some(m => m && m.x === x && m.y === y) && !people.some(p => p.seen && p.x === x && p.y === y);
     const spot = () => { const at = nearest(c.x + 1, c.y, free, 8); if (at) used.add(at.x + ',' + at.y); return at; }, out = { mats: 0, packs: 0, people: 0 };
-    people.forEach(p => { if (!p.cast) return; const tell = {}, bot = isBot(p), B = bot ? (p.cast.bot = p.cast.bot || {}) : null;
-      const mat = bot ? (B.matAt || p.matAt) : ((crew.mats || {})[p.gameName || p.who] || (crew.mats || {})[p.who] || p.matAt);
-      if (onT(mat)) { const at = spot(); if (at) { const to = { map: 'world', x: at.x, y: at.y }; if (bot) { B.matAt = to; p.matAt = to; } else { const k = (crew.mats || {})[p.gameName] ? p.gameName : p.who; (crew.mats = crew.mats || {})[k] = to; p.matAt = to; tell.mat = to; } out.mats++; } }
-      const pkK = (crew.packs || {})[p.gameName] ? p.gameName : p.who, pack = (crew.packs || {})[pkK];
-      if (onT(pack)) { const at = spot(); if (at) { pack.x = at.x; pack.y = at.y; p.packAt = { map: 'world', x: at.x, y: at.y }; tell.pack = { map: 'world', x: at.x, y: at.y }; out.packs++; } }
-      if (p.seen && onT({ map: p.map || 'world', x: p.x, y: p.y })) { const at = spot(); if (at) { if (bot || !p.real) { p.x = at.x; p.y = at.y; snap(p); } tell.stand = { x: at.x, y: at.y }; out.people++; } }
-      if (p.real && chan && Object.keys(tell).length) chan.postMessage(Object.assign({ t: 'spill', me: p.gameName || undefined }, tell)); });
+    /* every mat the crew knows of (each player's game writes its own to crew.mats), every computer player's, every backpack set down, and
+       then whoever is standing inside; a real player's own game is told where its things and its player went */
+    const tells = {}, tellOf = w => tells[w] || (tells[w] = {}), realOf = w => people.find(p => p.real && (p.gameName === w || p.who === w));
+    Object.keys(crew.mats || {}).forEach(w => { const m = crew.mats[w]; if (!onT(m)) return; const at = spot(); if (!at) return; crew.mats[w] = { map: 'world', x: at.x, y: at.y }; const p = realOf(w) || person(w); if (p) p.matAt = crew.mats[w]; tellOf(w).mat = crew.mats[w]; out.mats++; });
+    people.forEach(p => { if (!p.cast || !isBot(p)) return; const B = p.cast.bot = p.cast.bot || {}, m = B.matAt || p.matAt; if (!onT(m)) return; const at = spot(); if (!at) return; B.matAt = { map: 'world', x: at.x, y: at.y }; p.matAt = B.matAt; out.mats++; });
+    Object.keys(crew.packs || {}).forEach(w => { const k = crew.packs[w]; if (!onT(k)) return; const at = spot(); if (!at) return; k.x = at.x; k.y = at.y; const p = realOf(w) || person(w); if (p) p.packAt = { map: 'world', x: at.x, y: at.y }; tellOf(w).pack = { map: 'world', x: at.x, y: at.y }; out.packs++; });
+    people.forEach(p => { if (!p.cast || !p.seen || !onT({ map: p.map || 'world', x: p.x, y: p.y })) return; const at = spot(); if (!at) return; if (!p.real) { p.x = at.x; p.y = at.y; snap(p); } else tellOf(p.gameName || p.who).stand = { x: at.x, y: at.y }; out.people++; });
+    if (chan) Object.keys(tells).forEach(w => { if (realOf(w)) chan.postMessage(Object.assign({ t: 'spill', me: w }, tells[w])); });
     return out; }
   function breakHit() {
     const C0 = window.SURVIVOR_CATALOG, BL = C0.BUILDS, K = C0.TUNE.storm.repair, now = Date.now(), SF = G && G.survivorFire, part = needs => { const o = {}; Object.keys(needs).forEach(k => { o[k] = Math.ceil(needs[k] * K); }); return o; }, did = { heaps: 0, roofs: 0, fires: 0, torches: 0 };

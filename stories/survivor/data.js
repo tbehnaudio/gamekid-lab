@@ -574,6 +574,7 @@
     boxMend();     // the others' backpacks, set down: there to be looked in
     if (f.matAt && f.matAt.map !== 'world') f.matAt = null;       // a mat from the old hand-drawn camp: that camp is gone
     if (f.matAt && !bedAt(f.matAt)) layAt(f.matAt, 'mat');                                  // (on the shelter's platform the platform's own picture shows it)
+    { const me0 = meName(); Object.keys(crew.mats || {}).forEach(w => { const m = crew.mats[w]; if (w !== me0 && m && m.map === 'world' && !bedAt(m) && !(f.matAt && same(f.matAt, m))) layAt(m, 'mat'); }); }   // the other players' mats lie there too, for anyone to see, lie on or take (MATS CHANGE HANDS, 2026-12-11)
     crew.things.forEach(c => { const t = thingTile(c); if (t) layAt(c, t); });   // what the crew has placed
     Object.keys(M).forEach(deadIn);                               // palms that have given their last
     f.view = 'top'; G.setView('top');                               // the iso view is put away for Survivor (Tom, 2026-12-03: "the isometric stuff just removed completely for now ... a side project"); a save that chose it comes back top-down

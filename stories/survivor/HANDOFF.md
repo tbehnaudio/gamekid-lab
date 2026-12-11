@@ -28,7 +28,7 @@ Update this page at the end of every work session. Last updated 2026-12-10 (afte
 - "Turn this into a prompt": hold decisions as one copyable list, build nothing, until he pastes it back.
 - Tests (Tom, 2026-12-11): on each build run the checks and the tests for what changed, then merge; run the full sweep (about 50 minutes) once after a few builds or at the end of a session, not on every small build. Say in the report which was run.
 - After every build, say whether a full sweep is due (Tom, 2026-12-11: "make a determination like hey I recommend that we do a full test"). Recommend one when any of these holds (C): 3 builds since the last sweep; a build touched a shared file (`data.js`, `crew.js`, `world.js`, `catalog.js` numbers, `events.js`); a number in the economy changed; before Tom shows the game to anyone. Keep the count on the line below.
-- Since the last full sweep (2026-12-11, 143 tests, all pass, at PR 540): 3 builds (the small things; one way of building; the hut's three steps). Tom's order (2026-12-11): the one full sweep runs after the fourth of these four builds: the small things, one way of building, the hut, the merge.
+- Since the last full sweep (2026-12-11, 143 tests, all pass, at PR 540): 4 builds (the small things; one way of building; the hut in two parts). Tom's order (2026-12-11): the one full sweep runs after the fourth of these four builds: the small things, one way of building, the hut, the merge.
 - Every build report gives the three grades (simulator, mixed tribe, ten seasons) beside the tests; the aim is 100 / 85 / 75 (Tom, 2026-12-11).
 
 ## Where the code is
@@ -88,11 +88,7 @@ Tom's order (DESIGN.md, 2026-12-11 09:13): the small things, one way of building
 
 1. The small things: LIVE (PR 541).
 2. One way of building: LIVE (PR 542).
-3. The hut: its three steps LIVE (PR 543). STILL TO BUILD, branch `tom/hut-inside`, all decided in DESIGN.md 08:39 to 09:09:
-   - 13 beds inside a finished hut (walled and roofed), a dial. Plan (C): a hut tile takes many mats, up to the hut's beds in all; anyone standing on a tile of a finished hut is inside and is not drawn to other players nor in their way; the inside view lists every bed; the simulator's beds under a roof go from 3 to the dial, so run the grades.
-   - When the hut breaks everything spills: every mat and set-down backpack inside to the nearest free square; anyone inside is stood beside it.
-   - Mats change hands: lie on any laid mat, first come; a laid mat is picked up into the HANDS by anyone; a player carries one in the mat's place, never two in the backpack; a stolen mat (and pillow, when built) is the thief's.
-   - A backpack set down inside lies at your mat and shows in the inside view; look only, as everywhere.
+3. The hut: LIVE (PRs 543 and 544): the three steps, 13 inside, the spill, mats that change hands. Left over, small, said in DESIGN.md: a second mat in the hands; computer players and mats; looking into a backpack from the inside view; the pillow.
 4. The merge: NOT STARTED. Decided in DESIGN.md 08:54 to 08:59: the Merge event gets stages (Bring them in, Drop your buffs, Hand out buffs, To the new camp); buffs become real items (2026-12-04) that are dropped, collected by the host, handed out wrapped and opened by each player; the merge colour is a secret until opened; one tribe with a stand-in name the host retypes; Swap gets the same Hand out buffs stage.
 5. THE FULL SWEEP, after the fourth. Known stale until then: computer-player tests that assume a tribe starts with nothing (set `rules.startItems = []` before Begin, as `bots_test.py` does now).
 
