@@ -416,11 +416,20 @@ See it all on `survivor_balance.html`.
 - The key shows what each activity pays and what each build costs, and nothing else.
 - The host and crew read a player's journal on their card, under Backpack. Anyone who looks into a set-down backpack reads it too. No instruction says so.
 
+## The hut's room (built 2026-12-11)
+- A finished hut (walls and roof) is a room inside: 8 squares by 5, one screen. It opens only when the roof is on. Nothing outside says so.
+- Step onto the hut and you are in. Walk out through the doorway and you are where you came in. No button, no words.
+- A mat is laid on the square in front of you, its head the way you face. 13 mats, one a square, with a thin gap drawn between. Mats and people never block the way.
+- A at a mat: pillow on, pillow off, then the mat is picked up.
+- Nothing is built or set down in the room.
+- On the island the hut is still three tiles, and every older rule (sleep, the roof, pillows, the spill) reads a mat in it as lying on one of them.
+- A hut that breaks has no room: its people stand outside, its mats and pillows lie on free ground round it.
+- The host taps the hut to see its floor. A computer player's mat gets a spot along the back wall.
+- The room is the first "place you step into" (`game_places.js`). The dive is the next.
+
 ## Decided on 2026-12-11, not built
-- The shelter is a real room: big as a cabin, walked around in, 13 mats laid anywhere and any way round, backpacks beside them; still three tiles on the island.
 - Swimming: from above like the rest of the island, with buoys at the edge of the swim area; a dive is a side view, with breath that runs out and pops you back up unharmed; spear fishing, and wrecks to search for idols with the lock system.
 - The hut room and the dive share one piece of wiring (agreed): a place stepped into from one spot on the map. The hut room is built first; the dive waits for it.
-- The hut room, in full: sized for 13 mats, not for backpacks; a thin drawn gap between mats; mats and sleepers never block the way; you walk in through the doorway, no button; it opens only when the roof is on (the surprise); a broken hut puts its people by the door and its mats and pillows on free ground round it.
 - The dive, in full: the whole coast; one straight pool as long as the coast measured straight, joined to it at 10 to 15 pop-out spots a beach; swim anywhere on top, dive where you are and arrive at the nearest spot; shared, divers see each other; breath by belly (15, 30, 45 seconds to start), empty pops you up unharmed; no backpack in the water; a shoal seen from below is a school, the same fish on the same clock; a snorkel is an idea.
 - The players' key shows what each activity pays and what each build costs, and nothing else. Looking into packs, taking mats and pillows, the hut's room and what is under the water are for players to find.
 - The table is a luxury and a red herring, on purpose: a camp point and a place for things. Left as it is.

@@ -5925,3 +5925,18 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **The guide** (`G.JOURNAL`, "The backpack") no longer says a backpack can be looked into.
 - New file `game_journal.js` (rules; the picture is in `story_art.js`). New test `journal_test.py` (20 checks); a host check added to `backpack_test.py`.
 - NOT BUILT: the real pillow and other reward rates are left off the key on purpose (C); the old engine guide is still behind GAME MENU for the host only.
+
+### 2026-12-11, about 17:40: the hut is a room. BUILT
+- Tom: "I want it to be an actual room that players walk around in, like big, almost like a house or a cabin. And you have to find a place to set your mat down ... in any direction in the middle or on the edge or anywhere." "Size it for a 13 and leave it at that." "The little gap is fine, and as long as everyone has the ability to walk over mats and walk over people." "Yeah, you just walk through." "And it kind of sucks you in, right?" "No, it should open at the roof." "That's going to be the surprise for everybody."
+- **What it is:** step onto a finished hut (walls and roof) and you are in its room: a floor 8 squares by 5 (C; `TUNE.hut.room`), a doorway in the middle of the near wall. No button and no words. Walk out through the doorway and you stand where you came in.
+- **Mats:** MENU, the mat, LAY IT HERE: it lies on the square in front of you, its head the way you face. 13 in all, one a square, each drawn a little smaller than its square. Mats and people are walked over. A at a mat: a pillow in the hands goes on it; a pillow on it comes off; then the mat is picked up.
+- **To every other rule nothing moved:** the hut is still three tiles on the island and a mat in it still lies on one of them. On your own mat you are on your mat's tile (so you sleep there, under the roof); anywhere else in the room you are on another of its tiles. The room adds only a spot on the floor for each mat (`crew.hutIn`).
+- **The shared wiring (agreed with Tom):** `game_places.js` is the "place you step into": a floor of its own, a way in, a way out, and the buttons. The hut's room is its first place; the dive plugs into it next, with its own way of moving.
+- **The hut breaks:** the room is gone, and whoever was in it stands outside; the mats and pillows land on free ground as before (PR of 08:50).
+- **The host sees in:** tap the hut: its floor, each mat with the first letters of whose it is, a red dot where somebody is on theirs, and who is inside.
+- **Computer players:** a mat of theirs in a hut gets a spot along the back wall, heads to the wall. In the room they are shown lying on their mat, or standing by the door if they have none there.
+- **Claude's calls (C):** laying a mat at the hut from outside still works (it takes the first free spot); nothing is built or set down inside the room (Tom: "there's really no reason to put your bag down").
+- **The old inside view** (a list of 13 beds) is gone for a finished hut. A roof with no walls is still looked under as before.
+- NOT BUILT: taking a computer player's mat in the room (the player's game does not hold their mats); computer players walking about inside; choosing where a mat laid from outside goes; real art.
+- New files `game_places.js`, `hut_room.js`. New tests `hut_room_test.py` (24 checks), `hut_room_host_test.py`; `hut_inside_test.py` updated.
+- Tom, 17:40, asked whether the full test was needed before this went live: "Give me your honest assessment." Claude: worth running because the clock change touched all timing, but not before the room. Tom: "Yes. And then we can start doing more work on visuals or anything else." The room went live first; the full sweep runs after.
