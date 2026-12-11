@@ -28,7 +28,7 @@ Update this page at the end of every work session. Last updated 2026-12-10 (afte
 - "Turn this into a prompt": hold decisions as one copyable list, build nothing, until he pastes it back.
 - Tests (Tom, 2026-12-11): on each build run the checks and the tests for what changed, then merge; run the full sweep (about 50 minutes) once after a few builds or at the end of a session, not on every small build. Say in the report which was run.
 - After every build, say whether a full sweep is due (Tom, 2026-12-11: "make a determination like hey I recommend that we do a full test"). Recommend one when any of these holds (C): 3 builds since the last sweep; a build touched a shared file (`data.js`, `crew.js`, `world.js`, `catalog.js` numbers, `events.js`); a number in the economy changed; before Tom shows the game to anyone. Keep the count on the line below.
-- Since the last full sweep (2026-12-11, 143 tests, all pass, at PR 540): 4 builds (the small things; one way of building; the hut in two parts). Tom's order (2026-12-11): the one full sweep runs after the fourth of these four builds: the small things, one way of building, the hut, the merge.
+- Since the last full sweep (2026-12-11, 152 tests, all pass, at PR 547): 0 builds.
 - Every build report gives the three grades (simulator, mixed tribe, ten seasons) beside the tests; the aim is 100 / 85 / 75 (Tom, 2026-12-11).
 
 ## Where the code is
@@ -81,16 +81,6 @@ The list of files and what each holds is in `DRAWERS.md` (one place; not copied 
 - Old merged branches cannot be deleted from the cloud (the proxy refuses): delete them in GitHub Desktop or on github.com.
 
 - **Live before the long check** (Tom, 2026-12-11): a build is merged as soon as its checks and its own tests pass; a full sweep, when one is due, runs after it is live, so Tom can play meanwhile. What the sweep finds is repaired in a follow-up.
-
-## Where the four builds of 2026-12-11 stand (keep this current; delete it when all four and the sweep are done)
-
-Tom's order (DESIGN.md, 2026-12-11 09:13): the small things, one way of building, the hut, the merge; each goes live when its own tests pass; ONE full sweep after the fourth.
-
-1. The small things: LIVE (PR 541).
-2. One way of building: LIVE (PR 542).
-3. The hut: LIVE (PRs 543 and 544): the three steps, 13 inside, the spill, mats that change hands. Left over, small, said in DESIGN.md: a second mat in the hands; computer players and mats; looking into a backpack from the inside view; the pillow.
-4. The merge: LIVE. The Merge event's four stages (`events.js`; `mergeDrop`, `mergeBuffs` panels and `buffsDrop/Collect/Out`, `buffOpened`, `mergeNow`, `mergeCamp` in `crew.js`); the wrapped buff in a player's pack (`data.js`). Left over, said in DESIGN.md: the Swap does not hand out buffs yet; a real player's dropped buff is drawn by the host only; the host types the tribe's name in Settings; the simulator's grades are still "no merge".
-5. THE FULL SWEEP, after the fourth. Known stale until then: computer-player tests that assume a tribe starts with nothing (set `rules.startItems = []` before Begin, as `bots_test.py` does now).
 
 ## How to add a game (first draft, 2026-12-11)
 

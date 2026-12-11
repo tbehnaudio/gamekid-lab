@@ -5718,3 +5718,6 @@ Tom, 08:54 to 08:59: "The host moves them"; "that would be an event"; "another t
 - **Pictures:** the buff and the wrapped buff are stand-ins.
 - **NOT BUILT:** the Swap handing out buffs the same way (decided, not started). A naming ballot (held back by Tom). The simulator still plays no merge. A real player's own dropped buff shows on the host's map; on their own screen it is their bare head only until the host's page says so.
 - **Run:** the four checks (events: 711 checks, 23 stages); `merge_test.py` and `merge_buff_test.py` new, all pass; events_data (updated), swap, challenge_event, tribal_play, novote_play, backpack, card_acts, host_tools, small_things pass. Grades 100 / 85 / 73, unchanged.
+
+### 2026-12-11, the full sweep after the four builds. DONE
+152 tests, all pass. Four needed their own repair, none in the game: `bigfire_raft` and `trap` counted down the BUILD list by the catalogue's order (the list now shows a step only when it is next); `brain` and `snail_night` assumed a tribe starts with nothing. `hands` failed once under load ("B tap kicks") and passes alone, as before. Left over from the four builds, all said above: the Swap's buff hand-out; a second mat in the hands; the pillow; computer players and mats; the simulator's merge.
