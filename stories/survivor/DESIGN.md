@@ -6381,6 +6381,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "But an offline player should be able to hog a chair. Or a bed." One setting per kind of thing in the catalogue (kept while offline: yes
   or no), not a one-off for the raft.
 - Storms: "the trap will break and the raft will break too." One setting per kind of thing (a storm breaks it: yes or no).
+  BUILT (2026-12-12, 16:15): BUILDS `storm: true` (the switch that was already there) now on the fish trap and the raft as well as the
+  chair, bench, walls and roof; the table stands; fires and torches go out as before. A broken trap or raft is a heap where it stood,
+  half its price to repair. The offline setting is in too: BUILDS `offline: 'keep'` (chair, bench) or `'free'` (the raft); the raft uses
+  it when it is built.
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 

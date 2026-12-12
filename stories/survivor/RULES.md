@@ -156,6 +156,8 @@ See it all on `survivor_balance.html`.
 - A finished hut: press A at it to go in (pushing does nothing); it is solid from outside (2026-12-12).
 - Computer players live by every rule a player does, with no special treatment (2026-12-12): their mats are in the shared list and can be taken like anyone's.
 - Computer players make torches only a little till their camp has a fire pit and a roofed shelter (BOTS.brain.needTorchEarly).
+- What a storm breaks is a switch on each build (catalog.js, storm): chair, bench, walls, roof, fish trap, raft. The table stands. Fires and torches go out.
+- What happens when someone on a thing goes offline is a setting on each (offline): keep (chair, bench, mat: they stay, seen there) or free (the raft).
 - One island rock a camp. It can be kept in reserve. A rock the host gives: one fire, no new one.
 - Pot: one place per person at the fire (within 3 steps), three at most. A lone cook stockpiles, only slower. This stops one player farming.
 - Batches: load, start, nothing added while it cooks. One clock, set by the slowest thing. Stopping restarts it.

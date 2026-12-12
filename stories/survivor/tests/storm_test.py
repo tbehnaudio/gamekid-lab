@@ -21,7 +21,7 @@ with sync_playwright() as p:
     hev("""(h) => { const C = CREWVIEW.crew, now = Date.now(), T = (id, kind, dx, dy, more) => C.things.push(Object.assign({ id, kind, map: 'world', x: h.x + dx, y: h.y + dy, holds: null, found: null }, more || {}));
       T('tc', 'chair', 2, 2); T('tb', 'bench', 2, 3); T('tbr', 'bench', 3, 3, { of: 'tb' });
       T('ts', 'shelter', 2, 4); T('tsr', 'shelter', 3, 4, { of: 'ts', n: 1 }); T('tsr2', 'shelter', 4, 4, { of: 'ts', n: 2 });
-      T('tf', 'firepit', 2, 5, { until: now + 6 * 3600000, scored: now, score: 0, wood: 0, food: [] }); T('tt', 'table', 5, 5, { spots: [] });
+      T('tf', 'firepit', 2, 5, { until: now + 6 * 3600000, scored: now, score: 0, wood: 0, food: [] }); T('tt', 'table', 5, 5, { spots: [] }); T('tp', 'trap', 7, 7, { t: now, wear: 0 }); T('tr', 'raft', 8, 7);
       C.ground = (C.ground || []).concat([{ map: 'world', x: h.x + 6, y: h.y + 2, item: 'ttorch_l', by: 'T' }]); }""", h)
     camp = lambda: sorted(q["key"].split(":")[-1] for q in hev("() => CREWVIEW.scoreSources()") if q["cat"] == "camp" and q["tribe"] == hev("() => CREWVIEW.crew.season.tribes[0].name"))
     before = camp()
@@ -38,6 +38,7 @@ with sync_playwright() as p:
     check("the roof goes back for half its price: 10 bamboo, 30 fronds, 15 twine", T["ts"]["up"] and T["ts"]["up"]["makes"] == "shelter" and T["ts"]["up"]["need"] == {"bamboo": 10, "frond": 30, "twine": 15}, T["ts"]["up"])
     check("the stone fire pit stands, and its fire is out", T["tf"]["kind"] == "firepit" and T["tf"]["until"] <= hev("() => Date.now()"), T["tf"])
     check("the table is not a thing a storm breaks", T["tt"]["kind"] == "table", T["tt"])
+    check("the fish trap and the raft are heaps too (Tom, 2026-12-12: \"the trap will break and the raft will break too\"): half their price", T["tp"]["kind"] == "site" and T["tp"]["makes"] == "trap" and T["tp"]["heap"] and T["tp"]["need"] == {"bamboo": 2, "twine": 4} and T["tr"]["kind"] == "site" and T["tr"]["makes"] == "raft" and T["tr"]["need"] == {"bamboo": 30, "twine": 10}, [T["tp"], T["tr"]])
     check("a lit trail torch is out", hev("() => CREWVIEW.crew.ground.filter(g => /^ttorch/.test(g.item)).map(g => g.item)") == ["ttorch"])
     after = camp()
     check("no points while broken: the chair, the bench and the roof are off the camp's score; the platform is on it", "chair" not in after and "bench" not in after and "shelter" not in after and "platform" in after and "table" in after, after)
