@@ -427,12 +427,14 @@ See it all on `survivor_balance.html`.
 - Nothing is built or set down in the room.
 - On the island the hut is still three tiles, and every older rule (sleep, the roof, pillows, the spill) reads a mat in it as lying on one of them.
 - A hut that breaks has no room: its people stand outside, its mats and pillows lie on free ground round it.
+- The host can put down a finished hut from Items, Camp: three clear squares in a row. It scores nothing.
 - The host taps the hut to see its floor. A computer player's mat gets a spot along the back wall.
 - The room is the first "place you step into" (`game_places.js`). The dive is the next.
 
 ## Decided on 2026-12-11, not built
 - Swimming: from above like the rest of the island, with buoys at the edge of the swim area; a dive is a side view, with breath that runs out and pops you back up unharmed; spear fishing, and wrecks to search for idols with the lock system.
 - The hut room and the dive share one piece of wiring (agreed): a place stepped into from one spot on the map. The hut room is built first; the dive waits for it.
+- Diving is allowed only in deep water (the dark blue); the shallows are for swimming.
 - The dive, in full: the whole coast; one straight pool as long as the coast measured straight, joined to it at 10 to 15 pop-out spots a beach; swim anywhere on top, dive where you are and arrive at the nearest spot; shared, divers see each other; breath by belly (15, 30, 45 seconds to start), empty pops you up unharmed; no backpack in the water; a shoal seen from below is a school, the same fish on the same clock; a snorkel is an idea.
 - The players' key shows what each activity pays and what each build costs, and nothing else. Looking into packs, taking mats and pillows, the hut's room and what is under the water are for players to find.
 - The table is a luxury and a red herring, on purpose: a camp point and a place for things. Left as it is.
