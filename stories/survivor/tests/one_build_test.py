@@ -4,6 +4,7 @@ or the big basket (12 leaves). Now each is set down with the marker and filled a
 then lies there to be picked up, and a basket stands there. Mending a worn pole is the same way. No doer points for these, as before."""
 import sys, os; sys.path.insert(0, "/home/claude/tools")
 from lab import Lab
+import mk
 o = "/home/claude/shots/onebuild/"; os.makedirs(o, exist_ok=True); fails = []
 def check(name, ok, d=""):
     print(("PASS  " if ok else "FAIL  ") + name + ("  " + str(d)[:300] if d != "" else ""), flush=True)
@@ -24,10 +25,7 @@ C = ev("() => ({ crafts: G.SURVIVOR_CRAFTS, builds: Object.keys(G.SURVIVOR_BUILD
 check("the catalogue: a mat, a pole and a net lie where they are made; a basket stands there", all(C["crafts"][k].get("lays") == k for k in ["mat", "pole", "net"]) and all(C["crafts"][k].get("becomes") == k for k in ["basket_s", "basket_l"]), C["crafts"])
 check("the fault this mends: a net is 30 twine and a big basket 12 leaves, and a player holds %d" % (C["slots"] + 1), C["crafts"]["net"]["needs"]["twine"] > C["slots"] + 1 and C["crafts"]["basket_l"]["needs"]["leaf"] > C["slots"] + 1)
 # open ground to build on: the hero stands with clear ground ahead
-def spot():
-    ev("""() => { const r = G.map.world, P = G.player, ok = (x, y) => { const t = G.islandGround(x, y); return t === 's' || t === 'g'; }; const x0 = r.x0 + P.tx, y0 = r.y0 + P.ty;
-      for (let d = 0; d < 30; d++) for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) { const x = x0 + dx, y = y0 + dy; let free = true; for (let j = -2; j <= 2 && free; j++) for (let i = -2; i <= 2 && free; i++) if (!ok(x + i, y + j) || G.survivorGround().some(g => g.x === x + i && g.y === y + j) || G.survivorCrew().things.some(c => c.x === x + i && c.y === y + j)) free = false; if (free) { G.ISLAND.go({ x, y }, 'TEST'); G.player.dir = 'down'; return; } } }""")
-    pg.wait_for_timeout(900)
+def spot(): mk.spot(pg, ev)   # (one place for this: tests/mk.py)
 spot()
 ahead = lambda: ev("() => { const r = G.map.world, P = G.player, x = r.x0 + P.tx, y = r.y0 + P.ty + 1; return { thing: (G.survivorCrew().things.find(c => c.x === x && c.y === y) || null), ground: (G.survivorGround().find(g => g.x === x && g.y === y) || null) }; }")
 def names():

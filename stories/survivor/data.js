@@ -90,7 +90,7 @@
     if (!G.tiles[id]) {
       G.tiles[id] = G.SURVIVOR_VIEW.lyingPic(base, item, SHADE[base] == null ? C.IN : SHADE[base]);
     }
-    if (item !== 'mat' && item !== 'chair' && item !== 'bench' && item !== 'bench_r' && item !== 'raft' && !/^(platform|shelter)/.test(item) && WALK_OVER.indexOf(item) < 0) G.SOLID.add(id);   // (the shelter's platform is stepped onto, to lie on your mat)
+    if (item !== 'mat' && item !== 'chair' && item !== 'bench' && item !== 'bench_r' && item !== 'raft' && (!/^(platform|shelter)/.test(item) || /^shelterw/.test(item)) && WALK_OVER.indexOf(item) < 0) G.SOLID.add(id);   // (a finished hut, roofed on walls, is solid from outside: Tom, 2026-12-12, "The hut cannot be walked through"; you press {A} at it to go in)   // (the shelter's platform is stepped onto, to lie on your mat)
       // (a chair is sat in: you step onto it; the raft is stood on, to fish the deep water)          // a thing on the ground blocks the way until it is picked up, unless its kind is picked up by walking into it
     if (item !== 'mat') G.STANDING[id] = base;                                   // in the iso view it stands on its ground (the mat lies flat)
     return id;
@@ -452,7 +452,7 @@
      or a cabin. And you have to find a place to set your mat down ... in any direction in the middle or on the edge or anywhere"; "size it for
      a 13"; "you just walk through"; "it kind of sucks you in"; it opens "at the roof": "that's going to be the surprise for everybody. That it's
      so roomy in there and big. Everyone's gonna laugh"; "as long as everyone has the ability to walk over mats and walk over people").
-     Walk into a finished hut, or press {A} at it, and you are in its room: a floor of TUNE.hut.room squares, a doorway in the middle of the
+     Press {A} at a finished hut (2026-12-12; walking into it took you in till then) and you are in its room: a floor of TUNE.hut.room squares, a doorway in the middle of the
      near wall. Walk out through the doorway and you stand where you came in. To the island you never left the hut's three tiles: on your own
      mat you are on the tile your mat lies on (so you sleep there), anywhere else on another of its tiles. A mat laid in the room has a spot on
      its floor and a way round (hut_room.js, crew.hutIn). {A} at a mat: a pillow in the hands goes on it, a pillow on it comes off, and then
@@ -521,9 +521,8 @@
     if (isHut(on)) { const here = ISLAND.where(G.mapId, P.tx, P.ty), from = hutFrom && Math.abs(hutFrom.x - here.x) + Math.abs(hutFrom.y - here.y) <= 1 ? hutFrom : null; P.moving = false; P.mx = P.my = 0; G.runScript(() => hutRoom(bedRoot(on), from, !from)); return; }   /* you did not walk here (you woke here, or were put here): you are on your mat */   // a step onto its tile and you are in: it sucks you in
     hutFrom = ISLAND.where(G.mapId, P.tx, P.ty);
     if (P.moving || P.mx || P.my) { hutPush = 0; return; }
-    const d = PLACES.DIR[P.dir], ahead = d && G.input.held && G.input.held(P.dir) ? bedAt(ISLAND.where(G.mapId, P.tx + d[0], P.ty + d[1])) : null;   // (and where its tile cannot be stepped on, pushing at it does the same)
-    if (!isHut(ahead)) { hutPush = 0; return; }
-    if (++hutPush >= 20) { hutPush = 0; G.runScript(() => hutRoom(bedRoot(ahead), ISLAND.where(G.mapId, P.tx, P.ty))); }
+    hutPush = 0;   /* PRESS A TO GO IN (Tom, 2026-12-12: "I think you should have to press A and decide"; it was a third of a second of pushing).
+                      Pushing at a hut does nothing now: you walk round it, and {A} at it takes you in (USE, bedUse). */
   });
   G.overlays.push(function drawPlace() { const S = PLACES.now(); if (S && !S.cover && !packView) G.SURVIVOR_VIEW[S.place.view](S.place.picture(S)); });
   const wherePlayer = c => { const w = ISLAND.where(G.mapId, G.player.tx, G.player.ty); return w.x === c.x && w.y === c.y; };
