@@ -6455,6 +6455,10 @@ all the work in a batch.")
   owned by whoever picks it up first.
   "a key would go into the advantage area ... and then there would be ... a corresponding hiding place. And the key would just unlock
   hiding places": each key matches one hiding place, sits with the advantages in the backpack, and opens only its own spot.
+  BUILT (2026-12-12, 17:20): THINGS `key` (special). On the host's hiding panel: "Needs its key" (lock.key) on any hiding place,
+  and Key as what is inside another, with "Opens" naming the locked place. Without its key a locked place gives up nothing however often
+  it is pressed; with it, one press, and the key is used up once it has opened it. A key sits in the special space and can be given.
+  `key_test.py`. (Not yet: the host's "Give to" a key straight into a pack; hide it in a spot instead.)
 - Giving (none is built today for player to player; RULES says idols and advantages can be given, not once votes are read): "the give
   mechanic would be either from your hand or from your backpack, but ... the user interface would be in your backpack." You stand by the
   other player. Anything you carry can be given ("Yes"), "but you wouldn't be able to give somebody your items that are locked to your

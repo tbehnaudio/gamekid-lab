@@ -74,6 +74,7 @@
     idol: { word: 'IDOL', cat: 'Advantages', host: 'Idol', secret: true, artName: 'HIDDEN IDOL', special: true },
     advantage: { word: 'ADVANTAGE', cat: 'Advantages', host: 'Advantage', secret: true, special: true },
     note: { word: 'NOTE', cat: 'Advantages', host: 'Note', secret: true, special: true },   // special: kept in the open space under the backpack's nine squares, taking none of them (Tom, 2026-12-12: "what if idols, advantages, and notes and things like that got their own special slots?")
+    key: { word: 'KEY', cat: 'Advantages', host: 'Key', secret: true, special: true },   // A KEY (Tom, 2026-12-12: "a little lock and key game where you find the key and then now you have the key and you're the only one who can go down there"; "a key would go into the advantage area ... and then there would be ... a corresponding hiding place"): it opens its own hiding place and no other
     ctile: { word: 'TILE', handsOnly: 5 },   // a tile of the tile hunt, in the hands (Tom, 2026-12-11): it lies blank, in its tribe's colour
     /* not in the host's list: made, owned or found in the game */
     canteen_f: { word: 'FULL CANTEEN', pile: 'Canteen, full', pileAt: 20, owned: 'CANTEEN' },

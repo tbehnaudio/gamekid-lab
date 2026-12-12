@@ -812,16 +812,18 @@
   };
   /* something the crew hid comes out: it falls to the ground like anything else */
   async function reveal(c, x, y) {
-    const spot = await drop(c.holds.type, x, y, { crew: c.id, text: c.holds.text || '', name: c.holds.name || '' });
+    const spot = await drop(c.holds.type, x, y, Object.assign({ crew: c.id, text: c.holds.text || '', name: c.holds.name || '' }, c.holds.key ? { key: c.holds.key } : {}));
     if (!spot) return say('Something is stuck in there. Clear the ground round it first.');
     c.found = G.HOSTMODE ? 'HOST' : 'YOU'; crewSave();
     await say('Something drops out!');
   }
   /* A KNOWLEDGE LOCK (crew.js, insideControls): what is hidden gives itself up only when the clue's condition is met; missed, the search is
      the same as an empty one (the same shakes, the same nothing) */
-  const unlocked = c => { const L = c && c.lock; if (!L) return true; const N = G.survivorNight && G.survivorNight(); if (L.when === 'night' && !(N && N.night)) return false; if (L.hand && F().hand !== L.hand) return false; if (L.face && G.player && G.player.dir !== L.face) return false; return true; };
+  const keyFor = id => (F().finds || []).find(n => n.item === 'key' && n.key === id) || null;   // a key in my backpack for this hiding place
+  const unlocked = c => { const L = c && c.lock; if (!L) return true; if (L.key && !keyFor(c.id)) return false; const N = G.survivorNight && G.survivorNight(); if (L.when === 'night' && !(N && N.night)) return false; if (L.hand && F().hand !== L.hand) return false; if (L.face && G.player && G.player.dir !== L.face) return false; return true; };
   const findable = c => hidden(c) && unlocked(c);
-  const search = (x, y, word, nothing) => { const c = crewAt(G.mapId, x, y); return work(x, y, findable(c) ? (c.need || 3) : 3, word, () => findable(c) ? reveal(c, x, y) : nothing()); };
+  const search = (x, y, word, nothing) => { const c = crewAt(G.mapId, x, y), K = c && c.lock && c.lock.key && findable(c);   // WITH ITS KEY: one press, and the key is used up (2026-12-12)
+    return work(x, y, K ? 1 : findable(c) ? (c.need || 3) : 3, word, async () => { if (!findable(c)) return nothing(); const k = K ? keyFor(c.id) : null; await reveal(c, x, y); if (k && c.found) { const i = F().finds.indexOf(k); if (i >= 0) F().finds.splice(i, 1); G.autosave(); } }); };   // (the key is used up only once it has opened it)
   /* A cast member's look (season.js): the shared person, in their own hair, skin and shirt, with their tribe's buff.
      Each look is a style of its own, so the sprite store keeps them apart. The host page uses this too. */
   G.survivorLook = function (look, buff, pack, boat) {
@@ -903,6 +905,10 @@
       G.audio.sfx('win');
       if (g.name) keep(f, g, 'idol');                             // the crew named it and said what it does: the finder reads that
       return async () => { if (g.name) { await say('An idol!'); await parchment(g); } else await say('A hidden immunity idol.'); await say('You push it deep into your backpack.'); G.unlock('idol'); G.autosave(); };
+    }
+    if (l.item === 'key') {                                       // a key: into the special space, and it opens its own hiding place
+      f.finds = (f.finds || []).concat([{ item: 'key', name: g.name || 'KEY', text: g.text || 'It opens one hiding place.', key: g.key || null }]); G.audio.sfx('win');
+      return async () => { await say('A key!'); if (g.text) await say(g.text, { name: 'KEY' }); G.autosave(); };
     }
     if (l.item === 'note') {
       f.notes = (f.notes || []).concat([g.text || '']); G.audio.sfx('select');
@@ -1041,7 +1047,7 @@
     out.push(JOURNAL.slot());                                      // THE JOURNAL (game_journal.js): always there, after the things, and it takes no square of the nine
     each(idols, { icon: 'idol', n: 1, name: 'HIDDEN IDOL', says: 'Play it at Tribal Council.', give: 'idol', spec: sp('idol'), free: sp('idol') });
     each(f.advantage || 0, { icon: 'advantage', n: 1, name: 'ADVANTAGE', says: 'Keep it secret.', give: 'advantage', spec: sp('advantage'), free: sp('advantage') });
-    (f.finds || []).forEach((n, i) => { const k = n.item === 'wbuff' ? 'wbuff' : n.item === 'idol' || n.item === 'advantage' || n.item === 'note' ? n.item : 'note', s = k === 'wbuff' || sp(k);
+    (f.finds || []).forEach((n, i) => { const k = n.item === 'wbuff' ? 'wbuff' : n.item === 'idol' || n.item === 'advantage' || n.item === 'note' || n.item === 'key' ? n.item : 'note', s = k === 'wbuff' || sp(k);
       out.push(Object.assign(n.item === 'wbuff' ? { icon: 'wbuff', n: 1, name: 'WRAPPED BUFF', wbuff: true, says: 'Open it.' } : { icon: k, n: 1, name: String(n.name || 'A FIND').toUpperCase(), read: [n.name, n.text || ''], give: 'find', find: n }, s ? { spec: true, free: true } : {})); });
     (f.notes || []).forEach((t, i) => out.push({ icon: 'note', n: 1, name: 'NOTE', read: ['NOTE', t || 'Nothing is written on it.'], give: 'note', note: i, spec: sp('note'), free: sp('note') }));
     return out;
