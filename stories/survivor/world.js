@@ -143,7 +143,10 @@
   /* trails and piers of the real set come as lines (set_chart.js) and are laid here as footpaths: a trail two tiles wide, a pier three, out over the water */
   function lay(line, wide, put) { for (let n = 0; n < line.length - 1; n++) { const a = line[n], b = line[n + 1], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.max(1, Math.ceil(Math.hypot(dx, dy) * 2)), across = Math.abs(dx) >= Math.abs(dy) ? [0, 1] : [1, 0];
     for (let k = 0; k <= len; k++) { const x = Math.round(a[0] + dx * k / len), y = Math.round(a[1] + dy * k / len); for (let w = 0; w < wide; w++) put(x + across[0] * (w - (wide >> 1)), y + across[1] * (w - (wide >> 1))); } } }
-  if (SET && SET.trails) SET.trails.forEach(t => lay(t, 2, (x, y) => { const k = x + y * 65536; if (!MARK.has(k)) MARK.set(k, 'p'); }));
+  /* A trail is TWO TILES WIDE, everywhere (TRAIL_WIDE), and it is never blocked: where a bamboo grove placed by hand lies across it (found
+     2026-12-12 at Tavua's south-east camp and Monu's south-west, where Tom "couldn't even get past"), the trail goes through the grove. */
+  const TRAIL_WIDE = 2;
+  if (SET && SET.trails) SET.trails.forEach(t => lay(t, TRAIL_WIDE, (x, y) => { const k = x + y * 65536; if (!MARK.has(k) || MARK.get(k) === 'm') MARK.set(k, 'p'); }));
   if (SET && SET.piers) SET.piers.forEach(t => lay(t, 3, (x, y) => PIER.add(x + y * 65536)));   // things placed by hand on the real set (set_handmade.json): rocks, a crag, a ledge
   /* EVERY CAMP HAS THE SAME TO LIVE ON (Tom, 2026-12-06: "I want all the islands to be balanced ... we can make them all equal right
      now to our best guess and then tune later"). Measured within a tribe's reach of its beach (36 tiles), the five camps ran
@@ -314,7 +317,8 @@
     if (PIER.size && PIER.has(gx + gy * 65536)) return 'p';      // a pier stands over the water
     if (ISLETS.length) { const i = islet(gx, gy); if (i) return i; }
     if (!EXTRA && !evening) evenCamps();
-    if (EXTRA && !evening) { const ex = EXTRA.get(gx + gy * 65536); if (ex) return ex; }
+    /* (a trail tile stays a trail whatever the evening-out of the camps puts on it: a second guard beside the one where trails are laid) */
+    if (EXTRA && !evening) { const k = gx + gy * 65536, ex = EXTRA.get(k); if (ex && !(ex !== 'p' && MARK.get(k) === 'p')) return ex; }
     const g = ground0(gx, gy), m = MARK.size ? MARK.get(gx + gy * 65536) : null;
     const q = TS && G.tribalTileAt(gx, gy); if (q && !'WKLRwe'.includes(g)) return q;   // the Tribal Council set (tribal_set.js), on land only
     if (SET && !m && (g === 'r' || g === 'V' || g === 'P' || g === 'Ns') && onStage(gx, gy)) return 's';   // the marooning's stage is swept clear
@@ -474,7 +478,7 @@
   const idOf = (cx, cy) => 'w' + cx + '_' + cy;
   const RANK = { W: 0, K: 0, L: 0.5, R: 0.5, w: 1, e: 2, s: 3, '#': 3.5 };          // which ground cuts into which on a slant: sea into shore, shore into grass, thick jungle into open grass
   const rank = t => (RANK[t] == null ? 4 : RANK[t]);
-  const TRAIL_CUT = [[4690, 5290, 4840, 5430]];      // ON TRIAL: the trails behind Mana's north beach
+  const TRAIL_SLANT = null;      // every trail
   /* work out one room of the island. It is not put in the game here, so the crew view can use it for its map too. */
   function make(cx, cy) {
     const x0 = cx * CS - MG, y0 = cy * CS - MG, raw = [];
@@ -484,15 +488,18 @@
     /* the shore, and the edge of the thick jungle, run on a slant wherever they turn a corner; a level shore gets a line of foam */
     for (let y = 0; y < RS; y++) for (let x = 0; x < RS; x++) {
       const a = at(x, y);
-      /* A TRAIL'S CORNERS, CUT ON THE SLANT (Tom, 2026-12-12: "softening techniques ... like a 45 degree cut through a block ... to smooth out all
-         of our trails"; "we just have to make sure it works first"). A trail runs two tiles wide and steps like a staircase where it goes on a
-         slant. A trail tile with grass on two sides that meet at a corner (and trail on the other two) has that corner given to the grass, so
-         a stair of one-by-one steps becomes a straight slanted edge. A picture only: it is still a trail tile to walk on. ON TRIAL: only inside
-         the boxes of TRAIL_CUT, until Tom has seen it; null there means everywhere. */
-      if (a === 'p' && (!TRAIL_CUT || TRAIL_CUT.some(q => x0 + x >= q[0] && y0 + y >= q[1] && x0 + x <= q[2] && y0 + y <= q[3]))) {
-        const n = at(x, y - 1), s = at(x, y + 1), w = at(x - 1, y), e = at(x + 1, y), gr = t => t === 'g' || t === 'G';
-        const c = [['ne', n, e, s, w], ['nw', n, w, s, e], ['se', s, e, n, w], ['sw', s, w, n, e]].find(q => gr(q[1]) && gr(q[2]) && q[3] === 'p' && q[4] === 'p');
-        if (c) I.half(m, x, y, 'g', c[0]); continue; }
+      /* A TRAIL'S WIDTH, AND ITS SLANTS (Tom, 2026-12-12). First tried: cutting the trail's own corner tiles on the slant. His verdict: "The
+         trails are getting too narrow ... we need to have like a standard distance ... a minimum standard distance and maybe a maximum. And
+         then all the roads can be built like that and then use cuts wherever necessary", "without messing up trees. and bushes and other things
+         like that." So the rule is turned round. A trail is laid TWO TILES WIDE and no trail tile is ever trimmed: that is the minimum, everywhere.
+         Where it runs on a slant, the plain grass tile sitting in each inside corner of the staircase (trail on two sides that meet) has that
+         corner given to the trail. The edge becomes a straight slant and the trail a little wider there (three tiles at most), never thinner.
+         Only plain grass is filled: a tree, a bush or a rock in that corner is left alone, and the step stays. A filled tile is still grass to
+         walk on. TRAIL_SLANT: null = every trail; or a list of boxes to try it in. */
+      if ((a === 'g' || a === 'G') && (!TRAIL_SLANT || TRAIL_SLANT.some(q => x0 + x >= q[0] && y0 + y >= q[1] && x0 + x <= q[2] && y0 + y <= q[3]))) {
+        const n = at(x, y - 1), s = at(x, y + 1), w = at(x - 1, y), e = at(x + 1, y);
+        const c = [['ne', n, e, s, w], ['nw', n, w, s, e], ['se', s, e, n, w], ['sw', s, w, n, e]].find(q => q[1] === 'p' && q[2] === 'p' && q[3] !== 'p' && q[4] !== 'p');
+        if (c) { I.half(m, x, y, 'p', c[0]); continue; } }
       if (!'LwesgqyRG'.includes(a)) continue;
       const n = at(x, y - 1), s = at(x, y + 1), w = at(x - 1, y), e = at(x + 1, y), ra = rank(a);
       const cut = a === 'R' ? null : [['ne', n, e, s, w], ['nw', n, w, s, e], ['se', s, e, n, w], ['sw', s, w, n, e]].find(q => q[1] === q[2] && 'WLwes#'.includes(q[1]) && rank(q[1]) < ra && q[3] !== q[1] && q[4] !== q[1]);
