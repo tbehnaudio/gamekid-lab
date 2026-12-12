@@ -46,6 +46,7 @@ def build():
         bx = (x0 + (gx + 0.5) * ct - gc[0]) / S + bc[0]; by = (y0 + (gy + 0.5) * ct - gc[1]) / S + bc[1]
         ci = np.clip(((bx - t['x0']) / T['cell_m']).astype(int), 0, t['w'] - 1); cj = np.clip(((by - t['y0']) / T['cell_m']).astype(int), 0, t['h'] - 1)
         f = np.minimum(1, W[cj, ci] / C['full_m']) ** C['curve']; f = ndi.gaussian_filter(f, 0.7); lg = ndi.gaussian_filter(Lg[cj, ci].astype(float), 0.7) > 0.5
+        if not C.get('lagoon'): lg[:] = False                                    # the lagoon dial is off: all reef
         rows = [''.join('abcdefghij'[int(round(v * 9))] if l else str(int(round(v * 9))) for v, l in zip(fr_, lr)) for fr_, lr in zip(f, lg)]
         out.append(dict(id=k, x0=int(x0), y0=int(y0), w=nx, h=ny, rows=rows))
     js = '/* THE REEF, for the game (made by tools/survivor_set/coast/build_reef.py from set_reef.json and set_coast.json: DO NOT EDIT BY HAND).\n   For each island of the real set a coarse grid, one letter a cell of %d tiles: 0 to 9 = how wide the band of shallow water is there\n   (0 the thinnest, 9 the widest); a to j = the same, with a lagoon inside the reef. world.js reads it (ground0). */\n' % ct

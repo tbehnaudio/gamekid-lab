@@ -5,6 +5,7 @@
  "full_m": 500,
  "curve": 0.7,
  "sway_tiles": 0.8,
+ "lagoon": false,
  "lagoon_from": 3.0,
  "lagoon_rim": 1.8,
  "cell_tiles": 12,
@@ -14,6 +15,7 @@
   "full_m": "metres of real reef that earn the widest band",
   "curve": "how fast the band widens with the real reef (1 = in step with it, under 1 = quicker at first)",
   "sway_tiles": "how far the outer edge wanders either way, so it is never a ruled line",
+  "lagoon": "true = where the real shore has a lagoon inside its reef, the band has a pocket of deep water in it. false = it is all reef (Tom, 2026-12-11, 23:57: 'just make that all reef'; 'instead of the lagoon')",
   "lagoon_from": "where the real shore has a lagoon inside its reef (Mana's South Beach): the deep pocket begins this many tiles out",
   "lagoon_rim": "and this many tiles of reef are left outside it",
   "cell_tiles": "how fine the map of reef widths is"
