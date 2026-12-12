@@ -6242,3 +6242,19 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   5.1 tiles (2.2 before the pass), 38 within 3 tiles of a trail (16), 2 side by side (42), 4 mangroves (22); nothing walled in; counts unchanged.
 - **Floated by Tom, not built:** "it might be worth it to think about how we add fidelity to our ground tiles and our different ground
   surfaces." For the art push.
+
+### 2026-12-12, 11:00 to 12:00: the woods pass at every camp and on every island. BUILT
+- **Tom:** "I want you to just roll it out to the whole island system. I like what you got going ... As long as our resources are
+  balanced"; on the board: "we just pick it once and that's just what it always is, kind of like a fixed board game?" (yes: fixed spots).
+- **Built:** `grow.camps: ['ALL']` (every camp). Every camp's counts unchanged (48 / 20 / 20 / 96 / 12 / 8 / 16, 24 grub rocks). Nothing walled in at any
+  camp. Firewood at the five camps: 4 mangroves each (were 10 to 26), the usual gap 3.6 to 5.1 tiles. Odd spots: palms, pines, bamboo and
+  grub rocks none; inland stones with no rock near 74 to 31 (a camp with few rocks keeps some in the open); hibiscus 6 to 4.
+- **Found and fixed on the way:** at Monu SW three grub rocks were walled in by other rocks; a loose rock in the way is now rolled aside
+  (the same number of rocks). Open grassland had begun to take stray trees and bushes; open country stays open again. Working out the camps
+  the first time takes about 6 s here (2.9 s before; kept on the device after), with the base ground of each tile now kept as it is worked out.
+- **Test changed:** `oneworld_test` looked for a clear 5 by 5 square near the start to set down a coconut (only 2 such squares were left
+  before the pass, none after); it now wants 3 by 3, which is all it needs.
+- **Decided on the call, not built yet (Tom):** brush (leucaena, vao saplings, small bushes) is filler: one machete swing clears a tile,
+  gives nothing, grows back in 2 game days on the regrowth curve; there is always a way round without the machete ("Yes, that sounds
+  exactly right"). Firewood trees get a dry, dead branch as a mark that shows even when bare ("I like the flavor of it"). A tribe's fixed
+  tag is its colour, like a board game; the name is a label on top; colours lock once the season begins.

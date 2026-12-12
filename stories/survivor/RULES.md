@@ -166,7 +166,9 @@ See it all on `survivor_balance.html`.
 
 ## Palms, fronds, bamboo, firewood
 - The counts, bands and waits are in `catalog.js`, RESOURCES. These are the numbers of 2026-12-08, all (C). Waits are game days.
-- Every camp has the same within 60 tiles of its beach, wild land included: 48 palms, 20 screw pines, 20 bamboo stands, 96 firewood trees.
+- Every camp has the same within 60 tiles of its beach, inside its bounds (2026-12-12; was wild land included): 48 palms, 20 screw pines, 20 bamboo stands, 96 firewood trees. Past the bounds a palm or pine is a casuarina and no tree drops wood.
+- Every counted thing can be walked to from the camp's beach, inside the bounds; no patch of open ground is walled in (2026-12-12).
+- Woods: groves and glades, by the cover and the real heights (thicker in hollows, thinner on ridges); open country stays open. Dials `TUNE.grow` (2026-12-12).
 - One regrowth rule for every plant. Slowest from bare. Leave some on and it comes back sooner.
 - Fronds: 3 a palm, cut with a blade. Waits from bare: 6, 4, 2 days.
 - A palm does not die. Stripped, it stands bare and gives nothing until a frond is back. Cutting the last asks first.
@@ -178,6 +180,8 @@ See it all on `survivor_balance.html`.
 - Firewood: 2 sticks a tree. Waits 4, 2 days. Everyone shares a tree's sticks. Sticks show at its foot.
 - Twine: from the beach hibiscus (vau). 12 trees a camp, 2 lengths a tree, stripped with a blade. Waits 4, 2 days. (C)
 - Only a camp's 96 firewood trees drop sticks: 24 within 20 tiles, 36 out to 40, 36 out to 60. Its other trees give none. Trees far from every camp give as before.
+- The 96 are fixed (the same every season), picked after the woods are laid: at least `grow.gap` tiles apart, beside a trail or open ground first, at most `grow.mangrove` mangroves, each side of camp in turn, only where someone can stand (2026-12-12).
+- Inland stones lie by a rock or on rock ground; bamboo at a wood's edge, off the beach; hibiscus at the beach or a wood's edge (2026-12-12).
 
 ## Building
 - Backpack, BUILD. Marker: D-pad moves it, green ok, red no, reach 3 tiles. A sets, B lets go.

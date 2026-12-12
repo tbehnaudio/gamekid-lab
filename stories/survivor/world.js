@@ -50,7 +50,7 @@
   const GROW = window.SURVIVOR_CATALOG.TUNE.grow || null;
   let growBox = null;
   function growHere(gx, gy) {
-    if (!GROW || !SET) return false; if (!GROW.camps) return true;
+    if (!GROW || !SET) return false; if (!GROW.camps || GROW.camps.includes('ALL')) return true;   // ('ALL': every camp)
     if (!growBox) growBox = (SET.boat || []).filter(b => GROW.camps.includes(b.name)).map(b => [b.x - 120, b.y - 120, b.x + 120, b.y + 120]);
     return growBox.some(q => gx >= q[0] && gy >= q[1] && gx <= q[2] && gy <= q[3]); }
   /* THE WOODS, LAID FOR THEIR OWN SAKE (Tom, 2026-12-12, 10:26: "what if you just made the perfect tree layout everywhere? Perfect denseness,
@@ -81,7 +81,9 @@
       const dx = gx + 0.5 - cx, dy = gy + 0.5 - cy, u = dx * Math.cos(th) + dy * Math.sin(th), v = -dx * Math.sin(th) + dy * Math.cos(th);
       let f = 1 - (Math.hypot(u / (r * st), v * st / r) + (hash(Math.floor(gx), Math.floor(gy), seed + 6) - 0.5) * 0.3); if (f <= 0) continue; f = Math.min(1, f * 1.6); f = f * f * (3 - 2 * f); g = 1 - (1 - g) * (1 - f); }
     return g; }
-  function woodsField(gx, gy) {                   // how thick the wood is here, 0 to 1 (see above)
+  const fieldAt = new Map();
+  function woodsField(gx, gy) { const k = gx + gy * 65536; let v = fieldAt.get(k); if (v === undefined) { if (fieldAt.size > 800000) fieldAt.clear(); v = woodsField0(gx, gy); fieldAt.set(k, v); } return v; }   // (worked out once a tile: every tile asks about its neighbours)
+  function woodsField0(gx, gy) {                  // how thick the wood is here, 0 to 1 (see above)
     const wx = gx + (noise(gx / 31, gy / 31, 71) - 0.5) * 18 + (noise(gx / 11, gy / 11, 73) - 0.5) * 5, wy = gy + (noise(gx / 31, gy / 31, 72) - 0.5) * 18 + (noise(gx / 11, gy / 11, 74) - 0.5) * 5;
     const cov = (x, y) => amount(x, y, 'j') + 0.45 * amount(x, y, 'c'), d = 4;
     const W = (cov(wx, wy) * 2 + cov(wx - d, wy) + cov(wx + d, wy) + cov(wx, wy - d) + cov(wx, wy + d)) / 6;
@@ -91,11 +93,12 @@
     const lie = Math.max(0.35, Math.min(1.35, 1 + GROW.fold * fold - GROW.steep * Math.max(0, slope - 0.25)));
     const G = 0.6 * blobs(wx, wy, GROW.grove, 61) + 0.25 * blobs(wx, wy, GROW.mass, 81) + 0.25 * blobs(wx, wy, GROW.clump, 91), t = Math.max(0, Math.min(1, (G - 0.15) / 0.6));
     return Math.min(1, W * lie) * (0.05 + 0.95 * t * t * (3 - 2 * t)); }   // glades nearly bare, a grove's heart thick
-  const woodsP = (gx, gy) => Math.min(GROW.top, GROW.thick * woodsField(gx, gy) + 0.01);   // the odds of a trunk
-  const trunk = (gx, gy) => { const b = biome(gx, gy); return b !== 'h' && hash(gx, gy, 9) < woodsP(gx, gy); };
+  const woodsP = (gx, gy) => { const F = woodsField(gx, gy); return F <= 0 ? 0 : Math.min(GROW.top, GROW.thick * F + 0.01); };   // the odds of a trunk
+  const trunkAt = new Map(), trunk = (gx, gy) => { const k = gx + gy * 65536; let v = trunkAt.get(k); if (v === undefined) { if (trunkAt.size > 800000) trunkAt.clear(); v = hash(gx, gy, 9) < woodsP(gx, gy) && biome(gx, gy) !== 'h'; trunkAt.set(k, v); } return v; };
   const inRow = (gx, gy) => (trunk(gx - 1, gy) && trunk(gx - 2, gy) && trunk(gx - 3, gy)) || (trunk(gx, gy - 1) && trunk(gx, gy - 2) && trunk(gx, gy - 3));   // a fourth trunk in a straight row is left out
   function grownPlant(gx, gy, b, strand, h) {     // a tile of the island's plants, laid as above
-    const F = woodsField(gx, gy), p = Math.min(GROW.top, GROW.thick * F + 0.01);
+    const F = woodsField(gx, gy); if (F <= 0) return b === 'o' ? 'G' : (b === 'c' && h > 0.85) ? 'G' : 'g';   // open country stays open
+    const p = Math.min(GROW.top, GROW.thick * F + 0.01);
     if (h < p) { if (inRow(gx, gy)) return 'g'; if (strand) return h < p * 0.7 ? 'Pg' : 'Vg'; return F < 0.2 ? 'N' : (h < p * 0.8 ? 't' : 'Tb'); }   // thin scrub's tree is the casuarina; on the strand, palms and pandanus
     const edge = Math.max(0, 1 - Math.abs(F - 0.3) / 0.25), u = p + GROW.under * (0.25 + edge);
     if (h < u) return h < p + (u - p) * 0.35 ? 'Tv' : (F > 0.45 ? 'b' : 'Tl');
@@ -296,7 +299,7 @@
   const campZones = name => ((SET && SET.bounds) || []).filter(q => (q.kind === 'camp' && q.name === name) || q.of === name);
   /* walking a whole camp takes a moment (more than half a second on a laptop), so what it works out is kept on the device and
      used again next time, as long as the rules and the set are the same (evenKey) */
-  const evenKey = () => { let h = 0; const t = JSON.stringify([EVEN, SPAWN, WELL, STAGES, SET && SET.boat, SET && SET.across, SET && SET.down, SET && SET.bounds && SET.bounds.map(b => [b.name, b.of || '', b.line.length, b.line[0]])]) + evenWork + wellTrail + clearCorners + setPlant + grownPlant + woodsField + blobs + heightAt + inRow + JSON.stringify(PATHS) + JSON.stringify(GROW) + (HT ? Object.keys(HT.islands).map(k => HT.islands[k].rows.join('').length).join(',') : '') + ground0 + ground + hash + beachNear + onStage;   // the rules, the set, and the code that works it out
+  const evenKey = () => { let h = 0; const t = JSON.stringify([EVEN, SPAWN, WELL, STAGES, SET && SET.boat, SET && SET.across, SET && SET.down, SET && SET.bounds && SET.bounds.map(b => [b.name, b.of || '', b.line.length, b.line[0]])]) + evenWork + wellTrail + clearCorners + setPlant + grownPlant + woodsField0 + blobs + heightAt + inRow + JSON.stringify(PATHS) + JSON.stringify(GROW) + (HT ? Object.keys(HT.islands).map(k => HT.islands[k].rows.join('').length).join(',') : '') + ground0raw + ground + hash + beachNear + onStage;   // the rules, the set, and the code that works it out
     for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return 'v1:' + h; };
   function evenCamps() {
     try { const got = JSON.parse(localStorage.getItem('survivor-even') || 'null'); if (got && got.key === evenKey()) { EXTRA = new Map(got.extra); Object.assign(WELLS, got.wells); Object.assign(STANDS, got.stands); WOOD = new Set(got.wood); CAMPS = got.camps; return; } } catch (e) { /* worked out afresh */ }
@@ -306,7 +309,7 @@
   function evenWork() {
     EXTRA = new Map(); WOOD = new Set(); CAMPS = []; CAMPZ = []; if (!SET || !SET.boat) return; evening = true;
     /* a row-by-row test of "inside these outlines" (where each row crosses them), so a whole camp is quick to walk through */
-    const spanIn = zones => { let rowY = null, spans = []; return (x, y) => { if (y !== rowY) { rowY = y; spans = []; const Y = y + 0.5;
+    const spanIn = zones => { const rows = new Map(); let rowY = null, spans = []; return (x, y) => { if (y !== rowY && rows.has(y)) { rowY = y; spans = rows.get(y); } if (y !== rowY) { rowY = y; spans = []; if (rows.size > 16) rows.clear(); rows.set(y, spans); const Y = y + 0.5;
           zones.forEach(z => { const L = z.line, xs = []; for (let i = 0, j = L.length - 1; i < L.length; j = i++) { const a = L[i], q = L[j]; if ((a[1] > Y) !== (q[1] > Y)) xs.push((q[0] - a[0]) * (Y - a[1]) / (q[1] - a[1]) + a[0]); }
             xs.sort((u, v) => u - v); for (let i = 0; i + 1 < xs.length; i += 2) spans.push([xs[i], xs[i + 1]]); }); }
         const X = x + 0.5; return spans.some(sp => X > sp[0] && X < sp[1]); }; };
@@ -320,7 +323,7 @@
       const others = all.filter(o => o.c !== c).map(o => o.c);
       const far = (x, y) => Math.max(Math.abs(x - c.x), Math.abs(y - c.y)), inBand = (q, x, y) => { const d = far(x, y); return d >= q.band[0] && d <= q.band[1]; };
       const palms = [], canes = [], rocks = [], sand = [], grass = [], pines = [], trees = []; let vaus = 0, nz = 0, nzg = 0;
-      const grows = !!GROW && (!GROW.camps || GROW.camps.includes(b.name)); CAMPZ.push({ x: c.x, y: c.y, zones, grows });
+      const grows = !!GROW && (!GROW.camps || GROW.camps.includes('ALL') || GROW.camps.includes(b.name)); CAMPZ.push({ x: c.x, y: c.y, zones, grows });
       /* the whole of the camp's ground, out to its farthest edge: a palm or a stand anywhere on it is counted */
       let x0 = c.x - SPAWN.max, x1 = c.x + SPAWN.max, y0 = c.y - SPAWN.max, y1 = c.y + SPAWN.max;
       zones.forEach(z => z.line.forEach(q => { x0 = Math.min(x0, Math.floor(q[0])); x1 = Math.max(x1, Math.ceil(q[0])); y0 = Math.min(y0, Math.floor(q[1])); y1 = Math.max(y1, Math.ceil(q[1])); }));
@@ -455,12 +458,15 @@
     CAMPZ.filter(q => q.grows).forEach(({ x: cx, y: cy, zones }) => {
       const M = SPAWN.max + 6, w = 2 * M + 1, at = (x, y) => (y - cy + M) * w + (x - cx + M), dist = new Int32Array(w * w).fill(1e9), from = new Int32Array(w * w).fill(-1), dq = [];
       const inB = new Uint8Array(w * w); for (let i = 0; i < w * w; i++) { const x = cx - M + i % w, y = cy - M + Math.floor(i / w); inB[i] = zones.some(z => inside(z.line, x + 0.5, y + 0.5)) ? 1 : 0; }   // the camp's bounds: no way runs outside them
-      const cost = i => { if (!inB[i]) return -1; const x = cx - M + i % w, y = cy - M + Math.floor(i / w), t = ground(x, y), k = K(x, y); return !SOL.has(t) ? 0 : clearable(t, k) ? 1 : -1; };
+      const cost = i => { if (!inB[i]) return -1; const x = cx - M + i % w, y = cy - M + Math.floor(i / w), t = ground(x, y), k = K(x, y); return !SOL.has(t) ? 0 : clearable(t, k) ? 1 : t === 'r' ? 2 : -1; };   // (a loose rock in the way is rolled aside, below)
       const start = at(cx, cy); dist[start] = 0; dq.push(start); let head = 0;
       while (head < dq.length) { const i = dq[head++], x = i % w, y = Math.floor(i / w);   // (a simple queue, relaxed again when a cheaper way turns up)
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= w) continue; const j = Y * w + X, c = cost(j); if (c < 0) continue;
           if (dist[i] + c < dist[j]) { dist[j] = dist[i] + c; from[j] = i; dq.push(j); } } }
-      const open = j => { for (; j >= 0 && dist[j] > 0; j = from[j]) { const X = cx - M + j % w, Y = cy - M + Math.floor(j / w); if (SOL.has(ground(X, Y))) EXTRA.set(K(X, Y), 'g'); dist[j] = 0; } };
+      const roll = (X, Y) => { for (let r = 1; r <= 4; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const x = X + dx, y = Y + dy, k = K(x, y), u = ground(x, y);   // a loose rock rolled to open sand or grass near by, with room round it: the same number of rocks
+          if ((u !== 's' && u !== 'g') || EXTRA.has(k) || MARK.has(k) || TRAILS.has(k) || dist[at(x, y)] !== 0 || [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]].some(([i, j]) => ground(x + i, y + j) === 'r')) continue;
+          EXTRA.set(k, 'r'); EXTRA.set(K(X, Y), u); return true; } return false; };
+      const open = j => { for (; j >= 0 && dist[j] > 0; j = from[j]) { const X = cx - M + j % w, Y = cy - M + Math.floor(j / w), t = ground(X, Y); if (t === 'r') { if (!roll(X, Y)) break; } else if (SOL.has(t)) EXTRA.set(K(X, Y), 'g'); dist[j] = 0; } };
       for (let i = 0; i < w * w; i++) { if (!inB[i]) continue; const x = cx - M + i % w, y = cy - M + Math.floor(i / w), t = ground(x, y), k = K(x, y);
         if (!SOL.has(t)) { if (dist[i] > 0 && dist[i] < 1e9) open(i); continue; }   // a patch of open ground walled in by trees: opened (no maze)
         if (!counted(t, k)) continue;
@@ -568,7 +574,9 @@
     if (d > wide - 1.2) return noise(gx / 4, gy / 4, 14) > 0.42 ? 'K' : 'L';                // breakers along the outer edge
     return (d > 2 && noise(gx / 4, gy / 4, 13) > 0.7) ? 'R' : 'L';                          // the reef flat, with coral in patches (never against the wet sand)
   }
-  function ground0(gx, gy) {
+  const g0At = new Map();
+  function ground0(gx, gy) { const k = gx + gy * 65536; let v = g0At.get(k); if (v === undefined) { if (g0At.size > 500000) g0At.clear(); v = ground0raw(gx, gy); g0At.set(k, v); } return v; }   // (the same every time: kept, since working out the camps asks again and again)
+  function ground0raw(gx, gy) {
     const land = shoreValue(gx, gy);
     if (REEF && land < 0.36) return sea(gx, gy);
     if (land < 0.13) return 'W';
