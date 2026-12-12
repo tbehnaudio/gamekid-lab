@@ -56,7 +56,7 @@ LEFT = [
  "...fgggfffffK...",
  "KbcddcccbbbaaaaK",
  "...balaaaaaaK...",
- "...ijiihbbaaK...",
+ "...ijiibbbaaK...",
  "...hhiihbbaaK...",
  "....hiihbaaa....",
  ".....iiihhh.....",
