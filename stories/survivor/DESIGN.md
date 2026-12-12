@@ -6312,3 +6312,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   with something hidden in it gives that up first. Without a blade the brush answers with a line and stays. The host's map still draws the
   brush where it was (it draws the island as laid); the players' screens show it cleared. New test: `brush_test.py`.
 - Found on the way: brush tiles (two letters) were never "usable" to the press, so A did nothing at them (moves.js now knows them).
+
+### 2026-12-12, 13:10: a tribe is its colour. BUILT
+- As decided on the call: the scoreboard keeps what a tribe has earned under its colour (`crew_score.js`, TK), not its name: its fire
+  ledger, its camp points and its splits. Renaming a tribe carries everything over; the board shows the new name. A ledger or a split kept
+  by name before this is read by its colours. Colours were already fixed once a season begins (no screen changes them; a swap that adds a
+  tribe takes an unused colour). New test: `tribe_colour_test.py`; `score_test.py` reads the ledger by colour.
+- Left as they were (short-lived, by name): a day's crab count, a challenge's winner, the tile hunt's tiles. A rename in the middle of one
+  of those could miscount it once.
