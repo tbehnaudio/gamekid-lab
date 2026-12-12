@@ -38,12 +38,12 @@
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; B.line.forEach(p => { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); });
     const pad = SW.out + 6; x0 = Math.floor(x0 - pad); y0 = Math.floor(y0 - pad); x1 = Math.ceil(x1 + pad); y1 = Math.ceil(y1 + pad);
     const inBox = (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1, D = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-    const lab = new Map(), dist = new Map(); let q = [];
+    const lab = new Map(), dist = new Map(), src = new Map(); let q = [];
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const t = ground(x, y); if (!WET(t)) continue;
-      for (const [dx, dy] of D) { const u = ground(x + dx, y + dy); if (LAND(u)) { const mine = G.survivorCampOf(x + dx, y + dy) === camp; if (!lab.has(K(x, y)) || mine) { lab.set(K(x, y), mine ? 1 : 0); dist.set(K(x, y), 0); } } }
+      for (const [dx, dy] of D) { const u = ground(x + dx, y + dy); if (LAND(u)) { const mine = G.survivorCampOf(x + dx, y + dy) === camp; if (!lab.has(K(x, y)) || mine) { lab.set(K(x, y), mine ? 1 : 0); dist.set(K(x, y), 0); src.set(K(x, y), K(x, y)); } } }
       if (lab.has(K(x, y))) q.push([x, y]); }
     for (let d = 1; q.length && d <= SW.out; d++) { const nq = [];
-      for (const [x, y] of q) { const l = lab.get(K(x, y)); for (const [dx, dy] of D) { const a = x + dx, b = y + dy, k = K(a, b); if (!inBox(a, b) || lab.has(k) || !WET(ground(a, b))) continue; lab.set(k, l); dist.set(k, d); nq.push([a, b]); } }
+      for (const [x, y] of q) { const l = lab.get(K(x, y)); for (const [dx, dy] of D) { const a = x + dx, b = y + dy, k = K(a, b); if (!inBox(a, b) || lab.has(k) || !WET(ground(a, b))) continue; lab.set(k, l); dist.set(k, d); src.set(k, src.get(K(x, y))); nq.push([a, b]); } }
       q = nq; }
     const area = new Map(); lab.forEach((l, k) => { if (l === 1) area.set(k, dist.get(k)); });
     /* the rope: just outside the area, on the water that touches it (so it never sits on a swimmer) */
@@ -54,7 +54,16 @@
     edge.forEach(k => { const x = k % 65536, y = Math.floor(k / 65536);
       if (!D.some(([dx, dy]) => (area.get(K(x + dx, y + dy)) ?? 9) <= 1)) return;
       for (const [dx, dy] of D) { const a = x + dx, b = y + dy; if (LAND(ground(a, b)) && ground(a, b) !== 'p' && !stakes.some(s => Math.abs(s[0] - a) + Math.abs(s[1] - b) < 12)) stakes.push([a, b, x, y]); } });
-    return (regions[camp] = { camp, area, edge, stakes });
+    /* ALONG THE COAST (for the dive: "take the whole coast ... scale it down ... still make it long and then just map it"): the shore's
+       tiles in order, end to end (the farthest from any, then the distance from that end, round the shore), and every tile of the area
+       by how far along the coast its nearest shore is (s) and how far out it is (d). */
+    const shore = [...area.keys()].filter(k => area.get(k) === 0), sh = new Set(shore), along = new Map(); let off = 0;
+    const walk = from => { const m = new Map([[from, 0]]); let f = [from], far = from;
+      while (f.length) { const n = []; for (const k of f) { const x = k % 65536, y = Math.floor(k / 65536); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const kk = K(x + dx, y + dy); if (sh.has(kk) && !m.has(kk)) { m.set(kk, m.get(k) + 1); n.push(kk); if (m.get(kk) > m.get(far)) far = kk; } } } f = n; }
+      return { m, far }; };
+    for (const k of shore) { if (along.has(k)) continue; const a = walk(walk(k).far).m; let top = 0; a.forEach((v, kk) => { along.set(kk, off + v); top = Math.max(top, v); }); off += top + 6; }
+    const S = new Map(), bySD = new Map(); area.forEach((d, k) => { const v = along.get(src.get(k)); if (v == null) return; S.set(k, v); const row = bySD.get(v) || (bySD.set(v, []), bySD.get(v)); row.push([k, d]); });
+    return (regions[camp] = { camp, area, edge, stakes, S, bySD, length: off - 6 });
   }
   let lastCamp = null;
   const myCamp = () => { const S = G.survivorCrew && G.survivorCrew().season, me = G.S && F().me, t = S && me && (S.tribes || []).find(q => q.name === me.tribe), b = t && G.islandBeach && G.islandBeach(t.camp);
@@ -148,8 +157,8 @@
     /* anyone in the water: the water laps over them (the hero, and the others the game shows) */
     const lap = (px, py, tx, ty) => { const t = ground(w.x0 + tx, w.y0 + ty); if (!WET(t)) return; const id = G.map.t[ty] && G.map.t[ty][tx]; V.swimLap(px, py, G.tiles[id] || null, BLUE(t) ? 'swim' : 'wade', G.tick); };
     const P = G.player, pp = { x: P.tx * 16 + P.mx * Math.round(P.prog) - G.cam.x, y: P.ty * 16 + P.my * Math.round(P.prog) - G.cam.y };
-    if (!F().boat) lap(pp.x, pp.y, P.tx + (P.prog > 8 ? P.mx : 0), P.ty + (P.prog > 8 ? P.my : 0));
-    G.npcs.forEach(n => { if (n.map !== G.mapId || n.hidden || !n.cast) return; lap(n.tx * 16 + n.mx * Math.round(n.prog || 0) - G.cam.x, n.ty * 16 + n.my * Math.round(n.prog || 0) - G.cam.y, n.tx, n.ty); });
+    if (!F().boat) { if (G.survivorDiveSink > 0) { V.swimLap(pp.x, pp.y, G.tiles[G.map.t[P.ty][P.tx]] || null, 'swim', G.tick, G.survivorDiveSink); V.swimBubbles(pp.x, pp.y, G.tick); } else lap(pp.x, pp.y, P.tx + (P.prog > 8 ? P.mx : 0), P.ty + (P.prog > 8 ? P.my : 0)); }
+    G.npcs.forEach(n => { if (n.map !== G.mapId || !n.cast) return; if (n.pose && n.pose.dive) { V.swimBubbles(n.tx * 16 + n.mx * Math.round(n.prog || 0) - G.cam.x, n.ty * 16 + n.my * Math.round(n.prog || 0) - G.cam.y, G.tick + n.tx * 5); return; } if (n.hidden) return; lap(n.tx * 16 + n.mx * Math.round(n.prog || 0) - G.cam.x, n.ty * 16 + n.my * Math.round(n.prog || 0) - G.cam.y, n.tx, n.ty); });
   });
   /* the overlays drawn first are the world's own layer: put these after the world but under the night (game_body.js) */
 })();

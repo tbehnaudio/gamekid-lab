@@ -1032,6 +1032,7 @@
   G.survivorGive = { besideMe, giftOf, giveFlow, giftsIn };          // (tests)
   /* for swimming (game_swim.js): the backpack back on, and a thing that sinks to the sea floor where it is let go */
   G.survivorPackOn = () => { const f = F(); if (f.packAt) { liftAt(f.packAt); f.packAt = null; wear(); } if (f.hand && !GIFT_NO(f.hand) && packRoom() > 0) stow(true); wire.lastSent = ''; G.autosave(); };
+  G.survivorCrewSave = () => { crewSave(); wire.lastSent = ''; };
   G.survivorSink = (item, wx, wy, more) => { (crew.seabed = crew.seabed || []).push(Object.assign({ x: wx, y: wy, item, by: meName(), t: Date.now() }, more || {})); crewSave(); wire.lastSent = ''; };
   function packSlots() {                                         // every kind of thing in the pack, in the order it is shown
     const f = F(), out = [], idols = (f.idol === 2 ? 1 : 0) + (f.moreIdols || 0);
@@ -1943,7 +1944,7 @@
   /* THE RECORD OF HOW SOMEONE LOOKS, as their game sends it (tellCrew) and as the other screens keep it. swing: when the last swing
      began (the clock), so another screen can play it from the same moment. */
   let swingWall = 0;
-  G.survivorPose = () => { const f = F(), P = G.player, a = G.survivorActs ? G.survivorActs() : {}; return { hand: hand() || null, side: holdSide, swing: swingWall, swingDir, crouch: !!(G.survivorCrouching && G.survivorCrouching()), pack: !f.packAt, boat: !!f.boat, dir: P ? P.dir : 'down', kick: a.kick || 0, hit: a.hit || 0 }; };
+  G.survivorPose = () => { const f = F(), P = G.player, a = G.survivorActs ? G.survivorActs() : {}; return { hand: hand() || null, side: holdSide, swing: swingWall, swingDir, crouch: !!(G.survivorCrouching && G.survivorCrouching()), pack: !f.packAt, boat: !!f.boat, dir: P ? P.dir : 'down', kick: a.kick || 0, hit: a.hit || 0, dive: !!G.survivorDiving }; };
   G.survivorBlade = id => !!BLADE[id];
   /* the same drawing for anyone else: who is { style, dir, side, hand, swing, swingDir }; b and out as drawHeld */
   G.survivorDrawHeld = (who, b, out) => { if (!who || !who.hand || !G.itemIcon) return; const sw = who.swing ? Math.floor((Date.now() - who.swing) / (1000 / 60)) : -1; drawHeld(Object.assign({}, who, { sw }), b, out); };

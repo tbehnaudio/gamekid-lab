@@ -930,9 +930,43 @@
     swimStake(sx, sy, bx, by) { const X = Math.round(sx) + 7, Y = Math.round(sy) + 2;
       const dx = bx - sx, dy = by - sy, n = Math.max(Math.abs(dx), Math.abs(dy)); for (let k = 0; k < n; k += 3) G.rect(Math.round(sx + 8 + dx * k / n), Math.round(sy + 9 + dy * k / n), 2, 1, WN);   // the rope, mostly buried, down the sand
       G.rect(X - 1, Y, 4, 2, IN); G.rect(X, Y + 1, 2, 11, IN); G.rect(X, Y + 1, 1, 10, WN); G.rect(X - 2, Y + 11, 6, 2, AM); },   // the stake, its padded top so nobody cuts a foot
-    swimLap(px, py, img, mode, t) { const x = Math.round(px), y = Math.round(py), top = mode === 'swim' ? 9 : 13, c = G.ctx;
+    swimLap(px, py, img, mode, t, sink) { const x = Math.round(px), y = Math.round(py), top = mode === 'swim' ? Math.round(9 - 10 * (sink || 0)) : 13, c = G.ctx;
       if (img) { c.imageSmoothingEnabled = false; c.drawImage(img, 0, top, 16, 16 - top, x, y + top, 16, 16 - top); } else G.rect(x, y + top, 16, 16 - top, TL);
       const w = (t >> 3) & 1; G.rect(x + 2 + w, y + top, 4, 1, CR); G.rect(x + 9 - w, y + top, 5, 1, CR); },
+    /* BUBBLES at the surface above a diver (Tom, 2026-12-12: "little like bubbling animations. and look good"; "they have to be smooth"):
+       three that rise, swell and burst in turn, drawn where the diver is to the dot, never square by square */
+    swimBubbles(px, py, t) { const x = Math.round(px) + 8, y = Math.round(py) + 9;
+      for (let i = 0; i < 3; i++) { const k = (t + i * 20) % 60, r = k < 40 ? 1 + (k >> 4) : 0, bx = x + Math.round(Math.sin((t + i * 37) / 9) * 3) + (i - 1) * 3, by = y - (k >> 3);
+        if (r) { G.rect(bx - r, by - r, r * 2, r * 2, CR); if (r > 1) G.rect(bx - r + 1, by - r + 1, r * 2 - 2, r * 2 - 2, SK); G.rect(bx - r, by - r, 1, 1, CR); } }
+      G.rect(x - 5, y + 2, 10, 1, CR); },
+    /* THE DIVE, the side view (game_dive.js). S: { cx, cy (where the view is, in dots), fy (the floor's depth a column), L, me, fish, wrecks,
+       items, others, breath (0 to 1), night, spear, say, snorkel, t }. The water bright and clear by day ("not too dark"), a shade deeper
+       far down; behind, the open blue and the odd big rock, slower than you; the floor in three layers: light sand, dark wet sand, bedrock. */
+    dive(S) { const cx = Math.round(S.cx), cy = Math.round(S.cy), T = S.t;
+      for (let y = 0; y < 144; y += 2) { const d = (y + cy) / 16; G.rect(0, y, 160, 2, d < 0 ? CR : d < 3 ? SK : d < 20 ? TL : SA); if (d >= 3 && d < 4.5) for (let x = (y * 3) % 7; x < 160; x += 7) G.rect(x, y, 1, 1, SK); if (d >= 20 && d < 22) for (let x = (y * 5) % 9; x < 160; x += 9) G.rect(x, y, 1, 1, TL); }   // bright by day; a few specks where one blue gives way to the next
+      const sy = -cy; if (sy > -4 && sy < 144) { G.rect(0, sy - 3, 160, 3, SK); for (let x = 0; x < 160; x += 8) G.rect(x + ((T >> 3) % 8), sy - 1, 4, 1, CR); }   // the surface, from below
+      for (let k = 0; k < 5; k++) { const rx = Math.round(((k * 211 + 40) - cx * 0.5) % 400 + 400) % 400 - 60, ry = 150 - cy * 0.5 + k * 30;   // far rocks, at half speed
+        if (rx > -60 && rx < 160 && ry < 150) { G.rect(rx, ry, 46, 60, SA); G.rect(rx + 6, ry - 8, 30, 8, SA); G.rect(rx + 12, ry - 14, 14, 6, SA); } }
+      for (let k = 0; k < 4; k++) { const lx = Math.round((k * 61 - cx * 0.3) % 240 + 240) % 240 - 40; for (let j = 0; j < 40; j += 2) if (sy + j * 2 < 144) G.rect(lx + j, sy + j * 2, 2, 2, (j >> 1) & 1 ? SK : TL); }   // soft light coming down
+      for (let sx = 0; sx < 160; sx++) { const wx = sx + cx; if (wx < 0 || wx >= S.fy.length) { G.rect(sx, 0, 1, 144, IN); continue; } const top = S.fy[wx] - cy; if (top >= 144) continue;
+        const band = 9 + Math.round(2 * Math.sin(wx / 11) + 1.5 * Math.sin(wx / 5.3)); G.rect(sx, top, 1, 3, BT); G.rect(sx, top + 3, 1, band, WN); G.rect(sx, top + 3 + band, 1, 144, IN);
+        if (((wx * 7) % 23) === 0) G.rect(sx, top + 1, 1, 1, PE); }
+      const at = (x, y) => [Math.round(x * 16 - cx), Math.round(y * 16 - cy)];
+      S.wrecks.forEach(w => { const [x, y] = at(w.x, w.y); if (x < -40 || x > 200) return;
+        if (w.kind === 'mast') { G.rect(x - 18, y - 9, 36, 9, IN); G.rect(x - 17, y - 8, 34, 7, WN); G.rect(x - 2, y - 40, 4, 32, IN); G.rect(x - 1, y - 39, 2, 30, WN); G.rect(x - 12, y - 32, 24, 2, IN); G.rect(x + 8, y - 30, 2, 12, LV); }
+        else { G.rect(x - 16, y - 14, 32, 14, IN); G.rect(x - 15, y - 13, 30, 12, WN); for (let k = 0; k < 4; k++) G.rect(x - 13 + k * 8, y - 13, 1, 12, IN); G.rect(x + 4, y - 9, 5, 4, IN); } });   // a boat on its side; a hull with its broken mast
+      S.items.forEach(o => { const [x, y] = at(o.x, o.y); const ic = G.itemIcon && G.itemIcon(o.item); if (ic) { G.ctx.imageSmoothingEnabled = false; G.ctx.drawImage(ic, x - 8, y - 15, ic.width * 2, ic.height * 2); } });
+      S.fish.forEach(f => { const [x, y] = at(f.x, f.y); const d = f.dir; G.rect(x - 4, y - 2, 8, 4, IN); G.rect(x - 3, y - 1, 6, 2, PE); G.rect(x - d * 5 - (d < 0 ? 1 : 0), y - 2, 2, 4, IN); G.rect(x + d * 2, y - 1, 1, 1, IN); });
+      const diver = (o, me) => { const [x, y] = at(o.x, o.y), d = o.dir, k = ((o.t || T) >> 3) & 1;
+        G.rect(x - 7, y - 2, 14, 5, IN); G.rect(x - 6, y - 1, 12, 3, LV); G.rect(x + d * 6 - 2, y - 3, 5, 5, IN); G.rect(x + d * 6 - 1, y - 2, 3, 3, PE);   // body, head
+        G.rect(x - d * 9 - 1, y - 1 + k, 3, 1, IN); G.rect(x - d * 9 - 1, y + 1 - k, 3, 1, IN);                                                      // kicking legs
+        if (me && o.hand === 'fishgear') { const r = o.jab > 0 ? 10 : 4; G.rect(d > 0 ? x + 6 : x - 6 - r - 8, y + 1, r + 8, 1, WN); G.rect(d > 0 ? x + 14 + r : x - 16 - r, y, 2, 3, PW); }
+        if (me && S.snorkel && o.y < 0.5) { G.rect(x + d * 6, y - 9, 1, 6, IN); G.rect(x + d * 6 - 1, y - 10, 3, 1, RB); } };
+      S.others.forEach(o => diver(o, false)); diver(S.me, true);
+      if (S.night > 0) { const c = G.ctx; c.save(); c.globalCompositeOperation = 'multiply'; c.fillStyle = 'rgba(70,90,170,' + (0.7 * S.night) + ')'; c.fillRect(0, 0, 160, 144); c.restore(); }   // moonlit, no light of your own
+      G.rect(4, 4, 54, 7, IN); const bw = Math.max(0, Math.round(52 * S.breath)); G.rect(5, 5, bw, 5, S.breath < 0.25 && (T >> 3) & 1 ? RB : SK); G.text('AIR', 60, 4, CR);
+      for (let k = 0; k < S.spear; k++) { G.rect(84 + k * 10, 5, 8, 4, IN); G.rect(85 + k * 10, 6, 6, 2, PE); }
+      if (S.say) { const w = S.say.length * 6 + 8; G.rect(80 - w / 2, 126, w, 12, IN); G.text(S.say, 80 - w / 2 + 4, 128, CR); } },
     rain(level) { const c = G.ctx, t = G.tick, storm = level === 2; c.save(); c.globalCompositeOperation = 'multiply'; c.fillStyle = storm ? 'rgb(176,186,204)' : 'rgb(206,214,226)'; c.fillRect(0, 0, 160, 144); c.restore();
       c.fillStyle = storm ? 'rgba(236,242,252,0.85)' : 'rgba(232,240,250,0.75)';
       if (!storm) { for (let i = 0; i < 46; i++) { const x = (i * 53) % 166 - 3, y = (i * 97 + t * 5) % 156 - 6; c.fillRect(x, y, 1, 4); } return; }
