@@ -6444,6 +6444,10 @@ all the work in a batch.")
   other player. Anything you carry can be given ("Yes"), "but you wouldn't be able to give somebody your items that are locked to your
   backpack, for example, your journal, your water bottle, or your map." (Already: a torch can't be given, 2026-12-04.) The buff can't
   be given; the immunity necklace can, not once votes are being read, like an idol ("Yes, those picks work").
+- A row for parcels (Tom: holding three advantages "you can't take hardly any materials around ... I feel like that is kind of needlessly
+  punishing somebody. So, what if idols, advantages, and notes and things like that got their own special slots?"): a row "underneath the
+  nine squares ... a space down there ... that can fill up". Idols, advantages, notes and keys go there, never in the 9 squares. It is
+  in the backpack, so a set-down backpack still shows it. How many it holds: a dial (4 proposed). Give works from it like any square.
 - The batch: put live first so Tom can look at it; the full sweep after ("I don't want the sweep to happen before it gets put on so I can
   view it").
 
