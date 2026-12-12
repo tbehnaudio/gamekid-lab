@@ -19,14 +19,14 @@ FRONT = [
  "...cdedccbbbK...",   # 1  crown, 10 wide
  "...fgggfffffK...",   # 2  band
  "KbcddcccbbbaaaaK",   # 3  brim: 3 past each side
- "...balaaaakaK...",   # 4  mask, white eyes
- "...bjiiiiihbK...",   # 5
- "...biiihhihbK...",   # 6  mouth
- "....bhiiihbK....",   # 7  jaw, stepped in
- ".....iiihhh.....",   # 8  neck, bare
- "...cdeddccbbK...",   # 9  shoulders
- "...cdeddccbbK...",   # 10
- "...inmopommio...",   # 11 belt, buckle, hands, hilt
+ "...balaaaakaK...",   # 4  mask, eyes at 5 and 10
+ "...bjiiiiihhK...",   # 5
+ "...biiihhihhK...",   # 6  mouth, centred
+ "...bhiiiiihhK...",   # 7  jaw, back to full width
+ ".....iiihhh.....",   # 8  neck, 6 wide
+ "....deddccbK....",   # 9  shoulders, sloped in one each side
+ "...cdeddccbbK...",   # 10 chest, full width
+ "...inmoppomio...",   # 11 belt, buckle centred, hands, hilt in the right hand
  "....cdcaabbKr...",   # 12 legs
  "....cdcaabbKr...",   # 13
  "....cccaabbKr...",   # 14
@@ -40,9 +40,9 @@ BACK = [
  "...bccbbbaaaK...",
  "...bccbbbaaaK...",
  "...bccbbbaaaK...",
- "....ccbbbaaK....",
+ "...bccbbbaaaK...",
  ".....iiihhh.....",
- "...cdeddccbbK...",
+ "....deddccbK....",
  "...cdeddccbbK...",
  "...cdeddccbbK...",
  "....cdcaabbK....",
@@ -58,9 +58,9 @@ LEFT = [
  "...balaaaaaaK...",
  "...ijiihbbaaK...",
  "...hhiihbbaaK...",
- "....hiihbaaK....",
+ "...hhiihbaaaK...",
  ".....iiihhh.....",
- "...cdeddccbbK...",
+ "....deddccbK....",
  "...cdeddccbbK...",
  "...niiopmmbbK...",
  "....cdcaabbK....",
@@ -84,12 +84,18 @@ def check(v):
     crown = max((w(y) for y in (0, 1, 2)), key=lambda t: t[1] - t[0])
     head = max((w(y) for y in (4, 5, 6, 7)), key=lambda t: t[1] - t[0])
     assert crown == (3, 12), (v, 'crown', crown)          # 10 wide, the tribe's head width
-    assert all(w(y) == (3, 12) for y in (4, 5, 6)), (v, 'face rows', [w(y) for y in (4,5,6)])
-    assert w(7) == (4, 11), (v, 'chin', w(7))            # steps in one each side
+    assert all(w(y) == (3, 12) for y in (4, 5, 6, 7)), (v, 'face', [w(y) for y in (4,5,6,7)])
+    assert w(9) == (4, 11), (v, 'shoulders', w(9))        # sloped in one each side
     assert w(3) == (0, 15), (v, 'brim', w(3))             # 3 past each side
     assert w(8) == (5, 10), (v, 'neck', w(8))             # 6 wide, bare
+def symmetric(view, rows_to_test):
+    rows = GRIDS[view]
+    for y in rows_to_test:
+        fill = [c != '.' for c in rows[y]]
+        assert fill == fill[::-1], (view, 'row', y, 'not symmetric', rows[y])
 if __name__ == '__main__':
     for v in VIEWS: check('left' if v == 'right' else v)
+    symmetric('front', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15])   # rows 11-14 carry the sword, which hangs on one hip
     me = {v: draw(v) for v in VIEWS}
     a = Image.open('/home/claude/zw/atlas.png').convert('RGBA')
     tribe = [a.crop((i * 16, 0, i * 16 + 16, 16)) for i in range(4)]        # an original tribe member
