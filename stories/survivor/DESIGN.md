@@ -6392,6 +6392,9 @@ all the work in a batch.")
   shelter and a fire. Teaching them to plan and save is parked (a sign it is due: a test season where they never reach the raft).
 - "the computer player should have all of its aspects the same as a real player, no special privileges." So a computer player's mat or
   pillow lying in the hut can be taken like anyone's (to check at the build, with any other thing that treats them apart).
+  BUILT (2026-12-12, 15:40): a torch pulls `BOTS.brain.needTorchEarly` (0.2) till the camp has a fire pit and a roofed shelter, then
+  `needTorch`. A computer player's laid mat is written to `crew.mats` like a player's, so players see it, lie on it and take it (on the
+  ground, a platform or in the hut); `crew.matGone` tells it, and it has none till it makes another. Nothing else found that treats them apart.
 - Where you may swim ("That's correct"): only from your own camp's beach. At challenges, Tribal and journeys the water stays shut unless the
   host opens it for a game. A swim challenge starts with everyone gathered on a pier or dock: "normally they'd all gather like on a pier or
   dock or something."

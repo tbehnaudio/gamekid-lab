@@ -80,6 +80,13 @@ with sync_playwright() as p:
     ev("(n) => document.querySelector('.prow[data-player=\"' + n + '\"] .ptop').click()", C3); pg.wait_for_timeout(600)
     seg = ev("() => [...document.querySelectorAll('.schedseg button')].map(b => [b.textContent, b.className.includes('on')])")
     ok("the card shows its schedule, Grinder Regular Casual Always, with its own lit (%s)" % seg, [q[0] for q in seg] == ["Grinder", "Regular", "Casual", "Always"] and [q[1] for q in seg] == [False, False, True, False], seg)
+    # NO SPECIAL TREATMENT (Tom, 2026-12-12): its mat is in the shared list like a player's, and a player can take it
+    ev("([n, k]) => (%s)(n, { rest: 1 })" % ONLY, [C3, "x"]); ev("(n) => { const c = CREWVIEW.crew.season.cast.find(q => q.name === n); c.bot.matAt = { map: 'world', x: CREWVIEW.whereIs(n).home.x + 2, y: CREWVIEW.whereIs(n).home.y + 1 }; c.bot.matT = Date.now() - 5000; CREWVIEW.botThink(n); }", C3)
+    m = ev("(n) => (CREWVIEW.crew.mats || {})[n] || null", C3)
+    ok("a computer player's laid mat is in the shared mat list, for players to see and take", bool(m), m)
+    ev("(n) => { (CREWVIEW.crew.matGone = CREWVIEW.crew.matGone || {})[n] = Date.now(); delete CREWVIEW.crew.mats[n]; CREWVIEW.botThink(n); }", C3)
+    g = ev("(n) => { const c = CREWVIEW.crew.season.cast.find(q => q.name === n); return [c.bot.matAt || null, (CREWVIEW.crew.mats || {})[n] || null]; }", C3)
+    ok("a player took it: the computer player has no mat now, and it is not put back", g == [None, None], g)
     ev("() => { const s = document.querySelector('.schedseg'); if (s) s.scrollIntoView({ block: 'center' }); }"); pg.wait_for_timeout(400); pg.screenshot(path="/home/claude/shots/bot_sleep_card.png")
     ok("no page errors", not errs, errs)
     b.close()

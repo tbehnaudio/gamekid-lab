@@ -60,6 +60,10 @@ with sync_playwright() as p:
     ev("(n) => { const c = CREWVIEW.crew.season.cast.find(q => q.name === n); c.bot.w.t -= 7 * 3600000; }", A); ok("empty again, and the canteen empty: back to the well", ev("(n) => CREWVIEW.botThink(n)", A) == "water")
     ev("([n, k]) => { (%s)(n, {}); }" % ONLY, [A, "x"]); ev("(n) => CREWVIEW.botThink(n)", A)
     # BUILDING, by the beach
+    # FIRST THINGS FIRST (Tom, 2026-12-12): with no fire pit and no roofed shelter at camp, a torch pulls only needTorchEarly
+    ev("([n, k]) => { (%s)(n, { build: 3 }); const c = CREWVIEW.crew.season.cast.find(q => q.name === n); c.bot.torches = 0; CREWVIEW.crew.things = CREWVIEW.crew.things.filter(q => q.kind !== 'firepit' && q.kind !== 'shelter'); }" % ONLY, [B2, "x"])
+    sc0 = ev("(n) => CREWVIEW.botScores(n)", B2); tq = [q for q in sc0 if q["kind"] == "torch"]; early = ev("() => window.SURVIVOR_CATALOG.BOTS.brain.needTorchEarly")
+    ok("no fire pit and no roofed shelter yet: a torch pulls only a little (%s), less than starting a build" % sc0, (not tq or tq[0]["need"] == early) and (not tq or all(tq[0]["score"] < q["score"] for q in sc0 if q["kind"] == "build")), sc0)
     ev("([n, k]) => { (%s)(n, { build: 3 }); const c = CREWVIEW.crew.season.cast.find(q => q.name === n); c.bot.torches = 3; }" % ONLY, [B2, "x"]); sc = ev("(n) => CREWVIEW.botScores(n)", B2); got = ev("(n) => CREWVIEW.botThink(n)", B2)   # (its torches made already: since 2026-12-10 a torch needs no machete, and would come first)
     site = ev("() => CREWVIEW.crew.things.find(c => c.kind === 'site')")
     me = ev("(n) => CREWVIEW.whereIs(n)", B2)
