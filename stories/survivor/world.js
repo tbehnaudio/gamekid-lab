@@ -99,7 +99,17 @@
     for (const c in w) { const q = w[c] + (noise(gx / 13, gy / 13, 70 + BIOME.indexOf(c) * 3) - 0.5) * 0.16; if (q > top) { top = q; best = c; } }
     return best || biomeSq(Math.floor(gx / K), Math.floor(gy / K));
   }
-  function biome(gx, gy) { return SET ? softBiome(gx, gy) : biomeSq(Math.floor(gx / K + (noise(gx / 29, gy / 29, 51) - 0.5) * 1.5), Math.floor(gy / K + (noise(gx / 29, gy / 29, 52) - 0.5) * 1.5)); }
+  /* A RULED EDGE, SOFTENED (Tom, 2026-12-12, shown it circled: "that was a good catch. Soften it up"). West of Monuriki's sand point the chart
+     has bare rock meeting scrub along one straight line of thirteen squares (it came off the satellite reading that way), so the ground had an
+     edge 80 tiles long as if cut with a ruler. Inside a box listed here the country is read from a place a few tiles to one side, a different
+     few at each spot, fading to nothing at the box's rim: the line wanders, and nothing outside the box changes. [x0, y0, x1, y1, how far]. */
+  const SOFTEN = [[1636, 2218, 1712, 2342, 13]];
+  function softened(gx, gy) {
+    for (const [x0, y0, x1, y1, far] of SOFTEN) { if (gx < x0 || gy < y0 || gx > x1 || gy > y1) continue;
+      const k = Math.min(1, Math.min(gx - x0, x1 - gx, gy - y0, y1 - gy) / 12);
+      return softBiome(gx + ((noise(gx / 13, gy / 13, 91) - 0.5) * 2 + (noise(gx / 5, gy / 5, 93) - 0.5) * 0.6) * far * k, gy + (noise(gx / 13, gy / 13, 92) - 0.5) * far * k); }   // a slow wander and a quick one
+    return softBiome(gx, gy); }
+  function biome(gx, gy) { return SET ? softened(gx, gy) : biomeSq(Math.floor(gx / K + (noise(gx / 29, gy / 29, 51) - 0.5) * 1.5), Math.floor(gy / K + (noise(gx / 29, gy / 29, 52) - 0.5) * 1.5)); }
 
   /* where a new game begins: the sand of the first camp beach (Tavua, north-east) */
   let GATE = null;

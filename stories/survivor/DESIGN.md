@@ -6137,3 +6137,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **What "jagged" meant.** Tom: "anything I was talking about the coastline being jagged had to do entirely with being zoomed out and how giant those jags became." So the close-in shore, stepping tile by tile, is NOT a complaint, and smoothing the shoreline itself (moving land) is NOT wanted. That item is closed; the far view was the whole of it, and it is done ("I'd say it's much better").
 - Tests: the views, every frame, the coast, boats, the far view; the checks: pass.
 
+### 2026-12-12, 00:04: the ruled edge on Monuriki, softened. BUILT
+- Claude had seen, west of Monuriki's sand point, bare ground with boulders ending in one dead straight line about 80 tiles long. Tom could not find it ("I wonder if you're just imagining it ... send me a picture of it with a screenshot and highlight it? with a circle"). Shown it circled, far out and close in: "Yes, that was a good catch. Soften it up."
+- **The cause:** the chart has bare rock meeting scrub along one straight line of thirteen squares there (the satellite reading came out that way).
+- **Built** (`world.js`, `SOFTEN` and `softened`): inside one box round that edge the country is read from a place a few tiles to one side (a slow wander and a quick one), fading to nothing at the box's rim. The edge wanders like every other; nothing outside the box changes; the chart and the base truth are not touched. A second ruled edge found later is one more line in `SOFTEN`.
+- Tests: the opening's stage (it is near), the opening, the coast, the far view, the views, boats; the three checks: pass. `world.js` changed, and this is the fourth small build since the sweep: a full sweep is due and was started.
+
