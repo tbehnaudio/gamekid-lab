@@ -6066,3 +6066,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 
 ### 2026-12-11, 20:38 to 21:30: the full sweep after six small builds. DONE
 - Tom: "do it". 160 tests at PR 598, 51 minutes: all 160 pass, none needed a second run.
+
+### 2026-12-11, 21:31 to 22:30: the coast pass. RESEARCH DONE, shown to Tom; NOTHING CHANGED in the game
+- Tom: "start it". The findings, the numbers for every camp and beach, and the weak spots are in `SET_RESEARCH.md`, "The coast pass" (one place; not copied here).
+- In short: deep water starts 5 tiles from the sand on every beach today; on the real islands it is 36 m (Tavua's south-east camp) to 600 m (Mana's South Beach) out. The reefs traced on 1 December were never used by the game.
+- TO DECIDE (Tom): how much of the real reef the game takes. Claude's pick (C): the real shape, with a cap on how wide it may be, so every beach keeps deep water within reach of a swim.
+- TO PLAN at the build, because each assumes deep water is a few tiles from the sand: shoals (a cast lands within 2 tiles), the raft ("set in the shallows, one step from land", reaching deep water), boat landings and piers (coral blocks a boat), the buoy line, the host's map.
+

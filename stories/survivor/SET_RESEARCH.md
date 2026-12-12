@@ -1280,3 +1280,63 @@ It names what stands where, belt by belt. Monuriki is one of our own islands, so
   (1992).
 - International Iguana Foundation, 2025 Fijian crested iguana report (food plants replanted on Monuriki).
 - Gillespie, UCLA, "Tropical dry forests of the Pacific: Fiji" (Monu and Yadua Taba).
+
+## The coast pass (2026-12-11)
+
+Tom, 2026-12-11: "the deep water looked like it was kind of close, so I was wondering if the reefs or the shallow area, maybe they extended
+out a little further than what we originally think". Research only: nothing in the game was changed. Tools: `tools/survivor_set/coast/`.
+
+### What the game does today
+- The sea round every island is made by one rule in `world.js` (`ground0`): wet sand, about three tiles of lagoon with coral patches, a line of breakers, then deep water. The same width everywhere.
+- Measured tile by tile at Tavua's south camp: sand, 1 wet sand, 3 lagoon, 1 breaker, deep. **Deep water starts 5 tiles from the sand**, about 8 to 10 m of the real island.
+- Shallow water is 6 to 15 percent of an island's land area in the game.
+- The reef flats traced on 1 December (`set_outlines.json`, "reef") were never read by `build_game.py` or `world.js`.
+- FOUND: about 4 tiles in every 1,000 of open sea, far from any land, are lagoon or coral (the shore rule's randomness alone can lift open water over its line). Coral blocks a boat. To repair when the coast is built.
+
+### What is really there
+Read off the pictures in Tom's set archive: Esri World Imagery by colour where the sun does not glare; the closer Google pictures where they reach (Tavua's three camps, Yadua, Yanuya's west beach, Mana); the trace of 1 December where neither can see. Good to about 50 m.
+
+| Island | Land, sq km | Reef flat, sq km | Lagoon, sq km |
+|---|---|---|---|
+| Mana | 1.22 | 3.34 | 0.53 |
+| Tavua | 1.88 | 0.96 | 0.00 |
+| Monuriki | 0.42 | 0.94 | 0.00 |
+| Monu | 0.73 | 0.78 | 0.00 |
+| Yanuya | 0.95 | 1.79 | 0.00 |
+| Yadua | 0.13 | 0.22 | 0.00 |
+
+- **Mana:** a wide reef flat to the south and west, up to 1 km out, with a true lagoon inside it off South Beach (boats anchor in it and come in through a pass at the south-east). The north shore is the other way round: reef "a few feet from the shore", then deep.
+- **Tavua:** a wide flat off the west and south-west (the village side). The east side, where two of the three camps are, has a narrow fringe and deep water close in.
+- **Monuriki:** a big flat off the south and west, where the camp beach is; narrow off the north cliffs.
+- **Monu:** a flat all round, widest off the west and north-west.
+- **Yanuya:** a fringe along the west beach, a big platform off the south tip.
+- **Yadua:** a platform to the west and south-west, running off the picture; narrow on the east.
+- Sources beside the pictures: visitor and resort accounts of Mana (reef close in off North Beach; a pass into the lagoon; the outer reef "dropping off steeply"); a study of the Mamanuca reef platforms putting reef depths between 0.15 and 8 m. No chart of depths was found: depths stay our call (reef flat half a metre, lagoon 1 to 4 m, a drop at the reef edge).
+
+### From each camp and beach to deep water
+Tiles are game tiles at each island's own size. "Real, m" is on the real island.
+
+| Island | Place | Now, tiles | Now as real m | Real, m | Real reef in game tiles |
+|---|---|---|---|---|---|
+| Mana | Challenge beach | 4 | 8 | 618 | 309 |
+| Mana | North point set | 4 | 8 | 110 | 55 |
+| Mana | Beach challenge (north shore, west end) | 3 | 6 | 107 | 54 |
+| Tavua | North-east beach camp | 4 | 8 | 65 | 32 |
+| Tavua | South-east beach camp | 4 | 8 | 36 | 18 |
+| Tavua | South beach camp | 4 | 8 | 185 | 93 |
+| Monuriki | South-west beach camp | 4 | 7 | 201 | 130 |
+| Monuriki | East sand point | 4 | 7 | 99 | 64 |
+| Monu | Long east beach | 4 | 7 | 142 | 85 |
+| Monu | South-west beach camp | 4 | 7 | 209 | 126 |
+| Monu | North-east beach | 4 | 7 | 132 | 79 |
+| Yanuya | West beach | 4 | 11 | 120 | 48 |
+| Yadua | Yadua (Nautanivono) | 4 | 4 | 89 | 89 |
+| Yadua | Yadua: the sand triangle | 4 | 4 | 143 | 143 |
+
+- Mana's challenge beach is 309 tiles from the open sea but 65 from its lagoon.
+
+### Weak spots (said plainly)
+- Straight edges in the result are the edge of a picture, not the edge of a reef: Mana's west, Monuriki's west, Yadua's south-west, Yanuya's south. The reef goes on past them.
+- Yanuya's east side and Monu's east beach probably read too wide (bright water). Yadua rests on one picture.
+- OUR CALL: only Mana is given a lagoon. Dark patches inside the other reefs (rock platform, seagrass) are kept as reef flat.
+- The 1 December trace of Mana took in a block of deep water south-west of the breaker line; it was left out here.
