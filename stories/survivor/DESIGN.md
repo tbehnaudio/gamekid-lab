@@ -6173,3 +6173,14 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - After that: 8 tests of trails, bamboo, camps, views, the coast, crabs and computer players, and the checks: pass. Every trail walked again by the script: none blocked by a plant.
 - A full sweep was NOT run again after this last small change (the one before it was 161 of 162 with the cause above). Count it as 1 build since the sweep.
 
+### 2026-12-12, 06:54: no path one tile wide; plants out of the corners of slants. BUILT
+- Tom, with a screenshot of a camp (a wide trail and a thin path, trees hard against both): "You see how there's trees right next to the road that are making it so that angle road blocks can't be used to smooth it out, so ... trees have to be located to not get in the way. If you need to do another pass at the trails and the paths, and then the plant life around them on [either] side, then go for it. Don't change too much. Remember, everything still has to be balanced and even." And: "You said that there was never a path that was just one block wide, and look at there is because the trees are next to it, and you couldn't go wider".
+- **He was right, and Claude had been wrong to say so.** Claude had walked only the MAPPED trails (two wide). The thin path in his picture is the path from each camp's beach to its WELL, laid one tile wide on purpose (`wellTrail`). There are three kinds of path: mapped trails (2 wide), the well's path (was 1), and the chart's tracks (about 3).
+- **Built** (`world.js`; dials `TUNE.well.wide` and `TUNE.paths.reach` in `catalog.js`):
+  - The well's path is 2 tiles wide at every camp (the well itself has not moved).
+  - A tree or bush standing in the inside corner of a path's slant is moved to the nearest plain grass within 4 tiles that is not beside a path, in the same camp's ground. 1,711 of them along the mapped trails (994 firewood trees, 547 forest trees, 94 bushes, 77 screw pines), and those by the wells' paths. After: not one tree or bush is left in a corner. Palms, bamboo, rocks and the shore's stones are never moved (the game keeps count of those by where they stand).
+  - A corner of sand is cut on the slant too (it was grass only).
+- **Balanced and even, checked:** every camp's counted things (palms, pines, bamboo, firewood, vau, shore stones, scree) are the same before and after, at all five camps. What did change: the wider path to the well lies over a few ordinary trees at each camp (6 to 19 of several hundred within 60 tiles; about 1 to 2 in 100).
+- NOT DONE, said plainly: the chart's tracks (the third kind) are not walked for corners; a palm, a rock or bamboo in a corner still leaves a step (29 palms, 146 rocks on the mapped trails). A season already under way keeps its record of sticks taken by tile; a moved tree starts fresh.
+- Tests: 22 of wells, camps, bamboo, palms, huts, trails, views, the catalogue and computer players; the checks: pass. A full sweep follows.
+
