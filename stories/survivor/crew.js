@@ -2183,7 +2183,7 @@
   /* SMART ZOOM (Tom, 2026-12-01). Far out, single trees are noise: the map shows what KIND of country each place is,
      in flat colour, with the trails drawn over it so they never vanish. The real tiles only come in once a tile is
      FAR px wide, big enough to read. People never shrink below a size you can see (see the people, in draw). */
-  const FAR = 6;
+  const FAR = 4;   // (it was 6: Tom, 2026-12-12, wants trees and things clear for longer as he zooms out, so the real tiles are drawn down to 4 dots a tile)
 
   /* ---------------- the side panel ---------------- */
   function setTab(t) { tab = t; renderPanel(); }

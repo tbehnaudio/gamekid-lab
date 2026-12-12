@@ -11,14 +11,14 @@ with sync_playwright() as p:
     pg = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True).new_page(); errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)[:300]))
     pg.goto("http://localhost:8811/survivor_crew.html"); pg.wait_for_timeout(2200); pg.evaluate("() => localStorage.clear()"); pg.reload(); pg.wait_for_timeout(3500); ev = pg.evaluate
-    ev("() => CREWVIEW.showTile(5900, 3330, 0.25)"); st = None                      # Yadua, the smallest island, far out
+    ev("() => CREWVIEW.showTile(5900, 3330, 0.18)"); st = None                      # Yadua, the smallest island, far out (under 4 dots a tile: the far view)
     for i in range(40):
         pg.wait_for_timeout(500); st = [q for q in ev("() => SURVIVOR_HOST_PAINT.farState()") if q["name"] == "YADUA"]
         if st and st[0]["done"]: break
     ok("far out, Yadua's far picture is made (rough, then fine)", bool(st) and st[0]["rough"] and st[0]["done"], st)
     # along the shore the far view is not blocks: across a strip of the screen the colours change in many small steps, not a few big ones
     steps = ev("""() => { const c = document.querySelector('#map') || document.querySelector('canvas'); const x = c.getContext('2d'); const w = c.width, y = Math.floor(c.height / 2); const d = x.getImageData(0, y, w, 1).data; const seen = new Set(); for (let i = 0; i < w; i++) seen.add((d[i * 4] >> 2) + ',' + (d[i * 4 + 1] >> 2) + ',' + (d[i * 4 + 2] >> 2)); return seen.size; }""")
-    ok("a line across the map has blended colours, not flat blocks (%s shades)" % steps, steps > 12, steps)
+    ok("a line across the map has many colours, tile by tile, not the chart's few flat blocks (%s shades)" % steps, steps > 8, steps)   # (sharp since 2026-12-12: each tile its own colour; the old blocks gave four or five)
     ev("() => CREWVIEW.showTile(5900, 3330, 2)"); pg.wait_for_timeout(2500)
     ok("close in, the real tiles are drawn as before (not far out)", ev("() => CREWVIEW.view.s") > 1)
     ok("no page errors", not errs, errs[:3]); b.close()

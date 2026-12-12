@@ -474,6 +474,7 @@
   const idOf = (cx, cy) => 'w' + cx + '_' + cy;
   const RANK = { W: 0, K: 0, L: 0.5, R: 0.5, w: 1, e: 2, s: 3, '#': 3.5 };          // which ground cuts into which on a slant: sea into shore, shore into grass, thick jungle into open grass
   const rank = t => (RANK[t] == null ? 4 : RANK[t]);
+  const TRAIL_CUT = [[4690, 5290, 4840, 5430]];      // ON TRIAL: the trails behind Mana's north beach
   /* work out one room of the island. It is not put in the game here, so the crew view can use it for its map too. */
   function make(cx, cy) {
     const x0 = cx * CS - MG, y0 = cy * CS - MG, raw = [];
@@ -482,7 +483,17 @@
     for (let y = 0; y < RS; y++) { const row = []; for (let x = 0; x < RS; x++) row.push(at(x, y)); m.push(row); }
     /* the shore, and the edge of the thick jungle, run on a slant wherever they turn a corner; a level shore gets a line of foam */
     for (let y = 0; y < RS; y++) for (let x = 0; x < RS; x++) {
-      const a = at(x, y); if (!'LwesgqyRG'.includes(a)) continue;
+      const a = at(x, y);
+      /* A TRAIL'S CORNERS, CUT ON THE SLANT (Tom, 2026-12-12: "softening techniques ... like a 45 degree cut through a block ... to smooth out all
+         of our trails"; "we just have to make sure it works first"). A trail runs two tiles wide and steps like a staircase where it goes on a
+         slant. A trail tile with grass on two sides that meet at a corner (and trail on the other two) has that corner given to the grass, so
+         a stair of one-by-one steps becomes a straight slanted edge. A picture only: it is still a trail tile to walk on. ON TRIAL: only inside
+         the boxes of TRAIL_CUT, until Tom has seen it; null there means everywhere. */
+      if (a === 'p' && (!TRAIL_CUT || TRAIL_CUT.some(q => x0 + x >= q[0] && y0 + y >= q[1] && x0 + x <= q[2] && y0 + y <= q[3]))) {
+        const n = at(x, y - 1), s = at(x, y + 1), w = at(x - 1, y), e = at(x + 1, y), gr = t => t === 'g' || t === 'G';
+        const c = [['ne', n, e, s, w], ['nw', n, w, s, e], ['se', s, e, n, w], ['sw', s, w, n, e]].find(q => gr(q[1]) && gr(q[2]) && q[3] === 'p' && q[4] === 'p');
+        if (c) I.half(m, x, y, 'g', c[0]); continue; }
+      if (!'LwesgqyRG'.includes(a)) continue;
       const n = at(x, y - 1), s = at(x, y + 1), w = at(x - 1, y), e = at(x + 1, y), ra = rank(a);
       const cut = a === 'R' ? null : [['ne', n, e, s, w], ['nw', n, w, s, e], ['se', s, e, n, w], ['sw', s, w, n, e]].find(q => q[1] === q[2] && 'WLwes#'.includes(q[1]) && rank(q[1]) < ra && q[3] !== q[1] && q[4] !== q[1]);
       if (cut) I.half(m, x, y, cut[1], cut[0]);
