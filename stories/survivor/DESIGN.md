@@ -6024,3 +6024,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - Tom: "When something goes in the hand and you say a find, I don't want it to just be a stand-in icon. I want the items to be held no matter what it is. If it's a note, an idol, an advantage."
 - So a find carried by hand is drawn as what it is: a note as a note, an idol as an idol, an advantage as an advantage. This REPLACES Claude's "others see a small something, not what it is" (19:58), which Tom had not agreed to.
 - CONFLICT WITH AN OLDER RULE, to settle with Tom: today an idol, an advantage and a note can never be held. They go straight into the backpack, "kept secret" (`catalog.js`, NOT_HELD; the hands rule of 2026-12-02). In the water there is no backpack, so they must be held there. Open: whether that is only on a swim, or whether they can now be taken out and held on land too; and whether everybody who sees you sees an idol in your hand.
+
+### 2026-12-11, 19:59: and others see it
+- Tom, on everybody seeing the real thing in your hand: "It's fine because it'll be small and they might missee it. But that's just like in the real game."
+- So: a find in the hand is drawn as what it is, for everyone. It is small, and may be missed or mistaken; nothing hides it.
+- STILL OPEN: whether an idol, an advantage or a note can be taken out and held on land too (today they cannot be held at all).
