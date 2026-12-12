@@ -299,7 +299,7 @@
   const campZones = name => ((SET && SET.bounds) || []).filter(q => (q.kind === 'camp' && q.name === name) || q.of === name);
   /* walking a whole camp takes a moment (more than half a second on a laptop), so what it works out is kept on the device and
      used again next time, as long as the rules and the set are the same (evenKey) */
-  const evenKey = () => { let h = 0; const t = JSON.stringify([EVEN, SPAWN, WELL, STAGES, SET && SET.boat, SET && SET.across, SET && SET.down, SET && SET.bounds && SET.bounds.map(b => [b.name, b.of || '', b.line.length, b.line[0]])]) + evenWork + wellTrail + clearCorners + setPlant + grownPlant + woodsField0 + blobs + heightAt + inRow + JSON.stringify(PATHS) + JSON.stringify(GROW) + (HT ? Object.keys(HT.islands).map(k => HT.islands[k].rows.join('').length).join(',') : '') + ground0raw + ground + hash + beachNear + onStage;   // the rules, the set, and the code that works it out
+  const evenKey = () => { let h = 0; const t = JSON.stringify([EVEN, SPAWN, WELL, STAGES, SET && SET.boat, SET && SET.across, SET && SET.down, SET && SET.bounds && SET.bounds.map(b => [b.name, b.of || '', b.line.length, b.line[0]])]) + evenWork + wellTrail + clearCorners + joinPaths + setPlant + grownPlant + woodsField0 + blobs + heightAt + inRow + JSON.stringify(PATHS) + JSON.stringify(GROW) + (HT ? Object.keys(HT.islands).map(k => HT.islands[k].rows.join('').length).join(',') : '') + ground0raw + ground + hash + beachNear + onStage;   // the rules, the set, and the code that works it out
     for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return 'v1:' + h; };
   function evenCamps() {
     try { const got = JSON.parse(localStorage.getItem('survivor-even') || 'null'); if (got && got.key === evenKey()) { EXTRA = new Map(got.extra); Object.assign(WELLS, got.wells); Object.assign(STANDS, got.stands); WOOD = new Set(got.wood); CAMPS = got.camps; return; } } catch (e) { /* worked out afresh */ }
@@ -399,6 +399,7 @@
         if (EXTRA.has(k) && EXTRA.get(k) !== 't') continue; if (!lone2(x, y, k)) continue; if (strict && !edgeOfWood(x, y)) continue;
         EXTRA.set(k, 'm'); at.push([x, y]); }
       STANDS[camp ? camp.name : b.name] = at; }); } finally { evening = false; }
+    joinPaths();
     clearCorners();
     /* ROCKY POINTS, LOOSENED (the resource pass). A rocky point placed by hand (set_handmade.json) comes to the game rounded onto whole
        tiles, so its rocks stood in rows and squares. Each rock is nudged a tile or none, the same way every time, onto open sand or grass. */
@@ -421,6 +422,30 @@
      nothing is taken away: the same plants, the same numbers, a few tiles off. Palms, bamboo, rocks and the shore's stones are never moved
      (the game keeps count of those by where they stand). Worked out once with the camps and kept with them. */
   const PATHS = window.SURVIVOR_CATALOG.TUNE.paths || { reach: 4 };
+  /* PATHS MEET, AND NO SQUARE MISSING (Tom, 2026-12-12, 11:51: at Tavua South "the path for up to the well does not connect to the path right
+     near it to the forest clearing"; above the village "it looks like it's missing a square in at the top of it where it turns"; "just check
+     all the roads and all the trails and make sure that where they turn sharply there's not like a missing block"). Two things:
+       a camp's well path that passes within PATHS.join tiles of a trail is joined to it by a short path, two tiles wide;
+       a tile of ground with path on three of its four sides (a notch where a path turns or meets another) is made path.
+     Nothing the camp counts is ever covered, and the well itself stays clear. */
+  function joinPaths() {
+    if (!SET || !EXTRA) return; const K = (x, y) => x + y * 65536, isP = k => TRAILS.has(k) || EXTRA.get(k) === 'p';
+    const wellAt = new Set(Object.values(WELLS).map(w => K(w.x, w.y)));
+    const step = (x, y, t, k) => { for (let r = 1; r <= 4; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const X = x + dx, Y = y + dy, kk = K(X, Y), u = ground(X, Y);   // a firewood tree in the way steps aside: still a firewood tree
+        if ((u !== 'g' && u !== 'G') || EXTRA.has(kk) || MARK.has(kk) || isP(K(X + 1, Y)) || isP(K(X - 1, Y)) || isP(K(X, Y + 1)) || isP(K(X, Y - 1))) continue;
+        EXTRA.set(kk, t); WOOD.delete(k); WOOD.add(kk); return true; } return false; };
+    const lay = (x, y) => { const k = K(x, y), t = ground(x, y); if (isP(k) || wellAt.has(k) || MARK.has(k) && MARK.get(k) !== 'm') return; if (WOOD.has(k) && !step(x, y, t, k)) return;
+      if (t === 'g' || t === 'G' || t === 's' || t === 't' || t === 'b' || t === 'N' || t === 'Tb' || t === 'Tl' || t === 'Tv') EXTRA.set(k, 'p'); };
+    CAMPZ.forEach(({ x: cx, y: cy }) => { const R = SPAWN.max + 10, W = [], T = [];
+      for (let y = cy - R; y <= cy + R; y++) for (let x = cx - R; x <= cx + R; x++) { const k = K(x, y); if (EXTRA.get(k) === 'p' && !TRAILS.has(k)) W.push([x, y]); else if (TRAILS.has(k)) T.push([x, y]); }
+      let bd = 1e9, pair = null; W.forEach(a => T.forEach(t => { const d = Math.max(Math.abs(a[0] - t[0]), Math.abs(a[1] - t[1])); if (d < bd) { bd = d; pair = [a, t]; } }));
+      if (!pair || bd < 2 || bd > (PATHS.join || 5)) return;
+      const [[x0, y0], [x1, y1]] = pair, n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+      for (let i = 0; i <= n; i++) { const x = Math.round(x0 + (x1 - x0) * i / n), y = Math.round(y0 + (y1 - y0) * i / n); lay(x, y); lay(x + 1, y); lay(x, y + 1); } });
+    for (let pass = 0; pass < 2; pass++) {                                    // the notches (twice: filling one can show the next)
+      const add = []; EXTRA.forEach((v, k) => { if (v === 'p') add.push(k); }); TRAILS.forEach(k => add.push(k)); const seen = new Set();
+      add.forEach(k => { const x = k % 65536, y = Math.floor(k / 65536); for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + i, Y = y + j, kk = K(X, Y); if (seen.has(kk) || isP(kk)) continue; seen.add(kk);
+          if (isP(K(X + 1, Y)) + isP(K(X - 1, Y)) + isP(K(X, Y + 1)) + isP(K(X, Y - 1)) >= 3) lay(X, Y); } }); } }
   function clearCorners() {
     if (!SET || !EXTRA) return; const P = new Set(TRAILS); EXTRA.forEach((v, k) => { if (v === 'p') P.add(k); });
     const K = (x, y) => x + y * 65536, plain = t => t === 'g' || t === 'G', moves = t => t === 't' || t === 'b' || t === 'N' || (t.length === 2 && t[0] === 'T');
