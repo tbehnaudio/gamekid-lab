@@ -201,11 +201,55 @@
       H.ctx.stroke();
     });
   }
+  /* THE FAR VIEW, SMOOTH (Tom, 2026-12-11, with screenshots of the map: "I don't like how once you zoom out to a certain point, it becomes
+     so jagged, isn't there a way to smooth it out even as you're zooming"). Far out the map was the chart itself: one flat square for every
+     6 tiles, so a shore was a staircase of big blocks, and it did not match the shore seen close in. Now each island has a far picture made
+     from the SAME ground the close view is made of: one dot a tile, in the average colour of that tile's own picture, blended as it is
+     scaled. So the shore, the reef, the beach and the woods are where they are close in, at any zoom. A picture is worked out a little each
+     frame (a rough pass, every fourth tile, then the fine one) and kept; deep water is left clear, so the sea is the chart's own. */
+  const farPics = new Map(), tintAt = new Map(); let tintCv = null;
+  function tintOf(t) {                                             // the average colour of a tile's picture (what is clear in it does not count)
+    let c = tintAt.get(t); if (c !== undefined) return c;
+    const pic = H.G.tiles && (H.G.tiles[t] || H.G.tiles['#']); if (!pic) return null;
+    if (!tintCv) { tintCv = document.createElement('canvas'); tintCv.width = tintCv.height = 16; }
+    const x = tintCv.getContext('2d', { willReadFrequently: true }); x.clearRect(0, 0, 16, 16); x.drawImage(pic, 0, 0, 16, 16);
+    const d = x.getImageData(0, 0, 16, 16).data; let r = 0, g = 0, b = 0, n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 127) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+    c = n ? [Math.round(r / n), Math.round(g / n), Math.round(b / n)] : null; tintAt.set(t, c); return c; }
+  function farWork(P, until) {                                     // a few more rows of one island's far picture
+    const g = H.G.islandGround, w = P.w, step = P.pass ? 1 : 4;
+    while (P.y < P.h && performance.now() < until) {
+      const rows = Math.min(step, P.h - P.y), img = P.cx.createImageData(w, rows), d = img.data;
+      for (let x = 0; x < w; x += step) { const t = g(P.x0 + x, P.y0 + P.y), c = t === 'W' ? null : tintOf(t); if (!c) continue;
+        for (let j = 0; j < rows; j++) for (let i = 0; i < step && x + i < w; i++) { const k = (j * w + x + i) * 4; d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2]; d[k + 3] = 255; } }
+      P.cx.putImageData(img, 0, P.y); P.y += rows; }
+    if (P.y >= P.h) { if (P.pass) { farBlend(P); P.done = true; } else { P.pass = 1; P.y = 0; P.rough = true; } } }
+  /* single plants are noise from far off (Tom, 2026-12-01: zoomed out, "the average type of plant life shows instead of single plants"):
+     once an island's picture is whole, each dot of land takes the average of the five by five round it. What is clear stays clear, so the
+     shore keeps its line. */
+  function farBlend(P) {
+    const img = P.cx.getImageData(0, 0, P.w, P.h), d = img.data, w = P.w, h = P.h, t = new Float32Array(w * h * 4);
+    for (let pass = 0; pass < 2; pass++) { const dx = pass ? 0 : 1, dy = pass ? 1 : 0, src = pass ? t : d, out = pass ? d : t, keep = pass ? null : d;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const k = (y * w + x) * 4; if (!d[k + 3]) { if (!pass) { t[k] = t[k + 1] = t[k + 2] = t[k + 3] = 0; } continue; }
+        let r = 0, g = 0, b = 0, n = 0; for (let i = -2; i <= 2; i++) { const xx = x + i * dx, yy = y + i * dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue; const q = (yy * w + xx) * 4; if (!d[q + 3]) continue; r += src[q]; g += src[q + 1]; b += src[q + 2]; n++; }
+        out[k] = r / n; out[k + 1] = g / n; out[k + 2] = b / n; if (!pass) t[k + 3] = 255; } }
+    P.cx.putImageData(img, 0, 0); }
+  function drawFar(s, X, Y) {
+    const isles = (H.G.ISLAND_SET && H.G.ISLAND_SET.isles) || []; if (!H.G.islandGround || !H.G.tiles) return; const until = performance.now() + 6, M = 16;
+    isles.forEach(I => { const x0 = I.box[0] - M, y0 = I.box[1] - M, w = I.box[2] - I.box[0] + 2 * M, h = I.box[3] - I.box[1] + 2 * M;
+      const xa = X(x0 * H.T), ya = Y(y0 * H.T), ww = w * H.T * s, hh = h * H.T * s; if (xa > H.W || ya > H.H || xa + ww < 0 || ya + hh < 0) return;   // off the screen: not worked on, not drawn
+      let P = farPics.get(I.name); if (!P) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; P = { cv, cx: cv.getContext('2d'), x0, y0, w, h, y: 0, pass: 0, rough: false, done: false }; farPics.set(I.name, P); }
+      if (!P.done) farWork(P, until);
+      if (P.rough || P.done) H.ctx.drawImage(P.cv, xa, ya, ww, hh); });
+  }
+  const farState = () => [...farPics.entries()].map(([name, P]) => ({ name, done: P.done, rough: P.rough, w: P.w, h: P.h }));
   function drawIsland(s, X, Y) {
     const S = H.G.islandScale, CH = H.G.islandChart;
     if (!H.chartBox.pic) { H.chartBox.pic = document.createElement('canvas'); H.chartBox.pic.width = CH[0].length; H.chartBox.pic.height = CH.length; const c = H.chartBox.pic.getContext('2d'); CH.forEach((row, y) => { for (let x = 0; x < row.length; x++) { c.fillStyle = H.INK[row[x]] || '#c8ebc0'; c.fillRect(x, y, 1, 1); } }); }
+    const tp = H.T * s, far = tp < (H.SEA_SET() ? H.FAR : 2.5), soft = far && H.SEA_SET();
+    if (soft) { H.ctx.imageSmoothingEnabled = true; H.ctx.imageSmoothingQuality = 'high'; }   // far out the chart's big squares are blended, never drawn as blocks
     H.ctx.drawImage(H.chartBox.pic, X(0), Y(0), Math.round(S.across * H.T * s), Math.round(S.down * H.T * s));
-    const tp = H.T * s; if (tp < (H.SEA_SET() ? H.FAR : 2.5)) { drawTrails(s, X, Y); return; }
+    if (soft) { drawFar(s, X, Y); H.ctx.imageSmoothingEnabled = false; }
+    if (far) { drawTrails(s, X, Y); return; }
     const lod = tp >= 9 ? 16 : 4, block = S.CS * H.T;
     const cx0 = Math.max(0, Math.floor(-H.view.x / s / block)), cy0 = Math.max(0, Math.floor(-H.view.y / s / block));
     const cx1 = Math.min(Math.floor(S.across / S.CS), Math.floor((H.W - H.view.x) / s / block)), cy1 = Math.min(Math.floor(S.down / S.CS), Math.floor((H.H - H.view.y) / s / block));
@@ -344,5 +388,5 @@
       if (q.pillow) { x.fillStyle = q.pillow === 'pillow' ? '#f4ecd0' : '#e0a030'; const r = q.d === 'up' ? [5, 3, k - 10, 5] : q.d === 'down' ? [5, k - 8, k - 10, 5] : q.d === 'left' ? [3, 5, 5, k - 10] : [k - 8, 5, 5, k - 10]; x.fillRect(px + r[0], py + r[1], r[2], r[3]); }
       x.fillStyle = q.here ? '#fff' : '#cfe0b8'; x.fillText(String(q.who).replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase(), px + k / 2, py + k / 2 + 1); if (q.here) { x.fillStyle = '#e04040'; x.fillRect(px + k - 7, py + 3, 4, 4); } });
     return c; }
-  window.SURVIVOR_HOST_PAINT = { drawIsles, drawRisk, drawLongboat, drawBoats, paintMap, drawTrails, drawIsland, drawFilm, seaTags, mapLabels, parch, bigPic, thumb, icon, cutStand, downIf, face, spritePic, mirror, room /*EXPORTS*/ };
+  window.SURVIVOR_HOST_PAINT = { drawIsles, drawRisk, drawLongboat, drawBoats, paintMap, drawTrails, drawIsland, drawFilm, seaTags, mapLabels, parch, bigPic, thumb, icon, cutStand, downIf, face, spritePic, mirror, room, farState /*EXPORTS*/ };
 })();

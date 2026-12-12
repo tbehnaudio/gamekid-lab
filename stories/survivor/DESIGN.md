@@ -6104,3 +6104,12 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - STILL OPEN: the raft's place once swimming is built (it sits one step from land today and its rule does not look at the tiles, so nothing broke).
 - Tom, during the build, with four screenshots of the host's map: "I want you to figure out how to do some coastline smoothing"; "I don't like how once you zoom out to a certain point, it becomes so jagged, isn't there a way to smooth it out even as you're zooming". NEXT.
 
+### 2026-12-11, 22:26 to 23:10: the host's map is smooth far out. BUILT
+- Tom, with four screenshots of the host's map (Mana's north beach and south shore, far out and close in): "I want you to figure out how to do some coastline smoothing"; "I don't like how once you zoom out to a certain point, it becomes so jagged, isn't there a way to smooth it out even as you're zooming".
+- **The cause:** far out the map drew the chart itself, one flat square for every 6 tiles, scaled up as blocks. So the shore was a staircase, and it was not the shore seen close in (no reef, a different beach).
+- **Built** (`crew_paint.js`, `drawFar`): far out each island has a far picture made from the SAME ground as the close view: one dot a tile, in the average colour of that tile's own picture, blended as it is scaled. It is worked out a little each frame (a rough pass, every fourth tile, in a second or two; then the fine one) and kept. When it is whole, single plants are averaged into what is round them (his rule of 2026-12-01: far out, "the average type of plant life shows instead of single plants"). Deep water is left clear, so the sea is the chart's own. The chart under it is blended too, so nothing is ever drawn as blocks.
+- Nothing about the game or the close view changed: only how the host's map is painted far out.
+- NOT DONE, said plainly: close in, the shore itself still steps tile by tile (it is tiles). Smoothing the shoreline itself would move land, and is a separate job to show before doing.
+- SEEN on the way, not touched: on Monuriki a patch of bare rock ends in a ruled straight edge (west of the sand point). It is in the ground itself, not the far view.
+- Tests: `far_smooth_test.py` (new), 8 tests of the host's map, the three checks: all pass.
+
