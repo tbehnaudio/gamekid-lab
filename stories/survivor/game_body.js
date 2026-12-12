@@ -143,12 +143,13 @@ window.SURVIVOR_G_BODY = function (HOST) {
     const now = Date.now();
     (HOST.crew.things || []).forEach(c => { if (c.kind !== 'firepit' || c.map !== 'world') return; const l = HOST.lvlAt(c, now); if (l > 0) glow(c.x, c.y, NIGHT.fire[Math.min(3, l) - 1]); });
     HOST.ground().forEach(g => { if (g.map === 'world' && g.item === 'ttorch_l') glow(g.x, g.y, NIGHT.torch); });
-    const P = G.player; if (P && (HOST.F().hand === 'ttorch_l' || HOST.F().hand === 'torch_l')) glow(wx.x0 + P.tx, wx.y0 + P.ty, NIGHT.torch);
+    const P = G.player, fx = P ? P.tx + (P.moving ? P.mx * Math.round(P.prog) / 16 : 0) : 0, fy = P ? P.ty + (P.moving ? P.my * Math.round(P.prog) / 16 : 0) : 0;   // where you are drawn, between squares as you walk: a light you carry glides with you (Tom, 2026-12-12: "it jumps from square to square it needs to be smooth")
+    if (P && (HOST.F().hand === 'ttorch_l' || HOST.F().hand === 'torch_l')) glow(wx.x0 + fx, wx.y0 + fy, NIGHT.torch);
     if (P && typeof HOST.ts === 'function' && HOST.ts()) { const mx = wx.x0 + P.tx, my = wx.y0 + P.ty; if (HOST.ts().near(mx, my, HOST.ts().R + 12)) for (let y = my - 9; y <= my + 9; y++) for (let xx = mx - 10; xx <= mx + 10; xx++) { const q = HOST.ts().at(xx, y); if ((q && q[1] === 't') || q === 'Qo') glow(xx, y, NIGHT.torch); } }
     /* A DARKER NIGHT THAT NEEDS LIGHT (Tom, 2026-12-11, 01:41: "a nice looking darkness that requires light ... you should still be able to
        see like silhouettes"). A dim circle round you (NIGHT.self); once it is NIGHT.hide dark, small things lying on the ground (pickups,
        snails, coconuts, stones) show only inside a light: outside it you see the land but not what is on it. */
-    if (P) glow(wx.x0 + P.tx, wx.y0 + P.ty, NIGHT.self, true);   // (dim: you see your feet, not a glow)
+    if (P) glow(wx.x0 + fx, wx.y0 + fy, NIGHT.self, true);   // (dim: you see your feet, not a glow)
     const covers = []; if (N.dark >= NIGHT.hide) { const c0 = G.cam || { x: 0, y: 0 }, tx0 = Math.floor(c0.x / 16) - 1, ty0 = Math.floor(c0.y / 16) - 1;
       for (let ty = ty0; ty < ty0 + 11; ty++) for (let tx = tx0; tx < tx0 + 12; tx++) { const id = G.map.t[ty] && G.map.t[ty][tx]; if (typeof id !== 'string' || id.indexOf('+') < 0) continue; const k = id.indexOf('+'), base = id.slice(0, k), item = id.slice(k + 1);
         if (G.ISLAND_ART[item] || !G.tiles[base]) continue;   // (whole-tile things, builds and the like, stay: only small things hide)
