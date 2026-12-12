@@ -6305,3 +6305,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   amber) in new shapes, a staghorn, a sea fan with water through its mesh, and a sprig; the dot screen of the last try is gone.
 - **Note:** a pier that does not run at exactly 45 degrees still shows short straight bits between its slants (it shifts one tile every
   one or two rows). Snapping piers to 45 degrees would end that; not done, Tom to say.
+
+### 2026-12-12, 12:50: brush. BUILT
+- As decided at 10:58: the leucaena thicket, the vao saplings and the little bushes are brush. With a blade in the hands, A clears a tile
+  in one swing; it gives nothing; it grows back after `TUNE.brush.back` (2) game days; everyone shares what is cleared (`crew.brush`). A bush
+  with something hidden in it gives that up first. Without a blade the brush answers with a line and stays. The host's map still draws the
+  brush where it was (it draws the island as laid); the players' screens show it cleared. New test: `brush_test.py`.
+- Found on the way: brush tiles (two letters) were never "usable" to the press, so A did nothing at them (moves.js now knows them).

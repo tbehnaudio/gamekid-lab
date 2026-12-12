@@ -43,6 +43,7 @@
     const i = t.indexOf('+'), item = i < 0 ? null : t.slice(i + 1);
     if (item) return (G.ISLAND_KINDS && G.ISLAND_KINDS[item]) ? 'work' : item === 'mat' ? null : 'loose';      // something the crew placed is worked at; the pack and small things are picked up
     if (t.length === 1 && SHAKEN.indexOf(t) >= 0) return 'work';
+    if (t === 'Tl' || t === 'Tv') return 'work';         // brush: a blade clears it (data.js, BRUSH)
     if (t === 'r') return 'rock';                        // rocks: they answer a kick, nothing else
     return (t.length === 1 && LOOKED.indexOf(t) >= 0) ? 'look' : null;
   }
