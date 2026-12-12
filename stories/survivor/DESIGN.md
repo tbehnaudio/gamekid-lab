@@ -6050,3 +6050,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - Tom: "All three should look like a little wrapped parcel." (A note, an idol and an advantage, in the hand.)
 - So: held, or lying where its owner set it down, each of the three is drawn as the same small wrapped parcel. Nobody watching can tell which it is. (C) The one who holds it is still told what it is on his own screen, and in the backpack each keeps its own picture.
 - This settles 19:59 ("I don't want it to just be a stand-in icon"): the parcel is a real thing in the hand, and it is the same real thing for all three.
+
+### 2026-12-11, 20:04: the end of the session
+- **How a thing knows whose it is.** Tom: "How can an item tell that it belongs to you? ... that's just who picks it up first and the item can be like a smart item?" Yes: an owned thing carries its owner, set when it is first taken from where it was hidden or when the host gives it; picking one up off the ground checks that. It is a setting on the kind of thing (idols, advantages, notes, a player's torch, the journal, the map, the canteen).
+- **The machete stays open.** Tom, asked whether it should be locked to anyone: "Open is right. I was just probing." Tribe gear (machete, pot, flint) is anybody's to pick up, carry and set down.
+- **The coast pass comes before swimming, in a new session.** Tom: "We should do a coast research pass like we planned, but I think I want to do it in a new session. So let's just wrap this up."
