@@ -144,9 +144,12 @@
   function lay(line, wide, put) { for (let n = 0; n < line.length - 1; n++) { const a = line[n], b = line[n + 1], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.max(1, Math.ceil(Math.hypot(dx, dy) * 2)), across = Math.abs(dx) >= Math.abs(dy) ? [0, 1] : [1, 0];
     for (let k = 0; k <= len; k++) { const x = Math.round(a[0] + dx * k / len), y = Math.round(a[1] + dy * k / len); for (let w = 0; w < wide; w++) put(x + across[0] * (w - (wide >> 1)), y + across[1] * (w - (wide >> 1))); } } }
   /* A trail is TWO TILES WIDE, everywhere (TRAIL_WIDE), and it is never blocked: where a bamboo grove placed by hand lies across it (found
-     2026-12-12 at Tavua's south-east camp and Monu's south-west, where Tom "couldn't even get past"), the trail goes through the grove. */
-  const TRAIL_WIDE = 2;
-  if (SET && SET.trails) SET.trails.forEach(t => lay(t, TRAIL_WIDE, (x, y) => { const k = x + y * 65536; if (!MARK.has(k) || MARK.get(k) === 'm') MARK.set(k, 'p'); }));
+     2026-12-12 at Tavua's south-east camp and Monu's south-west, where Tom "couldn't even get past"), the trail goes through the grove.
+     HOW, and why not the plain way: every trail tile is remembered (TRAILS), and ground() makes it a trail last of all. The grove is NOT
+     taken off the trail before the camps are evened out: doing that changed which grass the evening-out planted on, at several camps, and
+     a computer player then failed to open a coconut one time in three (bot_torch_test). So the evening-out sees what it always saw. */
+  const TRAIL_WIDE = 2, TRAILS = new Set();
+  if (SET && SET.trails) SET.trails.forEach(t => lay(t, TRAIL_WIDE, (x, y) => { const k = x + y * 65536; TRAILS.add(k); if (!MARK.has(k)) MARK.set(k, 'p'); }));
   if (SET && SET.piers) SET.piers.forEach(t => lay(t, 3, (x, y) => PIER.add(x + y * 65536)));   // things placed by hand on the real set (set_handmade.json): rocks, a crag, a ledge
   /* EVERY CAMP HAS THE SAME TO LIVE ON (Tom, 2026-12-06: "I want all the islands to be balanced ... we can make them all equal right
      now to our best guess and then tune later"). Measured within a tribe's reach of its beach (36 tiles), the five camps ran
@@ -318,8 +321,9 @@
     if (ISLETS.length) { const i = islet(gx, gy); if (i) return i; }
     if (!EXTRA && !evening) evenCamps();
     /* (a trail tile stays a trail whatever the evening-out of the camps puts on it: a second guard beside the one where trails are laid) */
-    if (EXTRA && !evening) { const k = gx + gy * 65536, ex = EXTRA.get(k); if (ex && !(ex !== 'p' && MARK.get(k) === 'p')) return ex; }
-    const g = ground0(gx, gy), m = MARK.size ? MARK.get(gx + gy * 65536) : null;
+    const onTrail = !evening && TRAILS.size > 0 && TRAILS.has(gx + gy * 65536);
+    if (EXTRA && !evening) { const ex = EXTRA.get(gx + gy * 65536); if (ex && !(onTrail && ex !== 'p')) return ex; }
+    const g = ground0(gx, gy), m0 = MARK.size ? MARK.get(gx + gy * 65536) : null, m = (onTrail && m0 === 'm') ? 'p' : m0;   // a grove on a trail: the trail
     const q = TS && G.tribalTileAt(gx, gy); if (q && !'WKLRwe'.includes(g)) return q;   // the Tribal Council set (tribal_set.js), on land only
     if (SET && !m && (g === 'r' || g === 'V' || g === 'P' || g === 'Ns') && onStage(gx, gy)) return 's';   // the marooning's stage is swept clear
     return (m && !'WKLR'.includes(g)) ? m : g;

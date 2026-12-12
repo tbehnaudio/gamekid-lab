@@ -6165,3 +6165,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - Tests: 13 of trails, torches, camps, bamboo, views, the opening and computer players; the checks: pass (`bot_torch_test` failed once in the batch and passes alone, with and without the change). A full sweep follows (`world.js`, every room with a trail).
 - STILL TO DO, his list of 00:12: the same care for shore, reef and shallows where the present cut misses a corner (breakers, coral), then other edges.
 
+### 2026-12-12, 03:03 to 05:15: the sweep after the trails, one test that would not settle, and what it was. DONE
+- The full sweep at PR 613: 162 tests, 57 minutes: 161 pass. `crab_test` failed once under load and passes alone. `bot_torch_test` failed in the batch AND alone: about one run in four.
+- **Chased, not waved through.** On the build before the trails it passed 4 of 4. Claude's first guess was wrong: that laying trails through the bamboo groves had changed which grass the evening-out of the camps planted on. So the trails are unblocked another way (every trail tile is remembered, `TRAILS`, and `ground()` makes it a trail last of all; the evening-out sees exactly what it always saw, so every camp's balance is untouched). The test still failed one run in five.
+- **What it was:** the test, not the game. Between knocking a coconut down and opening it a computer player's job is, for an instant, nobody's; the test looked once a second for "no job" and sometimes looked at that instant, then read the pack before the coconut was opened (caught: 4 seconds in, a coconut in the pack, no husk, the rocks 20 tiles off). The test now waits for the husk, or for five idle looks in a row. 8 of 8 after.
+- The second way of unblocking the trails is kept: it changes less.
+- After that: 8 tests of trails, bamboo, camps, views, the coast, crabs and computer players, and the checks: pass. Every trail walked again by the script: none blocked by a plant.
+- A full sweep was NOT run again after this last small change (the one before it was 161 of 162 with the cause above). Count it as 1 build since the sweep.
+

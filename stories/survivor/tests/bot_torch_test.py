@@ -60,7 +60,16 @@ with sync_playwright() as p:
     ok("at dawn the torches lit before it burn out", all(t[2] == "ttorch" for t in torches()) and len(torches()) == 3, torches())
     # relighting: one who minds the fire, with no husk, opens a coconut for one first
     ev("([n, k]) => { (%s)(n, { fire: 2 }); }" % ONLY, [B2, "x"]); ev("(n) => { CREWVIEW.botPack(n); const c = CREWVIEW.crew.season.cast.find(q => q.name === n); c.bot.pack.husk = 0; c.bot.pack.coconut = 0; }", B2)
-    sc = ev("(n) => CREWVIEW.botScores(n)", B2); got = ev("(n) => CREWVIEW.botThink(n)", B2); idle(B2, 120); pk = cast(B2)["pack"]
+    sc = ev("(n) => CREWVIEW.botScores(n)", B2); got = ev("(n) => CREWVIEW.botThink(n)", B2); idle(B2, 120)
+    # (2026-12-12: between knocking the coconut down and opening it the job is, for an instant, nobody's; a look at that instant ended the wait early,
+    #  one run in four. So: wait on until the husk is in the pack, or they have stood idle for five looks in a row.)
+    still = 0
+    for _ in range(120):
+        if cast(B2)["pack"].get("husk") == 1: break
+        still = still + 1 if not ev("(n) => CREWVIEW.botJob(n)", B2) else 0
+        if still >= 5: break
+        pg.wait_for_timeout(1000)
+    pk = cast(B2)["pack"]
     ok("dark torches, a burning fire, no husk: they knock down a coconut and open it for its husk (%s)" % [q["kind"] for q in sc], got == "husk" and pk.get("husk") == 1 and (pk.get("coconut_o") or 0) + (pk.get("coconut") or 0) >= 0, [got, pk])
     n0 = sum(1 for t in torches() if t[2] == "ttorch")
     ev("([n, k]) => { (%s)(n, { fire: 2 }); }" % ONLY, [B2, "x"]); got = ev("(n) => CREWVIEW.botThink(n)", B2); idle(B2, 90)
