@@ -6422,6 +6422,8 @@ all the work in a batch.")
   dive along the coast, so lining up is done on top.)
 - The snorkel's worth: "when you're on the surface, that's a top view. But with the snorkel, you're on the surface, but you have the side
   view", so you watch the fish as long as you like; without it you scout with short dives ("Exactly").
+- Breath back on top: "Quick refill", about 3 seconds, the bar filling; you may dive again at once on what has come back (a dial in
+  catalog.js).
 
 ### 2026-12-12, 15:20: the light round you at night glides. BUILT
 - Tom: "the light animation that follows the character in the dark ... it jumps from square to square it needs to be smooth". The dim circle
