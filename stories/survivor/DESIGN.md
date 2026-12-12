@@ -6413,6 +6413,11 @@ all the work in a batch.")
   him as everyone ("Yes, I want the easy one. Same buoys for me."); he gets to any water by roam mode or the swimmer list.
 - Finding things under the water (the lock system, presses of A on one breath): not settled. "let's not worry about it for now ... the
   diving will be plenty of time if you have a full belly to do several presses, and we can test it as we go."
+- The spear under the water ("Yes"): A jabs straight ahead; a hit is one fish on the spear, two at most; a jab, never a throw, so it is never
+  lost. Fish swim back and forth in random patterns. Come at one from the front and it sees you and darts out of reach, "a little bit
+  punishing to where you may not be able to get it with the timing"; from behind you can get right up to it. You can scout with a dive or
+  two, then come down behind them when they face the other way: "kind of a bit of a timing game." (Where you come down follows where you
+  dive along the coast, so lining up is done on top.)
 
 ### 2026-12-12, 15:20: the light round you at night glides. BUILT
 - Tom: "the light animation that follows the character in the dark ... it jumps from square to square it needs to be smooth". The dim circle
