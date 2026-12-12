@@ -6092,3 +6092,15 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - The mock-up at 4 to 7, measured the same way as "now" (from the first tile of water): Tavua south-east 4 (now 4), Tavua north-east 4 (4), Mana's north point 4 (4), Tavua south 5 (5), Yadua's sand triangle 5 (4), Monu south-west 6 (4), Monuriki's camp 6 (5), Mana's challenge beach 6 with its lagoon at 2 (5). The player's screen is drawn on each view.
 - WAITING for Tom's yes or no on 4 to 7. Until then RULES.md says the range is open.
 
+### 2026-12-11, 22:25: the coast is 4 to 7. DECIDED and BUILT
+- Tom, asked whether 4 to 7 was the one: "I honestly have no idea. I think that you just need to help me make the decision because you're the one who knows how things are going to end up working." Claude's call: 4 to 7 (nothing tighter than today; deep water stays on the player's screen from the sand; Mana keeps its lagoon; the raft and fishing barely change). Tom: "Yes. Four to seven is the one to build. Do it."
+- **Built** (`world.js`, `ground0` and `sea`): on the real set the band of shallow water is 4 tiles from the first tile of water to deep water where the real reef is a thin fringe and 7 where it is widest, with reef flat, coral in patches and breakers on the outer edge as before. Distance is counted tile by tile from the nearest dry tile, so the outer edge runs parallel to the shore.
+- **Mana's lagoon** (C): where the real shore has a lagoon inside its reef, the band is 3 tiles of reef, a pocket of DEEP water, and a rim of reef. No new kind of tile: it is deep water, so it will be a place to dive. Claude's pick; Tom was told and may change it.
+- **The land did not move:** every island sampled before and after, every third tile: no dry tile and no wet-sand tile changed. Only the kind of water did.
+- **Repaired on the way:** the stray lagoon and coral tiles in open sea (4 in every 1,000) are gone: open sea is deep water.
+- **Where the numbers are:** `set_coast.json` (the dials, each with its line of plain words); `set_reef.json` (BASE TRUTH: the real reef's width off every shore, from the coast pass); `set_reef.js` (what the game reads, made by `tools/survivor_set/coast/build_reef.py`). Change a dial, run the tool, and the coast changes.
+- Measured in the game after the build, the way "now" was measured: Tavua south-east 4, Tavua north-east 4, Mana's north point 4, Tavua south 5, Yadua's sand triangle 4, Monu south-west 5, Monuriki's camp 6, Mana's challenge beach: its lagoon 2 to 3 tiles from the sand.
+- Tests: the three checks; `coast_test.py` (new); 16 tests of water, fishing, boats, landings, traps, the raft and the offline store: all pass. A full sweep is due (`world.js` changed).
+- STILL OPEN: the raft's place once swimming is built (it sits one step from land today and its rule does not look at the tiles, so nothing broke).
+- Tom, during the build, with four screenshots of the host's map: "I want you to figure out how to do some coastline smoothing"; "I don't like how once you zoom out to a certain point, it becomes so jagged, isn't there a way to smooth it out even as you're zooming". NEXT.
+

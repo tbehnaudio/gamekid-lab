@@ -435,7 +435,7 @@ See it all on `survivor_balance.html`.
 ## Decided on 2026-12-11, not built
 - The journal becomes a real book (two facing pages), holds the schedule, and takes the schedule's place at the side of the backpack; its two sheets get picture icons.
 - A coast pass: check every island's reef and shallows against the real ones; show before and after first.
-- The coast is stylized (Tom, 2026-12-11; NOT BUILT): a narrow band of shallow water whose width follows the real reef (the range is OPEN: 5 to 10 was agreed at 21:50, then 4 to 7 put on trial at 22:07; see `DESIGN.md`); a lagoon inside the band only at Mana's South Beach. Findings and numbers: `SET_RESEARCH.md`, "The coast pass".
+- The coast (Tom, 2026-12-11; BUILT): on the real set the band of shallow water is 4 tiles wide where the real reef is a thin fringe and 7 where it is widest (`set_coast.json`; widths from `set_reef.json`). Mana's South Beach has a lagoon inside the band: a pocket of deep water (C). Open sea is deep water and nothing else. The land is never moved by the coast dials.
 - Swimming: from above like the rest of the island, with buoys at the edge of the swim area; a dive is a side view, with breath that runs out and pops you back up unharmed; spear fishing, and wrecks to search for idols with the lock system.
 - The hut room and the dive share one piece of wiring (agreed): a place stepped into from one spot on the map. The hut room is built first; the dive waits for it.
 - Diving is allowed only in deep water (the dark blue); the shallows are for swimming.
