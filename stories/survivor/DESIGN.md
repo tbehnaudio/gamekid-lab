@@ -6186,3 +6186,44 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 
 ### 2026-12-12, 07:10 to 08:10: the full sweep after the paths. DONE
 - 162 tests at PR 615, 59 minutes: all pass. `items_thirds_test` and `sleep_any_mat_test` each failed once while the machine was busy and pass when run alone.
+
+### 2026-12-12, 08:37 to 10:15: the plant and corner report, then the resource pass, tried at Tavua NE. BUILT (one camp)
+- **Tom:** "another corner pass ... a full analysis of all these corner cases"; "I don't want to lose the denseness and the feel of the
+  actual topography"; "we don't want them to be like blocked out chunks ... industry standard plant distribution, to make everything look
+  believable, but just kind of keeping it within logic and reason"; "we still do have to consider our artistic freedom"; on the firewood
+  trees, "I want to make sure that the dispersion of these sticks feels natural"; "do a resource pass and kind of take this all into
+  consideration"; "I want to go with that plan." The stick drawings stay, and the "under it" wording stays ("Keep the game as it is now").
+- **The report (nothing changed by it):** trails and well paths 25 steps left of 6,600 corners; the steps left are the coast and the edge of
+  the sand. No blocky chunks or ruled edges in any wood; but a wood was an even sprinkle (a third of its tiles trees, wholly at random).
+  Palms, screw pines and grub rocks sat sensibly; 74 of 80 inland stones lay in open grass with no rock; 9 of 100 stands were on a beach or
+  alone. Firewood trees bunched (half the usual gap), leaned to one side at two camps, 10 to 26 a camp stood in the mangroves, few by a
+  trail; and some were walled in by trees, so a camp could reach fewer than 96 (Tavua SE 7, Tavua South 4, Monu SW 3, Monuriki 1). The
+  "wide tracks" offered earlier are not on the real set (only piers and set pieces, 29 steps).
+- **The pass (world.js, "THE RESOURCE PASS"; dials `TUNE.grow`, tried where `grow.camps` says: Tavua NE for now):** woods in groves and
+  glades (the odds of a trunk rise and fall over soft noise, never above `grow.top`; the undergrowth at a grove's edge; scrub in loose
+  groups); firewood trees picked one at a time in the same rings, `grow.gap` apart, beside a trail or open ground first, one in a thicket
+  last, at most `grow.mangrove` mangroves, each side of camp in turn, and only where someone can stand to gather; inland stones by a rock or
+  on rock ground; bamboo at a wood's edge, off the beach; hibiscus at the beach or a wood's edge; rocky points loosened (each rock a tile or
+  none off its square); a palm, pine or rock on the sand counts as sand for the slant beside it; a tree in the sand's corner steps inland;
+  and a way to everything the camp counts (the cheapest way from the beach, plain trees and bushes on it cleared).
+- **Tavua NE, before and after:** every count the same (48 / 20 / 20 / 96 / 12 / 8 / 16, 24 grub rocks). Firewood: mangroves 22 to 4,
+  pairs within 2 tiles 42 to 10, beside a trail 16 to 26, the usual gap 2.2 to 3.8 tiles; nothing walled in. Trees round the camp 4% fewer,
+  undergrowth 1% more. Odd spots 17 to 3 (three stones with no room by a rock). Tests: 14 of the world, the camps and the computer players pass
+  (bot_share failed once: the nearest firewood tree had nowhere to stand; fixed by the stand rule).
+- **Next, if Tom likes it:** `grow.camps: null` (every camp and the wild land), then a full sweep. Not in this pass: the reef, coral and
+  breaker corners, mangrove steps, boulders on rock ground, the square ends of trails on the beach (cutting them would narrow a trail).
+
+### 2026-12-12, 10:06 to 10:40: round groves, the bounds, and no maze. BUILT (Tavua NE only)
+- **Tom:** "it looked like things were kind of lined up ... a lot of right angles and a lot of straight lines ... thinking in terms of
+  radial clusters ... but also making sure that nothing is completely cut off ... it's like a maze"; "don't forget about the bounds. When
+  you're in the camp areas, it has to be not outside the bounds that the player can even access."
+- **Groves are round clusters now** (`grove()` in world.js): a grove may stand every `grow.grove` tiles, its middle shaken off the square,
+  each its own size and its own tilted, squashed round, thick at the heart and ragged at the rim; the odd lone tree between. A fourth trunk
+  in a straight row is left out. The first try's noise was built on a square grid, which is what drew the square edges.
+- **Inside the bounds:** at a camp in the pass, what it counts lies inside its bounds. Found: Tavua NE had 17 of its 96 firewood trees, 3
+  stones and a bamboo stand outside its bounds, where its players cannot go (Tavua SE: 5 stands, 6 stones, a hibiscus; Monu SW: 3 trees,
+  4 stands, a stone). Past the line a palm or pine stands as a casuarina, a hibiscus, stone or stand is gone, no tree drops wood; the same
+  numbers are made up inside.
+- **No maze:** the way to everything stays inside the bounds, and any patch of open ground the trees close off is opened too.
+- **Tavua NE:** counts unchanged; trees inside its bounds 1,521 to 1,593, bushes 710 to 667; nothing outside the bounds, nothing walled in.
+  11 tests of the camps, the world and the computer players pass.
