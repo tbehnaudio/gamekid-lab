@@ -6411,6 +6411,8 @@ all the work in a batch.")
   speed as well and then tune it later if I am getting annoyed by how slow it is?"; first he had asked for walking speed). His speed is its
   own dial in catalog.js, so it can go up later without touching the players'. The same buoys hold
   him as everyone ("Yes, I want the easy one. Same buoys for me."); he gets to any water by roam mode or the swimmer list.
+- Finding things under the water (the lock system, presses of A on one breath): not settled. "let's not worry about it for now ... the
+  diving will be plenty of time if you have a full belly to do several presses, and we can test it as we go."
 
 ### 2026-12-12, 15:20: the light round you at night glides. BUILT
 - Tom: "the light animation that follows the character in the dark ... it jumps from square to square it needs to be smooth". The dim circle
