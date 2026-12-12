@@ -6388,6 +6388,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-12, 18:27 (call): hiding things under the water, wrecks too. LOGGED, NOT BUILT
+- Confirms the 2026-12-11 decision ("The host hides things under the water as on land"): it lives under the host's **Items**; on Place,
+  tapping the deep water on the map takes the host into that stretch's side view, and a tap there puts the hiding spot exactly (on the
+  floor or in a wreck), with the same locks and keys as on land. No diving down as the host. Tom: "Yes, I remember that now."
+
 ### 2026-12-12, 18:25 (call): a storm leaves a half-built site alone. A DECISION (already so)
 - "Nothing to knock down. The storm can't knock it down." What is put in stays put and building carries on after. This is how Break works
   already (crew.js `breakHit` only takes finished things with `storm: true`; a site is not one), so nothing to build.
