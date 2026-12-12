@@ -6434,6 +6434,11 @@ all the work in a batch.")
 - Depth: the deepest pockets need a full belly; Tom: "there should always be at least a little bit of hang time, to be able to do
   something" at the bottom: the deepest spots are sized so a full-belly breath gets you down, about 3 seconds there, and back up
   ("Three seconds sounds fine to give for the buffer time"; a dial).
+  "if it's not enough, then we're gonna have to change it. So keep that in mind."
+- An event called while you are in the water (the host gathers everyone): you surface, are walked to your backpack and put it on, then
+  join the group. What is in your hands goes into the backpack where there is room, then your hand; "if there's no room in your backpack,
+  then it falls ... in a legal way onto the ground" (the nearest free square, as any drop). Parcels go to the special space, which has no
+  limit, so they never fall.
 - Locked finds (Tom's idea, since "the pressing is kind of too easy ... if any player just goes down there and presses a bunch of times ...
   eventually you're going to hit"): "a little lock and key game where you find the key and then now you have the key and you're the only
   one who can go down there". Open finds stay as they are: "if it's an item that anyone can find, then the mashing is fine". The key is
