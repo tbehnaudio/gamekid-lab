@@ -6388,6 +6388,20 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-12, 18:10: swimming on top. BUILT (the dive and the raft next)
+- `game_swim.js` (rules; the pictures in story_art.js, `swim*`). Each camp's swim area: the water off its own beach out to `TUNE.swim.out`
+  (20) tiles, each patch going to the shore it is nearest, so camps never share; only your own camp's (the host: whichever camp's water he
+  is in). A rope just outside it with a buoy every `swim.gap` tiles, staked on the sand at its two ends, the rope down the sand dotted.
+- With the backpack on you wade into the palest water (shallows, foam); the blue (lagoon, breakers, deep) stops you till it is off, and
+  the backpack button is told to shake (`G.survivorPackShake`). Coral is never swum through. Half walking speed; a glide of `swim.glide`
+  tile after you let go; floating still `swim.idle` seconds, the current takes you straight in a tile every `swim.drift` seconds.
+- Carry, don't use: A does nothing while swimming; A2 lets go and it sinks where you are (`crew.seabed`, for the dive). A storm puts
+  swimmers on the nearest sand and keeps the sea shut. The host moving you puts your backpack back on first. Back in the game after being
+  offline in the blue: on the beach.
+- How (no engine change): what blocks a step is the story's list (`G.SOLID`, turned to `G.SWIM_SOLID` beside the water, as the boat does)
+  and the engine's hook `G.things.blocked`, which this file supplies for where you may and may not swim.
+- `swim_test.py` (10 checks). NOT YET: the backpack button's shake itself (the console button is the page's own); drifting for the raft.
+
 ### 2026-12-12, 14:27 to 14:30 (call): computer players. LOGGED, FOR THE BATCH (Tom: "I don't want you to start anything. I want to start
 all the work in a batch.")
 - Torches first: they do not weigh costs; each job has a fixed want (torch 0.8, a new build 0.8, torch checked first, so torches win the tie),
