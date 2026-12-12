@@ -86,7 +86,10 @@
   }
   const prev = G.things; G.things = Object.assign(prev || {}, { blocked: (m, x, y) => blocked(m, x, y) || !!(prev && prev.blocked && prev.blocked !== G.things.blocked && prev.blocked(m, x, y)) });
   const FOOT = G.FOOT_SOLID || G.SOLID, OPEN_WET = new Set(['w', 'v', 'vs', 'vw', 've', 'W', 'L', 'K']);
-  const SWIM_SOLID = { has: t => OPEN_WET.has(t) ? false : FOOT.has(t), add: t => FOOT.add(t), delete: t => FOOT.delete(t), forEach: f => FOOT.forEach(f) };
+  /* a tile cut corner to corner (the 45-degree shore, 'a~b'): open to a swimmer if each half is water or ground you can walk on (Tom, 18:34:
+     "I think it's the 45 degree angles that are blocking me") */
+  const openHalf = q => OPEN_WET.has(q) || !FOOT.has(q);
+  const SWIM_SOLID = { has: t => OPEN_WET.has(t) ? false : typeof t === 'string' && t.indexOf('~') > 0 && t.split('~').every(openHalf) && t.split('~').some(q => OPEN_WET.has(q)) ? false : FOOT.has(t), add: t => FOOT.add(t), delete: t => FOOT.delete(t), forEach: f => FOOT.forEach(f) };
   G.SWIM_SOLID = SWIM_SOLID;
   /* ---------------- where you are ---------------- */
   const here = () => { const w = G.map && G.map.world, P = G.player; return w && P ? [w.x0 + P.tx, w.y0 + P.ty] : null; };
