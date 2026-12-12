@@ -214,7 +214,23 @@
      a computer player then failed to open a coconut one time in three (bot_torch_test). So the evening-out sees what it always saw. */
   const TRAIL_WIDE = 2, TRAILS = new Set();
   if (SET && SET.trails) SET.trails.forEach(t => lay(t, TRAIL_WIDE, (x, y) => { const k = x + y * 65536; TRAILS.add(k); if (!MARK.has(k)) MARK.set(k, 'p'); }));
-  if (SET && SET.piers) SET.piers.forEach(t => lay(t, 3, (x, y) => PIER.add(x + y * 65536)));   // things placed by hand on the real set (set_handmade.json): rocks, a crag, a ledge
+  /* PIERS AT 45 DEGREES (Tom, 2026-12-12: "the 45 degree angle on the piers"). The set's piers run at any angle, so even with slanted pieces
+     short straight bits were left. Over the water a pier is now made of a 45-degree run and a straight run, both ends where they were (so
+     the landings stay put); the part over land is left as the trail it is. In place in SET.piers, so the host's landings read the same.
+     Laid the first time the ground is asked for: where the land ends is read from the ground itself (ground0, which has no piers in it). */
+  let piersLaid = false;
+  function layPiers() { piersLaid = true; if (!SET || !SET.piers) return;
+    const WET = t => 'WLKwRv'.indexOf(t[0]) >= 0;
+    SET.piers = SET.piers.map(pr => {
+      if (pr.length !== 2) return pr; const a = pr[0], b = pr[1], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])), ux = (b[0] - a[0]) / n, uy = (b[1] - a[1]) / n;
+      const at = k => [Math.round(a[0] + (b[0] - a[0]) * k / n), Math.round(a[1] + (b[1] - a[1]) * k / n)];
+      const sea = k => { const p = at(k); return WET(ground0(Math.round(p[0] - uy * 3), Math.round(p[1] + ux * 3))) && WET(ground0(Math.round(p[0] + uy * 3), Math.round(p[1] - ux * 3))); };
+      const fromA = !sea(0) && sea(n), fromB = sea(0) && !sea(n); if (!fromA && !fromB) return pr;
+      let S = null; if (fromA) { for (let k = 0; k <= n; k++) if (sea(k)) { S = at(k); break; } } else { for (let k = n; k >= 0; k--) if (sea(k)) { S = at(k); break; } }
+      const E = fromA ? b : a, L = fromA ? a : b, dx = E[0] - S[0], dy = E[1] - S[1], m = Math.min(Math.abs(dx), Math.abs(dy)), C = [S[0] + Math.sign(dx) * m, S[1] + Math.sign(dy) * m];
+      const line = [L, S, C, E]; return fromA ? line : line.reverse(); });
+    SET.piers.forEach(t => lay(t, 3, (x, y) => PIER.add(x + y * 65536))); }
+   // things placed by hand on the real set (set_handmade.json): rocks, a crag, a ledge
   /* EVERY CAMP HAS THE SAME TO LIVE ON (Tom, 2026-12-06: "I want all the islands to be balanced ... we can make them all equal right
      now to our best guess and then tune later"). Measured within a tribe's reach of its beach (36 tiles), the five camps ran
      from 7 palms to 23, 8 firewood trees to 251, no bamboo to 94, and 17 to 24 rocks. Now each camp is topped up to the same
@@ -299,7 +315,7 @@
   const campZones = name => ((SET && SET.bounds) || []).filter(q => (q.kind === 'camp' && q.name === name) || q.of === name);
   /* walking a whole camp takes a moment (more than half a second on a laptop), so what it works out is kept on the device and
      used again next time, as long as the rules and the set are the same (evenKey) */
-  const evenKey = () => { let h = 0; const t = JSON.stringify([EVEN, SPAWN, WELL, STAGES, SET && SET.boat, SET && SET.across, SET && SET.down, SET && SET.bounds && SET.bounds.map(b => [b.name, b.of || '', b.line.length, b.line[0]])]) + evenWork + wellTrail + clearCorners + joinPaths + setPlant + grownPlant + woodsField0 + blobs + heightAt + inRow + JSON.stringify(PATHS) + JSON.stringify(GROW) + (HT ? Object.keys(HT.islands).map(k => HT.islands[k].rows.join('').length).join(',') : '') + ground0raw + ground + hash + beachNear + onStage;   // the rules, the set, and the code that works it out
+  const evenKey = () => { let h = 0; const t = JSON.stringify([EVEN, SPAWN, WELL, STAGES, SET && SET.boat, SET && SET.across, SET && SET.down, SET && SET.bounds && SET.bounds.map(b => [b.name, b.of || '', b.line.length, b.line[0]])]) + evenWork + wellTrail + clearCorners + joinPaths + setPlant + grownPlant + woodsField0 + blobs + heightAt + inRow + JSON.stringify(PATHS) + JSON.stringify(GROW) + JSON.stringify(SET && SET.piers) + (HT ? Object.keys(HT.islands).map(k => HT.islands[k].rows.join('').length).join(',') : '') + ground0raw + ground + hash + beachNear + onStage;   // the rules, the set, and the code that works it out
     for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return 'v1:' + h; };
   function evenCamps() {
     try { const got = JSON.parse(localStorage.getItem('survivor-even') || 'null'); if (got && got.key === evenKey()) { EXTRA = new Map(got.extra); Object.assign(WELLS, got.wells); Object.assign(STANDS, got.stands); WOOD = new Set(got.wood); CAMPS = got.camps; return; } } catch (e) { /* worked out afresh */ }
@@ -513,6 +529,7 @@
   const ISLETS = Object.values((window.SURVIVOR_PLAYS && window.SURVIVOR_PLAYS.ISLETS) || {});
   const islet = (gx, gy) => { for (const I of ISLETS) { const d = Math.hypot((gx - I.x) / I.rx, (gy - I.y) / I.ry); if (d < 1) return 's'; if (d < 1.12) return 'w'; if (d < 1.45) return 'L'; } return null; };
   function ground(gx, gy) {
+    if (!piersLaid) layPiers();
     if (PIER.size && PIER.has(gx + gy * 65536)) return 'p';      // a pier stands over the water
     if (ISLETS.length) { const i = islet(gx, gy); if (i) return i; }
     if (!EXTRA && !evening) evenCamps();

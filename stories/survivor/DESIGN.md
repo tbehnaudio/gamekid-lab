@@ -6407,6 +6407,9 @@ all the work in a batch.")
   Dive with a spear and it works under the water ("if you dive with it, then that means that you can use it if it's a spear"); anything
   else, a frond or a pole, is only carried. "Sinking for everything just to start, as a just general rule" (a frond too).
 - Piers: snapped to exact 45 degrees, so no short straight bits ("And then the 45 degree angle on the piers"). For the batch.
+  BUILT (2026-12-12, 16:00): over the water each pier is a 45-degree run and a straight run, both ends where they were, so the landings
+  stay put (world.js, `layPiers`, laid the first time the ground is asked for; SET.piers holds the new lines). The part over land is the
+  trail it was.
 - Points: swimming and diving earn nothing by themselves ("No farming by swimming"); a speared fish pays as a fish, finds pay in the game.
 - The snorkel (a reward): by default "it should just be for anyone, not the player" who won it, before and after the merge; like any item,
   the host can switch it to owned ("this can all be changed with the flick of a switch").
