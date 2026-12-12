@@ -6399,6 +6399,9 @@ all the work in a batch.")
   Dropped while swimming on top, it sinks to the floor below: "if you were to drop the spear while you were swimming with it it would sink
   to the bottom and you would have to dive and grab it." (So you can swim with things in your hands, carried only: no casting a pole or a
   net from the water, the usual way in games. "Cool.")
+  Dive with a spear and it works under the water ("if you dive with it, then that means that you can use it if it's a spear"); anything
+  else, a frond or a pole, is only carried. "Sinking for everything just to start, as a just general rule" (a frond too).
+- Piers: snapped to exact 45 degrees, so no short straight bits ("And then the 45 degree angle on the piers"). For the batch.
 
 ### 2026-12-12, 15:20: the light round you at night glides. BUILT
 - Tom: "the light animation that follows the character in the dark ... it jumps from square to square it needs to be smooth". The dim circle
