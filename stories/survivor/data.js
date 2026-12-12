@@ -486,8 +486,15 @@
     const stand = S => { const e = mine(), lying = !!e && e.x === S.x && e.y === S.y && !!f.matAt, c = lying ? f.matAt : (T.find(q => !(f.matAt && q.x === f.matAt.x && q.y === f.matAt.y)) || T[0]);
       const w = G.map.world; P.tx = c.x - w.x0; P.ty = c.y - w.y0; P.mx = P.my = 0; P.moving = false; S.lying = lying; wire.lastSent = ''; };
     const near = []; for (let k = 1; k <= W; k++) [-k, k].forEach(dx => { const x = door.x + dx; if (x >= 0 && x < W) near.push([x, H - 1]); });   // where the ones with no mat here stand: by the door
-    const others = () => { const out = [], w = G.map.world; let i = 0; G.npcs.forEach(n => { if (!n.cast || n.map !== G.mapId || !onT(w.x0 + n.tx, w.y0 + n.ty)) return; const e = HR.all(crew)[n.who], lying = !!e && e.hut === r.id, at = lying ? [e.x, e.y] : near[i++ % near.length];
-      out.push({ who: n.who, x: at[0], y: at[1], dir: lying ? e.d : 'up', lying, style: n.style }); }); return out; };
+    /* WHO ELSE IS IN THE ROOM. Only somebody who has stayed: a computer player crossing the hut's tiles on the way somewhere was shown by the door
+       for the moment it took, so one "would kind of blink in and out" (Tom, 2026-12-11, 19:50). Now a person shows after two seconds on its
+       tiles, standing still: lying on their mat if they have one here, by the door if not. */
+    const since = {}, STAY = 120;
+    const others = () => { const out = [], w = G.map.world, here = {}; let i = 0; G.npcs.forEach(n => { if (!n.cast || n.map !== G.mapId || !onT(w.x0 + n.tx, w.y0 + n.ty)) return; here[n.who] = 1;
+        if (n.moving) since[n.who] = G.tick; else if (since[n.who] == null) since[n.who] = G.tick;
+        const e = HR.all(crew)[n.who], lying = !!e && e.hut === r.id, slot = lying ? null : near[i++ % near.length]; if (G.tick - since[n.who] < STAY) return;
+        out.push({ who: n.who, x: lying ? e.x : slot[0], y: lying ? e.y : slot[1], dir: lying ? e.d : 'up', lying, style: n.style }); });
+      Object.keys(since).forEach(k => { if (!here[k]) delete since[k]; }); return out; };
     const place = { id: 'hut:' + r.id, view: 'room', at: wake && mine() ? { x: mine().x, y: mine().y, dir: mine().d } : { x: door.x, y: H - 1, dir: 'up' },
       solid: (x, y) => !HR.inRoom(x, y), out: (x, y) => x === door.x && y === H,
       moved: S => { hutNow.S = S; stand(S); },

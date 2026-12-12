@@ -70,6 +70,12 @@ ev("""(T) => { const c = G.survivorCrew(); c.mats = c.mats || {}; for (let i = 0
 hin = crew()["hutIn"]; spots = [(v["x"], v["y"]) for v in hin.values() if v["hut"] == "hut1"]
 check("thirteen mats, each on a square of its own, all on the floor", len(spots) == 13 and len(set(spots)) == 13 and all(0 <= x < W and 0 <= y < H for x, y in spots), spots); L.shot(o + "5_thirteen.png")
 check("the dial still says 13 and the room holds them with room to walk (27 squares bare)", W * H - 13 == 27)
+# somebody crossing the hut's tiles is not shown; somebody who stays is (Tom, 19:50: a computer player "would kind of blink in and out")
+ppl = lambda: ev("() => { const S = G.survivorPlaceNow(); return S.place.picture(S).people.map(q => q.who); }")
+ev("""(T) => { const w = G.map.world; G.npcs.push({ id: 'zz_t1', tx: T[0][0] - w.x0, ty: T[0][1] - w.y0, dir: 'down', mx: 0, my: 0, prog: 0, moving: false, leg: 0, scripted: false, map: G.mapId, cast: true, who: 'WALKER', hidden: true, style: G.story.hero.style }); window.__keep = setInterval(() => { const n = G.npcs.find(q => q.id === 'zz_t1'); if (n) n.map = G.mapId; }, 5); }""", HT)
+pg.wait_for_timeout(400); check("a computer player just stepping onto the hut's tiles is not shown in the room", "WALKER" not in ppl(), ppl())
+pg.wait_for_timeout(2600); check("one who stays two seconds is", "WALKER" in ppl(), ppl())
+ev("() => { clearInterval(window.__keep); G.npcs = G.npcs.filter(n => n.id !== 'zz_t1'); }"); pg.wait_for_timeout(300); check("and is gone when they leave", "WALKER" not in ppl())
 # take another's mat: A facing it
 p1 = hin["P1"]; ev("([x, y]) => { const h = G.survivorHut.now(); h.S.x = x; h.S.y = y + 1; h.S.dir = 'up'; }", [p1["x"], p1["y"]]); pg.wait_for_timeout(200)
 ev("() => { const f = G.S.flags; f.hand = 'wpillow'; }"); key("z", 600)

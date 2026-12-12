@@ -6002,3 +6002,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 ### 2026-12-11, 19:48: the two sheets, in order. BUILT
 - Tom asked what order they were in ("order of cost? Or order of points?"). They were in none: the table at 40 bamboo sat above the chair at 8. Claude recommended cheapest first for costs and biggest first for pay. Tom: "Yes, I want it sorted that way. In order."
 - WHAT THINGS COST is one list, cheapest first, by how many pieces a thing takes in all (built and made together). WHAT PAYS is biggest first in each of its two groups. Both still read their numbers from the catalogue, so a changed dial moves a line to its new place.
+
+### 2026-12-11, 19:50: the computer player blinking in the hut's room. FOUND AND FIXED
+- Tom: "It was inside the game ... maybe the computer player went inside and he couldn't be in it and it was just like him blinking ... I could walk around in it, but I could see a computer player would kind of blink in and out." (This is what he meant by "clipping", and it is where the talk of "footprints" came from: there are none drawn anywhere.)
+- **The cause:** a computer player on its way somewhere walks straight across the hut's three tiles, and for the moment it was on them the room showed it standing by the door.
+- **The fix:** the room shows only somebody who has stayed: two seconds on the hut's tiles, standing still (C). Then lying on their mat if they have one there, by the door if not.
+- NOT DONE: a computer player still takes the short way across a hut's tiles outside, where it is out of sight for a step. To consider: the way round.
