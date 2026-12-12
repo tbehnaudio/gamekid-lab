@@ -6425,6 +6425,12 @@ all the work in a batch.")
 - Breath back on top: "Quick refill", about 3 seconds, the bar filling; you may dive again at once on what has come back (a dial in
   catalog.js).
 - The belly drains at the same rate in the water as anywhere ("Yes, it drains the same"): swimming and diving cost no extra food.
+- The side-view pool's floor: three layers, dark bedrock, then "a layer of like dark wet sand", then the light ocean sand on top following
+  the mounds. Its depth follows the real sea floor, never deeper than a full breath can reach and get back. "make sure to use the smoothing
+  out and industry standard methods": a smoothed height line with gentle mounds, slopes on the 45-degree slant like the island, wavy
+  borders between the layers, layered background for depth.
+- The batch: put live first so Tom can look at it; the full sweep after ("I don't want the sweep to happen before it gets put on so I can
+  view it").
 
 ### 2026-12-12, 15:20: the light round you at night glides. BUILT
 - Tom: "the light animation that follows the character in the dark ... it jumps from square to square it needs to be smooth". The dim circle
