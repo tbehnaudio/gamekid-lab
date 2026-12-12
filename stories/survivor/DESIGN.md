@@ -6045,3 +6045,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - Claude asked whether an idol set on the ground could be picked up and kept by another player. Tom: "This is something we already went over too, in the survivor rules. You cannot steal idols or advantages."
 - He is right: decided 2026-12-04 ("Idols and advantages cannot be stolen", the show's rule), and RULES.md says only mats and pillows lying out can be stolen. The question should not have been asked.
 - So, with idols, advantages and notes now held like other things: one that is set down can be picked up only by its owner, the way a player's torch already works. Anyone may see it lying there.
+
+### 2026-12-11, 20:02: the wrapped parcel. DECIDED, NOT BUILT
+- Tom: "All three should look like a little wrapped parcel." (A note, an idol and an advantage, in the hand.)
+- So: held, or lying where its owner set it down, each of the three is drawn as the same small wrapped parcel. Nobody watching can tell which it is. (C) The one who holds it is still told what it is on his own screen, and in the backpack each keeps its own picture.
+- This settles 19:59 ("I don't want it to just be a stand-in icon"): the parcel is a real thing in the hand, and it is the same real thing for all three.
