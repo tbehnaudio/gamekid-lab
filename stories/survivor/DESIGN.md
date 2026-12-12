@@ -6123,3 +6123,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - So far out the shore now steps one TILE at a time (it stepped six), which is as fine as the ground itself is.
 - Tests: `far_smooth_test.py`, three of the host's map, the checks: pass. No full sweep due (painting only; 1 build since the sweep).
 
+### 2026-12-11, 23:50 to 23:59, on a call: Mana's lagoon goes; it is all reef. DECIDED and BUILT. Boats and coral: as they are
+- Asked whether the pocket of deep water off Mana's South Beach should be a place to dive, Tom worked through it: is it shut in or joined to the sea; "Or we make it swim only?"; how would a lighter pool be drawn ("Do you have another color?": there is none; the sea has pale shallows, teal reef and dark deep). Then: "Like, just make that all reef." "Yeah, instead of the lagoon."
+- **Built:** a dial, `lagoon`, in `set_coast.json`, set to false: the band off Mana's South Beach is reef all the way, the widest of any beach (deep water about 6 tiles out). Setting it true brings the pocket back. This REPLACES Claude's lagoon of 22:25. One rule everywhere now: dark water is past the reef, and that is where a dive may begin.
+- A mistake of Claude's on the call: it took "just make that all reef" as an order while Tom was still asking, and started. He stopped it ("No, I'm asking"). Nothing had been changed. Built only after "Yeah, instead of the lagoon."
+- **Boats** (Tom, 23:57 and 23:58): "our boats don't respect the reefs at all. because they don't need to. So we're not worrying about that." "The boat can drive over the reef and the shallows and the deep. It only gets blocked by the coral patches. which are like elements." That is how it already is (`world.js`: a boat rides deep water, reef flat, breakers and shallows; coral stops it). No change.
+- **The far view** (Tom, 23:5x, after the sharpening): "I'd say it's much better."
+- Tests: `coast_test.py` (changed with the rule), shoals, fishing, boats, landings, the offline store: pass.
+

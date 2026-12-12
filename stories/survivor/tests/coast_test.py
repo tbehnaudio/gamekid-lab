@@ -1,6 +1,6 @@
 """The coast of the real set (Tom, 2026-12-11: "stylize this a little bit, reduce it to about what it was before, but respecting the shape";
 "Four to seven is the one to build"). The band of shallow water follows the real reef: thin off Tavua's east camps, wider off Monuriki's
-camp and Mana's South Beach, which has its lagoon. Open sea is open sea. tags: world"""
+camp and widest off Mana's South Beach (all reef: the lagoon dial is off; Tom, 2026-12-11, "just make that all reef"). Open sea is open sea. tags: world"""
 import json
 from playwright.sync_api import sync_playwright
 fails = []
@@ -26,6 +26,7 @@ with sync_playwright() as p:
     thin = band('tavua_se_camp'); wide = band('monuriki_camp'); mana = band('mana_beach')
     ok("Tavua's south-east camp, a thin fringe: deep water about %d tiles out (%.1f)" % (C['min_tiles'], thin), C['min_tiles'] - 1.2 <= thin <= C['min_tiles'] + 1.2, thin)
     ok("Monuriki's camp, a wide reef: further out (%.1f), and never past %d" % (wide, C['max_tiles'] + 1), thin + 0.9 <= wide <= C['max_tiles'] + 1.2, wide)
-    ok("Mana's South Beach has its lagoon: deep water inside the reef, close to the sand (%.1f)" % mana, mana <= C['lagoon_from'] + 1.2, mana)
+    if C.get('lagoon'): ok("Mana's South Beach has its lagoon: deep water inside the reef, close to the sand (%.1f)" % mana, mana <= C['lagoon_from'] + 1.2, mana)
+    else: ok("Mana's South Beach is all reef, the widest of any beach: deep water %.1f tiles out, past Monuriki's" % mana, wide - 0.6 <= mana <= C['max_tiles'] + 1.2, (mana, wide))
     ok("no page errors", not errs, errs[:3]); b.close()
 print("\nthe coast: " + ("ALL PASS" if not fails else "%d FAILED: %s" % (len(fails), fails)))
