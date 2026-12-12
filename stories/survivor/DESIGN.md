@@ -6064,3 +6064,5 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **NOT EXPLAINED:** in the test they stood still while they waited; Tom saw them move around. There may be a second cause on his phone. To watch for in his next demo.
 - Tests: the three checks, and ten tests for what changed (computer players, the demo, the catalogue), all pass. No full sweep run.
 
+### 2026-12-11, 20:38 to 21:30: the full sweep after six small builds. DONE
+- Tom: "do it". 160 tests at PR 598, 51 minutes: all 160 pass, none needed a second run.
