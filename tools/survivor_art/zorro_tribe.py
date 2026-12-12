@@ -19,9 +19,9 @@ FRONT = [
  "...cdedccbbbK...",   # 1  crown, 10 wide
  "...fgggfffffK...",   # 2  band
  "KbcddcccbbbaaaaK",   # 3  brim: 3 past each side
- "...balaaaakaK...",   # 4  mask, eyes at 5 and 10
- "...bjiiiiihhK...",   # 5
- "...biiihhihhK...",   # 6  mouth, centred
+ "...bihhhhhhhK...",   # 4  brow, in the brim's shadow
+ "...balaaaakaK...",   # 5  mask, eyes at 5 and 10
+ "...biiihhiihK...",   # 6  mouth, centred
  "....hiiiiihh....",   # 7  jaw, corners off, head rounds in
  ".....iiihhh.....",   # 8  neck, 6 wide
  "....deddccbK....",   # 9  shoulders, sloped in one each side
@@ -55,9 +55,9 @@ LEFT = [
  "...cdedccbbbK...",
  "...fgggfffffK...",
  "KbcddcccbbbaaaaK",
+ "...hhhhbbaaaK...",
  "...balaaaaaaK...",
  "...ijiibbbaaK...",
- "...hhiihbbaaK...",
  "....hiihbaaa....",
  ".....iiihhh.....",
  "....deddccbK....",
