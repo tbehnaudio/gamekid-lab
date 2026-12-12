@@ -158,6 +158,8 @@ See it all on `survivor_balance.html`.
 - Computer players make torches only a little till their camp has a fire pit and a roofed shelter (BOTS.brain.needTorchEarly).
 - What a storm breaks is a switch on each build (catalog.js, storm): chair, bench, walls, roof, fish trap, raft. The table stands. Fires and torches go out.
 - What happens when someone on a thing goes offline is a setting on each (offline): keep (chair, bench, mat: they stay, seen there) or free (the raft).
+- The special space: idols, advantages, notes (THINGS special) sit in the open space after the nine squares and take none of them. No limit; the backpack scrolls.
+- Giving: next to another player, from the backpack (a thing in it or in the hand): GIVE. Not the journal, canteen, map, a torch or a wrapped buff; an idol or advantage not once the votes are being read.
 - One island rock a camp. It can be kept in reserve. A rock the host gives: one fire, no new one.
 - Pot: one place per person at the fire (within 3 steps), three at most. A lone cook stockpiles, only slower. This stops one player farming.
 - Batches: load, start, nothing added while it cooks. One clock, set by the slowest thing. Stopping restarts it.

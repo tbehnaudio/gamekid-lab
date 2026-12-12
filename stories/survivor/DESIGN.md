@@ -6467,7 +6467,12 @@ all the work in a batch.")
   in the backpack, so a set-down backpack still shows it. No limit: when the space fills it grows another row below ("it would go down to a fourth row and just extend"). The backpack scrolls down to the extra rows ("that's correct it would scroll down").
   What goes there: idols, advantages, notes, keys, tree mail letters and clues, the immunity necklace, any reward tokens; one switch per
   item in the catalogue ("goes in the special space"), so the host decides for anything new. Flint, machete and food stay in the squares
-  (their limits are the camp economy). "that sounds right and they could always be changed later". Give works from it like any square.
+  (their limits are the camp economy). "that sounds right and they could always be changed later".
+  BUILT (2026-12-12, 16:50): THINGS `special: true` (idol, advantage, note; a wrapped buff too) are in the open space after the squares:
+  no squares drawn, three to a row, scroll down to them; they take none of the nine, and a full backpack still takes one in. GIVING:
+  stand next to someone, open the backpack, A on a thing (or the hand): TAKE OUT / GIVE / BACK, with several beside you their names.
+  It goes into `crew.gifts` and their game takes it in (a computer player's pack on the host's page). Not given: the journal, canteen,
+  map, a torch, a wrapped buff, a carried basket; an idol or advantage not once the votes are being read. `give_test.py` (11 checks). Give works from it like any square.
 - The batch: put live first so Tom can look at it; the full sweep after ("I don't want the sweep to happen before it gets put on so I can
   view it").
 

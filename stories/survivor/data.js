@@ -258,7 +258,7 @@
   /* DOER POINTS (Tom, 2026-12-10, 08:47): a count of the jobs that pay their doer (fish caught, sticks on the fire, pieces into a build); the host's page pays them (crew_score.js) */
   const doer = (k, n) => { const f = F(), d = f.doer || (f.doer = {}); d[k] = (d[k] || 0) + (n == null ? 1 : n); wire.lastSent = ''; };
   const FOUND = CAT.VIEWS.FOUND();
-  const gain = id => { const f = F(); let ok = false; if (!f.packAt && packRoom() > 0) { f[id] = (f[id] || 0) + 1; ok = true; } else if (!f.hand && holdable(id)) { f.hand = id; ok = true; } if (ok && FOUND[id]) deed('food'); return ok; };
+  const gain = id => { const f = F(); let ok = false; if (!f.packAt && (packRoom() > 0 || SPECIAL[id])) { f[id] = (f[id] || 0) + 1; ok = true; } else if (!f.hand && holdable(id)) { f.hand = id; ok = true; } if (ok && FOUND[id]) deed('food'); return ok; };
   G.survivorGain = id => gain(id);                             // (tests)
   /* A PLAYER CAN CARRY A CONTAINER (Tom, 2026-12-04, the shulker box: "the contents stay inside when the container is picked
      up and carried"; it does not fit in a backpack). Lifted, it leaves the ground and rides in the hands: the same thing in the
@@ -719,16 +719,10 @@
       if (d.crew && Array.isArray(d.crew.things)) crew = d.crew; else crewLoad();
       { const st = (crew.weather && crew.weather.breaks) || [], last = st[st.length - 1] || 0; if (G.S && last > (F().breakSeen || 0)) { const first = F().breakSeen == null; F().breakSeen = last; if (!first || Date.now() - last < 60000) { G.audio.sfx('bump'); G.toast('THE CAMP IS WRECKED'); } } }   // the host's Break: said once
       if (G.survivorNoRacks(crew)) crewSave();
-      homedCheck(); matGone();
+      homedCheck(); matGone(); giftsIn();
       if (G.maps && G.S) G.syncIsland();
     }
-    else if (d.t === 'give' && G.S) {                             // the host put something in this player's backpack (Tom, 2026-12-02: items reach a player "via their pack")
-      /* ANY ITEM, WHOLE (Tom, 2026-12-03: "I want all items to be able to go into the backpack ... And be taken out of the backpack. As
-         a whole item"). What the game knows counts as itself; anything else (a fire pit, a fern) is carried whole, by name. */
-      const f = F(); if (d.find) (f.finds = f.finds || []).push({ name: d.find.name, text: d.find.text || '', item: d.find.item || 'note' }); else if (d.item === 'idol') f.moreIdols = (f.moreIdols || 0) + 1; else if (d.item === 'note') f.notes = (f.notes || []).concat(['']); else if (WORD[d.item]) f[d.item] = (f[d.item] || 0) + 1;
-      else { f.carry = f.carry || {}; const c = f.carry[d.item] = f.carry[d.item] || { name: d.name || d.item, n: 0 }; c.n++; }
-      const w = WORD[d.item] || String(d.name || d.item).toUpperCase(); G.toast(GIVEN(d.item) + w); G.audio.sfx('select'); wire.lastSent = ''; if (G.autosave) G.autosave();
-    }
+    else if (d.t === 'give' && G.S) receive(d);                  // the host put something in this player's backpack (Tom, 2026-12-02: items reach a player "via their pack")
     /* THE HOST TAKES ONE THING OUT OF THIS PLAYER'S BACKPACK OR HANDS (Tom, 2026-12-11, In play: Take, Remove, Give to). One of that kind goes;
        where it goes next is the host's page's business. */
     else if (d.t === 'take' && G.S && !G.HOSTMODE && (!d.me || d.me === meName())) {
@@ -899,7 +893,7 @@
       G.toast('NO BACKPACK. IT STAYS.'); return null;
     }
     if (notYours(ISLAND.where(G.mapId, x, y), l.item)) return null;
-    if (!OWNED[l.item] && packRoom() < 1) { G.toast('BACKPACK FULL'); return null; }   // nine slots (a find is not a gift: Tom, 2026-12-07)
+    if (!OWNED[l.item] && !SPECIAL[l.item] && packRoom() < 1) { G.toast('BACKPACK FULL'); return null; }   // nine slots (a find is not a gift: Tom, 2026-12-07); a special thing needs none (the special space, 2026-12-12)
     const here = ISLAND.where(G.mapId, x, y);
     liftAt(here);
     const g = groundTake(here) || {};
@@ -997,6 +991,39 @@
      (view, set map, boat, sound, save, story menu) wait behind MORE until the console has its own switches (Tyler's). */
   let packView = null;
   const EDIBLE = id => { const base = id.replace(/_[co]$/, ''); return !!FOOD[base]; };
+  function receive(d) {                                          // a thing given into this backpack: by the host, or by a player beside you (gifts)
+      /* ANY ITEM, WHOLE (Tom, 2026-12-03: "I want all items to be able to go into the backpack ... And be taken out of the backpack. As
+         a whole item"). What the game knows counts as itself; anything else (a fire pit, a fern) is carried whole, by name. */
+      const f = F(); if (d.find) (f.finds = f.finds || []).push({ name: d.find.name, text: d.find.text || '', item: d.find.item || 'note' }); else if (d.item === 'idol') f.moreIdols = (f.moreIdols || 0) + 1; else if (d.item === 'note') f.notes = (f.notes || []).concat(['']); else if (WORD[d.item]) f[d.item] = (f[d.item] || 0) + 1;
+      else { f.carry = f.carry || {}; const c = f.carry[d.item] = f.carry[d.item] || { name: d.name || d.item, n: 0 }; c.n++; }
+      const w = WORD[d.item] || String(d.name || d.item).toUpperCase(); G.toast(GIVEN(d.item) + w); G.audio.sfx('select'); wire.lastSent = ''; if (G.autosave) G.autosave();
+  }
+  /* GIVING (Tom, 2026-12-12: "the give mechanic would be either from your hand or from your backpack, but ... the user interface would be in
+     your backpack"; anything you carry, "but you wouldn't be able to give somebody your items that are locked to your backpack, for example,
+     your journal, your water bottle, or your map"; the buff can't be given; the immunity necklace and idols can, not once the votes are being
+     read). Stand next to someone, open the backpack, A on the thing: GIVE. It goes into the shared lists (crew.gifts) and their own game
+     takes it in (giftsIn), or the host's page for a computer player (crew_bots.js). */
+  const GIFT_NO = id => !id || !!OWNED[id] || /^torch/.test(id) || /^ttorch/.test(id) || id === 'wbuff' || !!BOXES[id] || HANDS_ONLY.indexOf(id) >= 0;
+  const SECRET_GIFT = { idol: 1, advantage: 1, necklace: 1 };
+  function besideMe() { if (!G.S || G.HOSTMODE || hutNow || !G.map || !G.map.world || !G.player) return []; const P = G.player, me = meName();
+    return G.npcs.filter(n => n.cast && n.who && !n.host && n.who !== me && n.map === G.mapId && !n.hidden && Math.max(Math.abs(n.tx - P.tx), Math.abs(n.ty - P.ty)) === 1).map(n => n.who); }
+  function giftOf(sl) { if (!sl || sl.journal || sl.wbuff || sl.map || sl.drink != null) return null;
+    if (sl.give === 'find') return { item: sl.find.item || 'note', find: sl.find }; if (sl.give === 'note') return { item: 'note', note: sl.note }; if (sl.give) return { item: sl.give };
+    if (sl.take && !GIFT_NO(sl.take)) return { item: sl.take }; return null; }
+  async function giveFlow(g, fromHand) {
+    const who = besideMe(); if (!who.length) return false;
+    if (SECRET_GIFT[g.find ? g.find.item : g.item] && G.survivorVotesRead) { G.audio.sfx('bump'); G.toast('NOT ONCE THE VOTES ARE READ'); return false; }
+    let to = who[0]; if (who.length > 1) { const i = await G.ask(who.map(w => String(w).toUpperCase()).concat(['BACK'])); if (i < 0 || i >= who.length) return false; to = who[i]; }
+    const f = F(), rec = { id: 'g' + Date.now().toString(36) + Math.floor(Math.random() * 1e4), to, from: meName(), item: g.item, t: Date.now() };
+    if (fromHand) { if (f.hand !== g.item) return false; f.hand = null; }
+    else if (g.find) { const i = (f.finds || []).indexOf(g.find); if (i < 0) return false; f.finds.splice(i, 1); rec.find = { name: g.find.name, text: g.find.text || '', item: g.find.item || 'note' }; }
+    else if (g.item === 'note') { const t = (f.notes || [])[g.note]; if (t === undefined) return false; f.notes.splice(g.note, 1); rec.find = { name: 'NOTE', text: t || '', item: 'note' }; }
+    else if (g.item === 'idol') { if ((f.moreIdols || 0) > 0) f.moreIdols--; else if (f.idol === 2) f.idol = 0; else return false; }
+    else { if (!((f[g.item] || 0) > 0)) return false; f[g.item]--; }
+    (crew.gifts = crew.gifts || []).push(rec); crewSave(); wire.lastSent = ''; G.audio.sfx('select'); G.toast('GIVEN TO ' + String(to).toUpperCase()); G.autosave(); return true; }
+  function giftsIn() { if (!G.S || G.HOSTMODE || !crew.gifts || !crew.gifts.length) return; const me = meName(), mine = crew.gifts.filter(q => q.to === me); if (!mine.length) return;
+    crew.gifts = crew.gifts.filter(q => q.to !== me); mine.forEach(q => receive({ item: q.find ? (q.find.item || 'note') : q.item, name: q.find ? q.find.name : null, find: q.find || null })); crewSave(); }
+  G.survivorGive = { besideMe, giftOf, giveFlow, giftsIn };          // (tests)
   function packSlots() {                                         // every kind of thing in the pack, in the order it is shown
     const f = F(), out = [], idols = (f.idol === 2 ? 1 : 0) + (f.moreIdols || 0);
     if (f.packAt) return out;
@@ -1004,16 +1031,24 @@
        item back feels clunky"). The backpack opens with the cursor on it: A puts it away. A on anything else takes that out,
        and what you held goes in by itself: a swap. (This replaces 4 December's "the backpack button puts it away".) */
     /* ONE SQUARE A THING (2026-12-07): six bamboo are six squares. The hands are not in here: they are a spot of their own. */
-    const each = (n, sl) => { for (let i = 0; i < n; i++) out.push(sl); };
+    /* THE SPECIAL SPACE (Tom, 2026-12-12: "what if idols, advantages, and notes and things like that got their own special slots?";
+       "underneath the nine squares ... a space down there ... that can fill up"; "It wouldn't look the same as the nine squares. It would be
+       like an empty space where your icons start building up"; "And then you can click the icons"; no limit, "it would go down to a fourth
+       row and just extend"). What the catalogue marks special (SPECIAL), and a wrapped buff, takes none of the nine: spec, and free. */
+    const each = (n, sl) => { for (let i = 0; i < n; i++) out.push(sl); }, sp = id => !!SPECIAL[id];
     PILE.forEach(q => { if (f[q[0]] > 0 && EDIBLE(q[0])) each(f[q[0]], { icon: q[0], n: 1, name: WORD[q[0]] || q[1].toUpperCase(), eat: q[0], take: q[0] }); });
-    PILE.forEach(q => { if (f[q[0]] > 0 && !EDIBLE(q[0]) && q[0].indexOf('canteen') !== 0) each(f[q[0]], { icon: q[0], n: 1, name: WORD[q[0]] || q[1].toUpperCase(), says: 'Use it out on the set.', take: q[0] }); });
-    each(idols, { icon: 'idol', n: 1, name: 'HIDDEN IDOL', says: 'Play it at Tribal Council.' });
-    each(f.advantage || 0, { icon: 'advantage', n: 1, name: 'ADVANTAGE', says: 'Keep it secret.' });
-    (f.finds || []).forEach(n => out.push(n.item === 'wbuff' ? { icon: 'wbuff', n: 1, name: 'WRAPPED BUFF', wbuff: true, says: 'Open it.' } : { icon: n.item === 'idol' || n.item === 'advantage' || n.item === 'note' ? n.item : 'note', n: 1, name: String(n.name || 'A FIND').toUpperCase(), read: [n.name, n.text || ''] }));
-    (f.notes || []).forEach(t => out.push({ icon: 'note', n: 1, name: 'NOTE', read: ['NOTE', t || 'Nothing is written on it.'] }));
+    PILE.forEach(q => { if (f[q[0]] > 0 && !EDIBLE(q[0]) && q[0].indexOf('canteen') !== 0) each(f[q[0]], Object.assign({ icon: q[0], n: 1, name: WORD[q[0]] || q[1].toUpperCase(), says: 'Use it out on the set.', take: q[0] }, sp(q[0]) ? { spec: true, free: true } : {})); });
     out.push(JOURNAL.slot());                                      // THE JOURNAL (game_journal.js): always there, after the things, and it takes no square of the nine
+    each(idols, { icon: 'idol', n: 1, name: 'HIDDEN IDOL', says: 'Play it at Tribal Council.', give: 'idol', spec: sp('idol'), free: sp('idol') });
+    each(f.advantage || 0, { icon: 'advantage', n: 1, name: 'ADVANTAGE', says: 'Keep it secret.', give: 'advantage', spec: sp('advantage'), free: sp('advantage') });
+    (f.finds || []).forEach((n, i) => { const k = n.item === 'wbuff' ? 'wbuff' : n.item === 'idol' || n.item === 'advantage' || n.item === 'note' ? n.item : 'note', s = k === 'wbuff' || sp(k);
+      out.push(Object.assign(n.item === 'wbuff' ? { icon: 'wbuff', n: 1, name: 'WRAPPED BUFF', wbuff: true, says: 'Open it.' } : { icon: k, n: 1, name: String(n.name || 'A FIND').toUpperCase(), read: [n.name, n.text || ''], give: 'find', find: n }, s ? { spec: true, free: true } : {})); });
+    (f.notes || []).forEach((t, i) => out.push({ icon: 'note', n: 1, name: 'NOTE', read: ['NOTE', t || 'Nothing is written on it.'], give: 'note', note: i, spec: sp('note'), free: sp('note') }));
     return out;
   }
+  /* the backpack as the screen lays it out: the squares (at least nine, three to a row), then the special space after them, three to a row */
+  function packLayout() { const all = packSlots(), sq = all.filter(q => !q.spec), spec = all.filter(q => q.spec), n = Math.max(PACK.slots, Math.ceil(sq.length / PV.cols) * PV.cols), out = sq.slice();
+    while (out.length < n) out.push(null); out.gridN = n; return spec.length ? out.concat(spec).concat(new Array((PV.cols - spec.length % PV.cols) % PV.cols).fill(null)).concat([]) : out; }
   /* THE POCKETS (Tom, 2026-12-07, 08:45: "like how backpacks have a little water bottle spot"; "I want the map in its own pocket above
      the canteen"). The map and the canteen do not take one of the nine squares: each has a pocket of its own, under the hand. */
   const pockets = () => { const f = F(); return [f.map > 0 ? { icon: 'map', n: 1, name: 'MAP', map: true, take: 'map' } : null,
@@ -1047,8 +1082,10 @@
         if (o === 'RESET THIS GAME') { await G.resetMine(); return true; }
         if (o === 'GAME MENU') { await oldMenu(); return true; } return false; }
     }
+    if (w.kind === 'hand' && f.hand && !GIFT_NO(f.hand) && besideMe().length) { const i = await G.ask(['PUT AWAY', 'GIVE', 'BACK']); if (i === 1) return await giveFlow({ item: f.hand }, true); if (i !== 0) return false; }   // someone beside you: GIVE (2026-12-12)
     if (w.kind === 'hand') { if (f.hand && stow()) G.audio.sfx('move'); return false; }      // the hands: A puts it away, if a slot is free
     const sl = w.slot; if (!sl) return false;
+    { const g = w.pocket == null ? giftOf(sl) : null; if (g && besideMe().length) { const i = await G.ask([sl.take ? 'TAKE OUT' : sl.read ? 'READ' : 'LOOK', 'GIVE', 'BACK']); if (i === 1) return await giveFlow(g, false); if (i !== 0) return false; } }   // someone beside you: GIVE
     if (sl.map) { const i = await G.ask(['OPEN', 'TAKE OUT', 'BACK']); if (i === 0) { q.then = 'map'; return true; } if (i !== 1) return false; }
     else if (sl.drink != null) { const i = await G.ask([sl.drink ? 'DRINK' : 'EMPTY', 'TAKE OUT', 'BACK']); if (i === 0) { if (sl.drink) drink(); else await say('Empty. A well fills it.'); return false; } if (i !== 1) return false; }
     if (sl.take) { if (f[sl.take] > 0) { f[sl.take]--; if (!G.survivorHands.toHand(sl.take)) f[sl.take]++; } return true; }   // into your hands (HANDS, below): the view shuts so you can use it
@@ -1062,12 +1099,12 @@
   }
   const oldMenu = () => G.packOldMenu();                     // the engine's own list of words (story_hooks.js keeps it)
   async function openPack() {
-    const q = packView = { at: 'grid', r: 0, c: 0, s: 0, top: 0, slots: packSlots(), t: 0, tap: null };
+    const q = packView = { at: 'grid', r: 0, c: 0, s: 0, top: 0, slots: packLayout(), t: 0, tap: null };
     if (F().packAt) { q.at = 'side'; q.s = 0; } else if (F().hand) q.at = 'hand';   // it opens on what you hold: A puts it away
     G.input.clear(); G.audio.sfx('select');
     try {
       while (true) {
-        await G.frame(); q.t++; q.slots = packSlots();
+        await G.frame(); q.t++; q.slots = packLayout();
         const maxTop = Math.max(0, Math.ceil(q.slots.length / PV.cols) - PV.rows); q.top = Math.min(q.top, maxTop);
         let b = G.input.pop();
         if (q.tap) { const tp = q.tap; q.tap = null; const same = tp.at === q.at && (tp.at === 'mat' || tp.at === 'hand' || (tp.at === 'pocket' ? tp.k === q.k : false) || (tp.at === 'side' ? tp.s === q.s : tp.r === q.r && tp.c === q.c)); if (tp.at === 'shut') b = 'b'; else { q.at = tp.at; if (tp.at === 'side') q.s = tp.s; if (tp.at === 'pocket') q.k = tp.k; if (tp.at === 'grid') { q.r = tp.r; q.c = tp.c; } if (same) b = 'a'; else G.audio.sfx('move'); } }
@@ -1112,8 +1149,8 @@
     else if (w.slot && w.slot.map) { name = 'MAP'; act = 'A USE'; }
     else if (w.kind === 'hand') { name = f.hand ? 'IN HAND: ' + handName() : 'EMPTY HANDS'; const big = BOXES[f.hand] || HANDS_ONLY.indexOf(f.hand) >= 0; line = !f.hand ? '' : big ? 'Carried by hand.' : ''; act = f.hand && !big ? 'A PUT AWAY' : ''; }
     else if (w.slot) { const sl = w.slot; name = sl.name; if (sl.eat) { const base = sl.eat.replace(/_[cod]$/, ''), d = FOOD[base], lvl = /_c$/.test(sl.eat) ? d.cooked : /_d$/.test(sl.eat) ? d.dried : /_o$/.test(sl.eat) ? d.raw : d.open ? -1 : d.raw; line = lvl === -1 ? 'Shut. Crack it on a rock.' : !lvl ? 'Cook it first.' : 'Eat it: belly ' + STEP_NAME[lvl].toLowerCase() + '.'; act = 'A TAKE OUT'; } else if (sl.journal) { line = 'Yours to write in.'; act = 'A OPEN'; } else { line = sl.read ? 'Something is written.' : sl.says; act = sl.read ? 'A READ' : sl.take ? 'A TAKE OUT' : ''; } }
-    else { name = q.slots.length ? 'EMPTY' : 'EMPTY BACKPACK'; line = q.slots.length ? '' : 'Apart from sand.'; }
-    G.SURVIVOR_VIEW.pack({ at: q.at, r: q.r, c: q.c, k: q.k, s: q.s, top: q.top, slots: q.slots, gone, mat: hasMat(), hand: f.hand, pockets: pockets(), PV, SIDE, SP, name, line, act });
+    else { const any = q.slots.some(Boolean); name = any ? 'EMPTY' : 'EMPTY BACKPACK'; line = any ? '' : 'Apart from sand.'; }
+    G.SURVIVOR_VIEW.pack({ at: q.at, r: q.r, c: q.c, k: q.k, s: q.s, top: q.top, slots: q.slots, gridN: q.slots.gridN || PACK.slots, gone, mat: hasMat(), hand: f.hand, pockets: pockets(), PV, SIDE, SP, name, line, act });
   });
 
   const JOURNAL = window.SURVIVOR_G_JOURNAL(GAME);   // (game_journal.js, loaded before this file; it runs here)
@@ -1707,7 +1744,7 @@
     if (/^torch/.test(id0)) { if (!quiet) G.toast('A TORCH IS CARRIED BY HAND'); return false; }
     if (id0 === 'mat') { if (matCarried()) { if (!quiet) G.toast('ONE MAT IN A BACKPACK'); return false; } if (f.matAt) f.mat2 = 1; else f.mat = 1; f.hand = null; G.audio.sfx('select'); if (!quiet) G.toast('INTO YOUR BACKPACK: SLEEPING MAT'); G.autosave(); return true; }   // a mat in the hands goes to the mat's own place, if that is free: never a second one (2026-12-11)
     const id = id0;
-    if (!OWNED[id] && packRoom() < 1) { if (!quiet) G.toast('BACKPACK FULL'); return false; }   // nine slots, by this door too (the map and the canteen go to their pockets)
+    if (!OWNED[id] && !SPECIAL[id] && packRoom() < 1) { if (!quiet) G.toast('BACKPACK FULL'); return false; }   // nine slots, by this door too (the map and the canteen go to their pockets)
     f[id] = (f[id] || 0) + 1; f.hand = null; G.audio.sfx('select'); if (!quiet) G.toast('INTO YOUR BACKPACK: ' + WORD[id]); G.autosave(); return true;
   }
   function setDownHand() {                                       // hands onto the ground in front
@@ -1733,7 +1770,7 @@
      picks up a second. true: this one is not yours to take (and it said so). */
   /* THE CANTEEN AND THE MAP ARE THEIR OWNER'S (Tom, 2026-12-07: "they can be dropped and picked up by the player. But they're smart
      items that can't be picked up or moved by another player"). true: not yours to take (and it said so). */
-  const OWNED = CAT.VIEWS.OWNED();
+  const OWNED = CAT.VIEWS.OWNED(), SPECIAL = CAT.VIEWS.SPECIAL();   // SPECIAL: kept in the backpack's special space (packSlots)
   function notYours(here, item) {
     if (!OWNED[item]) return false; const g = ground().find(o => same(o, here));
     if (g && g.by && g.by !== 'HOST' && g.by !== 'ISLAND' && g.by !== meName()) { G.toast('THAT IS ' + String(g.by).toUpperCase() + '\'S ' + OWNED[item] + '.'); return true; }

@@ -1011,9 +1011,13 @@
     if (S.mat) { G.rect(16, 1, 128, 12, hi(q.at === 'mat')); G.rect(17, 2, 126, 10, EM); for (let i = 0; i < 9; i++) G.rect(24 + i * 14, 2, 1, 10, MT); G.rect(40, 1, 3, 12, WN); G.rect(117, 1, 3, 12, WN);
       G.rect(54, 3, 52, 9, EM); G.text('MAT', 71, 3, CR); }
     /* the inside: dark, with a square for each kind of thing */
-    G.rect(PV.gx - 2, PV.gy - 2, PV.cw * PV.cols + 2, PV.ch * PV.rows + 2, IN);
-    for (let i = 0; i < PV.cols * PV.rows; i++) { const c = i % PV.cols, r = Math.floor(i / PV.cols), x = PV.gx + c * PV.cw, y = PV.gy + r * PV.ch, on = q.at === 'grid' && q.r === r && q.c === c, sl = gone ? null : q.slots[q.top * PV.cols + i];
-      G.rect(x, y, PV.cw - 2, PV.ch - 2, on ? (blink ? AM : CR) : PW); G.rect(x + 1, y + 1, PV.cw - 4, PV.ch - 4, gone ? PW : on ? BT : LV);
+    /* THE SPECIAL SPACE (Tom, 2026-12-12): after the squares, no squares are drawn: the icons build up on the pack's own canvas, three
+       to a row; scroll down to them. S.gridN: how many places are squares. */
+    const GN = gone ? PV.cols * PV.rows : (S.gridN || PV.cols * PV.rows);
+    for (let r = 0; r < PV.rows; r++) if ((q.top + r) * PV.cols < GN) G.rect(PV.gx - 2, PV.gy - 2 + r * PV.ch, PV.cw * PV.cols + 2, PV.ch + (r === PV.rows - 1 || (q.top + r + 1) * PV.cols >= GN ? 2 : 0), IN);
+    for (let i = 0; i < PV.cols * PV.rows; i++) { const c = i % PV.cols, r = Math.floor(i / PV.cols), x = PV.gx + c * PV.cw, y = PV.gy + r * PV.ch, on = q.at === 'grid' && q.r === r && q.c === c, at = q.top * PV.cols + i, sl = gone ? null : q.slots[at];
+      if (at < GN) { G.rect(x, y, PV.cw - 2, PV.ch - 2, on ? (blink ? AM : CR) : PW); G.rect(x + 1, y + 1, PV.cw - 4, PV.ch - 4, gone ? PW : on ? BT : LV); }
+      else if (on) { G.rect(x, y, PV.cw - 2, 1, blink ? AM : CR); G.rect(x, y + PV.ch - 3, PV.cw - 2, 1, blink ? AM : CR); G.rect(x, y, 1, PV.ch - 2, blink ? AM : CR); G.rect(x + PV.cw - 3, y, 1, PV.ch - 2, blink ? AM : CR); }   // in the open space only a thin mark round what is picked
       if (sl) icon(sl.icon, x + 6, y + 4); }
     G.rect(PV.hx - 2, PV.gy - 2, PV.cw + 2, PV.ch * 3 + 2, IN);                                  // the middle column: the hands, then the two pockets
     if (!gone) { const x = PV.hx, y = PV.gy, on = q.at === 'hand'; G.rect(x, y, PV.cw - 2, PV.ch - 2, on ? (blink ? AM : CR) : AM); G.rect(x + 1, y + 1, PV.cw - 4, PV.ch - 4, CR); G.text('HAND', x + 3, y + PV.ch - 11, PW); if (S.hand) icon(S.hand, x + 6, y + 1); }
