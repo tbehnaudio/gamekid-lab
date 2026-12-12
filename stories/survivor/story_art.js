@@ -105,19 +105,17 @@
   };
   TP['v'] = p => foam(p, 'n'); TP['vs'] = p => foam(p, 's'); TP['vw'] = p => foam(p, 'w'); TP['ve'] = p => foam(p, 'e');
   TP['L'] = p => { base(p, TL); rip(p, 1, 3, 4, SK); rip(p, 9, 8, 5, SK); rip(p, 4, 13, 3, SK); p.px(13, 2, SA); p.px(6, 6, SA); p.px(11, 12, SA); };  // the lagoon: teal, deeper than you can stand in
-  /* CORAL (Tom, 2026-12-11, 23:58: "change the coral to make it not look like purple pearls ... more like coral"; "mix in some tiny little tubes";
-     "Different types ... a blend mix"; "A little repetition is fine"). A stand-in until the art push: one tile, three kinds growing together on
-     the reef: a branching coral (peach, pale tips), a round mound (rose, grooved), a clump of little tubes (amber, dark mouths), and a sprig. */
-  TP['R'] = p => { base(p, TL); p.px(13, 1, SA); p.px(1, 13, SA); p.px(8, 8, SA);   // still water over the reef (no ripple lines: they cut across the coral)
-    [[4, 11], [4, 10], [4, 9], [4, 8], [3, 7], [2, 6], [2, 5], [5, 7], [6, 6], [6, 5], [4, 7], [4, 6]].forEach(([x, y]) => p.px(x, y, PE)); [[2, 4], [6, 4], [4, 5]].forEach(([x, y]) => p.px(x, y, CR)); [[5, 11], [5, 10], [5, 9], [3, 8], [7, 7]].forEach(([x, y]) => p.px(x, y, RB));   // the branching one, its shaded side
-    p.rect(10, 2, 3, 4, RO); p.rect(9, 3, 5, 2, RO); p.px(10, 2, CR); p.px(9, 3, CR); p.px(11, 3, RB); p.px(12, 4, RB); p.px(10, 4, RB); p.rect(10, 6, 3, 1, RB); p.px(13, 5, RB);   // the mound, with its grooves
-    [[9, 11, 3], [11, 9, 5], [14, 11, 3]].forEach(([x, y, h]) => { p.rect(x, y, 1, h, AM); p.rect(x + 1, y, 1, h, WN); p.px(x, y, BT); p.px(x + 1, y, IN); });   // the tubes, standing apart: a lit rim, a dark mouth, a shaded side
-    [[7, 14], [7, 13], [6, 12], [8, 12]].forEach(([x, y]) => p.px(x, y, PE)); p.px(6, 11, CR); p.px(8, 11, CR);   // a sprig
-    /* UNDER THE WATER (Tom, 2026-12-12: "have like an effect like it's under the water instead of looking like it's on top"): the water is
-       laid back over the coral in a thin screen of dots (the old 8-bit way to show something seen through water), and the light catches
-       the surface in two short glints across it. */
-    for (let y = 0; y < 16; y += 2) for (let x = (y / 2) % 2; x < 16; x += 2) p.px(x, y, TL);
-    p.rect(3, 3, 3, 1, SK); p.rect(10, 9, 2, 1, SK); p.px(12, 13, SK);
+  /* CORAL (Tom, 2026-12-11, 23:58: "not look like purple pearls ... more like coral"; "Different types ... a blend mix"; 2026-12-12, 12:09:
+     "maybe they can be like a little bit ... some pink and purple. And ... the background tile I think probably needs to be the same"; "I feel
+     like the way that they were before was better, but just the shapes were not good"). A stand-in until the art push, on the same still
+     water: the first colours (peach, rose, amber; Tom: "the original color of the coral was better ... And then the shapes are better now")
+     in the new shapes: a staghorn with pale tips, a sea fan with the water showing through its mesh, and a small sprig. */
+  TP['R'] = p => { base(p, TL); p.px(13, 1, SA); p.px(1, 2, SA); p.px(8, 15, SA);   // still water over the reef
+    [[4, 14], [4, 13], [4, 12], [4, 11], [4, 10], [4, 9], [4, 8], [3, 11], [2, 10], [2, 9], [1, 8], [5, 10], [6, 9], [6, 8], [7, 7], [3, 8], [3, 7], [5, 7], [5, 6], [2, 7]].forEach(([x, y]) => p.px(x, y, PE));   // the staghorn
+    [[1, 7], [2, 6], [3, 6], [5, 5], [7, 6], [4, 7]].forEach(([x, y]) => p.px(x, y, CR)); p.px(5, 13, RB); p.px(5, 12, RB); p.px(5, 11, RB);   // its pale tips, its shaded side
+    for (let y = 2; y <= 8; y++) for (let x = 8; x <= 15; x++) { const d = Math.hypot(x - 11.5, y - 8.5); if (d <= 4.6 && y <= 8) p.px(x, y, (x + y) % 3 === 0 && d < 3.8 ? TL : RO); }   // the fan, the water through its mesh
+    [[11, 9], [11, 10], [12, 9]].forEach(([x, y]) => p.px(x, y, RB));   // its foot
+    [[12, 14], [12, 13], [11, 12], [13, 12], [11, 11], [14, 11]].forEach(([x, y]) => p.px(x, y, AM)); p.px(11, 11, BT); p.px(14, 11, BT); p.px(13, 13, WN);   // a sprig
   };   // reef: coral under the water
   TP['K'] = p => { base(p, SA); const y = WAVE ? 6 : 4; p.rect(1, y, 9, 1, CR); p.rect(3, y + 1, 10, 1, SK); p.rect(8, y + 7, 7, 1, CR); p.rect(6, y + 8, 8, 1, SK); p.px(0, y + 1, CR); p.px(15, y + 7, SK); };   // breakers: the swell folding over the outer reef
   TP['W'] = p => { base(p, SA); rip(p, 3, 5, 4, SK); rip(p, 10, 11, 4, SK); p.px(1, 13, TL); p.px(13, 2, TL); p.px(7, 8, TL); };                       // deep sea
@@ -215,6 +213,9 @@
   TP['G'] = p => { grass(p);                                                                                                                         // gasau, the tall reed of the dry grassland: clumps of thin blades with pale plumes. Open ground: you walk through it
     [[2, 9, 5], [3, 8, 6], [5, 10, 4], [10, 3, 5], [11, 2, 6], [13, 4, 4], [7, 14, 2], [8, 13, 3], [14, 12, 4], [15, 13, 3], [0, 13, 3]].forEach(([x, y, n], i) => { p.rect(x, y, 1, n, i % 3 === 1 ? TL : EM); });
     [[3, 6], [11, 0], [8, 11], [14, 10]].forEach(([x, y]) => { p.rect(x, y, 1, 2, BT); p.px(x + 1, y + 1, BT); p.px(x - 1, y + 1, AM); }); };                // the plumes, bent over by the wind
+  TP['Gr'] = p => { TP['p'](p);                                                                                                                      // the same reed on bare rock ground, its tufts standing on the rock itself (Tom, 2026-12-12: at Tavua's north tip the shrubs "are very dotted and blocky. Maybe they need to be like green shrubs with the background of the actual ground")
+    [[2, 9, 5], [3, 8, 6], [5, 10, 4], [10, 3, 5], [11, 2, 6], [13, 4, 4]].forEach(([x, y, n], i) => { p.rect(x, y, 1, n, i % 3 === 1 ? TL : EM); });
+    [[3, 6], [11, 0]].forEach(([x, y]) => { p.rect(x, y, 1, 2, BT); p.px(x + 1, y + 1, BT); p.px(x - 1, y + 1, AM); }); };
   /* ---- the dry islands' own plants (2026-12-01, from SET_RESEARCH.md section 16). Drawn to be told apart at a glance. ---- */
   const casuarinaOn = ground => p => { ground(p);                                                                                                                          // nokonoko, the casuarina: the tree of burnt, broken country. A thin straight trunk, an open crown you can see through, grey-green needles that hang like hair
     p.rect(8, 4, 1, 12, WN); p.px(7, 15, IN); p.px(9, 15, IN); p.px(8, 15, IN);

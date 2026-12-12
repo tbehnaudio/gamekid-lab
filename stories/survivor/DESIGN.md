@@ -6292,3 +6292,16 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   and is still a firewood tree. Counts unchanged; 10 tests pass.
 - **Coral** (story_art.js): the water laid back over it in a thin screen of dots, and two short glints of light across the surface. A
   stand-in until the art push.
+
+### 2026-12-12, 12:07 to 12:45: rock-ground reeds, piers on the slant, notches everywhere, the coral again. BUILT
+- **Tom:** at Tavua's north tip the green shrubs on the brown rock ground "are very dotted and blocky. Maybe they need to be like green
+  shrubs with the background of the actual ground ... Let's just run that pass now"; "the angled tiles were not applied to the northeast
+  pier. or any of the piers"; "You only did that trail examination in Tavua. I'm seeing some on Monuriki"; the coral: "a little bit ...
+  some pink and purple. And ... the background tile ... the same"; "I feel like the way that they were before was better, but just the
+  shapes were not good"; "the original color of the coral was better ... And then the shapes are better now".
+- **Built:** the reed on bare rock ground is its own tile ('Gr'), its tufts drawn on the rock, not on a square of grass. A pier's edge over
+  the water slants where it steps (the water half stays water). Any square with path on three sides is made path as each room is drawn, so
+  the bare rock ground and every path are covered, not only the trails (the wells are left). The coral: the first colours (peach, rose,
+  amber) in new shapes, a staghorn, a sea fan with water through its mesh, and a sprig; the dot screen of the last try is gone.
+- **Note:** a pier that does not run at exactly 45 degrees still shows short straight bits between its slants (it shifts one tile every
+  one or two rows). Snapping piers to 45 degrees would end that; not done, Tom to say.
