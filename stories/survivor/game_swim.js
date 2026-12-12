@@ -101,7 +101,7 @@
   const held = () => G.input && G.input.held && ['up', 'down', 'left', 'right'].some(d => G.input.held(d));
   const stepOpen = (dx, dy) => { const P = G.player, x = P.tx + dx, y = P.ty + dy, t = G.map.t[y] && G.map.t[y][x]; return typeof t === 'string' && !G.SOLID.has(t) && !G.things.blocked(G.mapId, x, y) && !G.npcs.some(n => n.map === G.mapId && !n.hidden && n.tx === x && n.ty === y); };
   const step = (dx, dy, dir) => { const P = G.player; P.dir = dir || P.dir; P.mx = dx; P.my = dy; P.prog = 0; P.moving = true; P.speed = 1; };
-  let wasMoving = false, lastDir = null, glideLeft = 0, still = 0, driftAt = 0, drifting = false;
+  let wasMoving = false, lastDir = null, glideLeft = 0, still = 0, driftAt = 0, drifting = false, gliding = false;
   function swimFrame() {
     if (G.state.scene !== 'world' || !G.map || !G.map.world || !G.S) return;
     const P = G.player, f = F();
@@ -114,9 +114,12 @@
     if (storm() && inWater() && !G.busy) { ashore('THE SEA IS CLOSED IN A STORM'); return; }
     if (G.busy || G.dlg || G.listUI) { wasMoving = P.moving; return; }
     /* the glide: let go while swimming and you go on a little */
-    if (!P.moving && !wasMoving) drifting = false;
-    if (P.moving) { if (drifting) glideLeft = 0; else { glideLeft = sw ? SW.glide : 0; lastDir = P.dir; still = 0; } }
-    else if (!drifting && wasMoving && sw && glideLeft > 0 && !held()) { const d = DIRS[lastDir]; glideLeft--; if (d && stepOpen(d[0], d[1])) step(d[0], d[1], lastDir); }
+    if (!P.moving && !wasMoving) drifting = gliding = false;
+    if (held()) gliding = false;
+    /* (a glide step is a step too: it must not top the glide up again, or a tap swims on for ever. Tom, 18:37: "when you just press an
+       arrow direction, it just keeps going. It's not a glide.") */
+    if (P.moving) { if (drifting) glideLeft = 0; else if (!gliding) { glideLeft = sw ? SW.glide : 0; lastDir = P.dir; still = 0; } }
+    else if (!drifting && wasMoving && sw && glideLeft > 0 && !held()) { const d = DIRS[lastDir]; glideLeft--; if (d && stepOpen(d[0], d[1])) { gliding = true; step(d[0], d[1], lastDir); } }
     /* the current: still on the surface, it takes you straight in, a tile at a time */
     if (sw && !P.moving && !held()) { still += 1 / 60;
       if (still >= SW.idle && Date.now() >= driftAt) { const h = here(), R = areaFor(h[0], h[1]); driftAt = Date.now() + SW.drift * 1000;
