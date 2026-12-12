@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage as ndi
 from playwright.sync_api import sync_playwright
 G = json.load(open('/home/claude/gamekid-lab/stories/survivor/set_game.json'))
-MIN, MAX, FULL = 5, 10, 500           # tiles at the thinnest, tiles at the widest, and the real width (m) that earns the widest  (C)
+MIN, MAX, FULL = 4, 7, 500           # tiles at the thinnest, tiles at the widest, and the real width (m) that earns the widest  (C)
 WIN = 130
 VIEWS = [('tavua', 'tavua_se_camp', 'TAVUA SOUTH-EAST CAMP'), ('tavua', 'tavua_ne_camp', 'TAVUA NORTH-EAST CAMP'), ('tavua', 'tavua_s_camp', 'TAVUA SOUTH CAMP'), ('monuriki', 'monuriki_camp', 'MONURIKI CAMP'),
          ('monu', 'monu_sw_camp', 'MONU SOUTH-WEST CAMP'), ('mana', 'mana_beach', 'MANA CHALLENGE BEACH'), ('mana', 'mana_north', 'MANA NORTH POINT'), ('yadua', 'yadua_spit', 'YADUA SAND TRIANGLE')]
@@ -32,7 +32,7 @@ with sync_playwright() as p:
         w = MIN + (MAX - MIN) * np.minimum(1, wr / FULL) ** 0.7; w = ndi.gaussian_filter(w, 5); lagf = ndi.gaussian_filter(lag.astype(float), 5) > 0.5
         sway = ndi.gaussian_filter(np.random.RandomState(7).rand(WIN, WIN), 4); sway = (sway - sway.mean()) / sway.std() * 0.8     # a little wander, so no edge is ruled
         B = np.full(A.shape, 'W'); reef = water & (d <= w + sway); B[reef] = 'L'
-        B[reef & lagf & (d > 3.2) & (d <= w + sway - 2.5)] = 'G'
+        B[reef & lagf & (d > 2.2) & (d <= w + sway - 1.8)] = 'G'
         B[reef & (d > w + sway - 1.2) & (np.random.RandomState(3).rand(WIN, WIN) > 0.45)] = 'K'   # breakers on the outer edge
         B[(B == 'L') & (d > 2.5) & (ndi.gaussian_filter(np.random.RandomState(5).rand(WIN, WIN), 1.2) > 0.56)] = 'R'   # coral in patches, as now
         B[A == 'w'] = 'w'; B[A == '#'] = '#'; B[A == 's'] = 's'; B[pier] = 'p'
@@ -46,12 +46,14 @@ with sync_playwright() as p:
         def paint(M, head):
             im = np.zeros((WIN, WIN, 3), np.uint8)
             for ch, col in COL.items(): im[M == ch] = col
-            im = Image.fromarray(im).resize((386, 386), Image.NEAREST); dr = ImageDraw.Draw(im); dr.rectangle([0, 0, 386, 26], fill=(20, 20, 24)); dr.text((8, 3), head, font=small, fill=(255, 255, 255)); return im
+            im = Image.fromarray(im).resize((386, 386), Image.NEAREST); dr = ImageDraw.Draw(im); k = 386 / WIN; dr.rectangle([193 - 6.66 * k, 193 - 4.63 * k, 193 + 6.66 * k, 193 + 4.63 * k], outline=(255, 235, 90), width=2)   # what the player's screen shows, standing at the water's edge (213 by 148 dots, 16 to a tile)
+            dr.rectangle([0, 0, 386, 26], fill=(20, 20, 24)); dr.text((8, 3), head, font=small, fill=(255, 255, 255)); return im
         sheet = Image.new('RGB', (780, 386 + 34 + 40), (20, 20, 24)); dr = ImageDraw.Draw(sheet); dr.text((10, 6), title, font=font, fill=(255, 255, 255)); sub = 'real reef here: %d m' % round(wm); dr.text((770 - dr.textlength(sub, font=small), 8), sub, font=small, fill=(200, 200, 210))
         sheet.paste(paint(A, 'NOW: deep at %d tiles' % round(n1)), (0, 34)); sheet.paste(paint(B, 'STYLIZED: deep at %d tiles' % round(n2) + (' (lagoon at %d)' % round(n2l) if n2l < n2 - 1 else '')), (394, 34))
         xx = 10; yy = 386 + 34 + 10
         for name, ch in [('sand', 's'), ('reef flat', 'L'), ('coral', 'R'), ('lagoon', 'G'), ('breakers', 'K'), ('deep', 'W')]:
-            dr.rectangle([xx, yy, xx + 18, yy + 18], fill=COL[ch], outline=(255, 255, 255)); dr.text((xx + 24, yy - 1), name, font=small, fill=(230, 230, 235)); xx += 40 + dr.textlength(name, font=small)
+            dr.rectangle([xx, yy, xx + 18, yy + 18], fill=COL[ch], outline=(255, 255, 255)); dr.text((xx + 24, yy - 1), name, font=small, fill=(230, 230, 235)); xx += 36 + dr.textlength(name, font=small)
+        dr.rectangle([xx, yy, xx + 24, yy + 18], outline=(255, 235, 90), width=2); dr.text((xx + 30, yy - 1), 'your screen', font=small, fill=(230, 230, 235))
         sheet.save('out/styl_%s.png' % zid); print(title, 'real', round(wm), 'm; now', round(n1), '; stylized', round(n2), '; to lagoon', round(n2l), flush=True)
     b.close()
 json.dump(rows, open('out/styl_table.json', 'w'))
