@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage as ndi
 from playwright.sync_api import sync_playwright
 G = json.load(open('/home/claude/gamekid-lab/stories/survivor/set_game.json'))
-MIN, MAX, FULL = 4, 14, 500           # tiles at the thinnest, tiles at the widest, and the real width (m) that earns the widest  (C)
+MIN, MAX, FULL = 5, 10, 500           # tiles at the thinnest, tiles at the widest, and the real width (m) that earns the widest  (C)
 WIN = 130
 VIEWS = [('tavua', 'tavua_se_camp', 'TAVUA SOUTH-EAST CAMP'), ('tavua', 'tavua_ne_camp', 'TAVUA NORTH-EAST CAMP'), ('tavua', 'tavua_s_camp', 'TAVUA SOUTH CAMP'), ('monuriki', 'monuriki_camp', 'MONURIKI CAMP'),
          ('monu', 'monu_sw_camp', 'MONU SOUTH-WEST CAMP'), ('mana', 'mana_beach', 'MANA CHALLENGE BEACH'), ('mana', 'mana_north', 'MANA NORTH POINT'), ('yadua', 'yadua_spit', 'YADUA SAND TRIANGLE')]
