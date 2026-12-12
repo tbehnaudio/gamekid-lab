@@ -229,7 +229,9 @@
       let S = null; if (fromA) { for (let k = 0; k <= n; k++) if (sea(k)) { S = at(k); break; } } else { for (let k = n; k >= 0; k--) if (sea(k)) { S = at(k); break; } }
       const E = fromA ? b : a, L = fromA ? a : b, dx = E[0] - S[0], dy = E[1] - S[1], m = Math.min(Math.abs(dx), Math.abs(dy)), C = [S[0] + Math.sign(dx) * m, S[1] + Math.sign(dy) * m];
       const line = [L, S, C, E]; return fromA ? line : line.reverse(); });
-    SET.piers.forEach(t => lay(t, 3, (x, y) => PIER.add(x + y * 65536))); }
+    SET.piers.forEach((t, i) => lay(t, 3, (x, y) => { PIER.add(x + y * 65536); PIER_OF.set(x + y * 65536, i); })); }
+  const PIER_OF = new Map();
+  G.islandPierOf = (x, y) => { if (!piersLaid) layPiers(); const i = PIER_OF.get(x + y * 65536); return i == null ? null : i; };   // which of the set's piers a tile is on (data.js: a pier is the ground of the camp at its shore end)
    // things placed by hand on the real set (set_handmade.json): rocks, a crag, a ledge
   /* EVERY CAMP HAS THE SAME TO LIVE ON (Tom, 2026-12-06: "I want all the islands to be balanced ... we can make them all equal right
      now to our best guess and then tune later"). Measured within a tribe's reach of its beach (36 tiles), the five camps ran

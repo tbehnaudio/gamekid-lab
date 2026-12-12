@@ -27,7 +27,7 @@ with sync_playwright() as p:
     ok("every camp: 20 bamboo stands, 12 to 60 out (it was 5, 20 to 50)", all(c["bamboo"] == 20 for c in cnt.values()) and all(v["stands"][0] == 20 and v["stands"][1] >= 12 and v["stands"][2] <= 60 for v in r.values()), cnt)
     ok("every camp: the flint rock 90 to 110 out, the longest trip (2026-12-10; it was 50 to 60)", all(v["flint"][0] >= 90 and v["flint"][1] <= 110 for v in r.values()))
     # THE NORTH-EAST PIER is the North-East camp's
-    pier = ev("() => { const G = %s, P = G.ISLAND_SET.piers[2]; const out = []; for (let k = 0; k <= 10; k++) { const x = Math.round(P[0][0] + (P[1][0] - P[0][0]) * k / 10), y = Math.round(P[0][1] + (P[1][1] - P[0][1]) * k / 10); out.push(G.survivorCampOf(x, y)); } return out; }" % G)
+    pier = ev("() => { const G = %s, P = G.ISLAND_SET.piers[2]; const out = []; for (let i = 0; i < P.length - 1; i++) for (let k = 0; k <= 10; k++) { const x = Math.round(P[i][0] + (P[i + 1][0] - P[i][0]) * k / 10), y = Math.round(P[i][1] + (P[i + 1][1] - P[i][1]) * k / 10); out.push(G.survivorCampOf(x, y)); } return out; }" % G)   # (every leg: since 2026-12-12 a pier is a 45-degree run and a straight one)
     ok("the whole North-East Pier is the North-East camp's ground, shore to end", all(q == "TAVUA: NORTH-EAST CAMP" for q in pier), pier)
     # REMOVE ALL COMPUTER PLAYERS, before a season
     pg.click("#tools [data-tool=gear]"); pg.wait_for_timeout(500)

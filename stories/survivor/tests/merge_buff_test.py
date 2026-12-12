@@ -22,10 +22,13 @@ for i in range(6):
 check("the host's hand-out lands in the backpack as a find", ev("() => (G.S.flags.finds || []).filter(n => n.item === 'wbuff').length") == 1, ev("() => G.S.flags.finds"))
 pg.keyboard.press("Escape"); pg.wait_for_timeout(700)
 seen = []; found = False
-for i in range(24):
-    n = ev("() => (G.survivorPackSlot() || {}).name"); seen.append(n)
-    if n == "WRAPPED BUFF": found = True; break
-    pg.keyboard.press("ArrowRight" if i % 4 != 3 else "ArrowDown"); pg.wait_for_timeout(160)
+for r in range(8):   # (2026-12-12: a wrapped buff is a note, so it sits in the open space under the squares: walk the rows, left to right)
+    for c in range(3):
+        n = ev("() => (G.survivorPackSlot() || {}).name"); seen.append(n)
+        if n == "WRAPPED BUFF": found = True; break
+        if c < 2: pg.keyboard.press("ArrowRight"); pg.wait_for_timeout(160)
+    if found: break
+    pg.keyboard.press("ArrowLeft"); pg.keyboard.press("ArrowLeft"); pg.keyboard.press("ArrowDown"); pg.wait_for_timeout(160)
 check("it shows in the backpack as WRAPPED BUFF", found, seen)
 L.shot("merge_wrapped.png") if hasattr(L, "shot") else pg.screenshot(path="/home/claude/shots/merge/6_wrapped.png")
 pg.keyboard.press("z"); pg.wait_for_timeout(900)
