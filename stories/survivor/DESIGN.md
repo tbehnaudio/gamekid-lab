@@ -6373,6 +6373,12 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   up ("That sounds right to me").
 - Raft paddles: "when you build the raft, it just comes with the paddles"; "they just paddle themselves technically and your character just
   kind of sits there"; "even if the pole's in your hands ... you would still paddle." Nothing to swap: steer and fish with the pole held.
+- Drift: an empty raft "should just come straight to where it is ... drift straight to the shore and it could still end up being far from
+  camp"; "the same should be for a player who sits out there. They should just drift straight."
+- Offline: "an offline player should [not] be able to hog a raft" (it drifts in and they are set on the sand beside it, still showing);
+  "But an offline player should be able to hog a chair. Or a bed." One setting per kind of thing in the catalogue (kept while offline: yes
+  or no), not a one-off for the raft.
+- Storms: "the trap will break and the raft will break too." One setting per kind of thing (a storm breaks it: yes or no).
 
 ### 2026-12-12, 15:20: the light round you at night glides. BUILT
 - Tom: "the light animation that follows the character in the dark ... it jumps from square to square it needs to be smooth". The dim circle
