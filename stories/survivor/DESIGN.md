@@ -6448,7 +6448,10 @@ all the work in a batch.")
   punishing somebody. So, what if idols, advantages, and notes and things like that got their own special slots?"): a row "underneath the
   nine squares ... a space down there ... that can fill up", with no squares drawn: "It wouldn't look the same as the nine squares. It
   would be like an empty space where your icons start building up." "And then you can click the icons" (to read, use or give). Idols, advantages, notes and keys go there, never in the 9 squares. It is
-  in the backpack, so a set-down backpack still shows it. No limit: when the space fills it grows another row below ("it would go down to a fourth row and just extend"). Give works from it like any square.
+  in the backpack, so a set-down backpack still shows it. No limit: when the space fills it grows another row below ("it would go down to a fourth row and just extend"). The backpack scrolls down to the extra rows ("that's correct it would scroll down").
+  What goes there: idols, advantages, notes, keys, tree mail letters and clues, the immunity necklace, any reward tokens; one switch per
+  item in the catalogue ("goes in the special space"), so the host decides for anything new. Flint, machete and food stay in the squares
+  (their limits are the camp economy). "that sounds right and they could always be changed later". Give works from it like any square.
 - The batch: put live first so Tom can look at it; the full sweep after ("I don't want the sweep to happen before it gets put on so I can
   view it").
 
