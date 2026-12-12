@@ -6408,8 +6408,8 @@ all the work in a batch.")
 - The raft holds one ("One person per raft", after weighing two). You get on from the beach or from the water: swim up, press A ("That all
   makes sense"), so a raft that drifted off empty can be fetched by swimming.
 - The host in the water swims at his walking speed: "normal speed as walking on land. No slowdown." "But I still want the driftiness":
-  the same glide as everyone's. (Whether the buoys and bounds stop him:
-  still to settle.)
+  the same glide as everyone's. The same buoys hold
+  him as everyone ("Yes, I want the easy one. Same buoys for me."); he gets to any water by roam mode or the swimmer list.
 
 ### 2026-12-12, 15:20: the light round you at night glides. BUILT
 - Tom: "the light animation that follows the character in the dark ... it jumps from square to square it needs to be smooth". The dim circle
