@@ -6013,3 +6013,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - With the backpack on the beach a speared fish has nowhere to go. Claude proposed they stay threaded on the spear, 3 at most. Tom: "Do you think only two fish should stack on the spear?" then "Could even do one on a spear", then, after the trade was put to him (one means a swim back for every fish, slower than the shore): "I guess let's keep it two."
 - **So:** on a dive a speared fish stays on the spear, two at most (a dial). A full spear means a swim back to unload. From the shore nothing changes: a fish goes into the backpack as now.
 - STILL OPEN: whether others see that you carry "something" from a dive without seeing what.
+
+### 2026-12-11, 19:58: a loaded spear, dropped and picked up. LOGGED, NOT BUILT
+- Tom: "When a loaded spear is dropped, the fish just stay on it. And when there's only room for one, one fish goes in and the other fish stays on it."
+- So: a spear set down keeps its fish, and whoever picks it up has the spear and the fish. With the backpack on, fish go from the spear into the backpack as far as there is room; what does not fit stays on the spear.
+- On running from the water, Tom: "You could run with both a spear and your item if you wanted to, but I was just trying to make you think through the different scenarios of dropping and picking up to make sure it all worked out." Both are allowed: carry both, or put the spear down first.
+- "A find shows to others as a small something, not what it is": Tom, "I think we already discussed this." Taken as settled from his words about being "less noticeable" with only the little item in hand: a find in the hand can be seen, and what it is cannot. To change if he says otherwise.
