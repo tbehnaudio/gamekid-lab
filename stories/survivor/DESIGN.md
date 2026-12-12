@@ -6143,3 +6143,5 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **Built** (`world.js`, `SOFTEN` and `softened`): inside one box round that edge the country is read from a place a few tiles to one side (a slow wander and a quick one), fading to nothing at the box's rim. The edge wanders like every other; nothing outside the box changes; the chart and the base truth are not touched. A second ruled edge found later is one more line in `SOFTEN`.
 - Tests: the opening's stage (it is near), the opening, the coast, the far view, the views, boats; the three checks: pass. `world.js` changed, and this is the fourth small build since the sweep: a full sweep is due and was started.
 
+### 2026-12-12, 00:08 to 01:05: the full sweep after four small builds. DONE
+- 162 tests at PR 610, 56 minutes: all pass. `small_things_test` failed once while the machine was busy and passes when run alone.
