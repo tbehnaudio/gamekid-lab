@@ -74,7 +74,7 @@
         out.push({ x, y, dir, k, sc }); } });
     return out; }
   /* ---------------- going down ---------------- */
-  const canDive = () => { if (!G.S || F().boat || G.busy) return false; const w = G.map && G.map.world, P = G.player; if (!w) return false; return G.islandGround(w.x0 + P.tx, w.y0 + P.ty) === 'W' && !!SWIM.areaFor(w.x0 + P.tx, w.y0 + P.ty); };
+  const canDive = () => { if (!G.S || F().boat || F().raft || G.busy) return false; const w = G.map && G.map.world, P = G.player; if (!w) return false; return G.islandGround(w.x0 + P.tx, w.y0 + P.ty) === 'W' && !!SWIM.areaFor(w.x0 + P.tx, w.y0 + P.ty); };
   let now = null; G.survivorDiving = false;
   async function dive(snorkel) {
     const w = G.map.world, P = G.player, wx = w.x0 + P.tx, wy = w.y0 + P.ty, R = SWIM.areaFor(wx, wy); if (!R) return;

@@ -116,6 +116,7 @@ window.SURVIVOR_G_FISH = function (HOST) {
   async function netCast(x, y) {
     const P = G.player, w = HOST.ISLAND.where(G.mapId, x, y);
     const mate = G.npcs.some(n => n.cast && !n.hidden && n.map === G.mapId && Math.max(Math.abs(n.tx - P.tx), Math.abs(n.ty - P.ty)) <= NET.near);
+    if (HOST.F().raft) return say('Not from the raft. It holds one, and a net takes two.');   // (Tom, 2026-12-12: "the raft can only hold one person and the net requires two")
     if (!mate) return say('A net takes two. Someone has to stand by you.');
     /* OPEN WATER TOO (Tom, 2026-12-09, night: "for the net to be able to be used on the shore and the shoals, just like how everything else").
        No shoal here: one fish a cast, and the water wants a rest before the next (NET.rest), so two people with a net do not beat the slow floor. */

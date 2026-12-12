@@ -497,6 +497,7 @@
     idol:    { hold: false, icon: p => { p.rect(2, 0, 4, 8, IN); p.rect(3, 1, 2, 6, BT); p.px(3, 2, RB); p.rect(3, 5, 2, 1, AM); } },
     advantage: { hold: false, icon: p => { p.rect(1, 1, 6, 6, IN); p.rect(2, 2, 4, 4, CR); p.rect(3, 3, 2, 1, IN); p.px(4, 5, RB); p.px(3, 5, RB); } },
     journal: { hold: false, icon: p => { p.rect(1, 0, 7, 8, IN); p.rect(2, 1, 5, 6, RB); p.rect(1, 0, 2, 8, IN); p.rect(3, 2, 3, 1, CR); p.rect(3, 4, 3, 1, CR); p.px(7, 7, PW); } },   // a small bound book (a stand-in)
+    snorkel: { icon: p => { p.rect(0, 2, 6, 4, IN); p.rect(1, 3, 4, 2, SK); p.rect(6, 3, 1, 2, IN); p.rect(7, 0, 1, 6, IN); p.px(7, 0, RB); p.px(2, 3, CR); } },   // a mask and its tube
     key:     { hold: false, icon: p => { p.rect(0, 1, 4, 4, IN); p.rect(1, 2, 2, 2, AM); p.px(1, 2, BT); p.rect(4, 2, 4, 2, IN); p.rect(4, 2, 3, 1, AM); p.rect(5, 4, 1, 2, IN); p.rect(7, 4, 1, 2, IN); p.px(5, 4, AM); } },   // a little brass key
     note:    { hold: false, icon: p => { p.rect(1, 0, 6, 8, IN); p.rect(2, 1, 4, 6, BT); p.rect(3, 2, 2, 1, WN); p.rect(3, 4, 2, 1, WN); } },
     coconut: { hold: false, icon: p => { p.disc(4, 4, 3, IN); p.disc(4, 4, 2, WN); p.px(3, 3, AM); p.px(5, 3, IN); } },
@@ -607,6 +608,16 @@
       p.rect(3, y + bob, 10, 6, C.IN); p.rect(4, y + bob, 8, 5, C.AM); p.rect(3, y + bob, 10, 1, C.BT); p.rect(5, y + 4 + bob, 6, 1, C.WN);
       if (dir === 'down') { p.rect(6, y + 6 + bob, 4, 1, C.IN); p.px(4, y + 5 + bob, C.SK); p.px(11, y + 5 + bob, C.SK); } else p.rect(6, y - 1 + bob, 4, 1, C.IN);   // the bow
     }
+  });
+  /* THE RAFT, RIDDEN (game_raft.js; Tom, 2026-12-12: "when you build the raft, it just comes with the paddles ... they just paddle
+     themselves technically and your character just kind of sits there"). Bamboo poles lashed side by side under the person, a paddle on
+     each side that dips in turn as it moves. */
+  G.addAddon('raft', function (p, dir, f, m) {
+    const y = m.bodyY + 5, side = dir === 'left' || dir === 'right';
+    p.rect(0, y, 16, 6, C.IN); for (let k = 0; k < 4; k++) p.rect(1 + k * 4, y + 1, 3, 4, k % 2 ? C.AM : C.BT); p.rect(0, y + 2, 16, 1, C.WN);   // the poles and a lashing across
+    const dip = f ? 1 : 0;                                                                                       // the paddles: one down while the other is up
+    if (side) { p.rect(3, y - 3 + dip, 1, 4, C.WN); p.rect(2, y + 1 + dip, 3, 2, C.WN); p.rect(12, y - 3 + (1 - dip), 1, 4, C.WN); p.rect(11, y + 1 + (1 - dip), 3, 2, C.WN); }
+    else { p.rect(0, y - 2 + dip, 1, 5, C.WN); p.rect(0, y + 3 + dip, 2, 2, C.WN); p.rect(15, y - 2 + (1 - dip), 1, 5, C.WN); p.rect(14, y + 3 + (1 - dip), 2, 2, C.WN); }
   });
   /* THE TRIBE BOATS (Tom, 2026-12-03: "real boats ... I want the design of these boats to be very nice and the little people to
      look very good in them"; "they kind of look maybe a little bit islandy but they're still kind of normal little fishing
