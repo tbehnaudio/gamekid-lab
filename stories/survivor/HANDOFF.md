@@ -28,7 +28,7 @@ Update this page at the end of every work session. Last updated 2026-12-10 (afte
 - "Turn this into a prompt": hold decisions as one copyable list, build nothing, until he pastes it back.
 - Tests (Tom, 2026-12-11): on each build run the checks and the tests for what changed, then merge; run the full sweep (about 50 minutes) once after a few builds or at the end of a session, not on every small build. Say in the report which was run.
 - After every build, say whether a full sweep is due (Tom, 2026-12-11: "make a determination like hey I recommend that we do a full test"). Recommend one when any of these holds (C): 3 builds since the last sweep; a build touched a shared file (`data.js`, `crew.js`, `world.js`, `catalog.js` numbers, `events.js`); a number in the economy changed; before Tom shows the game to anyone. Keep the count on the line below.
-- Since the last full sweep (2026-12-11, 23:45, 162 tests, at PR 605): 4 small builds (the far view sharp; Mana all reef; the coral's picture; the ruled edge on Monuriki softened: `world.js`). **A full sweep is due** (started 2026-12-12, 00:15; record it here). OPEN: how a tribe's name change should work (the scoreboard and `firePaid` key a tribe by name).
+- Since the last full sweep (2026-12-12, 01:05, 162 tests, at PR 610: all 162 pass; `small_things_test` failed once under load and passes alone): 0 builds. No full sweep due. OPEN: how a tribe's name change should work (the scoreboard and `firePaid` key a tribe by name).
 - Every build report gives the three grades (simulator, mixed tribe, ten seasons) beside the tests; the aim is 100 / 85 / 75 (Tom, 2026-12-11).
 
 ## Where the code is
@@ -103,6 +103,9 @@ It runs inside an event (the challenge's Play stage, or the journey). The event 
 - `RULES.md` was made from the log's entries of 2 to 7 December one by one and older sections by headline; add a missing rule when found.
 - `bots_test.py` wobbles on chance. The host's tabs in `crew.js` share screen state and are not split yet (`DRAWERS.md`). Old debug scripts were left behind in the first chat's workspace; only tests came across.
 - The progress page for the 7 December list is an artifact: https://claude.ai/artifact/JqiHKmCh33WxFDGaPkH7dc
+
+## WHERE THINGS STAND (2026-12-12, 01:05)
+Done tonight, all live: the computer players' wait after a page load; the coast pass and the coast (4 to 7, no lagoon); the host's far view (smooth, then sharp); coral's picture; the ruled edge on Monuriki. NEXT, in Tom's order: swimming and the dive (item 2 below), then one art pass for the hut's room and the dive together. Closed: smoothing the close-in shoreline (Tom: only the zoomed-out view was ever the complaint). Open: the raft's place once there is swimming.
 
 ## START HERE NEXT SESSION (written 2026-12-11, 20:04)
 Tom's order, in his words: the coast research pass first ("in a new session"), then swimming and the dive, then one art pass for the hut's room and the dive together.
