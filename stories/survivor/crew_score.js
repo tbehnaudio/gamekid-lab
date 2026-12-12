@@ -24,10 +24,17 @@
   /* what each tribe's fires have paid: one ledger a tribe (season.firePaid), brought up to now by adding, stretch by stretch, the points of
      whichever of its fires stood highest. A season from before this rule starts its ledger at what its fires had earned, so no total drops. */
   const RAINCAT = window.SURVIVOR_CATALOG.rain;
+  /* A TRIBE IS ITS COLOUR (Tom, 2026-12-12: "that fixed tag or that fixed name could be the color. Kind of like how a board game works").
+     What a tribe has earned is kept under its colour, not its name: rename it any time and its fire, its camp and its splits carry on.
+     Colours lock once the season begins (crew.js). A split from before this is read by its colours too (norm). */
+  const TK = tr => tr ? 'c' + tr.color : '';
+  const norm = snap => { if (!snap || !snap.tribes || snap.normed) return snap; const T = {}, re = {}; Object.keys(snap.tribes).forEach(n => { const o = snap.tribes[n], k = /^c\d+$/.test(n) ? n : (o.color != null ? 'c' + o.color : n); T[k] = Object.assign({ name: o.name || n }, o); re[n] = k; });
+    Object.keys(snap.players || {}).forEach(w => { const p = snap.players[w]; if (p && re[p.tribe]) p.tribe = re[p.tribe]; }); snap.tribes = T; snap.normed = true; return snap; };
   function firePaid(now) {
     const S = HOST.crew.season, SF = HOST.G && HOST.G.survivorFire, FR = HOST.TAB('FIRE'), H = 3600000; if (!S || !SF) return {};
     const L = S.firePaid = S.firePaid || {}, by = {};
-    HOST.crew.things.forEach(c => { if (!HOST.isCamp(c.kind) || c.map !== 'world') return; const tr = fireTribe(c); if (tr) (by[tr.name] = by[tr.name] || []).push(c); });
+    HOST.crew.things.forEach(c => { if (!HOST.isCamp(c.kind) || c.map !== 'world') return; const tr = fireTribe(c); if (tr) (by[TK(tr)] = by[TK(tr)] || []).push(c); });
+    ((S && S.tribes) || []).forEach(tr => { if (L[tr.name] && !L[TK(tr)]) { L[TK(tr)] = L[tr.name]; delete L[tr.name]; } });   // (a ledger kept by name before: by colour now)
     const untilAt = (c, t) => (c.since != null && t < c.since) ? (c.until0 || 0) : (c.until || 0);
     const lvl = (c, t) => { const h = (untilAt(c, t) - t) / H; return h <= 0 ? 0 : h > FR.hours * 2 / 3 ? 3 : h > FR.hours / 3 ? 2 : 1; };
     Object.keys(by).forEach(n => { const fs = by[n]; if (!L[n]) { L[n] = { v: fs.reduce((a, c) => a + SF.score(c, now), 0), t: now }; return; }
@@ -47,8 +54,8 @@
     const paid = firePaid(now), seen = {};
     HOST.crew.things.forEach(c => { if (!HOST.isCamp(c.kind)) return; const lvl = SF ? SF.level(c, now) : 0, tr = fireTribe(c);
       if (!tr) { out.push({ key: 'fire:' + c.id, tribe: null, cat: 'fire', what: 'Fire away from camp fire', v: SF ? SF.score(c, now) : (c.score || 0), rate: FR.pts[lvl] || 0, lvl }); return; }
-      const q = seen[tr.name]; if (q) { if (lvl > q.lvl) { q.lvl = lvl; q.rate = FR.pts[lvl] || 0; } q.fires++; return; }
-      out.push(seen[tr.name] = { key: 'fire:' + tr.name, tribe: tr, cat: 'fire', what: HOST.cap((HOST.SEA.CAMPS.find(k => k[0] === tr.camp) || [0, 'camp'])[1]) + ' fire', v: (paid[tr.name] || { v: 0 }).v, rate: FR.pts[lvl] || 0, lvl, fires: 1 }); });
+      const q = seen[TK(tr)]; if (q) { if (lvl > q.lvl) { q.lvl = lvl; q.rate = FR.pts[lvl] || 0; } q.fires++; return; }
+      out.push(seen[TK(tr)] = { key: 'fire:' + TK(tr), tribe: tr, cat: 'fire', what: HOST.cap((HOST.SEA.CAMPS.find(k => k[0] === tr.camp) || [0, 'camp'])[1]) + ' fire', v: (paid[TK(tr)] || { v: 0 }).v, rate: FR.pts[lvl] || 0, lvl, fires: 1 }); });
     HOST.people.forEach(p => { if (!p.real || p.fed == null) return; out.push({ key: 'food:' + p.who, tribe: p.tribe || null, cat: 'food', what: p.who, v: p.fed || 0, rate: p.belly || 0 }); });
     HOST.people.forEach(p => { if (!(p.real || HOST.isBot(p)) || !p.cast || !p.cast.sleep) return; const night = HOST.SCH && HOST.SCH.island(HOST.crew.season, now).night; out.push({ key: 'sleep:' + p.who, tribe: p.tribe || null, cat: 'sleep', what: p.who, v: p.cast.sleep.v || 0, rate: night && asleep(p) && (roofed(p) || !RAINCAT.at(HOST.crew.weather, now)) ? sleepRate(p) : 0 }); if (p.cast.sit) out.push({ key: 'sit:' + p.who, tribe: p.tribe || null, cat: 'sleep', what: p.who + ' in a chair', v: p.cast.sit.v || 0, rate: !night && sitting(p) && !RAINCAT.at(HOST.crew.weather, now) ? SLEEP.chair / HOST.GK() : 0 }); });   // sleep: what they have slept, and the rate while they sleep now
     HOST.people.forEach(p => { if (!p.real || p.drank == null) return; out.push({ key: 'water:' + p.who, tribe: p.tribe || null, cat: 'water', what: p.who, v: p.drank || 0, rate: ((HOST.TAB('THIRST')).pts[p.thirst || 0]) || 0 }); });   // thirst pays a little, by its level (Tom, 2026-12-04)
@@ -65,7 +72,7 @@
            gift"). A thing the host placed (gift) or a tribe started with (start) never counts; a woven basket counts only if a player wove it (by). */
         HOST.crew.things.forEach(c => { if (c.gift || c.start != null || !here(c)) return; if (BL[c.kind] && BL[c.kind].pts) got[c.kind] = 1; else if (CR[c.kind] && CR[c.kind].pts && c.by) got[c.kind] = 1; if (c.walls && BL.walls) got.walls = 1;   /* the hut's walls are a mark on its platform, not a thing of their own */ });
         (HOST.crew.ground || []).forEach(g => { if ((g.item === 'ttorch' || g.item === 'ttorch_l') && here(g)) got.ttorch = 1; });
-        Object.keys(got).forEach(k => out.push({ key: 'camp:' + tr.name + ':' + k, tribe: tr, cat: 'camp', what: HOST.cap((BL[k] || CR[k]).name.toLowerCase()), v: (BL[k] || CR[k]).pts, rate: 0 })); }); }
+        Object.keys(got).forEach(k => out.push({ key: 'camp:' + TK(tr) + ':' + k, tribe: tr, cat: 'camp', what: HOST.cap((BL[k] || CR[k]).name.toLowerCase()), v: (BL[k] || CR[k]).pts, rate: 0 })); }); }
     if (HOST.botsMode() !== 'off') HOST.people.forEach(p => { if (!HOST.isBot(p) || !p.cast.bot || HOST.onLeave(p)) return; const B = HOST.botBelly(p.cast, now); out.push({ key: 'food:' + p.who, tribe: p.tribe || null, cat: 'food', what: p.who, v: B.fed || 0, rate: HOST.stepOfV(B.v) }); const W = HOST.botThirst(p.cast, now); out.push({ key: 'water:' + p.who, tribe: p.tribe || null, cat: 'water', what: p.who, v: Math.round(W.fed * 100) / 100, rate: ((HOST.TAB('THIRST')).pts[HOST.lvlOfW(W.v)]) || 0 }); });   // the computer players eat by the same belly (Tom, 2026-12-04)
     return out;
   }
@@ -185,11 +192,11 @@
   const OWN = ['food', 'water', 'sleep', 'doer'], SHARED = ['fire', 'camp'];   // a player's own categories; a tribe's alone
   function scoreTable() {
     const T = { players: {}, tribes: {} }, S = HOST.crew.season;
-    ((S && S.tribes) || []).forEach(tr => { T.tribes[tr.name] = { fire: 0, camp: 0, color: tr.color }; });   // (its colour is kept with it: a split remembers tribes that a swap or the merge has since ended)
-    HOST.people.forEach(p => { if (p.cast && !p.cast.out) T.players[p.who] = { tribe: p.tribe ? p.tribe.name : '', food: 0, water: 0, sleep: 0, doer: 0 }; });
-    scoreSources().forEach(q => { if (SHARED.includes(q.cat)) { if (q.tribe && T.tribes[q.tribe.name]) T.tribes[q.tribe.name][q.cat] += q.v || 0; return; }
+    ((S && S.tribes) || []).forEach(tr => { T.tribes[TK(tr)] = { fire: 0, camp: 0, color: tr.color, name: tr.name }; });   // (its colour is kept with it: a split remembers tribes that a swap or the merge has since ended)
+    HOST.people.forEach(p => { if (p.cast && !p.cast.out) T.players[p.who] = { tribe: p.tribe ? TK(p.tribe) : '', food: 0, water: 0, sleep: 0, doer: 0 }; });
+    scoreSources().forEach(q => { if (SHARED.includes(q.cat)) { if (q.tribe && T.tribes[TK(q.tribe)]) T.tribes[TK(q.tribe)][q.cat] += q.v || 0; return; }
       const cut = q.key.indexOf(':') + 1, who = q.key.slice(cut), blank = () => ({ tribe: '', food: 0, water: 0, sleep: 0, doer: 0 }), o = T.players[who] || (T.players[who] = blank());
-      if (o[q.cat] != null) o[q.cat] += q.v || 0; if (q.tribe) o.tribe = q.tribe.name; });
+      if (o[q.cat] != null) o[q.cat] += q.v || 0; if (q.tribe) o.tribe = TK(q.tribe); });
     /* HOW EACH EARNED THEIR DOER POINTS (Tom, 2026-12-11, 14:18: "we did want a way to see who fed the fire ... who fed the wood"; "the doer points
        could be broken up by how they earned their own personal doer points"): the same points, by job. Kept in every split. */
     { const DO = window.SURVIVOR_CATALOG.TUNE.doer; HOST.people.forEach(p => { const o = p.cast && T.players[p.who], d = p.cast && p.cast.doer; if (!o || !d) return; o.by = {}; DOER.forEach(([k]) => { o.by[k] = (d[k] || 0) * (DO[k] || 0); }); }); }
@@ -203,11 +210,11 @@
   }
   /* what a view shows: at = null (now) or a split's place in the list; season = true for the season so far at that moment */
   function scoreView(at, season) {
-    const L = HOST.crew.splits || [], cur = at == null ? scoreTable() : (L[at] || {}).snap || scoreTable(), prev = season ? null : at == null ? (L[L.length - 1] || {}).snap : at > 0 ? L[at - 1].snap : null;
+    const L = HOST.crew.splits || [], cur = norm(at == null ? scoreTable() : (L[at] || {}).snap || scoreTable()), prev = norm(season ? null : at == null ? (L[L.length - 1] || {}).snap : at > 0 ? L[at - 1].snap : null);
     const out = { players: {}, tribes: {} }, sub = (a, b, ks) => { const o = {}; ks.forEach(k => { o[k] = Math.max(0, (a[k] || 0) - ((b && b[k]) || 0)); }); return o; };
     Object.keys(cur.players).forEach(w => { const o = sub(cur.players[w], prev && prev.players[w], OWN); o.tribe = cur.players[w].tribe; o.total = OWN.reduce((a, k) => a + o[k], 0); o.by = sub(cur.players[w].by || {}, prev && prev.players[w] && prev.players[w].by, DOER.map(q => q[0])); out.players[w] = o; });
-    Object.keys(cur.tribes).forEach(n => { const o = sub(cur.tribes[n], prev && prev.tribes[n], SHARED), mine = Object.keys(out.players).filter(w => out.players[w].tribe === n); OWN.forEach(k => { o[k] = mine.reduce((a, w) => a + out.players[w][k], 0); }); o.total = OWN.concat(SHARED).reduce((a, k) => a + o[k], 0); o.color = cur.tribes[n].color; out.tribes[n] = o; });
+    Object.keys(cur.tribes).forEach(n => { const o = sub(cur.tribes[n], prev && prev.tribes[n], SHARED); o.name = cur.tribes[n].name || n; o.color = cur.tribes[n].color; const mine = Object.keys(out.players).filter(w => out.players[w].tribe === n); OWN.forEach(k => { o[k] = mine.reduce((a, w) => a + out.players[w][k], 0); }); o.total = OWN.concat(SHARED).reduce((a, k) => a + o[k], 0); o.color = cur.tribes[n].color; out.tribes[n] = o; });
     return out;
   }
-  window.SURVIVOR_SCORE = { FEED_KEY, CATS3, scoreBox, fireTribe, scoreSources, SLEEP, onOwnMat, asleep, sitting, sleepTick, scoreTick, scoreTable, takeSplit, scoreView, OWN, SHARED, DOER, pillowOf, sleepRate };
+  window.SURVIVOR_SCORE = { TK, FEED_KEY, CATS3, scoreBox, fireTribe, scoreSources, SLEEP, onOwnMat, asleep, sitting, sleepTick, scoreTick, scoreTable, takeSplit, scoreView, OWN, SHARED, DOER, pillowOf, sleepRate };
 })();

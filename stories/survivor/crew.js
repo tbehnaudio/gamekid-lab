@@ -3058,7 +3058,7 @@
     const el = $('#tab-score'); if (!el) return; const S = crew.season; el.innerHTML = ''; el.classList.add('colmode');
     if (!S || !S.begun || !S.tribes || !S.tribes.length) { el.appendChild(make('p', 'hint', 'No season yet.')); return; }
     const L = crew.splits || []; if (scv.at != null && !L[scv.at]) scv.at = null;
-    const V = scoreView(scv.at, scv.season), names = Object.keys(V.tribes); if (scv.tribe && !names.includes(scv.tribe)) scv.tribe = null;   // the tribes as they were at that split (Tom, 2026-12-11, 16:03: a tribe a swap has ended keeps its scores) if (scv.who && !V.players[scv.who]) scv.who = null;
+    const V = scoreView(scv.at, scv.season), names = Object.keys(V.tribes), TN = k => (V.tribes[k] && V.tribes[k].name) || k;   // (a tribe is kept by its colour; its name is the label) if (scv.tribe && !names.includes(scv.tribe)) scv.tribe = null;   // the tribes as they were at that split (Tom, 2026-12-11, 16:03: a tribe a swap has ended keeps its scores) if (scv.who && !V.players[scv.who]) scv.who = null;
     const bar = make('div', 'scbar'), btn = (label, id, fn, off, cls) => { const b = make('button', 'btn quiet small' + (cls || ''), label); b.type = 'button'; b.id = id; b.disabled = !!off; b.addEventListener('click', () => { fn(); renderScore(); }); bar.appendChild(b); return b; };
     const pos = scv.at == null ? L.length : scv.at;                // where the view stands in the list; past its end is Now
     btn('‹', 'scprev', () => { scv.at = pos - 1; }, pos <= 0);
@@ -3078,7 +3078,7 @@
     /* 1. the tribes */
     c1.appendChild(make('div', 'ch', 'Tribes'));
     row(c1, '<span>Everyone</span>', names.reduce((a, n) => a + V.tribes[n].total, 0), !scv.tribe, () => { scv.tribe = null; scv.who = null; scv.cat = null; }, 'sctall');
-    names.forEach((n, ti) => { const now = S.tribes.find(t => t.name === n), col = V.tribes[n].color != null ? V.tribes[n].color : now ? now.color : null; row(c1, '<i style="background:' + (col != null ? G.PAL[col] : '#8e8e93') + '"></i><span>' + esc(n) + '</span>', V.tribes[n].total, scv.tribe === n, () => { scv.tribe = n; scv.who = null; scv.cat = null; }, 'sct' + ti); });
+    names.forEach((n, ti) => { const now = S.tribes.find(t => 'c' + t.color === n || t.name === n), col = V.tribes[n].color != null ? V.tribes[n].color : now ? now.color : null; row(c1, '<i style="background:' + (col != null ? G.PAL[col] : '#8e8e93') + '"></i><span>' + esc(TN(n)) + '</span>', V.tribes[n].total, scv.tribe === n, () => { scv.tribe = n; scv.who = null; scv.cat = null; }, 'sct' + ti); });
     /* 2. its players, in order of score */
     c2.appendChild(make('div', 'ch', 'Players'));
     ranked(o => o.total).forEach((w, i) => row(c2, '<small class="rk">' + (i + 1) + '</small><span>' + esc(w) + '</span>', V.players[w].total, scv.who === w, () => { scv.who = scv.who === w ? null : w; scv.cat = null; }).setAttribute('data-scp', w));
@@ -3087,12 +3087,12 @@
     if (scv.who) { const o = V.players[scv.who]; c3.appendChild(make('div', 'ch', esc(scv.who)));
       SC_OWN.forEach(k => { row(c3, '<span>' + cat(k)[1] + ' ' + cat(k)[2] + '</span>', o[k], k === 'doer' && scv.doer, k === 'doer' ? () => { scv.doer = !scv.doer; } : null).setAttribute('data-scc', k);
         if (k === 'doer' && scv.doer) SC_DOER.forEach(([j, word]) => { const b = row(c3, '<span>' + word + '</span>', (o.by || {})[j] || 0); b.classList.add('sub'); b.setAttribute('data-scd', j); }); });   // tap Doer: the same points by job (who fed the fire, who fished)
-      if (o.tribe && V.tribes[o.tribe]) { c3.appendChild(make('div', 'ch', esc(o.tribe))); SC_SHARED.forEach(k => row(c3, '<span>' + cat(k)[1] + ' ' + cat(k)[2] + '</span>', V.tribes[o.tribe][k]).setAttribute('data-scc', k)); } }
+      if (o.tribe && V.tribes[o.tribe]) { c3.appendChild(make('div', 'ch', esc(TN(o.tribe)))); SC_SHARED.forEach(k => row(c3, '<span>' + cat(k)[1] + ' ' + cat(k)[2] + '</span>', V.tribes[o.tribe][k]).setAttribute('data-scc', k)); } }
     else if (scv.cat) { const k = scv.cat; c3.appendChild(make('div', 'ch', cat(k)[1] + ' ' + cat(k)[2]));
-      row(c3, '<span>‹ ' + esc(scv.tribe || 'Everyone') + '</span>', sum(k), false, () => { scv.cat = null; }, 'sccatback');
-      if (SC_SHARED.includes(k)) names.filter(n => !scv.tribe || n === scv.tribe).sort((a, b) => V.tribes[b][k] - V.tribes[a][k]).forEach((n, i) => row(c3, '<small class="rk">' + (i + 1) + '</small><span>' + esc(n) + '</span>', V.tribes[n][k]));   // a fire and what is built are the tribe's, not one player's
+      row(c3, '<span>‹ ' + esc(scv.tribe ? TN(scv.tribe) : 'Everyone') + '</span>', sum(k), false, () => { scv.cat = null; }, 'sccatback');
+      if (SC_SHARED.includes(k)) names.filter(n => !scv.tribe || n === scv.tribe).sort((a, b) => V.tribes[b][k] - V.tribes[a][k]).forEach((n, i) => row(c3, '<small class="rk">' + (i + 1) + '</small><span>' + esc(TN(n)) + '</span>', V.tribes[n][k]));   // a fire and what is built are the tribe's, not one player's
       else ranked(o => o[k]).forEach((w, i) => row(c3, '<small class="rk">' + (i + 1) + '</small><span>' + esc(w) + '</span>', V.players[w][k]).setAttribute('data-sccp', w)); }
-    else { c3.appendChild(make('div', 'ch', esc(scv.tribe || 'Everyone')));
+    else { c3.appendChild(make('div', 'ch', esc(scv.tribe ? TN(scv.tribe) : 'Everyone')));
       CATS3.forEach(([k, ic, word]) => row(c3, '<span>' + ic + ' ' + word + '</span>', sum(k), false, () => { scv.cat = k; }).setAttribute('data-scc', k)); }
     [c1, c2, c3].forEach((c, i) => { framed(c, 'score3:' + i); grid.appendChild(c); }); el.appendChild(grid);
   }
