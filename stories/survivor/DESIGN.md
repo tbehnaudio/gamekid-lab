@@ -6359,6 +6359,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - Swimming is half walking speed, on top and under ("yes it does"), and "a little glidey": you ease in and drift on a little when you let go.
 - A note: floating idle on the surface far out, "there should be a slow drift inland"; "I don't think that current should influence your
   swimming speed, though."
+- Night under the water: no circle of light round the diver. "it should just be sort of like simulated nighttime with like almost like a
+  moonlit water situation. But it doesn't have to have light down there": the whole side view dimmed, with a cool moonlit tint.
 
 ### 2026-12-12, 15:20: the light round you at night glides. BUILT
 - Tom: "the light animation that follows the character in the dark ... it jumps from square to square it needs to be smooth". The dim circle
