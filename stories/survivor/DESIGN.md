@@ -6397,8 +6397,8 @@ all the work in a batch.")
   holding your breath ... for the max at the very least"; the cost is "just a time investment of having to go and get it again." It lies
   on the sea floor where it fell, seen by anyone who dives there (and by the host), like a thing on the ground.
   Dropped while swimming on top, it sinks to the floor below: "if you were to drop the spear while you were swimming with it it would sink
-  to the bottom and you would have to dive and grab it." (So you can swim with things in your hands. Proposed, not yet confirmed: carried
-  only, so no casting a pole or a net from the water.)
+  to the bottom and you would have to dive and grab it." (So you can swim with things in your hands, carried only: no casting a pole or a
+  net from the water, the usual way in games. "Cool.")
 
 ### 2026-12-12, 15:20: the light round you at night glides. BUILT
 - Tom: "the light animation that follows the character in the dark ... it jumps from square to square it needs to be smooth". The dim circle
