@@ -6115,3 +6115,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 
 ### 2026-12-11, 22:46 to 23:45: the full sweep after the coast and the smooth far view. DONE
 - 162 tests at PR 605, 56 minutes: all pass. `reset_test` and `score_test` each failed once while the machine was busy and pass when run alone.
+
+### 2026-12-11, 23:49: the far view was blurry; it is sharp now. BUILT
+- Tom, having looked at the smooth far view: "The zoomed out fix definitely looks a little better, but it's blurry." And of the soft halo round the shore: "that's the glow I'm talking about. It's just a little blurry".
+- **Three causes, all Claude's:** the island's picture was blended as it was scaled up; sand, reef and shore were averaged with their neighbours along with the plants; and the blended chart underneath glowed out from behind the shore.
+- **Built** (`crew_paint.js`, `drawFar`, `farBlend`): when a tile is a screen dot or more the picture is drawn dot for dot (a hard edge, one tile fine); it is blended only when many tiles share one dot. Only open country is averaged (single plants into the wood round them); the water's edge, the reef, the sand and the paths keep their own colour. An island whose picture is ready has plain sea laid under it first, so nothing glows.
+- So far out the shore now steps one TILE at a time (it stepped six), which is as fine as the ground itself is.
+- Tests: `far_smooth_test.py`, three of the host's map, the checks: pass. No full sweep due (painting only; 1 build since the sweep).
+
