@@ -6131,3 +6131,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **The far view** (Tom, 23:5x, after the sharpening): "I'd say it's much better."
 - Tests: `coast_test.py` (changed with the rule), shoals, fishing, boats, landings, the offline store: pass.
 
+### 2026-12-11, 23:58 to 2026-12-12, 00:05, on the call: coral that looks like coral (BUILT, a stand-in); what "jagged" meant
+- **Coral.** Tom: "Do you think you can change the coral to make it not look like purple pearls? Like, could it look more like ... coral?" "And mix in some tiny little tubes." "Different types, though, you know? It's ... like a blend mix." "A little repetition is fine." "Think about all the repetition inland and how fine that is." And: "remember, we're still going to do a massive art push at some point. Once we're closer."
+- **Built** (`story_art.js`, the tile `R`; a picture only, nothing about what coral does): one tile, three kinds growing together over still teal water: a branching coral (peach, pale tips, a shaded side), a round mound (rose, grooved), three little tubes standing apart (amber, a lit rim, a dark mouth), and a sprig. It repeats, as the plants inland do. A stand-in until the art push; not laboured.
+- **What "jagged" meant.** Tom: "anything I was talking about the coastline being jagged had to do entirely with being zoomed out and how giant those jags became." So the close-in shore, stepping tile by tile, is NOT a complaint, and smoothing the shoreline itself (moving land) is NOT wanted. That item is closed; the far view was the whole of it, and it is done ("I'd say it's much better").
+- Tests: the views, every frame, the coast, boats, the far view; the checks: pass.
+
