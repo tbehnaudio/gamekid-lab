@@ -20,10 +20,10 @@ FRONT = [
  "...fgggfffffK...",   # 2  band
  "KbcddcccbbbaaaaK",   # 3  brim: 3 past each side
  "...balaaaakaK...",   # 4  mask, white eyes
- "...bjiiiihhbK...",   # 5
+ "...bjiiiiihbK...",   # 5
  "...biiihhihbK...",   # 6  mouth
- "....hiiiihhK....",   # 7  jaw, rounded
- "......iihh......",   # 8  neck, bare
+ "...bhiiiihhbK...",   # 7  jaw
+ ".....iiihhh.....",   # 8  neck, bare
  "...cdeddccbbK...",   # 9  shoulders
  "...cdeddccbbK...",   # 10
  "...inmopommio...",   # 11 belt, buckle, hands, hilt
@@ -40,8 +40,8 @@ BACK = [
  "...bccbbbaaaK...",
  "...bccbbbaaaK...",
  "...bccbbbaaaK...",
- "....cbbbbaaK....",
- "......iihh......",
+ "...bccbbbaaaK...",
+ ".....iiihhh.....",
  "...cdeddccbbK...",
  "...cdeddccbbK...",
  "...cdeddccbbK...",
@@ -58,8 +58,8 @@ LEFT = [
  "...balaaaaaaK...",
  "...ijiihbbaaK...",
  "...hhiihbbaaK...",
- "....hiihbaaK....",
- "......iihh......",
+ "...hhiihbaaaK...",
+ ".....iiihhh.....",
  "...cdeddccbbK...",
  "...cdeddccbbK...",
  "...niiopmmbbK...",
@@ -84,9 +84,9 @@ def check(v):
     crown = max((w(y) for y in (0, 1, 2)), key=lambda t: t[1] - t[0])
     head = max((w(y) for y in (4, 5, 6, 7)), key=lambda t: t[1] - t[0])
     assert crown == (3, 12), (v, 'crown', crown)          # 10 wide, the tribe's head width
-    assert head == (3, 12), (v, 'head', head)             # the same 10 columns
+    assert all(w(y) == (3, 12) for y in (4, 5, 6, 7)), (v, 'face rows', [w(y) for y in (4,5,6,7)])
     assert w(3) == (0, 15), (v, 'brim', w(3))             # 3 past each side
-    assert w(8) == (6, 9), (v, 'neck', w(8))              # 4 wide, bare
+    assert w(8) == (5, 10), (v, 'neck', w(8))             # 6 wide, bare
 if __name__ == '__main__':
     for v in VIEWS: check('left' if v == 'right' else v)
     me = {v: draw(v) for v in VIEWS}
@@ -110,7 +110,7 @@ if __name__ == '__main__':
                 for x in range(x0, x1 + 2): d.line([(ox + x * S, yy - 5), (ox + x * S, yy + 5)], fill=col, width=3)
                 d.text((ox + (x0 + x1 + 1) * S / 2 - 5, yy - 24), label, fill=col, font=fn)
             ruler(3, 12, y - 8, '10', '#b8242c'); ruler(0, 2, y + 3 * S - 9, '3', '#1c6fb0')
-            ruler(13, 15, y + 3 * S - 9, '3', '#1c6fb0'); ruler(6, 9, y + 9 * S + 9, '4', '#1c6fb0')
+            ruler(13, 15, y + 3 * S - 9, '3', '#1c6fb0'); ruler(5, 10, y + 9 * S + 9, '6', '#1c6fb0')
     y += 16 * S + 54
     d.text((pad, y), 'STANDING WITH THE CAST, REAL SIZE x6', fill='#231f45', font=ft); y += 40
     for bg in ['#e8d5a0', '#6a9440']:
