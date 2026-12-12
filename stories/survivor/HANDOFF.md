@@ -104,6 +104,10 @@ It runs inside an event (the challenge's Play stage, or the journey). The event 
 - `bots_test.py` wobbles on chance. The host's tabs in `crew.js` share screen state and are not split yet (`DRAWERS.md`). Old debug scripts were left behind in the first chat's workspace; only tests came across.
 - The progress page for the 7 December list is an artifact: https://claude.ai/artifact/JqiHKmCh33WxFDGaPkH7dc
 
+## WHERE THINGS STAND (2026-12-12, 10:15)
+The resource pass is built and tried at ONE camp, Tavua NE (`TUNE.grow.camps`; `DESIGN.md`, 08:37). Waiting on Tom's look. If he likes it: set
+`grow.camps: null`, check every camp's counts and that nothing is walled in, then a full sweep (due). Branch `tom/resource-pass`.
+
 ## WHERE THINGS STAND (2026-12-12, 01:05)
 Done tonight, all live: the computer players' wait after a page load; the coast pass and the coast (4 to 7, no lagoon); the host's far view (smooth, then sharp); coral's picture; the ruled edge on Monuriki. NEXT, in Tom's order: swimming and the dive (item 2 below), then one art pass for the hut's room and the dive together. Closed: smoothing the close-in shoreline (Tom: only the zoomed-out view was ever the complaint). Open: the raft's place once there is swimming. Trails and paths are done (two wide, the well's path too; slants filled; plants moved out of corners; never blocked: `DESIGN.md`, 2026-12-12, 02:48 and 06:54). Not yet: the chart's tracks have not had the corner pass. Still on Tom's list: the same slant care for shore, reef and shallows where the present cut misses (breakers, coral), then other edges.
 
