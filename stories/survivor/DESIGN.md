@@ -6442,8 +6442,8 @@ all the work in a batch.")
 - Giving (none is built today for player to player; RULES says idols and advantages can be given, not once votes are read): "the give
   mechanic would be either from your hand or from your backpack, but ... the user interface would be in your backpack." You stand by the
   other player. Anything you carry can be given ("Yes"), "but you wouldn't be able to give somebody your items that are locked to your
-  backpack, for example, your journal, your water bottle, or your map." (Already: a torch can't be given, 2026-12-04. Still to settle: the
-  buff and the necklace.)
+  backpack, for example, your journal, your water bottle, or your map." (Already: a torch can't be given, 2026-12-04.) The buff can't
+  be given; the immunity necklace can, not once votes are being read, like an idol ("Yes, those picks work").
 - The batch: put live first so Tom can look at it; the full sweep after ("I don't want the sweep to happen before it gets put on so I can
   view it").
 
