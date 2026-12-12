@@ -105,7 +105,15 @@
   };
   TP['v'] = p => foam(p, 'n'); TP['vs'] = p => foam(p, 's'); TP['vw'] = p => foam(p, 'w'); TP['ve'] = p => foam(p, 'e');
   TP['L'] = p => { base(p, TL); rip(p, 1, 3, 4, SK); rip(p, 9, 8, 5, SK); rip(p, 4, 13, 3, SK); p.px(13, 2, SA); p.px(6, 6, SA); p.px(11, 12, SA); };  // the lagoon: teal, deeper than you can stand in
-  TP['R'] = p => { TP['L'](p); p.disc(5, 6, 3, SA); p.disc(5, 6, 2, PW); p.px(4, 5, RO); p.px(6, 6, LV); p.px(5, 7, PE); p.disc(11, 11, 2, SA); p.px(11, 11, RO); p.px(10, 10, LV); p.px(12, 12, PE); p.px(12, 4, PW); };   // reef: coral heads under the water
+  /* CORAL (Tom, 2026-12-11, 23:58: "change the coral to make it not look like purple pearls ... more like coral"; "mix in some tiny little tubes";
+     "Different types ... a blend mix"; "A little repetition is fine"). A stand-in until the art push: one tile, three kinds growing together on
+     the reef: a branching coral (peach, pale tips), a round mound (rose, grooved), a clump of little tubes (amber, dark mouths), and a sprig. */
+  TP['R'] = p => { base(p, TL); p.px(13, 1, SA); p.px(1, 13, SA); p.px(8, 8, SA);   // still water over the reef (no ripple lines: they cut across the coral)
+    [[4, 11], [4, 10], [4, 9], [4, 8], [3, 7], [2, 6], [2, 5], [5, 7], [6, 6], [6, 5], [4, 7], [4, 6]].forEach(([x, y]) => p.px(x, y, PE)); [[2, 4], [6, 4], [4, 5]].forEach(([x, y]) => p.px(x, y, CR)); [[5, 11], [5, 10], [5, 9], [3, 8], [7, 7]].forEach(([x, y]) => p.px(x, y, RB));   // the branching one, its shaded side
+    p.rect(10, 2, 3, 4, RO); p.rect(9, 3, 5, 2, RO); p.px(10, 2, CR); p.px(9, 3, CR); p.px(11, 3, RB); p.px(12, 4, RB); p.px(10, 4, RB); p.rect(10, 6, 3, 1, RB); p.px(13, 5, RB);   // the mound, with its grooves
+    [[9, 11, 3], [11, 9, 5], [14, 11, 3]].forEach(([x, y, h]) => { p.rect(x, y, 1, h, AM); p.rect(x + 1, y, 1, h, WN); p.px(x, y, BT); p.px(x + 1, y, IN); });   // the tubes, standing apart: a lit rim, a dark mouth, a shaded side
+    [[7, 14], [7, 13], [6, 12], [8, 12]].forEach(([x, y]) => p.px(x, y, PE)); p.px(6, 11, CR); p.px(8, 11, CR);   // a sprig
+  };   // reef: coral under the water
   TP['K'] = p => { base(p, SA); const y = WAVE ? 6 : 4; p.rect(1, y, 9, 1, CR); p.rect(3, y + 1, 10, 1, SK); p.rect(8, y + 7, 7, 1, CR); p.rect(6, y + 8, 8, 1, SK); p.px(0, y + 1, CR); p.px(15, y + 7, SK); };   // breakers: the swell folding over the outer reef
   TP['W'] = p => { base(p, SA); rip(p, 3, 5, 4, SK); rip(p, 10, 11, 4, SK); p.px(1, 13, TL); p.px(13, 2, TL); p.px(7, 8, TL); };                       // deep sea
   /* A ROCK IS A HALF DOME (Tom, 2026-12-06: "I don't really like the rocks that are like two gray pearls ... make the rocks like a
