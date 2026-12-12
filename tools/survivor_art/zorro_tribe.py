@@ -15,26 +15,26 @@ K = {'.': None,
  'r':'#94a6b4','s':'#dde8ec'}                              # steel
 assert len({v for v in K.values() if v}) == 20
 FRONT = [
- "....cddccbbK....",   # 0  crown, domed
- "...cdedccbbbK...",   # 1  crown, 10 wide
+ "...bcdccbbaaK...",   # 0  crown, 10 wide
+ "...bccbbbaaaK...",   # 1  crown
  "...fgggfffffK...",   # 2  band
- "KbcddcccbbbaaaaK",   # 3  brim: 3 past each side
+ "KbcddcccbbbaaaaK",   # 3  brim, 3 past each side
  "...balaaaakaK...",   # 4  mask, eyes at 5 and 10
- "...baaaaaaaaK...",   # 5  the mask's lower band
- "...biiihhiihK...",   # 6  mouth, centred
- "....hiiiiihh....",   # 7  jaw, corners off
- ".....iiihhh.....",   # 8  neck, 6 wide
- "....deddccbK....",   # 9  shoulders, sloped
- "...caeddccabK...",   # 10 arm | seam | chest | seam | arm
- "...bfffggffbo...",   # 11 black gloves, silver belt, gold hilt
- "....cddaacbKr...",   # 12 two legs, dark gap between
- "....cddaacbKr...",   # 13
- "....ccdaacbKr...",   # 14
- "....nnmqqmmK....",   # 15 boots, one per leg
+ "...baaaaaaaaK...",   # 5  mask band
+ "...bjiiiiihhK...",   # 6  face, framed
+ "....iiihhihh....",   # 7  face, mouth
+ ".....iiihhh.....",   # 8  chin into the neck, 6 wide
+ "....cbffffbK....",   # 9  shoulders, collar opening
+ "...bcdcffcbaK...",   # 10 chest, collar closing
+ "...bcddccbbaK...",   # 11 body and arms
+ "...baffggffaK...",   # 12 belt
+ "...bbccbbbaKb...",   # 13 gloves out at the sides
+ "....bcbaabaK....",   # 14 hips
+ ".....nm..mm.....",   # 15 two feet
 ]
 BACK = [
- "....cddccbbK....",
- "...cdedccbbbK...",
+ "...bcdccbbaaK...",
+ "...bccbbbaaaK...",
  "...fgggfffffK...",
  "KbcddcccbbbaaaaK",
  "...bccbbbaaaK...",
@@ -42,31 +42,31 @@ BACK = [
  "...bccbbbaaaK...",
  "....ccbbbaaa....",
  ".....iiihhh.....",
- "....deddccbK....",
- "...caeddccabK...",
- "...baddccbabK...",
- "....cddaacbK....",
- "....cddaacbK....",
- "....ccdaacbK....",
- "....nnmqqmmK....",
+ "....cbbbbbaK....",
+ "...bcddccbbaK...",
+ "...bcddccbbaK...",
+ "...bcddccbbaK...",
+ "...bbccbbbaKb...",
+ "....bcbaabaK....",
+ ".....nm..mm.....",
 ]
 LEFT = [
- "....cddccbbK....",
- "...cdedccbbbK...",
+ "...bcdccbbaaK...",
+ "...bccbbbaaaK...",
  "...fgggfffffK...",
  "KbcddcccbbbaaaaK",
  "...balaaaaaaK...",
  "...baaaaaaaaK...",
  "...ijiibbbaaK...",
- "....hiihbaaa....",
- ".....iiihhh.....",
- "....deddccbK....",
- "...caeddccbbK...",
- "...bbfggffbbK...",
- "....cddaccbK....",
- "....cddaccbK....",
- "....ccdaccbK....",
- "...nnmqqmmmK....",
+ "....iihbbaaa....",
+ ".....iihhaa.....",
+ "....cbffffbK....",
+ "...bcdcffcbaK...",
+ "...bcddccbbaK...",
+ "...baffggffaK...",
+ "...bbccbbbaKb...",
+ "....bcbaabaK....",
+ "....nnm..mm.....",
 ]
 GRIDS = {'front': FRONT, 'back': BACK, 'left': LEFT, 'right': LEFT}
 VIEWS = ['front', 'back', 'left', 'right']
