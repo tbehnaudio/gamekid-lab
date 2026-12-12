@@ -2035,7 +2035,7 @@
     if (armed) {
       if (mode === 'island' && view.s * T < 6) { flyTo((sx - view.x) / view.s, (sy - view.y) / view.s, 2); return say('Closer now. Tap the exact spot.'); }   // too far out to aim: the first tap brings him in on that place
       const no = canPlace(r); if (no) return say(no);
-      if (armed.move) { const c = thing(armed.move); if (c) { c.map = r.map; c.x = r.x; c.y = r.y; say('Moved.'); pickThing(c.id); } }
+      if (armed.move) { const c = thing(armed.move); if (c) { const dx = r.x - c.x, dy = r.y - c.y; crew.things.forEach(q => { if (q.of === c.id) { q.map = r.map; q.x += dx; q.y += dy; } }); c.map = r.map; c.x = r.x; c.y = r.y; say('Moved.'); pickThing(c.id); } }   /* (its other squares go with it) */
       else if (armed.kind === 'ground') {                        // straight onto the square he tapped; stays armed, so a row of torches is tap, tap, tap
         const h = holdOf(pick); if (!h) { disarm(); return say('Pick an item first.'); }
         if ((crew.ground || []).some(g => g.map === r.map && g.x === r.x && g.y === r.y)) return say('Something is already there.');
@@ -2044,6 +2044,13 @@
       }
       else {
         const c = { id: 't' + Date.now().toString(36) + Math.floor(Math.random() * 99), map: r.map, x: r.x, y: r.y, kind: armed.kind, holds: isCamp(armed.kind) || isBox(armed.kind) || isBuilt(armed.kind) ? null : holdOf(pick), need: pick.need, found: null, gift: true }; if (pick.lock && Object.keys(pick.lock).length && !isCamp(armed.kind) && !isBox(armed.kind) && !isBuilt(armed.kind)) c.lock = Object.assign({}, pick.lock);   /* gift: the host placed it, so it never scores (Tom, 2026-12-10, 18:15) */ if (isBox(c.kind)) { c.slots = []; c.cap = ((TAB('BOXES'))[c.kind] || { cap: [1, 1] }).cap.slice(); }   // a container keeps its own two numbers, so one can be changed later
+        /* THE HOST PLACES A WHOLE SHELTER (Tom, 2026-12-11, 19:03: "how come I can't place a hut from items?"). A platform or a roofed shelter from Items
+           was one bare square: no walls, so no hut and no room. Now it is the real thing: three squares in a row from the one he taps, and a
+           roofed one comes walled (a roof only ever goes on walls), so it is a finished hut with its room. */
+        if (armed.kind === 'platform' || armed.kind === 'shelter') { const W3 = window.SURVIVOR_CATALOG.BUILDS.platform.wide || 3, rest = []; for (let i = 1; i < W3; i++) rest.push({ map: r.map, x: r.x + i, y: r.y });
+          if (rest.some(q => canPlace(q) || thingAt(q.map, q.x, q.y))) return say('It needs ' + W3 + ' clear squares in a row. Tap its left end.');
+          if (armed.kind === 'shelter') { c.walls = true; c.wear = { v: 0, t: Date.now() }; }
+          rest.forEach((q, i) => crew.things.push({ id: c.id + 'r' + (i ? i + 1 : ''), map: q.map, x: q.x, y: q.y, kind: c.kind, of: c.id, n: i + 1, holds: null, found: null, gift: true })); }
         crew.things.push(c); sel = null;                            // no card after a drop: the map stays clear for the next one. Tap the thing to see its card
         say(c.kind === 'well' ? 'Well placed.' : isBox(c.kind) ? cap(kindName(c.kind)) + ' placed, empty.' : isCamp(c.kind) ? cap(kindName(c.kind)) + ' placed. It is cold: it needs firewood and a light.' : cap(kindName(c.kind)) + ' placed ' + 'on ' + big() + (c.holds ? '. It hides ' + aHold(c.holds) + '.' : '. Nothing inside yet.'));
       }
@@ -2678,7 +2685,7 @@
          Tap a kind, tap an item: its details are right there, and one button puts it on the map (or in a backpack). */
       el.classList.add('colmode');
       const placed = crew.things.map(c => [c.id, isBuilt(c.kind) ? cap(kindName(c.kind)) + ': ' + builtLine(c) : isBox(c.kind) ? cap(kindName(c.kind)) + ': ' + boxLine(c) : c.holds ? holdName(c.holds) : cap(kindName(c.kind)) + ', empty', c]);
-      const groups = CATS.map(([cat, list]) => [cat, list, 'item']).concat([['Hiding places', KINDS, 'spot'], ['Camp', CAMP, 'camp'], ['Containers', BOXK, 'box'], ['Water', WELLS, 'well'], ['In play', inPlay().map(e => ['k:' + e.k, e.name, e]).concat(placed), 'placed']]);   /* IN PLAY, was Placed (Tom, 2026-12-11) */
+      const groups = CATS.map(([cat, list]) => [cat, list, 'item']).concat([['Hiding places', KINDS, 'spot'], ['Camp', CAMP.concat([['shelter', 'Hut']]), 'camp']   /* A HUT, FROM ITEMS (Tom, 2026-12-11, 19:03: "how come I can't place a hut from items?"): a finished one, walled and roofed, three squares; so the host need not build one to try its room */, ['Containers', BOXK, 'box'], ['Water', WELLS, 'well'], ['In play', inPlay().map(e => ['k:' + e.k, e.name, e]).concat(placed), 'placed']]);   /* IN PLAY, was Placed (Tom, 2026-12-11) */
       if (!groups.some(g => g[0] === itemCat)) itemCat = groups[0][0];
       const G3 = groups.find(g => g[0] === itemCat), cols = make('div', 'thirds items3'), c1 = make('div', 'c3'), c2 = make('div', 'c3'), c3 = make('div', 'c3 wide c3det');
       c1.appendChild(make('div', 'ch', 'Kind')); groups.forEach(([cat, list]) => { const b = make('button', 'c3b' + (cat === itemCat ? ' on' : ''), esc(cat.replace('Food, ready to eat', 'Ready to eat')) + ' <small>' + list.length + '</small>'); b.type = 'button'; b.setAttribute('data-icat', cat); b.addEventListener('click', () => { itemCat = cat; itemSel = null; if (sel && sel.thing) sel = null; renderPanel(); }); c1.appendChild(b); });
@@ -3604,7 +3611,7 @@
           const ln = make('p', 'hint', list.length + ' of ' + window.SURVIVOR_CATALOG.TUNE.hut.beds + ' mats' + (inNow.length ? '. Inside: ' + esc(inNow.join(', ')) : '')); ln.id = 'hutline'; card.appendChild(ln); } }
       const row = make('div', 'row'); row.style.gap = '8px';
       const mv = make('button', 'btn small quiet', 'Move'); mv.type = 'button'; mv.addEventListener('click', () => { arm({ move: c.id }); say('Tap where it goes.'); }); row.appendChild(mv);
-      const rm = make('button', 'btn warn small', 'Remove'); rm.type = 'button'; rm.id = 'builtremove'; rm.addEventListener('click', () => { crew.things = crew.things.filter(q => q !== c); sel = null; save(); renderCard(); renderPanel(); }); row.appendChild(rm);
+      const rm = make('button', 'btn warn small', 'Remove'); rm.type = 'button'; rm.id = 'builtremove'; rm.addEventListener('click', () => { const root = c.of ? thing(c.of) || c : c; if (root.kind === 'shelter' && root.walls) hutSpill(root);   /* whatever is inside lands outside first */ crew.things = crew.things.filter(q => q !== root && q.of !== root.id && q !== c); sel = null; save(); renderCard(); renderPanel(); }); row.appendChild(rm);
       card.appendChild(row); return;
     }
     if (c && isBox(c.kind)) {                                    // a container: what is in it, and the host's hand on it
