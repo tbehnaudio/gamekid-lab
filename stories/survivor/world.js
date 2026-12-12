@@ -354,8 +354,40 @@
     if (b === 'h') return h < 0.2 ? 'rk' : h < 0.26 ? 'G' : 'p';
     return 'g';
   }
+  /* THE COAST OF THE REAL SET (Tom, 2026-12-11: "stylize this a little bit, reduce it to about what it was before, but respecting the shape.
+     Using creative liberty"; "Four to seven is the one to build"). The band of shallow water is as narrow as it was, but HOW wide follows the
+     real reef: REEF.min tiles from the first tile of water to deep water where the real reef is a thin fringe, REEF.max where it is widest.
+     Where the real shore has a lagoon inside its reef (Mana's South Beach) the band is reef, a pocket of deep water, reef. The widths are
+     data (set_reef.js, made from the base truth set_reef.json by tools/survivor_set/coast/build_reef.py; the dials are set_coast.json).
+     The LAND is not touched by any of this: a tile that was dry is dry, a tile that was wet is wet. Only what kind of water changes.
+     It also ends the stray lagoon and coral out in open sea (the old rule's randomness alone could lift open water over its line). */
+  const REEF = (SET && window.SURVIVOR_REEF) || null;
+  function reefAt(gx, gy) {                        // how wide the band is here, 0 to 1, and whether a lagoon lies inside it
+    for (const I of REEF.isles) { const cx = Math.floor((gx - I.x0) / REEF.cell), cy = Math.floor((gy - I.y0) / REEF.cell); if (cx < 0 || cy < 0 || cx >= I.w || cy >= I.h) continue;
+      const c = I.rows[cy].charCodeAt(cx); return c >= 97 ? { f: (c - 97) / 9, lag: true } : { f: (c - 48) / 9, lag: false }; }
+    return null; }
+  const dryAt = new Map(), nearSq = new Map();
+  function dry(gx, gy) { const k = gx + gy * 65536; let v = dryAt.get(k); if (v === undefined) { if (dryAt.size > 600000) dryAt.clear(); v = shoreValue(gx, gy) >= 0.5; dryAt.set(k, v); } return v; }
+  function landNear(gx, gy) {                      // is any land square of the chart within four squares: open sea is turned away at once
+    const cx = Math.floor(gx / K), cy = Math.floor(gy / K), k = cx + cy * 4096; let v = nearSq.get(k);
+    if (v === undefined) { v = false; for (let j = -4; j <= 4 && !v; j++) for (let i = -4; i <= 4; i++) if (LAND.includes(sq(cx + i, cy + j))) { v = true; break; } nearSq.set(k, v); }
+    return v; }
+  const REACH = REEF ? Math.ceil(REEF.max + REEF.sway + 1) : 0;
+  function shoreDist(gx, gy) {                     // tiles to the nearest dry tile (as the crow flies), or a big number when none is within reach
+    let best = 1e9; for (let dy = -REACH; dy <= REACH; dy++) for (let dx = -REACH; dx <= REACH; dx++) { const q = dx * dx + dy * dy; if (q < best && dry(gx + dx, gy + dy)) best = q; }
+    return Math.sqrt(best); }
+  function sea(gx, gy) {                           // a tile of water that is not wet sand: reef flat, coral, breakers, or deep
+    if (!landNear(gx, gy)) return 'W';
+    const r = reefAt(gx, gy), f = r ? r.f : 0, d = shoreDist(gx, gy);
+    const wide = REEF.min + (REEF.max - REEF.min) * f + (noise(gx / 9, gy / 9, 31) - 0.5) * 2 * REEF.sway;
+    if (d > wide) return 'W';
+    if (r && r.lag && d > REEF.lagoonFrom && d <= wide - REEF.lagoonRim) return 'W';        // the lagoon: deep water inside the reef
+    if (d > wide - 1.2) return noise(gx / 4, gy / 4, 14) > 0.42 ? 'K' : 'L';                // breakers along the outer edge
+    return (d > 2 && noise(gx / 4, gy / 4, 13) > 0.7) ? 'R' : 'L';                          // the reef flat, with coral in patches (never against the wet sand)
+  }
   function ground0(gx, gy) {
     const land = shoreValue(gx, gy);
+    if (REEF && land < 0.36) return sea(gx, gy);
     if (land < 0.13) return 'W';
     if (land < 0.17) return (noise(gx / 4, gy / 4, 14) > 0.42 && (!SET || landAmount(gx, gy) > 0.02)) ? 'K' : 'W';       // breakers along the outer edge of the reef (on the real set, only near land: most of that world is open sea)
     if (land < 0.36) return noise(gx / 4, gy / 4, 13) > 0.7 ? 'R' : 'L';        // the lagoon, with reef in patches

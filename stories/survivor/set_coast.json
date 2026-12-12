@@ -1,0 +1,21 @@
+{
+ "READ ME": "THE COAST DIALS. The band of shallow water round every island of the real set. Change a number, then run:  python3 tools/survivor_set/coast/build_reef.py   (it writes set_reef.js, which the game reads). Every number here is OUR CALL (Tom, 2026-12-11: 'Four to seven is the one to build').",
+ "min_tiles": 4,
+ "max_tiles": 7,
+ "full_m": 500,
+ "curve": 0.7,
+ "sway_tiles": 0.8,
+ "lagoon_from": 3.0,
+ "lagoon_rim": 1.8,
+ "cell_tiles": 12,
+ "WHAT THEY ARE": {
+  "min_tiles": "tiles from the first tile of water to deep water where the real reef is only a thin fringe",
+  "max_tiles": "the same where the real reef is at its widest",
+  "full_m": "metres of real reef that earn the widest band",
+  "curve": "how fast the band widens with the real reef (1 = in step with it, under 1 = quicker at first)",
+  "sway_tiles": "how far the outer edge wanders either way, so it is never a ruled line",
+  "lagoon_from": "where the real shore has a lagoon inside its reef (Mana's South Beach): the deep pocket begins this many tiles out",
+  "lagoon_rim": "and this many tiles of reef are left outside it",
+  "cell_tiles": "how fine the map of reef widths is"
+ }
+}
