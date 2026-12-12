@@ -6391,8 +6391,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 ### 2026-12-12, 18:32 (call): jumping off a pier. LOGGED, NOT BUILT
 - "If the pier is within the camp bounds that they can access, then they should be able to jump off it." So from your own camp's pier
   (North-East, South-East, any pier that is a camp's ground) you hop into the water beside it, backpack off as from the beach, but only
-  into water inside your camp's buoy loop. A press of A at the pier's edge. Not settled: climbing back out onto the pier (Claude's pick
-  was out on the beach only).
+  into water inside your camp's buoy loop. A press of A at the pier's edge. Walking in from the beach stays the everyday way in.
+  Getting out is on the beach only, never up onto the pier: "Yes, I agree with you on the shortcut back. Place to jump from." (18:33)
 - Also to check at the build: the buoy rope in the host's game view (drawn for every camp, about 20 squares out; not yet seen in a
   picture), and drawing it on the Host tab map, where it is missing (Claude proposed; Tom not yet asked to settle it).
 
