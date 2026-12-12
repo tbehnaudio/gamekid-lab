@@ -5948,3 +5948,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 
 ### 2026-12-11, about 19:00: the full sweep
 - 159 tests at PR 581 (the hut's room live): 156 pass in the sweep. `bot_net_test`, `hands_test` and `hut_break_test` each failed once with two tests running at a time, and each passes alone (`bot_net` three times). `hands` and `hut_break` have done this before; `bot_net` is new to the list. The clock change (PR 578) broke nothing.
+
+### 2026-12-11, 18:59: Tom in the hut's room. The walk FIXED; the walls and floor are for the art pass
+- Tom, having built a hut and gone in: "The walls look a little weird, but that's just art." "And the floor looks weird, but that's just art." "The walking around felt a little bit clunkier for some reason. And the computer player was clipping into it."
+- **The walk, found and fixed:** the room had its own walk: a faster step, four ways only, and a beat of standing still between one square and the next. It is the island's walk now (`game_places.js`): ten frames a square, six with B held, eight ways, no pause.
+- **The computer player clipping:** NOT YET UNDERSTOOD. Asked Tom where he saw it.

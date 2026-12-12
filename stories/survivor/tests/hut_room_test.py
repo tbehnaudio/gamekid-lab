@@ -38,6 +38,15 @@ check("to the island you are on one of the hut's three tiles", place() in HT, pl
 # walk about: anywhere on the floor, never through a wall
 walk("ArrowUp", 6); n = now(); check("walk to the back wall and no further", n["y"] == 0, n)
 walk("ArrowLeft", 10); n = now(); check("and to the left wall and no further", n["x"] == 0 and n["y"] == 0, n)
+# the island's own walk: eight ways, and no standing still between squares (Tom, 18:59: "the walking around felt a little bit clunkier")
+ev("() => { const h = G.survivorHut.now(); h.S.x = 4; h.S.y = 4; }")
+pg.keyboard.down("ArrowUp"); pg.keyboard.down("ArrowLeft"); pg.wait_for_timeout(700); pg.keyboard.up("ArrowUp"); pg.keyboard.up("ArrowLeft"); pg.wait_for_timeout(400)
+n = now(); check("two directions held: a slant, corner to corner", bool(n) and 4 - n["x"] >= 2 and 4 - n["y"] >= 2, n)
+ev("() => { const h = G.survivorHut.now(); h.S.x = 0; h.S.y = 2; window.__seen = []; window.__iv = setInterval(() => { const q = G.survivorHut.now(); if (q && q.S) window.__seen.push(q.S.step ? 1 : 0); }, 8); }")
+pg.keyboard.down("ArrowRight"); pg.wait_for_timeout(900); st = ev("() => { clearInterval(window.__iv); const a = window.__seen, i = a.indexOf(1); return a.slice(i, a.length - 5); }"); pg.keyboard.up("ArrowRight"); pg.wait_for_timeout(300)
+runs = "".join(str(v) for v in st).split("1"); gaps = [len(r) for r in runs if r]
+check("held, the walk does not stop between squares (longest pause seen: %s samples of 8 ms)" % (max(gaps) if gaps else 0), len(st) > 20 and (not gaps or max(gaps) <= 2), gaps[:8])
+ev("() => { const h = G.survivorHut.now(); h.S.x = 0; h.S.y = 0; h.S.dir = 'left'; }")
 # lay my mat in front of me, the way I face
 walk("ArrowRight", 2); walk("ArrowDown", 2); pg.wait_for_timeout(200); key("ArrowRight", 400)
 n = now(); key("Escape", 600); key("ArrowUp", 300); key("z", 600)
