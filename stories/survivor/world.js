@@ -195,12 +195,17 @@
         if (l && l[0] !== x && l[1] !== y) { const el = land(x, l[1]) ? [x, l[1]] : land(l[0], y) ? [l[0], y] : null; if (!el) return null; out.push(el); }   // a corner tile, so the path can be walked
         out.push([x, y]); }
       return out; };
-    let got = null;
-    for (let k = 0; k < 24 && !got; k++) { const ang = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 24, D = run(ang); if (D < 12) continue;
+    let got = null, way = 0;
+    for (let k = 0; k < 24 && !got; k++) { const ang = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 24, D = run(ang); if (D < 12) continue; way = ang;
       for (const sw of [WELL.sway, -WELL.sway, WELL.sway / 2, -WELL.sway / 2, 0]) { got = path(ang, D, sw); if (got && got.length >= 4) break; got = null; } }
     if (!got) return;
     const end = got[got.length - 1]; WELLS[b.name] = { x: end[0], y: end[1] };
-    got.slice(0, -1).forEach(([x, y]) => EXTRA.set(x + y * 65536, 'p'));                                                // one tile wide
+    /* THE STANDARD WIDTH (Tom, 2026-12-12, shown a camp: "You said that there was never a path that was just one block wide, and look at
+       there is"). He was right: this path was laid one tile wide on purpose, and Claude had only checked the mapped trails. It is WELL.wide
+       tiles now (2, as a trail is), the extra tile to one side across the way it runs, wherever that tile is the camp's own dry land. */
+    const side = Math.abs(Math.cos(way)) >= Math.abs(Math.sin(way)) ? [0, 1] : [1, 0], body = got.slice(0, -1);
+    body.forEach(([x, y]) => EXTRA.set(x + y * 65536, 'p'));
+    for (let w = 1; w < (WELL.wide || 1); w++) body.forEach(([x, y]) => { const X = x + side[0] * w, Y = y + side[1] * w, k = X + Y * 65536; if (land(X, Y) && !(X === end[0] && Y === end[1])) EXTRA.set(k, 'p'); });
     EXTRA.set(end[0] + end[1] * 65536, ground0(end[0], end[1]) === 's' ? 's' : 'g');                                    // the well's own tile: clear ground
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) { const X = end[0] + dx, Y = end[1] + dy, k = X + Y * 65536; if (!noPath(ground0(X, Y)) && !EXTRA.has(k)) EXTRA.set(k, 'p'); }   // trodden ground round it
   }
@@ -230,7 +235,7 @@
   const campZones = name => ((SET && SET.bounds) || []).filter(q => (q.kind === 'camp' && q.name === name) || q.of === name);
   /* walking a whole camp takes a moment (more than half a second on a laptop), so what it works out is kept on the device and
      used again next time, as long as the rules and the set are the same (evenKey) */
-  const evenKey = () => { let h = 0; const t = JSON.stringify([EVEN, SPAWN, WELL, STAGES, SET && SET.boat, SET && SET.across, SET && SET.down, SET && SET.bounds && SET.bounds.map(b => [b.name, b.of || '', b.line.length, b.line[0]])]) + evenWork + wellTrail + ground0 + ground + hash + beachNear + onStage;   // the rules, the set, and the code that works it out
+  const evenKey = () => { let h = 0; const t = JSON.stringify([EVEN, SPAWN, WELL, STAGES, SET && SET.boat, SET && SET.across, SET && SET.down, SET && SET.bounds && SET.bounds.map(b => [b.name, b.of || '', b.line.length, b.line[0]])]) + evenWork + wellTrail + clearCorners + JSON.stringify(PATHS) + ground0 + ground + hash + beachNear + onStage;   // the rules, the set, and the code that works it out
     for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return 'v1:' + h; };
   function evenCamps() {
     try { const got = JSON.parse(localStorage.getItem('survivor-even') || 'null'); if (got && got.key === evenKey()) { EXTRA = new Map(got.extra); Object.assign(WELLS, got.wells); Object.assign(STANDS, got.stands); WOOD = new Set(got.wood); CAMPS = got.camps; return; } } catch (e) { /* worked out afresh */ }
@@ -300,9 +305,33 @@
         if (EXTRA.has(k) && EXTRA.get(k) !== 't') continue; if (!lone2(x, y, k)) continue;
         EXTRA.set(k, 'm'); at.push([x, y]); }
       STANDS[camp ? camp.name : b.name] = at; }); } finally { evening = false; }
+    clearCorners();
     function lone2(x, y, self) { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const k = (x + dx) + (y + dy) * 65536; if (k !== self && EXTRA.has(k) && EXTRA.get(k) !== 't') return false; } return true; }
   }
   const STANDS = {}; let WOOD = new Set(), CAMPS = [];
+  /* PLANTS OUT OF A PATH'S INSIDE CORNERS (Tom, 2026-12-12, with a screenshot: "there's trees right next to the road that are making it so
+     that angle road blocks can't be used to smooth it out, so ... trees have to be located to not get in the way"; "Don't change too much.
+     Remember, everything still has to be balanced and even"). A path on a slant is a staircase; the grass tile in each inside corner is cut
+     on the slant (make). A tree or bush standing IN that corner stops the cut, so the step stays. Each such plant is moved to the nearest
+     plain grass within PATHS.reach tiles that is not beside a path, and in the same camp's ground if it was in one. Nothing is added and
+     nothing is taken away: the same plants, the same numbers, a few tiles off. Palms, bamboo, rocks and the shore's stones are never moved
+     (the game keeps count of those by where they stand). Worked out once with the camps and kept with them. */
+  const PATHS = window.SURVIVOR_CATALOG.TUNE.paths || { reach: 4 };
+  function clearCorners() {
+    if (!SET || !EXTRA) return; const P = new Set(TRAILS); EXTRA.forEach((v, k) => { if (v === 'p') P.add(k); });
+    const K = (x, y) => x + y * 65536, plain = t => t === 'g' || t === 'G', moves = t => t === 't' || t === 'b' || t === 'N' || (t.length === 2 && t[0] === 'T');
+    const zones = ((SET && SET.bounds) || []).filter(q => q.kind === 'camp' || q.of), zoneOf = (x, y) => { for (let i = 0; i < zones.length; i++) if (inside(zones[i].line, x + 0.5, y + 0.5)) return i; return -1; };
+    const byPath = (x, y) => P.has(K(x + 1, y)) || P.has(K(x - 1, y)) || P.has(K(x, y + 1)) || P.has(K(x, y - 1));
+    const seen = new Set(), corners = [];
+    P.forEach(k => { const x = k % 65536, y = Math.floor(k / 65536); for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + i, ny = y + j, nk = K(nx, ny); if (P.has(nk) || seen.has(nk)) continue; seen.add(nk);
+        const N = P.has(K(nx, ny - 1)), S = P.has(K(nx, ny + 1)), W = P.has(K(nx - 1, ny)), E = P.has(K(nx + 1, ny));
+        if ((N && E && !S && !W) || (N && W && !S && !E) || (S && E && !N && !W) || (S && W && !N && !E)) corners.push(nk); } });
+    corners.sort((a, b) => a - b); const R = PATHS.reach;
+    corners.forEach(nk => { const x = nk % 65536, y = Math.floor(nk / 65536), t = ground(x, y); if (!moves(t)) return; const z = zoneOf(x, y); let best = null, bd = 1e9;
+      for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const d = dx * dx + dy * dy; if (!d || d >= bd || d > R * R) continue; const X = x + dx, Y = y + dy, k = K(X, Y);
+        if (P.has(k) || EXTRA.has(k) || MARK.has(k) || byPath(X, Y) || !plain(ground(X, Y)) || zoneOf(X, Y) !== z) continue; best = k; bd = d; }
+      if (best == null) return; EXTRA.set(nk, 'g'); EXTRA.set(best, t); if (WOOD.has(nk)) { WOOD.delete(nk); WOOD.add(best); } });
+  }
   /* does this tree drop sticks? One of a camp's firewood trees does. So does any tree far from every camp (more than SPAWN.max from
      every camp's beach and on no camp's ground): the wild land is left as it was. */
   G.islandWood = (x, y) => { if (!EXTRA && !evening) evenCamps(); if (WOOD.has(x + y * 65536)) return true;
@@ -500,7 +529,7 @@
          corner given to the trail. The edge becomes a straight slant and the trail a little wider there (three tiles at most), never thinner.
          Only plain grass is filled: a tree, a bush or a rock in that corner is left alone, and the step stays. A filled tile is still grass to
          walk on. TRAIL_SLANT: null = every trail; or a list of boxes to try it in. */
-      if ((a === 'g' || a === 'G') && (!TRAIL_SLANT || TRAIL_SLANT.some(q => x0 + x >= q[0] && y0 + y >= q[1] && x0 + x <= q[2] && y0 + y <= q[3]))) {
+      if ((a === 'g' || a === 'G' || a === 's') && (!TRAIL_SLANT || TRAIL_SLANT.some(q => x0 + x >= q[0] && y0 + y >= q[1] && x0 + x <= q[2] && y0 + y <= q[3]))) {
         const n = at(x, y - 1), s = at(x, y + 1), w = at(x - 1, y), e = at(x + 1, y);
         const c = [['ne', n, e, s, w], ['nw', n, w, s, e], ['se', s, e, n, w], ['sw', s, w, n, e]].find(q => q[1] === 'p' && q[2] === 'p' && q[3] !== 'p' && q[4] !== 'p');
         if (c) { I.half(m, x, y, 'p', c[0]); continue; } }
