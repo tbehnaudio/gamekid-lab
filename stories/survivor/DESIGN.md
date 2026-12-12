@@ -6388,6 +6388,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-12, 18:25 (call): a storm leaves a half-built site alone. A DECISION (already so)
+- "Nothing to knock down. The storm can't knock it down." What is put in stays put and building carries on after. This is how Break works
+  already (crew.js `breakHit` only takes finished things with `storm: true`; a site is not one), so nothing to build.
+
 ### 2026-12-12, 18:25 (call): build sites as one solid piece. LOGGED, NOT BUILT
 - Said again (the note "floated, to be said again", 2026-12-12): the build marker covers the site's whole footprint, not one end; materials
   can be dropped from any side of it; the site is solid, so you walk up and stop against it instead of walking under or round it.
