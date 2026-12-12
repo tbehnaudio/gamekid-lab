@@ -6390,6 +6390,9 @@ all the work in a batch.")
   shelter and a fire. Teaching them to plan and save is parked (a sign it is due: a test season where they never reach the raft).
 - "the computer player should have all of its aspects the same as a real player, no special privileges." So a computer player's mat or
   pillow lying in the hut can be taken like anyone's (to check at the build, with any other thing that treats them apart).
+- Where you may swim ("That's correct"): only from your own camp's beach. At challenges, Tribal and journeys the water stays shut unless the
+  host opens it for a game. A swim challenge starts with everyone gathered on a pier or dock: "normally they'd all gather like on a pier or
+  dock or something."
 
 ### 2026-12-12, 15:20: the light round you at night glides. BUILT
 - Tom: "the light animation that follows the character in the dark ... it jumps from square to square it needs to be smooth". The dim circle
