@@ -6212,3 +6212,18 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   (bot_share failed once: the nearest firewood tree had nowhere to stand; fixed by the stand rule).
 - **Next, if Tom likes it:** `grow.camps: null` (every camp and the wild land), then a full sweep. Not in this pass: the reef, coral and
   breaker corners, mangrove steps, boulders on rock ground, the square ends of trails on the beach (cutting them would narrow a trail).
+
+### 2026-12-12, 10:06 to 10:40: round groves, the bounds, and no maze. BUILT (Tavua NE only)
+- **Tom:** "it looked like things were kind of lined up ... a lot of right angles and a lot of straight lines ... thinking in terms of
+  radial clusters ... but also making sure that nothing is completely cut off ... it's like a maze"; "don't forget about the bounds. When
+  you're in the camp areas, it has to be not outside the bounds that the player can even access."
+- **Groves are round clusters now** (`grove()` in world.js): a grove may stand every `grow.grove` tiles, its middle shaken off the square,
+  each its own size and its own tilted, squashed round, thick at the heart and ragged at the rim; the odd lone tree between. A fourth trunk
+  in a straight row is left out. The first try's noise was built on a square grid, which is what drew the square edges.
+- **Inside the bounds:** at a camp in the pass, what it counts lies inside its bounds. Found: Tavua NE had 17 of its 96 firewood trees, 3
+  stones and a bamboo stand outside its bounds, where its players cannot go (Tavua SE: 5 stands, 6 stones, a hibiscus; Monu SW: 3 trees,
+  4 stands, a stone). Past the line a palm or pine stands as a casuarina, a hibiscus, stone or stand is gone, no tree drops wood; the same
+  numbers are made up inside.
+- **No maze:** the way to everything stays inside the bounds, and any patch of open ground the trees close off is opened too.
+- **Tavua NE:** counts unchanged; trees inside its bounds 1,521 to 1,593, bushes 710 to 667; nothing outside the bounds, nothing walled in.
+  11 tests of the camps, the world and the computer players pass.
