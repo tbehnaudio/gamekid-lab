@@ -6379,6 +6379,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "But an offline player should be able to hog a chair. Or a bed." One setting per kind of thing in the catalogue (kept while offline: yes
   or no), not a one-off for the raft.
 - Storms: "the trap will break and the raft will break too." One setting per kind of thing (a storm breaks it: yes or no).
+  "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
+- A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
 ### 2026-12-12, 15:20: the light round you at night glides. BUILT
 - Tom: "the light animation that follows the character in the dark ... it jumps from square to square it needs to be smooth". The dim circle
