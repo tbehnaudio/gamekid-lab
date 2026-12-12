@@ -22,15 +22,15 @@ FRONT = [
  "...balaaaakaK...",   # 4  mask, eyes at 5 and 10
  "...baaaaaaaaK...",   # 5  the mask's lower band
  "...biiihhiihK...",   # 6  mouth, centred
- "....hiiiiihh....",   # 7  jaw, corners off, head rounds in
+ "....hiiiiihh....",   # 7  jaw, corners off
  ".....iiihhh.....",   # 8  neck, 6 wide
- "....deddccbK....",   # 9  shoulders, sloped in one each side
- "...cdeddccbbK...",   # 10 chest, full width
- "...ifffggffio...",   # 11 silver belt, buckle centred, hands, gold hilt
- "....cdcaabbKr...",   # 12 legs
- "....cdcaabbKr...",   # 13
- "....cccaabbKr...",   # 14
- "....nnmqqmmK....",   # 15 boots
+ "....deddccbK....",   # 9  shoulders, sloped
+ "...caeddccabK...",   # 10 arm | seam | chest | seam | arm
+ "...bfffggffbo...",   # 11 black gloves, silver belt, gold hilt
+ "....cddaacbKr...",   # 12 two legs, dark gap between
+ "....cddaacbKr...",   # 13
+ "....ccdaacbKr...",   # 14
+ "....nnmqqmmK....",   # 15 boots, one per leg
 ]
 BACK = [
  "....cddccbbK....",
@@ -43,11 +43,11 @@ BACK = [
  "....ccbbbaaa....",
  ".....iiihhh.....",
  "....deddccbK....",
- "...cdeddccbbK...",
- "...cdeddccbbK...",
- "....cdcaabbK....",
- "....cdcaabbK....",
- "....cccaabbK....",
+ "...caeddccabK...",
+ "...baddccbabK...",
+ "....cddaacbK....",
+ "....cddaacbK....",
+ "....ccdaacbK....",
  "....nnmqqmmK....",
 ]
 LEFT = [
@@ -61,11 +61,11 @@ LEFT = [
  "....hiihbaaa....",
  ".....iiihhh.....",
  "....deddccbK....",
- "...cdeddccbbK...",
- "...fiiggffbbK...",
- "....cdcaabbK....",
- "....cdcaabbK....",
- "....cccaabbK....",
+ "...caeddccbbK...",
+ "...bbfggffbbK...",
+ "....cddaccbK....",
+ "....cddaccbK....",
+ "....ccdaccbK....",
  "...nnmqqmmmK....",
 ]
 GRIDS = {'front': FRONT, 'back': BACK, 'left': LEFT, 'right': LEFT}
