@@ -6431,6 +6431,15 @@ all the work in a batch.")
   borders between the layers, layered background for depth.
   By day it stays bright and clear: "It should still look very visible down there in the day, not too dark" (at most a light shade deeper
   down, soft rays from the surface).
+- Depth: the deepest pockets need a full belly; Tom: "there should always be at least a little bit of hang time, to be able to do
+  something" at the bottom (about 3 seconds proposed; not yet confirmed).
+- Locked finds (Tom's idea, since "the pressing is kind of too easy ... if any player just goes down there and presses a bunch of times ...
+  eventually you're going to hit"): "a little lock and key game where you find the key and then now you have the key and you're the only
+  one who can go down there". Open finds stay as they are: "if it's an item that anyone can find, then the mashing is fine". The key is
+  owned by whoever picks it up first.
+- Giving (none is built today for player to player; RULES says idols and advantages can be given, not once votes are read): "the give
+  mechanic would be either from your hand or from your backpack, but ... the user interface would be in your backpack." You stand by the
+  other player. Still to settle: owned things only, or anything.
 - The batch: put live first so Tom can look at it; the full sweep after ("I don't want the sweep to happen before it gets put on so I can
   view it").
 
