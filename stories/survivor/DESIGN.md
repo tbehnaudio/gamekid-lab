@@ -6432,7 +6432,8 @@ all the work in a batch.")
   By day it stays bright and clear: "It should still look very visible down there in the day, not too dark" (at most a light shade deeper
   down, soft rays from the surface).
 - Depth: the deepest pockets need a full belly; Tom: "there should always be at least a little bit of hang time, to be able to do
-  something" at the bottom (about 3 seconds proposed; not yet confirmed).
+  something" at the bottom: the deepest spots are sized so a full-belly breath gets you down, about 3 seconds there, and back up
+  ("Three seconds sounds fine to give for the buffer time"; a dial).
 - Locked finds (Tom's idea, since "the pressing is kind of too easy ... if any player just goes down there and presses a bunch of times ...
   eventually you're going to hit"): "a little lock and key game where you find the key and then now you have the key and you're the only
   one who can go down there". Open finds stay as they are: "if it's an item that anyone can find, then the mashing is fine". The key is
