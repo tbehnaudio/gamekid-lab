@@ -305,7 +305,7 @@
   let path = null, pathTo = '', tries = 0, faceTo = null, faceN = 0; const learned = new Set();
   const pk = (x, y) => x * 65536 + y;
   function findPath(a, to) {
-    const things = new Set(crew.things.filter(c => c.map === 'world' && c.kind !== 'chair' && c.kind !== 'bench' && c.kind !== 'platform' && c.kind !== 'shelter').map(c => pk(c.x, c.y)));   // (a chair is stepped onto, to sit)
+    const walled = c => { const r = c.of ? crew.things.find(q => q.id === c.of) : c; return !!(r && r.walls); }, things = new Set(crew.things.filter(c => c.map === 'world' && c.kind !== 'chair' && c.kind !== 'bench' && c.kind !== 'platform' && (c.kind !== 'shelter' || walled(c))).map(c => pk(c.x, c.y)));   // (a finished hut is walked round, 2026-12-12)   // (a chair is stepped onto, to sit)
     const open = (x, y) => { const t = HG ? HG.islandGround(x, y) : tileOf('world', x, y); return t != null && !(HG ? HG.SOLID : (G.FOOT_SOLID || G.SOLID)).has(t) && !learned.has(pk(x, y)) && !things.has(pk(x, y)); };   // the host's own game knows the ground best; without it, this page's copy of the island
     const M = 24, x0 = Math.min(a.x, to.x) - M, y0 = Math.min(a.y, to.y) - M, w = Math.abs(a.x - to.x) + 2 * M + 1, h = Math.abs(a.y - to.y) + 2 * M + 1;
     const from = new Int32Array(w * h).fill(-1), q = new Int32Array(w * h), solid = !open(to.x, to.y); let qh = 0, qt = 0, end = -1;

@@ -30,9 +30,10 @@ place = lambda: ev("() => { const w = G.ISLAND.where(G.mapId, G.player.tx, G.pla
 HT = [[at[0] - 1, at[1] + 1], [at[0], at[1] + 1], [at[0] + 1, at[1] + 1]]
 ev("() => { const f = G.S.flags; f.mat = 1; f.matAt = null; f.mat2 = 0; f.hand = null; G.player.dir = 'down'; }")
 L.shot(o + "1_outside.png")
-# walk in: push against the hut
+# (Tom, 2026-12-12: "I think you should have to press A and decide." A push at a finished hut does not take you in; it is solid.)
 pg.keyboard.down("ArrowDown"); pg.wait_for_timeout(1200); held = now(); pg.keyboard.up("ArrowDown"); pg.wait_for_timeout(500)
-n = now(); check("walking into the hut takes you in: no button, and the push that brought you in does not walk you back out", bool(n) and bool(held), [n, held])
+check("a push at the hut does not take you in, and you do not walk through it", not held and place() == [at[0], at[1]], [held, place(), at])
+key("z", 900); n = now(); check("A at the hut takes you in", bool(n), n)
 check("you come in at the doorway, in the middle of the near wall, facing in", bool(n) and n["x"] == W // 2 and n["y"] == H - 1 and n["dir"] == "up", n)
 check("to the island you are on one of the hut's three tiles", place() in HT, place()); L.shot(o + "2_inside.png")
 # walk about: anywhere on the floor, never through a wall
@@ -95,7 +96,7 @@ key("ArrowDown", 700)
 check("out through the doorway: I stand where I came in, on the beach", not now() and place() == [at[0], at[1]], [now(), place(), at]); L.shot(o + "7_out.png")
 pg.wait_for_timeout(900); check("and I am not pulled back in by standing there", not now())
 # wake inside: standing on a hut tile, I am in the room, on my mat
-ev("() => { const m = G.S.flags.matAt; G.ISLAND.go({ x: m.x, y: m.y }, 'TEST'); }"); pg.wait_for_timeout(1500)
+ev("() => { const m = G.S.flags.matAt, w = G.map.world; G.player.tx = m.x - w.x0; G.player.ty = m.y - w.y0; }"); pg.wait_for_timeout(1500)   # (as a reload does: the host's move will not set you on a solid tile, and a finished hut is solid now)
 n = now(); mine = crew()["hutIn"].get(me) or {}
 check("put on the hut's tile (you wake there): in the room, on my own mat", bool(n) and [n["x"], n["y"]] == [mine.get("x"), mine.get("y")] and n["lying"], [n, mine])
 # the hut breaks: out

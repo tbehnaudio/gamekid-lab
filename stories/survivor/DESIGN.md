@@ -6334,3 +6334,24 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - What the economy holds (Claude's sums, told on the call): a camp has about 200 husks a season, enough to keep 20 to 22 torches lit every
   night; bamboo is not the limit. A tribe of six with a mix makes about 25 to 30 torches, fine since they are not all lit at once; much past
   6 a player and husks run short.
+
+### 2026-12-12, 14:10: press A to go into a hut, and a hut is solid from outside. BUILT
+- Tom: "I think you should have to press A and decide." Pushing at a finished hut no longer pulls you in; {A} at it does. Tom: "The hut cannot
+  be walked through": a walled hut (`shelterw*`) is in G.SOLID, and computer players path round it (crew.js `findPath`). Standing on its tile
+  (you woke there on your mat) still puts you in the room.
+- Tests: the build helper `tests/mk.py` now picks a clear spot of one ground kind (the woods pass left sand and grass meeting on a slant by the
+  start, and a build on a slant had "NO ROOM"); `one_build_test` uses it too. `hut_room_test` presses A now.
+
+### 2026-12-12, 12:11 to 12:26 (call): the water, the raft, swimming. LOGGED, NOT BUILT
+- Raft: "little paddles ... And if the paddles worked"; "it has to work with the fishing pole in hand." No net from the raft: "the raft can
+  only hold one person and the net requires two". The big fish stays the pole's, on the raft.
+- Shoals and schools: "each shoal has a school. And vice versa ... you can basically drain from the shoal or from the school, and it's the
+  same thing ... illustrated in two different ways based on your view."
+- Swim area: out about two screens (about 20 tiles), "but still diving down would only put them back in our room of a side scroll that is
+  linked to the length." A summer-camp swim line: staked at the two ends of the beach (stakes made safe), rope buried down the sand, a long
+  loop of buoys, "really big end to end"; it also stops at the camp's bounds.
+- Backpack: with it on you can wade into the palest water ("the white tips") to fish, cast a net or set a trap; any blue needs it off.
+- Breath (15, 30, 45 seconds by the belly): "keep them, and then tune them as needed."
+- Coming up from a dive: along the beach, where you swam to; out from shore, as far out as you went down ("as long as the amount of work
+  isn't a crazy amount more").
+- A diver shows as bubbles at the surface above them: "little like bubbling animations, and look good."
