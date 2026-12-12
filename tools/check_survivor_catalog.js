@@ -5,7 +5,7 @@ const C = require('../stories/survivor/catalog.js');
 let count = 0, fails = 0;
 const ok = (good, what) => { count++; if (!good) { fails++; console.log('FAIL  ' + what); } };
 const T = C.THINGS, ids = Object.keys(T), has = id => !!T[id];
-const FLAGS = ['word', 'cat', 'host', 'pile', 'pileAt', 'food', 'found', 'needsBox', 'blade', 'tribeTool', 'secret', 'trail', 'handsOnly', 'owned', 'artName'];
+const FLAGS = ['word', 'cat', 'host', 'pile', 'pileAt', 'food', 'found', 'needsBox', 'blade', 'tribeTool', 'secret', 'trail', 'handsOnly', 'owned', 'artName', 'special'];
 ids.forEach(id => { const t = T[id];
   ok(/^[a-z][a-z0-9_]*$/.test(id), id + ': an id is lower case letters, digits and _');
   Object.keys(t).forEach(k => ok(FLAGS.includes(k), id + ': "' + k + '" is not a field the catalogue knows'));

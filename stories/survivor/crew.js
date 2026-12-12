@@ -58,7 +58,7 @@
   }
   const holdOf = state => !state.holds ? null : PRESETS[state.holds]
     ? { type: state.holds, kind: state.preset || OWN, name: (state.name || '').trim().slice(0, NAME_MAX), text: (state.text || '').trim().slice(0, TEXT_MAX) }
-    : { type: state.holds, text: state.holds === 'note' ? (state.text || '').trim() : '' };
+    : Object.assign({ type: state.holds, text: state.holds === 'note' ? (state.text || '').trim() : '' }, state.holds === 'key' && state.key ? { key: state.key } : {});   // a key: which hiding place it opens
   const OPEN = { includes: t => typeof t === 'string' && (t.length === 1 ? 'sgpeqyG'.includes(t) : t === 'Qd' || t === 'Qe' || t === 'Qy') };   // clear ground, and the Tribal set's floor and boardwalk
 
   /* ---------------- one map: the whole set (the hand-drawn camp rooms were taken out, 2026-12-02) ---------------- */
@@ -2306,6 +2306,10 @@
     box.appendChild(seg);
     const field = (label, el) => { const f = make('label', 'field'); f.appendChild(make('span', '', label)); f.appendChild(el); box.appendChild(f); return el; };
     if (state.holds === 'note') { const inp = make('input'); inp.type = 'text'; inp.maxLength = 60; inp.placeholder = 'What the note says'; inp.value = state.text || ''; inp.addEventListener('input', () => { state.text = inp.value; onChange(false); }); field('The note <small>(the finder reads this)</small>', inp); }
+    if (state.holds === 'key') { const locked = crew.things.filter(t => t.lock && t.lock.key), s = make('select');
+      if (!locked.length) { const o = make('option'); o.value = ''; o.textContent = 'No locked place yet'; s.appendChild(o); }
+      locked.forEach(t => { const o = make('option'); o.value = t.id; o.textContent = cap(kindName(t.kind)) + ' at ' + t.x + ', ' + t.y; if (state.key === t.id) o.selected = true; s.appendChild(o); });
+      if (!state.key && locked.length) state.key = locked[0].id; s.addEventListener('change', () => { state.key = s.value; onChange(false); }); field('Opens', s); }
     const list = PRESETS[state.holds];
     if (list) {                                                 // an idol or an advantage: its type, its name, what it does
       const word = state.holds === 'idol' ? 'idol' : 'advantage';
@@ -2341,6 +2345,10 @@
       sel('Only when', [['', 'Any time'], ['night', 'At night']], 'when');
       sel('Only holding', [['', 'Anything']].concat(LOCK_HANDS.map(k => [k, HOST_NAME(k)])), 'hand');
       sel('Only facing', [['', 'Any way'], ['up', 'North'], ['down', 'South'], ['left', 'West'], ['right', 'East']], 'face');
+      /* A KEY (Tom, 2026-12-12: "a little lock and key game where you find the key and then now you have the key and you're the only one who
+         can go down there"). Locked, it gives up nothing without its key; with it, one press, and the key is used up. Hide the key
+         somewhere else: choose Key as what is inside another spot, and which locked place it opens. */
+      sel('Needs its key', [['', 'No'], ['1', 'Yes']], 'key');
     }
     return box;
   }
@@ -3598,7 +3606,7 @@
     if (sel.thing && !c) { sel = null; card.hidden = true; return; }
     const map = c ? c.map : sel.spot[0], isSpot = !c || c.kind === 'spot';
     const h0 = (c && c.holds) || {};
-    const state = { holds: h0.type || '', preset: h0.kind || '', name: h0.name || '', text: h0.text || '', need: c ? c.need || 3 : 3, lock: Object.assign({}, (c && c.lock) || {}) };
+    const state = { holds: h0.type || '', preset: h0.kind || '', name: h0.name || '', text: h0.text || '', key: h0.key || '', need: c ? c.need || 3 : 3, lock: Object.assign({}, (c && c.lock) || {}) };
     if (c && isBuilt(c.kind)) {                                  // something the players built: what it is and how it stands
       card.appendChild(make('h3', '', esc(cap(kindName(c.kind)))));
       const pl = make('p', 'tag', esc(builtLine(c))); pl.id = 'builtline'; pl.style.cssText = 'display:block;white-space:normal;margin:0 0 8px'; card.appendChild(pl);
