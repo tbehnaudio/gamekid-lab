@@ -53,6 +53,14 @@ ev("() => { const c = G.survivorCrew(); c.weather = { rain: [], storm: [[Date.no
 st = ev("() => G.survivorRain ? G.survivorRain() : null")
 pg.wait_for_timeout(1500)
 check("a storm: you wash up on the nearest beach (storm level %s)" % st, st == 2 and not ev("() => G.survivorSwim.inWater()"), [st, pos(), gr()])
+# out of the water on the beach only, never up a pier ("Place to jump from", 2026-12-12 18:33)
+pr = ev("""() => { const S = G.survivorSwim; for (const c of G.ISLAND_SET.bounds.filter(q => q.kind === 'camp')) { const R = S.regionOf(c.name); if (!R) continue; for (const [k] of R.area) { const x = k % 65536, y = Math.floor(k / 65536);
+  for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) if (G.islandGround(x + dx, y + dy) === 'p') return [x, y, x + dx, y + dy]; } } return null; }""")
+if pr:
+    ev("() => { G.S.flags.packAt = { map: 'world', x: 4470, y: 2560 }; }")
+    ev("(p) => { G.ISLAND.go({ x: p[2], y: p[3] }, false); }", pr); pg.wait_for_timeout(1500)
+    bl = ev("(p) => { const w = G.map.world, P = G.player; P.tx = p[0] - w.x0; P.ty = p[1] - w.y0; P.mx = P.my = 0; return [G.things.blocked(G.mapId, p[2] - w.x0, p[3] - w.y0), G.islandGround(p[0], p[1])]; }", pr)
+check("in the water beside a pier, the pier is shut to you (%s)" % (pr,), pr is not None and bl[0], [pr, bl])
 check("no page errors", not errs, errs)
 print("\nswimming: " + ("ALL PASS" if not fails else "%d FAILED: %s" % (len(fails), fails)))
 L.close()

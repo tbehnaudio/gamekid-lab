@@ -77,7 +77,7 @@
   function blocked(map, x, y) {
     if (!G.map || !G.map.world || map !== G.mapId || (G.S && F().boat)) return false;
     const w = G.map.world, wx = w.x0 + x, wy = w.y0 + y, t = ground(wx, wy); if (G.S && F().raft && !WET(t)) return true;   // the raft stays on the water: A at the sand steps you off
-    if (!WET(t)) return false;
+    if (!WET(t)) { const h = here(); return t === 'p' && !!h && WET(ground(h[0], h[1])) && !(G.S && F().raft); }   // out of the water on the beach only, never up a pier ("Place to jump from", 18:33)
     if (storm()) return true;
     if (!areaFor(wx, wy)) return true;
     if (G.S && F().raft) return false;
