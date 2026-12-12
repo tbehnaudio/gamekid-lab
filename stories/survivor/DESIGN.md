@@ -6365,6 +6365,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   night, then it's like reflecting the moonlight". It would fit the host's hiding under the water (the wrecks and the lock system).
 - The host and swimmers (still being talked through): a list of who is in the water; picking one takes him to them, and if they are swimming
   on top, "it would just take you to them ... in top-down view" (the side view only for someone under).
+  The list is everyone swimming ("like anyone swimming"). It is in the host view; from there the host can still hit the game view and be in
+  the game with them, and go down into the side view with them, "as if ... the pool is its own map" (a room of the world, not an overlay).
 
 ### 2026-12-12, 15:20: the light round you at night glides. BUILT
 - Tom: "the light animation that follows the character in the dark ... it jumps from square to square it needs to be smooth". The dim circle
