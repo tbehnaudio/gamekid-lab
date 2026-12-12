@@ -6355,3 +6355,17 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - Coming up from a dive: along the beach, where you swam to; out from shore, as far out as you went down ("as long as the amount of work
   isn't a crazy amount more").
 - A diver shows as bubbles at the surface above them: "little like bubbling animations, and look good."
+- Bubbles and lights glide: "the bubbles can't jump from square to square they have to be smooth".
+- Swimming is half walking speed, on top and under ("yes it does"), and "a little glidey": you ease in and drift on a little when you let go.
+- A note: floating idle on the surface far out, "there should be a slow drift inland"; "I don't think that current should influence your
+  swimming speed, though."
+
+### 2026-12-12, 15:20: the light round you at night glides. BUILT
+- Tom: "the light animation that follows the character in the dark ... it jumps from square to square it needs to be smooth". The dim circle
+  round you, and a torch in your hand, now sit where you are drawn between squares as you walk (game_body.js, `drawNight`), the same sum the
+  engine draws you by. `light_glide_test.py`: it moved 1 or 2 dots a frame; before, 16 at once.
+
+### 2026-12-12, 15:20: full sweep after the five items. ALL PASS
+- 165 tests. Fixed fixtures only: computer players in the bot tests get the casual torch share (the new 5 to 6 sent them to torches first);
+  clear spots looked for on the whole island, or 3 by 3 (the woods left fewer open 5 by 5 squares by the start); the fire score is keyed by
+  the tribe's colour.
