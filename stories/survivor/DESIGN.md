@@ -6369,6 +6369,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   the game with them, and go down into the side view with them, "as if ... the pool is its own map" (a room of the world, not an overlay).
 - Wrecks: "Let's do a fixed wreck." Part of the sea floor from the start, so the underwater map does not change under the players; the host
   hides things in them. Kept as data (where each sits, what it looks like) so one can be moved or added later without a rebuild.
+- Sound under the water: no new track; the music goes soft and muffled, with a "little underwater sound effect" (bubbles), and a splash coming
+  up ("That sounds right to me").
 
 ### 2026-12-12, 15:20: the light round you at night glides. BUILT
 - Tom: "the light animation that follows the character in the dark ... it jumps from square to square it needs to be smooth". The dim circle
