@@ -6382,6 +6382,15 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-12, 14:27 to 14:30 (call): computer players. LOGGED, FOR THE BATCH (Tom: "I don't want you to start anything. I want to start
+all the work in a batch.")
+- Torches first: they do not weigh costs; each job has a fixed want (torch 0.8, a new build 0.8, torch checked first, so torches win the tie),
+  and the share is now 5 to 6. Tom asked whether they misread costs, where "a real player ... look[s] at sort of what they want to save
+  toward and what they want to build now". Agreed ("Sounds good"): the small fix, the want for torches kept low till the camp has its
+  shelter and a fire. Teaching them to plan and save is parked (a sign it is due: a test season where they never reach the raft).
+- "the computer player should have all of its aspects the same as a real player, no special privileges." So a computer player's mat or
+  pillow lying in the hut can be taken like anyone's (to check at the build, with any other thing that treats them apart).
+
 ### 2026-12-12, 15:20: the light round you at night glides. BUILT
 - Tom: "the light animation that follows the character in the dark ... it jumps from square to square it needs to be smooth". The dim circle
   round you, and a torch in your hand, now sit where you are drawn between squares as you walk (game_body.js, `drawNight`), the same sum the
