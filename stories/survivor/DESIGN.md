@@ -6184,3 +6184,5 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - NOT DONE, said plainly: the chart's tracks (the third kind) are not walked for corners; a palm, a rock or bamboo in a corner still leaves a step (29 palms, 146 rocks on the mapped trails). A season already under way keeps its record of sticks taken by tile; a moved tree starts fresh.
 - Tests: 22 of wells, camps, bamboo, palms, huts, trails, views, the catalogue and computer players; the checks: pass. A full sweep follows.
 
+### 2026-12-12, 07:10 to 08:10: the full sweep after the paths. DONE
+- 162 tests at PR 615, 59 minutes: all pass. `items_thirds_test` and `sleep_any_mat_test` each failed once while the machine was busy and pass when run alone.
