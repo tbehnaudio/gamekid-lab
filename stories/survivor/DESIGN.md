@@ -6388,6 +6388,14 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-12, 18:32 (call): jumping off a pier. LOGGED, NOT BUILT
+- "If the pier is within the camp bounds that they can access, then they should be able to jump off it." So from your own camp's pier
+  (North-East, South-East, any pier that is a camp's ground) you hop into the water beside it, backpack off as from the beach, but only
+  into water inside your camp's buoy loop. A press of A at the pier's edge. Not settled: climbing back out onto the pier (Claude's pick
+  was out on the beach only).
+- Also to check at the build: the buoy rope in the host's game view (drawn for every camp, about 20 squares out; not yet seen in a
+  picture), and drawing it on the Host tab map, where it is missing (Claude proposed; Tom not yet asked to settle it).
+
 ### 2026-12-12, 18:28 (call): the host hands a key straight to a player. LOGGED, NOT BUILT
 - "Yes, just like any other item": the host's Give to puts a key in one player's backpack (it lands in the special space), no searching.
   The host picks which hiding place it opens when giving it, as when hiding one.
