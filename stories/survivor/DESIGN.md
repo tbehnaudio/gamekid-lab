@@ -6388,6 +6388,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-12, 18:23 (call): a little life on the sea floor. LOGGED, NOT BUILT
+- The dive's floor gets a few clumps of coral and seaweed on the sand: "There should be some sparse stuff going on." Sparse, so the fish
+  and the wrecks still stand out; it also helps you tell where you are as you swim along. Stand-in art until the art pass, drawn in code,
+  placed from data (a density dial in `TUNE.dive`), the same clumps every time for the same stretch of coast.
+
 ### 2026-12-12, 18:10: swimming on top. BUILT (the dive and the raft next)
 - `game_swim.js` (rules; the pictures in story_art.js, `swim*`). Each camp's swim area: the water off its own beach out to `TUNE.swim.out`
   (20) tiles, each patch going to the shore it is nearest, so camps never share; only your own camp's (the host: whichever camp's water he
