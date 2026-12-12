@@ -6073,3 +6073,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - TO DECIDE (Tom): how much of the real reef the game takes. Claude's pick (C): the real shape, with a cap on how wide it may be, so every beach keeps deep water within reach of a swim.
 - TO PLAN at the build, because each assumes deep water is a few tiles from the sand: shoals (a cast lands within 2 tiles), the raft ("set in the shallows, one step from land", reaching deep water), boat landings and piers (coral blocks a boat), the buoy line, the host's map.
 
+### 2026-12-11, 21:44: the coast is stylized, not the full real reef. A DIRECTION; a mock-up shown, NOTHING CHANGED in the game
+- Tom, shown the real reefs at game scale: "We probably need to stylize this a little bit, reduce it to about what it was before, but respecting the shape. Using creative liberty, though."
+- So: not the full real reef (option 2), and not a cap of about 50 tiles (Claude's pick). The band stays about as narrow as today's, and its WIDTH follows the real reef: thin where the real reef is a fringe, wider where the real one is wide.
+- Claude's numbers for the mock-up (C): 4 tiles at the thinnest, 14 at the widest, the widest earned by 500 m of real reef; a lagoon inside the band only where the real shore has one (Mana's South Beach: reef, lagoon, reef); coral patches and breakers as now; the stray lagoon and coral tiles in open sea gone.
+- What that gives: Tavua south-east camp 6 tiles to deep water (now 4), Tavua north-east 7, Tavua south 9, Monu south-west 9, Monuriki's camp 11, Mana's challenge beach 14 (its lagoon at 3), Mana's north point 8, Yadua's sand triangle 7.
+- WAITING: Tom's reaction to the mock-up and the range.
+
