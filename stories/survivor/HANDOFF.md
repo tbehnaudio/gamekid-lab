@@ -106,7 +106,7 @@ It runs inside an event (the challenge's Play stage, or the journey). The event 
 
 ## WHERE THINGS STAND (2026-12-12, 12:00)
 The resource pass is live everywhere (`DESIGN.md`, 08:37 to 12:00). A FULL SWEEP IS DUE. Then, decided and waiting: brush you chop with the
-machete, a dry-branch mark on firewood trees, and the tribe's colour as its fixed tag (`DESIGN.md`, 11:00).
+machete, the tribe's colour as its fixed tag, the host taking a tribe's flint, torch counts by kind of player, and press A at a hut's door (the dry-branch mark was dropped) (`DESIGN.md`, 11:00).
 
 ## WHERE THINGS STAND (2026-12-12, 01:05)
 Done tonight, all live: the computer players' wait after a page load; the coast pass and the coast (4 to 7, no lagoon); the host's far view (smooth, then sharp); coral's picture; the ruled edge on Monuriki. NEXT, in Tom's order: swimming and the dive (item 2 below), then one art pass for the hut's room and the dive together. Closed: smoothing the close-in shoreline (Tom: only the zoomed-out view was ever the complaint). Open: the raft's place once there is swimming. Trails and paths are done (two wide, the well's path too; slants filled; plants moved out of corners; never blocked: `DESIGN.md`, 2026-12-12, 02:48 and 06:54). Not yet: the chart's tracks have not had the corner pass. Still on Tom's list: the same slant care for shore, reef and shallows where the present cut misses (breakers, coral), then other edges.
