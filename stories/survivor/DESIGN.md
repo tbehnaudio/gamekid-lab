@@ -6033,3 +6033,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 ### 2026-12-11, 20:00: or all three look alike (an idea Tom floated; NOT decided)
 - Tom: "Or all three of them could just look the same. Because in the show they kind of are, right? They're all like little folded pieces of leather."
 - Claude's view, put to him: yes, and it is the better answer. One small wrapped parcel for a note, an idol and an advantage: a real thing in the hand, not a stand-in; true to the show; and nobody watching can tell which it is, so the secret keeps. The one who holds it is told what it is on his own screen. Waiting for his yes or no.
+
+### 2026-12-11, 20:00: "never held" was Claude's, not Tom's. CORRECTED in the record; NOT BUILT
+- Claude told Tom that his hands rule of 2 December said an idol, an advantage and a note can never be held. Tom: "That might have been a misunderstanding. They can't be held and go in the backpack. Sounds like a silly thing to think."
+- Checked. He is right. The line in the log of 2026-12-02 ("Idols, notes and advantages are never held: a grab or a hit puts them straight in the pack, kept secret, as before") is Claude's own, written while building; nothing Tom said asks for it. The entry of 2026-12-04 ("they cannot be held or set down, so ... they cannot be stolen") was built on it. Neither is Tom's rule.
+- What Tom has said (19:59): "I want the items to be held no matter what it is. If it's a note, an idol, an advantage."
+- So, to build: a note, an idol and an advantage are things like any other. They can be taken out of the backpack and held, on land as in the water.
+- FOLLOWS FROM IT, to settle with Tom before building: a thing that can be held can be set down, and a thing set down can be picked up by anybody. Until now an idol could not be stolen only because it could not leave the backpack.
