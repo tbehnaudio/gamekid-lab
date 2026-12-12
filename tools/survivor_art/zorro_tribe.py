@@ -26,7 +26,7 @@ FRONT = [
  ".....iiihhh.....",   # 8  neck, 6 wide
  "....deddccbK....",   # 9  shoulders, sloped in one each side
  "...cdeddccbbK...",   # 10 chest, full width
- "...inmoppomio...",   # 11 belt, buckle centred, hands, hilt in the right hand
+ "...igffsrfKio...",   # 11 silver belt, buckle centred, hands, gold hilt
  "....cdcaabbKr...",   # 12 legs
  "....cdcaabbKr...",   # 13
  "....cccaabbKr...",   # 14
@@ -62,7 +62,7 @@ LEFT = [
  ".....iiihhh.....",
  "....deddccbK....",
  "...cdeddccbbK...",
- "...niiopmmbbK...",
+ "...giisrffbbK...",
  "....cdcaabbK....",
  "....cdcaabbK....",
  "....cccaabbK....",
