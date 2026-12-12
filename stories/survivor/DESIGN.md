@@ -6424,6 +6424,7 @@ all the work in a batch.")
   view", so you watch the fish as long as you like; without it you scout with short dives ("Exactly").
 - Breath back on top: "Quick refill", about 3 seconds, the bar filling; you may dive again at once on what has come back (a dial in
   catalog.js).
+- The belly drains at the same rate in the water as anywhere ("Yes, it drains the same"): swimming and diving cost no extra food.
 
 ### 2026-12-12, 15:20: the light round you at night glides. BUILT
 - Tom: "the light animation that follows the character in the dark ... it jumps from square to square it needs to be smooth". The dim circle
