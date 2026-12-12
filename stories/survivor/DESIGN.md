@@ -6363,6 +6363,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   moonlit water situation. But it doesn't have to have light down there": the whole side view dimmed, with a cool moonlit tint.
 - IDEA (floated, not decided): "a little like idol or something hidden in a box that you can't see during the day, but if you go down at
   night, then it's like reflecting the moonlight". It would fit the host's hiding under the water (the wrecks and the lock system).
+- The host and swimmers (still being talked through): a list of who is in the water; picking one takes him to them, and if they are swimming
+  on top, "it would just take you to them ... in top-down view" (the side view only for someone under).
 
 ### 2026-12-12, 15:20: the light round you at night glides. BUILT
 - Tom: "the light animation that follows the character in the dark ... it jumps from square to square it needs to be smooth". The dim circle
