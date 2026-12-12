@@ -6246,7 +6246,7 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 ### 2026-12-12, 11:00 to 12:00: the woods pass at every camp and on every island. BUILT
 - **Tom:** "I want you to just roll it out to the whole island system. I like what you got going ... As long as our resources are
   balanced"; on the board: "we just pick it once and that's just what it always is, kind of like a fixed board game?" (yes: fixed spots).
-- **Built:** `grow.camps: []` (an empty list: every camp). Every camp's counts unchanged (48 / 20 / 20 / 96 / 12 / 8 / 16, 24 grub rocks). Nothing walled in at any
+- **Built:** `grow.camps: ['ALL']` (every camp). Every camp's counts unchanged (48 / 20 / 20 / 96 / 12 / 8 / 16, 24 grub rocks). Nothing walled in at any
   camp. Firewood at the five camps: 4 mangroves each (were 10 to 26), the usual gap 3.6 to 5.1 tiles. Odd spots: palms, pines, bamboo and
   grub rocks none; inland stones with no rock near 74 to 31 (a camp with few rocks keeps some in the open); hibiscus 6 to 4.
 - **Found and fixed on the way:** at Monu SW three grub rocks were walled in by other rocks; a loose rock in the way is now rolled aside
