@@ -6402,6 +6402,28 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   and the engine's hook `G.things.blocked`, which this file supplies for where you may and may not swim.
 - `swim_test.py` (10 checks). NOT YET: the backpack button's shake itself (the console button is the page's own); drifting for the raft.
 
+### 2026-12-12, 19:20: the dive. BUILT
+- `game_dive.js` (rules), `set_dive.js` (the wrecks, data), the picture `story_art.js` (`dive`, `swimBubbles`). Over the deep water (W) in
+  your swim area, B2 dives: you sink where you are (top view), then the side view. With a snorkel in the pack B2 floats you face down at
+  the top, the side view, no breath used; B lifts your face out.
+- The pool: one strip a camp, as long as its coast (each swim tile's place along the coast; `game_swim.js` keeps it). The floor's depth
+  from the real coast (deeper where the deep water comes close), smoothed, mounds of two sizes, never steeper than 45 degrees; three
+  layers (light sand, dark wet sand, bedrock); `dive.pockets` (2) trenches deep enough that only a full belly gets down, has
+  `dive.hang` (3) seconds and gets back (their sides 45 degrees too, so they are wide). Bright by day; at night dimmed blue, no light.
+- Breath 15 to 45 seconds by the belly (`dive.breath`); out of it you come up unharmed; on top it comes back in `dive.refill` seconds.
+  Movement eased (the glide), half walking speed.
+- The spear (in your hand): A jabs ahead; two fish at most (`dive.spear`); onto the pack when it goes back on. Fish swim back and forth;
+  from the front within `dive.sees` tiles one darts `dive.dart` tiles off and settles after `dive.settle` seconds. A school is its shoal:
+  a fish speared there is one fewer in the shoal. A2 lets a thing go to the floor; A picks it up (a second hand under the water). A at a
+  wreck searches it: what the host hid there (`crew.things`, map 'dive', wreck: its id), keys and all.
+- Coming up: along the coast where you swam to, as far out as you dived (in a bay, the nearest such water a few tiles either side).
+  Others: your bubbles at the surface, moving smoothly (pose dive); divers in the same pool see each other. The music muffled while under
+  (src/audio.js: a new `muffle`, the master filter's cut-off lowered), a bubble now and then, a splash up.
+- HOST: a Swim button with Roam: each tap goes to the next person in the water and follows them (under it, their bubbles). To go down
+  with them: the game view, and dive.
+- `dive_test.py` (14 checks). NOT YET: the host's own panel for hiding things in a wreck (it reads `crew.things` with map 'dive');
+  a side view of someone else's dive on the host's page.
+
 ### 2026-12-12, 14:27 to 14:30 (call): computer players. LOGGED, FOR THE BATCH (Tom: "I don't want you to start anything. I want to start
 all the work in a batch.")
 - Torches first: they do not weigh costs; each job has a fixed want (torch 0.8, a new build 0.8, torch checked first, so torches win the tie),

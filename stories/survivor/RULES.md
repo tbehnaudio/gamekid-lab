@@ -162,6 +162,7 @@ See it all on `survivor_balance.html`.
 - Giving: next to another player, from the backpack (a thing in it or in the hand): GIVE. Not the journal, canteen, map, a torch or a wrapped buff; an idol or advantage not once the votes are being read.
 - A hiding place can need its key (lock.key). Without the key it gives up nothing; with it, one press, and the key is used up. A key opens its own place only, sits in the special space, and can be given.
 - Swimming: only in your own camp's swim area, inside the buoys (20 tiles out). Backpack on: wade in the palest water only. Backpack off: swim the blue. Half walking speed, a little glide, the current drifts you straight in when still. Carry, don't use; let go and it sinks. A storm shuts the sea.
+- The dive: B2 over the deep water. Breath 15 to 45 s by the belly; a quick refill on top. The spear jabs ahead, two fish at most; a fish sees you from the front and darts off. A school is its shoal. Come up where you swam to, as far out as you went down. Others see bubbles.
 - One island rock a camp. It can be kept in reserve. A rock the host gives: one fire, no new one.
 - Pot: one place per person at the fire (within 3 steps), three at most. A lone cook stockpiles, only slower. This stops one player farming.
 - Batches: load, start, nothing added while it cooks. One clock, set by the slowest thing. Stopping restarts it.

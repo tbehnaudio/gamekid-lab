@@ -1948,6 +1948,14 @@
     if (G.ISLAND_SET && G.ISLAND_SET.bounds) add(chips, 'labels', '', 'Labels', () => { showLabels = !showLabels; try { localStorage.setItem('survivor-labels', showLabels ? 'on' : 'off'); } catch (e) { /* fine */ } renderChips(); }, showLabels);   // the place names: his to switch on and off
     /* no 👁 chip while following someone (Tom, 2026-12-03: "That shouldn't even be a thing ... it's obvious that I'm locked on to somebody") */
     /* ROAM, REFRAME AND OUT ON THE CHIPS' ROW, IN PLAIN WORDS (Tom, 2026-12-07: "put the roam reframe and out button under the search bar"; "plain words and the same size as the other three buttons"; "only remove the emojis on those three buttons"; "the same row and to the right of all bounds and labels") */
+    /* SWIM (Tom, 2026-12-12: "a button for the swim view and then if any player were to be swimming ... a list of all the players who are
+       currently swimming so you could go to them quickly"; "it would just take you to them if they're swimming in top-down view"; "like
+       anyone swimming"). Always there (nothing pops in and out); each tap goes to the next person in the water, on top or under it (under
+       it, their bubbles), and follows them. To go down with a diver, hit the game view and dive. */
+    add(chips, 'swimgo', '', 'Swim', () => { const W = (() => { try { const g = $('#game').contentWindow.G; return g && g.survivorSwim ? g : null; } catch (e) { return null; } })();
+      const inW = p => p.cast && p.seen && ((p.pose && p.pose.dive) || (W && W.survivorSwim.WET(W.islandGround(Math.round(p.x), Math.round(p.y)))));
+      const list = people.filter(inW); if (!list.length) { say('Nobody is in the water.'); return; }
+      const i = list.findIndex(p => p.who === follow), p = list[(i + 1) % list.length]; follow = p.who; say((p.pose && p.pose.dive ? 'Under the water: ' : 'Swimming: ') + p.who + (list.length > 1 ? ' (' + ((i + 1) % list.length + 1) + ' of ' + list.length + ')' : '')); renderChips(); });
     add(chips, 'roam', '', 'Roam', () => { roam = !roam; if (armed) disarm(); if (!roam) { roamTo = steer = null; } else if (roamer) follow = roamer.who; renderChips(); say(roam ? (roamer ? 'Roam is on. Tap to walk or to place yourself.' : 'Roam is on. Tap the map where you want to stand.') : 'Roam is off. Taps select things again.'); }, roam);
     if (roamer) {
       add(chips, 'reframe', '', 'Reframe', () => { follow = roamer.who; flyTo(roamer.px + 8, roamer.py + 8, Math.max(2, closeUp())); renderChips(); });

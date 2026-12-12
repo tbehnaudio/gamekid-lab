@@ -254,6 +254,8 @@
       try { localStorage.setItem('gamekid-lab-muted', muted ? '1' : '0'); } catch (e) { /* ignore */ }
       if (master) master.gain.value = muted ? 0 : 0.55;
     }
-    return { init, sfx, tone: (f, d, v) => { if (!ac) init(); note(f, d || 0.5, v || 'flute', 0.05); }, music, stop, setMuted, addTracks, isMuted: () => muted, current: null, _tracks: TRACKS, _build: build };
+    /* muffle: everything heard as if through water or a wall (a lower cut-off on the master filter); a story turns it on and off */
+    const muffle = on => { if (!ac || !tone_lp) return; tone_lp.frequency.setTargetAtTime(on ? 420 : 2100, ac.currentTime, 0.15); };
+    return { init, sfx, muffle, tone: (f, d, v) => { if (!ac) init(); note(f, d || 0.5, v || 'flute', 0.05); }, music, stop, setMuted, addTracks, isMuted: () => muted, current: null, _tracks: TRACKS, _build: build };
   })();
 })();
