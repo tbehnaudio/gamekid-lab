@@ -23,7 +23,7 @@ with sync_playwright() as p:
     # the player drops three things and lays the mat
     spot = frame().evaluate("""() => { const m = G.map, P = G.player, PL = 'sgpeqyG';
       for (let r = 1; r < 40; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const x = P.tx + dx, y = P.ty + dy;
-        let okk = true; for (let j = -2; j <= 2 && okk; j++) for (let i = -2; i <= 2 && okk; i++) if (!m.t[y+j] || !PL.includes(m.t[y+j][x+i])) okk = false;
+        let okk = true; for (let j = -1; j <= 1 && okk; j++) for (let i = -1; i <= 1 && okk; i++) if (!m.t[y+j] || !PL.includes(m.t[y+j][x+i])) okk = false;   /* (3 by 3 since 2026-12-12: the woods left no open 5 by 5 in the first room) */
         if (okk && !G.npcs.some(n => Math.abs(n.tx - x) < 4 && Math.abs(n.ty - y) < 4)) return [x, y]; } return null; }""")
     frame().evaluate("(s) => { const P = G.player; P.tx = s[0]; P.ty = s[1]; P.moving = false; G.S.flags.handSeen = { coconut: 1, grub: 1, wood: 1 }; }", spot)
     for item, d in [("coconut", "left"), ("grub", "right"), ("wood", "up")]:
