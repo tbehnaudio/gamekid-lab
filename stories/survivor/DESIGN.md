@@ -5962,3 +5962,39 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **The computer player "clipping into it"**: still not understood; to ask.
 - **Swimming is next** (Tom: "Yes, the swimming." "The swimming is important, so it's good to do it."). Then one art pass for the hut's room and the dive together.
 - **Diving is for deep water only** (Tom, on whether to dive anywhere you can swim: "No, diving should only be allowed in the ... dark blue stuff?"). Swim in the shallows; dive only where the water is dark. A school is still found under its shoal's place along the shore. To check at the build: where the dark water starts on each beach.
+
+### 2026-12-11, 19:09 to about 19:35, on the call: the water, and the journal again. LOGGED, NOT BUILT
+**A coast pass (asked for; research first, nothing changed yet)**
+- Tom: "I was wondering if there was a possibility of doing a map pass on the coast ... on all the islands, on all the coasts ... the deep water looked like it was kind of close, so I was wondering if the reefs or the shallow area, maybe they extended out a little further than what we originally think with the first pass ... a quick pass on the shores to maybe make our shores a little more accurate."
+- What is so today (Claude, from `world.js`): the sea round an island is made by rule, not from a chart of the real reefs: wet sand and shallows at the shore, then a band of lagoon with reef in patches, then breakers, then deep water. How wide each band is comes from how near the land is, the same everywhere. So yes, the real reefs may well reach further.
+- It matters more now: diving is for deep water only, so where the dark water starts decides where a dive can begin.
+- TO DO: look at the real reef and lagoon round Mana, Monuriki, Monu and Tavua (charts, pictures from above), compare with ours beach by beach, and show Tom the before and after before anything is changed.
+
+**The snorkel** (Claude proposed, Tom: "Yes")
+- A reward to win, never made. Worn on the face, so the hands stay free. With it on you float on top and see the side view below for as long as you like, but you can only look. To spear a fish or take something you still dive, on your breath.
+- You can dive with it on. Tom: "Yes, it should, because that would be cool with the spear fishing, because if you can only be under there for 15 seconds with an empty belly, then there's a good chance you may not even find a fish ... But if you can float on the top and look endlessly and then dive at the time you need to to get the fish, then that's a big benefit."
+
+**Computer players stay out of the water.** Tom: "Yes. Computer players don't need to go in the water. The water ... doesn't change anything about the rate of catching fish. And it is only meant to be like hiding places for sending people to go find idols or whatever."
+
+**The host hides things under the water as on land** (Claude proposed, Tom: "Yes"): tap the deep water on the map, the side view opens, the thing goes on a spot with the locks there already are; the host sees whoever is diving.
+
+**The sea floor** (Tom)
+- "I want like a layer of bedrock and then the layer of sand and then the layer of water would be the rest of it. And then built up on the sand ... mounds kind of mounding, and then maybe there would be some points that are like a little cliff part." (Claude: that is the standard way: a grid seen from the side, each square rock, sand or water.)
+- Caves: "it would be cool to have like a cave and you could swim through the cave and pop out the other side", then: "We don't have to do the tunnels right now. That's just a spitball." NOT in the first build.
+- Behind it: "open ocean, for the most part, but there could be some parts where the background is like a big rock." "It shouldn't be repetitive, though."
+- "We should be using the ocean topography to create our best guess at the shape of the ocean floor. But simplifying it, of course, for our needs. But only using it as a starting point so that we can at least ... smile to ourselves about thinking about the accuracy."
+
+**How deep, and what can be hidden where** (Claude proposed deep spots that need a full belly; Tom: "Yes, and what we need to do is figure out what that max breath is on a full belly is going to be, and then plan for idols to only be able to be hidden in places where that full breath can be reached.") The starting number is 45 seconds on a full belly (C). Nothing may be hidden further than that reaches, with time left to take it.
+
+**What you find, with no backpack on**
+- Board shorts with a pocket: Tom floated it ("a pair of board shorts as a way to say like your pockets ... but I don't know"). Claude advised against for now: a pocket nobody can look into would hold every idol for good, and looking into a backpack would lose its point. Tom: "Yeah, let's just have it in your hand for now."
+- Two hands in the water: the spear in one, and (Tom) "maybe your other hand will be, like, the slot?" Yes: one find at a time in the other hand.
+- Back on the shore the spear is put down first. Tom: "what if you stash your backpack kinda far, and you just wanna quickly on the shore drop the spear and then run with the little item? So ... you're less noticeable." The put-down button sets down the spear; a second press, the find. A spear left on the beach is anyone's.
+- Tom: "And then when you get to your backpack and put it back on, the item will go right in it if there's an open spot." If there is none it stays in the hand.
+- OPEN, asked and not answered: whether others see that you carry "something" without seeing what (Tom: "That's a interesting thought."); where speared fish go (Claude's pick: threaded on the spear, a few at most).
+
+**The journal, changed** (Tom; all NOT BUILT)
+- "The schedule should go in the journal, and the journal should go in the slot that the schedule is in. And it will free up one of the 9 spaces." (Note: the journal takes none of the nine today; it sits after them. This moves it out of the squares altogether, to the side button the schedule has.)
+- "The journal needs to be an actual book because right now it's kinda weird." (Claude: an open spread, two facing pages, turned.)
+- "The recipe page and the score page needs to have actual icons."
+- Tom asked what order the two sheets are in and what Claude recommends. ANSWER: today WHAT PAYS lists the hourly pay first (belly, thirst, the tribe's fire, sleep, pillow, chair, bench), then the pay for each deed (fish, snail, crab, torch, stick, piece built); WHAT THINGS COST follows the catalogue's own order, which is the Build list's, so it is sorted by nothing. RECOMMENDED (C): costs cheapest first, pay biggest first, within each group. Waiting for Tom's yes.

@@ -432,9 +432,17 @@ See it all on `survivor_balance.html`.
 - The room is the first "place you step into" (`game_places.js`). The dive is the next.
 
 ## Decided on 2026-12-11, not built
+- The journal becomes a real book (two facing pages), holds the schedule, and takes the schedule's place at the side of the backpack; its two sheets get picture icons.
+- A coast pass: check every island's reef and shallows against the real ones; show before and after first.
 - Swimming: from above like the rest of the island, with buoys at the edge of the swim area; a dive is a side view, with breath that runs out and pops you back up unharmed; spear fishing, and wrecks to search for idols with the lock system.
 - The hut room and the dive share one piece of wiring (agreed): a place stepped into from one spot on the map. The hut room is built first; the dive waits for it.
 - Diving is allowed only in deep water (the dark blue); the shallows are for swimming.
+- The water is a hiding place, not a better way to fish. Computer players never go in.
+- The sea floor is a side grid of bedrock, sand and water, with mounds and small cliffs, shaped from the real sea floor as a starting point and never repeating. No caves in the first build.
+- Nothing is hidden deeper than a full belly's breath can reach with time to take it.
+- In the water you have two hands: the spear in one, one find in the other. No pocket. On shore the spear is put down first, the find second. Putting the backpack on takes the find straight in if there is room.
+- The snorkel is a reward, worn on the face: look from the surface for as long as you like, dive on your breath as ever.
+- The host hides things under the water the way he does on land, and sees the divers.
 - The dive, in full: the whole coast; one straight pool as long as the coast measured straight, joined to it at 10 to 15 pop-out spots a beach; swim anywhere on top, dive where you are and arrive at the nearest spot; shared, divers see each other; breath by belly (15, 30, 45 seconds to start), empty pops you up unharmed; no backpack in the water; a shoal seen from below is a school, the same fish on the same clock; a snorkel is an idea.
 - The players' key shows what each activity pays and what each build costs, and nothing else. Looking into packs, taking mats and pillows, the hut's room and what is under the water are for players to find.
 - The table is a luxury and a red herring, on purpose: a camp point and a place for things. Left as it is.
