@@ -6429,6 +6429,8 @@ all the work in a batch.")
   the mounds. Its depth follows the real sea floor, never deeper than a full breath can reach and get back. "make sure to use the smoothing
   out and industry standard methods": a smoothed height line with gentle mounds, slopes on the 45-degree slant like the island, wavy
   borders between the layers, layered background for depth.
+  By day it stays bright and clear: "It should still look very visible down there in the day, not too dark" (at most a light shade deeper
+  down, soft rays from the surface).
 - The batch: put live first so Tom can look at it; the full sweep after ("I don't want the sweep to happen before it gets put on so I can
   view it").
 
