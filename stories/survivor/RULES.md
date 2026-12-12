@@ -231,7 +231,7 @@ See it all on `survivor_balance.html`.
 - What points are (Tom, 2026-12-11, 13:22 to 13:27): a measure of a camp member's involvement, first. Eating, fishing, building and resting are all involvement. They give a player something to do at camp while the real game (mingling, plotting) happens. The host can also turn them into an advantage whenever he likes: at a challenge, for a player after the merge, or at Tribal. Points are never spent; resources are (a husk for a torch).
 - Sources: food, water, fire, camp (built things), sleep.
 - The rate matters, not the total. Three tiers in every mechanic: easy pays least, hard pays most.
-- Players see no numbers between reveals. The score resets after each reveal.
+- Players see no numbers between reveals. Nothing resets: the scoreboard's splits start at zero at each event, and the season total runs on underneath (2026-12-12; was "the score resets after each reveal").
 - TODO: score duration is a season setting; the reveal; the journal.
 - The players' key (decided 2026-12-11, NOT BUILT): the last two pages of the journal. A score sheet (what each thing pays, in points an hour at that season's scale, the belly's steps spelled out) and what each thing is made of. Never anyone's score.
 - A tribe may take a worse road (Tom, 2026-12-11): spend on the middle things and miss the net or the raft, "that's just what happens." A tribe that wants one saves for it. The prices are there to be read.
