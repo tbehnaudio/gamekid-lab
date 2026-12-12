@@ -6388,6 +6388,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-12, 18:28 (call): the host hands a key straight to a player. LOGGED, NOT BUILT
+- "Yes, just like any other item": the host's Give to puts a key in one player's backpack (it lands in the special space), no searching.
+  The host picks which hiding place it opens when giving it, as when hiding one.
+
 ### 2026-12-12, 18:28 (call): computer players fish from the raft, never swim or dive. LOGGED, NOT BUILT
 - "It's fine if the computer players use the raft." The raft is the only place a big fish comes from (2440), so the test seasons must count
   it. They never swim or dive (swimming changes nobody's catch).
