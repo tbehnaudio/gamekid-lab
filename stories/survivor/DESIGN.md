@@ -6113,3 +6113,5 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - SEEN on the way, not touched: on Monuriki a patch of bare rock ends in a ruled straight edge (west of the sand point). It is in the ground itself, not the far view.
 - Tests: `far_smooth_test.py` (new), 8 tests of the host's map, the three checks: all pass.
 
+### 2026-12-11, 22:46 to 23:45: the full sweep after the coast and the smooth far view. DONE
+- 162 tests at PR 605, 56 minutes: all pass. `reset_test` and `score_test` each failed once while the machine was busy and pass when run alone.

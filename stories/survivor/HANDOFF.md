@@ -28,7 +28,7 @@ Update this page at the end of every work session. Last updated 2026-12-10 (afte
 - "Turn this into a prompt": hold decisions as one copyable list, build nothing, until he pastes it back.
 - Tests (Tom, 2026-12-11): on each build run the checks and the tests for what changed, then merge; run the full sweep (about 50 minutes) once after a few builds or at the end of a session, not on every small build. Say in the report which was run.
 - After every build, say whether a full sweep is due (Tom, 2026-12-11: "make a determination like hey I recommend that we do a full test"). Recommend one when any of these holds (C): 3 builds since the last sweep; a build touched a shared file (`data.js`, `crew.js`, `world.js`, `catalog.js` numbers, `events.js`); a number in the economy changed; before Tom shows the game to anyone. Keep the count on the line below.
-- Since the last full sweep (2026-12-11, 21:30, 160 tests, at PR 598: all 160 pass): 2 builds (the coast, 4 to 7: `world.js`; the host's map smooth far out: `crew_paint.js`). **A full sweep is due.** OPEN: how a tribe's name change should work (the scoreboard and `firePaid` key a tribe by name).
+- Since the last full sweep (2026-12-11, 23:45, 162 tests, at PR 605: all 162 pass; `reset_test` and `score_test` each failed once under load and pass alone): 0 builds. No full sweep due. OPEN: how a tribe's name change should work (the scoreboard and `firePaid` key a tribe by name).
 - Every build report gives the three grades (simulator, mixed tribe, ten seasons) beside the tests; the aim is 100 / 85 / 75 (Tom, 2026-12-11).
 
 ## Where the code is
