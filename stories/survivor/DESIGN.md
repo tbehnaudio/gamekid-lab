@@ -6437,6 +6437,8 @@ all the work in a batch.")
   eventually you're going to hit"): "a little lock and key game where you find the key and then now you have the key and you're the only
   one who can go down there". Open finds stay as they are: "if it's an item that anyone can find, then the mashing is fine". The key is
   owned by whoever picks it up first.
+  "a key would go into the advantage area ... and then there would be ... a corresponding hiding place. And the key would just unlock
+  hiding places": each key matches one hiding place, sits with the advantages in the backpack, and opens only its own spot.
 - Giving (none is built today for player to player; RULES says idols and advantages can be given, not once votes are read): "the give
   mechanic would be either from your hand or from your backpack, but ... the user interface would be in your backpack." You stand by the
   other player. Still to settle: owned things only, or anything.
