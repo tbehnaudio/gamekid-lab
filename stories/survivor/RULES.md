@@ -441,6 +441,7 @@ See it all on `survivor_balance.html`.
 - The sea floor is a side grid of bedrock, sand and water, with mounds and small cliffs, shaped from the real sea floor as a starting point and never repeating. No caves in the first build.
 - Nothing is hidden deeper than a full belly's breath can reach with time to take it.
 - In the water you have two hands: the spear in one, one find in the other. No pocket. On shore the spear is put down first, the find second. Putting the backpack on takes the find straight in if there is room.
+- On a dive a speared fish stays on the spear, two at most; then you swim back to unload.
 - The snorkel is a reward, worn on the face: look from the surface for as long as you like, dive on your breath as ever.
 - The host hides things under the water the way he does on land, and sees the divers.
 - The dive, in full: the whole coast; one straight pool as long as the coast measured straight, joined to it at 10 to 15 pop-out spots a beach; swim anywhere on top, dive where you are and arrive at the nearest spot; shared, divers see each other; breath by belly (15, 30, 45 seconds to start), empty pops you up unharmed; no backpack in the water; a shoal seen from below is a school, the same fish on the same clock; a snorkel is an idea.
