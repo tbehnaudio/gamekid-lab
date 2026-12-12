@@ -22,7 +22,7 @@ FRONT = [
  "...balaaaakaK...",   # 4  mask, eyes at 5 and 10
  "...bjiiiiihhK...",   # 5
  "...biiihhihhK...",   # 6  mouth, centred
- "...bhiiiiihhK...",   # 7  jaw, back to full width
+ "....hiiiiihh....",   # 7  jaw, corners off, head rounds in
  ".....iiihhh.....",   # 8  neck, 6 wide
  "....deddccbK....",   # 9  shoulders, sloped in one each side
  "...cdeddccbbK...",   # 10 chest, full width
@@ -40,7 +40,7 @@ BACK = [
  "...bccbbbaaaK...",
  "...bccbbbaaaK...",
  "...bccbbbaaaK...",
- "...bccbbbaaaK...",
+ "....ccbbbaaa....",
  ".....iiihhh.....",
  "....deddccbK....",
  "...cdeddccbbK...",
@@ -58,7 +58,7 @@ LEFT = [
  "...balaaaaaaK...",
  "...ijiihbbaaK...",
  "...hhiihbbaaK...",
- "...hhiihbaaaK...",
+ "....hiihbaaa....",
  ".....iiihhh.....",
  "....deddccbK....",
  "...cdeddccbbK...",
@@ -84,7 +84,8 @@ def check(v):
     crown = max((w(y) for y in (0, 1, 2)), key=lambda t: t[1] - t[0])
     head = max((w(y) for y in (4, 5, 6, 7)), key=lambda t: t[1] - t[0])
     assert crown == (3, 12), (v, 'crown', crown)          # 10 wide, the tribe's head width
-    assert all(w(y) == (3, 12) for y in (4, 5, 6, 7)), (v, 'face', [w(y) for y in (4,5,6,7)])
+    assert all(w(y) == (3, 12) for y in (4, 5, 6)), (v, 'face', [w(y) for y in (4,5,6)])
+    assert w(7) == (4, 11), (v, 'jaw', w(7))              # corners off: 10 -> 8 -> 6
     assert w(9) == (4, 11), (v, 'shoulders', w(9))        # sloped in one each side
     assert w(3) == (0, 15), (v, 'brim', w(3))             # 3 past each side
     assert w(8) == (5, 10), (v, 'neck', w(8))             # 6 wide, bare
