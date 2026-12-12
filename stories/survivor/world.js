@@ -50,7 +50,7 @@
   const GROW = window.SURVIVOR_CATALOG.TUNE.grow || null;
   let growBox = null;
   function growHere(gx, gy) {
-    if (!GROW || !SET) return false; if (!GROW.camps) return true;
+    if (!GROW || !SET) return false; if (!GROW.camps || !GROW.camps.length) return true;   // (an empty list: every camp)
     if (!growBox) growBox = (SET.boat || []).filter(b => GROW.camps.includes(b.name)).map(b => [b.x - 120, b.y - 120, b.x + 120, b.y + 120]);
     return growBox.some(q => gx >= q[0] && gy >= q[1] && gx <= q[2] && gy <= q[3]); }
   /* THE WOODS, LAID FOR THEIR OWN SAKE (Tom, 2026-12-12, 10:26: "what if you just made the perfect tree layout everywhere? Perfect denseness,
@@ -323,7 +323,7 @@
       const others = all.filter(o => o.c !== c).map(o => o.c);
       const far = (x, y) => Math.max(Math.abs(x - c.x), Math.abs(y - c.y)), inBand = (q, x, y) => { const d = far(x, y); return d >= q.band[0] && d <= q.band[1]; };
       const palms = [], canes = [], rocks = [], sand = [], grass = [], pines = [], trees = []; let vaus = 0, nz = 0, nzg = 0;
-      const grows = !!GROW && (!GROW.camps || GROW.camps.includes(b.name)); CAMPZ.push({ x: c.x, y: c.y, zones, grows });
+      const grows = !!GROW && (!GROW.camps || !GROW.camps.length || GROW.camps.includes(b.name)); CAMPZ.push({ x: c.x, y: c.y, zones, grows });
       /* the whole of the camp's ground, out to its farthest edge: a palm or a stand anywhere on it is counted */
       let x0 = c.x - SPAWN.max, x1 = c.x + SPAWN.max, y0 = c.y - SPAWN.max, y1 = c.y + SPAWN.max;
       zones.forEach(z => z.line.forEach(q => { x0 = Math.min(x0, Math.floor(q[0])); x1 = Math.max(x1, Math.ceil(q[0])); y0 = Math.min(y0, Math.floor(q[1])); y1 = Math.max(y1, Math.ceil(q[1])); }));
