@@ -380,6 +380,7 @@ See it all on `survivor_balance.html`.
 - TODO: Reshuffle button before Begin.
 
 ## Computer players
+- When a season begins they wait three to six minutes before setting about their day (the host has the island first), counted from when the season began. When the host's page is loaded again in a season under way, and in a demo, they carry on within 2 to 20 seconds (C; `catalog.js`, BOTS.body `headStart`, `resume`). Built 2026-12-11.
 - Rule: they do every mechanic a real player can. Except taking another player's mat: allowed for real players, never done by computer players (Tom, 2026-12-11). They play the ideal way: never destroy, never keep a tribe tool.
 - Brain: needs and scores. A job goes when need x dial reaches 1. An empty belly comes first. (C)
 - Dials 0 to 3: food, water, fire, building, exploring, company, rest, tribe-minded. Numbers: lazy, fickle, stubborn. Efficiency 1 to 3 (always sensible; 3 the tightest order). (C)

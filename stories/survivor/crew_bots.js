@@ -771,7 +771,11 @@
         else if (HOST.tick - (j.t0 || HOST.tick) > (j.limit || 7200)) { p.route = null; botDone(p); }   // two minutes and still not there: give it up
         return; }
       if (playBot(p)) return;                                       // at the tile hunt or on the journey dig: that is all they do (below)
-      if (p.botWait == null) p.botWait = 10800 + Math.random() * 10800;   // each starts at a moment of its own, three to six minutes after the page opens: the host has the island to himself first
+      /* each starts at a moment of its own. The host has the island to himself first: three to six minutes, counted from when the SEASON
+         BEGAN, not from when the page was opened (Tom's demo, 2026-12-11: the page loads itself again when a new build is out, and each load put
+         the whole wait back, so nobody ever got to work). A page loaded again in a season already under way, and a demo: a few seconds. */
+      if (p.botWait == null) { const r = Math.random(), sec = ([a, b]) => (a + r * (b - a)) * 60, since = S.begunAt ? (Date.now() - S.begunAt) * 0.06 : 1e9;
+        p.botWait = Math.max(sec(BOTS.resume), S.demo ? 0 : sec(BOTS.headStart) - since); }
       if (p.botWait-- > 0) return;
       botThink(p);
     });
