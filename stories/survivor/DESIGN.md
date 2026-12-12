@@ -6008,3 +6008,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **The cause:** a computer player on its way somewhere walks straight across the hut's three tiles, and for the moment it was on them the room showed it standing by the door.
 - **The fix:** the room shows only somebody who has stayed: two seconds on the hut's tiles, standing still (C). Then lying on their mat if they have one there, by the door if not.
 - NOT DONE: a computer player still takes the short way across a hut's tiles outside, where it is out of sight for a step. To consider: the way round.
+
+### 2026-12-11, 19:56: fish on the spear, on a dive. LOGGED, NOT BUILT
+- With the backpack on the beach a speared fish has nowhere to go. Claude proposed they stay threaded on the spear, 3 at most. Tom: "Do you think only two fish should stack on the spear?" then "Could even do one on a spear", then, after the trade was put to him (one means a swim back for every fish, slower than the shore): "I guess let's keep it two."
+- **So:** on a dive a speared fish stays on the spear, two at most (a dial). A full spear means a swim back to unload. From the shore nothing changes: a fish goes into the backpack as now.
+- STILL OPEN: whether others see that you carry "something" from a dive without seeing what.
