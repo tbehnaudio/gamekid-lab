@@ -414,6 +414,7 @@
     function lone2(x, y, self) { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const k = (x + dx) + (y + dy) * 65536; if (k !== self && EXTRA.has(k) && EXTRA.get(k) !== 't') return false; } return true; }
   }
   const STANDS = {}; let WOOD = new Set(), CAMPS = [], CAMPZ = [];
+  let wellsAt = null; const WELLS_AT = () => (wellsAt && wellsAt.size) ? wellsAt : (wellsAt = new Set(Object.values(WELLS).map(w => w.x + w.y * 65536)));   // (the well itself stays as it is)
   /* PLANTS OUT OF A PATH'S INSIDE CORNERS (Tom, 2026-12-12, with a screenshot: "there's trees right next to the road that are making it so
      that angle road blocks can't be used to smooth it out, so ... trees have to be located to not get in the way"; "Don't change too much.
      Remember, everything still has to be balanced and even"). A path on a slant is a staircase; the grass tile in each inside corner is cut
@@ -478,7 +479,7 @@
        camp's beach, the cheapest way to each thing the camp counts is found, walking free over open ground and paying one for each plain
        tree or bush on the way; the plain trees and bushes on that way are cleared to grass. The same for any patch of open ground the trees close
        off. It all stays inside the camp's bounds. Nothing the camp counts is ever cleared. */
-    const OPEN = new Set(['g', 'G', 's', 'p', 'e', 'q', 'y', 'z', 'zg']), SOL = { has: t => !OPEN.has(t) }, clearable /* what a foot can stand on (data.js's G.SOLID is not always loaded when this runs) */ = (t, k) => (t === 't' || t === 'Tb' || t === 'Tl' || t === 'Tv' || t === 'b' || t === 'N' || t === 'Ns' || t === 'D') && !WOOD.has(k) && (!MARK.has(k) || MARK.get(k) === 'm');   // (a bamboo grove placed by hand stands as trees now: those may go)
+    const OPEN = new Set(['g', 'G', 'Gr', 's', 'p', 'e', 'q', 'y', 'z', 'zg']), SOL = { has: t => !OPEN.has(t) }, clearable /* what a foot can stand on (data.js's G.SOLID is not always loaded when this runs) */ = (t, k) => (t === 't' || t === 'Tb' || t === 'Tl' || t === 'Tv' || t === 'b' || t === 'N' || t === 'Ns' || t === 'D') && !WOOD.has(k) && (!MARK.has(k) || MARK.get(k) === 'm');   // (a bamboo grove placed by hand stands as trees now: those may go)
     const counted = (t, k) => WOOD.has(k) || t === 'P' || t === 'Pg' || t === 'V' || t === 'Vg' || t === 'Y' || t === 'Yg' || t === 'm' || t === 'z' || t === 'zg' || t === 'r';
     CAMPZ.filter(q => q.grows).forEach(({ x: cx, y: cy, zones }) => {
       const M = SPAWN.max + 6, w = 2 * M + 1, at = (x, y) => (y - cy + M) * w + (x - cx + M), dist = new Int32Array(w * w).fill(1e9), from = new Int32Array(w * w).fill(-1), dq = [];
@@ -565,7 +566,7 @@
     }
     if (b === 'c') return h < 0.045 ? (strand ? 'Pg' : 'N') : h < 0.13 ? 'Tl' : h < 0.2 ? 'G' : 'g';      // the tree of burnt, broken country is the casuarina (SET_RESEARCH.md, 16)
     if (b === 'o') return 'G';
-    if (b === 'h') return h < 0.2 ? 'rk' : h < 0.26 ? 'G' : 'p';
+    if (b === 'h') return h < 0.2 ? 'rk' : h < 0.26 ? 'Gr' : 'p';
     return 'g';
   }
   /* THE COAST OF THE REAL SET (Tom, 2026-12-11: "stylize this a little bit, reduce it to about what it was before, but respecting the shape.
@@ -688,9 +689,15 @@
     for (let y = -1; y <= RS; y++) { const row = []; for (let x = -1; x <= RS; x++) row.push(ground(x0 + x, y0 + y)); raw.push(row); }
     const at = (x, y) => raw[y + 1][x + 1], m = [];
     for (let y = 0; y < RS; y++) { const row = []; for (let x = 0; x < RS; x++) row.push(at(x, y)); m.push(row); }
+    /* a square of plain ground with path on three sides (a notch where any path turns or forks, the bare rock ground's too) is path: Tom,
+       2026-12-12, "I'm seeing some on Monuriki" (joinPaths does the trails and well paths when the camps are worked out; this catches the rest) */
+    for (let y = 0; y < RS; y++) for (let x = 0; x < RS; x++) { const a = at(x, y); if (a !== 'g' && a !== 'G' && a !== 'Gr' && a !== 's') continue;
+      if ((at(x + 1, y) === 'p') + (at(x - 1, y) === 'p') + (at(x, y + 1) === 'p') + (at(x, y - 1) === 'p') >= 3 && !(WELLS_AT().has((x0 + x) + (y0 + y) * 65536))) m[y][x] = 'p'; }
     /* the shore, and the edge of the thick jungle, run on a slant wherever they turn a corner; a level shore gets a line of foam */
     for (let y = 0; y < RS; y++) for (let x = 0; x < RS; x++) {
       const a = at(x, y);
+      /* (A pier over the water slants too: Tom, 2026-12-12, "the angled tiles were not applied to the northeast pier. or any of the piers".
+         The water half stays water: you cannot step onto it.) */
       /* A TRAIL'S WIDTH, AND ITS SLANTS (Tom, 2026-12-12). First tried: cutting the trail's own corner tiles on the slant. His verdict: "The
          trails are getting too narrow ... we need to have like a standard distance ... a minimum standard distance and maybe a maximum. And
          then all the roads can be built like that and then use cuts wherever necessary", "without messing up trees. and bushes and other things
@@ -699,7 +706,7 @@
          corner given to the trail. The edge becomes a straight slant and the trail a little wider there (three tiles at most), never thinner.
          Only plain grass is filled: a tree, a bush or a rock in that corner is left alone, and the step stays. A filled tile is still grass to
          walk on. TRAIL_SLANT: null = every trail; or a list of boxes to try it in. */
-      if ((a === 'g' || a === 'G' || a === 's') && (!TRAIL_SLANT || TRAIL_SLANT.some(q => x0 + x >= q[0] && y0 + y >= q[1] && x0 + x <= q[2] && y0 + y <= q[3]))) {
+      if ((a === 'g' || a === 'G' || a === 's' || (PIER.size && (a === 'W' || a === 'L' || a === 'w' || a === 'K' || a === 'R'))) && (!TRAIL_SLANT || TRAIL_SLANT.some(q => x0 + x >= q[0] && y0 + y >= q[1] && x0 + x <= q[2] && y0 + y <= q[3]))) {
         const n = at(x, y - 1), s = at(x, y + 1), w = at(x - 1, y), e = at(x + 1, y);
         const c = [['ne', n, e, s, w], ['nw', n, w, s, e], ['se', s, e, n, w], ['sw', s, w, n, e]].find(q => q[1] === 'p' && q[2] === 'p' && q[3] !== 'p' && q[4] !== 'p');
         if (c) { I.half(m, x, y, 'p', c[0]); continue; } }
