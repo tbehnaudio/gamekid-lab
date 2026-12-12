@@ -215,11 +215,12 @@
     const x = tintCv.getContext('2d', { willReadFrequently: true }); x.clearRect(0, 0, 16, 16); x.drawImage(pic, 0, 0, 16, 16);
     const d = x.getImageData(0, 0, 16, 16).data; let r = 0, g = 0, b = 0, n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 127) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
     c = n ? [Math.round(r / n), Math.round(g / n), Math.round(b / n)] : null; tintAt.set(t, c); return c; }
+  const EDGE = new Set(['L', 'R', 'K', 'w', 'v', 'vs', 'vw', 've', 's', 'S', 'z', 'zg', 'p', 'D']);   // water's edge and sand: never averaged, so the shore, the reef and the beach keep a sharp line
   function farWork(P, until) {                                     // a few more rows of one island's far picture
     const g = H.G.islandGround, w = P.w, step = P.pass ? 1 : 4;
     while (P.y < P.h && performance.now() < until) {
       const rows = Math.min(step, P.h - P.y), img = P.cx.createImageData(w, rows), d = img.data;
-      for (let x = 0; x < w; x += step) { const t = g(P.x0 + x, P.y0 + P.y), c = t === 'W' ? null : tintOf(t); if (!c) continue;
+      for (let x = 0; x < w; x += step) { const t = g(P.x0 + x, P.y0 + P.y), c = t === 'W' ? null : tintOf(t); if (P.pass) P.kind[P.y * w + x] = !c ? 0 : EDGE.has(t) ? 1 : 2; if (!c) continue;
         for (let j = 0; j < rows; j++) for (let i = 0; i < step && x + i < w; i++) { const k = (j * w + x + i) * 4; d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2]; d[k + 3] = 255; } }
       P.cx.putImageData(img, 0, P.y); P.y += rows; }
     if (P.y >= P.h) { if (P.pass) { farBlend(P); P.done = true; } else { P.pass = 1; P.y = 0; P.rough = true; } } }
@@ -229,24 +230,31 @@
   function farBlend(P) {
     const img = P.cx.getImageData(0, 0, P.w, P.h), d = img.data, w = P.w, h = P.h, t = new Float32Array(w * h * 4);
     for (let pass = 0; pass < 2; pass++) { const dx = pass ? 0 : 1, dy = pass ? 1 : 0, src = pass ? t : d, out = pass ? d : t, keep = pass ? null : d;
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const k = (y * w + x) * 4; if (!d[k + 3]) { if (!pass) { t[k] = t[k + 1] = t[k + 2] = t[k + 3] = 0; } continue; }
-        let r = 0, g = 0, b = 0, n = 0; for (let i = -2; i <= 2; i++) { const xx = x + i * dx, yy = y + i * dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue; const q = (yy * w + xx) * 4; if (!d[q + 3]) continue; r += src[q]; g += src[q + 1]; b += src[q + 2]; n++; }
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const k = (y * w + x) * 4; if (P.kind[y * w + x] !== 2) { if (!pass) { t[k] = d[k]; t[k + 1] = d[k + 1]; t[k + 2] = d[k + 2]; t[k + 3] = d[k + 3]; } continue; }
+        let r = 0, g = 0, b = 0, n = 0; for (let i = -2; i <= 2; i++) { const xx = x + i * dx, yy = y + i * dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue; if (P.kind[yy * w + xx] !== 2) continue; const q = (yy * w + xx) * 4; r += src[q]; g += src[q + 1]; b += src[q + 2]; n++; }
         out[k] = r / n; out[k + 1] = g / n; out[k + 2] = b / n; if (!pass) t[k + 3] = 255; } }
     P.cx.putImageData(img, 0, 0); }
   function drawFar(s, X, Y) {
     const isles = (H.G.ISLAND_SET && H.G.ISLAND_SET.isles) || []; if (!H.G.islandGround || !H.G.tiles) return; const until = performance.now() + 6, M = 16;
+    const ready = [];
     isles.forEach(I => { const x0 = I.box[0] - M, y0 = I.box[1] - M, w = I.box[2] - I.box[0] + 2 * M, h = I.box[3] - I.box[1] + 2 * M;
       const xa = X(x0 * H.T), ya = Y(y0 * H.T), ww = w * H.T * s, hh = h * H.T * s; if (xa > H.W || ya > H.H || xa + ww < 0 || ya + hh < 0) return;   // off the screen: not worked on, not drawn
-      let P = farPics.get(I.name); if (!P) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; P = { cv, cx: cv.getContext('2d'), x0, y0, w, h, y: 0, pass: 0, rough: false, done: false }; farPics.set(I.name, P); }
+      let P = farPics.get(I.name); if (!P) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; P = { cv, cx: cv.getContext('2d'), x0, y0, w, h, y: 0, pass: 0, rough: false, done: false, kind: new Uint8Array(w * h) }; farPics.set(I.name, P); }
       if (!P.done) farWork(P, until);
-      if (P.rough || P.done) H.ctx.drawImage(P.cv, xa, ya, ww, hh); });
+      if (P.rough || P.done) ready.push([P, Math.round(xa), Math.round(ya), Math.round(ww), Math.round(hh)]); });
+    /* SHARP, NOT BLURRED (Tom, 2026-12-11, 23:49: "definitely looks a little better, but it's blurry"; and of the soft halo round the shore:
+       "that's the glow I'm talking about"). Two things: an island whose own picture is ready has plain sea laid under it first, so the
+       blended chart never glows out from behind its shore; and when a tile is a screen dot or more the picture is drawn dot for dot, so every
+       edge is a hard line one tile fine. Only when many tiles share one dot is it blended. */
+    H.ctx.fillStyle = H.INK['~']; ready.forEach(q => H.ctx.fillRect(q[1], q[2], q[3], q[4]));
+    H.ctx.imageSmoothingEnabled = H.T * s * H.dpr < 1; ready.forEach(q => H.ctx.drawImage(q[0].cv, q[1], q[2], q[3], q[4])); H.ctx.imageSmoothingEnabled = true;
   }
   const farState = () => [...farPics.entries()].map(([name, P]) => ({ name, done: P.done, rough: P.rough, w: P.w, h: P.h }));
   function drawIsland(s, X, Y) {
     const S = H.G.islandScale, CH = H.G.islandChart;
     if (!H.chartBox.pic) { H.chartBox.pic = document.createElement('canvas'); H.chartBox.pic.width = CH[0].length; H.chartBox.pic.height = CH.length; const c = H.chartBox.pic.getContext('2d'); CH.forEach((row, y) => { for (let x = 0; x < row.length; x++) { c.fillStyle = H.INK[row[x]] || '#c8ebc0'; c.fillRect(x, y, 1, 1); } }); }
     const tp = H.T * s, far = tp < (H.SEA_SET() ? H.FAR : 2.5), soft = far && H.SEA_SET();
-    if (soft) { H.ctx.imageSmoothingEnabled = true; H.ctx.imageSmoothingQuality = 'high'; }   // far out the chart's big squares are blended, never drawn as blocks
+    if (soft) { H.ctx.imageSmoothingEnabled = true; H.ctx.imageSmoothingQuality = 'high'; }   // far out the chart's big squares are blended, never drawn as blocks (they only show until an island's own picture is ready)
     H.ctx.drawImage(H.chartBox.pic, X(0), Y(0), Math.round(S.across * H.T * s), Math.round(S.down * H.T * s));
     if (soft) { drawFar(s, X, Y); H.ctx.imageSmoothingEnabled = false; }
     if (far) { drawTrails(s, X, Y); return; }
