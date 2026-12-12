@@ -6388,6 +6388,12 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-12, 18:28 (call): computer players fish from the raft, never swim or dive. LOGGED, NOT BUILT
+- "It's fine if the computer players use the raft." The raft is the only place a big fish comes from (2440), so the test seasons must count
+  it. They never swim or dive (swimming changes nobody's catch).
+- To build: today they fish by standing on the raft's tile (crew_bots.js, THE RAFT). With "no special privileges" they should ride it as a
+  player does: backpack off and set down first, one rider, the raft taken out on the water and back, and freed when they go offline.
+
 ### 2026-12-12, 18:27 (call): hiding things under the water, wrecks too. LOGGED, NOT BUILT
 - Confirms the 2026-12-11 decision ("The host hides things under the water as on land"): it lives under the host's **Items**; on Place,
   tapping the deep water on the map takes the host into that stretch's side view, and a tap there puts the hiding spot exactly (on the
