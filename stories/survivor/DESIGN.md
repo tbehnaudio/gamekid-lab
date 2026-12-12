@@ -6371,6 +6371,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   hides things in them. Kept as data (where each sits, what it looks like) so one can be moved or added later without a rebuild.
 - Sound under the water: no new track; the music goes soft and muffled, with a "little underwater sound effect" (bubbles), and a splash coming
   up ("That sounds right to me").
+- Raft paddles: "when you build the raft, it just comes with the paddles"; "they just paddle themselves technically and your character just
+  kind of sits there"; "even if the pole's in your hands ... you would still paddle." Nothing to swap: steer and fish with the pole held.
 
 ### 2026-12-12, 15:20: the light round you at night glides. BUILT
 - Tom: "the light animation that follows the character in the dark ... it jumps from square to square it needs to be smooth". The dim circle
