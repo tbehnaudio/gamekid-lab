@@ -473,6 +473,20 @@
     Object.keys(t).forEach(k => { for (let i = 0; i < t[k]; i++) if (layHome(tr, k)) { h[k] = (h[k] || 0) + 1; names.push(k); } });
     p.tools = {}; if (names.length) say(names.map(k => cap(typeName({ type: k }))).join(', ') + ' went home to the landing: ' + p.who + ' ' + why + '.'); return names.length > 0;
   }
+  /* THE RAFT (game_raft.js; Tom, 2026-12-12): "an offline player [should not] be able to hog a raft": gone from the game past the grace,
+     the rider is set on the sand beside it, still seen there, and it is free. Left empty, it drifts "straight to the shore", a tile every
+     TUNE.raft.drift seconds, game window or not. */
+  let raftNext = 0;
+  function watchRafts() {
+    const W = (() => { try { const g = $('#game').contentWindow.G; return g && g.survivorSwim ? g : null; } catch (e) { return null; } })(); if (!W) return false;
+    const now = Date.now(), RF = window.SURVIVOR_CATALOG.TUNE.raft, step = now >= raftNext; if (step) raftNext = now + RF.drift * 1000; let any = false;
+    (crew.things || []).forEach(c => { if (c.kind !== 'raft' || c.map !== 'world') return;
+      if (c.rider) { const p = people.find(q => q.real && (q.gameName || q.who) === c.rider), seen = p ? lastAlive[p.who] || 0 : 0;
+        if (p && seen && now - seen > GRACE) { const at = nearest(c.x, c.y, (x, y) => { const t = W.islandGround(x, y); return t === 's' || t === 'e'; }, 30); if (at) { p.x = at.x; p.y = at.y; snap(p); } c.rider = null; any = true; say(p.who + ' left the game: off the raft, onto the sand.'); }
+        return; }
+      if (!step) return; const S = W.survivorSwim, R = S.areaFor(c.x, c.y), d0 = R && R.area.get(c.x + c.y * 65536); if (!d0) return;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const d1 = R.area.get(c.x + dx + (c.y + dy) * 65536); if (d1 != null && d1 < d0) { c.x += dx; c.y += dy; any = true; break; } } });
+    return any; }
   function watchTools() {
     let any = !!(G && G.survivorNoRacks && G.survivorNoRacks(crew)); people.forEach(p => { if (isBot(p) || !p.tools || !Object.keys(p.tools).length) return; const seen = lastAlive[p.who] || 0; if (seen && Date.now() - seen > GRACE && toolsHome(p, 'left the game')) any = true; });
     if (any) { save(); renderCard(); renderPanel(); }
@@ -2170,7 +2184,7 @@
     const every = k => Math.floor(tick / k) !== Math.floor(tick0 / k);   // did the clock pass a multiple of k this frame
     if (wrap.clientWidth < 4) return;                            // only the game is showing
     resize();
-    if (every(120)) watchTools();
+    if (every(120)) watchTools(); if (every(60) && watchRafts()) save();
     if (every(30)) { snailTick(Date.now()); scoreTick(); playTick(); jourTick(); if (tab === 'cast' && crew.season && crew.season.begun) { const src = scoreSources(); crew.season.tribes.forEach((tr, ti) => { const m = src.filter(q => q.tribe === tr), a = document.querySelector('#tab-cast [data-tot="' + ti + '"]'), b = document.querySelector('#tab-cast [data-rate="' + ti + '"]'); if (a) a.textContent = nice(m.reduce((x, q) => x + q.v, 0)); if (b) b.textContent = '+' + m.reduce((x, q) => x + q.rate, 0) + '/h'; }); }   // the score updates where it stands; the list is not redrawn (Tom: Tribes was "jumping")
  if (tab === 'score' && !document.body.classList.contains('shut') && every(120) && !panelTouch) renderScore(); }   // fresh every 2 s, never under a finger
     if (every(30)) { const pill = $('#live'), on = live(), you2 = person('YOU'); pill.className = 'pill' + (on ? ' on' : ''); pill.textContent = on ? 'Game live' : 'Game not started'; const dot = $('#dot'); dot.className = on ? 'on' : ''; dot.title = pill.textContent; if (((tab === 'cast' && inRoom() && scoreOpen != null) || (tab === 'live' && (rec || gath || trips.length))) && !(tick % 60) && !panelTouch && !(document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))) renderPanel(); }

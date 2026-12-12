@@ -6424,6 +6424,16 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - `dive_test.py` (14 checks). NOT YET: the host's own panel for hiding things in a wreck (it reads `crew.things` with map 'dive');
   a side view of someone else's dive on the host's page.
 
+### 2026-12-12, 20:00: the raft, ridden. BUILT
+- `game_raft.js`. Backpack off, A facing the raft (from the sand or the water): you are on it; it goes where you go over your swim area's
+  water at half walking speed; drawn round you as an add-on, the paddles dipping by themselves as it moves (`story_art.js`, raft; the
+  others see it through the pose). Facing the water with a pole or spear in hand, A fishes as before (the raft's big fish); empty-handed,
+  A slips you into the water; facing the sand, A steps you off. No net from it. No diving from it.
+- Not fishing (nothing keeping you busy) for `raft.idle` (180) seconds: it drifts straight in with you, a tile every `raft.drift` seconds.
+- The host's page (`watchRafts`): a rider gone from the game past the grace is set on the sand beside it, still seen there, and the raft
+  is free; an empty raft drifts straight in to the shore. A storm breaks it.
+- `raft_test.py` (7 checks). Also: the snorkel's picture (the catalogue test wanted one).
+
 ### 2026-12-12, 14:27 to 14:30 (call): computer players. LOGGED, FOR THE BATCH (Tom: "I don't want you to start anything. I want to start
 all the work in a batch.")
 - Torches first: they do not weigh costs; each job has a fixed want (torch 0.8, a new build 0.8, torch checked first, so torches win the tie),
