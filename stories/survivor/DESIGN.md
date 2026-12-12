@@ -6086,3 +6086,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - The mock-up at 5 to 10, tiles from the sand to deep water: Tavua south-east camp 6, Tavua north-east 6, Mana's north point 6, Yadua's sand triangle 6, Tavua south 7, Monu south-west 8, Monuriki's camp 8, Mana's challenge beach 10 (its lagoon at 3).
 - STILL TO SETTLE at the build: the raft (it sits one step from land and reaches deep water today); whether Mana's lagoon counts as deep water for a dive (Claude's pick: yes).
 
+### 2026-12-11, 21:58 to 22:10: 5 to 10 may be too far; 4 to 7 is being TRIED. The 21:50 decision is REOPENED; NOT BUILT
+- Tom, on the mock-up at 5 to 10: "Might still be too far. Maybe 3 to 6. Or is that too little? What was it average before? 4?" (Before: 4 to 5 on every beach.)
+- Claude's view: his instinct is right, because the player's screen shows about 6 tiles to each side and 4 above and below, so at 10 the deep water is off the screen from the sand. But 3 is tighter than today (his first note was that deep water looked too close), leaves no room for coral or a cast, and Mana's lagoon needs 7. Claude's pick: 4 to 7. Tom: "ya try 4-7".
+- The mock-up at 4 to 7, measured the same way as "now" (from the first tile of water): Tavua south-east 4 (now 4), Tavua north-east 4 (4), Mana's north point 4 (4), Tavua south 5 (5), Yadua's sand triangle 5 (4), Monu south-west 6 (4), Monuriki's camp 6 (5), Mana's challenge beach 6 with its lagoon at 2 (5). The player's screen is drawn on each view.
+- WAITING for Tom's yes or no on 4 to 7. Until then RULES.md says the range is open.
+
