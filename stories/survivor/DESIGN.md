@@ -6256,13 +6256,14 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   before the pass, none after); it now wants 3 by 3, which is all it needs.
 - **Decided on the call, not built yet (Tom):** brush (leucaena, vao saplings, small bushes) is filler: one machete swing clears a tile,
   gives nothing, grows back in 2 game days on the regrowth curve; there is always a way round without the machete ("Yes, that sounds
-  exactly right"). Firewood trees get a dry, dead branch as a mark that shows even when bare ("I like the flavor of it"). A tribe's fixed
+  exactly right"). (A dry-branch mark on firewood trees was agreed, then dropped at 11:49: left to the art push.) A tribe's fixed
   tag is its colour, like a board game; the name is a label on top; colours lock once the season begins.
 
 ### 2026-12-12, 11:00 to 12:10: decisions on the call (logged, not built yet)
 - **Firewood trees are fixed spots** (Tom: "we just pick it once and that's just what it always is, kind of like a fixed board game?").
   Yes, kept: the standard "fixed node" way; learning your own camp is part of it.
-- **Firewood trees get a dry, dead branch as a mark** that shows even when bare; the sticks still say "ready" (Tom: "I like the flavor of it").
+- ~~**Firewood trees get a dry, dead branch as a mark.**~~ DROPPED (Tom, 11:49: "Do not do number 2. I like it how it is. It was just me not
+  being able to understand, it was user error. We can fix that with art."). Firewood trees stay as they are; the art push can make them clearer.
 - **A tribe's fixed tag is its colour**, like a board game; the name is a label on top; scores, fire and history follow the colour. Colours
   lock once a season begins; a swap that adds a tribe brings in a new colour (Tom: "that fixed tag or that fixed name could be the color.
   Kind of like how a board game works").
