@@ -6320,3 +6320,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   tribe takes an unused colour). New test: `tribe_colour_test.py`; `score_test.py` reads the ledger by colour.
 - Left as they were (short-lived, by name): a day's crab count, a challenge's winner, the tile hunt's tiles. A rename in the middle of one
   of those could miscount it once.
+
+### 2026-12-12, 13:25: the host takes a flint. CHECKED (it already worked)
+- As decided: only the host takes a tribe's flint, and it stays with him. The host's Take (Items, In play) already puts a thing in his own
+  backpack, which nothing sends home: not the tools going home, not the computer players, not the start of the season. New test
+  `flint_host_test.py` holds it there (a test hook, `CREWVIEW.hostTake`).
