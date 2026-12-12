@@ -6258,3 +6258,23 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   gives nothing, grows back in 2 game days on the regrowth curve; there is always a way round without the machete ("Yes, that sounds
   exactly right"). Firewood trees get a dry, dead branch as a mark that shows even when bare ("I like the flavor of it"). A tribe's fixed
   tag is its colour, like a board game; the name is a label on top; colours lock once the season begins.
+
+### 2026-12-12, 11:00 to 12:10: decisions on the call (logged, not built yet)
+- **Firewood trees are fixed spots** (Tom: "we just pick it once and that's just what it always is, kind of like a fixed board game?").
+  Yes, kept: the standard "fixed node" way; learning your own camp is part of it.
+- **Firewood trees get a dry, dead branch as a mark** that shows even when bare; the sticks still say "ready" (Tom: "I like the flavor of it").
+- **A tribe's fixed tag is its colour**, like a board game; the name is a label on top; scores, fire and history follow the colour. Colours
+  lock once a season begins; a swap that adds a tribe brings in a new colour (Tom: "that fixed tag or that fixed name could be the color.
+  Kind of like how a board game works").
+- **Flint lost:** only the host takes a tribe's flint, as a story beat, never by accident; taken, it stays with him and does not go home
+  until he gives it back (Tom: "it's only the host's responsibility to take the flint from the tribes ... when the host takes it, it doesn't
+  snap back to them"). The wild flint rock still works.
+- **Trail torches a player makes in a season (the computer players copy it):** casual 2 to 3, core and hardcore 5 to 6 (Tom).
+- **Effort and scarcity cross at the merge** (Tom: "Aligning with the merge sounds right to me too").
+- **The old "score resets after each challenge" rule is retired:** the scoreboard's splits are the reset, the season total runs on
+  underneath (Tom: "That is the split. You're correct").
+- **Huts: press A at the door to go in** (replaces walking in, 2026-12-11: "I think you should have to press A and decide"). **A hut is
+  solid from outside** for everyone; the door is the only way in ("That's right"). Computer players walk round it.
+- **Brush** (2026-12-12, 10:58, above): one machete swing, gives nothing, back in 2 game days, always a way round without the machete.
+- **Floated, to be said again (Tom: "I'll say it again later"):** a build site shown as one piece over its whole footprint, materials
+  dropped anywhere on it, and solid (you could walk under the platform's marker).
