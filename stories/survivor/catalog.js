@@ -246,7 +246,7 @@
     paths:  {reach: 4},   // a tree or bush in the inside corner of a path's slant is moved to plain grass at most this many tiles off (so the corner can be cut on the slant)
     /* the resource pass (Tom, 2026-12-12: "a resource pass ... comprehensive"; "I want to go with that plan"). Woods in groves and glades,
        firewood trees spread out and near where people walk, stones by rock, bamboo in the wood's edge. camps: where it is tried (null: everywhere) */
-    grow:   {camps: ['TAVUA NE CAMP'], mass: 26, grove: 10, clump: 4, thick: 0.5, top: 0.6, under: 0.09, fold: 0.35, steep: 0.9, gap: 4, mangrove: 4, trail: 3},
+    grow:   {camps: null, mass: 26, grove: 10, clump: 4, thick: 0.5, top: 0.6, under: 0.09, fold: 0.35, steep: 0.9, gap: 4, mangrove: 4, trail: 3},
     /* ---- travel: boats and the walk in (ticks, 60 a second, unless said) */
     boats:  {ride: 270, walkIn: 100, boardGap: 7, outGap: 7, shoreFar: 14, min: 54, openSail: 160, openIn: 22, film1: 210, film2: 185},   // the ride; the walk in from the landing; between one person stepping in, and out; tiles from shore that count as inland; the smallest a boat is drawn (screen dots); the opening: the sail in, tiles out it starts, its two film shots
     /* ---- away from the game */
