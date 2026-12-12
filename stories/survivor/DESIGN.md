@@ -6405,6 +6405,8 @@ all the work in a batch.")
 - Points: swimming and diving earn nothing by themselves ("No farming by swimming"); a speared fish pays as a fish, finds pay in the game.
 - The snorkel (a reward): by default "it should just be for anyone, not the player" who won it, before and after the merge; like any item,
   the host can switch it to owned ("this can all be changed with the flick of a switch").
+- The raft holds one ("One person per raft", after weighing two). You get on from the beach or from the water: swim up, press A ("That all
+  makes sense"), so a raft that drifted off empty can be fetched by swimming.
 
 ### 2026-12-12, 15:20: the light round you at night glides. BUILT
 - Tom: "the light animation that follows the character in the dark ... it jumps from square to square it needs to be smooth". The dim circle
