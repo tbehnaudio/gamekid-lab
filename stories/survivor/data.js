@@ -463,7 +463,7 @@
   function hutSyncMine() { if (!G.S || G.HOSTMODE) return false; const me = meName(), r = hutOf(F().matAt), own = {}; if (r) own[me] = r.id; return HR.sync(crew, own, [me]); }
   async function hutA(r, S) {
     const f = F(), me = meName(), d = PLACES.DIR[S.dir], x = S.x + d[0], y = S.y + d[1], w = HR.matAt(crew, r.id, x, y); if (!w) return;
-    const mAt = w === me ? f.matAt : (crew.mats || {})[w]; if (!mAt) return;                // (a computer player's mat: the game does not hold it, so it stays)
+    const mAt = w === me ? f.matAt : (crew.mats || {})[w] || { map: 'world', x: r.x, y: r.y };   // (a computer player's mat is not in crew.mats: it is taken all the same, and crew.matGone tells it: Tom, 2026-12-12, "no special privileges")
     if (PILLOWS[f.hand] && !pillows()[w]) { pillowLay(w, mAt, f.hand); return; }             // a pillow in the hands goes on this mat
     if (pillows()[w]) { pillowGrab(w); return; }                                             // the pillow comes off first, into the hands
     if (w === me) { const i = await G.ask(['PICK IT UP', 'BACK']); if (i !== 0) return; }

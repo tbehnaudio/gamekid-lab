@@ -484,7 +484,8 @@
     const frondOk = q => { const f = frondsOf(q[0] + ',' + q[1], now); return (D.tribe == null ? 1 : D.tribe) >= 2 ? f >= 3 : f >= 2; };   // FRONDS by the Tribe-minded dial: at 2 or 3 only from a palm with all three; at 0 or 1 down to one. Never the last (the roof, builds)
     const TR = { casual: BOTS.torchCasual, grinder: BOTS.torchGrinder }[p.cast.sched] || BOTS.torchRegular || [2, 3], TB = B.torches || 0, share = dial('build') >= 3 ? TR[1] : dial('build') > 0 ? TR[0] : 0,   // (by the kind of player: catalog.js, BOTS.body.torch*)
     spot = TB < share ? torchSpot(p) : null, caneT = spot ? nearestOf(p, L.canes, q => canesAt(q[0] + ',' + q[1], now).left > 0) : null;
-    add('torch', caneT ? BRAIN.needTorch : 0, dial('build') * tilt, () => { const job = { kind: 'torch', claim: 'torch' + spot.x + ',' + spot.y, limit: BOTS.jobMins * 3600 }, pk1 = botPack(p.cast);
+    const campUp = HOST.crew.things.some(c => c.kind === 'firepit' && c.map === 'world' && HOST.fireTribe(c) === p.tribe && nearHome(p, c)) && HOST.crew.things.some(c => c.kind === 'shelter' && !c.of && c.map === 'world' && nearHome(p, c));   // FIRST THINGS FIRST (Tom, 2026-12-12: a real player builds "what they want to build now"): torches pull little till the camp has a fire pit and a roofed shelter
+    add('torch', caneT ? (campUp ? BRAIN.needTorch : BRAIN.needTorchEarly) : 0, dial('build') * tilt, () => { const job = { kind: 'torch', claim: 'torch' + spot.x + ',' + spot.y, limit: BOTS.jobMins * 3600 }, pk1 = botPack(p.cast);
       const light = () => { const f1 = HOST.crew.things.find(c => c.kind === 'firepit' && c.map === 'world' && HOST.fireTribe(c) === p.tribe && nearHome(p, c) && c.until > Date.now()), g = (HOST.crew.ground || []).find(q => q.map === 'world' && q.x === spot.x && q.y === spot.y && q.item === 'ttorch'); if (!f1 || !g || !(pk1.husk > 0)) return botHome(p);
         HOST.crew.ground.splice(HOST.crew.ground.indexOf(g), 1); pk1.ttorch = 1; HOST.quiet();                      // picked up again, carried to the fire, lit, carried back and planted
         botLeg(p, job, [f1.x, f1.y], 'carry', BOTS.work / 2, () => { if (f1.until > Date.now() && pk1.husk > 0) { pk1.husk--; doerOf(p.cast, 'torch'); pk1.ttorch = 0; pk1.ttorch_l = 1; } botLeg(p, job, [spot.x, spot.y], 'carry', BOTS.work / 2, () => { const it = pk1.ttorch_l > 0 ? 'ttorch_l' : 'ttorch'; pk1.ttorch = 0; pk1.ttorch_l = 0; HOST.crew.ground.push(Object.assign({ map: 'world', x: spot.x, y: spot.y, item: it, by: p.who }, it === 'ttorch_l' ? { lit: Date.now() } : {})); HOST.quiet(); botHome(p); }); }); };
@@ -541,7 +542,7 @@
        same trip and weave a pillow with their mat. Those who have their mat already do not go back for one (C). */
     const PILLOW = dial('rest') >= 2 && window.SURVIVOR_CATALOG.CRAFTS.wpillow ? window.SURVIVOR_CATALOG.CRAFTS.wpillow.needs.leaf : 0, LEAVES = 3 + PILLOW;
     add('mat', pineM ? BRAIN.needMat : 0, dial('rest'), () => { const job = { kind: 'mat', limit: 1e9 }, pk1 = botPack(p.cast);
-      const lay = () => { if (!(pk1.mat > 0)) return botHome(p); const at = botSpot(p); if (!at) return botHome(p); botLeg(p, job, [at.x, at.y], 'carry', BOTS.work / 2, () => { pk1.mat = 0; B.matAt = { map: 'world', x: at.x, y: at.y }; p.matAt = B.matAt; HOST.quiet(); botHome(p); }); };
+      const lay = () => { if (!(pk1.mat > 0)) return botHome(p); const at = botSpot(p); if (!at) return botHome(p); botLeg(p, job, [at.x, at.y], 'carry', BOTS.work / 2, () => { pk1.mat = 0; B.matAt = { map: 'world', x: at.x, y: at.y }; B.matT = Date.now(); p.matAt = B.matAt; HOST.quiet(); botHome(p); }); };
       const weave = () => { if (botCraft(p, 'mat')) { if (PILLOW && (pk1.leaf || 0) >= PILLOW && !(pk1.wpillow > 0) && !(pk1.pillow > 0)) botCraft(p, 'wpillow'); return lay(); } botHome(p); };   // the marker, the leaves in, and the mat that lies there is theirs
       const back = () => botLeg(p, job, [machM.x, machM.y], 'return', BOTS.work / 2, () => { if (pk1.machete > 0) { pk1.machete = 0; machM.put(); p.tools = {}; HOST.quiet(); } weave(); });   // THE MACHETE GOES STRAIGHT BACK
       const ok1 = q => leavesOf(q[0] + ',' + q[1], Date.now()) >= ((D.tribe == null ? 1 : D.tribe) >= 2 ? 2 : 1);
@@ -674,6 +675,9 @@
   function botThink(p) {
     const mode = botsMode(), now = Date.now(), B = botBelly(p.cast, now); p.belly = stepOfV(B.v); p.fed = Math.round(B.fed * 10) / 10;
     if (mode === 'off') { p.botWait = 600; return; }
+    { const MG = HOST.crew.matGone || {}, nm = p.cast.name; if (B.matAt && MG[nm] && MG[nm] > (B.matT || 0)) { B.matAt = null; p.matAt = null; delete MG[nm]; HOST.quiet(); } }
+    { const cm = HOST.crew.mats || (HOST.crew.mats = {}), nm = p.cast.name, m = cm[nm], A = B.matAt;   // its mat is in the shared list like a player's, so players see it, lie on it and can take it
+      if (A && !(m && m.map === A.map && m.x === A.x && m.y === A.y)) { cm[nm] = { map: A.map, x: A.x, y: A.y }; HOST.quiet(); } else if (!A && m) { delete cm[nm]; HOST.quiet(); } }   // NO SPECIAL TREATMENT (Tom, 2026-12-12: "the computer player should have all of its aspects the same as a real player"): a player took its mat, so it has none now
     const D = (HOST.SEA && HOST.SEA.dialsOf) ? HOST.SEA.dialsOf(p.cast) : {}, W = botThirst(p.cast, now); p.thirst = lvlOfW(W.v); p.drank = Math.round(W.fed * 100) / 100;
     if (W.can && (D.water == null ? 1 : D.water) > 0 && [1, 0.5, 0.34, 0][lvlOfW(W.v)] * (D.water == null ? 1 : D.water) >= BRAIN.go) { W.v = 1; W.can = 0; p.thirst = 3; HOST.quiet(); }   // thirsty with water in the canteen: they drink where they stand
     const list = botScores(p, now).filter(q => q.score >= BRAIN.go);
