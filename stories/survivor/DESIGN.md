@@ -6407,7 +6407,8 @@ all the work in a batch.")
   the host can switch it to owned ("this can all be changed with the flick of a switch").
 - The raft holds one ("One person per raft", after weighing two). You get on from the beach or from the water: swim up, press A ("That all
   makes sense"), so a raft that drifted off empty can be fetched by swimming.
-- The host in the water swims at his walking speed: "normal speed as walking on land. No slowdown." (Whether the buoys and bounds stop him:
+- The host in the water swims at his walking speed: "normal speed as walking on land. No slowdown." "But I still want the driftiness":
+  the same glide as everyone's. (Whether the buoys and bounds stop him:
   still to settle.)
 
 ### 2026-12-12, 15:20: the light round you at night glides. BUILT
