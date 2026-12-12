@@ -482,7 +482,8 @@
        cut only from a palm with all three and take one; at 0 or 1 they will take a palm down to one. Never the last. */
     /* (2026-12-10: a trail torch is one bamboo, cut by hand; lighting it burns a husk, so it is lit only if they carry one) */
     const frondOk = q => { const f = frondsOf(q[0] + ',' + q[1], now); return (D.tribe == null ? 1 : D.tribe) >= 2 ? f >= 3 : f >= 2; };   // FRONDS by the Tribe-minded dial: at 2 or 3 only from a palm with all three; at 0 or 1 down to one. Never the last (the roof, builds)
-    const TB = B.torches || 0, share = dial('build') >= 3 ? 3 : dial('build') > 0 ? 2 : 0, spot = TB < share ? torchSpot(p) : null, caneT = spot ? nearestOf(p, L.canes, q => canesAt(q[0] + ',' + q[1], now).left > 0) : null;
+    const TR = { casual: BOTS.torchCasual, grinder: BOTS.torchGrinder }[p.cast.sched] || BOTS.torchRegular || [2, 3], TB = B.torches || 0, share = dial('build') >= 3 ? TR[1] : dial('build') > 0 ? TR[0] : 0,   // (by the kind of player: catalog.js, BOTS.body.torch*)
+    spot = TB < share ? torchSpot(p) : null, caneT = spot ? nearestOf(p, L.canes, q => canesAt(q[0] + ',' + q[1], now).left > 0) : null;
     add('torch', caneT ? BRAIN.needTorch : 0, dial('build') * tilt, () => { const job = { kind: 'torch', claim: 'torch' + spot.x + ',' + spot.y, limit: BOTS.jobMins * 3600 }, pk1 = botPack(p.cast);
       const light = () => { const f1 = HOST.crew.things.find(c => c.kind === 'firepit' && c.map === 'world' && HOST.fireTribe(c) === p.tribe && nearHome(p, c) && c.until > Date.now()), g = (HOST.crew.ground || []).find(q => q.map === 'world' && q.x === spot.x && q.y === spot.y && q.item === 'ttorch'); if (!f1 || !g || !(pk1.husk > 0)) return botHome(p);
         HOST.crew.ground.splice(HOST.crew.ground.indexOf(g), 1); pk1.ttorch = 1; HOST.quiet();                      // picked up again, carried to the fire, lit, carried back and planted

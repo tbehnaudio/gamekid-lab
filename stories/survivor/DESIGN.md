@@ -6325,3 +6325,12 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - As decided: only the host takes a tribe's flint, and it stays with him. The host's Take (Items, In play) already puts a thing in his own
   backpack, which nothing sends home: not the tools going home, not the computer players, not the start of the season. New test
   `flint_host_test.py` holds it there (a test hook, `CREWVIEW.hostTake`).
+
+### 2026-12-12, 13:45: trail torches by the kind of player. BUILT
+- As decided: a computer player makes its share of trail torches by its kind (catalog.js, `BOTS.body.torchCasual / torchRegular /
+  torchGrinder`): casual 2 to 3, regular and grinder 5 to 6; the low number with the Building dial at 1 or 2, the high at 3, none at 0.
+  (Tom said "core and hardcore": the game's kinds are regular and grinder.) A test player that is always on counts as regular;
+  `bot_torch_test` gives it the casual numbers to keep its checks.
+- What the economy holds (Claude's sums, told on the call): a camp has about 200 husks a season, enough to keep 20 to 22 torches lit every
+  night; bamboo is not the limit. A tribe of six with a mix makes about 25 to 30 torches, fine since they are not all lit at once; much past
+  6 a player and husks run short.

@@ -4,7 +4,7 @@ fails = []
 def ok(name, good, d=""):
     print(("PASS  " if good else "FAIL  ") + name + ("  " + str(d)[:400] if d != "" else ""), flush=True)
     if not good: fails.append(name)
-ONLY = "(n, on) => { const c = CREWVIEW.crew.season.cast.find(q => q.name === n); Object.keys(c.dials).forEach(k => { c.dials[k] = 0; }); Object.assign(c.dials, { tribe: 1, lazy: 0 }, on); c.bot = c.bot || { v: 1, t: Date.now(), fed: 0 }; c.bot.v = 1; c.bot.t = Date.now(); c.bot.w = { v: 1, t: Date.now(), fed: 0, can: 0 }; c.bot.at = { explore: Date.now(), company: Date.now(), rest: Date.now() }; }"
+ONLY = "(n, on) => { const c = CREWVIEW.crew.season.cast.find(q => q.name === n); window.SURVIVOR_CATALOG.BOTS.body.torchRegular = window.SURVIVOR_CATALOG.BOTS.body.torchCasual; Object.keys(c.dials).forEach(k => { c.dials[k] = 0; }); Object.assign(c.dials, { tribe: 1, lazy: 0 }, on); c.bot = c.bot || { v: 1, t: Date.now(), fed: 0 }; c.bot.v = 1; c.bot.t = Date.now(); c.bot.w = { v: 1, t: Date.now(), fed: 0, can: 0 }; c.bot.at = { explore: Date.now(), company: Date.now(), rest: Date.now() }; }"
 HUNGRY = "(n) => { const c = CREWVIEW.crew.season.cast.find(q => q.name === n); c.bot.v = 0; c.bot.t = Date.now(); c.bot.next = 0; }"
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", headless=True, args=["--no-sandbox"])
@@ -48,7 +48,7 @@ with sync_playwright() as p:
     far = min(((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5 for a in t2 for b in t2 + [fire + ["", ""]] if a is not b) if len(t2) == 2 else 0
     ok("a second one, somewhere the first and the fire do not light (nearest light %.1f tiles off)" % far, got == "torch" and len(t2) == 2 and far >= 10.5, [got, t2])
     ev("([n, k]) => { (%s)(n, { build: 2, tribe: 3 }); }" % ONLY, [A, "x"]); sc = ev("(n) => CREWVIEW.botScores(n)", A)
-    ok("two is their share: no third (%s)" % sc, not any(q["kind"] == "torch" for q in sc))
+    ok("a casual player's share is two: no third (2026-12-12: casual 2 to 3, regular and grinder 5 to 6) (%s)" % sc, not any(q["kind"] == "torch" for q in sc))
     ev("([n, k]) => { (%s)(n, { build: 3, tribe: 3 }); }" % ONLY, [A, "x"]); sc = ev("(n) => CREWVIEW.botScores(n)", A)
     ok("with the Building dial at 3 the share is three", any(q["kind"] == "torch" for q in sc), sc)
     # out of husks: the next is planted dark
