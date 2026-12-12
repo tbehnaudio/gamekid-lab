@@ -6363,6 +6363,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   moonlit water situation. But it doesn't have to have light down there": the whole side view dimmed, with a cool moonlit tint.
 - IDEA (floated, not decided): "a little like idol or something hidden in a box that you can't see during the day, but if you go down at
   night, then it's like reflecting the moonlight". It would fit the host's hiding under the water (the wrecks and the lock system).
+  Kept as a note only, for later: "that's kind of getting a little bit more into like cosmetics and flavor when right now we're just
+  focusing on sorting out mechanics."
 - The host and swimmers (still being talked through): a list of who is in the water; picking one takes him to them, and if they are swimming
   on top, "it would just take you to them ... in top-down view" (the side view only for someone under).
   The list is everyone swimming ("like anyone swimming"). It is in the host view; from there the host can still hit the game view and be in
@@ -6418,6 +6420,8 @@ all the work in a batch.")
   punishing to where you may not be able to get it with the timing"; from behind you can get right up to it. You can scout with a dive or
   two, then come down behind them when they face the other way: "kind of a bit of a timing game." (Where you come down follows where you
   dive along the coast, so lining up is done on top.)
+- The snorkel's worth: "when you're on the surface, that's a top view. But with the snorkel, you're on the surface, but you have the side
+  view", so you watch the fish as long as you like; without it you scout with short dives ("Exactly").
 
 ### 2026-12-12, 15:20: the light round you at night glides. BUILT
 - Tom: "the light animation that follows the character in the dark ... it jumps from square to square it needs to be smooth". The dim circle
