@@ -40,7 +40,7 @@
     const inBox = (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1, D = [[1, 0], [-1, 0], [0, 1], [0, -1]];
     const lab = new Map(), dist = new Map(), src = new Map(); let q = [];
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const t = ground(x, y); if (!WET(t)) continue;
-      for (const [dx, dy] of D) { const u = ground(x + dx, y + dy); if (LAND(u)) { const mine = G.survivorCampOf(x + dx, y + dy) === camp; if (!lab.has(K(x, y)) || mine) { lab.set(K(x, y), mine ? 1 : 0); dist.set(K(x, y), 0); src.set(K(x, y), K(x, y)); } } }
+      for (const [dx, dy] of D) { const u = ground(x + dx, y + dy); if (LAND(u) && u !== 'p') {   /* the beach is the shore, not a pier (a pier is the camp's ground, but its sides are not a beach) */ const mine = G.survivorCampOf(x + dx, y + dy) === camp; if (!lab.has(K(x, y)) || mine) { lab.set(K(x, y), mine ? 1 : 0); dist.set(K(x, y), 0); src.set(K(x, y), K(x, y)); } } }
       if (lab.has(K(x, y))) q.push([x, y]); }
     for (let d = 1; q.length && d <= SW.out; d++) { const nq = [];
       for (const [x, y] of q) { const l = lab.get(K(x, y)); for (const [dx, dy] of D) { const a = x + dx, b = y + dy, k = K(a, b); if (!inBox(a, b) || lab.has(k) || !WET(ground(a, b))) continue; lab.set(k, l); dist.set(k, d); src.set(k, src.get(K(x, y))); nq.push([a, b]); } }

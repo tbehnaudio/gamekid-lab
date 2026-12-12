@@ -1058,7 +1058,7 @@
   }
   /* the backpack as the screen lays it out: the squares (at least nine, three to a row), then the special space after them, three to a row */
   function packLayout() { const all = packSlots(), sq = all.filter(q => !q.spec), spec = all.filter(q => q.spec), n = Math.max(PACK.slots, Math.ceil(sq.length / PV.cols) * PV.cols), out = sq.slice();
-    while (out.length < n) out.push(null); out.gridN = n; return spec.length ? out.concat(spec).concat(new Array((PV.cols - spec.length % PV.cols) % PV.cols).fill(null)).concat([]) : out; }
+    while (out.length < n) out.push(null); const res = spec.length ? out.concat(spec, new Array((PV.cols - spec.length % PV.cols) % PV.cols).fill(null)) : out; res.gridN = n; return res; }
   /* THE POCKETS (Tom, 2026-12-07, 08:45: "like how backpacks have a little water bottle spot"; "I want the map in its own pocket above
      the canteen"). The map and the canteen do not take one of the nine squares: each has a pocket of its own, under the hand. */
   const pockets = () => { const f = F(); return [f.map > 0 ? { icon: 'map', n: 1, name: 'MAP', map: true, take: 'map' } : null,
@@ -1478,7 +1478,12 @@
   function sizeBound(b) { const land = ((G.ISLAND_SET && G.ISLAND_SET.boat) || []).filter(q => /CAMP/.test(q.name)).map(q => G.islandBeach && G.islandBeach(q.name)).find(pt => pt && inPoly(b.line, pt.x + 0.5, pt.y + 0.5)); return land ? sizeAt(land.x, land.y) : HEADS; }
   const campAt = (wx, wy) => { const B = BOUNDS(), b = B.find(q => q.kind === 'camp' && inPoly(q.line, wx + 0.5, wy + 0.5)); if (b) return b;
     const near = (q, x, y) => [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2], [2, 2], [-2, -2], [2, -2], [-2, 2]].some(d => inPoly(q.line, x + d[0] + 0.5, y + d[1] + 0.5));   // a piece's outline runs along the pier's tip: the end tiles count
-    const part = B.find(q => q.of && near(q, wx, wy)); return part ? B.find(q => q.kind === 'camp' && q.name === part.of) || null : null; };   // a piece of a camp (the North-East Pier: Tom, 2026-12-07) is that camp's ground
+    const part = B.find(q => q.of && near(q, wx, wy)); if (part) return B.find(q => q.kind === 'camp' && q.name === part.of) || null;
+    /* A PIER IS ONE PIECE (2026-12-12: since the piers run at 45 degrees, a leg can leave the outline drawn along the old line): any tile of a pier is
+       the ground of the camp its ends are on */
+    const pi = G.islandPierOf ? G.islandPierOf(wx, wy) : null, pr = pi != null && G.ISLAND_SET && G.ISLAND_SET.piers[pi];
+    if (pr) for (const e of [pr[0], pr[pr.length - 1]]) { const b2 = B.find(q => q.kind === 'camp' && inPoly(q.line, e[0] + 0.5, e[1] + 0.5)) || (() => { const p2 = B.find(q => q.of && near(q, e[0], e[1])); return p2 ? B.find(q => q.kind === 'camp' && q.name === p2.of) : null; })(); if (b2) return b2; }
+    return null; };   // a piece of a camp (the North-East Pier: Tom, 2026-12-07) is that camp's ground
   const inCampOf = (b, x, y) => { const c = campAt(x, y); return !!c && c.name === b.name; };
   function liveRock(x, y) { const at = ISLAND.where(G.mapId, x, y), b = at.map === 'world' && campAt(at.x, at.y); return !!b && campLive(b).indexOf(at.x + ',' + at.y) >= 0; }
   function grubUnder(x, y) {                                     // today's grubs: the same few rocks for everyone, different each day
