@@ -6040,3 +6040,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - What Tom has said (19:59): "I want the items to be held no matter what it is. If it's a note, an idol, an advantage."
 - So, to build: a note, an idol and an advantage are things like any other. They can be taken out of the backpack and held, on land as in the water.
 - FOLLOWS FROM IT, to settle with Tom before building: a thing that can be held can be set down, and a thing set down can be picked up by anybody. Until now an idol could not be stolen only because it could not leave the backpack.
+
+### 2026-12-11, 20:02: an idol set down is still its owner's (already decided; Claude asked again by mistake)
+- Claude asked whether an idol set on the ground could be picked up and kept by another player. Tom: "This is something we already went over too, in the survivor rules. You cannot steal idols or advantages."
+- He is right: decided 2026-12-04 ("Idols and advantages cannot be stolen", the show's rule), and RULES.md says only mats and pillows lying out can be stolen. The question should not have been asked.
+- So, with idols, advantages and notes now held like other things: one that is set down can be picked up only by its owner, the way a player's torch already works. Anyone may see it lying there.
