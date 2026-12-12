@@ -6080,3 +6080,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - What that gives: Tavua south-east camp 6 tiles to deep water (now 4), Tavua north-east 7, Tavua south 9, Monu south-west 9, Monuriki's camp 11, Mana's challenge beach 14 (its lagoon at 3), Mana's north point 8, Yadua's sand triangle 7.
 - WAITING: Tom's reaction to the mock-up and the range.
 
+### 2026-12-11, 21:50: the band is 5 to 10 tiles. DECIDED; mock-up redrawn; NOT BUILT
+- Tom, on the mock-up's 4 to 14: "Do you think it would be better to stay within 5 to 10 or like 5 to 9?" Claude's view: 5 to 10 (5 is today's width, so no beach gets tighter; 10 is double the thinnest, so a wide reef still reads as wide; Mana's lagoon needs the room, about 3 reef, 4 lagoon, 3 reef). Tom: "Yes, 5 to 10."
+- So the stylized coast: 5 tiles of shallow water at the thinnest, 10 at the widest, the width following the real reef (10 is earned by 500 m of real reef (C)).
+- The mock-up at 5 to 10, tiles from the sand to deep water: Tavua south-east camp 6, Tavua north-east 6, Mana's north point 6, Yadua's sand triangle 6, Tavua south 7, Monu south-west 8, Monuriki's camp 8, Mana's challenge beach 10 (its lagoon at 3).
+- STILL TO SETTLE at the build: the raft (it sits one step from land and reaches deep water today); whether Mana's lagoon counts as deep water for a dive (Claude's pick: yes).
+
