@@ -6367,6 +6367,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   on top, "it would just take you to them ... in top-down view" (the side view only for someone under).
   The list is everyone swimming ("like anyone swimming"). It is in the host view; from there the host can still hit the game view and be in
   the game with them, and go down into the side view with them, "as if ... the pool is its own map" (a room of the world, not an overlay).
+- Wrecks: "Let's do a fixed wreck." Part of the sea floor from the start, so the underwater map does not change under the players; the host
+  hides things in them. Kept as data (where each sits, what it looks like) so one can be moved or added later without a rebuild.
 
 ### 2026-12-12, 15:20: the light round you at night glides. BUILT
 - Tom: "the light animation that follows the character in the dark ... it jumps from square to square it needs to be smooth". The dim circle
