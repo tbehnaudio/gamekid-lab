@@ -71,9 +71,9 @@
     husk: { word: 'HUSK', cat: 'Materials', host: 'Coconut husk', pile: 'Husks', pileAt: 325 },   // the dry fibre round a coconut: every coconut opened gives one; a trail torch burns one a night (Tom, 2026-12-10)
     leaf: { word: 'PINE LEAF', cat: 'Materials', host: 'Pine leaf', pile: 'Pine leaves', pileAt: 320 },
     /* Advantages */
-    idol: { word: 'IDOL', cat: 'Advantages', host: 'Idol', secret: true, artName: 'HIDDEN IDOL' },
-    advantage: { word: 'ADVANTAGE', cat: 'Advantages', host: 'Advantage', secret: true },
-    note: { word: 'NOTE', cat: 'Advantages', host: 'Note', secret: true },
+    idol: { word: 'IDOL', cat: 'Advantages', host: 'Idol', secret: true, artName: 'HIDDEN IDOL', special: true },
+    advantage: { word: 'ADVANTAGE', cat: 'Advantages', host: 'Advantage', secret: true, special: true },
+    note: { word: 'NOTE', cat: 'Advantages', host: 'Note', secret: true, special: true },   // special: kept in the open space under the backpack's nine squares, taking none of them (Tom, 2026-12-12: "what if idols, advantages, and notes and things like that got their own special slots?")
     ctile: { word: 'TILE', handsOnly: 5 },   // a tile of the tile hunt, in the hands (Tom, 2026-12-11): it lies blank, in its tribe's colour
     /* not in the host's list: made, owned or found in the game */
     canteen_f: { word: 'FULL CANTEEN', pile: 'Canteen, full', pileAt: 20, owned: 'CANTEEN' },
@@ -334,6 +334,7 @@
     NOT_HELD: () => having('secret'),
     HANDS_ONLY: () => having('handsOnly').sort((a, b) => THINGS[a].handsOnly - THINGS[b].handsOnly),
     OWNED: () => mapOf(having('owned'), id => THINGS[id].owned),
+    SPECIAL: () => mapOf(having('special'), () => 1),
     FIRE: () => { const f = TUNE.fire, w = RESOURCES.tree.gives.wood; return { hours: f.hours, stick: f.stick, pot: f.pot, carry: f.carry, perTree: w.each, regrow: w.gaps[w.gaps.length - 1] * 24, gaps: w.gaps, near: f.near, water: f.water, rain: TUNE.rain.fire, storm: TUNE.storm.fire, pts: f.pts, cook: f.cook }; },
     KIND: () => mapOf(Object.keys(FIXTURES).filter(k => FIXTURES[k].hides), k => FIXTURES[k].hides),
     KINDS: () => Object.keys(FIXTURES).filter(k => FIXTURES[k].hides).map(k => [k, FIXTURES[k].host]),

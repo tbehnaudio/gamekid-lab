@@ -676,6 +676,7 @@
     const mode = botsMode(), now = Date.now(), B = botBelly(p.cast, now); p.belly = stepOfV(B.v); p.fed = Math.round(B.fed * 10) / 10;
     if (mode === 'off') { p.botWait = 600; return; }
     { const MG = HOST.crew.matGone || {}, nm = p.cast.name; if (B.matAt && MG[nm] && MG[nm] > (B.matT || 0)) { B.matAt = null; p.matAt = null; delete MG[nm]; HOST.quiet(); } }
+    { const GF = HOST.crew.gifts, nm = p.cast.name; if (GF && GF.some(q => q.to === nm)) { const pk = botPack(p.cast); HOST.crew.gifts = GF.filter(q => { if (q.to !== nm) return true; const k = q.find ? (q.find.item || 'note') : q.item; pk[k] = (pk[k] || 0) + 1; return false; }); HOST.quiet(); } }   // GIVEN TO IT (2026-12-12): a player beside it gave it something; into its pack
     { const cm = HOST.crew.mats || (HOST.crew.mats = {}), nm = p.cast.name, m = cm[nm], A = B.matAt;   // its mat is in the shared list like a player's, so players see it, lie on it and can take it
       if (A && !(m && m.map === A.map && m.x === A.x && m.y === A.y)) { cm[nm] = { map: A.map, x: A.x, y: A.y }; HOST.quiet(); } else if (!A && m) { delete cm[nm]; HOST.quiet(); } }   // NO SPECIAL TREATMENT (Tom, 2026-12-12: "the computer player should have all of its aspects the same as a real player"): a player took its mat, so it has none now
     const D = (HOST.SEA && HOST.SEA.dialsOf) ? HOST.SEA.dialsOf(p.cast) : {}, W = botThirst(p.cast, now); p.thirst = lvlOfW(W.v); p.drank = Math.round(W.fed * 100) / 100;
