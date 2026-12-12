@@ -6029,3 +6029,7 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - Tom, on everybody seeing the real thing in your hand: "It's fine because it'll be small and they might missee it. But that's just like in the real game."
 - So: a find in the hand is drawn as what it is, for everyone. It is small, and may be missed or mistaken; nothing hides it.
 - STILL OPEN: whether an idol, an advantage or a note can be taken out and held on land too (today they cannot be held at all).
+
+### 2026-12-11, 20:00: or all three look alike (an idea Tom floated; NOT decided)
+- Tom: "Or all three of them could just look the same. Because in the show they kind of are, right? They're all like little folded pieces of leather."
+- Claude's view, put to him: yes, and it is the better answer. One small wrapped parcel for a note, an idol and an advantage: a real thing in the hand, not a stand-in; true to the show; and nobody watching can tell which it is, so the secret keeps. The one who holds it is told what it is on his own screen. Waiting for his yes or no.
