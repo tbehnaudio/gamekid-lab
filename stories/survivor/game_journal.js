@@ -22,23 +22,26 @@ window.SURVIVOR_G_JOURNAL = function (HOST) {
   /* SHEET ONE: what pays. By the hour, then by the deed. */
   function pays() {
     const T = CAT.TUNE, SN = HOST.STEP_NAME, TN = HOST.THIRST_NAME, S = T.sleep, D = T.doer, L = [];
-    L.push('POINTS AN HOUR');   // each line fits the screen's 23 letters
-    [1, 2, 3].forEach(v => L.push('Belly ' + low(SN[v]) + ': ' + v));
-    T.thirst.pts.forEach((p, i) => { if (i) L.push('Thirst ' + low(TN[i]) + ': ' + num(p)); });
-    L.push('Tribe fire: ' + T.fire.pts.slice(1).map(num).join(', '));
-    L.push('Asleep, mat: ' + num(S.mat)); L.push('Asleep, platform: ' + num(S.platform)); L.push('Asleep, roof: ' + num(S.roof));
-    L.push('Woven pillow: +' + num(S.pillowWoven));
-    L.push('Chair: ' + num(S.chair) + ' (' + S.chairHours + ' h a day)');
-    L.push('Bench, two: ' + num(S.pair) + ' (' + S.pairHours + ' h)');
-    L.push(''); L.push('POINTS EACH');
-    L.push('Fish: ' + num(D.fish)); L.push('Snail: ' + num(D.snail)); L.push('Crab: ' + num(D.crab));
-    L.push('Torch lit: ' + num(D.torch)); L.push('Stick on fire: ' + num(D.wood)); L.push('Piece built: ' + num(D.build));
+    /* BIGGEST FIRST (Tom, 2026-12-11, 19:48: "Yes, I want it sorted that way. In order."): in each of the two groups the best payer is at the top */
+    const hour = [], each = [], row = (list, text, v) => list.push([v, text]), big = (a, b) => b[0] - a[0];
+    [1, 2, 3].forEach(v => row(hour, 'Belly ' + low(SN[v]) + ': ' + v, v));
+    T.thirst.pts.forEach((p, i) => { if (i) row(hour, 'Thirst ' + low(TN[i]) + ': ' + num(p), p); });
+    row(hour, 'Tribe fire: ' + T.fire.pts.slice(1).map(num).join(', '), Math.max.apply(null, T.fire.pts));
+    row(hour, 'Asleep, mat: ' + num(S.mat), S.mat); row(hour, 'Asleep, platform: ' + num(S.platform), S.platform); row(hour, 'Asleep, roof: ' + num(S.roof), S.roof);
+    row(hour, 'Woven pillow: +' + num(S.pillowWoven), S.pillowWoven);
+    row(hour, 'Chair: ' + num(S.chair) + ' (' + S.chairHours + ' h a day)', S.chair);
+    row(hour, 'Bench, two: ' + num(S.pair) + ' (' + S.pairHours + ' h)', S.pair);
+    row(each, 'Fish: ' + num(D.fish), D.fish); row(each, 'Snail: ' + num(D.snail), D.snail); row(each, 'Crab: ' + num(D.crab), D.crab);
+    row(each, 'Torch lit: ' + num(D.torch), D.torch); row(each, 'Stick on fire: ' + num(D.wood), D.wood); row(each, 'Piece built: ' + num(D.build), D.build);
+    L.push('POINTS AN HOUR'); hour.sort(big).forEach(q => L.push(q[1])); L.push(''); L.push('POINTS EACH'); each.sort(big).forEach(q => L.push(q[1]));   // each line fits the screen's 23 letters
     return L.join('\n');
   }
   /* SHEET TWO: what things cost, and the camp points a built thing is worth to the tribe */
   function costs() {
     const row = b => cap(b.name) + (b.pts ? ' (' + num(b.pts) + ')' : '') + '\n ' + Object.keys(b.needs || {}).map(k => b.needs[k] + ' ' + k).join(', ');
-    return ['BUILD (camp points)'].concat(Object.keys(CAT.BUILDS).map(k => row(CAT.BUILDS[k])), ['', 'MAKE'], Object.keys(CAT.CRAFTS).map(k => row(CAT.CRAFTS[k]))).join('\n');
+    /* CHEAPEST FIRST (Tom, 2026-12-11, 19:48): one list, by how many pieces a thing takes in all; what is built and what is made together */
+    const all = Object.keys(CAT.BUILDS).map(k => CAT.BUILDS[k]).concat(Object.keys(CAT.CRAFTS).map(k => CAT.CRAFTS[k])), cost = b => Object.keys(b.needs || {}).reduce((n, k) => n + b.needs[k], 0);
+    return ['CHEAPEST FIRST', '(camp points)'].concat(all.map((b, i) => [cost(b), i, b]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(q => row(q[2]))).join('\n');
   }
   /* the box you type in. One page, its letters counted, DONE. */
   function write(n, was) {

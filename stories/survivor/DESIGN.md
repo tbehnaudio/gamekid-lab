@@ -5998,3 +5998,7 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - "The journal needs to be an actual book because right now it's kinda weird." (Claude: an open spread, two facing pages, turned.)
 - "The recipe page and the score page needs to have actual icons."
 - Tom asked what order the two sheets are in and what Claude recommends. ANSWER: today WHAT PAYS lists the hourly pay first (belly, thirst, the tribe's fire, sleep, pillow, chair, bench), then the pay for each deed (fish, snail, crab, torch, stick, piece built); WHAT THINGS COST follows the catalogue's own order, which is the Build list's, so it is sorted by nothing. RECOMMENDED (C): costs cheapest first, pay biggest first, within each group. Waiting for Tom's yes.
+
+### 2026-12-11, 19:48: the two sheets, in order. BUILT
+- Tom asked what order they were in ("order of cost? Or order of points?"). They were in none: the table at 40 bamboo sat above the chair at 8. Claude recommended cheapest first for costs and biggest first for pay. Tom: "Yes, I want it sorted that way. In order."
+- WHAT THINGS COST is one list, cheapest first, by how many pieces a thing takes in all (built and made together). WHAT PAYS is biggest first in each of its two groups. Both still read their numbers from the catalogue, so a changed dial moves a line to its new place.
