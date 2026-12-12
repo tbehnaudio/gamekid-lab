@@ -28,7 +28,7 @@ Update this page at the end of every work session. Last updated 2026-12-10 (afte
 - "Turn this into a prompt": hold decisions as one copyable list, build nothing, until he pastes it back.
 - Tests (Tom, 2026-12-11): on each build run the checks and the tests for what changed, then merge; run the full sweep (about 50 minutes) once after a few builds or at the end of a session, not on every small build. Say in the report which was run.
 - After every build, say whether a full sweep is due (Tom, 2026-12-11: "make a determination like hey I recommend that we do a full test"). Recommend one when any of these holds (C): 3 builds since the last sweep; a build touched a shared file (`data.js`, `crew.js`, `world.js`, `catalog.js` numbers, `events.js`); a number in the economy changed; before Tom shows the game to anyone. Keep the count on the line below.
-- Since the last full sweep (2026-12-11, 159 tests, at PR 581 with the hut's room live: 156 pass; `bot_net_test`, `hands_test` and `hut_break_test` each failed once under load and pass alone): 1 small build (the X left of the title). OPEN: how a tribe's name change should work (the scoreboard and `firePaid` key a tribe by name).
+- Since the last full sweep (2026-12-11, 159 tests, at PR 581: 156 pass; `bot_net_test`, `hands_test` and `hut_break_test` each failed once under load and pass alone): 5 small builds (the X left of the title; the room's walk; a hut from Items; the sheets in order; the room shows only who has stayed). No full sweep due. OPEN: how a tribe's name change should work (the scoreboard and `firePaid` key a tribe by name).
 - Every build report gives the three grades (simulator, mixed tribe, ten seasons) beside the tests; the aim is 100 / 85 / 75 (Tom, 2026-12-11).
 
 ## Where the code is
@@ -103,3 +103,13 @@ It runs inside an event (the challenge's Play stage, or the journey). The event 
 - `RULES.md` was made from the log's entries of 2 to 7 December one by one and older sections by headline; add a missing rule when found.
 - `bots_test.py` wobbles on chance. The host's tabs in `crew.js` share screen state and are not split yet (`DRAWERS.md`). Old debug scripts were left behind in the first chat's workspace; only tests came across.
 - The progress page for the 7 December list is an artifact: https://claude.ai/artifact/JqiHKmCh33WxFDGaPkH7dc
+
+## START HERE NEXT SESSION (written 2026-12-11, 20:04)
+Tom's order, in his words: the coast research pass first ("in a new session"), then swimming and the dive, then one art pass for the hut's room and the dive together.
+
+1. **The coast pass (research, then a before and after for Tom; change nothing before he has seen it).** The sea round every island is made by one rule in `world.js` (shallows, a lagoon band with reef patches, breakers, deep water) and was never checked against the real reefs. Look at the real reef and lagoon round Mana, Monuriki, Monu and Tavua, beach by beach. It also gives the dive its sea floor ("using the ocean topography ... as a starting point") and decides where the deep (dark blue) water starts, which is the only place a dive may begin.
+2. **Swimming and the dive.** Every decision is in `DESIGN.md` under 2026-12-11 (16:13 to 20:04) and in `RULES.md`. It plugs into `game_places.js` (the hut's room is its first place). In short: swim on top inside buoys along the whole coast; dive only in deep water, at the nearest of 10 to 15 spots a beach, into one straight shared pool; breath by belly (15 / 30 / 45 seconds, C); no backpack in the water; two hands (the spear, and one find); two fish at most on the spear; a note, an idol and an advantage are held like anything else and all look like one little wrapped parcel, and set down only their owner picks them up; the snorkel is a reward; computer players stay out; nothing hidden deeper than a full breath reaches; no caves yet.
+3. **The journal, changed (decided, not built):** a real book with two facing pages; the schedule inside it; it takes the schedule's place at the side of the backpack; picture icons on its two sheets (which are already in order).
+4. **Small things not built:** taking a computer player's mat in the hut's room; computer players walking round a hut and not across it; the X on a message being read.
+5. **To confirm with Tom:** his demo's other tribes at zero (not reproduced; likely the host's page not on screen); the journal's stand-in place until item 3.
+
