@@ -6388,6 +6388,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-12, 18:25 (call): build sites as one solid piece. LOGGED, NOT BUILT
+- Said again (the note "floated, to be said again", 2026-12-12): the build marker covers the site's whole footprint, not one end; materials
+  can be dropped from any side of it; the site is solid, so you walk up and stop against it instead of walking under or round it.
+- A half-built site "would stay solid until it's finished": no standing on a half-done platform.
+
 ### 2026-12-12, 18:23 (call): a little life on the sea floor. LOGGED, NOT BUILT
 - The dive's floor gets a few clumps of coral and seaweed on the sand: "There should be some sparse stuff going on." Sparse, so the fish
   and the wrecks still stand out; it also helps you tell where you are as you swim along. Stand-in art until the art pass, drawn in code,
