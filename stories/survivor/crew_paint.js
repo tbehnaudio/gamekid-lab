@@ -223,17 +223,18 @@
       for (let x = 0; x < w; x += step) { const t = g(P.x0 + x, P.y0 + P.y), c = t === 'W' ? null : tintOf(t); if (P.pass) P.kind[P.y * w + x] = !c ? 0 : EDGE.has(t) ? 1 : 2; if (!c) continue;
         for (let j = 0; j < rows; j++) for (let i = 0; i < step && x + i < w; i++) { const k = (j * w + x + i) * 4; d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2]; d[k + 3] = 255; } }
       P.cx.putImageData(img, 0, P.y); P.y += rows; }
-    if (P.y >= P.h) { if (P.pass) { farBlend(P); P.done = true; } else { P.pass = 1; P.y = 0; P.rough = true; } } }
+    if (P.y >= P.h) { if (P.pass) { farBlend(P); P.done = true; } else { P.pass = 1; P.y = 0; P.rough = true; } } }   // (farBlend makes P.soft, a second picture; P.cv keeps every tile its own colour)
   /* single plants are noise from far off (Tom, 2026-12-01: zoomed out, "the average type of plant life shows instead of single plants"):
      once an island's picture is whole, each dot of land takes the average of the five by five round it. What is clear stays clear, so the
      shore keeps its line. */
   function farBlend(P) {
+    const soft = document.createElement('canvas'); soft.width = P.w; soft.height = P.h; const sx = soft.getContext('2d');
     const img = P.cx.getImageData(0, 0, P.w, P.h), d = img.data, w = P.w, h = P.h, t = new Float32Array(w * h * 4);
     for (let pass = 0; pass < 2; pass++) { const dx = pass ? 0 : 1, dy = pass ? 1 : 0, src = pass ? t : d, out = pass ? d : t, keep = pass ? null : d;
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const k = (y * w + x) * 4; if (P.kind[y * w + x] !== 2) { if (!pass) { t[k] = d[k]; t[k + 1] = d[k + 1]; t[k + 2] = d[k + 2]; t[k + 3] = d[k + 3]; } continue; }
         let r = 0, g = 0, b = 0, n = 0; for (let i = -2; i <= 2; i++) { const xx = x + i * dx, yy = y + i * dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue; if (P.kind[yy * w + xx] !== 2) continue; const q = (yy * w + xx) * 4; r += src[q]; g += src[q + 1]; b += src[q + 2]; n++; }
         out[k] = r / n; out[k + 1] = g / n; out[k + 2] = b / n; if (!pass) t[k + 3] = 255; } }
-    P.cx.putImageData(img, 0, 0); }
+    sx.putImageData(img, 0, 0); P.soft = soft; }
   function drawFar(s, X, Y) {
     const isles = (H.G.ISLAND_SET && H.G.ISLAND_SET.isles) || []; if (!H.G.islandGround || !H.G.tiles) return; const until = performance.now() + 6, M = 16;
     const ready = [];
@@ -247,7 +248,10 @@
        blended chart never glows out from behind its shore; and when a tile is a screen dot or more the picture is drawn dot for dot, so every
        edge is a hard line one tile fine. Only when many tiles share one dot is it blended. */
     H.ctx.fillStyle = H.INK['~']; ready.forEach(q => H.ctx.fillRect(q[1], q[2], q[3], q[4]));
-    H.ctx.imageSmoothingEnabled = H.T * s * H.dpr < 1; ready.forEach(q => H.ctx.drawImage(q[0].cv, q[1], q[2], q[3], q[4])); H.ctx.imageSmoothingEnabled = true;
+    /* CLEAR FOR LONGER (Tom, 2026-12-12: "maintain some of the fidelity and clarity of the trees and the elements ... as I zoom out because they
+       get a little fuzzy"; "keep stepping it out a little more and a little more"). While a tile is still two screen dots or more, every tree
+       and rock is its own sharp dot (P.cv). Only further out, where single plants would be static, is the averaged picture used (P.soft). */
+    const dots = H.T * s * H.dpr; H.ctx.imageSmoothingEnabled = dots < 1; ready.forEach(q => H.ctx.drawImage(dots >= 2 || !q[0].soft ? q[0].cv : q[0].soft, q[1], q[2], q[3], q[4])); H.ctx.imageSmoothingEnabled = true;
   }
   const farState = () => [...farPics.entries()].map(([name, P]) => ({ name, done: P.done, rough: P.rough, w: P.w, h: P.h }));
   function drawIsland(s, X, Y) {
