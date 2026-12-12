@@ -113,6 +113,11 @@
     p.rect(10, 2, 3, 4, RO); p.rect(9, 3, 5, 2, RO); p.px(10, 2, CR); p.px(9, 3, CR); p.px(11, 3, RB); p.px(12, 4, RB); p.px(10, 4, RB); p.rect(10, 6, 3, 1, RB); p.px(13, 5, RB);   // the mound, with its grooves
     [[9, 11, 3], [11, 9, 5], [14, 11, 3]].forEach(([x, y, h]) => { p.rect(x, y, 1, h, AM); p.rect(x + 1, y, 1, h, WN); p.px(x, y, BT); p.px(x + 1, y, IN); });   // the tubes, standing apart: a lit rim, a dark mouth, a shaded side
     [[7, 14], [7, 13], [6, 12], [8, 12]].forEach(([x, y]) => p.px(x, y, PE)); p.px(6, 11, CR); p.px(8, 11, CR);   // a sprig
+    /* UNDER THE WATER (Tom, 2026-12-12: "have like an effect like it's under the water instead of looking like it's on top"): the water is
+       laid back over the coral in a thin screen of dots (the old 8-bit way to show something seen through water), and the light catches
+       the surface in two short glints across it. */
+    for (let y = 0; y < 16; y += 2) for (let x = (y / 2) % 2; x < 16; x += 2) p.px(x, y, TL);
+    p.rect(3, 3, 3, 1, SK); p.rect(10, 9, 2, 1, SK); p.px(12, 13, SK);
   };   // reef: coral under the water
   TP['K'] = p => { base(p, SA); const y = WAVE ? 6 : 4; p.rect(1, y, 9, 1, CR); p.rect(3, y + 1, 10, 1, SK); p.rect(8, y + 7, 7, 1, CR); p.rect(6, y + 8, 8, 1, SK); p.px(0, y + 1, CR); p.px(15, y + 7, SK); };   // breakers: the swell folding over the outer reef
   TP['W'] = p => { base(p, SA); rip(p, 3, 5, 4, SK); rip(p, 10, 11, 4, SK); p.px(1, 13, TL); p.px(13, 2, TL); p.px(7, 8, TL); };                       // deep sea

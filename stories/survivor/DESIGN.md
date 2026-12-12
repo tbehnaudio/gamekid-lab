@@ -6279,3 +6279,16 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **Brush** (2026-12-12, 10:58, above): one machete swing, gives nothing, back in 2 game days, always a way round without the machete.
 - **Floated, to be said again (Tom: "I'll say it again later"):** a build site shown as one piece over its whole footprint, materials
   dropped anywhere on it, and solid (you could walk under the platform's marker).
+
+### 2026-12-12, 11:51 to 12:30: paths that meet, no square missing, and coral under the water. BUILT
+- **Tom:** at Tavua South "the path for up to the well does not connect to the path right near it to the forest clearing ... where it
+  splits off, there's like a square missing"; above the village "it looks like it's missing a square in at the top of it where it turns";
+  "just check all the roads and all the trails and make sure that where they turn sharply there's not like a missing block"; "look at all
+  the connections, like the fork connections"; and "the coral ... have like an effect like it's under the water instead of looking like it's
+  on top".
+- **Built** (world.js, `joinPaths`, dial `TUNE.paths.join`): a camp's well path that passes within 5 tiles of a trail is joined to it, two
+  tiles wide (Tavua South: 3 tiles apart, now joined); any ground tile with path on three sides is made path, twice over. Every island: 83
+  such notches before, none now but the wells themselves, the bare-rock ground and the set pieces. A firewood tree in a notch steps aside
+  and is still a firewood tree. Counts unchanged; 10 tests pass.
+- **Coral** (story_art.js): the water laid back over it in a thin screen of dots, and two short glints of light across the surface. A
+  stand-in until the art push.
