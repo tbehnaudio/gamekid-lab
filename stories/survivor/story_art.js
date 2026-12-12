@@ -918,6 +918,21 @@
        (this room's), radius in tiles, a number that sets its flicker apart]; m.NIGHT: the colours and sizes (catalog.js, TUNE.night) */
     /* RAIN: a plain stand-in (the game before the pictures). The world a shade greyer, and short slanting streaks falling across it. */
     /* RAIN falls straight down; A STORM is heavier, darker, and its drops come in at 45 degrees (Tom, 2026-12-10, 06:43). Stand-ins. level: 1 or 2 */
+    /* SWIMMING (game_swim.js; Tom, 2026-12-12: a summer-camp lake's rope "anchored down with safety stakes ... a giant loop of buoys ... strung
+       on a rope"). Stand-ins: a red and white buoy that bobs, a rope along the edge of the swim area, a stake on the sand, and the water
+       lapping round anyone in it (their legs hidden: in the blue to the shoulders, wading to the shins). */
+    swimRope(x, y, n) { const c = Math.round(x) + 8, m = Math.round(y) + 8;          // n: the rope runs on to the right, left, below, above, and the four corners
+      const seg = (dx, dy) => { for (let k = 0; k <= 8; k++) G.rect(c + Math.round(dx * k), m + Math.round(dy * k), 1, 1, (k & 2) ? WN : AM); };
+      G.rect(c, m, 1, 1, AM); [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]].forEach((d, i) => { if (n[i] && !(i > 3 && (n[d[0] > 0 ? 0 : 1] || n[d[1] > 0 ? 2 : 3]))) seg(d[0], d[1]); }); },   // (a corner only where no straight piece already joins them)
+    swimBuoy(x, y, t) { const b = (t >> 4) & 1, X = Math.round(x) + 4, Y = Math.round(y) + 3 + b;
+      G.rect(X + 1, Y, 6, 8, IN); G.rect(X, Y + 1, 8, 6, IN); G.rect(X + 1, Y + 1, 6, 6, RB); G.rect(X + 1, Y + 3, 6, 2, CR); G.rect(X + 2, Y + 1, 2, 1, PE);
+      G.rect(X, Y + 8, 8, 1, CR); },
+    swimStake(sx, sy, bx, by) { const X = Math.round(sx) + 7, Y = Math.round(sy) + 2;
+      const dx = bx - sx, dy = by - sy, n = Math.max(Math.abs(dx), Math.abs(dy)); for (let k = 0; k < n; k += 3) G.rect(Math.round(sx + 8 + dx * k / n), Math.round(sy + 9 + dy * k / n), 2, 1, WN);   // the rope, mostly buried, down the sand
+      G.rect(X - 1, Y, 4, 2, IN); G.rect(X, Y + 1, 2, 11, IN); G.rect(X, Y + 1, 1, 10, WN); G.rect(X - 2, Y + 11, 6, 2, AM); },   // the stake, its padded top so nobody cuts a foot
+    swimLap(px, py, img, mode, t) { const x = Math.round(px), y = Math.round(py), top = mode === 'swim' ? 9 : 13, c = G.ctx;
+      if (img) { c.imageSmoothingEnabled = false; c.drawImage(img, 0, top, 16, 16 - top, x, y + top, 16, 16 - top); } else G.rect(x, y + top, 16, 16 - top, TL);
+      const w = (t >> 3) & 1; G.rect(x + 2 + w, y + top, 4, 1, CR); G.rect(x + 9 - w, y + top, 5, 1, CR); },
     rain(level) { const c = G.ctx, t = G.tick, storm = level === 2; c.save(); c.globalCompositeOperation = 'multiply'; c.fillStyle = storm ? 'rgb(176,186,204)' : 'rgb(206,214,226)'; c.fillRect(0, 0, 160, 144); c.restore();
       c.fillStyle = storm ? 'rgba(236,242,252,0.85)' : 'rgba(232,240,250,0.75)';
       if (!storm) { for (let i = 0; i < 46; i++) { const x = (i * 53) % 166 - 3, y = (i * 97 + t * 5) % 156 - 6; c.fillRect(x, y, 1, 4); } return; }

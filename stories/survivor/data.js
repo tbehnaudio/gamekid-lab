@@ -1030,6 +1030,9 @@
   function giftsIn() { if (!G.S || G.HOSTMODE || !crew.gifts || !crew.gifts.length) return; const me = meName(), mine = crew.gifts.filter(q => q.to === me); if (!mine.length) return;
     crew.gifts = crew.gifts.filter(q => q.to !== me); mine.forEach(q => receive({ item: q.find ? (q.find.item || 'note') : q.item, name: q.find ? q.find.name : null, find: q.find || null })); crewSave(); }
   G.survivorGive = { besideMe, giftOf, giveFlow, giftsIn };          // (tests)
+  /* for swimming (game_swim.js): the backpack back on, and a thing that sinks to the sea floor where it is let go */
+  G.survivorPackOn = () => { const f = F(); if (f.packAt) { liftAt(f.packAt); f.packAt = null; wear(); } if (f.hand && !GIFT_NO(f.hand) && packRoom() > 0) stow(true); wire.lastSent = ''; G.autosave(); };
+  G.survivorSink = (item, wx, wy, more) => { (crew.seabed = crew.seabed || []).push(Object.assign({ x: wx, y: wy, item, by: meName(), t: Date.now() }, more || {})); crewSave(); wire.lastSent = ''; };
   function packSlots() {                                         // every kind of thing in the pack, in the order it is shown
     const f = F(), out = [], idols = (f.idol === 2 ? 1 : 0) + (f.moreIdols || 0);
     if (f.packAt) return out;
