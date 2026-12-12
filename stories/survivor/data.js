@@ -1265,7 +1265,7 @@
   }
   /* world.js calls this for each room it builds. What lies on the ground is laid in it too (2026-12-07): a thing lying where no
      room had been built yet (a flint rock far across the camp) used to stay unseen until something else redrew the island. */
-  ISLAND.dress = room => { deadIn(room.id); ground().forEach(g => { if (g.map === 'world') layAt(g, g.item); }); };
+  ISLAND.dress = room => { deadIn(room.id); if (typeof brushIn === 'function') brushIn(room.id); ground().forEach(g => { if (g.map === 'world') layAt(g, g.item); }); };
   /* ---------------- what each kind of thing does when you face it and press the button ---------------- */
   const USE = {
     b: (x, y) => search(x, y, 'RUSTLE', () => say(['Just leaves. It is a vau, the beach hibiscus.', 'A lizard runs out. Nothing else.', 'Leaves, and one annoyed beetle.'][(x + y) % 3])),   // the crew may have hidden something in any bush
@@ -1483,7 +1483,21 @@
   /* a coconut is opened on a rock the slow way: six bashes (the machete does it at once: see eat) */
   const bash = (x, y) => work(x, y, 6, 'BASH', async () => { const f = F(); f.coconut--; f.coconut_o = (f.coconut_o || 0) + 1; f.husk = (f.husk || 0) + 1; G.toast('COCONUT OPEN. HUSK +1'); G.autosave(); });   // (the husk comes off first: every coconut opened gives one, Tom, 2026-12-10)
   USE.rk = USE.r;
-  ['Tb', 'Tl', 'N'].forEach(id => { USE[id] = USE.t; });         // the other trees of the real set: sticks lie under them too
+  ['Tb', 'N'].forEach(id => { USE[id] = USE.t; });               // the other trees of the real set: sticks lie under them too
+  /* BRUSH (Tom, 2026-12-12, 10:58: "a little barrier, but you can chop them and get to the places you need to go a little quicker";
+     "they wouldn't give any resources ... they would grow back"; "Yes, that sounds exactly right"). The leucaena thicket, the vao saplings
+     and the little bushes are brush: one swing of a blade clears a tile, it gives nothing, and it grows back after TUNE.brush.back game
+     days. Everyone shares what is cleared (crew.brush). There is always a way round without a blade (world.js keeps one). */
+  const BRUSH = (CAT.TUNE && CAT.TUNE.brush) || { back: 2 }, brushes = () => crew.brush || (crew.brush = {});
+  const brushCut = (k, now) => { const t = brushes()[k]; if (!t) return false; if (now - t < BRUSH.back * DAY_MS) return true; delete brushes()[k]; return false; };
+  G.survivorBrushCut = (x, y) => brushCut(x + ',' + y, Date.now());   // by island tile (tests)
+  function brushIn(id) { const r = G.maps[id]; if (!r || !r.world) return; const now = Date.now(); Object.keys(brushes()).forEach(k => { const c = k.split(','), x = c[0] - r.world.x0, y = c[1] - r.world.y0, row = r.t[y]; if (row && row[x] !== undefined && BRUSHY[row[x]] && brushCut(k, now)) row[x] = 'g'; }); }
+  const BRUSHY = { Tl: 1, Tv: 1, b: 1 };
+  const chop = (x, y, word) => work(x, y, 1, word, async () => { const k = palmKey(x, y); brushes()[k] = Date.now(); crewSave(); G.map.t[y][x] = 'g'; G.toast('CLEARED'); G.autosave(); });
+  const brushUse = (x, y, said) => cut() ? chop(x, y, 'CHOP') : say(said);
+  USE.Tl = (x, y) => brushUse(x, y, 'Leucaena, a thicket of thin stems. A blade would clear it.');
+  USE.Tv = (x, y) => brushUse(x, y, 'A vao sapling. A blade would clear it.');
+  { const bush = USE.b; USE.b = (x, y) => cut() ? search(x, y, 'CHOP', () => { const k = palmKey(x, y); brushes()[k] = Date.now(); crewSave(); G.map.t[y][x] = 'g'; G.toast('CLEARED'); G.autosave(); }) : bush(x, y); }   // (anything hidden in it is found first)
   HUT.concat(BURE).forEach(id => { USE[id] = USE.H; });
   USE.Pg = USE.P; USE.Pgx = USE.Px; USE.Vg = USE.V; USE.Yg = USE.Y; USE.zg = USE.z;                               // the same palm and the same screw pine, standing on grass (the real set's plants): they were drawn but could not be used
   /* ---------------- TRIBAL COUNCIL (the set: tribal_set.js) ----------------

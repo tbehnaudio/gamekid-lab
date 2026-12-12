@@ -181,6 +181,7 @@ See it all on `survivor_balance.html`.
 - Twine: from the beach hibiscus (vau). 12 trees a camp, 2 lengths a tree, stripped with a blade. Waits 4, 2 days. (C)
 - Only a camp's 96 firewood trees drop sticks: 24 within 20 tiles, 36 out to 40, 36 out to 60. Its other trees give none. Trees far from every camp give as before.
 - The 96 are fixed (the same every season), picked after the woods are laid: at least `grow.gap` tiles apart, beside a trail or open ground first, at most `grow.mangrove` mangroves, each side of camp in turn, only where someone can stand (2026-12-12).
+- Brush (leucaena, vao saplings, little bushes): one swing of a blade clears a tile; it gives nothing; it grows back after `TUNE.brush.back` game days (2). Shared. Without a blade it stays, and there is always a way round (2026-12-12). A bush with something hidden in it gives that up first.
 - Inland stones lie by a rock or on rock ground; bamboo at a wood's edge, off the beach; hibiscus at the beach or a wood's edge (2026-12-12).
 
 ## Building
