@@ -47,28 +47,59 @@
      undergrowth at a grove's edge. About as many trees as before, never more than GROW.top of a grove, so a wood can still be walked.
      Tried first at GROW.camps (the land round each), then everywhere when Tom likes it. The camp counts are not touched: evenCamps
      still gives every camp the same of everything. */
-  const GROW = window.SURVIVOR_CATALOG.TUNE.grow || null, GROVE_K = 5.5;
+  const GROW = window.SURVIVOR_CATALOG.TUNE.grow || null;
   let growBox = null;
   function growHere(gx, gy) {
     if (!GROW || !SET) return false; if (!GROW.camps) return true;
     if (!growBox) growBox = (SET.boat || []).filter(b => GROW.camps.includes(b.name)).map(b => [b.x - 120, b.y - 120, b.x + 120, b.y + 120]);
     return growBox.some(q => gx >= q[0] && gy >= q[1] && gx <= q[2] && gy <= q[3]); }
-  /* Groves are round clusters, not noise (Tom, 2026-12-12, 10:06: "it looked like things were kind of lined up ... a lot of right angles and a
-     lot of straight lines ... thinking in terms of radial clusters to sort of mimic ... natural plant life clustering, but also making sure that
-     nothing is completely cut off"). Every GROW.grove tiles a grove may stand, its middle shaken off the square, each its own size and its own
-     tilted, squashed round. A tile takes the pull of the groves round it: 1 at a grove's heart, fading to 0 at its rim, the rim a little
-     ragged. Between groves stands the odd lone tree. (The noise of the first try was built on a square grid and drew square edges.) */
-  function grove(gx, gy) {                        // 0 in a glade, 1 in the heart of a grove
-    const S = GROW.grove, ci = Math.floor(gx / S), cj = Math.floor(gy / S); let g = 0;
-    for (let j = cj - 1; j <= cj + 1; j++) for (let i = ci - 1; i <= ci + 1; i++) { if (hash(i, j, 63) > 0.88) continue;
-      const cx = (i + hash(i, j, 64)) * S, cy = (j + hash(i, j, 65)) * S, r = S * (0.5 + 0.4 * hash(i, j, 66)), th = hash(i, j, 67) * Math.PI, st = 1 + 0.6 * hash(i, j, 68);
+  /* THE WOODS, LAID FOR THEIR OWN SAKE (Tom, 2026-12-12, 10:26: "what if you just made the perfect tree layout everywhere? Perfect denseness,
+     perfect variation ... And then once you had that, then make a beautiful placement for the actual wood locations"; "try to avoid like
+     angles and squares ... when you're zoomed out, try to maintain sort of that more rounded overall ... the topography of rolling roundness";
+     10:28: "you should also be following actual island topography ... the thickness and the elevation"). How thick a tile's wood is comes
+     from three things, each soft:
+       the cover   how much forest (and, at less, scrub) the chart has round here, read at a place pushed about by slow noise and blurred,
+                   so a wood's outline rolls instead of following the chart's 6-tile squares;
+       the land    the real heights (set_heights.js): thicker in folds and hollows, where water gathers; thinner on ridges and steep faces;
+       groves      round clusters at three sizes (great masses, groves, clumps), each grove its own size and its own tilted, squashed round,
+                   thick at the heart, ragged at the rim; the odd lone tree between.
+     Each tile then takes a trunk with those odds. A fourth trunk in a straight row is left out, and the undergrowth gathers at a wood's
+     edge. The firewood trees are chosen afterwards from what stands (evenCamps). The first tries' noise was built on a square grid, which
+     drew square edges. */
+  const HT = window.SURVIVOR_HEIGHT || null, htA = {};
+  function heightAt(gx, gy) {                     // the ground's height in tiles (0 at the sea), smooth between the 6-tile squares
+    if (!HT) return 0;
+    for (const k in HT.islands) { const I = HT.islands[k], u = (gx - I.x0) / HT.cell - 0.5, v = (gy - I.y0) / HT.cell - 0.5; if (u < -1 || v < -1 || u > I.w || v > I.h) continue;
+      let A = htA[k]; if (!A) { A = htA[k] = new Float32Array(I.w * I.h); I.rows.forEach((r, j) => { for (let i = 0; i < I.w; i++) A[j * I.w + i] = parseInt(r.substr(i * 2, 2), 36) / 2; }); }
+      const at = (i, j) => (i < 0 || j < 0 || i >= I.w || j >= I.h) ? 0 : A[j * I.w + i], i0 = Math.floor(u), j0 = Math.floor(v), fx = u - i0, fy = v - j0;
+      const a = at(i0, j0), b = at(i0 + 1, j0), c = at(i0, j0 + 1), d = at(i0 + 1, j0 + 1); return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy; }
+    return 0; }
+  function blobs(gx, gy, S, seed) {               // 0 between groves, 1 at a grove's heart: round clusters every S tiles
+    const ci = Math.floor(gx / S), cj = Math.floor(gy / S); let g = 0;
+    for (let j = cj - 1; j <= cj + 1; j++) for (let i = ci - 1; i <= ci + 1; i++) { if (hash(i, j, seed) > 0.85) continue;
+      const cx = (i + hash(i, j, seed + 1)) * S, cy = (j + hash(i, j, seed + 2)) * S, r = S * (0.5 + 0.4 * hash(i, j, seed + 3)), th = hash(i, j, seed + 4) * Math.PI, st = 1 + 0.6 * hash(i, j, seed + 5);
       const dx = gx + 0.5 - cx, dy = gy + 0.5 - cy, u = dx * Math.cos(th) + dy * Math.sin(th), v = -dx * Math.sin(th) + dy * Math.cos(th);
-      let f = 1 - (Math.hypot(u / (r * st), v * st / r) + (hash(gx, gy, 69) - 0.5) * 0.3); if (f <= 0) continue; f = Math.min(1, f * 1.6); f = f * f * (3 - 2 * f); g = 1 - (1 - g) * (1 - f); }
+      let f = 1 - (Math.hypot(u / (r * st), v * st / r) + (hash(Math.floor(gx), Math.floor(gy), seed + 6) - 0.5) * 0.3); if (f <= 0) continue; f = Math.min(1, f * 1.6); f = f * f * (3 - 2 * f); g = 1 - (1 - g) * (1 - f); }
     return g; }
-  const woodsP = (gx, gy, deep) => Math.min(GROW.top, (0.18 + 0.12 * deep) * GROVE_K * grove(gx, gy) + 0.03);   // the odds of a trunk on a tile of wood
-  const deepAt = (gx, gy) => { const cx = Math.floor(gx / K), cy = Math.floor(gy / K); return (woody(cx - 2, cy) + woody(cx + 2, cy) + woody(cx, cy - 2) + woody(cx, cy + 2)) / 4; };
-  const trunk = (gx, gy) => biome(gx, gy) === 'j' && hash(gx, gy, 9) < woodsP(gx, gy, deepAt(gx, gy));
+  function woodsField(gx, gy) {                   // how thick the wood is here, 0 to 1 (see above)
+    const wx = gx + (noise(gx / 31, gy / 31, 71) - 0.5) * 18 + (noise(gx / 11, gy / 11, 73) - 0.5) * 5, wy = gy + (noise(gx / 31, gy / 31, 72) - 0.5) * 18 + (noise(gx / 11, gy / 11, 74) - 0.5) * 5;
+    const cov = (x, y) => amount(x, y, 'j') + 0.45 * amount(x, y, 'c'), d = 4;
+    const W = (cov(wx, wy) * 2 + cov(wx - d, wy) + cov(wx + d, wy) + cov(wx, wy - d) + cov(wx, wy + d)) / 6;
+    if (W <= 0.02) return 0;
+    const H = heightAt(gx, gy), r = 12, ring = (heightAt(gx - r, gy) + heightAt(gx + r, gy) + heightAt(gx, gy - r) + heightAt(gx, gy + r)) / 4;
+    const fold = Math.max(-1, Math.min(1, (ring - H) / 3)), slope = Math.hypot(heightAt(gx + 6, gy) - heightAt(gx - 6, gy), heightAt(gx, gy + 6) - heightAt(gx, gy - 6)) / 12;
+    const lie = Math.max(0.35, Math.min(1.35, 1 + GROW.fold * fold - GROW.steep * Math.max(0, slope - 0.25)));
+    const G = 0.6 * blobs(wx, wy, GROW.grove, 61) + 0.25 * blobs(wx, wy, GROW.mass, 81) + 0.25 * blobs(wx, wy, GROW.clump, 91), t = Math.max(0, Math.min(1, (G - 0.15) / 0.6));
+    return Math.min(1, W * lie) * (0.05 + 0.95 * t * t * (3 - 2 * t)); }   // glades nearly bare, a grove's heart thick
+  const woodsP = (gx, gy) => Math.min(GROW.top, GROW.thick * woodsField(gx, gy) + 0.01);   // the odds of a trunk
+  const trunk = (gx, gy) => { const b = biome(gx, gy); return b !== 'h' && hash(gx, gy, 9) < woodsP(gx, gy); };
   const inRow = (gx, gy) => (trunk(gx - 1, gy) && trunk(gx - 2, gy) && trunk(gx - 3, gy)) || (trunk(gx, gy - 1) && trunk(gx, gy - 2) && trunk(gx, gy - 3));   // a fourth trunk in a straight row is left out
+  function grownPlant(gx, gy, b, strand, h) {     // a tile of the island's plants, laid as above
+    const F = woodsField(gx, gy), p = Math.min(GROW.top, GROW.thick * F + 0.01);
+    if (h < p) { if (inRow(gx, gy)) return 'g'; if (strand) return h < p * 0.7 ? 'Pg' : 'Vg'; return F < 0.2 ? 'N' : (h < p * 0.8 ? 't' : 'Tb'); }   // thin scrub's tree is the casuarina; on the strand, palms and pandanus
+    const edge = Math.max(0, 1 - Math.abs(F - 0.3) / 0.25), u = p + GROW.under * (0.25 + edge);
+    if (h < u) return h < p + (u - p) * 0.35 ? 'Tv' : (F > 0.45 ? 'b' : 'Tl');
+    return b === 'o' ? 'G' : (b === 'c' && h > 0.85) ? 'G' : 'g'; }
   /* ---------------- reading the chart ---------------- */
   const sq = (cx, cy) => (cx < 0 || cy < 0 || cx >= CW || cy >= CH) ? '~' : CHART[cy][cx];
   /* how much of one kind of square is round a tile: 1 in the middle of such a square, fading to 0 a square away */
@@ -265,7 +296,7 @@
   const campZones = name => ((SET && SET.bounds) || []).filter(q => (q.kind === 'camp' && q.name === name) || q.of === name);
   /* walking a whole camp takes a moment (more than half a second on a laptop), so what it works out is kept on the device and
      used again next time, as long as the rules and the set are the same (evenKey) */
-  const evenKey = () => { let h = 0; const t = JSON.stringify([EVEN, SPAWN, WELL, STAGES, SET && SET.boat, SET && SET.across, SET && SET.down, SET && SET.bounds && SET.bounds.map(b => [b.name, b.of || '', b.line.length, b.line[0]])]) + evenWork + wellTrail + clearCorners + setPlant + grove + woodsP + inRow + JSON.stringify(PATHS) + JSON.stringify(GROW) + ground0 + ground + hash + beachNear + onStage;   // the rules, the set, and the code that works it out
+  const evenKey = () => { let h = 0; const t = JSON.stringify([EVEN, SPAWN, WELL, STAGES, SET && SET.boat, SET && SET.across, SET && SET.down, SET && SET.bounds && SET.bounds.map(b => [b.name, b.of || '', b.line.length, b.line[0]])]) + evenWork + wellTrail + clearCorners + setPlant + grownPlant + woodsField + blobs + heightAt + inRow + JSON.stringify(PATHS) + JSON.stringify(GROW) + (HT ? Object.keys(HT.islands).map(k => HT.islands[k].rows.join('').length).join(',') : '') + ground0 + ground + hash + beachNear + onStage;   // the rules, the set, and the code that works it out
     for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return 'v1:' + h; };
   function evenCamps() {
     try { const got = JSON.parse(localStorage.getItem('survivor-even') || 'null'); if (got && got.key === evenKey()) { EXTRA = new Map(got.extra); Object.assign(WELLS, got.wells); Object.assign(STANDS, got.stands); WOOD = new Set(got.wood); CAMPS = got.camps; return; } } catch (e) { /* worked out afresh */ }
@@ -299,7 +330,8 @@
         /* INSIDE THE BOUNDS (Tom, 2026-12-12: "don't forget about the bounds ... it has to be not outside the bounds that the player can even
            access"). Bounds hold players in, so what a camp has is what lies inside them: past the line a palm or pine stands as a casuarina,
            a hibiscus, a stone or bamboo is not there, and no tree drops wood; inside, the same numbers are made up. */
-        if (grows && !own) { if (t === 'P' || t === 'V') EXTRA.set(k, 'Ns'); else if (t === 'Pg' || t === 'Vg') EXTRA.set(k, 'N'); else if (t === 'Y' || t === 'z') EXTRA.set(k, 's'); else if (t === 'Yg' || t === 'zg') EXTRA.set(k, 'g'); else if (t === 'm') EXTRA.set(k, 't'); continue; }
+        if (grows && !(own && inCamp(x - 1, y) && inCamp(x + 1, y) && inCamp(x, y - 1) && inCamp(x, y + 1))) {   // (on the line itself too: no room to stand on the far side)
+          if (t === 'P' || t === 'V') EXTRA.set(k, 'Ns'); else if (t === 'Pg' || t === 'Vg') EXTRA.set(k, 'N'); else if (t === 'Y' || t === 'z') EXTRA.set(k, 's'); else if (t === 'Yg' || t === 'zg') EXTRA.set(k, 'g'); else if (t === 'm') EXTRA.set(k, 't'); continue; }
         if (t === 'P' || t === 'Pg') palms.push([hash(x, y, 79), x, y, t]);
         else if (t === 'm') canes.push([hash(x, y, 73), x, y]);
         else if (t === 'V' || t === 'Vg') pines.push([hash(x, y, 83), x, y, t]);
@@ -418,7 +450,7 @@
        camp's beach, the cheapest way to each thing the camp counts is found, walking free over open ground and paying one for each plain
        tree or bush on the way; the plain trees and bushes on that way are cleared to grass. The same for any patch of open ground the trees close
        off. It all stays inside the camp's bounds. Nothing the camp counts is ever cleared. */
-    const SOL = G.SOLID || new Set(), clearable = (t, k) => (t === 't' || t === 'Tb' || t === 'Tl' || t === 'Tv' || t === 'b' || t === 'N') && !WOOD.has(k) && !MARK.has(k);
+    const OPEN = new Set(['g', 'G', 's', 'p', 'e', 'q', 'y', 'z', 'zg']), SOL = { has: t => !OPEN.has(t) }, clearable /* what a foot can stand on (data.js's G.SOLID is not always loaded when this runs) */ = (t, k) => (t === 't' || t === 'Tb' || t === 'Tl' || t === 'Tv' || t === 'b' || t === 'N' || t === 'Ns' || t === 'D') && !WOOD.has(k) && (!MARK.has(k) || MARK.get(k) === 'm');   // (a bamboo grove placed by hand stands as trees now: those may go)
     const counted = (t, k) => WOOD.has(k) || t === 'P' || t === 'Pg' || t === 'V' || t === 'Vg' || t === 'Y' || t === 'Yg' || t === 'm' || t === 'z' || t === 'zg' || t === 'r';
     CAMPZ.filter(q => q.grows).forEach(({ x: cx, y: cy, zones }) => {
       const M = SPAWN.max + 6, w = 2 * M + 1, at = (x, y) => (y - cy + M) * w + (x - cx + M), dist = new Int32Array(w * w).fill(1e9), from = new Int32Array(w * w).fill(-1), dq = [];
@@ -490,24 +522,16 @@
   const woody = (cx, cy) => { const c = sq(cx, cy); return c === 'j' ? 1 : c === 'c' ? 0.4 : 0; };
   function setPlant(gx, gy, land, h) {
     const b = biome(gx, gy), strand = land < 0.9 && landAmount(gx, gy) < 0.97;      // truly near the sea, not a dip in the dice
+    if (b !== 'h' && growHere(gx, gy)) return grownPlant(gx, gy, b, strand, h);    // the resource pass (above)
     if (b === 'j') {
       const cx = Math.floor(gx / K), cy = Math.floor(gy / K);
       const deep = (woody(cx - 2, cy) + woody(cx + 2, cy) + woody(cx, cy - 2) + woody(cx, cy + 2)) / 4;      // 0 at the wood's edge, 1 well inside
-      if (growHere(gx, gy)) {                     // GROVES AND GLADES (the resource pass, below)
-        const g = grove(gx, gy), tree = woodsP(gx, gy, deep), edge = 1 - Math.abs(g - 0.5) * 2;
-        if (h < tree && !inRow(gx, gy)) return strand ? (h < tree * 0.7 ? 'Pg' : 'Vg') : (h < tree * 0.8 ? 't' : 'Tb');
-        if (h < tree) return 'g';
-        const u = tree + 0.085 * (0.25 + 1.3 * edge);                                // the undergrowth gathers at a grove's edge
-        if (h < u) return h < tree + (u - tree) * 0.35 ? 'Tv' : (deep < 0.6 ? 'Tl' : 'b');
-        return 'g';
-      }
       const tree = 0.18 + 0.12 * deep;
       if (h < tree) return strand ? (h < tree * 0.7 ? 'Pg' : 'Vg') : (h < tree * 0.8 ? 't' : 'Tb');     // a fifth of the canopy drops its leaves in the dry months
       if (h < tree + 0.03) return 'Tv';                                             // vao under the trees (no tree ferns: those belong to wet forest)
       if (h < tree + 0.055) return deep < 0.6 ? 'Tl' : 'b';                         // leucaena thicket along the wood's edge
       return 'g';
     }
-    if (b === 'c' && growHere(gx, gy)) { const g = 0.35 + 1.3 * grove(gx, gy); return h < 0.045 * g ? (strand ? 'Pg' : 'N') : h < 0.13 * g ? 'Tl' : h < 0.2 ? 'G' : 'g'; }   // scrub: its casuarinas and thicket in loose groups
     if (b === 'c') return h < 0.045 ? (strand ? 'Pg' : 'N') : h < 0.13 ? 'Tl' : h < 0.2 ? 'G' : 'g';      // the tree of burnt, broken country is the casuarina (SET_RESEARCH.md, 16)
     if (b === 'o') return 'G';
     if (b === 'h') return h < 0.2 ? 'rk' : h < 0.26 ? 'G' : 'p';

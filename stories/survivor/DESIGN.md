@@ -6227,3 +6227,18 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **No maze:** the way to everything stays inside the bounds, and any patch of open ground the trees close off is opened too.
 - **Tavua NE:** counts unchanged; trees inside its bounds 1,521 to 1,593, bushes 710 to 667; nothing outside the bounds, nothing walled in.
   11 tests of the camps, the world and the computer players pass.
+
+### 2026-12-12, 10:26 to 11:30: the woods laid for their own sake, by the lie of the land. BUILT (Tavua NE only)
+- **Tom:** "what if you just made the perfect tree layout everywhere? Perfect denseness, perfect variation ... And then once you had that,
+  then make a beautiful placement for the actual wood locations"; "try to avoid like angles and squares ... when you're zoomed out ... the
+  topography of rolling roundness"; "you should also be following actual island topography ... the thickness and the elevation".
+- **Built** (world.js, "THE WOODS, LAID FOR THEIR OWN SAKE"; dials in `TUNE.grow`): a tile's thickness of wood comes from the cover (read at
+  a place pushed about by slow noise and blurred, so a wood's outline rolls), the real heights (new `set_heights.js`, made by
+  `tools/survivor_set/plants/build_heights.py` from `set_game.json`: thicker in folds and hollows, thinner on ridges and steep faces) and
+  round groves at three sizes (`grow.mass`, `grow.grove`, `grow.clump`); glades nearly bare, a grove's heart thick (`grow.top`). The firewood
+  trees are then picked from what stands, as before. The way-clearing now uses its own list of what a foot can stand on (data.js's list is
+  not always loaded when the camps are worked out) and may clear a hand-placed grove that now stands as trees (one walled in a screw pine).
+- **Tavua NE inside its bounds:** trees and casuarinas 1,846 to 2,290, bushes 710 to 657, straight runs of three fewer; firewood the usual gap
+  5.1 tiles (2.2 before the pass), 38 within 3 tiles of a trail (16), 2 side by side (42), 4 mangroves (22); nothing walled in; counts unchanged.
+- **Floated by Tom, not built:** "it might be worth it to think about how we add fidelity to our ground tiles and our different ground
+  surfaces." For the art push.
