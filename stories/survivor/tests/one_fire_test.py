@@ -22,7 +22,7 @@ with sync_playwright() as p:
       const s = CREWVIEW.scoreSources().filter(q => q.cat === 'fire'), mine = s.find(q => q.fires === 2); return { n: C.things.filter(c => c.kind === 'firepit').length, mine }; }""")
     ok("a camp with two lit fires is one line in the score, not two", info and info["mine"] and info["mine"]["fires"] == 2, info)
     ok("it earns 3 an hour (the top level), not 6", info["mine"]["rate"] == 3, info["mine"])
-    tribe = info["mine"]["tribe"]
+    tribe = info["mine"]["key"][len("fire:"):]   # (2026-12-12: a tribe is its colour, "c"+colour, in the score)
     v = ev("""(n) => { const C = CREWVIEW.crew, L = C.season.firePaid[n], v0 = L.v; L.t -= 2 * 3600000; const v1 = CREWVIEW.scoreSources().find(q => q.key === 'fire:' + n).v; return [v0, v1]; }""", tribe)
     ok("two hours with both fires high pay 6 points, the one fire's worth", abs((v[1] - v[0]) - 6) < 0.01, v)
     # the big one burns low while the little one is high: the higher level pays

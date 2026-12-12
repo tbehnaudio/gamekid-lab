@@ -14,7 +14,7 @@ for i in range(60):
     if ev("() => G.state.scene === 'world' && !G.busy && !G.dlg && !G.listUI && G.map && !!G.map.world"): break
     pg.keyboard.press("z"); pg.wait_for_timeout(220)
 pg.wait_for_timeout(800)
-spot = ev("""() => { const r = G.map.world, P = G.player, x0 = r.x0 + P.tx, y0 = r.y0 + P.ty, ok = (x, y) => { const ch = G.map.t[y - r.y0] && G.map.t[y - r.y0][x - r.x0]; return typeof ch === 'string' && ch.length === 1 && 'sgpG'.includes(ch); }; for (let q = 0; q < 90; q++) for (let dy = -q; dy <= q; dy++) for (let dx = -q; dx <= q; dx++) { const x = x0 + dx, y = y0 + dy; let all = true; for (let j = -2; j <= 2 && all; j++) for (let i = -2; i <= 2; i++) if (!ok(x + i, y + j)) { all = false; break; } if (all) return [x, y]; } return null; }""")
+spot = ev("""() => { const r = G.map.world, P = G.player, x0 = r.x0 + P.tx, y0 = r.y0 + P.ty, ok = (x, y) => { const ch = G.islandGround(x, y); return typeof ch === 'string' && ch.length === 1 && 'sgpG'.includes(ch) && !G.survivorGround().some(g => g.x === x && g.y === y); }; /* (2026-12-12: the whole island, not just the room on screen; the woods left no open 5 by 5 in the first room) */ for (let q = 0; q < 90; q++) for (let dy = -q; dy <= q; dy++) for (let dx = -q; dx <= q; dx++) { const x = x0 + dx, y = y0 + dy; let all = true; for (let j = -2; j <= 2 && all; j++) for (let i = -2; i <= 2; i++) if (!ok(x + i, y + j)) { all = false; break; } if (all) return [x, y]; } return null; }""")
 ev("([x, y]) => { G.ISLAND.go({ x, y }, 'TEST'); G.player.dir = 'right'; G.S.flags.hand = null; }", spot); pg.wait_for_timeout(800)
 check("a quiet stretch of open ground", spot is not None, spot)
 ev("() => G.survivorCritterSpawn('lizard')"); c0 = ev("() => Object.assign({}, G.survivorCritter())")
