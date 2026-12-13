@@ -6389,6 +6389,18 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 16:14 to 16:17 (call): the journal book: tearing out a page. A DECISION, NOT BUILT
+- Why the cue line moves (16:13, more): Tom, "I feel like people don't really see it up there." Above the backpack it sits between the
+  screen and the thumbs. If it is still missed in testing, try somewhere else.
+- **Tearing out a page: open the page and hold A2. It comes out into your hand as a wrapped note and is gone from your book; the book
+  closes.** What you held goes into your backpack, or on the ground if it will not fit (the full-hands rule). From your hand: tap A2 sets
+  it down, a tap of A on a player offers it. Tom: "Lock it in."
+- Weighed: a little "tear out" button on the page (easy to find, but words on the game screen, which were just moved off it, and easier
+  to tap by mistake). The console line says "Hold A2 Tear out" while the book is open.
+- Still open: flipping (Claude's pick: swipe or the D-pad, a page at a time, oldest first, newest at the back; each page its words, who
+  wrote it, the day) and writing your own note (Claude's pick: a blank page at the back; tap it, the phone's keyboard comes up; signed
+  with your name and the day).
+
 ### 2026-12-13, 16:02 to 16:03 (call): B and B2 in the button standard. BEING TALKED THROUGH
 - Today: tap B kicks, hold B runs, tap B2 crouches (tap again to stand), hold B2 crouches while held.
 - 16:02, Tom made sure of the full-hand rule: the backpack first (a note: the journal), the ground only with no room. As logged at 16:01.
