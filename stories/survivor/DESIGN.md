@@ -6612,6 +6612,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   maintain that reason."
 - **The bucket is tribe gear** (14:01, Tom: "Yes, the bucket is tribe gear"): the catalogue's `tribeTool` mark, as the machete, pot, flint
   and spear: one a tribe, it goes home to camp by itself, so it is there for whoever is cooking.
+- **A full bucket stays full** when it goes home (16:36, Tom: "I want the bucket to just stay full"). Claude's pick (tip it out, as the
+  pot off the fire) dropped. So a full bucket at camp is water kept for the next cook; that is part of its worth as a reward.
 
 ### 2026-12-13, 13:56 (call): the journal keeps tree mail. A DECISION, NOT BUILT
 - Each tree mail, besides its scene and line as now, lands as a page in every addressed player's journal, stamped "Tree mail" and the
