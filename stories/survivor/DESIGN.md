@@ -6389,7 +6389,7 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
-### 2026-12-13, 12:29 (call): rest mode needs to know who is gone, and who is idle. ASKED, NOT BUILT
+### 2026-12-13, 12:29 to 12:30 (call): rest mode needs to know who is gone, and who is idle. A DECISION, NOT BUILT
 - Tom: "if you're logged in and ... walking around, you still get fire points" (yes: logged on pays all, 12:27). "that means that it has
   to be able to tell that somebody logged off or is inactive and gets logged off ... do we have anything for inactive yet?"
 - **What the game has (checked):** gone, yes. A player's game tells the host's page it is still there every 5 seconds (data.js, 'alive');
@@ -6398,6 +6398,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **What it has not:** idle. A player with the page open and untouched counts as on for as long as it stays open.
 - Claude's pick, asked: no button pressed for 10 minutes and you count as away, exactly as if you had left: paid by where your player is
   (mat or seat, else nothing). One dial, `TUNE.away.idleMin`. A player resting on a mat or seat with the page open loses nothing by it.
+- **DECIDED: 10 minutes** (12:30). Tom: "10 minutes seems generous." Claude: it has to cover what is done without a button (reading the
+  journal, waiting on a fishing line, standing at Tribal), and offered 3. Tom: "No, 10 minutes is good. I think you're right."
+  - Any button press or typing counts as active. Claude's addition, not yet confirmed by Tom: a host's event (Tribal, a challenge) never
+    counts as idle.
 
 ### 2026-12-13, 12:28 (call): your seat breaks while you are away. A DECISION, NOT BUILT
 - Claude asked: you logged off in a chair and a storm (or Break, or Zorro's sword) breaks it. Pick: you are left sitting on the ground,
