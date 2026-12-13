@@ -1106,6 +1106,8 @@
       if (pic) { let cv = ghost[id]; if (!cv) { const c = G.makeCanvas(16, 16); pic(c.p); cv = ghost[id] = c.c; } G.ctx.globalAlpha = 0.45; for (let i = 0; i < wd; i++) G.ctx.drawImage(cv, x + i * 16, y); G.ctx.globalAlpha = 1; }
       const o = (t >> 3) & 1 ? 0 : 1, w = wd * 16;
       G.rect(x - o, y - o, w + 2 * o, 1, EM); G.rect(x - o, y + 15 + o, w + 2 * o, 1, EM); G.rect(x - o, y - o, 1, 16 + 2 * o, EM); G.rect(x + w - 1 + o, y - o, 1, 16 + 2 * o, EM); },
+    /* a thing held out to you: its picture over the giver's head, bobbing (2026-12-13) */
+    offer(x0, y0, id, t) { const ic = G.itemIcon(id); if (!ic) return; const x = x0 + 4, y = y0 - 11 - ((t >> 4) & 1); G.rect(x - 1, y - 1, ic.width + 2, ic.height + 2, IN); G.rect(x, y, ic.width, ic.height, CR); G.ctx.drawImage(ic, x, y); },
     /* a tribemate who has agreed: a small tick over their head */
     agreeTick(x, y) { const X = x + 4, Y = y - 9; G.rect(X - 1, Y - 1, 9, 8, IN); G.rect(X, Y, 7, 6, CR);
       [[1, 3], [2, 4], [3, 3], [4, 2], [5, 1]].forEach(([a, b]) => { G.rect(X + a, Y + b, 1, 1, EM); G.rect(X + a, Y + b + (a === 2 ? -1 : 0), 1, 1, EM); }); },
