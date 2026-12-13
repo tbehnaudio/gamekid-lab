@@ -6389,6 +6389,15 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 13:24 to 13:27 (call): events inside one another, reopened. BEING TALKED THROUGH, NOT BUILT
+- The old list (13:0x) called this "parked". **Correction:** on 2026-12-09 (23:15, "Events") Tom DECIDED events can run inside one another
+  and several at once, to be built in when events are rebuilt. His reasons then: an advantage played at Tribal that takes a player out
+  "would have to use an event"; "multiple people in the same tribal" may do it; Exile: "while one player is away, that event is still open".
+- Today's case (Tom): a player is on a journey and everyone has to go to a challenge. Claude's "end the journey, run the challenge, send
+  them back": Tom, "that's too clunky". Claude's tick list: the challenge's gather step lists players, those on a journey marked; ticked
+  ones are walked over, their journey waits and they go back to their spot after; unticked ones keep journeying. Tom: "that's closer to how
+  i want it but we need to talk more".
+
 ### 2026-12-13, 13:22 (call): fire-making, how the knife feels. A DECISION (Tom's), NOT BUILT
 - **Grab the knife by its handle and drag it** (touch and drag): "picking up the knife to be like clicking and dragging by grabbing the
   handle".
