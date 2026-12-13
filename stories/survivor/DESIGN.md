@@ -6389,6 +6389,16 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 12:43 to 12:45 (call): the tarp. A DECISION (what it does not do), the build LOGGED, NOT BUILT
+- From the old list (2026-12-09, 2026-12-10): the tarp is won, never made; on a frond roof it keeps everyone under it dry and stops the
+  roof wearing. Today it is on the host's item list and does nothing.
+- Claude's build, put to Tom: a player holding the tarp presses A at their roofed shelter and it goes on; from then the roof never wears
+  and pays its full sleep points in rain and storm; drawn as a plain sheet for now.
+- **Tom: "A tarp should not protect a shelter from destruction of the destroy button or Zorro's sword."** So Break and the sword take the
+  roof off, tarp or no tarp. The tarp only stops wear and wet.
+- Claude's part, said twice and not objected to, to confirm: when the roof comes off the tarp drops to the ground beside the shelter and
+  is not lost; the tribe mends the roof and puts it back on.
+
 ### 2026-12-13, 12:32 to 12:45: THE OLD "NOT BUILT" LIST, CHECKED. Read this before trusting an older header
 - Tom: "check the ones without me, but ... give me the ones that you either have ... a little bit of ... reservation about or that are not
   addressed." 96 headers in this file say NOT BUILT (2026-12-08 to 2026-12-13). Each was checked against the catalogue, the code and the
