@@ -6396,8 +6396,12 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   and pays its full sleep points in rain and storm; drawn as a plain sheet for now.
 - **Tom: "A tarp should not protect a shelter from destruction of the destroy button or Zorro's sword."** So Break and the sword take the
   roof off, tarp or no tarp. The tarp only stops wear and wet.
-- Claude's part, said twice and not objected to, to confirm: when the roof comes off the tarp drops to the ground beside the shelter and
-  is not lost; the tribe mends the roof and puts it back on.
+- **The tarp survives** (12:46; Tom: "The tarp should survive."): when the roof comes off, the tarp drops to the ground beside the shelter;
+  the tribe mends the roof and puts it back on.
+- Tom asked whether Break destroys the walls or the platform ("I believe the answer is no"). Checked (crew.js `breakOne`, hut_break_test):
+  the platform never; the walls yes, with the roof, by his decision of 2026-12-11, 08:49 ("the walls ... would break just like the chairs
+  would ... the only thing left standing would be the platform because it's low"); walls go back first, then the roof, each for half.
+  Asked whether that stands.
 
 ### 2026-12-13, 12:32 to 12:45: THE OLD "NOT BUILT" LIST, CHECKED. Read this before trusting an older header
 - Tom: "check the ones without me, but ... give me the ones that you either have ... a little bit of ... reservation about or that are not
