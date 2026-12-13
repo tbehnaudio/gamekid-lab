@@ -6389,6 +6389,24 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 17:17, "Build": batch 2, events always close. BUILT
+- **On a journey is a standing, like On Exile** (`events.js` STANDINGS.journey; `crew.js` standOf: while `crew.jour` holds them). A
+  challenge, Tribal, a swap and the merge leave them behind and say why ("On a journey") in their Left behind list; a tap brings them in
+  (the tick list of 13:27 is that list, already built for Exile).
+- **Home, or back where they were** (`homeOrBack`, `awayDest`): when an event sends its group home, someone still on a journey goes back
+  to the sandbank, the rest to camp (13:27: "their journey waits and they go back to their spot after"). Someone on Exile brought to a
+  challenge is back in the game, as the show's rule of 2026-12-08 (back at the next challenge) and as built.
+- **No tick stays standing while someone is away**: Exile's "Send to Exile" and the Journey's "Who goes" and "The game" no longer mark
+  themselves done while someone is there; each is a loop that ends; Exile's Rejoin and the Journey's Back to camp are the other loop.
+- `tools/check_survivor_events.js` reads the standings from events.js (it had its own copy of the list).
+- Not in this batch (they wait for the jury, batch 5): jurors on Tribal's list and home to Ponderosa, the Final Tribal event, the
+  fire-making step. Idols as actions inside Tribal: as built (no event of their own).
+- **A free event's stages open in any order** (`crew.js`, `open`): with nothing staying ticked, Exile's Rejoin would have stayed locked
+  behind "Send to Exile". Rejoin is always open and says when nobody is on Exile.
+- Tests: new `batch2_test.py` (9 checks); `call_0541_test` moved to the new rule.
+- **Full sweep after batches 1 and 2 (17:20 to 18:35): 182 of 183 pass.** The one that does not, `crab_test` (no crabs at low tide), fails
+  the same way on the code from before today's builds, so it is not from them; it looks tied to the time of day the test runs. To look at.
+
 ### 2026-12-13, 16:38, "Build": the controls. BUILT
 - **No button words on the game picture** (16:12). The backpack, table and container views and the build marker no longer draw "A TAKE",
   "B CLOSE", "A SET", "NO ROOM" (`story_art.js`); what A and B do there is on the console line (`data.js`, `cueIs`, `viewCue`). A marker

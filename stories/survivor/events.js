@@ -157,13 +157,13 @@
         { c: 'line', line: 'maroonPlace', hint: true },
         { c: 'button', label: '🎬 Play the opening', id: 'evopening', do: 'playOpening' }] },
       { id: 'home', name: 'Send home', controls: HOME }] },
-    { id: 'challenge', name: 'Challenge', icon: '🏆', leaves: ['out', 'leave', 'exile'], ready: 'atChallenge', trip: 'challenge', reset: 'challenge', stages: [
+    { id: 'challenge', name: 'Challenge', icon: '🏆', leaves: ['out', 'leave', 'exile', 'journey'], ready: 'atChallenge', trip: 'challenge', reset: 'challenge', stages: [
       { id: 'setup', name: 'Set up', early: true, panel: 'challengeSetup' },
       { id: 'in', name: 'Bring them in', early: true, arrive: true, controls: BRING('arena') },
       { id: 'play', name: 'Play', doneWhen: 'playDone', panel: 'challengePlay' },   // (ticked by itself when the game is played on the call)   // the game that plugs in (challenges.js; Tom, 2026-12-11)
       { id: 'result', name: 'Who won', undo: 'challengeResult', panel: 'challengeResult' },
       { id: 'home', name: 'Send home', controls: HOME }] },
-    { id: 'tribal', name: 'Tribal Council', icon: '🔥', leaves: ['out', 'leave', 'exile'], ready: 'tribalSeated', stays: 'onTribalSet', trip: 'event', locked: 'tribalTorches', stages: [
+    { id: 'tribal', name: 'Tribal Council', icon: '🔥', leaves: ['out', 'leave', 'exile', 'journey'], ready: 'tribalSeated', stays: 'onTribalSet', trip: 'event', locked: 'tribalTorches', stages: [
       { id: 'in', name: 'Bring them in', early: true, arrive: true, controls: BRING('tribal') },
       { id: 'talk', name: 'Talk', controls: [
         { c: 'button', label: '📞 Open the group call', id: 'evcall', do: 'groupCall' },
@@ -172,7 +172,9 @@
       { id: 'read', name: 'Read the votes', undo: 'tribalRead', panel: 'tribalRead' },
       { id: 'home', name: 'Send home', controls: HOME }] },
     { id: 'exile', name: 'Exile', icon: '🏝️', leaves: ['out', 'leave', 'exile'], free: true, stages: [
-      { id: 'send', name: 'Send to Exile', early: true, doneWhen: 'someoneOnExile', blocked: ['!exilePlace', 'There is no Exile on this set.'], controls: [
+      /* EVENTS ALWAYS CLOSE (Tom, 2026-12-13, 13:28 to 13:31: "we never would just leave an event open ended"): sending is a loop that ends once
+         they are there, and bringing them back is a loop of its own. Nothing stays ticked while they are away; being on Exile is where they are. */
+      { id: 'send', name: 'Send to Exile', early: true, blocked: ['!exilePlace', 'There is no Exile on this set.'], controls: [
         { c: 'who', of: 'canBeExiled', key: 'who', as: 'chips', id: 'exwho', attr: 'data-exile' },
         { c: 'where', place: 'exile' },
         { c: 'how' },
@@ -188,15 +190,15 @@
     /* THE JOURNEY (Tom, 2026-12-11, 03:37 to 05:48): who goes, by boat to the sandbank; there a game that plugs in (challenges.js): today
        risk your vote with the dig. Stages are picked by hand, in any order (Tom, 05:50: "I can show the host in any order"). */
     { id: 'journey', name: 'Journey', icon: '⛵', leaves: ['out', 'leave', 'exile'], free: true, stages: [
-      { id: 'send', name: 'Who goes', early: true, doneWhen: 'onJourney', panel: 'journeySend' },
-      { id: 'game', name: 'The game', early: true, doneWhen: 'onJourney', panel: 'journeyGame' },
+      { id: 'send', name: 'Who goes', early: true, panel: 'journeySend' },   // (no tick that stays while they are away: events always close, 2026-12-13)
+      { id: 'game', name: 'The game', early: true, panel: 'journeyGame' },
       { id: 'back', name: 'Back to camp', early: true, panel: 'journeyBack' }] },
     { id: 'mail', name: 'Tree mail', icon: '🌴✉', stages: [{ id: 'do', name: 'Tree mail', panel: 'treeMail' }] },
     /* THE SWAP (Tom, 2026-12-11, 14:05 to 14:22: "They still drop it ... and then they draw a new one from a bag"; "It needs to be random";
        "Yes, start the build"). The merge's steps, for a swap: bring them in; drop your buffs; hand out buffs (wrapped, dealt at random and
        evenly over the tribes; each player opens their own and the colour inside is their new tribe; once all are open the tribes are the
        new ones); send them home, each to their new camp. */
-    { id: 'swap', name: 'Swap', icon: '🔀', leaves: ['out', 'leave', 'exile'], ready: 'gathered', trip: 'event', reset: 'swap', stages: [
+    { id: 'swap', name: 'Swap', icon: '🔀', leaves: ['out', 'leave', 'exile', 'journey'], ready: 'gathered', trip: 'event', reset: 'swap', stages: [
       { id: 'in', name: 'Bring them in', early: true, arrive: true, controls: BRING('arena') },
       { id: 'drop', name: 'Drop your buffs', early: true, panel: 'mergeDrop' },
       { id: 'buffs', name: 'Hand out buffs', early: true, doneWhen: 'swapDone', panel: 'swapBuffs' },
@@ -206,7 +208,7 @@
        bring them in; drop your buffs (they come off, and lie where each player stood for the host to collect); hand out buffs (wrapped;
        each player opens their own, and only then sees the colour; once all are open they are one tribe); to the new camp (the host picks
        the camp beach and sends them home to it). The players name the tribe among themselves; the host types it in (Settings). */
-    { id: 'merge', name: 'Merge', icon: '🤝', leaves: ['out', 'leave', 'exile'], ready: 'gathered', trip: 'event', stages: [
+    { id: 'merge', name: 'Merge', icon: '🤝', leaves: ['out', 'leave', 'exile', 'journey'], ready: 'gathered', trip: 'event', stages: [
       { id: 'in', name: 'Bring them in', early: true, arrive: true, controls: BRING('arena') },
       { id: 'drop', name: 'Drop your buffs', early: true, panel: 'mergeDrop' },
       { id: 'buffs', name: 'Hand out buffs', early: true, doneWhen: 'buffsOpen', panel: 'mergeBuffs' },
@@ -221,7 +223,7 @@
   ];
   const CONTROLS = ['status', 'who', 'where', 'how', 'left', 'option', 'line', 'button'];
   /* WHERE A PLAYER STANDS (Tom, 2026-12-08): each standing and the host's words for it. An event's "leaves" names these. */
-  const STANDINGS = { in: 'In the game', out: 'Voted out', leave: 'On leave', exile: 'On Exile', sit: 'Sitting out' };
+  const STANDINGS = { in: 'In the game', out: 'Voted out', leave: 'On leave', exile: 'On Exile', journey: 'On a journey', sit: 'Sitting out' };   // (journey: 2026-12-13, events always close)
   /* THE USUAL PLACES an event gathers at: [the area on the set, its name for the host, the words on the players' screens] */
   const PLACES = [['MANA OVAL', 'Challenge area', 'THE CHALLENGE'], ['MANA TRIBAL', 'Tribal Council', 'TRIBAL COUNCIL']];
   /* A CHALLENGE'S PRIZES: the three boxes they are sorted into, and the trips that can be won */
