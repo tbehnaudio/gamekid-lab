@@ -92,14 +92,14 @@
     return out; }
   /* ---------------- going down ---------------- */
   const canDive = () => { if (!G.S || F().boat || G.busy) return false; const w = G.map && G.map.world, P = G.player; if (!w) return false; return G.islandGround(w.x0 + P.tx, w.y0 + P.ty) === 'W' && !!SWIM.areaFor(w.x0 + P.tx, w.y0 + P.ty); };
-  let now = null; G.survivorDiving = false;
+  let now = null; G.survivorDiving = false; G.freeStick = false;
   async function dive(snorkel) {
     const w = G.map.world, P = G.player, wx = w.x0 + P.tx, wy = w.y0 + P.ty, R = SWIM.areaFor(wx, wy); if (!R) return;
     const pool = poolOf(R.camp); if (!pool) return; const f = F(), d0 = R.area.get(K(wx, wy)) || 0;
     const was = G.busy; G.busy = true; G.input.clear();
     /* "the dive down should actually animate from above to make it look like you are going down in the spot that you're in" */
     if (!snorkel) { for (let i = 0; i <= 24; i++) { G.survivorDiveSink = i / 24; await G.frame(); } }
-    G.survivorDiveSink = 0; G.survivorDiving = true; if (G.audio.muffle) G.audio.muffle(true);
+    G.survivorDiveSink = 0; G.survivorDiving = true; G.freeStick = true; if (G.audio.muffle) G.audio.muffle(true);
     const S = now = { pool, x: sOf(R, wx, wy), y: snorkel ? 0.2 : 0.15, vx: 0, vy: snorkel ? 0 : 0.09, splash: snorkel ? 0 : 20, dir: P.dir === 'left' ? -1 : 1, d0, t: 0, breath: breathNow(), full: full(), snorkel: !!snorkel, jab: 0, left: false, say: null, sayT: 0 };
     const fishAt = () => fishOf(pool, G.tick);
     try {
@@ -131,7 +131,7 @@
         if (S.t % 10 === 0) { const st = surfaceTile(pool.R, S.x, S.d0); if (st && G.map && G.map.world) { const ww = G.map.world, rx = st[0] - ww.x0, ry = st[1] - ww.y0; if (rx >= 0 && ry >= 0 && rx < G.map.w && ry < G.map.h) { G.player.tx = rx; G.player.ty = ry; } } }
       }
     } finally {
-      now = null; G.survivorDiving = false; if (G.audio.muffle) G.audio.muffle(false);
+      now = null; G.survivorDiving = false; G.freeStick = false; if (G.audio.muffle) G.audio.muffle(false);
       f.breathLeft = S.breath; f.upAt = Date.now(); G.busy = was; G.input.clear();
       const st = surfaceTile(pool.R, S.x, S.d0);                                                // "along the beach, you come up where you swam to, and out from shore, as far out as you dived"
       if (st) { const ww = G.map.world, rx = st[0] - ww.x0, ry = st[1] - ww.y0; if (rx >= 0 && ry >= 0 && rx < G.map.w && ry < G.map.h) { G.player.tx = rx; G.player.ty = ry; G.player.mx = G.player.my = 0; G.player.moving = false; } else G.ISLAND.go({ x: st[0], y: st[1] }, false); }
@@ -144,7 +144,7 @@
      sees whoever is diving there. On the host's page his game shows in the small console. */
   async function hostDive(wx, wy, opts) {
     const R = SWIM.areaFor(wx, wy) || (SWIM.regionOf && (window.G.ISLAND_SET.bounds || []).filter(b => b.kind === 'camp').map(b => SWIM.regionOf(b.name)).find(q => q && q.area.has(K(wx, wy)))); if (!R || now) return false;
-    const pool = poolOf(R.camp); if (!pool) return false; const was = G.busy; G.busy = true; G.input.clear(); G.survivorDiving = true;
+    const pool = poolOf(R.camp); if (!pool) return false; const was = G.busy; G.busy = true; G.input.clear(); G.survivorDiving = true; G.freeStick = true;
     const S = now = { pool, x: sOf(R, wx, wy), y: 1.5, vx: 0, vy: 0, dir: 1, d0: R.area.get(K(wx, wy)) || 0, t: 0, breath: 1, full: 1, snorkel: false, host: true, place: opts && opts.place || null, jab: 0, left: false, say: opts && opts.place ? 'A: HIDE IT HERE' : 'B: BACK UP', sayT: G.tick + 60 };
     try { while (true) { await G.frame(); S.t++;
       const h = d => G.input.held && G.input.held(d), ax = (h('right') ? 1 : 0) - (h('left') ? 1 : 0), ay = (h('down') ? 1 : 0) - (h('up') ? 1 : 0); if (ax) S.dir = ax;
@@ -153,7 +153,7 @@
       if (b === 'a' && S.place) { const wk = pool.wrecks.find(q => Math.abs(q.x - S.x) < 1.6 && floorAt(pool, q.x) - S.y < 3), c = Object.assign({}, S.place, { map: 'dive', x: 0, y: 0 });
         if (wk) c.wreck = wk.id; else { c.pool = pool.camp; c.px = Math.round(S.x * 10) / 10; }
         if (opts.done) opts.done(c); G.audio.sfx('select'); break; } } }
-    finally { now = null; G.survivorDiving = false; G.busy = was; G.input.clear(); }
+    finally { now = null; G.survivorDiving = false; G.freeStick = false; G.busy = was; G.input.clear(); }
     return true; }
   /* A under the water: the spear jabs; empty-handed, or with a free second hand, pick up what lies on the floor; at a wreck, search it */
   async function act(S, fish) {

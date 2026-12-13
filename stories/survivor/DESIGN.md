@@ -6388,6 +6388,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 03:21: diagonal swimming on the phone's stick. BUILT
+- "I think the diagonal swimming wasn't working": the keys swam the slant, but the phone's stick did not. A dive is a busy moment, and in a
+  busy moment the stick drops the second half of a slant (so a menu takes one press per push). Engine: `G.freeStick` lets a story's busy
+  moment keep the stick free (src/pad.js); the dive and the host's dive set it. dive_test checks the stick at 45 degrees under the water.
+
 ### 2026-12-12, 23:48: Zorro's feet with the sword on his hip; swimming diagonally under the water. BUILT
 - "his feet aren't walking when he's to the side, with his sword on his hip": the sword's tip sat in the gap between his feet, so the step
   found no gap. The feet now step round the tip, which stays put (art_zorro.js, host_hip left and right, frames 1 and 2).
