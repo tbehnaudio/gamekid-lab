@@ -6398,6 +6398,12 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   they're going to be doing." His example: blocks to move about at camp, and then "for the challenge, it's going to be the tile game where
   they have to move the tiles around and arrange them in the right order with the [colour]. So it's not giving away what the challenge is,
   but it is maybe ... teasing a mechanic in the challenge."
+- Why (Tom, 12:53), how it already goes in ORGs: players "are given at the beginning of each season an item list of materials that they're
+  going to need and often those materials include red solo cups and ping pong balls ... the challenges will require different numbers of
+  cups and balls so all these players ... start learning the pattern ... if they're asking for five solo cups and three balls that must mean
+  that we are probably doing ... either this challenge or this challenge so then they can start practicing ... over the weekend ... getting
+  ready for that ... live challenge session". The practice zone is the game's own version of that: the pieces show up, the players guess
+  and practise.
 - So one kind of camp mini game is a **practice zone**: a roped area the host sets down, with a challenge's pieces in it and no score, no
   win and no pay; a hint at the mechanic to come.
 - How it would fit what is built (C): the challenge games already have a roped play area with stakes, pieces a player picks up and sets
