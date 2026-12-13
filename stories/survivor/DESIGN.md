@@ -6411,7 +6411,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   ('knock'), a computer player is moved. Sounds: the swing's own, then a bump.
 - **Merge, Their things** (events.js, crew.js `mergeGear`): a fifth step. Each old camp's loose things (rewards, the pot, tools, food left,
   crates), ticked to begin with; Move lays the ticked ones by the merge camp's beach. Left off the list (Claude): the flint rock, trail
-  torches and buffs. Anything can still be placed or removed by hand.
+  torches and buffs. Anything can still be placed or removed by hand. Tom (09:15): the flint rock stays, "that is just a part of the
+  environment"; the trail torches stay "where they were planted". (Buffs: asked.)
 - Tests: call_0727_test.py, call_0727_host_test.py, glint_test.py (new); dive_test (the full spear), merge_test (five steps, Their things),
   bigfire_raft_test (the shallows fish as the shore). Quick runs all pass.
 
