@@ -6389,6 +6389,18 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 12:07 (call): a parcel on the ground is its owner's. CHECKED AGAINST THE SHOW; to confirm with Tom
+- Claude's pick had been "fair game on the ground". Tom: "in the actual game ... a player legitimately dropped their idol on the ground and
+  somebody picked it up but that player didn't give it to them then I'm pretty sure they would have to give it back and then it's just
+  information from that point. We can double check though."
+- Checked, and Tom is right; Claude's pick is dropped. The show's rule as fans record it (Survivor Wiki, "Hidden Immunity Idol" and "Rules
+  and Regulations"): an idol is a personal item and cannot be stolen; if its owner hides it for safekeeping and someone else finds it,
+  the finder may not take it. Stealing covers idols and any advantage a player owns; looking through someone's things is allowed.
+  Same as 2026-12-04 here ("Idols and advantages cannot be stolen").
+- So, as the rules already stand: a parcel that has an owner can be picked up only by that owner, wherever it lies. Anyone else gets a bump
+  and learns only that it is there. (A thing the host hid and nobody has found has no owner: whoever finds it owns it.)
+- To settle: a note. A note handed on is a gift (allowed). A note left lying by its owner: by the same rule, its owner's only.
+
 ### 2026-12-13, 12:04 to 12:06 (call): a note has two homes: the journal, or out in the world. A DECISION, NOT BUILT
 - Tom asked for the industry standard on a note as a thing that can be in the journal, the backpack, the hand, or on the ground. Claude:
   story games file a note away the moment it is picked up; games where players deal with each other (Minecraft's written books, Rust's
