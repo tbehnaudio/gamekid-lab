@@ -6418,7 +6418,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   it back up** (as A2 tap with empty hands already picks up what is in front, moves.js putDown), which clears every agreement and puts the
   plans back in that player's hand to place again. A on the outline is "agree". No new buttons. A player who will not press A just holds it
   up, and the tribe talks it out. Tom: "I like that" / "Ah, perfect. Good call."
-- Still open: do the chair, bench and raft plans stay in each player's own build menu (Claude's pick: yes; only the shelter is special)?
+- **Only the shelter comes by crate** (13:43, Tom: "Only the shelter comes by crate. And is discussed in tree mail."). Chair, bench,
+  raft and the rest stay in each player's own build menu. The plans use the item flag `tribeTool` (catalog.js: one a tribe, goes home by
+  itself, as the machete), so going back to the crate on log-off is the system already there.
 
 ### 2026-12-13, 13:28 to 13:31 (call): events always close; the world holds where people are. A DECISION, NOT BUILT
 - **This REPLACES "events can run inside one another, and several at once" (2026-12-09, 23:15).**
