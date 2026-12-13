@@ -6389,6 +6389,17 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 12:03 (call): nobody else reads your journal. A DECISION, NOT BUILT. REVERSES 2026-12-04 and 2026-12-11
+- Tom: "We're gonna change it to that no one can read your journal. The only thing that they can see would be your advantages that are in
+  your inventory ... that would just be ... too stupid for somebody to be able to read all your private messages, all your notes".
+- So a player who looks into a backpack that is set down sees what is in it (the nine squares and the special space: idols, advantages),
+  as now, and **cannot open the journal**. The host and crew still read everything (unchanged).
+- REVERSES "a thief can read the journal but cannot take it" (2026-12-04) and "the journal is also viewable to anyone who looks in your
+  backpack, just like in real life" (2026-12-11, BUILT 17:40: a look into a pack opens the journal today; that comes out at the build).
+- Asked, and so: idols and advantages are kept in the backpack (the special space under the nine squares, 2026-12-12), not in the journal.
+- Claude's reading, to confirm: a page ripped out of the journal and kept in the backpack is a thing in the backpack like any other, so a
+  looker sees it there; only what is in the journal is private.
+
 ### 2026-12-13, 11:59 to 12:00 (call): the journal is part of you; pages are the items. A DECISION, NOT BUILT
 - REPLACES 11:58 ("put down and left", the journal as a container). Tom, 11:59: "maybe the journal shouldn't be an item that you can drop
   and give away ... I need industry standard ideas from you." Claude: in most games the journal is a screen that is always with you (never
@@ -6415,8 +6426,7 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   note is a find in the backpack's special space (data.js `finds`, `notes`) and the journal's pages are their own list (game_journal.js);
   both become this one thing. Any game module that needs a note makes a page and does nothing else of its own.
 - TO SQUARE (asked): 2026-12-11 put the journal on the schedule's side button with the schedule inside it; the upper right corner is
-  where that side column starts, so likely the same place: to confirm at the build. And 2026-12-11: anyone who looks in your set-down
-  backpack can read your journal; on the call today Claude said "private". Which stands is Tom's to say.
+  where that side column starts, so likely the same place: to confirm at the build. (Who may read it: settled at 12:03, nobody but its owner and production.)
 - Still open from 11:55: a parcel lying on the ground (taken by anyone, or its owner only).
 
 ### 2026-12-13, 11:56 to 11:58 (call): the journal is a container. A DIRECTION, NOT BUILT (still being talked through)
