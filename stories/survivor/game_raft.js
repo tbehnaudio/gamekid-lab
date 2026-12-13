@@ -25,7 +25,7 @@
   function board(c) {
     const f = F(); if (!f.packAt) { G.audio.sfx('bump'); G.survivorPackShake = Date.now(); G.toast('BACKPACK OFF FIRST'); return; }
     if (c.rider && c.rider !== me()) { G.audio.sfx('bump'); G.toast('SOMEONE IS ON IT'); return; }
-    c.rider = me(); c.riderT = Date.now(); f.raft = c.id; save();
+    c.rider = me(); c.riderT = Date.now(); c.left = null; f.raft = c.id; save();
     const w = G.map.world, rx = c.x - w.x0, ry = c.y - w.y0, P = G.player; P.tx = rx; P.ty = ry; P.mx = P.my = 0; P.moving = false;
     G.syncIsland && G.syncIsland(); G.audio.sfx('move'); G.toast('ON THE RAFT'); G.autosave && G.autosave(); }
   function off(land) {

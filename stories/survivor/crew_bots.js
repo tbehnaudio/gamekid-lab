@@ -216,6 +216,9 @@
     const pk = botPack(p.cast), L = botLand(p), PL = window.SURVIVOR_CATALOG.TUNE.pole, job = { kind: 'polefish', limit: 1e9 }; if (!L || !L.shore || !L.shore.length) return false;
     const W = botWater(p, [p.x, p.y]); if (!W || !W.shore) return false; const shore = W.shore;
     const wait = () => { if (p.job !== job) return; const sea = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([i, j]) => SEA_T(HOST.tileOf('world', p.x + i, p.y + j))); if (sea) botFace(p, p.x + sea[0], p.y + sea[1]);
+      /* ON THE RAFT AS A PLAYER IS (Tom, 2026-12-12, 18:28: "It's fine if the computer players use the raft"; no special privileges): one
+         rider, seen on it, and nobody else gets on till they are done (botThink lets go of it) */
+      if (W.raftId) { const rc = HOST.crew.things.find(c => c.id === W.raftId); if (!rc || (rc.rider && rc.rider !== p.who)) return botHome(p); rc.rider = p.who; rc.riderT = Date.now(); HOST.quiet(); }
       const r = Math.random() < PL.luck ? PL.quick : PL.wait; job.stage = 'work'; job.until = HOST.tick + Math.round((r[0] + Math.random() * (r[1] - r[0])) * 60 * waterMult(W));
       job.at = () => { if (Math.random() < BOTS.poleHit) { const sh = liveShoal(W), n = catchN(W); if (sh) shoalOff(sh, 1); pk.fish = (pk.fish || 0) + n; deedOf(p.cast, 'food'); doerOf(p.cast, 'fish', n); HOST.quiet(); return botCookFind(p, job, 'fish'); } botHome(p); }; };
     botGo(p, job, shore, wait);
@@ -236,7 +239,7 @@
     let best = null; if (!open) botShoals(p, now).forEach(s => { L.shore.forEach(q => { if (Math.max(Math.abs(q[0] - s.x), Math.abs(q[1] - s.y)) > R) return; const d = dist(from, q); if (!best || d < best.d) best = { d, shore: q, shoal: s }; }); });
     if (best) return best;
     /* THE RAFT (catalog.js, BUILDS.raft): with no shoal to fish, the tribe's raft if nobody stands on it; the deep water: quicker, and big ones */
-    const raft = HOST.crew.things.find(c => c.kind === 'raft' && c.map === 'world' && nearHome(p, c) && !HOST.people.some(q => q !== p && q.x === c.x && q.y === c.y)); if (raft) return { shore: [raft.x, raft.y], shoal: null, raft: true };
+    const raft = HOST.crew.things.find(c => c.kind === 'raft' && c.map === 'world' && nearHome(p, c) && (!c.rider || c.rider === p.who) && !(c.left && Date.now() - c.left < RAFT().diveWait * 1000) && !HOST.people.some(q => q !== p && q.x === c.x && q.y === c.y)); if (raft) return { shore: [raft.x, raft.y], shoal: null, raft: true, raftId: raft.id };   // (free: nobody on it, nobody under it)
     let shore = null; L.shore.forEach(q => { if (!shore || dist(from, q) < dist(from, shore)) shore = q; }); return { shore, shoal: null }; }
   const liveShoal = w => w && w.shoal && shoalQ(w.shoal.camp, w.shoal.i, Date.now())[1] < SHO().fish ? w.shoal : null;   // still fish in it, now
   const RAFT = () => window.SURVIVOR_CATALOG.TUNE.raft, catchN = w => w && w.raft ? RAFT().fish : 1;   // a big one from the raft
@@ -675,6 +678,7 @@
   function botThink(p) {
     const mode = botsMode(), now = Date.now(), B = botBelly(p.cast, now); p.belly = stepOfV(B.v); p.fed = Math.round(B.fed * 10) / 10;
     if (mode === 'off') { p.botWait = 600; return; }
+    (HOST.crew.things || []).forEach(c => { if (c.kind === 'raft' && c.rider === p.who && !(p.job && p.job.kind === 'polefish' && p.x === c.x && p.y === c.y)) { c.rider = null; HOST.quiet(); } });   // done fishing from the raft: off it
     { const MG = HOST.crew.matGone || {}, nm = p.cast.name; if (B.matAt && MG[nm] && MG[nm] > (B.matT || 0)) { B.matAt = null; p.matAt = null; delete MG[nm]; HOST.quiet(); } }
     { const GF = HOST.crew.gifts, nm = p.cast.name; if (GF && GF.some(q => q.to === nm)) { const pk = botPack(p.cast); HOST.crew.gifts = GF.filter(q => { if (q.to !== nm) return true; const k = q.find ? (q.find.item || 'note') : q.item; pk[k] = (pk[k] || 0) + 1; return false; }); HOST.quiet(); } }   // GIVEN TO IT (2026-12-12): a player beside it gave it something; into its pack
     { const cm = HOST.crew.mats || (HOST.crew.mats = {}), nm = p.cast.name, m = cm[nm], A = B.matAt;   // its mat is in the shared list like a player's, so players see it, lie on it and can take it
