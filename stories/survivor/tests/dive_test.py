@@ -90,6 +90,16 @@ for i in range(3):
     pg.keyboard.press("z"); pg.wait_for_timeout(300)
 fd = ev("() => (G.survivorCrew().things.find(t => t.id === 'tsand') || {}).found")
 check("a thing hidden in the sand: A, A, and it is found (%s)" % fd, fd is not None, fd)
+# THE STICK ON THE DIAGONAL, UNDER THE WATER (2026-12-13: "I think the diagonal swimming wasn't working"): a dive is a busy moment, where
+# the stick used to drop the second half of a slant; now it swims the slant
+if ev("() => !!G.survivorDive.now()"):
+    r = ev("() => { const r = document.querySelector('#gk-pad [data-k=dpad]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width]; }")
+    ev("() => { const S = G.survivorDive.now(); S.y = Math.max(1.5, S.y - 2); S.x = Math.min(S.x, S.pool.L - 10); }")
+    pg.mouse.move(r[0], r[1]); pg.mouse.down()
+    for k in range(1, 8):
+        pg.mouse.move(r[0] + k * r[2] * 0.05, r[1] + k * r[2] * 0.05); pg.wait_for_timeout(30)
+    pg.wait_for_timeout(500); held = ev("() => G.input.heldDirs()"); pg.mouse.up(); pg.wait_for_timeout(200)
+    check("under the water the stick at 45 degrees holds both ways (%s)" % held, sorted(held) == ["down", "right"], held)
 check("no page errors", not errs, errs)
 print("\nthe dive: " + ("ALL PASS" if not fails else "%d FAILED: %s" % (len(fails), fails)))
 L.close()
