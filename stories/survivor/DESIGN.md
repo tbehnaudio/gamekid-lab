@@ -6404,6 +6404,13 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   4. SOLD (the host's button): the thing goes into the winner's backpack, the money comes off, a cover comes off for all to see.
   5. Next lot, or END at any moment (the auction "ends without warning").
   Talk stays on the Discord call. Left-over money is worth nothing after.
+- **The shape is about right, and the player sees it as a place** (12:59; Tom: "That's about the shape I want, and I also want to think of
+  it in terms of the user interface from the player's perspective. So the player should be having like a top down view ... of the stage,
+  similar to the tribal"). So the auction is not a menu: it is a set seen from above in the ordinary game view, as Tribal is, with the
+  players in their places and the lot up front.
+  - Claude's sketch, to talk through: benches for the players facing a table; the lot stands on the table (a cloth over it if covered); the
+    host beside it; the price and who leads shown over the table; A is the bid. Held where the event already gathers everyone (the
+    challenge arena). Stand-in pictures until the art pass.
 
 ### 2026-12-13, 12:54 to 12:56 (call): the jury, talked through. DECISIONS, NOT BUILT
 - From the old list. Already decided (2026-12-03, 2026-12-04): the jury starts at the merge; jurors stay in the game at Ponderosa on
