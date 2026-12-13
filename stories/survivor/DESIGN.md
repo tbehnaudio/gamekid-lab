@@ -6389,6 +6389,20 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 15:31 to 15:36 (call): hold A is "put it into the thing in front". A DECISION, NOT BUILT
+- Tom: "we can use hold A just as sort of our idea of putting something into something else ... are you standing in front of the crate?
+  Then holding A, put something from your hand into the crate. Or are you standing in front of a build? Then holding A puts whatever's
+  in your hand or in your backpack for the resources into the build. And that would just be a special edge case ... for the build. And
+  then when you're just holding anything and you're not standing in front of anything ... pressing and holding A2 would put that thing
+  just into your backpack."
+- So, one idea for the hold of each button:
+  - **Hold A: into the thing in front.** At a container (crate, sack, basket): the one thing in your hand goes in, no view opened
+    (Claude's pick, Tom: "that works for me": hand only, never the backpack, so a pack is never emptied into a crate by accident). At a
+    build: the hand and the backpack, all that applies (the build's own case, as built at 14:02).
+  - **Hold A2: into your backpack** (07:03), unchanged; a note in the hand still files into the journal.
+  - Tap A at a container still opens its view; tap A2 there grabs it (15:29).
+- This WIDENS 13:52 ("pressing and holding A wouldn't do anything else"): hold A now also fills a container. Same idea, a second place.
+
 ### 2026-12-13, 14:02, "Build": batch 1 of six. BUILT
 - The order agreed on the call (13:57): 1 controls and the shelter, 2 events always close, 3 the journal book, 4 camp things, 5 the jury
   and the auction, 6 fire-making. Quick tests with each; a full sweep after batches 2, 4 and 6 (Tom: not "a full hour-long test after
