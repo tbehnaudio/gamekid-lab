@@ -6396,6 +6396,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **No screen of its own.** After the snuff the juror's game carries on: a boat takes them to Ponderosa and they are free to roam it.
   That arrival is the "jury screen". Claude's pick; Tom: "Yes, that sounds right. And then they'll get to hang out there and have access
   to it." Fits "events always close" (13:31): juror is a place and a status.
+- **At Ponderosa: no chores, no points** (16:26). Hunger, thirst and sleep stop; no camp points. Tom: "No chores, no points. That's just
+  relaxing ... that's where they're gonna be allowed to just ... talk to each other, and do other things ... Maybe I'll put in like a
+  little ... games for them to mess around." Little games for jurors: an idea, later.
 
 ### 2026-12-13, 16:14 to 16:17 (call): the journal book: tearing out a page. A DECISION, NOT BUILT
 - Why the cue line moves (16:13, more): Tom, "I feel like people don't really see it up there." Above the backpack it sits between the
