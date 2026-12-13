@@ -6415,6 +6415,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   down beside them (the full-hands rule of 2026-12-07). Nothing is forced on them, they chose to take it; no waiting step. Tom asked what
   makes sense from their side ("not forcing that item into their backpack"); Tom: "Yeah, that works." REPLACES GIVE on the backpack
   screen, when built.
+- **An offer nobody takes** (16:00, Claude's pick; Tom: "Yes, that works"): it ends if either of you walks away, and the thing stays in
+  your hand the whole time until they take it.
 - The line over the screen changes with what you hold: "A Put in", "A Open" (a few words, not a description).
 
 ### 2026-12-13, 15:37 to 15:46 (call): the button standard, A and A2. A DECISION, NOT BUILT (the parts not already so)
