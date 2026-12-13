@@ -6396,8 +6396,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   - Top right: a hatchet beside the right post, with something hanging from that post.
 - **The block on the left is the flint** (Tom: "The left is the flint"), not a plank. So the knife strikes the flint for sparks, and
   the shavings pile feeds the fire. The sketch is loose ("Don't take this too literally"). **The thing at the top right is the flag** (Tom: "once the string ... breaks, the flag goes up. That's how they know on the
-  show"). Checked: on the show, the twine snaps and a small flag springs up; that is the win signal. When the view is built, look up how
-  the show's flag rig works so it moves right (a look-up for then, not now).
+  show"). Checked: on the show, the twine snaps and a small flag springs up; that is the win signal. **Keep it simple, not
+  mechanically accurate** (Tom: "we could just have a little axle with a flag on it, and the string breaks and the flag goes up"). So no
+  look-up is needed.
 - 13:18, second sketch: the same scene framed on a phone held upright (portrait), the picture filling the screen. **It is a table (Tom: "that's a table. It's supposed to be like on a table")**: the line
   behind the posts is the table's back edge (not a horizon), and the hatched strip along the bottom is its front edge. Posts, fire, plank,
   knife and shavings all sit on the table top. The thing at the top right now hangs from a bar
