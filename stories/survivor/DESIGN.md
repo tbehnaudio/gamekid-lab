@@ -6389,6 +6389,22 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 12:56 to 12:58 (call): the auction is run by its event. A DIRECTION, the shape PROPOSED, NOT BUILT
+- From the old list. There already: the season setting (off to begin with), its place the round after the merge, and the host's steps
+  (gather, the group call, "The rules, and the money", "The items, one at a time", back to camp), with the rules as written: everybody
+  has the same money, bidding in set steps, some items covered, an advantage can be among them, the auction ends without warning.
+  Missing: the items step (money, bids, handing over).
+- Claude's first pick: no bidding system; bids by voice on the call, the host hands things over, plus a money count. **Tom: "I believe
+  that the auction should be somewhat like ... have the event manage most of it."** Claude's pick is dropped.
+- Claude's proposal for an event that manages it (asked, not yet answered):
+  1. Before: the host lines up the lots in the event from the item list, each marked shown or covered.
+  2. "The rules, and the money": one press gives every player the same money (a dial).
+  3. A lot goes up: players see it (or a cover). Each has one BID button that raises by the set step; nobody can bid past their money.
+     The event shows the price and who leads, to everyone.
+  4. SOLD (the host's button): the thing goes into the winner's backpack, the money comes off, a cover comes off for all to see.
+  5. Next lot, or END at any moment (the auction "ends without warning").
+  Talk stays on the Discord call. Left-over money is worth nothing after.
+
 ### 2026-12-13, 12:54 to 12:56 (call): the jury, talked through. DECISIONS, NOT BUILT
 - From the old list. Already decided (2026-12-03, 2026-12-04): the jury starts at the merge; jurors stay in the game at Ponderosa on
   Malolo and roam there; before the jury a voted-out player leaves after a last confessional; jurors talk only to each other and the
