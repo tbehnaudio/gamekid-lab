@@ -6406,6 +6406,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   Claude's pick, e.g. "Day 4, 3:15 PM", by the season clock, not the real date; Tom: "Right. The day. That sounds right.").
 - **Turning pages** (16:21, Claude's pick; Tom: "Yeah, that works"): swipe, or left and right on the D-pad, a page at a time, the oldest
   first, the newest at the back.
+- **Writing your own note** (16:22 to 16:23): open the backpack, tap the journal in its corner, the book opens; the blank page at the
+  back; tap it, the phone's keyboard comes up; type, done; stamped and kept as a page. Tom added: **"a button for a new note that just
+  takes you to the ... last page, so you don't have to flip through everything."** Claude's reading: a picture, not words (a small quill
+  in the book's corner), so it keeps to "no button words on the game screen" (16:12) and "the buttons be the buttons"; to confirm.
 - Still open: flipping (DECIDED above, 16:21). Claude's pick: swipe or the D-pad, a page at a time, oldest first, newest at the back; each page its words, who
   wrote it, the day) and writing your own note (Claude's pick: a blank page at the back; tap it, the phone's keyboard comes up; signed
   with your name and the day).
