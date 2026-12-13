@@ -6395,11 +6395,13 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   tuning note "the snorkel going home when dropped and left": no). When its holder logs off it still goes home as the machete does
   (2026-12-12; data.js `toolsHeld`), the same as other shared gear.
 
-### 2026-12-13, 07:15 (call): does the crew move the gear? A QUESTION, NOT DECIDED
-- Tom asked: "The crew really moves the gear, and the players don't have to?" (first logged by mistake as a decision; he was asking).
-- Claude's answer from fans' records: mostly yes. The moving tribe goes straight to the chosen camp and its rewards, luxury items and
-  leftover supplies are moved there (Survivor Wiki, "Merge"). Season one was different: five minutes to pack and carry their own things.
-- Open: whether the game moves the tribe's pile to the merge camp for them (Claude's pick) or players carry it.
+### 2026-12-13, 07:15 to 07:17 (call): production moves the gear at the merge. A DECISION
+- Tom asked whether the crew moves the gear on the show (mostly yes; season one packed their own: Survivor Wiki, "Merge"), then whether
+  the game needs to do it or "the production can just do it and decide what comes". Claude: production, by hand, with the host's place and
+  remove tools; a one-press "move pile" only if a test merge shows it is tedious. Tom: "Great idea."
+- So nothing to build for moving the gear. Players' backpacks come with them.
+- CONFLICT, open: 2026-12-08 logged (not built) a "Tribes merge with" setting and a Merge event that lists each tribe's things to tick.
+  Production deciding by hand would make both unneeded. Asked Tom whether to drop them.
 
 ### 2026-12-13, 07:14 (call): night swimming stays; hidden things glint by moonlight. LOGGED, NOT BUILT
 - Asked whether swimming and diving close at night (Claude's pick: yes), Tom: "We already have a dark underwater view, I thought, and
