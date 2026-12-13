@@ -6396,6 +6396,16 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   not in an initial tribe, but then after a merge, then it switches to only people who are logged in."
 - Fits: tuning may change by phase though the map does not (2026-12-09, 16:03); before the merge the game is the tribe's, after it each
   player's own; the lean toward the grinder after the merge (2026-12-11: 70 for a casual player is fine).
+- Talked through (12:16 to 12:19). Farming: a grinder cannot sit and farm the fire for nothing, since "the fire goes out ... he has to be
+  constantly putting the wood in"; he could park about two hours on one load; and today "the points farm themselves no matter what" for
+  someone who never logs on, so farming is no argument against the idea. Claude's idle check (count as there only if you did something in
+  the last ten minutes): offered, not taken up.
+- **REST MODE, Tom's next thought (12:19):** "what if we made the fire points only you only earn them if you log off the right way.
+  Sleeping or sitting, like resting, we'll call that ... the rest mode." So away from the game, the fire pays you only if you left your
+  player asleep on a mat or sitting; walk off and close the page anywhere else and it pays you nothing. An idea, not decided.
+  - What is already so: a player left asleep on a mat earns sleep points while away (at most 10 hours a day, 2026-12-03); a chair and a
+    bench pay by the hour. Rest mode would hang the fire's pay on the same act.
+  - The same pattern other online games use: rested bonus for logging out at an inn (World of Warcraft and those after it).
 - Not yet known: what it does to the casual player's share after the merge (70 today, against an aim of 75). To run in the simulator
   before anything is decided. Still open if it goes ahead: what "logged on" means, and whether a player away gets a quarter (12:36 that
   day) so the fire is still worth keeping lit overnight.
