@@ -6400,8 +6400,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   (mat or seat, else nothing). One dial, `TUNE.away.idleMin`. A player resting on a mat or seat with the page open loses nothing by it.
 - **DECIDED: 10 minutes** (12:30). Tom: "10 minutes seems generous." Claude: it has to cover what is done without a button (reading the
   journal, waiting on a fishing line, standing at Tribal), and offered 3. Tom: "No, 10 minutes is good. I think you're right."
-  - Any button press or typing counts as active. Claude's addition, not yet confirmed by Tom: a host's event (Tribal, a challenge) never
-    counts as idle.
+  - Any button press or typing counts as active. A host's event (Tribal, a challenge) never counts as idle (Tom, 12:31: "That's right. That would
+    not count as idle.").
 
 ### 2026-12-13, 12:28 (call): your seat breaks while you are away. A DECISION, NOT BUILT
 - Claude asked: you logged off in a chair and a storm (or Break, or Zorro's sword) breaks it. Pick: you are left sitting on the ground,
