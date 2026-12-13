@@ -6396,6 +6396,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
     spot is part of the fun. (It is won, not built: the marker only places it.)
   - **Sleep: 0.5 an hour, the roofed shelter's rate (`TUNE.sleep.roof`), at any hour, day or night, one player.** A real prize that does
     not make the shelter pointless. Rest mode as logged: the hammock pays all, night and day.
+  - **Anyone can use it** (16:35, Tom: "No, anyone can use it"): not kept for the one who won it. Claude's reading: anyone, one at a
+    time (it holds one, 12:47).
 
 ### 2026-12-13, 16:24 (call): the "jury screen" is arriving at Ponderosa. A DECISION, NOT BUILT
 - The jury was mostly settled on 2026-12-03 to 05 (starts at the merge; jurors stay in the game at Ponderosa on Malolo and roam the
