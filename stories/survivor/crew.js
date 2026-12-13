@@ -494,7 +494,7 @@
       if (c.rider) { const p = people.find(q => q.real && (q.gameName || q.who) === c.rider), seen = p ? lastAlive[p.who] || 0 : 0;
         if (p && seen && now - seen > GRACE) { const at = nearest(c.x, c.y, (x, y) => { const t = W.islandGround(x, y); return t === 's' || t === 'e'; }, 30); if (at) { p.x = at.x; p.y = at.y; snap(p); } c.rider = null; any = true; say(p.who + ' left the game: off the raft, onto the sand.'); }
         return; }
-      if (!step) return; const S = W.survivorSwim, R = S.areaFor(c.x, c.y), d0 = R && R.area.get(c.x + c.y * 65536); if (!d0) return;
+      if (!step || (c.left && now - c.left < (RF.diveWait || 0) * 1000)) return; const S = W.survivorSwim, R = S.areaFor(c.x, c.y), d0 = R && R.area.get(c.x + c.y * 65536); if (!d0) return;   // (someone dived off it: it waits for them)
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const d1 = R.area.get(c.x + dx + (c.y + dy) * 65536); if (d1 != null && d1 < d0) { c.x += dx; c.y += dy; any = true; break; } } });
     return any; }
   function watchTools() {
@@ -1066,7 +1066,7 @@
      side, up the screen from behind, down the screen bow first. */
   const dir4 = (dx, dy, was) => { const ax = Math.abs(dx), ay = Math.abs(dy); if (ax + ay < 1e-6) return was || 'right'; if (was === 'up' || was === 'down' ? ay > ax * 0.8 : ay > ax * 1.25) return dy > 0 ? 'down' : 'up'; return dx > 0 ? 'right' : 'left'; };   // a little give, so a boat on a slant does not flick between the two
   const heading = (r, f, was) => { const a = along(r, Math.max(0, f - 0.015)), b = along(r, Math.min(1, f + 0.015)); return Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.05 ? (was || null) : dir4(b[0] - a[0], b[1] - a[1], was); };
-  const poseOf = p => { const l = lookOf(p); return { hand: l.hand, side: l.side, swing: l.swing, swingDir: l.swingDir, boat: l.boat, crouch: !!p.crouch, pack: !p.real || p.pack !== false, kick: (p.look || {}).kick || 0, hit: (p.look || {}).hit || 0 }; };   // the record another screen draws them from
+  const poseOf = p => { const l = lookOf(p); return { raft: !p.real && (crew.things || []).some(c => c.kind === 'raft' && c.rider === p.who && c.x === p.x && c.y === p.y), hand: l.hand, side: l.side, swing: l.swing, swingDir: l.swingDir, boat: l.boat, crouch: !!p.crouch, pack: !p.real || p.pack !== false, kick: (p.look || {}).kick || 0, hit: (p.look || {}).hit || 0 }; };   // the record another screen draws them from
   function tellCast() {                                         // the stand-in for a server: tell the game where everyone else is
     if (!chan || !SEA || !crew.season.begun) { if (lastCast && chan) { lastCast = ''; chan.postMessage({ t: 'cast', list: [] }); } return; }
     const list = people.filter(p => !p.real && p.seen && !p.away && p.map === 'world').map(p => p.host ? { id: p.roam ? 'hostroam' : 'host', host: true, x: p.x, y: p.y, dir: p.dir } : { id: p.cast.id, name: p.who, tribe: p.tribe.name, look: p.cast.look, buff: buffOf(p.cast), x: p.x, y: p.y, dir: p.dir, pose: poseOf(p) });   // pose: how they look (the views match: 21:59 call)

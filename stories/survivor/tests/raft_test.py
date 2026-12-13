@@ -40,6 +40,19 @@ pg.keyboard.down("ArrowDown"); pg.wait_for_timeout(2400); pg.keyboard.up("ArrowD
 pg.keyboard.press("z"); pg.wait_for_timeout(700)
 p2 = pos(); r2 = ev("() => { const c = G.survivorCrew().things.find(t => t.id === 'raft1'); return [c.x, c.y, c.rider || null]; }")
 check("A facing the sand: off you step, and it stays on the water, free", not ev("() => G.S.flags.raft") and r2[2] is None and ev("([x, y]) => G.survivorSwim.WET(G.islandGround(x, y))", r2[:2]), [p2, r2])
+# over the coral (2026-12-12, 18:55): a raft floats over the reef joined to your swim area; a swimmer cannot
+rf = ev("""() => { const S = G.survivorSwim, R = S.regionOf(S.myCamp()); if (!R || !R.reef.size) return null; const k = [...R.reef][0], x = k % 65536, y = Math.floor(k / 65536), w = G.map.world;
+  const on = G.things.blocked(G.mapId, x - w.x0, y - w.y0); G.S.flags.raft = 'raft1'; const open = !G.things.blocked(G.mapId, x - w.x0, y - w.y0) && !G.SWIM_SOLID.has('R'); G.S.flags.raft = null; return [R.reef.size, open, G.SWIM_SOLID.has('R')]; }""")
+check("the raft floats over the camp's reef; on foot or swimming it is still coral (%s)" % (rf,), rf and rf[1] and rf[2], rf)
+# off the raft, down: B2 over deep water; the raft waits for you (2026-12-12, 18:48)
+dv = ev("""() => { const S = G.survivorSwim, R = S.regionOf(S.myCamp()); let k0 = null; R.area.forEach((d, k) => { if (!k0 && d >= 8 && G.islandGround(k % 65536, Math.floor(k / 65536)) === 'W') k0 = k; });
+  const x = k0 % 65536, y = Math.floor(k0 / 65536), c = G.survivorRaft.raftOf('raft1'); c.x = x; c.y = y; c.rider = null; G.S.flags.packAt = G.S.flags.packAt || { map: 'world', x: 4470, y: 2560 };
+  G.ISLAND.go({ x: 4492, y: 2552 }, false); return [x, y]; }""")
+ev("([x, y]) => { const w = G.map.world, P = G.player, c = G.survivorRaft.raftOf('raft1'); P.tx = x - w.x0; P.ty = y - w.y0; c.rider = (G.S.flags.me ? G.S.flags.me.name : 'YOU'); G.S.flags.raft = 'raft1'; }", dv); pg.wait_for_timeout(300)
+ok_dive = ev("() => G.survivorDive.canDive()")
+pg.keyboard.press("e"); pg.wait_for_timeout(1500)
+c = ev("() => { const c = G.survivorRaft.raftOf('raft1'); return [c.x, c.y, c.rider, !!c.left, !!G.survivorDive.now(), G.S.flags.raft]; }")
+check("B2 on the raft over deep water: you dive, and the raft stays where it was, waiting (%s)" % (c,), ok_dive and c[:2] == dv and c[2] is None and c[3] and c[4] and c[5] is None, [ok_dive, c])
 check("no page errors", not errs, errs)
 print("\nthe raft: " + ("ALL PASS" if not fails else "%d FAILED: %s" % (len(fails), fails)))
 L.close()

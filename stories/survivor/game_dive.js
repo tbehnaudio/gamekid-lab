@@ -74,7 +74,7 @@
         out.push({ x, y, dir, k, sc }); } });
     return out; }
   /* ---------------- going down ---------------- */
-  const canDive = () => { if (!G.S || F().boat || F().raft || G.busy) return false; const w = G.map && G.map.world, P = G.player; if (!w) return false; return G.islandGround(w.x0 + P.tx, w.y0 + P.ty) === 'W' && !!SWIM.areaFor(w.x0 + P.tx, w.y0 + P.ty); };
+  const canDive = () => { if (!G.S || F().boat || G.busy) return false; const w = G.map && G.map.world, P = G.player; if (!w) return false; return G.islandGround(w.x0 + P.tx, w.y0 + P.ty) === 'W' && !!SWIM.areaFor(w.x0 + P.tx, w.y0 + P.ty); };
   let now = null; G.survivorDiving = false;
   async function dive(snorkel) {
     const w = G.map.world, P = G.player, wx = w.x0 + P.tx, wy = w.y0 + P.ty, R = SWIM.areaFor(wx, wy); if (!R) return;
@@ -147,7 +147,11 @@
   }
   /* ---------------- B2: down you go (or, crouch as ever) ---------------- */
   const C = G.story && G.story.controls;
-  if (C && C.b2) { const tap = C.b2.tap; C.b2.tap = function () { if (canDive()) { const sn = (F().snorkel || 0) > 0; G.runScript(() => dive(sn)); return; } return tap.apply(this, arguments); }; }
+  if (C && C.b2) { const tap = C.b2.tap; C.b2.tap = function () { if (canDive()) { const sn = (F().snorkel || 0) > 0;
+    /* OFF THE RAFT, DOWN (Tom, 2026-12-12, 18:48): the raft stays and waits for you (TUNE.raft.diveWait, "give it like three minutes"), then
+       drifts in as an empty raft does; swim back up to it and A gets you on again */
+    if (F().raft && G.survivorRaft) { const c = G.survivorRaft.raftOf(F().raft); if (c) { c.rider = null; c.left = Date.now(); if (G.survivorCrewSave) G.survivorCrewSave(); } F().raft = null; G.survivorWear && G.survivorWear(); }
+    G.runScript(() => dive(sn)); return; } return tap.apply(this, arguments); }; }
   /* the second hand, back on land: what was in it comes to the first hand once that is free */
   G.overlays.unshift(function secondHand() { if (!G.S || G.busy) return; const f = F(); if (f.hand2 && !f.hand && !SWIM.inWater()) { f.hand = f.hand2; f.hand2 = null; } });
   /* fish on the spear go into the backpack when it goes back on (RULES: as far as there is room; the rest stay on the spear) */

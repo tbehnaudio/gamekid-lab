@@ -63,7 +63,10 @@
       return { m, far }; };
     for (const k of shore) { if (along.has(k)) continue; const a = walk(walk(k).far).m; let top = 0; a.forEach((v, kk) => { along.set(kk, off + v); top = Math.max(top, v); }); off += top + 6; }
     const S = new Map(), bySD = new Map(); area.forEach((d, k) => { const v = along.get(src.get(k)); if (v == null) return; S.set(k, v); const row = bySD.get(v) || (bySD.set(v, []), bySD.get(v)); row.push([k, d]); });
-    return (regions[camp] = { camp, area, edge, stakes, S, bySD, length: off - 6 });
+    /* THE REEF A RAFT FLOATS OVER (Tom, 2026-12-12, 18:55: "Yes, that's what I want"): the coral joined to your swim area, any depth */
+    const reef = new Set(); { let f = []; area.forEach((d, k) => f.push(k));
+      while (f.length) { const n = []; for (const k of f) { const x = k % 65536, y = Math.floor(k / 65536); for (const [dx, dy] of D) { const a = x + dx, b = y + dy, kk = K(a, b); if (!inBox(a, b) || reef.has(kk) || area.has(kk) || ground(a, b) !== 'R') continue; reef.add(kk); n.push(kk); } } f = n; } }
+    return (regions[camp] = { camp, area, edge, stakes, S, bySD, reef, length: off - 6 });
   }
   let lastCamp = null;
   const myCamp = () => { const S = G.survivorCrew && G.survivorCrew().season, me = G.S && F().me, t = S && me && (S.tribes || []).find(q => q.name === me.tribe), b = t && G.islandBeach && G.islandBeach(t.camp);
@@ -72,11 +75,13 @@
   function areaFor(wx, wy) { if (G.HOSTMODE) { for (const b of bounds()) { const R = regionOf(b.name); if (R && R.area.has(K(wx, wy))) return R; } return null; }
     const c = myCamp(), R = c && regionOf(c); return R && R.area.has(K(wx, wy)) ? R : null; }
   const storm = () => !!(G.survivorRain && G.survivorRain() === 2);
+  const onReef = (wx, wy) => { if (G.HOSTMODE) return bounds().some(b => { const R = regionOf(b.name); return R && R.reef.has(K(wx, wy)); }); const c = myCamp(), R = c && regionOf(c); return !!(R && R.reef.has(K(wx, wy))); };
   /* ---------------- what blocks a step ---------------- */
   let shook = 0;
   function blocked(map, x, y) {
     if (!G.map || !G.map.world || map !== G.mapId || (G.S && F().boat)) return false;
-    const w = G.map.world, wx = w.x0 + x, wy = w.y0 + y, t = ground(wx, wy); if (G.S && F().raft && !WET(t)) return true;   // the raft stays on the water: A at the sand steps you off
+    const w = G.map.world, wx = w.x0 + x, wy = w.y0 + y, t = ground(wx, wy);
+    if (G.S && F().raft) { if (t === 'R') return !onReef(wx, wy); if (!WET(t)) return true; }   // the raft stays on the water (and floats over your reef): A at the sand steps you off
     if (!WET(t)) { const h = here(); return t === 'p' && !!h && WET(ground(h[0], h[1])) && !(G.S && F().raft); }   // out of the water on the beach only, never up a pier ("Place to jump from", 18:33)
     if (storm()) return true;
     if (!areaFor(wx, wy)) return true;
@@ -89,7 +94,8 @@
   /* a tile cut corner to corner (the 45-degree shore, 'a~b'): open to a swimmer if each half is water or ground you can walk on (Tom, 18:34:
      "I think it's the 45 degree angles that are blocking me") */
   const openHalf = q => OPEN_WET.has(q) || !FOOT.has(q);
-  const SWIM_SOLID = { has: t => OPEN_WET.has(t) ? false : typeof t === 'string' && t.indexOf('~') > 0 && t.split('~').every(openHalf) && t.split('~').some(q => OPEN_WET.has(q)) ? false : FOOT.has(t), add: t => FOOT.add(t), delete: t => FOOT.delete(t), forEach: f => FOOT.forEach(f) };
+  const raftOpen = t => !!(G.S && G.S.flags && G.S.flags.raft) && typeof t === 'string' && t.split('~').some(q => q === 'R') && t.split('~').every(q => q === 'R' || openHalf(q));   // coral, to a raft (blocked() keeps it to your own reef)
+  const SWIM_SOLID = { has: t => OPEN_WET.has(t) || raftOpen(t) ? false : typeof t === 'string' && t.indexOf('~') > 0 && t.split('~').every(openHalf) && t.split('~').some(q => OPEN_WET.has(q)) ? false : FOOT.has(t), add: t => FOOT.add(t), delete: t => FOOT.delete(t), forEach: f => FOOT.forEach(f) };
   G.SWIM_SOLID = SWIM_SOLID;
   /* ---------------- where you are ---------------- */
   const here = () => { const w = G.map && G.map.world, P = G.player; return w && P ? [w.x0 + P.tx, w.y0 + P.ty] : null; };
