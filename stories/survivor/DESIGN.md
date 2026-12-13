@@ -6400,7 +6400,7 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **Hold A2 with a note in the hand files it into the journal** (the same button that packs any other thing, 07:03 today). Claude's reading,
   to confirm: with the backpack set down the journal is not on you, so the note stays in your hand (a parcel), as on a dive.
 - **All pages in one time order** (12:04; Tom asked "since they're all going to be time stamped, should they just all go chronological?",
-  Claude: yes, one book in order, each page shows who wrote it; a bookmark later if it clutters). A leaning; Tom moved on without a no.
+  Claude: yes, one book in order, each page shows who wrote it; a bookmark later if it clutters). CONFIRMED 12:06: "Yes. And then you said also that if we need to add a bookmark, then we can."
 - Still open: a parcel lying on the ground, taken by anyone or by its owner only.
 
 ### 2026-12-13, 12:03 (call): nobody else reads your journal. A DECISION, NOT BUILT. REVERSES 2026-12-04 and 2026-12-11
