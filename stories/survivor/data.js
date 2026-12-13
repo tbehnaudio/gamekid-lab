@@ -53,7 +53,9 @@
      the orders meant for a castaway. */
   G.HOSTMODE = (() => { try { return /[?&]host=1\b/.test(location.search); } catch (e) { return false; } })();
   if (G.HOSTMODE) G.overlays.push(function hostSword() { if (G.S && G.S.flags && !G.S.flags.swordGiven) { G.S.flags.swordGiven = true; G.S.flags.sword = 1; } });   // the host carries his sword in his backpack
-  ['you', 'you_pack', 'host'].forEach(k => { G.STYLES[k + '_boat'] = Object.assign({}, G.STYLES[k], { id: k + '_boat', addons: (G.STYLES[k].addons || []).concat(['boat']) }); });
+  G.STYLES.host_hip = Object.assign({}, G.STYLES.host, { id: 'host_hip' });   // Zorro with his sword sheathed on his hip (art_zorro.js draws both)
+  ['you', 'you_pack', 'host', 'host_hip'].forEach(k => { G.STYLES[k + '_boat'] = Object.assign({}, G.STYLES[k], { id: k + '_boat', addons: (G.STYLES[k].addons || []).concat(['boat']) }); });
+  ['host_boat', 'host_hip_boat'].forEach(k => { if (G.survivorZorroDraw) G.STYLES[k].draw = G.survivorZorroDraw(k.replace('_boat', '')); });   // Zorro in a boat: his own picture, the boat round him (story_art.js)
   
   /* ---------------- one open world (Tom, 2026-12-02) ----------------
      The four hand-drawn rooms (camp, jungle, hidden clearing, beach) and the old test island are gone from the
@@ -838,7 +840,7 @@
   function wear() {                                              // the hero's look: who he is this season (if the host has begun one), his backpack, the boat
     if (!G.player) return;
     const f = F(), me = f.me;
-    G.player.style = G.HOSTMODE ? G.STYLES[f.boat ? 'host_boat' : 'host'] : me ? G.survivorLook(me.look, me.buff, !f.packAt, !!f.boat) : G.STYLES[(f.packAt ? 'you' : 'you_pack') + (f.boat ? '_boat' : '')];
+    G.player.style = G.HOSTMODE ? G.STYLES[(f.swordHip ? 'host_hip' : 'host') + (f.boat ? '_boat' : '')] : me ? G.survivorLook(me.look, me.buff, !f.packAt, !!f.boat) : G.STYLES[(f.packAt ? 'you' : 'you_pack') + (f.boat ? '_boat' : '')];
   }
   G.survivorWear = wear;                                         // world.js calls this when he gets into or out of the boat   // the backpack shows on your back while you have it
 
@@ -1950,7 +1952,7 @@
   /* THE RECORD OF HOW SOMEONE LOOKS, as their game sends it (tellCrew) and as the other screens keep it. swing: when the last swing
      began (the clock), so another screen can play it from the same moment. */
   let swingWall = 0;
-  G.survivorPose = () => { const f = F(), P = G.player, a = G.survivorActs ? G.survivorActs() : {}; return { hand: hand() || null, side: holdSide, swing: swingWall, swingDir, crouch: !!(G.survivorCrouching && G.survivorCrouching()), pack: !f.packAt, boat: !!f.boat, dir: P ? P.dir : 'down', kick: a.kick || 0, hit: a.hit || 0, dive: !!G.survivorDiving, raft: !!f.raft, mask: (f.snorkel || 0) > 0 }; };
+  G.survivorPose = () => { const f = F(), P = G.player, a = G.survivorActs ? G.survivorActs() : {}; return { hand: hand() || null, side: holdSide, swing: swingWall, swingDir, crouch: !!(G.survivorCrouching && G.survivorCrouching()), pack: !f.packAt, boat: !!f.boat, dir: P ? P.dir : 'down', kick: a.kick || 0, hit: a.hit || 0, dive: !!G.survivorDiving, raft: !!f.raft, mask: (f.snorkel || 0) > 0, hip: !!f.swordHip }; };
   G.survivorBlade = id => !!BLADE[id];
   /* the same drawing for anyone else: who is { style, dir, side, hand, swing, swingDir }; b and out as drawHeld */
   G.survivorDrawHeld = (who, b, out) => { if (!who || !who.hand || !G.itemIcon) return; const sw = who.swing ? Math.floor((Date.now() - who.swing) / (1000 / 60)) : -1; drawHeld(Object.assign({}, who, { sw }), b, out); };

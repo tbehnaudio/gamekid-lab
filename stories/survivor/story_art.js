@@ -542,7 +542,7 @@
     mat:     { hold: false, icon: p => { p.rect(0, 2, 8, 4, IN); p.rect(1, 3, 6, 2, AM); p.rect(2, 3, 1, 2, WN); p.rect(5, 3, 1, 2, WN); p.px(0, 3, CR); p.px(7, 4, CR); } },
     tarp:    { hold: false, icon: p => { p.rect(0, 1, 8, 6, IN); p.rect(1, 2, 6, 4, SA); p.rect(1, 4, 6, 1, SK); p.px(1, 2, CR); p.px(6, 2, CR); p.px(1, 5, CR); p.px(6, 5, CR); } },
     machete: { hold: false, icon: p => { [[7, 0], [6, 1], [5, 2], [4, 3], [3, 4]].forEach(q => { p.px(q[0], q[1], IN); p.px(q[0] - 1, q[1], LV); p.px(q[0] - 1, q[1] + 1, CR); }); p.px(7, 1, IN); p.px(2, 4, IN); p.px(3, 5, IN); p.px(1, 6, WN); p.px(2, 5, WN); p.px(0, 7, IN); p.px(1, 7, IN); p.px(0, 6, IN); } },
-    sword:   { hold: false, icon: p => { [[7, 0], [6, 1], [5, 2], [4, 3], [3, 4]].forEach(q => { p.px(q[0], q[1], LV); }); p.px(7, 1, IN); p.px(6, 2, IN); p.px(5, 3, IN); p.px(4, 4, IN); p.px(1, 4, PW); p.px(2, 5, PW); p.px(3, 6, PW); p.px(2, 4, CR); p.px(3, 5, LV); p.px(1, 6, PW); p.px(0, 7, LV); p.px(1, 7, PW); } },   // the host's rapier: a thin blade, a silver hilt (Tom, 2026-12-03)
+    sword:   { hold: false, icon: p => { [[7, 0], [6, 1], [5, 2], [4, 3], [3, 4]].forEach(q => { p.px(q[0], q[1], 19); });   /* (19: his sword grey, src/palette.js) */ p.px(7, 1, IN); p.px(6, 2, IN); p.px(5, 3, IN); p.px(4, 4, IN); p.px(1, 4, 17); p.px(2, 5, 17); p.px(3, 6, 17); p.px(2, 4, 19); p.px(3, 5, 19); p.px(1, 6, 17); p.px(0, 7, 16); p.px(1, 7, 16); } },   // the host's rapier: a thin blade, a silver hilt (Tom, 2026-12-03)
     pot:     { hold: false, icon: p => { p.rect(3, 0, 2, 1, IN); p.px(2, 1, IN); p.px(5, 1, IN); p.rect(0, 2, 8, 1, IN); p.rect(1, 3, 6, 5, IN); p.rect(2, 3, 4, 4, PW); p.px(2, 3, LV); p.px(2, 4, LV); } },
     /* the flint rock (Tom, 2026-12-07: "totally unique, like a flint rock, black, maybe with a little bit of shine to it. And a little bit of jagged") */
     flintrock: { hold: false, icon: p => { [[3, 0, 2], [2, 1, 4], [1, 2, 6], [0, 3, 7], [0, 4, 8], [1, 5, 7], [1, 6, 5], [3, 7, 2]].forEach(([x, y, w]) => p.rect(x, y, w, 1, IN)); p.px(6, 1, IN); p.px(3, 2, CR); p.px(2, 3, CR); p.px(3, 3, PW); p.px(5, 4, PW); p.px(6, 5, LV); } },
@@ -589,6 +589,9 @@
   /* THE HOST IS ZORRO (Tom, 2026-12-03: "Can you update my host character to be Zorro?"). Drawn in code from the 1919 story's own
      description, nothing from a film: all in black, a flat wide black hat, a black mask across the eyes, a black cape, and a
      sword at his side. A thin pale edge keeps the cape from melting into the clothes. */
+  /* ZORRO IN A BOAT OR ON A RAFT: his own picture (art_zorro.js), then the boat or the raft drawn round him as for anyone (data.js, game_raft.js) */
+  G.survivorZorroDraw = base => function (p, dir, f, st) { const rows = G.drawnRows && G.drawnRows('person/' + base + '/' + dir + '/' + (f || 0)); if (rows) G.rowsToGrid(rows).forEach((r, y) => r.forEach((c, x) => { if (c >= 0) p.px(x, y, c); }));
+    (st.addons || []).forEach(a => { const n = Array.isArray(a) ? a[0] : a; if (n !== 'zorro' && G.ADDONS[n]) G.ADDONS[n](p, dir, f, { top: 0, bodyY: 9, kid: false, small: false, side: dir === 'left' || dir === 'right', pose: 'walk', parts: {} }, Array.isArray(a) ? a[1] : undefined); }); };
   G.addAddon('zorro', function (p, dir, f, m) {
     const t = m.top, y = m.bodyY, sway = f ? 1 : 0;
     if (dir === 'up') { p.rect(3, y, 10, 9, C.IN); p.rect(3, y + 8, 10, 1, C.PW); p.px(3 + sway, y + 9, C.IN); p.px(12 - sway, y + 9, C.IN); }        // the cape, from behind
@@ -1259,14 +1262,15 @@
     s2.x.globalCompositeOperation = 'destination-out'; s2.x.drawImage(G.sprite(style, 'left', 0), -ox, -oy);
     return (hid[k] = s2.c);
   }
-  function swing(b, sw, d0, out) {                               // out: where to draw ({ ctx, s }: another screen, s screen dots to a game dot); none: this screen
+  function swing(b, sw, d0, out, id) {                               // out: where to draw ({ ctx, s }: another screen, s screen dots to a game dot); none: this screen
     const d = SWEEP[d0 || T.swingDir()] ? (d0 || T.swingDir()) : 'down', v = DIRV[d] || [0, 1], px = 8 + v[0] * 3, py = 9 + v[1] * 2, ang = k => { const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; return Math.round((SWEEP[d][0] + (SWEEP[d][1] - SWEEP[d][0]) * e) / (Math.PI / 4)) * (Math.PI / 4); };
-    const k = sw / (T.SWING_N - 1), L = 10, X = out ? out.ctx : G.ctx, S = out ? out.s : 1, dot = (x, y, c) => { if (out) { X.fillStyle = G.PAL[c]; X.fillRect(b.x + Math.round(x) * S, b.y + Math.round(y) * S, Math.ceil(S), Math.ceil(S)); } else G.rect(b.x + Math.round(x), b.y + Math.round(y), 1, 1, c); };
+    const zs = id === 'sword', k = sw / (T.SWING_N - 1), L = zs ? 12 : 10,   // (Zorro's sword: "a slightly longer machete", in his own greys: Tom, 2026-12-12)
+      X = out ? out.ctx : G.ctx, S = out ? out.s : 1, dot = (x, y, c) => { if (out) { X.fillStyle = G.PAL[c]; X.fillRect(b.x + Math.round(x) * S, b.y + Math.round(y) * S, Math.ceil(S), Math.ceil(S)); } else G.rect(b.x + Math.round(x), b.y + Math.round(y), 1, 1, c); };
     X.save();
     for (let j = 1; j <= 5; j++) { const kk = Math.max(0, k - j * 0.06); if (kk === k) continue; X.globalAlpha = 0.8 - j * 0.14; const a = ang(kk); for (let r = L - 4; r <= L + 1; r++) dot(px + Math.cos(a) * r, py + Math.sin(a) * r, C.CR); }   // the slash, fading behind the blade
     X.globalAlpha = 1; const a = ang(k), cx = Math.cos(a), cy = Math.sin(a);
     for (let i = 0; i <= L; i++) dot(px + cx * i - cy, py + cy * i + cx, C.IN);                                       // a dark edge along one side, so the steel shows on sand
-    for (let i = 0; i <= L; i++) dot(px + cx * i, py + cy * i, i < 2 ? C.PW : C.CR);                                 // hilt, then bright steel
+    for (let i = 0; i <= L; i++) dot(px + cx * i, py + cy * i, i < 2 ? (zs ? C.ZK : C.PW) : (zs ? C.ZS : C.CR));      // hilt, then bright steel
     dot(px + cx * 2 - cy, py + cy * 2 + cx, C.IN); dot(px + cx * 2 + cy, py + cy * 2 - cx, C.IN);                    // the guard
     X.restore();
   }
@@ -1293,7 +1297,7 @@
     const X = out ? out.ctx : G.ctx, S = out ? out.s : 1, o = at || heldPose(look), ox = o.x, oy = o.y, d = look.dir || 'down', st = look.style;
     const img = (c, x, y) => { if (out) X.drawImage(c, b.x + x * S, b.y + y * S, c.width * S, c.height * S); else X.drawImage(c, b.x + x, b.y + y); };
     const sw = look.sw == null ? -1 : look.sw, flip = T.BLADE[id] ? (d === 'left' || d === 'down') : (d === 'left' || (d !== 'right' && look.side === 'left'));   // a blade leans out from the right hand: left facing left, and facing us (his right hand is on our left)
-    if (T.BLADE[id] && sw >= 0 && sw < T.SWING_N) { swing(b, sw, look.swingDir || d, out);
+    if (T.BLADE[id] && sw >= 0 && sw < T.SWING_N) { swing(b, sw, look.swingDir || d, out, id);
       /* FACING AWAY, THE BLADE IS ON HIS FAR SIDE (Tom, 2026-12-04: "the sword, when you're facing away, you can see the sword
          swinging through the person ... it should be on the front of them. You shouldn't be able to see it through them"):
          his body is drawn again over the swing, so only what shows past him is seen. */

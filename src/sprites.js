@@ -21,7 +21,7 @@
 (function () {
   'use strict';
   const G = window.G;
-  const HEX = '0123456789abcdef';
+  const HEX = '0123456789abcdefghijkl';   // (g to l: Zorro's own shades, src/palette.js)
 
   G.DRAWN = G.DRAWN || {};
 

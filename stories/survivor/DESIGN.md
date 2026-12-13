@@ -6388,6 +6388,19 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-12, 23:25 ("Build"): Zorro from Tom's turnaround. BUILT
+- Tom: "I'm just giving you the art, the assets, I need you to put it together, as it should be, based on what we have, and then we can tune
+  it." So he plugs into what the game has: `art_zorro.js` holds his frames by the engine's own picture names (person/host and
+  person/host_hip: walk 0 to 2, the reach as hit 0 and 1, kick and sit linked to his walk), copied pixel for pixel in his own six shades
+  (`src/palette.js` 16 to 21, `g` to `l` in a picture; nothing else uses them). Frame 0 is his standing frame; 1 and 2 step the feet.
+- The sword is the game's own blade, as before (held in his right hand, the Zelda swing, hidden behind him facing away), recoloured in his
+  greys and two dots longer ("a slightly longer machete"). His swing never puts the other arm out (moves.js: no reach pose for Zorro's
+  blade). His "sword in hand" frames are not used: the held blade is the game's.
+- The hip (`flags.swordHip`, the style host_hip, pose `hip` to other screens and the host's map): A2 held with the sword in hand puts it there;
+  a tap of A2 with empty hands draws it when there is nothing in front to pick up (a tap picks up as ever). On the host only, A2's tap waits
+  for the let-go, so a hold never drops the sword. In a boat or on a raft he is his own picture with the boat or raft round him.
+- Changed from the log: the draw is a tap, not a hold (a held A2 with empty hands is the reach).
+
 ### 2026-12-12, 23:11 to 23:18: Zorro from Tom's 24-frame turnaround. LOGGED, NOT BUILT
 - Tom's sheet: front, back, left, right x no sword / sword at hip / sword in hand x arms down / arms out (7 of them new). "How hard would it
   be to update the zorro sprite and sword ... rig it as required ... respect the rules and proportions, and color break ups." Not a drop-in:

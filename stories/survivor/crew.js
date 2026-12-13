@@ -330,6 +330,7 @@
   }
   function driveBody() {                                        // every tick: steer the real hero toward where the host points, and pass on what the game says
     if (!HG || !bodyUp) return;
+    if (roamer && HG.S && HG.STYLES) { const st = G.STYLES[HG.S.flags.swordHip ? 'host_hip' : 'host']; if (st && roamer.style !== st) { roamer.style = st; lastCast = ''; } }   // his sword on his hip shows on this map and on everyone's screen
     if (steerPend && !steer && pts.size === 1 && performance.now() - steerPend.t > 170) steer = spotOf(steerPend.x, steerPend.y);   // held still long enough: steer
     const con = $('#hostcon'), ask = !bodyFree() && !(hostSeat() && $('main').getAttribute('data-show') !== 'crew');
     if (con.hidden !== !ask) { con.hidden = !ask; if (ask) { hush(); roamTo = steer = null; } }
@@ -1069,7 +1070,7 @@
   const poseOf = p => { const l = lookOf(p); return { raft: !p.real && (crew.things || []).some(c => c.kind === 'raft' && c.rider === p.who && c.x === p.x && c.y === p.y), hand: l.hand, side: l.side, swing: l.swing, swingDir: l.swingDir, boat: l.boat, crouch: !!p.crouch, pack: !p.real || p.pack !== false, kick: (p.look || {}).kick || 0, hit: (p.look || {}).hit || 0 }; };   // the record another screen draws them from
   function tellCast() {                                         // the stand-in for a server: tell the game where everyone else is
     if (!chan || !SEA || !crew.season.begun) { if (lastCast && chan) { lastCast = ''; chan.postMessage({ t: 'cast', list: [] }); } return; }
-    const list = people.filter(p => !p.real && p.seen && !p.away && p.map === 'world').map(p => p.host ? { id: p.roam ? 'hostroam' : 'host', host: true, x: p.x, y: p.y, dir: p.dir } : { id: p.cast.id, name: p.who, tribe: p.tribe.name, look: p.cast.look, buff: buffOf(p.cast), x: p.x, y: p.y, dir: p.dir, pose: poseOf(p) });   // pose: how they look (the views match: 21:59 call)
+    const list = people.filter(p => !p.real && p.seen && !p.away && p.map === 'world').map(p => p.host ? { id: p.roam ? 'hostroam' : 'host', host: true, x: p.x, y: p.y, dir: p.dir, pose: { hip: !!(p.roam && HG && HG.S && HG.S.flags.swordHip) } } : { id: p.cast.id, name: p.who, tribe: p.tribe.name, look: p.cast.look, buff: buffOf(p.cast), x: p.x, y: p.y, dir: p.dir, pose: poseOf(p) });   // pose: how they look (the views match: 21:59 call)
     const ev = eventNow(), challenge = !!(ev && CHALLENGE.includes(ev.kind) && run().step > 0);     // a challenge is running: the game stops finding the way for the player
     if (bodyUp) { const hl = people.filter(p => !p.roam && !p.host && p.seen && !p.away && p.map === 'world' && p.cast).map(p => p.host ? { id: 'host', host: true, x: p.x, y: p.y, dir: p.dir } : { id: p.cast.id, name: p.who, tribe: p.tribe.name, look: p.cast.look, buff: buffOf(p.cast), x: p.x, y: p.y, dir: p.dir }), hk = JSON.stringify(hl) + challenge; if (hk !== lastHostCast || !(tick % 120)) { lastHostCast = hk; chan.postMessage({ t: 'cast', to: 'host', challenge, list: hl }); } }   // the host's own game sees everyone, the player on this device too
     const key = JSON.stringify(list) + challenge; if (key === lastCast && tick % 120) return; lastCast = key; chan.postMessage({ t: 'cast', list, challenge });

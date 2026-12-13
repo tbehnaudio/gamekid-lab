@@ -25,7 +25,7 @@
      with a pose (crew.js, poseOf): the pack on or off, the boat, crouched, what is in the hands. The picture is made from it, and
      what they hold is drawn by the game's one drawing of it (data.js, G.survivorDrawHeld), as for the player himself. */
   const posedOf = {};                                            // one posed picture-style a person, kept so the engine sees the same one each frame
-  function styleOf(c) { const q = c.pose || {}; const st0 = c.host ? G.STYLES.host : G.survivorLook(c.look, c.buff, q.pack !== false, !!q.boat), st1 = q.mask && G.survivorWithMask ? G.survivorWithMask(st0) : st0, st = q.raft && G.survivorWithRaft ? G.survivorWithRaft(st1) : st1;   // (the snorkel worn: game_dive.js)   // (on a raft: game_raft.js) if (c.host || !c.pose) return st;
+  function styleOf(c) { const q = c.pose || {}; const st0 = c.host ? G.STYLES[q.hip ? 'host_hip' : 'host'] : G.survivorLook(c.look, c.buff, q.pack !== false, !!q.boat), st1 = q.mask && G.survivorWithMask ? G.survivorWithMask(st0) : st0, st = q.raft && G.survivorWithRaft ? G.survivorWithRaft(st1) : st1;   // (the snorkel worn: game_dive.js)   // (on a raft: game_raft.js) if (c.host || !c.pose) return st;
     const k = c.id + '|' + st.id, v = posedOf[k] || (posedOf[k] = Object.assign({}, st, { id: st.id + '_posed_' + c.id, base: st })); v.posed = q; return v; }   // moves.js draws it from the pose: the kick, the punch, the arms up, crouched
   function syncCast() {
     if (G.state.scene !== 'world' || !G.map || !G.npcs) return;

@@ -64,7 +64,7 @@
   /* the swimmer's rule says the blue needs the backpack off; on the raft the water is open to you (game_swim.js asks) */
   G.survivorOnRaft = () => !!(G.S && F().raft);
   /* the picture: the raft is an add-on drawn round its rider, as the boat is (story_art.js, raft), for the hero and for the others (cast.js) */
-  const withRaft = st => { if (!st) return st; const id = st.id + '_raft'; return G.STYLES[id] || (G.STYLES[id] = Object.assign({}, st, { id, addons: (st.addons || []).concat(['raft']) })); };
+  const withRaft = st => { if (!st) return st; const id = st.id + '_raft'; return G.STYLES[id] || (G.STYLES[id] = Object.assign({}, st, { id, addons: (st.addons || []).concat(['raft']) }, /^host(_hip)?$/.test(st.id) && G.survivorZorroDraw ? { draw: G.survivorZorroDraw(st.id) } : {})); };   // (Zorro: his own picture under the raft)
   G.survivorWithRaft = withRaft;
   const wear = G.survivorWear; if (wear) G.survivorWear = function () { wear.apply(this, arguments); if (G.player && G.S && F().raft) G.player.style = withRaft(G.player.style); };
   let wasOn = false; G.overlays.unshift(function raftLook() { if (!G.S) return; const on = !!F().raft; if (on !== wasOn) { wasOn = on; G.survivorWear && G.survivorWear(); } });
