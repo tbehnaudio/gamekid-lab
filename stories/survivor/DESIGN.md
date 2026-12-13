@@ -6389,6 +6389,19 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 13:32 to 13:37 (call): the shelter comes as one plan, by tree mail. A DECISION, NOT BUILT
+- The problem (Tom): every player has the shelter in their own build menu, so anyone could put one down anywhere, and "it might be
+  confusing for them to realize ... we're supposed to only have one shelter".
+- **The tribe gets one shelter plan, delivered by tree mail** (Tom: "we could make the shelter like a building plan inside a tree mail").
+  The shelter leaves each player's own build menu. One plan means one shelter, with no rule to explain: "they all realize, okay, we need
+  to decide where it goes. Then they'll start getting c- collaborative." Very much the show (day-one supplies come by tree mail).
+- **The plan is an item with an access rule, using the item rules already built:** the whole tribe has to be present to take or place it;
+  one player alone is told to bring the whole tribe. So placing the shelter is a moment the tribe shares. This carries the whole-tribe
+  rule of 2026-12-02 onto the plan; the host can still lift it (2026-12-02). Tom: someone away on day one is "extremely unlikely", so not
+  a worry.
+- **A second shelter** is then simply the host putting a second plan in tree mail. This settles the parked "second shelter" item.
+- Tom: "Yes, we'll log it that way."
+
 ### 2026-12-13, 13:28 to 13:31 (call): events always close; the world holds where people are. A DECISION, NOT BUILT
 - **This REPLACES "events can run inside one another, and several at once" (2026-12-09, 23:15).**
 - **An idol or advantage play is an action inside its event**, not an event of its own (Tom: "that's happening within the tribal, so is
