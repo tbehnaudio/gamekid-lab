@@ -6389,6 +6389,14 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 07:22 (call): Zorro's sword breaks what a storm breaks. LOGGED, NOT BUILT
+- Asked what Zorro's swing does near a shelter or a player (Claude's pick: only what the machete cuts), Tom: "I actually want you to make it
+  so that Zorro's sword can destroy things that Storm destroys." So a swing at one thing that Break takes (catalog.js BUILDS, `storm: true`)
+  breaks that one thing, the same way Break does (crew.js): a chair or bench becomes a heap to repair at `TUNE.storm.repair` of its price;
+  the shelter's roof comes off and what is inside spills out; a raft breaks; a lit fire or trail torch goes out; a stone fire pit stays.
+  It still cuts what the machete cuts. Claude's pick: one swing does it (like Break, a moment), only in host mode.
+- Players hit by the swing: not said; as today.
+
 ### 2026-12-13, 07:21 (call): only Zorro has the sword. LOGGED, NOT BUILT
 - Tom: "No. Only Zorro can have the sword. It's just a prop for Zorro." So a sword lying on the ground can't be picked up, given, traded
   or stolen by a player; only the host takes it back. Checked: Zorro can tap A2 to lay the sword down (moves.js `putDown`), and nothing
