@@ -6389,6 +6389,14 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 16:24 (call): the "jury screen" is arriving at Ponderosa. A DECISION, NOT BUILT
+- The jury was mostly settled on 2026-12-03 to 05 (starts at the merge; jurors stay in the game at Ponderosa on Malolo and roam the
+  resort; they talk only to each other and the host; walked in at Tribal after the tribe sits; the final vote as a Tribal vote, read on
+  the spot). The gap: 2026-12-05 "a juror gets the jury screen, not the vote out screen", never said what that is.
+- **No screen of its own.** After the snuff the juror's game carries on: a boat takes them to Ponderosa and they are free to roam it.
+  That arrival is the "jury screen". Claude's pick; Tom: "Yes, that sounds right. And then they'll get to hang out there and have access
+  to it." Fits "events always close" (13:31): juror is a place and a status.
+
 ### 2026-12-13, 16:14 to 16:17 (call): the journal book: tearing out a page. A DECISION, NOT BUILT
 - Why the cue line moves (16:13, more): Tom, "I feel like people don't really see it up there." Above the backpack it sits between the
   screen and the thumbs. If it is still missed in testing, try somewhere else.
