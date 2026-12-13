@@ -6393,8 +6393,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - From 11:12 ("The crate needs a visual view just like the backpack"). **The crate view is the backpack screen reused**: the same squares,
   the same tap-to-move, drawn as a wooden crate. Tom: "That sounds about right ... we can do an art pass later."
 - Fitting the rules already set (Claude's corrections to what was said on the call): a crate holds **4** things (RULES, Containers), so
-  the view shows 4 squares, not more room; and anyone can open a crate, any tribe, as any container (no tribe lock, as mats can be
-  stolen). Day one's crate (machete, pot, flint) plus the shelter plans is exactly 4; more starting gear already means more crates
+  the view shows 4 squares, not more room; and anyone in the tribe can open it. No tribe lock is needed: the other tribe can never
+  reach your camp (Tom: "They would never be able to get in because of the boundaries"). Day one's crate (machete, pot, flint) plus the shelter plans is exactly 4; more starting gear already means more crates
   (2026-12-04).
 - **The point (Tom): "using icons ... instead of having to go through that little text menu."** Today a crate opens a text list; the view
   shows the things as pictures in squares.
