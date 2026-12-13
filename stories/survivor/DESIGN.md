@@ -6406,6 +6406,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   finalists are seated; 2 the jury walks in; 3 each speaker gets the mic, one at a time (Discord, 2026-12-04); 4 the jury votes (as a
   Tribal vote, 2026-12-03); 5 the host reads the votes on the spot; 6 the winner is crowned. Tom: "Yep. That sounds like how the show
   does it." The regular Tribal stays as it is.
+- **Step 3 is the show's three rounds** (16:30, Tom asked to check the show; Tom: "Yes, that's right ... in that proper order"): opening
+  statements, each finalist; then each juror's turn, a question to one finalist or all, or a speech; then closing statements, each
+  finalist. Then the jury votes. (As the research table had it, line "Final Tribal Council".)
 
 ### 2026-12-13, 16:14 to 16:17 (call): the journal book: tearing out a page. A DECISION, NOT BUILT
 - Why the cue line moves (16:13, more): Tom, "I feel like people don't really see it up there." Above the backpack it sits between the
