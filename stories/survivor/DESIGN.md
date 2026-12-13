@@ -6396,6 +6396,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
     spot is part of the fun. (It is won, not built: the marker only places it.)
   - **Sleep: 0.5 an hour, the roofed shelter's rate (`TUNE.sleep.roof`), at any hour, day or night, one player.** A real prize that does
     not make the shelter pointless. Rest mode as logged: the hammock pays all, night and day.
+  - **The principle** (16:35, Tom: "The hammock should just be a collection of the rules of the other rest things ... a very versatile and
+    beneficial ... resting tool"): it does what a mat does by night, what a chair does by day, and what a bench does for two. New rest
+    rules later should ask whether the hammock gets them too.
   - **Anyone can use it** (16:35, Tom: "No, anyone can use it"): not kept for the one who won it. Claude's reading: anyone, one at a
     time (it holds one, 12:47).
   - **Two in it, like the bench** (16:35, Tom: "The hammock should also work like a bench. Where if there's two people in it, then you both
