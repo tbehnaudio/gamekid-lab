@@ -6401,6 +6401,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **Decided: the batch stays at 2 canteens, and the bucket holds exactly one batch, 2 canteen loads** (one person, one trip, instead of
   two trips). This REPLACES Claude's reading of 3 for the bucket (12:50). The bucket is won. Tom: "That works for me ... we're going to
   maintain that reason."
+- **The bucket is tribe gear** (14:01, Tom: "Yes, the bucket is tribe gear"): the catalogue's `tribeTool` mark, as the machete, pot, flint
+  and spear: one a tribe, it goes home to camp by itself, so it is there for whoever is cooking.
 
 ### 2026-12-13, 13:56 (call): the journal keeps tree mail. A DECISION, NOT BUILT
 - Each tree mail, besides its scene and line as now, lands as a page in every addressed player's journal, stamped "Tree mail" and the
