@@ -6409,7 +6409,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **Writing your own note** (16:22 to 16:23): open the backpack, tap the journal in its corner, the book opens; the blank page at the
   back; tap it, the phone's keyboard comes up; type, done; stamped and kept as a page. Tom added: **"a button for a new note that just
   takes you to the ... last page, so you don't have to flip through everything."** Claude's reading: a picture, not words (a small quill
-  in the book's corner), so it keeps to "no button words on the game screen" (16:12) and "the buttons be the buttons"; to confirm.
+  in the book's corner), so it keeps to "no button words on the game screen" (16:12) and "the buttons be the buttons". Tom (16:24):
+  "that's probably the right thing." A quill it is.
 - Still open: flipping (DECIDED above, 16:21). Claude's pick: swipe or the D-pad, a page at a time, oldest first, newest at the back; each page its words, who
   wrote it, the day) and writing your own note (Claude's pick: a blank page at the back; tap it, the phone's keyboard comes up; signed
   with your name and the day).
