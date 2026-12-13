@@ -6404,8 +6404,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   hand, the hip or the backpack.
 - The hip: press and hold A2 ("Let's have pressing and holding A2 put it on the hip", 23:21; Tom chose it over his own button). A tap
   of A2 still puts the sword down, as anything; the tap should fire on letting go, so a hold never drops it first.
-- Open: drawing it from the hip (Claude: hold A2 with empty hands); the brim's second shade (the
-  sheet reads the brim solid black; the two shades are on the band above it) and the lighter crown top in the front arms-out frame.
+- The brim: solid black, a straight line across ("The brim is supposed to be black, I believe, just a straight line across", 23:22); the two
+  greys are the band above it.
+- Open: drawing it from the hip (Claude: hold A2 with empty hands).
 
 ### 2026-12-12, 22:30: the dive floor in blocks, from Tom's drawing. A DECISION, BUILT
 - Tom sent a drawing: "no more bedrock. this is the design i want now"; "dive distance not to scale ... you will have to make deeper ...
