@@ -6389,6 +6389,12 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 07:16 (call): a dropped snorkel stays where it lies. A DECISION
+- Tom: "since the snorkel is a reward that you win, it should ... follow the same anyone can pick it up rules that we have ... for pretty
+  much everything else." So a snorkel set down and left stays there, and anyone can pick it up; no going home on its own (settles the
+  tuning note "the snorkel going home when dropped and left": no). When its holder logs off it still goes home as the machete does
+  (2026-12-12; data.js `toolsHeld`), the same as other shared gear.
+
 ### 2026-12-13, 07:15 (call): does the crew move the gear? A QUESTION, NOT DECIDED
 - Tom asked: "The crew really moves the gear, and the players don't have to?" (first logged by mistake as a decision; he was asking).
 - Claude's answer from fans' records: mostly yes. The moving tribe goes straight to the chosen camp and its rewards, luxury items and
