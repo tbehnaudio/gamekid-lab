@@ -6389,6 +6389,24 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 12:59 to 13:01 (call): the auction's table, the platters, and the bids. DECISIONS (how he pictures it), NOT BUILT
+- **The table:** "they would see the table, and the table would be pretty large. And there could be different items on the table that are
+  visible."
+- **Platters are containers:** "we could also have those little platter trays ... something hidden in them. And actually, we already have
+  ... a container system. So those platters could just be like a container with an item in them." **One use:** "once you open it up, it
+  just kind of like poof disappears and now the item is there." **Anything can be inside:** "food ... or an advantage ... or a note ...
+  or ... a fishing pole ... anything the host wants to put in there."
+  - (C) So a platter is one more kind in the containers list (data.js `BOXES`): one slot, filled by the host as a crate is, gone when
+    opened. No new system.
+- **The player's screen:** "show that scene and then also have ... a bid button on there where they can bid and then a view also where it
+  shows ... what the bid is and ... who bid".
+- **The call is open** during it, as ORGs do today on a Zoom or Discord call (typing a bid and pressing enter to see who got in first, or
+  saying "I'm bidding" until the host closes it).
+- **The host sets the pace; nothing is automatic:** "the host is the one who's setting the pacing ... it's not going to be an automated
+  system but I do want the user interface to be ... tracking the player's bids." So the host opens and closes the bidding on each lot; the
+  game only keeps count of who bid what and when, and shows it.
+- Matches the shape of 12:58 (the host's SOLD). Asked: who opens a platter that is won, and who sees what is in it.
+
 ### 2026-12-13, 12:56 to 12:58 (call): the auction is run by its event. A DIRECTION, the shape PROPOSED, NOT BUILT
 - From the old list. There already: the season setting (off to begin with), its place the round after the merge, and the host's steps
   (gather, the group call, "The rules, and the money", "The items, one at a time", back to camp), with the rules as written: everybody
