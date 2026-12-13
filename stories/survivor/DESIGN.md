@@ -6405,6 +6405,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **The host sets the pace; nothing is automatic:** "the host is the one who's setting the pacing ... it's not going to be an automated
   system but I do want the user interface to be ... tracking the player's bids." So the host opens and closes the bidding on each lot; the
   game only keeps count of who bid what and when, and shows it.
+- **The whole table starts under a cloth, and the host uncovers it** (13:02). Claude's sketch had a cloth over a single covered lot (the
+  platters now do that job). Tom took it further: "that would be part of the event. Like when everyone gathers in, the table is covered
+  as standard practice, and then he uncovers the table to reveal platters and various other exposed items." So a step of the Auction
+  event, a host's button: the cloth comes off and everyone sees what is on the table, some of it bare and some under platters.
+  Two layers of hiding: the cloth (the whole table, till the host lifts it) and a platter (one lot, till it is opened).
 - Matches the shape of 12:58 (the host's SOLD). Asked: who opens a platter that is won, and who sees what is in it.
 
 ### 2026-12-13, 12:56 to 12:58 (call): the auction is run by its event. A DIRECTION, the shape PROPOSED, NOT BUILT
