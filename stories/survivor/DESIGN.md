@@ -6414,6 +6414,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
      plans are used up. Tom: "I get that this is a little bit of text, but this text is good in my opinion." (A deliberate exception to
      the few-words rule.)
   5. From there, building works as now.
+- **Changing your mind (13:41 to 13:42).** An agreement stands after you walk away, until the outline is moved. **A2 tap on the outline picks
+  it back up** (as A2 tap with empty hands already picks up what is in front, moves.js putDown), which clears every agreement and puts the
+  plans back in that player's hand to place again. A on the outline is "agree". No new buttons. A player who will not press A just holds it
+  up, and the tribe talks it out. Tom: "I like that" / "Ah, perfect. Good call."
 - Still open: do the chair, bench and raft plans stay in each player's own build menu (Claude's pick: yes; only the shelter is special)?
 
 ### 2026-12-13, 13:28 to 13:31 (call): events always close; the world holds where people are. A DECISION, NOT BUILT
