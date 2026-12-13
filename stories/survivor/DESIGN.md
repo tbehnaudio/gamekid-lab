@@ -6421,6 +6421,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **Only the shelter comes by crate** (13:43, Tom: "Only the shelter comes by crate. And is discussed in tree mail."). Chair, bench,
   raft and the rest stay in each player's own build menu. The plans use the item flag `tribeTool` (catalog.js: one a tribe, goes home by
   itself, as the machete), so going back to the crate on log-off is the system already there.
+- **At the merge (13:45).** Claude asked whether a fresh plan should come at the merge. Tom: "in the show, they just keep the shelter where
+  it is, they just join the camp." So merging into a tribe's existing camp keeps its shelter; no new plan. The Merge setting already lets
+  the host pick an existing camp or a fresh merge camp (2026-12-03); only the fresh-camp case is left open (see below).
 
 ### 2026-12-13, 13:28 to 13:31 (call): events always close; the world holds where people are. A DECISION, NOT BUILT
 - **This REPLACES "events can run inside one another, and several at once" (2026-12-09, 23:15).**
