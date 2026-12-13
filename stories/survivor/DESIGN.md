@@ -6439,6 +6439,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   it back up** (as A2 tap with empty hands already picks up what is in front, moves.js putDown), which clears every agreement and puts the
   plans back in that player's hand to place again. A on the outline is "agree". No new buttons. A player who will not press A just holds it
   up, and the tribe talks it out. Tom: "I like that" / "Ah, perfect. Good call."
+- **Computer players don't count (13:53).** Only real players have to agree; computer players are ignored. Tom: "Yes, go with that."
+  For the build: today a computer player starts the shelter's platform on its own (crew_bots.js `botPlace`, from its build list). With
+  real players in the tribe it no longer does; it helps fill the site once placed. A tribe of computer players only places it itself, as
+  now (Claude's, so a test island still gets a shelter).
 - **Only the shelter comes by crate** (13:43, Tom: "Only the shelter comes by crate. And is discussed in tree mail."). Chair, bench,
   raft and the rest stay in each player's own build menu. The plans use the item flag `tribeTool` (catalog.js: one a tribe, goes home by
   itself, as the machete), so going back to the crate on log-off is the system already there.
