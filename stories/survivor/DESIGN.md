@@ -6423,6 +6423,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   now (it was from the backpack, a kind at a time). Crate, sack and both baskets.
 - Tests: new `batch1_test.py` (30 checks), `batch1_host_test.py` (10). Changed for the new rules: `containers_test`, `shelter_test`,
   `hut_test`, `one_build_test`, `firepit_build_test`, `mk.py` (`hold_a`; SHELTER PLATFORM goes down with the plans).
+- 15:19, Tom on his phone: "Four slots, but I see no shelter plans." Found: a season set up before today only took the plans when Settings
+  was opened, so Begin could make the crates without them. FIXED: Begin adds them too, once. A season already begun still has none: the
+  host gives a set (Items, Gear, Shelter plans).
 - Not in this batch: the crate's art pass (Tom: "we can do an art pass later"); the plans' own picture is a stand-in.
 
 ### 2026-12-13, 13:59 to 14:01 (call): a pot of boiled food takes one bucketful; the bucket holds 2. A DECISION, NOT BUILT

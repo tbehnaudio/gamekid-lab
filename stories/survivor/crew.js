@@ -3113,6 +3113,7 @@
     /* NOBODY ON THE MAP YET (Tom, 2026-12-03: "when you begin, don't drop the players into their tribe yet ... the whole map would be blank ... fire off the animation and then everybody gets gathered at Monuriki and then from there you send everyone to their camps") */
     people.forEach(p => { if (p.cast) { p.away = true; p.hold = true; p.route = null; } });
     void xs; void ys; fitAll();
+    if (!S.rules.plans1) { S.rules.plans1 = 1; const have = S.rules.startItems || []; if (!have.includes('plans')) S.rules.startItems = have.concat(['plans']); }   // a season set up before the shelter plans takes them at Begin too, once (Tom, 2026-12-13, 15:19: "Four slots, but I see no shelter plans": it was only done when Settings was opened)
     campWells(); campFlints(); const put = startItems();
     /* DAY ONE'S TREE MAIL (Tom, 2026-12-13, 13:38: "in your crate, you'll find the building plans for your shelter. As a group, you must decide on where the shelter goes"): written into each tribe's tree mail at Begin when the plans are in the starting gear. No scene plays (nobody is on the set yet); it is there in Talk, and in the journal once the journal keeps tree mail. */
     if ((S.rules.startItems || []).includes('plans')) { S.talk = S.talk || []; S.tribes.forEach((tr, ti) => { if (S.cast.some(c => c.tribe === ti)) S.talk.unshift({ t: Date.now(), kind: 'mail', to: tr.name, text: PLANS_MAIL }); }); }
