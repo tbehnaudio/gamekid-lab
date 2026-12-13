@@ -6414,7 +6414,7 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   vote. So **the Tribal event always carries a fire-making step, and the host skips it every time but the final four's** (Tom: "the fire
   making would just always sit in a tribal council event. And the host would just skip it pretty much every time except for the last
   one"). There: the last immunity winner picks who they take; the other two make fire (the mini game, on their phones); first rope
-  through raises the flag; the loser goes straight to the jury. Fits 2026-12-?? ("a season setting, at the final four ... on the
+  through raises the flag; the loser goes straight to the jury. Fits what was decided before (13:05: "a season setting, at the final four ... on the
   schedule it looks like a Tribal").
 
 ### 2026-12-13, 16:14 to 16:17 (call): the journal book: tearing out a page. A DECISION, NOT BUILT
