@@ -501,6 +501,7 @@
     idol:    { hold: false, icon: p => { p.rect(2, 0, 4, 8, IN); p.rect(3, 1, 2, 6, BT); p.px(3, 2, RB); p.rect(3, 5, 2, 1, AM); } },
     advantage: { hold: false, icon: p => { p.rect(1, 1, 6, 6, IN); p.rect(2, 2, 4, 4, CR); p.rect(3, 3, 2, 1, IN); p.px(4, 5, RB); p.px(3, 5, RB); } },
     journal: { hold: false, icon: p => { p.rect(1, 0, 7, 8, IN); p.rect(2, 1, 5, 6, RB); p.rect(1, 0, 2, 8, IN); p.rect(3, 2, 3, 1, CR); p.rect(3, 4, 3, 1, CR); p.px(7, 7, PW); } },   // a small bound book (a stand-in)
+    plans: { icon: p => { p.rect(0, 1, 8, 6, IN); p.rect(1, 2, 6, 4, CR); p.rect(0, 1, 1, 6, WN); p.rect(7, 1, 1, 6, WN); p.px(2, 4, IN); p.px(3, 3, IN); p.px(4, 3, IN); p.px(5, 4, IN); p.rect(2, 5, 4, 1, PW); } },   // the shelter plans: a rolled sheet with a little roof drawn on it (Tom, 2026-12-13)
     snorkel: { icon: p => { p.rect(0, 2, 6, 4, IN); p.rect(1, 3, 4, 2, SK); p.rect(6, 3, 1, 2, IN); p.rect(7, 0, 1, 6, IN); p.px(7, 0, RB); p.px(2, 3, CR); } },   // a mask and its tube
     key:     { hold: false, icon: p => { p.rect(0, 1, 4, 4, IN); p.rect(1, 2, 2, 2, AM); p.px(1, 2, BT); p.rect(4, 2, 4, 2, IN); p.rect(4, 2, 3, 1, AM); p.rect(5, 4, 1, 2, IN); p.rect(7, 4, 1, 2, IN); p.px(5, 4, AM); } },   // a little brass key
     note:    { hold: false, icon: p => { p.rect(1, 0, 6, 8, IN); p.rect(2, 1, 4, 6, BT); p.rect(3, 2, 2, 1, WN); p.rect(3, 4, 2, 1, WN); } },
@@ -1098,6 +1099,15 @@
       G.rect(at.x - o, at.y - o, 16 + 2 * o, 1, col); G.rect(at.x - o, at.y + 15 + o, 16 + 2 * o, 1, col); G.rect(at.x - o, at.y - o, 1, 16 + 2 * o, col); G.rect(at.x + 15 + o, at.y - o, 1, 16 + 2 * o, col);
       if (!q.ok) { for (let k = 3; k < 13; k++) { G.rect(at.x + k, at.y + k, 1, 1, col); G.rect(at.x + 15 - k, at.y + k, 1, 1, col); } }
       G.rect(0, 132, 160, 12, IN); G.text(q.name.slice(0, 13), 3, 134, CR); G.text(q.ok ? 'A SET' : 'NO ROOM', 100, 134, q.ok ? EM : RB); },
+    /* THE SHELTER'S SPOT, BEING AGREED (Tom, 2026-12-13: "a see-through outline"): the thing's ghost on each of its tiles and one outline round
+       the lot, breathing. No bars: nothing goes in till the tribe has agreed. */
+    agreeSpot(x, y, wd, id, t) { const pic = G.ISLAND_ART[id];
+      if (pic) { let cv = ghost[id]; if (!cv) { const c = G.makeCanvas(16, 16); pic(c.p); cv = ghost[id] = c.c; } G.ctx.globalAlpha = 0.45; for (let i = 0; i < wd; i++) G.ctx.drawImage(cv, x + i * 16, y); G.ctx.globalAlpha = 1; }
+      const o = (t >> 3) & 1 ? 0 : 1, w = wd * 16;
+      G.rect(x - o, y - o, w + 2 * o, 1, EM); G.rect(x - o, y + 15 + o, w + 2 * o, 1, EM); G.rect(x - o, y - o, 1, 16 + 2 * o, EM); G.rect(x + w - 1 + o, y - o, 1, 16 + 2 * o, EM); },
+    /* a tribemate who has agreed: a small tick over their head */
+    agreeTick(x, y) { const X = x + 4, Y = y - 9; G.rect(X - 1, Y - 1, 9, 8, IN); G.rect(X, Y, 7, 6, CR);
+      [[1, 3], [2, 4], [3, 3], [4, 2], [5, 1]].forEach(([a, b]) => { G.rect(X + a, Y + b, 1, 1, EM); G.rect(X + a, Y + b + (a === 2 ? -1 : 0), 1, 1, EM); }); },
     /* sitting: the seat's posts and front edge, drawn over the sitter so he is in it, not on it. kind: 'chair', or a bench's left half 'bench' or right half 'bench_r' (a bench has a post only at its outer end) */
     seated(x, y, kind) { const L = kind !== 'bench_r', R = kind !== 'bench';
       if (L) { G.rect(x + 3, y + 7, 2, 7, IN); G.rect(x + 3, y + 8, 1, 5, MT); G.rect(x + 4, y + 13, 1, 1, IN); } if (R) { G.rect(x + 11, y + 7, 2, 7, IN); G.rect(x + 11, y + 8, 1, 5, MT); G.rect(x + 11, y + 13, 1, 1, IN); }
@@ -1178,6 +1188,19 @@
     { const x = PV.sx, y = PV.gy, on = q.at === 'hand'; G.rect(x, y, 22, 25, on ? (blink ? AM : CR) : IN); G.rect(x + 1, y + 1, 20, 23, CR); if (S.hand) icon(S.hand, x + 3, y + 2); G.text('HAND', x - 3, y + 27, IN); }
       G.rect(0, 104, 160, 40, CR); G.rect(0, 104, 160, 1, IN);
       G.text(S.name.slice(0, 25), 5, 108, IN); if (S.act) G.text(S.act, 5, 135, RB); G.text('B CLOSE', 113, 135, PW); },
+    /* A CONTAINER, OPENED (a crate, a sack, a basket): its boards, a square for each slot with the thing's picture and how many (past one),
+       the hands at the side, two lines at the foot. S: { kind, title, at, k (where the mark is), slots ([[id, n]]), n, cols, rows, hand, PV, name, act } */
+    box(S) { const PV = S.PV, blink = (G.tick >> 4) & 1, cw = PV.cw, ch = PV.ch, gx = Math.round((124 - S.cols * cw) / 2) + 2, gy = PV.gy + Math.round((3 - S.rows) * ch / 2);
+      const icon = (id, x, y) => { G.ctx.imageSmoothingEnabled = false; const ic = G.itemIcon(id); if (ic) G.ctx.drawImage(ic, x, y, ic.width * 2, ic.height * 2); };
+      G.rect(0, 0, 160, 144, WN); for (let i = 0; i < 6; i++) { G.rect(0, 14 + i * 15, 160, 1, IN); G.rect(0, 15 + i * 15, 160, 1, AM); }                 // the boards
+      [[3, 20], [154, 20], [3, 95], [154, 95]].forEach(([x, y]) => { G.rect(x, y, 3, 3, IN); G.rect(x + 1, y + 1, 1, 1, PW); });                           // nails
+      G.rect(0, 0, 160, 14, IN); G.text(S.title + '  ' + S.slots.length + ' OF ' + S.n, 5, 3, CR);
+      G.rect(gx - 3, gy - 2, cw * S.cols + 4, ch * S.rows + 4, IN);
+      for (let i = 0; i < S.n; i++) { const k = i % S.cols, r = Math.floor(i / S.cols), x = gx + k * cw, y = gy + r * ch, on = S.at === 'grid' && S.k === i, s = S.slots[i];
+        G.rect(x, y, cw - 2, ch - 2, on ? (blink ? AM : CR) : WN); G.rect(x + 1, y + 1, cw - 4, ch - 4, on ? CR : PE); if (s) { icon(s[0], x + 7, y + 4); if (s[1] > 1) G.text(String(s[1]), x + cw - 5 - String(s[1]).length * 6, y + ch - 11, IN); } }
+      { const x = PV.sx, y = PV.gy, on = S.at === 'hand'; G.rect(x, y, 22, 25, on ? (blink ? AM : CR) : IN); G.rect(x + 1, y + 1, 20, 23, CR); if (S.hand) icon(S.hand, x + 3, y + 2); G.text('HAND', x - 3, y + 27, IN); }
+      G.rect(0, 104, 160, 40, CR); G.rect(0, 104, 160, 1, IN);
+      G.text(S.name.slice(0, 25), 5, 108, IN); if (S.act) G.text(S.act, 5, 135, RB); G.text('A2 CARRY', 5, 122, PW); G.text('B CLOSE', 113, 135, PW); },
     /* THE SET MAP: a sheet folded like an accordion and opened out; the ground round him, only where a light reaches; each fire as a flame;
        himself a red dot in the middle. S: { W (the sheet's layout), at (where he is, and at.out: out on the island), lights ([x, y, kind]), lit(lights, x, y) } */
     map(S) { const W = S.W, T = W.t, at = S.at, cols = W.w / T, rows = W.h / T, x0 = at.x - (cols >> 1), y0 = at.y - (rows >> 1), L = S.lights, mapLit = S.lit;

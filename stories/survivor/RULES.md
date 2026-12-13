@@ -96,7 +96,7 @@ See it all on `survivor_balance.html`.
 
 ## Player basics
 - Starts with: backpack, empty canteen, map. No mat. Same plain figure, tribe-colour shirt and headband.
-- Hands (Zelda): A picks up what lies in front, or uses what is held; at a pier's edge facing open water (no boat there, backpack off) it jumps you in. A2 tap puts down (in the pale shallows it lies on the bottom; over the blue it sinks); A2 held puts what is held in the backpack (a spear's fish first; Zorro's sword to his hip). B2 tap = crouch.
+- Hands (Zelda): A picks up what lies in front, or uses what is held; at a thing being built a tap of A puts in the one piece in your hand and HOLD A puts in everything that applies from hand and backpack (2026-12-13; A waits for the let-go only there); at a pier's edge facing open water (no boat there, backpack off) it jumps you in. A2 tap puts down (in the pale shallows it lies on the bottom; over the blue it sinks); A2 held puts what is held in the backpack (a spear's fish first; Zorro's sword to his hip). B2 tap = crouch.
 - Idols, notes and advantages go straight to the backpack.
 - No slower walking while carrying. B tap kicks, B held runs.
 - A held thing sits steady at the side. A blade is always in the right hand.
@@ -123,7 +123,7 @@ See it all on `survivor_balance.html`.
 - A second mat is carried in the hands, never in the backpack (BUILT 2026-12-11): the backpack has one place for a mat.
 
 ## Tribe tools
-- Machete, pot, flint, fishing spear. No tool rack.
+- Machete, pot, flint, fishing spear, shelter plans (2026-12-13; these go back into the crate, the rest to the landing). No tool rack.
 - They never leave with a player. Voted out, removed, or game closed for 30 seconds: the tool goes to the tribe's landing.
 - The host can place a tool on the ground anywhere.
 
@@ -198,6 +198,7 @@ See it all on `survivor_balance.html`.
 
 ## Building
 - Backpack, BUILD. Marker: D-pad moves it, green ok, red no, reach 3 tiles. A sets, B lets go.
+- Filling (2026-12-13): tap A adds the one piece in your hand, never from the backpack. HOLD A dumps all that applies, and does nothing else anywhere. A platform or fire pit with something going up on it is used as ever on a tap; its outline and bars show only while A is held or for a moment after.
 - A site shows a bar per resource. Anyone adds. Full means built.
 - A tribe builds its own fire pit: 8 stones (C).
 - Stones are their own thing to find, never under the grub rocks (Tom, 2026-12-09). A stone patch never blocks the way (2026-12-11). A camp has 8 patches on the beach and 16 inland (C). A picks one up.
@@ -215,11 +216,12 @@ See it all on `survivor_balance.html`.
 - Buildable today: trail torch, firewood rack, torch stand, table, chair. Woven, the same way: sleeping mat, baskets.
 - Rack: holds 16 sticks, firewood only. Table: 12 loose things. Torch stand: 6 tribal torches, your own only.
 - TODO carrying built things: 1 person = trail torch, rack, chair, raft. 2 = bench, torch stand, table. Whole tribe = shelter. First to grab steers.
-- TODO shelter: whole tribe logged in and at camp to set and fill it.
+- Shelter (BUILT 2026-12-13): not on BUILD. One set of SHELTER PLANS a tribe, in its crate on day one (tree mail says so). Plans in hand, A marks the spot. Every real tribemate presses A on it to agree (a tick shows over each who has; computer players do not count; the host's A settles it at once). A2 picks the spot back up: plans in hand, agreements gone. Agreed, the plans are used up and it fills like any site. Walls and roof are still on BUILD, one step at a time. Plans left with a player who logs off go back into the crate. A second shelter: the host gives another set of plans.
 - TODO bench: seats two, built by two. Two seated earn 1 an hour each (2026-12-11), 2 hours a day at most.
 - Hammock: reward only.
 
 ## Containers
+- Containers open as squares with pictures, your hands at the side (2026-12-13): A on a square takes one out, A on your hands puts it in, A2 carries the container.
 - Crate: gear, 4 slots, one thing each. Sack: one food, 18. Basket: a little mixed food. Table: 12 loose things.
 - No container inside a container. None on a table. Players never build crates or sacks.
 - Anyone can carry a container. Contents stay inside. The host can put one thing past full.
@@ -390,7 +392,7 @@ See it all on `survivor_balance.html`.
 - Settings foot never scrolls and never changes size (BUILT 2026-12-11): one row, 36 high, three fixed equal slots: Begin or End season; Demo; Clear board. What does not apply is greyed in its place. End season and Clear board turn to OK? for 4 s, in place. No password.
 - Players tab starts empty. Plus adds a line. A tribe is six slots.
 - Tribes start with: Usual (machete, pot, flint, rice in a sack), then Gear, Comfort, Advantages.
-- A new season: 26 days, and tribes start with a pot, a machete and a flint (BUILT 2026-12-11; `schedule.js` DEFAULTS, `TUNE.start.items`). The host can change both. The flint rock is unchanged.
+- A new season: 26 days, and tribes start with a pot, a machete, a flint and the shelter plans (2026-12-13) (BUILT 2026-12-11; `schedule.js` DEFAULTS, `TUNE.start.items`). The host can change both. The flint rock is unchanged.
 - Schedule on a player's card (Settings, Players): Grinder, Regular, Casual, Always (BUILT 2026-12-11). Always is never rolled.
 - Items, In play (was Placed; BUILT 2026-12-11): what stands on the map as before, and one line a kind with a count for everything loose: on the ground, in a crate or hiding place, in every backpack, with the host. Gear and advantages first (C). Not what the island lays (snails, crabs, the flint rock) nor a game's pieces. On each: Go to it, Take (into the host's backpack, no limit), Remove (OK? first (C)), Give to (pick a player).
 - The host's backpack is the host page's own list (`crew.hostPack`), not his roaming figure's pack (C).

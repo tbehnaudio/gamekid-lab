@@ -474,7 +474,9 @@
      game drops them from its backpack when it is next there. */
   const GRACE = window.SURVIVOR_CATALOG.TUNE.away.graceMs, lastAlive = {};   // (catalog.js, TUNE.away)
   function layHome(tr, item) {                                    // onto the sand at the tribe's landing, or the nearest free ground beside it
-    const b = tr && G.islandBeach && G.islandBeach(tr.camp); if (!b) return false; const taken = (x, y) => (crew.ground || []).some(g => g.map === 'world' && g.x === x && g.y === y) || crew.things.some(c => c.map === 'world' && c.x === x && c.y === y);
+    const b = tr && G.islandBeach && G.islandBeach(tr.camp); if (!b) return false;
+    /* THE SHELTER PLANS GO BACK INTO THE CRATE (Tom, 2026-12-13, 13:43: "if they log off with the plans, they just ... go back into the crate"): the tribe's own starting crate if it has a square free, else any crate at their camp, else the landing as the rest */
+    if (item === 'plans' && BX()) { const ti = crew.season ? crew.season.tribes.indexOf(tr) : -1, camp = G.survivorCampOf && G.survivorCampOf(b.x, b.y), cs = crew.things.filter(c => c.kind === 'crate' && c.map === 'world' && BX().room(c, 'plans') > 0 && (c.start === ti || (camp && G.survivorCampOf(c.x, c.y) === camp))).sort((p, q) => (q.start === ti) - (p.start === ti)); if (cs[0] && BX().put(cs[0], 'plans', 1)) return true; } const taken = (x, y) => (crew.ground || []).some(g => g.map === 'world' && g.x === x && g.y === y) || crew.things.some(c => c.map === 'world' && c.x === x && c.y === y);
     for (let r = 0; r <= 4; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const x = b.x + dx, y = b.y + dy; if (!'sgp'.includes(String(G.islandGround(x, y))) || taken(x, y)) continue;
       (crew.ground = crew.ground || []).push({ map: 'world', x, y, item, by: 'TRIBE' }); return true; }
     return false;
@@ -3087,6 +3089,7 @@
       crew.things.push({ id: 't' + Date.now().toString(36) + 'w' + ti, map: 'world', x: at.x, y: at.y, kind: 'well', holds: null, need: 1, found: null, fixed: true }); n++; });
     return n;
   }
+  const PLANS_MAIL = 'In your crate you will find the plans for your shelter. As a tribe, decide where it goes.';
   function startItems() {
     const S = crew.season, ids = (S.rules.startItems || []).filter(id => HOLDS.some(q => q[0] === id)); if (!ids.length) return 0;
     const DEF = TAB('BOXES'), sacked = ids.filter(id => (G.SURVIVOR_NEEDS_BOX || {})[id]), gear = ids.filter(id => !sacked.includes(id)), per = DEF.crate.cap[0];
@@ -3111,6 +3114,8 @@
     people.forEach(p => { if (p.cast) { p.away = true; p.hold = true; p.route = null; } });
     void xs; void ys; fitAll();
     campWells(); campFlints(); const put = startItems();
+    /* DAY ONE'S TREE MAIL (Tom, 2026-12-13, 13:38: "in your crate, you'll find the building plans for your shelter. As a group, you must decide on where the shelter goes"): written into each tribe's tree mail at Begin when the plans are in the starting gear. No scene plays (nobody is on the set yet); it is there in Talk, and in the journal once the journal keeps tree mail. */
+    if ((S.rules.startItems || []).includes('plans')) { S.talk = S.talk || []; S.tribes.forEach((tr, ti) => { if (S.cast.some(c => c.tribe === ti)) S.talk.unshift({ t: Date.now(), kind: 'mail', to: tr.name, text: PLANS_MAIL }); }); }
     save(); say('The season has begun. Nobody is on the set yet: play The opening in Events to bring them in.' + (put ? ' ' + put + ' starting items are at the camps.' : ''));
   }
   /* RESET EVERYTHING (Tom, 2026-12-02: "i need a way to hard reset the game to total reset. mat and all everything to nothing ...
@@ -3292,6 +3297,7 @@
       if (!S.begun && S.rules.dflt !== 3) { S.rules.dflt = 3;   /* (3: the first pass, 2, only replaced a Days of exactly 3 and a start of exactly Nothing, and missed Tom's phone: "the flint is not starting by default ... And the default wasn't set to 26. I had to set that myself", 16:08. Once, and whatever was stored: Days 26, and the pot, the machete and the flint added to what the tribes start with.) */
         const want = window.SURVIVOR_CATALOG.TUNE.start.items, have = S.rules.startItems || []; S.rules.startItems = have.concat(want.filter(k => !have.includes(k)));
         if (crew.schedule && crew.schedule.set && crew.schedule.set.days !== SCH.DEFAULTS.days) { crew.schedule.set.days = SCH.DEFAULTS.days; setup = null; crew.schedule = SCH.build(Object.assign({}, crew.schedule.set)); } quiet(); }
+      if (!S.begun && !S.rules.plans1) { S.rules.plans1 = 1; const have = S.rules.startItems || []; if (!have.includes('plans')) S.rules.startItems = have.concat(['plans']); quiet(); }   // a season set up before the shelter plans (2026-12-13) takes them, once: without them a tribe has no way to a shelter
       if (!setup) setup = Object.assign({}, SCH.DEFAULTS, { start: today() }, crew.schedule ? crew.schedule.set : {});
       const lay = () => { Object.assign(setup, SEA.forSchedule(S.rules), { players: S.cast.length }); delete setup.basic; crew.schedule = SCH.build(setup); openEv = null; quiet(); };
       if (!crew.schedule || (!S.begun && !crew.schedule.edited && (crew.schedule.set.players !== S.cast.length || crew.schedule.days.some(d => d.events.length)))) lay();   // none yet, the cast changed, or an old one with a timetable is still stored

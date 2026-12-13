@@ -39,7 +39,7 @@ def pick(word):
 def place(word):
     n = pick(word); p = ev("() => G.survivorPlacing()")
     pg.keyboard.press("z"); pg.wait_for_timeout(600); close("x"); return n, p
-A = lambda: (pg.keyboard.press("z"), pg.wait_for_timeout(700), close("x"))
+A = lambda: (pg.keyboard.down("z"), pg.wait_for_timeout(420), pg.keyboard.up("z"), pg.wait_for_timeout(700), close("x"))   # HOLD A (2026-12-13): at a marker all that is carried goes in; anywhere else it is a plain press
 ev("() => { const f = G.S.flags; f.hand = null; ['twine', 'leaf', 'bamboo', 'net', 'pole', 'mat', 'fish', 'coconut'].forEach(k => { f[k] = 0; }); f.doer = {}; }")
 # ---- THE NET: three loads of ten
 n, p = place("TWINE NET")

@@ -118,7 +118,7 @@
     if (!G.S.flags.packAt) { G.survivorPackShake = Date.now(); G.audio.sfx('bump'); return true; }
     if (G.things.blocked(G.mapId, q.x, q.y) || (G.SWIM_SOLID || G.SOLID).has(G.map.t[q.y][q.x])) { G.audio.sfx('bump'); return true; }
     const d = DIRS[P.dir]; P.mx = d[0]; P.my = d[1]; P.prog = 0; P.moving = true; P.speed = 1; G.audio.sfx('door'); return true; }
-  function putDown() { const h = H(); if (!h) return; if (h.hand()) { h.setDown(); return; } facing(['loose']); if (h.grab()) return;
+  function putDown() { const h = H(); if (!h) return; if (h.hand()) { h.setDown(); return; } if (G.survivorPlansLift && G.survivorPlansLift()) return;   /* the shelter's spot, not yet agreed: it comes back up as the plans (data.js) */ facing(['loose']); if (h.grab()) return;
     if (G.HOSTMODE && G.S.flags.swordHip && G.survivorHands.toHand('sword')) { G.S.flags.swordHip = false; G.survivorWear && G.survivorWear(); G.audio.sfx('select'); G.autosave && G.autosave(); return; }   // Zorro: nothing to pick up, so the sword comes from his hip
     G.audio.sfx('bump'); }
   /* ZORRO'S HIP (Tom, 2026-12-12, 23:21: "Let's have pressing and holding A2 put it on the hip"; 23:22: with empty hands the same draws it, here a
@@ -129,7 +129,10 @@
      hip. Empty hands: nothing here, the reach shows while it is held. */
   function packHold() { const h = H(); if (!h || !h.hand()) return; if (G.HOSTMODE && h.hand() === 'sword') return zorroHip(); if (G.survivorPackHand) G.survivorPackHand(); }
   G.story.controls = {
-    a:  { tap: hitA },
+    /* HOLD A ADDS (Tom, 2026-12-13, 13:52: "press and hold A ... a fast shortcut to dump your resources into your build"; "pressing and
+       holding A wouldn't do anything else"). A waits for the let-go only when he faces a thing that takes materials (holdWhen); everywhere
+       else it acts on the press, as ever. The rules: data.js, addTarget. */
+    a:  { tap: hitA, hold: () => G.survivorAddHold && G.survivorAddHold(), holdWhen: () => !!(G.survivorAddAt && G.survivorAddAt()) },
     a2: { tap: putDown, hold: packHold },               // a tap waits for the let-go, so a hold never sets the thing down first
     b:  { hold: 'run' },                                  // the kick is on the press itself (below): standing or crouched it comes out at once
     b2: { tap: () => { crouchOn = !crouchOn; G.audio.sfx('move'); }, hold: () => { crouchOn = false; }, letgo: () => {} },  // tap: down and stays down, tap again: up. Held: crouched while it is down

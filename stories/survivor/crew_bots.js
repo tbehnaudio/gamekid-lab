@@ -390,7 +390,11 @@
   const projOf = c => c.kind === 'site' ? c : (c.up && !c.of ? c.up : null);   // (an upgrade: the roof on a platform, the big fire on a pit)   // the record that holds need and got
   const lackOf = (c, who) => { const u = projOf(c); if (!u) return {}; const B = MK(u.makes), n = typeof u.need === 'number' ? { bamboo: u.need } : (u.need || {}), g = typeof u.got === 'number' ? { bamboo: u.got } : (u.got || {}), mine = B.pair && who ? ((u.gave || {})[who] || {}) : null, out = {};
     PROJ.forEach(k => { let m = (n[k] || 0) - (g[k] || 0); if (mine) m = Math.min(m, Math.ceil((n[k] || 0) / 2) - (mine[k] || 0)); if (m > 0) out[k] = m; }); return out; };
-  const botProject = p => HOST.crew.things.find(c => c.map === 'world' && !c.of && nearHome(p, c) && projOf(c) && Object.keys(lackOf(c, p.who)).length && !botClaim['site' + c.id]) || null;
+  /* THE SHELTER IS THE REAL PLAYERS' TO PLACE (Tom, 2026-12-13, 13:53: "computer players don't matter"): in a tribe with a real player the
+     computer players never start the platform, and leave its spot alone till the tribe has agreed it (c.agree, data.js); then they help
+     fill it. A tribe of computer players only starts its own, as before. */
+  const hasReal = p => { const S = HOST.crew.season; return !!(S && p.cast && (S.cast || []).some(c => c.tribe === p.cast.tribe && c.cpu === false && !c.out)); };
+  const botProject = p => HOST.crew.things.find(c => c.map === 'world' && !c.of && !c.agree && nearHome(p, c) && projOf(c) && Object.keys(lackOf(c, p.who)).length && !botClaim['site' + c.id]) || null;
   /* in, as the game does it: the pieces given, the deeds and the doer points; finished when nothing is lacking (data.js, siteGive and upGive) */
   function projGive(c, p, k, m) { const u = projOf(c); if (!u || m <= 0) return 0; m = Math.min(m, lackOf(c, p.who)[k] || 0); if (m <= 0) return 0;
     u.need = typeof u.need === 'number' ? { bamboo: u.need } : u.need; u.got = typeof u.got === 'number' ? { bamboo: u.got } : (u.got || {}); u.got[k] = (u.got[k] || 0) + m;
@@ -402,7 +406,7 @@
       else { const mk = u.makes; delete c.up; if (c.owes && c.owes.length) { c.up = c.owes.shift(); if (!c.owes.length) delete c.owes; } if (B.sets) { c[B.sets] = true; HOST.quiet(); return m; } c.kind = mk; if (mk === 'shelter') c.wear = { v: 0, t: Date.now() }; HOST.crew.things.filter(q => q.of === c.id).forEach(q => { q.kind = mk; }); } }
     HOST.quiet(); return m; }
   const startedNear = (p, id) => { const B = (HOST.TAB('BUILDS'))[id] || {}; return HOST.crew.things.some(c => c.map === 'world' && nearHome(p, c) && (c.kind === id || (B.sets && c[B.sets]) || (c.kind === 'site' && c.makes === id) || (c.up && c.up.makes === id))); };
-  const botNext = (p, only) => BRAIN.want.find(id => { const B = (HOST.TAB('BUILDS'))[id]; if (!B || startedNear(p, id) || (only && !only(id))) return false; if (B.on) return HOST.crew.things.some(c => c.map === 'world' && c.kind === B.on && !c.of && !c.up && !(B.sets && c[B.sets]) && (!B.after || c[B.after]) && nearHome(p, c)); return true; }) || null;
+  const botNext = (p, only) => BRAIN.want.find(id => { const B = (HOST.TAB('BUILDS'))[id]; if (!B || startedNear(p, id) || (only && !only(id)) || (B.plans && hasReal(p))) return false; if (B.on) return HOST.crew.things.some(c => c.map === 'world' && c.kind === B.on && !c.of && !c.up && !(B.sets && c[B.sets]) && (!B.after || c[B.after]) && nearHome(p, c)); return true; }) || null;
   /* where a new one goes: on a platform with no roof going up (the roof); in the shallows close to shore (the trap); else open ground by the landing, as wide as it is */
   function botPlace(p, id) { const B = (HOST.TAB('BUILDS'))[id], mk = { id: 'b' + Date.now().toString(36) + Math.floor(Math.random() * 999), kind: 'site', makes: id, need: Object.assign({}, B.needs), got: {}, holds: null, found: null, by: p.who };
     if (B.on) { const r = HOST.crew.things.find(c => c.map === 'world' && c.kind === B.on && !c.of && !c.up && !(B.sets && c[B.sets]) && (!B.after || c[B.after]) && nearHome(p, c)); if (!r) return null; r.up = { makes: id, need: Object.assign({}, B.needs), got: {}, by: p.who }; HOST.quiet(); return r; }
@@ -810,5 +814,5 @@
       botThink(p);
     });
   }
-  window.SURVIVOR_BOTS = { botWater, bedFree, BOTS, botsMode, isBot, botFree, stepOfV, botBelly, GK, dayKey, botLand, palmGapsAt, botClaim, nearestOf, botPack, botToolsBack, EATS, cookPlan, botCook, GROW, frondsOf, leavesOf, torchSpot, botDone, BRAIN, lvlOfW, botThirst, stickN, canesAt, botSpot, botPlace, botNext, lackOf, botScores, botThink, botRegard, botPick, stepBots };
+  window.SURVIVOR_BOTS = { botNext, botProject, botWater, bedFree, BOTS, botsMode, isBot, botFree, stepOfV, botBelly, GK, dayKey, botLand, palmGapsAt, botClaim, nearestOf, botPack, botToolsBack, EATS, cookPlan, botCook, GROW, frondsOf, leavesOf, torchSpot, botDone, BRAIN, lvlOfW, botThirst, stickN, canesAt, botSpot, botPlace, botNext, lackOf, botScores, botThink, botRegard, botPick, stepBots };
 })();

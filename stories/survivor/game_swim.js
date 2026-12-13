@@ -86,7 +86,6 @@
   let shook = 0;
   function blocked(map, x, y) {
     if (!G.map || !G.map.world || map !== G.mapId || (G.S && F().boat)) return false;
-    if (G.survivorUpBlocked && G.survivorUpBlocked(map, x, y)) return true;   // (not the sea's rule: a platform with walls or a roof going up on it is solid till they are done, data.js; this is the one block hook)
     const w = G.map.world, wx = w.x0 + x, wy = w.y0 + y, t = ground(wx, wy);
     if (G.S && F().raft) { if (t === 'R') return !onReef(wx, wy); if (!WET(t)) return true; }   // the raft stays on the water (and floats over your reef): A at the sand steps you off
     if (!WET(t)) { const h = here(); return t === 'p' && !!h && WET(ground(h[0], h[1])) && !(G.S && F().raft); }   // out of the water on the beach only, never up a pier ("Place to jump from", 18:33)
