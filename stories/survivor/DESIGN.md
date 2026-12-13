@@ -6431,6 +6431,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - 15:22, Tom: "it just throws it right back down on the ground immediately." Claude's reading (not confirmed by him): A2 in a container's
   view lifted it on the press, and the let-go of that same press set it down again. FIXED so (`justUp`): a thing that came up on a press
   of A2 is not set down by that press; the same for the shelter's spot picked back up.
+- 15:29 to 15:30, Tom: picking up a crate "wouldn't happen when you're in the crate view. That happens when you're standing next to it";
+  "It would be like grab". BUILT: A2 does nothing in a container's view (the "A2 CARRY" line is gone); standing at a container with empty
+  hands, a tap of A2 lifts it, what is in it untouched (`G.survivorBoxGrab`, from `moves.js` `putDown`). The line over the screen there
+  says "A Open, A2 Grab". The little fork on an empty crate is its lid, off and leaning on a corner (its picture since 2026-12-11).
 - Not in this batch: the crate's art pass (Tom: "we can do an art pass later"); the plans' own picture is a stand-in.
 
 ### 2026-12-13, 13:59 to 14:01 (call): a pot of boiled food takes one bucketful; the bucket holds 2. A DECISION, NOT BUILT

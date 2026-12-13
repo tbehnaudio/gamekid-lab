@@ -675,7 +675,6 @@
         if (q.tap) { const t = q.tap; q.tap = null; if (t.at === 'shut') break; const same = t.at === q.at && (t.at === 'hand' || t.k === q.k); q.at = t.at; if (t.at === 'grid') q.k = t.k; if (same) b = 'a'; else { G.audio.sfx('move'); continue; } }
         if (!b) continue;
         if (b === 'b' || b === 'start') break;
-        if (b === 'a2') { boxView = null; justUp = Date.now(); return boxLift(c); }   // the whole container, into your hands
         if (b === 'a') {
           if (q.at === 'hand') {
             const id = f.hand; if (!id) { G.audio.sfx('bump'); continue; }
@@ -705,6 +704,11 @@
     const k = Math.floor((x - o.gx) / PV.cw), row = Math.floor((y - o.gy) / PV.ch), i = row * g.cols + k;
     if (k >= 0 && k < g.cols && row >= 0 && row < g.rows && i < g.n) q.tap = { at: 'grid', k: i };
   }, true);
+  /* A2 AT A CONTAINER PICKS IT UP (Tom, 2026-12-13, 15:29: "That wouldn't happen when you're in the crate view. That happens when you're
+     standing next to it"; "It would be like grab"). Empty hands, facing a crate, a sack or a basket: a tap of A2 lifts it, what is in it
+     untouched, as A2 grabs anything lying in front. Opening it is A. */
+  G.survivorBoxGrab = () => { if (F().hand || !G.player) return false; const q = front(), l = lyingAt(G.mapId, q.x, q.y); if (!l || !boxKind(l.item)) return false;
+    const c = crewAt(G.mapId, q.x, q.y); if (!c || !BOXES[c.kind]) return false; justUp = Date.now(); boxLift(c); return true; };
   G.survivorBoxView = () => boxView ? { at: boxView.at, k: boxView.k, kind: boxView.c.kind, slots: boxSlots(boxView.c).map(s => s.slice()) } : null;   // (tests)
   const layAt = (p, item) => ISLAND.rooms(p).forEach(r => lay(r[0], r[1], r[2], item));
   const liftAt = p => ISLAND.rooms(p).forEach(r => lift(r[0], r[1], r[2]));
@@ -2030,7 +2034,7 @@
     const id = hand(), q = front();
     const ag = agreeLine(q); if (ag) return ag;                  // the shelter's spot, being agreed (THE SHELTER PLANS)
     const tgt = addTarget(), more = !!tgt && (tgt.site ? siteWants(tgt.site) : upWants(tgt.up.up)).some(k => (F()[k] || 0) > 0);   // the backpack has what it wants: HOLD A puts it all in
-    if (!id) { const l = lyingAt(G.mapId, q.x, q.y); if (l && WORD[l.item]) return '{A} TAKE'; return more ? 'HOLD {A} ADD' : ''; }
+    if (!id) { const l = lyingAt(G.mapId, q.x, q.y); if (l && WORD[l.item]) return '{A} TAKE'; if (l && boxKind(l.item)) return '{A} OPEN  {A2} GRAB'; return more ? 'HOLD {A} ADD' : ''; }
     const lvl = eatLevel(id), solid = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y);
     let a = '';
     if (/^(site|heap)/.test((lyingAt(G.mapId, q.x, q.y) || {}).item || '')) { let c = crewAt(G.mapId, q.x, q.y); if (c && c.kind === 'siteend') c = crew.things.find(k => k.id === c.of); a = c && c.kind === 'site' && !c.agree && tapGive(() => canGive(c)) ? 'ADD' : ''; }

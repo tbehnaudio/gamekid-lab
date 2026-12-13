@@ -1200,7 +1200,7 @@
         G.rect(x, y, cw - 2, ch - 2, on ? (blink ? AM : CR) : WN); G.rect(x + 1, y + 1, cw - 4, ch - 4, on ? CR : PE); if (s) { icon(s[0], x + 7, y + 4); if (s[1] > 1) G.text(String(s[1]), x + cw - 5 - String(s[1]).length * 6, y + ch - 11, IN); } }
       { const x = PV.sx, y = PV.gy, on = S.at === 'hand'; G.rect(x, y, 22, 25, on ? (blink ? AM : CR) : IN); G.rect(x + 1, y + 1, 20, 23, CR); if (S.hand) icon(S.hand, x + 3, y + 2); G.text('HAND', x - 3, y + 27, IN); }
       G.rect(0, 104, 160, 40, CR); G.rect(0, 104, 160, 1, IN);
-      G.text(S.name.slice(0, 25), 5, 108, IN); if (S.act) G.text(S.act, 5, 135, RB); G.text('A2 CARRY', 5, 122, PW); G.text('B CLOSE', 113, 135, PW); },
+      G.text(S.name.slice(0, 25), 5, 108, IN); if (S.act) G.text(S.act, 5, 135, RB); G.text('B CLOSE', 113, 135, PW); },
     /* THE SET MAP: a sheet folded like an accordion and opened out; the ground round him, only where a light reaches; each fire as a flame;
        himself a red dot in the middle. S: { W (the sheet's layout), at (where he is, and at.out: out on the island), lights ([x, y, kind]), lit(lights, x, y) } */
     map(S) { const W = S.W, T = W.t, at = S.at, cols = W.w / T, rows = W.h / T, x0 = at.x - (cols >> 1), y0 = at.y - (rows >> 1), L = S.lights, mapLit = S.lit;
