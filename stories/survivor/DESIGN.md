@@ -6389,6 +6389,27 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 16:38, "Build": the controls. BUILT
+- **No button words on the game picture** (16:12). The backpack, table and container views and the build marker no longer draw "A TAKE",
+  "B CLOSE", "A SET", "NO ROOM" (`story_art.js`); what A and B do there is on the console line (`data.js`, `cueIs`, `viewCue`). A marker
+  that cannot go still shows red and crossed. First-time hints that name a button are not shown (the line says it); two toasts lost their
+  button words ("NO BACKPACK ON YOU", "TORCH IN ITS HOLDER").
+- **The console line sits under the screen, just above the backpack button, on every phone** (16:13; `placePrompt`). With no room in
+  that gap it sits beside the button, as before.
+- **A tap of A at a container with something in your hand puts it in a free square and opens the view on it** (16:00); full, or a thing
+  that may not go in, it only opens (`boxUse`).
+- **A2 picks up a chair** (15:46), as a container: empty hands, facing it, a tap of A2; it rides in the hands, never the backpack, and A2
+  sets it down whole in front (`LUG`, `lugged`). Not while someone sits in it. The line facing a chair says "A Sit, A2 Grab". A bench
+  bumps: it takes two (2026-12-07), not built.
+- **Giving from the hand** (15:58, 16:00): a tap of A facing a player holds out what you hold (it stays in your hand; the line says "Held
+  out"); they see it over your head and a tap of A facing you takes it (what they held goes into their backpack, else beside them).
+  Walking away, either of you, or your hand changing, ends it. A computer player takes it at once (a gift, as before). `crew.offers`;
+  the host page now tells each game which players are computer players (`cast` message, `cpu`).
+- **Kept, and why:** the backpack's GIVE stays for now, for what cannot be held yet (an idol, an advantage, a note). Those become
+  holdable with the parcel (the journal batch); then GIVE in the backpack can go. Likewise "a note in a full hand goes to the journal"
+  waits for notes that can be held.
+- Tests: new `controls_test.py` (19 checks).
+
 ### 2026-12-13, 16:34 (call): the hammock: where it hangs and what it pays. A DECISION, NOT BUILT
 - The two things left open at 12:47 (Claude's picks; Tom: "Yes, that makes finding a spot to hang the hammock ... a fun little extra
   thing"):

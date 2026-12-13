@@ -221,7 +221,9 @@ See it all on `survivor_balance.html`.
 - Hammock: reward only.
 
 ## Containers
-- Containers open as squares with pictures, your hands at the side (2026-12-13): A on a square takes one out, A on your hands puts it in, A2 carries the container.
+- Containers open as squares with pictures, your hands at the side (2026-12-13): A on a square takes one out, A on your hands puts it in. A tap of A at a container with something in your hand puts it in first. Standing at one, A2 grabs it (a chair too).
+- Giving (2026-12-13): something in your hand, facing a player, A holds it out; they take it with A facing you. Walking away ends it. A computer player takes it at once.
+- Button words are only on the console line (under the screen, above the backpack), never on the game picture (2026-12-13).
 - Crate: gear, 4 slots, one thing each. Sack: one food, 18. Basket: a little mixed food. Table: 12 loose things.
 - No container inside a container. None on a table. Players never build crates or sacks.
 - Anyone can carry a container. Contents stay inside. The host can put one thing past full.
