@@ -6389,6 +6389,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 09:19 (call): no limit on Zorro's knockback. A DECISION (already so)
+- Asked whether to give a knocked player a short break before another swing moves them (Claude's pick), Tom: "No, Zorro could bully them
+  as hard as he wants, with no restriction. It's the host ... do they have bodyguards everywhere to prevent it from happening? No, because
+  he's never gonna do it." So every swing knocks; no cooldown. Already so (crew.js `zorroHeard`).
+
 ### 2026-12-13, 09:18 (call): a raft broken under its rider. LOGGED, NOT BUILT
 - A gap Claude found: when a raft breaks (Zorro's sword from the shore or a pier, or Break), nothing moves its rider; they would stand on
   the heap in the water. Tom: "Yes. Do it that way." So the rider drops into the water beside it, swimming, keeping what is in the hand;
