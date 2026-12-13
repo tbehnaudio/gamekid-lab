@@ -6414,8 +6414,14 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
      game. Two of those notes are stale and want fixing: "Merging the tribes into one is not built yet" (it is), and "The challenge games
      are not built yet" (the tile hunt and the journey dig are).
   8. Events inside one another and several at once (2026-12-09, 23:15), and a second shelter at a camp: parked then, still parked.
-- **Claude's reservations, for Tom:** item 2 matters most (the merge is built; its tuning is not, and the hungriest moment of the season is
-  the merge); item 7's stale notes are a small fix to take with the next build.
+- **Claude's reservations, for Tom:** item 7's stale notes are a small fix to take with the next build.
+- **CORRECTION (12:41), item 2:** Claude first called it the one that matters most, "the hungriest moment of the season". That was the
+  2026-12-08 paper sum, overtaken on 2026-12-10 by the simulator and by Tom's decisions that day: the merge "squeezes time, not food"
+  (14:14, a decision; no cap on open-water fish, no extra food squeeze); cutting the land or slowing the fish after the merge changed
+  nothing or cost too much work (14:00 to 14:20, "let's leave it as it was"); the head-count leaning was set aside, "not to be built"
+  (14:14). So today there is no number that wants to differ after the merge, and the merged set is a copy of the first, as Tom said on
+  2026-12-09 ("test first just keeping the supply as is"). Today's rest mode is also one rule all season. **Dials by phase is a tool with
+  no job yet: nothing to build until a real season shows a number that should differ.**
 
 ### 2026-12-13, 12:29 to 12:30 (call): rest mode needs to know who is gone, and who is idle. A DECISION, NOT BUILT
 - Tom: "if you're logged in and ... walking around, you still get fire points" (yes: logged on pays all, 12:27). "that means that it has
