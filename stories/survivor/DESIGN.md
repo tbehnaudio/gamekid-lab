@@ -6408,6 +6408,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - DECIDED 16:12 (Claude's pick; Tom: "Yes"): **one home for button cues: the console line, off the screen, everywhere**, the views included. The game
   screen keeps only what a thing is (its name, how many). A marker that cannot go there still shows red and crossed (a picture, no
   words).
+- **Where the console line sits (16:13, Tom: "I think I like them above the backpack"):** under the game screen, just above the backpack
+  button, on every phone. This REPLACES "above the screen where the phone leaves room" (Tom, 2026-12-03).
 
 
 ### 2026-12-13, 15:47 to 15:56 (call): the button standard, continued: tap A puts the hand's thing in. DECISIONS AND PICKS, NOT BUILT
