@@ -6416,6 +6416,12 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   one"). There: the last immunity winner picks who they take; the other two make fire (the mini game, on their phones); first rope
   through raises the flag; the loser goes straight to the jury. Fits what was decided before (13:05: "a season setting, at the final four ... on the
   schedule it looks like a Tribal").
+- **How it comes on** (16:32 to 16:33): not skipped by hand every time: the step is off, and **switches itself on when four players are
+  left, if the season's rule is on**; the host can still turn it off. Tom: "It would switch itself on when there's four left because
+  it's also a setting ... a checkbox ... So if it is, then that system can be unified." Checked: it is. Rules has "Fire-making at the
+  final four" (`season.js`, on by default, a checkbox in Settings), and the schedule already marks that night "Fire-making", shown to
+  players as "Tribal council" (`schedule.js`). One switch: that rule drives the Tribal step. (`events.js` still has a note "The game for
+  it is not built yet": to fix with the stale notes.)
 
 ### 2026-12-13, 16:14 to 16:17 (call): the journal book: tearing out a page. A DECISION, NOT BUILT
 - Why the cue line moves (16:13, more): Tom, "I feel like people don't really see it up there." Above the backpack it sits between the
