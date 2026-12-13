@@ -6389,10 +6389,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
-### 2026-12-13, 07:15 (call): the crew moves the gear. LOGGED, NOT BUILT
-- Tom: "The crew really moves the gear, and the players don't have to." So when the host fires Merge, the game moves each tribe's carried
-  things (pot, tools, leftover food, rewards) to the merge camp's pile; each player's backpack simply comes with them. What moves is what
-  the Merge event has ticked for that tribe (2026-12-08); built things stay (07:10).
+### 2026-12-13, 07:15 (call): does the crew move the gear? A QUESTION, NOT DECIDED
+- Tom asked: "The crew really moves the gear, and the players don't have to?" (first logged by mistake as a decision; he was asking).
+- Claude's answer from fans' records: mostly yes. The moving tribe goes straight to the chosen camp and its rewards, luxury items and
+  leftover supplies are moved there (Survivor Wiki, "Merge"). Season one was different: five minutes to pack and carry their own things.
+- Open: whether the game moves the tribe's pile to the merge camp for them (Claude's pick) or players carry it.
 
 ### 2026-12-13, 07:14 (call): night swimming stays; hidden things glint by moonlight. LOGGED, NOT BUILT
 - Asked whether swimming and diving close at night (Claude's pick: yes), Tom: "We already have a dark underwater view, I thought, and
