@@ -6413,7 +6413,7 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **Not so punishing:** feeding wrong should not put the fire fully out ("maybe it shouldn't be like so punishing like where you can
   actually make it go out fully"); too fast or too slow just slows the climb. This DROPS "too wild blows it out, back to sparks" (13:05).
 - **Four levels of pacing:** "once you get past like a certain level we can maybe ... program like four levels of pacing for putting the
-  wood shavings in". (Open: whether the right pace changes at each of four flame heights.)
+  wood shavings in". **Settled 13:21: the right pace changes at each of four flame heights on the way to the rope** (Tom: "Yes, the pacing should change").
 - **The right pace is hidden:** "we won't tell the players what that speed is"; production sets the curve for how long a fire should take.
   The pace and the curve are dials.
 
