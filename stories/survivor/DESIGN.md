@@ -6396,9 +6396,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   crate, an offer to a player (below). Tom: "if you were holding something and then walked up to a crate, it would go in it ... if you
   had something in your hand and you went up to a crate and you wanted to pull something out of it, then whatever's in your hand would
   fall out anyway."
-- **At a crate (Claude's pick, Tom leaning: "I kind of like the idea of being able to put things in something fast"; TO CONFIRM):** a tap
-  with something in your hand puts it in a free square and opens the view, so you see where it went and can take what you came for. Full:
-  it only opens, and you swap by touch. Empty hand: a tap opens it.
+- **At a crate (DECIDED 16:00, Tom: "Yes, lock it in"):** a tap with something in your hand puts it in a free square and opens the view,
+  so you see where it went and can take what you came for. Full: it only opens, and you swap by touch. Empty hand: a tap opens it.
+- **Holding a thing that may not go in** (a note, an idol, an advantage), a tap only opens it: "you just are looking in the crate." Taking
+  something out then: "whatever you're holding in your hand goes on the ground near you" (Tom, 16:00). (Open: whether a thing that fits
+  the backpack slips in there first, as the full-hands rule of 2026-12-07 does elsewhere.)
 - **At a build, a thing it does not want stays in your hand** (Tom): holding a fish with bamboo in the pack, a tap does nothing; a hold puts
   the bamboo in and the fish stays in your hand.
 - **A note, an idol or an advantage never goes into a crate** (Tom, 15:56: "we should just not allow it. If you try to put a note into a
