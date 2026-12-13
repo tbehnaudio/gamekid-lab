@@ -508,7 +508,7 @@
     if (!p) return;
     toolsHome(p, 'is out of the game'); save(); if (chan) chan.postMessage({ t: 'strip', me: p.gameName || undefined });
   }
-  let giveTo = null, giveFor = false;                                            // sending an item to one player: it goes into their backpack (Tom, 2026-12-02: "only sending items to a player via their pack")
+  let giveTo = null, giveFor = false, giveKey = null;                                            // sending an item to one player: it goes into their backpack (Tom, 2026-12-02: "only sending items to a player via their pack")
   let snapMove = false, areaSort = 'island', areaSel = null;   // the host's tools (Tom, 2026-12-02): Run is functions, with the timeline as its second view
   let gath = null, pickPlace = 0, lastCast = '', rec = null, clip = null, said = [];
   const hostCmd = d => { if (chan) chan.postMessage(Object.assign({ t: 'host' }, d)); };
@@ -1977,9 +1977,9 @@
        anyone swimming"). Always there (nothing pops in and out); each tap goes to the next person in the water, on top or under it (under
        it, their bubbles), and follows them. To go down with a diver, hit the game view and dive. */
     add(chips, 'swimgo', '', 'Swim', () => { const W = (() => { try { const g = $('#game').contentWindow.G; return g && g.survivorSwim ? g : null; } catch (e) { return null; } })();
-      const inW = p => p.cast && p.seen && ((p.pose && p.pose.dive) || (W && W.survivorSwim.WET(W.islandGround(Math.round(p.x), Math.round(p.y)))));
+      const inW = p => p.cast && p.seen && ((p.pose && (p.pose.dive || p.pose.raft || p.pose.boat)) || (W && W.survivorSwim.WET(W.islandGround(Math.round(p.x), Math.round(p.y)))));   // (on a raft or in a boat counts: Tom, 2026-12-12, "Let's count being on a boat or a raft as swimming for now")
       const list = people.filter(inW); if (!list.length) { say('Nobody is in the water.'); return; }
-      const i = list.findIndex(p => p.who === follow), p = list[(i + 1) % list.length]; follow = p.who; say((p.pose && p.pose.dive ? 'Under the water: ' : 'Swimming: ') + p.who + (list.length > 1 ? ' (' + ((i + 1) % list.length + 1) + ' of ' + list.length + ')' : '')); renderChips(); });
+      const i = list.findIndex(p => p.who === follow), p = list[(i + 1) % list.length]; follow = p.who; say((p.pose && p.pose.dive ? 'Under the water: ' : p.pose && p.pose.raft ? 'On a raft: ' : p.pose && p.pose.boat ? 'In a boat: ' : 'Swimming: ') + p.who + (list.length > 1 ? ' (' + ((i + 1) % list.length + 1) + ' of ' + list.length + ')' : '')); renderChips(); });
     add(chips, 'roam', '', 'Roam', () => { roam = !roam; if (armed) disarm(); if (!roam) { roamTo = steer = null; } else if (roamer) follow = roamer.who; renderChips(); say(roam ? (roamer ? 'Roam is on. Tap to walk or to place yourself.' : 'Roam is on. Tap the map where you want to stand.') : 'Roam is off. Taps select things again.'); }, roam);
     if (roamer) {
       add(chips, 'reframe', '', 'Reframe', () => { follow = roamer.who; flyTo(roamer.px + 8, roamer.py + 8, Math.max(2, closeUp())); renderChips(); });
@@ -2491,7 +2491,7 @@
   function give(who, id, name) {
     const p = person(who); if (!p || !p.cast) { giveTo = null; return renderPanel(); }
     const S = crew.season; S.packs = S.packs || {}; const bag = S.packs[p.cast.id] = S.packs[p.cast.id] || {}; bag[id] = (bag[id] || 0) + 1;
-    if (p.real && chan) chan.postMessage({ t: 'give', item: id, name });
+    if (p.real && chan) chan.postMessage(id === 'key' ? { t: 'give', item: 'key', name, find: { name: 'KEY', text: '', item: 'key', key: giveKey } } : { t: 'give', item: id, name });   // (a key carries the hiding place it opens)
     if (isBot(p)) { const bot = p.cast.bot = p.cast.bot || {}, pk = bot.pack = bot.pack || {}; pk[id] = (pk[id] || 0) + 1; }   // a computer player's pack is its own count: what the host gives is truly in it (2026-12-11, so Backpack and In play show it)
     save(); say(name + ' put in ' + who + '\u2019s backpack.'); renderPanel(); renderCard();
   }
@@ -2741,6 +2741,12 @@
         if (giveTo && G3[2] !== 'placed') { const n = ((crew.season.packs || {})[person(giveTo).cast.id] || {})[it[0]] || 0; c3.appendChild(make('p', 'hint', n ? 'In ' + esc(giveTo) + '’s backpack: ' + n + '.' : '')); go('Into ' + esc(giveTo) + '’s backpack ›', () => give(giveTo, it[0], it[1])); }
         else if (giveFor && G3[2] !== 'placed') {             // PUT IN A BACKPACK, from the item (Tom, 2026-12-03: "a bit of a back and forth feedback loop between some of these tabs"): which player
           c3.appendChild(make('p', 'hint', 'Whose backpack?'));
+          /* A KEY GOES STRAIGHT INTO A BACKPACK (Tom, 2026-12-12, 18:28: "Yes, just like any other item"): first, which hiding place it opens */
+          if (it[0] === 'key') { const locked = crew.things.filter(t => t.lock && t.lock.key), s2 = make('select'); s2.id = 'givekey';
+            if (!locked.length) { const o = make('option'); o.value = ''; o.textContent = 'No locked place yet'; s2.appendChild(o); }
+            locked.forEach(t => { const o = make('option'); o.value = t.id; o.textContent = cap(kindName(t.kind)) + ' at ' + t.x + ', ' + t.y; if (giveKey === t.id) o.selected = true; s2.appendChild(o); });
+            if (!locked.some(t => t.id === giveKey)) giveKey = locked.length ? locked[0].id : null; s2.addEventListener('change', () => { giveKey = s2.value || null; });
+            const f = make('label', 'field'); f.appendChild(make('span', '', 'Opens')); f.appendChild(s2); c3.appendChild(f); }
           crew.season.tribes.forEach((tr, ti) => { c3.appendChild(make('div', 'sub', '<i class="dot" style="background:' + G.PAL[tr.color] + '"></i>' + esc(tr.name)));
             people.filter(q => q.cast && q.cast.tribe === ti).forEach(q => { const b = make('button', 'c3b', esc(q.who)); b.type = 'button'; b.setAttribute('data-giveto', q.who); b.addEventListener('click', () => { give(q.who, it[0], it[1]); giveFor = false; renderPanel(); }); c3.appendChild(b); }); });
           const x = make('button', 'btn small quiet', 'Cancel'); x.type = 'button'; x.addEventListener('click', () => { giveFor = false; renderPanel(); }); c3.appendChild(x);

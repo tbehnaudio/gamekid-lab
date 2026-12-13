@@ -33,6 +33,9 @@
   #gk-pad .gk-pill.sv-pack { background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; overflow: visible; filter: drop-shadow(0 4px 0 #2a170c) drop-shadow(0 6px 3px rgba(60,80,0,.4)); }
   #gk-pad .gk-pill.sv-pack.on { filter: drop-shadow(0 1px 0 #2a170c); }
   #gk-pad .sv-pack-pic { width: 100%; height: 100%; display: block; image-rendering: pixelated; pointer-events: none; }
+  /* the backpack button's little shake: take it off to swim (game_swim.js) */
+  @keyframes sv-shake { 0%, 100% { transform: translateX(0) } 20% { transform: translateX(-4px) rotate(-4deg) } 40% { transform: translateX(4px) rotate(4deg) } 60% { transform: translateX(-3px) rotate(-2deg) } 80% { transform: translateX(3px) rotate(2deg) } }
+  #gk-pad .sv-shake .sv-pack-pic { animation: sv-shake .42s ease-in-out; }
 </style>
 </head>
 <body>
