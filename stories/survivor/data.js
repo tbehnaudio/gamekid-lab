@@ -176,7 +176,7 @@
     (f.notes || []).forEach(() => add('note', 'NOTE'));
     if (f.carry) Object.keys(f.carry).forEach(k => { for (let i = 0; i < (f.carry[k].n || 0); i++) add(k, String(f.carry[k].name || k).toUpperCase()); });
     return Object.keys(o).map(k => o[k]); };
-  const toolsHeld = () => { const f = F(), o = {}; SHARED.forEach(t => { const n = (f[t] || 0) + (f.hand === t ? 1 : 0); if (n) o[t] = n; }); return o; };
+  const toolsHeld = () => { const f = F(), o = {}; SHARED.concat(['snorkel']).forEach(t => { const n = (f[t] || 0) + (f.hand === t ? 1 : 0); if (n) o[t] = n; }); return o; };   // (the snorkel goes home as the machete does: Tom, 2026-12-12)
   G.survivorTools = toolsHeld;                                   // (tests)
   /* an old season's racks: a tool at home on one lies on the ground there; one that was out, or on a fire, is counted as home too */
   G.survivorNoRacks = c => { if (!c || !Array.isArray(c.things) || !c.things.some(q => q.kind === 'rack')) return false;
@@ -1098,6 +1098,7 @@
     { const g = w.pocket == null ? giftOf(sl) : null; if (g && besideMe().length) { const i = await G.ask([sl.take ? 'TAKE OUT' : sl.read ? 'READ' : 'LOOK', 'GIVE', 'BACK']); if (i === 1) return await giveFlow(g, false); if (i !== 0) return false; } }   // someone beside you: GIVE
     if (sl.map) { const i = await G.ask(['OPEN', 'TAKE OUT', 'BACK']); if (i === 0) { q.then = 'map'; return true; } if (i !== 1) return false; }
     else if (sl.drink != null) { const i = await G.ask([sl.drink ? 'DRINK' : 'EMPTY', 'TAKE OUT', 'BACK']); if (i === 0) { if (sl.drink) drink(); else await say('Empty. A well fills it.'); return false; } if (i !== 1) return false; }
+    if (sl.take === 'snorkel') { const i = await G.ask(['TAKE OFF', 'BACK']); if (i !== 0) return false; }   // a snorkel in the backpack is worn: off, it is in your hands (put it away and it is on again)
     if (sl.take) { if (f[sl.take] > 0) { f[sl.take]--; if (!G.survivorHands.toHand(sl.take)) f[sl.take]++; } return true; }   // into your hands (HANDS, below): the view shuts so you can use it
     /* A WRAPPED BUFF (Tom, 2026-12-03 and 2026-12-11: "they get to see their character unwrap ... a buff"; the colour is a secret until then).
        A on it in the backpack opens it: it is gone from the backpack, the host's page is told, and it sends this player's new look. */
@@ -1949,7 +1950,7 @@
   /* THE RECORD OF HOW SOMEONE LOOKS, as their game sends it (tellCrew) and as the other screens keep it. swing: when the last swing
      began (the clock), so another screen can play it from the same moment. */
   let swingWall = 0;
-  G.survivorPose = () => { const f = F(), P = G.player, a = G.survivorActs ? G.survivorActs() : {}; return { hand: hand() || null, side: holdSide, swing: swingWall, swingDir, crouch: !!(G.survivorCrouching && G.survivorCrouching()), pack: !f.packAt, boat: !!f.boat, dir: P ? P.dir : 'down', kick: a.kick || 0, hit: a.hit || 0, dive: !!G.survivorDiving, raft: !!f.raft }; };
+  G.survivorPose = () => { const f = F(), P = G.player, a = G.survivorActs ? G.survivorActs() : {}; return { hand: hand() || null, side: holdSide, swing: swingWall, swingDir, crouch: !!(G.survivorCrouching && G.survivorCrouching()), pack: !f.packAt, boat: !!f.boat, dir: P ? P.dir : 'down', kick: a.kick || 0, hit: a.hit || 0, dive: !!G.survivorDiving, raft: !!f.raft, mask: (f.snorkel || 0) > 0 }; };
   G.survivorBlade = id => !!BLADE[id];
   /* the same drawing for anyone else: who is { style, dir, side, hand, swing, swingDir }; b and out as drawHeld */
   G.survivorDrawHeld = (who, b, out) => { if (!who || !who.hand || !G.itemIcon) return; const sw = who.swing ? Math.floor((Date.now() - who.swing) / (1000 / 60)) : -1; drawHeld(Object.assign({}, who, { sw }), b, out); };

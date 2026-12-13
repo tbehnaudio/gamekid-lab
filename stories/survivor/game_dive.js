@@ -88,10 +88,10 @@
     try {
       while (!S.left) {
         await G.frame(); S.t++;
-        const top = S.y <= 0.25, floating = S.snorkel && top;
+        const top = S.y <= 0.25, floating = S.snorkel;
         if (!floating) S.breath -= 1 / 60;
         if (S.breath <= 0) { S.breath = 0; S.say = 'OUT OF BREATH'; break; }                // pops up, unharmed
-        const h = d => G.input.held && G.input.held(d), ax = (h('right') ? 1 : 0) - (h('left') ? 1 : 0), ay = (h('down') ? 1 : 0) - (h('up') ? 1 : 0);
+        const h = d => G.input.held && G.input.held(d), ax = (h('right') ? 1 : 0) - (h('left') ? 1 : 0), ay = S.snorkel ? 0 : (h('down') ? 1 : 0) - (h('up') ? 1 : 0);   // (looking through the snorkel you float along the top)
         if (ax) S.dir = ax;
         S.vx += (ax * V - S.vx) * DV.ease; S.vy += (ay * V - S.vy) * DV.ease;                  // "a little glidey": eased in, and on a little after you let go
         S.x = Math.max(0, Math.min(pool.L - 1, S.x + S.vx)); S.y = Math.min(floorAt(pool, S.x) - 0.7, S.y + S.vy);
@@ -100,8 +100,9 @@
         /* the fish see you from the front */
         fishAt().forEach(q => { if (dart[q.k]) return; const dx = S.x - q.x, dy = S.y - q.y; if (Math.abs(dy) < 1.4 && Math.abs(dx) < DV.sees && Math.sign(dx) === q.dir) dart[q.k] = { t: G.tick, dir: -Math.sign(dx) }; });
         let b = G.input.pop();
-        if (b === 'b' && S.snorkel && top) break;                                              // with the snorkel, B takes your face out of the water
-        if (b === 'a') await act(S, fishAt());
+        if ((b === 'b' || b === 'a') && S.snorkel) break;                                       // with the snorkel, A (or B) takes your face out of the water
+        if (b === 'b2' && S.snorkel) { S.snorkel = false; S.vy = 0.05; G.audio.sfx('move'); continue; }   // B2: down you go, a real dive from here
+        if (b === 'a' && !S.snorkel) await act(S, fishAt());
         if (b === 'a2' && F().hand) { const it = F().hand2 || F().hand; if (F().hand2) F().hand2 = null; else F().hand = null; G.survivorSink(it, 0, 0, { pool: pool.camp, px: S.x }); S.say = 'IT SINKS'; S.sayT = G.tick; }
         if (S.t % 150 === 0 && G.audio.tone) G.audio.tone(700 + Math.random() * 500, 0.05);    // a little bubble now and then
         /* to the host and everyone else you are at the surface above where you are (your bubbles), as far out as you went down */
@@ -147,7 +148,7 @@
   }
   /* ---------------- B2: down you go (or, crouch as ever) ---------------- */
   const C = G.story && G.story.controls;
-  if (C && C.b2) { const tap = C.b2.tap; C.b2.tap = function () { if (canDive()) { const sn = (F().snorkel || 0) > 0;
+  if (C && C.b2) { const tap = C.b2.tap; C.b2.tap = function () { if (canDive()) { const sn = false;
     /* OFF THE RAFT, DOWN (Tom, 2026-12-12, 18:48): the raft stays and waits for you (TUNE.raft.diveWait, "give it like three minutes"), then
        drifts in as an empty raft does; swim back up to it and A gets you on again */
     if (F().raft && G.survivorRaft) { const c = G.survivorRaft.raftOf(F().raft); if (c) { c.rider = null; c.left = Date.now(); if (G.survivorCrewSave) G.survivorCrewSave(); } F().raft = null; G.survivorWear && G.survivorWear(); }
@@ -166,6 +167,14 @@
     G.SURVIVOR_VIEW.dive({ cx, cy, fy: pool.fy, L: pool.L, me: { x: S.x, y: S.y, dir: S.dir, jab: S.jab, t: S.t, hand: f.hand, hand2: f.hand2, style: G.player.style }, fish: fishOf(pool, G.tick), wrecks: pool.wrecks.map(w => ({ x: w.x, kind: w.kind, y: floorAt(pool, w.x) })),
       items: items.map(o => ({ x: o.x, y: floorAt(pool, o.x), item: o.item })), others, breath: S.breath / S.full, night: N ? N.dark : 0, spear: f.spearFish || 0, say: S.say && G.tick - S.sayT < 90 ? S.say : null, snorkel: S.snorkel, t: G.tick });
   });
+  /* THE SNORKEL IS WORN (Tom, 2026-12-12, 18:49): one in the backpack is on your face, shown on you; TAKE OFF in the backpack puts it in your
+     hands (put it away and it is on again). Over the dark blue, A puts your face in the water (the side view, at the surface, look only:
+     no spear); A again, or B, looks up; B2 dives from either. */
+  const withMask = st => { if (!st) return st; const id = st.id + '_mask'; return G.STYLES[id] || (G.STYLES[id] = Object.assign({}, st, { id, addons: (st.addons || []).concat(['mask']) })); };
+  G.survivorWithMask = withMask;
+  const wear0 = G.survivorWear; if (wear0) G.survivorWear = function () { wear0.apply(this, arguments); if (G.player && G.S && (F().snorkel || 0) > 0 && !G.HOSTMODE) G.player.style = withMask(G.player.style); };
+  let maskWas = null; G.overlays.unshift(function maskLook() { if (!G.S) return; const on = (F().snorkel || 0) > 0; if (on !== maskWas) { maskWas = on; G.survivorWear && G.survivorWear(); } });
+  if (C && C.a) { const aTap = C.a.tap; C.a.tap = function () { if (canDive() && (F().snorkel || 0) > 0 && !F().raft) { G.runScript(() => dive(true)); return; } return aTap.apply(this, arguments); }; }
   G.survivorDive = { poolOf, floorAt, surfaceTile, sOf, breathNow, full, canDive, dive, now: () => now, fishOf, deepest };   // (tests)
   /* what the others are told of your dive (data.js, G.survivorPose: dive), with how deep you are and which way you face */
   const pose = G.survivorPose; if (pose) G.survivorPose = function () { const p = pose.apply(this, arguments); if (now) { p.diveY = Math.round(now.y * 10) / 10; p.diveDir = now.dir; } return p; };
