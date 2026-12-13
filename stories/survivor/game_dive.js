@@ -50,7 +50,16 @@
     /* the floor in dots, one a column, never steeper than 45 degrees: ease every column to within a dot of its neighbours, both ways */
     const W = L * 16, fy = new Array(W); for (let x = 0; x < W; x++) { const s = x / 16, i = Math.min(L - 2, Math.floor(s)), t = s - i; fy[x] = Math.round(16 * (dep[i] + (dep[i + 1] - dep[i]) * t * t * (3 - 2 * t))); }
     for (let x = 1; x < W; x++) fy[x] = Math.max(fy[x - 1] - 1, Math.min(fy[x - 1] + 1, fy[x])); for (let x = W - 2; x >= 0; x--) fy[x] = Math.max(fy[x + 1] - 1, Math.min(fy[x + 1] + 1, fy[x]));
-    return (pools[camp] = { camp, R, L, fy, pockets, wrecks, deepest: P, seed });
+    /* THE BOTTOM (Tom, 2026-12-12, 18:45: "the whole bottom row to be like the block size of bedrock and then another whole row of ... sand
+       ... and then built off that"): under the deepest dot, one row of sand, then one row of bedrock blocks, the same all along */
+    const base = Math.ceil((Math.max(...fy) + 1) / 16) * 16;
+    /* block by block (16 dots, the size of a bedrock block): a whole row of sand under the deepest dot of the floor there, then the bedrock
+       row, so the layers show wherever you reach the bottom, stepping like blocks under the smooth sand */
+    const bed = []; for (let i = 0; i * 16 < W; i++) { let m = 0; for (let x = i * 16; x < Math.min(W, i * 16 + 16); x++) m = Math.max(m, fy[x]); bed.push(Math.ceil((m + 16) / 16) * 16); }
+    /* a little life on the floor, sparse (18:23: "There should be some sparse stuff going on"): coral and seaweed, the same every time */
+    const clumps = []; for (let s0 = 1; s0 < L - 1; s0++) { if (hash(seed + 71, s0) > (DV.clumps || 0)) continue; const x = s0 + hash(seed + 5, s0) * 0.8; if (wrecks.some(w => Math.abs(w.x - x) < 3)) continue;
+      clumps.push({ x, kind: hash(seed + 13, s0) < 0.55 ? 'weed' : 'coral', h: 5 + Math.round(hash(seed + 29, s0) * 7), n: 2 + Math.round(hash(seed + 31, s0) * 2) }); }
+    return (pools[camp] = { camp, R, L, fy, pockets, wrecks, deepest: P, seed, base, bed, clumps });
   }
   const floorAt = (pool, x) => pool.fy[Math.max(0, Math.min(pool.fy.length - 1, Math.round(x * 16)))] / 16;   // tiles below the surface
   /* where a tile of the swim area is along the pool, and back: the tile at the surface for a place along the pool, as far out as d */
@@ -83,11 +92,11 @@
     /* "the dive down should actually animate from above to make it look like you are going down in the spot that you're in" */
     if (!snorkel) { for (let i = 0; i <= 24; i++) { G.survivorDiveSink = i / 24; await G.frame(); } }
     G.survivorDiveSink = 0; G.survivorDiving = true; if (G.audio.muffle) G.audio.muffle(true);
-    const S = now = { pool, x: sOf(R, wx, wy), y: snorkel ? 0.2 : 0.8, vx: 0, vy: 0, dir: P.dir === 'left' ? -1 : 1, d0, t: 0, breath: breathNow(), full: full(), snorkel: !!snorkel, jab: 0, left: false, say: null, sayT: 0 };
+    const S = now = { pool, x: sOf(R, wx, wy), y: snorkel ? 0.2 : 0.15, vx: 0, vy: snorkel ? 0 : 0.09, splash: snorkel ? 0 : 20, dir: P.dir === 'left' ? -1 : 1, d0, t: 0, breath: breathNow(), full: full(), snorkel: !!snorkel, jab: 0, left: false, say: null, sayT: 0 };
     const fishAt = () => fishOf(pool, G.tick);
     try {
       while (!S.left) {
-        await G.frame(); S.t++;
+        await G.frame(); S.t++; if (S.splash > 0) S.splash--;
         const top = S.y <= 0.25, floating = S.snorkel;
         if (!floating) S.breath -= 1 / 60;
         if (S.breath <= 0) { S.breath = 0; S.say = 'OUT OF BREATH'; break; }                // pops up, unharmed
@@ -95,7 +104,10 @@
         if (ax) S.dir = ax;
         S.vx += (ax * V - S.vx) * DV.ease; S.vy += (ay * V - S.vy) * DV.ease;                  // "a little glidey": eased in, and on a little after you let go
         S.x = Math.max(0, Math.min(pool.L - 1, S.x + S.vx)); S.y = Math.min(floorAt(pool, S.x) - 0.7, S.y + S.vy);
-        if (S.y < 0) { const rising = ay < 0 || S.vy < -0.01; S.y = 0; S.vy = 0; if (rising && !S.snorkel) break; }                           // up through the top: you come up (with the snorkel you float there; B takes your face out)
+        if (S.y < 0) { const rising = ay < 0 || S.vy < -0.01; S.y = 0; S.vy = 0;
+          /* UP THROUGH THE LINE (Tom, 2026-12-12: "it needs to show the character kind of like swimming up ... kicking up"; going down and up
+             "mirror each other"): you kick up to the flat line, break it with a splash, and the top view takes over there */
+          if (rising && !S.snorkel) { S.up = 1; for (let i = 0; i <= 16; i++) { S.y = -0.25 * i / 16; S.splash = 16 - i; await G.frame(); S.t++; } break; } }                           // up through the top: you come up (with the snorkel you float there; B takes your face out)
         if (S.jab > 0) S.jab--;
         /* the fish see you from the front */
         fishAt().forEach(q => { if (dart[q.k]) return; const dx = S.x - q.x, dy = S.y - q.y; if (Math.abs(dy) < 1.4 && Math.abs(dx) < DV.sees && Math.sign(dx) === q.dir) dart[q.k] = { t: G.tick, dir: -Math.sign(dx) }; });
@@ -113,7 +125,7 @@
       f.breathLeft = S.breath; f.upAt = Date.now(); G.busy = was; G.input.clear();
       const st = surfaceTile(pool.R, S.x, S.d0);                                                // "along the beach, you come up where you swam to, and out from shore, as far out as you dived"
       if (st) { const ww = G.map.world, rx = st[0] - ww.x0, ry = st[1] - ww.y0; if (rx >= 0 && ry >= 0 && rx < G.map.w && ry < G.map.h) { G.player.tx = rx; G.player.ty = ry; G.player.mx = G.player.my = 0; G.player.moving = false; } else G.ISLAND.go({ x: st[0], y: st[1] }, false); }
-      G.audio.sfx('door'); if (S.say) G.toast(S.say); G.autosave && G.autosave();
+      G.survivorSurfaceAt = G.tick; G.audio.sfx('door'); if (S.say) G.toast(S.say); G.autosave && G.autosave();   // (a splash ring on top: game_swim.js)
     }
   }
   /* A under the water: the spear jabs; empty-handed, or with a free second hand, pick up what lies on the floor; at a wreck, search it */
@@ -160,12 +172,13 @@
   /* ---------------- the picture ---------------- */
   G.overlays.push(function drawDive() {
     const S = now; if (!S || !G.SURVIVOR_VIEW || !G.SURVIVOR_VIEW.dive) return; const pool = S.pool, f = F();
-    const cx = Math.max(0, Math.min(pool.L * 16 - 160, S.x * 16 - 80)), cy = Math.max(-24, Math.min(pool.deepest * 16 + 48 - 144, S.y * 16 - 56));
+    const cx = Math.max(-24, Math.min(pool.L * 16 - 136, S.x * 16 - 80)), cy = Math.max(-24, Math.min(pool.base + 36 - 144, S.y * 16 - 56));   // (a little past each end: the net)
     const N = G.survivorNight && G.survivorNight();
     const others = (G.npcs || []).filter(n => n.cast && n.pose && n.pose.dive && n.map === G.mapId).map(n => { const ww = G.map.world; return { x: sOf(pool.R, ww.x0 + n.tx, ww.y0 + n.ty), y: n.pose.diveY || 3, dir: n.pose.diveDir || 1, style: n.style }; });
     const items = (G.survivorCrew().seabed || []).filter(q => q.pool === pool.camp || (!q.pool && SWIM.areaFor(q.x, q.y) === pool.R)).map(q => ({ x: q.pool ? q.px : sOf(pool.R, q.x, q.y), item: q.item }));
-    G.SURVIVOR_VIEW.dive({ cx, cy, fy: pool.fy, L: pool.L, me: { x: S.x, y: S.y, dir: S.dir, jab: S.jab, t: S.t, hand: f.hand, hand2: f.hand2, style: G.player.style }, fish: fishOf(pool, G.tick), wrecks: pool.wrecks.map(w => ({ x: w.x, kind: w.kind, y: floorAt(pool, w.x) })),
-      items: items.map(o => ({ x: o.x, y: floorAt(pool, o.x), item: o.item })), others, breath: S.breath / S.full, night: N ? N.dark : 0, spear: f.spearFish || 0, say: S.say && G.tick - S.sayT < 90 ? S.say : null, snorkel: S.snorkel, t: G.tick });
+    const rafts = (G.survivorCrew().things || []).filter(c => c.kind === 'raft' && c.map === 'world' && SWIM.areaFor(c.x, c.y) === pool.R).map(c => ({ x: sOf(pool.R, c.x, c.y) }));   // what floats on the line above you
+    G.SURVIVOR_VIEW.dive({ cx, cy, fy: pool.fy, L: pool.L, base: pool.base, bed: pool.bed, clumps: pool.clumps, rafts, splash: S.splash || 0, up: S.up || 0, me: { x: S.x, y: S.y, dir: S.dir, jab: S.jab, t: S.t, hand: f.hand, hand2: f.hand2, style: G.player.style }, fish: fishOf(pool, G.tick), wrecks: pool.wrecks.map(w => ({ x: w.x, kind: w.kind, y: floorAt(pool, w.x) })),
+      items: items.map(o => ({ x: o.x, y: floorAt(pool, o.x), item: o.item })), others, breath: S.breath / S.full, look: !!S.snorkel, night: N ? N.dark : 0, spear: f.spearFish || 0, say: S.say && G.tick - S.sayT < 90 ? S.say : null, snorkel: S.snorkel, t: G.tick });
   });
   /* THE SNORKEL IS WORN (Tom, 2026-12-12, 18:49): one in the backpack is on your face, shown on you; TAKE OFF in the backpack puts it in your
      hands (put it away and it is on again). Over the dark blue, A puts your face in the water (the side view, at the surface, look only:
