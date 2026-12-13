@@ -6388,6 +6388,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 06:57 (call): a third fish. A DECISION (already so)
+- The spear is never thrown: A is a little thrust. One fish, then two on it (`TUNE.dive.spear`); "if you try to thrust the spear at a third
+  fish, it just won't get it": the thrust still plays and catches nothing, with THE SPEAR IS FULL for a moment (game_dive.js `act`).
+
 ### 2026-12-13, 06:56 (call): out of breath, you keep the fish. A DECISION (already so)
 - "Yes, keep the fish": running out of breath pops you up unharmed with the fish still on your spear (game_dive.js clears nothing at
   OUT OF BREATH; they go into the backpack when it goes back on, as ever).
