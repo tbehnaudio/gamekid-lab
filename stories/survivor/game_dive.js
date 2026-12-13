@@ -83,6 +83,9 @@
   const shoalCamp = camp => { if (boatName[camp] !== undefined) return boatName[camp]; const b = ((G.ISLAND_SET && G.ISLAND_SET.boat) || []).find(q => { const be = G.islandBeach && G.islandBeach(q.name); return be && G.survivorCampOf(be.x, be.y) === camp; }); return (boatName[camp] = b ? b.name : null); };
   function schools(pool) { const nm = shoalCamp(pool.camp), list = nm && G.survivorShoals ? G.survivorShoals(nm) : []; return list.filter(sh => sh.left > 0).map(sh => ({ sh, x: sOf(pool.R, sh.x, sh.y), n: sh.left, key: sh.camp + ':' + sh.i })); }
   const dart = {};                                                // a fish that saw you: off out of reach for a moment
+  /* ONE SCHOOL FOR EVERYONE (Tom, 2026-12-13, 07:12: "It's a shared world"): the fish swim by the clock on the wall, not by this game's own
+     frame count, so two divers at the same spot see the same fish in the same places; how many are left is the camp's shoal, shared already */
+  const T = () => Math.floor(Date.now() / (1000 / 60));
   function fishOf(pool, t) {
     const out = []; schools(pool).forEach((sc, j) => { const fl = floorAt(pool, sc.x), mid = Math.min(fl - 1.5, Math.max(2.5, fl * 0.55));
       for (let i = 0; i < sc.n; i++) { const ph = hash(j * 13 + i, pool.seed) * 6.28, sp = 0.012 + hash(i, j + 5) * 0.01, k = sc.key + '#' + i, dd = dart[k];
@@ -101,7 +104,7 @@
     if (!snorkel) { for (let i = 0; i <= 24; i++) { G.survivorDiveSink = i / 24; await G.frame(); } }
     G.survivorDiveSink = 0; G.survivorDiving = true; G.freeStick = true; if (G.audio.muffle) G.audio.muffle(true);
     const S = now = { pool, x: sOf(R, wx, wy), y: snorkel ? 0.2 : 0.15, vx: 0, vy: snorkel ? 0 : 0.09, splash: snorkel ? 0 : 20, dir: P.dir === 'left' ? -1 : 1, d0, t: 0, breath: breathNow(), full: full(), snorkel: !!snorkel, jab: 0, left: false, say: null, sayT: 0 };
-    const fishAt = () => fishOf(pool, G.tick);
+    const fishAt = () => fishOf(pool, T());
     try {
       while (!S.left) {
         await G.frame(); S.t++; if (S.splash > 0) S.splash--;
@@ -120,7 +123,7 @@
           if (rising && !S.snorkel) { S.up = 1; for (let i = 0; i <= 16; i++) { S.y = -0.25 * i / 16; S.splash = 16 - i; await G.frame(); S.t++; } break; } }                           // up through the top: you come up (with the snorkel you float there; B takes your face out)
         if (S.jab > 0) S.jab--;
         /* the fish see you from the front */
-        fishAt().forEach(q => { if (dart[q.k]) return; const dx = S.x - q.x, dy = S.y - q.y; if (Math.abs(dy) < 1.4 && Math.abs(dx) < DV.sees && Math.sign(dx) === q.dir) dart[q.k] = { t: G.tick, dir: -Math.sign(dx) }; });
+        fishAt().forEach(q => { if (dart[q.k]) return; const dx = S.x - q.x, dy = S.y - q.y; if (Math.abs(dy) < 1.4 && Math.abs(dx) < DV.sees && Math.sign(dx) === q.dir) dart[q.k] = { t: T(), dir: -Math.sign(dx) }; });
         let b = G.input.pop();
         if ((b === 'b' || b === 'a') && S.snorkel) break;                                       // with the snorkel, A (or B) takes your face out of the water
         if (b === 'b2' && S.snorkel) { S.snorkel = false; S.vy = 0.05; G.audio.sfx('move'); continue; }   // B2: down you go, a real dive from here
@@ -168,8 +171,9 @@
     if (spot) { await searchWreck(S, { id: spot.id, spot }); return; }
     if (f.hand !== 'fishgear') { G.audio.sfx('bump'); return; }
     S.jab = 10; G.audio.sfx('bump');
-    if ((f.spearFish || 0) >= DV.spear) { S.say = 'THE SPEAR IS FULL'; S.sayT = G.tick; return; }
     const hit = fish.find(q => !dart[q.k] && (q.x - S.x) * S.dir > 0 && Math.abs(q.x - S.x) <= DV.jab && Math.abs(q.y - S.y) < 0.7);
+    /* THE SPEAR IS FULL, SHOWN NOT SAID (Tom, 2026-12-13, 07:00): the fish you thrust at darts off, and the fish on the spear give a wiggle */
+    if ((f.spearFish || 0) >= DV.spear) { if (hit) dart[hit.k] = { t: T(), dir: S.dir }; S.wiggle = G.tick; return; }
     if (hit && G.survivorShoalTake && G.survivorShoalTake(hit.sc.sh, 1)) { f.spearFish = (f.spearFish || 0) + 1; G.audio.sfx('win'); S.say = 'A FISH!'; S.sayT = G.tick; G.autosave && G.autosave(); }
   }
   /* a wreck: what the host hid in it (crew.things, map 'dive', wreck: its id), found the way a hiding place is on land (presses, a key) */
@@ -197,8 +201,7 @@
     G.runScript(() => dive(sn)); return; } return tap.apply(this, arguments); }; }
   /* the second hand, back on land: what was in it comes to the first hand once that is free */
   G.overlays.unshift(function secondHand() { if (!G.S || G.busy) return; const f = F(); if (f.hand2 && !f.hand && !SWIM.inWater()) { f.hand = f.hand2; f.hand2 = null; } });
-  /* fish on the spear go into the backpack when it goes back on (RULES: as far as there is room; the rest stay on the spear) */
-  const on = G.survivorPackOn; if (on) G.survivorPackOn = function () { on.apply(this, arguments); const f = F(); while ((f.spearFish || 0) > 0 && G.survivorPackRoom && G.survivorPackRoom() > 0) { f.fish = (f.fish || 0) + 1; f.spearFish--; } };
+  /* (fish on the spear go into the backpack when it goes back on, before the spear itself: data.js, G.survivorPackOn) */
   /* ---------------- the picture ---------------- */
   G.overlays.push(function drawDive() {
     const S = now; if (!S || !G.SURVIVOR_VIEW || !G.SURVIVOR_VIEW.dive) return; const pool = S.pool, f = F();
@@ -208,8 +211,11 @@
     const items = (G.survivorCrew().seabed || []).filter(q => q.pool === pool.camp || (!q.pool && SWIM.areaFor(q.x, q.y) === pool.R)).map(q => ({ x: q.pool ? q.px : sOf(pool.R, q.x, q.y), item: q.item }));
     const rafts = (G.survivorCrew().things || []).filter(c => c.kind === 'raft' && c.map === 'world' && SWIM.areaFor(c.x, c.y) === pool.R).map(c => ({ x: sOf(pool.R, c.x, c.y), rider: !!c.rider }));   // what floats on the line above you
     const spots = S.host ? (G.survivorCrew().things || []).filter(t => t.map === 'dive' && !t.found && (t.pool === pool.camp ? t.px != null : pool.wrecks.some(w => w.id === t.wreck))).map(t => { const x = t.px != null ? t.px : pool.wrecks.find(w => w.id === t.wreck).x; return { x, y: floorAt(pool, x) }; }) : [];   // the host sees what is hidden here
-    G.SURVIVOR_VIEW.dive({ cx, cy, fy: pool.fy, L: pool.L, base: pool.base, H: pool.H, F: pool.F, stone: pool.stone, spots, host: !!S.host, clumps: pool.clumps, rafts, splash: S.splash || 0, up: S.up || 0, me: { x: S.x, y: S.y, dir: S.dir, tilt: S.snorkel ? 0 : (S.tilt || 0), jab: S.jab, t: S.t, hand: f.hand, hand2: f.hand2, style: G.player.style }, fish: fishOf(pool, G.tick), wrecks: pool.wrecks.map(w => ({ x: w.x, kind: w.kind, y: floorAt(pool, w.x) })),
-      items: items.map(o => ({ x: o.x, y: floorAt(pool, o.x), item: o.item })), others, breath: S.breath / S.full, look: !!S.snorkel, night: N ? N.dark : 0, spear: f.spearFish || 0, say: S.say && G.tick - S.sayT < 90 ? S.say : null, snorkel: S.snorkel, t: G.tick });
+    /* THE MOONLIT GLINT (Tom, 2026-12-13, 07:14): what the host hid here is not seen by day; at night it catches the moonlight, unless he
+       said it should not (crew.js: "Under the water, glints at night") */
+    const glints = !S.host && N && N.dark > 0.5 ? (G.survivorCrew().things || []).filter(t => t.map === 'dive' && !t.found && t.holds && t.glint !== false && (t.pool === pool.camp ? t.px != null : pool.wrecks.some(w => w.id === t.wreck))).map(t => { const x = t.px != null ? t.px : pool.wrecks.find(w => w.id === t.wreck).x; return { x, y: floorAt(pool, x), k: t.id }; }) : [];
+    G.SURVIVOR_VIEW.dive({ cx, cy, glints, fy: pool.fy, L: pool.L, base: pool.base, H: pool.H, F: pool.F, stone: pool.stone, spots, host: !!S.host, clumps: pool.clumps, rafts, splash: S.splash || 0, up: S.up || 0, me: { x: S.x, y: S.y, dir: S.dir, tilt: S.snorkel ? 0 : (S.tilt || 0), jab: S.jab, t: S.t, hand: f.hand, hand2: f.hand2, style: G.player.style }, fish: fishOf(pool, T()), wrecks: pool.wrecks.map(w => ({ x: w.x, kind: w.kind, y: floorAt(pool, w.x) })),
+      items: items.map(o => ({ x: o.x, y: floorAt(pool, o.x), item: o.item })), others, breath: S.breath / S.full, look: !!S.snorkel, night: N ? N.dark : 0, spear: f.spearFish || 0, wiggle: S.wiggle != null && G.tick - S.wiggle < 30 ? G.tick - S.wiggle : -1, say: S.say && G.tick - S.sayT < 90 ? S.say : null, snorkel: S.snorkel, t: G.tick });
   });
   /* THE SNORKEL IS WORN (Tom, 2026-12-12, 18:49): one in the backpack is on your face, shown on you; TAKE OFF in the backpack puts it in your
      hands (put it away and it is on again). Over the dark blue, A puts your face in the water (the side view, at the surface, look only:
@@ -219,7 +225,7 @@
   const wear0 = G.survivorWear; if (wear0) G.survivorWear = function () { wear0.apply(this, arguments); if (G.player && G.S && (F().snorkel || 0) > 0 && !G.HOSTMODE) G.player.style = withMask(G.player.style); };
   let maskWas = null; G.overlays.unshift(function maskLook() { if (!G.S) return; const on = (F().snorkel || 0) > 0; if (on !== maskWas) { maskWas = on; G.survivorWear && G.survivorWear(); } });
   if (C && C.a) { const aTap = C.a.tap; C.a.tap = function () { if (canDive() && (F().snorkel || 0) > 0 && !F().raft) { G.runScript(() => dive(true)); return; } return aTap.apply(this, arguments); }; }
-  G.survivorDive = { hostDive, poolOf, floorAt, surfaceTile, sOf, breathNow, full, canDive, dive, now: () => now, fishOf, deepest };   // (tests)
+  G.survivorDive = { hostDive, poolOf, floorAt, surfaceTile, sOf, breathNow, full, canDive, dive, now: () => now, fishOf, deepest, clock: T };   // (tests)
   /* what the others are told of your dive (data.js, G.survivorPose: dive), with how deep you are and which way you face */
   const pose = G.survivorPose; if (pose) G.survivorPose = function () { const p = pose.apply(this, arguments); if (now) { p.diveY = Math.round(now.y * 10) / 10; p.diveDir = now.dir; } return p; };
 })();

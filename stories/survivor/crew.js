@@ -209,6 +209,7 @@
       if (d.t === 'pos' && d.who === 'HOST') hearHost(d);
       else if (d.t === 'pos') hear(d);
       else if (d.t === 'alive') { lastAlive[d.who] = Date.now(); }
+      else if (d.t === 'zorro') zorroHeard(d);   // Zorro's sword (data.js): breaks one thing, or knocks a player back
       else if (d.t === 'play' && d.what === 'buff') buffOpened(d.who);   // a player opened their wrapped buff (the Merge event)
       else if (d.t === 'play') playHeard(d);   // the tile hunt and the journey dig (below): a board done, an answer, a dig's end
       else if (d.t === 'voted') { if (tc && tc.at === d.by) { const f = tc.backFace || 'up'; if (d.none) noVoteDone(d.by); else castVote(d.by, d.for, d.ink); hostCmd({ cmd: 'walk', path: tc.back, face: f }); } }   // the player on this device has written a name in the booth
@@ -1576,6 +1577,23 @@
       { const live = mergeWho().length, top = Math.max(2, Math.min(SEA.CAMPS.length, Math.floor(live / 2))), opts = []; for (let n = 2; n <= top; n++) opts.push([n, String(n)]); if (x.es.tribes == null || x.es.tribes > top) x.es.tribes = Math.min(S.tribes.length, top);
         const f = make('div', 'field', '<span>Tribes</span>'), sg = segOf(opts, () => x.es.tribes, v => { x.es.tribes = v; }); sg.id = 'swaptribes'; f.appendChild(sg); x.c3.appendChild(f); }   // how many tribes come out of the bag: it starts on today's number
       big('Hand out buffs', '', () => { swapOut(x.es.tribes); renderPanel(); }, 'buffout'); },
+    /* THEIR THINGS (Tom, 2026-12-13, 07:10 to 07:20): at the merge what each tribe carries comes along, what it built stays. Production moves it;
+       this is the shortcut: each old camp's loose things (rewards, the pot, tools, food left, crates), ticked to begin with; Move lays the
+       ticked ones by the merge camp's beach. Built things are never on the list, and anything can still be placed or removed by hand. */
+    mergeGear(x) { const { c3, es, big, stat } = x, S = crew.season, TH = window.SURVIVOR_CATALOG.THINGS;
+      if (!S.merged) { c3.appendChild(make('p', 'hint', 'After the merge.')); return; }
+      const to = S.tribes[0] && S.tribes[0].camp, toC = to && G.islandBeach && G.islandBeach(to) && G.survivorCampOf(G.islandBeach(to).x, G.islandBeach(to).y), skip = es.gearSkip = es.gearSkip || {};
+      const camps = (S.merged.from || []).map(t => { const b = G.islandBeach && G.islandBeach(t.camp); return b ? { name: t.name, camp: G.survivorCampOf(b.x, b.y) } : null; }).filter(q => q && q.camp && q.camp !== toC);
+      const carried = g => g.map === 'world' && g.by !== 'ISLAND' && g.item !== 'flintrock' && !/^ttorch/.test(g.item) && g.item !== 'wbuff' && !/^buff/.test(g.item);
+      let any = 0;
+      camps.forEach((q, ci) => { const L = (crew.ground || []).filter(g => carried(g) && G.survivorCampOf(g.x, g.y) === q.camp), by = {}; L.forEach(g => { by[g.item] = (by[g.item] || 0) + 1; });
+        const ks = Object.keys(by); if (!ks.length) return; any += ks.length; stat('<b>' + esc(q.name) + '</b>', 'gearfrom' + ci);
+        const row = make('div', 'chips'); ks.forEach(k => { const on = !skip[q.camp + '|' + k], b = make('button', 'pick' + (on ? ' on' : ''), esc((TH[k] && TH[k].host) || k) + (by[k] > 1 ? ' \u00d7' + by[k] : '')); b.type = 'button'; b.setAttribute('data-gear', q.camp + '|' + k); b.addEventListener('click', () => { skip[q.camp + '|' + k] = on; renderPanel(); }); row.appendChild(b); }); c3.appendChild(row); });
+      if (!any) { c3.appendChild(make('p', 'hint', es.gearMoved ? 'Moved.' : 'Nothing to move.')); return; }
+      big('Move to the merge camp', '', () => { const go = (crew.ground || []).filter(g => carried(g) && camps.some(q => G.survivorCampOf(g.x, g.y) === q.camp && !skip[q.camp + '|' + g.item]));
+        const free = (x0, y0) => walkable(x0, y0) && !(crew.ground || []).some(g => g.map === 'world' && g.x === x0 && g.y === y0) && !people.some(p => p.seen && p.x === x0 && p.y === y0);
+        const spots = campSpots(to, S.cast.filter(c => !c.out).length + 2 + go.length + 12).slice(S.cast.filter(c => !c.out).length + 2).filter(q => free(q.x, q.y)); let n = 0;
+        go.forEach((g, k) => { const at = spots[k]; if (!at) return; g.x = at.x; g.y = at.y; n++; }); es.gearMoved = true; save(); say(n + (n === 1 ? ' thing' : ' things') + ' moved.'); renderPanel(); }, 'gearmove'); },
     mergeBuffs(x) { const { c3, es, big, stat } = x, S = crew.season, B = crew.buffs;
       if (S.merged) { stat('<b>One tribe.</b>', 'buffstat'); big('Next ›', '', () => { x.done.buffs = true; evStage = 'camp'; renderPanel(); }, 'buffnext2'); return; }
       if (B && B.out) { const open = B.who.filter(id => B.open[id] != null).length; stat(open + ' of ' + B.who.length + ' opened.', 'buffstat'); return; }
@@ -1726,20 +1744,46 @@
     return out; }
   function breakHit() {
     const C0 = window.SURVIVOR_CATALOG, BL = C0.BUILDS, K = C0.TUNE.storm.repair, now = Date.now(), SF = G && G.survivorFire, part = needs => { const o = {}; Object.keys(needs).forEach(k => { o[k] = Math.ceil(needs[k] * K); }); return o; }, did = { heaps: 0, roofs: 0, fires: 0, torches: 0 };
-    crew.things.forEach(c => { if (c.map !== 'world' || c.of) return;
-      if (c.kind === 'platform' && c.walls && BL.walls) { c.walls = false; const was = c.up || null; c.up = { makes: 'walls', need: part(BL.walls.needs), got: {}, by: 'BREAK', fix: true }; if (was) c.owes = [was]; did.roofs++; return; }   // walled, no roof yet: the walls fall; a roof that was going up waits behind them
-      const B = BL[c.kind]; if (!B || !B.storm) return;
+    crew.things.forEach(c => breakOne(c, did, now));
+    (crew.ground || []).forEach(g => { if (g.item === 'ttorch_l') { g.item = 'ttorch'; did.torches++; } });
+    crew.weather = crew.weather || { rain: [] }; (crew.weather.breaks = crew.weather.breaks || []).push(now);
+    if (crew.sitting) crew.sitting = []; save(); return did;
+  }
+  /* ZORRO'S SWORD (Tom, 2026-12-13, 07:22 to 07:25). His game says what the swing met; this page, the island's server, does it.
+       break: the thing (by id) breaks as Break breaks it (breakOne), one swing ("if the host does that, he'll just ... drop him a new one").
+       knock: the person on that tile is pushed a square straight back, away from him, if the square may take them. No harm, nothing dropped.
+         Where they may land, the backpack decides (07:24): on land, any open square; the pale shallows, always; the blue, only with no
+         backpack on; off a pier into the water, only with no backpack on. Never into anything solid; else they stay put. A real player's game
+         is told where it now stands ('knock'); a computer player is moved here, and has no reaction of its own ("just dumb computer players"). */
+  const WADE_T = t => /^(w|v|vs|vw|ve)$/.test(t), BLUE_T = t => /^(W|L|K)$/.test(t), baseT = (x, y) => { const t = tileOf('world', x, y); return t ? String(t).split('+')[0] : null; };
+  const inSwim = (x, y) => { const SW = G && G.survivorSwim; if (!SW || !SW.regionOf) return true; return (G.ISLAND_SET.bounds || []).filter(b => b.kind === 'camp').some(b => { const R = SW.regionOf(b.name); return R && R.area.has(x + y * 65536); }); };   // a camp's swim area (the buoy rope)
+  function knockTo(p, dx, dy) {
+    const x = p.x + dx, y = p.y + dy, t = baseT(x, y), packOn = p.pack !== false && !p.packAt;
+    if (!t || thingAt('world', x, y) || (crew.ground || []).some(g => g.map === 'world' && g.x === x && g.y === y) || people.some(q => q !== p && q.seen && q.x === x && q.y === y)) return null;
+    if (WADE_T(t) || BLUE_T(t)) { if (packOn && (BLUE_T(t) || (G.islandPierOf && G.islandPierOf(p.x, p.y) != null))) return null; if (BLUE_T(t) && !inSwim(x, y)) return null; return { x, y }; }
+    return walkable(x, y) ? { x, y } : null; }
+  function zorroHeard(d) {
+    if (d.act === 'break') { const c = crew.things.find(q => q.id === d.id); if (c && breakOne(c)) { save(); renderPanel(); } return; }
+    if (d.act === 'knock') { const p = people.find(q => q.cast && q.seen && !q.away && q.map !== 'dive' && q.x === d.x && q.y === d.y); if (!p) return; const at = knockTo(p, d.dx, d.dy); if (!at) return;
+      if (p.real || p.mine) { if (chan) chan.postMessage({ t: 'knock', me: p.gameName || p.who, x: at.x, y: at.y }); }
+      else { p.x = at.x; p.y = at.y; snap(p); }
+      renderPanel(); } }
+  /* ONE THING, BROKEN AS BREAK BREAKS IT: Break itself (all of them, above), and Zorro's sword (one, below). Returns true if it broke. */
+  function breakOne(c, did, now) {
+    const C0 = window.SURVIVOR_CATALOG, BL = C0.BUILDS, K = C0.TUNE.storm.repair, SF = G && G.survivorFire, part = needs => { const o = {}; Object.keys(needs).forEach(k => { o[k] = Math.ceil(needs[k] * K); }); return o; };
+    did = did || { heaps: 0, roofs: 0, fires: 0, torches: 0 }; now = now || Date.now();
+    if (c.kind === 'firepit') { if (!(c.until > now)) return false; if (SF) SF.settle(c, now); c.until = now; did.fires++; return true; }   // a stone pit does not break; its fire goes out
+    if (c.map !== 'world' || c.of) return false;
+    { if (c.kind === 'platform' && c.walls && BL.walls) { c.walls = false; const was = c.up || null; c.up = { makes: 'walls', need: part(BL.walls.needs), got: {}, by: 'BREAK', fix: true }; if (was) c.owes = [was]; did.roofs++; return true; }   // walled, no roof yet: the walls fall; a roof that was going up waits behind them
+      const B = BL[c.kind]; if (!B || !B.storm) return false;
       if (B.on) { if (c.kind === 'shelter') { const sp = hutSpill(c); did.spilt = (did.spilt || 0) + sp.mats + sp.packs; } crew.things.forEach(q => { if (q === c || q.of === c.id) q.kind = B.on; }); delete c.wear; const roof = { makes: Object.keys(BL).find(k => BL[k] === B), need: part(B.needs), got: {}, by: 'BREAK', fix: true };
         /* THE WALLS GO TOO (Tom, 2026-12-11, 08:49: "the walls, if I press break, would break just like the chairs would. And maybe the only thing
            left standing would be the platform because it's low"). They go back first, then the roof, each for the Break's share of its price. */
         if (c.walls && BL.walls) { c.walls = false; c.up = { makes: 'walls', need: part(BL.walls.needs), got: {}, by: 'BREAK', fix: true }; c.owes = [roof]; } else c.up = roof;
-        did.roofs++; return; }
+        did.roofs++; return true; }
       crew.things.forEach(q => { if (q.of === c.id) { q.kind = 'siteend'; q.heap = true; } });
-      Object.assign(c, { makes: c.kind, kind: 'site', heap: true, need: part(B.needs), got: {}, by: 'BREAK' }); delete c.gave; did.heaps++; });
-    crew.things.forEach(c => { if (c.kind !== 'firepit' || !(c.until > now)) return; if (SF) SF.settle(c, now); c.until = now; did.fires++; });
-    (crew.ground || []).forEach(g => { if (g.item === 'ttorch_l') { g.item = 'ttorch'; did.torches++; } });
-    crew.weather = crew.weather || { rain: [] }; (crew.weather.breaks = crew.weather.breaks || []).push(now);
-    if (crew.sitting) crew.sitting = []; save(); return did;
+      Object.assign(c, { makes: c.kind, kind: 'site', heap: true, need: part(B.needs), got: {}, by: 'BREAK' }); delete c.gave; did.heaps++; }
+    return true;
   }
   function renderEvents(el) {
     const S = crew.season; el.classList.add('colmode');
@@ -2077,7 +2121,7 @@
         if (r && r.map === 'world' && GW && GW.islandGround(r.x, r.y) === 'W' && GW.survivorSwim.areaFor(r.x, r.y) !== undefined && !armed.move && armed.kind !== 'ground' && !isCamp(armed.kind) && !isBox(armed.kind) && !isBuilt(armed.kind)) {
           const inArea = (crew.season && G.ISLAND_SET ? G.ISLAND_SET.bounds : []).filter(b => b.kind === 'camp').some(b => { const R = GW.survivorSwim.regionOf(b.name); return R && R.area.has(r.x + r.y * 65536); });
           if (inArea) { const h = holdOf(pick); if (!h) { disarm(); return say('Pick an item first.'); }
-            const base = { id: 't' + Date.now().toString(36) + Math.floor(Math.random() * 99), kind: armed.kind, holds: h, need: pick.need, found: null, gift: true }; if (pick.lock && Object.keys(pick.lock).length) base.lock = Object.assign({}, pick.lock);
+            const base = { id: 't' + Date.now().toString(36) + Math.floor(Math.random() * 99), kind: armed.kind, holds: h, need: pick.need, found: null, gift: true, glint: pick.glint !== '0' }; if (pick.lock && Object.keys(pick.lock).length) base.lock = Object.assign({}, pick.lock);
             const go = () => { if (!HG || !HG.survivorDive) return say('The host could not step into the game.'); HG.runScript(() => HG.survivorDive.hostDive(r.x, r.y, { place: base, done: c => { crew.things.push(c); save(); say(cap(typeName(h)) + (c.wreck ? ' hidden in the wreck.' : ' hidden in the sand.')); disarm(); renderPanel(); } })); say('Under the water: steer to the spot, A hides it there, B comes back up.'); };
             return bootBody(go); } } }
       const no = canPlace(r); if (no) return say(no);
@@ -2395,6 +2439,9 @@
          can go down there"). Locked, it gives up nothing without its key; with it, one press, and the key is used up. Hide the key
          somewhere else: choose Key as what is inside another spot, and which locked place it opens. */
       sel('Needs its key', [['', 'No'], ['1', 'Yes']], 'key');
+      /* THE MOONLIT GLINT (Tom, 2026-12-13, 07:14: "swimming at night is how you can see ... something hidden down there with a moonlit
+         glint"): hidden under the water, it can't be seen by day; at night it glints, if he says so here */
+      { const g = make('select'); [['1', 'Yes'], ['0', 'No']].forEach(([v, t]) => { const o = make('option'); o.value = v; o.textContent = t; if ((state.glint || '1') === v) o.selected = true; g.appendChild(o); }); g.setAttribute('data-f', 'glint'); g.addEventListener('change', () => { state.glint = g.value; onChange(false); }); field('Under the water, glints at night', g); }
     }
     return box;
   }
@@ -3659,7 +3706,7 @@
     if (sel.thing && !c) { sel = null; card.hidden = true; return; }
     const map = c ? c.map : sel.spot[0], isSpot = !c || c.kind === 'spot';
     const h0 = (c && c.holds) || {};
-    const state = { holds: h0.type || '', preset: h0.kind || '', name: h0.name || '', text: h0.text || '', key: h0.key || '', need: c ? c.need || 3 : 3, lock: Object.assign({}, (c && c.lock) || {}) };
+    const state = { holds: h0.type || '', preset: h0.kind || '', name: h0.name || '', text: h0.text || '', key: h0.key || '', need: c ? c.need || 3 : 3, lock: Object.assign({}, (c && c.lock) || {}), glint: c && c.glint === false ? '0' : '1' };
     if (c && isBuilt(c.kind)) {                                  // something the players built: what it is and how it stands
       card.appendChild(make('h3', '', esc(cap(kindName(c.kind)))));
       const pl = make('p', 'tag', esc(builtLine(c))); pl.id = 'builtline'; pl.style.cssText = 'display:block;white-space:normal;margin:0 0 8px'; card.appendChild(pl);
@@ -3715,7 +3762,7 @@
     card.appendChild(insideControls(state, full => {
       if (!c && state.holds) { c = { id: 's' + Date.now().toString(36), map: sel.spot[0], x: sel.spot[1], y: sel.spot[2], kind: 'spot', holds: null, need: 3, found: null }; crew.things.push(c); }
       if (c) {
-        c.holds = holdOf(state); c.need = state.need; if (state.lock && Object.keys(state.lock).length) c.lock = Object.assign({}, state.lock); else delete c.lock;
+        c.holds = holdOf(state); c.need = state.need; if (c.map === 'dive') c.glint = state.glint !== '0'; if (state.lock && Object.keys(state.lock).length) c.lock = Object.assign({}, state.lock); else delete c.lock;
         if (full) c.found = null;                               // changing what is inside hides it afresh
         if (c.kind === 'spot' && !c.holds) { crew.things = crew.things.filter(o => o !== c); c = null; }
       }

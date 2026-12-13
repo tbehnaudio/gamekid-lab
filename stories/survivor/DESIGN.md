@@ -6389,7 +6389,32 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
-### 2026-12-13, 07:22 (call): Zorro's sword breaks what a storm breaks. LOGGED, NOT BUILT
+### 2026-12-13, 07:27: "Build" (the call of 06:56 to 07:26). BUILT
+- **The full spear** (game_dive.js `act`, story_art.js): no words; at a third thrust the fish you aim at darts off and the fish on the spear
+  wiggle (drawn on the spear now, and in the count at the top).
+- **Hold A2, into the backpack, for everyone** (moves.js `packHold`, data.js `G.survivorPackHand`): a tap of A2 waits for the let-go. Zorro's
+  sword to his hip. A spear with fish: the fish that fit first, then the bare spear. No backpack on, no room, or a thing that never goes in
+  one (a torch, a container): nothing moves, a bump, and the backpack button shakes. Empty hands: the reach.
+- **The backpack going back on** (data.js `G.survivorPackOn`): fish off the spear first; the spear stays in your hand while any are left.
+  The old wrapper in game_dive.js is gone.
+- **Set down in the water** (data.js `setDownHand`, `lay`): in the pale shallows it lies on the bottom in front, picked up standing; over the
+  blue (Claude: 'W', 'L' or 'K', all the blue) it sinks to the sea floor. A container keeps to land.
+- **Big fish only over the deep** (game_fishing.js `raftOn`, crew_bots.js): the raft's quick bites and big fish only where you float over 'W'.
+- **One school** (game_dive.js `T`): the fish swim by the wall clock, so divers at one spot see the same fish; the count was shared already.
+- **The moonlit glint** (game_dive.js, story_art.js, crew.js): at night a thing hidden under the water twinkles where it lies; by day nothing
+  shows. The host's hiding card has "Under the water, glints at night", Yes to begin with (Claude's default; his to change each time).
+- **Zorro's sword** (data.js `zorroHits`, `hostOnly`; crew.js `zorroHeard`, `knockTo`, `breakOne`): a player can't pick it up, be given it or
+  trade it. His swing at a thing Break takes breaks that one thing, as Break does (Break now runs the same `breakOne` for each); at a lit
+  trail torch, it goes out. At a person, the host's page pushes them a square straight back by the backpack rule (on land any open square;
+  the pale shallows always; the blue and off a pier only with no backpack on; never into anything solid); a real player's game is told
+  ('knock'), a computer player is moved. Sounds: the swing's own, then a bump.
+- **Merge, Their things** (events.js, crew.js `mergeGear`): a fifth step. Each old camp's loose things (rewards, the pot, tools, food left,
+  crates), ticked to begin with; Move lays the ticked ones by the merge camp's beach. Left off the list (Claude): the flint rock, trail
+  torches and buffs. Anything can still be placed or removed by hand.
+- Tests: call_0727_test.py, call_0727_host_test.py, glint_test.py (new); dive_test (the full spear), merge_test (five steps, Their things),
+  bigfire_raft_test (the shallows fish as the shore). Quick runs all pass.
+
+### 2026-12-13, 07:22 (call): Zorro's sword breaks what a storm breaks. BUILT (07:27)
 - Asked what Zorro's swing does near a shelter or a player (Claude's pick: only what the machete cuts), Tom: "I actually want you to make it
   so that Zorro's sword can destroy things that Storm destroys." So a swing at one thing that Break takes (catalog.js BUILDS, `storm: true`)
   breaks that one thing, the same way Break does (crew.js): a chair or bench becomes a heap to repair at `TUNE.storm.repair` of its price;
@@ -6411,12 +6436,12 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **Sounds: reuse** (07:26): "Reuse sounds." No new sound for the sword. A swing plays what a blade swing already plays (data.js, 'move');
   a cut plays the machete's; a break plays what Break plays; a knockback reuses an existing bump.
 
-### 2026-12-13, 07:21 (call): only Zorro has the sword. LOGGED, NOT BUILT
+### 2026-12-13, 07:21 (call): only Zorro has the sword. BUILT (07:27)
 - Tom: "No. Only Zorro can have the sword. It's just a prop for Zorro." So a sword lying on the ground can't be picked up, given, traded
   or stolen by a player; only the host takes it back. Checked: Zorro can tap A2 to lay the sword down (moves.js `putDown`), and nothing
   yet stops a player grabbing it. To build: the sword is host-only everywhere a thing changes hands.
 
-### 2026-12-13, 07:19 (call): the merge list lives in the Merge event. LOGGED, NOT BUILT
+### 2026-12-13, 07:19 (call): the merge list lives in the Merge event. BUILT (07:27)
 - Settles the clash with 2026-12-08. Tom: "moving it to the event ... it's definitely going to need to happen. And having a little
   shortcut list right there is exactly what we've been doing with the event." So **no "Tribes merge with" setting** (dropped). **The
   Merge event** lists each tribe's carried things (pot, tools, food, rewards); production ticks what comes and the ticked things are
@@ -6440,7 +6465,7 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   remove tools; a one-press "move pile" only if a test merge shows it is tedious. Tom: "Great idea."
 - Players' backpacks come with them. (Settled at 07:19: the Merge event gets a shortcut list.)
 
-### 2026-12-13, 07:14 (call): night swimming stays; hidden things glint by moonlight. LOGGED, NOT BUILT
+### 2026-12-13, 07:14 (call): night swimming stays; hidden things glint by moonlight. BUILT (07:27)
 - Asked whether swimming and diving close at night (Claude's pick: yes), Tom: "We already have a dark underwater view, I thought, and
   swimming at night is how you can see ... something hidden down there with a moonlit glint." He is right: night under the water was
   decided and built on 2026-12-12 (the side view dimmed, cool moonlit tint, no light of your own; game_dive.js, `night`). So **swimming and
@@ -6451,18 +6476,18 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - Shared dives (07:12): checked, other divers already show in the dive view (game_dive.js, `others`); the shared school is what is left
   to build.
 
-### 2026-12-13, 07:13 (call): carried food and extra tools come too. LOGGED, NOT BUILT
+### 2026-12-13, 07:13 (call): carried food and extra tools come too. BUILT (07:27)
 - Food: "if somebody wins food and they didn't eat it ... they can bring it". So food a player or tribe still holds comes to the merge
   camp like any carried thing. Tom's rule, not the show's (on the show food rewards are eaten where they are served and never reach camp).
 - Tools: two tribes bring two of everything (two machetes, two flints, two pots): allowed. "it sounds like the show allows for a bit of
   surplus when it comes to gear ... if it messes with our numbers too much, then we'll just have to adjust." The economy sweep is to
   watch for it.
 
-### 2026-12-13, 07:12 (call): divers see each other. LOGGED, NOT BUILT
+### 2026-12-13, 07:12 (call): divers see each other. BUILT (07:27)
 - Two players diving at the same spot share the side view and see each other, as on land, and fish from the same school: the first spear
   to reach a fish gets it. Tom: "Yep. That's how I imagine it works too." (Other divers already show; see 07:14.)
 
-### 2026-12-13, 07:10 to 07:11 (call): at the merge, what you build stays. LOGGED, NOT BUILT
+### 2026-12-13, 07:10 to 07:11 (call): at the merge, what you build stays. BUILT (07:27)
 - Tom: "you would have to leave it and leave your shelter when you do the merge, but you can take your pillow and your fishing gear";
   what comes is "the rewards that you won and are allowed to per the show rules". So **anything built at a camp stays there**: shelter,
   chair, bench, raft, fire site. **What a tribe carries comes**: rewards (pillow, fishing gear), and its supplies (pot, tools, rice). The
@@ -6474,17 +6499,17 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   confirmed). One season (Polynesia) moved nothing from the old camps. Food rewards never come back to camp at all (Probst). So the
   common answer matches Tom's call: carry what you own, leave what you built.
 
-### 2026-12-13, 07:09 (call): big fish only over the deep. LOGGED, NOT BUILT
+### 2026-12-13, 07:09 (call): big fish only over the deep. BUILT (07:27)
 - "The big fish only bite in the deep dark water": from a raft over the dark blue (`W`), the raft's quicker bites and big fish
   (`TUNE.raft.wait`, `TUNE.raft.fish`); from a raft over the reef or the shallows, it fishes as from the beach. Today (checked) any spot
   on the raft counts (game_fishing.js `bigCatch` asks only that you are on it). The computer players' raft fishing to follow the same rule.
 
-### 2026-12-13, 07:07 (call): set down in the shallows. LOGGED, NOT BUILT
+### 2026-12-13, 07:07 (call): set down in the shallows. BUILT (07:27)
 - Wading in the pale water, a tap of A2 sets the thing down there on the shallow bottom, picked up again standing as on the beach; "It would
   only sink if it fell into the blue water." Today (checked): in the shallows A2 does nothing and it stays in your hand. To build: the
   pale water takes a set-down thing like the sand; set down where it would land in the blue, it sinks to the seabed (dived for).
 
-### 2026-12-13, 07:03 to 07:07 (call): hold A2 puts it in your backpack. LOGGED, NOT BUILT
+### 2026-12-13, 07:03 to 07:07 (call): hold A2 puts it in your backpack. BUILT (07:27)
 - Tom: "there's not a way to just pick up one bamboo and then like press a button and have it go into your backpack." So, for everyone: a
   held A2 puts what is in your hand into the backpack (the first free square); a tap still sets it down. Zorro's sword is the one
   exception: a hold puts it on his hip ("pressing and holding for everything would be put it in your backpack except for Zorro's sword").
@@ -6507,7 +6532,7 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - "Yep. You got it. Standard behavior.": on his hip it stays there; in his hand it is carried, not swung (A does nothing while swimming,
   as for everyone); dropped while swimming it sinks and he dives for it.
 
-### 2026-12-13, 07:00 (call): the full spear, shown not said. LOGGED, NOT BUILT
+### 2026-12-13, 07:00 (call): the full spear, shown not said. BUILT (07:27)
 - No THE SPEAR IS FULL text: "you try to do a third thrust and the fish starts off. And the fish on your spear might do a little wiggle."
   So a thrust with two fish on: the fish it was aimed at darts away (as a fish seen from the front does), and the two on the spear wiggle.
 

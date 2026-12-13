@@ -1017,16 +1017,21 @@
         const tl = (o.tilt || 0) * Math.PI / 4;   // pointing up or down at 45 or 90 degrees, as he swims (game_dive.js)
         if (spr) { c.save(); c.imageSmoothingEnabled = false; c.translate(x, y); c.rotate(d > 0 ? Math.PI / 2 + tl : -Math.PI / 2 - tl); c.drawImage(spr, -8, -8); c.restore(); }
         else { G.rect(x - 7, y - 2, 14, 5, IN); G.rect(x - 6, y - 1, 12, 3, LV); }
-        if (me && o.hand === 'fishgear') { const r = o.jab > 0 ? 6 : 0; for (let k = 0; k < 10 + r; k++) G.rect(x + d * (2 + k), y + 2 + (k >> 1), 1, 1, WN); const tx = x + d * (12 + r), ty = y + 2 + ((10 + r) >> 1); G.rect(tx - 1, ty - 1, 3, 3, PW); G.px(tx + d, ty, IN); } };   // the spear held forward and down (his drawing)
+        if (me && o.hand === 'fishgear') { const r = o.jab > 0 ? 6 : 0; for (let k = 0; k < 10 + r; k++) G.rect(x + d * (2 + k), y + 2 + (k >> 1), 1, 1, WN); const tx = x + d * (12 + r), ty = y + 2 + ((10 + r) >> 1); G.rect(tx - 1, ty - 1, 3, 3, PW); G.px(tx + d, ty, IN);
+          const wg = S.wiggle >= 0 ? Math.round(Math.sin(S.wiggle * 0.9) * 2 * (1 - S.wiggle / 30)) : 0;   // the fish on it (a full spear wiggles: Tom, 2026-12-13, 07:00)
+          for (let k = 0; k < (S.spear || 0); k++) { const fx = tx - d * (4 + k * 4), fy = ty - 1 - ((4 + k * 4) >> 1) + (k & 1 ? -wg : wg); G.rect(fx - 2, fy, 4, 2, PE); G.px(fx - 2 * d, fy - 1 + (k & 1), PE); } } };   // the spear held forward and down (his drawing)
       const upright = o => { const [x] = at(o.x, 0), spr = o.style && G.sprite ? G.sprite(o.style, 'down', ((o.t || T) >> 4) % 3, 'walk') : null; if (spr) { c.imageSmoothingEnabled = false; c.drawImage(spr, x - 8, sy - 9 + (((o.t || T) >> 5) & 1)); } };   // floating at the top, head and shoulders out (the snorkel)
       S.others.forEach(o => diver(o, false)); if (S.look) upright(S.me); else diver(S.me, true);
       /* on the line: what floats there (the raft, seen end on), and the splash going down or coming up */
       (S.rafts || []).forEach(r => { const [x] = at(r.x, 0); if (x < -12 || x > 172 || sy < -16 || sy > 150) return; G.rect(x - 10, sy - 3, 20, 4, IN); G.rect(x - 9, sy - 2, 18, 2, BT); G.rect(x - 8, sy + 1, 16, 2, IN); if (r.rider) { G.rect(x - 2, sy - 13, 5, 5, IN); G.rect(x - 3, sy - 8, 6, 5, IN); G.rect(x + 2, sy - 5, 4, 2, IN); } });   // a raft sits on the line; someone sitting on it
       if (S.splash > 0) { const [x] = at(S.me.x, 0), k = 20 - S.splash; for (let i = -2; i <= 2; i++) { if (!i) continue; const h = Math.max(0, 5 - Math.abs(i) - (k >> 2)); G.rect(x + i * (3 + (k >> 2)), sy - h - 1, 1, h, CR); } G.rect(x - 6 - (k >> 1), sy, 12 + k, 1, CR); }
+      /* moonlit glints, drawn over the dark so they show through it (Tom, 2026-12-13, 07:14) */
+      const glintAt = () => (S.glints || []).forEach((g, i) => { const [x, y] = at(g.x, g.y - 0.3), ph = ((T >> 3) + i * 5) % 12; if (x < -4 || x > 164 || y < -4 || y > 148) return; const r = ph < 3 ? 2 : ph < 6 ? 1 : 0; G.px(x, y, CR); for (let k = 1; k <= r; k++) { G.px(x - k, y, PW); G.px(x + k, y, PW); G.px(x, y - k, PW); G.px(x, y + k, PW); } });
       if (S.night > 0) { c.save(); c.globalCompositeOperation = 'multiply'; c.fillStyle = 'rgba(70,90,170,' + (0.7 * S.night) + ')'; c.fillRect(0, 0, 160, 144); c.restore(); }   // moonlit, no light of your own
+      glintAt();
       /* THE BREATH BAR, only while you are under (18:51: "Yeah, I like that idea"); looking through the snorkel uses no breath: no bar */
       if (!S.look && !S.up && !S.host) { G.rect(4, 4, 54, 7, IN); const bw = Math.max(0, Math.round(52 * S.breath)); G.rect(5, 5, bw, 5, S.breath < 0.25 && (T >> 3) & 1 ? RB : SK); G.text('AIR', 60, 4, IN); }
-      for (let k = 0; k < S.spear; k++) { G.rect(84 + k * 10, 5, 8, 4, IN); G.rect(85 + k * 10, 6, 6, 2, PE); }
+      for (let k = 0; k < S.spear; k++) { const wy = S.wiggle >= 0 ? Math.round(Math.sin(S.wiggle * 0.9 + k * 2) * 1.5 * (1 - S.wiggle / 30)) : 0; G.rect(84 + k * 10, 5 + wy, 8, 4, IN); G.rect(85 + k * 10, 6 + wy, 6, 2, PE); }
       if (S.say) { const w = S.say.length * 6 + 8; G.rect(80 - w / 2, 126, w, 12, IN); G.text(S.say, 80 - w / 2 + 4, 128, CR); } },
     /* the splash on top as you go under or come up: a ring of white that spreads and fades */
     swimSplash(px, py, k) { const x = Math.round(px) + 8, y = Math.round(py) + 10, r = 4 + (k >> 1); if (k > 20) return;

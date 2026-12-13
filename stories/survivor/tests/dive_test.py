@@ -33,21 +33,30 @@ L.shot(o + "1_down.png")
 check("the others see bubbles: the pose says diving", ev("() => G.survivorPose().dive") is True)
 # the fish: put one right in front of him, facing away (from behind), and jab
 ev("() => { const S = G.survivorDive.now(); S.dir = 1; S.y = 4; S.x = 60; }")
-f = ev("() => { const S = G.survivorDive.now(); return G.survivorDive.fishOf(S.pool, G.tick).map(q => [q.x, q.y, q.dir]); }")
+f = ev("() => { const S = G.survivorDive.now(); return G.survivorDive.fishOf(S.pool, G.survivorDive.clock()).map(q => [q.x, q.y, q.dir]); }")
 check("schools swim below (the camp's shoals: %d fish)" % len(f), len(f) > 0, f[:3])
 # a fish from behind: move to just behind the nearest fish facing the same way, then A
 got0 = ev("() => G.S.flags.spearFish || 0")
 for tries in range(30):
-    r = ev("""() => { const S = G.survivorDive.now(), F = G.survivorDive.fishOf(S.pool, G.tick); if (!F.length) return 'none';
+    r = ev("""() => { const S = G.survivorDive.now(), F = G.survivorDive.fishOf(S.pool, G.survivorDive.clock()); if (!F.length) return 'none';
       const q = F[0]; S.dir = q.dir; S.x = q.x - q.dir * 0.8; S.y = q.y; S.vx = S.vy = 0; return [q.x, q.dir]; }""")
     pg.keyboard.press("z"); pg.wait_for_timeout(250)
     if (ev("() => G.S.flags.spearFish || 0")) > got0: break
 check("come at a fish from behind and the spear takes it", (ev("() => G.S.flags.spearFish || 0")) > got0, ev("() => G.S.flags.spearFish"))
 L.shot(o + "2_fish.png")
+# THE FULL SPEAR, SHOWN NOT SAID (2026-12-13, 07:00): at a fish with the spear full, no words; that fish darts off, the spear's fish wiggle
+ev("() => { G.S.flags.spearFish = window.SURVIVOR_CATALOG.TUNE.dive.spear; }")
+r = ev("""() => { const S = G.survivorDive.now(), F = G.survivorDive.fishOf(S.pool, G.survivorDive.clock()), q = F[0]; S.dir = q.dir; S.x = q.x - q.dir * 0.8; S.y = q.y; S.vx = S.vy = 0; window.__k = q.k; return q.k; }""")
+pg.keyboard.press("z"); pg.wait_for_timeout(120)
+w = ev("() => [G.survivorDive.now().wiggle != null, G.survivorDive.now().say, G.S.flags.spearFish]")
+L.shot(o + "2b_spear_full.png"); pg.wait_for_timeout(300)
+dx = ev("() => { const S = G.survivorDive.now(), q = G.survivorDive.fishOf(S.pool, G.survivorDive.clock()).find(f => f.k === window.__k); return q ? Math.abs(q.x - S.x) : null; }")
+check("spear full: no words, the spear's fish wiggle, and the fish darts off out of reach (%s, %s)" % (w, dx), w[0] and w[1] in (None, 'A FISH!') and w[2] == ev("() => window.SURVIVOR_CATALOG.TUNE.dive.spear") and dx is not None and dx > ev("() => window.SURVIVOR_CATALOG.TUNE.dive.jab"), [w, dx])
+ev("() => { G.S.flags.spearFish = 1; G.survivorDive.now().say = null; }")
 # from the front: it darts
-ev("""() => { const S = G.survivorDive.now(), F = G.survivorDive.fishOf(S.pool, G.tick), q = F[0]; S.x = q.x + q.dir * 2; S.y = q.y; S.dir = -q.dir; S.vx = S.vy = 0; window.__k = q.k; }""")
+ev("""() => { const S = G.survivorDive.now(), F = G.survivorDive.fishOf(S.pool, G.survivorDive.clock()), q = F[0]; S.x = q.x + q.dir * 2; S.y = q.y; S.dir = -q.dir; S.vx = S.vy = 0; window.__k = q.k; }""")
 pg.wait_for_timeout(300)
-dx = ev("() => { const S = G.survivorDive.now(), q = G.survivorDive.fishOf(S.pool, G.tick).find(f => f.k === window.__k); return q ? Math.abs(q.x - S.x) : null; }")
+dx = ev("() => { const S = G.survivorDive.now(), q = G.survivorDive.fishOf(S.pool, G.survivorDive.clock()).find(f => f.k === window.__k); return q ? Math.abs(q.x - S.x) : null; }")
 check("come at it from the front and it darts out of reach (%s tiles off)" % dx, dx is not None and dx > ev("() => window.SURVIVOR_CATALOG.TUNE.dive.jab"), dx)
 # let go of the spear: it lies on the floor; pick it up again
 ev("() => { const S = G.survivorDive.now(); S.x = 30; S.y = G.survivorDive.floorAt(S.pool, 30) - 1; }")

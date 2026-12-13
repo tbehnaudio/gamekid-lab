@@ -96,7 +96,9 @@ window.SURVIVOR_G_FISH = function (HOST) {
   const hereShoal = () => castAt ? shoalAt(castAt.x, castAt.y) : null;
   /* THE RAFT (catalog.js, BUILDS.raft): stood on, a pole or a spear reaches the deep water: fish come RAFT.wait times as often, never run dry,
      and each is a big one, RAFT.fish fish. */
-  const RAFT = CAT.TUNE.raft, raftOn = () => !!(HOST.onRaft && HOST.onRaft());
+  /* BIG FISH ONLY OVER THE DEEP (Tom, 2026-12-13, 07:09: "the big fish only bite in the deep dark water"): the raft's quicker bites and big ones
+     only with the raft out over the dark blue ('W'); over the reef or the shallows it fishes as the beach does */
+  const RAFT = CAT.TUNE.raft, raftOn = () => { if (!(HOST.onRaft && HOST.onRaft())) return false; const P = G.player, w = P && HOST.ISLAND.where(G.mapId, P.tx, P.ty); return !w || G.islandGround(w.x, w.y) === 'W'; };   // (where you float now)
   const waitMult = () => raftOn() ? SHOAL.open * RAFT.wait : hereShoal() ? SHOAL.fast : SHOAL.open;
   G.survivorFishWait = () => waitMult();   // tests: the wait for a fish here, times the method's own
   const bigCatch = () => { if (!raftOn()) return 0; let k = 0; while (k < RAFT.fish - 1 && HOST.gain('fish')) k++; if (k) HOST.doer('fish', k); return k; };   // the rest of a big one

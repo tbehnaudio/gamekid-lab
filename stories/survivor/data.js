@@ -102,7 +102,7 @@
     return i < 0 ? null : { base: t.slice(0, i), item: t.slice(i + 1) };
   };
   const SHALLOWS = ['w', 'v', 'vs', 'vw', 've'];               // the water close to shore, where a fish trap is set (and its marked-out site, and its heap when worn) (Tom, 2026-12-10, 11:11: "in the water. Close to shore. Not on the beach")
-  function lay(map, x, y, item) { const t = G.maps[map].t; if (PLAIN.includes(t[y][x]) || (/^(trap|site|heap|raft)/.test(item) && SHALLOWS.includes(t[y][x]))) t[y][x] = lying(t[y][x], item); }
+  function lay(map, x, y, item) { const t = G.maps[map].t; if (PLAIN.includes(t[y][x]) || SHALLOWS.includes(t[y][x])) t[y][x] = lying(t[y][x], item); }   // anything may lie in the shallows (Tom, 2026-12-13, 07:07: set down in the pale water, it lies on the bottom); a trap, site, heap or raft always could
   function lift(map, x, y) { const l = lyingAt(map, x, y); if (l) G.maps[map].t[y][x] = l.base; return l; }
 
   /* A place is { map, x, y }. In the hand-made rooms that is simply the room and the tile. The big island
@@ -747,6 +747,8 @@
       if (d.stand && G.ISLAND && G.ISLAND.go) G.ISLAND.go({ x: d.stand.x, y: d.stand.y }, 'SPILL');
       bedsRelay(); tellMine(); wire.lastSent = ''; if (G.autosave) G.autosave();
     }
+    /* KNOCKED BACK BY ZORRO'S SWORD (Tom, 2026-12-13, 07:23): the host's page says where you stand now; nothing is lost */
+    else if (d.t === 'knock' && G.S && !G.HOSTMODE && (!d.me || d.me === meName())) { const P = G.player, w = G.map && G.map.world, rx = w ? d.x - w.x0 : -1, ry = w ? d.y - w.y0 : -1; if (P && !G.busy && w && rx >= 0 && ry >= 0 && rx < G.map.w && ry < G.map.h) { P.tx = rx; P.ty = ry; P.mx = P.my = 0; P.moving = false; G.run = null; G.syncIsland && G.syncIsland(); } else if (G.ISLAND && G.ISLAND.go) G.ISLAND.go({ x: d.x, y: d.y }, false); G.audio.sfx('bump'); wire.lastSent = ''; }
     else if (d.t === 'rename' && G.S && !G.HOSTMODE) {           // the host retyped a name: it changes here at once, and nobody is moved
       const me = F().me; if (me && d.me && me.id === d.me.id) { me.name = d.me.name; me.tribe = d.me.tribe; wire.lastSent = ''; if (G.autosave) G.autosave(); }
     }
@@ -1011,7 +1013,7 @@
      your journal, your water bottle, or your map"; the buff can't be given; the immunity necklace and idols can, not once the votes are being
      read). Stand next to someone, open the backpack, A on the thing: GIVE. It goes into the shared lists (crew.gifts) and their own game
      takes it in (giftsIn), or the host's page for a computer player (crew_bots.js). */
-  const GIFT_NO = id => !id || !!OWNED[id] || /^torch/.test(id) || /^ttorch/.test(id) || id === 'wbuff' || !!BOXES[id] || HANDS_ONLY.indexOf(id) >= 0;
+  const GIFT_NO = id => !id || (id === 'sword' && !G.HOSTMODE) || !!OWNED[id] || /^torch/.test(id) || /^ttorch/.test(id) || id === 'wbuff' || !!BOXES[id] || HANDS_ONLY.indexOf(id) >= 0;
   const SECRET_GIFT = { idol: 1, advantage: 1, necklace: 1 };
   function besideMe() { if (!G.S || G.HOSTMODE || hutNow || !G.map || !G.map.world || !G.player) return []; const P = G.player, me = meName();
     return G.npcs.filter(n => n.cast && n.who && !n.host && n.who !== me && n.map === G.mapId && !n.hidden && Math.max(Math.abs(n.tx - P.tx), Math.abs(n.ty - P.ty)) === 1).map(n => n.who); }
@@ -1033,7 +1035,19 @@
     crew.gifts = crew.gifts.filter(q => q.to !== me); mine.forEach(q => receive({ item: q.find ? (q.find.item || 'note') : q.item, name: q.find ? q.find.name : null, find: q.find || null })); crewSave(); }
   G.survivorGive = { besideMe, giftOf, giveFlow, giftsIn };          // (tests)
   /* for swimming (game_swim.js): the backpack back on, and a thing that sinks to the sea floor where it is let go */
-  G.survivorPackOn = () => { const f = F(); if (f.packAt) { liftAt(f.packAt); f.packAt = null; wear(); } if (f.hand && !GIFT_NO(f.hand) && packRoom() > 0) stow(true); wire.lastSent = ''; G.autosave(); };
+  /* FISH ON THE SPEAR GO IN FIRST (Tom, 2026-12-13, 07:03 to 07:07): as many as there is room for; the spear stays in your hand while any are
+     left on it, and goes in itself only once it is bare and there is still room. */
+  const spearOff = () => { const f = F(); let n = 0; while ((f.spearFish || 0) > 0 && packRoom() > 0) { f.fish = (f.fish || 0) + 1; f.spearFish--; n++; } return n; };
+  G.survivorPackOn = () => { const f = F(); if (f.packAt) { liftAt(f.packAt); f.packAt = null; wear(); } spearOff(); if (f.hand && !GIFT_NO(f.hand) && !(f.hand === 'fishgear' && f.spearFish > 0) && packRoom() > 0) stow(true); wire.lastSent = ''; G.autosave(); };
+  /* HOLD A2: WHAT IS IN YOUR HAND GOES INTO YOUR BACKPACK (Tom, 2026-12-13, 07:03 to 07:07). Zorro's sword goes to his hip instead (moves.js).
+     A spear with fish on it: the first hold moves the fish that fit, the next packs the bare spear. With no backpack on, or no room, or a thing
+     that never goes in one, nothing moves and the backpack button gives its little shake. Empty hands: the reach, as ever (moves.js). */
+  G.survivorPackHand = () => { const f = F(), id = f.hand; if (!id) return false;
+    const no = () => { G.audio.sfx('bump'); G.survivorPackShake = Date.now(); return false; };
+    if (f.packAt) return no();
+    if (id === 'fishgear' && f.spearFish > 0) { if (!spearOff()) return no(); G.audio.sfx('select'); wire.lastSent = ''; G.autosave(); return true; }
+    if (GIFT_NO(id) && !OWNED[id] && id !== 'mat') return no();
+    return stow(true) ? (wire.lastSent = '', true) : no(); };
   G.survivorCrewSave = () => { crewSave(); wire.lastSent = ''; };
   G.survivorSink = (item, wx, wy, more) => { (crew.seabed = crew.seabed || []).push(Object.assign({ x: wx, y: wy, item, by: meName(), t: Date.now() }, more || {})); crewSave(); wire.lastSent = ''; };
   function packSlots() {                                         // every kind of thing in the pack, in the order it is shown
@@ -1769,7 +1783,10 @@
     const f = F(), id = f.hand; if (!id) return false;
     const q = front(), ch = G.map.t[q.y] && G.map.t[q.y][q.x];
     if (PILLOWS[id]) { const here = ISLAND.where(G.mapId, q.x, q.y), who = matWhose(here); if (who && !G.survivorInHut(here.x, here.y) && pillowLay(matKey(here, who), here, id)) return true; }   // a pillow set down on a laid mat lies on it (in the hut: from the inside view)
-    const clear = typeof ch === 'string' && PLAIN.includes(ch) && !G.npcs.some(n => n.map === G.mapId && n.tx === q.x && n.ty === q.y) && !(G.WARPS[G.mapId] || []).some(w => w.x === q.x && w.y === q.y);
+    /* IN THE WATER (Tom, 2026-12-13, 07:07): set down in the pale shallows it lies on the bottom there, picked up standing, as on land; over the
+       blue it sinks to the sea floor (picked up diving). A container keeps to land. */
+    if (typeof ch === 'string' && (ch === 'W' || ch === 'L' || ch === 'K') && !BOXES[id]) { const w = ISLAND.where(G.mapId, q.x, q.y); f.hand = null; G.survivorSink(id, w.x, w.y); G.audio.sfx('door'); G.autosave(); return true; }
+    const clear = typeof ch === 'string' && (PLAIN.includes(ch) || (SHALLOWS.includes(ch) && !BOXES[id])) && !G.npcs.some(n => n.map === G.mapId && n.tx === q.x && n.ty === q.y) && !(G.WARPS[G.mapId] || []).some(w => w.x === q.x && w.y === q.y);
     if (!clear) { G.toast('NO ROOM THERE. FACE CLEAR GROUND.'); return true; }
     if (BOXES[id]) { boxDown(q); return true; }
     if (NEEDS_BOX[id]) { f.hand = null; G.audio.sfx('bump'); G.toast('THE ' + (WORD[id] || 'THING') + ' SPILLS ON THE SAND. GONE. IT NEEDS A CONTAINER'); G.autosave(); return true; }   // it cannot lie loose (Tom, 2026-12-04)
@@ -1789,7 +1806,11 @@
   /* THE CANTEEN AND THE MAP ARE THEIR OWNER'S (Tom, 2026-12-07: "they can be dropped and picked up by the player. But they're smart
      items that can't be picked up or moved by another player"). true: not yours to take (and it said so). */
   const OWNED = CAT.VIEWS.OWNED(), SPECIAL = CAT.VIEWS.SPECIAL();   // SPECIAL: kept in the backpack's special space (packSlots)
+  /* ZORRO'S SWORD IS HIS ALONE (Tom, 2026-12-13, 07:21: "Only Zorro can have the sword. It's just a prop for Zorro"): laid down, no player can
+     take it up, and it is never given, traded or stolen (GIFT_NO) */
+  const hostOnly = item => item === 'sword' && !G.HOSTMODE;
   function notYours(here, item) {
+    if (hostOnly(item)) { G.audio.sfx('bump'); return true; }
     if (!OWNED[item]) return false; const g = ground().find(o => same(o, here));
     if (g && g.by && g.by !== 'HOST' && g.by !== 'ISLAND' && g.by !== meName()) { G.toast('THAT IS ' + String(g.by).toUpperCase() + '\'S ' + OWNED[item] + '.'); return true; }
     return false;
@@ -1812,7 +1833,7 @@
     if (!best) return false;
     if (!holdable(best.item)) { const o = G.OBJECTS[G.mapId + ':' + best.x + ',' + best.y]; if (o) G.runScript(o); return true; }
     const here = ISLAND.where(G.mapId, best.x, best.y);
-    if (notYourTorch(here, best.item)) return true;
+    if (notYourTorch(here, best.item) || hostOnly(best.item)) return true;
     liftAt(here); groundTake(here);
     flying = { item: best.item, from: [best.x, best.y], t0: G.tick, n: 9 };
     G.runScript(async () => { G.audio.sfx('move'); await G.wait(9); flying = null; toHand(best.item); });
@@ -1873,6 +1894,17 @@
     toHand(l.item); return true;
   }
   /* A with something in your hands. Returns a scene to play, or null for A's ordinary job */
+  /* ZORRO'S SWORD (Tom, 2026-12-13, 07:22 to 07:26): what a storm breaks, his swing breaks, one thing a swing; a player in front is knocked a
+     square back (the host's page decides where they land: crew.js, zorroHeard). The sounds are the game's own: the swing, then a bump, as
+     Break's. Anything else, the sword cuts as the machete does. true: the swing met something of these. */
+  function zorroHits(q) {
+    const w = ISLAND.where(G.mapId, q.x, q.y), d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[G.player.dir] || [0, 1];
+    if (G.npcs.some(n => n.cast && n.map === G.mapId && n.tx === q.x && n.ty === q.y)) { if (chan) chan.postMessage({ t: 'zorro', act: 'knock', x: w.x, y: w.y, dx: d[0], dy: d[1] }); G.audio.sfx('bump'); return true; }
+    const c0 = crewAt(G.mapId, q.x, q.y), c = c0 && c0.of ? crew.things.find(r => r.id === c0.of) || c0 : c0;
+    if (c && ((BUILDS[c.kind] && BUILDS[c.kind].storm) || (c.kind === 'platform' && c.walls) || (c.kind === 'firepit' && c.until > Date.now()))) { if (chan) chan.postMessage({ t: 'zorro', act: 'break', id: c.id }); G.audio.sfx('bump'); return true; }
+    const g = ground().find(o => same(o, w) && o.item === 'ttorch_l');
+    if (g) { liftAt(w); g.item = 'ttorch'; layAt(w, 'ttorch'); crewSave(); G.audio.sfx('bump'); return true; }   // a lit trail torch goes out
+    return false; }
   /* A BLADE IN THE HANDS SWINGS (Tom, 2026-12-03: "when you're holding a sword or a machete, pressing A needs to swing it"). The
      swing shows for SWING_N frames; whatever he faces gets the blade (a palm, a plant: the game's own use, as A always did). */
   let swingAt = -99, swingDir = 'down'; const SWING_N = CAT.TUNE.hands.swing;
@@ -1881,7 +1913,7 @@
     { const q0 = front(), l0 = lyingAt(G.mapId, q0.x, q0.y), it = l0 ? l0.item : ''; if (it === 'table' || /^site/.test(it) || it === 'well' || it.indexOf('woodrack') === 0 || it.indexOf('torchstand') === 0 || boxKind(it)) return null; }   // furniture and containers open, whatever is in your hands: no swing, no bite
     /* the blade swings, and then the thing he faces is used. (Till 2026-12-06 the use never came: it was asked for from inside the
        swing's own script, and the engine starts no script while one runs. So a machete in the hands did not chop bamboo.) */
-    if (BLADE[id]) return async () => { swingAt = G.tick; swingWall = Date.now(); swingDir = G.player.dir; wire.lastSent = ''; G.audio.sfx('move'); const q = front(), o = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y) && G.objectAt ? G.objectAt(q.x, q.y) : null; if (o) await o(); };
+    if (BLADE[id]) return async () => { swingAt = G.tick; swingWall = Date.now(); swingDir = G.player.dir; wire.lastSent = ''; G.audio.sfx('move'); if (G.HOSTMODE && id === 'sword' && zorroHits(front())) return; const q = front(), o = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y) && G.objectAt ? G.objectAt(q.x, q.y) : null; if (o) await o(); };
     if (id === 'map') return () => openMap();                     // the map in the hands: A opens it
     if (id === 'canteen_f') return async () => { f.hand = 'canteen'; thirst().v = 1; G.audio.sfx('select'); wire.lastSent = ''; G.toast('THIRST: HIGH. ' + THIRST.pts[3] + ' AN HOUR'); G.autosave(); };   // the canteen in the hands: A drinks
     const q = front(), lvl = eatLevel(id);
