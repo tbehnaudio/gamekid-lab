@@ -6402,8 +6402,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   can read it." (The same for a note in your hand, and a parcel's inside: one page view.)
 - **Every note is signed, by itself, for now** (16:20). Tom asked "Why do you have to sign it?": nobody signs, the game stamps the writer
   and the day (the one note system, 11:12 and on). Anonymous notes (fun for strategy) weighed; Tom: "Yes, always sign for now." A thought
-  for later. Tom then: "And with the timestamp, I guess": the stamp is the writer and when (the time as well as the day: which clock,
-  to ask).
+  for later. Tom then: "And with the timestamp, I guess": the stamp is the writer and when. **When = the island's day and time** (16:21,
+  Claude's pick, e.g. "Day 4, 3:15 PM", by the season clock, not the real date; Tom: "Right. The day. That sounds right.").
 - **Turning pages** (16:21, Claude's pick; Tom: "Yeah, that works"): swipe, or left and right on the D-pad, a page at a time, the oldest
   first, the newest at the back.
 - Still open: flipping (DECIDED above, 16:21). Claude's pick: swipe or the D-pad, a page at a time, oldest first, newest at the back; each page its words, who
