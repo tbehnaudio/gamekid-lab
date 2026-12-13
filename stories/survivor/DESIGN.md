@@ -3811,6 +3811,7 @@ he can walk the player around as zoomed in or out as he likes. As the host only.
 - 14:43 to 14:44, by voice, **what a tribe brings to the merge:** asked "do tribes usually bring their gear with them and have a second pot at a merge?", told yes in general, then asked "each tribe's pot comes with it to the merge camp?": "Yes, that's good." And: "we have a setting for what tribes start with. And then maybe we need another setting for what tribes merge with. And by default, it's set to everything. But then there's the option, of course, to deselect things."
   - **So: a tribe's things come with it to the merge camp, its pot too.** And a new setting beside "Tribes start with": **what tribes merge with**, everything ticked to begin with, each thing able to be unticked. LOGGED, NOT BUILT (the "maybe" is his; the default is his).
   - **A correction on the source (Claude):** what was said on the call about the show (that rewards and supplies follow a moving tribe, and that the first season allowed three set items) could not be confirmed when checked. A search on 2026-12-08 found only that tribes pack up and move to one camp at the merge (for example a tribe packing up and heading to the other's camp, and a boat taking everyone to one tribe's beach); nothing found says what gear goes along, and there is no published rulebook. So this rule stands as Tom's choice, not as the show's rule.
+  - **Update 2026-12-13:** a second look found it. Fans' records say a moving tribe's rewards, luxury items and leftover supplies go to the merge camp, and the first season did allow three set items (net, pot, blanket). See 2026-12-13, 07:10.
 - 14:45, by voice, **the setting is the rule; the event is the choice:** asked whether the view shows the items in play or the kinds of item, and told kinds in Settings and the actual things in the Merge event: "That's a great solution because you're right. They're two different things. The settings are the game rules ... which indicate what the maximum would be. But then in the actual gameplay, that's when you're doing the event. And the event is where you can change or choose."
   - So: **Settings, "Tribes merge with"** lists kinds of thing, like "Tribes start with", and is the most that may come. **The Merge event** lists what each tribe really holds that day, inside that most, for the host to untick. LOGGED, NOT BUILT.
   - It joins what the Merge event already has to ask (2026-12-03: where the merged tribe lives, an existing camp or a fresh one).
@@ -6387,6 +6388,18 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   it when it is built.
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
+
+### 2026-12-13, 07:10 to 07:11 (call): at the merge, what you build stays. LOGGED, NOT BUILT
+- Tom: "you would have to leave it and leave your shelter when you do the merge, but you can take your pillow and your fishing gear";
+  what comes is "the rewards that you won and are allowed to per the show rules". So **anything built at a camp stays there**: shelter,
+  chair, bench, raft, fire site. **What a tribe carries comes**: rewards (pillow, fishing gear), and its supplies (pot, tools, rice). The
+  merged tribe builds again at its new beach if it wants a raft.
+- Fits 2026-12-08 ("Tribes merge with", everything ticked): that list is things a tribe carries; built things were never on it. Now said.
+- Asked for a look at the show. No official rulebook found. What fans' records say: the moving tribe goes to the chosen camp and its
+  rewards, luxury items and leftover supplies are moved there (Survivor Wiki, "Merge"; the Australian show's wiki says the same). The
+  first season gave five minutes to pack everything, plus three set items: net, pot, blanket (so the 2026-12-08 call note is now
+  confirmed). One season (Polynesia) moved nothing from the old camps. Food rewards never come back to camp at all (Probst). So the
+  common answer matches Tom's call: carry what you own, leave what you built.
 
 ### 2026-12-13, 07:09 (call): big fish only over the deep. LOGGED, NOT BUILT
 - "The big fish only bite in the deep dark water": from a raft over the dark blue (`W`), the raft's quicker bites and big fish
