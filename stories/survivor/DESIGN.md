@@ -6404,6 +6404,7 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   drawn on the sand (a picture to add).
 - Not a decision: the host has only the Zorro look, so "the sword goes with the outfit" has nothing to act on (asked 09:24, dropped).
 - Tests: call_0928_test.py, call_0928_host_test.py (new); bot_pole_test (the raft ride). Quick runs pass.
+- **Full test after this build (2026-12-13): 179 of 179 pass**, the first full run since the dive floor, Zorro and both of today's builds.
 
 ### 2026-12-13, 09:22 (call): computer players take their backpack off for the raft. BUILT (2026-12-13, 09:29)
 - A known gap: computer players board a raft with the backpack on; players must take it off first (2026-12-12). Tom: "Oh, yes, of course."
