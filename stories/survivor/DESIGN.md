@@ -6395,6 +6395,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **Tap B kicks: stays.** Tom: "what I had intended for kicking was for low things like a rock, you wouldn't be able to interact with it
   with your hand, you would instead kick it with your foot, but I don't think necessarily that needs to go any further for now." A
   thought, PARKED (today A turns a rock over).
+- **Hold B runs: stays.** Tom: "I never even use it", then "let's just keep it for now ... not overcomplicate things or change things.
+  Until we actually have a good reason." Nothing moves from A or A2 to B (Claude: that would muddy the split).
+- **B and B2 stay as they are** (16:06, Tom: "let's leave B's the same as they are right now"). Seen so: **B and B2 are your body**
+  (kick, run, crouch), as A is what is in front of you and A2 is your hand. One idea a button.
 
 ### 2026-12-13, 15:47 to 15:56 (call): the button standard, continued: tap A puts the hand's thing in. DECISIONS AND PICKS, NOT BUILT
 - **Hold A at a crate (15:36) is REPLACED.** Tom asked what hold A does today (at a build: all that applies, hand and backpack) and saw
