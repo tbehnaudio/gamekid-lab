@@ -6399,6 +6399,13 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **What is in it:** "you would have your messages in there", and "notes that you write yourself".
 - **A note you write is a page that can be handed on:** "those notes could be items so every time you make a note it ... is a page that can
   be handed to someone else".
+- **A page handed on is gone from yours** (12:01): "let's make it gone from yours just like a real page ... when you make a note it's going
+  to turn into an item and then that item is going to stay in your journal until you rip the page out and take it out." So every note a
+  player writes is a thing from the moment it is written: it lives in the journal as a page; ripped out it is a thing in the hand or the
+  backpack, given like any other, and no copy stays behind.
+- **Production sees them all** (12:01): "that's how production will be able to see them all": each page is a thing the game holds, so
+  the host and crew can read every one, wherever it is. Fits what Tom has said elsewhere: the host and crew see everything, players know
+  it; the game page holds the board and players' notes, while messages themselves are to live on Discord (the journal shows them).
 - TO SQUARE (asked): 2026-12-11 put the journal on the schedule's side button with the schedule inside it; the upper right corner is
   where that side column starts, so likely the same place: to confirm at the build. And 2026-12-11: anyone who looks in your set-down
   backpack can read your journal; on the call today Claude said "private". Which stands is Tom's to say.
