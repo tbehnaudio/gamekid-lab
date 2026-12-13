@@ -6389,6 +6389,17 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 12:14 to 12:15 (call): the fire, shared before the merge and logged-on after. AN IDEA, NOT DECIDED, NOT BUILT
+- Going through the old list: the logged-on fire (2026-12-10, 12:34) was parked by Tom three minutes after it was decided (12:37: tune the
+  doer points first; the fire stays shared). It is not a missing build.
+- Tom, floating: "I almost wonder if it fits our purposes if we have it so that everybody gets the points no matter ... who's logged on or
+  not in an initial tribe, but then after a merge, then it switches to only people who are logged in."
+- Fits: tuning may change by phase though the map does not (2026-12-09, 16:03); before the merge the game is the tribe's, after it each
+  player's own; the lean toward the grinder after the merge (2026-12-11: 70 for a casual player is fine).
+- Not yet known: what it does to the casual player's share after the merge (70 today, against an aim of 75). To run in the simulator
+  before anything is decided. Still open if it goes ahead: what "logged on" means, and whether a player away gets a quarter (12:36 that
+  day) so the fire is still worth keeping lit overnight.
+
 ### 2026-12-13, 12:12 (call): every note shows who wrote it; no fake idols in the base game. A DECISION, NOT BUILT
 - Claude's pick had been to hide the writer from players so a forged clue could pass. Tom: "Yes, all notes are going to be time stamped with
   the person who wrote it and the day. I'm not going to allow for the note system to be abused ... right off the bat like that." Claude's
