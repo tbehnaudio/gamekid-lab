@@ -6388,6 +6388,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 07:09 (call): big fish only over the deep. LOGGED, NOT BUILT
+- "The big fish only bite in the deep dark water": from a raft over the dark blue (`W`), the raft's quicker bites and big fish
+  (`TUNE.raft.wait`, `TUNE.raft.fish`); from a raft over the reef or the shallows, it fishes as from the beach. Today (checked) any spot
+  on the raft counts (game_fishing.js `bigCatch` asks only that you are on it). The computer players' raft fishing to follow the same rule.
+
 ### 2026-12-13, 07:07 (call): set down in the shallows. LOGGED, NOT BUILT
 - Wading in the pale water, a tap of A2 sets the thing down there on the shallow bottom, picked up again standing as on the beach; "It would
   only sink if it fell into the blue water." Today (checked): in the shallows A2 does nothing and it stays in your hand. To build: the
