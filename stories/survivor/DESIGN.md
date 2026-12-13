@@ -6400,6 +6400,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **Reading a note that is not yours** (16:18): tap A on it where it lies and it opens full screen as one page, the same look as the
   journal's; you read it and it stays where it is. Tom: "viewing it should ... open it kind of like full screen, like a note, and then you
   can read it." (The same for a note in your hand, and a parcel's inside: one page view.)
+- **Every note is signed, by itself, for now** (16:20). Tom asked "Why do you have to sign it?": nobody signs, the game stamps the writer
+  and the day (the one note system, 11:12 and on). Anonymous notes (fun for strategy) weighed; Tom: "Yes, always sign for now." A thought
+  for later.
 - Still open: flipping (Claude's pick: swipe or the D-pad, a page at a time, oldest first, newest at the back; each page its words, who
   wrote it, the day) and writing your own note (Claude's pick: a blank page at the back; tap it, the phone's keyboard comes up; signed
   with your name and the day).
