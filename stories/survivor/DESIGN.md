@@ -6401,6 +6401,20 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   a worry.
 - **A second shelter** is then simply the host putting a second plan in tree mail. This settles the parked "second shelter" item.
 - Tom: "Yes, we'll log it that way."
+- **How it works (13:38 to 13:41).** Tom asked for the mechanics and the industry precedent. Claude: a deed (one item that, placed, claims
+  the spot for a house, as in many online games) plus a ready check (everyone present and agreeing before something starts, as before a
+  raid). So:
+  1. Day one, tree mail says the shelter plans are in the crate and the tribe must decide together where it goes (Tom: "in your crate,
+     you'll find the building plans for your shelter. As a group, you must decide on where the shelter goes").
+  2. The plans are one item in the crate. Anyone can take them out, but "they can't do anything with it on their own". Shared tribe gear:
+     back to the crate if the holder logs off (Claude's, not yet confirmed).
+  3. Holding the plans, you pick a spot and press A: a see-through outline of the shelter appears there (Claude's).
+  4. **Everyone walks up to the outline and presses A (Tom's choice).** The first sees "Press A to agree on location"; after pressing,
+     "Waiting on tribemates"; each other tribemate who comes sees "Press A to agree". When the last presses A the site locks in and the
+     plans are used up. Tom: "I get that this is a little bit of text, but this text is good in my opinion." (A deliberate exception to
+     the few-words rule.)
+  5. From there, building works as now.
+- Still open: do the chair, bench and raft plans stay in each player's own build menu (Claude's pick: yes; only the shelter is special)?
 
 ### 2026-12-13, 13:28 to 13:31 (call): events always close; the world holds where people are. A DECISION, NOT BUILT
 - **This REPLACES "events can run inside one another, and several at once" (2026-12-09, 23:15).**
