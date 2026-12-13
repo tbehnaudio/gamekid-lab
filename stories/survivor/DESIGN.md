@@ -6405,8 +6405,14 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   ... crate, you just open and look in it"). Weighed and dropped: notes in a crate as parcels, readable by all, takeable by the owner
   (Tom: someone "could fill a crate up with their own notes and then lock the crate down"), and others moving them out (that would put a
   parcel in a hand that does not own it).
-- **Giving (Claude's pick, TO CONFIRM):** from your hand, out in the world (Tom: "I think it should be in your hand"), a tap of A on a
-  player offers the thing; they take it. Open: when their hand is full (Claude's pick: the offer waits till they have packed it).
+- **The host may put one in a crate** (Tom, 15:57: "what if the host wants to put one in there?"): a parcel the host places has no owner
+  yet, so whoever opens the crate may take it out and it becomes theirs, as an idol hidden on the ground (2026-12-13, the parcel rules).
+  Tom: "Okay, so it's covered."
+- **Giving (DECIDED 15:58):** from your hand, out in the world (Tom: "I think it should be in your hand"), a tap of A on a player offers
+  the thing. They tap A to take it, as picking anything up: what they held slips into their backpack if there is room, else it is set
+  down beside them (the full-hands rule of 2026-12-07). Nothing is forced on them, they chose to take it; no waiting step. Tom asked what
+  makes sense from their side ("not forcing that item into their backpack"); Tom: "Yeah, that works." REPLACES GIVE on the backpack
+  screen, when built.
 - The line over the screen changes with what you hold: "A Put in", "A Open" (a few words, not a description).
 
 ### 2026-12-13, 15:37 to 15:46 (call): the button standard, A and A2. A DECISION, NOT BUILT (the parts not already so)
