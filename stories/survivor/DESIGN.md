@@ -6389,6 +6389,21 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 12:50 to 12:52 (call): camp mini games, and the practice zone. A NOTE FOR LATER, NOT DECIDED, NOT BUILT
+- From the old list (2026-12-09, 14:58: mini games are a category with flexible pay; none designed). Claude's pick: parked until there is
+  one in mind.
+- Tom, for the note: the mini games "don't necessarily have to be arbitrary ... I could put off in a little area ... a little roped off zone
+  that they can enter and then once they enter it they have access to some blocks and ... they can ... pick them up and move them around
+  and it's not really a game per se but it's just ... a little interactivity thing and it is meant to give them a bit of a clue about what
+  they're going to be doing." His example: blocks to move about at camp, and then "for the challenge, it's going to be the tile game where
+  they have to move the tiles around and arrange them in the right order with the [colour]. So it's not giving away what the challenge is,
+  but it is maybe ... teasing a mechanic in the challenge."
+- So one kind of camp mini game is a **practice zone**: a roped area the host sets down, with a challenge's pieces in it and no score, no
+  win and no pay; a hint at the mechanic to come.
+- How it would fit what is built (C): the challenge games already have a roped play area with stakes, pieces a player picks up and sets
+  down, and the host's hands on the pieces (the tile hunt, 2026-12-11). A practice zone is that same area with the game's rules and
+  scoring left off, so a new challenge game brings its own practice zone for nothing.
+
 ### 2026-12-13, 12:50 (call): the bucket goes in, simply. A DECISION (add it), the details loose, NOT BUILT
 - From the old list (2026-12-08: a bucket that holds two canteen loads, so one carry fills the pot; "later"). Claude's catch: the pot's two
   canteens were liked as a reason to go to the well together, and a bucket lets one player do it alone; pick, a reward to win.
