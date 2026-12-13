@@ -6389,6 +6389,13 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 13:59 (call): a pot of boiled food takes one bucketful. TOM'S IDEA, TO CONFIRM, NOT BUILT
+- Tom: "maybe we should make it that 1 bucket full is what you need to cook if you're gonna use the pot ... you need to have 3 ... people go
+  to the well to get their canteens, or 1 person go 3 times ... or what if you win the bucket ... 1 person go get all 3 and ... cook the
+  rice ... the cassava also".
+- So the batch's water would go from 2 canteens (built 2026-12-10, `TUNE.fire.water`) to 3, the size of one bucket (12:50). The bucket is
+  won ("if you win the bucket"), which matches Claude's 12:50 pick (a reward to win). Fish and grubs still need no water.
+
 ### 2026-12-13, 13:56 (call): the journal keeps tree mail. A DECISION, NOT BUILT
 - Each tree mail, besides its scene and line as now, lands as a page in every addressed player's journal, stamped "Tree mail" and the
   day, in the one time order. So day one's note about the shelter plans can be read again, and a player who logs on late still gets it.
