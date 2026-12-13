@@ -6389,6 +6389,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 13:56 (call): the journal keeps tree mail. A DECISION, NOT BUILT
+- Each tree mail, besides its scene and line as now, lands as a page in every addressed player's journal, stamped "Tree mail" and the
+  day, in the one time order. So day one's note about the shelter plans can be read again, and a player who logs on late still gets it.
+  Tom: "Yes, the journal will track tree mail."
+
 ### 2026-12-13, 13:55 (call): the crate's own view reuses the backpack's. A DECISION, NOT BUILT
 - From 11:12 ("The crate needs a visual view just like the backpack"). **The crate view is the backpack screen reused**: the same squares,
   the same tap-to-move, drawn as a wooden crate. Tom: "That sounds about right ... we can do an art pass later."
