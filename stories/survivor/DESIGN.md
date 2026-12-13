@@ -6404,6 +6404,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   - **Backpack on:** the pale shallows at most; never into the blue, never off a pier.
   - **No backpack:** anywhere they could swim: into the blue, and off a pier into the water, where they are swimming.
   - Never into anything solid. If the square behind is not allowed, they stay put.
+  - Tom: "most people are gonna have their backpack", so most knockbacks stop at the water's edge.
+- **Computer players don't react to Zorro** (07:25): "No special reaction. They're just dumb computer players." What his sword breaks is
+  left as a heap or a roofless platform, the same as after Break, and they repair it as they already do (crew_bots.js, build and repair).
+  Nothing new for them.
 
 ### 2026-12-13, 07:21 (call): only Zorro has the sword. LOGGED, NOT BUILT
 - Tom: "No. Only Zorro can have the sword. It's just a prop for Zorro." So a sword lying on the ground can't be picked up, given, traded
