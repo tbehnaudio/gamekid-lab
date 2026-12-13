@@ -6406,6 +6406,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   small, story-free change in the engine: a hold that applies only when the story says so).
 - **Tom, 13:52: "Yes, I like that ... press and hold A ... a fast shortcut to dump your resources into your build."** Hold A puts in all
   that applies, from hand and backpack.
+- **One rule everywhere (13:53):** tap A uses a thing, or at a plain site adds only the one piece in your hand; hold A dumps everything that
+  applies from hand and backpack, and does nothing else. This REPLACES "anyone presses A to put in what they carry" (2026-12-05) for the
+  tap. Tom: "Yes, that is a good rule."
 
 ### 2026-12-13, 13:32 to 13:37 (call): the shelter comes as one plan, by tree mail. A DECISION, NOT BUILT
 - The problem (Tom): every player has the shelter in their own build menu, so anyone could put one down anywhere, and "it might be
