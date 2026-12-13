@@ -62,6 +62,12 @@
       while (f.length) { const n = []; for (const k of f) { const x = k % 65536, y = Math.floor(k / 65536); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const kk = K(x + dx, y + dy); if (sh.has(kk) && !m.has(kk)) { m.set(kk, m.get(k) + 1); n.push(kk); if (m.get(kk) > m.get(far)) far = kk; } } } f = n; }
       return { m, far }; };
     for (const k of shore) { if (along.has(k)) continue; const a = walk(walk(k).far).m; let top = 0; a.forEach((v, kk) => { along.set(kk, off + v); top = Math.max(top, v); }); off += top + 6; }
+    /* WHICH WAY IS LEFT (Tom, 2026-12-12: "you have the left and the right wrong ... when I swim to the left, I should be hitting the pier, but
+       I'm not. I'm swimming away from it"): face the open sea from this beach; along the coast, your left is the side view's left. */
+    { let ox = 0, oy = 0, n = 0, sx = 0, sy = 0; area.forEach((d, k) => { const s0 = src.get(k); if (s0 == null || d < 3) return; ox += (k % 65536) - (s0 % 65536); oy += Math.floor(k / 65536) - Math.floor(s0 / 65536); n++; });
+      const lx = oy, ly = -ox; let m = 0, cnt = 0; shore.forEach(k => { const v = along.get(k); if (v != null) { m += v; cnt++; } }); m = cnt ? m / cnt : 0;
+      let corr = 0; shore.forEach(k => { const v = along.get(k); if (v == null) return; sx = k % 65536; sy = Math.floor(k / 65536); corr += (v - m) * (sx * lx + sy * ly); });
+      if (n && corr > 0) { const top = Math.max(...along.values()); along.forEach((v, k) => along.set(k, top - v)); } }   // the numbers ran to the left: turn them round
     const S = new Map(), bySD = new Map(); area.forEach((d, k) => { const v = along.get(src.get(k)); if (v == null) return; S.set(k, v); const row = bySD.get(v) || (bySD.set(v, []), bySD.get(v)); row.push([k, d]); });
     /* THE REEF A RAFT FLOATS OVER (Tom, 2026-12-12, 18:55: "Yes, that's what I want"): the coral joined to your swim area, any depth */
     const reef = new Set(); { let f = []; area.forEach((d, k) => f.push(k));
