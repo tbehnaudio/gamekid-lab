@@ -6398,6 +6398,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
     not make the shelter pointless. Rest mode as logged: the hammock pays all, night and day.
   - **Anyone can use it** (16:35, Tom: "No, anyone can use it"): not kept for the one who won it. Claude's reading: anyone, one at a
     time (it holds one, 12:47).
+  - **Two in it, like the bench** (16:35, Tom: "The hammock should also work like a bench. Where if there's two people in it, then you both
+    earn more. The hammock can do a lot."). This REPLACES "one player" (12:47): it holds two. Claude's pick for the numbers, TO CONFIRM:
+    alone 0.5 an hour; two together each earn the bench's pair rate (`TUNE.sleep.pair`, 1 an hour) for the bench's cap
+    (`pairHours`, 2 hours a day), then 0.5 again, so pairs cannot farm it.
 
 ### 2026-12-13, 16:24 (call): the "jury screen" is arriving at Ponderosa. A DECISION, NOT BUILT
 - The jury was mostly settled on 2026-12-03 to 05 (starts at the merge; jurors stay in the game at Ponderosa on Malolo and roam the
