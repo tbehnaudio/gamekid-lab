@@ -6392,8 +6392,13 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 ### 2026-12-13, 16:34 (call): the hammock: where it hangs and what it pays. A DECISION, NOT BUILT
 - The two things left open at 12:47 (Claude's picks; Tom: "Yes, that makes finding a spot to hang the hammock ... a fun little extra
   thing"):
-  - **It hangs between two palms at camp.** Set down like any build (the marker), it needs two palms close together; finding such a
-    spot is part of the fun. (It is won, not built: the marker only places it.)
+  - **It hangs between two palms at camp.** Finding the spot is part of the fun. (It is won, not built.)
+  - **How it is hung** (16:37, Tom; this REPLACES "two palms close together"): "set one palm and then set another palm ... there shouldn't
+    be ... a strict rule about how far apart they can be ... between any two palms no matter how far they are and then the hammock will
+    just be ... between them or there could be ... a third control where you can slide it along the rope between those two palms."
+    Claude's shape: with the hammock in hand, A on a palm ties the first end; A on another palm ties the second, the rope runs between;
+    then the D-pad slides the hammock along the rope, A sets it. Open: whether the rope blocks walking (Claude's pick: no, only the
+    hammock's own spot is solid) and whether the two palms must be in the same camp (Claude's pick: yes).
   - **Sleep: 0.5 an hour, the roofed shelter's rate (`TUNE.sleep.roof`), at any hour, day or night, one player.** A real prize that does
     not make the shelter pointless. Rest mode as logged: the hammock pays all, night and day.
   - **The principle** (16:35, Tom: "The hammock should just be a collection of the rules of the other rest things ... a very versatile and
