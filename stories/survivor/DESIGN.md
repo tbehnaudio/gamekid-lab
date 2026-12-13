@@ -6388,6 +6388,40 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-12, 18:40 to 18:45 (call, while swimming it): the swim and dive pass. LOGGED, FOR THE NEXT BATCH
+Fixed and live during the call (BUILT): the slanted shore squares let swimmers in and out; a tap glides one square and stops (it swam on for
+ever); no climbing out onto a pier; the host's tap-to-walk follows the water rules; the host's small console has all four arrows, held.
+- **Swimmers look like themselves** ("Yes, I want that in the next batch"), as Link's Awakening does it: on top, the character's own
+  head and shoulders in a ripple, bobbing; under the water ("in the side view too, because that looks the worst"), a flat swimming pose
+  with a flutter kick built from each character's own parts (hair, skin, buff colour).
+- **The floor:** the very bottom is a whole row of bedrock blocks, then a whole row of sand, always the same; the mounds and shapes build
+  up from there ("once you get to the bottom, I want it to be that consistent bedrock sand layer system").
+- **Fish** "have to look way more like fish."
+- **The surface is one perfectly flat line** across the top of the side view, like a cross-section; a raft or a boat sits on that line.
+- **Going down and coming up mirror each other** (smoother, "maybe you can look at how Link does that"): B2 ducks you under with a little
+  splash on top, then the side view opens with you just below the line kicking down ("you're right on"); coming up, you kick up to the
+  line, break it with a splash, and the top view takes over there.
+- **The breath bar stays**, shown only while you are under ("Yeah, I like that idea").
+- **Nothing dangerous under the water** ("Let's just keep it simple"): breath is the only pressure.
+- **Divers pass through each other**, as characters do on land; whoever jabs first gets the fish.
+- **Your backpack's mark** on your own map, for you only ("the backpack should have a marker").
+- **Diving off the raft:** B2 from the raft over deep water; the raft waits about three minutes, then drifts in as an empty raft does
+  (the same as `TUNE.raft.idle`, 180 seconds, already).
+- **The raft floats over coral** ("Yes, that's what I want"); boats still go round it. A finished raft sits at the water's edge, half on
+  the sand; A climbs on, like a chair; people walk round it ("Correct").
+- **A lit torch into the sea:** it goes out, and you swim carrying it like a spear or a frond (relit at a fire). Tom's pick over being
+  stopped at the blue.
+- **The snorkel is worn**, not held ("Yep. Exactly."): on your face, shown on your character, hands free; off on land; like the machete it
+  goes home if dropped and left or when you log off. A, floating over the dark blue, puts your face in (the side view at the surface);
+  A again looks up; B2 dives from either. From the surface it is look only: no spearing.
+- **Fishing from a pier** with the pole or the net, as from the beach, no big-fish bonus (that is the raft's) ("Correct").
+- **The host's Swim list** counts anyone on a raft or in a boat as in the water ("Let's count being on a boat or a raft as swimming for
+  now"), computer players too.
+- **Night on top** matches walking, nothing extra. Tom: he doesn't like the light system round the player at night and it is likely to
+  go, so nothing more is to be built on it.
+- To look into: getting on and off a pier from the water "looked a little bit odd ... a bit of a blink or a jitter", likely the slanted
+  squares where pier meets water.
+
 ### 2026-12-12, 18:32 (call): jumping off a pier. LOGGED, NOT BUILT
 - "If the pier is within the camp bounds that they can access, then they should be able to jump off it." So from your own camp's pier
   (North-East, South-East, any pier that is a camp's ground) you hop into the water beside it, backpack off as from the beach, but only
