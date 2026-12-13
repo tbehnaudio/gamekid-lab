@@ -6399,8 +6399,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **A platter that is won is opened by its winner, and everyone there sees what was in it** (Tom: "Yeah, just like the show.").
 - Still as decided: platters are one-use containers with anything inside; a Bid button; the bid and the bidder shown; the call open; the
   host sets the pace; the stage seen from above like Tribal.
-- Not yet settled: the money (the rules written here say the same for everyone; the show's new era has players find different amounts,
-  and the most left over loses a vote).
+- **Each lot goes on the table bare or under a platter, the host's choice as he puts it out** (13:04; Tom: "some items will be visible some
+  will be the platters"; "that has to be an option for the host to either put it on the table or put it in a platter first").
+- **The same money for everyone** (13:05; Tom: "yeah same money for everyone that's just standard how the show does it"). As the show did
+  through season 30; the new era's money hunt and the lost vote for the most left over are not taken up (twists for later, if ever).
 
 ### 2026-12-13, 12:59 to 13:01 (call): the auction's table, the platters, and the bids. DECISIONS (how he pictures it), NOT BUILT
 - **The table:** "they would see the table, and the table would be pretty large. And there could be different items on the table that are
