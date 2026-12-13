@@ -6389,6 +6389,19 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 13:13 (call): fire-making, Tom's idea: spark strokes, then feed shavings at a hidden right pace. AN IDEA (Tom's), NOT BUILT
+- **Sparks stay as proposed:** "using your finger as the flint ... to scrape the sparks in a rhythm and a pattern", a "timing management
+  thing, just sort of like real fire making ... the timing of the sparks".
+- **Feeding is a pile of wood shavings** (this REPLACES the fanning strokes of 13:05 to 13:09): "every time you ... reach in and swipe your
+  finger and slide one out ... a wood shaving comes out". Too few lowers the flame, too many lowers it; "the right amount is ... the sweet
+  spot". Right pace makes "the flame climb higher and higher".
+- **Not so punishing:** feeding wrong should not put the fire fully out ("maybe it shouldn't be like so punishing like where you can
+  actually make it go out fully"); too fast or too slow just slows the climb. This DROPS "too wild blows it out, back to sparks" (13:05).
+- **Four levels of pacing:** "once you get past like a certain level we can maybe ... program like four levels of pacing for putting the
+  wood shavings in". (Open: whether the right pace changes at each of four flame heights.)
+- **The right pace is hidden:** "we won't tell the players what that speed is"; production sets the curve for how long a fire should take.
+  The pace and the curve are dials.
+
 ### 2026-12-13, 13:11 (call): fire-making is played on a phone, for now. A DECISION, NOT BUILT
 - Asked whether every player is on a phone. **Tom: "right now, I'm gonna assume that all players will play on a phone ... I will open the
   possibility of a computer later."** So the fire-making game is designed for a phone first; a computer stays open for later.
