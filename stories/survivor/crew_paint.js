@@ -63,6 +63,7 @@
   }
   /* THE HOST'S MAP, PAINTED (the three drawers, 2026-12-09). draw() above is the rules' beat of the page: time moves on, people walk, the
      camera follows. This only paints what is so. It changes nothing: it hands back what it painted over people, for the tests. */
+  const ropeWork = {};
   function paintMap(risk) {
     const s = H.view.s, X = wx => Math.round(H.view.x + wx * s), Y = wy => Math.round(H.view.y + wy * s);
     H.ctx.setTransform(H.dpr, 0, 0, H.dpr, 0, 0); H.ctx.imageSmoothingEnabled = false;
@@ -171,7 +172,9 @@
     /* THE BUOY ROPES on his map too (Tom, 2026-12-12: "I can't see it in host mode"): each camp's swim area, as the game draws it (game_swim.js) */
     try { let GW = null; try { const g = document.querySelector('#game').contentWindow.G; GW = g && g.survivorSwim ? g : null; } catch (e) { GW = null; }
       const z = H.T * H.view.s; if (GW && H.mode === 'island' && H.G.ISLAND_SET && H.G.ISLAND_SET.bounds && z >= 1.2) { const gap = ((window.SURVIVOR_CATALOG && window.SURVIVOR_CATALOG.TUNE.swim) || {}).gap || 3, d = Math.max(1, z * 0.22);
-        H.G.ISLAND_SET.bounds.filter(b => b.kind === 'camp').forEach(b => { const R = GW.survivorSwim.regionOf(b.name); if (!R) return;
+        H.G.ISLAND_SET.bounds.filter(b => b.kind === 'camp').forEach(b => { const SWm = GW.survivorSwim, R = SWm.regionCached ? SWm.regionCached(b.name) : SWm.regionOf(b.name);
+          if (R === undefined) { ropeWork[b.name] = ropeWork[b.name] || setTimeout(() => { try { SWm.regionOf(b.name); } catch (e) { /* fine */ } }, 400 + Object.keys(ropeWork).length * 300); return; }   // worked out a camp at a time, off the drawing, so the map never stutters
+          if (!R) return;
           R.edge.forEach(k => { const x = k % 65536, y = Math.floor(k / 65536), sx = X((x + 0.5) * H.T), sy = Y((y + 0.5) * H.T); if (sx < -8 || sy < -8 || sx > H.W + 8 || sy > H.H + 8) return;
             if ((x + y) % gap === 0) { H.ctx.fillStyle = '#d64040'; H.ctx.beginPath(); H.ctx.arc(sx, sy, Math.max(1.6, z * 0.3), 0, 6.3); H.ctx.fill(); } else { H.ctx.fillStyle = '#f4ecd8'; H.ctx.fillRect(sx - d / 2, sy - d / 2, d, d); } }); }); } } catch (e) { /* the ropes are a nicety: never let them stop the map */ }
     /* the hard bounds of every area, in red, while he is in Setup (Tom, 2026-12-01: "show me with those red lines the HARD BOUNDS of every area. then we can start refining them") */
