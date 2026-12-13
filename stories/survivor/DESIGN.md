@@ -6388,6 +6388,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 07:07 (call): set down in the shallows. LOGGED, NOT BUILT
+- Wading in the pale water, a tap of A2 sets the thing down there on the shallow bottom, picked up again standing as on the beach; "It would
+  only sink if it fell into the blue water." Today (checked): in the shallows A2 does nothing and it stays in your hand. To build: the
+  pale water takes a set-down thing like the sand; set down where it would land in the blue, it sinks to the seabed (dived for).
+
 ### 2026-12-13, 07:03 to 07:07 (call): hold A2 puts it in your backpack. LOGGED, NOT BUILT
 - Tom: "there's not a way to just pick up one bamboo and then like press a button and have it go into your backpack." So, for everyone: a
   held A2 puts what is in your hand into the backpack (the first free square); a tap still sets it down. Zorro's sword is the one
