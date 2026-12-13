@@ -156,7 +156,7 @@
     if (c.kind === 'trap') { const n = trapFish(c, Date.now()); return 'trap' + (n ? '_' + n : ''); }   // the fish trap, with what is in it
     if (c.kind === 'woodrack') return 'woodrack' + (c.wood >= 11 ? '_3' : c.wood >= 5 ? '_2' : c.wood > 0 ? '_1' : '');
     if (c.kind === 'table') return 'table';
-    if (c.kind === 'chair') return 'chair';
+    if (c.kind === 'chair') return c.held ? null : 'chair';   // (carried: it is in someone's hands, 2026-12-13)
     if (c.kind === 'torchstand') { const n = Math.min(BUILDS.torchstand.holds, (c.torches || []).length), id = 'torchstand' + (n ? '_' + n : '');
       if (n && !G.ISLAND_ART[id]) G.ISLAND_ART[id] = G.SURVIVOR_VIEW.standWith(n);   // a cold torch standing in it for each one left there
       return id; }
@@ -211,6 +211,11 @@
   const isFood = id => !!FOOD[String(id).replace(/_[co]$/, '')];
   const NEEDS_BOX = CAT.VIEWS.NEEDS_BOX();
   G.SURVIVOR_BOXES = BOXES; G.SURVIVOR_NEEDS_BOX = NEEDS_BOX;
+  /* THINGS CARRIED WHOLE IN THE HANDS: a container (2026-12-04), and a chair (Tom, 2026-12-13, 15:46: "A2 would be what you would need to pick
+     it up. because A would be interacting with it and sitting in it"; one person carries a chair, 2026-12-07). Never in a backpack, set down
+     whole on the ground in front. */
+  const LUG = { chair: 'CHAIR' };
+  const lugged = id => !!BOXES[id] || !!LUG[id];
   const boxKind = id => { const k = String(id || '').replace(/_e$/, ''); return BOXES[k] ? k : null; };
   /* A SMALL CRATE (Tom, 2026-12-06, by voice: "four slots with one thing in each ... even if it were to be a coconut, it would only be
      one coconut or one bamboo ... kind of like just a small crate instead of like endless coconuts in one slot. And then that means
@@ -278,8 +283,8 @@
   }
   function boxMend() {                                           // a container marked as carried by me that is not in my hands goes back where it was lifted
     const f = F(), me = meName(); let n = 0;
-    if (f.hand && BOXES[f.hand] && !crew.things.some(c => c.id === f.boxId && c.held === me)) { f.hand = null; f.boxId = null; }
-    crew.things.forEach(c => { if (BOXES[c.kind] && c.held === me && !(BOXES[f.hand] && f.boxId === c.id)) { if (c.was) Object.assign(c, c.was); delete c.held; delete c.was; n++; } });
+    if (f.hand && lugged(f.hand) && !crew.things.some(c => c.id === f.boxId && c.held === me)) { f.hand = null; f.boxId = null; }
+    crew.things.forEach(c => { if (lugged(c.kind) && c.held === me && !(lugged(f.hand) && f.boxId === c.id)) { if (c.was) Object.assign(c, c.was); delete c.held; delete c.was; n++; } });
     if (n) crewSave();
   }
   /* ---------------- THINGS THE TRIBE BUILDS AT CAMP (Tom, 2026-12-04; the build step itself 2026-12-05) ----------------
@@ -641,7 +646,7 @@
         if (b === 'a') {
           if (q.at === 'hand') {
             const id = f.hand; if (!id) { G.audio.sfx('bump'); continue; }
-            if (BOXES[id] || NEEDS_BOX[id]) { G.toast(BOXES[id] ? 'NOT ON A TABLE YET' : 'IT NEEDS A CONTAINER'); continue; }
+            if (lugged(id) || NEEDS_BOX[id]) { G.toast(lugged(id) ? 'NOT ON A TABLE YET' : 'IT NEEDS A CONTAINER'); continue; }
             if (OWNED[id]) { G.toast('YOURS ALONE. NOT ON A TABLE'); continue; }   // anyone takes from a table; the canteen and the map are their owner's
             if (c.spots.length >= cap) { G.toast('THE TABLE IS FULL'); continue; }
             c.spots.push(id); f.hand = null; G.audio.sfx('bump'); done(); q.at = 'grid'; q.r = Math.floor((c.spots.length - 1) / TV.cols); q.k = (c.spots.length - 1) % TV.cols; continue;
@@ -666,7 +671,13 @@
   const boxGrid = c => { const n = Math.max(boxCap(c)[0], boxSlots(c).length), cols = n <= 3 ? n : n <= 4 ? 2 : 3; return { n, cols, rows: Math.ceil(n / cols) }; };
   async function boxUse(x, y) {
     const c = crewAt(G.mapId, x, y); if (!c || !BOXES[c.kind]) return;
-    const f = F(), name = BOXES[c.kind].name, q = boxView = { c, at: f.hand && !boxSlots(c).length ? 'hand' : 'grid', k: 0, t: 0 }, done = () => { crewSave(); G.syncIsland(); wire.lastSent = ''; G.autosave(); };
+    const f = F(), name = BOXES[c.kind].name, done = () => { crewSave(); G.syncIsland(); wire.lastSent = ''; G.autosave(); };
+    /* A TAP OF A WITH SOMETHING IN YOUR HAND PUTS IT IN, THEN OPENS (Tom, 2026-12-13, 16:00: "Yes, lock it in"): into a free square, and the view
+       opens on it, so you see where it went and can take what you came for. Full, or a thing that may not go in (a note, an idol, an advantage;
+       yours alone; a container): it only opens. */
+    let k0 = 0; const h0 = f.hand;
+    if (h0 && !lugged(h0) && !OWNED[h0] && !/^torch/.test(h0) && !SECRET_GIFT[h0] && h0 !== 'note' && h0 !== 'wbuff' && boxRoom(c, h0) > 0) { boxPut(c, h0, 1); f.hand = null; G.audio.sfx('bump'); done(); k0 = Math.max(0, boxSlots(c).map(q => q[0]).lastIndexOf(h0)); }
+    const q = boxView = { c, at: f.hand && !boxSlots(c).length ? 'hand' : 'grid', k: k0, t: 0 };
     G.input.clear(); G.audio.sfx('select');
     try {
       while (true) {
@@ -678,7 +689,7 @@
         if (b === 'a') {
           if (q.at === 'hand') {
             const id = f.hand; if (!id) { G.audio.sfx('bump'); continue; }
-            if (BOXES[id]) { G.toast('NOT IN A CONTAINER'); continue; }                 // a container never goes inside a container
+            if (lugged(id)) { G.toast('NOT IN A CONTAINER'); continue; }                 // a container never goes inside a container
             if (OWNED[id] || /^torch/.test(id)) { G.toast('YOURS ALONE'); continue; }
             if (boxRoom(c, id) < 1) { G.toast(BOXES[c.kind].food && !isFood(id) ? 'FOOD ONLY' : 'THE ' + name + ' IS FULL'); continue; }
             boxPut(c, id, 1); f.hand = null; G.audio.sfx('bump'); done(); q.at = 'grid'; q.k = Math.max(0, boxSlots(c).findIndex(s => s[0] === id)); continue;
@@ -707,8 +718,12 @@
   /* A2 AT A CONTAINER PICKS IT UP (Tom, 2026-12-13, 15:29: "That wouldn't happen when you're in the crate view. That happens when you're
      standing next to it"; "It would be like grab"). Empty hands, facing a crate, a sack or a basket: a tap of A2 lifts it, what is in it
      untouched, as A2 grabs anything lying in front. Opening it is A. */
-  G.survivorBoxGrab = () => { if (F().hand || !G.player) return false; const q = front(), l = lyingAt(G.mapId, q.x, q.y); if (!l || !boxKind(l.item)) return false;
-    const c = crewAt(G.mapId, q.x, q.y); if (!c || !BOXES[c.kind]) return false; justUp = Date.now(); boxLift(c); return true; };
+  G.survivorBoxGrab = () => { if (F().hand || !G.player) return false; const q = front(), l = lyingAt(G.mapId, q.x, q.y); if (!l) return false;
+    const c = crewAt(G.mapId, q.x, q.y); if (!c) return false;
+    if (c.kind === 'bench' || (c.of && (crew.things.find(r => r.id === c.of) || {}).kind === 'bench')) { G.audio.sfx('bump'); return true; }   // a bench takes two to carry (2026-12-07): not built yet
+    if (c.kind === 'chair' && !c.of) { if ((crew.sitting || []).some(s => s.x === c.x && s.y === c.y)) { G.audio.sfx('bump'); return true; }   // someone is sitting in it
+      justUp = Date.now(); boxLift(c); return true; }
+    if (!boxKind(l.item) || !BOXES[c.kind]) return false; justUp = Date.now(); boxLift(c); return true; };
   G.survivorBoxView = () => boxView ? { at: boxView.at, k: boxView.k, kind: boxView.c.kind, slots: boxSlots(boxView.c).map(s => s.slice()) } : null;   // (tests)
   const layAt = (p, item) => ISLAND.rooms(p).forEach(r => lay(r[0], r[1], r[2], item));
   const liftAt = p => ISLAND.rooms(p).forEach(r => lift(r[0], r[1], r[2]));
@@ -1102,7 +1117,7 @@
      your journal, your water bottle, or your map"; the buff can't be given; the immunity necklace and idols can, not once the votes are being
      read). Stand next to someone, open the backpack, A on the thing: GIVE. It goes into the shared lists (crew.gifts) and their own game
      takes it in (giftsIn), or the host's page for a computer player (crew_bots.js). */
-  const GIFT_NO = id => !id || (id === 'sword' && !G.HOSTMODE) || !!OWNED[id] || /^torch/.test(id) || /^ttorch/.test(id) || id === 'wbuff' || !!BOXES[id] || HANDS_ONLY.indexOf(id) >= 0;
+  const GIFT_NO = id => !id || (id === 'sword' && !G.HOSTMODE) || !!OWNED[id] || /^torch/.test(id) || /^ttorch/.test(id) || id === 'wbuff' || lugged(id) || HANDS_ONLY.indexOf(id) >= 0;
   const SECRET_GIFT = { idol: 1, advantage: 1, necklace: 1 };
   function besideMe() { if (!G.S || G.HOSTMODE || hutNow || !G.map || !G.map.world || !G.player) return []; const P = G.player, me = meName();
     return G.npcs.filter(n => n.cast && n.who && !n.host && n.who !== me && n.map === G.mapId && !n.hidden && Math.max(Math.abs(n.tx - P.tx), Math.abs(n.ty - P.ty)) === 1).map(n => n.who); }
@@ -1123,6 +1138,44 @@
   function giftsIn() { if (!G.S || G.HOSTMODE || !crew.gifts || !crew.gifts.length) return; const me = meName(), mine = crew.gifts.filter(q => q.to === me); if (!mine.length) return;
     crew.gifts = crew.gifts.filter(q => q.to !== me); mine.forEach(q => receive({ item: q.find ? (q.find.item || 'note') : q.item, name: q.find ? q.find.name : null, find: q.find || null })); crewSave(); }
   G.survivorGive = { besideMe, giftOf, giveFlow, giftsIn };          // (tests)
+  /* GIVING FROM THE HAND, OUT IN THE WORLD (Tom, 2026-12-13, 15:58: "Yeah, that works"; 16:00: an offer nobody takes "ends if either of you
+     walks away"). Something in your hand, facing a player: a tap of A offers it; it stays in your hand. They see it over your head, and a
+     tap of A facing you takes it: what they held goes into their backpack, else it is set down beside them. If either of you walks away, or
+     your hand changes, the offer is gone. A computer player takes it at once (as a gift always went to one, crew_bots.js). The backpack's
+     GIVE stays for what cannot be held yet (an idol, an advantage, a note: the parcel, still to build). crew.offers: { id, from, to, item, at, taken } */
+  const offers = () => (Array.isArray(crew.offers) ? crew.offers : (crew.offers = []));
+  const npcAhead = () => { if (!G.player || !G.map) return null; const q = front(); return G.npcs.find(n => n.cast && n.who && !n.host && n.map === G.mapId && !n.hidden && n.tx === q.x && n.ty === q.y) || null; };
+  const offerTo = n => offers().find(r => r.to === meName() && r.from === n.who && !r.taken) || null;
+  function besideFree() { const P = G.player; for (const [dx, dy] of [[0, 1], [-1, 0], [1, 0], [0, -1], [-1, 1], [1, 1], [-1, -1], [1, -1]]) { const x = P.tx + dx, y = P.ty + dy, ch = G.map.t[y] && G.map.t[y][x];
+      if (typeof ch === 'string' && PLAIN.includes(ch) && !G.npcs.some(n => n.map === G.mapId && n.tx === x && n.ty === y) && !lyingAt(G.mapId, x, y)) return { x, y }; } return null; }
+  G.survivorOfferA = () => {
+    if (!G.S || G.HOSTMODE) return false; const n = npcAhead(); if (!n) return false; const f = F(), me = meName();
+    const o = offerTo(n);
+    if (o) {                                                     // taking what they hold out
+      if (f.hand) { if (!stow(true)) { const at = besideFree(); if (!at || lugged(f.hand) || NEEDS_BOX[f.hand]) { G.audio.sfx('bump'); return true; } const rec = Object.assign(ISLAND.where(G.mapId, at.x, at.y), { item: f.hand }); f.hand = null; groundAdd(rec); layAt(rec, rec.item); } }
+      o.taken = Date.now(); f.hand = o.item; lifting = { t0: G.tick }; G.audio.sfx('select'); crewSave(); wire.lastSent = ''; G.autosave(); return true; }
+    const id = f.hand; if (!id || GIFT_NO(id)) return false;
+    if (SECRET_GIFT[id] && G.survivorVotesRead) { G.audio.sfx('bump'); return true; }
+    if (n.cpu) { (crew.gifts = crew.gifts || []).push({ id: 'g' + Date.now().toString(36) + Math.floor(Math.random() * 1e4), to: n.who, from: me, item: id, t: Date.now() }); f.hand = null; G.audio.sfx('select'); crewSave(); wire.lastSent = ''; G.autosave(); return true; }   // a computer player takes it at once
+    crew.offers = offers().filter(r => r.from !== me);
+    const P = G.player; offers().push({ id: 'o' + Date.now().toString(36) + Math.floor(Math.random() * 1e4), from: me, to: n.who, item: id, at: { map: G.mapId, x: P.tx, y: P.ty }, t: Date.now() });
+    G.audio.sfx('move'); crewSave(); return true; };
+  function offerWatch() {                                          // the giver's game keeps its offer honest
+    if (!G.S || G.HOSTMODE || !crew.offers || !crew.offers.length || !G.player) return; const me = meName(), f = F(), P = G.player; let ch = false;
+    crew.offers = crew.offers.filter(o => { if (o.from !== me) return true;
+      if (o.taken) { if (f.hand === o.item) { f.hand = null; wire.lastSent = ''; G.autosave(); } ch = true; return false; }
+      const n = G.npcs.find(k => k.who === o.to && k.map === G.mapId && !k.hidden), near = n && Math.max(Math.abs(n.tx - P.tx), Math.abs(n.ty - P.ty)) <= 1;
+      if (f.hand !== o.item || G.mapId !== o.at.map || P.tx !== o.at.x || P.ty !== o.at.y || !near) { ch = true; return false; } return true; });
+    if (ch) crewSave(); }
+  G.overlays.push(function offerShow() {                          // the thing held out, over the giver's head, for the one it is held out to
+    if (G.tick % 10 === 0) offerWatch();
+    if (G.state.scene !== 'world' || !G.S || !crew.offers || !crew.offers.length || packView || tableView || boxView) return; const me = meName();
+    crew.offers.forEach(o => { if (o.to !== me || o.taken) return; const n = G.npcs.find(k => k.who === o.from && k.map === G.mapId && !k.hidden); if (!n) return; const a = G.at(n.tx, n.ty), ic = G.itemIcon(o.item); if (!ic) return;
+      const x = Math.round(a.x) + 4, y = Math.round(a.y) - 11 - ((G.tick >> 4) & 1); G.rect(x - 1, y - 1, ic.width + 2, ic.height + 2, G.C.IN); G.rect(x, y, ic.width, ic.height, G.C.CR); G.ctx.drawImage(ic, x, y); });
+  });
+  G.survivorOffers = () => offers().map(o => Object.assign({}, o));   // (tests)
+  function offerLine() { const n = npcAhead(); if (!n || G.HOSTMODE) return ''; if (offerTo(n)) return '{A} TAKE'; const f = F(); if (!f.hand || GIFT_NO(f.hand)) return '';
+    return offers().some(o => o.from === meName() && o.to === n.who && !o.taken) ? 'HELD OUT' : '{A} GIVE  {A2} DROP'; }
   /* for swimming (game_swim.js): the backpack back on, and a thing that sinks to the sea floor where it is let go */
   /* FISH ON THE SPEAR GO IN FIRST (Tom, 2026-12-13, 07:03 to 07:07): as many as there is room for; the spear stays in your hand while any are
      left on it, and goes in itself only once it is bare and there is still room. */
@@ -1266,6 +1319,7 @@
     else if (w.kind === 'hand') { name = f.hand ? 'IN HAND: ' + handName() : 'EMPTY HANDS'; const big = BOXES[f.hand] || HANDS_ONLY.indexOf(f.hand) >= 0; line = !f.hand ? '' : big ? 'Carried by hand.' : ''; act = f.hand && !big ? 'A PUT AWAY' : ''; }
     else if (w.slot) { const sl = w.slot; name = sl.name; if (sl.eat) { const base = sl.eat.replace(/_[cod]$/, ''), d = FOOD[base], lvl = /_c$/.test(sl.eat) ? d.cooked : /_d$/.test(sl.eat) ? d.dried : /_o$/.test(sl.eat) ? d.raw : d.open ? -1 : d.raw; line = lvl === -1 ? 'Shut. Crack it on a rock.' : !lvl ? 'Cook it first.' : 'Eat it: belly ' + STEP_NAME[lvl].toLowerCase() + '.'; act = 'A TAKE OUT'; } else if (sl.journal) { line = 'Yours to write in.'; act = 'A OPEN'; } else { line = sl.read ? 'Something is written.' : sl.says; act = sl.read ? 'A READ' : sl.take ? 'A TAKE OUT' : ''; } }
     else { const any = q.slots.some(Boolean); name = any ? 'EMPTY' : 'EMPTY BACKPACK'; line = any ? '' : 'Apart from sand.'; }
+    cueIs(act, 'CLOSE');
     G.SURVIVOR_VIEW.pack({ at: q.at, r: q.r, c: q.c, k: q.k, s: q.s, top: q.top, slots: q.slots, gridN: q.slots.gridN || PACK.slots, gone, mat: hasMat(), hand: f.hand, pockets: pockets(), PV, SIDE, SP, name, line, act });
   });
 
@@ -1685,7 +1739,7 @@
     if (f.torchSet && !mine) return say('Your torch is in the holder of another seat. Sit there.');
     if (!mine) {                                                   // step one: the torch into the holder
       if (hand() !== 'torch_l') return say(hand() === 'torch' ? 'Light your torch at the fire first. Then put it in the holder behind a seat.' : (f.torch || 0) > 0 ? 'Put down what you hold, and light your torch at the fire.' : 'You need a torch. Pick one up, or is yours back at camp?');
-      f.hand = null; f.torchSet = { x: seat.x, y: seat.y, lit: true }; G.audio.sfx('select'); G.toast('TORCH IN ITS HOLDER. {A} TO SIT'); wire.lastSent = ''; G.autosave();
+      f.hand = null; f.torchSet = { x: seat.x, y: seat.y, lit: true }; G.audio.sfx('select'); G.toast('TORCH IN ITS HOLDER'); wire.lastSent = ''; G.autosave();
       return;
     }
     f.seat = { x: seat.x, y: seat.y };                             // step two: sit down
@@ -1852,13 +1906,13 @@
     if (f.hand && !stow(true)) return false;
     f.hand = id; G.audio.sfx('select'); lifting = { t0: G.tick };
     f.handSeen = f.handSeen || {};
-    if (!f.handSeen[id]) { f.handSeen[id] = 1; G.toast(HAND_HINT[id] || ('{A2} puts it down.')); }   // the first time only: after that the line at the bottom says it
+    if (!f.handSeen[id]) { f.handSeen[id] = 1; const h = HAND_HINT[id]; if (h && !/\{A|\{B/.test(h)) G.toast(h); }   // (a hint that names a button is not shown on the picture: the console line says it, 2026-12-13, 16:12)   // the first time only: after that the line at the bottom says it
     G.autosave(); return true;
   }
   function stow(quiet) {                                         // hands into the pack
     const f = F(), id0 = f.hand; if (!id0) return true;
-    if (BOXES[id0]) { if (!quiet) G.toast('A ' + BOXES[id0].name + ' DOES NOT FIT IN A BACKPACK'); return false; }   // a container never goes in a container
-    if (f.packAt) { if (!quiet) G.toast('NO BACKPACK ON YOU. {A2} DROPS IT.'); return false; }
+    if (lugged(id0)) { if (!quiet) G.toast('A ' + (BOXES[id0] || { name: LUG[id0] }).name + ' DOES NOT FIT IN A BACKPACK'); return false; }   // a container never goes in a container
+    if (f.packAt) { if (!quiet) G.toast('NO BACKPACK ON YOU'); return false; }
     if (TRAIL[id0]) { if (!quiet) G.toast('A TRAIL TORCH IS CARRIED BY HAND'); return false; }   // hands only (Tom, 2026-12-07: "Trail torches, I want hands only")
     /* A TORCH IS CARRIED BY HAND (Tom, 2026-12-07: "I want tribe torches hands only too ... that would just get rid of the extinguishing in
        backpack rule, which has always felt to me unrealistic and kind of a backdoor"). It was: a lit torch put in the pack went out. */
@@ -1875,10 +1929,10 @@
     if (PILLOWS[id]) { const here = ISLAND.where(G.mapId, q.x, q.y), who = matWhose(here); if (who && !G.survivorInHut(here.x, here.y) && pillowLay(matKey(here, who), here, id)) return true; }   // a pillow set down on a laid mat lies on it (in the hut: from the inside view)
     /* IN THE WATER (Tom, 2026-12-13, 07:07): set down in the pale shallows it lies on the bottom there, picked up standing, as on land; over the
        blue it sinks to the sea floor (picked up diving). A container keeps to land. */
-    if (typeof ch === 'string' && (ch === 'W' || ch === 'L' || ch === 'K') && !BOXES[id]) { const w = ISLAND.where(G.mapId, q.x, q.y); f.hand = null; G.survivorSink(id, w.x, w.y); G.audio.sfx('door'); G.autosave(); return true; }
-    const clear = typeof ch === 'string' && (PLAIN.includes(ch) || (SHALLOWS.includes(ch) && !BOXES[id])) && !G.npcs.some(n => n.map === G.mapId && n.tx === q.x && n.ty === q.y) && !(G.WARPS[G.mapId] || []).some(w => w.x === q.x && w.y === q.y);
+    if (typeof ch === 'string' && (ch === 'W' || ch === 'L' || ch === 'K') && !lugged(id)) { const w = ISLAND.where(G.mapId, q.x, q.y); f.hand = null; G.survivorSink(id, w.x, w.y); G.audio.sfx('door'); G.autosave(); return true; }
+    const clear = typeof ch === 'string' && (PLAIN.includes(ch) || (SHALLOWS.includes(ch) && !lugged(id))) && !G.npcs.some(n => n.map === G.mapId && n.tx === q.x && n.ty === q.y) && !(G.WARPS[G.mapId] || []).some(w => w.x === q.x && w.y === q.y);
     if (!clear) { G.toast('NO ROOM THERE. FACE CLEAR GROUND.'); return true; }
-    if (BOXES[id]) { boxDown(q); return true; }
+    if (lugged(id)) { boxDown(q); return true; }
     if (NEEDS_BOX[id]) { f.hand = null; G.audio.sfx('bump'); G.toast('THE ' + (WORD[id] || 'THING') + ' SPILLS ON THE SAND. GONE. IT NEEDS A CONTAINER'); G.autosave(); return true; }   // it cannot lie loose (Tom, 2026-12-04)
     const rec = Object.assign(ISLAND.where(G.mapId, q.x, q.y), { item: id });
     f.hand = null; flying = { item: id, down: [q.x, q.y], t0: G.tick, n: 7 };                 // it is lowered to the ground in front, then lies there
@@ -1978,7 +2032,7 @@
        ("No short message." "The icons will speak for themselves too."). A container in the hands is too big to swap. */
     const held = f.hand; let swap = null;
     if (held && !stow(true)) { if (NEEDS_BOX[held]) return true;   // it would spill: nothing happens
-      if (BOXES[held]) { liftAt(here); groundTake(here); boxDown(q); toHand(l.item); return true; }   // A CONTAINER SWAPS TOO (Tom, 2026-12-07: "Let's follow the same rule. Let's do the swap"; "I don't want the messages for sure")
+      if (lugged(held)) { liftAt(here); groundTake(here); boxDown(q); toHand(l.item); return true; }   // A CONTAINER SWAPS TOO (Tom, 2026-12-07: "Let's follow the same rule. Let's do the swap"; "I don't want the messages for sure")
       swap = held; f.hand = null; }
     const g0 = ground().find(o => same(o, here)); liftAt(here); groundTake(here); if (l.item === 'ttorch_l') f.handLit = (g0 && g0.lit) || Date.now();
     if (swap) { const rec = Object.assign(ISLAND.where(G.mapId, q.x, q.y), { item: swap }); groundAdd(rec); layAt(rec, swap); }
@@ -2030,11 +2084,13 @@
   }
   /* the line along the bottom: what each button does right now. Shown while something is in your hands, or when something lies in front to grab */
   function handLine() {
-    if (!G.player || G.busy || G.dlg || packView || tableView || placing || fishBox.fishing || G.state.scene !== 'world') return '';
+    if (packView || tableView || boxView || placing) return viewCue;   // a view open: what A and B do in it (set as it is drawn)
+    if (!G.player || G.busy || G.dlg || fishBox.fishing || G.state.scene !== 'world') return '';
     const id = hand(), q = front();
-    const ag = agreeLine(q); if (ag) return ag;                  // the shelter's spot, being agreed (THE SHELTER PLANS)
+    const ag = agreeLine(q); if (ag) return ag;
+    const of = offerLine(); if (of) return of;                   // facing a player: give, or take what they hold out                  // the shelter's spot, being agreed (THE SHELTER PLANS)
     const tgt = addTarget(), more = !!tgt && (tgt.site ? siteWants(tgt.site) : upWants(tgt.up.up)).some(k => (F()[k] || 0) > 0);   // the backpack has what it wants: HOLD A puts it all in
-    if (!id) { const l = lyingAt(G.mapId, q.x, q.y); if (l && WORD[l.item]) return '{A} TAKE'; if (l && boxKind(l.item)) return '{A} OPEN  {A2} GRAB'; return more ? 'HOLD {A} ADD' : ''; }
+    if (!id) { const l = lyingAt(G.mapId, q.x, q.y); if (l && WORD[l.item]) return '{A} TAKE'; if (l && boxKind(l.item)) return '{A} OPEN  {A2} GRAB'; if (l && /^chair/.test(l.item)) return '{A} SIT  {A2} GRAB'; return more ? 'HOLD {A} ADD' : ''; }
     const lvl = eatLevel(id), solid = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y);
     let a = '';
     if (/^(site|heap)/.test((lyingAt(G.mapId, q.x, q.y) || {}).item || '')) { let c = crewAt(G.mapId, q.x, q.y); if (c && c.kind === 'siteend') c = crew.things.find(k => k.id === c.of); a = c && c.kind === 'site' && !c.agree && tapGive(() => canGive(c)) ? 'ADD' : ''; }
@@ -2051,7 +2107,12 @@
   /* THE PROMPT LEAVES THE SCREEN (Tom, 2026-12-03: "I do like the little prompt though, like A2 to drop or pick up ... What if
      the prompt for what to do was above the screen in that blank space?"). What each button does now is a small line on the
      console itself, off the game screen: above it where the phone leaves room, otherwise just under it. */
-  G.overlays.push(function promptLine() { showPrompt(handLine()); });
+  /* EVERY BUTTON WORD IS ON THE CONSOLE LINE, NONE ON THE PICTURE (Tom, 2026-12-13, 16:12: "move all of those to the small line on the green
+     console, so the game picture has no button words at all"). A view (the backpack, a table, a container, the build marker) says what A
+     does and what B does here, not on its own foot. */
+  let viewCue = '';
+  function cueIs(act, b) { const a = /^A /.test(act || '') ? '{A} ' + act.slice(2) : ''; viewCue = (a ? a + '  ' : '') + '{B} ' + b; }
+  G.overlays.push(function promptLine() { if (!(packView || tableView || boxView || placing)) viewCue = ''; showPrompt(handLine()); });
   let promptEl = null, promptWas = null;
   function showPrompt(line) {
     if (line === promptWas && promptEl) { placePrompt(); return; } promptWas = line;
@@ -2063,15 +2124,15 @@
     promptEl.hidden = !segs.length; placePrompt();
   }
   function placePrompt() {
-    if (!promptEl || promptEl.hidden || !G.cv) return; const r = G.cv.getBoundingClientRect(), h = promptEl.offsetHeight || 22;
-    const bez = 10, room = r.top - bez;                       // the dark rim round the screen sits just outside the picture
-    /* Centred in the gap above the screen (Tom, 2026-12-03). With no gap to speak of it goes under the screen, and there it
-       keeps clear of the backpack button: beside it, on whichever side has more room (Tom's screenshot, 2026-12-05: it lay
-       across the backpack). */
-    let top, mid = r.left + r.width / 2;
-    if (room >= h - 2) top = Math.max(1, (room - h) / 2);
-    else { top = r.bottom + bez + 6; const pk = document.querySelector('.sv-pack'), b = pk && pk.getBoundingClientRect(), w = promptEl.offsetWidth || 90;
-      if (b && b.top < top + h && b.width) { const right = innerWidth - b.right, left = b.left; mid = right >= left ? Math.min(innerWidth - w / 2 - 4, b.right + 8 + w / 2) : Math.max(w / 2 + 4, b.left - 8 - w / 2); } }
+    if (!promptEl || promptEl.hidden || !G.cv) return; const r = G.cv.getBoundingClientRect(), h = promptEl.offsetHeight || 22, w = promptEl.offsetWidth || 90;
+    /* UNDER THE SCREEN, JUST ABOVE THE BACKPACK, ON EVERY PHONE (Tom, 2026-12-13, 16:13: "I think I like them above the backpack"; "people don't
+       really see it up there"). It was centred in the gap above the screen (2026-12-03). Centred over the backpack button, half way down the gap
+       between the screen's rim and the button; with no room in that gap, beside the button, on whichever side has more room. */
+    const bez = 10, pk = document.querySelector('.sv-pack'), b = pk && pk.getBoundingClientRect(), top0 = r.bottom + bez;
+    let top = top0 + 6, mid = r.left + r.width / 2;
+    if (b && b.width) { mid = b.left + b.width / 2; const gap = b.top - top0;
+      if (gap >= h + 4) top = top0 + (gap - h) / 2;
+      else { top = b.top + (b.height - h) / 2; const right = innerWidth - b.right, left = b.left; mid = right >= left ? Math.min(innerWidth - w / 2 - 4, b.right + 8 + w / 2) : Math.max(w / 2 + 4, b.left - 8 - w / 2); } }
     promptEl.style.top = Math.round(top) + 'px'; promptEl.style.left = Math.round(mid) + 'px';
   }
   /* THE RIGHT HAND (Tom, 2026-12-03: "a sample of Zorro where the sword always stays in his right hand"). A blade (the sword, a
@@ -2274,6 +2335,7 @@
   /* the marker in the hand: a faded picture of the thing in a hollow outline, green where it can go and red where it cannot */
   G.overlays.push(function drawPlacing() {
     const q = placing; if (!q || G.state.scene !== 'world') return; const at = G.at(q.x, q.y);
+    cueIs(q.ok ? 'A SET' : '', 'LET GO');
     G.SURVIVOR_VIEW.placing(at.x, at.y, { id: q.id, ok: q.ok, t: q.t, name: MK(q.id).name });   // (the picture: story_art.js)
   });
   /* A CONTAINER'S VIEW: the same split (G.SURVIVOR_VIEW.box) */
@@ -2282,6 +2344,7 @@
     let name = '', act = '';
     if (q.at === 'hand') { name = f.hand ? 'IN HAND: ' + (BOXES[f.hand] ? BOXES[f.hand].name : nm(f.hand)) : 'EMPTY HANDS'; act = f.hand && !BOXES[f.hand] && !OWNED[f.hand] && boxRoom(c, f.hand) > 0 ? 'A PUT IN' : ''; }
     else { const s = sl[q.k]; name = s ? nm(s[0]) + (s[1] > 1 ? ' X' + s[1] : '') : 'EMPTY'; act = s ? 'A TAKE' : ''; }
+    cueIs(act, 'CLOSE');
     G.SURVIVOR_VIEW.box(Object.assign({ kind: c.kind, title: BOXES[c.kind].name, at: q.at, k: q.k, slots: sl, n: g.n, cols: g.cols, rows: g.rows, hand: f.hand, PV, name, act }, boxAt(g)));
   });
   /* THE TABLE VIEW. The rules say what lies where and word the lines at the foot; story_art.js draws it (G.SURVIVOR_VIEW.table). */
@@ -2290,6 +2353,7 @@
     let name = '', act = ''; const nm = id => WORD[id] || (G.items[id] || {}).name || 'THING';
     if (q.at === 'hand') { name = f.hand ? 'IN HAND: ' + (BOXES[f.hand] ? BOXES[f.hand].name : nm(f.hand)) : 'EMPTY HANDS'; act = f.hand && !BOXES[f.hand] && !NEEDS_BOX[f.hand] && c.spots.length < cap ? 'A PUT ON TABLE' : ''; }
     else { const id = c.spots[q.r * TV.cols + q.k]; name = id ? nm(id) : 'EMPTY SPOT'; act = id ? 'A TAKE' : ''; }
+    cueIs(act, 'CLOSE');
     G.SURVIVOR_VIEW.table({ at: q.at, r: q.r, k: q.k, spots: c.spots, cap, hand: f.hand, PV, TV, name, act });
   });
 })();
