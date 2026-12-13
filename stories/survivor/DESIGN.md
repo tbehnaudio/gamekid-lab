@@ -6389,6 +6389,20 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 13:46 to 13:50 (call): use and add on two presses (tap A uses, hold A adds). A LEANING, TO CONFIRM, NOT BUILT
+- One plan covers the whole shelter: the plans only choose the spot; walls and roof are the next stages of that site, upgraded in place
+  (Tom: "That works"). Only the first step needs the whole tribe.
+- Tom's catch: today A at a site puts in everything it needs from the hand AND the backpack (data.js `carried`, `siteGive`, `upGive`;
+  the 2026-12-05 rule). So walking up to a platform with fronds meant for something else would spend them. Also found: while walls or a
+  roof are going up, A on the platform only adds or shows progress (data.js `bedUse`), so nobody can lie down on it, against the
+  2026-12-09 rule that a thing being upgraded keeps working at its old level.
+- Claude's pick: on a thing that can be used, **tap A uses it, hold A adds** (hand and backpack); a plain site with nothing to use keeps
+  the tap. The finished part always looks finished; the faint outline of the next stage and its bars show while A is held. Tom: "I think
+  that might be a good solution", and asked what else hold A does.
+- Checked: hold A does nothing in the world today (moves.js controls: `a: { tap: hitA }`). The fishing tug's own screen uses a held A
+  (src/fishing.js), a separate mode, so no clash. One cost: once A has a hold, every A tap fires on the let-go instead of the press (the
+  engine waits to tell a tap from a hold, as A2 does now), so swinging the machete feels a touch less instant.
+
 ### 2026-12-13, 13:32 to 13:37 (call): the shelter comes as one plan, by tree mail. A DECISION, NOT BUILT
 - The problem (Tom): every player has the shelter in their own build menu, so anyone could put one down anywhere, and "it might be
   confusing for them to realize ... we're supposed to only have one shelter".
