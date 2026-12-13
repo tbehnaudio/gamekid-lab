@@ -6389,6 +6389,21 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 11:59 to 12:00 (call): the journal is part of you; pages are the items. A DECISION, NOT BUILT
+- REPLACES 11:58 ("put down and left", the journal as a container). Tom, 11:59: "maybe the journal shouldn't be an item that you can drop
+  and give away ... I need industry standard ideas from you." Claude: in most games the journal is a screen that is always with you (never
+  dropped, lost or given); what changes hands stays an item, and reading it keeps a copy in the journal. Tom, 12:00: "That's a good idea
+  ... that is my leaning as well ... I told you to replace that note icon with the journal."
+- **Where it is:** "the upper right corner slot of your backpack view. Not an item in your item slots." It "would just open up the journal
+  view, which would look like a book."
+- **What is in it:** "you would have your messages in there", and "notes that you write yourself".
+- **A note you write is a page that can be handed on:** "those notes could be items so every time you make a note it ... is a page that can
+  be handed to someone else".
+- TO SQUARE (asked): 2026-12-11 put the journal on the schedule's side button with the schedule inside it; the upper right corner is
+  where that side column starts, so likely the same place: to confirm at the build. And 2026-12-11: anyone who looks in your set-down
+  backpack can read your journal; on the call today Claude said "private". Which stands is Tom's to say.
+- Still open from 11:55: a parcel lying on the ground (taken by anyone, or its owner only).
+
 ### 2026-12-13, 11:56 to 11:58 (call): the journal is a container. A DIRECTION, NOT BUILT (still being talked through)
 - Tom: "Could the journal be its own container. Like the journal could have slots to hold your notes". Then: "Let's make it so that it can
   be put down and left. So the journal is ... turning into its own little container ... gives us room to add different slots to it like
