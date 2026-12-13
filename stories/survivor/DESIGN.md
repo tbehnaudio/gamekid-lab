@@ -6389,6 +6389,18 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 12:54 to 12:56 (call): the jury, talked through. DECISIONS, NOT BUILT
+- From the old list. Already decided (2026-12-03, 2026-12-04): the jury starts at the merge; jurors stay in the game at Ponderosa on
+  Malolo and roam there; before the jury a voted-out player leaves after a last confessional; jurors talk only to each other and the
+  host; at Tribal the players sit, then the jurors walk in; the final vote is a regular vote FOR a player, read on the spot, stopped at a
+  majority; Final Tribal is one voice at a time through Discord.
+- Built: the jury's bench at the Tribal set, Malolo on the map, voting, the booth, the reading of votes.
+- Missing (C): a voted-out player becomes a juror instead of leaving; jurors are sent to Ponderosa and kept there; the jury is walked in
+  to the bench at each Tribal; the final vote. A medium build, mostly what exists (a player with a new standing; a place like a camp; the
+  vote with the voters and the question changed). Claude's order: after the journal, the parcel and rest mode.
+- **At a regular Tribal jurors only sit and listen** (12:56; Tom: "That's correct. The jurors would only be able to sit and listen."): the
+  game walks them in; they cannot move or type; they watch and hear.
+
 ### 2026-12-13, 12:50 to 12:52 (call): camp mini games, and the practice zone. A NOTE FOR LATER, NOT DECIDED, NOT BUILT
 - From the old list (2026-12-09, 14:58: mini games are a category with flexible pay; none designed). Claude's pick: parked until there is
   one in mind.
