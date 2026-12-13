@@ -6410,6 +6410,17 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   as standard practice, and then he uncovers the table to reveal platters and various other exposed items." So a step of the Auction
   event, a host's button: the cloth comes off and everyone sees what is on the table, some of it bare and some under platters.
   Two layers of hiding: the cloth (the whole table, till the host lifts it) and a platter (one lot, till it is opened).
+- **CHECKED AGAINST THE SHOW (13:03; Tom: "before you add that as a step, I want you to look up to see if that's how they do it on the
+  show"). The cloth over the whole table is NOT how the show's auction goes, as far as was found; it is held as Tom's idea, not a step.**
+  - The auction: the host brings the lots out one at a time (Primetimer: he "brought out plates of food to bid on"); a covered lot stays
+    covered until someone has won it, and may be a treat or a dud (We Got This Covered; BuzzFeed). No source found for one cloth over a
+    whole table at the auction.
+  - Tom's memory of a cloth pulled off is the reward reveal at a challenge ("what you're playing for"): from Claude's own knowledge of the
+    show, not confirmed by a source in this look.
+  - The new era's auction (seasons 45 and 47; Gold Derby, TV Insider, Parade): players hunt for their money first, so they come with
+    different amounts; only so many lots are sure and nobody knows which is the last; whoever has the most money left at the end loses
+    their vote at the next Tribal; season 47 added lots that give cash back. This differs from the rules written here ("Everybody has the
+    same money"): for Tom to weigh, nothing changed.
 - Matches the shape of 12:58 (the host's SOLD). Asked: who opens a platter that is won, and who sees what is in it.
 
 ### 2026-12-13, 12:56 to 12:58 (call): the auction is run by its event. A DIRECTION, the shape PROPOSED, NOT BUILT
