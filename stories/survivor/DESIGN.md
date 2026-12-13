@@ -6388,6 +6388,15 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-12, 22:30: the dive floor in blocks, from Tom's drawing. A DECISION, BUILT
+- Tom sent a drawing: "no more bedrock. this is the design i want now"; "dive distance not to scale ... you will have to make deeper ...
+  this is just illustration of idea and feel ... you will make beautiful like the map". So the depths stay as they were; the look follows
+  the drawing: one bright blue sea under a light sky, a thick straight line between; the floor built of tile-sized blocks drawn with the
+  island's own ground pictures (sand; stone for some mounds), every step a 45-degree ramp (a one-block dip is a V), flat tops; under the
+  flat sea floor one row of sand then darker packed sand; seaweed, pink and purple coral, a shell; pale fish; the spear held forward and
+  down; with the snorkel you float upright at the line, head out; a raft sits on the line with its rider. The floor you bump is the blocks
+  (`poolOf`: H, F, stone; `fy` rebuilt from them). Bedrock is gone.
+
 ### 2026-12-12, 19:56 ("build"): the batch. BUILT
 - Small rules: the Swim list counts rafts and boats; a lit torch goes out in the sea (carried on); the backpack button shakes (survivor.html
   `.sv-shake`); the host's Into a backpack gives a key with an Opens pick (it carries its hiding place).

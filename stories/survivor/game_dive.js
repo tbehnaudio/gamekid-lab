@@ -50,16 +50,24 @@
     /* the floor in dots, one a column, never steeper than 45 degrees: ease every column to within a dot of its neighbours, both ways */
     const W = L * 16, fy = new Array(W); for (let x = 0; x < W; x++) { const s = x / 16, i = Math.min(L - 2, Math.floor(s)), t = s - i; fy[x] = Math.round(16 * (dep[i] + (dep[i + 1] - dep[i]) * t * t * (3 - 2 * t))); }
     for (let x = 1; x < W; x++) fy[x] = Math.max(fy[x - 1] - 1, Math.min(fy[x - 1] + 1, fy[x])); for (let x = W - 2; x >= 0; x--) fy[x] = Math.max(fy[x + 1] - 1, Math.min(fy[x + 1] + 1, fy[x]));
-    /* THE BOTTOM (Tom, 2026-12-12, 18:45: "the whole bottom row to be like the block size of bedrock and then another whole row of ... sand
-       ... and then built off that"): under the deepest dot, one row of sand, then one row of bedrock blocks, the same all along */
-    const base = Math.ceil((Math.max(...fy) + 1) / 16) * 16;
-    /* block by block (16 dots, the size of a bedrock block): a whole row of sand under the deepest dot of the floor there, then the bedrock
-       row, so the layers show wherever you reach the bottom, stepping like blocks under the smooth sand */
-    const bed = []; for (let i = 0; i * 16 < W; i++) { let m = 0; for (let x = i * 16; x < Math.min(W, i * 16 + 16); x++) m = Math.max(m, fy[x]); bed.push(Math.ceil((m + 16) / 16) * 16); }
+    /* THE FLOOR IN BLOCKS (Tom, 2026-12-12, 22:30, his drawing: "no more bedrock. this is the design i want now"): sand blocks the size of a
+       tile, 45-degree ramps between a block and the next one down, flat tops; under the flat sea floor a row of sand then a row of dark packed
+       sand; some mounds are stone. (His drawing is not to scale for depth: the depths stay as they were.) The floor you bump is the blocks. */
+    const NB = Math.ceil(W / 16), H = []; for (let i = 0; i < NB; i++) { let t = 0, n = 0; for (let x = i * 16; x < Math.min(W, i * 16 + 16); x++) { t += fy[x]; n++; } H.push(Math.max(1, Math.round(t / n / 16))); }
+    for (let i = 1; i < NB; i++) H[i] = Math.max(H[i - 1] - 1, Math.min(H[i - 1] + 1, H[i])); for (let i = NB - 2; i >= 0; i--) H[i] = Math.max(H[i + 1] - 1, Math.min(H[i + 1] + 1, H[i]));   // a block at a time: every step is a 45-degree ramp
+    for (let x = 0; x < W; x++) { const i = Math.floor(x / 16), u = (x % 16) + 0.5; let y = H[i] * 16;
+      const l = i > 0 && H[i - 1] < H[i], r = i < NB - 1 && H[i + 1] < H[i];
+      if (l && r) y = Math.min((H[i] - 1) * 16 + u, H[i] * 16 - u);                                // a dip between two: a V
+      else if (l) y = (H[i] - 1) * 16 + u;                                                         // a ramp down from the shallower block on the left
+      else if (r) y = H[i] * 16 - u;                                                               // a ramp up to the shallower block on the right
+      fy[x] = Math.round(y); }
+    const F = H.map((_, i) => { let m = 0; for (let k = -8; k <= 8; k++) { const q = H[i + k]; if (q != null) m = Math.max(m, q); } return m; });   // the flat sea floor round each block
+    const stone = H.map((_, i) => hash(seed + 97, Math.floor(i / 6)) < 0.3);                        // some mounds are stone (a stretch at a time)
+    const base = (Math.max(...H) + 2) * 16;
     /* a little life on the floor, sparse (18:23: "There should be some sparse stuff going on"): coral and seaweed, the same every time */
     const clumps = []; for (let s0 = 1; s0 < L - 1; s0++) { if (hash(seed + 71, s0) > (DV.clumps || 0)) continue; const x = s0 + hash(seed + 5, s0) * 0.8; if (wrecks.some(w => Math.abs(w.x - x) < 3)) continue;
-      clumps.push({ x, kind: hash(seed + 13, s0) < 0.55 ? 'weed' : 'coral', h: 5 + Math.round(hash(seed + 29, s0) * 7), n: 2 + Math.round(hash(seed + 31, s0) * 2) }); }
-    return (pools[camp] = { camp, R, L, fy, pockets, wrecks, deepest: P, seed, base, bed, clumps });
+      clumps.push({ x, kind: hash(seed + 13, s0) < 0.45 ? 'weed' : hash(seed + 17, s0) < 0.75 ? 'coral' : 'shell', h: 5 + Math.round(hash(seed + 29, s0) * 7), n: 2 + Math.round(hash(seed + 31, s0) * 2) }); }
+    return (pools[camp] = { camp, R, L, fy, pockets, wrecks, deepest: P, seed, base, H, F, stone, clumps });
   }
   const floorAt = (pool, x) => pool.fy[Math.max(0, Math.min(pool.fy.length - 1, Math.round(x * 16)))] / 16;   // tiles below the surface
   /* where a tile of the swim area is along the pool, and back: the tile at the surface for a place along the pool, as far out as d */
@@ -196,9 +204,9 @@
     const N = G.survivorNight && G.survivorNight();
     const others = (G.npcs || []).filter(n => n.cast && n.pose && n.pose.dive && n.map === G.mapId).map(n => { const ww = G.map.world; return { x: sOf(pool.R, ww.x0 + n.tx, ww.y0 + n.ty), y: n.pose.diveY || 3, dir: n.pose.diveDir || 1, style: n.style }; });
     const items = (G.survivorCrew().seabed || []).filter(q => q.pool === pool.camp || (!q.pool && SWIM.areaFor(q.x, q.y) === pool.R)).map(q => ({ x: q.pool ? q.px : sOf(pool.R, q.x, q.y), item: q.item }));
-    const rafts = (G.survivorCrew().things || []).filter(c => c.kind === 'raft' && c.map === 'world' && SWIM.areaFor(c.x, c.y) === pool.R).map(c => ({ x: sOf(pool.R, c.x, c.y) }));   // what floats on the line above you
+    const rafts = (G.survivorCrew().things || []).filter(c => c.kind === 'raft' && c.map === 'world' && SWIM.areaFor(c.x, c.y) === pool.R).map(c => ({ x: sOf(pool.R, c.x, c.y), rider: !!c.rider }));   // what floats on the line above you
     const spots = S.host ? (G.survivorCrew().things || []).filter(t => t.map === 'dive' && !t.found && (t.pool === pool.camp ? t.px != null : pool.wrecks.some(w => w.id === t.wreck))).map(t => { const x = t.px != null ? t.px : pool.wrecks.find(w => w.id === t.wreck).x; return { x, y: floorAt(pool, x) }; }) : [];   // the host sees what is hidden here
-    G.SURVIVOR_VIEW.dive({ cx, cy, fy: pool.fy, L: pool.L, base: pool.base, bed: pool.bed, spots, host: !!S.host, clumps: pool.clumps, rafts, splash: S.splash || 0, up: S.up || 0, me: { x: S.x, y: S.y, dir: S.dir, jab: S.jab, t: S.t, hand: f.hand, hand2: f.hand2, style: G.player.style }, fish: fishOf(pool, G.tick), wrecks: pool.wrecks.map(w => ({ x: w.x, kind: w.kind, y: floorAt(pool, w.x) })),
+    G.SURVIVOR_VIEW.dive({ cx, cy, fy: pool.fy, L: pool.L, base: pool.base, H: pool.H, F: pool.F, stone: pool.stone, spots, host: !!S.host, clumps: pool.clumps, rafts, splash: S.splash || 0, up: S.up || 0, me: { x: S.x, y: S.y, dir: S.dir, jab: S.jab, t: S.t, hand: f.hand, hand2: f.hand2, style: G.player.style }, fish: fishOf(pool, G.tick), wrecks: pool.wrecks.map(w => ({ x: w.x, kind: w.kind, y: floorAt(pool, w.x) })),
       items: items.map(o => ({ x: o.x, y: floorAt(pool, o.x), item: o.item })), others, breath: S.breath / S.full, look: !!S.snorkel, night: N ? N.dark : 0, spear: f.spearFish || 0, say: S.say && G.tick - S.sayT < 90 ? S.say : null, snorkel: S.snorkel, t: G.tick });
   });
   /* THE SNORKEL IS WORN (Tom, 2026-12-12, 18:49): one in the backpack is on your face, shown on you; TAKE OFF in the backpack puts it in your

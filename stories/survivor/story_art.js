@@ -970,21 +970,29 @@
       /* THE WATER, A SLICE (Tom, 2026-12-12, 18:52: "imagine that the top of the water is just like a perfectly flat line ... a raft or a
          boat on it would look like sitting on top of a slice"): sky above, one straight line, the blues below, bright by day */
       const sy = -cy;
-      for (let y = 0; y < 144; y += 2) { const d = (y + cy) / 16; G.rect(0, y, 160, 2, d < 0 ? CR : d < 3 ? SK : d < 20 ? TL : SA); if (d >= 3 && d < 4.5) for (let x = (y * 3) % 7; x < 160; x += 7) G.rect(x, y, 1, 1, SK); if (d >= 20 && d < 22) for (let x = (y * 5) % 9; x < 160; x += 9) G.rect(x, y, 1, 1, TL); }
-      if (sy >= -1 && sy < 144) { if (sy > 0) G.rect(0, 0, 160, Math.min(144, sy), CR); G.rect(0, sy, 160, 1, TL); }
+      G.rect(0, 0, 160, 144, SA); if (sy > 0) G.rect(0, 0, 160, Math.min(144, sy), SK);   // the sea one bright blue; the sky above (his drawing)
+      for (let k = 0; k < 14; k++) { const x = ((k * 53 + T / 4 + k * k * 7) % 170) - 5, y = sy + 20 + ((k * 37) % 110); if (y > sy + 4 && y < 144) G.rect(Math.round(x), y, 1, 1, PW); }   // a few motes drifting
+      if (sy >= -2 && sy < 144) G.rect(0, sy - 1, 160, 2, IN);   // the line: thick and straight
       const colX = x => Math.max(0, Math.min(W - 1, x)), floorTop = x => S.fy[colX(x)] - cy, base = S.base - cy;
-      /* the floor: the smooth sand, a whole row of sand under it, then one row of bedrock blocks (18:45: "built off that"), block by block */
-      const bedOf = wx => S.bed ? S.bed[Math.max(0, Math.min(S.bed.length - 1, Math.floor(colX(wx) / 16)))] - cy : base + 16;
-      for (let sx = 0; sx < 160; sx++) { const wx = sx + cx, top = floorTop(wx), bd = bedOf(wx); if (top >= 144) continue;
-        G.rect(sx, top, 1, Math.max(0, bd - top), WN); G.rect(sx, top, 1, 2, BT); if (((wx * 7) % 23) === 0) G.rect(sx, top + 2, 1, 1, PE); if (((wx * 13) % 29) === 0) G.rect(sx, top + 6 + (wx % 5), 1, 1, AM);
-        if (bd < 144) G.rect(sx, bd, 1, 144, IN); }
-      for (let bx = Math.floor(cx / 16) * 16 - 16; bx < cx + 176; bx += 16) { const x = bx - cx, bd = bedOf(bx + 1); if (bd >= 144 || bd < -16) continue;
-        G.rect(x + 1, bd + 1, 14, 14, SA); G.rect(x + 1, bd + 1, 14, 1, LV); G.rect(x + 1, bd + 1, 1, 14, LV); G.rect(x + 4, bd + 6, 2, 2, IN); G.rect(x + 10, bd + 10, 3, 1, IN); }
+      /* THE FLOOR IN BLOCKS, LIKE THE MAP (Tom, 2026-12-12, 22:30, his drawing; "you will make beautiful like the map"): each block is the
+         island's own ground picture (sand; wet sand for the packed row under the flat floor; stone for a stony mound), a 45-degree ramp
+         where a block steps down to the next, a fine dark seam between blocks. */
+      const NB = S.H ? S.H.length : 0, picOf = (i, r) => { const f = S.F[i]; return G.tiles[r > f ? 'e' : r < f && S.stone[i] ? 'p' : 's']; };
+      for (let j = Math.floor(cx / 16) - 1; j < Math.floor(cx / 16) + 12; j++) { if (!NB) break; const i = Math.max(0, Math.min(NB - 1, j)), x = j * 16 - cx, h = S.H[i];   // (past the ends the floor runs on, flat)
+        for (let r = h; r * 16 - cy < 144; r++) { const y = r * 16 - cy; if (y < -16) continue; const pic = picOf(i, r); if (pic) c.drawImage(pic, x, y); else G.rect(x, y, 16, 16, BT);
+          if (r > S.F[i]) { c.globalAlpha = 0.45; G.rect(x, y, 16, 16, WN); }   // the packed sand under the flat floor, darker
+          c.globalAlpha = 0.35; G.rect(x, y, 16, 1, IN); G.rect(x, y, 1, 16, IN); c.globalAlpha = 1; }
+        const rampL = j === i && i > 0 && S.H[i - 1] < h, rampR = j === i && i < NB - 1 && S.H[i + 1] < h;   // a ramp: half a block, cut corner to corner (both: a V)
+        if (rampL || rampR) { const y = (h - 1) * 16 - cy, pic = picOf(i, h - 1); c.save(); c.beginPath();
+          if (rampL && rampR) { c.moveTo(x, y); c.lineTo(x + 8, y + 8); c.lineTo(x + 16, y); c.lineTo(x + 16, y + 16); c.lineTo(x, y + 16); } else if (rampL) { c.moveTo(x, y); c.lineTo(x + 16, y + 16); c.lineTo(x, y + 16); } else { c.moveTo(x + 16, y); c.lineTo(x + 16, y + 16); c.lineTo(x, y + 16); } c.closePath(); c.clip();
+          if (pic) c.drawImage(pic, x, y); else G.rect(x, y, 16, 16, BT); c.restore(); } }
+      for (let sx = 0; sx < 160; sx++) { const top = floorTop(sx + cx); if (top > -2 && top < 144) G.rect(sx, top, 1, 1, IN); }   // the outline along the top, ramps and all
       const at = (x, y) => [Math.round(x * 16 - cx), Math.round(y * 16 - cy)];
       /* a little life on the floor, sparse: seaweed swaying, coral in two colours */
       (S.clumps || []).forEach((q, i) => { const [x] = at(q.x, 0); if (x < -12 || x > 172) return; const fy0 = floorTop(Math.round(q.x * 16)) + 1;
         if (q.kind === 'weed') for (let k = 0; k < q.n; k++) { const h = q.h - k * 2, x0 = x + k * 3 - q.n; for (let j = 0; j < h; j++) { const sw = Math.round(Math.sin((T + i * 37 + k * 11) / 22 + j / 3) * (j / h) * 2); G.rect(x0 + sw, fy0 - j - 1, 1, 1, j < 2 ? TL : EM); } }
-        else { const col = i % 2 ? RB : PE; for (let k = 0; k < q.n; k++) { const x0 = x + k * 4 - q.n * 2, h = Math.max(3, q.h - 3 - k); G.rect(x0, fy0 - h, 1, h, col); G.rect(x0 - 1, fy0 - h + 1, 1, 2, col); G.rect(x0 + 1, fy0 - h + 2, 1, 2, col); G.px(x0, fy0 - h, CR); } } });
+        else if (q.kind === 'shell') { G.rect(x - 3, fy0 - 5, 7, 5, IN); G.rect(x - 2, fy0 - 4, 5, 4, CR); G.rect(x - 1, fy0 - 6, 3, 1, IN); G.rect(x - 1, fy0 - 4, 1, 3, LV); G.rect(x + 1, fy0 - 4, 1, 3, LV); }
+        else { const col = i % 2 ? AY : RO; for (let k = 0; k < q.n; k++) { const x0 = x + k * 4 - q.n * 2, h = Math.max(3, q.h - 3 - k); G.rect(x0, fy0 - h, 1, h, col); G.rect(x0 - 1, fy0 - h + 1, 1, 2, col); G.rect(x0 + 1, fy0 - h + 2, 1, 2, col); G.px(x0, fy0 - h, CR); } } });
       S.wrecks.forEach(w => { const [x, y] = at(w.x, w.y); if (x < -40 || x > 200) return;
         if (w.kind === 'mast') { G.rect(x - 18, y - 9, 36, 9, IN); G.rect(x - 17, y - 8, 34, 7, WN); G.rect(x - 2, y - 40, 4, 32, IN); G.rect(x - 1, y - 39, 2, 30, WN); G.rect(x - 12, y - 32, 24, 2, IN); G.rect(x + 8, y - 30, 2, 12, LV); }
         else { G.rect(x - 16, y - 14, 32, 14, IN); G.rect(x - 15, y - 13, 30, 12, WN); for (let k = 0; k < 4; k++) G.rect(x - 13 + k * 8, y - 13, 1, 12, IN); G.rect(x + 4, y - 9, 5, 4, IN); } });   // a boat on its side; a hull with its broken mast
@@ -995,7 +1003,7 @@
         for (let y = Math.max(sy, 0); y < Math.min(fl, 144); y++) { G.rect(x, y, 1, 1, (y >> 2) & 1 ? IN : LV); if ((y & 3) === 0) { G.rect(x - 2, y, 5, 1, LV); } }
         if (sy > -8 && sy < 150) { G.rect(x - 4, sy - 4, 9, 5, IN); G.rect(x - 3, sy - 3, 7, 3, RB); G.rect(x - 1, sy - 3, 2, 3, CR); } });
       /* FISH THAT LOOK LIKE FISH (18:46): a body with a fin on top, a forked tail that beats, an eye, a stripe; three kinds of colour */
-      S.fish.forEach(f => { const [x, y] = at(f.x, f.y), d = f.dir, k = ((T + (f.k | 0) * 7) >> 3) & 1, cols = [[PE, AM], [SK, PW], [AM, RB]][Math.abs(f.k | 0) % 3];
+      S.fish.forEach(f => { const [x, y] = at(f.x, f.y), d = f.dir, k = ((T + (f.k | 0) * 7) >> 3) & 1, cols = [[SK, CR], [SK, PW], [CR, SK]][Math.abs(f.k | 0) % 3];
         const P = (dx, dy, w, h, col) => G.rect(d > 0 ? x + dx : x - dx - w + 1, y + dy, w, h, col);
         P(-4, -2, 8, 5, IN); P(-3, -1, 6, 3, cols[0]); P(-5, -1, 1, 3, IN); P(4, -1, 1, 3, IN); P(-1, -3, 3, 1, IN); P(0, -3, 1, 1, cols[1]);
         P(-1, -1, 1, 3, cols[1]); P(2, -1, 1, 1, IN); P(3, 0, 1, 1, cols[0]);
@@ -1005,10 +1013,11 @@
         const spr = o.style && G.sprite ? G.sprite(o.style, d > 0 ? 'right' : 'left', k, 'walk') : null;
         if (spr) { c.save(); c.imageSmoothingEnabled = false; c.translate(x, y); c.rotate(d > 0 ? Math.PI / 2 : -Math.PI / 2); c.drawImage(spr, -8, -8); c.restore(); }
         else { G.rect(x - 7, y - 2, 14, 5, IN); G.rect(x - 6, y - 1, 12, 3, LV); }
-        if (me && o.hand === 'fishgear') { const r = o.jab > 0 ? 10 : 4; G.rect(d > 0 ? x + 6 : x - 6 - r - 8, y + 2, r + 8, 1, WN); G.rect(d > 0 ? x + 14 + r : x - 16 - r, y + 1, 2, 3, PW); } };
-      S.others.forEach(o => diver(o, false)); diver(S.me, true);
+        if (me && o.hand === 'fishgear') { const r = o.jab > 0 ? 6 : 0; for (let k = 0; k < 10 + r; k++) G.rect(x + d * (2 + k), y + 2 + (k >> 1), 1, 1, WN); const tx = x + d * (12 + r), ty = y + 2 + ((10 + r) >> 1); G.rect(tx - 1, ty - 1, 3, 3, PW); G.px(tx + d, ty, IN); } };   // the spear held forward and down (his drawing)
+      const upright = o => { const [x] = at(o.x, 0), spr = o.style && G.sprite ? G.sprite(o.style, 'down', ((o.t || T) >> 4) % 3, 'walk') : null; if (spr) { c.imageSmoothingEnabled = false; c.drawImage(spr, x - 8, sy - 9 + (((o.t || T) >> 5) & 1)); } };   // floating at the top, head and shoulders out (the snorkel)
+      S.others.forEach(o => diver(o, false)); if (S.look) upright(S.me); else diver(S.me, true);
       /* on the line: what floats there (the raft, seen end on), and the splash going down or coming up */
-      (S.rafts || []).forEach(r => { const [x] = at(r.x, 0); if (x < -12 || x > 172 || sy < -6 || sy > 150) return; G.rect(x - 9, sy - 3, 18, 5, IN); for (let i = 0; i < 4; i++) { G.rect(x - 8 + i * 4, sy - 2, 3, 3, i % 2 ? AM : BT); } });
+      (S.rafts || []).forEach(r => { const [x] = at(r.x, 0); if (x < -12 || x > 172 || sy < -16 || sy > 150) return; G.rect(x - 10, sy - 3, 20, 4, IN); G.rect(x - 9, sy - 2, 18, 2, BT); G.rect(x - 8, sy + 1, 16, 2, IN); if (r.rider) { G.rect(x - 2, sy - 13, 5, 5, IN); G.rect(x - 3, sy - 8, 6, 5, IN); G.rect(x + 2, sy - 5, 4, 2, IN); } });   // a raft sits on the line; someone sitting on it
       if (S.splash > 0) { const [x] = at(S.me.x, 0), k = 20 - S.splash; for (let i = -2; i <= 2; i++) { if (!i) continue; const h = Math.max(0, 5 - Math.abs(i) - (k >> 2)); G.rect(x + i * (3 + (k >> 2)), sy - h - 1, 1, h, CR); } G.rect(x - 6 - (k >> 1), sy, 12 + k, 1, CR); }
       if (S.night > 0) { c.save(); c.globalCompositeOperation = 'multiply'; c.fillStyle = 'rgba(70,90,170,' + (0.7 * S.night) + ')'; c.fillRect(0, 0, 160, 144); c.restore(); }   // moonlit, no light of your own
       /* THE BREATH BAR, only while you are under (18:51: "Yeah, I like that idea"); looking through the snorkel uses no breath: no bar */
