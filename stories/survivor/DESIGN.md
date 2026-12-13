@@ -6389,6 +6389,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 07:18 (call): no fishing the other tribe's reef. A DECISION (already so)
+- Asked whether a player can swim or raft to the other tribe's waters, Tom: "No, because they would be blocked in by the boundaries."
+  Already so: swimmers and rafts stay inside their camp's swim area, inside the buoy rope (game_swim.js). After the merge it is one camp.
+
 ### 2026-12-13, 07:16 (call): a dropped snorkel stays where it lies. A DECISION
 - Tom: "since the snorkel is a reward that you win, it should ... follow the same anyone can pick it up rules that we have ... for pretty
   much everything else." So a snorkel set down and left stays there, and anyone can pick it up; no going home on its own (settles the
