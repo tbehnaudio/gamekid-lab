@@ -1170,8 +1170,7 @@
   G.overlays.push(function offerShow() {                          // the thing held out, over the giver's head, for the one it is held out to
     if (G.tick % 10 === 0) offerWatch();
     if (G.state.scene !== 'world' || !G.S || !crew.offers || !crew.offers.length || packView || tableView || boxView) return; const me = meName();
-    crew.offers.forEach(o => { if (o.to !== me || o.taken) return; const n = G.npcs.find(k => k.who === o.from && k.map === G.mapId && !k.hidden); if (!n) return; const a = G.at(n.tx, n.ty), ic = G.itemIcon(o.item); if (!ic) return;
-      const x = Math.round(a.x) + 4, y = Math.round(a.y) - 11 - ((G.tick >> 4) & 1); G.rect(x - 1, y - 1, ic.width + 2, ic.height + 2, G.C.IN); G.rect(x, y, ic.width, ic.height, G.C.CR); G.ctx.drawImage(ic, x, y); });
+    crew.offers.forEach(o => { if (o.to !== me || o.taken) return; const n = G.npcs.find(k => k.who === o.from && k.map === G.mapId && !k.hidden); if (!n) return; const a = G.at(n.tx, n.ty); G.SURVIVOR_VIEW.offer(Math.round(a.x), Math.round(a.y), o.item, G.tick); });   // (the picture: story_art.js)
   });
   G.survivorOffers = () => offers().map(o => Object.assign({}, o));   // (tests)
   function offerLine() { const n = npcAhead(); if (!n || G.HOSTMODE) return ''; if (offerTo(n)) return '{A} TAKE'; const f = F(); if (!f.hand || GIFT_NO(f.hand)) return '';
