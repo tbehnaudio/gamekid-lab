@@ -6389,6 +6389,13 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 13:17: fire-making, Tom's sketch of the screen. A SKETCH (Tom's), NOT BUILT
+- Tom drew the fire-making screen (pen on paper, sent as a photo; not kept in the repo). Front view:
+  - Two posts with the rope strung between them, tied at each end. The fire sits in the middle, under the rope; the flame climbs past it.
+  - Bottom left: a wood plank. Bottom middle: a knife (machete-like). Bottom right: the pile of wood shavings (13:13).
+  - Top right: a hatchet beside the right post, with something hanging from that post.
+- Open: what the plank, knife and hatchet do (striker for sparks? carve shavings? set dressing?).
+
 ### 2026-12-13, 13:13 (call): fire-making, Tom's idea: spark strokes, then feed shavings at a hidden right pace. AN IDEA (Tom's), NOT BUILT
 - **Sparks stay as proposed:** "using your finger as the flint ... to scrape the sparks in a rhythm and a pattern", a "timing management
   thing, just sort of like real fire making ... the timing of the sparks".
