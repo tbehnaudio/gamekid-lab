@@ -6389,6 +6389,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 09:22 (call): computer players take their backpack off for the raft. LOGGED, NOT BUILT
+- A known gap: computer players board a raft with the backpack on; players must take it off first (2026-12-12). Tom: "Oh, yes, of course."
+  So a computer player sets its backpack down on the beach before boarding, and puts it back on after coming ashore, the same rule as a
+  player. It matters now that a broken raft drops its rider into the water (09:18).
+
 ### 2026-12-13, 09:20 (call): a broken raft's heap washes up. LOGGED, NOT BUILT
 - Asked where the heap of a raft broken out in the water ends up (Claude: the camp's own shore, as an empty raft drifts in), Tom: "Yeah,
   the pile I would expect to wash up to the shore." So it drifts in the same way the empty raft does (crew.js `watchRafts`: a tile every
