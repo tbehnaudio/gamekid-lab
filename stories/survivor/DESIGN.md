@@ -6389,6 +6389,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 09:18 (call): a raft broken under its rider. LOGGED, NOT BUILT
+- A gap Claude found: when a raft breaks (Zorro's sword from the shore or a pier, or Break), nothing moves its rider; they would stand on
+  the heap in the water. Tom: "Yes. Do it that way." So the rider drops into the water beside it, swimming, keeping what is in the hand;
+  their backpack is already off (you board without it), so the backpack rule holds. The raft is a heap to mend, as now.
+
 ### 2026-12-13, 09:17 (call): only Zorro's sword knocks people. A DECISION (already so)
 - Asked what a spear thrust at another diver does (Claude: nothing; it only catches fish), Tom: "Exactly. Only Zorro's sword has the
   knockback." Already so: the dive thrust only looks for fish (game_dive.js `act`); no other tool or swing moves a person.
