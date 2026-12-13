@@ -102,7 +102,8 @@
   const here = () => { const w = G.map && G.map.world, P = G.player; return w && P ? [w.x0 + P.tx, w.y0 + P.ty] : null; };
   const inWater = () => { const h = here(); return !!h && WET(ground(h[0], h[1])); };
   const swimming = () => { const h = here(); return !!h && BLUE(ground(h[0], h[1])); };
-  G.survivorSwim = { regionOf, areaFor, swimming, inWater, myCamp, WET, BLUE, WADE, dbg: () => ({ still, driftAt, glideLeft, wasMoving }) };   // (tests, and the dive)
+  const regionCached = camp => regions[camp];   // (no work: the host's map draws only what is already worked out)
+  G.survivorSwim = { regionOf, regionCached, areaFor, swimming, inWater, myCamp, WET, BLUE, WADE, dbg: () => ({ still, driftAt, glideLeft, wasMoving }) };   // (tests, and the dive)
   /* ---------------- each frame: the list that blocks, the pace, the glide, the drift ---------------- */
   const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
   const held = () => G.input && G.input.held && ['up', 'down', 'left', 'right'].some(d => G.input.held(d));
