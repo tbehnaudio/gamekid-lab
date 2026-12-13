@@ -6397,8 +6397,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   No extra boost to start: never having to move is the boost. Tom: "the hammock is basically like ... anything goes"; "Yes, that's how
   the hammock should work."
 - In the rest-mode table (12:27): the hammock, all by night and all by day.
-- Not yet said: where it is hung, what sleep points of its own it pays, and what Break does to it (Claude's pick, asked: like the tarp,
-  it comes down and is not lost).
+- **It is never destroyed** (12:49; Tom: "the hammock should not be destroyed by Zorro's sword"): Break or the sword brings it down to the
+  ground, like the tarp; it is not lost, and the tribe hangs it up again. Whoever was in it is out of it (paid as on the ground: nothing).
+- Not yet said: where it is hung, and what sleep points of its own it pays.
 - Also (12:47): Zorro's sword "would only break the thing that it's swinging at." Already so, and tested (call_0727_host_test: the chair
   beside the one he swings at still stands). A swing at a shelter takes its roof and walls together, as Break does for one shelter.
 
