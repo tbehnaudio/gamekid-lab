@@ -6389,6 +6389,13 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 16:02 to 16:03 (call): B and B2 in the button standard. BEING TALKED THROUGH
+- Today: tap B kicks, hold B runs, tap B2 crouches (tap again to stand), hold B2 crouches while held.
+- 16:02, Tom made sure of the full-hand rule: the backpack first (a note: the journal), the ground only with no room. As logged at 16:01.
+- **Tap B kicks: stays.** Tom: "what I had intended for kicking was for low things like a rock, you wouldn't be able to interact with it
+  with your hand, you would instead kick it with your foot, but I don't think necessarily that needs to go any further for now." A
+  thought, PARKED (today A turns a rock over).
+
 ### 2026-12-13, 15:47 to 15:56 (call): the button standard, continued: tap A puts the hand's thing in. DECISIONS AND PICKS, NOT BUILT
 - **Hold A at a crate (15:36) is REPLACED.** Tom asked what hold A does today (at a build: all that applies, hand and backpack) and saw
   the wrinkle: a hold that empties the backpack at a build but only the hand at a crate. So **hold A is only the build's "put in all"**.
