@@ -449,6 +449,10 @@
     /* the well (Tom, 2026-12-04): a ring of stones, dark water in it, and a little roof on two posts with the rope hanging */
     well: p => { p.rect(2, 14, 12, 1, PE); p.rect(2, 8, 12, 6, IN); p.rect(3, 9, 10, 4, PW); [3, 7, 11].forEach(x => p.rect(x, 9, 2, 1, LV)); [5, 9].forEach(x => p.rect(x, 11, 2, 1, LV)); p.rect(4, 8, 8, 2, IN); p.rect(5, 8, 6, 1, TL); p.rect(3, 2, 1, 7, IN); p.rect(12, 2, 1, 7, IN); p.rect(1, 1, 14, 2, IN); p.rect(2, 1, 12, 1, AM); p.rect(8, 3, 1, 4, CR); p.rect(7, 6, 3, 2, IN); },
     site: p => { [[2, 3], [13, 3], [2, 12], [13, 12]].forEach(([x, y]) => { p.rect(x, y - 2, 1, 4, IN); p.px(x, y - 2, MT); }); p.rect(3, 2, 10, 1, CR); p.rect(3, 13, 10, 1, CR); [4, 7, 10].forEach(y => { p.px(2, y, CR); p.px(13, y, CR); }); },
+    /* ONE MARKER OVER THE WHOLE FOOTPRINT (Tom, 2026-12-12, 18:25): a wide thing marked out is one square of string, stakes at its outer corners */
+    site_l: p => { [[2, 3], [2, 12]].forEach(([x, y]) => { p.rect(x, y - 2, 1, 4, IN); p.px(x, y - 2, MT); }); p.rect(3, 2, 13, 1, CR); p.rect(3, 13, 13, 1, CR); [4, 7, 10].forEach(y => p.px(2, y, CR)); },
+    site_m: p => { p.rect(0, 2, 16, 1, CR); p.rect(0, 13, 16, 1, CR); },
+    site_r: p => { [[13, 3], [13, 12]].forEach(([x, y]) => { p.rect(x, y - 2, 1, 4, IN); p.px(x, y - 2, MT); }); p.rect(0, 2, 13, 1, CR); p.rect(0, 13, 13, 1, CR); [4, 7, 10].forEach(y => p.px(13, y, CR)); },
     woodrack: p => { p.rect(2, 14, 12, 1, PE); p.rect(1, 6, 14, 2, IN); p.rect(2, 6, 12, 1, MT); p.rect(1, 11, 14, 2, IN); p.rect(2, 11, 12, 1, MT); [4, 9, 13].forEach(x => { p.px(x, 6, EM); p.px(x - 1, 11, EM); }); },
     woodrack_1: p => { G.ISLAND_ART.woodrack(p); [4, 7].forEach(x => { p.rect(x, 4, 2, 10, IN); p.rect(x, 5, 1, 8, WN); p.px(x, 4, AM); }); },
     woodrack_2: p => { G.ISLAND_ART.woodrack(p); [3, 6, 9, 12].forEach(x => { p.rect(x, 4, 2, 10, IN); p.rect(x, 5, 1, 8, WN); p.px(x, 4, AM); }); },
@@ -949,7 +953,7 @@
       const dx = bx - sx, dy = by - sy, n = Math.max(Math.abs(dx), Math.abs(dy)); for (let k = 0; k < n; k += 3) G.rect(Math.round(sx + 8 + dx * k / n), Math.round(sy + 9 + dy * k / n), 2, 1, WN);   // the rope, mostly buried, down the sand
       G.rect(X - 1, Y, 4, 2, IN); G.rect(X, Y + 1, 2, 11, IN); G.rect(X, Y + 1, 1, 10, WN); G.rect(X - 2, Y + 11, 6, 2, AM); },   // the stake, its padded top so nobody cuts a foot
     /* SWIMMING ON TOP, LIKE LINK (Tom, 2026-12-12, 18:44): your own head and shoulders above the water, bobbing gently, a ripple round you */
-    swimLap(px, py, img, mode, t, sink) { const x = Math.round(px), y = Math.round(py), bob = mode === 'swim' && !sink ? ((t >> 4) & 1) : 0, top = mode === 'swim' ? Math.round(9 - 10 * (sink || 0)) + bob : 13, c = G.ctx;
+    swimLap(px, py, img, mode, t, sink) { const x = Math.round(px), y = Math.round(py), bob = mode === 'swim' && !sink ? ((t >> 4) & 1) : 0, top = typeof mode === 'number' ? mode : mode === 'swim' ? Math.round(9 - 10 * (sink || 0)) + bob : 13, c = G.ctx;   // (a number: the waterline, easing between two depths)
       if (img) { c.imageSmoothingEnabled = false; c.drawImage(img, 0, top, 16, 16 - top, x, y + top, 16, 16 - top); } else G.rect(x, y + top, 16, 16 - top, TL);
       const w = (t >> 3) & 1; G.rect(x + 2 + w, y + top, 4, 1, CR); G.rect(x + 9 - w, y + top, 5, 1, CR);
       if (mode === 'swim' && !sink) { const r = (t >> 3) % 4; G.rect(x - r, y + top + 1, 2, 1, CR); G.rect(x + 14 + r, y + top + 1, 2, 1, CR); } },
@@ -985,6 +989,7 @@
         if (w.kind === 'mast') { G.rect(x - 18, y - 9, 36, 9, IN); G.rect(x - 17, y - 8, 34, 7, WN); G.rect(x - 2, y - 40, 4, 32, IN); G.rect(x - 1, y - 39, 2, 30, WN); G.rect(x - 12, y - 32, 24, 2, IN); G.rect(x + 8, y - 30, 2, 12, LV); }
         else { G.rect(x - 16, y - 14, 32, 14, IN); G.rect(x - 15, y - 13, 30, 12, WN); for (let k = 0; k < 4; k++) G.rect(x - 13 + k * 8, y - 13, 1, 12, IN); G.rect(x + 4, y - 9, 5, 4, IN); } });   // a boat on its side; a hull with its broken mast
       S.items.forEach(o => { const [x, y] = at(o.x, o.y); const ic = G.itemIcon && G.itemIcon(o.item); if (ic) { c.imageSmoothingEnabled = false; c.drawImage(ic, x - 8, y - 15, ic.width * 2, ic.height * 2); } });
+      (S.spots || []).forEach(q => { const [x, y] = at(q.x, q.y); if (x < -8 || x > 168) return; G.rect(x - 3, y - 4, 7, 1, RB); G.rect(x - 3, y - 4, 1, 1, RB); G.rect(x, y - 7, 1, 7, RB); G.rect(x - 2, y - 6, 5, 1, RB); });   // (the host only: what is hidden here, a small red mark)
       /* THE ENDS: the buoy line comes down as a net to the floor ("the buoys stop you on top"; the same below) */
       [0, S.L * 16].forEach(ex => { const x = ex - cx; if (x < -4 || x > 164) return; const fl = Math.min(floorTop(ex), base);
         for (let y = Math.max(sy, 0); y < Math.min(fl, 144); y++) { G.rect(x, y, 1, 1, (y >> 2) & 1 ? IN : LV); if ((y & 3) === 0) { G.rect(x - 2, y, 5, 1, LV); } }
@@ -1007,7 +1012,7 @@
       if (S.splash > 0) { const [x] = at(S.me.x, 0), k = 20 - S.splash; for (let i = -2; i <= 2; i++) { if (!i) continue; const h = Math.max(0, 5 - Math.abs(i) - (k >> 2)); G.rect(x + i * (3 + (k >> 2)), sy - h - 1, 1, h, CR); } G.rect(x - 6 - (k >> 1), sy, 12 + k, 1, CR); }
       if (S.night > 0) { c.save(); c.globalCompositeOperation = 'multiply'; c.fillStyle = 'rgba(70,90,170,' + (0.7 * S.night) + ')'; c.fillRect(0, 0, 160, 144); c.restore(); }   // moonlit, no light of your own
       /* THE BREATH BAR, only while you are under (18:51: "Yeah, I like that idea"); looking through the snorkel uses no breath: no bar */
-      if (!S.look && !S.up) { G.rect(4, 4, 54, 7, IN); const bw = Math.max(0, Math.round(52 * S.breath)); G.rect(5, 5, bw, 5, S.breath < 0.25 && (T >> 3) & 1 ? RB : SK); G.text('AIR', 60, 4, IN); }
+      if (!S.look && !S.up && !S.host) { G.rect(4, 4, 54, 7, IN); const bw = Math.max(0, Math.round(52 * S.breath)); G.rect(5, 5, bw, 5, S.breath < 0.25 && (T >> 3) & 1 ? RB : SK); G.text('AIR', 60, 4, IN); }
       for (let k = 0; k < S.spear; k++) { G.rect(84 + k * 10, 5, 8, 4, IN); G.rect(85 + k * 10, 6, 6, 2, PE); }
       if (S.say) { const w = S.say.length * 6 + 8; G.rect(80 - w / 2, 126, w, 12, IN); G.text(S.say, 80 - w / 2 + 4, 128, CR); } },
     /* the splash on top as you go under or come up: a ring of white that spreads and fades */
@@ -1065,6 +1070,7 @@
       G.rect(x, base - h, 3, 1, IN); G.rect(x, base, 3, 1, IN); G.rect(x, base - h, 1, h + 1, IN); G.rect(x + 2, base - h, 1, h + 1, IN);   // the frame, always
       if (n < filled) { const inner = h - 1, fill = n === filled - 1 ? Math.max(1, Math.round(inner * (part == null ? 1 : part))) : inner; G.rect(x + 1, base - fill, 1, fill, n >= 4 ? EM : AM); } } },
     /* a thing half built: inside its marked-out square a row for each resource, its picture then its bar. rows: [{ id, part: 0 to 1 }] */
+    siteFrame(x, y, wd) { G.rect(x + 3, y + 2, wd * 16 - 6, 1, CR); G.rect(x + 3, y + 13, wd * 16 - 6, 1, CR); [[x + 2, y + 1], [x + wd * 16 - 3, y + 1], [x + 2, y + 10], [x + wd * 16 - 3, y + 10]].forEach(([a, b]) => { G.rect(a, b, 1, 4, IN); G.rect(a, b, 1, 1, MT); }); },   // a roof or walls going up: the platform marked out
     site(x, y0, rows) { rows.forEach((r, i) => { const y = rows.length === 1 ? y0 + 4 : y0 + 8 - (rows.length - 1 - i) * 8, ic = G.itemIcon(r.id), w = 6, fill = Math.round(w * r.part);
       G.rect(x, y, 16, 8, CR); if (ic) G.ctx.drawImage(ic, x, y); G.rect(x + 8, y + 2, w + 2, 4, IN); G.rect(x + 9, y + 3, w, 2, PW); if (fill) G.rect(x + 9, y + 3, fill, 2, EM); }); },
     /* choosing where a thing will be built: its ghost, an outline that breathes (green where it can go, red and crossed where it cannot), and the line at the foot of the screen. q: { id, ok, t, name } */
@@ -1168,6 +1174,8 @@
     L.forEach(q => { if (q[2] === 'hand') return; const c = q[0] - x0, r = q[1] - y0; if (c < 0 || r < 0 || c >= cols || r >= rows) return; const x = W.x + c * T, y = W.y + r * T;   // the fire itself: a flame (a torch in your own hand is where the red dot is)
       G.rect(x + 2, y + 3, 4, 4, IN); G.rect(x + 3, y + 1, 2, 2, IN); G.rect(x + 3, y + 4, 2, 2, AM); G.rect(x + 3, y + 2, 2, 2, RB); G.rect(x + 3, y + 5, 2, 1, BT); });
     for (let x = W.x + W.fold, n = 0; x < W.x + W.w; x += W.fold, n++) for (let y = W.y; y < W.y + W.h; y += 3) G.rect(x, y, 1, 1, n % 2 ? CR : PW);   // the creases: dotted, so the map under them stays clear
+    if (S.pack) { const c = Math.max(0, Math.min(cols - 1, S.pack.x - x0)), r = Math.max(0, Math.min(rows - 1, S.pack.y - y0)), x = W.x + c * T, y = W.y + r * T;   // your backpack, where you set it down (on the edge if it is off the sheet)
+      G.rect(x + 1, y + 1, 6, 6, IN); G.rect(x + 2, y + 2, 4, 4, WN); G.rect(x + 2, y + 2, 4, 1, BT); G.rect(x + 3, y, 2, 1, IN); }
     const dx = W.x + (cols >> 1) * T + 3, dy = W.y + (rows >> 1) * T + 3;                                       // you: a small red dot, steady, in the middle
     G.rect(dx - 1, dy - 1, 4, 4, IN); G.rect(dx, dy, 2, 2, RB); },
     /* THE MINI MAP in the corner: the sea chart round him, his tribe's camp as a cross in its colour, himself a blinking dot.

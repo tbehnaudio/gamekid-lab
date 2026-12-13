@@ -148,7 +148,7 @@
     if (c.kind === 'raft') return c.rider ? null : 'raft';   // (ridden, it is drawn under its rider: game_raft.js)   // cold, laid with wood, or burning; with or without the pot
     if (c.kind === 'well') return 'well';
     if ((c.kind === 'site' || c.kind === 'siteend') && c.heap) return c.kind === 'siteend' ? 'heap_r' : (MK(c.makes) || {}).wide > 1 ? 'heap_l' : 'heap';   // what a storm broke: a heap where it stood (small, or the two halves of a large one)
-    if (c.kind === 'site' || c.kind === 'siteend') return 'site';
+    if (c.kind === 'site' || c.kind === 'siteend') { const wd = c.kind === 'site' ? (MK(c.makes) || {}).wide || 1 : ((MK((crew.things.find(q => q.id === c.of) || {}).makes) || {}).wide || 1); return wd < 2 ? 'site' : c.kind === 'site' ? 'site_l' : c.n >= wd - 1 ? 'site_r' : 'site_m'; }   // one marker over the whole footprint
     if (c.kind === 'bench') return c.of ? 'bench_r' : 'bench';
     if (isBed(c)) return (bedRoot(c).walls ? (c.kind === 'shelter' ? 'shelterw' : 'platformw') : c.kind) + (c.kind === 'shelter' && roofLook(c) > 0 ? '_s' + Math.min(2, roofLook(c)) : '') + (!c.of ? '' : c.n === BUILDS.platform.wide - 1 ? '_r' : '_m') + (c.kind === 'platform' && matOn(c) ? '_mat' : '');   // its left, middle and right tile; a mat on the platform shows (under the roof it does not)
     if (c.kind === 'trap') { const n = trapFish(c, Date.now()); return 'trap' + (n ? '_' + n : ''); }   // the fish trap, with what is in it
@@ -1646,7 +1646,7 @@
     { const pl = G.survivorPlayAt && G.survivorPlayAt(x, y, l); if (pl) return pl; }   // the tile hunt and the journey dig (game_play.js)
     if (l && boxKind(l.item)) return () => boxUse(x, y);
     if (l && l.item === 'well') return () => wellUse();
-    if (l && (l.item === 'site' || /^heap/.test(l.item))) return () => siteUse(x, y);                                                    // a thing half built
+    if (l && (/^site/.test(l.item) || /^heap/.test(l.item))) return () => siteUse(x, y);                                                    // a thing half built
     if (l && l.item.indexOf('woodrack') === 0) return () => woodrackUse(x, y);
     if (l && l.item.indexOf('torchstand') === 0) return () => standUse(x, y);
     if (l && l.item === 'table') return () => tableUse(x, y);
@@ -1876,7 +1876,7 @@
   let swingAt = -99, swingDir = 'down'; const SWING_N = CAT.TUNE.hands.swing;
   function handDo() {
     const f = F(), id = f.hand; if (!id) return null;
-    { const q0 = front(), l0 = lyingAt(G.mapId, q0.x, q0.y), it = l0 ? l0.item : ''; if (it === 'table' || it === 'site' || it === 'well' || it.indexOf('woodrack') === 0 || it.indexOf('torchstand') === 0 || boxKind(it)) return null; }   // furniture and containers open, whatever is in your hands: no swing, no bite
+    { const q0 = front(), l0 = lyingAt(G.mapId, q0.x, q0.y), it = l0 ? l0.item : ''; if (it === 'table' || /^site/.test(it) || it === 'well' || it.indexOf('woodrack') === 0 || it.indexOf('torchstand') === 0 || boxKind(it)) return null; }   // furniture and containers open, whatever is in your hands: no swing, no bite
     /* the blade swings, and then the thing he faces is used. (Till 2026-12-06 the use never came: it was asked for from inside the
        swing's own script, and the engine starts no script while one runs. So a machete in the hands did not chop bamboo.) */
     if (BLADE[id]) return async () => { swingAt = G.tick; swingWall = Date.now(); swingDir = G.player.dir; wire.lastSent = ''; G.audio.sfx('move'); const q = front(), o = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y) && G.objectAt ? G.objectAt(q.x, q.y) : null; if (o) await o(); };
@@ -2047,7 +2047,8 @@
   /* THE SET MAP. The rules say where he is and what is lit; story_art.js draws the sheet (G.SURVIVOR_VIEW.map). */
   G.overlays.push(function drawMap() {
     if (!mapView || !G.ISLAND_SET || !G.islandGround) return;
-    G.SURVIVOR_VIEW.map({ W: MAPW, at: G.islandPlace(), lights: mapLights(), lit: mapLit });
+    const pk = F().packAt, pw = pk && pk.map === 'world' ? pk : pk ? ISLAND.where(pk.map, pk.x, pk.y) : null;   // your backpack's mark, yours only (Tom, 2026-12-12: "the backpack should have a marker")
+    G.SURVIVOR_VIEW.map({ W: MAPW, at: G.islandPlace(), lights: mapLights(), lit: mapLit, pack: pw && pw.x != null ? { x: pw.x, y: pw.y } : null });
   });
   const MINI = { n: 33, x: 3, y: 144 - 33 - 3, on: false };                 // bottom left (Tom, 2026-12-06: "Mini map lower left in my mind")
   G.overlays.unshift(function drawMini() {
@@ -2119,6 +2120,9 @@
   /* the roof's look changes with the weather, with nobody touching it: look again every few seconds and lay it afresh when it has */
   let roofSeen = '';
   G.overlays.unshift(function roofWatch() { if (!G.S || (G.tick % 90)) return; const k = crew.things.filter(c => (c.kind === 'shelter' && !c.of) || c.kind === 'trap').map(c => c.id + (c.kind === 'trap' ? 't' + trapFish(c, Date.now()) : roofLook(c))).join(); if (k !== roofSeen) { roofSeen = k; bedsRelay(); crew.things.forEach(c => { if (c.kind === 'trap') { liftAt(c); layAt(c, thingTile(c)); } }); } });
+  /* A SITE IS SOLID TILL IT IS FINISHED (Tom, 2026-12-12, 18:25: "It would stay solid until it's finished"). A marked-out thing already is (it
+     lies on the ground); a platform with walls or a roof going up on it is too, every tile of it, till they are done (game_swim.js asks) */
+  G.survivorUpBlocked = (map, x, y) => { const w = ISLAND.where(map, x, y); if (!w || w.x == null) return false; const c = crew.things.find(q => q.map === w.map && q.x === w.x && q.y === w.y && isBed(q)); const r = c && bedRoot(c); return !!(r && r.up); };
   G.overlays.unshift(function drawSites() {
     if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || packView || tableView) return;
     crew.things.forEach(c0 => { const c = c0.kind === 'site' ? c0 : isBed(c0) && c0.up ? Object.assign({ map: c0.map, x: c0.x, y: c0.y }, c0.up) : null; if (!c) return;   // a thing marked out, or a roof going up on a platform
@@ -2126,7 +2130,11 @@
       const n = needOf(c), g = gotOf(c), ks = Object.keys(n);
       /* inside the marked-out square: a row for each resource, its picture then its bar. One row sits in the middle, two fill
          the square, a third stands on top. */
-      G.SURVIVOR_VIEW.site(at.x, at.y, ks.map(k => ({ id: k, part: Math.min(1, (g[k] || 0) / n[k]) }))); });   // (the picture: story_art.js)
+      /* the bars in the middle of the whole footprint, not on one end (Tom, 2026-12-12, 18:25); a roof or walls going up on a platform are
+         marked out over the whole platform too */
+      const wd = c0.kind === 'site' ? (MK(c0.makes) || {}).wide || 1 : (MK(c0.kind) || {}).wide || 1, mid = at.x + (wd - 1) * 8;
+      if (c0.kind !== 'site' && G.SURVIVOR_VIEW.siteFrame) G.SURVIVOR_VIEW.siteFrame(at.x, at.y, wd);
+      G.SURVIVOR_VIEW.site(mid, at.y, ks.map(k => ({ id: k, part: Math.min(1, (g[k] || 0) / n[k]) }))); });   // (the picture: story_art.js)
   });
   /* the marker in the hand: a faded picture of the thing in a hollow outline, green where it can go and red where it cannot */
   G.overlays.push(function drawPlacing() {

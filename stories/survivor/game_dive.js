@@ -128,6 +128,23 @@
       G.survivorSurfaceAt = G.tick; G.audio.sfx('door'); if (S.say) G.toast(S.say); G.autosave && G.autosave();   // (a splash ring on top: game_swim.js)
     }
   }
+  /* THE HOST UNDER THE WATER (Tom, 2026-12-12: "tap the deep water on the map, the side view opens"; "the pool is its own map"). From the host's
+     page, with no swim: his own game goes to the side view at the stretch he tapped. No breath, free to move; B comes back up. To hide a thing
+     (opts.place): A puts it on the floor there, or in the wreck if he is at one, and the page is told (opts.done). To watch (opts.watch): he
+     sees whoever is diving there. On the host's page his game shows in the small console. */
+  async function hostDive(wx, wy, opts) {
+    const R = SWIM.areaFor(wx, wy) || (SWIM.regionOf && (window.G.ISLAND_SET.bounds || []).filter(b => b.kind === 'camp').map(b => SWIM.regionOf(b.name)).find(q => q && q.area.has(K(wx, wy)))); if (!R || now) return false;
+    const pool = poolOf(R.camp); if (!pool) return false; const was = G.busy; G.busy = true; G.input.clear(); G.survivorDiving = true;
+    const S = now = { pool, x: sOf(R, wx, wy), y: 1.5, vx: 0, vy: 0, dir: 1, d0: R.area.get(K(wx, wy)) || 0, t: 0, breath: 1, full: 1, snorkel: false, host: true, place: opts && opts.place || null, jab: 0, left: false, say: opts && opts.place ? 'A: HIDE IT HERE' : 'B: BACK UP', sayT: G.tick + 60 };
+    try { while (true) { await G.frame(); S.t++;
+      const h = d => G.input.held && G.input.held(d), ax = (h('right') ? 1 : 0) - (h('left') ? 1 : 0), ay = (h('down') ? 1 : 0) - (h('up') ? 1 : 0); if (ax) S.dir = ax;
+      S.vx += (ax * V * 1.5 - S.vx) * DV.ease; S.vy += (ay * V * 1.5 - S.vy) * DV.ease; S.x = Math.max(0, Math.min(pool.L - 1, S.x + S.vx)); S.y = Math.max(0, Math.min(floorAt(pool, S.x) - 0.7, S.y + S.vy));
+      const b = G.input.pop(); if (b === 'b' || b === 'start') break;
+      if (b === 'a' && S.place) { const wk = pool.wrecks.find(q => Math.abs(q.x - S.x) < 1.6 && floorAt(pool, q.x) - S.y < 3), c = Object.assign({}, S.place, { map: 'dive', x: 0, y: 0 });
+        if (wk) c.wreck = wk.id; else { c.pool = pool.camp; c.px = Math.round(S.x * 10) / 10; }
+        if (opts.done) opts.done(c); G.audio.sfx('select'); break; } } }
+    finally { now = null; G.survivorDiving = false; G.busy = was; G.input.clear(); }
+    return true; }
   /* A under the water: the spear jabs; empty-handed, or with a free second hand, pick up what lies on the floor; at a wreck, search it */
   async function act(S, fish) {
     const f = F(), pool = S.pool;
@@ -136,6 +153,9 @@
     if (near && (!f.hand || !f.hand2)) { const c = G.survivorCrew(); c.seabed.splice(near.i, 1); if (!f.hand) f.hand = near.q.item; else f.hand2 = near.q.item; G.audio.sfx('select'); S.say = 'GOT IT'; S.sayT = G.tick; G.survivorCrewSave && G.survivorCrewSave(); return; }
     const wreck = pool.wrecks.find(wk => Math.abs(wk.x - S.x) < 1.6 && floorAt(pool, wk.x) - S.y < 3);
     if (wreck) { await searchWreck(S, wreck); return; }
+    /* a thing the host hid in the sand (crew.things, map 'dive', pool, px): A on it, as at a wreck */
+    const spot = (G.survivorCrew().things || []).find(t => t.map === 'dive' && t.pool === pool.camp && t.px != null && t.holds && !t.found && Math.abs(t.px - S.x) < 0.9 && floorAt(pool, t.px) - S.y < 1.8);
+    if (spot) { await searchWreck(S, { id: spot.id, spot }); return; }
     if (f.hand !== 'fishgear') { G.audio.sfx('bump'); return; }
     S.jab = 10; G.audio.sfx('bump');
     if ((f.spearFish || 0) >= DV.spear) { S.say = 'THE SPEAR IS FULL'; S.sayT = G.tick; return; }
@@ -145,7 +165,7 @@
   /* a wreck: what the host hid in it (crew.things, map 'dive', wreck: its id), found the way a hiding place is on land (presses, a key) */
   const presses = {};
   async function searchWreck(S, wk) {
-    const c = (G.survivorCrew().things || []).find(t => t.map === 'dive' && t.wreck === wk.id && t.holds && !t.found);
+    const c = wk.spot ? wk.spot : (G.survivorCrew().things || []).find(t => t.map === 'dive' && t.wreck === wk.id && t.holds && !t.found);
     const key = c && c.lock && c.lock.key ? (F().finds || []).find(n => n.item === 'key' && n.key === c.id) : null;
     const open = c && (!c.lock || !c.lock.key || key), need = key ? 1 : (c && c.need) || 3;
     presses[wk.id] = (presses[wk.id] || 0) + 1; G.audio.sfx('bump');
@@ -177,7 +197,8 @@
     const others = (G.npcs || []).filter(n => n.cast && n.pose && n.pose.dive && n.map === G.mapId).map(n => { const ww = G.map.world; return { x: sOf(pool.R, ww.x0 + n.tx, ww.y0 + n.ty), y: n.pose.diveY || 3, dir: n.pose.diveDir || 1, style: n.style }; });
     const items = (G.survivorCrew().seabed || []).filter(q => q.pool === pool.camp || (!q.pool && SWIM.areaFor(q.x, q.y) === pool.R)).map(q => ({ x: q.pool ? q.px : sOf(pool.R, q.x, q.y), item: q.item }));
     const rafts = (G.survivorCrew().things || []).filter(c => c.kind === 'raft' && c.map === 'world' && SWIM.areaFor(c.x, c.y) === pool.R).map(c => ({ x: sOf(pool.R, c.x, c.y) }));   // what floats on the line above you
-    G.SURVIVOR_VIEW.dive({ cx, cy, fy: pool.fy, L: pool.L, base: pool.base, bed: pool.bed, clumps: pool.clumps, rafts, splash: S.splash || 0, up: S.up || 0, me: { x: S.x, y: S.y, dir: S.dir, jab: S.jab, t: S.t, hand: f.hand, hand2: f.hand2, style: G.player.style }, fish: fishOf(pool, G.tick), wrecks: pool.wrecks.map(w => ({ x: w.x, kind: w.kind, y: floorAt(pool, w.x) })),
+    const spots = S.host ? (G.survivorCrew().things || []).filter(t => t.map === 'dive' && !t.found && (t.pool === pool.camp ? t.px != null : pool.wrecks.some(w => w.id === t.wreck))).map(t => { const x = t.px != null ? t.px : pool.wrecks.find(w => w.id === t.wreck).x; return { x, y: floorAt(pool, x) }; }) : [];   // the host sees what is hidden here
+    G.SURVIVOR_VIEW.dive({ cx, cy, fy: pool.fy, L: pool.L, base: pool.base, bed: pool.bed, spots, host: !!S.host, clumps: pool.clumps, rafts, splash: S.splash || 0, up: S.up || 0, me: { x: S.x, y: S.y, dir: S.dir, jab: S.jab, t: S.t, hand: f.hand, hand2: f.hand2, style: G.player.style }, fish: fishOf(pool, G.tick), wrecks: pool.wrecks.map(w => ({ x: w.x, kind: w.kind, y: floorAt(pool, w.x) })),
       items: items.map(o => ({ x: o.x, y: floorAt(pool, o.x), item: o.item })), others, breath: S.breath / S.full, look: !!S.snorkel, night: N ? N.dark : 0, spear: f.spearFish || 0, say: S.say && G.tick - S.sayT < 90 ? S.say : null, snorkel: S.snorkel, t: G.tick });
   });
   /* THE SNORKEL IS WORN (Tom, 2026-12-12, 18:49): one in the backpack is on your face, shown on you; TAKE OFF in the backpack puts it in your
@@ -188,7 +209,7 @@
   const wear0 = G.survivorWear; if (wear0) G.survivorWear = function () { wear0.apply(this, arguments); if (G.player && G.S && (F().snorkel || 0) > 0 && !G.HOSTMODE) G.player.style = withMask(G.player.style); };
   let maskWas = null; G.overlays.unshift(function maskLook() { if (!G.S) return; const on = (F().snorkel || 0) > 0; if (on !== maskWas) { maskWas = on; G.survivorWear && G.survivorWear(); } });
   if (C && C.a) { const aTap = C.a.tap; C.a.tap = function () { if (canDive() && (F().snorkel || 0) > 0 && !F().raft) { G.runScript(() => dive(true)); return; } return aTap.apply(this, arguments); }; }
-  G.survivorDive = { poolOf, floorAt, surfaceTile, sOf, breathNow, full, canDive, dive, now: () => now, fishOf, deepest };   // (tests)
+  G.survivorDive = { hostDive, poolOf, floorAt, surfaceTile, sOf, breathNow, full, canDive, dive, now: () => now, fishOf, deepest };   // (tests)
   /* what the others are told of your dive (data.js, G.survivorPose: dive), with how deep you are and which way you face */
   const pose = G.survivorPose; if (pose) G.survivorPose = function () { const p = pose.apply(this, arguments); if (now) { p.diveY = Math.round(now.y * 10) / 10; p.diveDir = now.dir; } return p; };
 })();

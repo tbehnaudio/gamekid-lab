@@ -168,6 +168,12 @@
     nameTags.forEach(t => { if (!t.col) return; H.ctx.globalAlpha = t.alpha; H.ctx.fillStyle = t.col; H.ctx.beginPath(); H.ctx.arc(t.lx - t.w / 2 - 6, t.ly, 3.4, 0, 6.3); H.ctx.fill(); H.ctx.strokeStyle = '#000'; H.ctx.lineWidth = 1.2; H.ctx.stroke(); });
     nameTags.forEach(t => { H.ctx.globalAlpha = t.alpha; H.ctx.fillStyle = t.real ? '#0a66d8' : 'rgba(28,28,30,.82)'; H.ctx.beginPath(); H.ctx.roundRect ? H.ctx.roundRect(t.lx - t.w / 2, t.ly - 7, t.w, 14, 7) : H.ctx.rect(t.lx - t.w / 2, t.ly - 7, t.w, 14); H.ctx.fill(); H.ctx.fillStyle = '#fff'; H.ctx.fillText(t.name, t.lx, t.ly + 0.5); });
     H.ctx.globalAlpha = 1;
+    /* THE BUOY ROPES on his map too (Tom, 2026-12-12: "I can't see it in host mode"): each camp's swim area, as the game draws it (game_swim.js) */
+    try { let GW = null; try { const g = document.querySelector('#game').contentWindow.G; GW = g && g.survivorSwim ? g : null; } catch (e) { GW = null; }
+      const z = H.T * H.view.s; if (GW && H.mode === 'island' && H.G.ISLAND_SET && H.G.ISLAND_SET.bounds && z >= 1.2) { const gap = ((window.SURVIVOR_CATALOG && window.SURVIVOR_CATALOG.TUNE.swim) || {}).gap || 3, d = Math.max(1, z * 0.22);
+        H.G.ISLAND_SET.bounds.filter(b => b.kind === 'camp').forEach(b => { const R = GW.survivorSwim.regionOf(b.name); if (!R) return;
+          R.edge.forEach(k => { const x = k % 65536, y = Math.floor(k / 65536), sx = X((x + 0.5) * H.T), sy = Y((y + 0.5) * H.T); if (sx < -8 || sy < -8 || sx > H.W + 8 || sy > H.H + 8) return;
+            if ((x + y) % gap === 0) { H.ctx.fillStyle = '#d64040'; H.ctx.beginPath(); H.ctx.arc(sx, sy, Math.max(1.6, z * 0.3), 0, 6.3); H.ctx.fill(); } else { H.ctx.fillStyle = '#f4ecd8'; H.ctx.fillRect(sx - d / 2, sy - d / 2, d, d); } }); }); } } catch (e) { /* the ropes are a nicety: never let them stop the map */ }
     /* the hard bounds of every area, in red, while he is in Setup (Tom, 2026-12-01: "show me with those red lines the HARD BOUNDS of every area. then we can start refining them") */
     let farTags = [];
     if (H.areaSel) { H.ctx.beginPath(); H.areaSel.b.line.forEach((q, i) => { const x = X(q[0] * H.T), y = Y(q[1] * H.T); if (i) H.ctx.lineTo(x, y); else H.ctx.moveTo(x, y); }); H.ctx.closePath(); H.ctx.globalAlpha = 0.32; H.ctx.fillStyle = H.isleCol(H.areaSel.isle); H.ctx.fill(); H.ctx.globalAlpha = 1; H.ctx.lineJoin = 'round'; H.ctx.strokeStyle = '#fff'; H.ctx.lineWidth = 6; H.ctx.stroke(); H.ctx.strokeStyle = '#e02020'; H.ctx.lineWidth = 3.5; H.ctx.stroke(); }

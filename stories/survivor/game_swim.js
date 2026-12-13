@@ -80,6 +80,7 @@
   let shook = 0;
   function blocked(map, x, y) {
     if (!G.map || !G.map.world || map !== G.mapId || (G.S && F().boat)) return false;
+    if (G.survivorUpBlocked && G.survivorUpBlocked(map, x, y)) return true;   // (not the sea's rule: a platform with walls or a roof going up on it is solid till they are done, data.js; this is the one block hook)
     const w = G.map.world, wx = w.x0 + x, wy = w.y0 + y, t = ground(wx, wy);
     if (G.S && F().raft) { if (t === 'R') return !onReef(wx, wy); if (!WET(t)) return true; }   // the raft stays on the water (and floats over your reef): A at the sand steps you off
     if (!WET(t)) { const h = here(); return t === 'p' && !!h && WET(ground(h[0], h[1])) && !(G.S && F().raft); }   // out of the water on the beach only, never up a pier ("Place to jump from", 18:33)
@@ -174,11 +175,15 @@
         if ((x + y) % SW.gap === 0) V.swimBuoy(a.x, a.y, G.tick + x * 7); }
       R.stakes.forEach(s => { if (s[0] < cx - 1 || s[0] > cx + 12 || s[1] < cy - 1 || s[1] > cy + 11) return; const a = G.at(s[0] - w.x0, s[1] - w.y0), b = G.at(s[2] - w.x0, s[3] - w.y0); V.swimStake(a.x, a.y, b.x, b.y); }); });
     /* anyone in the water: the water laps over them (the hero, and the others the game shows) */
-    const lap = (px, py, tx, ty) => { const t = ground(w.x0 + tx, w.y0 + ty); if (!WET(t)) return; const id = G.map.t[ty] && G.map.t[ty][tx]; V.swimLap(px, py, G.tiles[id] || null, BLUE(t) ? 'swim' : 'wade', G.tick); };
+    /* THE WATER OVER YOU, SMOOTHLY (Tom, 2026-12-12: at the pier "a bit of a blink or a jitter"): the plain water of the tile's own kind (never the
+       picture of a slanted square, which carried a piece of pier or sand over you), and the waterline eased from one step to the next */
+    const topOf = t => BLUE(t) ? 9 : WADE(t) ? 13 : 16, waterPic = t => G.tiles[t] || G.tiles.w || null;
+    const lap = (px, py, tx, ty, nx, ny, prog) => { const t0 = ground(w.x0 + tx, w.y0 + ty), t1 = nx == null ? t0 : ground(w.x0 + nx, w.y0 + ny), a = topOf(t0), b = topOf(t1);
+      const tp = Math.round(a + (b - a) * Math.min(1, (prog || 0) / 16)); if (tp >= 16) return; V.swimLap(px, py, waterPic(WET(t1) && (prog || 0) > 8 ? t1 : WET(t0) ? t0 : t1), tp === 9 ? 'swim' : tp, G.tick); };
     const P = G.player, pp = { x: P.tx * 16 + P.mx * Math.round(P.prog) - G.cam.x, y: P.ty * 16 + P.my * Math.round(P.prog) - G.cam.y };
-    if (!F().boat && !F().raft) { if (G.survivorDiveSink > 0) { V.swimLap(pp.x, pp.y, G.tiles[(G.map.t[P.ty] || [])[P.tx]] || null, 'swim', G.tick, G.survivorDiveSink); V.swimBubbles(pp.x, pp.y, G.tick); if (V.swimSplash) V.swimSplash(pp.x, pp.y, Math.round(G.survivorDiveSink * 20)); } else lap(pp.x, pp.y, P.tx + (P.prog > 8 ? P.mx : 0), P.ty + (P.prog > 8 ? P.my : 0)); }
+    if (!F().boat && !F().raft) { if (G.survivorDiveSink > 0) { V.swimLap(pp.x, pp.y, G.tiles[(G.map.t[P.ty] || [])[P.tx]] || null, 'swim', G.tick, G.survivorDiveSink); V.swimBubbles(pp.x, pp.y, G.tick); if (V.swimSplash) V.swimSplash(pp.x, pp.y, Math.round(G.survivorDiveSink * 20)); } else lap(pp.x, pp.y, P.tx, P.ty, P.moving ? P.tx + P.mx : null, P.moving ? P.ty + P.my : null, P.moving ? P.prog : 0); }
     if (G.survivorSurfaceAt && G.tick - G.survivorSurfaceAt < 21 && V.swimSplash && !G.survivorDiving) V.swimSplash(pp.x, pp.y, G.tick - G.survivorSurfaceAt);   // up through the line: a splash ring
-    G.npcs.forEach(n => { if (n.map !== G.mapId || !n.cast) return; if (n.pose && n.pose.raft) return; if (n.pose && n.pose.dive) { V.swimBubbles(n.tx * 16 + n.mx * Math.round(n.prog || 0) - G.cam.x, n.ty * 16 + n.my * Math.round(n.prog || 0) - G.cam.y, G.tick + n.tx * 5); return; } if (n.hidden) return; lap(n.tx * 16 + n.mx * Math.round(n.prog || 0) - G.cam.x, n.ty * 16 + n.my * Math.round(n.prog || 0) - G.cam.y, n.tx, n.ty); });
+    G.npcs.forEach(n => { if (n.map !== G.mapId || !n.cast) return; if (n.pose && n.pose.raft) return; if (n.pose && n.pose.dive) { V.swimBubbles(n.tx * 16 + n.mx * Math.round(n.prog || 0) - G.cam.x, n.ty * 16 + n.my * Math.round(n.prog || 0) - G.cam.y, G.tick + n.tx * 5); return; } if (n.hidden) return; lap(n.tx * 16 + n.mx * Math.round(n.prog || 0) - G.cam.x, n.ty * 16 + n.my * Math.round(n.prog || 0) - G.cam.y, n.tx, n.ty, n.moving ? n.tx + n.mx : null, n.moving ? n.ty + n.my : null, n.moving ? n.prog : 0); });
   });
   /* the overlays drawn first are the world's own layer: put these after the world but under the night (game_body.js) */
 })();
