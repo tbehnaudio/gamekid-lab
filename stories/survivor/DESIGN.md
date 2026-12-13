@@ -6389,6 +6389,17 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 12:28 (call): your seat breaks while you are away. A DECISION, NOT BUILT
+- Claude asked: you logged off in a chair and a storm (or Break, or Zorro's sword) breaks it. Pick: you are left sitting on the ground,
+  which pays nothing of the fire until you come back. Tom: "Yes, I want it that way."
+- Tom, on how harsh that is: "you can still ... make a mat ... and lay it on the ground and get the points instantly if you wanted to. It's
+  not like rebuilding the shelter is keeping you out of the points entirely." Right, and so by the table (12:27): a mat counts wherever
+  it is laid, shelter or no shelter (all at night, half by day). The shelter and the roof raise the mat's own sleep points, as now; they
+  are not needed for the fire's pay.
+- Old list, checked so far and already in the game (their headers still say NOT BUILT, to be put right): the host map's shoal icon and
+  tap-to-inspect card, "Always" on the Schedule row, the build list's costs in pictures, a pillow laid on a mat, a swap that changes the
+  number of tribes. Parked on purpose: the logged-on fire. Really not built: the wrapped parcel.
+
 ### 2026-12-13, 12:24 to 12:27 (call): rest mode follows the island clock, hour by hour. A DECISION, NOT BUILT
 - Claude had asked whether how you logged off should be judged once, at that moment. Tom: "if it's the nighttime, it goes by the nighttime
   rules. If it's the daytime, it goes by the daytime rules ... if you put yourself to sleep at the ... end of a nighttime, then you need to
