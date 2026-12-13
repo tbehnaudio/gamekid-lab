@@ -6398,6 +6398,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   journal" (11:12) works.
 - The journal can be set down and left. Fits 2026-12-04: an owned thing "can be put anywhere, but only the owner can hold" it; "a thief
   can read the journal but cannot take it".
+- 11:59, Tom: "Because the journal is where your messages are going to be viewed as well." So the book has pages for messages too.
+  Fits 2026-12-03 ("Journal replaces Messages") and the notification trail logged that day.
 - OPEN, being discussed, nothing decided: a parcel lying on the ground. As the rules stand nobody but its owner can take it (idols and
   advantages cannot be stolen, 2026-12-04). Claude's lean on the call: safe on you and in your backpack, fair game on the ground, as on
   the show when an idol is hidden again and found. Tom has not answered; "what makes sense for our game and ... for the show".
