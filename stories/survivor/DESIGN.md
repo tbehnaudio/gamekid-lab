@@ -6402,6 +6402,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   journal, waiting on a fishing line, standing at Tribal), and offered 3. Tom: "No, 10 minutes is good. I think you're right."
   - Any button press or typing counts as active. A host's event (Tribal, a challenge) never counts as idle (Tom, 12:31: "That's right. That would
     not count as idle.").
+  - To come back to (Tom, 12:31): "There may need to be some distinctions made, so we can think more about that when we start getting
+    into the wiring up Discord" (a player on a Discord call, say, and not pressing buttons).
 
 ### 2026-12-13, 12:28 (call): your seat breaks while you are away. A DECISION, NOT BUILT
 - Claude asked: you logged off in a chair and a storm (or Break, or Zorro's sword) breaks it. Pick: you are left sitting on the ground,
