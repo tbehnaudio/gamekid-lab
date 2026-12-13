@@ -6394,7 +6394,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   - Two posts with the rope strung between them, tied at each end. The fire sits in the middle, under the rope; the flame climbs past it.
   - Bottom left: a wood plank. Bottom middle: a knife (machete-like). Bottom right: the pile of wood shavings (13:13).
   - Top right: a hatchet beside the right post, with something hanging from that post.
-- Open: what the plank, knife and hatchet do (striker for sparks? carve shavings? set dressing?).
+- **The block on the left is the flint** (Tom: "The left is the flint"), not a plank. So the knife strikes the flint for sparks, and
+  the shavings pile feeds the fire. The sketch is loose ("Don't take this too literally"). Open: the thing hanging at the top right.
 - 13:18, second sketch: the same scene framed on a phone held upright (portrait), the picture filling the screen. **It is a table (Tom: "that's a table. It's supposed to be like on a table")**: the line
   behind the posts is the table's back edge (not a horizon), and the hatched strip along the bottom is its front edge. Posts, fire, plank,
   knife and shavings all sit on the table top. The thing at the top right now hangs from a bar
