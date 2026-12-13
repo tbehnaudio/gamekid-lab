@@ -6388,6 +6388,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 07:00 (call): the full spear, shown not said. LOGGED, NOT BUILT
+- No THE SPEAR IS FULL text: "you try to do a third thrust and the fish starts off. And the fish on your spear might do a little wiggle."
+  So a thrust with two fish on: the fish it was aimed at darts away (as a fish seen from the front does), and the two on the spear wiggle.
+
 ### 2026-12-13, 06:59 (call): a school shows what is left. A DECISION (already so)
 - "Yes, it should match. There's only six in the pool, so why not?": under the water a school shows one fish for every fish left in its
   shoal (`TUNE.shoal.fish`, six), fewer as it is fished from the beach, raft or spear, none while it is empty (game_dive.js `schools`).
