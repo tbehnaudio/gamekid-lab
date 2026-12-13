@@ -6397,8 +6397,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
     be ... a strict rule about how far apart they can be ... between any two palms no matter how far they are and then the hammock will
     just be ... between them or there could be ... a third control where you can slide it along the rope between those two palms."
     Claude's shape: with the hammock in hand, A on a palm ties the first end; A on another palm ties the second, the rope runs between;
-    then the D-pad slides the hammock along the rope, A sets it. Open: whether the rope blocks walking (Claude's pick: no, only the
-    hammock's own spot is solid) and whether the two palms must be in the same camp (Claude's pick: yes).
+    then the D-pad slides the hammock along the rope, A sets it. DECIDED (16:37, Tom: "yes i agree with both of those"): the rope
+    does not block walking, only the hammock's own spot is solid; both palms must be in your own camp.
   - **Sleep: 0.5 an hour, the roofed shelter's rate (`TUNE.sleep.roof`), at any hour, day or night, one player.** A real prize that does
     not make the shelter pointless. Rest mode as logged: the hammock pays all, night and day.
   - **The principle** (16:35, Tom: "The hammock should just be a collection of the rules of the other rest things ... a very versatile and
