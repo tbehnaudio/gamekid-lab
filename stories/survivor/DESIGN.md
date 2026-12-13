@@ -6394,6 +6394,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   shortcut list right there is exactly what we've been doing with the event." So **no "Tribes merge with" setting** (dropped). **The
   Merge event** lists each tribe's carried things (pot, tools, food, rewards); production ticks what comes and the ticked things are
   moved to the merge camp's pile. Built things are never on it (07:10). Production can still place and remove by hand.
+- Confirmed (07:20): "that doesn't need to be in there planned ahead before the season starts. That should just be an event." (Checked: the
+  setting was only logged, never built; Settings has "Tribes start with" only. Nothing to take out.)
 
 ### 2026-12-13, 07:18 (call): no fishing the other tribe's reef. A DECISION (already so)
 - Asked whether a player can swim or raft to the other tribe's waters, Tom: "No, because they would be blocked in by the boundaries."
