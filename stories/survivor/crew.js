@@ -1979,7 +1979,10 @@
     add(chips, 'swimgo', '', 'Swim', () => { const W = (() => { try { const g = $('#game').contentWindow.G; return g && g.survivorSwim ? g : null; } catch (e) { return null; } })();
       const inW = p => p.cast && p.seen && ((p.pose && (p.pose.dive || p.pose.raft || p.pose.boat)) || (W && W.survivorSwim.WET(W.islandGround(Math.round(p.x), Math.round(p.y)))));   // (on a raft or in a boat counts: Tom, 2026-12-12, "Let's count being on a boat or a raft as swimming for now")
       const list = people.filter(inW); if (!list.length) { say('Nobody is in the water.'); return; }
-      const i = list.findIndex(p => p.who === follow), p = list[(i + 1) % list.length]; follow = p.who; say((p.pose && p.pose.dive ? 'Under the water: ' : p.pose && p.pose.raft ? 'On a raft: ' : p.pose && p.pose.boat ? 'In a boat: ' : 'Swimming: ') + p.who + (list.length > 1 ? ' (' + ((i + 1) % list.length + 1) + ' of ' + list.length + ')' : '')); renderChips(); });
+      const i = list.findIndex(p => p.who === follow), p = list[(i + 1) % list.length]; follow = p.who;
+        /* A DIVER: his own game goes down beside them, in side view, in the small console (Tom, 2026-12-12: "pop yourself into the side view with them") */
+        if (p.pose && p.pose.dive) bootBody(() => { if (HG && HG.survivorDive && !HG.survivorDive.now()) HG.runScript(() => HG.survivorDive.hostDive(Math.round(p.x), Math.round(p.y), { watch: true })); });
+        say((p.pose && p.pose.dive ? 'Under the water (B comes back up): ' : p.pose && p.pose.raft ? 'On a raft: ' : p.pose && p.pose.boat ? 'In a boat: ' : 'Swimming: ') + p.who + (list.length > 1 ? ' (' + ((i + 1) % list.length + 1) + ' of ' + list.length + ')' : '')); renderChips(); });
     add(chips, 'roam', '', 'Roam', () => { roam = !roam; if (armed) disarm(); if (!roam) { roamTo = steer = null; } else if (roamer) follow = roamer.who; renderChips(); say(roam ? (roamer ? 'Roam is on. Tap to walk or to place yourself.' : 'Roam is on. Tap the map where you want to stand.') : 'Roam is off. Taps select things again.'); }, roam);
     if (roamer) {
       add(chips, 'reframe', '', 'Reframe', () => { follow = roamer.who; flyTo(roamer.px + 8, roamer.py + 8, Math.max(2, closeUp())); renderChips(); });
@@ -2066,6 +2069,16 @@
     if (follow && follow !== 'YOU' && !armed) { follow = null; renderChips(); renderPanel(); }      // tapping the map lets go of the player he was following
     if (armed) {
       if (mode === 'island' && view.s * T < 6) { flyTo((sx - view.x) / view.s, (sy - view.y) / view.s, 2); return say('Closer now. Tap the exact spot.'); }   // too far out to aim: the first tap brings him in on that place
+      /* UNDER THE WATER (Tom, 2026-12-12, 18:27: "when I tap the deep water, then it would take me into the side view"): a tap on a camp's deep
+         water opens that stretch in side view in his own game (the small console); he steers to the spot and A hides it there, on the floor or
+         in a wreck, with the same locks and keys. No diving down. */
+      { let GW = null; try { const g = $('#game').contentWindow.G; GW = g && g.survivorSwim ? g : null; } catch (e) { GW = null; }
+        if (r && r.map === 'world' && GW && GW.islandGround(r.x, r.y) === 'W' && GW.survivorSwim.areaFor(r.x, r.y) !== undefined && !armed.move && armed.kind !== 'ground' && !isCamp(armed.kind) && !isBox(armed.kind) && !isBuilt(armed.kind)) {
+          const inArea = (crew.season && G.ISLAND_SET ? G.ISLAND_SET.bounds : []).filter(b => b.kind === 'camp').some(b => { const R = GW.survivorSwim.regionOf(b.name); return R && R.area.has(r.x + r.y * 65536); });
+          if (inArea) { const h = holdOf(pick); if (!h) { disarm(); return say('Pick an item first.'); }
+            const base = { id: 't' + Date.now().toString(36) + Math.floor(Math.random() * 99), kind: armed.kind, holds: h, need: pick.need, found: null, gift: true }; if (pick.lock && Object.keys(pick.lock).length) base.lock = Object.assign({}, pick.lock);
+            const go = () => { if (!HG || !HG.survivorDive) return say('The host could not step into the game.'); HG.runScript(() => HG.survivorDive.hostDive(r.x, r.y, { place: base, done: c => { crew.things.push(c); save(); say(cap(typeName(h)) + (c.wreck ? ' hidden in the wreck.' : ' hidden in the sand.')); disarm(); renderPanel(); } })); say('Under the water: steer to the spot, A hides it there, B comes back up.'); };
+            return bootBody(go); } } }
       const no = canPlace(r); if (no) return say(no);
       if (armed.move) { const c = thing(armed.move); if (c) { const dx = r.x - c.x, dy = r.y - c.y; crew.things.forEach(q => { if (q.of === c.id) { q.map = r.map; q.x += dx; q.y += dy; } }); c.map = r.map; c.x = r.x; c.y = r.y; say('Moved.'); pickThing(c.id); } }   /* (its other squares go with it) */
       else if (armed.kind === 'ground') {                        // straight onto the square he tapped; stays armed, so a row of torches is tap, tap, tap
