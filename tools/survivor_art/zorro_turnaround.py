@@ -32,19 +32,18 @@ for k,key in [(1,('front','down','none')),(2,('front','down','hip')),(9,('front'
 S[('front','out','none')]=put(noblade(S[('front','out','hip')]),{(11,10):'#',(12,11):'#',(13,11):'#'})
 # back, arms out, no sword:   #10 minus the blade (nothing of the body sat under it)
 S[('back','out','none')]=noblade(S[('back','out','hip')])
-# left, arms out, sword in hand: #7 + the arm-out delta (#6 -> #13), and the
-# blade slides one step up its own diagonal the way #3->#17 and #5->#11 do.
+# left, arms out, sword in hand: #7 + the arm-out delta (#6 -> #13).
 # near arm passes IN FRONT of the far-hand blade, so it takes (10,1).
 S[('left','out','hand')]=put(S[('left','down','hand')],
-    {(13,3):'.',(6,-3):'/',(10,1):'5',(10,2):'#',(10,3):'#',(12,4):'3',(12,5):'3'})
+    {(10,1):'5',(10,2):'#',(10,3):'#',(12,4):'3',(12,5):'3'})
 # right side: mirror of left, then the sword put back by Tom's rule
 S[('right','down','none')]=mir(S[('left','down','none')])
 S[('right','out','none')]=mir(S[('left','out','none')])
 S[('right','down','hip')]=put(mir(S[('left','down','none')]),{(15,7):'/'})   # far hip: tip only
-# right, arms out, sword in hand: mirror, hilt widened one column inward as #8
-# widens #7, and here the blade is the NEAR hand so it crosses in front at (10,14)
+# right, arms out, sword in hand: mirror, hilt widened as in #8, and here the
+# blade is the NEAR arm so it passes in front of the far arm at (10,14)
 S[('right','out','hand')]=put(mir(S[('left','out','hand')]),
-    {(11,12):'/',(12,11):'/',(10,14):'/'})
+    {(12,11):'/',(13,11):'/',(10,14):'/'})
 
 NEW=[('front','out','none'),('back','out','none'),('left','out','hand'),
      ('right','down','none'),('right','out','none'),('right','down','hip'),('right','out','hand')]
