@@ -6389,6 +6389,20 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 13:28 to 13:31 (call): events always close; the world holds where people are. A DECISION, NOT BUILT
+- **This REPLACES "events can run inside one another, and several at once" (2026-12-09, 23:15).**
+- **An idol or advantage play is an action inside its event**, not an event of its own (Tom: "that's happening within the tribal, so is
+  that really another event?"). E.g. a "play advantage" step at Tribal.
+- **Events are short runs of steps that always close** (Tom: "we never would just leave an event open ended"). What lasts is where people
+  are and their status. "Send to journey" or "Send to Exile" walks them there and closes; they are then simply players on that island.
+  Bringing them home is a later event (or the same event opened again on its "back" step). Jurors at Ponderosa: a place and a status, the
+  same way. Tom: "Yes, let's go with that."
+- **A challenge's gather step lists everyone**, those away marked by where they are (journey island, Exile, Ponderosa); the host ticks who
+  comes; the rest stay put (13:27, "closer to how i want it").
+- Anything that must keep counting while someone is away (a journey timer) lives on the place or the player, not on an event.
+- For the build: today Exile and Journey each hold "send" and "back" as stages of one event (events.js), and `leaves` already leaves
+  Exile players behind; these get reshaped to fit.
+
 ### 2026-12-13, 13:24 to 13:27 (call): events inside one another, reopened. BEING TALKED THROUGH, NOT BUILT
 - The old list (13:0x) called this "parked". **Correction:** on 2026-12-09 (23:15, "Events") Tom DECIDED events can run inside one another
   and several at once, to be built in when events are rebuilt. His reasons then: an advantage played at Tribal that takes a player out
