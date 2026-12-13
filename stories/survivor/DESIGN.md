@@ -6389,6 +6389,34 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 12:32 to 12:45: THE OLD "NOT BUILT" LIST, CHECKED. Read this before trusting an older header
+- Tom: "check the ones without me, but ... give me the ones that you either have ... a little bit of ... reservation about or that are not
+  addressed." 96 headers in this file say NOT BUILT (2026-12-08 to 2026-12-13). Each was checked against the catalogue, the code and the
+  tests. The headers themselves are left as they were written (history); this entry is the truth as of today.
+- **Almost all are in the game now, or were dropped by a later entry.** In: the 26-day season, the game-day clock, regrowth, one fire pays,
+  the big fire, stones and the player's fire pit, the made pole and net and their wear, shoals, the platform, shelter, walls and hut room,
+  rain, storm, Break and roof wear, the fish trap in the water, doer points, woven baskets, camp points only for builds, the raft, Tribal
+  moving the clock, the darker night and critters, the tile hunt and journey dig, "Always", the host map's icons and cards, the Settings
+  foot, start items, the booth walk, the scoreboard, the pillow on the mat, the swap by number of tribes, the journal (simple), swimming,
+  the dive, the snorkel, hiding under water, keys, build sites solid, sea-floor clumps, Zorro, the reef band 4 to 7, two canteens for the
+  pot. Dropped: the drying rack (2026-12-11), "Tribes merge with" (today), the logged-on fire (rest mode replaces it, today).
+- **NOT IN THE GAME, and still wanted as far as the log says:**
+  1. The wrapped parcel (2026-12-11, 20:02): now part of today's journal and note decisions.
+  2. Dials by phase (2026-12-09, 16:03): one set of rates for separate tribes, another once merged. Nothing in the catalogue takes a
+     phase. With it, the leaning of 2026-12-10, 11:10 (the land's food follows the head count late in the season; when it starts was
+     left open: every boot, after the merge, or the last days; Claude's pick, after the merge).
+  3. The tarp (2026-12-09 and 2026-12-10): won, not made; on a frond roof it keeps everyone dry and stops the roof wearing. It is on the
+     host's item list and does nothing yet.
+  4. The hammock (2026-12-04): reward only; "let's not do anything with the hammock yet."
+  5. The bucket (2026-12-08, 2026-12-10): one carry fills the pot. "Later."
+  6. Camp mini games (2026-12-09, 14:58): a category with flexible pay; none designed.
+  7. Events that still read "not built yet" on the host's stage lists (events.js): the jury and its vote, the auction, the fire-making tie
+     game. Two of those notes are stale and want fixing: "Merging the tribes into one is not built yet" (it is), and "The challenge games
+     are not built yet" (the tile hunt and the journey dig are).
+  8. Events inside one another and several at once (2026-12-09, 23:15), and a second shelter at a camp: parked then, still parked.
+- **Claude's reservations, for Tom:** item 2 matters most (the merge is built; its tuning is not, and the hungriest moment of the season is
+  the merge); item 7's stale notes are a small fix to take with the next build.
+
 ### 2026-12-13, 12:29 to 12:30 (call): rest mode needs to know who is gone, and who is idle. A DECISION, NOT BUILT
 - Tom: "if you're logged in and ... walking around, you still get fire points" (yes: logged on pays all, 12:27). "that means that it has
   to be able to tell that somebody logged off or is inactive and gets logged off ... do we have anything for inactive yet?"
