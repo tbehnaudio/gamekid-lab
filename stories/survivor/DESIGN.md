@@ -6396,6 +6396,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   the view shows 4 squares, not more room; and anyone can open a crate, any tribe, as any container (no tribe lock, as mats can be
   stolen). Day one's crate (machete, pot, flint) plus the shelter plans is exactly 4; more starting gear already means more crates
   (2026-12-04).
+- **The point (Tom): "using icons ... instead of having to go through that little text menu."** Today a crate opens a text list; the view
+  shows the things as pictures in squares.
 
 ### 2026-12-13, 13:46 to 13:50 (call): use and add on two presses (tap A uses, hold A adds). A DECISION (13:52), NOT BUILT
 - One plan covers the whole shelter: the plans only choose the spot; walls and roof are the next stages of that site, upgraded in place
