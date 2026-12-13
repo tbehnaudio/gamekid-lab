@@ -6423,7 +6423,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   itself, as the machete), so going back to the crate on log-off is the system already there.
 - **At the merge (13:45).** Claude asked whether a fresh plan should come at the merge. Tom: "in the show, they just keep the shelter where
   it is, they just join the camp." So merging into a tribe's existing camp keeps its shelter; no new plan. The Merge setting already lets
-  the host pick an existing camp or a fresh merge camp (2026-12-03); only the fresh-camp case is left open (see below).
+  the host pick an existing camp or a fresh merge camp (2026-12-03); for a fresh, empty camp, **no plan comes by itself: the host and the crew drop
+  whatever gear is needed** (Tom: "if the host wants to break that tradition ... he could send 'em to ... an empty camp, but if he does
+  that, it would be up to him and the crew to ... just drop the gear needed").
 
 ### 2026-12-13, 13:28 to 13:31 (call): events always close; the world holds where people are. A DECISION, NOT BUILT
 - **This REPLACES "events can run inside one another, and several at once" (2026-12-09, 23:15).**
