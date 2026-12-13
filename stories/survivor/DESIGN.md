@@ -6389,6 +6389,25 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 12:19 to 12:21 (call): REST MODE as the one rule for the fire, run in the simulator. A TRIAL (the rule is not built)
+- Tom: "that's probably the idea that you should use to test the economy"; "that almost should be the way that it works no matter what, in
+  the merge and beforehand ... we could end up just using that as one rule"; "that still rewards the team but then it also only would
+  reward an individual if they're the only ones who are logging on correctly."
+- **The rule on trial:** the fire pays you while you are on; away, it pays you in full only if you left your player resting (asleep on a
+  mat, or sitting); otherwise nothing. The same all season.
+- **Run** (`node tools/survivor_sim.js --rest`; the mixed tribe, ten seasons; share of a hardcore player's points, hardcore / core / casual):
+  - today, the fire shared: 100 / 87 / 76
+  - away pays nothing (the 2026-12-10 idea): 100 / 83 / 69
+  - rest mode, everyone always rests: 100 / 87 / 76 (the same as today: nothing is lost by a tribe that logs off properly)
+  - rest mode, but by day only a chair or bench seat counts: 100 / 86 / 74
+  - rest mode, casual forgets half the time and core a tenth: 100 / 86 / 71
+  - rest mode, casual forgets three times in four and core a quarter: 100 / 85 / 68
+- What it shows (C): the rule takes nothing from anyone who rests properly, and it costs a careless player up to about 8 points in 100. It is
+  a habit to learn, not a tax. The aims were 100 / 85 / 60 (2026-12-10); 70 for a casual player was called fine (2026-12-11).
+- Open: whether lying on a mat by day counts as resting (the run's first rest line says yes); whether the same act should gate the chair
+  and sleep points as today; what a player sees so they know they logged off resting.
+- The baseline has moved since 2026-12-10 (then 100 / 88 / 79): the economy has changed since.
+
 ### 2026-12-13, 12:14 to 12:15 (call): the fire, shared before the merge and logged-on after. AN IDEA, NOT DECIDED, NOT BUILT
 - Going through the old list: the logged-on fire (2026-12-10, 12:34) was parked by Tom three minutes after it was decided (12:37: tune the
   doer points first; the fire stays shared). It is not a missing build.

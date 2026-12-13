@@ -57,7 +57,7 @@ function plants(n, give) { const each = give.each || give.once || 1, gaps = give
    happens if a season is like rainy or not rainy"). A season's rain is a list of hours, true where it falls. rainPlan makes one: about `share`
    of the hours wet, in spells of about `spell` hours (C), from a seed, so a run can be made again. Rain does what the game does: nobody
    without a roof earns sleep, and a fire pays and cooks no higher than T.rain.fire. No roof is in the simulator yet, so every sleeper is wet. */
-let TORCHN = 2, RAFTFROM = 9, WX = null, STORMS = null, MERGE = null, EATALL = false, OFFSET = 0, BUDGET = BUDGET0, TRAPS = 1, FIREON = false, FIREAWAY = 0;   // FIREON: a trial switch, the fire pays only those on and at camp that hour (Tom, 2026-12-10, 11:47)
+let TORCHN = 2, RAFTFROM = 9, WX = null, STORMS = null, MERGE = null, EATALL = false, OFFSET = 0, BUDGET = BUDGET0, TRAPS = 1, FIREON = false, FIREAWAY = 0, REST = null;   // FIREON: a trial switch, the fire pays only those on and at camp that hour (Tom, 2026-12-10, 11:47)
    // TRAPS: how many fish traps a tribe sets, at most (a trial dial; the game's cap is none)   // STORMS: { storm: game days (1 is the first) of a day-long storm, brk: game days the host presses Break, at first light }
 function rainPlan(share, spell, seed) { let s = seed * 9301 + 49297; const rnd = () => (s = (s * 233280 + 49297) % 2147483647) / 2147483647, hrs = new Array(DAYS * 24).fill(false);
   if (share <= 0) return hrs; const pStart = share / (spell * (1 - share)); let left = 0;
@@ -230,7 +230,12 @@ function season(playId, n) {
       /* DOER POINTS (Tom, 2026-12-10, 08:47): this hour's jobs pay those who were on, shared evenly among them (the simulator does not say who did which) */
       if (up.length) { const all = HD.fish * T.doer.fish + HD.wood * T.doer.wood + HD.build * T.doer.build + HD.torch * (T.doer.torch || 0) + HD.snail * (T.doer.snail || 0) + HD.crab * (T.doer.crab || 0), we = up.reduce((a, p) => a + effI(p), 0); up.forEach(p => { p.doer = (p.doer || 0) + all * effI(p) / we; }); }
       people.forEach((p, i) => { bellyRun(p, 1); thirstRun(p, 1); if (night && p.mat && PL.nights === 'asleep') { const bed = (PL.mix ? (i + d) % people.length : i) < (S.built.shelter && S.built.walls && T.hut ? T.hut.beds : C.BUILDS.platform.wide) ? (S.built.shelter ? 'roof' : S.built.platform ? 'platform' : 'mat') : 'mat', look = Math.floor(S.wear); if (!wet || bed === 'roof') p.slept += bed === 'roof' && look > 0 ? T.sleep.worn[look - 1] : T.sleep[bed]; } });   // a worn roof pays less, rain or shine   // the first three have the shelter's spots (its inside, with room for all, is not built yet)
-      { let h = 1; while (h > 0) { const l = lvlRaw(); if (!l) break; const edge = l === 3 ? T.fire.hours * 2 / 3 : l === 2 ? T.fire.hours / 3 : 0, dt = Math.min(h, S.fire - edge || h); const hp = T.fire.pts[Math.min(l, cap)] * dt; if (FIREON) { people.forEach(p => { const k = up.includes(p) ? 1 : FIREAWAY; p.fire = (p.fire || 0) + k * hp / people.length; S.firePts += k * hp / people.length; }); } else S.firePts += hp; S.fire -= dt; h -= dt; if (dt <= 0) break; } }
+      { let h = 1; while (h > 0) { const l = lvlRaw(); if (!l) break; const edge = l === 3 ? T.fire.hours * 2 / 3 : l === 2 ? T.fire.hours / 3 : 0, dt = Math.min(h, S.fire - edge || h); const hp = T.fire.pts[Math.min(l, cap)] * dt; if (FIREON) { /* REST MODE, a trial (Tom, 2026-12-13, 12:19: "you only earn them if you log off the right way. Sleeping or sitting"): away, the fire
+           pays you in full if you left your player resting, else nothing. REST: { keep: [hardcore, core, casual] the share of times each kind
+           remembers to, seats: true = by day only a chair or bench seat counts (by night, a mat) }. One draw a player a half day. */
+        const away = people.filter(q => !up.includes(q)), seatsN = (S.built.chair || 0) + (S.built.bench ? 2 : 0), rests = p => { if (!REST) return FIREAWAY; const kind = [0, 0, 1, 1, 2, 2][p.k % 6], draw = (((p.k + 1) * 7919 + d * 104729 + (night ? 1 : 0) * 1299709 + OFFSET * 15485863) % 1000) / 1000;
+          if (draw >= REST.keep[kind]) return 0; if (night) return p.mat ? 1 : 0; return REST.seats ? (away.indexOf(p) < seatsN ? 1 : 0) : (p.mat || seatsN > 0 ? 1 : 0); };
+        people.forEach(p => { const k = up.includes(p) ? 1 : rests(p); p.fire = (p.fire || 0) + k * hp / people.length; S.firePts += k * hp / people.length; }); } else S.firePts += hp; S.fire -= dt; h -= dt; if (dt <= 0) break; } }
       if (PL.sits && S.built.bench && hr < T.sleep.pairHours) people.slice(0, 2).forEach(p => { p.sat += T.sleep.pair; });
     }
     D.work = Object.values(D.mins).reduce((a, b) => a + b, 0);
@@ -312,10 +317,18 @@ const eachPlayer = eachAt();
 const fireTrial = (() => { FIREON = true; try { return eachAt(); } finally { FIREON = false; } })();
 /* away at a quarter (Tom, 2026-12-10, 12:36: "a lower payout, like the sleeping went by quarter points") */
 const fireAway = [0, 0.25, 0.5].map(a => { FIREON = true; FIREAWAY = a; try { return { away: a, each: eachAt() }; } finally { FIREON = false; FIREAWAY = 0; } });
+/* THE REST-MODE TRIAL (Tom, 2026-12-13, 12:19 to 12:20: "that's probably the idea that you should use to test the economy"; one rule, before and
+   after the merge). node tools/survivor_sim.js --rest prints it and stops. */
+const restTrial = () => { const kinds = L => [0, 2, 4].map(i => (L[i] + L[i + 1]) / 2), tot = e => e.food + e.water + e.sleep + e.doer + e.fire + e.camp;
+  const run = (label, on, rest) => { FIREON = on; REST = rest; try { const E = avg10(eachAt), t = kinds(E.map(tot)), f = kinds(E.map(e => e.fire)); return { label, total: t.map(Math.round), share: t.map(v => Math.round(100 * v / t[0])), fire: f.map(Math.round) }; } finally { FIREON = false; REST = null; } };
+  return [run('today: the fire is shared', false, null), run('away pays nothing (2026-12-10)', true, null),
+    run('rest mode, everyone always rests', true, { keep: [1, 1, 1] }), run('rest mode, by day only a seat counts', true, { keep: [1, 1, 1], seats: true }),
+    run('rest mode, casual forgets half, core a tenth', true, { keep: [1, 0.9, 0.5] }), run('rest mode, casual forgets three in four, core a quarter', true, { keep: [1, 0.75, 0.25] })]; };
 /* TEN SEASONS, AVERAGED (Tom, 2026-12-10: "It does suit me"). One season is one draw of luck: each of the ten has its own rain (a tenth of
    the hours wet, C) and its own turn of who is on which hours; every number is the mean of the ten. */
 const meanOf = xs => { const a = xs[0]; if (typeof a === 'number') return xs.reduce((x, y) => x + y, 0) / xs.length; if (a == null || typeof a !== 'object') return a; if (Array.isArray(a)) return a.map((_, i) => meanOf(xs.map(x => x[i]))); return Object.fromEntries(Object.keys(a).map(k => [k, meanOf(xs.map(x => x[k]))])); };
 const avg10 = fn => meanOf([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(seed => { const w0 = WX, o0 = OFFSET; WX = rainPlan(0.1, 6, seed); OFFSET = seed; try { return fn(); } finally { WX = w0; OFFSET = o0; } }));
+if (process.argv.includes('--rest')) { restTrial().forEach(r => console.log(r.label.padEnd(56) + ' share ' + r.share.join(' / ') + '   points ' + r.total.join(' / ') + '   fire ' + r.fire.join(' / '))); process.exit(0); }
 /* THE MERGE (C, new-era shape): three tribes of six; this tribe loses one on days 3 and 9; on day 13 the four left are joined by eight from
    the other two tribes, who bring two poles; then one leaves on days 14, 15, 17, 18, 20, 21, 23, 24 and 25, to a final three. */
 const MERGE0 = { day: 13, join: 8, bring: { pole: 2 }, boots: [3, 9, 14, 15, 17, 18, 20, 21, 23, 24, 25] };
