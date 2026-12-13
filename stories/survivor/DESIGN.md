@@ -6389,6 +6389,30 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 13:05 to 13:09 (call): fire-making is its own mini game, a hand-skill game. A LEANING (Tom's), the game PROPOSED, NOT BUILT
+- From the old list. Decided before: a season setting, at the final four; the final immunity winner takes one to the end, the other two
+  make fire for the last place; first to burn through the rope; on the schedule it looks like a Tribal.
+- Claude's pick: build it on the camp fire system (two pits at Tribal, the same kit, hold the top level to burn the rope). **Tom: "I think
+  it should be its own separate mini game."** Claude's pick is dropped.
+- **What it must be (Tom):** "a skill challenge ... a hand skill challenge. It's not a puzzle ... It's something that you practice, it takes
+  a little bit of finger strength, it takes technique ... not a brain skill ... not a riddle ... also not like a physical challenge". It
+  "tests your dexterity"; maybe "an accelerometer type game on your phone ... balance something through something". **Fire themed.**
+  "Can be done on your phone", without "too much barrier to entry". The best fire-maker is the one with "the most ... ability to get
+  those sparks ... spark, spark, spark, spark. A little bit of blow, blow ... a lot of that tender love and effort and skill". "You want to
+  reward a bit of arduous movement."
+- **His leaning, by example:** "an old app where it was who could unroll the toilet paper roll the fastest ... swipe your finger as fast as
+  you could ... it rewards sort of even strokes ... a balance ... between smooth finger strokes and speed ... you had to get yourself in a
+  rhythm and ... learn that pacing so that's kind of what I'm thinking or leaning toward".
+- **Claude's proposal on that leaning (to talk through):** one screen, two halves of the same motion.
+  1. SPARK: stroke the flint down the steel (a swipe). An even, firm stroke throws sparks; a jerky or too-fast one skids and throws none.
+     Sparks that land light the tinder.
+  2. FEED: the same strokes fan the ember. A steady rhythm builds the flame; too slow and it sinks, too wild and it blows out and you
+     are back to sparks.
+  The flame climbs to the rope; first rope through wins. So it is rhythm between smooth and fast, as his example, with a way to lose
+  ground by rushing. Each player sees both fires side by side. Swipe only (a finger, or a mouse held down), so no tilt sensor and no
+  microphone to allow, and a phone and a computer play the same game. The numbers (what counts as even, how fast a flame sinks) are dials.
+- It could be practised beforehand in a practice zone at camp (12:52), as players practise fire on the show.
+
 ### 2026-12-13, 13:03 to 13:04 (call): the auction, one lot at a time, from the event. A DECISION, NOT BUILT
 - After the look at the show (below, 13:03). **One lot at a time, as the show does** (Tom: "let's do one item at a time and that'll happen
   in the events"). This REPLACES the big table with several things on it (13:01) and drops the cloth over the whole table (13:02).
