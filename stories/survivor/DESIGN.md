@@ -6402,6 +6402,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **Jurors to Tribal and back, inside the Tribal event** (16:27, Claude's pick; Tom: "Right, that would be part of events, basically"):
   Tribal's gather step lists the jurors, marked "at Ponderosa"; they come in after the tribe sits (2026-12-04); when Tribal closes every
   juror, the newest too, goes back to Ponderosa by boat by itself. The host never sends them home by hand.
+- **The Final Tribal is its own event in the Events list** (16:28 to 16:29, Claude's pick), built from Tribal's pieces, in order: 1 the
+  finalists are seated; 2 the jury walks in; 3 each speaker gets the mic, one at a time (Discord, 2026-12-04); 4 the jury votes (as a
+  Tribal vote, 2026-12-03); 5 the host reads the votes on the spot; 6 the winner is crowned. Tom: "Yep. That sounds like how the show
+  does it." The regular Tribal stays as it is.
 
 ### 2026-12-13, 16:14 to 16:17 (call): the journal book: tearing out a page. A DECISION, NOT BUILT
 - Why the cue line moves (16:13, more): Tom, "I feel like people don't really see it up there." Above the backpack it sits between the
