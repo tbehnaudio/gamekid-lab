@@ -6402,7 +6402,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - The sword is "basically ... a slightly longer machete"; "the way that you animate it has to look good"; it stays in his right hand as it
   works now. Putting it on his hip needs its own control, "We don't have a put it on your hip. Only Zorro would get that" (23:19): the
   hand, the hip or the backpack.
-- Open: which control for the hip; the brim's second shade (the
+- The hip: press and hold A2 ("Let's have pressing and holding A2 put it on the hip", 23:21; Tom chose it over his own button). A tap
+  of A2 still puts the sword down, as anything; the tap should fire on letting go, so a hold never drops it first.
+- Open: drawing it from the hip (Claude: hold A2 with empty hands); the brim's second shade (the
   sheet reads the brim solid black; the two shades are on the band above it) and the lighter crown top in the front arms-out frame.
 
 ### 2026-12-12, 22:30: the dive floor in blocks, from Tom's drawing. A DECISION, BUILT
