@@ -6389,6 +6389,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 11:55 (call): the wrapped parcel, said again. STILL NOT BUILT
+- Going through the old list. Tom, in his words: "in your hand or on the ground, all advantages, notes, and idols look the same, like a
+  little leather parcel. But in your backpack view, they look like what they actually are." Same as 2026-12-11, 20:02; new: leather.
+- To square with 11:12 today (notes go into the journal): asked whether a found note is still a parcel until it is in the journal.
+
 ### 2026-12-13, 11:12: next to think about: the crate's view, and the journal as a real book. THINKING, NOT DECIDED, NOT BUILT
 - Tom (typed): "The crate needs a visual view just like the backpack. The journal needs to be added instead of the note. Note goes in
   journal. Journal needs its own full UI that is like a book. Industry standard. Very good looking book that looks like a book with pages
