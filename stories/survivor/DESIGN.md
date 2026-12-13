@@ -6395,7 +6395,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   breaks that one thing, the same way Break does (crew.js): a chair or bench becomes a heap to repair at `TUNE.storm.repair` of its price;
   the shelter's roof comes off and what is inside spills out; a raft breaks; a lit fire or trail torch goes out; a stone fire pit stays.
   It still cuts what the machete cuts. Claude's pick: one swing does it (like Break, a moment), only in host mode.
-- Players hit by the swing: not said; as today.
+- Why (Tom): "if the host does that, he'll just build him a new one ... he could just drop him a new one and it would just be funny."
+- **A swing at a player knocks them back** (07:23): "No one's dying in this game. It could just knock them back." No harm, nothing lost,
+  nothing dropped: the player is pushed back a square, away from Zorro, if that square is open. Nothing like it exists yet (checked).
 
 ### 2026-12-13, 07:21 (call): only Zorro has the sword. LOGGED, NOT BUILT
 - Tom: "No. Only Zorro can have the sword. It's just a prop for Zorro." So a sword lying on the ground can't be picked up, given, traded
