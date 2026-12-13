@@ -6389,6 +6389,17 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 12:12 (call): every note shows who wrote it; no fake idols in the base game. A DECISION, NOT BUILT
+- Claude's pick had been to hide the writer from players so a forged clue could pass. Tom: "Yes, all notes are going to be time stamped with
+  the person who wrote it and the day. I'm not going to allow for the note system to be abused ... right off the bat like that." Claude's
+  pick is dropped. **Every page shows, to everyone who reads it, who wrote it and the day.** So a player's note can never pass as
+  production's.
+- **The base game has no fake idols:** "as far as the base game is concerned, we don't really need to worry about faking idols."
+- A THOUGHT FOR LATER, NOT A DECISION (his words: "record that as a thought and as a note for the future ... potentially a mechanic"):
+  idols and the like come on pixel-art parchments with a border Tom designs. A player who wants to fake one gets "a free draw sort of
+  tool" to copy the border by hand. Someone with "a keen eye" who holds a real one can compare the two; someone with none has nothing to
+  compare with and "could be tricked by it".
+
 ### 2026-12-13, 12:08 to 12:09 (call): any parcel can be looked into, never taken. A DECISION, NOT BUILT
 - Notes follow the owner rule (12:07): "I believe notes working that way would be good. But should the note at least be readable, just not
   takeable?" Claude: one rule for every parcel, or pressing A would give away which is a note. Tom: "Yes, that's the way that I want it."
