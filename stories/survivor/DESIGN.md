@@ -6398,6 +6398,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   (2026-12-04).
 - **The point (Tom): "using icons ... instead of having to go through that little text menu."** Today a crate opens a text list; the view
   shows the things as pictures in squares.
+- **Crates at the merge: production's job** (13:56, Tom: "That would be the production's job"). Already built: the Merge event's "Their
+  things" step (07:27) lists each old camp's loose things, crates included, ticked to begin with, and Move lays them at the merge camp.
 
 ### 2026-12-13, 13:46 to 13:50 (call): use and add on two presses (tap A uses, hold A adds). A DECISION (13:52), NOT BUILT
 - One plan covers the whole shelter: the plans only choose the spot; walls and roof are the next stages of that site, upgraded in place
