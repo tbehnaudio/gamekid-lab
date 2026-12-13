@@ -6426,6 +6426,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - 15:19, Tom on his phone: "Four slots, but I see no shelter plans." Found: a season set up before today only took the plans when Settings
   was opened, so Begin could make the crates without them. FIXED: Begin adds them too, once. A season already begun still has none: the
   host gives a set (Items, Gear, Shelter plans).
+- 15:20, Tom: "I should be able to touch inside the crate box ... just like how you can do it in your backpack". BUILT: in a container's
+  view a touch picks a square or the hands, a second touch on it is A, a touch on the lines at the foot shuts it (`data.js`, `boxAt`).
+- 15:22, Tom: "it just throws it right back down on the ground immediately." Claude's reading (not confirmed by him): A2 in a container's
+  view lifted it on the press, and the let-go of that same press set it down again. FIXED so (`justUp`): a thing that came up on a press
+  of A2 is not set down by that press; the same for the shelter's spot picked back up.
 - Not in this batch: the crate's art pass (Tom: "we can do an art pass later"); the plans' own picture is a stand-in.
 
 ### 2026-12-13, 13:59 to 14:01 (call): a pot of boiled food takes one bucketful; the bucket holds 2. A DECISION, NOT BUILT

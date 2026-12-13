@@ -1190,7 +1190,7 @@
       G.text(S.name.slice(0, 25), 5, 108, IN); if (S.act) G.text(S.act, 5, 135, RB); G.text('B CLOSE', 113, 135, PW); },
     /* A CONTAINER, OPENED (a crate, a sack, a basket): its boards, a square for each slot with the thing's picture and how many (past one),
        the hands at the side, two lines at the foot. S: { kind, title, at, k (where the mark is), slots ([[id, n]]), n, cols, rows, hand, PV, name, act } */
-    box(S) { const PV = S.PV, blink = (G.tick >> 4) & 1, cw = PV.cw, ch = PV.ch, gx = Math.round((124 - S.cols * cw) / 2) + 2, gy = PV.gy + Math.round((3 - S.rows) * ch / 2);
+    box(S) { const PV = S.PV, blink = (G.tick >> 4) & 1, cw = PV.cw, ch = PV.ch, gx = S.gx, gy = S.gy;
       const icon = (id, x, y) => { G.ctx.imageSmoothingEnabled = false; const ic = G.itemIcon(id); if (ic) G.ctx.drawImage(ic, x, y, ic.width * 2, ic.height * 2); };
       G.rect(0, 0, 160, 144, WN); for (let i = 0; i < 6; i++) { G.rect(0, 14 + i * 15, 160, 1, IN); G.rect(0, 15 + i * 15, 160, 1, AM); }                 // the boards
       [[3, 20], [154, 20], [3, 95], [154, 95]].forEach(([x, y]) => { G.rect(x, y, 3, 3, IN); G.rect(x + 1, y + 1, 1, 1, PW); });                           // nails
