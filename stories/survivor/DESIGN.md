@@ -6389,6 +6389,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 09:17 (call): only Zorro's sword knocks people. A DECISION (already so)
+- Asked what a spear thrust at another diver does (Claude: nothing; it only catches fish), Tom: "Exactly. Only Zorro's sword has the
+  knockback." Already so: the dive thrust only looks for fish (game_dive.js `act`); no other tool or swing moves a person.
+
 ### 2026-12-13, 07:27: "Build" (the call of 06:56 to 07:26). BUILT
 - **The full spear** (game_dive.js `act`, story_art.js): no words; at a third thrust the fish you aim at darts off and the fish on the spear
   wiggle (drawn on the spear now, and in the count at the top).
