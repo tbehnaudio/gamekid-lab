@@ -96,7 +96,7 @@ See it all on `survivor_balance.html`.
 
 ## Player basics
 - Starts with: backpack, empty canteen, map. No mat. Same plain figure, tribe-colour shirt and headband.
-- Hands (Zelda): A picks up what lies in front, or uses what is held. A2 tap puts down (in the pale shallows it lies on the bottom; over the blue it sinks); A2 held puts what is held in the backpack (a spear's fish first; Zorro's sword to his hip). B2 tap = crouch.
+- Hands (Zelda): A picks up what lies in front, or uses what is held; at a pier's edge facing open water (no boat there, backpack off) it jumps you in. A2 tap puts down (in the pale shallows it lies on the bottom; over the blue it sinks); A2 held puts what is held in the backpack (a spear's fish first; Zorro's sword to his hip). B2 tap = crouch.
 - Idols, notes and advantages go straight to the backpack.
 - No slower walking while carrying. B tap kicks, B held runs.
 - A held thing sits steady at the side. A blade is always in the right hand.

@@ -6389,12 +6389,28 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
-### 2026-12-13, 09:22 (call): computer players take their backpack off for the raft. LOGGED, NOT BUILT
+### 2026-12-13, 09:29: "Build" (the call of 09:13 to 09:28). BUILT
+- **A at a pier's edge** (moves.js `pierJump`; Tom, 09:27: "if you're in front of the boat, A puts you in the boat. If you're not close
+  enough to the boat, you jump into the water"; 09:28: with the backpack on "A would not get you into the water"): from a pier, facing water
+  with nothing else there, A steps you in if the water may take you (your buoy rope, no storm). Backpack on: never; the backpack button
+  shakes. A pole or spear in the hand still fishes first. Out on the beach only, as before.
+- **A raft broken under its rider** (crew.js `breakOne`, game_raft.js): a player is left in the water there, swimming, with what is in the
+  hand. A computer player never swims, so it is set on the nearest sand (Claude's choice, as when a rider leaves the game).
+- **The heap washes up** (crew.js `watchRafts`): a broken raft's heap drifts in as an empty raft does and stops by the shore, refilled
+  there. The drift now works in any camp's water, not only the game window's own camp.
+- **Computer players ride the raft as a player does** (crew_bots.js, polefish): backpack set down on the sand first (`packAt`), onto the raft,
+  paddled a square at a time out to the nearest dark deep of their camp's swim area, fished there (the big fish: only over 'W'), paddled
+  back, off onto the sand, backpack on. New dials: `TUNE.raft.botStep` (40), `TUNE.raft.botOut` (16). Their set-down backpack is not yet
+  drawn on the sand (a picture to add).
+- Not a decision: the host has only the Zorro look, so "the sword goes with the outfit" has nothing to act on (asked 09:24, dropped).
+- Tests: call_0928_test.py, call_0928_host_test.py (new); bot_pole_test (the raft ride). Quick runs pass.
+
+### 2026-12-13, 09:22 (call): computer players take their backpack off for the raft. BUILT (2026-12-13, 09:29)
 - A known gap: computer players board a raft with the backpack on; players must take it off first (2026-12-12). Tom: "Oh, yes, of course."
   So a computer player sets its backpack down on the beach before boarding, and puts it back on after coming ashore, the same rule as a
   player. It matters now that a broken raft drops its rider into the water (09:18).
 
-### 2026-12-13, 09:20 (call): a broken raft's heap washes up. LOGGED, NOT BUILT
+### 2026-12-13, 09:20 (call): a broken raft's heap washes up. BUILT (2026-12-13, 09:29)
 - Asked where the heap of a raft broken out in the water ends up (Claude: the camp's own shore, as an empty raft drifts in), Tom: "Yeah,
   the pile I would expect to wash up to the shore." So it drifts in the same way the empty raft does (crew.js `watchRafts`: a tile every
   `TUNE.raft.drift` seconds, straight to the shore) and stops in the shallows beside land, where a raft is built, to be mended there.
@@ -6406,7 +6422,7 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   as hard as he wants, with no restriction. It's the host ... do they have bodyguards everywhere to prevent it from happening? No, because
   he's never gonna do it." So every swing knocks; no cooldown. Already so (crew.js `zorroHeard`).
 
-### 2026-12-13, 09:18 (call): a raft broken under its rider. LOGGED, NOT BUILT
+### 2026-12-13, 09:18 (call): a raft broken under its rider. BUILT (2026-12-13, 09:29)
 - A gap Claude found: when a raft breaks (Zorro's sword from the shore or a pier, or Break), nothing moves its rider; they would stand on
   the heap in the water. Tom: "Yes. Do it that way." So the rider drops into the water beside it, swimming, keeping what is in the hand;
   their backpack is already off (you board without it), so the backpack rule holds. The raft is a heap to mend, as now.
@@ -6686,7 +6702,7 @@ ever); no climbing out onto a pier; the host's tap-to-walk follows the water rul
 - To look into: getting on and off a pier from the water "looked a little bit odd ... a bit of a blink or a jitter", likely the slanted
   squares where pier meets water.
 
-### 2026-12-12, 18:32 (call): jumping off a pier. LOGGED, NOT BUILT
+### 2026-12-12, 18:32 (call): jumping off a pier. BUILT (2026-12-13, 09:29)
 - "If the pier is within the camp bounds that they can access, then they should be able to jump off it." So from your own camp's pier
   (North-East, South-East, any pier that is a camp's ground) you hop into the water beside it, backpack off as from the beach, but only
   into water inside your camp's buoy loop. A press of A at the pier's edge. Walking in from the beach stays the everyday way in.
@@ -6698,7 +6714,7 @@ ever); no climbing out onto a pier; the host's tap-to-walk follows the water rul
 - "Yes, just like any other item": the host's Give to puts a key in one player's backpack (it lands in the special space), no searching.
   The host picks which hiding place it opens when giving it, as when hiding one.
 
-### 2026-12-12, 18:28 (call): computer players fish from the raft, never swim or dive. LOGGED, NOT BUILT
+### 2026-12-12, 18:28 (call): computer players fish from the raft, never swim or dive. BUILT (2026-12-13, 09:29)
 - "It's fine if the computer players use the raft." The raft is the only place a big fish comes from (2440), so the test seasons must count
   it. They never swim or dive (swimming changes nobody's catch).
 - To build: today they fish by standing on the raft's tile (crew_bots.js, THE RAFT). With "no special privileges" they should ride it as a

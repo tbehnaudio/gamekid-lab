@@ -492,11 +492,13 @@
   function watchRafts() {
     const W = (() => { try { const g = $('#game').contentWindow.G; return g && g.survivorSwim ? g : null; } catch (e) { return null; } })(); if (!W) return false;
     const now = Date.now(), RF = window.SURVIVOR_CATALOG.TUNE.raft, step = now >= raftNext; if (step) raftNext = now + RF.drift * 1000; let any = false;
-    (crew.things || []).forEach(c => { if (c.kind !== 'raft' || c.map !== 'world') return;
-      if (c.rider) { const p = people.find(q => q.real && (q.gameName || q.who) === c.rider), seen = p ? lastAlive[p.who] || 0 : 0;
+    /* A BROKEN RAFT WASHES UP (Tom, 2026-12-13, 09:20: "the pile I would expect to wash up to the shore"): its heap drifts in as an empty raft
+       does, and stops in the shallows by the shore, to be refilled there; nobody can pick it up */
+    (crew.things || []).forEach(c => { const heap = c.kind === 'site' && c.makes === 'raft' && c.heap; if ((c.kind !== 'raft' && !heap) || c.map !== 'world') return;
+      if (c.rider && !heap) { const p = people.find(q => q.real && (q.gameName || q.who) === c.rider), seen = p ? lastAlive[p.who] || 0 : 0;
         if (p && seen && now - seen > GRACE) { const at = nearest(c.x, c.y, (x, y) => { const t = W.islandGround(x, y); return t === 's' || t === 'e'; }, 30); if (at) { p.x = at.x; p.y = at.y; snap(p); } c.rider = null; any = true; say(p.who + ' left the game: off the raft, onto the sand.'); }
         return; }
-      if (!step || (c.left && now - c.left < (RF.diveWait || 0) * 1000)) return; const S = W.survivorSwim, R = S.areaFor(c.x, c.y), d0 = R && R.area.get(c.x + c.y * 65536); if (!d0) return;   // (someone dived off it: it waits for them)
+      if (!step || (c.left && now - c.left < (RF.diveWait || 0) * 1000)) return; const S = W.survivorSwim, R = S.areaFor(c.x, c.y) || (W.ISLAND_SET.bounds || []).filter(b => b.kind === 'camp').map(b => S.regionOf(b.name)).find(q => q && q.area.has(c.x + c.y * 65536)), d0 = R && R.area.get(c.x + c.y * 65536); if (!d0) return;   // (whichever camp's water it floats in: the game window's own camp may be another)   // (someone dived off it: it waits for them)
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const d1 = R.area.get(c.x + dx + (c.y + dy) * 65536); if (d1 != null && d1 < d0) { c.x += dx; c.y += dy; any = true; break; } } });
     return any; }
   function watchTools() {
@@ -1774,6 +1776,12 @@
     did = did || { heaps: 0, roofs: 0, fires: 0, torches: 0 }; now = now || Date.now();
     if (c.kind === 'firepit') { if (!(c.until > now)) return false; if (SF) SF.settle(c, now); c.until = now; did.fires++; return true; }   // a stone pit does not break; its fire goes out
     if (c.map !== 'world' || c.of) return false;
+    /* A RAFT BROKEN UNDER ITS RIDER (Tom, 2026-12-13, 09:18: "Yes. Do it that way."): a player drops into the water there, swimming, with what
+       is in the hand (the backpack is already off: you board without it; game_raft.js lets them go). A computer player never swims (2026-12-12,
+       18:28): it is set on the sand nearest, as when a rider leaves the game. The heap then washes ashore (watchRafts). */
+    if (c.kind === 'raft' && BL.raft && BL.raft.storm && c.rider) { const p = people.find(q => (q.gameName || q.who) === c.rider || q.who === c.rider);
+      if (p && isBot(p)) { const at = nearest(c.x, c.y, (x, y) => { const t = String(G.islandGround(x, y)); return t === 's' || t === 'e'; }, 30); if (at) { p.x = at.x; p.y = at.y; snap(p); } }
+      c.rider = null; }
     { if (c.kind === 'platform' && c.walls && BL.walls) { c.walls = false; const was = c.up || null; c.up = { makes: 'walls', need: part(BL.walls.needs), got: {}, by: 'BREAK', fix: true }; if (was) c.owes = [was]; did.roofs++; return true; }   // walled, no roof yet: the walls fall; a roof that was going up waits behind them
       const B = BL[c.kind]; if (!B || !B.storm) return false;
       if (B.on) { if (c.kind === 'shelter') { const sp = hutSpill(c); did.spilt = (did.spilt || 0) + sp.mats + sp.packs; } crew.things.forEach(q => { if (q === c || q.of === c.id) q.kind = B.on; }); delete c.wear; const roof = { makes: Object.keys(BL).find(k => BL[k] === B), need: part(B.needs), got: {}, by: 'BREAK', fix: true };
