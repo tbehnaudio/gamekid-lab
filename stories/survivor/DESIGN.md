@@ -6389,6 +6389,16 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 12:29 (call): rest mode needs to know who is gone, and who is idle. ASKED, NOT BUILT
+- Tom: "if you're logged in and ... walking around, you still get fire points" (yes: logged on pays all, 12:27). "that means that it has
+  to be able to tell that somebody logged off or is inactive and gets logged off ... do we have anything for inactive yet?"
+- **What the game has (checked):** gone, yes. A player's game tells the host's page it is still there every 5 seconds (data.js, 'alive');
+  30 seconds of silence (`TUNE.away.graceMs`) and the player counts as gone: shared tools go home, a raft is freed, a swimmer is set on the
+  beach. Closing the page, a phone locking or the tab going to the background all stop the signal. Rest mode can hang on this as it is.
+- **What it has not:** idle. A player with the page open and untouched counts as on for as long as it stays open.
+- Claude's pick, asked: no button pressed for 10 minutes and you count as away, exactly as if you had left: paid by where your player is
+  (mat or seat, else nothing). One dial, `TUNE.away.idleMin`. A player resting on a mat or seat with the page open loses nothing by it.
+
 ### 2026-12-13, 12:28 (call): your seat breaks while you are away. A DECISION, NOT BUILT
 - Claude asked: you logged off in a chair and a storm (or Break, or Zorro's sword) breaks it. Pick: you are left sitting on the ground,
   which pays nothing of the fire until you come back. Tom: "Yes, I want it that way."
