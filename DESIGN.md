@@ -101,7 +101,7 @@ write a link or a short pointer instead.
 | Story name, description, color look, dialogue edits and scene names | records `story/<id>/name`, `/desc`, `/filter`, `/say/..`, `/dlabel/..` in `art/drawn.js`; editor `stories/devroom/storyed.js`; format `G.validStory` in `src/sprites.js` | "The Story Editor" |
 | Map edits (the Map Table's records: `map/<story>/<map>/row|obj|add/..`, and library designs `design/<id>`) | `src/map_edits.js` (applied after a story builds its maps), format `G.validMap` in `src/sprites.js`, editor `stories/devroom/maptable.js` | "The Map Table" |
 | Where every menu, panel and box sits, its size and colors; the pause menu's rows (records `story/<id>/ui/..`) | `src/ui_layout.js` (`G.UI`), `G.MENU_DEFAULTS` in `src/engine_menu.js` | "The Menu Editor" |
-| The 16 colors | `src/palette.js` | `README.md` |
+| The 16 colors (and, after them, Zorro's own six shades, `g` to `l` in a drawn picture: Survivor's host only) | `src/palette.js` | `README.md` |
 | What a story may hook into | top of each `story_hooks.js` | "Engine and story stay separate" |
 | Who is touching what | `WORKING_ON.md` | `WORKFLOW.md` |
 

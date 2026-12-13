@@ -107,10 +107,16 @@
     if (q.kind === 'rock') shimmy(q, 8);                // a rock rocks; then its own use (turn it over, bash a coconut)
     G.controls.do('use');                                // a plant shakes, a person talks, a thing opens: as A always did
   }
-  function putDown() { const h = H(); if (!h) return; if (h.hand()) { h.setDown(); return; } facing(['loose']); if (!h.grab()) G.audio.sfx('bump'); }   // A2: down it goes; empty-handed, up comes what he faces
+  function putDown() { const h = H(); if (!h) return; if (h.hand()) { h.setDown(); return; } facing(['loose']); if (h.grab()) return;
+    if (G.HOSTMODE && G.S.flags.swordHip && G.survivorHands.toHand('sword')) { G.S.flags.swordHip = false; G.survivorWear && G.survivorWear(); G.audio.sfx('select'); G.autosave && G.autosave(); return; }   // Zorro: nothing to pick up, so the sword comes from his hip
+    G.audio.sfx('bump'); }
+  /* ZORRO'S HIP (Tom, 2026-12-12, 23:21: "Let's have pressing and holding A2 put it on the hip"; 23:22: with empty hands the same draws it, here a
+     tap, since a held A2 with empty hands is the reach). Only the host has it. With a hold on A2, its tap waits for the let-go, so a hold never
+     puts the sword down first. */
+  function zorroHip() { const h = H(); if (!h || h.hand() !== 'sword') return; G.S.flags.hand = null; G.S.flags.swordHip = true; G.survivorWear && G.survivorWear(); G.audio.sfx('select'); G.autosave && G.autosave(); }   // A2: down it goes; empty-handed, up comes what he faces
   G.story.controls = {
     a:  { tap: hitA },
-    a2: { tap: putDown },
+    a2: G.HOSTMODE ? { tap: putDown, hold: zorroHip } : { tap: putDown },
     b:  { hold: 'run' },                                  // the kick is on the press itself (below): standing or crouched it comes out at once
     b2: { tap: () => { crouchOn = !crouchOn; G.audio.sfx('move'); }, hold: () => { crouchOn = false; }, letgo: () => {} },  // tap: down and stays down, tap again: up. Held: crouched while it is down
     /* THE CONSOLE IS THE GAME'S OWN (Tom, 2026-12-03: "a backpack button could be like the main button in the middle of the console ...
@@ -155,7 +161,7 @@
   G.survivorPosed = function (style, dir, f, q) {
     let im = sprite(style, dir, f); if (!q) return im; const now = Date.now(), kick = q.kick && now - q.kick < SEEN, hit = q.hit && now - q.hit < SEEN;
     if (kick) im = sprite(style, dir, 1, 'kick');
-    if (hit) im = armOver(sprite(style, dir, 1, 'hit'), im);
+    if (hit && !(/^host/.test(style.id || '') && q.hand && G.survivorBlade && G.survivorBlade(q.hand))) im = armOver(sprite(style, dir, 1, 'hit'), im);   // (Zorro's sword swing: not both arms out)
     else if (q.hand && !kick && G.survivorHands && !(G.survivorBlade && G.survivorBlade(q.hand))) { const hs = G.survivorHands.style(); if (hs === 'up') im = armsUp(im, style, dir); else if (hs === 'float') im = noHands(im, style, dir); }
     return q.crouch ? (kick ? foldedKick(im) : folded(im)) : im;
   };
@@ -168,7 +174,8 @@
     if (G.tick < kickUntil) im = sprite(style, dir, 1, 'kick');                                     // the kick, standing or on the move
     else if (G.controls.state('b').down && !G.controls.state('b').long && !P.moving) im = sprite(style, dir, 0, 'kick'); // the knee comes up the moment B goes down (standing only)
     const a2 = G.controls.state('a2'), arm = G.tick < strikeUntil ? 1 : a2.down ? (a2.long ? 1 : 0) : null;    // held out (1), drawn back (0)
-    if (arm != null) im = armOver(sprite(style, dir, arm, 'hit'), im);
+    const zorroSwing = /^host/.test(style.id || '') && G.survivorBlade && G.survivorBlade(G.S && G.S.flags.hand);   // Zorro swinging his sword: only the sword arm moves (the blade's own drawing); never both arms out (Tom, 2026-12-12)
+    if (arm != null && !zorroSwing) im = armOver(sprite(style, dir, arm, 'hit'), im);
     else if (G.survivorHands && G.survivorHands.lifted() && G.tick >= kickUntil) { const hs = G.survivorHands.style(); if (hs === 'up') im = armsUp(im, style, dir); else if (hs === 'float') im = noHands(im, style, dir); }   // something held (HOW A THING IS HELD, data.js)
     return crouching() ? (G.tick < kickUntil ? foldedKick(im) : folded(im)) : im;
   };
