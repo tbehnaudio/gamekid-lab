@@ -6389,6 +6389,17 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 07:14 (call): night swimming stays; hidden things glint by moonlight. LOGGED, NOT BUILT
+- Asked whether swimming and diving close at night (Claude's pick: yes), Tom: "We already have a dark underwater view, I thought, and
+  swimming at night is how you can see ... something hidden down there with a moonlit glint." He is right: night under the water was
+  decided and built on 2026-12-12 (the side view dimmed, cool moonlit tint, no light of your own; game_dive.js, `night`). So **swimming and
+  diving at night stay open** (already so), and Claude's pick is dropped.
+- **The glint becomes a rule** (it was an idea kept for later on 2026-12-12): some things hidden under the water (the host's hiding: in the
+  sand, in a wreck) can't be seen by day; at night, diving or looking down with the snorkel, they catch the moonlight and glint. Which
+  things glint is set when the host hides them. Not the same as land: on land at night small things show as a faint silhouette (2026-12-12).
+- Shared dives (07:12): checked, other divers already show in the dive view (game_dive.js, `others`); the shared school is what is left
+  to build.
+
 ### 2026-12-13, 07:13 (call): carried food and extra tools come too. LOGGED, NOT BUILT
 - Food: "if somebody wins food and they didn't eat it ... they can bring it". So food a player or tribe still holds comes to the merge
   camp like any carried thing. Tom's rule, not the show's (on the show food rewards are eaten where they are served and never reach camp).
@@ -6398,8 +6409,7 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 
 ### 2026-12-13, 07:12 (call): divers see each other. LOGGED, NOT BUILT
 - Two players diving at the same spot share the side view and see each other, as on land, and fish from the same school: the first spear
-  to reach a fish gets it. Tom: "Yep. That's how I imagine it works too." (Today the dive view is drawn for one diver; to be checked at
-  build time what others see.)
+  to reach a fish gets it. Tom: "Yep. That's how I imagine it works too." (Other divers already show; see 07:14.)
 
 ### 2026-12-13, 07:10 to 07:11 (call): at the merge, what you build stays. LOGGED, NOT BUILT
 - Tom: "you would have to leave it and leave your shelter when you do the merge, but you can take your pillow and your fishing gear";
