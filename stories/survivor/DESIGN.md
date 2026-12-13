@@ -6397,6 +6397,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **It must feel very satisfying:** the knife follows your finger closely ("its responsiveness in the touch screen"); the blade going over
   the flint makes "a little shink noise"; "the sparks kind of flickering off of it". So the feel (follow, sound, sparks) is a priority of
   this game, not a polish pass.
+- 13:23: **the sound and the sparks carry the feel; no phone buzz** (a buzz does not work in a browser on iPhone). Tom: "The sound and the
+  sparks can carry the feel." Claude's idea, Tom "that's fine": a good stroke gives a bright shink and a big spray of sparks, a poor one a
+  dull scrape and a few, so players learn the rhythm by ear and eye, with no text.
 
 ### 2026-12-13, 13:17: fire-making, Tom's sketch of the screen. A SKETCH (Tom's), NOT BUILT
 - Tom drew the fire-making screen (pen on paper, sent as a photo; not kept in the repo). Front view:
