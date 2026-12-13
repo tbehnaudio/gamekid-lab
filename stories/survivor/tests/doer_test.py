@@ -28,7 +28,7 @@ pg.keyboard.press("z"); pg.wait_for_timeout(600); items = ev("() => G.listUI ? G
 for k in range(items.index("ADD FIREWOOD") if "ADD FIREWOOD" in items else 0): pg.keyboard.press("ArrowDown"); pg.wait_for_timeout(130)
 pg.keyboard.press("z"); pg.wait_for_timeout(700); close()
 check("a stick on the fire: one for its doer", (ev("() => G.S.flags.doer") or {}).get("wood") == 1, ev("() => G.S.flags.doer"))
-ev("([x, y]) => { G.ISLAND.go({ x: x + 2, y }, 'TEST'); G.player.dir = 'right'; }", spot); pg.wait_for_timeout(800); pg.keyboard.press("z"); pg.wait_for_timeout(900); close()
+ev("([x, y]) => { G.ISLAND.go({ x: x + 2, y }, 'TEST'); G.player.dir = 'right'; }", spot); pg.wait_for_timeout(800); pg.keyboard.down("z"); pg.wait_for_timeout(420); pg.keyboard.up("z"); pg.wait_for_timeout(900); close()
 check("3 bamboo into a chair being built: three for its doer", (ev("() => G.S.flags.doer") or {}).get("build") == 3, ev("() => G.S.flags.doer"))
 check("no page errors in the game", not errs, errs)
 L.close()

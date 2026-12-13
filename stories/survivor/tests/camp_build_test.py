@@ -59,7 +59,7 @@ pg.keyboard.press("z"); pg.wait_for_timeout(500); check("my own empty marker can
 # ---- the firewood rack ----
 ev("() => { const f = G.S.flags; f.hand = 'bamboo'; f.bamboo = 3; f.wood = 0; }"); face("up")
 check("bamboo in the hands at the marker: the line says A adds", "ADD" in line(), line())
-pg.keyboard.press("z"); pg.wait_for_timeout(600)
+pg.keyboard.down("z"); pg.wait_for_timeout(420); pg.keyboard.up("z"); pg.wait_for_timeout(600)
 t = things(); check("four bamboo: it is built at once", len(t) == 1 and t[0]["kind"] == "woodrack" and t[0]["wood"] == 0 and F("bamboo") == 0 and not ev("() => G.S.flags.hand"), [t, F("bamboo")])
 check("it stands on the ground in front", tile(0, -1).endswith("+woodrack"), tile(0, -1))
 pg.keyboard.press("z"); pg.wait_for_timeout(500); check("empty: it says so", ev("() => !!G.dlg")); close()
@@ -74,18 +74,18 @@ check("heaped when full", tile(0, -1).endswith("+woodrack_3"), tile(0, -1))
 # ---- the table: more than one trip ----
 ev("() => { const f = G.S.flags; f.hand = null; f.bamboo = 0; f.wood = 0; }"); face("left")
 build("TABLE"); pg.keyboard.press("z"); pg.wait_for_timeout(500)
-ev("() => { const f = G.S.flags; f.hand = 'bamboo'; f.bamboo = 5; }"); pg.keyboard.press("z"); pg.wait_for_timeout(600)
+ev("() => { const f = G.S.flags; f.hand = 'bamboo'; f.bamboo = 5; }"); pg.keyboard.down("z"); pg.wait_for_timeout(420); pg.keyboard.up("z"); pg.wait_for_timeout(600)
 t = [c for c in things() if c["kind"] == "site"]; check("six bamboo of forty go in", len(t) == 1 and t[0]["makes"] == "table" and t[0]["got"] == {"bamboo": 6} and t[0]["need"] == {"bamboo": 40} and F("bamboo") == 0, t)
 check("the site shows on the ground", tile(-1, 0).endswith("+site"), tile(-1, 0)); pg.wait_for_timeout(300); L.shot(o + "build_3_site.png")
 pg.keyboard.press("z"); pg.wait_for_timeout(500); check("no bamboo: it says how far along", ev("() => !!G.dlg")); close()
 ev("() => { const c = JSON.parse(localStorage.getItem('survivor-crew-v1')); c.things.find(q => q.kind === 'site').got = { bamboo: 34 }; localStorage.setItem('survivor-crew-v1', JSON.stringify(c)); new BroadcastChannel('survivor-island').postMessage({ t: 'crew', crew: c }); }"); pg.wait_for_timeout(600)   # two more trips by the tribe
 ev("() => { const f = G.S.flags; f.hand = 'bamboo'; f.bamboo = 6; }"); check("the line says A adds", "ADD" in line(), line())
-pg.keyboard.press("z"); pg.wait_for_timeout(700)
+pg.keyboard.down("z"); pg.wait_for_timeout(420); pg.keyboard.up("z"); pg.wait_for_timeout(700)
 t = [c for c in things() if c["kind"] == "table"]; check("the fourth trip finishes it: one bamboo left over", len(t) == 1 and t[0]["spots"] == [] and "got" not in t[0] and F("bamboo") + (1 if ev("() => G.S.flags.hand") == "bamboo" else 0) == 1, [t, F("bamboo")])
 # two resources: two bars (a made-up thing, to prove the system is universal)
 ev("() => { const c = JSON.parse(localStorage.getItem('survivor-crew-v1')); const w = G.ISLAND.where(G.mapId, G.player.tx, G.player.ty + 1); c.things.push(Object.assign(w, { id: 'zz', kind: 'site', makes: 'table', need: { bamboo: 4, wood: 2 }, got: { bamboo: 1 }, holds: null, found: null, by: 'SAM' })); localStorage.setItem('survivor-crew-v1', JSON.stringify(c)); new BroadcastChannel('survivor-island').postMessage({ t: 'crew', crew: c }); }"); pg.wait_for_timeout(700)
 face("down"); ev("() => { const f = G.S.flags; f.hand = null; f.bamboo = 1; f.wood = 5; }"); pg.wait_for_timeout(300); L.shot(o + "place_4_two_bars.png")
-pg.keyboard.press("z"); pg.wait_for_timeout(600); z = [c for c in things() if c["id"] == "zz"][0]
+pg.keyboard.down("z"); pg.wait_for_timeout(420); pg.keyboard.up("z"); pg.wait_for_timeout(600); z = [c for c in things() if c["id"] == "zz"][0]
 check("a thing that needs two resources takes both, each only as far as it needs", z["kind"] == "site" and z["got"] == {"bamboo": 2, "wood": 2} and F("wood") == 3 and F("bamboo") == 0, [z.get("got"), F("wood")])
 ev("() => { const c = JSON.parse(localStorage.getItem('survivor-crew-v1')); c.things = c.things.filter(q => q.id !== 'zz'); localStorage.setItem('survivor-crew-v1', JSON.stringify(c)); new BroadcastChannel('survivor-island').postMessage({ t: 'crew', crew: c }); G.S.flags.wood = 0; }"); pg.wait_for_timeout(600); face("left")
 check("the table stands there", tile(-1, 0).endswith("+table"), tile(-1, 0))

@@ -17,7 +17,7 @@ for i in range(60):
 pg.wait_for_timeout(1500)
 F = lambda k: ev("(k) => G.S.flags[k] || 0", k)
 hand = lambda: ev("() => G.S.flags.hand || null")
-tap = lambda: mk.press_a(pg, ev)
+tap = lambda: mk.tap_a(pg, ev)
 hold = lambda: mk.hold_a(pg, ev)
 prompt = lambda: ev("() => { const e = document.querySelector('.sv-prompt'); return e ? e.textContent.replace(/\\s+/g, ' ').trim() : ''; }")
 clear = "() => { const f = G.S.flags; f.hand = null; ['bamboo', 'frond', 'twine', 'leaf', 'stone', 'plans', 'machete', 'coconut'].forEach(k => { f[k] = 0; }); }"

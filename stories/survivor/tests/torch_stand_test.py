@@ -59,7 +59,7 @@ ev("() => { const c = JSON.parse(localStorage.getItem('survivor-crew-v1')); c.th
 ev("() => { const f = G.S.flags; f.hand = null; f.bamboo = 0; }"); face("up")
 check("TORCH STAND is in the list", build("TORCH STAND")); pg.keyboard.press("z"); pg.wait_for_timeout(600)
 ev("() => { const c = JSON.parse(localStorage.getItem('survivor-crew-v1')); const s = c.things.find(t => t.kind === 'site'); s.got = { bamboo: 19 }; localStorage.setItem('survivor-crew-v1', JSON.stringify(c)); new BroadcastChannel('survivor-island').postMessage({ t: 'crew', crew: c }); }"); pg.wait_for_timeout(900)
-ev("() => { const f = G.S.flags; f.bamboo = 1; }"); face("up"); pg.keyboard.press("z"); pg.wait_for_timeout(800)
+ev("() => { const f = G.S.flags; f.bamboo = 1; }"); face("up"); pg.keyboard.down("z"); pg.wait_for_timeout(420); pg.keyboard.up("z"); pg.wait_for_timeout(800)
 if items(): pick("GIVE") or pick("ADD") or pg.keyboard.press("z"); pg.wait_for_timeout(600)
 close()
 t = things(); check("with its 20 bamboo it is built: an empty torch stand", len(t) == 1 and t[0]["kind"] == "torchstand" and t[0].get("torches") == [], t); pg.wait_for_timeout(300); L.shot(o + "1_empty.png")

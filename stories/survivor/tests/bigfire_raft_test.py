@@ -18,7 +18,7 @@ def close():
     for i in range(10):
         if not ev("() => !!(G.busy || G.dlg || G.listUI)"): break
         pg.keyboard.press("x"); pg.wait_for_timeout(250)
-B = ev("() => Object.keys(G.SURVIVOR_BUILDS).filter(k => G.survivorStepOpen(k))")   # the list shows a step only when it is next (2026-12-11)
+B = ev("() => Object.keys(G.SURVIVOR_BUILDS).filter(k => G.survivorStepOpen(k) && !G.SURVIVOR_BUILDS[k].plans)")   # the list shows a step only when it is next (2026-12-11)
 def build(k):
     ev("() => { G.runScript(G.survivorBuild); }"); pg.wait_for_timeout(700)
     for i in range(B.index(k)): pg.keyboard.press("ArrowDown"); pg.wait_for_timeout(110)
@@ -36,11 +36,11 @@ print("   in front:", ev("() => { const P = G.player; return G.map.t[P.ty][P.tx 
 check("BIG FIRE placed on the fire pit: it starts going up, and the fire is still a fire pit", c and c["kind"] == "firepit" and c.get("up", {}).get("makes") == "bigfire" and not c.get("big"), c)
 ev("() => { G.S.flags.stone = 10; }"); pg.wait_for_timeout(300)
 hl = ev("() => G.SURVIVOR_VIEW && G.survivorHandLine ? G.survivorHandLine() : null")
-pg.keyboard.press("z"); pg.wait_for_timeout(800); close(); c = thing("bf")
+pg.keyboard.down("z"); pg.wait_for_timeout(420); pg.keyboard.up("z"); pg.wait_for_timeout(800); close(); c = thing("bf")
 lvl = ev("() => { const c = G.survivorCrew().things.find(q => q.id === 'bf'); return G.survivorFire.level(c, Date.now()); }")
 check("10 stones in: 10 of 30, and the small fire still burns (level %s)" % lvl, c["up"]["got"].get("stone") == 10 and ev("() => G.S.flags.stone || 0") == 0 and lvl > 0, c["up"])
 L.shot(o + "1_going_up.png")
-ev("() => { G.S.flags.stone = 25; }"); pg.keyboard.press("z"); pg.wait_for_timeout(900); close(); c = thing("bf")
+ev("() => { G.S.flags.stone = 25; }"); pg.keyboard.down("z"); pg.wait_for_timeout(420); pg.keyboard.up("z"); pg.wait_for_timeout(900); close(); c = thing("bf")
 check("the last 20: the big fire is built (it takes only what it needs)", c.get("big") is True and "up" not in c and c["kind"] == "firepit" and ev("() => G.S.flags.stone") == 5, [c.get("big"), ev("() => G.S.flags.stone")])
 cook = ev("""() => { const c = G.survivorCrew().things.find(q => q.id === 'bf'), now = Date.now(), b = { need: 3600000, done: 0, last: now }; c.batch = b; const big = G.survivorFire.left(c, now); c.big = false; const small = G.survivorFire.left(c, now); c.big = true; delete c.batch; return [big, small]; }""")
 check("it cooks twice as fast as the small fire (%s)" % cook, abs(cook[0] * 2 - cook[1]) < 1000, cook)
@@ -52,7 +52,7 @@ ev("(q) => { G.ISLAND.go({ x: q.land[0], y: q.land[1] }, 'TEST'); G.player.dir =
 build("raft"); close()
 site = ev("() => { const t = G.survivorCrew().things.filter(c => c.kind === 'site' && c.makes === 'raft'); return t.length ? t[0].id : null; }")
 check("the raft is marked out in the shallows", site is not None, site)
-pg.keyboard.press("z"); pg.wait_for_timeout(900); close(); r = thing(site)
+pg.keyboard.down("z"); pg.wait_for_timeout(420); pg.keyboard.up("z"); pg.wait_for_timeout(900); close(); r = thing(site)
 check("60 bamboo and 20 twine: the raft is built (3 camp points)", r and r["kind"] == "raft" and ev("() => (G.S.flags.bamboo || 0) + (G.S.flags.twine || 0)") == 0 and ev("() => G.SURVIVOR_BUILDS.raft.pts") == 3 and ev("() => G.SURVIVOR_BUILDS.raft.needs") == {"bamboo": 60, "twine": 20}, r)
 w0 = ev("() => G.survivorFishWait()")
 key = {"up": "ArrowUp", "down": "ArrowDown", "left": "ArrowLeft", "right": "ArrowRight"}[sh["d"]]

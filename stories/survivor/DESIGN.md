@@ -6389,6 +6389,42 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 14:02, "Build": batch 1 of six. BUILT
+- The order agreed on the call (13:57): 1 controls and the shelter, 2 events always close, 3 the journal book, 4 camp things, 5 the jury
+  and the auction, 6 fire-making. Quick tests with each; a full sweep after batches 2, 4 and 6 (Tom: not "a full hour-long test after
+  each little item").
+- **Tap A, hold A** (13:46 to 13:53). `src/engine_world.js`: a button's hold may carry `holdWhen`; the button waits for its let-go only
+  when a fresh press finds it true, and acts on the press otherwise (story-free; no other story gives one). `moves.js`: A's hold is
+  `G.survivorAddHold`, its `holdWhen` `G.survivorAddAt`. `data.js` (`addTarget`, `tapGive`): at a marked-out site a tap puts in the
+  one piece in the hand and never touches the backpack; a hold puts in all that applies. A platform or a fire pit with something going
+  up on it is USED on a tap (the piece in the hand still goes in, if it wants it); a hold fills it. The line over the screen says
+  "A Add", "Hold A all", "Hold A add".
+- **The next stage shows only when asked** (13:47): the outline and bars of walls or a roof going up are drawn while A is held at the
+  platform and for 2.5 s after something goes in or it is tapped. Otherwise the platform looks finished.
+- **A platform with something going up is not solid any more** (Claude's call, to tell Tom): it was made solid on 2026-12-12 along with
+  the sites, which stopped it "working at its old level" (2026-12-09). The marked-out site itself is still solid.
+- **"The roof is going up. 10 of 20 ..." is gone** from a tap at the platform (the bars say it).
+- **The shelter plans** (13:32 to 13:54). `catalog.js`: the thing `plans` (a tribe tool), `BUILDS.platform.plans` (off the BUILD list),
+  `TUNE.start.items` now pot, machete, flint, plans: exactly one crate. `data.js` (THE SHELTER PLANS): plans in the hands, A opens the
+  marker; set down, the site carries `agree`; every real tribemate's A agrees; the prompts are Tom's ("Press A to agree on location",
+  "Waiting on tribemates", "Press A to agree"); a tick over each who has (`story_art.js`, `agreeTick`, `agreeSpot`); A2 with empty hands
+  picks it back up (`moves.js` `putDown`, `G.survivorPlansLift`); the last agreement makes it a site like any other. The host's own A
+  settles a spot at once (the host can lift the whole-tribe rule, 2026-12-02). Alone in a tribe, or with no season, your own A settles it.
+- `crew.js`: plans sent home (holder gone 30 s, or out of the game) go back into the tribe's crate (`layHome`), the landing if no crate has
+  room. At Begin each tribe's tree mail gets the line "In your crate you will find the plans for your shelter. As a tribe, decide where
+  it goes." (written into Talk; no scene plays, nobody is on the set yet; the journal will show it once it keeps tree mail). A season
+  set up before today and not yet begun takes the plans into "Tribes start with", once. **A season already running has no plans: the
+  host gives a set (Items, Gear, Shelter plans).**
+- `crew_bots.js`: in a tribe with a real player the computer players never start the platform and leave a spot alone until it is agreed;
+  then they help fill it. A tribe of computer players only starts its own, as before.
+- **Containers open as squares** (11:12, 13:55). `data.js` `boxUse`, `story_art.js` `box`: a square a slot with the thing's picture and
+  its count past one, the hands at the side, as the table. A on a square takes one out (rice goes straight to the backpack); A on the
+  hands puts the thing in; A2 lifts the container. The list of words (TAKE, PUT IN, CARRY IT) is gone. Putting in is from the hands only
+  now (it was from the backpack, a kind at a time). Crate, sack and both baskets.
+- Tests: new `batch1_test.py` (30 checks), `batch1_host_test.py` (10). Changed for the new rules: `containers_test`, `shelter_test`,
+  `hut_test`, `one_build_test`, `firepit_build_test`, `mk.py` (`hold_a`; SHELTER PLATFORM goes down with the plans).
+- Not in this batch: the crate's art pass (Tom: "we can do an art pass later"); the plans' own picture is a stand-in.
+
 ### 2026-12-13, 13:59 to 14:01 (call): a pot of boiled food takes one bucketful; the bucket holds 2. A DECISION, NOT BUILT
 - Tom: "maybe we should make it that 1 bucket full is what you need to cook if you're gonna use the pot ... you need to have 3 ... people go
   to the well to get their canteens, or 1 person go 3 times ... or what if you win the bucket ... 1 person go get all 3 and ... cook the

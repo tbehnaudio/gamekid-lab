@@ -14,10 +14,10 @@ with sync_playwright() as p:
     ev = pg.evaluate
     pg.click("#tools [data-tool=gear]"); pg.wait_for_timeout(600)
     if ev("() => document.body.classList.contains('shut')"): pg.click("#tools [data-tool=gear]"); pg.wait_for_timeout(500)
-    ok("a new season: 26 days, and tribes start with a pot, a machete and a flint", ev("() => CREWVIEW.crew.schedule.days.length") == 26 and sorted(ev("() => CREWVIEW.crew.season.rules.startItems")) == ["flint", "machete", "pot"])
+    ok("a new season: 26 days, and tribes start with a pot, a machete, a flint and (2026-12-13) the shelter plans", ev("() => CREWVIEW.crew.schedule.days.length") == 26 and sorted(ev("() => CREWVIEW.crew.season.rules.startItems")) == ["flint", "machete", "plans", "pot"])
     ev("() => document.querySelector('#demo').click()"); pg.wait_for_timeout(3000)
     cr = ev("() => CREWVIEW.crew.things.filter(c => c.kind === 'crate').map(c => (c.slots || []).map(q => q[0]).sort().join(','))")
-    ok("every tribe's crate holds them", len(cr) == 3 and all(c == "flint,machete,pot" for c in cr), cr)
+    ok("every tribe's crate holds them", len(cr) == 3 and all(c == "flint,machete,plans,pot" for c in cr), cr)
     N = ev("() => CREWVIEW.bots().length"); had = set(); t0 = ev("() => performance.now()")
     for i in range(12):
         pg.wait_for_timeout(5000)

@@ -44,7 +44,7 @@ B = ev("() => G.SURVIVOR_BUILDS"); check("the Build list has the trail torch: 1 
 ev("() => { const f = G.S.flags; f.hand = null; f.bamboo = 2; f.frond = 2; f.wood = 0; }"); face("up")
 check("it is in the list", build("TRAIL TORCH")); pg.keyboard.press("z"); pg.wait_for_timeout(600)
 t = things(); check("A sets its marker down", len(t) == 1 and t[0]["kind"] == "site" and t[0]["makes"] == "ttorch", t); pg.wait_for_timeout(300); L.shot(o + "1_site.png")
-pg.keyboard.press("z"); pg.wait_for_timeout(700)
+pg.keyboard.down("z"); pg.wait_for_timeout(420); pg.keyboard.up("z"); pg.wait_for_timeout(700)
 if items(): pick("GIVE") or pick("ADD") or pg.keyboard.press("z"); pg.wait_for_timeout(600)
 close()
 g = ground(); check("giving it its bamboo builds it: an unlit trail torch stands there, and the fronds are left alone", len(g) == 1 and g[0][0] == "ttorch" and len(things()) == 0 and F("bamboo") == 1 and F("frond") == 2, [g, things(), F("bamboo"), F("frond")]); pg.wait_for_timeout(300); L.shot(o + "2_built.png")
