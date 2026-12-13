@@ -6409,6 +6409,13 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **Step 3 is the show's three rounds** (16:30, Tom asked to check the show; Tom: "Yes, that's right ... in that proper order"): opening
   statements, each finalist; then each juror's turn, a question to one finalist or all, or a speech; then closing statements, each
   finalist. Then the jury votes. (As the research table had it, line "Final Tribal Council".)
+- **Fire-making is a step inside the regular Tribal event** (16:31 to 16:32). Claude first picked an event of its own; Tom asked whether it
+  sits inside the Final Tribal; neither: on the show it is the final four's Tribal, the night before the Final Tribal, in place of the
+  vote. So **the Tribal event always carries a fire-making step, and the host skips it every time but the final four's** (Tom: "the fire
+  making would just always sit in a tribal council event. And the host would just skip it pretty much every time except for the last
+  one"). There: the last immunity winner picks who they take; the other two make fire (the mini game, on their phones); first rope
+  through raises the flag; the loser goes straight to the jury. Fits 2026-12-?? ("a season setting, at the final four ... on the
+  schedule it looks like a Tribal").
 
 ### 2026-12-13, 16:14 to 16:17 (call): the journal book: tearing out a page. A DECISION, NOT BUILT
 - Why the cue line moves (16:13, more): Tom, "I feel like people don't really see it up there." Above the backpack it sits between the
