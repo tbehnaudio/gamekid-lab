@@ -6389,6 +6389,26 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 15:47 to 15:56 (call): the button standard, continued: tap A puts the hand's thing in. DECISIONS AND PICKS, NOT BUILT
+- **Hold A at a crate (15:36) is REPLACED.** Tom asked what hold A does today (at a build: all that applies, hand and backpack) and saw
+  the wrinkle: a hold that empties the backpack at a build but only the hand at a crate. So **hold A is only the build's "put in all"**.
+- **A tap of A with something in your hand puts it into what is in front of you:** one piece into a build (as built), the thing into a
+  crate, an offer to a player (below). Tom: "if you were holding something and then walked up to a crate, it would go in it ... if you
+  had something in your hand and you went up to a crate and you wanted to pull something out of it, then whatever's in your hand would
+  fall out anyway."
+- **At a crate (Claude's pick, Tom leaning: "I kind of like the idea of being able to put things in something fast"; TO CONFIRM):** a tap
+  with something in your hand puts it in a free square and opens the view, so you see where it went and can take what you came for. Full:
+  it only opens, and you swap by touch. Empty hand: a tap opens it.
+- **At a build, a thing it does not want stays in your hand** (Tom): holding a fish with bamboo in the pack, a tap does nothing; a hold puts
+  the bamboo in and the fish stays in your hand.
+- **A note, an idol or an advantage never goes into a crate** (Tom, 15:56: "we should just not allow it. If you try to put a note into a
+  ... crate, you just open and look in it"). Weighed and dropped: notes in a crate as parcels, readable by all, takeable by the owner
+  (Tom: someone "could fill a crate up with their own notes and then lock the crate down"), and others moving them out (that would put a
+  parcel in a hand that does not own it).
+- **Giving (Claude's pick, TO CONFIRM):** from your hand, out in the world (Tom: "I think it should be in your hand"), a tap of A on a
+  player offers the thing; they take it. Open: when their hand is full (Claude's pick: the offer waits till they have packed it).
+- The line over the screen changes with what you hold: "A Put in", "A Open" (a few words, not a description).
+
 ### 2026-12-13, 15:37 to 15:46 (call): the button standard, A and A2. A DECISION, NOT BUILT (the parts not already so)
 - Tom: "I think we need to keep thinking about our button mechanics ... to try to get like a healthy standard."
 - **A acts on what is in front of you.** Tap: pick up a loose thing, or use a thing (open a crate, sit, agree a spot, add the one piece in
