@@ -6389,6 +6389,19 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 12:47 to 12:48 (call): the hammock is right at any hour. A DECISION, NOT BUILT
+- From the old list (2026-12-04: "Reward only. Comfort."; a sleep and a lounge thing, night and day; "let's not do anything with the
+  hammock yet").
+- Claude, with today's rest mode: the mat is the proper place at night and the chair by day; the hammock is the one place proper for both.
+  Left in it, you get all of the fire's pay through the night and the day without coming back to move. One hammock holds one player.
+  No extra boost to start: never having to move is the boost. Tom: "the hammock is basically like ... anything goes"; "Yes, that's how
+  the hammock should work."
+- In the rest-mode table (12:27): the hammock, all by night and all by day.
+- Not yet said: where it is hung, what sleep points of its own it pays, and what Break does to it (Claude's pick, asked: like the tarp,
+  it comes down and is not lost).
+- Also (12:47): Zorro's sword "would only break the thing that it's swinging at." Already so, and tested (call_0727_host_test: the chair
+  beside the one he swings at still stands). A swing at a shelter takes its roof and walls together, as Break does for one shelter.
+
 ### 2026-12-13, 12:43 to 12:45 (call): the tarp. A DECISION (what it does not do), the build LOGGED, NOT BUILT
 - From the old list (2026-12-09, 2026-12-10): the tarp is won, never made; on a frond roof it keeps everyone under it dry and stops the
   roof wearing. Today it is on the host's item list and does nothing.
