@@ -6389,6 +6389,20 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 11:56 to 11:58 (call): the journal is a container. A DIRECTION, NOT BUILT (still being talked through)
+- Tom: "Could the journal be its own container. Like the journal could have slots to hold your notes". Then: "Let's make it so that it can
+  be put down and left. So the journal is ... turning into its own little container ... gives us room to add different slots to it like
+  pages for notes, pages for whatever."
+- So: the journal is a book with slots. A found note is kept in it and read there, and is still a real thing: taken out, it can be handed
+  over, shown or set down (a parcel again). One container system, three looks: backpack, crate, book. This is how "notes go in the
+  journal" (11:12) works.
+- The journal can be set down and left. Fits 2026-12-04: an owned thing "can be put anywhere, but only the owner can hold" it; "a thief
+  can read the journal but cannot take it".
+- OPEN, being discussed, nothing decided: a parcel lying on the ground. As the rules stand nobody but its owner can take it (idols and
+  advantages cannot be stolen, 2026-12-04). Claude's lean on the call: safe on you and in your backpack, fair game on the ground, as on
+  the show when an idol is hidden again and found. Tom has not answered; "what makes sense for our game and ... for the show".
+- OPEN: whether a note in a journal that is lying about can be read or taken by whoever opens it.
+
 ### 2026-12-13, 11:55 (call): the wrapped parcel, said again. STILL NOT BUILT
 - Going through the old list. Tom, in his words: "in your hand or on the ground, all advantages, notes, and idols look the same, like a
   little leather parcel. But in your backpack view, they look like what they actually are." Same as 2026-12-11, 20:02; new: leather.
