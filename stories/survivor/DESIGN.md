@@ -6388,6 +6388,18 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 07:03 to 07:07 (call): hold A2 puts it in your backpack. LOGGED, NOT BUILT
+- Tom: "there's not a way to just pick up one bamboo and then like press a button and have it go into your backpack." So, for everyone: a
+  held A2 puts what is in your hand into the backpack (the first free square); a tap still sets it down. Zorro's sword is the one
+  exception: a hold puts it on his hip ("pressing and holding for everything would be put it in your backpack except for Zorro's sword").
+  Backpack full or not on: nothing goes in, and the backpack button gives its shake.
+- The spear with fish on it: the first hold slides all the fish off into the backpack, as many as fit; the next hold packs the empty spear
+  ("Yeah, that's even better").
+- To mind at the build: a held A2 with empty hands stays the reach (shaking trees); with A2 able to hold for everyone, its tap fires on the
+  let-go (as Zorro's does now), so a hold never sets the thing down first.
+- Putting the backpack on: as Tom said at 07:02, everything goes in if there is room, the fish first, then the spear (left in the hand
+  while fish are left on it). Claude had suggested the spear always stays in the hand; Tom did not take that up, so the 07:02 rule stands.
+
 ### 2026-12-13, 07:01 (call): a full backpack, fish on the spear. A DECISION (mostly so; one fix LOGGED, NOT BUILT)
 - "They just stay on the spear, nothing is lost": putting the backpack back on moves the speared fish in as far as there is room; the rest
   stay on the spear in your hand till there is room (game_dive.js, the `survivorPackOn` wrap). Nothing drops.
