@@ -6393,6 +6393,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - Asked where the heap of a raft broken out in the water ends up (Claude: the camp's own shore, as an empty raft drifts in), Tom: "Yeah,
   the pile I would expect to wash up to the shore." So it drifts in the same way the empty raft does (crew.js `watchRafts`: a tile every
   `TUNE.raft.drift` seconds, straight to the shore) and stops in the shallows beside land, where a raft is built, to be mended there.
+- Tom: "They wouldn't be able to pick it up though, right? It would just wash to the shore and then you would be able to refill it right
+  there." Right: a heap can't be picked up (already so, as any heap); it is refilled where it washes up.
 
 ### 2026-12-13, 09:19 (call): no limit on Zorro's knockback. A DECISION (already so)
 - Asked whether to give a knocked player a short break before another swing moves them (Claude's pick), Tom: "No, Zorro could bully them
