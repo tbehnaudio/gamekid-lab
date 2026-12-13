@@ -6389,6 +6389,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 07:21 (call): only Zorro has the sword. LOGGED, NOT BUILT
+- Tom: "No. Only Zorro can have the sword. It's just a prop for Zorro." So a sword lying on the ground can't be picked up, given, traded
+  or stolen by a player; only the host takes it back. Checked: Zorro can tap A2 to lay the sword down (moves.js `putDown`), and nothing
+  yet stops a player grabbing it. To build: the sword is host-only everywhere a thing changes hands.
+
 ### 2026-12-13, 07:19 (call): the merge list lives in the Merge event. LOGGED, NOT BUILT
 - Settles the clash with 2026-12-08. Tom: "moving it to the event ... it's definitely going to need to happen. And having a little
   shortcut list right there is exactly what we've been doing with the event." So **no "Tribes merge with" setting** (dropped). **The
