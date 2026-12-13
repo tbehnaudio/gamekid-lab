@@ -6389,6 +6389,15 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 12:50 (call): the bucket goes in, simply. A DECISION (add it), the details loose, NOT BUILT
+- From the old list (2026-12-08: a bucket that holds two canteen loads, so one carry fills the pot; "later"). Claude's catch: the pot's two
+  canteens were liked as a reason to go to the well together, and a bucket lets one player do it alone; pick, a reward to win.
+- Tom: "Let's make the bucket, we can add it and it can be something that gives a player like, I don't know, three bucketfuls of water. I
+  don't know. We can add the bucket and then do something with it later."
+- So: the bucket is added as a thing that carries water, more than a canteen. Claude's reading of the number, to tune: it holds three
+  canteen loads (one carry fills the pot with one to spare). Whether it is won or made was not answered; to start it is on the host's
+  item list, like the tarp (given, not made). More uses later.
+
 ### 2026-12-13, 12:47 to 12:48 (call): the hammock is right at any hour. A DECISION, NOT BUILT
 - From the old list (2026-12-04: "Reward only. Comfort."; a sleep and a lounge thing, night and day; "let's not do anything with the
   hammock yet").
