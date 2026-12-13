@@ -6389,6 +6389,14 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 13:55 (call): the crate's own view reuses the backpack's. A DECISION, NOT BUILT
+- From 11:12 ("The crate needs a visual view just like the backpack"). **The crate view is the backpack screen reused**: the same squares,
+  the same tap-to-move, drawn as a wooden crate. Tom: "That sounds about right ... we can do an art pass later."
+- Fitting the rules already set (Claude's corrections to what was said on the call): a crate holds **4** things (RULES, Containers), so
+  the view shows 4 squares, not more room; and anyone can open a crate, any tribe, as any container (no tribe lock, as mats can be
+  stolen). Day one's crate (machete, pot, flint) plus the shelter plans is exactly 4; more starting gear already means more crates
+  (2026-12-04).
+
 ### 2026-12-13, 13:46 to 13:50 (call): use and add on two presses (tap A uses, hold A adds). A DECISION (13:52), NOT BUILT
 - One plan covers the whole shelter: the plans only choose the spot; walls and roof are the next stages of that site, upgraded in place
   (Tom: "That works"). Only the first step needs the whole tribe.
