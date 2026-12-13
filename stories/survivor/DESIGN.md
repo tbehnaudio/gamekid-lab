@@ -6389,6 +6389,20 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 12:24 to 12:26 (call): rest mode follows the island clock, hour by hour. A DECISION (the shape), NOT BUILT
+- Claude had asked whether how you logged off should be judged once, at that moment. Tom: "if it's the nighttime, it goes by the nighttime
+  rules. If it's the daytime, it goes by the daytime rules ... if you put yourself to sleep at the ... end of a nighttime, then you need to
+  come in sooner and put yourself properly for the daytime." Claude's "judged at log-off" is dropped.
+- **So the fire's pay while you are away is worked out each hour from where your player is and what the island clock says:** at night the
+  mat is the proper place; by day the chair or the bench is, and the mat pays less (12:22). Left on your mat, you are paid in full till
+  dawn and less after it, until you come back and sit.
+- Fits what is already so (2026-12-10, 20:22): 7 hours of light and 5 of dark, two cycles a real day; "the mat pays [at night], the chair
+  does not"; a chair pays by day, 2 hours a day.
+- What it means (C): nobody can be placed right for a whole real night's sleep. Eight real hours away crosses a dusk or a dawn, so a
+  player always spends part of it in the lesser spot unless they look in. The simulator's numbers at 12:22 assume a player away always
+  sits where it pays best that hour; real players will do a little worse than that.
+- Asked: a chair at night. Today it earns no rest points at night. For the fire, Claude's pick: half, the mirror of the mat by day.
+
 ### 2026-12-13, 12:22 (call): by day a chair pays the fire in full, the mat less. A PROPOSAL WITH NUMBERS, NOT DECIDED, NOT BUILT
 - Asked whether lying on a mat by day counts as resting, Tom: "in Survivor, a lot of them do lounge on their mats during the day ...
   building a chair needs to have a reason. So maybe resting during the day in a chair does ... still give you a day bonus. And if you're
