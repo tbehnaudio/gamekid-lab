@@ -6389,6 +6389,19 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 15:37 to 15:46 (call): the button standard, A and A2. A DECISION, NOT BUILT (the parts not already so)
+- Tom: "I think we need to keep thinking about our button mechanics ... to try to get like a healthy standard."
+- **A acts on what is in front of you.** Tap: pick up a loose thing, or use a thing (open a crate, sit, agree a spot, add the one piece in
+  your hand). Hold: put into the thing in front (15:36). Facing nothing, a hold does nothing.
+- **A2 is your hand.** Hold: into your backpack (a note: your journal), wherever you stand. Tap with something in your hand: set it down
+  (in the shallows it lies on the bottom). Tap with an empty hand: grab what is in front of you.
+- Checked in the code (Tom asked): A on a loose thing with full hands puts what you hold into the backpack, or with no slot free swaps it
+  onto that spot (2026-12-07, as built); A2 with empty hands already grabs a loose thing as A does.
+- **If A uses it, A2 grabs it.** A crate, sack or basket: A opens, A2 grabs (built 15:29). **A chair or a bench: A sits, A2 picks it up**
+  (Tom: "A2 would be what you would need to pick it up. because A would be interacting with it and sitting in it"). With the carrying
+  rules of 2026-12-07 (one person a chair, two a bench, the whole tribe the shelter), NOT BUILT.
+- Still open: giving a thing to another player (today GIVE on the backpack screen).
+
 ### 2026-12-13, 15:31 to 15:36 (call): hold A is "put it into the thing in front". A DECISION, NOT BUILT
 - Tom: "we can use hold A just as sort of our idea of putting something into something else ... are you standing in front of the crate?
   Then holding A, put something from your hand into the crate. Or are you standing in front of a build? Then holding A puts whatever's
