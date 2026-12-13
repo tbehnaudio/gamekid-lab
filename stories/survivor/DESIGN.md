@@ -6388,6 +6388,18 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-12, 23:11 to 23:18: Zorro from Tom's 24-frame turnaround. LOGGED, NOT BUILT
+- Tom's sheet: front, back, left, right x no sword / sword at hip / sword in hand x arms down / arms out (7 of them new). "How hard would it
+  be to update the zorro sprite and sword ... rig it as required ... respect the rules and proportions, and color break ups." Not a drop-in:
+  "arms out" is the reach already in the game; the sword swing is new; the sheet has no walking frames ("analyze it, break it up as needed").
+- Colours: Zorro keeps his own shades ("So you could use his colors"), the rest of the game stays in its 16: black, two dark greys (the hat
+  band and belt, lit side lighter, shadow side darker; boots), the sword grey, two skin tones, white eyes. Taken from the sheet pixel for pixel.
+- The sword is a real item in three places (backpack, left hip, right hand), each place its own frames from the sheet, so his rules hold
+  (right hand, left hip, tip between the feet, hidden by his body as drawn, never through him); everyone sees the same frame.
+- Walking: his body as drawn, the feet stepping (two frames a direction), as the cast walk.
+- Open: put away to the hip or the backpack (Claude: the hip); the swing for show or a cut like the machete; the brim's second shade (the
+  sheet reads the brim solid black; the two shades are on the band above it) and the lighter crown top in the front arms-out frame.
+
 ### 2026-12-12, 22:30: the dive floor in blocks, from Tom's drawing. A DECISION, BUILT
 - Tom sent a drawing: "no more bedrock. this is the design i want now"; "dive distance not to scale ... you will have to make deeper ...
   this is just illustration of idea and feel ... you will make beautiful like the map". So the depths stay as they were; the look follows
