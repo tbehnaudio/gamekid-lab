@@ -25,7 +25,7 @@ with sync_playwright() as p:
     ok("Events has Exile, after Tribal Council", lst[:4] == ["opening", "challenge", "tribal", "exile"], lst)
     # ---- Exile: send
     click("#tab-live [data-ev=exile]"); st = ev("() => [...document.querySelectorAll('#tab-live [data-stage]')].map(b => [b.textContent.replace(/^[0-9\\u2713]/, ''), b.disabled])")
-    ok("Exile's stages: Send to Exile, then Rejoin (locked until someone is there)", st == [["Send to Exile", False], ["Rejoin", True]], st)
+    ok("Exile's stages: Send to Exile, and Rejoin, each its own loop, both open (2026-12-13: events always close; Rejoin says when nobody is there)", st == [["Send to Exile", False], ["Rejoin", False]], st)
     ok("How is Cinematic to start with", ev("() => document.querySelector('#evhow .on').textContent") == "Cinematic")
     ok("nobody picked: Send is off", ev("() => document.querySelector('#exsend').disabled"))
     click("#exwho [data-exile='%s']" % A); ev("() => [...document.querySelectorAll('#evhow button')].find(b => b.textContent === 'Snap').click()"); pg.wait_for_timeout(200); pg.screenshot(path=SH + "1_exile_send.png")
@@ -77,9 +77,9 @@ with sync_playwright() as p:
     ev("() => document.querySelectorAll('#exto button')[2].click()"); pg.wait_for_timeout(200); ev("() => [...document.querySelectorAll('#evhow button')].find(b => b.textContent === 'Snap').click()"); click("#exback"); pg.wait_for_timeout(2600)
     t1 = ev("(n) => CREWVIEW.crew.season.cast.find(c => c.name === n).tribe", A)
     home = ev("(n) => { const p = CREWVIEW.whereIs(n); return Math.max(Math.abs(p.x - p.home.x), Math.abs(p.y - p.home.y)); }", A)
-    ok("joined another tribe: its buff, at its camp, back in the game; Exile is over", t1 != t0 and home <= 6 and ev("(n) => CREWVIEW.standOf(n)", A) == "in" and ev("() => document.querySelector('#tab-live [data-stage=back]').disabled"), [t0, t1, home])
+    ok("joined another tribe: its buff, at its camp, back in the game; Exile is over", t1 != t0 and home <= 6 and ev("(n) => CREWVIEW.standOf(n)", A) == "in", [t0, t1, home])   # (Exile is over: their standing is in; the Rejoin stage stays open and says nobody is there, 2026-12-13)
     # ---- Move by hand off Exile also ends it
-    click("#exwho [data-exile='%s']" % names[2][0]); ev("() => [...document.querySelectorAll('#evhow button')].find(b => b.textContent === 'Snap').click()"); click("#exsend"); pg.wait_for_timeout(2500)
+    click("#tab-live [data-stage=send]"); click("#exwho [data-exile='%s']" % names[2][0]); ev("() => [...document.querySelectorAll('#evhow button')].find(b => b.textContent === 'Snap').click()"); click("#exsend"); pg.wait_for_timeout(2500)
     ev("(n) => CREWVIEW.movePlayerHome(n)", names[2][0]); pg.wait_for_timeout(2500)
     ok("moved off Exile by hand with Move: back in the game too", ev("(n) => CREWVIEW.standOf(n)", names[2][0]) == "in")
     # ---- Tribal has Bring them in
