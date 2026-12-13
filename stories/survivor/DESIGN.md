@@ -6389,6 +6389,25 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 12:22 (call): by day a chair pays the fire in full, the mat less. A PROPOSAL WITH NUMBERS, NOT DECIDED, NOT BUILT
+- Asked whether lying on a mat by day counts as resting, Tom: "in Survivor, a lot of them do lounge on their mats during the day ...
+  building a chair needs to have a reason. So maybe resting during the day in a chair does ... still give you a day bonus. And if you're
+  using your ... pad in the day, you should probably get less points. And the mat at night is the proper thing to use at night ... the full
+  score for that. So how would you fit in the economy putting the mat as lower during the day?"
+- Today's dials: a mat 0.25 an hour asleep at night (0.35 on the platform, 0.5 under the roof); a chair 0.25 an hour, 2 hours a day; a
+  bench 1 an hour each for two, 2 hours a day; the fire up to 3 an hour for the tribe.
+- **Claude's proposal:** the share of the fire's pay you get while away, by how you left your player:
+  - asleep on your mat at night: all of it
+  - sitting in a chair or on the bench by day: all of it (and the seat's own points, as now)
+  - lying on your mat by day: half (no rest points of its own by day, as now)
+  - anywhere else: none
+  One new dial, `TUNE.rest.dayMat` 0.5.
+- **Run** (`node tools/survivor_sim.js --rest`; hardcore / core / casual): the mat by day at half 100 / 86 / 75; at a quarter 100 / 86 / 75;
+  at half with a casual player forgetting half the time 100 / 86 / 70. Today 100 / 87 / 76.
+- What it shows (C): a small step (a casual player 19 to 29 points of 1,444 a season), because a tribe in the simulator has its chairs and
+  bench early and there are seats for most of those away. With no seats built it is the whole of the day's fire pay halved: that is the
+  chair's reason. Half is the pick: felt, not harsh.
+
 ### 2026-12-13, 12:19 to 12:21 (call): REST MODE as the one rule for the fire, run in the simulator. A TRIAL (the rule is not built)
 - Tom: "that's probably the idea that you should use to test the economy"; "that almost should be the way that it works no matter what, in
   the merge and beforehand ... we could end up just using that as one rule"; "that still rewards the team but then it also only would
