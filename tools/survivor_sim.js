@@ -234,7 +234,7 @@ function season(playId, n) {
            pays you in full if you left your player resting, else nothing. REST: { keep: [hardcore, core, casual] the share of times each kind
            remembers to, seats: true = by day only a chair or bench seat counts (by night, a mat) }. One draw a player a half day. */
         const away = people.filter(q => !up.includes(q)), seatsN = (S.built.chair || 0) + (S.built.bench ? 2 : 0), rests = p => { if (!REST) return FIREAWAY; const kind = [0, 0, 1, 1, 2, 2][p.k % 6], draw = (((p.k + 1) * 7919 + d * 104729 + (night ? 1 : 0) * 1299709 + OFFSET * 15485863) % 1000) / 1000;
-          if (draw >= REST.keep[kind]) return 0; if (night) return p.mat ? 1 : 0; return REST.seats ? (away.indexOf(p) < seatsN ? 1 : 0) : (p.mat || seatsN > 0 ? 1 : 0); };
+          if (draw >= REST.keep[kind]) return 0; if (night) return p.mat ? 1 : 0; if (away.indexOf(p) < seatsN) return 1; return REST.seats ? 0 : REST.dayMat != null ? (p.mat ? REST.dayMat : 0) : (p.mat || seatsN > 0 ? 1 : 0); };   // dayMat: the share a mat gives by day (Tom, 12:22: a chair by day the full bonus, the mat by day less, the mat at night full)
         people.forEach(p => { const k = up.includes(p) ? 1 : rests(p); p.fire = (p.fire || 0) + k * hp / people.length; S.firePts += k * hp / people.length; }); } else S.firePts += hp; S.fire -= dt; h -= dt; if (dt <= 0) break; } }
       if (PL.sits && S.built.bench && hr < T.sleep.pairHours) people.slice(0, 2).forEach(p => { p.sat += T.sleep.pair; });
     }
@@ -323,6 +323,8 @@ const restTrial = () => { const kinds = L => [0, 2, 4].map(i => (L[i] + L[i + 1]
   const run = (label, on, rest) => { FIREON = on; REST = rest; try { const E = avg10(eachAt), t = kinds(E.map(tot)), f = kinds(E.map(e => e.fire)); return { label, total: t.map(Math.round), share: t.map(v => Math.round(100 * v / t[0])), fire: f.map(Math.round) }; } finally { FIREON = false; REST = null; } };
   return [run('today: the fire is shared', false, null), run('away pays nothing (2026-12-10)', true, null),
     run('rest mode, everyone always rests', true, { keep: [1, 1, 1] }), run('rest mode, by day only a seat counts', true, { keep: [1, 1, 1], seats: true }),
+    run('rest mode, mat by day pays half', true, { keep: [1, 1, 1], dayMat: 0.5 }), run('rest mode, mat by day pays a quarter', true, { keep: [1, 1, 1], dayMat: 0.25 }),
+    run('mat by day half, casual forgets half, core a tenth', true, { keep: [1, 0.9, 0.5], dayMat: 0.5 }),
     run('rest mode, casual forgets half, core a tenth', true, { keep: [1, 0.9, 0.5] }), run('rest mode, casual forgets three in four, core a quarter', true, { keep: [1, 0.75, 0.25] })]; };
 /* TEN SEASONS, AVERAGED (Tom, 2026-12-10: "It does suit me"). One season is one draw of luck: each of the ten has its own rain (a tenth of
    the hours wet, C) and its own turn of who is on which hours; every number is the mean of the ten. */
