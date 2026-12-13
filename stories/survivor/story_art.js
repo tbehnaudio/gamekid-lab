@@ -612,6 +612,13 @@
   /* THE RAFT, RIDDEN (game_raft.js; Tom, 2026-12-12: "when you build the raft, it just comes with the paddles ... they just paddle
      themselves technically and your character just kind of sits there"). Bamboo poles lashed side by side under the person, a paddle on
      each side that dips in turn as it moves. */
+  /* THE SNORKEL, WORN (Tom, 2026-12-12, 18:49: "Yep. Exactly."): a mask over the eyes and the tube up one side; from behind, the strap */
+  G.addAddon('mask', function (p, dir, f, m) {
+    const t = m.top, L = dir === 'left';
+    if (dir === 'up') { p.rect(4, t + 3, 8, 1, C.IN); p.rect(11, Math.max(0, t - 1), 1, 4, C.IN); p.px(11, Math.max(0, t - 1), C.RB); return; }
+    if (dir === 'down') { p.rect(5, t + 2, 6, 3, C.IN); p.rect(6, t + 3, 1, 1, C.SK); p.rect(9, t + 3, 1, 1, C.SK); p.px(7, t + 3, C.SK); p.px(8, t + 3, C.SK); p.rect(11, Math.max(0, t - 1), 1, 5, C.IN); p.px(11, Math.max(0, t - 1), C.RB); return; }
+    const x = L ? 4 : 9; p.rect(x, t + 2, 3, 3, C.IN); p.px(x + 1, t + 3, C.SK); const tx = L ? 9 : 6; p.rect(tx, Math.max(0, t - 1), 1, 5, C.IN); p.px(tx, Math.max(0, t - 1), C.RB);
+  });
   G.addAddon('raft', function (p, dir, f, m) {
     const y = m.bodyY + 5, side = dir === 'left' || dir === 'right';
     p.rect(0, y, 16, 6, C.IN); for (let k = 0; k < 4; k++) p.rect(1 + k * 4, y + 1, 3, 4, k % 2 ? C.AM : C.BT); p.rect(0, y + 2, 16, 1, C.WN);   // the poles and a lashing across

@@ -75,7 +75,7 @@
     advantage: { word: 'ADVANTAGE', cat: 'Advantages', host: 'Advantage', secret: true, special: true },
     note: { word: 'NOTE', cat: 'Advantages', host: 'Note', secret: true, special: true },   // special: kept in the open space under the backpack's nine squares, taking none of them (Tom, 2026-12-12: "what if idols, advantages, and notes and things like that got their own special slots?")
     key: { word: 'KEY', cat: 'Advantages', host: 'Key', secret: true, special: true },   // A KEY (Tom, 2026-12-12: "a little lock and key game where you find the key and then now you have the key and you're the only one who can go down there"; "a key would go into the advantage area ... and then there would be ... a corresponding hiding place"): it opens its own hiding place and no other
-    snorkel: { word: 'SNORKEL', cat: 'Gear', host: 'Snorkel', pile: 'Snorkel', pileAt: 299 },   // a reward: on the surface over the deep, B2 and you float with your face in the water, the side view, as long as you like (Tom, 2026-12-11 and 12)
+    snorkel: { word: 'SNORKEL', cat: 'Gear', host: 'Snorkel', pile: 'Snorkel', pileAt: 299 },   // worn, not held (in the backpack = on your face): over the deep, A puts your face in the water, the side view, look only, as long as you like; A again looks up (Tom, 2026-12-11 and 12)
     ctile: { word: 'TILE', handsOnly: 5 },   // a tile of the tile hunt, in the hands (Tom, 2026-12-11): it lies blank, in its tribe's colour
     /* not in the host's list: made, owned or found in the game */
     canteen_f: { word: 'FULL CANTEEN', pile: 'Canteen, full', pileAt: 20, owned: 'CANTEEN' },
