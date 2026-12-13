@@ -5,7 +5,7 @@
    browser by stories/survivor/tests/events_data_test.py (CREWVIEW.eventsMissing). */
 const E = require('../stories/survivor/events.js'), bad = []; let n = 0;
 const ok = (good, what) => { n++; if (!good) bad.push(what); };
-const STANDS = ['out', 'leave', 'exile', 'sit'], ids = new Set();
+const STANDS = Object.keys(E.STANDINGS || {}).filter(k => k !== 'in').length ? Object.keys(E.STANDINGS).filter(k => k !== 'in') : ['out', 'leave', 'exile', 'journey', 'sit'], ids = new Set();
 const EV_KEYS = ['id', 'name', 'icon', 'leaves', 'ready', 'stays', 'trip', 'free', 'over', 'reset', 'locked', 'stages'];
 const ST_KEYS = ['id', 'name', 'early', 'arrive', 'doneWhen', 'undo', 'blocked', 'controls', 'panel'];
 const C_KEYS = { status: [], who: ['of', 'key', 'as', 'id', 'attr'], where: ['place'], how: [], left: [], option: ['label', 'from', 'key', 'first', 'id'], line: ['line', 'text', 'hint', 'id'], button: ['label', 'do', 'needs', 'id', 'cls'] };
