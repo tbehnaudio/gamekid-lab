@@ -101,7 +101,7 @@
   const held = () => G.input && G.input.held && ['up', 'down', 'left', 'right'].some(d => G.input.held(d));
   const stepOpen = (dx, dy) => { const P = G.player, x = P.tx + dx, y = P.ty + dy, t = G.map.t[y] && G.map.t[y][x]; return typeof t === 'string' && !G.SOLID.has(t) && !G.things.blocked(G.mapId, x, y) && !G.npcs.some(n => n.map === G.mapId && !n.hidden && n.tx === x && n.ty === y); };
   const step = (dx, dy, dir) => { const P = G.player; P.dir = dir || P.dir; P.mx = dx; P.my = dy; P.prog = 0; P.moving = true; P.speed = 1; };
-  let wasMoving = false, lastDir = null, glideLeft = 0, still = 0, driftAt = 0, drifting = false, gliding = false;
+  let shakeSeen = 0, wasMoving = false, lastDir = null, glideLeft = 0, still = 0, driftAt = 0, drifting = false, gliding = false;
   function swimFrame() {
     if (G.state.scene !== 'world' || !G.map || !G.map.world || !G.S) return;
     const P = G.player, f = F();
@@ -110,6 +110,10 @@
     else { if (G.SOLID === SWIM_SOLID) G.SOLID = FOOT; wasMoving = P.moving; return; }   // in the boat: the boat's own rules (world.js)
     if (f.raft) { wasMoving = P.moving; return; }                                       // on the raft: game_raft.js
     const sw = swimming();
+    /* a lit torch into the sea goes out; you swim on carrying it, like a spear or a frond (Tom, 2026-12-12, 18:49) */
+    if (sw && (f.hand === 'ttorch_l' || f.hand === 'torch_l')) { f.hand = f.hand === 'ttorch_l' ? 'ttorch' : 'torch'; f.handLit = null; G.audio.sfx('bump'); G.toast('THE TORCH WENT OUT'); G.autosave(); }
+    /* the backpack button's little shake (survivor.html, .sv-shake) */
+    if (G.survivorPackShake && G.survivorPackShake !== shakeSeen) { shakeSeen = G.survivorPackShake; const k = document.querySelector('#gk-pad [data-k=start]'); if (k) { k.classList.remove('sv-shake'); void k.offsetWidth; k.classList.add('sv-shake'); setTimeout(() => k.classList.remove('sv-shake'), 450); } }
     if (sw && P.moving && P.speed > 1) P.speed = 1;                                         // half walking speed, on top and under
     if (storm() && inWater() && !G.busy) { ashore('THE SEA IS CLOSED IN A STORM'); return; }
     if (G.busy || G.dlg || G.listUI) { wasMoving = P.moving; return; }

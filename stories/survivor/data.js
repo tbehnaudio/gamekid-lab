@@ -1000,7 +1000,7 @@
   function receive(d) {                                          // a thing given into this backpack: by the host, or by a player beside you (gifts)
       /* ANY ITEM, WHOLE (Tom, 2026-12-03: "I want all items to be able to go into the backpack ... And be taken out of the backpack. As
          a whole item"). What the game knows counts as itself; anything else (a fire pit, a fern) is carried whole, by name. */
-      const f = F(); if (d.find) (f.finds = f.finds || []).push({ name: d.find.name, text: d.find.text || '', item: d.find.item || 'note' }); else if (d.item === 'idol') f.moreIdols = (f.moreIdols || 0) + 1; else if (d.item === 'note') f.notes = (f.notes || []).concat(['']); else if (WORD[d.item]) f[d.item] = (f[d.item] || 0) + 1;
+      const f = F(); if (d.find) (f.finds = f.finds || []).push(Object.assign({ name: d.find.name, text: d.find.text || '', item: d.find.item || 'note' }, d.find.key ? { key: d.find.key } : {})); else if (d.item === 'idol') f.moreIdols = (f.moreIdols || 0) + 1; else if (d.item === 'note') f.notes = (f.notes || []).concat(['']); else if (WORD[d.item]) f[d.item] = (f[d.item] || 0) + 1;
       else { f.carry = f.carry || {}; const c = f.carry[d.item] = f.carry[d.item] || { name: d.name || d.item, n: 0 }; c.n++; }
       const w = WORD[d.item] || String(d.name || d.item).toUpperCase(); G.toast(GIVEN(d.item) + w); G.audio.sfx('select'); wire.lastSent = ''; if (G.autosave) G.autosave();
   }

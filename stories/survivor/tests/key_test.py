@@ -55,6 +55,13 @@ s3 = shake(1); pg.wait_for_timeout(1500)
 for j in range(4):
     if ev("() => !!G.dlg"): pg.keyboard.press("z"); pg.wait_for_timeout(500)
 check("with its key, one press opens the locked bush, and the key is used up", found("k_lock") is not None and not ev("() => (G.S.flags.finds || []).some(n => n.item === 'key')"), [found("k_lock"), s3, ev("() => { const P = G.player, r = G.map.world; return [r.x0 + P.tx, r.y0 + P.ty, P.dir]; }"), spot])
+# the host hands a key straight into a backpack, and it knows which hiding place it opens (2026-12-12, 18:28)
+ev("() => new BroadcastChannel('survivor-island').postMessage({ t: 'give', item: 'key', name: 'Key', find: { name: 'KEY', text: '', item: 'key', key: 'k_other' } })"); pg.wait_for_timeout(900)
+for i in range(4):
+    if not ev("() => !!(G.busy || G.dlg || G.listUI)"): break
+    pg.keyboard.press("z"); pg.wait_for_timeout(300)
+gk = ev("() => (G.S.flags.finds || []).filter(n => n.item === 'key').map(n => n.key)")
+check("a key the host gives lands in the backpack and opens its own place", gk == ["k_other"], gk)
 check("no page errors", not errs, errs)
 print("\nkeys: " + ("ALL PASS" if not fails else "%d FAILED: %s" % (len(fails), fails)))
 L.close()
