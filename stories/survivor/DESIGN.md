@@ -6402,7 +6402,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **Big fish only over the deep** (game_fishing.js `raftOn`, crew_bots.js): the raft's quick bites and big fish only where you float over 'W'.
 - **One school** (game_dive.js `T`): the fish swim by the wall clock, so divers at one spot see the same fish; the count was shared already.
 - **The moonlit glint** (game_dive.js, story_art.js, crew.js): at night a thing hidden under the water twinkles where it lies; by day nothing
-  shows. The host's hiding card has "Under the water, glints at night", Yes to begin with (Claude's default; his to change each time).
+  shows. The host's hiding card has "Under the water, glints at night", Yes to begin with; his to change each time. Tom (09:13): "let's
+  just have it default turned on, and we can change the default at any point." Only under the water; land is as before (a faint outline).
 - **Zorro's sword** (data.js `zorroHits`, `hostOnly`; crew.js `zorroHeard`, `knockTo`, `breakOne`): a player can't pick it up, be given it or
   trade it. His swing at a thing Break takes breaks that one thing, as Break does (Break now runs the same `breakOne` for each); at a lit
   trail torch, it goes out. At a person, the host's page pushes them a square straight back by the backpack rule (on land any open square;
