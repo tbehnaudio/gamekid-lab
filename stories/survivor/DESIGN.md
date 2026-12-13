@@ -6398,6 +6398,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - Why (Tom): "if the host does that, he'll just build him a new one ... he could just drop him a new one and it would just be funny."
 - **A swing at a player knocks them back** (07:23): "No one's dying in this game. It could just knock them back." No harm, nothing lost,
   nothing dropped: the player is pushed back a square, away from Zorro, if that square is open. Nothing like it exists yet (checked).
+- **Never into deep water** (07:24): "Knockback is just ... on land ... Maybe you could knock them back into the white though." So a push
+  may land them in the pale shallows (where you can already stand with your pack), never into the blue, off a pier, or into anything solid;
+  if the square behind is none of those, they just stay put.
 
 ### 2026-12-13, 07:21 (call): only Zorro has the sword. LOGGED, NOT BUILT
 - Tom: "No. Only Zorro can have the sword. It's just a prop for Zorro." So a sword lying on the ground can't be picked up, given, traded
