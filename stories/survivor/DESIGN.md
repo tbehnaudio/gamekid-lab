@@ -6388,6 +6388,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 06:56 (call): out of breath, you keep the fish. A DECISION (already so)
+- "Yes, keep the fish": running out of breath pops you up unharmed with the fish still on your spear (game_dive.js clears nothing at
+  OUT OF BREATH; they go into the backpack when it goes back on, as ever).
+
 ### 2026-12-13, 03:21: diagonal swimming on the phone's stick. BUILT
 - "I think the diagonal swimming wasn't working": the keys swam the slant, but the phone's stick did not. A dive is a busy moment, and in a
   busy moment the stick drops the second half of a slant (so a menu takes one press per push). Engine: `G.freeStick` lets a story's busy
