@@ -6395,6 +6395,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   - Bottom left: a wood plank. Bottom middle: a knife (machete-like). Bottom right: the pile of wood shavings (13:13).
   - Top right: a hatchet beside the right post, with something hanging from that post.
 - Open: what the plank, knife and hatchet do (striker for sparks? carve shavings? set dressing?).
+- 13:18, second sketch: the same scene framed on a phone held upright (portrait), the picture filling the screen. A horizon line runs
+  behind the posts, and a hatched ledge along the bottom holds the knife and shavings. The thing at the top right now hangs from a bar
+  across the top of the frame (hatchet or flag: open).
 
 ### 2026-12-13, 13:13 (call): fire-making, Tom's idea: spark strokes, then feed shavings at a hidden right pace. AN IDEA (Tom's), NOT BUILT
 - **Sparks stay as proposed:** "using your finger as the flint ... to scrape the sparks in a rhythm and a pattern", a "timing management
