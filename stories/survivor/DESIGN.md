@@ -6389,6 +6389,20 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 12:04 to 12:06 (call): a note has two homes: the journal, or out in the world. A DECISION, NOT BUILT
+- Tom asked for the industry standard on a note as a thing that can be in the journal, the backpack, the hand, or on the ground. Claude:
+  story games file a note away the moment it is picked up; games where players deal with each other (Minecraft's written books, Rust's
+  notes) keep notes as real things to carry, drop and hand on, which is our kind. Claude's simplification: two homes, not three. Tom:
+  "Yeah, that feels right."
+- **So a note is either in your journal, or out in the world (in a hand or on the ground). Never in the backpack's squares or its special
+  space.** It takes no item slot and never sits where someone looking into a backpack could see it. This REPLACES Claude's reading at 12:03
+  (a ripped-out page kept in the backpack) and takes notes out of the special space (2026-12-12).
+- **Hold A2 with a note in the hand files it into the journal** (the same button that packs any other thing, 07:03 today). Claude's reading,
+  to confirm: with the backpack set down the journal is not on you, so the note stays in your hand (a parcel), as on a dive.
+- **All pages in one time order** (12:04; Tom asked "since they're all going to be time stamped, should they just all go chronological?",
+  Claude: yes, one book in order, each page shows who wrote it; a bookmark later if it clutters). A leaning; Tom moved on without a no.
+- Still open: a parcel lying on the ground, taken by anyone or by its owner only.
+
 ### 2026-12-13, 12:03 (call): nobody else reads your journal. A DECISION, NOT BUILT. REVERSES 2026-12-04 and 2026-12-11
 - Tom: "We're gonna change it to that no one can read your journal. The only thing that they can see would be your advantages that are in
   your inventory ... that would just be ... too stupid for somebody to be able to read all your private messages, all your notes".
