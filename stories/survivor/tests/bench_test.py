@@ -30,13 +30,13 @@ pg.keyboard.press("z"); pg.wait_for_timeout(600); pg.keyboard.press("z"); pg.wai
 t = things(); L.shot(o + "1_site.png")
 check("placed: the site takes two tiles side by side", len(t) == 2 and sorted(q["kind"] for q in t) == ["site", "siteend"] and abs(t[0]["x"] - t[1]["x"]) == 1 and t[0]["y"] == t[1]["y"], t)
 F = lambda k: ev("(k) => G.S.flags[k] || 0", k)
-ev("() => { G.player.dir = 'right'; }"); pg.keyboard.press("z"); pg.wait_for_timeout(900); close()
+ev("() => { G.player.dir = 'right'; }"); pg.keyboard.down("z"); pg.wait_for_timeout(420); pg.keyboard.up("z"); pg.wait_for_timeout(900); close()
 site = [q for q in things() if q["kind"] == "site"][0]
 check("he has all 20 bamboo and 4 twine, but only half goes in: 10 and 2", site["got"] == {"bamboo": 10, "twine": 2} and F("bamboo") == 10 and F("twine") == 2, [site, F("bamboo"), F("twine")])
-pg.keyboard.press("z"); pg.wait_for_timeout(900); close(); site = [q for q in things() if q["kind"] == "site"][0]
+pg.keyboard.down("z"); pg.wait_for_timeout(420); pg.keyboard.up("z"); pg.wait_for_timeout(900); close(); site = [q for q in things() if q["kind"] == "site"][0]
 check("pressing again gives no more: his half is in", site["got"] == {"bamboo": 10, "twine": 2} and F("bamboo") == 10, site)
 ev("() => { G.S.flags.me = Object.assign({}, G.S.flags.me || {}, { id: 'other', name: 'SECOND' }); }"); who = ev("() => G.survivorCrew().things.find(c => c.kind === 'site').gave")
-pg.keyboard.press("z"); pg.wait_for_timeout(1200); close(); t = things()
+pg.keyboard.down("z"); pg.wait_for_timeout(420); pg.keyboard.up("z"); pg.wait_for_timeout(1200); close(); t = things()
 check("a second player gives the other half: BUILT, both tiles are the bench", len(t) == 2 and all(q["kind"] == "bench" for q in t), [t, who]); L.shot(o + "2_bench.png")
 ev("() => { G.player.dir = 'right'; }"); pg.keyboard.press("z"); pg.wait_for_timeout(1200); ch = ev("() => G.S.flags.chair")
 check("A facing it: he steps onto the near seat and sits", bool(ch), ch); L.shot(o + "3_sitting.png")

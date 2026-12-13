@@ -18,7 +18,7 @@ def close():
     for i in range(10):
         if not ev("() => !!(G.busy || G.dlg || G.listUI)"): break
         pg.keyboard.press("x"); pg.wait_for_timeout(300)
-B = ev("() => G.SURVIVOR_BUILDS.trap"); T = ev("() => window.SURVIVOR_CATALOG.TUNE.trap"); ids = ev("() => Object.keys(G.SURVIVOR_BUILDS).filter(k => G.survivorStepOpen(k))")
+B = ev("() => G.SURVIVOR_BUILDS.trap"); T = ev("() => window.SURVIVOR_CATALOG.TUNE.trap"); ids = ev("() => Object.keys(G.SURVIVOR_BUILDS).filter(k => G.survivorStepOpen(k) && !G.SURVIVOR_BUILDS[k].plans)")
 check("FISH TRAP is on the BUILD list from the start: 4 bamboo, 8 twine (C)", B and B["needs"] == {"bamboo": 4, "twine": 8} and B["shore"], B)
 check("its dials: first fish after a third of a day, the second two thirds after; 8 fish before it wears out; mended for half", T == {"gaps": [0.33, 0.67], "lasts": 8, "mend": 0.5}, T)
 # a shallows tile close to shore, with plain sand to its left to stand on (Tom, 11:11: the trap goes "in the water. Close to shore. Not on the beach")
@@ -31,7 +31,7 @@ for k in range(ids.index("trap")): pg.keyboard.press("ArrowDown"); pg.wait_for_t
 pg.keyboard.press("z"); pg.wait_for_timeout(600); ok1 = ev("() => G.survivorPlacing()")
 check("in the shallows close to shore the marker is green", ok1 and ok1["ok"] is True, ok1)
 pg.keyboard.press("z"); pg.wait_for_timeout(900); close()
-ev("() => { G.player.dir = 'right'; }"); pg.keyboard.press("z"); pg.wait_for_timeout(1200); close()
+ev("() => { G.player.dir = 'right'; }"); pg.keyboard.down("z"); pg.wait_for_timeout(420); pg.keyboard.up("z"); pg.wait_for_timeout(1200); close()
 c = ev("([x, y]) => { const c = G.survivorCrew().things.find(q => q.x === x && q.y === y); return c ? { kind: c.kind, t: c.t, wear: c.wear } : null; }", spot)
 check("4 bamboo and 8 twine in: the trap is set, its clock started", c and c["kind"] == "trap" and c["t"] > 0 and c["wear"] == 0, c)
 tile = lambda: ev("([x, y]) => { const r = G.map.world, t = G.map.t[y - r.y0][x - r.x0]; return t.slice(t.indexOf('+') + 1); }", spot)
@@ -47,7 +47,7 @@ check("they pay the one who emptied it: two fish of doer points", (ev("() => G.S
 ev("([x, y]) => { G.survivorCrew().things.find(q => q.x === x && q.y === y).wear = 7; }", spot); ago(1.1); ev("() => { G.player.dir = 'right'; }"); pg.keyboard.press("z"); pg.wait_for_timeout(1200); close()
 c = ev("([x, y]) => { const c = G.survivorCrew().things.find(q => q.x === x && q.y === y); return { kind: c.kind, makes: c.makes || null, heap: !!c.heap, need: c.need || null }; }", spot); L.shot(o + "2_worn.png")
 check("the eighth fish wears it out: a heap, put right for half its price (2 bamboo, 4 twine)", c == {"kind": "site", "makes": "trap", "heap": True, "need": {"bamboo": 2, "twine": 4}}, c)
-ev("() => { const f = G.S.flags; f.bamboo = 2; f.twine = 4; G.player.dir = 'right'; }"); pg.keyboard.press("z"); pg.wait_for_timeout(1200); close()
+ev("() => { const f = G.S.flags; f.bamboo = 2; f.twine = 4; G.player.dir = 'right'; }"); pg.keyboard.down("z"); pg.wait_for_timeout(420); pg.keyboard.up("z"); pg.wait_for_timeout(1200); close()
 c = ev("([x, y]) => { const c = G.survivorCrew().things.find(q => q.x === x && q.y === y); return { kind: c.kind, wear: c.wear, fish: G.survivorTrapFish(c) }; }", spot)
 check("mended: a trap again, as good as new", c == {"kind": "trap", "wear": 0, "fish": 0}, c)
 # on the beach it cannot be set

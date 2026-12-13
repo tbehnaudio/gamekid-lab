@@ -17,6 +17,8 @@ pg.wait_for_timeout(800)
 BL = ev("() => G.SURVIVOR_BUILDS"); ids = list(BL.keys()); P_, R_ = BL["platform"], BL["shelter"]
 check("SHELTER PLATFORM is on the BUILD list: bamboo and fronds, no twine, three tiles", P_["needs"] == {"bamboo": 20, "frond": 30} and P_["wide"] == 3, P_)
 check("SHELTER ROOF is on it too: it adds twine, and goes up on a platform", "twine" in R_["needs"] and R_["on"] == "platform", R_)
+def hold():   # HOLD A (2026-12-13): all that applies goes in
+    pg.keyboard.down("z"); pg.wait_for_timeout(420); pg.keyboard.up("z")
 def close():
     for i in range(10):
         if not ev("() => !!(G.busy || G.dlg || G.listUI)"): break
@@ -28,6 +30,7 @@ F = lambda k: ev("(k) => G.S.flags[k] || 0", k)
 spot = ev("""() => { const r = G.map.world, P = G.player, x0 = r.x0 + P.tx, y0 = r.y0 + P.ty, ok = (x, y) => 'sg'.includes(G.islandGround(x, y)); for (let q = 0; q < 30; q++) for (let dy = -q; dy <= q; dy++) for (let dx = -q; dx <= q; dx++) { const x = x0 + dx, y = y0 + dy; if ([0, 1, 2, 3, 4].every(i => ok(x + i, y)) && [0, 1, 2, 3, 4].every(i => ok(x + i, y + 1))) return [x, y]; } return null; }""")
 def build(name, give):
     ev("([x, y, g]) => { G.ISLAND.go({ x, y }, 'TEST'); G.player.dir = 'right'; const f = G.S.flags; f.hand = null; Object.assign(f, g); }", [spot[0], spot[1], give]); pg.wait_for_timeout(900)
+    if name == "platform": ev("() => { G.S.flags.hand = 'plans'; }"); pg.wait_for_timeout(200); pg.keyboard.press("z"); pg.wait_for_timeout(600); return True   # (2026-12-13: the platform is set down with the tribe's plans, not from the list)
     ev("() => { G.runScript(G.survivorBuild); }"); pg.wait_for_timeout(700)
     items = ev("() => G.listUI ? G.listUI.items.map(s => String(s).trim()) : []"); word = BL[name]["name"]   # (by its name: the list shows only the hut's next step, 2026-12-11)
     if not any(q.startswith(word) for q in items): return False
@@ -38,7 +41,8 @@ check("with no platform SHELTER ROOF is not on the list at all (2026-12-11: only
 close()
 build("platform", {"bamboo": 20, "frond": 30}); pg.keyboard.press("z"); pg.wait_for_timeout(900); close(); t = things(); L.shot(o + "1_site.png")
 check("placed: the site takes three tiles in a row", [q["kind"] for q in t] == ["site", "siteend", "siteend"] and t[1]["x"] == t[0]["x"] + 1 and t[2]["x"] == t[0]["x"] + 2, t)
-ev("() => { G.player.dir = 'right'; }"); pg.keyboard.press("z"); pg.wait_for_timeout(1200); close(); t = things(); L.shot(o + "2_platform.png")
+ev("() => { G.player.dir = 'right'; }"); pg.keyboard.press("z"); pg.wait_for_timeout(700); close()   # alone in the tribe: my A agrees the spot
+ev("() => { G.player.dir = 'right'; }"); hold(); pg.wait_for_timeout(1200); close(); t = things(); L.shot(o + "2_platform.png")
 check("20 bamboo and 30 fronds in: BUILT, all three tiles are the platform", [q["kind"] for q in t] == ["platform"] * 3 and F("bamboo") == 0 and F("frond") == 0, t)
 check("its left, middle and right pictures", tiles() == ["platform", "platform_m", "platform_r"], tiles())
 ev("() => { G.S.flags.mat = 1; G.S.flags.matAt = null; G.player.dir = 'right'; G.runScript(G.matMenu); }"); pg.wait_for_timeout(700); pg.keyboard.press("z"); pg.wait_for_timeout(900); close()
@@ -61,11 +65,11 @@ build("shelter", part); ok1 = ev("() => G.survivorPlacing()")
 check("on the platform the roof's marker is green", ok1 and ok1["ok"] is True, ok1)
 pg.keyboard.press("z"); pg.wait_for_timeout(900); close(); t = things()
 check("placed: the platform is still a platform, with the roof's needs on it", [q["kind"] for q in t] == ["platform"] * 3 and t[0]["up"] and t[0]["up"]["need"] == need, t)
-ev("() => { G.player.dir = 'right'; }"); pg.keyboard.press("z"); pg.wait_for_timeout(1000); close(); t = things(); L.shot(o + "4_roof_going_up.png")
+ev("() => { G.player.dir = 'right'; }"); hold(); pg.wait_for_timeout(1000); close(); t = things(); L.shot(o + "4_roof_going_up.png")
 check("half of it in: still a platform, the mat still on it (the one upgrade rule)", [q["kind"] for q in t] == ["platform"] * 3 and t[0]["up"]["got"] == part and tiles()[0] == "platformw_mat", [t[0], tiles()])
-ev("() => { G.player.dir = 'right'; }"); pg.keyboard.press("z"); pg.wait_for_timeout(900); said = ev("() => G.dlg ? (G.dlg.lines || []).join(' ') : ''"); close()
-check("with nothing to give, A says how far the roof is", "roof is going up" in said, said)
-ev("(g) => { Object.assign(G.S.flags, g); G.player.dir = 'right'; }", {k: need[k] - part[k] for k in need}); pg.keyboard.press("z"); pg.wait_for_timeout(1200); close(); t = things(); L.shot(o + "5_shelter.png")
+ev("() => { G.player.dir = 'right'; }"); pg.keyboard.press("z"); pg.wait_for_timeout(900); said = ev("() => G.dlg ? (G.dlg.lines || []).join(' ') : G.listUI ? G.listUI.items.join(' ') : ''"); close()
+check("with nothing to give, A uses the platform as ever: my mat on it, to pick up (2026-12-13: a thing being upgraded keeps working)", "PICK IT UP" in said or "wants a roof" in said, said)
+ev("(g) => { Object.assign(G.S.flags, g); G.player.dir = 'right'; }", {k: need[k] - part[k] for k in need}); hold(); pg.wait_for_timeout(1200); close(); t = things(); L.shot(o + "5_shelter.png")
 check("the rest in: SHELTER ROOF BUILT, all three tiles roofed, nothing left over", [q["kind"] for q in t] == ["shelter"] * 3 and not t[0]["up"] and all(F(k) == 0 for k in need), t)
 check("under the roof the mats are out of sight: a walled, roofed hut", tiles() == ["shelterw", "shelterw_m", "shelterw_r"], tiles())
 check("the mat is where it was", ev("() => G.S.flags.matAt.x") == t[0]["x"])

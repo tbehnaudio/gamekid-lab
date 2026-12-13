@@ -315,7 +315,12 @@
   const needOf = c => typeof c.need === 'number' ? { bamboo: c.need } : (c.need || {});          // (a site marked out before 5 December counted bamboo only)
   const gotOf = c => typeof c.got === 'number' ? { bamboo: c.got } : (c.got || {});
   const costLine = id => Object.keys(MK(id).needs).map(k => MK(id).needs[k] + ' ' + (WORD[k] || k.toUpperCase())).join(', ');
-  const carried = id => (F()[id] || 0) + (F().hand === id ? 1 : 0);
+  /* TAP A ADDS THE ONE PIECE IN YOUR HAND; HOLD A DUMPS ALL THAT APPLIES (Tom, 2026-12-13, 13:46 to 13:53: "press and hold A ... a fast
+     shortcut to dump your resources into your build"; "Yes, that is a good rule"). It was: A puts in all you carry (2026-12-05). handOnly
+     is set for the length of a tap's give, so the backpack is never touched by a tap. */
+  let handOnly = false;
+  const carried = id => (handOnly ? 0 : (F()[id] || 0)) + (F().hand === id ? 1 : 0);
+  const tapGive = fn => { handOnly = true; try { return fn(); } finally { handOnly = false; } };
   const siteWants = c => { const n = needOf(c), g = gotOf(c); return Object.keys(n).filter(k => (g[k] || 0) < n[k]); };
   const canGive = c => siteWants(c).some(k => carried(k) > 0);
   const clearAhead = q => { const ch = G.map.t[q.y] && G.map.t[q.y][q.x]; return typeof ch === 'string' && PLAIN.includes(ch) && !G.npcs.some(n => n.map === G.mapId && n.tx === q.x && n.ty === q.y) && !(G.WARPS[G.mapId] || []).some(w => w.x === q.x && w.y === q.y); };
@@ -359,13 +364,13 @@
   const stepOpen = id => { const B = MK(id); if (!B.step) return true; const camp = myCampName();
     return crew.things.some(c => c.map === 'world' && !c.of && c.kind === B.on && !c.up && !(B.sets && c[B.sets]) && (!B.after || c[B.after]) && (!camp || G.survivorCampOf(c.x, c.y) === camp)); };
   G.survivorStepOpen = stepOpen;                                  // (tests)
-  const buildPick = async () => { const ids = Object.keys(BUILDS).concat(Object.keys(CRAFTS)).filter(stepOpen);
+  const buildPick = async () => { const ids = Object.keys(BUILDS).concat(Object.keys(CRAFTS)).filter(k => stepOpen(k) && !(BUILDS[k] && BUILDS[k].plans));   // (the shelter's platform is not on the list: it is set down with the tribe's plans, THE SHELTER PLANS)
     const lines = ids.map(k => ({ name: BUILDS[k] ? BUILDS[k].name : worn(k) ? 'MEND ' + CRAFTS[k].name.split(' ').pop() : CRAFTS[k].name, needs: BUILDS[k] ? BUILDS[k].needs : craftNeeds(k) }));
     const wide = Math.max.apply(null, lines.map(l => l.name.length)), most = Math.max.apply(null, lines.map(l => Object.keys(l.needs).length));
     const i = await G.ask(lines.map(l => l.name + ' '.repeat(wide - l.name.length + 1 + most * 5)).concat(['BACK']), { preview: (idx, L) => G.SURVIVOR_VIEW.costs(L, lines, wide) });
     return i != null && i >= 0 && i < ids.length ? ids[i] : null; };
   let placing = null;                                            // { id, x, y, ok }: the marker being moved about
-  async function placeMode(id) {                                 // 'placed', 'let go', or 'list' (back to the list)
+  async function placeMode(id, opt) {                            // 'placed', 'let go', or 'list' (back to the list). opt.plans: the shelter's spot, set down with the tribe's plans, to be agreed
     const P = G.player, d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[P.dir], q = placing = { id, x: P.tx + d[0], y: P.ty + d[1], ok: false, t: 0 };
     const MV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
     G.input.clear();
@@ -386,6 +391,7 @@
           /* MENDING IS THE SAME WAY (2026-12-11, C): a worn pole or net goes into the marker, which then wants the mending's share of its price;
              filled, a sound one lies there */
           if (worn(id)) { const f = F(); c.need = Object.assign({}, craftNeeds(id)); c.mend = true; if (f.hand === id) f.hand = null; else f[id] = Math.max(0, (f[id] || 0) - 1); f[WEARS[id]] = 0; }
+          if (opt && opt.plans) { c.agree = {}; if (F().hand === 'plans') F().hand = null; }   // the plans lie in the spot till every tribemate has agreed (or it is picked back up)
           crew.things.push(c); layAt(c, thingTile(c));
           for (let i = 1; i < (MK(id).wide || 1); i++) { const e = Object.assign(ISLAND.where(G.mapId, q.x + i, q.y), { id: c.id + 'r' + (i > 1 ? i : ''), kind: 'siteend', of: c.id, n: i, holds: null, found: null }); crew.things.push(e); layAt(e, thingTile(e)); }
           G.audio.sfx('select'); crewSave(); wire.lastSent = ''; G.autosave(); return 'placed';
@@ -401,7 +407,8 @@
   async function siteUse(x, y) {
     let c = crewAt(G.mapId, x, y); if (c && c.kind === 'siteend') c = crew.things.find(q => q.id === c.of);   // its other half: the same site
     if (!c || c.kind !== 'site') return;
-    if (canGive(c)) return siteGive(c);
+    if (c.agree) return agreeUse(c);                              // the shelter's spot, not yet agreed (THE SHELTER PLANS, below)
+    if (tapGive(() => canGive(c))) return tapGive(() => siteGive(c));
     const g = gotOf(c), empty = !Object.keys(g).some(k => g[k] > 0);
     if (empty && c.by === meName()) { const i = await G.ask(['TAKE IT DOWN', 'BACK']); if (i === 0) { crew.things.filter(q => q.of === c.id).forEach(q => { liftAt(q); crew.things.splice(crew.things.indexOf(q), 1); }); liftAt(c); crew.things.splice(crew.things.indexOf(c), 1); if (c.mend && WEARS[c.makes]) { const f = F(); f[c.makes] = (f[c.makes] || 0) + 1; f[WEARS[c.makes]] = CAT.TUNE[c.makes].lasts; }   /* the worn one comes back out, still worn */ G.audio.sfx('move'); crewSave(); wire.lastSent = ''; G.autosave(); } return; }
     const n = needOf(c); return say((c.heap ? 'A broken ' + MK(c.makes).name.toLowerCase() + '. ' : 'A ' + MK(c.makes).name.toLowerCase() + ', not built yet. ') + Object.keys(n).map(k => (g[k] || 0) + ' of ' + n[k] + ' ' + (WORD[k] || k).toLowerCase()).join(', ') + '.');
@@ -409,14 +416,61 @@
   /* A ROOF GOING UP ON A PLATFORM (Tom, 2026-12-09: "I want one consistent rule": a thing being upgraded keeps working at its old level until
      the last piece is in; what goes in does not come out). The platform's first tile carries the job (up: what it makes, needs, has). */
   const upWants = u => Object.keys(u.need).filter(k => (u.got[k] || 0) < u.need[k]);
-  function upGive(c) { const u = c.up, f = F(); let gave = 0;
+  function upGive(c) { const u = c.up, f = F(); let gave = 0; barsShow(c);
     upWants(u).forEach(k => { let m = Math.min(u.need[k] - (u.got[k] || 0), carried(k)); if (m <= 0) return; u.got[k] = (u.got[k] || 0) + m; gave += m; if (f.hand === k) { f.hand = null; m--; } f[k] = (f[k] || 0) - m; });
     if (gave) { deed('build', gave); doer('build', gave); }
     if (!upWants(u).length) { delete c.up; if (c.owes && c.owes.length) { c.up = c.owes.shift(); if (!c.owes.length) delete c.owes; }   /* after a Break the walls go back first, then the roof (Tom, 2026-12-11) */ if (BUILDS[u.makes].sets) c[BUILDS[u.makes].sets] = true; else c.kind = u.makes; if (c.kind === 'shelter') c.wear = { v: 0, t: Date.now() }; crew.things.filter(q => q.of === c.id).forEach(q => { q.kind = c.kind; }); G.audio.sfx('win'); G.toast(BUILDS[u.makes].name + ' BUILT'); } else { G.audio.sfx(gave ? 'bump' : 'move'); if (gave && !isBed(c)) G.toast(BUILDS[u.makes].name + ': ' + Object.keys(u.need).map(k => (u.got[k] || 0) + '/' + u.need[k]).join(' ')); }
     bedsRelay(); crewSave(); wire.lastSent = ''; G.autosave(); }
+  /* THE SHELTER PLANS (Tom, 2026-12-13, 13:32 to 13:54). A tribe has ONE set of plans, in its crate on day one ("Only the shelter comes by
+     crate"), so one shelter, and where it goes is the tribe's to agree. With the plans in your hands, A marks out the spot (the marker, as
+     any build). It is not a site yet: every real tribemate walks up and presses A to agree ("Press A to agree on location", then "Waiting
+     on tribemates"; the others "Press A to agree": "this text is good in my opinion"). Agreeing stands after you walk away. A2 with empty
+     hands picks the spot back up: the plans are in that player's hands and every agreement is gone. When the last one agrees the plans
+     are used up and it is a site like any other. Computer players do not count. The host's own A settles it at once (2026-12-02: the
+     host can lift the whole-tribe rule). c.agree: { name: true } while it waits. */
+  const realMates = () => { const S = crew.season, me = F().me; if (!S || !me || !Array.isArray(S.cast)) return [meName()];
+    const ti = (S.tribes || []).findIndex(t => t.name === me.tribe), L = S.cast.filter(c => c.tribe === ti && c.cpu === false && !c.out).map(c => c.name);
+    return L.includes(meName()) ? L : L.concat([meName()]); };
+  const agreeAt = q => { let c = crewAt(G.mapId, q.x, q.y); if (c && c.kind === 'siteend') c = crew.things.find(k => k.id === c.of); return c && c.kind === 'site' && c.agree ? c : null; };
+  const agreeLeft = c => realMates().filter(n => !c.agree[n]);
+  function agreeUse(c) {
+    const me = meName(), done = () => { crewSave(); wire.lastSent = ''; G.autosave(); };
+    if (!G.HOSTMODE) { if (c.agree[me]) { G.audio.sfx('move'); G.toast('WAITING ON TRIBEMATES'); return; } c.agree[me] = true; }
+    if (G.HOSTMODE || !agreeLeft(c).length) { delete c.agree; G.audio.sfx('win'); G.toast('THE SHELTER GOES HERE'); return done(); }
+    G.audio.sfx('select'); G.toast('WAITING ON TRIBEMATES'); done(); }
+  function agreeLine(q) { const c = agreeAt(q); if (!c) return ''; if (G.HOSTMODE) return '{A} SETTLE IT';
+    return c.agree[meName()] ? 'WAITING ON TRIBEMATES' : Object.keys(c.agree).length ? 'PRESS {A} TO AGREE' : 'PRESS {A} TO AGREE ON LOCATION'; }
+  G.survivorPlansLift = () => { if (!G.player || F().hand) return false; const c = agreeAt(front()); if (!c) return false;   // A2, empty hands: the spot comes back up
+    crew.things.filter(q => q.of === c.id).forEach(q => liftAt(q)); liftAt(c); crew.things = crew.things.filter(q => q !== c && q.of !== c.id);
+    F().hand = 'plans'; G.audio.sfx('select'); crewSave(); wire.lastSent = ''; G.autosave(); return true; };
+  G.survivorAgree = () => crew.things.filter(c => c.kind === 'site' && c.agree).map(c => ({ id: c.id, x: c.x, y: c.y, agreed: Object.keys(c.agree), left: agreeLeft(c) }));   // (tests)
+  /* WHO HAS AGREED SHOWS OVER THEIR HEADS (Tom, 2026-12-13, 13:54: "Great idea"): a small tick over each player who has, while a spot waits */
+  G.overlays.push(function drawAgree() {
+    if (G.state.scene !== 'world' || !G.S || !G.map || packView || tableView || boxView) return; const names = {}; crew.things.forEach(c => { if (c.kind === 'site' && c.agree && ISLAND.rooms(c).some(r => r[0] === G.mapId)) Object.keys(c.agree).forEach(n => { names[n] = 1; }); });
+    if (!Object.keys(names).length || !G.SURVIVOR_VIEW.agreeTick) return;
+    if (names[meName()]) { const P = G.player, a = G.at(P.tx, P.ty), d = Math.round(P.prog || 0); G.SURVIVOR_VIEW.agreeTick(Math.round(a.x) + (P.mx || 0) * d, Math.round(a.y) + (P.my || 0) * d); }
+    G.npcs.forEach(n => { if (n.map !== G.mapId || n.hidden || !names[n.who || (n.cast && n.cast.name)]) return; const a = G.at(n.tx, n.ty), d = Math.round(n.prog || 0); G.SURVIVOR_VIEW.agreeTick(Math.round(a.x) + (n.mx || 0) * d, Math.round(a.y) + (n.my || 0) * d); });
+  });
+  /* THE NEXT STAGE SHOWS ONLY WHEN ASKED (Tom, 2026-12-13, 13:47: the build-site marker on a finished platform "wouldn't easily indicate to
+     players that that is a usable platform"). What is finished always looks finished; the outline and bars of walls or a roof going up show
+     while A is held at it and for a moment after something goes in or it is looked at. */
+  const barsUntil = {}, BARS_MS = 2500;
+  const barsShow = c => { if (c) barsUntil[c.id] = Date.now() + BARS_MS; };
+  /* WHAT HOLD A IS FOR: the thing he faces that can take materials. A marked-out site (not the shelter's spot while it is being agreed), or
+     a platform or fire pit with something going up on it. */
+  function addTarget() {
+    if (!G.player || !G.map) return null; const q = front(); let c = crewAt(G.mapId, q.x, q.y); if (!c) return null;
+    if (c.kind === 'siteend') c = crew.things.find(k => k.id === c.of); if (!c) return null;
+    if (c.kind === 'site') return c.agree ? null : { site: c };
+    if (isBed(c)) { const r = bedRoot(c); return r.up ? { up: r } : null; }
+    return c.kind === 'firepit' && c.up ? { up: c } : null; }
+  G.survivorAddAt = () => G.state.scene === 'world' && !G.busy && !packView && !tableView && !boxView && !placing && !!addTarget();
+  G.survivorAddHold = () => { const t = addTarget(); if (!t) return;
+    if (t.site) { if (canGive(t.site)) siteGive(t.site); else G.audio.sfx('bump'); return; }
+    if (upWants(t.up.up).some(k => carried(k) > 0)) upGive(t.up); else { barsShow(t.up); G.audio.sfx('bump'); } };
   async function bedUse(x, y) { const b = crewAt(G.mapId, x, y); if (!isBed(b)) return; const r = bedRoot(b), u = r.up;
-    if (u && upWants(u).some(k => carried(k) > 0)) return upGive(r);
-    if (u) return say((u.makes === 'walls' ? 'The walls are' : 'The roof is') + ' going up. ' + Object.keys(u.need).map(k => (u.got[k] || 0) + ' of ' + u.need[k] + ' ' + (WORD[k] || k).toLowerCase()).join(', ') + '.');
+    if (u && tapGive(() => upWants(u).some(k => carried(k) > 0))) return tapGive(() => upGive(r));   // the one piece in your hand goes in
+    if (u) barsShow(r);                                            // walls or a roof going up: the platform is used as ever (2026-12-09: it keeps working at its old level); its bars show a moment. HOLD A adds (addHold, below)
     if (b.kind === 'shelter' && roofLook(b) > 0) { const R = CAT.TUNE.roof;
       if (carried('frond') < R.mend) return say('The roof is wearing thin. ' + R.mend + ' fronds mend it a step.');
       let m = R.mend; const f = F(); if (f.hand === 'frond') { f.hand = null; m--; } f.frond = (f.frond || 0) - m; r.wear = { v: Math.max(0, roofWear(r) - 1), t: Date.now() };
@@ -602,25 +656,44 @@
       }
     } finally { tableView = null; G.input.clear(); }
   }
+  /* A CONTAINER, LOOKED INTO LIKE THE BACKPACK (Tom, 2026-12-13, 11:12: "The crate needs a visual view just like the backpack"; 13:55:
+     "using icons ... instead of having to go through that little text menu"). It was a list of words (TAKE X, PUT IN, CARRY IT). Now: a
+     square for each slot with the thing's picture (and how many, past one), your hands at the side, as the table. A on your hands puts the
+     thing in; A on a square takes one out into your hands (what you held goes in your backpack; what only rides in a container goes
+     straight to the backpack). A2 lifts the whole container, to carry. The rules of what goes in are the container's own (boxRoom).
+     The picture: story_art.js, box. */
+  let boxView = null;
+  const boxGrid = c => { const n = Math.max(boxCap(c)[0], boxSlots(c).length), cols = n <= 3 ? n : n <= 4 ? 2 : 3; return { n, cols, rows: Math.ceil(n / cols) }; };
   async function boxUse(x, y) {
     const c = crewAt(G.mapId, x, y); if (!c || !BOXES[c.kind]) return;
-    const f = F(), name = BOXES[c.kind].name, done = () => { crewSave(); G.syncIsland(); wire.lastSent = ''; G.autosave(); };
-    for (;;) {
-      const sl = boxSlots(c), cap = boxCap(c), mine = PILE.map(q => q[0]).filter(id => f[id] > 0 && !BOXES[id] && NOT_HELD.indexOf(id) < 0 && !OWNED[id] && !/^torch/.test(id) && boxRoom(c, id) > 0);
-      const opts = sl.map(q => 'TAKE ' + (WORD[q[0]] || q[0].toUpperCase()) + ' X' + q[1]); if (mine.length) opts.push('PUT IN'); opts.push('CARRY IT'); opts.push('BACK');
-      const i = await G.ask(opts, { ui: 'journal', rows: Math.min(opts.length, 6) }); if (i < 0 || opts[i] === 'BACK') return;
-      if (opts[i] === 'CARRY IT') return boxLift(c);
-      if (opts[i] === 'PUT IN') {
-        if (f.packAt) { await say('Your backpack is not with you.'); continue; }
-        const j = await G.ask(mine.map(id => WORD[id] + ' X' + f[id]), { ui: 'journal', rows: Math.min(mine.length, 6) }); if (j < 0) continue;
-        const id = mine[j], n = boxPut(c, id, f[id]); f[id] -= n; G.audio.sfx('move'); G.toast(WORD[id] + ' X' + n + ' IN THE ' + name); done(); continue;
+    const f = F(), name = BOXES[c.kind].name, q = boxView = { c, at: f.hand && !boxSlots(c).length ? 'hand' : 'grid', k: 0, t: 0 }, done = () => { crewSave(); G.syncIsland(); wire.lastSent = ''; G.autosave(); };
+    G.input.clear(); G.audio.sfx('select');
+    try {
+      while (true) {
+        await G.frame(); q.t++; const b = G.input.pop(); if (!b) continue; const g = boxGrid(c);
+        if (b === 'b' || b === 'start') break;
+        if (b === 'a2') { boxView = null; return boxLift(c); }   // the whole container, into your hands
+        if (b === 'a') {
+          if (q.at === 'hand') {
+            const id = f.hand; if (!id) { G.audio.sfx('bump'); continue; }
+            if (BOXES[id]) { G.toast('NOT IN A CONTAINER'); continue; }                 // a container never goes inside a container
+            if (OWNED[id] || /^torch/.test(id)) { G.toast('YOURS ALONE'); continue; }
+            if (boxRoom(c, id) < 1) { G.toast(BOXES[c.kind].food && !isFood(id) ? 'FOOD ONLY' : 'THE ' + name + ' IS FULL'); continue; }
+            boxPut(c, id, 1); f.hand = null; G.audio.sfx('bump'); done(); q.at = 'grid'; q.k = Math.max(0, boxSlots(c).findIndex(s => s[0] === id)); continue;
+          }
+          const sl = boxSlots(c)[q.k]; if (!sl) { G.audio.sfx('bump'); continue; } const id = sl[0];
+          if (NEEDS_BOX[id]) { if (f.packAt || packRoom() < 1) { G.toast(f.packAt ? 'NO BACKPACK ON YOU' : 'BACKPACK FULL'); continue; } boxTake(c, id, 1); f[id] = (f[id] || 0) + 1; G.audio.sfx('select'); done(); continue; }   // (rice: it only rides in a container, and a backpack is one)
+          boxTake(c, id, 1); if (!toHand(id)) { boxPut(c, id, 1); continue; } done(); continue;
+        }
+        const was = q.at + q.k, col = q.k % g.cols, row = Math.floor(q.k / g.cols);
+        if (q.at === 'hand') { if (b === 'left') { q.at = 'grid'; q.k = Math.min(g.n - 1, g.cols - 1); } }
+        else if (b === 'left') { if (col > 0) q.k--; } else if (b === 'right') { if (col < g.cols - 1 && q.k + 1 < g.n) q.k++; else q.at = 'hand'; }
+        else if (b === 'up') { if (row > 0) q.k -= g.cols; } else if (b === 'down') { if (q.k + g.cols < g.n) q.k += g.cols; }
+        if (was !== q.at + q.k) G.audio.sfx('move');
       }
-      if (f.packAt) { await say('Your backpack is not with you.'); continue; }
-      const q = sl[i], many = q[1] > 1 ? await G.ask(['TAKE 1', 'TAKE ALL ' + q[1], 'BACK'], { ui: 'su3' }) : 0; if (many < 0 || many === 2) continue;
-      const want = Math.min(many === 1 ? q[1] : 1, packRoom(q[0])); if (!want) { G.toast('BACKPACK FULL'); continue; }
-      const n = boxTake(c, q[0], want); f[q[0]] = (f[q[0]] || 0) + n; G.audio.sfx('select'); G.toast((WORD[q[0]] || q[0].toUpperCase()) + ' +' + n); done();
-    }
+    } finally { boxView = null; G.input.clear(); }
   }
+  G.survivorBoxView = () => boxView ? { at: boxView.at, k: boxView.k, kind: boxView.c.kind, slots: boxSlots(boxView.c).map(s => s.slice()) } : null;   // (tests)
   const layAt = (p, item) => ISLAND.rooms(p).forEach(r => lay(r[0], r[1], r[2], item));
   const liftAt = p => ISLAND.rooms(p).forEach(r => lift(r[0], r[1], r[2]));
   const same = (a, b) => a.map === b.map && a.x === b.x && a.y === b.y;
@@ -1658,7 +1731,7 @@
     if (!m || !G.maps || !G.maps[m[1]]) return undefined;
     const x = +m[2], y = +m[3], row = G.maps[m[1]].t[y], l = lyingAt(m[1], x, y);
     if (l && l.item === 'pack') { const here = ISLAND.where(m[1], x, y), f = F(), w = f.packAt && same(f.packAt, here) ? null : packOwner(here); return w ? () => lookInTheirs(w) : () => pickUp(x, y); }   // yours to pick up; anyone else's to look in, no more
-    if (l && l.item.indexOf('firepit') === 0) return () => { const c = crewAt(G.mapId, x, y); return c && c.up && upWants(c.up).some(k => carried(k) > 0) ? upGive(c) : fireUse(x, y); };   // (the big fire going up takes the stones you carry)                                     // the fire
+    if (l && l.item.indexOf('firepit') === 0) return () => { const c = crewAt(G.mapId, x, y); return c && c.up && tapGive(() => upWants(c.up).some(k => carried(k) > 0)) ? tapGive(() => upGive(c)) : fireUse(x, y); };   // (the big fire going up takes the stone in your hand; HOLD A, all you carry)                                     // the fire
     { const pl = G.survivorPlayAt && G.survivorPlayAt(x, y, l); if (pl) return pl; }   // the tile hunt and the journey dig (game_play.js)
     if (l && boxKind(l.item)) return () => boxUse(x, y);
     if (l && l.item === 'well') return () => wellUse();
@@ -1914,6 +1987,7 @@
     /* the blade swings, and then the thing he faces is used. (Till 2026-12-06 the use never came: it was asked for from inside the
        swing's own script, and the engine starts no script while one runs. So a machete in the hands did not chop bamboo.) */
     if (BLADE[id]) return async () => { swingAt = G.tick; swingWall = Date.now(); swingDir = G.player.dir; wire.lastSent = ''; G.audio.sfx('move'); if (G.HOSTMODE && id === 'sword' && zorroHits(front())) return; const q = front(), o = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y) && G.objectAt ? G.objectAt(q.x, q.y) : null; if (o) await o(); };
+    if (id === 'plans') return async () => { await placeMode('platform', { plans: true }); };   // the shelter plans in the hands: A marks out the spot (THE SHELTER PLANS)
     if (id === 'map') return () => openMap();                     // the map in the hands: A opens it
     if (id === 'canteen_f') return async () => { f.hand = 'canteen'; thirst().v = 1; G.audio.sfx('select'); wire.lastSent = ''; G.toast('THIRST: HIGH. ' + THIRST.pts[3] + ' AN HOUR'); G.autosave(); };   // the canteen in the hands: A drinks
     const q = front(), lvl = eatLevel(id);
@@ -1926,7 +2000,7 @@
       if (id === 'ttorch' && lit) return async () => { f.husk--; doer('torch'); f.hand = 'ttorch_l'; f.handLit = Date.now(); G.audio.sfx('select'); G.flash && G.flash(2); G.toast('LIT'); wire.lastSent = ''; G.autosave(); };
       if (id === 'ttorch') return async () => { G.audio.sfx('bump'); G.toast('THE FIRE IS COLD'); };
       return async () => { await fireUse(q.x, q.y); }; }
-    if (fireAhead(q)) { const c0 = crewAt(G.mapId, q.x, q.y); if (c0 && c0.up && upWants(c0.up).some(k => carried(k) > 0)) return async () => upGive(c0); return async () => { stow(true); await fireUse(q.x, q.y); }; }          // the fire's own choices: feed it, cook
+    if (fireAhead(q)) { const c0 = crewAt(G.mapId, q.x, q.y); if (c0 && c0.up && tapGive(() => upWants(c0.up).some(k => carried(k) > 0))) return async () => tapGive(() => upGive(c0)); return async () => { stow(true); await fireUse(q.x, q.y); }; }          // the fire's own choices: feed it, cook
     const P = G.player, solid = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y);
     if (lvl != null && !solid) return async () => {
       if (lvl === -1) { if (!cut()) return say(id === 'coconut_h' ? 'Shut tight. Crack it on a rock first.' : 'In its husk. Husk it on a rock first.'); const whole = id === 'coconut'; f.hand = 'coconut_o'; if (whole) f.husk = (f.husk || 0) + 1; G.toast(whole ? 'OPEN. HUSK +1' : 'OPEN.'); return; }
@@ -1940,14 +2014,18 @@
   function handLine() {
     if (!G.player || G.busy || G.dlg || packView || tableView || placing || fishBox.fishing || G.state.scene !== 'world') return '';
     const id = hand(), q = front();
-    if (!id) { const l = lyingAt(G.mapId, q.x, q.y); if (l && WORD[l.item]) return '{A} TAKE'; return ''; }
+    const ag = agreeLine(q); if (ag) return ag;                  // the shelter's spot, being agreed (THE SHELTER PLANS)
+    const tgt = addTarget(), more = !!tgt && (tgt.site ? siteWants(tgt.site) : upWants(tgt.up.up)).some(k => (F()[k] || 0) > 0);   // the backpack has what it wants: HOLD A puts it all in
+    if (!id) { const l = lyingAt(G.mapId, q.x, q.y); if (l && WORD[l.item]) return '{A} TAKE'; return more ? 'HOLD {A} ADD' : ''; }
     const lvl = eatLevel(id), solid = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y);
     let a = '';
-    if (/^(site|heap)/.test((lyingAt(G.mapId, q.x, q.y) || {}).item || '')) { let c = crewAt(G.mapId, q.x, q.y); if (c && c.kind === 'siteend') c = crew.things.find(k => k.id === c.of); a = c && c.kind === 'site' && canGive(c) ? 'ADD' : ''; }
-    else if (isBed(crewAt(G.mapId, q.x, q.y))) { const b0 = crewAt(G.mapId, q.x, q.y), u = bedRoot(b0).up; a = u && upWants(u).some(k => carried(k) > 0) ? 'ADD' : b0.kind === 'shelter' && roofLook(b0) > 0 && carried('frond') >= CAT.TUNE.roof.mend ? 'MEND' : ''; }
-    else if (id === 'coconut' && rockAhead(q)) a = 'HUSK'; else if (id === 'coconut_h' && rockAhead(q)) a = 'CRACK'; else if (fireAhead(q) && (crewAt(G.mapId, q.x, q.y) || {}).up && upWants(crewAt(G.mapId, q.x, q.y).up).some(k => carried(k) > 0)) a = 'ADD'; else if (fireAhead(q)) a = id === 'wood' ? 'FIRE' : lvl != null ? 'COOK' : 'FIRE';
+    if (/^(site|heap)/.test((lyingAt(G.mapId, q.x, q.y) || {}).item || '')) { let c = crewAt(G.mapId, q.x, q.y); if (c && c.kind === 'siteend') c = crew.things.find(k => k.id === c.of); a = c && c.kind === 'site' && !c.agree && tapGive(() => canGive(c)) ? 'ADD' : ''; }
+    else if (isBed(crewAt(G.mapId, q.x, q.y))) { const b0 = crewAt(G.mapId, q.x, q.y), u = bedRoot(b0).up; a = u && tapGive(() => upWants(u).some(k => carried(k) > 0)) ? 'ADD' : b0.kind === 'shelter' && roofLook(b0) > 0 && carried('frond') >= CAT.TUNE.roof.mend ? 'MEND' : ''; }
+    else if (id === 'coconut' && rockAhead(q)) a = 'HUSK'; else if (id === 'coconut_h' && rockAhead(q)) a = 'CRACK'; else if (fireAhead(q) && (crewAt(G.mapId, q.x, q.y) || {}).up && tapGive(() => upWants(crewAt(G.mapId, q.x, q.y).up).some(k => carried(k) > 0))) a = 'ADD'; else if (fireAhead(q)) a = id === 'wood' ? 'FIRE' : lvl != null ? 'COOK' : 'FIRE';
     else if (lvl != null && !solid) a = lvl > 0 ? 'EAT' : '';
     { const l = lyingAt(G.mapId, q.x, q.y); if (l && WORD[l.item]) a = 'TAKE'; }                       // a thing lying in front comes first: A picks it up
+    if (a === 'ADD' && more) return '{A} ADD  HOLD {A} ALL';
+    if (!a && more) return 'HOLD {A} ADD  {A2} DROP';
     return (a ? '{A} ' + a + '  ' : '') + '{A2} DROP';
   }
   const lifted = () => !!hand() && (!lifting || G.tick - lifting.t0 >= LIFT);
@@ -1960,8 +2038,10 @@
   function showPrompt(line) {
     if (line === promptWas && promptEl) { placePrompt(); return; } promptWas = line;
     if (!promptEl) { promptEl = document.createElement('div'); promptEl.className = 'sv-prompt'; promptEl.setAttribute('aria-live', 'polite'); document.body.appendChild(promptEl); }
-    const segs = []; (line || '').replace(/\{(A2|B2|A|B)\} ([A-Z ]+?)(?=\s{2}|$)/g, (m, b, w) => { segs.push([G.btn(b), w.trim()]); return m; });
-    promptEl.innerHTML = segs.map(([b, w]) => '<span class="cap">' + b + '</span>' + w.toLowerCase().replace(/^./, c => c.toUpperCase())).join('<span class="gap"></span>');
+    /* parts two spaces apart; in each, a button's cap where {A} stands, with words before it ("HOLD {A} ADD", "PRESS {A} TO AGREE") or none at all ("WAITING ON TRIBEMATES") (2026-12-13) */
+    const low = w => w.toLowerCase(), segs = (line || '').split(/\s{2,}/).map(t => t.trim()).filter(Boolean).map(t => { const m = /^([A-Z ]*?)\s*\{(A2|B2|A|B)\}\s*([A-Z ]*)$/.exec(t); if (!m) return low(t).replace(/^./, c => c.toUpperCase());
+      const pre = low(m[1]).replace(/^./, c => c.toUpperCase()), post = pre ? low(m[3]) : low(m[3]).replace(/^./, c => c.toUpperCase()); return (pre ? pre + ' ' : '') + '<span class="cap">' + G.btn(m[2]) + '</span>' + post; });
+    promptEl.innerHTML = segs.join('<span class="gap"></span>');
     promptEl.hidden = !segs.length; placePrompt();
   }
   function placePrompt() {
@@ -2038,7 +2118,7 @@
 
   /* what lies on a table shows on it, piled (Tom, 2026-12-04: "the icons can all overlap each other") */
   G.overlays.unshift(function drawTableTops() {
-    if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || packView || tableView) return;
+    if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || packView || tableView || boxView) return;
     crew.things.forEach(c => { if (c.kind !== 'table' || !c.spots || !c.spots.length) return;
       const r = ISLAND.rooms(c).find(q => q[0] === G.mapId); if (!r) return; const at = G.at(r[1], r[2]); if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return;
       G.SURVIVOR_VIEW.tableTop(at.x, at.y, c.spots); });   // (the picture: story_art.js)
@@ -2156,11 +2236,14 @@
   G.overlays.unshift(function roofWatch() { if (!G.S || (G.tick % 90)) return; const k = crew.things.filter(c => (c.kind === 'shelter' && !c.of) || c.kind === 'trap').map(c => c.id + (c.kind === 'trap' ? 't' + trapFish(c, Date.now()) : roofLook(c))).join(); if (k !== roofSeen) { roofSeen = k; bedsRelay(); crew.things.forEach(c => { if (c.kind === 'trap') { liftAt(c); layAt(c, thingTile(c)); } }); } });
   /* A SITE IS SOLID TILL IT IS FINISHED (Tom, 2026-12-12, 18:25: "It would stay solid until it's finished"). A marked-out thing already is (it
      lies on the ground); a platform with walls or a roof going up on it is too, every tile of it, till they are done (game_swim.js asks) */
-  G.survivorUpBlocked = (map, x, y) => { const w = ISLAND.where(map, x, y); if (!w || w.x == null) return false; const c = crew.things.find(q => q.map === w.map && q.x === w.x && q.y === w.y && isBed(q)); const r = c && bedRoot(c); return !!(r && r.up); };
+  /* (2026-12-13: a finished platform with walls or a roof going up is NOT solid any more: it "keeps working at its old level", 2026-12-09.
+     It was made solid with the sites on 2026-12-12; the "no standing on a half-done platform" of that day is the site, which lies on the ground.) */
+  const aHeldAt = r => { if (!G.input.held('a') || !G.player) return false; const q = front(), b = crewAt(G.mapId, q.x, q.y); return !!b && isBed(b) && bedRoot(b) === r; };
   G.overlays.unshift(function drawSites() {
-    if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || packView || tableView) return;
-    crew.things.forEach(c0 => { const c = c0.kind === 'site' ? c0 : isBed(c0) && c0.up ? Object.assign({ map: c0.map, x: c0.x, y: c0.y }, c0.up) : null; if (!c) return;   // a thing marked out, or a roof going up on a platform
+    if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || packView || tableView || boxView) return;
+    crew.things.forEach(c0 => { const c = c0.kind === 'site' ? c0 : isBed(c0) && c0.up && ((barsUntil[c0.id] || 0) > Date.now() || aHeldAt(c0)) ? Object.assign({ map: c0.map, x: c0.x, y: c0.y }, c0.up) : null; if (!c) return;   // a thing marked out, or a roof going up on a platform
       const r = ISLAND.rooms(c).find(q => q[0] === G.mapId); if (!r) return; const at = G.at(r[1], r[2]); if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return;
+      if (c0.agree) { G.SURVIVOR_VIEW.agreeSpot(at.x, at.y, (MK(c0.makes) || {}).wide || 1, c0.makes, G.tick); return; }   // the shelter's spot, being agreed: the faded outline, no bars yet
       const n = needOf(c), g = gotOf(c), ks = Object.keys(n);
       /* inside the marked-out square: a row for each resource, its picture then its bar. One row sits in the middle, two fill
          the square, a third stands on top. */
@@ -2174,6 +2257,14 @@
   G.overlays.push(function drawPlacing() {
     const q = placing; if (!q || G.state.scene !== 'world') return; const at = G.at(q.x, q.y);
     G.SURVIVOR_VIEW.placing(at.x, at.y, { id: q.id, ok: q.ok, t: q.t, name: MK(q.id).name });   // (the picture: story_art.js)
+  });
+  /* A CONTAINER'S VIEW: the same split (G.SURVIVOR_VIEW.box) */
+  G.overlays.push(function drawBox() {
+    const q = boxView; if (!q) return; const f = F(), c = q.c, g = boxGrid(c), sl = boxSlots(c), nm = id => WORD[id] || (G.items[id] || {}).name || 'THING';
+    let name = '', act = '';
+    if (q.at === 'hand') { name = f.hand ? 'IN HAND: ' + (BOXES[f.hand] ? BOXES[f.hand].name : nm(f.hand)) : 'EMPTY HANDS'; act = f.hand && !BOXES[f.hand] && !OWNED[f.hand] && boxRoom(c, f.hand) > 0 ? 'A PUT IN' : ''; }
+    else { const s = sl[q.k]; name = s ? nm(s[0]) + (s[1] > 1 ? ' X' + s[1] : '') : 'EMPTY'; act = s ? 'A TAKE' : ''; }
+    G.SURVIVOR_VIEW.box({ kind: c.kind, title: BOXES[c.kind].name, at: q.at, k: q.k, slots: sl, n: g.n, cols: g.cols, rows: g.rows, hand: f.hand, PV, name, act });
   });
   /* THE TABLE VIEW. The rules say what lies where and word the lines at the foot; story_art.js draws it (G.SURVIVOR_VIEW.table). */
   G.overlays.push(function drawTable() {

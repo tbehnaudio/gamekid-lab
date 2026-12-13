@@ -75,6 +75,7 @@
     advantage: { word: 'ADVANTAGE', cat: 'Advantages', host: 'Advantage', secret: true, special: true },
     note: { word: 'NOTE', cat: 'Advantages', host: 'Note', secret: true, special: true },   // special: kept in the open space under the backpack's nine squares, taking none of them (Tom, 2026-12-12: "what if idols, advantages, and notes and things like that got their own special slots?")
     key: { word: 'KEY', cat: 'Advantages', host: 'Key', secret: true, special: true },   // A KEY (Tom, 2026-12-12: "a little lock and key game where you find the key and then now you have the key and you're the only one who can go down there"; "a key would go into the advantage area ... and then there would be ... a corresponding hiding place"): it opens its own hiding place and no other
+    plans: { word: 'SHELTER PLANS', cat: 'Gear', host: 'Shelter plans', pile: 'Shelter plans', pileAt: 298, tribeTool: true },   // THE SHELTER PLANS (Tom, 2026-12-13, 13:32 to 13:54): one a tribe, in its crate on day one; in the hands, A marks out the shelter's spot, which the whole tribe then agrees (data.js). Left with a player who logs off, they go back to the crate
     snorkel: { word: 'SNORKEL', cat: 'Gear', host: 'Snorkel', pile: 'Snorkel', pileAt: 299 },   // worn, not held (in the backpack = on your face): over the deep, A puts your face in the water, the side view, look only, as long as you like; A again looks up (Tom, 2026-12-11 and 12)
     ctile: { word: 'TILE', handsOnly: 5 },   // a tile of the tile hunt, in the hands (Tom, 2026-12-11): it lies blank, in its tribe's colour
     /* not in the host's list: made, owned or found in the game */
@@ -120,7 +121,7 @@
     /* THE SHELTER, IN TWO TIERS (Tom, 2026-12-10: "let's start with the two-tier system"). The platform: bamboo and fronds, no twine; three
        tiles, a mat on each ("a platform that only fits what it shows"). The roof goes up on a platform (on: 'platform') and adds twine; the
        platform keeps working until the last piece is in (the one upgrade rule). All the prices and points here are (C). */
-    platform: {name: 'SHELTER PLATFORM', host: 'Shelter platform', needs: {bamboo: 20, frond: 30}, pts: 2, wide: 3, bed: true},
+    platform: {name: 'SHELTER PLATFORM', host: 'Shelter platform', needs: {bamboo: 20, frond: 30}, pts: 2, wide: 3, bed: true, plans: true},   // plans: not on a player's BUILD list; it is set down with the tribe's shelter plans
     /* THE HUT'S WALLS (Tom, 2026-12-11, 08:43 to 08:49: "let's add walls ... a platform, and then walls, and then a roof"; "Let's do fronds for
        the walls"; "more of like a little hut"). The second step of three, on a platform (on), marking it walled (sets). The roof then needs the
        walls (shelter: after). Walls never wear; the host's Break takes them with the roof (storm) and only the platform stays, "because it's
@@ -232,7 +233,7 @@
     /* ---- carrying and reaching */
     pack:   {slots: 9},   // slots in the backpack
     journal: {pages: 4, letters: 240},   // (C) pages to write on in a player's journal; letters a page holds (the key's two sheets come after them)
-    start:  {items: ['pot', 'machete', 'flint']},   // what "Tribes start with" holds in a new season (Tom, 2026-12-11); the host can change the list
+    start:  {items: ['pot', 'machete', 'flint', 'plans']},   // what "Tribes start with" holds in a new season (Tom, 2026-12-11); the host can change the list
     reach:  {place: 3, magnet: 1.5, flint: [90, 110]},   // tiles a build can be placed from you; tiles a thing flies to your hand from; a camp's flint rock lies this far from its beach
     /* ---- getting food */
     shoal:   {n: 3, fish: 6, back: 2, stay: 2, band: 40, reach: 2, fast: 0.5, open: 2},   // open 2 (was 3): the two-hour grinder's tribe stays fed (Tom, 2026-12-10, 14:18; C, from the simulator window)

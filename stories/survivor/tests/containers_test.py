@@ -36,48 +36,52 @@ def put(kind, slots="[]"): things("c.things = [{ id: 'b1', map: 'world', x: spot
 
 caps = ev("() => Object.fromEntries(Object.entries(G.SURVIVOR_BOXES).map(([k, v]) => [k, v.cap.join('x') + (v.one ? ' one' : '')]))")
 check("the four containers and what they hold", caps == {"sack": "1x18 one", "crate": "4x1", "basket_s": "3x2", "basket_l": "3x3"}, caps)
+# (2026-12-13) a container opens as squares with pictures, the hands at the side: A on a square takes one out, A on the hands puts the thing in
+view = lambda: ev("() => G.survivorBoxView()")
+def opn(): pg.keyboard.press("z"); pg.wait_for_timeout(600)
+def shut():
+    for k in range(4):
+        if not view(): break
+        pg.keyboard.press("x"); pg.wait_for_timeout(350)
+    close()
+def to_hand():
+    for k in range(4):
+        if (view() or {}).get("at") == "hand": return
+        pg.keyboard.press("ArrowRight"); pg.wait_for_timeout(140)
+def put_in(id):
+    """the thing in the hands, A on the hands square; True if it went in"""
+    ev("(id) => { G.S.flags.hand = id; }", id); opn(); to_hand(); pg.keyboard.press("z"); pg.wait_for_timeout(450); went = ev("() => !G.S.flags.hand"); shut(); ev("() => { G.S.flags.hand = null; }"); return went
 # a full sack of rice
 put("sack", "[['rice', 18]]"); pg.wait_for_timeout(300); L.shot(o + "box_1_sack.png")
-pg.keyboard.press("z"); pg.wait_for_timeout(600); check("a sack of rice: TAKE RICE X18", items() and items()[0] == "TAKE RICE X18", items())
-pick("TAKE RICE"); it = items(); check("more than one: take 1 or take all", it and it[0] == "TAKE 1" and it[1].startswith("TAKE ALL"), it); L.shot(o + "box_2_take.png")
-pick("TAKE 1"); check("one rice in the pack, 17 in the sack", F("rice") == 1 and box()["slots"] == [["rice", 17]], [F("rice"), box()["slots"]]); close()
+opn(); v = view(); check("a sack of rice: one square, RICE X18, and no list of words", v and v["kind"] == "sack" and v["slots"] == [["rice", 18]] and not items(), [v, items()]); L.shot(o + "box_2_take.png")
+pg.keyboard.press("z"); pg.wait_for_timeout(450); check("A takes one: one rice in the pack (it only rides in a container), 17 in the sack", F("rice") == 1 and box()["slots"] == [["rice", 17]] and not ev("() => G.S.flags.hand"), [F("rice"), box()["slots"]]); shut()
 # a sack holds one kind
-ev("() => { G.S.flags.coconut = 3; }"); pg.keyboard.press("z"); pg.wait_for_timeout(600); pick("PUT IN"); it = items()
-check("a sack with rice in it takes only rice", it is not None and all(t.startswith("RICE") for t in it), it); pick("RICE"); close()
-check("the rice went back: 18", box()["slots"] == [["rice", 18]] and F("rice") == 0, box()["slots"])
-ev("() => { G.S.flags.rice = 5; }"); pg.keyboard.press("z"); pg.wait_for_timeout(600); check("a full sack: nothing to put in", "PUT IN" not in (items() or []), items()); close()
+check("a sack with rice in it takes only rice: a coconut stays in the hands", put_in("coconut") is False and box()["slots"] == [["rice", 17]], box()["slots"])
+ev("() => { G.S.flags.rice = 0; }"); check("the rice goes back: 18", put_in("rice") is True and box()["slots"] == [["rice", 18]], box()["slots"])
+check("a full sack: nothing more goes in", put_in("rice") is False and box()["slots"] == [["rice", 18]], box()["slots"])
 # food only (Tom, 2026-12-06: "I want sacks to be food only")
-put("sack"); ev("() => { const f = G.S.flags; f.rice = 0; f.coconut = 2; f.bamboo = 3; f.wood = 2; f.fishgear = 1; f.fish_c = 1; }"); pg.keyboard.press("z"); pg.wait_for_timeout(600); pick("PUT IN"); it = items()
-check("an empty sack offers food only: no bamboo, firewood or spear", it is not None and any(t.startswith("COCONUT") for t in it) and any("FISH" in t for t in it) and not any(t.startswith(("BAMBOO", "FIREWOOD", "FISHING")) for t in it), it); pick("COCONUT"); close()
-check("the coconuts went in", box()["slots"] == [["coconut", 2]], box()["slots"])
+put("sack")
+check("an empty sack takes food only: no bamboo, firewood or spear", [put_in("bamboo"), put_in("wood"), put_in("fishgear")] == [False, False, False] and not box()["slots"], box()["slots"])
+check("a coconut goes in, and another", put_in("coconut") and put_in("coconut") and box()["slots"] == [["coconut", 2]], box()["slots"])
 r = ev("() => { const B = G.survivorBox, e = k => ({ kind: k, slots: [] }); return { sackBamboo: B.room(e('sack'), 'bamboo'), sackWood: B.room(e('sack'), 'wood'), sackCoco: B.room(e('sack'), 'coconut'), sackCooked: B.room(e('sack'), 'fish_c'), basketPot: B.room(e('basket_l'), 'pot'), basketGrub: B.room(e('basket_l'), 'grub'), crateBamboo: B.room(e('crate'), 'bamboo') }; }")
 check("by the rule: sack and basket take food and nothing else; a crate takes anything (%s)" % r, r == {"sackBamboo": 0, "sackWood": 0, "sackCoco": 18, "sackCooked": 18, "basketPot": 0, "basketGrub": 9, "crateBamboo": 4}, r)
-ev("() => { const f = G.S.flags; f.coconut = 0; f.bamboo = 0; f.wood = 0; f.fishgear = 0; f.fish_c = 0; }")
-# loose rice is lost
-ev("() => { G.S.flags.rice = 0; G.S.flags.coconut = 0; }")
 # a crate: four slots, one thing in each (Tom, 2026-12-06)
-put("crate"); ev("() => { const f = G.S.flags; f.coconut = 3; f.wood = 1; f.bamboo = 1; f.grub = 1; f.clam = 1; }")
-for id in ["COCONUT", "FIREWOOD", "BAMBOO", "GRUB"]:
-    pg.keyboard.press("z"); pg.wait_for_timeout(600)
-    if not pick("PUT IN"): break
-    if not pick(id): pick(ev("() => G.listUI.items[0].label || G.listUI.items[0]")[:4])
-    close()
-b = box(); check("a crate slot holds one thing: 3 coconuts take three slots, one each", b["slots"][:3] == [["coconut", 1], ["coconut", 1], ["coconut", 1]] and F("coconut") == 0, [b["slots"], F("coconut")])
-check("four slots, then it is full: the firewood went in, the bamboo and the grub stayed in the pack", len(b["slots"]) == 4 and b["slots"][3] == ["wood", 1] and F("bamboo") == 1 and F("grub") == 1, [b["slots"], F("bamboo"), F("grub")])
-pg.keyboard.press("z"); pg.wait_for_timeout(600); pick("PUT IN"); it = items(); check("with four kinds in, only those kinds can go in", it is None or not any(t.startswith("CLAM") for t in it), it); close()
-pg.wait_for_timeout(300); L.shot(o + "box_3_crate.png")
+put("crate"); went = [put_in(k) for k in ["coconut", "coconut", "coconut", "wood", "bamboo", "grub"]]
+b = box(); check("a crate slot holds one thing: 3 coconuts take three slots, one each", b["slots"][:3] == [["coconut", 1], ["coconut", 1], ["coconut", 1]], b["slots"])
+check("four slots, then it is full: the firewood went in, the bamboo and the grub stayed in the hands", len(b["slots"]) == 4 and b["slots"][3] == ["wood", 1] and went == [True, True, True, True, False, False], [b["slots"], went])
+opn(); pg.wait_for_timeout(300); L.shot(o + "box_3_crate.png"); shut()
 check("a crate with things in it and an empty one look different", ev("() => !!G.ISLAND_ART.crate_e && String(G.ISLAND_ART.crate_e) !== String(G.ISLAND_ART.crate)"))
 # baskets
-put("basket_s"); ev("() => { G.S.flags.coconut = 5; }"); pg.keyboard.press("z"); pg.wait_for_timeout(600); pick("PUT IN"); pick("COCONUT"); close()
+put("basket_s"); [put_in("coconut") for k in range(5)]
 check("small basket: three slots of two (5 coconuts in)", box()["slots"] == [["coconut", 2], ["coconut", 2], ["coconut", 1]], box()["slots"])
-put("basket_l"); ev("() => { G.S.flags.coconut = 12; }"); pg.keyboard.press("z"); pg.wait_for_timeout(600); pick("PUT IN"); pick("COCONUT"); close()
-check("big basket: three slots of three, nine at most (12 offered)", box()["slots"] == [["coconut", 3]] * 3 and F("coconut") == 3, box()["slots"])
-put("basket_s"); pg.keyboard.press("z"); pg.wait_for_timeout(500)
-check("an empty one with nothing to give says so", ev("() => !!G.dlg || !!G.listUI")); close()
+put("basket_l"); went = [put_in("coconut") for k in range(10)]
+check("big basket: three slots of three, nine at most (the tenth stays in the hands)", box()["slots"] == [["coconut", 3]] * 3 and went == [True] * 9 + [False], [box()["slots"], went])
+put("basket_s"); opn()
+check("an empty one opens too: three empty squares", (view() or {}).get("slots") == [], view()); shut()
 # carrying one (Tom, 2026-12-04: the contents stay inside)
 put("crate", "[['coconut', 4], ['fish', 1]]"); ev("() => { const f = G.S.flags; f.coconut = 0; f.hand = null; }")
-pg.keyboard.press("z"); pg.wait_for_timeout(600); check("the menu offers CARRY IT", "CARRY IT" in (items() or []), items()); pick("CARRY IT"); pg.wait_for_timeout(500)
-check("it is in my hands", ev("() => G.S.flags.hand") == "crate")
+opn(); check("the crate is open", view() is not None, view()); pg.keyboard.press("q"); pg.wait_for_timeout(600)
+check("A2 in its view lifts it: it is in my hands", ev("() => G.S.flags.hand") == "crate" and view() is None)
 check("it has left the ground", not ev("() => { const P = G.player; return String(G.map.t[P.ty - 1][P.tx]); }").endswith("crate"))
 b0 = box(); check("the crew knows who carries it, and what is in it has not changed", b0.get("held") == "YOU" and b0["slots"] == [["coconut", 4], ["fish", 1]], b0)
 pg.wait_for_timeout(400); L.shot(o + "box_7_carry.png")
@@ -87,7 +91,7 @@ check("it does not go in the backpack", ev("() => G.S.flags.hand") == "crate" an
 ev("() => { G.player.dir = 'down'; }"); pg.wait_for_timeout(300); pg.keyboard.press("q"); pg.wait_for_timeout(700)
 b1 = box(); check("A2 sets it down in front: one tile below me now", not ev("() => G.S.flags.hand") and "held" not in b1 and b1["y"] == spot[1] + 1 and b1["x"] == spot[0], [b1, spot])
 check("still full", b1["slots"] == [["coconut", 4], ["fish", 1]] and ev("() => { const P = G.player; return String(G.map.t[P.ty + 1][P.tx]); }").endswith("+crate"))
-pg.keyboard.press("z"); pg.wait_for_timeout(600); check("and it opens as before", (items() or [""])[0] == "TAKE COCONUT X4", items()); close()
+opn(); check("and it opens as before", (view() or {}).get("slots") == [["coconut", 4], ["fish", 1]], view()); shut()
 # one lost in the hands of someone who reset: back where it was lifted
 things("c.things[0].held = 'YOU'; c.things[0].was = { map: 'world', x: spot[0], y: spot[1] - 1 }; c.things[0].map = 'held';"); pg.wait_for_timeout(400)
 b2 = box(); check("marked carried by me but not in my hands: it goes back where it was lifted", "held" not in b2 and b2["map"] == "world" and b2["y"] == spot[1] - 1, b2)

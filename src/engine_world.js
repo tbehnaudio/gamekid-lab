@@ -191,7 +191,10 @@
        letgo: a function, called when a hold ends.
      A button with only a tap acts the moment it goes down (as A always has). A button with a tap AND a hold waits: let go
      before HOLD_MS and it was a tap; keep it down and it is a hold. A tap on a button that also runs does not count if the
-     hero walked while it was down (he was running, not tapping). Menus, talk and every list keep A as yes and B as back:
+     hero walked while it was down (he was running, not tapping).
+       holdWhen: a function. With it, the button waits for its hold only when a fresh press finds this true (say, he faces a thing
+              the hold is for); otherwise it acts the moment it goes down, as a button with only a tap.
+     Menus, talk and every list keep A as yes and B as back:
      this table is only the world. Which cap sends which button is the player's own choice (src/core.js, SWAPPED BUTTONS). */
   const HOLD_MS = 200, BASE = { a: { tap: 'use' }, b: { hold: 'run' }, start: { tap: 'menu' } };
   let ctlFrom = null, ctlMade = null;
@@ -200,7 +203,7 @@
     ctlFrom = s; ctlMade = Object.assign({}, BASE); if (s) Object.keys(s).forEach(k => { if (s[k]) ctlMade[k] = s[k]; else delete ctlMade[k]; });
     return ctlMade;
   }
-  const twoWay = k => { const c = ctl()[k]; return !!(c && c.tap && (c.hold || c.letgo)); };
+  const twoWay = k => { const c = ctl()[k]; return !!(c && c.tap && (c.hold || c.letgo) && !(c.holdWhen && !pressed[k] && !c.holdWhen())); };
   const pressOnly = () => Object.keys(ctl()).filter(k => ctl()[k].tap && !twoWay(k));
   function doJob(job) {
     if (job === 'use') G.runScript(interact);
@@ -215,7 +218,9 @@
     let fired = false;
     Object.keys(C).forEach(k => {
       const c = C[k]; if (!c || !(c.hold || c.letgo)) return;
-      const on = G.input.held(k), st = pressed[k], n = G.input.presses ? G.input.presses(k) : 0, quick = n !== (seen[k] || 0) && !on && !st; seen[k] = n;
+      const on = G.input.held(k), st = pressed[k], n = G.input.presses ? G.input.presses(k) : 0;
+      if (c.holdWhen && !st && (n === (seen[k] || 0) || !c.holdWhen())) { seen[k] = n; return; }   // not a fresh press at a thing its hold is for: a plain press, taken off the queue below as ever
+      const quick = n !== (seen[k] || 0) && !on && !st; seen[k] = n;
       if (quick && !st0[k]) { if (c.tap) { if (G.run) G.run = null; doJob(c.tap); fired = true; } return; }   // down and up again between two frames: a tap
       st0[k] = false;
       if (on && !st) pressed[k] = { t0: msNow(), long: false, moved: !!(P && P.moving) };
