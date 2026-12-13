@@ -6389,6 +6389,14 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 16:34 (call): the hammock: where it hangs and what it pays. A DECISION, NOT BUILT
+- The two things left open at 12:47 (Claude's picks; Tom: "Yes, that makes finding a spot to hang the hammock ... a fun little extra
+  thing"):
+  - **It hangs between two palms at camp.** Set down like any build (the marker), it needs two palms close together; finding such a
+    spot is part of the fun. (It is won, not built: the marker only places it.)
+  - **Sleep: 0.5 an hour, the roofed shelter's rate (`TUNE.sleep.roof`), at any hour, day or night, one player.** A real prize that does
+    not make the shelter pointless. Rest mode as logged: the hammock pays all, night and day.
+
 ### 2026-12-13, 16:24 (call): the "jury screen" is arriving at Ponderosa. A DECISION, NOT BUILT
 - The jury was mostly settled on 2026-12-03 to 05 (starts at the merge; jurors stay in the game at Ponderosa on Malolo and roam the
   resort; they talk only to each other and the host; walked in at Tribal after the tribe sits; the final vote as a Tribal vote, read on
