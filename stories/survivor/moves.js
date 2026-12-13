@@ -105,8 +105,19 @@
     const q = q0;
     if (q.kind === 'loose') { shimmy(q, 8); G.runScript(() => use(q)); return; }  // a lying thing that cannot be held: its own use
     if (q.kind === 'rock') shimmy(q, 8);                // a rock rocks; then its own use (turn it over, bash a coconut)
+    if (!G.OBJECTS[G.mapId + ':' + q.x + ',' + q.y] && pierJump(q)) return;   // nothing else there (the boat is A's first): off the pier into the water
     G.controls.do('use');                                // a plant shakes, a person talks, a thing opens: as A always did
   }
+  /* JUMPING OFF A PIER (Tom, 2026-12-12, 18:32; 2026-12-13, 09:27: "if you're in front of the boat, A puts you in the boat. If you're not
+     close enough to the boat, you jump into the water"; 09:28: "if you were wearing the backpack ... A would not get you into the water").
+     From a pier, facing water with nothing else there: in you go, if the water may take you (your camp's buoy rope, no storm; with the
+     backpack on, never: the backpack button shakes). Out again on the beach only, as ever (game_swim.js). */
+  function pierJump(q) {
+    const w = G.map && G.map.world, P = G.player; if (!w || !G.islandPierOf || G.islandPierOf(w.x0 + P.tx, w.y0 + P.ty) == null) return false;
+    const SW = G.survivorSwim; if (!SW || !SW.WET(G.islandGround(w.x0 + q.x, w.y0 + q.y)) || G.npcs.some(n => n.map === G.mapId && !n.hidden && n.tx === q.x && n.ty === q.y)) return false;
+    if (!G.S.flags.packAt) { G.survivorPackShake = Date.now(); G.audio.sfx('bump'); return true; }
+    if (G.things.blocked(G.mapId, q.x, q.y) || (G.SWIM_SOLID || G.SOLID).has(G.map.t[q.y][q.x])) { G.audio.sfx('bump'); return true; }
+    const d = DIRS[P.dir]; P.mx = d[0]; P.my = d[1]; P.prog = 0; P.moving = true; P.speed = 1; G.audio.sfx('door'); return true; }
   function putDown() { const h = H(); if (!h) return; if (h.hand()) { h.setDown(); return; } facing(['loose']); if (h.grab()) return;
     if (G.HOSTMODE && G.S.flags.swordHip && G.survivorHands.toHand('sword')) { G.S.flags.swordHip = false; G.survivorWear && G.survivorWear(); G.audio.sfx('select'); G.autosave && G.autosave(); return; }   // Zorro: nothing to pick up, so the sword comes from his hip
     G.audio.sfx('bump'); }

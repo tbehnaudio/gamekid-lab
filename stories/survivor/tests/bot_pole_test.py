@@ -57,4 +57,17 @@ with sync_playwright() as p:
         if "polefish" in seen and c["belly"] >= 1 and not j: break
     c = cast(A); ok("hungry, with the pole: they fish with it", "polefish" in seen, sorted(seen))
     ok("the fish is eaten and counted as food found; the pole stays in their pack", c["belly"] >= 1 and c["deeds"].get("food", 0) >= 1 and c["pack"].get("pole") == 1 and not c["pack"].get("fish"), c)
+    # THE RAFT, AS A PLAYER RIDES IT (2026-12-13, 07:09 and 09:22): backpack set down first, paddled out to the dark deep, fished, paddled back
+    rf = ev("""(n) => { const w = CREWVIEW.whereIs(n), SH = ['w', 'v', 'vs', 'vw', 've'], G = document.querySelector('#game').contentWindow.G; window.SURVIVOR_CATALOG.TUNE.shoal.fish = 0; window.SURVIVOR_CATALOG.TUNE.raft.botStep = 20;
+      for (let r = 1; r < 30; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const x = w.home.x + dx, y = w.home.y + dy; if (SH.includes(String(G.islandGround(x, y))) && [[0,1],[0,-1],[1,0],[-1,0]].some(([i, j]) => 'sg'.includes(String(G.islandGround(x + i, y + j))))) { CREWVIEW.crew.things.push({ id: 'traft', kind: 'raft', map: 'world', x, y, holds: null, found: null, by: n }); return [x, y]; } } return null; }""", A)
+    ev(HUNGRY, A); deep = False; packOff = False; rode = False; f0 = cast(A)["deeds"].get("food", 0)
+    for k in range(900):
+        ev("(ms) => CREWVIEW.simRun(ms)", 400); st = ev("""(n) => { const G = document.querySelector('#game').contentWindow.G, c = CREWVIEW.crew.things.find(q => q.id === 'traft'), p = CREWVIEW.people.find(q => q.who === n); return { rider: c.rider, at: [c.x, c.y], g: String(G.islandGround(c.x, c.y)), packAt: p.packAt || null, on: p.x === c.x && p.y === c.y }; }""", A)
+        if st["rider"] == A and st["on"]:
+            rode = True; packOff = packOff or st["packAt"] is not None
+            if st["g"] == "W": deep = True
+        if rode and deep and not st["rider"] and st["at"] == rf: break
+    st2 = ev("(n) => { const p = CREWVIEW.people.find(q => q.who === n); return [p.packAt || null, p.pack !== false]; }", A)
+    ok("on the raft: backpack set down first, paddled out over the dark deep (%s)" % st, rode and packOff and deep, [rf, st])
+    ok("then paddled back to where it boarded, off the raft, backpack on again (%s, %s)" % (st["at"], st2), st["at"] == rf and not st["rider"] and st2 == [None, True], [rf, st, st2])
     ok("no page errors", not errs, errs); print("FAILS:", fails); b.close()

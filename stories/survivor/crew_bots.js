@@ -218,7 +218,26 @@
     const wait = () => { if (p.job !== job) return; const sea = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([i, j]) => SEA_T(HOST.tileOf('world', p.x + i, p.y + j))); if (sea) botFace(p, p.x + sea[0], p.y + sea[1]);
       /* ON THE RAFT AS A PLAYER IS (Tom, 2026-12-12, 18:28: "It's fine if the computer players use the raft"; no special privileges): one
          rider, seen on it, and nobody else gets on till they are done (botThink lets go of it) */
-      if (W.raftId) { const rc = HOST.crew.things.find(c => c.id === W.raftId); if (!rc || (rc.rider && rc.rider !== p.who)) return botHome(p); rc.rider = p.who; rc.riderT = Date.now(); HOST.quiet(); }
+      if (W.raftId) { const rc = HOST.crew.things.find(c => c.id === W.raftId); if (!rc || (rc.rider && rc.rider !== p.who)) return botHome(p); rc.rider = p.who; rc.riderT = Date.now();
+        /* THE BACKPACK COMES OFF FIRST, AS A PLAYER'S DOES (Tom, 2026-12-13, 09:22: "computer players cheating is unacceptable"): set down on the
+           sand beside the raft; back on when it is done with the raft (botThink) */
+        if (!p.packAt) { const sand = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([i, j]) => [p.x + i, p.y + j]).find(([x, y]) => !SEA_T(HOST.tileOf('world', x, y)) && HOST.walkable(x, y)); p.packAt = { map: 'world', x: sand ? sand[0] : p.x, y: sand ? sand[1] : p.y }; p.pack = false; }
+        HOST.quiet();
+        /* OUT OVER THE DEEP AND BACK, AS A PLAYER PADDLES (Tom, 2026-12-13, 07:09: big fish only over the dark deep; 2026-12-12, 18:28: "no
+           special privileges"): a square at a time to the nearest dark water of its camp's swim area, the raft under it; it fishes there,
+           then paddles back to where it boarded before it walks off. If it cannot get out there, it fishes where it floats, as the beach. */
+        const GW = HOST.G, gnd = (x, y) => String(GW.islandGround(x, y)), wet = (x, y) => GW.survivorSwim.WET(gnd(x, y)), land = [p.x, p.y], home = [rc.x, rc.y];
+        if (p.x !== rc.x || p.y !== rc.y) { p.x = rc.x; p.y = rc.y; HOST.snap(p); }   // it steps onto the raft from the sand beside it
+        const inArea = (x, y) => (GW.ISLAND_SET.bounds || []).some(b => { if (b.kind !== 'camp') return false; const R = GW.survivorSwim.regionOf(b.name); return R && R.area.has(x + y * 65536) && R.area.has(home[0] + home[1] * 65536); });
+        const paddle = (to, then) => { const now = HOST.crew.things.find(c => c.id === W.raftId && c.kind === 'raft'); if (!now || p.job !== job || (p.x === to[0] && p.y === to[1])) return then();
+          const d0 = Math.abs(p.x - to[0]) + Math.abs(p.y - to[1]), nx = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([i, j]) => [p.x + i, p.y + j]).find(([x, y]) => wet(x, y) && Math.abs(x - to[0]) + Math.abs(y - to[1]) < d0 && !HOST.people.some(q => q !== p && q.x === x && q.y === y) && !HOST.thingAt('world', x, y));
+          if (!nx) return then();
+          job.stage = 'work'; job.until = HOST.tick + RAFT().botStep; job.at = () => { if (p.job !== job) return; p.x = nx[0]; p.y = nx[1]; now.x = nx[0]; now.y = nx[1]; now.riderT = Date.now(); HOST.snap(p); HOST.quiet(); paddle(to, then); }; };
+        const deep = HOST.nearest(p.x, p.y, (x, y) => gnd(x, y) === 'W' && inArea(x, y), RAFT().botOut);
+        const fish = () => { W.raft = gnd(p.x, p.y) === 'W'; const r = Math.random() < PL.luck ? PL.quick : PL.wait; job.stage = 'work'; job.until = HOST.tick + Math.round((r[0] + Math.random() * (r[1] - r[0])) * 60 * waterMult(W));
+          job.at = () => { const hit = Math.random() < BOTS.poleHit; if (hit) { const n = catchN(W); pk.fish = (pk.fish || 0) + n; deedOf(p.cast, 'food'); doerOf(p.cast, 'fish', n); HOST.quiet(); }
+            paddle(home, () => { if (p.x === home[0] && p.y === home[1] && !wet(land[0], land[1])) { p.x = land[0]; p.y = land[1]; HOST.snap(p); } return hit ? botCookFind(p, job, 'fish') : botHome(p); }); }; };   // back at the shore it steps off, onto the sand it boarded from
+        return deep ? paddle([deep.x, deep.y], fish) : fish(); }
       const r = Math.random() < PL.luck ? PL.quick : PL.wait; job.stage = 'work'; job.until = HOST.tick + Math.round((r[0] + Math.random() * (r[1] - r[0])) * 60 * waterMult(W));
       job.at = () => { if (Math.random() < BOTS.poleHit) { const sh = liveShoal(W), n = catchN(W); if (sh) shoalOff(sh, 1); pk.fish = (pk.fish || 0) + n; deedOf(p.cast, 'food'); doerOf(p.cast, 'fish', n); HOST.quiet(); return botCookFind(p, job, 'fish'); } botHome(p); }; };
     botGo(p, job, shore, wait);
@@ -239,7 +258,7 @@
     let best = null; if (!open) botShoals(p, now).forEach(s => { L.shore.forEach(q => { if (Math.max(Math.abs(q[0] - s.x), Math.abs(q[1] - s.y)) > R) return; const d = dist(from, q); if (!best || d < best.d) best = { d, shore: q, shoal: s }; }); });
     if (best) return best;
     /* THE RAFT (catalog.js, BUILDS.raft): with no shoal to fish, the tribe's raft if nobody stands on it; the deep water: quicker, and big ones */
-    const raft = HOST.crew.things.find(c => c.kind === 'raft' && c.map === 'world' && nearHome(p, c) && (!c.rider || c.rider === p.who) && !(c.left && Date.now() - c.left < RAFT().diveWait * 1000) && !HOST.people.some(q => q !== p && q.x === c.x && q.y === c.y)); if (raft) return { shore: [raft.x, raft.y], shoal: null, raft: G.islandGround && G.islandGround(raft.x, raft.y) === 'W', raftId: raft.id };   // big ones only out over the dark deep (Tom, 2026-12-13, 07:09); over the reef or the shallows the raft fishes as the beach does   // (free: nobody on it, nobody under it)
+    const raft = HOST.crew.things.find(c => c.kind === 'raft' && c.map === 'world' && nearHome(p, c) && (!c.rider || c.rider === p.who) && !(c.left && Date.now() - c.left < RAFT().diveWait * 1000) && !HOST.people.some(q => q !== p && q.x === c.x && q.y === c.y)); if (raft) return { shore: [raft.x, raft.y], shoal: null, raft: true, raftId: raft.id };   // (the big ones only out over the dark deep: Tom, 2026-12-13, 07:09; it paddles out there, botPoleFish; 'raft' is settled when it fishes)   // (free: nobody on it, nobody under it)
     let shore = null; L.shore.forEach(q => { if (!shore || dist(from, q) < dist(from, shore)) shore = q; }); return { shore, shoal: null }; }
   const liveShoal = w => w && w.shoal && shoalQ(w.shoal.camp, w.shoal.i, Date.now())[1] < SHO().fish ? w.shoal : null;   // still fish in it, now
   const RAFT = () => window.SURVIVOR_CATALOG.TUNE.raft, catchN = w => w && w.raft ? RAFT().fish : 1;   // a big one from the raft
@@ -679,6 +698,7 @@
     const mode = botsMode(), now = Date.now(), B = botBelly(p.cast, now); p.belly = stepOfV(B.v); p.fed = Math.round(B.fed * 10) / 10;
     if (mode === 'off') { p.botWait = 600; return; }
     (HOST.crew.things || []).forEach(c => { if (c.kind === 'raft' && c.rider === p.who && !(p.job && p.job.kind === 'polefish' && p.x === c.x && p.y === c.y)) { c.rider = null; HOST.quiet(); } });   // done fishing from the raft: off it
+    if (p.packAt && !(HOST.crew.things || []).some(c => c.kind === 'raft' && c.rider === p.who)) { p.packAt = null; p.pack = true; }   // off the raft (or it broke): its backpack back on, from the sand beside it
     { const MG = HOST.crew.matGone || {}, nm = p.cast.name; if (B.matAt && MG[nm] && MG[nm] > (B.matT || 0)) { B.matAt = null; p.matAt = null; delete MG[nm]; HOST.quiet(); } }
     { const GF = HOST.crew.gifts, nm = p.cast.name; if (GF && GF.some(q => q.to === nm)) { const pk = botPack(p.cast); HOST.crew.gifts = GF.filter(q => { if (q.to !== nm) return true; const k = q.find ? (q.find.item || 'note') : q.item; pk[k] = (pk[k] || 0) + 1; return false; }); HOST.quiet(); } }   // GIVEN TO IT (2026-12-12): a player beside it gave it something; into its pack
     { const cm = HOST.crew.mats || (HOST.crew.mats = {}), nm = p.cast.name, m = cm[nm], A = B.matAt;   // its mat is in the shared list like a player's, so players see it, lie on it and can take it

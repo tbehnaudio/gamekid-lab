@@ -50,7 +50,10 @@
   let lastAt = null, still = 0, driftAt = 0, drifting = false;
   function frame() {
     if (G.state.scene !== 'world' || !G.map || !G.map.world || !G.S) return; const f = F(); if (!f.raft) return;
-    const c = raftOf(f.raft), P = G.player; if (!c || c.rider !== me()) { f.raft = null; if (SWIM.inWater() && SWIM.swimming() && G.survivorAshore) G.survivorAshore(); return; }   // freed while you were away: on the sand
+    const c = raftOf(f.raft), P = G.player;
+    /* broken under you (Zorro's sword, or Break: Tom, 2026-12-13, 09:18): you are in the water, swimming, with what is in your hand */
+    if (!c && (crew().things || []).some(q => q.id === f.raft && q.heap && q.makes === 'raft')) { f.raft = null; G.survivorWear && G.survivorWear(); G.audio.sfx('bump'); return; }
+    if (!c || c.rider !== me()) { f.raft = null; if (SWIM.inWater() && SWIM.swimming() && G.survivorAshore) G.survivorAshore(); return; }   // freed while you were away: on the sand
     if (P.moving && P.speed > 1) P.speed = 1;
     const h = here(); if (!P.moving && (!lastAt || lastAt[0] !== h[0] || lastAt[1] !== h[1])) { lastAt = h; c.x = h[0]; c.y = h[1]; c.riderT = Date.now(); save(); }
     if (G.busy || G.dlg || G.listUI) { still = 0; return; }                                  // fishing, or anything else that keeps you busy: it holds still
