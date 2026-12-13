@@ -6406,6 +6406,14 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **Production sees them all** (12:01): "that's how production will be able to see them all": each page is a thing the game holds, so
   the host and crew can read every one, wherever it is. Fits what Tom has said elsewhere: the host and crew see everything, players know
   it; the game page holds the board and players' notes, while messages themselves are to live on Discord (the journal shows them).
+- **Back in its place** (12:01): a page handed over and given back goes "in the right spot chronologically": each page carries when it
+  was written and by whom, and the journal sorts by that. Claude's pick, asked: pages written by others in a section of their own.
+- **ONE NOTE SYSTEM FOR THE WHOLE GAME** (12:02): "I want it to be just sort of like the universal note system of the game ... I want this to
+  be robust. So even if there's notes in a challenge game or notes in an immunity ... notes should just be notes." So one kind of thing, a
+  page: text, who wrote it, when. A player's own note, a note the host hides or gives, a clue in a challenge or a journey game, Tree
+  mail on paper: all the same page, read the same way, kept in the journal the same way, handed on the same way. To build: today a host's
+  note is a find in the backpack's special space (data.js `finds`, `notes`) and the journal's pages are their own list (game_journal.js);
+  both become this one thing. Any game module that needs a note makes a page and does nothing else of its own.
 - TO SQUARE (asked): 2026-12-11 put the journal on the schedule's side button with the schedule inside it; the upper right corner is
   where that side column starts, so likely the same place: to confirm at the build. And 2026-12-11: anyone who looks in your set-down
   backpack can read your journal; on the call today Claude said "private". Which stands is Tom's to say.
