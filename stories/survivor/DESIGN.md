@@ -6405,7 +6405,7 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **But cues still show ON the game screen** (16:10, Tom: "when you're ... in the backpack, it'll say like press A or something ... there's
   still ... text cues happening on the game screen"). Checked: the backpack, the table and the crate views end with "A TAKE", "A PUT IN",
   "B CLOSE" (and the pack its own A line); the build marker says "A SET" / "NO ROOM"; some first-time toasts name a button.
-- Claude's pick, TO CONFIRM: **one home for button cues: the console line, off the screen, everywhere**, the views included. The game
+- DECIDED 16:12 (Claude's pick; Tom: "Yes"): **one home for button cues: the console line, off the screen, everywhere**, the views included. The game
   screen keeps only what a thing is (its name, how many). A marker that cannot go there still shows red and crossed (a picture, no
   words).
 
