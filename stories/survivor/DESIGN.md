@@ -6388,6 +6388,26 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-12, 19:56 ("build"): the batch. BUILT
+- Small rules: the Swim list counts rafts and boats; a lit torch goes out in the sea (carried on); the backpack button shakes (survivor.html
+  `.sv-shake`); the host's Into a backpack gives a key with an Opens pick (it carries its hiding place).
+- Raft: B2 over the deep dives off it and it waits `TUNE.raft.diveWait` (180 s) before it drifts in; it floats over the coral joined to the
+  camp's swim area (`regionOf().reef`); computer players fishing from it are its one rider (seen on it, freed when done).
+- Snorkel worn: in the backpack = on your face (add-on `mask`, everyone sees it); TAKE OFF puts it in your hands; it goes home on log off as
+  the machete does; A over the deep looks under (no breath, look only), A or B looks up, B2 dives from there.
+- Dive look (stand-in art): flat line with sky above; under the floor a whole row of sand then a row of bedrock blocks, block by block
+  (`pool.bed`); sparse coral and seaweed (`TUNE.dive.clumps`); fish with fin, forked beating tail, eye, three colours; the diver is their own
+  side-on sprite laid flat, the walk frames as the kick; rafts on the line; nets at the pool's ends with a buoy (Claude's pick, as the open
+  question was not answered); a splash going down and a kick up through the line; the air bar only while under. On top: head and
+  shoulders bob with a ripple; a splash ring going under and coming up.
+- Host: buoy ropes on his map; Items, Place, a tap on a camp's deep water opens his own game's side view there in the small console (no
+  breath, steer, A hides it in the sand or the wreck he is at); a player finds it with A as at a wreck; the Swim chip on a diver takes him
+  down beside them. Your backpack's mark on your own map. Build sites: one marker over a wide footprint, the bars in the middle; a
+  platform with walls or a roof going up is solid till they are done. The waterline over a swimmer eases between depths and uses plain
+  water (the pier blink: the slanted square's picture was being drawn over you).
+- Not as said: "A at the pier's edge to hop in" would clash with A for the boat at a pier, so you walk off the pier into your own swim water
+  (that already works). Fishing from a pier already worked (the shore cast counts the pier as land; no raft bonus).
+
 ### 2026-12-12, 18:40 to 18:45 (call, while swimming it): the swim and dive pass. LOGGED, FOR THE NEXT BATCH
 Fixed and live during the call (BUILT): the slanted shore squares let swimmers in and out; a tap glides one square and stops (it swam on for
 ever); no climbing out onto a pier; the host's tap-to-walk follows the water rules; the host's small console has all four arrows, held.
