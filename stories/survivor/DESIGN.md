@@ -6397,8 +6397,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - The sword is a real item in three places (backpack, left hip, right hand), each place its own frames from the sheet, so his rules hold
   (right hand, left hip, tip between the feet, hidden by his body as drawn, never through him); everyone sees the same frame.
 - Walking: his body as drawn, the feet stepping (two frames a direction), as the cast walk.
-- The swing cuts as the machete does ("It's gonna cut things like the machete does", 23:19): A with the sword in hand, his arms-out
-  sword frame as the swing.
+- The swing cuts as the machete does ("It's gonna cut things like the machete does", 23:19). Not with the free arm out: "I don't want the
+  attack to have his sword swinging and his other arm straight out" (23:23). The swing is the sword-in-hand, arms-down frame with only the
+  sword arm and blade moving through the arc (raised, level, down, in 45-degree steps), the other arm staying at his side. The
+  sword-in-hand, arms-out frames are not used (his hand is only out when it is empty).
 - The sword is "basically ... a slightly longer machete"; "the way that you animate it has to look good"; it stays in his right hand as it
   works now. Putting it on his hip needs its own control, "We don't have a put it on your hip. Only Zorro would get that" (23:19): the
   hand, the hip or the backpack.
