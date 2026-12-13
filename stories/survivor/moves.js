@@ -114,9 +114,12 @@
      tap, since a held A2 with empty hands is the reach). Only the host has it. With a hold on A2, its tap waits for the let-go, so a hold never
      puts the sword down first. */
   function zorroHip() { const h = H(); if (!h || h.hand() !== 'sword') return; G.S.flags.hand = null; G.S.flags.swordHip = true; G.survivorWear && G.survivorWear(); G.audio.sfx('select'); G.autosave && G.autosave(); }   // A2: down it goes; empty-handed, up comes what he faces
+  /* HOLD A2 (Tom, 2026-12-13, 07:03 to 07:07): what is in your hand goes into your backpack (data.js, G.survivorPackHand); Zorro's sword to his
+     hip. Empty hands: nothing here, the reach shows while it is held. */
+  function packHold() { const h = H(); if (!h || !h.hand()) return; if (G.HOSTMODE && h.hand() === 'sword') return zorroHip(); if (G.survivorPackHand) G.survivorPackHand(); }
   G.story.controls = {
     a:  { tap: hitA },
-    a2: G.HOSTMODE ? { tap: putDown, hold: zorroHip } : { tap: putDown },
+    a2: { tap: putDown, hold: packHold },               // a tap waits for the let-go, so a hold never sets the thing down first
     b:  { hold: 'run' },                                  // the kick is on the press itself (below): standing or crouched it comes out at once
     b2: { tap: () => { crouchOn = !crouchOn; G.audio.sfx('move'); }, hold: () => { crouchOn = false; }, letgo: () => {} },  // tap: down and stays down, tap again: up. Held: crouched while it is down
     /* THE CONSOLE IS THE GAME'S OWN (Tom, 2026-12-03: "a backpack button could be like the main button in the middle of the console ...

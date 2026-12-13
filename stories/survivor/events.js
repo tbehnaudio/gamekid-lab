@@ -216,7 +216,8 @@
         { c: 'how', when: 'canSendHome' },
         { c: 'button', label: '⛵ Send them to the new camp', id: 'mergesend', do: 'sendHome', when: 'tripThere' },
         { c: 'button', label: '⛵ Send them to the new camp', id: 'mergeback', do: 'sendRoamersHome', when: ['!trip', 'roamersOut'] },
-        { c: 'line', line: 'nobodyOut', hint: true, when: ['!trip', '!roamersOut'] }] }] }
+        { c: 'line', line: 'nobodyOut', hint: true, when: ['!trip', '!roamersOut'] }] },
+      { id: 'gear', name: 'Their things', early: true, panel: 'mergeGear' }] }   // what each tribe carried, moved to the merge camp (Tom, 2026-12-13, 07:19)
   ];
   const CONTROLS = ['status', 'who', 'where', 'how', 'left', 'option', 'line', 'button'];
   /* WHERE A PLAYER STANDS (Tom, 2026-12-08): each standing and the host's words for it. An event's "leaves" names these. */
