@@ -6397,7 +6397,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - The sword is a real item in three places (backpack, left hip, right hand), each place its own frames from the sheet, so his rules hold
   (right hand, left hip, tip between the feet, hidden by his body as drawn, never through him); everyone sees the same frame.
 - Walking: his body as drawn, the feet stepping (two frames a direction), as the cast walk.
-- Open: put away to the hip or the backpack (Claude: the hip); the swing for show or a cut like the machete; the brim's second shade (the
+- The swing cuts as the machete does ("It's gonna cut things like the machete does", 23:19): A with the sword in hand, his arms-out
+  sword frame as the swing.
+- Open: put away to the hip or the backpack (Claude: the hip); the brim's second shade (the
   sheet reads the brim solid black; the two shades are on the band above it) and the lighter crown top in the front arms-out frame.
 
 ### 2026-12-12, 22:30: the dive floor in blocks, from Tom's drawing. A DECISION, BUILT
