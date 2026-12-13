@@ -123,8 +123,17 @@ check("right of the squares: the hands", ev("() => G.survivorBoxView().at") == "
 L.shot(o + "9_crate_hand.png")
 pg.keyboard.press("z"); pg.wait_for_timeout(500); v = ev("() => G.survivorBoxView()")
 check("A on the hands: it goes back in", hand() is None and v and len(v["slots"]) == 4, [hand(), v])
-pg.keyboard.press("q"); pg.wait_for_timeout(700)
+pg.keyboard.down("q"); pg.wait_for_timeout(120); pg.keyboard.up("q"); pg.wait_for_timeout(700)   # a real thumb: down, then up a moment later
 check("A2 lifts the whole crate, what is in it untouched", hand() == "crate" and ev("() => G.survivorBoxView()") is None and ev("() => G.survivorCrew().things.find(t => t.id === 'cr1').slots.length") == 4, [hand(), ev("() => G.survivorBoxView()")])
 
+# touch, as in the backpack (Tom, 15:20)
+ev("() => { G.player.dir = 'down'; }"); pg.wait_for_timeout(300); pg.keyboard.press("q"); pg.wait_for_timeout(900); pg.keyboard.press("z"); pg.wait_for_timeout(700)
+def touch(gx, gy):
+    b = ev("() => { const r = G.cv.getBoundingClientRect(); return [r.left, r.top, r.width / G.W, r.height / G.H]; }"); pg.touchscreen.tap(b[0] + gx * b[2], b[1] + gy * b[3]); pg.wait_for_timeout(350)
+v = ev("() => G.survivorBoxView()"); check("set down and opened again", v and len(v["slots"]) == 4, v)
+touch(80, 75); check("a touch on the fourth square picks it", ev("() => G.survivorBoxView().k") == 3 and hand() is None, ev("() => G.survivorBoxView()"))
+touch(80, 75); check("a second touch on it takes it out: the plans in my hands", hand() == "plans" and len(ev("() => G.survivorBoxView().slots")) == 3, hand())
+touch(141, 30); touch(141, 30); check("a touch on the hands, and another: back in", hand() is None and len(ev("() => G.survivorBoxView().slots")) == 4, hand())
+touch(80, 125); check("a touch on the lines at the foot shuts it", ev("() => G.survivorBoxView()") is None)
 check("no page errors", not errs, errs)
 print("FAILS:", fails); L.close()

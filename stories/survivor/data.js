@@ -442,7 +442,7 @@
     return c.agree[meName()] ? 'WAITING ON TRIBEMATES' : Object.keys(c.agree).length ? 'PRESS {A} TO AGREE' : 'PRESS {A} TO AGREE ON LOCATION'; }
   G.survivorPlansLift = () => { if (!G.player || F().hand) return false; const c = agreeAt(front()); if (!c) return false;   // A2, empty hands: the spot comes back up
     crew.things.filter(q => q.of === c.id).forEach(q => liftAt(q)); liftAt(c); crew.things = crew.things.filter(q => q !== c && q.of !== c.id);
-    F().hand = 'plans'; G.audio.sfx('select'); crewSave(); wire.lastSent = ''; G.autosave(); return true; };
+    F().hand = 'plans'; justUp = Date.now(); lifting = { t0: G.tick }; G.audio.sfx('select'); crewSave(); wire.lastSent = ''; G.autosave(); return true; };
   G.survivorAgree = () => crew.things.filter(c => c.kind === 'site' && c.agree).map(c => ({ id: c.id, x: c.x, y: c.y, agreed: Object.keys(c.agree), left: agreeLeft(c) }));   // (tests)
   /* WHO HAS AGREED SHOWS OVER THEIR HEADS (Tom, 2026-12-13, 13:54: "Great idea"): a small tick over each player who has, while a spot waits */
   G.overlays.push(function drawAgree() {
@@ -670,9 +670,12 @@
     G.input.clear(); G.audio.sfx('select');
     try {
       while (true) {
-        await G.frame(); q.t++; const b = G.input.pop(); if (!b) continue; const g = boxGrid(c);
+        await G.frame(); q.t++; let b = G.input.pop(); const g = boxGrid(c);
+        /* TOUCH, AS IN THE BACKPACK (Tom, 2026-12-13, 15:20: "I should be able to touch inside the crate box ... just like how you can do it in your backpack"): a tap picks a square or the hands; a second tap on it is A; a tap on the lines at the foot shuts it */
+        if (q.tap) { const t = q.tap; q.tap = null; if (t.at === 'shut') break; const same = t.at === q.at && (t.at === 'hand' || t.k === q.k); q.at = t.at; if (t.at === 'grid') q.k = t.k; if (same) b = 'a'; else { G.audio.sfx('move'); continue; } }
+        if (!b) continue;
         if (b === 'b' || b === 'start') break;
-        if (b === 'a2') { boxView = null; return boxLift(c); }   // the whole container, into your hands
+        if (b === 'a2') { boxView = null; justUp = Date.now(); return boxLift(c); }   // the whole container, into your hands
         if (b === 'a') {
           if (q.at === 'hand') {
             const id = f.hand; if (!id) { G.audio.sfx('bump'); continue; }
@@ -693,6 +696,15 @@
       }
     } finally { boxView = null; G.input.clear(); }
   }
+  const boxAt = g => ({ gx: Math.round((124 - g.cols * PV.cw) / 2) + 2, gy: PV.gy + Math.round((3 - g.rows) * PV.ch / 2) });   // where the squares stand (story_art.js, box, draws them there)
+  addEventListener('pointerdown', e => {
+    const q = boxView; if (!q || e.target !== G.cv || G.dlg || G.listUI) return; e.stopPropagation(); e.preventDefault();
+    const r = G.cv.getBoundingClientRect(), x = (e.clientX - r.left) * G.W / r.width, y = (e.clientY - r.top) * G.H / r.height, g = boxGrid(q.c), o = boxAt(g);
+    if (y >= 104) { q.tap = { at: 'shut' }; return; }
+    if (x >= PV.sx - 4 && y >= PV.gy - 2 && y < PV.gy + 38) { q.tap = { at: 'hand' }; return; }
+    const k = Math.floor((x - o.gx) / PV.cw), row = Math.floor((y - o.gy) / PV.ch), i = row * g.cols + k;
+    if (k >= 0 && k < g.cols && row >= 0 && row < g.rows && i < g.n) q.tap = { at: 'grid', k: i };
+  }, true);
   G.survivorBoxView = () => boxView ? { at: boxView.at, k: boxView.k, kind: boxView.c.kind, slots: boxSlots(boxView.c).map(s => s.slice()) } : null;   // (tests)
   const layAt = (p, item) => ISLAND.rooms(p).forEach(r => lay(r[0], r[1], r[2], item));
   const liftAt = p => ISLAND.rooms(p).forEach(r => lift(r[0], r[1], r[2]));
@@ -1854,6 +1866,7 @@
   }
   function setDownHand() {                                       // hands onto the ground in front
     const f = F(), id = f.hand; if (!id) return false;
+    if (Date.now() - justUp < 400) return true;                 // it came up on this same press of A2 (a container lifted from its view, the shelter's spot picked back up): the let-go of that press does not set it down again (Tom, 2026-12-13, 15:22: "it just throws it right back down on the ground immediately")
     const q = front(), ch = G.map.t[q.y] && G.map.t[q.y][q.x];
     if (PILLOWS[id]) { const here = ISLAND.where(G.mapId, q.x, q.y), who = matWhose(here); if (who && !G.survivorInHut(here.x, here.y) && pillowLay(matKey(here, who), here, id)) return true; }   // a pillow set down on a laid mat lies on it (in the hut: from the inside view)
     /* IN THE WATER (Tom, 2026-12-13, 07:07): set down in the pale shallows it lies on the bottom there, picked up standing, as on land; over the
@@ -1933,6 +1946,7 @@
     return { x: b.x + 4, y: b.y + top - 7 };                    // an 8-dot thing whose bottom row sits on the top of the head
   };
   const atHand = () => { const b = bodyAt(), d = DIRV[G.player.dir] || [0, 1]; return { x: b.x + 4 + d[0] * 9, y: b.y + 5 + d[1] * 7 }; };
+  let justUp = 0;
   let lifting = null;                                            // { t0 }: a thing just came into the hands and is going up over the head
   const LIFT = CAT.TUNE.hands.lift;                              // (catalog.js, TUNE.hands)
   G.overlays.push(function drawFlying() {
@@ -2264,7 +2278,7 @@
     let name = '', act = '';
     if (q.at === 'hand') { name = f.hand ? 'IN HAND: ' + (BOXES[f.hand] ? BOXES[f.hand].name : nm(f.hand)) : 'EMPTY HANDS'; act = f.hand && !BOXES[f.hand] && !OWNED[f.hand] && boxRoom(c, f.hand) > 0 ? 'A PUT IN' : ''; }
     else { const s = sl[q.k]; name = s ? nm(s[0]) + (s[1] > 1 ? ' X' + s[1] : '') : 'EMPTY'; act = s ? 'A TAKE' : ''; }
-    G.SURVIVOR_VIEW.box({ kind: c.kind, title: BOXES[c.kind].name, at: q.at, k: q.k, slots: sl, n: g.n, cols: g.cols, rows: g.rows, hand: f.hand, PV, name, act });
+    G.SURVIVOR_VIEW.box(Object.assign({ kind: c.kind, title: BOXES[c.kind].name, at: q.at, k: q.k, slots: sl, n: g.n, cols: g.cols, rows: g.rows, hand: f.hand, PV, name, act }, boxAt(g)));
   });
   /* THE TABLE VIEW. The rules say what lies where and word the lines at the foot; story_art.js draws it (G.SURVIVOR_VIEW.table). */
   G.overlays.push(function drawTable() {
