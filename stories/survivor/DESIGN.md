@@ -6389,6 +6389,15 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 13:22 (call): fire-making, how the knife feels. A DECISION (Tom's), NOT BUILT
+- **Grab the knife by its handle and drag it** (touch and drag): "picking up the knife to be like clicking and dragging by grabbing the
+  handle".
+- **The flint is propped at an angle**, so you only hold the knife: "that little bar of flint to be sort of just angled, so you don't have
+  to hold that too".
+- **It must feel very satisfying:** the knife follows your finger closely ("its responsiveness in the touch screen"); the blade going over
+  the flint makes "a little shink noise"; "the sparks kind of flickering off of it". So the feel (follow, sound, sparks) is a priority of
+  this game, not a polish pass.
+
 ### 2026-12-13, 13:17: fire-making, Tom's sketch of the screen. A SKETCH (Tom's), NOT BUILT
 - Tom drew the fire-making screen (pen on paper, sent as a photo; not kept in the repo). Front view:
   - Two posts with the rope strung between them, tied at each end. The fire sits in the middle, under the rope; the flame climbs past it.
