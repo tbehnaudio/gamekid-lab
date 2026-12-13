@@ -6389,6 +6389,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 09:20 (call): a broken raft's heap washes up. LOGGED, NOT BUILT
+- Asked where the heap of a raft broken out in the water ends up (Claude: the camp's own shore, as an empty raft drifts in), Tom: "Yeah,
+  the pile I would expect to wash up to the shore." So it drifts in the same way the empty raft does (crew.js `watchRafts`: a tile every
+  `TUNE.raft.drift` seconds, straight to the shore) and stops in the shallows beside land, where a raft is built, to be mended there.
+
 ### 2026-12-13, 09:19 (call): no limit on Zorro's knockback. A DECISION (already so)
 - Asked whether to give a knocked player a short break before another swing moves them (Claude's pick), Tom: "No, Zorro could bully them
   as hard as he wants, with no restriction. It's the host ... do they have bodyguards everywhere to prevent it from happening? No, because
