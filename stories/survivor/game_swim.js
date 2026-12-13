@@ -166,7 +166,7 @@
     /* anyone in the water: the water laps over them (the hero, and the others the game shows) */
     const lap = (px, py, tx, ty) => { const t = ground(w.x0 + tx, w.y0 + ty); if (!WET(t)) return; const id = G.map.t[ty] && G.map.t[ty][tx]; V.swimLap(px, py, G.tiles[id] || null, BLUE(t) ? 'swim' : 'wade', G.tick); };
     const P = G.player, pp = { x: P.tx * 16 + P.mx * Math.round(P.prog) - G.cam.x, y: P.ty * 16 + P.my * Math.round(P.prog) - G.cam.y };
-    if (!F().boat && !F().raft) { if (G.survivorDiveSink > 0) { V.swimLap(pp.x, pp.y, G.tiles[G.map.t[P.ty][P.tx]] || null, 'swim', G.tick, G.survivorDiveSink); V.swimBubbles(pp.x, pp.y, G.tick); } else lap(pp.x, pp.y, P.tx + (P.prog > 8 ? P.mx : 0), P.ty + (P.prog > 8 ? P.my : 0)); }
+    if (!F().boat && !F().raft) { if (G.survivorDiveSink > 0) { V.swimLap(pp.x, pp.y, G.tiles[(G.map.t[P.ty] || [])[P.tx]] || null, 'swim', G.tick, G.survivorDiveSink); V.swimBubbles(pp.x, pp.y, G.tick); } else lap(pp.x, pp.y, P.tx + (P.prog > 8 ? P.mx : 0), P.ty + (P.prog > 8 ? P.my : 0)); }
     G.npcs.forEach(n => { if (n.map !== G.mapId || !n.cast) return; if (n.pose && n.pose.raft) return; if (n.pose && n.pose.dive) { V.swimBubbles(n.tx * 16 + n.mx * Math.round(n.prog || 0) - G.cam.x, n.ty * 16 + n.my * Math.round(n.prog || 0) - G.cam.y, G.tick + n.tx * 5); return; } if (n.hidden) return; lap(n.tx * 16 + n.mx * Math.round(n.prog || 0) - G.cam.x, n.ty * 16 + n.my * Math.round(n.prog || 0) - G.cam.y, n.tx, n.ty); });
   });
   /* the overlays drawn first are the world's own layer: put these after the world but under the night (game_body.js) */
