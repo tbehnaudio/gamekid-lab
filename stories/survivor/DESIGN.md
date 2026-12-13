@@ -6389,6 +6389,12 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 07:19 (call): the merge list lives in the Merge event. LOGGED, NOT BUILT
+- Settles the clash with 2026-12-08. Tom: "moving it to the event ... it's definitely going to need to happen. And having a little
+  shortcut list right there is exactly what we've been doing with the event." So **no "Tribes merge with" setting** (dropped). **The
+  Merge event** lists each tribe's carried things (pot, tools, food, rewards); production ticks what comes and the ticked things are
+  moved to the merge camp's pile. Built things are never on it (07:10). Production can still place and remove by hand.
+
 ### 2026-12-13, 07:18 (call): no fishing the other tribe's reef. A DECISION (already so)
 - Asked whether a player can swim or raft to the other tribe's waters, Tom: "No, because they would be blocked in by the boundaries."
   Already so: swimmers and rafts stay inside their camp's swim area, inside the buoy rope (game_swim.js). After the merge it is one camp.
@@ -6403,9 +6409,7 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - Tom asked whether the crew moves the gear on the show (mostly yes; season one packed their own: Survivor Wiki, "Merge"), then whether
   the game needs to do it or "the production can just do it and decide what comes". Claude: production, by hand, with the host's place and
   remove tools; a one-press "move pile" only if a test merge shows it is tedious. Tom: "Great idea."
-- So nothing to build for moving the gear. Players' backpacks come with them.
-- CONFLICT, open: 2026-12-08 logged (not built) a "Tribes merge with" setting and a Merge event that lists each tribe's things to tick.
-  Production deciding by hand would make both unneeded. Asked Tom whether to drop them.
+- Players' backpacks come with them. (Settled at 07:19: the Merge event gets a shortcut list.)
 
 ### 2026-12-13, 07:14 (call): night swimming stays; hidden things glint by moonlight. LOGGED, NOT BUILT
 - Asked whether swimming and diving close at night (Claude's pick: yes), Tom: "We already have a dark underwater view, I thought, and
