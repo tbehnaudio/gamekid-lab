@@ -153,7 +153,11 @@
         /* WHAT THEY HOLD, DRAWN AS THEIR OWN SCREEN DRAWS IT (Tom, 2026-12-07, 21:59 call: the views must match). The game's own
            drawing (data.js, G.survivorDrawHeld) from the same record, at this map's size. It replaced a container over the head
            and a torch at a fixed spot, which were all this map used to show. */
-        if (H.G.survivorDrawHeld && lk.hand) H.G.survivorDrawHeld(Object.assign({}, lk, { style: st, dir: p.dir }), { x: bx, y: by }, { ctx: H.ctx, s: big / 16 }); }
+        if (H.G.survivorDrawHeld && lk.hand) H.G.survivorDrawHeld(Object.assign({}, lk, { style: st, dir: p.dir }), { x: bx, y: by }, { ctx: H.ctx, s: big / 16 });
+        /* IN THE WATER ON HIS MAP TOO (Tom, 2026-12-12: on the host map "I was walking on the water"): the water over them as their own screen
+           shows it, up to the shoulders in the deep, to the ankles in the shallows */
+        try { const g = document.querySelector('#game').contentWindow.G, t = g && g.survivorSwim && p.map === 'world' ? g.islandGround(Math.round(p.x), Math.round(p.y)) : null;
+          if (t && g.survivorSwim.WET(t) && !(p.pose && (p.pose.raft || p.pose.boat))) { const top = g.survivorSwim.BLUE(t) ? 9 : 13, pic = g.tiles[t]; if (pic) H.ctx.drawImage(pic, 0, top, 16, 16 - top, bx, by + big * top / 16, big, big * (16 - top) / 16); } } catch (e) { /* fine */ } }
       else if (!(p.tribe && !p.real && !picked)) H.ctx.drawImage(downIf(p, H.G.sprite(style, p.dir, frame)), X(p.px + 8) - big / 2, Y(p.py + 16) - big, big, big);
       else { if (p.tribe && !p.real && !picked) { farDots++; H.ctx.fillStyle = H.pinCol(p.tribe.color); H.ctx.beginPath(); H.ctx.arc(X(p.px + 8), Y(p.py + 8), 3.7, 0, 6.3); H.ctx.fill(); H.ctx.strokeStyle = '#000'; H.ctx.lineWidth = 1.4; H.ctx.stroke(); H.ctx.globalAlpha = 1; return; }   /* a bright dot with a black edge (pinCol) */ H.ctx.fillStyle = '#0a66d8'; H.ctx.beginPath(); H.ctx.arc(X(p.px + 8), Y(p.py + 8), 6, 0, 6.3); H.ctx.fill(); H.ctx.strokeStyle = '#fff'; H.ctx.lineWidth = 2; H.ctx.stroke(); }   // far out: a dot for each player, in their tribe's colour; the player on this device and whoever is picked, blue
       const name = p.who + (p.real && !on ? ' (last seen)' : ''), w = H.ctx.measureText(name).width + 10, lx = X(p.px + 8);

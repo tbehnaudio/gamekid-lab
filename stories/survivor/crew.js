@@ -3162,6 +3162,7 @@
      the cast, the tribes and where everyone stands carry on, and nothing is deleted from the device. Ending a season is the other
      thing: it freezes everything where it is. */
   function resetAll() {
+    try { localStorage.removeItem('survivor-host-save-v1'); } catch (e) { /* fine */ }   // the host's own body starts clean too: no backpack left lying from the last game (Tom, 2026-12-12)
     crew.splits = [];                                              // the scores go back to zero, so their splits go too
     crew.things = crew.things.filter(c => c.fixed); crew.palms = {}; crew.pines = {}; crew.rocks = {}; crew.bamboo = {}; crew.sticks = {}; crew.stones = {}; crew.vau = {}; crew.shoals = {}; crew.weather = { rain: [] };   // the wells Begin put at the camps are part of the set, not of the board: they stay
     const S = crew.season; if (S) S.packs = {};
