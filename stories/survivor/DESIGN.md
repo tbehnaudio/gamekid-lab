@@ -6389,6 +6389,19 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 13:03 to 13:04 (call): the auction, one lot at a time, from the event. A DECISION, NOT BUILT
+- After the look at the show (below, 13:03). **One lot at a time, as the show does** (Tom: "let's do one item at a time and that'll happen
+  in the events"). This REPLACES the big table with several things on it (13:01) and drops the cloth over the whole table (13:02).
+- **The event holds the catalogue, and putting a lot on the table is the host's step:** "the events will have ... all like the catalog
+  basically and ... part of the event order would be like put item on table". So in the Auction event the host picks any thing from the
+  item list, bare or under a platter, and presses to put it on the table; bidding opens and closes on his say; SOLD hands it over; then
+  the next. No list has to be made beforehand (he may line some up if he likes).
+- **A platter that is won is opened by its winner, and everyone there sees what was in it** (Tom: "Yeah, just like the show.").
+- Still as decided: platters are one-use containers with anything inside; a Bid button; the bid and the bidder shown; the call open; the
+  host sets the pace; the stage seen from above like Tribal.
+- Not yet settled: the money (the rules written here say the same for everyone; the show's new era has players find different amounts,
+  and the most left over loses a vote).
+
 ### 2026-12-13, 12:59 to 13:01 (call): the auction's table, the platters, and the bids. DECISIONS (how he pictures it), NOT BUILT
 - **The table:** "they would see the table, and the table would be pretty large. And there could be different items on the table that are
   visible."
