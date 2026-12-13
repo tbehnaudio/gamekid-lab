@@ -6389,7 +6389,7 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
-### 2026-12-13, 13:46 to 13:50 (call): use and add on two presses (tap A uses, hold A adds). A LEANING, TO CONFIRM, NOT BUILT
+### 2026-12-13, 13:46 to 13:50 (call): use and add on two presses (tap A uses, hold A adds). A DECISION (13:52), NOT BUILT
 - One plan covers the whole shelter: the plans only choose the spot; walls and roof are the next stages of that site, upgraded in place
   (Tom: "That works"). Only the first step needs the whole tribe.
 - Tom's catch: today A at a site puts in everything it needs from the hand AND the backpack (data.js `carried`, `siteGive`, `upGive`;
@@ -6402,6 +6402,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - Checked: hold A does nothing in the world today (moves.js controls: `a: { tap: hitA }`). The fishing tug's own screen uses a held A
   (src/fishing.js), a separate mode, so no clash. One cost: once A has a hold, every A tap fires on the let-go instead of the press (the
   engine waits to tell a tap from a hold, as A2 does now), so swinging the machete feels a touch less instant.
+- The fix, agreed: **A waits for the let-go only when facing a thing that can take materials**; elsewhere it fires on the press as now (a
+  small, story-free change in the engine: a hold that applies only when the story says so).
+- **Tom, 13:52: "Yes, I like that ... press and hold A ... a fast shortcut to dump your resources into your build."** Hold A puts in all
+  that applies, from hand and backpack.
 
 ### 2026-12-13, 13:32 to 13:37 (call): the shelter comes as one plan, by tree mail. A DECISION, NOT BUILT
 - The problem (Tom): every player has the shelter in their own build menu, so anyone could put one down anywhere, and "it might be
