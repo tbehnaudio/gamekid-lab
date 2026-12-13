@@ -6389,6 +6389,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 13:11 (call): fire-making is played on a phone, for now. A DECISION, NOT BUILT
+- Asked whether every player is on a phone. **Tom: "right now, I'm gonna assume that all players will play on a phone ... I will open the
+  possibility of a computer later."** So the fire-making game is designed for a phone first; a computer stays open for later.
+- Tom is sketching what he imagines for fire-making and has an idea to share (to log when he does).
+
 ### 2026-12-13, 13:05 to 13:09 (call): fire-making is its own mini game, a hand-skill game. A LEANING (Tom's), the game PROPOSED, NOT BUILT
 - From the old list. Decided before: a season setting, at the final four; the final immunity winner takes one to the end, the other two
   make fire for the last place; first to burn through the rope; on the schedule it looks like a Tribal.
