@@ -6389,7 +6389,16 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
-### 2026-12-13, 12:07 (call): a parcel on the ground is its owner's. CHECKED AGAINST THE SHOW; to confirm with Tom
+### 2026-12-13, 12:08 to 12:09 (call): any parcel can be looked into, never taken. A DECISION, NOT BUILT
+- Notes follow the owner rule (12:07): "I believe notes working that way would be good. But should the note at least be readable, just not
+  takeable?" Claude: one rule for every parcel, or pressing A would give away which is a note. Tom: "Yes, that's the way that I want it."
+- **So: A at a parcel lying on the ground that is someone else's opens it to look: a note is read, an idol or an advantage is seen for what
+  it is. It cannot be taken; only its owner picks it up.** The show's rule (look, and use what you learn; take nothing), the same as a
+  look into a backpack that is set down. REPLACES Claude's "they can't open it" of 11:55.
+- What stays private: what is in the journal (12:03). A note is safe from eyes only while it is in the journal or in your hand.
+- The parcel still hides what it is from anyone who only sees it carried or lying there.
+
+### 2026-12-13, 12:07 (call): a parcel on the ground is its owner's. CHECKED AGAINST THE SHOW; A DECISION (confirmed 12:08), NOT BUILT
 - Claude's pick had been "fair game on the ground". Tom: "in the actual game ... a player legitimately dropped their idol on the ground and
   somebody picked it up but that player didn't give it to them then I'm pretty sure they would have to give it back and then it's just
   information from that point. We can double check though."
