@@ -6408,6 +6408,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **Computer players don't react to Zorro** (07:25): "No special reaction. They're just dumb computer players." What his sword breaks is
   left as a heap or a roofless platform, the same as after Break, and they repair it as they already do (crew_bots.js, build and repair).
   Nothing new for them.
+- **Sounds: reuse** (07:26): "Reuse sounds." No new sound for the sword. A swing plays what a blade swing already plays (data.js, 'move');
+  a cut plays the machete's; a break plays what Break plays; a knockback reuses an existing bump.
 
 ### 2026-12-13, 07:21 (call): only Zorro has the sword. LOGGED, NOT BUILT
 - Tom: "No. Only Zorro can have the sword. It's just a prop for Zorro." So a sword lying on the ground can't be picked up, given, traded
