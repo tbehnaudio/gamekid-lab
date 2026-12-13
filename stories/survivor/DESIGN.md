@@ -6389,6 +6389,18 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 07:13 (call): carried food and extra tools come too. LOGGED, NOT BUILT
+- Food: "if somebody wins food and they didn't eat it ... they can bring it". So food a player or tribe still holds comes to the merge
+  camp like any carried thing. Tom's rule, not the show's (on the show food rewards are eaten where they are served and never reach camp).
+- Tools: two tribes bring two of everything (two machetes, two flints, two pots): allowed. "it sounds like the show allows for a bit of
+  surplus when it comes to gear ... if it messes with our numbers too much, then we'll just have to adjust." The economy sweep is to
+  watch for it.
+
+### 2026-12-13, 07:12 (call): divers see each other. LOGGED, NOT BUILT
+- Two players diving at the same spot share the side view and see each other, as on land, and fish from the same school: the first spear
+  to reach a fish gets it. Tom: "Yep. That's how I imagine it works too." (Today the dive view is drawn for one diver; to be checked at
+  build time what others see.)
+
 ### 2026-12-13, 07:10 to 07:11 (call): at the merge, what you build stays. LOGGED, NOT BUILT
 - Tom: "you would have to leave it and leave your shelter when you do the merge, but you can take your pillow and your fishing gear";
   what comes is "the rewards that you won and are allowed to per the show rules". So **anything built at a camp stays there**: shelter,
