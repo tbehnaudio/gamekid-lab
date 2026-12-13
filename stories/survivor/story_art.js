@@ -1014,7 +1014,8 @@
       /* THE DIVER IS THEMSELVES (18:44, "like Link"): their own picture, side on, laid flat, the walking legs for a flutter kick */
       const diver = (o, me) => { const [x, y] = at(o.x, o.y), d = o.dir, k = ((o.t || T) >> 3) % 3;
         const spr = o.style && G.sprite ? G.sprite(o.style, d > 0 ? 'right' : 'left', k, 'walk') : null;
-        if (spr) { c.save(); c.imageSmoothingEnabled = false; c.translate(x, y); c.rotate(d > 0 ? Math.PI / 2 : -Math.PI / 2); c.drawImage(spr, -8, -8); c.restore(); }
+        const tl = (o.tilt || 0) * Math.PI / 4;   // pointing up or down at 45 or 90 degrees, as he swims (game_dive.js)
+        if (spr) { c.save(); c.imageSmoothingEnabled = false; c.translate(x, y); c.rotate(d > 0 ? Math.PI / 2 + tl : -Math.PI / 2 - tl); c.drawImage(spr, -8, -8); c.restore(); }
         else { G.rect(x - 7, y - 2, 14, 5, IN); G.rect(x - 6, y - 1, 12, 3, LV); }
         if (me && o.hand === 'fishgear') { const r = o.jab > 0 ? 6 : 0; for (let k = 0; k < 10 + r; k++) G.rect(x + d * (2 + k), y + 2 + (k >> 1), 1, 1, WN); const tx = x + d * (12 + r), ty = y + 2 + ((10 + r) >> 1); G.rect(tx - 1, ty - 1, 3, 3, PW); G.px(tx + d, ty, IN); } };   // the spear held forward and down (his drawing)
       const upright = o => { const [x] = at(o.x, 0), spr = o.style && G.sprite ? G.sprite(o.style, 'down', ((o.t || T) >> 4) % 3, 'walk') : null; if (spr) { c.imageSmoothingEnabled = false; c.drawImage(spr, x - 8, sy - 9 + (((o.t || T) >> 5) & 1)); } };   // floating at the top, head and shoulders out (the snorkel)

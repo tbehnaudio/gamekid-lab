@@ -110,7 +110,9 @@
         if (S.breath <= 0) { S.breath = 0; S.say = 'OUT OF BREATH'; break; }                // pops up, unharmed
         const h = d => G.input.held && G.input.held(d), ax = (h('right') ? 1 : 0) - (h('left') ? 1 : 0), ay = S.snorkel ? 0 : (h('down') ? 1 : 0) - (h('up') ? 1 : 0);   // (looking through the snorkel you float along the top)
         if (ax) S.dir = ax;
-        S.vx += (ax * V - S.vx) * DV.ease; S.vy += (ay * V - S.vy) * DV.ease;                  // "a little glidey": eased in, and on a little after you let go
+        const dg = ax && ay ? Math.SQRT1_2 : 1;                                                // DIAGONALS, as on top (Tom, 2026-12-12: "there needs to be swimming diagonally ... like a top-down view of itself"): the same speed any way
+        S.vx += (ax * V * dg - S.vx) * DV.ease; S.vy += (ay * V * dg - S.vy) * DV.ease;        // "a little glidey": eased in, and on a little after you let go
+        if (ax || ay) { const want = ay === 0 ? 0 : ax === 0 ? ay * 2 : ay; if (want === S.tiltWant) S.tiltN = (S.tiltN || 0) + 1; else { S.tiltWant = want; S.tiltN = 0; } if (S.tiltN >= 4 || S.tilt == null) S.tilt = want; }   // which way he points, in 45-degree steps (level, 45, straight up or down), once held a moment: letting go of a diagonal one key at a time does not flick him
         S.x = Math.max(0, Math.min(pool.L - 1, S.x + S.vx)); S.y = Math.min(floorAt(pool, S.x) - 0.7, S.y + S.vy);
         if (S.y < 0) { const rising = ay < 0 || S.vy < -0.01; S.y = 0; S.vy = 0;
           /* UP THROUGH THE LINE (Tom, 2026-12-12: "it needs to show the character kind of like swimming up ... kicking up"; going down and up
@@ -206,7 +208,7 @@
     const items = (G.survivorCrew().seabed || []).filter(q => q.pool === pool.camp || (!q.pool && SWIM.areaFor(q.x, q.y) === pool.R)).map(q => ({ x: q.pool ? q.px : sOf(pool.R, q.x, q.y), item: q.item }));
     const rafts = (G.survivorCrew().things || []).filter(c => c.kind === 'raft' && c.map === 'world' && SWIM.areaFor(c.x, c.y) === pool.R).map(c => ({ x: sOf(pool.R, c.x, c.y), rider: !!c.rider }));   // what floats on the line above you
     const spots = S.host ? (G.survivorCrew().things || []).filter(t => t.map === 'dive' && !t.found && (t.pool === pool.camp ? t.px != null : pool.wrecks.some(w => w.id === t.wreck))).map(t => { const x = t.px != null ? t.px : pool.wrecks.find(w => w.id === t.wreck).x; return { x, y: floorAt(pool, x) }; }) : [];   // the host sees what is hidden here
-    G.SURVIVOR_VIEW.dive({ cx, cy, fy: pool.fy, L: pool.L, base: pool.base, H: pool.H, F: pool.F, stone: pool.stone, spots, host: !!S.host, clumps: pool.clumps, rafts, splash: S.splash || 0, up: S.up || 0, me: { x: S.x, y: S.y, dir: S.dir, jab: S.jab, t: S.t, hand: f.hand, hand2: f.hand2, style: G.player.style }, fish: fishOf(pool, G.tick), wrecks: pool.wrecks.map(w => ({ x: w.x, kind: w.kind, y: floorAt(pool, w.x) })),
+    G.SURVIVOR_VIEW.dive({ cx, cy, fy: pool.fy, L: pool.L, base: pool.base, H: pool.H, F: pool.F, stone: pool.stone, spots, host: !!S.host, clumps: pool.clumps, rafts, splash: S.splash || 0, up: S.up || 0, me: { x: S.x, y: S.y, dir: S.dir, tilt: S.snorkel ? 0 : (S.tilt || 0), jab: S.jab, t: S.t, hand: f.hand, hand2: f.hand2, style: G.player.style }, fish: fishOf(pool, G.tick), wrecks: pool.wrecks.map(w => ({ x: w.x, kind: w.kind, y: floorAt(pool, w.x) })),
       items: items.map(o => ({ x: o.x, y: floorAt(pool, o.x), item: o.item })), others, breath: S.breath / S.full, look: !!S.snorkel, night: N ? N.dark : 0, spear: f.spearFish || 0, say: S.say && G.tick - S.sayT < 90 ? S.say : null, snorkel: S.snorkel, t: G.tick });
   });
   /* THE SNORKEL IS WORN (Tom, 2026-12-12, 18:49): one in the backpack is on your face, shown on you; TAKE OFF in the backpack puts it in your

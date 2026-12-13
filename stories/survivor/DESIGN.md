@@ -6388,6 +6388,13 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-12, 23:48: Zorro's feet with the sword on his hip; swimming diagonally under the water. BUILT
+- "his feet aren't walking when he's to the side, with his sword on his hip": the sword's tip sat in the gap between his feet, so the step
+  found no gap. The feet now step round the tip, which stays put (art_zorro.js, host_hip left and right, frames 1 and 2).
+- "there needs to be swimming diagonally ... like a top-down view of itself ... You can walk diagonally": under the water two arrows swim
+  on the diagonal at the same speed as one, and the diver points the way he swims in 45-degree steps (level, 45 up or down, straight up
+  or down), once the way has been held a moment.
+
 ### 2026-12-12, 23:25 ("Build"): Zorro from Tom's turnaround. BUILT
 - Tom: "I'm just giving you the art, the assets, I need you to put it together, as it should be, based on what we have, and then we can tune
   it." So he plugs into what the game has: `art_zorro.js` holds his frames by the engine's own picture names (person/host and
