@@ -6389,6 +6389,18 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 11:12: next to think about: the crate's view, and the journal as a real book. THINKING, NOT DECIDED, NOT BUILT
+- Tom (typed): "The crate needs a visual view just like the backpack. The journal needs to be added instead of the note. Note goes in
+  journal. Journal needs its own full UI that is like a book. Industry standard. Very good looking book that looks like a book with pages
+  ... full screen and ez to navigate. Details to come."
+- **The crate:** a picture view like the backpack's squares, instead of today's list.
+- **Notes go in the journal:** a note found or given is no longer a thing in the backpack; it becomes a page in your journal. Today a note
+  is a backpack item (data.js, `notes`, `finds`). CHECK against 2026-12-04 (3384): there the journal replaced Messages, not the papers
+  found on the island; this now folds those papers in too.
+- **The journal's own screen:** a full-screen book, pages to turn, easy to get round. Builds on 2026-12-11, 19:09 (not built): "The journal
+  needs to be an actual book", the schedule goes in it, the journal moves to the schedule's side button, the pay and cost pages get icons.
+- Waiting on Tom's details before anything is built.
+
 ### 2026-12-13, 09:29: "Build" (the call of 09:13 to 09:28). BUILT
 - **A at a pier's edge** (moves.js `pierJump`; Tom, 09:27: "if you're in front of the boat, A puts you in the boat. If you're not close
   enough to the boat, you jump into the water"; 09:28: with the backpack on "A would not get you into the water"): from a pier, facing water
