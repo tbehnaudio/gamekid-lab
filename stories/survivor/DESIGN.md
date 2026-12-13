@@ -6407,7 +6407,7 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   1. Day one, tree mail says the shelter plans are in the crate and the tribe must decide together where it goes (Tom: "in your crate,
      you'll find the building plans for your shelter. As a group, you must decide on where the shelter goes").
   2. The plans are one item in the crate. Anyone can take them out, but "they can't do anything with it on their own". Shared tribe gear:
-     back to the crate if the holder logs off (Claude's, not yet confirmed).
+     back to the crate if the holder logs off (confirmed 13:43, Tom: "if they log off with the plans, they just ... go back into the crate").
   3. Holding the plans, you pick a spot and press A: a see-through outline of the shelter appears there (Claude's).
   4. **Everyone walks up to the outline and presses A (Tom's choice).** The first sees "Press A to agree on location"; after pressing,
      "Waiting on tribemates"; each other tribemate who comes sees "Press A to agree". When the last presses A the site locks in and the
