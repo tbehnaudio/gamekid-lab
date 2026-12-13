@@ -6388,6 +6388,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 07:01 (call): a full backpack, fish on the spear. A DECISION (already so)
+- "They just stay on the spear, nothing is lost": putting the backpack back on moves the speared fish in as far as there is room; the rest
+  stay on the spear in your hand till there is room (game_dive.js, the `survivorPackOn` wrap). Nothing drops.
+
 ### 2026-12-13, 07:00 (call): Zorro's sword in the water, standard. A DECISION (already so)
 - "Yep. You got it. Standard behavior.": on his hip it stays there; in his hand it is carried, not swung (A does nothing while swimming,
   as for everyone); dropped while swimming it sinks and he dives for it.
