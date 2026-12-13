@@ -6422,6 +6422,7 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   (14:14). So today there is no number that wants to differ after the merge, and the merged set is a copy of the first, as Tom said on
   2026-12-09 ("test first just keeping the supply as is"). Today's rest mode is also one rule all season. **Dials by phase is a tool with
   no job yet: nothing to build until a real season shows a number that should differ.**
+  Tom (12:42): "Let's not worry about it and tune it as we need to."
 
 ### 2026-12-13, 12:29 to 12:30 (call): rest mode needs to know who is gone, and who is idle. A DECISION, NOT BUILT
 - Tom: "if you're logged in and ... walking around, you still get fire points" (yes: logged on pays all, 12:27). "that means that it has
