@@ -6388,6 +6388,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 07:00 (call): Zorro's sword in the water, standard. A DECISION (already so)
+- "Yep. You got it. Standard behavior.": on his hip it stays there; in his hand it is carried, not swung (A does nothing while swimming,
+  as for everyone); dropped while swimming it sinks and he dives for it.
+
 ### 2026-12-13, 07:00 (call): the full spear, shown not said. LOGGED, NOT BUILT
 - No THE SPEAR IS FULL text: "you try to do a third thrust and the fish starts off. And the fish on your spear might do a little wiggle."
   So a thrust with two fish on: the fish it was aimed at darts away (as a fish seen from the front does), and the two on the spear wiggle.
