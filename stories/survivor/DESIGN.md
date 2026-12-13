@@ -6397,6 +6397,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   it down, a tap of A on a player offers it. Tom: "Lock it in."
 - Weighed: a little "tear out" button on the page (easy to find, but words on the game screen, which were just moved off it, and easier
   to tap by mistake). The console line says "Hold A2 Tear out" while the book is open.
+- **Reading a note that is not yours** (16:18): tap A on it where it lies and it opens full screen as one page, the same look as the
+  journal's; you read it and it stays where it is. Tom: "viewing it should ... open it kind of like full screen, like a note, and then you
+  can read it." (The same for a note in your hand, and a parcel's inside: one page view.)
 - Still open: flipping (Claude's pick: swipe or the D-pad, a page at a time, oldest first, newest at the back; each page its words, who
   wrote it, the day) and writing your own note (Claude's pick: a blank page at the back; tap it, the phone's keyboard comes up; signed
   with your name and the day).
