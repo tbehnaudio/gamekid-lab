@@ -1,7 +1,7 @@
 # SURVIVE: handoff for a fresh chat
 
 Read this, then `RULES.md` (the rules that stand). `DESIGN.md` is the history: search it, do not read it whole.
-Update this page at the end of every work session. Last updated 2026-12-10 (after the night call of 9 December: its decisions are in `DESIGN.md`; built so far: the net and shoals, the wait at the water, gear wear).
+Update this page at the end of every work session. Last updated 2026-12-14, 06:40 (after batch 7). Start at "WHERE THINGS STAND (2026-12-14)" below; older status sections are kept for the record.
 
 ## Start
 1. Pull `main`. Run `bash stories/survivor/tests/setup.sh` (tests: `tests/README.md`).
@@ -28,7 +28,7 @@ Update this page at the end of every work session. Last updated 2026-12-10 (afte
 - "Turn this into a prompt": hold decisions as one copyable list, build nothing, until he pastes it back.
 - Tests (Tom, 2026-12-11): on each build run the checks and the tests for what changed, then merge; run the full sweep (about 50 minutes) once after a few builds or at the end of a session, not on every small build. Say in the report which was run.
 - After every build, say whether a full sweep is due (Tom, 2026-12-11: "make a determination like hey I recommend that we do a full test"). Recommend one when any of these holds (C): 3 builds since the last sweep; a build touched a shared file (`data.js`, `crew.js`, `world.js`, `catalog.js` numbers, `events.js`); a number in the economy changed; before Tom shows the game to anyone. Keep the count on the line below.
-- Since the last full sweep (2026-12-12, 08:10, 162 tests, at PR 615: all 162 pass; `items_thirds_test` and `sleep_any_mat_test` each failed once under load and pass alone): 0 builds. No full sweep due. OPEN: how a tribe's name change should work (the scoreboard and `firePaid` key a tribe by name).
+- Last full sweep: after batches 1 and 2 (2026-12-13, 17:20 to 18:35): 182 of 183 pass (`crab_test`). Since then: batches 3 to 7, quick tests only. Tom (2026-12-13, 22:05): no full-test recommendations until he asks. OPEN: how a tribe's name change should work (the scoreboard and `firePaid` key a tribe by name).
 - Every build report gives the three grades (simulator, mixed tribe, ten seasons) beside the tests; the aim is 100 / 85 / 75 (Tom, 2026-12-11).
 
 ## Where the code is
@@ -103,6 +103,33 @@ It runs inside an event (the challenge's Play stage, or the journey). The event 
 - `RULES.md` was made from the log's entries of 2 to 7 December one by one and older sections by headline; add a missing rule when found.
 - `bots_test.py` wobbles on chance. The host's tabs in `crew.js` share screen state and are not split yet (`DRAWERS.md`). Old debug scripts were left behind in the first chat's workspace; only tests came across.
 - The progress page for the 7 December list is an artifact: https://claude.ai/artifact/JqiHKmCh33WxFDGaPkH7dc
+
+## WHERE THINGS STAND (2026-12-14, 06:40)
+Live: batches 1 to 7 of 13 and 14 December (`DESIGN.md`, 2026-12-13 14:02 to 2026-12-14 04:19): events always close; the journal as a
+book; camp things (bucket, tarp, hammock, rest mode); the jury, the Final Tribal and the auction; fire-making with its Tribal stage, the
+practice kit, the host's call box, rocks drawn at ground level (the purple dots fixed); the edge of your area, juror mode, the auction set
+and covers, Place/Hide/Disguise, carried by two. Earlier "LOGGED, NOT BUILT" headings in `DESIGN.md` (12 December: the key given straight to
+a player, hiding under the water, solid build sites, life on the sea floor, fish before the spear) were built since; only the headings are old.
+
+**FIXES TO DO (Tom asked for these notes, 2026-12-14, 06:35).** Build them in one batch on his "build".
+1. **Hide in the island's own rocks and logs.** Hide works only in a rock or log the host placed (batch 7). Add the island's own, as
+   bushes already work (it stays the island's rock or log).
+2. **Fire-making practice as a roped-off zone.** Today it is one kit item (`firekit`). Make it the practice zone with its own look, as
+   decided (2026-12-13, 22:01; `survive-challenge-games` idea of a camp practice zone).
+3. **Fire-making sounds.** Real stroke, shink and scrape sounds, not just tones (written in code).
+4. **Flaky tests.** `bot_torch_test` fails about one run in four, alone too; `crab_test` fails under load. Make both steady.
+5. **The chart's tracks: the corner pass.** Mapped trails and well paths have it; the chart's tracks (about 3 wide) still leave steps
+   where a palm, rock or bamboo sits in a corner (2026-12-12).
+6. **Stand-in art to swap in the art push (not now; game first):** the auction table and covers, the thing carried by two, the crate and
+   the plans, the journal book, fire-making.
+
+**OPEN QUESTIONS (ask with options and a pick; check `RULES.md` first):**
+- Computer players helping to carry by two (not asked yet).
+- Giving a thing to another player (today GIVE on the backpack screen; open since 2026-12-13).
+- A tribe's name change (see the sweep line above).
+
+**BIGGER THINGS STILL AHEAD:** the economy sweep that is owed (numbers changed in batches 1 to 7); Discord wiring (calls, the mute
+panel's real mute, journals as the record: memory note "survive-discord-storage"); a full sweep when Tom asks.
 
 ## WHERE THINGS STAND (2026-12-12, 12:00)
 The resource pass is live everywhere (`DESIGN.md`, 08:37 to 12:00). A FULL SWEEP IS DUE. Then, decided and waiting: brush you chop with the
