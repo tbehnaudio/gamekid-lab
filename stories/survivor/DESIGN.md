@@ -6486,6 +6486,14 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
     where it's like a maze and you have to solve it fast. Then that would let people do it on their own time. And then you would just
     take ... the total time of the whole tribe. or the average of the tribe." Decided: each game is either live (the tile hunt) or own
     time (a maze, solved fast, alone); the game decides, not a switch at Set up. Total or average: asked (Claude: average).
+  - **Total or average (14:47 to 14:48): both, game by game; the default TOTAL for now.** Tom: "We can take it on a case by case basis ...
+    I'm leaning toward average but I'll have to talk with the production host"; "could it be both? Like some games would be average, some
+    games would be total"; then "I unfortunately think that total should be our default because the games that I've played with these
+    particular orgs ... we always added the scores together. So I think that might be a, a flaw ... I'll probably bring that to his
+    attention. And hopefully, we'll make the default to be average." Decided: each game scores by total or average (a setting on the
+    game); the default is total until Tom talks with the production host. Claude's note: totals are only fair when the numbers are even
+    (the sit-outs do that live); for an own-time game a no-show makes a total look better or worse, and Prime time's tribes of 2, 3 or 4
+    would make totals lopsided. The two formats Tom means: Survivor Fantasy Live and Prime time (2026-12-07, 13:26).
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
