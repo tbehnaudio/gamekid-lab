@@ -6398,7 +6398,7 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **The other islands:** checked by sampling the whole world before the land pass and now: the only tiles that changed are in Mana's
   south-east end. No other island lost or gained a tree.
 - **Pad B under Tribal Council East:** as decided on 2026-12-04 (two Tribal sites; Tom on the south-east pin), pad B is the second Tribal
-  site and the set stands on it. ASKED whether to keep it so.
+  site and the set stands on it. **Kept** (21:53, Tom: "we'll keep it there for now").
 
 ### 2026-12-13, 20:48, "Build": batch 5, the jury, the Final Tribal and the auction. BUILT
 - **The jury** (`crew.js` toJury, juryIn, joinSet's jury benches, voterRole; `events.js` STANDINGS.jury, every event leaves 'jury'): from the
