@@ -89,7 +89,7 @@ See it all on `survivor_balance.html`.
 - Palms: 24, within 25. Screw pines: 12, 5 to 35. Live rocks: 24, 10 to 40. Bamboo: 5 stands, 20 to 50, at random. Flint rock: 90 to 110 (2026-12-10; was 50 to 60). Bands are (C).
 - Other palms and screw pines on a camp's ground are casuarinas (they give nothing); other bamboo is trees. Land outside camps is left alone. 40+ firewood trees within 36.
 - The whole North-East Pier is the North-East camp's.
-- Bounds hold players in. At the edge you just stop, no words. The host moves people between areas.
+- Bounds hold players in (BUILT 2026-12-14). At the edge you just stop, no words. Every outlined area: camps, Ponderosa, the challenge pads and field, Tribal, the oval. Your area is where the host last put you: a boat landing sets it (the area the move names, else the outline you land in); walking in never changes it; home is your camp. No outline, no edge: outside your area you walk freely. Swimmers and rafts are held by the buoys. Computer players are held the same. The host is never held.
 - Other tribes can never reach your camp. After the season: bounds off, free explore a day or two.
 - Boats are set pieces. Players cannot take one.
 - TODO: resources laid out like a shuffled board each season, fair between camps, true to the island. Shuffle once at Begin for now.
@@ -132,6 +132,7 @@ See it all on `survivor_balance.html`.
 - Voted out: Bring your torch, Snuff, It's time for you to go, walk to the boardwalk, host presses Boot. Then only the logo, for good.
 - No quit button. The host removes. A removed player's torch leaves with no snuff.
 - On leave (the host's, for real life): no head count, no food average, no vote against them. Sit out is one challenge.
+- Juror mode (BUILT 2026-12-14): at Ponderosa no belly, no thirst, no bars; held inside Ponderosa's edge.
 - TODO: before the jury, a last confessional in the dark. Jurors go to Ponderosa, talk only to jurors and the host, and get the jury screen.
 
 ## Food and the belly
@@ -346,7 +347,7 @@ See it all on `survivor_balance.html`.
 - The call box (BUILT 2026-12-13): on the host's page, apart from the events. Starts muted. Open the floor, Mute all, or a player's own toggle to hand them the mic. Real muting comes with Discord.
 - The jury (BUILT 2026-12-13): from the merge on, after "It's time for you to go" the host presses To Ponderosa instead of Boot. A boat takes them to Ponderosa (Malolo), free to roam it, no chores, no points; they keep their backpack, dead. They stand "On the jury": every event leaves them. At Tribal, "Bring in the jury" walks them to the jury's benches; they sit and listen and never vote. Send home takes them back to Ponderosa by itself.
 - The Final Tribal (BUILT 2026-12-13), its own event: bring them in, the jury walks in, three rounds (opening statements, the jury's turn, closing statements), the jury votes FOR a finalist, read on the spot. A tie between two: the third finalist casts the deciding vote. Nobody outside the tie: the host picks. Then he crowns the Sole Survivor.
-- The auction (BUILT 2026-12-13), its own event, at the oval: Hand out the money (500 each); a lot at a time from the item list, bare or under a platter; Open the bidding; tap A bids 20 more, hold A bids all you have; SOLD puts it in the winner's backpack and shows what was under the platter; End the auction any time. Left-over money is worth nothing. Computer players bid now and then, never past half their money.
+- The auction (BUILT 2026-12-13), its own event, at the oval: Hand out the money (500 each); a lot at a time from the item list, bare or under a platter; Open the bidding; tap A bids 20 more, hold A bids all you have; the set (BUILT 2026-12-14): benches on the west side facing east, the host on the east side toward the north facing west, the table just south of him, one tile deep, three long, set dressing; one lot on its middle, bare or covered (a disguise); the host can lift the cover before the bidding; everyone stays in their seat; SOLD: only the winner gets up, walks to the table, A lifts the cover and takes it, then is walked back to their seat; End the auction any time. Left-over money is worth nothing. Computer players bid now and then, never past half their money.
 - Two sites on Mana. Move a tribe to either. Stumps match who was sent.
 - Players walk in, light their torch, put it behind a stump, sit themselves down, and are held.
 - Steps: Talk, Vote, Tally, Read the votes, Bring your torch, Snuff, It's time for you to go, Boot, Send home. Back a step undoes.
@@ -454,6 +455,8 @@ See it all on `survivor_balance.html`.
 - A note in your hand: A reads it. Tap A2 sets it down. Hold A2 puts it back into the journal. It can be offered to someone like any held thing; its words go with it.
 - A note lying there: A reads it, full screen (anyone). A2 takes it: its owner only, or anyone if nobody owns it. It never flies to you on its own.
 - A note the host hides and you find goes into your journal as a page.
+- Place, Hide, Disguise (BUILT 2026-12-14), the host's item card. Place: it lies there as itself. Hide: inside a bush, sand pile, rock, log and the rest; an empty one already there, or a bush that grows there, takes it; else a new one is planted; the spot stays when it is found. Disguise: it lies there wearing another look (the auction cover, a parcel, a bush, a sand pile); A reveals it and the look is gone, the thing in your hands (the host's A only lifts the look). One lock for both (shakes, a key, night, what you hold, facing, or one player only).
+- Carried by two (BUILT 2026-12-14): the bench, the torch stand, the table, the crate. A2 holds one end (alone you stay put; A2 again lets go). A second A2 lifts it: the first steers and sets it down with A2; the second follows a step behind with no control, and their A2 lets go: it comes down where it is. Sacks, baskets, chairs: one person.
 - After the pages, the players' key: WHAT PAYS and WHAT THINGS COST, read from the catalogue, and nothing else.
 - Private: only its owner, the host and the crew read it (the host's card, under Backpack). Whoever looks into a set-down backpack does not.
 

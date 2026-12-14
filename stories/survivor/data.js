@@ -64,7 +64,7 @@
   /* ---- angles: a tile cut corner to corner, half one ground and half another (G.angleTile in src/gfx.js) ---- */
   const RIM = { '#': C.IN, w: C.CR, L: C.SK, W: C.TL, r: C.IN };          // the line drawn along a cut into this ground
   /* ...and the floor and boardwalk of the Tribal Council set (two-letter tiles): things can be set down and picked up there too */
-  const PLAIN = { one: 'sgpeqyG', more: ['Qd', 'Qe', 'Qy'], includes(t) { return typeof t === 'string' && (t.length === 1 ? this.one.includes(t) : this.more.includes(t)); } };
+  const PLAIN = { one: 'sgpeqyG', more: ['Qd', 'Qe', 'Qy', 'Qa1'], includes(t) { return typeof t === 'string' && (t.length === 1 ? this.one.includes(t) : this.more.includes(t)); } };   // (Qa1: the middle of the auction's table, where its lot lies: auction_set.js)
   function half(m, x, y, b, corner) {                            // the tile keeps its ground; the half nearest that corner becomes b
     const a = m[y] && m[y][x];
     if (typeof a !== 'string' || a.length !== 1 || a === b) return;
@@ -97,6 +97,7 @@
     if (item !== 'mat') G.STANDING[id] = base;                                   // in the iso view it stands on its ground (the mat lies flat)
     return id;
   }
+  const gTile = g => g.veil ? 'veil_' + g.veil : g.item;        // a thing lying there, or the look it is disguised in (2026-12-14: Disguise)
   const lyingAt = (map, x, y) => {
     const row = G.maps[map] && G.maps[map].t[y], t = row && row[x], i = typeof t === 'string' ? t.indexOf('+') : -1;
     return i < 0 ? null : { base: t.slice(0, i), item: t.slice(i + 1) };
@@ -145,6 +146,7 @@
   const roofWear = c => CAT.rain.wear(crew.weather, bedRoot(c).wear, Date.now(), K);
   const roofLook = c => CAT.rain.look(roofWear(c));
   function thingTile(c) {
+    if (c.natural) return null;                                  // hidden in a bush that grows there (2026-12-14): the bush is the island's own, nothing laid over it
     if (c.kind === 'firepit') { const l = lvlAt(c, Date.now()); return 'firepit' + (l ? '_lit' + l : c.wood ? '_w' : '') + (potOn(c) ? '_pot' : '') + (c.big ? '_big' : c.up ? '_up' : ''); }   // (big: the big fire's wide ring; up: its stones going in round the small one)
     if (G.survivorPlayTile) { const pt = G.survivorPlayTile(c); if (pt) return pt; }   // a board slot, the caller's perch, a dug pile (game_play.js)
     if (c.kind === 'raft') return c.rider ? null : 'raft';   // (ridden, it is drawn under its rider: game_raft.js)   // cold, laid with wood, or burning; with or without the pot
@@ -217,7 +219,7 @@
   /* THINGS CARRIED WHOLE IN THE HANDS: a container (2026-12-04), and a chair (Tom, 2026-12-13, 15:46: "A2 would be what you would need to pick
      it up. because A would be interacting with it and sitting in it"; one person carries a chair, 2026-12-07). Never in a backpack, set down
      whole on the ground in front. */
-  const LUG = { chair: 'CHAIR' };
+  const LUG = { chair: 'CHAIR', bench: 'BENCH', table: 'TABLE', torchstand: 'TORCH STAND' };   // (the bench, the table and the torch stand take two: game_pair.js)
   const lugged = id => !!BOXES[id] || !!LUG[id];
   const boxKind = id => { const k = String(id || '').replace(/_e$/, ''); return BOXES[k] ? k : null; };
   /* A SMALL CRATE (Tom, 2026-12-06, by voice: "four slots with one thing in each ... even if it were to be a coconut, it would only be
@@ -281,10 +283,12 @@
   function boxDown(q) {                                          // onto the clear ground in front
     const f = F(), c = crew.things.find(o => o.id === f.boxId), here = ISLAND.where(G.mapId, q.x, q.y);
     f.hand = null; f.boxId = null;
+    if (c && c.mate && G.survivorPairSetDown) { G.survivorPairSetDown(c, here); G.audio.sfx('bump'); wire.lastSent = ''; G.autosave(); return; }   // carried by two: every square of it comes down (game_pair.js)
     if (c) { c.map = here.map; c.x = here.x; c.y = here.y; delete c.held; delete c.was; layAt(c, thingTile(c)); crewSave(); }
     G.audio.sfx('bump'); wire.lastSent = ''; G.autosave();
   }
   function boxMend() {                                           // a container marked as carried by me that is not in my hands goes back where it was lifted
+    if (G.survivorPairAdopt) G.survivorPairAdopt();               // (lifted by two: the one who steers takes it into their hands first, game_pair.js)
     const f = F(), me = meName(); let n = 0;
     if (f.hand && lugged(f.hand) && !crew.things.some(c => c.id === f.boxId && c.held === me)) { f.hand = null; f.boxId = null; }
     crew.things.forEach(c => { if (lugged(c.kind) && c.held === me && !(lugged(f.hand) && f.boxId === c.id)) { if (c.was) Object.assign(c, c.was); delete c.held; delete c.was; n++; } });
@@ -757,7 +761,7 @@
     f.ground = [];
     Object.keys(M).forEach(id => M[id].t.forEach((row, y) => row.forEach((t, x) => { if (lyingAt(id, x, y)) lift(id, x, y); })));
     crew.ground = ground().filter(g => g.map === 'world' || (M[g.map] && M[g.map].t[g.y] && PLAIN.includes(M[g.map].t[g.y][g.x])));
-    ground().forEach(g => layAt(g, g.item));
+    ground().forEach(g => layAt(g, gTile(g)));
     if (f.packAt && f.packAt.map !== 'world' && !(M[f.packAt.map] && PLAIN.includes(M[f.packAt.map].t[f.packAt.y][f.packAt.x]))) f.packAt = null;
     if (f.packAt) layAt(f.packAt, 'pack');
     othersPacks().forEach(w => layAt(crew.packs[w], 'pack'));
@@ -928,10 +932,24 @@
     c.found = G.HOSTMODE ? 'HOST' : 'YOU'; crewSave();
     await say('Something drops out!');
   }
+  /* A DISGUISE (Tom, 2026-12-14, 04:04 to 04:14: "if you disguise it, then once you reveal it, it goes away because it was just a veneer
+     ... and then you have the item"). A thing on the ground wearing another look (crew.ground: veil, its lock, how many presses: need). A
+     player whose lock opens: the look is gone, the thing comes into their hands (the auction: the winner lifts the cover in front of everyone).
+     The host: A lifts the look and leaves the thing lying there, for all to see ("pop it right there so it's visible"). The lock is the one a
+     hiding place has (unlocked, below). */
+  async function veilUse(x, y) {
+    const here = ISLAND.where(G.mapId, x, y), g = ground().find(o => same(o, here)); if (!g || !g.veil) return;
+    const open = async () => { liftAt(here); delete g.veil; crewSave(); layAt(g, gTile(g)); G.audio.sfx('select'); wire.lastSent = '';
+      if (G.HOSTMODE) return; const scene = collect(x, y, false); if (scene) await scene(); };
+    if (!G.HOSTMODE && !unlocked(g)) { G.audio.sfx('bump'); return; }
+    if ((g.need || 1) <= 1) return open();
+    return work(x, y, g.need, 'SEARCH', open);
+  }
   /* A KNOWLEDGE LOCK (crew.js, insideControls): what is hidden gives itself up only when the clue's condition is met; missed, the search is
      the same as an empty one (the same shakes, the same nothing) */
   const keyFor = id => (F().finds || []).find(n => n.item === 'key' && n.key === id) || null;   // a key in my backpack for this hiding place
-  const unlocked = c => { const L = c && c.lock; if (!L) return true; if (L.key && !keyFor(c.id)) return false; const N = G.survivorNight && G.survivorNight(); if (L.when === 'night' && !(N && N.night)) return false; if (L.hand && F().hand !== L.hand) return false; if (L.face && G.player && G.player.dir !== L.face) return false; return true; };
+  /* (who: only that one, the auction's winner: 2026-12-14) */
+  const unlocked = c => { const L = c && c.lock; if (!L) return true; if (L.who && L.who !== meName()) return false; if (L.key && !keyFor(c.id)) return false; const N = G.survivorNight && G.survivorNight(); if (L.when === 'night' && !(N && N.night)) return false; if (L.hand && F().hand !== L.hand) return false; if (L.face && G.player && G.player.dir !== L.face) return false; return true; };
   const findable = c => hidden(c) && unlocked(c);
   const search = (x, y, word, nothing) => { const c = crewAt(G.mapId, x, y), K = c && c.lock && c.lock.key && findable(c);   // WITH ITS KEY: one press, and the key is used up (2026-12-12)
     return work(x, y, K ? 1 : findable(c) ? (c.need || 3) : 3, word, async () => { if (!findable(c)) return nothing(); const k = K ? keyFor(c.id) : null; await reveal(c, x, y); if (k && c.found) { const i = F().finds.indexOf(k); if (i >= 0) F().finds.splice(i, 1); G.autosave(); } }); };   // (the key is used up only once it has opened it)
@@ -1001,6 +1019,7 @@
   function collect(x, y, walked) {
     const f = F(), l = lyingAt(G.mapId, x, y);
     if (!l || !WORD[l.item]) return null;                        // the backpack, the mat and the crew's plants are not picked up this way
+    { const g0 = ground().find(o => same(o, ISLAND.where(G.mapId, x, y))); if (g0 && g0.lock && !unlocked(g0)) { G.audio.sfx('bump'); return null; } }   // locked to someone else (the auction's lot: its winner only)
     if (f.packAt) {
       if (l.item === 'idol' && !walked) return () => say('An idol! But your backpack is not with you. You cover it with leaves again.');
       G.toast('NO BACKPACK. IT STAYS.'); return null;
@@ -1339,6 +1358,9 @@
   G.survivorNoteLine = () => { const g = noteAhead(); if (!g) return ''; return !F().hand && (!g.owner || g.owner === meName()) ? '{A} READ  {A2} TAKE' : '{A} READ'; };
   const JOURNAL = window.SURVIVOR_G_JOURNAL(GAME);
   const HAMMOCK = window.SURVIVOR_G_HAMMOCK(GAME);
+  /* CARRIED BY TWO (game_pair.js, loaded before this file; it runs here) */
+  const PAIR = window.SURVIVOR_G_PAIR(GAME);
+  G.survivorPairGrab = () => PAIR.letGo() || PAIR.grab(); G.survivorPairAdopt = PAIR.adopt; G.survivorPairSetDown = PAIR.setDown; G.survivorPairStuck = PAIR.stuck;
   /* FIRE-MAKING (game_firemake.js). A RACE: once the host has pressed GO (crew.fireRace) and you are one of the two, the screen opens by itself;
      your flame goes to the host's page as it climbs, your rival's comes back from it. PRACTICE: A at the practice zone (the fire kit the host
      set down at camp), alone, with a timer. */
@@ -1506,7 +1528,7 @@
   }
   /* world.js calls this for each room it builds. What lies on the ground is laid in it too (2026-12-07): a thing lying where no
      room had been built yet (a flint rock far across the camp) used to stay unseen until something else redrew the island. */
-  ISLAND.dress = room => { deadIn(room.id); if (typeof brushIn === 'function') brushIn(room.id); ground().forEach(g => { if (g.map === 'world') layAt(g, g.item); }); };
+  ISLAND.dress = room => { deadIn(room.id); if (typeof brushIn === 'function') brushIn(room.id); ground().forEach(g => { if (g.map === 'world') layAt(g, gTile(g)); }); };
   /* ---------------- what each kind of thing does when you face it and press the button ---------------- */
   const USE = {
     b: (x, y) => search(x, y, 'RUSTLE', () => say(['Just leaves. It is a vau, the beach hibiscus.', 'A lizard runs out. Nothing else.', 'Leaves, and one annoyed beetle.'][(x + y) % 3])),   // the crew may have hidden something in any bush
@@ -1838,6 +1860,7 @@
     if (l && l.item === 'pack') { const here = ISLAND.where(m[1], x, y), f = F(), w = f.packAt && same(f.packAt, here) ? null : packOwner(here); return w ? () => lookInTheirs(w) : () => pickUp(x, y); }   // yours to pick up; anyone else's to look in, no more
     if (l && l.item.indexOf('firepit') === 0) return () => { const c = crewAt(G.mapId, x, y); return c && c.up && tapGive(() => upWants(c.up).some(k => carried(k) > 0)) ? tapGive(() => upGive(c)) : fireUse(x, y); };   // (the big fire going up takes the stone in your hand; HOLD A, all you carry)                                     // the fire
     { const pl = G.survivorPlayAt && G.survivorPlayAt(x, y, l); if (pl) return pl; }   // the tile hunt and the journey dig (game_play.js)
+    if (l && /^veil_/.test(l.item)) return () => veilUse(x, y);   // something disguised (2026-12-14): A reveals it
     if (l && boxKind(l.item)) return () => boxUse(x, y);
     if (l && l.item === 'well') return () => wellUse();
     if (l && l.item === 'firekit') return () => firePractice();     // the fire-making practice zone (2026-12-13)

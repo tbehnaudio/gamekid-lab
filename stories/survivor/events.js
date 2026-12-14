@@ -250,8 +250,8 @@
   const CONTROLS = ['status', 'who', 'where', 'how', 'left', 'option', 'line', 'button'];
   /* WHERE A PLAYER STANDS (Tom, 2026-12-08): each standing and the host's words for it. An event's "leaves" names these. */
   const STANDINGS = { in: 'In the game', out: 'Voted out', leave: 'On leave', exile: 'On Exile', journey: 'On a journey', jury: 'On the jury', sit: 'Sitting out' };   // (jury: 2026-12-13, voted out after the merge, at Ponderosa)   // (journey: 2026-12-13, events always close)
-  /* THE USUAL PLACES an event gathers at: [the area on the set, its name for the host, the words on the players' screens] */
-  const PLACES = [['MANA OVAL', 'Challenge area', 'THE CHALLENGE'], ['MANA TRIBAL', 'Tribal Council', 'TRIBAL COUNCIL'], ['MANA OVAL', 'The oval', 'THE AUCTION']];   // (the oval: the auction's ground, Tom 2026-12-13, 20:44)
+  /* THE USUAL PLACES an event gathers at: [the boat stop, its name for the host, the words on the players' screens, the area it holds them in] */
+  const PLACES = [['MANA OVAL', 'Challenge area', 'THE CHALLENGE', 'MANA: CHALLENGE FIELD'], ['MANA TRIBAL', 'Tribal Council', 'TRIBAL COUNCIL', 'MANA: TRIBAL COUNCIL'], ['MANA OVAL', 'The oval', 'THE AUCTION', 'MANA: THE OVAL']];   // [boat stop, name, title, the area it holds them in (2026-12-14: "the host is still saying what area everyone's intended on going to")]   // (the oval: the auction's ground, Tom 2026-12-13, 20:44)
   /* A CHALLENGE'S PRIZES: the three boxes they are sorted into, and the trips that can be won */
   const PRIZE_BOXES = [['hand', 'Handed over'], ['camp', 'At camp'], ['trip', 'A trip away']];
   const TRIPS = [['trip:feast', 'Feast'], ['trip:picnic', 'Picnic'], ['trip:night', 'Night away']];

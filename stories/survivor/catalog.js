@@ -113,7 +113,7 @@
 
   /* ---------------------------------------------------------------- CONTAINERS ------------------------------------------------------------
      cap: [slots, how many of one thing a slot holds]. one: only one kind in it. food: food only. host: its name in the host's lists. */
-  const BOXES = {sack: {name: 'SACK', host: 'Sack', cap: [1, 18], one: true, food: true}, crate: {name: 'CRATE', host: 'Crate', cap: [4, 1]}, basket_s: {name: 'SMALL BASKET', host: 'Small basket', cap: [3, 2], food: true}, basket_l: {name: 'BIG BASKET', host: 'Big basket', cap: [3, 3], food: true}};
+  const BOXES = {sack: {name: 'SACK', host: 'Sack', cap: [1, 18], one: true, food: true}, crate: {name: 'CRATE', host: 'Crate', cap: [4, 1], carry: 2}, basket_s: {name: 'SMALL BASKET', host: 'Small basket', cap: [3, 2], food: true}, basket_l: {name: 'BIG BASKET', host: 'Big basket', cap: [3, 3], food: true}};
 
   /* ---------------------------------------------------------------- BUILDS AND CRAFTS -----------------------------------------------------
      needs: what it costs. pts: the points a tribe has for having one (one of each kind counts). holds, spots: what it carries.
@@ -122,7 +122,8 @@
   /* pit (2026-12-09, step 5): the tribe rings its own fire pit, 8 stones (C). becomes: once built it is that fixture, the same fire pit the host can place. No points for standing: its fire is what pays. */
   /* THE PRICE LADDER (Tom, 2026-12-10, 15:43: "I do, let's do that"): every price, yield and regrowth time a player sees is one of
      1, 2, 3, 4, 6, 8, 12, 16, 20, 30, 40, 60 (C). Table 40 (was 36), torch stand 20 and bench 20 (were 18). */
-  const BUILDS = {pit: {name: 'FIRE PIT', needs: {stone: 8}, becomes: 'firepit', pts: 0}, ttorch: {name: 'TRAIL TORCH', needs: {bamboo: 1}, lays: 'ttorch', pts: 1}, woodrack: {name: 'FIREWOOD RACK', host: 'Firewood rack', needs: {bamboo: 4}, holds: 16, pts: 1}, table: {name: 'TABLE', host: 'Table', needs: {bamboo: 40}, spots: 12, pts: 2}, torchstand: {name: 'TORCH STAND', host: 'Torch stand', needs: {bamboo: 20}, holds: 6, pts: 2}, chair: {name: 'CHAIR', host: 'Chair', needs: {bamboo: 8}, pts: 1, storm: true, offline: 'keep'}, bench: {name: 'BENCH', host: 'Bench', needs: {bamboo: 20, twine: 4}, pts: 2, wide: 2, pair: true, storm: true, offline: 'keep'},   // offline: what happens to it when whoever is on it goes offline: 'keep' (they stay on it, seen there: a chair, a bench, a mat) or 'free' (they are set down beside it and it is free for the next: the raft; Tom, 2026-12-12: "an offline player [should not] be able to hog a raft ... But an offline player should be able to hog a chair. Or a bed.")   // storm: a storm breaks it into a heap (the trap and the raft too, Tom 2026-12-12: "the trap will break and the raft will break too"; the table stands), repaired at TUNE.storm.repair of its price (Tom, 2026-12-10: each thing says so "beside its price")
+  /* carry: 2 = it takes two to carry (Tom, 2026-12-07 and 2026-12-14: the bench, the torch stand, the table, the crate; game_pair.js) */
+  const BUILDS = {pit: {name: 'FIRE PIT', needs: {stone: 8}, becomes: 'firepit', pts: 0}, ttorch: {name: 'TRAIL TORCH', needs: {bamboo: 1}, lays: 'ttorch', pts: 1}, woodrack: {name: 'FIREWOOD RACK', host: 'Firewood rack', needs: {bamboo: 4}, holds: 16, pts: 1}, table: {name: 'TABLE', host: 'Table', needs: {bamboo: 40}, spots: 12, pts: 2, carry: 2}, torchstand: {name: 'TORCH STAND', host: 'Torch stand', needs: {bamboo: 20}, holds: 6, pts: 2, carry: 2}, chair: {name: 'CHAIR', host: 'Chair', needs: {bamboo: 8}, pts: 1, storm: true, offline: 'keep'}, bench: {name: 'BENCH', host: 'Bench', needs: {bamboo: 20, twine: 4}, pts: 2, wide: 2, pair: true, carry: 2, storm: true, offline: 'keep'},   // offline: what happens to it when whoever is on it goes offline: 'keep' (they stay on it, seen there: a chair, a bench, a mat) or 'free' (they are set down beside it and it is free for the next: the raft; Tom, 2026-12-12: "an offline player [should not] be able to hog a raft ... But an offline player should be able to hog a chair. Or a bed.")   // storm: a storm breaks it into a heap (the trap and the raft too, Tom 2026-12-12: "the trap will break and the raft will break too"; the table stands), repaired at TUNE.storm.repair of its price (Tom, 2026-12-10: each thing says so "beside its price")
     /* THE SHELTER, IN TWO TIERS (Tom, 2026-12-10: "let's start with the two-tier system"). The platform: bamboo and fronds, no twine; three
        tiles, a mat on each ("a platform that only fits what it shows"). The roof goes up on a platform (on: 'platform') and adds twine; the
        platform keeps working until the last piece is in (the one upgrade rule). All the prices and points here are (C). */
@@ -399,7 +400,10 @@
       return rain.parts(W, w.t, now).reduce((v, q) => v + (q[3] === 2 ? (q[1] - q[0]) / H / R.storm : q[3] === 1 ? (q[1] - q[0]) / H / R.rain : 0), w.v || 0); },
     look(v) { return Math.min(TUNE.roof.steps, Math.floor(v + 1e-9)); }    // 0 full, 1 a little sparse, 2 totally sparse, 3 fallen
   });
-  const CAT = { THINGS, CATEGORIES, PRESETS, BOXES, BUILDS, CRAFTS, FIXTURES, RESOURCES, SPAWN_MAX, SPAWN_CLEAR, TUNE, BOTS, LABELS, VIEWS, grow, take, rain };
+  /* DISGUISES (Tom, 2026-12-14, 04:04 to 04:14: "disguise an item"): the looks a thing can wear till it is revealed. The look is drawn
+     (story_art.js, veil_<key>); A reveals it (data.js). The auction's lots wear the cover. */
+  const VEILS = [['cover', 'The auction cover'], ['parcel', 'A parcel'], ['bush', 'A bush'], ['mound', 'A sand pile']];
+  const CAT = { THINGS, CATEGORIES, PRESETS, BOXES, BUILDS, CRAFTS, FIXTURES, RESOURCES, SPAWN_MAX, SPAWN_CLEAR, TUNE, BOTS, LABELS, VIEWS, VEILS, grow, take, rain };
   root.SURVIVOR_CATALOG = CAT; if (root.G) root.G.SURVIVOR_CATALOG = CAT;
   if (typeof module !== 'undefined' && module.exports) module.exports = CAT;
 })(typeof window !== 'undefined' ? window : globalThis);

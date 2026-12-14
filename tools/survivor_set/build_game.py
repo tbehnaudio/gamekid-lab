@@ -337,7 +337,11 @@ def build(scale=None, only=None, say=print):
         sub = r['lev'][cellH // 2::cellH, cellH // 2::cellH]; hts[k] = dict(x0=r['ox'], y0=r['oy'], w=int(sub.shape[1]), h=int(sub.shape[0]), rows=[''.join(np.base_repr(int(min(v, 1295)), 36).lower().rjust(2, '0') for v in row) for row in sub])
     boats = []
     for b in HM['boat_landings']:
-        if b['zone'] in zonesOut: bx = zonesOut[b['zone']]['box']; boats.append(dict(name=b['name'], zone=b['zone'], x=round((bx[0] + bx[2]) / 2), y=round((bx[1] + bx[3]) / 2), dx=b['sea'][0], dy=b['sea'][1]))
+        if b['zone'] in zonesOut:
+            bx = zonesOut[b['zone']]['box']; cx, cy = (bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2
+            zp = next((z['_poly'] for z in zs if z['id'] == b['zone'] and z.get('_poly') is not None), None)
+            if zp is not None and not zp.contains(Point(cx, cy)): rp = zp.representative_point(); cx, cy = rp.x, rp.y   # the middle of its box can fall outside a bent outline (Tavua NE camp, 2026-12-14): a point inside it
+            boats.append(dict(name=b['name'], zone=b['zone'], x=round(cx), y=round(cy), dx=b['sea'][0], dy=b['sea'][1]))
     for z in zs: z.pop('_poly')
     for z in zs: z['on_foot'] = reach.get(z['id'])
     libs = ['Each island is shrunk about its own middle by its "size" number. Its shape is kept.',

@@ -45,7 +45,7 @@ window.SURVIVOR_G_BODY = function (HOST) {
   const stepOf = v => Math.max(0, Math.ceil(v * 4 - 1e-9)) / 2;
   function belly(now) {                                          // bring the belly up to date; returns { v, t, fed: the score so far }
     const f = HOST.F(), t = now || Date.now(); if (!f.belly) f.belly = { v: 0, t, fed: 0 };
-    const B = f.belly; let h = Math.max(0, (t - B.t) / 3600000); B.t = t;
+    const B = f.belly; let h = Math.max(0, (t - B.t) / 3600000); B.t = t; if (G.survivorJuror) return B;   // JUROR MODE (2026-12-14): nothing drains at Ponderosa
     while (h > 0 && B.v > 0) {                                   // step by step down: each step earns its own points for as long as he was on it
       const lvl = stepOf(B.v), edge = Math.max(0, (lvl - 0.5) / 2), tEdge = Math.log((B.v + kc) / (edge + kc)) / kb, d = Math.min(h, tEdge);
       B.fed += lvl * d / K; B.v = d >= tEdge ? edge : (B.v + kc) * Math.exp(-kb * d) - kc; h -= d;
@@ -107,7 +107,7 @@ window.SURVIVOR_G_BODY = function (HOST) {
     const f = HOST.F(), t = now || Date.now(); if (!f.thirst) f.thirst = { v: 0, t, fed: 0 };
     if (!f.gotMap) { f.gotMap = 1; f.map = 1; }                  // and a map (2026-12-07: a thing like any other now)
     if (!f.gotCanteen) { f.gotCanteen = 1; if (!(f.canteen || 0) && !(f.canteen_f || 0)) f.canteen = 1; }   // everyone starts with a canteen, empty
-    const T = f.thirst; let h = Math.max(0, (t - T.t) / 3600000); T.t = t;
+    const T = f.thirst; let h = Math.max(0, (t - T.t) / 3600000); T.t = t; if (G.survivorJuror) return T;   // (juror mode)
     while (h > 0 && T.v > 0) { const lvl = lvlOfThirst(T.v), edge = (lvl - 1) / 3, tEdge = (T.v - edge) * THIRST.hours, d = Math.min(h, tEdge); T.fed += THIRST.pts[lvl] * d; T.v = d >= tEdge ? edge : T.v - d / THIRST.hours; h -= d; }
     return T;
   }
@@ -163,11 +163,11 @@ window.SURVIVOR_G_BODY = function (HOST) {
   function drawRain() { if (G.state.scene !== 'world' || !G.map || !G.map.world) return; const l = G.survivorRain(); if (l) G.SURVIVOR_VIEW.rain(l); }
   window.addEventListener('load', () => { const i = G.overlays.findIndex(f => f.name === 'drawThirst'); G.overlays.splice(i < 0 ? G.overlays.length : i, 0, drawRain, drawNight); });   // over the world, under the belly and the rest
   G.overlays.push(function drawThirst() {                        // small, under the belly: three cells, water in as many as the level
-    if (G.state.scene !== 'world' || !G.S || G.dlg || !G.cam) return; const lvl = thirstLvl();
+    if (G.state.scene !== 'world' || !G.S || G.dlg || !G.cam || G.survivorJuror) return; const lvl = thirstLvl();
     G.SURVIVOR_VIEW.thirst(lvl);   // (the picture: story_art.js)
   });
   G.overlays.push(function drawBelly() {
-    if (G.state.scene !== 'world' || !G.S || G.dlg || !G.cam) return;
+    if (G.state.scene !== 'world' || !G.S || G.dlg || !G.cam || G.survivorJuror) return;   // JUROR MODE (Tom, 2026-12-14: "that just switches off and they'll just go into juror mode"): no bars
     const v = belly().v, half = v * 4, filled = Math.ceil(half - 1e-9), base = 11;
     /* LIKE A PHONE'S SIGNAL BARS, AND CLEAN (Tom, 2026-12-06: "The belly bar needs to be like a cell signal and clean"; "I think I like
        the food belly bar when it is actually divided up cleanly into actual bars, not like one outline"). This replaces the one

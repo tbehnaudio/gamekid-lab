@@ -6389,6 +6389,23 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-14, 04:19 (Tom: "Build"): batch 7. BUILT
+- **The edge** (game_bounds.js; the engine asks `G.story.fenceAt`): every outlined area holds whoever the host put there; the host's
+  page sends each player their area (`cast` message, `area`) and holds the computer players itself. A landing sets the area (the move's
+  named one: events.js PLACES gained a fourth part, the area; Ponderosa is named so jurors are not held on its jetty), else the smallest
+  outline landed in (a camp first, a pier or jetty last). The Tavua north-east and Monuriki camp boat stops now lie inside their camps
+  (tools/survivor_set/build_game.py: a stop whose box middle falls outside its bent outline takes a point inside it).
+- **Juror mode** (game_body.js): no drain, no bars while the host's page says you are on the jury.
+- **The auction set** (auction_set.js, story_art.js Qa0 to Qa2, Qau): as laid out at 03:55 and 04:17. The Auction gathers on the
+  benches; a lot lies on the table's middle, covered or bare; Lift the cover (panel) or the host's A; SOLD unlocks it for the winner only,
+  who gets up, lifts the cover with A and takes it, and is walked back. A computer player does the same. Stand-in pictures.
+- **Place, Hide, Disguise** (crew.js item card; catalog.js VEILS; data.js veilUse): Hide takes an empty hiding place already there, or a
+  bush that grows there (it stays the island's bush). Not done: a rock or a log that is part of the island (only placed ones); there are no
+  sand piles on the island but the ones the host places. One lock rule gained "only this player" (the auction's winner).
+- **Carried by two** (game_pair.js; catalog.js carry: 2 on the bench, torch stand, table, crate). The second player's screen follows the
+  first. Computer players do not help carry (not asked). The thing in the hands is a stand-in picture.
+- Tests: batch7_test.py, auction_test.py (updated), the usual few for what changed.
+
 ### 2026-12-14, 04:04 to 04:10 (call): two ways to hide a thing, one lock. A DECISION, NOT BUILT
 - **A cover is a hidden look on the item** (Claude's pick; Tom asked that it be clean and the industry-standard way): what a thing is
   stays apart from how it looks, and a hidden thing wears a stand-in picture until it is revealed (as unidentified items and mystery
