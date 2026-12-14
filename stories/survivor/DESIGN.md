@@ -6445,6 +6445,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   Tricks offered: the knife "sets" when held still at the top for a moment (a small glint, no words); speed judged over the middle stretch
   only, steadiness counted (an even speed beats a jerky one); a follow-through band just past the flint, graded medium best; all three into
   one grade; a short trail of the swipe left behind.
+- No pause (09:17, Tom): "I guess I don't know if that's the right way to do it because maybe sometimes you do want to come at it with a nice
+  smooth strike. So maybe we shouldn't have that pause that I was talking about. That was just me spitballing." REPLACES the SET of 09:15:
+  no stop at the top is needed; a smooth strike coming in from above is fine. What is judged: smooth, steady speed through the flint, and
+  the follow-through. (The "set" glint trick is dropped with it.)
 
 
 ### 2026-12-14, 08:25 (call): the host's race did not open. A BUG, FIXED (batch 10)
