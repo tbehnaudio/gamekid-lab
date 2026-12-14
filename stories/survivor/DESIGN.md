@@ -6389,6 +6389,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 21:55 (call): fire-making, how long a race takes. A DECISION, NOT BUILT
+- Claude's pick; Tom: "Yeah, we'll go with that." About 3 minutes for a good player, about 5 for a slow one. A dial (the pace curve is
+  tuned to it).
+
 ### 2026-12-13, 21:17 to 21:19 (call): the trees back round the field; pad C a rectangle. BUILT
 - Tom: "There's no more trees there ... make sure that you get all the trees back in." The field's outline runs out to the water, so its
   6-tile ring of trees fell on the sand and the whole tip was cleared. Now: a 20-tile ring of woods kept inside the outline, and 12% of the
