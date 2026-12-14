@@ -6389,6 +6389,17 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 21:17 to 21:19 (call): the trees back round the field; pad C a rectangle. BUILT
+- Tom: "There's no more trees there ... make sure that you get all the trees back in." The field's outline runs out to the water, so its
+  6-tile ring of trees fell on the sand and the whole tip was cleared. Now: a 20-tile ring of woods kept inside the outline, and 12% of the
+  plants inside left standing, scattered between the pads (`set_handmade.json` clearings: edge 20, keep 0.12).
+- **Pad C is a rectangle** (21:19, Tom: "a bit of a funny shape"): cleared as the smallest rectangle round its traced outline (`rect`), as
+  the arena guide describes it (a built rectangle by the challenge beach). Pad A was already rectangular and is unchanged.
+- **The other islands:** checked by sampling the whole world before the land pass and now: the only tiles that changed are in Mana's
+  south-east end. No other island lost or gained a tree.
+- **Pad B under Tribal Council East:** as decided on 2026-12-04 (two Tribal sites; Tom on the south-east pin), pad B is the second Tribal
+  site and the set stands on it. ASKED whether to keep it so.
+
 ### 2026-12-13, 20:48, "Build": batch 5, the jury, the Final Tribal and the auction. BUILT
 - **The jury** (`crew.js` toJury, juryIn, joinSet's jury benches, voterRole; `events.js` STANDINGS.jury, every event leaves 'jury'): from the
   merge on the voted out go to Ponderosa by boat, not booted; Tribal's "Bring in the jury" (talk stage) walks them to the benches; they never

@@ -624,14 +624,22 @@
   /* CLEARED GROUND (Tom, 2026-12-13, 20:43: "the challenge field area got covered when we redid the topography ... recut out that area"). The
      sets listed in set_handmade.json "clearings" (the chart's SET.clearings): inside the zone's outline, at least `edge` tiles in, every plant
      is taken off and the ground is `to` (mown grass, or bare built ground). Water, sand, rock and paths are left as they are. */
+  /* the smallest rectangle, at any angle, round a traced outline (a built pad is a rectangle; its traced outline may be rough) */
+  function boxAround(pts) { let best = null;
+    for (let a = 0; a < 90; a += 0.5) { const r = a * Math.PI / 180, c = Math.cos(r), s = Math.sin(r); let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+      pts.forEach(([x, y]) => { const u = x * c + y * s, v = -x * s + y * c; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); });
+      const A = (u1 - u0) * (v1 - v0); if (!best || A < best.A) best = { A, c, s, u0, u1, v0, v1 }; }
+    const { c, s, u0, u1, v0, v1 } = best, back = (u, v) => [u * c - v * s, u * s + v * c];
+    return [back(u0, v0), back(u1, v0), back(u1, v1), back(u0, v1)]; }
   const PLANTS = new Set(['t', 'T', 'Tb', 'Tl', 'Tv', 'b', 'N', 'Ns', 'G', 'Gr', 'V', 'Vg', 'P', 'Pg', 'A', 'm', '#', 'y', 'q', 'rk']);
   let CLR = null;
   function cleared(gx, gy, t) {
     if (!PLANTS.has(t) && t !== 'g') return t;
-    if (!CLR) CLR = ((SET && SET.clearings) || []).map(c => { const z = ((SET && SET.bounds) || []).find(q => q.name === c.name); if (!z) return null; const xs = z.line.map(p => p[0]), ys = z.line.map(p => p[1]); return Object.assign({ line: z.line, x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) }, c); }).filter(Boolean);
+    if (!CLR) CLR = ((SET && SET.clearings) || []).map(c => { const z = ((SET && SET.bounds) || []).find(q => q.name === c.name); if (!z) return null; const line = c.rect ? boxAround(z.line) : z.line, xs = line.map(p => p[0]), ys = line.map(p => p[1]); return Object.assign({ line, x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) }, c); }).filter(Boolean);
     const x = gx + 0.5, y = gy + 0.5;
     for (const c of CLR) { if (x < c.x0 || x > c.x1 || y < c.y0 || y > c.y1 || !inside(c.line, x, y)) continue;
       if (c.edge > 0) { let d = Infinity; for (let i = 0, j = c.line.length - 1; i < c.line.length; j = i++) { const a = c.line[j], b = c.line[i], ex = b[0] - a[0], ey = b[1] - a[1], L2 = ex * ex + ey * ey || 1, u = Math.max(0, Math.min(1, ((x - a[0]) * ex + (y - a[1]) * ey) / L2)); d = Math.min(d, Math.hypot(x - a[0] - u * ex, y - a[1] - u * ey)); } if (d < c.edge) return t; }
+      if (c.keep > 0 && t !== 'g' && hash(gx, gy, 77) < c.keep) return t;   // a few left standing, scattered (keep)
       return c.to; }
     return t; }   // (the same every time: kept, since working out the camps asks again and again)
   function ground0raw(gx, gy) {
