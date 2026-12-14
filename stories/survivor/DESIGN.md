@@ -6389,6 +6389,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-14, 03:55 (call): the auction's layout at the oval. A DECISION, NOT BUILT
+- Benches on the west side of the oval, facing east (Tom: "I want the benches").
+- The host on the east side, toward the north, facing west.
+- The table to his left (south of him, as he faces west), facing west, with a little gap between him and it.
+
 ### 2026-12-14, 03:54 (call): juror mode. A DECISION, NOT BUILT
 - At Ponderosa a juror's hunger, thirst and tiredness switch off (Tom: "that just switches off and they'll just go into juror mode").
   Nothing to manage there: no needs, no chores, no points; they stay inside Ponderosa's edge.
