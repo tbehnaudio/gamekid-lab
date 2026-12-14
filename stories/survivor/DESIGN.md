@@ -6449,6 +6449,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   smooth strike. So maybe we shouldn't have that pause that I was talking about. That was just me spitballing." Then: "It doesn't have to
   come out." And (09:17): "we're not have a decision yet. We're talking about it." **THE PAUSE IS OPEN, NOT DECIDED:** set-then-stroke
   (09:15) against a smooth strike coming in from above. Still being talked through; nothing about the start of the stroke is settled.
+- The hammock (09:39, asked, not decided): "How hard would it be for the hammock to be parallel with the rope? ... No matter what angle you
+  put it at". Checked (Claude): the rope is drawn at any angle, but the hammock's picture is one sideways drawing (story_art.js hammock_h),
+  so on a steep or slanted rope it sits crossways. Fix offered: three more drawings (up-down and the two 45-degree slants), the nearest of
+  the four picked from the rope's direction, and the seated look to match. Small: one item in a build.
 
 
 ### 2026-12-14, 08:25 (call): the host's race did not open. A BUG, FIXED (batch 10)
