@@ -6467,6 +6467,7 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   hands, to hang anywhere in camp.
   The pillow (09:43, Tom): "it would have to either drop to the ground or go into the backpack." (Replaces Claude's "comes with it".)
   Claude's pick (C): into the backpack if there is room, else it drops at your feet, the way a spear's fish go in as far as there is room.
+  Tom (09:43): "Yes." Decided.
 
 
 ### 2026-12-14, 08:25 (call): the host's race did not open. A BUG, FIXED (batch 10)
