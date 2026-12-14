@@ -332,6 +332,17 @@
     [[24, 15], [23, 16], [24, 16], [25, 16], [23, 17], [24, 17], [25, 17]].forEach(([x, y]) => px(x, y, RB));                          // the urn beside it
   };
   for (let k = 0; k < 6; k++) TP['Qb' + k] = p => booth(p, k);
+  /* THE AUCTION SET AT THE OVAL (auction_set.js; Tom, 2026-12-14, 03:55 to 04:17). Stand-ins. The table is set dressing, one tile deep and three
+     long, its front to the west (Qa0 north end, Qa1 the middle, where the lot lies, Qa2 south end); the benches the bidders sit on (Qau), a
+     plank seat on open ground. */
+  const auTable = (p, k) => { base(p, PE);
+    const y0 = k === 0 ? 2 : 0, y1 = k === 2 ? 13 : 16;
+    p.rect(1, y0, 14, y1 - y0, IN); p.rect(2, y0 + (k === 0 ? 1 : 0), 12, y1 - y0 - (k === 0 ? 1 : 0) - (k === 2 ? 1 : 0), AM);   // the top
+    for (let y = y0 + 3; y < y1; y += 4) p.rect(2, y, 12, 1, BT);                                                                // the planks
+    p.rect(1, y0, 1, y1 - y0, WN);                                                                                             // its front edge, to the west
+    if (k === 0) { p.rect(2, 1, 2, 2, IN); p.rect(12, 1, 2, 2, IN); } if (k === 2) { p.rect(2, 13, 2, 3, IN); p.rect(12, 13, 2, 3, IN); } };   // the legs
+  for (let k = 0; k < 3; k++) TP['Qa' + k] = p => auTable(p, k);
+  TP['Qau'] = p => { base(p, PE); [[3, 2], [12, 13], [6, 14]].forEach(([x, y]) => p.px(x, y, WN)); p.rect(5, 0, 6, 16, IN); p.rect(6, 0, 4, 16, AM); p.rect(9, 0, 1, 16, WN); for (let y = 3; y < 16; y += 6) p.rect(6, y, 3, 1, WN); };   // a bench seat, the plank running north-south
 
   /* Things lying on the ground (the backpack, a coconut, the idol) are not tiles of their own: data.js lays the
      item's icon over whatever ground it is on. */
@@ -389,6 +400,12 @@
     p.rect(6, 2, 4, 4, IN); p.rect(7, 2, 2, 2, RB); p.rect(7, 4, 2, 1, CR); if (n >= 1) { p.rect(4, 6, 8, 1, CR); } if (n >= 2) { p.rect(3, 8, 10, 1, CR); } };
   const heapPic = (p, x0, x1) => { p.rect(x0, 13, x1 - x0, 2, PE); [[x0, 10, 7], [x0 + 4, 8, 8], [x0 + 1, 6, 6], [x0 + 5, 11, 7]].forEach(([x, y, w], i) => { const ww = Math.min(w, x1 - x); if (ww <= 0) return; p.rect(x, y, ww, 2, IN); p.rect(x, y, ww, 1, i % 2 ? AM : WN); p.px(x + (ww >> 1), y, IN); }); p.rect(x0 + 3, 4, 1, 4, IN); p.rect(Math.min(x1 - 2, x0 + 9), 5, 1, 5, IN); };
   G.ISLAND_ART = {
+    /* DISGUISES (2026-12-14): what a disguised thing looks like till it is revealed (data.js veilUse; catalog.js VEILS). Drawn big, so the
+       auction's cover reads from the benches (Tom: "don't make everything tiny just for the sake of it"). */
+    veil_cover: p => { p.rect(0, 12, 16, 3, IN); p.rect(1, 12, 14, 2, PW); p.rect(1, 12, 14, 1, CR);                               // the plate
+      [[6, 3, 4], [4, 4, 8], [3, 5, 10], [2, 6, 12], [2, 7, 12], [1, 8, 14], [1, 9, 14], [1, 10, 14], [1, 11, 14]].forEach(([x, y, w]) => { p.rect(x, y, w, 1, IN); p.rect(x + 1, y, w - 2, 1, LV); });   // the dome
+      p.rect(7, 1, 2, 2, IN); p.px(7, 1, PW); p.rect(4, 6, 2, 1, CR); p.rect(3, 7, 1, 3, CR); },                                   // its knob, the shine
+    veil_parcel: p => { p.rect(1, 4, 14, 10, IN); p.rect(2, 5, 12, 8, WN); p.rect(2, 8, 12, 2, CR); p.rect(7, 4, 2, 10, AM); p.rect(5, 2, 2, 3, AM); p.rect(9, 2, 2, 3, AM); p.px(3, 6, AM); },   // wrapped in leather, tied
     /* the flint rock where it lies: black, jagged, a glint on it; nothing else on the island looks like it */
     flintrock: p => { [[7, 3, 2], [6, 4, 4], [4, 5, 7], [3, 6, 9], [3, 7, 10], [2, 8, 11], [2, 9, 12], [1, 10, 13], [2, 11, 12], [2, 12, 11], [4, 13, 8]].forEach(([x, y, w]) => p.rect(x, y, w, 1, IN));
       p.px(10, 3, IN); p.px(12, 5, IN); p.px(13, 7, IN); p.px(1, 9, IN); p.px(14, 9, IN);                      // the jagged points
@@ -508,6 +525,7 @@
     });
   })();
 
+  G.ISLAND_ART.veil_bush = G.ISLAND_ART.bush; G.ISLAND_ART.veil_mound = G.ISLAND_ART.mound;   // disguised as a bush or a sand pile: the same pictures
   /* ================= ITEMS (8x8 icons) ================= */
   G.defineItems({
     pack:    { name: 'BACKPACK', hold: false, icon: p => pack(p, 0, 0) },

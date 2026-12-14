@@ -540,6 +540,7 @@
     if (EXTRA && !evening) { const ex = EXTRA.get(gx + gy * 65536); if (ex && !(onTrail && ex !== 'p')) return ex; }
     const g = ground0(gx, gy), m0 = MARK.size ? MARK.get(gx + gy * 65536) : null, m = (onTrail && m0 === 'm') ? 'p' : m0;   // a grove on a trail: the trail
     const q = TS && G.tribalTileAt(gx, gy); if (q && !'WKLRwe'.includes(g)) return q;   // the Tribal Council set (tribal_set.js), on land only
+    const qa = G.auctionTileAt && G.auctionTileAt(gx, gy); if (qa && !'WKLRwe'.includes(g)) return qa;   // the auction set at the oval (auction_set.js)
     if (SET && !m && (g === 'r' || g === 'V' || g === 'P' || g === 'Ns') && onStage(gx, gy)) return 's';   // the marooning's stage is swept clear
     return (m && !'WKLR'.includes(g)) ? m : g;
   }

@@ -157,7 +157,7 @@
   if (chan) chan.onmessage = e => {
     const d = e.data || {};
     if ((d.to === 'host') !== !!G.HOSTMODE) return;                // the host's own copy of the game hears only what is sent to it, and a castaway's copy never does
-    if (d.t === 'cast') { cast = Array.isArray(d.list) ? d.list : []; G.challengeOn = !!d.challenge; }       // while a challenge runs, a tap no longer finds the way (data.js, hold to walk)
+    if (d.t === 'cast') { cast = Array.isArray(d.list) ? d.list : []; G.challengeOn = !!d.challenge; if ('area' in d) G.survivorArea = d.area || null; G.survivorJuror = !!d.jury; }   // (the area the host has you in: game_bounds.js)       // while a challenge runs, a tap no longer finds the way (data.js, hold to walk)
     else if (d.t === 'host') command(d);
   };
   G.overlays.push(function castAndHost() {
@@ -179,5 +179,6 @@
     go();
   };
   G.castHeld = () => held;                         // for tests
+  G.survivorCastOf = who => cast.find(c => (who === 'HOST' ? c.host : c.name === who)) || null;   // where someone else is, in whole-island tiles (game_pair.js: the one carrying the other end)
   G.castRide = () => ride;
 })();

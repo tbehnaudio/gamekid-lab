@@ -41,6 +41,7 @@
     const t = tileAt(x, y);
     if (t === null || G.SOLID.has(t)) return true;
     if (G.things && G.things.blocked(G.mapId, x, y)) return true;      // a solid thing stands there (src/things.js, only if the story's page loads it)
+    if (G.story && G.story.fenceAt && G.story.fenceAt(x, y)) return true;   // the story says the hero may not step there (an edge he is held inside); scripted walks (G.walk) never ask
     return !!npcAt(x, y);
   }
   /* the things system, if this page loads it: tell it what the ground is, who stands where, and where a character is.

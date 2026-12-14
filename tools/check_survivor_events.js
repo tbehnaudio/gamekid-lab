@@ -46,5 +46,9 @@ ok(Array.isArray(E.EVENTS) && E.EVENTS.length > 0, 'EVENTS is a list');
   if (arrive) ok(sendsHome, at + ': it gathers people, so it has a way to send them home');
   if (e.ready) ok(arrive === 1 || (e.stages || []).some(st => st.early), at + ': it waits to be ready, so a stage is open early to get there');
 });
+/* THE USUAL PLACES (events.js PLACES): a boat stop and the area it holds them in (2026-12-14: the edge-stop), both on the set */
+{ global.window = { G: {} }; require('../stories/survivor/set_chart.js'); const SET = window.G.SET_CHART;
+  (E.PLACES || []).forEach(P => { ok(SET.boat.some(b => b.name === P[0]), 'place ' + P[1] + ': its boat stop ' + P[0] + ' is on the set');
+    ok(typeof P[3] === 'string' && SET.bounds.some(b => b.name === P[3]), 'place ' + P[1] + ': the area it holds them in (' + P[3] + ') is an outline on the set'); }); }
 if (bad.length) { console.log('Survivor events check FAILED:\n  ' + bad.join('\n  ')); process.exit(1); }
 console.log('Survivor events check passed (' + n + ' checks, ' + E.EVENTS.length + ' events, ' + E.EVENTS.reduce((a, e) => a + e.stages.length, 0) + ' stages)');
