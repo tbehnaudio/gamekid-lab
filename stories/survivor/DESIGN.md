@@ -6389,6 +6389,20 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 19:24 (asked, before batch 4): the tarp, rest mode's sign, the bucket, the hammock's pillow. DECISIONS, NOT BUILT
+- **The tarp lands beside the shelter** when Break or Zorro's sword takes the roof off. This REPLACES the older rule (2026-12-09, 2026-12-10)
+  that it blows to a random spot in camp. The tribe mends the roof and puts it back on.
+- **Rest mode is explained in the rules sheet**, not on the screen (Tom: "It will be in the rules sheet"). No icon, no words in the game.
+  (C: it is about what pays, so it fits the journal's WHAT PAYS sheet, which says what pays and what costs and nothing else.)
+- **The bucket: water goes back and forth between it and your canteen, but nobody drinks from the bucket**, only from the canteen (Tom:
+  "back and forth, back and forth. But you cannot drink from the bucket, only from your bottle").
+  Claude's shape, ASKED: facing the bucket with an empty canteen in hand, A fills the canteen from it; with a full canteen, A pours it in
+  (if there is room). A canteen holds one load, so one button always does the one thing that can be done.
+- **A pillow counts in the hammock**, as on a mat, pending a quick points check (Tom: "Yes pending a quick economy and points audit").
+  Check (C): alone, hammock 0.5 + real pillow 0.25 = 0.75 an hour, the same as a roofed bed with a pillow, not more; at most 10 paid
+  sleep hours a day, so at most +2.5 points a day for one player, under 1% of a tribe's best day (about 370). Two in it: the bench's
+  1 an hour for 2 hours, plus the pillow. Passes: no farming, it only matches the best bed.
+
 ### 2026-12-13, 18:51, "Both are good. Build.": batch 3, the journal as a book. BUILT
 - **The book** (`game_journal.js`; the picture `story_art.js` book): full screen, cream page, leather cover, spine, the stamp (who, island day and
   time), page number, the quill in the corner; pages turn with left/right or a swipe. Own pages (`f.book`), tree mail to the tribe or everyone and
