@@ -93,18 +93,29 @@
   };
   const CATEGORIES = ['Food', 'Food, ready to eat', 'Comfort', 'Gear', 'Materials', 'Advantages'];   // the host's catalogue, in this order
   /* the kinds of idol and advantage the host can hand out: [its name, what it does]. He can also write his own. */
+  /* IDOLS AND ADVANTAGES AT TRIBAL (Tom, 2026-12-14, 15:00 to 16:01). A preset's third word is its EFFECT, which the game counts; none is
+     OTHER (the host applies it by hand). WHEN: its window at Tribal (before the vote, at the booth, after the votes before the read).
+     UNTIL: how long it is good. target: it asks on whom. The host's advantage builder (Items) sets each; these are the defaults. */
+  const POWERS = {
+    effects: { idol: { name: 'Idol', when: 'after', target: true }, extra: { name: 'Extra vote', when: 'booth' }, steal: { name: 'Steal a vote', when: 'before', target: true },
+      block: { name: 'Block a vote', when: 'before', target: true }, swp: { name: 'Safety without power', when: 'before' }, other: { name: 'Other (by hand)', when: 'after' } },
+    when: [['before', 'Before the vote'], ['booth', 'At the booth'], ['after', 'After the votes']],
+    until: [['f5', 'The final five'], ['merge', 'The merge'], ['season', 'The end']],
+    untilDefault: 'f5',
+    sitdOdds: 6                                                          // Shot in the Dark: one in six is safe (the show's)
+  };
   const PRESETS = {
     idol: [
-      ['Hidden immunity idol', 'Play it at tribal council after the vote, before the votes are read. Votes against you do not count.'],
+      ['Hidden immunity idol', 'Play it at tribal council after the vote, before the votes are read. Votes against you do not count.', 'idol'],
       ['Idol nullifier', 'Play it in secret when you vote. Name a player. If an idol is played for them, it does nothing.'],
       ['Beware idol', 'It is yours now, and you have no vote until its condition is met.'],
       ['Half an idol', 'It has no power alone. Join it with the other half.']
     ],
     advantage: [
-      ['Extra vote', 'Cast a second vote at one tribal council.'],
-      ['Steal a vote', 'Take one player\'s vote at tribal council and cast it yourself.'],
-      ['Block a vote', 'Stop one player from voting at one tribal council.'],
-      ['Safety without power', 'Leave tribal council before the vote. You are safe, and you do not vote.'],
+      ['Extra vote', 'Cast a second vote at one tribal council.', 'extra'],
+      ['Steal a vote', 'Take one player\'s vote at tribal council and cast it yourself.', 'steal'],
+      ['Block a vote', 'Stop one player from voting at one tribal council.', 'block'],
+      ['Safety without power', 'Leave tribal council before the vote. You are safe, and you do not vote.', 'swp'],
       ['Knowledge is power', 'Ask one player if they hold an idol or an advantage. If they do, it is yours.'],
       ['Bank your vote', 'Skip your vote now. Cast an extra vote at a later tribal council.'],
       ['Challenge advantage', 'A head start in the next challenge.']
@@ -403,7 +414,7 @@
   /* DISGUISES (Tom, 2026-12-14, 04:04 to 04:14: "disguise an item"): the looks a thing can wear till it is revealed. The look is drawn
      (story_art.js, veil_<key>); A reveals it (data.js). The auction's lots wear the cover. */
   const VEILS = [['cover', 'The auction cover'], ['parcel', 'A parcel'], ['bush', 'A bush'], ['mound', 'A sand pile']];
-  const CAT = { THINGS, CATEGORIES, PRESETS, BOXES, BUILDS, CRAFTS, FIXTURES, RESOURCES, SPAWN_MAX, SPAWN_CLEAR, TUNE, BOTS, LABELS, VIEWS, VEILS, grow, take, rain };
+  const CAT = { THINGS, CATEGORIES, PRESETS, POWERS, BOXES, BUILDS, CRAFTS, FIXTURES, RESOURCES, SPAWN_MAX, SPAWN_CLEAR, TUNE, BOTS, LABELS, VIEWS, VEILS, grow, take, rain };
   root.SURVIVOR_CATALOG = CAT; if (root.G) root.G.SURVIVOR_CATALOG = CAT;
   if (typeof module !== 'undefined' && module.exports) module.exports = CAT;
 })(typeof window !== 'undefined' ? window : globalThis);

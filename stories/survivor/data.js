@@ -179,7 +179,7 @@
     if (f.hand) add(f.hand, WORD[f.hand] || String(f.hand).toUpperCase()).hand = 1;
     for (let i = 0; i < (f.idol === 2 ? 1 : 0) + (f.moreIdols || 0); i++) add('idol', 'HIDDEN IDOL');
     for (let i = 0; i < (f.advantage || 0); i++) add('advantage', 'ADVANTAGE');
-    (f.finds || []).forEach(n => add('find:' + n.name, String(n.name || 'A FIND').toUpperCase(), { find: { name: n.name, text: n.text || '', item: n.item || 'note' } }));
+    (f.finds || []).forEach(n => add('find:' + n.name, String(n.name || 'A FIND').toUpperCase(), { find: Object.assign({ name: n.name, text: n.text || '', item: n.item || 'note' }, n.pw ? { pw: n.pw } : {}) }));
     (f.notes || []).forEach(() => add('note', 'NOTE'));
     if (f.carry) Object.keys(f.carry).forEach(k => { for (let i = 0; i < (f.carry[k].n || 0); i++) add(k, String(f.carry[k].name || k).toUpperCase()); });
     return Object.keys(o).map(k => o[k]); };
@@ -927,7 +927,7 @@
   };
   /* something the crew hid comes out: it falls to the ground like anything else */
   async function reveal(c, x, y) {
-    const spot = await drop(c.holds.type, x, y, Object.assign({ crew: c.id, text: c.holds.text || '', name: c.holds.name || '' }, c.holds.key ? { key: c.holds.key } : {}));
+    const spot = await drop(c.holds.type, x, y, Object.assign({ crew: c.id, text: c.holds.text || '', name: c.holds.name || '' }, c.holds.key ? { key: c.holds.key } : {}, c.holds.pw ? { pw: c.holds.pw } : {}));
     if (!spot) return say('Something is stuck in there. Clear the ground round it first.');
     c.found = G.HOSTMODE ? 'HOST' : 'YOU'; crewSave();
     await say('Something drops out!');
@@ -1008,7 +1008,7 @@
   /* collecting: face a thing and reach for it or press the button (or, for a kind in WALK_OVER, walk over it). It goes into the backpack, if the backpack is
      with you. Returns a little scene to play, or nothing. */
   /* an idol or an advantage the crew gave a name and words to: what the finder reads, and what the backpack remembers */
-  const keep = (f, g, item) => { f.finds = (f.finds || []).concat([{ item, name: g.name, text: g.text || '' }]); };
+  const keep = (f, g, item) => { f.finds = (f.finds || []).concat([Object.assign({ item, name: g.name, text: g.text || '' }, g.pw ? { pw: g.pw } : {})]); };   // (pw: what it does at Tribal, 2026-12-14)
   const parchment = g => G.panel(g.name, g.text || 'Nothing more is written on it.');
   const GIVEN = id => (id === 'torch' || id === 'ttorch') ? 'FOR YOUR HANDS: ' : 'IN YOUR BACKPACK: ';   // what the host hands over: a torch is carried by hand, and comes to hand when they are free
   const WORD = CAT.VIEWS.WORD();                                 // the game's word for every thing (catalog.js, THINGS: word)

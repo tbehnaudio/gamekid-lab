@@ -6614,6 +6614,19 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - 16:01 (call): **Every play gets the walk-up.** Tom: "Yes, ideally everything would have a cinematic, uh, like, sort of walk up." Decided:
   any idol or advantage played at Tribal gets the idol's moment (the view zooms in, they walk up and hand it to the host). The Tribal
   batch's questions are settled.
+- 16:01: **"Build." BUILT (batch 16, the Tribal batch).** (1) The advantage builder in Items: an idol or advantage's form has Effect
+  (Idol, Extra vote, Steal a vote, Block a vote, Safety without power, Other), Played (before the vote, at the booth, after the votes) and
+  Good until (the final five, the merge, the end); the type picked sets the first two; it travels with the thing to whoever finds it
+  (catalog.js POWERS; presets carry their effect). (2) Tribal: Vote has 🎒 Before the vote, and Read the votes has 🗿 Idols and
+  advantages, each there while someone present holds one good for it; pressed, each holder gets the prompt on their own screen (cast.js:
+  the name, PLAY IT or NOT NOW, then on whom), the host sees who he waits on; a play is spent from their backpack and walks them up to the
+  host and back, the view on them. (3) The booth asks about an Extra vote first, gives every extra ballot (a steal's too), and offers SHOT
+  IN THE DARK in the name list once a season (not in a revote); 🎯 Shot in the Dark at the read tells each, SAFE or NOT SAFE (1 in 6).
+  (4) The count: an idol's (or a safe Shot's) votes are read first as DOES NOT COUNT and the rest decide; Steal and Block take a vote;
+  Safety without power: no vote and cannot be voted for; Other: the host is told to apply it. Tests: `powers_test.py`,
+  `powers_game_test.py`. NOT BUILT (C): computer players never play them yet; Safety without power walks up but then sits back down (it
+  should walk out); an extra vote at the booth has no walk-up (it is secret till the read); the host's own copy of a held thing's details
+  on the player's card.
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
