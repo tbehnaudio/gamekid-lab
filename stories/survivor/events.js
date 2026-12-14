@@ -45,7 +45,7 @@
       ['Gather at Tribal Council', 'gather', 'tribal'],
       ['Start the group call', 'call'],
       ['Torches: "fire represents life"', 'say', 'Behind each of you is a torch. In this game fire represents life. When your fire is gone, so are you.'],
-      ['Bring in the jury (after the merge)', 'note', 'The jury is not built yet. Before the merge there is none.'],
+      ['Bring in the jury (after the merge)', 'note', 'The jury walks in after the tribe sits: the Tribal event\'s own button. Before the merge there is none.'],
       ['Begin the questioning', 'say', 'Let\'s talk about what happened at camp.'],
       ['"It is time to vote"', 'vote'],
       ['"I\'ll go tally the votes"', 'tally'],
@@ -79,7 +79,7 @@
       ['Gather everyone', 'gather', 'challenge'],
       ['Start the group call', 'call'],
       ['The rules, and the money', 'say', 'Everybody has the same money. Bidding is in set steps. The auction ends without warning.'],
-      ['The items, one at a time', 'note', 'Some are covered. An advantage can be among them. The auction is not built yet.'],
+      ['The items, one at a time', 'note', 'Some are covered. An advantage can be among them. Run by the Auction event (built 2026-12-13).'],
       ['Send them back to camp', 'release']
     ],
     fire: [
@@ -93,11 +93,11 @@
     finaltc: [
       ['Gather at Tribal Council', 'gather', 'tribal'],
       ['Start the group call', 'call'],
-      ['Bring in the jury', 'note', 'The jury is not built yet.'],
+      ['Bring in the jury', 'note', 'The jury walks in: the Final Tribal event (built 2026-12-13).'],
       ['Opening statements', 'say', 'Finalists, your opening statements.'],
       ['The jury asks', 'note', 'Each juror speaks or asks in turn. The host does not question anyone tonight.'],
       ['Closing statements', 'say', 'Finalists, your closing statements.'],
-      ['The jury votes for a winner', 'note', 'Jurors vote FOR a player, not against. The jury vote is not built yet.'],
+      ['The jury votes for a winner', 'note', 'Jurors vote FOR a player, not against: the Final Tribal event.'],
       ['Send them back to camp', 'release']
     ],
     votes: [['Read the votes for the winner', 'note', 'Read aloud on the call. The winner is the Sole Survivor.']],
@@ -125,7 +125,7 @@
      A control ({ c: its kind }); when: a named condition, or a list of them, that must all hold ("!" in front: must not):
        status   where the event's group is now
        who      of: 'tribes' (everyone, or one tribe)  |  a named list of players, kept in key (as: 'chips' or 'seg')
-       where    place: 'arena' (the host picks) | 'tribal' | 'exile'
+       where    place: 'arena' (the host picks) | 'tribal' | 'exile' | 'auction' (the oval)
        how      Cinematic or Snap
        left     who is left behind and why; a tap adds them
        option   a pick from a named list, kept in key
@@ -152,26 +152,53 @@
     { c: 'line', line: 'nobodyOut', hint: true, when: ['!trip', '!roamersOut'] }
   ];
   const EVENTS = [
-    { id: 'opening', name: 'The opening', icon: '🎬', leaves: ['out', 'leave'], trip: 'opening', over: 'openingOver', stages: [
+    { id: 'opening', name: 'The opening', icon: '🎬', leaves: ['out', 'leave', 'jury'], trip: 'opening', over: 'openingOver', stages: [
       { id: 'do', name: 'Play the opening', controls: [
         { c: 'line', line: 'maroonPlace', hint: true },
         { c: 'button', label: '🎬 Play the opening', id: 'evopening', do: 'playOpening' }] },
       { id: 'home', name: 'Send home', controls: HOME }] },
-    { id: 'challenge', name: 'Challenge', icon: '🏆', leaves: ['out', 'leave', 'exile', 'journey'], ready: 'atChallenge', trip: 'challenge', reset: 'challenge', stages: [
+    { id: 'challenge', name: 'Challenge', icon: '🏆', leaves: ['out', 'leave', 'exile', 'journey', 'jury'], ready: 'atChallenge', trip: 'challenge', reset: 'challenge', stages: [
       { id: 'setup', name: 'Set up', early: true, panel: 'challengeSetup' },
       { id: 'in', name: 'Bring them in', early: true, arrive: true, controls: BRING('arena') },
       { id: 'play', name: 'Play', doneWhen: 'playDone', panel: 'challengePlay' },   // (ticked by itself when the game is played on the call)   // the game that plugs in (challenges.js; Tom, 2026-12-11)
       { id: 'result', name: 'Who won', undo: 'challengeResult', panel: 'challengeResult' },
       { id: 'home', name: 'Send home', controls: HOME }] },
-    { id: 'tribal', name: 'Tribal Council', icon: '🔥', leaves: ['out', 'leave', 'exile', 'journey'], ready: 'tribalSeated', stays: 'onTribalSet', trip: 'event', locked: 'tribalTorches', stages: [
+    { id: 'tribal', name: 'Tribal Council', icon: '🔥', leaves: ['out', 'leave', 'exile', 'journey', 'jury'], ready: 'tribalSeated', stays: 'onTribalSet', trip: 'event', locked: 'tribalTorches', stages: [
       { id: 'in', name: 'Bring them in', early: true, arrive: true, controls: BRING('tribal') },
       { id: 'talk', name: 'Talk', controls: [
         { c: 'button', label: '📞 Open the group call', id: 'evcall', do: 'groupCall' },
+        { c: 'button', label: '⚖️ Bring in the jury', id: 'evjuryin', do: 'juryIn', when: 'juryAway' },   // after the tribe sits (2026-12-04; built 2026-12-13)
         { c: 'button', label: 'Done talking ›', id: 'evtalkdone', do: 'talkDone' }] },
       { id: 'vote', name: 'Vote', undo: 'tribalVote', panel: 'tribalVote' },
       { id: 'read', name: 'Read the votes', undo: 'tribalRead', panel: 'tribalRead' },
       { id: 'home', name: 'Send home', controls: HOME }] },
-    { id: 'exile', name: 'Exile', icon: '🏝️', leaves: ['out', 'leave', 'exile'], free: true, stages: [
+    /* THE FINAL TRIBAL (Tom, 2026-12-13, 16:28 to 16:30: its own event, built from Tribal's pieces; "that sounds like how the show does it").
+       The finalists are seated; the jury walks in; the three rounds (opening statements, the jury's turn, closing statements); the jury
+       votes FOR a finalist; the votes are read on the spot; a tie goes the show's way (20:34); the winner is crowned. */
+    { id: 'finaltc', name: 'Final Tribal', icon: '👑', leaves: ['out', 'leave', 'exile', 'journey', 'jury'], ready: 'tribalSeated', stays: 'onTribalSet', trip: 'event', stages: [
+      { id: 'in', name: 'Bring them in', early: true, arrive: true, controls: BRING('tribal') },
+      { id: 'jury', name: 'The jury', controls: [
+        { c: 'line', line: 'juryLine', id: 'juryline' },
+        { c: 'button', label: '⚖️ Bring in the jury', id: 'evjuryin2', do: 'juryIn', when: 'juryAway' }] },
+      { id: 'talk', name: 'Three rounds', controls: [
+        { c: 'button', label: '📞 Open the group call', id: 'evcall2', do: 'groupCall' },
+        { c: 'button', label: 'Opening statements', id: 'evr1', do: 'roundOpen' },
+        { c: 'button', label: 'The jury\'s turn', id: 'evr2', do: 'roundJury' },
+        { c: 'button', label: 'Closing statements', id: 'evr3', do: 'roundClose' }] },
+      { id: 'vote', name: 'The jury votes', undo: 'tribalVote', panel: 'finalVote' },
+      { id: 'read', name: 'Read and crown', undo: 'tribalRead', panel: 'finalRead' },
+      { id: 'home', name: 'Send home', controls: HOME }] },
+    /* THE AUCTION (Tom, 2026-12-13, 12:56 to 13:05 and 20:32 to 20:44): run by its event, at the oval. Everyone gets the same money (500);
+       the host puts one lot at a time on the table, bare or under a platter, opens the bidding and says SOLD; tap A bids 20 more, hold A goes all
+       in; a platter is opened in front of everyone; left-over money is worth nothing. The auction ends when he says. */
+    { id: 'auction', name: 'Auction', icon: '💰', leaves: ['out', 'leave', 'exile', 'journey', 'jury'], ready: 'gathered', trip: 'event', stages: [
+      { id: 'in', name: 'Bring them in', early: true, arrive: true, controls: BRING('auction') },
+      { id: 'money', name: 'The money', controls: [
+        { c: 'line', line: 'auctionMoney', id: 'aumoney' },
+        { c: 'button', label: '💰 Hand out the money', id: 'aumoneybtn', do: 'auctionMoney', when: '!auctionPaid' }] },
+      { id: 'lots', name: 'The lots', panel: 'auctionLots' },
+      { id: 'home', name: 'Send home', controls: HOME }] },
+    { id: 'exile', name: 'Exile', icon: '🏝️', leaves: ['out', 'leave', 'exile', 'jury'], free: true, stages: [
       /* EVENTS ALWAYS CLOSE (Tom, 2026-12-13, 13:28 to 13:31: "we never would just leave an event open ended"): sending is a loop that ends once
          they are there, and bringing them back is a loop of its own. Nothing stays ticked while they are away; being on Exile is where they are. */
       { id: 'send', name: 'Send to Exile', early: true, blocked: ['!exilePlace', 'There is no Exile on this set.'], controls: [
@@ -189,7 +216,7 @@
         { c: 'line', text: 'Nobody is on Exile.', hint: true, when: '!picked:back' }] }] },
     /* THE JOURNEY (Tom, 2026-12-11, 03:37 to 05:48): who goes, by boat to the sandbank; there a game that plugs in (challenges.js): today
        risk your vote with the dig. Stages are picked by hand, in any order (Tom, 05:50: "I can show the host in any order"). */
-    { id: 'journey', name: 'Journey', icon: '⛵', leaves: ['out', 'leave', 'exile'], free: true, stages: [
+    { id: 'journey', name: 'Journey', icon: '⛵', leaves: ['out', 'leave', 'exile', 'jury'], free: true, stages: [
       { id: 'send', name: 'Who goes', early: true, panel: 'journeySend' },   // (no tick that stays while they are away: events always close, 2026-12-13)
       { id: 'game', name: 'The game', early: true, panel: 'journeyGame' },
       { id: 'back', name: 'Back to camp', early: true, panel: 'journeyBack' }] },
@@ -198,7 +225,7 @@
        "Yes, start the build"). The merge's steps, for a swap: bring them in; drop your buffs; hand out buffs (wrapped, dealt at random and
        evenly over the tribes; each player opens their own and the colour inside is their new tribe; once all are open the tribes are the
        new ones); send them home, each to their new camp. */
-    { id: 'swap', name: 'Swap', icon: '🔀', leaves: ['out', 'leave', 'exile', 'journey'], ready: 'gathered', trip: 'event', reset: 'swap', stages: [
+    { id: 'swap', name: 'Swap', icon: '🔀', leaves: ['out', 'leave', 'exile', 'journey', 'jury'], ready: 'gathered', trip: 'event', reset: 'swap', stages: [
       { id: 'in', name: 'Bring them in', early: true, arrive: true, controls: BRING('arena') },
       { id: 'drop', name: 'Drop your buffs', early: true, panel: 'mergeDrop' },
       { id: 'buffs', name: 'Hand out buffs', early: true, doneWhen: 'swapDone', panel: 'swapBuffs' },
@@ -208,7 +235,7 @@
        bring them in; drop your buffs (they come off, and lie where each player stood for the host to collect); hand out buffs (wrapped;
        each player opens their own, and only then sees the colour; once all are open they are one tribe); to the new camp (the host picks
        the camp beach and sends them home to it). The players name the tribe among themselves; the host types it in (Settings). */
-    { id: 'merge', name: 'Merge', icon: '🤝', leaves: ['out', 'leave', 'exile', 'journey'], ready: 'gathered', trip: 'event', stages: [
+    { id: 'merge', name: 'Merge', icon: '🤝', leaves: ['out', 'leave', 'exile', 'journey', 'jury'], ready: 'gathered', trip: 'event', stages: [
       { id: 'in', name: 'Bring them in', early: true, arrive: true, controls: BRING('arena') },
       { id: 'drop', name: 'Drop your buffs', early: true, panel: 'mergeDrop' },
       { id: 'buffs', name: 'Hand out buffs', early: true, doneWhen: 'buffsOpen', panel: 'mergeBuffs' },
@@ -223,9 +250,9 @@
   ];
   const CONTROLS = ['status', 'who', 'where', 'how', 'left', 'option', 'line', 'button'];
   /* WHERE A PLAYER STANDS (Tom, 2026-12-08): each standing and the host's words for it. An event's "leaves" names these. */
-  const STANDINGS = { in: 'In the game', out: 'Voted out', leave: 'On leave', exile: 'On Exile', journey: 'On a journey', sit: 'Sitting out' };   // (journey: 2026-12-13, events always close)
+  const STANDINGS = { in: 'In the game', out: 'Voted out', leave: 'On leave', exile: 'On Exile', journey: 'On a journey', jury: 'On the jury', sit: 'Sitting out' };   // (jury: 2026-12-13, voted out after the merge, at Ponderosa)   // (journey: 2026-12-13, events always close)
   /* THE USUAL PLACES an event gathers at: [the area on the set, its name for the host, the words on the players' screens] */
-  const PLACES = [['MANA OVAL', 'Challenge area', 'THE CHALLENGE'], ['MANA TRIBAL', 'Tribal Council', 'TRIBAL COUNCIL']];
+  const PLACES = [['MANA OVAL', 'Challenge area', 'THE CHALLENGE'], ['MANA TRIBAL', 'Tribal Council', 'TRIBAL COUNCIL'], ['MANA OVAL', 'The oval', 'THE AUCTION']];   // (the oval: the auction's ground, Tom 2026-12-13, 20:44)
   /* A CHALLENGE'S PRIZES: the three boxes they are sorted into, and the trips that can be won */
   const PRIZE_BOXES = [['hand', 'Handed over'], ['camp', 'At camp'], ['trip', 'A trip away']];
   const TRIPS = [['trip:feast', 'Feast'], ['trip:picnic', 'Picnic'], ['trip:night', 'Night away']];

@@ -1129,6 +1129,14 @@
     /* THE JOURNAL, OPEN (Tom, 2026-12-13, 16:17 to 16:24; 18:51: "clean, real-looking now ... art pass later"). A leather cover round a cream
        page, the spine down the left, the stamp at the top (who, and the island's day and time), the words, the page's number, and the quill in
        the corner (a new page). A turn: the page sweeps across from the side it came from. v: game_journal.js's view; Q: where the quill is. */
+    /* THE AUCTION'S LOT (2026-12-13; stand-in): a panel at the top of the screen, as if over the table: the lot (or a silver dome over it),
+       its price and who leads, and what you have left. The words are numbers and names only. */
+    auction(v) { const x = 34, y = 4, w = 92, h = 30;
+      G.rect(x, y, w, h, IN); G.rect(x + 1, y + 1, w - 2, h - 2, CR); G.rect(x + 1, y + h - 8, w - 2, 7, WN);
+      if (v.platter) { G.rect(x + 6, y + 10, 14, 2, IN); G.rect(x + 8, y + 5, 10, 5, LV); G.rect(x + 9, y + 5, 8, 1, PW); G.rect(x + 12, y + 3, 2, 2, IN); }   // a dome: what is under it stays hidden till it is won
+      else { const ic = G.itemIcon && G.itemIcon(v.item); if (ic) G.ctx.drawImage(ic, x + 9, y + 5); }
+      G.text(String(v.price), x + 26, y + 4, v.open ? RB : WN); G.text(v.lead ? String(v.lead).slice(0, 9).toUpperCase() : (v.open ? 'NO BID' : 'WAIT'), x + 26, y + 13, IN);
+      G.text(String(v.mine), x + 4, y + h - 7, CR); },
     book(v, Q) { const C2 = G.C, l = v.l; if (!l) return;
       G.rect(0, 0, 160, 144, IN); G.rect(2, 2, 156, 140, WN); G.rect(3, 3, 154, 1, PE);                       // the cover
       G.rect(8, 6, 146, 132, IN); G.rect(9, 7, 144, 130, CR);                                                    // the page

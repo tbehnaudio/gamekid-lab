@@ -96,7 +96,8 @@
            ordinary job (shake, talk, open).
        A2  puts down what he holds. Empty-handed it picks up what he faces, the same as A. One press: nothing is held down, and
            nothing flies to him from a distance. */
-  function hitA() { if (G.survivorCritterGrab && G.survivorCritterAhead && G.survivorCritterAhead()) { G.survivorCritterGrab(); return; }
+  function hitA() { if (G.survivorBidding && G.survivorBidding()) { G.survivorBid(false); return; }   // a lot open at the auction: A bids
+    if (G.survivorCritterGrab && G.survivorCritterAhead && G.survivorCritterAhead()) { G.survivorCritterGrab(); return; }
     if (G.survivorOfferA && G.survivorOfferA()) return;
     if (G.survivorNoteA && G.survivorNoteA()) return;          // a note lying there: read it, full screen (data.js)       // facing a player: give what you hold, or take what they hold out (data.js, GIVING FROM THE HAND)   // a lizard in front: it darts off (game_body.js, LIZARDS AND SNAKES)
 
@@ -134,7 +135,7 @@
     /* HOLD A ADDS (Tom, 2026-12-13, 13:52: "press and hold A ... a fast shortcut to dump your resources into your build"; "pressing and
        holding A wouldn't do anything else"). A waits for the let-go only when he faces a thing that takes materials (holdWhen); everywhere
        else it acts on the press, as ever. The rules: data.js, addTarget. */
-    a:  { tap: hitA, hold: () => G.survivorAddHold && G.survivorAddHold(), holdWhen: () => !!(G.survivorAddAt && G.survivorAddAt()) },
+    a:  { tap: hitA, hold: () => (G.survivorBidding && G.survivorBidding()) ? G.survivorBid(true) : G.survivorAddHold && G.survivorAddHold(), holdWhen: () => !!(G.survivorAddAt && G.survivorAddAt()) || !!(G.survivorBidding && G.survivorBidding()) },   // (the auction: tap A bids 20 more, hold A goes all in, 2026-12-13, 20:33)
     a2: { tap: putDown, hold: packHold },               // a tap waits for the let-go, so a hold never sets the thing down first
     b:  { hold: 'run' },                                  // the kick is on the press itself (below): standing or crouched it comes out at once
     b2: { tap: () => { crouchOn = !crouchOn; G.audio.sfx('move'); }, hold: () => { crouchOn = false; }, letgo: () => {} },  // tap: down and stays down, tap again: up. Held: crouched while it is down

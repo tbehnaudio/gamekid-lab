@@ -36,7 +36,7 @@ ok(Array.isArray(E.EVENTS) && E.EVENTS.length > 0, 'EVENTS is a list');
       if (q.when) ok([].concat(q.when).every(v => typeof v === 'string' && v.length > 0), c + ': when is a condition or a list of them');
       if (q.c === 'button') { ok(typeof q.label === 'string' && q.label.length > 0, c + ': a label'); ok(typeof q.do === 'string', c + ': an action (do)'); ok(typeof q.id === 'string', c + ': an id'); if (q.do === 'sendHome' || q.do === 'exileBack') sendsHome = true; }
       if (q.c === 'who') { ok(q.of === 'tribes' || (typeof q.of === 'string' && typeof q.key === 'string' && ['chips', 'seg'].includes(q.as) && typeof q.id === 'string'), c + ': of tribes, or a list with key, as (chips or seg) and id'); if (q.as === 'chips') ok(typeof q.attr === 'string', c + ': chips have an attr'); }
-      if (q.c === 'where') ok(['arena', 'tribal', 'exile'].includes(q.place), c + ': place is arena, tribal or exile');
+      if (q.c === 'where') ok(['arena', 'tribal', 'exile', 'auction'].includes(q.place), c + ': place is arena, tribal, exile or auction');
       if (q.c === 'option') ok(['label', 'from', 'key', 'id'].every(k => typeof q[k] === 'string') && q.first != null, c + ': label, from, key, first and id');
       if (q.c === 'line') ok((typeof q.line === 'string') !== (typeof q.text === 'string'), c + ': line (worked out) or text (fixed), one of them');
       if (q.id && !q.when) { ok(!seen.has(q.id), c + ': id "' + q.id + '" is used once among the controls always shown'); seen.add(q.id); }
