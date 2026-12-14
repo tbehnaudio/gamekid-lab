@@ -6403,6 +6403,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   camp's buoy rope (game_swim.js), which stops at the camp's line. The new edge-stop is for walking on land only.
 - **Visiting: your edge is wherever the host last put you** (03:48, Tom: "That's correct"). A player the host moves takes on that place's
   edge until he moves them again. If he forgets, they stay held there.
+  Only the host moves them on (Tom: "The host would have to do it").
+- **The boat: landing sets it** (03:49, Tom: "Yeah, landing would set it"). Riding the host's boat lifts the edges; stepping off takes on
+  the edge of the place landed at, the same as any move.
 
 ### 2026-12-14, 03:39 to 03:41 (call): carried by two, and crates join the list. DECISIONS, NOT BUILT
 - Searched first (Tom: "make sure we don't already have anything for this"): decided 2026-12-06 (the first to grab steers; the second
