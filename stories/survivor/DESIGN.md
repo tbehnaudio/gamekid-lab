@@ -6389,6 +6389,14 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 20:34 (call): a tie at the final vote goes by the show's rule. A DECISION, NOT BUILT
+- Tom: "we're gonna go by survivor rules. So just check the rules ... and that'll be how we run the event."
+- **The show's rule (checked):** two finalists tie and a third is outside the tie: the third joins the jury and casts the deciding vote
+  (Probst at the Game Changers reunion, 2017; used once, Ghost Island, Laurel for Wendell after 5-5). Built into the Final Tribal event.
+- **What the show does where that cannot work:** with a final two it always had an odd number of jurors, so no tie could happen; with a
+  final three no rule is published for a three-way tie (the jury's numbers have kept it from coming up). No other rule was found.
+- Open (C), ASKED: how the game keeps to that (a warning to the host when the jury could tie with nobody to break it).
+
 ### 2026-12-13, 20:32 (call): the auction's money: 500 each, bids up by 20. A DECISION, NOT BUILT
 - Tom: "Lock it in." Everyone gets 500; bids go up in steps of 20. Both dials. Checked against the show: each player had $500 from the
   first auction (season 2), and bids rose in $20 steps from a price Jeff named (BuzzFeed/AOL; IMDb, Cook Islands recaps).
