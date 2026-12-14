@@ -821,7 +821,7 @@
     try { const c = JSON.parse(localStorage.getItem(CREW_KEY) || 'null'); crew = (c && Array.isArray(c.things)) ? c : { things: [] }; } catch (e) { crew = { things: [] }; }
     G.survivorNoRacks(crew);
   }
-  function crewSave() { try { const cur = JSON.parse(localStorage.getItem(CREW_KEY) || 'null'); if (cur) ['season', 'schedule', 'play', 'jour', 'floor'].forEach(k => { if (cur[k] !== undefined) crew[k] = cur[k]; }); } catch (e) { /* fine */ }   // the host's own (the season, the schedule): never written back stale from here
+  function crewSave() { try { const cur = JSON.parse(localStorage.getItem(CREW_KEY) || 'null'); if (cur) ['season', 'schedule', 'play', 'jour', 'floor', 'lightOn'].forEach(k => { if (cur[k] !== undefined) crew[k] = cur[k]; }); } catch (e) { /* fine */ }   // the host's own (the season, the schedule): never written back stale from here
     try { localStorage.setItem(CREW_KEY, JSON.stringify(crew)); } catch (e) { /* no storage: nothing to share */ } if (chan) chan.postMessage({ t: 'crew', crew }); }
   const crewAt = (map, x, y) => { const p = ISLAND.where(map, x, y); return crew.things.find(c => same(c, p)); };
   const hidden = c => c && c.holds && !c.found;
@@ -1790,6 +1790,7 @@
   const seatTaken = (x, y) => G.npcs.some(n => n.map === G.mapId && !n.hidden && n.tx === x && n.ty === y);
   function tribalFire() {
     const f = F();
+    if (hand() === 'torch' && !crew.lightOn) return say('Wait for the host. The torches are lit together.');   // the ceremony (2026-12-14): the host's word first
     if (hand() === 'torch') { f.hand = 'torch_l'; G.audio.sfx('select'); G.flash && G.flash(2); G.toast('YOUR TORCH IS LIT'); G.autosave(); return; }
     if (hand() === 'torch_l') return say('Your torch is already lit. Take a seat.');
     if ((f.torch || 0) > 0) return say('Fire represents your life in this game. Put down what you hold, and dip your torch here.');
