@@ -6468,6 +6468,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   THE SWIPE TEST (in the next build): a small page where Tom strokes the flint as in the game; each stroke's start, time across, evenness and
   follow-through are recorded and shown live (and kept for Claude to read), so the bands are set from his real strokes.
   Tom (09:48): "And that can be just like a, a lab, like test environment." A lab page apart from the game, not part of SURVIVE itself.
+- The build list (09:49, read out) and Tom (09:50): "add it to the build." The fixes list (HANDOFF, "FIXES TO DO") joins this build: hiding in
+  the island's own rocks and logs; the fire-making practice as a roped-off zone; fire-making sounds; the two unreliable tests
+  (bot_torch_test, crab_test); the corner pass on the chart's tracks. Waiting on "build".
 - The hammock (09:39, asked, not decided): "How hard would it be for the hammock to be parallel with the rope? ... No matter what angle you
   put it at". Checked (Claude): the rope is drawn at any angle, but the hammock's picture is one sideways drawing (story_art.js hammock_h),
   so on a steep or slanted rope it sits crossways. Fix offered: three more drawings (up-down and the two 45-degree slants), the nearest of
