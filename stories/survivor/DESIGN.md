@@ -6389,6 +6389,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 21:59 (call): fire-making, a practice kit at camp. A DECISION, NOT BUILT
+- Claude's pick; Tom: "Yes." A practice kit at camp: A on it opens the same fire-making screen, alone: no rival, no points, no prize, a
+  timer showing how long the fire took. As on the show, practice pays (the hidden pace can be learned there; that is the point).
+
 ### 2026-12-13, 21:57 (call): computer players' scores look empty. TO CHECK, NOT FIXED
 - Tom: "I'm pretty sure that the computer players still are not earning scores. Or at least the scoreboard's not reflecting it."
 - First look (C): the score does count them (food, water, sleep, doer, by the host's page), but each starts empty and earns food and
