@@ -6597,6 +6597,23 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   ON YOU"). Tests: `noshow_test.py`, `batch15_test.py`; `challenge_event_test.py` updated for the new stage. NOT BUILT: a note picked up
   away from your pack waiting in your hand (notes found still go straight into the book); the score reveal (the Scores tab says NO
   SCORES YET).
+- 15:56 (call): **The bucket is a reward only** (Tom: "Bucket is a reward only, no buildable bucket"). Settles 2026-12-13's open "won or
+  made". Tom wants the Tribal batch next, after any open questions are settled.
+- 15:57 (call): **Shot in the Dark: at the booth every time, until used.** Tom: "The shot in the dark would just be at the voting booth every
+  time. as long as the player hasn't already used it." Decided: every Tribal the booth offers it, instead of voting, to a player who has
+  not used it this season; once each. Claude's details (C): not in a revote (RULES: first vote only); the host reveals each one, safe (1
+  in 6) or not, before reading the votes. Still asked: the other advantages at Tribal, by a prompt on the player's screen like the idol
+  (Claude's pick) or played by the host for them.
+- 15:58 to 16:00 (call): **Advantages at Tribal: a prompt on the player's screen, like the idol. DECIDED, NOT BUILT.** Tom asked whether
+  the host's idol call is also when advantages are played (Claude, the show as far as known: mostly not; Steal, Block and Safety
+  Without Power before the vote, Extra vote and the nullifier at the booth). Tom: "Sometimes the advantages have to be played before the
+  votes are read. but after they're cast." (Claude: that is the idol's window, one of the builder's timings; an advantage set to it is
+  offered in the idol prompt alongside the idols.) Then: "They would get a prompt on their screen if they have a qualifying advantage.
+  or idol." Decided: at each window the host presses its button, and everyone holding an idol or advantage good for that window gets
+  the prompt on their own screen (play it or not; on whom, where it asks). "Other" too gets its prompt; its effect is the host's by hand.
+- 16:01 (call): **Every play gets the walk-up.** Tom: "Yes, ideally everything would have a cinematic, uh, like, sort of walk up." Decided:
+  any idol or advantage played at Tribal gets the idol's moment (the view zooms in, they walk up and hand it to the host). The Tribal
+  batch's questions are settled.
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
