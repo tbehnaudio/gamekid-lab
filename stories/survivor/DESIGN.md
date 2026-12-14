@@ -6431,6 +6431,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   FOLLOW-THROUGH (Claude's first numbers for the line: wanders under 2 px perfect, 4 good; aimed within 20 degrees perfect, 40 good: to
   tune from the swipe lab; the lab's columns now Speed, Line px / degrees, Follow, each coloured by its own grade); the mic the seventh
   bottom-bar button, red dot live, gray dot not, its skinny card from the upper right staying open while tabs change. Test: `batch14_test.py`.
+- 13:52: Tom: "Way thinner on the mic thing. And leave the search smaller". Decided: the mic card about two thirds as wide (112 px, "Open
+  floor"; long names cut with dots); the search bar stays half width. BUILT.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
   yellow, brighter orange at the base and then ... a thin white outline ... pulse off of something when it lands perfect." So: no screen
   shake; a good hit sends a burst up the flame (spark phase: the tinder flares), the base colours brighten for a moment, and a perfect one
