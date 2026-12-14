@@ -80,6 +80,7 @@ window.SURVIVOR_G_FIRE = function (HOST) {
     const f = HOST.F(), now = Date.now(), lit = c.until > now, key = treeKey(x, y), done = () => { HOST.crewSave(); G.syncIsland(); HOST.wire.lastSent = ''; G.autosave(); };
     if (c.pot && !potOn(c)) c.pot = null;
     c.food = c.food || []; settle(c, now);
+    const bucketW = () => { const h = f.hand && /^bucket/.test(f.hand) ? f.hand : f.bucket_2 > 0 ? 'bucket_2' : f.bucket_1 > 0 ? 'bucket_1' : ''; return h === 'bucket_2' ? 2 : h === 'bucket_1' ? 1 : 0; };   // loads in the bucket you hold (or carry)
     const pot = potOn(c), cooking = !!c.batch, cooked = batchDone(c, now), raw = Object.keys(HOST.FOOD).filter(id => HOST.FOOD[id].cooked && f[id] > 0), opts = [];
     const here = 1 + G.npcs.filter(n => n.cast && n.map === G.mapId && Math.max(Math.abs(n.tx - x), Math.abs(n.ty - y)) <= FIRE.near).length, places = Math.min(FIRE.pot, here);   // one place in the pot for each person at the fire
     if (!lit && c.wood > 0) opts.push('LIGHT IT');
@@ -89,6 +90,7 @@ window.SURVIVOR_G_FIRE = function (HOST) {
     else if (pot) {
       if (raw.length && c.food.length < FIRE.pot) opts.push('PUT FOOD IN');
       if (f.canteen_f > 0 && (c.water || 0) < FIRE.water) opts.push('POUR WATER IN');
+      if (bucketW() > 0 && (c.water || 0) < FIRE.water) opts.push('POUR THE BUCKET IN');   // THE BUCKET: one bucket is one batch (2026-12-13, 13:59)
       if (c.food.length) opts.push('START COOKING', 'EMPTY THE POT'); else opts.push('TAKE THE POT');
     }
     else if (HOST.hasTool('pot')) opts.push('PUT THE POT ON');
@@ -141,6 +143,11 @@ window.SURVIVOR_G_FIRE = function (HOST) {
        water ... a reason to go to the well with somebody"; built 2026-12-10). What is boiled (rice, cassava: catalog.js, food.boil) needs the
        pot filled first: FIRE.water canteens a batch, poured in one at a time by anyone. Fish and grubs cook as they did. It replaces
        rice's one canteen a portion. */
+    if (pickd === 'POUR THE BUCKET IN') {
+      const n = Math.min(bucketW(), FIRE.water - (c.water || 0)), left = bucketW() - n, to = 'bucket' + (left ? '_' + left : '');
+      if (f.hand && /^bucket/.test(f.hand)) f.hand = to; else { const k = f.bucket_2 > 0 ? 'bucket_2' : 'bucket_1'; f[k]--; f[to] = (f[to] || 0) + 1; }
+      c.water = (c.water || 0) + n; G.audio.sfx('move'); G.toast('WATER IN THE POT: ' + c.water + ' OF ' + FIRE.water); return done();
+    }
     if (pickd === 'POUR WATER IN') {
       f.canteen_f--; f.canteen = (f.canteen || 0) + 1; c.water = (c.water || 0) + 1;
       G.audio.sfx('move'); G.toast('WATER IN THE POT: ' + c.water + ' OF ' + FIRE.water); return done();

@@ -338,6 +338,16 @@
   G.addTiles(TP);
   /* the sea moves: now and then swap each sea tile for its second picture. A tile somebody has drawn by hand is left alone. */
   G.overlays = G.overlays || [];
+  /* THE HAMMOCK'S ROPE AND THE TARP (2026-12-13): the rules give where (game_hammock.js G.survivorHammockLook, data.js G.survivorTarpTiles); drawn here */
+  G.overlays.push(function ropesAndTarps() {
+    if (G.state.scene !== 'world' || !G.map || !G.map.world || !G.at) return;
+    const ctr = q => { const a = G.at(q.x, q.y); return { x: Math.round(a.x) + 8, y: Math.round(a.y) + 5 }; };
+    (G.survivorTarpTiles ? G.survivorTarpTiles() : []).forEach(q => { const a = G.at(q.x, q.y), x = Math.round(a.x), y = Math.round(a.y); if (x < -16 || x > 160 || y < -16 || y > 144) return;
+      G.rect(x, y + 1, 16, 6, IN); G.rect(x + 1, y + 1, 14, 5, SA); G.rect(x + 1, y + 1, 14, 1, SK); [0, 15].forEach(k => G.rect(x + k, y + 7, 1, 2, IN)); });   // a blue sheet tied over the roof
+    (G.survivorHammockLook ? G.survivorHammockLook() || [] : []).forEach(r => { if (!r.a || !r.b) return; const A = ctr(r.a), B = ctr(r.b), n = Math.max(Math.abs(B.x - A.x), Math.abs(B.y - A.y)), H = r.at && ctr(r.at);
+      for (let i = 0; i <= n; i += r.loose ? 3 : 1) { const x = Math.round(A.x + (B.x - A.x) * i / (n || 1)), y = Math.round(A.y + (B.y - A.y) * i / (n || 1)); if (H && Math.abs(x - H.x) < 8 && Math.abs(y - H.y) < 6) continue; G.rect(x, y, 1, 1, WN); }
+      if (r.ghost && H && ((G.tick >> 3) & 1)) { G.rect(H.x - 6, H.y + 1, 12, 5, IN); G.rect(H.x - 5, H.y + 1, 10, 4, PE); } });
+  });
   (function () {
     const SEA = ['w', 'v', 'vs', 'vw', 've', 'L', 'R', 'K', 'W']; let pics = null, shown = 0;
     G.overlays.push(function moveTheSea() {
@@ -466,6 +476,9 @@
     bench: p => { p.rect(3, 14, 13, 1, PE); p.rect(3, 2, 2, 12, IN); p.rect(3, 3, 1, 10, MT); [4, 7].forEach(y => { p.rect(5, y, 11, 2, IN); p.rect(5, y, 11, 1, AM); }); p.rect(2, 9, 14, 3, IN); p.rect(3, 9, 13, 1, BT); p.rect(3, 10, 13, 1, AM); [5, 8, 11, 14].forEach(x => p.px(x, 10, WN)); p.rect(4, 12, 1, 2, IN); },
     bench_r: p => { p.rect(0, 14, 13, 1, PE); p.rect(11, 2, 2, 12, IN); p.rect(11, 3, 1, 10, MT); [4, 7].forEach(y => { p.rect(0, y, 11, 2, IN); p.rect(0, y, 11, 1, AM); }); p.rect(0, 9, 14, 3, IN); p.rect(0, 9, 13, 1, BT); p.rect(0, 10, 13, 1, AM); [1, 4, 7, 10].forEach(x => p.px(x, 10, WN)); p.rect(11, 12, 1, 2, IN); },
     chair: p => { p.rect(3, 14, 10, 1, PE); p.rect(3, 2, 2, 12, IN); p.rect(11, 2, 2, 12, IN); p.rect(3, 3, 1, 10, MT); p.rect(11, 3, 1, 10, MT); [4, 7].forEach(y => { p.rect(5, y, 6, 2, IN); p.rect(5, y, 6, 1, AM); }); p.rect(2, 9, 12, 3, IN); p.rect(3, 9, 10, 1, BT); p.rect(3, 10, 10, 1, AM); [5, 8, 11].forEach(x => p.px(x, 10, WN)); p.rect(4, 12, 1, 2, IN); p.rect(11, 12, 1, 2, IN); },
+    /* the hammock, hung (2026-12-13): its rope comes in at both edges and the netting sags between; drawn with it, a pillow at one end */
+    hammock_h: p => { p.rect(0, 5, 2, 1, WN); p.rect(14, 5, 2, 1, WN); p.rect(2, 6, 2, 1, IN); p.rect(12, 6, 2, 1, IN); p.rect(3, 7, 10, 4, IN); p.rect(4, 7, 8, 3, PE); [5, 8, 11].forEach(x => p.rect(x, 7, 1, 3, CR)); p.rect(4, 11, 8, 1, IN); p.rect(5, 13, 6, 1, PE); },
+    hammock_h_p: p => { G.ISLAND_ART.hammock_h(p); p.rect(3, 6, 4, 3, IN); p.rect(4, 6, 2, 2, CR); },
     table: p => { p.rect(2, 14, 12, 1, PE); p.rect(2, 8, 1, 6, IN); p.rect(13, 8, 1, 6, IN); p.rect(4, 9, 1, 4, IN); p.rect(11, 9, 1, 4, IN); p.rect(0, 3, 16, 6, IN); p.rect(1, 4, 14, 3, AM); [3, 6, 9, 12].forEach(x => p.rect(x, 4, 1, 3, WN)); p.rect(1, 4, 14, 1, BT); p.rect(1, 7, 14, 1, WN); },
     crate: p => { p.rect(2, 14, 12, 1, PE); p.rect(2, 4, 12, 10, IN); p.rect(3, 5, 10, 8, AM); [7, 10].forEach(y => p.rect(3, y, 10, 1, WN)); p.rect(3, 5, 1, 8, WN); p.rect(12, 5, 1, 8, WN); p.rect(2, 3, 12, 2, IN); p.rect(3, 3, 10, 1, BT); p.px(4, 6, BT); p.px(11, 6, BT); p.px(4, 12, WN); p.px(11, 12, WN); p.px(7, 8, CR); },
     crate_e: p => { p.rect(2, 14, 12, 1, PE); p.rect(2, 5, 12, 9, IN); p.rect(3, 6, 10, 7, AM); p.rect(4, 6, 8, 2, IN); [9, 11].forEach(y => p.rect(3, y, 10, 1, WN)); p.rect(3, 6, 1, 7, WN); p.rect(12, 6, 1, 7, WN); p.rect(11, 1, 4, 2, IN); p.rect(12, 1, 2, 1, BT); p.rect(13, 3, 1, 3, IN); },   // the lid off, leaning on a corner
@@ -559,6 +572,12 @@
     /* the map (Tom, 2026-12-06): a folded sheet, white edge, a little land and sea, a red dot */
     map:       { hold: false, icon: p => { p.rect(0, 1, 8, 6, IN); p.rect(1, 2, 6, 4, CR); p.rect(1, 2, 2, 4, SA); p.rect(3, 3, 3, 2, MT); p.px(5, 4, RB); p.px(3, 2, PW); p.px(3, 5, PW); p.px(0, 0, IN); p.px(7, 7, IN); } },
     canteen:   { hold: false, icon: p => { p.rect(3, 0, 2, 2, IN); p.rect(1, 2, 6, 6, IN); p.rect(2, 3, 4, 4, PW); p.px(2, 3, CR); p.px(6, 1, IN); p.px(7, 2, IN); } },
+    /* THE BUCKET (2026-12-13): a wooden pail with a rope handle; water shows in it, half or full */
+    bucket:    { hold: false, icon: p => { p.rect(1, 0, 6, 1, WN); p.px(1, 1, WN); p.px(6, 1, WN); p.rect(1, 2, 6, 6, IN); p.rect(2, 3, 4, 4, AM); p.rect(2, 5, 4, 1, WN); } },
+    bucket_1:  { hold: false, icon: p => { p.rect(1, 0, 6, 1, WN); p.px(1, 1, WN); p.px(6, 1, WN); p.rect(1, 2, 6, 6, IN); p.rect(2, 3, 4, 4, AM); p.rect(2, 5, 4, 2, TL); } },
+    bucket_2:  { hold: false, icon: p => { p.rect(1, 0, 6, 1, WN); p.px(1, 1, WN); p.px(6, 1, WN); p.rect(1, 2, 6, 6, IN); p.rect(2, 3, 4, 4, TL); p.rect(2, 3, 4, 1, SK); } },
+    /* THE HAMMOCK, rolled up (2026-12-13): a bundle of netting with its two ropes */
+    hammock:   { hold: false, icon: p => { p.rect(0, 3, 8, 3, IN); p.rect(1, 3, 6, 2, PE); p.px(2, 4, CR); p.px(4, 4, CR); p.px(6, 4, CR); p.px(0, 2, WN); p.px(7, 2, WN); p.px(0, 6, WN); p.px(7, 6, WN); } },
     canteen_f: { hold: false, icon: p => { p.rect(3, 0, 2, 2, IN); p.rect(1, 2, 6, 6, IN); p.rect(2, 3, 4, 4, TL); p.rect(2, 3, 4, 1, CR); p.px(3, 5, CR); p.px(6, 1, IN); p.px(7, 2, IN); } },
     rice:    { hold: false, icon: p => { p.rect(1, 4, 6, 3, IN); p.rect(2, 3, 4, 1, IN); p.rect(0, 5, 8, 2, IN); p.rect(1, 5, 6, 1, CR); p.rect(2, 4, 4, 1, CR); p.rect(1, 6, 6, 1, LV); p.px(3, 3, CR); p.px(2, 5, LV); p.px(5, 4, LV); p.px(4, 6, CR); } },   // a small heap of grains
     /* the bamboo pole a player makes (Tom, 2026-12-09): a cane corner to corner, a line hanging from its tip, a red float */
@@ -1133,7 +1152,8 @@
     agreeTick(x, y) { const X = x + 4, Y = y - 9; G.rect(X - 1, Y - 1, 9, 8, IN); G.rect(X, Y, 7, 6, CR);
       [[1, 3], [2, 4], [3, 3], [4, 2], [5, 1]].forEach(([a, b]) => { G.rect(X + a, Y + b, 1, 1, EM); G.rect(X + a, Y + b + (a === 2 ? -1 : 0), 1, 1, EM); }); },
     /* sitting: the seat's posts and front edge, drawn over the sitter so he is in it, not on it. kind: 'chair', or a bench's left half 'bench' or right half 'bench_r' (a bench has a post only at its outer end) */
-    seated(x, y, kind) { const L = kind !== 'bench_r', R = kind !== 'bench';
+    seated(x, y, kind) { if (kind === 'hammock') { G.rect(x + 3, y + 10, 10, 2, IN); G.rect(x + 4, y + 10, 8, 1, PE); return; }   // in the hammock: the netting's near edge across your legs
+      const L = kind !== 'bench_r', R = kind !== 'bench';
       if (L) { G.rect(x + 3, y + 7, 2, 7, IN); G.rect(x + 3, y + 8, 1, 5, MT); G.rect(x + 4, y + 13, 1, 1, IN); } if (R) { G.rect(x + 11, y + 7, 2, 7, IN); G.rect(x + 11, y + 8, 1, 5, MT); G.rect(x + 11, y + 13, 1, 1, IN); }
       const x0 = L ? x + 2 : x, x1 = R ? x + 14 : x + 16; G.rect(x0, y + 11, x1 - x0, 2, IN); G.rect(x0 + (L ? 1 : 0), y + 11, x1 - x0 - (L ? 1 : 0) - (R ? 1 : 0), 1, AM); },
     /* a thing falls from what gave it to the ground: a, b the two tiles' places on the screen; k frames since it left; f: { item, air, bounce } (frames in the air, frames of the one small bounce) */

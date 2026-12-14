@@ -62,9 +62,13 @@ window.SURVIVOR_G_JOURNAL = function (HOST) {
     row(hour, 'Woven pillow: +' + num(S.pillowWoven), S.pillowWoven);
     row(hour, 'Chair: ' + num(S.chair) + ' (' + S.chairHours + ' h a day)', S.chair);
     row(hour, 'Bench, two: ' + num(S.pair) + ' (' + S.pairHours + ' h)', S.pair);
+    row(hour, 'Hammock: ' + num(S.hammock) + ' (' + S.hammockHours + ' h)', S.hammock);
     row(each, 'Fish: ' + num(D.fish), D.fish); row(each, 'Snail: ' + num(D.snail), D.snail); row(each, 'Crab: ' + num(D.crab), D.crab);
     row(each, 'Torch lit: ' + num(D.torch), D.torch); row(each, 'Stick on fire: ' + num(D.wood), D.wood); row(each, 'Piece built: ' + num(D.build), D.build);
-    L.push('POINTS AN HOUR'); hour.sort(big).forEach(q => L.push(q[1])); L.push(''); L.push('POINTS EACH'); each.sort(big).forEach(q => L.push(q[1]));   // each line fits the screen's 23 letters
+    L.push('POINTS AN HOUR'); hour.sort(big).forEach(q => L.push(q[1])); L.push(''); L.push('POINTS EACH'); each.sort(big).forEach(q => L.push(q[1]));
+    /* REST MODE, in the rules sheet (Tom, 2026-12-13, 19:24: "It will be in the rules sheet"): what the fire pays you while you are away */
+    const hf = Math.round(T.rest.half * 100) + '%';
+    L.push(''); L.push('THE FIRE, AWAY'); L.push('Night: mat all,'); L.push(' seat ' + hf); L.push('Day: seat all,'); L.push(' mat ' + hf); L.push('Hammock: all'); L.push('Elsewhere: none'); L.push('No button ' + CAT.TUNE.away.idleMin + ' min:'); L.push(' you are away');   // each line fits the screen's 23 letters
     return L.join('\n');
   }
   /* SHEET TWO: what things cost, and the camp points a built thing is worth to the tribe */

@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   /* what this file reads from crew.js: each a getter, read when it is used, never changed from here */
-  const HOST = {}; ["G","TAB","isCamp","crew","SEA","people","botsMode","isBot","stepOfV","botBelly","GK","dayKey","lvlOfW","botThirst","onLeave","GRACE","lastAlive","tripOf","cap","SCH","quiet","holdsOf"].forEach(n => Object.defineProperty(HOST, n, { get: () => window.SURVIVOR_HOST[n] }));
+  const HOST = {}; ["G","TAB","isCamp","crew","SEA","people","botsMode","isBot","stepOfV","botBelly","GK","dayKey","lvlOfW","botThirst","onLeave","GRACE","lastAlive","tripOf","cap","SCH","quiet","holdsOf","lastAct"].forEach(n => Object.defineProperty(HOST, n, { get: () => window.SURVIVOR_HOST[n] }));
   /* THE SCORE (Tom, 2026-12-03: "i want the host to be able to see the score break down as it goes for each category and
      where each point comes form as it comes. and a running total ... for each tribe side by side"). One column a tribe:
      its running total, then each category with its points so far and what it is earning an hour now. Under them, the feed:
@@ -41,7 +41,8 @@
       const q = L[n]; if (now <= q.t) return; const cuts = [q.t, now];
       fs.forEach(c => { if (c.since > q.t && c.since < now) cuts.push(c.since); [c.until || 0, c.until0 || 0].forEach(u => [0, 1, 2].forEach(k => { const t = u - k * FR.hours * H / 3; if (t > q.t && t < now) cuts.push(t); })); });
       ((HOST.crew.weather && HOST.crew.weather.rain) || []).concat((HOST.crew.weather && HOST.crew.weather.storm) || []).forEach(s => [s[0], s[1]].forEach(t => { if (t > q.t && t < now) cuts.push(t); }));   // where rain started or stopped: in rain a fire pays no higher than FR.rain
-      cuts.sort((a, b) => a - b); for (let i = 1; i < cuts.length; i++) { const mid = (cuts[i - 1] + cuts[i]) / 2, top = Math.min(Math.max(0, ...fs.map(c => lvl(c, mid))), [3, FR.rain, FR.storm][RAINCAT.level(HOST.crew.weather, mid)]); q.v += (FR.pts[top] || 0) * (cuts[i] - cuts[i - 1]) / H; }
+      { let t = q.t; for (let k = 0; k < 400 && t < now; k++) { const I = HOST.SCH && HOST.SCH.island(S, t); if (!I || !(I.next > t)) break; t = I.next; if (t < now) cuts.push(t); } }   // dawn and dusk: rest mode's proper place changes there
+      cuts.sort((a, b) => a - b); for (let i = 1; i < cuts.length; i++) { const mid = (cuts[i - 1] + cuts[i]) / 2, top = Math.min(Math.max(0, ...fs.map(c => lvl(c, mid))), [3, FR.rain, FR.storm][RAINCAT.level(HOST.crew.weather, mid)]); q.v += (FR.pts[top] || 0) * restOf(n, mid) * (cuts[i] - cuts[i - 1]) / H; }
       q.t = now; });
     return L;
   }
@@ -54,8 +55,8 @@
     const paid = firePaid(now), seen = {};
     HOST.crew.things.forEach(c => { if (!HOST.isCamp(c.kind)) return; const lvl = SF ? SF.level(c, now) : 0, tr = fireTribe(c);
       if (!tr) { out.push({ key: 'fire:' + c.id, tribe: null, cat: 'fire', what: 'Fire away from camp fire', v: SF ? SF.score(c, now) : (c.score || 0), rate: FR.pts[lvl] || 0, lvl }); return; }
-      const q = seen[TK(tr)]; if (q) { if (lvl > q.lvl) { q.lvl = lvl; q.rate = FR.pts[lvl] || 0; } q.fires++; return; }
-      out.push(seen[TK(tr)] = { key: 'fire:' + TK(tr), tribe: tr, cat: 'fire', what: HOST.cap((HOST.SEA.CAMPS.find(k => k[0] === tr.camp) || [0, 'camp'])[1]) + ' fire', v: (paid[TK(tr)] || { v: 0 }).v, rate: FR.pts[lvl] || 0, lvl, fires: 1 }); });
+      const sh = restOf(TK(tr), now), q = seen[TK(tr)]; if (q) { if (lvl > q.lvl) { q.lvl = lvl; q.rate = (FR.pts[lvl] || 0) * sh; } q.fires++; return; }
+      out.push(seen[TK(tr)] = { key: 'fire:' + TK(tr), tribe: tr, cat: 'fire', what: HOST.cap((HOST.SEA.CAMPS.find(k => k[0] === tr.camp) || [0, 'camp'])[1]) + ' fire', v: (paid[TK(tr)] || { v: 0 }).v, rate: (FR.pts[lvl] || 0) * sh, lvl, fires: 1 }); });
     HOST.people.forEach(p => { if (!p.real || p.fed == null) return; out.push({ key: 'food:' + p.who, tribe: p.tribe || null, cat: 'food', what: p.who, v: p.fed || 0, rate: p.belly || 0 }); });
     HOST.people.forEach(p => { if (!(p.real || HOST.isBot(p)) || !p.cast || !p.cast.sleep) return; const night = HOST.SCH && HOST.SCH.island(HOST.crew.season, now).night; out.push({ key: 'sleep:' + p.who, tribe: p.tribe || null, cat: 'sleep', what: p.who, v: p.cast.sleep.v || 0, rate: night && asleep(p) && (roofed(p) || !RAINCAT.at(HOST.crew.weather, now)) ? sleepRate(p) : 0 }); if (p.cast.sit) out.push({ key: 'sit:' + p.who, tribe: p.tribe || null, cat: 'sleep', what: p.who + ' in a chair', v: p.cast.sit.v || 0, rate: !night && sitting(p) && !RAINCAT.at(HOST.crew.weather, now) ? SLEEP.chair / HOST.GK() : 0 }); });   // sleep: what they have slept, and the rate while they sleep now
     HOST.people.forEach(p => { if (!p.real || p.drank == null) return; out.push({ key: 'water:' + p.who, tribe: p.tribe || null, cat: 'water', what: p.who, v: p.drank || 0, rate: ((HOST.TAB('THIRST')).pts[p.thirst || 0]) || 0 }); });   // thirst pays a little, by its level (Tom, 2026-12-04)
@@ -130,6 +131,28 @@
   const inChair = p => !!(p.chair && p.chair.x === p.x && p.chair.y === p.y && HOST.crew.things.some(c => (c.kind === 'chair' || c.kind === 'bench') && c.map === p.chair.map && c.x === p.x && c.y === p.y));
   const benchMate = p => { const c = HOST.crew.things.find(q => q.kind === 'bench' && q.map === 'world' && q.x === p.x && q.y === p.y); if (!c) return null; const o = HOST.crew.things.find(q => q.kind === 'bench' && q !== c && (q.of === c.id || c.of === q.id)); return (o && HOST.people.find(q => q !== p && q.x === o.x && q.y === o.y && sitting(q))) || null; };   // who sits in the other seat of the bench
   const sitting = p => !!(p.cast && outOfGame(p) && !HOST.onLeave(p) && !p.away && !HOST.tripOf(p) && inChair(p));
+  /* IN THE HAMMOCK (Tom, 2026-12-13, 16:34 to 16:37): sat in like a chair (p.chair on its square); it pays like a roofed bed at any hour, night
+     or day, for at most SLEEP.hammockHours a day; two in it each the bench's pair rate for the bench's hours; a pillow on it adds as on a mat
+     (19:24); rain stops it, as it stops a chair and an unroofed mat (C: it hangs in the open). */
+  const hammockOf = p => (p.chair && p.chair.x === p.x && p.chair.y === p.y && HOST.crew.things.find(c => c.kind === 'hammock' && c.map === (p.map || 'world') && c.x === p.x && c.y === p.y)) || null;
+  const inHammock = p => !!(p.cast && outOfGame(p) && !HOST.onLeave(p) && !p.away && !HOST.tripOf(p) && hammockOf(p));
+  /* REST MODE (Tom, 2026-12-13, 12:19 to 12:31; built 19:29). The tribe's fire pays each player a share, and away it pays you by where you rest,
+     hour by hour by the island clock: at night a mat all, a seat (chair, bench) TUNE.rest.half; by day a seat all, a mat half; a hammock all at
+     any hour; anywhere else nothing. On (in the game, a button pressed in the last TUNE.away.idleMin minutes), on leave, on a trip or in an
+     event: all. A computer player counts as on. So the tribe's fire is its full points times the share of its people resting right; a tribe
+     that always logs off properly loses nothing (the simulator's run, 12:21). Players are counted where they are now. */
+  const RESTT = window.SURVIVOR_CATALOG.TUNE.rest, AWAYT = window.SURVIVOR_CATALOG.TUNE.away;
+  const idle = p => { const a = HOST.lastAct[p.gameName] || HOST.lastAct[p.who]; return !!a && Date.now() - a > AWAYT.idleMin * 60000; };
+  function restShare(p, night) {
+    if (HOST.isBot(p)) return 1;
+    if (HOST.onLeave(p) || p.away || HOST.tripOf(p)) return 1;
+    if (!outOfGame(p) && !idle(p)) return 1;
+    if (hammockOf(p)) return 1;
+    const mat = onOwnMat(p), seat = inChair(p);
+    return night ? (mat ? 1 : seat ? RESTT.half : 0) : (seat ? 1 : mat ? RESTT.half : 0); }
+  function restOf(tk, t) { const S = HOST.crew.season, night = !!(HOST.SCH && S && HOST.SCH.island(S, t).night);
+    const ps = HOST.people.filter(p => p.cast && !p.cast.out && p.tribe && TK(p.tribe) === tk && (p.real || (HOST.isBot(p) && HOST.botsMode() !== 'off')));
+    return ps.length ? ps.reduce((a, p) => a + restShare(p, night), 0) / ps.length : 1; }
   function sleepTick() {
     const S = HOST.crew.season; if (!S || !S.begun || !HOST.SCH || !HOST.SCH.islandNight) return; const now = Date.now(); let any = false;
     HOST.people.forEach(p => { if (!p.cast || !(p.real || (HOST.isBot(p) && HOST.botsMode() !== 'off'))) return; if (HOST.isBot(p) && p.cast.bot && p.cast.bot.matAt) p.matAt = p.cast.bot.matAt; const z = p.cast.sleep || (p.cast.sleep = { v: 0, t: now }), d = p.cast.sit || (p.cast.sit = { v: 0, t: now });
@@ -147,6 +170,10 @@
       if (sitting(p)) { const day = HOST.dayKey(); if (d.sitDay !== day) { d.sitDay = day; d.sitH = 0; } if (d.pairDay !== day) { d.pairDay = day; d.pairH = 0; }
         const h = Math.min(dryDay / HOST.GK(), Math.max(0, (SLEEP.chairHours == null ? Infinity : SLEEP.chairHours) - d.sitH)), hp = benchMate(p) ? Math.max(0, Math.min(h, SLEEP.pairHours - d.pairH)) : 0;
         if (h > 0) { d.v += SLEEP.pair * hp + SLEEP.chair * (h - hp); d.sitH += h; d.pairH += hp; any = true; } }
+      if (inHammock(p)) { const c = hammockOf(p), day = HOST.dayKey(); if (d.hamDay !== day) { d.hamDay = day; d.hamH = 0; } if (d.pairDay !== day) { d.pairDay = day; d.pairH = 0; }
+        const dry = RAINCAT.parts(HOST.crew.weather, z.t, now).reduce((a, q) => a + (q[2] ? 0 : (q[1] - q[0]) / 3600000), 0), pil = c.pillow === 'pillow' ? (SLEEP.pillowReal || 0) : c.pillow ? (SLEEP.pillowWoven || 0) : 0;
+        const h = Math.min(dry / HOST.GK(), Math.max(0, SLEEP.hammockHours - (d.hamH || 0))), mate = HOST.people.some(q => q !== p && inHammock(q) && hammockOf(q) === c), hp = mate ? Math.max(0, Math.min(h, SLEEP.pairHours - (d.pairH || 0))) : 0;
+        if (h > 0) { z.v += (SLEEP.pair + pil) * hp + (SLEEP.hammock + pil) * (h - hp); d.hamH = (d.hamH || 0) + h; d.pairH = (d.pairH || 0) + hp; any = true; } }
       z.t = now; d.t = now; });
     /* PILLOWS (2026-12-11): a computer player with a pillow lays it on its own laid mat. And a pillow whose mat has gone or moved (taken, moved by
        its owner, spilled from a hut) is a loose thing on the ground where the mat was. */
@@ -165,7 +192,7 @@
         Object.keys(C.mats || {}).forEach(w => { names.push(w); const h = hutAt(C.mats[w]); if (h) own[w] = h; });
         HOST.people.forEach(p => { const B = p.cast && HOST.isBot(p) && p.cast.bot; if (!B) return; names.push(p.who); const h = hutAt(B.matAt); if (h) own[p.who] = h; });
         if (HR.sync(C, own, names)) any = true; } }
-    const sat = HOST.people.filter(p => p.chair && inChair(p)).map(p => ({ who: p.who, x: p.x, y: p.y })), was = JSON.stringify(HOST.crew.sitting || []);
+    const sat = HOST.people.filter(p => p.chair && (inChair(p) || hammockOf(p))).map(p => ({ who: p.who, x: p.x, y: p.y })), was = JSON.stringify(HOST.crew.sitting || []);
     if (JSON.stringify(sat) !== was) { HOST.crew.sitting = sat; any = true; }
     if (roofTick(now)) any = true;
     /* THE TRAIL TORCHES BURN OUT AT DAWN (Tom, 2026-12-10): each planted one that has burnt its nights (TUNE.ttorch.nights; 2026-12-11: longer) goes out; lit again with a husk */
@@ -216,5 +243,5 @@
     Object.keys(cur.tribes).forEach(n => { const o = sub(cur.tribes[n], prev && prev.tribes[n], SHARED); o.name = cur.tribes[n].name || n; o.color = cur.tribes[n].color; const mine = Object.keys(out.players).filter(w => out.players[w].tribe === n); OWN.forEach(k => { o[k] = mine.reduce((a, w) => a + out.players[w][k], 0); }); o.total = OWN.concat(SHARED).reduce((a, k) => a + o[k], 0); o.color = cur.tribes[n].color; out.tribes[n] = o; });
     return out;
   }
-  window.SURVIVOR_SCORE = { TK, FEED_KEY, CATS3, scoreBox, fireTribe, scoreSources, SLEEP, onOwnMat, asleep, sitting, sleepTick, scoreTick, scoreTable, takeSplit, scoreView, OWN, SHARED, DOER, pillowOf, sleepRate };
+  window.SURVIVOR_SCORE = { restOf, restShare, inHammock, TK, FEED_KEY, CATS3, scoreBox, fireTribe, scoreSources, SLEEP, onOwnMat, asleep, sitting, sleepTick, scoreTick, scoreTable, takeSplit, scoreView, OWN, SHARED, DOER, pillowOf, sleepRate };
 })();
