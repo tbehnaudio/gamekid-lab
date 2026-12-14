@@ -6411,6 +6411,7 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   And (09:04): "I wish they would build up a little bit. in the fire zone too." The shavings fed in pile up in the fire pit and show there.
 - The flame (09:04): "I wish the flame ... looked more like a flame. like kind of a little bigger on the bottom and tapers up." Wide at the
   base, narrowing to a point.
+  And (09:04): "I liked how the flame was animated though. That looked fairly decent for the first pass." Keep its movement; change the shape.
 
 ### 2026-12-14, 08:25 (call): the host's race did not open. A BUG, FIXED (batch 10)
 - Tom: "I see the host there now, but it didn't take me to the game. It just took me back onto the map where my player was."
