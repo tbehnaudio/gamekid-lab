@@ -6389,6 +6389,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-14, 03:35 (call): the finale stays at the normal Tribal spot. A DECISION
+- Asked (the set research had proposed the oval for the Final Tribal and fire-making; the oval is now the auction's ground). Tom: "Normal
+  Tribal spot." The Final Tribal and final-four fire-making run at the regular Tribal Council set, as built. The oval stays the auction's.
+
 ### 2026-12-13, 22:19, "Build": batch 6, fire-making, the call box, the rocks. BUILT
 - **The fire-making game** (`game_firemake.js`, new; picture `story_art.js` fireMake; numbers `catalog.js` TUNE.firemake): the knife dragged
   by its handle across the flint (a good stroke: long and even enough, a high shink and a spray of sparks; a poor one: a low scrape, a few);
