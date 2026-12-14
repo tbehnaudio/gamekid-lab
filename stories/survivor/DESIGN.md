@@ -6389,6 +6389,26 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 22:19, "Build": batch 6, fire-making, the call box, the rocks. BUILT
+- **The fire-making game** (`game_firemake.js`, new; picture `story_art.js` fireMake; numbers `catalog.js` TUNE.firemake): the knife dragged
+  by its handle across the flint (a good stroke: long and even enough, a high shink and a spray of sparks; a poor one: a low scrape, a few);
+  six good strokes catch the tinder; shavings swiped from the pile into the fire; on pace (hidden, four heights) a full step, off pace 0.3
+  of one, never down; the flame at the rope burns it through and the flag springs up. Tuned (on paper) to about 3 minutes for a good player,
+  5 for a slow one. Keys work too (A: a stroke, then a shaving). Stand-in art.
+- **In a race** your fire fills the screen and the rival's flame is a bar at the top; the screen opens by itself on the host's GO and
+  closes when the rival wins. **Practice**: the fire kit (`firekit`, on the host's item list) is a place at camp, never carried; A at it
+  plays alone with a timer.
+- **At Tribal** (`events.js` stage 'fire'; `crew.js` fireMaking, fireIn, fireBots): on by itself at the final four if the season's rule is
+  on (Done talking goes there instead of the vote); the host taps the two who are safe, presses GO; a computer player's fire takes 3 to 5
+  minutes; the first rope through wins; the loser brings their torch, is snuffed and goes to Ponderosa.
+- **The call box** (`crew.js` drawCallBox, crew.call): a small 🎙️ button over the host's page opens it; Open the floor, Mute all, a mute
+  toggle per player (those at the event first); starts muted; logged as talk. Tribal's and the Final Tribal's call buttons are gone.
+- **The rocks** (`src/engine_draw.js` G.groundLays, a new engine hook drawn after the tiles and before anyone stands on them): a turned rock,
+  a cut bamboo stand, a cut palm, a stone patch and a firewood tree's sticks are drawn there now, never over a person. The host's close view
+  uses the same drawing, so both match.
+- Not built: the fire-making practice as a roped zone with its own look (it is one kit item); the real sounds beyond tones.
+- Tests: firemake_test.py; tribal, boot, snuff, events, palm, batch 4 and 5 tests (tribe_head_test now finds the call box).
+
 ### 2026-12-13, 22:12 to 22:15 (call, three screenshots): purple dots drawn over people on a beach. A BUG, LOGGED, NOT FIXED
 - Tom: "still leftover pebbles ... not rocks but ... little tiny purple dots ... those cross in front of the characters when they walk in
   front". His screenshots (a sandy beach with big lavender rocks and palms, Zorro and PLAYER 16): on the player's screen lavender pixels

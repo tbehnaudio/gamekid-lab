@@ -1339,6 +1339,14 @@
   G.survivorNoteLine = () => { const g = noteAhead(); if (!g) return ''; return !F().hand && (!g.owner || g.owner === meName()) ? '{A} READ  {A2} TAKE' : '{A} READ'; };
   const JOURNAL = window.SURVIVOR_G_JOURNAL(GAME);
   const HAMMOCK = window.SURVIVOR_G_HAMMOCK(GAME);
+  /* FIRE-MAKING (game_firemake.js). A RACE: once the host has pressed GO (crew.fireRace) and you are one of the two, the screen opens by itself;
+     your flame goes to the host's page as it climbs, your rival's comes back from it. PRACTICE: A at the practice zone (the fire kit the host
+     set down at camp), alone, with a timer. */
+  const FIREMAKE = window.SURVIVOR_G_FIREMAKE(GAME); let fireRacing = false;
+  function fireWatch() { if (!G.S || !crew.fireRace) return; const R = crew.fireRace, me = meName(); if (fireRacing || !R || !R.on || R.won || !(R.who || []).includes(me) || G.state.scene !== 'world') return;
+    fireRacing = true; const rv = R.who.find(n => n !== me);
+    G.runScript(async () => { try { await FIREMAKE.play({ rivalOf: () => ({ name: rv, flame: ((crew.fireRace || {}).flames || {})[rv] || 0 }), report: (flame, done) => { if (chan) chan.postMessage({ t: 'fire', me, flame, done }); }, stop: () => { const Q = crew.fireRace; return !Q || !Q.on || (!!Q.won && Q.won !== me); } }); } finally { fireRacing = false; } }); }
+  async function firePractice() { const r = await FIREMAKE.play({ practice: true }); if (r && r.done) G.toast('YOUR FIRE: ' + Math.floor(r.secs / 60) + ':' + String(r.secs % 60).padStart(2, '0')); }
   /* THE AUCTION, IN A PLAYER'S GAME (Tom, 2026-12-13): while a lot is open and you are one of the bidders, A bids: a tap 20 more, a hold all your
      money. The host's page keeps the count (crew.js auctionBid); this only asks. What is on the table, its price and who leads show over the screen. */
   const auctionMe = () => { const A = crew.auction; return A && !A.over && A.lot && (A.who || []).includes(meName()) ? A : null; };
@@ -1346,6 +1354,8 @@
   G.survivorBid = all => { const A = auctionMe(); if (!A || !A.lot.open) return; const have = (A.money || {})[meName()] || 0, want = all ? have : A.lot.price + CAT.TUNE.auction.step;
     if (want <= A.lot.price || want > have || (A.lot.lead === meName() && !all)) { G.audio.sfx('bump'); return; }
     if (chan) chan.postMessage({ t: 'bid', me: meName(), all: !!all }); G.audio.sfx('select'); };
+  G.overlays.push(function fireTick() { fireWatch(); });
+  addEventListener('load', () => G.overlays.push(function drawFireMake() { const v = G.survivorFireMake && G.survivorFireMake(); if (v && G.SURVIVOR_VIEW && G.SURVIVOR_VIEW.fireMake) G.SURVIVOR_VIEW.fireMake(v); }));   // over everything (the picture: story_art.js)
   G.overlays.push(function drawAuction() { if (G.state.scene !== 'world' || !G.SURVIVOR_VIEW || !G.SURVIVOR_VIEW.auction) return; const A = auctionMe(); if (!A) return;
     G.SURVIVOR_VIEW.auction({ item: A.lot.item, platter: A.lot.platter, price: A.lot.price, lead: A.lot.lead, open: A.lot.open, mine: (A.money || {})[meName()] || 0, me: meName() }); });   // (the picture: story_art.js)
   G.survivorTarpTiles = () => { const out = []; crew.things.forEach(c => { if (c.kind !== 'shelter' || !(bedRoot(c).wear || {}).tarp) return; const r = ISLAND.rooms(c).find(q => q[0] === G.mapId); if (r) out.push({ x: r[1], y: r[2] }); }); return out; };   // where a tarp lies over a roof (the picture: story_art.js)                // (game_hammock.js: hanging it, a pillow on it)   // (game_journal.js, loaded before this file; it runs here)
@@ -1830,6 +1840,7 @@
     { const pl = G.survivorPlayAt && G.survivorPlayAt(x, y, l); if (pl) return pl; }   // the tile hunt and the journey dig (game_play.js)
     if (l && boxKind(l.item)) return () => boxUse(x, y);
     if (l && l.item === 'well') return () => wellUse();
+    if (l && l.item === 'firekit') return () => firePractice();     // the fire-making practice zone (2026-12-13)
     if (l && (/^site/.test(l.item) || /^heap/.test(l.item))) return () => siteUse(x, y);                                                    // a thing half built
     if (l && l.item.indexOf('woodrack') === 0) return () => woodrackUse(x, y);
     if (l && l.item.indexOf('torchstand') === 0) return () => standUse(x, y);
@@ -2044,7 +2055,8 @@
   function grabAhead() {                                         // pick up what lies right in front into your hands. false: nothing there to take
     const f = F(), q = front(), l = lyingAt(G.mapId, q.x, q.y);
     if (!l || !WORD[l.item]) return false;
-    if (/^bucket/.test(l.item) && /^canteen/.test(f.hand || '')) return false;   // a canteen at a bucket: A trades water (handDo), it does not swap
+    if (/^bucket/.test(l.item) && /^canteen/.test(f.hand || '')) return false;
+    if (l.item === 'firekit') return false;                     // the practice zone is a place, never carried (2026-12-13, 22:01)   // a canteen at a bucket: A trades water (handDo), it does not swap
     if (!holdable(l.item)) { const o = G.OBJECTS[G.mapId + ':' + q.x + ',' + q.y]; if (o) G.runScript(o); return true; }   // an idol, a note: into the pack, as before
     if (TRAIL[l.item] && TRAIL[f.hand] && l.item !== f.hand) {   // one of the two is burning: flame passes from torch to torch
       const here0 = ISLAND.where(G.mapId, q.x, q.y);
@@ -2303,7 +2315,7 @@
      was turned lies on its round back, flat damp underside up, so a tribe can see which rocks round camp were checked (Tom: "it
      would help with exploration for around your camp if you already see flipped rocks"). It rights itself the next day. The
      stone is story_art.js's own (G.survivorRockArt), drawn over the tile's ground. */
-  G.overlays.unshift(function drawTurned() {
+  (G.groundLays = G.groundLays || []).push(function drawTurned() {
     if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map) return; const R = rocks(), day = today();
     Object.keys(R).forEach(k => { if (R[k] !== day) return; const q = k.split(',').map(Number), r = ISLAND.rooms({ map: 'world', x: q[0], y: q[1] }).find(m => m[0] === G.mapId); if (!r) return;
       const at = G.at(r[1], r[2]); if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return;
@@ -2312,7 +2324,7 @@
   });
   /* A CUT PALM SHOWS IT (FRONDS, above): a living palm short of fronds is drawn over its tile with the pairs it has lost gone, so a
      tribe can see at a glance which palms have fronds to give and which is on its last. */
-  G.overlays.unshift(function drawStands() {                      // a cut stand shows it: fewer canes, then stumps
+  (G.groundLays = G.groundLays || []).push(function drawStands() {                      // a cut stand shows it: fewer canes, then stumps
     if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || !G.survivorBambooArt) return; const bm = stands(), now = Date.now();
     Object.keys(bm).forEach(k => { if (!(bm[k] && bm[k][0] > 0)) return; const left = canesLeft(standNow(k, now)), n = Math.ceil(left * 3 / BAMBOO.each); if (n >= 3) return;
       const c = k.split(',').map(Number), r = ISLAND.rooms({ map: 'world', x: c[0], y: c[1] }).find(m => m[0] === G.mapId); if (!r) return;
@@ -2333,7 +2345,7 @@
   });
   /* THE STONES SHOW ON THEIR PATCH, while there is one to take */
   let zTiles = null;
-  G.overlays.unshift(function drawStones() {
+  (G.groundLays = G.groundLays || []).push(function drawStones() {
     if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || !G.survivorStonesArt || packView) return;
     if (!zTiles || zTiles.t !== G.map.t || zTiles.id !== G.mapId) { const l = []; G.map.t.forEach((row, y) => { for (let x = 0; x < row.length; x++) { const t = String(row[x]).split('+')[0]; if (t === 'z' || t === 'zg') { const w = ISLAND.where(G.mapId, x, y); l.push([x, y, w.x + ',' + w.y, t === 'z']); } } }); zTiles = { t: G.map.t, id: G.mapId, l }; }
     const now = Date.now();
@@ -2342,14 +2354,14 @@
   });
   /* STICKS SHOW AT A FIREWOOD TREE'S FOOT, while it has any */
   let tTiles = null;
-  G.overlays.unshift(function drawSticks() {
+  (G.groundLays = G.groundLays || []).push(function drawSticks() {
     if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || !G.survivorSticksArt || !G.islandWood || packView) return;
     if (!tTiles || tTiles.t !== G.map.t || tTiles.id !== G.mapId) { const l = []; G.map.t.forEach((row, y) => { for (let x = 0; x < row.length; x++) if (row[x] === 't' || row[x] === 'D') { const w = ISLAND.where(G.mapId, x, y); if (w.map === 'world' && G.islandWood(w.x, w.y)) l.push([x, y, 'world:' + w.x + ',' + w.y]); } }); tTiles = { t: G.map.t, id: G.mapId, l }; }
     const now = Date.now();
     tTiles.l.forEach(([x, y, k]) => { const at = G.at(x, y); if (at.x < -16 || at.x > 160 || at.y < -16 || at.y > 144) return; const n = FIRE.perTree - stickNow(k, now)[0]; if (n < 1) return;
       G.survivorSticksArt(G.SURVIVOR_VIEW.pen(at), n); });
   });
-  G.overlays.unshift(function drawFronds() {
+  (G.groundLays = G.groundLays || []).push(function drawFronds() {
     if (G.state.scene !== 'world' || !G.S || !G.cam || !G.map || !G.survivorPalmArt) return; const pm = palms(), now = Date.now();
     Object.keys(pm).forEach(k => { const q0 = pm[k]; if (!q0 || q0[4] || !(q0[2] > 0)) return; const q = palmNow(k, now), left = frondsLeft(q); if (left >= FROND.each) return;
       const c = k.split(',').map(Number), r = ISLAND.rooms({ map: 'world', x: c[0], y: c[1] }).find(m => m[0] === G.mapId); if (!r) return;

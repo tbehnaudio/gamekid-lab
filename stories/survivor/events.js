@@ -166,9 +166,9 @@
     { id: 'tribal', name: 'Tribal Council', icon: '🔥', leaves: ['out', 'leave', 'exile', 'journey', 'jury'], ready: 'tribalSeated', stays: 'onTribalSet', trip: 'event', locked: 'tribalTorches', stages: [
       { id: 'in', name: 'Bring them in', early: true, arrive: true, controls: BRING('tribal') },
       { id: 'talk', name: 'Talk', controls: [
-        { c: 'button', label: '📞 Open the group call', id: 'evcall', do: 'groupCall' },
         { c: 'button', label: '⚖️ Bring in the jury', id: 'evjuryin', do: 'juryIn', when: 'juryAway' },   // after the tribe sits (2026-12-04; built 2026-12-13)
         { c: 'button', label: 'Done talking ›', id: 'evtalkdone', do: 'talkDone' }] },
+      { id: 'fire', name: 'Fire-making', panel: 'fireMaking' },   // at the final four, if the season's rule is on (2026-12-13, 16:31 to 16:33; built 22:19)
       { id: 'vote', name: 'Vote', undo: 'tribalVote', panel: 'tribalVote' },
       { id: 'read', name: 'Read the votes', undo: 'tribalRead', panel: 'tribalRead' },
       { id: 'home', name: 'Send home', controls: HOME }] },
@@ -181,7 +181,6 @@
         { c: 'line', line: 'juryLine', id: 'juryline' },
         { c: 'button', label: '⚖️ Bring in the jury', id: 'evjuryin2', do: 'juryIn', when: 'juryAway' }] },
       { id: 'talk', name: 'Three rounds', controls: [
-        { c: 'button', label: '📞 Open the group call', id: 'evcall2', do: 'groupCall' },
         { c: 'button', label: 'Opening statements', id: 'evr1', do: 'roundOpen' },
         { c: 'button', label: 'The jury\'s turn', id: 'evr2', do: 'roundJury' },
         { c: 'button', label: 'Closing statements', id: 'evr3', do: 'roundClose' }] },

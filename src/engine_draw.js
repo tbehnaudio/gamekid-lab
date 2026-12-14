@@ -42,6 +42,7 @@
       const t = m.t[ty] && m.t[ty][tx]; if (!t) continue;
       G.ctx.drawImage(G.tiles[t] || G.tiles['.'], tx * 16 - cx, ty * 16 - cy);
     }
+    (G.groundLays || []).forEach(f => f());                       // things a story draws ON THE GROUND: after the tiles, before anyone stands on them (2026-12-13)
     const ents = G.npcs.filter(n => n.map === G.mapId && !n.hidden).concat([P])
       .sort((a, b) => (a.ty * 16 + a.my * Math.round(a.prog)) - (b.ty * 16 + b.my * Math.round(b.prog)));
     ents.forEach(e => {
