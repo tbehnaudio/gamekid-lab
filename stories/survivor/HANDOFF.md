@@ -28,7 +28,7 @@ Update this page at the end of every work session. Last updated 2026-12-14, 06:4
 - "Turn this into a prompt": hold decisions as one copyable list, build nothing, until he pastes it back.
 - Tests (Tom, 2026-12-11): on each build run the checks and the tests for what changed, then merge; run the full sweep (about 50 minutes) once after a few builds or at the end of a session, not on every small build. Say in the report which was run.
 - After every build, say whether a full sweep is due (Tom, 2026-12-11: "make a determination like hey I recommend that we do a full test"). Recommend one when any of these holds (C): 3 builds since the last sweep; a build touched a shared file (`data.js`, `crew.js`, `world.js`, `catalog.js` numbers, `events.js`); a number in the economy changed; before Tom shows the game to anyone. Keep the count on the line below.
-- Last full sweep: after batches 1 and 2 (2026-12-13, 17:20 to 18:35): 182 of 183 pass (`crab_test`). Since then: batches 3 to 12, quick tests only. Tom (2026-12-13, 22:05): no full-test recommendations until he asks. OPEN: how a tribe's name change should work (the scoreboard and `firePaid` key a tribe by name).
+- Last full sweep: after batches 1 and 2 (2026-12-13, 17:20 to 18:35): 182 of 183 pass (`crab_test`). Since then: batches 3 to 13, quick tests only. Tom (2026-12-13, 22:05): no full-test recommendations until he asks. OPEN: how a tribe's name change should work (the scoreboard and `firePaid` key a tribe by name).
 - Every build report gives the three grades (simulator, mixed tribe, ten seasons) beside the tests; the aim is 100 / 85 / 75 (Tom, 2026-12-11).
 
 ## Where the code is
@@ -115,6 +115,7 @@ a player, hiding under the water, solid build sites, life on the sea floor, fish
 the Games event (fire-making with any two); no Floor row in Events; the mic beside a half-width search bar; the bounds check. `DESIGN.md`, 06:58.
 Known: `swim_test` "float still ... straight in" fails on main too (drifts a tile sideways); not yet looked at.
 
+**Batch 13 (11:45, live):** the fire-lighting ceremony, Tribal's stage Light the torches (skipped once all are lit). Failing on main too: tribal_east, novote_play, tribal_dusk.
 **Batch 12 (11:00, live):** the tribal torch stays lit until snuffed (the host's decision).
 **Batch 11 (10:40, live):** fire-making's graded stroke, spark meter, streak, pulse, curly shavings, tapered flame, sounds; the swipe lab
 (survivor_firelab.html); the roped practice zone; the hammock along its rope, two squares, hold A2 to take it down; hiding in the island's

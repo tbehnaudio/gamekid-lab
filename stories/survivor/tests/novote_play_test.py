@@ -71,6 +71,10 @@ with sync_playwright() as p:
     ok("the player picks it up: in their hands", gf().evaluate("() => G.S.flags.hand") == 'torch', gf().evaluate("() => G.S.flags.hand"))
     gf().evaluate("(d) => { G.ISLAND.go({ x: d.x, y: d.y }, false); G.player.dir = d.face; }", d); pg.wait_for_timeout(900)
     press_a(); pg.wait_for_timeout(300)
+    ok("before the host's word the fire does not take it (the ceremony, 2026-12-14)", gf().evaluate("() => G.S.flags.hand") == 'torch')
+    while gf().evaluate("() => !!G.dlg"): press_a(); pg.wait_for_timeout(250)
+    pg.evaluate("() => CREWVIEW.lightNow()"); pg.wait_for_timeout(900)
+    press_a(); pg.wait_for_timeout(300)
     ok("A at the fire lights the torch", gf().evaluate("() => G.S.flags.hand") == 'torch_l')
     gshot("tp_2_dip.png")
     # a free stump: stand next to it, facing it

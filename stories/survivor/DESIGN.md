@@ -6389,6 +6389,18 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-14, 11:05 to 11:06 (typed): the ceremony is its own stage ("A"). BUILT (batch 13)
+- Tom: "New stage?" Claude: yes, or a button inside Bring them in (B, Claude's pick). Tom (11:06): "A".
+- Built: Tribal's stages are Bring them in, LIGHT THE TORCHES, Talk, Fire-making, Vote, Read the votes, Send home (events.js). The stage
+  (crew.js lightTorches) shows how many still hold an unlit torch and one button, 🔥 Light the torches (crew.lightOn); it ticks itself once
+  every torch there is lit and stays ticked for that Tribal (a snuffed torch does not reopen it), so a later Tribal skips it. Before the
+  host's word: the fire at Tribal does not take a torch ("Wait for the host. The torches are lit together."), and computer players with an
+  unlit torch walk to their stump and stand; after it they dip and sit. A Snap move still seats everyone at once. crew.lightOn clears when
+  the gathering ends.
+- Tests: torch_routine (they hold their torches unlit till the host's word; the stage is there), tribal_play (the fire waits for the word),
+  boot, batch5_host. Found failing on main as well, not from this batch: tribal_east_test (the gathering at the east set), novote_play_test
+  (the host's list of what a player holds), tribal_dusk_test (two checks look for source text that has changed).
+
 ### 2026-12-14, 11:02 (typed): the first Tribal keeps a fire-lighting ceremony. A DECISION, NOT BUILT (the shape asked)
 - Tom: "The first tribal still needs a fire lighting ceremony. For each tribe so that should still be in events just skipped after the torches
   are lit for each later tribal."

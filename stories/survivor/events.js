@@ -165,6 +165,9 @@
       { id: 'home', name: 'Send home', controls: HOME }] },
     { id: 'tribal', name: 'Tribal Council', icon: '🔥', leaves: ['out', 'leave', 'exile', 'journey', 'jury'], ready: 'tribalSeated', stays: 'onTribalSet', trip: 'event', locked: 'tribalTorches', stages: [
       { id: 'in', name: 'Bring them in', early: true, arrive: true, controls: BRING('tribal') },
+      /* THE FIRE-LIGHTING CEREMONY (Tom, 2026-12-14, 11:02 and 11:06, "A": its own stage): a tribe's first Tribal, or anyone new with an unlit
+         torch; ticked by itself, and so skipped, once every torch there is lit (they stay lit till snuffed, 10:53) */
+      { id: 'light', name: 'Light the torches', early: true, doneWhen: 'torchesLit', panel: 'lightTorches' },
       { id: 'talk', name: 'Talk', controls: [
         { c: 'button', label: '⚖️ Bring in the jury', id: 'evjuryin', do: 'juryIn', when: 'juryAway' },   // after the tribe sits (2026-12-04; built 2026-12-13)
         { c: 'button', label: 'Done talking ›', id: 'evtalkdone', do: 'talkDone' }] },
