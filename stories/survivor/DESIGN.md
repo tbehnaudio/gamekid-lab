@@ -6567,6 +6567,12 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   Island and never had anything, like nothing to do." Decided: Send to Exile puts a crate on Exile Beach with a pot, a machete, flint and
   a CLUE, always. Claude's details (C): the host types the clue as he sends them (the send waits for it); taken from the crate, the clue
   goes straight into the player's journal, Notes (14:51).
+- 15:23 to 15:26 (call): **Who goes to Exile: the host, or a ballot when they vote. DECIDED, NOT BUILT.** Claude (the show, as far as
+  known: usually after a reward, the winners choose, together or by one player) offered: the host decides as now (they tell him), or a
+  ballot on the winners' screens. Tom: "Don't they sometimes vote on who goes?" (Claude: yes, sometimes); "I think there should be the
+  option to do an in-game ballot if they want to vote." Decided: the host sends whoever he chooses, as now; and Send to Exile has an
+  optional BALLOT. Claude's details (C): the host picks who votes (the winning tribe) and who can be picked; each votes on their own
+  screen, like the booth; the host sees the count and sends the one with most; a tie is the host's call.
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
