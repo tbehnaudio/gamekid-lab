@@ -6395,6 +6395,12 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   sit over Zorro's legs; on the host's map a small cluster of purple dots round a pale spot, and a grid of pale round spots on the sand.
 - Not the cleared Mana field (checked: clean there). Claude's guess, to confirm: something small on the ground drawn in a layer above the
   people (a glint, or the night's faint shapes of small things) rather than with the ground. To fix with batch 6.
+- **Found (22:17 to 22:18):** Yellow tribe's camp beach and other camps, in the host view as specks, in the player view as rocks you walk
+  under. It is the ROCKS: a turned rock (the half dome, 2026-12-06) is drawn by an overlay that sits above the people (data.js
+  drawTurned), and the host's map draws rocks as specks. Rocks keep both jobs (husk and crack coconuts; turn over for finds), so they stay
+  (Tom first wanted them gone, then agreed once the coconut job came up). Tom: the purple speckled rock "is left over from when we ...
+  made the rocks be more like domes". **To fix in batch 6:** every rock uses today's dome look (no old purple speckled art left over);
+  turned rocks drawn at ground level, never over a person; the host's map shows rocks as the player's view does.
 
 ### 2026-12-13, 22:09 (call): the Merge event needs a way to open the mic for everybody. ON THE LIST, NOT BUILT
 - Tom: "in the merge event, I think it might need to have a way to open the microphone for everybody."
