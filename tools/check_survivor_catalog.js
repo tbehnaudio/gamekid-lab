@@ -34,14 +34,14 @@ Object.keys(C.RESOURCES).forEach(k => { const r = C.RESOURCES[k], c = r.camp;
 { const given = new Set(); Object.keys(C.RESOURCES).forEach(k => Object.keys(C.RESOURCES[k].gives).forEach(g => given.add(g)));
   const all = Object.assign({}, C.BUILDS, C.CRAFTS); Object.keys(all).forEach(k => Object.keys(all[k].needs || {}).forEach(n => ok(given.has(n) || !!T[n].cat, k + ' needs "' + n + '", which nothing on the island gives and the host cannot hand out'))); }
 /* every top-level part of the catalogue is one this check knows (a new part needs its checks written here) */
-{ const PARTS = ['grow', 'take', 'rain', 'THINGS', 'CATEGORIES', 'PRESETS', 'BOXES', 'BUILDS', 'CRAFTS', 'FIXTURES', 'RESOURCES', 'SPAWN_MAX', 'SPAWN_CLEAR', 'TUNE', 'BOTS', 'LABELS', 'VIEWS', 'VEILS'];
+{ const PARTS = ['grow', 'take', 'rain', 'THINGS', 'CATEGORIES', 'PRESETS', 'POWERS', 'BOXES', 'BUILDS', 'CRAFTS', 'FIXTURES', 'RESOURCES', 'SPAWN_MAX', 'SPAWN_CLEAR', 'TUNE', 'BOTS', 'LABELS', 'VIEWS', 'VEILS'];
   Object.keys(C).forEach(k => ok(PARTS.includes(k), 'the catalogue has a part "' + k + '" this check does not know')); PARTS.forEach(k => ok(C[k] != null, 'the catalogue has its part ' + k)); }
 /* DISGUISES (2026-12-14): each look has a key and a name, once */
 C.VEILS.forEach(v => ok(Array.isArray(v) && typeof v[0] === 'string' && typeof v[1] === 'string', 'a disguise is [key, name]: ' + JSON.stringify(v)));
 ok(new Set(C.VEILS.map(v => v[0])).size === C.VEILS.length, 'each disguise once');
 ok(C.VEILS.some(v => v[0] === 'cover'), 'the auction cover is a disguise');
 /* the kinds of idol and advantage: each belongs to a secret thing, and has a name and what it does */
-Object.keys(C.PRESETS).forEach(k => { ok(has(k) && T[k].secret, 'presets for "' + k + '", which is not a secret thing'); C.PRESETS[k].forEach(q => ok(Array.isArray(q) && q.length === 2 && q.every(t => typeof t === 'string' && t.length > 0) && q[0].length <= 24, 'preset ' + k + ' "' + q[0] + '": [a name of 24 letters at most, what it does]')); });
+Object.keys(C.PRESETS).forEach(k => { ok(has(k) && T[k].secret, 'presets for "' + k + '", which is not a secret thing'); C.PRESETS[k].forEach(q => ok(Array.isArray(q) && (q.length === 2 || (q.length === 3 && !!(C.POWERS.effects[q[2]]))) && q.slice(0, 2).every(t => typeof t === 'string' && t.length > 0) && q[0].length <= 24, 'preset ' + k + ' "' + q[0] + '": [a name of 24 letters at most, what it does]')); });
 /* the host's names: every container has one; a fixture has one and says what it is */
 Object.keys(C.BOXES).forEach(k => ok(typeof C.BOXES[k].host === 'string' && C.BOXES[k].host.length > 0, 'container ' + k + ': a host name'));
 ok(Object.keys(C.BUILDS).some(k => C.BUILDS[k].host), 'some build has a host name');

@@ -112,6 +112,8 @@
       else if (d.cmd === 'cut') { cut = { title: d.title, sub: d.sub || '', t: 0 }; await G.wait(210); cut = null; }
       else if (d.cmd === 'snuff') { if (G.tribalSnuff) G.tribalSnuff(d.stage); if (d.stage === 'out') await G.wait(30); }   // voted out at Tribal: up with your torch, then it is snuffed (data.js)
       else if (d.cmd === 'booth') await booth(d);
+      else if (d.cmd === 'power') await powerAsk(d);
+      else if (d.cmd === 'spend') spend(d.name);
       else if (d.cmd === 'vote') { G.survivorVotesRead = Date.now(); shown = { title: d.title, name: d.name, ink: d.ink || null }; await G.wait(190); shown = null; }   // (the votes are being read: idols and advantages can't be given now)
     }
     held = false;
@@ -127,13 +129,28 @@
        that says, 'You have no vote' ... And then they have to press OK, and then they go sit back down"). They walked up like anyone; the
        pause at the booth is theirs. */
     if (d.none) { await G.say('YOU HAVE NO VOTE'); if (chan) chan.postMessage({ t: 'voted', by: d.by, none: true }); return; }
+    const played = [];                                              // a booth advantage (an extra vote): asked first (2026-12-14)
+    for (const q of d.powers || []) { await G.say(q.name); if ((await G.ask(['PLAY IT', 'NOT NOW'], { ui: 'journal' })) === 0) played.push(q.name); }
+    const more = (d.extra || 0) + played.length;
     pen = { ink: new Set(), writing: true }; G.pointerGrab = true; G.input.clear();
     for (;;) { await G.frame(); const b = G.input.pop(); if (b === 'a') break; if (b === 'b') pen.ink.clear(); }
     pen.writing = false; let i = -1;
-    while (i < 0) i = await G.ask(d.names, { ui: 'journal', rows: Math.min(d.names.length, 8) });
+    const list = d.sitd ? d.names.concat(['SHOT IN THE DARK']) : d.names;   // the Shot: instead of a vote, once a season (15:57)
+    while (i < 0) i = await G.ask(list, { ui: 'journal', rows: Math.min(list.length, 8) });
     const ink = [...pen.ink]; pen = null; G.pointerGrab = false; last = null;
-    if (chan) chan.postMessage({ t: 'voted', by: d.by, for: d.names[i], ink });
+    if (d.sitd && i === d.names.length) { if (chan) chan.postMessage({ t: 'voted', by: d.by, sitd: true, played }); return; }
+    const extra = []; for (let k = 0; k < more; k++) { await G.say('YOUR EXTRA VOTE'); let j = -1; while (j < 0) j = await G.ask(d.names, { ui: 'journal', rows: Math.min(d.names.length, 8) }); extra.push(d.names[j]); }
+    if (chan) chan.postMessage({ t: 'voted', by: d.by, for: d.names[i], ink, more: extra, played });
   }
+  /* AN IDOL OR ADVANTAGE, ASKED (Tom, 2026-12-14, 16:00: "They would get a prompt on their screen if they have a qualifying advantage. or
+     idol"). Each held one good now: play it or not; on whom, where it asks. The host hears each play; none played, a pass. */
+  async function powerAsk(d) { let any = false;
+    for (const q of d.list || []) { await G.say(q.name); if ((await G.ask(['PLAY IT', 'NOT NOW'], { ui: 'journal' })) !== 0) continue;
+      let on = null; if (q.target) { let j = -1; while (j < 0) j = await G.ask(d.names, { ui: 'journal', rows: Math.min(d.names.length, 8) }); on = d.names[j]; }
+      any = true; if (chan) chan.postMessage({ t: 'power', by: d.by, name: q.name, on }); }
+    if (!any && chan) chan.postMessage({ t: 'power', by: d.by, pass: true }); }
+  function spend(name) { const f = G.S && G.S.flags; if (!f) return; const N = String(name || '').toUpperCase(), i = (f.finds || []).findIndex(n => String(n.name || '').toUpperCase() === N);   // played: it goes to the host
+    if (i >= 0) { f.finds.splice(i, 1); return; } if (f.moreIdols > 0) f.moreIdols--; else if (f.idol === 2) f.idol = 0; }
   function dot(e) {
     const r = G.cv.getBoundingClientRect(), x = Math.floor(((e.clientX - r.left) * G.W / r.width - PX) / 2), y = Math.floor(((e.clientY - r.top) * G.H / r.height - PY) / 2);
     const put = (a, b) => { if (a >= 0 && b >= 0 && a < PW && b < PH) pen.ink.add(a + b * PW); };
