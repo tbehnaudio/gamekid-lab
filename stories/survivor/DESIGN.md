@@ -6389,7 +6389,17 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
-### 2026-12-13, 20:46 (call): go over Mana's land again, set by set. ON THE LIST, NOT BUILT
+### 2026-12-13, 20:48, "Build": the Mana land pass. BUILT
+- **Cleared ground, a hand-made layer** (`set_handmade.json` "clearings", passed through `tools/survivor_set/build_game.py` and
+  `tools/survivor_set_chart.js` to `SET.clearings`; `world.js` cleared()): inside a listed zone every plant comes off and the ground is mown
+  grass or bare built ground; `edge` tiles in from the outline are left growing. Water, sand, rock and paths are untouched.
+- What it sets (from SET_RESEARCH.md: the field is flat mown ground ringed by trees, with three built pads and the oval in it):
+  the Challenge field mown grass, ringed by 6 tiles of what grows; pads A, B and C bare built ground (B holds the Tribal set); the oval
+  mown grass, clear for the auction. The trail in from the west stays.
+- The challenge beach and the village were looked at and left as they are (beach: sand and its strand; village: Mana's real village).
+- Checked: before and after pictures of the south-east end; tile hunt, Tribal (east), open world and landings tests pass.
+
+### 2026-12-13, 20:46 (call): go over Mana's land again, set by set. BUILT (below, 20:48)
 - Tom: "Going over all of the topography of mana again ... to make sure that all the features for the challenge areas" are right. Check
   each against photos and the map, and clear what the land redo covered: the Challenge field (`mana_field`), Challenge pad A
   (`mana_pad_a`), Challenge pad C (`mana_pad_c`), and the oval (`mana_tribal`), which "needs to ... make sure that's correctly cleared"
