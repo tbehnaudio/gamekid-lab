@@ -6481,6 +6481,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   own-time challenge has a window the host sets (a few hours by default), each player plays their part alone in it, and tribes compare
   by average; the host reveals the result after the window closes. Which games suit which kind: a team game (the tile hunt) live, a solo
   game (the dig) either.
+  - **REPLACED (14:46): own time is a kind of GAME, not a host's pick.** Tom: "the own time challenges would probably be ... just another
+    category of game ... the tile hunt game ... is a game where everyone would have to be there for it. But now imagine if there's a game
+    where it's like a maze and you have to solve it fast. Then that would let people do it on their own time. And then you would just
+    take ... the total time of the whole tribe. or the average of the tribe." Decided: each game is either live (the tile hunt) or own
+    time (a maze, solved fast, alone); the game decides, not a switch at Set up. Total or average: asked (Claude: average).
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter

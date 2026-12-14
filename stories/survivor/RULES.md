@@ -386,7 +386,7 @@ See it all on `survivor_balance.html`.
 - Journey: the host picks who goes. Nothing automatic happens there.
 - Clues are just notes the host writes and puts anywhere.
 - BUILT: the merge (2026-12-11), the Final Tribal with the jury's vote, fire-making at the final four. TODO: the swap handing out wrapped buffs like the merge; merge as a setting (classic or earned).
-- TODO (2026-12-14, 14:43): a challenge is LIVE (everyone there) or OWN TIME (each plays alone within a window the host sets; tribes compare by average, the host reveals after) (C); the host picks at Set up. Tribal is always live (C).
+- TODO (2026-12-14, 14:46): each challenge GAME is LIVE (everyone there: the tile hunt) or OWN TIME (each plays alone within a window the host sets: e.g. a maze solved fast; the host reveals after) (C). The game decides which, not the host. Tribal is always live (C).
 - TODO challenges: the tile hunt first (a caller on a perch sees the numbers, the field is blindfolded).
 
 ## Host page
