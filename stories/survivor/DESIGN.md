@@ -6437,6 +6437,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   card space. Just right up to it. Below it, I mean." Decided: a thin rail (54 px), one square button each, an icon over a short word
   (📢 Floor, 🔇 All, a player as 🔊 or 🔇 over P12; the full name on a long press or hover); it stops just above the open card (or the
   bottom bar) and scrolls if the cast is long. BUILT.
+- 14:06 to 14:08: **The mic panel is for the Events channel only.** Tom: "That control would only be for the group calls right? In discord
+  that would be one particular chsnel"; "Yes events Chanel only. There would be other channels for tribes and also one on ones." This
+  replaces "the same at ... a camp chat" (2026-12-13, 22:11): tribe channels and one on ones are never touched by it. For the Discord
+  bot later (Claude's note): a server mute follows a player into every voice channel, so the bot mutes only people in the Events
+  channel and unmutes them when they leave it. NOT BUILT (waits for the bot).
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
   yellow, brighter orange at the base and then ... a thin white outline ... pulse off of something when it lands perfect." So: no screen
   shake; a good hit sends a burst up the flame (spark phase: the tinder flares), the base colours brighten for a moment, and a perfect one
