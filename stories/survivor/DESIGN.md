@@ -6389,6 +6389,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 20:38 (call): what a juror keeps. A DECISION, NOT BUILT
+- Claude's pick; Tom: "Lock that in." A juror keeps their backpack at Ponderosa, but nothing in it does anything there. An unplayed idol
+  or advantage stays in it as a keepsake: it cannot be played or given to anyone still in the game (as on the show, it leaves the game
+  with them). Tribe gear (machete, pot, bucket ...) goes home to camp by itself, as when anyone leaves. Their laid mat stays at camp.
+
 ### 2026-12-13, 20:34 (call): a tie at the final vote goes by the show's rule. A DECISION, NOT BUILT
 - Tom: "we're gonna go by survivor rules. So just check the rules ... and that'll be how we run the event."
 - **The show's rule (checked):** two finalists tie and a third is outside the tie: the third joins the jury and casts the deciding vote
