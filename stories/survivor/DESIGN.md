@@ -6451,6 +6451,14 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   cast the vote they sent ahead, a RANDOM vote, or no vote. Claude's details (C): the host marks them Away in the vote list (not by
   itself from being offline); a random vote picks among those they could vote for (not themselves, not the immune; in a revote, only
   the tied); their torch is not lit and stays off the seat; the read shows their vote like any other.
+- 14:37 to 14:39 (call): **A no-show at a challenge. DECIDED, NOT BUILT.** Claude's options: count them as a sit-out and even up as usual
+  (Claude's pick), the tribe plays short, or a computer player plays (Claude: avoid). Tom: "let's do it the usual way where they just
+  aren't there. And then maybe there doesn't have to be like an automated way of handling it ... the host can just have the, the option
+  similar to the tribal council to do the steps so he ... can uh, sit people out in general ... I feel like sit outs maybe is just going
+  to be a part of the challenge ... if there's sit outs he may not have to really do anything except sit somebody out". Decided: a no-show
+  simply is not there; nothing automatic. Sit-outs become part of the Challenge event, a step like Tribal's (today they are set in
+  Settings, Players, outside the event): the host taps who sits out, and evens the numbers himself. Claude's details (C): the step
+  comes right after Bring them in, shows each tribe's count of who is there, and is skipped when nobody needs to sit out.
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter

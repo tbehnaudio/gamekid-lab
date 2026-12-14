@@ -376,7 +376,7 @@ See it all on `survivor_balance.html`.
 - Move under Tribes still moves anyone, any time. An event's buttons stay while any of its group is still there.
 - Where a player stands: in the game, voted out, on leave, on Exile, sitting out. One word a player.
 - Bring them in leaves behind anyone voted out, on leave or on Exile, lists them with why, and a tap adds one by hand (never someone voted out).
-- Sitting out: set in Settings, Players. They come along. It ends with that challenge.
+- Sitting out: set in Settings, Players. They come along. It ends with that challenge. TODO (2026-12-14, 14:39): a Sit out step in the Challenge event, after Bring them in; the host taps who sits out. A no-show is simply not there: nothing automatic.
 - Anyone moved off Exile, by an event or by Move, is back in the game.
 - Challenge event: pick the game, what it is for, and the prizes (Handed over, At camp, A trip away). Then Who won.
 - Immunity is always decided by the challenge.
