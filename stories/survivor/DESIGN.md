@@ -6396,6 +6396,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   past its line. The outlines are only used to place things and to draw the host's red lines.
 - **Build it for everyone at once** (Tom: "Yes", to camps and Ponderosa together): each player stops at the edge of the area they have
   been put in. To talk through before building: swimming between islands, visiting, the merge, the host's boat, and events.
+- **Every area with bounds, the challenge areas too** (03:47, Tom: "all the places that we already have them going should have the
+  boundaries turned on so people can't wander around past the area"): camps, Ponderosa, the challenge pads and fields, Tribal, the
+  oval. Wherever the host has put you, its edge holds you.
 
 ### 2026-12-14, 03:39 to 03:41 (call): carried by two, and crates join the list. DECISIONS, NOT BUILT
 - Searched first (Tom: "make sure we don't already have anything for this"): decided 2026-12-06 (the first to grab steers; the second
