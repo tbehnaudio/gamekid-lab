@@ -6409,6 +6409,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   button on the bottom bar beside the other tools (shows muted or open; a tap slides its panel up like the others); B, beside the search
   bar but hidden while a card or panel is open. Tom (12:24): "I like it on the bar." Decided: A. (Replaces "beside the search bar", 06:51;
   the search bar can go back to its full width? not asked.)
+  Then (12:24 to 12:25): asked if it could be part of Talk; Claude: it fits, but mics are worked mid-event with Events open. Tom (12:25):
+  "Make a seventh button, and then when you press it, instead of the card coming from the bottom, it'll be a little card, a skinny one
+  that comes from the upper right." Decided: a seventh button on the bottom bar (🎙️, muted or open shown on it); a tap slides a small,
+  skinny card in from the upper right (Open the floor, Mute all, a row per player), over whatever is open, Events included.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
   yellow, brighter orange at the base and then ... a thin white outline ... pulse off of something when it lands perfect." So: no screen
   shake; a good hit sends a burst up the flame (spark phase: the tinder flares), the base colours brighten for a moment, and a perfect one
