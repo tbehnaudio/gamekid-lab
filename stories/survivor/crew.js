@@ -2132,7 +2132,9 @@
     const hostSide = ($('main') && $('main').getAttribute('data-show')) !== 'game';
     if (!hostSide && callOpen) { callOpen = false; drawCallBox(); return; }
     const bar = $('#bar'), br = bar && bar.offsetParent ? bar.getBoundingClientRect() : null, top = (br && br.height ? Math.round(br.bottom) : 0) + 8;
-    callEl.style.top = top + 'px'; callEl.style.maxHeight = 'calc(100vh - ' + (top + 90) + 'px)';
+    const vis = e => e && e.offsetParent && e.getBoundingClientRect().height > 0, pan = $('#panel'), tl = $('#tools');   // stops just above the open card, or the bottom bar (Tom, 14:00)
+    const stop = vis(pan) && pan.getBoundingClientRect().top > top + 60 ? pan.getBoundingClientRect().top : vis(tl) ? tl.getBoundingClientRect().top : innerHeight;
+    callEl.style.top = top + 'px'; callEl.style.maxHeight = Math.max(80, Math.round(stop - top - 8)) + 'px';
     { const btn = $('#callbtn'); let pill = $('#callpill');   // a wide screen has no bottom bar: the same button floats at the upper right
       if (!pill) { pill = document.createElement('button'); pill.type = 'button'; pill.id = 'callpill'; pill.style.cssText = 'position:fixed;right:8px;top:8px;z-index:59;border:0;border-radius:14px;height:28px;padding:0 10px;background:rgba(28,28,30,.86);color:#fff;font:13px -apple-system,system-ui,sans-serif';
         pill.addEventListener('click', ev => { ev.stopPropagation(); callOpen = !callOpen; drawCallBox(); }); document.body.appendChild(pill); }
@@ -2144,19 +2146,22 @@
     if (btn && !btn._wired) { btn._wired = true; btn.addEventListener('click', ev => { ev.stopPropagation(); callOpen = !callOpen; drawCallBox(); }); }
     if (btn) { btn.classList.toggle('live', callLive()); btn.title = callLive() ? 'Mic live' : 'Muted'; }
     if (!callEl) { callEl = document.createElement('div'); callEl.id = 'callbox';
-      callEl.style.cssText = 'position:fixed;right:8px;top:56px;width:112px;z-index:60;font:12px -apple-system,system-ui,sans-serif;background:#fff;color:#111;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.35);padding:4px;overflow:auto;transition:transform .22s ease,visibility .22s;visibility:hidden;transform:translateX(calc(100% + 16px))';
-      document.body.appendChild(callEl); window.addEventListener('resize', () => setTimeout(callPlace, 50)); }
-    const C = callState(), b = (txt, id, on, fn) => { const e = document.createElement('button'); e.type = 'button'; if (id) e.id = id; e.textContent = txt; e.style.cssText = 'display:block;width:100%;text-align:left;border:0;border-radius:10px;padding:3px 7px;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:inherit;background:' + (on ? '#0a66d8;color:#fff' : '#e3e3e8;color:#111'); e.addEventListener('click', ev => { ev.stopPropagation(); fn(); }); return e; };
+      callEl.style.cssText = 'position:fixed;right:8px;top:56px;width:54px;z-index:60;font:10px -apple-system,system-ui,sans-serif;background:#fff;color:#111;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.35);padding:3px;overflow:auto;transition:transform .22s ease,visibility .22s;visibility:hidden;transform:translateX(calc(100% + 16px))';
+      document.body.appendChild(callEl); window.addEventListener('resize', () => setTimeout(callPlace, 50)); setInterval(() => { if (callOpen) callPlace(); }, 300); }
+    /* A THIN RAIL (Tom, 14:00: "By half even more. like the sidebar tool tab on Adobe"): one square button each, an icon over a short word */
+    const C = callState(), b = (icon, word, title, id, on, fn) => { const e = document.createElement('button'); e.type = 'button'; if (id) e.id = id; e.title = title; e.setAttribute('aria-label', title);
+      e.innerHTML = '<span style="display:block;font-size:17px;line-height:19px">' + icon + '</span><span style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + word + '</span>';
+      e.style.cssText = 'display:block;width:48px;border:0;border-radius:9px;padding:3px 1px;margin:2px 0;font:inherit;text-align:center;background:' + (on ? '#0a66d8;color:#fff' : '#e3e3e8;color:#111'); e.addEventListener('click', ev => { ev.stopPropagation(); fn(); }); return e; };
     callEl.innerHTML = '';
-    { const hd = document.createElement('div'); hd.style.cssText = 'display:flex;align-items:center;gap:4px;padding:0 2px 2px'; const x = document.createElement('button'); x.type = 'button'; x.id = 'callshut'; x.textContent = '✕'; x.setAttribute('aria-label', 'Close');
-      x.style.cssText = 'border:0;background:none;font-size:17px;color:#8e8e93;width:28px;height:26px;padding:0'; x.addEventListener('click', ev => { ev.stopPropagation(); callOpen = false; drawCallBox(); });   // the X left of the title (2026-12-11)
-      const t = document.createElement('b'); t.textContent = 'Mics'; hd.appendChild(x); hd.appendChild(t); callEl.appendChild(hd); }
-    callEl.appendChild(b('Open floor', 'callfloor', C.floor, () => callSet(c => { c.floor = true; }, 'The floor is open')));
-    callEl.appendChild(b('Mute all', 'callmute', !callLive(), () => callSet(c => { c.floor = false; c.open = {}; }, 'Everyone muted')));
+    { const x = document.createElement('button'); x.type = 'button'; x.id = 'callshut'; x.textContent = '✕'; x.setAttribute('aria-label', 'Close');
+      x.style.cssText = 'display:block;width:48px;height:24px;border:0;background:none;font-size:15px;color:#8e8e93;padding:0'; x.addEventListener('click', ev => { ev.stopPropagation(); callOpen = false; drawCallBox(); }); callEl.appendChild(x); }
+    callEl.appendChild(b('📢', 'Floor', 'Open the floor', 'callfloor', C.floor, () => callSet(c => { c.floor = true; }, 'The floor is open')));
+    callEl.appendChild(b('🔇', 'All', 'Mute all', 'callmute', !callLive(), () => callSet(c => { c.floor = false; c.open = {}; }, 'Everyone muted')));
+    const short = w => { const m = /^(\S)\S*\s+(\d+)$/.exec(w); return m ? m[1] + m[2] : w.slice(0, 5); };   // PLAYER 12 → P12
     const here = gath ? gath.list.map(o => o.p) : [], rest = people.filter(p => p.cast && !p.cast.gone && !here.includes(p));
     here.concat(rest).filter(p => p.cast && !p.cast.gone).forEach(p => { const on = C.floor || !!C.open[p.who];
-      const e = b((on ? '🔊 ' : '🔇 ') + p.who, 'call-' + p.who.replace(/\W/g, ''), on, () => callSet(c => { if (c.floor) { c.floor = false; people.forEach(q => { if (q.cast) c.open[q.who] = true; }); } if (c.open[p.who]) delete c.open[p.who]; else c.open[p.who] = true; }, (callState().open[p.who] ? 'Muted ' : 'Mic to ') + p.who));
-      e.setAttribute('data-call', p.who); if (here.includes(p)) e.style.fontWeight = '600'; callEl.appendChild(e); });
+      const e = b(on ? '🔊' : '🔇', short(p.who), p.who, 'call-' + p.who.replace(/\W/g, ''), on, () => callSet(c => { if (c.floor) { c.floor = false; people.forEach(q => { if (q.cast) c.open[q.who] = true; }); } if (c.open[p.who]) delete c.open[p.who]; else c.open[p.who] = true; }, (callState().open[p.who] ? 'Muted ' : 'Mic to ') + p.who));
+      e.setAttribute('data-call', p.who); if (here.includes(p)) e.style.fontWeight = '700'; callEl.appendChild(e); });
     callPlace();
   }
   setTimeout(drawCallBox, 0);

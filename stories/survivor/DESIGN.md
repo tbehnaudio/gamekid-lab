@@ -6433,6 +6433,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   bottom-bar button, red dot live, gray dot not, its skinny card from the upper right staying open while tabs change. Test: `batch14_test.py`.
 - 13:52: Tom: "Way thinner on the mic thing. And leave the search smaller". Decided: the mic card about two thirds as wide (112 px, "Open
   floor"; long names cut with dots); the search bar stays half width. BUILT.
+- 14:00: Tom: "Thinner. By half even more. like the sidebar tool tab on Adobe or something. And it shouldn't extend all the way into the
+  card space. Just right up to it. Below it, I mean." Decided: a thin rail (54 px), one square button each, an icon over a short word
+  (📢 Floor, 🔇 All, a player as 🔊 or 🔇 over P12; the full name on a long press or hover); it stops just above the open card (or the
+  bottom bar) and scrolls if the cast is long. BUILT.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
   yellow, brighter orange at the base and then ... a thin white outline ... pulse off of something when it lands perfect." So: no screen
   shake; a good hit sends a burst up the flame (spark phase: the tinder flares), the base colours brighten for a moment, and a perfect one
