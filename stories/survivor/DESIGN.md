@@ -6409,7 +6409,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - Tom: "I'm pretty sure that the computer players still are not earning scores. Or at least the scoreboard's not reflecting it."
 - First look (C): the score does count them (food, water, sleep, doer, by the host's page), but each starts empty and earns food and
   water only once it has eaten or drunk; in a 20-second demo only building had paid (doer). A longer run is needed to see whether they
-  eat and drink as they should and whether the Score tab shows it. On the list, after the batch 6 talk.
+  eat and drink as they should and whether the Score tab shows it. **Parked until Tom asks for it** (22:03: "Don't do that until we
+  specifically say to do it ... it's not really affecting it that much").
 
 ### 2026-12-13, 21:57 (call): fire-making, a computer player. A DECISION, NOT BUILT
 - Claude's pick; Tom: "Yeah, that works." A computer player makes fire by itself at a random speed inside the race's range (3 to 5
