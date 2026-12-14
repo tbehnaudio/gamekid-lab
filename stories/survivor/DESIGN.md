@@ -6389,6 +6389,12 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-14, 11:35: the ceremony stage, a fix. BUILT
+- Found on a look at the screen: Light the torches stayed locked behind Bring them in, and Bring them in is only done once everyone is
+  seated, which waits on the ceremony. A stage can now be open without the ones before it done (events.js `any`, checked by
+  tools/check_survivor_events.js); the lock line says "The torches are not lit yet." while they stand. Tests: torch_routine (the button is
+  there while they stand; screenshot b13_light), tribal_play, boot, batch5_host.
+
 ### 2026-12-14, 11:05 to 11:06 (typed): the ceremony is its own stage ("A"). BUILT (batch 13)
 - Tom: "New stage?" Claude: yes, or a button inside Bring them in (B, Claude's pick). Tom (11:06): "A".
 - Built: Tribal's stages are Bring them in, LIGHT THE TORCHES, Talk, Fire-making, Vote, Read the votes, Send home (events.js). The stage
