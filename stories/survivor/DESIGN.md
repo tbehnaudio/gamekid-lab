@@ -6389,6 +6389,13 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-14, 08:56 onward (call): fire-making, smoother and better. LOGGED, NOT BUILT (the call is still on)
+- Tom (08:56, typed, after playing it): "We can make it smoother and better. Let's discuss the timing and the setup and the swiping and the
+  rhythm and the angle and the shavings." Claude told him how it works without the solution (the hidden pace, the stroke's numbers).
+- Angle (09:01): "I felt like the knife was at the wrong angle." "I feel like the stone should be more pointing at the target. and the knife
+  should be perpendicular to the stone." So: the flint is angled with its point toward the tinder (where the sparks should land), and the
+  knife strikes it at a right angle to the stone.
+
 ### 2026-12-14, 08:25 (call): the host's race did not open. A BUG, FIXED (batch 10)
 - Tom: "I see the host there now, but it didn't take me to the game. It just took me back onto the map where my player was."
 - Cause: his own game was not yet stepped into when he pressed GO. The race screen opened while it was still being set down on the map, and
