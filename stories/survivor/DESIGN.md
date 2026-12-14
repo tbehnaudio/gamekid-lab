@@ -6399,6 +6399,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **Every area with bounds, the challenge areas too** (03:47, Tom: "all the places that we already have them going should have the
   boundaries turned on so people can't wander around past the area"): camps, Ponderosa, the challenge pads and fields, Tribal, the
   oval. Wherever the host has put you, its edge holds you.
+- **The water is already held** (Tom: "I'm pretty sure the buoys already do that"; checked, so): swimmers and rafts keep inside their own
+  camp's buoy rope (game_swim.js), which stops at the camp's line. The new edge-stop is for walking on land only.
+- **Visiting: your edge is wherever the host last put you** (03:48, Tom: "That's correct"). A player the host moves takes on that place's
+  edge until he moves them again. If he forgets, they stay held there.
 
 ### 2026-12-14, 03:39 to 03:41 (call): carried by two, and crates join the list. DECISIONS, NOT BUILT
 - Searched first (Tom: "make sure we don't already have anything for this"): decided 2026-12-06 (the first to grab steers; the second
