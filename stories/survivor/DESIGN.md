@@ -6398,8 +6398,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   toward the tinder, roughly, not pointed dead at it.
 - The knife's look (09:01): "Knife needs to look more like a knife." A clear blade and handle (stand-in art still, but reads as a knife).
 - Rhythm of the strokes (09:02): "when it comes to making a fire for real, you kind of have to do like a few spark strokes in a row that are
-  smooth and rhythmic. instead of just one". So: the tinder catches from a run of smooth, even strokes in a row, not from good strokes added
-  up whenever.
+  smooth and rhythmic. instead of just one". REPLACED at once (09:02): "Maybe not a run of smooth strokes, I think maybe you had it right
+  because sometimes it is just that one smooth, nice swipe that gets you. a good run of sparks, and then that's what does it." So: no run in
+  a row required; good strokes still add up as now, and one really smooth swipe (a big run of sparks) can be the one that catches it.
 - A (09:02): "I pressed A, and A actually sparked it ... could you look and make sure ... if A is actually doing anything in the game?"
   Checked (Claude): yes. A was put in for a keyboard and the tests: in the sparks part every A press is a stroke, and any press more than a
   quarter of a second after the last counts as a GOOD one; in the feeding part every A press is a shaving. So on the phone A is a shortcut
