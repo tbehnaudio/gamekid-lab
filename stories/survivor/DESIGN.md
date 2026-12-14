@@ -6433,6 +6433,19 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   away. We wouldn't put in text. It would just be the reward of seeing it like flash brighter. and you starting to realize like, oh, it's the
   pulse." So: the embers pulse at the right pace, a medium pulse (noticeable, not loud); no words, no marker; a shaving on the pulse flashes
   brighter. The pace stays hidden in that nothing says it; the pulse is there to be discovered.
+- The perfect hit (09:15, Tom): "if you start too far away and you start going fast, then that's going to be a bad hit ... A perfect hit would
+  be you have to bring the knife blade to the top of the flint and basically stop before you swipe. Then swipe smooth, steady at the right
+  pace, and follow through at the right amount of follow through. So not stopping too soon after, or following through all the way, but
+  having just a very medium follow through." Three parts: SET (blade at the top of the flint, a stop), STROKE (smooth, steady, at the right
+  speed), FOLLOW-THROUGH (medium: not cut short, not all the way). A run-up from far away, fast, is a bad hit. He asked for more research.
+- Research (Claude, 09:16): the show's way, a blade scraped down a ferro-type rod, matches him. Ferro advice: the scraper set at about 45
+  degrees at the TOP of the rod, firm controlled strokes (a match-like flick is the novice's mistake), short strokes, and stop before the end
+  of the rod. Old flint and steel is taught both ways (a long accelerating swing, or a glancing downward strike), so the ferro way is the
+  one to follow. Game side: a swipe (steady, stops near a point) against a flick (fast, stops anywhere); his perfect hit is a swipe.
+  Tricks offered: the knife "sets" when held still at the top for a moment (a small glint, no words); speed judged over the middle stretch
+  only, steadiness counted (an even speed beats a jerky one); a follow-through band just past the flint, graded medium best; all three into
+  one grade; a short trail of the swipe left behind.
+
 
 ### 2026-12-14, 08:25 (call): the host's race did not open. A BUG, FIXED (batch 10)
 - Tom: "I see the host there now, but it didn't take me to the game. It just took me back onto the map where my player was."
