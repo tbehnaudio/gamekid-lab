@@ -6494,6 +6494,17 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
     game); the default is total until Tom talks with the production host. Claude's note: totals are only fair when the numbers are even
     (the sit-outs do that live); for an own-time game a no-show makes a total look better or worse, and Prime time's tribes of 2, 3 or 4
     would make totals lopsided. The two formats Tom means: Survivor Fantasy Live and Prime time (2026-12-07, 13:26).
+- 14:49 to 14:51 (call): **Loose ends, and the journal. DECIDED, NOT BUILT.** Claude listed five things still marked open (a journal lying
+  about; resting by day; the fire's pay after the merge; the pause before a stroke; the bench's pay for two). On the first, Tom: "I think
+  that we decided that the journal should stay in the backpack and it should replace the note in the upper right corner. I think that
+  still hasn't been done yet." Checked: right; the journal never leaves you (2026-12-13, 12:00; nobody else reads it, 12:03), so a journal
+  lying about cannot happen, and it is NOT done: today it sits in the first of the nine squares and the upper right button is still the
+  paper (screenshot). Then: "notes go directly to the journal. in their own little area. They don't go into the backpack inventory." And:
+  "I want the journal to have tabs on the left side that say where each category of thing is because flipping is crazy." Decided:
+  (1) the journal takes the upper right button of the backpack, out of the nine squares; (2) a note goes straight into the journal, to its
+  own section, never into the backpack's squares; (3) tabs down the left side of the book, one a section, tap to jump. Claude's sections
+  (C): Notes (yours and ones handed to you), Mail (tree mail and the host's), Schedule (inside the journal, as 2026-12-11 said), Key (the
+  score sheet).
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
