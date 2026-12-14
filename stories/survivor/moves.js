@@ -97,7 +97,8 @@
        A2  puts down what he holds. Empty-handed it picks up what he faces, the same as A. One press: nothing is held down, and
            nothing flies to him from a distance. */
   function hitA() { if (G.survivorCritterGrab && G.survivorCritterAhead && G.survivorCritterAhead()) { G.survivorCritterGrab(); return; }
-    if (G.survivorOfferA && G.survivorOfferA()) return;       // facing a player: give what you hold, or take what they hold out (data.js, GIVING FROM THE HAND)   // a lizard in front: it darts off (game_body.js, LIZARDS AND SNAKES)
+    if (G.survivorOfferA && G.survivorOfferA()) return;
+    if (G.survivorNoteA && G.survivorNoteA()) return;          // a note lying there: read it, full screen (data.js)       // facing a player: give what you hold, or take what they hold out (data.js, GIVING FROM THE HAND)   // a lizard in front: it darts off (game_body.js, LIZARDS AND SNAKES)
 
     const q0 = facing(null);                             // A never turns him: it acts on what he faces, as A always did
     if (q0.kind === 'loose' && H() && H().grab()) return;                      // a thing lying there: into the hands
@@ -119,7 +120,7 @@
     if (!G.S.flags.packAt) { G.survivorPackShake = Date.now(); G.audio.sfx('bump'); return true; }
     if (G.things.blocked(G.mapId, q.x, q.y) || (G.SWIM_SOLID || G.SOLID).has(G.map.t[q.y][q.x])) { G.audio.sfx('bump'); return true; }
     const d = DIRS[P.dir]; P.mx = d[0]; P.my = d[1]; P.prog = 0; P.moving = true; P.speed = 1; G.audio.sfx('door'); return true; }
-  function putDown() { const h = H(); if (!h) return; if (h.hand()) { h.setDown(); return; } if (G.survivorPlansLift && G.survivorPlansLift()) return; if (G.survivorBoxGrab && G.survivorBoxGrab()) return;   /* the shelter's spot, not yet agreed: it comes back up as the plans (data.js) */ facing(['loose']); if (h.grab()) return;
+  function putDown() { const h = H(); if (!h) return; if (h.hand()) { h.setDown(); return; } if (G.survivorPlansLift && G.survivorPlansLift()) return; if (G.survivorBoxGrab && G.survivorBoxGrab()) return; if (G.survivorNoteGrab && G.survivorNoteGrab()) return;   /* the shelter's spot, not yet agreed: it comes back up as the plans (data.js) */ facing(['loose']); if (h.grab()) return;
     if (G.HOSTMODE && G.S.flags.swordHip && G.survivorHands.toHand('sword')) { G.S.flags.swordHip = false; G.survivorWear && G.survivorWear(); G.audio.sfx('select'); G.autosave && G.autosave(); return; }   // Zorro: nothing to pick up, so the sword comes from his hip
     G.audio.sfx('bump'); }
   /* ZORRO'S HIP (Tom, 2026-12-12, 23:21: "Let's have pressing and holding A2 put it on the hip"; 23:22: with empty hands the same draws it, here a

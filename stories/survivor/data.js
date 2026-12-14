@@ -20,7 +20,7 @@
   const C = G.C;
   const wire = {};                                               // a box other files may read and set: wire.lastSent (what the host was last told; '' to tell it again)
   /* THE DOORWAY for the game's other files (game_body.js, game_fire.js, game_fishing.js): what they read of this one, each a getter, read when used */
-  const GAME = { get wire() { return wire; }, get F() { return F; }, get ISLAND() { return ISLAND; }, get gain() { return gain; }, get crew() { return crew; }, get crewSave() { return crewSave; }, get drop() { return drop; }, get work() { return work; }, get packView() { return packView; }, get DAY_MS() { return DAY_MS; }, get mix() { return mix; }, get thingTile() { return thingTile; }, get meName() { return meName; }, get hasTool() { return hasTool; }, get deed() { return deed; }, get layAt() { return layAt; }, get liftAt() { return liftAt; }, get doer() { return doer; }, get onRaft() { return () => { if (F().raft) return true; const P = G.player, c = P && crewAt(G.mapId, P.tx, P.ty); return !!c && c.kind === 'raft'; }; }, get crewAt() { return crewAt; }, get WORD() { return WORD; }, get K() { return K; }, get FOOD() { return FOOD; }, get flintAgain() { return flintAgain; }, get SMART_WORD() { return SMART_WORD; }, get cut() { return cut; }, get ground() { return ground; }, get lvlAt() { return lvlAt; }, get ts() { return ts; }, get groundTake() { return groundTake; }, get keep() { return keep; }, get lyingAt() { return lyingAt; }, get tell() { return m => { if (chan) chan.postMessage(m); }; }, get say() { return say; }, get tellMine() { return tellMine; }, get STEP_NAME() { return STEP_NAME; }, get THIRST_NAME() { return THIRST_NAME; } };
+  const GAME = { get wire() { return wire; }, get F() { return F; }, get ISLAND() { return ISLAND; }, get gain() { return gain; }, get crew() { return crew; }, get crewSave() { return crewSave; }, get drop() { return drop; }, get work() { return work; }, get packView() { return packView; }, get DAY_MS() { return DAY_MS; }, get mix() { return mix; }, get thingTile() { return thingTile; }, get meName() { return meName; }, get hasTool() { return hasTool; }, get deed() { return deed; }, get layAt() { return layAt; }, get liftAt() { return liftAt; }, get doer() { return doer; }, get onRaft() { return () => { if (F().raft) return true; const P = G.player, c = P && crewAt(G.mapId, P.tx, P.ty); return !!c && c.kind === 'raft'; }; }, get crewAt() { return crewAt; }, get WORD() { return WORD; }, get K() { return K; }, get FOOD() { return FOOD; }, get flintAgain() { return flintAgain; }, get SMART_WORD() { return SMART_WORD; }, get cut() { return cut; }, get ground() { return ground; }, get lvlAt() { return lvlAt; }, get ts() { return ts; }, get groundTake() { return groundTake; }, get keep() { return keep; }, get lyingAt() { return lyingAt; }, get tell() { return m => { if (chan) chan.postMessage(m); }; }, get say() { return say; }, get tearOut() { return tearOut; }, get tellMine() { return tellMine; }, get STEP_NAME() { return STEP_NAME; }, get THIRST_NAME() { return THIRST_NAME; } };
   const say = (t, o) => G.say(t, o);
   const F = () => G.S.flags;
   G.overlays = G.overlays || [];
@@ -906,7 +906,7 @@
     const P = G.player, f = F();
     const out = G.map.world ? { x: G.map.world.x0 + P.tx + P.mx, y: G.map.world.y0 + P.ty + P.my } : null;   // out on the big island: the place in whole-island tiles
     tellMine();
-    const msg = { t: 'pos', me: meName(), tools: toolsHeld(), holds: holdsList(), who: G.HOSTMODE ? 'HOST' : 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, seat: f.seat || null, chair: f.chair || null, crouch: !!(G.survivorCrouching && G.survivorCrouching()), torch: f.hand === 'torch_l' ? 'lit' : f.hand === 'torch' ? 'hand' : (f.torch || 0) > 0 ? 'pack' : f.torchSet ? 'holder' : null, carry: BOXES[f.hand] ? f.hand : null, look: G.survivorPose ? G.survivorPose() : null, has: (f.finds || []).map(n => n.name), belly: stepOf(belly().v), fed: Math.round(belly().fed * 10) / 10, thirst: thirstLvl(), drank: Math.round(thirst().fed * 100) / 100, deeds: f.deeds || null, doer: f.doer || null, diary: JOURNAL.written() ? f.diary : null };
+    const msg = { t: 'pos', me: meName(), tools: toolsHeld(), holds: holdsList(), who: G.HOSTMODE ? 'HOST' : 'YOU', map: G.mapId, x: P.tx + P.mx, y: P.ty + P.my, world: out, dir: P.dir, pace: P.moving ? (P.speed || 2) : 0, pack: !f.packAt, packAt: f.packAt, matAt: f.matAt, seat: f.seat || null, chair: f.chair || null, crouch: !!(G.survivorCrouching && G.survivorCrouching()), torch: f.hand === 'torch_l' ? 'lit' : f.hand === 'torch' ? 'hand' : (f.torch || 0) > 0 ? 'pack' : f.torchSet ? 'holder' : null, carry: BOXES[f.hand] ? f.hand : null, look: G.survivorPose ? G.survivorPose() : null, has: (f.finds || []).map(n => n.name), belly: stepOf(belly().v), fed: Math.round(belly().fed * 10) / 10, thirst: thirstLvl(), drank: Math.round(thirst().fed * 100) / 100, deeds: f.deeds || null, doer: f.doer || null, diary: JOURNAL.written() ? JOURNAL.mine() : null };   // the host and crew read it (production: 2026-12-13)
     const key = JSON.stringify(msg); if (key === wire.lastSent) return;
     wire.lastSent = key; msg.at = Date.now(); chan.postMessage(msg);
     if (!G.HOSTMODE) try { localStorage.setItem('survivor-presence', JSON.stringify(msg)); } catch (e) { /* fine */ }
@@ -1019,7 +1019,7 @@
       return async () => { await say('A key!'); if (g.text) await say(g.text, { name: 'KEY' }); G.autosave(); };
     }
     if (l.item === 'note') {
-      f.notes = (f.notes || []).concat([g.text || '']); G.audio.sfx('select');
+      JOURNAL.add({ by: '', title: g.name || '', text: g.text || '' }); G.audio.sfx('select');   // a found note is a page of your journal (2026-12-13)
       return async () => { await say('A note. It says:'); await say(g.text || 'Nothing. It is blank.', { name: 'NOTE' }); G.autosave(); };
     }
     f[l.item] = (f[l.item] || 0) + 1; G.audio.sfx(l.item === 'advantage' ? 'win' : 'select');
@@ -1060,10 +1060,9 @@
     if (idols === 1) l.push('A hidden immunity idol'); else if (idols) l.push('Hidden immunity idols: ' + idols);
     if (f.advantage) l.push('Advantages: ' + f.advantage);
     (f.finds || []).forEach(n => l.push('\n' + n.name + '\n' + (n.text || '')));        // each named one, and what it does
-    if (f.notes && f.notes.length) l.push('Notes: ' + f.notes.length);
     PILE.forEach(q => { if (f[q[0]]) l.push(q[1] + ': ' + f[q[0]]); });
     Object.keys(f.carry || {}).forEach(k => { const c = f.carry[k]; if (c.n) l.push(c.name + ': ' + c.n); });   // carried whole, by name
-    if (JOURNAL.written()) l.push('\nJOURNAL\n' + JOURNAL.text(f.diary));   // whoever looks in the backpack can read it (Tom, 2026-12-11)
+    /* (the journal is not shown: nobody reads it but its owner and production, 2026-12-13, 11:12 on; it was open to whoever looked in, 2026-12-11) */
     return l.length ? l.join('\n') : 'Empty, apart from sand.';
   }
   G.packInside = inside;
@@ -1108,7 +1107,7 @@
   function receive(d) {                                          // a thing given into this backpack: by the host, or by a player beside you (gifts)
       /* ANY ITEM, WHOLE (Tom, 2026-12-03: "I want all items to be able to go into the backpack ... And be taken out of the backpack. As
          a whole item"). What the game knows counts as itself; anything else (a fire pit, a fern) is carried whole, by name. */
-      const f = F(); if (d.find) (f.finds = f.finds || []).push(Object.assign({ name: d.find.name, text: d.find.text || '', item: d.find.item || 'note' }, d.find.key ? { key: d.find.key } : {})); else if (d.item === 'idol') f.moreIdols = (f.moreIdols || 0) + 1; else if (d.item === 'note') f.notes = (f.notes || []).concat(['']); else if (WORD[d.item]) f[d.item] = (f[d.item] || 0) + 1;
+      const f = F(); if (d.find) (f.finds = f.finds || []).push(Object.assign({ name: d.find.name, text: d.find.text || '', item: d.find.item || 'note' }, d.find.key ? { key: d.find.key } : {})); else if (d.item === 'idol') f.moreIdols = (f.moreIdols || 0) + 1; else if (d.item === 'note') JOURNAL.add({ by: d.from || '', text: d.text || '' }); else if (WORD[d.item]) f[d.item] = (f[d.item] || 0) + 1;
       else { f.carry = f.carry || {}; const c = f.carry[d.item] = f.carry[d.item] || { name: d.name || d.item, n: 0 }; c.n++; }
       const w = WORD[d.item] || String(d.name || d.item).toUpperCase(); G.toast(GIVEN(d.item) + w); G.audio.sfx('select'); wire.lastSent = ''; if (G.autosave) G.autosave();
   }
@@ -1153,17 +1152,17 @@
     const o = offerTo(n);
     if (o) {                                                     // taking what they hold out
       if (f.hand) { if (!stow(true)) { const at = besideFree(); if (!at || lugged(f.hand) || NEEDS_BOX[f.hand]) { G.audio.sfx('bump'); return true; } const rec = Object.assign(ISLAND.where(G.mapId, at.x, at.y), { item: f.hand }); f.hand = null; groundAdd(rec); layAt(rec, rec.item); } }
-      o.taken = Date.now(); f.hand = o.item; lifting = { t0: G.tick }; G.audio.sfx('select'); crewSave(); wire.lastSent = ''; G.autosave(); return true; }
+      o.taken = Date.now(); f.hand = o.item; if (o.item === 'note') f.handNote = o.page || { by: o.from, text: '' }; lifting = { t0: G.tick }; G.audio.sfx('select'); crewSave(); wire.lastSent = ''; G.autosave(); return true; }
     const id = f.hand; if (!id || GIFT_NO(id)) return false;
     if (SECRET_GIFT[id] && G.survivorVotesRead) { G.audio.sfx('bump'); return true; }
     if (n.cpu) { (crew.gifts = crew.gifts || []).push({ id: 'g' + Date.now().toString(36) + Math.floor(Math.random() * 1e4), to: n.who, from: me, item: id, t: Date.now() }); f.hand = null; G.audio.sfx('select'); crewSave(); wire.lastSent = ''; G.autosave(); return true; }   // a computer player takes it at once
     crew.offers = offers().filter(r => r.from !== me);
-    const P = G.player; offers().push({ id: 'o' + Date.now().toString(36) + Math.floor(Math.random() * 1e4), from: me, to: n.who, item: id, at: { map: G.mapId, x: P.tx, y: P.ty }, t: Date.now() });
+    const P = G.player; offers().push(Object.assign({ id: 'o' + Date.now().toString(36) + Math.floor(Math.random() * 1e4), from: me, to: n.who, item: id, at: { map: G.mapId, x: P.tx, y: P.ty }, t: Date.now() }, id === 'note' && f.handNote ? { page: Object.assign({}, f.handNote) } : {}));
     G.audio.sfx('move'); crewSave(); return true; };
   function offerWatch() {                                          // the giver's game keeps its offer honest
     if (!G.S || G.HOSTMODE || !crew.offers || !crew.offers.length || !G.player) return; const me = meName(), f = F(), P = G.player; let ch = false;
     crew.offers = crew.offers.filter(o => { if (o.from !== me) return true;
-      if (o.taken) { if (f.hand === o.item) { f.hand = null; wire.lastSent = ''; G.autosave(); } ch = true; return false; }
+      if (o.taken) { if (f.hand === o.item) { f.hand = null; if (o.item === 'note') f.handNote = null; wire.lastSent = ''; G.autosave(); } ch = true; return false; }
       const n = G.npcs.find(k => k.who === o.to && k.map === G.mapId && !k.hidden), near = n && Math.max(Math.abs(n.tx - P.tx), Math.abs(n.ty - P.ty)) <= 1;
       if (f.hand !== o.item || G.mapId !== o.at.map || P.tx !== o.at.x || P.ty !== o.at.y || !near) { ch = true; return false; } return true; });
     if (ch) crewSave(); }
@@ -1187,7 +1186,7 @@
     const no = () => { G.audio.sfx('bump'); G.survivorPackShake = Date.now(); return false; };
     if (f.packAt) return no();
     if (id === 'fishgear' && f.spearFish > 0) { if (!spearOff()) return no(); G.audio.sfx('select'); wire.lastSent = ''; G.autosave(); return true; }
-    if (GIFT_NO(id) && !OWNED[id] && id !== 'mat') return no();
+    if (GIFT_NO(id) && !OWNED[id] && id !== 'mat' && id !== 'note') return no();
     return stow(true) ? (wire.lastSent = '', true) : no(); };
   G.survivorCrewSave = () => { crewSave(); wire.lastSent = ''; };
   G.survivorSink = (item, wx, wy, more) => { (crew.seabed = crew.seabed || []).push(Object.assign({ x: wx, y: wy, item, by: meName(), t: Date.now() }, more || {})); crewSave(); wire.lastSent = ''; };
@@ -1205,12 +1204,13 @@
     const each = (n, sl) => { for (let i = 0; i < n; i++) out.push(sl); }, sp = id => !!SPECIAL[id];
     PILE.forEach(q => { if (f[q[0]] > 0 && EDIBLE(q[0])) each(f[q[0]], { icon: q[0], n: 1, name: WORD[q[0]] || q[1].toUpperCase(), eat: q[0], take: q[0] }); });
     PILE.forEach(q => { if (f[q[0]] > 0 && !EDIBLE(q[0]) && q[0].indexOf('canteen') !== 0) each(f[q[0]], Object.assign({ icon: q[0], n: 1, name: WORD[q[0]] || q[1].toUpperCase(), says: 'Use it out on the set.', take: q[0] }, sp(q[0]) ? { spec: true, free: true } : {})); });
+    JOURNAL.written();                                             // (brings notes and pages from before into the book, once)
     out.push(JOURNAL.slot());                                      // THE JOURNAL (game_journal.js): always there, after the things, and it takes no square of the nine
     each(idols, { icon: 'idol', n: 1, name: 'HIDDEN IDOL', says: 'Play it at Tribal Council.', give: 'idol', spec: sp('idol'), free: sp('idol') });
     each(f.advantage || 0, { icon: 'advantage', n: 1, name: 'ADVANTAGE', says: 'Keep it secret.', give: 'advantage', spec: sp('advantage'), free: sp('advantage') });
     (f.finds || []).forEach((n, i) => { const k = n.item === 'wbuff' ? 'wbuff' : n.item === 'idol' || n.item === 'advantage' || n.item === 'note' || n.item === 'key' ? n.item : 'note', s = k === 'wbuff' || sp(k);
       out.push(Object.assign(n.item === 'wbuff' ? { icon: 'wbuff', n: 1, name: 'WRAPPED BUFF', wbuff: true, says: 'Open it.' } : { icon: k, n: 1, name: String(n.name || 'A FIND').toUpperCase(), read: [n.name, n.text || ''], give: 'find', find: n }, s ? { spec: true, free: true } : {})); });
-    (f.notes || []).forEach((t, i) => out.push({ icon: 'note', n: 1, name: 'NOTE', read: ['NOTE', t || 'Nothing is written on it.'], give: 'note', note: i, spec: sp('note'), free: sp('note') }));
+    /* (a note is a page in the journal now, never a thing in the backpack: 2026-12-13) */
     return out;
   }
   /* the backpack as the screen lays it out: the squares (at least nine, three to a row), then the special space after them, three to a row */
@@ -1322,6 +1322,18 @@
     G.SURVIVOR_VIEW.pack({ at: q.at, r: q.r, c: q.c, k: q.k, s: q.s, top: q.top, slots: q.slots, gridN: q.slots.gridN || PACK.slots, gone, mat: hasMat(), hand: f.hand, pockets: pockets(), PV, SIDE, SP, name, line, act });
   });
 
+  /* A PAGE TORN OUT OF THE JOURNAL (Tom, 2026-12-13, 16:17: "Lock it in"): into your hand as a note, a wrapped parcel. What you held goes into the
+     backpack (a note: back into the journal), or beside you if there is no room. false: nothing could be done (the page stays). */
+  function tearOut(p) { const f = F();
+    if (f.hand && !stow(true)) { const at = besideFree(); if (!at || lugged(f.hand) || NEEDS_BOX[f.hand]) { G.audio.sfx('bump'); return false; } const rec = Object.assign(ISLAND.where(G.mapId, at.x, at.y), { item: f.hand }); f.hand = null; groundAdd(rec); layAt(rec, rec.item); }
+    f.hand = 'note'; f.handNote = { by: p.by || '', t: p.t || Date.now(), title: p.title || '', text: p.text || '' }; lifting = { t0: G.tick }; wire.lastSent = ''; G.autosave(); return true; }
+  /* A NOTE LYING THERE: A reads it, anyone (16:18); A2 takes it, its owner only; one nobody owns (a host's, hidden) goes to whoever finds it
+     (2026-12-13, 11:12 on; 18:51, "Both are good"). It shows as a wrapped parcel (story_art.js, note). */
+  const noteAhead = () => { if (!G.player || !G.map) return null; const q = front(), w = ISLAND.where(G.mapId, q.x, q.y); return ground().find(o => same(o, w) && o.item === 'note' && o.page) || null; };
+  G.survivorNoteA = () => { const g = noteAhead(); if (!g) return false; G.runScript(() => JOURNAL.read(g.page)); return true; };
+  G.survivorNoteGrab = () => { const g = noteAhead(); if (!g || F().hand) return false; if (g.owner && g.owner !== meName()) { G.audio.sfx('bump'); return true; }
+    const w = { map: g.map, x: g.x, y: g.y }; groundTake(w); liftAt(w); F().hand = 'note'; F().handNote = Object.assign({}, g.page); lifting = { t0: G.tick }; G.audio.sfx('select'); wire.lastSent = ''; G.autosave(); return true; };
+  G.survivorNoteLine = () => { const g = noteAhead(); if (!g) return ''; return !F().hand && (!g.owner || g.owner === meName()) ? '{A} READ  {A2} TAKE' : '{A} READ'; };
   const JOURNAL = window.SURVIVOR_G_JOURNAL(GAME);   // (game_journal.js, loaded before this file; it runs here)
   G.survivorJournal = JOURNAL;                                   // (tests)
   const { GAMEDAY, K, BELLY, FOOD, STEP_NAME, stepOf, belly, eat, THIRST, THIRST_NAME, thirst, thirstLvl, drink, wellUse, NIGHT } = window.SURVIVOR_G_BODY(GAME);   // (game_body.js, loaded before this file; it runs here)
@@ -1910,6 +1922,7 @@
   }
   function stow(quiet) {                                         // hands into the pack
     const f = F(), id0 = f.hand; if (!id0) return true;
+    if (id0 === 'note') { JOURNAL.add(Object.assign({}, f.handNote || { by: '', text: '' })); f.hand = null; f.handNote = null; G.audio.sfx('select'); wire.lastSent = ''; G.autosave(); return true; }   // A NOTE IN THE HANDS GOES INTO THE JOURNAL (Tom, 2026-12-13, 07:03 and 16:01), its stamp kept
     if (lugged(id0)) { if (!quiet) G.toast('A ' + (BOXES[id0] || { name: LUG[id0] }).name + ' DOES NOT FIT IN A BACKPACK'); return false; }   // a container never goes in a container
     if (f.packAt) { if (!quiet) G.toast('NO BACKPACK ON YOU'); return false; }
     if (TRAIL[id0]) { if (!quiet) G.toast('A TRAIL TORCH IS CARRIED BY HAND'); return false; }   // hands only (Tom, 2026-12-07: "Trail torches, I want hands only")
@@ -1928,12 +1941,13 @@
     if (PILLOWS[id]) { const here = ISLAND.where(G.mapId, q.x, q.y), who = matWhose(here); if (who && !G.survivorInHut(here.x, here.y) && pillowLay(matKey(here, who), here, id)) return true; }   // a pillow set down on a laid mat lies on it (in the hut: from the inside view)
     /* IN THE WATER (Tom, 2026-12-13, 07:07): set down in the pale shallows it lies on the bottom there, picked up standing, as on land; over the
        blue it sinks to the sea floor (picked up diving). A container keeps to land. */
-    if (typeof ch === 'string' && (ch === 'W' || ch === 'L' || ch === 'K') && !lugged(id)) { const w = ISLAND.where(G.mapId, q.x, q.y); f.hand = null; G.survivorSink(id, w.x, w.y); G.audio.sfx('door'); G.autosave(); return true; }
+    if (typeof ch === 'string' && (ch === 'W' || ch === 'L' || ch === 'K') && !lugged(id) && id !== 'note') { const w = ISLAND.where(G.mapId, q.x, q.y); f.hand = null; G.survivorSink(id, w.x, w.y); G.audio.sfx('door'); G.autosave(); return true; }
     const clear = typeof ch === 'string' && (PLAIN.includes(ch) || (SHALLOWS.includes(ch) && !lugged(id))) && !G.npcs.some(n => n.map === G.mapId && n.tx === q.x && n.ty === q.y) && !(G.WARPS[G.mapId] || []).some(w => w.x === q.x && w.y === q.y);
     if (!clear) { G.toast('NO ROOM THERE. FACE CLEAR GROUND.'); return true; }
     if (lugged(id)) { boxDown(q); return true; }
     if (NEEDS_BOX[id]) { f.hand = null; G.audio.sfx('bump'); G.toast('THE ' + (WORD[id] || 'THING') + ' SPILLS ON THE SAND. GONE. IT NEEDS A CONTAINER'); G.autosave(); return true; }   // it cannot lie loose (Tom, 2026-12-04)
-    const rec = Object.assign(ISLAND.where(G.mapId, q.x, q.y), { item: id });
+    const rec = Object.assign(ISLAND.where(G.mapId, q.x, q.y), { item: id }, id === 'note' ? { page: Object.assign({}, f.handNote || { by: meName(), text: '' }), owner: meName() } : {});   // a note set down keeps its page and whose it is (2026-12-13)
+    if (id === 'note') f.handNote = null;
     f.hand = null; flying = { item: id, down: [q.x, q.y], t0: G.tick, n: 7 };                 // it is lowered to the ground in front, then lies there
     G.runScript(async () => { await G.wait(7); flying = null; groundAdd(rec); layAt(rec, id); G.audio.sfx('bump'); G.autosave(); });
     return true;
@@ -1969,7 +1983,7 @@
     if (f.hand) return false;
     let best = null;
     for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
-      if (!inReach(dx, dy)) continue; const x = P.tx + dx, y = P.ty + dy, l = lyingAt(G.mapId, x, y); if (!l || !WORD[l.item]) continue;
+      if (!inReach(dx, dy)) continue; const x = P.tx + dx, y = P.ty + dy, l = lyingAt(G.mapId, x, y); if (!l || !WORD[l.item] || l.item === 'note') continue;   // (a note is taken only face to face: G.survivorNoteGrab)
       const score = Math.max(Math.abs(dx), Math.abs(dy)) * 10 - (dx * d[0] + dy * d[1]) * 3;      // near first, then in front
       if (!best || score < best.score) best = { x, y, item: l.item, score };
     }
@@ -2058,6 +2072,7 @@
     /* the blade swings, and then the thing he faces is used. (Till 2026-12-06 the use never came: it was asked for from inside the
        swing's own script, and the engine starts no script while one runs. So a machete in the hands did not chop bamboo.) */
     if (BLADE[id]) return async () => { swingAt = G.tick; swingWall = Date.now(); swingDir = G.player.dir; wire.lastSent = ''; G.audio.sfx('move'); if (G.HOSTMODE && id === 'sword' && zorroHits(front())) return; const q = front(), o = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y) && G.objectAt ? G.objectAt(q.x, q.y) : null; if (o) await o(); };
+    if (id === 'note') return async () => { await JOURNAL.read(f.handNote || { by: '', text: '' }); };   // a note in the hands: A reads it, full screen
     if (id === 'plans') return async () => { await placeMode('platform', { plans: true }); };   // the shelter plans in the hands: A marks out the spot (THE SHELTER PLANS)
     if (id === 'map') return () => openMap();                     // the map in the hands: A opens it
     if (id === 'canteen_f') return async () => { f.hand = 'canteen'; thirst().v = 1; G.audio.sfx('select'); wire.lastSent = ''; G.toast('THIRST: HIGH. ' + THIRST.pts[3] + ' AN HOUR'); G.autosave(); };   // the canteen in the hands: A drinks
@@ -2083,11 +2098,13 @@
   }
   /* the line along the bottom: what each button does right now. Shown while something is in your hands, or when something lies in front to grab */
   function handLine() {
+    { const bk = G.survivorBook && G.survivorBook(); if (bk) return bk.cue || ''; }   // the journal open: what A and B do in it
     if (packView || tableView || boxView || placing) return viewCue;   // a view open: what A and B do in it (set as it is drawn)
     if (!G.player || G.busy || G.dlg || fishBox.fishing || G.state.scene !== 'world') return '';
     const id = hand(), q = front();
     const ag = agreeLine(q); if (ag) return ag;
-    const of = offerLine(); if (of) return of;                   // facing a player: give, or take what they hold out                  // the shelter's spot, being agreed (THE SHELTER PLANS)
+    const of = offerLine(); if (of) return of;
+    { const nl = G.survivorNoteLine(); if (nl) return nl; }       // a note lying there: read it; take it, if it is yours                   // facing a player: give, or take what they hold out                  // the shelter's spot, being agreed (THE SHELTER PLANS)
     const tgt = addTarget(), more = !!tgt && (tgt.site ? siteWants(tgt.site) : upWants(tgt.up.up)).some(k => (F()[k] || 0) > 0);   // the backpack has what it wants: HOLD A puts it all in
     if (!id) { const l = lyingAt(G.mapId, q.x, q.y); if (l && WORD[l.item]) return '{A} TAKE'; if (l && boxKind(l.item)) return '{A} OPEN  {A2} GRAB'; if (l && /^chair/.test(l.item)) return '{A} SIT  {A2} GRAB'; return more ? 'HOLD {A} ADD' : ''; }
     const lvl = eatLevel(id), solid = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y);

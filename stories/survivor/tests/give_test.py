@@ -17,11 +17,11 @@ pg.wait_for_timeout(1200)
 KEY = {"start": "Escape", "a": "z", "b": "x", "up": "ArrowUp", "down": "ArrowDown", "left": "ArrowLeft", "right": "ArrowRight"}
 press = lambda k, w=240: (pg.keyboard.press(KEY[k]), pg.wait_for_timeout(w))
 # THE SPECIAL SPACE
-ev("() => { const f = G.S.flags; ['bamboo','coconut','fish','wood','stone'].forEach(k => f[k] = 0); f.bamboo = 9; f.idol = 2; f.moreIdols = 1; f.advantage = 1; f.notes = ['Under the palm.']; f.finds = []; f.hand = null; }")
+ev("() => { const f = G.S.flags; ['bamboo','coconut','fish','wood','stone'].forEach(k => f[k] = 0); f.bamboo = 9; f.idol = 2; f.moreIdols = 1; f.advantage = 1; f.book = []; f.finds = []; f.hand = null; }")
 room = ev("() => G.survivorPackRoom()")
-check("nine bamboo fill the nine squares; two idols, an advantage and a note take none of them", room == 0, room)
+check("nine bamboo fill the nine squares; two idols and an advantage take none of them", room == 0, room)
 sl = ev("() => G.survivorPackSlots().filter(q => q.spec).map(q => q.icon)")
-check("they are in the special space", sorted(sl) == ["advantage", "idol", "idol", "note"], sl)
+check("they are in the special space", sorted(sl) == ["advantage", "idol", "idol"], sl)
 # a find of an idol with a full backpack still goes in (a special thing needs no square)
 check("a full backpack: room for a special thing all the same", ev("() => G.survivorPackRoom() === 0"))
 # someone beside me: a stand-in player figure
@@ -40,11 +40,7 @@ for k in range(4):
     if ev("() => !!(G.busy || G.listUI || G.dlg)"): press("b", 300)
 g = ev("() => [G.S.flags.bamboo, JSON.parse(localStorage.getItem('survivor-crew-v1') || '{}').gifts || []]")
 check("GIVE: one bamboo leaves my pack and is on its way to ZED", g[0] == 8 and len(g[1]) == 1 and g[1][0]["to"] == "ZED" and g[1][0]["item"] == "bamboo", g)
-# a note keeps its words
-ev("() => { const g = G.survivorGive, sl = G.survivorPackSlots().find(q => q.give === 'note'); window.__p = g.giveFlow(g.giftOf(sl), false); }"); pg.wait_for_timeout(500)
-gifts = ev("() => (JSON.parse(localStorage.getItem('survivor-crew-v1') || '{}').gifts || [])")
-nt = [q for q in gifts if q["item"] == "note"]
-check("a note given keeps what is written on it", nt and nt[0]["find"]["text"] == "Under the palm.", nt)
+# (a note is a page of the journal now, given from the hand: journal_test.py, 2026-12-13)
 # not given: the map, the canteen, a torch, the journal
 nog = ev("() => { const g = G.survivorGive; return [g.giftOf({ map: true, take: 'map' }), g.giftOf({ drink: true, take: 'canteen_f' }), g.giftOf({ take: 'torch' }), g.giftOf({ journal: true }), g.giftOf({ wbuff: true })]; }")
 check("the map, the canteen, a torch, the journal and a wrapped buff cannot be given", nog == [None] * 5, nog)
@@ -55,8 +51,8 @@ ev("() => { G.survivorVotesRead = 0; }")
 # ZED's own game takes it in
 ev("() => { G.S.flags.me = Object.assign({ look: { hair: 'IN', hairStyle: 'short', skin: 'PE', cloth: 'SK' } }, G.S.flags.me || {}, { name: 'ZED' }); const c = JSON.parse(localStorage.getItem('survivor-crew-v1')); window.__crew = c; }")
 ev("() => { const c = window.__crew; new BroadcastChannel('survivor-island').postMessage({ t: 'crew', crew: c }); }"); pg.wait_for_timeout(800)
-z = ev("() => [G.S.flags.bamboo, (G.S.flags.finds || []).map(q => q.text), (JSON.parse(localStorage.getItem('survivor-crew-v1') || '{}').gifts || []).length]")
-check("ZED's game takes the gifts in: the bamboo into the pack, the note with its words; none left waiting", z[0] == 9 and "Under the palm." in z[1] and z[2] == 0, z)
+z = ev("() => [G.S.flags.bamboo, (JSON.parse(localStorage.getItem('survivor-crew-v1') || '{}').gifts || []).length]")
+check("ZED's game takes the gifts in: the bamboo into the pack; none left waiting", z[0] == 9 and z[1] == 0, z)
 check("no page errors", not errs, errs)
 print("\ngiving: " + ("ALL PASS" if not fails else "%d FAILED: %s" % (len(fails), fails)))
 L.close()

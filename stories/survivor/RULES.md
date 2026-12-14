@@ -436,11 +436,17 @@ See it all on `survivor_balance.html`.
 ## The host's page: where buttons go (2026-12-11)
 - A card's X is at the left, before its title. Buttons that do things are on the right, by the thumb. Never an X right above a button that does something.
 
-## The journal (built 2026-12-11)
-- Every player has one, in the backpack, after their things; it takes none of the nine squares and can never be taken out, held, laid or stolen. Nor can the map or the canteen be stolen.
-- Four pages to write on, 240 letters each; then the players' key: WHAT PAYS and WHAT THINGS COST, read from the catalogue.
-- The key shows what each activity pays and what each build costs, and nothing else.
-- The host and crew read a player's journal on their card, under Backpack. Anyone who looks into a set-down backpack reads it too. No instruction says so.
+## The journal (built 2026-12-11; a book since 2026-12-13)
+- Every player has one, in the backpack, after their things; it takes none of the nine squares and can never be taken out, laid or stolen. Nor can the map or the canteen be stolen.
+- It opens full screen, as a book: one page at a time, oldest first, newest at the back. Left and right (or a swipe) turn the page. B closes. It opens on the newest page.
+- The pages: your own notes, tree mail to your tribe or to everyone, and the host's messages to you, all in one time order. Each is stamped with who wrote it and the island's day and time ("DAY 4, 3:15 PM").
+- The blank page at the back: A writes (240 letters). The quill in the top corner (touch) goes straight to a new page. A on your own page changes its words; its stamp stays.
+- Hold A2 on a page: it is torn out, into your hand, as a note (a small wrapped parcel). It is gone from the book.
+- A note in your hand: A reads it. Tap A2 sets it down. Hold A2 puts it back into the journal. It can be offered to someone like any held thing; its words go with it.
+- A note lying there: A reads it, full screen (anyone). A2 takes it: its owner only, or anyone if nobody owns it. It never flies to you on its own.
+- A note the host hides and you find goes into your journal as a page.
+- After the pages, the players' key: WHAT PAYS and WHAT THINGS COST, read from the catalogue, and nothing else.
+- Private: only its owner, the host and the crew read it (the host's card, under Backpack). Whoever looks into a set-down backpack does not.
 
 ## The hut's room (built 2026-12-11)
 - A finished hut (walls and roof) is a room inside: 8 squares by 5, one screen. It opens only when the roof is on. Nothing outside says so.
