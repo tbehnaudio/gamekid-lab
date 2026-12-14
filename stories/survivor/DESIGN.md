@@ -6405,6 +6405,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   Checked (Claude): yes. A was put in for a keyboard and the tests: in the sparks part every A press is a stroke, and any press more than a
   quarter of a second after the last counts as a GOOD one; in the feeding part every A press is a shaving. So on the phone A is a shortcut
   past the swipe. Asked Tom whether A should do nothing in fire-making on the phone.
+  Tom (09:03): "Yeah, and then if it's a computer player, just make it like random, I guess. It's not really that important." So: on the
+  phone A does nothing in fire-making (only the swipe works); a computer player's fire stays a random time, as now.
 
 ### 2026-12-14, 08:25 (call): the host's race did not open. A BUG, FIXED (batch 10)
 - Tom: "I see the host there now, but it didn't take me to the game. It just took me back onto the map where my player was."
