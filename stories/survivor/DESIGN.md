@@ -6389,6 +6389,18 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 20:39 to 20:44 (call): the auction is held at the oval; the challenge field is to be recut. DECISIONS, NOT BUILT
+- **Where the show holds it: not found.** One more dig (Tom: "One more dig") found no fan, ex-player or rulebook source for the
+  auction set's place; the only set detail found is a shop sign, "Trader Jeff's", at the first and last classic auctions (BuzzFeed).
+- Tom does not want it on the challenge arena itself (20:41): "a clearing near the ... challenge area".
+- **At the oval** (`mana_tribal`, "The oval (south-east end)", inside Mana's Challenge field; set_game.json), the second Tribal site.
+  Tom: "You could leave the name as the oval, and that'll just be where we do the auctions ... the oval is probably a good place".
+  The name stays. The Auction event gathers everyone there, as Tribal does. Claude's stand-in set: a market table with the host behind
+  it, a shop sign in our own words, benches facing it, the price and top bidder over the table.
+- **The Challenge field got covered when the land was redone** (20:43, Tom: "you may have to go in to the challenge field and recut out
+  that area based on like Google Images and whatever else"). Checked: its box is mostly grass now, scattered with trees, bushes and
+  tall grass, not an open mown field. To recut from photos. Not built.
+
 ### 2026-12-13, 20:38 (call): what a juror keeps. A DECISION, NOT BUILT
 - Claude's pick; Tom: "Lock that in." A juror keeps their backpack at Ponderosa, but nothing in it does anything there. An unplayed idol
   or advantage stays in it as a keepsake: it cannot be played or given to anyone still in the game (as on the show, it leaves the game
