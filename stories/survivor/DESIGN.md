@@ -6449,6 +6449,7 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   smooth strike. So maybe we shouldn't have that pause that I was talking about. That was just me spitballing." REPLACES the SET of 09:15:
   no stop at the top is needed; a smooth strike coming in from above is fine. What is judged: smooth, steady speed through the flint, and
   the follow-through. (The "set" glint trick is dropped with it.)
+  Then (09:17): "It doesn't have to come out." Unclear: read as "the pause need not be taken out": allowed, never required. Asked.
 
 
 ### 2026-12-14, 08:25 (call): the host's race did not open. A BUG, FIXED (batch 10)
