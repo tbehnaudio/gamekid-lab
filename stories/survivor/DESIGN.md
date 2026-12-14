@@ -6422,6 +6422,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - 2026-12-14 12:28 (call): **Computer players do not help carry.** Asked (the open question: should computer players help carry by
   two?). Tom: "Computer characters shouldn't help carry things. I don't think. I don't think that matters." Decided: no; carrying by
   two is for real players (and the host) only.
+- 12:28 (call): Tom: "giving an item to a player, I think we already have that figured out ... what happens when a tribe gets renamed
+  ... we go by color". Checked: both settled and built. Giving: hand it over with A (2026-12-13 15:58, built); the backpack's GIVE stays
+  only for idols, advantages and notes until they can be held. Renaming: a tribe is its colour (2026-12-12 13:10, built). The open list
+  in HANDOFF was stale; closed.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
   yellow, brighter orange at the base and then ... a thin white outline ... pulse off of something when it lands perfect." So: no screen
   shake; a good hit sends a burst up the flame (spark phase: the tinder flares), the base colours brighten for a moment, and a perfect one

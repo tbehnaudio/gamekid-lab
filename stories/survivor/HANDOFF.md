@@ -136,9 +136,9 @@ own rocks; crab_test and bot_torch_test steadied; the chart's tracks walked for 
    the plans, the journal book, fire-making.
 
 **OPEN QUESTIONS (ask with options and a pick; check `RULES.md` first):**
-- Computer players helping to carry by two: decided NO (Tom, 2026-12-14 12:28).
-- Giving a thing to another player (today GIVE on the backpack screen; open since 2026-12-13).
-- A tribe's name change (see the sweep line above).
+- None. Closed 2026-12-14 12:28: computer players do not help carry (Tom); giving was already settled and built (hand it over
+  with A, `DESIGN.md` 2026-12-13 15:58; backpack GIVE stays only for idols, advantages and notes until they can be held); a renamed
+  tribe keeps everything by its colour (built 2026-12-12 13:10).
 
 **BIGGER THINGS STILL AHEAD:** the economy sweep that is owed (numbers changed in batches 1 to 7); Discord wiring (calls, the mute
 panel's real mute, journals as the record: memory note "survive-discord-storage"); a full sweep when Tom asks.
