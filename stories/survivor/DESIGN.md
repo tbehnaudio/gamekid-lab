@@ -6453,6 +6453,7 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   put it at". Checked (Claude): the rope is drawn at any angle, but the hammock's picture is one sideways drawing (story_art.js hammock_h),
   so on a steep or slanted rope it sits crossways. Fix offered: three more drawings (up-down and the two 45-degree slants), the nearest of
   the four picked from the rope's direction, and the seated look to match. Small: one item in a build.
+  Tom (09:40): "yes." On the list: the hammock follows its rope (four drawings, nearest to the rope's angle; seated look to match).
 
 
 ### 2026-12-14, 08:25 (call): the host's race did not open. A BUG, FIXED (batch 10)
