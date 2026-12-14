@@ -6389,6 +6389,18 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-14, 10:33 (typed): the tribal torch stays lit until it is snuffed. A DECISION (the host's), NOT BUILT
+- Tom: "The players tribal torch needs to stay lit the whole time until snuffed by host. This is a host decision. [He] doesn't want people to
+  have to keep relighting their torch every tribal. So he just wants it to be lit on the first tribal and then stay lit ... The players being
+  responsible for bringing their torch is still standing, but the torch will just stay lit. Take a look through everything and let me know."
+- REPLACES 2026-12-07 ("tribal torch goes out as soon as they exit the set"; RULES: "Lit only on the Tribal set, out as it leaves").
+- Claude's look (10:40), what changes: data.js torchTick (out as it leaves the set: removed); the torch stand (it hands a torch back unlit:
+  keep it lit); computer players at Tribal (they walk to the fire to dip every time: skip it when theirs is lit); the hints and RULES line;
+  torch_stand_test's "out as it leaves". Stays as is: lit at Tribal's fire the first time; never lit at a camp fire; a seat only with it lit;
+  hands only, owned, brought by the player; the snuff, Back a step; the host's torches put out at the set for anyone without one. A lit tribal
+  torch lights no map and no trail torch, so nothing in the economy moves.
+- Asked: water (swimming puts a lit torch out today: game_swim.js); Claude's pick: it stays lit, even in the sea.
+
 ### 2026-12-14, 09:51 (typed: "Minimal testing as well. Build now."): batch 11, the call's list and the fixes list. BUILT
 - **Fire-making** (game_firemake.js; picture story_art.js fireMake; numbers catalog.js TUNE.firemake, all (C)):
   - The rod is propped with its tip aimed roughly at the tinder; the knife lies square across it, a real blade and handle (held: across the
