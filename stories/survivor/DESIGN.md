@@ -6401,6 +6401,18 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - **Platters, as already decided 2026-12-13 (platters are containers):** every lot can start under one. Some stay covered through the
   bidding; for others the host walks up and pops the platter open before the bidding, so it is visible (03:58, Tom: "some things the
   host will walk right up to and pop it right there so it's visible").
+- **A platter is a cover, not a container** (03:59 to 04:02, Tom: a container on a table opened in place "that's all totally new"; "the
+  covers sound like they could work"). **This replaces 2026-12-13's "platters are containers".** The item lies on a table square and a
+  cover is drawn over it. The table rule of 2026-12-06 (loose things only) stays as it is.
+  - **The host pops a cover** with A where it sits: the cover lifts, the item stays on the table, everyone sees it.
+  - **A covered lot is opened by its winner** (Tom: "once they bid on the item, they go right up to the table and they uncover it
+    themselves"; not taken back to their seat covered). The winner walks up, A lifts the cover in front of everyone and the item goes into
+    their hand. Show check: a covered lot stays covered until it is won (written accounts; who walks where is not spelled out).
+  - **One lot on the table at a time,** as on the show (Tom: "They don't have all the items on at the same time"). This replaces the
+    13 December picture of a big table with several things out at once (and the cloth over it).
+  - **Only the winner's A works on the lot;** nobody can walk up and take anything (Tom: "I don't want somebody to be able to walk up to
+    any item and just pick it up").
+  - **Everyone else stays locked in their seat** (04:02, Tom). Only the winner gets up, walks to the table and back.
 
 ### 2026-12-14, 03:54 (call): juror mode. A DECISION, NOT BUILT
 - At Ponderosa a juror's hunger, thirst and tiredness switch off (Tom: "that just switches off and they'll just go into juror mode").
