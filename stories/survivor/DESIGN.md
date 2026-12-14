@@ -6611,6 +6611,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   offered in the idol prompt alongside the idols.) Then: "They would get a prompt on their screen if they have a qualifying advantage.
   or idol." Decided: at each window the host presses its button, and everyone holding an idol or advantage good for that window gets
   the prompt on their own screen (play it or not; on whom, where it asks). "Other" too gets its prompt; its effect is the host's by hand.
+- 16:01 (call): **Every play gets the walk-up.** Tom: "Yes, ideally everything would have a cinematic, uh, like, sort of walk up." Decided:
+  any idol or advantage played at Tribal gets the idol's moment (the view zooms in, they walk up and hand it to the host). The Tribal
+  batch's questions are settled.
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
