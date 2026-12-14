@@ -6403,6 +6403,16 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
      bush). Tom: the disguise vanishing when it is picked up is not a big deal.
 - **One lock rule for both** (a clue's condition, the right way to face, only the auction's winner): the same lock can sit on a hiding
   spot or on a hidden-look thing.
+- **The difference** (Tom, 04:13): hiding puts it inside an element (a bush, a sand pile), and **the element stays behind** when the thing
+  is found, whether it was already there or the host planted it. A disguise is only a veneer: **once revealed it is gone** and the item is
+  left.
+- **The host's item card: three buttons, Place, Hide, Disguise** (04:14, Tom: "Yes, that works. I like that"). Replaces today's single
+  "Hide it" list (on the ground, or in a new bush, sand pile and so on).
+  1. **Place:** it lies there as itself.
+  2. **Hide:** pick a spot kind, then tap the map: on a bush or sand pile already there, it goes inside; on open ground, a new one is
+     planted with it inside.
+  3. **Disguise:** pick a look (a bush, a sand pile, the auction cover, a parcel), then tap the map; it lies there wearing that look.
+  The lock settings sit underneath, for Hide and Disguise alike.
 
 ### 2026-12-14, 03:55 (call): the auction's layout at the oval. A DECISION, NOT BUILT
 - Benches on the west side of the oval, facing east (Tom: "I want the benches").
