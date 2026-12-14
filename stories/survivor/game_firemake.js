@@ -70,10 +70,11 @@ window.SURVIVOR_G_FIREMAKE = function (HOST) {
   const paceAt = f => FM.pace[Math.min(FM.pace.length - 1, Math.floor(f * FM.pace.length))];
   const grade = RU.grade;
   /* a stroke is done: sparks, sound and the meter by its grade */
-  function strike(g, pts) {
+  function strike(g, pts, st) {
     const v = view; if (!v || v.phase !== 'spark') return;
     v.streak = g === 'perfect' ? v.streak + 1 : 0;
-    const add = g === 'perfect' ? FM.meterPerfect + (v.streak >= 3 ? FM.streak3 : v.streak === 2 ? FM.streak2 : 0) : g === 'good' ? FM.meterGood : FM.meterPoor;
+    const flick = g === 'poor' && st && st.T != null && st.T < FM.acrossGood[0];   // a flick (too fast across) throws nothing that catches: no spamming the strokes either (11:37)
+    const add = g === 'perfect' ? FM.meterPerfect + (v.streak >= 3 ? FM.streak3 : v.streak === 2 ? FM.streak2 : 0) : g === 'good' ? FM.meterGood : flick ? 0 : FM.meterPoor;
     v.tinder = Math.min(1, v.tinder + add); v.last = g; v.strokes++;
     const n = g === 'perfect' ? 26 + Math.floor(Math.random() * 10) : g === 'good' ? 12 + Math.floor(Math.random() * 6) : 3 + Math.floor(Math.random() * 3);
     for (let i = 0; i < n; i++) { const sp = (g === 'perfect' ? 2.4 : g === 'good' ? 1.6 : 0.7) * (0.5 + Math.random());   // the sparks fly off the tip, toward the tinder
@@ -90,8 +91,10 @@ window.SURVIVOR_G_FIREMAKE = function (HOST) {
     else A.sfx('hit'); }
   function feed() {                                               // a shaving into the fire
     const v = view; if (!v || v.phase !== 'feed') return; const t = now(), dt = t - (v.lastFeed || t), want = paceAt(v.flame);
-    v.lastFeed = t; v.fed++; const onPace = dt > 0 && Math.abs(dt - want) / want <= FM.tol;
-    v.flame = Math.min(1, v.flame + (onPace ? 1 : FM.off) / FM.feeds); v.flash = onPace ? 14 : 3; v.flying.push({ t: 0, on: onPace, curl: Math.random() < 0.5 ? 1 : -1 });
+    v.lastFeed = t; v.fed++; const onPace = dt > 0 && Math.abs(dt - want) / want <= FM.tol, tooSoon = !onPace && dt < want;
+    /* SPAMMING SMOTHERS (Tom, 2026-12-14, 11:37: "spamming the wood shaving as fast as you can still beats steady perfect pace"): a shaving fed
+       before the pace comes round adds nothing (it smothers; the flame never goes down); one fed late still adds a little */
+    v.flame = Math.min(1, v.flame + (onPace ? 1 : tooSoon ? 0 : FM.off) / FM.feeds); if (tooSoon) v.smother = 10; v.flash = onPace ? 14 : 3; v.flying.push({ t: 0, on: onPace, curl: Math.random() < 0.5 ? 1 : -1 });
     if (onPace) { v.shake = 3; G.audio.sfx('rustle'); } else G.audio.tone && G.audio.tone(300, 0.05);
     if (v.flame >= 1) { v.phase = 'done'; v.doneAt = t; G.audio.sfx('win'); }
   }
@@ -100,8 +103,8 @@ window.SURVIVOR_G_FIREMAKE = function (HOST) {
   /* touch: the knife's handle is picked up and follows the finger; its blade's edge on the rod makes the stroke */
   const gp = e => { const r = G.cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * G.W / r.width, y: (e.clientY - r.top) * G.H / r.height }; };
   const inBox = (p, b, m) => p.x >= b.x - (m || 0) && p.x <= b.x + b.w + (m || 0) && p.y >= b.y - (m || 0) && p.y <= b.y + b.h + (m || 0);
-  function strokeStep(p, t) { const st = down.tr.step(RU.blade(view.knife), t); if (st) { view.lastStroke = st; strike(st.g, st.pts); } }   // the blade moved
-  function finish() { const st = down && down.tr && down.tr.end(); if (st) { view.lastStroke = st; strike(st.g, st.pts); } }
+  function strokeStep(p, t) { const st = down.tr.step(RU.blade(view.knife), t); if (st) { view.lastStroke = st; strike(st.g, st.pts, st); } }   // the blade moved
+  function finish() { const st = down && down.tr && down.tr.end(); if (st) { view.lastStroke = st; strike(st.g, st.pts, st); } }
   addEventListener('pointerdown', e => { if (!view || e.target !== G.cv) return; e.stopPropagation(); e.preventDefault(); const p = gp(e), k = view.knife;
     if (view.phase === 'spark' && Math.hypot(p.x - k.x, p.y - k.y) < 18) { down = { what: 'knife', dx: k.x - p.x, dy: k.y - p.y, tr: RU.tracker() }; k.held = true; return; }
     if (view.phase === 'feed' && inBox(p, L.pile, 6)) { down = { what: 'shaving', x0: p.x, y0: p.y }; view.drag = { x: p.x, y: p.y }; } }, true);
@@ -121,7 +124,7 @@ window.SURVIVOR_G_FIREMAKE = function (HOST) {
       while (true) {
         await G.frame(); const v = view, t = now();
         v.sparks = v.sparks.filter(s => { s.x += s.vx; s.y += s.vy; s.vy += 0.12; return --s.life > 0; });
-        v.flying = v.flying.filter(f => ++f.t < 16); if (v.flash) v.flash--; if (v.shake) v.shake--; if (v.trail && ++v.trail.t > 45) v.trail = null;
+        v.flying = v.flying.filter(f => ++f.t < 16); if (v.flash) v.flash--; if (v.smother) v.smother--; if (v.shake) v.shake--; if (v.trail && ++v.trail.t > 45) v.trail = null;
         v.glow = pulse(v, t);
         v.secs = Math.floor(((v.doneAt || t) - v.t0)); if (opts.rivalOf) v.rival = opts.rivalOf();
         if (opts.report && t - sent > 0.5) { sent = t; opts.report(v.flame, v.phase === 'done'); }

@@ -6389,6 +6389,16 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-14, 11:37 (typed): spamming the shavings won. FIXED
+- Tom: "I think spamming the wood shaving as fast as you can still beats steady perfect pace."
+- He was right (Claude's sums): steady on pace takes 60 shavings at 1.6 to 3.4 s each, about 2.5 minutes; every off-pace shaving gave 0.3 of a
+  step, so 200 quick swipes (about 3 a second) reached the rope in about 70 seconds.
+- Fix (game_firemake.js): a shaving fed before the pace comes round adds nothing and smothers the flame a moment (a puff of grey smoke; it
+  never goes down); one fed late still adds 0.3 of a step. Spamming now gets nowhere: each quick swipe starts the wait again. The same for
+  the strokes: a flick (faster across than a good stroke) adds nothing to the tinder (a slow or badly placed poor stroke still adds a little).
+  This narrows 2026-12-13's "too fast or too slow only slows the climb": too fast now stalls it.
+- Tests: firemake_test (a shaving too soon adds nothing), batch11.
+
 ### 2026-12-14, 11:35: the ceremony stage, a fix. BUILT
 - Found on a look at the screen: Light the torches stayed locked behind Bring them in, and Bring them in is only done once everyone is
   seated, which waits on the ceremony. A stage can now be open without the ones before it done (events.js `any`, checked by

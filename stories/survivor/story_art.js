@@ -1207,6 +1207,7 @@
           G.rect(x, y, ww, 1, RB); if (ww > 3) G.rect(x + Math.round(ww * 0.22), y, Math.max(1, Math.round(ww * 0.56)), 1, AM); if (ww > 6 && r < h * 0.55) G.rect(x + Math.round(ww * 0.38), y, Math.max(1, Math.round(ww * 0.24)), 1, BT); }
         if (v.flash > 6) { for (let a = 0; a < 12; a++) G.px(fx + Math.round(Math.cos(a / 12 * 6.28) * (w * 0.7 + 2)), base - h * 0.4 + Math.round(Math.sin(a / 12 * 6.28) * (h * 0.45 + 2)), BT); }   // on the beat: it flashes bright
         else if (v.flash) G.rect(fx - (w >> 1), base - h - 1, w, 1, PE);
+        if (v.smother) for (let i = 0; i < 6; i++) G.px(fx - 4 + i * 2 + ((G.tick >> 1) & 1), base - h - 2 - ((v.smother + i * 3) % 7), PW);   // fed too soon: a puff of grey smoke, the flame smothered
         for (let i = 0; i < 2 + pile * 3; i++) curl(fx - 10 + (i % 6) * 4, base - 4 - Math.floor(i / 6) * 2, i % 2 ? BT : PE, i % 2 ? 1 : -1); }   // shavings fed, piled at the fire's foot (09:04: "build up a little bit")
       v.flying.forEach(q => { const k = q.t / 16, x = L.pile.x + (fx - L.pile.x) * k, y = L.pile.y + 6 + (base - 8 - L.pile.y - 6) * k - Math.sin(k * Math.PI) * 10; curl(x, y, BT, q.curl); });   // a shaving on its way in, curling
       /* the rod, propped on a stone, its tip toward the tinder (09:01) */
