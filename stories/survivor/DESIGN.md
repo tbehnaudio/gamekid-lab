@@ -6389,6 +6389,14 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-14, 11:02 (typed): the first Tribal keeps a fire-lighting ceremony. A DECISION, NOT BUILT (the shape asked)
+- Tom: "The first tribal still needs a fire lighting ceremony. For each tribe so that should still be in events just skipped after the torches
+  are lit for each later tribal."
+- Today there is no ceremony: players walk in, find their torch, dip it themselves at the fire and sit; computer players dip on their way in.
+- Claude's proposed shape, asked: Tribal gains a stage "Light the torches" after Bring them in. It shows when anyone there has an unlit torch
+  (a tribe's first Tribal, or someone new); otherwise it is ticked by itself and skipped. Until the host presses it, players stand at their
+  stumps and the fire does not take a torch; he presses it (and says the show's line on the call), then each dips and sits.
+
 ### 2026-12-14, 10:59 (typed): the knife's angle. BUILT
 - Tom: "The knife needs to face the other way. Handle down. Knife blade up. 45 degrees to the left."
 - The knife, held or set down, now lies at 45 degrees: the handle down to the right, the blade up to the left (game_firemake.js KD; the
