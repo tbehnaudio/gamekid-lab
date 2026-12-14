@@ -6389,6 +6389,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-14, 03:54 (call): juror mode. A DECISION, NOT BUILT
+- At Ponderosa a juror's hunger, thirst and tiredness switch off (Tom: "that just switches off and they'll just go into juror mode").
+  Nothing to manage there: no needs, no chores, no points; they stay inside Ponderosa's edge.
+
 ### 2026-12-14, 03:42 to 03:46 (call): the edge-stop, for camps and Ponderosa together. A DECISION, NOT BUILT
 - Jurors stay inside Ponderosa: at its edge they just stop, no words (Tom: "Yep, that's what I want").
 - Checked (Tom: "Double check that"): **no bound holds anyone in today.** RULES.md and 2026-12-02 say "at the edge you just stop", and
