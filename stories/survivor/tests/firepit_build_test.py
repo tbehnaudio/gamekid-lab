@@ -57,7 +57,7 @@ ev("([x, y]) => { G.ISLAND.go({ x, y }, 'TEST'); G.player.dir = 'up'; const f = 
 pg.keyboard.press("Escape"); pg.wait_for_timeout(500)
 for k in range(8):
     if ev("() => { const v = G.survivorPackAt(); return v && v.at === 'side' && v.side === 'build'; }"): break
-    pg.keyboard.press("ArrowRight" if not ev("() => G.survivorPackAt().at === 'side'") else ("ArrowDown" if ev("() => ['sched'].includes(G.survivorPackAt().side)") else "ArrowUp")); pg.wait_for_timeout(150)
+    pg.keyboard.press("ArrowRight" if not ev("() => G.survivorPackAt().at === 'side'") else ("ArrowDown" if ev("() => ['sched', 'journal'].includes(G.survivorPackAt().side)") else "ArrowUp")); pg.wait_for_timeout(150)
 pg.keyboard.press("z"); pg.wait_for_timeout(600); it = items()
 check("BACKPACK, BUILD lists FIRE PIT; its price (8 stones) is shown in pictures beside it, not in words", any(t.strip() == "FIRE PIT" for t in (it or [])) and ev("() => G.SURVIVOR_BUILDS.pit.needs.stone") == 8, it)
 pick("FIRE PIT"); pg.keyboard.press("z"); pg.wait_for_timeout(600)

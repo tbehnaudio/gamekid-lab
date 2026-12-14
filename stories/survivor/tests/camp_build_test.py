@@ -37,7 +37,7 @@ def build(name):
     pg.keyboard.press("Escape"); pg.wait_for_timeout(500)
     for k in range(8):
         if ev("() => { const v = G.survivorPackAt(); return v && v.at === 'side' && v.side === 'build'; }"): break
-        pg.keyboard.press("ArrowRight" if not ev("() => G.survivorPackAt().at === 'side'") else ("ArrowDown" if ev("() => ['sched'].includes(G.survivorPackAt().side)") else "ArrowUp")); pg.wait_for_timeout(150)
+        pg.keyboard.press("ArrowRight" if not ev("() => G.survivorPackAt().at === 'side'") else ("ArrowDown" if ev("() => ['sched', 'journal'].includes(G.survivorPackAt().side)") else "ArrowUp")); pg.wait_for_timeout(150)
     pg.keyboard.press("z"); pg.wait_for_timeout(600); return pick(name)
 ev("() => { const f = G.S.flags; f.hand = null; f.bamboo = 0; f.wood = 0; }"); face("up")
 pg.keyboard.press("Escape"); pg.wait_for_timeout(500); L.shot(o + "place_0_pack.png"); pg.keyboard.press("x"); pg.wait_for_timeout(300)

@@ -18,7 +18,7 @@ with sync_playwright() as p:
         pg.click("#tools [data-tool=%s]" % t); pg.wait_for_timeout(500)
         if ev("() => document.body.classList.contains('shut')"): pg.click("#tools [data-tool=%s]" % t); pg.wait_for_timeout(500)
     bar = ev("() => [...document.querySelectorAll('#tools button')].map(b => b.textContent.replace(/[^A-Za-z]/g, ''))")
-    ok("six tools, Score to the right of Tribes (%s)" % bar, bar == ["Tribes", "Score", "Items", "Talk", "Events", "Settings"], bar)
+    ok("six tools, Score to the right of Tribes (%s)" % bar, bar == ["Tribes", "Score", "Items", "Talk", "Events", "Settings", "Mic"], bar)   # (the Mic seventh, 2026-12-14)
     wide = ev("() => { const B = [...document.querySelectorAll('#tools button')].map(b => b.getBoundingClientRect()); return [Math.round(B[0].left), Math.round(B[B.length - 1].right), innerWidth, Math.min(...B.map(r => Math.round(r.width)))]; }")
     ok("all six fit a phone's width (%s)" % wide, wide[0] >= 0 and wide[1] <= wide[2] and wide[3] >= 44, wide)
     tool("gear"); click("#demo"); pg.wait_for_timeout(2500)

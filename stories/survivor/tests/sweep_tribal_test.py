@@ -68,6 +68,7 @@ with sync_playwright() as p:
     gshot("tt_2_torch_ground.png")
     gf().evaluate("() => G.survivorHands.grab ? G.survivorHands.grab() : (G.input.press('t:a2', 'a2'), setTimeout(() => G.input.release('t:a2'), 90))"); pg.wait_for_timeout(900)
     ok("the player picks it up: in their hands", gf().evaluate("() => G.S.flags.hand") == 'torch', gf().evaluate("() => G.S.flags.hand"))
+    pg.evaluate("() => CREWVIEW.lightNow()"); pg.wait_for_timeout(900)   # the host's word: the torches are lit together (2026-12-14)
     gf().evaluate("(d) => { G.ISLAND.go({ x: d.x, y: d.y }, false); G.player.dir = d.face; }", d); pg.wait_for_timeout(900)
     press_a(); pg.wait_for_timeout(300)
     ok("A at the fire lights the torch", gf().evaluate("() => G.S.flags.hand") == 'torch_l')

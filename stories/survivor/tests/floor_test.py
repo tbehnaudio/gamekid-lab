@@ -23,7 +23,7 @@ with sync_playwright() as p:
     ok("Events has no Floor row any more", ev("() => !document.querySelector('#floor')"))
     ev("() => [...document.querySelectorAll('#evhow button')].find(b => b.textContent === 'Snap').click()"); pg.wait_for_timeout(200); click("#evbring"); pg.wait_for_timeout(3500)
     click("#callbtn"); pg.wait_for_timeout(300)
-    n = ev("() => [...document.querySelectorAll('#callbox [data-call]')].filter(b => b.style.fontWeight === '600').length")
+    n = ev("() => [...document.querySelectorAll('#callbox [data-call]')].filter(b => b.style.fontWeight === '700').length")
     ok("everyone at the challenge comes first in the call box (%d)" % n, n >= 12, n)
     who = ev("() => document.querySelector('#callbox [data-call]').getAttribute('data-call')")
     ev("(w) => document.querySelector('#callbox [data-call=\"' + w + '\"]').click()", who); pg.wait_for_timeout(300)

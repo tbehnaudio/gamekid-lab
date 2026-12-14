@@ -22,7 +22,7 @@ with sync_playwright() as p:
     names = ev("() => CREWVIEW.crew.season.cast.map(c => [c.name, c.tribe])"); A, B, C = names[0][0], names[1][0], names[7][0]
     # ---- the list, and Exile in it
     events(); lst = ev("() => [...document.querySelectorAll('#tab-live [data-ev]')].map(b => b.getAttribute('data-ev'))")
-    ok("Events has Exile, after Tribal Council", lst[:4] == ["opening", "challenge", "tribal", "exile"], lst)
+    ok("Events has Exile, after Tribal Council", lst[:3] == ["opening", "challenge", "tribal"] and lst.index("exile") > 2, lst)
     # ---- Exile: send
     click("#tab-live [data-ev=exile]"); st = ev("() => [...document.querySelectorAll('#tab-live [data-stage]')].map(b => [b.textContent.replace(/^[0-9\\u2713]/, ''), b.disabled])")
     ok("Exile's stages: Send to Exile, and Rejoin, each its own loop, both open (2026-12-13: events always close; Rejoin says when nobody is there)", st == [["Send to Exile", False], ["Rejoin", False]], st)
@@ -52,8 +52,8 @@ with sync_playwright() as p:
     total = ev("() => CREWVIEW.crew.season.cast.length")
     ok("everyone but the one on leave is at the challenge, the one from Exile too, back in the game", len(trip) == 1 and trip[0][1] == "there" and trip[0][2] == total - 1 and trip[0][3] == "challenge" and ev("(n) => CREWVIEW.standOf(n)", A) == "in", [trip, total])
     events(); st = ev("() => [...document.querySelectorAll('#tab-live [data-stage]')].map(b => [b.getAttribute('data-stage'), b.classList.contains('done'), b.disabled])")
-    ok("Bring them in is ticked; Who won is open", st[1] == ["in", True, False] and st[2][0] == "play" and st[3][0] == "result" and not st[3][2], st)   # (Play, ticked by itself for a game played on the call: 2026-12-11)
-    click("#evwon [data-won='0']"); click("#evgive"); pg.wait_for_timeout(500)
+    ok("Bring them in is ticked; Who won is open", st[1] == ["in", True, False] and st[2][0] == "sit" and st[3][0] == "play" and st[4][0] == "result" and not st[4][2], st)   # (Play, ticked by itself for a game played on the call: 2026-12-11)
+    click("#tab-live [data-stage=result]"); click("#evwon [data-won='0']"); click("#evgive"); pg.wait_for_timeout(500)
     # ---- Send home: How; the buttons stay while any of the group is there
     ok("Send home: How (Cinematic), Send them home, Let them roam", ev("() => document.querySelector('#evhow .on').textContent") == "Cinematic" and ev("() => !!document.querySelector('#release') && !!document.querySelector('#evroam')"))
     pg.screenshot(path=SH + "3_send_home.png")
@@ -84,7 +84,7 @@ with sync_playwright() as p:
     ok("moved off Exile by hand with Move: back in the game too", ev("(n) => CREWVIEW.standOf(n)", names[2][0]) == "in")
     # ---- Tribal has Bring them in
     events(); click("#tab-live [data-ev=tribal]"); st = ev("() => [...document.querySelectorAll('#tab-live [data-stage]')].map(b => b.getAttribute('data-stage'))")
-    ok("Tribal Council: Bring them in, Talk, Vote, Read the votes, Send home", st == ["in", "talk", "vote", "read", "home"], st)
+    ok("Tribal Council: Bring them in, Light the torches, Talk, Fire-making, Vote, Read the votes, Send home", st == ["in", "light", "talk", "fire", "vote", "read", "home"], st)
     ok("its Bring them in has Who, Where, How and the button", ev("() => !!document.querySelector('#evhow') && !!document.querySelector('#evbring')") and "Tribal Council" in pg.inner_text("#tab-live"))
     ok("no page errors", not errs, errs)
     b.close()

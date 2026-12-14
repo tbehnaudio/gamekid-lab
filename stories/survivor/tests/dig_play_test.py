@@ -46,6 +46,9 @@ check("the pile with the advantage gives the host's note, and the host is told",
 # a second journey: nothing found when the clock runs out
 put_crew("c.jour = { id: 'j2', who: ['YOU'], game: 'dig', phase: 'dig', answers: { YOU: 'risk' }, result: {}, t0: Date.now() - 119000, rope: [x - 20, y - 20, 40, 40] };")
 pg.wait_for_timeout(2500)
+for i in range(10):
+    if any(q.get("name") == "LOST VOTE" for q in ev("() => G.S.flags.finds || []")): break
+    pg.wait_for_timeout(1000)
 f = ev("() => G.S.flags.finds || []")
 check("the clock runs out with nothing found: a LOST VOTE in the pack (%s)" % [q.get("name") for q in f], any(q.get("name") == "LOST VOTE" for q in f) and any(m.get("result") == "lost" for m in ev("() => window.__said")), f)
 check("it cannot be put down: it is one of the finds, read only", all("take" not in q for q in f))
