@@ -6459,6 +6459,14 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   THE STREAK (Tom, 09:45: "Maybe not all at once, but definitely like maybe if you got like two or three in a row, it would get you a really
   good bonus"): no catch from one stroke (replaces 09:02's "one smooth swipe can be the one" and Claude's instant-catch idea); two or three
   perfect strokes in a row give a big bonus to the meter. Tom (09:46): "Yes" to all three.
+- The stroke's speed (09:47 to 09:48): Tom: "something that's almost a little bit frustratingly slow, but in under pressure". Claude: the perfect
+  speed slower than instinct (a phone swipe is a fast flick; a calm, steady drag wins; the race makes you rush). Tom (09:48): "just make the
+  starting point whatever you think based on industry standard numbers. And then we can, on this next pass, build a little ... swipe test
+  for me ... so you can record."
+  Starting point (C): judged as the time the blade takes across the flint, not pixels (so any phone is the same): perfect about 0.4 to 0.65
+  seconds, good about 0.25 to 0.9, anything faster or slower poor. A flick takes well under 0.2.
+  THE SWIPE TEST (in the next build): a small page where Tom strokes the flint as in the game; each stroke's start, time across, evenness and
+  follow-through are recorded and shown live (and kept for Claude to read), so the bands are set from his real strokes.
 - The hammock (09:39, asked, not decided): "How hard would it be for the hammock to be parallel with the rope? ... No matter what angle you
   put it at". Checked (Claude): the rope is drawn at any angle, but the hammock's picture is one sideways drawing (story_art.js hammock_h),
   so on a steep or slanted rope it sits crossways. Fix offered: three more drawings (up-down and the two 45-degree slants), the nearest of
