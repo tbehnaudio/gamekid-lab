@@ -6389,6 +6389,14 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-14, 03:42 to 03:46 (call): the edge-stop, for camps and Ponderosa together. A DECISION, NOT BUILT
+- Jurors stay inside Ponderosa: at its edge they just stop, no words (Tom: "Yep, that's what I want").
+- Checked (Tom: "Double check that"): **no bound holds anyone in today.** RULES.md and 2026-12-02 say "at the edge you just stop", and
+  world.js has a comment that bounds hold players in, but no code does it; a player set two tiles inside a Tavua camp walked six tiles
+  past its line. The outlines are only used to place things and to draw the host's red lines.
+- **Build it for everyone at once** (Tom: "Yes", to camps and Ponderosa together): each player stops at the edge of the area they have
+  been put in. To talk through before building: swimming between islands, visiting, the merge, the host's boat, and events.
+
 ### 2026-12-14, 03:39 to 03:41 (call): carried by two, and crates join the list. DECISIONS, NOT BUILT
 - Searched first (Tom: "make sure we don't already have anything for this"): decided 2026-12-06 (the first to grab steers; the second
   grabs too, follows and loses control of their player while carrying, and may let go any time) and 2026-12-07 (two for the bench, the
