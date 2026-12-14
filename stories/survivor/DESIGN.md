@@ -6504,7 +6504,7 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   (1) the journal takes the upper right button of the backpack, out of the nine squares; (2) a note goes straight into the journal, to its
   own section, never into the backpack's squares; (3) tabs down the left side of the book, one a section, tap to jump. Claude's sections
   (C): Notes (yours and ones handed to you), Mail (tree mail and the host's), Schedule (inside the journal, as 2026-12-11 said), Key (the
-  score sheet).
+  score sheet). Confirmed (14:52, Tom: "Yeah, that works."): those four tabs.
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
