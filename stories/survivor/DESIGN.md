@@ -6395,6 +6395,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - The angle (floated): "I do actually like the idea that the angle also of your swipe ending ... more or less that line facing or ... going
   toward the target that could also be part of the stroke." Claude's offer: a fifth part of the grade, the swipe's direction at its end
   (the follow-through) against the line from the rod's tip to the tinder: within about 20 degrees perfect, 40 good, beyond poor (C). Asked.
+  Tom (12:21, on the call): "yeah, like a straighter line is better. And a straighter line pointed more at it is also better." So two
+  parts join the grade: STRAIGHTNESS (how far the swipe wanders from a straight line) and AIM (the straight line pointed more at the tinder).
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
   yellow, brighter orange at the base and then ... a thin white outline ... pulse off of something when it lands perfect." So: no screen
   shake; a good hit sends a burst up the flame (spark phase: the tinder flares), the base colours brighten for a moment, and a perfect one
