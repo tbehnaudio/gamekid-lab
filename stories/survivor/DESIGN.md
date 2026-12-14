@@ -6389,6 +6389,14 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 20:46 (call): go over Mana's land again, set by set. ON THE LIST, NOT BUILT
+- Tom: "Going over all of the topography of mana again ... to make sure that all the features for the challenge areas" are right. Check
+  each against photos and the map, and clear what the land redo covered: the Challenge field (`mana_field`), Challenge pad A
+  (`mana_pad_a`), Challenge pad C (`mana_pad_c`), and the oval (`mana_tribal`), which "needs to ... make sure that's correctly cleared"
+  for the auction. (C: pad B and the challenge beach in the same pass.)
+- The Village (`mana_village`) Tom was unsure of: on our map it is a real place, Mana's local village (from the public map), not a set
+  of the show's. Kept as is unless the check finds otherwise.
+
 ### 2026-12-13, 20:39 to 20:44 (call): the auction is held at the oval; the challenge field is to be recut. DECISIONS, NOT BUILT
 - **Where the show holds it: not found.** One more dig (Tom: "One more dig") found no fan, ex-player or rulebook source for the
   auction set's place; the only set detail found is a shop sign, "Trader Jeff's", at the first and last classic auctions (BuzzFeed).
