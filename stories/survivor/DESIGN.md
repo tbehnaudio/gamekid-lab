@@ -6461,6 +6461,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - Taking it down (09:41, asked): "How do you take it down and relocate it?" Checked (Claude): a player cannot today; only the host's Break or
   Zorro's sword brings it down, rolled up on the ground where it hung; then anyone picks it up and hangs it anew. Offered: a player takes it
   down himself (empty-handed at it, nobody in it: it unties and comes rolled up into his hands), then hangs it anywhere in camp. Asked.
+  Tom (09:42): "Yeah, do you think pressing and holding A2 would be the right button? Does that make sense?" Claude: yes. The standard is
+  A2 at a placed thing takes it (a chair, a container); a tap of A2 at the hammock already takes its pillow off, so the HOLD is free and
+  deliberate (no accidental take-down). Decided: hold A2 at the hammock, empty-handed, nobody in it: it unties and comes rolled up into your
+  hands, to hang anywhere in camp. (With a pillow on it, the pillow comes with it, on top.)
 
 
 ### 2026-12-14, 08:25 (call): the host's race did not open. A BUG, FIXED (batch 10)
