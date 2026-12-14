@@ -6458,6 +6458,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   long along the rope, one seat each (so the two are seen side by side); both squares block, the rope still never does. (Claude's reading.)
   Tom (09:40): "About the size of the bench, maybe a little bigger." The bench is two squares: the hammock two squares, drawn a touch
   longer than the bench (its ends reaching a little past).
+- Taking it down (09:41, asked): "How do you take it down and relocate it?" Checked (Claude): a player cannot today; only the host's Break or
+  Zorro's sword brings it down, rolled up on the ground where it hung; then anyone picks it up and hangs it anew. Offered: a player takes it
+  down himself (empty-handed at it, nobody in it: it unties and comes rolled up into his hands), then hangs it anywhere in camp. Asked.
 
 
 ### 2026-12-14, 08:25 (call): the host's race did not open. A BUG, FIXED (batch 10)
