@@ -6429,7 +6429,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   speed through the middle stretch only (a band: too slow scrapes, too fast skips), and the follow-through past the flint; one grade
   (perfect, good, poor); a short trail of the swipe left on screen, coloured by its grade, so the stroke is learned by watching your own.
   To weigh in the build (Tom asked what tricks; not yet a yes on each).
-- Still to ask: the visible beat (trick 2) against the hidden pace.
+- The beat, settled (09:09): "I like the idea of the pulsing, and it can be sort of like a medium sort of pulsing. But yeah, it wouldn't give
+  away. We wouldn't put in text. It would just be the reward of seeing it like flash brighter. and you starting to realize like, oh, it's the
+  pulse." So: the embers pulse at the right pace, a medium pulse (noticeable, not loud); no words, no marker; a shaving on the pulse flashes
+  brighter. The pace stays hidden in that nothing says it; the pulse is there to be discovered.
 
 ### 2026-12-14, 08:25 (call): the host's race did not open. A BUG, FIXED (batch 10)
 - Tom: "I see the host there now, but it didn't take me to the game. It just took me back onto the map where my player was."
