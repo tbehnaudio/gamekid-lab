@@ -6413,6 +6413,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   - **Only the winner's A works on the lot;** nobody can walk up and take anything (Tom: "I don't want somebody to be able to walk up to
     any item and just pick it up").
   - **Everyone else stays locked in their seat** (04:02, Tom). Only the winner gets up, walks to the table and back.
+  - **The table stays fairly big, and the platter reads clearly** (04:04, Tom: "it could be a fairly big table ... with a platter on it
+    that is visible ... don't make everything tiny just for the sake of it"). One lot at a time, but on a big table; the cover and the
+    item drawn big enough to see from the benches.
 
 ### 2026-12-14, 03:54 (call): juror mode. A DECISION, NOT BUILT
 - At Ponderosa a juror's hunger, thirst and tiredness switch off (Tom: "that just switches off and they'll just go into juror mode").
