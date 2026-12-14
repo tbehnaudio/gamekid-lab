@@ -6538,6 +6538,14 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
     play is a little cinematic: the view zooms in on that player, they pull the idol out, walk up and hand it to the host. BEFORE TRIBAL an
     advantage can be played any time, so no event waits open: the player tells production in their confessional channel and production
     applies it from the host's side.
+  - **An advantage builder (15:06 to 15:07). DECIDED, NOT BUILT.** Claude asked how a custom advantage is played (shown to the host to
+    apply by hand, or only renamed copies of the standard effects). Tom: "when an idol or when another custom advantage is made, we'll have
+    an advantage building tool ... the timing of it will be part of that. So if the advantage has a particular timing rule, then that
+    timing rule will show up. So that way, whatever advantages are out there, the ... button for those timing rules will always be active
+    so the host doesn't miss them." Decided: idols and advantages are made in an advantage builder, and each carries its timing (before
+    the vote, at the booth, after the votes, before Tribal any time ...). The Tribal event shows a button for each timing that some
+    advantage in play has, always there while it is live, so the host cannot miss it. Its effect: asked (Claude's pick: picked from the
+    game's list so the game counts, with "other: the host by hand").
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
