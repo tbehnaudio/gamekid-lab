@@ -6467,6 +6467,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
     there's an advantage that ... makes somebody sit out even when they're logged in?"; Claude: skip by default, still tappable; Tom: "That
     should go in the log." Decided: when the tribes' counts match, the Sit out step skips itself but the host can still tap it to sit
     anyone out (an advantage, a penalty, anything).
+- 14:41 to 14:42 (call): **A player who keeps not showing up. DECIDED, NOT BUILT.** Claude's options: no rule (the host judges by eye),
+  the game keeps a tally and the host decides (Claude's pick), or automatic strikes (Claude: avoid, no human judgment). Tom: "Right, that's
+  what we'll do. The host already has the ability to just pop a player out, so that's good enough." Decided: the game keeps a quiet tally
+  on each player's card, for the host and crew only (missed challenges, missed votes, days without logging on) (C: those three); nothing
+  happens by itself; the host acts with what is already there (remove, On leave). No strikes.
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
