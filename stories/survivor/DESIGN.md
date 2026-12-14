@@ -6459,6 +6459,14 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   simply is not there; nothing automatic. Sit-outs become part of the Challenge event, a step like Tribal's (today they are set in
   Settings, Players, outside the event): the host taps who sits out, and evens the numbers himself. Claude's details (C): the step
   comes right after Bring them in, shows each tribe's count of who is there, and is skipped when nobody needs to sit out.
+  - 14:40 (call): Tom asked for the industry standard (Claude, from how online reality games run, not decided): head-to-head, the bigger
+    tribe sits out till the numbers match; scored challenges often compare tribe AVERAGES so one missing player does not sink a tribe;
+    no stand-ins; many keep an activity rule (missed challenges or votes are strikes; enough strikes, the host may remove); many give a
+    challenge window of a few hours instead of one live time.
+  - 14:40 to 14:41 (call): Tom: "the sit out can probably be somewhat smart ... it wouldn't be active if there's an even number"; "What if
+    there's an advantage that ... makes somebody sit out even when they're logged in?"; Claude: skip by default, still tappable; Tom: "That
+    should go in the log." Decided: when the tribes' counts match, the Sit out step skips itself but the host can still tap it to sit
+    anyone out (an advantage, a penalty, anything).
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
