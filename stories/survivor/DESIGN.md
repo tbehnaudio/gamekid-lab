@@ -6599,6 +6599,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   SCORES YET).
 - 15:56 (call): **The bucket is a reward only** (Tom: "Bucket is a reward only, no buildable bucket"). Settles 2026-12-13's open "won or
   made". Tom wants the Tribal batch next, after any open questions are settled.
+- 15:57 (call): **Shot in the Dark: at the booth every time, until used.** Tom: "The shot in the dark would just be at the voting booth every
+  time. as long as the player hasn't already used it." Decided: every Tribal the booth offers it, instead of voting, to a player who has
+  not used it this season; once each. Claude's details (C): not in a revote (RULES: first vote only); the host reveals each one, safe (1
+  in 6) or not, before reading the votes. Still asked: the other advantages at Tribal, by a prompt on the player's screen like the idol
+  (Claude's pick) or played by the host for them.
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
