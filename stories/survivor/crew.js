@@ -277,6 +277,7 @@
       if (!bodyFree()) return say('The game is busy. Answer it first.');
       HG.ISLAND.go({ x, y }, 'YOU ARE IN THE GAME'); if (face && HG.player) HG.player.dir = face; const at = bodyAt(); if (!at) return;
       dropHost();                                                // his body is the host now: no stand-in beside it
+      hostArea(at);                                              // held in the area he is dropped in, as a player is (2026-12-14)
       const first = !roamer; if (!roamer) roamer = { who: 'HOST (you)', host: true, roam: true, style: G.STYLES.host, map: 'world', x: at.x, y: at.y, dir: 'down', seen: true, hold: true, trail: [], has: [] };
       roamer.x = at.x; roamer.y = at.y; roamer.trail = []; if (!people.includes(roamer)) people.push(roamer); snap(roamer); roamTo = null; lastCast = ''; if (first) follow = roamer.who;   // he starts in the middle of the map: one finger moves him, two fingers zoom
       if (at.x !== x || at.y !== y) say('He cannot stand there. Tap open ground.'); else say(first ? 'You are in the game. Players can see you.' : 'Placed.'); renderChips();
@@ -288,12 +289,15 @@
      own game never shows a second host. Only while his game is not running does the map use a stand-in. */
   function hostStepIn(from, to) {                              // true: the real body is doing it
     if (!bodyUp || !HG || !HG.ISLAND || !bodyFree()) return false;
-    HG.ISLAND.go({ x: from.x, y: from.y }, false); const at = bodyAt(); if (!at) return false;
+    HG.ISLAND.go({ x: from.x, y: from.y }, false); const at = bodyAt(); if (!at) return false; hostArea(to);
     if (!roamer) roamer = { who: 'HOST (you)', host: true, roam: true, style: G.STYLES.host, map: 'world', x: at.x, y: at.y, dir: 'down', seen: true, hold: true, trail: [], has: [] };
     roamer.x = at.x; roamer.y = at.y; roamer.trail = []; if (!people.includes(roamer)) people.push(roamer); snap(roamer); dropHost(); lastCast = '';
     roamTo = (to.x !== at.x || to.y !== at.y) ? { x: to.x, y: to.y } : null; stuck = 0; path = null; tries = 0; learned.clear(); renderChips();
     return true;
   }
+  /* ZORRO'S AREA (Tom, 2026-12-14, 06:51: "apply all the bounds rule to zorro same as players. So I can feel it"): the area round the spot he
+     is dropped or walked in to; his own game holds him at its edge (game_bounds.js), and his taps plan their way inside it */
+  function hostArea(at) { try { if (HG && HG.survivorAreaAt) HG.survivorArea = HG.survivorAreaAt(at.x, at.y); } catch (e) { /* fine */ } }
   function roamOut() { hush(); const i = people.indexOf(roamer); if (i >= 0) people.splice(i, 1); if (roamer && follow === roamer.who) follow = null; roamer = null; roamTo = steer = null; lastCast = ''; const f = $('#hostgame'); if (f) f.remove(); HG = null; bodyUp = false; $('#hostcon').hidden = true; renderChips(); say('Your sprite is out of the game.'); }
   function roamTap(r) {
     if (!r) return say('Tap on the map.');
@@ -311,10 +315,11 @@
   const pk = (x, y) => x * 65536 + y;
   /* the game's own rules for a step (the water: your camp's buoys, the backpack, a pier you can't climb; Tom, 2026-12-12, 18:38: "the
      navigation in host view gets messed up ... I can't tap anymore to move him": swimming, the path was planned by the land's rules) */
+  const hgFenced = (a, x, y) => { try { const A = HG && HG.survivorArea; return !!(A && HG.survivorInArea(A, a.x, a.y) && !HG.survivorInArea(A, x, y)); } catch (e) { return false; } };   // past his area's edge
   const hgBlocked = (x, y) => { try { const w = HG && HG.map && HG.map.world; return !!(w && HG.things && HG.things.blocked && HG.things.blocked(HG.mapId, x - w.x0, y - w.y0)); } catch (e) { return false; } };
   function findPath(a, to) {
     const walled = c => { const r = c.of ? crew.things.find(q => q.id === c.of) : c; return !!(r && r.walls); }, things = new Set(crew.things.filter(c => c.map === 'world' && c.kind !== 'chair' && c.kind !== 'bench' && c.kind !== 'platform' && (c.kind !== 'shelter' || walled(c))).map(c => pk(c.x, c.y)));   // (a finished hut is walked round, 2026-12-12)   // (a chair is stepped onto, to sit)
-    const open = (x, y) => { const t = HG ? HG.islandGround(x, y) : tileOf('world', x, y); return t != null && !(HG ? HG.SOLID : (G.FOOT_SOLID || G.SOLID)).has(t) && !learned.has(pk(x, y)) && !things.has(pk(x, y)) && !hgBlocked(x, y); };   // the host's own game knows the ground best; without it, this page's copy of the island
+    const open = (x, y) => { const t = HG ? HG.islandGround(x, y) : tileOf('world', x, y); return t != null && !(HG ? HG.SOLID : (G.FOOT_SOLID || G.SOLID)).has(t) && !learned.has(pk(x, y)) && !things.has(pk(x, y)) && !hgBlocked(x, y) && !hgFenced(a, x, y); };   // the host's own game knows the ground best; without it, this page's copy of the island
     const M = 24, x0 = Math.min(a.x, to.x) - M, y0 = Math.min(a.y, to.y) - M, w = Math.abs(a.x - to.x) + 2 * M + 1, h = Math.abs(a.y - to.y) + 2 * M + 1;
     const from = new Int32Array(w * h).fill(-1), q = new Int32Array(w * h), solid = !open(to.x, to.y); let qh = 0, qt = 0, end = -1;
     const s0 = (a.y - y0) * w + (a.x - x0); from[s0] = s0; q[qt++] = s0;
@@ -1005,6 +1010,7 @@
   function fireBots() { const R = crew.fireRace; if (!R || !R.on || R.won) return; const t = Date.now(); let ch = false;
     R.who.forEach(n => { const p = people.find(q => q.who === n); if (!p || !isBot(p)) return; const d = R.dur[n] || (R.dur[n] = FMT.cpu[0] + Math.random() * (FMT.cpu[1] - FMT.cpu[0])); const f = Math.min(1, (t - R.t0) / 1000 / d); if (f >= 1) { fireIn(n, 1, true); ch = true; } else if (f > (R.flames[n] || 0) + 0.01) { R.flames[n] = f; ch = true; } });
     if (ch) { save(); if (!((G.tick || 0) % 30)) renderPanel(); } }
+  function fireGo(two) { crew.fireRace = { who: two.slice(), flames: {}, t0: Date.now(), on: true, won: null, dur: {} }; hostCmd({ cmd: 'cut', title: 'FIRE-MAKING', sub: two.join(' V ') }); save(); renderPanel(); }
   const FMT = window.SURVIVOR_CATALOG.TUNE.firemake;
   const juryOn = () => !!(crew.season && crew.season.merged);
   function toJury() {
@@ -1764,6 +1770,25 @@
       big('Ready ›', '', () => { done.setup = true; es.pick = es.add = false; es.sel = null; renderPanel(); }, 'evready');
     },
     /* THE GAME IS PLAYED (Tom, 2026-12-11): a game that plugs in (challenges.js) brings its own controls; any other is played on the call */
+    /* THE GAMES, ONE BY ONE (2026-12-14): pick a game; fire-making starts here with any two players; a challenge or journey game opens its
+       own event with the game picked. */
+    gamesList(x) { const { c3, es, big, stat } = x, R = crew.fireRace;
+      const list = [['firemake', '🔥 Fire-making', 'Any two, here']].concat((GMS ? GMS.GAMES : []).filter(q => q.status === 'built' && q.play).map(q => [q.id, esc(q.name), q.use && q.use.includes('journey') ? 'On a journey' : 'As a challenge']));
+      const l = make('div', 'list'); l.id = 'gameslist';
+      list.forEach(([id, name, sub]) => { const row = make('button', 'item' + (es.g === id ? ' on' : '')); row.type = 'button'; row.setAttribute('data-game', id); const col = make('div', 'grow'); col.appendChild(make('div', 't', name)); col.appendChild(make('div', 's', sub)); row.appendChild(col); row.addEventListener('click', () => { es.g = es.g === id ? null : id; renderPanel(); }); l.appendChild(row); });
+      c3.appendChild(l);
+      if (!es.g) return;
+      if (es.g === 'firemake') {
+        if (R && R.who && R.on && !R.won) { stat(R.who.map(n => '<b>' + esc(n) + '</b> ' + Math.round(100 * (R.flames[n] || 0)) + '%').join('<br>'), 'gfirestat'); big('Stop the race', 'quiet', () => { crew.fireRace = null; save(); renderPanel(); }, 'gfirestop'); return; }
+        if (R && R.won) { stat('<b>' + esc(R.won) + '</b> makes fire.', 'gfirestat'); big('Clear', 'quiet', () => { crew.fireRace = null; es.race = []; save(); renderPanel(); }, 'gfireclear'); return; }
+        const race = es.race || [], who = people.filter(p => p.cast && !p.cast.gone).map(p => p.who);
+        const r = make('div', 'chips'); r.id = 'gfirepick';   // (no words: the names, then GO)
+        who.forEach(n => { const b = make('button', 'pick' + (race.includes(n) ? ' on' : ''), esc(n)); b.type = 'button'; b.setAttribute('data-race', n); b.addEventListener('click', () => { es.race = race.includes(n) ? race.filter(q => q !== n) : race.concat([n]).slice(-2); renderPanel(); }); r.appendChild(b); });
+        c3.appendChild(r); const go = big('🔥 GO' + (race.length === 2 ? ': ' + esc(race.join(' v ')) : ''), 'warn', () => fireGo(race), 'gfirego'); go.disabled = race.length !== 2; return; }
+      const gm = GMS && GMS.game(es.g); if (!gm) return;
+      const jr = gm.use && gm.use.includes('journey');
+      big(jr ? '⛵ Open the Journey ›' : '🏆 Open a Challenge with it ›', '', () => { const ev = jr ? 'journey' : 'challenge', st = evState[ev] = evState[ev] || {}; if (!jr) st.game = gm.id; evSel = ev; evStage = null; renderPanel(); }, 'gamesopen');
+    },
     challengePlay(x) { const { c3, es, done, big, stat } = x, gm = GMS && es.game ? GMS.game(es.game) : null, P = gm && gm.play ? PLAYS.game(gm.play) : null;
       if (!P || !PLAYCTL[P.controls]) { c3.appendChild(make('p', 'hint', gm ? esc(gm.name) + ': played on the call.' : 'No game picked: played on the call.')); big('Next ›', '', () => { done.play = true; renderPanel(); }, 'evplaynext'); return; }
       PLAYCTL[P.controls](x, P, gm);
@@ -1821,11 +1846,18 @@
       if (!here || here.phase !== 'locked') return void c3.appendChild(make('p', 'hint', 'Nobody is at Tribal yet.'));
       const fin = finalists(), on = es.fire != null ? es.fire : fin.length === 4;   // ON BY ITSELF AT THE FINAL FOUR
       if (!on && !(R && R.who)) { c3.appendChild(make('p', 'hint', 'Not tonight.')); big('Turn fire-making on', 'quiet', () => { es.fire = true; renderPanel(); }, 'fireon'); return; }
-      if (!R || !R.who) { const safe = es.safe || [];
+      if (!R || !R.who) { const safe = es.safe || [], four = fin.length === 4;
+        /* BEFORE THE FINAL FOUR (turned on by hand to try it): tap the two who race, not the two who are safe (2026-12-14: "The firemaking
+           override to test it isn't working": GO wanted exactly two left over, so it never lit) */
+        if (!four) { const race = es.race || [];
+          stat('Tap the two who make fire.', 'firestat'); const l2 = make('div', 'list vote');
+          fin.forEach(n => { const row = make('button', 'item' + (race.includes(n) ? ' on' : '')); row.type = 'button'; row.setAttribute('data-race', n); const col = make('div', 'grow'); col.appendChild(make('div', 't', esc(n))); row.appendChild(col); row.addEventListener('click', () => { es.race = race.includes(n) ? race.filter(q => q !== n) : race.concat([n]).slice(-2); renderPanel(); }); l2.appendChild(row); });
+          c3.appendChild(l2); const b2 = big('🔥 GO' + (race.length === 2 ? ': ' + esc(race.join(' v ')) : ''), 'warn', () => fireGo(race), 'firego'); b2.disabled = race.length !== 2;
+          big('Turn fire-making off', 'quiet', () => { es.fire = false; done.fire = true; renderPanel(); }, 'fireoff'); return; }
         stat('Tap the two who are safe.', 'firestat'); const l = make('div', 'list vote');
         fin.forEach(n => { const row = make('button', 'item' + (safe.includes(n) ? ' on' : '')); row.type = 'button'; row.setAttribute('data-safe', n); const col = make('div', 'grow'); col.appendChild(make('div', 't', esc(n))); if (safe.includes(n)) col.appendChild(make('span', 'tag found', 'Safe')); row.appendChild(col); row.addEventListener('click', () => { es.safe = safe.includes(n) ? safe.filter(q => q !== n) : safe.concat([n]).slice(-2); renderPanel(); }); l.appendChild(row); });
         c3.appendChild(l); const two = fin.filter(n => !safe.includes(n));
-        const b = big('🔥 GO: ' + esc(two.join(' v ')), 'warn', () => { crew.fireRace = { who: two, flames: {}, t0: Date.now(), on: true, won: null, dur: {} }; hostCmd({ cmd: 'cut', title: 'FIRE-MAKING', sub: two.join(' V ') }); save(); renderPanel(); }, 'firego'); b.disabled = safe.length !== 2 || two.length !== 2;
+        const b = big('🔥 GO: ' + esc(two.join(' v ')), 'warn', () => fireGo(two), 'firego'); b.disabled = safe.length !== 2 || two.length !== 2;
         big('Turn fire-making off', 'quiet', () => { es.fire = false; done.fire = true; renderPanel(); }, 'fireoff'); return; }
       if (!R.won) { stat(R.who.map(n => '<b>' + esc(n) + '</b> ' + Math.round(100 * (R.flames[n] || 0)) + '%').join('<br>'), 'firestat'); return; }
       const loser = R.who.find(n => n !== R.won); stat('<b>' + esc(R.won) + '</b> makes fire.', 'firestat');
@@ -2016,12 +2048,7 @@
       /* DAY AND NIGHT, HERE WITH THE WEATHER (Tom, 2026-12-11: "Where do I change the time of day? ... This should probably be in events, right?").
          The Now row in Settings stays; both turn the same island clock. */
       { const S0 = crew.season; if (S0 && S0.begun) { const night = !!SCH.island(S0, Date.now()).night; [['day', 'Day', '&#9728;&#65039;'], ['night', 'Night', '&#127769;']].forEach(q => { const d = make('button', 'c3b evb' + ((q[0] === 'night') === night ? ' on' : ''), '<span class="evn">' + q[1] + '</span><span class="evi">' + q[2] + '</span>'); d.type = 'button'; d.id = 'ev' + q[0]; d.addEventListener('click', () => { SCH.islandTurn(S0, q[0], Date.now()); save(); renderPanel(); }); c1.appendChild(d); }); } } }
-    /* THE FLOOR (Tom, 2026-12-11, 03:38: "a way to pass the mic cleanly to each player during an event"): whoever is gathered at an event or
-       on the field; a tap gives one the floor, a second tap takes it back */
-    { c1.appendChild(make('div', 'ch', 'Floor')); const at = people.filter(p => p.cast && (tripOf(p) || (crew.play && crew.play.phase === 'on' && standOf(p) === 'in')) && !onLeave(p)), row = make('div', 'chips'); row.id = 'floor';
-      if (!at.length) row.appendChild(make('span', 'tag', 'Nobody gathered'));
-      at.forEach(p => { const b = make('button', 'pick' + (crew.floor && crew.floor.who === p.who ? ' on' : ''), '🎤 ' + esc(p.who)); b.type = 'button'; b.setAttribute('data-floor', p.who); b.addEventListener('click', () => floorTo(p.who)); row.appendChild(b); });
-      c1.appendChild(row); }
+    /* (THE FLOOR moved to the call box, 2026-12-14: "Events should not have all those mics. That's for the new mic tool.") */
     c2.appendChild(make('div', 'ch', 'Stages'));
     void 0;
     /* THE STEP TRAIL (Tom, 2026-12-03: "when those buttons are pressed, then it sort of like releases the next one ... all the
@@ -2076,13 +2103,22 @@
      player with a mute toggle to hand them the mic; those at the event now come first. The floor starts MUTED (22:12). The group call is a
      stand-in until Discord: the box keeps who may talk (crew.call) and logs what the host pressed; real muting comes with the Discord bot. */
   function callState() { return crew.call || (crew.call = { floor: false, open: {} }); }
-  function callSet(fn, note) { const C = callState(); fn(C); save(); if (crew.season) logTalk('call', 'Everyone', note); drawCallBox(); }
+  function callSet(fn, note) { const C = callState(); fn(C); { const one = Object.keys(C.open); crew.floor = !C.floor && one.length === 1 ? { who: one[0], t: Date.now() } : null; }   /* one mic open: that player has the floor (their screen says so; was the Events Floor row) */ save(); if (crew.season) logTalk('call', 'Everyone', note); drawCallBox(); }
   let callOpen = false, callEl = null;
+  function callPlace() { if (!callEl) return; const sr = $('#search'), r = sr && sr.offsetParent ? sr.getBoundingClientRect() : null;   // on the search bar's row, just to its right
+    if (r && r.width) { callEl.style.left = Math.round(r.right + 6) + 'px'; callEl.style.top = Math.round(r.top) + 'px'; callEl.style.right = 'auto'; callEl.style.display = ''; }
+    else { callEl.style.left = 'auto'; callEl.style.right = '8px'; callEl.style.top = '96px'; } }
   function drawCallBox() {
-    if (!callEl) { callEl = document.createElement('div'); callEl.id = 'callbox'; callEl.style.cssText = 'position:fixed;right:8px;top:96px;z-index:60;font:13px -apple-system,system-ui,sans-serif'; document.body.appendChild(callEl); }
+    /* BESIDE THE SEARCH BAR (Tom, 2026-12-14, 06:51: "The mic controls need a better home. Search bar could be like half the size and the mic
+       controls could be next to it"): the same height and glass as the bar, on its row; the box opens under it */
+    if (!callEl) { callEl = document.createElement('div'); callEl.id = 'callbox'; callEl.style.cssText = 'position:fixed;right:8px;top:96px;z-index:60;font:13px -apple-system,system-ui,sans-serif'; document.body.appendChild(callEl);
+      window.addEventListener('resize', () => setTimeout(callPlace, 50)); setInterval(callPlace, 1000); }
+    callPlace();
     const C = callState(), b = (txt, id, on, fn) => { const e = document.createElement('button'); e.type = 'button'; e.id = id; e.textContent = txt; e.style.cssText = 'border:0;border-radius:14px;padding:6px 10px;margin:2px;font:inherit;background:' + (on ? '#0a66d8;color:#fff' : '#e3e3e8;color:#111'); e.addEventListener('click', ev => { ev.stopPropagation(); fn(); }); return e; };
     callEl.innerHTML = '';
-    callEl.appendChild(b(C.floor ? '🎙️ Floor open' : '🎙️ Muted', 'callbtn', C.floor || Object.keys(C.open).length > 0, () => { callOpen = !callOpen; drawCallBox(); }));
+    { const top = b(C.floor ? '🎙️ Floor open' : '🎙️ Muted', 'callbtn', C.floor || Object.keys(C.open).length > 0, () => { callOpen = !callOpen; drawCallBox(); });
+      top.style.margin = '0'; top.style.height = '28px'; top.style.padding = '0 10px'; top.style.boxShadow = '0 1px 4px rgba(0,0,0,.3)'; if (!(C.floor || Object.keys(C.open).length)) { top.style.background = 'rgba(28,28,30,.86)'; top.style.color = '#fff'; }
+      callEl.appendChild(top); }
     if (!callOpen) return;
     const box = document.createElement('div'); box.style.cssText = 'background:#fff;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.25);padding:6px;margin-top:4px;max-width:250px;max-height:50vh;overflow:auto';
     box.appendChild(b('Open the floor', 'callfloor', C.floor, () => callSet(c => { c.floor = true; }, 'The floor is open')));
@@ -2494,7 +2530,7 @@
        where three to six minutes was meant. Now each frame takes as many steps as the time since the last one calls for (eight at most: a page
        too slow for that lets the rest go, and a page left hidden carries on from where it is, with no catching up). */
     const nowT = performance.now(), tick0 = tick; if (!stepAt || nowT - stepAt > 2000) stepAt = nowT - STEP;
-    let stepsN = 0; while (nowT - stepAt >= STEP && stepsN < 8) { stepAt += STEP; stepsN++; tick++; movePeople(); stepGather(); stepTrips(); stepDocks(); stepOpening(); stepRoutes(); stepBots(); checkQueue(); if (!(tick % 12)) tellCast(); }
+    let stepsN = 0; while (nowT - stepAt >= STEP && stepsN < 8) { stepAt += STEP; stepsN++; tick++; movePeople(); stepGather(); if (!gath) fireBots(); stepTrips(); stepDocks(); stepOpening(); stepRoutes(); stepBots(); checkQueue(); if (!(tick % 12)) tellCast(); }
     if (stepsN === 8 && nowT - stepAt >= STEP) stepAt = nowT;
     const every = k => Math.floor(tick / k) !== Math.floor(tick0 / k);   // did the clock pass a multiple of k this frame
     if (wrap.clientWidth < 4) return;                            // only the game is showing
