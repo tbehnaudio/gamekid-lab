@@ -6389,6 +6389,16 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-14, 03:39 to 03:41 (call): carried by two, and crates join the list. DECISIONS, NOT BUILT
+- Searched first (Tom: "make sure we don't already have anything for this"): decided 2026-12-06 (the first to grab steers; the second
+  grabs too, follows and loses control of their player while carrying, and may let go any time) and 2026-12-07 (two for the bench, the
+  torch stand and the table); never built (data.js: a bench only bumps).
+- **The button:** a tap of A2 at the thing, as for a chair or a crate. **The second lets go:** one alone cannot carry it, so it is set
+  down where it is.
+- **Crates take two as well** (03:41, Tom: "let's add crates to that list of things that require a pair"). This changes 2026-12-07 (crates
+  one person) and returns to 2026-12-06's "two to carry a crate or a table". Sacks and baskets stay one person. A crate is still opened
+  where it sits, alone.
+
 ### 2026-12-14, 03:35 (call): the finale stays at the normal Tribal spot. A DECISION
 - Asked (the set research had proposed the oval for the Final Tribal and fire-making; the oval is now the auction's ground). Tom: "Normal
   Tribal spot." The Final Tribal and final-four fire-making run at the regular Tribal Council set, as built. The oval stays the auction's.
