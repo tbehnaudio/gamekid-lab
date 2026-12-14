@@ -6556,6 +6556,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
     final five; before the merge usually only at its own tribe's Tribal; some found with an end ("good until the merge"). Claude's pick: a
     GOOD UNTIL setting on each idol and advantage in the builder, the default the show's (up to the final five). Tom: "Yes, good until
     setting." The idol prompt goes only to those whose idol is still good.
+- 15:19 (call): **The score reveal gets its own journal tab, Scores.** Claude: 2026-12-03 made each reveal an event that lands as a full
+  page in every player's journal, broken down by name; today's four tabs give it no home (a fifth tab Scores, under Mail, or under Key;
+  Claude's pick Scores). Tom: "Scores tab." Decided: five tabs, Notes, Mail, Schedule, Key, Scores; each reveal a page under Scores, oldest
+  first. NOT BUILT (the reveal itself is not built yet).
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
