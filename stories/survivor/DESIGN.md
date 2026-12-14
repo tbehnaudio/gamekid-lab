@@ -6392,7 +6392,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 ### 2026-12-14, 03:55 (call): the auction's layout at the oval. A DECISION, NOT BUILT
 - Benches on the west side of the oval, facing east (Tom: "I want the benches").
 - The host on the east side, toward the north, facing west.
-- The table to his left (south of him, as he faces west), facing west, with a little gap between him and it.
+- The table to his left (south of him, as he faces west), facing west.
+- **The gap is between the benches and the host's side** (Tom, 03:56: "the gap ... is between the benches and the table and the host"):
+  an open strip between the bidders and the host with his table.
+- Checked against the show (written accounts only): the host stands with a gavel beside covered dishes, the bidders face him; one
+  season had a sign ("Trader Jeff's"); the new era has a table with a bowl for each player. No podium found.
 
 ### 2026-12-14, 03:54 (call): juror mode. A DECISION, NOT BUILT
 - At Ponderosa a juror's hunger, thirst and tiredness switch off (Tom: "that just switches off and they'll just go into juror mode").
