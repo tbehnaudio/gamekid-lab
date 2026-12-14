@@ -6394,7 +6394,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   rhythm and the angle and the shavings." Claude told him how it works without the solution (the hidden pace, the stroke's numbers).
 - Angle (09:01): "I felt like the knife was at the wrong angle." "I feel like the stone should be more pointing at the target. and the knife
   should be perpendicular to the stone." So: the flint is angled with its point toward the tinder (where the sparks should land), and the
-  knife strikes it at a right angle to the stone.
+  knife strikes it at a right angle to the stone. Then (09:01): "It doesn't have to be right at it. but more just aiming." The stone leans
+  toward the tinder, roughly, not pointed dead at it.
 
 ### 2026-12-14, 08:25 (call): the host's race did not open. A BUG, FIXED (batch 10)
 - Tom: "I see the host there now, but it didn't take me to the game. It just took me back onto the map where my player was."
