@@ -6389,6 +6389,21 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-14, 04:04 to 04:10 (call): two ways to hide a thing, one lock. A DECISION, NOT BUILT
+- **A cover is a hidden look on the item** (Claude's pick; Tom asked that it be clean and the industry-standard way): what a thing is
+  stays apart from how it looks, and a hidden thing wears a stand-in picture until it is revealed (as unidentified items and mystery
+  boxes do in other games). The wrapped parcel (a note) and the wrapped buff already work this way; the auction's cover is the same
+  rule with a dome picture.
+- **Keep both systems and build both out properly** (04:10, Tom: "maybe it's worth having both systems, building them both out robustly,
+  and then if I determine that one of them is unused, then it can be removed"):
+  1. **Hiding spots:** a bush, a sand pile, a rock, a wreck holds the thing; you search it. Add: the host can hide a thing in a bush or
+     sand pile that is already there, not only plant a new one with it inside (Tom: "I do see the benefit in being able to hide
+     something in an already existing bush or sand pile").
+  2. **A hidden look:** the thing itself wears a disguise (a parcel, a wrapped buff, the auction cover; or an idol that looks like a
+     bush). Tom: the disguise vanishing when it is picked up is not a big deal.
+- **One lock rule for both** (a clue's condition, the right way to face, only the auction's winner): the same lock can sit on a hiding
+  spot or on a hidden-look thing.
+
 ### 2026-12-14, 03:55 (call): the auction's layout at the oval. A DECISION, NOT BUILT
 - Benches on the west side of the oval, facing east (Tom: "I want the benches").
 - The host on the east side, toward the north, facing west.
