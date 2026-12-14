@@ -6472,6 +6472,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   what we'll do. The host already has the ability to just pop a player out, so that's good enough." Decided: the game keeps a quiet tally
   on each player's card, for the host and crew only (missed challenges, missed votes, days without logging on) (C: those three); nothing
   happens by itself; the host acts with what is already there (remove, On leave). No strikes.
+  - **REPLACED (14:44): no tally.** Asked whether "that's good enough" meant no rule. Tom: "It should go. It's useless information. The
+    host is just going to know." Decided: no rule and no tally; the host judges and uses remove or On leave.
 - 14:42 to 14:43 (call): **Live or on their own time. DECIDED, NOT BUILT.** Claude asked: always live, always a window, or a setting per
   challenge (Claude's pick, Tribal always live). Tom: "The challenges happen in this particular org in uh, two ways. They do a mix of live
   challenges where everyone is expected to be there, and they do challenges where everyone just has to go live on their own time."

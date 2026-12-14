@@ -130,7 +130,7 @@ See it all on `survivor_balance.html`.
 ## Leaving the game
 - One rule for every exit: everything they hold leaves with them, except tribe tools.
 - Voted out: Bring your torch, Snuff, It's time for you to go, walk to the boardwalk, host presses Boot. Then only the logo, for good.
-- TODO (2026-12-14, 14:42): a quiet tally on the player's card, host and crew only: missed challenges, missed votes, days without logging on (C). No strikes, nothing automatic: the host decides.
+- A player who keeps missing things: no rule, no tally, no strikes (2026-12-14, 14:44). The host knows, and removes or puts them On leave.
 - No quit button. The host removes. A removed player's torch leaves with no snuff.
 - On leave (the host's, for real life): no head count, no food average, no vote against them. Sit out is one challenge.
 - Juror mode (BUILT 2026-12-14): at Ponderosa no belly, no thirst, no bars; held inside Ponderosa's edge.
