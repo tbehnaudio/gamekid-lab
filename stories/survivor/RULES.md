@@ -174,6 +174,7 @@ See it all on `survivor_balance.html`.
 ## Water
 - One well a camp, inside its bounds, at the back, central, on a one-tile path.
 - A fills the canteen. One fill is one drink.
+- The bucket (BUILT 2026-12-13): won, tribe gear, goes home by itself and stays full. It holds 2 canteen loads, one pot batch. At the well, A fills it. At a set-down bucket, A with an empty canteen fills the canteen from it; with a full canteen, pours it in. Nobody drinks from it. At the fire, POUR THE BUCKET IN fills the pot.
 - Thirst: full lasts 6 hours. Pays 0.3 / 0.2 / 0.1 an hour by level. Empty never punishes. (C)
 
 ## Palms, fronds, bamboo, firewood
@@ -275,8 +276,11 @@ See it all on `survivor_balance.html`.
 - Weaving a mat is on the BUILD list: 3 pine leaves into its marker.
 - Bench: 20 bamboo, 4 twine (C; 18 until 2026-12-10), two tiles, 2 points. No one gives more than half. Each seat is a chair. Both seats filled: 1 an hour each (Tom, 2026-12-11; was 0.50), at most 2 hours a day.
 - TODO bench: carried by two; a storm breaks it; bots build one.
+- The hammock (BUILT 2026-12-13): won, never made. With it in hand, A on a palm of your own camp ties one end, A on another palm (any distance) ties the other; left/right slide it along the rope, A hangs it, B stops. The rope never blocks; the hammock's square is sat in like a chair (A), two at a time, anyone. Away in it: 0.5 an hour at any hour, at most 10 hours a day; two in it, 1 an hour each for 2 hours a day (the bench's), then 0.5; a pillow on it adds as on a mat (tap A puts it on, A2 takes it off). Rain stops it. Break or the sword brings it down to the ground where it hung; never destroyed.
+- Rest mode (BUILT 2026-12-13): the tribe's fire pays each player a share. In the game (a button in the last 10 minutes), on leave, on a trip or in an event: all. Away (or idle): at night a mat all, a seat half; by day a seat all, a mat half; a hammock all; anywhere else nothing. Judged hour by hour by the island clock, where you are now. Computer players count as on. In the rules sheet (the journal's WHAT PAYS), not on screen.
 
 ## The shelter (two tiers BUILT 2026-12-10; roof wear BUILT 2026-12-10)
+- While walls or a roof go up, their bars stand just above the platform, which shows clear (2026-12-13).
 - Shelter platform: 20 bamboo, 30 fronds (C). Three tiles; one mat a tile, first come, first served. 2 points (C).
 - Shelter roof: 20 bamboo, 60 fronds, 30 twine (C). Goes up on a platform, which keeps working until the last piece is in. 3 points (C).
 - Sitting (a chair, a bench) pays at most 2 game hours a day a player (`TUNE.sleep.chairHours`; Tom, 2026-12-10, 08:44). The bench's pair rate counts inside those 2 hours.
@@ -284,7 +288,7 @@ See it all on `survivor_balance.html`.
 - The frond roof wears: a step every 6 game hours of rain, every 3 of storm (dials, `TUNE.roof`). Three looks: full, a little sparse, totally sparse. 6 fronds mend a step (A at the roof).
 - Worn right through it falls: the platform again, the roof to put back for half its price, as after Break. Keeping it up costs fronds only.
 - Computer players lay their mat on a free tile of their tribe's platform or roof at night, and those with a Build dial mend the roof once it shows wear.
-- TODO: the tarp (holds the roof at full and stops its wear; blows away at Break, findable), walls (held back).
+- The tarp (BUILT 2026-12-13): won, never made. Tap A with it at a roofed shelter: it goes on and the roof wears no more (rain or storm). It does not raise the pay. Break or the sword takes the roof off anyway; the tarp lands beside the shelter.
 - The inside view (BUILT 2026-12-11): {A} at the roofed shelter, empty-handed, looks inside: its beds, whose mat lies on each, who is lying there now. {B} comes out. You never leave your spot on the map. One bed per tile (3 now); room for 14 waits on a bigger shelter.
 
 ## The drying rack: DROPPED (2026-12-11)

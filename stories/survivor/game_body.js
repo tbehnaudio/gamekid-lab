@@ -121,6 +121,7 @@ window.SURVIVOR_G_BODY = function (HOST) {
   async function wellUse() {
     const f = HOST.F(); thirst();
     if (f.packAt) return say('Your backpack is not with you.');
+    if (f.hand && /^bucket/.test(f.hand)) { if (f.hand === 'bucket_2') return G.toast('THE BUCKET IS FULL'); f.hand = 'bucket_2'; G.audio.sfx('win'); G.toast('BUCKET FULL'); HOST.wire.lastSent = ''; G.autosave(); return; }   // THE BUCKET fills at the well by hand (Tom, 2026-12-13, 19:28): both loads at once
     if (f.hand === 'canteen') { f.hand = 'canteen_f'; HOST.deed('water'); G.audio.sfx('win'); G.toast('CANTEEN FULL'); HOST.wire.lastSent = ''; G.autosave(); return; }
     if (f.hand === 'canteen_f') return G.toast('YOUR CANTEEN IS FULL');
     if (f.canteen > 0) { f.canteen--; f.canteen_f = (f.canteen_f || 0) + 1; G.audio.sfx('win'); G.toast('CANTEEN FULL'); HOST.wire.lastSent = ''; G.autosave(); return; }

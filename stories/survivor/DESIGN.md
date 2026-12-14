@@ -6389,6 +6389,21 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 19:29, "Build": batch 4, camp things. BUILT
+- **Rest mode** (`crew_score.js` restShare, restOf): the tribe's fire pays each player a share; away or idle (`TUNE.away.idleMin`, 10), by where
+  they rest and the island clock (`TUNE.rest.half`, 0.5). Each game reports its last button press with its 'alive' signal. Computer players
+  count as on (Claude's pick). Players are judged where they are now, so a host page opened late catches up by today's places. The fire's
+  ledger stays the tribe's; no per-player fire split yet. In the journal's WHAT PAYS sheet.
+- **The tarp** (`data.js` handDo, `catalog.js` rain.wear): on a roofed shelter it freezes the roof's wear (`wear.tarp`); mending keeps it.
+  Break and the sword drop it beside the shelter (`crew.js` breakOne, layNear). A blue sheet over the roof (stand-in, `story_art.js`).
+- **The bucket** (`bucket`, `bucket_1`, `bucket_2`, tribe tools): the well fills it; a canteen trades loads with a set-down one; the fire's
+  POUR THE BUCKET IN. Its icon shows the water.
+- **The hammock** (`game_hammock.js`, new; `crew_score.js` hammock pay; `crew.js` breakOne): tie, tie, slide, hang; sat in like a chair, two
+  at a time; pays as decided (16:34, 19:24), rain stops it (Claude's pick: it hangs in the open). Players cannot take it down (Claude's pick;
+  only Break or the sword). A storm leaves it alone (only the Break button breaks things).
+- **The bars above the platform** (19:26).
+- Tests: batch4_test.py, batch4_host_test.py, and the ones nearest these files.
+
 ### 2026-12-13, 19:26: the walls and roof bars go above the platform. A DECISION, NOT BUILT (goes in batch 4)
 - Tom: the indicator for adding resources to a platform waiting for its walls or roof "need[s] to not interfere with the visual of the
   platform"; it "should be above platform". Today (`data.js`, the site drawing) the bars and the frame are drawn on top of the platform's
