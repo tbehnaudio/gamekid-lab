@@ -6397,6 +6397,13 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   knife strikes it at a right angle to the stone. Then (09:01): "It doesn't have to be right at it. but more just aiming." The stone leans
   toward the tinder, roughly, not pointed dead at it.
 - The knife's look (09:01): "Knife needs to look more like a knife." A clear blade and handle (stand-in art still, but reads as a knife).
+- Rhythm of the strokes (09:02): "when it comes to making a fire for real, you kind of have to do like a few spark strokes in a row that are
+  smooth and rhythmic. instead of just one". So: the tinder catches from a run of smooth, even strokes in a row, not from good strokes added
+  up whenever.
+- A (09:02): "I pressed A, and A actually sparked it ... could you look and make sure ... if A is actually doing anything in the game?"
+  Checked (Claude): yes. A was put in for a keyboard and the tests: in the sparks part every A press is a stroke, and any press more than a
+  quarter of a second after the last counts as a GOOD one; in the feeding part every A press is a shaving. So on the phone A is a shortcut
+  past the swipe. Asked Tom whether A should do nothing in fire-making on the phone.
 
 ### 2026-12-14, 08:25 (call): the host's race did not open. A BUG, FIXED (batch 10)
 - Tom: "I see the host there now, but it didn't take me to the game. It just took me back onto the map where my player was."
