@@ -22,7 +22,10 @@ window.SURVIVOR_FIRE_RULES = (function () {
   /* the rod: back end B, tip T, aimed roughly at the tinder (Tom, 09:01: "more just aiming"); the knife lies square across it */
   const ROD = { B: { x: 8, y: 122 }, T: { x: 46, y: 104 } };
   const RL = Math.hypot(ROD.T.x - ROD.B.x, ROD.T.y - ROD.B.y), U = { x: (ROD.T.x - ROD.B.x) / RL, y: (ROD.T.y - ROD.B.y) / RL }, N = { x: -U.y, y: U.x };   // along the rod; square across it
-  const blade = k => ({ x: k.x + N.x * 18, y: k.y + N.y * 18 });   // the edge's point on the rod, from where the hand holds the handle
+  /* THE KNIFE'S ANGLE (Tom, 2026-12-14, 10:59: "The knife needs to face the other way. Handle down. Knife blade up. 45 degrees to the left."):
+     the blade points up and to the left at 45 degrees from the handle in the hand; the point of the blade that meets the rod is along it */
+  const KD = { x: -Math.SQRT1_2, y: -Math.SQRT1_2 };
+  const blade = k => ({ x: k.x + KD.x * 13, y: k.y + KD.y * 13 });   // where the blade meets the rod, from where the hand holds the handle
   const onRod = p => { const dx = p.x - ROD.B.x, dy = p.y - ROD.B.y; return { s: (dx * U.x + dy * U.y) / RL, d: dx * N.x + dy * N.y }; };
   /* THE GRADE of one stroke: the worst of its parts (start, time across, evenness, follow-through); 2 perfect, 1 good, 0 poor */
   function grade(st) {
@@ -55,13 +58,13 @@ window.SURVIVOR_FIRE_RULES = (function () {
       end() { return done(); }
     };
   }
-  return { FM, ROD, RL, U, N, HAND: { x: -N.x, y: -N.y }, blade, onRod, grade, tracker };
+  return { FM, ROD, RL, U, N, KD, HAND: { x: -KD.x, y: -KD.y }, blade, onRod, grade, tracker };
 })();
 window.SURVIVOR_G_FIREMAKE = function (HOST) {
   'use strict';
   const G = window.G, FM = window.SURVIVOR_CATALOG.TUNE.firemake;
   const RU = window.SURVIVOR_FIRE_RULES, ROD = RU.ROD, RL = RU.RL, U = RU.U, N = RU.N;
-  const L = { rod: ROD, U, N, HAND: RU.HAND, len: RL, pile: { x: 118, y: 102, w: 36, h: 24 }, fire: { x: 64, y: 70, w: 32, h: 34 }, knife0: { x: 74, y: 126 } };
+  const L = { rod: ROD, U, N, KD: RU.KD, HAND: RU.HAND, len: RL, pile: { x: 118, y: 102, w: 36, h: 24 }, fire: { x: 64, y: 70, w: 32, h: 34 }, knife0: { x: 86, y: 130 } };
   let view = null, down = null;
   const now = () => performance.now() / 1000;
   const paceAt = f => FM.pace[Math.min(FM.pace.length - 1, Math.floor(f * FM.pace.length))];

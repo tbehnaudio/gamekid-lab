@@ -1215,11 +1215,9 @@
       if (v.trail) { const tr = v.trail, c = tr.g === 'perfect' ? BT : tr.g === 'good' ? AM : PE; tr.pts.forEach((p, i) => { if (tr.t < 25 || i % 2) G.px(p.x, p.y, c); }); }   // the swipe's trail, by its grade
       if (v.drag) curl(v.drag.x - 2, v.drag.y - 1, BT, 1);
       for (let i = 0; i < 9; i++) curl(L.pile.x + 3 + (i % 3) * 11, L.pile.y + 6 + Math.floor(i / 3) * 5, i % 2 ? BT : PE, i % 2 ? 1 : -1);   // the pile of curly shavings
-      const k = v.knife; if (k.held) { const N = L.N, at = d => ({ x: k.x + N.x * d, y: k.y + N.y * d });   // held: square across the rod (09:01), edge down to it
-        line(at(6), at(19), 3, IN); line(at(7), at(18), 1, CR); line(at(8), at(19), 1, LV); G.rect(at(19).x - 1, at(19).y - 1, 2, 2, CR);   // the blade
-        line(at(-6), at(5), 4, IN); line(at(-5), at(4), 2, WN); line(at(5), at(6), 5, IN); }   // the handle and its guard
-      else { G.rect(k.x - 4, k.y - 2, 22, 4, IN); G.rect(k.x - 3, k.y - 1, 20, 2, CR); G.rect(k.x - 3, k.y, 20, 1, LV); G.rect(k.x + 17, k.y - 1, 2, 1, CR);   // lying on the table: a blade with a point (09:01: "look more like a knife")
-        G.rect(k.x - 16, k.y - 3, 13, 6, IN); G.rect(k.x - 15, k.y - 2, 11, 4, WN); G.rect(k.x - 4, k.y - 4, 2, 8, IN); }
+      { const k = v.knife, D = L.KD, at = d => ({ x: k.x + D.x * d, y: k.y + D.y * d });   // handle down, blade up, 45 degrees to the left (10:59), held or set down
+        line(at(-7), at(3), 4, IN); line(at(-6), at(2), 2, AM); line(at(4), at(5), 6, IN);   // the handle (a light wood, to show on the table) and its guard
+        line(at(6), at(20), 3, IN); line(at(6), at(19), 1, CR); line(at(7), at(20), 1, LV); G.rect(at(21).x - 1, at(21).y - 1, 2, 2, CR); }   // the blade, to a point
       v.sparks.forEach(s => G.rect(Math.round(s.x), Math.round(s.y), 1, 1, s.life > 10 ? BT : AM));
       if (v.flash > 8 && v.phase === 'spark') G.rect(R.T.x - 3, R.T.y - 3, 7, 7, BT);
       if (sh && G.ctx) G.ctx.restore();

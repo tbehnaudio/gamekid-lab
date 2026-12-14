@@ -6389,6 +6389,12 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-14, 10:59 (typed): the knife's angle. BUILT
+- Tom: "The knife needs to face the other way. Handle down. Knife blade up. 45 degrees to the left."
+- The knife, held or set down, now lies at 45 degrees: the handle down to the right, the blade up to the left (game_firemake.js KD; the
+  point that meets the rod is 13 along the blade from the hand). The handle a light wood so it shows on the table. The game and the swipe lab
+  alike. Test: batch11_test.
+
 ### 2026-12-14, 10:53 (typed): "Right. Lit until snuffed only." BUILT (batch 12)
 - Even in the sea (Claude's pick, Tom's yes). Built: data.js torchTick no longer puts it out off the set; the torch stand keeps it lit
   (c.lit by owner); computer players with a lit torch go straight to their seat at Tribal (crew.js torchAndSit); game_swim.js puts out only a
