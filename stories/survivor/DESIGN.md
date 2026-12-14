@@ -6394,6 +6394,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   each against photos and the map, and clear what the land redo covered: the Challenge field (`mana_field`), Challenge pad A
   (`mana_pad_a`), Challenge pad C (`mana_pad_c`), and the oval (`mana_tribal`), which "needs to ... make sure that's correctly cleared"
   for the auction. (C: pad B and the challenge beach in the same pass.)
+- **Order: the land pass first, then batch 5** (20:47, Tom: "we'll just do it at the same time and then go do the rest of the stuff for batch
+  five"): the oval cut and cleared, the challenge field and pads checked, all in one pass, so the auction has its ground.
 - The Village (`mana_village`) Tom was unsure of: on our map it is a real place, Mana's local village (from the public map), not a set
   of the show's. Kept as is unless the check finds otherwise.
 
