@@ -6546,6 +6546,12 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
     the vote, at the booth, after the votes, before Tribal any time ...). The Tribal event shows a button for each timing that some
     advantage in play has, always there while it is live, so the host cannot miss it. Its effect: asked (Claude's pick: picked from the
     game's list so the game counts, with "other: the host by hand").
+  - **The effect: start small (15:08 to 15:09). DECIDED, NOT BUILT.** Tom: "maybe we just keep it limited to the basic legal ones in
+    Survivor ... they make up advantages that are kind of wild ... I don't know if we have to like program all of that stuff in right
+    now, maybe we just do a little bit to start with ... I'd like to hear your thoughts." Claude: build in the show's standard ones the
+    game can count (the idol, Extra vote, Steal a vote, Block a vote, Shot in the Dark, Safety Without Power); one "Other" for anything
+    wild: it keeps its timing button, the host applies it by hand; one that keeps coming back gets built in later. Tom: "Yeah, let's log
+    that." Decided as Claude put it.
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
