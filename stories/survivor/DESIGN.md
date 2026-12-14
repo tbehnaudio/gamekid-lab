@@ -6404,6 +6404,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   FOLLOW-THROUGH (the medium zone). The swipe lab's strokes show which parts really separate good from bad.
   Tom (12:23): "you think you can tune it to be more like that?" Decided: the grade is those three. Start and evenness stop being parts of
   their own (start folds into the line; evenness into speed). Numbers (C) to set, then tuned from his lab strokes.
+- The mic button (12:23 to 12:24, call): "the microphone button it shows up in the wrong spot ... when you're in other windows ... it has to
+  be visible, but it's getting in the way of other things ... that open up ... a more logical way of having that showing." Claude: A, a
+  button on the bottom bar beside the other tools (shows muted or open; a tap slides its panel up like the others); B, beside the search
+  bar but hidden while a card or panel is open. Tom (12:24): "I like it on the bar." Decided: A. (Replaces "beside the search bar", 06:51;
+  the search bar can go back to its full width? not asked.)
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
   yellow, brighter orange at the base and then ... a thin white outline ... pulse off of something when it lands perfect." So: no screen
   shake; a good hit sends a burst up the flame (spark phase: the tinder flares), the base colours brighten for a moment, and a perfect one
