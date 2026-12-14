@@ -6422,6 +6422,14 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   4. Juice: bigger sparks, sound and flash on a good stroke, a small screen shake (a web page cannot buzz an iPhone).
   5. Rubber-banding for a computer rival (it eases off or speeds up a little to keep the race close). **Flag:** at 09:03 Tom said a computer
      player's fire is "just ... random ... not really that important". A little rubber-banding on top of the random time; to ask.
+     Tom (09:08): "I don't care about rubber banding." Not built: the computer rival keeps a random time (3 to 5 minutes), as now.
+- The stroke, judged like a swing (09:07, Tom): "we want to make it so that you are judged on where you start your swipe and how fast it goes
+  and if it's the right speed and maybe like where you end your swipe ... what kind of tricks might we implement?" Claude: a touch swing
+  meter (the swipe-to-swing golf and bowling games), graded on three things: where you start (a sweet spot near the top of the flint), the
+  speed through the middle stretch only (a band: too slow scrapes, too fast skips), and the follow-through past the flint; one grade
+  (perfect, good, poor); a short trail of the swipe left on screen, coloured by its grade, so the stroke is learned by watching your own.
+  To weigh in the build (Tom asked what tricks; not yet a yes on each).
+- Still to ask: the visible beat (trick 2) against the hidden pace.
 
 ### 2026-12-14, 08:25 (call): the host's race did not open. A BUG, FIXED (batch 10)
 - Tom: "I see the host there now, but it didn't take me to the game. It just took me back onto the map where my player was."
