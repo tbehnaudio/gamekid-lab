@@ -117,6 +117,7 @@
        locked   an extra panel shown while a stage is still locked
      A stage:  id, name, and
        early    true: open even before the event is "ready" (the stage that gets them there, or sets it up)
+       any      true: open without the stages before it being done (the fire-lighting ceremony: nobody sits till it is over)
        arrive   true: it is done once the event is "ready", however they came
        doneWhen a named condition that alone says whether it is done
        undo     what Back a step also takes back
@@ -167,7 +168,7 @@
       { id: 'in', name: 'Bring them in', early: true, arrive: true, controls: BRING('tribal') },
       /* THE FIRE-LIGHTING CEREMONY (Tom, 2026-12-14, 11:02 and 11:06, "A": its own stage): a tribe's first Tribal, or anyone new with an unlit
          torch; ticked by itself, and so skipped, once every torch there is lit (they stay lit till snuffed, 10:53) */
-      { id: 'light', name: 'Light the torches', early: true, doneWhen: 'torchesLit', panel: 'lightTorches' },
+      { id: 'light', name: 'Light the torches', early: true, any: true, doneWhen: 'torchesLit', panel: 'lightTorches' },
       { id: 'talk', name: 'Talk', controls: [
         { c: 'button', label: '⚖️ Bring in the jury', id: 'evjuryin', do: 'juryIn', when: 'juryAway' },   // after the tribe sits (2026-12-04; built 2026-12-13)
         { c: 'button', label: 'Done talking ›', id: 'evtalkdone', do: 'talkDone' }] },

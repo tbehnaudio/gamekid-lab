@@ -35,7 +35,10 @@ with sync_playwright() as p:
     pg.wait_for_timeout(3000)
     ok("the fire-lighting ceremony: before the host's word they hold their torches unlit, nobody sits (2026-12-14)", not any(q[1] == "lit" or q[2] for q in T()), T())
     ok("Light the torches is the stage after Bring them in", ev("() => !!document.querySelector('#evlight')") or ev("() => [...document.querySelectorAll('#tab-live .stb')].some(b => /Light the torches/.test(b.textContent))"))
-    ev("() => { const b = document.querySelector('#evlight'); if (b) b.click(); else CREWVIEW.lightNow(); }")
+    ev("() => { const b = [...document.querySelectorAll('#tab-live .stb')].find(b => /Light the torches/.test(b.textContent)); if (b) b.click(); }"); pg.wait_for_timeout(400)
+    ok("the stage is open while they stand: its button is there", ev("() => !!document.querySelector('#evlight')"))
+    pg.screenshot(path="/home/claude/shots/b13_light.png")
+    pg.click("#evlight")
     for i in range(60):
         if all(t[2] for t in T()): break
         pg.wait_for_timeout(1000)
