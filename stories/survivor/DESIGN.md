@@ -6389,6 +6389,12 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 22:09 (call): the Merge event needs a way to open the mic for everybody. ON THE LIST, NOT BUILT
+- Tom: "in the merge event, I think it might need to have a way to open the microphone for everybody."
+- Checked (C): Tribal and the Final Tribal have "Open the group call"; the Merge, the Swap and the Auction have none. The group call is a
+  stand-in until Discord (it is logged, nothing opens yet). ASKED: the same button on the Merge, and the Swap and Auction too.
+- Also logged (22:05): no full test after batch 6, only the bare minimum; no full-test recommendations until Tom asks.
+
 ### 2026-12-13, 22:01 (call): fire-making's practice is a practice zone; the race starts on the host's GO. DECISIONS, NOT BUILT
 - **The practice kit is a practice zone** (Tom: "the games ... being available in the camp for them to practice ... usually the practicing
   only happens before the final tribal council"; "Yeah"): the host sets down a fire-making practice zone at camp (the practice zone of
