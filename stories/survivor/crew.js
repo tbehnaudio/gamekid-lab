@@ -1010,7 +1010,8 @@
   function fireBots() { const R = crew.fireRace; if (!R || !R.on || R.won) return; const t = Date.now(); let ch = false;
     R.who.forEach(n => { const p = people.find(q => q.who === n); if (!p || !isBot(p)) return; const d = R.dur[n] || (R.dur[n] = FMT.cpu[0] + Math.random() * (FMT.cpu[1] - FMT.cpu[0])); const f = Math.min(1, (t - R.t0) / 1000 / d); if (f >= 1) { fireIn(n, 1, true); ch = true; } else if (f > (R.flames[n] || 0) + 0.01) { R.flames[n] = f; ch = true; } });
     if (ch) { save(); if (!((G.tick || 0) % 30)) renderPanel(); } }
-  function fireGo(two) { crew.fireRace = { who: two.slice(), flames: {}, t0: Date.now(), on: true, won: null, dur: {} }; hostCmd({ cmd: 'cut', title: 'FIRE-MAKING', sub: two.join(' V ') }); save(); renderPanel(); }
+  function fireGo(two) { crew.fireRace = { who: two.slice(), flames: {}, t0: Date.now(), on: true, won: null, dur: {} }; hostCmd({ cmd: 'cut', title: 'FIRE-MAKING', sub: two.join(' V ') }); save(); renderPanel();
+    if (two.includes('HOST') && $('main').getAttribute('data-show') !== 'game') { const b = $('#bar [data-show=game]'); if (b) b.click(); } }   // racing himself: to the Player side, where his own game opens the race
   const FMT = window.SURVIVOR_CATALOG.TUNE.firemake;
   const juryOn = () => !!(crew.season && crew.season.merged);
   function toJury() {
@@ -1781,9 +1782,9 @@
       if (es.g === 'firemake') {
         if (R && R.who && R.on && !R.won) { stat(R.who.map(n => '<b>' + esc(n) + '</b> ' + Math.round(100 * (R.flames[n] || 0)) + '%').join('<br>'), 'gfirestat'); big('Stop the race', 'quiet', () => { crew.fireRace = null; save(); renderPanel(); }, 'gfirestop'); return; }
         if (R && R.won) { stat('<b>' + esc(R.won) + '</b> makes fire.', 'gfirestat'); big('Clear', 'quiet', () => { crew.fireRace = null; es.race = []; save(); renderPanel(); }, 'gfireclear'); return; }
-        const race = es.race || [], who = people.filter(p => p.cast && !p.cast.gone).map(p => p.who);
+        const race = es.race || [], who = ['HOST'].concat(people.filter(p => p.cast && !p.cast.gone).map(p => p.who));   // the host can race too (Tom, 2026-12-14, 07:51: "Still no option for host to play fire making, only players"): his own game opens it, on the Player side
         const r = make('div', 'chips'); r.id = 'gfirepick';   // (no words: the names, then GO)
-        who.forEach(n => { const b = make('button', 'pick' + (race.includes(n) ? ' on' : ''), esc(n)); b.type = 'button'; b.setAttribute('data-race', n); b.addEventListener('click', () => { es.race = race.includes(n) ? race.filter(q => q !== n) : race.concat([n]).slice(-2); renderPanel(); }); r.appendChild(b); });
+        who.forEach(n => { const b = make('button', 'pick' + (race.includes(n) ? ' on' : ''), n === 'HOST' ? '🎩 You' : esc(n)); b.type = 'button'; b.setAttribute('data-race', n); b.addEventListener('click', () => { es.race = race.includes(n) ? race.filter(q => q !== n) : race.concat([n]).slice(-2); renderPanel(); }); r.appendChild(b); });
         c3.appendChild(r); const go = big('🔥 GO' + (race.length === 2 ? ': ' + esc(race.join(' v ')) : ''), 'warn', () => fireGo(race), 'gfirego'); go.disabled = race.length !== 2; return; }
       const gm = GMS && GMS.game(es.g); if (!gm) return;
       const jr = gm.use && gm.use.includes('journey');
@@ -2106,8 +2107,11 @@
   function callSet(fn, note) { const C = callState(); fn(C); { const one = Object.keys(C.open); crew.floor = !C.floor && one.length === 1 ? { who: one[0], t: Date.now() } : null; }   /* one mic open: that player has the floor (their screen says so; was the Events Floor row) */ save(); if (crew.season) logTalk('call', 'Everyone', note); drawCallBox(); }
   let callOpen = false, callEl = null;
   function callPlace() { if (!callEl) return; const sr = $('#search'), r = sr && sr.offsetParent ? sr.getBoundingClientRect() : null;   // on the search bar's row, just to its right
-    if (r && r.width) { callEl.style.left = Math.round(r.right + 6) + 'px'; callEl.style.top = Math.round(r.top) + 'px'; callEl.style.right = 'auto'; callEl.style.display = ''; }
-    else { callEl.style.left = 'auto'; callEl.style.right = '8px'; callEl.style.top = '96px'; } }
+    /* only beside the search bar, on the Host side (Tom, 2026-12-14, 07:51: "fix muted button in console view for host": it floated over the
+       game's screen on the Player side) */
+    const hostSide = ($('main') && $('main').getAttribute('data-show')) !== 'game';
+    if (hostSide && r && r.width) { callEl.style.left = Math.round(r.right + 6) + 'px'; callEl.style.top = Math.round(r.top) + 'px'; callEl.style.right = 'auto'; callEl.style.display = ''; }
+    else { callEl.style.display = 'none'; if (callOpen) { callOpen = false; drawCallBox(); } } }
   function drawCallBox() {
     /* BESIDE THE SEARCH BAR (Tom, 2026-12-14, 06:51: "The mic controls need a better home. Search bar could be like half the size and the mic
        controls could be next to it"): the same height and glass as the bar, on its row; the box opens under it */
@@ -2608,7 +2612,7 @@
   }
   function show(what) {
     if (what === 'both' && narrow()) what = 'crew';              // a phone shows one side at a time: the host's map first
-    $('main').setAttribute('data-show', what);
+    $('main').setAttribute('data-show', what); setTimeout(callPlace, 0);   // the mic button only on the Host side
     document.querySelectorAll('#show button, #bar button').forEach(b => b.classList.toggle('on', b.getAttribute('data-show') === what));
     $('main').classList.toggle('hostseat', hostSeat());
     if (what !== 'crew') { if (hostSeat()) stepDown(); else try { $('#game').contentWindow.focus(); } catch (e) { /* fine */ } }
