@@ -6552,6 +6552,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
     game can count (the idol, Extra vote, Steal a vote, Block a vote, Shot in the Dark, Safety Without Power); one "Other" for anything
     wild: it keeps its timing button, the host applies it by hand; one that keeps coming back gets built in later. Tom: "Yeah, let's log
     that." Decided as Claude put it.
+  - **When an idol is legal (15:18). DECIDED, NOT BUILT.** Claude (the show, as far as known): playable at any Tribal you attend up to the
+    final five; before the merge usually only at its own tribe's Tribal; some found with an end ("good until the merge"). Claude's pick: a
+    GOOD UNTIL setting on each idol and advantage in the builder, the default the show's (up to the final five). Tom: "Yes, good until
+    setting." The idol prompt goes only to those whose idol is still good.
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
