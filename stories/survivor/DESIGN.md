@@ -6560,6 +6560,13 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   page in every player's journal, broken down by name; today's four tabs give it no home (a fifth tab Scores, under Mail, or under Key;
   Claude's pick Scores). Tom: "Scores tab." Decided: five tabs, Notes, Mail, Schedule, Key, Scores; each reveal a page under Scores, oldest
   first. NOT BUILT (the reveal itself is not built yet).
+- 15:20 to 15:22 (call): **What a player gets on Exile: a crate, always with a clue. DECIDED, NOT BUILT.** Claude (the show, as far as
+  known: a machete, a pot and flint, often a clue to an idol) offered placing things by hand or an Exile kit. Tom: "Is this stuff that
+  would come in a crate?" (Claude: on the show the supplies were usually left at the spot, the clue often in a box; crates exist here).
+  Then: "the exile crate will probably always have something in it, right? A clue ... I don't think a player's ever been sent to Exile
+  Island and never had anything, like nothing to do." Decided: Send to Exile puts a crate on Exile Beach with a pot, a machete, flint and
+  a CLUE, always. Claude's details (C): the host types the clue as he sends them (the send waits for it); taken from the crate, the clue
+  goes straight into the player's journal, Notes (14:51).
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
