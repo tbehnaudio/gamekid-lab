@@ -6402,8 +6402,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   (C: it is about what pays, so it fits the journal's WHAT PAYS sheet, which says what pays and what costs and nothing else.)
 - **The bucket: water goes back and forth between it and your canteen, but nobody drinks from the bucket**, only from the canteen (Tom:
   "back and forth, back and forth. But you cannot drink from the bucket, only from your bottle").
-  Claude's shape, ASKED: facing the bucket with an empty canteen in hand, A fills the canteen from it; with a full canteen, A pours it in
+  Claude's shape, DECIDED (19:28, Tom: "Yes that how it should work"): facing the bucket with an empty canteen in hand, A fills the canteen from it; with a full canteen, A pours it in
   (if there is room). A canteen holds one load, so one button always does the one thing that can be done.
+  **And the bucket fills at the well by hand** (19:28, Tom: "the bucket can also just be filled at the well by hand"): carry it to the
+  well and tap A; it fills to its 2 loads.
 - **A pillow counts in the hammock**, as on a mat, pending a quick points check (Tom: "Yes pending a quick economy and points audit").
   Check (C): alone, hammock 0.5 + real pillow 0.25 = 0.75 an hour, the same as a roofed bed with a pillow, not more; at most 10 paid
   sleep hours a day, so at most +2.5 points a day for one player, under 1% of a tribe's best day (about 370). Two in it: the bench's
