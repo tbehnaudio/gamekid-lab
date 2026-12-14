@@ -6390,6 +6390,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
 ### 2026-12-13, 21:59 (call): fire-making, a practice kit at camp. A DECISION, NOT BUILT
+- **The host hands it out** (22:00, Tom: "the host will hand it out"): on the host's item list, like the tarp and the hammock (at the
+  merge, as a prize, when he likes); not at every camp from day one.
 - Claude's pick; Tom: "Yes." A practice kit at camp: A on it opens the same fire-making screen, alone: no rival, no points, no prize, a
   timer showing how long the fire took. As on the show, practice pays (the hidden pace can be learned there; that is the point).
 
