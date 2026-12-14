@@ -245,7 +245,12 @@
         { c: 'button', label: '⛵ Send them to the new camp', id: 'mergesend', do: 'sendHome', when: 'tripThere' },
         { c: 'button', label: '⛵ Send them to the new camp', id: 'mergeback', do: 'sendRoamersHome', when: ['!trip', 'roamersOut'] },
         { c: 'line', line: 'nobodyOut', hint: true, when: ['!trip', '!roamersOut'] }] },
-      { id: 'gear', name: 'Their things', early: true, panel: 'mergeGear' }] }   // what each tribe carried, moved to the merge camp (Tom, 2026-12-13, 07:19)
+      { id: 'gear', name: 'Their things', early: true, panel: 'mergeGear' }] },   // what each tribe carried, moved to the merge camp (Tom, 2026-12-13, 07:19)
+    /* THE GAMES (Tom, 2026-12-14, 06:51: "Maybe we should have just like a category in events to store the individual games"): every game that
+       plugs in, on its own, so the host can run or try one without the event it usually lives in. Fire-making runs right here with any two;
+       a challenge game or a journey game opens its own event with the game already picked. */
+    { id: 'games', name: 'Games', icon: '🎮', free: true, stages: [
+      { id: 'list', name: 'The games', early: true, panel: 'gamesList' }] }
   ];
   const CONTROLS = ['status', 'who', 'where', 'how', 'left', 'option', 'line', 'button'];
   /* WHERE A PLAYER STANDS (Tom, 2026-12-08): each standing and the host's words for it. An event's "leaves" names these. */

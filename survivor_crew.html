@@ -79,13 +79,13 @@
   .float button, .chip { border: 0; background: var(--card); border-radius: 10px; min-height: 36px; padding: 0 12px; box-shadow: 0 1px 4px rgba(0, 0, 0, .28); font-size: 14px; }
   #rooms { top: 72px; left: 10px; right: 10px; flex-wrap: wrap; }   /* All, Bounds, Labels, then Roam, Reframe, Out (Tom, 2026-12-07) */
   /* the search line (Tom, 2026-12-03): thin and collapsed at the top of the map; tapped, a dropdown to find a place */
-  #search { top: 36px; left: 10px; right: auto; width: min(250px, calc(100% - 20px)); flex-direction: column; gap: 0; z-index: 4; }   /* shorter (Tom, 2026-12-07: "shorten the search bar"); the glass stays */
+  #search { top: 36px; left: 10px; right: auto; width: 130px; flex-direction: column; gap: 0; z-index: 4; }   /* shorter (Tom, 2026-12-07: "shorten the search bar"); half again (2026-12-14: "Search bar could be like half the size and the mic controls could be next to it"); the glass stays */
   #search .sbar { display: flex; align-items: center; gap: 6px; height: 28px; min-height: 28px; border-radius: 14px; padding: 0 10px; background: rgba(28, 28, 30, .86); color: #c7c7cc; font-size: 13px; box-shadow: 0 1px 4px rgba(0, 0, 0, .3); width: 100%; text-align: left; }
   #search .sbar .sic { font-size: 12px; opacity: .9; }
   #search .sbar input { flex: 1; min-width: 0; border: 0; background: none; color: #fff; font-size: 16px; outline: none; padding: 0; height: 26px; }
   #search .sbar .grow { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   #search .sbar .sx { border: 0; background: none; box-shadow: none; color: #c7c7cc; min-height: 26px; padding: 0 2px 0 8px; font-size: 15px; }
-  #search .sdrop { margin-top: 5px; background: var(--card); border-radius: 10px; box-shadow: 0 4px 14px rgba(0, 0, 0, .3); max-height: 34vh; overflow: auto; padding: 6px 0 2px; width: min(100%, 280px); }   /* small (Tom: "a much smaller card") */
+  #search .sdrop { margin-top: 5px; background: var(--card); border-radius: 10px; box-shadow: 0 4px 14px rgba(0, 0, 0, .3); max-height: 34vh; overflow: auto; padding: 6px 0 2px; width: min(calc(100vw - 20px), 280px); }   /* small (Tom: "a much smaller card") */
   #search .srow { display: flex; gap: 5px; overflow-x: auto; padding: 0 6px 6px; scrollbar-width: none; }
   #search .srow::-webkit-scrollbar { display: none; }
   #search .srow button { flex: none; min-height: 26px; padding: 0 9px; border-radius: 13px; font-size: 12px; box-shadow: none; background: #eceef2; color: #1c1c1e; white-space: nowrap; }

@@ -181,6 +181,17 @@
           if (!R) return;
           R.edge.forEach(k => { const x = k % 65536, y = Math.floor(k / 65536), sx = X((x + 0.5) * H.T), sy = Y((y + 0.5) * H.T); if (sx < -8 || sy < -8 || sx > H.W + 8 || sy > H.H + 8) return;
             if ((x + y) % gap === 0) { H.ctx.fillStyle = '#d64040'; H.ctx.beginPath(); H.ctx.arc(sx, sy, Math.max(1.6, z * 0.3), 0, 6.3); H.ctx.fill(); } else { H.ctx.fillStyle = '#f4ecd8'; H.ctx.fillRect(sx - d / 2, sy - d / 2, d, d); } }); }); } } catch (e) { /* the ropes are a nicety: never let them stop the map */ }
+    /* a camp's outline cut into the runs that lie on land, worked out once a camp (a step a quarter of a tile at a time; water is any sea tile) */
+    function landRuns(b) {
+      if (b._land) return b._land; const g = H.G.islandGround; if (!g) return null; const SEA = new Set(['w', 'v', 'vs', 'vw', 've', 'W', 'L', 'K', 'R']);
+      const wet = (x, y) => { const t = g(Math.floor(x), Math.floor(y)); return typeof t === 'string' && t.split('~').every(q => SEA.has(q)); };
+      const runs = []; let cur = null; const L = b.line, n = L.length;
+      for (let i = 0; i < n; i++) { const a = L[i], c = L[(i + 1) % n], len = Math.max(1, Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) * 4));
+        for (let k = 0; k <= len; k++) { const x = a[0] + (c[0] - a[0]) * k / len, y = a[1] + (c[1] - a[1]) * k / len;
+          if (wet(x, y)) { if (cur && cur.length > 1) runs.push(cur); cur = null; } else { if (!cur) cur = []; cur.push([x, y]); } } }
+      if (cur && cur.length > 1) { if (runs.length && runs[0][0][0] === L[0][0] && runs[0][0][1] === L[0][1]) runs[0] = cur.concat(runs[0]); else runs.push(cur); }
+      return (b._land = runs.filter(r => r.length >= 12).map(r => r.filter((q, j) => j === 0 || j === r.length - 1 || j % 4 === 0)));   // (a scrap under 3 tiles, between two bits of water, is not drawn)
+    }
     /* the hard bounds of every area, in red, while he is in Setup (Tom, 2026-12-01: "show me with those red lines the HARD BOUNDS of every area. then we can start refining them") */
     let farTags = [];
     if (H.areaSel) { H.ctx.beginPath(); H.areaSel.b.line.forEach((q, i) => { const x = X(q[0] * H.T), y = Y(q[1] * H.T); if (i) H.ctx.lineTo(x, y); else H.ctx.moveTo(x, y); }); H.ctx.closePath(); H.ctx.globalAlpha = 0.32; H.ctx.fillStyle = H.isleCol(H.areaSel.isle); H.ctx.fill(); H.ctx.globalAlpha = 1; H.ctx.lineJoin = 'round'; H.ctx.strokeStyle = '#fff'; H.ctx.lineWidth = 6; H.ctx.stroke(); H.ctx.strokeStyle = '#e02020'; H.ctx.lineWidth = 3.5; H.ctx.stroke(); }
@@ -189,10 +200,15 @@
     if (boatMode) farTags = farTags.concat(H.landingTags(X, Y));   // the area chosen in the Areas tool
     if (H.mode === 'island' && H.G.ISLAND_SET && H.G.ISLAND_SET.bounds && H.showBounds) {
       H.ctx.lineJoin = 'round'; H.ctx.strokeStyle = '#e02020'; H.ctx.lineWidth = 2; H.ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'; H.ctx.textAlign = 'center'; H.ctx.textBaseline = 'middle';
+      if (H.G.survivorBoundsPrep) H.G.survivorBoundsPrep();
       H.G.ISLAND_SET.bounds.forEach(b => {
         let x0 = 1e9, y0 = 1e9, x1 = -1e9; H.ctx.beginPath();
-        b.line.forEach((q, i) => { const x = X(q[0] * H.T), y = Y(q[1] * H.T); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); if (i) H.ctx.lineTo(x, y); else H.ctx.moveTo(x, y); });
-        H.ctx.closePath(); if (x1 - x0 > 14) H.ctx.stroke();                 // far out a small area is only a red knot: leave it off until it can be read
+        /* ON THE WATER THE ROPE IS THE EDGE (2026-12-14): a camp's line is drawn on land only; out there its buoys are its edge. A pier's
+           landing is drawn round the whole pier (game_bounds.js, b.genLine). */
+        const runs = b.kind === 'camp' ? landRuns(b) : null;
+        if (runs) runs.forEach(r => r.forEach((q, i) => { const x = X(q[0] * H.T), y = Y(q[1] * H.T); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); if (i) H.ctx.lineTo(x, y); else H.ctx.moveTo(x, y); }));
+        else { (b.genLine || b.line).forEach((q, i) => { const x = X(q[0] * H.T), y = Y(q[1] * H.T); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); if (i) H.ctx.lineTo(x, y); else H.ctx.moveTo(x, y); }); H.ctx.closePath(); }
+        if (x1 - x0 > 14) H.ctx.stroke();                 // far out a small area is only a red knot: leave it off until it can be read
         if (false && x1 - x0 > 56 && x1 > 0 && x0 < H.W && !H.showLabels) {   /* THE BOUNDS ARE LINES ONLY (Tom, 2026-12-06: "The boundaries have labels too. Red ones. Not sure they are even needed. Plus google map style labels"): their red names are off; Labels is the one set of names */ H.ctx.globalAlpha = Math.min(1, (x1 - x0 - 56) / 28);   /* with Labels on, the names are the labels: the bounds are only their red lines */ const name = b.name.replace(/^[A-Z]+: /, ''), w = H.ctx.measureText(name).width + 8; H.ctx.fillStyle = '#e02020'; H.ctx.fillRect((x0 + x1) / 2 - w / 2, y0 - 8, w, 15); H.ctx.fillStyle = '#fff'; H.ctx.fillText(name, (x0 + x1) / 2, y0); H.ctx.globalAlpha = 1; }   // an area's name fades in as the area grows, not pops
       });
     }

@@ -6389,6 +6389,27 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-14, 06:58 to 06:59 (typed): the edge on the water is the rope; outlines worked out; "Build". BUILT (batch 8)
+- Tom: "So the bounds will work in land and the ropes in water? Outlines should be robust. Not a massive headache to redraw." Claude's
+  answer, then "Build": the water edge comes from the rope; pier outlines come from the pier; land outlines stay; a bounds check every build.
+- **Built (batch 8):**
+  - game_bounds.js: a camp's ground is its outline, its piers AND its swim area (game_swim.js regionOf), so a swimmer is held at the buoys.
+    A landing round a pier (the one holding most of the pier) is worked out once: its own land inside its drawn line, plus every pier tile and
+    one round it (b.genTiles for the rules, b.genLine traced round them for the map). b.line is never changed (world.js keys its layout on it).
+    The South-East Pier, Mana's North Pier, the Challenge Pier, the North-East Pier and Ponderosa's jetty: every tile now in an area.
+  - Zorro is held: crew.js sets his own game's area where he is dropped (roamDrop) or walked in (hostStepIn); a tap plans its way inside it.
+  - crew_paint.js: with Bounds on, a camp's line is drawn on land only (out there the rope is the edge); a pier's landing round the pier.
+  - Events: the Floor row is gone; the call box gives the floor when one player's mic is open. The Games event (events.js `games`, crew.js
+    `gamesList`): fire-making with any two (fireGo), a challenge game opens Challenge with it picked, a journey game opens Journey.
+    Tribal's fire-making turned on before the final four: tap the two who race (it asked for the two safe and could never start).
+    A race outside Tribal ticks its computer players too.
+  - The search bar is 130 wide (was 250); the mic button sits on its row, 6 to its right (survivor_crew.html, crew.js callPlace).
+- **The bounds check** (`tests/batch8_test.py`): every camp's swim area is camp ground; the rope comes ashore within a tile of the camp; every
+  pier tile is in an area; every boat stop is in an area; ground cut off by a camp's or Ponderosa's outline under 1% (brush counts as open:
+  a blade clears it). Now: cut-off ground 2 to 146 tiles an area, all under 1%. The other pockets are open ground ringed by trees, not outlines.
+- Found, not caused by this batch: `swim_test` "float still and the current takes you straight in" fails on main as well (it drifted one
+  tile sideways). `check_dialogue` was already 14 lines over on main.
+
 ### 2026-12-14, 06:51 (typed, with a screenshot of Tavua's South-East Pier): bounds, Zorro, the mic, Events. ASKED; RESEARCH FIRST, NOT BUILT
 - Tom: "The mic controls need a better home. Search bar could be like half the size and the mic controls could be next to it."
 - "The bounds don't go past the water rope in many places." "Could you apply all the bounds rule to zorro same as players. So I can feel it."
