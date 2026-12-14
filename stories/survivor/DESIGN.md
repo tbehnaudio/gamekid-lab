@@ -6389,6 +6389,16 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 22:01 (call): fire-making's practice is a practice zone; the race starts on the host's GO. DECISIONS, NOT BUILT
+- **The practice kit is a practice zone** (Tom: "the games ... being available in the camp for them to practice ... usually the practicing
+  only happens before the final tribal council"; "Yeah"): the host sets down a fire-making practice zone at camp (the practice zone of
+  12:50 to 12:52), shortly before the final four, as the show's practice montages come just before the end. It REPLACES the kit as an
+  item someone carries (22:00); it is still the host's to put out.
+- **The flow inside Tribal** (Claude's, put at 22:00; Tom: "the game won't start until the host presses the go button"): 1 the host taps
+  the finalist the last immunity winner chose (safe); 2 the game walks the other two to their fire stations; 3 nothing starts until the
+  host presses START (GO), which opens the game on both phones at once; 4 the first rope through pops the flag and names the winner;
+  5 the loser gets the snuff and goes straight to the jury by boat.
+
 ### 2026-12-13, 21:59 (call): fire-making, a practice kit at camp. A DECISION, NOT BUILT
 - **The host hands it out** (22:00, Tom: "the host will hand it out"): on the host's item list, like the tarp and the hammock (at the
   merge, as a prize, when he likes); not at every camp from day one.
