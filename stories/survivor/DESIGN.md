@@ -6398,7 +6398,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   control over muting and opening up the floor. And most people are good about muting themselves." Claude's shape; Tom: "that fits what
   I'm picturing": Open the floor (everyone can talk), Mute all, and a row of players each with a mute toggle (hand the mic to one).
   Always there, the same at a merge, a swap, an auction, Tribal or a camp chat. Claude's view (asked, 22:11): the call buttons come out of
-  the events, so there is one place for it; the players who are at the event now listed first; the floor open by default. Real muting
+  the events, so there is one place for it; the players who are at the event now listed first. **The floor starts MUTED** (22:12,
+  Tom: "the floor should start muted"; Claude had picked open). Its own little box, floating over whatever event card is open. Real muting
   waits for Discord (a bot with the server's Mute Members permission can do it); till then the panel only records what the host did.
 - Also logged (22:05): no full test after batch 6, only the bare minimum; no full-test recommendations until Tom asks.
 
