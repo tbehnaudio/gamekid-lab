@@ -6426,6 +6426,11 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   ... we go by color". Checked: both settled and built. Giving: hand it over with A (2026-12-13 15:58, built); the backpack's GIVE stays
   only for idols, advantages and notes until they can be held. Renaming: a tribe is its colour (2026-12-12 13:10, built). The open list
   in HANDOFF was stale; closed.
+- 12:29: **"Build". BUILT (batch 14)**, all four as logged: no trail in the game (the lab keeps it); no shake: a good hit sends a flame burst
+  up with a brighter red, orange and yellow base, a perfect one a thin white ring pulsing out; the stroke graded on SPEED, THE LINE and
+  FOLLOW-THROUGH (Claude's first numbers for the line: wanders under 2 px perfect, 4 good; aimed within 20 degrees perfect, 40 good: to
+  tune from the swipe lab; the lab's columns now Speed, Line px / degrees, Follow, each coloured by its own grade); the mic the seventh
+  bottom-bar button, red dot live, gray dot not, its skinny card from the upper right staying open while tabs change. Test: `batch14_test.py`.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
   yellow, brighter orange at the base and then ... a thin white outline ... pulse off of something when it lands perfect." So: no screen
   shake; a good hit sends a burst up the flame (spark phase: the tinder flares), the base colours brighten for a moment, and a perfect one

@@ -3,10 +3,11 @@
    shavings on the right, the flag on its axle at the right post. Your own fire fills the screen; a bar at the top shows your rival's flame.
      SPARKS (2026-12-14, the call of 08:56 to 09:50): the rod is propped with its tip aimed roughly at the tinder; the knife lies square across
        it. Grab the knife by its handle and drag the blade along the rod toward its tip. Each stroke is graded perfect, good or poor on three
-       things: where it starts (near the rod's back end is best; no pause needed), the time across the rod and how even it is (calm and
-       steady beats a flick), and the follow-through past the tip (medium is best: not cut short, not all the way). Each adds by its grade to
-       the tinder's hidden meter (it glows more); two or three perfect strokes in a row add a big bonus; no single stroke catches it. The
-       swipe's trail stays a moment, coloured by its grade. On the phone A does nothing here: only the swipe (Tom, 09:03).
+       things (Tom, 12:22 to 12:23): SPEED (the time across, calm and steady beats a flick; how even it is folds in), THE LINE (straight and
+       aimed at the tinder; where it starts folds in: near the back end is best), and the FOLLOW-THROUGH past the tip (medium is best). Each
+       adds by its grade to the tinder's hidden meter (it glows more); two or three perfect strokes in a row add a big bonus; no single stroke
+       catches it. No trail is drawn in the game (12:18; the swipe lab keeps it); a good hit makes the tinder flare instead of a shake, and a
+       perfect one sends a thin white ring out. On the phone A does nothing here: only the swipe (Tom, 09:03).
      FEED: swipe a shaving out of the pile into the fire. At the right pace (hidden, changing at each of four flame heights) the flame climbs;
        too fast or too slow only slows the climb, never puts it out. The embers pulse at the right pace, no words (09:09); a shaving on the
        pulse flashes bright. The shavings pile up in the fire.
@@ -25,25 +26,34 @@ window.SURVIVOR_FIRE_RULES = (function () {
   /* THE KNIFE'S ANGLE (Tom, 2026-12-14, 10:59: "The knife needs to face the other way. Handle down. Knife blade up. 45 degrees to the left."):
      the blade points up and to the left at 45 degrees from the handle in the hand; the point of the blade that meets the rod is along it */
   const KD = { x: -Math.SQRT1_2, y: -Math.SQRT1_2 };
+  const TINDER = { x: 80, y: 97 };                                  // what the stroke aims at: the tinder nest
   const blade = k => ({ x: k.x + KD.x * 13, y: k.y + KD.y * 13 });   // where the blade meets the rod, from where the hand holds the handle
   const onRod = p => { const dx = p.x - ROD.B.x, dy = p.y - ROD.B.y; return { s: (dx * U.x + dy * U.y) / RL, d: dx * N.x + dy * N.y }; };
-  /* THE GRADE of one stroke: the worst of its parts (start, time across, evenness, follow-through); 2 perfect, 1 good, 0 poor */
+  /* THE GRADE of one stroke (Tom, 2026-12-14, 12:22 to 12:23): three parts, the stroke takes the worst; 2 perfect, 1 good, 0 poor.
+     SPEED: the time across the rod, with how even it is folded in. THE LINE: how straight, and how well aimed at the tinder, with where
+     it starts folded in. FOLLOW-THROUGH: how far past the tip (medium is best). st.parts = [speed, line, follow]. */
+  const band2 = (x, p, g) => x >= p[0] && x <= p[1] ? 2 : x >= g[0] && x <= g[1] ? 1 : 0, under = (x, p, g) => x <= p ? 2 : x <= g ? 1 : 0;
   function grade(st) {
-    const parts = [];
-    parts.push(st.s0 <= FM.startPerfect ? 2 : st.s0 <= FM.startGood ? 1 : 0);
-    if (st.tTip == null) parts.push(0);
-    else { const T = (st.tTip - st.t0) / Math.max(0.05, 1 - st.s0); parts.push(T >= FM.acrossPerfect[0] && T <= FM.acrossPerfect[1] ? 2 : T >= FM.acrossGood[0] && T <= FM.acrossGood[1] ? 1 : 0); st.T = T; }
-    const sp = st.sp.filter(q => q.s > 0.2 && q.s < 0.85).map(q => q.v);
-    if (sp.length >= 3) { const m = sp.reduce((a, b) => a + b, 0) / sp.length, sd = Math.sqrt(sp.reduce((a, b) => a + (b - m) * (b - m), 0) / sp.length), cv = m > 0 ? sd / m : 9; st.cv = cv; parts.push(cv <= FM.evenPerfect ? 2 : cv <= FM.evenGood ? 1 : 0); }
-    else parts.push(1);                                           // too quick to judge its evenness: the time across already says so
+    let speed = 0;
+    if (st.tTip != null) { const T = (st.tTip - st.t0) / Math.max(0.05, 1 - st.s0); st.T = T; speed = band2(T, FM.acrossPerfect, FM.acrossGood);
+      const sp = st.sp.filter(q => q.s > 0.2 && q.s < 0.85).map(q => q.v);
+      if (sp.length >= 3) { const m = sp.reduce((a, b) => a + b, 0) / sp.length, sd = Math.sqrt(sp.reduce((a, b) => a + (b - m) * (b - m), 0) / sp.length), cv = m > 0 ? sd / m : 9; st.cv = cv; speed = Math.min(speed, under(cv, FM.evenPerfect, FM.evenGood)); } }
+    let line = under(st.s0, FM.startPerfect, FM.startGood);
+    const P = st.pts || [];
+    if (P.length >= 3) { const a = P[0], b = P[P.length - 1], L = Math.hypot(b.x - a.x, b.y - a.y);
+      if (L >= 4) { const ux = (b.x - a.x) / L, uy = (b.y - a.y) / L;
+        st.straight = Math.sqrt(P.reduce((q, p) => { const d = (p.x - a.x) * -uy + (p.y - a.y) * ux; return q + d * d; }, 0) / P.length);
+        const tx = TINDER.x - a.x, ty = TINDER.y - a.y, c = (ux * tx + uy * ty) / Math.max(1e-6, Math.hypot(tx, ty));
+        st.aim = Math.acos(Math.max(-1, Math.min(1, c))) * 180 / Math.PI;
+        line = Math.min(line, under(st.straight, FM.straightPerfect, FM.straightGood), under(st.aim, FM.aimPerfect, FM.aimGood)); } }
     const over = Math.max(0, (st.sMax - 1) * RL); st.over = over;
-    parts.push(st.tTip == null ? 0 : over >= FM.followPerfect[0] && over <= FM.followPerfect[1] ? 2 : over >= FM.followGood[0] && over <= FM.followGood[1] ? 1 : 0);
-    st.parts = parts; return ['poor', 'good', 'perfect'][Math.min(...parts)];
+    const follow = st.tTip == null ? 0 : band2(over, FM.followPerfect, FM.followGood);
+    st.parts = [speed, line, follow]; return ['poor', 'good', 'perfect'][Math.min(speed, line, follow)];
   }
   /* A STROKE, step by step: tracker() follows the blade's edge; step(p, t) returns the finished stroke (graded) or null */
   function tracker() {
     let st = null, pts = [];
-    function done() { if (!st) return null; const s = st; st = null; s.g = grade(s); s.pts = pts.slice(s.pts0); pts = []; return s; }
+    function done() { if (!st) return null; const s = st; st = null; s.pts = pts.slice(s.pts0); s.g = grade(s); pts = []; return s; }
     return {
       step(e, t) { const r = onRod(e), on = Math.abs(r.d) <= FM.band; pts.push({ x: e.x, y: e.y });
         if (!st) { if (on && r.s >= -0.05 && r.s < 1) st = { s0: Math.max(0, r.s), t0: t, tTip: null, sMax: r.s, sp: [], lastS: r.s, lastT: t, pts0: pts.length - 1 }; return null; }
@@ -58,7 +68,7 @@ window.SURVIVOR_FIRE_RULES = (function () {
       end() { return done(); }
     };
   }
-  return { FM, ROD, RL, U, N, KD, HAND: { x: -KD.x, y: -KD.y }, blade, onRod, grade, tracker };
+  return { FM, ROD, RL, U, N, KD, TINDER, HAND: { x: -KD.x, y: -KD.y }, blade, onRod, grade, tracker };
 })();
 window.SURVIVOR_G_FIREMAKE = function (HOST) {
   'use strict';
@@ -79,8 +89,8 @@ window.SURVIVOR_G_FIREMAKE = function (HOST) {
     const n = g === 'perfect' ? 26 + Math.floor(Math.random() * 10) : g === 'good' ? 12 + Math.floor(Math.random() * 6) : 3 + Math.floor(Math.random() * 3);
     for (let i = 0; i < n; i++) { const sp = (g === 'perfect' ? 2.4 : g === 'good' ? 1.6 : 0.7) * (0.5 + Math.random());   // the sparks fly off the tip, toward the tinder
       v.sparks.push({ x: ROD.T.x, y: ROD.T.y, vx: U.x * sp + (Math.random() - 0.5) * 0.8, vy: U.y * sp - 0.6 - Math.random() * 0.8, life: g === 'poor' ? 8 : 16 + Math.random() * 16 }); }
-    if (pts) v.trail = { pts: pts.slice(-40), g, t: 0 };
-    v.flash = g === 'perfect' ? 12 : g === 'good' ? 6 : 0; v.shake = g === 'perfect' ? 6 : 0;
+    v.flash = g === 'perfect' ? 12 : g === 'good' ? 6 : 0;
+    if (g !== 'poor') v.burst = 14; if (g === 'perfect') v.ring = 16;   // no shake, no trail (12:18): the tinder flares; a perfect one rings white
     sound(g); if (g === 'perfect' && v.streak >= 2) G.audio.tone && G.audio.tone(2600 + v.streak * 200, 0.08);
     if (v.tinder >= 1) { v.phase = 'feed'; v.flame = 0.03; v.lastFeed = now(); G.audio.sfx('select'); }
   }
@@ -95,7 +105,7 @@ window.SURVIVOR_G_FIREMAKE = function (HOST) {
     /* SPAMMING SMOTHERS (Tom, 2026-12-14, 11:37: "spamming the wood shaving as fast as you can still beats steady perfect pace"): a shaving fed
        before the pace comes round adds nothing (it smothers; the flame never goes down); one fed late still adds a little */
     v.flame = Math.min(1, v.flame + (onPace ? 1 : tooSoon ? 0 : FM.off) / FM.feeds); if (tooSoon) v.smother = 10; v.flash = onPace ? 14 : 3; v.flying.push({ t: 0, on: onPace, curl: Math.random() < 0.5 ? 1 : -1 });
-    if (onPace) { v.shake = 3; G.audio.sfx('rustle'); } else G.audio.tone && G.audio.tone(300, 0.05);
+    if (onPace) { v.burst = 14; G.audio.sfx('rustle'); } else G.audio.tone && G.audio.tone(300, 0.05);
     if (v.flame >= 1) { v.phase = 'done'; v.doneAt = t; G.audio.sfx('win'); }
   }
   /* the embers' pulse (0 to 1): brightest each time the right pace comes round since the last shaving (09:09: "a medium sort of pulsing") */
@@ -118,13 +128,13 @@ window.SURVIVOR_G_FIREMAKE = function (HOST) {
   /* the screen: a race (rival, the host's GO already given) or practice (alone, a timer). Ends when the flag is up (a beat to see it), or B in practice. */
   async function play(opts) {
     opts = opts || {};
-    view = { phase: 'spark', tinder: 0, flame: 0, fed: 0, strokes: 0, streak: 0, last: null, sparks: [], flying: [], trail: null, knife: { x: L.knife0.x, y: L.knife0.y, held: false }, t0: now(), rival: opts.rival || null, practice: !!opts.practice, L, flash: 0, shake: 0, glow: 0 };
+    view = { phase: 'spark', tinder: 0, flame: 0, fed: 0, strokes: 0, streak: 0, last: null, sparks: [], flying: [], knife: { x: L.knife0.x, y: L.knife0.y, held: false }, t0: now(), rival: opts.rival || null, practice: !!opts.practice, L, flash: 0, burst: 0, ring: 0, glow: 0 };
     G.busy = true; G.input.clear(); let lastA = 0, sent = 0;
     try {
       while (true) {
         await G.frame(); const v = view, t = now();
         v.sparks = v.sparks.filter(s => { s.x += s.vx; s.y += s.vy; s.vy += 0.12; return --s.life > 0; });
-        v.flying = v.flying.filter(f => ++f.t < 16); if (v.flash) v.flash--; if (v.smother) v.smother--; if (v.shake) v.shake--; if (v.trail && ++v.trail.t > 45) v.trail = null;
+        v.flying = v.flying.filter(f => ++f.t < 16); if (v.flash) v.flash--; if (v.smother) v.smother--; if (v.burst) v.burst--; if (v.ring) v.ring--;
         v.glow = pulse(v, t);
         v.secs = Math.floor(((v.doneAt || t) - v.t0)); if (opts.rivalOf) v.rival = opts.rivalOf();
         if (opts.report && t - sent > 0.5) { sent = t; opts.report(v.flame, v.phase === 'done'); }

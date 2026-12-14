@@ -30,7 +30,7 @@
   <canvas id="cv" width="160" height="144"></canvas>
   <div id="sum"></div>
   <div id="bar"><button id="copy" type="button">Copy</button><button id="clear" type="button">Clear</button></div>
-  <table><thead><tr><th>#</th><th>Grade</th><th>Start</th><th>Across s</th><th>Even</th><th>Follow</th></tr></thead><tbody id="rows"></tbody></table>
+  <table><thead><tr><th>#</th><th>Grade</th><th>Speed s</th><th>Line px / °</th><th>Follow px</th></tr></thead><tbody id="rows"></tbody></table>
 </div>
 <script src="stories/survivor/catalog.js"></script>
 <script src="stories/survivor/game_firemake.js"></script>
@@ -61,7 +61,7 @@
   }
   const gp = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * 160 / r.width, y: (e.clientY - r.top) * 144 / r.height }; };
   function took(st) { if (!st) return;
-    const rec = { n: strokes.length + 1, g: st.g, start: Math.round(st.s0 * 100) / 100, across: st.T != null ? Math.round(st.T * 1000) / 1000 : null, even: st.cv != null ? Math.round(st.cv * 100) / 100 : null, follow: Math.round(st.over * 10) / 10, parts: st.parts, at: Date.now() };
+    const rec = { n: strokes.length + 1, g: st.g, start: Math.round(st.s0 * 100) / 100, across: st.T != null ? Math.round(st.T * 1000) / 1000 : null, even: st.cv != null ? Math.round(st.cv * 100) / 100 : null, follow: Math.round(st.over * 10) / 10, straight: st.straight != null ? Math.round(st.straight * 10) / 10 : null, aim: st.aim != null ? Math.round(st.aim) : null, parts: st.parts, at: Date.now() };
     strokes.push(rec); save(); trail = { pts: st.pts, g: st.g }; if (st.g !== 'poor') flash = st.g === 'perfect' ? 10 : 5; show(); }
   cv.addEventListener('pointerdown', e => { e.preventDefault(); const p = gp(e); if (Math.hypot(p.x - knife.x, p.y - knife.y) > 22) return; try { cv.setPointerCapture(e.pointerId); } catch (q) { /* fine */ }
     drag = { dx: knife.x - p.x, dy: knife.y - p.y, tr: RU.tracker() }; knife.held = true; });
@@ -69,11 +69,11 @@
   const up = () => { if (!drag) return; took(drag.tr.end()); drag = null; knife = { x: K0.x, y: K0.y, held: false }; };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   const med = a => { const b = a.filter(v => v != null).sort((p, q) => p - q); return b.length ? b[Math.floor(b.length / 2)] : null; };
-  const mark = (v, lo, hi, lo2, hi2) => v == null ? '' : v >= lo && v <= hi ? 'perfect' : v >= lo2 && v <= hi2 ? 'good' : 'bad';
   function show() {
     const c = g => strokes.filter(s => s.g === g).length;
     document.getElementById('sum').innerHTML = '<div><b>' + strokes.length + '</b>strokes</div><div class="perfect"><b>' + c('perfect') + '</b>perfect</div><div class="good"><b>' + c('good') + '</b>good</div><div class="poor"><b>' + c('poor') + '</b>poor</div><div><b>' + (med(strokes.map(s => s.across)) ?? '-') + '</b>across</div>';
-    document.getElementById('rows').innerHTML = strokes.slice().reverse().slice(0, 60).map(s => '<tr><td>' + s.n + '</td><td class="' + s.g + '">' + s.g + '</td><td class="' + mark(s.start, 0, FM.startPerfect, 0, FM.startGood) + '">' + Math.round(s.start * 100) + '%</td><td class="' + mark(s.across, FM.acrossPerfect[0], FM.acrossPerfect[1], FM.acrossGood[0], FM.acrossGood[1]) + '">' + (s.across ?? '-') + '</td><td class="' + mark(s.even, 0, FM.evenPerfect, 0, FM.evenGood) + '">' + (s.even ?? '-') + '</td><td class="' + mark(s.follow, FM.followPerfect[0], FM.followPerfect[1], FM.followGood[0], FM.followGood[1]) + '">' + s.follow + '</td></tr>').join('');
+    const P = ['bad', 'good', 'perfect'], pc = (st, i) => st.parts && st.parts.length === 3 ? P[st.parts[i]] : '';   // each part coloured by its own grade (speed, line, follow-through)
+    document.getElementById('rows').innerHTML = strokes.slice().reverse().slice(0, 60).map(s => '<tr><td>' + s.n + '</td><td class="' + s.g + '">' + s.g + '</td><td class="' + pc(s, 0) + '">' + (s.across ?? '-') + '</td><td class="' + pc(s, 1) + '">' + (s.straight ?? '-') + ' / ' + (s.aim ?? '-') + '</td><td class="' + pc(s, 2) + '">' + s.follow + '</td></tr>').join('');
   }
   document.getElementById('copy').addEventListener('click', () => { const t = JSON.stringify({ lab: 'firelab', when: new Date().toISOString(), bands: FM, strokes }); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { document.getElementById('copy').textContent = 'Copied'; setTimeout(() => { document.getElementById('copy').textContent = 'Copy'; }, 1400); }).catch(() => prompt('Copy this', t)); });
   let armed = 0; document.getElementById('clear').addEventListener('click', e => { if (Date.now() > armed) { armed = Date.now() + 3000; e.target.textContent = 'OK?'; setTimeout(() => { e.target.textContent = 'Clear'; }, 3000); return; } strokes = []; save(); show(); e.target.textContent = 'Clear'; });

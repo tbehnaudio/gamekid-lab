@@ -16,7 +16,7 @@ with sync_playwright() as p:
     pg.click("#tools [data-tool=gear]"); pg.wait_for_timeout(500)
     if ev("() => document.body.classList.contains('shut')"): pg.click("#tools [data-tool=gear]"); pg.wait_for_timeout(500)
     ev("() => document.querySelector('#demo').click()"); pg.wait_for_timeout(5000)
-    ok("Host side: the mic button shows", ev("() => getComputedStyle(document.querySelector('#callbox')).display !== 'none'"))
+    ok("Host side: the mic button shows", ev("() => !!document.querySelector('#callbtn').offsetParent"))
     pg.click("#tools [data-tool=run]"); pg.wait_for_timeout(500)
     if ev("() => document.body.classList.contains('shut')"): pg.click("#tools [data-tool=run]"); pg.wait_for_timeout(500)
     ev("() => document.querySelector('#tab-live [data-ev=games]').click()"); pg.wait_for_timeout(400)
