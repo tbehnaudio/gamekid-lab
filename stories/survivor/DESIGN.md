@@ -6397,6 +6397,13 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   (the follow-through) against the line from the rod's tip to the tinder: within about 20 degrees perfect, 40 good, beyond poor (C). Asked.
   Tom (12:21, on the call): "yeah, like a straighter line is better. And a straighter line pointed more at it is also better." So two
   parts join the grade: STRAIGHTNESS (how far the swipe wanders from a straight line) and AIM (the straight line pointed more at the tinder).
+  Industry check (12:22, asked): standard in swipe golf and bowling games (hook or slice), forgiving cones (a narrow one perfect, a wider good);
+  many parts folded into one grade, the burst the only feedback. Tom (12:22): "we may start thinking about ways to trim what the stroke grades
+  ... as we dial in on what the point of the thing is." Claude: if the point is a calm, controlled stroke under pressure, three parts:
+  SPEED (time across; evenness rides along), THE LINE (straight and aimed at the fire, one part; a good start lands you on it), and
+  FOLLOW-THROUGH (the medium zone). The swipe lab's strokes show which parts really separate good from bad.
+  Tom (12:23): "you think you can tune it to be more like that?" Decided: the grade is those three. Start and evenness stop being parts of
+  their own (start folds into the line; evenness into speed). Numbers (C) to set, then tuned from his lab strokes.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
   yellow, brighter orange at the base and then ... a thin white outline ... pulse off of something when it lands perfect." So: no screen
   shake; a good hit sends a burst up the flame (spark phase: the tinder flares), the base colours brighten for a moment, and a perfect one
