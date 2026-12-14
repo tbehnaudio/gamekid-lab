@@ -6454,6 +6454,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   so on a steep or slanted rope it sits crossways. Fix offered: three more drawings (up-down and the two 45-degree slants), the nearest of
   the four picked from the rope's direction, and the seated look to match. Small: one item in a build.
   Tom (09:40): "yes." On the list: the hammock follows its rope (four drawings, nearest to the rope's angle; seated look to match).
+- Its size (09:40): "Hammock should be big enough to fit two clearly." Today it is one square with two sitting in it. To build: two squares
+  long along the rope, one seat each (so the two are seen side by side); both squares block, the rope still never does. (Claude's reading.)
 
 
 ### 2026-12-14, 08:25 (call): the host's race did not open. A BUG, FIXED (batch 10)
