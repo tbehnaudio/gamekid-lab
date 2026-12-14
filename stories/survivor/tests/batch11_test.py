@@ -66,11 +66,11 @@ ok("no page errors (game)", not errs, errs)
 b = pg.context.browser
 p2 = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True).new_page(); e2 = []; p2.on("pageerror", lambda e: e2.append(str(e)[:200]))
 p2.goto("http://localhost:8811/survivor_firelab.html"); p2.wait_for_timeout(1200); p2.evaluate("() => localStorage.removeItem('survivor-firelab')"); p2.reload(); p2.wait_for_timeout(1200)
-R = p2.evaluate("() => { const RU = window.SURVIVOR_FIRE_RULES, r = document.querySelector('#cv').getBoundingClientRect(), sc = (x, y) => [r.left + x * r.width / 160, r.top + y * r.height / 144]; return { B: RU.ROD.B, U: RU.U, N: RU.N, len: RU.RL, k: sc(74, 126), sx: r.width / 160, l: r.left, t: r.top }; }")
+R = p2.evaluate("() => { const RU = window.SURVIVOR_FIRE_RULES, r = document.querySelector('#cv').getBoundingClientRect(), sc = (x, y) => [r.left + x * r.width / 160, r.top + y * r.height / 144]; return { B: RU.ROD.B, U: RU.U, N: RU.KD, len: RU.RL, k: sc(86, 130), sx: r.width / 160, l: r.left, t: r.top }; }")
 sc = lambda x, y: [R["l"] + x * R["sx"], R["t"] + y * R["sx"]]
 p2.mouse.move(*R["k"]); p2.mouse.down()
 def hand(s):
-    ex, ey = R["B"]["x"] + R["U"]["x"] * R["len"] * s, R["B"]["y"] + R["U"]["y"] * R["len"] * s; return sc(ex - R["N"]["x"] * 18, ey - R["N"]["y"] * 18)
+    ex, ey = R["B"]["x"] + R["U"]["x"] * R["len"] * s, R["B"]["y"] + R["U"]["y"] * R["len"] * s; return sc(ex - R["N"]["x"] * 13, ey - R["N"]["y"] * 13)
 p2.mouse.move(*hand(-0.2), steps=4); p2.wait_for_timeout(60)
 for i in range(21):
     p2.mouse.move(*hand(0.03 + (1.2 - 0.03) * i / 20)); p2.wait_for_timeout(22)
