@@ -6389,6 +6389,14 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-14, 08:25 (call): the host's race did not open. A BUG, FIXED (batch 10)
+- Tom: "I see the host there now, but it didn't take me to the game. It just took me back onto the map where my player was."
+- Cause: his own game was not yet stepped into when he pressed GO. The race screen opened while it was still being set down on the map, and
+  being set down ended that screen without a word; the game thought it was still racing, so it never opened again. (Batch 9's test had
+  stepped in first, so it never saw this.)
+- Fix (data.js fireWatch): a race screen keeps the game busy; once it is not and the race is still on, it opens again. Test: batch10_test.py
+  (GO from a cold start, his strokes reach the host's page).
+
 ### 2026-12-14, 07:51 (typed): the mic on the console; the host can make fire. BUILT (batch 9)
 - Tom: "fix muted button in console view for host. Still no option for host to play fire making, only players."
 - The mic button shows only on the Host side, beside the search bar; on the Player side (his console) it is hidden and its box closes
