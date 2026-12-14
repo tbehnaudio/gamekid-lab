@@ -95,7 +95,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(1200)
     pos = ev("() => { const s = document.querySelector('#search .sbar').getBoundingClientRect(), c = document.querySelector('#callbtn').getBoundingClientRect(); return [Math.round(s.width), Math.round(s.top), Math.round(s.right), Math.round(c.left), Math.round(c.top), Math.round(c.height)]; }")
     ok("the search bar is half its old width (%d, was 250)" % pos[0], pos[0] <= 140, pos)
-    ok("the mic sits on its row, just to its right", abs(pos[1] - pos[4]) <= 2 and 0 <= pos[3] - pos[2] <= 12, pos)
+    ok("the mic is now the seventh button on the bottom bar (2026-12-14, 12:25)", ev("() => document.querySelector('#callbtn').parentElement.id === 'tools'"), pos)
     pg.screenshot(path="/home/claude/shots/b8_top.png")
     ok("no page errors", not errs, errs)
     b.close()

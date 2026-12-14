@@ -115,6 +115,7 @@ a player, hiding under the water, solid build sites, life on the sea floor, fish
 the Games event (fire-making with any two); no Floor row in Events; the mic beside a half-width search bar; the bounds check. `DESIGN.md`, 06:58.
 Known: `swim_test` "float still ... straight in" fails on main too (drifts a tile sideways); not yet looked at.
 
+**Batch 14 (12:29 "Build", live):** fire-making: no trail in the game, no shake (flame burst, white ring on a perfect), the stroke graded on speed, the line, follow-through (line numbers Claude's, tune from the lab); the mic is the seventh bottom-bar button (red/gray dot) with a skinny card from the upper right that stays while tabs change; the box beside the search bar is gone. Test: `batch14_test.py`. Search bar still half width (not asked).
 **Batch 13 (11:45, live):** the fire-lighting ceremony, Tribal's stage Light the torches (skipped once all are lit). Failing on main too: tribal_east, novote_play, tribal_dusk.
 **Batch 12 (11:00, live):** the tribal torch stays lit until snuffed (the host's decision).
 **Batch 11 (10:40, live):** fire-making's graded stroke, spark meter, streak, pulse, curly shavings, tapered flame, sounds; the swipe lab
@@ -136,9 +137,9 @@ own rocks; crab_test and bot_torch_test steadied; the chart's tracks walked for 
    the plans, the journal book, fire-making.
 
 **OPEN QUESTIONS (ask with options and a pick; check `RULES.md` first):**
-- Computer players helping to carry by two (not asked yet).
-- Giving a thing to another player (today GIVE on the backpack screen; open since 2026-12-13).
-- A tribe's name change (see the sweep line above).
+- None. Closed 2026-12-14 12:28: computer players do not help carry (Tom); giving was already settled and built (hand it over
+  with A, `DESIGN.md` 2026-12-13 15:58; backpack GIVE stays only for idols, advantages and notes until they can be held); a renamed
+  tribe keeps everything by its colour (built 2026-12-12 13:10).
 
 **BIGGER THINGS STILL AHEAD:** the economy sweep that is owed (numbers changed in batches 1 to 7); Discord wiring (calls, the mute
 panel's real mute, journals as the record: memory note "survive-discord-storage"); a full sweep when Tom asks.

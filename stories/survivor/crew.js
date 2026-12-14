@@ -2122,32 +2122,42 @@
   function callState() { return crew.call || (crew.call = { floor: false, open: {} }); }
   function callSet(fn, note) { const C = callState(); fn(C); { const one = Object.keys(C.open); crew.floor = !C.floor && one.length === 1 ? { who: one[0], t: Date.now() } : null; }   /* one mic open: that player has the floor (their screen says so; was the Events Floor row) */ save(); if (crew.season) logTalk('call', 'Everyone', note); drawCallBox(); }
   let callOpen = false, callEl = null;
-  function callPlace() { if (!callEl) return; const sr = $('#search'), r = sr && sr.offsetParent ? sr.getBoundingClientRect() : null;   // on the search bar's row, just to its right
-    /* only beside the search bar, on the Host side (Tom, 2026-12-14, 07:51: "fix muted button in console view for host": it floated over the
-       game's screen on the Player side) */
+  /* THE MIC CARD (Tom, 2026-12-14, 12:25: "Make a seventh button ... instead of the card coming from the bottom, it'll be a little card, a
+     skinny one that comes from the upper right"; 12:26: "the controls would just stay there, and you could still ... go to the different
+     tabs"; 12:27: a red dot when live, a gray one when not). The button is the seventh on the bottom bar (survivor_crew.html, #callbtn);
+     the card slides in from the upper right over whatever is open and is not one of the tab cards: the other six open and shut as before
+     under it. Only on the Host side (2026-12-14, 07:51). Replaces the box beside the search bar (06:51). */
+  const callLive = () => { const C = callState(); return !!(C.floor || Object.keys(C.open).length); };
+  function callPlace() { if (!callEl) return;
     const hostSide = ($('main') && $('main').getAttribute('data-show')) !== 'game';
-    if (hostSide && r && r.width) { callEl.style.left = Math.round(r.right + 6) + 'px'; callEl.style.top = Math.round(r.top) + 'px'; callEl.style.right = 'auto'; callEl.style.display = ''; }
-    else { callEl.style.display = 'none'; if (callOpen) { callOpen = false; drawCallBox(); } } }
+    if (!hostSide && callOpen) { callOpen = false; drawCallBox(); return; }
+    const bar = $('#bar'), br = bar && bar.offsetParent ? bar.getBoundingClientRect() : null, top = (br && br.height ? Math.round(br.bottom) : 0) + 8;
+    callEl.style.top = top + 'px'; callEl.style.maxHeight = 'calc(100vh - ' + (top + 90) + 'px)';
+    { const btn = $('#callbtn'); let pill = $('#callpill');   // a wide screen has no bottom bar: the same button floats at the upper right
+      if (!pill) { pill = document.createElement('button'); pill.type = 'button'; pill.id = 'callpill'; pill.style.cssText = 'position:fixed;right:8px;top:8px;z-index:59;border:0;border-radius:14px;height:28px;padding:0 10px;background:rgba(28,28,30,.86);color:#fff;font:13px -apple-system,system-ui,sans-serif';
+        pill.addEventListener('click', ev => { ev.stopPropagation(); callOpen = !callOpen; drawCallBox(); }); document.body.appendChild(pill); }
+      pill.innerHTML = '🎙️ <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + (callLive() ? '#ff3b30' : '#8e8e93') + '"></span>';
+      pill.style.display = hostSide && !(btn && btn.offsetParent) && !callOpen ? '' : 'none'; }
+    callEl.style.transform = callOpen ? 'translateX(0)' : 'translateX(calc(100% + 16px))'; callEl.style.visibility = callOpen ? 'visible' : 'hidden'; }
   function drawCallBox() {
-    /* BESIDE THE SEARCH BAR (Tom, 2026-12-14, 06:51: "The mic controls need a better home. Search bar could be like half the size and the mic
-       controls could be next to it"): the same height and glass as the bar, on its row; the box opens under it */
-    if (!callEl) { callEl = document.createElement('div'); callEl.id = 'callbox'; callEl.style.cssText = 'position:fixed;right:8px;top:96px;z-index:60;font:13px -apple-system,system-ui,sans-serif'; document.body.appendChild(callEl);
-      window.addEventListener('resize', () => setTimeout(callPlace, 50)); setInterval(callPlace, 1000); }
-    callPlace();
-    const C = callState(), b = (txt, id, on, fn) => { const e = document.createElement('button'); e.type = 'button'; e.id = id; e.textContent = txt; e.style.cssText = 'border:0;border-radius:14px;padding:6px 10px;margin:2px;font:inherit;background:' + (on ? '#0a66d8;color:#fff' : '#e3e3e8;color:#111'); e.addEventListener('click', ev => { ev.stopPropagation(); fn(); }); return e; };
+    const btn = $('#callbtn');
+    if (btn && !btn._wired) { btn._wired = true; btn.addEventListener('click', ev => { ev.stopPropagation(); callOpen = !callOpen; drawCallBox(); }); }
+    if (btn) { btn.classList.toggle('live', callLive()); btn.title = callLive() ? 'Mic live' : 'Muted'; }
+    if (!callEl) { callEl = document.createElement('div'); callEl.id = 'callbox';
+      callEl.style.cssText = 'position:fixed;right:8px;top:56px;width:172px;z-index:60;font:13px -apple-system,system-ui,sans-serif;background:#fff;color:#111;border-radius:14px;box-shadow:0 4px 16px rgba(0,0,0,.35);padding:6px;overflow:auto;transition:transform .22s ease,visibility .22s;visibility:hidden;transform:translateX(calc(100% + 16px))';
+      document.body.appendChild(callEl); window.addEventListener('resize', () => setTimeout(callPlace, 50)); }
+    const C = callState(), b = (txt, id, on, fn) => { const e = document.createElement('button'); e.type = 'button'; if (id) e.id = id; e.textContent = txt; e.style.cssText = 'display:block;width:100%;text-align:left;border:0;border-radius:10px;padding:7px 10px;margin:3px 0;font:inherit;background:' + (on ? '#0a66d8;color:#fff' : '#e3e3e8;color:#111'); e.addEventListener('click', ev => { ev.stopPropagation(); fn(); }); return e; };
     callEl.innerHTML = '';
-    { const top = b(C.floor ? '🎙️ Floor open' : '🎙️ Muted', 'callbtn', C.floor || Object.keys(C.open).length > 0, () => { callOpen = !callOpen; drawCallBox(); });
-      top.style.margin = '0'; top.style.height = '28px'; top.style.padding = '0 10px'; top.style.boxShadow = '0 1px 4px rgba(0,0,0,.3)'; if (!(C.floor || Object.keys(C.open).length)) { top.style.background = 'rgba(28,28,30,.86)'; top.style.color = '#fff'; }
-      callEl.appendChild(top); }
-    if (!callOpen) return;
-    const box = document.createElement('div'); box.style.cssText = 'background:#fff;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.25);padding:6px;margin-top:4px;max-width:250px;max-height:50vh;overflow:auto';
-    box.appendChild(b('Open the floor', 'callfloor', C.floor, () => callSet(c => { c.floor = true; }, 'The floor is open')));
-    box.appendChild(b('Mute all', 'callmute', !C.floor && !Object.keys(C.open).length, () => callSet(c => { c.floor = false; c.open = {}; }, 'Everyone muted')));
+    { const hd = document.createElement('div'); hd.style.cssText = 'display:flex;align-items:center;gap:4px;padding:0 2px 2px'; const x = document.createElement('button'); x.type = 'button'; x.id = 'callshut'; x.textContent = '✕'; x.setAttribute('aria-label', 'Close');
+      x.style.cssText = 'border:0;background:none;font-size:17px;color:#8e8e93;width:28px;height:26px;padding:0'; x.addEventListener('click', ev => { ev.stopPropagation(); callOpen = false; drawCallBox(); });   // the X left of the title (2026-12-11)
+      const t = document.createElement('b'); t.textContent = 'Mics'; hd.appendChild(x); hd.appendChild(t); callEl.appendChild(hd); }
+    callEl.appendChild(b('Open the floor', 'callfloor', C.floor, () => callSet(c => { c.floor = true; }, 'The floor is open')));
+    callEl.appendChild(b('Mute all', 'callmute', !callLive(), () => callSet(c => { c.floor = false; c.open = {}; }, 'Everyone muted')));
     const here = gath ? gath.list.map(o => o.p) : [], rest = people.filter(p => p.cast && !p.cast.gone && !here.includes(p));
     here.concat(rest).filter(p => p.cast && !p.cast.gone).forEach(p => { const on = C.floor || !!C.open[p.who];
       const e = b((on ? '🔊 ' : '🔇 ') + p.who, 'call-' + p.who.replace(/\W/g, ''), on, () => callSet(c => { if (c.floor) { c.floor = false; people.forEach(q => { if (q.cast) c.open[q.who] = true; }); } if (c.open[p.who]) delete c.open[p.who]; else c.open[p.who] = true; }, (callState().open[p.who] ? 'Muted ' : 'Mic to ') + p.who));
-      e.setAttribute('data-call', p.who); if (here.includes(p)) e.style.fontWeight = '600'; box.appendChild(e); });
-    callEl.appendChild(box);
+      e.setAttribute('data-call', p.who); if (here.includes(p)) e.style.fontWeight = '600'; callEl.appendChild(e); });
+    callPlace();
   }
   setTimeout(drawCallBox, 0);
   function logTalk(kind, to, text) {

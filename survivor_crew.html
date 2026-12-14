@@ -295,6 +295,8 @@
     #tools button { border: 0; background: none; color: #e6e6ea; font-size: 10.5px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 46px; min-height: 56px; border-radius: 10px; padding: 0 4px; }
     #tools button i { font-style: normal; font-size: 24px; line-height: 1.1; height: 28px; pointer-events: none; }
     #tools button.on { background: var(--blue); color: #fff; }
+    /* THE MIC BUTTON (Tom, 2026-12-14, 12:25 to 12:27): a seventh button, like the others; a red dot when a mic is live, a gray one when not */
+    #callbtn i { position: relative; } #callbtn .mdot { position: absolute; right: -3px; top: 1px; width: 9px; height: 9px; border-radius: 50%; background: #8e8e93; border: 2px solid #1c1c1e; } #callbtn.live .mdot { background: #ff3b30; }
     main[data-show=game] ~ #tools { display: none; }
     body.shut:not(.menu) #panel { display: none; }
     body:not(.menu) #panel #tabs { display: none; }               /* the tool row does this job on a phone */
@@ -629,7 +631,7 @@
 <!-- THE HOST'S TOOLS (Tom, 2026-12-02): on a phone the map is the work space and these sit along the bottom. Each slides its
      panel up. The gear is the full settings page (season, schedule, games). The icons are emoji, his picks. -->
 <nav id="tools" aria-label="Host tools">
-  <button type="button" data-tool="players"><i>&#128101;</i>Tribes</button><button type="button" data-tool="score"><i>&#127941;</i>Score</button><button type="button" data-tool="items"><i>&#128722;</i>Items</button><button type="button" data-tool="talk"><i>&#128172;</i>Talk</button><button type="button" data-tool="run"><i>&#127916;</i>Events</button><button type="button" data-tool="gear"><i>&#9881;&#65039;</i><span>Settings</span></button>
+  <button type="button" data-tool="players"><i>&#128101;</i>Tribes</button><button type="button" data-tool="score"><i>&#127941;</i>Score</button><button type="button" data-tool="items"><i>&#128722;</i>Items</button><button type="button" data-tool="talk"><i>&#128172;</i>Talk</button><button type="button" data-tool="run"><i>&#127916;</i>Events</button><button type="button" data-tool="gear"><i>&#9881;&#65039;</i><span>Settings</span></button><button type="button" id="callbtn" aria-label="Mics"><i>&#127897;&#65039;<b class="mdot"></b></i>Mic</button>
 </nav>
 <!-- a phone shows one side at a time, the whole screen each: this bar is the switch, always in the same place -->
 <nav id="bar" aria-label="Player or host">

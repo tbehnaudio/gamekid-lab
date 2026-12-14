@@ -1187,12 +1187,12 @@
     /* FIRE-MAKING (2026-12-13, Tom's sketch of 13:17 to 13:18; reworked 2026-12-14, the call of 08:56 to 09:50; stand-in art): a table; two
        posts and the rope; the fire under it; the rod propped with its tip aimed roughly at the tinder; the knife square across it (a real blade
        and handle); curly shavings; the flag on its axle. The flame wide at the base and tapering, flickering as before. The tinder glows as
-       its hidden meter fills; the embers pulse at the right feeding pace; shavings fed pile up in the fire; the stroke's trail by its grade.
+       its hidden meter fills; the embers pulse at the right feeding pace; shavings fed pile up in the fire. No trail and no shake (12:18): a good hit sends a flame burst up with a brighter base,
+       a perfect one a thin white ring pulsing out.
        Words: names and numbers only. */
     fireMake(v) { const L = v.L, f = Math.max(0, Math.min(1, v.flame)), ropeY = 30, fx = L.fire.x + L.fire.w / 2, base = 100, R = L.rod;
       const line = (a, b, w, c) => { const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y))); for (let i = 0; i <= n; i++) G.rect(a.x + (b.x - a.x) * i / n - (w >> 1), a.y + (b.y - a.y) * i / n - (w >> 1), w, w, c); };
       G.rect(0, 0, 160, 144, SA); G.rect(0, 84, 160, 2, IN); G.rect(0, 86, 160, 58, WN); G.rect(0, 86, 160, 3, PE);   // the night behind, the table
-      const sh = v.shake ? ((v.shake & 1) ? 1 : -1) : 0; if (sh && G.ctx) { G.ctx.save(); G.ctx.translate(sh, v.shake > 3 ? -1 : 0); }   // a good hit shakes a little
       [[44, 'l'], [112, 'r']].forEach(([x]) => { G.rect(x, ropeY - 4, 4, base - ropeY + 4, IN); G.rect(x + 1, ropeY - 3, 2, base - ropeY + 2, AM); });   // the posts
       if (v.phase !== 'done') G.rect(48, ropeY, 64, 1, CR); else { G.rect(48, ropeY, 22, 1, CR); G.rect(90, ropeY, 22, 1, CR); }   // the rope (burnt through)
       const up = v.phase === 'done', ax = 120, ay = ropeY - 6; G.rect(ax, ay, 6, 1, IN); G.rect(ax + 2, up ? ay - 14 : ay, 1, up ? 14 : 10, IN); G.rect(ax + 3, up ? ay - 14 : ay + 4, 7, 5, RB);   // the flag on its axle
@@ -1213,7 +1213,6 @@
       /* the rod, propped on a stone, its tip toward the tinder (09:01) */
       G.rect(R.T.x - 14, R.T.y + 6, 10, 6, IN); G.rect(R.T.x - 13, R.T.y + 7, 8, 4, LV);
       line(R.B, R.T, 4, IN); line(R.B, R.T, 2, PW); G.rect(R.T.x - 1, R.T.y - 1, 3, 3, CR);
-      if (v.trail) { const tr = v.trail, c = tr.g === 'perfect' ? BT : tr.g === 'good' ? AM : PE; tr.pts.forEach((p, i) => { if (tr.t < 25 || i % 2) G.px(p.x, p.y, c); }); }   // the swipe's trail, by its grade
       if (v.drag) curl(v.drag.x - 2, v.drag.y - 1, BT, 1);
       for (let i = 0; i < 9; i++) curl(L.pile.x + 3 + (i % 3) * 11, L.pile.y + 6 + Math.floor(i / 3) * 5, i % 2 ? BT : PE, i % 2 ? 1 : -1);   // the pile of curly shavings
       { const k = v.knife, D = L.KD, at = d => ({ x: k.x + D.x * d, y: k.y + D.y * d });   // handle down, blade up, 45 degrees to the left (10:59), held or set down
@@ -1221,7 +1220,16 @@
         line(at(6), at(20), 3, IN); line(at(6), at(19), 1, CR); line(at(7), at(20), 1, LV); G.rect(at(21).x - 1, at(21).y - 1, 2, 2, CR); }   // the blade, to a point
       v.sparks.forEach(s => G.rect(Math.round(s.x), Math.round(s.y), 1, 1, s.life > 10 ? BT : AM));
       if (v.flash > 8 && v.phase === 'spark') G.rect(R.T.x - 3, R.T.y - 3, 7, 7, BT);
-      if (sh && G.ctx) G.ctx.restore();
+      /* THE BURST (Tom, 12:18: "a bit of a wave of satisfying flame burst ... brighter red, brighter yellow, brighter orange at the base and
+         then ... a thin white outline ... pulse off of something when it lands perfect"): brighter than the palette, so drawn on the canvas */
+      if ((v.burst || v.ring) && G.ctx) { const c = G.ctx, k = (v.burst || 0) / 14, fl = v.phase === 'spark' ? 0 : f, h0 = v.phase === 'spark' ? 10 : 6 + Math.round(fl * (base - ropeY - 4)), w0 = 10 + Math.round(fl * 12);
+        if (v.burst) { const bh = Math.round(h0 * (0.3 + 0.7 * (1 - k)) + 6 * k);   // the wave climbs the flame as it fades
+          [['#ff2a1a', 1, 1], ['#ff8c00', 0.66, 0.8], ['#ffe82a', 0.34, 0.55]].forEach(([col, ww, hh]) => { c.globalAlpha = 0.35 + 0.65 * k; c.fillStyle = col;
+            const wd = Math.max(2, Math.round((w0 + 4) * ww)), ht = Math.max(2, Math.round(bh * hh)); for (let r = 0; r < ht; r++) { const rw = Math.max(1, Math.round(wd * Math.pow(1 - r / ht, 0.6))); c.fillRect(Math.round(fx - rw / 2), base - 1 - r, rw, 1); } });
+          c.globalAlpha = 1; }
+        if (v.ring) { const t = 1 - v.ring / 16, rx = (w0 * 0.6 + 3) + t * 14, ry = (h0 * 0.5 + 3) + t * 12, cy = base - h0 * 0.45; c.globalAlpha = 1 - t; c.fillStyle = '#ffffff';
+          const n = Math.ceil((rx + ry) * 2.4); for (let i = 0; i < n; i++) { const a = i / n * 6.2832; c.fillRect(Math.round(fx + Math.cos(a) * rx), Math.round(cy + Math.sin(a) * ry), 1, 1); }
+          c.globalAlpha = 1; } }
       if (v.rival) { const r = Math.max(0, Math.min(1, v.rival.flame || 0)); G.rect(4, 3, 102, 8, IN); G.rect(5, 4, 100, 6, PW); G.rect(5, 4, Math.round(100 * r), 6, RB); G.text(String(v.rival.name || '').slice(0, 8).toUpperCase(), 110, 4, CR); }
       if (v.practice) G.text(Math.floor(v.secs / 60) + ':' + String(v.secs % 60).padStart(2, '0'), 4, 4, CR); },
     book(v, Q) { const C2 = G.C, l = v.l; if (!l) return;

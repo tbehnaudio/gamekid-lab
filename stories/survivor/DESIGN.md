@@ -6413,6 +6413,24 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Make a seventh button, and then when you press it, instead of the card coming from the bottom, it'll be a little card, a skinny one
   that comes from the upper right." Decided: a seventh button on the bottom bar (🎙️, muted or open shown on it); a tap slides a small,
   skinny card in from the upper right (Open the floor, Mute all, a row per player), over whatever is open, Events included.
+  Then (12:26): "when you press the cards on a different tab, it closes the one you're on ... that wouldn't have to happen with this ...
+  the controls would just stay there, and you could still ... go to the different tabs ... Those wouldn't be affected." Decided: the mic
+  card is not one of the tab cards; it stays open while the other six buttons open and close their cards as now.
+  Then (12:27): "just a normal button like they are, but ... with two states"; "a microphone with a red dot ... it's live"; "Or how about
+  just a gray dot? A gray dot instead of green ... That'll make more sense." Decided: the button looks like the other six; 🎙️ with a red
+  dot = live, with a gray dot = not live.
+- 2026-12-14 12:28 (call): **Computer players do not help carry.** Asked (the open question: should computer players help carry by
+  two?). Tom: "Computer characters shouldn't help carry things. I don't think. I don't think that matters." Decided: no; carrying by
+  two is for real players (and the host) only.
+- 12:28 (call): Tom: "giving an item to a player, I think we already have that figured out ... what happens when a tribe gets renamed
+  ... we go by color". Checked: both settled and built. Giving: hand it over with A (2026-12-13 15:58, built); the backpack's GIVE stays
+  only for idols, advantages and notes until they can be held. Renaming: a tribe is its colour (2026-12-12 13:10, built). The open list
+  in HANDOFF was stale; closed.
+- 12:29: **"Build". BUILT (batch 14)**, all four as logged: no trail in the game (the lab keeps it); no shake: a good hit sends a flame burst
+  up with a brighter red, orange and yellow base, a perfect one a thin white ring pulsing out; the stroke graded on SPEED, THE LINE and
+  FOLLOW-THROUGH (Claude's first numbers for the line: wanders under 2 px perfect, 4 good; aimed within 20 degrees perfect, 40 good: to
+  tune from the swipe lab; the lab's columns now Speed, Line px / degrees, Follow, each coloured by its own grade); the mic the seventh
+  bottom-bar button, red dot live, gray dot not, its skinny card from the upper right staying open while tabs change. Test: `batch14_test.py`.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
   yellow, brighter orange at the base and then ... a thin white outline ... pulse off of something when it lands perfect." So: no screen
   shake; a good hit sends a burst up the flame (spark phase: the tinder flares), the base colours brighten for a moment, and a perfect one

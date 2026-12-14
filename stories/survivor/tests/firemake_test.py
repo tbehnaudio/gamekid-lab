@@ -58,7 +58,7 @@ if True:
     ev2("(w) => { CREWVIEW.crew.fireRace = { who: w, flames: {}, t0: Date.now(), on: true, won: null, dur: {} }; CREWVIEW.fireIn(w[0], 0.5, false); CREWVIEW.fireIn(w[1], 1, true); }", w)
     R = ev2("() => CREWVIEW.fireRace()")
     check("the host's page takes the flames in; the first rope through wins (%s)" % R.get("won"), R["flames"][w[0]] == 0.5 and R["won"] == w[1] and not R["on"], R)
-    check("the call box is on the host's page, the floor muted", ev2("() => !!document.querySelector('#callbtn') && /Muted/.test(document.querySelector('#callbtn').textContent)"))
+    check("the call box is on the host's page, the floor muted", ev2("() => !!document.querySelector('#callbtn') && !document.querySelector('#callbtn').classList.contains('live')"))
     pg2.click("#callbtn"); pg2.wait_for_timeout(200); pg2.click("#callfloor"); pg2.wait_for_timeout(200)
     check("Open the floor: everyone may talk", ev2("() => CREWVIEW.crew.call && CREWVIEW.crew.call.floor === true"))
     pg2.click("#callmute"); pg2.wait_for_timeout(200)
