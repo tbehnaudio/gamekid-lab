@@ -2144,14 +2144,14 @@
     if (btn && !btn._wired) { btn._wired = true; btn.addEventListener('click', ev => { ev.stopPropagation(); callOpen = !callOpen; drawCallBox(); }); }
     if (btn) { btn.classList.toggle('live', callLive()); btn.title = callLive() ? 'Mic live' : 'Muted'; }
     if (!callEl) { callEl = document.createElement('div'); callEl.id = 'callbox';
-      callEl.style.cssText = 'position:fixed;right:8px;top:56px;width:172px;z-index:60;font:13px -apple-system,system-ui,sans-serif;background:#fff;color:#111;border-radius:14px;box-shadow:0 4px 16px rgba(0,0,0,.35);padding:6px;overflow:auto;transition:transform .22s ease,visibility .22s;visibility:hidden;transform:translateX(calc(100% + 16px))';
+      callEl.style.cssText = 'position:fixed;right:8px;top:56px;width:112px;z-index:60;font:12px -apple-system,system-ui,sans-serif;background:#fff;color:#111;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.35);padding:4px;overflow:auto;transition:transform .22s ease,visibility .22s;visibility:hidden;transform:translateX(calc(100% + 16px))';
       document.body.appendChild(callEl); window.addEventListener('resize', () => setTimeout(callPlace, 50)); }
-    const C = callState(), b = (txt, id, on, fn) => { const e = document.createElement('button'); e.type = 'button'; if (id) e.id = id; e.textContent = txt; e.style.cssText = 'display:block;width:100%;text-align:left;border:0;border-radius:10px;padding:7px 10px;margin:3px 0;font:inherit;background:' + (on ? '#0a66d8;color:#fff' : '#e3e3e8;color:#111'); e.addEventListener('click', ev => { ev.stopPropagation(); fn(); }); return e; };
+    const C = callState(), b = (txt, id, on, fn) => { const e = document.createElement('button'); e.type = 'button'; if (id) e.id = id; e.textContent = txt; e.style.cssText = 'display:block;width:100%;text-align:left;border:0;border-radius:10px;padding:3px 7px;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:inherit;background:' + (on ? '#0a66d8;color:#fff' : '#e3e3e8;color:#111'); e.addEventListener('click', ev => { ev.stopPropagation(); fn(); }); return e; };
     callEl.innerHTML = '';
     { const hd = document.createElement('div'); hd.style.cssText = 'display:flex;align-items:center;gap:4px;padding:0 2px 2px'; const x = document.createElement('button'); x.type = 'button'; x.id = 'callshut'; x.textContent = '✕'; x.setAttribute('aria-label', 'Close');
       x.style.cssText = 'border:0;background:none;font-size:17px;color:#8e8e93;width:28px;height:26px;padding:0'; x.addEventListener('click', ev => { ev.stopPropagation(); callOpen = false; drawCallBox(); });   // the X left of the title (2026-12-11)
       const t = document.createElement('b'); t.textContent = 'Mics'; hd.appendChild(x); hd.appendChild(t); callEl.appendChild(hd); }
-    callEl.appendChild(b('Open the floor', 'callfloor', C.floor, () => callSet(c => { c.floor = true; }, 'The floor is open')));
+    callEl.appendChild(b('Open floor', 'callfloor', C.floor, () => callSet(c => { c.floor = true; }, 'The floor is open')));
     callEl.appendChild(b('Mute all', 'callmute', !callLive(), () => callSet(c => { c.floor = false; c.open = {}; }, 'Everyone muted')));
     const here = gath ? gath.list.map(o => o.p) : [], rest = people.filter(p => p.cast && !p.cast.gone && !here.includes(p));
     here.concat(rest).filter(p => p.cast && !p.cast.gone).forEach(p => { const on = C.floor || !!C.open[p.who];

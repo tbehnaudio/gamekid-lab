@@ -37,7 +37,7 @@ with sync_playwright() as p:
     if ev("() => document.body.classList.contains('shut')"): pg.click("#tools [data-tool=run]"); pg.wait_for_timeout(500)
     pg.click("#callbtn"); pg.wait_for_timeout(400)
     r = ev("() => { const c = document.querySelector('#callbox').getBoundingClientRect(); return { vis: getComputedStyle(document.querySelector('#callbox')).visibility, right: Math.round(innerWidth - c.right), top: Math.round(c.top), w: Math.round(c.width), ev: !document.body.classList.contains('shut') }; }")
-    ok("the card slides in at the upper right, skinny, with Events still open (%s)" % r, r["vis"] == "visible" and r["right"] <= 12 and r["top"] < 140 and r["w"] < 200 and r["ev"], r)
+    ok("the card slides in at the upper right, skinny, with Events still open (%s)" % r, r["vis"] == "visible" and r["right"] <= 12 and r["top"] < 140 and r["w"] <= 120 and r["ev"], r)
     pg.screenshot(path="/home/claude/shots/b14_mic.png")
     pg.click("#callfloor"); pg.wait_for_timeout(300)
     ok("live: a red dot", ev("() => document.querySelector('#callbtn').classList.contains('live') && getComputedStyle(document.querySelector('#callbtn .mdot')).backgroundColor === 'rgb(255, 59, 48)'"))
