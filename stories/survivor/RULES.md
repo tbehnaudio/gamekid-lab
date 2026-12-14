@@ -342,6 +342,9 @@ See it all on `survivor_balance.html`.
 - At the merge the camp's supply stays as it was. A big camp's trees are spread wider, not more. TODO (the spreading).
 
 ## Tribal Council
+- The jury (BUILT 2026-12-13): from the merge on, after "It's time for you to go" the host presses To Ponderosa instead of Boot. A boat takes them to Ponderosa (Malolo), free to roam it, no chores, no points; they keep their backpack, dead. They stand "On the jury": every event leaves them. At Tribal, "Bring in the jury" walks them to the jury's benches; they sit and listen and never vote. Send home takes them back to Ponderosa by itself.
+- The Final Tribal (BUILT 2026-12-13), its own event: bring them in, the jury walks in, three rounds (opening statements, the jury's turn, closing statements), the jury votes FOR a finalist, read on the spot. A tie between two: the third finalist casts the deciding vote. Nobody outside the tie: the host picks. Then he crowns the Sole Survivor.
+- The auction (BUILT 2026-12-13), its own event, at the oval: Hand out the money (500 each); a lot at a time from the item list, bare or under a platter; Open the bidding; tap A bids 20 more, hold A bids all you have; SOLD puts it in the winner's backpack and shows what was under the platter; End the auction any time. Left-over money is worth nothing. Computer players bid now and then, never past half their money.
 - Two sites on Mana. Move a tribe to either. Stumps match who was sent.
 - Players walk in, light their torch, put it behind a stump, sit themselves down, and are held.
 - Steps: Talk, Vote, Tally, Read the votes, Bring your torch, Snuff, It's time for you to go, Boot, Send home. Back a step undoes.

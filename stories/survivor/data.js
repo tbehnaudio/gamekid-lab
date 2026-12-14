@@ -1339,6 +1339,15 @@
   G.survivorNoteLine = () => { const g = noteAhead(); if (!g) return ''; return !F().hand && (!g.owner || g.owner === meName()) ? '{A} READ  {A2} TAKE' : '{A} READ'; };
   const JOURNAL = window.SURVIVOR_G_JOURNAL(GAME);
   const HAMMOCK = window.SURVIVOR_G_HAMMOCK(GAME);
+  /* THE AUCTION, IN A PLAYER'S GAME (Tom, 2026-12-13): while a lot is open and you are one of the bidders, A bids: a tap 20 more, a hold all your
+     money. The host's page keeps the count (crew.js auctionBid); this only asks. What is on the table, its price and who leads show over the screen. */
+  const auctionMe = () => { const A = crew.auction; return A && !A.over && A.lot && (A.who || []).includes(meName()) ? A : null; };
+  G.survivorBidding = () => { const A = auctionMe(); return !!(A && A.lot.open && !G.busy); };
+  G.survivorBid = all => { const A = auctionMe(); if (!A || !A.lot.open) return; const have = (A.money || {})[meName()] || 0, want = all ? have : A.lot.price + CAT.TUNE.auction.step;
+    if (want <= A.lot.price || want > have || (A.lot.lead === meName() && !all)) { G.audio.sfx('bump'); return; }
+    if (chan) chan.postMessage({ t: 'bid', me: meName(), all: !!all }); G.audio.sfx('select'); };
+  G.overlays.push(function drawAuction() { if (G.state.scene !== 'world' || !G.SURVIVOR_VIEW || !G.SURVIVOR_VIEW.auction) return; const A = auctionMe(); if (!A) return;
+    G.SURVIVOR_VIEW.auction({ item: A.lot.item, platter: A.lot.platter, price: A.lot.price, lead: A.lot.lead, open: A.lot.open, mine: (A.money || {})[meName()] || 0, me: meName() }); });   // (the picture: story_art.js)
   G.survivorTarpTiles = () => { const out = []; crew.things.forEach(c => { if (c.kind !== 'shelter' || !(bedRoot(c).wear || {}).tarp) return; const r = ISLAND.rooms(c).find(q => q[0] === G.mapId); if (r) out.push({ x: r[1], y: r[2] }); }); return out; };   // where a tarp lies over a roof (the picture: story_art.js)                // (game_hammock.js: hanging it, a pillow on it)   // (game_journal.js, loaded before this file; it runs here)
   G.survivorJournal = JOURNAL;                                   // (tests)
   const { GAMEDAY, K, BELLY, FOOD, STEP_NAME, stepOf, belly, eat, THIRST, THIRST_NAME, thirst, thirstLvl, drink, wellUse, NIGHT } = window.SURVIVOR_G_BODY(GAME);   // (game_body.js, loaded before this file; it runs here)
@@ -2121,6 +2130,7 @@
     if (packView || tableView || boxView || placing) return viewCue;   // a view open: what A and B do in it (set as it is drawn)
     if (!G.player || G.busy || G.dlg || fishBox.fishing || G.state.scene !== 'world') return '';
     const id = hand(), q = front();
+    if (G.survivorBidding()) return '{A} BID ' + CAT.TUNE.auction.step + '  HOLD {A} ALL IN';   // the auction
     { const hl = HAMMOCK.line(); if (hl) return hl; }             // the hammock: tie it, hang it, sit in it, its pillow
     if (id === 'tarp') { const c = crewAt(G.mapId, q.x, q.y); if (c && c.kind === 'shelter' && !(bedRoot(c).wear || {}).tarp) return '{A} PUT ON'; }
     if (id === 'canteen' || id === 'canteen_f') { const g = ground().find(o => same(o, ISLAND.where(G.mapId, q.x, q.y)) && /^bucket/.test(o.item)); if (g) { const n = g.item === 'bucket_2' ? 2 : g.item === 'bucket_1' ? 1 : 0; return id === 'canteen' ? (n ? '{A} FILL' : '') : (n < 2 ? '{A} POUR' : ''); } }
@@ -2156,7 +2166,7 @@
     if (line === promptWas && promptEl) { placePrompt(); return; } promptWas = line;
     if (!promptEl) { promptEl = document.createElement('div'); promptEl.className = 'sv-prompt'; promptEl.setAttribute('aria-live', 'polite'); document.body.appendChild(promptEl); }
     /* parts two spaces apart; in each, a button's cap where {A} stands, with words before it ("HOLD {A} ADD", "PRESS {A} TO AGREE") or none at all ("WAITING ON TRIBEMATES") (2026-12-13) */
-    const low = w => w.toLowerCase(), segs = (line || '').split(/\s{2,}/).map(t => t.trim()).filter(Boolean).map(t => { const m = /^([A-Z ]*?)\s*\{(A2|B2|A|B)\}\s*([A-Z ]*)$/.exec(t); if (!m) return low(t).replace(/^./, c => c.toUpperCase());
+    const low = w => w.toLowerCase(), segs = (line || '').split(/\s{2,}/).map(t => t.trim()).filter(Boolean).map(t => { const m = /^([A-Z0-9 ]*?)\s*\{(A2|B2|A|B)\}\s*([A-Z0-9 ]*)$/.exec(t); if (!m) return low(t).replace(/^./, c => c.toUpperCase());
       const pre = low(m[1]).replace(/^./, c => c.toUpperCase()), post = pre ? low(m[3]) : low(m[3]).replace(/^./, c => c.toUpperCase()); return (pre ? pre + ' ' : '') + '<span class="cap">' + G.btn(m[2]) + '</span>' + post; });
     promptEl.innerHTML = segs.join('<span class="gap"></span>');
     promptEl.hidden = !segs.length; placePrompt();

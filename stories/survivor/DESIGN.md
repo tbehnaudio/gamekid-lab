@@ -6389,6 +6389,19 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 20:48, "Build": batch 5, the jury, the Final Tribal and the auction. BUILT
+- **The jury** (`crew.js` toJury, juryIn, joinSet's jury benches, voterRole; `events.js` STANDINGS.jury, every event leaves 'jury'): from the
+  merge on the voted out go to Ponderosa by boat, not booted; Tribal's "Bring in the jury" (talk stage) walks them to the benches; they never
+  vote at Tribal; Send home takes them back (homeOrBack, awayDest). Not built: a juror's own game freezing hunger and thirst (they earn
+  nothing anyway); keeping a juror inside Ponderosa's bounds.
+- **The Final Tribal** (`events.js` finaltc; `crew.js` finalVote, finalRead): as decided 16:28 to 16:30 and 20:34; the rounds put the host's
+  line on every screen, the talk is on the call. The winner is kept (`season.winner`).
+- **The auction** (`events.js` auction, PLACES 'The oval'; `crew.js` auctionStart, auctionLot, auctionBid, auctionSold, auctionBots;
+  `data.js` survivorBid; `moves.js` A; `story_art.js` auction; `catalog.js` TUNE.auction 500 / 20). Stand-in: the lot, price and leader in a
+  panel at the top of the screen; no table, sign or benches drawn on the oval yet.
+- Fixed on the way: the hint line could not show a number ("BID 20").
+- Tests: batch5_host_test.py, auction_test.py, and the tribal, boot, snuff, events, merge, challenge and controls tests.
+
 ### 2026-12-13, 20:48, "Build": the Mana land pass. BUILT
 - **Cleared ground, a hand-made layer** (`set_handmade.json` "clearings", passed through `tools/survivor_set/build_game.py` and
   `tools/survivor_set_chart.js` to `SET.clearings`; `world.js` cleared()): inside a listed zone every plant comes off and the ground is mown
