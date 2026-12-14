@@ -6412,6 +6412,16 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - The flame (09:04): "I wish the flame ... looked more like a flame. like kind of a little bigger on the bottom and tapers up." Wide at the
   base, narrowing to a point.
   And (09:04): "I liked how the flame was animated though. That looked fairly decent for the first pass." Keep its movement; change the shape.
+- What kind of game it is (09:05, asked): a gesture-based dexterity mini-game (Cooking Mama, Fruit Ninja, Mario Party, WarioWare), working
+  like a light rhythm game. Tom (09:06): "Yeah, log these." The five industry tricks Claude named, to weigh in the build:
+  1. Grade every input (perfect / good / miss). A perfect stroke's burst can catch the tinder alone (fits 09:02, one great swipe).
+  2. A visible beat: the flame or embers breathe at the right feeding pace, so the rhythm is found by watching. **Flag:** Tom's rule of
+     2026-12-13, 13:13 is that the pace is hidden ("we won't tell the players what that speed is"). A beat that only hints (the embers
+     pulse, no number or marker) may keep both; to ask before building.
+  3. Forgiving gestures: a stroke counts over a wide angle and a rough length, so it is fair on a small screen.
+  4. Juice: bigger sparks, sound and flash on a good stroke, a small screen shake (a web page cannot buzz an iPhone).
+  5. Rubber-banding for a computer rival (it eases off or speeds up a little to keep the race close). **Flag:** at 09:03 Tom said a computer
+     player's fire is "just ... random ... not really that important". A little rubber-banding on top of the random time; to ask.
 
 ### 2026-12-14, 08:25 (call): the host's race did not open. A BUG, FIXED (batch 10)
 - Tom: "I see the host there now, but it didn't take me to the game. It just took me back onto the map where my player was."
