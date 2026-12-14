@@ -6627,6 +6627,15 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   `powers_game_test.py`. NOT BUILT (C): computer players never play them yet; Safety without power walks up but then sits back down (it
   should walk out); an extra vote at the booth has no walk-up (it is secret till the read); the host's own copy of a held thing's details
   on the player's card.
+- 16:24 to 18:20: **The full test (Tom: "Let's run that full test"; stopped by Tom at the re-runs; "sort them out right now").** 198 tests:
+  170 passed in the first pass. Fixed, real: the journal opened from the backpack left the backpack deaf to the buttons when it shut
+  (it gave back G.busy false); a LOST VOTE from the dig was a note, so the journal took it out of the pack (now its own kind, 'lost');
+  the Challenge's Sit out held up Play when the tribes were uneven and the event jumped back to it after Who won (now optional: it never
+  holds a later stage up and is never jumped to by itself). Fixed, tests out of date: the crate takes two (2026-12-14), the journal's
+  side button, the Mic button, the Sit out and Light the torches stages, the eleven events, the host's word before torches are lit, the
+  mic rail. Still failing, nothing built today in them: fish_test (a shorter wait, a shoal near the spot?), hands_test (B kicks), trap_test
+  (a part of a day), night_test (faint shapes), scoreboard_test (split numbers), snail_night_test, bot_flint_test (time out); and the four
+  known from before: swim, novote_play, tribal_dusk, tribal_east.
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter

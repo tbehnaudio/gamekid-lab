@@ -35,7 +35,7 @@ def build(name):
     pg.keyboard.press("Escape"); pg.wait_for_timeout(500)
     for k in range(8):
         if ev("() => { const v = G.survivorPackAt(); return v && v.at === 'side' && v.side === 'build'; }"): break
-        pg.keyboard.press("ArrowRight" if not ev("() => G.survivorPackAt().at === 'side'") else ("ArrowDown" if ev("() => ['sched'].includes(G.survivorPackAt().side)") else "ArrowUp")); pg.wait_for_timeout(150)
+        pg.keyboard.press("ArrowRight" if not ev("() => G.survivorPackAt().at === 'side'") else ("ArrowDown" if ev("() => ['sched', 'journal'].includes(G.survivorPackAt().side)") else "ArrowUp")); pg.wait_for_timeout(150)
     pg.keyboard.press("z"); pg.wait_for_timeout(600); return pick(name)
 
 ground = lambda: ev("() => G.survivorGround().filter(g => /^ttorch/.test(g.item)).map(g => [g.item, g.x, g.y])")

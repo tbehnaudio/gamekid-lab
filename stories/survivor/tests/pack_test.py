@@ -30,9 +30,8 @@ with sync_playwright() as p:
     for k in ["up", "up", "up"]: press(k)
     shot("4_mat"); 
     for k in ["down", "right", "right", "right", "right"]: press(k)
-    shot("5_sched"); press("a"); pg.wait_for_timeout(500); shot("6_sched_open"); ok("the paper opens the schedule", ev("() => !!(G.dlg || G.listUI || G.panelUI)"))
-    for i in range(8):
-        if ev("() => !!(G.dlg || G.listUI || G.panelUI)"): press("b"); press("a")
+    shot("5_journal"); press("a"); pg.wait_for_timeout(500); shot("6_journal_open"); ok("the top side button opens the journal (it took the paper's place, 2026-12-14)", ev("() => !!G.survivorBook()"))
+    press("b"); pg.wait_for_timeout(900)
     press("down"); press("down"); press("down"); shot("7_more"); press("a"); pg.wait_for_timeout(400); ok("MORE opens the old menu", ev("() => !!G.listUI")); shot("8_old")
     press("b"); pg.wait_for_timeout(400)
     for i in range(4):

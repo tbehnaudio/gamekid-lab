@@ -29,7 +29,7 @@ with sync_playwright() as p:
     click("#evready"); pg.wait_for_timeout(300)
     ev("() => [...document.querySelectorAll('#evhow button')].find(b => b.textContent === 'Snap').click()"); pg.wait_for_timeout(200); click("#evbring"); pg.wait_for_timeout(3500)
     st = ev("() => [...document.querySelectorAll('#tab-live [data-stage]')].map(b => b.getAttribute('data-stage'))")
-    ok("the challenge has a Play stage between Bring them in and Who won (%s)" % st, st[:4] == ["setup", "in", "play", "result"], st)
+    ok("the challenge has a Play stage between Bring them in and Who won (%s)" % st, st[:5] == ["setup", "in", "sit", "play", "result"], st)
     click("#tab-live [data-stage=play]"); pg.wait_for_timeout(300)
     ok("Play: Set out the field", ev("() => !!document.querySelector('#plset')"))
     click("#plset"); pg.wait_for_timeout(600)

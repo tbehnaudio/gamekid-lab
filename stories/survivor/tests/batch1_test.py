@@ -128,10 +128,10 @@ check("A2 in the crate's view does not lift it (Tom, 15:29: that is done standin
 pg.keyboard.press("x"); pg.wait_for_timeout(500); mk.close(pg, ev)
 check("standing at it, empty-handed, the line says: A open, A2 grab (%s)" % prompt(), "open" in prompt().lower() and "grab" in prompt().lower(), prompt())
 pg.keyboard.down("q"); pg.wait_for_timeout(120); pg.keyboard.up("q"); pg.wait_for_timeout(700)   # a real thumb: down, then up a moment later
-check("A2 standing at it lifts the whole crate, what is in it untouched, and the let-go does not set it down", hand() == "crate" and ev("() => G.survivorCrew().things.find(t => t.id === 'cr1').slots.length") == 4, [hand(), ev("() => G.survivorCrew().things.find(t => t.id === 'cr1')")])
+check("A2 standing at it takes hold of the crate; it takes two to lift (2026-12-14), what is in it untouched", hand() is None and (ev("() => G.survivorCrew().things.find(t => t.id === 'cr1').grip") or {}).get("lead") == "YOU" and ev("() => G.survivorCrew().things.find(t => t.id === 'cr1').slots.length") == 4, [hand(), ev("() => G.survivorCrew().things.find(t => t.id === 'cr1')")])
 
 # touch, as in the backpack (Tom, 15:20)
-ev("() => { G.player.dir = 'down'; }"); pg.wait_for_timeout(300); pg.keyboard.press("q"); pg.wait_for_timeout(900); pg.keyboard.press("z"); pg.wait_for_timeout(700)   # set it down, open it
+ev("() => { const c = JSON.parse(localStorage.getItem('survivor-crew-v1')); const t = c.things.find(t => t.id === 'cr1'); delete t.grip; localStorage.setItem('survivor-crew-v1', JSON.stringify(c)); new BroadcastChannel('survivor-island').postMessage({ t: 'crew', crew: c }); }"); pg.wait_for_timeout(600); pg.keyboard.press("z"); pg.wait_for_timeout(700)   # let go, open it
 def touch(gx, gy):
     b = ev("() => { const r = G.cv.getBoundingClientRect(); return [r.left, r.top, r.width / G.W, r.height / G.H]; }"); pg.touchscreen.tap(b[0] + gx * b[2], b[1] + gy * b[3]); pg.wait_for_timeout(350)
 v = ev("() => G.survivorBoxView()"); check("set down and opened again", v and len(v["slots"]) == 4, v)

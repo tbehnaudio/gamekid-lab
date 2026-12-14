@@ -72,7 +72,7 @@ window.SURVIVOR_G_PLAY = function (HOST) {
   const digLeft = () => { const j = jour(); return j && j.t0 ? j.t0 + CAT.TUNE.dig.secs * 1000 - Date.now() : null; };
   const res = () => F().jourDone || (F().jourDone = {});
   function lose(j) { const f = F(); if (res()[j.id]) return; res()[j.id] = 'lost';   // A LOST VOTE (Tom, 05:47): an item they cannot drop or give away; the host handles the vote by hand
-    HOST.keep(f, { name: 'LOST VOTE', text: 'You cannot vote at the next Tribal Council.' }, 'note'); HOST.tell({ t: 'play', what: 'jour', result: 'lost', who: me(), id: j.id }); G.autosave(); }
+    HOST.keep(f, { name: 'LOST VOTE', text: 'You cannot vote at the next Tribal Council.' }, 'lost'); /* its own kind: a note would go into the journal and leave the pack (2026-12-14) */ HOST.tell({ t: 'play', what: 'jour', result: 'lost', who: me(), id: j.id }); G.autosave(); }
   async function digPile(c, x, y) {
     const j = jour(); if (!j || !inJour() || !j.t0) return bump();
     if (j.answers && j.answers[me()] !== 'risk') return bump();

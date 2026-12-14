@@ -118,7 +118,7 @@ window.SURVIVOR_G_JOURNAL = function (HOST) {
   async function writeNew() { const v = clean(await write('NEW PAGE', '')); G.input.clear(); if (v.trim()) { add({ text: v }); G.audio.sfx('select'); return true; } return false; }
   async function open(at) {
     let a2 = 0, L = leaves(), i = at === 'new' ? blankAt(L) : TABS.some(t => t[0] === at) ? firstOf(L, at) : Math.max(0, newestNote(L));   // it opens on your newest note (or the blank page, for a new note; or a tab asked for)
-    view = { i, l: look(L, i), t: 0 }; G.busy = true; G.input.clear(); G.audio.sfx('select');
+    const was = G.busy; view = { i, l: look(L, i), t: 0 }; G.busy = true; G.input.clear(); G.audio.sfx('select');   // (was: opened from the backpack, it gives the backpack back its hold when it shuts)
     try {
       if (at === 'new') { await writeNew(); L = leaves(); i = Math.max(0, newestNote(L)); }
       while (true) {
@@ -144,7 +144,7 @@ window.SURVIVOR_G_JOURNAL = function (HOST) {
           else if (l.kind === 'page' && !l.p.mail && l.p.by === me()) { const v = clean(await write('YOUR PAGE', l.p.text)); G.input.clear(); if (v !== l.p.text && v.trim()) { l.p.text = v; HOST.wire.lastSent = ''; G.autosave(); G.audio.sfx('select'); } }   // your own page: its words can be changed (its stamp stays)
           continue; }
       }
-    } finally { view = null; G.busy = false; G.input.clear(); }
+    } finally { view = null; G.busy = was; G.input.clear(); }
   }
   /* ONE PAGE, READ (Tom, 16:18: a note "should ... open it kind of like full screen, like a note, and then you can read it"): a note you face
      or hold, or a parcel's inside. Any button closes it. */
