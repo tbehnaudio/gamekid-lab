@@ -6441,6 +6441,13 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   - **The table stays fairly big, and the platter reads clearly** (04:04, Tom: "it could be a fairly big table ... with a platter on it
     that is visible ... don't make everything tiny just for the sake of it"). One lot at a time, but on a big table; the cover and the
     item drawn big enough to see from the benches.
+  - **The table is set dressing, not a real table** (04:15 to 04:17, Tom: "it could be just an art piece and then the item ... is
+    programmed to float right in the middle on top of the table ... bounds to make people not be able to walk over it ... it's
+    technically just on the ground"). Art plus a solid footprint. The lot is an ordinary item on the ground, drawn raised so it sits on
+    top. No table slots. The cover is then just **Disguise** with the winner-only lock: nothing new.
+  - **Sized so the lot is in reach** (04:17, Tom: "the table and the item on it are just close enough by their sizing so that somebody
+    could walk right up to it and be in range"): one tile deep, wide rather than deep, the lot on its middle tile; the winner walks up to
+    the front, faces it, and A reaches it.
 
 ### 2026-12-14, 03:54 (call): juror mode. A DECISION, NOT BUILT
 - At Ponderosa a juror's hunger, thirst and tiredness switch off (Tom: "that just switches off and they'll just go into juror mode").
