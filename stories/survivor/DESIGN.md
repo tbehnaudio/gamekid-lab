@@ -6389,6 +6389,13 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 22:12 to 22:15 (call, three screenshots): purple dots drawn over people on a beach. A BUG, LOGGED, NOT FIXED
+- Tom: "still leftover pebbles ... not rocks but ... little tiny purple dots ... those cross in front of the characters when they walk in
+  front". His screenshots (a sandy beach with big lavender rocks and palms, Zorro and PLAYER 16): on the player's screen lavender pixels
+  sit over Zorro's legs; on the host's map a small cluster of purple dots round a pale spot, and a grid of pale round spots on the sand.
+- Not the cleared Mana field (checked: clean there). Claude's guess, to confirm: something small on the ground drawn in a layer above the
+  people (a glint, or the night's faint shapes of small things) rather than with the ground. To fix with batch 6.
+
 ### 2026-12-13, 22:09 (call): the Merge event needs a way to open the mic for everybody. ON THE LIST, NOT BUILT
 - Tom: "in the merge event, I think it might need to have a way to open the microphone for everybody."
 - Checked (C): Tribal and the Final Tribal have "Open the group call"; the Merge, the Swap and the Auction have none. The group call is a
