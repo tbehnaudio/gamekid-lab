@@ -6389,6 +6389,27 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-14, 06:51 (typed, with a screenshot of Tavua's South-East Pier): bounds, Zorro, the mic, Events. ASKED; RESEARCH FIRST, NOT BUILT
+- Tom: "The mic controls need a better home. Search bar could be like half the size and the mic controls could be next to it."
+- "The bounds don't go past the water rope in many places." "Could you apply all the bounds rule to zorro same as players. So I can feel it."
+  "the bounds don't fully surround that pier. Can you do a bounds check and make sure they are going to work proper. Rework as needed. But
+  first do a research to let me know what you find."
+- "The firemaking override to test it isn't working. Maybe we should have just like a category in events to store the individual games."
+- "Events should not have all those mics. That's for the new mic tool."
+- **Research (Claude, 06:55, the live demo season, `bounds_probe`):**
+  - Water: a camp's edge on the water is its outline, so the outline stops a swimmer before the buoys. Swim area outside the outline:
+    Tavua NE 54%, Tavua SE 55%, Tavua South 59%, Monu SW 36%, Monuriki 5%. Rope tiles outside: nearly all at the three Tavua camps.
+  - Piers: by the rules all 225 tiles of the South-East Pier are the camp's ground (the pier rule in data.js `campAt`); only its drawn
+    outline (TAVUA: SOUTH-EAST PIER) stops short, and it lacks the `of` the North-East Pier has. Mana's North Pier: 200 of 361 tiles in no
+    outline. Ponderosa's jetty: its last 4 tiles in none.
+  - Boat stops: all 14 sit inside their areas.
+  - Pockets: walkable tiles inside an area that cannot be walked to from its boat stop: Ponderosa 687, Monuriki camp 611, Monu SW camp 591,
+    Tavua South 419, Exile 365, others under 200. Not yet known which are the outline and which are trees.
+  - Zorro: `G.story.fenceAt` never holds the host (game_bounds.js: "The host is never held").
+  - Fire-making's "Turn fire-making on": GO needs exactly two left after the two safe are tapped (crew.js fireMaking), so before the final
+    four it can never start.
+  - Events still has its own Floor row (a 🎤 per gathered player, crew.js, Events column 1), apart from the call box.
+
 ### 2026-12-14, 04:19 (Tom: "Build"): batch 7. BUILT
 - **The edge** (game_bounds.js; the engine asks `G.story.fenceAt`): every outlined area holds whoever the host put there; the host's
   page sends each player their area (`cast` message, `area`) and holds the computer players itself. A landing sets the area (the move's
