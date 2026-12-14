@@ -6389,6 +6389,38 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-14, 09:51 (typed: "Minimal testing as well. Build now."): batch 11, the call's list and the fixes list. BUILT
+- **Fire-making** (game_firemake.js; picture story_art.js fireMake; numbers catalog.js TUNE.firemake, all (C)):
+  - The rod is propped with its tip aimed roughly at the tinder; the knife lies square across it, a real blade and handle (held: across the
+    rod; set down: a pointed blade on the table).
+  - A stroke drags the blade along the rod toward its tip and is graded on four parts, the worst counts: start (first quarter of the rod
+    perfect, first half good), time across the whole rod (0.4 to 0.65 s perfect, 0.25 to 0.9 good), evenness (spread of speed 0.35 / 0.6),
+    follow-through past the tip (4 to 14 px perfect, 1 to 22 good; cut short or all the way is poor). No pause needed.
+  - The tinder's hidden meter: perfect 0.25, good 0.17, poor 0.07 (full is 1); a 2nd perfect in a row +0.15, a 3rd and on +0.3. So three
+    perfect in a row catch it; about six good; no single stroke ever does. The tinder glows more as it fills; the swipe's trail stays a moment
+    in its grade's colour; bigger sparks, sound, flash and a small shake for a good hit.
+  - A on the phone does nothing here (a keyboard's A still strokes and feeds: a computer, and the tests); computer rivals stay random.
+  - Feeding: curly shavings (pile, in flight, piled at the fire's foot as they are fed); the flame wide at the base, tapering, flickering as
+    before; the embers pulse at the right pace (TUNE.firemake.pulse 0.55, a medium pulse); on the beat a bright ring.
+  - Sounds: a crackling shink (perfect), a softer one (good), a dull scrape (poor), a crackle on the beat; the engine's own noises.
+  - The stroke's rules stand on their own (SURVIVOR_FIRE_RULES), so the lab measures exactly what the game judges.
+- **The swipe lab** (survivor_firelab.html, apart from the game): the same rod and knife; each stroke's grade, start, time across, evenness and
+  follow-through listed as it is made, kept on the phone; Copy puts them all on the clipboard to paste back.
+- **The practice zone** (data.js G.survivorFireZones; story_art.js): the kit now stands in a roped-off square three tiles a side (a stake at
+  each corner, a low rope), a little station in the middle; A says PRACTISE (it said TAKE).
+- **The hammock** (game_hammock.js; story_art.js HAM_PARTS; data.js thingTile): turned along its rope (the nearest of across, up and down,
+  and the two slants); two squares long, one seat each (a second record `of` the first); the ghost while sliding shows both squares. Hold
+  A2 at it, empty-handed, nobody in it: down it comes into your hands, both squares; a pillow on it into the backpack, else at your feet
+  (moves.js packHold). The sword or Break on either square brings the whole hammock down. An old one-square hammock stays as it was.
+- **Hiding in the island's own rocks** (crew.js; data.js USE.r): Hide on a rock that is there takes the thing (as a bush that grows there);
+  A at the rock finds it first (HEAVE). There are no logs of the island's own: a log is always one the host placed.
+- **The two unreliable tests:** crab_test: the crabs' spots were kept even when the island was not laid out yet (an empty list kept for
+  good); now an empty list is looked at again (crew.js crabSpots). bot_torch_test: "idle" now means no job at two looks a quarter second apart.
+- **The chart's tracks** (world.js clearCorners): the island's own tracks round every camp are walked for corners too, and a palm in a
+  corner steps aside like a tree (it stays a palm, on grass; the counts are the same). Bamboo and rocks stay where they are.
+- Tests: batch11_test.py (new), batch4 (the hammock's two squares and its take-down), firemake, batch7, 8, 9, 10, crab, bot_torch, numbers,
+  bamboo, palm. Checks pass.
+
 ### 2026-12-14, 08:56 onward (call): fire-making, smoother and better. LOGGED, NOT BUILT (the call is still on)
 - Tom (08:56, typed, after playing it): "We can make it smoother and better. Let's discuss the timing and the setup and the swiping and the
   rhythm and the angle and the shavings." Claude told him how it works without the solution (the hidden pace, the stroke's numbers).

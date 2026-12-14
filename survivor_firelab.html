@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>SURVIVE · Fire lab</title>
+<!-- THE SWIPE LAB (Tom, 2026-12-14, 09:48: "build a little swipe test for me so you can record"; "that can be just like a lab, like test
+     environment"). The same rod and the same grading as the game (stories/survivor/game_firemake.js, SURVIVOR_FIRE_RULES; numbers in
+     catalog.js TUNE.firemake). Each stroke is measured and kept on this phone; Copy puts them all on the clipboard to paste to Claude. -->
+<style>
+  html, body { margin: 0; background: #1c1c1e; color: #f2f2f7; font: 14px -apple-system, system-ui, sans-serif; -webkit-user-select: none; user-select: none; }
+  #wrap { max-width: 480px; margin: 0 auto; padding: 8px; }
+  canvas { width: 100%; image-rendering: pixelated; touch-action: none; background: #2a5a9a; border-radius: 6px; display: block; }
+  #bar { display: flex; gap: 8px; margin: 8px 0; }
+  #bar button { flex: 1; border: 0; border-radius: 10px; padding: 10px; font: inherit; font-weight: 600; background: #3a3a3c; color: #fff; }
+  #sum { display: flex; gap: 6px; margin: 6px 0; }
+  #sum div { flex: 1; background: #2c2c2e; border-radius: 8px; padding: 6px; text-align: center; }
+  #sum b { display: block; font-size: 18px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13px; }
+  td, th { padding: 4px 3px; text-align: right; border-bottom: 1px solid #333; }
+  th { color: #8e8e93; font-weight: 500; }
+  td:first-child, th:first-child { text-align: left; }
+  .perfect { color: #ffd60a; } .good { color: #ff9f0a; } .poor { color: #8e8e93; }
+  .bad { color: #ff6961; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="cv" width="160" height="144"></canvas>
+  <div id="sum"></div>
+  <div id="bar"><button id="copy" type="button">Copy</button><button id="clear" type="button">Clear</button></div>
+  <table><thead><tr><th>#</th><th>Grade</th><th>Start</th><th>Across s</th><th>Even</th><th>Follow</th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+<script src="stories/survivor/catalog.js"></script>
+<script src="stories/survivor/game_firemake.js"></script>
+<script>
+(function () {
+  'use strict';
+  const RU = window.SURVIVOR_FIRE_RULES, FM = RU.FM, ROD = RU.ROD, N = RU.N, U = RU.U;
+  const cv = document.getElementById('cv'), x = cv.getContext('2d'); x.imageSmoothingEnabled = false;
+  const KEY = 'survivor-firelab', K0 = { x: 74, y: 126 };
+  let strokes = []; try { strokes = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { strokes = []; }
+  let knife = { x: K0.x, y: K0.y, held: false }, drag = null, trail = null, flash = 0;
+  const now = () => performance.now() / 1000;
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(strokes)); } catch (e) { /* this visit only */ } };
+  const rect = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(Math.round(a), Math.round(b), Math.round(w), Math.round(h)); };
+  const line = (a, b, w, c) => { const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y))); for (let i = 0; i <= n; i++) rect(a.x + (b.x - a.x) * i / n - (w >> 1), a.y + (b.y - a.y) * i / n - (w >> 1), w, w, c); };
+  const COL = { perfect: '#ffd60a', good: '#ff9f0a', poor: '#8e8e93' };
+  function draw() {
+    rect(0, 0, 160, 144, '#2a5a9a'); rect(0, 86, 160, 58, '#7a4a2a'); rect(0, 86, 160, 3, '#f0b090');
+    rect(68, 96, 24, 4, '#1a1a3a'); rect(70, 97, 20, 2, '#f8f0d0');                                    // the tinder
+    rect(ROD.T.x - 14, ROD.T.y + 6, 10, 6, '#1a1a3a');
+    const zA = ROD.B, zB = { x: ROD.B.x + U.x * RU.RL * FM.startPerfect, y: ROD.B.y + U.y * RU.RL * FM.startPerfect };
+    line(ROD.B, ROD.T, 4, '#1a1a3a'); line(ROD.B, ROD.T, 2, '#9a9ad0'); line(zA, zB, 2, '#c8c8f0'); rect(ROD.T.x - 1, ROD.T.y - 1, 3, 3, '#f8f0d0');   // the rod (its best start a shade lighter)
+    if (trail) trail.pts.forEach(p => rect(p.x, p.y, 1, 1, COL[trail.g]));
+    if (flash > 0) { rect(ROD.T.x - 3, ROD.T.y - 3, 7, 7, '#fff6c0'); flash--; }
+    const at = d => ({ x: knife.x + N.x * d, y: knife.y + N.y * d });
+    if (knife.held) { line(at(6), at(19), 3, '#1a1a3a'); line(at(7), at(18), 1, '#f0f0f0'); line(at(-6), at(5), 4, '#1a1a3a'); line(at(-5), at(4), 2, '#7a4a2a'); }
+    else { rect(knife.x - 4, knife.y - 2, 22, 4, '#1a1a3a'); rect(knife.x - 3, knife.y - 1, 20, 2, '#f0f0f0'); rect(knife.x - 16, knife.y - 3, 13, 6, '#1a1a3a'); rect(knife.x - 15, knife.y - 2, 11, 4, '#7a4a2a'); }
+    requestAnimationFrame(draw);
+  }
+  const gp = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * 160 / r.width, y: (e.clientY - r.top) * 144 / r.height }; };
+  function took(st) { if (!st) return;
+    const rec = { n: strokes.length + 1, g: st.g, start: Math.round(st.s0 * 100) / 100, across: st.T != null ? Math.round(st.T * 1000) / 1000 : null, even: st.cv != null ? Math.round(st.cv * 100) / 100 : null, follow: Math.round(st.over * 10) / 10, parts: st.parts, at: Date.now() };
+    strokes.push(rec); save(); trail = { pts: st.pts, g: st.g }; if (st.g !== 'poor') flash = st.g === 'perfect' ? 10 : 5; show(); }
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); const p = gp(e); if (Math.hypot(p.x - knife.x, p.y - knife.y) > 22) return; try { cv.setPointerCapture(e.pointerId); } catch (q) { /* fine */ }
+    drag = { dx: knife.x - p.x, dy: knife.y - p.y, tr: RU.tracker() }; knife.held = true; });
+  cv.addEventListener('pointermove', e => { if (!drag) return; const p = gp(e); knife.x = p.x + drag.dx; knife.y = p.y + drag.dy; took(drag.tr.step(RU.blade(knife), now())); });
+  const up = () => { if (!drag) return; took(drag.tr.end()); drag = null; knife = { x: K0.x, y: K0.y, held: false }; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  const med = a => { const b = a.filter(v => v != null).sort((p, q) => p - q); return b.length ? b[Math.floor(b.length / 2)] : null; };
+  const mark = (v, lo, hi, lo2, hi2) => v == null ? '' : v >= lo && v <= hi ? 'perfect' : v >= lo2 && v <= hi2 ? 'good' : 'bad';
+  function show() {
+    const c = g => strokes.filter(s => s.g === g).length;
+    document.getElementById('sum').innerHTML = '<div><b>' + strokes.length + '</b>strokes</div><div class="perfect"><b>' + c('perfect') + '</b>perfect</div><div class="good"><b>' + c('good') + '</b>good</div><div class="poor"><b>' + c('poor') + '</b>poor</div><div><b>' + (med(strokes.map(s => s.across)) ?? '-') + '</b>across</div>';
+    document.getElementById('rows').innerHTML = strokes.slice().reverse().slice(0, 60).map(s => '<tr><td>' + s.n + '</td><td class="' + s.g + '">' + s.g + '</td><td class="' + mark(s.start, 0, FM.startPerfect, 0, FM.startGood) + '">' + Math.round(s.start * 100) + '%</td><td class="' + mark(s.across, FM.acrossPerfect[0], FM.acrossPerfect[1], FM.acrossGood[0], FM.acrossGood[1]) + '">' + (s.across ?? '-') + '</td><td class="' + mark(s.even, 0, FM.evenPerfect, 0, FM.evenGood) + '">' + (s.even ?? '-') + '</td><td class="' + mark(s.follow, FM.followPerfect[0], FM.followPerfect[1], FM.followGood[0], FM.followGood[1]) + '">' + s.follow + '</td></tr>').join('');
+  }
+  document.getElementById('copy').addEventListener('click', () => { const t = JSON.stringify({ lab: 'firelab', when: new Date().toISOString(), bands: FM, strokes }); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { document.getElementById('copy').textContent = 'Copied'; setTimeout(() => { document.getElementById('copy').textContent = 'Copy'; }, 1400); }).catch(() => prompt('Copy this', t)); });
+  let armed = 0; document.getElementById('clear').addEventListener('click', e => { if (Date.now() > armed) { armed = Date.now() + 3000; e.target.textContent = 'OK?'; setTimeout(() => { e.target.textContent = 'Clear'; }, 3000); return; } strokes = []; save(); show(); e.target.textContent = 'Clear'; });
+  window.FIRELAB = { strokes: () => strokes };
+  show(); draw();
+})();
+</script>
+</body>
+</html>
