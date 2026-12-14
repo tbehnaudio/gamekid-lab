@@ -355,6 +355,7 @@ See it all on `survivor_balance.html`.
 - Players walk in, light their torch, put it behind a stump, sit themselves down, and are held. The fire-lighting ceremony (2026-12-14): Tribal's second stage, Light the torches; until the host presses it the fire takes no torch; skipped once every torch there is lit (a tribe's later Tribals).
 - Steps: Light the torches (first Tribal), Talk, Vote, Tally, Read the votes, Bring your torch, Snuff, It's time for you to go, Boot, Send home. Back a step undoes.
 - Reading: the host taps each parchment. The boot is marked. Unread votes stay hidden.
+- TODO no-show (2026-12-14): a player not online at Tribal stays in the event and can be voted for; their seat stays empty for all to see (never a bot); the host marks them Away and casts the vote they sent ahead, a random vote (not themselves, not the immune; in a revote only the tied) (C), or no vote. Their torch is not lit.
 - Tie: revote, the tied do not vote. Still tied: they agree, or draw rocks (the tied are safe, immune players stay out).
 - TODO: jury walks in after the tribe sits. Idol prompt fired by the host after the votes, before the read. First-person voting booth.
 - TODO necklace: worn at Tribal, cannot be stolen, the host may move it until Vote starts, taken back at the next Challenge.
@@ -383,7 +384,7 @@ See it all on `survivor_balance.html`.
 - Schedule in Settings is a number of days. The host runs each event when he chooses.
 - Journey: the host picks who goes. Nothing automatic happens there.
 - Clues are just notes the host writes and puts anywhere.
-- TODO: swap (drop buffs, draw a wrapped buff), merge (a setting: classic or earned), fire-making at the final four, jury vote read on the spot.
+- BUILT: the merge (2026-12-11), the Final Tribal with the jury's vote, fire-making at the final four. TODO: the swap handing out wrapped buffs like the merge; merge as a setting (classic or earned).
 - TODO challenges: the tile hunt first (a caller on a perch sees the numbers, the field is blindfolded).
 
 ## Host page

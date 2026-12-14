@@ -6442,6 +6442,17 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   replaces "the same at ... a camp chat" (2026-12-13, 22:11): tribe channels and one on ones are never touched by it. For the Discord
   bot later (Claude's note): a server mute follows a player into every voice channel, so the bot mutes only people in the Events
   channel and unmutes them when they leave it. NOT BUILT (waits for the bot).
+- 14:10 to 14:28: **A player who is not online when Tribal starts (a no-show). DECIDED, NOT BUILT.** Claude listed the game's possible gaps
+  (Tom asked); first to sort: the no-show ("On leave" already covers a planned absence). Claude's options: the host decides (no vote,
+  the switch is built), vote ahead (sent to the host on Discord, the host casts it), or a computer player stands in (Claude: avoid).
+  Tom: "The host should also have a randomize vote button fir that empty player. So it still needs to be part of the event. I like the
+  idea of keeping the bench empty so people can see the empty bench for flavour, not filled with a bot". Decided: the no-show stays in
+  the event and can be voted for; their seat stays EMPTY for all to see (no bot sits there); the host has three choices for their vote:
+  cast the vote they sent ahead, a RANDOM vote, or no vote. Claude's details (C): the host marks them Away in the vote list (not by
+  itself from being offline); a random vote picks among those they could vote for (not themselves, not the immune; in a revote, only
+  the tied); their torch is not lit and stays off the seat; the read shows their vote like any other.
+- Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
+  swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
   yellow, brighter orange at the base and then ... a thin white outline ... pulse off of something when it lands perfect." So: no screen
   shake; a good hit sends a burst up the flame (spark phase: the tinder flares), the base colours brighten for a moment, and a perfect one
