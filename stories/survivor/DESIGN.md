@@ -6419,6 +6419,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   Then (12:27): "just a normal button like they are, but ... with two states"; "a microphone with a red dot ... it's live"; "Or how about
   just a gray dot? A gray dot instead of green ... That'll make more sense." Decided: the button looks like the other six; 🎙️ with a red
   dot = live, with a gray dot = not live.
+- 2026-12-14 12:28 (call): **Computer players do not help carry.** Asked (the open question: should computer players help carry by
+  two?). Tom: "Computer characters shouldn't help carry things. I don't think. I don't think that matters." Decided: no; carrying by
+  two is for real players (and the host) only.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
   yellow, brighter orange at the base and then ... a thin white outline ... pulse off of something when it lands perfect." So: no screen
   shake; a good hit sends a burst up the flame (spark phase: the tinder flares), the base colours brighten for a moment, and a perfect one
