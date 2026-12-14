@@ -6604,6 +6604,13 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   not used it this season; once each. Claude's details (C): not in a revote (RULES: first vote only); the host reveals each one, safe (1
   in 6) or not, before reading the votes. Still asked: the other advantages at Tribal, by a prompt on the player's screen like the idol
   (Claude's pick) or played by the host for them.
+- 15:58 to 16:00 (call): **Advantages at Tribal: a prompt on the player's screen, like the idol. DECIDED, NOT BUILT.** Tom asked whether
+  the host's idol call is also when advantages are played (Claude, the show as far as known: mostly not; Steal, Block and Safety
+  Without Power before the vote, Extra vote and the nullifier at the booth). Tom: "Sometimes the advantages have to be played before the
+  votes are read. but after they're cast." (Claude: that is the idol's window, one of the builder's timings; an advantage set to it is
+  offered in the idol prompt alongside the idols.) Then: "They would get a prompt on their screen if they have a qualifying advantage.
+  or idol." Decided: at each window the host presses its button, and everyone holding an idol or advantage good for that window gets
+  the prompt on their own screen (play it or not; on whom, where it asks). "Other" too gets its prompt; its effect is the host's by hand.
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
