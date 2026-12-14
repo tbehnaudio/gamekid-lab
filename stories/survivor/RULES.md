@@ -255,7 +255,7 @@ See it all on `survivor_balance.html`.
 - Players see no numbers between reveals. Nothing resets: the scoreboard's splits start at zero at each event, and the season total runs on underneath (2026-12-12; was "the score resets after each reveal").
 - TODO: score duration is a season setting; the reveal; the journal.
 - The journal stays in the backpack (2026-12-14, 15:30): read it only with your pack (on you or at it); never dropped, given or taken. Mail lands in it anywhere; a note picked up away from your pack stays in your hand till you are back with it (C).
-- TODO the journal (2026-12-14, 14:51): the backpack's upper right button (out of the nine squares); a note goes straight into the journal's own Notes section, never a backpack square; tabs down the book's left side, one a section, tap to jump: Notes, Mail, Schedule, Key (confirmed 14:52), and Scores (15:19: each reveal a page there, oldest first).
+- The journal (BUILT 2026-12-14): the backpack's upper right button (out of the nine squares); a note goes straight into the journal's own Notes section, never a backpack square; tabs down the book's left side, one a section, tap to jump: Notes, Mail, Schedule, Key (confirmed 14:52), and Scores (15:19: each reveal a page there, oldest first).
 - The players' key (decided 2026-12-11, NOT BUILT): the last two pages of the journal. A score sheet (what each thing pays, in points an hour at that season's scale, the belly's steps spelled out) and what each thing is made of. Never anyone's score.
 - A tribe may take a worse road (Tom, 2026-12-11): spend on the middle things and miss the net or the raft, "that's just what happens." A tribe that wants one saves for it. The prices are there to be read.
 - The lean is toward the grinder, on purpose (Tom, 2026-12-11): a casual player's 70 after the merge is fine; each step up is a bit more effort, and the caps hold the top.
@@ -358,7 +358,7 @@ See it all on `survivor_balance.html`.
 - Players walk in, light their torch, put it behind a stump, sit themselves down, and are held. The fire-lighting ceremony (2026-12-14): Tribal's second stage, Light the torches; until the host presses it the fire takes no torch; skipped once every torch there is lit (a tribe's later Tribals).
 - Steps: Light the torches (first Tribal), Talk, Vote, Tally, Read the votes, Bring your torch, Snuff, It's time for you to go, Boot, Send home. Back a step undoes.
 - Reading: the host taps each parchment. The boot is marked. Unread votes stay hidden.
-- TODO no-show (2026-12-14): a player not online at Tribal stays in the event and can be voted for; their seat stays empty for all to see (never a bot); the host marks them Away and casts the vote they sent ahead, a random vote (not themselves, not the immune; in a revote only the tied) (C), or no vote. Their torch is not lit.
+- No-show (BUILT 2026-12-14): a player not online at Tribal stays in the event and can be voted for; their seat stays empty for all to see (never a bot); the host marks them Away and casts the vote they sent ahead, a random vote (not themselves, not the immune; in a revote only the tied) (C), or no vote. Their torch is not lit.
 - Tie: revote, the tied do not vote. Still tied: they agree, or draw rocks (the tied are safe, immune players stay out).
 - TODO: jury walks in after the tribe sits. Idol prompt fired by the host after the votes, before the read. First-person voting booth.
 - TODO necklace: worn at Tribal, cannot be stolen, the host may move it until Vote starts, taken back at the next Challenge.
@@ -380,7 +380,7 @@ See it all on `survivor_balance.html`.
 - Move under Tribes still moves anyone, any time. An event's buttons stay while any of its group is still there.
 - Where a player stands: in the game, voted out, on leave, on Exile, sitting out. One word a player.
 - Bring them in leaves behind anyone voted out, on leave or on Exile, lists them with why, and a tap adds one by hand (never someone voted out).
-- Sitting out: set in Settings, Players. They come along. It ends with that challenge. TODO (2026-12-14, 14:39): a Sit out step in the Challenge event, after Bring them in; the host taps who sits out. A no-show is simply not there: nothing automatic. When the counts match it skips itself, but the host can still tap it (an advantage, a penalty).
+- Sitting out: set in Settings, Players. They come along. It ends with that challenge. BUILT (2026-12-14): a Sit out step in the Challenge event, after Bring them in; the host taps who sits out. A no-show is simply not there: nothing automatic. When the counts match it skips itself, but the host can still tap it (an advantage, a penalty).
 - Anyone moved off Exile, by an event or by Move, is back in the game.
 - Challenge event: pick the game, what it is for, and the prizes (Handed over, At camp, A trip away). Then Who won.
 - Immunity is always decided by the challenge.

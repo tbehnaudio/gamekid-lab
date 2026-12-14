@@ -6588,6 +6588,15 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   your pack, then goes into the journal (as 2026-12-13 had it for a dive).
   Tom (15:30): "It sounds punishing, but let's go with it for now and then we can dial it back if we need to." So: on trial; to soften
   if it plays badly.
+- 15:32: **"Build". BUILT (batch 15)**: (1) the no-show at Tribal: Away on each vote-list row; marked, they leave the set (their seat
+  empty) and no torch is asked of them; the host casts their vote: Cast (pick the name they sent), 🎲 (random among those they could vote
+  for), or No vote; they can be voted for and out. (2) The Challenge's Sit out stage after Bring them in: each tribe's count, a row per
+  player to tap; ticked by itself when the tribes are even, and a tapped ticked stage now stays open. (3) The journal: the backpack's top
+  side button (the paper is gone, the schedule is its SCHED tab), out of the nine squares; five tabs down the left (NOTES, MAIL, SCHED,
+  KEY, SCORE; a tap or up and down jumps; left and right turn pages); read only with your pack (set down away from you: "YOUR PACK IS NOT
+  ON YOU"). Tests: `noshow_test.py`, `batch15_test.py`; `challenge_event_test.py` updated for the new stage. NOT BUILT: a note picked up
+  away from your pack waiting in your hand (notes found still go straight into the book); the score reveal (the Scores tab says NO
+  SCORES YET).
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter

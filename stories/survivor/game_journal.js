@@ -95,35 +95,51 @@ window.SURVIVOR_G_JOURNAL = function (HOST) {
   }
   /* THE BOOK, OPEN. view: what is drawn (story_art.js reads it through G.survivorBook). The leaves: your pages and what reached you, the
      blank page, then the key's two sheets. */
-  let view = null, swipe = null, tapQuill = false;
-  const leaves = () => pages().map(p => ({ kind: 'page', p })).concat([{ kind: 'blank' }, { kind: 'sheet', title: 'WHAT PAYS', body: pays }, { kind: 'sheet', title: 'WHAT THINGS COST', body: costs }]);
+  let view = null, swipe = null, tapQuill = false, tapTab = null;
+  /* THE TABS (Tom, 2026-12-14, 14:51: "tabs on the left side that say where each category of thing is because flipping is crazy"; 14:52 the
+     four, 15:19 Scores). Each leaf belongs to one; a tap on a tab, or up and down, jumps to that tab's first leaf. */
+  const TABS = [['notes', 'NOTES'], ['mail', 'MAIL'], ['sched', 'SCHED'], ['key', 'KEY'], ['scores', 'SCORE']];
+  const TAB = { x: 0, y: 8, w: 34, h: 25 };                         // where the tabs sit, in the picture's own pixels (story_art.js draws them)
+  function leaves() {
+    const by = (a, b) => a.t - b.t, notes = own().slice().sort(by).map(p => ({ kind: 'page', p, tab: 'notes' })), mails = mail().sort(by).map(p => ({ kind: 'page', p, tab: 'mail' }));
+    const reveals = (HOST.F().reveals || []).slice().sort(by).map(p => ({ kind: 'page', p: Object.assign({ mail: true, by: 'THE SCORES' }, p), tab: 'scores' }));   // (the reveal is not built yet: its pages land here)
+    return notes.concat([{ kind: 'blank', tab: 'notes' }], mails.length ? mails : [{ kind: 'empty', text: 'NO MAIL YET', tab: 'mail' }], [{ kind: 'sched', tab: 'sched' }],
+      [{ kind: 'sheet', title: 'WHAT PAYS', body: pays, tab: 'key' }, { kind: 'sheet', title: 'WHAT THINGS COST', body: costs, tab: 'key' }], reveals.length ? reveals : [{ kind: 'empty', text: 'NO SCORES YET', tab: 'scores' }]);
+  }
+  const firstOf = (L, k) => Math.max(0, L.findIndex(l => l.tab === k)), blankAt = L => L.findIndex(l => l.kind === 'blank');
+  const newestNote = L => { const b = blankAt(L); return b > 0 ? b - 1 : b; };
   const QUILL = { x: 134, y: 4, w: 22, h: 18 };                    // where the quill sits, in the picture's own pixels (story_art.js draws it there)
-  function look(L, i) { const l = L[i]; if (!l) return null;
-    return l.kind === 'page' ? { kind: 'page', by: l.p.by || 'A NOTE', when: stamp(l.p.t), title: l.p.title || '', text: l.p.text || '', n: i + 1, of: L.length - 3, mine: !l.p.mail && l.p.by === me() }
-      : l.kind === 'blank' ? { kind: 'blank', n: i + 1, of: L.length - 3 } : { kind: 'sheet', title: l.title }; }
-  function cue(l) { return !l ? '{B} CLOSE' : l.kind === 'blank' ? '{A} WRITE  {B} CLOSE' : l.kind === 'sheet' ? '{A} READ  {B} CLOSE' : 'HOLD {A2} TEAR OUT  {B} CLOSE'; }
+  function look(L, i) { const l = L[i]; if (!l) return null; const sec = L.filter(q => q.tab === l.tab), n = sec.indexOf(l) + 1, of = sec.length, tabs = TABS.map(t => t[1]), tab = TABS.findIndex(t => t[0] === l.tab);
+    const o = l.kind === 'page' ? { kind: 'page', by: l.p.by || 'A NOTE', when: l.p.t ? stamp(l.p.t) : '', title: l.p.title || '', text: l.p.text || '', mine: !l.p.mail && l.p.by === me() }
+      : l.kind === 'blank' ? { kind: 'blank' } : l.kind === 'sheet' ? { kind: 'sheet', title: l.title } : l.kind === 'sched' ? { kind: 'sheet', title: 'THE SCHEDULE' } : { kind: 'empty', text: l.text };
+    return Object.assign(o, { n: of > 1 ? n : 0, of, tabs, tab, TAB }); }
+  function cue(l) { return !l ? '{B} CLOSE' : l.kind === 'blank' ? '{A} WRITE  {B} CLOSE' : l.kind === 'sheet' || l.kind === 'sched' ? '{A} READ  {B} CLOSE' : l.kind === 'empty' ? '{B} CLOSE' : l.tab === 'notes' ? 'HOLD {A2} TEAR OUT  {B} CLOSE' : '{B} CLOSE'; }
+  const jumpTab = (L, i, d) => { const t = TABS.findIndex(q => q[0] === L[i].tab), k = Math.max(0, Math.min(TABS.length - 1, t + d)); return firstOf(L, TABS[k][0]); };
   async function writeNew() { const v = clean(await write('NEW PAGE', '')); G.input.clear(); if (v.trim()) { add({ text: v }); G.audio.sfx('select'); return true; } return false; }
   async function open(at) {
-    let a2 = 0, L = leaves(), i = at === 'new' ? L.length - 3 : Math.max(0, L.length - 4);   // it opens on your newest page (or the blank page, for a new note)
+    let a2 = 0, L = leaves(), i = at === 'new' ? blankAt(L) : TABS.some(t => t[0] === at) ? firstOf(L, at) : Math.max(0, newestNote(L));   // it opens on your newest note (or the blank page, for a new note; or a tab asked for)
     view = { i, l: look(L, i), t: 0 }; G.busy = true; G.input.clear(); G.audio.sfx('select');
     try {
-      if (at === 'new') { await writeNew(); L = leaves(); i = Math.max(0, L.length - 4); }
+      if (at === 'new') { await writeNew(); L = leaves(); i = Math.max(0, newestNote(L)); }
       while (true) {
         L = leaves(); if (i >= L.length) i = L.length - 1; view.i = i; view.l = look(L, i); view.cue = cue(L[i]);
         await G.frame(); view.t++;
-        if (tapQuill) { tapQuill = false; if (await writeNew()) { L = leaves(); i = L.length - 4; } continue; }
-        if (G.input.held('a2') && L[i].kind === 'page') {         // HOLD A2: the page torn out (a tap does nothing: a hold is a deliberate act)
+        if (tapQuill) { tapQuill = false; if (await writeNew()) { L = leaves(); i = newestNote(L); } continue; }
+        if (tapTab != null) { const k = TABS[tapTab]; tapTab = null; if (k) { const j = firstOf(L, k[0]); if (j !== i) { i = j; G.audio.sfx('move'); } } continue; }
+        if (G.input.held('a2') && L[i].kind === 'page' && L[i].tab === 'notes') {         // HOLD A2: the page torn out (a tap does nothing: a hold is a deliberate act)
           a2 = a2 || Date.now();
           if (Date.now() - a2 >= 300) { a2 = 0; if (HOST.tearOut(L[i].p)) { remove(L[i].p); G.audio.sfx('bump'); while (G.input.held('a2')) await G.frame(); break; } }   // (the same hold must not then put it away again)
         } else a2 = 0;
         if (swipe) { const d = swipe; swipe = null; if (d < 0 && i < L.length - 1) { i++; G.audio.sfx('move'); } else if (d > 0 && i > 0) { i--; G.audio.sfx('move'); } continue; }
         const b = G.input.pop(); if (!b) continue;
         if (b === 'b' || b === 'start') break;
-        if (b === 'right' || b === 'down') { if (i < L.length - 1) { i++; G.audio.sfx('move'); } continue; }
-        if (b === 'left' || b === 'up') { if (i > 0) { i--; G.audio.sfx('move'); } continue; }
+        if (b === 'right') { if (i < L.length - 1) { i++; G.audio.sfx('move'); } continue; }
+        if (b === 'left') { if (i > 0) { i--; G.audio.sfx('move'); } continue; }
+        if (b === 'down' || b === 'up') { const j = jumpTab(L, i, b === 'down' ? 1 : -1); if (j !== i) { i = j; G.audio.sfx('move'); } continue; }   // up and down: the tabs
         const l = L[i];
         if (b === 'a') {
-          if (l.kind === 'blank') { if (await writeNew()) { L = leaves(); i = L.length - 4; } }
+          if (l.kind === 'blank') { if (await writeNew()) { L = leaves(); i = newestNote(L); } }
+          else if (l.kind === 'sched') { if (G.syllabus) await G.syllabus(); }
           else if (l.kind === 'sheet') await G.panel(l.title, l.body());
           else if (l.kind === 'page' && !l.p.mail && l.p.by === me()) { const v = clean(await write('YOUR PAGE', l.p.text)); G.input.clear(); if (v !== l.p.text && v.trim()) { l.p.text = v; HOST.wire.lastSent = ''; G.autosave(); G.audio.sfx('select'); } }   // your own page: its words can be changed (its stamp stays)
           continue; }
@@ -142,10 +158,11 @@ window.SURVIVOR_G_JOURNAL = function (HOST) {
   addEventListener('pointerup', e => { if (!view || !down) return; const r = G.cv.getBoundingClientRect(), dx = e.clientX - down.x, px = dx * G.W / r.width, d = down; down = null;
     if (Math.abs(px) > 18) { swipe = px; return; }
     if (!view.l || view.l.one) { G.input.press && G.input.press('t:b', 'b'); G.input.release && G.input.release('t:b'); return; }
+    if (d.gx < TAB.x + TAB.w && d.gy >= TAB.y) { const k = Math.floor((d.gy - TAB.y) / TAB.h); if (k >= 0 && k < TABS.length) { tapTab = k; return; } }
     if (d.gx >= QUILL.x - 4 && d.gx <= QUILL.x + QUILL.w + 4 && d.gy >= QUILL.y - 4 && d.gy <= QUILL.y + QUILL.h + 4) tapQuill = true; }, true);
   G.survivorBook = () => view;
   G.survivorBookPages = () => pages().map(p => ({ id: p.id, by: p.by, text: p.text, when: stamp(p.t), mail: !!p.mail }));   // (tests)
   addEventListener('load', () => G.overlays.push(function drawBook() { if (view && G.SURVIVOR_VIEW && G.SURVIVOR_VIEW.book) G.SURVIVOR_VIEW.book(view, QUILL); }));   // last, over everything (the picture: story_art.js)
   const mine = () => own().slice().sort((a, b) => a.t - b.t).map(p => (p.by || 'A NOTE') + ', ' + stamp(p.t) + (p.title ? '\n' + p.title : '') + '\n' + (p.text || ''));   // for the host's card
-  return { slot, open, read, mine, text: () => '', written, pays, costs, pages, add, stamp, QUILL, view: () => view };
+  return { slot, open, TABS, leaves: () => leaves().map(l => ({ kind: l.kind, tab: l.tab })), read, mine, text: () => '', written, pays, costs, pages, add, stamp, QUILL, view: () => view };
 };

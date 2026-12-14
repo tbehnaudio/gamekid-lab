@@ -1227,7 +1227,7 @@
     PILE.forEach(q => { if (f[q[0]] > 0 && EDIBLE(q[0])) each(f[q[0]], { icon: q[0], n: 1, name: WORD[q[0]] || q[1].toUpperCase(), eat: q[0], take: q[0] }); });
     PILE.forEach(q => { if (f[q[0]] > 0 && !EDIBLE(q[0]) && q[0].indexOf('canteen') !== 0) each(f[q[0]], Object.assign({ icon: q[0], n: 1, name: WORD[q[0]] || q[1].toUpperCase(), says: 'Use it out on the set.', take: q[0] }, sp(q[0]) ? { spec: true, free: true } : {})); });
     JOURNAL.written();                                             // (brings notes and pages from before into the book, once)
-    out.push(JOURNAL.slot());                                      // THE JOURNAL (game_journal.js): always there, after the things, and it takes no square of the nine
+    /* (the journal is the side's top button now, not in the squares: 2026-12-14, 14:51) */
     each(idols, { icon: 'idol', n: 1, name: 'HIDDEN IDOL', says: 'Play it at Tribal Council.', give: 'idol', spec: sp('idol'), free: sp('idol') });
     each(f.advantage || 0, { icon: 'advantage', n: 1, name: 'ADVANTAGE', says: 'Keep it secret.', give: 'advantage', spec: sp('advantage'), free: sp('advantage') });
     (f.finds || []).forEach((n, i) => { const k = n.item === 'wbuff' ? 'wbuff' : n.item === 'idol' || n.item === 'advantage' || n.item === 'note' || n.item === 'key' ? n.item : 'note', s = k === 'wbuff' || sp(k);
@@ -1245,7 +1245,8 @@
   const PV = { gx: 4, gy: 17, cw: 31, ch: 27, cols: 3, rows: 3, sx: 131, sw: 27, sh: 18, hx: 98, palette: true };
   G.survivorPackLook = PV;                                       // (tests and pictures: the palette switch)                // the grid, and where the side strip starts
   const SP = 20.3;                                              // the side buttons: four, this far apart (the height of the grid between them)
-  const SIDE = [['sched', 'SCHEDULE', 'The season, day by day.', 'READ'], ['build', 'BUILD', 'Furniture for camp.', 'OPEN'], ['down', 'SET PACK DOWN', 'Leave it on the ground.', 'SET DOWN'], ['more', 'EDIT', 'Sound and buttons.', 'OPEN']];
+  const SIDE = [['journal', 'JOURNAL', 'Yours to write in.', 'OPEN'],   // the journal takes the paper's place; the schedule is inside it (2026-12-14, 14:51)
+                ['build', 'BUILD', 'Furniture for camp.', 'OPEN'], ['down', 'SET PACK DOWN', 'Leave it on the ground.', 'SET DOWN'], ['more', 'EDIT', 'Sound and buttons.', 'OPEN']];
   function pvAt(q) {                                             // what the cursor is on: { kind, slot? , side? }
     if (q.at === 'mat') return { kind: 'mat' };
     if (q.at === 'side') return { kind: 'side', side: SIDE[q.s] };
@@ -1257,7 +1258,9 @@
     const w = pvAt(q), f = F();
     if (w.kind === 'mat') { await G.matMenu(); return true; }
     if (w.kind === 'side') {
-      if (w.side[0] === 'sched') { await G.syllabus(); return false; }
+      if (w.side[0] === 'journal') {                              // READ ONLY WITH YOUR PACK (Tom, 2026-12-14, 15:30: "You have to go back to your pack to read it")
+        const pa = f.packAt; if (pa && !(pa.map === G.mapId && Math.abs(pa.x - G.player.tx) + Math.abs(pa.y - G.player.ty) <= 1)) { G.audio.sfx('bump'); G.toast('YOUR PACK IS NOT ON YOU'); return false; }
+        await JOURNAL.open(); return false; }
       if (hutNow && (w.side[0] === 'build' || w.side[0] === 'down')) { G.audio.sfx('bump'); G.toast('NOT IN HERE'); return false; }   // in the hut's room there is nothing to build, and a backpack stays on (Tom, 2026-12-11: "there's really no reason to put your bag down")
       if (w.side[0] === 'build') { q.then = 'build'; return true; }                           // the pack shuts, then the list and the marker
       if (w.side[0] === 'down') { if (f.packAt) { await say('Your backpack is not with you. You left it out on the set.'); return false; } await setDown(); return true; }

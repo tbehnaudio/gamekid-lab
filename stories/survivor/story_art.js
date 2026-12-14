@@ -1233,21 +1233,28 @@
       if (v.rival) { const r = Math.max(0, Math.min(1, v.rival.flame || 0)); G.rect(4, 3, 102, 8, IN); G.rect(5, 4, 100, 6, PW); G.rect(5, 4, Math.round(100 * r), 6, RB); G.text(String(v.rival.name || '').slice(0, 8).toUpperCase(), 110, 4, CR); }
       if (v.practice) G.text(Math.floor(v.secs / 60) + ':' + String(v.secs % 60).padStart(2, '0'), 4, 4, CR); },
     book(v, Q) { const C2 = G.C, l = v.l; if (!l) return;
+      /* THE TABS down the left (Tom, 2026-12-14, 14:51: "tabs on the left side that say where each category of thing is"): the open one
+         joins the page; the page sits to their right. l.tabs, l.tab, l.TAB from game_journal.js (one tab: none, as a single note read) */
+      const tb = l.TAB && l.tabs ? l.TAB : null, X = tb ? tb.w : 8;
       G.rect(0, 0, 160, 144, IN); G.rect(2, 2, 156, 140, WN); G.rect(3, 3, 154, 1, PE);                       // the cover
-      G.rect(8, 6, 146, 132, IN); G.rect(9, 7, 144, 130, CR);                                                    // the page
-      G.rect(8, 6, 4, 132, WN); G.rect(12, 6, 1, 132, PE);                                                       // the spine
-      for (let y = 20; y < 128; y += 8) G.rect(16, y + 7, 132, 1, LV);                                          // faint lines, like a real notebook
+      if (tb) l.tabs.forEach((name, k) => { const y = tb.y + k * tb.h, on = k === l.tab;                        // a tab: a leather tongue, its word on it
+        G.rect(1, y, X + 1, tb.h - 2, IN); G.rect(2, y + 1, X - 1, tb.h - 4, on ? CR : PE); G.text(name, 3, y + Math.floor((tb.h - 2) / 2) - 3, on ? RB : IN); });
+      G.rect(X, 6, 154 - X, 132, IN); G.rect(X + 1, 7, 152 - X, 130, CR);                                    // the page
+      G.rect(X, 6, 4, 132, WN); G.rect(X + 4, 6, 1, 132, PE);                                                   // the spine
+      const tx = X + 8, wr = Math.floor((150 - tx) / 6);
+      for (let y = 20; y < 128; y += 8) G.rect(tx, y + 7, 148 - tx, 1, LV);                                    // faint lines, like a real notebook
       if (!this._bk || this._bk.i !== v.i) this._bk = { i: v.i, from: this._bk ? Math.sign(v.i - this._bk.i) : 0, t: G.tick };
       const turn = G.tick - this._bk.t;
-      if (l.kind === 'sheet') { G.text(l.title, 16, 10, IN); G.text(G.btn('A') + ' READ', 16, 30, RB); }
-      else if (l.kind === 'blank') { G.text('A NEW PAGE', 16, 10, RB); G.text(G.btn('A') + ' WRITE', 16, 30, IN); }
-      else { G.text(String(l.by).slice(0, 13).toUpperCase(), 16, 10, RB); G.text(l.when || '', 16, 19, WN);
-        const lines = (l.title ? [l.title.toUpperCase(), ''] : []).concat(G.wrap(l.text || '', 22)).slice(0, 12);
-        lines.forEach((t, k) => G.text(t, 16, 30 + k * 8, IN)); }
+      if (l.kind === 'sheet') { G.text(l.title, tx, 10, IN); G.text(G.btn('A') + ' READ', tx, 30, RB); }
+      else if (l.kind === 'blank') { G.text('A NEW PAGE', tx, 10, RB); G.text(G.btn('A') + ' WRITE', tx, 30, IN); }
+      else if (l.kind === 'empty') { G.text(l.text || '', tx, 30, WN); }
+      else { G.text(String(l.by).slice(0, wr).toUpperCase(), tx, 10, RB); G.text(l.when || '', tx, 19, WN);
+        const lines = (l.title ? [l.title.toUpperCase(), ''] : []).concat(G.wrap(l.text || '', wr)).slice(0, 12);
+        lines.forEach((t, k) => G.text(t, tx, 30 + k * 8, IN)); }
       if (l.n) G.text(l.n + '/' + l.of, 150 - (String(l.n).length + String(l.of).length + 1) * 6, 130, WN);
       if (!l.one) { const x = Q.x, y = Q.y; G.rect(x + 2, y + 15, 4, 2, IN);                                    // the quill: an ink nib, a long feather
         for (let k = 0; k < 14; k++) { G.rect(x + 5 + k, y + 14 - k, 1, 1, IN); if (k > 2) G.rect(x + 6 + k, y + 14 - k, 2, 1, PW); if (k > 4) G.rect(x + 3 + k, y + 14 - k, 2, 1, LV); } }
-      if (turn < 8 && this._bk.from) { const w = Math.round(146 * (1 - turn / 8)), x = this._bk.from > 0 ? 154 - w : 8;   // the page turning over
+      if (turn < 8 && this._bk.from) { const w = Math.round((146 - X + 8) * (1 - turn / 8)), x = this._bk.from > 0 ? 154 - w : X;   // the page turning over
         G.rect(x, 6, w, 132, CR); G.rect(this._bk.from > 0 ? x : x + w - 1, 6, 1, 132, WN); }
     },
     offer(x0, y0, id, t) { const ic = G.itemIcon(id); if (!ic) return; const x = x0 + 4, y = y0 - 11 - ((t >> 4) & 1); G.rect(x - 1, y - 1, ic.width + 2, ic.height + 2, IN); G.rect(x, y, ic.width, ic.height, CR); G.ctx.drawImage(ic, x, y); },
@@ -1302,8 +1309,8 @@
     S.pockets.forEach((sl, k) => { const x = PV.hx, y = PV.gy + (k + 1) * PV.ch, on = q.at === 'pocket' && q.k === k; G.rect(x, y, PV.cw - 2, PV.ch - 2, on ? (blink ? AM : CR) : WN); G.rect(x + 1, y + 1, PV.cw - 4, PV.ch - 4, gone ? WN : PE); G.rect(x + 1, y + 1, PV.cw - 4, 3, WN); G.rect(x + 3, y + 2, PV.cw - 8, 1, BT); if (sl && !gone) icon(sl.icon, x + 6, y + 6); });   // a pocket: its flap and stitching
     const maxTop = Math.max(0, Math.ceil(q.slots.length / PV.cols) - PV.rows); if (!gone && q.top < maxTop && blink) G.text('v', PV.gx + 60, PV.gy + PV.ch * PV.rows - 3, AM); if (!gone && q.top > 0 && blink) G.text('^', PV.gx + 60, PV.gy - 4, AM);
     /* down the side: the schedule paper, the strap to set it down, and the rest */
-    SIDE.forEach((sd, i) => { const sx = PV.sx, sw = PV.sw, y = Math.round(PV.gy + i * SP), on = q.at === 'side' && q.s === i; G.rect(sx, y, sw, PV.sh, hi(on)); G.rect(sx + 1, y + 1, sw - 2, PV.sh - 2, sd[0] === 'sched' ? CR : sd[0] === 'down' ? PE : sd[0] === 'build' ? AM : LV);
-      if (sd[0] === 'sched') { for (let k = 0; k < 4; k++) G.rect(sx + 5, y + 5 + k * 3, k === 3 ? 9 : 17, 1, PW); G.rect(sx + 5, y + 3, 7, 1, RB); }
+    SIDE.forEach((sd, i) => { const sx = PV.sx, sw = PV.sw, y = Math.round(PV.gy + i * SP), on = q.at === 'side' && q.s === i; G.rect(sx, y, sw, PV.sh, hi(on)); G.rect(sx + 1, y + 1, sw - 2, PV.sh - 2, sd[0] === 'journal' ? CR : sd[0] === 'down' ? PE : sd[0] === 'build' ? AM : LV);
+      if (sd[0] === 'journal') { const ic = G.itemIcon && G.itemIcon('journal'); if (ic) G.ctx.drawImage(ic, sx + Math.floor((sw - ic.width) / 2), y + Math.floor((PV.sh - ic.height) / 2)); }   // the journal (2026-12-14, 14:51: it takes the paper's place)
       else if (sd[0] === 'build') {                               // a hammer and a ruler (Tom, 2026-12-07: "let's go hammer and ruler")
         G.rect(sx + 4, y + 3, 9, 4, IN); G.rect(sx + 5, y + 4, 7, 2, PW); G.rect(sx + 7, y + 7, 3, 8, IN); G.rect(sx + 8, y + 7, 1, 7, WN);
         G.rect(sx + 15, y + 3, 7, 12, IN); G.rect(sx + 16, y + 4, 5, 10, BT); for (let k = 0; k < 4; k++) G.rect(sx + 16, y + 5 + k * 3, k % 2 ? 2 : 3, 1, IN); }
