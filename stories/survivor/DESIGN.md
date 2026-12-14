@@ -6573,6 +6573,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   option to do an in-game ballot if they want to vote." Decided: the host sends whoever he chooses, as now; and Send to Exile has an
   optional BALLOT. Claude's details (C): the host picks who votes (the winning tribe) and who can be picked; each votes on their own
   screen, like the booth; the host sees the count and sends the one with most; a tie is the host's call.
+  - 15:26: Tom: "Either ... a ballot, uh, drawing rocks, or they can just agree, and the host will just send whoever they pick. No fuss."
+    Decided: three ways at Send to Exile: they agree (the host sends whoever they pick), a BALLOT, or DRAW ROCKS (C: the game picks at
+    random among those who can be picked, the way rocks work at a tied Tribal).
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
