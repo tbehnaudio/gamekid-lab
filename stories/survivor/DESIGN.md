@@ -6395,6 +6395,24 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - The angle (floated): "I do actually like the idea that the angle also of your swipe ending ... more or less that line facing or ... going
   toward the target that could also be part of the stroke." Claude's offer: a fifth part of the grade, the swipe's direction at its end
   (the follow-through) against the line from the rod's tip to the tinder: within about 20 degrees perfect, 40 good, beyond poor (C). Asked.
+  Tom (12:21, on the call): "yeah, like a straighter line is better. And a straighter line pointed more at it is also better." So two
+  parts join the grade: STRAIGHTNESS (how far the swipe wanders from a straight line) and AIM (the straight line pointed more at the tinder).
+  Industry check (12:22, asked): standard in swipe golf and bowling games (hook or slice), forgiving cones (a narrow one perfect, a wider good);
+  many parts folded into one grade, the burst the only feedback. Tom (12:22): "we may start thinking about ways to trim what the stroke grades
+  ... as we dial in on what the point of the thing is." Claude: if the point is a calm, controlled stroke under pressure, three parts:
+  SPEED (time across; evenness rides along), THE LINE (straight and aimed at the fire, one part; a good start lands you on it), and
+  FOLLOW-THROUGH (the medium zone). The swipe lab's strokes show which parts really separate good from bad.
+  Tom (12:23): "you think you can tune it to be more like that?" Decided: the grade is those three. Start and evenness stop being parts of
+  their own (start folds into the line; evenness into speed). Numbers (C) to set, then tuned from his lab strokes.
+- The mic button (12:23 to 12:24, call): "the microphone button it shows up in the wrong spot ... when you're in other windows ... it has to
+  be visible, but it's getting in the way of other things ... that open up ... a more logical way of having that showing." Claude: A, a
+  button on the bottom bar beside the other tools (shows muted or open; a tap slides its panel up like the others); B, beside the search
+  bar but hidden while a card or panel is open. Tom (12:24): "I like it on the bar." Decided: A. (Replaces "beside the search bar", 06:51;
+  the search bar can go back to its full width? not asked.)
+  Then (12:24 to 12:25): asked if it could be part of Talk; Claude: it fits, but mics are worked mid-event with Events open. Tom (12:25):
+  "Make a seventh button, and then when you press it, instead of the card coming from the bottom, it'll be a little card, a skinny one
+  that comes from the upper right." Decided: a seventh button on the bottom bar (🎙️, muted or open shown on it); a tap slides a small,
+  skinny card in from the upper right (Open the floor, Mute all, a row per player), over whatever is open, Events included.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
   yellow, brighter orange at the base and then ... a thin white outline ... pulse off of something when it lands perfect." So: no screen
   shake; a good hit sends a burst up the flame (spark phase: the tinder flares), the base colours brighten for a moment, and a perfect one
