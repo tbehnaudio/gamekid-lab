@@ -6449,6 +6449,16 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   smooth strike. So maybe we shouldn't have that pause that I was talking about. That was just me spitballing." Then: "It doesn't have to
   come out." And (09:17): "we're not have a decision yet. We're talking about it." **THE PAUSE IS OPEN, NOT DECIDED:** set-then-stroke
   (09:15) against a smooth strike coming in from above. Still being talked through; nothing about the start of the stroke is settled.
+  SETTLED (09:44 to 09:46): Tom: "We need to decide on industry standard." Claude: swipe games (Fruit Ninja, Cooking Mama) judge the gesture,
+  never a required pause (friction, and hard to read on a phone). Pick: NO PAUSE REQUIRED; a stroke that starts in a sweet spot at the top
+  of the flint scores best; then steady speed through the flint and a medium follow-through. So a set at the top is still rewarded, and a
+  smooth strike coming in from above can be perfect if it starts in that zone.
+  THE SPARK METER (Tom, 09:45: "should we have like a amount of sparks that need, and then like however many perfect strokes it takes, or
+  however many imperfect strokes it takes"): a hidden meter on the tinder; each stroke adds by its grade, the tinder catches when it is full.
+  Starting numbers (C): about 3 perfect, about 6 good, a dozen or more poor. Shown as tinder that glows more as it fills; no bar, no numbers.
+  THE STREAK (Tom, 09:45: "Maybe not all at once, but definitely like maybe if you got like two or three in a row, it would get you a really
+  good bonus"): no catch from one stroke (replaces 09:02's "one smooth swipe can be the one" and Claude's instant-catch idea); two or three
+  perfect strokes in a row give a big bonus to the meter. Tom (09:46): "Yes" to all three.
 - The hammock (09:39, asked, not decided): "How hard would it be for the hammock to be parallel with the rope? ... No matter what angle you
   put it at". Checked (Claude): the rope is drawn at any angle, but the hammock's picture is one sideways drawing (story_art.js hammock_h),
   so on a steep or slanted rope it sits crossways. Fix offered: three more drawings (up-down and the two 45-degree slants), the nearest of
