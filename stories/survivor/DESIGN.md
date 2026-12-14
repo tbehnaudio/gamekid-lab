@@ -6398,6 +6398,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - Checked against the show (written accounts only): the host stands with a gavel beside covered dishes, the bidders face him; one
   season had a sign ("Trader Jeff's"); the new era has a table with a bowl for each player. No podium found.
 - **No sign, for now** (03:56, Tom: "no sign yet").
+- **Platters, as already decided 2026-12-13 (platters are containers):** every lot can start under one. Some stay covered through the
+  bidding; for others the host walks up and pops the platter open before the bidding, so it is visible (03:58, Tom: "some things the
+  host will walk right up to and pop it right there so it's visible").
 
 ### 2026-12-14, 03:54 (call): juror mode. A DECISION, NOT BUILT
 - At Ponderosa a juror's hunger, thirst and tiredness switch off (Tom: "that just switches off and they'll just go into juror mode").
