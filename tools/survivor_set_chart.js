@@ -149,6 +149,8 @@ const USE = { mana_pad_b: 'tribal' };
    "Yes, it should."). Such a zone keeps its own outline and name, and says whose camp it is part of (of): the game treats its
    ground as that camp's. */
 const PART = { tavua_ne_landing: 'tavua_ne_camp' };
+/* CLEARED GROUND (set_handmade.json clearings): a zone's plants taken off; world.js reads them by the zone's name */
+const CLEAR = (W.clearings || []).filter(c => codeOf[c.zone]).map(c => ({ name: names[codeOf[c.zone]], to: c.to, edge: c.edge || 0 }));
 const BOUNDS = W.zones.map(z => Object.assign({ name: names[codeOf[z.id]], kind: USE[z.id] || z.kind, line: round(z.shape) }, PART[z.id] ? { of: names[codeOf[PART[z.id]]] } : {}));
 /* BAMBOO ROUND EVERY CAMP (Tom, 2026-12-01: "bamboo should be the primary construction element, meaning bamboo plants
    should be readily available around camp"). Five stands a camp, set back from its beach, each a clump of canes with
@@ -191,6 +193,7 @@ const out = `/* set_chart.js - STORY (Survivor). The chart of THE REAL SET: the 
     piers: ${JSON.stringify(PIERS)},
     bamboo: ${JSON.stringify(BAMBOO)},
     bounds: ${JSON.stringify(BOUNDS)},
+    clearings: ${JSON.stringify(CLEAR)},
     chart: () => open(CHART), zones: () => open(ZONES)
   };
   const CHART = ${JSON.stringify(chart.map(rle))};

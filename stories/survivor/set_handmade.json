@@ -37,6 +37,14 @@
   { "id": "mana_mountain_link", "island": "mana", "style": "switchback", "from": { "real": [177.09793, -17.67678] }, "to": { "zone": "mana_mountain", "side": "centre" }, "why": "From the end of a real track up to the mountain challenge view." }
  ],
 
+ "clearings READ ME": "CLEARED GROUND (Tom, 2026-12-13, 20:43 to 20:47: the land redo had covered the challenge sets; recut them). Inside a zone, every plant (trees, bushes, tall grass, palms) is taken off and the ground made what 'to' says: g mown grass, p bare built ground. edge: that many tiles in from the zone's outline are left as they grow (the field is ringed by trees). The first zone in the list that holds a tile wins, so the small sets come before the field they sit in. From the set research (SET_RESEARCH.md): the field is flat mown ground ringed by trees, with three built pads and the oval in it.",
+ "clearings": [
+  { "zone": "mana_tribal", "to": "g", "edge": 0, "why": "the oval: the auction's ground (2026-12-13, 20:44), kept as mown grass" },
+  { "zone": "mana_pad_a", "to": "p", "edge": 0, "why": "challenge pad A: a built pad" },
+  { "zone": "mana_pad_b", "to": "p", "edge": 0, "why": "challenge pad B: a built pad (the Tribal set stands on it)" },
+  { "zone": "mana_pad_c", "to": "p", "edge": 0, "why": "challenge pad C: a built pad" },
+  { "zone": "mana_field", "to": "g", "edge": 6, "why": "the challenge field: flat mown ground ringed by trees" }
+ ],
  "things": [
   { "id": "tavua_ne_rocks_north", "type": "rocks", "at": { "zone": "tavua_ne_camp", "side": "north" }, "count": 9, "spread": 7, "why": "A rocky point to mark the north end of the camp beach." },
   { "id": "tavua_ne_rocks_south", "type": "rocks", "at": { "zone": "tavua_ne_camp", "side": "south" }, "count": 9, "spread": 7, "why": "A rocky point to mark the south end of the camp beach." },
