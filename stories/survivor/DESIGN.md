@@ -6526,6 +6526,18 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   are programmed into the Tribal event, each in its own window by the show's timing; production plays them from the host's side and the
   game does the counting. (3) Host and crew see everything quickly from any view; a player sees only their own screen.
   To square (asked): 2026-12-03 put the idol's choice on the player's screen (a prompt the host fires); this puts the telling in Discord.
+  - **Squared (15:01 to 15:05): two moments.** Tom: "that would be different, right? Because that's during the tribal that happens in its
+    own ... course of events. Whereas if a player has the opportunity to play an advantage before tribal, they can do that like at any
+    moment ... You wouldn't have an event open waiting for them". Then: "the idol would be just a part of the event and when the host
+    presses it he asks everybody ... if they have an idol they want to play and then anyone who has an idol that's legally that they can
+    play they'll get the prompt on their screen to play it or not and the host will wait for them to press it or he'll just give them some
+    time and ... when somebody triggers it we can have like a cinematic animation happen ... pulling out their idol ... zoom in on whatever
+    player's doing that and then ... show them walk up and hand it over". Decided: AT TRIBAL the idol is a stage of the event (as 2026-12-03
+    and 2026-12-04): the host presses it; every player holding an idol they may legally play now gets the prompt on their own screen (play
+    it or not; for themselves or another, 2026-12-03); the host waits or gives them a while and moves on when he chooses (C: no timer). A
+    play is a little cinematic: the view zooms in on that player, they pull the idol out, walk up and hand it to the host. BEFORE TRIBAL an
+    advantage can be played any time, so no event waits open: the player tells production in their confessional channel and production
+    applies it from the host's side.
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter

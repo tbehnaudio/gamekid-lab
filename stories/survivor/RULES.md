@@ -366,7 +366,8 @@ See it all on `survivor_balance.html`.
 
 ## Idols and advantages
 - Each has a type, a name and words that say what it does, picked or typed by the host. The finder reads them.
-- Idol: played after the vote, before the read; can be played for someone else. TODO the prompt on the player's screen, fired by the host.
+- Idol: played after the vote, before the read; can be played for someone else. TODO (2026-12-14, 15:05): a stage of the Tribal event; the host presses it, each player holding an idol they may legally play gets the prompt on their screen (play or not, for whom); the host moves on when he chooses. A play: the view zooms in, they pull it out, walk up and hand it to the host.
+- TODO advantages (15:00): every rule (Steal, Block, Extra vote, Lose your vote, Shot in the Dark) is built into the Tribal event in its own window by the show's timing; production plays it from the host's side and the game counts. Played before Tribal: the player tells production in their Discord confessional channel; production applies it.
 - Rules switches a season can turn on: advantages, Shot in the Dark, tribe swap, journeys, auction, fire-making at four, how many reach the end.
 - Shot in the Dark (show's rule): give up your vote for a one-in-six chance of safety; first vote only.
 
