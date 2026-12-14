@@ -6389,6 +6389,12 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 21:57 (call): computer players' scores look empty. TO CHECK, NOT FIXED
+- Tom: "I'm pretty sure that the computer players still are not earning scores. Or at least the scoreboard's not reflecting it."
+- First look (C): the score does count them (food, water, sleep, doer, by the host's page), but each starts empty and earns food and
+  water only once it has eaten or drunk; in a 20-second demo only building had paid (doer). A longer run is needed to see whether they
+  eat and drink as they should and whether the Score tab shows it. On the list, after the batch 6 talk.
+
 ### 2026-12-13, 21:57 (call): fire-making, a computer player. A DECISION, NOT BUILT
 - Claude's pick; Tom: "Yeah, that works." A computer player makes fire by itself at a random speed inside the race's range (3 to 5
   minutes); its flame climbs on the rival bar like a real player's.
