@@ -1365,8 +1365,14 @@
      your flame goes to the host's page as it climbs, your rival's comes back from it. PRACTICE: A at the practice zone (the fire kit the host
      set down at camp), alone, with a timer. */
   const FIREMAKE = window.SURVIVOR_G_FIREMAKE(GAME); let fireRacing = false;
-  function fireWatch() { if (!G.S || !crew.fireRace) return; const R = crew.fireRace, me = meName(); if (fireRacing || !R || !R.on || R.won || !(R.who || []).includes(me) || G.state.scene !== 'world') return;
-    fireRacing = true; const rv = R.who.find(n => n !== me);
+  let fireSince = 0;
+  function fireWatch() { if (!G.S || !crew.fireRace) return; const R = crew.fireRace, me = meName();
+    /* A RACE CUT SHORT (Tom, 2026-12-14, 08:25: "it didn't take me to the game. It just took me back onto the map where my player was"): the
+       host's own game was still being stepped in when the race opened, and being set down on the map ended its screen without a word. A
+       race screen keeps the game busy; once it is not, and the race is still on, it opens again. */
+    if (fireRacing && !G.busy && Date.now() - fireSince > 1500) fireRacing = false;
+    if (fireRacing || !R || !R.on || R.won || !(R.who || []).includes(me) || G.state.scene !== 'world') return;
+    fireRacing = true; fireSince = Date.now(); const rv = R.who.find(n => n !== me);
     G.runScript(async () => { try { await FIREMAKE.play({ rivalOf: () => ({ name: rv, flame: ((crew.fireRace || {}).flames || {})[rv] || 0 }), report: (flame, done) => { if (chan) chan.postMessage({ t: 'fire', me, flame, done }); }, stop: () => { const Q = crew.fireRace; return !Q || !Q.on || (!!Q.won && Q.won !== me); } }); } finally { fireRacing = false; } }); }
   async function firePractice() { const r = await FIREMAKE.play({ practice: true }); if (r && r.done) G.toast('YOUR FIRE: ' + Math.floor(r.secs / 60) + ':' + String(r.secs % 60).padStart(2, '0')); }
   /* THE AUCTION, IN A PLAYER'S GAME (Tom, 2026-12-13): while a lot is open and you are one of the bidders, A bids: a tap 20 more, a hold all your
