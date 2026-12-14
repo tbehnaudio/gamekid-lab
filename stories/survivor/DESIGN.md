@@ -6442,6 +6442,163 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   replaces "the same at ... a camp chat" (2026-12-13, 22:11): tribe channels and one on ones are never touched by it. For the Discord
   bot later (Claude's note): a server mute follows a player into every voice channel, so the bot mutes only people in the Events
   channel and unmutes them when they leave it. NOT BUILT (waits for the bot).
+- 14:10 to 14:28: **A player who is not online when Tribal starts (a no-show). DECIDED, NOT BUILT.** Claude listed the game's possible gaps
+  (Tom asked); first to sort: the no-show ("On leave" already covers a planned absence). Claude's options: the host decides (no vote,
+  the switch is built), vote ahead (sent to the host on Discord, the host casts it), or a computer player stands in (Claude: avoid).
+  Tom: "The host should also have a randomize vote button fir that empty player. So it still needs to be part of the event. I like the
+  idea of keeping the bench empty so people can see the empty bench for flavour, not filled with a bot". Decided: the no-show stays in
+  the event and can be voted for; their seat stays EMPTY for all to see (no bot sits there); the host has three choices for their vote:
+  cast the vote they sent ahead, a RANDOM vote, or no vote. Claude's details (C): the host marks them Away in the vote list (not by
+  itself from being offline); a random vote picks among those they could vote for (not themselves, not the immune; in a revote, only
+  the tied); their torch is not lit and stays off the seat; the read shows their vote like any other.
+- 14:37 to 14:39 (call): **A no-show at a challenge. DECIDED, NOT BUILT.** Claude's options: count them as a sit-out and even up as usual
+  (Claude's pick), the tribe plays short, or a computer player plays (Claude: avoid). Tom: "let's do it the usual way where they just
+  aren't there. And then maybe there doesn't have to be like an automated way of handling it ... the host can just have the, the option
+  similar to the tribal council to do the steps so he ... can uh, sit people out in general ... I feel like sit outs maybe is just going
+  to be a part of the challenge ... if there's sit outs he may not have to really do anything except sit somebody out". Decided: a no-show
+  simply is not there; nothing automatic. Sit-outs become part of the Challenge event, a step like Tribal's (today they are set in
+  Settings, Players, outside the event): the host taps who sits out, and evens the numbers himself. Claude's details (C): the step
+  comes right after Bring them in, shows each tribe's count of who is there, and is skipped when nobody needs to sit out.
+  - 14:40 (call): Tom asked for the industry standard (Claude, from how online reality games run, not decided): head-to-head, the bigger
+    tribe sits out till the numbers match; scored challenges often compare tribe AVERAGES so one missing player does not sink a tribe;
+    no stand-ins; many keep an activity rule (missed challenges or votes are strikes; enough strikes, the host may remove); many give a
+    challenge window of a few hours instead of one live time.
+  - 14:40 to 14:41 (call): Tom: "the sit out can probably be somewhat smart ... it wouldn't be active if there's an even number"; "What if
+    there's an advantage that ... makes somebody sit out even when they're logged in?"; Claude: skip by default, still tappable; Tom: "That
+    should go in the log." Decided: when the tribes' counts match, the Sit out step skips itself but the host can still tap it to sit
+    anyone out (an advantage, a penalty, anything).
+- 14:41 to 14:42 (call): **A player who keeps not showing up. DECIDED, NOT BUILT.** Claude's options: no rule (the host judges by eye),
+  the game keeps a tally and the host decides (Claude's pick), or automatic strikes (Claude: avoid, no human judgment). Tom: "Right, that's
+  what we'll do. The host already has the ability to just pop a player out, so that's good enough." Decided: the game keeps a quiet tally
+  on each player's card, for the host and crew only (missed challenges, missed votes, days without logging on) (C: those three); nothing
+  happens by itself; the host acts with what is already there (remove, On leave). No strikes.
+  - **REPLACED (14:44): no tally.** Asked whether "that's good enough" meant no rule. Tom: "It should go. It's useless information. The
+    host is just going to know." Decided: no rule and no tally; the host judges and uses remove or On leave.
+- 14:42 to 14:43 (call): **Live or on their own time. DECIDED, NOT BUILT.** Claude asked: always live, always a window, or a setting per
+  challenge (Claude's pick, Tribal always live). Tom: "The challenges happen in this particular org in uh, two ways. They do a mix of live
+  challenges where everyone is expected to be there, and they do challenges where everyone just has to go live on their own time."
+  Decided: both kinds; the host picks one for each challenge when setting it up. Claude's details (C): Tribal is always live; an
+  own-time challenge has a window the host sets (a few hours by default), each player plays their part alone in it, and tribes compare
+  by average; the host reveals the result after the window closes. Which games suit which kind: a team game (the tile hunt) live, a solo
+  game (the dig) either.
+  - **REPLACED (14:46): own time is a kind of GAME, not a host's pick.** Tom: "the own time challenges would probably be ... just another
+    category of game ... the tile hunt game ... is a game where everyone would have to be there for it. But now imagine if there's a game
+    where it's like a maze and you have to solve it fast. Then that would let people do it on their own time. And then you would just
+    take ... the total time of the whole tribe. or the average of the tribe." Decided: each game is either live (the tile hunt) or own
+    time (a maze, solved fast, alone); the game decides, not a switch at Set up. Total or average: asked (Claude: average).
+  - **Total or average (14:47 to 14:48): both, game by game; the default TOTAL for now.** Tom: "We can take it on a case by case basis ...
+    I'm leaning toward average but I'll have to talk with the production host"; "could it be both? Like some games would be average, some
+    games would be total"; then "I unfortunately think that total should be our default because the games that I've played with these
+    particular orgs ... we always added the scores together. So I think that might be a, a flaw ... I'll probably bring that to his
+    attention. And hopefully, we'll make the default to be average." Decided: each game scores by total or average (a setting on the
+    game); the default is total until Tom talks with the production host. Claude's note: totals are only fair when the numbers are even
+    (the sit-outs do that live); for an own-time game a no-show makes a total look better or worse, and Prime time's tribes of 2, 3 or 4
+    would make totals lopsided. The two formats Tom means: Survivor Fantasy Live and Prime time (2026-12-07, 13:26).
+- 14:49 to 14:51 (call): **Loose ends, and the journal. DECIDED, NOT BUILT.** Claude listed five things still marked open (a journal lying
+  about; resting by day; the fire's pay after the merge; the pause before a stroke; the bench's pay for two). On the first, Tom: "I think
+  that we decided that the journal should stay in the backpack and it should replace the note in the upper right corner. I think that
+  still hasn't been done yet." Checked: right; the journal never leaves you (2026-12-13, 12:00; nobody else reads it, 12:03), so a journal
+  lying about cannot happen, and it is NOT done: today it sits in the first of the nine squares and the upper right button is still the
+  paper (screenshot). Then: "notes go directly to the journal. in their own little area. They don't go into the backpack inventory." And:
+  "I want the journal to have tabs on the left side that say where each category of thing is because flipping is crazy." Decided:
+  (1) the journal takes the upper right button of the backpack, out of the nine squares; (2) a note goes straight into the journal, to its
+  own section, never into the backpack's squares; (3) tabs down the left side of the book, one a section, tap to jump. Claude's sections
+  (C): Notes (yours and ones handed to you), Mail (tree mail and the host's), Schedule (inside the journal, as 2026-12-11 said), Key (the
+  score sheet). Confirmed (14:52, Tom: "Yeah, that works."): those four tabs.
+- 14:53 to 14:55 (call): the other loose ends, checked: all settled. Resting by day BUILT (rest mode, 2026-12-13); the fire's pay after the
+  merge DROPPED (rest mode replaces it, 2026-12-13); no pause before a stroke. The bench's pay for two: Tom, "we might have already tuned
+  that. If you can check." Checked: it is tuned and BUILT, 1 an hour each for two, 2 hours a day (catalog.js TUNE.sleep.pair, pairHours;
+  crew_score.js; the 12-13 economy run used the same). The 4 hours was an old test number. RULES' "TODO bench" fixed. No open loose ends.
+- 14:56 to 15:00 (call): **Advantages at Tribal, and the confessional channel. DECIDED IN OUTLINE, NOT BUILT.** Claude asked how advantages
+  are played (by hand, all built, or a mix). Tom: "in Survivor, there are timing rules when it comes to when a certain advantage can be
+  played." Claude (from the show, as far as known): Steal a vote and Block a vote before the vote starts; Extra vote and Shot in the Dark
+  at the booth; idols after the votes, before the read. Tom asked about Discord notifications (Claude: possible, by the bot or a webhook
+  kept off the page); then: "the only thing that should go into the log regarding this for the Discord plan should ... be ... their
+  Discord channel ... for the confessional ... when you want to play your idol or play your advantage before a tribal or something. You
+  tell the production in your confessional chat, so that's what we'll use. But ... the players ... have to be on the game in order to
+  play the game. That's their end of it. For the production, they need to have the tools just completely at their fingertips in the game
+  host mode, items, and all that, plus Discord side of it too ... move quick ... see a lot of things at once and see everything that they
+  need no matter what view they're in ... the host is supposed to be allowed to see more, and the players only ... see what they get to
+  see on their ... player screen ... a seamless way for Discord to handle the confessional ... for the different stuff, like the
+  different block a vote or the lose your vote ... all those rules have to be somehow like programmed into our tribal event."
+  Decided: (1) Discord plan: a player tells production they are playing an idol or advantage in their own confessional channel on
+  Discord; no notification system. (2) The advantage rules (Block a vote, Lose your vote, Steal, Extra vote, Shot in the Dark, the idol)
+  are programmed into the Tribal event, each in its own window by the show's timing; production plays them from the host's side and the
+  game does the counting. (3) Host and crew see everything quickly from any view; a player sees only their own screen.
+  To square (asked): 2026-12-03 put the idol's choice on the player's screen (a prompt the host fires); this puts the telling in Discord.
+  - **Squared (15:01 to 15:05): two moments.** Tom: "that would be different, right? Because that's during the tribal that happens in its
+    own ... course of events. Whereas if a player has the opportunity to play an advantage before tribal, they can do that like at any
+    moment ... You wouldn't have an event open waiting for them". Then: "the idol would be just a part of the event and when the host
+    presses it he asks everybody ... if they have an idol they want to play and then anyone who has an idol that's legally that they can
+    play they'll get the prompt on their screen to play it or not and the host will wait for them to press it or he'll just give them some
+    time and ... when somebody triggers it we can have like a cinematic animation happen ... pulling out their idol ... zoom in on whatever
+    player's doing that and then ... show them walk up and hand it over". Decided: AT TRIBAL the idol is a stage of the event (as 2026-12-03
+    and 2026-12-04): the host presses it; every player holding an idol they may legally play now gets the prompt on their own screen (play
+    it or not; for themselves or another, 2026-12-03); the host waits or gives them a while and moves on when he chooses (C: no timer). A
+    play is a little cinematic: the view zooms in on that player, they pull the idol out, walk up and hand it to the host. BEFORE TRIBAL an
+    advantage can be played any time, so no event waits open: the player tells production in their confessional channel and production
+    applies it from the host's side.
+  - **An advantage builder (15:06 to 15:07). DECIDED, NOT BUILT.** Claude asked how a custom advantage is played (shown to the host to
+    apply by hand, or only renamed copies of the standard effects). Tom: "when an idol or when another custom advantage is made, we'll have
+    an advantage building tool ... the timing of it will be part of that. So if the advantage has a particular timing rule, then that
+    timing rule will show up. So that way, whatever advantages are out there, the ... button for those timing rules will always be active
+    so the host doesn't miss them." Decided: idols and advantages are made in an advantage builder, and each carries its timing (before
+    the vote, at the booth, after the votes, before Tribal any time ...). The Tribal event shows a button for each timing that some
+    advantage in play has, always there while it is live, so the host cannot miss it. Its effect: asked (Claude's pick: picked from the
+    game's list so the game counts, with "other: the host by hand").
+  - **The effect: start small (15:08 to 15:09). DECIDED, NOT BUILT.** Tom: "maybe we just keep it limited to the basic legal ones in
+    Survivor ... they make up advantages that are kind of wild ... I don't know if we have to like program all of that stuff in right
+    now, maybe we just do a little bit to start with ... I'd like to hear your thoughts." Claude: build in the show's standard ones the
+    game can count (the idol, Extra vote, Steal a vote, Block a vote, Shot in the Dark, Safety Without Power); one "Other" for anything
+    wild: it keeps its timing button, the host applies it by hand; one that keeps coming back gets built in later. Tom: "Yeah, let's log
+    that." Decided as Claude put it.
+  - **When an idol is legal (15:18). DECIDED, NOT BUILT.** Claude (the show, as far as known): playable at any Tribal you attend up to the
+    final five; before the merge usually only at its own tribe's Tribal; some found with an end ("good until the merge"). Claude's pick: a
+    GOOD UNTIL setting on each idol and advantage in the builder, the default the show's (up to the final five). Tom: "Yes, good until
+    setting." The idol prompt goes only to those whose idol is still good.
+- 15:19 (call): **The score reveal gets its own journal tab, Scores.** Claude: 2026-12-03 made each reveal an event that lands as a full
+  page in every player's journal, broken down by name; today's four tabs give it no home (a fifth tab Scores, under Mail, or under Key;
+  Claude's pick Scores). Tom: "Scores tab." Decided: five tabs, Notes, Mail, Schedule, Key, Scores; each reveal a page under Scores, oldest
+  first. NOT BUILT (the reveal itself is not built yet).
+- 15:20 to 15:22 (call): **What a player gets on Exile: a crate, always with a clue. DECIDED, NOT BUILT.** Claude (the show, as far as
+  known: a machete, a pot and flint, often a clue to an idol) offered placing things by hand or an Exile kit. Tom: "Is this stuff that
+  would come in a crate?" (Claude: on the show the supplies were usually left at the spot, the clue often in a box; crates exist here).
+  Then: "the exile crate will probably always have something in it, right? A clue ... I don't think a player's ever been sent to Exile
+  Island and never had anything, like nothing to do." Decided: Send to Exile puts a crate on Exile Beach with a pot, a machete, flint and
+  a CLUE, always. Claude's details (C): the host types the clue as he sends them (the send waits for it); taken from the crate, the clue
+  goes straight into the player's journal, Notes (14:51).
+- 15:23 to 15:26 (call): **Who goes to Exile: the host, or a ballot when they vote. DECIDED, NOT BUILT.** Claude (the show, as far as
+  known: usually after a reward, the winners choose, together or by one player) offered: the host decides as now (they tell him), or a
+  ballot on the winners' screens. Tom: "Don't they sometimes vote on who goes?" (Claude: yes, sometimes); "I think there should be the
+  option to do an in-game ballot if they want to vote." Decided: the host sends whoever he chooses, as now; and Send to Exile has an
+  optional BALLOT. Claude's details (C): the host picks who votes (the winning tribe) and who can be picked; each votes on their own
+  screen, like the booth; the host sees the count and sends the one with most; a tie is the host's call.
+  - 15:26: Tom: "Either ... a ballot, uh, drawing rocks, or they can just agree, and the host will just send whoever they pick. No fuss."
+    Decided: three ways at Send to Exile: they agree (the host sends whoever they pick), a BALLOT, or DRAW ROCKS (C: the game picks at
+    random among those who can be picked, the way rocks work at a tied Tribal).
+  - 15:26: Tom: "the two options for a ballot and rocks are only for tribes that can't decide and tell the host." So: agreeing and
+    telling the host is the usual way; the ballot and the rocks are the fallback when a tribe cannot agree.
+- 15:28 to 15:30 (call): **The journal stays in the backpack. DECIDED, NOT BUILT.** Claude: 2026-12-13 (12:00) said the journal never
+  leaves you; today it lives at the backpack's upper right button; so with the pack set down, is it still with you? Tom: "you would be
+  able to look in your journal while you're underwater, which is crazy." Claude's middle way (yours, but opened only on dry land); Tom:
+  "So that means it just stays in the backpack"; asked again (the difference: reading it on land away from your pack); Tom: "You have to
+  go back to your pack to read it." Decided: the journal is in the backpack; you read it only with your pack (on you, or at it where it
+  lies). This replaces "never leaves you" (12:00) for where it is; it still can never be dropped, given or taken. Claude's details (C):
+  mail still lands in it wherever you are; a note you pick up away from your pack stays in your hand (a parcel) until you are back with
+  your pack, then goes into the journal (as 2026-12-13 had it for a dive).
+  Tom (15:30): "It sounds punishing, but let's go with it for now and then we can dial it back if we need to." So: on trial; to soften
+  if it plays badly.
+- 15:32: **"Build". BUILT (batch 15)**: (1) the no-show at Tribal: Away on each vote-list row; marked, they leave the set (their seat
+  empty) and no torch is asked of them; the host casts their vote: Cast (pick the name they sent), 🎲 (random among those they could vote
+  for), or No vote; they can be voted for and out. (2) The Challenge's Sit out stage after Bring them in: each tribe's count, a row per
+  player to tap; ticked by itself when the tribes are even, and a tapped ticked stage now stays open. (3) The journal: the backpack's top
+  side button (the paper is gone, the schedule is its SCHED tab), out of the nine squares; five tabs down the left (NOTES, MAIL, SCHED,
+  KEY, SCORE; a tap or up and down jumps; left and right turn pages); read only with your pack (set down away from you: "YOUR PACK IS NOT
+  ON YOU"). Tests: `noshow_test.py`, `batch15_test.py`; `challenge_event_test.py` updated for the new stage. NOT BUILT: a note picked up
+  away from your pack waiting in your hand (notes found still go straight into the book); the score reveal (the Scores tab says NO
+  SCORES YET).
+- Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
+  swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
   yellow, brighter orange at the base and then ... a thin white outline ... pulse off of something when it lands perfect." So: no screen
   shake; a good hit sends a burst up the flame (spark phase: the tinder flares), the base colours brighten for a moment, and a perfect one

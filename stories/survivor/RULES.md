@@ -130,6 +130,7 @@ See it all on `survivor_balance.html`.
 ## Leaving the game
 - One rule for every exit: everything they hold leaves with them, except tribe tools.
 - Voted out: Bring your torch, Snuff, It's time for you to go, walk to the boardwalk, host presses Boot. Then only the logo, for good.
+- A player who keeps missing things: no rule, no tally, no strikes (2026-12-14, 14:44). The host knows, and removes or puts them On leave.
 - No quit button. The host removes. A removed player's torch leaves with no snuff.
 - On leave (the host's, for real life): no head count, no food average, no vote against them. Sit out is one challenge.
 - Juror mode (BUILT 2026-12-14): at Ponderosa no belly, no thirst, no bars; held inside Ponderosa's edge.
@@ -219,7 +220,7 @@ See it all on `survivor_balance.html`.
 - Rack: holds 16 sticks, firewood only. Table: 12 loose things. Torch stand: 6 tribal torches, your own only.
 - TODO carrying built things: 1 person = trail torch, rack, chair, raft. 2 = bench, torch stand, table. Whole tribe = shelter. First to grab steers.
 - Shelter (BUILT 2026-12-13): not on BUILD. One set of SHELTER PLANS a tribe, in its crate on day one (tree mail says so). Plans in hand, A marks the spot. Every real tribemate presses A on it to agree (a tick shows over each who has; computer players do not count; the host's A settles it at once). A2 picks the spot back up: plans in hand, agreements gone. Agreed, the plans are used up and it fills like any site. Walls and roof are still on BUILD, one step at a time. Plans left with a player who logs off go back into the crate. A second shelter: the host gives another set of plans.
-- TODO bench: seats two, built by two. Two seated earn 1 an hour each (2026-12-11), 2 hours a day at most.
+- Bench: seats two, built by two. Two seated earn 1 an hour each (2026-12-11), 2 hours a day at most (BUILT: crew_score.js, TUNE.sleep.pair and pairHours; checked 2026-12-14).
 - Hammock: reward only.
 
 ## Containers
@@ -253,6 +254,8 @@ See it all on `survivor_balance.html`.
 - A tribe is its colour (2026-12-12): its fire, its camp points and its splits are kept under its colour; the name is a label and can change any time. Colours never change once a season begins; a swap that adds a tribe brings a new colour.
 - Players see no numbers between reveals. Nothing resets: the scoreboard's splits start at zero at each event, and the season total runs on underneath (2026-12-12; was "the score resets after each reveal").
 - TODO: score duration is a season setting; the reveal; the journal.
+- The journal stays in the backpack (2026-12-14, 15:30): read it only with your pack (on you or at it); never dropped, given or taken. Mail lands in it anywhere; a note picked up away from your pack stays in your hand till you are back with it (C).
+- The journal (BUILT 2026-12-14): the backpack's upper right button (out of the nine squares); a note goes straight into the journal's own Notes section, never a backpack square; tabs down the book's left side, one a section, tap to jump: Notes, Mail, Schedule, Key (confirmed 14:52), and Scores (15:19: each reveal a page there, oldest first).
 - The players' key (decided 2026-12-11, NOT BUILT): the last two pages of the journal. A score sheet (what each thing pays, in points an hour at that season's scale, the belly's steps spelled out) and what each thing is made of. Never anyone's score.
 - A tribe may take a worse road (Tom, 2026-12-11): spend on the middle things and miss the net or the raft, "that's just what happens." A tribe that wants one saves for it. The prices are there to be read.
 - The lean is toward the grinder, on purpose (Tom, 2026-12-11): a casual player's 70 after the merge is fine; each step up is a bit more effort, and the caps hold the top.
@@ -355,6 +358,7 @@ See it all on `survivor_balance.html`.
 - Players walk in, light their torch, put it behind a stump, sit themselves down, and are held. The fire-lighting ceremony (2026-12-14): Tribal's second stage, Light the torches; until the host presses it the fire takes no torch; skipped once every torch there is lit (a tribe's later Tribals).
 - Steps: Light the torches (first Tribal), Talk, Vote, Tally, Read the votes, Bring your torch, Snuff, It's time for you to go, Boot, Send home. Back a step undoes.
 - Reading: the host taps each parchment. The boot is marked. Unread votes stay hidden.
+- No-show (BUILT 2026-12-14): a player not online at Tribal stays in the event and can be voted for; their seat stays empty for all to see (never a bot); the host marks them Away and casts the vote they sent ahead, a random vote (not themselves, not the immune; in a revote only the tied) (C), or no vote. Their torch is not lit.
 - Tie: revote, the tied do not vote. Still tied: they agree, or draw rocks (the tied are safe, immune players stay out).
 - TODO: jury walks in after the tribe sits. Idol prompt fired by the host after the votes, before the read. First-person voting booth.
 - TODO necklace: worn at Tribal, cannot be stolen, the host may move it until Vote starts, taken back at the next Challenge.
@@ -363,7 +367,8 @@ See it all on `survivor_balance.html`.
 
 ## Idols and advantages
 - Each has a type, a name and words that say what it does, picked or typed by the host. The finder reads them.
-- Idol: played after the vote, before the read; can be played for someone else. TODO the prompt on the player's screen, fired by the host.
+- Idol: played after the vote, before the read; can be played for someone else. TODO (2026-12-14, 15:05): a stage of the Tribal event; the host presses it, each player holding an idol they may legally play gets the prompt on their screen (play or not, for whom); the host moves on when he chooses. A play: the view zooms in, they pull it out, walk up and hand it to the host.
+- TODO advantages (15:00): every rule (Steal, Block, Extra vote, Lose your vote, Shot in the Dark) is built into the Tribal event in its own window by the show's timing; production plays it from the host's side and the game counts. Played before Tribal: the player tells production in their Discord confessional channel; production applies it. TODO (15:07) an advantage builder: idols and advantages are made there, each with its timing; the Tribal event shows a button for every timing some live advantage has, so the host cannot miss it. Effects built in (15:09): idol, Extra vote, Steal a vote, Block a vote, Shot in the Dark, Safety Without Power. Anything else: Other (its timing button stays; the host applies it by hand). Each has a GOOD UNTIL (15:18), the default up to the final five (C, the show's); the prompt goes only to one still good.
 - Rules switches a season can turn on: advantages, Shot in the Dark, tribe swap, journeys, auction, fire-making at four, how many reach the end.
 - Shot in the Dark (show's rule): give up your vote for a one-in-six chance of safety; first vote only.
 
@@ -371,11 +376,11 @@ See it all on `survivor_balance.html`.
 - Begin leaves the map empty. Players see only the logo until The opening brings them in.
 - Events carry their own usual moves (since 2026-12-08). Every move in an event has How: Cinematic by default, or Snap.
 - Challenge: Set up, Bring them in, Who won, Send home. Tribal: Bring them in, Talk, Vote, Read the votes, Send home.
-- Exile is an event: Send to Exile (one player, Exile Beach), then Rejoin (their camp, the challenge, or join another tribe).
+- Exile is an event: Send to Exile (one player, Exile Beach), then Rejoin (their camp, the challenge, or join another tribe). TODO (2026-12-14, 15:22): Send to Exile sets a crate on Exile Beach, always: a pot, a machete, flint and a clue the host types as he sends them (C); the clue goes to the player's journal, Notes. Who goes (15:26): usually they agree and tell the host, who sends who they pick; only if they cannot decide, DRAW ROCKS (random among those who can be picked) (C); or an in-game BALLOT: the host picks who votes and who can be picked, each votes on their screen, the host sends the most voted; a tie is his call (C).
 - Move under Tribes still moves anyone, any time. An event's buttons stay while any of its group is still there.
 - Where a player stands: in the game, voted out, on leave, on Exile, sitting out. One word a player.
 - Bring them in leaves behind anyone voted out, on leave or on Exile, lists them with why, and a tap adds one by hand (never someone voted out).
-- Sitting out: set in Settings, Players. They come along. It ends with that challenge.
+- Sitting out: set in Settings, Players. They come along. It ends with that challenge. BUILT (2026-12-14): a Sit out step in the Challenge event, after Bring them in; the host taps who sits out. A no-show is simply not there: nothing automatic. When the counts match it skips itself, but the host can still tap it (an advantage, a penalty).
 - Anyone moved off Exile, by an event or by Move, is back in the game.
 - Challenge event: pick the game, what it is for, and the prizes (Handed over, At camp, A trip away). Then Who won.
 - Immunity is always decided by the challenge.
@@ -383,7 +388,8 @@ See it all on `survivor_balance.html`.
 - Schedule in Settings is a number of days. The host runs each event when he chooses.
 - Journey: the host picks who goes. Nothing automatic happens there.
 - Clues are just notes the host writes and puts anywhere.
-- TODO: swap (drop buffs, draw a wrapped buff), merge (a setting: classic or earned), fire-making at the final four, jury vote read on the spot.
+- BUILT: the merge (2026-12-11), the Final Tribal with the jury's vote, fire-making at the final four. TODO: the swap handing out wrapped buffs like the merge; merge as a setting (classic or earned).
+- TODO (2026-12-14, 14:46): each challenge GAME is LIVE (everyone there: the tile hunt) or OWN TIME (each plays alone within a window the host sets: e.g. a maze solved fast; the host reveals after) (C). The game decides which, not the host. Tribal is always live (C). Each game scores tribes by TOTAL or AVERAGE (its setting); the default is total for now (Tom, 14:48; average is his lean, to settle with the production host).
 - TODO challenges: the tile hunt first (a caller on a perch sees the numbers, the field is blindfolded).
 
 ## Host page

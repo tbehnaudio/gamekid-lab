@@ -161,6 +161,9 @@
     { id: 'challenge', name: 'Challenge', icon: '🏆', leaves: ['out', 'leave', 'exile', 'journey', 'jury'], ready: 'atChallenge', trip: 'challenge', reset: 'challenge', stages: [
       { id: 'setup', name: 'Set up', early: true, panel: 'challengeSetup' },
       { id: 'in', name: 'Bring them in', early: true, arrive: true, controls: BRING('arena') },
+      /* SIT OUT (Tom, 2026-12-14, 14:39 to 14:41): the host taps who sits out, to even the tribes. Ticked by itself, and so skipped, when the
+         tribes playing are even; still open to tap (an advantage, a penalty). A no-show is simply not there. */
+      { id: 'sit', name: 'Sit out', early: true, any: true, doneWhen: 'tribesEven', panel: 'sitOut' },
       { id: 'play', name: 'Play', doneWhen: 'playDone', panel: 'challengePlay' },   // (ticked by itself when the game is played on the call)   // the game that plugs in (challenges.js; Tom, 2026-12-11)
       { id: 'result', name: 'Who won', undo: 'challengeResult', panel: 'challengeResult' },
       { id: 'home', name: 'Send home', controls: HOME }] },
