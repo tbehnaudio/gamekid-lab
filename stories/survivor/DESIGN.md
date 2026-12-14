@@ -6407,6 +6407,7 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   past the swipe. Asked Tom whether A should do nothing in fire-making on the phone.
   Tom (09:03): "Yeah, and then if it's a computer player, just make it like random, I guess. It's not really that important." So: on the
   phone A does nothing in fire-making (only the swipe works); a computer player's fire stays a random time, as now.
+- Shavings (09:04): "Shavings should be more curly." Curled wood shavings, in the pile and as they fly (stand-in art).
 
 ### 2026-12-14, 08:25 (call): the host's race did not open. A BUG, FIXED (batch 10)
 - Tom: "I see the host there now, but it didn't take me to the game. It just took me back onto the map where my player was."
