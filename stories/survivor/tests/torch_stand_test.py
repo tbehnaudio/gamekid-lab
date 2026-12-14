@@ -1,4 +1,4 @@
-"""The tribal torch and the torch stand (Tom, 2026-12-07): hands only, no going out in the backpack, never lit at camp, out as it leaves the Tribal set; a stand of 12 bamboo that holds 6."""
+"""The tribal torch and the torch stand (Tom, 2026-12-07): hands only, no going out in the backpack, never lit at camp; lit, it stays lit away from the Tribal set (2026-12-14: lit until snuffed); a stand of 12 bamboo that holds 6."""
 import sys; sys.path.insert(0, "/home/claude/tools")
 from lab import Lab
 o = "/home/claude/shots/stand_"; fails = []
@@ -46,7 +46,8 @@ pg.keyboard.press("Escape"); pg.wait_for_timeout(600); pg.keyboard.press("z"); p
 if ev("() => !!G.survivorPackAt()"): pg.keyboard.press("x"); pg.wait_for_timeout(400)
 check("the tribal torch will not go in the backpack", hand() == "torch" and F("torch") == 0, [hand(), F("torch")])
 ev("() => { G.S.flags.hand = 'torch_l'; }"); pg.wait_for_timeout(900)
-check("lit, away from the Tribal set, it goes out in his hands (it is not put out by a backpack)", hand() == "torch" and F("torch") == 0, [hand(), F("torch")])
+check("lit, away from the Tribal set, it stays lit in his hands (2026-12-14: lit until snuffed)", hand() == "torch_l" and F("torch") == 0, [hand(), F("torch")])
+ev("() => { G.S.flags.hand = 'torch'; }")
 # the host gives one while his hands are full: it comes to hand when they are free
 ev("() => { const f = G.S.flags; f.hand = 'coconut'; f.torch = 1; }"); pg.wait_for_timeout(700); check("a torch given while his hands are full waits", hand() == "coconut" and F("torch") == 1)
 ev("() => { G.S.flags.hand = null; }"); pg.wait_for_timeout(900); check("and comes to hand the moment they are free", hand() == "torch" and F("torch") == 0, [hand(), F("torch")])
@@ -73,4 +74,6 @@ ev("() => { const c = JSON.parse(localStorage.getItem('survivor-crew-v1')); c.th
 face("up"); pg.keyboard.press("z"); pg.wait_for_timeout(800); close(); check("another player's torch is not his to take out", hand() is None and things()[0]["torches"] == ["SOMEONE ELSE"], [hand(), things()[0]["torches"]])
 ev("() => { const c = JSON.parse(localStorage.getItem('survivor-crew-v1')); c.things[0].torches = ['SOMEONE ELSE', 'YOU']; localStorage.setItem('survivor-crew-v1', JSON.stringify(c)); new BroadcastChannel('survivor-island').postMessage({ t: 'crew', crew: c }); }"); pg.wait_for_timeout(900)
 face("up"); pg.keyboard.press("z"); pg.wait_for_timeout(900); close(); check("empty-handed, A takes his own back out", hand() == "torch" and things()[0]["torches"] == ["SOMEONE ELSE"], [hand(), things()[0]["torches"]])
+ev("() => { G.S.flags.hand = 'torch_l'; }"); face("up"); pg.keyboard.press("z"); pg.wait_for_timeout(900); close()
+face("up"); pg.keyboard.press("z"); pg.wait_for_timeout(900); close(); check("a lit torch put in the stand comes back out lit (2026-12-14: lit until snuffed)", hand() == "torch_l", hand())
 check("no page errors", not errs, errs); print("FAILS:", fails)

@@ -123,8 +123,8 @@
     else { if (G.SOLID === SWIM_SOLID) G.SOLID = FOOT; wasMoving = P.moving; return; }   // in the boat: the boat's own rules (world.js)
     if (f.raft) { wasMoving = P.moving; return; }                                       // on the raft: game_raft.js
     const sw = swimming();
-    /* a lit torch into the sea goes out; you swim on carrying it, like a spear or a frond (Tom, 2026-12-12, 18:49) */
-    if (sw && (f.hand === 'ttorch_l' || f.hand === 'torch_l')) { f.hand = f.hand === 'ttorch_l' ? 'ttorch' : 'torch'; f.handLit = null; G.audio.sfx('bump'); G.toast('THE TORCH WENT OUT'); G.autosave(); }
+    /* a lit trail torch into the sea goes out; you swim on carrying it, like a spear or a frond (Tom, 2026-12-12, 18:49). The tribal torch stays lit till snuffed (2026-12-14, 10:53) */
+    if (sw && f.hand === 'ttorch_l') { f.hand = 'ttorch'; f.handLit = null; G.audio.sfx('bump'); G.toast('THE TORCH WENT OUT'); G.autosave(); }
     /* the backpack button's little shake (survivor.html, .sv-shake) */
     if (G.survivorPackShake && G.survivorPackShake !== shakeSeen) { shakeSeen = G.survivorPackShake; const k = document.querySelector('#gk-pad [data-k=start]'); if (k) { k.classList.remove('sv-shake'); void k.offsetWidth; k.classList.add('sv-shake'); setTimeout(() => k.classList.remove('sv-shake'), 450); } }
     if (sw && P.moving && P.speed > 1) P.speed = 1;                                         // half walking speed, on top and under
