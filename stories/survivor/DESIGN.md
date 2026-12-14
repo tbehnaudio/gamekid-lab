@@ -6397,6 +6397,7 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   an open strip between the bidders and the host with his table.
 - Checked against the show (written accounts only): the host stands with a gavel beside covered dishes, the bidders face him; one
   season had a sign ("Trader Jeff's"); the new era has a table with a bowl for each player. No podium found.
+- **No sign, for now** (03:56, Tom: "no sign yet").
 
 ### 2026-12-14, 03:54 (call): juror mode. A DECISION, NOT BUILT
 - At Ponderosa a juror's hunger, thirst and tiredness switch off (Tom: "that just switches off and they'll just go into juror mode").
