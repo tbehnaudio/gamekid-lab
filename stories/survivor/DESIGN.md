@@ -6389,6 +6389,12 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 20:32 (call): the auction's money: 500 each, bids up by 20. A DECISION, NOT BUILT
+- Tom: "Lock it in." Everyone gets 500; bids go up in steps of 20. Both dials. Checked against the show: each player had $500 from the
+  first auction (season 2), and bids rose in $20 steps from a price Jeff named (BuzzFeed/AOL; IMDb, Cook Islands recaps).
+- Catch (C), ASKED: on the show a player could call out any bid in one go (Denise bid her whole $500 at once), not only one step up.
+  The one BID button (+20 a press) cannot do that.
+
 ### 2026-12-13, 19:29, "Build": batch 4, camp things. BUILT
 - **Rest mode** (`crew_score.js` restShare, restOf): the tribe's fire pays each player a share; away or idle (`TUNE.away.idleMin`, 10), by where
   they rest and the island clock (`TUNE.rest.half`, 0.5). Each game reports its last button press with its 'alive' signal. Computer players
