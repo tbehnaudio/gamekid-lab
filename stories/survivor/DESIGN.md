@@ -6412,6 +6412,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   Tom: events should never list an area that is off limits or not bounded. Checked against the boat stops: every stop lies in an
   outlined area, except **the Tavua north-east camp's stop, which lies just outside its camp's line** (to fix at the build). **The Mana
   oval stop lies inside three outlines at once** (the oval, the challenge field, and the closed side), so which edge holds there is a question.
+- **The host's move names the area** (03:53, Tom: "the host is still saying what area everyone's intended on going to, even if everyone
+  lands on a beach"). The boat lands where it can; the walk inland to the named area is part of the cinematic cut (as the Move
+  panel's Cinematic already is: boat, then the walk to marks). Their edge is the named area (a challenge, the challenge field; the
+  auction, the oval). If a move names none, the smallest outline they stand in.
 
 ### 2026-12-14, 03:39 to 03:41 (call): carried by two, and crates join the list. DECISIONS, NOT BUILT
 - Searched first (Tom: "make sure we don't already have anything for this"): decided 2026-12-06 (the first to grab steers; the second
