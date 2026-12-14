@@ -220,7 +220,7 @@ See it all on `survivor_balance.html`.
 - Rack: holds 16 sticks, firewood only. Table: 12 loose things. Torch stand: 6 tribal torches, your own only.
 - TODO carrying built things: 1 person = trail torch, rack, chair, raft. 2 = bench, torch stand, table. Whole tribe = shelter. First to grab steers.
 - Shelter (BUILT 2026-12-13): not on BUILD. One set of SHELTER PLANS a tribe, in its crate on day one (tree mail says so). Plans in hand, A marks the spot. Every real tribemate presses A on it to agree (a tick shows over each who has; computer players do not count; the host's A settles it at once). A2 picks the spot back up: plans in hand, agreements gone. Agreed, the plans are used up and it fills like any site. Walls and roof are still on BUILD, one step at a time. Plans left with a player who logs off go back into the crate. A second shelter: the host gives another set of plans.
-- TODO bench: seats two, built by two. Two seated earn 1 an hour each (2026-12-11), 2 hours a day at most.
+- Bench: seats two, built by two. Two seated earn 1 an hour each (2026-12-11), 2 hours a day at most (BUILT: crew_score.js, TUNE.sleep.pair and pairHours; checked 2026-12-14).
 - Hammock: reward only.
 
 ## Containers

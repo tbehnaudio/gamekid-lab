@@ -6505,6 +6505,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   own section, never into the backpack's squares; (3) tabs down the left side of the book, one a section, tap to jump. Claude's sections
   (C): Notes (yours and ones handed to you), Mail (tree mail and the host's), Schedule (inside the journal, as 2026-12-11 said), Key (the
   score sheet). Confirmed (14:52, Tom: "Yeah, that works."): those four tabs.
+- 14:53 to 14:55 (call): the other loose ends, checked: all settled. Resting by day BUILT (rest mode, 2026-12-13); the fire's pay after the
+  merge DROPPED (rest mode replaces it, 2026-12-13); no pause before a stroke. The bench's pay for two: Tom, "we might have already tuned
+  that. If you can check." Checked: it is tuned and BUILT, 1 an hour each for two, 2 hours a day (catalog.js TUNE.sleep.pair, pairHours;
+  crew_score.js; the 12-13 economy run used the same). The 4 hours was an old test number. RULES' "TODO bench" fixed. No open loose ends.
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
