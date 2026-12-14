@@ -6464,7 +6464,9 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   Tom (09:42): "Yeah, do you think pressing and holding A2 would be the right button? Does that make sense?" Claude: yes. The standard is
   A2 at a placed thing takes it (a chair, a container); a tap of A2 at the hammock already takes its pillow off, so the HOLD is free and
   deliberate (no accidental take-down). Decided: hold A2 at the hammock, empty-handed, nobody in it: it unties and comes rolled up into your
-  hands, to hang anywhere in camp. (With a pillow on it, the pillow comes with it, on top.)
+  hands, to hang anywhere in camp.
+  The pillow (09:43, Tom): "it would have to either drop to the ground or go into the backpack." (Replaces Claude's "comes with it".)
+  Claude's pick (C): into the backpack if there is room, else it drops at your feet, the way a spear's fish go in as far as there is room.
 
 
 ### 2026-12-14, 08:25 (call): the host's race did not open. A BUG, FIXED (batch 10)
