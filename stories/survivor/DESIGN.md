@@ -6389,6 +6389,15 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-14, 07:51 (typed): the mic on the console; the host can make fire. BUILT (batch 9)
+- Tom: "fix muted button in console view for host. Still no option for host to play fire making, only players."
+- The mic button shows only on the Host side, beside the search bar; on the Player side (his console) it is hidden and its box closes
+  (crew.js callPlace, and show()).
+- Events, Games, Fire-making: "🎩 You" (HOST) is first on the list. GO with him in it takes the page to the Player side, where his own game
+  opens the race (data.js fireWatch already answered to HOST); his flame reaches the host's page as a player's does. Tribal's own
+  fire-making stays for the players.
+- Tests: batch9_test.py; batch8, floor, firemake, host_body, search, tribe_head.
+
 ### 2026-12-14, 06:58 to 06:59 (typed): the edge on the water is the rope; outlines worked out; "Build". BUILT (batch 8)
 - Tom: "So the bounds will work in land and the ropes in water? Outlines should be robust. Not a massive headache to redraw." Claude's
   answer, then "Build": the water edge comes from the rope; pier outlines come from the pier; land outlines stay; a bounds check every build.
