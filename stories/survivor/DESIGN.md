@@ -6597,6 +6597,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   ON YOU"). Tests: `noshow_test.py`, `batch15_test.py`; `challenge_event_test.py` updated for the new stage. NOT BUILT: a note picked up
   away from your pack waiting in your hand (notes found still go straight into the book); the score reveal (the Scores tab says NO
   SCORES YET).
+- 15:56 (call): **The bucket is a reward only** (Tom: "Bucket is a reward only, no buildable bucket"). Settles 2026-12-13's open "won or
+  made". Tom wants the Tribal batch next, after any open questions are settled.
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
