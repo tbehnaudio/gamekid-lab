@@ -6389,6 +6389,12 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 19:26: the walls and roof bars go above the platform. A DECISION, NOT BUILT (goes in batch 4)
+- Tom: the indicator for adding resources to a platform waiting for its walls or roof "need[s] to not interfere with the visual of the
+  platform"; it "should be above platform". Today (`data.js`, the site drawing) the bars and the frame are drawn on top of the platform's
+  own tiles. So: for walls or a roof going up, the bars sit just above the platform, and the platform is drawn clear. A fresh site (nothing
+  built yet) keeps its bars inside its marked-out square, as now.
+
 ### 2026-12-13, 19:24 (asked, before batch 4): the tarp, rest mode's sign, the bucket, the hammock's pillow. DECISIONS, NOT BUILT
 - **The tarp lands beside the shelter** when Break or Zorro's sword takes the roof off. This REPLACES the older rule (2026-12-09, 2026-12-10)
   that it blows to a random spot in camp. The tribe mends the roof and puts it back on.
