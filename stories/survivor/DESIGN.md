@@ -6578,6 +6578,14 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
     random among those who can be picked, the way rocks work at a tied Tribal).
   - 15:26: Tom: "the two options for a ballot and rocks are only for tribes that can't decide and tell the host." So: agreeing and
     telling the host is the usual way; the ballot and the rocks are the fallback when a tribe cannot agree.
+- 15:28 to 15:30 (call): **The journal stays in the backpack. DECIDED, NOT BUILT.** Claude: 2026-12-13 (12:00) said the journal never
+  leaves you; today it lives at the backpack's upper right button; so with the pack set down, is it still with you? Tom: "you would be
+  able to look in your journal while you're underwater, which is crazy." Claude's middle way (yours, but opened only on dry land); Tom:
+  "So that means it just stays in the backpack"; asked again (the difference: reading it on land away from your pack); Tom: "You have to
+  go back to your pack to read it." Decided: the journal is in the backpack; you read it only with your pack (on you, or at it where it
+  lies). This replaces "never leaves you" (12:00) for where it is; it still can never be dropped, given or taken. Claude's details (C):
+  mail still lands in it wherever you are; a note you pick up away from your pack stays in your hand (a parcel) until you are back with
+  your pack, then goes into the journal (as 2026-12-13 had it for a dive).
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
