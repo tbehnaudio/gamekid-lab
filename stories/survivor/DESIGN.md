@@ -6586,6 +6586,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   lies). This replaces "never leaves you" (12:00) for where it is; it still can never be dropped, given or taken. Claude's details (C):
   mail still lands in it wherever you are; a note you pick up away from your pack stays in your hand (a parcel) until you are back with
   your pack, then goes into the journal (as 2026-12-13 had it for a dive).
+  Tom (15:30): "It sounds punishing, but let's go with it for now and then we can dial it back if we need to." So: on trial; to soften
+  if it plays badly.
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
