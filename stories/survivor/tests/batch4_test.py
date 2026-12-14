@@ -64,8 +64,8 @@ ev("([x, y]) => { G.ISLAND.go({ x, y }, 'TEST'); }", home); pg.wait_for_timeout(
 pair = ev("""(camp) => { const r = G.map.world, t = G.map.t, P = ['P', 'Pg', 'Px', 'Pgx'], cs = G.survivorCampOf, ok = (x, y) => t[y] && 'sgp'.includes(String(G.islandGround(r.x0 + x, r.y0 + y))) && !P.includes(t[y][x]);
   const D = [[-1, 0, 'right'], [1, 0, 'left'], [0, -1, 'down'], [0, 1, 'up']], stand = (x, y) => { for (const [dx, dy, dir] of D) if (ok(x + dx, y + dy)) return [r.x0 + x + dx, r.y0 + y + dy, dir]; return null; };
   const palms = []; for (let y = 1; y < t.length - 1; y++) for (let x = 1; x < t[y].length - 1; x++) if (P.includes(t[y][x]) && cs(r.x0 + x, r.y0 + y) === camp) palms.push([x, y]);
-  for (const a of palms) for (const b of palms) { const n = Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])); if (n < 3 || n > 7) continue; let free = 0; for (let i = 1; i < n; i++) if (ok(Math.round(a[0] + (b[0] - a[0]) * i / n), Math.round(a[1] + (b[1] - a[1]) * i / n))) free++;
-    const sa = stand(a[0], a[1]), sb = stand(b[0], b[1]); if (free && sa && sb) return { a: [r.x0 + a[0], r.y0 + a[1]], b: [r.x0 + b[0], r.y0 + b[1]], sa, sb }; } return { n: palms.length }; }""", camp)
+  for (const a of palms) for (const b of palms) { const n = Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])); if (n < 4 || n > 8) continue; let free = 0; for (let i = 1; i < n; i++) if (ok(Math.round(a[0] + (b[0] - a[0]) * i / n), Math.round(a[1] + (b[1] - a[1]) * i / n))) free++;
+    const sa = stand(a[0], a[1]), sb = stand(b[0], b[1]); if (free >= 3 && sa && sb) return { a: [r.x0 + a[0], r.y0 + a[1]], b: [r.x0 + b[0], r.y0 + b[1]], sa, sb }; } return { n: palms.length }; }""", camp)
 check("two palms of the camp found to hang it between (%s)" % (pair,), pair and "a" in pair, pair)
 if pair and "a" in pair:
     go = lambda s0: (ev("([x, y]) => { G.ISLAND.go({ x, y }, 'TEST'); }", s0[:2]), pg.wait_for_timeout(900), ev("(d) => { G.player.dir = d; }", s0[2]), pg.wait_for_timeout(300))
@@ -73,14 +73,24 @@ if pair and "a" in pair:
     go(pair["sb"]); L.shot(o + "3_rope.png"); pg.keyboard.press("z"); pg.wait_for_timeout(600)
     sl = ev("() => !!(window.G.busy)")
     pg.keyboard.press("ArrowRight"); pg.wait_for_timeout(250); L.shot(o + "4_slide.png"); pg.keyboard.press("z"); pg.wait_for_timeout(800)
-    hm = [t for t in crew()["things"] if t["kind"] == "hammock"]
+    allh = [t for t in crew()["things"] if t["kind"] == "hammock"]; hm = [t for t in allh if not t.get("of")]
     check("tied to one palm, then another; slid along; set: it hangs between them (%s)" % (p4,), len(hm) == 1 and hand() is None and len(hm[0]["ends"]) == 2, [hm, hand(), sl])
+    # 2026-12-14: along its rope, two squares long (one drawing, the nearest of four ways)
+    two = [t for t in allh if t.get("of")]
+    check("two squares long, turned along the rope (%s)" % (hm[0].get("o") if hm else None,), len(two) == 1 and hm and hm[0].get("o") in ("e", "v", "d", "a") and max(abs(two[0]["x"] - hm[0]["x"]), abs(two[0]["y"] - hm[0]["y"])) == 1, allh)
     if hm:
         h = hm[0]; sp = ev("([x, y]) => { const ok = (a, b) => 'sgp'.includes(String(G.islandGround(a, b))); for (const [dx, dy, dir] of [[0, 1, 'up'], [0, -1, 'down'], [-1, 0, 'right'], [1, 0, 'left']]) if (ok(x + dx, y + dy)) return [x + dx, y + dy, dir]; return null; }", [h["x"], h["y"]])
         go(sp); ev("() => { G.S.flags.hand = null; }"); pg.wait_for_timeout(300); p5 = prompt(); tap(); pg.wait_for_timeout(900)
         ch = ev("() => G.S.flags.chair")
         check("A at the hammock: you get in (%s)" % p5, ch and ch["x"] == h["x"] and ch["y"] == h["y"], ch)
         L.shot(o + "5_in_hammock.png")
+        # 2026-12-14: hold A2, empty-handed, nobody in it: down it comes into your hands; its pillow to the backpack
+        ev("() => { G.S.flags.chair = null; }"); ev("(h) => { const c = JSON.parse(localStorage.getItem('survivor-crew-v1')); c.sitting = []; const r = c.things.find(t => t.id === h); r.pillow = 'pillow'; localStorage.setItem('survivor-crew-v1', JSON.stringify(c)); new BroadcastChannel('survivor-island').postMessage({ t: 'crew', crew: c }); }", h["id"]); pg.wait_for_timeout(900)
+        go(sp); pg.wait_for_timeout(300); pil0 = ev("() => G.S.flags.pillow || 0")
+        pg.keyboard.down("q"); pg.wait_for_timeout(900); pg.keyboard.up("q"); pg.wait_for_timeout(900)
+        left = [t for t in crew()["things"] if t["kind"] == "hammock"]
+        check("hold A2 at it: it comes down into your hands, both squares (%s)" % hand(), hand() == "hammock" and not left, [hand(), left])
+        check("its pillow goes into the backpack", ev("() => G.S.flags.pillow || 0") == pil0 + 1 or any(g.get("item") == "pillow" for g in (crew().get("ground") or [])), ev("() => G.S.flags.pillow"))
 # ---------- 5. the rules sheet
 pays = ev("() => G.survivorJournal.pays()")
 check("the rules sheet says what the fire pays while you are away, and the hammock", "THE FIRE, AWAY" in pays and "Hammock" in pays and all(len(l) <= 23 for l in pays.split("\n")), [l for l in pays.split("\n") if len(l) > 23])

@@ -130,7 +130,8 @@
   function zorroHip() { const h = H(); if (!h || h.hand() !== 'sword') return; G.S.flags.hand = null; G.S.flags.swordHip = true; G.survivorWear && G.survivorWear(); G.audio.sfx('select'); G.autosave && G.autosave(); }   // A2: down it goes; empty-handed, up comes what he faces
   /* HOLD A2 (Tom, 2026-12-13, 07:03 to 07:07): what is in your hand goes into your backpack (data.js, G.survivorPackHand); Zorro's sword to his
      hip. Empty hands: nothing here, the reach shows while it is held. */
-  function packHold() { const h = H(); if (!h || !h.hand()) return; if (G.HOSTMODE && h.hand() === 'sword') return zorroHip(); if (G.survivorPackHand) G.survivorPackHand(); }
+  function packHold() { const h = H(); if (!h) return; if (!h.hand()) { if (G.survivorHammockDown) G.survivorHammockDown(); return; }   // empty hands at a hammock: down it comes (2026-12-14, 09:42)
+    if (!h.hand()) return; if (G.HOSTMODE && h.hand() === 'sword') return zorroHip(); if (G.survivorPackHand) G.survivorPackHand(); }
   G.story.controls = {
     /* HOLD A ADDS (Tom, 2026-12-13, 13:52: "press and hold A ... a fast shortcut to dump your resources into your build"; "pressing and
        holding A wouldn't do anything else"). A waits for the let-go only when he faces a thing that takes materials (holdWhen); everywhere

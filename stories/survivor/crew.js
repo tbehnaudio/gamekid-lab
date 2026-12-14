@@ -2011,10 +2011,11 @@
     const C0 = window.SURVIVOR_CATALOG, BL = C0.BUILDS, K = C0.TUNE.storm.repair, SF = G && G.survivorFire, part = needs => { const o = {}; Object.keys(needs).forEach(k => { o[k] = Math.ceil(needs[k] * K); }); return o; };
     did = did || { heaps: 0, roofs: 0, fires: 0, torches: 0 }; now = now || Date.now();
     if (c.kind === 'firepit') { if (!(c.until > now)) return false; if (SF) SF.settle(c, now); c.until = now; did.fires++; return true; }   // a stone pit does not break; its fire goes out
+    if (c.kind === 'hammock' && c.of) { const r = crew.things.find(q => q.id === c.of); if (!r) return false; c = r; }   // the sword on its second square: the whole hammock
     if (c.map !== 'world' || c.of) return false;
     /* THE HAMMOCK IS NEVER DESTROYED (Tom, 2026-12-13, 12:49): Break or the sword brings it down to the ground, rolled up, where it hung; the tribe
        hangs it up again. Whoever was in it is out of it. (down: taken off the list by the caller, after its loop) */
-    if (c.kind === 'hammock') { c.down = true; layNear(c, 'hammock'); did.roofs++; return true; }
+    if (c.kind === 'hammock') { c.down = true; crew.things.forEach(q => { if (q.of === c.id) q.down = true; }); layNear(c, 'hammock'); did.roofs++; return true; }
     /* A RAFT BROKEN UNDER ITS RIDER (Tom, 2026-12-13, 09:18: "Yes. Do it that way."): a player drops into the water there, swimming, with what
        is in the hand (the backpack is already off: you board without it; game_raft.js lets them go). A computer player never swims (2026-12-12,
        18:28): it is set on the sand nearest, as when a rider leaves the game. The heap then washes ashore (watchRafts). */
@@ -2406,9 +2407,11 @@
          pile"): an empty hiding place he placed before takes it; so does a bush that grows there (it stays a bush; data.js searches it) */
       if (!armed.move && r && KINDS.some(k => k[0] === armed.kind)) { const h = holdOf(pick), there = thingAt(r.map, r.x, r.y), lockOf = () => (pick.lock && Object.keys(pick.lock).length ? Object.assign({}, pick.lock) : undefined);
         if (there && KINDS.some(k => k[0] === there.kind) && (!there.holds || there.found)) { if (!h) { disarm(); return say('Pick an item first.'); } there.holds = h; there.found = null; there.need = pick.need; there.gift = true; if (lockOf()) there.lock = lockOf(); else delete there.lock; disarm(); save(); return say(cap(typeName(h)) + ' hidden in the ' + kindName(there.kind) + ' already there.'); }
-        if (!there && armed.kind === 'bush' && r.map === 'world' && G && G.islandGround && G.islandGround(r.x, r.y) === 'b') { if (!h) { disarm(); return say('Pick an item first.'); }
-          const c = { id: 't' + Date.now().toString(36) + Math.floor(Math.random() * 99), map: r.map, x: r.x, y: r.y, kind: 'bush', natural: true, holds: h, need: pick.need, found: null, gift: true }; if (lockOf()) c.lock = lockOf();
-          crew.things.push(c); disarm(); save(); return say(cap(typeName(h)) + ' hidden in the bush that grows there.'); } }
+        /* ...and a rock of the island's own (fixes list, 2026-12-14). There are no logs of the island's own: a log is always one he placed. */
+        const gr = r.map === 'world' && G && G.islandGround ? G.islandGround(r.x, r.y) : null, own = (armed.kind === 'bush' && gr === 'b') || (armed.kind === 'rock' && (gr === 'r' || gr === 'rk'));
+        if (!there && own) { if (!h) { disarm(); return say('Pick an item first.'); }
+          const c = { id: 't' + Date.now().toString(36) + Math.floor(Math.random() * 99), map: r.map, x: r.x, y: r.y, kind: armed.kind, natural: true, holds: h, need: pick.need, found: null, gift: true }; if (lockOf()) c.lock = lockOf();
+          const kn = kindName(armed.kind); crew.things.push(c); disarm(); save(); return say(cap(typeName(h)) + ' hidden in the ' + kn + ' that is there.'); } }
       const no = canPlace(r); if (no) return say(no);
       if (armed.move) { const c = thing(armed.move); if (c) { const dx = r.x - c.x, dy = r.y - c.y; crew.things.forEach(q => { if (q.of === c.id) { q.map = r.map; q.x += dx; q.y += dy; } }); c.map = r.map; c.x = r.x; c.y = r.y; say('Moved.'); pickThing(c.id); } }   /* (its other squares go with it) */
       else if (armed.kind === 'ground') {                        // straight onto the square he tapped; stays armed, so a row of torches is tap, tap, tap
@@ -3438,7 +3441,7 @@
     if (crabMemo[camp]) return crabMemo[camp]; const out = [], R = CB.band[1];
     for (let y = b.y - R; y <= b.y + R; y++) for (let x = b.x - R; x <= b.x + R; x++) { const d = Math.hypot(x - b.x, y - b.y); if (d < CB.band[0] || d > R || !CB.ground.includes(G.islandGround(x, y))) continue;
       if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([i, j]) => CB.shore.includes(String(G.islandGround(x + i, y + j)).split('~')[0]))) out.push([x, y]); }
-    return (crabMemo[camp] = out);
+    if (out.length) crabMemo[camp] = out; return out;   // (none found: the island not laid out yet on a busy machine; look again next time, never keep an empty list: the unreliable crab_test, 2026-12-14)
   }
   function crabTick(now, S, I) {
     const CB = window.SURVIVOR_CATALOG.TUNE.crab; if (!CB || !(CB.perHead > 0)) return; let any = false;

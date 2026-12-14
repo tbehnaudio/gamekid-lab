@@ -18,9 +18,13 @@ with sync_playwright() as p:
     ev("() => { const G = document.querySelector('#game').contentWindow.G, st = (CREWVIEW.crew.stones = CREWVIEW.crew.stones || {}), t = Date.now(); G.ISLAND_SET.boat.filter(q => /CAMP/.test(q.name)).forEach(q => { const c = G.islandBeach(q.name); for (let y = c.y - 75; y <= c.y + 75; y++) for (let x = c.x - 75; x <= c.x + 75; x++) { const g = G.islandGround(x, y); if (g === 'z' || g === 'zg') st[x + ',' + y] = [1, t]; } }); }")   # no loose stones left: this test is not about ringing a fire pit (2026-12-09)
     t0 = [q for q in ev("() => CREWVIEW.bots()") if q["tribe"] == 0]; A, B2 = t0[0]["who"], t0[1]["who"]
     def idle(n, secs=60):
+        # (2026-12-14, the unreliable test: between two steps of one job it is, for an instant, nobody's; one look at that instant ended the wait
+        #  early. Idle now means no job at two looks a quarter second apart.)
         for k in range(secs):
             pg.wait_for_timeout(1000)
-            if not ev("(n) => CREWVIEW.botJob(n)", n): return k + 1
+            if not ev("(n) => CREWVIEW.botJob(n)", n):
+                pg.wait_for_timeout(250)                   # a second look a moment later: no job still means idle (the instant between steps is shorter)
+                if not ev("(n) => CREWVIEW.botJob(n)", n): return k + 1
         return None
     cast = lambda n: ev("(n) => { const c = CREWVIEW.crew.season.cast.find(q => q.name === n); return { deeds: c.deeds || {}, pack: CREWVIEW.botPack(n), belly: CREWVIEW.bots().find(q => q.who === n).belly }; }", n)
     palms = lambda: ev("() => Object.values(CREWVIEW.crew.palms || {}).reduce((a, q) => a + q[0], 0)")

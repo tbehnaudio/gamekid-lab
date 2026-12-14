@@ -467,7 +467,11 @@
           if (isP(K(X + 1, Y)) + isP(K(X - 1, Y)) + isP(K(X, Y + 1)) + isP(K(X, Y - 1)) >= 3) lay(X, Y); } }); } }
   function clearCorners() {
     if (!SET || !EXTRA) return; const P = new Set(TRAILS); EXTRA.forEach((v, k) => { if (v === 'p') P.add(k); });
-    const K = (x, y) => x + y * 65536, plain = t => t === 'g' || t === 'G', moves = t => t === 't' || t === 'b' || t === 'N' || (t.length === 2 && t[0] === 'T');
+    const K = (x, y) => x + y * 65536, plain = t => t === 'g' || t === 'G', moves = t => t === 't' || t === 'b' || t === 'N' || (t.length === 2 && t[0] === 'T') || t === 'P' || t === 'Pg';
+    /* THE CHART'S TRACKS TOO (the fixes list, 2026-12-14): the island's own tracks (laid by the chart, about three wide) are paths here as well,
+       round every camp; and a palm in a corner steps aside like a tree (it stays a palm, on grass: the count is the same). Bamboo stays (its
+       stands are already counted), and so do rocks. */
+    CAMPZ.forEach(({ x: cx, y: cy }) => { const R = SPAWN.max + 10; for (let y = cy - R; y <= cy + R; y++) for (let x = cx - R; x <= cx + R; x++) if (ground(x, y) === 'p') P.add(K(x, y)); });
     const zones = ((SET && SET.bounds) || []).filter(q => q.kind === 'camp' || q.of), zoneOf = (x, y) => { for (let i = 0; i < zones.length; i++) if (inside(zones[i].line, x + 0.5, y + 0.5)) return i; return -1; };
     const byPath = (x, y) => P.has(K(x + 1, y)) || P.has(K(x - 1, y)) || P.has(K(x, y + 1)) || P.has(K(x, y - 1));
     const seen = new Set(), corners = [];
@@ -478,12 +482,12 @@
     corners.forEach(nk => { const x = nk % 65536, y = Math.floor(nk / 65536), t = ground(x, y); if (!moves(t)) return; const z = zoneOf(x, y); let best = null, bd = 1e9;
       for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const d = dx * dx + dy * dy; if (!d || d >= bd || d > R * R) continue; const X = x + dx, Y = y + dy, k = K(X, Y);
         if (P.has(k) || EXTRA.has(k) || MARK.has(k) || byPath(X, Y) || !plain(ground(X, Y)) || zoneOf(X, Y) !== z) continue; best = k; bd = d; }
-      if (best == null) return; EXTRA.set(nk, 'g'); EXTRA.set(best, t); if (WOOD.has(nk)) { WOOD.delete(nk); WOOD.add(best); } });
+      if (best == null) return; EXTRA.set(nk, 'g'); EXTRA.set(best, t === 'P' ? 'Pg' : t); if (WOOD.has(nk)) { WOOD.delete(nk); WOOD.add(best); } });
     /* the resource pass: the same for the edge of the sand. A tree or bush where the sand turns a corner round it stops the slant; it steps
        back onto plain grass a few tiles inland, not beside the sand or a path, on the same ground. */
     if (!GROW) return; const sd = (x, y) => SANDY.has(ground(x, y));
     CAMPS.filter(q => growHere(q[0], q[1])).forEach(([cx, cy]) => {
-      const M = SPAWN.max; for (let y = cy - M; y <= cy + M; y++) for (let x = cx - M; x <= cx + M; x++) { const t = ground(x, y); if (!moves(t)) continue;
+      const M = SPAWN.max; for (let y = cy - M; y <= cy + M; y++) for (let x = cx - M; x <= cx + M; x++) { const t = ground(x, y); if (!moves(t) || t === 'P' || t === 'Pg') continue;   // (palms stay on the sand's edge: only a path's corner moves one)
         const N = sd(x, y - 1), S = sd(x, y + 1), W = sd(x - 1, y), E = sd(x + 1, y);
         if (!((N && E && !S && !W) || (N && W && !S && !E) || (S && E && !N && !W) || (S && W && !N && !E))) continue;
         const z = zoneOf(x, y); let best = null, bd = 1e9;

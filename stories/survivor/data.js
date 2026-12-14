@@ -158,7 +158,7 @@
     if (c.kind === 'trap') { const n = trapFish(c, Date.now()); return 'trap' + (n ? '_' + n : ''); }   // the fish trap, with what is in it
     if (c.kind === 'woodrack') return 'woodrack' + (c.wood >= 11 ? '_3' : c.wood >= 5 ? '_2' : c.wood > 0 ? '_1' : '');
     if (c.kind === 'table') return 'table';
-    if (c.kind === 'hammock') return 'hammock_h' + (c.pillow ? '_p' : '');   // hung (game_hammock.js)
+    if (c.kind === 'hammock') { if (c.o) { const r = c.of ? crew.things.find(q => q.id === c.of) : c; return 'hammock_h' + c.o + (c.of ? '2' : '1' + (r && r.pillow ? '_p' : '')); } return 'hammock_h' + (c.pillow ? '_p' : ''); }   // hung (game_hammock.js): along its rope, two squares (2026-12-14); an old one-square one as it was
     if (c.kind === 'chair') return c.held ? null : 'chair';   // (carried: it is in someone's hands, 2026-12-13)
     if (c.kind === 'torchstand') { const n = Math.min(BUILDS.torchstand.holds, (c.torches || []).length), id = 'torchstand' + (n ? '_' + n : '');
       if (n && !G.ISLAND_ART[id]) G.ISLAND_ART[id] = G.SURVIVOR_VIEW.standWith(n);   // a cold torch standing in it for each one left there
@@ -631,7 +631,7 @@
      out of the game in it. One to a chair. */
   async function chairSit(x, y) {
     const f = F(), w = ISLAND.where(G.mapId, x, y); if (f.chair && same(f.chair, w)) return;
-    if ((crew.sitting || []).filter(q => q.x === w.x && q.y === w.y && q.who !== meName()).length >= (HAMMOCK.hungAt(w) ? 2 : 1)) { G.audio.sfx('bump'); return; }   // someone is in it (a hammock holds two: 2026-12-13, 16:35)
+    if ((crew.sitting || []).filter(q => q.x === w.x && q.y === w.y && q.who !== meName()).length >= ((h => h ? (h.o ? 1 : 2) : 1)(HAMMOCK.hungAt(w)))) { G.audio.sfx('bump'); return; }   // someone is in it (a hammock holds two: 2026-12-13, 16:35)
     const P = G.player, dx = x - P.tx, dy = y - P.ty; G.audio.sfx('select');
     await G.walk(P, dx > 0 ? 'r' : dx < 0 ? 'l' : dy > 0 ? 'd' : 'u'); G.islandStep && G.islandStep();
     f.chair = { map: w.map, x: w.x, y: w.y }; P.dir = 'down'; wire.lastSent = ''; G.autosave();
@@ -1386,6 +1386,7 @@
   addEventListener('load', () => G.overlays.push(function drawFireMake() { const v = G.survivorFireMake && G.survivorFireMake(); if (v && G.SURVIVOR_VIEW && G.SURVIVOR_VIEW.fireMake) G.SURVIVOR_VIEW.fireMake(v); }));   // over everything (the picture: story_art.js)
   G.overlays.push(function drawAuction() { if (G.state.scene !== 'world' || !G.SURVIVOR_VIEW || !G.SURVIVOR_VIEW.auction) return; const A = auctionMe(); if (!A) return;
     G.SURVIVOR_VIEW.auction({ item: A.lot.item, platter: A.lot.platter, price: A.lot.price, lead: A.lot.lead, open: A.lot.open, mine: (A.money || {})[meName()] || 0, me: meName() }); });   // (the picture: story_art.js)
+  G.survivorFireZones = () => { const w = G.map && G.map.world; return w ? ground().filter(g => g.item === 'firekit' && g.map === 'world').map(g => ({ x: g.x - w.x0, y: g.y - w.y0 })) : []; };   // where a fire-making practice zone stands (the picture: story_art.js)
   G.survivorTarpTiles = () => { const out = []; crew.things.forEach(c => { if (c.kind !== 'shelter' || !(bedRoot(c).wear || {}).tarp) return; const r = ISLAND.rooms(c).find(q => q[0] === G.mapId); if (r) out.push({ x: r[1], y: r[2] }); }); return out; };   // where a tarp lies over a roof (the picture: story_art.js)                // (game_hammock.js: hanging it, a pillow on it)   // (game_journal.js, loaded before this file; it runs here)
   G.survivorJournal = JOURNAL;                                   // (tests)
   const { GAMEDAY, K, BELLY, FOOD, STEP_NAME, stepOf, belly, eat, THIRST, THIRST_NAME, thirst, thirstLvl, drink, wellUse, NIGHT } = window.SURVIVOR_G_BODY(GAME);   // (game_body.js, loaded before this file; it runs here)
@@ -1756,6 +1757,7 @@
   G.survivorGrubToday = (wx, wy) => { const b = campAt(wx, wy); if (!b) return false; const day = dayNo(); return campLive(b).slice().sort((p, q) => { const a = p.split(','), c = q.split(','); return mix(+a[0], +a[1], day) - mix(+c[0], +c[1], day); }).slice(0, grubsAt(b)).indexOf(wx + ',' + wy) >= 0; };
   /* a coconut is opened on a rock the slow way: six bashes (the machete does it at once: see eat) */
   const bash = (x, y) => work(x, y, 6, 'BASH', async () => { const f = F(); f.coconut--; f.coconut_o = (f.coconut_o || 0) + 1; f.husk = (f.husk || 0) + 1; G.toast('COCONUT OPEN. HUSK +1'); G.autosave(); });   // (the husk comes off first: every coconut opened gives one, Tom, 2026-12-10)
+  { const rock = USE.r; USE.r = (x, y) => { const c = crewAt(G.mapId, x, y); if (c && c.natural && c.holds && !c.found) return search(x, y, 'HEAVE', () => rock(x, y)); return rock(x, y); }; }   // a thing hidden in a rock of the island's own (2026-12-14) is found first
   USE.rk = USE.r;
   ['Tb', 'N'].forEach(id => { USE[id] = USE.t; });               // the other trees of the real set: sticks lie under them too
   /* BRUSH (Tom, 2026-12-12, 10:58: "a little barrier, but you can chop them and get to the places you need to go a little quicker";
@@ -2179,14 +2181,14 @@
     const of = offerLine(); if (of) return of;
     { const nl = G.survivorNoteLine(); if (nl) return nl; }       // a note lying there: read it; take it, if it is yours                   // facing a player: give, or take what they hold out                  // the shelter's spot, being agreed (THE SHELTER PLANS)
     const tgt = addTarget(), more = !!tgt && (tgt.site ? siteWants(tgt.site) : upWants(tgt.up.up)).some(k => (F()[k] || 0) > 0);   // the backpack has what it wants: HOLD A puts it all in
-    if (!id) { const l = lyingAt(G.mapId, q.x, q.y); if (l && WORD[l.item]) return '{A} TAKE'; if (l && boxKind(l.item)) return '{A} OPEN  {A2} GRAB'; if (l && /^chair/.test(l.item)) return '{A} SIT  {A2} GRAB'; return more ? 'HOLD {A} ADD' : ''; }
+    if (!id) { const l = lyingAt(G.mapId, q.x, q.y); if (l && l.item === 'firekit') return '{A} PRACTISE'; if (l && WORD[l.item]) return '{A} TAKE'; if (l && boxKind(l.item)) return '{A} OPEN  {A2} GRAB'; if (l && /^chair/.test(l.item)) return '{A} SIT  {A2} GRAB'; return more ? 'HOLD {A} ADD' : ''; }
     const lvl = eatLevel(id), solid = G.story.interactiveAt && G.story.interactiveAt(q.x, q.y);
     let a = '';
     if (/^(site|heap)/.test((lyingAt(G.mapId, q.x, q.y) || {}).item || '')) { let c = crewAt(G.mapId, q.x, q.y); if (c && c.kind === 'siteend') c = crew.things.find(k => k.id === c.of); a = c && c.kind === 'site' && !c.agree && tapGive(() => canGive(c)) ? 'ADD' : ''; }
     else if (isBed(crewAt(G.mapId, q.x, q.y))) { const b0 = crewAt(G.mapId, q.x, q.y), u = bedRoot(b0).up; a = u && tapGive(() => upWants(u).some(k => carried(k) > 0)) ? 'ADD' : b0.kind === 'shelter' && roofLook(b0) > 0 && carried('frond') >= CAT.TUNE.roof.mend ? 'MEND' : ''; }
     else if (id === 'coconut' && rockAhead(q)) a = 'HUSK'; else if (id === 'coconut_h' && rockAhead(q)) a = 'CRACK'; else if (fireAhead(q) && (crewAt(G.mapId, q.x, q.y) || {}).up && tapGive(() => upWants(crewAt(G.mapId, q.x, q.y).up).some(k => carried(k) > 0))) a = 'ADD'; else if (fireAhead(q)) a = id === 'wood' ? 'FIRE' : lvl != null ? 'COOK' : 'FIRE';
     else if (lvl != null && !solid) a = lvl > 0 ? 'EAT' : '';
-    { const l = lyingAt(G.mapId, q.x, q.y); if (l && WORD[l.item]) a = 'TAKE'; }                       // a thing lying in front comes first: A picks it up
+    { const l = lyingAt(G.mapId, q.x, q.y); if (l && l.item === 'firekit') a = 'PRACTISE'; else if (l && WORD[l.item]) a = 'TAKE'; }                       // a thing lying in front comes first: A picks it up
     if (a === 'ADD' && more) return '{A} ADD  HOLD {A} ALL';
     if (!a && more) return 'HOLD {A} ADD  {A2} DROP';
     return (a ? '{A} ' + a + '  ' : '') + '{A2} DROP';

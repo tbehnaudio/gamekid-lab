@@ -45,7 +45,7 @@ with sync_playwright() as p:
     pg.screenshot(path="/home/claude/shots/b9_race.png")
     fr = [f for f in pg.frames if 'host=1' in f.url][0]
     for k in range(10):
-        fr.evaluate("() => { G.input.press('t:a', 'a'); setTimeout(() => G.input.release('t:a'), 90); }"); pg.wait_for_timeout(260)
+        fr.evaluate("() => { G.input.press('k:z', 'a'); setTimeout(() => G.input.release('k:z'), 90); }"); pg.wait_for_timeout(260)
     pg.wait_for_timeout(800)
     fl = ev("() => (CREWVIEW.fireRace() || {}).flames")
     ok("his strokes reach the host's page (%s)" % fl, fl is not None and 'HOST' in fl, fl)

@@ -353,11 +353,18 @@
   G.overlays.push(function ropesAndTarps() {
     if (G.state.scene !== 'world' || !G.map || !G.map.world || !G.at) return;
     const ctr = q => { const a = G.at(q.x, q.y); return { x: Math.round(a.x) + 8, y: Math.round(a.y) + 5 }; };
+    /* THE FIRE-MAKING PRACTICE ZONE (2026-12-13, 22:01; roped off 2026-12-14, the fixes list): a square of ground roped off round the kit, three
+       squares a side, a stake at each corner and a low rope between; in the middle a little station (two posts, a string, a stone ring) */
+    (G.survivorFireZones ? G.survivorFireZones() : []).forEach(q => { const a = G.at(q.x - 1, q.y - 1), x0 = Math.round(a.x), y0 = Math.round(a.y), x1 = x0 + 47, y1 = y0 + 47; if (x1 < 0 || x0 > 160 || y1 < 0 || y0 > 144) return;
+      for (let x = x0 + 2; x < x1 - 1; x += 2) { G.px(x, y0 + 4, WN); G.px(x, y1 - 1, WN); } for (let y = y0 + 4; y < y1; y += 2) { G.px(x0 + 1, y, WN); G.px(x1 - 1, y, WN); }
+      [[x0, y0 + 1], [x1 - 2, y0 + 1], [x0, y1 - 4], [x1 - 2, y1 - 4]].forEach(([x, y]) => { G.rect(x, y, 2, 5, IN); G.px(x, y, AM); });
+      const c = G.at(q.x, q.y), cx = Math.round(c.x), cy = Math.round(c.y); G.rect(cx + 2, cy - 3, 1, 10, IN); G.rect(cx + 13, cy - 3, 1, 10, IN); G.rect(cx + 3, cy - 2, 10, 1, CR); G.rect(cx + 14, cy - 4, 4, 3, RB);
+      G.rect(cx + 5, cy + 9, 6, 3, IN); G.rect(cx + 6, cy + 9, 4, 2, LV); });
     (G.survivorTarpTiles ? G.survivorTarpTiles() : []).forEach(q => { const a = G.at(q.x, q.y), x = Math.round(a.x), y = Math.round(a.y); if (x < -16 || x > 160 || y < -16 || y > 144) return;
       G.rect(x, y + 1, 16, 6, IN); G.rect(x + 1, y + 1, 14, 5, SA); G.rect(x + 1, y + 1, 14, 1, SK); [0, 15].forEach(k => G.rect(x + k, y + 7, 1, 2, IN)); });   // a blue sheet tied over the roof
-    (G.survivorHammockLook ? G.survivorHammockLook() || [] : []).forEach(r => { if (!r.a || !r.b) return; const A = ctr(r.a), B = ctr(r.b), n = Math.max(Math.abs(B.x - A.x), Math.abs(B.y - A.y)), H = r.at && ctr(r.at);
-      for (let i = 0; i <= n; i += r.loose ? 3 : 1) { const x = Math.round(A.x + (B.x - A.x) * i / (n || 1)), y = Math.round(A.y + (B.y - A.y) * i / (n || 1)); if (H && Math.abs(x - H.x) < 8 && Math.abs(y - H.y) < 6) continue; G.rect(x, y, 1, 1, WN); }
-      if (r.ghost && H && ((G.tick >> 3) & 1)) { G.rect(H.x - 6, H.y + 1, 12, 5, IN); G.rect(H.x - 5, H.y + 1, 10, 4, PE); } });
+    (G.survivorHammockLook ? G.survivorHammockLook() || [] : []).forEach(r => { if (!r.a || !r.b) return; const A = ctr(r.a), B = ctr(r.b), n = Math.max(Math.abs(B.x - A.x), Math.abs(B.y - A.y)), H = r.at && ctr(r.at), H2 = r.at2 && ctr(r.at2);
+      for (let i = 0; i <= n; i += r.loose ? 3 : 1) { const x = Math.round(A.x + (B.x - A.x) * i / (n || 1)), y = Math.round(A.y + (B.y - A.y) * i / (n || 1)); if ((H && Math.abs(x - H.x) < 8 && Math.abs(y - H.y) < 6) || (H2 && Math.abs(x - H2.x) < 8 && Math.abs(y - H2.y) < 6)) continue; G.rect(x, y, 1, 1, WN); }
+      if (r.ghost && H && ((G.tick >> 3) & 1)) [H, H2].forEach(Q => { if (Q) { G.rect(Q.x - 6, Q.y + 1, 12, 5, IN); G.rect(Q.x - 5, Q.y + 1, 10, 4, PE); } }); });
   });
   (function () {
     const SEA = ['w', 'v', 'vs', 'vw', 've', 'L', 'R', 'K', 'W']; let pics = null, shown = 0;
@@ -399,6 +406,23 @@
   const trapPic = (p, n) => { [[3, 10, 10], [4, 13, 8]].forEach(([x, y, w]) => { p.rect(x, y, w, 1, TL); }); [4, 7, 10, 13].forEach(x => p.rect(x - 1, 10, 1, 3, TL)); p.rect(8, 5, 1, 5, IN);
     p.rect(6, 2, 4, 4, IN); p.rect(7, 2, 2, 2, RB); p.rect(7, 4, 2, 1, CR); if (n >= 1) { p.rect(4, 6, 8, 1, CR); } if (n >= 2) { p.rect(3, 8, 10, 1, CR); } };
   const heapPic = (p, x0, x1) => { p.rect(x0, 13, x1 - x0, 2, PE); [[x0, 10, 7], [x0 + 4, 8, 8], [x0 + 1, 6, 6], [x0 + 5, 11, 7]].forEach(([x, y, w], i) => { const ww = Math.min(w, x1 - x); if (ww <= 0) return; p.rect(x, y, ww, 2, IN); p.rect(x, y, ww, 1, i % 2 ? AM : WN); p.px(x + (ww >> 1), y, IN); }); p.rect(x0 + 3, 4, 1, 4, IN); p.rect(Math.min(x1 - 2, x0 + 9), 5, 1, 5, IN); };
+  /* the long hammock, drawn whole in a two-square box and cut in halves (the half's offset moves the whole under the square) */
+  const HAM_PARTS = () => {
+    const R = (p, ox, oy) => ({ rect: (x, y, w, h, c) => p.rect(x + ox, y + oy, w, h, c), px: (x, y, c) => p.px(x + ox, y + oy, c) });
+    const across = q => { q.rect(0, 5, 2, 1, WN); q.rect(30, 5, 2, 1, WN); q.rect(2, 6, 2, 1, IN); q.rect(28, 6, 2, 1, IN); q.rect(3, 7, 26, 4, IN); q.rect(4, 7, 24, 3, PE);
+      for (let x = 6; x < 28; x += 3) q.rect(x, 7, 1, 3, CR); q.rect(4, 11, 24, 1, IN); q.rect(6, 13, 20, 1, PE); };
+    const updown = q => { q.rect(7, 0, 2, 2, WN); q.rect(7, 30, 2, 2, WN); q.rect(6, 2, 4, 2, IN); q.rect(6, 28, 4, 2, IN); q.rect(4, 3, 8, 26, IN); q.rect(5, 4, 6, 24, PE);
+      for (let y = 6; y < 28; y += 3) q.rect(5, y, 6, 1, CR); q.rect(12, 5, 1, 22, IN); q.rect(14, 6, 1, 20, PE); };
+    const slant = (q, down) => { const Y = k => down ? k : 31 - k;   // down: top-left to bottom-right; else bottom-left to top-right
+      q.rect(0, Y(0) - (down ? 0 : 1), 2, 2, WN); q.rect(30, Y(30) - (down ? 0 : 1), 2, 2, WN);
+      for (let k = 3; k <= 26; k++) { q.rect(k - 1, Y(k + 1) - 2, 6, 5, IN); }
+      for (let k = 3; k <= 26; k++) { q.rect(k, Y(k + 1) - 1, 4, 3, PE); if (k % 4 === 0) q.rect(k + 1, Y(k + 1) - 1, 1, 3, CR); }
+      for (let k = 5; k <= 24; k++) q.px(k + 2, Y(k) + (down ? 5 : 3), PE); };
+    const P = { e: [across, [0, 0], [-16, 0]], v: [updown, [0, 0], [0, -16]], d: [q => slant(q, true), [0, 0], [-16, -16]], a: [q => slant(q, false), [0, -16], [-16, 0]] };
+    const out = {}; Object.keys(P).forEach(o => { const [f, o1, o2] = P[o];
+      out['hammock_h' + o + '1'] = p => f(R(p, o1[0], o1[1])); out['hammock_h' + o + '2'] = p => f(R(p, o2[0], o2[1]));
+      out['hammock_h' + o + '1_p'] = p => { f(R(p, o1[0], o1[1])); p.rect(5, 5, 4, 3, IN); p.rect(6, 5, 2, 2, CR); }; });
+    return out; };
   G.ISLAND_ART = {
     /* DISGUISES (2026-12-14): what a disguised thing looks like till it is revealed (data.js veilUse; catalog.js VEILS). Drawn big, so the
        auction's cover reads from the benches (Tom: "don't make everything tiny just for the sake of it"). */
@@ -496,6 +520,10 @@
     /* the hammock, hung (2026-12-13): its rope comes in at both edges and the netting sags between; drawn with it, a pillow at one end */
     hammock_h: p => { p.rect(0, 5, 2, 1, WN); p.rect(14, 5, 2, 1, WN); p.rect(2, 6, 2, 1, IN); p.rect(12, 6, 2, 1, IN); p.rect(3, 7, 10, 4, IN); p.rect(4, 7, 8, 3, PE); [5, 8, 11].forEach(x => p.rect(x, 7, 1, 3, CR)); p.rect(4, 11, 8, 1, IN); p.rect(5, 13, 6, 1, PE); },
     hammock_h_p: p => { G.ISLAND_ART.hammock_h(p); p.rect(3, 6, 4, 3, IN); p.rect(4, 6, 2, 2, CR); },
+    /* THE HAMMOCK ALONG ITS ROPE, TWO SQUARES LONG (Tom, 2026-12-14, 09:39 to 09:40: "parallel with the rope ... No matter what angle"; "big
+       enough to fit two clearly ... About the size of the bench, maybe a little bigger"). One drawing over two squares, the nearest of four ways
+       (across, up and down, the two 45-degree slants); each square draws its half. 1 is the left (or top) square; its pillow there. */
+    ...HAM_PARTS(),
     table: p => { p.rect(2, 14, 12, 1, PE); p.rect(2, 8, 1, 6, IN); p.rect(13, 8, 1, 6, IN); p.rect(4, 9, 1, 4, IN); p.rect(11, 9, 1, 4, IN); p.rect(0, 3, 16, 6, IN); p.rect(1, 4, 14, 3, AM); [3, 6, 9, 12].forEach(x => p.rect(x, 4, 1, 3, WN)); p.rect(1, 4, 14, 1, BT); p.rect(1, 7, 14, 1, WN); },
     crate: p => { p.rect(2, 14, 12, 1, PE); p.rect(2, 4, 12, 10, IN); p.rect(3, 5, 10, 8, AM); [7, 10].forEach(y => p.rect(3, y, 10, 1, WN)); p.rect(3, 5, 1, 8, WN); p.rect(12, 5, 1, 8, WN); p.rect(2, 3, 12, 2, IN); p.rect(3, 3, 10, 1, BT); p.px(4, 6, BT); p.px(11, 6, BT); p.px(4, 12, WN); p.px(11, 12, WN); p.px(7, 8, CR); },
     crate_e: p => { p.rect(2, 14, 12, 1, PE); p.rect(2, 5, 12, 9, IN); p.rect(3, 6, 10, 7, AM); p.rect(4, 6, 8, 2, IN); [9, 11].forEach(y => p.rect(3, y, 10, 1, WN)); p.rect(3, 6, 1, 7, WN); p.rect(12, 6, 1, 7, WN); p.rect(11, 1, 4, 2, IN); p.rect(12, 1, 2, 1, BT); p.rect(13, 3, 1, 3, IN); },   // the lid off, leaning on a corner
@@ -1156,25 +1184,45 @@
       else { const ic = G.itemIcon && G.itemIcon(v.item); if (ic) G.ctx.drawImage(ic, x + 9, y + 5); }
       G.text(String(v.price), x + 26, y + 4, v.open ? RB : WN); G.text(v.lead ? String(v.lead).slice(0, 9).toUpperCase() : (v.open ? 'NO BID' : 'WAIT'), x + 26, y + 13, IN);
       G.text(String(v.mine), x + 4, y + h - 7, CR); },
-    /* FIRE-MAKING (2026-12-13, Tom's sketch of 13:17 to 13:18; stand-in art): a table; two posts and the rope; the fire under it, its flame
-       as high as v.flame; the flint propped on the left; the knife (where the finger has it); the shavings on the right; the flag on its axle,
-       up once the rope burns through; the rival's flame in a bar at the top; in practice, the time. Words: names and numbers only. */
-    fireMake(v) { const L = v.L, f = Math.max(0, Math.min(1, v.flame)), ropeY = 30, fx = L.fire.x + L.fire.w / 2, base = 100;
+    /* FIRE-MAKING (2026-12-13, Tom's sketch of 13:17 to 13:18; reworked 2026-12-14, the call of 08:56 to 09:50; stand-in art): a table; two
+       posts and the rope; the fire under it; the rod propped with its tip aimed roughly at the tinder; the knife square across it (a real blade
+       and handle); curly shavings; the flag on its axle. The flame wide at the base and tapering, flickering as before. The tinder glows as
+       its hidden meter fills; the embers pulse at the right feeding pace; shavings fed pile up in the fire; the stroke's trail by its grade.
+       Words: names and numbers only. */
+    fireMake(v) { const L = v.L, f = Math.max(0, Math.min(1, v.flame)), ropeY = 30, fx = L.fire.x + L.fire.w / 2, base = 100, R = L.rod;
+      const line = (a, b, w, c) => { const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y))); for (let i = 0; i <= n; i++) G.rect(a.x + (b.x - a.x) * i / n - (w >> 1), a.y + (b.y - a.y) * i / n - (w >> 1), w, w, c); };
       G.rect(0, 0, 160, 144, SA); G.rect(0, 84, 160, 2, IN); G.rect(0, 86, 160, 58, WN); G.rect(0, 86, 160, 3, PE);   // the night behind, the table
+      const sh = v.shake ? ((v.shake & 1) ? 1 : -1) : 0; if (sh && G.ctx) { G.ctx.save(); G.ctx.translate(sh, v.shake > 3 ? -1 : 0); }   // a good hit shakes a little
       [[44, 'l'], [112, 'r']].forEach(([x]) => { G.rect(x, ropeY - 4, 4, base - ropeY + 4, IN); G.rect(x + 1, ropeY - 3, 2, base - ropeY + 2, AM); });   // the posts
       if (v.phase !== 'done') G.rect(48, ropeY, 64, 1, CR); else { G.rect(48, ropeY, 22, 1, CR); G.rect(90, ropeY, 22, 1, CR); }   // the rope (burnt through)
       const up = v.phase === 'done', ax = 120, ay = ropeY - 6; G.rect(ax, ay, 6, 1, IN); G.rect(ax + 2, up ? ay - 14 : ay, 1, up ? 14 : 10, IN); G.rect(ax + 3, up ? ay - 14 : ay + 4, 7, 5, RB);   // the flag on its axle
       G.rect(fx - 12, base - 4, 24, 4, IN); G.rect(fx - 10, base - 3, 20, 2, BT);   // the tinder nest
-      if (v.phase === 'spark') { const t = v.tinder; if (t > 0) G.rect(fx - 3, base - 5, 6, 1 + Math.round(t * 3), AM); }
-      else { const h = 6 + Math.round(f * (base - ropeY - 4)), w = 8 + Math.round(f * 10), fl = (G.tick >> 2) & 1;   // the flame
-        G.rect(fx - (w >> 1), base - h, w, h, RB); G.rect(fx - (w >> 2), base - Math.round(h * 0.75) + fl, w >> 1, Math.round(h * 0.75), AM); G.rect(fx - 1, base - Math.round(h * 0.4), 2, Math.round(h * 0.4), BT);
-        if (v.flash) G.rect(fx - (w >> 1) - 1, base - h - 1, w + 2, 1, BT); }
-      v.flying.forEach(q => G.rect(L.pile.x - q.t * 3, L.pile.y + 6 - q.t, 3, 1, BT));   // a shaving on its way in
-      G.rect(L.flint.x, L.flint.y + 8, L.flint.w, 10, IN); G.rect(L.flint.x + 2, L.flint.y + 9, L.flint.w - 4, 8, PW); G.rect(L.flint.x + 2, L.flint.y + 9, L.flint.w - 4, 2, LV);   // the flint, propped
-      for (let i = 0; i < 9; i++) G.rect(L.pile.x + 2 + (i % 3) * 11, L.pile.y + 8 + Math.floor(i / 3) * 5, 9, 3, i % 2 ? BT : PE);   // the shavings
-      if (v.drag) G.rect(v.drag.x - 4, v.drag.y - 1, 8, 3, BT);
-      const k = v.knife; G.rect(k.x - 24, k.y - 1, 22, 3, CR); G.rect(k.x - 24, k.y + 1, 22, 1, LV); G.rect(k.x - 2, k.y - 2, 12, 5, IN); G.rect(k.x - 1, k.y - 1, 10, 3, WN);   // the knife: the blade, the handle
+      const curl = (x, y, c, d) => { G.rect(x, y, 3, 1, c); G.rect(x + (d > 0 ? 2 : 0), y + 1, 1, 1, c); G.rect(x + 1, y + 2, 2, 1, c); G.px(x + (d > 0 ? 0 : 2), y + 1, PE); };   // a curled shaving (09:04: "more curly")
+      if (v.phase === 'spark') { const t = v.tinder, n = Math.round(t * 9);   // the tinder glows as the meter fills (no bar, no numbers)
+        for (let i = 0; i < n; i++) G.px(fx - 8 + (i * 7) % 17, base - 3 + (i % 2), i < n * 0.5 ? AM : (t > 0.6 ? BT : RB)); if (t > 0.5) G.rect(fx - 2, base - 5, 4, 1, (G.tick >> 3) & 1 ? AM : RB); }
+      else { const pile = Math.min(5, Math.floor(v.fed / 8));
+        const gl = v.glow || 0, ec = gl > 0.3 ? BT : gl > 0.12 ? AM : RB; for (let i = 0; i < 7; i++) G.rect(fx - 11 + i * 3 + (i % 2), base - 2 - (i % 2), 2, 1, ec);   // the embers' pulse (09:09)
+        const h = 6 + Math.round(f * (base - ropeY - 4)), w = 10 + Math.round(f * 12), ph = G.tick >> 2;   // the flame: wide at the base, tapering up (09:04); it flickers as before
+        for (let r = 0; r < h; r++) { const k = 1 - r / h, ww = Math.max(1, Math.round(w * Math.pow(k, 0.75))), wob = Math.round(Math.sin((r + ph * 3) * 0.45) * (1 - k) * 2), y = base - 1 - r, x = fx - (ww >> 1) + wob;
+          G.rect(x, y, ww, 1, RB); if (ww > 3) G.rect(x + Math.round(ww * 0.22), y, Math.max(1, Math.round(ww * 0.56)), 1, AM); if (ww > 6 && r < h * 0.55) G.rect(x + Math.round(ww * 0.38), y, Math.max(1, Math.round(ww * 0.24)), 1, BT); }
+        if (v.flash > 6) { for (let a = 0; a < 12; a++) G.px(fx + Math.round(Math.cos(a / 12 * 6.28) * (w * 0.7 + 2)), base - h * 0.4 + Math.round(Math.sin(a / 12 * 6.28) * (h * 0.45 + 2)), BT); }   // on the beat: it flashes bright
+        else if (v.flash) G.rect(fx - (w >> 1), base - h - 1, w, 1, PE);
+        for (let i = 0; i < 2 + pile * 3; i++) curl(fx - 10 + (i % 6) * 4, base - 4 - Math.floor(i / 6) * 2, i % 2 ? BT : PE, i % 2 ? 1 : -1); }   // shavings fed, piled at the fire's foot (09:04: "build up a little bit")
+      v.flying.forEach(q => { const k = q.t / 16, x = L.pile.x + (fx - L.pile.x) * k, y = L.pile.y + 6 + (base - 8 - L.pile.y - 6) * k - Math.sin(k * Math.PI) * 10; curl(x, y, BT, q.curl); });   // a shaving on its way in, curling
+      /* the rod, propped on a stone, its tip toward the tinder (09:01) */
+      G.rect(R.T.x - 14, R.T.y + 6, 10, 6, IN); G.rect(R.T.x - 13, R.T.y + 7, 8, 4, LV);
+      line(R.B, R.T, 4, IN); line(R.B, R.T, 2, PW); G.rect(R.T.x - 1, R.T.y - 1, 3, 3, CR);
+      if (v.trail) { const tr = v.trail, c = tr.g === 'perfect' ? BT : tr.g === 'good' ? AM : PE; tr.pts.forEach((p, i) => { if (tr.t < 25 || i % 2) G.px(p.x, p.y, c); }); }   // the swipe's trail, by its grade
+      if (v.drag) curl(v.drag.x - 2, v.drag.y - 1, BT, 1);
+      for (let i = 0; i < 9; i++) curl(L.pile.x + 3 + (i % 3) * 11, L.pile.y + 6 + Math.floor(i / 3) * 5, i % 2 ? BT : PE, i % 2 ? 1 : -1);   // the pile of curly shavings
+      const k = v.knife; if (k.held) { const N = L.N, at = d => ({ x: k.x + N.x * d, y: k.y + N.y * d });   // held: square across the rod (09:01), edge down to it
+        line(at(6), at(19), 3, IN); line(at(7), at(18), 1, CR); line(at(8), at(19), 1, LV); G.rect(at(19).x - 1, at(19).y - 1, 2, 2, CR);   // the blade
+        line(at(-6), at(5), 4, IN); line(at(-5), at(4), 2, WN); line(at(5), at(6), 5, IN); }   // the handle and its guard
+      else { G.rect(k.x - 4, k.y - 2, 22, 4, IN); G.rect(k.x - 3, k.y - 1, 20, 2, CR); G.rect(k.x - 3, k.y, 20, 1, LV); G.rect(k.x + 17, k.y - 1, 2, 1, CR);   // lying on the table: a blade with a point (09:01: "look more like a knife")
+        G.rect(k.x - 16, k.y - 3, 13, 6, IN); G.rect(k.x - 15, k.y - 2, 11, 4, WN); G.rect(k.x - 4, k.y - 4, 2, 8, IN); }
       v.sparks.forEach(s => G.rect(Math.round(s.x), Math.round(s.y), 1, 1, s.life > 10 ? BT : AM));
+      if (v.flash > 8 && v.phase === 'spark') G.rect(R.T.x - 3, R.T.y - 3, 7, 7, BT);
+      if (sh && G.ctx) G.ctx.restore();
       if (v.rival) { const r = Math.max(0, Math.min(1, v.rival.flame || 0)); G.rect(4, 3, 102, 8, IN); G.rect(5, 4, 100, 6, PW); G.rect(5, 4, Math.round(100 * r), 6, RB); G.text(String(v.rival.name || '').slice(0, 8).toUpperCase(), 110, 4, CR); }
       if (v.practice) G.text(Math.floor(v.secs / 60) + ':' + String(v.secs % 60).padStart(2, '0'), 4, 4, CR); },
     book(v, Q) { const C2 = G.C, l = v.l; if (!l) return;

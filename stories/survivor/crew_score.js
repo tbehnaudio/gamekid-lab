@@ -172,7 +172,7 @@
         if (h > 0) { d.v += SLEEP.pair * hp + SLEEP.chair * (h - hp); d.sitH += h; d.pairH += hp; any = true; } }
       if (inHammock(p)) { const c = hammockOf(p), day = HOST.dayKey(); if (d.hamDay !== day) { d.hamDay = day; d.hamH = 0; } if (d.pairDay !== day) { d.pairDay = day; d.pairH = 0; }
         const dry = RAINCAT.parts(HOST.crew.weather, z.t, now).reduce((a, q) => a + (q[2] ? 0 : (q[1] - q[0]) / 3600000), 0), pil = c.pillow === 'pillow' ? (SLEEP.pillowReal || 0) : c.pillow ? (SLEEP.pillowWoven || 0) : 0;
-        const h = Math.min(dry / HOST.GK(), Math.max(0, SLEEP.hammockHours - (d.hamH || 0))), mate = HOST.people.some(q => q !== p && inHammock(q) && hammockOf(q) === c), hp = mate ? Math.max(0, Math.min(h, SLEEP.pairHours - (d.pairH || 0))) : 0;
+        const h = Math.min(dry / HOST.GK(), Math.max(0, SLEEP.hammockHours - (d.hamH || 0))), mate = HOST.people.some(q => q !== p && inHammock(q) && (hammockOf(q).of || hammockOf(q).id) === (c.of || c.id)), hp = mate ? Math.max(0, Math.min(h, SLEEP.pairHours - (d.pairH || 0))) : 0;
         if (h > 0) { z.v += (SLEEP.pair + pil) * hp + (SLEEP.hammock + pil) * (h - hp); d.hamH = (d.hamH || 0) + h; d.pairH = (d.pairH || 0) + hp; any = true; } }
       z.t = now; d.t = now; });
     /* PILLOWS (2026-12-11): a computer player with a pillow lays it on its own laid mat. And a pillow whose mat has gone or moved (taken, moved by

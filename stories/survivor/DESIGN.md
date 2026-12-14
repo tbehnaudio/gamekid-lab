@@ -6389,6 +6389,141 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-14, 09:51 (typed: "Minimal testing as well. Build now."): batch 11, the call's list and the fixes list. BUILT
+- **Fire-making** (game_firemake.js; picture story_art.js fireMake; numbers catalog.js TUNE.firemake, all (C)):
+  - The rod is propped with its tip aimed roughly at the tinder; the knife lies square across it, a real blade and handle (held: across the
+    rod; set down: a pointed blade on the table).
+  - A stroke drags the blade along the rod toward its tip and is graded on four parts, the worst counts: start (first quarter of the rod
+    perfect, first half good), time across the whole rod (0.4 to 0.65 s perfect, 0.25 to 0.9 good), evenness (spread of speed 0.35 / 0.6),
+    follow-through past the tip (4 to 14 px perfect, 1 to 22 good; cut short or all the way is poor). No pause needed.
+  - The tinder's hidden meter: perfect 0.25, good 0.17, poor 0.07 (full is 1); a 2nd perfect in a row +0.15, a 3rd and on +0.3. So three
+    perfect in a row catch it; about six good; no single stroke ever does. The tinder glows more as it fills; the swipe's trail stays a moment
+    in its grade's colour; bigger sparks, sound, flash and a small shake for a good hit.
+  - A on the phone does nothing here (a keyboard's A still strokes and feeds: a computer, and the tests); computer rivals stay random.
+  - Feeding: curly shavings (pile, in flight, piled at the fire's foot as they are fed); the flame wide at the base, tapering, flickering as
+    before; the embers pulse at the right pace (TUNE.firemake.pulse 0.55, a medium pulse); on the beat a bright ring.
+  - Sounds: a crackling shink (perfect), a softer one (good), a dull scrape (poor), a crackle on the beat; the engine's own noises.
+  - The stroke's rules stand on their own (SURVIVOR_FIRE_RULES), so the lab measures exactly what the game judges.
+- **The swipe lab** (survivor_firelab.html, apart from the game): the same rod and knife; each stroke's grade, start, time across, evenness and
+  follow-through listed as it is made, kept on the phone; Copy puts them all on the clipboard to paste back.
+- **The practice zone** (data.js G.survivorFireZones; story_art.js): the kit now stands in a roped-off square three tiles a side (a stake at
+  each corner, a low rope), a little station in the middle; A says PRACTISE (it said TAKE).
+- **The hammock** (game_hammock.js; story_art.js HAM_PARTS; data.js thingTile): turned along its rope (the nearest of across, up and down,
+  and the two slants); two squares long, one seat each (a second record `of` the first); the ghost while sliding shows both squares. Hold
+  A2 at it, empty-handed, nobody in it: down it comes into your hands, both squares; a pillow on it into the backpack, else at your feet
+  (moves.js packHold). The sword or Break on either square brings the whole hammock down. An old one-square hammock stays as it was.
+- **Hiding in the island's own rocks** (crew.js; data.js USE.r): Hide on a rock that is there takes the thing (as a bush that grows there);
+  A at the rock finds it first (HEAVE). There are no logs of the island's own: a log is always one the host placed.
+- **The two unreliable tests:** crab_test: the crabs' spots were kept even when the island was not laid out yet (an empty list kept for
+  good); now an empty list is looked at again (crew.js crabSpots). bot_torch_test: "idle" now means no job at two looks a quarter second apart.
+- **The chart's tracks** (world.js clearCorners): the island's own tracks round every camp are walked for corners too, and a palm in a
+  corner steps aside like a tree (it stays a palm, on grass; the counts are the same). Bamboo and rocks stay where they are.
+- Tests: batch11_test.py (new), batch4 (the hammock's two squares and its take-down), firemake, batch7, 8, 9, 10, crab, bot_torch, numbers,
+  bamboo, palm. Checks pass.
+
+### 2026-12-14, 08:56 onward (call): fire-making, smoother and better. LOGGED, NOT BUILT (the call is still on)
+- Tom (08:56, typed, after playing it): "We can make it smoother and better. Let's discuss the timing and the setup and the swiping and the
+  rhythm and the angle and the shavings." Claude told him how it works without the solution (the hidden pace, the stroke's numbers).
+- Angle (09:01): "I felt like the knife was at the wrong angle." "I feel like the stone should be more pointing at the target. and the knife
+  should be perpendicular to the stone." So: the flint is angled with its point toward the tinder (where the sparks should land), and the
+  knife strikes it at a right angle to the stone. Then (09:01): "It doesn't have to be right at it. but more just aiming." The stone leans
+  toward the tinder, roughly, not pointed dead at it.
+- The knife's look (09:01): "Knife needs to look more like a knife." A clear blade and handle (stand-in art still, but reads as a knife).
+- Rhythm of the strokes (09:02): "when it comes to making a fire for real, you kind of have to do like a few spark strokes in a row that are
+  smooth and rhythmic. instead of just one". REPLACED at once (09:02): "Maybe not a run of smooth strokes, I think maybe you had it right
+  because sometimes it is just that one smooth, nice swipe that gets you. a good run of sparks, and then that's what does it." So: no run in
+  a row required; good strokes still add up as now, and one really smooth swipe (a big run of sparks) can be the one that catches it.
+- A (09:02): "I pressed A, and A actually sparked it ... could you look and make sure ... if A is actually doing anything in the game?"
+  Checked (Claude): yes. A was put in for a keyboard and the tests: in the sparks part every A press is a stroke, and any press more than a
+  quarter of a second after the last counts as a GOOD one; in the feeding part every A press is a shaving. So on the phone A is a shortcut
+  past the swipe. Asked Tom whether A should do nothing in fire-making on the phone.
+  Tom (09:03): "Yeah, and then if it's a computer player, just make it like random, I guess. It's not really that important." So: on the
+  phone A does nothing in fire-making (only the swipe works); a computer player's fire stays a random time, as now.
+- Shavings (09:04): "Shavings should be more curly." Curled wood shavings, in the pile and as they fly (stand-in art).
+  And (09:04): "I wish they would build up a little bit. in the fire zone too." The shavings fed in pile up in the fire pit and show there.
+- The flame (09:04): "I wish the flame ... looked more like a flame. like kind of a little bigger on the bottom and tapers up." Wide at the
+  base, narrowing to a point.
+  And (09:04): "I liked how the flame was animated though. That looked fairly decent for the first pass." Keep its movement; change the shape.
+- What kind of game it is (09:05, asked): a gesture-based dexterity mini-game (Cooking Mama, Fruit Ninja, Mario Party, WarioWare), working
+  like a light rhythm game. Tom (09:06): "Yeah, log these." The five industry tricks Claude named, to weigh in the build:
+  1. Grade every input (perfect / good / miss). A perfect stroke's burst can catch the tinder alone (fits 09:02, one great swipe).
+  2. A visible beat: the flame or embers breathe at the right feeding pace, so the rhythm is found by watching. **Flag:** Tom's rule of
+     2026-12-13, 13:13 is that the pace is hidden ("we won't tell the players what that speed is"). A beat that only hints (the embers
+     pulse, no number or marker) may keep both; to ask before building.
+  3. Forgiving gestures: a stroke counts over a wide angle and a rough length, so it is fair on a small screen.
+  4. Juice: bigger sparks, sound and flash on a good stroke, a small screen shake (a web page cannot buzz an iPhone).
+  5. Rubber-banding for a computer rival (it eases off or speeds up a little to keep the race close). **Flag:** at 09:03 Tom said a computer
+     player's fire is "just ... random ... not really that important". A little rubber-banding on top of the random time; to ask.
+     Tom (09:08): "I don't care about rubber banding." Not built: the computer rival keeps a random time (3 to 5 minutes), as now.
+- The stroke, judged like a swing (09:07, Tom): "we want to make it so that you are judged on where you start your swipe and how fast it goes
+  and if it's the right speed and maybe like where you end your swipe ... what kind of tricks might we implement?" Claude: a touch swing
+  meter (the swipe-to-swing golf and bowling games), graded on three things: where you start (a sweet spot near the top of the flint), the
+  speed through the middle stretch only (a band: too slow scrapes, too fast skips), and the follow-through past the flint; one grade
+  (perfect, good, poor); a short trail of the swipe left on screen, coloured by its grade, so the stroke is learned by watching your own.
+  To weigh in the build (Tom asked what tricks; not yet a yes on each).
+- The beat, settled (09:09): "I like the idea of the pulsing, and it can be sort of like a medium sort of pulsing. But yeah, it wouldn't give
+  away. We wouldn't put in text. It would just be the reward of seeing it like flash brighter. and you starting to realize like, oh, it's the
+  pulse." So: the embers pulse at the right pace, a medium pulse (noticeable, not loud); no words, no marker; a shaving on the pulse flashes
+  brighter. The pace stays hidden in that nothing says it; the pulse is there to be discovered.
+- The perfect hit (09:15, Tom): "if you start too far away and you start going fast, then that's going to be a bad hit ... A perfect hit would
+  be you have to bring the knife blade to the top of the flint and basically stop before you swipe. Then swipe smooth, steady at the right
+  pace, and follow through at the right amount of follow through. So not stopping too soon after, or following through all the way, but
+  having just a very medium follow through." Three parts: SET (blade at the top of the flint, a stop), STROKE (smooth, steady, at the right
+  speed), FOLLOW-THROUGH (medium: not cut short, not all the way). A run-up from far away, fast, is a bad hit. He asked for more research.
+- Research (Claude, 09:16): the show's way, a blade scraped down a ferro-type rod, matches him. Ferro advice: the scraper set at about 45
+  degrees at the TOP of the rod, firm controlled strokes (a match-like flick is the novice's mistake), short strokes, and stop before the end
+  of the rod. Old flint and steel is taught both ways (a long accelerating swing, or a glancing downward strike), so the ferro way is the
+  one to follow. Game side: a swipe (steady, stops near a point) against a flick (fast, stops anywhere); his perfect hit is a swipe.
+  Tricks offered: the knife "sets" when held still at the top for a moment (a small glint, no words); speed judged over the middle stretch
+  only, steadiness counted (an even speed beats a jerky one); a follow-through band just past the flint, graded medium best; all three into
+  one grade; a short trail of the swipe left behind.
+- No pause (09:17, Tom): "I guess I don't know if that's the right way to do it because maybe sometimes you do want to come at it with a nice
+  smooth strike. So maybe we shouldn't have that pause that I was talking about. That was just me spitballing." Then: "It doesn't have to
+  come out." And (09:17): "we're not have a decision yet. We're talking about it." **THE PAUSE IS OPEN, NOT DECIDED:** set-then-stroke
+  (09:15) against a smooth strike coming in from above. Still being talked through; nothing about the start of the stroke is settled.
+  SETTLED (09:44 to 09:46): Tom: "We need to decide on industry standard." Claude: swipe games (Fruit Ninja, Cooking Mama) judge the gesture,
+  never a required pause (friction, and hard to read on a phone). Pick: NO PAUSE REQUIRED; a stroke that starts in a sweet spot at the top
+  of the flint scores best; then steady speed through the flint and a medium follow-through. So a set at the top is still rewarded, and a
+  smooth strike coming in from above can be perfect if it starts in that zone.
+  THE SPARK METER (Tom, 09:45: "should we have like a amount of sparks that need, and then like however many perfect strokes it takes, or
+  however many imperfect strokes it takes"): a hidden meter on the tinder; each stroke adds by its grade, the tinder catches when it is full.
+  Starting numbers (C): about 3 perfect, about 6 good, a dozen or more poor. Shown as tinder that glows more as it fills; no bar, no numbers.
+  THE STREAK (Tom, 09:45: "Maybe not all at once, but definitely like maybe if you got like two or three in a row, it would get you a really
+  good bonus"): no catch from one stroke (replaces 09:02's "one smooth swipe can be the one" and Claude's instant-catch idea); two or three
+  perfect strokes in a row give a big bonus to the meter. Tom (09:46): "Yes" to all three.
+- The stroke's speed (09:47 to 09:48): Tom: "something that's almost a little bit frustratingly slow, but in under pressure". Claude: the perfect
+  speed slower than instinct (a phone swipe is a fast flick; a calm, steady drag wins; the race makes you rush). Tom (09:48): "just make the
+  starting point whatever you think based on industry standard numbers. And then we can, on this next pass, build a little ... swipe test
+  for me ... so you can record."
+  Starting point (C): judged as the time the blade takes across the flint, not pixels (so any phone is the same): perfect about 0.4 to 0.65
+  seconds, good about 0.25 to 0.9, anything faster or slower poor. A flick takes well under 0.2.
+  THE SWIPE TEST (in the next build): a small page where Tom strokes the flint as in the game; each stroke's start, time across, evenness and
+  follow-through are recorded and shown live (and kept for Claude to read), so the bands are set from his real strokes.
+  Tom (09:48): "And that can be just like a, a lab, like test environment." A lab page apart from the game, not part of SURVIVE itself.
+- The build list (09:49, read out) and Tom (09:50): "add it to the build." The fixes list (HANDOFF, "FIXES TO DO") joins this build: hiding in
+  the island's own rocks and logs; the fire-making practice as a roped-off zone; fire-making sounds; the two unreliable tests
+  (bot_torch_test, crab_test); the corner pass on the chart's tracks. Waiting on "build".
+- The hammock (09:39, asked, not decided): "How hard would it be for the hammock to be parallel with the rope? ... No matter what angle you
+  put it at". Checked (Claude): the rope is drawn at any angle, but the hammock's picture is one sideways drawing (story_art.js hammock_h),
+  so on a steep or slanted rope it sits crossways. Fix offered: three more drawings (up-down and the two 45-degree slants), the nearest of
+  the four picked from the rope's direction, and the seated look to match. Small: one item in a build.
+  Tom (09:40): "yes." On the list: the hammock follows its rope (four drawings, nearest to the rope's angle; seated look to match).
+- Its size (09:40): "Hammock should be big enough to fit two clearly." Today it is one square with two sitting in it. To build: two squares
+  long along the rope, one seat each (so the two are seen side by side); both squares block, the rope still never does. (Claude's reading.)
+  Tom (09:40): "About the size of the bench, maybe a little bigger." The bench is two squares: the hammock two squares, drawn a touch
+  longer than the bench (its ends reaching a little past).
+- Taking it down (09:41, asked): "How do you take it down and relocate it?" Checked (Claude): a player cannot today; only the host's Break or
+  Zorro's sword brings it down, rolled up on the ground where it hung; then anyone picks it up and hangs it anew. Offered: a player takes it
+  down himself (empty-handed at it, nobody in it: it unties and comes rolled up into his hands), then hangs it anywhere in camp. Asked.
+  Tom (09:42): "Yeah, do you think pressing and holding A2 would be the right button? Does that make sense?" Claude: yes. The standard is
+  A2 at a placed thing takes it (a chair, a container); a tap of A2 at the hammock already takes its pillow off, so the HOLD is free and
+  deliberate (no accidental take-down). Decided: hold A2 at the hammock, empty-handed, nobody in it: it unties and comes rolled up into your
+  hands, to hang anywhere in camp.
+  The pillow (09:43, Tom): "it would have to either drop to the ground or go into the backpack." (Replaces Claude's "comes with it".)
+  Claude's pick (C): into the backpack if there is room, else it drops at your feet, the way a spear's fish go in as far as there is room.
+  Tom (09:43): "Yes." Decided.
+
+
 ### 2026-12-14, 08:25 (call): the host's race did not open. A BUG, FIXED (batch 10)
 - Tom: "I see the host there now, but it didn't take me to the game. It just took me back onto the map where my player was."
 - Cause: his own game was not yet stepped into when he pressed GO. The race screen opened while it was still being set down on the map, and
