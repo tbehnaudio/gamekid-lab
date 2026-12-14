@@ -6389,6 +6389,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 21:56 (call): fire-making, you see your rival. A DECISION, NOT BUILT
+- Tom: "You should be able to see your opponent because that's the way it works on the show." Your own fire fills the screen; a small
+  bar at the top shows how high the rival's flame is, with their name. The host sees both fires.
+
 ### 2026-12-13, 21:55 (call): fire-making, how long a race takes. A DECISION, NOT BUILT
 - Claude's pick; Tom: "Yeah, we'll go with that." About 3 minutes for a good player, about 5 for a slow one. A dial (the pace curve is
   tuned to it).
