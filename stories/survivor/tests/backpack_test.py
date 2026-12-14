@@ -41,7 +41,7 @@ with sync_playwright() as p:
     pg.click("#tools [data-tool=players]"); pg.wait_for_timeout(300)
     if ev("() => document.body.classList.contains('shut')"): pg.click("#tools [data-tool=players]"); pg.wait_for_timeout(300)
     if not ev("() => !!document.querySelector('#pback')"): ev("(w) => [...document.querySelectorAll('#tab-cast .item')].find(r => r.querySelector('.t').textContent === w).click()", me); pg.wait_for_timeout(800)
-    frame().evaluate("() => { G.survivorJournal.pages()[0] = 'Vote Lee tonight.'; G.survivorWire && (G.survivorWire.lastSent = ''); }"); pg.wait_for_timeout(1500)
+    frame().evaluate("() => { G.survivorJournal.add({ text: 'Vote Lee tonight.' }); G.survivorWire && (G.survivorWire.lastSent = ''); }"); pg.wait_for_timeout(1500)
     pg.click("#pback"); pg.wait_for_timeout(500)
     jp = ev("() => [...document.querySelectorAll('#packview [data-jpage]')].map(r => r.textContent)")
     ok("Backpack, in the card: the host and crew read their journal (Tom, 2026-12-11)", len(jp) == 1 and "Vote Lee tonight." in jp[0] and "page 1" in jp[0], jp)

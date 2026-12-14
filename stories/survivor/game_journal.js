@@ -1,22 +1,53 @@
-/* THE JOURNAL (Tom, 2026-12-11: "Yes, simple journal would be good"). Every player has one, in the backpack. A few pages to write on, and at
-   the back the players' key: two sheets, what pays and what things cost ("like Settlers of Catan"; "It'll live in the journal ... first two
-   pages ... or maybe the last two"). Who reads it (Tom, 16:12): "the journal is open to the host and the crew. But I think the journal is
-   also viewable to anyone who looks in your backpack, just like in real life." It cannot be taken or stolen ("I don't think the water bottle
-   or the map or the journal should be stolen"): it has no way out of the backpack.
-   THE KEY SAYS TWO THINGS AND NO MORE (Tom, about 17:00: "That's exactly right"): what each activity pays and what each build costs. Nothing on
-   looking into backpacks, taking mats and pillows, the room in the hut or what is under the water: those are found by playing.
-   Rules only: the numbers are read from catalog.js when a sheet is opened, so the key is never out of date. The picture: story_art.js
-   (the item 'journal'). The box you type in is the page's own (a phone needs its keyboard): built here, the only thing this file puts on the page.
-   data.js calls this (window.SURVIVOR_G_JOURNAL). HOST: what this file reads of data.js. */
+/* THE JOURNAL (Tom, 2026-12-11: "Yes, simple journal would be good"). Every player has one, in the backpack. At the back the players' key:
+   two sheets, what pays and what things cost ("like Settlers of Catan"). THE KEY SAYS TWO THINGS AND NO MORE (Tom, 2026-12-11, about 17:00):
+   what each activity pays and what each build costs, read from catalog.js when a sheet is opened, so it is never out of date.
+   THE JOURNAL AS A BOOK (Tom, 2026-12-13, 11:12 to 16:24; built 18:51, "Both are good. Build."):
+     - full screen, like a real book: one page at a time, the oldest first, the newest at the back; turned by swipe or left and right
+     - every page stamped by itself with who wrote it and the island's day and time ("Day 4, 3:15 PM"); always signed, for now
+     - your own notes, and what reaches you: tree mail to your tribe and the host's messages to you, each a page, in the one time order
+     - the blank page at the back: A (or the quill in the corner) and the phone's keyboard; done, it is a page
+     - hold A2 on a page: torn out, into your hand as a note (a wrapped parcel), gone from the book (data.js does the hand: HOST.tearOut)
+     - private: only you and production read it (no longer shown to whoever looks in your backpack: 2026-12-13, 11:12 on)
+   It was: four fixed pages to type in, picked from a list of words (G.ask). A page from before is kept, as one of your own.
+   Rules only. The picture: story_art.js (G.SURVIVOR_VIEW.book). The box you type in is the page's own (a phone needs its keyboard): built
+   here, the only thing this file puts on the page. data.js calls this (window.SURVIVOR_G_JOURNAL). HOST: what this file reads of data.js. */
 window.SURVIVOR_G_JOURNAL = function (HOST) {
   'use strict';
   const G = window.G, CAT = window.SURVIVOR_CATALOG, J = CAT.TUNE.journal;
-  const pages = () => { const f = HOST.F(); if (!Array.isArray(f.diary)) f.diary = []; while (f.diary.length < J.pages) f.diary.push(''); return f.diary; };
   const clean = t => G.sanitize(String(t || '').replace(/[{}]/g, '').replace(/\r/g, '')).slice(0, J.letters);
-  const written = () => (HOST.F().diary || []).some(t => t && t.trim());
-  /* what another reads: the pages that have words, one after another */
-  const text = d => (d || []).map((t, i) => t && t.trim() ? 'Page ' + (i + 1) + '\n' + t.trim() : '').filter(Boolean).join('\n\n');
+  const me = () => HOST.meName();
+  /* YOUR OWN PAGES: f.book [{ id, t, by, text }]. The four pages of before (f.diary) and notes once kept in the backpack (f.notes, a found
+     note in f.finds) come in once, as pages. */
+  function own() {
+    const f = HOST.F(); if (!Array.isArray(f.book)) f.book = [];
+    if (Array.isArray(f.diary) && f.diary.some(t => t && t.trim())) { f.diary.forEach((t, i) => { if (t && t.trim()) f.book.push({ id: 'd' + i + Date.now().toString(36), t: Date.now() - (f.diary.length - i) * 1000, by: me(), text: t.trim() }); }); }
+    if (Array.isArray(f.diary)) delete f.diary;
+    if (Array.isArray(f.notes)) { f.notes.forEach((t, i) => f.book.push({ id: 'n' + i + Date.now().toString(36), t: Date.now() - 500 + i, by: '', text: t || '' })); delete f.notes; }
+    if (Array.isArray(f.finds) && f.finds.some(n => n.item === 'note')) { f.finds.filter(n => n.item === 'note').forEach((n, i) => f.book.push({ id: 'f' + i + Date.now().toString(36), t: Date.now() - 400 + i, by: '', title: n.name || '', text: n.text || '' })); f.finds = f.finds.filter(n => n.item !== 'note'); }
+    return f.book;
+  }
+  /* WHAT REACHES YOU (Tom, 11:12 on: "the journal is where your messages are going to be viewed"; 13:56: "the journal will track tree mail"):
+     the season's Talk list, what is to you: tree mail to your tribe or everyone, the host's messages to you. Read where it is kept. */
+  function mail() {
+    const S = HOST.crew && HOST.crew.season, f = HOST.F(), mine = f.me || {}, gone = f.bookGone || [];
+    if (!S || !Array.isArray(S.talk)) return [];
+    return S.talk.filter(q => q.text && ((q.kind === 'mail' && (q.to === 'Everyone' || q.to === mine.tribe)) || (q.kind === 'dm' && q.to === (mine.name || me()))))
+      .map(q => ({ id: 'talk:' + q.t + ':' + q.kind, t: q.t, by: q.kind === 'mail' ? 'TREE MAIL' : 'THE HOST', text: q.text, mail: true })).filter(p => !gone.includes(p.id));
+  }
+  const pages = () => own().concat(mail()).sort((a, b) => a.t - b.t);
+  function add(p) { const b = own(); b.push(Object.assign({ id: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e4), t: Date.now(), by: me(), text: '' }, p)); HOST.wire.lastSent = ''; if (G.autosave) G.autosave(); }
+  function remove(p) { const f = HOST.F(); if (p.mail) { (f.bookGone = f.bookGone || []).push(p.id); } else f.book = own().filter(q => q.id !== p.id); HOST.wire.lastSent = ''; if (G.autosave) G.autosave(); }
+  /* THE STAMP: the island's day and time (Tom, 16:21: "Day 4, 3:15 PM", by the season clock, not the real date). The island's day (TUNE.clock.day
+     hours) is read as 6 AM to 6 PM and its night as 6 PM to 6 AM. */
+  function stamp(t) {
+    const S = HOST.crew && HOST.crew.season, C = Object.assign({}, CAT.TUNE.clock, (S && S.clock) || {}), H = 3600000;
+    const t0 = C.start != null ? C.start : ((S && S.begunAt) || t), dayMs = Math.max(0.25, C.day) * H, nightMs = Math.max(0.25, C.night) * H, cyc = dayMs + nightMs;
+    const into = (((t - t0) % cyc) + cyc) % cyc, hrs = into < dayMs ? 6 + into / dayMs * 12 : 18 + (into - dayMs) / nightMs * 12;
+    const day = Math.max(1, Math.floor((t - ((S && S.begunAt) || t0)) / cyc) + 1), h24 = Math.floor(hrs) % 24, m = Math.floor((hrs % 1) * 60);
+    return 'DAY ' + day + ', ' + ((h24 + 11) % 12 + 1) + ':' + String(m).padStart(2, '0') + (h24 < 12 ? ' AM' : ' PM');
+  }
   const slot = () => ({ icon: 'journal', n: 1, name: 'JOURNAL', journal: true, free: true });   // free: it takes none of the nine squares
+  const written = () => own().length > 0;
   const num = v => String(Math.round(v * 100) / 100);
   const low = s => String(s || '').toLowerCase(), cap = s => { s = low(s); return s.charAt(0).toUpperCase() + s.slice(1); };
   /* SHEET ONE: what pays. By the hour, then by the deed. */
@@ -44,11 +75,11 @@ window.SURVIVOR_G_JOURNAL = function (HOST) {
     return ['CHEAPEST FIRST', '(camp points)'].concat(all.map((b, i) => [cost(b), i, b]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(q => row(q[2]))).join('\n');
   }
   /* the box you type in. One page, its letters counted, DONE. */
-  function write(n, was) {
+  function write(title, was) {
     return new Promise(done => {
       const el = (tag, css, txt) => { const e = document.createElement(tag); e.style.cssText = css; if (txt != null) e.textContent = txt; return e; };
       const box = el('div', 'position:fixed;inset:0;z-index:90;background:#2a2118;display:flex;flex-direction:column;gap:8px;padding:10px;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace'); box.id = 'jwrite';
-      const head = el('div', 'display:flex;justify-content:space-between;align-items:center;color:#f0e6c8;font-size:14px'), ttl = el('b', '', 'PAGE ' + n), cnt = el('span', 'opacity:.7', '');
+      const head = el('div', 'display:flex;justify-content:space-between;align-items:center;color:#f0e6c8;font-size:14px'), ttl = el('b', '', title), cnt = el('span', 'opacity:.7', '');
       const ta = el('textarea', 'flex:0 1 38vh;min-height:120px;resize:none;border:2px solid #8a6a3a;border-radius:4px;background:#f0e6c8;color:#2a2118;font:16px/1.35 ui-monospace,Menlo,Consolas,monospace;padding:8px;box-sizing:border-box;outline:none'); ta.id = 'jtext'; ta.maxLength = J.letters; ta.value = was || '';
       const ok = el('button', 'align-self:flex-end;min-width:120px;height:44px;border:0;border-radius:4px;background:#e0a030;color:#2a2118;font:bold 16px ui-monospace,Menlo,Consolas,monospace', 'DONE'); ok.id = 'jdone'; ok.type = 'button';
       const count = () => { cnt.textContent = ta.value.length + ' / ' + J.letters; }; count(); ta.addEventListener('input', count);
@@ -58,16 +89,59 @@ window.SURVIVOR_G_JOURNAL = function (HOST) {
       try { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) { /* no caret to place */ }
     });
   }
-  async function open() {
-    let idx = 0;
-    while (true) {
-      const d = pages(), rows = d.map((t, i) => (i + 1) + ' ' + (t && t.trim() ? t.trim().replace(/\s+/g, ' ').slice(0, 15).toUpperCase() : '')).concat(['WHAT PAYS', 'WHAT THINGS COST', 'BACK']);
-      const i = await G.ask(rows, { ui: 'journal', rows: Math.min(rows.length, 7), idx }); if (i < 0 || i === rows.length - 1) return;
-      idx = i;
-      if (i === d.length) await G.panel('WHAT PAYS', pays());
-      else if (i === d.length + 1) await G.panel('WHAT THINGS COST', costs());
-      else { const v = clean(await write(i + 1, d[i])); G.input.clear(); if (v !== d[i]) { d[i] = v; HOST.wire.lastSent = ''; HOST.tellMine(); G.autosave(); G.audio.sfx('select'); } }
-    }
+  /* THE BOOK, OPEN. view: what is drawn (story_art.js reads it through G.survivorBook). The leaves: your pages and what reached you, the
+     blank page, then the key's two sheets. */
+  let view = null, swipe = null, tapQuill = false;
+  const leaves = () => pages().map(p => ({ kind: 'page', p })).concat([{ kind: 'blank' }, { kind: 'sheet', title: 'WHAT PAYS', body: pays }, { kind: 'sheet', title: 'WHAT THINGS COST', body: costs }]);
+  const QUILL = { x: 134, y: 4, w: 22, h: 18 };                    // where the quill sits, in the picture's own pixels (story_art.js draws it there)
+  function look(L, i) { const l = L[i]; if (!l) return null;
+    return l.kind === 'page' ? { kind: 'page', by: l.p.by || 'A NOTE', when: stamp(l.p.t), title: l.p.title || '', text: l.p.text || '', n: i + 1, of: L.length - 3, mine: !l.p.mail && l.p.by === me() }
+      : l.kind === 'blank' ? { kind: 'blank', n: i + 1, of: L.length - 3 } : { kind: 'sheet', title: l.title }; }
+  function cue(l) { return !l ? '{B} CLOSE' : l.kind === 'blank' ? '{A} WRITE  {B} CLOSE' : l.kind === 'sheet' ? '{A} READ  {B} CLOSE' : 'HOLD {A2} TEAR OUT  {B} CLOSE'; }
+  async function writeNew() { const v = clean(await write('NEW PAGE', '')); G.input.clear(); if (v.trim()) { add({ text: v }); G.audio.sfx('select'); return true; } return false; }
+  async function open(at) {
+    let a2 = 0, L = leaves(), i = at === 'new' ? L.length - 3 : Math.max(0, L.length - 4);   // it opens on your newest page (or the blank page, for a new note)
+    view = { i, l: look(L, i), t: 0 }; G.busy = true; G.input.clear(); G.audio.sfx('select');
+    try {
+      if (at === 'new') { await writeNew(); L = leaves(); i = Math.max(0, L.length - 4); }
+      while (true) {
+        L = leaves(); if (i >= L.length) i = L.length - 1; view.i = i; view.l = look(L, i); view.cue = cue(L[i]);
+        await G.frame(); view.t++;
+        if (tapQuill) { tapQuill = false; if (await writeNew()) { L = leaves(); i = L.length - 4; } continue; }
+        if (G.input.held('a2') && L[i].kind === 'page') {         // HOLD A2: the page torn out (a tap does nothing: a hold is a deliberate act)
+          a2 = a2 || Date.now();
+          if (Date.now() - a2 >= 300) { a2 = 0; if (HOST.tearOut(L[i].p)) { remove(L[i].p); G.audio.sfx('bump'); while (G.input.held('a2')) await G.frame(); break; } }   // (the same hold must not then put it away again)
+        } else a2 = 0;
+        if (swipe) { const d = swipe; swipe = null; if (d < 0 && i < L.length - 1) { i++; G.audio.sfx('move'); } else if (d > 0 && i > 0) { i--; G.audio.sfx('move'); } continue; }
+        const b = G.input.pop(); if (!b) continue;
+        if (b === 'b' || b === 'start') break;
+        if (b === 'right' || b === 'down') { if (i < L.length - 1) { i++; G.audio.sfx('move'); } continue; }
+        if (b === 'left' || b === 'up') { if (i > 0) { i--; G.audio.sfx('move'); } continue; }
+        const l = L[i];
+        if (b === 'a') {
+          if (l.kind === 'blank') { if (await writeNew()) { L = leaves(); i = L.length - 4; } }
+          else if (l.kind === 'sheet') await G.panel(l.title, l.body());
+          else if (l.kind === 'page' && !l.p.mail && l.p.by === me()) { const v = clean(await write('YOUR PAGE', l.p.text)); G.input.clear(); if (v !== l.p.text && v.trim()) { l.p.text = v; HOST.wire.lastSent = ''; G.autosave(); G.audio.sfx('select'); } }   // your own page: its words can be changed (its stamp stays)
+          continue; }
+      }
+    } finally { view = null; G.busy = false; G.input.clear(); }
   }
-  return { slot, open, text, written, pays, costs, pages };
+  /* ONE PAGE, READ (Tom, 16:18: a note "should ... open it kind of like full screen, like a note, and then you can read it"): a note you face
+     or hold, or a parcel's inside. Any button closes it. */
+  async function read(p) {
+    view = { i: 0, l: { kind: 'page', by: p.by || 'A NOTE', when: p.t ? stamp(p.t) : '', title: p.title || '', text: p.text || '', one: true }, t: 0, cue: '{B} CLOSE' }; G.busy = true; G.input.clear(); G.audio.sfx('select');
+    try { while (true) { await G.frame(); view.t++; if (swipe) swipe = null; const b = G.input.pop(); if (b && b !== 'up' && b !== 'down' && b !== 'left' && b !== 'right') break; } } finally { view = null; G.busy = false; G.input.clear(); }
+  }
+  /* touch: a swipe turns the page; a tap on the quill starts a new page (Tom, 16:23: "a button for a new note that just takes you to the ... last page") */
+  let down = null;
+  addEventListener('pointerdown', e => { if (!view || e.target !== G.cv || document.getElementById('jwrite')) return; e.stopPropagation(); e.preventDefault(); const r = G.cv.getBoundingClientRect(); down = { x: e.clientX, y: e.clientY, gx: (e.clientX - r.left) * G.W / r.width, gy: (e.clientY - r.top) * G.H / r.height }; }, true);
+  addEventListener('pointerup', e => { if (!view || !down) return; const r = G.cv.getBoundingClientRect(), dx = e.clientX - down.x, px = dx * G.W / r.width, d = down; down = null;
+    if (Math.abs(px) > 18) { swipe = px; return; }
+    if (!view.l || view.l.one) { G.input.press && G.input.press('t:b', 'b'); G.input.release && G.input.release('t:b'); return; }
+    if (d.gx >= QUILL.x - 4 && d.gx <= QUILL.x + QUILL.w + 4 && d.gy >= QUILL.y - 4 && d.gy <= QUILL.y + QUILL.h + 4) tapQuill = true; }, true);
+  G.survivorBook = () => view;
+  G.survivorBookPages = () => pages().map(p => ({ id: p.id, by: p.by, text: p.text, when: stamp(p.t), mail: !!p.mail }));   // (tests)
+  addEventListener('load', () => G.overlays.push(function drawBook() { if (view && G.SURVIVOR_VIEW && G.SURVIVOR_VIEW.book) G.SURVIVOR_VIEW.book(view, QUILL); }));   // last, over everything (the picture: story_art.js)
+  const mine = () => own().slice().sort((a, b) => a.t - b.t).map(p => (p.by || 'A NOTE') + ', ' + stamp(p.t) + (p.title ? '\n' + p.title : '') + '\n' + (p.text || ''));   // for the host's card
+  return { slot, open, read, mine, text: () => '', written, pays, costs, pages, add, stamp, QUILL, view: () => view };
 };

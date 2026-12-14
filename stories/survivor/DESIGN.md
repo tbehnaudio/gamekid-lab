@@ -6389,6 +6389,15 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-13, 18:51, "Both are good. Build.": batch 3, the journal as a book. BUILT
+- **The book** (`game_journal.js`; the picture `story_art.js` book): full screen, cream page, leather cover, spine, the stamp (who, island day and
+  time), page number, the quill in the corner; pages turn with left/right or a swipe. Own pages (`f.book`), tree mail to the tribe or everyone and
+  the host's messages to you (read from the season's Talk list), one time order. The old four pages, backpack notes and found notes come in once.
+- **Tear out, notes as parcels** (`data.js` tearOut, survivorNoteA/NoteGrab): hold A2 on a page puts it in the hand as a note; a note set down
+  keeps its page and owner; A reads it (anyone), A2 takes it (owner, or anyone if unowned); hold A2 files it back. Offers carry the page.
+- **Private**: no longer shown to whoever looks in a backpack; the host's card still reads it.
+- Not in this batch: idols and advantages stay in the backpack (its GIVE stays). The art pass on the book comes later.
+
 ### 2026-12-13, 17:17, "Build": batch 2, events always close. BUILT
 - **On a journey is a standing, like On Exile** (`events.js` STANDINGS.journey; `crew.js` standOf: while `crew.jour` holds them). A
   challenge, Tribal, a swap and the merge leave them behind and say why ("On a journey") in their Left behind list; a tap brings them in

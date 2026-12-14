@@ -504,7 +504,7 @@
     plans: { icon: p => { p.rect(0, 1, 8, 6, IN); p.rect(1, 2, 6, 4, CR); p.rect(0, 1, 1, 6, WN); p.rect(7, 1, 1, 6, WN); p.px(2, 4, IN); p.px(3, 3, IN); p.px(4, 3, IN); p.px(5, 4, IN); p.rect(2, 5, 4, 1, PW); } },   // the shelter plans: a rolled sheet with a little roof drawn on it (Tom, 2026-12-13)
     snorkel: { icon: p => { p.rect(0, 2, 6, 4, IN); p.rect(1, 3, 4, 2, SK); p.rect(6, 3, 1, 2, IN); p.rect(7, 0, 1, 6, IN); p.px(7, 0, RB); p.px(2, 3, CR); } },   // a mask and its tube
     key:     { hold: false, icon: p => { p.rect(0, 1, 4, 4, IN); p.rect(1, 2, 2, 2, AM); p.px(1, 2, BT); p.rect(4, 2, 4, 2, IN); p.rect(4, 2, 3, 1, AM); p.rect(5, 4, 1, 2, IN); p.rect(7, 4, 1, 2, IN); p.px(5, 4, AM); } },   // a little brass key
-    note:    { hold: false, icon: p => { p.rect(1, 0, 6, 8, IN); p.rect(2, 1, 4, 6, BT); p.rect(3, 2, 2, 1, WN); p.rect(3, 4, 2, 1, WN); } },
+    note:    { icon: p => { p.rect(0, 1, 8, 6, IN); p.rect(1, 2, 6, 4, WN); p.rect(1, 3, 6, 1, CR); p.rect(3, 1, 1, 6, AM); p.px(4, 2, AM); p.px(2, 0, AM); } },   // A NOTE: a small parcel wrapped in leather and tied (2026-12-13); held, set down, carried
     coconut: { hold: false, icon: p => { p.disc(4, 4, 3, IN); p.disc(4, 4, 2, WN); p.px(3, 3, AM); p.px(5, 3, IN); } },
     wood:    { hold: false, icon: p => { p.rect(0, 2, 8, 2, IN); p.rect(1, 2, 6, 1, AM); p.rect(0, 5, 8, 2, IN); p.rect(1, 5, 6, 1, PE); p.px(7, 2, WN); p.px(0, 5, WN); p.px(3, 4, IN); p.px(5, 4, IN); } },
     /* the trail torch (Tom, 2026-12-06 and 12-07): a green bamboo cane with a frond bound to its tip; lit, the frond burns */
@@ -1107,6 +1107,27 @@
       const o = (t >> 3) & 1 ? 0 : 1, w = wd * 16;
       G.rect(x - o, y - o, w + 2 * o, 1, EM); G.rect(x - o, y + 15 + o, w + 2 * o, 1, EM); G.rect(x - o, y - o, 1, 16 + 2 * o, EM); G.rect(x + w - 1 + o, y - o, 1, 16 + 2 * o, EM); },
     /* a thing held out to you: its picture over the giver's head, bobbing (2026-12-13) */
+    /* THE JOURNAL, OPEN (Tom, 2026-12-13, 16:17 to 16:24; 18:51: "clean, real-looking now ... art pass later"). A leather cover round a cream
+       page, the spine down the left, the stamp at the top (who, and the island's day and time), the words, the page's number, and the quill in
+       the corner (a new page). A turn: the page sweeps across from the side it came from. v: game_journal.js's view; Q: where the quill is. */
+    book(v, Q) { const C2 = G.C, l = v.l; if (!l) return;
+      G.rect(0, 0, 160, 144, IN); G.rect(2, 2, 156, 140, WN); G.rect(3, 3, 154, 1, PE);                       // the cover
+      G.rect(8, 6, 146, 132, IN); G.rect(9, 7, 144, 130, CR);                                                    // the page
+      G.rect(8, 6, 4, 132, WN); G.rect(12, 6, 1, 132, PE);                                                       // the spine
+      for (let y = 20; y < 128; y += 8) G.rect(16, y + 7, 132, 1, LV);                                          // faint lines, like a real notebook
+      if (!this._bk || this._bk.i !== v.i) this._bk = { i: v.i, from: this._bk ? Math.sign(v.i - this._bk.i) : 0, t: G.tick };
+      const turn = G.tick - this._bk.t;
+      if (l.kind === 'sheet') { G.text(l.title, 16, 10, IN); G.text(G.btn('A') + ' READ', 16, 30, RB); }
+      else if (l.kind === 'blank') { G.text('A NEW PAGE', 16, 10, RB); G.text(G.btn('A') + ' WRITE', 16, 30, IN); }
+      else { G.text(String(l.by).slice(0, 13).toUpperCase(), 16, 10, RB); G.text(l.when || '', 16, 19, WN);
+        const lines = (l.title ? [l.title.toUpperCase(), ''] : []).concat(G.wrap(l.text || '', 22)).slice(0, 12);
+        lines.forEach((t, k) => G.text(t, 16, 30 + k * 8, IN)); }
+      if (l.n) G.text(l.n + '/' + l.of, 150 - (String(l.n).length + String(l.of).length + 1) * 6, 130, WN);
+      if (!l.one) { const x = Q.x, y = Q.y; G.rect(x + 2, y + 15, 4, 2, IN);                                    // the quill: an ink nib, a long feather
+        for (let k = 0; k < 14; k++) { G.rect(x + 5 + k, y + 14 - k, 1, 1, IN); if (k > 2) G.rect(x + 6 + k, y + 14 - k, 2, 1, PW); if (k > 4) G.rect(x + 3 + k, y + 14 - k, 2, 1, LV); } }
+      if (turn < 8 && this._bk.from) { const w = Math.round(146 * (1 - turn / 8)), x = this._bk.from > 0 ? 154 - w : 8;   // the page turning over
+        G.rect(x, 6, w, 132, CR); G.rect(this._bk.from > 0 ? x : x + w - 1, 6, 1, 132, WN); }
+    },
     offer(x0, y0, id, t) { const ic = G.itemIcon(id); if (!ic) return; const x = x0 + 4, y = y0 - 11 - ((t >> 4) & 1); G.rect(x - 1, y - 1, ic.width + 2, ic.height + 2, IN); G.rect(x, y, ic.width, ic.height, CR); G.ctx.drawImage(ic, x, y); },
     /* a tribemate who has agreed: a small tick over their head */
     agreeTick(x, y) { const X = x + 4, Y = y - 9; G.rect(X - 1, Y - 1, 9, 8, IN); G.rect(X, Y, 7, 6, CR);
