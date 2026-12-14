@@ -6389,6 +6389,18 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-14, 12:18 (typed): fire-making's look and feel. LOGGED, NOT BUILT
+- The trail: "The actual game for the firemaking seems to have like lines on it when you're striking. It probably shouldn't have that ... I
+  get why that exists in the lab ... but in the game it probably shouldn't." So: no swipe trail in the game; the lab keeps it.
+- The angle (floated): "I do actually like the idea that the angle also of your swipe ending ... more or less that line facing or ... going
+  toward the target that could also be part of the stroke." Claude's offer: a fifth part of the grade, the swipe's direction at its end
+  (the follow-through) against the line from the rod's tip to the tinder: within about 20 degrees perfect, 40 good, beyond poor (C). Asked.
+- The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
+  yellow, brighter orange at the base and then ... a thin white outline ... pulse off of something when it lands perfect." So: no screen
+  shake; a good hit sends a burst up the flame (spark phase: the tinder flares), the base colours brighten for a moment, and a perfect one
+  gives a thin white outline that pulses outward.
+- He asked to hear more about the tuning and the order of the phases (answered in the chat).
+
 ### 2026-12-14, 11:37 (typed): spamming the shavings won. FIXED
 - Tom: "I think spamming the wood shaving as fast as you can still beats steady perfect pace."
 - He was right (Claude's sums): steady on pace takes 60 shavings at 1.6 to 3.4 s each, about 2.5 minutes; every off-pace shaving gave 0.3 of a
