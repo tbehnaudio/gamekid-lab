@@ -6509,6 +6509,23 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   merge DROPPED (rest mode replaces it, 2026-12-13); no pause before a stroke. The bench's pay for two: Tom, "we might have already tuned
   that. If you can check." Checked: it is tuned and BUILT, 1 an hour each for two, 2 hours a day (catalog.js TUNE.sleep.pair, pairHours;
   crew_score.js; the 12-13 economy run used the same). The 4 hours was an old test number. RULES' "TODO bench" fixed. No open loose ends.
+- 14:56 to 15:00 (call): **Advantages at Tribal, and the confessional channel. DECIDED IN OUTLINE, NOT BUILT.** Claude asked how advantages
+  are played (by hand, all built, or a mix). Tom: "in Survivor, there are timing rules when it comes to when a certain advantage can be
+  played." Claude (from the show, as far as known): Steal a vote and Block a vote before the vote starts; Extra vote and Shot in the Dark
+  at the booth; idols after the votes, before the read. Tom asked about Discord notifications (Claude: possible, by the bot or a webhook
+  kept off the page); then: "the only thing that should go into the log regarding this for the Discord plan should ... be ... their
+  Discord channel ... for the confessional ... when you want to play your idol or play your advantage before a tribal or something. You
+  tell the production in your confessional chat, so that's what we'll use. But ... the players ... have to be on the game in order to
+  play the game. That's their end of it. For the production, they need to have the tools just completely at their fingertips in the game
+  host mode, items, and all that, plus Discord side of it too ... move quick ... see a lot of things at once and see everything that they
+  need no matter what view they're in ... the host is supposed to be allowed to see more, and the players only ... see what they get to
+  see on their ... player screen ... a seamless way for Discord to handle the confessional ... for the different stuff, like the
+  different block a vote or the lose your vote ... all those rules have to be somehow like programmed into our tribal event."
+  Decided: (1) Discord plan: a player tells production they are playing an idol or advantage in their own confessional channel on
+  Discord; no notification system. (2) The advantage rules (Block a vote, Lose your vote, Steal, Extra vote, Shot in the Dark, the idol)
+  are programmed into the Tribal event, each in its own window by the show's timing; production plays them from the host's side and the
+  game does the counting. (3) Host and crew see everything quickly from any view; a player sees only their own screen.
+  To square (asked): 2026-12-03 put the idol's choice on the player's screen (a prompt the host fires); this puts the telling in Discord.
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
