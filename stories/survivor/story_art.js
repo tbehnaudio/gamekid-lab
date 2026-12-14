@@ -577,6 +577,7 @@
     bucket_1:  { hold: false, icon: p => { p.rect(1, 0, 6, 1, WN); p.px(1, 1, WN); p.px(6, 1, WN); p.rect(1, 2, 6, 6, IN); p.rect(2, 3, 4, 4, AM); p.rect(2, 5, 4, 2, TL); } },
     bucket_2:  { hold: false, icon: p => { p.rect(1, 0, 6, 1, WN); p.px(1, 1, WN); p.px(6, 1, WN); p.rect(1, 2, 6, 6, IN); p.rect(2, 3, 4, 4, TL); p.rect(2, 3, 4, 1, SK); } },
     /* THE HAMMOCK, rolled up (2026-12-13): a bundle of netting with its two ropes */
+    firekit:   { hold: false, icon: p => { p.rect(0, 5, 8, 3, WN); p.rect(1, 1, 1, 5, IN); p.rect(6, 1, 1, 5, IN); p.rect(1, 1, 6, 1, CR); p.rect(3, 4, 2, 2, RB); p.px(4, 3, AM); } },   // the fire-making kit: two posts, a rope, a little fire
     hammock:   { hold: false, icon: p => { p.rect(0, 3, 8, 3, IN); p.rect(1, 3, 6, 2, PE); p.px(2, 4, CR); p.px(4, 4, CR); p.px(6, 4, CR); p.px(0, 2, WN); p.px(7, 2, WN); p.px(0, 6, WN); p.px(7, 6, WN); } },
     canteen_f: { hold: false, icon: p => { p.rect(3, 0, 2, 2, IN); p.rect(1, 2, 6, 6, IN); p.rect(2, 3, 4, 4, TL); p.rect(2, 3, 4, 1, CR); p.px(3, 5, CR); p.px(6, 1, IN); p.px(7, 2, IN); } },
     rice:    { hold: false, icon: p => { p.rect(1, 4, 6, 3, IN); p.rect(2, 3, 4, 1, IN); p.rect(0, 5, 8, 2, IN); p.rect(1, 5, 6, 1, CR); p.rect(2, 4, 4, 1, CR); p.rect(1, 6, 6, 1, LV); p.px(3, 3, CR); p.px(2, 5, LV); p.px(5, 4, LV); p.px(4, 6, CR); } },   // a small heap of grains
@@ -1137,6 +1138,27 @@
       else { const ic = G.itemIcon && G.itemIcon(v.item); if (ic) G.ctx.drawImage(ic, x + 9, y + 5); }
       G.text(String(v.price), x + 26, y + 4, v.open ? RB : WN); G.text(v.lead ? String(v.lead).slice(0, 9).toUpperCase() : (v.open ? 'NO BID' : 'WAIT'), x + 26, y + 13, IN);
       G.text(String(v.mine), x + 4, y + h - 7, CR); },
+    /* FIRE-MAKING (2026-12-13, Tom's sketch of 13:17 to 13:18; stand-in art): a table; two posts and the rope; the fire under it, its flame
+       as high as v.flame; the flint propped on the left; the knife (where the finger has it); the shavings on the right; the flag on its axle,
+       up once the rope burns through; the rival's flame in a bar at the top; in practice, the time. Words: names and numbers only. */
+    fireMake(v) { const L = v.L, f = Math.max(0, Math.min(1, v.flame)), ropeY = 30, fx = L.fire.x + L.fire.w / 2, base = 100;
+      G.rect(0, 0, 160, 144, SA); G.rect(0, 84, 160, 2, IN); G.rect(0, 86, 160, 58, WN); G.rect(0, 86, 160, 3, PE);   // the night behind, the table
+      [[44, 'l'], [112, 'r']].forEach(([x]) => { G.rect(x, ropeY - 4, 4, base - ropeY + 4, IN); G.rect(x + 1, ropeY - 3, 2, base - ropeY + 2, AM); });   // the posts
+      if (v.phase !== 'done') G.rect(48, ropeY, 64, 1, CR); else { G.rect(48, ropeY, 22, 1, CR); G.rect(90, ropeY, 22, 1, CR); }   // the rope (burnt through)
+      const up = v.phase === 'done', ax = 120, ay = ropeY - 6; G.rect(ax, ay, 6, 1, IN); G.rect(ax + 2, up ? ay - 14 : ay, 1, up ? 14 : 10, IN); G.rect(ax + 3, up ? ay - 14 : ay + 4, 7, 5, RB);   // the flag on its axle
+      G.rect(fx - 12, base - 4, 24, 4, IN); G.rect(fx - 10, base - 3, 20, 2, BT);   // the tinder nest
+      if (v.phase === 'spark') { const t = v.tinder; if (t > 0) G.rect(fx - 3, base - 5, 6, 1 + Math.round(t * 3), AM); }
+      else { const h = 6 + Math.round(f * (base - ropeY - 4)), w = 8 + Math.round(f * 10), fl = (G.tick >> 2) & 1;   // the flame
+        G.rect(fx - (w >> 1), base - h, w, h, RB); G.rect(fx - (w >> 2), base - Math.round(h * 0.75) + fl, w >> 1, Math.round(h * 0.75), AM); G.rect(fx - 1, base - Math.round(h * 0.4), 2, Math.round(h * 0.4), BT);
+        if (v.flash) G.rect(fx - (w >> 1) - 1, base - h - 1, w + 2, 1, BT); }
+      v.flying.forEach(q => G.rect(L.pile.x - q.t * 3, L.pile.y + 6 - q.t, 3, 1, BT));   // a shaving on its way in
+      G.rect(L.flint.x, L.flint.y + 8, L.flint.w, 10, IN); G.rect(L.flint.x + 2, L.flint.y + 9, L.flint.w - 4, 8, PW); G.rect(L.flint.x + 2, L.flint.y + 9, L.flint.w - 4, 2, LV);   // the flint, propped
+      for (let i = 0; i < 9; i++) G.rect(L.pile.x + 2 + (i % 3) * 11, L.pile.y + 8 + Math.floor(i / 3) * 5, 9, 3, i % 2 ? BT : PE);   // the shavings
+      if (v.drag) G.rect(v.drag.x - 4, v.drag.y - 1, 8, 3, BT);
+      const k = v.knife; G.rect(k.x - 24, k.y - 1, 22, 3, CR); G.rect(k.x - 24, k.y + 1, 22, 1, LV); G.rect(k.x - 2, k.y - 2, 12, 5, IN); G.rect(k.x - 1, k.y - 1, 10, 3, WN);   // the knife: the blade, the handle
+      v.sparks.forEach(s => G.rect(Math.round(s.x), Math.round(s.y), 1, 1, s.life > 10 ? BT : AM));
+      if (v.rival) { const r = Math.max(0, Math.min(1, v.rival.flame || 0)); G.rect(4, 3, 102, 8, IN); G.rect(5, 4, 100, 6, PW); G.rect(5, 4, Math.round(100 * r), 6, RB); G.text(String(v.rival.name || '').slice(0, 8).toUpperCase(), 110, 4, CR); }
+      if (v.practice) G.text(Math.floor(v.secs / 60) + ':' + String(v.secs % 60).padStart(2, '0'), 4, 4, CR); },
     book(v, Q) { const C2 = G.C, l = v.l; if (!l) return;
       G.rect(0, 0, 160, 144, IN); G.rect(2, 2, 156, 140, WN); G.rect(3, 3, 154, 1, PE);                       // the cover
       G.rect(8, 6, 146, 132, IN); G.rect(9, 7, 144, 130, CR);                                                    // the page

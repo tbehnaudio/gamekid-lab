@@ -31,7 +31,7 @@ with sync_playwright() as p:
     pg.click("#tools [data-tool=run]"); pg.wait_for_timeout(500)
     if ev("() => document.body.classList.contains('shut')"): pg.click("#tools [data-tool=run]"); pg.wait_for_timeout(500)
     pg.click("#tab-live [data-ev=tribal]"); pg.wait_for_timeout(300); pg.click("#tab-live [data-stage=talk]"); pg.wait_for_timeout(300)
-    ok("Talk at Tribal is voice only: no typing box (Tom, 2026-12-04)", ev("() => !document.querySelector('#tab-live #sayline') && !!document.querySelector('#evcall')"))
+    ok("Talk at Tribal is voice only: no typing box (Tom, 2026-12-04); the mic is the call box's (2026-12-13)", ev("() => !document.querySelector('#tab-live #sayline') && !!document.querySelector('#callbtn')"))
     pg.click("#tools [data-tool=gear]"); pg.wait_for_timeout(500); ev("() => document.querySelector('#tabs [data-tab=roster]').click()"); pg.wait_for_timeout(400)
     who = ev("() => document.querySelector('[data-player]').getAttribute('data-player')"); n0 = ev("() => CREWVIEW.crew.season.cast.length")
     ev("(w) => { const r = document.querySelector('[data-player=\"' + w + '\"]'); if (r && !r.classList.contains('open')) r.querySelector('.ptop').click(); }", who); pg.wait_for_timeout(300)
