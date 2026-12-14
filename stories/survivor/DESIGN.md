@@ -6406,6 +6406,12 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   Only the host moves them on (Tom: "The host would have to do it").
 - **The boat: landing sets it** (03:49, Tom: "Yeah, landing would set it"). Riding the host's boat lifts the edges; stepping off takes on
   the edge of the place landed at, the same as any move.
+  Walking into an area never changes your edge (Tom: "going in their area should be the only way of entering it ... you walking in
+  doesn't work"). The merge and events are host moves, so the same rule.
+- **No outline, no edge** (03:50, Tom: "Yes, that works"): put somewhere with no outline, a player walks freely until moved into one.
+  Tom: events should never list an area that is off limits or not bounded. Checked against the boat stops: every stop lies in an
+  outlined area, except **the Tavua north-east camp's stop, which lies just outside its camp's line** (to fix at the build). **The Mana
+  oval stop lies inside three outlines at once** (the oval, the challenge field, and the closed side), so which edge holds there is a question.
 
 ### 2026-12-14, 03:39 to 03:41 (call): carried by two, and crates join the list. DECISIONS, NOT BUILT
 - Searched first (Tom: "make sure we don't already have anything for this"): decided 2026-12-06 (the first to grab steers; the second
