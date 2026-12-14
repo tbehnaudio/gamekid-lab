@@ -6413,6 +6413,12 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Make a seventh button, and then when you press it, instead of the card coming from the bottom, it'll be a little card, a skinny one
   that comes from the upper right." Decided: a seventh button on the bottom bar (🎙️, muted or open shown on it); a tap slides a small,
   skinny card in from the upper right (Open the floor, Mute all, a row per player), over whatever is open, Events included.
+  Then (12:26): "when you press the cards on a different tab, it closes the one you're on ... that wouldn't have to happen with this ...
+  the controls would just stay there, and you could still ... go to the different tabs ... Those wouldn't be affected." Decided: the mic
+  card is not one of the tab cards; it stays open while the other six buttons open and close their cards as now.
+  Then (12:27): "just a normal button like they are, but ... with two states"; "a microphone with a red dot ... it's live"; "Or how about
+  just a gray dot? A gray dot instead of green ... That'll make more sense." Decided: the button looks like the other six; 🎙️ with a red
+  dot = live, with a gray dot = not live.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
   yellow, brighter orange at the base and then ... a thin white outline ... pulse off of something when it lands perfect." So: no screen
   shake; a good hit sends a burst up the flame (spark phase: the tinder flares), the base colours brighten for a moment, and a perfect one
