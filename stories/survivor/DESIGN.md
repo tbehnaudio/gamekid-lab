@@ -6389,6 +6389,12 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   "Yeah, let's break chairs and benches" too (a cheap repair from the heap; the table stands).
 - A storm closes the sea: anyone swimming or diving washes up on the nearest beach, and no one goes back in till it passes ("That works").
 
+### 2026-12-14, 10:53 (typed): "Right. Lit until snuffed only." BUILT (batch 12)
+- Even in the sea (Claude's pick, Tom's yes). Built: data.js torchTick no longer puts it out off the set; the torch stand keeps it lit
+  (c.lit by owner); computer players with a lit torch go straight to their seat at Tribal (crew.js torchAndSit); game_swim.js puts out only a
+  trail torch; the hint says "Lit until it is snuffed"; RULES. Tests: torch_stand_test (updated: stays lit; comes back out of the stand lit),
+  snuff, tribal_play, sweep_tribal.
+
 ### 2026-12-14, 10:33 (typed): the tribal torch stays lit until it is snuffed. A DECISION (the host's), NOT BUILT
 - Tom: "The players tribal torch needs to stay lit the whole time until snuffed by host. This is a host decision. [He] doesn't want people to
   have to keep relighting their torch every tribal. So he just wants it to be lit on the first tribal and then stay lit ... The players being

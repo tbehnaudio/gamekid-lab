@@ -232,7 +232,7 @@ See it all on `survivor_balance.html`.
 - TODO baskets: small costs 2 fronds (3 slots of 2), big costs 3 (3 slots of 3).
 
 ## Torches
-- Tribal torch: one a player in the whole world. Hands only. Lit only on the Tribal set, out as it leaves. Goes home with its player.
+- Tribal torch: one a player in the whole world. Hands only. Lit at Tribal's fire the first time, then lit until the host snuffs it, everywhere, even in the sea (the host's decision, 2026-12-14). A torch stand keeps it lit. Goes home with its player.
 - A snuffed torch stays at Tribal as a record. The host can bring a forgotten torch.
 - Trail torch: one bamboo (2026-12-10). Starts unlit. Lit at a camp fire or from another lit trail torch; each lighting burns one coconut husk from the lighter's pack. Burns 3 nights on one husk (Tom, 2026-12-11), then goes out at dawn. Cannot be destroyed. Hands only. Anyone can pick it up.
 - Husks: every coconut opened (on a rock, with the machete, or bashed) gives one husk into the pack. Computer players with no husk and a dark torch at camp knock down a coconut and open it for one.

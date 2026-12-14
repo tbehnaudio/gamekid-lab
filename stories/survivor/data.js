@@ -620,9 +620,9 @@
     const here = ISLAND.where(G.mapId, x, y), c = crew.things.find(q => q.kind === 'torchstand' && same(q, here)); if (!c) return;
     const f = F(), me = meName(), T = c.torches || (c.torches = []), cap = BUILDS.torchstand.holds, mine = T.indexOf(me);
     const done = () => { liftAt(c); layAt(c, thingTile(c)); crewSave(); wire.lastSent = ''; G.autosave(); };
-    if (/^torch/.test(f.hand || '')) { if (T.length >= cap) return say('The torch stand is full.'); f.hand = null; T.push(me); G.audio.sfx('move'); G.toast('TORCH IN THE STAND ' + T.length + ' OF ' + cap); return done(); }
+    if (/^torch/.test(f.hand || '')) { if (T.length >= cap) return say('The torch stand is full.'); (c.lit || (c.lit = {}))[me] = f.hand === 'torch_l'; f.hand = null; T.push(me); G.audio.sfx('move'); G.toast('TORCH IN THE STAND ' + T.length + ' OF ' + cap); return done(); }
     if (TRAIL[f.hand]) return say('The stand is for tribal torches.');
-    if (mine >= 0) { if (f.hand && !stow(true)) return; T.splice(mine, 1); f.hand = 'torch'; G.audio.sfx('select'); G.toast('YOUR TORCH'); return done(); }
+    if (mine >= 0) { if (f.hand && !stow(true)) return; T.splice(mine, 1); f.hand = c.lit && c.lit[me] ? 'torch_l' : 'torch'; if (c.lit) delete c.lit[me]; G.audio.sfx('select'); G.toast('YOUR TORCH'); return done(); }
     return say('A torch stand. ' + T.length + ' of ' + cap + '.');
   }
   /* SITTING IN A CHAIR (Tom, 2026-12-03: "if it's in a day cycle ... you put him on a chair. And the chair is like your mat for the day
@@ -1946,13 +1946,13 @@
   /* TORCHES THAT WAIT FOR FREE HANDS, AND THE TRIBAL TORCH GOING OUT AT CAMP (Tom, 2026-12-07). A torch the host gives, or one handed
      back at Tribal while the hands were full, cannot go in the backpack any more: it comes to hand the moment the hands are free.
      And: "It goes home with them after every tribal", and, a minute later, "tribal torch goes out as soon as they exit the set." So it
-     burns only on the Tribal set (the set's own ground and a few tiles round it): lit at Tribal's fire, out as you leave. */
-  const onSet = (x, y) => { for (let dy = -3; dy <= 3; dy += 3) for (let dx = -3; dx <= 3; dx += 3) if (G.tribalTileAt(x + dx, y + dy)) return true; return false; };
+     burned only on the Tribal set, out as you left. REPLACED 2026-12-14, 10:33 (the host's decision; Tom: "lit on the first tribal and then stay
+     lit"; 10:53: "Lit until snuffed only"): lit once at Tribal's fire, it stays lit everywhere, even in the sea, until the host snuffs it. */
   const HANDS_ONLY = CAT.VIEWS.HANDS_ONLY();
   G.overlays.unshift(function torchTick() {
     if (G.tick % 20 || G.state.scene !== 'world' || !G.S || G.busy) return; const f = F();
     if (!f.hand) { const id = HANDS_ONLY.find(k => f[k] > 0); if (id) { f[id]--; f.hand = id; wire.lastSent = ''; G.autosave(); } }
-    if (f.hand === 'torch_l' && G.islandPlace && !f.seat && G.tribalTileAt) { const at = G.islandPlace(); if (at.out && !onSet(at.x, at.y)) { f.hand = 'torch'; G.audio.sfx('bump'); G.toast('YOUR TORCH IS OUT'); wire.lastSent = ''; G.autosave(); } }
+    /* (2026-12-14, 10:33, the host's decision: the tribal torch stays lit until it is snuffed. It no longer goes out as you leave the set.) */
   });
   const holdable = id => !!WORD[id] && NOT_HELD.indexOf(id) < 0;
   const HAND_HINT = {
@@ -1961,7 +1961,7 @@
     fish: 'Cook it at the fire for a fuller belly.', grub: 'Cook it at the fire, or press {A} to eat it raw.', snail: 'Cook it at the fire.', crab: 'Cook it at the fire.',
     cassava: 'It has to be cooked. Take it to the fire.', chicken: 'It has to be cooked. Take it to the fire.', egg: 'Cook it at the fire.',
     wood: 'For the fire. Face it and press {A}.', bamboo: 'For building. BUILD is in the backpack.',
-    torch: 'Your torch. Dip it in the fire at Tribal Council.', torch_l: 'Lit. At Tribal, put it in the holder behind a stump, then sit.'
+    torch: 'Your torch. Dip it in the fire at Tribal Council.', torch_l: 'Lit until it is snuffed. At Tribal, put it in the holder behind a stump, then sit.'
   };
   const hand = () => F().hand || null;
   const front = () => { const P = G.player, d = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[P.dir]; return { x: P.tx + d[0], y: P.ty + d[1] }; };

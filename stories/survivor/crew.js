@@ -858,7 +858,7 @@
   function torchAndSit(e, S, snapNow) {
     const p = e.p, seat = e.mark, sit = () => { p.torch = 'lit'; sitDown(p, seat); };
     const dipThenSit = () => { const toSeat = () => { p.torch = 'lit'; if (!routeTo(p, seat)) sitDown(p, seat); else p.then = () => sitDown(p, seat); }; if (e.dip && routeTo(p, e.dip)) p.then = () => { p.dir = e.dip.face; p.torch = 'lit'; setTimeout(toSeat, 500); }; else toSeat(); };   // a moment at the fire: the dip
-    if (p.torch) { e.noTorch = false; return snapNow ? sit() : dipThenSit(); }
+    if (p.torch) { e.noTorch = false; if (snapNow) return sit(); if (p.torch === 'lit') { if (!routeTo(p, seat)) sitDown(p, seat); else p.then = () => sitDown(p, seat); return; } return dipThenSit(); }   // lit already (it stays lit till snuffed, 2026-12-14): straight to the seat
     const g = torchNear(S, p); if (!g) { e.noTorch = true; return; }
     e.noTorch = false; torchClaim.add(g);
     const take = () => { crew.ground = (crew.ground || []).filter(q => q !== g); p.torch = g.item === 'torch_l' ? 'lit' : 'unlit'; save(); };
