@@ -2131,7 +2131,9 @@
         c3.appendChild(l); const two = fin.filter(n => !safe.includes(n));
         const b = big('🔥 GO: ' + esc(two.join(' v ')), 'warn', () => fireGo(two), 'firego'); b.disabled = safe.length !== 2 || two.length !== 2;
         big('Turn fire-making off', 'quiet', () => { es.fire = false; done.fire = true; renderPanel(); }, 'fireoff'); return; }
-      if (!R.won) { stat(R.who.map(n => '<b>' + esc(n) + '</b> ' + Math.round(100 * (R.flames[n] || 0)) + '%').join('<br>'), 'firestat'); return; }
+      if (!R.won) { stat(R.who.map(n => '<b>' + esc(n) + '</b> ' + Math.round(100 * (R.flames[n] || 0)) + '%').join('<br>'), 'firestat');
+        if (R.who.every(n => dropped(people.find(q => q.who === n)))) big('Start over', 'quiet', () => { crew.fireRace = null; save(); say('The fire race starts over.'); renderPanel(); }, 'fireover');   // both dropped: once they are back, the host starts it over (2026-12-15, 11:52)
+        return; }
       const loser = R.who.find(n => n !== R.won); stat('<b>' + esc(R.won) + '</b> makes fire.', 'firestat');
       if (!snuff && !waitingBoot() && !(crew.season.cast.find(c => c.name === loser) || {}).jury) { const c = crew.season.cast.find(q => q.name === loser);
         if (c && !c.out) big('🔥 ' + esc(loser) + ': bring your torch', 'warn', () => { c.out = true; stripPlayer(loser); snuffBring(loser); renderPanel(); }, 'fireout'); }
