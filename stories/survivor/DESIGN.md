@@ -6657,6 +6657,47 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   advantages. I feel like computer players are mostly there just to test the economy ... and that's about all I care about right now."
   Decided: they play camp life by the real rules so the economy numbers come out right; idols, advantages and Tribal play are not their
   job. Replaces RULES' TODO for their hidden powers.
+- 04:50 (call): **Exile's supplies stay on Exile.** Tom asked for questions for the build. Claude: on the show, as far as known, the supplies
+  stay for the next person; pick: the pot, machete and flint stay in the crate on Exile Beach, refilled for the next exile, never taken
+  home. Tom: "Yeah, that works." Decided.
+  Tom: "Or should they disappear? ... if somebody else goes to exile in the same season ... wouldn't the system accidentally populate
+  another crate there?" Claude: one crate only, it stays and refills, so a second never comes. Kept.
+- 04:51 (call): **An exiled player earns by what they do there.** Claude's options: nothing on Exile, or what they make there (a fire with
+  the flint, sitting, resting) paid as at camp, alone (Claude's pick). Tom: "Correct. They'll still be able to earn." Decided.
+  Tom: "But they wouldn't earn any points from their tribe." Decided: nothing from the tribe's camp while away (no share of its fire,
+  seats or shelter); only what they make on Exile themselves.
+- 04:52 (call): **Safety without power: straight back to camp.** Claude (the show, as far as known: they leave Tribal before the vote and go
+  back to camp alone): a boat home at once, or wait off the set. Tom: "Yeah, stick true to the show." Decided: after the walk-up they
+  leave the set and a boat takes them home at once (the trip home already built); the rest come back later.
+- 04:52 to 04:56 (call): **A research pass on the order (Tom: "do a research pass to make sure we have all that in the right order").**
+  Matches the show: Safety without power before the votes are cast, back to camp, no vote; Steal a vote at Tribal before the vote; Extra
+  vote and Shot in the Dark at the booth; the idol after the votes, before the read. The catch: Block a vote, since season 49, must be
+  played before leaving for Tribal, by telling production. Decided (Tom: "Yeah, that sounds right"): (1) a fourth timing in the builder,
+  BEFORE TRIBAL (tell production), Block a vote's default: the player tells production in their confessional and the host sets the block
+  before the vote opens; (2) an extra vote counts in the first vote only, not in a revote (as the show played it). Tom: "when the person who
+  got their vote blocked goes into the voting booth, it will not let them vote ... they'll have a message that says your vote has been
+  blocked." Decided: the blocked player still walks to the booth and reads YOUR VOTE HAS BEEN BLOCKED, and no vote is cast. NOT BUILT.
+  - 04:57: Tom: "It needs to be how the show does it." Claude had said, from memory, that the show's blocked player never goes up; checked,
+    that was wrong: on the show the blocked player gets up to vote and finds the YOUR VOTE IS BLOCKED message, seen only by them, and it
+    does not say who blocked them. So Tom's way is the show's: kept, and the message never names who blocked them.
+  - 04:58 to 04:59: a fan wiki says the block extends to a revote if there is a tie. Asked; Tom: "Maybe it can be an option. when you set
+    the advantage." Decided: the builder has THROUGH A REVOTE (yes or no) for a vote advantage. Claude's defaults (C): Block a vote yes
+    (the show's), Extra vote no (as decided 04:56).
+  - 05:00 to 05:03: a deeper research pass (Tom: "determine if the blocked voter actually goes to the booth and is told at that time ...
+    or ... told by the host before walking up ... or if the host says that before anyone walks to the booth"). Found: two versions on the
+    show. The old one (Heroes vs. Healers vs. Hustlers to early Survivor 47): played AT Tribal, the holder says aloud whom they block, before
+    the votes are cast. The current one (since its second showing in Survivor 47; Survivor 48 and 49): played BEFORE Tribal, through
+    production, and the target finds out only when they enter the voting booth (Survivor 48: "At the voting booth, Sai learns that her vote
+    has been blocked"). Nobody else is told, and it does not say who. So the logged way is the show's current way. Kept.
+  - 05:01 to 05:02: Tom: "I don't want extra vote to be default ... revote" (it is not: only Block carries through a revote by default).
+    Then: both versions of Block a vote, logged and built; neither is played at the booth ("what if you vote before?"). Tom: "both versions
+    should be logged and built and then the modern ... way will be the default". Decided: Block a vote has two timings in the builder:
+    BEFORE TRIBAL (the default, the modern way: told to production, the blocked player finds out at the booth) and BEFORE THE VOTE at Tribal
+    (the old way: played at the "Before the vote" button, everyone hears who is blocked, and that player's booth also says so).
+- 05:03 (call): **An Extra vote cancels a block (the show since Survivor 47).** Found in the research pass (also: Steal a vote must be played
+  before anyone writes a vote; an Extra vote counts like any other and an idol cancels it: both as built). Tom: "yes it should work the
+  show's way because they should be allowed to use their advantages with their advantage timing". Decided: a blocked player holding an
+  Extra vote reads YOUR VOTE HAS BEEN BLOCKED at the booth, then is asked PLAY EXTRA VOTE?; played, they cast one vote. NOT BUILT.
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
@@ -8593,3 +8634,39 @@ all the work in a batch.")
 - 165 tests. Fixed fixtures only: computer players in the bot tests get the casual torch share (the new 5 to 6 sent them to torches first);
   clear spots looked for on the whole island, or 3 by 3 (the woods left fewer open 5 by 5 squares by the start); the fire score is keyed by
   the tribe's colour.
+
+### 2026-12-15, 05:10 (call): everyone votes at once. LOGGED, NOT BUILT
+- Tom: "they release everybody at the same time ... the host doesn't have to send everyone one by one, right? He could just press send everyone to vote, and then from everyone's screen, it could just look like they're the only one getting up to vote, everyone else is sitting down." Default: send everyone. One at a time stays as an option. The host sees who is at the booth, voted, or Away.
+
+### 2026-12-15, 05:13 (call): a confessional in the booth. LOGGED, NOT BUILT
+- Tom: "a confessional button inside the voting booth so that they could give a little like five second thing ... a limit to how long they could make that message ... they don't get any retries ... it's one take and then, uh, that's it." 5 seconds (C). Recorded by the game (it holds the limit and the one take), then posted to their Discord confessional channel.
+
+### 2026-12-15, 05:14 (call): Shot in the Dark shown at the idol call. LOGGED, NOT BUILT
+- On the show the player presents the unopened scroll when the host asks for idols or advantages, before the read. Tom: "yes it should be done the way the show does it". Drop the 🎯 button; at 🗿 Idols and advantages they get SHOW YOUR SHOT IN THE DARK, walk up, hand it over; the host opens it.
+
+### 2026-12-15, 05:16 (call): the revote, same system. LOGGED, NOT BUILT
+- Tom: "the revote should just use the same system right why why build it twice". One press sends everyone who can vote; the booth list shows only the tied. Read order stays as built (Tom: "it already does that").
+
+### 2026-12-15, 05:17 (call): confessional for all; one booth. LOGGED, NOT BUILT
+- Tom: "they should still get the confessional" (blocked, lost vote, Shot in the Dark). Tom asked whether events build things twice: the booth, walk-up, boats and rocks are already shared; to merge in the next build: the Shot in the Dark reveal into the walk-up, the booth for many at once, the Exile ballot on the same booth.
+
+### 2026-12-15, 05:18 (call): the jury vote, same booth. LOGGED, NOT BUILT
+- Tom: "Yes, they should get both." The jury is sent to vote at once and each juror gets the one-take booth confessional.
+
+### 2026-12-15, 05:20 (call): who sees the booth clips. LOGGED
+- Tom: "That's a function of the host. That will be what he does. The host will have access ... to all of the confessionals sorted in the Discord." The game only posts each clip to the player's confessional channel; nothing more to build.
+- 05:21, Tom: hosts post the week's story to Facebook (players agree to it), sometimes titling the week with a player's line; confessionals are mostly for the host and crew to enjoy, then archived or deleted; players may get access after. "The host will decide that ... we just need to build it so that it has the flexibility that he wants." Kept in Discord, so the host shares, opens, archives or deletes with Discord's own tools.
+
+### 2026-12-15, 05:23 (call): dropped at the booth. LOGGED, NOT BUILT
+- Tom: "they weren't planning on disconnecting. So I think it should not penalize them, and it should wait ... the game would need to ... be able to hold, and then the host could either continue to let them vote if they get back in, or the host could just cast the vote for them if they can get a hold of them." The vote waits; no random vote for a drop.
+
+### 2026-12-15, 05:24 (call): giving away the necklace. LOGGED, NOT BUILT
+- Research: the necklace can only be passed before the votes are cast; Jeff has stopped asking, the holder offers on their own. Tom: "or their immunity" (a give button like giving an idol). The holder gets GIVE IMMUNITY until Vote starts, same walk-up. An idol can already be played for someone else at the idol call.
+- 05:27, Tom: "they come into tribal wearing the necklace ... if they want to give it away, they have to have the option to press a button to go up to the host and give it to another player." Keeping it needs no press (the show no longer asks). The list shows only the others. An idol's list has their own name first.
+- 05:29, Tom: the hand-off (through the host or straight to the player) "We can iron that out later, but let's just build the system." For now, through the host's walk-up.
+
+### 2026-12-15, 05:30 to 06:40: batch 17, the ten items. BUILT
+- Tom: "Yes, build all 10 now." (1) Exile: one crate (pot, machete, flint), refilled each send; Send waits for a typed clue, which goes to the player's journal; a fire on Exile pays the exiled player (doer points); a stage Can't decide: Ballot (on each player's own booth) or Draw rocks. (2) Safety without power: walk-up, then a boat home. (3) Block a vote: Before Tribal (default; the host sets it on the Vote stage, 📜; only the blocked player learns, YOUR VOTE HAS BEEN BLOCKED) or Before the vote (announced). (4) The builder: Played has Before Tribal; Through a revote (Block yes, Extra vote no, Steal no (C)); a revote carries what holds through it. (5) Blocked with an Extra vote: PLAY EXTRA VOTE, one vote. (6) Shot in the Dark shown at 🗿 Idols and advantages; the 🎯 button is gone. (7) 🗳️ Send everyone to vote, also for the revote and the jury; each row's Send is one at a time. (8) A drop at the booth: the row says Dropped, Tally waits; Booth again or Cast. (9) The booth confessional: CONFESSIONAL or DONE after the vote, one take, 5 s (C); the clip shows in Talk, Confessionals. NOT BUILT: the Discord bot posting it; until then a reload keeps the line, not the sound. (10) 📿 the necklace on the Vote stage (after the merge); nobody can vote for its wearer; KEEP IT / GIVE IT in Before the vote; taken back at the next Challenge.
+- Not done: supplies taken from the Exile crate can still be carried home (the crate is refilled instead).
+- Tests: batch17_test.py, batch17_play_test.py; powers, novote_play, tribal_play, call_0541 updated.
+

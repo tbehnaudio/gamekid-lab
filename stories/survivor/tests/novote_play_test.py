@@ -120,7 +120,13 @@ with sync_playwright() as p:
     ok("at the booth: YOU HAVE NO VOTE, and no parchment to write on (%s)" % said, said and "NO VOTE" in said, said)
     pg.wait_for_timeout(1500)
     ok("it waits for them: still at the booth until they press", gf().evaluate("() => G.islandPlace()")['x'] == stand['x'] and "At the booth" in pg.inner_text("#tab-live"))
-    press_a(); pg.wait_for_timeout(500); press_a(); pg.wait_for_timeout(500)
+    press_a(); pg.wait_for_timeout(500)
+    for i in range(12):
+        if gf().evaluate("() => !!G.listUI && G.listUI.items.join() === 'CONFESSIONAL,DONE'"): break
+        if gf().evaluate("() => !!G.dlg"): press_a()
+        pg.wait_for_timeout(200)
+    ok("then the booth confessional is offered, even with no vote (2026-12-15)", gf().evaluate("() => !!G.listUI && G.listUI.items.join() === 'CONFESSIONAL,DONE'"), gf().evaluate("() => JSON.stringify([G.dlg && G.dlg.lines, G.listUI && G.listUI.items])"))
+    gf().evaluate("() => { G.input.press('t:down', 'down'); setTimeout(() => G.input.release('t:down'), 90); }"); pg.wait_for_timeout(300); press_a(); pg.wait_for_timeout(500)   # DONE
     for i in range(40):
         at = gf().evaluate("() => G.islandPlace()")
         if at['x'] == free['s']['x'] and at['y'] == free['s']['y']: break

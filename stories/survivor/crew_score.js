@@ -54,7 +54,11 @@
        highest level pays, moment by moment (firePaid). A fire away from any camp pays nobody, as before. */
     const paid = firePaid(now), seen = {};
     HOST.crew.things.forEach(c => { if (!HOST.isCamp(c.kind)) return; const lvl = SF ? SF.level(c, now) : 0, tr = fireTribe(c);
-      if (!tr) { out.push({ key: 'fire:' + c.id, tribe: null, cat: 'fire', what: 'Fire away from camp fire', v: SF ? SF.score(c, now) : (c.score || 0), rate: FR.pts[lvl] || 0, lvl }); return; }
+      if (!tr) { const X = window.SURVIVOR_HOST.exileNow && window.SURVIVOR_HOST.exileNow(), b = X && X.box;
+        /* A FIRE ON EXILE PAYS WHOEVER IS EXILED THERE (Tom, 2026-12-15, 04:51: "they would get points from their own fire"), as their own points
+           (doer); nothing from their tribe's camp while away */
+        if (b && X.who.length && c.map === 'world' && c.x >= b[0] - 4 && c.x <= b[2] + 4 && c.y >= b[1] - 4 && c.y <= b[3] + 4) { X.who.forEach(p => out.push({ key: 'exfire:' + p.who, tribe: p.tribe || null, cat: 'doer', what: p.who + ': Exile fire', v: SF ? SF.score(c, now) : (c.score || 0), rate: FR.pts[lvl] || 0, lvl })); return; }
+        out.push({ key: 'fire:' + c.id, tribe: null, cat: 'fire', what: 'Fire away from camp fire', v: SF ? SF.score(c, now) : (c.score || 0), rate: FR.pts[lvl] || 0, lvl }); return; }
       const sh = restOf(TK(tr), now), q = seen[TK(tr)]; if (q) { if (lvl > q.lvl) { q.lvl = lvl; q.rate = (FR.pts[lvl] || 0) * sh; } q.fires++; return; }
       out.push(seen[TK(tr)] = { key: 'fire:' + TK(tr), tribe: tr, cat: 'fire', what: HOST.cap((HOST.SEA.CAMPS.find(k => k[0] === tr.camp) || [0, 'camp'])[1]) + ' fire', v: (paid[TK(tr)] || { v: 0 }).v, rate: (FR.pts[lvl] || 0) * sh, lvl, fires: 1 }); });
     HOST.people.forEach(p => { if (!p.real || p.fed == null) return; out.push({ key: 'food:' + p.who, tribe: p.tribe || null, cat: 'food', what: p.who, v: p.fed || 0, rate: p.belly || 0 }); });

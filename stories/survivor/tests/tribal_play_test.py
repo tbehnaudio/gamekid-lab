@@ -115,6 +115,10 @@ with sync_playwright() as p:
     ok("walked from the seat to the booth", at['x'] == stand['x'] and at['y'] == stand['y'], (at, stand))
     gshot("tp_6_booth.png")
     press_a(); pg.wait_for_timeout(500); press_a(); pg.wait_for_timeout(500)
+    for i in range(10):                                  # the booth confessional is offered (2026-12-15): DONE
+        if gf().evaluate("() => !!G.listUI && G.listUI.items.join() === 'CONFESSIONAL,DONE'"): break
+        pg.wait_for_timeout(200)
+    gf().evaluate("() => { G.input.press('t:down', 'down'); setTimeout(() => G.input.release('t:down'), 90); }"); pg.wait_for_timeout(300); press_a(); pg.wait_for_timeout(500)
     for i in range(40):
         at = gf().evaluate("() => G.islandPlace()")
         if at['x'] == free['s']['x'] and at['y'] == free['s']['y']: break

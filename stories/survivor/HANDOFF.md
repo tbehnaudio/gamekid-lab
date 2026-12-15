@@ -104,6 +104,8 @@ It runs inside an event (the challenge's Play stage, or the journey). The event 
 - `bots_test.py` wobbles on chance. The host's tabs in `crew.js` share screen state and are not split yet (`DRAWERS.md`). Old debug scripts were left behind in the first chat's workspace; only tests came across.
 - The progress page for the 7 December list is an artifact: https://claude.ai/artifact/JqiHKmCh33WxFDGaPkH7dc
 
+## 2026-12-15: batch 17 live (Tribal and Exile; `DESIGN.md`, 05:30). A full sweep is due.
+
 ## WHERE THINGS STAND (2026-12-14, 06:40)
 Live: batches 1 to 7 of 13 and 14 December (`DESIGN.md`, 2026-12-13 14:02 to 2026-12-14 04:19): events always close; the journal as a
 book; camp things (bucket, tarp, hammock, rest mode); the jury, the Final Tribal and the auction; fire-making with its Tribal stage, the

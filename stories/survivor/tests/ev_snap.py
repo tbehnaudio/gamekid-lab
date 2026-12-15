@@ -37,7 +37,7 @@ with sync_playwright() as p:
     # Exile
     click("#tab-live [data-ev=exile]"); click("#exwho [data-exile='%s']" % A); snap("exile, one picked")
     how(); snap("exile, Snap picked")
-    click("#exsend", 2500); events(); walk("one on Exile", "exile")
+    pg.fill("#exclue", "A clue."); click("#exsend", 2500); events(); walk("one on Exile", "exile")
     click("#exto button:nth-child(2)"); snap("exile, rejoin to the challenge picked")
     # leave, sit out; a challenge
     ev("(n) => CREWVIEW.setLeaveOf(n, true)", B); ev("(n) => CREWVIEW.setStandOf(n, 'sit')", C)

@@ -131,7 +131,8 @@
        left     who is left behind and why; a tap adds them
        option   a pick from a named list, kept in key
        line     words: text (fixed) or line (a named, worked-out one); hint: true for the small grey kind
-       button   label, do: a named action, needs: a named condition (the button is off without it)
+       button   label, do: a named action, needs: a named condition, or a list (the button is off without it)
+       text     a typed line kept in key (id, ph: the grey words in it)
      Every name (conditions, finders, lists, lines, actions, panels) is a function in crew.js: EVIS, EVTRIP, EVFROM, EVLINE, EVDO,
      EVPANEL. tools/check_survivor_events.js checks the shape; tests/events_data_test.py checks every name exists. */
   const BRING = place => [
@@ -211,8 +212,12 @@
         { c: 'who', of: 'canBeExiled', key: 'who', as: 'chips', id: 'exwho', attr: 'data-exile' },
         { c: 'where', place: 'exile' },
         { c: 'how' },
+        { c: 'text', key: 'clue', id: 'exclue', ph: 'The clue', when: 'picked:who' },   // a crate waits there: a pot, a machete, flint and this clue (2026-12-14, 15:22)
         { c: 'line', line: 'onExile', id: 'exstat', when: 'someoneOnExile' },
-        { c: 'button', label: '🏝️ Send to Exile', id: 'exsend', do: 'exileSend', needs: 'picked:who' }] },
+        { c: 'button', label: '🏝️ Send to Exile', id: 'exsend', do: 'exileSend', needs: ['picked:who', 'clueTyped'] }] },
+      /* CAN'T DECIDE (Tom, 2026-12-14, 15:26 and 2026-12-15): usually the tribe agrees and tells the host. Only if they can't: a BALLOT (the
+         host picks who votes and who can go; each votes on their own screen; most votes goes; a tie is his call) or DRAW ROCKS. */
+      { id: 'decide', name: "Can't decide", early: true, blocked: ['!exilePlace', 'There is no Exile on this set.'], panel: 'exileDecide' },
       { id: 'back', name: 'Rejoin', doneWhen: 'never', controls: [
         { c: 'who', of: 'onExile', key: 'back', as: 'seg', id: 'exbackwho' },
         { c: 'line', line: 'isOnExile', id: 'exstat', when: 'picked:back' },
@@ -259,7 +264,7 @@
     { id: 'games', name: 'Games', icon: '🎮', free: true, stages: [
       { id: 'list', name: 'The games', early: true, panel: 'gamesList' }] }
   ];
-  const CONTROLS = ['status', 'who', 'where', 'how', 'left', 'option', 'line', 'button'];
+  const CONTROLS = ['status', 'who', 'where', 'how', 'left', 'option', 'line', 'button', 'text'];
   /* WHERE A PLAYER STANDS (Tom, 2026-12-08): each standing and the host's words for it. An event's "leaves" names these. */
   const STANDINGS = { in: 'In the game', out: 'Voted out', leave: 'On leave', exile: 'On Exile', journey: 'On a journey', jury: 'On the jury', sit: 'Sitting out' };   // (jury: 2026-12-13, voted out after the merge, at Ponderosa)   // (journey: 2026-12-13, events always close)
   /* THE USUAL PLACES an event gathers at: [the boat stop, its name for the host, the words on the players' screens, the area it holds them in] */
