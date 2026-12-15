@@ -8782,3 +8782,12 @@ all the work in a batch.")
 ### 2026-12-15, 10:00 (call): players on their own phones, after Friday. LOGGED
 - Gap: the game runs on one device; nothing lets players join from their own phones. Bridge (half): the Dev Room's Firebase sync; the game already talks in messages. Tom: "We'll talk about it later ... We'll have to do it after Friday." Little things only for now.
 
+### 2026-12-15, 10:01 (call): the Exile clue in the crate: a build error to fix. LOGGED, NOT BUILT
+- Already decided 2026-12-14, 15:22: the crate holds a pot, machete, flint and the clue the host types. Batch 17 wrongly sent the clue straight to the journal at Send. Tom: "it should be going in the crate ... We already determined that." Fix: the clue is a note in the Exile crate; opened, it goes into the journal like any note.
+
+### 2026-12-15, 10:03 (call): taking back a posted split. LOGGED, NOT BUILT
+- Gap: a split posted by mistake cannot be taken back. Bridge: none. Tom: "Yes, fill it. Good catch." On a posted split, the arm-then-confirm cross (✕, then OK? for 4 seconds, as deleting a split) takes its page out of every journal.
+
+### 2026-12-15, 10:04 (call): a revote gives a second confessional. LOGGED
+- As built, each walk to the booth offers the one-take clip, so a revote offers another. Tom: "Yes, that's fine."
+
