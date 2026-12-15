@@ -8644,3 +8644,5 @@ all the work in a batch.")
 ### 2026-12-15, 05:14 (call): Shot in the Dark shown at the idol call. LOGGED, NOT BUILT
 - On the show the player presents the unopened scroll when the host asks for idols or advantages, before the read. Tom: "yes it should be done the way the show does it". Drop the 🎯 button; at 🗿 Idols and advantages they get SHOW YOUR SHOT IN THE DARK, walk up, hand it over; the host opens it.
 
+### 2026-12-15, 05:16 (call): the revote, same system. LOGGED, NOT BUILT
+- Tom: "the revote should just use the same system right why why build it twice". One press sends everyone who can vote; the booth list shows only the tied. Read order stays as built (Tom: "it already does that").
