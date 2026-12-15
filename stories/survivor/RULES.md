@@ -593,6 +593,6 @@ The host runs it as the Merge event, in four steps: Bring them in; Drop your buf
 - Powers built in (2026-12-15, batch 18): Idol nullifier (at the booth, in secret, on a name; an idol for them does nothing), Beware idol (a LOST VOTE with it until the host's Condition met), Half an idol (two in one pack join). Read in the backpack, each shows its timing and good-until, or EXPIRED. Knowledge is Power, re-hiding idols, back-to-back sit-outs, two Tribals a night and an earned merge stay the host's by hand (2026-12-15 call).
 
 ## A player who drops (the disconnect rule, 2026-12-15, 12:27)
-- One baseline for every event: while gone, nothing waits (host buttons move a stuck step on; timers run out; no answer = not taking part). Back, they wait in a waiting room until the current step ends, then rejoin at the next, asked nothing already settled (NOT BUILT, after Friday).
+- One baseline for every event: while gone, nothing waits (every step that needs a player has a host override in its event panel, new events too; timers run out; no answer = not taking part). Back, they wait in a waiting room until the current step ends, then rejoin at the next, asked nothing already settled (NOT BUILT, after Friday).
 - Exceptions are events marked "lets them back in": only the vote today. A lone player on Exile or a solo journey: open with the host.
 - Last words: only a voted-out player who is still connected. A dropped fire racer loses; the one left must still finish. No new tile-hunt caller.
