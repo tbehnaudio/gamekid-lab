@@ -133,7 +133,7 @@ with sync_playwright() as p:
     def tool(t):
         pg.click("#tools [data-tool=%s]" % t); pg.wait_for_timeout(500)
         if ev("() => document.body.classList.contains('shut')"): pg.click("#tools [data-tool=%s]" % t); pg.wait_for_timeout(500)
-    gf().evaluate("() => { const f = G.S.flags; f.coconut = (f.coconut || 0) + 2; (f.finds = f.finds || []).push({ name: 'LOST VOTE', text: 'You cannot vote at the next Tribal Council.', item: 'note' }); G.survivorTellHost && G.survivorTellHost(); }")
+    gf().evaluate("() => { const f = G.S.flags; f.coconut = (f.coconut || 0) + 2; (f.finds = f.finds || []).push({ name: 'LOST VOTE', text: 'You cannot vote at the next Tribal Council.', item: 'lost' }); G.survivorTellHost && G.survivorTellHost(); }")
     for i in range(30):
         h = ev("() => (CREWVIEW.people.find(p => p.real).holds || []).map(q => [q.k, q.n])")
         if any(q[0] == "coconut" for q in h): break

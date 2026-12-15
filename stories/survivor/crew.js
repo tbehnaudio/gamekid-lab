@@ -459,7 +459,8 @@
   const atSet = dest => {
     if (!G || !G.TRIBAL_SET || !dest || !dest.at) return false;
     if (dest.name === PLACES[1][1]) { tsetNow = G.TRIBAL_SET; return true; }
-    const S = (G.TRIBAL_SETS || []).find(q => q.near(dest.at.x, dest.at.y, q.R + 30)); if (S) tsetNow = S; return !!S;
+    const ar = dest.area ? allAreas().find(q => q.b.name === dest.area) : null, inBox = q => ar && q.c.x >= ar.box[0] && q.c.x <= ar.box[2] && q.c.y >= ar.box[1] && q.c.y <= ar.box[3];   // an area picked by name: the set inside its outline (2026-12-14: an outline grown past its set put the middle too far off)
+    const S = (G.TRIBAL_SETS || []).find(q => inBox(q) || q.near(dest.at.x, dest.at.y, q.R + 30)); if (S) tsetNow = S; return !!S;
   };
   /* ON LEAVE (Tom, 2026-12-02): the host takes a player out for a while for a real-life reason (his examples: sick, a death).
      Host only. A player on leave does not count toward a head count, is not brought to gatherings, so cannot vote or be voted
@@ -653,7 +654,7 @@
     let list, L = null, name = home ? 'camp' : dest.name, inland = false;
     if (home) list = who.map(p => ({ p, to: p.home }));
     else {
-      if (atSet(dest)) { dest = Object.assign({}, dest, { at: { x: TSET().arrive.x, y: TSET().arrive.y } }); if (G.survivorAreaAt) dest.area = G.survivorAreaAt(dest.at.x, dest.at.y) || dest.area; stools(who); }   // (whichever set it is: its own area holds them)   // to the set: up the boardwalk to its gate; each walks in on their own
+      if (atSet(dest)) { dest = Object.assign({}, dest, { at: { x: TSET().arrive.x, y: TSET().arrive.y }, toSet: true }); if (G.survivorAreaAt) dest.area = G.survivorAreaAt(dest.at.x, dest.at.y) || dest.area; stools(who); }   // (whichever set it is: its own area holds them)   // to the set: up the boardwalk to its gate; each walks in on their own
       L = landingFor(dest); const la = L && landingAt(L);
       if (!la) { say('That place cannot be reached by boat yet. Pick another.'); return null; }
       const far = Math.max(Math.abs(la.x - dest.at.x), Math.abs(la.y - dest.at.y)) > SHORE_FAR;   // the place is up the trail from its landing
@@ -666,7 +667,7 @@
     const mid = k => list.reduce((a, o) => [a[0] + (k ? o.to.x : o.p.x) / list.length, a[1] + (k ? o.to.y : o.p.y) / list.length], [0, 0]);
     list.forEach(o => { o.p.hold = true; o.p.route = null; });
     const la = L ? landingAt(L) : null;
-    const g = { isTrip: true, list, phase: 'called', t: 0, snap, home, name, inland, area: home ? null : (dest.area || null), landing: L ? L.name : null, how: L ? L.how : 'beach', from: mid(0), to: la && inland ? [la.x, la.y] : mid(1), end: mid(1), who: label || tribeLabel(who), many: who.length > 1, event: opt && opt.event || (!home && (dest.name === PLACES[1][1] || (dest.area && (boundOf(dest.area) || {}).kind === 'tribal')) ? 'tribal' : null) };   // Move to Tribal Council lines them up on their marks for the vote (Tom, 2026-12-03: bringing them in "is kind of the movement")
+    const g = { isTrip: true, list, phase: 'called', t: 0, snap, home, name, inland, area: home ? null : (dest.area || null), landing: L ? L.name : null, how: L ? L.how : 'beach', from: mid(0), to: la && inland ? [la.x, la.y] : mid(1), end: mid(1), who: label || tribeLabel(who), many: who.length > 1, event: opt && opt.event || (!home && (dest.toSet || dest.name === PLACES[1][1] || (dest.area && (boundOf(dest.area) || {}).kind === 'tribal')) ? 'tribal' : null)   /* toSet: any Tribal set, the east one too (2026-12-14) */ };   // Move to Tribal Council lines them up on their marks for the vote (Tom, 2026-12-03: bringing them in "is kind of the movement")
     g.groups = groupsOf(list); g.many = g.who === 'Everyone' || who.length > 1;
     trips.push(g);
     if (!snap) { boardFree = false; follow = null; if (tripView() === 'board') fitJourney(); }   // filmed (cineCam), or the whole journey in view as a board
