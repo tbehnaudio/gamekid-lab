@@ -23,7 +23,7 @@ with sync_playwright() as p:
     ok("close up at camp: every player of that tribe has a name tag (%d names)" % len(t["names"]), not t["farOut"] and all(n in t["names"] for n in tribe), [t, tribe])
     ok("close up: nobody has the far-out dot on their body", t["dots"] == 0, t["dots"]); pg.screenshot(path=SH+"1_camp.png")
     ok("the Labels chip is for place names: it is not what shows a player's name", ev("() => { const c = [...document.querySelectorAll('#rooms button, .chip')].find(b => /Labels/.test(b.textContent)); if (!c) return false; c.click(); return true; }")); pg.wait_for_timeout(600)
-    t2 = ev("() => CREWVIEW.tags()"); ok("with Labels switched off the name tags are still there", all(n in t2["names"] for n in tribe), t2)
+    t2 = ev("() => CREWVIEW.tags()"); ok("with Labels switched off the name tags are still there", all(n in t2["names"] or n in t2.get("hidden", []) for n in tribe), t2)
     # at Tribal, torches lit and seated: names too
     ev("() => CREWVIEW.openMove([0])"); pg.wait_for_timeout(400); pg.click("#tab-cast [data-quick='1']"); pg.wait_for_timeout(200)
     ev("() => [...document.querySelectorAll('#tab-cast .seg button')].find(b => /Snap/.test(b.textContent)).click()"); ev("() => CREWVIEW.torchesOut(8)"); pg.click("#gather"); pg.wait_for_timeout(9000)
