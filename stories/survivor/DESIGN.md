@@ -8672,4 +8672,5 @@ all the work in a batch.")
 
 ### 2026-12-15, 06:05: name tags that touch go away. LOGGED, NOT BUILT
 - Tom: "at [Tribal], when they're all sitting in their seats, the name tags actually do need to leave their heads because they get way too cluttered ... If 2 name tags ever collide with each other or touch each other, they just go away until the players are far enough apart. Like just kind of one global rule." Changes 2026-12-03 ("It was fine when they ... overlapped") and the later "I'm not worried about those map name tags". The host map: a tag touching another hides; the pin dot stays (C).
+- 06:06, Tom: "you can put it on record that I'm saying now that I have officially changed my mind on that, because after seeing the overlapping tags in a tribal, it was a nightmare." This replaces 2026-12-03 ("tags may overlap") and the "not worried" line.
 
