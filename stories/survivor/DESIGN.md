@@ -8807,3 +8807,6 @@ all the work in a batch.")
 ### 2026-12-15, 10:37 (call): last words for a removed player. LOGGED, NOT BUILT
 - Gap: only a vote-out gets last words; Remove (a quit, a medical exit) and the card's To the jury do not. Bridge: Discord. Tom asked what if they are not logged in: "Would it come up next time they log in?" Agreed: Remove and To the jury take them out at once; the LAST WORDS prompt shows right away if they are online, else once the next time they log in (kept on the host's side until then). The same for a vote-out who is offline. Tom: "Yes."
 
+### 2026-12-15, 10:39 (call): the Exile ballot, Count now. LOGGED, NOT BUILT
+- Gap (checked): the ballot's result shows only once every voter has voted; a drop or a silence leaves it waiting for ever, with no way to count early. Bridge: skip to Send to Exile and pick (the votes cast are thrown away). Tom: "Yeah, that should be filled." Count now, once at least one vote is in: the votes there are counted, most goes, a tie is the host's call; as Tribal tallies with someone away.
+
