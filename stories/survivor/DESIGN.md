@@ -8686,3 +8686,6 @@ all the work in a batch.")
 ### 2026-12-15, 06:30 (call): individual reward, bring someone along. LOGGED, NOT BUILT
 - After the merge the host taps the reward winner; they get a prompt on their screen to pick who comes along, up to a number the host sets (default 1 (C)); the prize goes to all of them. Tom: "Yes, that works."
 
+### 2026-12-15, 06:32 (call): fire-making pick stays with the host. LOGGED
+- On the show the final immunity winner names who they save out loud at Tribal. Tom: "Yeah, it should stay like that." The host asks, the winner says it on the call, the host taps the two safe (as built).
+
