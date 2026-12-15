@@ -8819,3 +8819,6 @@ all the work in a batch.")
 - One shared fix for every event, not one per event:
   - **Never back** (now): any step waiting on one player gets a host button to finish it for them: Open their buff (Swap, Merge), Open their scroll (above), Count now (Exile ballot, logged 10:39). Nothing happens by itself. Tom: "Yes."
   - **Back in** (the after-Friday phones talk): a returning player is sent where they should be (their group, their seat, their new tribe) and asked only what is still open right then. Anything settled while they were away is dropped, never stacked up (Tom: "make sure that they don't have a stack up of a bunch of questions that they missed that have already been resolved"); what the host did for them stands. The one exception: last words (10:37), shown once at next login. Tom: "It should."
+
+### 2026-12-15, 11:05: Never back BUILT
+- Tom: "And then do the fix." Built: Swap and Merge list the unopened as name chips under "Open for them" (a tap opens that buff; chips, not a big button each, C); the Exile ballot's Count now once one vote is in (10:39); Open their scroll beside "Waiting on" for a Shot in the Dark (10:41). Test: batch21_test.py (buff, Count now); batch17_test.py still passes.
