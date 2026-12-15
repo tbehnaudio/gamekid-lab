@@ -147,7 +147,7 @@ See it all on `survivor_balance.html`.
 - Rocks: half domes. A turned rock stays turned till the new day. 24 live a camp, half a grub a player a day (was one: the shore crabs took the other half, 2026-12-11). You cannot tell before turning.
 - Cooked food never spoils.
 - (The drying rack was dropped, 2026-12-11.)
-- TODO: snail under a log two people lift (2 meals). Giant clams by diving.
+- TODO: snail under a log two people lift (2 meals, 1 each). Clams by diving, worth about a fish. Variety, not more food: out of the island's food as it is (2026-12-15, 07:37).
 
 ## Fire, pot, flint
 - DECIDED, NOT BUILT (2026-12-10): the fire pays only players who are logged on. Anyone can feed it.
