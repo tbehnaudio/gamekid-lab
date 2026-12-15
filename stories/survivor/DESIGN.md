@@ -6683,6 +6683,12 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   - 04:58 to 04:59: a fan wiki says the block extends to a revote if there is a tie. Asked; Tom: "Maybe it can be an option. when you set
     the advantage." Decided: the builder has THROUGH A REVOTE (yes or no) for a vote advantage. Claude's defaults (C): Block a vote yes
     (the show's), Extra vote no (as decided 04:56).
+  - 05:00 to 05:03: a deeper research pass (Tom: "determine if the blocked voter actually goes to the booth and is told at that time ...
+    or ... told by the host before walking up ... or if the host says that before anyone walks to the booth"). Found: two versions on the
+    show. The old one (Heroes vs. Healers vs. Hustlers to early Survivor 47): played AT Tribal, the holder says aloud whom they block, before
+    the votes are cast. The current one (since its second showing in Survivor 47; Survivor 48 and 49): played BEFORE Tribal, through
+    production, and the target finds out only when they enter the voting booth (Survivor 48: "At the voting booth, Sai learns that her vote
+    has been blocked"). Nobody else is told, and it does not say who. So the logged way is the show's current way. Kept.
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
