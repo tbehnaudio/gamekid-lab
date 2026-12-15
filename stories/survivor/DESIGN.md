@@ -8754,3 +8754,6 @@ all the work in a batch.")
 ### 2026-12-15, 07:30 (call): the season shuffle, left for now. LOGGED
 - Checked: trees, palms and rocks come from the fixed world map, the same every season; only the flint moves each season. The shuffle at Begin is not built (RULES said it was). Bridge: a new cast has never seen the island. Build it with a fairness check once there are returning players. Tom: "Leave it for now."
 
+### 2026-12-15, 07:32 (call): own-time games wait for their game. LOGGED
+- Gap: the own-time part (a window, total or average, the reveal) does not exist. Bridge: none needed yet; the tile hunt is live. Tom: "we'll have to leave that until the game gets made."
+
