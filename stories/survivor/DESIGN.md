@@ -8646,3 +8646,6 @@ all the work in a batch.")
 
 ### 2026-12-15, 05:16 (call): the revote, same system. LOGGED, NOT BUILT
 - Tom: "the revote should just use the same system right why why build it twice". One press sends everyone who can vote; the booth list shows only the tied. Read order stays as built (Tom: "it already does that").
+
+### 2026-12-15, 05:17 (call): confessional for all; one booth. LOGGED, NOT BUILT
+- Tom: "they should still get the confessional" (blocked, lost vote, Shot in the Dark). Tom asked whether events build things twice: the booth, walk-up, boats and rocks are already shared; to merge in the next build: the Shot in the Dark reveal into the walk-up, the booth for many at once, the Exile ballot on the same booth.
