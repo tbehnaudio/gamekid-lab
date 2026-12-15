@@ -9,7 +9,7 @@ with sync_playwright() as p:
     b, pg, ev, errs = tribal(p); ev("() => { CREWVIEW.crew.season.merged = true; }")
     who = ev("() => CREWVIEW.tc().voters"); X = who[-1]
     vote_out(ev, pg, X); pg.click("#evgo"); pg.wait_for_timeout(500)
-    ok("after the merge: a To Ponderosa button, no Boot", ev("() => !!document.querySelector('#evjury') && !document.querySelector('#evboot')"), pg.inner_text("#tab-live")[-200:])
+    ok("after the merge: To the jury and Gone, both (Tom, 2026-12-15: the host picks)", ev("() => !!document.querySelector('#evjury') && !!document.querySelector('#evboot')"), pg.inner_text("#tab-live")[-200:])
     pg.click("#evjury"); pg.wait_for_timeout(600)
     st = ev("(n) => { const q = CREWVIEW.people.find(p => p.who === n); return [!!q.cast.jury, !!q.cast.gone]; }", X)
     ok("they join the jury, still in the game", st == [True, False], st)
