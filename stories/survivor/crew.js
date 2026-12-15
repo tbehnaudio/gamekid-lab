@@ -3924,7 +3924,7 @@
     /* 1. SHOT IN THE DARK, GOOD UNTIL (Tom, 2026-12-15, 15:59 to 16:12): the Rules section is gone; this is all that was left of it that
        changes play. Fire-making is the host's call at the final four; the planner's switches became the schedule builder. */
     el.appendChild(make('h2', '', num(1) + 'Shot in the Dark'));
-    { const rc = make('div', 'card'); rc.id = 'set-shot'; const sg = segOf(SHOT_UNTIL, () => shotUntil(), v => { S.shotUntil = v; save(); }); sg.id = 'shotuntil'; rc.appendChild(line('Good until', sg)); el.appendChild(rc); }
+    { const rc = make('div', 'card'); rc.id = 'set-shot'; const sg = segOf(SHOT_UNTIL, () => shotUntil(), v => { S.shotUntil = v; save(); }); sg.id = 'shotuntil'; sg.style.flexWrap = 'wrap'; rc.appendChild(sg);   /* the buttons alone: the label was squeezed behind them (2026-12-15) */ el.appendChild(rc); }
     /* 2. THE SCHEDULE lays itself out (Tom: Print it again, "Yes", take it out). It is built the moment there is none, and again
        whenever the days, the hours, the head count or a rule it hangs on changes. While a season runs the days are fixed. */
     if (SCH) {
@@ -4149,7 +4149,7 @@
     if (!box && !open) return;
     if (!crew.schedule && SCH) { crew.schedule = SCH.build(Object.assign({}, SCH.DEFAULTS, { start: today(), players: crew.season.cast.length })); save(); }
     const s = crew.schedule; if (!s) return;
-    if (!box) { box = make('div', ''); box.id = 'schedb'; box.style.cssText = 'position:fixed;inset:0;z-index:60;background:var(--bg, #f4f1ea);display:flex;flex-direction:column;font:15px system-ui,sans-serif'; document.body.appendChild(box); }
+    if (!box) { box = make('div', ''); box.id = 'schedb'; box.style.cssText = 'position:fixed;inset:0;z-index:60;background:var(--bg, #f4f1ea);display:flex;flex-direction:column;font:15px system-ui,sans-serif;padding:calc(env(safe-area-inset-top) * 1.25) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';   /* clear of the phone's clock and home bar (2026-12-15) */ document.body.appendChild(box); }
     box.innerHTML = '';
     const head = make('div', ''); head.style.cssText = 'display:flex;align-items:center;gap:10px;padding:12px 12px 8px;border-bottom:1px solid #0002';
     const x = make('button', 'btn small quiet', '✕'); x.type = 'button'; x.id = 'sbclose'; x.addEventListener('click', () => schedBuilder(false)); head.appendChild(x);

@@ -242,7 +242,8 @@
   .tab.footed:not([hidden]) { display: flex; flex-direction: column; overflow: hidden; }
   .tab.footed > .setbody { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
   .tab.footed > .setfoot { position: static; flex: none; touch-action: none; }
-  .setfoot { position: sticky; bottom: -12px; margin: 14px -12px -12px; padding: 4px 12px; background: var(--bg); border-top: 1px solid var(--line); z-index: 2; }   /* as slim as the Season / Players row at the top (Tom, 2026-12-11, 11:17: "still looks a lot bigger than the top"): no room left under it for the phone's home bar, the tool bar below already keeps clear of that */
+  .setfoot { position: sticky; bottom: -12px; margin: 14px -12px -12px; padding: 10px 12px; background: var(--bg); z-index: 2; }   /* (2026-12-15: "the top margin and the bottom margin do not match": no line; 10px above and below, as the Season / Players row has above it) */
+  .setfoot .btn { min-height: 36px !important; }   /* as tall as the Season / Players row */   /* as slim as the Season / Players row at the top (Tom, 2026-12-11, 11:17: "still looks a lot bigger than the top"): no room left under it for the phone's home bar, the tool bar below already keeps clear of that */
   .sw { display: flex; align-items: center; gap: 10px; min-height: 38px; cursor: pointer; } .sw input { width: 20px; height: 20px; margin: 0; accent-color: var(--blue); } .sw span { flex: 1; }
   .item .when { font-weight: 600; width: 62px; flex: none; font-variant-numeric: tabular-nums; }
   .edit { padding: 2px 12px 12px; border-bottom: 1px solid var(--line); background: var(--blue-soft); }
@@ -266,7 +267,7 @@
   @media (max-width: 760px), (max-height: 520px) {
     header, #gamewrap .side, #mapwrap .side { display: none; }
     /* the strip under the iPhone clock is plain dark, so the phone has nothing of the map to blur there */
-    body { height: 100dvh; padding-top: env(safe-area-inset-top); background: #1c1c1e; }
+    body { height: 100dvh; padding-top: calc(env(safe-area-inset-top) * 1.25); background: #1c1c1e; }   /* (2026-12-15: the phone blurs a band below its clock; the top bar sits clear of it) */
     #bar { display: flex; flex: none; align-items: center; gap: 10px; background: #1c1c1e; padding: 6px max(12px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
     #bar .back { color: #a9a9b2; text-decoration: none; font-size: 24px; line-height: 1; width: 32px; height: 36px; display: flex; align-items: center; justify-content: center; }
     #bar .two { flex: 1; display: flex; background: #38383c; border-radius: 10px; padding: 2px; max-width: 420px; margin: 0 auto; }

@@ -8936,3 +8936,9 @@ all the work in a batch.")
 - tests/demo_walk.py (not a pass/fail test: a log and screenshots in /home/claude/shots/walk/): Settings, Begin, the opening, a challenge (Ready, Bring them in, Who won, Send home), Tribal (Bring them in, torches, Talk, Send everyone to vote, Tally, the read tap by tap, Bring your torch, Snuff, It's time for you to go, Boot, Send home). Page errors: none.
 - Found and fixed: right after a challenge, Tribal stuck at "Walking to their marks", "18 players have no torch". The challenge area is close enough to the other Tribal set to count as a trip to it, so the 18 spare torches were laid at that set; at Tribal the world already had one torch a player, so none came to the right set. torchesFor now moves the host's spares from another set to this one first. With it, the whole path runs, a tie and revote included.
 - Notes for the demo: the Challenge's How is Cinematic unless Snap is picked (boats take a while with 18); Bring them in defaults to Everyone (pick a tribe for a normal Tribal).
+
+### 2026-12-15, 18:50: fitting the iPhone (Tom's screenshots)
+- The phone blurs a band below its clock: the page's top bar now sits clear of it (body top padding is 1.25 times the phone's safe area; nothing changes on a computer). The schedule builder keeps clear of the clock and the home bar the same way, so its ✕ can be reached.
+- Settings' bottom bar (Begin, Demo, Clear board): no line above it; 10px above and below the buttons, as the Season / Players row has; buttons 36px tall like that row (measured: 10 / 10 / 36).
+- Shot in the Dark: the buttons alone (the "Good until" label was squeezed behind them).
+- Checked here at iPhone size, not on a real iPhone: the clock band cannot be shown off a phone. Tests: settings_test, batch21, batch22 pass.
