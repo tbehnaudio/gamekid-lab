@@ -241,7 +241,8 @@
   .boxlist { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 8px; } .boxlist .row { gap: 8px; align-items: center; } .boxlist canvas { width: 20px; height: 20px; image-rendering: pixelated; flex: none; } #boxadd { width: 100%; min-height: 34px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font-size: 14px; padding: 0 8px; }
   .tab.footed:not([hidden]) { display: flex; flex-direction: column; overflow: hidden; }
   .tab.footed > .setbody { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
-  .tab.footed > .setfoot { position: static; flex: none; touch-action: none; }
+  .tab.footed > .setfoot { position: static; flex: none; touch-action: none; margin-top: 0; }
+  .tab.footed:not([hidden]) { padding-top: 10px; }   /* (2026-12-15: "those widths need to be the same, and the buttons centred in them the same": the top band, dark bar to the scrolling list, and the bottom band, list to the tool bar, are each 10 + 36 + 10) */
   .setfoot { position: sticky; bottom: -12px; margin: 14px -12px -12px; padding: 10px 12px; background: var(--bg); z-index: 2; }   /* (2026-12-15: "the top margin and the bottom margin do not match": no line; 10px above and below, as the Season / Players row has above it) */
   .setfoot .btn { min-height: 36px !important; }   /* as tall as the Season / Players row */   /* as slim as the Season / Players row at the top (Tom, 2026-12-11, 11:17: "still looks a lot bigger than the top"): no room left under it for the phone's home bar, the tool bar below already keeps clear of that */
   .sw { display: flex; align-items: center; gap: 10px; min-height: 38px; cursor: pointer; } .sw input { width: 20px; height: 20px; margin: 0; accent-color: var(--blue); } .sw span { flex: 1; }
