@@ -8775,3 +8775,6 @@ all the work in a batch.")
 ### 2026-12-15, 09:56 (call): no microphone at the booth. LOGGED, NOT BUILT
 - Gap: no mic (or permission refused) shows NO MICROPHONE and the clip is lost. Not a typed line instead. Tom: "If there's no mic, then they'll just press OK and then connect a mic if they have it." So: NO MICROPHONE, OK, and back to CONFESSIONAL or DONE; the one take is not used up until something is recorded. Tom, 09:57: "Yes, that's what I meant."
 
+### 2026-12-15, 09:58 (call): Tribal saves as it goes. LOGGED, NOT BUILT
+- Gap (checked): a vote in progress lives only in the host's open page (tc in crew.js); a reload mid-Tribal loses who voted, the votes, powers played, the read. Bridge: open the vote again, everyone revotes: unfair once votes are read. Tom: "Yes, they need to save as they go." The vote, and what else of a running event lives only in the page (the gathering, the event's steps, a revote's carry), saves with the season, so a reload picks up where it was.
+
