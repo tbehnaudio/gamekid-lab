@@ -1441,6 +1441,7 @@
   /* the host's button for a window: always there while anyone present holds one good for it (16:01: "so the host doesn't miss them") */
   function powerButton(x, win, label, id) { if (!gath) return; const n = gath.list.filter(o => !noShow(o.p.who) && !(o.p.cast && o.p.cast.jury) && askList(o, win).length).length, W = tc.win && tc.win.win === win ? tc.win : null;
     if (W && W.wait.length) x.stat('Waiting on ' + esc(W.wait.join(', ')) + '.', 'powstat');
+    if (W && tc.sitd) W.wait.filter(n => tc.sitd[n] != null && !(tc.sitdSeen || {})[n]).forEach(n => { const b = x.big('Open ' + esc(n) + "'s scroll", 'quiet', () => sitdShow(n)); b.setAttribute('data-sitdopen', n); });   // NEVER BACK (2026-12-15, 10:41): a Shot in the Dark only; an idol is never played for anyone
     if (n && !W) x.big(label + ' (' + n + ')', 'warn', () => openWindow(win), id); }
   function noVoteDone(by) { if (!tc) return; (tc.went = tc.went || []).push(by); offB(by); renderPanel(); }
   function sitdTake(by) { if (!tc) return; const S = crew.season; (S.sitdUsed = S.sitdUsed || {})[by] = true; save();   // the Shot: no vote; one in six safe, told at the read
@@ -1880,6 +1881,9 @@
       if (p.real) { if (chan) chan.postMessage({ t: 'give', item: 'note', name: 'WRAPPED BUFF', find: { name: 'WRAPPED BUFF', text: '', item: 'wbuff' } }); }
       else setTimeout(() => buffOpened(c.name), 1500 + Math.random() * 4000); });   // a computer player opens its own after a moment
     restyle(); save(); say('Buffs handed out.'); }
+  /* NEVER BACK (2026-12-15, 10:55): the host opens a missing player's buff for them */
+  function buffWaiting(x) { const B = crew.buffs; if (!B || !B.out) return; const left = B.who.filter(id => B.open[id] == null).map(id => people.find(q => q.cast && q.cast.id === id)).filter(Boolean); if (!left.length) return;
+    const f = make('div', 'field', '<span>Open for them</span>'), row = make('div', 'chips'); row.id = 'buffopen'; left.forEach(p => { const c = make('button', 'pick', esc(p.who)); c.type = 'button'; c.setAttribute('data-buffopen', p.who); c.addEventListener('click', () => buffOpened(p.who)); row.appendChild(c); }); f.appendChild(row); x.c3.appendChild(f); }
   function buffOpened(who) { const B = crew.buffs, p = person(who) || people.find(q => q.gameName === who); if (!B || !B.out || !p || !p.cast || B.open[p.cast.id] != null) return;
     B.open[p.cast.id] = B.swap ? (B.tribes || crew.season.tribes)[B.draw[p.cast.id]].color : B.color; delete B.bare[p.cast.id]; restyle(); if (B.who.every(id => B.open[id] != null)) { if (B.swap) swapNow(); else if (!crew.season.merged) mergeNow(); } save(); renderPanel(); }
   /* THE SWAP'S DRAW (Tom, 2026-12-11, 14:15: "It needs to be random"): the bag holds an even number of each tribe's colour (C: even, as on the
@@ -1953,7 +1957,7 @@
         return; }
       chips('Votes', 'exvoters', 'data-exvoter', 'voters', true);
       const got = Object.keys(B.votes).length; stat(got + ' of ' + B.voters.length + ' voted.', 'exbstat');
-      if (got < B.voters.length) return;
+      if (got < B.voters.length && !B.counted) { if (got) big('Count now', 'quiet', () => { B.counted = true; renderPanel(); }, 'exbcount'); return; }   // NEVER BACK (2026-12-15, 10:39): the votes in are counted
       const r = exileCount(B); if (r.top.length === 1) { stat('<b>' + esc(r.top[0]) + '</b>: ' + r.n[r.top[0]] + ' votes.', 'exbstat'); big(esc(r.top[0]) + ' goes ›', '', () => { es.who = r.top[0]; B.open = false; renderPanel(); }, 'exbwin'); return; }
       stat('<b>A tie:</b> ' + esc(r.top.join(' and ')) + '.', 'exbstat');          // a tie is the host's call (C)
       r.top.forEach(n => { const b = big('Host picks ' + esc(n), '', () => { es.who = n; B.open = false; renderPanel(); }); b.setAttribute('data-expick', n); }); },
@@ -1965,7 +1969,7 @@
       big('Next ›', n ? 'quiet' : '', () => { done.drop = true; evStage = 'buffs'; renderPanel(); }, 'buffnext'); },
     swapBuffs(x) { const { stat, big } = x, S = crew.season, B = crew.buffs;
       if (x.es.swapped) { stat('<b>New tribes.</b>', 'buffstat'); S.tribes.forEach((tr, ti) => stat('<i class="dot" style="background:' + G.PAL[tr.color] + '"></i> ' + esc(tr.name) + ': ' + S.cast.filter(c => !c.out && c.tribe === ti).length, 'swapn' + ti)); big('Next \u203A', '', () => { evStage = 'home'; renderPanel(); }, 'buffnext2'); return; }
-      if (B && B.out) { const open = B.who.filter(id => B.open[id] != null).length; stat(open + ' of ' + B.who.length + ' opened.', 'buffstat'); return; }
+      if (B && B.out) { const open = B.who.filter(id => B.open[id] != null).length; stat(open + ' of ' + B.who.length + ' opened.', 'buffstat'); buffWaiting(x); return; }
       if (S.tribes.length < 2) { x.c3.appendChild(make('p', 'hint', 'One tribe.')); return; }
       { const live = mergeWho().length, top = Math.max(2, Math.min(SEA.CAMPS.length, Math.floor(live / 2))), opts = []; for (let n = 2; n <= top; n++) opts.push([n, String(n)]); if (x.es.tribes == null || x.es.tribes > top) x.es.tribes = Math.min(S.tribes.length, top);
         const f = make('div', 'field', '<span>Tribes</span>'), sg = segOf(opts, () => x.es.tribes, v => { x.es.tribes = v; }); sg.id = 'swaptribes'; f.appendChild(sg); x.c3.appendChild(f); }   // how many tribes come out of the bag: it starts on today's number
@@ -1989,7 +1993,7 @@
         go.forEach((g, k) => { const at = spots[k]; if (!at) return; g.x = at.x; g.y = at.y; n++; }); es.gearMoved = true; save(); say(n + (n === 1 ? ' thing' : ' things') + ' moved.'); renderPanel(); }, 'gearmove'); },
     mergeBuffs(x) { const { c3, es, big, stat } = x, S = crew.season, B = crew.buffs;
       if (S.merged) { stat('<b>One tribe.</b>', 'buffstat'); big('Next ›', '', () => { x.done.buffs = true; evStage = 'camp'; renderPanel(); }, 'buffnext2'); return; }
-      if (B && B.out) { const open = B.who.filter(id => B.open[id] != null).length; stat(open + ' of ' + B.who.length + ' opened.', 'buffstat'); return; }
+      if (B && B.out) { const open = B.who.filter(id => B.open[id] != null).length; stat(open + ' of ' + B.who.length + ' opened.', 'buffstat'); buffWaiting(x); return; }
       const used = S.tribes.map(t => t.color), free = [9, 12, 7, 11, 3, 5, 8, 10, 13, 14, 2, 4, 6].filter(c => !used.includes(c) && G.PAL[c]); if (es.color == null || used.includes(es.color)) es.color = free[0];
       const f = make('div', 'field', '<span>The new colour</span>'), row = make('div', 'chips'); free.slice(0, 8).forEach(c => { const b = make('button', 'pick' + (es.color === c ? ' on' : ''), '<i class="dot" style="background:' + G.PAL[c] + ';width:16px;height:16px"></i>'); b.type = 'button'; b.setAttribute('data-buffcolor', c); b.addEventListener('click', () => { es.color = c; renderPanel(); }); row.appendChild(b); }); f.appendChild(row); c3.appendChild(f);
       big('Hand out buffs', '', () => { buffsOut(es.color); renderPanel(); }, 'buffout'); },
