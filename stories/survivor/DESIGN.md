@@ -8705,3 +8705,6 @@ all the work in a batch.")
 ### 2026-12-15, 06:43 (call): an earned merge needs nothing new. LOGGED
 - The Merge event has no challenge (Bring them in, Drop your buffs, Hand out buffs, To the new camp). The new era's earned merge is run with what exists: a Challenge event after the merge, then a LOST VOTE into each loser's pack from Items. Games and events stay separate. Tom: "Yes, log it that way." This closes RULES' "merge as a setting" TODO.
 
+### 2026-12-15, 06:47 (call): Knowledge is Power, by hand. LOGGED
+- Gap: the game cannot do KIP's steal. Bridge: the builder's Other (by hand) effect, played Before the vote at Tribal; the host takes the advantage from one pack and gives it to the holder in Items, In play. Timing checked (Survivor 49, Probst's ruling): KIP is played at Tribal only; an advantage already played (a Block set before Tribal) cannot be taken. Tom: "it should be logged that way, but ... for now, the host will be able to handle the situation without any automation complicating things."
+
