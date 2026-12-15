@@ -8804,3 +8804,6 @@ all the work in a batch.")
 ### 2026-12-15, 10:32: a power handed over keeps its settings. BUILT
 - Gap (checked in the code): an idol or advantage given (by the host from Items, or player to player) arrived without the builder's settings (effect, timing, good until), so a given Nullifier or Block fell back to a default, a given Beware idol came without its LOST VOTE, a given half never joined. Bridge: fixing each by hand. Tom: "Fill now." Built: receiving keeps the settings and does what a pickup does. Tested on a player's screen: two given halves join into an idol (batch17_play_test.py; this also covers batch 18's untested half-join).
 
+### 2026-12-15, 10:37 (call): last words for a removed player. LOGGED, NOT BUILT
+- Gap: only a vote-out gets last words; Remove (a quit, a medical exit) and the card's To the jury do not. Bridge: Discord. Tom asked what if they are not logged in: "Would it come up next time they log in?" Agreed: Remove and To the jury take them out at once; the LAST WORDS prompt shows right away if they are online, else once the next time they log in (kept on the host's side until then). The same for a vote-out who is offline. Tom: "Yes."
+
