@@ -8734,3 +8734,6 @@ all the work in a batch.")
 ### 2026-12-15, 07:15: last words. BUILT
 - Gap: RULES' "a last confessional" before the jury. Bridge and fill: the booth clip. Voted out, to the jury or gone, the player's screen says LAST WORDS, then CONFESSIONAL or DONE, one take; it lands in Talk, Confessionals as Last words. Tom: "Yes, build that." Checked in batch17_play_test.py.
 
+### 2026-12-15, 07:17 (call): jurors' talk, the bridge. LOGGED
+- Gap: nothing stops a juror messaging a player. Bridge: Ponderosa holds them; on Discord the host moves a juror to the jury channel and closes the player channels. Tom: "Leave it."
+
