@@ -8746,4 +8746,5 @@ all the work in a batch.")
 
 ### 2026-12-15, 07:25 (call): post a split to the journals. LOGGED, NOT BUILT
 - The journal's SCORE tab stays. Tom: "what if we left it, but there was a separate button on the host side whenever he took a split ... Each split would have the option to post, and then that would post the split into a backpack." Posted, a split is a new page in every player's SCORE tab: the tribes ranked, each with its total; never what each thing gave (Tom: "the ranking with the total score. It still doesn't reveal what each thing gave."). Not posted: host only.
+- 07:26: the total on a posted page is that split's points only, not the season. Tom: "Yeah, just the split."
 
