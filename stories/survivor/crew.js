@@ -1029,8 +1029,11 @@
     if (two.includes('HOST') && $('main').getAttribute('data-show') !== 'game') { const b = $('#bar [data-show=game]'); if (b) b.click(); } }   // racing himself: to the Player side, where his own game opens the race
   const FMT = window.SURVIVOR_CATALOG.TUNE.firemake;
   const juryOn = () => !!(crew.season && crew.season.merged);
+  /* LAST WORDS (Tom, 2026-12-15, 07:15: "Yes, build that"): voted out, on their way to the jury or gone, one last confessional, the booth's own:
+     one take, a few seconds, filed with their confessionals */
+  function lastWords(p) { if (p && p.real) hostCmd({ cmd: 'lastwords', by: p.who, clip: POW.clipSecs }); }
   function toJury() {
-    const e = waitingBoot(); if (!e) return; const p = e.p, c = p.cast, d = ponderosaDest(); c.jury = true; snuffGone = null; offGather(p); p.hold = false;
+    const e = waitingBoot(); if (!e) return; const p = e.p, c = p.cast, d = ponderosaDest(); lastWords(p); c.jury = true; snuffGone = null; offGather(p); p.hold = false;
     if (d) makeTrip([p], d, false, p.who, { event: 'jury' }); save(); say(p.who + ' joins the jury.'); renderPanel(); renderCard();
   }
   function toJuryOf(c) { const p = people.find(q => q.cast === c); c.jury = true; if (p) { offGather(p); unTrip(p); p.hold = false; const d = ponderosaDest(); if (d) makeTrip([p], d, false, p.who, { event: 'jury' }); } save(); say(c.name + ' leaves the game, to the jury.'); renderPanel(); renderCard(); }   // a quit or a medical exit after the merge, kept on the jury (06:34)
@@ -1038,7 +1041,7 @@
   const juryAway = () => jurors().filter(p => !(gath && gath.list.some(o => o.p === p)) && !(tripOf(p) && travelling(tripOf(p))));
   function juryIn() { const ps = juryAway(); if (!ps.length) return say('The jury is all here.'); makeTrip(ps, placeDest(1), false, 'The jury', { event: (gath && gath.trip && gath.trip.event) || 'tribal' }); }
   function bootOut() {
-    const e = waitingBoot(); if (!e) return; const p = e.p, c = p.cast; c.gone = true;
+    const e = waitingBoot(); if (!e) return; const p = e.p, c = p.cast; lastWords(p); c.gone = true;
     p.route = null; p.then = null; p.away = true; p.hold = true; p.trail = []; Object.keys(cardIn).forEach(k => { if (cardIn[k] === p.who) delete cardIn[k]; }); if (follow === p.who) follow = null;
     save(); sendJoin(); hostCmd({ cmd: 'cut', title: 'GONE', sub: p.who }); say(p.who + ' is out of the game.'); renderPanel(); renderCard();
   }
@@ -2456,7 +2459,7 @@
   const clips = {};
   function clipIn(d) { if (!d.by || !d.clip) return; const id = 'k' + Date.now().toString(36) + Math.floor(Math.random() * 1e4);
     try { clips[id] = URL.createObjectURL(d.clip); } catch (e) { return; }
-    const S = crew.season; S.talk = S.talk || []; S.talk.unshift({ t: Date.now(), kind: 'conf', to: d.by, from: d.by, text: '🎤 At the voting booth (' + (d.secs || 0) + 's)', clip: id }); save(); if (tab === 'talk') renderPanel(); }
+    const S = crew.season; S.talk = S.talk || []; S.talk.unshift({ t: Date.now(), kind: 'conf', to: d.by, from: d.by, text: (d.last ? '🎤 Last words (' : '🎤 At the voting booth (') + (d.secs || 0) + 's)', clip: id }); save(); if (tab === 'talk') renderPanel(); }
   const ofPlayer = (kind, who) => (crew.season.talk || []).filter(e => e.kind === kind && (e.to === who || e.from === who) && e.text);
   function renderTalk(el) {
     const S = crew.season, all = S.talk || []; el.classList.add('colmode');
