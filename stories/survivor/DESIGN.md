@@ -8737,3 +8737,6 @@ all the work in a batch.")
 ### 2026-12-15, 07:17 (call): jurors' talk, the bridge. LOGGED
 - Gap: nothing stops a juror messaging a player. Bridge: Ponderosa holds them; on Discord the host moves a juror to the jury channel and closes the player channels. Tom: "Leave it."
 
+### 2026-12-15, 07:17 (call): the score reveal waits for Discord. LOGGED
+- Gap: the reveal is not built (players see no numbers between reveals; the journal's SCORE tab waits). Bridge: the host's Score tool, read out on the call or posted. Tom: "make a note that we need to talk about it once we start building Discord."
+
