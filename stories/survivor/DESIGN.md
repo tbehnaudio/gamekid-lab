@@ -8696,3 +8696,6 @@ all the work in a batch.")
 ### 2026-12-15, 06:37 (call): jury or gone, every vote-out after the merge. LOGGED, NOT BUILT
 - The show: 18 players usually means an 8-person jury, so the first one or two out after the merge can miss it. Instead of a jury-size setting, the host decides each time: after the merge, "It's time for you to go" is followed by two buttons, To the jury (the boat to Ponderosa, as built) or Gone (Boot). The same two as a removal after the merge. Tom: "Yes, I want that."
 
+### 2026-12-15, 06:39 (call): Exile still means missing Tribal. LOGGED
+- As built: on Exile they skip every event, Tribal too; the host can bring them back before Tribal for the show's way. Tom: "So isn't that fine?" Kept.
+
