@@ -92,7 +92,7 @@ See it all on `survivor_balance.html`.
 - Bounds hold players in (BUILT 2026-12-14). At the edge you just stop, no words. Every outlined area: camps, Ponderosa, the challenge pads and field, Tribal, the oval. Your area is where the host last put you: a boat landing sets it (the area the move names, else the outline you land in); walking in never changes it; home is your camp. No outline, no edge: outside your area you walk freely. Swimmers and rafts are held by the buoys. Computer players are held the same. On the water a camp's edge is its rope: its swim area is camp ground (2026-12-14). A pier's landing covers the whole pier, worked out from the pier's tiles, never drawn by hand. The host is held too (2026-12-14): his area is where he is dropped or walked in. The bounds check (`tests/batch8_test.py`) runs with every build.
 - Other tribes can never reach your camp. After the season: bounds off, free explore a day or two.
 - Boats are set pieces. Players cannot take one.
-- TODO: resources laid out like a shuffled board each season, fair between camps, true to the island. Shuffle once at Begin for now.
+- TODO: resources laid out like a shuffled board each season, fair between camps, true to the island. NOT BUILT: the same layout every season, only the flint moves (checked 2026-12-15); left until there are returning players.
 
 ## Player basics
 - Starts with: backpack, empty canteen, map. No mat. Same plain figure, tribe-colour shirt and headband.
@@ -264,7 +264,7 @@ See it all on `survivor_balance.html`.
 - Camp points decide nothing by rule (Tom, 2026-12-09). Immunity challenges are where a tribe wins. What points are worth is the host's call each time. No catch-up rule.
 - TODO a scoreboard for host and crew only: season totals, since the last challenge, and where from. Players keep their own count in the journal.
 - The scoreboard (BUILT 2026-12-11): its own tab on the host page, Score, to the right of Tribes (six tabs), the same three columns: tribes with totals; that tribe's players ranked; a breakdown (a tribe's totals by category, a category's players ranked, or one player's own). Splits like a stopwatch: one is taken when the host starts a Challenge, or when he presses Split on the scoreboard, and by nothing else for now; it freezes that moment for the whole game and the next count starts at once. Every split is kept and shows the players in order of points since the split before, with a switch to the season total, which never resets. Belly, thirst and a burning fire go on scoring while players are away. A kept split can be deleted (a cross, then OK?); the stretches either side join.
-- TODO camp work as a challenge the host sets on the fly (most fish, most firewood); tribe totals, hidden from other tribes.
+- Camp work as a challenge the host sets on the fly (most fish, most firewood): by the bridge (2026-12-15): splits at go and stop, the work counts by job; he announces.
 
 ## Sleep and sitting (TODO)
 - Log off on your mat at night, in a chair by day. Something is always earning.
