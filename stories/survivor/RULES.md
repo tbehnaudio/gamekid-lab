@@ -264,7 +264,7 @@ See it all on `survivor_balance.html`.
 - Camp points decide nothing by rule (Tom, 2026-12-09). Immunity challenges are where a tribe wins. What points are worth is the host's call each time. No catch-up rule.
 - TODO a scoreboard for host and crew only: season totals, since the last challenge, and where from. Players keep their own count in the journal.
 - The scoreboard (BUILT 2026-12-11): its own tab on the host page, Score, to the right of Tribes (six tabs), the same three columns: tribes with totals; that tribe's players ranked; a breakdown (a tribe's totals by category, a category's players ranked, or one player's own). Splits like a stopwatch: one is taken when the host starts a Challenge, or when he presses Split on the scoreboard, and by nothing else for now; it freezes that moment for the whole game and the next count starts at once. Every split is kept and shows the players in order of points since the split before, with a switch to the season total, which never resets. Belly, thirst and a burning fire go on scoring while players are away. A kept split can be deleted (a cross, then OK?); the stretches either side join.
-- TODO camp work as a challenge the host sets on the fly (most fish, most firewood); tribe totals, hidden from other tribes.
+- Camp work as a challenge the host sets on the fly (most fish, most firewood): by the bridge (2026-12-15): splits at go and stop, the work counts by job; he announces.
 
 ## Sleep and sitting (TODO)
 - Log off on your mat at night, in a chair by day. Something is always earning.

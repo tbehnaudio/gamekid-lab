@@ -8748,3 +8748,6 @@ all the work in a batch.")
 - The journal's SCORE tab stays. Tom: "what if we left it, but there was a separate button on the host side whenever he took a split ... Each split would have the option to post, and then that would post the split into a backpack." Posted, a split is a new page in every player's SCORE tab: the tribes ranked, each with its total; never what each thing gave (Tom: "the ranking with the total score. It still doesn't reveal what each thing gave."). Not posted: host only.
 - 07:26: the total on a posted page is that split's points only, not the season. Tom: "Yeah, just the split."
 
+### 2026-12-15, 07:29 (call): camp-work contests, the bridge. LOGGED
+- Gap: no setup for the host's on-the-fly camp-work contest (2026-12-01: most fish, coconuts, firewood; tribe totals hidden; an edge at the next challenge). Bridge: the scoreboard's work counts by job; a split at go and at stop; the host compares and announces. Tom: "The bridge is fine."
+
