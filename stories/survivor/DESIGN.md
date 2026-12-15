@@ -8772,3 +8772,13 @@ all the work in a batch.")
 - Tom: "Build it with no test, only minimum testing." (1) Score tool: on a kept split, 📮 Post: a page in every player's journal, SCORE, titled with the split, the tribes ranked with that split's total; Posted once done. (2) A snail hidden in a log (Items, Hide, in a log) lifts only with a second player beside it: IT TAKES TWO TO LIFT THIS LOG; lifted, the lifter gets it and the helper gets one too. (3) Clams: a new food (raw and cooked, a crab's numbers for now (C)), placed or hidden under the water by the host like any find. Where logs with snails and clams turn up by themselves, and what they give: the economy and belly tuning.
 - Test: batch19_test.py (host side). Not tested in play: the two-person lift, the posted page in the journal, finding a clam.
 
+### 2026-12-15, 09:56 (call): no microphone at the booth. LOGGED, NOT BUILT
+- Gap: no mic (or permission refused) shows NO MICROPHONE and the clip is lost. Not a typed line instead. Tom: "If there's no mic, then they'll just press OK and then connect a mic if they have it." So: NO MICROPHONE, OK, and back to CONFESSIONAL or DONE; the one take is not used up until something is recorded. Tom, 09:57: "Yes, that's what I meant."
+
+### 2026-12-15, 09:58 (call): Tribal saves as it goes. LOGGED, NOT BUILT
+- Gap (checked): a vote in progress lives only in the host's open page (tc in crew.js); a reload mid-Tribal loses who voted, the votes, powers played, the read. Bridge: open the vote again, everyone revotes: unfair once votes are read. Tom: "Yes, they need to save as they go." The vote, and what else of a running event lives only in the page (the gathering, the event's steps, a revote's carry), saves with the season, so a reload picks up where it was.
+- 09:58, Tom: "Or use the database for that, like Supabase, if we ever hooked it up." For now it saves where the season already saves (the host's own browser): enough for a reload. A database matters only for a new device or a dead phone mid-Tribal; that waits for the hosting decision. Note: on 2026-12-13 Tom did not want messages kept on his own Supabase; votes are game state, so this is open to him.
+
+### 2026-12-15, 10:00 (call): players on their own phones, after Friday. LOGGED
+- Gap: the game runs on one device; nothing lets players join from their own phones. Bridge (half): the Dev Room's Firebase sync; the game already talks in messages. Tom: "We'll talk about it later ... We'll have to do it after Friday." Little things only for now.
+
