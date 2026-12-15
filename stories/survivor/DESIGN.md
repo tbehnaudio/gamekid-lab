@@ -6664,6 +6664,8 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
   another crate there?" Claude: one crate only, it stays and refills, so a second never comes. Kept.
 - 04:51 (call): **An exiled player earns by what they do there.** Claude's options: nothing on Exile, or what they make there (a fire with
   the flint, sitting, resting) paid as at camp, alone (Claude's pick). Tom: "Correct. They'll still be able to earn." Decided.
+  Tom: "But they wouldn't earn any points from their tribe." Decided: nothing from the tribe's camp while away (no share of its fire,
+  seats or shelter); only what they make on Exile themselves.
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
