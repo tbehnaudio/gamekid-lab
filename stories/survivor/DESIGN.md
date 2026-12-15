@@ -8662,3 +8662,4 @@ all the work in a batch.")
 
 ### 2026-12-15, 05:24 (call): giving away the necklace. LOGGED, NOT BUILT
 - Research: the necklace can only be passed before the votes are cast; Jeff has stopped asking, the holder offers on their own. Tom: "or their immunity" (a give button like giving an idol). The holder gets GIVE IMMUNITY until Vote starts, same walk-up. An idol can already be played for someone else at the idol call.
+- 05:27, Tom: "they come into tribal wearing the necklace ... if they want to give it away, they have to have the option to press a button to go up to the host and give it to another player." Keeping it needs no press (the show no longer asks). The list shows only the others. An idol's list has their own name first.
