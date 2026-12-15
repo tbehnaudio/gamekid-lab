@@ -399,7 +399,7 @@ See it all on `survivor_balance.html`.
 - The host is Zorro, with a sword. One host, never two. The Player switch is his own body in the same world.
 - Opens on the map, the filming islands in view. Chips: All, Bounds (red lines), Labels (place names, the Google Maps way), then Roam, Reframe, Out: plain words, chip size. A short search bar (half, 2026-12-14; stays half, 13:52) with its glass; the mic is on the bottom bar (2026-12-14, 12:25), not beside it.
 - Tribe head: a colour stripe on top; tick and name (one line, shrinks to fit); score and tree mail below. No place row. Night is never drawn on the host's map.
-- Close up: a name tag a player. Far out: a tribe-colour dot. Two tags that touch both hide until the players are far enough apart; the dot stays (2026-12-15, 06:05, BUILT batch 18).
+- Close up: a name tag a player. Far out: a tribe-colour dot. Two tags that touch both hide until the players are far enough apart (2026-12-15, 06:05, BUILT batch 18). No dot beside a tag (10:26): the buff and shirt show the tribe.
 - Every screen draws a person from one record: what is in the hands, the side, a swing, a kick, a punch, crouched, the pack, the boat. The player's own screen, the others on it, and the host's map match.
 - A cut bamboo stand shows cut on the host's map too.
 - No pop-up messages. The page never drags. Tight, data-heavy cards; each column scrolls on its own. One icon a thing.

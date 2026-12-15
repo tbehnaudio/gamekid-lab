@@ -171,11 +171,12 @@
     });
     /* TAGS THAT TOUCH GO AWAY (Tom, 2026-12-15, 06:05: "If 2 name tags ever collide with each other or touch each other, they just go away
        until the players are far enough apart. Like just kind of one global rule"; 06:06: "officially changed my mind ... it was a nightmare").
-       Each tag's box, its tribe dot included; any two that touch both hide. The dots stay, so who is where still shows. */
-    const box = t => [t.lx - t.w / 2 - 10, t.ly - 7, t.lx + t.w / 2, t.ly + 7];
+       Each tag's box, its tribe dot included; any two that touch both hide. The players themselves still show where they are. */
+    const box = t => [t.lx - t.w / 2, t.ly - 7, t.lx + t.w / 2, t.ly + 7];
     nameTags.forEach((t, i) => { const a = box(t); for (let j = 0; j < nameTags.length; j++) { if (j === i) continue; const b = box(nameTags[j]); if (a[0] <= b[2] && b[0] <= a[2] && a[1] <= b[3] && b[1] <= a[3]) { t.hide = true; break; } } });
     const painted = { names: nameTags.filter(t => !t.hide).map(t => t.name), hidden: nameTags.filter(t => t.hide).map(t => t.name), dots: farDots, farOut: H.farOut };
-    nameTags.forEach(t => { if (!t.col) return; H.ctx.globalAlpha = t.alpha; H.ctx.fillStyle = t.col; H.ctx.beginPath(); H.ctx.arc(t.hide ? t.lx : t.lx - t.w / 2 - 6, t.ly, 3.4, 0, 6.3);   /* tag hidden: the dot centred over their head (Tom, 2026-12-15, 10:09) */  H.ctx.fill(); H.ctx.strokeStyle = '#000'; H.ctx.lineWidth = 1.2; H.ctx.stroke(); });
+    /* NO DOT BESIDE A TAG OR OVER A HEAD (Tom, 2026-12-15, 10:25 to 10:26: "the dots are redundant"; "Ya do that"): up close the buff and shirt
+       already show the tribe. The far-out dots, standing in for players too small to see, stay. */
     nameTags.forEach(t => { if (t.hide) return; H.ctx.globalAlpha = t.alpha; H.ctx.fillStyle = t.real ? '#0a66d8' : 'rgba(28,28,30,.82)'; H.ctx.beginPath(); H.ctx.roundRect ? H.ctx.roundRect(t.lx - t.w / 2, t.ly - 7, t.w, 14, 7) : H.ctx.rect(t.lx - t.w / 2, t.ly - 7, t.w, 14); H.ctx.fill(); H.ctx.fillStyle = '#fff'; H.ctx.fillText(t.name, t.lx, t.ly + 0.5); });
     H.ctx.globalAlpha = 1;
     /* THE BUOY ROPES on his map too (Tom, 2026-12-12: "I can't see it in host mode"): each camp's swim area, as the game draws it (game_swim.js) */
