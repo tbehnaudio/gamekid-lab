@@ -8659,3 +8659,6 @@ all the work in a batch.")
 
 ### 2026-12-15, 05:23 (call): dropped at the booth. LOGGED, NOT BUILT
 - Tom: "they weren't planning on disconnecting. So I think it should not penalize them, and it should wait ... the game would need to ... be able to hold, and then the host could either continue to let them vote if they get back in, or the host could just cast the vote for them if they can get a hold of them." The vote waits; no random vote for a drop.
+
+### 2026-12-15, 05:24 (call): giving away the necklace. LOGGED, NOT BUILT
+- Research: the necklace can only be passed before the votes are cast; Jeff has stopped asking, the holder offers on their own. Tom: "or their immunity" (a give button like giving an idol). The holder gets GIVE IMMUNITY until Vote starts, same walk-up. An idol can already be played for someone else at the idol call.
