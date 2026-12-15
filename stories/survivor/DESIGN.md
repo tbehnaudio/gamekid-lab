@@ -8788,3 +8788,6 @@ all the work in a batch.")
 ### 2026-12-15, 10:03 (call): taking back a posted split. LOGGED, NOT BUILT
 - Gap: a split posted by mistake cannot be taken back. Bridge: none. Tom: "Yes, fill it. Good catch." On a posted split, the arm-then-confirm cross (✕, then OK? for 4 seconds, as deleting a split) takes its page out of every journal.
 
+### 2026-12-15, 10:04 (call): a revote gives a second confessional. LOGGED
+- As built, each walk to the booth offers the one-take clip, so a revote offers another. Tom: "Yes, that's fine."
+
