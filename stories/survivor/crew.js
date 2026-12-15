@@ -1284,7 +1284,7 @@
   function sendAll() { unsent().forEach(o => sendToBooth(o, true)); renderPanel(); }
   function boothCmd(o) {                                           // what this player's booth shows: who they can vote for, and what they hold for it
     const n = o.p.who, none = !!(tc.none && tc.none[n]), blocked = !!(tc.blocked && tc.blocked[n]);
-    const sitd = !none && !!(crew.season.rules && crew.season.rules.shot) && !tc.tied && !tc.final && !((crew.season.sitdUsed || {})[n]);   // Shot in the Dark: every Tribal till used (15:57)
+    const sitd = !none && shotNow() && !tc.tied && !tc.final && !((crew.season.sitdUsed || {})[n]);   // Shot in the Dark: every Tribal till used (15:57)
     const pw = powersFor(o, 'booth').filter(q => !none || (blocked && q.pw.eff === 'extra'));   // blocked: only an Extra vote can still give them one (05:03)
     return { cmd: 'booth', by: n, names: votable(o), none, blocked, sitd, extra: (tc.extra || {})[n] || 0, powers: pw.map(q => ({ name: q.name, eff: q.pw.eff })), clip: POW.clipSecs };
   }
@@ -1362,6 +1362,10 @@
      count), Steal (their vote is the stealer's), Block (no vote), Safety without power (off the set, safe, no vote), Extra vote (a second
      ballot at the booth), Other (the host by hand). Shot in the Dark: at the booth, once a season, revealed before the read. */
   const DEF_PW = { idol: { eff: 'idol', when: 'after', until: 'f5' }, advantage: { eff: 'other', when: 'after', until: 'f5' } };
+  /* SHOT IN THE DARK, GOOD UNTIL (15:59): Off, or to the final 7, 6 (the default, the show's latest, C) or 5, or to the end */
+  const SHOT_UNTIL = [['off', 'Off'], ['f7', 'Final 7'], ['f6', 'Final 6'], ['f5', 'Final 5'], ['end', 'End']];
+  const shotUntil = () => { const S = crew.season; return S.shotUntil || (S.rules && S.rules.shot === false ? 'off' : 'f6'); };
+  const shotNow = () => { const u = shotUntil(); return u === 'off' ? false : u === 'end' ? true : castLeft() >= +u.slice(1); };
   const castLeft = () => crew.season.cast.filter(c => !c.out && !c.gone && !c.jury).length;
   const goodNow = pw => pw.until === 'f5' ? castLeft() >= 5 : pw.until === 'merge' ? !crew.season.merged : true;
   function powersOf(p) { if (!p || !p.real || !tc) return [];    // (computer players do not play them yet: their own rules come later)
@@ -1800,7 +1804,7 @@
          there?"): Done talking opens the vote. */
     groupCall: x => { const to = x.here ? x.here.who : 'Everyone'; logTalk('call', to, 'Group call'); renderPanel(); },
     talkDone: x => { x.done.talk = true;
-      if (x.K === 'tribal') { const S = crew.season, fireNow = !(S && S.rules && S.rules.fire === false) && (x.es.fire != null ? x.es.fire : finalists().length === 4);   // the final four: fire-making instead of the vote
+      if (x.K === 'tribal') { const S = crew.season, fireNow = (x.es.fire != null ? x.es.fire : finalists().length === 4);   // the final four: fire-making instead of the vote
         if (fireNow) { evStage = 'fire'; renderPanel(); return; } x.done.fire = true; evStage = 'vote'; }
       if (x.K === 'tribal' && x.here && x.here.phase === 'locked' && !tc) evGo(['Open the vote', 'vote']); renderPanel(); },
     exileSend: x => { const p = person(x.es.who), clue = String(x.es.clue || '').trim(); x.es.who = null; x.es.clue = ''; x.es.exb = null; exileSend(p, clue); },
@@ -2118,7 +2122,6 @@
       big('Take it off the table', 'quiet', () => { A.lot = null; lotOff(); save(); renderPanel(); }, 'auoff');
     },
     fireMaking(x) { const { c3, es, done, big, stat, here } = x, S = crew.season, R = crew.fireRace;
-      if (S && S.rules && S.rules.fire === false) return void c3.appendChild(make('p', 'hint', 'Fire-making is off this season.'));
       if (!here || here.phase !== 'locked') return void c3.appendChild(make('p', 'hint', 'Nobody is at Tribal yet.'));
       const fin = finalists(), on = es.fire != null ? es.fire : fin.length === 4;   // ON BY ITSELF AT THE FINAL FOUR
       if (!on && !(R && R.who)) { c3.appendChild(make('p', 'hint', 'Not tonight.')); big('Turn fire-making on', 'quiet', () => { es.fire = true; renderPanel(); }, 'fireon'); return; }
@@ -3896,13 +3899,10 @@
        Then Begin, which stays put at the bottom however far the page is scrolled. Nothing here names a game or says what a
        challenge is for: that is chosen in the Challenge event. Few words: a box's name and its controls say what it is. */
     const num = n => S.begun ? '' : n + '. ';
-    el.appendChild(make('h2', '', num(1) + 'Rules'));
-    const rc = make('div', 'card'); rc.id = 'set-rules';
-    SEA.RULES.forEach(R => {
-      if (R.options) { rc.appendChild(line(R.name, segOf(R.options, () => S.rules[R.id], v => { S.rules[R.id] = v; ruleChanged(R); }))); return; }
-      const l = make('label', 'sw'), i = make('input'); i.type = 'checkbox'; i.checked = !!S.rules[R.id]; i.addEventListener('change', () => { S.rules[R.id] = i.checked; ruleChanged(R); }); l.appendChild(make('span', '', R.name)); l.appendChild(i); rc.appendChild(l);
-    });
-    el.appendChild(rc);
+    /* 1. SHOT IN THE DARK, GOOD UNTIL (Tom, 2026-12-15, 15:59 to 16:12): the Rules section is gone; this is all that was left of it that
+       changes play. Fire-making is the host's call at the final four; the planner's switches became the schedule builder. */
+    el.appendChild(make('h2', '', num(1) + 'Shot in the Dark'));
+    { const rc = make('div', 'card'); rc.id = 'set-shot'; const sg = segOf(SHOT_UNTIL, () => shotUntil(), v => { S.shotUntil = v; save(); }); sg.id = 'shotuntil'; rc.appendChild(line('Good until', sg)); el.appendChild(rc); }
     /* 2. THE SCHEDULE lays itself out (Tom: Print it again, "Yes", take it out). It is built the moment there is none, and again
        whenever the days, the hours, the head count or a rule it hangs on changes. While a season runs the days are fixed. */
     if (SCH) {
@@ -3926,6 +3926,7 @@
          what"; the host turning it by hand or the clock doing it, "The scoring should just adapt"). Hours of each, and which it is now:
          pressing the other turns it now. Its own card, under the Schedule heading: the Schedule box is Days and nothing else
          (Tom, 2026-12-05). */
+      { const ob = make('button', 'btn', '📅 Build the schedule'); ob.type = 'button'; ob.id = 'schedbuild'; ob.style.marginTop = '10px'; ob.style.width = '100%'; ob.addEventListener('click', () => schedBuilder(true)); sc.appendChild(ob); }
       el.appendChild(sc); const ck = make('div', 'card'); ck.id = 'set-clock'; ck.style.marginTop = '12px';
       const CK = S.clock || (S.clock = {}), hrs = k => CK[k] != null ? CK[k] : SCH.ISLAND[k];
       const dh = stepper(() => hrs('day'), v => { CK.day = v; quiet(); }, 1, 12); dh.id = 'clockday'; ck.appendChild(line('Day hours', dh));
@@ -4114,6 +4115,41 @@
       else if (!list.children.length) list.appendChild(make('div', 'empty', 'Nobody.'));
       box.appendChild(list); el.appendChild(box);
     });
+  }
+  /* THE SCHEDULE BUILDER (Tom, 2026-12-15, 16:12): its own full window, opened from Settings, "separate, but together": it writes the
+     same crew.schedule the rest of the page reads. Two halves: the events down one side, the days down the other. Tap an event, then
+     tap a day to put it there (C: tap, not drag, on a phone). Tap one on a day to pick it up: tap another day to move it, or Remove.
+     It opens on the season's days as they are (days only by default, 2026-12-05: nothing is filled in for him). */
+  let sbArm = null, sbPick = null;
+  function schedBuilder(open) {
+    let box = document.getElementById('schedb');
+    if (open === false) { if (box) box.remove(); sbArm = sbPick = null; renderPanel(); return; }
+    if (!box && !open) return;
+    if (!crew.schedule && SCH) { crew.schedule = SCH.build(Object.assign({}, SCH.DEFAULTS, { start: today(), players: crew.season.cast.length })); save(); }
+    const s = crew.schedule; if (!s) return;
+    if (!box) { box = make('div', ''); box.id = 'schedb'; box.style.cssText = 'position:fixed;inset:0;z-index:60;background:var(--bg, #f4f1ea);display:flex;flex-direction:column;font:15px system-ui,sans-serif'; document.body.appendChild(box); }
+    box.innerHTML = '';
+    const head = make('div', ''); head.style.cssText = 'display:flex;align-items:center;gap:10px;padding:12px 12px 8px;border-bottom:1px solid #0002';
+    const x = make('button', 'btn small quiet', '✕'); x.type = 'button'; x.id = 'sbclose'; x.addEventListener('click', () => schedBuilder(false)); head.appendChild(x);
+    const t = make('b', '', 'Schedule'); t.style.flex = '1'; head.appendChild(t);
+    if (sbPick) { const rm = make('button', 'btn small warn', 'Remove'); rm.type = 'button'; rm.id = 'sbremove'; rm.addEventListener('click', () => { const d = s.days.find(q => q.events.some(e => e.id === sbPick)); if (d) d.events = d.events.filter(e => e.id !== sbPick); sbPick = null; s.edited = true; save(); schedBuilder(); }); head.appendChild(rm); }
+    box.appendChild(head);
+    const body = make('div', ''); body.style.cssText = 'flex:1;display:flex;min-height:0'; box.appendChild(body);
+    const col = w => { const c = make('div', ''); c.style.cssText = 'overflow-y:auto;padding:8px;' + w; body.appendChild(c); return c; };
+    const left = col('width:42%;border-right:1px solid #0002'), right = col('flex:1');
+    const count = {}; s.days.forEach(d => d.events.forEach(e => { count[e.kind] = (count[e.kind] || 0) + 1; }));
+    SCH.KINDS.filter(K => K.id !== 'other').concat([SCH.kind('other')]).forEach(K => { const b = make('button', 'pick' + (sbArm === K.id ? ' on' : ''), esc(K.name) + (count[K.id] ? ' <small>×' + count[K.id] + '</small>' : '')); b.type = 'button'; b.setAttribute('data-sbkind', K.id); b.style.cssText = 'display:block;width:100%;text-align:left;margin:0 0 6px;white-space:normal;height:auto;line-height:1.25;padding-top:8px;padding-bottom:8px';
+      b.addEventListener('click', () => { sbArm = sbArm === K.id ? null : K.id; sbPick = null; schedBuilder(); }); left.appendChild(b); });
+    s.days.forEach(d => { const row = make('div', ''); row.setAttribute('data-sbday', d.n); row.style.cssText = 'border:1px solid #0002;border-radius:10px;padding:8px;margin:0 0 6px;background:' + (sbArm || sbPick ? '#fff' : 'transparent');
+      row.appendChild(make('div', 'hint', esc(SCH.dayName(s, d.n)))); const chips = make('div', 'chips');
+      d.events.forEach(e => { const c = make('button', 'pick' + (sbPick === e.id ? ' on' : ''), esc(e.title || SCH.kind(e.kind).name)); c.type = 'button'; c.setAttribute('data-sbev', e.id);
+        c.addEventListener('click', ev => { ev.stopPropagation(); sbPick = sbPick === e.id ? null : e.id; sbArm = null; schedBuilder(); }); chips.appendChild(c); });
+      row.appendChild(chips);
+      row.addEventListener('click', () => {
+        if (sbArm) { const K = SCH.kind(sbArm), last = d.events[d.events.length - 1]; d.events.push({ id: 'b' + Date.now().toString(36) + Math.floor(Math.random() * 1e3), t: SCH.clock(last ? SCH.mins(last.t) + 30 : SCH.mins(s.set.from)), kind: K.id, title: K.name, see: K.see, round: 0 }); s.edited = true; save(); schedBuilder(); return; }
+        if (sbPick) { const from = s.days.find(q => q.events.some(e => e.id === sbPick)); if (!from || from === d) return; const e = from.events.find(q => q.id === sbPick); from.events = from.events.filter(q => q !== e); d.events.push(e); d.events.sort((p, q) => p.t < q.t ? -1 : p.t > q.t ? 1 : 0); sbPick = null; s.edited = true; save(); schedBuilder(); }
+      });
+      right.appendChild(row); });
   }
   function ruleChanged(R) {                                      // a rule the schedule depends on: lay the season out again, unless the host has shifted things by hand
     if (R.sched && crew.schedule && !crew.schedule.edited && SCH) crew.schedule = SCH.build(Object.assign({}, crew.schedule.set, SEA.forSchedule(crew.season.rules)));
