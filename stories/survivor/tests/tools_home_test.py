@@ -33,7 +33,7 @@ with sync_playwright() as p:
     # out of the game: everything he holds leaves with him; the tribe's tool goes home
     frame().evaluate("() => { const f = G.S.flags; f.flint = 1; f.coconut = 3; f.bamboo = 2; f.moreIdols = 1; f.notes = ['x']; f.hand = 'wood'; }"); pg.wait_for_timeout(400)
     frame().evaluate("() => { G.player.dir = G.player.dir === 'up' ? 'down' : 'up'; }"); pg.wait_for_timeout(2500)
-    who = ev("() => CREWVIEW.toolsOf().who"); ev("(w) => CREWVIEW.strip(w)", who); pg.wait_for_timeout(1500)
+    who = ev("() => CREWVIEW.toolsOf().who"); ev("(w) => { const S = CREWVIEW.crew.season, p = CREWVIEW.people.find(q => q.who === w), c = p && p.cast; if (c) c.out = true; if (S) delete S.merged; CREWVIEW.strip(w); }", who); pg.wait_for_timeout(1500)   # out, as the read marks them (2026-12-15: being out is looked up)
     f = frame().evaluate("() => { const f = G.S.flags; return [f.flint || 0, f.coconut || 0, f.bamboo || 0, f.moreIdols || 0, (f.notes || []).length, f.hand || null, f.map || 0, (f.canteen || 0) + (f.canteen_f || 0)]; }")
     ok("out of the game: nothing is left on him (food, bamboo, idol, note, what was in his hands, map, canteen)", f == [0, 0, 0, 0, 0, None, 0, 0], f)
     g2 = ev("() => (CREWVIEW.crew.ground || []).filter(q => q.by === 'TRIBE').map(q => q.item).sort()")

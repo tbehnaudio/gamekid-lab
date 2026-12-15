@@ -446,6 +446,12 @@
      powers to grab their torch and send it to tribal"). Every torch a player at this Tribal has left lying somewhere else is
      moved to just inside the way in. */
   const forgotten = () => { const S = TSET(); if (!S || !gath || !gath.set) return []; const names = new Set(gath.list.map(o => o.p.who)); return (crew.ground || []).filter(g => LIVE.test(g.item) && names.has(g.by) && !(G.TRIBAL_SETS || []).some(q => q.near(g.x, g.y, q.R + 36))); };
+  /* TORCHES COME TO TRIBAL BY THEMSELVES (Tom, 2026-12-15, 16:52): when Tribal starts, a torch of anyone there that is not with them,
+     in a camp torch stand or lying away from the set, is moved to the way in, as the host's Bring their torches does. */
+  function torchesCome() { const S = TSET(); if (!S || !gath || !gath.set) return; const names = new Set(gath.list.map(o => o.p.who).concat(gath.list.map(o => o.p.gameName).filter(Boolean)));
+    crew.things.forEach(t => { if (t.kind !== 'torchstand' || !Array.isArray(t.torches)) return; t.torches.filter(n => names.has(n)).forEach(n => { const lit = !!(t.lit && t.lit[n]); (crew.ground = crew.ground || []).push({ map: 'world', x: t.x, y: t.y, item: lit ? 'torch_l' : 'torch', by: n }); if (t.lit) delete t.lit[n]; }); t.torches = t.torches.filter(n => !names.has(n)); });
+    const list = forgotten(); if (!list.length) return save(); const spots = torchSpots(S).filter(q => !(crew.ground || []).some(g => g.map === 'world' && g.x === q.x && g.y === q.y));
+    list.forEach(g => { const q = spots.shift(); if (!q) return; g.map = 'world'; g.x = q.x; g.y = q.y; }); save(); renderPanel(); }
   function bringTorches() {
     const S = TSET(), list = forgotten(), spots = torchSpots(S).filter(q => !(crew.ground || []).some(g => g.map === 'world' && g.x === q.x && g.y === q.y)); let n = 0;
     list.forEach(g => { const q = spots.shift(); if (!q) return; g.map = 'world'; g.x = q.x; g.y = q.y; n++; });
@@ -538,7 +544,18 @@
   }
   /* OUT OF THE GAME (Tom, 2026-12-07: "make it clean, one rule for eliminating a player. regardless of the situation"): everything they
      hold leaves with them, and the tribe's tools go home first. */
+  /* OUT OF THE GAME, CAMP SIDE (Tom, 2026-12-15, 16:37: "it should always happen"): done here the moment they are out, online or not:
+     their mat, their set-down backpack, their own canteen, map and torch on the ground, their place in a torch stand, and any idol or
+     advantage of theirs hidden or set down (16:47: "it's destroyed ... the game can do it automatically"). Anything else they set
+     down (a frond) stays for anyone (16:50). Their pack is their own game's (data.js, outCheck). */
+  function outClean(name) { const p = people.find(q => q.who === name || (q.cast && q.cast.name === name)), w = (p && p.real && p.gameName) || name, OWN = window.SURVIVOR_CATALOG.VIEWS.OWNED();
+    const mine = g => g.by === w || g.by === name, secret = k => /^(idol|advantage|necklace)$/.test(k || '');
+    crew.ground = (crew.ground || []).filter(g => !(mine(g) && (OWN[g.item] || LIVE.test(g.item) || secret(g.item) || (g.find && secret(g.find.item)))));
+    [w, name].forEach(k => { if (crew.mats) delete crew.mats[k]; if (crew.packs) delete crew.packs[k]; });
+    crew.things.forEach(t => { if (t.kind === 'torchstand' && Array.isArray(t.torches)) { t.torches = t.torches.filter(n => n !== w && n !== name); if (t.lit) { delete t.lit[w]; delete t.lit[name]; } } });
+    save(); }
   function stripPlayer(name) {
+    outClean(name);
     const p = people.find(q => q.who === name || (q.cast && q.cast.name === name)); if (p && isBot(p)) { botToolsBack(p); if (p.cast.bot) delete p.cast.bot.pack; return; }   // a computer player: the tribe's tool goes home, the rest leaves with them
     if (!p) return;
     toolsHome(p, 'is out of the game'); save(); if (chan) chan.postMessage({ t: 'strip', me: p.gameName || undefined });
@@ -837,7 +854,7 @@
     const S = TSET();
     if (TCEV.has(g.event) && S && S.near(g.end[0], g.end[1], S.R + 30)) {        // the Tribal Council set: no marks; seats, the host's mat, the booth
       gath = { trip: g, set: true, place: [null, g.name, g.name.toUpperCase()], phase: 'walking', t: 0, list: [], tribes: [], host: { x: S.host.x, y: S.host.y }, booth: { x: S.booth.stand.x, y: S.booth.stand.y }, who: g.who, snap: g.snap };
-      joinGather(g.list); follow = null; flyTo((S.c.x + 0.5) * T, (S.c.y + 0.5) * T, Math.min(2.2, W / (24 * T))); return;
+      joinGather(g.list); follow = null; flyTo((S.c.x + 0.5) * T, (S.c.y + 0.5) * T, Math.min(2.2, W / (24 * T))); setTimeout(torchesCome, 600); return;
     }
     /* THE AUCTION SET (auction_set.js; Tom, 2026-12-14): the bidders on the benches on the west side, facing east; the host on his mat across the
        gap; held there while he runs it ("Everyone else should be locked in their seat"). Only the winner gets up (auctionSold). */
@@ -1038,7 +1055,7 @@
     const e = waitingBoot(); if (!e) return; const p = e.p, c = p.cast, d = ponderosaDest(); lastWords(p); c.jury = true; snuffGone = null; offGather(p); p.hold = false;
     if (d) makeTrip([p], d, false, p.who, { event: 'jury' }); save(); say(p.who + ' joins the jury.'); renderPanel(); renderCard();
   }
-  function toJuryOf(c) { const p = people.find(q => q.cast === c); c.jury = true; if (p) { offGather(p); unTrip(p); p.hold = false; const d = ponderosaDest(); if (d) makeTrip([p], d, false, p.who, { event: 'jury' }); } save(); say(c.name + ' leaves the game, to the jury.'); renderPanel(); renderCard(); }   // a quit or a medical exit after the merge, kept on the jury (06:34)
+  function toJuryOf(c) { const p = people.find(q => q.cast === c); c.jury = true; stripPlayer(c.name); if (p) { offGather(p); unTrip(p); p.hold = false; const d = ponderosaDest(); if (d) makeTrip([p], d, false, p.who, { event: 'jury' }); } save(); say(c.name + ' leaves the game, to the jury.'); renderPanel(); renderCard(); }   // a quit or a medical exit after the merge, kept on the jury (06:34)
   const jurors = () => people.filter(p => p.cast && p.cast.jury && !p.cast.gone);
   const juryAway = () => jurors().filter(p => !(gath && gath.list.some(o => o.p === p)) && !(tripOf(p) && travelling(tripOf(p))));
   function juryIn() { const ps = juryAway(); if (!ps.length) return say('The jury is all here.'); makeTrip(ps, placeDest(1), false, 'The jury', { event: (gath && gath.trip && gath.trip.event) || 'tribal' }); }
