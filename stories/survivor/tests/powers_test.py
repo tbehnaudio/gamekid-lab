@@ -11,7 +11,7 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: errs.append(str(e)[:300]))
     pg.goto("http://localhost:8811/survivor_crew.html"); pg.wait_for_timeout(2200); pg.evaluate("() => localStorage.clear()"); pg.reload(); pg.wait_for_timeout(2800)
     ev = pg.evaluate
-    ok("the builder's effects, windows and good-until are in the catalogue", ev("() => { const P = window.SURVIVOR_CATALOG.POWERS; return Object.keys(P.effects).length === 6 && P.when.length === 4 && P.until.length === 3 && P.effects.block.when === 'pretc' && P.effects.block.revote === true && P.effects.extra.revote === false; }"))
+    ok("the builder's effects, windows and good-until are in the catalogue", ev("() => { const P = window.SURVIVOR_CATALOG.POWERS; return Object.keys(P.effects).length === 9 && P.when.length === 4 && P.until.length === 3 && P.effects.block.when === 'pretc' && P.effects.block.revote === true && P.effects.extra.revote === false; }"))
     pg.click("#tools [data-tool=gear]"); pg.wait_for_timeout(500); ev("() => { CREWVIEW.fillAll(); const b = document.querySelector('#begin'); b.scrollIntoView(); b.click(); }"); pg.wait_for_timeout(600)
     ev("() => { CREWVIEW.crew.season.cast.forEach(c => { delete c.unplaced; }); CREWVIEW.skipOpening(true); }"); pg.wait_for_timeout(1200)
     ev("() => CREWVIEW.openMove([0])"); pg.wait_for_timeout(400); pg.click("#tab-cast [data-quick='1']"); pg.wait_for_timeout(200)

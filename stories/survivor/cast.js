@@ -135,7 +135,9 @@
       const ex = d.blocked ? (d.powers || []).find(q => q.eff === 'extra') : null;
       if (!ex || (await G.ask(['PLAY EXTRA VOTE', 'NOT NOW'], { ui: 'journal' })) !== 0) { await clip(d); if (chan) chan.postMessage({ t: 'voted', by: d.by, none: true }); return; }
       played = [ex.name]; d = Object.assign({}, d, { powers: [], sitd: false, extra: 0, one: true }); }                                              // a booth advantage (an extra vote): asked first (2026-12-14)
-    for (const q of d.powers || []) { await G.say(q.name); if ((await G.ask(['PLAY IT', 'NOT NOW'], { ui: 'journal' })) === 0) played.push(q.name); }
+    const nulls = [];                                               // an Idol nullifier: on whom, in secret (2026-12-15, 06:40)
+    for (const q of d.powers || []) { await G.say(q.name); if ((await G.ask(['PLAY IT', 'NOT NOW'], { ui: 'journal' })) !== 0) continue;
+      if (q.eff === 'nullify') { let j = -1; while (j < 0) j = await G.ask(d.names, { ui: 'journal', rows: Math.min(d.names.length, 8) }); nulls.push({ name: q.name, on: d.names[j] }); } else played.push(q.name); }
     const more = d.one ? 0 : (d.extra || 0) + played.length;   // (an Extra vote played over a block is their one vote)
     pen = { ink: new Set(), writing: true }; G.pointerGrab = true; G.input.clear();
     for (;;) { await G.frame(); const b = G.input.pop(); if (b === 'a') break; if (b === 'b') pen.ink.clear(); }
@@ -147,7 +149,7 @@
     if (d.sitd && i === d.names.length) { await clip(d); if (chan) chan.postMessage({ t: 'voted', by: d.by, sitd: true, played }); return; }
     const extra = []; for (let k = 0; k < more; k++) { await G.say('YOUR EXTRA VOTE'); let j = -1; while (j < 0) j = await G.ask(d.names, { ui: 'journal', rows: Math.min(d.names.length, 8) }); extra.push(d.names[j]); }
     await clip(d);
-    if (chan) chan.postMessage({ t: 'voted', by: d.by, for: d.names[i], ink, more: extra, played });
+    if (chan) chan.postMessage({ t: 'voted', by: d.by, for: d.names[i], ink, more: extra, played, nulls });
   }
   /* THE BOOTH CONFESSIONAL (Tom, 2026-12-15, 05:13: "a little like five second thing ... a limit to how long ... it's one take and then, uh,
      that's it"; 05:17: those with no vote too). Recorded here, so the game holds the limit and the one take; it goes to the host's page with

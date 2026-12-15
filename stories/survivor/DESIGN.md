@@ -8674,3 +8674,60 @@ all the work in a batch.")
 - Tom: "at [Tribal], when they're all sitting in their seats, the name tags actually do need to leave their heads because they get way too cluttered ... If 2 name tags ever collide with each other or touch each other, they just go away until the players are far enough apart. Like just kind of one global rule." Changes 2026-12-03 ("It was fine when they ... overlapped") and the later "I'm not worried about those map name tags". The host map: a tag touching another hides; the pin dot stays (C).
 - 06:06, Tom: "you can put it on record that I'm saying now that I have officially changed my mind on that, because after seeing the overlapping tags in a tribal, it was a nightmare." This replaces 2026-12-03 ("tags may overlap") and the "not worried" line.
 
+### 2026-12-15, 06:13 (call): the necklace is a ceremony. LOGGED, NOT BUILT
+- Gap: after the merge "Who won" picks a tribe, so the host puts the necklace on by hand. Tom: "I think it should probably be a ceremony." After the merge Who won lists players; then a 📿 button: the winner walks up to the host, the necklace goes on, a short IMMUNITY banner with their name on everyone's screen (06:20, Tom: "No, keep the banner."), they walk back.
+
+### 2026-12-15, 06:21 (call): back after a drop, straight into the booth. LOGGED, NOT BUILT
+- Gap: a player who reloads mid-vote votes from wherever the page puts them. Tom: "They should just go into the booth." On reconnect while the vote is held for them, their game puts them at the booth and the ballot opens by itself (C: no host press needed; Booth again stays as a backup); after voting they walk back to their seat.
+
+### 2026-12-15, 06:26 to 06:27 (call): games and events stay separate. LOGGED
+- Tom: "The game would keep track of who wins. And the game is an event. And then after the event, it would be up to the host to put the results in how they go ... I don't see a reason why the games and the events have to be like that integrated." After the merge Who won lists players; the host taps the winner. The game's first finisher pre-fills Who won, the host can change it (Tom: "Leaving it in is good").
+
+### 2026-12-15, 06:30 (call): individual reward, bring someone along. LOGGED, NOT BUILT
+- After the merge the host taps the reward winner; they get a prompt on their screen to pick who comes along, up to a number the host sets (default 1 (C)); the prize goes to all of them. Tom: "Yes, that works."
+- Changed 06:33, to match fire-making: public, not a prompt. The host asks, the winner says it on the call, the host taps who goes along, up to the number he sets (default 1 (C)). Tom: "that would make it symmetrical. So yes, we should do it like that."
+
+### 2026-12-15, 06:32 (call): fire-making pick stays with the host. LOGGED
+- On the show the final immunity winner names who they save out loud at Tribal. Tom: "Yeah, it should stay like that." The host asks, the winner says it on the call, the host taps the two safe (as built).
+
+### 2026-12-15, 06:34 (call): removed after the merge, jury or gone. LOGGED, NOT BUILT
+- The show decides a quit or medical exit's jury place case by case. Removing someone after the merge gives two buttons: To the jury or Gone. Tom: "Yeah, that works."
+
+### 2026-12-15, 06:37 (call): jury or gone, every vote-out after the merge. LOGGED, NOT BUILT
+- The show: 18 players usually means an 8-person jury, so the first one or two out after the merge can miss it. Instead of a jury-size setting, the host decides each time: after the merge, "It's time for you to go" is followed by two buttons, To the jury (the boat to Ponderosa, as built) or Gone (Boot). The same two as a removal after the merge. Tom: "Yes, I want that."
+
+### 2026-12-15, 06:39 (call): Exile still means missing Tribal. LOGGED
+- As built: on Exile they skip every event, Tribal too; the host can bring them back before Tribal for the show's way. Tom: "So isn't that fine?" Kept.
+
+### 2026-12-15, 06:40 (call): the Idol Nullifier, built in. LOGGED, NOT BUILT
+- A new effect for the builder (its preset already reads the show's rule). At the booth the holder, and only the holder, gets PLAY IT and secretly picks a name; an idol later played for that person does nothing and the votes against them count. Tom: "it should ... the person who has that in their possession ... would have the options for them automatically, and if they didn't have it, they wouldn't have those options."
+
+### 2026-12-15, 06:43 (call): an earned merge needs nothing new. LOGGED
+- The Merge event has no challenge (Bring them in, Drop your buffs, Hand out buffs, To the new camp). The new era's earned merge is run with what exists: a Challenge event after the merge, then a LOST VOTE into each loser's pack from Items. Games and events stay separate. Tom: "Yes, log it that way." This closes RULES' "merge as a setting" TODO.
+
+### 2026-12-15, 06:47 (call): Knowledge is Power, by hand. LOGGED
+- Gap: the game cannot do KIP's steal. Bridge: the builder's Other (by hand) effect, played Before the vote at Tribal; the host takes the advantage from one pack and gives it to the holder in Items, In play. Timing checked (Survivor 49, Probst's ruling): KIP is played at Tribal only; an advantage already played (a Block set before Tribal) cannot be taken. Tom: "it should be logged that way, but ... for now, the host will be able to handle the situation without any automation complicating things."
+
+### 2026-12-15, 06:49 (call): two Tribals in one night, the bridge. LOGGED
+- Gap: no double-Tribal button. Bridge: run Tribal through Send home for one tribe, then again for the other. Tom: "That's fine."
+
+### 2026-12-15, 06:51 (call): the Beware Idol, filled in. LOGGED, NOT BUILT
+- Gap: the Beware Idol's "no vote until its condition is met" is not tracked. Bridge: LOST VOTE from Items, on and off by hand. Tom: "I like filling the gap." The fix uses what exists: picked up, the game puts a LOST VOTE in their pack and the idol is locked (no prompt at the idol call); the host taps Condition met on it (Items, In play): the LOST VOTE comes out, the idol plays like any other. Checked: on the show the finder can't vote until the condition is met (41: until all were found; 43: the beads), and gets the idol and the vote back together.
+- The flow (06:52): picked up, a LOST VOTE in the pack and the idol locked (the note says the condition, written in the builder); at each Tribal, No vote by itself, they walk to the booth and cannot vote, the idol is not offered; the condition is met in the game, the host taps Condition met in Items; from the next Tribal they vote and can play it. Tapped mid-Tribal after the vote has started: it counts from the next Tribal (C).
+
+### 2026-12-15, 06:58 (call): half idols join by themselves. LOGGED, NOT BUILT
+- Gap: two halves in one pack stay two useless halves. Bridge: the host takes both and gives a whole idol (Items). Filled instead, simply: any two Half an idol in one backpack become one Hidden immunity idol, and the host's log says so ("Two halves joined: NAME holds an idol"). No pairing: four halves still make two idols. Tom: "let's leave it that way". (Halves from two camps can still meet: challenges, a swap, Exile, the merge.)
+
+### 2026-12-15, 06:59 (call): re-hiding an idol is the host's. LOGGED
+- Gap: no automatic re-hide after an idol is played. Bridge: Items, Hidden immunity idol, how it is hidden, tap the spot. Tom: "Yes, the host will do it."
+
+### 2026-12-15, 07:00 (call): an idol shows its own data. LOGGED, NOT BUILT
+- Gap: an idol past its Good until stays in the pack and nothing says so. Bridge: never offered once expired; the note can say it; the host can take it back. Filled instead: read in the backpack, an idol or advantage shows what the builder stored (when it is played, good until), short (C: "AFTER THE VOTES · TO FINAL 5"), and EXPIRED once it has run out. The data is already on the item (pw). Tom: "Yes, I want it that way."
+
+### 2026-12-15, 07:02 (call): back-to-back sit-outs, the host's memory. LOGGED
+- The show since 45: nobody sits out two challenges in a row, even across a Tribal. Gap: the Sit out step does not check it. Bridge: the host taps who sits out and remembers. Tom: "Yeah, the host can remember. That's fine."
+
+### 2026-12-15, 07:04 to 07:45: batch 18, the ten. BUILT
+- Tom: "Build the 10 logged items. Only minimum checks." (1) Host map: two name tags that touch both hide, the dots stay. (2) After the merge, Who won lists players; 📿 Put on the necklace: the winner walks to the host (if he is there), IMMUNITY with their name on every screen, back. (3) A player back after a drop with the vote held for them: put at the booth, the ballot opens by itself. (4) Reward after the merge: Brings 0 to 3 (1 (C)), the host taps who; the prizes go out by the group. (5) After the merge, It's time for you to go: ⛵ to the jury, or Gone: boot; a player's card has ⛵ To the jury beside Remove. (6) The Idol nullifier: at the booth, PLAY IT, a name, in secret; an idol played for them shows NULLIFIED and their votes count. (7) A Beware idol: picked up, a LOST VOTE comes with it and it cannot be played; Items, In play, Condition met: the LOST VOTE out, an idol like any other (mid-Tribal: from the next). (8) Two Half an idol in one pack join into a HIDDEN IMMUNITY IDOL; the host's log says so. (9) Read in the backpack, an idol or advantage ends with its timing and how long it is good, or EXPIRED (LOCKED for a Beware idol). (10) as (2).
+- Test: batch18_test.py (host side). Not tested on the player's screen: the half idols joining and the backpack line.
+

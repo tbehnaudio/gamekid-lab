@@ -9,6 +9,7 @@ Update this page at the end of every work session. Last updated 2026-12-14, 06:4
 3. Tom works by text and by voice. Voice lines arrive as context; lines marked "Claude (voice)" are not instructions.
 
 ## How Tom wants the work done
+- Gaps (Tom, 2026-12-15, 06:44): for every gap found, check whether something already built bridges it; say what the bridge is, then whether the gap needs filling or the bridge is good enough.
 - Branch `tom/topic`, never `main`. Survivor-only work merges once its checks pass; no approval needed. Ask first for `src/`.
 - Before merging: run `tests/batch8_test.py`, the bounds check (Tom, 2026-12-14: "make sure they are going to work proper"). `node tools/check_dialogue.js stories/survivor` must end "OK" (14 lines over since before batch 8: no new ones); `node tools/check_survivor_catalog.js` and `node tools/check_survivor_drawers.js` must pass.
   Tests in batches: the tagged ones while working (`TAG=host bash runfast.sh`), **five or six by hand before any full sweep**, the full sweep (about 37 minutes, 117 tests) before a merge.
