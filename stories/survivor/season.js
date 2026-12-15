@@ -14,10 +14,9 @@
    Colors are numbers from the 16 in src/palette.js (G.C): 9 ruby, 12 sapphire, 7 butter, 11 emerald. */
 (function () {
   'use strict';
+  /* (2026-12-15, 16:12: no Rules section on the host page any more. These are the planner's defaults only, a standard show season;
+     the visual schedule builder is where the host changes the plan. Idols, advantages and Shot in the Dark are gone from here.) */
   const RULES = [
-    { id: 'idols', name: 'Hidden immunity idols', def: true },
-    { id: 'advantages', name: 'Advantages', def: true },
-    { id: 'shot', name: 'Shot in the Dark', def: true },
     { id: 'swap', name: 'Tribe swap', def: true, sched: true },
     { id: 'journeys', name: 'Journeys', def: true, sched: true },
     { id: 'auction', name: 'Auction', def: false, sched: true },
