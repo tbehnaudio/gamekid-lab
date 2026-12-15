@@ -8804,3 +8804,18 @@ all the work in a batch.")
 ### 2026-12-15, 10:32: a power handed over keeps its settings. BUILT
 - Gap (checked in the code): an idol or advantage given (by the host from Items, or player to player) arrived without the builder's settings (effect, timing, good until), so a given Nullifier or Block fell back to a default, a given Beware idol came without its LOST VOTE, a given half never joined. Bridge: fixing each by hand. Tom: "Fill now." Built: receiving keeps the settings and does what a pickup does. Tested on a player's screen: two given halves join into an idol (batch17_play_test.py; this also covers batch 18's untested half-join).
 
+### 2026-12-15, 10:37 (call): last words for a removed player. LOGGED, NOT BUILT
+- Gap: only a vote-out gets last words; Remove (a quit, a medical exit) and the card's To the jury do not. Bridge: Discord. Tom asked what if they are not logged in: "Would it come up next time they log in?" Agreed: Remove and To the jury take them out at once; the LAST WORDS prompt shows right away if they are online, else once the next time they log in (kept on the host's side until then). The same for a vote-out who is offline. Tom: "Yes."
+
+### 2026-12-15, 10:39 (call): the Exile ballot, Count now. LOGGED, NOT BUILT
+- Gap (checked): the ballot's result shows only once every voter has voted; a drop or a silence leaves it waiting for ever, with no way to count early. Bridge: skip to Send to Exile and pick (the votes cast are thrown away). Tom: "Yeah, that should be filled." Count now, once at least one vote is in: the votes there are counted, most goes, a tie is the host's call; as Tribal tallies with someone away.
+
+
+### 2026-12-15, 10:41 (call): Shot in the Dark, Open their scroll. LOGGED, NOT BUILT
+- Gap (checked): a Shot in the Dark scroll is opened only when its player presses SHOW IT at the idol call; a drop or a silence leaves it shut, and the votes can still be read, so a SAFE player could go home. Bridge: none. Fill: an Open their scroll button beside "Waiting on [name]", for a Shot in the Dark only (it was already played at the booth; the reveal is all that is left). An idol or an advantage is never played for anyone. Agreed on the call.
+
+### 2026-12-15, 10:55 (call): every event, a player who drops. "Never back" LOGGED, NOT BUILT; "Back in" for after Friday
+- Tom: "We need to have the fail safe templates for every event." Audit of the 11 events (checked in the code): the host's moves (boat, walk, sit) go out once and are never sent again, so a returning player's game comes back where it last was; only the booth puts them back (backToBooth). Swap and Merge stick at "N of M opened" if one buff is never opened (no bridge). Tribal: a returner gets no seat back and no new idol ask. Exile, fire-making, auction bids, tree mail, Final Tribal statements, games: fine or covered.
+- One shared fix for every event, not one per event:
+  - **Never back** (now): any step waiting on one player gets a host button to finish it for them: Open their buff (Swap, Merge), Open their scroll (above), Count now (Exile ballot, logged 10:39). Nothing happens by itself. Tom: "Yes."
+  - **Back in** (the after-Friday phones talk): a returning player is sent where they should be (their group, their seat, their new tribe) and asked only what is still open right then. Anything settled while they were away is dropped, never stacked up (Tom: "make sure that they don't have a stack up of a bunch of questions that they missed that have already been resolved"); what the host did for them stands. The one exception: last words (10:37), shown once at next login. Tom: "It should."

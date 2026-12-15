@@ -591,3 +591,7 @@ See it all on `survivor_balance.html`.
 ## The merge (BUILT 2026-12-11)
 The host runs it as the Merge event, in four steps: Bring them in; Drop your buffs (every head is bare, a buff lies where each stood, the host collects them); Hand out buffs (wrapped; the colour is the host's secret until each player opens their own in the backpack; when all are open they are one tribe); To the new camp (the host picks the camp beach and sends them). The players name the tribe and the host types it in.
 - Powers built in (2026-12-15, batch 18): Idol nullifier (at the booth, in secret, on a name; an idol for them does nothing), Beware idol (a LOST VOTE with it until the host's Condition met), Half an idol (two in one pack join). Read in the backpack, each shows its timing and good-until, or EXPIRED. Knowledge is Power, re-hiding idols, back-to-back sit-outs, two Tribals a night and an earned merge stay the host's by hand (2026-12-15 call).
+
+## A player who drops mid-event (2026-12-15, 10:55; NOT BUILT)
+- Never back: a step waiting on one missing player gets a host button to finish it for them (Open their buff, Open their scroll for a Shot in the Dark only, Count now). An idol or advantage is never played for anyone.
+- Back in (after Friday): a returner goes where they should be and is asked only what is still open; settled things are dropped, not stacked. Last words are the one thing kept for next login.
