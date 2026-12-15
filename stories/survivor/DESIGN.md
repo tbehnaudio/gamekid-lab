@@ -8675,5 +8675,5 @@ all the work in a batch.")
 - 06:06, Tom: "you can put it on record that I'm saying now that I have officially changed my mind on that, because after seeing the overlapping tags in a tribal, it was a nightmare." This replaces 2026-12-03 ("tags may overlap") and the "not worried" line.
 
 ### 2026-12-15, 06:13 (call): the necklace is a ceremony. LOGGED, NOT BUILT
-- Gap: after the merge "Who won" picks a tribe, so the host puts the necklace on by hand. Tom: "I think it should probably be a ceremony." Proposed (C), to confirm: after the merge Who won lists players; then a 📿 button: the winner walks up to the host, the necklace goes on (IMMUNITY, their name, for everyone), they walk back.
+- Gap: after the merge "Who won" picks a tribe, so the host puts the necklace on by hand. Tom: "I think it should probably be a ceremony." After the merge Who won lists players; then a 📿 button: the winner walks up to the host, the necklace goes on, a short IMMUNITY banner with their name on everyone's screen (06:20, Tom: "No, keep the banner."), they walk back.
 
