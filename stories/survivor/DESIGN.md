@@ -6660,6 +6660,10 @@ The audit is research and lives in its own doc (the SURVIVE value chains audit);
 - 04:50 (call): **Exile's supplies stay on Exile.** Tom asked for questions for the build. Claude: on the show, as far as known, the supplies
   stay for the next person; pick: the pot, machete and flint stay in the crate on Exile Beach, refilled for the next exile, never taken
   home. Tom: "Yeah, that works." Decided.
+  Tom: "Or should they disappear? ... if somebody else goes to exile in the same season ... wouldn't the system accidentally populate
+  another crate there?" Claude: one crate only, it stays and refills, so a second never comes. Kept.
+- 04:51 (call): **An exiled player earns by what they do there.** Claude's options: nothing on Exile, or what they make there (a fire with
+  the flint, sitting, resting) paid as at camp, alone (Claude's pick). Tom: "Correct. They'll still be able to earn." Decided.
 - Also (14:14): RULES' TODO "swap, merge, ... jury vote read on the spot" was out of date: the merge and the Final Tribal are BUILT, the
   swap partly. Fixed in RULES.
 - The shake: "I don't really like the shake." Instead: "a bit of a wave of satisfying flame burst and maybe ... a brighter red, brighter
