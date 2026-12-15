@@ -8942,3 +8942,4 @@ all the work in a batch.")
 - Settings' bottom bar (Begin, Demo, Clear board): no line above it; 10px above and below the buttons, as the Season / Players row has; buttons 36px tall like that row (measured: 10 / 10 / 36).
 - Shot in the Dark: the buttons alone (the "Good until" label was squeezed behind them).
 - Checked here at iPhone size, not on a real iPhone: the clock band cannot be shown off a phone. Tests: settings_test, batch21, batch22 pass.
+- 18:45 (Tom: "The size of the bottom margin and the top margin are not the same ... the buttons need to be centered in them the same"): measured as seen, edge to edge: the top band (dark bar to the scrolling list) was 58 (10 above the Season row, 12 below) and the bottom band (where the list is cut off to the tool bar) 70 (24 above the buttons, 10 below). Now both 56: 10, the 36px row, 10. (.tab.footed padding-top 10; .setfoot no top margin.)
