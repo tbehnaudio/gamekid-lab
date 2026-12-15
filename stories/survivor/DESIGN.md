@@ -8680,3 +8680,6 @@ all the work in a batch.")
 ### 2026-12-15, 06:21 (call): back after a drop, straight into the booth. LOGGED, NOT BUILT
 - Gap: a player who reloads mid-vote votes from wherever the page puts them. Tom: "They should just go into the booth." On reconnect while the vote is held for them, their game puts them at the booth and the ballot opens by itself (C: no host press needed; Booth again stays as a backup); after voting they walk back to their seat.
 
+### 2026-12-15, 06:26 to 06:27 (call): games and events stay separate. LOGGED
+- Tom: "The game would keep track of who wins. And the game is an event. And then after the event, it would be up to the host to put the results in how they go ... I don't see a reason why the games and the events have to be like that integrated." After the merge Who won lists players; the host taps the winner. The game's first finisher pre-fills Who won, the host can change it (Tom: "Leaving it in is good").
+
