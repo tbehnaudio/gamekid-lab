@@ -447,7 +447,7 @@ See it all on `survivor_balance.html`.
 - Schedules BUILT: grinder ~14.5 h, regular ~5.5 h, casual ~1 h a day, local clock, each shifted up to 45 min. Rolled about 1:3:2; changeable on the card. (C)
 - Off its hours: to its mat if more night is ahead, a free chair if more day, else gone from the island. Back when its hours begin.
 - Their mat: Rest dial (0 never). Machete, 3 pine leaves (the tribe-minded leave one on each pine), machete straight back, woven, laid near camp. A chair is last on their build list. (C)
-- TODO: live on while nobody is online. Stealing, all of them, about 0.9 thefts a season. Hidden powers: play when danger passes their nerve, always at the last chance.
+- TODO: live on while nobody is online. Stealing, all of them, about 0.9 thefts a season. Hidden powers: never (2026-12-15, 04:12: they are there to test the economy; idols, advantages and Tribal play are not their job).
 - TODO: challenge skill number. Sleep, map, idols.
 - TODO: a way to simulate whole seasons, replayable, to a merge, final three and jury vote. A simulated challenge is skill, nudged by condition, plus an equal random swing.
 - TODO: name mixer from Survivor names, never a real name.
