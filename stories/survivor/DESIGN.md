@@ -8708,3 +8708,6 @@ all the work in a batch.")
 ### 2026-12-15, 06:47 (call): Knowledge is Power, by hand. LOGGED
 - Gap: the game cannot do KIP's steal. Bridge: the builder's Other (by hand) effect, played Before the vote at Tribal; the host takes the advantage from one pack and gives it to the holder in Items, In play. Timing checked (Survivor 49, Probst's ruling): KIP is played at Tribal only; an advantage already played (a Block set before Tribal) cannot be taken. Tom: "it should be logged that way, but ... for now, the host will be able to handle the situation without any automation complicating things."
 
+### 2026-12-15, 06:49 (call): two Tribals in one night, the bridge. LOGGED
+- Gap: no double-Tribal button. Bridge: run Tribal through Send home for one tribe, then again for the other. Tom: "That's fine."
+
