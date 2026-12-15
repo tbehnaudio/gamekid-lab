@@ -8879,4 +8879,4 @@ all the work in a batch.")
 - 73 min, 213 tests: 200 passed at once; the rest re-run alone. Fixed:
   - A regression from 06:58 ("a power handed over keeps its settings"): the receive line lost its idol, note and known-item branches, so a gift of bamboo (and an idol or note by item) went into the pack as an unknown thing. Restored; give_test and host_tools_test pass, the half-idol join still passes.
   - Stale tests brought up to today's decisions: batch5_host (both To the jury and Gone after the merge), catalog_test (11 foods, clam added), name_tags_test (a tag hidden by touching still counts).
-- Known flaky, not today's code: hut_break_test (a computer player can walk off its spill square before the check; passes on some runs).
+- hut_break_test: the computer player walked off to a job before the check (not a game bug); the test now holds it still (4 of 4 pass). After the gift fix, every test that touches gifts or packs re-run: all pass.
