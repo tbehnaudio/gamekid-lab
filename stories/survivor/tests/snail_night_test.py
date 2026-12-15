@@ -34,6 +34,10 @@ with sync_playwright() as p:
     A = [q for q in ev("() => CREWVIEW.bots()") if q["tribe"] == 0][0]["who"]
     ev("(n) => { const c = CREWVIEW.crew.season.cast.find(q => q.name === n); Object.keys(c.dials).forEach(k => { c.dials[k] = 0; }); Object.assign(c.dials, { food: 3, tribe: 1, lazy: 0 }); c.bot = c.bot || { v: 1, t: Date.now(), fed: 0 }; c.bot.v = 1; c.bot.t = Date.now(); c.bot.w = { v: 1, t: Date.now(), fed: 0, can: 0 }; c.bot.at = { explore: Date.now(), company: Date.now(), rest: Date.now() }; const w = CREWVIEW.whereIs(n); CREWVIEW.crew.ground.push({ map: 'world', x: w.home.x + 6, y: w.home.y + 3, item: 'snail', by: 'ISLAND', snail: 'T' }); }", A)
     got = ev("(n) => CREWVIEW.botThink(n)", A)
+    for off in [[3, 6], [-6, 3], [6, -3], [-3, -6], [8, 0], [0, 8], [-8, 0]]:   # (a square near camp that can be walked to: the spot at +6,+3 may be a palm now, 2026-12-14)
+        if got == "snail": break
+        ev("([n, o]) => { const g = CREWVIEW.crew.ground.find(q => q.snail === 'T'); const w = CREWVIEW.whereIs(n); g.x = w.home.x + o[0]; g.y = w.home.y + o[1]; }", [A, off])
+        got = ev("(n) => CREWVIEW.botThink(n)", A)
     for k in range(90):
         pg.wait_for_timeout(1000)
         if not ev("(n) => CREWVIEW.botJob(n)", A): break
