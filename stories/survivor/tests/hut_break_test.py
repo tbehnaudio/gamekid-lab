@@ -26,6 +26,7 @@ with sync_playwright() as p:
     # inside the hut before it breaks: two players' mats, a backpack set down, and a computer player lying on its own mat
     ev("""(at) => { const c = CREWVIEW.crew, [x, y] = at; c.mats = Object.assign(c.mats || {}, { GHOST1: { map: 'world', x, y }, GHOST2: { map: 'world', x: x + 1, y } }); c.packs = Object.assign(c.packs || {}, { GHOST1: { map: 'world', x: x + 2, y, inside: 'A coconut' } });
       const P = CREWVIEW.people.find(q => q.cast); window.__bot = P.who; P.x = x + 1; P.y = y; P.seen = true; (P.cast.bot = P.cast.bot || {}).matAt = { map: 'world', x: x + 2, y }; P.matAt = P.cast.bot.matAt; }""", at)
+    ev("() => { const P = CREWVIEW.people.find(q => q.who === window.__bot); P.botWait = 1e9; P.job = null; P.route = null; P.then = null; }")   # it stands still while the spill is checked (it would walk off to a job)
     did = ev("() => CREWVIEW.brk()"); pg.wait_for_timeout(500)
     sp = ev("""(at) => { const c = CREWVIEW.crew, [x, y] = at, on = m => !!m && m.y === y && m.x >= x && m.x <= x + 2, P = CREWVIEW.people.find(q => q.who === window.__bot);
       const all = [c.mats.GHOST1, c.mats.GHOST2, c.packs.GHOST1, P.cast.bot.matAt, { x: P.x, y: P.y }]; return { on: all.map(on), far: all.map(m => Math.max(Math.abs(m.x - (x + 1)), Math.abs(m.y - y))), same: new Set(all.map(m => m.x + ',' + m.y)).size, inside: c.packs.GHOST1.inside }; }""", at)
