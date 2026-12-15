@@ -1072,9 +1072,9 @@
       g.list.forEach(o => { if (o.p.real && !o.juror) o.mark = o.p.seat ? { x: o.p.seat.x, y: o.p.seat.y, face: (S.seatAt(o.p.seat.x, o.p.seat.y) || {}).face || 'left' } : null; });
       if (!S.shut && g.list.every(o => S.inside(o.p.x, o.p.y) || o.p.sat)) setGates(true);   // everyone is in: the gates shut behind them (held until the host sends them home)
       if (g.t % 30 === 0) { const was = g.list.filter(o => o.noTorch).length; g.list.forEach(o => { if (!o.p.real && o.noTorch && o.mark && !o.p.route) torchAndSit(o, S, g.snap); }); if (was !== g.list.filter(o => o.noTorch).length) renderPanel(); }   // waiting for a torch: look again
-      const seated = g.list.every(o => o.juror ? true : o.p.real ? !!o.p.seat : o.p.sat);
+      const seated = g.list.every(o => o.juror ? true : o.p.real ? !!o.p.seat || S.inside(o.p.x, o.p.y) || dropped(o.p) || noShow(o.p.who) : o.p.sat);   // a connected player in the area, or one who has dropped (2026-12-15, 12:33)
       if (g.phase === 'walking' && seated && g.list.length) {
-        g.phase = 'locked'; g.t = 0;
+        g.phase = 'locked'; g.t = 0; g.list.forEach(o => { if (o.p.real && !o.juror && !o.p.seat && dropped(o.p) && !noShow(o.p.who)) setNoShow(o, true); });   // dropped: Away by itself (bench empty, torch unlit; the host has their vote)
         if (!people.some(p => p.host && !p.roam) && !hostStepIn(g.host, g.host)) { people.push({ who: 'HOST', host: true, style: G.STYLES.host, map: 'world', x: g.host.x, y: g.host.y, dir: S.host.face, seen: true, hold: true, trail: [], has: [] }); snap(people[people.length - 1]); }
         renderPanel(); say('Everyone is in their seat.');
       } else if (g.phase === 'locked' && !seated && !tc) { g.phase = 'walking'; renderPanel(); }
@@ -1663,8 +1663,11 @@
     const risk = people.filter(p => j.who.includes(p.who) && j.answers[p.who] === 'risk'); if (risk.length) { const g = makeTrip(risk, { name: 'The dig', at: j.start }, true, 'The dig', { event: 'journey' }); if (g) g.playDig = true; }
     save(); renderPanel();
   }
+  const DIG_GRACE = 5;   // seconds after time up before a real player's silence counts as not found (C)
   function jourTick() {
-    const j = crew.jour; if (!j || j.phase !== 'dig' || !j.t0) return;
+    const j = crew.jour; if (!j || !j.t0) return;
+    if (j.phase === 'over' && !j.swept && Date.now() > j.t0 + (window.SURVIVOR_CATALOG.TUNE.dig.secs + DIG_GRACE) * 1000) { j.swept = true; j.who.forEach(n => { if (j.answers[n] === 'risk' && !j.result[n]) { j.result[n] = 'lost'; jourMark(n, 'lost'); } }); save(); renderPanel(); return; }   // risked, no result, connected or not: the vote is lost (2026-12-15, 12:24)
+    if (j.phase !== 'dig') return;
     trips.filter(g => g.playDig && g.phase === 'there').forEach(g => tripRoam(g));
     if (Date.now() > j.t0 + window.SURVIVOR_CATALOG.TUNE.dig.secs * 1000) { j.phase = 'over'; j.who.forEach(n => { if (j.answers[n] === 'risk' && !j.result[n]) { const p = person(n); if (p && isBot(p)) { j.result[n] = 'lost'; jourMark(n, 'lost'); } } }); save(); renderPanel(); }
   }
@@ -1870,7 +1873,7 @@
   /* THE MERGE, THE HOST'S HANDS (Tom, 2026-12-11). Drop: every player in the game is bare-headed and a buff lies where they stand. Collect:
      the dropped buffs are gone ("the host will pick up all the buffs and delete them"; one button for them all, C). Hand out: a wrapped buff
      in every backpack; the colour is the host's secret until each opens their own. All open: one tribe. */
-  const mergeWho = () => crew.season.cast.filter(c => !c.out && !(crew.season.leave && crew.season.leave[c.id]));
+  const mergeWho = () => crew.season.cast.filter(c => !c.out && !c.gone && !c.jury);   // everyone still in the game, wherever they are: on leave, dropped, away (2026-12-15, 12:38)
   const buffsLying = () => (crew.ground || []).filter(g => g.item === 'buff' && g.map === 'world');
   function buffsDrop(title) { const S = crew.season, B = crew.buffs = { bare: {}, open: {}, who: [], out: false, color: null }; hostCmd({ cmd: 'cut', title: title || 'THE MERGE', sub: 'DROP YOUR BUFFS' });
     mergeWho().forEach(c => { B.bare[c.id] = true; const p = people.find(q => q.cast === c); if (!p || !p.seen || (p.map || 'world') !== 'world') return;
@@ -1883,9 +1886,7 @@
       if (p.real) { if (chan) chan.postMessage({ t: 'give', item: 'note', name: 'WRAPPED BUFF', find: { name: 'WRAPPED BUFF', text: '', item: 'wbuff' } }); }
       else setTimeout(() => buffOpened(c.name), 1500 + Math.random() * 4000); });   // a computer player opens its own after a moment
     restyle(); save(); say('Buffs handed out.'); }
-  /* NEVER BACK (2026-12-15, 10:55): the host opens a missing player's buff for them */
-  function buffWaiting(x) { const B = crew.buffs; if (!B || !B.out) return; const left = B.who.filter(id => B.open[id] == null).map(id => people.find(q => q.cast && q.cast.id === id)).filter(Boolean); if (!left.length) return;
-    const f = make('div', 'field', '<span>Open for them</span>'), row = make('div', 'chips'); row.id = 'buffopen'; left.forEach(p => { const c = make('button', 'pick', esc(p.who)); c.type = 'button'; c.setAttribute('data-buffopen', p.who); c.addEventListener('click', () => buffOpened(p.who)); row.appendChild(c); }); f.appendChild(row); x.c3.appendChild(f); }
+  /* (12:39: nothing waits on the buffs: Next makes the new tribes; an unopened buff stays wrapped in its pack. The 10:55 Open for them is gone.) */
   function buffOpened(who) { const B = crew.buffs, p = person(who) || people.find(q => q.gameName === who); if (!B || !B.out || !p || !p.cast || B.open[p.cast.id] != null) return;
     B.open[p.cast.id] = B.swap ? (B.tribes || crew.season.tribes)[B.draw[p.cast.id]].color : B.color; delete B.bare[p.cast.id]; restyle(); if (B.who.every(id => B.open[id] != null)) { if (B.swap) swapNow(); else if (!crew.season.merged) mergeNow(); } save(); renderPanel(); }
   /* THE SWAP'S DRAW (Tom, 2026-12-11, 14:15: "It needs to be random"): the bag holds an even number of each tribe's colour (C: even, as on the
@@ -1971,7 +1972,7 @@
       big('Next ›', n ? 'quiet' : '', () => { done.drop = true; evStage = 'buffs'; renderPanel(); }, 'buffnext'); },
     swapBuffs(x) { const { stat, big } = x, S = crew.season, B = crew.buffs;
       if (x.es.swapped) { stat('<b>New tribes.</b>', 'buffstat'); S.tribes.forEach((tr, ti) => stat('<i class="dot" style="background:' + G.PAL[tr.color] + '"></i> ' + esc(tr.name) + ': ' + S.cast.filter(c => !c.out && c.tribe === ti).length, 'swapn' + ti)); big('Next \u203A', '', () => { evStage = 'home'; renderPanel(); }, 'buffnext2'); return; }
-      if (B && B.out) { const open = B.who.filter(id => B.open[id] != null).length; stat(open + ' of ' + B.who.length + ' opened.', 'buffstat'); buffWaiting(x); return; }
+      if (B && B.out) { const open = B.who.filter(id => B.open[id] != null).length; stat(open + ' of ' + B.who.length + ' opened.', 'buffstat'); big('Next \u203A', '', () => { if (B.swap) swapNow(); else mergeNow(); save(); renderPanel(); }, 'buffgo'); return; }
       if (S.tribes.length < 2) { x.c3.appendChild(make('p', 'hint', 'One tribe.')); return; }
       { const live = mergeWho().length, top = Math.max(2, Math.min(SEA.CAMPS.length, Math.floor(live / 2))), opts = []; for (let n = 2; n <= top; n++) opts.push([n, String(n)]); if (x.es.tribes == null || x.es.tribes > top) x.es.tribes = Math.min(S.tribes.length, top);
         const f = make('div', 'field', '<span>Tribes</span>'), sg = segOf(opts, () => x.es.tribes, v => { x.es.tribes = v; }); sg.id = 'swaptribes'; f.appendChild(sg); x.c3.appendChild(f); }   // how many tribes come out of the bag: it starts on today's number
@@ -1995,7 +1996,7 @@
         go.forEach((g, k) => { const at = spots[k]; if (!at) return; g.x = at.x; g.y = at.y; n++; }); es.gearMoved = true; save(); say(n + (n === 1 ? ' thing' : ' things') + ' moved.'); renderPanel(); }, 'gearmove'); },
     mergeBuffs(x) { const { c3, es, big, stat } = x, S = crew.season, B = crew.buffs;
       if (S.merged) { stat('<b>One tribe.</b>', 'buffstat'); big('Next ›', '', () => { x.done.buffs = true; evStage = 'camp'; renderPanel(); }, 'buffnext2'); return; }
-      if (B && B.out) { const open = B.who.filter(id => B.open[id] != null).length; stat(open + ' of ' + B.who.length + ' opened.', 'buffstat'); buffWaiting(x); return; }
+      if (B && B.out) { const open = B.who.filter(id => B.open[id] != null).length; stat(open + ' of ' + B.who.length + ' opened.', 'buffstat'); big('Next \u203A', '', () => { if (B.swap) swapNow(); else mergeNow(); save(); renderPanel(); }, 'buffgo'); return; }
       const used = S.tribes.map(t => t.color), free = [9, 12, 7, 11, 3, 5, 8, 10, 13, 14, 2, 4, 6].filter(c => !used.includes(c) && G.PAL[c]); if (es.color == null || used.includes(es.color)) es.color = free[0];
       const f = make('div', 'field', '<span>The new colour</span>'), row = make('div', 'chips'); free.slice(0, 8).forEach(c => { const b = make('button', 'pick' + (es.color === c ? ' on' : ''), '<i class="dot" style="background:' + G.PAL[c] + ';width:16px;height:16px"></i>'); b.type = 'button'; b.setAttribute('data-buffcolor', c); b.addEventListener('click', () => { es.color = c; renderPanel(); }); row.appendChild(b); }); f.appendChild(row); c3.appendChild(f);
       big('Hand out buffs', '', () => { buffsOut(es.color); renderPanel(); }, 'buffout'); },
@@ -2168,7 +2169,8 @@
       if (win) { stat('<b>' + esc(win) + '</b> wins.', 'winstat'); big('👑 Crown ' + esc(win), 'warn', () => { crew.season.winner = win; hostCmd({ cmd: 'cut', title: 'THE SOLE SURVIVOR', sub: win }); say(win + ' is the Sole Survivor.'); done.read = true; save(); renderPanel(); }, 'evcrown'); return; }
       const tie = tc.order.tie || [], out = finalists().filter(n => !tie.includes(n));
       if (tc.breaker) { const v = tc.votes.find(q => q.by === tc.breaker); if (v) { tc.winner = v.for; renderPanel(); return; }
-        stat(esc(tc.breaker) + ' casts the deciding vote.', 'tiestat'); const o = gath && gath.list.find(q => q.p.who === tc.breaker); if (o && !boothN().length) big('Send ' + esc(tc.breaker) + ' to the booth', '', () => { tc.tied = tie.slice(); sendToBooth(o); }, 'evbreak'); return; }
+        stat(esc(tc.breaker) + ' casts the deciding vote.', 'tiestat');
+        { const by = tc.breaker, f = make('div', 'field', '<span>Cast for them</span>'), row = make('div', 'chips'); row.id = 'breakcast'; tie.forEach(n => { const c = make('button', 'pick', esc(n)); c.type = 'button'; c.setAttribute('data-breakcast', n); c.addEventListener('click', () => { if (atB(by)) heardVoted({ by, for: n }); else castVote(by, n, null); renderPanel(); }); row.appendChild(c); }); f.appendChild(row); c3.appendChild(f); }   /* the host's override, or wait for them (2026-12-15, 13:35) */ const o = gath && gath.list.find(q => q.p.who === tc.breaker); if (o && !boothN().length) big('Send ' + esc(tc.breaker) + ' to the booth', '', () => { tc.tied = tie.slice(); sendToBooth(o); }, 'evbreak'); return; }
       stat('<b>A tie:</b> ' + esc(tie.join(' and ')) + '.', 'tiestat');
       if (out.length === 1) big(esc(out[0]) + ' breaks the tie ›', '', () => { tc.breaker = out[0]; tc.decider = true; renderPanel(); }, 'evbreaker');
       else tie.forEach(n => big('Host picks ' + esc(n), '', () => { tc.winner = n; renderPanel(); }, 'evpick'));

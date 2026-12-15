@@ -8867,3 +8867,10 @@ all the work in a batch.")
 - Audit of Final Tribal: holds up and follows the show (jury in, three rounds, jury vote with Cast and Tally now, read until sealed, crown). Tie with three finalists: the one outside the tie joins the jury and casts the deciding vote (checked: Probst, Game Changers finale 2017; Ghost Island, Laurel broke Wendell and Domenick's 5-5 tie); with two finalists the host picks.
 - Gap (checked): the tie-breaker is sent to the booth; if they drop before voting, the read panel only says "[name] casts the deciding vote", with no Cast, and the finale cannot finish. Bridge: none.
 - Fill (Tom: "That sounds good to me"): while waiting on the tie-breaker, "Cast for them" with the two tied names as chips; a tap is their vote and the winner is read. The host may also just wait: when they reconnect they go straight back into the booth (backToBooth covers this, as they were sent there by sendToBooth; to check in the build).
+
+### 2026-12-15, 13:50: four fixes BUILT (Tom: "Build everything that's waiting right now.")
+- Tribal starts once every connected player is seated or in the area; a dropped player is set Away by itself (12:33).
+- The dig: 5 s (C) after time up, anyone who risked with no result loses their vote, connected or not (12:24).
+- Swap and Merge: everyone still in the game is dealt a buff (on leave too); Next makes the new tribes at once, nothing waits on the buffs; Open for them is gone (12:38, 12:39).
+- Final Tribal: Cast for them chips (the two tied names) while waiting on the tie-breaker (13:35).
+- Tests: batch21_test (on leave dealt in, Next, the dig), tribal_play_test, swap_event_test, merge_test pass. Not clicked in a test yet: Tribal starting without a dropped player, Cast for the tie-breaker.
