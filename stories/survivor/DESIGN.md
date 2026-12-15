@@ -8649,3 +8649,6 @@ all the work in a batch.")
 
 ### 2026-12-15, 05:17 (call): confessional for all; one booth. LOGGED, NOT BUILT
 - Tom: "they should still get the confessional" (blocked, lost vote, Shot in the Dark). Tom asked whether events build things twice: the booth, walk-up, boats and rocks are already shared; to merge in the next build: the Shot in the Dark reveal into the walk-up, the booth for many at once, the Exile ballot on the same booth.
+
+### 2026-12-15, 05:18 (call): the jury vote, same booth. LOGGED, NOT BUILT
+- Tom: "Yes, they should get both." The jury is sent to vote at once and each juror gets the one-take booth confessional.
