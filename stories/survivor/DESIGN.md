@@ -8718,3 +8718,6 @@ all the work in a batch.")
 ### 2026-12-15, 06:58 (call): half idols join by themselves. LOGGED, NOT BUILT
 - Gap: two halves in one pack stay two useless halves. Bridge: the host takes both and gives a whole idol (Items). Filled instead, simply: any two Half an idol in one backpack become one Hidden immunity idol, and the host's log says so ("Two halves joined: NAME holds an idol"). No pairing: four halves still make two idols. Tom: "let's leave it that way". (Halves from two camps can still meet: challenges, a swap, Exile, the merge.)
 
+### 2026-12-15, 06:59 (call): re-hiding an idol is the host's. LOGGED
+- Gap: no automatic re-hide after an idol is played. Bridge: Items, Hidden immunity idol, how it is hidden, tap the spot. Tom: "Yes, the host will do it."
+
