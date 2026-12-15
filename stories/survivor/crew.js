@@ -1577,7 +1577,7 @@
       c = { id: 'exilecrate', map: 'world', x: at.x, y: at.y, kind: 'crate', holds: null, need: 1, found: null, cap: TAB('BOXES').crate.cap.slice(), slots: [], exile: true }; crew.things.push(c); }
     c.slots = EXILE_KIT.map(id => [id, 1]); return c; }
   function exileSend(p, clue) { const d = exileDest(); if (!p || !d) return say('There is no Exile on this set.'); const g = makeTrip([p], d, evSnap, p.who, { event: 'exile' }); if (!g) return; setStand(p, 'exile'); evSnap = false;
-    exileCrate(); if (clue) (crew.gifts = crew.gifts || []).push({ id: 'g' + Date.now().toString(36) + Math.floor(Math.random() * 1e4), to: p.who, from: 'HOST', item: 'note', find: { name: 'CLUE', text: clue, item: 'note' }, t: Date.now() });
+    const box = exileCrate(); if (box && clue) box.note = { name: 'CLUE', text: clue };   // in the crate, found when it is opened (2026-12-14, 15:22; the fix 2026-12-15, 10:01)
     save(); quiet(); renderPanel(); }
   /* THE EXILE BALLOT: on the booth everyone already knows, from where they stand (no walk); a computer player picks as it would vote */
   function exileVoted(by, name) { const es = evState.exile, B = es && es.exb; if (!B || !B.open || !B.voters.includes(by) || B.votes[by] || !B.cands.includes(name)) return; B.votes[by] = name; save(); renderPanel(); }
@@ -3792,7 +3792,8 @@
     else scv.arm = 0;
     /* POST A SPLIT (Tom, 2026-12-15, 07:25 to 07:26): a kept split can be posted: a page in every player's journal, SCORE: the tribes ranked,
        each with that split's own total, never what each thing gave. Not posted, it stays the host's. */
-    if (scv.at != null) { const sp = L[scv.at]; btn(sp.posted ? '📮 Posted' : '📮 Post', 'scpost', () => { const V0 = scoreView(scv.at, false), ranks = Object.keys(V0.tribes).map(k => ({ name: V0.tribes[k].name || k, total: Math.round(V0.tribes[k].total || 0) })).sort((a, b) => b.total - a.total);
+    if (scv.at != null) { const sp = L[scv.at]; if (sp.posted) { const armed = scv.parm > Date.now(); btn(armed ? 'OK?' : '📮✕', 'scunpost', () => { if (armed) { crew.posts = (crew.posts || []).filter(q => q.id !== 'post' + sp.t); sp.posted = false; scv.parm = 0; save(); say(sp.name + ': taken back from every journal.'); } else { scv.parm = Date.now() + 4000; setTimeout(() => renderScore(), 4100); } }); }   // TAKE IT BACK (Tom, 2026-12-15, 10:03)
+      btn(sp.posted ? '📮 Posted' : '📮 Post', 'scpost', () => { const V0 = scoreView(scv.at, false), ranks = Object.keys(V0.tribes).map(k => ({ name: V0.tribes[k].name || k, total: Math.round(V0.tribes[k].total || 0) })).sort((a, b) => b.total - a.total);
       (crew.posts = crew.posts || []).push({ id: 'post' + sp.t, t: Date.now(), name: sp.name, ranks }); sp.posted = true; save(); say(sp.name + ': posted to every journal.'); }, !!sp.posted); }
     btn('⏱ Split', 'scsplit', () => { takeSplit('Split', 'hand'); scv.at = null; }, false, ' go');
     el.appendChild(bar);

@@ -679,6 +679,8 @@
   async function boxUse(x, y) {
     const c = crewAt(G.mapId, x, y); if (!c || !BOXES[c.kind]) return;
     const f = F(), name = BOXES[c.kind].name, done = () => { crewSave(); G.syncIsland(); wire.lastSent = ''; G.autosave(); };
+    /* A NOTE LEFT IN A CRATE (the Exile clue: Tom, 2026-12-14, 15:22; fixed 2026-12-15, 10:01): the first to open it takes it, into the journal */
+    if (c.note) { (f.finds = f.finds || []).push({ item: 'note', name: c.note.name || 'A NOTE', text: c.note.text || '' }); delete c.note; done(); await say('A NOTE WAS IN THE ' + name + '. IT IS IN YOUR JOURNAL.'); }
     /* A TAP OF A WITH SOMETHING IN YOUR HAND PUTS IT IN, THEN OPENS (Tom, 2026-12-13, 16:00: "Yes, lock it in"): into a free square, and the view
        opens on it, so you see where it went and can take what you came for. Full, or a thing that may not go in (a note, an idol, an advantage;
        yours alone; a container): it only opens. */
